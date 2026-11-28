@@ -1278,7 +1278,8 @@ kalebas. `kivBesluit` kiest er 2 of 3. Ieder koopt er hooguit een per bezoek (`i
 thing."). Een gekocht ding gaat in je tas (`islotTas`, in de inventory onder I); daar zet je het zelf in **slot R** of
 **slot T** (`islotZet`, de knoppen Slot R en Slot T). R en T gebruiken het (`islotToets`), herstarten is nu **Shift+O**
 (overal: ook dood, na het eind en in het Duel; R herstart nergens meer), en het oefendoel van de sandbox staat op **Y**. De actiebalk
-heeft twee vakken erbij (`islot0`, `islot1`) met het plaatje en het aantal.
+heeft twee vakken erbij (`islot0`, `islot1`) met het plaatje en het aantal; een vak staat er alleen als je er een ding op
+gezet hebt (`islotStaat`), en verdwijnt weer als het laatste op is.
 
 | ding | prijs | wat |
 | --- | --- | --- |
