@@ -1163,7 +1163,9 @@ eigenlijke voethoogte getekend, wat op de straat wegvalt in de strook bovenkant 
 - **Omlaag: erdoorheen** (`doorvalStart(false, true)`, in `stadLuifelStap`): pijl omlaag op een doek (strakke luifel of rechte
   springdoek) laat je er in elk level doorheen vallen, in plaats van te bukken (gebukt stonden je voeten breder dan de kuil
   en staken ze erbuiten). Het loopt via het doorzakken (`DOORVAL`, `doorvalbaar` kent de doeken), ook zonder `doorval` in
-  het level; voor een galerij of kraam blijft dat de levelvlag.
+  het level; voor een galerij of kraam blijft dat de levelvlag. Door een doek is het een echte val, geen afstapje (geen
+  `step` in `jump`): meteen de top- en val-houding en daarna de landing, in plaats van eerst 60 px rechtop te zakken
+  (`STAP_POSE`) en dan ineens de val-pose.
 - **Schaduw**: geen harde schaduw van Amir op de luifel (`amirSchaduw` slaat over), wel een zachte vlek in de kuil.
 - **Let op**: tijdens het tekenen is `world` het midden van de camera, niet Amir (`pWorld`). Daarom legt `stadKuilStap`
   (in `stadLuifelStap`, de spelstap) vast of en waar hij erop staat (`kuilOp`, `kuilX`, `stadAmirX`), en leest het tekenen
