@@ -1049,6 +1049,7 @@
   .invspeer img{width:130px;height:auto;max-height:26px;display:block;object-fit:contain}
   .invspeer small{font-size:11px;color:rgba(242,232,213,.75)}
   .invspeer.hand{border-color:#a8743e}
+  .invspeer.prio small{color:#f2c75a}
   .invspeer.kies{border-color:#f2c75a;box-shadow:0 0 0 2px rgba(242,199,90,.35)}
   .invvak{width:64px;height:64px;padding:4px;display:flex;align-items:center;justify-content:center;
     border-radius:8px;border:2px solid #6b5034;background:rgba(0,0,0,.28);cursor:pointer}
@@ -1059,7 +1060,7 @@
   #invnaam{font-size:18px;font-weight:800}
   #invuitleg{font-size:14px;color:rgba(242,232,213,.8)}
   #invsfeer{text-align:center;max-width:320px}
-  #invgebruik.weg{display:none}
+  #invgebruik.weg,#invslott.weg,#invprio.weg{display:none}
   #invgebruik.shake{animation:hppshake .38s ease}
   /* het tasje in de HUD: opent de inventory (ook op een telefoon) */
   #invknop{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;
@@ -25020,16 +25021,21 @@ function rugUpdate(dt){
 const SPEER_WISSEL = { stof: 3 };
 let speerVolgorde = ['pathfinder', 'piercer', 'ardhi', 'standaard', 'geel', 'blauw', 'oud'];
 let speerOrdeVuil = false;
+// de voorkeur (speerPrio): aan zet het spel vanzelf de bovenste soort van de volgorde in je hand (de priority speer, Hold first
+// in de inventory) en de rest op je rug. Uit (Priority off in de inventory) wisselt het spel niets meer vanzelf: een
+// opgeraapte speer gaat in je hand als die leeg is en anders achteraan op je rug, en na een worp komt de voorste van je rug.
+// Z wisselt in allebei. Geldt voor de hele sessie, net als de volgorde.
+let speerPrio = true;
 function speerSoortVan(blauw){ return oudSoort(blauw) ? 'oud' : (speerSoortId(blauw) || 'standaard'); }
 function speerRang(blauw){ const i = speerVolgorde.indexOf(speerSoortVan(blauw)); return i < 0 ? speerVolgorde.length : i; }
 function speerNaam(blauw){ const s = SPEER_SOORTEN[speerSoortId(blauw) || 'standaard']; return (s && s.en) || 'Spear'; }
-function rugSort(){ rugSperen.sort((a, b) => speerRang(a.blauw) - speerRang(b.blauw)); }
+function rugSort(){ if (speerPrio) rugSperen.sort((a, b) => speerRang(a.blauw) - speerRang(b.blauw)); }
 // mag de speer in de hand nu wisselen: hij moet er zijn, en Amir is niet bezig met een steek, worp, zwaai of trek
 function speerWisselMag(){
   return spearFound && !dead && !thr && atkFrame < 0 && swFrame < 0 && rugTrekT <= 0 && !stofA && !shoveA;
 }
 function speerSorteer(){
-  if (!rugAan() || !rugSperen.length){ speerOrdeVuil = false; return; }
+  if (!speerPrio || !rugAan() || !rugSperen.length){ speerOrdeVuil = false; return; }
   rugSort();
   if (!spearFound){ speerOrdeVuil = false; return; }   // lege hand: rugTrekKlaar pakt straks de beste
   if (speerRang(rugSperen[0].blauw) >= speerRang(speerBlauw)){ speerOrdeVuil = false; return; }
@@ -25058,8 +25064,11 @@ function speerWissel(){
 function speerVoorop(blauw){
   const s = speerSoortVan(blauw);
   speerVolgorde = [s].concat(speerVolgorde.filter(x => x !== s));
+  speerPrio = true;
   speerOrdeVuil = true; speerSorteer();
 }
+// in de inventory: de voorkeur uit (het spel wisselt niets meer vanzelf)
+function speerPrioUit(){ speerPrio = false; speerOrdeVuil = false; }
 
 // ---- de tweede speer: vlak na een worp meteen een tweede (Second Spear en Tumbling Spear, Mkuki) ----
 // Druk F nog eens binnen DUBBEL.venster na het loslaten en Amir grijpt over zijn schouder een speer van zijn rug en
@@ -40247,7 +40256,9 @@ function invSperenToon(){
     const b = document.createElement('button');
     b.className = 'invspeer' + (sp.hand ? ' hand' : '') + (i === invSpeer ? ' kies' : '');
     b.title = speerNaam(sp.blauw);
-    b.innerHTML = '<img src="' + invSpeerImg(sp.blauw) + '" alt=""><small>' + (sp.hand ? 'In your hand' : 'On your back' + (l.length > 2 ? ' ' + i : '')) + '</small>';
+    const prio = speerPrio && speerVolgorde.indexOf(speerSoortVan(sp.blauw)) === 0;   // de priority speer
+    if (prio) b.className += ' prio';
+    b.innerHTML = '<img src="' + invSpeerImg(sp.blauw) + '" alt=""><small>' + (prio ? '\u2605 ' : '') + (sp.hand ? 'In your hand' : 'On your back' + (l.length > 2 ? ' ' + i : '')) + '</small>';
     b.onclick = () => { invSpeer = i; invKeus = -1; invUIToon(); };
     el.appendChild(b);
   });
@@ -40260,13 +40271,26 @@ function invSpeerInfo(l){
   document.getElementById('invnaam').textContent = speerNaam(sp.blauw);
   document.getElementById('invsfeer').textContent = q ? '\u201C' + q.sfeer + '\u201D' : '';
   document.getElementById('invbron').textContent = q ? q.bron : '';
-  const plek = speerVolgorde.indexOf(soort);
+  const plek = speerVolgorde.indexOf(soort), prio = speerPrio && plek === 0;
   document.getElementById('invuitleg').textContent = (kracht || INV_SPEER_UITLEG[soort] || INV_SPEER_UITLEG.standaard)
-    + (plek === 0 ? ' This kind goes in your hand first.' : ' Hold first puts this kind in your hand.')
+    + (prio ? ' This is your priority spear: when you pick one up it always goes in your hand, the others on your back.'
+            : speerPrio ? ' Hold first makes this your priority spear: picked up, it always goes in your hand.'
+                        : ' Priority is off: a spear you pick up goes on your back when your hand is full. Hold first makes this your priority spear.')
     + ' ' + SPEER_Z_UITLEG;
   const knop = document.getElementById('invgebruik');
-  knop.classList.toggle('weg', plek === 0 && sp.hand);
+  knop.classList.toggle('weg', prio && sp.hand);
   knop.textContent = 'Hold first';
+  speerPrioKnop(prio);
+}
+// de tweede knop bij een speer: Priority off, alleen bij de priority speer zelf
+function speerPrioKnop(zie){
+  const knop = document.getElementById('invgebruik');
+  let p = document.getElementById('invprio');
+  if (!p){ p = document.createElement('button'); p.id = 'invprio'; p.textContent = 'Priority off'; knop.after(p);
+           p.onclick = () => { speerPrioUit(); invUIToon();
+             document.getElementById('invuitleg').textContent = 'Priority is off: the game no longer swaps your spears by itself. '
+               + 'A spear you pick up goes in your hand only when it is empty. ' + SPEER_Z_UITLEG; }; }
+  p.className = knop.className.replace(/\bweg\b/, '').trim() + (zie ? '' : ' weg');
 }
 function invLijst(){ return Array(hppotionCarry).fill('kalebas').concat(Array(gifCarry).fill('gif')).concat(islotLijst()); }
 // ---- itemslots: twee plekken onder R en T voor de spullen van Kivuli (ISLOT) ----
@@ -40735,7 +40759,7 @@ function invUIToon(){
   knop.classList.toggle('weg', !ding);
   if (ding) knop.textContent = ding.knop;
   islotKnopT(ding);   // de spullen van Kivuli: een tweede knop, Slot T (ISLOT)
-  if (!ding && invSpeer >= 0) invSpeerInfo(sperenL);
+  if (!ding && invSpeer >= 0) invSpeerInfo(sperenL); else speerPrioKnop(false);
 }
 function islotKnopT(ding){
   const knop = document.getElementById('invgebruik');
@@ -40769,7 +40793,7 @@ document.getElementById('invgebruik').onclick = () => {
     if (sp){
       speerVoorop(sp.blauw);
       invSpeer = 0; invUIToon();
-      document.getElementById('invuitleg').textContent = speerNaam(sp.blauw) + ' goes in your hand first now.'
+      document.getElementById('invuitleg').textContent = speerNaam(sp.blauw) + ' is your priority spear now: picked up, it always goes in your hand.'
         + (speerOrdeVuil ? ' You take it as soon as you are free.' : '');
     }
     return;

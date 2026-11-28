@@ -41,6 +41,13 @@ Kop in de HTML: `// ---- de speervolgorde: ...`, direct na `rugUpdate`.
 - **De inventory (I)**: bovenaan een rij met je speren (`invSperenToon`), de hand eerst en dan de rug. Een klik toont in het
   zijpaneel de naam, bij de Pathfinder de sfeertekst, wat hij doet, en **Hold first** (`speerVoorop`: die soort bovenaan de
   volgorde, en meteen in je hand, want het spel staat stil).
+- **De priority speer** (28-11-2026, op verzoek; `speerPrio`, `speerPrioUit`, `speerPrioKnop`): de soort bovenaan de
+  volgorde is je priority speer, in de inventory met een gouden ster in de rij. Raap je er een op, dan gaat hij altijd in je
+  hand en de andere op je rug (de vanzelf-sortering hierboven). Bij de priority speer zelf staat **Priority off**: dan wisselt
+  het spel niets meer vanzelf (`speerSorteer` en `rugSort` doen niets), een opgeraapte speer gaat in je hand als die leeg is
+  en anders achteraan op je rug, en na een worp komt de voorste van je rug. Hold first zet hem weer aan, met die soort als
+  priority. Z werkt in allebei. Standaard aan, voor de hele sessie. Terloops: de knop Slot T had geen verbergregel en stond
+  er altijd; nu verdwijnt hij net als de andere knoppen (`#invslott.weg`).
 - **De Pathfinder als bezit**: `koop.pathfinder` telt hoeveel je er kocht (een per speerplek, `pfAantal`). `pfStap` maakt
   zoveel van de gewone speren die je draagt Pathfinder-speren als je er bezit min wat er al is (`pfTel`: hand, rug, in de
   lucht, los op de grond). Zo ben je hem nooit echt kwijt: weg in een rivier of na een revive komt hij terug op de
