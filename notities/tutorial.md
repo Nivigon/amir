@@ -45,6 +45,52 @@ in `rolWorpDruk` en waar `STOF.aan` gezet wordt). Die leer je in de eerste level
 opdrachtgever: twee tutorials (The First Hunt: bewegen; tutorial 2: de speer, de lage zwaai, gooien, ontwijken met de rol,
 besluipen en de panter), de rest leer je onderweg. Ontwerp van tutorial 2: `claude/tutorial_2_ontwerp.md` in het project.
 
+## Tutorial 2: The Spear (TUT_2, 28-11-2026)
+
+De tweede tutorial (ontwerp: `claude/tutorial_2_ontwerp.md` in het project), met een eigen knop onder Single Player
+(`btnTutorial2`, vinkje `amir.tut2Gehaald`; "Start here" staat op de eerste die nog open is, `TUT_SLEUTELS`). Na The First
+Hunt geeft het winscherm "Next: The Spear". `onsterfelijk: true`: een beet doet pijn maar kost niets.
+
+- De gids doet de speer niet voor (keuze opdrachtgever 28-11-2026: geen Grok-clips voor steken, zwaai en gooien): hij
+  legt uit vanaf zijn plek. Zijn spoor bevat dus alleen lopen, springen, rollen en sluipen.
+- Eigen spoor en koppeling: `design/tutorial/mentor_spoor_2.json` (`node tools/mentor_opname.js --level 2`, de opdrachten
+  staan in `SEGS_2`; opgenomen met `geenSpeer`, zodat het dezelfde beelden van Amir zijn als in The First Hunt) en
+  `design/tutorial/gids/spoor_2.json` (`python3 tools/gids_bouw.py --spoor 2`: alleen de koppeling aan de vellen die er
+  al zijn, de luchtstukken meteen gelijkmatig). Het level wijst ernaar met `mentor.gids`; `gidsSpoorNu` kiest die
+  koppeling in plaats van `gids.spoor`. **Verander je het level, neem dan opnieuw op en draai die twee opnieuw.**
+- De speer: zonder `speerInHand` staat hij voor je in de grond (`SPEAR_AHEAD`), de gids staat daarom op -520. De eis
+  `speer` is gedaan zodra `spear` waar is.
+- `eis` telt nu: `mentorEvent` hoogt op, `eisN` zegt hoe vaak (standaard 1). De lage zwaai meldt `zwaai` (in
+  `startSweep`). `F` is een toets in de wolk.
+- `golven` op een station (`mentorGolven`): is hij uitgepraat en staat de speler bij hem, dan komen de slangen per golf
+  net buiten beeld van rechts (achter de speler), `{n, tussen, speed}`. Een golf weg: `golfZeg` (per golf), of `dubbel`
+  als ze binnen 0,5 s vielen (een zwaai), na `golfPauze` (1,8 s) de volgende. Na de laatste is de eis `golven` gedaan.
+  Met `beide: true` komt de tweede slang van links (`later`: zoveel verder weg, voor een andere timing): de lage zwaai
+  raakt naar twee kanten, en dat laat het station zien (keuze opdrachtgever 28-11-2026). De slang van links glipt langs de
+  rots van de gids (`tutOver`, in `slangSchuif`): een uitzondering op regel 7, op verzoek, alleen voor deze slangen.
+- `vrij: true` op een station: geen grens, geen rem en de eis telt waar de speler ook staat (gooien en oprapen: het doel
+  staat voorbij de gids). `doelen: [{x, h, heen, v}]` zet de oefendoelen van de rol-worp neer (`mentorDoelen`; `heen` en
+  `v` laten het heen en weer gaan, `doelen: []` haalt ze weg). Een treffer meldt `doel`, en de speer valt voor de paal
+  (in `rolDoelTreffer`: geen speren op de rug in de tutorial). `nogSpeer`: de tekst als hij gemist heeft en de speer nog
+  ligt. De eis `speer` is ook het oprapen.
+- De speerval: een rots als decor (`rotsen`, spits) met de speer in zijn flank (`speervallen`, x is de flank) en een
+  zegel ervoor. `valDemo` op een station: tijdens zijn voordoen zet het spel de val zelf af (`mentorValStap`), op tijd
+  zodat de speer bij hem is terwijl hij rolt (uit het eerste rolbeeld van zijn spoor), en de speer valt achter hem neer
+  (`stopX`). De rem houdt je dan bij zijn startplek (niet achter hem aan over het zegel). De eis `ontwijk`: de speer
+  vliegt langs de speler terwijl die rolt; gebukt geeft `bukZeg`, geraakt `raakZeg`. De opname laat het zegel en de val weg.
+- `tot` op een vrij station: verder naar links mag je niet (tijdens het gooien kom je niet bij het zegel van de speerval).
+- Een speer die je niet meer haalt komt terug (`mentorSpeerTerug`, `MENTOR.terugSpeer`, feedback opdrachtgever 28-11-2026):
+  ligt hij voorbij `tot`, verder dan 1300 van de speler, of zit hij hoog vast, dan legt de gids na 1,6 s een nieuwe voor
+  je neer met "Too far, little spear. Here, take this one." Test: `node tools/tut2_test.js --kwijt`.
+- De hoge worp (op verzoek): een station met een doel hoog op een paal (`h: 2.5`), alleen te raken met F lang
+  vasthouden (de tweede trap, `THR_CHARGE`); een gewone worp komt niet hoger dan zo'n 250. Bij een station met `doelen`
+  houdt de camera het doel in beeld (`mentorCamKlem`).
+- In de tutorials geen meldingen in de balk (`flashHint`): de gids praat.
+- Live: deel 1 (speer pakken, een slang van achteren steken, de lage zwaai vanaf de rots (twee keer in de lucht),
+  drie golven van twee, van links en rechts) en deel 2 (gooien op een stil en een bewegend doel,
+  oprapen, en de speerval: hij doet het voor, dan jij). Nog te bouwen: sluipen in hoog gras en de panter. Stemregels pas aan het eind.
+- Testen: `node tools/tut2_test.js` speelt het uit met een simpele speler (`--shots map`, `--een`, `--debug`).
+
 ## De gids (27-11-2026): de Mkuki-ranger in plaats van de omgekleurde Amir
 
 De mentor heeft nu eigen art: de nomadische Mkuki-ranger uit Grok (teal jas, roestrode sjaal en sjerp, speer). Het

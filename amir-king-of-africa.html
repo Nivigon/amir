@@ -1049,6 +1049,7 @@
   .invspeer img{width:130px;height:auto;max-height:26px;display:block;object-fit:contain}
   .invspeer small{font-size:11px;color:rgba(242,232,213,.75)}
   .invspeer.hand{border-color:#a8743e}
+  .invspeer.prio small{color:#f2c75a}
   .invspeer.kies{border-color:#f2c75a;box-shadow:0 0 0 2px rgba(242,199,90,.35)}
   .invvak{width:64px;height:64px;padding:4px;display:flex;align-items:center;justify-content:center;
     border-radius:8px;border:2px solid #6b5034;background:rgba(0,0,0,.28);cursor:pointer}
@@ -1059,7 +1060,7 @@
   #invnaam{font-size:18px;font-weight:800}
   #invuitleg{font-size:14px;color:rgba(242,232,213,.8)}
   #invsfeer{text-align:center;max-width:320px}
-  #invgebruik.weg{display:none}
+  #invgebruik.weg,#invslott.weg,#invprio.weg{display:none}
   #invgebruik.shake{animation:hppshake .38s ease}
   /* het tasje in de HUD: opent de inventory (ook op een telefoon) */
   #invknop{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;
@@ -1600,6 +1601,7 @@
       <p class="epititle">Single Player</p>
       <div class="row">
         <button id="btnTutorial" class="bigbtn">The First Hunt<small>Learn to move with an older hunter</small><span class="tutmerk" id="tutmerk"></span></button>
+        <button id="btnTutorial2" class="bigbtn">The Spear<small>Learn to fight with your first spear</small><span class="tutmerk" id="tutmerk2"></span></button>
         <button id="btnEpisodes" class="bigbtn">Campaign<small>The Clay City: seven streets, from Young Whelp to Hunter XL</small></button>
         <button id="btnSurvival" class="bigbtn">Survival<small>Waves of enemies, as long as you can last</small></button>
       </div>
@@ -2434,6 +2436,7 @@
         <button data-sdorp="put_leem">Put leem</button>
         <button data-sdorp="put_steen">Put steen</button>
         <button data-sdorp="put_shaduf">Shaduf</button>
+        <button id="sbhangers" title="de hangers aan de hutten (HANGER): bag is de knikkerzak, always hangt er aan elke hut twee, off geen">Hangers: bag</button>
         <button id="sbloopput" title="de loopput van de savanne: een verweerde stenen put om op te staan; houdt vijanden tegen als een kei (LOOPPUT)">Loopput</button>
         <button id="sbloopputstad" title="de loopput van de stad: de leemput met een houten deksel (LOOPPUT, soort stad)">Loopput stad</button>
         <button id="sbloopputweg">Weg</button>
@@ -4873,6 +4876,7 @@ function startSweep(){
   if (exeVries) return;                            // in de executie van de schildbandiet staat Amir vast
   swLading = Math.max(0, swLading - 1); zwaaiHud();
   swFrame = 0; swAcc = 0; sweepId++; sweepSnowCurtain = false;
+  mentorEvent('zwaai');                            // de tutorial: hij zwaaide laag (eis 'zwaai')
   if (wantSound){
     const t = document.getElementById('thrust');
     t.currentTime = 0; t.volume = 1; t.playbackRate = 1; t.play().catch(() => {});
@@ -7489,6 +7493,69 @@ const TUT_1 = {
   },
   tips: []
 };
+// Tutorial 2, The Spear (TUT_2, op verzoek: regel 3, ontwerp in claude/tutorial_2_ontwerp.md van het project). De dag na
+// The First Hunt, dezelfde gids. Hij doet niets met de speer voor (daar heeft hij geen animaties voor, keuze 28-11-2026):
+// hij legt uit vanaf zijn plek en jij doet het. Deel 1: de speer staat voor je in de grond (E), een slang van achteren
+// om op te steken, dan de lage zwaai vanaf een rots waar de gids op staat (slangen komen niet over een kei, regel 7):
+// twee keer in de lucht, en dan drie golven van twee slangen. Je kunt hier niet doodgaan (onsterfelijk): een beet doet
+// pijn maar kost niets. De slangen komen uit het station zelf (golven, mentorGolven), niet uit spawns.
+const TUT_2 = {
+  name: 'The Spear',
+  lagen: 'ochtend',
+  view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, slangEenKlap: true, hyOmkeer: true,
+  vredig: true, rugMax: 0, onsterfelijk: true,
+  village: [ {id: 'hut_round_arch', x: 260, depth: 0.55, flip: true} ],
+  rocks: [ {x: -2450, s: 1.15} ],
+  // de speerval: een rots met een speer in zijn flank, en een zegel ervoor (SPEERVAL). De speer vliegt naar rechts, de speler tegemoet
+  rotsen: [ {x: -5762, soort: 'spits', groot: 2.2} ],   // x de linkervoet: de rechterflank ligt rond -5260, waar de speer in zit
+  speervallen: [ {x: -5250} ],
+  zegels: [ {x: -4800, speerval: -5250} ],
+  gaps: [], ledges: [], npcs: [], water: [], thickets: [], spawns: [], hppotions: [],
+  props: [ {x: 140, k: 'gras', s: 1.0, f: 0, v: 0}, {x: -700, k: 'struik', s: 0.9, f: 1, v: 0},
+           {x: -1000, k: 'tree', s: 1.1, f: 0, v: 1}, {x: -1750, k: 'gras', s: 1.1, f: 1, v: 0},
+           {x: -2900, k: 'tree', s: 1.2, f: 1, v: 1}, {x: -3200, k: 'gras', s: 1.0, f: 0, v: 0},
+           {x: -4300, k: 'struik', s: 1.0, f: 1, v: 0}, {x: -6000, k: 'tree', s: 1.1, f: 0, v: 1}, {x: -6450, k: 'gras', s: 1.0, f: 1, v: 0} ],
+  cliffs: [ {x: -7150} ],
+  ends: [ {x: -6700} ],
+  mentor: {
+    spoor: 'design/tutorial/mentor_spoor_2.json', gids: 'design/tutorial/gids/spoor_2.json',
+    vallen: ['Again, little spear.', 'The ground is down there. Try again.', 'Ha! Up you get.'],
+    stations: [
+      { zeg: ['Morning, little spear! Yesterday you ran.', 'Today you fight. That spear is yours. Take it. [E]'],
+        eis: 'speer', nog: 'Stand at the spear and press [E].', seg: 0, ok: 'Good. Now you are a real Mkuki.', kijk: false },
+      { zeg: ['Shh. Hear that? A snake, behind you.', 'Turn around and stab it. [F]'],
+        golven: [ {n: 1, speed: 0.75} ], eis: 'golven', seg: 1, ok: 'One strike. Clean.', kijk: false },
+      { zeg: ['Snakes stay low. A stab can go over them.', 'So get low too. Crouch and swing. [DOWN] [F]'],
+        eis: 'zwaai', nog: 'Hold [DOWN], then press [F].', ok: 'Good. Again.' },
+      { zeg: 'Once more. Low and wide. [DOWN] [F]', eis: 'zwaai', nog: 'Hold [DOWN], then press [F].', ok: 'Yes. You feel it?' },
+      { zeg: ['Now two at a time. One from each side.', 'The low swing cuts both ways. Wait until both are close.'],
+        golven: [ {n: 2, beide: true, speed: 0.5}, {n: 2, beide: true, speed: 0.7, later: 150}, {n: 2, beide: true, speed: 0.85, later: 320} ],
+        golfZeg: ['Good. More coming.', 'Again. This time one is slower. Wait for it.'],
+        dubbel: ['Two in one swing!', 'Both! Beautiful.', 'Ha! One swing, two snakes.'],
+        eis: 'golven', seg: 2, ok: 'The snakes will tell stories about you.', okDuur: 2, kijk: false },
+      // gooien: vrij, want het doel staat voorbij hem en je raapt de speer daar op
+      // tot: verder dan daar mag je niet (het zegel van de speerval ligt verderop); een speer die je niet meer haalt komt terug
+      { zeg: ['Now the throw. See the target?', 'Hold [F] a moment, then let go.'], vrij: true, tot: -4450, doelen: [ {x: -3850, h: 0.9} ],
+        eis: 'doel', nogSpeer: 'Missed. Pick it up and try again. [E]', ok: 'Ha! Right in the middle.' },
+      { zeg: 'Now get it back. A hunter never leaves his spear. [E]', vrij: true, tot: -4450, eis: 'speer', ok: 'Good.' },
+      { zeg: ['This one moves.', 'Throw where it will be, not where it is.'], vrij: true, tot: -4450,
+        doelen: [ {x: -3950, h: 0.9, heen: 170, v: 120} ], eis: 'doel', nogSpeer: 'Pick it up. Again. [E]', ok: 'You led it! Good eyes.' },
+      { zeg: 'Pick it up. [E]', vrij: true, tot: -4450, eis: 'speer', ok: 'Good.' },
+      // de hoge worp: F langer vasthouden (de tweede trap, THR_CHARGE), een doel hoog op een paal
+      { zeg: ['See that one, up high?', 'Hold [F] longer. Let the arm go all the way back. Then it flies high.'], vrij: true, tot: -4450,
+        doelen: [ {x: -4120, h: 2.5} ], eis: 'doel', nogSpeer: 'Pick it up. Hold longer this time. [E]', ok: 'High and far! Now you have two throws.' },
+      { zeg: 'Pick it up. [E]', vrij: true, tot: -4450, eis: 'speer', seg: 3, ok: 'Come. One more lesson.', kijk: false },
+      // de speerval: hij doet het voor, dan jij
+      { zeg: ['See that seal in the ground? It wakes a trap.', 'When the spear flies, roll through it. [V]'], doelen: [],
+        seg: 4, valDemo: true, ok: 'Watch me.', kijk: 'Watch closely.' },
+      { zeg: ['Your turn. Step on the seal.', 'When the spear flies, roll. [V]'], eis: 'ontwijk',
+        nog: 'Step on the seal. When it flies, roll. [V]', bukZeg: 'Low works too. But roll, little spear. [V]',
+        raakZeg: 'Ow! Roll when it flies. Try again.', seg: 5, ok: 'Like water. It went right through you.', okDuur: 2, kijk: false },
+      { zeg: 'Enough for one morning. Tomorrow, we hunt. The torches are yours.' }
+    ]
+  },
+  tips: []
+};
 // Test 90: Tau 1, de jonge leeuw (SKIN, `skin: 'tau1'`): de stokken-Amir met de leeuwenkap met tanden en twee klauwkrassen
 // op de dij. Op verzoek, zelf ontworpen: een kort stuk savanne met de stokken. Staan, rennen, springen (een kei) en rollen
 // hebben de kap; de rest (slaan, blokken, bukken) is nog het gewone tenue. De frames: tools/tau1_spel_bak.py uit claude/tau1
@@ -7738,7 +7805,7 @@ const TEST_99 = {
 };
 const TEST_LEVELS = [TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13, TEST_14, TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26, TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38, TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51, TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63, TEST_64, TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79, TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99];
 // de tutorial: een reeks van een, gestart met de knop The First Hunt onder Single Player (zie btnTutorial)
-const TUT_LEVELS = [TUT_1];
+const TUT_LEVELS = [TUT_1, TUT_2];
 // ---- Test levels sticks: alle proefstukken met de stokken, in een eigen reeks (zoals Baboon tests, zonder tribekeuze) ----
 // Test 92 (op verzoek, regel 3): de leeuwenvacht per broekkleur voor de stoktribe. Kort en vlak, zoals Test 73: bij elke
 // start en na R kies je een van de zeven outfits (broek en vacht samen) en vecht je tegen drie soorten tegenstanders,
@@ -9626,9 +9693,9 @@ let kruipstamImg = null;
 function kruipstamPic(){ if (!kruipstamImg){ kruipstamImg = new Image(); kruipstamImg.src = KRUIPSTAM.src; } return kruipstamImg; }
 // het dak bij een stam (in readLevel): r is de rechterkant (minder negatief), l de linker
 function kruipstamDak(q){
-  const K = KRUIPSTAM, k = K.k * (Number(q.s) || 1), x = Number(q.x);
-  return { r: x + (K.w / 2 - K.rechts) * k, l: x - (K.w / 2 - K.links) * k,
-           h: (K.grond - K.stamBoven) * k, onder: (K.grond - K.stamOnder) * k, look: 'geen' };
+  const K = KRUIPSTAM, k = K.k * (Number(q.s) || 1), x = Number(q.x), kx = k * nowScale();   // de breedte schaalt mee met het beeld, net als in kruipstamTeken
+  return { r: x + (K.w / 2 - K.rechts) * kx, l: x - (K.w / 2 - K.links) * kx,
+           h: (K.grond - K.stamBoven) * k, onder: (K.grond - K.stamOnder) * k, look: 'geen', kp: x };   // kp: het dak van de kruipstam op die x (loopputDakStap)
 }
 function kruipstamTeken(groundY, scale, cx){
   const L = level && level.kruipstammen;
@@ -9664,9 +9731,19 @@ function loopputSoort(q){ return LOOPPUT[q && q.soort] || LOOPPUT.savanne; }
 const loopputImgs = {};
 function loopputPic(K){ K = K || LOOPPUT.savanne; if (!loopputImgs[K.src]){ const im = new Image(); im.src = K.src; loopputImgs[K.src] = im; } return loopputImgs[K.src]; }
 function loopputDak(q){
-  const K = loopputSoort(q), k = K.k * (Number(q.s) || 1), x = Number(q.x);
+  const K = loopputSoort(q), k = K.k * (Number(q.s) || 1), x = Number(q.x), kx = k * nowScale();   // een breedte in wereld is schermpixels, een hoogte niet: de breedte schaalt mee met het beeld, net als in loopputTeken
   const l = q.f ? K.rechts : K.links, r = q.f ? K.links : K.rechts;   // gespiegeld wisselen de randen
-  return { r: x + (K.w / 2 - r) * k, l: x - (K.w / 2 - l) * k, h: (K.grond - K.top) * k, onder: 0, look: 'geen', pas: true };   // pas: Amir staat er alleen op met zijn midden (terracePlats)
+  return { r: x + (K.w / 2 - r) * kx, l: x - (K.w / 2 - l) * kx, h: (K.grond - K.top) * k, onder: 0, look: 'geen', pas: true, lp: x };   // pas: Amir staat er alleen op met zijn midden (terracePlats); lp: dit is het loopvlak van de put op die x (loopputDakStap)
+}
+// Per beeld: het loopvlak volgt de getekende put (en de kruipstam) als het beeld van maat verandert (zoals de holle stam,
+// holstamUpdate). Zonder dit stond Amir op een klein scherm naast de put in de lucht: het loopvlak was breder dan de plaat.
+function loopputDakStap(){
+  const L = (level && level.loopPutten) || [], S = (level && level.kruipstammen) || [];
+  if (!L.length && !S.length) return;
+  for (const z of level.zwevers || []){
+    if (z.lp != null){ const q = L.find(o => Number(o.x) === z.lp); if (q){ const d = loopputDak(q); z.l = d.l; z.r = d.r; } }
+    else if (z.kp != null){ const q = S.find(o => Number(o.x) === z.kp); if (q){ const d = kruipstamDak(q); z.l = d.l; z.r = d.r; } }
+  }
 }
 function loopputTeken(groundY, scale, cx){
   const L = level && level.loopPutten;
@@ -16989,13 +17066,13 @@ function speervalWandX(sp, scale){
 function speervalZegel(z){
   const sp = speervalZoek(z.speerval);
   if (!sp || (sp.st && sp.st !== 'wand')){
-    if (!z.aan) flashHint(zegelWie(z) + ' blijft donker: de speer zit niet in de wand');
+    if (!z.aan && !mentorAan()) flashHint(zegelWie(z) + ' blijft donker: de speer zit niet in de wand');
     return;
   }
   z.aan = true;
   sp.st = 'tril'; sp.t = 0; sp.vuur = false;
   speervalSpeel(valSpanSnd, SPEERVAL_SND.span);                   // hij spant
-  flashHint(zegelWie(z) + ' licht op: in de rotswand komt een speer los');
+  if (!mentorAan()) flashHint(zegelWie(z) + ' licht op: in de rotswand komt een speer los');   // de tutorial legt het zelf uit
 }
 const speervalKlaar = x => { const sp = speervalZoek(x); return !!sp && (!sp.st || sp.st === 'wand'); };
 // hij valt: na een treffer op Amir of een misser. Raakt hij de baviaan, dan blijft hij in zijn borst zitten
@@ -17018,6 +17095,7 @@ function speervalUpdate(dt, scale){
     else if (sp.st === 'vlucht'){
       sp.px += SPEERVAL.v * u * dt;
       if (sp.px - sp.px0 > SPEERVAL.ver * u || sp.px > cliffAt().wall) speervalVal(sp);
+      else if (sp.stopX != null && sp.px > sp.stopX){ sp.stopX = null; speervalVal(sp); }   // het voordoen in tutorial 2: hij valt achter de gids, niet op de speler
     }
     else if (sp.st === 'val'){                                 // vallen tot op de grond onder hem, in sprite-eenheden
       sp.vy += GRAVITY * dt; sp.hy -= sp.vy * dt;
@@ -17064,7 +17142,7 @@ function speervalTeken(groundY, scale, cx, achter){
 }
 function speervalReset(){
   speervalStil();
-  if (level && level.speervallen) for (const sp of level.speervallen){ sp.st = 'wand'; sp.t = 0; sp.px = null; }
+  if (level && level.speervallen) for (const sp of level.speervallen){ sp.st = 'wand'; sp.t = 0; sp.px = null; sp.stopX = null; }
 }
 // de baviaan houdt de fakkels dicht, maar alleen als er een speerval is: anders is hij niet te verslaan
 function bavBlokkeert(){
@@ -23777,7 +23855,7 @@ function stokTreffer(s, wx, h, sx, deel){
 // een takelbrug ertussen houdt hem gewoon tegen.
 // Op een galerij of dak in de stad (base boven de straat, dropAhead) slaat dezelfde slag hem eraf naar de straat, met de val
 // van Full Circle (s.fcVal, fcValLanding): hij landt, ligt even stil en leeft nog. Alleen als hij beneden veilig neerkomt.
-const STOK_RAND = { bereik: 110, v: 4.4, rust: 0.7, vervaag: CHAR_H * 1.6 };
+const STOK_RAND = { bereik: 220, v: 4.4, rust: 0.7, vervaag: CHAR_H * 1.6 };
 function stokRandDuw(s){
   const d = Math.sign(s.knock) || (s.x < playerX() ? -1 : 1), base = s.base || 0;
   const halfL = BAN_LIJF.half * banScale();
@@ -24943,16 +25021,21 @@ function rugUpdate(dt){
 const SPEER_WISSEL = { stof: 3 };
 let speerVolgorde = ['pathfinder', 'piercer', 'ardhi', 'standaard', 'geel', 'blauw', 'oud'];
 let speerOrdeVuil = false;
+// de voorkeur (speerPrio): aan zet het spel vanzelf de bovenste soort van de volgorde in je hand (de priority speer, Hold first
+// in de inventory) en de rest op je rug. Uit (Priority off in de inventory) wisselt het spel niets meer vanzelf: een
+// opgeraapte speer gaat in je hand als die leeg is en anders achteraan op je rug, en na een worp komt de voorste van je rug.
+// Z wisselt in allebei. Geldt voor de hele sessie, net als de volgorde.
+let speerPrio = true;
 function speerSoortVan(blauw){ return oudSoort(blauw) ? 'oud' : (speerSoortId(blauw) || 'standaard'); }
 function speerRang(blauw){ const i = speerVolgorde.indexOf(speerSoortVan(blauw)); return i < 0 ? speerVolgorde.length : i; }
 function speerNaam(blauw){ const s = SPEER_SOORTEN[speerSoortId(blauw) || 'standaard']; return (s && s.en) || 'Spear'; }
-function rugSort(){ rugSperen.sort((a, b) => speerRang(a.blauw) - speerRang(b.blauw)); }
+function rugSort(){ if (speerPrio) rugSperen.sort((a, b) => speerRang(a.blauw) - speerRang(b.blauw)); }
 // mag de speer in de hand nu wisselen: hij moet er zijn, en Amir is niet bezig met een steek, worp, zwaai of trek
 function speerWisselMag(){
   return spearFound && !dead && !thr && atkFrame < 0 && swFrame < 0 && rugTrekT <= 0 && !stofA && !shoveA;
 }
 function speerSorteer(){
-  if (!rugAan() || !rugSperen.length){ speerOrdeVuil = false; return; }
+  if (!speerPrio || !rugAan() || !rugSperen.length){ speerOrdeVuil = false; return; }
   rugSort();
   if (!spearFound){ speerOrdeVuil = false; return; }   // lege hand: rugTrekKlaar pakt straks de beste
   if (speerRang(rugSperen[0].blauw) >= speerRang(speerBlauw)){ speerOrdeVuil = false; return; }
@@ -24981,8 +25064,11 @@ function speerWissel(){
 function speerVoorop(blauw){
   const s = speerSoortVan(blauw);
   speerVolgorde = [s].concat(speerVolgorde.filter(x => x !== s));
+  speerPrio = true;
   speerOrdeVuil = true; speerSorteer();
 }
+// in de inventory: de voorkeur uit (het spel wisselt niets meer vanzelf)
+function speerPrioUit(){ speerPrio = false; speerOrdeVuil = false; }
 
 // ---- de tweede speer: vlak na een worp meteen een tweede (Second Spear en Tumbling Spear, Mkuki) ----
 // Druk F nog eens binnen DUBBEL.venster na het loslaten en Amir grijpt over zijn schouder een speer van zijn rug en
@@ -26235,6 +26321,81 @@ function propLaad(k){
 function propLaadLevel(lv){ for (const q of (lv && lv.props) || []) propLaad(q.k || q.kind); }
 for (const k in PROPS) if (!PROPS[k].lui) propLaad(k);
 
+// ---- hangers aan savannegebouwen ----------------------------------------
+// Kleine versieringen die aan de zijkant van een savannegebouw hangen, zodat het bewoond oogt: kalebasrammelaars
+// en windvangers met veren (Grok 517eee9b en 46bff867, zie claude/hut_hangers.md in het project). Ze horen bij de
+// plaat van het gebouw: elke plek die die plaat tekent (los decor, de dorpsplaten, de hut aan de start, de verre
+// hutjes) hangt ze er vanzelf aan. Per gebouw beslist een knikkerzak (regel 16) of er niets, een of twee hangen en
+// welke; een verse zak per level. Ze zwaaien zacht om hun lusje, elk in een eigen fase.
+const HANGER = {
+  dir: 'design/savanne/hangers/',
+  // hoogte in Amir (op de maat van hut_rond, vastgelegd door Tom: klein, aan de zijkant onder de dakrand)
+  soorten: { kalebas_rood: 0.44, kalebas_lang: 0.45, kalebas_kort: 0.27,
+             windvanger_hoorn: 0.47, windvanger_takje: 0.47, windvanger_latje: 0.47 },
+  // de soortzak: zoveel knikkers per soort (de hoorn en de rode kalebas vaker, het latje minder)
+  soortZak: { kalebas_rood: 2, kalebas_lang: 1, kalebas_kort: 2, windvanger_hoorn: 2, windvanger_takje: 1, windvanger_latje: 1 },
+  // de aantalzak: zoveel knikkers voor niets, een en twee hangers
+  aantalZak: [2, 5, 3],
+  // ophangpunten per plaat, links en rechts, als deel van breedte en hoogte: de rietrand van de ronde hut, de
+  // uiteinden van de latei boven de deur van de koepel, de onderste balkkoppen van de hoge koepel
+  haken: {
+    'design/savanne/hutten/hut_rond.png':         [[0.07, 0.585], [0.93, 0.585]],
+    'design/savanne/hutten/hut_koepel_groot.png': [[0.348, 0.572], [0.566, 0.572]],
+    'design/savanne/hutten/hut_koepel_hoog.png':  [[0.082, 0.585], [0.915, 0.585]]
+  },
+  lus: 0.03,          // zoveel van zijn hoogte steekt het lusje boven het haakje uit
+  zwaai: 0.07,        // radialen, de grootste uitslag
+  tempo: 1.3          // rad/s van de langzame golf
+};
+const hangerImg = {};
+let hangerZakken = {}, hangerKeuze = new WeakMap(), hangerLevel, hangerModus = 0;   // modus: 0 zak, 1 altijd twee, 2 uit (sandboxknop)
+const HANGER_MODI = ['bag', 'always', 'off'];
+function hangerLaad(){
+  for (const k in HANGER.soorten){
+    if (hangerImg[k]) continue;
+    const im = new Image(); hangerImg[k] = im;
+    zetBron(im, HANGER.dir + 'hanger_' + k + '.png', () => console.warn('ontbreekt: ' + HANGER.dir + 'hanger_' + k + '.png'));
+  }
+}
+function hangerKnikker(naam, vul){
+  let z = hangerZakken[naam];
+  if (!z || !z.length){
+    z = hangerZakken[naam] = vul();
+    for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
+  }
+  return z.pop();
+}
+function hangerVoor(obj){                      // de keuze voor dit gebouw, een keer per level
+  if (hangerLevel !== level){ hangerLevel = level; hangerZakken = {}; hangerKeuze = new WeakMap(); }
+  let k = hangerKeuze.get(obj);
+  if (k) return k;
+  const n = hangerModus === 1 ? 2 : hangerKnikker('aantal', () => HANGER.aantalZak.flatMap((m, i) => Array(m).fill(i)));
+  const soort = () => hangerKnikker('soort', () => Object.entries(HANGER.soortZak).flatMap(([s, m]) => Array(m).fill(s)));
+  const kant = n === 1 ? (Math.random() < 0.5 ? 0 : 1) : -1;
+  k = [0, 1].map(i => (n === 2 || i === kant) ? { soort: soort(), fase: Math.random() * 6.28 } : null);
+  hangerKeuze.set(obj, k);
+  return k;
+}
+// in het assenstelsel van de plaat: (0, 0) linksboven, w en h zoals de plaat getekend is (een spiegeling zit al in ctx)
+function hangersTeken(obj, src, w, h, amirPx){
+  const haken = HANGER.haken[src];
+  if (!haken || hangerModus === 2 || !obj) return;
+  hangerLaad();
+  const keuze = hangerVoor(obj), t = performance.now() / 1000;
+  for (let i = 0; i < 2; i++){
+    const q = keuze[i]; if (!q) continue;
+    const im = hangerImg[q.soort];
+    if (!im || !im.complete || !im.naturalWidth) continue;
+    const ih = amirPx * HANGER.soorten[q.soort], iw = im.naturalWidth * (ih / im.naturalHeight);
+    const hoek = HANGER.zwaai * (0.7 * Math.sin(t * HANGER.tempo + q.fase) + 0.3 * Math.sin(t * HANGER.tempo * 2.3 + q.fase * 1.7));
+    ctx.save();
+    ctx.translate(haken[i][0] * w, haken[i][1] * h);
+    ctx.rotate(hoek);
+    ctx.drawImage(im, -iw / 2, -ih * HANGER.lus, iw, ih);
+    ctx.restore();
+  }
+}
+
 // ---- dorpsdecor --------------------------------------------------------
 // De acht platen uit design/village, met de waarden uit design/village/metadata.json
 // ernaast overgenomen. h = hoogte in Amirs (heightInPlayerHeights): de hoogte volgt
@@ -26361,6 +26522,7 @@ function drawVillageProp(id, x, groundY, scale, cx, opt){
   ctx.translate(px, py);
   if (flip){ ctx.translate(size.w, 0); ctx.scale(-1, 1); }
   ctx.drawImage(def.layer === 'fg' ? villageImg[id] : (villageVoetCopy(id) || villageImg[id]), 0, 0, size.w, size.h);
+  if (def.layer !== 'fg') hangersTeken(o, def.src, size.w, size.h, size.h / (def.h * (1 - VILLAGE_FAR * depth)));   // de hangers (HANGER); de voorgrondhut niet
   const tint = depth * VILLAGE_TINT;
   if (tint > 0.002){
     const tc = villageTintCopy(id);
@@ -26654,6 +26816,7 @@ const hintEl = document.getElementById('hint');
 const HINT_START = hintEl.textContent;            // de uitleg van de toetsen bij het begin; restart zet er het stof bij als de stofveeg aan staat
 let hintTimer = null;
 function flashHint(msg, ms){
+  if (typeof mentor !== 'undefined' && mentorAan()) return;   // in de tutorials praat de gids: geen (Nederlandse) meldingen in de balk
   hintEl.textContent = msg;
   hintEl.classList.remove('gone');
   clearTimeout(hintTimer);
@@ -26765,6 +26928,15 @@ function mentorReset(){
   mentor = { def: M, spoor: null, i: 0, fase: 'wacht', t: 0, seg: -1, f: 0, eis: {}, ok: '', okT: 0, val: 0, valT: 0,
              faal: '', faalT: 0, race: null, wolkT: 0, wolkTekst: '', beeld: null };
   gidsLaad();
+  if (M.gids){                                   // de koppeling van dit spoor aan de gids (tutorial 2: design/tutorial/gids/spoor_2.json)
+    const g = mentorSporen[M.gids];
+    if (g && g !== 'laden') mentor.gidsSpoor = g;
+    else if (!g){
+      mentorSporen[M.gids] = 'laden';
+      fetch(M.gids).then(r => r.json()).then(j => { mentorSporen[M.gids] = j; if (mentor && mentor.def === M) mentor.gidsSpoor = j; })
+        .catch(() => { delete mentorSporen[M.gids]; });
+    }
+  }
   const s = mentorSporen[M.spoor];
   hintEl.classList.add('gone');                  // de toetsen leert de mentor je, niet de balk bovenin
   if (s && s !== 'laden'){ mentor.spoor = s; return; }
@@ -26776,7 +26948,7 @@ function mentorReset(){
     if (mentor && mentor.def === M) mentor.spoor = j;
   }).catch(() => { delete mentorSporen[M.spoor]; });
 }
-function mentorEvent(naam){ if (mentorAan()) mentor.eis[naam] = true; }   // rolStart en zo melden wat de speler deed
+function mentorEvent(naam){ if (mentorAan()) mentor.eis[naam] = (mentor.eis[naam] || 0) + 1; }   // rolStart en zo melden wat de speler deed (en hoe vaak: eisN)
 function mentorStation(){ return mentor.def.stations[mentor.i] || null; }
 // het beeld waar hij nu staat: in een stuk, of (wachtend) in de lus van het laatste stuk
 // waar in het spoor hij nu is: [stuk, beeld], stuk 0 is het begin (start), daarna segs[stuk - 1]
@@ -26807,6 +26979,7 @@ function mentorRemLijn(m, st, uitgepraat){
   if (m.race || !st) return null;
   const R = MENTOR.rem, ver = Math.min(R.afstand, (st.bij || MENTOR.bij) - 20);   // binnen `bij`, anders wacht hij voor altijd
   if (m.fase === 'demo' && st.kijk === false) return null;        // een stuk zonder "Watch." is meelopen ("Keep up!")
+  if (m.fase === 'demo' && st.valDemo) return (m.demoX == null ? mentorX() : m.demoX) + ver;   // de speerval: niet achter hem aan over het zegel
   if (m.fase === 'demo') return Math.min((m.demoX == null ? mentorX() : m.demoX) + ver, mentorX() + R.volg);
   if (m.fase === 'ok' || (m.fase === 'wacht' && !uitgepraat)) return mentorX() + ver;
   return null;
@@ -26838,10 +27011,13 @@ function mentorCamAan(){
 function mentorCamKlem(d){
   if (!mentorCamAan()) return d;
   const half = W / 2 / viewZoom(), ruim = half * (1 - MENTOR.cam.marge), mx = mentorX();
-  return Math.min(mx + ruim, Math.max(mx - ruim, d));
+  d = Math.min(mx + ruim, Math.max(mx - ruim, d));
+  const st = mentorStation();                      // tutorial 2: het doel om op te gooien ook in beeld (het hoge doel staat ver weg)
+  if (st && st.doelen && st.doelen.length && rolDoelen.length) d = Math.min(d, rolDoelen[0].x + ruim);
+  return d;
 }
 function mentorCamH(){ return mentorCamAan() && mentor.camH != null ? mentor.camH : null; }
-function mentorZeg(tekst, duur){ mentor.faal = tekst; mentor.faalT = duur || 2.2; }
+function mentorZeg(tekst, duur){ mentor.faal = tekst; mentor.faalT = duur || 2.2; mentor.faalLos = false; }
 // ---- de stem van de gids: ingesproken regels per station (ElevenLabs, stem "Guide", zie notities/tutorial.md) ----
 // Een station met `stem` speelt zijn uitleg als de speler in de buurt is (GIDS_STEM.bij), een keer per station: na een
 // val niet opnieuw. Een `zeg` in delen (een rij) toont steeds het deel dat hij nu zegt, en hij gaat pas verder als hij
@@ -26916,12 +27092,17 @@ function mentorUpdate(dt){
   const rent = keys['Shift'] && (keys['ArrowLeft'] || keys['a'] || keys['A'] || keys['ArrowRight'] || keys['d'] || keys['D']) && onGround && duckT < 0.5;
   m.sprintT = rent ? (m.sprintT || 0) + dt : 0;
   if (m.sprintT > 0.5) m.eis.sprint = true;
+  if (spear) m.eis.speer = true;                            // de eis 'speer': hij heeft de speer in de hand (tutorial 2)
   // niet voorbij hem: zolang hij uitlegt, voordoet of wacht, houdt hij je tegen (niet in de race, niet bij het slot)
-  if ((!m.race || m.fase === 'aftel') && st && (m.i < m.def.stations.length - 1 || m.fase === 'demo')){   // ook tijdens het aftellen: geen valse start
+  if ((!m.race || m.fase === 'aftel') && st && !st.vrij && (m.i < m.def.stations.length - 1 || m.fase === 'demo')){   // vrij: de speler mag voorbij hem (gooien en oprapen)   // ook tijdens het aftellen: geen valse start
     const grens = mentorX() + MENTOR.voor;
     if (world < grens){ world = grens; }
   }
-  if (m.fase !== 'wacht') mentorRem(m, mentorRemLijn(m, st, true));   // bij het wachten pas als bekend is of hij uitgepraat is
+  if (st && st.vrij && st.tot != null && world < st.tot) world = st.tot;   // vrij, maar niet verder dan `tot` (niet al naar het zegel van de speerval)
+  mentorDoelen(m, st, dt);                                  // tutorial 2: de doelen om op te gooien
+  mentorSpeerTerug(m, st, dt);                              // tutorial 2: een speer die je niet meer haalt komt terug
+  mentorValStap(m, st);                                     // tutorial 2: de speerval (voordoen en ontwijken)
+  if (m.fase !== 'wacht' && !(st && st.vrij)) mentorRem(m, mentorRemLijn(m, st, true));   // bij het wachten pas als bekend is of hij uitgepraat is
   if (m.fase === 'demo' || m.fase === 'race'){
     const sg = m.spoor.segs[m.seg];
     m.f += dt * MENTOR.fps * m.tempo;
@@ -26961,8 +27142,8 @@ function mentorUpdate(dt){
   }
   if (m.fase !== 'wacht' || !st) return;
   // wacht tot de speler bij hem is (op de grond) en gedaan heeft wat het station vraagt
-  const dicht = Math.abs(world - mentorX()) < (st.bij || MENTOR.bij) && onGround && !dead;
-  const gedaan = !st.eis || m.eis[st.eis];
+  const dicht = (st.vrij || Math.abs(world - mentorX()) < (st.bij || MENTOR.bij)) && onGround && !dead;   // vrij: waar de speler ook staat
+  const gedaan = !st.eis || (m.eis[st.eis] || 0) >= (st.eisN || 1);   // eisN: zo vaak (de lage zwaai twee keer)
   // stil: de speler staat (bijna) stil, pas dan zegt hij wat er nog mist
   m.stilT = Math.abs(world - (m.vorigeX == null ? world : m.vorigeX)) < 1 ? (m.stilT || 0) + dt : 0; m.vorigeX = world;
   // de stem (GIDS_STEM): een nieuw station begint bij deel 0; het deel klinkt als de speler in de buurt is, en het
@@ -26979,10 +27160,12 @@ function mentorUpdate(dt){
     && m.stemT > (stem[m.deel] && wantSound ? 0.3 : Math.max(GIDS_STEM.leesMin, deelTekst.split(' ').length * GIDS_STEM.lees));
   if (deelKlaar && m.deel < delen.length - 1){ m.deel++; }
   const uitgepraat = m.deel >= delen.length - 1 && (!stem.length || deelKlaar);
-  mentorRem(m, mentorRemLijn(m, st, uitgepraat));
+  if (!st.vrij) mentorRem(m, mentorRemLijn(m, st, uitgepraat));
+  if (st.golven) mentorGolven(m, st, dt, uitgepraat);      // tutorial 2: slangen in golven (de eis 'golven')
   if (dicht && gedaan && uitgepraat && m.t > 1 && (st.seg != null || st.ok)){
     m.faalT = 0; m.fase = 'ok'; mentorOkDeel(m, st, 0);
   }
+  else if (dicht && !gedaan && uitgepraat && st.nogSpeer && !spear && spearX != null && m.faalT <= 0 && m.stilT > 0.4) mentorZeg(st.nogSpeer, 2.6);   // gemist: eerst oprapen
   else if (dicht && !gedaan && uitgepraat && st.nog && m.faalT <= 0 && m.stilT > 0.4) mentorNog(m, st);   // niet door zijn uitleg heen   // bij hem, maar het trucje nog niet gedaan
 }
 // `nog` met zijn `nogStem`: de tekst komt terug zolang de speler stilstaat, de stem hooguit eens per GIDS_STEM.nogOpnieuw s
@@ -26993,6 +27176,109 @@ function mentorNog(m, st){
     m.nogStemT = nu; gidsStemSpeel(st.nogStem); duur = Math.max(duur, gidsStemDuur(st.nogStem) + 0.3);
   }
   mentorZeg(st.nog, duur);
+}
+// ---- tutorial 2: gooien op een doel (station met `doelen`) ----
+// Komt een station met `doelen` aan de beurt, dan staan die doelen er (de oefendoelen van de rol-worp, ROL_DOEL); een
+// station zonder het veld laat ze staan, `doelen: []` haalt ze weg. `h` in Amir, `heen` (wereld-px) en `v` laten het doel
+// heen en weer gaan. Een treffer meldt 'doel', de speer valt voor de paal (rolDoelTreffer).
+function mentorDoelen(m, st, dt){
+  if (st && st.doelen && m.doelI !== m.i && m.fase === 'wacht'){
+    m.doelI = m.i;
+    rolDoelen = st.doelen.map(d => ({ x: d.x, x0: d.x, h: (d.h || ROL_DOEL.hoog) * CHAR_H, flits: -9, heen: d.heen || 0, v: d.v || 0, fase: 0 }));
+  }
+  for (const d of rolDoelen) if (d.heen){                 // heen en weer, zacht omkeren aan de randen
+    d.fase += dt * d.v / Math.max(1, d.heen);
+    d.x = d.x0 + Math.sin(d.fase) * d.heen;
+  }
+}
+// Kwijt: ligt de speer voorbij `tot` (waar je niet mag komen), verder dan MENTOR.terugSpeer.ver van de speler, of zit hij
+// hoog in een wand of rots, dan gooit de gids je na `wacht` s een nieuwe toe: hij ligt dan voor je, met een regel uit `zeg`.
+MENTOR.terugSpeer = { ver: 1300, wacht: 1.6, hoog: 140, zeg: ['Too far, little spear. Here, take this one.', 'Lost it? Here. Again.'] };
+function mentorSpeerTerug(m, st, dt){
+  if (!st || !st.doelen && !st.vrij || spear || m.fase === 'demo'){ m.kwijtT = 0; return; }
+  const T = MENTOR.terugSpeer;
+  let x = null, vast = false;
+  if (jav && jav.state !== 'vlucht'){ x = jav.x; vast = jav.state === 'muur' && (jav.h || 0) > T.hoog; }
+  else if (!jav && spearX != null) x = spearX;
+  const kwijt = (x == null && !jav) || (x != null && (vast || Math.abs(x - world) > T.ver || (st.tot != null && x < st.tot - 30)));
+  m.kwijtT = kwijt ? (m.kwijtT || 0) + dt : 0;
+  if (m.kwijtT < T.wacht) return;
+  m.kwijtT = 0;
+  const nx = Math.max(st.tot != null ? st.tot + 60 : -1e9, world - 130);   // voor de speler, binnen het stuk
+  jav = null; javLost = 0; spearX = nx; spearH = null;
+  puffWorld(nx, 5, 0, 0.9, terrainH(nx));
+  m.terugI = ((m.terugI == null ? -1 : m.terugI) + 1) % T.zeg.length;
+  mentorZeg(T.zeg[m.terugI], 2.6); m.faalLos = true;
+}
+// ---- tutorial 2: de speerval (station met `valDemo` of `ontwijk`) ----
+// valDemo: tijdens zijn voordoen zet het spel de val zelf af (hij staat niet echt op het zegel), op tijd zodat de speer
+// hem raakt terwijl hij rolt, en de speer valt achter hem neer (stopX) in plaats van door te vliegen naar de speler.
+// ontwijk: vliegt de speer langs de speler terwijl die rolt, dan is de eis 'ontwijk' gedaan; geraakt of gebukt: een tip.
+function mentorValStap(m, st){
+  const sp = level.speervallen && level.speervallen[0], z = level.zegels && level.zegels.find(q => q.speerval != null);
+  if (!sp || !z) return;
+  if (m.fase === 'demo' && st && st.valDemo && m.valDemoI !== m.i){
+    const S = m.spoor.segs[m.seg], G = gidsKlaar() ? gidsSpoorNu().segs[m.seg + 1] : null;
+    let iRol = G ? G.findIndex(e => e && e[0] === 'rol') : -1;
+    if (iRol < 0) iRol = S.f.findIndex(f => /rol\//.test(m.spoor.beelden[f[2]]));
+    if (iRol >= 0){
+      const gx = S.f[iRol][0], u = CHAR_H * nowScale();
+      const vlucht = Math.max(0, gx - speervalWandX(sp, nowScale())) / (SPEERVAL.v * u);
+      const tTrig = iRol / MENTOR.fps + 0.2 - vlucht - SPEERVAL.wacht;
+      if (m.f / MENTOR.fps >= tTrig && speervalKlaar(sp.x)){ m.valDemoI = m.i; speervalZegel(z); sp.stopX = gx + 160; }
+    }
+  }
+  if (!st || st.eis !== 'ontwijk' || m.fase !== 'wacht') return;
+  if (sp.st === 'vlucht' && !m.valLangs && sp.px >= world){   // hij is bij de speler: rolde hij, of bukte hij?
+    m.valLangs = true;
+    if (rol) mentorEvent('ontwijk');
+    else if (invuln <= 0 && st.bukZeg) mentorZeg(st.bukZeg, 2.6);
+  }
+  if (sp.st === 'val' && !m.valLangs && Math.abs(sp.px - world) < 200){ m.valLangs = true; if (st.raakZeg) mentorZeg(st.raakZeg, 2.6); }   // geraakt
+  if (sp.st === 'wand') m.valLangs = false;
+}
+// ---- tutorial 2: slangen in golven (station met `golven`) ----
+// Is de gids uitgepraat en staat de speler bij hem, dan komen de slangen van een golf net buiten beeld van achteren
+// (rechts, de kant waar de speler vandaan komt) op Amir af, met `tussen` wereld-px tussen elkaar en `speed` als tempo.
+// Zijn ze allemaal dood, dan zegt hij iets (`golfZeg`, of `dubbel` als ze in een zwaai tegelijk vielen) en komt na
+// `golfPauze` s de volgende golf. Na de laatste is de eis 'golven' gedaan. Een voor een mag ook: alleen de lof is anders.
+function mentorSlang(x, speed){
+  const s = makeSnake('groen');
+  s.x = x; s.side = x > world ? 1 : -1; s.speed = speed || 1; s.base = terrainH(x);
+  s.tutSlang = true; s.tutOver = s.side < 0;       // van links: langs de rots van de gids (uitzondering op regel 7, op verzoek)
+  snakes.push(s);
+  return s;
+}
+function mentorSlangDood(s){ return !snakes.includes(s) || s.state === 'dying' || s.state === 'gone' || s.state === 'dead'; }
+function mentorGolven(m, st, dt, uitgepraat){
+  if (!m.golf || m.golf.i !== m.i) m.golf = { i: m.i, n: -1, slangen: [], wacht: 0, klaar: false, doden: [] };
+  const G = m.golf;
+  if (G.klaar) return;
+  if (G.n < 0){                                             // de eerste golf: pas als hij uitgepraat is en de speler bij hem staat
+    if (!uitgepraat || Math.abs(world - mentorX()) > (st.bij || MENTOR.bij) + 60 || dead) return;
+    G.n = 0; G.wacht = 0.4; return;
+  }
+  if (G.wacht > 0){
+    G.wacht -= dt;
+    if (G.wacht > 0) return;
+    const w = st.golven[G.n], rand = W / 2 / viewZoom() + 160;
+    G.slangen = []; G.doden = [];
+    // beide: om en om rechts en links (de lage zwaai raakt naar twee kanten); `later` schuift de slang van links verder weg
+    for (let k = 0; k < (w.n || 1); k++){
+      const links = w.beide && k % 2 === 1;
+      G.slangen.push(mentorSlang(links ? world - rand - (w.later || 0) : world + rand + Math.floor(k / (w.beide ? 2 : 1)) * (w.tussen || 80), w.speed));
+    }
+    return;
+  }
+  for (const s of G.slangen) if (mentorSlangDood(s) && !G.doden.some(d => d.s === s)) G.doden.push({ s, t: m.klok });
+  if (G.doden.length < G.slangen.length) return;
+  // deze golf is weg: in een zwaai tegelijk (binnen 0,2 s), of een voor een
+  const dubbel = G.slangen.length > 1 && G.doden[G.doden.length - 1].t - G.doden[0].t < 0.5;   // een zwaai raakt over 0,35 s (SWEEP_FROM tot SWEEP_TO)
+  const laatste = G.n >= st.golven.length - 1;
+  const pool = dubbel && st.dubbel ? st.dubbel : laatste ? null : st.golfZeg;
+  if (pool && pool.length){ m.golfZegI = ((m.golfZegI == null ? -1 : m.golfZegI) + 1); mentorZeg(pool[(dubbel ? m.golfZegI : G.n) % pool.length], 2.2); m.faalLos = true; }   // los: zonder de uitleg erachter
+  if (laatste){ G.klaar = true; m.eis.golven = 1; return; }
+  G.n++; G.wacht = st.golfPauze || 1.8;
 }
 function mentorRaceUit(win){
   const d = mentor.def;
@@ -27118,11 +27404,13 @@ function gidsLuchtFrame(anim, s, i){
   }
   return null;
 }
-function gidsKlaar(){ return gids && gids !== 'laden' && mentor && mentor.spoor; }
+// een level met een eigen spoor (tutorial 2) heeft ook een eigen koppeling aan de gids: mentor.gids (gids_bouw.py --spoor)
+function gidsKlaar(){ return gids && gids !== 'laden' && mentor && mentor.spoor && (!mentor.def.gids || !!mentor.gidsSpoor); }
+function gidsSpoorNu(){ return mentor.gidsSpoor || gids.spoor; }
 // het frame van de gids nu: [anim, index]
 function gidsNu(){
   const [s, i] = mentorPos();
-  const rij = gids.spoor.segs[s];
+  const rij = gidsSpoorNu().segs[s];
   let [anim, af] = rij && rij[i] ? rij[i] : ['idle', -1];
   if (anim === 'ren') return ['ren', gidsRenFrame()];
   if (GIDS.lucht[anim] && i < rij.length){                       // in de lucht: de houding volgt zijn snelheid, zoals bij Amir
@@ -27270,11 +27558,11 @@ function mentorTeken(groundY, scale, cx){
   }
 }
 // ---- de tekstwolk: wat hij zegt, met de toetsen als knopjes erin ----
-const MENTOR_TOETS = { LEFT: '←', RIGHT: '→', UP: '↑', DOWN: '↓', SHIFT: 'Shift', SPACE: 'Space', V: 'V', E: 'E' };
+const MENTOR_TOETS = { LEFT: '←', RIGHT: '→', UP: '↑', DOWN: '↓', SHIFT: 'Shift', SPACE: 'Space', V: 'V', E: 'E', F: 'F' };
 function mentorTekstNu(){
   const m = mentor, st = mentorStation();
   if (m.faalT > 0){                                         // de grap, en de uitleg blijft eronder staan
-    const zeg = m.fase === 'wacht' && st && st.zeg && m.faal !== st.nog ? ' ' + mentorZegNu(st) : '';
+    const zeg = m.fase === 'wacht' && st && st.zeg && m.faal !== st.nog && !m.faalLos ? ' ' + mentorZegNu(st) : '';
     return m.faal + zeg;
   }
   if (m.uitslagT > 0) return m.uitslag;
@@ -27852,7 +28140,7 @@ function prooiTeken(sx, topY, s, scale){
 //   vast. Alleen op aarde: niet op een dak, galerij, houten vloer, brug, kooi of stenen grond (ardhiAarde).
 const ARDHI = {
   speer: { w: 624, h: 77, tipX: 623, tipY: 37.5 },      // design/speer/ardhi/jav.png, de punt rechts (tools/ardhi_bak.py)
-  kans: { stok: [1, 33], steek: [1, 25], worp: [1, 10] },   // de knikkerzak: zoveel raak op zoveel knikkers (3%, 4%, 10%); de draaislag van Full Circle telt als steek
+  kans: { stok: [1, 22], steek: [1, 25], worp: [1, 10] },   // de knikkerzak: zoveel raak op zoveel knikkers (4,5%, 4%, 10%); de draaislag van Full Circle telt als steek
   // Ardhi's Bloom ('ardhibloom', na Ardhi's Reach, naast Roots): de kans van de speer verdubbeld, eigen zakken (ardhiKnikker
   // met '_bloom'); de stokken (Ardhi's Grip) niet. Aderen: lichtgolven die over de speer naar de punt lopen, en in de worp
   // een dun golvend spoor; afgesteld in de tool Ardhi Speergloed (https://claude.ai/artifact/QBUSAumGJinm2vEuo3UZ4D)
@@ -29853,6 +30141,14 @@ function rolDoelRaak(x, h, scale){
 }
 function rolDoelTreffer(d){
   d.flits = performance.now() / 1000;
+  if (mentorAan()){                                      // tutorial 2: geen speren op de rug, dus de speer valt voor de paal en E raapt hem op
+    hitstop = Math.max(hitstop, 0.08); shake = Math.max(shake, 0.14);
+    const dir = jav ? jav.dir : -1;
+    puffWorld(d.x, 4, 0, 0.8, terrainH(d.x));
+    jav = null; javLost = 0; spearX = d.x - dir * 50; spearH = null;
+    mentorEvent('doel');
+    return;
+  }
   if (jav && jav.crit) critFx(d.x, jav.h);              // True Flight: ook op het oefendoel zie je de crit
   const k = Math.min(2, ROL_WORP.inslag);
   if (k > 0 && jav){
@@ -30096,6 +30392,7 @@ function startJump(){
 // `doorval: true` (Test 79), de sandbox met de knop Drop through onder De stad.
 const DOORVAL = {
   duur: 0.3,                               // zo lang (s) telt die vloer niet als landingsplek: dan is hij er al voorbij
+  zak: 0.1,                                // door een doek: zo lang (s) gaat hij eerst even door de knieen, dan valt hij erdoor
   tik: 0.3,                                // twee keer omlaag binnen zoveel seconden is doorzakken (omlaag + omhoog is op een laptop onhandig)
   soorten: { galerij: 1, balkon: 1, putbalk: 1, tafel: 1, riet: 1, kooi: 1 },
   sb: false                                // de sandboxknop
@@ -30111,26 +30408,34 @@ function doorvalTik(){
   return doorvalStart(true);
 }
 function doorvalAan(){ return sandbox ? DOORVAL.sb : !!(level && level.doorval); }
-function doorvalbaar(p){ return !!(p && p.thin && DOORVAL.soorten[p.stad]); }
+function doorvalbaar(p){ return !!(p && p.thin && (DOORVAL.soorten[p.stad] || p.springdoek)); }
 function doorvalNegeer(p){ return doorvalT > 0 && doorvalbaar(p) && Math.abs(p.topH - doorvalH) < 3; }
-function doorvalStart(tik){
-  if (!doorvalAan() || !(tik || downKey()) || !onGround || jump || dead || amirVast() || hurt > 0) return false;
+// doek: de doeken (strakke luifel en rechte springdoek), in elk level: omlaag en je valt erdoorheen (stadDoekDoorval)
+function doorvalStart(tik, doek){
+  if (!(doek || doorvalAan()) || !(tik || downKey()) || !onGround || jump || dead || amirVast() || hurt > 0) return false;
   const sc = nowScale(), sw = steunVan(PLAYER_HALF_W * CHAR_H * sc);
   const g = grondVloer(world, ph);
   if (g != null && Math.abs(g - ph) <= 2) return false;            // hij staat op de grond zelf
   let dun = false;
   for (const p of platsNear(sc)){
     if (world + sw <= p.left || world - sw >= p.right || Math.abs(p.topH - ph) > 2) continue;
-    if (!doorvalbaar(p)) return false;                             // iets massiefs op dezelfde hoogte: dat draagt
+    if (!doorvalbaar(p) || (doek && !p.springdoek)) return false;  // iets massiefs op dezelfde hoogte: dat draagt
     dun = true;
   }
   if (!dun) return false;
+  duckT = 0; duckHoldAcc = 0; duckShare = 1;
+  // door een doek: eerst een fractie door de knieen (de fase zak, met de hurkpose van de sprong), dan valt hij erdoor
+  // (doorvalLos, vanuit updateJump na DOORVAL.zak) met de val-houding: top, val, landing
+  if (doek){ jump = { phase: 'zak', t: 0 }; return true; }
+  doorvalLos(true);
+  return true;
+}
+// nu echt erdoorheen: de vloer op deze hoogte telt even niet. step: een afstapje (galerij, kraam), geen val-pose voor een klein stukje
+function doorvalLos(step){
   doorvalT = DOORVAL.duur; doorvalH = ph;
   onGround = false; pvh = 0; amirPlat = null; coyote = 0;
-  duckT = 0; duckHoldAcc = 0; duckShare = 1;
-  jump = { phase: 'air', t: 0, step: true };                       // een afstapje, geen sprong (zie jumpFrame)
+  jump = step ? { phase: 'air', t: 0, step: true } : { phase: 'air', t: 0 };
   puffDust(3);
-  return true;
 }
 
 function puffDust(n){
@@ -34395,7 +34700,7 @@ const STAD = {
                            [596, 175], [656, 164], [716, 151], [776, 138], [836, 123], [900, 110]],
                    // buik: de onderkant van de doek zakt zoveel keer verder dan de bovenkant (hij rekt uit onder het gewicht);
                    // buk: gebukt staan zijn voeten verder uit elkaar, dan is de kuil zoveel breder
-                   kuil: { diep: 0.12, breed: 0.36, amir: 0.6, voor: 0.3, rand: 0.05, uit: 0.15, buik: 1.8, buk: 1.45, voet: 0.12 },   // voet: halve voetafstand in Amir
+                   kuil: { diep: 0.12, breed: 0.36, amir: 0.6, voor: 0.3, rand: 0.05, uit: 0.15, buik: 1.8, buk: 1.45, voet: 0.12, over: 0.05 },   // voet: halve voetafstand in Amir
                    // vast: de doek zit vast aan de stam (bron-x tot vast[0]) en aan de paal (vanaf vast[2]); daar zakt hij niet, en over
                    // vast[1] en vast[3] bron-px loopt de kuil daarnaartoe uit, zodat er geen gat valt tussen doek en hout.
                    // omhoog: doorveren boven de rustplek mag maar zoveel keer zo ver als omlaag zakken (anders gat onder de doek)
@@ -35801,6 +36106,7 @@ function stadLuifelWorp(p){
 }
 function stadLuifelStap(dt){
   stadKuilStap();                                // de strakke luifel: staat Amir erop (hier, niet bij het tekenen: daar is world de camera)
+  if (onGround && downKey() && stadAan()) doorvalStart(false, true);   // omlaag op een doek: erdoorheen vallen (in plaats van bukken)
   if (!stadLuifelVx) return;
   if (onGround || dead || fell){ stadLuifelVx = 0; return; }
   world += stadLuifelVx * dt;
@@ -37927,7 +38233,7 @@ function dukaRegieStap(rdt){
       const x = R.w.x + D.voor, v = binnenVloer(x, 0);
       world = x; ph = v + D.val * CHAR_H; valVan = ph; pvh = 0; onGround = false; fell = false; coyote = 0; amirPlat = null;
       jump = { phase: 'air', t: 0, step: true }; facing = -1; knock = 0; glij = 0;
-      winkelGeheim.achter = false; winkelGeheim.betrap = 0; winkelGeheim.lawaai = 0;
+      winkelGeheim.achter = false; winkelGeheim.betrap = 0; winkelGeheim.lawaai = 0; winkelGeheim.sluip = 0;
       dukaWolkZet(x, ph + 0.4 * CHAR_H, 0.6);
       dukaRegie = null; M.fase = 'actie';               // de rest van de klap speelt gewoon af, dan weer rust
     }
@@ -37992,6 +38298,16 @@ function winkelGeheimStap(dt, kruipt, loopt){
   // hoort hij nog niet)
   G.lawaai = G.achter && ph < 2 && loopt && !kruipt ? (G.lawaai || 0) + dt : Math.max(0, (G.lawaai || 0) - dt);
   if (G.achter && G.lawaai > K.hoor && winkelGeheimOm() && !stadTrapFade){ G.lawaai = 0; dukaBetrap(b, true); return; }
+  // de sluipgrens: het eerste stuk achter de toonbank (K.vrij van de weg naar het doek) mag je nog lopen, daarna alleen
+  // gebukt. Voorbij die grens telt elke pixel die je niet gebukt aflegt (lopen, springen, rollen), zonder dat het wegebt:
+  // stilstaan tussen de stappen, hoppen of een rol bracht je anders rechtop bij het doek. K.marge vangt een landing op
+  const sx = world;
+  if (G.achter && !stadTrapFade){
+    const grens = b.winkel.x - K.vrij * (b.winkel.x - winkelGeheimDeurX(b.winkel, nowScale()));
+    if (Number.isFinite(G.sluipX) && world < grens && !kruipt) G.sluip = (G.sluip || 0) + Math.abs(world - G.sluipX);
+    if (G.sluip > K.marge && winkelGeheimOm()){ G.sluip = 0; G.sluipX = NaN; dukaBetrap(b, true); return; }
+  } else G.sluip = 0;
+  G.sluipX = G.achter ? sx : NaN;
   if (G.achter && !winkelGeheimOm() && world < b.winkel.x && !stadTrapFade){
     G.betrap += dt;
     if (G.betrap > K.betrap){ G.betrap = 0; dukaBetrap(b, false); }
@@ -38295,8 +38611,9 @@ const WINKEL = {
   // het geheim (alleen een winkel met geheim: { naar }, nu Ishmul): af en toe (achterKans per keer dat hij verder loopt) loopt
   // hij naar achteren, voorbij het doek, en staat daar met zijn rug naar je toe (achterin). Spring dan over de toonbank en
   // sluip (gebukt) naar het doek: E brengt je naar de achterkamer met een kist met goud. Loop je rechtop achter de toonbank,
-  // dan hoort hij je; kijkt hij en sta je erachter, dan zet hij je terug
-  geheim: { kans: 1, achterKans: 0.1, achterKansSandbox: 0.35, achterin: [4, 5.5], achterNaast: 0.45, betrap: 0.35, hoor: 0.6, sprong: 0.55, doorzicht: 0.55 },
+  // dan hoort hij je; kijkt hij en sta je erachter, dan zet hij je terug. Voorbij vrij (deel van de weg naar het doek) moet je
+  // gebukt: meer dan marge pixels rechtop (lopen, springen, rollen) en hij hoort je (winkelGeheimStap)
+  geheim: { kans: 1, achterKans: 0.1, achterKansSandbox: 0.35, achterin: [4, 5.5], achterNaast: 0.45, betrap: 0.35, hoor: 0.6, vrij: 0.35, marge: 30, sprong: 0.55, doorzicht: 0.55 },
   P: 320                   // pixels per Amir in de opgebouwde beelden
 };
 let winkelImgs = null;
@@ -39947,7 +40264,9 @@ function invSperenToon(){
     const b = document.createElement('button');
     b.className = 'invspeer' + (sp.hand ? ' hand' : '') + (i === invSpeer ? ' kies' : '');
     b.title = speerNaam(sp.blauw);
-    b.innerHTML = '<img src="' + invSpeerImg(sp.blauw) + '" alt=""><small>' + (sp.hand ? 'In your hand' : 'On your back' + (l.length > 2 ? ' ' + i : '')) + '</small>';
+    const prio = speerPrio && speerVolgorde.indexOf(speerSoortVan(sp.blauw)) === 0;   // de priority speer
+    if (prio) b.className += ' prio';
+    b.innerHTML = '<img src="' + invSpeerImg(sp.blauw) + '" alt=""><small>' + (prio ? '\u2605 ' : '') + (sp.hand ? 'In your hand' : 'On your back' + (l.length > 2 ? ' ' + i : '')) + '</small>';
     b.onclick = () => { invSpeer = i; invKeus = -1; invUIToon(); };
     el.appendChild(b);
   });
@@ -39960,13 +40279,26 @@ function invSpeerInfo(l){
   document.getElementById('invnaam').textContent = speerNaam(sp.blauw);
   document.getElementById('invsfeer').textContent = q ? '\u201C' + q.sfeer + '\u201D' : '';
   document.getElementById('invbron').textContent = q ? q.bron : '';
-  const plek = speerVolgorde.indexOf(soort);
+  const plek = speerVolgorde.indexOf(soort), prio = speerPrio && plek === 0;
   document.getElementById('invuitleg').textContent = (kracht || INV_SPEER_UITLEG[soort] || INV_SPEER_UITLEG.standaard)
-    + (plek === 0 ? ' This kind goes in your hand first.' : ' Hold first puts this kind in your hand.')
+    + (prio ? ' This is your priority spear: when you pick one up it always goes in your hand, the others on your back.'
+            : speerPrio ? ' Hold first makes this your priority spear: picked up, it always goes in your hand.'
+                        : ' Priority is off: a spear you pick up goes on your back when your hand is full. Hold first makes this your priority spear.')
     + ' ' + SPEER_Z_UITLEG;
   const knop = document.getElementById('invgebruik');
-  knop.classList.toggle('weg', plek === 0 && sp.hand);
+  knop.classList.toggle('weg', prio && sp.hand);
   knop.textContent = 'Hold first';
+  speerPrioKnop(prio);
+}
+// de tweede knop bij een speer: Priority off, alleen bij de priority speer zelf
+function speerPrioKnop(zie){
+  const knop = document.getElementById('invgebruik');
+  let p = document.getElementById('invprio');
+  if (!p){ p = document.createElement('button'); p.id = 'invprio'; p.textContent = 'Priority off'; knop.after(p);
+           p.onclick = () => { speerPrioUit(); invUIToon();
+             document.getElementById('invuitleg').textContent = 'Priority is off: the game no longer swaps your spears by itself. '
+               + 'A spear you pick up goes in your hand only when it is empty. ' + SPEER_Z_UITLEG; }; }
+  p.className = knop.className.replace(/\bweg\b/, '').trim() + (zie ? '' : ' weg');
 }
 function invLijst(){ return Array(hppotionCarry).fill('kalebas').concat(Array(gifCarry).fill('gif')).concat(islotLijst()); }
 // ---- itemslots: twee plekken onder R en T voor de spullen van Kivuli (ISLOT) ----
@@ -40399,12 +40731,12 @@ function islotTekenVoor(groundY, scale, cx){
   }
   ctx.restore();
 }
-// de balk: de twee slots met hun ding en hoeveel je er nog hebt
+// de balk: de twee slots met hun ding en hoeveel je er nog hebt; een vak staat er alleen als je er in de inventory iets op gezet hebt
 function islotStaat(i){
   const k = islot[i], el = document.querySelector('img[data-islot="' + i + '"]');
   const src = k ? ISLOT.info[k].img : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
   if (el && el.getAttribute('src') !== src) el.setAttribute('src', src);
-  return { zien: !!islotIets(), klaar: !!(k && islotTas[k] > 0), p: 1, tel: k ? islotTas[k] : null, dim: !k,
+  return { zien: !!k, klaar: !!(k && islotTas[k] > 0), p: 1, tel: k ? islotTas[k] : null, dim: !k,
            aan: (k === 'klei' && islotKleiAan()) || (k === 'mirrors' && islotMirAan(islotMij())) };
 }
 // de inventory: de spullen van Kivuli, met twee knoppen (slot R en slot T)
@@ -40435,7 +40767,7 @@ function invUIToon(){
   knop.classList.toggle('weg', !ding);
   if (ding) knop.textContent = ding.knop;
   islotKnopT(ding);   // de spullen van Kivuli: een tweede knop, Slot T (ISLOT)
-  if (!ding && invSpeer >= 0) invSpeerInfo(sperenL);
+  if (!ding && invSpeer >= 0) invSpeerInfo(sperenL); else speerPrioKnop(false);
 }
 function islotKnopT(ding){
   const knop = document.getElementById('invgebruik');
@@ -40469,7 +40801,7 @@ document.getElementById('invgebruik').onclick = () => {
     if (sp){
       speerVoorop(sp.blauw);
       invSpeer = 0; invUIToon();
-      document.getElementById('invuitleg').textContent = speerNaam(sp.blauw) + ' goes in your hand first now.'
+      document.getElementById('invuitleg').textContent = speerNaam(sp.blauw) + ' is your priority spear now: picked up, it always goes in your hand.'
         + (speerOrdeVuil ? ' You take it as soon as you are free.' : '');
     }
     return;
@@ -42068,22 +42400,23 @@ function stadLuifelDip(D, kx, sg){
   const d = D < 0 ? D * STAD.plein.luifelStrak.omhoog : D;   // omhoog staat naast vast, niet in kuil: kuil.omhoog gaf NaN en een doek die wegviel
   return x => d * Math.exp(-Math.pow((x - kx) / sg, 2));
 }
-// de plaat in kolommen, elk zoveel lager als de kuil daar is (dip in scherm-px op scherm-x); voor: alleen de voorrand
+// de plaat in kolommen, elk zoveel lager als de kuil daar is (dip in scherm-px op scherm-x); voor: alleen de voorrand,
+// een getal: zoveel keer de kuil zakt de voorrand (stadVoorZak)
 function stadLuifelStrakKolommen(p, lm, groundY, scale, cx, dip, voor){
   const L = lm.L, im = stadLuifelStrakBeeld(p.kleur), q = stadQ(im, 1), th = terrainH(lm.wand), A = CHAR_H * scale;
   const top = groundY - (th + lm.top) * scale, wx0 = cx + (lm.wand - world), fs = lm.fs;
   const kx = cx + (stadKuil(p).x - world), reik = 2.5 * stadKuilBreed(L) * A;
   ctx.save(); ctx.translate(wx0, 0); ctx.scale(-lm.dir, 1);    // lokaal: x = (bron-x - wand) * fs
-  const stap = voor ? 3 : 6;
+  const vr = voor !== false, stap = vr ? 3 : 6;
   for (let x = 0; x < L.w; x += stap){
     const sxm = wx0 + lm.dir * (L.wand - (x + stap / 2)) * fs, d = dip(sxm) * stadLuifelVast(L, x + stap / 2);
     const ob = Math.min(L.h, Math.ceil(stadStalY(L, x + stap / 2, L.onder)) + 2);   // de onderrand van de doek in deze kolom
-    if (voor){
+    if (vr){
       if (Math.abs(sxm - kx) > reik || x + stap < L.stal[0][0] || x > L.stal[L.stal.length - 1][0]) continue;   // alleen de doek zelf, niet de paal of de franje
       const sy = Math.max(0, stadStalY(L, x + stap / 2) - L.kuil.rand * CHAR_H / lm.fsH);
       // tot op de uitgezakte onderkant van de achterste laag, zodat er niets van Amir onderuit steekt
       // veert de doek omhoog (d < 0), dan blijft de onderrand op het hout en rekt alleen de bovenkant mee, anders knippert er een spleet
-      const ov = top + sy * fs + d * L.kuil.voor, oh = d < 0 ? (ob - sy) * fs - d * L.kuil.voor : (ob - sy) * fs + d * (L.kuil.buik - L.kuil.voor);
+      const ov = top + sy * fs + d * voor, oh = d < 0 ? (ob - sy) * fs - d * voor : (ob - sy) * fs + d * (L.kuil.buik - voor);
       if (ob > sy) ctx.drawImage(im, x * q, sy * q, (stap + 1) * q, (ob - sy) * q, (x - L.wand) * fs, ov, (stap + 1) * fs, oh);
     } else {
       ctx.drawImage(im, x * q, ob * q, (stap + 1) * q, (L.h - ob) * q, (x - L.wand) * fs, top + ob * fs, (stap + 1) * fs, (L.h - ob) * fs);   // het hout eronder
@@ -42145,6 +42478,13 @@ function stadLuifelStrakTeken(p, groundY, scale, cx, zicht){
     ctx.beginPath(); ctx.arc(kx, y, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
 }
+// hoe ver de voorrand van de strakke luifel in de kuil zakt, als deel van de kuil. Amir staat kuil.amir diep; de voorrand
+// valt minstens kuil.over Amir over zijn voeten. Op een kleine luifel (Ishmul, maat 0,45) is de kuil ondiep en was dat maar
+// een paar pixels: dan stonden zijn voeten bovenop de doek. Daar zakt de voorrand dus minder (of komt hij iets omhoog).
+function stadVoorZak(p){
+  const K = STAD.plein.luifelStrak.kuil;
+  return Math.min(K.voor, K.amir - K.over / stadKuilDiep(p));
+}
 // na Amir: de voorrand van de kuil over zijn voeten (in de render-lus, na de personages)
 function stadLuifelVoor(groundY, scale, cx){
   if (!stadAan()) return;
@@ -42152,7 +42492,7 @@ function stadLuifelVoor(groundY, scale, cx){
     if (p.stijl !== 'strak' || p.gevel == null || !stadKlaar('luifelStrak')) continue;
     const K = stadKuil(p); if (K.rust < 0.05) continue;
     const L = STAD.plein.luifelStrak, A = CHAR_H * scale, D = stadKuilDiep(p) * A * K.amp, sg = stadKuilBreed(L) * A, kx = cx + (K.x - world);
-    stadLuifelStrakKolommen(p, stadLuifelMaat(p, scale), groundY, scale, cx, stadLuifelDip(D, kx, sg), true);
+    stadLuifelStrakKolommen(p, stadLuifelMaat(p, scale), groundY, scale, cx, stadLuifelDip(D, kx, sg), stadVoorZak(p));
   }
   // de rechte springdoek: de doek opnieuw, minder diep ingezakt, in een vak rond Amir vanaf net boven zijn voeten
   if (!stadKlaar('luifel')) return;
@@ -43157,6 +43497,7 @@ function updateJump(dt, plats, halfW){
     else if (jump.phase === 'push' && jump.t >= PUSH_T){
       jump.phase = 'air'; jump.t = 0; pvh = jumpV() * (1 - (1 - POOL.jump) * waterDepthAt(world, ph)) * straalSprongK(); onGround = false; puffDust(4);
     } else if (jump.phase === 'land' && jump.t >= LAND_T) jump = null;
+    else if (jump.phase === 'zak' && jump.t >= DOORVAL.zak){ if (onGround && !dead) doorvalLos(false); else if (onGround) jump = null; }   // door de doek (DOORVAL)
   }
 
   if (coyote > 0){
@@ -43282,7 +43623,7 @@ function blockByPlatforms(plats, halfW){     // je loopt niet dwars door een rot
 
 function jumpFrame(){
   if (!jump) return -1;
-  if (jump.phase === 'crouch') return J_CROUCH;
+  if (jump.phase === 'crouch' || jump.phase === 'zak') return J_CROUCH;   // zak: even door de knieen op de doek (DOORVAL)
   if (jump.phase === 'push')   return J_PUSH;
   if (jump.phase === 'land')   return J_LAND;
   // Een afstapje van een rand (geen sprong) dat nog klein is: geen val-pose maar de gewone loop- of
@@ -46967,6 +47308,7 @@ function slangSchuif(s, dt, plats, cliff, tempo){
   if (cliff && s.x > cliff.wall - 60) s.x = Math.min(s.x, cliff.wall - 60);
   if (s.x < endWall() + 60) s.x = endWall() + 60;
   for (const p of plats){                      // a rock stops it (een terras niet, als hij kan klimmen)
+    if (s.tutOver && !p.terrace && level && (level.rocks || []).some(r => r.x === p.x)) continue;           // uitzondering op regel 7 (op verzoek, tutorial 2): de slang van links glipt langs de rots van de gids
     if (!blocksMonster(p, s.base || 0, s.klim, true)) continue;
     const half = 60 * (p.wPx / 400);
     if (s.x + half > p.left && s.x - half < p.right){
@@ -59610,6 +59952,7 @@ function drawPlacedFar(groundY){
       ctx.translate(px2, py2);
       if (p.flip){ ctx.translate(pw2, 0); ctx.scale(-1, 1); }
       ctx.drawImage(src2, 0, 0, pw2, ph2);
+      hangersTeken(p, def.src, pw2, ph2, ph2 / (def.h * p.scale));   // de hangers aan een savannegebouw (HANGER)
       ctx.restore();
     }
   }
@@ -59649,6 +59992,7 @@ function drawProps(groundY, unit, near){
     ctx.translate(x, y);
     if (p.flip){ ctx.translate(w, 0); ctx.scale(-1, 1); }
     ctx.drawImage(src, 0, 0, w, h);
+    hangersTeken(p, def.src, w, h, h / (def.h * p.scale));   // de hangers aan een savannegebouw (HANGER), ook aan de verre hutjes
     ctx.restore();
   }
 }
@@ -61161,7 +61505,7 @@ function winLevel(){
   const nb = document.getElementById('wnnext');
   nb.disabled = !hasNext;
   nb.textContent = hasNext ? 'Volgende level: ' + levelList[levelIdx + 1].name : 'Volgende level (komt nog)';
-  if (levelList === TUT_LEVELS){ nb.textContent = 'Tutorial complete'; tutGehaald(); }   // geen volgend level, wel het vinkje op de knop
+  if (levelList === TUT_LEVELS){ nb.textContent = hasNext ? 'Next: ' + levelList[levelIdx + 1].name : 'Tutorial complete'; tutGehaald(levelIdx); }   // het vinkje op de knop van deze tutorial
   document.getElementById('win').classList.add('on');
   if (typeof tlogFbToon === 'function') tlogFbToon('Level complete');   // de tester-logging: hoe was het (TLOG)
   tribeNaLevel(() => {                            // eerst de nieuwe ability van je tribe
@@ -61270,6 +61614,7 @@ function loop(now){
   const halfWNow = PLAYER_HALF_W * CHAR_H * scaleNow;
   if (dt > 0) takelUpdate(dt);                    // het takelwiel: het rad draait naar zijn doel, het plateau zakt en veert
   if (dt > 0) hstamUpdate(dt);                    // de hangende stam: slingert, valt een kant op, dan plat (HSTAM)
+  loopputDakStap();                               // het loopvlak van de loopput en de kruipstam schaalt mee met het beeld (LOOPPUT)
   if (dt > 0) holstamUpdate(dt);                  // de holle stam: de voorkant vervaagt als Amir erin staat, en de vuurvliegjes (HOLSTAM)
   if (dt > 0) mistStootStap(dt);                  // een klap in de mist loopt weer dicht (MIST_STOOT)
   if (dt > 0) deurUpdate(dt);                     // de deur in de rotswand: vliegt open als Amir dichtbij komt, en laat een bandiet los
@@ -61909,6 +62254,9 @@ function loop(now){
           const hw = hutImg.naturalWidth / hutImg.naturalHeight * hh;
           const hx = cxp + c.wPx * HUT.at - hw / 2;
           ctx.drawImage(hutImg, hx, groundY - hh + hh * HUT.sink, hw, hh);
+          ctx.save(); ctx.translate(hx, groundY - hh + hh * HUT.sink);
+          hangersTeken(HUT, HUT.src, hw, hh, hh / HUT.h);   // de hangers aan de hut bij de rotswand (HANGER)
+          ctx.restore();
           if (grassImg.complete && grassImg.naturalWidth){
             for (const t of GRASS_TUFTS){
               const gh = CHAR_H * scale * t.h;
@@ -62035,6 +62383,7 @@ function loop(now){
           } else ctx.translate(px2, py2);
           if (p.flip){ ctx.translate(pw2, 0); ctx.scale(-1, 1); }
           ctx.drawImage(src2, 0, 0, pw2, ph2);
+          hangersTeken(p, def.src, pw2, ph2, ph2 / (def.h * p.scale));   // de hangers aan een savannegebouw (HANGER)
           ctx.restore();
         }
       }
@@ -65198,7 +65547,7 @@ function readLevel(txt){
              return { r: Number(q.r), l: Number(q.l), h, onder, look: (q.look === 'rots' || q.look === 'hout' || q.look === 'geen') ? q.look : undefined,
                       zwart: (q.zwart === 'plafond' || q.zwart === 'vulling' || q.zwart === 'savanne') ? q.zwart : undefined,   // 'rots' = een rotsoverhang i.p.v. savanne; zwart: een zwevend zwart blok (savanne-vloer, muur, of plafond met tandjes)
                       tot0: q.tot0 === true,   // een zwart blok direct onder het oppervlak: teken door tot de grondlijn (dekt de aardrand af)
-                      drape: q.drape === true, drapeVan: Number(q.drapeVan) || 0, hq: q.hq, pas: q.pas === true };   // hq: dit is het dak van de holle stam op die x (holstamDakStap)   // de savanne-aarde loopt van drapeVan door tot dit blok (zie zwartDrapeTeken)
+                      drape: q.drape === true, drapeVan: Number(q.drapeVan) || 0, hq: q.hq, lp: q.lp, kp: q.kp, pas: q.pas === true };   // hq: dit is het dak van de holle stam op die x (holstamDakStap)   // de savanne-aarde loopt van drapeVan door tot dit blok (zie zwartDrapeTeken)
            }),
            // gangen onder de grond: zie "holte onder de grond"
            holtes: (o.holtes || []).map(q => ({ r: Number(q.r), l: Number(q.l),
@@ -65424,6 +65773,7 @@ function laadLevel(lv){
   poortLaadLevel(lv);                              // de stenen bogen als het level poorten heeft
   rotsenLaadLevel(lv);                             // de rotsplaten als het level losse rotsen als decor heeft
   propLaadLevel(lv);                               // het luie decor (het rotsdecor) dat het level neerzet
+  hangerLaad();                                    // de hangers aan de savannegebouwen (HANGER): klein, en bijna elk level heeft wel een hut
   savOpLaadLevel(lv);                              // de wand en het eind van de savanne-opstapjes (SAV_OPSTAP)
   fonteinLaadLevel(lv);                            // de plaat van een fontein (wateren met k: 'fontein')
   stadLaadLevel(lv);                               // de stad: gevels, kramen, de straat en het paleis (ook voor een strook straat)
@@ -66767,6 +67117,7 @@ const SUBS = {
   'Test 88: Mkuki': 'Amir in the Mkuki outfit of the spear tribe, every animation in one short walk',
   'Test 85: Roll outfit': 'V rolls in the normal outfit, C in the monk outfit, and he keeps what he rolled in',
   'The First Hunt': 'Your first hunt: an older hunter shows you how to move, then races you to the top',
+  'The Spear': 'The next morning: your first spear, and the hunter teaches you how to use it',
   'Test 86: The cellar': 'A torch-lit cellar: a wooden stair, lattice doors with eyes behind them, and a cage that opens',
   'Test 76: Ground slam': 'Sticks from the air: slam into the ground and send a wave forward',
   'Test 77: Sun ray': 'Meditate in the sun, then six seconds of Sun Lion: double damage, fast, a huge jump, two ground slams',
@@ -66898,19 +67249,25 @@ buildCards(document.getElementById('cardsRei'), REI_LEVELS);
 document.getElementById('btnLevels').onclick = () => { tutKnopToon(); showMenu('menuChoose'); };
 // ---- de tutorial onder Single Player: The First Hunt (TUT_LEVELS), meteen spelen zonder kaartjes of tribekeuze ----
 // Is hij nog nooit uitgespeeld, dan licht de knop op met "Start here"; daarna staat er een vinkje (TUT_SLEUTEL).
-const TUT_SLEUTEL = 'amir.tutGehaald';
-function tutIsGehaald(){ try { return localStorage.getItem(TUT_SLEUTEL) === '1'; } catch (e) { return false; } }
-function tutGehaald(){ try { localStorage.setItem(TUT_SLEUTEL, '1'); } catch (e) {} tutKnopToon(); }
+// Tutorial 2 (The Spear, TUT_2) heeft een eigen knop en een eigen vinkje; "Start here" staat op de eerste die nog niet gehaald is.
+const TUT_SLEUTEL = 'amir.tutGehaald', TUT_SLEUTELS = [TUT_SLEUTEL, 'amir.tut2Gehaald'];
+function tutIsGehaald(i){ try { return localStorage.getItem(TUT_SLEUTELS[i || 0]) === '1'; } catch (e) { return false; } }
+function tutGehaald(i){ try { localStorage.setItem(TUT_SLEUTELS[i || 0], '1'); } catch (e) {} tutKnopToon(); }
 function tutKnopToon(){
-  const b = document.getElementById('btnTutorial'), m = document.getElementById('tutmerk');
-  if (!b || !m) return;
-  const klaar = tutIsGehaald();
-  b.classList.toggle('nieuw', !klaar);
-  m.className = 'tutmerk ' + (klaar ? 'klaar' : 'nieuw');
-  m.textContent = klaar ? '\u2713 Done' : 'Start here';
+  let start = false;                                 // "Start here" alleen op de eerste die nog open staat
+  [['btnTutorial', 'tutmerk'], ['btnTutorial2', 'tutmerk2']].forEach(([bid, mid], i) => {
+    const b = document.getElementById(bid), m = document.getElementById(mid);
+    if (!b || !m) return;
+    const klaar = tutIsGehaald(i), nieuw = !klaar && !start;
+    if (nieuw) start = true;
+    b.classList.toggle('nieuw', nieuw);
+    m.className = 'tutmerk ' + (klaar ? 'klaar' : nieuw ? 'nieuw' : '');
+    m.textContent = klaar ? '\u2713 Done' : nieuw ? 'Start here' : '';
+  });
 }
 tutKnopToon();
 document.getElementById('btnTutorial').onclick = () => { setLevel(0, TUT_LEVELS); runReset(); talentKeuzeToon(() => beginPlay('normal')); };
+document.getElementById('btnTutorial2').onclick = () => { setLevel(1, TUT_LEVELS); runReset(); talentKeuzeToon(() => beginPlay('normal')); };
 
 // ---- tester-logging: wie speelt wat (TLOG) ----
 // Bij de eerste start kiest de speler op het rolscherm (menuRol) Tester (met zijn naam) of, klein linksonder, Designer.
@@ -73394,6 +73751,10 @@ sandboxEl.querySelectorAll('button[data-rots]').forEach(b => b.onclick = () => s
 sandboxEl.querySelectorAll('button[data-vloer]').forEach(b => b.onclick = () => sbRots(b.dataset.vloer, true));
 // het savannedorp: een hut of put op dezelfde plek als een schild, lui geladen
 sandboxEl.querySelectorAll('button[data-sdorp]').forEach(b => b.onclick = () => { propLaad(b.dataset.sdorp); sbSchild(b.dataset.sdorp); });
+document.getElementById('sbhangers').onclick = e => {   // de hangers aan de hutten: knikkerzak, altijd twee, of uit
+  hangerModus = (hangerModus + 1) % HANGER_MODI.length; hangerLevel = null; hangerLaad();
+  e.currentTarget.textContent = 'Hangers: ' + HANGER_MODI[hangerModus]; cv.focus();
+};
 sandboxEl.querySelectorAll('button[data-windvlaag]').forEach(b => b.onclick = () => {
   startGust(Number(b.dataset.windvlaag));
   gustTimer = 9 + Math.random() * 10;             // de volgende vanzelf pas weer over een tijdje
@@ -74408,9 +74769,9 @@ function sbLoopput(soort){
   const K = loopputSoort({ soort }); loopputPic(K);
   if (!level.loopPutten) level.loopPutten = [];
   if (!level.zwevers) level.zwevers = [];
-  const halfVan = o => { const L = loopputSoort(o); return L.w / 2 * L.k; };
+  const halfVan = o => { const L = loopputSoort(o); return L.w / 2 * L.k * nowScale(); };
   const verst = level.loopPutten.reduce((m, o) => Math.min(m, o.x - halfVan(o)), world - 150);
-  const q = { x: verst - 250 - K.w / 2 * K.k, s: 1, f: false, soort };
+  const q = { x: verst - 250 - K.w / 2 * K.k * nowScale(), s: 1, f: false, soort };
   level.loopPutten.push(q);
   level.zwevers.push(Object.assign(loopputDak(q), { loopput: true }));
   cv.focus();

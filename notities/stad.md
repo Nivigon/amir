@@ -822,7 +822,11 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   (`achterKans`, 1 op 10 keer dat hij verder loopt; in de sandbox `achterKansSandbox`) naar achteren, net links van het
   doek, en staat daar 4 tot 5,5 s met zijn rug naar de winkel. Spring je dan over de toonbank (hoger dan `sprong` Amir),
   dan sta je erachter; de toonbank is dan half doorzichtig (`doorzicht`), anders zie je jezelf niet als je gebukt sluipt.
-  Het eerste stukje mag je lopen (`hoor`, 0,6 s), daarna moet je **sluipen**. Achter de toonbank opent E niet de winkel
+  Het eerste stukje mag je lopen (`hoor`, 0,6 s), daarna moet je **sluipen**. Dat eerste stukje is ook een plek: voorbij
+  `vrij` (0,35 van de weg van het eind van de toonbank naar het doek) telt elke pixel die je niet gebukt aflegt, lopend,
+  springend of rollend, en dat ebt niet weg; boven `marge` (30 px, een landing) hoort hij je (`G.sluip` in
+  `winkelGeheimStap`). Eerder kwam je er rechtop: stoppen tussen de stappen liet `hoor` weer leeglopen, en in de lucht of
+  in een rol telde het niet (nagelopen 28-11-2026). Achter de toonbank opent E niet de winkel
   maar het doek: een fade naar de kamer op `geheim.naar`, met een kist met goud en een boog terug naar voor de toonbank.
   Sandbox: **Geheime winkel** onder De stad (met een achterkamer en een kist). Proefrit: `node tools/duka_test.js [map]`.
 - **Gesnapt (24-11-2026)** (`dukaBetrap`, `dukaRegie`, `dukaRegieStap`, `DUKA.regie`, `dukaWolk`, `dukaAmirWeg`): hoort hij
@@ -1152,6 +1156,17 @@ eigenlijke voethoogte getekend, wat op de straat wegvalt in de strook bovenkant 
 - **Twee lagen**: de doek met de kuil voor Amir, en na Amir alleen de voorrand rond zijn voeten (`stadLuifelVoor`, in de
   render-lus voor `critFxTeken`), minder diep ingezakt (`kuil.voor`), vanaf `kuil.rand` boven de stallijn. Zo vallen zijn
   zolen en tenen achter de voorrand en loopt de doek achter hem omhoog.
+- **Een vaste maat over de voeten** (`kuil.over`, `stadVoorZak`): de voorrand valt minstens `kuil.over` (0,05) Amir over zijn
+  voeten. Op een kleine luifel (Ishmul, maat 0,45) schaalt de kuil mee en was het verschil tussen zijn voeten (`kuil.amir`
+  van de kuil) en de voorrand (`kuil.voor` van de kuil) maar een paar pixels: zijn zolen stonden dan bovenop de doek, ook
+  in Co-op. Nu zakt de voorrand daar minder ver (of komt hij een fractie omhoog), zodat de zolen er altijd achter vallen.
+- **Omlaag: erdoorheen** (`doorvalStart(false, true)`, in `stadLuifelStap`): pijl omlaag op een doek (strakke luifel of rechte
+  springdoek) laat je er in elk level doorheen vallen, in plaats van te bukken (gebukt stonden je voeten breder dan de kuil
+  en staken ze erbuiten). Het loopt via het doorzakken (`DOORVAL`, `doorvalbaar` kent de doeken), ook zonder `doorval` in
+  het level; voor een galerij of kraam blijft dat de levelvlag. Door een doek gaat Amir eerst een fractie door de knieen
+  (de fase `zak` van `jump`, de hurkpose van de sprong, `DOORVAL.zak` 0,1 s), en valt hij er dan doorheen (`doorvalLos`) als
+  een echte val, geen afstapje: de top- en val-houding en daarna de landing, in plaats van eerst 60 px rechtop te zakken
+  (`STAP_POSE`) en dan ineens de val-pose.
 - **Schaduw**: geen harde schaduw van Amir op de luifel (`amirSchaduw` slaat over), wel een zachte vlek in de kuil.
 - **Let op**: tijdens het tekenen is `world` het midden van de camera, niet Amir (`pWorld`). Daarom legt `stadKuilStap`
   (in `stadLuifelStap`, de spelstap) vast of en waar hij erop staat (`kuilOp`, `kuilX`, `stadAmirX`), en leest het tekenen

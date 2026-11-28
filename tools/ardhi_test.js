@@ -1,5 +1,5 @@
 // Proefrit voor de Ardhi-wapens (ARDHI) in de sandbox: de speer wordt Ardhi's Reach, de knikkerzak geeft precies 1 op 10
-// (worp), 1 op 25 (steek) en 1 op 33 (stok), de druppel uit de vijand geeft een leven terug, een geworpen Ardhi-speer zet wortels om twee
+// (worp), 1 op 25 (steek) en 1 op 22 (stok), de druppel uit de vijand geeft een leven terug, een geworpen Ardhi-speer zet wortels om twee
 // bandieten in een groep (en ze staan vast), de stokken krijgen Ardhi's Grip, en Ardhi's Bloom verdubbelt de kans van de speer.
 // node tools/ardhi_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
