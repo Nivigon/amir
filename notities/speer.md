@@ -151,7 +151,7 @@ alleen buiten de hand: in de hand volgt hij de plaatsing uit de animeer tool.
 - **De prooi.** Een geworpen Pathfinder-speer die raakt (`worpTref` en `jav.blauw`, in `gifRaak`) markeert de vijand
   `PROOI.duur` (3) s. Hij loopt `PROOI.traag` (20%) trager (`prooiTraag`: van wat hij dit beeld opschoof gaat dat deel er
   weer af; gemeten: een rennende bandiet 8,0 px per beeld, gemarkeerd met 0,1 was het 7,2), en elke treffer op hem kost
-  `PROOI.extra` (een half) leven meer (`prooiExtra`, in `fcHalf`, dus bij elke soort die `fcHalf` aanroept; de schildbandiet
+  `PROOI.extra` (een heel) leven meer (was een half, 29-11) (`prooiExtra`, in `fcHalf`, dus bij elke soort die `fcHalf` aanroept; de schildbandiet
   niet, die telt in schildstanden). Te zien: een rode rand om zijn silhouet (`prooiGloed`: zolang de lus van zijn soort hem
   tekent, krijgt elk plaatje een rode rand eronder; niet als het doorzichtig is, zoals zijn schaduw. De rand wordt per
   plaatje, uitsnede en maat een keer gebakken met de drop-shadow (`prooiRandBak`, `PROOI_RAND`) en daarna gewoon
