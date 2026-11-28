@@ -55,6 +55,15 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
   `draaiDisp`) en kiest hij de klaarstand van die clip (`uitR`, `draaiR`).
 - Het ontwerp en hoe de clips gemaakt zijn: het projectdocument `bijlveteraan_ontwerp.md`.
 
+## De bijl lostrekken (set ruk)
+
+Na de uitvalskap speelt de set `ruk` (k00 tot k79, Grok-clip met start uit 14 en eind uitR, de bijl groen gemaakt en
+daarna als staal en hout ingekleurd; de maskers van de groene bijl staan in de werkmap, om de bijl later te vervangen).
+Hij trekt zijn achterste voet bij, rukt twee keer gehurkt, komt overeind en rukt nog eens, de bijl schiet los en gaat
+op de schouder. Vlaggen in `reiKap`: `ruk` (een ruk: lijf even naar achter, stof, gruis, kraak) en `los` (aarde
+vliegt op). Het strafvenster is `ruk` 0 tot 48. Het blad zit in een hoop aarde (`enemies/reinier/hoop.png`, Grok,
+`REI.hoop`, `reiHoopTeken`), die na de klap ligt en na `blijf` seconden vervaagt.
+
 ## Nog niet
 
 - Geen Co-op/Multiplayer, geen sneak, gif, stofsweep of shove-reactie, geen eigen stem (hij leent de bandiet).
