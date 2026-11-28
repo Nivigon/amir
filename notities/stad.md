@@ -822,7 +822,11 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   (`achterKans`, 1 op 10 keer dat hij verder loopt; in de sandbox `achterKansSandbox`) naar achteren, net links van het
   doek, en staat daar 4 tot 5,5 s met zijn rug naar de winkel. Spring je dan over de toonbank (hoger dan `sprong` Amir),
   dan sta je erachter; de toonbank is dan half doorzichtig (`doorzicht`), anders zie je jezelf niet als je gebukt sluipt.
-  Het eerste stukje mag je lopen (`hoor`, 0,6 s), daarna moet je **sluipen**. Achter de toonbank opent E niet de winkel
+  Het eerste stukje mag je lopen (`hoor`, 0,6 s), daarna moet je **sluipen**. Dat eerste stukje is ook een plek: voorbij
+  `vrij` (0,35 van de weg van het eind van de toonbank naar het doek) telt elke pixel die je niet gebukt aflegt, lopend,
+  springend of rollend, en dat ebt niet weg; boven `marge` (30 px, een landing) hoort hij je (`G.sluip` in
+  `winkelGeheimStap`). Eerder kwam je er rechtop: stoppen tussen de stappen liet `hoor` weer leeglopen, en in de lucht of
+  in een rol telde het niet (nagelopen 28-11-2026). Achter de toonbank opent E niet de winkel
   maar het doek: een fade naar de kamer op `geheim.naar`, met een kist met goud en een boog terug naar voor de toonbank.
   Sandbox: **Geheime winkel** onder De stad (met een achterkamer en een kist). Proefrit: `node tools/duka_test.js [map]`.
 - **Gesnapt (24-11-2026)** (`dukaBetrap`, `dukaRegie`, `dukaRegieStap`, `DUKA.regie`, `dukaWolk`, `dukaAmirWeg`): hoort hij
