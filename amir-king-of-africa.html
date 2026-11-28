@@ -30383,6 +30383,7 @@ function startJump(){
 // `doorval: true` (Test 79), de sandbox met de knop Drop through onder De stad.
 const DOORVAL = {
   duur: 0.3,                               // zo lang (s) telt die vloer niet als landingsplek: dan is hij er al voorbij
+  zak: 0.1,                                // door een doek: zo lang (s) gaat hij eerst even door de knieen, dan valt hij erdoor
   tik: 0.3,                                // twee keer omlaag binnen zoveel seconden is doorzakken (omlaag + omhoog is op een laptop onhandig)
   soorten: { galerij: 1, balkon: 1, putbalk: 1, tafel: 1, riet: 1, kooi: 1 },
   sb: false                                // de sandboxknop
@@ -30413,14 +30414,19 @@ function doorvalStart(tik, doek){
     dun = true;
   }
   if (!dun) return false;
+  duckT = 0; duckHoldAcc = 0; duckShare = 1;
+  // door een doek: eerst een fractie door de knieen (de fase zak, met de hurkpose van de sprong), dan valt hij erdoor
+  // (doorvalLos, vanuit updateJump na DOORVAL.zak) met de val-houding: top, val, landing
+  if (doek){ jump = { phase: 'zak', t: 0 }; return true; }
+  doorvalLos(true);
+  return true;
+}
+// nu echt erdoorheen: de vloer op deze hoogte telt even niet. step: een afstapje (galerij, kraam), geen val-pose voor een klein stukje
+function doorvalLos(step){
   doorvalT = DOORVAL.duur; doorvalH = ph;
   onGround = false; pvh = 0; amirPlat = null; coyote = 0;
-  duckT = 0; duckHoldAcc = 0; duckShare = 1;
-  // een afstapje, geen sprong (zie jumpFrame); door een doek is het een echte val: meteen de val-houding (top, val, landing)
-  // in plaats van eerst nog rechtop te staan en dan ineens de val-pose
-  jump = doek ? { phase: 'air', t: 0 } : { phase: 'air', t: 0, step: true };
+  jump = step ? { phase: 'air', t: 0, step: true } : { phase: 'air', t: 0 };
   puffDust(3);
-  return true;
 }
 
 function puffDust(n){
@@ -43467,6 +43473,7 @@ function updateJump(dt, plats, halfW){
     else if (jump.phase === 'push' && jump.t >= PUSH_T){
       jump.phase = 'air'; jump.t = 0; pvh = jumpV() * (1 - (1 - POOL.jump) * waterDepthAt(world, ph)) * straalSprongK(); onGround = false; puffDust(4);
     } else if (jump.phase === 'land' && jump.t >= LAND_T) jump = null;
+    else if (jump.phase === 'zak' && jump.t >= DOORVAL.zak){ if (onGround && !dead) doorvalLos(false); else if (onGround) jump = null; }   // door de doek (DOORVAL)
   }
 
   if (coyote > 0){
@@ -43592,7 +43599,7 @@ function blockByPlatforms(plats, halfW){     // je loopt niet dwars door een rot
 
 function jumpFrame(){
   if (!jump) return -1;
-  if (jump.phase === 'crouch') return J_CROUCH;
+  if (jump.phase === 'crouch' || jump.phase === 'zak') return J_CROUCH;   // zak: even door de knieen op de doek (DOORVAL)
   if (jump.phase === 'push')   return J_PUSH;
   if (jump.phase === 'land')   return J_LAND;
   // Een afstapje van een rand (geen sprong) dat nog klein is: geen val-pose maar de gewone loop- of
