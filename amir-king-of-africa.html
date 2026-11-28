@@ -38216,7 +38216,7 @@ function dukaRegieStap(rdt){
       const x = R.w.x + D.voor, v = binnenVloer(x, 0);
       world = x; ph = v + D.val * CHAR_H; valVan = ph; pvh = 0; onGround = false; fell = false; coyote = 0; amirPlat = null;
       jump = { phase: 'air', t: 0, step: true }; facing = -1; knock = 0; glij = 0;
-      winkelGeheim.achter = false; winkelGeheim.betrap = 0; winkelGeheim.lawaai = 0;
+      winkelGeheim.achter = false; winkelGeheim.betrap = 0; winkelGeheim.lawaai = 0; winkelGeheim.sluip = 0;
       dukaWolkZet(x, ph + 0.4 * CHAR_H, 0.6);
       dukaRegie = null; M.fase = 'actie';               // de rest van de klap speelt gewoon af, dan weer rust
     }
@@ -38281,6 +38281,16 @@ function winkelGeheimStap(dt, kruipt, loopt){
   // hoort hij nog niet)
   G.lawaai = G.achter && ph < 2 && loopt && !kruipt ? (G.lawaai || 0) + dt : Math.max(0, (G.lawaai || 0) - dt);
   if (G.achter && G.lawaai > K.hoor && winkelGeheimOm() && !stadTrapFade){ G.lawaai = 0; dukaBetrap(b, true); return; }
+  // de sluipgrens: het eerste stuk achter de toonbank (K.vrij van de weg naar het doek) mag je nog lopen, daarna alleen
+  // gebukt. Voorbij die grens telt elke pixel die je niet gebukt aflegt (lopen, springen, rollen), zonder dat het wegebt:
+  // stilstaan tussen de stappen, hoppen of een rol bracht je anders rechtop bij het doek. K.marge vangt een landing op
+  const sx = world;
+  if (G.achter && !stadTrapFade){
+    const grens = b.winkel.x - K.vrij * (b.winkel.x - winkelGeheimDeurX(b.winkel, nowScale()));
+    if (Number.isFinite(G.sluipX) && world < grens && !kruipt) G.sluip = (G.sluip || 0) + Math.abs(world - G.sluipX);
+    if (G.sluip > K.marge && winkelGeheimOm()){ G.sluip = 0; G.sluipX = NaN; dukaBetrap(b, true); return; }
+  } else G.sluip = 0;
+  G.sluipX = G.achter ? sx : NaN;
   if (G.achter && !winkelGeheimOm() && world < b.winkel.x && !stadTrapFade){
     G.betrap += dt;
     if (G.betrap > K.betrap){ G.betrap = 0; dukaBetrap(b, false); }
@@ -38584,8 +38594,9 @@ const WINKEL = {
   // het geheim (alleen een winkel met geheim: { naar }, nu Ishmul): af en toe (achterKans per keer dat hij verder loopt) loopt
   // hij naar achteren, voorbij het doek, en staat daar met zijn rug naar je toe (achterin). Spring dan over de toonbank en
   // sluip (gebukt) naar het doek: E brengt je naar de achterkamer met een kist met goud. Loop je rechtop achter de toonbank,
-  // dan hoort hij je; kijkt hij en sta je erachter, dan zet hij je terug
-  geheim: { kans: 1, achterKans: 0.1, achterKansSandbox: 0.35, achterin: [4, 5.5], achterNaast: 0.45, betrap: 0.35, hoor: 0.6, sprong: 0.55, doorzicht: 0.55 },
+  // dan hoort hij je; kijkt hij en sta je erachter, dan zet hij je terug. Voorbij vrij (deel van de weg naar het doek) moet je
+  // gebukt: meer dan marge pixels rechtop (lopen, springen, rollen) en hij hoort je (winkelGeheimStap)
+  geheim: { kans: 1, achterKans: 0.1, achterKansSandbox: 0.35, achterin: [4, 5.5], achterNaast: 0.45, betrap: 0.35, hoor: 0.6, vrij: 0.35, marge: 30, sprong: 0.55, doorzicht: 0.55 },
   P: 320                   // pixels per Amir in de opgebouwde beelden
 };
 let winkelImgs = null;
