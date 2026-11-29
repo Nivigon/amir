@@ -14527,9 +14527,7 @@ const TAKEL = {
   grotOog: 340,              // het gat in het plafond waar het touw heen loopt: zoveel rechts van de as (wereld)
   grotTouw: 0.55,            // het touw van het grotwiel is zo donker
   grotTouwDik: 1.35,         // en zo dik (twee naast elkaar)
-  brugLicht: 0.62,           // het bruggetje naar het eilandje (een stuk galerij van de stad) is in de grot zo licht
-  brugZak: 6,                // en ligt zoveel (sprite-eenheden) lager, zodat het dek op de vloer aansluit
-  brugIn: 6,                 // het bruggetje ligt maar zoveel (wereld) op de vloer aan elke kant: het hangt tussen de randen
+  brug: { top: -0.01, diep: 0.2, balk: 0.06, plank: 0.16 },   // het bruggetje naar het eilandje (in Amir): bovenvlak zo diep als de vloer, voorbalk, plankbreedte
   grotIn: 4,                 // en eindigt zoveel (sprite-eenheden) in de klei van het plafond, bij een donker gat
   hendel: { h: 0.62, w: 0.1, hoek: 0.6, v: 5 },   // de hendel bij het grotwiel: hoogte en dikte in Amir, uitslag (rad) en snelheid
   putDiep: 4,                // en zo diep loopt de put door (onder in beeld zwart)
@@ -14723,19 +14721,40 @@ function takelKetting(x0, y0, x1, y1, w, fase){
   }
   ctx.restore();
 }
-function takelEilandIn(lv){ const t = lv && lv.takel; return !!(t && Array.isArray(t.wielen) && t.wielen.some(w => w.eiland)); }
 // een eilandje in de put (wiel met `eiland: {r, l}`): een stuk kleivloer dat uit het water omhoog komt, met een houten
 // bruggetje van de rand van de put (put.x1) ernaartoe. Alleen beeld: de vloer loopt daar gewoon door, de onzichtbare
 // muur staat aan de linkerkant van het eiland
 function takelEilandTeken(rad, p, groundY, scale, cx){
-  // het eiland zelf is de gewone vloer: de put laat dat stuk open (takelPut, segs), zodat het er precies zo uitziet als de
-  // vloer voor het bruggetje. Hier alleen het bruggetje: een stuk galerij van de stad, zoals de brug over de rivier in
-  // Ishmul, omgekleurd voor de grot, dat tussen de twee randen hangt (TAKEL.brugIn)
-  const e = rad.eiland, A = CHAR_H * scale, l = e.r - TAKEL.brugIn, r = rad.x + rad.bak + TAKEL.brugIn;
-  if (!(stadImgs && stadKlaar('galerij'))) return;
-  ctx.save(); ctx.filter = 'sepia(0.8) saturate(1.2) brightness(' + TAKEL.brugLicht + ')';   // omgekleurd: warmer bruin, zoals het hout in de grot
-  stadStrook(l, r, -TAKEL.brugZak, groundY, scale, cx);   // iets gezakt, zodat het dek gelijk ligt met de vloer
-  ctx.restore();
+  // het eiland zelf is de gewone vloer: de put laat dat stuk open (takelPut, segs). Hier het bruggetje: planken die
+  // precies tussen de twee randen liggen, met dezelfde diepte als de vloer (het bovenvlak van de grond, TAKEL.brug.diep),
+  // daaronder een voorbalk en palen in het water
+  const e = rad.eiland, A = CHAR_H * scale, B = TAKEL.brug;
+  const xl = cx + (e.r - world), xr = p.x1, top = groundY + B.top * A, bodem = groundY + B.diep * A, balk = B.balk * A;
+  if (xr <= xl) return;
+  // de palen
+  for (const f of [0.18, 0.82]){
+    const px = xl + (xr - xl) * f;
+    ctx.fillStyle = '#1e140d'; ctx.fillRect(px - A * 0.035, bodem, A * 0.07, p.wy - bodem + A * 0.5);
+    ctx.fillStyle = 'rgba(120,85,55,0.35)'; ctx.fillRect(px - A * 0.035, bodem, A * 0.018, p.wy - bodem + A * 0.5);
+  }
+  // het dek: planken van voor naar achter, van bovenaf gezien
+  const g = ctx.createLinearGradient(0, top, 0, bodem);
+  g.addColorStop(0, '#4a3220'); g.addColorStop(1, '#6e4c30');
+  ctx.fillStyle = g; ctx.fillRect(xl, top, xr - xl, bodem - top);
+  const pw = B.plank * A, n = Math.max(1, Math.round((xr - xl) / pw)), w = (xr - xl) / n;
+  for (let k = 0; k < n; k++){
+    const v = ((k * 37 + e.r) % 5) / 5;                 // elke plank een tikje anders
+    ctx.fillStyle = 'rgba(' + (v > 0.5 ? '255,220,170,' + (0.05 + v * 0.06) : '0,0,0,' + (0.05 + v * 0.08)) + ')';
+    ctx.fillRect(xl + k * w, top, w, bodem - top);
+    ctx.fillStyle = 'rgba(20,12,7,0.75)'; ctx.fillRect(xl + k * w, top, Math.max(1, A * 0.008), bodem - top);   // de naad
+  }
+  ctx.fillStyle = 'rgba(20,12,7,0.6)'; ctx.fillRect(xl, top, xr - xl, Math.max(1, A * 0.01));   // de achterrand
+  // de voorbalk
+  ctx.fillStyle = '#2e1f14'; ctx.fillRect(xl, bodem, xr - xl, balk);
+  ctx.fillStyle = 'rgba(150,105,65,0.45)'; ctx.fillRect(xl, bodem, xr - xl, Math.max(1, balk * 0.22));
+  // spijkers in de voorbalk
+  ctx.fillStyle = '#141110';
+  for (let k = 0; k <= n; k++){ ctx.beginPath(); ctx.arc(xl + Math.min(xr - xl - 3, Math.max(3, k * w)), bodem + balk * 0.55, Math.max(1, A * 0.011), 0, Math.PI * 2); ctx.fill(); }
 }
 // de hendel bij het grotwiel (wiel met `hendel`, de x op de vloer): een houten voet met een hefboom die de rem van het
 // rad lost of zet. Staat het plateau op weg naar boven, dan ligt hij naar het rad toe (aan), anders naar je toe (uit).
@@ -35623,7 +35642,7 @@ function stadLeesBasis(o){
            pleinpoorten: (o.pleinpoorten || []).map(q => ({ x: n(q.x), f: q.f ? 1 : 0, hek: q.hek === 'open' || q.hek === 'dicht' ? q.hek : null, ...(q.uit ? { uit: true } : {}), ...(q.einde ? { einde: true } : {}) })) };
 }
 function stadLaadLevel(lv){ if (lv && lv.stad) volkLaad(lv.stad);
-  if (lv && (lv.stad || brugIn(lv) || takelEilandIn(lv) || (lv.terraces || []).some(t => t.look === 'leem' || t.look === 'straat') || (lv.zwevers || []).some(z => z.look === 'hout') || (lv.grondSoort || []).some(g => g.soort === 'straat' || g.soort === 'plein'))) stadLaad();
+  if (lv && (lv.stad || brugIn(lv) || (lv.terraces || []).some(t => t.look === 'leem' || t.look === 'straat') || (lv.zwevers || []).some(z => z.look === 'hout') || (lv.grondSoort || []).some(g => g.soort === 'straat' || g.soort === 'plein'))) stadLaad();
   if (lv && lv.stad) stadSoortLaad(lv.stad); }
 // bronpixels van de grote set naar het plaatje dat er echt is (klein/ is de helft)
 const stadQ = (im, v) => v / (im._bron || 1);
