@@ -66,8 +66,10 @@ een scharniertje op de paal (Test 101).
 Een wiel in `wielen` kan `s` hebben (de grootte, 1 is `TAKEL.wielH`; de raakschijf groeit mee) en `grot: true`: dan staat
 het in de inham (`inham`) en loopt zijn drijftouw recht omhoog het kleiplafond in, met een ijzeren oog, en komt het bij de
 paal weer uit de wand, `TAKEL.grotUit` boven de onderkant van de overkapping. Een `absH` onder de grondlijn laat het wiel
-zakken: wat onder de grond zit tekent niet, en het grotwiel krijgt een waterbak tot `TAKEL.grotBak` (decor,
-`takelGrotBak`). Zet er een onzichtbare zwever (`look: 'geen'`, `onder: 0`) voor, dan loop je het rad niet in maar raak
+zakken: wat onder de grond zit tekent niet, behalve in de put. Met `bak` (naast `grot`) ligt er een diepe put met water
+in de vloer, van het diepe eind van de inham tot `bak` rechts van het wiel: het water staat `TAKEL.putWater` onder de vloer
+en de put loopt `TAKEL.putDiep` diep door; het wiel staat er half in (`takelPut`, `takelPutAchter`, `takelPutVoor`, alleen
+beeld). Zet er een onzichtbare zwever (`look: 'geen'`, `onder: 0`) op de rand van de put, dan loop je het water niet in en raak
 je het alleen (Test 101).
 
 ## veld `inham`
