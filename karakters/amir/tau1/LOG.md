@@ -197,3 +197,8 @@ zijn hoogte vragen, Grok rekt de benen. Liever: "steady continuous pace, no paus
 height". `rapport/video_splits.jpg`.
 12:35: ronde 8, video 5ce6cbaa-83e9-46e1-ab4d-a10cd00d23d4 (`tau_sluip_vier`, zelfde start): vier gelijke passen in een
 vast tempo, benen normaal, reist van rechts naar links. Eerste blik goed (`rapport/video_vier.jpg`). Wacht op de mp4.
+17:05: Tom: in 5ce6cbaa zit een extra arm. Klopt (`rapport/video_vier_derdearm.png`): beide vuisten houden een stok en een
+derde, lege hand reikt naar de grond, bij bijna elke pas. Oorzaak: de prompt gaf de "near hand with its stick" de taak
+om de grond te raken en zette de andere vuist vast; Grok gaf de grondtaak aan een nieuwe arm. Les (staat al in de skill bij
+"tweede wapen"): een hand met een voorwerp krijgt geen losse taak; zeg dat de vuist mét stok zakt tot het uiteinde van de
+stok de grond tikt, en tel de armen ("he has exactly two arms, each fist always holds one stick").
