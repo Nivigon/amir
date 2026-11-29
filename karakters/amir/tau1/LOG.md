@@ -175,3 +175,6 @@ Ronde 4 (Tom: "maak"): twee video's met elk een enkel startbeeld.
   achter zich (slaghouding) en valt naar voren uit, loopt links uit beeld. Les: "lifts the stick" en "lunge forward" leest
   Grok als een aanval; voor het opstaan rustiger woorden ("picks the stick up and stands up a little, slowly").
 `rapport/videoAB_contact.png`.
+Ronde 5 (gratis, geen Grok): video A heen en terug (ping-pong). Videoframes 0,4,...,72 heen en 68..4 terug (36 beelden),
+verdeeld over de 28 spelnamen. Schaal 0,831, IoU 0,88 op frame 0. `tools/tau1/video_bakA.py`, frames
+`stokken/sluipen_video3/`, proef `rapport/sluipen_v3.gif` en `rapport/sluipen_v3_ingame.mp4`.
