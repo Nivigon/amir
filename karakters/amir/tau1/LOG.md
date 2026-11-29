@@ -294,3 +294,11 @@ zo exact dezelfde vachtkleur. Volgorde nu: aankleed -> onder -> kleur. Hoeveelhe
   amberogen in de kapschaduw en doet ze op dezelfde frames dicht: gloed uit (schaduwkleur) plus een dun donker-amber
   ooglid; half = bovenste helft dicht. Geen Grok nodig.
 - `rapport/knipper_3paneel.mp4`, `rapport/knipper_kop.mp4` (kop van dichtbij).
+
+## 30-11 00:25: scherpte, gezicht, nieuwe koers
+- Scherpte-test frame 0 (`rapport/scherpte_vgl.png`): lijnen dikker op Grok-resolutie + licht verscherpen, randscherpte
+  37 (origineel 28, nu 29). Tom: "ja wel iets". Nog niet toegepast.
+- Tom mist Amirs gezicht zoals in het ontwerp (schaduw alleen over voorhoofd) en wil leeuwachtiger ogen. Gezicht uit de
+  schaduw optillen werkt niet (`rapport/gezicht_test.png`, modderig).
+- Nieuwe koers: eerst een paar stilstaande actieshots vanuit het oorspronkelijke inspiratiebeeld + de lange mantel, om het
+  uiterlijk onder de kap vast te leggen. Daarna kopvel en frames. Zie project-doc claude/tau1_overdracht.md.
