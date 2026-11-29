@@ -7911,7 +7911,26 @@ const TEST_102 = {
           { x: -8600, t: 'Three dead trees' },
           { x: -11200, t: 'A sandstorm: the strong wind sheets, always blowing left' } ]
 };
-const TEST_LEVELS = [TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13, TEST_14, TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26, TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38, TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51, TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63, TEST_64, TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79, TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99, TEST_100, TEST_101, TEST_102];
+// Test 103: Tussenlaag. Op verzoek (29-11-2026): de tussenlaag (TUSSEN) met de waarden die Tom in het tooltje koos (een
+// parasol-acacia op 0,45, wazig 0,8, nevel 0,27, de voet een kwart Amir achter de grondrand), hier en daar een boom met
+// soms een struik ernaast, met de vaste spreiding (tussen: true). Verder een kaal savannelevel van kleigrond met wat
+// planten in de spellaag ernaast, zodat je de twee lagen tegen elkaar ziet schuiven. Vredig.
+const TEST_103 = {
+  name: 'Test 103: Middle Layer',
+  lagen: 'middag',
+  klif: 'rustig',
+  savGrond: true,
+  tussen: true,
+  view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true,
+  rand: true, speerInHand: true, vredig: true,
+  spawns: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], hppotions: [],
+  props: [ {x: -900, k: 'gras_a'}, {x: -1500, k: 'struik_b', f: 1}, {x: -2600, k: 'acacia_jong'}, {x: -3400, k: 'gras_c'},
+           {x: -4300, k: 'struik_a'}, {x: -5600, k: 'gras_b', f: 1}, {x: -6800, k: 'dood_stomp'}, {x: -7700, k: 'gras_a'} ],
+  cliffs: [ {x: -9500, s: 1.4} ],
+  ends: [ {x: -9000} ],
+  tips: [ { x: -80, t: 'Test level: the middle layer. Now and then a tree about fifty metres away, just behind the ground, sliding at its own speed' } ]
+};
+const TEST_LEVELS = [TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13, TEST_14, TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26, TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38, TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51, TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63, TEST_64, TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79, TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99, TEST_100, TEST_101, TEST_102, TEST_103];
 // de tutorial: een reeks van een, gestart met de knop The First Hunt onder Single Player (zie btnTutorial)
 const TUT_LEVELS = [TUT_1, TUT_2];
 // ---- Test levels sticks: alle proefstukken met de stokken, in een eigen reeks (zoals Baboon tests, zonder tribekeuze) ----
@@ -61573,6 +61592,86 @@ function scene(groundY){
   sceneAchter(groundY);                             // de lucht, de bergen en het verre decor
   sceneGrond(groundY);                              // de grond, de gaten en de ravijnen (ook los, voor het nep-terrein van een masker)
 }
+// ---- de tussenlaag: losse bomen en struiken tussen de achtergrond en de grond ----
+// Op verzoek van Tom (29-11-2026, uit het tussenlaag-tooltje): geen rijen in de verte maar hier en daar een boom alsof hij
+// op een meter of vijftig staat, net achter de grond: zijn voet zakt achter de grondrand (zak, in Amir), hij is kleiner
+// (s, deel van zijn ware grootte), iets wazig (blur, in px op een scherm van 720 hoog) en er ligt wat nevel over in de kleur
+// van het uitzicht (nevel). Hij schuift met een eigen parallax (par) tussen de middenlaag (0,3) en de grond (1) in, en
+// zakt maar half mee als de camera klimt. Getekend na het verre decor en voor de grond, dus de grond dekt zijn voet.
+// Level: tussen: [{x, k, s, blur, nevel, zak, f}] met k een soort uit PROPS (de savanne vegetatie), of tussen: true voor
+// een vaste spreiding uit de levelnaam (tussenAuto). Elk plaatje wordt een keer getint en wazig gebakken (tussenBak).
+const TUSSEN = {
+  par: 0.7, camPar: 0.4,
+  std: { s: 0.45, blur: 0.8, nevel: 0.27, zak: 0.26 },
+  // tussen: true: per vak van zoveel px in de laag een kans op een boom (vast per level, geen kans in het spel)
+  auto: { vak: 1500, boom: 0.6, struik: 0.35,
+          bomen: ['acacia', 'acacia', 'acacia_hoog', 'acacia_scheef', 'acacia_jong', 'baobab_groot', 'baobab_kaal', 'dood_hoog', 'dood_breed'],
+          struiken: ['struik_a', 'struik_b', 'struik_c'] }
+};
+const tussenCache = {};
+let tussenVoor = null, tussenLijst = [];
+function tussenAuto(lv){
+  const A = TUSSEN.auto, uit = [];
+  let zaad = 0; for (const c of (lv.name || '')) zaad = (Math.imul(zaad, 31) + c.charCodeAt(0)) | 0;
+  const eind = (lv.ends && lv.ends[0] ? lv.ends[0].x : -12000) * TUSSEN.par - 2000;
+  for (let i = 0, x = 400; x > eind; i++, x -= A.vak){
+    if (sgHash(i, zaad, 81) >= A.boom) continue;
+    const bx = x - sgHash(i, zaad, 82) * A.vak * 0.8;
+    uit.push({ x: bx, k: A.bomen[Math.floor(sgHash(i, zaad, 83) * A.bomen.length)], s: TUSSEN.std.s * (0.85 + 0.3 * sgHash(i, zaad, 84)), f: sgHash(i, zaad, 85) < 0.5 });
+    if (sgHash(i, zaad, 86) < A.struik)
+      uit.push({ x: bx + (sgHash(i, zaad, 87) < 0.5 ? -1 : 1) * (120 + 120 * sgHash(i, zaad, 88)), k: A.struiken[Math.floor(sgHash(i, zaad, 89) * 3)], s: TUSSEN.std.s * 1.1, f: sgHash(i, zaad, 90) < 0.5 });
+  }
+  return uit;
+}
+function tussenNu(){
+  if (!level || !level.tussen || sceneCfg().biome || stadAan()) return [];
+  if (tussenVoor !== level){
+    tussenVoor = level;
+    tussenLijst = (level.tussen === true ? tussenAuto(level) : level.tussen).filter(q => PROPS[q.k])
+      .map(q => Object.assign({}, TUSSEN.std, q));
+    for (const q of tussenLijst) propLaad(q.k);
+  }
+  return tussenLijst;
+}
+function tussenKleur(sc){                             // de nevel: de nevel van het uitzicht, half naar de horizon
+  return kleurTekst(mengKleur(leesKleur(sc.mistColor), leesKleur(sc.sky[2]), 0.45));
+}
+function tussenBak(q, h, kleur){
+  const im = propImg[q.k];
+  if (!imgReady(im)) return null;
+  const hh = Math.max(8, Math.round(h / 6) * 6), blur = q.blur * H / 720;
+  const sleutel = q.k + '|' + hh + '|' + blur.toFixed(1) + '|' + q.nevel + '|' + kleur;
+  if (tussenCache[sleutel]) return tussenCache[sleutel];
+  const w = Math.round(im.naturalWidth * hh / im.naturalHeight), pad = Math.ceil(blur * 3) + 2;
+  const a = document.createElement('canvas'); a.width = w; a.height = hh;
+  const ga = a.getContext('2d'); ga.drawImage(im, 0, 0, w, hh);
+  ga.globalCompositeOperation = 'source-atop'; ga.globalAlpha = q.nevel; ga.fillStyle = kleur; ga.fillRect(0, 0, w, hh);
+  const c = document.createElement('canvas'); c.width = w + pad * 2; c.height = hh + pad * 2;
+  const gc = c.getContext('2d'); if (blur > 0) gc.filter = 'blur(' + blur + 'px)'; gc.drawImage(a, pad, pad);
+  const keys = Object.keys(tussenCache); if (keys.length > 80) delete tussenCache[keys[0]];
+  return tussenCache[sleutel] = { c, pad, w, h: hh };
+}
+function tussenTeken(groundY, sc){
+  const lijst = tussenNu(); if (!lijst.length) return;
+  const zoom = viewZoom(), kleur = tussenKleur(sc), A = CHAR_H * propUnit;
+  const voetY = groundY + camY * TUSSEN.camPar - camY;    // de grondlijn van deze laag: zakt maar deels mee met de camera
+  ctx.save();
+  if (zoom !== 1){ ctx.translate(W / 2, groundY); ctx.scale(zoom, zoom); ctx.translate(-W / 2, -groundY); }
+  const links = W / 2 - W / 2 / zoom - 50, rechts = W / 2 + W / 2 / zoom + 50;
+  for (const q of lijst){
+    const h = A * PROPS[q.k].h * q.s;
+    const im = propImg[q.k]; if (!imgReady(im)) continue;
+    const w = im.naturalWidth / im.naturalHeight * h, x = W / 2 + (q.x - world) * TUSSEN.par;
+    if (x + w / 2 < links || x - w / 2 > rechts) continue;
+    const b = tussenBak(q, h, kleur); if (!b) continue;
+    const k = h / b.h, y = voetY + q.zak * A;
+    ctx.save(); ctx.translate(x, 0); if (q.f) ctx.scale(-1, 1);
+    ctx.drawImage(b.c, -w / 2 - b.pad * k, y - h - b.pad * k, (b.w + b.pad * 2) * k, (b.h + b.pad * 2) * k);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 function sceneAchter(groundY){
   // de arena-modus van de sandbox: de verre lagen (lucht, bergen, bomen) schuiven een klein stuk met Amir mee
   // (arenaAap.parallax), zodat de arena diepte krijgt terwijl de camera vast staat; de wanden, de grond en alles
@@ -61611,6 +61710,7 @@ function sceneAchter(groundY){
     verteTeken(VP);
     drawProps(on2 ? nearY : horizonY, propUnit, false);
     drawPlacedFar(groundY);
+    tussenTeken(groundY, sc);                     // de tussenlaag: losse bomen net achter de grond (TUSSEN)
     world = camEcht; return;
   }
   verteLucht(ctx, sc, horizonY, zonX, zonY);
@@ -61657,6 +61757,7 @@ function sceneAchter(groundY){
   if (sc.waas) drawWaas(sc, horizonY, groundY);     // overdag: de verte in de lucht
   drawProps(on2 ? nearY : horizonY, propUnit, false);   // far scenery, behind the ground (voor de heuvels: op hun lijn)
   drawPlacedFar(groundY);                           // jouw achtergronddecor staat op de savanne, niet op de horizon
+  tussenTeken(groundY, sc);                         // de tussenlaag: losse bomen net achter de grond (TUSSEN)
   world = camEcht;                                  // de parallax is alleen voor de verre lagen: de wanden en de grond staan op de echte camera
 }
 function sceneGrond(groundY){
@@ -66136,6 +66237,9 @@ function readLevel(txt){
                                               scale: Number(q.s) || 1,
                                               flip: !!q.f, far: !!q.v, y: Number(q.y) || 0,
                                               ...(q.aanRots != null ? { aanRots: Number(q.aanRots) } : {}) })),   // aanRots: x in Amir vanaf de linker rotswand (huisMargeStap)
+           // de tussenlaag (TUSSEN): true voor de vaste spreiding, of een lijst {x, k, s, blur, nevel, zak, f}
+           tussen: o.tussen === true ? true : Array.isArray(o.tussen) ? o.tussen.filter(q => PROPS[q.k]).map(q => ({ x: Number(q.x), k: q.k, f: !!q.f,
+                     ...['s', 'blur', 'nevel', 'zak'].reduce((m, n) => (q[n] != null ? Object.assign(m, { [n]: Number(q[n]) }) : m), {}) })) : undefined,
            // dorpsdecor: id uit het VILLAGE-register, x in de wereld, flip en depth (0..1)
            village: (o.village || []).filter(q => VILLAGE[q.id])
                                      .map(q => ({ id: q.id, x: Number(q.x), flip: !!q.flip,
@@ -67911,6 +68015,7 @@ const SUBS = {
   'Test 100: Clay Ground': 'The new savanna ground: the city ground in savanna colours, a clay rim and stones and bones in the soil',
   'Test 101: Hoist Hollow': 'A hollow under the plateau with a cave wall, a lift against the rock and a still pool',
   'Test 102: Savanna Vegetation': 'All the new savanna trees, shrubs and grass side by side, then a sandstorm',
+  'Test 103: Middle Layer': 'Now and then a tree about fifty metres away, between the background and the ground',
   'Test 96: Attack tickets': 'Only an enemy with a ticket attacks: one in front, one behind, the rest wait their turn',
   'Test 88: Mkuki': 'Amir in the Mkuki outfit of the spear tribe, every animation in one short walk',
   'Test 85: Roll outfit': 'V rolls in the normal outfit, C in the monk outfit, and he keeps what he rolled in',
