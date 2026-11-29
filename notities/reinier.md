@@ -40,8 +40,12 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
   liggen en vaagt dan weg. Tijdelijk: hij krijgt later een andere doodscène.
 - **Leven**: `REI.hp` 14, met de health-balk. Geraakt spat er bloed naar Amir toe (`reiBloed`, druppels die op de grond
   blijven liggen), na een treffer 0,42 s onkwetsbaar.
-- **Geluid** (`reiGeluid`, alles al in `sounds/`): `kooigrr` bij 1 op 3 tells, `brutus_zwaai` als de bijl neerkomt,
-  `brutus_inslag` plus `kooihitground` bij de inslag, `banditpijn` geraakt, `banditdeath` dood. Volumes in `REI.vol`.
+- **Geluid** (`reiGeluid`): de bijl heeft eigen geluiden uit ElevenLabs Sound Effects (29-11-2026, steeds de eerste
+  generatie, v3, 1,0 s, begin en eind getrimd, piek op -1 dB): `bijl_zwaai` als de bijl neerkomt, `bijl_grond` bij de
+  inslag, `bijl_raak` als hij Amir echt raakt (alleen als `invuln` oploopt, dus niet op een blok of rol). Verder
+  `kooigrr` bij 1 op 3 tells, `banditpijn` geraakt, `banditdeath` dood. Volumes in `REI.vol`.
+- **Art opgefrist** (29-11-2026): Reinier was doffer dan Amir en de bandiet (verzadiging 0,31 tegen 0,47). Alle frames
+  kregen kleur x1,18, contrast x1,12, een unsharp mask en een donkere rand van 2 px langs het silhouet (niet `hoop.png`).
 
 ## Maat en sprites
 

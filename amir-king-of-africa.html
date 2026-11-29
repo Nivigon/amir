@@ -55342,7 +55342,7 @@ const REI = {
   kapHoog: 140, zwaaiHoog: 55,     // de kap raakt Amir tot deze hoogte (proefpixels boven zijn voeten), de zwaai tot deze
   lijfHalf: 30,
   doodLig: 6, doodVaag: 1.2,       // zo lang blijft hij liggen, dan vaagt hij weg
-  vol: { zwaai: 0.75, inslag: 0.9, grond: 0.7, grom: 0.8, pijn: 0.8, dood: 0.9, ruk: 0.45, los: 0.8 },
+  vol: { zwaai: 0.8, raak: 0.95, grond: 1, grom: 0.8, pijn: 0.8, dood: 0.9, ruk: 0.45, los: 0.8 },
   hoop: { x: -346, breed: 200, zak: 3, blijf: 4, vaag: 1 },   // de bijl zit echt in de grond: een hoop omgewoelde aarde over het blad (spritepixels)
   ruk: { duur: 0.15, terug: 7, kantel: 0.02 }   // een ruk aan de vastzittende bijl (de vlag 'ruk' in reiKap): spritepixels naar achter, radialen achterover
 };
@@ -55350,8 +55350,8 @@ const REI = {
 let reiGeluid = null;
 function reiGeluidLaad(){
   if (reiGeluid) return;
-  reiGeluid = { zwaai: banStemmen('sounds/brutus_zwaai.mp3', 2), inslag: banStemmen('sounds/brutus_inslag.mp3', 2),
-                grond: banStemmen('sounds/kooihitground.mp3', 2), grom: banStemmen('sounds/kooigrr.mp3', 2),
+  reiGeluid = { zwaai: banStemmen('sounds/bijl_zwaai.mp3', 2), raak: banStemmen('sounds/bijl_raak.mp3', 2),   // de bijl: eigen geluiden uit ElevenLabs
+                grond: banStemmen('sounds/bijl_grond.mp3', 2), grom: banStemmen('sounds/kooigrr.mp3', 2),
                 pijn: banStemmen('sounds/banditpijn.mp3', 3), dood: banStemmen('sounds/banditdeath.mp3', 1),
                 ruk: banStemmen('sounds/houtraak.mp3', 3), los: banStemmen('sounds/stofveeg.mp3', 2) };
 }
@@ -55456,7 +55456,7 @@ function reiKapRaak(s){
   const blad = s.x - s.face * D.uitBlade * g, bij = s.x - s.face * ((D.body[0] + D.uitDisp) * g - 10 * P);
   const lo = Math.min(blad - 30 * P, bij), hi = Math.max(blad + 30 * P, bij);
   reiInslagFx(s, blad);
-  if (px > lo && px < hi && reiAmirHoog(s) < REI.kapHoog * P){ tlogHint('reinieren'); hurtPlayer(s.x < px, REI.kapSchade); }
+  if (px > lo && px < hi && reiAmirHoog(s) < REI.kapHoog * P){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px, REI.kapSchade); if (invuln > v0) reiZeg('raak'); }
 }
 function reiZwaaiRaak(s){
   const D = REI_DATA, P = reiP(), g = reiScale(), px = playerX();
@@ -55464,12 +55464,12 @@ function reiZwaaiRaak(s){
   const lo = Math.min(blad, bij) - 20 * P, hi = Math.max(blad, bij) + 20 * P;
   s.zwaaiFx = 0.22; s.zwaaiX = [bij, blad]; shake = Math.max(shake, 0.14);
   for (let i = 0; i < 7; i++) stofWolk(bij + (blad - bij) * Math.random(), 4, s.base || 0, -s.face * (80 + Math.random() * 160), 20 + Math.random() * 16, 0.6, 0.55);
-  if (px > lo && px < hi && reiAmirHoog(s) < REI.zwaaiHoog * P){ tlogHint('reinieren'); hurtPlayer(s.x < px); }
+  if (px > lo && px < hi && reiAmirHoog(s) < REI.zwaaiHoog * P){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px); if (invuln > v0) reiZeg('raak'); }
 }
 // de bijl slaat in de grond: een zware klap, een stofwolk die opspat en blijft hangen, gruis en kluiten
 function reiInslagFx(s, blad){
   const P = reiP(), base = s.base || 0;
-  reiZeg('inslag'); reiZeg('grond');
+  reiZeg('grond');
   shake = Math.max(shake, 0.34); hitstop = Math.max(hitstop, 0.05);
   puffWorld(blad, 14, 0, 2.4, base);
   const rnd = (a, b) => a + Math.random() * (b - a);              // de wolk (de deeltjes van Nyundo, bruStofDeeltje): laag en breed weg van het blad
