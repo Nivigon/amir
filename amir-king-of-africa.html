@@ -7857,7 +7857,7 @@ const TEST_101 = {
   // komt bij de paal weer uit de wand (grot: true)
   takel: { x: -4150, px: -4635, breed: 320, laag: 17.5, hoog: 1200, stappen: 6, beginLaag: true, lift: true,
            stam: true, stamZij: -1, touwBalk: true,
-           wielen: [ {x: -5000, absH: 1200}, {x: -6800, absH: -545, s: 3.4, grot: true, bak: 310, water: 0.45, hendel: -6740, eiland: {r: -6620, l: -6800}} ] },
+           wielen: [ {x: -5000, absH: 1200}, {x: -6800, absH: -600, s: 3.4, grot: true, bak: 310, water: 0.22, hendel: -6740, eiland: {r: -6620, l: -6800}} ] },
   wateren: [ {k: 'rivier', x: -3000, w: 1100, stil: true, kron: 0.25, valKort: 0.35, diep: 1} ],
   dierkooien: [ {x: -5550, maat: 'hoog', doek: 'over'} ],
   tonnen: [ {x: -4980}, {x: -5060} ],
@@ -14526,6 +14526,7 @@ const TAKEL = {
   grotTrommel: 0.075,        // de straal van de trommel op de as, als deel van de doorsnede van het rad
   grotOog: 340,              // het gat in het plafond waar het touw heen loopt: zoveel rechts van de as (wereld)
   grotTouw: 0.55,            // het touw van het grotwiel is zo donker
+  grotTouwDik: 1.35,         // en zo dik (twee naast elkaar)
   grotIn: 4,                 // en eindigt zoveel (sprite-eenheden) in de klei van het plafond, bij een donker gat
   hendel: { h: 0.62, w: 0.1, hoek: 0.6, v: 5 },   // de hendel bij het grotwiel: hoogte en dikte in Amir, uitslag (rad) en snelheid
   putDiep: 4,                // en zo diep loopt de put door (onder in beeld zwart)
@@ -14724,17 +14725,28 @@ function takelKetting(x0, y0, x1, y1, w, fase){
 // muur staat aan de linkerkant van het eiland
 function takelEilandTeken(rad, p, groundY, scale, cx){
   const e = rad.eiland, xl = cx + (e.l - world), xr = cx + (e.r - world), A = CHAR_H * scale;
-  // het eiland: klei die naar onder in het donker en in het water verdwijnt
-  const onder = sgOnder();
+  // het eiland: dezelfde grond als de vloer (de kleirand en de ondervloer van de savanne), naar onder in het donker en
+  // het water in, met donkere zijkanten
+  const eimg = bodemPic(), onder = sgOnder(), es = edgeScale(H * 0.18);
+  const top = groundY - EDGE.kruin * es;           // de kruin van de tegel op de vloerlijn, zoals de vloer ernaast
   ctx.save(); ctx.beginPath();
-  ctx.moveTo(xl, groundY - 2); ctx.lineTo(xr, groundY - 2); ctx.lineTo(xr + A * 0.05, p.bodem); ctx.lineTo(xl - A * 0.06, p.bodem); ctx.closePath();
-  if (onder && imgReady(onder)){ ctx.save(); ctx.clip(); const th = 1.9 * A, tw = onder.naturalWidth * th / onder.naturalHeight; for (let x = xl - A * 0.1; x < xr + A * 0.1; x += tw) ctx.drawImage(onder, x, groundY - 8, tw, th); ctx.restore(); }
-  else { ctx.fillStyle = '#5a3420'; ctx.fill(); }
-  const g = ctx.createLinearGradient(0, groundY, 0, p.bodem);
-  g.addColorStop(0, 'rgba(20,10,6,0.25)'); g.addColorStop(0.25, 'rgba(10,6,4,0.75)'); g.addColorStop(1, 'rgba(2,2,2,1)');
-  ctx.fillStyle = g; ctx.fill();
+  ctx.moveTo(xl + A * 0.02, groundY - 2); ctx.lineTo(xr - A * 0.02, groundY - 2); ctx.lineTo(xr + A * 0.05, p.bodem); ctx.lineTo(xl - A * 0.06, p.bodem); ctx.closePath(); ctx.clip();
+  ctx.fillStyle = '#4a2c1a'; ctx.fillRect(xl - A * 0.1, top, xr - xl + A * 0.2, p.bodem - top);
+  if (onder && imgReady(onder)){ const th = 1.9 * A, tw = onder.naturalWidth * th / onder.naturalHeight; for (let x = xl - A * 0.1; x < xr + A * 0.1; x += tw) ctx.drawImage(onder, x, groundY, tw, th); }
+  if (imgReady(eimg)){
+    const tw = eimg.naturalWidth * es, th = eimg.naturalHeight * es;
+    let xx = cx - (((world % tw) + tw) % tw); while (xx > xl) xx -= tw;
+    for (; xx < xr; xx += tw) ctx.drawImage(eimg, xx, top, tw + 1, th);   // net als de vloer ernaast, op dezelfde plek in de tegel
+  }
+  const g = ctx.createLinearGradient(0, groundY + A * 0.15, 0, p.bodem);
+  g.addColorStop(0, 'rgba(10,6,4,0)'); g.addColorStop(0.3, 'rgba(8,5,3,0.75)'); g.addColorStop(1, 'rgba(2,2,2,1)');
+  ctx.fillStyle = g; ctx.fillRect(xl - A * 0.1, top, xr - xl + A * 0.2, p.bodem - top);
+  for (const [x0, d] of [[xl - A * 0.06, 1], [xr + A * 0.05, -1]]){   // de zijkanten donker, zodat het een losse klomp is
+    const z = ctx.createLinearGradient(x0, 0, x0 + d * A * 0.12, 0);
+    z.addColorStop(0, 'rgba(12,7,4,0.8)'); z.addColorStop(1, 'rgba(12,7,4,0)');
+    ctx.fillStyle = z; ctx.fillRect(Math.min(x0, x0 + d * A * 0.12), top, A * 0.12, p.bodem - top);
+  }
   ctx.restore();
-  ctx.fillStyle = 'rgba(200,140,90,0.6)'; ctx.fillRect(xl, groundY - 3, xr - xl, Math.max(2, A * 0.02));   // de lichte rand bovenop
   // het water ervoor nog een keer, half doorzichtig, zodat het eiland erin staat
   ctx.fillStyle = 'rgba(14,27,32,0.55)'; ctx.fillRect(xl - A * 0.08, p.wy, xr - xl + A * 0.16, p.bodem - p.wy);
   ctx.strokeStyle = 'rgba(190,225,230,0.4)'; ctx.lineWidth = Math.max(1, scale * 2);
@@ -15237,10 +15249,12 @@ function takelTekenEen(t, groundY, scale, cx){
       // opwindt (en niet aan het touw hangt); bij de paal komt het weer uit de wand
       const tr = wielH * (rad.s || 1) * TAKEL.grotRad * TAKEL.grotTrommel, ox = rad.x + TAKEL.grotOog, oY = groundY - inhamPlafondH(o, ox) * scale + 6;
       ctx.filter = 'brightness(' + TAKEL.grotTouw + ')';   // het touw in de grot: donkerder, het loopt het plafond in
-      takelTouw(rwx + tr * 0.3, hubY - tr, cx + (ox - world), oY - TAKEL.grotIn * scale, touwW, -fase);
+      const tw2 = touwW * TAKEL.grotTouwDik, sp = tw2 * 0.9;   // twee touwen naast elkaar van de trommel: een zware last
+      takelTouw(rwx + tr * 0.3 - sp, hubY - tr, cx + (ox - world) - sp, oY - TAKEL.grotIn * scale, tw2, -fase);
+      takelTouw(rwx + tr * 0.3 + sp, hubY - tr, cx + (ox - world) + sp, oY - TAKEL.grotIn * scale, tw2, -fase * 1.07);
       takelTouw(cx + (o.r - world), uY, cx + (stamMidW(t) - world), uY, touwW, -fase);
       ctx.filter = 'none';
-      ctx.fillStyle = 'rgba(12,7,4,0.85)'; ctx.beginPath(); ctx.ellipse(cx + (ox - world), oY - 2, touwW * 1.6, touwW * 0.7, 0, 0, Math.PI * 2); ctx.fill();   // het gat in de klei
+      ctx.fillStyle = 'rgba(12,7,4,0.85)'; ctx.beginPath(); ctx.ellipse(cx + (ox - world), oY - 2, touwW * 3, touwW * 1.1, 0, 0, Math.PI * 2); ctx.fill();   // het gat in de klei
       takelOog(cx + (o.r - world) - 3, uY, wielH);
       continue;
     }
