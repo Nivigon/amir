@@ -273,6 +273,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | zakplafond: een plafond dat zakt als je op een zegel stapt | `ZAK`, `zakStand`, `rust` | notities/zakplafond.md |
 | rijzende grond: steen dat op een zegel uit een ravijn komt | `RIJS`, `rijsUpdate`, `duur` | notities/rijzende-grond.md |
 | takelwiel met plateau: een rad dat je met je speer slaat | `TAKEL`, `takelLaad`, `takelReset` | notities/takelwiel.md |
+| de inham: een uitgeholde gang onder een zwever, met de grotachterwand van De Holle Berg, een grillig kleiplafond en een gat aan het diepe eind (Test 101) | `INHAM`, `inhamAchter`, `inhamNa`, `inhamProfiel` | notities/velden.md |
 | de hangende stam: een boomstam aan twee lianen in het regenwoud, slingert, een liaan doorslaan laat hem schuin en dan plat vallen (Test 82); schuin is hij een helling om over te lopen (Test 83) | `HSTAM`, `hstamKnap`, `hstamUpdate`, `hstamPlats`, `hstamHelling`, `hstamTeken` | notities/wegwijzers.md |
 | de loopput: een lage put om op te staan en overheen te springen, houdt vijanden tegen als een kei; savanne (verweerde veldsteen, takken, kalebas) of `soort: 'stad'` (leem, houten deksel) (Test 97) | `LOOPPUT`, `loopputDak`, `loopputTeken`, `sbLoopput` | notities/stijlproef.md |
 | rotsen met richels: een kopje, tafelrots of gespleten rots als achtergrond met beloopbare richels erop, zo diep als de galerij, elke lengte, schaduw op de rots; de savanne-tegenhanger van de galerij (Test 97, sandbox Rotsen met richels) | `KOPJE`, `kopjeDaken`, `kopjesTeken`, `kopjeRichelBeeld`, `kopjeRotsBeeld`, `sbKopje` | notities/stijlproef.md |
@@ -526,6 +527,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `zwammen` | losse paddenstoeltjes op de grond: `[{x, k, v, s, f}]`, `k` paddo of gloei (lichtgevend), `v` de tweede paddo, `s` grootte; uit de kit van de holle stam (alleen Test 93, zie "de holle stam" in `notities/wegwijzers.md`) |
 | `schachtbomen` | de schachtboom: `[{x, s}]`, `x` het midden van het gat, `s` de grootte; er hoort een holte onder te liggen, readLevel zet het gat (`gaps`) en de muur (een zwever met look `geen`) er zelf bij (alleen Test 95, zie "de schachtboom" in `notities/wegwijzers.md`) |
 | `takel` | een takelwiel met een hangend plateau; sla het rad met je speer, het plateau draagt en veert (zie `notities/velden.md`) |
+| `inham` | een uitgeholde gang onder een zwever: `{r, l, hR, hL, onder, gat, seed}`, van de open kant `r` naar het diepe eind `l`; de achterwand van De Holle Berg, een grillig kleiplafond dat van `hR` naar `hL` zakt en een gat op `gat` van `l`. Alleen decor: de botsing is die van de zwever met dezelfde `onder` (alleen Test 101, zie `notities/velden.md`) |
 | `maskers` | geverfde stukken die een deel van het level verbergen: `{id, look, vakken}` (zie `notities/velden.md`) |
 | `zakplafond` | stukken rots die zakken: `{r, l, rust, dicht, v, schok, duw}` (zie `notities/velden.md`) |
 | `speervallen` | speren in de rotswand: `{x, h}`, `x` de klif waar hij in zit (uit `cliffs`), `h` de hoogte in Amir (standaard 0,82); een zegel met `speerval` schiet hem los (zie "speerval") |
