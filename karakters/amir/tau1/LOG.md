@@ -206,3 +206,6 @@ stok de grond tikt, en tel de armen ("he has exactly two arms, each fist always 
 de grond). Grok gaf twee versies ter keuze: A 2d3bc2ad-8906-4a70-a574-8620ed2e3b54 (links), B
 870e18d1-1148-496c-8604-c61b5e5d3d07 (rechts). Allebei reizen in een vast tempo; op deze maat geen derde arm te zien.
 B lijkt het dichtst bij het startbeeld. `rapport/video_twee_AB.jpg`. Wacht op de mp4's.
+19:45: zelf frames uit B halen in de tab: een eigen <video> met de asset-url laadt prima (assets.grok.com/users/<id>/
+generated/<video-id>/generated_video.mp4), seeks zijn nu snel (~0,1 s), maar na het tekenen op het canvas loopt elke
+screenshot/zoom vast (CDP timeout 30 s); herladen maakt de tab weer los. De mp4 downloaden door Tom blijft de betrouwbare weg.
