@@ -154,3 +154,10 @@ vanaf sluipen_start_v3. Lus: videoframes 29 t/m 47, om de twee (10 unieke beelde
 in een canvas op grok.com (video op cellen getekend, `computer zoom` save_to_disk, 1,25x), gekeyd, een transformatie
 (schaal 0,558) op frame 0 tegen sluipen_00 (IoU 0,80), 28 spelnamen gevuld met de 10 beelden (`tools/tau1/video_bak.py`).
 Frames: `stokken/sluipen_video/`. Proef: `rapport/sluipen_nieuw.gif`, `rapport/sluipen_nieuw_ingame.mp4`.
+Tom 07:11 vroeg mijn oordeel; ik: vacht te breed (deken i.p.v. de smalle strook uit het ontwerp), beweging slapper dan het
+origineel, roze rand. Tom: "Probeer maar."
+Ronde 2: startbeeld 46073b92-f694-4774-9c65-fa4adab07797 (v3 + ontwerp, `tau_sluip_cape2`): kraag plus een smalle strook
+vacht over het midden van de rug. Video 5ee25020-6df7-43c3-aec9-9d8b2c041a72 (`tau_sluip_video2`, lange lage uitvalspassen):
+24 echte beelden per seconde. Lus 50 t/m 70 (21 beelden, verschil 0,03). Bakken met `tools/tau1/video_bak2.py`: randkleur
+uit de dichtstbijzijnde binnenpixel (geen roze rand meer), alleen de grootste vlek, schaal 0,651, IoU 0,88 op frame 0.
+Frames `stokken/sluipen_video2/`. Proef `rapport/sluipen_v2.gif`, `rapport/sluipen_v2_ingame.mp4`.
