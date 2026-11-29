@@ -209,3 +209,8 @@ B lijkt het dichtst bij het startbeeld. `rapport/video_twee_AB.jpg`. Wacht op de
 19:45: zelf frames uit B halen in de tab: een eigen <video> met de asset-url laadt prima (assets.grok.com/users/<id>/
 generated/<video-id>/generated_video.mp4), seeks zijn nu snel (~0,1 s), maar na het tekenen op het canvas loopt elke
 screenshot/zoom vast (CDP timeout 30 s); herladen maakt de tab weer los. De mp4 downloaden door Tom blijft de betrouwbare weg.
+20:25: versie B (870e18d1) van Tom als mp4. Twee armen, vast tempo. Cyclus videobeeld 0..62 (IoU 0,83), reis 420 px.
+`tools/tau1/video_bakB.py`: schaal 0,577 (IoU 0,88 op sluipen_00), 14 spelbeelden per cyclus, twee keer = 28; elk beeld
+17,3 px verder naar rechts (gemeten: de staande voet schuift ~20-22 px per beeld, zoals het origineel). Voeten op de grond
+gezet (onderkant op y 383). Frames `stokken/sluipen_video4/`, proef `rapport/sluipen_v4_ingame.mp4` (Test 90 lokaal,
+tussen de twee keien, opname.js zet world op -1020).
