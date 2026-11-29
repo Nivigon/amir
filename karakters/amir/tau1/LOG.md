@@ -277,3 +277,14 @@ zo exact dezelfde vachtkleur. Volgorde nu: aankleed -> onder -> kleur. Hoeveelhe
 - `tools/tau1/sluip_pijp.py nr post t1..t6`: stitch -> aankleed -> onder -> kleur; tegels BIJ NAAM (op tijd sorteren gaf
   door elkaar gelegde tegels). Posts in `bron/sluipen_skin/posts_mantel.json`.
 - Frames 0-11 af. Frame 10 lage IoU (0,58, Grok maakte hem wat langer) maar na het terugzetten van het onderlijf goed.
+
+## 30-11 00:05: alle 28 sluipframes met de mantel af
+- Frames 12-27 met dezelfde werkwijze (kostuumanker, `sluip_pijp.py`). Posts per frame in `bron/sluipen_skin/posts_mantel.json`.
+  IoU onderlijf 0,69-0,88; het onderlijf komt toch uit het origineel.
+- Controle: `rapport/plaat_mantel.png` (28 frames), `rapport/koppen.png` (koppen naast elkaar, flikkercheck),
+  `rapport/sluipen_mantel_3paneel.gif/.mp4` (origineel | ontwerp | nieuw). Kap, tanden, schaduw en mantelkleur consistent;
+  de mantel zwaait per frame iets mee.
+- Frame 7: ogen gloeiden fel oranje; een eerste dimpoging pakte ook de kap mee (hersteld), nu alleen de ogen iets gedimd,
+  nog wat feller dan de buren. Kandidaat om opnieuw te maken als Tom het ziet.
+- Grok-tegoed vanavond: 37 beeldgeneraties in totaal (proeven 9, productie 28).
+- Niet gemerged, niet in het spel gezet.
