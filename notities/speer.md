@@ -157,6 +157,16 @@ alleen buiten de hand: in de hand volgt hij de plaatsing uit de animeer tool.
   plaatje, uitsnede en maat een keer gebakken met de drop-shadow (`prooiRandBak`, `PROOI_RAND`) en daarna gewoon
   getekend: een live filter op elk plaatje maakte City Survival traag) en het vaantje op een stokje
   boven zijn hoofd (`prooiTeken`, vanuit `vijandHpBalk`), knipperend in de laatste seconde, feller op een extra treffer.
+- **De jacht gaat door** (29-11-2026, op verzoek): sterft een prooi (`vijandDood` roept `prooiOver`), dan vliegt het vaantje
+  in een boog (`prooiVluchten`, `prooiVluchtTeken`, `PROOI.over.vlucht` 0,32 s, `boog` 0,6 Amir) naar de dichtstbijzijnde
+  levende vijand binnen `PROOI.over.bereik` (2,2 Amir) op zijn niveau (`hoog` 0,5 Amir verschil); geen baas, geen schildman en
+  geen goudaapje, want daar doet de extra schade niets. Die is prooi voor de tijd die nog over was, minstens `PROOI.over.min`
+  (1 s); was hij al prooi, dan houdt hij de langste van de twee. Een vijand waar al een vaantje heen vliegt, telt niet mee.
+  Solo en bij de host; de host stuurt `prooi` met `rest` naar de gasten (die zien het vaantje opploppen, niet de vlucht).
+  Tester-logging: `effect.prooiOver`. Waarom: solo markeerde een steek maar 1 op 5 keer, vaak pas als de vijand al bijna dood
+  was; doorgerekend over de vijandmix van Ishmul scheelt het overspringen voor wie vooral steekt 4,9% naar zo'n 18% minder
+  treffers (een bovengrens: in het model staat de volgende vijand altijd dichtbij), en met een openingsworp blijft het 20,6%.
+  Proefrit: `tools/pathfinder_jacht_test.js`.
 - **De steek en de lage zwaai** (23-11-2026, op verzoek): met de Pathfinder in je hand markeert een steek 1 op 5 en de lage
   zwaai 1 op 4 per geraakte vijand, uit een knikkerzak (`SPEER_KANS.pathfinder`, `pfMarkeert`, zie "de kansen" hieronder).
   De worp markeert altijd. Een gast trekt zelf en meldt het met `pf` (`prooiGast`).
