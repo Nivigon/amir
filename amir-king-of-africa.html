@@ -14529,7 +14529,9 @@ const TAKEL = {
   grotTouwDik: 1.35,         // en zo dik (twee naast elkaar)
   brug: { src: 'design/savanne/takel/brug.png', gat: 640, links: 2, top: -5, licht: 0.85 },   // het bruggetje uit Grok: zoveel beeldpixels is het gat breed, zoveel steekt hij links uit, zijn bovenkant t.o.v. de vloer (beeldpixels), en hoe licht
   grotIn: 4,                 // en eindigt zoveel (sprite-eenheden) in de klei van het plafond, bij een donker gat
-  hendel: { h: 0.62, w: 0.1, hoek: 0.6, v: 5 },   // de hendel bij het grotwiel: hoogte en dikte in Amir, uitslag (rad) en snelheid
+  hendel: { h: 0.95, w: 0.1, hoek: 0.6, v: 5,      // de hendel bij het grotwiel: hoogte (raken) en dikte in Amir, uitslag (rad) en snelheid
+            voet: { src: 'design/savanne/takel/hendel_voet.png', h: 0.5, bx: 0.487, by: 0.198 },   // de voet: hoogte in Amir, de bout (deel van de plaat)
+            arm: { src: 'design/savanne/takel/hendel_arm.png', h: 0.78, py: 0.918 } },          // de arm: lengte in Amir, het draaipunt onderin
   putDiep: 4,                // en zo diep loopt de put door (onder in beeld zwart)
   wielH: 0.95,               // wielhoogte als deel van CHAR_H
   breed: 320,                // standaard plateaubreedte in wereld-px (9-slice: alleen het midden rekt mee)
@@ -14740,6 +14742,7 @@ function takelEilandTeken(rad, p, groundY, scale, cx){
 // de hendel bij het grotwiel (wiel met `hendel`, de x op de vloer): een houten voet met een hefboom die de rem van het
 // rad lost of zet. Staat het plateau op weg naar boven, dan ligt hij naar het rad toe (aan), anders naar je toe (uit).
 // Een balk loopt van de voet naar de rand van het rad (de rem). Tijdelijk getekend in code, tot er een Grok-plaat is
+let takelHendelImgs = null;
 function takelHendelTeken(t, rad, rwx, rR, groundY, scale, cx){
   const H = TAKEL.hendel, hx = cx + (rad.hendel - world), hh = H.h * CHAR_H * scale, bw = H.w * CHAR_H * scale;
   const doel = t.doel >= t.maxA - 1e-6 ? -H.hoek : H.hoek;
@@ -14752,7 +14755,19 @@ function takelHendelTeken(t, rad, rwx, rR, groundY, scale, cx){
     ctx.fillStyle = '#4a3220'; ctx.fillRect(rwx + rR * 0.82, voetY - bw * 0.35, hx - (rwx + rR * 0.82), bw * 0.18);
     ctx.fillStyle = '#1b1410'; ctx.fillRect(rwx + rR * 0.78, voetY - bw * 0.9, bw * 0.5, bw * 1.8);   // het remblok tegen het rad
   }
-  // de voet
+  // de hendel uit Grok (28e8f65c): een voet van zware balken met een ijzeren bout, en een losse arm die om die bout
+  // draait; de arm achter de voet, zodat de bout zijn onderkant afdekt
+  if (!takelHendelImgs) takelHendelImgs = { voet: zetBron(new Image(), H.voet.src), arm: zetBron(new Image(), H.arm.src) };
+  const V = takelHendelImgs.voet, Ar = takelHendelImgs.arm;
+  if (imgReady(V) && imgReady(Ar)){
+    const vh = H.voet.h * CHAR_H * scale, vw = vh * V.naturalWidth / V.naturalHeight, vx = hx - vw * H.voet.bx, vy = groundY + vh * 0.03 - vh;
+    const bx = hx, by = vy + vh * H.voet.by;               // de bout
+    const ah = H.arm.h * CHAR_H * scale, aw = ah * Ar.naturalWidth / Ar.naturalHeight;
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(t.hendelA); ctx.drawImage(Ar, -aw * 0.5, -ah * H.arm.py, aw, ah); ctx.restore();
+    ctx.drawImage(V, vx, vy, vw, vh);
+    return;
+  }
+  // de voet (zonder platen: getekend)
   ctx.fillStyle = '#33231a'; ctx.beginPath(); ctx.moveTo(hx - bw * 1.6, groundY + 2); ctx.lineTo(hx - bw * 0.9, voetY - bw * 0.6);
   ctx.lineTo(hx + bw * 0.9, voetY - bw * 0.6); ctx.lineTo(hx + bw * 1.6, groundY + 2); ctx.closePath(); ctx.fill();
   // de hefboom, met een ijzeren band en een knop
