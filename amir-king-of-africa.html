@@ -7855,7 +7855,7 @@ const TEST_101 = {
   inham: { r: -4800, l: -8200, hR: 740, hL: 700, onder: 760, gat: 2100, seed: 7, open: true },
   // het onderste wiel staat helemaal achterin de inham, groot en half in een poel; zijn touw loopt het plafond in en
   // komt bij de paal weer uit de wand (grot: true)
-  takel: { x: -4150, px: -4635, breed: 320, laag: 17.5, hoog: 1200, stappen: 6, beginLaag: true, lift: true,
+  takel: { x: -4150, px: -4635, breed: 320, laag: 17.5, hoog: 1200, stappen: 6, beginLaag: true, lift: true, angV: 1.1,
            stam: true, stamZij: -1, touwBalk: true,
            wielen: [ {x: -5000, absH: 1200}, {x: -6800, absH: -600, s: 3.4, grot: true, bak: 310, water: 0.36, hendel: -6740, eiland: {r: -6620, l: -6800}} ] },
   wateren: [ {k: 'rivier', x: -3000, w: 1100, stil: true, kron: 0.25, valKort: 0.35, diep: 1} ],
@@ -15010,6 +15010,7 @@ function takelUpdateEen(t, dt){                       // werkt één platform bi
   t.stijg = Math.max(0, t.top - (t.prevTop == null ? t.top : t.prevTop));
   t.prevTop = t.top;
   if (draait) takelKraak(t, dt);
+  if (draait && t.wielen) for (const rad of t.wielen) if (rad.grot) takelRadGeluid(rad, dt);
   if (t.stuurt) t.aan = t.angle >= t.maxA - 1e-4;    // trigger: een platform dat helemaal boven staat stuurt zijn seinen
   return draait || t.haper > 1e-6;
 }
@@ -15104,6 +15105,41 @@ function takelTik(t){
   n.buffer = takelRuisBuf(ac); bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = 0.8;
   ng.gain.setValueAtTime(0.35 * pan, t0); ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
   n.connect(bp); bp.connect(ng); ng.connect(ac.destination); n.start(t0); n.stop(t0 + 0.11);
+}
+// de hendel van het grotwiel: een zware houten bonk en een ijzeren klank van de rem die lost of grijpt
+function takelHendelKlank(wx){
+  if (!wantSound) return;
+  const ac = acLoopt(); if (!ac) return;
+  const pan = takelPan(wx), t0 = ac.currentTime + 0.005;
+  const o = ac.createOscillator(), og = ac.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(95, t0); o.frequency.exponentialRampToValueAtTime(55, t0 + 0.25);
+  og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(0.7 * pan, t0 + 0.008); og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+  o.connect(og); og.connect(ac.destination); o.start(t0); o.stop(t0 + 0.32);
+  for (const [f, d, a] of [[880, 0.5, 0.12], [1320, 0.35, 0.07], [2470, 0.2, 0.04]]){   // het ijzer klinkt na
+    const m = ac.createOscillator(), mg = ac.createGain(); m.type = 'sine'; m.frequency.value = f * (0.97 + Math.random() * 0.06);
+    mg.gain.setValueAtTime(0.0001, t0 + 0.03); mg.gain.exponentialRampToValueAtTime(a * pan, t0 + 0.04); mg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.04 + d);
+    m.connect(mg); mg.connect(ac.destination); m.start(t0 + 0.03); m.stop(t0 + 0.06 + d);
+  }
+}
+// het grote waterrad zolang het draait: een diep houten kreunen en klotsend water van de schoepen, ook van ver te horen
+// (zachter naarmate je verder weg bent, nooit helemaal weg: buiten de grot hoor je dat het rad gaat)
+function takelRadGeluid(rad, dt){
+  rad.geluidT = (rad.geluidT || 0) - dt;
+  if (rad.geluidT > 0) return;
+  rad.geluidT = 0.55 + Math.random() * 0.35;
+  if (!wantSound) return;
+  const ac = acLoopt(); if (!ac) return;
+  const pan = Math.max(0.18, 1 - Math.abs(rad.x - playerX()) / (2.2 * W)), t0 = ac.currentTime + 0.005;
+  const n = ac.createBufferSource(), bp = ac.createBiquadFilter(), ng = ac.createGain();   // het kreunen van het hout
+  n.buffer = takelRuisBuf(ac); n.loop = true; bp.type = 'bandpass'; bp.Q.value = 9;
+  const f0 = 150 + Math.random() * 70;
+  bp.frequency.setValueAtTime(f0, t0); bp.frequency.linearRampToValueAtTime(f0 * 1.25, t0 + 0.45);
+  ng.gain.setValueAtTime(0.0001, t0); ng.gain.exponentialRampToValueAtTime(0.32 * pan, t0 + 0.12); ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+  n.connect(bp); bp.connect(ng); ng.connect(ac.destination); n.start(t0); n.stop(t0 + 0.52);
+  const w = ac.createBufferSource(), lp = ac.createBiquadFilter(), wg = ac.createGain();   // een schoep die het water raakt
+  w.buffer = takelRuisBuf(ac); w.loop = true; lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, t0 + 0.2); lp.frequency.exponentialRampToValueAtTime(300, t0 + 0.7);
+  wg.gain.setValueAtTime(0.0001, t0 + 0.2); wg.gain.exponentialRampToValueAtTime(0.22 * pan, t0 + 0.26); wg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.75);
+  w.connect(lp); lp.connect(wg); wg.connect(ac.destination); w.start(t0 + 0.2); w.stop(t0 + 0.78);
 }
 // het touw dat kraakt zolang het rad draait: een kort ruisje door een smalle bandpass, getemperd
 function takelKraak(t, dt){
@@ -64755,7 +64791,7 @@ function loop(now){
       const wielen = takelWielLijst(tk).filter(rad => !achterMasker(rad.x, wielBasis(rad))).map(rad => {   // een tandwiel binnen een masker dat er nog ligt is niet te raken
         if (rad.hendel != null){                      // een rad met een hendel: je raakt de hendel, niet het rad zelf
           const hx = cx + (rad.hendel - world), hh = TAKEL.hendel.h * CHAR_H * scale, hw = 0.22 * CHAR_H * scale;
-          return { box: { l: hx - hw, r: hx + hw, t: groundY - hh, b: groundY - hh * 0.15 }, dir: rad.dir, modus: rad.modus, x: rad.hendel, off: -0.25 * CHAR_H };
+          return { box: { l: hx - hw, r: hx + hw, t: groundY - hh, b: groundY - hh * 0.15 }, dir: rad.dir, modus: rad.modus, x: rad.hendel, off: -0.25 * CHAR_H, hendel: true };
         }
         const k = rad.s || 1, rwx = cx + (rad.x - world), cy = groundY - wielBasis(rad) * scale - wielH * k * 194 / 325;
         return { box: { l: rwx - rw * k, r: rwx + rw * k, t: cy - rw * k, b: cy + rw * k }, dir: rad.dir, modus: rad.modus, x: rad.x, off: rad.off || 0 };
@@ -64773,6 +64809,7 @@ function loop(now){
           if (spR > w.box.l && spL < w.box.r && steekOverY(tipY, reach, w.box)){
             swingUsed = true;
             if (w.modus) takelWielSlag(tk, w.modus); else takelSlag(tk, w.dir);
+            if (w.hendel) takelHendelKlank(w.x);
             wielSplinters(w.x, terrainH(w.x) + 0.45 * CHAR_H + w.off, pWorld < w.x ? -1 : 1, 10 + (Math.random() * 4 | 0));
             break;
           }
@@ -64783,6 +64820,7 @@ function loop(now){
           if (hitBy(swbox, w.box)){
             tk.sweptId = sweepId;
             if (w.modus) takelWielSlag(tk, w.modus); else takelSlag(tk, w.dir);
+            if (w.hendel) takelHendelKlank(w.x);
             wielSplinters(w.x, terrainH(w.x) + 0.25 * CHAR_H + w.off, pWorld < w.x ? -1 : 1, 9);
             break;
           }
@@ -66092,7 +66130,8 @@ function leesTakel(q){
            passagiers: Number(q.passagiers) > 0 ? Math.round(Number(q.passagiers)) : undefined,
            passagierRollen: Array.isArray(q.passagierRollen) ? q.passagierRollen.map(String) : undefined,
            touwSnijbaar: q.touwSnijbaar === true,
-           touwBalk: q.touwBalk === true,                               // de drijftouwen kort naar een scharniertje op de paal (met stam)
+           touwBalk: q.touwBalk === true,
+           angV: Number(q.angV) > 0 ? Number(q.angV) : undefined,          // trager draaien dan TAKEL.angV (het grote waterrad)                               // de drijftouwen kort naar een scharniertje op de paal (met stam)
            stam: q.stam === true,                                       // de draagpaal met het mini-tandwiel in plaats van de twee touwen (zie "stam")
            stamZij: (q.stamZij === 1 || q.stamZij === -1) ? q.stamZij : undefined,  // de kant van de paal (1 rechts, -1 links), los van het wiel
            stamH: q.stamH !== undefined ? Number(q.stamH) : undefined,  // de hoogte van de paal (de pen bovenaan), sprite-eenheden boven de grond
