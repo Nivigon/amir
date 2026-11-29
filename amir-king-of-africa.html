@@ -15238,10 +15238,16 @@ function takelTekenEen(t, groundY, scale, cx){
       // het touw loopt van de bovenkant van de trommel schuin naar een oog in het plafond, zodat je ziet dat het rad het
       // opwindt (en niet aan het touw hangt); bij de paal komt het weer uit de wand
       const tr = wielH * (rad.s || 1) * TAKEL.grotRad * TAKEL.grotTrommel, ox = rad.x + TAKEL.grotOog, oY = groundY - inhamPlafondH(o, ox) * scale + 6;
+      ctx.save();                                        // het touw loopt achter de vloer en het eiland langs: alleen boven de vloer en in de put
+      const putT = rad.bak ? takelPut(o, rad, groundY, scale, cx) : null;
+      ctx.beginPath(); ctx.rect(-W, -H, W * 4, groundY + H - 2);
+      if (putT) for (const [a, b] of putT.segs) ctx.rect(a, groundY - 2, b - a, putT.bodem - groundY + 2);
+      ctx.clip();
       ctx.filter = 'brightness(' + TAKEL.grotTouw + ')';   // het touw in de grot: donkerder, het loopt het plafond in
       const tw2 = touwW * TAKEL.grotTouwDik, sp = tw2 * 0.9;   // twee touwen naast elkaar van de trommel: een zware last
       takelTouw(rwx + tr * 0.3 - sp, hubY - tr, cx + (ox - world) - sp, oY - TAKEL.grotIn * scale, tw2, -fase);
       takelTouw(rwx + tr * 0.3 + sp, hubY - tr, cx + (ox - world) + sp, oY - TAKEL.grotIn * scale, tw2, -fase * 1.07);
+      ctx.restore(); ctx.filter = 'brightness(' + TAKEL.grotTouw + ')';
       takelTouw(cx + (o.r - world), uY, cx + (stamMidW(t) - world), uY, touwW, -fase);
       ctx.filter = 'none';
       ctx.fillStyle = 'rgba(12,7,4,0.85)'; ctx.beginPath(); ctx.ellipse(cx + (ox - world), oY - 2, touwW * 3, touwW * 1.1, 0, 0, Math.PI * 2); ctx.fill();   // het gat in de klei
