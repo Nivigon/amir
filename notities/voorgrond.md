@@ -91,13 +91,13 @@ minder verzadigd, minder contrast, iets groener en een tikje onscherp, zodat de 
 
 Staat de camera binnen (een kamer of de winkel, `binnenNu()`), dan tekenen `drawVoorgrond` en `drawBladerdak` niets. De standaardvoorgrond (`vgStandaard`) loopt over het hele level, ook over de strook van de binnenkamers, dus zonder die check stond er gras voor de camera in de winkel van Co-op. Alleen de stadsvoorgrond (`vgStad`) liet de binnenkant al vrij.
 
-## Acaciakruinen voor de camera (30-11-2026)
+## Acaciakruinen voor de camera
 
-`KRUINEN`, `drawKruinen`, `kruinenAan`: op de savanne hangt er met `kruinen: true` af en toe bovenin beeld de onderkant van een
-acaciakruin die vlak voor de camera staat, bijna zwart en onscherp, de savanne-tegenhanger van het bladerdak in het regenwoud.
-Het is de hele boom (de goedgekeurde acacia, acacia_hoog en acacia_scheef, geen uitgeknipte kruin: die gaf een snijrand en losse takjes), zo groot dat de kruin bovenin hangt; takken en stam lopen eronder zacht weg (`KRUINEN.weg`). Via `vgPlaatje` onscherp
-en getint (`KRUINEN.kleur`, met de schaduw van de voorgrond mee in de nacht). Vast per level (`lvZaad`), schuift sneller dan de
-wereld (`par` 1,55), valt onder de grond weg zoals de voorgrond. Aan in de acht savannelevels en Test 103.
-
-Tegelijk is de schaduw van de voorgrond donkerder gezet (`VOORGROND.schaduw` 0,38 0,34 0,30, was 0,50 0,46 0,42), op verzoek
-van Tom: de onderrand mocht donkerder.
+Op de savanne hangt er af en toe bovenin beeld een tak van een acacia die vlak voor de camera staat, bijna zwart en
+onscherp (`KRUINEN`, `drawKruinen`, `kruinenAan`, na `drawBladerdak`). Geen hele boom en geen uitgeknipte kruin: dat gaf
+een snijrand of een boom die nergens aan vastzat. Het is een stuk van de rand van een kruin met een stukje tak
+(`design/savanne/vegetatie/tak_a.png`, `tak_b.png`, uit de goedgekeurde acacia's, snijkant links), schuin gedraaid zodat
+de snijkant boven de rand van het beeld zit: de tak hangt van bovenaf in beeld. Om de `plek` schermpixels een plek, op
+`kans` daarvan een tak, vast per level (`lvZaad`). Schuift sneller dan de wereld (`par`), wiegt heel licht, valt onder
+de grond weg zoals de voorgrond en kleurt 's nachts mee (`vgSchaduw`). Level: `kruinen: true` (de 8 savannelevels en
+Test 103); niet in de stad, het regenwoud, de winter of binnen.

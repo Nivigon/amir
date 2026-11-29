@@ -49588,65 +49588,56 @@ function vgRegenwoud(lv){
 // (dy: zo veel van de camerahoogte, begrensd): het dak hangt boven je, ook als je een terras op klimt. diep: tot
 // waar een stuk hooguit in beeld komt, als deel van de schermhoogte, zodat het nooit in de speelstrook hangt.
 // ---- acaciakruinen voor de camera ----
-// Op verzoek van Tom (30-11-2026): op de savanne staat er af en toe vlak voor de camera een acacia waarvan je alleen de kruin
-// ziet, bijna zwart en onscherp, zoals het bladerdak in het regenwoud (drawBladerdak). Het is de hele boom (de goedgekeurde
-// acacia's, geen uitgeknipte kruin: die gaf een snijrand en losse takjes), zo groot dat de kruin bovenin beeld hangt; de
-// takken en de stam eronder lopen zacht weg (vaag, in deel van H), zodat de speelstrook vrij blijft. Om de KRUINEN.plek
-// schermpixels een plek, op zoveel plekken een boom (vast per level via lvZaad, geen kans in het spel). Schuift sneller dan de
-// wereld (par), nauwelijks in de hoogte (dy), en valt onder de grond weg zoals de voorgrond.
-// Level: kruinen: true (de 8 savannelevels en Test 103); niet in de stad, het regenwoud, de winter of binnen.
+// Op verzoek van Tom (30-11-2026): op de savanne hangt er af en toe bovenin beeld een tak van een acacia die vlak voor de
+// camera staat, bijna zwart en onscherp, zoals het bladerdak in het regenwoud (drawBladerdak). Geen hele boom en geen
+// uitgeknipte kruin (een vagende stam liet hem zweven, een kruin had een snijrand): een stuk van de rand van de kruin met
+// een stukje tak (design/savanne/vegetatie/tak_a.png, tak_b.png, uit de goedgekeurde acacia's, de snijkant links), schuin
+// gedraaid zodat de snijkant boven de rand van het beeld uitsteekt: de tak hangt van bovenaf in beeld, de boom zelf staat
+// erboven. Om de KRUINEN.plek schermpixels een plek, op zoveel plekken een tak (vast per level via lvZaad, geen kans in het
+// spel). Schuift sneller dan de wereld (par), nauwelijks in de hoogte (dy), wiegt een heel klein beetje, en valt onder de
+// grond weg zoals de voorgrond. Level: kruinen: true (de 8 savannelevels en Test 103); niet in de stad, het regenwoud, de
+// winter of binnen.
 const KRUINEN = {
   par: 1.55, dy: 0.1, dyMax: 40,
-  plek: 1250, kans: 0.42,
-  h: [1.05, 1.3],              // hoogte van de hele boom, deel van H
-  onder: [0.16, 0.27],         // waar de onderkant van de kruin in beeld komt, deel van H
-  kruin: 0.38,                 // de onderkant van de kruin, als deel van de plaat (de acacia's hieronder)
-  weg: [0.03, 0.22],           // onder de kruin lopen takken en stam over zoveel (deel van H) weg
-  vaag: 1.8,                   // onscherpte op de bronhoogte van vgPlaatje (300 px): op het scherm zo'n 6 px, je ziet nog de klonten van het blad
+  plek: 1100, kans: 0.45,
+  b: [0.36, 0.5],              // breedte van de tak, deel van W (op een scherm van 16:9)
+  hoek: [0.45, 0.7],           // zo schuin (radialen): de snijkant wijst omhoog uit beeld
+  op: [0.06, 0.12],            // zo ver boven de rand van het beeld zit de snijkant, deel van H
+  vaag: 3,                     // onscherpte op de bronhoogte van vgPlaatje (300 px)
   kleur: [0.15, 0.12, 0.11],   // bijna zwart, warm; 's nachts met de schaduw van de voorgrond mee (vgSchaduw)
-  soort: ['acacia', 'acacia_hoog', 'acacia_scheef']
+  src: ['design/savanne/vegetatie/tak_a.png', 'design/savanne/vegetatie/tak_b.png']
 };
-let kruinDoek = null;
+const kruinImg = [];
 function kruinenAan(){
   return !!(level && level.kruinen && !sandbox && !stadAan() && !winterOn() && !sceneCfg().biome && !binnenNu());
 }
 function drawKruinen(groundY, scale){
   if (!kruinenAan()) return;
   const K = KRUINEN, zaad = lvZaad(level);
-  for (const k of K.soort) if (!propImg[k]) propLaad(k);
+  if (!kruinImg.length) K.src.forEach(p => kruinImg.push(zetBron(new Image(), p)));
   const diep = Math.max(0, camDiepte(scale));
   const zicht = 1 - Math.max(0, Math.min(1, (diep - VOORGROND.weg[0]) / (VOORGROND.weg[1] - VOORGROND.weg[0])));
   if (zicht <= 0) return;
   const sch = vgSchaduw().map(v => v / VOORGROND.schaduw[0]), tint = K.kleur.map((v, i) => Math.round(v * Math.min(1.3, sch[i]) * 100) / 100);
-  const cam = camEase !== null ? camEase : world, u = H / 720, plek = K.plek * u, lx = cam * K.par;
-  const dy = Math.max(-K.dyMax, Math.min(K.dyMax, camY * K.dy)) * u;
-  if (!kruinDoek) kruinDoek = document.createElement('canvas');
-  const D = kruinDoek, dh = Math.ceil(H * 0.62);
-  if (D.width !== Math.ceil(W) || D.height !== dh){ D.width = Math.ceil(W); D.height = dh; }
-  const g = D.getContext('2d'); g.clearRect(0, 0, D.width, D.height);
-  let iets = false, laagste = 0;
+  const cam = camEase !== null ? camEase : world, u = H / 720, plek = K.plek * u, lx = cam * K.par, br = Math.min(W, H * 16 / 9);
+  const dy = Math.max(-K.dyMax, Math.min(K.dyMax, camY * K.dy)) * u, tijd = performance.now() / 1000;
+  ctx.save(); ctx.globalAlpha = zicht;
   for (let i = Math.floor((lx - W) / plek) - 1, i1 = Math.ceil((lx + W) / plek) + 1; i <= i1; i++){
     if (rnd(i + zaad, 91) >= K.kans) continue;
-    const k = K.soort[Math.floor(rnd(i, 92 + zaad % 79) * K.soort.length) % K.soort.length], im = propImg[k];
+    const im = kruinImg[Math.floor(rnd(i, 92 + zaad % 79) * kruinImg.length) % kruinImg.length];
     if (!imgReady(im)) continue;
     const p = vgPlaatje(im, false, 0, tint, K.vaag);
-    const hh = H * (K.h[0] + (K.h[1] - K.h[0]) * rnd(i, 93)), ww = p.w * hh / p.h, mm = p.m * hh / p.h;
-    const x = W / 2 + (i + rnd(i, 94 + zaad % 61) * 0.5) * plek - lx;
-    if (x + ww / 2 + mm < 0 || x - ww / 2 - mm > W) continue;
-    const onder = H * (K.onder[0] + (K.onder[1] - K.onder[0]) * rnd(i, 95)) + dy;
-    const y = onder - hh * K.kruin;
-    g.save(); g.translate(x, y); if (rnd(i, 96) < 0.5) g.scale(-1, 1);
-    g.drawImage(p.c, -ww / 2 - mm, -mm, ww + mm * 2, hh + mm * 2);
-    g.restore();
-    iets = true; laagste = Math.max(laagste, onder);
+    const ww = br * (K.b[0] + (K.b[1] - K.b[0]) * rnd(i, 93)), hh = p.h * ww / p.w, mm = p.m * ww / p.w;
+    const x = W / 2 + (i + rnd(i, 94 + zaad % 61) * 0.5) * plek - lx, flip = rnd(i, 96) < 0.5 ? -1 : 1;
+    if (x + ww * 1.2 < 0 || x - ww * 1.2 > W) continue;
+    const hoek = (K.hoek[0] + (K.hoek[1] - K.hoek[0]) * rnd(i, 97)) + Math.sin(tijd * 0.7 + i) * 0.012;   // een heel klein beetje wiegen
+    ctx.save();
+    ctx.translate(x, dy - H * (K.op[0] + (K.op[1] - K.op[0]) * rnd(i, 95)));   // de snijkant, boven de rand van het beeld
+    ctx.scale(flip, 1); ctx.rotate(hoek);
+    ctx.drawImage(p.c, -mm, -hh / 2 - mm, ww + mm * 2, hh + mm * 2);
+    ctx.restore();
   }
-  if (!iets) return;
-  // takken en stam onder de kruin lopen zacht weg: de speelstrook blijft vrij
-  const y0 = laagste + K.weg[0] * H, y1 = laagste + K.weg[1] * H, gr = g.createLinearGradient(0, y0, 0, y1);
-  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
-  g.globalCompositeOperation = 'destination-out'; g.fillStyle = gr; g.fillRect(0, y0, D.width, D.height - y0);
-  g.globalCompositeOperation = 'source-over';
-  ctx.save(); ctx.globalAlpha = zicht; ctx.drawImage(D, 0, 0); ctx.restore();
+  ctx.restore();
 }
 const BLADERDAK = {
   par: 1.3, dy: 0.12, dyMax: 50,
