@@ -96,6 +96,26 @@ De plaatjes bouwt `tools/savanne_grond.py` uit `straat.png`, `straat_onder.png`,
 `design/savanne/grond/bron/rand.png` en de puin-, kei- en botplaatjes (de dingetjes zijn al verzonken en naar de aarde
 gekleurd: `strooi_<soort>_<n>.png`). Daarna `gen-offline-manifest.py`. Proefstuk: Test 100: Clay Ground.
 
+### De eindstukken van een terras (SG_KOP)
+
+Een terras van kleigrond eindigt niet in een rechte snede met een golflijntje, maar in een geschilderd eindstuk uit Grok
+(29-11, op aanwijzen van Tom: "precies de Grok-kant"). Twee looks, per kant gekozen met een hash op de wereld-x (geen kans in
+het spel): **B** gewone klei met worteltjes onder de ronde lip (ongeveer 6 van de 10) en **C** met zandsteenplaten. Allebei de
+bovenlaag, de hele zijkant en de voet met puin zoals Grok ze maakte; geen gras, dat zet de maker er los bij (`SG_RAND.gras`
+staat op 0). Een eerdere A (een uitgesleten kale wand) is afgekeurd.
+
+- De bron: `design/savanne/grond/kop/bron/grok_B.png` en `grok_C.png`, Grok-edits van een schermafdruk van Test 100 (de
+  rechterkant van een terras van 330 hoog), zonder Amir. `tools/savanne_kopkant.py` knipt ze uit tot `kop_B.png` en
+  `kop_C.png` in bronpixels van `grond.png`, met de voet als een zachte ellips puin op de lage grond (`VOET`).
+- Tekenen (`sgKopKies`, `sgKopTeken` in `savanneLaag`): het eindstuk staat met kolom `kant` op de rand van het terras,
+  rij `kruin` op de bovenkant van de tegel en rij `grond` op de kruin van de lage grond. Ongeveer op de hoogte van de
+  schildering (`rek`, 0,8 tot 1,25) rekt het mee; hoger of lager blijven de bovenrand (`kop`) en de voet (`voet`) vast en
+  herhaalt het middenstuk. Het puin onder de kruin van de grond staat altijd op ware grootte. Links gespiegeld.
+- De tegel loopt door tot het eindstuk dekkend is (`dicht`); onder de rand van de grond is de wand de onderlaag van de grond
+  zelf (doorlopend, zoals de trede in de stad), en de rand van de lage grond loopt zacht een stukje onder het terras door
+  (`sgKopNaad`), zodat er geen haakse hoek is.
+- Een zwever en een terras lager dan `min` (een opstapje) houden de getekende rand van `SG_RAND`.
+
 Open: de wand van een ravijn is nog de oude bruine rots; de botten hebben nog de inktrand van de personagestijl (een
 eigen set uit Grok zonder lijnen); een grondsoort-strook naar het regenwoud is nog niet bekeken.
 
