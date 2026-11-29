@@ -7446,6 +7446,7 @@ const TUT_1 = {
   lagen: 'thuis',
   savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS), bij de nieuwe vegetatie
   tussen: true,                    // de tussenlaag: losse bomen, rotsen en hutjes op vijftig meter (TUSSEN)
+  kruinen: true,                   // af en toe een acaciakruin vlak voor de camera (KRUINEN)
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, slangEenKlap: true, hyOmkeer: true,
   vredig: true, geenSpeer: true, rugMax: 0, hoogUitzicht: true,
   village: [ {id: 'hut_round_arch', x: 230, depth: 0.55, flip: false}, {id: 'well', x: -60, depth: 0.25, flip: true},
@@ -7515,6 +7516,7 @@ const TUT_2 = {
   lagen: 'ochtend',
   savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS), bij de nieuwe vegetatie
   tussen: true,                    // de tussenlaag: losse bomen, rotsen en hutjes op vijftig meter (TUSSEN)
+  kruinen: true,                   // af en toe een acaciakruin vlak voor de camera (KRUINEN)
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, slangEenKlap: true, hyOmkeer: true,
   vredig: true, rugMax: 0, onsterfelijk: true,
   village: [ {id: 'hut_round_arch', x: 260, depth: 0.55, flip: true} ],
@@ -7930,6 +7932,7 @@ const TEST_103 = {
   klif: 'rustig',
   savGrond: true,
   tussen: true,
+  kruinen: true,                   // af en toe een acaciakruin vlak voor de camera (KRUINEN)
   view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true,
   rand: true, speerInHand: true, vredig: true,
   spawns: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], hppotions: [],
@@ -49327,7 +49330,7 @@ const VOORGROND = {
   rand: 260,            // zo ver loopt een strook uit, in de wereld
   bron: 300,            // hoogte van het voorgerekende plaatje, in pixels
   vaag: 7,              // onscherpte op die hoogte (een groter stuk is dus vager: dichterbij)
-  schaduw: [0.50, 0.46, 0.42],     // zo donker (per kanaal) staat hij in de schaduw, onder het gewone licht
+  schaduw: [0.38, 0.34, 0.30],     // zo donker (per kanaal) staat hij in de schaduw, onder het gewone licht (30-11-2026 donkerder, Tom; was 0,50 0,46 0,42)
   schaduwWinter: [0.66, 0.70, 0.80] // in de winter: koeler en lichter, anders wordt de sneeuw bruin
 };
 // De twee lagen, van ver naar dichtbij. par en parY: zo veel sneller dan de wereld (de verre
@@ -49584,6 +49587,51 @@ function vgRegenwoud(lv){
 // lianen eronder) of een tak met lianen. Ze schuiven iets sneller dan de wereld (par) en nauwelijks in de hoogte
 // (dy: zo veel van de camerahoogte, begrensd): het dak hangt boven je, ook als je een terras op klimt. diep: tot
 // waar een stuk hooguit in beeld komt, als deel van de schermhoogte, zodat het nooit in de speelstrook hangt.
+// ---- acaciakruinen voor de camera ----
+// Op verzoek van Tom (30-11-2026): op de savanne hangt er af en toe bovenin beeld de onderkant van een acaciakruin die vlak
+// voor de camera staat, bijna zwart en onscherp, zoals het bladerdak in het regenwoud (drawBladerdak). De kruinen zijn de
+// bovenkant van de goedgekeurde acacia's (design/savanne/vegetatie/kruin_a..c.png, de takken onderaan lopen zacht uit).
+// Om de KRUINEN.plek schermpixels een plek, op zoveel plekken een kruin (vast per level via lvZaad, geen kans in het spel).
+// Schuift sneller dan de wereld (par), nauwelijks in de hoogte (dy), en valt onder de grond weg zoals de voorgrond.
+// Level: kruinen: true (de 8 savannelevels en Test 103); niet in de stad, het regenwoud, de winter of binnen.
+const KRUINEN = {
+  par: 1.55, dy: 0.1, dyMax: 40,
+  plek: 1250, kans: 0.42,
+  h: [0.32, 0.44],             // hoogte van de kruin, deel van H
+  zicht: [0.6, 0.85],          // zo veel van de kruin hangt in beeld (de rest steekt boven de rand uit)
+  voet: 0.16, vaag: 5,
+  kleur: [0.15, 0.12, 0.11],   // bijna zwart, warm; 's nachts met de schaduw van de voorgrond mee (vgSchaduw)
+  src: ['design/savanne/vegetatie/kruin_a.png', 'design/savanne/vegetatie/kruin_b.png', 'design/savanne/vegetatie/kruin_c.png']
+};
+const kruinImg = [];
+function kruinenAan(){
+  return !!(level && level.kruinen && !sandbox && !stadAan() && !winterOn() && !sceneCfg().biome && !binnenNu());
+}
+function drawKruinen(groundY, scale){
+  if (!kruinenAan()) return;
+  const K = KRUINEN, zaad = lvZaad(level);
+  if (!kruinImg.length) K.src.forEach(p => kruinImg.push(zetBron(new Image(), p)));
+  const diep = Math.max(0, camDiepte(scale));
+  const zicht = 1 - Math.max(0, Math.min(1, (diep - VOORGROND.weg[0]) / (VOORGROND.weg[1] - VOORGROND.weg[0])));
+  if (zicht <= 0) return;
+  const sch = vgSchaduw().map(v => v / VOORGROND.schaduw[0]), tint = K.kleur.map((v, i) => Math.round(v * Math.min(1.3, sch[i]) * 100) / 100);
+  const cam = camEase !== null ? camEase : world, u = H / 720, plek = K.plek * u, lx = cam * K.par;
+  const dy = Math.max(-K.dyMax, Math.min(K.dyMax, camY * K.dy)) * u;
+  ctx.save(); ctx.globalAlpha = zicht;
+  for (let i = Math.floor((lx - W) / plek) - 1, i1 = Math.ceil((lx + W) / plek) + 1; i <= i1; i++){
+    if (rnd(i + zaad, 91) >= K.kans) continue;
+    const im = kruinImg[Math.floor(rnd(i, 92 + zaad % 79) * kruinImg.length) % kruinImg.length];
+    if (!imgReady(im)) continue;
+    const p = vgPlaatje(im, false, K.voet, tint, K.vaag);
+    const hh = H * (K.h[0] + (K.h[1] - K.h[0]) * rnd(i, 93)), ww = p.w * hh / p.h, mm = p.m * hh / p.h;
+    const x = W / 2 + (i + rnd(i, 94 + zaad % 61) * 0.5) * plek - lx;
+    const y = dy - hh * (1 - (K.zicht[0] + (K.zicht[1] - K.zicht[0]) * rnd(i, 95)));
+    ctx.save(); ctx.translate(x, y); if (rnd(i, 96) < 0.5) ctx.scale(-1, 1);
+    ctx.drawImage(p.c, -ww / 2 - mm, -mm, ww + mm * 2, hh + mm * 2);
+    ctx.restore();
+  }
+  ctx.restore();
+}
 const BLADERDAK = {
   par: 1.3, dy: 0.12, dyMax: 50,
   plek: 430,                     // afstand tussen twee plekken
@@ -65335,6 +65383,7 @@ function loop(now){
     drawVoorgrond(groundY, scaleNow);               // het gras vlak voor de camera
     dkVgTeken(groundY, scaleNow);                  // en een stuk dierenkooi voor de camera (DKOOI)
     drawBladerdak(groundY, scaleNow);               // in het regenwoud: het bladerdak, de takken en lianen bovenin
+    drawKruinen(groundY, scaleNow);                 // op de savanne: af en toe een acaciakruin vlak voor de camera (KRUINEN)
     leibandNaTeken();                               // Co-op episode: het lichtgordijn op de grens van het leiband, over de lichtlaag en het weer
     pvpBlindNa();                                   // het Duel: blind van het stof, een sluier van zand over alles behalve vlak om Amir
     bavWerpTeken(scaleNow);                         // de speerpunt die de baviaan naar de camera smijt
@@ -66557,6 +66606,7 @@ function readLevel(txt){
                                               flip: !!q.f, far: !!q.v, y: Number(q.y) || 0,
                                               ...(q.aanRots != null ? { aanRots: Number(q.aanRots) } : {}) })),   // aanRots: x in Amir vanaf de linker rotswand (huisMargeStap)
            // de tussenlaag (TUSSEN): true voor de vaste spreiding, of een lijst {x, k, s, blur, nevel, zak, f}
+           kruinen: !!o.kruinen,                     // acaciakruinen voor de camera (KRUINEN)
            tussen: o.tussen === true ? true : Array.isArray(o.tussen) ? o.tussen.filter(q => PROPS[q.k]).map(q => ({ x: Number(q.x), k: q.k, f: !!q.f, d: q.d === 'ver' ? 'ver' : 'dicht',
                      ...['s', 'blur', 'nevel', 'zak', 'par'].reduce((m, n) => (q[n] != null ? Object.assign(m, { [n]: Number(q[n]) }) : m), {}) })) : undefined,
            // dorpsdecor: id uit het VILLAGE-register, x in de wereld, flip en depth (0..1)
@@ -77036,6 +77086,7 @@ const COOPEP_1 = {
   lagen: 'vlakte',
   savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS), bij de nieuwe vegetatie
   tussen: true,                    // de tussenlaag: losse bomen, rotsen en hutjes op vijftig meter (TUSSEN)
+  kruinen: true,                   // af en toe een acaciakruin vlak voor de camera (KRUINEN)
   view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, camera: true, rand: true, speerInHand: true,
   spawns: [ {x: -1700, k: 'groen'},
             {x: -2700, k: 'scorp'},
@@ -77081,6 +77132,7 @@ const COOPEP_2 = {
   lagen: 'hoogland',
   savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS), bij de nieuwe vegetatie
   tussen: true,                    // de tussenlaag: losse bomen, rotsen en hutjes op vijftig meter (TUSSEN)
+  kruinen: true,                   // af en toe een acaciakruin vlak voor de camera (KRUINEN)
   view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, camera: true, rand: true, speerInHand: true,
   spawns: [ {x: -1800, k: 'zwart'},
             {x: -2500, k: 'bandiet', dolk: true},
@@ -77118,6 +77170,7 @@ const COOPEP_3 = {
   lagen: 'schemer',
   savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS), bij de nieuwe vegetatie
   tussen: true,                    // de tussenlaag: losse bomen, rotsen en hutjes op vijftig meter (TUSSEN)
+  kruinen: true,                   // af en toe een acaciakruin vlak voor de camera (KRUINEN)
   view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, camera: true, rand: true, speerInHand: true,
   spawns: [ {x: -1500, k: 'bandiet', dolk: true}, {x: -1800, k: 'zwart'},
             {x: -2900, k: 'kruisboogbandiet'}, {x: -3300, k: 'knock'},
@@ -77162,6 +77215,7 @@ const COOPEP2_1 = {
   lagen: 'vlakte',
   savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS), bij de nieuwe vegetatie
   tussen: true,                    // de tussenlaag: losse bomen, rotsen en hutjes op vijftig meter (TUSSEN)
+  kruinen: true,                   // af en toe een acaciakruin vlak voor de camera (KRUINEN)
   view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, camera: true, rand: true, speerInHand: true, hyOmkeer: true,
   hinderlagen: [ {x: -3000, shots: [ {x: -3950, t: 'Bandits on the trail!'}, {x: -2050, t: 'Behind you!'} ]},
                  {x: -6400, shots: [ {x: -7300, t: 'More of them!'}, {x: -5450, t: 'And from behind!'} ]} ],
@@ -77196,6 +77250,7 @@ const COOPEP2_2 = {
   lagen: 'tafelbergen',
   savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS), bij de nieuwe vegetatie
   tussen: true,                    // de tussenlaag: losse bomen, rotsen en hutjes op vijftig meter (TUSSEN)
+  kruinen: true,                   // af en toe een acaciakruin vlak voor de camera (KRUINEN)
   view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, camera: true, rand: true, speerInHand: true, hyOmkeer: true,
   poorten: [ {id: 'g1', x: -3900, k: 'boog_steen', look: 'savanne', hek: true, wand: true} ],
   hinderlagen: [ {x: -3000, shots: [ {poort: 'g1', t: 'From the gate!'}, {x: -2100, t: 'Behind you!'} ]},
@@ -77305,6 +77360,7 @@ const COOPEP2_5 = {
   lagen: 'schemer',
   savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS), bij de nieuwe vegetatie
   tussen: true,                    // de tussenlaag: losse bomen, rotsen en hutjes op vijftig meter (TUSSEN)
+  kruinen: true,                   // af en toe een acaciakruin vlak voor de camera (KRUINEN)
   view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, camera: true, rand: true, speerInHand: true, hyOmkeer: true,
   poorten: [ {id: 'g1', x: -3600, k: 'boog_laag_1', s: 1.25, look: 'steen', hek: true, wand: true},
              {id: 'g2', x: -7000, k: 'boog_steen', look: 'steen', hek: true, wand: true} ],
