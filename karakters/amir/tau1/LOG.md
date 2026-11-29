@@ -149,3 +149,8 @@ gezicht te licht (ronde ogen met wit). Tom: "de schaduw moet zijn zoals in het o
 f52231db4e1e (prompt `tau_sluip_ogen`, met een close-up van de ontwerpkop als tweede beeld): gezicht zoals het ontwerp, maar
 het hele beeld donkerder; kleuren teruggezet met een kleurfit (3x4, kleinste kwadraten) op alles buiten het gezicht t.o.v.
 dd900cf1. Resultaat `bron/sluipen_start_v3.png`.
+Video: Grok 66afdede-0288-41d4-8dc0-a3d8c14c22d2 (6 s, 1472x608, 24 fps met elk beeld dubbel; prompt `tau_sluip_video`)
+vanaf sluipen_start_v3. Lus: videoframes 29 t/m 47, om de twee (10 unieke beelden), 49 = 29. Frames uit de video gehaald
+in een canvas op grok.com (video op cellen getekend, `computer zoom` save_to_disk, 1,25x), gekeyd, een transformatie
+(schaal 0,558) op frame 0 tegen sluipen_00 (IoU 0,80), 28 spelnamen gevuld met de 10 beelden (`tools/tau1/video_bak.py`).
+Frames: `stokken/sluipen_video/`. Proef: `rapport/sluipen_nieuw.gif`, `rapport/sluipen_nieuw_ingame.mp4`.
