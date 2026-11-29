@@ -195,3 +195,5 @@ hoogte". Herrekend op het origineel (`stokken/bron/lijf`): een cyclus is 14 beel
 is ~140 spelpx = ~0,75x zijn hoogte, een voet staat ~6-7 beelden en schuift dan ~140 px. Les: nooit een paslengte groter dan
 zijn hoogte vragen, Grok rekt de benen. Liever: "steady continuous pace, no pauses, each step a little shorter than his own
 height". `rapport/video_splits.jpg`.
+12:35: ronde 8, video 5ce6cbaa-83e9-46e1-ab4d-a10cd00d23d4 (`tau_sluip_vier`, zelfde start): vier gelijke passen in een
+vast tempo, benen normaal, reist van rechts naar links. Eerste blik goed (`rapport/video_vier.jpg`). Wacht op de mp4.
