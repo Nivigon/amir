@@ -137,3 +137,7 @@ ogen (amber, wit) en kapvoering blijven. Proef: `rapport/sluipen_diep.gif` en `_
 In het spel bekeken (Test 90, lokaal: de dieper-frames in tau1_spel/stokken/sluipen, niet gecommit): `sluipen_ingame.mp4`.
 Tom: "lijkt wel aardig". Vacht moet langer, zoals in het ontwerp (ruige vacht over de rug tot over de schouderbladen en
 langs de rug omlaag). Tanden: in het ontwerp ivoor, in nacht 2 witter. Klauwkrassen op de broek komen nog.
+Langere vacht (cape, `tools/tau1/cape.py`): de ruige vachtstaart uit Grok d2fe7961 (`bron/cape_hr_bron.png`) als vaste
+laag onder het lijf, opgehangen aan de bovenrug (volgt de kop-transformatie), basishoek 38 graden die naar de punt toe
+28 graden naar de zwaartekracht buigt, plus een veer-demper op de versnelling van het ophangpunt (uitwijking tot ~5 graden)
+die met 3 frames vertraging naar de punt doorloopt. Proef: `rapport/sluipen_cape.gif` en `sluipen_cape_ingame.mp4`.
