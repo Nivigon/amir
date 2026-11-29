@@ -52,6 +52,16 @@ def kleur_over(a, sat=1.25):
     return a
 
 
+# de uiteindelijke kleur (keuze F, stoffig roodbruin): minder licht en minder fel dan de omgekleurde straat,
+# een vleugje rood, zodat de grond onder de hutten donkerder en aardser is dan de leem van de hutten
+F = {'licht': 0.66, 'verz': 0.55, 'tint': (1.06, 0.94, 0.92), 'loopvlak': (45, 150, 170, 0.86)}
+
+
+def kleur_f(rgb):
+    l = rgb.mean(-1, keepdims=True)
+    return np.clip((l * F['licht'] + (rgb - l) * F['verz']) * np.array(F['tint']), 0, 255)
+
+
 def blur_wrap(arr, r):
     """Gaussisch vervagen alsof de tegel zich herhaalt (naadloos)."""
     h, w = arr.shape[:2]
@@ -66,11 +76,15 @@ O = kleur_over(np.array(onder))[..., :3]
 # de hele hoogte: straat_onder.png herhaalt zich naadloos op zijn eigen hoogte
 low, vlak = blur_wrap(O, 10), blur_wrap(O, 45)
 V1 = vlak + (low - vlak) * 0.45 + (O - low) * 0.45
-ond = Image.fromarray(V1.clip(0, 255).astype('uint8'), 'RGB')
+ond = Image.fromarray(kleur_f(V1).astype('uint8'), 'RGB')
 ond.save(os.path.join(UIT, 'onder.png'), optimize=True)
 
 # ---- de grondtegel: de kleirand, onderaan zacht weg ----
 rand = np.array(rgba(os.path.join(UIT, 'bron', 'rand.png'))).astype(float)[:335]
+rand[..., :3] = kleur_f(rand[..., :3])
+a0, a1, a2, lv = F['loopvlak']                  # het loopvlak iets minder licht, zacht overlopend in de rand
+for y in range(a0, a2):
+    rand[y, :, :3] *= lv if y <= a1 else lv + (1 - lv) * (y - a1) / (a2 - a1)
 for y in range(FADE[0], 335):
     rand[y, :, 3] *= max(0.0, 1 - (y - FADE[0]) / (FADE[1] - FADE[0]))
 Image.fromarray(rand.clip(0, 255).astype('uint8')).save(os.path.join(UIT, 'grond.png'), optimize=True)
@@ -110,6 +124,7 @@ def inbed(dec, maat, meng):
     g = GROND
     warm = a[..., :3].mean(-1, keepdims=True) / g.mean() * g
     a[..., :3] = (a[..., :3] * (1 - meng) + warm * meng) * 0.92
+    a[..., :3] = kleur_f(a[..., :3])
     dec = Image.fromarray(a.clip(0, 255).astype('uint8'))
     pad = 14
     out = Image.new('RGBA', (dec.width + 2 * pad, dec.height + 2 * pad), (0, 0, 0, 0))

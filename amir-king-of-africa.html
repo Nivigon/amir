@@ -9544,11 +9544,14 @@ function savanneLaag(t, groundY, scale, cx, bottom, st, floating){
   const ond = (!zwart && !hout) ? ondVan(eimg) : null;
   const sgLaag = !!ond && ond === OND_SG;              // de kleigrond: de ondervloer onder het terras (of de zwever) zelf
   const rwStuk = (ond && (!floating || sgLaag)) ? rwOnderStukken(xl, xr, ond) : null;
-  if (sgLaag && rwStuk) for (const [a, b] of rwStuk) rwOnderTeken(a, b, top, loop, s, false, bottom, cx, ond);
+  // het donker van de ondervloer begint op dezelfde hoogte als bij de grond ernaast, niet bij de bovenkant van het terras,
+  // zodat de wand van een terras even donker is als de grond ervoor
+  const sgVer = (groundY - loop) / s, sgOnd = sgLaag ? Object.assign({}, ond, { dk: Object.assign({}, ond.dk, { van: ond.dk.van + sgVer, tot: ond.dk.tot + sgVer }) }) : ond;
+  if (sgLaag && rwStuk) for (const [a, b] of rwStuk) rwOnderTeken(a, b, top, loop, s, false, bottom, cx, sgOnd);
   // De wand van het terras loopt door tot de wand van de grond (rwWandTeken); daaronder neemt rwVoetTeken het over.
   // De kleigrond niet: daar loopt de ondervloer van het terras zelf door tot onder, zoals een wand van klei.
   for (; x < xr; x += tw) ctx.drawImage(eimg, x, top, tw + 1, th);
-  if (sgLaag && rwStuk) for (const [a, b] of rwStuk) rwOnderTeken(a, b, top, loop, s, true, bottom, cx, ond);
+  if (sgLaag && rwStuk) for (const [a, b] of rwStuk) rwOnderTeken(a, b, top, loop, s, true, bottom, cx, sgOnd);
   else if (rwStuk) for (const [a, b] of rwStuk) rwWandTeken(eimg, a, b, top, groundY, s, cx);
   // de stroken grondsoort (straat, rots) ook op de bovenkant van de laag (niet op zwart)
   if (!zwart) grondStrokenTeken(top, th, s, cx, xl, xr, (img, va, vb) => grondTegelRij(img, top, s, cx, va, vb));
@@ -33975,7 +33978,7 @@ function rwOnderTeken(xL, xR, top, groundY, s, over, yBot, cx, o){
 const SG = {
   dir: 'design/savanne/grond/',
   onder: { van: 305, tot: 335, n: 8 },                       // bronrijen van grond.png: daar vervaagt de rand in de ondervloer
-  donker: { van: 167, tot: 1072, a: 0.30, rgb: '20,10,4' },  // naar onder donkerder, zachter dan de straat
+  donker: { van: 167, tot: 1072, a: 0.22, rgb: '20,10,4' },  // naar onder donkerder, zachter dan de straat
   strooi: {
     cel: 150, rand: 40,                                      // een cel per zoveel bronpixels; de bovenste rand blijft leeg
     soorten: [ ['steen', 5, 0.42, 0.6], ['kei', 4, 0.06, 0.25], ['tak', 3, 0.05, 0.5], ['bot', 4, 0.03, 0.9] ],   // soort, aantal, kans per cel, draai

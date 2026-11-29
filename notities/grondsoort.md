@@ -78,13 +78,19 @@ geeft in zo'n level ook de klei.
 Getekend met de functies van de regenwoud-onderlaag: `ondVan(eimg)` geeft `OND_RW` of `OND_SG`, en `rwOnderStukken`,
 `rwOnderTeken` en `straatOnderVul` krijgen die mee. Verschillen met het regenwoud (`SG`):
 
-- het donker naar onder is zachter (`SG.donker`: 30% van bronrij 167 tot 1072 onder de looplijn, in plaats van 42% over 250);
-- onder een terras of zwever loopt de ondervloer van die laag zelf door (vanaf zijn eigen looplijn), zoals in de proef;
+- het donker naar onder is zachter (`SG.donker`: 22% van bronrij 167 tot 1072 onder de looplijn, in plaats van 42% over 250);
+- onder een terras of zwever loopt de ondervloer van die laag zelf door (de tegel vast aan zijn eigen looplijn), maar het
+  donker begint op dezelfde hoogte als bij de grond ernaast (`sgVer`), zodat de wand even donker is als de grond ervoor;
   geen `rwWandTeken` en `rwVoetTeken`, geen zwart verloop van `SAV_LAAG` en bij een zwever geen doorgetegelde aardrand;
 - in de ondervloer liggen losse dingetjes (`sgStrooiTeken`, de haak `na` van `straatOnderVul`): per cel van 150 bronpixels,
   vast aan de wereld en aan de diepte, kiest een hash (`sgHash`) of er iets ligt, wat (`SG.strooi.soorten`: steentje 42%,
   kei 6%, takje 5%, botje 3%), waar, hoe groot en hoe gedraaid; per cel van 1400 een kans van 35% op de grote vondst
   (buffelschedel of ribben). Alleen in het zichtbare stuk, en niet in de bovenste 40 bronrijen van de ondervloer.
+
+De kleur is keuze F van Tom (29-11), stoffig roodbruin: de omgekleurde straat was te fel oranje en de hutten vielen erin
+weg. `kleur_f` in het script (licht 0,66, verzadiging 0,55, een vleugje rood) en het loopvlak 14% minder licht. Zo is de grond
+donkerder en aardser dan de leem van de hutten, die er nu licht op staan. Vergeleken: A oranje, B gedempt, C roodbruin, D oker,
+E donker rood, F stoffig roodbruin, G omber (modderig), H khaki (dood).
 
 De plaatjes bouwt `tools/savanne_grond.py` uit `straat.png`, `straat_onder.png`, `grondrand.png` (de kleur), de Grok-rand in
 `design/savanne/grond/bron/rand.png` en de puin-, kei- en botplaatjes (de dingetjes zijn al verzonken en naar de aarde
