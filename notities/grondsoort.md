@@ -156,3 +156,10 @@ soort af (regel `velden`).
   de lichtschacht van de ingang ernaast). De gang-overgang (aarde naar steen,
   `holteOvergang`) valt over de onderkant van de straattegel heen, zodat die in het steen
   van de gang uitloopt.
+
+## de grasvloer
+
+`design/savanne/grond/grond_gras.png` (zelfde maat, voorkant en ondervloer als `grond.png`, alleen het loopvlak met kort strogras)
+ligt op de kleigrond af en toe tussen de gewone tegel: per blok van drie tegels precies een, welke kiest een hash op de naam van het
+level, dus een vast patroon per level dat niet verspringt (`SG_GRAS`, `sgTegel`). Op de grond, op een terras en een zwever van
+kleigrond en op een zuil. `sgGras: false` in een level zet het uit. Proefstuk: Test 102.

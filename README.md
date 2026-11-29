@@ -1709,7 +1709,7 @@ design/
                            bodems en is genest (wat op 25 wit is, is dat op 50 ook), zodat een level
                            onderweg van stand kan wisselen zonder dat er sneeuw verdwijnt.
                            Allebei uit tools/sneeuwdek.py
-  vegetatie/               boom_sheet, drygrass_sheet, struik_sheet (bewegende vegetatie)
+  vegetatie/               drygrass_sheet (de oude graspolletjes aan de rotsvoet en ravijnrand)
   water/                   pool_links/midden/rechts, rimpel_01..08, spetter_01..08 (alleen nog met Spetter oud in de sandbox)
 
 sounds/                    hyena_bite.mp3 (lange opname; alleen 14,0-16,0 s is de hap die het spel

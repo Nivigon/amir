@@ -498,7 +498,7 @@ class Spel:
             return 0
         hh = self.CHAR_H * self.scale * d['h'] * (o.get('s') or 1) * (0.60 if o.get('v') else 1)
         m = self.img.get('prop:' + o['k'])
-        return (m[0] / m[1] if m else 1) * hh / 2
+        return (m[0] / m[1] if m else 1) * hh / 2 * (d.get('vol') or 1)   # vol: het deel van het frame dat de plant beslaat
 
     def dorp_halfw(self, o):
         d = self.VILLAGE.get(o.get('id'))

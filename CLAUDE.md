@@ -231,6 +231,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | bodem en sneeuwdek | `sneeuw` | notities/wegwijzers.md |
 | grondsoort per plek: stroken straat of rots in de bodem | `GRONDSOORT`, `grondStrokenTeken`, `grondTegelVan` | notities/grondsoort.md |
 | de kleigrond van de savanne: de Ishmul-grond in savannekleur met een kleirand en een ondervloer met losse dingetjes (`savGrond`, sandbox Clay ground, Test 100) | `SG`, `sgBodem`, `sgOnder`, `ondVan`, `sgStrooiTeken` | notities/grondsoort.md |
+| de grasvloer: `grond_gras.png` ligt op de kleigrond af en toe tussen de gewone tegel (een per drie, vast patroon per level, `sgGras: false` zet het uit) | `SG_GRAS`, `sgTegel` | notities/grondsoort.md |
 | de eindstukken van een terras van kleigrond: Grok-kanten (klei of zandsteen) met puin aan de voet, rekken mee of herhalen bij elke hoogte | `SG_KOP`, `sgKopKies`, `sgKopTeken`, `sgKopNaad` | notities/grondsoort.md |
 | het verhaal bij een episode | `VERHAAL`, `SLOT`, `verhaalToon()` | notities/episodes.md |
 | Episode The Clay City: zeven stadslevels als solo Co-op episode (reeks `c`): geen tribe en geen talents, de kit, het goud en de winkel van Co-op (in level 2, 4, 6 en 7); bij Play kies je wapen en moeilijkheid (Young Whelp, Lion, Hunter XL), spawns, kalebassen en tonnen met `van`/`tot` | `KLEI`, `KLEI_1`, `KLEI_LEVELS`, `kleiZwaar`, `kleiSpeel`, `kleiCoopStart`, `kleiCoopStop`, `pvp.klei`, `MPC_EPS`, `menuKlei`, `dkzwaar` | notities/episodes.md |
@@ -345,6 +346,8 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | stof, sneeuwval, het weer | deeltjes en het weerplan per potje |  |
 | het weer: regen, onweer, zandstorm, sneeuw en sneeuwstorm | `WEER`, `weerDoel`, `updateWeer` | notities/wegwijzers.md |
 | vegetatie, water, doornbos | `props`, `water`, `thickets` | notities/wegwijzers.md |
+| de savanne vegetatie: parasol-acacia, struiken en gras met windsheets uit Grok (kalm of sterk, links of rechts, wisselen als de lus rond is, storm naar links), en stille acacia's, baobabs en dode bomen; sandboxrij Vegetatie, Test 102 | `VEGW`, `vegwTeken`, `vegwKeuze`, `plantTeken`, `PROPS.acacia`, `veg` | notities/wegwijzers.md, design/savanne/vegetatie/README.md |
+| de tussenlaag: hier en daar een boom of struik op zo'n vijftig meter, net achter de grond (voet achter de grondrand, kleiner, wazig, nevel in de kleur van het uitzicht, eigen parallax 0,7); `tussen: true` of een lijst (Test 103) | `TUSSEN`, `tussenTeken`, `tussenBak`, `tussenAuto` | notities/wegwijzers.md |
 | water: één materiaal voor plas, poel, rivier, waterval en bron (palet, rimpels, glinsters, schuim, regenringen, geruis); proefstuk Test 67 | `WATER`, `waterTeken`, `waterVoorTeken`, `waterStap` | notities/water.md |
 | de brug: een houten brug over een rivier, de galerij van de stad op straathoogte, je loopt er droog over (`brug: true` op een rivier) | `BRUG`, `brugTeken`, `brugIn` | notities/water.md |
 | de fontein: een plaat van leem met het water erin, decor met de rand als trede; een steek in het water geeft een plons (sandbox, Fontein) | `WATER.soort.fontein`, `waterFonteinTeken`, `waterFonteinSlag` | notities/water.md |
@@ -493,6 +496,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `bandietGolf` | een oplopende golf bandieten: `{van, tot, ramp, max, dolk, niveau}`; met `niveau: true` komt een nieuwe rover alleen op de hoogte waar Amir staat, en telt een rover die op een ander niveau vastzit niet mee (Rivier 14) (zie `notities/velden.md`) |
 | `duel` | per kooiman-spawn `{x, k: 'kooiman', duel}`; standaard aan is het 1-op-1 duel, `duel: false` de gewone kooiman (zie `notities/velden.md`) |
 | `props` | decor: `{x, k, s, f, v}`, `k` uit `PROPS`, `f` spiegelen, `v` verre laag |
+| `tussen` | de tussenlaag (`TUSSEN`): `true` voor een vaste spreiding uit de levelnaam, of `[{x, k, s, blur, nevel, zak, f}]`, `k` een plant uit PROPS, standaard `s` 0,45, `blur` 0,8, `nevel` 0,27, `zak` 0,26 Amir achter de grondrand; niet in de stad of het regenwoud (alleen Test 103) |
 | `village` | dorpsplaten uit `VILLAGE`: `{id, x, depth, flip}` |
 | `gaps` | ravijnen: `{x, w}` |
 | `water` | poelen: `{x, n}` met `n` = aantal middenstukken |
