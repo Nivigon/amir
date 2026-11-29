@@ -94,6 +94,19 @@ trager weg dan het andere weer (`WEER.mist.tempo`), dus een punt in `weer` laat 
 
 `props`, `water`, `thickets`
 
+De savanne vegetatie (29-11-2026, goedgekeurd door Tom; platen en maten in `design/savanne/vegetatie/README.md`) staat in `PROPS`
+met `veg` (familie: boom, dood, struik, gras) en lui geladen. De parasol-acacia, de drie struiken en de drie warme graspollen hebben
+`wind` en worden getekend door `vegwTeken` (via `plantTeken`, in alle drie de prop-tekenplekken): vier windsheets per plant, 8 kolommen,
+12 fps, een gesloten lus. `vegwKeuze` kiest `kalm_` of `sterk_` (storm, `gust.weer`, waait altijd naar links via `WEER.storm.dir`) en
+`_l` of `_r` naar de wind (de vlaag van nu of de laatste, `vegwDir`), omgedraaid bij `flip`. Een plant wisselt alleen van sheet als
+zijn lus rond is (`vegwStap`); de gewenste sheet laadt alvast. Elke plant heeft een eigen fase en tempo uit zijn plek (geen kans),
+een vlaag maakt de lus iets sneller (`VEGW.snel`), de engine buigt niets. Sheets die `VEGW.los` seconden niet getekend zijn laten we
+los (geheugen: de acaciasheets zijn 8000 px breed). `vol` in PROPS is het deel van de framebreedte dat de plant beslaat
+(`propHalfW` en `levelcheck.py`). De stille bomen (acacia hoog, scheef, jong, de baobabs, de dode bomen) zijn gewone props.
+De oude boom en struik (`tree`, `struik`, met `boom_sheet.png` en `struik_sheet.png`) zijn weg; alle levels gebruiken de nieuwe.
+Wat nog het oude droge gras (`design/drygrass.png`, `VEG.gras`) gebruikt: de polletjes aan de voet van de rotswand, de rand van een
+ravijn, bij de hut en de muur, en de voorgrond (`VG_SOORT`, met `struik.png`). Sandbox: Decor, rij Vegetatie. Proefstuk: Test 102.
+
 ## achtergrondlagen, uitzicht per level
 
 `SCENE0` en `SCENES`

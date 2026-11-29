@@ -1,5 +1,7 @@
 # Savanne vegetatie (goedgekeurd door Tom, 29-11-2026)
 
+In het spel sinds 29-11-2026: `VEGW` en de PROPS met `veg` (zie notities/wegwijzers.md), proefstuk Test 102.
+
 Alle platen zijn gemaakt met Grok Imagine in de stijl van de stijlsheet (Ishmul als maatstaf), wit gekeyd en zonder witte randjes.
 Ze vervangen de oude savanneplanten. Hoogtes staan in Amir-hoogtes (`h` in PROPS), `sink` is hoeveel de voet in de grond zakt.
 
@@ -43,7 +45,7 @@ Allemaal `sink: 0.01`. Wind voor deze bomen kan later met Grok, net als bij de p
 `design/savanne/grond/grond_gras.png` is een variatietegel op `grond.png` (zelfde maat 1572x335, zelfde voorkant en ondervloer).
 Alleen het loopvlak heeft kort licht strogras met hier en daar groen, en het loopt aan beide kanten rafelig uit in kale klei,
 dus hij sluit naadloos aan op de gewone tegel. Gebruik: de gewone kleigrond blijft de basis, de grastegel ligt er af en toe tussen
-(voorstel ongeveer 1 op 3, vast patroon per level zodat het niet verspringt). De engine kan nog geen tegels afwisselen; dat moet erin.
+(een per drie tegels, vast patroon per level zodat het niet verspringt: `SG_GRAS`, `sgTegel`).
 
 ## Wat niet meer gebruikt wordt
 

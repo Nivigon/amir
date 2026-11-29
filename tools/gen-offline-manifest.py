@@ -30,12 +30,11 @@ ASSET_DIRS = ('amir runc', 'design', 'enemies', 'items', 'karakters', 'klein', '
 KEEP_EXT = ('.png', '.jpg', '.jpeg', '.mp3', '.json', '.woff2')   # woff2: het lettertype van de winkel (design/fonts/)
 
 # Bronmateriaal dat het spel nooit opvraagt: sprite sheets, previews en de
-# magenta-werkbestanden. De drie vegetatie-sheets staan wel letterlijk in de
-# HTML, dus die horen er wel bij.
+# magenta-werkbestanden. De gras-sheet van de oude polletjes staat wel letterlijk in de
+# HTML, dus die hoort er wel bij (de savanne vegetatie in design/savanne/vegetatie/ heet
+# geen _sheet en gaat vanzelf mee).
 SHEETS_IN_USE = (
-    'design/vegetatie/boom_sheet.png',
     'design/vegetatie/drygrass_sheet.png',
-    'design/vegetatie/struik_sheet.png',
 )
 
 
