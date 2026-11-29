@@ -217,3 +217,17 @@ tussen de twee keien, opname.js zet world op -1020).
 20:40: Tom: "ik wil gewoon zijn animatie hebben, maar dan met deze skin". Dus geen nieuwe beweging uit een video: de 28
 originele sluipframes precies zo, alleen aangekleed in het ontwerp (kap met tanden, schaduw, amberogen, vacht). Plan:
 per frame image-to-image in Grok (zoals Mkuki), daarna keyen en op het origineel leggen. Eerst een proef met frame 0 en 11.
+
+## 29-11 22:15: originele sluipanimatie aankleden, proef frame 0 en 11
+Werkwijze: origineel frame opgeschaald op magenta (1650x1100, figuur 820 px) plus een ontwerpvel (hele figuur ref_tau1 plus
+de kop ontwerp34_kop_hr) als tweede beeld, image-to-image in Grok via `file_upload` direct op het verborgen file-input
+(geen canvas-overlay meer nodig). Prompt in localStorage `tau_sluip_prompt` (frame 11: `tau_sluip_prompt_hand`, met de
+hand plat op de stok op de grond en "exactly two arms"). Ophalen: asset-url in eigen tab, img op ware grootte, vier tegels
+van 400 CSS-px met zoom op scale 1 (scale <1 verkleint ook het opgeslagen bestand; muis eerst wegzetten, anders staat de
+cursor in de tegel). Verwerken: `tools/tau1/sluip_aankleed.py` (key, IoU-fit op het onderlijf, eerst Lanczos verkleinen,
+anders een gekartelde stippelrand).
+- Frame 0: Grok ff5314c6-71c3-4330-9fba-f990e4d6b48c, IoU onderlijf 0,87. Diepe schaduw, amberogen, tanden, vacht.
+- Frame 11: Grok 1881ca6a-3169-4a55-a7fc-9f7d6d900049, IoU onderlijf 0,92. Hand op de stok, twee armen; schaduw iets
+  lichter dan frame 0 (ogen en wang meer in het licht).
+- Frames: `sluipen_skin/sluipen_00.png` en `_11.png`; proef `rapport/sluipen_skin_proef.png` en `.gif`.
+- Grok-tegoed: 2 beeldgeneraties. Wacht op akkoord van Tom voor de overige 26.
