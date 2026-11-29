@@ -33451,7 +33451,40 @@ function waterRivierTeken(o, i, groundY, s){
   // lijkt alsof er meer water staat; met `stil` beweegt die val niet
   const valY = o.valKort != null ? yB - 4 + Number(o.valKort) * CHAR_H * s : groundY + H * 1.2;
   const valV = o.stil ? 0 : o.val ? v * 6 : SR.valRustig;
-  if (!voor) waterValGordijn(cx + kron(1) - breed(1) + 6, cx + kron(1) + breed(1) - 6, yB - 4, valY, valV, i, true);
+  if (!voor && o.stil && o.valKort != null) waterStilVoor(cx + kron(1) - breed(1) + 6, cx + kron(1) + breed(1) - 6, yB - 4, valY, i);
+  else if (!voor) waterValGordijn(cx + kron(1) - breed(1) + 6, cx + kron(1) + breed(1) - 6, yB - 4, valY, valV, i, true);
+}
+// de voorkant van stil water (een meertje met `stil` en `valKort`): geen val maar de doorsnede van een kom water. Een strakke
+// lichte waterlijn bovenaan, daaronder het water dat in de diepte donkerder wordt, de kanten lopen als een kom naar binnen,
+// en alleen een paar trage horizontale lichtbanen die zacht heen en weer schuiven (niets loopt naar beneden)
+function waterStilVoor(xl, xr, y0, y1, seed){
+  const P = WATER.palet, h = y1 - y0;
+  if (h <= 0) return;
+  const pad = new Path2D(), n = 16, kom = (xr - xl) * 0.06;
+  for (let j = 0; j <= n; j++){ const k = j / n; pad[j ? 'lineTo' : 'moveTo'](xl + kom * k * k + Math.sin(k * 5 + seed) * 1.5, y0 + h * k); }
+  for (let j = n; j >= 0; j--){ const k = j / n; pad.lineTo(xr - kom * k * k + Math.sin(k * 4 + seed * 2) * 1.5, y0 + h * k); }
+  pad.closePath();
+  ctx.save();
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, waterRgb(P.midden, 0.95));
+  g.addColorStop(0.45, waterRgb(P.diep, 0.9));
+  g.addColorStop(1, waterRgb(P.diep, 0));
+  ctx.fillStyle = g; ctx.fill(pad);
+  ctx.clip(pad);
+  // trage lichtbanen, liggend, die alleen opzij ademen
+  for (let b = 0; b < 3; b++){
+    const yb = y0 + h * (0.18 + b * 0.2), a = 0.10 - b * 0.025;
+    const dx = Math.sin(waterKlok * 0.35 + b * 1.7 + seed) * 18;
+    const lg = ctx.createLinearGradient(xl, 0, xr, 0);
+    lg.addColorStop(0, waterRgb(P.ondiep, 0)); lg.addColorStop(0.5, waterRgb(P.ondiep, a)); lg.addColorStop(1, waterRgb(P.ondiep, 0));
+    ctx.fillStyle = lg; ctx.fillRect(xl + dx, yb, xr - xl, 2 + b);
+  }
+  // de waterlijn: een dun licht randje waar het oppervlak de voorkant raakt, geen schuim
+  ctx.fillStyle = waterRgb(P.ondiep, 0.55); ctx.fillRect(xl - 2, y0, xr - xl + 4, 2);
+  const sg = ctx.createLinearGradient(0, y0 + 2, 0, y0 + 9);
+  sg.addColorStop(0, 'rgba(10,8,12,0.25)'); sg.addColorStop(1, 'rgba(10,8,12,0)');
+  ctx.fillStyle = sg; ctx.fillRect(xl - 2, y0 + 2, xr - xl + 4, 7);
+  ctx.restore();
 }
 // een vallend gordijn van water tussen xl en xr, van y0 naar y1; met donker: loopt weg in de diepte
 function waterValGordijn(xl, xr, y0, y1, v, seed, donker, buig){
