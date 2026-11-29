@@ -7869,7 +7869,7 @@ const TEST_101 = {
   inham: { r: -4800, l: -8200, hR: 740, hL: 700, onder: 760, gat: 2100, seed: 7, open: true },
   // het onderste wiel staat helemaal achterin de inham, groot en half in een poel; zijn touw loopt het plafond in en
   // komt bij de paal weer uit de wand (grot: true)
-  takel: { x: -4150, px: -4635, breed: 320, laag: 17.5, hoog: 1200, stappen: 6, beginLaag: true, lift: true, angV: 1.1,
+  takel: { x: -4150, px: -4635, breed: 320, laag: 17.5, hoog: 1200, stappen: 6, beginLaag: true, lift: true, angV: 1.1, aanloop: 10, uitloop: 2.5,
            stam: true, stamZij: -1, touwBalk: true,
            wielen: [ {x: -5000, absH: 1200}, {x: -6800, absH: -600, s: 3.4, grot: true, bak: 310, water: 0.36, hendel: -6740, eiland: {r: -6620, l: -6800}} ] },
   wateren: [ {k: 'rivier', x: -3000, w: 1100, stil: true, kron: 0.25, valKort: 0.35, diep: 1} ],
@@ -14496,6 +14496,7 @@ function rijsDraagtMob(e, dt){
   for (const p of lijst){
     if (e.x <= p.left || e.x >= p.right) continue;
     if (p.thin && p.topH - base > Math.max(TAKEL_AFSTAP, (p.stijg || 0) + 2)) continue;
+    if (p.takel && takelGeenOpstap(p.ref)) continue;   // een lift neemt van beneden niemand mee omhoog
     if (p.topH >= base - (RIJS.terug * dt + 2) && (best === null || p.topH > best.topH)) best = p;
   }
   if (best){ e.rijsId = best.id; e.base = best.topH; return true; }
@@ -15043,7 +15044,18 @@ function takelUpdateEen(t, dt){                       // werkt één platform bi
   else {
     const dA = t.doel - t.angle;
     const angV = t.angV || TAKEL.angV;                 // een level kan het rad trager zetten (de bandiet-arena)
-    if (Math.abs(dA) > 1e-4){ t.angle += Math.sign(dA) * Math.min(Math.abs(dA), angV * dt); draait = true; }
+    if (Math.abs(dA) > 1e-4){
+      let v = angV;
+      if (t.aanloop > 0){
+        // een zwaar rad komt langzaam op gang: de snelheid loopt in aanloop seconden op van 0 naar angV (en
+        // met uitloop remt hij uit voor hij aankomt). Draait het doel om, dan begint hij weer van stil.
+        if (t.radDir !== Math.sign(dA)){ t.radDir = Math.sign(dA); t.radV = 0; }
+        t.radV = Math.min(angV, (t.radV || 0) + angV / t.aanloop * dt);
+        v = t.radV;
+        if (t.uitloop > 0) v = Math.min(v, Math.max(0.05, Math.sqrt(2 * angV / t.uitloop * Math.abs(dA))));
+      }
+      t.angle += Math.sign(dA) * Math.min(Math.abs(dA), v * dt); draait = true;
+    } else { t.radV = 0; t.radDir = 0; }
   }
   const basis = takelHoogte(t, t.angle);
   if (t.rigide){
@@ -15100,6 +15112,10 @@ function takelDraagt(x, base){
 // volgende stap binnen TAKEL_AFSTAP, dan is dat geen trede of rand maar gewoon afstappen. Een echte trede
 // of een ravijn ernaast blijft hem tegenhouden (regel 7).
 const TAKEL_AFSTAP = 30;
+// Een vijand stapt nooit van beneden op een lift om mee omhoog te gaan (op verzoek, Test 101): op de onderste
+// helft van de rit stapt hij er niet op, dus de lift neemt hem niet mee. Van boven stapt hij er wel op en rijdt
+// hij mee naar beneden (versterking die komt), en wie er al op staat blijft staan.
+function takelGeenOpstap(t){ return !!(t && t.lift && !t.valt && t.angle < t.maxA * 0.5); }
 function takelOpDek(s){ return !!s && takelLevel() && takelDraagt(s.x, s.base || 0); }
 // blocksMonster voor een vijand zelf: een terras dat net iets boven zijn takel-dek ligt is geen muur
 function blocksMob(s, p, geenOpstap){
@@ -15124,7 +15140,7 @@ function takelPlats(){
     // plateau op, dus Amir staat nooit op of achter de paal (de paal is decor en draagt niet)
     if (t.stam){ const inner = stamInnerW(t); if (stamSide(t) > 0) right = Math.min(right, inner); else left = Math.max(left, inner); }
     out.push({ x: (left + right) / 2, left, right,
-               topH: top, base: top, wPx: right - left, hPx: 0, thin: true, takel: true, id: t.id || 'takel', stijg: t.stijg || 0 });
+               topH: top, base: top, wPx: right - left, hPx: 0, thin: true, takel: true, id: t.id || 'takel', stijg: t.stijg || 0, ref: t });
   }
   return out;
 }
@@ -44907,6 +44923,7 @@ function vloerBij(x, h){
   // straat (Beleg 1), en telde Amir op het dek voor een vijand beneden als "op dezelfde hoogte"
   if (takelLevel() && h != null && h > -Infinity){
     for (const t of takelLijst()){
+      if (takelGeenOpstap(t)) continue;           // een lift laag in zijn rit is geen vloer: hij neemt niemand van beneden mee
       const d = takelDekVoor(t);
       if (d && x > d.l && x < d.r && Math.abs(h - d.top) <= TAKEL_AFSTAP) return d.top;
     }
@@ -66433,8 +66450,10 @@ function leesTakel(q){
            passagiers: Number(q.passagiers) > 0 ? Math.round(Number(q.passagiers)) : undefined,
            passagierRollen: Array.isArray(q.passagierRollen) ? q.passagierRollen.map(String) : undefined,
            touwSnijbaar: q.touwSnijbaar === true,
-           touwBalk: q.touwBalk === true,
-           angV: Number(q.angV) > 0 ? Number(q.angV) : undefined,          // trager draaien dan TAKEL.angV (het grote waterrad)                               // de drijftouwen kort naar een scharniertje op de paal (met stam)
+           touwBalk: q.touwBalk === true,                               // de drijftouwen kort naar een scharniertje op de paal (met stam)
+           angV: Number(q.angV) > 0 ? Number(q.angV) : undefined,          // trager draaien dan TAKEL.angV (het grote waterrad)
+           aanloop: Number(q.aanloop) > 0 ? Number(q.aanloop) : 0,         // seconden om op gang te komen (0: meteen op volle snelheid)
+           uitloop: Number(q.uitloop) > 0 ? Number(q.uitloop) : 0,         // seconden om uit te lopen voor hij aankomt
            stam: q.stam === true,                                       // de draagpaal met het mini-tandwiel in plaats van de twee touwen (zie "stam")
            stamZij: (q.stamZij === 1 || q.stamZij === -1) ? q.stamZij : undefined,  // de kant van de paal (1 rechts, -1 links), los van het wiel
            stamH: q.stamH !== undefined ? Number(q.stamH) : undefined,  // de hoogte van de paal (de pen bovenaan), sprite-eenheden boven de grond
