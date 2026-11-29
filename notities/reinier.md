@@ -101,3 +101,40 @@ vliegt op). Het strafvenster is `ruk` 0 tot 48. Het blad zit in een hoop aarde (
 ## Testen
 
 `node tools/reinier_test.js [map]`: laadt Reinier: Test 1, volgt zijn toestanden, maakt afdrukken en raakt hem dood.
+
+## Reinier v2: de 3/4-Reinier met de greep (30-11-2026)
+
+Een tweede Reinier naast de oude, in het nieuwe 3/4-ontwerp (gele tulband, ooglap, blauwe jas, ijzeren schouderstuk). Een
+spawn met `v2: true` (`makeReinier2`, `updateReinier2`, `hitReinier2`, `reiTeken2`, alles onder `REI2`). Alleen in
+**Reinier: Test 2** (`REI_2`) en in de sandbox (**Reinier v2**). De oude Reinier en Test 1 zijn niet aangeraakt.
+
+- **Gedrag**: rust, ren (`r0` tot `r7`), klaar (de vechtstand `i0` tot `i27`, idle_adem_v3), de uitvalskap (`D.kap`, klap op
+  beeld 45, `rei2KapRaak`: 2 levens, de stofwolk en de hoop aarde van de oude Reinier), dan trekt hij aan de vastzittende bijl
+  (`D.trek`). Het strafvenster (`rei2Open`) is dat trekken tot de greep: de eerste treffer telt dubbel.
+- **De greep**: is hij bij beeld `D.grijpVan` (ruim 2 s trekken, `REI2.trekFps`) en sta je binnen zijn bereik (`rei2Bereik`:
+  `grijpVoor` voor of `grijpAchter` achter zijn voeten, op de grond, niet aan het rollen), dan laat hij de bijl staan en grijpt
+  hij (`rei2GrijpStart`). Amir en Reinier delen de afstand tot de plek voor zijn vuist (`offDoel`: verder weg zet Reinier 70
+  procent van de stap, te dichtbij wordt Amir vooral teruggeduwd), zodat je niet ziet waar je precies stond. Daarna `REI2_GRIJP`:
+  de beelden `g0` tot `g61` met de duren uit de preview (`rei2Duur`), Amir per beeld op Toms plek uit de tool (`D.amir`, x en
+  hoogte in exportpixels). Geluiden (`rei2GrijpBeeld`): de duw en een grom bij de greep, een lage lach (`rei_lach`) als hij je
+  hoog houdt, KABAM (`rei_kopstoot` met `ahhit`, schok, hitstop, 1 leven) op beeld 45, een brul (`rei_brul`) bij de draai en een
+  zoef bij het loslaten. Hij is onaantastbaar tot hij naar zijn bijl loopt (`REI2_O0`).
+- **De worp en Amir**: Amir vliegt draaiend over zijn rug (`rei2Loslaten`, `vlucht`), landt met een plof en stof, ligt
+  `REI2.ligT` en staat op (de val achterstevoren, `op`). Amir in de greep is de eerste beeld van de val (`neer_00`), op de grond
+  de laatste; getekend door `rei2AmirTeken` (`rei2AmirWeg` houdt de echte Amir weg, `rei2Vast` zet hem vast). Valt hij in een
+  gat, dan neemt de gewone val het over.
+- **Het oprapen**: hij loopt terug naar de bijl (`po0`), pakt de steel (`po1`), rukt hem los (`po2`) en gaat via `pi00` tot
+  `pi28` (idle_dreig) terug in de vechtstand. De bijl in de grond (`bijl`) groeit tijdens de greep ongemerkt van 0,6 naar de
+  maat van zijn hand.
+- **Staat Amir niet in zijn bereik**, dan trekt hij de bijl gewoon los (de rest van `D.trek`) en schuift het anker naar zijn
+  voeten (`rei2Schuif`).
+- **Nog niet**: geen geraakt- en geen doodanimatie (een witte flits, en dood vervaagt hij), geen schijnkap, draaizwaai of
+  bijlworp in v2, geen Co-op-afhandeling van een tweede speler (wegspringen voor de weggegooide). Amir hangt in zijn
+  geraakt-pose; een eigen weggegooid-animatie volgt.
+- **Assets**: `enemies/reinier2/` (webp per beeld en `reinier2.json`: per beeld `[dx, dy, w, h]` in exportpixels t.o.v. het
+  anker, de teen van zijn voorste voet in de vechtstand; `voet` per beeld; `wPerE` spritepixels van Amir per exportpixel).
+  Gemaakt met `tools/rei2_export.py` uit de werkmappen van de Grok-clips (kap5, kap7, trekA tot D, grijpA, optil, kop, worpP,
+  de oppak-poses en idle_adem_v3, ren_E): de groene bijl wordt staal en hout (`kleur`), het trekken wordt naar de maat van de
+  vechtstand teruggeschaald (de clip zoomde in), en de greep sluit aan op het trekbeeld dat er het meest op lijkt (`grijpVan`).
+  Let op de eenheden in het spel: wereld-x is in schermpixels (`rei2S`, `rei2G`), hoogtes (`ph`) in spritepixels van Amir.
+- **Testen**: `node tools/rei2_test.js [map] [--weg]` (met `--weg` loopt Amir weg tijdens het trekken).

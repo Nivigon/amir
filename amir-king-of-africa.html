@@ -2109,6 +2109,7 @@
       <div class="row">
         <label>Reinier (elite)</label>
         <button data-spawn="reinier">Reinier</button>
+        <button data-spawn="reinier2">Reinier v2</button>
         <button id="sbreivrij">AI uit</button>
         <span class="hint">de bijlveteraan (elite): rent op je af, remt en heft de bijl. Dan de uitvalskap (rollen, daarna zit de bijl vast), de schijnkap (niet te vroeg wegrollen) of de draaizwaai met zijn rug naar je toe (springen). Na de kap en de zwaai even open: dubbele schade</span>
       </div>
@@ -8908,7 +8909,25 @@ const REI_1 = {
   tips: [ { x: -200,  t: 'Reinier, the axe veteran. Watch the axe' },
           { x: -1500, t: 'Lunge: roll away. Fake: wait for the real chop. Back turned: jump. Strike when he is open' } ]
 };
-const REI_LEVELS = [REI_1];
+// Reinier, Test 2: de nieuwe 3/4-Reinier (rei2). Hij rent op je af en kapt; daarna zit zijn bijl vast. Je hebt ruim twee
+// seconden om hem te raken, maar blijf je binnen zijn bereik, dan grijpt hij je, tilt je op, geeft je een kopstoot en smijt je
+// over zijn rug weg. Daarna pakt hij rustig zijn bijl weer. Geraakt en dood hebben nog geen eigen animatie (een flits, vervagen).
+const REI_2 = {
+  name: 'Reinier: Test 2',
+  lagen: 'renew_vlakte',
+  view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true,
+  vredig: true,
+  rocks: [],
+  spawns: [ {x: -2400, k: 'reinier', v2: true} ],
+  props: [ {x: -600, k: 'gras', s: 1.1, f: 1, v: 0}, {x: -1500, k: 'struik', s: 1.0, f: 0, v: 0},
+           {x: -3600, k: 'gras', s: 1.0, f: 0, v: 0}, {x: -4600, k: 'struik', s: 1.0, f: 1, v: 0} ],
+  gaps: [], terraces: [], ledges: [], village: [], npcs: [], water: [], thickets: [],
+  hppotions: [ {x: -1700, y: null}, {x: -3200, y: null} ],
+  cliffs: [ {x: -6000} ],
+  ends: [ {x: -5500} ],
+  tips: [ { x: -200,  t: 'The new Reinier. When his axe is stuck, strike, but do not stay close too long' } ]
+};
+const REI_LEVELS = [REI_1, REI_2];
 
 // ---- Episode The Clay City: zeven stadslevels, de moeilijkheid kies je zelf (KLEI) ----
 // Op verzoek van de opdrachtgever: een eenvoudige stadsepisode zonder tribe en zonder talents. Je speelt met de kit van
@@ -19980,7 +19999,7 @@ function bavFocusX(p){
 }
 // de entree van de bandiet-arena: Amir staat vast en kijkt toe terwijl de garde hem opmerken, tot het gevecht vrij is
 const arenaIntroVast = () => { const A = arenaAap; return !!(A && A.ban && A.fase === 'intro'); };
-const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
+const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
 // het gevecht in de tekenlus, na de andere vijanden: raakt zijn bek Amir, en raakt Amir hem
 function bavGevecht({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, valRaakt, attacking, hitBy }){
   const b = level && level.baviaan, r = b && bavRust.get(b), g = b && bavGeo.get(b);
@@ -21093,7 +21112,7 @@ function arenaStart(midLevel){
 // seconden, dan stoppen de apen en speel je het level uit (zie arenaTick). De aanloop-vijanden ruimen we
 // op, en Amir teleporteert naar het midden van de arena.
 function arenaBinnen(sec){
-  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; reinieren.length = 0; ticketReset();
+  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; reinieren.length = 0; rei2Greep = null; ticketReset();
   arenaStart(true);
   if (arenaAap) arenaAap.overleef = Math.max(1, sec || 60);
   world = Math.round(arenaMidden());
@@ -46725,7 +46744,7 @@ function restart(){
   }
   camY = 0; camFloor = 0;
   drawLives(); deadEl.classList.remove('on');
-  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; reinieren.length = 0; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
+  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; reinieren.length = 0; rei2Greep = null; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
   if (sbArena){ sbArenaVeld(); sbArenaReset(); }   // de arena-modus van de sandbox: eerst het veld (de wanden, de camera vast in het midden, Amir midden op de vloer), dan de klok en de afteller
   if (level && level.apenArena && !sandbox) arenaStart();   // de goudaap-arena: muren, camera in het midden, de spawner
   if (level && level.bandArena && !sandbox) bandArenaStart();   // de bandiet-arena: de garde van de valse koning
@@ -48290,8 +48309,8 @@ function updateSnakes(dt, plats, halfWNow, cliff){
         if (sp.inBeeld) m.inBeeld = true;              // inBeeld: hij ziet en schiet pas als hij zelf helemaal in beeld staat
         m.base = dak ? dak.h : sp.boven ? bovenVloer(mx) : terrainH(mx); zichtZet(m, sp); kruisbogen.push(m); continue;
       }
-      if (sp.kind === 'reinier'){                     // Reinier, de bijlveteraan (elite)
-        const mx = plek(sp.x), m = makeReinier(mx, mx > world ? 1 : -1);
+      if (sp.kind === 'reinier'){                     // Reinier, de bijlveteraan (elite); v2: de 3/4-Reinier met de greep
+        const mx = plek(sp.x), m = sp.v2 ? makeReinier2(mx, mx > world ? 1 : -1) : makeReinier(mx, mx > world ? 1 : -1);
         m.base = terrainH(mx); if (sp.vrij) m.vrij = true; reinieren.push(m); continue;
       }
       if (sp.kind === 'zweepman'){
@@ -56405,7 +56424,7 @@ function reiLaad(){
   }).catch(e => { reiBezig = false; meldFout('reiData', 'reinier: reinier.json niet geladen', e); })
     .finally(() => { laadJsonOpen--; });
 }
-function reiLaadLevel(lv){ if (((lv && lv.spawns) || []).some(s => s && s.kind === 'reinier')) reiLaad(); }
+function reiLaadLevel(lv){ const sp = ((lv && lv.spawns) || []).filter(s => s && s.kind === 'reinier'); if (sp.some(s => !s.v2)) reiLaad(); if (sp.some(s => s.v2)) rei2Laad(); }
 function reiScale(){ const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * REI.hShare) / (REI_DATA ? REI_DATA.fig : 389); }
 function reiP(){ return reiScale() * (REI_DATA ? REI_DATA.K : 2.2); }   // schermpixels per proefpixel
 const reinieren = [];
@@ -56671,11 +56690,12 @@ function updateReinier(s, dt, plats, cliff){
 function updateReinieren(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = reinieren.length - 1; i >= 0; i--){
-    updateReinier(reinieren[i], dt, plats, cliff);
+    if (reinieren[i].v2) updateReinier2(reinieren[i], dt, plats, cliff); else updateReinier(reinieren[i], dt, plats, cliff);
     if (reinieren[i].st === 'weg') reinieren.splice(i, 1);
   }
 }
 function hitReinier(s){
+  if (s.v2) return hitReinier2(s);                       // de 3/4-Reinier (rei2)
   if (s.st === 'dood' || s.st === 'weg' || s.inv > 0) return false;
   const open = reiOpen(s);
   hits++; hitsEl.textContent = hits;
@@ -56733,6 +56753,317 @@ function reiTeken(s, bodyX, voeten, g, alpha){   // g: schermpixels per spritepi
     }
     ctx.restore();
   }
+}
+
+// ---- Reinier v2: de 3/4-Reinier met de greep, de kopstoot en de worp (rei2) ----
+// Een tweede Reinier naast de oude: de nieuwe 3/4-versie (gele tulband, ooglap, blauwe jas), uit enemies/reinier2/ (export
+// in tools/rei2_export.py, zie notities/reinier.md, "Reinier v2"). Een spawn met v2: true. Hij rent op je af, kapt met een
+// uitval, en dan zit de bijl vast en trekt hij eraan (het strafvenster, ruim 2 s). Sta je dan nog binnen zijn bereik, dan
+// laat hij de bijl staan en grijpt hij je: een stap, je zit in zijn vuist, hij tilt je hoog op, lacht, trekt je naar zijn
+// hoofd voor de kopstoot (een leven) en smijt je in een draai over zijn rug weg. Daarna loopt hij naar zijn bijl, pakt
+// hem rustig op en gaat terug in zijn vechtstand. Sta je niet binnen bereik, dan trekt hij de bijl gewoon los.
+// Alles staat in exportpixels (E); wPerE maakt er wereld van. De frames kijken naar links, het anker is de teen van zijn
+// voorste voet aan het begin van de kap.
+const REI2_ROOT = 'enemies/reinier2/';
+const REI2 = {
+  hp: 14, strafSchade: 2, kapSchade: 2, kopSchade: 1,
+  renV: 430, renFps: 12, idleFps: 15,              // afstanden en snelheden in spritepixels van Amir (CHAR_H is een Amir), maal rei2S
+  zicht: 1600, aanvalAf: 440, klaar: 0.3,          // zo ver ziet hij je, binnen aanvalAf begint de kap (vanaf zijn teen)
+  kapFps: 15, kapRaak: 45, kapHoog: 150,           // de klap op beeld 45 van de kap; raakt tot deze hoogte boven je voeten
+  trekFps: 26, trekLosFps: 22,                     // het trekken: tot de greep (ruim 2 s), en het losrukken daarna
+  grijpVoor: 560, grijpAchter: 120, grijpHoog: 60, // wereld: binnen deze afstand voor (of net achter) zijn voeten grijpt hij je
+  lijfHalf: 70,
+  vangLos: 0.45,                                   // wereld-Amir per s: de vlucht
+  ligT: 0.8, opT: 0.5,                             // zo lang ligt Amir, dan staat hij op (de val achterstevoren)
+  vol: { duw: 0.9, lach: 1, kop: 1, kopAu: 0.9, zoef: 1, plof: 1, plofAu: 0.7, ruk: 1, brul: 1 }
+};
+let REI2_DATA = null, rei2Bezig = false, rei2Geluid = null;
+const rei2Bank = {};
+function rei2Laad(){
+  laadNodig('rei2'); reiGeluidLaad();
+  if (!rei2Geluid) rei2Geluid = { duw: banStemmen('sounds/shove_duw.mp3', 1), lach: banStemmen('sounds/rei_lach.mp3', 1),
+    kop: banStemmen('sounds/rei_kopstoot.mp3', 1), kopAu: banStemmen('sounds/ahhit.mp3', 1), zoef: banStemmen('sounds/kop_zoef.mp3', 1),
+    plof: banStemmen('sounds/kooihitground.mp3', 1), plofAu: banStemmen('sounds/ahhit.mp3', 1), brul: banStemmen('sounds/rei_brul.mp3', 1) };
+  if (REI2_DATA || rei2Bezig) return;
+  rei2Bezig = true; laadJsonOpen++;
+  fetch(REI2_ROOT + 'reinier2.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
+    for (const n in m.f) rei2Bank[n] = loadQuiet([REI2_ROOT + n + '.webp']);
+    REI2_DATA = m; rei2SeqBouw();
+  }).catch(e => { rei2Bezig = false; meldFout('rei2Data', 'reinier v2: reinier2.json niet geladen', e); })
+    .finally(() => { laadJsonOpen--; });
+}
+function rei2Zeg(k){ if (rei2Geluid && rei2Geluid[k]) banStemSpeel(rei2Geluid[k], REI2.vol[k]); }
+function rei2W(){ return REI2_DATA ? REI2_DATA.wPerE : 0.85; }                // wereld per exportpixel
+function rei2G(){ return (H * (Number(sizeEl.value) / 100)) / CHAR_H * rei2W(); }   // schermpixels per exportpixel
+function rei2S(){ return (H * (Number(sizeEl.value) / 100)) / CHAR_H; }          // wereld-x (schermpixels) per spritepixel van Amir
+function rei2WX(s, e){ return s.x + (s.off || 0) - s.face * e * rei2G(); }                    // exportpixels (t.o.v. het anker) naar wereld-x (schermpixels)
+// de greep: een rij [frame, duur, n] met n het beeld van de grijp (voor de plek van Amir en de geluiden), daarna het oprapen
+// Duren uit de preview (grijp_kopstoot.mp4): snel de stap, traag het hangen, een stop op de kopstoot
+let REI2_GRIJP = null, REI2_O0 = 0;
+const REI2_LOS = 61, REI2_GREEP = 11, REI2_KOP = 45;
+function rei2Duur(n){
+  if (n <= 3) return 0.08; if (n <= 10) return 0.055; if (n === 11) return 0.05; if (n === 12) return 0.12;
+  if (n <= 30) return 0.075; if (n <= 33) return 0.28; if (n <= 39) return 0.07; if (n <= 44) return 0.05;
+  if (n === REI2_KOP) return 0.16; if (n <= 47) return 0.05; if (n < 59) return 0.08; if (n === 59) return 0.14; return 0.06;
+}
+function rei2SeqBouw(){
+  const N = REI2_DATA.grijpN, r = [];
+  for (let n = 0; n < N; n++) r.push(['g' + n, rei2Duur(n), n]);
+  for (let k = 0; k < 11; k++) r.push(['g' + (N - 1), 0.045, null]);       // hij kijkt Amir na
+  REI2_O0 = r.length;
+  for (const [f, k] of [['po0', 4], ['po1', 6], ['po2', 4]]) for (let i = 0; i < k; i++) r.push([f, 0.09, null]);
+  for (let i = 0; i < 29; i++) r.push(['pi' + String(i).padStart(2, '0'), 0.083, null]);
+  REI2_GRIJP = r;
+}
+function makeReinier2(x, side){
+  rei2Laad();
+  return { x, face: -side, st: 'rust', t: 0, hp: REI2.hp, maxHp: REI2.hp, hpBalk: hpBalkAan('reinier'), v2: true,
+           flash: 0, inv: 0, dood: 0, alpha: 1, base: 0, vrij: false, sweptId: -1, f: 'i0', ti: 0, gi: 0 };
+}
+function rei2Frame(s){ return s.f; }
+function rei2Voet(s){ const D = REI2_DATA; return D && D.voet[s.f] != null ? D.voet[s.f] : 250; }   // waar zijn voeten nu staan (E)
+// het strafvenster: zolang de bijl vastzit
+function rei2Open(s){ return s.st === 'trek' && s.ti < REI2_DATA.grijpVan + 1; }
+// staat Amir binnen het bereik van zijn arm? Voor hem (of net achter hem), op de grond en niet aan het rollen
+function rei2Bereik(s){
+  const bx = rei2WX(s, rei2Voet(s));
+  const voor = (playerX() - bx) * s.face;
+  const k = rei2S();
+  return !rol && !dead && voor > -REI2.grijpAchter * k && voor < REI2.grijpVoor * k && Math.abs(ph - (s.base || 0)) < REI2.grijpHoog;
+}
+function rei2Zet(s, st){ s.st = st; s.t = 0; s.ti = 0; }
+function rei2Schuif(s, vanF){                                     // het anker schuift naar waar zijn voeten nu staan
+  const D = REI2_DATA; s.x = rei2WX(s, D.voet[vanF] - D.voet.i0);
+}
+function rei2KapRaak(s){
+  const D = REI2_DATA, w = rei2W(), px = playerX();
+  const blad = rei2WX(s, D.kapBlad), bij = rei2WX(s, rei2Voet(s));
+  const lo = Math.min(blad, bij) - 60 * rei2S(), hi = Math.max(blad, bij) + 60 * rei2S();
+  reiInslagFx(s, blad);
+  if (s.hoop) s.hoop.wx = blad;
+  if (px > lo && px < hi && ph - (s.base || 0) < REI2.kapHoog){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px, REI2.kapSchade); if (invuln > v0) reiZeg('raak'); }
+}
+// ---- Amir in de greep ----
+let rei2Greep = null;          // { s, fase: 'stap' | 'hang' | 'vlucht' | 'lig' | 'op', t, x0, ... }
+function rei2Vast(){ return !!rei2Greep; }
+function rei2AmirWeg(){ return !!(rei2Greep && rei2Greep.fase !== 'stap'); }
+function rei2GrijpStart(s){
+  s.st = 'grijp'; s.gi = 0; s.t = 0; s.inv = 99; s.off = 0;
+  // Amir en Reinier delen de afstand tot de plek voor zijn vuist: staat Amir verder weg, dan zet Reinier het grootste deel
+  // van de stap; staat hij te dichtbij, dan wordt Amir vooral teruggeduwd (de duw van de greep). Zo zie je niet waar je
+  // precies stond. Bij het oprapen loopt Reinier weer terug naar zijn bijl (offDoel naar 0)
+  const delta = (playerX() - rei2AmirPlek(s, REI2_GREEP - 1).x) * s.face;
+  s.offDoel = s.face * delta * (delta > 0 ? 0.7 : 0.3);
+  rei2Greep = { s, fase: 'stap', t: 0, x0: playerX(), flip: s.x > playerX() };
+  atkFrame = -1; thr = null; knock = 0; glij = 0; jump = null; pvh = 0; onGround = true;
+  facing = s.x > playerX() ? 1 : -1;
+}
+function rei2AmirPlek(s, n){                                      // waar Amir hoort in beeld n van de grijp (wereld)
+  const a = REI2_DATA.amir[Math.min(n, REI2_DATA.amir.length - 1)];
+  return { x: rei2WX(s, a.x), h: (s.base || 0) + a.h * rei2W(), p: a.p, voor: a.voor };
+}
+function rei2GreepStap(s, dt){
+  const G = rei2Greep; if (!G || G.s !== s) return;
+  if (dead){ rei2Greep = null; return; }
+  G.t += dt;
+  invuln = Math.max(invuln, 0.3); knock = 0; glij = 0; atkFrame = -1;
+  const n = REI2_GRIJP[s.gi][2];
+  if (G.fase === 'stap' || G.fase === 'hang'){
+    if (n == null) return;
+    if (n < REI2_GREEP){                                         // de stap: Amir glijdt ongemerkt naar de plek voor zijn vuist
+      let tot = 0, voor = 0; for (let i = 0; i < REI2_GREEP; i++){ const d = REI2_GRIJP[i][1]; if (i < s.gi) voor += d; tot += d; }
+      const k = Math.min(1, (voor + s.t) / tot), e = k * k * (3 - 2 * k);
+      s.off = s.offDoel * e;
+      const doel = rei2AmirPlek(s, REI2_GREEP - 1);
+      world = G.x0 + (doel.x - G.x0) * e; ph = s.base || 0; pvh = 0; onGround = true; jump = null;
+      facing = s.x > world ? 1 : -1;
+    } else {
+      G.fase = 'hang';
+      const p = rei2AmirPlek(s, n); world = p.x; ph = p.h; pvh = 0; onGround = false; jump = null;
+    }
+    return;
+  }
+  if (G.fase === 'vlucht'){
+    const k = Math.min(1, G.t / G.duur);
+    world = G.vx0 + (G.vx1 - G.vx0) * k;
+    const vloer = G.vloer != null ? G.vloer : G.h0 - 200;
+    ph = G.h0 + (vloer - G.h0) * k * k + 0.55 * CHAR_H * 4 * k * (1 - k);
+    G.rot = k;
+    if (k >= 1){
+      if (G.vloer == null){ rei2Greep = null; onGround = false; jump = { phase: 'air', t: 0, step: true }; return; }   // geen grond: hij valt
+      ph = G.vloer; G.fase = 'lig'; G.t = 0;
+      rei2Zeg('plof'); rei2Zeg('plofAu'); shake = Math.max(shake, 0.3);
+      for (let i = 0; i < 8; i++) stofWolk(world + (Math.random() - 0.5) * 90 * rei2S(), 2, ph, (Math.random() - 0.5) * 220, 16 + Math.random() * 16, 0.7, 0.55);
+    }
+    return;
+  }
+  if (G.fase === 'lig'){ ph = G.vloer; if (G.t >= REI2.ligT){ G.fase = 'op'; G.t = 0; } return; }
+  if (G.fase === 'op'){
+    ph = G.vloer;
+    if (G.t >= REI2.opT){                                         // weer op de been: Amir is weer van jou
+      onGround = true; jump = null; pvh = 0; coyote = 0; fell = false; invuln = Math.max(invuln, 0.7);
+      facing = G.s.x > world ? 1 : -1; rei2Greep = null;
+    }
+  }
+}
+function rei2Loslaten(s){                                        // de worp: Amir vliegt over zijn rug weg
+  const G = rei2Greep; if (!G) return;
+  const p = rei2AmirPlek(s, REI2_LOS);
+  const x1 = rei2WX(s, REI2_DATA.amir[REI2_LOS].x + 430);         // ruim anderhalve Amir achter hem
+  const v = vloerBij(x1, s.base || 0);
+  Object.assign(G, { fase: 'vlucht', t: 0, duur: 0.32, vx0: p.x, vx1: x1, h0: p.h, vloer: v == null ? null : v, rot: 0, draai: s.face === -1 ? 1 : -1 });
+  rei2Zeg('zoef');
+}
+function rei2AmirTeken(cx, groundY, scale){
+  const G = rei2Greep; if (!G || G.fase === 'stap') return;
+  const set = neerSetNu(); neerLaad(set); const B = neerBank[set]; if (!B) return;
+  let im = B[0];
+  if (G.fase === 'lig') im = B[B.length - 1];
+  else if (G.fase === 'op') im = B[Math.max(0, Math.round((B.length - 1) * (1 - G.t / REI2.opT)))];
+  if (!imgReady(im)) return;
+  const w = SPR_W * scale, h = SPR_H * scale, y = groundY - ph * scale;
+  const bc = 0.45 * CHAR_H * scale;
+  ctx.save(); ctx.translate(cx, y);
+  if (G.fase === 'vlucht'){ ctx.translate(0, -bc); ctx.rotate(G.draai * 200 * Math.PI / 180 * G.rot); ctx.translate(0, bc); }
+  if (G.flip) ctx.scale(-1, 1);
+  const b = broekBeeld(im, im);
+  ctx.drawImage(hurt > 0 ? amirRood(b, Math.min(0.75, hurt * 2)) : b, -w / 2, -SPR_GROUND * scale, w, h);
+  ctx.restore();
+}
+// ---- het gedrag ----
+function updateReinier2(s, dt, plats, cliff){
+  if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
+  if (s.inv > 0 && s.st !== 'grijp') s.inv = Math.max(0, s.inv - dt);
+  reiFxStap(s, dt);
+  if (rei2Greep && rei2Greep.s === s){                           // Amir in zijn greep, in de vlucht of op de grond
+    const G = rei2Greep;
+    if ((G.fase === 'stap' || G.fase === 'hang') && s.st !== 'grijp') rei2Greep = null;
+    else rei2GreepStap(s, dt);
+  }
+  if (s.st === 'dood'){
+    s.dood += dt; s.alpha = Math.max(0, 1 - Math.max(0, s.dood - 0.6) / 1.2);
+    if (s.alpha <= 0) s.st = 'weg';
+    return;
+  }
+  const D = REI2_DATA; if (!D || !REI2_GRIJP) return;
+  s.t += dt;
+  s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);
+  const px = playerX(), dx = px - s.x, gap = Math.abs(dx) / rei2S(), naarJe = dx >= 0 ? 1 : -1;   // gap in spritepixels van Amir
+  if (s.vrij){ s.f = 'i' + (Math.floor(s.t * REI2.idleFps) % 28); return; }
+  if (s.st === 'rust'){
+    s.f = 'i' + (Math.floor(s.t * REI2.idleFps) % 28);
+    if (gap < REI2.zicht && !dead){ s.face = naarJe; rei2Zet(s, 'ren'); }
+    return;
+  }
+  if (s.st === 'ren'){
+    s.face = naarJe; s.f = 'r' + (Math.floor(s.t * REI2.renFps) % 8);
+    reiMove(s, naarJe * REI2.renV * rei2S() * dt, plats, cliff);
+    if (gap < REI2.aanvalAf){ rei2Zet(s, 'klaar'); s.wacht = 0.12; }
+    return;
+  }
+  if (s.st === 'klaar'){
+    s.f = 'i' + (Math.floor(s.t * REI2.idleFps) % 28);
+    if (s.t > (s.wacht != null ? s.wacht : REI2.klaar)){
+      s.wacht = null; s.face = naarJe;
+      if (dead) return;
+      if (gap < REI2.aanvalAf){ rei2Zet(s, 'kap'); s.inslag = false; s.zwoesj = false; s.strafGehad = false; reiZeg('grom'); }
+      else rei2Zet(s, 'ren');
+    }
+    return;
+  }
+  if (s.st === 'kap'){
+    const i = Math.floor(s.t * REI2.kapFps);
+    if (i >= D.kap.length){ rei2Zet(s, 'trek'); s.f = D.trek[0]; return; }
+    s.f = D.kap[i];
+    if (!s.zwoesj && i >= REI2.kapRaak - 3){ s.zwoesj = true; reiZeg('zwaai'); reiZeg('kreun'); }
+    if (!s.inslag && i >= REI2.kapRaak){ s.inslag = true; rei2KapRaak(s); }
+    return;
+  }
+  if (s.st === 'trek'){
+    const JG = D.grijpVan;
+    s.ti += dt * (s.ti < JG ? REI2.trekFps : REI2.trekLosFps);
+    const i = Math.floor(s.ti);
+    if (i >= JG && !s.trekBeslist){
+      s.trekBeslist = true;
+      if (rei2Bereik(s)){ rei2GrijpStart(s); s.f = REI2_GRIJP[0][0]; return; }
+    }
+    if (i !== s.trekVorig){ s.trekVorig = i; if (i % 14 === 3 && i < JG) reiZeg('ruk'); if (i === JG + 14) reiZeg('los'); }
+    if (i >= D.trek.length){ rei2Schuif(s, D.trek[D.trek.length - 1]); s.trekBeslist = false; rei2Zet(s, 'klaar'); s.face = naarJe; return; }
+    s.f = D.trek[i];
+    return;
+  }
+  if (s.st === 'grijp'){
+    while (s.t >= REI2_GRIJP[s.gi][1]){
+      s.t -= REI2_GRIJP[s.gi][1]; s.gi++;
+      if (s.gi >= REI2_GRIJP.length){
+        s.off = 0; rei2Schuif(s, 'pi28'); s.inv = 0; s.trekBeslist = false; rei2Zet(s, 'klaar'); s.face = naarJe; s.f = 'i0';
+        if (rei2Greep && rei2Greep.s === s && rei2Greep.fase === 'stap') rei2Greep = null;
+        return;
+      }
+      rei2GrijpBeeld(s, s.gi);
+    }
+    s.f = REI2_GRIJP[s.gi][0];
+    if (s.gi >= REI2_O0) s.off = (s.offDoel || 0) * Math.max(0, 1 - ((s.gi - REI2_O0) + s.t / 0.09) / 4);   // terug naar zijn bijl
+  }
+}
+function rei2GrijpBeeld(s, gi){                                  // een nieuw beeld van de grijp: geluid en gebeurtenissen
+  const n = REI2_GRIJP[gi][2];
+  if (gi === REI2_O0){ s.inv = 0; }                               // naar zijn bijl: nu is hij weer te raken
+  if (gi === REI2_O0 + 10){ reiZeg('zwaai'); reiZeg('grom'); }    // de ruk: de bijl komt los
+  if (n == null) return;
+  if (n === 8) reiZeg('zwaai');
+  if (n === REI2_GREEP){ rei2Zeg('duw'); reiZeg('grom'); shake = Math.max(shake, 0.12); }
+  if (n === 16) reiZeg('kreun');
+  if (n === 31){ rei2Zeg('lach'); }                               // hij houdt je hoog: een lage, gemene lach
+  if (n === REI2_KOP){                                            // KABAM
+    rei2Zeg('kop'); rei2Zeg('kopAu'); shake = Math.max(shake, 0.45); hitstop = Math.max(hitstop, 0.12);
+    if (rei2Greep && !onsterfelijk()){ invuln = 0; hurtPlayer(s.x < playerX(), REI2.kopSchade); knock = 0; }
+    else if (rei2Greep){ hurt = 0.38; playRaak(); }
+    if (rei2Greep) critFx(playerX(), ph + CHAR_H * 0.85);
+  }
+  if (n === 59){ rei2Zeg('brul'); }
+  if (n === REI2_LOS) rei2Loslaten(s);
+}
+function hitReinier2(s){
+  if (s.st === 'dood' || s.st === 'weg' || s.inv > 0) return false;
+  const open = rei2Open(s);
+  hits++; hitsEl.textContent = hits;
+  const dubbel = open && !s.strafGehad;
+  if (open) s.strafGehad = true;
+  s.hp -= dubbel ? REI2.strafSchade : 1;
+  if (s.hp > 0 && critPak()) s.hp--;
+  s.flash = 0.25; s.inv = 0.42;
+  reiBloed(s, dubbel);
+  hitstop = Math.max(hitstop, 0.06); shake = Math.max(shake, 0.12);
+  if (dubbel) critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
+  if (s.hp <= 0){
+    s.st = 'dood'; s.dood = 0; s.flash = 0.15; reiZeg('dood'); reiBloed(s, true); vijandDood(false, s);
+    if (rei2Greep && rei2Greep.s === s && rei2Greep.fase === 'stap') rei2Greep = null;
+    return true;
+  }
+  reiZeg('pijn');
+  return true;
+}
+// tekenen: Reinier, de vastzittende bijl in de grijp, en Amir in zijn greep (ervoor of erachter)
+function reiTeken2(s, bodyX, voeten, alpha, cx, groundY, scale){
+  const D = REI2_DATA; if (!D) return;
+  const g = rei2G(), G = rei2Greep && rei2Greep.s === s ? rei2Greep : null;
+  const amirVoor = G && (G.fase !== 'hang' || rei2AmirPlek(s, REI2_GRIJP[s.gi][2] == null ? REI2_LOS : REI2_GRIJP[s.gi][2]).voor);
+  if (G && !amirVoor) rei2AmirTeken(cx, groundY, scale);
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(bodyX, voeten); if (s.face === 1) ctx.scale(-1, 1);
+  if (s.st === 'grijp' && s.gi >= 3 && s.gi < REI2_O0 + 4){       // de bijl blijft in de grond: hij groeit ongemerkt naar de maat van zijn hand
+    const b = D.f.bijl, im = rei2Bank.bijl;
+    if (im && imgReady(im)){
+      const k = 0.6 + 0.4 * Math.min(1, (s.gi - 3) / Math.max(1, REI2_O0 - 3));
+      ctx.drawImage(im, b[0] * g, (b[1] + b[3] * (1 - k)) * g, b[2] * k * g, b[3] * k * g);
+    }
+  }
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(bodyX + (s.off || 0), voeten); if (s.face === 1) ctx.scale(-1, 1);
+  const fr = D.f[s.f], im = rei2Bank[s.f];
+  if (fr && im && imgReady(im)) ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, fr[0] * g, fr[1] * g, fr[2] * g, fr[3] * g);
+  ctx.restore();
+  if (G && amirVoor) rei2AmirTeken(cx, groundY, scale);
 }
 
 const ZWM = {
@@ -58504,7 +58835,7 @@ function exeZet(s, bew){
 }
 // tijdens de freeze is de echte Amir weg (de lagen tekenen hem); bij de steek is hij tijdens het knielen
 // nog te zien, maar zonder speer (die zit in de schildbandiet)
-function exeAmirWeg(){ return !!(exeVries && exeVries.exe && (exeVries.exe.bew !== 'knielen' || exeVries.exe.stok)) || murcPinBezet() || dukaAmirWeg(); }   // de stokexecutie: Amir komt uit exeStokAmirTeken   // ook onder de pin van Murghtaan
+function exeAmirWeg(){ return !!(exeVries && exeVries.exe && (exeVries.exe.bew !== 'knielen' || exeVries.exe.stok)) || murcPinBezet() || dukaAmirWeg() || rei2AmirWeg(); }   // de stokexecutie: Amir komt uit exeStokAmirTeken   // ook onder de pin van Murghtaan
 function exeSpeerWeg(){ return !!(exeVries && exeVries.exe && exeVries.exe.bew === 'knielen' && !exeVries.exe.stop); }   // in de hitstop op de steek staat hij nog in zijn stootpose, met speer
 // een stap: de beweging die speelt (per frame zijn duur uit de json), en de overgangen
 function exeTick(s, dt){
@@ -64926,18 +65257,20 @@ function loop(now){
         if (bodyX < -900 * g - W || bodyX > W / viewZoom() + W + 900 * g) continue;
         const voeten = groundY - (s.base || 0) * scale;
         const alpha = Math.max(0, s.alpha != null ? s.alpha : 1);
-        const lx = bodyX - s.face * (((REI_DATA ? REI_DATA.body[0] + REI_DATA.body[1] : 105) / 2) + reiLijfDX(s)) * g;
+        const v2 = !!s.v2, g2 = rei2G();                // de 3/4-Reinier (rei2): eigen frames en maat
+        const lx = v2 ? bodyX + (s.off || 0) - s.face * rei2Voet(s) * g2 : bodyX - s.face * (((REI_DATA ? REI_DATA.body[0] + REI_DATA.body[1] : 105) / 2) + reiLijfDX(s)) * g;
+        const lh = v2 ? REI2.lijfHalf * scale : REI.lijfHalf * P;
         ctx.save(); ctx.globalAlpha = 0.26 * alpha; ctx.fillStyle = '#1d140f'; ctx.beginPath();
-        ctx.ellipse(lx, voeten, REI.lijfHalf * P * 1.6, REI.lijfHalf * P * 0.25, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        reiTeken(s, bodyX, voeten, g, alpha);
+        ctx.ellipse(lx, voeten, lh * 1.6, lh * 0.25, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        if (v2) reiTeken2(s, bodyX, voeten, alpha, cx, groundY, scale); else reiTeken(s, bodyX, voeten, g, alpha);
         reiHoopTeken(s, cx, groundY, g, 1);
         reiFxTeken(s, cx, groundY, alpha);
         bruStofTeken(s, voeten, g, cx);
         if (s.st === 'dood' || s.st === 'weg') continue;
-        const lhalf = REI.lijfHalf * P;
-        const nbox = { l: lx - lhalf, r: lx + lhalf, t: voeten - (REI_DATA ? REI_DATA.fig : 389) * g, b: voeten };
+        const lhalf = lh;
+        const nbox = { l: lx - lhalf, r: lx + lhalf, t: voeten - (v2 ? (REI2_DATA ? REI2_DATA.fig : 400) * g2 : (REI_DATA ? REI_DATA.fig : 389) * g), b: voeten };
         vijandHpBalk(lx, nbox.t, s, scale);
-        if (showBoxes){ ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.strokeStyle = reiOpen(s) ? '#ffd25a' : '#c9a06b'; ctx.strokeRect(nbox.l, nbox.t, nbox.r - nbox.l, nbox.b - nbox.t); ctx.restore(); }
+        if (showBoxes){ ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.strokeStyle = (v2 ? REI2_DATA && rei2Open(s) : reiOpen(s)) ? '#ffd25a' : '#c9a06b'; ctx.strokeRect(nbox.l, nbox.t, nbox.r - nbox.l, nbox.b - nbox.t); ctx.restore(); }
         if (s.inv > 0){ if (dubbelVliegt() && javRaakt(nbox, s)){ javHitEnemy(); hitReinier(s); } continue; }
         if (attacking && !swingUsed && steekLive() && steekRaakt('reinier')){
           const dxv = steekDX() * scale, tipX = pcx + (facing === 1 ? -dxv : dxv), tipY = y + steekY() * scale, reach = steekR() * scale;
@@ -66519,6 +66852,8 @@ function readLevel(txt){
                                                 dolk: s.dolk === true || s.k === 'meelman',   // de meelman is weg: een oud level krijgt een bandiet met dolk
                                                 // hurk: een gehurkte bandiet die opspringt en werpt (de hinderlaag)
                                                 hurk: s.hurk === true,
+                                                // v2: de 3/4-Reinier met de greep (rei2)
+                                                v2: s.v2 === true ? true : undefined,
                                                 // vault: een bandiet vault standaard over een kei heen als Amir aan de overkant staat; vault: false zet het uit
                                                 vault: s.vault !== false,
                                                 // elite: de garde van de valse koning (zwart met goud), uit de elite-set
@@ -67052,6 +67387,7 @@ function laadVrij(){
   if (krbGeladen && !nodig('krb')){ for (const k in krbBank) delete krbBank[k]; krbWond = null; krbBout = null; krbGeladen = false; }
   // de schildbandiet: alleen als de JSON binnen is (een lopende fetch maakt zijn werk af)
   if (schbLagen && !nodig('schb')){ delete schbBank.lagen; schbLagen = null; schbLagenBezig = false; }
+  if (REI2_DATA && !nodig('rei2')){ for (const k in rei2Bank) delete rei2Bank[k]; REI2_DATA = null; rei2Bezig = false; REI2_GRIJP = null; }
   if (zwmData && !nodig('zwm')){ delete zwmBank.lagen; zwmData = null; zwmBezig = false; zwmStem = null; }
   bruVrij(nodig('bru'));
   murVrij(nodig('mur'));                           // Murghtaan: frames weg als hij niet meer nodig is                           // Brutus: frames en geluid weg als hij niet meer nodig is
@@ -68391,6 +68727,7 @@ const SUBS = {
   'Test 13: Het weer': 'Na elk ravijn slaat het weer om: regen, onweer, zandstorm, sneeuw en sneeuwstorm',
   'Test 14: De drie stammen': 'Kies je talents en probeer ze alle negen, ook de drie van Impungushe',
   'Reinier: Test 1': 'Alone on the plain: learn to read the axe',
+  'Reinier: Test 2': 'The new Reinier: his axe gets stuck, his grip does not',
   'Murghtaan 1: De roedel': 'Eerst de roedel, dan de alfa, en dan wat er in hem zit',
   'Murghtaan 2: The charge': 'He roars, charges, slides past and turns. Five hits',
   'Murghtaan 3: The feast': 'He is eating. His pack comes first, then he does',
@@ -73461,7 +73798,7 @@ function stopSandbox(){
   document.getElementById('lives').style.display = '';
   sandboxEl.classList.remove('on');
   level = savedLevel; savedLevel = null;
-  scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; fosforSlangen.length = 0; fosforGroepen.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; reinieren.length = 0; ticketReset(); brutus = null; murg = null; murKevers.length = 0; murRook.length = 0;
+  scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; fosforSlangen.length = 0; fosforGroepen.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; reinieren.length = 0; rei2Greep = null; ticketReset(); brutus = null; murg = null; murKevers.length = 0; murRook.length = 0;
   arenaReset(); arena = null;                           // het veld van de arena-modus (of een arena uit de knoppen) weg, anders bleef de camera vast staan
   deadEl.classList.remove('on'); restart();
   startEl.classList.remove('off');
@@ -73511,6 +73848,7 @@ function sbSpawn(kind, kant, plek, hoogte){       // kant en plek: de arena-modu
   else if (kind === 'brutus'){ brutus = makeBrutus(x, { sandbox: true, huid: sbBruHuid }); brutus.base = vlBij(x); }
   else if (kind === 'murg_charge'){ murg = makeMurg(x, { sandbox: true, charge: true }); murg.base = vlBij(x); }
   else if (kind === 'murg' || kind === 'murg_bz' || kind === 'murg_fin'){ murg = makeMurg(x, { sandbox: true }); murg.base = vlBij(x); if (kind !== 'murg'){ murg.bz = true; murg.hp = murg.maxHp = MUR.hp2; if (kind === 'murg_fin') murg.hp = 1; } }
+  else if (kind === 'reinier2'){ const m = makeReinier2(x, side); m.base = vlBij(x); m.vrij = sbReiVrij; reinieren.push(m); }
   else if (kind === 'reinier'){ const m = makeReinier(x, side); m.base = vlBij(x); m.vrij = sbReiVrij; reinieren.push(m); }
   else if (kind === 'zweepman'){ const m = makeZweepman(x, side, sbZwmFasen); m.base = vlBij(x); m.vrij = sbZwmVrij; m.slagVast = sbZwmSlag; zweepmannen.push(m); }
   else if (kind === 'schildman' || kind === 'schildman_makkelijk' || kind === 'schildman_kleur'){   // de moeilijke (standaard) of de makkelijke vorm (niveau: 'makkelijk'), die ook in zijn eigen kleur (SCHB_TINT)
@@ -76968,7 +77306,7 @@ sbPatBtn.onclick = () => {
 const sbGodBtn = document.getElementById('sbgod');
 function setGodLabel(){ sbGodBtn.textContent = godMode ? 'Onsterfelijk aan' : 'Onsterfelijk uit'; sbGodBtn.classList.toggle('on', godMode); }
 sbGodBtn.onclick = () => { godMode = !godMode; setGodLabel(); cv.focus(); };
-document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; reinieren.length = 0; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
+document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; reinieren.length = 0; rei2Greep = null; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
 document.getElementById('sbmurkever').onclick = () => { if (murg && murMeta){ murg.bz = true; murg.actief = true; murSet(murg, 'roep', 'brul'); } cv.focus(); };
 document.getElementById('sbback').onclick = stopSandbox;
 // het pijltje onderin het beeld: de testbalk met schuifjes uit- en inklappen (in de sandbox standaard ingeklapt)
