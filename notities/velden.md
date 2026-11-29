@@ -71,6 +71,10 @@ in de vloer, van het diepe eind van de inham tot `bak` rechts van het wiel: het 
 en de put loopt `TAKEL.putDiep` diep door; het wiel staat er half in (`takelPut`, `takelPutAchter`, `takelPutVoor`, alleen
 beeld). Zet er een onzichtbare zwever (`look: 'geen'`, `onder: 0`) op de rand van de put, dan loop je het water niet in en raak
 je het alleen (Test 101).
+Het water van een put kan per wiel (`water`, Amir onder de vloer, zonder dit veld `TAKEL.putWater`); het water is donker,
+je ziet het rad er niet doorheen. Het grotwiel tekent met `TAKEL.grotLicht` (donkerder, buiten het fakkellicht). Een inham met
+`open: true` buigt aan het diepe eind niet rond naar de vloer: het licht zakt over de laatste `INHAM.donkerOpen` weg in het
+zwart, zodat de grot verder lijkt te gaan (Test 101, het grote rad in de put aan het eind van de grot).
 
 ## veld `inham`
 
