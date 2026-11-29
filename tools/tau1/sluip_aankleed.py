@@ -39,6 +39,10 @@ def onder(m, frac=0.42):
 def fit(K, o):
     mo = o[..., 3] > 128
     mk = K[..., 3] > 128
+    # vacht en kap tellen niet mee bij het passen: die zijn juist anders dan het origineel (lange achtervacht)
+    r, g, b = K[..., 0], K[..., 1], K[..., 2]
+    mk = mk & ~((r > 110) & (g > 85) & (r > b + 30) & (g > b + 12))
+    mo = mo & ~((o[..., 0] > 110) & (o[..., 1] > 85) & (o[..., 0] > o[..., 2] + 30) & (o[..., 1] > o[..., 2] + 12))
     yo, xo = np.where(mo); yk, xk = np.where(mk)
     s0 = (yo.max() - yo.min()) / (yk.max() - yk.min())
     mo_o = onder(mo)

@@ -254,3 +254,10 @@ zo exact dezelfde vachtkleur. Volgorde nu: aankleed -> onder -> kleur. Hoeveelhe
 - Frame 11: Grok 296ec9ca-4a90-4592-ba36-197d1c21527a (IoU 0,887), prompt `tau_sluip_prompt_lang_hand`, kap, schaduw en
   vacht exact uit het derde beeld (het nieuwe anker).
 - Keten: sluip_aankleed -> sluip_onder -> sluip_kleur (3 donkerder). Grok-tegoed vandaag: 5 beeldgeneraties.
+
+## 29-11 23:10: vacht voorop kort, achterop lang (Tom: "je hebt de voorkant langer gemaakt, ging me om de achterkant")
+- Frame 0: Grok 9a1068a4-98fd-4ab5-802b-ef7da07f1d2e, prompt localStorage `tau_sluip_prompt_rug`: voorop alleen een korte
+  kraag rond nek en schouder (zoals de oude vacht), achterop een cape die ACHTER de rug uitsteekt tot de taille.
+  Kaptop zat boven de tegels: `sluip_stitch.py` neemt nu optioneel twee stroken van 75 px erboven mee.
+- `sluip_aankleed.py`: vacht en kap tellen niet meer mee bij de IoU-fit (de lange achtervacht trok de pas scheef).
+- Wacht op Tom voor frame 11 met dit anker. Grok-tegoed vandaag: 6 beeldgeneraties.
