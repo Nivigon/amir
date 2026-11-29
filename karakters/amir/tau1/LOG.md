@@ -141,3 +141,11 @@ Langere vacht (cape, `tools/tau1/cape.py`): de ruige vachtstaart uit Grok d2fe79
 laag onder het lijf, opgehangen aan de bovenrug (volgt de kop-transformatie), basishoek 38 graden die naar de punt toe
 28 graden naar de zwaartekracht buigt, plus een veer-demper op de versnelling van het ophangpunt (uitwijking tot ~5 graden)
 die met 3 frames vertraging naar de punt doorloopt. Proef: `rapport/sluipen_cape.gif` en `sluipen_cape_ingame.mp4`.
+
+## Koers 29-11 05:30: hele sluip-animatie opnieuw in Grok (star quality)
+Geplakte vacht afgewezen ("gewoon een cape erop geplakt"). Nieuwe koers: Grok maakt de animatie in het volledige ontwerp.
+Startbeeld 1: dd900cf1-7edd-4e9f-b00a-ee6b2e381ac6 (sluipen_00 + ontwerp, prompt `tau_sluip_start`): pose en vacht goed,
+gezicht te licht (ronde ogen met wit). Tom: "de schaduw moet zijn zoals in het ontwerp". Bewerking 7cdfb1fa-ac6b-49a3-8d8a-
+f52231db4e1e (prompt `tau_sluip_ogen`, met een close-up van de ontwerpkop als tweede beeld): gezicht zoals het ontwerp, maar
+het hele beeld donkerder; kleuren teruggezet met een kleurfit (3x4, kleinste kwadraten) op alles buiten het gezicht t.o.v.
+dd900cf1. Resultaat `bron/sluipen_start_v3.png`.
