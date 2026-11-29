@@ -118,3 +118,11 @@ het ontwerp. Nu een vaste schaduw in code (`schaduw` in `tau.py`, maten in `SCHA
 de rand van de kap tot net onder het oog bijna zwart, met een zachte rand; het oog gloeit amber met een klein halo; mond
 en kin houden hun licht. Geen oog te vinden (profiel): een vaste diepte van 11 px onder de rand. Alle tien stoksets
 opnieuw gemaakt, platen en gifs bijgewerkt. Rugaanzichten blijven zonder.
+
+## De kop uit het ontwerp als vaste laag (29 nov)
+Nieuwe aanpak voor ogen en schaduw: niet meer Grok per frame, maar de hele kop (kap, tanden, schaduw, oog, wenkbrauw,
+gezicht) rechtstreeks uit het ontwerp 2dc8edd1 (`bron/ontwerp_kop_hr.png`, 1,25 x natuurlijke maat). Ijkpunten oog,
+neus, mond en kin in het ontwerp en in sluipen_00 geven een gelijkvormigheid (schaal 0,241, 8 graden); per frame komt
+daar de draaiing en verschuiving van het kale hoofd bij (IoU 0,95 tot 0,98). Pas na het plaatsen verkleind (4x
+supersampling). Script `tools/tau1/ontwerpkop.py`. Proef: `rapport/sluipen_ontwerpkop.gif` en `_kop.gif`.
+Les: op spelmaat is het oog van het ontwerp zelf ook maar 5 a 6 px; vergelijk altijd met het ontwerp op spelmaat.
