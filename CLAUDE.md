@@ -231,6 +231,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | bodem en sneeuwdek | `sneeuw` | notities/wegwijzers.md |
 | grondsoort per plek: stroken straat of rots in de bodem | `GRONDSOORT`, `grondStrokenTeken`, `grondTegelVan` | notities/grondsoort.md |
 | de kleigrond van de savanne: de Ishmul-grond in savannekleur met een kleirand en een ondervloer met losse dingetjes (`savGrond`, sandbox Clay ground, Test 100) | `SG`, `sgBodem`, `sgOnder`, `ondVan`, `sgStrooiTeken` | notities/grondsoort.md |
+| de eindstukken van een terras van kleigrond: Grok-kanten (klei of zandsteen) met puin aan de voet, rekken mee of herhalen bij elke hoogte | `SG_KOP`, `sgKopKies`, `sgKopTeken`, `sgKopNaad` | notities/grondsoort.md |
 | het verhaal bij een episode | `VERHAAL`, `SLOT`, `verhaalToon()` | notities/episodes.md |
 | Episode The Clay City: zeven stadslevels als solo Co-op episode (reeks `c`): geen tribe en geen talents, de kit, het goud en de winkel van Co-op (in level 2, 4, 6 en 7); bij Play kies je wapen en moeilijkheid (Young Whelp, Lion, Hunter XL), spawns, kalebassen en tonnen met `van`/`tot` | `KLEI`, `KLEI_1`, `KLEI_LEVELS`, `kleiZwaar`, `kleiSpeel`, `kleiCoopStart`, `kleiCoopStop`, `pvp.klei`, `MPC_EPS`, `menuKlei`, `dkzwaar` | notities/episodes.md |
 | Episode Test levels | `TEST_1`, `TEST_51`, `KAART_BLAD` | notities/episodes.md |
@@ -653,6 +654,7 @@ Welk script draai je na welke wijziging (de volledige uitleg staat in `notities/
 - **Hangers aan de savannegebouwen** (`design/savanne/hangers/hanger_*.png`, verkleind uit de uitgeknipte Grok-platen in `bron/`, 518 px per Amir-hoogte) → `gen-offline-manifest.py`; een nieuw gebouw krijgt hangers met een regel in `HANGER.haken` (de plaat en twee ophangpunten)
 - **Hutten en putten van het savannedorp** (`design/savanne/hutten/`, `design/savanne/putten/`, ook na een nieuwe Grok-plaat op wit) → `tools/rand_ontwit.py` (haalt de witte franje en het ingesloten wit weg), daarna `gen-offline-manifest.py`
 - **Kleigrond van de savanne** (`design/savanne/grond/`, uit de Ishmul-straat en de Grok-rand in `bron/rand.png`) → `tools/savanne_grond.py`, daarna `gen-offline-manifest.py`
+- **Eindstukken van een terras van kleigrond** (`design/savanne/grond/kop/kop_B.png`, `kop_C.png`, uit de Grok-edits in `bron/`) → `tools/savanne_kopkant.py` (de maten die het print in `SG_KOP.maat`, de kruin plus 11), daarna `gen-offline-manifest.py`
 - **Rotsdecor** (`design/rotsdecor/`, losse rotsstukken uit de platen in `bron/`) → `tools/rotsdecor_knip.py`, daarna `gen-offline-manifest.py`
 - **Stadsvoorgrond** (`design/stad/voorgrond/`, geknipt uit `design/stad/voetdecor.png`) → `tools/stad_voorgrond.py`, daarna `gen-offline-manifest.py`
 - **De val van Mkuki** (`karakters/amir/mkuki_spel/beweging/neer/`) → `tools/neer_zones.py` (de zonekaarten, ook in `klein/`), daarna `gen-offline-manifest.py`; nakijken met `tools/outfittest.js --frames mkuki_spel/beweging/neer/neer_45.png`

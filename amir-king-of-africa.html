@@ -9520,7 +9520,16 @@ function savanneLaag(t, groundY, scale, cx, bottom, st, floating){
     soilY = ((groundY - zwartKolomTopH(t) * scale) - EDGE.walk * s) + th * D.soil;
   }
   ctx.save();
-  terClipPath(xl, xr, top - 4, bottom, st, soilY, leftHidden, t.l, t.r, rightHidden);
+  const sgRand = !zwart && !hout && eimg === sgBodemImg;   // de kleigrond: een uitgesleten kopse kant (SG_RAND)
+  // een flink hoog terras van kleigrond krijgt per kant een geschilderd eindstuk (SG_KOP); daar loopt de tegel recht door tot onder het eindstuk
+  // de vloer naast elke kant: de grond, of een lager terras waar dit terras op staat (daar komt de voet op)
+  const vloerL = groundY - Math.max(0, terrainH(t.l - 3)) * scale, vloerR = groundY - Math.max(0, terrainH(t.r + 3)) * scale;
+  const kopL = sgRand ? sgKopKies(t.l, -1, vloerL - loop, s, floating, leftHidden) : null;
+  const kopR = sgRand ? sgKopKies(t.r, 1, vloerR - loop, s, floating, rightHidden) : null;
+  // met een eindstuk loopt het terras door tot onder de rand van de grond; daaronder is de onderlaag van de grond zelf
+  if (sgRand) sgClipPath(xl, xr, top - 4, (kopL || kopR) ? Math.min(bottom, Math.max(kopL ? vloerL : -1e9, kopR ? vloerR : -1e9) + (EDGE.solid - EDGE.walk) * s) : bottom, s, groundY, leftHidden, rightHidden, t.l, t.r, floating,
+                         kopL && (kopL.m.kant - kopL.m.dicht) * s, kopR && (kopR.m.kant - kopR.m.dicht) * s, vloerL, vloerR);
+  else terClipPath(xl, xr, top - 4, bottom, st, soilY, leftHidden, t.l, t.r, rightHidden);
   ctx.clip();
   // Ligt er onder de laag een gang, en zit de laag op of boven het dak van die gang (geen vloer-trede
   // diep in de gang, want die heeft wel aarde onder zich), dan is onder de laag geen aarde maar de
@@ -9586,6 +9595,7 @@ function savanneLaag(t, groundY, scale, cx, bottom, st, floating){
     ctx.fillStyle = 'rgba(8,6,6,' + dk.diep[1] + ')';
     ctx.fillRect(xl - 40, y1, xr - xl + 80, bottom - y1 + 40);
   } else if (!sgLaag) for (const [a, b] of rwStuk) rwVoetTeken(eimg, a, b, groundY, s, bottom, cx);
+  if (sgRand) sgRandSchaduw(xl, xr, top, bottom, s, leftHidden || !!kopL, rightHidden || !!kopR);
   if (floating && !hoogUit && !zwart){               // zweeft hij, dan is de onderkant een schaduwrand (zwart krijgt zijn afloop, zie zwartAfloop)
     const sch = ctx.createLinearGradient(0, bottom - 60, 0, bottom);
     sch.addColorStop(0, 'rgba(8,6,6,0)'); sch.addColorStop(1, 'rgba(8,6,6,0.6)');
@@ -9615,6 +9625,11 @@ function savanneLaag(t, groundY, scale, cx, bottom, st, floating){
     }
   }
   ctx.restore();
+  if (sgRand) sgRandAccent(xl, xr, top, groundY, s, t.l, t.r, leftHidden || !!kopL, rightHidden || !!kopR, floating, groundY - loop);
+  if (kopL) sgKopNaad(xl, -1, vloerL, s, cx);
+  if (kopR) sgKopNaad(xr, 1, vloerR, s, cx);
+  if (kopL) sgKopTeken(kopL, xl, -1, top + EDGE.kruin * s, vloerL - (EDGE.walk - EDGE.kruin) * s, s);
+  if (kopR) sgKopTeken(kopR, xr, 1, top + EDGE.kruin * s, vloerR - (EDGE.walk - EDGE.kruin) * s, s);
   if (zwart && floating) zwartAfloop(t, groundY, scale, cx);   // het zwart naar beneden laten doorlopen/uitvervagen
 }
 // Een zwevende laag met look 'rots': hetzelfde gesteente als een terras (drawTerCol), maar afgesneden op de
@@ -34001,6 +34016,188 @@ function sgOnder(){
     }
   }
   return imgReady(sgOnderImg) ? sgOnderImg : null;
+}
+// ---- de kopse kant van een terras van kleigrond ----
+// Geen rechte snede met een golvend lijntje (terClipPath), maar een uitgesleten kleiwal: de bovenrand rondt over de hoek en
+// steekt een beetje uit, daaronder is hij iets uitgesleten, en de lagen eronder eindigen elk op een eigen plek (een harde
+// laag steekt uit, een zachte is weggesleten), met een donkere, afgeronde rand. Aan de voet loopt hij iets schuin uit.
+// Per kant, vast aan de wereld-x (sgHash), kiest hij accenten: een graspol op de hoek, een paar droge worteltjes langs de wand,
+// af en toe een kant met rotsbrokken erin, en kluitjes aan de voet. Maten in bronrijen van grond.png (keer s), uitsteek
+// naar buiten positief. Alleen een terras of zwever van kleigrond (savanneLaag); de rest houdt terClipPath.
+const SG_RAND = { lip: 12, hoek: 26, onder: 12, band: [30, 62], uit: 26, voet: 90, voetUit: 30, stap: 4, schaduw: 40,
+                  hoogMin: 0.55,                                  // pas vanaf zoveel Amir hoog accenten (geen rotsen op een opstapje)
+                  gras: 0, wortel: 0.5, rots: 0.25, kluit: 0.85,
+                  brok: ['brok_01', 'brok_03', 'brok_05', 'brok_06', 'brok_07', 'kei_02', 'kei_04', 'kei_06'] };
+let sgRandImgs = null;
+function sgRandLaad(){
+  if (sgRandImgs) return;
+  sgRandImgs = { gras: new Image(), brok: SG_RAND.brok.map(n => { const i = new Image(); i.src = 'design/rotsdecor/' + n + '.png'; return i; }) };
+  sgRandImgs.gras.src = 'design/drygrass.png';
+}
+function sgRandUit(sd, d, dg){
+  const R = SG_RAND, kr = EDGE.kruin;
+  let o;
+  if (d < kr + R.hoek){ const q = Math.max(0, R.hoek - (d - kr)); o = R.lip - (R.hoek - Math.sqrt(Math.max(0, R.hoek * R.hoek - q * q))); }
+  else if (d < 150) o = R.lip;
+  else if (d < 172) o = R.lip + (-R.onder - R.lip) * (d - 150) / 22;
+  else {
+    let b0 = 172, k = 0, h = R.band[0];
+    for (; k < 400; k++){ h = R.band[0] + sgHash(sd, k, 21) * (R.band[1] - R.band[0]); if (b0 + h > d) break; b0 += h; }
+    const t = (d - b0) / h, ok = (sgHash(sd, k, 22) - 0.6) * 2 * R.uit;
+    // per laag een zachte bult of holte, en daaroverheen een trage golf, zodat het geen blokjes worden
+    o = -R.onder * 0.5 + ok * Math.sin(Math.PI * Math.min(1, Math.max(0, t))) + R.uit * 0.35 * Math.sin(d * 0.045 + (sd % 97));
+  }
+  if (dg != null && dg < R.voet) o += R.voetUit * Math.pow(1 - Math.max(0, dg) / R.voet, 2);
+  return o;
+}
+function sgClipPath(xl, xr, top, bottom, s, groundY, leftHidden, rightHidden, wl, wr, floating, insL, insR, vloerL, vloerR){
+  const sl = Math.round(wl), sr = Math.round(wr) + 7, R = SG_RAND, ys = [];
+  for (let y = top; y < bottom; y += R.stap) ys.push(y);
+  ys.push(bottom);
+  const dOf = y => (y - top) / s, gOf = y => floating ? null : (groundY - y) / s;
+  const L = y => leftHidden ? xl - 40 : insL ? xl + (y < vloerL ? insL : 0) : xl - sgRandUit(sl, dOf(y), gOf(y)) * s;
+  const Rr = y => rightHidden ? xr + 40 : insR ? xr - (y < vloerR ? insR : 0) : xr + sgRandUit(sr, dOf(y), gOf(y)) * s;
+  ctx.beginPath();
+  ctx.moveTo(L(top), top);
+  for (const y of ys) ctx.lineTo(L(y), y);
+  for (let i = ys.length - 1; i >= 0; i--) ctx.lineTo(Rr(ys[i]), ys[i]);
+  ctx.closePath();
+}
+// Het eindstuk van een terras van kleigrond: geschilderd in Grok (design/savanne/grond/kop/bron/), uitgeknipt met
+// tools/savanne_kopkant.py, in bronpixels van grond.png (dus op schaal s). Twee looks, allebei de bovenlaag, de hele zijkant
+// en de voet met puin uit Grok: B gewone klei met worteltjes onder de lip (het vaakst), C met zandsteenplaten. Geen gras:
+// dat zet de maker er los bij. Ongeveer op de hoogte van de schildering (rek) rekt het eindstuk mee, zodat zijn kruin op het
+// terras en zijn voet op de grond staat; veel hoger of lager blijven de bovenrand (kop) en de voet (voet) vast en herhaalt
+// het middenstuk. Het puin onder de kruin van de grond staat altijd op ware grootte. Links gespiegeld. De keuze is per kant
+// vast aan de wereld-x (sgHash), geen kans in het spel. kant: de kolom van de rand van het terras, kruin: de rij die op de
+// kruin van het terras komt, dicht: vanaf die kolom is het eindstuk dekkend (de tegel loopt tot daar door). Lager dan min
+// (een opstapje): de rand van SG_RAND. Een zwever houdt SG_RAND.
+const SG_KOP = {
+  // kruin: wat savanne_kopkant.py print plus 11, zodat de bovenkant van de schildering op die van de tegel valt
+  maat: { B: { kruin: 33, grond: 404, h: 517, kant: 225, dicht: 126 },
+          C: { kruin: 33, grond: 406, h: 518, kant: 225, dicht: 126 } },
+  kans: [['B', 0.6], ['C', 1]], min: 110,
+  rek: [0.8, 1.25], kop: 150, voet: 120   // binnen rek rekt de wand mee, daarbuiten blijven kop en voet en herhaalt het middenstuk
+};
+let sgKopImgs = null;
+function sgKopLaad(){
+  if (sgKopImgs) return;
+  sgKopImgs = {};
+  for (const n in SG_KOP.maat){ const i = new Image(); i.src = 'design/savanne/grond/kop/kop_' + n + '.png'; sgKopImgs[n] = i; }
+}
+function sgKopKies(wx, k, hoog, s, floating, hid){
+  if (hid || floating || hoog / s < SG_KOP.min) return null;
+  sgKopLaad();
+  const r = sgHash(Math.round(wx) * 3 + (k > 0 ? 1 : 0), 0, 41);
+  const n = SG_KOP.kans.find(([, p]) => r < p)[0], img = sgKopImgs[n];
+  return imgReady(img) ? { n, m: SG_KOP.maat[n], img } : null;
+}
+function sgKopTeken(kop, x, k, yKruin, yGrond, s){
+  const { img, m } = kop, K = SG_KOP, w = img.naturalWidth, v = (yGrond - yKruin) / ((m.grond - m.kruin) * s);
+  const dx = -m.kant * s, dw = w * s;
+  ctx.save();
+  ctx.translate(x, 0); ctx.scale(k, 1);
+  if (v >= K.rek[0] && v <= K.rek[1]){
+    // ongeveer de hoogte van de schildering: de wand rekt een beetje mee tot de kruin van de grond
+    ctx.drawImage(img, 0, 0, w, m.grond, dx, yKruin - m.kruin * s * v, dw, m.grond * s * v + 0.5);
+  } else {
+    // veel hoger of lager: de kop (bovenrand) en de voet staan vast, het middenstuk herhaalt om en om gespiegeld
+    // (of wordt korter), zodat de rand bij elke hoogte netjes blijft
+    const kopEind = m.kruin + K.kop, voetBegin = m.grond - K.voet;
+    const yA = yKruin + K.kop * s, yB = yGrond - K.voet * s;
+    const mh = (voetBegin - kopEind) * s;
+    for (let y = yA; y < yB - 0.5 && mh > 1; y += mh){                 // het middenstuk gewoon herhaald
+      const h = Math.min(mh, yB - y);
+      ctx.drawImage(img, 0, kopEind, w, h / s, dx, y, dw, h + 0.5);
+    }
+    // eerst de voet, dan de kop: bij een laag terras schuiven ze over elkaar en blijft de bovenrand heel
+    ctx.drawImage(img, 0, voetBegin, w, m.grond - voetBegin, dx, yB, dw, (m.grond - voetBegin) * s + 0.5);
+    ctx.drawImage(img, 0, 0, w, kopEind, dx, yKruin - m.kruin * s, dw, Math.min(kopEind * s, yGrond - yKruin + m.kruin * s) + 0.5);
+  }
+  // de voet met het puin op de grond, altijd op ware grootte
+  ctx.drawImage(img, 0, m.grond, w, m.h - m.grond, dx, yGrond, dw, (m.h - m.grond) * s);
+  ctx.restore();
+}
+// Geen haakse hoek waar het terras op de grond komt: de rand van de lage grond (vanaf de looplijn naar beneden) loopt
+// zacht een stukje onder het terras door, in reepjes die steeds doorzichtiger worden.
+function sgKopNaad(x, k, groundY, s, cx){            // groundY: de vloer naast die kant (grond of een lager terras)
+  const img = sgBodemImg;
+  if (!img || !imgReady(img)) return;
+  const tw = img.naturalWidth * s, top = groundY - EDGE.walk * s, w = 110 * s, n = 12;
+  const y0 = groundY - 2 * s, y1 = groundY + (EDGE.solid - EDGE.walk) * s + 1;
+  for (let i = 0; i < n; i++){
+    const a = x - k * (w * i / n), b = x - k * (w * (i + 1) / n);
+    ctx.save();
+    ctx.globalAlpha = Math.pow(1 - (i + 0.5) / n, 1.3);
+    ctx.beginPath(); ctx.rect(Math.min(a, b) - 0.5, y0, Math.abs(b - a) + 1, y1 - y0); ctx.clip();
+    let xx = cx - (((world % tw) + tw) % tw);
+    while (xx > Math.min(a, b)) xx -= tw;
+    for (; xx < Math.max(a, b); xx += tw) ctx.drawImage(img, xx, top, tw + 1, img.naturalHeight * s);
+    ctx.restore();
+  }
+}
+// binnen de clip: de rand donker en afgerond
+function sgRandSchaduw(xl, xr, top, bottom, s, leftHidden, rightHidden){
+  const w = SG_RAND.schaduw * s * 2.4, y0 = top + (EDGE.kruin + 6) * s;
+  for (const [x, k, hid] of [[xl, 1, leftHidden], [xr, -1, rightHidden]]){
+    if (hid) continue;
+    const a = x - k * SG_RAND.lip * s, g = ctx.createLinearGradient(a, 0, a + k * w, 0);
+    g.addColorStop(0, 'rgba(26,12,5,0.62)'); g.addColorStop(0.3, 'rgba(26,12,5,0.25)'); g.addColorStop(1, 'rgba(26,12,5,0)');
+    ctx.fillStyle = g; ctx.fillRect(Math.min(a, a + k * w) - 2, y0, w + 4, bottom - y0);
+  }
+}
+// buiten de clip: de accenten per kant
+function sgRandAccent(xl, xr, top, groundY, s, wl, wr, leftHidden, rightHidden, floating, hoog){
+  sgRandLaad();
+  const R = SG_RAND, I = sgRandImgs, walk = top + EDGE.walk * s, foot = floating ? null : groundY;
+  for (const [x, k, hid, wx] of [[xl, -1, leftHidden, wl], [xr, 1, rightHidden, wr]]){
+    if (hid) continue;
+    const sd = Math.round(wx) * 3 + (k > 0 ? 1 : 0), H = (i) => sgHash(sd, i, 31);
+    const rand = y => x + k * sgRandUit(k > 0 ? Math.round(wr) + 7 : Math.round(wl), (y - top) / s, foot == null ? null : (groundY - y) / s) * s;
+    const teken = (im, cx0, by, h, flip, filter) => {
+      if (!imgReady(im)) return;
+      const w = im.naturalWidth * h / im.naturalHeight;
+      ctx.save(); ctx.translate(cx0, by); if (flip) ctx.scale(-1, 1); if (filter) ctx.filter = filter;
+      ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
+    };
+    const groot = hoog >= R.hoogMin * CHAR_H;
+    // rotsbrokken in de wand: alleen een flink stuk hoog, en dan maar af en toe
+    if (groot && H(1) < R.rots && foot != null){
+      const n = 1 + Math.floor(H(2) * 3), y0 = walk + 90 * s, y1 = foot - 6;
+      for (let i = 0; i < n; i++){
+        const im = I.brok[Math.floor(H(10 + i) * I.brok.length) % I.brok.length];
+        const yb = y0 + (y1 - y0) * (0.2 + 0.8 * (i + H(20 + i) * 0.8) / n), h = (60 + H(30 + i) * 60) * s;
+        // grotendeels in de wand: het midden ligt binnen de rand, en warm getint naar de klei
+        teken(im, rand(yb - h * 0.4) - k * h * (0.25 + H(40 + i) * 0.25), yb, h, H(50 + i) < 0.5, 'sepia(1) saturate(1.5) hue-rotate(-12deg) brightness(0.68)');
+      }
+    }
+    // kluitjes aan de voet
+    if (groot && foot != null && H(3) < R.kluit && sgStrooiImgs){
+      const n = 3 + Math.floor(H(4) * 5);
+      for (let i = 0; i < n; i++){
+        const kei = H(60 + i) < 0.25, lijst = sgStrooiImgs[kei ? 'kei' : 'steen'];
+        const im = lijst[Math.floor(H(70 + i) * lijst.length) % lijst.length];
+        if (!imgReady(im)) continue;
+        const h = im.naturalHeight * s * (kei ? 0.7 : 0.9) * (0.7 + H(80 + i) * 0.6);
+        teken(im, rand(foot - 4) + k * (H(90 + i) * 70 - 8) * s * 2, foot + 4 * s + H(95 + i) * 6 * s, h, H(99 + i) < 0.5);
+      }
+    }
+    // droge worteltjes langs de wand, onder de rand
+    if (H(5) < R.wortel){
+      ctx.save(); ctx.strokeStyle = 'rgba(58,34,18,0.85)'; ctx.lineCap = 'round';
+      const n = 2 + Math.floor(H(6) * 3);
+      for (let i = 0; i < n; i++){
+        let y = walk + (60 + H(110 + i) * 70) * s, xx = rand(y) + k * 1.5, len = (40 + H(120 + i) * 90) * s;
+        ctx.lineWidth = Math.max(1, (2.4 - i * 0.4) * s * 2);
+        ctx.beginPath(); ctx.moveTo(xx, y);
+        for (let j = 1; j <= 6; j++){ y += len / 6; xx += k * (H(130 + i * 7 + j) - 0.3) * 5 * s; ctx.lineTo(xx, y); }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // een graspol op de hoek
+    if (H(7) < R.gras && imgReady(I.gras)) teken(I.gras, x - k * (8 + H(8) * 18) * s, walk + 6 * s, 362 * (0.2 + H(9) * 0.12) * s, H(9) < 0.5);   // 362 bronrijen is een Amir
+  }
 }
 // welke onderlaag hoort bij deze grondtegel (null: geen)
 const OND_RW = { R: RW_ONDER, soort: 'regenwoud', img: () => rwOnder() };
