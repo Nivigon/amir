@@ -14526,8 +14526,10 @@ const TAKEL = {
   grotTrommel: 0.075,        // de straal van de trommel op de as, als deel van de doorsnede van het rad
   grotOog: 340,              // het gat in het plafond waar het touw heen loopt: zoveel rechts van de as (wereld)
   grotTouw: 0.55,            // het touw van het grotwiel is zo donker
-  grotTouwDik: 1.35,
-  brugLicht: 0.7,            // het bruggetje naar het eilandje (een stuk galerij van de stad) is in de grot zo licht         // en zo dik (twee naast elkaar)
+  grotTouwDik: 1.35,         // en zo dik (twee naast elkaar)
+  brugLicht: 0.62,           // het bruggetje naar het eilandje (een stuk galerij van de stad) is in de grot zo licht
+  brugZak: 6,                // en ligt zoveel (sprite-eenheden) lager, zodat het dek op de vloer aansluit
+  brugIn: 6,                 // het bruggetje ligt maar zoveel (wereld) op de vloer aan elke kant: het hangt tussen de randen
   grotIn: 4,                 // en eindigt zoveel (sprite-eenheden) in de klei van het plafond, bij een donker gat
   hendel: { h: 0.62, w: 0.1, hoek: 0.6, v: 5 },   // de hendel bij het grotwiel: hoogte en dikte in Amir, uitslag (rad) en snelheid
   putDiep: 4,                // en zo diep loopt de put door (onder in beeld zwart)
@@ -14726,49 +14728,14 @@ function takelEilandIn(lv){ const t = lv && lv.takel; return !!(t && Array.isArr
 // bruggetje van de rand van de put (put.x1) ernaartoe. Alleen beeld: de vloer loopt daar gewoon door, de onzichtbare
 // muur staat aan de linkerkant van het eiland
 function takelEilandTeken(rad, p, groundY, scale, cx){
-  const e = rad.eiland, xl = cx + (e.l - world), xr = cx + (e.r - world), A = CHAR_H * scale;
-  // het eiland: dezelfde grond als de vloer (de kleirand en de ondervloer van de savanne), naar onder in het donker en
-  // het water in, met donkere zijkanten
-  const eimg = bodemPic(), onder = sgOnder(), es = edgeScale(H * 0.18);
-  const top = groundY - EDGE.kruin * es;           // de kruin van de tegel op de vloerlijn, zoals de vloer ernaast
-  ctx.save(); ctx.beginPath();
-  ctx.moveTo(xl + A * 0.02, groundY - 2); ctx.lineTo(xr - A * 0.02, groundY - 2); ctx.lineTo(xr + A * 0.05, p.bodem); ctx.lineTo(xl - A * 0.06, p.bodem); ctx.closePath(); ctx.clip();
-  ctx.fillStyle = '#4a2c1a'; ctx.fillRect(xl - A * 0.1, top, xr - xl + A * 0.2, p.bodem - top);
-  if (onder && imgReady(onder)){ const th = 1.9 * A, tw = onder.naturalWidth * th / onder.naturalHeight; for (let x = xl - A * 0.1; x < xr + A * 0.1; x += tw) ctx.drawImage(onder, x, groundY, tw, th); }
-  if (imgReady(eimg)){
-    const tw = eimg.naturalWidth * es, th = eimg.naturalHeight * es;
-    let xx = cx - (((world % tw) + tw) % tw); while (xx > xl) xx -= tw;
-    for (; xx < xr; xx += tw) ctx.drawImage(eimg, xx, top, tw + 1, th);   // net als de vloer ernaast, op dezelfde plek in de tegel
-  }
-  const g = ctx.createLinearGradient(0, groundY + A * 0.15, 0, p.bodem);
-  g.addColorStop(0, 'rgba(10,6,4,0)'); g.addColorStop(0.3, 'rgba(8,5,3,0.75)'); g.addColorStop(1, 'rgba(2,2,2,1)');
-  ctx.fillStyle = g; ctx.fillRect(xl - A * 0.1, top, xr - xl + A * 0.2, p.bodem - top);
-  for (const [x0, d] of [[xl - A * 0.06, 1], [xr + A * 0.05, -1]]){   // de zijkanten donker, zodat het een losse klomp is
-    const z = ctx.createLinearGradient(x0, 0, x0 + d * A * 0.12, 0);
-    z.addColorStop(0, 'rgba(12,7,4,0.8)'); z.addColorStop(1, 'rgba(12,7,4,0)');
-    ctx.fillStyle = z; ctx.fillRect(Math.min(x0, x0 + d * A * 0.12), top, A * 0.12, p.bodem - top);
-  }
+  // het eiland zelf is de gewone vloer: de put laat dat stuk open (takelPut, segs), zodat het er precies zo uitziet als de
+  // vloer voor het bruggetje. Hier alleen het bruggetje: een stuk galerij van de stad, zoals de brug over de rivier in
+  // Ishmul, omgekleurd voor de grot, dat tussen de twee randen hangt (TAKEL.brugIn)
+  const e = rad.eiland, A = CHAR_H * scale, l = e.r - TAKEL.brugIn, r = rad.x + rad.bak + TAKEL.brugIn;
+  if (!(stadImgs && stadKlaar('galerij'))) return;
+  ctx.save(); ctx.filter = 'sepia(0.8) saturate(1.2) brightness(' + TAKEL.brugLicht + ')';   // omgekleurd: warmer bruin, zoals het hout in de grot
+  stadStrook(l, r, -TAKEL.brugZak, groundY, scale, cx);   // iets gezakt, zodat het dek gelijk ligt met de vloer
   ctx.restore();
-  // het water ervoor nog een keer, half doorzichtig, zodat het eiland erin staat
-  ctx.fillStyle = 'rgba(14,27,32,0.55)'; ctx.fillRect(xl - A * 0.08, p.wy, xr - xl + A * 0.16, p.bodem - p.wy);
-  ctx.strokeStyle = 'rgba(190,225,230,0.4)'; ctx.lineWidth = Math.max(1, scale * 2);
-  ctx.beginPath(); ctx.moveTo(xl - A * 0.08, p.wy); ctx.lineTo(xr + A * 0.08, p.wy); ctx.stroke();
-  // het bruggetje: een stuk galerij van de stad (net als de brug over de rivier in Ishmul), iets donkerder in de grot;
-  // zonder de stadsplaten de planken met twee palen
-  const bl = xr, br = p.x1, dik = A * 0.07;
-  if (br > bl && stadImgs && stadKlaar('galerij')){
-    ctx.save(); ctx.filter = 'sepia(0.45) brightness(' + TAKEL.brugLicht + ')';   // omgekleurd: warmer bruin, zoals het hout in de grot
-    stadStrook(e.r, rad.x + rad.bak, 0, groundY, scale, cx);
-    ctx.restore();
-  } else if (br > bl){
-    for (const px of [bl + (br - bl) * 0.3, bl + (br - bl) * 0.75]){
-      ctx.fillStyle = '#21160f'; ctx.fillRect(px - A * 0.03, groundY, A * 0.06, p.wy - groundY + A * 0.4);
-    }
-    ctx.fillStyle = '#3a271a'; ctx.fillRect(bl - A * 0.02, groundY - dik * 0.6, br - bl + A * 0.04, dik);
-    ctx.fillStyle = '#5a3e28'; ctx.fillRect(bl - A * 0.02, groundY - dik * 0.6, br - bl + A * 0.04, dik * 0.25);
-    ctx.strokeStyle = 'rgba(15,10,6,0.8)'; ctx.lineWidth = Math.max(1, scale * 1.5);
-    for (let x = bl + A * 0.12; x < br; x += A * 0.12){ ctx.beginPath(); ctx.moveTo(x, groundY - dik * 0.6); ctx.lineTo(x, groundY + dik * 0.4); ctx.stroke(); }
-  }
 }
 // de hendel bij het grotwiel (wiel met `hendel`, de x op de vloer): een houten voet met een hefboom die de rem van het
 // rad lost of zet. Staat het plateau op weg naar boven, dan ligt hij naar het rad toe (aan), anders naar je toe (uit).
@@ -14810,20 +14777,35 @@ function takelOog(x, y, wielH){
 // water achter het wiel (takelPutAchter), dan het wiel (alleen boven de vloer en in de put), dan het water ervoor
 // (takelPutVoor). Alleen beeld: de onzichtbare muur aan de rand houdt Amir tegen (zie Test 101)
 function takelPut(o, rad, groundY, scale, cx){
-  return { x0: cx + (o.l - world) - 6, x1: cx + (rad.x + rad.bak - world),
-           wy: groundY + (rad.water != null ? rad.water : TAKEL.putWater) * CHAR_H * scale, bodem: groundY + TAKEL.putDiep * CHAR_H * scale };
+  const x0 = cx + (o.l - world) - 6, x1 = cx + (rad.x + rad.bak - world);
+  // met een eiland blijft dat stuk vloer gewoon staan: de put bestaat uit twee stukken water
+  const segs = rad.eiland ? [[x0, cx + (rad.eiland.l - world)], [cx + (rad.eiland.r - world), x1]] : [[x0, x1]];
+  return { x0, x1, segs, wy: groundY + (rad.water != null ? rad.water : TAKEL.putWater) * CHAR_H * scale, bodem: groundY + TAKEL.putDiep * CHAR_H * scale };
+}
+// de afgebroken kant van de vloer langs de put: een donkere wand naar het water en een lichte kruin (d: 1 de vloer ligt
+// rechts, -1 links)
+function takelPutRand(x, d, groundY, p){
+  const rw = 0.06 * CHAR_H * nowScale();
+  const k = ctx.createLinearGradient(x, 0, x + d * rw * 2, 0);
+  k.addColorStop(0, '#3a2414'); k.addColorStop(1, 'rgba(58,36,20,0)');
+  ctx.fillStyle = k; ctx.fillRect(Math.min(x, x + d * rw * 2), groundY, rw * 2, p.bodem - groundY);
 }
 function takelPutAchter(p, groundY, scale){
   const g = ctx.createLinearGradient(0, groundY, 0, p.bodem);
   g.addColorStop(0, '#2a1a10'); g.addColorStop(0.5, '#140c08'); g.addColorStop(1, '#050302');
-  ctx.fillStyle = g; ctx.fillRect(p.x0, groundY - 3, p.x1 - p.x0, p.bodem - groundY + 3);
   const w = ctx.createLinearGradient(0, p.wy, 0, p.bodem);
   w.addColorStop(0, '#24404a'); w.addColorStop(1, '#03080a');
-  ctx.fillStyle = w; ctx.fillRect(p.x0, p.wy, p.x1 - p.x0, p.bodem - p.wy);
+  for (const [a, b] of p.segs){
+    ctx.fillStyle = g; ctx.fillRect(a, groundY - 3, b - a, p.bodem - groundY + 3);
+    ctx.fillStyle = w; ctx.fillRect(a, p.wy, b - a, p.bodem - p.wy);
+  }
 }
 function takelPutVoor(p, rwx, wR, groundY, scale){
   const w = ctx.createLinearGradient(0, p.wy, 0, p.bodem);
   w.addColorStop(0, 'rgba(30,56,64,0.9)'); w.addColorStop(0.15, 'rgba(14,27,32,0.97)'); w.addColorStop(1, 'rgba(2,5,6,1)');   // donker: het rad zie je er niet doorheen
+  ctx.save(); ctx.beginPath();
+  for (const [a, b] of p.segs) ctx.rect(a, groundY - 2, b - a, p.bodem - groundY + 2);
+  ctx.clip();
   ctx.fillStyle = w; ctx.fillRect(p.x0, p.wy, p.x1 - p.x0, p.bodem - p.wy);
   const t = performance.now() / 1000;
   ctx.strokeStyle = 'rgba(190,225,230,0.45)'; ctx.lineWidth = Math.max(1, 1.5 * scale * 2);
@@ -14835,12 +14817,13 @@ function takelPutVoor(p, rwx, wR, groundY, scale){
     ctx.beginPath(); ctx.ellipse(rwx, p.wy + 2, r, r * 0.06 + 2, 0, 0, Math.PI * 2); ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  // de rand van de put: de kleivloer breekt af, met een lichte kant en een donkere wand naar het water
-  const rw = 0.06 * CHAR_H * scale;
-  const k = ctx.createLinearGradient(p.x1, 0, p.x1 + rw * 2, 0);
-  k.addColorStop(0, '#3a2414'); k.addColorStop(1, 'rgba(58,36,20,0)');
-  ctx.fillStyle = k; ctx.fillRect(p.x1, groundY, rw * 2, p.bodem - groundY);
-  ctx.fillStyle = 'rgba(190,130,80,0.55)'; ctx.fillRect(p.x1 - 1, groundY - 2, rw * 1.2, Math.max(2, rw * 0.3));
+  ctx.restore();
+  // de randen van de put: waar de kleivloer afbreekt (ook aan beide kanten van een eiland)
+  for (let i = 0; i < p.segs.length; i++){
+    const [a, b] = p.segs[i];
+    takelPutRand(b, -1, groundY, p);
+    if (i > 0) takelPutRand(a, 1, groundY, p);
+  }
 }
 // de wielen van een takel, voor het tekenen en de raakdetectie: de losse lijst (t.wielen, elk op zijn eigen plek
 // en met een vaste stand), of, zonder die lijst, het oude model: één wiel op t.x (per slag, keert om), of twee
@@ -15322,7 +15305,7 @@ function takelTekenEen(t, groundY, scale, cx){
       if (put) takelPutAchter(put, groundY, scale);
       if (zakt){
         ctx.save(); ctx.beginPath(); ctx.rect(rwx - wielW * k, baseY - wielH * k - 4, wielW * k * 2, groundY - (baseY - wielH * k - 4) + 2);
-        if (put) ctx.rect(put.x0, groundY, put.x1 - put.x0, put.bodem - groundY);
+        if (put) for (const [a, b] of put.segs) ctx.rect(a, groundY, b - a, put.bodem - groundY);
         ctx.clip();
       }
       if (rad.grot) ctx.filter = 'brightness(' + TAKEL.grotLicht + ')';   // het grotwiel staat diep in het donker
