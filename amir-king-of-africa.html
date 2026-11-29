@@ -55332,6 +55332,8 @@ const REI = {
   kapSchade: 2,                    // de uitvalskap kost twee levens, de draaizwaai een
   renV: 320, renFps: 17,           // proefpixels per seconde, maal de schaal
   remFps: 26,                      // het remmen naar de tell
+  loopV: 69, loopFps: 12,          // de loop (set loop): proefpixels per seconde bij 12 beelden per seconde, zo glijden zijn voeten niet
+  loopAf: 600,                     // binnen deze afstand (proefpixels) stapt hij dreigend op je af in plaats van te rennen
   remAf: 185, remDuw: 70,          // binnen remAf (proefpixels) remt hij af, en schuift dan remDuw door
   aanvalAf: 200,                   // in de klaarstand: binnen deze afstand en naar je toe valt hij aan
   zicht: 1300,                     // zo ver (proefpixels) ziet hij je in rust
@@ -55365,7 +55367,7 @@ function reiLaad(){
   reiBezig = true; laadJsonOpen++;
   fetch(REI_ROOT + 'reinier.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
     const naam = new Set();
-    for (const k of ['run', 'stop', 'feint', 'uit', 'ruk', 'draai', 'hit', 'dood']){ const L = m[k]; for (const i in L) naam.add(L[i][0]); }
+    for (const k of ['run', 'loop', 'stop', 'feint', 'uit', 'ruk', 'draai', 'hit', 'dood']){ const L = m[k]; if (!L) continue; for (const i in L) naam.add(L[i][0]); }
     for (const n of naam) reiBank[n] = loadQuiet([REI_ROOT + n + '.webp']);
     reiHoopImg = loadQuiet([REI_ROOT + 'hoop.png']);
     REI_DATA = m;
@@ -55424,6 +55426,7 @@ function reiFrame(s){
   const D = REI_DATA; if (!D) return null;
   if (s.st === 'dood') return D.dood[reiTijdFrame(REI_DOOD, s.dood)];
   if (s.st === 'ren') return D.run[Math.floor(s.t * REI.renFps) % D.run.length];
+  if (s.st === 'loop') return D.loop[Math.floor(s.t * REI.loopFps) % D.loop.length];
   if (s.st === 'rem') return D.stop[Math.min(D.stop.length - 1, Math.floor(s.t * REI.remFps))];
   if (s.st === 'aanval'){ const c = s.seq[s.si]; return D[c[0]][c[1]]; }
   if (s.st === 'wankel') return D.hit[reiTijdFrame(REI_WANKEL, s.t)];
@@ -55590,7 +55593,14 @@ function updateReinier(s, dt, plats, cliff){
     s.achter += dt; if (s.achter > REI.achterTijd){ s.face = naarJe; s.achter = 0; reiStart(s, 'snel'); return; }
   } else s.achter = 0;
   if (s.st === 'rust'){
-    if (gap < REI.zicht * P){ s.st = 'ren'; s.t = 0; }
+    if (gap < REI.zicht * P){ s.st = gap < REI.loopAf * P ? 'loop' : 'ren'; s.t = 0; }
+    return;
+  }
+  if (s.st === 'loop'){                                    // dichtbij stapt hij op je af, de bijl op de schouder
+    s.face = naarJe;
+    reiMove(s, naarJe * REI.loopV * P * dt, plats, cliff);
+    if (gap < REI.aanvalAf * P) reiStart(s);
+    else if (gap > REI.loopAf * 1.3 * P){ s.st = 'ren'; s.t = 0; }
     return;
   }
   if (s.st === 'ren'){
@@ -55604,7 +55614,7 @@ function updateReinier(s, dt, plats, cliff){
   if (s.st === 'klaar'){
     if (s.t > REI.klaar){
       if (gap < REI.aanvalAf * P && naarJe === s.face) reiStart(s);
-      else { s.face = naarJe; s.st = 'ren'; s.t = 0; }
+      else { s.face = naarJe; s.st = gap < REI.loopAf * P ? 'loop' : 'ren'; s.t = 0; }
     }
     return;
   }
@@ -55649,7 +55659,7 @@ function hitReinier(s){
   if (s.hp <= 0){ s.st = 'dood'; s.dood = 0; s.flash = 0.15; reiZeg('dood'); reiBloed(s, true); vijandDood(false, s); return true; }
   reiZeg('pijn');
   if (s.st === 'rem'){ reiStart(s, 'snel'); return true; }   // geraakt in zijn tell: hij kapt meteen
-  if (s.st === 'klaar' || s.st === 'ren' || s.st === 'rust'){
+  if (s.st === 'klaar' || s.st === 'ren' || s.st === 'loop' || s.st === 'rust'){
     if (s.wankelKoel <= 0){ s.st = 'wankel'; s.t = 0; s.wankelKoel = REI.wankelKoel; }
     else { s.face = playerX() > s.x ? 1 : -1; reiStart(s, 'snel'); }   // nog een klap kort na de vorige: hij slaat meteen terug
     return true;

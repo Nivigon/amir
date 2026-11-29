@@ -56,10 +56,23 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
   voeten). Per frame staat de onderkant van de voeten precies op de grondlijn (dy in de json, het blad van de bijl telt niet
   mee); alleen de zweefframes van de ren staan erboven. Alles staat in spritepixels: proefpixels maal `K` (2,2); `fig` is de hoogte van tulband tot voeten. De gedrags-
   getallen in `REI` zijn proefpixels (`reiP`), de json-waarden spritepixels (`reiScale`).
-- Sets: `run`, `stop`, `feint`, `uit` (uitvalskap met lostrekken), `draai` (0 tot 23 de aanloop, 24 tot 58 de volledige
+- Sets: `run`, `loop`, `stop`, `feint`, `uit` (uitvalskap met lostrekken), `draai` (0 tot 23 de aanloop, 24 tot 58 de volledige
   zwaai en het terugdraaien), `hit`, `dood`. Root motion zit in de sprites; na een aanval schuift het anker (`uitDisp`,
   `draaiDisp`) en kiest hij de klaarstand van die clip (`uitR`, `draaiR`).
 - Het ontwerp en hoe de clips gemaakt zijn: het projectdocument `bijlveteraan_ontwerp.md`.
+
+## De loop (set loop)
+
+Op middenafstand rent hij niet maar stapt hij dreigend op je af, de bijl op de schouder (`loop`, l0 tot l13): in rust
+als hij je binnen `REI.loopAf` (600 proefpixels) ziet, en na een aanval als je buiten zijn bereik staat. Binnen
+`aanvalAf` begint hij zijn aanval; loop je verder weg dan 1,3 maal `loopAf`, dan gaat hij weer rennen. Geraakt in de
+loop wankelt hij, net als in de ren. `loopV` 69 proefpixels per seconde bij `loopFps` 12: zo glijden zijn voeten niet
+(gemeten aan de voet die op de grond staat).
+
+Gemaakt (29-11-2026): Grok-clip vanaf de klaarstand met de groene bijl (werkmap `ruk/eind_groen.png`, post 85924609), op
+de plek lopend met een meebewegende camera; een volledige pas van 2,25 tot 3,46 s, om het andere beeld. De groene bijl
+is vervangen door de echte bijl uit `ruk/eind.png` (per frame verschoven tot het groene masker past), geschaald als de
+ruk-set (426/504), de tulband recht boven het anker zoals bij de ren, en opgefrist als de rest.
 
 ## De bijl lostrekken (set ruk)
 
