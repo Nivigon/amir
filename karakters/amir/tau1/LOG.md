@@ -246,3 +246,11 @@ Tom: de vacht wordt in sommige frames donkerder; de originele vachtkleur van Ami
 de vacht is op sommige plekken te veel. `tools/tau1/sluip_kleur.py`: kap en vacht (beige pixels) in Lab op gemiddelde en
 spreiding van de vacht in de 28 originele sluipframes (`sluip_vachtkleur.json`), 3 L-punten donkerder. Elk frame krijgt
 zo exact dezelfde vachtkleur. Volgorde nu: aankleed -> onder -> kleur. Hoeveelheid vacht: nog open, vraag aan Tom.
+
+## 29-11 23:00: lange vacht (Tom: "het moet een langere vacht zijn", de vacht leek soms net zo lang als de oude)
+- Nieuw anker frame 0: Grok 22825d15-747f-49d9-be08-8f3ec9d2e792 (IoU 0,834), prompt localStorage `tau_sluip_prompt_lang`:
+  kap en schaduw exact uit het oude anker, vacht een SMALLE LANGE strook over de rug tot net boven de broeksband, niet
+  bol over de schouder, schouder en bovenarm bloot. Anker nu `bron/sluipen_skin/anker_00L.png`.
+- Frame 11: Grok 296ec9ca-4a90-4592-ba36-197d1c21527a (IoU 0,887), prompt `tau_sluip_prompt_lang_hand`, kap, schaduw en
+  vacht exact uit het derde beeld (het nieuwe anker).
+- Keten: sluip_aankleed -> sluip_onder -> sluip_kleur (3 donkerder). Grok-tegoed vandaag: 5 beeldgeneraties.
