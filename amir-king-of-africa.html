@@ -33293,10 +33293,10 @@ const INHAM = { src: 'design/savanne/grot/achterwand.jpg', wandH: 1.25, licht: [
                 rand: 26, wortels: 12, eind: 0, rondW: 170,
                 waterlijn: 0.6, strepen: 9,           // de oude waterlijn op de wand (deel van hL) en de natte strepen
                 // met `rots: true` (Test 101) een echte grot: de achterwand naadloos (achterwand_naad.jpg, de Grok-wand met
-                // de randen in elkaar overgevloeid), een plafond van grotrots met druipstenen (plafond.png, Grok 15d12482,
+                // de randen in elkaar overgevloeid), een plafond van grotrots met druipstenen (plafond.png, Grok 0e847f9d: de rots van cliff.png, zodat het dezelfde wereld blijft,
                 // in reepjes langs een grillig profiel gelegd) en donker behalve rond de fakkels (inhamDonkerNa)
                 rots: { wand: 'design/savanne/grot/achterwand_naad.jpg', plaf: 'design/savanne/grot/plafond.png',
-                        plafH: 1.25, anker: 0.6, reep: 4, golf: 520, golf2: 110, lang: 1100, kort: 380, top: 1150, massa: [30, 25, 20], strepen: 5,
+                        plafH: 1.35, anker: 0.5, reep: 4, golf: 300, golf2: 50, lang: 1300, kort: 500, top: 1000, massa: [52, 45, 38], strepen: 5,
                         mondRand: 0, mond: 420 },   // mond: over zoveel px zakt het plafond naar hR, de opening in de plateauwand; aan de mond blijft zoveel van de kleiwand van het plateau staan
                 donker: { kleur: '62,52,46', schaal: 0.25, fakkelR: 3.0, warm: '255,168,90', warmA: 0.22, warmR: 1.5, mond: 2200 },
                 druppels: 3, druppelT: [7, 13],         // heel af en toe een druppel uit het plafond
@@ -33473,8 +33473,8 @@ function inhamNa(groundY, scale, cx){
 // de Grok-strook met druipstenen, in reepjes van INHAM.rots.reep px, elk op de hoogte van het profiel op zijn plek. De strook
 // gaat heen en terug (gespiegeld herhaald), zodat er nergens een naad is.
 function inhamRotsPlafond(o, groundY, scale, xl, xr, n, X, Y, yOnder){
-  const R = INHAM.rots, img = inhamPlafImg, hs = R.plafH * CHAR_H * scale, ws = hs * img.naturalWidth / img.naturalHeight;
-  const ank = R.anker * hs, nw = img.naturalWidth, nh = img.naturalHeight;
+  const R = INHAM.rots, img = inhamPlafDubbel(), hs = R.plafH * CHAR_H * scale, ws = hs * (img.width / 2) / img.height;
+  const ank = R.anker * hs, nw = img.width, nh = img.height;
   const vr = W / viewZoom() + W;
   ctx.save();
   // de massa boven de lijn
@@ -33504,13 +33504,23 @@ function inhamRotsPlafond(o, groundY, scale, xl, xr, n, X, Y, yOnder){
   const stap = R.reep, a = Math.max(xl, -W), b = Math.min(xr, vr);
   const pH = x => { const f = (x - xl) / (xr - xl) * n, i = Math.max(0, Math.min(n - 1, Math.floor(f))); return Y(i) + (Y(i + 1) - Y(i)) * (f - i); };
   for (let x = a - ((a - xl) % stap); x < b; x += stap){
-    const u = ((x - xl) % (2 * ws) + 2 * ws) % (2 * ws), su = u < ws ? u : 2 * ws - u - stap;
-    const sx = Math.max(0, Math.min(nw - 1, su * nw / ws)), sw = Math.max(1, Math.min(nw - sx, stap * nw / ws));
+    const u = ((x - xl) % (2 * ws) + 2 * ws) % (2 * ws);
+    const sx = Math.max(0, Math.min(nw - 1, u * nw / (2 * ws))), sw = Math.max(1, Math.min(nw - sx, stap * nw / (2 * ws)));
     ctx.drawImage(img, sx, 0, sw, nh, x, pH(x + stap / 2) - ank, stap + 0.6, hs);
   }
   // naar boven toe donkerder: de rots loopt weg in het zwart
   ctx.globalCompositeOperation = 'source-atop';
   ctx.restore();
+}
+// de strook met zijn spiegelbeeld ernaast, een keer gemaakt: zo herhaalt hij zonder naad en is elk reepje de goede kant op
+let inhamPlafDubbelDoek = null;
+function inhamPlafDubbel(){
+  if (inhamPlafDubbelDoek) return inhamPlafDubbelDoek;
+  const img = inhamPlafImg, w = img.naturalWidth, h = img.naturalHeight, c = document.createElement('canvas');
+  c.width = w * 2; c.height = h;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0); g.translate(w * 2, 0); g.scale(-1, 1); g.drawImage(img, 0, 0);
+  return (inhamPlafDubbelDoek = c);
 }
 // druppels: hier en daar valt er water uit het plafond, met een kringetje op de vloer
 function inhamDruppels(o, groundY, scale, n, X, Y){
