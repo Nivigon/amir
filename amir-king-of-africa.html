@@ -33296,9 +33296,9 @@ const INHAM = { src: 'design/savanne/grot/achterwand.jpg', wandH: 1.25, licht: [
                 // de randen in elkaar overgevloeid), een plafond van grotrots met druipstenen (plafond.png, Grok 15d12482,
                 // in reepjes langs een grillig profiel gelegd) en donker behalve rond de fakkels (inhamDonkerNa)
                 rots: { wand: 'design/savanne/grot/achterwand_naad.jpg', plaf: 'design/savanne/grot/plafond.png',
-                        plafH: 1.25, anker: 0.6, reep: 4, golf: 230, golf2: 40, lang: 700, kort: 260, massa: [30, 25, 20], strepen: 5,
-                        mondRand: 0 },      // aan de mond blijft zoveel van de kleiwand van het plateau staan
-                donker: { kleur: '40,33,30', schaal: 0.25, fakkelR: 3.0, warm: '255,168,90', warmA: 0.22, warmR: 1.5, mond: 650 },
+                        plafH: 1.25, anker: 0.6, reep: 4, golf: 520, golf2: 110, lang: 1100, kort: 380, top: 1150, massa: [30, 25, 20], strepen: 5,
+                        mondRand: 0, mond: 420 },   // mond: over zoveel px zakt het plafond naar hR, de opening in de plateauwand; aan de mond blijft zoveel van de kleiwand van het plateau staan
+                donker: { kleur: '62,52,46', schaal: 0.25, fakkelR: 3.0, warm: '255,168,90', warmA: 0.22, warmR: 1.5, mond: 2200 },
                 druppels: 3, druppelT: [7, 13],         // heel af en toe een druppel uit het plafond
                 donkerOpen: 1700 };                   // open: over zoveel van het diepe eind zakt het licht weg  // druppels uit het plafond en hoe vaak (s) per plek
 let inhamImg = null, inhamPlafond = null;
@@ -33333,11 +33333,18 @@ function inhamProfiel(o){
   for (let i = 0; i <= n; i++){
     const k = i / n;                                   // 0 diep (l), 1 open (r)
     let h = o.hL + (o.hR - o.hL) * Math.pow(k, 0.7) - (g1(k) * 26 + g2(k) * 12 + g3(k) * 4);
-    if (o.rots) h = o.hL + (o.hR - o.hL) * k - ((0.5 + 0.5 * rl(k)) * INHAM.rots.golf + rk(k) * INHAM.rots.golf2);
+    // de grot met rots: een lange golf die hoog boven de overkapping uit koepelt en laag weer zakt (alleen beeld: Amir komt
+    // nooit tot de onderkant van de zwever), met daaroverheen kortere bulten
+    if (o.rots){
+      h = INHAM.rots.top - ((0.5 + 0.5 * rl(k)) * INHAM.rots.golf + (0.5 + 0.5 * rk(k)) * INHAM.rots.golf2) - (1 - k) * (o.hR - o.hL);
+      // bij de mond zakt het naar de onderkant van de overkapping: daar is de grot een opening in de wand van het plateau
+      const mk = (o.r - o.l) * (1 - k) / INHAM.rots.mond;
+      if (mk < 1){ const u = mk * mk * (3 - 2 * mk); h = (o.hR + rk(k) * 20) * (1 - u) + h * u; }
+    }
     if (!o.rots) for (const b of brok){ const u = Math.max(0, 1 - Math.abs(k - b.c) / b.w); h -= b.d * Math.pow(u, 1.6); }
     const rondW = INHAM.rondW / Math.max(1, o.r - o.l);
     if (k < rondW && !o.open){ const u = k / rondW; h = h * Math.sqrt(Math.max(0, 1 - (1 - u) * (1 - u))); }
-    p.push(Math.min(o.onder, Math.max(0, h)));
+    p.push(o.rots ? Math.max(0, h) : Math.min(o.onder, Math.max(0, h)));
   }
   inhamPlafond = { o, p };
   return p;
@@ -33471,8 +33478,21 @@ function inhamRotsPlafond(o, groundY, scale, xl, xr, n, X, Y, yOnder){
   const vr = W / viewZoom() + W;
   ctx.save();
   // de massa boven de lijn
+  // het plafond koepelt hoger op dan de onderkant van de zwever: daar komt de wand over de kleilaag van het plateau heen
+  const wimg = inhamWandImg;
+  if (imgReady(wimg)){
+    const th = INHAM.wandH * CHAR_H * scale, tw = th * wimg.naturalWidth / wimg.naturalHeight, yTop = groundY - (R.top + 60) * scale;
+    ctx.save(); ctx.beginPath(); ctx.rect(xl, yTop, xr - xl, yOnder + 4 - yTop); ctx.clip();
+    const x0 = xl + Math.max(0, Math.floor((-W - xl) / tw)) * tw;
+    for (let x = x0; x < Math.min(xr, vr); x += tw)
+      for (let y = groundY - th; y > yTop - th; y -= th) if (y < yOnder + 4) ctx.drawImage(wimg, x, y, tw + 1, th + 1);
+    const f = Math.min(0.6, INHAM.donkerOpen / Math.max(1, o.r - o.l)), gl = ctx.createLinearGradient(xl, 0, xr, 0);
+    gl.addColorStop(0, 'rgba(4,3,2,0.98)'); gl.addColorStop(f * 0.55, 'rgba(6,4,3,0.85)'); gl.addColorStop(f, 'rgba(8,5,4,0.5)'); gl.addColorStop(1, 'rgba(8,5,4,0.05)');
+    ctx.fillStyle = gl; ctx.fillRect(xl, yTop, xr - xl, yOnder + 4 - yTop);
+    ctx.restore();
+  }
   // de rots boven de grot: tot boven uit beeld, ook over de kleilaag van het plateau, behalve een rand aan de mond
-  const massa = new Path2D(), yHoog = yOnder - 3 * CHAR_H * scale, mr = R.mondRand * scale;
+  const massa = new Path2D(), yHoog = groundY - (R.top + 900) * scale, mr = R.mondRand * scale;
   massa.moveTo(xl, yHoog); massa.lineTo(xr - mr, yHoog); massa.lineTo(xr - mr * 0.4, yOnder - 30);
   for (let i = n; i >= 0; i--) massa.lineTo(X(i), Y(i) - ank + 6);
   massa.closePath();
