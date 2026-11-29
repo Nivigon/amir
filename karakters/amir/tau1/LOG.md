@@ -168,3 +168,10 @@ Video 26cd781c-8b93-4a56-a435-ee326fd58f11 met twee uploads (begin en eind, `tau
 stok op de grond) klopt en staat vanaf videoframe ~60 stil, maar het BEGIN volgt sleutel_00 niet (andere uitvalspas, stokken
 anders). Les: met twee uploads in /imagine behandelt Grok ze niet betrouwbaar als begin- en eindframe.
 `rapport/sluipen_video3_contact.png`.
+Ronde 4 (Tom: "maak"): twee video's met elk een enkel startbeeld.
+- A 714b0117-219f-4171-b43f-56bde014ba06 (start sleutel_00, `tau_sluip_A`): goed. Begint exact op sleutel_00, stap, zakt
+  in een lage brede hurk, hand met stok op de grond (videoframe ~64), houdt dat vast. Bovenlijf beweegt mee.
+- B 42af02d8-c623-43e4-8b85-a96c51e95d5b (start = laatste beeld van A, `tau_sluip_B`): mislukt. Hij heft de stok hoog
+  achter zich (slaghouding) en valt naar voren uit, loopt links uit beeld. Les: "lifts the stick" en "lunge forward" leest
+  Grok als een aanval; voor het opstaan rustiger woorden ("picks the stick up and stands up a little, slowly").
+`rapport/videoAB_contact.png`.
