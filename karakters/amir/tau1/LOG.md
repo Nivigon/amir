@@ -202,3 +202,7 @@ derde, lege hand reikt naar de grond, bij bijna elke pas. Oorzaak: de prompt gaf
 om de grond te raken en zette de andere vuist vast; Grok gaf de grondtaak aan een nieuwe arm. Les (staat al in de skill bij
 "tweede wapen"): een hand met een voorwerp krijgt geen losse taak; zeg dat de vuist mét stok zakt tot het uiteinde van de
 stok de grond tikt, en tel de armen ("he has exactly two arms, each fist always holds one stick").
+17:30: ronde 9 (`tau_sluip_twee`, "exactly TWO arms ... each fist always holds a stick", de onderste vuist met stok tikt
+de grond). Grok gaf twee versies ter keuze: A 2d3bc2ad-8906-4a70-a574-8620ed2e3b54 (links), B
+870e18d1-1148-496c-8604-c61b5e5d3d07 (rechts). Allebei reizen in een vast tempo; op deze maat geen derde arm te zien.
+B lijkt het dichtst bij het startbeeld. `rapport/video_twee_AB.jpg`. Wacht op de mp4's.
