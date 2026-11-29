@@ -44,7 +44,10 @@ def fit(K, o):
     mk = mk & ~((r > 110) & (g > 85) & (r > b + 30) & (g > b + 12))
     mo = mo & ~((o[..., 0] > 110) & (o[..., 1] > 85) & (o[..., 0] > o[..., 2] + 30) & (o[..., 1] > o[..., 2] + 12))
     yo, xo = np.where(mo); yk, xk = np.where(mk)
-    s0 = (yo.max() - yo.min()) / (yk.max() - yk.min())
+    # beginschaal uit de bekende opschaling: origineel (alfa-bbox) -> 820 px hoog op 1650x1100 -> Grok 1728x1152
+    ya = np.where(o[..., 3].any(1) if o[..., 3].ndim == 2 else o[..., 3] > 128)[0]
+    hoog = np.where((o[..., 3] > 128).any(1))[0]
+    s0 = (hoog.max() - hoog.min() + 1) / (820 * 1728 / 1650)
     mo_o = onder(mo)
     best = None
     def probeer(S, tx, ty):

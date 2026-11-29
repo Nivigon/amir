@@ -268,3 +268,12 @@ zo exact dezelfde vachtkleur. Volgorde nu: aankleed -> onder -> kleur. Hoeveelhe
 - Anker nu `bron/sluipen_skin/anker_00R.png` (Grok 9a1068a4). Frame 11: Grok 0ddd0d07-a115-4f54-b448-33853a78d686,
   prompt `tau_sluip_prompt_rug_hand`. IoU onderlijf 0,777 (vacht uitgesloten van de fit).
 - Grok-tegoed vandaag: 7 beeldgeneraties.
+
+## 29-11 23:40: productie met de mantel (Tom 23:11: "ja doe maar"; het is een mantel, geen strook; achterkant mag vloeiend meebewegen)
+- Nieuw anker frame 0: Grok 29cd6736 (mantel over de hele rug, geen blote huid tussen kap en vacht).
+- Anker als heel figuur meegeven liet Grok de pose van het anker kopieren (frame 1 IoU 0,55). Oplossing:
+  `bron/sluipen_skin/anker_kostuum.png` = alleen kap, gezicht en mantel uitgeknipt; prompt "POSE ONLY from the FIRST image,
+  THIRD image shows ONLY the costume pieces". Werkt (IoU 0,77-0,85).
+- `tools/tau1/sluip_pijp.py nr post t1..t6`: stitch -> aankleed -> onder -> kleur; tegels BIJ NAAM (op tijd sorteren gaf
+  door elkaar gelegde tegels). Posts in `bron/sluipen_skin/posts_mantel.json`.
+- Frames 0-11 af. Frame 10 lage IoU (0,58, Grok maakte hem wat langer) maar na het terugzetten van het onderlijf goed.
