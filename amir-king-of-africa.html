@@ -7857,7 +7857,7 @@ const TEST_101 = {
   // komt bij de paal weer uit de wand (grot: true)
   takel: { x: -4150, px: -4635, breed: 320, laag: 17.5, hoog: 1200, stappen: 6, beginLaag: true, lift: true,
            stam: true, stamZij: -1, touwBalk: true,
-           wielen: [ {x: -5000, absH: 1200}, {x: -7210, absH: -545, s: 3.4, grot: true, bak: 720, water: 0.45, hendel: -6760, eiland: {r: -6620, l: -6800}} ] },
+           wielen: [ {x: -5000, absH: 1200}, {x: -6800, absH: -545, s: 3.4, grot: true, bak: 310, water: 0.45, hendel: -6740, eiland: {r: -6620, l: -6800}} ] },
   wateren: [ {k: 'rivier', x: -3000, w: 1100, stil: true, kron: 0.25, valKort: 0.35, diep: 1} ],
   dierkooien: [ {x: -5550, maat: 'hoog', doek: 'over'} ],
   tonnen: [ {x: -4980}, {x: -5060} ],
@@ -14519,13 +14519,15 @@ const TAKEL = {
   wielN: 24,                 // 24 frames is een volledige omwenteling (15 graden per frame)
   grotUit: 150,              // het wiel in de inham: zoveel boven de onderkant van de overkapping komt zijn touw uit de wand
   putWater: 0.1,             // de put onder het grotwiel: zo ver onder de vloer staat het water, in Amir
-  grotLicht: 0.5,
+  grotLicht: 0.8,            // zo licht is het grotwiel (het staat achterin, buiten het fakkellicht)
   grotSrc: 'design/savanne/takel/waterrad.png',
   grotRad: 0.86,             // de doorsnede van het waterrad als deel van de wielhoogte (wielH * s)
-  grotDraai: 0.35,
+  grotDraai: 0.35,           // het grote rad draait trager dan het takelwiel (deel van de wielhoek)
   grotTrommel: 0.075,        // de straal van de trommel op de as, als deel van de doorsnede van het rad
-  grotOog: 340,              // het oog in het plafond waar het touw heen loopt: zoveel rechts van de as (wereld)
-  hendel: { h: 0.62, w: 0.1, hoek: 0.6, v: 5 },   // de hendel bij het grotwiel: hoogte en dikte in Amir, uitslag (rad) en snelheid           // het grote rad draait trager dan het takelwiel (deel van de wielhoek)            // zo licht is het grotwiel (het staat achterin, buiten het fakkellicht)
+  grotOog: 340,              // het gat in het plafond waar het touw heen loopt: zoveel rechts van de as (wereld)
+  grotTouw: 0.55,            // het touw van het grotwiel is zo donker
+  grotIn: 4,                 // en eindigt zoveel (sprite-eenheden) in de klei van het plafond, bij een donker gat
+  hendel: { h: 0.62, w: 0.1, hoek: 0.6, v: 5 },   // de hendel bij het grotwiel: hoogte en dikte in Amir, uitslag (rad) en snelheid
   putDiep: 4,                // en zo diep loopt de put door (onder in beeld zwart)
   wielH: 0.95,               // wielhoogte als deel van CHAR_H
   breed: 320,                // standaard plateaubreedte in wereld-px (9-slice: alleen het midden rekt mee)
@@ -14758,10 +14760,12 @@ function takelHendelTeken(t, rad, rwx, rR, groundY, scale, cx){
   if (t.hendelA == null) t.hendelA = doel;
   t.hendelA += (doel - t.hendelA) * Math.min(1, H.v / 60);
   const voetY = groundY - hh * 0.22;
-  // de rembalk naar de rand van het rad
-  ctx.fillStyle = '#2a1c12'; ctx.fillRect(rwx + rR * 0.82, voetY - bw * 0.35, hx - (rwx + rR * 0.82), bw * 0.7);
-  ctx.fillStyle = '#4a3220'; ctx.fillRect(rwx + rR * 0.82, voetY - bw * 0.35, hx - (rwx + rR * 0.82), bw * 0.18);
-  ctx.fillStyle = '#1b1410'; ctx.fillRect(rwx + rR * 0.78, voetY - bw * 0.9, bw * 0.5, bw * 1.8);   // het remblok tegen het rad
+  // de rembalk naar de rand van het rad, als de hendel ernaast staat (staat hij ervoor, dan zit de rem erachter)
+  if (hx > rwx + rR * 0.9){
+    ctx.fillStyle = '#2a1c12'; ctx.fillRect(rwx + rR * 0.82, voetY - bw * 0.35, hx - (rwx + rR * 0.82), bw * 0.7);
+    ctx.fillStyle = '#4a3220'; ctx.fillRect(rwx + rR * 0.82, voetY - bw * 0.35, hx - (rwx + rR * 0.82), bw * 0.18);
+    ctx.fillStyle = '#1b1410'; ctx.fillRect(rwx + rR * 0.78, voetY - bw * 0.9, bw * 0.5, bw * 1.8);   // het remblok tegen het rad
+  }
   // de voet
   ctx.fillStyle = '#33231a'; ctx.beginPath(); ctx.moveTo(hx - bw * 1.6, groundY + 2); ctx.lineTo(hx - bw * 0.9, voetY - bw * 0.6);
   ctx.lineTo(hx + bw * 0.9, voetY - bw * 0.6); ctx.lineTo(hx + bw * 1.6, groundY + 2); ctx.closePath(); ctx.fill();
@@ -15232,9 +15236,12 @@ function takelTekenEen(t, groundY, scale, cx){
       // het touw loopt van de bovenkant van de trommel schuin naar een oog in het plafond, zodat je ziet dat het rad het
       // opwindt (en niet aan het touw hangt); bij de paal komt het weer uit de wand
       const tr = wielH * (rad.s || 1) * TAKEL.grotRad * TAKEL.grotTrommel, ox = rad.x + TAKEL.grotOog, oY = groundY - inhamPlafondH(o, ox) * scale + 6;
-      takelTouw(rwx + tr * 0.3, hubY - tr, cx + (ox - world), oY, touwW, -fase);
+      ctx.filter = 'brightness(' + TAKEL.grotTouw + ')';   // het touw in de grot: donkerder, het loopt het plafond in
+      takelTouw(rwx + tr * 0.3, hubY - tr, cx + (ox - world), oY - TAKEL.grotIn * scale, touwW, -fase);
       takelTouw(cx + (o.r - world), uY, cx + (stamMidW(t) - world), uY, touwW, -fase);
-      takelOog(cx + (ox - world), oY - 2, wielH); takelOog(cx + (o.r - world) - 3, uY, wielH);
+      ctx.filter = 'none';
+      ctx.fillStyle = 'rgba(12,7,4,0.85)'; ctx.beginPath(); ctx.ellipse(cx + (ox - world), oY - 2, touwW * 1.6, touwW * 0.7, 0, 0, Math.PI * 2); ctx.fill();   // het gat in de klei
+      takelOog(cx + (o.r - world) - 3, uY, wielH);
       continue;
     }
     if (t.touwBalk && t.stam){                      // het drijftouw loopt kort en recht naar een scharniertje op de paal
