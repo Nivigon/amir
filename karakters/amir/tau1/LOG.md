@@ -261,3 +261,10 @@ zo exact dezelfde vachtkleur. Volgorde nu: aankleed -> onder -> kleur. Hoeveelhe
   Kaptop zat boven de tegels: `sluip_stitch.py` neemt nu optioneel twee stroken van 75 px erboven mee.
 - `sluip_aankleed.py`: vacht en kap tellen niet meer mee bij de IoU-fit (de lange achtervacht trok de pas scheef).
 - Wacht op Tom voor frame 11 met dit anker. Grok-tegoed vandaag: 6 beeldgeneraties.
+
+## 29-11 23:15: frame 11 met het achtervacht-anker
+- Tom: achterkant goed. Wil eventueel het ontwerp ook zo aanpassen, en hoopt dat de lange achtervacht in sommige
+  animaties meezwaait en meedraait.
+- Anker nu `bron/sluipen_skin/anker_00R.png` (Grok 9a1068a4). Frame 11: Grok 0ddd0d07-a115-4f54-b448-33853a78d686,
+  prompt `tau_sluip_prompt_rug_hand`. IoU onderlijf 0,777 (vacht uitgesloten van de fit).
+- Grok-tegoed vandaag: 7 beeldgeneraties.
