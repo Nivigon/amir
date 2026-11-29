@@ -14,6 +14,9 @@ import scipy.ndimage as nd
 from skimage.transform import rotate, warp, AffineTransform
 sys.path.insert(0, '/home/claude/amir/tools/tau1')
 import tau, raster
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kopbewerk as kb
+from matplotlib.colors import rgb_to_hsv
 
 W = '/home/claude/werk/'
 SET = sys.argv[1] if len(sys.argv) > 1 else 'sluipen'
@@ -107,8 +110,23 @@ def plaats(L, M, shape):
     return rgb, a[..., 0]
 
 
+def oogwit(o, x, y, R):
+    h = rgb_to_hsv(o[..., :3] / 255.)
+    ys, xs = np.mgrid[0:o.shape[0], 0:o.shape[1]]
+    return int((((xs - x) ** 2 + (ys - y) ** 2 < R * R) & (h[..., 2] > 0.6) & (h[..., 1] < 0.35) & (o[..., 3] > 200)).sum())
+
+
+DIEP = float(os.environ.get('DIEP', '0'))   # 0 = bron zoals hij is, anders de sterkte van de diepere schaduw (0,85)
+
+
 def main():
     L = laag_ontwerp()
+    if DIEP: L[..., :3] = kb.schaduw(L[..., :3], L[..., 3], BRON, DIEP)
+    lagen = {1.0: L}
+    if BRON in kb.OGEN:
+        for f in (0.5, 0.0):
+            Lf = L.copy(); Lf[..., :3] = kb.knipper(L[..., :3], BRON, f); lagen[f] = Lf
+    oog0 = IJK[(SET, REF, BRON)][0]; wit0 = max(1, oogwit(o_r, oog0[0], oog0[1], 7))
     s = gelijkvormig(ONTW, np.array(IJK[(SET, REF, BRON)]))
     M0 = s.params
     print('schaal %.3f draai %.1f' % (s.scale, np.degrees(s.rotation)))
@@ -120,12 +138,15 @@ def main():
         # rotate(img, r) in skimage draait tegen de klok in (beeld): punten draaien met -r om C
         th = np.radians(-r); c, si = np.cos(th), np.sin(th)
         T = np.array([[1, 0, C[0] + dx], [0, 1, C[1] + dy], [0, 0, 1]]) @ np.array([[c, -si, 0], [si, c, 0], [0, 0, 1]]) @ np.array([[1, 0, -C[0]], [0, 1, -C[1]], [0, 0, 1]])
-        rgb, a = plaats(L, T @ M0, o.shape)
+        p = T @ np.array([oog0[0], oog0[1], 1.0])
+        f = oogwit(o, p[0], p[1], 7) / wit0
+        f = 1.0 if f >= 0.7 or BRON not in kb.OGEN else (0.5 if f >= 0.3 else 0.0)
+        rgb, a = plaats(lagen[f], T @ M0, o.shape)
         out = o.astype(float)
         out[..., :3] = out[..., :3] * (1 - a[..., None]) + rgb * a[..., None]
         out[..., 3] = np.maximum(out[..., 3], a * 255)
         out = tau.met_stokken(SET, k, out.clip(0, 255).astype(np.uint8))
-        Image.fromarray(out).save(OUT + '/%s_%02d.png' % (SET, k)); res[k] = (round(v, 3), r, dx, dy)
+        Image.fromarray(out).save(OUT + '/%s_%02d.png' % (SET, k)); res[k] = (round(v, 3), r, dx, dy, f)
     print(res)
 
 

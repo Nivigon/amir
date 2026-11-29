@@ -130,3 +130,7 @@ Tom: de profielkop leest 2D, je ziet maar een oog (sluipen staat in driekwart). 
 (post d2fe7961-2ce1-4fc2-8152-78bacaf2c860, prompt `tau_34`): zelfde beeld, alleen het gezicht driekwart met twee amber
 ogen. Bron `bron/ontwerp34_kop_hr.png`, ijkpunten oog, ver oog, neus, mond, kin (`BRON=driekwart`). Proef:
 `rapport/sluipen_driekwart.gif` en `_kop.gif`. De schaduw over de ogen is lichter dan in het ontwerp.
+Tom: driekwart "veel beter". Erbij: knipperen en een diepere schaduw (`tools/tau1/kopbewerk.py`, op de bronkop in hoge
+resolutie). Knipperen volgt het origineel: wit in het nabije oog geteld op de plek van het oog per frame (dicht 10-14,
+half 15). Diepere schaduw (`DIEP=0.85`): het gezicht boven een lijn net onder de ogen naar de ontwerpschaduw (24,14,12),
+ogen (amber, wit) en kapvoering blijven. Proef: `rapport/sluipen_diep.gif` en `_kop.gif` (driekwart en dieper naast elkaar).
