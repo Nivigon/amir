@@ -161,3 +161,10 @@ vacht over het midden van de rug. Video 5ee25020-6df7-43c3-aec9-9d8b2c041a72 (`t
 24 echte beelden per seconde. Lus 50 t/m 70 (21 beelden, verschil 0,03). Bakken met `tools/tau1/video_bak2.py`: randkleur
 uit de dichtstbijzijnde binnenpixel (geen roze rand meer), alleen de grootste vlek, schaal 0,651, IoU 0,88 op frame 0.
 Frames `stokken/sluipen_video2/`. Proef `rapport/sluipen_v2.gif`, `rapport/sluipen_v2_ingame.mp4`.
+Tom 11:09: bovenlijf staat stil, de hand gaat niet naar de grond (zoals in het origineel frame 11-12 en 25-26). Oorzaak:
+mijn prompt hield beide handen vast "exactly as now". Ronde 3: sluipen_12 aangekleed (b4d36994-0ed0-48e8-8c2c-2a46c5866f61,
+`tau_sluip_k12`), beide sleutelbeelden op een gedeeld canvas (`tools/tau1/sleutel.py`, `bron/sleutel_00.png`, `_12.png`).
+Video 26cd781c-8b93-4a56-a435-ee326fd58f11 met twee uploads (begin en eind, `tau_sluip_a`): het eindbeeld (hurk, hand met
+stok op de grond) klopt en staat vanaf videoframe ~60 stil, maar het BEGIN volgt sleutel_00 niet (andere uitvalspas, stokken
+anders). Les: met twee uploads in /imagine behandelt Grok ze niet betrouwbaar als begin- en eindframe.
+`rapport/sluipen_video3_contact.png`.
