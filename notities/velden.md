@@ -63,6 +63,30 @@ een takelwiel met een hangend plateau: `{x, px, breed, laag, hoog, stappen, begi
 Met `touwBalk: true` (naast `stam`) lopen de drijftouwen van de wielen niet naar boven uit beeld maar kort en recht naar
 een scharniertje op de paal (Test 101).
 
+Een wiel in `wielen` kan `s` hebben (de grootte, 1 is `TAKEL.wielH`; de raakschijf groeit mee) en `grot: true`: dan staat
+het in de inham (`inham`) en loopt zijn drijftouw recht omhoog het kleiplafond in, met een ijzeren oog, en komt het bij de
+paal weer uit de wand, `TAKEL.grotUit` boven de onderkant van de overkapping. Een `absH` onder de grondlijn laat het wiel
+zakken: wat onder de grond zit tekent niet, behalve in de put. Met `bak` (naast `grot`) ligt er een diepe put met water
+in de vloer, van het diepe eind van de inham tot `bak` rechts van het wiel: het water staat `TAKEL.putWater` onder de vloer
+en de put loopt `TAKEL.putDiep` diep door; het wiel staat er half in (`takelPut`, `takelPutAchter`, `takelPutVoor`, alleen
+beeld). Zet er een onzichtbare zwever (`look: 'geen'`, `onder: 0`) op de rand van de put, dan loop je het water niet in en raak
+je het alleen (Test 101).
+Het water van een put kan per wiel (`water`, Amir onder de vloer, zonder dit veld `TAKEL.putWater`); het water is donker,
+je ziet het rad er niet doorheen. Het grotwiel tekent met `TAKEL.grotLicht` (donkerder, buiten het fakkellicht). Een inham met
+`open: true` buigt aan het diepe eind niet rond naar de vloer: het licht zakt over de laatste `INHAM.donkerOpen` weg in het
+zwart, zodat de grot verder lijkt te gaan (Test 101, het grote rad in de put aan het eind van de grot).
+Het grotwiel tekent niet de takelframes maar het massieve waterrad uit Grok (`design/savanne/takel/waterrad.png`, bron
+`bron/waterrad_bron.jpg`, Grok 036fba5b: ijzeren banden, schoepen, een kettingtrommel), een plaat die om zijn as draait
+(`TAKEL.grotSrc`, doorsnede `TAKEL.grotRad` van `wielH * s`, trager dan het takelwiel met `TAKEL.grotDraai`), lui geladen in
+`takelGrotRad`. Het rad is de vrachtlift van de smokkelaars: zijn touw loopt van de bovenkant van de trommel schuin naar
+een oog in het plafond (`TAKEL.grotTrommel`, `TAKEL.grotOog`), zodat je ziet dat het opwindt. Met `hendel` (een x op de vloer)
+raak je niet het rad maar een hendel die de rem lost of zet (`takelHendelTeken`, `TAKEL.hendel`, nog in code getekend), met
+een rembalk naar het rad; met `eiland: {r, l}` staat die hendel op een eilandje van klei in de put, met een houten bruggetje
+vanaf de rand (`takelEilandTeken`): het eiland is de gewone vloer (de put laat dat stuk open), het bruggetje is een plaat uit Grok
+(`design/savanne/takel/brug.png`, Grok 059a7a5d), gemaakt als edit van een ingame schermafdruk van het gat, zodat hij precies
+tussen de randen past; `TAKEL.brug` zegt hoe breed het gat in de plaat is, zodat hij meeschaalt. Hij tekent voor het water, dus de
+palen staan erin. Zet de onzichtbare muur dan aan de linkerkant van het eiland (Test 101).
+
 ## veld `inham`
 
 een uitgeholde gang onder een zwever, in zijaanzicht zonder perspectief: `{r, l, hR, hL, onder, gat, seed}`. `r` is de
@@ -71,7 +95,9 @@ gang de vlakke grotachterwand van De Holle Berg (`design/savanne/grot/achterwand
 eind bijna zwart, met daar een klein donker gat (`gat` vanaf `l`). Onder de zwever hangt een grillig plafond van klei
 (de ondervloer van de kleigrond, donker) dat van `hR` naar `hL` zakt, met bulten en hangende brokken uit `seed`, een
 donkere naad naar de rots, schaduw op de wand en worteltjes. Het is decor: de botsing is de zwever, dus zet daar dezelfde
-`onder` en houd `hL` boven een Amir. `inhamAchter` tekent voor de terrassen, `inhamNa` erna. Proefstuk Test 101.
+`onder` en houd `hL` boven een Amir. `inhamAchter` tekent voor de terrassen, `inhamNa` erna. Vroeger stond de gang onder water: op de wand een lichte
+waterlijn (`INHAM.waterlijn`, deel van `hL`) met daaronder wat donkerder, natte strepen van het plafond (`INHAM.strepen`) en
+druppels die uit het plafond vallen met een kringetje op de vloer (`INHAM.druppels`, `INHAM.druppelT`). Proefstuk Test 101.
 
 ## veld `maskers`
 
