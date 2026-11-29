@@ -7857,7 +7857,7 @@ const TEST_101 = {
   // komt bij de paal weer uit de wand (grot: true)
   takel: { x: -4150, px: -4635, breed: 320, laag: 17.5, hoog: 1200, stappen: 6, beginLaag: true, lift: true,
            stam: true, stamZij: -1, touwBalk: true,
-           wielen: [ {x: -5000, absH: 1200}, {x: -6800, absH: -600, s: 3.4, grot: true, bak: 310, water: 0.22, hendel: -6740, eiland: {r: -6620, l: -6800}} ] },
+           wielen: [ {x: -5000, absH: 1200}, {x: -6800, absH: -600, s: 3.4, grot: true, bak: 310, water: 0.36, hendel: -6740, eiland: {r: -6620, l: -6800}} ] },
   wateren: [ {k: 'rivier', x: -3000, w: 1100, stil: true, kron: 0.25, valKort: 0.35, diep: 1} ],
   dierkooien: [ {x: -5550, maat: 'hoog', doek: 'over'} ],
   tonnen: [ {x: -4980}, {x: -5060} ],
@@ -14526,7 +14526,8 @@ const TAKEL = {
   grotTrommel: 0.075,        // de straal van de trommel op de as, als deel van de doorsnede van het rad
   grotOog: 340,              // het gat in het plafond waar het touw heen loopt: zoveel rechts van de as (wereld)
   grotTouw: 0.55,            // het touw van het grotwiel is zo donker
-  grotTouwDik: 1.35,         // en zo dik (twee naast elkaar)
+  grotTouwDik: 1.35,
+  brugLicht: 0.7,            // het bruggetje naar het eilandje (een stuk galerij van de stad) is in de grot zo licht         // en zo dik (twee naast elkaar)
   grotIn: 4,                 // en eindigt zoveel (sprite-eenheden) in de klei van het plafond, bij een donker gat
   hendel: { h: 0.62, w: 0.1, hoek: 0.6, v: 5 },   // de hendel bij het grotwiel: hoogte en dikte in Amir, uitslag (rad) en snelheid
   putDiep: 4,                // en zo diep loopt de put door (onder in beeld zwart)
@@ -14720,6 +14721,7 @@ function takelKetting(x0, y0, x1, y1, w, fase){
   }
   ctx.restore();
 }
+function takelEilandIn(lv){ const t = lv && lv.takel; return !!(t && Array.isArray(t.wielen) && t.wielen.some(w => w.eiland)); }
 // een eilandje in de put (wiel met `eiland: {r, l}`): een stuk kleivloer dat uit het water omhoog komt, met een houten
 // bruggetje van de rand van de put (put.x1) ernaartoe. Alleen beeld: de vloer loopt daar gewoon door, de onzichtbare
 // muur staat aan de linkerkant van het eiland
@@ -14751,9 +14753,14 @@ function takelEilandTeken(rad, p, groundY, scale, cx){
   ctx.fillStyle = 'rgba(14,27,32,0.55)'; ctx.fillRect(xl - A * 0.08, p.wy, xr - xl + A * 0.16, p.bodem - p.wy);
   ctx.strokeStyle = 'rgba(190,225,230,0.4)'; ctx.lineWidth = Math.max(1, scale * 2);
   ctx.beginPath(); ctx.moveTo(xl - A * 0.08, p.wy); ctx.lineTo(xr + A * 0.08, p.wy); ctx.stroke();
-  // het bruggetje: planken met twee palen in het water
+  // het bruggetje: een stuk galerij van de stad (net als de brug over de rivier in Ishmul), iets donkerder in de grot;
+  // zonder de stadsplaten de planken met twee palen
   const bl = xr, br = p.x1, dik = A * 0.07;
-  if (br > bl){
+  if (br > bl && stadImgs && stadKlaar('galerij')){
+    ctx.save(); ctx.filter = 'sepia(0.45) brightness(' + TAKEL.brugLicht + ')';   // omgekleurd: warmer bruin, zoals het hout in de grot
+    stadStrook(e.r, rad.x + rad.bak, 0, groundY, scale, cx);
+    ctx.restore();
+  } else if (br > bl){
     for (const px of [bl + (br - bl) * 0.3, bl + (br - bl) * 0.75]){
       ctx.fillStyle = '#21160f'; ctx.fillRect(px - A * 0.03, groundY, A * 0.06, p.wy - groundY + A * 0.4);
     }
@@ -35633,7 +35640,7 @@ function stadLeesBasis(o){
            pleinpoorten: (o.pleinpoorten || []).map(q => ({ x: n(q.x), f: q.f ? 1 : 0, hek: q.hek === 'open' || q.hek === 'dicht' ? q.hek : null, ...(q.uit ? { uit: true } : {}), ...(q.einde ? { einde: true } : {}) })) };
 }
 function stadLaadLevel(lv){ if (lv && lv.stad) volkLaad(lv.stad);
-  if (lv && (lv.stad || brugIn(lv) || (lv.terraces || []).some(t => t.look === 'leem' || t.look === 'straat') || (lv.zwevers || []).some(z => z.look === 'hout') || (lv.grondSoort || []).some(g => g.soort === 'straat' || g.soort === 'plein'))) stadLaad();
+  if (lv && (lv.stad || brugIn(lv) || takelEilandIn(lv) || (lv.terraces || []).some(t => t.look === 'leem' || t.look === 'straat') || (lv.zwevers || []).some(z => z.look === 'hout') || (lv.grondSoort || []).some(g => g.soort === 'straat' || g.soort === 'plein'))) stadLaad();
   if (lv && lv.stad) stadSoortLaad(lv.stad); }
 // bronpixels van de grote set naar het plaatje dat er echt is (klein/ is de helft)
 const stadQ = (im, v) => v / (im._bron || 1);
