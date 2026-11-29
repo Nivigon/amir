@@ -189,3 +189,9 @@ downloadt de mp4 uit Grok en zet hem in de chat, dan alles met ffmpeg. `rapport/
 ~8x te traag: met vaste voeten wordt de hele video ~9 spelbeelden. Het origineel zet passen van ~1,5x zijn eigen hoogte
 (planted voet 20 px x 14 beelden = 280 spelpx, figuur 185 px). Les: een loopvideo moet passen hebben die bij de
 spelsnelheid passen; noem de paslengte ten opzichte van zijn lichaam in de prompt.
+12:30: ronde 7, video ae4418f9-f10e-408d-b3d8-f5c7f27a3772 (`tau_sluip_lang`, start `bron/sluipen_start_lange_pas.png`,
+figuur 342 px rechts). Mislukt: hij gaat in spagaat (benen absurd lang). Oorzaak: ik vroeg per pas "anderhalf keer zijn
+hoogte". Herrekend op het origineel (`stokken/bron/lijf`): een cyclus is 14 beelden met twee passen van 7 beelden, een pas
+is ~140 spelpx = ~0,75x zijn hoogte, een voet staat ~6-7 beelden en schuift dan ~140 px. Les: nooit een paslengte groter dan
+zijn hoogte vragen, Grok rekt de benen. Liever: "steady continuous pace, no pauses, each step a little shorter than his own
+height". `rapport/video_splits.jpg`.
