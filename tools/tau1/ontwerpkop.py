@@ -22,15 +22,23 @@ OUT = sys.argv[3] if len(sys.argv) > 3 else W + 'uit_ontwerpkop'
 SS = 4  # supersampling
 
 # ijkpunten in ontwerp_kop_hr.png (zoom van de Grok-post, 1,25 x natuurlijke maat)
-ONTW = np.array([[176.2, 234.4], [128.1, 278.1], [156.0, 305.0], [193.8, 340.6]])  # oog, neus, mond, kin
+BRONNEN = {
+    # profiel (het ontwerp zelf): oog, neus, mond (linkerhoek), kin
+    'profiel': ('ontwerp_kop_hr.png', [[176.2, 234.4], [128.1, 278.1], [156.0, 305.0], [193.8, 340.6]]),
+    # driekwart (Grok d2fe7961, het ontwerp met twee ogen): oog, ver oog, neus, mond (midden), kin
+    'driekwart': ('ontwerp34_kop_hr.png', [[198.75, 226.25], [152.5, 236.25], [151.25, 267.5], [182.5, 297.5], [195.0, 332.5]]),
+}
+BRON = os.environ.get('BRON', 'profiel')
+ONTW = np.array(BRONNEN[BRON][1])
 # dezelfde punten in het referentieframe (spelcanvas)
-IJK = {('sluipen', 0): np.array([[241.8, 236.3], [229.5, 246.0], [235.0, 253.0], [242.0, 263.0]])}
+IJK = {('sluipen', 0, 'profiel'): [[241.8, 236.3], [229.5, 246.0], [235.0, 253.0], [242.0, 263.0]],
+       ('sluipen', 0, 'driekwart'): [[241.8, 236.3], [230.0, 238.8], [229.5, 246.0], [237.0, 253.5], [242.0, 263.0]]}
 POLY = [(60, 140), (130, 40), (240, 20), (330, 40), (380, 120), (405, 215), (330, 260), (290, 330),
         (250, 375), (205, 395), (150, 370), (110, 320), (60, 200)]
 
 
 def laag_ontwerp():
-    im = np.asarray(Image.open(os.path.join(tau.A, 'tau1/bron/ontwerp_kop_hr.png')).convert('RGB')).astype(float)
+    im = np.asarray(Image.open(os.path.join(tau.A, 'tau1/bron/', BRONNEN[BRON][0])).convert('RGB')).astype(float)
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     mag = (np.minimum(r, b) - g) / np.maximum(1, np.maximum(r, b))  # magenta-verhouding
     vg = np.clip((0.55 - mag) / 0.35, 0, 1)                          # 1 = figuur
@@ -101,7 +109,7 @@ def plaats(L, M, shape):
 
 def main():
     L = laag_ontwerp()
-    s = gelijkvormig(ONTW, IJK[(SET, REF)])
+    s = gelijkvormig(ONTW, np.array(IJK[(SET, REF, BRON)]))
     M0 = s.params
     print('schaal %.3f draai %.1f' % (s.scale, np.degrees(s.rotation)))
     os.makedirs(OUT, exist_ok=True); res = {}

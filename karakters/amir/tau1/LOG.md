@@ -126,3 +126,7 @@ neus, mond en kin in het ontwerp en in sluipen_00 geven een gelijkvormigheid (sc
 daar de draaiing en verschuiving van het kale hoofd bij (IoU 0,95 tot 0,98). Pas na het plaatsen verkleind (4x
 supersampling). Script `tools/tau1/ontwerpkop.py`. Proef: `rapport/sluipen_ontwerpkop.gif` en `_kop.gif`.
 Les: op spelmaat is het oog van het ontwerp zelf ook maar 5 a 6 px; vergelijk altijd met het ontwerp op spelmaat.
+Tom: de profielkop leest 2D, je ziet maar een oog (sluipen staat in driekwart). Een Grok-bewerking op het ontwerp
+(post d2fe7961-2ce1-4fc2-8152-78bacaf2c860, prompt `tau_34`): zelfde beeld, alleen het gezicht driekwart met twee amber
+ogen. Bron `bron/ontwerp34_kop_hr.png`, ijkpunten oog, ver oog, neus, mond, kin (`BRON=driekwart`). Proef:
+`rapport/sluipen_driekwart.gif` en `_kop.gif`. De schaduw over de ogen is lichter dan in het ontwerp.
