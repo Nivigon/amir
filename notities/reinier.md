@@ -61,6 +61,15 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
   `draaiDisp`) en kiest hij de klaarstand van die clip (`uitR`, `draaiR`).
 - Het ontwerp en hoe de clips gemaakt zijn: het projectdocument `bijlveteraan_ontwerp.md`.
 
+## Eén maat (29-11-2026)
+
+De sets kwamen uit verschillende Grok-clips en verschilden in grootte: de tell-houdingen (stop, schijnkap, draaizwaai,
+het begin van de uitvalskap) waren zo'n 0,88 van de klaarstand (geraakt, dood, ruk, loop, ren). Gemeten op de sandalen
+(template uit `h13`, schaal en hoek gezocht). Alles staat nu op de maat van de klaarstand: stop, feint en draai x1,13,
+de uitvalskap u0 tot u4 x1,11 en tijdens de uithaal (u5 tot u10) geleidelijk naar x1,0. De posities van de draaizwaai
+in de json (`draaiHX`, `draaiBlade`, `draaiY`, `draaiDisp`, `draaiR`) zijn meegeschaald. Een nieuwe set meet je eerst
+tegen `h13` voor hij erin gaat.
+
 ## De loop (set loop)
 
 Op middenafstand rent hij niet maar stapt hij dreigend op je af, de bijl op de schouder (`loop`, l0 tot l13): in rust
