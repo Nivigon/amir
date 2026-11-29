@@ -39,6 +39,13 @@ avond kleurt de lichtlaag het water mee, net als de rest van de wereld.
 | `bron` | een kom met een straal (`hoog` in Amir) en een kroon van druppels | 0,5 |
 | `fontein` | decor voor de stad: een geschilderde plaat van leem met het water erin (zie hieronder) | 0 |
 
+## Een stil meertje: `kron`, `valKort`, `stil`, `diep`
+
+Een `rivier` met `kron` (0 tot 1, standaard 1) kronkelt minder: met 0,25 is het een meertje dat naar achteren doorloopt
+met maar een beetje vorm. Met `valKort` (in Amir) zakt hij vooraan maar zo ver over de lip en loopt dan weg in het donker,
+zodat het lijkt alsof er meer water staat, in plaats van langs de hele wand te vallen. Met `stil` stroomt hij niet en
+beweegt ook die val niet. `diep` gaat boven de diepte van de soort (Test 101: 1, zo diep als een poel).
+
 ## De rivier die naar je toe stroomt (`stroom: true`)
 
 `RIVIER_STROOM`, `waterStroomPlanten`, in `waterRivierTeken` en `waterVoorTeken`

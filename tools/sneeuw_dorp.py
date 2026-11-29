@@ -249,7 +249,7 @@ HUTS = {
     "well":                dict(src="design/village/well.png", ground_y=680, frost_y=490, roof=None, cap=0.03),
 }
 PLANTS = {
-    "tree":   dict(src="design/tree.png",   cap=0.035, ground_y=None),
+    # de oude boom (design/tree.png) is weg sinds de nieuwe savanne vegetatie (29-11-2026); tree_sneeuw.png blijft staan
     "struik": dict(src="design/struik.png", cap=0.025, ground_y=540),
 }
 

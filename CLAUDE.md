@@ -230,6 +230,9 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | winter: episode Winter World | `WINTER_SRC`, `winterOn()`, `winterPic()` | notities/wegwijzers.md |
 | bodem en sneeuwdek | `sneeuw` | notities/wegwijzers.md |
 | grondsoort per plek: stroken straat of rots in de bodem | `GRONDSOORT`, `grondStrokenTeken`, `grondTegelVan` | notities/grondsoort.md |
+| de kleigrond van de savanne: de Ishmul-grond in savannekleur met een kleirand en een ondervloer met losse dingetjes (`savGrond`, sandbox Clay ground, Test 100) | `SG`, `sgBodem`, `sgOnder`, `ondVan`, `sgStrooiTeken` | notities/grondsoort.md |
+| de grasvloer: `grond_gras.png` ligt op de kleigrond af en toe tussen de gewone tegel (een per drie, vast patroon per level, `sgGras: false` zet het uit) | `SG_GRAS`, `sgTegel` | notities/grondsoort.md |
+| de eindstukken van een terras van kleigrond: Grok-kanten (klei of zandsteen) met puin aan de voet, rekken mee of herhalen bij elke hoogte | `SG_KOP`, `sgKopKies`, `sgKopTeken`, `sgKopNaad` | notities/grondsoort.md |
 | het verhaal bij een episode | `VERHAAL`, `SLOT`, `verhaalToon()` | notities/episodes.md |
 | Episode The Clay City: zeven stadslevels als solo Co-op episode (reeks `c`): geen tribe en geen talents, de kit, het goud en de winkel van Co-op (in level 2, 4, 6 en 7); bij Play kies je wapen en moeilijkheid (Young Whelp, Lion, Hunter XL), spawns, kalebassen en tonnen met `van`/`tot` | `KLEI`, `KLEI_1`, `KLEI_LEVELS`, `kleiZwaar`, `kleiSpeel`, `kleiCoopStart`, `kleiCoopStop`, `pvp.klei`, `MPC_EPS`, `menuKlei`, `dkzwaar` | notities/episodes.md |
 | Episode Test levels | `TEST_1`, `TEST_51`, `KAART_BLAD` | notities/episodes.md |
@@ -272,6 +275,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | zakplafond: een plafond dat zakt als je op een zegel stapt | `ZAK`, `zakStand`, `rust` | notities/zakplafond.md |
 | rijzende grond: steen dat op een zegel uit een ravijn komt | `RIJS`, `rijsUpdate`, `duur` | notities/rijzende-grond.md |
 | takelwiel met plateau: een rad dat je met je speer slaat | `TAKEL`, `takelLaad`, `takelReset` | notities/takelwiel.md |
+| de inham: een uitgeholde gang onder een zwever, met de grotachterwand van De Holle Berg, een grillig kleiplafond en een gat aan het diepe eind (Test 101) | `INHAM`, `inhamAchter`, `inhamNa`, `inhamProfiel` | notities/velden.md |
 | de hangende stam: een boomstam aan twee lianen in het regenwoud, slingert, een liaan doorslaan laat hem schuin en dan plat vallen (Test 82); schuin is hij een helling om over te lopen (Test 83) | `HSTAM`, `hstamKnap`, `hstamUpdate`, `hstamPlats`, `hstamHelling`, `hstamTeken` | notities/wegwijzers.md |
 | de loopput: een lage put om op te staan en overheen te springen, houdt vijanden tegen als een kei; savanne (verweerde veldsteen, takken, kalebas) of `soort: 'stad'` (leem, houten deksel) (Test 97) | `LOOPPUT`, `loopputDak`, `loopputTeken`, `sbLoopput` | notities/stijlproef.md |
 | rotsen met richels: een kopje, tafelrots of gespleten rots als achtergrond met beloopbare richels erop, zo diep als de galerij, elke lengte, schaduw op de rots; de savanne-tegenhanger van de galerij (Test 97, sandbox Rotsen met richels) | `KOPJE`, `kopjeDaken`, `kopjesTeken`, `kopjeRichelBeeld`, `kopjeRotsBeeld`, `sbKopje` | notities/stijlproef.md |
@@ -343,6 +347,8 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | stof, sneeuwval, het weer | deeltjes en het weerplan per potje |  |
 | het weer: regen, onweer, zandstorm, sneeuw en sneeuwstorm | `WEER`, `weerDoel`, `updateWeer` | notities/wegwijzers.md |
 | vegetatie, water, doornbos | `props`, `water`, `thickets` | notities/wegwijzers.md |
+| de savanne vegetatie: parasol-acacia, struiken en gras met windsheets uit Grok (kalm of sterk, links of rechts, wisselen als de lus rond is, storm naar links), en stille acacia's, baobabs en dode bomen; sandboxrij Vegetatie, Test 102 | `VEGW`, `vegwTeken`, `vegwKeuze`, `plantTeken`, `PROPS.acacia`, `veg` | notities/wegwijzers.md, design/savanne/vegetatie/README.md |
+| de tussenlaag: hier en daar een boom, rots of hutje op zo'n vijftig meter, net achter de grond, in twee dieptes (voet achter de grondrand, kleiner, wazig, nevel in de kleur van het uitzicht, eigen parallax); `tussen: true` of een lijst (Test 103) | `TUSSEN`, `tussenTeken`, `tussenBak`, `tussenAuto` | notities/wegwijzers.md |
 | water: één materiaal voor plas, poel, rivier, waterval en bron (palet, rimpels, glinsters, schuim, regenringen, geruis); proefstuk Test 67 | `WATER`, `waterTeken`, `waterVoorTeken`, `waterStap` | notities/water.md |
 | de brug: een houten brug over een rivier, de galerij van de stad op straathoogte, je loopt er droog over (`brug: true` op een rivier) | `BRUG`, `brugTeken`, `brugIn` | notities/water.md |
 | de fontein: een plaat van leem met het water erin, decor met de rand als trede; een steek in het water geeft een plons (sandbox, Fontein) | `WATER.soort.fontein`, `waterFonteinTeken`, `waterFonteinSlag` | notities/water.md |
@@ -437,6 +443,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `winter` | `true` zet het hele level in de sneeuw (witte dieren, sneeuwversies van het decor) |
 | `sneeuw` | sneeuw op de grond, los van `winter`: `{soort, dek, van, tot}` (zie hieronder) |
 | `grondSoort` | stroken grondsoort in de bodem: `[{van, tot, soort}]`, `soort` savanne, rots, straat, plein of regenwoud (die laatste loopt over ruim 500 px in); per strook een andere grondtegel, met een grillige rand die over een halve cel zacht uitloopt in de grond ernaast, ook op een savannelaag, zwever en gangvloer. De Maker schrijft het uit de grondlijn-cellen; geen bestaand level heeft het (zie `notities/grondsoort.md`) |
+| `savGrond` | `true`: de kleigrond van de savanne in plaats van `grondrand.png`, ook op terrassen met `grond: true`, zwevers en opstapjes, met de ondervloer en losse dingetjes erin (`SG`, alleen Test 100, zie "de kleigrond" in `notities/grondsoort.md`) |
 | `tint` | `'wit'`: de stad in een andere kleur, een keer omgekleurd bij het laden (huizen, straat, vloer, fontein, verte; niet de luifels, Amir of de vijanden). Alleen Ishmul (zie "de tint van een level" in `notities/stad.md`) |
 | `weer` | het weer onderweg: `[{x, soort, sterkte}]`, `soort` uit `WEER.soorten` (`droog`, `regen`, `onweer`, `zandstorm`, `sneeuw`, `sneeuwstorm`, `mist`, `mistdik`); voorbij `x` slaat het om (zie "het weer") |
 | `valschade` | `true` laat een diepe val levens kosten (standaard uit): vanaf een Amir diep een leven, vanaf twee Amir twee (`VAL_VRIJ`, `VAL_ZWAAR`, `VAL_MAX`), en vanaf zes Amir diep is hij dodelijk (`VAL_DOOD`, `fallDeath` in `valLand`), ongeacht je levens. `levelcheck.py` (regel `vallen`) meldt een val van zes Amir of dieper als FOUT |
@@ -490,6 +497,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `bandietGolf` | een oplopende golf bandieten: `{van, tot, ramp, max, dolk, niveau}`; met `niveau: true` komt een nieuwe rover alleen op de hoogte waar Amir staat, en telt een rover die op een ander niveau vastzit niet mee (Rivier 14) (zie `notities/velden.md`) |
 | `duel` | per kooiman-spawn `{x, k: 'kooiman', duel}`; standaard aan is het 1-op-1 duel, `duel: false` de gewone kooiman (zie `notities/velden.md`) |
 | `props` | decor: `{x, k, s, f, v}`, `k` uit `PROPS`, `f` spiegelen, `v` verre laag |
+| `tussen` | de tussenlaag (`TUSSEN`): `true` voor een vaste spreiding uit de levelnaam, of `[{x, k, d, s, blur, nevel, zak, par, f}]`, `k` een soort uit PROPS, `d` `dicht` of `ver` (de standaard per diepte staat in `TUSSEN.diepte`); niet in de stad of het regenwoud (alleen Test 103) |
 | `village` | dorpsplaten uit `VILLAGE`: `{id, x, depth, flip}` |
 | `gaps` | ravijnen: `{x, w}` |
 | `water` | poelen: `{x, n}` met `n` = aantal middenstukken |
@@ -524,6 +532,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `zwammen` | losse paddenstoeltjes op de grond: `[{x, k, v, s, f}]`, `k` paddo of gloei (lichtgevend), `v` de tweede paddo, `s` grootte; uit de kit van de holle stam (alleen Test 93, zie "de holle stam" in `notities/wegwijzers.md`) |
 | `schachtbomen` | de schachtboom: `[{x, s}]`, `x` het midden van het gat, `s` de grootte; er hoort een holte onder te liggen, readLevel zet het gat (`gaps`) en de muur (een zwever met look `geen`) er zelf bij (alleen Test 95, zie "de schachtboom" in `notities/wegwijzers.md`) |
 | `takel` | een takelwiel met een hangend plateau; sla het rad met je speer, het plateau draagt en veert (zie `notities/velden.md`) |
+| `inham` | een uitgeholde gang onder een zwever: `{r, l, hR, hL, onder, gat, seed}`, van de open kant `r` naar het diepe eind `l`; de achterwand van De Holle Berg, een grillig kleiplafond dat van `hR` naar `hL` zakt en een gat op `gat` van `l`. Alleen decor: de botsing is die van de zwever met dezelfde `onder` (alleen Test 101, zie `notities/velden.md`) |
 | `maskers` | geverfde stukken die een deel van het level verbergen: `{id, look, vakken}` (zie `notities/velden.md`) |
 | `zakplafond` | stukken rots die zakken: `{r, l, rust, dicht, v, schok, duw}` (zie `notities/velden.md`) |
 | `speervallen` | speren in de rotswand: `{x, h}`, `x` de klif waar hij in zit (uit `cliffs`), `h` de hoogte in Amir (standaard 0,82); een zegel met `speerval` schiet hem los (zie "speerval") |
@@ -651,6 +660,8 @@ Welk script draai je na welke wijziging (de volledige uitleg staat in `notities/
 - **Savanne-opstapjes** (`design/opstap/savanne_onder.png` uit de grondrand, `savanne_eind.png` uit de Grok-plaat in `bron/`) → `tools/savanne_opstap.py`, daarna `gen-offline-manifest.py`
 - **Hangers aan de savannegebouwen** (`design/savanne/hangers/hanger_*.png`, verkleind uit de uitgeknipte Grok-platen in `bron/`, 518 px per Amir-hoogte) → `gen-offline-manifest.py`; een nieuw gebouw krijgt hangers met een regel in `HANGER.haken` (de plaat en twee ophangpunten)
 - **Hutten en putten van het savannedorp** (`design/savanne/hutten/`, `design/savanne/putten/`, ook na een nieuwe Grok-plaat op wit) → `tools/rand_ontwit.py` (haalt de witte franje en het ingesloten wit weg), daarna `gen-offline-manifest.py`
+- **Kleigrond van de savanne** (`design/savanne/grond/`, uit de Ishmul-straat en de Grok-rand in `bron/rand.png`) → `tools/savanne_grond.py`, daarna `gen-offline-manifest.py`
+- **Eindstukken van een terras van kleigrond** (`design/savanne/grond/kop/kop_B.png`, `kop_C.png`, uit de Grok-edits in `bron/`) → `tools/savanne_kopkant.py` (de maten die het print in `SG_KOP.maat`, de kruin plus 11), daarna `gen-offline-manifest.py`
 - **Rotsdecor** (`design/rotsdecor/`, losse rotsstukken uit de platen in `bron/`) → `tools/rotsdecor_knip.py`, daarna `gen-offline-manifest.py`
 - **Stadsvoorgrond** (`design/stad/voorgrond/`, geknipt uit `design/stad/voetdecor.png`) → `tools/stad_voorgrond.py`, daarna `gen-offline-manifest.py`
 - **De val van Mkuki** (`karakters/amir/mkuki_spel/beweging/neer/`) → `tools/neer_zones.py` (de zonekaarten, ook in `klein/`), daarna `gen-offline-manifest.py`; nakijken met `tools/outfittest.js --frames mkuki_spel/beweging/neer/neer_45.png`

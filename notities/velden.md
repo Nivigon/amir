@@ -60,6 +60,45 @@ Rode pijlen in de lucht die iets aanwijzen: `[{x, t}]`, `x` waar hij naar wijst,
 
 een takelwiel met een hangend plateau: `{x, px, breed, laag, hoog, stappen, beginLaag, lift, takelaar, passagiers, takelaarZij, touwSnijbaar, stam, stamZij, stamH, stamBot}`, `x` het wiel op de grond, `px` het midden van het plateau (standaard `x - 520`), `laag` en `hoog` de twee hoogtes in sprite-eenheden boven de grondlijn (mogen negatief zijn, dan hangt het dek in een ravijn), `stappen` het aantal slagen ertussen (standaard 6), `beginLaag: true` begint laag (anders hoog). Met `stam: true` krijgt het de draagpaal met het mini-tandwiel in plaats van de twee plateau-touwen (de Maker zet dit standaard), `stamZij` (1 rechts, -1 links) is de kant van de paal los van het wiel, `stamH` is de paalhoogte in sprite-eenheden boven de grond (zonder dit veld net boven de hoogste plateaustand), en `stamBot` de voet van de paal (zonder dit veld rust hij op de vloer eronder); zie "takelwiel met plateau". Met `takelaar: true` zet een bandiet bij het wiel die het rad slaat (en boven zelf oversteekt), en `passagiers: n` zet n bandieten op het dek die meerijden en er boven afstormen; `passagierRollen` is een lijst per passagier (`'hurk'` gehurkt en springt op bij de brug, `'dolk'` gooit direct, `'ren'` rent in), `takelaarZij` verschuift de takelaar t.o.v. het wiel (standaard -170), en `elite: true` zet de takelaar en de passagiers in de elite-set (de garde). Met `touwSnijbaar: true` zijn de twee brugtouwen met een geworpen speer door te snijden: de brug kantelt en stort met de passagiers het ravijn in (zie "takelwiel met plateau"). Sla het rad met je speer: elke slag draait een kwartslag en zet het plateau een stap; aan de uiteindes draait de richting om. Het plateau draagt en veert (zie "takelwiel met plateau"). Met `lift: true` is het een lift: twee wielen (een naast het plateau onder, een naast het plateau boven) en een keer raken takelt het plateau in een keer helemaal omhoog (onderste wiel) of omlaag (bovenste wiel), in plaats van stap voor stap; opt-in, dus Test 32 tot 34 blijven het stap-rad. Met `galerij` (een index in `stad.galerijen`) voegt het plateau zich in de stad naar het eind van die galerij, op elk scherm; `hoog` en `stamZij` komen dan uit de galerij (zie "Lift bij een galerij" in `notities/stad.md`)
 
+Met `touwBalk: true` (naast `stam`) lopen de drijftouwen van de wielen niet naar boven uit beeld maar kort en recht naar
+een scharniertje op de paal (Test 101).
+
+Een wiel in `wielen` kan `s` hebben (de grootte, 1 is `TAKEL.wielH`; de raakschijf groeit mee) en `grot: true`: dan staat
+het in de inham (`inham`) en loopt zijn drijftouw recht omhoog het kleiplafond in, met een ijzeren oog, en komt het bij de
+paal weer uit de wand, `TAKEL.grotUit` boven de onderkant van de overkapping. Een `absH` onder de grondlijn laat het wiel
+zakken: wat onder de grond zit tekent niet, behalve in de put. Met `bak` (naast `grot`) ligt er een diepe put met water
+in de vloer, van het diepe eind van de inham tot `bak` rechts van het wiel: het water staat `TAKEL.putWater` onder de vloer
+en de put loopt `TAKEL.putDiep` diep door; het wiel staat er half in (`takelPut`, `takelPutAchter`, `takelPutVoor`, alleen
+beeld). Zet er een onzichtbare zwever (`look: 'geen'`, `onder: 0`) op de rand van de put, dan loop je het water niet in en raak
+je het alleen (Test 101).
+Het water van een put kan per wiel (`water`, Amir onder de vloer, zonder dit veld `TAKEL.putWater`); het water is donker,
+je ziet het rad er niet doorheen. Het grotwiel tekent met `TAKEL.grotLicht` (donkerder, buiten het fakkellicht). Een inham met
+`open: true` buigt aan het diepe eind niet rond naar de vloer: het licht zakt over de laatste `INHAM.donkerOpen` weg in het
+zwart, zodat de grot verder lijkt te gaan (Test 101, het grote rad in de put aan het eind van de grot).
+Het grotwiel tekent niet de takelframes maar het massieve waterrad uit Grok (`design/savanne/takel/waterrad.png`, bron
+`bron/waterrad_bron.jpg`, Grok 036fba5b: ijzeren banden, schoepen, een kettingtrommel), een plaat die om zijn as draait
+(`TAKEL.grotSrc`, doorsnede `TAKEL.grotRad` van `wielH * s`, trager dan het takelwiel met `TAKEL.grotDraai`), lui geladen in
+`takelGrotRad`. Het rad is de vrachtlift van de smokkelaars: zijn touw loopt van de bovenkant van de trommel schuin naar
+een oog in het plafond (`TAKEL.grotTrommel`, `TAKEL.grotOog`), zodat je ziet dat het opwindt. Met `hendel` (een x op de vloer)
+raak je niet het rad maar een hendel die de rem lost of zet (`takelHendelTeken`, `TAKEL.hendel`, nog in code getekend), met
+een rembalk naar het rad; met `eiland: {r, l}` staat die hendel op een eilandje van klei in de put, met een houten bruggetje
+vanaf de rand (`takelEilandTeken`): het eiland is de gewone vloer (de put laat dat stuk open), het bruggetje is een plaat uit Grok
+(`design/savanne/takel/brug.png`, Grok 059a7a5d), gemaakt als edit van een ingame schermafdruk van het gat, zodat hij precies
+tussen de randen past; `TAKEL.brug` zegt hoe breed het gat in de plaat is, zodat hij meeschaalt. Hij tekent voor het water, dus de
+palen staan erin. Zet de onzichtbare muur dan aan de linkerkant van het eiland (Test 101).
+
+## veld `inham`
+
+een uitgeholde gang onder een zwever, in zijaanzicht zonder perspectief: `{r, l, hR, hL, onder, gat, seed}`. `r` is de
+open kant (meestal de rechterkant van de zwever, waar de takel staat), `l` het diepe eind (tegen het plateau). Achter de
+gang de vlakke grotachterwand van De Holle Berg (`design/savanne/grot/achterwand.jpg`, Grok 208cbbc4), naar het diepe
+eind bijna zwart, met daar een klein donker gat (`gat` vanaf `l`). Onder de zwever hangt een grillig plafond van klei
+(de ondervloer van de kleigrond, donker) dat van `hR` naar `hL` zakt, met bulten en hangende brokken uit `seed`, een
+donkere naad naar de rots, schaduw op de wand en worteltjes. Het is decor: de botsing is de zwever, dus zet daar dezelfde
+`onder` en houd `hL` boven een Amir. `inhamAchter` tekent voor de terrassen, `inhamNa` erna. Vroeger stond de gang onder water: op de wand een lichte
+waterlijn (`INHAM.waterlijn`, deel van `hL`) met daaronder wat donkerder, natte strepen van het plafond (`INHAM.strepen`) en
+druppels die uit het plafond vallen met een kringetje op de vloer (`INHAM.druppels`, `INHAM.druppelT`). Proefstuk Test 101.
+
 ## veld `maskers`
 
 geverfde stukken die een deel van het level verbergen: `{id, look, vakken: [{l, r, onder, boven}]}` (of ouder: één rechthoek `{id, l, r, boven, onder, look}`), `l`/`r` in wereld-x, `onder`/`boven` in sprite-eenheden, `look` de textuur (`'grot'` de ondergrondse rotswand, `'rots'`, `'savanne'`, `'zwart'`, of `'onzichtbaar'`: dan tekent het masker niets en zie je gewoon wat erachter ligt, alleen de inhoud is weg tot het onthuld is), `id` de naam (bv. `Verborgen1`) waar een actie (`{soort: 'masker', masker: id}`, zoals het tandwiel) naar wijst. Het houdt niemand tegen: je loopt erin en het valt stil weg (eenmaal gezien voorgoed weg). Een zegel of rune onthult het via het koppelsysteem, met beven en het ravijn-geluid. De vijanden binnen de geverfde cellen zijn bevroren tot het weg is, en een zegel of rune die erbinnen ligt is onzichtbaar en niet te activeren tot het weg is. Je verft het in de nieuwe Maker (categorie Verbergen); zie "masker"
@@ -75,3 +114,13 @@ ravijnen met een rune op een rots ervoor: `{x, breed, rots, groot, hoog, doel}`,
 ## veld `golf`
 
 `true` of `{ruw}`: de golvende rand (zie `notities/golf.md`). Een terreinmassa krijgt geen rechte rand maar een omtrek die golft, gevuld met een textuur uit `design/golf/`, met een dunne laag van een ander materiaal langs de rand, een contour, schaduw binnen en buiten, druipstenen die uit de lijn groeien en keien en hangblokken uit de grotset die de lijn kruisen. Het geldt voor de kruin van de savanne, een rotsterras (mesa of trede), het dak, de vloer en de wand van een gang en het zwarte terrein; de savannelagen, grotten, plafondlijn, rijzers en het zakplafond tekenen nog zoals altijd. De botsing verandert niet. `ruw` schaalt alle amplitudes (1 is de maat uit `GOLF`). Zonder veld uit; Test 49 is het proefstuk, zonder vijanden.
+
+**Aanloop van een takel** (`aanloop`, `uitloop`, in seconden; Test 101: `angV: 1.1, aanloop: 10, uitloop: 2.5`). Een zwaar rad
+komt langzaam op gang: de snelheid loopt in `aanloop` seconden op van stil naar `angV`, en remt in `uitloop` uit voor hij
+aankomt. In Test 101 haalt Amir na de hendel de lift nog met een sprint en een sprong (na zo'n 6 s ligt het dek op
+springhoogte), de hele rit duurt zo'n 15 s. Zonder deze velden draait een takel zoals altijd meteen op volle snelheid.
+
+**Een lift neemt van beneden geen vijand mee** (`takelGeenOpstap`): op de onderste helft van zijn rit stapt een vijand niet
+op een lift (`lift: true`) en is het dek niet zijn vloer, dus hij gaat nooit mee omhoog. Van boven stapt hij er wel op en
+rijdt hij mee naar beneden, en wie er al op staat blijft staan tot hij eraf loopt.
+

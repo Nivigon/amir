@@ -498,7 +498,7 @@ class Spel:
             return 0
         hh = self.CHAR_H * self.scale * d['h'] * (o.get('s') or 1) * (0.60 if o.get('v') else 1)
         m = self.img.get('prop:' + o['k'])
-        return (m[0] / m[1] if m else 1) * hh / 2
+        return (m[0] / m[1] if m else 1) * hh / 2 * (d.get('vol') or 1)   # vol: het deel van het frame dat de plant beslaat
 
     def dorp_halfw(self, o):
         d = self.VILLAGE.get(o.get('id'))
@@ -1959,6 +1959,14 @@ def terrassen(lv, sp):
             l, rr, top = sp.kei(r, lv.terrein)
             if t['r'] - 20 < rr and l < t['r'] + 400:
                 treden.append(top)
+        # de richels van rotsen met richels (KOPJE) vlak voor de wand: elke richel is een loopvlak
+        for kp in lv.d.get('kopjes') or []:
+            if not isinstance(kp.get('x'), (int, float)):
+                continue
+            for ri in kp.get('richels') or []:
+                rx = kp['x'] + (ri.get('dx') or 0) * (kp.get('s') or 1)
+                if isinstance(ri.get('h'), (int, float)) and t['r'] - 60 < rx + (ri.get('breed') or 0) / 2 and rx < t['r'] + 500:
+                    treden.append(ri['h'])
         # een hangende stam (HSTAM) vlak voor de wand: sla een liaan door en hij wordt een helling, van een laag eind
         # op de grond (de dikte van de stam, zo'n 90) tot de hoogte waar hij hing (h); daar spring je vanaf
         for hs in lv.d.get('hangstammen') or []:

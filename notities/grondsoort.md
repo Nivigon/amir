@@ -65,6 +65,60 @@ wand van het terras loopt de wandband (bronrij `voet` tot `wand`, in de hoogte u
 zacht tot `voetTot`), met dezelfde overloop in de onderlaag. Een zwever en een strook `regenwoud` in een
 savanne-uitzicht hebben hem nog niet.
 
+## De kleigrond van de savanne (savGrond)
+
+Een level met `savGrond: true` (of de sandboxknop **Clay ground**, `sbSavGrond`) krijgt in plaats van `grondrand.png` de
+kleigrond: de straattegel van Ishmul omgekleurd naar het gemiddelde van de savannegrond, met bovenin een ronde, brokkelige
+kleirand uit Grok (`design/savanne/grond/grond.png`, zelfde maten en looplijn als `EDGE`, onderaan van bronrij 300 tot 335
+zacht weg). Daaronder de ondervloer (`onder.png`, 1572x488, naadloos in beide richtingen): `straat_onder.png` in dezelfde
+kleur, met zachte lagen (detail en laagcontrast x0,45, de keuze "1" van Tom). Alles in `bodemPic` (na de stad en het
+regenwoud, niet in de winter), dus ook een terras met `grond: true`, een zwever en een savanne-opstapje; `grondTegelVan('savanne')`
+geeft in zo'n level ook de klei.
+
+Getekend met de functies van de regenwoud-onderlaag: `ondVan(eimg)` geeft `OND_RW` of `OND_SG`, en `rwOnderStukken`,
+`rwOnderTeken` en `straatOnderVul` krijgen die mee. Verschillen met het regenwoud (`SG`):
+
+- het donker naar onder is zachter (`SG.donker`: 22% van bronrij 167 tot 1072 onder de looplijn, in plaats van 42% over 250);
+- onder een terras of zwever loopt de ondervloer van die laag zelf door (de tegel vast aan zijn eigen looplijn), maar het
+  donker begint op dezelfde hoogte als bij de grond ernaast (`sgVer`), zodat de wand even donker is als de grond ervoor;
+  geen `rwWandTeken` en `rwVoetTeken`, geen zwart verloop van `SAV_LAAG` en bij een zwever geen doorgetegelde aardrand;
+- in de ondervloer liggen losse dingetjes (`sgStrooiTeken`, de haak `na` van `straatOnderVul`): per cel van 150 bronpixels,
+  vast aan de wereld en aan de diepte, kiest een hash (`sgHash`) of er iets ligt, wat (`SG.strooi.soorten`: steentje 42%,
+  kei 6%, takje 5%, botje 3%), waar, hoe groot en hoe gedraaid; per cel van 1400 een kans van 35% op de grote vondst
+  (buffelschedel of ribben). Alleen in het zichtbare stuk, en niet in de bovenste 40 bronrijen van de ondervloer.
+
+De kleur is keuze F van Tom (29-11), stoffig roodbruin: de omgekleurde straat was te fel oranje en de hutten vielen erin
+weg. `kleur_f` in het script (licht 0,66, verzadiging 0,55, een vleugje rood) en het loopvlak 14% minder licht. Zo is de grond
+donkerder en aardser dan de leem van de hutten, die er nu licht op staan. Vergeleken: A oranje, B gedempt, C roodbruin, D oker,
+E donker rood, F stoffig roodbruin, G omber (modderig), H khaki (dood).
+
+De plaatjes bouwt `tools/savanne_grond.py` uit `straat.png`, `straat_onder.png`, `grondrand.png` (de kleur), de Grok-rand in
+`design/savanne/grond/bron/rand.png` en de puin-, kei- en botplaatjes (de dingetjes zijn al verzonken en naar de aarde
+gekleurd: `strooi_<soort>_<n>.png`). Daarna `gen-offline-manifest.py`. Proefstuk: Test 100: Clay Ground.
+
+### De eindstukken van een terras (SG_KOP)
+
+Een terras van kleigrond eindigt niet in een rechte snede met een golflijntje, maar in een geschilderd eindstuk uit Grok
+(29-11, op aanwijzen van Tom: "precies de Grok-kant"). Twee looks, per kant gekozen met een hash op de wereld-x (geen kans in
+het spel): **B** gewone klei met worteltjes onder de ronde lip (ongeveer 6 van de 10) en **C** met zandsteenplaten. Allebei de
+bovenlaag, de hele zijkant en de voet met puin zoals Grok ze maakte; geen gras, dat zet de maker er los bij (`SG_RAND.gras`
+staat op 0). Een eerdere A (een uitgesleten kale wand) is afgekeurd.
+
+- De bron: `design/savanne/grond/kop/bron/grok_B.png` en `grok_C.png`, Grok-edits van een schermafdruk van Test 100 (de
+  rechterkant van een terras van 330 hoog), zonder Amir. `tools/savanne_kopkant.py` knipt ze uit tot `kop_B.png` en
+  `kop_C.png` in bronpixels van `grond.png`, met de voet als een zachte ellips puin op de lage grond (`VOET`).
+- Tekenen (`sgKopKies`, `sgKopTeken` in `savanneLaag`): het eindstuk staat met kolom `kant` op de rand van het terras,
+  rij `kruin` op de bovenkant van de tegel en rij `grond` op de kruin van de lage grond. Ongeveer op de hoogte van de
+  schildering (`rek`, 0,8 tot 1,25) rekt het mee; hoger of lager blijven de bovenrand (`kop`) en de voet (`voet`) vast en
+  herhaalt het middenstuk. Het puin onder de kruin van de grond staat altijd op ware grootte. Links gespiegeld.
+- De tegel loopt door tot het eindstuk dekkend is (`dicht`); onder de rand van de grond is de wand de onderlaag van de grond
+  zelf (doorlopend, zoals de trede in de stad), en de rand van de lage grond loopt zacht een stukje onder het terras door
+  (`sgKopNaad`), zodat er geen haakse hoek is.
+- Een zwever en een terras lager dan `min` (een opstapje) houden de getekende rand van `SG_RAND`.
+
+Open: de wand van een ravijn is nog de oude bruine rots; de botten hebben nog de inktrand van de personagestijl (een
+eigen set uit Grok zonder lijnen); een grondsoort-strook naar het regenwoud is nog niet bekeken.
+
 ## Wat de basis houdt
 
 Een zuil, een rijzer (zijn `look`), het overloopje, de schachtkap en het nep-terrein van
@@ -102,3 +156,10 @@ soort af (regel `velden`).
   de lichtschacht van de ingang ernaast). De gang-overgang (aarde naar steen,
   `holteOvergang`) valt over de onderkant van de straattegel heen, zodat die in het steen
   van de gang uitloopt.
+
+## de grasvloer
+
+`design/savanne/grond/grond_gras.png` (zelfde maat, voorkant en ondervloer als `grond.png`, alleen het loopvlak met kort strogras)
+ligt op de kleigrond af en toe tussen de gewone tegel: per blok van drie tegels precies een, welke kiest een hash op de naam van het
+level, dus een vast patroon per level dat niet verspringt (`SG_GRAS`, `sgTegel`). Op de grond, op een terras en een zwever van
+kleigrond en op een zuil. `sgGras: false` in een level zet het uit. Proefstuk: Test 102.
