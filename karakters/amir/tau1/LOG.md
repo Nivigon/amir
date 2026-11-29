@@ -178,3 +178,9 @@ Ronde 4 (Tom: "maak"): twee video's met elk een enkel startbeeld.
 Ronde 5 (gratis, geen Grok): video A heen en terug (ping-pong). Videoframes 0,4,...,72 heen en 68..4 terug (36 beelden),
 verdeeld over de 28 spelnamen. Schaal 0,831, IoU 0,88 op frame 0. `tools/tau1/video_bakA.py`, frames
 `stokken/sluipen_video3/`, proef `rapport/sluipen_v3.gif` en `rapport/sluipen_v3_ingame.mp4`.
+Tom 11:55: ronde 5 "lijkt alsof hij aan het schaatsen is". Oorzaak: in het spel schuift Amir met vaste snelheid; het
+origineel laat de staande voet ~20 px per spelbeeld naar rechts schuiven (12 fps, gemeten op stokken/bron/lijf), een video
+"op de plek" niet. Ronde 6: video d0355a92-051a-4f05-b925-17b4e9c0988f (`tau_sluip_reis`, startbeeld sleutel_00 rechts in
+beeld, hij reist echt naar links): hij reist, hand naar de grond rond videoframe 84-100, staat op rond 108-124.
+Frames uit de video halen in de Chrome-tab is traag (elke seek ~3,3 s, renderer loopt vast bij lange reeksen). Beter: Tom
+downloadt de mp4 uit Grok en zet hem in de chat, dan alles met ffmpeg. `rapport/video_reis_contact.png`.
