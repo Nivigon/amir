@@ -7866,7 +7866,7 @@ const TEST_101 = {
   // de overkapping van de gang: een zwever tegen het plateau aan, de botsing van het plafond op `onder`
   zwevers: [ {r: -4800, l: -8220, h: 1200, onder: 760},
              {r: -6800, l: -8200, h: 740, onder: 0, look: 'geen'} ],   // onzichtbaar: de linkerkant van het eilandje bij het rad   // onzichtbaar: de rand van de put, je loopt het water niet in, het rad raak je alleen
-  inham: { r: -4800, l: -8200, hR: 740, hL: 700, onder: 760, gat: 2100, seed: 7, open: true },
+  inham: { r: -4800, l: -8200, hR: 720, hL: 680, onder: 760, gat: 2100, seed: 7, open: true, rots: true },
   // het onderste wiel staat helemaal achterin de inham, groot en half in een poel; zijn touw loopt het plafond in en
   // komt bij de paal weer uit de wand (grot: true)
   takel: { x: -4150, px: -4635, breed: 320, laag: 17.5, hoog: 1200, stappen: 6, beginLaag: true, lift: true, angV: 1.1, aanloop: 10, uitloop: 2.5,
@@ -7875,7 +7875,7 @@ const TEST_101 = {
   wateren: [ {k: 'rivier', x: -3000, w: 1100, stil: true, kron: 0.25, valKort: 0.35, diep: 1} ],
   dierkooien: [ {x: -5550, maat: 'hoog', doek: 'over'} ],
   tonnen: [ {x: -4980}, {x: -5060} ],
-  fakkels: [ {x: -5000, y: 0.9, f: 1}, {x: -5850, y: 0.9}, {x: -6400, y: 0.9} ],
+  fakkels: [ {x: -5000, y: 0.9, f: 1}, {x: -5850, y: 0.9}, {x: -6400, y: 0.9}, {x: -6620, y: 0.9, f: 1} ],
   rocks: [ {x: -3000, s: 0.75} ],
   kopjes: [ {x: -500, soort: 'geen', richels: [ {dx: 120, h: 150, breed: 280}, {dx: -80, h: 310, breed: 280} ]} ],
   props: [ {x: -1500, k: 'hut_rond'}, {x: -1050, k: 'hut_koepel_groot'},
@@ -33292,6 +33292,13 @@ function dkVgTeken(groundY, scale){
 const INHAM = { src: 'design/savanne/grot/achterwand.jpg', wandH: 1.25, licht: [0.42, 1.05], gat: { w: 0.26, h: 0.42 },
                 rand: 26, wortels: 12, eind: 0, rondW: 170,
                 waterlijn: 0.6, strepen: 9,           // de oude waterlijn op de wand (deel van hL) en de natte strepen
+                // met `rots: true` (Test 101) een echte grot: de achterwand naadloos (achterwand_naad.jpg, de Grok-wand met
+                // de randen in elkaar overgevloeid), een plafond van grotrots met druipstenen (plafond.png, Grok 15d12482,
+                // in reepjes langs een grillig profiel gelegd) en donker behalve rond de fakkels (inhamDonkerNa)
+                rots: { wand: 'design/savanne/grot/achterwand_naad.jpg', plaf: 'design/savanne/grot/plafond.png',
+                        plafH: 1.25, anker: 0.6, reep: 4, golf: 230, golf2: 40, lang: 700, kort: 260, massa: [30, 25, 20], strepen: 5,
+                        mondRand: 0 },      // aan de mond blijft zoveel van de kleiwand van het plateau staan
+                donker: { kleur: '40,33,30', schaal: 0.25, fakkelR: 3.0, warm: '255,168,90', warmA: 0.22, warmR: 1.5, mond: 650 },
                 druppels: 3, druppelT: [7, 13],         // heel af en toe een druppel uit het plafond
                 donkerOpen: 1700 };                   // open: over zoveel van het diepe eind zakt het licht weg  // druppels uit het plafond en hoe vaak (s) per plek
 let inhamImg = null, inhamPlafond = null;
@@ -33299,10 +33306,18 @@ function leesInham(q){
   if (!q || !Number.isFinite(Number(q.r)) || !Number.isFinite(Number(q.l))) return null;
   return { r: Number(q.r), l: Number(q.l), hR: Number(q.hR) || 520, hL: Number(q.hL) || 330,
            onder: Number(q.onder) || Number(q.hR) || 520, gat: q.gat != null ? Number(q.gat) : 110, seed: Number(q.seed) || 7,
-           open: q.open === true };   // open: het diepe eind buigt niet rond maar loopt het donker in (de grot gaat verder)
+           open: q.open === true,     // open: het diepe eind buigt niet rond maar loopt het donker in (de grot gaat verder)
+           rots: q.rots === true };   // rots: een echte grot (zie INHAM.rots)
 }
-function inhamLaad(){ if (!inhamImg) inhamImg = zetBron(new Image(), INHAM.src, () => console.warn('ontbreekt: ' + INHAM.src)); }
-function inhamLaadLevel(lv){ if (lv && lv.inham) inhamLaad(); }
+let inhamWandImg = null, inhamPlafImg = null, inhamDonkerVak = null;
+function inhamLaad(rots){
+  if (!inhamImg) inhamImg = zetBron(new Image(), INHAM.src, () => console.warn('ontbreekt: ' + INHAM.src));
+  if (rots && !inhamWandImg){
+    inhamWandImg = zetBron(new Image(), INHAM.rots.wand, () => console.warn('ontbreekt: ' + INHAM.rots.wand));
+    inhamPlafImg = zetBron(new Image(), INHAM.rots.plaf, () => console.warn('ontbreekt: ' + INHAM.rots.plaf));
+  }
+}
+function inhamLaadLevel(lv){ if (lv && lv.inham) inhamLaad(lv.inham.rots === true); }
 // het plafond als lijst hoogtes (sprite-eenheden), een keer per level: van hR (open kant) naar hL (diep), met bulten en
 // een paar hangende brokken; aan het diepe eind buigt het rond naar de vloer
 function inhamProfiel(o){
@@ -33312,11 +33327,14 @@ function inhamProfiel(o){
   const n = Math.max(8, Math.round((o.r - o.l) / 6)), p = [];
   const golf = (sc) => { const a = []; for (let i = 0; i < n / sc + 3; i++) a.push(rnd() * 2 - 1); return k => { const f = k * n / sc, i = Math.floor(f), t = f - i, u = t * t * (3 - 2 * t); return a[i] + (a[i + 1] - a[i]) * u; }; };
   const g1 = golf(16), g2 = golf(4), g3 = golf(1.2);
+  // de grot met rots golft lang en traag (INHAM.rots.lang px per bult): kort golvend gaf trapjes in de reepjes van de strook
+  const rl = o.rots ? golf(INHAM.rots.lang / 6) : null, rk = o.rots ? golf(INHAM.rots.kort / 6) : null;
   const brok = []; for (let b = 0; b < 5; b++) brok.push({ c: 0.12 + rnd() * 0.8, w: 0.025 + rnd() * 0.04, d: 16 + rnd() * 26 });
   for (let i = 0; i <= n; i++){
     const k = i / n;                                   // 0 diep (l), 1 open (r)
     let h = o.hL + (o.hR - o.hL) * Math.pow(k, 0.7) - (g1(k) * 26 + g2(k) * 12 + g3(k) * 4);
-    for (const b of brok){ const u = Math.max(0, 1 - Math.abs(k - b.c) / b.w); h -= b.d * Math.pow(u, 1.6); }
+    if (o.rots) h = o.hL + (o.hR - o.hL) * k - ((0.5 + 0.5 * rl(k)) * INHAM.rots.golf + rk(k) * INHAM.rots.golf2);
+    if (!o.rots) for (const b of brok){ const u = Math.max(0, 1 - Math.abs(k - b.c) / b.w); h -= b.d * Math.pow(u, 1.6); }
     const rondW = INHAM.rondW / Math.max(1, o.r - o.l);
     if (k < rondW && !o.open){ const u = k / rondW; h = h * Math.sqrt(Math.max(0, 1 - (1 - u) * (1 - u))); }
     p.push(Math.min(o.onder, Math.max(0, h)));
@@ -33330,12 +33348,20 @@ function inhamPlafondH(o, wx){
 }
 // de achterwand: de grotwand gespiegeld herhaald, naar het diepe eind en naar boven donkerder, met het gat
 function inhamAchter(groundY, scale, cx){
-  const o = level && level.inham; if (!o || !imgReady(inhamImg)) return;
+  const o = level && level.inham; if (!o) return;
+  const wimg = o.rots ? inhamWandImg : inhamImg; if (!imgReady(wimg)) return;
   const xl = cx + (o.l - world), xr = cx + (o.r - world);
   if (xl > W / viewZoom() + W || xr < -W) return;
   const yTop = groundY - o.onder * scale - 4;
   ctx.save();
   ctx.beginPath(); ctx.rect(xl, yTop, xr - xl, groundY - yTop + 2); ctx.clip();
+  if (o.rots){
+    // de naadloze wand: gewoon herhaald, zonder spiegelen, in rijen tot boven de gang
+    const th = INHAM.wandH * CHAR_H * scale, tw = th * wimg.naturalWidth / wimg.naturalHeight;
+    const x0 = xl + Math.max(0, Math.floor((-W - xl) / tw)) * tw;
+    for (let x = x0; x < Math.min(xr, W / viewZoom() + W); x += tw)
+      for (let y = groundY - th; y > yTop - th; y -= th) ctx.drawImage(wimg, x, y, tw + 1, th + 1);
+  } else {
   const th = Math.max(INHAM.wandH * CHAR_H * scale, groundY - yTop + 8), tw = th * inhamImg.naturalWidth / inhamImg.naturalHeight;   // een rij tegels, hoog genoeg voor de hele gang
   ctx.filter = 'sepia(0.25) saturate(1.1)';
   for (let x = xl, j = 0; x < xr; x += tw, j++){
@@ -33345,6 +33371,7 @@ function inhamAchter(groundY, scale, cx){
     }
   }
   ctx.filter = 'none';
+  }
   // licht: bij de open kant licht, naar het diepe eind bijna zwart
   const gl = ctx.createLinearGradient(xl, 0, xr, 0);
   if (o.open){                                       // open: het licht zakt over het laatste stuk weg in het zwart, de grot lijkt door te gaan
@@ -33355,6 +33382,7 @@ function inhamAchter(groundY, scale, cx){
   // vroeger stond de gang onder water: een lichte waterlijn op de wand, daaronder wat donkerder, en natte strepen
   // die van het plafond langs de wand lopen
   const wy = groundY - o.hL * INHAM.waterlijn * scale;
+  if (!o.rots){                                      // de grot met rots heeft geen waterlijn (een rechte streep op de wand)
   const nat = ctx.createLinearGradient(0, wy, 0, groundY);
   nat.addColorStop(0, 'rgba(18,24,26,0.16)'); nat.addColorStop(1, 'rgba(18,24,26,0.05)');
   ctx.fillStyle = nat; ctx.fillRect(xl, wy, xr - xl, groundY - wy);
@@ -33362,7 +33390,8 @@ function inhamAchter(groundY, scale, cx){
   ctx.beginPath();
   for (let x = xl; x <= xr; x += 6){ const v = wy + Math.sin((x - cx + world) * 0.03) * 3 * scale + Math.sin((x - cx + world) * 0.011) * 5 * scale; x === xl ? ctx.moveTo(x, v) : ctx.lineTo(x, v); }
   ctx.stroke();
-  for (let k = 0; k < INHAM.strepen; k++){
+  }
+  for (let k = 0; k < (o.rots ? INHAM.rots.strepen : INHAM.strepen); k++){
     const sx = cx + (o.l + (o.r - o.l) * ((k * 0.381 + o.seed * 0.07) % 1) - world), sTop = groundY - inhamPlafondH(o, sx - cx + world) * scale;
     const sh = (120 + (k * 53 % 140)) * scale, sw = (5 + (k * 7 % 6)) * scale;
     const sg = ctx.createLinearGradient(0, sTop, 0, sTop + sh);
@@ -33390,6 +33419,8 @@ function inhamNa(groundY, scale, cx){
   plaf.moveTo(xl - INHAM.eind * scale, yOnder - 24); plaf.lineTo(xl - INHAM.eind * scale, groundY + 2);
   for (let i = 0; i <= n; i++) plaf.lineTo(X(i), Y(i));
   plaf.lineTo(xr, yOnder - 24); plaf.closePath();   // een stukje de zwever in, zodat zijn onderrand wegvalt
+  inhamDonkerVak = o.rots ? { T: ctx.getTransform(), xl, xr, yTop: -H * 2, yBot: H * 3 } : null;   // voor inhamDonkerNa
+  if (o.rots && imgReady(inhamPlafImg)){ inhamRotsPlafond(o, groundY, scale, xl, xr, n, X, Y, yOnder); inhamDruppels(o, groundY, scale, n, X, Y); return; }
   ctx.save();
   // de klei van het plafond: de textuur van de kleigrond, flink donker (de onderkant van de laag, uit het licht)
   const onderImg = sgOnder();                        // de ondervloer van de kleigrond: hetzelfde binnenwerk als de zwever erboven
@@ -33424,7 +33455,45 @@ function inhamNa(groundY, scale, cx){
     ctx.beginPath(); ctx.moveTo(X(i), Y(i));
     ctx.bezierCurveTo(X(i) + 4, Y(i) + L * 0.4, X(i) - 5, Y(i) + L * 0.7, X(i) + ((w % 3) - 1) * 4, Y(i) + L); ctx.stroke();
   }
-  // druppels: hier en daar valt er water uit het plafond, met een kringetje op de vloer
+  inhamDruppels(o, groundY, scale, n, X, Y);
+  // schaduw op de vloer in de gang
+  const fg = ctx.createLinearGradient(0, groundY - 10, 0, groundY + 16);
+  fg.addColorStop(0, 'rgba(10,6,4,0)'); fg.addColorStop(0.5, 'rgba(10,6,4,0.3)'); fg.addColorStop(1, 'rgba(10,6,4,0)');
+  ctx.fillStyle = fg; ctx.fillRect(xl, groundY - 10, xr - xl, 26);
+  ctx.restore();
+}
+// het plafond van een echte grot (INHAM.rots): boven de lijn donkere rots die naar boven in het zwart wegloopt, en langs de lijn
+// de Grok-strook met druipstenen, in reepjes van INHAM.rots.reep px, elk op de hoogte van het profiel op zijn plek. De strook
+// gaat heen en terug (gespiegeld herhaald), zodat er nergens een naad is.
+function inhamRotsPlafond(o, groundY, scale, xl, xr, n, X, Y, yOnder){
+  const R = INHAM.rots, img = inhamPlafImg, hs = R.plafH * CHAR_H * scale, ws = hs * img.naturalWidth / img.naturalHeight;
+  const ank = R.anker * hs, nw = img.naturalWidth, nh = img.naturalHeight;
+  const vr = W / viewZoom() + W;
+  ctx.save();
+  // de massa boven de lijn
+  // de rots boven de grot: tot boven uit beeld, ook over de kleilaag van het plateau, behalve een rand aan de mond
+  const massa = new Path2D(), yHoog = yOnder - 3 * CHAR_H * scale, mr = R.mondRand * scale;
+  massa.moveTo(xl, yHoog); massa.lineTo(xr - mr, yHoog); massa.lineTo(xr - mr * 0.4, yOnder - 30);
+  for (let i = n; i >= 0; i--) massa.lineTo(X(i), Y(i) - ank + 6);
+  massa.closePath();
+  // dezelfde kleur als de bovenkant van de strook (plafond.png loopt daar in deze kleur over), naar boven in het zwart
+  const m = R.massa, gm = ctx.createLinearGradient(0, yHoog, 0, yOnder - 30);
+  gm.addColorStop(0, 'rgb(4,3,2)'); gm.addColorStop(1, 'rgb(' + m.join(',') + ')');
+  ctx.fillStyle = gm; ctx.fill(massa);
+  // de strook in reepjes langs het profiel
+  const stap = R.reep, a = Math.max(xl, -W), b = Math.min(xr, vr);
+  const pH = x => { const f = (x - xl) / (xr - xl) * n, i = Math.max(0, Math.min(n - 1, Math.floor(f))); return Y(i) + (Y(i + 1) - Y(i)) * (f - i); };
+  for (let x = a - ((a - xl) % stap); x < b; x += stap){
+    const u = ((x - xl) % (2 * ws) + 2 * ws) % (2 * ws), su = u < ws ? u : 2 * ws - u - stap;
+    const sx = Math.max(0, Math.min(nw - 1, su * nw / ws)), sw = Math.max(1, Math.min(nw - sx, stap * nw / ws));
+    ctx.drawImage(img, sx, 0, sw, nh, x, pH(x + stap / 2) - ank, stap + 0.6, hs);
+  }
+  // naar boven toe donkerder: de rots loopt weg in het zwart
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.restore();
+}
+// druppels: hier en daar valt er water uit het plafond, met een kringetje op de vloer
+function inhamDruppels(o, groundY, scale, n, X, Y){
   const tNu = performance.now() / 1000;
   for (let d = 0; d < INHAM.druppels; d++){
     const i = Math.round((0.1 + 0.8 * ((d * 0.437 + o.seed * 0.21) % 1)) * n), per = INHAM.druppelT[0] + (INHAM.druppelT[1] - INHAM.druppelT[0]) * ((d * 0.613) % 1);
@@ -33440,10 +33509,50 @@ function inhamNa(groundY, scale, cx){
       ctx.beginPath(); ctx.ellipse(X(i), groundY - 2, (4 + 16 * u) * scale * 2, (1.5 + 4 * u) * scale * 2, 0, 0, Math.PI * 2); ctx.stroke();
     }
   }
-  // schaduw op de vloer in de gang
-  const fg = ctx.createLinearGradient(0, groundY - 10, 0, groundY + 16);
-  fg.addColorStop(0, 'rgba(10,6,4,0)'); fg.addColorStop(0.5, 'rgba(10,6,4,0.3)'); fg.addColorStop(1, 'rgba(10,6,4,0)');
-  ctx.fillStyle = fg; ctx.fillRect(xl, groundY - 10, xr - xl, 26);
+}
+// een echte grot (INHAM.rots) is donker, behalve rond de fakkels: hetzelfde als de diepe nacht van de stad (donkerGatenNa),
+// maar alleen over de grot, en aan de open kant loopt het donker over INHAM.donker.mond px zacht uit. Voor donkerGatenNa
+// aanroepen: die leegt de lijst fakkels.
+let inhamDoek = null;
+function inhamDonkerNa(){
+  const v = inhamDonkerVak; inhamDonkerVak = null;
+  const o = level && level.inham; if (!v || !o || !o.rots || binnenNu()) return;
+  const D = INHAM.donker, cw = ctx.canvas.width, ch = ctx.canvas.height, k = D.schaal;
+  const w = Math.max(1, Math.ceil(cw * k)), h = Math.max(1, Math.ceil(ch * k));
+  if (!inhamDoek) inhamDoek = document.createElement('canvas');
+  if (inhamDoek.width !== w || inhamDoek.height !== h){ inhamDoek.width = w; inhamDoek.height = h; }
+  const g = inhamDoek.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over';
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  // het donker over de grot, met een zachte overgang bij de mond (rechts)
+  const T = v.T, sx = T.a * k, ox = T.e * k, mond = D.mond * T.a * k;
+  const x0 = v.xl * sx + ox, x1 = v.xr * sx + ox;
+  const gr = g.createLinearGradient(x1 - mond, 0, x1, 0);
+  gr.addColorStop(0, 'rgb(' + D.kleur + ')'); gr.addColorStop(1, '#fff');
+  g.fillStyle = 'rgb(' + D.kleur + ')'; g.fillRect(x0, 0, Math.max(0, x1 - mond - x0) + 2, h);   // een beetje over de overgang heen, anders een naad
+  g.fillStyle = gr; g.fillRect(x1 - mond, 0, mond, h);
+  g.globalCompositeOperation = 'lighter';
+  for (const f of fakkelLichten){
+    const p = f.T.transformPoint(new DOMPoint(f.x, f.y + f.r * 0.25)), R = f.r * D.fakkelR * (0.93 + 0.14 * f.a) * Math.hypot(f.T.a, f.T.b) * k;
+    const px = p.x * k, py = p.y * k;
+    if (!(R > 0.5) || px < -R || px > w + R) continue;
+    const q = g.createRadialGradient(px, py, 0, px, py, R);
+    q.addColorStop(0, 'rgba(255,236,206,1)'); q.addColorStop(0.3, 'rgba(255,220,180,0.62)');
+    q.addColorStop(0.62, 'rgba(255,205,160,0.2)'); q.addColorStop(1, 'rgba(255,200,150,0)');
+    g.fillStyle = q; g.fillRect(px - R, py - R, R * 2, R * 2);
+  }
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(inhamDoek, 0, 0, cw, ch);
+  ctx.globalCompositeOperation = 'lighter';           // de warme gloed om de vlam
+  for (const f of fakkelLichten){
+    ctx.setTransform(f.T);
+    const R = f.r * D.warmR * (0.9 + 0.2 * f.a), cy = f.y + f.r * 0.1;
+    const q = ctx.createRadialGradient(f.x, cy, 0, f.x, cy, R);
+    q.addColorStop(0, 'rgba(' + D.warm + ',' + D.warmA + ')'); q.addColorStop(1, 'rgba(' + D.warm + ',0)');
+    ctx.fillStyle = q; ctx.fillRect(f.x - R, cy - R, R * 2, R * 2);
+  }
   ctx.restore();
 }
 const WATER = {
@@ -65351,6 +65460,7 @@ function loop(now){
       ctx.restore();
     }
     drawLichtlaag();                                // de hele wereld in dezelfde belichting
+    inhamDonkerNa();                                // een echte grot: donker behalve rond de fakkels (voor donkerGatenNa, die leegt de fakkels)
     donkerGatenNa();                                // een uitzicht met gaten: de diepe nacht met licht rond fakkels en ramen
     kzaalLichtNa();                                 // de kelderzaal: de lichtbundel met stofjes, en het kruis naar de camera
     stadNachtNa();                                  // 's nachts: de gloed van de ramen en lampen in de stad, over de lichtlaag
