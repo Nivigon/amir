@@ -231,3 +231,12 @@ anders een gekartelde stippelrand).
   lichter dan frame 0 (ogen en wang meer in het licht).
 - Frames: `sluipen_skin/sluipen_00.png` en `_11.png`; proef `rapport/sluipen_skin_proef.png` en `.gif`.
 - Grok-tegoed: 2 beeldgeneraties. Wacht op akkoord van Tom voor de overige 26.
+
+## 29-11 22:40: proef ronde 2 (voorstel Tom akkoord: anker, diepere schaduw, onderlijf uit het origineel; vacht blijft)
+- Frame 11 opnieuw: Grok 44779bca-5411-415f-83e1-d5f25cc31a9a, drie beelden (origineel, ontwerpvel, `bron/sluipen_skin/anker_00.png`
+  = aangeklede frame 0 als anker), prompt localStorage `tau_sluip_prompt_anker_hand` (kap, tanden, vacht en schaduw EXACT
+  uit het derde beeld; alles boven de neuspunt bijna zwart, alleen de amberogen lichten op). Schaduw nu even diep als frame 0.
+  IoU onderlijf 0,887.
+- `tools/tau1/sluip_onder.py`: alles onder de broeksband pixel voor pixel uit het originele frame, daarboven Grok, de
+  beige Grok-vacht ligt er altijd bovenop. Toegepast op 0 en 11.
+- Grok-tegoed vandaag: 3 beeldgeneraties. Wacht op akkoord voor de overige 26.
