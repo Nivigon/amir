@@ -184,3 +184,8 @@ origineel laat de staande voet ~20 px per spelbeeld naar rechts schuiven (12 fps
 beeld, hij reist echt naar links): hij reist, hand naar de grond rond videoframe 84-100, staat op rond 108-124.
 Frames uit de video halen in de Chrome-tab is traag (elke seek ~3,3 s, renderer loopt vast bij lange reeksen). Beter: Tom
 downloadt de mp4 uit Grok en zet hem in de chat, dan alles met ffmpeg. `rapport/video_reis_contact.png`.
+12:15: mp4 van d0355a92 binnen (145 beelden, 24 fps, 1472x608), alles gekeyd in /home/claude/werk/vid3. Meting: hij reist
+~565 videopx in 6 s = ~21 wereldpx/s; het spel schuift bij sluipen 165 wereldpx/s (330 x CRAWL_SPEED). De video is dus
+~8x te traag: met vaste voeten wordt de hele video ~9 spelbeelden. Het origineel zet passen van ~1,5x zijn eigen hoogte
+(planted voet 20 px x 14 beelden = 280 spelpx, figuur 185 px). Les: een loopvideo moet passen hebben die bij de
+spelsnelheid passen; noem de paslengte ten opzichte van zijn lichaam in de prompt.
