@@ -315,3 +315,7 @@ zo exact dezelfde vachtkleur. Volgorde nu: aankleed -> onder -> kleur. Hoeveelhe
   `rapport/actieshots/proef_slag_vgl.png`. Gezicht goed leesbaar, ogen goud en amandel, mantel breed en waaiert uit.
   Let op: kapschaduw lichter dan in het ontwerp, gezicht iets frontaler, mantel erg groot (cape-achtig), lijnen nog wat dun.
 - Grok-tegoed: 1 beeldgeneratie. Wacht op Toms akkoord voor de rest.
+
+## 30-11 00:47: gepauzeerd
+- Tom: "ik sluit dit voorlopig af. ik kom hier niet verder. Ik wilde gewoon een stoere upgrade van zijn skin, maar het
+  blijft maar te lastig." Geen verdere generaties. Alles staat op claude/tau1, niets gemerged. Test 90 (live) blijft zoals hij is.
