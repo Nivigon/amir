@@ -15036,7 +15036,7 @@ function takelUpdateEen(t, dt){                       // werkt één platform bi
     if (t.top < -(GAP_DEATH + 450)){ t.weg = true; takelBrugWeg(); }  // diep genoeg: weg, en de passagiers storten mee
     return false;
   }
-  t.touwKlok = (t.touwKlok || 0) + dt;               // loopt altijd door, voor de rustige doorlopende touwdraai
+  if (!t.lift) t.touwKlok = (t.touwKlok || 0) + dt;   // de rustige doorlopende touwdraai; een lift staat stil als zijn rad stilstaat
   // het wiel draait naar zijn doel, maar pas na de korte krak-hapering: zolang die loopt houdt het rad in
   // (het plateau blijft dan ook staan, dus wie erop staat blijft netjes staan)
   let draait = false;
@@ -33292,7 +33292,7 @@ function dkVgTeken(groundY, scale){
 const INHAM = { src: 'design/savanne/grot/achterwand.jpg', wandH: 1.25, licht: [0.42, 1.05], gat: { w: 0.26, h: 0.42 },
                 rand: 26, wortels: 12, eind: 0, rondW: 170,
                 waterlijn: 0.6, strepen: 9,           // de oude waterlijn op de wand (deel van hL) en de natte strepen
-                druppels: 7, druppelT: [2.2, 4.1],
+                druppels: 3, druppelT: [7, 13],         // heel af en toe een druppel uit het plafond
                 donkerOpen: 1700 };                   // open: over zoveel van het diepe eind zakt het licht weg  // druppels uit het plafond en hoe vaak (s) per plek
 let inhamImg = null, inhamPlafond = null;
 function leesInham(q){
@@ -33537,12 +33537,14 @@ function waterPlats(scale){
 // hoe diep het nieuwe water hier is (0 tot 1), voor waterDepthAt
 function waterenDiep(x, h){
   let best = 0;
-  for (const o of waterenLijst()){
+  const lijst = waterenLijst();
+  for (let i = 0; i < lijst.length; i++){
+    const o = lijst[i];
     const S = WATER.soort[o.k]; if (!S) continue;
     if (o.k === 'fontein') continue;                       // decor: daar loop je niet in
     if (o.k === 'rivier' && o.brug) continue;      // over een rivier met een brug loop je droog (zie "de brug")
     let l, r;
-    if (o.k === 'rivier'){ const w = o.w || 240; l = o.x - w / 2; r = o.x + w / 2; }
+    if (o.k === 'rivier'){ const rr = waterRivierVoet(o, i); l = rr.l; r = rr.r; }
     else { const k = waterKom(o); l = k.x - k.w / 2; r = k.x + k.w / 2; }
     const a = Math.min(x - l, r - x);
     if (a <= 0) continue;
@@ -33868,6 +33870,16 @@ function waterStroomPlanten(o, i, groundY, scale, cx0){
       ctx.restore();
     }
   }
+}
+// waar de oevers van een rivier op de looplijn liggen (de diepte van Amirs voeten): de bedding loopt van achteren smal naar
+// voren breed en kronkelt, dus daar is hij smaller en verschoven ten opzichte van x en w. Met de vormen van waterRivierTeken,
+// zodat je pas nat wordt waar je echt in het water staat.
+function waterRivierVoet(o, i){
+  const w = o.w || 240, k = WATER.rug / (WATER.rug + WATER.lip);
+  const ach = o.achter != null ? o.achter : 0.4, half = w * (ach + (1 - ach) * k) / 2;
+  const kronF = o.kron != null ? Number(o.kron) : 1;
+  const kron = o.brug ? 0 : Math.sin(k * 3.6 + i * 1.3) * w * 0.22 * kronF * (1 - k * 0.8);
+  return { l: o.x + kron - half, r: o.x + kron + half };
 }
 function waterRivierTeken(o, i, groundY, s){
   const w = o.w || 240, cx = W / 2 + (o.x - world);
