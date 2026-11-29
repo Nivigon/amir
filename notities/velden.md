@@ -75,6 +75,10 @@ Het water van een put kan per wiel (`water`, Amir onder de vloer, zonder dit vel
 je ziet het rad er niet doorheen. Het grotwiel tekent met `TAKEL.grotLicht` (donkerder, buiten het fakkellicht). Een inham met
 `open: true` buigt aan het diepe eind niet rond naar de vloer: het licht zakt over de laatste `INHAM.donkerOpen` weg in het
 zwart, zodat de grot verder lijkt te gaan (Test 101, het grote rad in de put aan het eind van de grot).
+Het grotwiel tekent niet de takelframes maar het massieve waterrad uit Grok (`design/savanne/takel/waterrad.png`, bron
+`bron/waterrad_bron.jpg`, Grok 036fba5b: ijzeren banden, schoepen, een kettingtrommel), een plaat die om zijn as draait
+(`TAKEL.grotSrc`, doorsnede `TAKEL.grotRad` van `wielH * s`, trager dan het takelwiel met `TAKEL.grotDraai`), lui geladen in
+`takelGrotRad`. Zijn touwen zijn ijzeren kettingen (`takelKetting`): het rad is de vrachtlift van de smokkelaars.
 
 ## veld `inham`
 

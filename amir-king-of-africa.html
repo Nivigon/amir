@@ -14519,7 +14519,10 @@ const TAKEL = {
   wielN: 24,                 // 24 frames is een volledige omwenteling (15 graden per frame)
   grotUit: 150,              // het wiel in de inham: zoveel boven de onderkant van de overkapping komt zijn touw uit de wand
   putWater: 0.1,             // de put onder het grotwiel: zo ver onder de vloer staat het water, in Amir
-  grotLicht: 0.5,            // zo licht is het grotwiel (het staat achterin, buiten het fakkellicht)
+  grotLicht: 0.5,
+  grotSrc: 'design/savanne/takel/waterrad.png',
+  grotRad: 0.86,             // de doorsnede van het waterrad als deel van de wielhoogte (wielH * s)
+  grotDraai: 0.35,           // het grote rad draait trager dan het takelwiel (deel van de wielhoek)            // zo licht is het grotwiel (het staat achterin, buiten het fakkellicht)
   putDiep: 4,                // en zo diep loopt de put door (onder in beeld zwart)
   wielH: 0.95,               // wielhoogte als deel van CHAR_H
   breed: 320,                // standaard plateaubreedte in wereld-px (9-slice: alleen het midden rekt mee)
@@ -14691,6 +14694,25 @@ function takelSlag(t, dir){
   t.haper = TAKEL.haper;
   shake = Math.max(shake, 0.03);
   takelTik(t);
+}
+// het massieve waterrad (Grok, design/savanne/takel/waterrad.png): pas geladen als een level een grotwiel tekent
+let takelGrotImg = null;
+function takelGrotRad(){ if (!takelGrotImg) takelGrotImg = zetBron(new Image(), TAKEL.grotSrc, () => console.warn('ontbreekt: ' + TAKEL.grotSrc)); return takelGrotImg; }
+// een ijzeren ketting van (x0,y0) naar (x1,y1): schakels om en om plat en op hun kant, die meeschuiven met fase
+function takelKetting(x0, y0, x1, y1, w, fase){
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 1) return;
+  const ang = Math.atan2(dy, dx), stap = w * 1.5, n = Math.ceil(L / stap) + 1, off = ((fase || 0) % (stap * 2) + stap * 2) % (stap * 2);
+  ctx.save(); ctx.translate(x0, y0); ctx.rotate(ang);
+  ctx.beginPath(); ctx.rect(0, -w * 2, L, w * 4); ctx.clip();
+  for (let i = -2; i < n + 2; i++){
+    const x = i * stap + off - stap * 2, plat = ((i % 2) + 2) % 2 === 0;
+    ctx.lineWidth = Math.max(1.2, w * 0.38);
+    ctx.strokeStyle = '#16120f'; ctx.beginPath();
+    if (plat) ctx.ellipse(x, 0, stap * 0.62, w * 0.62, 0, 0, Math.PI * 2); else ctx.moveTo(x - stap * 0.6, 0), ctx.lineTo(x + stap * 0.6, 0);
+    ctx.stroke();
+    ctx.strokeStyle = plat ? '#5c5852' : '#3e3a35'; ctx.lineWidth = Math.max(1, w * 0.22); ctx.stroke();
+  }
+  ctx.restore();
 }
 // het wiel in de inham (grot: true): waar zijn touw bij de paal uit de kleiwand komt, een eind boven de onderkant van
 // de overkapping (TAKEL.grotUit, sprite-eenheden), en een ijzeren oog op de plek waar het touw in of uit de klei gaat
@@ -15147,8 +15169,8 @@ function takelTekenEen(t, groundY, scale, cx){
     const wb = wielBasis(rad), rwx = cx + (rad.x - world), hubY = groundY - wb * scale - wielH * (rad.s || 1) * 194 / 325;
     if (rad.grot && level && level.inham && t.stam){   // het wiel in de inham: recht omhoog het plafond in, en bij de paal weer uit de wand
       const o = level.inham, pY = groundY - inhamPlafondH(o, rad.x) * scale, uY = takelGrotUitY(o, groundY, scale);
-      takelTouw(rwx, hubY, rwx, pY + 6, touwW, -fase);
-      takelTouw(cx + (o.r - world), uY, cx + (stamMidW(t) - world), uY, touwW, -fase);
+      takelKetting(rwx, hubY, rwx, pY + 6, touwW * 1.3, fase);
+      takelKetting(cx + (o.r - world), uY, cx + (stamMidW(t) - world), uY, touwW * 1.3, fase);
       takelOog(rwx, pY + 4, wielH); takelOog(cx + (o.r - world) - 3, uY, wielH);
       continue;
     }
@@ -15213,7 +15235,11 @@ function takelTekenEen(t, groundY, scale, cx){
         ctx.clip();
       }
       if (rad.grot) ctx.filter = 'brightness(' + TAKEL.grotLicht + ')';   // het grotwiel staat diep in het donker
-      ctx.drawImage(wim, rwx - wielW * k / 2, baseY - wielH * k, wielW * k, wielH * k);
+      const gim = rad.grot ? takelGrotRad() : null;
+      if (gim && imgReady(gim)){                       // het massieve waterrad (Grok): een plaat die om de as draait
+        const hy = baseY - wielH * k * 194 / 325, d = wielH * k * TAKEL.grotRad;
+        ctx.save(); ctx.translate(rwx, hy); ctx.rotate(-t.angle * TAKEL.grotDraai); ctx.drawImage(gim, -d / 2, -d / 2, d, d); ctx.restore();
+      } else ctx.drawImage(wim, rwx - wielW * k / 2, baseY - wielH * k, wielW * k, wielH * k);
       if (rad.grot) ctx.filter = 'none';
       if (zakt) ctx.restore();
       if (put) takelPutVoor(put, rwx, wielW * k * 0.42, groundY, scale);
