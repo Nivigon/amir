@@ -214,3 +214,6 @@ screenshot/zoom vast (CDP timeout 30 s); herladen maakt de tab weer los. De mp4 
 17,3 px verder naar rechts (gemeten: de staande voet schuift ~20-22 px per beeld, zoals het origineel). Voeten op de grond
 gezet (onderkant op y 383). Frames `stokken/sluipen_video4/`, proef `rapport/sluipen_v4_ingame.mp4` (Test 90 lokaal,
 tussen de twee keien, opname.js zet world op -1020).
+20:40: Tom: "ik wil gewoon zijn animatie hebben, maar dan met deze skin". Dus geen nieuwe beweging uit een video: de 28
+originele sluipframes precies zo, alleen aangekleed in het ontwerp (kap met tanden, schaduw, amberogen, vacht). Plan:
+per frame image-to-image in Grok (zoals Mkuki), daarna keyen en op het origineel leggen. Eerst een proef met frame 0 en 11.
