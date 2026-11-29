@@ -78,7 +78,11 @@ zwart, zodat de grot verder lijkt te gaan (Test 101, het grote rad in de put aan
 Het grotwiel tekent niet de takelframes maar het massieve waterrad uit Grok (`design/savanne/takel/waterrad.png`, bron
 `bron/waterrad_bron.jpg`, Grok 036fba5b: ijzeren banden, schoepen, een kettingtrommel), een plaat die om zijn as draait
 (`TAKEL.grotSrc`, doorsnede `TAKEL.grotRad` van `wielH * s`, trager dan het takelwiel met `TAKEL.grotDraai`), lui geladen in
-`takelGrotRad`. Zijn touwen zijn ijzeren kettingen (`takelKetting`): het rad is de vrachtlift van de smokkelaars.
+`takelGrotRad`. Het rad is de vrachtlift van de smokkelaars: zijn touw loopt van de bovenkant van de trommel schuin naar
+een oog in het plafond (`TAKEL.grotTrommel`, `TAKEL.grotOog`), zodat je ziet dat het opwindt. Met `hendel` (een x op de vloer)
+raak je niet het rad maar een hendel die de rem lost of zet (`takelHendelTeken`, `TAKEL.hendel`, nog in code getekend), met
+een rembalk naar het rad; met `eiland: {r, l}` staat die hendel op een eilandje van klei in de put, met een houten bruggetje
+vanaf de rand (`takelEilandTeken`). Zet de onzichtbare muur dan aan de linkerkant van het eiland (Test 101).
 
 ## veld `inham`
 

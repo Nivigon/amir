@@ -7851,13 +7851,13 @@ const TEST_101 = {
               {r: -705, l: -1805, h: 480, grond: true} ],   // de kanten zo gekozen dat ze de kleikant (B) krijgen, niet de zandsteenplaten
   // de overkapping van de gang: een zwever tegen het plateau aan, de botsing van het plafond op `onder`
   zwevers: [ {r: -4800, l: -8220, h: 1200, onder: 760},
-             {r: -6490, l: -8200, h: 740, onder: 0, look: 'geen'} ],   // onzichtbaar: de rand van de put, je loopt het water niet in, het rad raak je alleen
+             {r: -6800, l: -8200, h: 740, onder: 0, look: 'geen'} ],   // onzichtbaar: de linkerkant van het eilandje bij het rad   // onzichtbaar: de rand van de put, je loopt het water niet in, het rad raak je alleen
   inham: { r: -4800, l: -8200, hR: 740, hL: 700, onder: 760, gat: 2100, seed: 7, open: true },
   // het onderste wiel staat helemaal achterin de inham, groot en half in een poel; zijn touw loopt het plafond in en
   // komt bij de paal weer uit de wand (grot: true)
   takel: { x: -4150, px: -4635, breed: 320, laag: 17.5, hoog: 1200, stappen: 6, beginLaag: true, lift: true,
            stam: true, stamZij: -1, touwBalk: true,
-           wielen: [ {x: -5000, absH: 1200}, {x: -6930, absH: -700, s: 4.5, grot: true, bak: 440, water: 0.45} ] },
+           wielen: [ {x: -5000, absH: 1200}, {x: -7210, absH: -545, s: 3.4, grot: true, bak: 720, water: 0.45, hendel: -6760, eiland: {r: -6620, l: -6800}} ] },
   wateren: [ {k: 'rivier', x: -3000, w: 1100, stil: true, kron: 0.25, valKort: 0.35, diep: 1} ],
   dierkooien: [ {x: -5550, maat: 'hoog', doek: 'over'} ],
   tonnen: [ {x: -4980}, {x: -5060} ],
@@ -7870,7 +7870,7 @@ const TEST_101 = {
            {x: -8800, k: 'tree', s: 1.2, f: 0, v: 0}, {x: -9200, k: 'struik', s: 1.0, f: 1, v: 0} ],
   cliffs: [ {x: -10100, s: 1.4} ],
   ends: [ {x: -9650} ],
-  tips: [ { x: -350, t: 'Test level: the hoist hollow. Walk into the hollow, hit the water wheel at the back to send the lift up, then ride it. No enemies' } ]
+  tips: [ { x: -350, t: 'Test level: the hoist hollow. Walk into the hollow, pull the lever by the water wheel at the back to send the lift up, then ride it. No enemies' } ]
 };
 const TEST_LEVELS = [TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13, TEST_14, TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26, TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38, TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51, TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63, TEST_64, TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79, TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99, TEST_100, TEST_101];
 // de tutorial: een reeks van een, gestart met de knop The First Hunt onder Single Player (zie btnTutorial)
@@ -14522,7 +14522,10 @@ const TAKEL = {
   grotLicht: 0.5,
   grotSrc: 'design/savanne/takel/waterrad.png',
   grotRad: 0.86,             // de doorsnede van het waterrad als deel van de wielhoogte (wielH * s)
-  grotDraai: 0.35,           // het grote rad draait trager dan het takelwiel (deel van de wielhoek)            // zo licht is het grotwiel (het staat achterin, buiten het fakkellicht)
+  grotDraai: 0.35,
+  grotTrommel: 0.075,        // de straal van de trommel op de as, als deel van de doorsnede van het rad
+  grotOog: 340,              // het oog in het plafond waar het touw heen loopt: zoveel rechts van de as (wereld)
+  hendel: { h: 0.62, w: 0.1, hoek: 0.6, v: 5 },   // de hendel bij het grotwiel: hoogte en dikte in Amir, uitslag (rad) en snelheid           // het grote rad draait trager dan het takelwiel (deel van de wielhoek)            // zo licht is het grotwiel (het staat achterin, buiten het fakkellicht)
   putDiep: 4,                // en zo diep loopt de put door (onder in beeld zwart)
   wielH: 0.95,               // wielhoogte als deel van CHAR_H
   breed: 320,                // standaard plateaubreedte in wereld-px (9-slice: alleen het midden rekt mee)
@@ -14713,6 +14716,63 @@ function takelKetting(x0, y0, x1, y1, w, fase){
     ctx.strokeStyle = plat ? '#5c5852' : '#3e3a35'; ctx.lineWidth = Math.max(1, w * 0.22); ctx.stroke();
   }
   ctx.restore();
+}
+// een eilandje in de put (wiel met `eiland: {r, l}`): een stuk kleivloer dat uit het water omhoog komt, met een houten
+// bruggetje van de rand van de put (put.x1) ernaartoe. Alleen beeld: de vloer loopt daar gewoon door, de onzichtbare
+// muur staat aan de linkerkant van het eiland
+function takelEilandTeken(rad, p, groundY, scale, cx){
+  const e = rad.eiland, xl = cx + (e.l - world), xr = cx + (e.r - world), A = CHAR_H * scale;
+  // het eiland: klei die naar onder in het donker en in het water verdwijnt
+  const onder = sgOnder();
+  ctx.save(); ctx.beginPath();
+  ctx.moveTo(xl, groundY - 2); ctx.lineTo(xr, groundY - 2); ctx.lineTo(xr + A * 0.05, p.bodem); ctx.lineTo(xl - A * 0.06, p.bodem); ctx.closePath();
+  if (onder && imgReady(onder)){ ctx.save(); ctx.clip(); const th = 1.9 * A, tw = onder.naturalWidth * th / onder.naturalHeight; for (let x = xl - A * 0.1; x < xr + A * 0.1; x += tw) ctx.drawImage(onder, x, groundY - 8, tw, th); ctx.restore(); }
+  else { ctx.fillStyle = '#5a3420'; ctx.fill(); }
+  const g = ctx.createLinearGradient(0, groundY, 0, p.bodem);
+  g.addColorStop(0, 'rgba(20,10,6,0.25)'); g.addColorStop(0.25, 'rgba(10,6,4,0.75)'); g.addColorStop(1, 'rgba(2,2,2,1)');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(200,140,90,0.6)'; ctx.fillRect(xl, groundY - 3, xr - xl, Math.max(2, A * 0.02));   // de lichte rand bovenop
+  // het water ervoor nog een keer, half doorzichtig, zodat het eiland erin staat
+  ctx.fillStyle = 'rgba(14,27,32,0.55)'; ctx.fillRect(xl - A * 0.08, p.wy, xr - xl + A * 0.16, p.bodem - p.wy);
+  ctx.strokeStyle = 'rgba(190,225,230,0.4)'; ctx.lineWidth = Math.max(1, scale * 2);
+  ctx.beginPath(); ctx.moveTo(xl - A * 0.08, p.wy); ctx.lineTo(xr + A * 0.08, p.wy); ctx.stroke();
+  // het bruggetje: planken met twee palen in het water
+  const bl = xr, br = p.x1, dik = A * 0.07;
+  if (br > bl){
+    for (const px of [bl + (br - bl) * 0.3, bl + (br - bl) * 0.75]){
+      ctx.fillStyle = '#21160f'; ctx.fillRect(px - A * 0.03, groundY, A * 0.06, p.wy - groundY + A * 0.4);
+    }
+    ctx.fillStyle = '#3a271a'; ctx.fillRect(bl - A * 0.02, groundY - dik * 0.6, br - bl + A * 0.04, dik);
+    ctx.fillStyle = '#5a3e28'; ctx.fillRect(bl - A * 0.02, groundY - dik * 0.6, br - bl + A * 0.04, dik * 0.25);
+    ctx.strokeStyle = 'rgba(15,10,6,0.8)'; ctx.lineWidth = Math.max(1, scale * 1.5);
+    for (let x = bl + A * 0.12; x < br; x += A * 0.12){ ctx.beginPath(); ctx.moveTo(x, groundY - dik * 0.6); ctx.lineTo(x, groundY + dik * 0.4); ctx.stroke(); }
+  }
+}
+// de hendel bij het grotwiel (wiel met `hendel`, de x op de vloer): een houten voet met een hefboom die de rem van het
+// rad lost of zet. Staat het plateau op weg naar boven, dan ligt hij naar het rad toe (aan), anders naar je toe (uit).
+// Een balk loopt van de voet naar de rand van het rad (de rem). Tijdelijk getekend in code, tot er een Grok-plaat is
+function takelHendelTeken(t, rad, rwx, rR, groundY, scale, cx){
+  const H = TAKEL.hendel, hx = cx + (rad.hendel - world), hh = H.h * CHAR_H * scale, bw = H.w * CHAR_H * scale;
+  const doel = t.doel >= t.maxA - 1e-6 ? -H.hoek : H.hoek;
+  if (t.hendelA == null) t.hendelA = doel;
+  t.hendelA += (doel - t.hendelA) * Math.min(1, H.v / 60);
+  const voetY = groundY - hh * 0.22;
+  // de rembalk naar de rand van het rad
+  ctx.fillStyle = '#2a1c12'; ctx.fillRect(rwx + rR * 0.82, voetY - bw * 0.35, hx - (rwx + rR * 0.82), bw * 0.7);
+  ctx.fillStyle = '#4a3220'; ctx.fillRect(rwx + rR * 0.82, voetY - bw * 0.35, hx - (rwx + rR * 0.82), bw * 0.18);
+  ctx.fillStyle = '#1b1410'; ctx.fillRect(rwx + rR * 0.78, voetY - bw * 0.9, bw * 0.5, bw * 1.8);   // het remblok tegen het rad
+  // de voet
+  ctx.fillStyle = '#33231a'; ctx.beginPath(); ctx.moveTo(hx - bw * 1.6, groundY + 2); ctx.lineTo(hx - bw * 0.9, voetY - bw * 0.6);
+  ctx.lineTo(hx + bw * 0.9, voetY - bw * 0.6); ctx.lineTo(hx + bw * 1.6, groundY + 2); ctx.closePath(); ctx.fill();
+  // de hefboom, met een ijzeren band en een knop
+  ctx.save(); ctx.translate(hx, voetY - bw * 0.4); ctx.rotate(t.hendelA);
+  ctx.fillStyle = '#4a3220'; ctx.fillRect(-bw * 0.35, -hh * 0.8, bw * 0.7, hh * 0.8);
+  ctx.fillStyle = '#6a4a30'; ctx.fillRect(-bw * 0.35, -hh * 0.8, bw * 0.2, hh * 0.8);
+  ctx.fillStyle = '#3c3936'; ctx.fillRect(-bw * 0.45, -hh * 0.22, bw * 0.9, bw * 0.35);
+  ctx.fillStyle = '#2a1c12'; ctx.beginPath(); ctx.arc(0, -hh * 0.8, bw * 0.55, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#3c3936'; ctx.beginPath(); ctx.arc(hx, voetY - bw * 0.4, bw * 0.3, 0, Math.PI * 2); ctx.fill();
 }
 // het wiel in de inham (grot: true): waar zijn touw bij de paal uit de kleiwand komt, een eind boven de onderkant van
 // de overkapping (TAKEL.grotUit, sprite-eenheden), en een ijzeren oog op de plek waar het touw in of uit de klei gaat
@@ -15169,9 +15229,12 @@ function takelTekenEen(t, groundY, scale, cx){
     const wb = wielBasis(rad), rwx = cx + (rad.x - world), hubY = groundY - wb * scale - wielH * (rad.s || 1) * 194 / 325;
     if (rad.grot && level && level.inham && t.stam){   // het wiel in de inham: recht omhoog het plafond in, en bij de paal weer uit de wand
       const o = level.inham, pY = groundY - inhamPlafondH(o, rad.x) * scale, uY = takelGrotUitY(o, groundY, scale);
-      takelKetting(rwx, hubY, rwx, pY + 6, touwW * 1.3, fase);
-      takelKetting(cx + (o.r - world), uY, cx + (stamMidW(t) - world), uY, touwW * 1.3, fase);
-      takelOog(rwx, pY + 4, wielH); takelOog(cx + (o.r - world) - 3, uY, wielH);
+      // het touw loopt van de bovenkant van de trommel schuin naar een oog in het plafond, zodat je ziet dat het rad het
+      // opwindt (en niet aan het touw hangt); bij de paal komt het weer uit de wand
+      const tr = wielH * (rad.s || 1) * TAKEL.grotRad * TAKEL.grotTrommel, ox = rad.x + TAKEL.grotOog, oY = groundY - inhamPlafondH(o, ox) * scale + 6;
+      takelTouw(rwx + tr * 0.3, hubY - tr, cx + (ox - world), oY, touwW, -fase);
+      takelTouw(cx + (o.r - world), uY, cx + (stamMidW(t) - world), uY, touwW, -fase);
+      takelOog(cx + (ox - world), oY - 2, wielH); takelOog(cx + (o.r - world) - 3, uY, wielH);
       continue;
     }
     if (t.touwBalk && t.stam){                      // het drijftouw loopt kort en recht naar een scharniertje op de paal
@@ -15243,6 +15306,8 @@ function takelTekenEen(t, groundY, scale, cx){
       if (rad.grot) ctx.filter = 'none';
       if (zakt) ctx.restore();
       if (put) takelPutVoor(put, rwx, wielW * k * 0.42, groundY, scale);
+      if (put && rad.eiland) takelEilandTeken(rad, put, groundY, scale, cx);
+      if (rad.hendel != null) takelHendelTeken(t, rad, rwx, wielH * k * TAKEL.grotRad / 2, groundY, scale, cx);
     }
   }
   if (showBoxes){
@@ -64656,6 +64721,10 @@ function loop(now){
       const wielH = TAKEL.wielH * CHAR_H * scale, wielW = wielH * 274 / 325, rw = wielW * 0.42;   // de schijf: het ronde deel rond de hub
       // elk wiel op zijn eigen plek (x) en hoogte (off); een lijst-wiel heeft een modus, een oud wiel een dir
       const wielen = takelWielLijst(tk).filter(rad => !achterMasker(rad.x, wielBasis(rad))).map(rad => {   // een tandwiel binnen een masker dat er nog ligt is niet te raken
+        if (rad.hendel != null){                      // een rad met een hendel: je raakt de hendel, niet het rad zelf
+          const hx = cx + (rad.hendel - world), hh = TAKEL.hendel.h * CHAR_H * scale, hw = 0.22 * CHAR_H * scale;
+          return { box: { l: hx - hw, r: hx + hw, t: groundY - hh, b: groundY - hh * 0.15 }, dir: rad.dir, modus: rad.modus, x: rad.hendel, off: -0.25 * CHAR_H };
+        }
         const k = rad.s || 1, rwx = cx + (rad.x - world), cy = groundY - wielBasis(rad) * scale - wielH * k * 194 / 325;
         return { box: { l: rwx - rw * k, r: rwx + rw * k, t: cy - rw * k, b: cy + rw * k }, dir: rad.dir, modus: rad.modus, x: rad.x, off: rad.off || 0 };
       });
@@ -66005,7 +66074,9 @@ function leesTakel(q){
                      s: Number(w.s) > 0 ? Number(w.s) : 1,                // de grootte van dit wiel (1 is TAKEL.wielH)
                      grot: w.grot === true,
                      bak: Number(w.bak) > 0 ? Number(w.bak) : 0,          // met grot: een diepe put met water tot zoveel rechts van het wiel
-                     water: w.water != null ? Number(w.water) : undefined, // het water in die put: zoveel Amir onder de vloer (zonder: TAKEL.putWater)                               // in de inham: het touw loopt het plafond in en komt bij de paal uit de wand
+                     water: w.water != null ? Number(w.water) : undefined,
+                     hendel: w.hendel != null ? Number(w.hendel) : undefined,
+                     eiland: w.eiland && Number.isFinite(Number(w.eiland.r)) ? { r: Number(w.eiland.r), l: Number(w.eiland.l) } : undefined,   // een eilandje in de put met een bruggetje ernaartoe   // een hendel op de vloer (x): die raak je in plaats van het rad // het water in die put: zoveel Amir onder de vloer (zonder: TAKEL.putWater)                               // in de inham: het touw loopt het plafond in en komt bij de paal uit de wand
                      modus: ['slagop', 'slagneer', 'liftop', 'liftneer', 'schakellift', 'schakelslag'].includes(w.modus) ? w.modus : 'schakellift' })) : undefined,
            takelaarZij: q.takelaarZij != null ? Number(q.takelaarZij) : undefined,
            // een lift bij een galerij: de index in stad.galerijen; het plateau voegt zich naar de rand ervan (takelGalerijStap)
