@@ -240,3 +240,9 @@ anders een gekartelde stippelrand).
 - `tools/tau1/sluip_onder.py`: alles onder de broeksband pixel voor pixel uit het originele frame, daarboven Grok, de
   beige Grok-vacht ligt er altijd bovenop. Toegepast op 0 en 11.
 - Grok-tegoed vandaag: 3 beeldgeneraties. Wacht op akkoord voor de overige 26.
+
+## 29-11 22:50: vachtkleur terug naar het origineel
+Tom: de vacht wordt in sommige frames donkerder; de originele vachtkleur van Amir is goed (een tintje donkerder mag), en
+de vacht is op sommige plekken te veel. `tools/tau1/sluip_kleur.py`: kap en vacht (beige pixels) in Lab op gemiddelde en
+spreiding van de vacht in de 28 originele sluipframes (`sluip_vachtkleur.json`), 3 L-punten donkerder. Elk frame krijgt
+zo exact dezelfde vachtkleur. Volgorde nu: aankleed -> onder -> kleur. Hoeveelheid vacht: nog open, vraag aan Tom.
