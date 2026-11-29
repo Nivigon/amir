@@ -302,3 +302,16 @@ zo exact dezelfde vachtkleur. Volgorde nu: aankleed -> onder -> kleur. Hoeveelhe
   schaduw optillen werkt niet (`rapport/gezicht_test.png`, modderig).
 - Nieuwe koers: eerst een paar stilstaande actieshots vanuit het oorspronkelijke inspiratiebeeld + de lange mantel, om het
   uiterlijk onder de kap vast te leggen. Daarna kopvel en frames. Zie project-doc claude/tau1_overdracht.md.
+
+## 30-11 00:45: actieshots, proef 1 (stokslag)
+- Ogen (Tom): "leeuwen ogen, duidelijk iets veranderd maar ruimte laten voor de laatste vorm die we ooit gaan maken".
+  Gekozen: goudgeel, amandel, buitenhoeken iets omhoog, iets minder oogwit, gewone ronde pupil. Zware zwarte rand,
+  traanlijn en smalle kattenpupil bewaard voor een latere vorm.
+- Bronnen opgehaald uit Grok: `bron/actieshots/ontwerp_d2fe_vol.png` (d2fe7961, 970x800) en `ontwerp_d2fe_kop.png`
+  (kop op ware grootte, 500x500).
+- Uploads: `ref1_ontwerp.png` (ontwerp op 1650x1100), `ref2_kop.png` (kop-close-up), `ref3_stijl.png` (Amir + bandiet).
+  Prompt: `bron/actieshots/prompt_slag.txt`.
+- Resultaat Grok 71e2d1d2: `bron/actieshots/proef_slag_71e2d1d2.png` (+ `_kop.png`), vergelijking
+  `rapport/actieshots/proef_slag_vgl.png`. Gezicht goed leesbaar, ogen goud en amandel, mantel breed en waaiert uit.
+  Let op: kapschaduw lichter dan in het ontwerp, gezicht iets frontaler, mantel erg groot (cape-achtig), lijnen nog wat dun.
+- Grok-tegoed: 1 beeldgeneratie. Wacht op Toms akkoord voor de rest.
