@@ -63,6 +63,13 @@ een takelwiel met een hangend plateau: `{x, px, breed, laag, hoog, stappen, begi
 Met `touwBalk: true` (naast `stam`) lopen de drijftouwen van de wielen niet naar boven uit beeld maar kort en recht naar
 een scharniertje op de paal (Test 101).
 
+Een wiel in `wielen` kan `s` hebben (de grootte, 1 is `TAKEL.wielH`; de raakschijf groeit mee) en `grot: true`: dan staat
+het in de inham (`inham`) en loopt zijn drijftouw recht omhoog het kleiplafond in, met een ijzeren oog, en komt het bij de
+paal weer uit de wand, `TAKEL.grotUit` boven de onderkant van de overkapping. Een `absH` onder de grondlijn laat het wiel
+zakken: wat onder de grond zit tekent niet, en het grotwiel krijgt een waterbak tot `TAKEL.grotBak` (decor,
+`takelGrotBak`). Zet er een onzichtbare zwever (`look: 'geen'`, `onder: 0`) voor, dan loop je het rad niet in maar raak
+je het alleen (Test 101).
+
 ## veld `inham`
 
 een uitgeholde gang onder een zwever, in zijaanzicht zonder perspectief: `{r, l, hR, hL, onder, gat, seed}`. `r` is de
@@ -71,7 +78,9 @@ gang de vlakke grotachterwand van De Holle Berg (`design/savanne/grot/achterwand
 eind bijna zwart, met daar een klein donker gat (`gat` vanaf `l`). Onder de zwever hangt een grillig plafond van klei
 (de ondervloer van de kleigrond, donker) dat van `hR` naar `hL` zakt, met bulten en hangende brokken uit `seed`, een
 donkere naad naar de rots, schaduw op de wand en worteltjes. Het is decor: de botsing is de zwever, dus zet daar dezelfde
-`onder` en houd `hL` boven een Amir. `inhamAchter` tekent voor de terrassen, `inhamNa` erna. Proefstuk Test 101.
+`onder` en houd `hL` boven een Amir. `inhamAchter` tekent voor de terrassen, `inhamNa` erna. Vroeger stond de gang onder water: op de wand een lichte
+waterlijn (`INHAM.waterlijn`, deel van `hL`) met daaronder wat donkerder, natte strepen van het plafond (`INHAM.strepen`) en
+druppels die uit het plafond vallen met een kringetje op de vloer (`INHAM.druppels`, `INHAM.druppelT`). Proefstuk Test 101.
 
 ## veld `maskers`
 
