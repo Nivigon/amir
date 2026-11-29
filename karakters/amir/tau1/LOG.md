@@ -134,3 +134,6 @@ Tom: driekwart "veel beter". Erbij: knipperen en een diepere schaduw (`tools/tau
 resolutie). Knipperen volgt het origineel: wit in het nabije oog geteld op de plek van het oog per frame (dicht 10-14,
 half 15). Diepere schaduw (`DIEP=0.85`): het gezicht boven een lijn net onder de ogen naar de ontwerpschaduw (24,14,12),
 ogen (amber, wit) en kapvoering blijven. Proef: `rapport/sluipen_diep.gif` en `_kop.gif` (driekwart en dieper naast elkaar).
+In het spel bekeken (Test 90, lokaal: de dieper-frames in tau1_spel/stokken/sluipen, niet gecommit): `sluipen_ingame.mp4`.
+Tom: "lijkt wel aardig". Vacht moet langer, zoals in het ontwerp (ruige vacht over de rug tot over de schouderbladen en
+langs de rug omlaag). Tanden: in het ontwerp ivoor, in nacht 2 witter. Klauwkrassen op de broek komen nog.
