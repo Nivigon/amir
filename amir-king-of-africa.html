@@ -14527,7 +14527,7 @@ const TAKEL = {
   grotOog: 340,              // het gat in het plafond waar het touw heen loopt: zoveel rechts van de as (wereld)
   grotTouw: 0.55,            // het touw van het grotwiel is zo donker
   grotTouwDik: 1.35,         // en zo dik (twee naast elkaar)
-  brug: { top: -0.01, diep: 0.2, balk: 0.06, plank: 0.16 },   // het bruggetje naar het eilandje (in Amir): bovenvlak zo diep als de vloer, voorbalk, plankbreedte
+  brug: { src: 'design/savanne/takel/brug.png', gat: 640, links: 2, top: -5, licht: 0.85 },   // het bruggetje uit Grok: zoveel beeldpixels is het gat breed, zoveel steekt hij links uit, zijn bovenkant t.o.v. de vloer (beeldpixels), en hoe licht
   grotIn: 4,                 // en eindigt zoveel (sprite-eenheden) in de klei van het plafond, bij een donker gat
   hendel: { h: 0.62, w: 0.1, hoek: 0.6, v: 5 },   // de hendel bij het grotwiel: hoogte en dikte in Amir, uitslag (rad) en snelheid
   putDiep: 4,                // en zo diep loopt de put door (onder in beeld zwart)
@@ -14724,37 +14724,18 @@ function takelKetting(x0, y0, x1, y1, w, fase){
 // een eilandje in de put (wiel met `eiland: {r, l}`): een stuk kleivloer dat uit het water omhoog komt, met een houten
 // bruggetje van de rand van de put (put.x1) ernaartoe. Alleen beeld: de vloer loopt daar gewoon door, de onzichtbare
 // muur staat aan de linkerkant van het eiland
+let takelBrugImg = null;
 function takelEilandTeken(rad, p, groundY, scale, cx){
-  // het eiland zelf is de gewone vloer: de put laat dat stuk open (takelPut, segs). Hier het bruggetje: planken die
-  // precies tussen de twee randen liggen, met dezelfde diepte als de vloer (het bovenvlak van de grond, TAKEL.brug.diep),
-  // daaronder een voorbalk en palen in het water
-  const e = rad.eiland, A = CHAR_H * scale, B = TAKEL.brug;
-  const xl = cx + (e.r - world), xr = p.x1, top = groundY + B.top * A, bodem = groundY + B.diep * A, balk = B.balk * A;
-  if (xr <= xl) return;
-  // de palen
-  for (const f of [0.18, 0.82]){
-    const px = xl + (xr - xl) * f;
-    ctx.fillStyle = '#1e140d'; ctx.fillRect(px - A * 0.035, bodem, A * 0.07, p.wy - bodem + A * 0.5);
-    ctx.fillStyle = 'rgba(120,85,55,0.35)'; ctx.fillRect(px - A * 0.035, bodem, A * 0.018, p.wy - bodem + A * 0.5);
-  }
-  // het dek: planken van voor naar achter, van bovenaf gezien
-  const g = ctx.createLinearGradient(0, top, 0, bodem);
-  g.addColorStop(0, '#4a3220'); g.addColorStop(1, '#6e4c30');
-  ctx.fillStyle = g; ctx.fillRect(xl, top, xr - xl, bodem - top);
-  const pw = B.plank * A, n = Math.max(1, Math.round((xr - xl) / pw)), w = (xr - xl) / n;
-  for (let k = 0; k < n; k++){
-    const v = ((k * 37 + e.r) % 5) / 5;                 // elke plank een tikje anders
-    ctx.fillStyle = 'rgba(' + (v > 0.5 ? '255,220,170,' + (0.05 + v * 0.06) : '0,0,0,' + (0.05 + v * 0.08)) + ')';
-    ctx.fillRect(xl + k * w, top, w, bodem - top);
-    ctx.fillStyle = 'rgba(20,12,7,0.75)'; ctx.fillRect(xl + k * w, top, Math.max(1, A * 0.008), bodem - top);   // de naad
-  }
-  ctx.fillStyle = 'rgba(20,12,7,0.6)'; ctx.fillRect(xl, top, xr - xl, Math.max(1, A * 0.01));   // de achterrand
-  // de voorbalk
-  ctx.fillStyle = '#2e1f14'; ctx.fillRect(xl, bodem, xr - xl, balk);
-  ctx.fillStyle = 'rgba(150,105,65,0.45)'; ctx.fillRect(xl, bodem, xr - xl, Math.max(1, balk * 0.22));
-  // spijkers in de voorbalk
-  ctx.fillStyle = '#141110';
-  for (let k = 0; k <= n; k++){ ctx.beginPath(); ctx.arc(xl + Math.min(xr - xl - 3, Math.max(3, k * w)), bodem + balk * 0.55, Math.max(1, A * 0.011), 0, Math.PI * 2); ctx.fill(); }
+  // het eiland zelf is de gewone vloer: de put laat dat stuk open (takelPut, segs). Hier het bruggetje uit Grok
+  // (design/savanne/takel/brug.png, 059a7a5d): gemaakt als edit van een ingame schermafdruk van dit gat, dus de plaat
+  // past precies tussen de randen. TAKEL.brug zegt welke beeldpixels het gat zijn, zodat hij meeschaalt met de breedte
+  if (!takelBrugImg) takelBrugImg = zetBron(new Image(), TAKEL.brug.src, () => console.warn('ontbreekt: ' + TAKEL.brug.src));
+  if (!imgReady(takelBrugImg)) return;
+  const B = TAKEL.brug, e = rad.eiland, gl = e.r, gr = rad.x + rad.bak, u = (gr - gl) / B.gat;   // wereld per beeldpixel
+  const x = cx + (gl - B.links * u - world), w = takelBrugImg.naturalWidth * u, h = takelBrugImg.naturalHeight * u;
+  ctx.save(); ctx.filter = 'brightness(' + B.licht + ')';
+  ctx.drawImage(takelBrugImg, x, groundY + B.top * u, w, h);   // x in de wereld is al schermpixels, dus geen scale
+  ctx.restore();
 }
 // de hendel bij het grotwiel (wiel met `hendel`, de x op de vloer): een houten voet met een hefboom die de rem van het
 // rad lost of zet. Staat het plateau op weg naar boven, dan ligt hij naar het rad toe (aan), anders naar je toe (uit).
@@ -15335,8 +15316,8 @@ function takelTekenEen(t, groundY, scale, cx){
       } else ctx.drawImage(wim, rwx - wielW * k / 2, baseY - wielH * k, wielW * k, wielH * k);
       if (rad.grot) ctx.filter = 'none';
       if (zakt) ctx.restore();
+      if (put && rad.eiland) takelEilandTeken(rad, put, groundY, scale, cx);   // het bruggetje voor het water, zodat de palen erin staan
       if (put) takelPutVoor(put, rwx, wielW * k * 0.42, groundY, scale);
-      if (put && rad.eiland) takelEilandTeken(rad, put, groundY, scale, cx);
       if (rad.hendel != null) takelHendelTeken(t, rad, rwx, wielH * k * TAKEL.grotRad / 2, groundY, scale, cx);
     }
   }
