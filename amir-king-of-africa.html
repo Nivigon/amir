@@ -27803,7 +27803,12 @@ const PATHFINDER = { w: 624, h: 69, tipX: 623, tipY: 34.5, knoop: [509.9, 41.3],
   groot: 1.06,   // een fractie groter getekend dan de gewone speer (vanaf de punt), zodat hij net wat meer opvalt
   vaan: [[23.7, 4.3], [31.8, 4.3], [76.6, 4.3], [121.2, 4.3]],   // per stand het knoopje in px van dat plaatje
   wind: { ren: 520, lucht: 0.25 } };   // op de rug: bij deze vaart waait hij helemaal uit; in de lucht wat extra
-const PROOI = { duur: 3, extra: 1, traag: 0.2, knipper: 1, in: 0.22, flits: 0.2 };   // extra: zoveel leven meer per treffer; traag: zoveel trager
+const PROOI = { duur: 3, extra: 1, traag: 0.2, knipper: 1, in: 0.22, flits: 0.2,   // extra: zoveel leven meer per treffer; traag: zoveel trager
+  // de jacht gaat door (29-11-2026): sterft een prooi, dan vliegt het vaantje naar de dichtstbijzijnde levende vijand binnen
+  // bereik (in Amir, zijn niveau: hoog Amir verschil) en die is prooi voor de tijd die nog over was (minstens min s).
+  // vlucht: zo lang vliegt het vaantje in een boog (boog: zo hoog, in Amir) van de een naar de ander (prooiOver)
+  over: { bereik: 2.2, hoog: 0.5, min: 1, vlucht: 0.32, boog: 0.6 } };
+const prooiVluchten = [];                          // vaantjes onderweg naar de volgende prooi: {x0, h0, doel, rest, t}
 let pfImg = null, pfVaan = [];
 function pfLaad(){
   if (pfImg) return;
@@ -27920,6 +27925,19 @@ function pfStap(dt){
     if (dt > 0) prooiTraag(s);
     if (p.t <= 0){ delete s.prooi; prooiLijst.splice(i, 1); }
   }
+  for (let i = prooiVluchten.length - 1; i >= 0; i--){   // het vaantje vliegt naar de volgende prooi (prooiOver)
+    const v = prooiVluchten[i]; v.t += dt;
+    const o = v.doel;
+    if (!o || !(o.hp > 0) || o.state === 'dood' || o.state === 'dying' || o.state === 'weg'){ prooiVluchten.splice(i, 1); continue; }
+    if (v.t < PROOI.over.vlucht) continue;
+    prooiVluchten.splice(i, 1);
+    const oud = o.prooi ? o.prooi.t : 0;
+    prooiZet(o);
+    o.prooi.t = Math.max(oud, v.rest);              // de tijd die nog over was, of wat hij al had
+    if (typeof mpCoopAan === 'function' && mpCoopAan() && pvp.host && o.mpId != null){
+      const a = mpcVind(o); if (a) pvpZend({ t: 'prooi', a, id: o.mpId, rest: o.prooi.t });
+    }
+  }
 }
 // ---- de Shield Piercer: de speer met de ijzeren knol, door het schild heen (zie "de Shield Piercer" in notities/speer.md) ----
 // Te koop in de winkel van Co-op (MPC_WINKEL, 'piercer'), in de sandbox de knop Shield Piercer (sbPiercer). Net als de
@@ -28034,6 +28052,46 @@ function pfMarkeert(){
   const a = speerAanvalNu();
   if (!a || a.soort !== 'pathfinder') return false;
   return a.aanval === 'kort' || a.aanval === 'ver' || speerKansTrek('pathfinder', a.aanval);
+}
+// de jacht gaat door: een gemarkeerde vijand sterft (vanuit vijandDood), en het vaantje vliegt naar de dichtstbijzijnde
+// levende vijand binnen PROOI.over.bereik op zijn niveau (geen baas, geen schildman: daar doet de extra schade niets).
+// Die is prooi voor de tijd die nog over was, minstens PROOI.over.min. Alleen solo en bij de host; die zegt het de gasten
+function prooiOver(s){
+  const p = s && s.prooi, O = PROOI.over;
+  if (!p || !(p.t > 0) || (typeof mpcGast === 'function' && mpcGast())) return;
+  const R = O.bereik * CHAR_H;
+  let best = null, bd = Infinity;
+  for (const q of MPC_LIJSTEN){
+    if (q.los || q.k === 'vogels' || q.k === 'schildmannen' || q.k === 'goudapen') continue;
+    for (const o of q.l()){
+      if (!o || o === s || !(o.hp > 0) || o.boss || o.state === 'dood' || o.state === 'dying' || o.state === 'weg' || o.exe) continue;
+      if (prooiVluchten.some(v => v.doel === o)) continue;
+      const d = Math.abs(o.x - s.x);
+      if (d <= R && Math.abs((o.base || 0) - (s.base || 0)) < CHAR_H * O.hoog && d < bd){ best = o; bd = d; }
+    }
+  }
+  if (!best) return;
+  pfLaad();
+  prooiVluchten.push({ x0: s.x, h0: (s.base || 0) + CHAR_H * 1.15, doel: best, rest: Math.max(O.min, p.t), t: 0 });
+  tlogEffect('prooiOver');                          // de tester-logging: de markering sprong door (TLOG)
+}
+// het vaantje onderweg (vanuit de wereldtekening, naast goudVliegProj): in een boog van de dode prooi naar de volgende
+function prooiVluchtTeken(cx, groundY, scale){
+  if (!prooiVluchten.length) return;
+  const img = pfVaan[2];
+  if (!imgReady(img)) return;
+  const O = PROOI.over, ah = CHAR_H * scale;
+  for (const v of prooiVluchten){
+    const o = v.doel, k = Math.min(1, v.t / O.vlucht), e = k * k * (3 - 2 * k);
+    const x1 = o.x, h1 = (o.base || 0) + CHAR_H * 1.15;
+    const x = v.x0 + (x1 - v.x0) * e, h = v.h0 + (h1 - v.h0) * e + Math.sin(e * Math.PI) * CHAR_H * O.boog;
+    const sx = cx + (x - world), sy = groundY - h * scale;
+    const fk = (ah * 0.27) / img.naturalHeight, kn = PATHFINDER.vaan[2];
+    ctx.save();
+    ctx.translate(sx, sy); ctx.rotate(Math.sin(v.t * 30) * 0.25);
+    ctx.drawImage(img, -kn[0] * fk, -kn[1] * fk, img.naturalWidth * fk, img.naturalHeight * fk);
+    ctx.restore();
+  }
 }
 function prooiZet(s){
   pfLaad();
@@ -40224,7 +40282,7 @@ function speerKrachtTekst(soort){
     const K = SPEER_KANS.pathfinder;
     return 'Thrown, it always marks prey for ' + PROOI.duur + ' s; a stab marks ' + kans(K.steek) + ' times, the low sweep '
       + kans(K.zwaai) + ' per enemy. Marked prey is ' + Math.round(PROOI.traag * 100)
-      + '% slower, and every hit on it, also from your team, does a full life extra.';
+      + '% slower, and every hit on it, also from your team, does a full life extra. When marked prey dies, the pennant flies to the nearest enemy and the hunt goes on.';
   }
   if (soort === 'ardhi'){
     const K = ARDHI.kans;
@@ -45223,6 +45281,7 @@ function vijandDood(baas, wie){
   straatKill();                                    // de teller van een stadje met straten (zie "straten")                      // de teller van de arena-modus
   woedeVul(woedeWaarde('perKill'));                // elke kill vult de woedemeter (als je die hebt)
   tlogKill(wie);                                   // de tester-logging: mijn kill, en waarmee (TLOG)
+  if (wie && wie.prooi) prooiOver(wie);            // de Pathfinder: de markering springt door naar de volgende (PROOI.over)
   mkillKill(wie);                                  // de multikill-reeks en het rapport (zie "multikill"), voor goudKill: die leest de toon
   goudKill(wie);                                   // een goudstuk per kill, in een level met goud: hij vliegt uit wie naar de teller (zie "goud dat vliegt")
   if (!baas && Math.random() * DOOD_KANS >= 1) return;
@@ -62874,6 +62933,7 @@ function loop(now){
                  ? { x: pcx + (facing === 1 ? -1 : 1) * steekDX() * scale, y: y + steekY() * scale, van: pcx } : null,
                javBox, swbox, sweepId);
     goudVliegProj(cx, groundY, scale);               // voor het goud dat vliegt: waar de gevallen vijand in beeld staat
+    prooiVluchtTeken(cx, groundY, scale);            // het vaantje dat naar de volgende prooi vliegt (PROOI.over)
     // ---- stof van de schorpioenen ------------------------------------
     if (wdust.length){
       ctx.save();
@@ -77863,7 +77923,7 @@ const MPC_WINKEL = [
   { k: 'kracht', cat: 'wapen',   naam: 'Full Circle: more damage', prijs: 50, uitleg: '1.5 damage and a big knockback', eis: 'fc', speer: true },
   { k: 'rond', cat: 'wapen',     naam: 'Full Circle: all around',  prijs: 50, uitleg: 'The spin hits everyone around you, also behind you', eis: 'fc', speer: true },
   { k: 'slot', cat: 'wapen',     naam: 'Extra spear slot',         prijs: 45, uitleg: 'A second spare spear on your back', speer: true, duel: true },
-  { k: 'pathfinder', cat: 'wapen', nieuw: true,  naam: 'Pathfinder Spear',      prijs: 40, uitleg: 'One of your spears becomes a Pathfinder Spear. Thrown, it marks prey for 3 s (a stab 1 in 5, the low sweep 1 in 4): it is 20% slower, and every hit on it, also from your team, does a full life extra. One per spear slot. Z swaps the spear in your hand', speer: true,
+  { k: 'pathfinder', cat: 'wapen', nieuw: true,  naam: 'Pathfinder Spear',      prijs: 40, uitleg: 'One of your spears becomes a Pathfinder Spear. Thrown, it marks prey for 3 s (a stab 1 in 5, the low sweep 1 in 4): it is 20% slower, and every hit on it, also from your team, does a full life extra. When marked prey dies, the mark jumps to the nearest enemy close by for the time that was left. One per spear slot. Z swaps the spear in your hand', speer: true,
     sfeer: 'The Pathfinder Spear is not easily earned. Those who carry it walk first, so the others may walk home.', bron: 'Elder Mwangi of the Mkuki' },   // PROOI, zie "de Pathfinder Spear"
   { k: 'piercer', cat: 'wapen', nieuw: true,  naam: 'Shield Piercer',        prijs: 40, uitleg: 'One of your spears becomes a Shield Piercer: it can punch through a shield, and a shield bandit without his shield falls in one blow. A far throw 2 in 3, a short throw 1 in 3, a stab or the low sweep 1 in 8. One per spear slot. Z swaps the spear in your hand', speer: true,
     sfeer: 'A shield is a promise. The Piercer breaks promises.', bron: 'Elder Mwangi of the Mkuki' },   // SPEER_KANS, zie "de Shield Piercer"
@@ -79281,7 +79341,7 @@ function mpCoopOntvang(m){
   if (m.t === 'gifSpat'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) gifSpat(o, !!m.tik); return true; }   // een gast gooide stof in de ogen van een vijand
   if (m.t === 'ah'){ if (!laadWacht && m.p != null && m.p !== pvp.mij){ ardhiLaad(); ardhiHeelAnder[m.p] = { t: 0, vx: +m.x || 0, vh: +m.h || 0 }; } return true; }   // de druppel van een teamgenoot (ARDHI)
   if (m.t === 'wortel'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) ardhiWortelZet(o); return true; }   // de host zette wortels (ARDHI)
-  if (m.t === 'prooi'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) prooiZet(o); return true; }   // de host maakte hem prooi (zie "de Pathfinder Spear")
+  if (m.t === 'prooi'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host){ prooiZet(o); if (m.rest > 0) o.prooi.t = m.rest; } return true; }   // de host maakte hem prooi (zie "de Pathfinder Spear")
   if (m.t === 'gk'){ if (!laadWacht) gkKlapBeeld(m.x, m.x2, m.d, nowScale(), m.b * nowScale(), m.v); return true; }   // de grondklap van een ander: alleen beeld en geluid
   if (m.t === 'au2'){ if (!laadWacht){ tlog.hint = m.b || null; mpcHurtOrig(!!m.l, m.s || 1); tlog.hint = null; } return true; }   // m.b: wie mij raakte, voor de tester-logging
   // de terugstoot die de host voor mij uitrekende (de landingsklap van de schildbandiet): nooit zwakker dan een al lopende
