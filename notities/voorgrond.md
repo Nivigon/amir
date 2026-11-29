@@ -95,7 +95,7 @@ Staat de camera binnen (een kamer of de winkel, `binnenNu()`), dan tekenen `draw
 
 `KRUINEN`, `drawKruinen`, `kruinenAan`: op de savanne hangt er met `kruinen: true` af en toe bovenin beeld de onderkant van een
 acaciakruin die vlak voor de camera staat, bijna zwart en onscherp, de savanne-tegenhanger van het bladerdak in het regenwoud.
-De plaatjes zijn de bovenkant van de goedgekeurde acacia's (`design/savanne/vegetatie/kruin_a..c.png`), via `vgPlaatje` onscherp
+Het is de hele boom (de goedgekeurde acacia, acacia_hoog en acacia_scheef, geen uitgeknipte kruin: die gaf een snijrand en losse takjes), zo groot dat de kruin bovenin hangt; takken en stam lopen eronder zacht weg (`KRUINEN.weg`). Via `vgPlaatje` onscherp
 en getint (`KRUINEN.kleur`, met de schaduw van de voorgrond mee in de nacht). Vast per level (`lvZaad`), schuift sneller dan de
 wereld (`par` 1,55), valt onder de grond weg zoals de voorgrond. Aan in de acht savannelevels en Test 103.
 
