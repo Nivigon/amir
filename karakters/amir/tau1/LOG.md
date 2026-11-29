@@ -288,3 +288,9 @@ zo exact dezelfde vachtkleur. Volgorde nu: aankleed -> onder -> kleur. Hoeveelhe
   nog wat feller dan de buren. Kandidaat om opnieuw te maken als Tom het ziet.
 - Grok-tegoed vanavond: 37 beeldgeneraties in totaal (proeven 9, productie 28).
 - Niet gemerged, niet in het spel gezet.
+
+## 30-11 00:20: knipper erin (Tom: "kunnen we de knipper er nog in gooien, maakt hem levendiger, met het origineel")
+- Het origineel knippert: half bij 9 en 15, dicht 10-14 (gemeten op het oogwit). `tools/tau1/sluip_knipper.py` zoekt de
+  amberogen in de kapschaduw en doet ze op dezelfde frames dicht: gloed uit (schaduwkleur) plus een dun donker-amber
+  ooglid; half = bovenste helft dicht. Geen Grok nodig.
+- `rapport/knipper_3paneel.mp4`, `rapport/knipper_kop.mp4` (kop van dichtbij).
