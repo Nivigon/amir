@@ -109,11 +109,12 @@ ravijn, bij de hut en de muur, en de voorgrond (`VG_SOORT`, met `struik.png`). S
 
 ## de tussenlaag
 
-`TUSSEN`, `tussenTeken`, `tussenBak`, `tussenAuto` (29-11-2026, waarden van Tom uit het tussenlaag-tooltje): losse bomen en struiken
-uit de savanne vegetatie op zo'n vijftig meter, getekend na het verre decor en voor de grond, zodat de grond hun voet dekt (`zak`).
-Kleiner (`s`, deel van de ware grootte), wazig (`blur`) en een laag nevel (`nevel`) in de kleur van het uitzicht (`mistColor` half naar
-`sky[2]`), een keer gebakken per soort en maat. Eigen parallax `TUSSEN.par` (0,7), zakt voor `camPar` mee als de camera klimt.
-`tussen: true` spreidt ze vast per level (vakken van 1500, 60 procent een boom, soms een struik ernaast). Proefstuk Test 103.
+`TUSSEN`, `tussenTeken`, `tussenBak`, `tussenAuto` (29-11-2026): losse bomen, rotsen (`sav_kopje`, `sav_tafelrots`) en hutjes op zo'n
+vijftig meter, getekend na het verre decor en voor de grond, zodat de grond hun voet dekt (`zak`). Twee dieptes (`TUSSEN.diepte`):
+dicht (0,48, wazig 0,6, nevel 0,22, parallax 0,78) en ver (0,34, wazig 1,2, nevel 0,32, parallax 0,62). Per soort (`TUSSEN.per`) gaan
+lichte stenen en leem eerst wat naar de landkleur (`donker`), en zakt een hut minder weg. Nevel in de kleur van het uitzicht
+(`mistColor` half naar `sky[2]`), een keer gebakken per soort en maat. `tussen: true` kiest per vak van 1300 een groepje uit
+`TUSSEN.groepen` (niets, boom, boom met struik, twee bomen, rots, hut met boom, dorpje, dode boom), vast per level. Proefstuk Test 103.
 
 ## achtergrondlagen, uitzicht per level
 
