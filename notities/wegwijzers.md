@@ -107,6 +107,14 @@ De oude boom en struik (`tree`, `struik`, met `boom_sheet.png` en `struik_sheet.
 Wat nog het oude droge gras (`design/drygrass.png`, `VEG.gras`) gebruikt: de polletjes aan de voet van de rotswand, de rand van een
 ravijn, bij de hut en de muur, en de voorgrond (`VG_SOORT`, met `struik.png`). Sandbox: Decor, rij Vegetatie. Proefstuk: Test 102.
 
+## de tussenlaag
+
+`TUSSEN`, `tussenTeken`, `tussenBak`, `tussenAuto` (29-11-2026, waarden van Tom uit het tussenlaag-tooltje): losse bomen en struiken
+uit de savanne vegetatie op zo'n vijftig meter, getekend na het verre decor en voor de grond, zodat de grond hun voet dekt (`zak`).
+Kleiner (`s`, deel van de ware grootte), wazig (`blur`) en een laag nevel (`nevel`) in de kleur van het uitzicht (`mistColor` half naar
+`sky[2]`), een keer gebakken per soort en maat. Eigen parallax `TUSSEN.par` (0,7), zakt voor `camPar` mee als de camera klimt.
+`tussen: true` spreidt ze vast per level (vakken van 1500, 60 procent een boom, soms een struik ernaast). Proefstuk Test 103.
+
 ## achtergrondlagen, uitzicht per level
 
 `SCENE0` en `SCENES`
