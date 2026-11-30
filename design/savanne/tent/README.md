@@ -1,35 +1,37 @@
 # De bandietentent (The Raid, Co-op Survival)
 
-De tent van het bandietenkamp. Het ontwerp bestond al: de tent uit The Waterhole (Grok e989e8f6, in de repo als
-`design/savanne/takel/bron/tent.png`). Die kwam niet door de stijlcheck van de stijlsheet (donkere inktlijnen, veel
-fijn detail in banen en touwen, eigen grond met gras eraan) en had geen dichte versie. Daarom opnieuw geschilderd:
-zelfde vorm (punt met middenpaal, zijpalen, scheerlijnen, gescheurd rood vaantje), rustiger, in de kleuren van de
-bandiet (indigo met wat rood), zonder grond.
+De tent van het bandietenkamp. Het ontwerp kwam uit The Waterhole (Grok e989e8f6, in de repo als
+`design/savanne/takel/bron/tent.png`) en is twee keer opnieuw geschilderd. De tweede keer (op verzoek van Tom: de
+eerste was te nieuw en te strak, een toernooitent met felle banen) met `hut_rond.png` als stijlreferentie: verbleekt,
+stoffig indigo doek in ongelijke banen, verstelde lappen in roest en huid, een gerafelde zoom vol rood stof, ruwe
+grijze palen en slappe touwen. Een arm bandietenkamp. Zelfde vorm: punt met middenpaal, zijpalen, scheerlijnen,
+gescheurd rood vaantje. Vergelijking oud en nieuw: `bron/proef_vergelijk.jpg`.
 
 ## Schaal en lijnen
 
 - **259 px per Amir**, dezelfde schaal als de hutten en de leemmuur.
-- Beide standen staan op **hetzelfde kader** (1217 x 722): over elkaar leggen en wisselen, niets verschuiven.
-- **Grondlijn**: y = 721, de onderste rij (onderkant doek en de voet van de scheerlijnen).
-- **Middenpaal** (en het midden van de ingang): x = 597.
-- De ingang loopt van de grond tot net onder de rode band (y ongeveer 397): **1,25 Amir** hoog, zodat een bandiet
+- Beide standen staan op **hetzelfde kader** (1171 x 714): over elkaar leggen en wisselen, niets verschuiven.
+- **Grondlijn**: y = 713, de onderste rij (onderkant doek en de voet van de scheerlijnen).
+- **Middenpaal** (en het midden van de ingang): x = 585.
+- De ingang loopt van de grond tot net onder de rode band (y ongeveer 389): **1,25 Amir** hoog, zodat een bandiet
   eruit kan stappen. In `tent_open.png` is hij donker en zo'n 0,9 Amir breed onderaan.
 - De tent is 4,7 Amir breed en 2,8 Amir hoog (tot de top van het vaantje).
 
 | bestand | maat (b x h) | wat |
 | --- | --- | --- |
-| `tent_dicht.png` | 1217 x 722 | flappen dicht, met een houten knevel in het midden |
-| `tent_open.png` | 1217 x 722 | flappen opzij gebonden aan de palen, donkere ingang |
+| `tent_dicht.png` | 1171 x 714 | flappen dicht, met een houten knevel in het midden |
+| `tent_open.png` | 1171 x 714 | flappen opzij gebonden met een touw, donkere ingang |
 
 ## Grok
 
-- **243c8b2a-0de0-46ae-9702-55642d86fd1f**: tent dicht. Bewerking van `tent_bron.jpg` (e989e8f6) met `hut_rond.png`
-  als stijlreferentie en het idle-frame van de bandiet voor de kleuren. Bron: `bron/tent_dicht_grok_243c8b2a.jpg`.
-- **56e9b2c7-5896-4190-ab4c-ab6e85bdfd1e**: tent open, bewerking van 243c8b2a (alleen de flappen). Bron:
-  `bron/tent_open_grok_56e9b2c7.jpg`.
+- **ad737a89-3ba1-43d2-97ac-a226f5e8c6d0**: tent dicht. Bewerking van de vorige tent (243c8b2a) met `hut_rond.png` als
+  stijlreferentie. Bron: `bron/tent_dicht_grok_ad737a89.jpg`.
+- **42c9059b-6c05-4fcb-9a35-e3ef8f9bd800**: tent open, bewerking van ad737a89 (alleen de flappen). Bron:
+  `bron/tent_open_grok_42c9059b.jpg`.
+- Vervangen: 243c8b2a (dicht) en 56e9b2c7 (open), te strak en te nieuw.
 
-Uitgeknipt met `bron/tent_knip.py <bron> <uit> <bovenkant ingang> <grondlijn>`; daarna losse spikkels weg en beide op
-de middenpaal en de grondlijn uitgelijnd.
+Uitgeknipt met `bron/tent_knip2.py bron/tent_knip.py` (witte achtergrond weg, beide op dezelfde uitsnede, schaal zo dat
+de ingang 1,25 Amir hoog is; de stofrand onder de zoom valt onder de grondlijn weg).
 
 ## Nog te doen (Claude Code)
 
