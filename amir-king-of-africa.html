@@ -41456,8 +41456,13 @@ const ISLOT = {
   // Een speler in de wolk (Amir of een teamgenoot) is voor schutters niet goed te zien: elk projectiel mist hem (islotInWolk).
   // De wolk is anderhalf keer zo groot als eerst (1,15 en 1,1), met meer en grotere plukken (deelR) zodat hij net zo dicht oogt
   bones: { duur: 6, breed: 1.725, hoog: 1.65, wolkPerS: 14, burst: 18, deelR: 1.25, kleur: [250, 249, 245], rand: [205, 203, 198], a: 0.4 },
-  // de slang: zoveel beten en dan weg; snelheid in Amir per s, het bereik van een beet en hoe lang een beet duurt
-  fangs: { beten: 5, v: 1.25, reik: 0.55, beetT: 0.62, beetFrame: 5, zoek: 6, maxT: 20, zak: 0.32 },
+  // de slangen: n slangen per zak (de tweede glipt tussen s later de andere kant op), elk zoveel beten of maxT s en dan weg;
+  // snelheid in Amir per s, het bereik van een beet en hoe lang een beet duurt. Een slag van een vijand die hem raakt
+  // kost hem een leven (leven, en daarna doof s niets: een slag duurt een paar frames), de laatste doodt hem
+// (islotSlangGeraakt). gloed: de ring in de kleur van de eigenaar eronder, zodat je ziet bij wie hij hoort.
+  // Op verzoek (30-11-2026) van een slang met 5 beten naar twee met 6 beten of 12 s: gemiddeld 2 tot 3 kills voor 30 goud
+  fangs: { n: 2, tussen: 0.35, beten: 6, leven: 2, doof: 0.7, v: 1.25, reik: 0.55, beetT: 0.62, beetFrame: 5, zoek: 6, maxT: 12, zak: 0.32,
+           gloed: { breed: 0.42, hoog: 0.09, a: 0.55 } },
   // de mieren: een muur van zoveel Amir aan elke kant van de kalebas; vijanden gaan er niet overheen, wie erin staat deinst terug
   ants: { duur: 5, breed: 1, voor: 0.9, n: 330, deins: 9 },
   // onzichtbaar: zoveel s, zoveel zichtbaar voor jezelf en je team; de eerste aanval eruit telt dubbel (dubbelT s lang)
@@ -41472,12 +41477,12 @@ const ISLOT = {
 // de teksten in de winkel en de inventory (de uitleg en het citaat koos de opdrachtgever)
 const MPC_WINKEL_KIV = {
   bones:   { uitleg: 'Throw it down. A cloud of stinking bone dust surrounds you. Nothing enemies throw or shoot can find you or your teammates inside.', sfeer: 'Crushed bones from... oh boy.' },
-  fangs:   { uitleg: 'Set the sack down. A snake slithers out and strikes the nearest enemy. It leaves after five bites.', sfeer: "Don't open it near your feet." },
+  fangs:   { uitleg: 'Set the sack down. Two snakes slither out and fight for you, each for six bites or twelve seconds. Two blows from an enemy kill a snake.', sfeer: "Don't open it near your feet." },
   ants:    { uitleg: "Set the jar down. Fire ants swarm the ground. Enemies won't cross them, and those caught inside fall back. Arrows and spears fly over.", sfeer: 'An ant bites. A fire ant burns.' },
   mirrors: { uitleg: "Drink it and vanish from your enemies' eyes. They roam around searching for you and do not strike. Attacking breaks the spell.", sfeer: 'Liquid glass from the Temple of Kemara.' },
   klei:    { uitleg: "Smear it under your feet. You can't jump, but every blow lands twice as hard.", sfeer: 'Feet of stone. Fists of thunder.' }
 };
-let islotTas = {}, islot = [null, null], islotKivKoop = false;
+let islotTas = {}, islot = [null, null], islotKivKoop = false, islotN = 0;
 const islotFx = [];                                 // wat er in de wereld ligt: wolken, slangen, mierenmuren
 const islotMir = {};                                // per speler-slot: { t, x, h } zolang hij onzichtbaar is
 let islotKleiT = 0, islotDubbelT = 0, islotGastX2 = false, islotKleiStapN = 0;
@@ -41548,7 +41553,7 @@ function islotToets(i){
   }
   islotTas[k]--;
   if (islotTas[k] <= 0){ islotTas[k] = 0; if (islot[0] === k) islot[0] = null; if (islot[1] === k) islot[1] = null; }
-  const m = { t: 'isl', k, x: Math.round(world), h: Math.round(ph), f: facing };
+  const m = { t: 'isl', k, x: Math.round(world), h: Math.round(ph), f: facing, n: islotN++ };
   if (pvp && pvp.coop) pvpZend(m);
   tlogEffect('item.' + k);                         // de tester-logging: een item uit een slot gebruikt (TLOG)
   islotStart(m, true);
@@ -41562,8 +41567,12 @@ function islotStart(m, zelf){
     islotFx.push({ k: 'bones', x: m.x, h: m.h, t: 0, geraakt: new Set(), deel: [], acc: 0 });
     islotGeluid('veeg', 0.7);
   } else if (m.k === 'fangs'){
-    const x = m.x + f * ISLOT.fangs.zak * A * 1.4;
-    islotFx.push({ k: 'fangs', x, zx: x, h: m.h, t: 0, dir: f, staat: 'zak', beten: 0, frame: 0, acc: 0, doel: null, a: 1, wolk: [] });
+    const F = ISLOT.fangs, x = m.x + f * F.zak * A * 1.4;
+    // een slang per stuk, met een id (eigenaar, worp, nummer) zodat de host zijn dood aan iedereen kan melden (isls);
+    // alleen de eerste tekent de zak, de volgende blijven er wat langer in en glippen de andere kant op
+    for (let i = 0; i < F.n; i++)
+      islotFx.push({ k: 'fangs', id: p + ':' + (m.n || 0) + ':' + i, p, x, zx: x, h: m.h, t: -i * F.tussen, dir: i % 2 ? -f : f, staat: 'zak',
+                     geenZak: i > 0, zakWeg: i > 0, beten: 0, frame: 0, acc: 0, doel: null, a: 1, wolk: [] });
   } else if (m.k === 'ants'){
     const x = m.x + f * ISLOT.ants.voor * A, B = ISLOT.ants.breed * A, mier = [];
     for (let i = 0; i < ISLOT.ants.n; i++){
@@ -41708,8 +41717,10 @@ function islotStap(dt){
     }
   }
 }
-// de slang van Sack o' Fangs: de zak ligt op de looplijn, de slang glipt eruit, de zak verdwijnt in een stofje, de slang
-// zoekt de dichtstbijzijnde vijand op zijn hoogte, bijt vijf keer en lost dan op. Vijanden zien hem niet (hij staat in geen lijst)
+// de slangen van Sack o' Fangs: de zak ligt op de looplijn, de slangen glippen eruit, de zak verdwijnt in een stofje, elke slang
+// zoekt de dichtstbijzijnde vijand op zijn hoogte (liefst een die de andere slang nog niet heeft), bijt ISLOT.fangs.beten keer
+// of tot maxT en lost dan op. Vijanden jagen niet op hem (hij staat in geen lijst), maar een slag die hem raakt doodt hem
+// (islotSlangGeraakt, alleen wie de vijanden rekent beslist dat en meldt het met isls)
 function islotSlangStap(e, dt, A, gezag){
   const F = ISLOT.fangs;
   e.acc += dt * 12; while (e.acc >= 1){ e.acc--; e.frame++; }
@@ -41717,14 +41728,21 @@ function islotSlangStap(e, dt, A, gezag){
   const puf = (x, n) => { for (let j = 0; j < n; j++) e.wolk.push({ x: x + (Math.random() - 0.5) * 0.2 * A, hh: 8 + Math.random() * 20, vx: (Math.random() - 0.5) * 80, vh: 10 + Math.random() * 40, r: 8 + Math.random() * 8, t: 0, leven: 0.4 + Math.random() * 0.4 }); };
   if (e.staat === 'zak'){ if (e.t > 0.7){ e.staat = 'uit'; e.uitT = e.t; } return true; }
   if (e.staat === 'uit' && e.t - e.uitT > 0.5 && !e.zakWeg){ e.zakWeg = true; puf(e.zx, 12); }
-  if (e.staat === 'weg'){ e.a -= dt * 2; if (e.a <= 0 && !e.wolk.length) return false; return true; }
+  if (e.staat === 'weg' || e.staat === 'dood'){ e.a -= dt * (e.staat === 'dood' ? 3 : 2); if (e.a <= 0 && !e.wolk.length) return false; return true; }
   if (e.t > F.maxT || e.beten >= F.beten){ if (e.staat !== 'weg'){ e.staat = 'weg'; puf(e.x, 14); } return true; }
-  // het doel: de dichtstbijzijnde levende vijand op zijn hoogte
-  let doel = null, best = F.zoek * A;
+  if (e.doof > 0) e.doof -= dt;
+  if (e.flits > 0) e.flits -= dt;
+  if (gezag && e.staat !== 'uit' && !(e.doof > 0) && islotSlangGeraakt(e, A)){ islotSlangDood(e); if (pvp && pvp.coop) pvpZend({ t: 'isls', id: e.id }); return true; }
+  // het doel: de dichtstbijzijnde levende vijand op zijn hoogte; een die een andere slang al bijt alleen als er geen ander is
+  const bezet = new Set(islotFx.filter(o => o !== e && o.k === 'fangs' && o.doel && o.staat !== 'weg' && o.staat !== 'dood').map(o => o.doel[1]));
+  let doel = null, best = F.zoek * A, doel2 = null, best2 = F.zoek * A;
   for (const [k, o] of islotVijanden()){
     if (Math.abs((o.base || 0) - e.h) > CHAR_H * 0.6) continue;
-    const d = Math.abs(o.x - e.x); if (d < best){ best = d; doel = [k, o]; }
+    const d = Math.abs(o.x - e.x);
+    if (bezet.has(o)){ if (d < best2){ best2 = d; doel2 = [k, o]; } }
+    else if (d < best){ best = d; doel = [k, o]; }
   }
+  doel = doel || doel2;
   if (e.staat === 'beet'){
     const nu = Math.floor((e.t - e.beetT0) / F.beetT * 8);
     if (nu >= F.beetFrame && !e.gebeten){
@@ -41737,12 +41755,51 @@ function islotSlangStap(e, dt, A, gezag){
   if (e.staat === 'uit' && e.t - e.uitT < 0.5){ e.x += e.dir * F.v * A * 0.6 * dt; return true; }
   e.staat = 'jacht'; e.doel = doel;
   if (!doel) return true;
-  const dx = doel[1].x - e.x;
-  e.dir = Math.sign(dx) || e.dir;
-  if (Math.abs(dx) > F.reik * A) e.x += e.dir * Math.min(Math.abs(dx) - F.reik * A * 0.9, F.v * A * dt);
-  else { e.staat = 'beet'; e.beetT0 = e.t; e.gebeten = false; }
+  // hij glipt langs de vijand (laag, onder zijn slag door) en bijt van achteren: zo ligt hij niet in de slag naar Amir.
+  // Draait de vijand zich om, dan ligt hij er wel (islotSlangGeraakt)
+  const o = doel[1], R = ISLOT_SLANG_RAAK[doel[0]], kijk = R && R.slang ? -(o.side || 1) : (o.face || 1);
+  const plek = o.x - kijk * F.reik * A * 0.85, dx = plek - e.x;
+  if (Math.abs(dx) > F.reik * A * 0.2){ e.dir = Math.sign(dx); e.x += e.dir * Math.min(Math.abs(dx), F.v * A * dt); }
+  else { e.dir = Math.sign(o.x - e.x) || e.dir; e.staat = 'beet'; e.beetT0 = e.t; e.gebeten = false; }
   return true;
 }
+// een slang is dood: een rood spatje en weg (ook als de host het meldt, isls)
+function islotSlangDood(e){
+  if (!e || e.staat === 'dood' || e.staat === 'weg') return;
+  e.geraakt = (e.geraakt || 0) + 1;
+  if (e.geraakt < ISLOT.fangs.leven){                // nog een leven: rood oplichten en een stukje terug, weg van de klap
+    e.doof = ISLOT.fangs.doof; e.flits = 0.25; e.staat = 'jacht'; e.doel = null; e.x -= e.dir * 0.25 * islotA();
+    for (let j = 0; j < 4; j++) e.wolk.push({ x: e.x, hh: 6 + Math.random() * 10, vx: (Math.random() - 0.5) * 70, vh: 10 + Math.random() * 30, r: 5 + Math.random() * 4, t: 0, leven: 0.3 + Math.random() * 0.2, rood: true });
+    return;
+  }
+  e.staat = 'dood'; e.doodT = e.t; e.doel = null;
+  for (let j = 0; j < 10; j++) e.wolk.push({ x: e.x + (Math.random() - 0.5) * 0.15 * islotA(), hh: 6 + Math.random() * 14, vx: (Math.random() - 0.5) * 90, vh: 10 + Math.random() * 50,
+    r: 6 + Math.random() * 6, t: 0, leven: 0.35 + Math.random() * 0.3, rood: true });
+}
+// wordt de slang geraakt? Een vijand op zijn hoogte, met zijn gezicht naar de slang, in het raakmoment van zijn slag (dezelfde
+// vensters als de treffer op Amir in loop en updateSchildman), met de slang binnen zijn bereik (in Amir, ruw naar het wapen).
+// Vijanden jagen niet op de slang: hij sneuvelt alleen als hij in een slag ligt, meestal een slag naar Amir of een teamgenoot
+const ISLOT_SLANG_RAAK = {
+  bandieten:     { reik: 0.6,  nu: o => o.state === 'slag' && o.frame >= BAN.raak[0] && o.frame <= BAN.raak[1] },
+  hyenas:        { reik: 0.5,  nu: o => o.state === 'storm' },
+  schildmannen:  { reik: 0.85, nu: o => o.state === 'strike' && o.frame >= SCHB.hitVan && o.frame <= SCHB.hitTot },
+  kooimannen:    { reik: 0.9,  nu: o => o.state === 'smash' && o.frame >= KOOI.impact && o.frame <= KOOI.impact + 1 },
+  zweepmannen:   { reik: 1.1,  nu: o => !!o.touw && zwmGevaar(o) },
+  snakes:        { reik: 0.45, slang: true, nu: o => !o.spuwer && o.state === 'bite' && SNK_STRIKE[o.frame] !== undefined },
+  scorps:        { reik: 0.4,  slang: true, nu: o => o.state === 'charge' },
+  fosforSlangen: { reik: 0.45, slang: true, nu: o => o.state === 'beet' && SNK_STRIKE[o.frame] !== undefined }
+};
+function islotSlangGeraakt(e, A){
+  for (const [k, o] of islotVijanden()){
+    const R = ISLOT_SLANG_RAAK[k];
+    if (!R || Math.abs((o.base || 0) - e.h) > CHAR_H * 0.6) continue;
+    const dx = e.x - o.x, kijk = R.slang ? -(o.side || 1) : (o.face || 1);
+    if (Math.abs(dx) > R.reik * A || (Math.abs(dx) > 0.12 * A && Math.sign(dx) !== kijk)) continue;
+    try { if (R.nu(o)) return true; } catch (err){}
+  }
+  return false;
+}
+function islotSlangDoodId(id){ const e = islotFx.find(o => o.k === 'fangs' && o.id === id); if (e) islotSlangDood(e); }
 // bij elke voet die neerkomt zolang de klei werkt: een smak, en soms een klontje klei van zijn voet
 function islotKleiStap(){
   if (!islotKleiAan()) return;
@@ -41774,6 +41831,8 @@ function islotKleiAnderStap(dt){
 // de treffer met de klei klinkt zwaarder
 function islotKleiRaak(){ if (islotKleiAan()) islotGeluid('raak', ISLOT.klei.raakVol); }
 const islotScherm = (x, cx) => cx + (x - world);
+// de kleur van wie de zak neerzette: zijn naamkleur in Multiplayer (MP_NAAM.kleur), anders het goud van de banden
+function islotSlangKleur(p){ return (pvp && pvp.broek && p != null && MP_NAAM.kleur[pvp.broek[p]]) || '#e0a93a'; }
 // achter Amir: de zak en de slang, de mieren, de klonten
 function islotTeken(groundY, scale, cx){
   if (!islotFx.length && !islotKlonten.length) return;
@@ -41814,7 +41873,8 @@ function islotTeken(groundY, scale, cx){
     } else if (e.k === 'fangs'){
       const gy = groundY - e.h * scale;
       for (const w of e.wolk){ const q = w.t / w.leven; ctx.globalAlpha = Math.sin(Math.PI * q) * 0.6; const x = islotScherm(w.x, cx), y = gy - w.hh * scale, r = w.r * (1 + q * 0.6) * scale / 0.6;
-        const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(206,170,120,1)'); g.addColorStop(1, 'rgba(206,170,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+        const kl = w.rood ? '150,24,20' : '206,170,120';
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(' + kl + ',1)'); g.addColorStop(1, 'rgba(' + kl + ',0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
       const zak = islotImg(ISLOT.info.fangs.img);
       if (!e.zakWeg && zak.complete && zak.naturalWidth){
         const hh = ISLOT.fangs.zak * CHAR_H * scale, ww = hh * zak.naturalWidth / zak.naturalHeight;
@@ -41828,13 +41888,22 @@ function islotTeken(groundY, scale, cx){
         if (im && im.complete && im.naturalWidth){
           const sc = (CHAR_H * scale * 0.62) / SNK_H, sw = SNK_W * sc, sh = SNK_H * sc;   // zo groot als de slangen van het spel
           const groei = e.staat === 'uit' ? Math.min(1, 0.35 + (e.t - e.uitT) * 1.4) : 1;
+          // de gloed in de kleur van de eigenaar: een platte ring op de grond die zacht ademt (zonder Multiplayer goud)
+          const G = ISLOT.fangs.gloed, kl = islotSlangKleur(e.p), gx = islotScherm(e.x, cx), grx = G.breed * CHAR_H * scale * groei;
+          ctx.save(); ctx.globalAlpha = Math.max(0, e.a) * G.a * (0.8 + 0.2 * Math.sin(e.t * 5)); ctx.translate(gx, gy); ctx.scale(1, G.hoog / G.breed);
+          const gg = ctx.createRadialGradient(0, 0, grx * 0.35, 0, 0, grx); gg.addColorStop(0, kl); gg.addColorStop(0.55, kl); gg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, grx, 0, 7); ctx.fill();
+          ctx.globalAlpha = Math.max(0, e.a) * 0.9; ctx.strokeStyle = kl; ctx.lineWidth = 2.2 * scale / 0.6 * G.breed / G.hoog;   // de ring zelf, scherp
+          ctx.beginPath(); ctx.arc(0, 0, grx * 0.78, 0, 7); ctx.stroke(); ctx.restore();
           ctx.globalAlpha = Math.max(0, e.a);
           ctx.save(); ctx.translate(islotScherm(e.x, cx), gy); ctx.scale(groei, groei);
           if (e.dir === 1){ ctx.scale(-1, 1); }
+          if (e.flits > 0) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.3)';   // geraakt: even rood
           ctx.drawImage(im, -sw / 2, -SNK_GROUND * sc, sw, sh); ctx.restore();
-          if (e.staat !== 'weg'){                                     // de beten die hij nog heeft: gouden bolletjes
-            for (let j = 0; j < ISLOT.fangs.beten; j++){ ctx.globalAlpha = 0.9; ctx.fillStyle = j < ISLOT.fangs.beten - e.beten ? '#e0a93a' : 'rgba(255,255,255,0.18)';
-              ctx.beginPath(); ctx.arc(islotScherm(e.x, cx) + (j - 2) * 11 * scale / 0.6, gy - sh * 0.95, 4 * scale / 0.6, 0, 7); ctx.fill(); }
+          if (e.staat !== 'weg' && e.staat !== 'dood'){              // de beten die hij nog heeft: bolletjes in de kleur van de eigenaar
+            const nb = ISLOT.fangs.beten, kl = islotSlangKleur(e.p);
+            for (let j = 0; j < nb; j++){ ctx.globalAlpha = 0.9; ctx.fillStyle = j < nb - e.beten ? kl : 'rgba(255,255,255,0.18)';
+              ctx.beginPath(); ctx.arc(islotScherm(e.x, cx) + (j - (nb - 1) / 2) * 10 * scale / 0.6, gy - sh * 0.95, 3.6 * scale / 0.6, 0, 7); ctx.fill(); }
           }
         }
       }
@@ -78461,7 +78530,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'wapen', 'naam', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'ah', 'kivklaar', 'shvK']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'wapen', 'naam', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -81556,7 +81625,8 @@ function mpCoopOntvang(m){
   if (m.t === 'sym'){ if (!C.symbolen.some(S => S.id === m.id)) C.symbolen.push({ id: m.id, x: m.x, h: m.h, voor: m.voor }); return true; }
   if (m.t === 'symWeg'){ C.symbolen = C.symbolen.filter(S => S.id !== m.id); return true; }
   if (m.t === 'isl'){ islotStart(m, false); return true; }          // een ding van Kivuli (ISLOT)
-  if (m.t === 'islm'){ delete islotMir[m.q]; return true; }        // Oil of Mirrors: hij is weer zichtbaar
+  if (m.t === 'islm'){ delete islotMir[m.q]; return true; }
+  if (m.t === 'isls'){ islotSlangDoodId(m.id); return true; }      // Sack o' Fangs: de host zegt dat een slang geraakt is        // Oil of Mirrors: hij is weer zichtbaar
   if (m.t === 'zh'){ zhStart(+m.x || 0, +m.h || 0, m.voor, !!m.zelf); return true; }   // Silver Pride: een teamgenoot legde het hart neer, of het hart klopt op zijn eigen lijk (ZH)
   if (m.t === 'bn'){ bnVan(m); return true; }        // Feathers of the Bennu: een teamgenoot blaast de veren, of ze halen hem zelf terug (BN)
   if (m.t === 'symPak'){
