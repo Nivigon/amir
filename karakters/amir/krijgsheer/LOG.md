@@ -71,3 +71,8 @@ groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
   `rapport/sluipen_krijgsheer.gif` (2x, 70 ms).
 - Grok: `eval(localStorage...)` mag niet meer (CSP), het verstuurscript staat nu inline in de javascript-aanroep.
   Navigeren met `location.href` midden in een batch breekt de rechten van de batch: naar assets altijd met navigate.
+- Daarna ook 05 en 10 opnieuw (Tom, 13:16): die misten ook de gezichtsverf. Oorzaak: ze kwamen uit de proefronde met
+  `ref_sluip.png` als referentie, en dat aangeklede frame 10 heeft zelf geen verf, dus Grok nam het gezicht zonder verf
+  over. Nu met een nieuw frame mét verf als referentie (05: het nieuwe frame 12, 10: het nieuwe frame 08) en de verf
+  per streep uitgeschreven (`kh_pose_sr0`, `kh_pose_sr10`). Beide in een keer goed (IoU 0,73 en 0,71). Alle 28 frames
+  hebben nu verf; GIF en vergelijking opnieuw.
