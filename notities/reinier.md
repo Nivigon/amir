@@ -61,13 +61,30 @@ de knop **Smooth** in de rij van Reinier om aan en uit te vergelijken):
 - **Overvloeien** (`reiMengZet`, `reiClip`): bij een wissel van clip (ren, rem, aanval, klaar, wankel, dood) of van
   kijkrichting staat het vorige beeld `REI.meng` s vervagend achter het nieuwe, op zijn oude plek, zodat de knip tussen de
   Grok-opnames een beweging wordt.
-- **Ademen** (`REI.adem`): in rust en in de klaarstand rijst en zakt hij een tikje vanaf zijn voeten, in plaats van op een
-  bevroren beeld te staan. Een noodoplossing: een echte idle-clip blijft het beste.
+- **Ademen** (`REI.adem`): waar hij geen idle-clip heeft (de klaarstand na de draaizwaai, `draaiR`) rijst en zakt hij een
+  tikje vanaf zijn voeten, in plaats van op een bevroren beeld te staan.
 - **Inzakken in een stop** (`REI.zak`): in een stop van de aanval (de tell, de inslag) zakt hij even in de houding.
 
-Nog open, met nieuwe art: een idle-clip vanaf `uitR`, een ren en loop op hoger tempo (nu 11 beelden op 17 fps en 14 op 12,
+Nog open, met nieuwe art: een ren en loop op hoger tempo (nu 11 beelden op 17 fps en 14 op 12,
 de bandiet rent en loopt op 24), en een opmerk-moment zoals de look en spot van de bandiet. De gaten die als stop bedoeld
 zijn (draai 32 naar 38 na de stop van 0,25 s) zijn niet gevuld.
+
+## De vechtidle (set idle, 30-11-2026)
+
+In rust en in de klaarstand `uitR` (na de uitvalskap, de wankel en aan het begin) speelt de vechtidle: `i0` tot `i31`
+op `REI.idleFps` (12), een lus van 2,67 s. Hij staat even stil, ademt zwaar uit (schouders en bijl zakken mee, de knieen
+geven iets), komt terug en staat weer stil. Beeld 0 valt samen met `uitR` (IoU 0,966) en de klok (`s.idleT`) begint bij 0
+zodra hij in die stand komt (`reiIdle`), dus de overgang uit een aanval is naadloos. Na de draaizwaai (`draaiR`) staat hij
+anders; daar blijft het ademen van `REI.adem`.
+
+In een gevecht staat hij maar kort in de klaarstand (`REI.klaar`, 0,16 s) en in rust ziet hij je al van buiten beeld,
+dus het meest zie je de idle in de sandbox met **AI uit**.
+
+Gemaakt met Grok: u30 1,8x op magenta, eerst een edit met de bijl fel groen (post 7c3b72d8), dan een video in de
+Loop-modus (post ed848a70). Uitgelijnd op u30 (schaal 0,795), de groene bijl per beeld vervangen door de bijl uit u30
+(draaiing en verschuiving gezocht op het groene masker), en de kleuren met een kwantielcurve gelijkgetrokken met u30.
+Canvas 300x460 (u30 plus 40 erboven en 30 rechts, de bijl komt hoger). Hoe en de lessen: het projectdocument
+`reinier_v1_vechtidle.md`.
 
 ## Maat en sprites
 
@@ -76,7 +93,7 @@ zijn (draai 32 naar 38 na de stop van 0,25 s) zijn niet gevuld.
   voeten). Per frame staat de onderkant van de voeten precies op de grondlijn (dy in de json, het blad van de bijl telt niet
   mee); alleen de zweefframes van de ren staan erboven. Alles staat in spritepixels: proefpixels maal `K` (2,2); `fig` is de hoogte van tulband tot voeten. De gedrags-
   getallen in `REI` zijn proefpixels (`reiP`), de json-waarden spritepixels (`reiScale`).
-- Sets: `run`, `loop`, `stop`, `feint`, `uit` (uitvalskap met lostrekken), `draai` (0 tot 23 de aanloop, 24 tot 58 de volledige
+- Sets: `idle` (de vechtidle), `run`, `loop`, `stop`, `feint`, `uit` (uitvalskap met lostrekken), `draai` (0 tot 23 de aanloop, 24 tot 58 de volledige
   zwaai en het terugdraaien), `hit`, `dood`. Root motion zit in de sprites; na een aanval schuift het anker (`uitDisp`,
   `draaiDisp`) en kiest hij de klaarstand van die clip (`uitR`, `draaiR`).
 - Het ontwerp en hoe de clips gemaakt zijn: het projectdocument `bijlveteraan_ontwerp.md`.

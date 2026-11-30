@@ -56465,7 +56465,8 @@ const REI = {
   vulTot: 0.045,                   // een snel stuk dat beelden oversloeg (duur per beeld hooguit dit) krijgt de tussenbeelden terug, zelfde ritme (reiVol)
   meng: 0.1, mengA: 0.5,           // bij een wissel van clip of kijkrichting vervaagt het vorige beeld zo lang (s) achter het nieuwe, vanaf deze dekking
   zak: { vanaf: 0.1, duur: 0.2, a: 0.012 },   // in een stop van minstens vanaf s zakt hij in duur s zoveel in en komt weer op (de tell, de inslag)
-  adem: { a: 0.012, per: 1.7 }     // in rust en de klaarstand ademt hij: zoveel hoger en smaller op het hoogste punt, een ademhaling per zoveel s
+  adem: { a: 0.012, per: 1.7 },    // geen idle-clip (de klaarstand na de draaizwaai): zoveel hoger en smaller op het hoogste punt, een ademhaling per zoveel s
+  idleFps: 12                      // de vechtidle (set idle, Grok, 30-11-2026): in rust en in de klaarstand uitR ademt hij zwaar uit, 32 beelden
 };
 // zijn geluiden: bestaande uit sounds/ (de knots van Nyundo voor de bijl, de bandiet voor zijn stem)
 let reiGeluid = null;
@@ -56486,7 +56487,7 @@ function reiLaad(){
   reiBezig = true; laadJsonOpen++;
   fetch(REI_ROOT + 'reinier.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
     const naam = new Set();
-    for (const k of ['run', 'loop', 'stop', 'feint', 'uit', 'ruk', 'draai', 'hit', 'dood']){ const L = m[k]; if (!L) continue; for (const i in L) naam.add(L[i][0]); }
+    for (const k of ['run', 'loop', 'stop', 'feint', 'uit', 'ruk', 'draai', 'hit', 'dood', 'idle']){ const L = m[k]; if (!L) continue; for (const i in L) naam.add(L[i][0]); }
     for (const n of naam) reiBank[n] = loadQuiet([REI_ROOT + n + '.webp']);
     reiHoopImg = loadQuiet([REI_ROOT + 'hoop.png']);
     REI_DATA = m;
@@ -56566,7 +56567,13 @@ function reiFrame(s){
   if (s.st === 'rem') return D.stop[Math.min(D.stop.length - 1, Math.floor(s.t * REI.remFps))];
   if (s.st === 'aanval'){ const c = s.seq[s.si]; return D[c[0]][c[1]]; }
   if (s.st === 'wankel') return D.hit[reiTijdFrame(REI_WANKEL, s.t)];
+  if (reiIdle(s)) return D.idle[Math.floor((s.idleT || 0) * REI.idleFps) % D.idle.length];
   return s.klaarF || D.uitR;
+}
+// de vechtidle: in rust en in de klaarstand uitR (beeld 0 is uitR); na de draaizwaai (draaiR) staat hij anders, daar ademt hij nog met REI.adem
+function reiIdle(s){
+  const D = REI_DATA;
+  return !!(D && D.idle && (s.st === 'rust' || s.st === 'klaar') && (!s.klaarF || s.klaarF === D.uitR));
 }
 // het strafvenster: de bijl zit vast (uitvalskap) of hij staat open na de draaizwaai
 function reiOpen(s){
@@ -56721,6 +56728,7 @@ function updateReinier(s, dt, plats, cliff){
   }
   const D = REI_DATA; if (!D) return;
   s.t += dt; s.wankelKoel = Math.max(0, s.wankelKoel - dt);
+  s.idleT = reiIdle(s) ? (s.idleT || 0) + dt : 0;             // de idle begint bij beeld 0 (uitR) als hij in de klaarstand komt
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);
   const P = reiP(), px = playerX(), dx = px - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
   if (s.vrij) return;
@@ -56848,7 +56856,7 @@ function reiTeken(s, bodyX, voeten, g, alpha){   // g: schermpixels per spritepi
     ctx.restore();
   }
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(bodyX, voeten); if (s.face === 1) ctx.scale(-1, 1);
-  if (REI.vloeiend && (s.st === 'klaar' || s.st === 'rust')){   // geen idle-clip: hij ademt, vanaf zijn voeten (hoger en een tikje smaller)
+  if (REI.vloeiend && (s.st === 'klaar' || s.st === 'rust') && !reiIdle(s)){   // geen idle-clip: hij ademt, vanaf zijn voeten (hoger en een tikje smaller)
     const k = (1 - Math.cos((s.adem || 0) * Math.PI * 2 / REI.adem.per)) / 2;
     ctx.scale(1 - REI.adem.a * 0.4 * k, 1 + REI.adem.a * k);
   } else if (REI.vloeiend && s.st === 'aanval' && s.seq[s.si][2] >= REI.zak.vanaf){   // een stop (de tell, de inslag): hij zakt even in de houding
