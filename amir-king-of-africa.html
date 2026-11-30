@@ -1540,6 +1540,7 @@
 
     <div id="menuMain" class="on">
       <button id="btnLevels" class="bigbtn prim">Single Player<small>Campaign or Survival</small></button>
+      <button id="btnterug" class="bigbtn" type="button" style="display:none">Rejoin Co-op<small id="btnterugsub"></small></button>
       <div class="mainsub">
         <button id="btnpvp">Multiplayer</button>
         <button id="btnmaker">Level Editor</button>
@@ -69188,7 +69189,7 @@ function showMenu(which){
   // op een subscherm staat de titel compacter (zie #start.submenu)
   document.getElementById('start').classList.toggle('submenu', which !== 'menuMain' && which !== 'menuRol');
   document.getElementById('start').classList.toggle('rolscherm', which === 'menuRol');   // alleen hier de Designer-knop (TLOG)
-  if (which === 'menuMain') noteTelVraag();          // de teller van de open notities (NOTE)
+  if (which === 'menuMain'){ noteTelVraag(); mpTerugKnop(); }   // de teller van de open notities (NOTE), Rejoin Co-op (MP_TERUG)
 
 }
 buildCards(document.getElementById('cardsTest'), TEST_LEVELS);
@@ -78248,7 +78249,7 @@ async function pvpJoin(){
   peer.on('open', () => {
     if (pvp || pvpRelayBezig) return;
     pvpStatus('Calling ' + code + '...');
-    const c = peer.connect(PVP.pre + code, { reliable: true });
+    const c = peer.connect(PVP.pre + code, pvpTerugTok ? { reliable: true, metadata: { terug: pvpTerugTok } } : { reliable: true });   // terugkomen na een refresh: mijn token (MP_TERUG)
     pvpWaakStart(c);
     c.on('open', () => { if (pvp){ c.close(); return; } clearTimeout(pvpRelayNa); pvpWaakStop(); pvpVerbonden(c, false); });
     c.on('error', relais);
@@ -78331,6 +78332,7 @@ async function pvpRelayLuister(code){
       if (m.t !== 'relayHallo') return;
       conn = pvpRelayConn(cl, PVP_RELAY.pre + code + '/g/' + m.sid, m.sid, true);
       conn.weg = () => conns.delete(m.sid);
+      if (typeof m.terug === 'string') conn.metadata = { terug: m.terug };   // terugkomen na een refresh (MP_TERUG)
       conns.set(m.sid, conn);
       conn.send({ t: 'relayOk' });
       pvpNieuweGast(conn);                          // of een weigering: vol, of het potje loopt al
@@ -78378,7 +78380,7 @@ async function pvpJoinRelay(code){
       pvpStatus('No game with code ' + code + ' found. Is the host still waiting?');
       return;
     }
-    cl.publish(uit, JSON.stringify({ t: 'relayHallo', sid }));
+    cl.publish(uit, JSON.stringify(pvpTerugTok ? { t: 'relayHallo', sid, terug: pvpTerugTok } : { t: 'relayHallo', sid }));
     pvpStatus('Calling ' + code + ' via the relay... (' + Math.floor((performance.now() - t0) / 1000) + ' s)');
   };
   roep(); pvpRelayBel = setInterval(roep, 1000);
@@ -79179,6 +79181,12 @@ function pvpVerbonden(conn, host){
 // er belt iemand bij de host: het eerste potje, een gast erbij, of een weigering
 function pvpNieuweGast(conn){
   if (!pvp){ pvpVerbonden(conn, true); return; }
+  const tok = conn.metadata && typeof conn.metadata.terug === 'string' ? conn.metadata.terug : null;
+  if (tok && pvp.fase !== 'lobby'){                 // terugkomen na een refresh: zijn eigen slot weer (MP_TERUG)
+    if (mpTerugAan(conn, tok)) return;
+    try { conn.send({ t: 'vol', r: 'Could not rejoin: this game has ended or moved on.', p: 0 }); } catch (e){}
+    setTimeout(() => { try { conn.close(); } catch (e){} }, 400); return;
+  }
   const reden = !pvp.host || pvp.weg ? 'This game is closed.' : pvp.fase !== 'lobby' ? 'This game has already started.'
     : pvp.spelers.length >= PVP.max ? 'This game is full (' + PVP.max + ' players).' : null;
   if (reden){ try { conn.send({ t: 'vol', r: reden, p: 0 }); } catch (e){} setTimeout(() => { try { conn.close(); } catch (e){} }, 400); return; }
@@ -79189,7 +79197,9 @@ function pvpGastErbij(conn){
   pvpPeerNieuw(conn, p);
   pvp.spelers = pvp.spelers.concat(p).sort((a, b) => a - b);
   pvp.klaarVan[p] = false;
-  pvpStuur(pvp.peers[p], { t: 'welkom', mij: p, p: 0 });
+  const tok = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
+  (pvp.tokens || (pvp.tokens = {}))[p] = tok;       // waarmee hij na een refresh terugkomt (MP_TERUG)
+  pvpStuur(pvp.peers[p], { t: 'welkom', mij: p, p: 0, tok, code: pvpHostCode });
   for (const q of pvp.spelers) if (q !== p && pvp.broek[q]) pvpStuur(pvp.peers[p], { t: 'broek', id: pvp.broek[q], p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pvp.peers[p], { t: 'wapen', w: pvp.wapen[q], p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.naam[q]) pvpStuur(pvp.peers[p], { t: 'naam', n: pvp.naam[q], p: q });
@@ -79199,11 +79209,13 @@ function pvpGastErbij(conn){
 function pvpGastWeg(p, t){
   if (!pvp || !pvp.host || !pvp.peers[p]) return;
   const pe = pvp.peers[p], naam = mpSpelerNoem(p) || 'A player';
+  if (pvp.coop && pvp.fase === 'coop' && pvp.tokens && pvp.tokens[p])   // Co-op: zijn plek blijft vrij tot hij terugkomt (MP_TERUG)
+    (pvp.terugPlek || (pvp.terugPlek = {}))[pvp.tokens[p]] = { broek: pvp.broek[p], naam: pvp.naam[p], wapen: pvp.wapen[p] };
   delete pvp.peers[p]; delete pvp.anders[p]; delete pvp.nets[p]; delete pvp.klaarVan[p];
   if (pe.snelDc) try { pe.snelDc.close(); } catch (e){}
   try { pe.conn.close(); } catch (e){}
   pvp.spelers = pvp.spelers.filter(q => q !== p); pvp.broek[p] = null; pvp.naam[p] = null; pvp.rematch[p] = false;
-  if (!pvpGasten().length){ pvpWeg(t || 'The other player left.'); return; }
+  if (!pvpGasten().length && !(pvp.coop && pvp.fase === 'coop')){ pvpWeg(t || 'The other player left.'); return; }   // Co-op: de host speelt door, de ander kan terugkomen
   pvpZend({ t: 'weg', wie: p });
   mpSpelerWeg(p, naam);
 }
@@ -79212,8 +79224,149 @@ function mpSpelerWeg(p, naam){
   if (!pvp.host){ delete pvp.anders[p]; delete pvp.nets[p]; pvp.spelers = pvp.spelers.filter(q => q !== p); pvp.broek[p] = null; pvp.naam[p] = null; }
   if (pvp.fase === 'lobby'){ mpLobbyToon(); mpBroekToon(); return; }
   if (!pvp.coop){ pvpWeg(naam + ' left.'); return; }
-  flashHint(naam + ' left the game');
+  flashHint(naam + ' left the game' + (pvp.host && pvpHostCode ? '. They can rejoin with code ' + pvpHostCode : ''), 5000);
   if (pvp.host) mpcSpelersKijk();                   // Ready in de winkel, R na game over: wie er nog is telt
+}
+// ---- multiplayer: terugkomen na een refresh ----
+// Ververst een gast zijn tabblad midden in Co-op (Survival of een Co-op episode), dan kan hij terug in hetzelfde potje, op
+// zijn eigen slot. Bij 'welkom' krijgt elke gast een token van de host; de gast bewaart elke seconde (MP_TERUG.bewaar) in
+// localStorage de code, het token en zijn eigen spullen, want die kent de host niet: goud, wat hij kocht (koop), de tas
+// (kalebassen, gif, Silver Pride, de veren, de spullen van Kivuli), de speren en zijn levens. Na de refresh staat in het
+// hoofdmenu Rejoin Co-op (zolang de stand jonger is dan MP_TERUG.geldig); die belt de host met het token als metadata
+// (PeerJS) of in relayHallo (het relais). De host houdt bij een weggevallen gast zijn plek vast (pvp.terugPlek), speelt
+// ook alleen door als er niemand meer is, en neemt hem met dat token weer aan (mpTerugAan): 'welkom' met terug, dan
+// 'herin' met de regels, het level, de ronde, de score, de versie en de winkel. Merkte de host de refresh nog niet
+// (PVP.stilte), dan gaat de oude lijn stil weg. De gast laadt het level, krijgt meteen 'los', zet zijn spullen terug
+// (alleen als het hetzelfde potje is: pvp.run), komt naast een teamgenoot uit en ligt weer neer als hij dood was.
+// Escape of Leave (pvpStop) gooit de stand weg: alleen een refresh of een weggevallen lijn komt terug. De host zelf kan
+// niet terug: hij is het potje.
+const MP_TERUG = { sleutel: 'amir.mpterug', geldig: 15 * 60, bewaar: 1 };
+let pvpTerugTok = null;                              // dit token gaat mee bij het bellen (pvpJoin, pvpJoinRelay)
+function mpTerugLees(){
+  try {
+    const R = JSON.parse(localStorage.getItem(MP_TERUG.sleutel) || 'null');
+    if (!R || typeof R.tok !== 'string' || typeof R.code !== 'string' || !(Date.now() - (R.tijd || 0) < MP_TERUG.geldig * 1000)) return null;
+    return R;
+  } catch (e){ return null; }
+}
+function mpTerugWeg(){ try { localStorage.removeItem(MP_TERUG.sleutel); } catch (e){} mpTerugKnop(); }
+// de gast: mijn stand bewaren (mpCoopStap, elke MP_TERUG.bewaar seconde)
+function mpTerugBewaar(rdt){
+  if (!pvp || pvp.host || pvp.solo || !pvp.coop || !pvp.terugTok || laadWacht || pvp.herin) return;
+  const C = pvp.coop;
+  C.terugT = (C.terugT || 0) - rdt; if (C.terugT > 0) return;
+  C.terugT = MP_TERUG.bewaar;
+  const st = { goud: C.goud, koop: C.koop, lives, dood: dead ? 1 : 0, levens: pvp.levens, kal: hppotionCarry, gif: gifCarry, zh: zhCarry, bn: bnCarry,
+               tas: islotTas, slot: islot, rugMax: RUG_MAX, rug: rugSperen, blauw: speerBlauw };
+  try { localStorage.setItem(MP_TERUG.sleutel, JSON.stringify({ code: pvp.terugCode, tok: pvp.terugTok, run: pvp.run || null, tijd: Date.now(), st })); } catch (e){}
+}
+// het hoofdmenu: Rejoin Co-op als er een verse stand is en ik nergens in zit
+function mpTerugKnop(){
+  const b = document.getElementById('btnterug'); if (!b) return;
+  const R = typeof pvp !== 'undefined' && !pvp ? mpTerugLees() : null;
+  b.style.display = R ? '' : 'none';
+  if (R) document.getElementById('btnterugsub').textContent = 'Back into your game (code ' + R.code + ')';
+}
+function mpTerugBel(){
+  const R = mpTerugLees(); if (!R){ mpTerugKnop(); return; }
+  pvpTerugTok = R.tok;
+  pvpStatus(''); showMenu('menuPvp'); mkVoorWarm();   // zoals de knop Multiplayer: de outfits alvast laden (MK_WARM)
+  pvpEl('pvpcode').value = R.code;
+  pvpJoin();
+}
+// de host: iemand belt met een token. Zijn slot terug als het token klopt en zijn plek nog vrij is (of zijn oude lijn er nog hangt)
+function mpTerugAan(conn, tok){
+  if (!pvp.host || pvp.weg || !pvp.coop || pvp.fase !== 'coop' || pvp.coop.fase === 'uit' || !pvp.tokens) return false;
+  let p = null;
+  for (const k in pvp.tokens) if (pvp.tokens[k] === tok) p = +k;
+  if (p == null) return false;
+  const plek = pvp.terugPlek && pvp.terugPlek[tok];
+  let oud;
+  if (pvp.peers[p]){                                 // de refresh is nog niet gemerkt: de oude lijn stil weg
+    oud = { broek: pvp.broek[p], naam: pvp.naam[p], wapen: pvp.wapen[p] };
+    const pe = pvp.peers[p];
+    delete pvp.peers[p]; delete pvp.anders[p]; delete pvp.nets[p];
+    if (pe.snelDc) try { pe.snelDc.close(); } catch (e){}
+    try { pe.conn.close(); } catch (e){}
+  } else if (plek) oud = plek;
+  else return false;
+  if (pvp.terugPlek) delete pvp.terugPlek[tok];
+  const pe = pvpPeerNieuw(conn, p);
+  if (!pvp.spelers.includes(p)) pvp.spelers = pvp.spelers.concat(p).sort((a, b) => a - b);
+  pvp.broek[p] = oud.broek; pvp.naam[p] = oud.naam; if (oud.wapen) pvp.wapen[p] = oud.wapen; pvp.rematch[p] = false; pvp.klaarVan[p] = false;
+  pvpStuur(pe, { t: 'welkom', mij: p, p: 0, tok, code: pvpHostCode, terug: 1 });
+  for (const q of pvp.spelers) if (q !== p && pvp.broek[q]) pvpStuur(pe, { t: 'broek', id: pvp.broek[q], p: q });
+  for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pe, { t: 'wapen', w: pvp.wapen[q], p: q });
+  for (const q of pvp.spelers) if (q !== p && pvp.naam[q]) pvpStuur(pe, { t: 'naam', n: pvp.naam[q], p: q });
+  for (const q of pvpGasten()) if (q !== p) pvpStuur(pvp.peers[q], { t: 'terugIn', wie: p, spelers: pvp.spelers, broek: oud.broek, wapen: oud.wapen, naam: oud.naam, p: 0 });
+  const C = pvp.coop;
+  pvpStuur(pe, { t: 'herin', p: 0, regels: pvp.regels, spelers: pvp.spelers, run: pvp.run || null, i: C.ep ? C.ep.i : undefined,
+                 r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, kvEp: C.kivEp || null,
+                 wk: C.inWinkel ? { g: !!C.winkelGeheim, kv: C.winkelKiv || null } : null });
+  flashHint((mpSpelerNoem(p) || 'Your teammate') + ' is back', 3000);
+  mpcSpelersKijk();
+  return true;
+}
+// een andere gast hoort dat er iemand terug is
+function mpTerugIn(m){
+  if (pvp.host) return;
+  if (Array.isArray(m.spelers)) pvp.spelers = m.spelers.slice();
+  if (m.broek) mpBroekAnder(m.wie, m.broek);
+  if (m.wapen) mpWapenAnder(m.wie, m.wapen);
+  if (m.naam) mpNaamAnder(m.wie, m.naam);
+  if (pvp.coop) flashHint((mpSpelerNoem(m.wie) || 'Your teammate') + ' is back', 3000);
+}
+// de gast die terugkomt: het potje laden zoals het nu staat; de spullen pas als het geladen is (mpTerugNaLos)
+function mpTerugStart(m){
+  if (pvp.host || !m.regels) return;
+  pvp.spelers = Array.isArray(m.spelers) ? m.spelers.slice() : pvp.spelers;
+  pvp.regels = m.regels; pvp.run = m.run || null;
+  mpLobbyDicht();
+  pvp.fase = 'coop';
+  mpCoopStart(m.i);
+  const C = pvp.coop;
+  C.ronde = m.r | 0; C.score = m.s | 0; C.kills = m.k | 0; if (m.f && m.f !== 'uit') C.fase = m.f;
+  if (C.ep){ C.ep.s0 = C.score; C.ep.k0 = C.kills; }
+  if (!C.ep && m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v);
+  if (m.kvEp) C.kivEp = m.kvEp;
+  if (m.wk){ C.winkelGeheim = !!m.wk.g; C.winkelKiv = m.wk.kv || null; C.winkelStraks = true; }   // de anderen zijn in de winkel
+  const R = mpTerugLees();
+  pvp.herin = { st: R && R.st && R.run && R.run === pvp.run ? R.st : null };
+  mpCoopHud();
+}
+// geladen: mijn spullen terug, naast een levende teamgenoot, en weer neer als ik dood was
+function mpTerugNaLos(){
+  const H = pvp.herin; pvp.herin = null;
+  const C = pvp.coop; if (!C) return;
+  const st = H && H.st;
+  if (st){
+    C.goud = Math.max(0, st.goud | 0);
+    if (st.koop && typeof st.koop === 'object') C.koop = Object.assign(C.koop, st.koop);
+    const K = C.koop;
+    if (st.levens) pvp.levens = st.levens | 0;
+    hppotionCarry = st.kal | 0; gifCarry = st.gif | 0; zhCarry = st.zh | 0; bnCarry = st.bn | 0;
+    if (zhCarry) zhLaad(); if (bnCarry) bnLaad();
+    if (st.tas && typeof st.tas === 'object'){ islotTas = st.tas; if (Object.values(islotTas).some(n => n > 0)) islotLaad(); }
+    if (Array.isArray(st.slot)) islot = st.slot.slice(0, 2);
+    if (rugAan() && typeof st.rugMax === 'number' && Array.isArray(st.rug)){
+      RUG_MAX = st.rugMax; rugSperen.length = 0;
+      for (const r of st.rug.slice(0, RUG_MAX)) rugSperen.push(r && typeof r === 'object' ? r : { blauw: false });
+    }
+    if (!stokAan()) speerBlauw = st.blauw || false;
+    for (const k in K) if (K[k] && STOK.skins[k]) stokSkinLaad(k);
+    if (K.pathfinder) pfLaad(); if (K.piercer) spLaad(); if (K.ardhi || K.ardhiroots || K.ardhireach) ardhiLaad();
+    if (C.ep) C.ep.tas0 = { g: C.goud, koop: JSON.parse(JSON.stringify(C.koop)), kal: hppotionCarry, gif: gifCarry, zh: zhCarry, bn: bnCarry };
+    lives = st.dood ? 0 : Math.max(1, st.lives | 0);
+    speerOrdeVuil = true; speerSorteer(); setSpearLabel(); hppotionHud(); invHud(); balkHud();
+  }
+  // naast een levende teamgenoot (de host eerst), op zijn hoogte; anders blijft de startplek
+  const wie = pvpAnderen().find(q => pvp.anders[q] && pvp.anders[q].nu && !pvp.anders[q].nu.d);
+  const A = wie != null ? pvp.anders[wie].nu : null;
+  if (A && typeof A.x === 'number'){ const h = typeof A.h === 'number' ? A.h : terrainH(A.x); world = mpEpNaast(A.x, h); ph = h; pvh = 0; }
+  if (st && st.dood){ dead = false; amirSterf(true); }   // dood bij de refresh: weer neer, de revive gaat zoals altijd
+  else invuln = 2;
+  drawLives(); hudToon(); mpCoopHud();
+  flashHint('You are back in the game', 2500);
 }
 // de host drukt Start: de regels gaan mee, zodat allebei met dezelfde spelen
 function mpStart(){
@@ -79257,6 +79410,7 @@ function mpNaarLobby(zelf){
   if (!pvp || pvp.fase === 'lobby') return;
   if (pvp.klei || pvp.rei){ kleiCoopStop(); return; }   // The Clay City en Reinier hebben geen lobby: terug naar de kaartjes
   if (zelf) pvpZend({ t: 'lobbyTerug' });
+  if (!pvp.host && pvp.terugTok) mpTerugWeg();         // het potje is uit: niet meer terugkomen (MP_TERUG)
   mpCoopStop(); duelWinkelStop();
   if (ROL.koelOud != null){ ROL.koel = ROL.koelOud; ROL.koelOud = null; }
   godMode = false;
@@ -79316,6 +79470,7 @@ function mpLaadLos(){
   if (pvp.host) pvpZend({ t: 'los' });
   if (pvp.host && pvp.coop && pvp.coop.kivEp) pvpZend({ t: 'kivep', i: pvp.coop.kivEp.i, kv: pvp.coop.kivEp.kv });   // Kivuli in een level: nog een keer, nu iedereen geladen is
   if (!pvp.coop && pvp.fase === 'vecht') pvpBanner('Round ' + pvp.ronde, 1.4);   // het Duel: "Round 1" pas als je kunt vechten
+  if (!pvp.host && pvp.herin) mpTerugNaLos();         // terug na een refresh: nu de spullen en de plek
 }
 function mpLaadTekst(){
   if (!pvp.coop) return 'Waiting for the other player...';
@@ -79334,13 +79489,21 @@ function pvpOntvang(m){
   if (m.t === 'welkom'){                            // de host geeft mij mijn slot: nu pas de lobby
     if (pvp.host || pvp.mij != null) return;
     pvp.mij = m.mij; pvp.broek[pvp.mij] = mpBroekEigen(pvp.mij);
+    if (typeof m.tok === 'string'){ pvp.terugTok = m.tok; pvp.terugCode = m.code || pvpEl('pvpcode').value.trim().toUpperCase(); }   // MP_TERUG
+    pvpTerugTok = null;
+    if (m.terug){ pvpStatus('Rejoining the game...'); return; }   // terug na een refresh: geen lobby, 'herin' komt zo
     if (!pvp.spelers.includes(pvp.mij)) pvp.spelers = [0, pvp.mij];
     mpLobbyOpen();
     return;
   }
-  if (m.t === 'vol'){ pvpStop(); pvpTerug = false; pvpStatus(m.r || 'Could not join this game.'); return; }
+  if (m.t === 'vol'){ if (pvpTerugTok){ pvpTerugTok = null; try { localStorage.removeItem(MP_TERUG.sleutel); } catch (e){} } pvpStop(); pvpTerug = false; pvpStatus(m.r || 'Could not join this game.'); return; }
   if (pvp.mij == null) return;                      // nog geen slot: de rest wacht niet op mij
-  if (m.t === 'geladen'){ if (pvp.host && pvp.geladen) pvp.geladen.add(m.p); return; }   // samen beginnen (mpLaadVast)
+  if (m.t === 'geladen'){
+    if (pvp.host && pvp.geladen){ pvp.geladen.add(m.p); if (pvp.los && pvp.peers[m.p]) pvpStuur(pvp.peers[m.p], { t: 'los', p: 0 }); }   // wie terugkwam (MP_TERUG): het potje loopt al
+    return;
+  }
+  if (m.t === 'herin'){ mpTerugStart(m); return; }  // terug na een refresh (MP_TERUG)
+  if (m.t === 'terugIn'){ mpTerugIn(m); return; }   // samen beginnen (mpLaadVast)
   if (m.t === 'los'){ if (!pvp.host && pvp.geladen && !pvp.los) mpLaadLos(); return; }
   if (pvp.coop && mpCoopOntvang(m)) return;         // Co-op: de vijanden, tonnen, deuren en de revive
   if (!pvp.coop && duelOntvang(m)) return;          // het Duel: de winkel, het stof en de grondklap
@@ -79610,6 +79773,7 @@ function pvpWeg(t){
 // opruimen: bij toMenu (Escape, Terug) of als de ander weg is
 function pvpStop(){
   if (!pvp) return;
+  if (!pvp.host && pvp.terugTok) mpTerugWeg();         // bewust weg: niet meer terugkomen (MP_TERUG)
   pvpZend({ t: 'bye' });
   pvpNetStop();
   for (const k in pvp.peers){ try { pvp.peers[k].conn.close(); } catch (e){} }
@@ -80942,7 +81106,7 @@ function mpcHostStap(dt){
   if (C.fase === 'uit') return;                       // iedereen dood: game over
   if (C.fase === 'naarWinkel'){                       // nog even op straat, dan allemaal naar de winkel
     C.klok -= dt;
-    if (C.klok <= 0){ const g = mpcWinkelGeheimKans(), kv = kivBesluit(); pvpZend({ t: 'winkel', g, kv }); mpcWinkelIn(g, kv); }
+    if (C.klok <= 0){ const g = mpcWinkelGeheimKans(), kv = kivBesluit(); C.winkelGeheim = g; C.winkelKiv = kv; pvpZend({ t: 'winkel', g, kv }); mpcWinkelIn(g, kv); }
     return;
   }
   if (C.fase === 'wacht'){
@@ -81180,9 +81344,9 @@ function mpCoopStap(rdt, dt){
       C.zendT = Math.max(0, C.zendT + 1 / (pvpRelay() ? PVP_RELAY.hz : MPC.hz));   // doorlopen, zoals de 's' hierboven
       const alles = C.sleutelT <= 0; if (alles) C.sleutelT = MPC.sleutel;
       mpcStandZend(alles);
-      if (alles) pvpZend({ t: 'cs', r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu });
+      if (alles) pvpZend({ t: 'cs', r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ri: pvp.run || undefined });
     }
-  } else mpcVolgStap(rdt);
+  } else { mpcVolgStap(rdt); mpTerugBewaar(rdt); }
   mpCoopHud();
 }
 function mpCoopHud(){
@@ -81346,7 +81510,7 @@ function mpCoopOntvang(m){
     return true;
   }
   if (m.t === 'cb'){ pvpBanner(m.b, m.d); return true; }
-  if (m.t === 'cs'){ if (!pvp.host){ C.ronde = m.r; C.score = m.s; C.kills = m.k; if (m.f !== 'uit') C.fase = m.f;
+  if (m.t === 'cs'){ if (!pvp.host){ C.ronde = m.r; C.score = m.s; C.kills = m.k; if (m.f !== 'uit') C.fase = m.f; if (m.ri) pvp.run = m.ri;
                                       if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); } return true; }
   if (m.t === 'cv'){ if (!pvp.host) mpcVersieZet(m.v); return true; }
   if (m.t === 'ceind'){ mpcEindToon(m.e); return true; }
@@ -81388,6 +81552,7 @@ function mpCoopLaad(){
 }
 function mpCoopStart(epI){
   const ep = pvp.regels.modus === 'ep', oud = pvp.coop;   // de Co-op episode: epI is het level (0, 1 of 2)
+  if (pvp.host && !(oud && oud.ep && oud.ep.door)) pvp.run = Math.random().toString(36).slice(2, 10);   // welk potje: de stand van MP_TERUG hoort erbij
   if (!ep) hsVoorVraag();                            // de high scores van voor dit potje (HS)
   Object.assign(pvp, { sc: [0, 0, 0], ronde: 1, zendT: 0, anders: {}, sn: 0, wn: 0, jn: 0, laatsteAtk: -1, laatsteSw: -1,
                        laatsteJav: null, mijn: null, jVorig: null, rematch: [false, false, false], levens: 3, banner: '', bannerT: 0 });
@@ -82559,7 +82724,9 @@ pvpEl('btnpvp').onclick = () => { pvpStatus(''); showMenu('menuPvp'); mkVoorWarm
 setTimeout(mkVoorWarm, 6000);                      // en al in het menu, als het spel net open is en de browser tijd over heeft
 pvpEl('pvphost').onclick = () => pvpHost();
 pvpEl('mphsknop').onclick = () => hsOverzicht();   // het overzicht van de highscores per team (HS)
-pvpEl('pvpjoin').onclick = () => pvpJoin();
+pvpEl('pvpjoin').onclick = () => { pvpTerugTok = null; pvpJoin(); };
+pvpEl('btnterug').onclick = () => mpTerugBel();
+mpTerugKnop();
 pvpEl('pvpcode').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') pvpJoin(); });
 pvpEl('pvpterug').addEventListener('click', () => { pvpPeerWeg(); pvpStatus(''); });
 pvpEl('mpleave').onclick = () => { const solo = pvp && pvp.solo; pvpStop(); pvpTerug = false; pvpStatus(''); if (solo) showMenu('menuSurvival'); };

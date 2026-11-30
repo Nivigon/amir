@@ -385,6 +385,37 @@ terug na het beeld). Nagemeten in Chromium onder xvfb (het venster van de host b
 blijft rond 40 tot 100 ms, de host draait 26 beelden per seconde. Een gast die wegklikt had dit niet: zijn lus staat
 stil en de ping wordt meteen beantwoord.
 
+### Terugkomen na een refresh (gebouwd, 30-11-2026)
+
+Op verzoek van de opdrachtgever: ververst een gast zijn tabblad midden in Co-op (Survival of een Co-op episode), dan kan hij
+terug in hetzelfde potje en speelt hij verder. Alles staat in de sectie "multiplayer: terugkomen na een refresh" (`MP_TERUG`).
+
+- **Het token.** Bij `welkom` geeft de host elke gast een token (`pvp.tokens[p]`) en de code. De gast bewaart elke seconde
+  (`mpTerugBewaar`, vanuit `mpCoopStap`) in localStorage (`amir.mpterug`) de code, het token, het potje (`pvp.run`, dat de
+  host bij elk nieuw potje kiest en met `cs` als `ri` meestuurt) en zijn eigen spullen. Die kent de host niet: goud, `koop`,
+  de tas (kalebassen, gif, Silver Pride, de veren, de spullen van Kivuli en hun slots), de rug met speren en zijn levens.
+- **De knop.** Na de refresh staat in het hoofdmenu **Rejoin Co-op** met de code (`btnterug`, `mpTerugKnop`), zolang de stand
+  jonger is dan `MP_TERUG.geldig` (15 minuten). Die belt de host zoals Join, met het token als metadata van PeerJS of in
+  `relayHallo` via het relais.
+- **De host.** Valt een gast weg in Co-op, dan houdt de host zijn plek vast (`pvp.terugPlek`: broek, naam, wapen) en meldt
+  hij de code. Is er niemand meer, dan speelt de host alleen door in plaats van naar het menu te gaan, zodat de ander terug
+  kan (Escape brengt hem naar de lobby). Belt iemand met een token dat klopt, dan krijgt hij zijn slot terug (`mpTerugAan`):
+  `welkom` met `terug`, de broeken, wapens en namen van de anderen, `terugIn` naar de andere gasten, en `herin` met de regels,
+  het level van de episode, de ronde, de score, de versie van de map, Kivuli in het level en of iedereen in de winkel staat.
+  Merkte de host de refresh nog niet (dat duurt tot `PVP.stilte`), dan gaat de oude lijn stil weg. Een onbekend token, of
+  een potje dat uit is, wordt geweigerd met `vol`.
+- **De gast.** `mpTerugStart` laadt het potje zoals het nu staat. Na het laden stuurt de host meteen `los` (hij laadt zelf
+  niet meer), en dan zet `mpTerugNaLos` de spullen terug (alleen als `run` klopt: een ander potje begint gewoon), zet hem
+  naast een levende teamgenoot (`mpEpNaast`) en laat hem 2 seconden onkwetsbaar. Was hij dood bij de refresh, dan ligt hij
+  weer neer en loopt de revive zoals altijd (geen gratis leven door te verversen).
+- **Weg is weg.** Escape (terug naar de lobby) en Leave (`pvpStop`) gooien de stand weg; alleen een refresh of een
+  weggevallen lijn komt terug. De host zelf kan niet terug: hij is het potje.
+- **Niet terug.** Wat alleen in het level lag (een geworpen speer op de grond) en een half bezoek aan Kivuli. Een geopende
+  kist en het wapenrek ziet de teruggekomen gast zoals het level begon, de host beslist er wel over.
+
+Testen: `node tools/mptest.js --terug --spelers 2` (de gast ververst echt zijn pagina, eerst terwijl de host de oude lijn
+nog heeft, dan nadat de host hem kwijt was; daarna een verkeerd token en Escape).
+
 ### De versies van de map (dag, avond, nacht, diepe nacht)
 
 The Dye Yard heeft in Co-op vier versies (`MPC_VERSIE`): de **dag** (`stad_dag`, blauwe lucht en zon, geen fakkels), de **avond** zoals hij altijd was (`stad_avond`, geen fakkels),
