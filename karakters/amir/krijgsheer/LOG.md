@@ -122,3 +122,8 @@ groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
 - Stapslag benen 22-27 af (00:30). Rugframes: Grok maakt de brede lage uitval steeds een smalle wandelpas; `kh_benen_breed`
   (kh_benen + "VERY WIDE, LOW fighting lunge ... do not narrow the stance") werkt, maar Grok geeft dan 16:9: `beenpas.sh`
   (pas_bbox.py zet de figuur op de bbox van de invoer). Alle 28 frames OK in schouder_check. GIF: rapport/stapslag_krijgsheer(_2x).gif.
+- Rugframes 21-27, vacht en arm (Tom, 00:04): na de schouderwissel miste een stuk bovenarm en liep de vacht niet over de
+  linkerschouder door zoals in het origineel. Grok-tekst `kh_vacht_rug` op het hele frame, en dan `vacht_plak.py` (via
+  `vachtpas.sh NN tegel`): alleen het gebied van de oude schouder (+14 px) uit de Grok-pas overnemen. Herbouwen met de bewaarde
+  tegels: `rugherbouw.sh NN benentegel schorttegel [pas]`. 26 had twee pogingen nodig (eerste zonder vacht op de schouder).
+  LES: vergelijk na elke ingreep het silhouet met het origineel (de rode omtrek), niet alleen het nieuwe onderdeel.

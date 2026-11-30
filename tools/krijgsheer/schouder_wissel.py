@@ -75,6 +75,31 @@ out[R & hard & ~rand] = (*huid, 255)
 out[rand, :3] = (20, 14, 12)
 out[R, 3] = np.where(R, (zacht * 255).astype('uint8'), out[..., 3])[R]
 out[R & (zacht < .05)] = 0
+# vacht doorlaten lopen over de oude schouder (VACHT=1): waar het oude stuk zat en hoger dan SPLIT (deel van de hoogte van
+# het stuk) wordt het vacht, met textuur van de echte vacht ernaast; daaronder blijft de bovenarm als huid (vorm van het stuk)
+if os.environ.get('VACHT'):
+    sy0, sy1 = np.nonzero(M)[0].min(), np.nonzero(M)[0].max()
+    split = sy0 + float(os.environ.get('SPLIT', .6)) * (sy1 - sy0)
+    yy = np.arange(H)[:, None] * np.ones((1, W))
+    vul = M & (a[..., 3] > 0)
+    zb, _ = kleur.zones(a); vacht = (zb == 5)
+    boven = vul & (yy < split)
+    # arm: onderste deel van het oude stuk, smaller (opening), als huid met omtrek
+    arm = nd.binary_opening(vul & (yy >= split), structure=np.hypot(*np.mgrid[-3:4, -3:4]) <= 3)
+    out[vul & (yy >= split) & ~arm] = 0
+    out[arm] = (*huid, 255)
+    armr = arm & ~nd.binary_erosion(arm, iterations=1); out[armr] = (20, 14, 12, 255)
+    # vachttextuur: per pixel de eerste vachtpixel op dezelfde rij naar rechts (gespiegeld afgetast)
+    for y, x in zip(*np.nonzero(boven)):
+        for dx in range(4, 80):
+            if x + dx < W and vacht[y, x + dx]:
+                xs = x + dx + (dx // 2); xs = min(xs, W - 1)
+                out[y, x] = a[y, xs] if vacht[y, xs] else a[y, x + dx]; break
+        else:
+            out[y, x] = (*huid, 255)
+    # buitenkant van de vacht: gerafeld en met donkere rand zoals de rest van de vacht
+    vr = boven & ~nd.binary_erosion(boven | ~(out[..., 3] > 0), iterations=1)
+    out[vr & (np.random.RandomState(1).rand(H, W) < .35)] = 0
 o = Image.fromarray(out)
 o.alpha_composite(st, (round(cx - st.width / 2), round(cy - st.height / 2)))
 # rood leer dat onder het nieuwe stuk of naast de vacht uitpiept wordt huid
