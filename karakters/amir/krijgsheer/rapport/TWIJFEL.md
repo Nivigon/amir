@@ -15,8 +15,6 @@
 - Een hoorn in plaats van twee: stapslag_04, 07, 13, 14, 20 (zijaanzicht, de tweede hoorn valt weg). Vanaf 15 staat
   "BOTH green horns" in de pose-tekst, daarna ging het meestal goed.
 - stapslag_19, 20, 21: opnieuw (30-11, 13:30): schouderstuk nu links in beeld, 21 met de rug naar de kijker en zonder leren band op de rug.
-- Tom: geen leren band op de rug als hij gedraaid is. 22-27 moeten daarom nog opnieuw met `kh_pose_ssd2` (en 25 ook voor de borst).
-- stapslag_25: ook de borst naar voren terwijl 24 en 26 de rug tonen; flitst in de animatie. Opnieuw met `kh_pose_ssd`.
-- stapslag_23: de ketting is ook op de rug te zien.
+- 22-27 opnieuw (30-11, 14:50): rug naar de kijker, geen leren band op de rug (Tom), schouderstuk links. 23-27 met het nieuwe frame 22 als referentie linksboven (een rugreferentie), anders draaide Grok hem weer naar voren.
 - stapslag_05, 06 (IoU 0,76 en 0,71): de voeten staan iets breder dan in het origineel (gemaakt voor de pose-tekst
   `kh_pose_ssa`); 07 en 08 zijn met die tekst wel goed.

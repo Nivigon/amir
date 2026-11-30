@@ -19,3 +19,5 @@ Achter elke pose-tekst: " The horned pauldron sits on the shoulder on the LEFT s
 - kh_pose_ssc3 (20): als ssc2, maar "with the fist right above the top of his head, exactly as drawn,"
 - kh_pose_ssd2 (21-27): he is striking in a deep wide lunge with his torso turned AWAY from the viewer, so we see his BACK covered by the short orange fur cape and NOT his chest, exactly as drawn; his arms are exactly as drawn; seen from behind there is NO leather strap and NO buckle on his back: the strap only crosses his chest, so from behind only the orange fur cape and his bare back show; copy his legs, his turn and both arms EXACTLY as drawn;
 - Stapslag 22 is al gegenereerd met ssd2 maar nog niet opgehaald: Grok-post 477a5449-3bac-42f4-9539-e95dcb659c05.
+- Gebruikt voor 22-27: `kh_pose_ssd3` (arm rechts in beeld omhoog, 22), `kh_pose_ssd5`/`ssd6` (met "the small reference also shows him from BEHIND", referentie `bron`: stapslag 22 aangekleed) en `ssd7` (achterste arm omhoog bij de schouder, 26-27).
+- Les: voor een rugaanzicht helpt een rugreferentie linksboven; met de staande voorreferentie draaide Grok hem terug.
