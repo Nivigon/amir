@@ -30,3 +30,14 @@ Branch `claude/krijgsheer`, geen PR, niets live.
 ## Stand
 - Sluipen: 00-21 af (IoU 0,67-0,84), 22-27 nog te doen. Posts: `bron/grok_posts.txt`.
 - Nog te doen: sluipen 22-27, rennen (12), stapslag (28), slag 2 (27), rol (28), zonekaarten, Animeer tool.
+
+## Stapslag (30-11, middag)
+- Af: 28 frames, `hulp/stapslag/`, `kleur/stapslag/`, `zones/stapslag/`, `rapport/stapslag_krijgsheer.gif`. IoU 0,68-0,82.
+- Referentie linksboven: de hulpkleuren-referentie (staand), NIET een aangekleed stapslagframe. Met ss00 als
+  referentie (dezelfde gevechtshouding) nam Grok de benen van de referentie over (stap 03 en 04 werden een vaste
+  stand, IoU 0,61). Les: lijkt de referentie te veel op het frame, dan kopieert Grok de referentie.
+- Pose-teksten per fase (localStorage op grok.com, ook in `tools/krijgsheer/prompts.md`): `kh_pose_ss` (00-03, stand),
+  `kh_pose_ssa` (04-08, voeten bij elkaar), `kh_pose_ssb` (09-16, stap), `kh_pose_ssc` (17-21, arm omhoog),
+  `kh_pose_ssd` (22-27, rug naar de kijker). In ssa/ssb staat de dekking van de armen uitgeschreven (anders liet
+  Grok de achterste arm zakken) en "BOTH green horns".
+- Grok werd rond 12:00 traag: de pagina laadt in 20-60 s en de file-input komt pas daarna; `find` tot hij er is.
