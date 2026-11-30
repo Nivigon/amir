@@ -82,3 +82,4 @@ groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
 - Stapslag in de Animeer tool Krijgsheer (30-11, 15:00): `kleur/stapslag/` als `f/stapslag_NN.png`, init uit
   `stokken/plaatsing.json` (frames.stapslag), 83 ms per frame. Bouwen: de `const D=`-regel van index.html aanvullen
   (anim + init per set) en met publish_files de pagina en de frames meesturen.
+- Rugband weg (Tom, 15:05): `tools/krijgsheer/rugband.py` (band over de vacht wordt vacht, met een stuk vacht ernaast) en `rugband2.py` (losse band op een blote arm wordt huid), op 21-27.
