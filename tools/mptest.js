@@ -29,6 +29,7 @@
 //   node tools/mptest.js --duel --duelwinkel --spelers 2   het Duel met de winkel: allebei eerst in de winkel met het
 //                                        startbudget, kopen, Ready, de ronde; de aankopen mee naar ronde 2 met goud erbij;
 //                                        het stof verblindt de ander zonder schade, de grondklap van de ander raakt
+//   node tools/mptest.js --teamhud --stokken host  de portretjes van de teamgenoten linksboven: levens, dood en hun items
 //   node tools/mptest.js --zilverhart --stokken host   Silver Pride: de gast valt, de host legt het hart neer, de gast komt eruit
 //   node tools/mptest.js --shove --spelers 2 --soorten bandiet   de shove van een gast: hij speelt hem zelf, de host duwt de
 //                                        bandiet terug, en de anderen zien de shove-frames (ook andersom, de host duwt)
@@ -186,6 +187,33 @@ async function zhProef(R){
   await wacht(3500);
   const ow = await G.page.evaluate(() => zhOntwaakT);
   meld(ow === 0 || await tot(G.page, () => zhOntwaakT === 0, null, 3000), 'na 3 s mag hij weer alles (na 3,5 s nog ' + ow.toFixed(2) + ' s)');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --teamhud: de portretjes linksboven (mpTkStap). De host heeft Silver Pride, de eerste gast twee keer de veren, de
+// tweede gast valt; elk venster ziet een kaartje per teamgenoot met de juiste levens, DOWN en de iconen.
+// node tools/mptest.js --teamhud --stokken host [--shots map]
+async function teamHudProef(R){
+  for (const r of R) await tot(r.page, () => running && !laadWacht && pvp && pvp.coop && pvpAnderen().length > 0, null, 60000);
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  await R[0].page.evaluate(() => { zhCarry = 1; lives = 2; });
+  if (R[1]) await R[1].page.evaluate(() => { bnCarry = 2; });
+  const laatste = R[R.length - 1];
+  await laatste.page.evaluate(() => { godMode = false; invuln = 0; lives = 1; hurtPlayer(true); });
+  await wacht(1500);
+  for (const r of R){
+    const st = await r.page.evaluate(() => [...document.querySelectorAll('#mptk .mptk')].map(k => ({ naam: k.querySelector('b').textContent, dood: k.classList.contains('dood'),
+      lv: k.querySelectorAll('.lv span:not(.leeg)').length, it: [...k.querySelectorAll('.it img')].map(i => i.src.split('/').pop()) })));
+    console.log(r.wie, JSON.stringify(st));
+    meld(st.length === R.length - 1, r.wie + ': een kaartje per teamgenoot');
+    if (shots){ fs.mkdirSync(shots, { recursive: true }); await r.page.screenshot({ path: path.join(shots, 'teamhud_' + r.wie + '.png') }); }
+  }
+  const h = await R[1].page.evaluate(() => [...document.querySelectorAll('#mptk .mptk')].map(k => k.querySelector('.it').innerHTML).join(' '));
+  meld(/hart_icoon/.test(h), 'de gast ziet het hart van de host');
+  if (R.length > 2){
+    const g = await R[0].page.evaluate(() => [...document.querySelectorAll('#mptk .mptk')].map(k => k.classList.contains('dood') + k.querySelector('.it').innerHTML).join(' '));
+    meld(/veren_icoon/.test(g) && /<sub>2/.test(g), 'de host ziet de twee veren van de gast');
+    meld(/true/.test(g), 'de host ziet de tweede gast als dood');
+  }
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --neer: de val (NEER). De gast (met de speer) gaat neer: hij speelt de val van Mkuki en blijft in de laatste pose liggen,
@@ -1476,6 +1504,7 @@ async function elk(H, G){
   if (args.includes('--tonproef')){ await tonProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--neer')){ await neerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--zilverhart')){ await zhProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ep')){ await epProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--elk')){ await elk(H, G); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
