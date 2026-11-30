@@ -128,7 +128,7 @@ spawn met `v2: true` (`makeReinier2`, `updateReinier2`, `hitReinier2`, `reiTeken
   maat van zijn hand.
 - **Staat Amir niet in zijn bereik**, dan trekt hij de bijl gewoon los (de rest van `D.trek`) en schuift het anker naar zijn
   voeten (`rei2Schuif`).
-- **Nog niet**: geen geraakt- en geen doodanimatie (een witte flits, en dood vervaagt hij), geen schijnkap, draaizwaai of
+- **Nog niet**: (zie ook "Afstelling, ronde 1" hieronder, dat gaat voor de getallen hierboven) geen schijnkap, draaizwaai of
   bijlworp in v2, geen Co-op-afhandeling van een tweede speler (wegspringen voor de weggegooide). Amir hangt in zijn
   geraakt-pose; een eigen weggegooid-animatie volgt.
 - **Assets**: `enemies/reinier2/` (webp per beeld en `reinier2.json`: per beeld `[dx, dy, w, h]` in exportpixels t.o.v. het
@@ -138,3 +138,49 @@ spawn met `v2: true` (`makeReinier2`, `updateReinier2`, `hitReinier2`, `reiTeken
   vechtstand teruggeschaald (de clip zoomde in), en de greep sluit aan op het trekbeeld dat er het meest op lijkt (`grijpVan`).
   Let op de eenheden in het spel: wereld-x is in schermpixels (`rei2S`, `rei2G`), hoogtes (`ph`) in spritepixels van Amir.
 - **Testen**: `node tools/rei2_test.js [map] [--weg]` (met `--weg` loopt Amir weg tijdens het trekken).
+
+### Afstelling, ronde 1 (30-11-2026)
+
+Gespeeld met `tools/rei2_speel.js` (echte toetsen, Lives, speer en stokken, de stijlen raam, gretig, blijf, weg; met
+`--video` een opname en `--taai` om de hele greep te zien). Wat er nu staat en waarom:
+
+- **Kleur**: hij heeft de kleuren van de oude Reinier (crème tulband, donkergroene jas, beige kleed, olijf broek, rode
+  windsels, bruine riem). `tools/rei2_kleur.py` kleurt per stof uit een strenge kern plus een ruime rand die bij de
+  dichtstbijzijnde kern hoort (zo pakt de broek geen rode vlekjes op de huid); de oude kleuren staan in
+  `enemies/reinier2/bron/` en het script schrijft altijd vanuit daar. `--midden` zet per beeld het midden onder zijn voeten
+  in de json (`midden`): `voet` volgt niet steeds dezelfde voet (in de vechtstand de achterste, in de ren de steunvoet).
+- **Fris en moe** (`kracht`, `moe`, `kappenZak`): fris rent hij (de draf op 9 beelden per s), kapt hij snel na een trage tell
+  (`kapFps` per stuk: opzwaai, slag, nazakken) en kapt hij meteen opnieuw als je na het losrukken nog dichtbij staat
+  (`combo`). Fris vangt hij elke slag buiten zijn raam op de steel (een tik, vonken, je wordt teruggeduwd, geen schade).
+  Na zoveel kappen als de knikkerzak zegt (2, 3, 3 of 4) is hij op: hij leunt op de vastzittende bijl en hijgt (`adem`,
+  trek-beelden 8 tot 22 heen en weer, `brutus_adem`), wijd open. Daarna is hij moe: hij loopt (5 beelden per s), ademt
+  zwaar (schouders op en neer), kapt trager, het raam duurt langer en elke treffer telt 1,5. Is hij op adem (`herstel`),
+  dan brult hij en is hij weer fris.
+- **Schade**: `hp` 28. Fris in het raam 1, moe 1,5, de eerste treffer in een raam dubbel. De kap kost 2 levens, de
+  kopstoot 1.
+- **Het raam**: fris 1,8 s (`trekFps` 31), moe 2,7 s (`moeTrekFps` 21); daarna grijpt hij wie binnen `grijpVoor` (320
+  spritepixels, ruim een Amir) voor zijn voeten staat. Gemeten: een slag aan het begin van het raam en dan wegsprinten of
+  -rollen lukt; een tweede slag laat aan het eind wordt gegrepen. Ook het teruglopen naar zijn bijl na de greep (`po`) is
+  een raam.
+- **De loop**: de snelheid volgt uit de pas (`rei2Pas`, uit `voet` van r0 tot r7) en hij zet een stap per beeld, zodat
+  de steunvoet echt stilstaat (nagemeten: 0 px verschuiving binnen een pas). Wisselen tussen staan en rennen houdt het
+  midden onder zijn voeten op zijn plek (`rei2Wissel`), en hij stopt pas als de kap vanaf de plek waar hij dan staat op
+  Amir landt. De kap raakt alles tussen zijn startplek en het blad, ook wie te dichtbij staat.
+- **De greep**: Amir werd op het midden van de camera getekend in plaats van op zijn eigen plek (`pcx`), en hing daardoor
+  naast de vuist zodra de camera voor hem uit liep. Nu zit hij in de vuist (kraag), gaat mee naar het hoofd voor de
+  kopstoot en draait mee. De duren (`rei2Duur`) zijn korter: van de greep tot de worp nu zo'n 3,5 s (was 5). Amir hangt
+  ineengedoken (neer 3) en na de kopstoot slap (neer 8), bungelt een beetje, en komt overeind via handen en knieën.
+- **Geraakt en dood**: een korte schok weg van de klap (`schok`) en een lichte flits. Dood: hij wankelt, laat de bijl
+  vallen (po0, zonder bijl) en slaat achterover tegen de grond met een plof en stof (`REI2_VAL`), dan vervaagt hij.
+
+Nog niet goed (eerlijke lijst):
+- Amir in de greep is nog een frame uit de val (neer 3 en 8), geen eigen hang-pose met bungelende benen.
+- De dood is een gedraaid beeld (po0), geen eigen animatie; liggend snijdt de voorgrond hem soms af.
+- Er is geen eigen moe-loop: moe is de ren-cyclus op 5 beelden per s met zware adem, dat leest als sjokken maar niet als lopen.
+- Fris heeft geen echte swing-combo (er zijn alleen kap-beelden): de "combo" is een tweede kap direct na het losrukken.
+- Amir kan door hem heen lopen (geen lijfbotsing), net als bij de andere vijanden.
+- De afweer heeft geen eigen pose: alleen vonken, een tik en de duw.
+- De kap kost 2 levens: wie de eerste kap mist en daarna gegrepen wordt, is in drie levens dood. Bewust zwaar, maar nog
+  niet door een mens gespeeld.
+- Geluid is alleen in de code nagelopen (adem, brul, plof, tik); de volumes zijn niet beluisterd.
+
