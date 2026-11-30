@@ -393,7 +393,10 @@ terug in hetzelfde potje en speelt hij verder. Alles staat in de sectie "multipl
 - **Het token.** Bij `welkom` geeft de host elke gast een token (`pvp.tokens[p]`) en de code. De gast bewaart elke seconde
   (`mpTerugBewaar`, vanuit `mpCoopStap`) in localStorage (`amir.mpterug`) de code, het token, het potje (`pvp.run`, dat de
   host bij elk nieuw potje kiest en met `cs` als `ri` meestuurt) en zijn eigen spullen. Die kent de host niet: goud, `koop`,
-  de tas (kalebassen, gif, Silver Pride, de veren, de spullen van Kivuli en hun slots), de rug met speren en zijn levens.
+  de tas (kalebassen, gif, Silver Pride, de veren, de spullen van Kivuli en hun slots), de rug met speren en zijn levens,
+  en zijn speren die in de wereld liggen (`mpTerugLigt`: de losse speren, en de speer uit zijn hand als die geworpen is, in
+  de grond, in de lucht of in een ravijn, dan waar hij terug zou komen). Die liggen na het terugkomen weer op dezelfde plek,
+  met een lege hand als hij er toen ook geen had, en E raapt ze op.
 - **De knop.** Na de refresh staat in het hoofdmenu **Rejoin Co-op** met de code (`btnterug`, `mpTerugKnop`), zolang de stand
   jonger is dan `MP_TERUG.geldig` (15 minuten). Die belt de host zoals Join, met het token als metadata van PeerJS of in
   `relayHallo` via het relais.
@@ -410,7 +413,7 @@ terug in hetzelfde potje en speelt hij verder. Alles staat in de sectie "multipl
   weer neer en loopt de revive zoals altijd (geen gratis leven door te verversen).
 - **Weg is weg.** Escape (terug naar de lobby) en Leave (`pvpStop`) gooien de stand weg; alleen een refresh of een
   weggevallen lijn komt terug. De host zelf kan niet terug: hij is het potje.
-- **Niet terug.** Wat alleen in het level lag (een geworpen speer op de grond) en een half bezoek aan Kivuli. Een geopende
+- **Niet terug.** Een half bezoek aan Kivuli. Een geopende
   kist en het wapenrek ziet de teruggekomen gast zoals het level begon, de host beslist er wel over.
 
 Testen: `node tools/mptest.js --terug --spelers 2` (de gast ververst echt zijn pagina, eerst terwijl de host de oude lijn

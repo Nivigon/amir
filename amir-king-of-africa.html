@@ -79257,8 +79257,22 @@ function mpTerugBewaar(rdt){
   C.terugT = (C.terugT || 0) - rdt; if (C.terugT > 0) return;
   C.terugT = MP_TERUG.bewaar;
   const st = { goud: C.goud, koop: C.koop, lives, dood: dead ? 1 : 0, levens: pvp.levens, kal: hppotionCarry, gif: gifCarry, zh: zhCarry, bn: bnCarry,
-               tas: islotTas, slot: islot, rugMax: RUG_MAX, rug: rugSperen, blauw: speerBlauw };
+               tas: islotTas, slot: islot, rugMax: RUG_MAX, rug: rugSperen, blauw: speerBlauw, hand: spearFound ? 1 : 0, ligt: mpTerugLigt() };
   try { localStorage.setItem(MP_TERUG.sleutel, JSON.stringify({ code: pvp.terugCode, tok: pvp.terugTok, run: pvp.run || null, tijd: Date.now(), st })); } catch (e){}
+}
+// mijn speren die in de wereld liggen: de losse speren, en de speer uit mijn hand als die geworpen is (in de grond, in de
+// lucht, of in een ravijn: dan waar hij terug zou komen, zoals eigenSpeerNeer). Na het terugkomen liggen ze daar weer
+function mpTerugLigt(){
+  if (stokAan()) return [];
+  const l = losseSperen.filter(sp => sp.soort === 'eigen').map(sp => ({ x: Math.round(sp.x), h: Math.round(sp.h), zij: sp.zij || 1, blauw: sp.blauw || false }));
+  if (!spearFound){
+    let x = null, h = null, b = speerBlauw || false;
+    if (javLost > 0) x = javReturnX();
+    else if (jav){ x = jav.x; h = jav.h; b = jav.blauw || false; }
+    else if (spearX !== null){ x = spearX; h = spearH; }
+    if (x !== null) l.push({ x: Math.round(x), h: h == null ? null : Math.round(h), zij: 1, blauw: b });
+  }
+  return l.slice(0, PVP_LOS.max);
 }
 // het hoofdmenu: Rejoin Co-op als er een verse stand is en ik nergens in zit
 function mpTerugKnop(){
@@ -79353,6 +79367,11 @@ function mpTerugNaLos(){
       for (const r of st.rug.slice(0, RUG_MAX)) rugSperen.push(r && typeof r === 'object' ? r : { blauw: false });
     }
     if (!stokAan()) speerBlauw = st.blauw || false;
+    if (!stokAan() && Array.isArray(st.ligt)){         // mijn speren in de wereld: weer waar ze lagen (mpTerugLigt)
+      if (st.hand === 0){ spear = false; spearFound = false; speerBlauw = false; jav = null; spearX = null; spearH = null; }
+      for (const l of st.ligt) if (l && typeof l.x === 'number')
+        losseSperen.push({ x: l.x, h: losVloer(l.x, typeof l.h === 'number' ? l.h : null), zij: l.zij === -1 ? -1 : 1, soort: 'eigen', blauw: l.blauw || false, wiebel: 0 });
+    }
     for (const k in K) if (K[k] && STOK.skins[k]) stokSkinLaad(k);
     if (K.pathfinder) pfLaad(); if (K.piercer) spLaad(); if (K.ardhi || K.ardhiroots || K.ardhireach) ardhiLaad();
     if (C.ep) C.ep.tas0 = { g: C.goud, koop: JSON.parse(JSON.stringify(C.koop)), kal: hppotionCarry, gif: gifCarry, zh: zhCarry, bn: bnCarry };

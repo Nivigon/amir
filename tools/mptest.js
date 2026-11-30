@@ -365,6 +365,13 @@ async function terugProef(R){
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC_LEIBAND.max = 1e9; });
   const terug = async (hostWeetHet, ronde) => {
     await G.page.evaluate(() => { const C = pvp.coop; C.goud = 77; hppotionCarry = 2; C.koop.amulet = 3; });
+    // de eerste keer: de speer uit zijn hand ligt verderop in de grond, en een tweede ligt los nog verder
+    const ligt = ronde.startsWith('de oude') ? await G.page.evaluate(() => {
+      const a = Math.round(world - 260), b = Math.round(world - 520);
+      spear = false; spearFound = false; spearX = a; spearH = null; speerBlauw = false;
+      losseSperen.push({ x: b, h: terrainH(b), zij: 1, soort: 'eigen', blauw: false, wiebel: 0 });
+      return [a, b];
+    }) : null;
     await wacht(1600);
     const R0 = await G.page.evaluate(() => mpTerugLees());
     meld(!!R0 && R0.st && R0.st.goud === 77 && R0.st.kal === 2, ronde + ': de gast bewaart zijn stand (goud ' + (R0 && R0.st && R0.st.goud) + ')');
@@ -392,6 +399,11 @@ async function terugProef(R){
     meld(g.ronde === h.ronde && g.lobby === 'coop', ronde + ': dezelfde ronde als de host (' + g.ronde + ' en ' + h.ronde + ')');
     meld(Math.abs(g.vij - h.vij) <= 1, ronde + ': dezelfde vijanden (gast ' + g.vij + ', host ' + h.vij + ')');
     meld(Math.abs(g.x - h.x) < 400, ronde + ': naast de host (' + Math.round(g.x) + ' en ' + Math.round(h.x) + ')');
+    if (ligt){
+      const sp = await G.page.evaluate(l => ({ hand: spearFound, xs: losseSperen.filter(s => s.soort === 'eigen').map(s => Math.round(s.x)),
+        pak: l.map(x => { const w = world; world = x; const b = losBij(); world = w; return !!b; }) }), ligt);
+      meld(!sp.hand && ligt.every(x => sp.xs.includes(x)) && sp.pak.every(Boolean), ronde + ': zijn speren liggen weer waar ze lagen en zijn op te rapen (' + sp.xs.join(', ') + ')');
+    }
   };
   await terug(false, 'de oude lijn hangt nog');
   await terug(true, 'de host was hem kwijt');
