@@ -32178,7 +32178,29 @@ function vegwTeken(soort, still, bx, by, h, flip, o, wx, far, g2 = ctx){
   const nu = performance.now();
   if (nu - vegwOpruim > 5000){                       // sheets die al even niet getekend zijn: loslaten
     vegwOpruim = nu;
-    for (const pad in vegwImgs) if (nu - vegwImgs[pad].t > VEGW.los * 1000){ vegwImgs[pad].img.src = ''; delete vegwImgs[pad]; }
+    // een sheet van een plant die in dit level staat blijft (vegwLaadLevel, laadNodig): opnieuw uitpakken was een hapering
+    for (const pad in vegwImgs) if (nu - vegwImgs[pad].t > VEGW.los * 1000 && !(laadGebruik && laadGebruik.has('vegw:' + pad))){
+      vegwImgs[pad].img.src = ''; delete vegwImgs[pad];
+    }
+  }
+}
+// De windsheets van de planten in een level alvast laden, achter de laadpoort, en warmBouw pakt ze uit. Eerst kwam een
+// sheet pas binnen als de plant in beeld kwam, en dat uitpakken (25 tot 75 MB per sheet) haperde midden in het spel;
+// in Co-op op Ishmul bij de savannestrook links. Beide kalme richtingen, want de wind draait onderweg; de storm-sheets
+// komen zoals eerst pas als het stormt. Ze blijven tot het volgende level (laadVrij), niet meer 20 s na het laatste beeld.
+function vegwLevelPaden(lv){
+  const uit = [];
+  for (const p of (lv && lv.props) || []){
+    const def = PROPS[p.kind || p.k];
+    if (!def || !def.wind || p.v) continue;          // een verre plant staat stil
+    for (const r of ['kalm_l', 'kalm_r']) uit.push([def.wind, r]);
+  }
+  return uit;
+}
+function vegwLaadLevel(lv){
+  for (const [soort, r] of vegwLevelPaden(lv)){
+    laadNodig('vegw:' + VEGW.dir + VEGW.soorten[soort].pre + r + '.png');
+    vegwSheet(soort, r);
   }
 }
 // een prop tekenen met de voet op (bx, by): met wind via VEGW, het oude gras via drawVeg; false als hij geen plant is
@@ -46528,7 +46550,8 @@ function warmBouw(){
             atkImgs, thrImgs, sweepImgs, jumpImg, jumpSpearImg,
             duckNs.in, duckNs.hold, duckSp.in, duckSp.hold,
             crawlImgs, crawlNsImgs, draaiImgs.gewoon, javImg, spearImg]);
-  if (level.speervallen && level.speervallen.length) warmDing(draaiImgs.val);   // de draaiende valspeer alleen bij een speerval
+  if (level.speervallen && level.speervallen.length) warmDing(draaiImgs.val);
+  for (const [soort, r] of vegwLevelPaden(level)) warmDing(vegwSheet(soort, r));   // de windsheets (VEGW), 25 tot 75 MB per stuk   // de draaiende valspeer alleen bij een speerval
   // de slangen (per kind), de schorpioen, de hyena en de panter; de witte huid alleen in de winter
   for (const k of ['groen', 'zwart', 'knock']) if (heeft(k)) warmDing(snk[k]);
   if (heeft('zwart')) warmDing(venomImg);
@@ -67691,6 +67714,7 @@ function laadLevel(lv){
   kelderLaadLevel(lv);                             // het kelderluik (level.kelder)
   kzaalLaadLevel(lv);                              // de kelderzaal (level.kelderZaal)
   if (lv.savGrond) sgBodem();                      // de kleigrond van de savanne (SG)
+  vegwLaadLevel(lv);                               // de windsheets van de planten (VEGW)
   if (lv.kruipstammen && lv.kruipstammen.length) kruipstamPic();   // de kruipstam (KRUIPSTAM)
   if (lv.loopPutten) lv.loopPutten.forEach(q => loopputPic(loopputSoort(q)));   // de loopput (LOOPPUT)
   if (lv.kopjes) lv.kopjes.forEach(kopjeLaad);       // rotsen met richels (KOPJE)
@@ -67774,6 +67798,7 @@ function laadVrij(){
     baviaanImg = bavHangImgs = bavAfzetImgs = bavValImgs = bavLandingImgs = bavBrulImgs = bavSchudImgs = null;
     bavRunImgs = bavHapImgs = bavSprongImgs = bavDoodImgs = bavGromImgs = bavSlagImgs = null;
   }
+  for (const pad in vegwImgs) if (!nodig('vegw:' + pad)){ vegwImgs[pad].img.src = ''; delete vegwImgs[pad]; }   // de windsheets (VEGW)
   if (gaapImg && !nodig('gaap') && !level.apenArena){
     gaapImg = gaapHangImgs = gaapAfzetImgs = gaapValImgs = gaapLandingImgs = gaapRunImgs = gaapHapImgs = null;
     gaapBrulImgs = gaapGromImgs = gaapDoodImgs = gaapSprongImgs = gaapWandImg = gaapWandTegel = null;
