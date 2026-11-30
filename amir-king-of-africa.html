@@ -50762,6 +50762,8 @@ function hpSchildHoog(ah){ return Math.max(HP_BALK_MAAT.schildMin, ah * HP_BALK_
 // (ook knock en fosfor), de schorpioen, de hyena en de kruisboogbandiet blijven een klap, de rest heeft er 3. De panter
 // en de baviaan doen niet mee (bazen), de schildbandiet houdt zijn eigen leven onder het schild (zie schildHpBalk).
 const HP_BALK_SOORT = { slang: 1, fosfor: 1, schorpioen: 1, hyena: 1, kruisboogbandiet: 1 };
+// De balk staat in vakjes, een per leven, tot zoveel levens; met meer (een baas, een vijand met eigen HP) blijft hij doorlopend.
+const HP_BALK_VAKKEN = 10;
 function hpBalkLevens(soort){ const n = HP_BALK_SOORT[soort]; return n > 0 ? n : HP_BALK_LEVENS; }
 let HP_BALK = 0;
 // null = elke vijand met een balk (hpBalk: true); een lijst soorten = alleen die soorten (hpBalk: ['bandiet','kooiman'])
@@ -50842,12 +50844,16 @@ function vijandHpBalk(sx, topY, s, scale){
     const f1 = Math.max(0, Math.min(1, s.hp / max)), puls = 0.55 + 0.35 * Math.sin(performance.now() / 120);
     ctx.fillStyle = 'rgba(127,212,58,' + puls.toFixed(3) + ')'; ctx.fillRect(x0 + w * f, y0, w * (f1 - f), h);
   }
+  if (max > 1 && max <= HP_BALK_VAKKEN){                                        // in vakjes: een leven per vakje, zodat je ziet hoeveel er nog over is
+    const sw = Math.max(1.5, ah * 0.009);
+    ctx.fillStyle = 'rgba(8,5,7,0.9)';
+    for (let i = 1; i < max; i++){ const tx = x0 + w * i / max; ctx.fillRect(tx - sw / 2, y0, sw, h); }
+  }
   ctx.strokeStyle = s.gif ? 'rgba(70,120,30,0.95)' : 'rgba(8,5,7,0.85)'; ctx.lineWidth = Math.max(1, ah * 0.006);
   ctx.strokeRect(x0, y0, w, h);                                                 // het randje
   if (s.aanvoerder){                                                            // de aanvoerder: een gouden rand, een kroontje en zijn naam erboven (zie "de aanvoerder")
     ctx.strokeStyle = '#f2c75a'; ctx.lineWidth = Math.max(1.5, ah * 0.01);
     ctx.strokeRect(x0 - 2, y0 - 2, w + 4, h + 4);
-    for (let i = 1; i < max; i++){ const tx = x0 + w * i / max; ctx.fillStyle = 'rgba(8,5,7,0.55)'; ctx.fillRect(tx - 0.5, y0, 1, h); }   // een streepje per leven
     if (s.naam){
       const fs = Math.max(11, ah * 0.075);
       ctx.font = '800 ' + fs.toFixed(0) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
