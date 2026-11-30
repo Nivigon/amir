@@ -56467,7 +56467,7 @@ const REI = {
   hShare: BAN_H_SHARE * 1.12,     // 12 procent groter dan een bandiet (Tom: elite, iets groter dan normaal)
   hp: 14, strafSchade: 2,          // in een strafvenster telt alleen de eerste treffer dubbel, de rest gewoon
   kapSchade: 2,                    // de uitvalskap kost twee levens, de draaizwaai een
-  renV: 320, renFps: 17,           // proefpixels per seconde, maal de schaal
+  renV: 320, renPos: 46,           // proefpixels per seconde, maal de schaal; de ren (30-11-2026): 46 posities per seconde, zo glijden zijn voeten niet (D.runTicks)
   remFps: 26,                      // het remmen naar de tell
   loopV: 69, loopFps: 12,          // de loop (set loop): proefpixels per seconde bij 12 beelden per seconde, zo glijden zijn voeten niet
   loopAf: 600,                     // binnen deze afstand (proefpixels) stapt hij dreigend op je af in plaats van te rennen
@@ -56586,7 +56586,11 @@ function reiTijdFrame(lijst, t){ let i = 0; while (i < lijst.length - 1 && t >= 
 function reiFrame(s){
   const D = REI_DATA; if (!D) return null;
   if (s.st === 'dood') return D.dood[reiTijdFrame(REI_DOOD, s.dood)];
-  if (s.st === 'ren') return D.run[Math.floor(s.t * REI.renFps) % D.run.length];
+  if (s.st === 'ren'){                                     // 20 beelden over 25 posities: het beeld voor een gat in de Grok-clip staat twee posities
+    const T = D.runTicks, n = T.reduce((a, b) => a + b, 0);
+    let p = Math.floor(s.t * REI.renPos) % n, i = 0; while (p >= T[i]){ p -= T[i]; i++; }
+    return D.run[i];
+  }
   if (s.st === 'loop') return D.loop[Math.floor(s.t * REI.loopFps) % D.loop.length];
   if (s.st === 'rem') return D.stop[Math.min(D.stop.length - 1, Math.floor(s.t * REI.remFps))];
   if (s.st === 'aanval'){ const c = s.seq[s.si]; return D[c[0]][c[1]]; }
