@@ -12,22 +12,39 @@ for p in sorted(glob.glob(f'{R}/bron/lijf/{S}_*.png')):
     n = p[-6:-4]
     L = np.array(Image.open(p).convert('RGBA')).astype(int)
     G = np.array(Image.open(f'{R}/{S}/{S}_{n}.png').convert('RGBA')).astype(int)
+    if S in ('slag', 'stapslag', 'slag2', 'grondklap', 'draaislag', 'draaiterug', 'blok'):
+        G = G[:, ::-1].copy()   # stok_bak spiegelt deze sets naar het spel (GESPIEGELD)
     # beste verschuiving van lijf in speelframe (zelfde schaal)
     best = None
     la = L[..., 3] > 128
-    for dy in range(76, 89):
-        for dx in range(-6, 8):
-            ys, xs = np.nonzero(la)
-            yy, xx = ys + dy, xs + dx
-            ok = (yy >= 0) & (yy < G.shape[0]) & (xx >= 0) & (xx < G.shape[1])
-            d = np.abs(G[yy[ok], xx[ok], :3] - L[ys[ok], xs[ok], :3]).mean()
+    ys0, xs0 = np.nonzero(la)
+    sel = slice(None, None, 7)
+
+    def fout(dx, dy, ys, xs):
+        yy, xx = ys + dy, xs + dx
+        ok = (yy >= 0) & (yy < G.shape[0]) & (xx >= 0) & (xx < G.shape[1])
+        if ok.sum() < 0.6 * len(ys):
+            return 1e9
+        # pixels van het lijf die in het speelframe leeg zijn tellen als fout
+        return np.abs(G[yy[ok], xx[ok], :3] - L[ys[ok], xs[ok], :3]).mean() + 300 * (1 - ok.mean())
+    # grof: de stapslag en slag 2 hebben een schuif in het speelframe, dus breed zoeken
+    for dy in range(40, 130, 4):
+        for dx in range(-340, 140, 4):
+            d = fout(dx, dy, ys0[sel], xs0[sel])
             if best is None or d < best[0]:
                 best = (d, dx, dy)
+    _, bx, by = best
+    for dy in range(by - 4, by + 5):
+        for dx in range(bx - 4, bx + 5):
+            d = fout(dx, dy, ys0, xs0)
+            if d < best[0] or (dx, dy) == (bx, by):
+                best = (d, dx, dy) if d <= best[0] or (dx, dy) == (bx, by) else best
     _, dx, dy = best
     # speelframe terug op het lijfcanvas
     Gc = np.zeros_like(L)
     y0, x0 = max(0, -dy), max(0, -dx)
     sub = G[max(0, dy):max(0, dy) + L.shape[0], max(0, dx):max(0, dx) + L.shape[1]]
+    sub = sub[:L.shape[0] - y0, :L.shape[1] - x0]
     Gc[y0:y0 + sub.shape[0], x0:x0 + sub.shape[1]] = sub
     stok = (Gc[..., 3] > 100) & ((L[..., 3] < 60) | (np.abs(Gc[..., :3] - L[..., :3]).sum(-1) > 90))
     stok = nd.binary_opening(stok, iterations=1)
