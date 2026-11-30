@@ -38,6 +38,8 @@
 //                                        de tweede gast moeten het effect ook zien (--shots map: per ding een schermafdruk)
 //   node tools/mptest.js --ardhizien             de druppel van Ardhi bij een ander: de gast krijgt een leven terug, de host en
 //                                        de tweede gast zien de animatie naar zijn Amir (--shots map: schermafdrukken onderweg)
+//   node tools/mptest.js --terug --spelers 2           terugkomen na een refresh (MP_TERUG): de gast ververst midden in de
+//                                        ronde en komt met Rejoin Co-op terug op zijn slot, met zijn goud en spullen
 //   node tools/mptest.js --tonproef --spelers 2        de gast breekt een ton: de stukken komen tot rust, het houtgeluid houdt op
 //   node tools/mptest.js --neer --stokken host --spelers 2   de val (NEER): de gast valt als Mkuki, de host als de stokken-Amir,
 //                                        de ander ziet dezelfde frames, en het hart en de veren brengen ze terug
@@ -352,6 +354,69 @@ async function tonProef(R){
     const s = await r.page.evaluate(() => ({ klik: window.__hout, los: tonStukken.filter(s => !s.rust && !s.weg).length }));
     meld(s.los === 0 && s.klik < 60, r.wie + ': na 5 s liggen alle stukken stil en klinkt het hout niet meer (' + s.klik + ' klikken, ' + s.los + ' nog in beweging)');
   }
+}
+// terugkomen na een refresh (MP_TERUG): de gast heeft goud en spullen, ververst zijn pagina midden in de ronde, ziet
+// Rejoin Co-op in het hoofdmenu en komt terug op zijn slot met zijn spullen, naast de host. Eerst terwijl de host de oude
+// lijn nog heeft, dan nadat de host hem al kwijt was (met twee spelers speelt de host dan alleen door). Daarna: een
+// verkeerd token wordt geweigerd, en Escape gooit de stand weg. node tools/mptest.js --terug --spelers 2
+async function terugProef(R){
+  const [H, G] = R;
+  meld(await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000), 'ronde 1 loopt');
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC_LEIBAND.max = 1e9; });
+  const terug = async (hostWeetHet, ronde) => {
+    await G.page.evaluate(() => { const C = pvp.coop; C.goud = 77; hppotionCarry = 2; C.koop.amulet = 3; });
+    // de eerste keer: de speer uit zijn hand ligt verderop in de grond, en een tweede ligt los nog verder
+    const ligt = ronde.startsWith('de oude') ? await G.page.evaluate(() => {
+      const a = Math.round(world - 260), b = Math.round(world - 520);
+      spear = false; spearFound = false; spearX = a; spearH = null; speerBlauw = false;
+      losseSperen.push({ x: b, h: terrainH(b), zij: 1, soort: 'eigen', blauw: false, wiebel: 0 });
+      return [a, b];
+    }) : null;
+    await wacht(1600);
+    const R0 = await G.page.evaluate(() => mpTerugLees());
+    meld(!!R0 && R0.st && R0.st.goud === 77 && R0.st.kal === 2, ronde + ': de gast bewaart zijn stand (goud ' + (R0 && R0.st && R0.st.goud) + ')');
+    await G.page.reload();
+    await G.page.waitForFunction(() => typeof pvpVerbonden === 'function' && typeof mpCoopStart === 'function');
+    await wacht(1500);
+    meld(await G.page.evaluate(() => { showMenu('menuMain'); return getComputedStyle(document.getElementById('btnterug')).display !== 'none'; }), ronde + ': na de refresh staat Rejoin Co-op in het hoofdmenu');
+    await G.opzet();
+    if (hostWeetHet){
+      await H.page.evaluate(() => pvpGastWeg(1, 'A player left.'));
+      await wacht(500);
+      meld(await H.page.evaluate(() => !!pvp && !pvp.weg && !!pvp.coop && running && !pvp.spelers.includes(1)), ronde + ': de host speelt door zonder de gast');
+    }
+    // de knop zelf, met een nagebootste lijn in plaats van PeerJS
+    const tok = await G.page.evaluate(() => { const R = mpTerugLees(); pvpJoin = () => pvpVerbonden(window.__maakConn('h'), false); document.getElementById('btnterug').click(); return pvpTerugTok; });
+    await H.page.evaluate(tok => { const c = window.__maakConn('g1'); c.metadata = { terug: tok }; pvpNieuweGast(c); }, tok);
+    meld(await tot(G.page, () => pvp && pvp.coop && running && !laadWacht && pvp.los && !pvp.herin, null, 120000), ronde + ': de gast laadt het potje en speelt weer');
+    await wacht(2500);
+    const g = await G.page.evaluate(() => ({ goud: pvp.coop.goud, kal: hppotionCarry, am: pvp.coop.koop.amulet, ronde: pvp.coop.ronde, mij: pvp.mij, x: world,
+      vij: MPC_LIJSTEN.reduce((n, q) => n + (q.los ? 0 : q.l().filter(o => o.mpId != null && mpcLeeft(o)).length), 0), lobby: pvp.fase }));
+    const h = await H.page.evaluate(() => ({ ronde: pvp.coop.ronde, spelers: pvp.spelers.join(), ziet: pvpAnderen().includes(1), x: world,
+      vij: MPC_LIJSTEN.reduce((n, q) => n + (q.los ? 0 : q.l().filter(o => mpcLeeft(o)).length), 0) }));
+    meld(g.mij === 1 && h.spelers.includes('1') && h.ziet, ronde + ': terug op slot 1, de host ziet hem weer (' + h.spelers + ')');
+    meld(g.goud === 77 && g.kal === 2 && g.am === 3, ronde + ': zijn goud en spullen zijn terug (goud ' + g.goud + ', kalebassen ' + g.kal + ', amulet ' + g.am + ')');
+    meld(g.ronde === h.ronde && g.lobby === 'coop', ronde + ': dezelfde ronde als de host (' + g.ronde + ' en ' + h.ronde + ')');
+    meld(Math.abs(g.vij - h.vij) <= 1, ronde + ': dezelfde vijanden (gast ' + g.vij + ', host ' + h.vij + ')');
+    meld(Math.abs(g.x - h.x) < 400, ronde + ': naast de host (' + Math.round(g.x) + ' en ' + Math.round(h.x) + ')');
+    if (ligt){
+      const sp = await G.page.evaluate(l => ({ hand: spearFound, xs: losseSperen.filter(s => s.soort === 'eigen').map(s => Math.round(s.x)),
+        pak: l.map(x => { const w = world; world = x; const b = losBij(); world = w; return !!b; }) }), ligt);
+      meld(!sp.hand && ligt.every(x => sp.xs.includes(x)) && sp.pak.every(Boolean), ronde + ': zijn speren liggen weer waar ze lagen en zijn op te rapen (' + sp.xs.join(', ') + ')');
+    }
+  };
+  await terug(false, 'de oude lijn hangt nog');
+  await terug(true, 'de host was hem kwijt');
+  // een verkeerd token: geweigerd, het potje loopt door
+  await H.page.evaluate(() => { const c = window.__maakConn('g8'); c.metadata = { terug: 'nep' }; pvpNieuweGast(c); window.__nep = c; });
+  await wacht(800);
+  meld(await H.page.evaluate(() => !window.__nep.open && pvp.spelers.join() === '0,1'), 'een verkeerd token wordt geweigerd');
+  // Escape en Leave: de stand is weg
+  await G.page.evaluate(() => toMenu());
+  await wacht(500);
+  meld(await G.page.evaluate(() => !mpTerugLees()), 'na Escape (terug naar de lobby) geen Rejoin meer');
+  await G.page.evaluate(() => { pvpStop(); showMenu('menuMain'); });
+  meld(await G.page.evaluate(() => getComputedStyle(document.getElementById('btnterug')).display === 'none'), 'en in het hoofdmenu geen knop');
 }
 // Feathers of the Bennu (BN) en de zelf-revive: de gast valt, de host (met de speer) blaast de veren met G, de bol houdt een
 // vijand en een gifbal buiten, de gast staat op. Dan valt de gast met een hart in de tas (het klopt op zijn lijk) en met de
@@ -944,7 +1009,8 @@ async function elk(H, G){
   }
   await Promise.all(ramen.map(r => r.page.waitForTimeout(1500)));
   for (const r of ramen){
-    await r.page.evaluate(([geenSnel]) => {
+    // na een reload (--terug) moet dit opnieuw: r.opzet
+    r.opzet = () => r.page.evaluate(([geenSnel]) => {
       window.__conns = {};
       // een conn zoals PeerJS hem geeft, met cid de naam van deze lijn in Node
       window.__maakConn = cid => {
@@ -976,6 +1042,7 @@ async function elk(H, G){
       requestAnimationFrame(meetBeeld);
       showMenu('menuPvp');
     }, [geenSnel]);
+    await r.opzet();
   }
   // berichten doorgeven, zo vaak als het kan
   let loopt = true;
@@ -1405,6 +1472,7 @@ async function elk(H, G){
   if (args.includes('--ardhizien')){ await ardhiZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--shove')){ await shoveProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--sperenzien')){ await sperenZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--terug')){ await terugProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--tonproef')){ await tonProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--neer')){ await neerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
