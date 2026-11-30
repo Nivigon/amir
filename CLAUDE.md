@@ -443,7 +443,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `winter` | `true` zet het hele level in de sneeuw (witte dieren, sneeuwversies van het decor) |
 | `sneeuw` | sneeuw op de grond, los van `winter`: `{soort, dek, van, tot}` (zie hieronder) |
 | `grondSoort` | stroken grondsoort in de bodem: `[{van, tot, soort}]`, `soort` savanne, rots, straat, plein of regenwoud (die laatste loopt over ruim 500 px in); per strook een andere grondtegel, met een grillige rand die over een halve cel zacht uitloopt in de grond ernaast, ook op een savannelaag, zwever en gangvloer. De Maker schrijft het uit de grondlijn-cellen; geen bestaand level heeft het (zie `notities/grondsoort.md`) |
-| `savGrond` | `true`: de kleigrond van de savanne in plaats van `grondrand.png`, ook op terrassen met `grond: true`, zwevers en opstapjes, met de ondervloer en losse dingetjes erin (`SG`, alleen Test 100, zie "de kleigrond" in `notities/grondsoort.md`) |
+| `savGrond` | `true`: de kleigrond van de savanne in plaats van `grondrand.png`, ook op terrassen met `grond: true`, zwevers en opstapjes, met de ondervloer en losse dingetjes erin (`SG`, zie "de kleigrond" in `notities/grondsoort.md`); verplicht in elk nieuw savannelevel en testlevel |
 | `tint` | `'wit'`: de stad in een andere kleur, een keer omgekleurd bij het laden (huizen, straat, vloer, fontein, verte; niet de luifels, Amir of de vijanden). Alleen Ishmul (zie "de tint van een level" in `notities/stad.md`) |
 | `weer` | het weer onderweg: `[{x, soort, sterkte}]`, `soort` uit `WEER.soorten` (`droog`, `regen`, `onweer`, `zandstorm`, `sneeuw`, `sneeuwstorm`, `mist`, `mistdik`); voorbij `x` slaat het om (zie "het weer") |
 | `valschade` | `true` laat een diepe val levens kosten (standaard uit): vanaf een Amir diep een leven, vanaf twee Amir twee (`VAL_VRIJ`, `VAL_ZWAAR`, `VAL_MAX`), en vanaf zes Amir diep is hij dodelijk (`VAL_DOOD`, `fallDeath` in `valLand`), ongeacht je levens. `levelcheck.py` (regel `vallen`) meldt een val van zes Amir of dieper als FOUT |
@@ -567,6 +567,10 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
    en hut aan de start, Amir begint aan de rand van het level en de camera kijkt er niet voorbij
    (zie het veld `rand`). Dat geldt voor elk nieuw level vanaf nu; de bestaande levels houden hun
    rotswand (rule 1, en een speerval zit in die wand). De Maker had al een kale start (`kaleKlif`).
+   Speelt het level op de savanne, dan krijgt het ook `savGrond: true` (de kleigrond met de grasvloer) en
+   alleen de nieuwe savanne vegetatie (`acacia*`, `baobab_*`, `dood_*`, `struik_a/b/c`, `gras_a/b/c`), nooit de
+   oude grond of oude planten. Dat geldt op verzoek van de opdrachtgever (30-11-2026) voor elk nieuw level en
+   elk nieuw testlevel; de oude levels mogen blijven zoals ze zijn.
 2. De naam in de array van die reeks (`KLEI_LEVELS`, `TEST_LEVELS`, `STOK_LEVELS`, `RW_LEVELS`, `TUT_LEVELS`, `BAB_LEVELS`, `MUR_LEVELS` of `STAD_LEVELS`).
 3. Een ondertitel in `SUBS`, op de naam van het level.
 4. Een eigen uitzicht in `SCENES` als het level er anders uit moet zien.
@@ -661,6 +665,7 @@ Welk script draai je na welke wijziging (de volledige uitleg staat in `notities/
 - **Savanne-opstapjes** (`design/opstap/savanne_onder.png` uit de grondrand, `savanne_eind.png` uit de Grok-plaat in `bron/`) → `tools/savanne_opstap.py`, daarna `gen-offline-manifest.py`
 - **Hangers aan de savannegebouwen** (`design/savanne/hangers/hanger_*.png`, verkleind uit de uitgeknipte Grok-platen in `bron/`, 518 px per Amir-hoogte) → `gen-offline-manifest.py`; een nieuw gebouw krijgt hangers met een regel in `HANGER.haken` (de plaat en twee ophangpunten)
 - **Hutten en putten van het savannedorp** (`design/savanne/hutten/`, `design/savanne/putten/`, ook na een nieuwe Grok-plaat op wit) → `tools/rand_ontwit.py` (haalt de witte franje en het ingesloten wit weg), daarna `gen-offline-manifest.py`
+- **Savanne vegetatie** (`design/savanne/vegetatie/`, ook na een nieuwe Grok-plaat of windsheet op wit) → `tools/veg_ontwit.py` (de witte franje weg, en bij de dode bomen de gaten die het knippen in de lichte bast sloeg), daarna `gen-offline-manifest.py`. Witte randjes horen er nooit in, ook niet bij andere vegetatie
 - **Kleigrond van de savanne** (`design/savanne/grond/`, uit de Ishmul-straat en de Grok-rand in `bron/rand.png`) → `tools/savanne_grond.py`, daarna `gen-offline-manifest.py`
 - **Eindstukken van een terras van kleigrond** (`design/savanne/grond/kop/kop_B.png`, `kop_C.png`, uit de Grok-edits in `bron/`) → `tools/savanne_kopkant.py` (de maten die het print in `SG_KOP.maat`, de kruin plus 11), daarna `gen-offline-manifest.py`
 - **Rotsdecor** (`design/rotsdecor/`, losse rotsstukken uit de platen in `bron/`) → `tools/rotsdecor_knip.py`, daarna `gen-offline-manifest.py`
