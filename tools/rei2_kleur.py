@@ -66,7 +66,7 @@ def luma(rgb):
 # referentie: hoe licht is een klasse in de bron gemiddeld (zo blijft de schaduw de schaduw)
 REF = {}
 
-def klasMaskers(a):
+def klasMaskers(a, naam=None):
     h, s, v = hsv(a); al = a[..., 3] > 20
     kern = [k(h, s, v) & al for _, k, _, _ in KLASSEN]
     ruim = [r(h, s, v) & al for _, _, r, _ in KLASSEN]
@@ -74,7 +74,49 @@ def klasMaskers(a):
     afst = np.stack([ndimage.distance_transform_edt(~k) if k.any() else np.full(k.shape, 1e9) for k in kern])
     afst = np.where(np.stack(ruim), afst, 1e9)
     keus = afst.argmin(0); beste = afst.min(0)
-    return [(keus == i) & (beste <= BIJ) for i in range(len(KLASSEN))]
+    maskers = [(keus == i) & (beste <= BIJ) for i in range(len(KLASSEN))]
+    # windsels op hoogte: in de kap, de greep en de worp zijn ze verzadigder blauw (tint 205 tot 215, net als de jas) en
+    # vielen ze buiten de kern, dus bleven ze half blauw of werden ze jas. Een los blauw stuk onderin het silhouet is altijd
+    # windsel: de jas komt nooit zo laag (gemeten over alle frames: windsels midden 0,8 tot 0,95, top onder 0,7)
+    ws = windselOnder(a, h, s, v, al)
+    if naam in WINDSEL_VAK:
+        x0, x1, y0, y1 = WINDSEL_VAK[naam]; vak = np.zeros_like(al); vak[y0:y1, x0:x1] = True
+        ws = ws | (vak & al & tussen(h, 150, 260) & (s > 0.08))
+    if ws.any():
+        wi = [k[0] for k in KLASSEN].index('windsel')
+        maskers = [(m | ws) if i == wi else (m & ~ws) for i, m in enumerate(maskers)]
+    return maskers
+
+# met de hand: de zool van de opgetrokken achterste voet in de bovenhandse kap zit los van de rest van het windsel (een bruin
+# enkelknobbeltje ertussen) en hangt aan de zoom van de jas; geen regel scheidt hem daar van de jas. Vak in bronpixels
+# (x0, x1, y0, y1), alleen het blauw erin wordt windsel.
+WINDSEL_VAK = {'k38': (193, 213, 448, 482), 'k39': (158, 186, 446, 486)}
+
+def windselOnder(a, h, s, v, al):
+    ys = np.where(al.any(1))[0]
+    if not len(ys): return np.zeros_like(al)
+    y0, hoog = ys[0], max(ys[-1] - ys[0], 1)
+    blauw = al & tussen(h, 170, 255) & (s > 0.15) & (v > 0.15)
+    lab, n = ndimage.label(blauw)
+    uit = np.zeros_like(al)
+    for i in range(1, n + 1):
+        yy = np.where(lab == i)[0]
+        if len(yy) < 30: continue
+        if (yy.mean() - y0) / hoog >= 0.78 and (yy.min() - y0) / hoog >= 0.66: uit |= lab == i
+    # een voet die raakt aan de zoom van de jas (de opgetrokken voet in de ren) zit in hetzelfde blauwe stuk: daar zaait
+    # het lichtere, groenere blauw van de windsels (tint tot 214, helder) en groeit het een paar pixels in het blauw eromheen
+    onder = np.zeros_like(al); onder[y0 + int(hoog * 0.55):] = True
+    # (de achterste voet in de bovenhandse kap, k38 tot k42, is paarser blauw maar veel lichter dan de jas: zaait op
+    # helderheid). De groei loopt niet de donkere, volle jas in.
+    zaad = ndimage.binary_opening(al & onder & (s > 0.15) & ((tussen(h, 180, 214) & (v > 0.75)) |
+                                                            (tussen(h, 214, 255) & (s > 0.3) & (v > 0.85))), iterations=2)
+    if zaad.any():
+        jasDonker = (s > 0.9) & (v < 0.62) & tussen(h, 212, 245)
+        uit |= ndimage.binary_dilation(zaad, iterations=8, mask=al & onder & tussen(h, 150, 260) & (s > 0.08) & ~jasDonker)
+    # de bleke randjes erom (te weinig kleur voor de blauwe maat) horen er ook bij
+    if uit.any():
+        uit |= ndimage.binary_dilation(uit, iterations=2) & al & tussen(h, 150, 260) & (s > 0.05)
+    return uit
 
 def meet(paden):
     som = {k[0]: [0.0, 0.0] for k in KLASSEN}
@@ -84,9 +126,9 @@ def meet(paden):
             som[naam][0] += L[m].sum(); som[naam][1] += m.sum()
     for k, (t, n) in som.items(): REF[k] = t / max(n, 1)
 
-def kleur(a):
+def kleur(a, frame=None):
     a = a.astype(float); L = luma(a[..., :3]); uit = a[..., :3].copy()
-    for (naam, _, _, doel), m in zip(KLASSEN, klasMaskers(a)):
+    for (naam, _, _, doel), m in zip(KLASSEN, klasMaskers(a, frame)):
         if not m.any(): continue
         w = ndimage.gaussian_filter(m.astype(float), 0.6)       # zachte naad met de buren
         doel = np.array(doel, float)
@@ -142,7 +184,7 @@ def main():
 def eenFrame(p):
     n = os.path.basename(p)
     im = Image.open(p).convert('RGBA')
-    im = im if n.startswith('bijl') else kleur(np.array(im))         # de bijl houdt zijn kleur
+    im = im if n.startswith('bijl') else kleur(np.array(im), n[:-5])  # de bijl houdt zijn kleur
     opfris(im).save(os.path.join(ROOT, n), 'WEBP', quality=90, method=4)
 
 if __name__ == '__main__':

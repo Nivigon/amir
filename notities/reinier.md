@@ -172,7 +172,11 @@ Gespeeld met `tools/rei2_speel.js` (echte toetsen, Lives, speer en stokken, de s
 - **Zijn lijf** (`rei2Blok`, `REI2.blok` 150): Amir kan niet meer in hem staan (in het spel botst hij met geen enkele
   vijand). Op de grond binnen 150 spritepixels van het midden onder zijn voeten schuift Amir terug naar zijn eigen kant;
   doorrollen en overspringen kan wel. Draaien doet Reinier naar waar Amir t.o.v. zijn lijf staat, niet zijn anker.
-- **Windsels**: helderder rood (160, 52, 50) dan bij de oude Reinier, anders vielen ze weg tegen zijn huid en de grond.
+- **Windsels**: helderder rood (160, 52, 50) dan bij de oude Reinier, anders vielen ze weg tegen zijn huid en de grond. In de kap, de greep en de
+  worp zijn de windsels in de bron verzadigder blauw (tint 205 tot 215, net als de jas), dus vielen ze buiten de tintkern en
+  bleven ze half blauw. `windselOnder` in `tools/rei2_kleur.py` vangt ze op hoogte (een los blauw stuk onderin het silhouet is
+  windsel) en met een zaai op het lichtere blauw dat een paar pixels groeit (de voet die aan de zoom van de jas raakt). De
+  zool van de achterste voet in k38 en k39 gaat met de hand (`WINDSEL_VAK`).
 - **De greepzone** (`rei2ZoneTeken`, aan of uit bij Play met **Grab zone**, `duoKeuze.greepZone`, het levelveld
   `greepZoneKeuze`, alleen Test 2): zolang zijn bijl vastzit ligt er een strook op de grond zo ver als hij grijpt (van
   `grijpAchter` achter tot `grijpVoor` voor zijn voeten), van geel naar rood naarmate de tijd opraakt, met een balkje dat
