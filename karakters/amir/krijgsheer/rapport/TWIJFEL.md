@@ -1,13 +1,16 @@
 # Twijfels Krijgsheer
 
 ## Sluipen
-- sluipen_00: geen gezichtsverf (kwam uit de eerste proefronde met een raster). Opnieuw met kh_base.
-- sluipen_05, 10: ook uit die proefronde; verf is er wel, maar check de ketting en de stand van het schouderstuk.
+- Gerepareerd (30-11 middag): 00 (verf), 07-09 (stap), 11-13 en 25-27 (open hand naar de grond), 16 en 19 (blik naar
+  links), gele spikkels weg, nette groene stokken. Zie "Sluipen reparatie" in LOG.md.
+- sluipen_05 en 10: ook GEEN gezichtsverf (uit de eerste proefronde). Niet opnieuw gedaan (Tom: de andere 16 laten
+  staan); in de GIF knippert de verf daardoor bij 05 en 10. Opnieuw met `kh_pose_sr0`-achtige verfzin als Tom dat wil.
+- sluipen_11: ogen dicht, net als in het origineel (11-13 hebben daar lege ogen); in de nieuwe 12 en 13 zijn ze open.
+- sluipen_09: voeten dicht bij elkaar, maar de knieen staan iets breder dan in het origineel.
+- sluipen_25, 26: de voeten staan 3-5 px hoger dan in het origineel (gelijk met 27).
 - sluipen_23 (IoU 0,63): voeten iets breder dan in het origineel.
-- Schort: aan de randen blijven soms gele spikkels (anti-aliasing van de hulpkleur). Op te lossen met een kleine
-  dilatatie van zone 2 bij het omkleuren.
-- Stokken in de GIF: groen uit de oude speelframes geknipt (tools/krijgsheer/stokgroen.py), alleen ter beoordeling;
-  de echte plaatsing doet Tom met Kovu in de Animeer tool.
+- De stokken staan op de plaatsing uit plaatsing.json (gemaakt voor het oude lijf). Bij 11-13 en 25-27 ligt de voorste
+  stok onder de open hand op de grond; de echte Kovu-plaatsing doet Tom in de Animeer tool.
 
 ## Stapslag
 - Een hoorn in plaats van twee: stapslag_04, 07, 13, 14, 20 (zijaanzicht, de tweede hoorn valt weg). Vanaf 15 staat

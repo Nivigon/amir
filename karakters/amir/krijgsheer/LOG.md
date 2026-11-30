@@ -41,3 +41,33 @@ Branch `claude/krijgsheer`, geen PR, niets live.
   `kh_pose_ssd` (22-27, rug naar de kijker). In ssa/ssb staat de dekking van de armen uitgeschreven (anders liet
   Grok de achterste arm zakken) en "BOTH green horns".
 - Grok werd rond 12:00 traag: de pagina laadt in 20-60 s en de file-input komt pas daarna; `find` tot hij er is.
+
+## Sluipen reparatie (30-11, middag)
+Opdracht Tom: 12 sluipframes opnieuw (de andere 16 bleven staan), gele spikkels van de schort weg, GIF met nette
+groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
+- Opnieuw: 00 (verf), 07/08/09 (stap), 11/12/13/25/26/27 (hand naar de grond), 16/19 (blik naar links). IoU 0,70-0,87.
+  Referentie linksboven: `bron/ref_sluip.png`. Posts in `bron/grok_posts.txt` (sr..). Vergelijking origineel / oud /
+  nieuw: `rapport/sluipen_reparatie.png`.
+- Pose-teksten (localStorage op grok.com, `kh_base` met [POSE] ingevuld; bij de handgroep ook de vuistzin vervangen):
+  - 00 `kh_pose_sr0`: diepe sluiphurk met lange stap, achterste been gestrekt op de tenen, plus de witte verf uitgeschreven.
+  - 07-09 `kh_pose_srstap`: "compact, LOW crouch ... his FRONT foot is flat on the ground below his chest; his BACK leg is
+    bent with the knee low and its foot is BEHIND him, LIFTED off the ground in the middle of a step, only the toes
+    pointing down ... feet close together, NOT a wide stance ... NOT taller than drawn".
+  - 11-13, 25, 26 `kh_pose_srhand` (27: `kh_pose_srhand27`, met lunge): "his OTHER arm hangs long and nearly straight
+    DOWN in front of his body between his knees, and that hand reaches down toward the ground"; de vuistzin uit kh_base
+    vervangen door `kh_hand_srhand`: "His lower hand is OPEN, fingers spread, reaching down toward the ground ..., NOT a
+    fist, NOT held at his chest or belly" plus de verf uitgeschreven.
+  - 16, 19 `kh_pose_srblik2`: "head in PROFILE facing LEFT ... pupils sit in the far LEFT corners of his eyes, he does NOT
+    look at the viewer" plus "two feet CLOSE TOGETHER under his body".
+- Afgekeurd en opnieuw: 07 (eerste tekst "knee lifted HIGH" gaf een staande figuur, IoU 0,63), 26 (verfstreep over de
+  ogen half weg), 16 (voeten te breed).
+- 16 en 19 stonden na de IoU-zoektocht met de voeten op de onderrand en het hoofd 5-9 px hoger dan de buren:
+  teruggezet met `tools/krijgsheer/paar_sluip.py` (vaste schaal 1,03, op de hoogte van het origineel).
+- Omkleuren: `tools/krijgsheer/kleur_sluip.py` (kopie van kleur.py) met een tweede ronde die de randpixels naast een zone
+  meeneemt (ruimere tint, geen minimum helderheid, niet voor ivoor). Gele spikkels in de hele set: 3310 naar 43 pixels.
+  Ook de blauwe en cyaan randjes zijn weg. Alle 28 `kleur/` en `zones/` opnieuw.
+- Groene stokken: `tools/krijgsheer/stok_sluip.py` zet de vorm van de echte stok (zoals `tools/stok_bak.py`) fel groen op
+  de plaatsing uit plaatsing.json, met de maskers (achter/weg/voor) van de Animeer tool. GIF: `gif_sluip.py`,
+  `rapport/sluipen_krijgsheer.gif` (2x, 70 ms).
+- Grok: `eval(localStorage...)` mag niet meer (CSP), het verstuurscript staat nu inline in de javascript-aanroep.
+  Navigeren met `location.href` midden in een batch breekt de rechten van de batch: naar assets altijd met navigate.
