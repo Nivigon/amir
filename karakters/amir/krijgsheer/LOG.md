@@ -77,5 +77,8 @@ groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
   per streep uitgeschreven (`kh_pose_sr0`, `kh_pose_sr10`). Beide in een keer goed (IoU 0,73 en 0,71). Alle 28 frames
   hebben nu verf; GIF en vergelijking opnieuw.
 - Animeer tool Krijgsheer (kloon van de Animeer tool Amir stokken): https://claude.ai/artifact/RxVVS2yr8dopECwAFLRt8o
-  Nu met alleen de sluipset (Krijgsheer-kleuren, de plaatsing uit plaatsing.json, groene stokken). Eigen opslag
+  Sluipset en (30-11, 15:00) de stapslag (Krijgsheer-kleuren, de plaatsing uit plaatsing.json, groene stokken). Eigen opslag
   (`animeer-krijgsheer-v2`), dus los van de stokken-tool. Andere sets erbij: hetzelfde `D`-blok met een anim en init per set.
+- Stapslag in de Animeer tool Krijgsheer (30-11, 15:00): `kleur/stapslag/` als `f/stapslag_NN.png`, init uit
+  `stokken/plaatsing.json` (frames.stapslag), 83 ms per frame. Bouwen: de `const D=`-regel van index.html aanvullen
+  (anim + init per set) en met publish_files de pagina en de frames meesturen.
