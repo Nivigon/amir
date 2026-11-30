@@ -39,7 +39,8 @@ benen)
 klaar)
   python3 plak.py $W/sch$2_grok.png 1728 1152 $3:576:0:1152:1152 >/dev/null
   python3 paar.py terug $W/sch$2 $W/sch$2_grok.png
-  python3 schort_plak.py $W/sch$2_uit.png $W/n$2.png $W/k$2.png
+  A=$(python3 -c "import schouder_check as c;print('--achter' if int("$2") in c.RUG.get('$S',set()) else '')" 2>/dev/null | tail -1)
+  python3 schort_plak.py $W/sch$2_uit.png $W/n$2.png $W/k$2.png $A
   python3 hoorn_plak.py $W/sch$2_uit.png $W/k$2.png $W/k$2.png      # een ontbrekende tweede hoorn uit dezelfde Grok-pas
   mkdir -p $K/hulp/$S $K/kleur/$S $K/zones/$S
   cp $W/k$2.png $H; python3 kleur.py $H $K/kleur/$S/${S}_$2.png $K/zones/$S/${S}_$2.png

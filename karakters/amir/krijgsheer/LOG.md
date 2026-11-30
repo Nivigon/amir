@@ -111,3 +111,11 @@ groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
   beeld, met de rug naar de kijker rechts in beeld (de arm vooraan). `tools/krijgsheer/schouder_check.py <set>` meet het
   schouderstuk tegen het midden van de riem, met per set de lijst rugframes (stapslag 21-27). Draait aan het eind van
   `beenpijp.sh klaar`; draai hem ook na elke andere Grok-ronde. Nu: 00-20 OK, 21-27 FOUT (moeten nog opnieuw).
+- Schouderstuk rugframes (23:30-00:00). LES: Grok kan een onderdeel niet "verplaatsen" (twee pogingen gaven een rond
+  schijfje met de hoorns tegen zijn kin) en ook niet "gladtrekken" (dan tekent hij de vorm opnieuw, weer het schijfje).
+  Wat werkt: `tools/krijgsheer/schouder_wissel.py` knipt het schouderstuk met zijn twee hoorns (geen halskettingtanden,
+  alleen stukken > 60 px), spiegelt en draait het en zet het op de rechterschouder; de oude schouder wordt kale huid met een
+  gladde, ronde omtrek (RONDING=11), rood leer eronder wordt huid. Plaats per frame in `schouder_plaats.txt` (op het
+  schoudergewricht waar de arm het lijf verlaat, de hoorns van het gezicht af). De originelen staan in `bron/schouder_fout/`.
+- Schort in rugframes: Grok hangt hem altijd over het zitvlak. `schort_plak.py --achter` (vanzelf voor de RUG-frames) legt
+  hem achter het lijf, zodat alleen het stuk tussen de benen te zien is; resten oude schort onder de riem worden broek.

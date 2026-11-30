@@ -23,12 +23,13 @@ def meet(p):
     return (None if not (riem and sch) else sch[2] - riem[2])
 
 
-S = sys.argv[1] if len(sys.argv) > 1 else 'stapslag'
-fout = 0
-for f in sorted(os.listdir(f'{K}/{S}')):
-    n = int(f.split('_')[-1][:2]); d = meet(f'{K}/{S}/{f}'); rug = n in RUG.get(S, set())
-    if d is None: print(f, 'GEEN METING'); fout += 1; continue
-    goed = (d > 0) if rug else (d < 0)
-    print(f, 'rug ' if rug else 'borst', f'{d:+6.1f}', 'OK' if goed else 'FOUT: schouderstuk aan de verkeerde kant')
-    fout += not goed
-sys.exit(1 if fout else 0)
+if __name__ == '__main__':
+    S = sys.argv[1] if len(sys.argv) > 1 else 'stapslag'
+    fout = 0
+    for f in sorted(os.listdir(f'{K}/{S}')):
+        n = int(f.split('_')[-1][:2]); d = meet(f'{K}/{S}/{f}'); rug = n in RUG.get(S, set())
+        if d is None: print(f, 'GEEN METING'); fout += 1; continue
+        goed = (d > 0) if rug else (d < 0)
+        print(f, 'rug ' if rug else 'borst', f'{d:+6.1f}', 'OK' if goed else 'FOUT: schouderstuk aan de verkeerde kant')
+        fout += not goed
+    sys.exit(1 if fout else 0)
