@@ -114,3 +114,13 @@ ravijnen met een rune op een rots ervoor: `{x, breed, rots, groot, hoog, doel}`,
 ## veld `golf`
 
 `true` of `{ruw}`: de golvende rand (zie `notities/golf.md`). Een terreinmassa krijgt geen rechte rand maar een omtrek die golft, gevuld met een textuur uit `design/golf/`, met een dunne laag van een ander materiaal langs de rand, een contour, schaduw binnen en buiten, druipstenen die uit de lijn groeien en keien en hangblokken uit de grotset die de lijn kruisen. Het geldt voor de kruin van de savanne, een rotsterras (mesa of trede), het dak, de vloer en de wand van een gang en het zwarte terrein; de savannelagen, grotten, plafondlijn, rijzers en het zakplafond tekenen nog zoals altijd. De botsing verandert niet. `ruw` schaalt alle amplitudes (1 is de maat uit `GOLF`). Zonder veld uit; Test 49 is het proefstuk, zonder vijanden.
+
+**Aanloop van een takel** (`aanloop`, `uitloop`, in seconden; Test 101: `angV: 1.1, aanloop: 10, uitloop: 2.5`). Een zwaar rad
+komt langzaam op gang: de snelheid loopt in `aanloop` seconden op van stil naar `angV`, en remt in `uitloop` uit voor hij
+aankomt. In Test 101 haalt Amir na de hendel de lift nog met een sprint en een sprong (na zo'n 6 s ligt het dek op
+springhoogte), de hele rit duurt zo'n 15 s. Zonder deze velden draait een takel zoals altijd meteen op volle snelheid.
+
+**Een lift neemt van beneden geen vijand mee** (`takelGeenOpstap`): op de onderste helft van zijn rit stapt een vijand niet
+op een lift (`lift: true`) en is het dek niet zijn vloer, dus hij gaat nooit mee omhoog. Van boven stapt hij er wel op en
+rijdt hij mee naar beneden, en wie er al op staat blijft staan tot hij eraf loopt.
+
