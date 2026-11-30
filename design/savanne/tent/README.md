@@ -12,7 +12,7 @@ gescheurd rood vaantje. Vergelijking oud en nieuw: `bron/proef_vergelijk.jpg`.
 - **259 px per Amir**, dezelfde schaal als de hutten en de leemmuur.
 - Beide standen staan op **hetzelfde kader** (1171 x 714): over elkaar leggen en wisselen, niets verschuiven.
 - **Grondlijn**: y = 713, de onderste rij (onderkant doek en de voet van de scheerlijnen).
-- **Middenpaal** (en het midden van de ingang): x = 585.
+- **Middenpaal** (en het midden van de ingang): x = 576.
 - De ingang loopt van de grond tot net onder de rode band (y ongeveer 389): **1,25 Amir** hoog, zodat een bandiet
   eruit kan stappen. In `tent_open.png` is hij donker en zo'n 0,9 Amir breed onderaan.
 - De tent is 4,7 Amir breed en 2,8 Amir hoog (tot de top van het vaantje).
