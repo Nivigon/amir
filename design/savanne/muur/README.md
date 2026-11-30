@@ -34,12 +34,22 @@ nodig (trap, ladder, opstapjes, een kist of hut ernaast); dat is aan het inbouwe
 | `muur_midden_b.png` | 236 x 602 | tweede middenstuk, kaal leem met een balkkop (tegen herhaling) |
 | `muur_eind_l.png` | 401 x 602 | linkereind: schuin afgebrokkeld over de hele hoogte, leemsteen in de breuk, puin aan de voet |
 | `muur_eind_r.png` | 367 x 602 | rechtereind, idem |
+| `muur_eind_rond_l.png` | 208 x 602 | linkereind rond: de muur buigt als een halve cilinder naar achteren weg, het bovenvlak loopt mee rond |
+| `muur_eind_rond_r.png` | 208 x 602 | rechtereind rond, idem |
 | `muur_poort_l.png` | 239 x 602 | stuk links van de poort: een smal stuk muur plus een ronde poortpijler met kap |
 | `muur_poort_r.png` | 241 x 602 | stuk rechts van de poort, gespiegeld ontwerp |
 
 **Naden.** Elke zijkant die aan een middenstuk raakt vloeit over in hetzelfde leem, dus alles past zonder naad:
 `muur_eind_l` | `muur_midden` en `muur_midden_b` in elke volgorde en elk aantal | `muur_poort_l` | (opening) |
 `muur_poort_r` | middenstukken | `muur_eind_r`. Een eindstuk mag ook direct naast een poortstuk.
+
+**Rond of afgebrokkeld.** Er zijn twee soorten eind: afgebrokkeld (`muur_eind_l/r`, een kapotte muur) en rond
+(`muur_eind_rond_l/r`, een heel, afgewerkt einde dat naar achteren wegdraait; de keuze van Tom voor een gewoon einde).
+Het ronde eind is gemaakt uit `muur_midden_b` (het rechte deel is precies dat stuk, de ronding is de rest van die
+textuur over een halve cilinder van 58 px, met licht van voren en donker naar de zijkant) met `bron/eind_rond.py`;
+geen Grok. Nagekeken in `bron/proef_rond_test97.png` en `bron/proef_rond_zoom.png`. Lijnen gelijk aan de rest
+(loopvlakte y 106, grond y 601), maar geen banden: voor een andere hoogte als geheel schalen, net als de afgebrokkelde
+eindstukken, of het script opnieuw draaien op de banden van `muur_midden_b`.
 
 **De poortopening.** De pijlerkant van `muur_poort_l` ligt op x = 212, die van `muur_poort_r` op x = 26. Een
 opening van 1,3 keer de breedte van Amir (166 px, 0,64 Amir) krijg je door de linkerkant van `muur_poort_r` op
