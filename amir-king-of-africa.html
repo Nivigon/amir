@@ -2111,6 +2111,7 @@
         <button data-spawn="reinier">Reinier</button>
         <button data-spawn="reinier2">Reinier v2</button>
         <button id="sbreivrij">AI uit</button>
+        <button id="sbreivloei" class="on" title="Reinier 1: all frames in his attacks, a short blend between clips and turns, and breathing while he stands still. Off shows the old look, to compare">Smooth: on</button>
         <span class="hint">de bijlveteraan (elite): rent op je af, remt en heft de bijl. Dan de uitvalskap (rollen, daarna zit de bijl vast), de schijnkap (niet te vroeg wegrollen) of de draaizwaai met zijn rug naar je toe (springen). Na de kap en de zwaai even open: dubbele schade</span>
       </div>
       <div class="row">
@@ -56401,7 +56402,13 @@ const REI = {
   doodLig: 6, doodVaag: 1.2,       // zo lang blijft hij liggen, dan vaagt hij weg
   vol: { zwaai: 0.8, raak: 0.95, grond: 1, kreun: 0.9, grom: 0.95, pijn: 0.85, dood: 0.95, ruk: 0.45, los: 0.8 },
   hoop: { x: -346, breed: 200, zak: 3, blijf: 4, vaag: 1 },   // de bijl zit echt in de grond: een hoop omgewoelde aarde over het blad (spritepixels)
-  ruk: { duur: 0.15, terug: 7, kantel: 0.02 }   // een ruk aan de vastzittende bijl (de vlag 'ruk' in reiKap): spritepixels naar achter, radialen achterover
+  ruk: { duur: 0.15, terug: 7, kantel: 0.02 },  // een ruk aan de vastzittende bijl (de vlag 'ruk' in reiKap): spritepixels naar achter, radialen achterover
+  // vloeiender (Tom, 30-11-2026: hij miste iets naast de bandiet en de schildman); de sandboxknop Smooth zet het uit om te vergelijken
+  vloeiend: true,
+  vulTot: 0.045,                   // een snel stuk dat beelden oversloeg (duur per beeld hooguit dit) krijgt de tussenbeelden terug, zelfde ritme (reiVol)
+  meng: 0.1, mengA: 0.5,           // bij een wissel van clip of kijkrichting vervaagt het vorige beeld zo lang (s) achter het nieuwe, vanaf deze dekking
+  zak: { vanaf: 0.1, duur: 0.2, a: 0.012 },   // in een stop van minstens vanaf s zakt hij in duur s zoveel in en komt weer op (de tell, de inslag)
+  adem: { a: 0.012, per: 1.7 }     // in rust en de klaarstand ademt hij: zoveel hoger en smaller op het hoogste punt, een ademhaling per zoveel s
 };
 // zijn geluiden: bestaande uit sounds/ (de knots van Nyundo voor de bijl, de bandiet voor zijn stem)
 let reiGeluid = null;
@@ -56445,6 +56452,23 @@ function makeReinier(x, side){
 // Het ritme (Tom: hij oogde slowmotion naast de bandiet en de schildman): de Grok-clips zijn traag, dus elke reeks
 // slaat beelden over en speelt snel, met de rust op de juiste plek: een stille tell, dan bam, kort na en door.
 function reiElk(van, tot, stap){ const r = []; for (let i = van; stap > 0 ? i <= tot : i >= tot; i += stap) r.push(i); return r; }
+// alle beelden: waar een snel stuk van een reeks beelden oversloeg, komen de tussenbeelden terug en wordt de duur verdeeld.
+// Het ritme blijft precies gelijk (de tell, de klap, de stops), maar de beweging hapert niet meer. Een stop (langer dan
+// REI.vulTot) blijft een stop, en een vlag ('ruk', 'houd') blijft op het eerste beeld.
+function reiVol(seq){
+  const D = REI_DATA; if (!D || !REI.vloeiend) return seq;
+  const uit = [];
+  for (let k = 0; k < seq.length; k++){
+    const c = seq[k], n = seq[k + 1], gat = n ? Math.abs(n[1] - c[1]) : 0;
+    if (!n || n[0] !== c[0] || c[2] > REI.vulTot || gat < 2 || gat > 4){ uit.push(c); continue; }
+    const stap = n[1] > c[1] ? 1 : -1, L = D[c[0]], tussen = [];
+    for (let i = c[1] + stap; i !== n[1]; i += stap) if (L && L[i]) tussen.push(i);
+    const d = c[2] / (tussen.length + 1);
+    uit.push(c[3] ? [c[0], c[1], d, c[3]] : [c[0], c[1], d]);
+    for (const i of tussen) uit.push([c[0], i, d]);
+  }
+  return uit;
+}
 function reiKap(tell){
   // de uitval: tell, snel inzetten en de klap met een korte stop op de inslag; daarna de set ruk (Grok, de bijl groen
   // gemaakt en als staal en hout ingekleurd): achterste voet bij, rukken, overeind, los en vlot op de schouder
@@ -56474,7 +56498,7 @@ function reiStart(s, soort){
   const tell = soort === 'snel' ? 0.1 : reiTrek(s, 'tellZak', () => [0.12, 0.28, 0.5]);
   s.st = 'aanval'; s.soort = soort; s.si = 0; s.t = 0; s.inslag = false; s.doorzien = false; s.strafGehad = false; s.zwoesj = false;
   if (soort !== 'snel' && reiTrek(s, 'gromZak', () => [1, 0, 0])) reiZeg('grom');
-  s.seq = soort === 'schijn' ? reiSchijn() : soort === 'draai' ? reiDraai(tell * 0.8) : reiKap(tell);
+  s.seq = reiVol(soort === 'schijn' ? reiSchijn() : soort === 'draai' ? reiDraai(tell * 0.8) : reiKap(tell));
 }
 function reiTijdFrame(lijst, t){ let i = 0; while (i < lijst.length - 1 && t >= lijst[i]){ t -= lijst[i]; i++; } return i; }
 function reiFrame(s){
@@ -56630,6 +56654,8 @@ function updateReinier(s, dt, plats, cliff){
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
   if (s.inv > 0) s.inv = Math.max(0, s.inv - dt);
   if (s.zwaaiFx > 0) s.zwaaiFx = Math.max(0, s.zwaaiFx - dt);
+  if (s.meng > 0) s.meng = Math.max(0, s.meng - dt);
+  s.adem = (s.adem || 0) + dt;
   reiFxStap(s, dt);
   if (s.st === 'dood'){
     s.dood += dt;
@@ -56734,14 +56760,44 @@ function hitReinier(s){
 function reiVeeg(s){
   if (s.st !== 'aanval' || !REI_DATA) return null;
   const c = s.seq[s.si];
-  if (c[0] === 'uit' && (c[1] === 12 || c[1] === 13)) return REI_DATA.uit[c[1] === 12 ? 10 : 12];
+  const v = s.seq[s.si - 1];                                 // het vorige beeld van de reeks (met alle beelden: 11 voor 12)
+  if (c[0] === 'uit' && c[1] >= 12 && c[1] <= 13) return v && v[0] === 'uit' ? REI_DATA.uit[v[1]] : REI_DATA.uit[c[1] - 2];
   if (c[0] === 'draai' && c[1] >= 22 && c[1] <= 26) return REI_DATA.draai[c[1] - 1];
   return null;
+}
+// welke clip hij nu speelt: een wissel ervan (of van kijkrichting) laat het vorige beeld even nagloeien (reiMengZet)
+function reiClip(s){
+  if (s.st === 'aanval') return s.seq[s.si][0];
+  return { dood: 'dood', ren: 'run', loop: 'loop', rem: 'stop', wankel: 'hit' }[s.st] || 'klaar';
+}
+// de overgang: de clips komen uit verschillende Grok-opnames, dus bij een wissel springt hij van houding; het vorige beeld
+// blijft REI.meng s vaag achter het nieuwe staan, op zijn oude plek en in zijn oude richting, zodat de knip een beweging wordt
+function reiMengZet(s, fr){
+  const clip = reiClip(s);
+  if (REI.vloeiend && s.tekFr && s.tekFr !== fr && (clip !== s.tekClip || s.face !== s.tekFace) && s.st !== 'weg'){
+    s.mengVan = { fr: s.tekFr, x: s.tekX, face: s.tekFace }; s.meng = REI.meng;
+  }
+  s.tekFr = fr; s.tekClip = clip; s.tekFace = s.face; s.tekX = s.x;
 }
 function reiTeken(s, bodyX, voeten, g, alpha){   // g: schermpixels per spritepixel (reiScale)
   const fr = reiFrame(s); if (!fr) return;
   const im = reiBank[fr[0]]; if (!im || !imgReady(im)) return;
+  reiMengZet(s, fr);
+  const mv = s.meng > 0 && s.mengVan, mi = mv && reiBank[mv.fr[0]];
+  if (mi && imgReady(mi)){                                   // het vorige beeld, vervagend achter het nieuwe
+    ctx.save(); ctx.globalAlpha = alpha * REI.mengA * (s.meng / REI.meng);
+    ctx.translate(bodyX + (mv.x - s.x), voeten); if (mv.face === 1) ctx.scale(-1, 1);
+    ctx.drawImage(mi, mv.fr[1] * g, mv.fr[2] * g, mv.fr[3] * g, mv.fr[4] * g);
+    ctx.restore();
+  }
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(bodyX, voeten); if (s.face === 1) ctx.scale(-1, 1);
+  if (REI.vloeiend && (s.st === 'klaar' || s.st === 'rust')){   // geen idle-clip: hij ademt, vanaf zijn voeten (hoger en een tikje smaller)
+    const k = (1 - Math.cos((s.adem || 0) * Math.PI * 2 / REI.adem.per)) / 2;
+    ctx.scale(1 - REI.adem.a * 0.4 * k, 1 + REI.adem.a * k);
+  } else if (REI.vloeiend && s.st === 'aanval' && s.seq[s.si][2] >= REI.zak.vanaf){   // een stop (de tell, de inslag): hij zakt even in de houding
+    const k = Math.sin(Math.min(1, s.t / REI.zak.duur) * Math.PI);
+    ctx.scale(1 + REI.zak.a * 0.5 * k, 1 - REI.zak.a * k);
+  }
   if (s.ruk > 0 && s.st === 'aanval'){                     // de ruk: naar achteren (spritepixels, + is zijn rug) en een tikje achterover
     const k = Math.sin((1 - s.ruk / REI.ruk.duur) * Math.PI);
     ctx.translate(REI.ruk.terug * k * g, 0); ctx.rotate(REI.ruk.kantel * k);
@@ -75199,6 +75255,8 @@ let sbReiVrij = false;
 const sbReiVrijBtn = document.getElementById('sbreivrij');
 function sbReiLabel(){ sbReiVrijBtn.textContent = sbReiVrij ? 'AI aan' : 'AI uit'; sbReiVrijBtn.classList.toggle('on', sbReiVrij); }
 sbReiVrijBtn.onclick = () => { sbReiVrij = !sbReiVrij; for (const s of reinieren) s.vrij = sbReiVrij; sbReiLabel(); cv.focus(); };
+const sbReiVloeiBtn = document.getElementById('sbreivloei');   // vloeiend aan of uit (REI.vloeiend), om het oude en het nieuwe te vergelijken
+sbReiVloeiBtn.onclick = () => { REI.vloeiend = !REI.vloeiend; sbReiVloeiBtn.textContent = 'Smooth: ' + (REI.vloeiend ? 'on' : 'off'); sbReiVloeiBtn.classList.toggle('on', REI.vloeiend); cv.focus(); };
 const sbZwmVrijBtn = document.getElementById('sbzwmvrij');
 function sbZwmLabel(){ sbZwmVrijBtn.textContent = sbZwmVrij ? 'AI aan' : 'AI uit'; sbZwmVrijBtn.classList.toggle('on', sbZwmVrij); }
 sbZwmVrijBtn.onclick = () => { sbZwmVrij = !sbZwmVrij; for (const s of zweepmannen) s.vrij = sbZwmVrij; sbZwmLabel(); cv.focus(); };
