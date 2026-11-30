@@ -67,9 +67,17 @@ de knop **Smooth** in de rij van Reinier om aan en uit te vergelijken):
   tikje vanaf zijn voeten, in plaats van op een bevroren beeld te staan.
 - **Inzakken in een stop** (`REI.zak`): in een stop van de aanval (de tell, de inslag) zakt hij even in de houding.
 
-Nog open, met nieuwe art: een ren en loop op hoger tempo (nu 11 beelden op 17 fps en 14 op 12,
-de bandiet rent en loopt op 24), en een opmerk-moment zoals de look en spot van de bandiet. De gaten die als stop bedoeld
+Nog open, met nieuwe art: een loop op hoger tempo (nu 14 beelden op 12, de bandiet loopt op 24), en een opmerk-moment zoals de look en spot van de bandiet. De gaten die als stop bedoeld
 zijn (draai 32 naar 38 na de stop van 0,25 s) zijn niet gevuld.
+
+## De ren (set run, 30-11-2026)
+
+De oude ren (r0 tot r10, 11 beelden op 17 fps) oogde schokkerig naast de bandiet en is vervangen door `q0` tot `q19`: een zware
+draf uit een Grok-clip (Loop-modus vanaf r3 met de bijl groen, daarna als staal en hout ingekleurd). Grok levert 24 unieke beelden
+per seconde, verdubbeld naar 30, dus van de 25 posities per pas ontbreekt elke vijfde: het beeld voor zo'n gat staat twee posities
+(`D.runTicks`, [2,1,1,1] vijf keer). `REI.renPos` (46 posities per seconde) volgt uit de voet op de grond (~15 spritepixels per
+positie) en `REI.renV`, zo glijden zijn voeten niet; een pas duurt 0,54 s. Zelfde canvas als r3 (beeld 0 valt erop, IoU 0,97).
+Tussenbeelden met optical flow gaven dubbele voeten en zijn niet gebruikt. Hoe en de lessen: het projectdocument `reinier_v1_ren.md`.
 
 ## De vechtidle (set idle, 30-11-2026)
 
@@ -95,7 +103,7 @@ Canvas 300x460 (u30 plus 40 erboven en 30 rechts, de bijl komt hoger). Hoe en de
   voeten). Per frame staat de onderkant van de voeten precies op de grondlijn (dy in de json, het blad van de bijl telt niet
   mee); alleen de zweefframes van de ren staan erboven. Alles staat in spritepixels: proefpixels maal `K` (2,2); `fig` is de hoogte van tulband tot voeten. De gedrags-
   getallen in `REI` zijn proefpixels (`reiP`), de json-waarden spritepixels (`reiScale`).
-- Sets: `idle` (de vechtidle), `run`, `loop`, `stop`, `feint`, `uit` (uitvalskap met lostrekken), `draai` (0 tot 23 de aanloop, 24 tot 58 de volledige
+- Sets: `idle` (de vechtidle), `run` (q0 tot q19, met `runTicks`), `loop`, `stop`, `feint`, `uit` (uitvalskap met lostrekken), `draai` (0 tot 23 de aanloop, 24 tot 58 de volledige
   zwaai en het terugdraaien), `hit`, `dood`. Root motion zit in de sprites; na een aanval schuift het anker (`uitDisp`,
   `draaiDisp`) en kiest hij de klaarstand van die clip (`uitR`, `draaiR`).
 - Het ontwerp en hoe de clips gemaakt zijn: het projectdocument `bijlveteraan_ontwerp.md`.
