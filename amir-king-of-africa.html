@@ -364,6 +364,27 @@
   #hlbalken.on i{height:11vh}
   #pvphud{position:fixed;left:0;right:0;top:96px;display:none;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:40;font-family:inherit;color:#fff;text-shadow:0 2px 4px #000}
   #pvphud.on{display:flex}
+  /* Co-op: linksboven een portretje per teamgenoot, met zijn levens, of hij nog leeft, en de veren of Silver Pride (mpTkStap) */
+  #mptk{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-shadow:none}
+  #mptk:empty{display:none}
+  .mptk{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:30px;background:rgba(14,8,3,.62);border:1px solid rgba(246,234,208,.14)}
+  .mptk .pt{position:relative;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#3a2716;box-shadow:0 0 0 2px var(--kl,#c9a06a)}
+  .mptk .pt canvas{width:46px;height:46px;display:block}
+  .mptk .pt i{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#e0412b;font:900 30px/1 Archivo,Arial,sans-serif;font-style:normal;text-shadow:0 1px 3px #000}
+  .mptk .tk{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .mptk b{font:800 13px/1 Archivo,"Helvetica Neue",Arial,sans-serif;color:#f6ead0;letter-spacing:.04em;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+  .mptk .lv{display:flex;gap:4px;align-items:center;min-height:11px}
+  .mptk .lv span{width:10px;height:10px;border-radius:50%;background:#e2774a;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+  .mptk .lv span.leeg{background:rgba(0,0,0,.45)}
+  .mptk .lv em{font:800 10px/1 Archivo,Arial,sans-serif;font-style:normal;letter-spacing:.12em;color:#e0412b}
+  .mptk .lv em.terug{color:#e8c66a}
+  .mptk .it{display:flex;gap:4px;align-items:center}
+  .mptk .it span{position:relative;display:flex}
+  .mptk .it img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
+  .mptk .it sub{position:absolute;right:-4px;bottom:-3px;font:800 10px/1 Archivo,Arial,sans-serif;color:#f6ead0;text-shadow:0 1px 2px #000}
+  .mptk.dood .pt canvas{filter:grayscale(1) brightness(.55)}
+  .mptk.dood .pt i{display:flex}
+  .mptk.dood{border-color:rgba(224,65,43,.45)}
   #pvphud.on.wk{display:none}                       /* het winkelscherm heeft zijn eigen goud en uitleg */
   #pvpscore{font-size:20px;background:rgba(0,0,0,.45);padding:4px 14px;border-radius:8px}
   #pvpbanner{font-size:34px;font-weight:700;min-height:1em}
@@ -3377,7 +3398,7 @@
     <button id="dkstart" type="button">Start level</button></div>
   <div id="verhaal"><div id="vhtitel"></div><div id="vhtekst"></div><button id="vhstart" type="button">Start level</button></div>
   <div id="updates"><div id="updtitel">Updates</div><div id="updstand"></div><ul id="updlijst"></ul><button id="updsluit" type="button">Terug</button></div>
-  <div id="pvphud"><div id="pvpscore"></div><div id="pvpbanner"></div><div id="mpkijk"></div><div id="mpeind"></div></div>
+  <div id="pvphud"><div id="mptk"></div><div id="pvpscore"></div><div id="pvpbanner"></div><div id="mpkijk"></div><div id="mpeind"></div></div>
   <div id="dead"><strong>Je bent dood</strong><span>Druk op R om opnieuw te beginnen</span><button id="dvagain" type="button">Opnieuw</button></div>
   <div id="task"><span class="lbl">Opdracht</span><span class="txt"></span></div>
   <div id="turn">
@@ -79159,6 +79180,69 @@ function mpNaamTeken(p, sx, y, scale, a){
   ctx.drawImage(b.c, sx - b.bw / 2 - 1 / DPR, y - b.h / 2 - 1 / DPR, b.c.width / DPR, b.c.height / DPR);
   ctx.restore();
 }
+// ---- de teamgenoten linksboven (Co-op): portret, levens, levend of dood, en de veren of Silver Pride ----
+// Per teamgenoot een kaartje in #mptk (in #pvphud, dus weg in de winkel en boven het laadscherm): zijn hoofd uit de idle
+// (of het staande stokframe) in zijn outfit, zijn naam, zijn levens uit zijn stand (l), dood (d) met een rood kruis en
+// DOWN of, als hij zelf terugkomt (rz), REVIVING, en de iconen van Silver Pride en de veren als hij die bij zich heeft
+// (zc en bc in de stand). Het DOM wordt alleen aangeraakt als er iets veranderde (de sleutel per kaartje); het portret
+// wordt een paar keer per seconde opnieuw gebakken, zodat een outfit die nog laadt vanzelf goed komt.
+const MP_TK = { maat: 92, kop: [0.32, 0.053, 0.42], kopStok: [0.32, 0.053, 0.42], bak: 0.4 };   // portret in px (2x); het hoofd: x, y en de breedte als deel van de breedte van het vak van mpAmirVak (y vanaf 2% van zijn hoogte)
+const mpTkKaart = {};
+let mpTkLijst = '', mpTkBakT = 0;
+function mpTkStap(){
+  const doos = pvpEl('mptk');
+  if (!doos) return;
+  const ps = pvp && pvp.coop && !pvp.solo ? pvp.spelers.filter(p => p !== pvp.mij) : [];
+  const lijst = ps.join(',');
+  if (lijst !== mpTkLijst){
+    mpTkLijst = lijst; doos.innerHTML = '';
+    for (const k in mpTkKaart) delete mpTkKaart[k];
+    if (ps.length) broekVbLaad();                      // de idle-frames van het voorbeeld in de lobby: daar komt het hoofd uit
+    for (const p of ps){
+      const el = document.createElement('div'); el.className = 'mptk';
+      el.innerHTML = '<div class="pt"><canvas width="' + MP_TK.maat + '" height="' + MP_TK.maat + '"></canvas><i>\u2715</i></div><div class="tk"><b></b><div class="lv"></div></div><div class="it"></div>';
+      doos.append(el);
+      mpTkKaart[p] = { el, cv: el.querySelector('canvas'), naam: el.querySelector('b'), lv: el.querySelector('.lv'), it: el.querySelector('.it'), sl: '' };
+    }
+  }
+  if (!ps.length) return;
+  const nu = performance.now(), bak = nu - mpTkBakT > MP_TK.bak * 1000;
+  if (bak) mpTkBakT = nu;
+  for (const p of ps){
+    const K = mpTkKaart[p], g = pvpAnderNu(p) || {};
+    const d = !!g.d, l = Math.max(0, g.l | 0), max = Math.max(pvp.levens || 3, l);
+    const broek = pvp.broek[p] || 'homefinder', naam = mpSpelerNoem(p) || 'Player ' + (p + 1);
+    const sl = [d, d && g.rz ? 1 : 0, l, max, g.zc | 0, g.bc | 0, broek, naam].join('|');
+    if (sl !== K.sl){
+      K.sl = sl;
+      K.el.classList.toggle('dood', d);
+      K.el.style.setProperty('--kl', MP_NAAM.kleur[broek] || MP_NAAM.kleur.homefinder);
+      K.naam.textContent = naam;
+      K.lv.innerHTML = d ? (g.rz ? '<em class="terug">REVIVING</em>' : '<em>DOWN</em>')
+                         : Array.from({ length: max }, (_, i) => '<span' + (i < l ? '' : ' class="leeg"') + '></span>').join('');
+      const tel = n => n > 1 ? '<sub>' + n + '</sub>' : '';
+      K.it.innerHTML = ((g.zc | 0) > 0 ? '<span title="Silver Pride"><img src="items/zilverhart/hart_icoon.png" alt="">' + tel(g.zc | 0) + '</span>' : '')
+                     + ((g.bc | 0) > 0 ? '<span title="Feathers of the Bennu"><img src="items/bennu/veren_icoon.png" alt="">' + tel(g.bc | 0) + '</span>' : '');
+    }
+    if (bak || !K.bakOk) K.bakOk = mpTkPortret(K.cv, p, broek);
+  }
+}
+// het hoofd van een teamgenoot op zijn doekje: zijn idle (met de speer) of het staande stokframe, in zijn outfit
+function mpTkPortret(cv, p, broek){
+  const stok = pvp.wapen[p] === 'stok' && typeof stokBank !== 'undefined' && stokBank && imgReady(stokBank.staan[0]);
+  const img = stok ? stokBank.staan[0] : broekVbBeelden && broekVbBeelden[0];
+  if (!imgReady(img)) return false;
+  const [vx, vy, vw, vh] = mpAmirVak(img, stok), kop = stok ? MP_TK.kopStok : MP_TK.kop;
+  const w = vw * kop[2], x = vx + vw * kop[0], y = vy + vh * 0.02 + vw * kop[1];
+  const bron = broekBeeld(img, img, broekKleurVan(broek), mpTkKaart[p].bb || (mpTkKaart[p].bb = document.createElement('canvas')));
+  const g = cv.getContext('2d');
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.save();
+  g.translate(cv.width, 0); g.scale(-1, 1);          // gespiegeld: hij kijkt naar rechts, het beeld in
+  g.drawImage(bron, x, y, w, w, 0, 0, cv.width, cv.height);
+  g.restore();
+  return true;
+}
 // ---- het wapen in Multiplayer: de speer of de stokken (STOK), ieder kiest zelf ----
 // Net als de broek: per speler, in de lobby, bewaard op dit apparaat (amir.mpwapen), en {t: 'wapen', w} naar de anderen.
 // Met de stokken start je potje als een level met stokken (mpWapenLevel): geen speer, geen rug, F slaat, C blokt. Gebukt
@@ -79838,6 +79922,7 @@ function pvpStop(){
   mpCoopStop(); duelWinkelStop();
   pvp = null; godMode = false; pvpTerug = true;
   pvpEl('pvphud').classList.remove('on');
+  mpTkStap();                                        // de portretjes weg
   mpLobbyDicht();
 }
 function pvpBron(img){
@@ -79882,12 +79967,13 @@ function pvpStap(rdt){
     pvp.zendT = Math.max(0, pvp.zendT + 1 / (pvpRelay() ? PVP_RELAY.hz : PVP.hz));   // doorlopen, niet terugzetten: zo haalt een host op 25 fps toch 20 Hz (anders eens per twee beelden)
     const j = jav && jav.state !== 'weg' ? { x: Math.round(jav.x), h: Math.round(jav.h), sa: +jav.sa.toFixed(3), dir: jav.dir, st: jav.state, t: +(jav.t || 0).toFixed(2), b: jav.blauw || 0, n: pvp.jn } : null;
     pvpZendSnel(Object.assign({ t: 's', q: ++pvp.qs, tm: +pvpNu().toFixed(3), ak: pvp.coop && !pvp.host && pvp.nets[0] ? pvp.nets[0].v.q : undefined, x: Math.round(playerX()), h: Math.round(ph), f: facing, hu: +hurt.toFixed(2),
-      sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined,
+      sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
       iv: invuln > 0 ? 1 : 0, bk: pvp.coop && stokBlokOp() ? 1 : undefined, du: +duckT.toFixed(2), ds: +duckShare.toFixed(2), ...mkSpeerZend(),
       bl: pvpBlindT > 0 ? 1 : undefined, lm: pvp.dw ? pvp.levens : undefined, ...pvpSperenZend() }, pvp.mijn));   // het Duel: blind van het stof, en mijn hartjes (Extra life)   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
   }
   if (pvp.coop) mpcVriesWacht(rdt);                 // Co-op: een freeze die niet afloopt laat Amir niet voorgoed staan
   if (pvp.coop) mpCoopStap(rdt, rdt);                // Co-op: de rondes, de deuren en de vijanden
+  mpTkStap();                                        // Co-op: de portretjes van de teamgenoten linksboven
 }
 // mijn speren voor het beeld van de anderen: het gif (gi, de treffers die er nog op zitten), de soorten op mijn rug (rg,
 // voorste eerst) en de trek van de rug naar de hand (rt). De soort in mijn hand gaat al mee met mkSpeerZend (sp)

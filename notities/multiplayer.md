@@ -589,6 +589,25 @@ middelpunt van een ster: hij heeft een verbinding per gast, een gast alleen een 
   twee door (in de lobby blijven ze staan); is er niemand meer, dan zoals eerst. Gaat de host weg, dan is het voor iedereen
   uit.
 
+### De teamgenoten linksboven (gebouwd, 30-11-2026)
+
+`MP_TK`, `mpTkStap`, `mpTkPortret`, `mpTkKaart`, `#mptk`, de stand: `zc`, `bc`
+
+Op verzoek van de opdrachtgever: in Co-op (niet solo, niet in het Duel) staat linksboven per teamgenoot een kaartje
+(`#mptk`, in `#pvphud`, dus weg in de winkel en boven het laadscherm). Erop:
+- **Het portret**: zijn hoofd uit de idle (met de stokken het staande stokframe, net als op de kaart in de lobby, via
+  `mpAmirVak` en `broekBeeld` op een eigen doekje), gespiegeld zodat hij naar rechts kijkt, in een ring van zijn broekkleur
+  (`MP_NAAM.kleur`). Het knipsel staat in `MP_TK.kop` (x, y en breedte als deel van de breedte van het vak). Het portret wordt
+  elke `MP_TK.bak` s opnieuw gebakken, zodat een outfit die nog laadt vanzelf goed komt.
+- **Zijn naam** (`mpSpelerNoem`) en **zijn levens** als bolletjes uit zijn stand (`l`, tot `pvp.levens` of meer).
+- **Dood**: het portret grijs met een rood kruis en DOWN, of REVIVING als hij zelf terugkomt (`rz`: het hart of de veren in
+  zijn tas).
+- **Zijn items**: het icoon van Silver Pride en van de veren als hij ze bij zich heeft, met een getal vanaf twee. Daarvoor
+  gaan `zhCarry` en `bnCarry` mee in de stand (`zc`, `bc`, alleen als ze er zijn).
+
+`mpTkStap` draait elk beeld vanuit `pvpStap` (en in `pvpStop`, om de kaartjes weg te halen) en raakt het DOM alleen aan als
+er iets veranderde (een sleutel per kaartje). Proef: `node tools/mptest.js --teamhud --stokken host --shots map`.
+
 ### Anders dan de afspraak, of zelf ingevuld
 
 - **Het Duel blijft een tegen een.** Met drie spelers in de lobby mag Start niet in Duel ("A duel is for two players").
