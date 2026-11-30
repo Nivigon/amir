@@ -54,6 +54,7 @@ const srv = http.createServer((q, r) => {
       const st = s.st + (rei2Greep ? ':' + rei2Greep.fase : '') + (s.moe ? ' moe' : '');
       if (st !== vorig){ window.__log.push(T() + ' ' + st + ' gap ' + Math.round(Math.abs(playerX() - s.x) / rei2S())); vorig = st; }
       if (window.__dbg && Math.random() < 0.01) window.__log.push(T() + ' dbg world ' + Math.round(world) + ' rei ' + Math.round(s.x));
+      const lijf = Math.round((playerX() - rei2LijfX(s)) / rei2S()); if (window.__minLijf == null || (Math.abs(lijf) < Math.abs(window.__minLijf) && !rol && ph < 60 && !rei2Greep && s.st !== 'dood')) window.__minLijf = lijf;
       if (lives !== levens){ window.__log.push(T() + ' AMIR levens ' + levens + '->' + lives); levens = lives; }
     }, 16);
   });
@@ -118,6 +119,7 @@ const srv = http.createServer((q, r) => {
   if (video) console.log('video: logtijd 0 is', (await page.evaluate(() => window.__t0 / 1000)).toFixed(2), 's in de video');
   const eind = await page.evaluate(() => { const s = reinieren[0]; return s ? { hp: s.hp, st: s.st, lives, dead } : { weg: true, lives, dead }; });
   console.log(log.join('\n'));
+  console.log('dichtst bij zijn lijf (spritepixels, niet rollend):', await page.evaluate(() => window.__minLijf));
   console.log('einde', JSON.stringify(eind), (stok ? 'stokken' : 'speer'), stijl);
   console.log(fouten.size ? [...fouten].join('\n') : 'geen fouten in de console');
   await context.close(); await browser.close(); srv.close();
