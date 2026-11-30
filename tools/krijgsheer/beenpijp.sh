@@ -42,5 +42,6 @@ klaar)
   python3 schort_plak.py $W/sch$2_uit.png $W/n$2.png $W/k$2.png
   python3 hoorn_plak.py $W/sch$2_uit.png $W/k$2.png $W/k$2.png      # een ontbrekende tweede hoorn uit dezelfde Grok-pas
   mkdir -p $K/hulp/$S $K/kleur/$S $K/zones/$S
-  cp $W/k$2.png $H; python3 kleur.py $H $K/kleur/$S/${S}_$2.png $K/zones/$S/${S}_$2.png ;;
+  cp $W/k$2.png $H; python3 kleur.py $H $K/kleur/$S/${S}_$2.png $K/zones/$S/${S}_$2.png
+  python3 schouder_check.py $S | grep "${S}_$2" ;;   # schouderstuk op zijn RECHTERschouder (rug: rechts in beeld)
 esac

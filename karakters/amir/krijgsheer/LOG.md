@@ -107,3 +107,7 @@ groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
   Tekst `kh_schort_rug2` in localStorage. 21 is zo gedaan.
 - FOUT (Tom, 23:01): in de rugframes zit het schouderstuk aan de verkeerde kant. Het staat links in beeld, maar met de rug
   naar de kijker is links in beeld zijn andere schouder. Geldt voor het bovenlijf van 21-27 (uit de eerdere Grok-ronde).
+- Handigheidje schouderstuk (Tom, 23:18): het hoort op zijn RECHTERschouder. Met de borst naar de kijker is dat links in
+  beeld, met de rug naar de kijker rechts in beeld (de arm vooraan). `tools/krijgsheer/schouder_check.py <set>` meet het
+  schouderstuk tegen het midden van de riem, met per set de lijst rugframes (stapslag 21-27). Draait aan het eind van
+  `beenpijp.sh klaar`; draai hem ook na elke andere Grok-ronde. Nu: 00-20 OK, 21-27 FOUT (moeten nog opnieuw).
