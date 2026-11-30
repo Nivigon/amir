@@ -166,8 +166,7 @@ Gespeeld met `tools/rei2_speel.js` (echte toetsen, Lives, speer en stokken, de s
 - **De greepzone** (`rei2ZoneTeken`, aan of uit bij Play met **Grab zone**, `duoKeuze.greepZone`, het levelveld
   `greepZoneKeuze`, alleen Test 2): zolang zijn bijl vastzit ligt er een strook op de grond zo ver als hij grijpt (van
   `grijpAchter` achter tot `grijpVoor` voor zijn voeten), van geel naar rood naarmate de tijd opraakt, met een balkje dat
-  naar zijn voeten leegloopt en de seconden tot de greep erboven. Sta je erin, dan knippert de rand. `level` is in het
-  spel een kopie zonder dat veld, dus `rei2ZoneKeuze` zoekt de definitie op naam op in `REI_LEVELS`.
+  naar zijn voeten leegloopt en de seconden tot de greep erboven. Sta je erin, dan knippert de rand.
 - **Schade**: `hp` 28. Fris in het raam 1, moe 1,5, de eerste treffer in een raam dubbel. De kap kost 2 levens, de
   kopstoot 1.
 - **Het raam**: fris 1,8 s (`trekFps` 31), moe 2,7 s (`moeTrekFps` 21); daarna grijpt hij wie binnen `grijpVoor` (320

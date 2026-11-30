@@ -57064,15 +57064,13 @@ function rei2Blok(s, lijfX){
 // ---- de zone van de greep (Reinier: Test 2, aan of uit bij Play): zolang zijn bijl vastzit een strook op de grond zo ver
 // als hij grijpt (rei2Bereik: grijpAchter achter tot grijpVoor voor zijn voeten), van geel naar rood naarmate de tijd
 // opraakt, met een balkje dat leegloopt en de seconden erboven. Sta je erin, dan knippert de rand.
-// de leveldefinitie zelf: in het keuzescherm het level uit de lijst, in het spel (de kit van Co-op) is level een kopie
-// zonder dit veld, dus zoeken we hem op naam op in REI_LEVELS
+// het keuzescherm kijkt naar het level uit de lijst (level kan dan nog een vorig level zijn); het spel naar het geladen
+// level (readLevel neemt het veld over; in de kit van Co-op is levelList een andere reeks)
 function rei2ZoneKeuze(){
-  const L = (typeof levelList !== 'undefined' && levelList && levelList[levelIdx]) || null;
-  if ((L && L.greepZoneKeuze) || (level && level.greepZoneKeuze)) return true;
-  const D = level && REI_LEVELS.find(l => l.name === level.name);
-  return !!(D && D.greepZoneKeuze);
+  const L = typeof levelList !== 'undefined' && levelList ? levelList[levelIdx] : null;
+  return L ? !!L.greepZoneKeuze : !!(level && level.greepZoneKeuze);
 }
-function rei2ZoneAan(){ return rei2ZoneKeuze() && duoKeuze.greepZone !== 'uit'; }
+function rei2ZoneAan(){ return !!(level && level.greepZoneKeuze) && duoKeuze.greepZone !== 'uit'; }
 function rei2ZoneTeken(s, bodyX, voeten, scale){
   if (!rei2ZoneAan() || s.st !== 'trek' || s.trekBeslist || !REI2_DATA) return;
   const JG = REI2_DATA.grijpVan; if (s.ti >= JG) return;
@@ -67486,6 +67484,7 @@ function readLevel(txt){
            speerOneindig: !!o.speerOneindig,            // na elke worp meteen een nieuwe speer in de hand (Test 72)
            geenEinde: !!o.geenEinde,                    // een proefveld zonder einde: eruit via het menu (Test 72)
            zweepKeuze: !!o.zweepKeuze,                  // aan het begin de oude of de nieuwe zweepman (Test 58 en 59)
+           greepZoneKeuze: !!o.greepZoneKeuze,          // Reinier: Test 2: bij Play de greepzone van Reinier v2 aan of uit (rei2ZoneTeken)
            worp: o.worp === 'schaal' ? 'schaal' : '',   // 'schaal': de hoek loopt op zolang je vasthoudt
            worpOmlaag: !!o.worpOmlaag,                  // pijl omlaag tijdens het spannen mikt omlaag (THR_OMLAAG); Test 71
            // f spiegelt de richel (vlakke kant rechts, punt naar links), achter tekent hem achter de
