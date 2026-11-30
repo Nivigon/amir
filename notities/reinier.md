@@ -38,6 +38,8 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
   op een treffer in zijn klaarstand of ren meteen terug met een snelle kap. In een aanval onderbreekt een treffer de aanval niet.
 - **Dood**: bijl omlaag, leunen, door de knieën, opgekruld voorover met de bijl plat ernaast; hij blijft `REI.doodLig` s
   liggen en vaagt dan weg. Tijdelijk: hij krijgt later een andere doodscène.
+  De sterfbeelden (x3 tot x19) staan op zijn voeten, knieën en knielend lijf, niet op het bijlblad: de bijl ligt
+  voor hem en zakt dus iets onder de grondlijn (30-11-2026; eerder zweefde hij liggend zo'n 25 spritepixels boven de grond).
 - **Leven**: `REI.hp` 14, met de health-balk. Geraakt spat er bloed naar Amir toe (`reiBloed`, druppels die op de grond
   blijven liggen), na een treffer 0,42 s onkwetsbaar.
 - **Geluid** (`reiGeluid`): de bijl heeft eigen geluiden uit ElevenLabs Sound Effects (29-11-2026, steeds de eerste
