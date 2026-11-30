@@ -32,8 +32,10 @@ KLASSEN = [
                 lambda h, s, v: tussen(h, 10, 40) & (s > 0.55) & (v > 0.45), (200, 188, 166)),
     ('jas',     lambda h, s, v: tussen(h, 212, 240) & (s > 0.6) & (v < 0.75),
                 lambda h, s, v: tussen(h, 195, 250) & (s > 0.3) & (v > 0.08), (42, 84, 56)),
+    # windsels: helderder rood dan de oude Reinier, anders verdwijnen ze tegen zijn huid en de grond; de ruime rand pakt
+    # ook de bleke groenblauwe randjes mee (die bleven anders als een groene zoom staan)
     ('windsel', lambda h, s, v: tussen(h, 183, 204) & (s > 0.4) & (v > 0.7),
-                lambda h, s, v: tussen(h, 175, 225) & (s > 0.2) & (v > 0.3), (118, 38, 44)),
+                lambda h, s, v: tussen(h, 150, 225) & (s > 0.12) & (v > 0.3), (160, 52, 50)),
     ('riem',    lambda h, s, v: tussen(h, 165, 182) & (s > 0.4),
                 lambda h, s, v: tussen(h, 150, 192) & (s > 0.25), (112, 72, 42)),
     ('broek',   lambda h, s, v: (tussen(h, 0, 7) | tussen(h, 352, 360)) & (s > 0.7) & (v > 0.45),
@@ -128,11 +130,15 @@ def main():
         c = Image.new('RGBA', (W, 360), (190, 190, 190, 255)); x = 0
         for im in vel: c.alpha_composite(im, (x, 0)); x += im.width + 10
         c.save(os.path.join(proef, 'rei2_kleur.png')); print('vel:', os.path.join(proef, 'rei2_kleur.png')); return
-    for p in paden:
-        n = os.path.basename(p)
-        if n.startswith('bijl'): shutil.copy2(p, os.path.join(ROOT, n)); continue
-        kleur(np.array(Image.open(p).convert('RGBA'))).save(os.path.join(ROOT, n), 'WEBP', quality=90, method=6)
+    from multiprocessing import Pool
+    with Pool(max(1, os.cpu_count() or 1), initializer=REF.update, initargs=(dict(REF),)) as pool:
+        pool.map(eenFrame, paden)
     print(len(paden), 'frames omgekleurd')
+
+def eenFrame(p):
+    n = os.path.basename(p)
+    if n.startswith('bijl'): shutil.copy2(p, os.path.join(ROOT, n)); return
+    kleur(np.array(Image.open(p).convert('RGBA'))).save(os.path.join(ROOT, n), 'WEBP', quality=90, method=4)
 
 if __name__ == '__main__':
     main()

@@ -145,7 +145,7 @@ Gespeeld met `tools/rei2_speel.js` (echte toetsen, Lives, speer en stokken, de s
 `--video` een opname en `--taai` om de hele greep te zien). Wat er nu staat en waarom:
 
 - **Kleur**: hij heeft de kleuren van de oude Reinier (crème tulband, donkergroene jas, beige kleed, olijf broek, rode
-  windsels, bruine riem). `tools/rei2_kleur.py` kleurt per stof uit een strenge kern plus een ruime rand die bij de
+  windsels (helderder), bruine riem). `tools/rei2_kleur.py` kleurt per stof uit een strenge kern plus een ruime rand die bij de
   dichtstbijzijnde kern hoort (zo pakt de broek geen rode vlekjes op de huid); de oude kleuren staan in
   `enemies/reinier2/bron/` en het script schrijft altijd vanuit daar. `--midden` zet per beeld het midden onder zijn voeten
   in de json (`midden`): `voet` volgt niet steeds dezelfde voet (in de vechtstand de achterste, in de ren de steunvoet).
@@ -159,6 +159,10 @@ Gespeeld met `tools/rei2_speel.js` (echte toetsen, Lives, speer en stokken, de s
 - **Moe zien** (`REI2_MOE`, `rei2MoeTeken`, `rei2ZweetStap`): zolang hij moe is of op zijn bijl hijgt staat er **TIRED**
   boven zijn health-balk (in de stijl van STUNNED), met eronder een blauw balkje dat volloopt naarmate hij op adem komt (vol
   is weer fris, dan brult hij). Bij zijn hoofd spatten zweetdruppels en komen ademwolkjes voor zijn mond.
+- **Zijn lijf** (`rei2Blok`, `REI2.blok` 150): Amir kan niet meer in hem staan (in het spel botst hij met geen enkele
+  vijand). Op de grond binnen 150 spritepixels van het midden onder zijn voeten schuift Amir terug naar zijn eigen kant;
+  doorrollen en overspringen kan wel. Draaien doet Reinier naar waar Amir t.o.v. zijn lijf staat, niet zijn anker.
+- **Windsels**: helderder rood (160, 52, 50) dan bij de oude Reinier, anders vielen ze weg tegen zijn huid en de grond.
 - **Schade**: `hp` 28. Fris in het raam 1, moe 1,5, de eerste treffer in een raam dubbel. De kap kost 2 levens, de
   kopstoot 1.
 - **Het raam**: fris 1,8 s (`trekFps` 31), moe 2,7 s (`moeTrekFps` 21); daarna grijpt hij wie binnen `grijpVoor` (320

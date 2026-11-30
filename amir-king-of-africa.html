@@ -56691,7 +56691,8 @@ function updateReinier(s, dt, plats, cliff){
 function updateReinieren(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = reinieren.length - 1; i >= 0; i--){
-    if (reinieren[i].v2) updateReinier2(reinieren[i], dt, plats, cliff); else updateReinier(reinieren[i], dt, plats, cliff);
+    if (reinieren[i].v2){ updateReinier2(reinieren[i], dt, plats, cliff); if (REI2_DATA && reinieren[i].st !== 'dood' && reinieren[i].st !== 'weg') rei2Blok(reinieren[i], rei2LijfX(reinieren[i])); }   // na zijn stap: Amir staat niet in hem
+    else updateReinier(reinieren[i], dt, plats, cliff);
     if (reinieren[i].st === 'weg') reinieren.splice(i, 1);
   }
 }
@@ -56786,6 +56787,7 @@ const REI2 = {
   combo: 0.08,                                     // fris: zo snel na het losrukken kapt hij opnieuw als je nog dichtbij staat
   grijpVoor: 320, grijpAchter: 120, grijpHoog: 60, // wereld: binnen deze afstand voor (of net achter) zijn voeten grijpt hij je
   lijfHalf: 90,
+  blok: 150,                                       // spritepixels: zo dicht bij het midden van zijn lijf komt Amir niet (rei2Blok)
   afweerDuw: 300,                                  // fris buiten zijn raam: hij vangt de slag op de steel en duwt je terug
   vangLos: 0.45,                                   // wereld-Amir per s: de vlucht
   ligT: 0.9, opT: 0.45,                            // zo lang ligt Amir, dan komt hij overeind (bukken, dan staan)
@@ -57042,6 +57044,21 @@ function rei2ZweetTeken(s, cx, groundY, scale){
   }
   ctx.restore();
 }
+// ---- zijn lijf: Amir staat niet in hem ----
+// Het midden onder zijn voeten (midden) is zijn lijf. Staat Amir op de grond binnen REI2.blok (spritepixels) van dat
+// midden, dan schuift hij naar de kant waar hij vandaan kwam. Rollen gaat er wel doorheen (onder de klap door) en
+// springen eroverheen ook; in de greep, de dood en als hij vrij staat (sandbox) telt het niet.
+function rei2LijfX(s){ const M = REI2_DATA && (REI2_DATA.midden || REI2_DATA.voet); return M && M[s.f] != null ? rei2WX(s, M[s.f]) : s.x; }
+function rei2Blok(s, lijfX){
+  const px = playerX(), d = px - lijfX, S = rei2S();
+  const binnen = Math.abs(d) < REI2.blok * S;
+  if (!binnen || rol || rolW || dead || rei2Greep || s.vrij || ph - (s.base || 0) > CHAR_H * 0.45){
+    if (!binnen) s.blokKant = d >= 0 ? 1 : -1;                     // onthoud aan welke kant Amir staat
+    return;
+  }
+  const kant = s.blokKant || (d >= 0 ? 1 : -1);
+  world += lijfX + kant * REI2.blok * S - px;                      // terug tegen zijn lijf aan, aan zijn eigen kant
+}
 // ---- het gedrag ----
 function updateReinier2(s, dt, plats, cliff){
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
@@ -57069,7 +57086,8 @@ function updateReinier2(s, dt, plats, cliff){
   const D = REI2_DATA; if (!D || !REI2_GRIJP) return;
   s.t += dt;
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);
-  const px = playerX(), dx = px - s.x, gap = Math.abs(dx) / rei2S(), naarJe = dx >= 0 ? 1 : -1;   // gap in spritepixels van Amir
+  const px = playerX(), dx = px - s.x, gap = Math.abs(dx) / rei2S();   // gap in spritepixels van Amir, vanaf het anker
+  const lijfX = rei2LijfX(s), naarJe = px - lijfX >= 0 ? 1 : -1;      // draaien doet hij naar waar Amir t.o.v. zijn lijf staat (rei2Blok na de stap)
   const moe = !!s.moe, idleFps = moe ? REI2.moeIdleFps : REI2.idleFps;
   if (moe && !s.vrij && s.st !== 'adem'){                          // op adem komen terwijl hij moe is
     s.kracht = Math.min(1, s.kracht + REI2.herstel * dt);
