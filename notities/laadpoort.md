@@ -30,6 +30,7 @@ Wat niet elk level gebruikt, komt pas binnen als een level het gebruikt: `laadLe
 | dorpelingen (`NPCS[k].frames`, de cycli van de dorpelinge) | `npcs` | `npcLaad(kind)`, `npcLaadLevel` | nu |
 | dorp (`villageImg[id]`) | `village`, per id (de winterplaten hebben hun eigen id) | `loadVillage(id)`, `dorpLaadLevel`; `villageList` laadt een id dat pas in het spel opduikt alsnog | nu |
 | bandiet, kooiman, schildbandiet, vogel | spawns en vlaggen | `banLaadLevel`, `kooiLaadLevel`, `meelLaadLevel`, `schbLaadLevel`, `vogelLaadLevel` | eerder |
+| windsheets van de planten (`vegwImgs`), beide kalme richtingen; warmBouw pakt ze uit, `laadVrij` laat ze los (`vegw:` + pad) en de opruim na 20 s slaat ze over zolang het level loopt | `props` met een `wind`-soort (niet `v`) | `vegwLaadLevel`, `vegwLevelPaden` | nu |
 | baviaan, goudaap, skelet, speerteken, fakkel, deur, takel, grot, mes, bloed | wat het level heeft | eigen `xxxLaad`, vanuit `warmBouw` of bij het eerste gebruik | eerder |
 
 De sandbox kan elke soort spawnen en roept daarom bij het openen (`startSandbox`) alle laders aan die lui zijn
