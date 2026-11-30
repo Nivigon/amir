@@ -3362,6 +3362,7 @@
     <div class="dkrij">Difficulty<small>Young Whelp: fewer enemies, more calabashes, and the shield bandit is slower. Lion: the city as it is meant. Hunter XL: more enemies, fewer calabashes</small><div id="dkzwaar"></div></div>
     <div class="dkrij">Weapon<small>Mkuki fights with the spear: thrust, throw and the low sweep. Bhubesi fights with two sticks: strikes, block on C, the counter and the ground slam</small><div id="dkwapen"></div></div>
     <div class="dkrij">Amir<small>Lives: hits cost lives as usual. Invulnerable: you take the hits but never lose a life</small><div id="dkonst"></div></div>
+    <div class="dkrij">Grab zone<small>While his axe is stuck: a zone on the ground shows how far his grab reaches, with a timer until he grabs</small><div id="dkgreep"></div></div>
     <div class="dkrij">Slam dust<small>Current: a burst of dust at the sticks and lower puffs along the wave. Growing crest: the wave throws up dust that gets higher the further it rolls, and ends in a plume. Crown and ring: the dust sprays up in a V and a low ring rolls away over the ground, also towards you and away from you</small><div id="dkgkstof"></div></div>
     <div class="dkrij">Counter<small>Hold C to block with your sticks. Strike while blocking, or right after, for the spinning counter. Stun: he stands dazed for 2 seconds and is thrown back. Normal hit: just the damage</small><div id="dkstokcounter"></div></div>
     <div class="dkrij">Attack tickets<small>On: only an enemy with a ticket attacks; the others wait just out of reach and shuffle. Off: everyone attacks when he can (as in every other level)</small><div id="dktkaan"></div></div>
@@ -8918,6 +8919,7 @@ const REI_2 = {
   lagen: 'renew_vlakte',
   view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true,
   vredig: true,
+  greepZoneKeuze: true,                // bij Play: de zone van de greep met een timer aan of uit (rei2ZoneTeken)
   rocks: [],
   spawns: [ {x: -2400, k: 'reinier', v2: true} ],
   props: [ {x: -600, k: 'gras_b', s: 1.1, f: 1, v: 0}, {x: -1500, k: 'struik_b', s: 1.0, f: 0, v: 0},
@@ -57059,6 +57061,44 @@ function rei2Blok(s, lijfX){
   const kant = s.blokKant || (d >= 0 ? 1 : -1);
   world += lijfX + kant * REI2.blok * S - px;                      // terug tegen zijn lijf aan, aan zijn eigen kant
 }
+// ---- de zone van de greep (Reinier: Test 2, aan of uit bij Play): zolang zijn bijl vastzit een strook op de grond zo ver
+// als hij grijpt (rei2Bereik: grijpAchter achter tot grijpVoor voor zijn voeten), van geel naar rood naarmate de tijd
+// opraakt, met een balkje dat leegloopt en de seconden erboven. Sta je erin, dan knippert de rand.
+// de leveldefinitie zelf: in het keuzescherm het level uit de lijst, in het spel (de kit van Co-op) is level een kopie
+// zonder dit veld, dus zoeken we hem op naam op in REI_LEVELS
+function rei2ZoneKeuze(){
+  const L = (typeof levelList !== 'undefined' && levelList && levelList[levelIdx]) || null;
+  if ((L && L.greepZoneKeuze) || (level && level.greepZoneKeuze)) return true;
+  const D = level && REI_LEVELS.find(l => l.name === level.name);
+  return !!(D && D.greepZoneKeuze);
+}
+function rei2ZoneAan(){ return rei2ZoneKeuze() && duoKeuze.greepZone !== 'uit'; }
+function rei2ZoneTeken(s, bodyX, voeten, scale){
+  if (!rei2ZoneAan() || s.st !== 'trek' || s.trekBeslist || !REI2_DATA) return;
+  const JG = REI2_DATA.grijpVan; if (s.ti >= JG) return;
+  const tot = JG / (s.moe ? REI2.moeTrekFps : REI2.trekFps), over = (JG - s.ti) / (s.moe ? REI2.moeTrekFps : REI2.trekFps);
+  const k = Math.max(0, Math.min(1, over / tot));                 // 1 aan het begin, 0 als hij grijpt
+  const S = rei2S(), bx = bodyX - s.x + rei2WX(s, rei2Voet(s));  // zijn voeten op het scherm
+  const a = bx - s.face * REI2.grijpAchter * S, b = bx + s.face * REI2.grijpVoor * S;
+  const x0 = Math.min(a, b), x1 = Math.max(a, b), h = Math.max(10, CHAR_H * scale * 0.1);
+  const rood = Math.round(255), groen = Math.round(60 + 170 * k);
+  const kleur = (al) => 'rgba(' + rood + ',' + groen + ',40,' + al + ')';
+  const binnen = rei2Bereik(s), knip = binnen ? 0.5 + 0.5 * Math.sin(performance.now() / 70) : 0;
+  ctx.save();
+  ctx.fillStyle = kleur(0.34 + 0.16 * knip); ctx.fillRect(x0, voeten - h * 0.5, x1 - x0, h);
+  ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(20,12,6,0.75)'; ctx.strokeRect(x0, voeten - h * 0.5, x1 - x0, h);   // donker eronder: leest ook op zand
+  ctx.lineWidth = binnen ? 3 : 2; ctx.strokeStyle = kleur(0.9 + 0.1 * knip); ctx.strokeRect(x0, voeten - h * 0.5, x1 - x0, h);
+  // de timer: een balkje dat vanaf zijn voeten naar de rand leegloopt, en de seconden boven het verste eind
+  const vol = s.face === 1 ? [bx, (x1 - bx) * k] : [bx - (bx - x0) * k, (bx - x0) * k];
+  ctx.fillStyle = 'rgba(20,12,6,0.6)'; ctx.fillRect(x0, voeten + h * 0.5 + 3, x1 - x0, Math.max(5, h * 0.5));
+  ctx.fillStyle = kleur(0.95); ctx.fillRect(vol[0], voeten + h * 0.5 + 3, vol[1], Math.max(5, h * 0.5));
+  const fs = Math.max(18, CHAR_H * scale * 0.12);
+  ctx.font = '900 ' + fs.toFixed(1) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.lineWidth = Math.max(2, fs * 0.22); ctx.strokeStyle = 'rgba(20,12,6,0.9)'; ctx.fillStyle = kleur(1);
+  const tx = s.face === 1 ? x1 - fs : x0 + fs, txt = over.toFixed(1) + ' s';
+  ctx.strokeText(txt, tx, voeten - h); ctx.fillText(txt, tx, voeten - h);
+  ctx.restore();
+}
 // ---- het gedrag ----
 function updateReinier2(s, dt, plats, cliff){
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
@@ -57239,6 +57279,7 @@ function reiTeken2(s, bodyX, voeten, alpha, pcx, groundY, scale){
   const g = rei2G(), G = rei2Greep && rei2Greep.s === s ? rei2Greep : null;
   const amirVoor = G && (G.fase !== 'hang' || rei2AmirPlek(s, REI2_GRIJP[s.gi][2] == null ? REI2_LOS : REI2_GRIJP[s.gi][2]).voor);
   if (G && !amirVoor) rei2AmirTeken(pcx, groundY, scale);
+  rei2ZoneTeken(s, bodyX, voeten, scale);
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(bodyX, voeten); if (s.face === 1) ctx.scale(-1, 1);
   if (s.st === 'grijp' && s.gi >= 3 && s.gi < REI2_O0 + 4){       // de bijl blijft in de grond: hij groeit ongemerkt naar de maat van zijn hand
     const b = D.f.bijl, im = rei2Bank.bijl;
@@ -60319,6 +60360,7 @@ const duoKeuze = (() => {
            gkSchade: ['licht', 'middel', 'zwaar'].includes(k.gkSchade) ? k.gkSchade : 'licht',
            gkStof: ['nu', 'kam', 'kroon'].includes(k.gkStof) ? k.gkStof : 'kam',
            wapen: k.wapen === 'stok' ? 'stok' : 'speer',
+           greepZone: k.greepZone === 'uit' ? 'uit' : 'aan',   // Reinier: Test 2, de zone van de greep met een timer (greepZoneKeuze)
            zwaar: ['easy', 'normal', 'hard'].includes(k.zwaar) ? k.zwaar : 'normal',   // The Clay City: de moeilijkheid (KLEI)
            // het aanvalsticket (ticketKeuze, Test 96): aan of uit, per kant (0 is onbeperkt), de pauze, de wachttijd-regel,
            // de scheiding (scheidMobs) en het ruitje boven wie een ticket heeft
@@ -60372,6 +60414,7 @@ function duoKeuzeBouw(){
   rij('dkstokcounter', [['stun', 'Stun and knock back'], ['gewoon', 'Normal hit']], 'stokCounter');
   rij('dkonst', [['leven', 'Lives'], ['onst', 'Invulnerable']], 'onst');
   rij('dkwapen', [['speer', 'Mkuki (spear)'], ['stok', 'Bhubesi (sticks)']], 'wapen');
+  rij('dkgreep', [['aan', 'On'], ['uit', 'Off']], 'greepZone');
   rij('dkzwaar', KLEI.standen.map(w => [w, KLEI.naam[w]]), 'zwaar');
   rij('dkgkbereik', [['kort', 'Short'], ['middel', 'Medium'], ['lang', 'Long']], 'gkBereik');
   rij('dkgkschade', [['licht', '0.5 (base)'], ['middel', '1'], ['zwaar', '1.5']], 'gkSchade');
@@ -60387,7 +60430,7 @@ function duoKeuzeBouw(){
   toon('dksalvo', duoKeuzeDuo()); toon('dkniveau', duoKeuzeDuo()); toon('dkzweep', !!(level && level.zweepKeuze));
   toon('dkcombo', !!(level && level.comboKeuze)); toon('dkmik', !!(level && level.mikKeuze));
   toon('dkmurconst', !!(level && level.murcKeuze)); toon('dkmurchy', !!(level && level.murcKeuze));
-  toon('dkstokcounter', !!(level && level.stokKeuze)); toon('dkonst', !!(level && level.onstKeuze) || reiKies); toon('dkwapen', wapenKeuzeAan() || reiKies); toon('dkzwaar', levelList === KLEI_LEVELS);
+  toon('dkstokcounter', !!(level && level.stokKeuze)); toon('dkonst', !!(level && level.onstKeuze) || reiKies); toon('dkwapen', wapenKeuzeAan() || reiKies); toon('dkgreep', rei2ZoneKeuze()); toon('dkzwaar', levelList === KLEI_LEVELS);
   toon('dkgkbereik', !!(level && level.gkKeuze)); toon('dkgkschade', !!(level && level.gkKeuze)); toon('dkgkstof', !!(level && level.gkKeuze));
   for (const id of ['dktkaan', 'dktkper', 'dktkpauze', 'dktkgratis', 'dktkscheid', 'dktktoon']) toon(id, ticketKeuzeNu());
   const broek = !!(level && level.broekKeuze);
@@ -60407,6 +60450,7 @@ function duoKeuzeStand(){
   for (const b of duoKeuzeEl.querySelectorAll('#dkstokcounter button')) b.classList.toggle('on', b.dataset.w === duoKeuze.stokCounter);
   for (const b of duoKeuzeEl.querySelectorAll('#dkonst button')) b.classList.toggle('on', b.dataset.w === duoKeuze.onst);
   for (const b of duoKeuzeEl.querySelectorAll('#dkwapen button')) b.classList.toggle('on', b.dataset.w === duoKeuze.wapen);
+  for (const b of duoKeuzeEl.querySelectorAll('#dkgreep button')) b.classList.toggle('on', b.dataset.w === duoKeuze.greepZone);
   for (const b of duoKeuzeEl.querySelectorAll('#dkzwaar button')) b.classList.toggle('on', b.dataset.w === duoKeuze.zwaar);
   for (const b of duoKeuzeEl.querySelectorAll('#dkgkbereik button')) b.classList.toggle('on', b.dataset.w === duoKeuze.gkBereik);
   for (const b of duoKeuzeEl.querySelectorAll('#dkgkschade button')) b.classList.toggle('on', b.dataset.w === duoKeuze.gkSchade);
