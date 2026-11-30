@@ -2113,6 +2113,7 @@
         <button data-spawn="reinier2">Reinier v2</button>
         <button id="sbreivrij">AI uit</button>
         <button id="sbreivloei" class="on" title="Reinier 1: all frames in his attacks, a short blend between clips and turns, and breathing while he stands still. Off shows the old look, to compare">Smooth: on</button>
+        <button id="sbreigok" class="on" title="Reinier 1: every hit that lands counts. A first hit makes him stagger, and he hits back after a fast, medium or slow pause (a marble bag): hit once and roll away, or gamble on a second hit. Off is the old version, where he was briefly untouchable after a hit">Gamble: on</button>
         <span class="hint">de bijlveteraan (elite): rent op je af, remt en heft de bijl. Dan de uitvalskap (rollen, daarna zit de bijl vast), de schijnkap (niet te vroeg wegrollen) of de draaizwaai met zijn rug naar je toe (springen). Na de kap en de zwaai even open: dubbele schade</span>
       </div>
       <div class="row">
@@ -56480,6 +56481,11 @@ const REI = {
   klaar: 0.16,                     // s in de klaarstand voor hij beslist
   kapHoog: 140, zwaaiHoog: 55,     // de kap raakt Amir tot deze hoogte (proefpixels boven zijn voeten), de zwaai tot deze
   lijfHalf: 30,
+  // de gok (Tom, 30-11-2026): elke klap die raakt telt (eerst was hij 0,42 s onkwetsbaar en ging een klap in die tijd
+  // er zonder iets doorheen). Een klap uit het niets laat hem wankelen en trekt zijn antwoord uit een knikkerzak: na
+  // zoveel s kapt hij terug (snel, midden of traag). Een keer raken en wegrollen is veilig, twee keer is een gok.
+  // De sandboxknop Gamble zet het uit om te vergelijken.
+  gok: { aan: true, inv: 0.1, na: { snel: 0.12, midden: 0.3, traag: 0.75 }, af: 1.6 },   // af: verder weg dan aanvalAf maal dit, dan kapt hij niet in het niets
   doodLig: 6, doodVaag: 1.2,       // zo lang blijft hij liggen, dan vaagt hij weg
   vol: { zwaai: 0.8, raak: 0.95, grond: 1, kreun: 0.9, grom: 0.95, pijn: 0.85, dood: 0.95, ruk: 0.45, los: 0.8 },
   hoop: { x: -346, breed: 200, zak: 3, blijf: 4, vaag: 1 },   // de bijl zit echt in de grond: een hoop omgewoelde aarde over het blad (spritepixels)
@@ -56784,6 +56790,13 @@ function updateReinier(s, dt, plats, cliff){
     return;
   }
   if (s.st === 'rem'){ if (s.t >= D.stop.length / REI.remFps) reiStart(s); return; }
+  if (s.gok != null && (s.st === 'wankel' || s.st === 'klaar')){            // de gok: zijn antwoord op de eerste klap
+    s.gok -= dt;
+    if (s.gok > 0) return;
+    s.gok = null;
+    if (gap < REI.aanvalAf * REI.gok.af * P){ s.face = naarJe; reiStart(s, 'snel'); return; }
+    s.st = 'klaar'; s.t = REI.klaar; s.klaarF = D.uitR;                   // je bent al weg: hij gaat je achterna
+  } else if (s.st !== 'wankel' && s.st !== 'klaar') s.gok = null;
   if (s.st === 'wankel'){ if (s.t >= REI_WANKEL.reduce((a, b) => a + b, 0)){ s.st = 'klaar'; s.t = 0; s.klaarF = D.uitR; } return; }
   if (s.st === 'klaar'){
     if (s.t > REI.klaar){
@@ -56828,13 +56841,19 @@ function hitReinier(s){
   if (open) s.strafGehad = true;
   s.hp -= dubbel ? REI.strafSchade : 1;
   if (s.hp > 0 && critPak()) s.hp--;
-  s.flash = 0.25; s.inv = 0.42;
+  s.flash = 0.25; s.inv = REI.gok.aan ? REI.gok.inv : 0.42;
   reiBloed(s, dubbel);
   hitstop = Math.max(hitstop, 0.06); shake = Math.max(shake, 0.12);
   if (dubbel) critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
   if (s.hp <= 0){ s.st = 'dood'; s.dood = 0; s.flash = 0.15; reiZeg('dood'); reiBloed(s, true); vijandDood(false, s); return true; }
   reiZeg('pijn');
   if (s.st === 'rem'){ reiStart(s, 'snel'); return true; }   // geraakt in zijn tell: hij kapt meteen
+  if (REI.gok.aan && (s.st === 'klaar' || s.st === 'ren' || s.st === 'loop' || s.st === 'rust')){
+    if (s.gok != null) return true;                                          // zijn antwoord komt al: een tweede klap telt, maar stelt het niet uit
+    s.st = 'wankel'; s.t = 0; s.face = playerX() > s.x ? 1 : -1;            // de gok: hij wankelt en kapt terug na snel, midden of traag
+    s.gok = REI.gok.na[reiTrek(s, 'gokZak', () => ['snel', 'midden', 'traag'])];
+    return true;
+  }
   if (s.st === 'klaar' || s.st === 'ren' || s.st === 'loop' || s.st === 'rust'){
     if (s.wankelKoel <= 0){ s.st = 'wankel'; s.t = 0; s.wankelKoel = REI.wankelKoel; }
     else { s.face = playerX() > s.x ? 1 : -1; reiStart(s, 'snel'); }   // nog een klap kort na de vorige: hij slaat meteen terug
@@ -75352,6 +75371,8 @@ let sbReiVrij = false;
 const sbReiVrijBtn = document.getElementById('sbreivrij');
 function sbReiLabel(){ sbReiVrijBtn.textContent = sbReiVrij ? 'AI aan' : 'AI uit'; sbReiVrijBtn.classList.toggle('on', sbReiVrij); }
 sbReiVrijBtn.onclick = () => { sbReiVrij = !sbReiVrij; for (const s of reinieren) s.vrij = sbReiVrij; sbReiLabel(); cv.focus(); };
+const sbReiGokBtn = document.getElementById('sbreigok');   // de gok aan of uit (REI.gok.aan): uit is de oude onkwetsbaarheid van 0,42 s en het oude antwoord
+sbReiGokBtn.onclick = () => { REI.gok.aan = !REI.gok.aan; sbReiGokBtn.textContent = 'Gamble: ' + (REI.gok.aan ? 'on' : 'off'); sbReiGokBtn.classList.toggle('on', REI.gok.aan); cv.focus(); };
 const sbReiVloeiBtn = document.getElementById('sbreivloei');   // vloeiend aan of uit (REI.vloeiend), om het oude en het nieuwe te vergelijken
 sbReiVloeiBtn.onclick = () => { REI.vloeiend = !REI.vloeiend; sbReiVloeiBtn.textContent = 'Smooth: ' + (REI.vloeiend ? 'on' : 'off'); sbReiVloeiBtn.classList.toggle('on', REI.vloeiend); cv.focus(); };
 const sbZwmVrijBtn = document.getElementById('sbzwmvrij');
