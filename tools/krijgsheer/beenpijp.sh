@@ -12,8 +12,8 @@ cd $T
 tegel() { ls -t /tmp/claude-tool-results/*/*$1* | head -1; }
 case $1 in
 prep)
-  [ -f $W/orig_${S}_$2.png ] || cp $H $W/orig_${S}_$2.png      # de Grok-Krijgsheer van voor de benen, bewaard
-  python3 benen.py $O $W/orig_${S}_$2.png $W/b$2z.png 0
+  [ -f $K/bron/voor_benen/${S}_$2.png ] || cp $H $K/bron/voor_benen/${S}_$2.png      # de Grok-Krijgsheer van voor de benen, bewaard
+  python3 benen.py $O $K/bron/voor_benen/${S}_$2.png $W/b$2z.png 0
   python3 - $W/b$2z.png $W/leg$2_in <<'PY'
 import sys, json
 from PIL import Image
@@ -34,7 +34,7 @@ json.dump({'box': list(box), 's': s, 'px': px, 'py': py, 'w': c2.width, 'h': c2.
 PY
   echo $W/leg$2_in.png ;;
 benen)
-  python3 benen_terug.py $(tegel $3) $W/leg$2_in.json $W/b$2z.png $W/orig_${S}_$2.png - $W/n$2.png
+  python3 benen_terug.py $(tegel $3) $W/leg$2_in.json $W/b$2z.png $K/bron/voor_benen/${S}_$2.png - $W/n$2.png
   python3 paar.py bouw $W/sch$2 $W/n$2.png; echo $W/sch$2.png ;;
 klaar)
   python3 plak.py $W/sch$2_grok.png 1728 1152 $3:576:0:1152:1152 >/dev/null
