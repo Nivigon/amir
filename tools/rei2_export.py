@@ -133,6 +133,9 @@ for n, x, y, p, l in P:
     amir.append({'p': p, 'x': round((x + ax + SHIFT) * C, 1), 'h': round((470 - (y + ay)) * C, 1), 'voor': l == 'voor'})
 
 # ---- wegschrijven ----
+# Geen opfrisstap hier: deze uitvoer is de invoer van tools/rei2_kleur.py (die zet hem in enemies/reinier2/bron/), en
+# rei2_kleur frist elk beeld op vlak voor zijn eigen webp (tools/rei2_opfris.py). Hier al opfrissen zou dubbel zijn, en
+# het omkleuren zou de extra kleur in de kleren weer wegnemen. Na een export: rei2_kleur.py, dan rei2_kleur.py --midden.
 shutil.rmtree(UIT, ignore_errors=True); os.makedirs(UIT)
 meta = {'C': C, 'wPerE': round(W_PER_E, 5), 'f': {}}
 for naam, (arr, x0, y0) in frames_gs.items():

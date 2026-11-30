@@ -138,6 +138,16 @@ spawn met `v2: true` (`makeReinier2`, `updateReinier2`, `hitReinier2`, `reiTeken
   vechtstand teruggeschaald (de clip zoomde in), en de greep sluit aan op het trekbeeld dat er het meest op lijkt (`grijpVan`).
   Let op de eenheden in het spel: wereld-x is in schermpixels (`rei2S`, `rei2G`), hoogtes (`ph`) in spritepixels van Amir.
 - **Testen**: `node tools/rei2_test.js [map] [--weg]` (met `--weg` loopt Amir weg tijdens het trekken).
+- **Art opgefrist** (30-11-2026): v2 was zachter dan de rest (verzadiging 0,35 tegen Amir 0,43 en de bandiet 0,47), nu 0,44.
+  Dezelfde stap als de oude Reinier: kleur x1,18, contrast x1,12 (PIL), unsharp mask (straal 1,5, 90 procent, drempel 0) en
+  de rand van 2 px langs het silhouet (alfa > 128) maal 0,5; de alfa blijft gelijk. Het script van toen stond niet in de repo,
+  de waarden zijn teruggemeten uit de oude frames van voor en na (`python3 tools/rei2_opfris.py --proef map` legt ze naast
+  elkaar). **Waar het gebeurt**: niet in `rei2_export.py` maar in `rei2_kleur.py`, vlak voor het wegschrijven van elke webp
+  (`opfris` uit `tools/rei2_opfris.py`). De export is de invoer van het omkleuren (`bron/`), en het omkleuren zet de kleren op
+  een vaste doelkleur, dus opfrissen ervoor zou de extra kleur weer wegnemen. `bron/` blijft onopgefrist en `rei2_kleur.py`
+  schrijft altijd vanuit `bron/`, dus opnieuw draaien frist niet dubbel op. De werkmappen van de Grok-clips bestaan niet meer;
+  de frames zijn opnieuw uit `bron/` geschreven met `rei2_kleur.py`. Ook de bijl in de grond (`bijl.webp`) is opgefrist,
+  anders dan `hoop.png` bij de oude: hij groeit in de greep naar de bijl in zijn hand en moet daar gelijk mee ogen.
 
 ### Afstelling, ronde 1 (30-11-2026)
 
