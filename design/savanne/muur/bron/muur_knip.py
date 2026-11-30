@@ -3,11 +3,11 @@ from PIL import Image
 from scipy import ndimage
 
 PX_AMIR = 259            # zelfde schaal als de hutten (hut_rond: 673 px = 2,6 Amir)
-LOOP_HOOG = 0.9          # loopvlakte boven de grond, in Amir
+LOOP_HOOG = 1.8          # loopvlakte boven de grond, in Amir
 STA_Y = 90               # loopvlakte in elk uitvoerplaatje
 GROND_Y = STA_Y + round(LOOP_HOOG*PX_AMIR)   # 323
 H_UIT = GROND_Y + 1
-BOVEN_TOT, VOET_VAN = 136, 231
+BOVEN_TOT, VOET_VAN = 150, 463
 K = 36   # overvloei horizontaal
 KV = 24  # overvloei verticaal
 
@@ -69,21 +69,21 @@ def vloei_h(a, b, k=K):
     w = np.linspace(0, 1, k)[None, :, None]
     return a * (1 - w) + b * w
 
-D, sD = naar_uit(key(np.asarray(Image.open('bron_d11c84dc.png').convert('RGB'))), 258, 626)
-E, sE = naar_uit(key(np.asarray(Image.open('bron_5681285c.png').convert('RGB'))), 258, 628)
-P, sP = naar_uit(key(np.asarray(Image.open('bron_b7cc1492.png').convert('RGB'))), 258, 647)
+D, sD = naar_uit(key(np.asarray(Image.open('bron_6827c999.png').convert('RGB'))), 255, 888)
+E, sE = naar_uit(key(np.asarray(Image.open('bron_06f695e9.png').convert('RGB'))), 255, 888)
+P, sP = naar_uit(key(np.asarray(Image.open('bron_ac84ed79.png').convert('RGB'))), 255, 888)
 print('schalen', sD, sE, sP)
 
 def stat(img, x0, x1):
-    z = img[150:300, x0:x1]; m = z[..., 3] > 250
+    z = img[160:540, x0:x1]; m = z[..., 3] > 250
     return [(z[..., c][m].mean(), z[..., c][m].std()) for c in range(3)]
-ref = stat(D, 200, 1300)
-E = kleurmatch(E, ref, (slice(150, 300), slice(250, 1300)))
-P = kleurmatch(P, ref, (slice(150, 300), slice(100, 600)))
+ref = stat(D, 150, 1200)
+E = kleurmatch(E, ref, (slice(160, 540), slice(300, 1100)))
+P = kleurmatch(P, ref, (slice(160, 540), slice(150, 450)))
 
 X = lambda xs, s: round(xs * s)
 # midden: D bron-kolommen 280..1080
-a0, a1 = X(280, sD), X(1080, sD)
+a0, a1 = X(545, sD), X(1340, sD)
 mid = D[:, a0:a1].copy()
 # rechterrand vloeit naar de kolommen net links van a0, zodat hij naadloos op zijn eigen linkerkant aansluit
 mid[:, -K:] = vloei_h(mid[:, -K:], D[:, a0 - K:a0])
@@ -97,11 +97,11 @@ def begint_uit_mid(img):
 
 stukken = {
     'muur_midden': mid,
-    'muur_midden_b': eindigt_in_mid(begint_uit_mid(D[:, X(1335, sD):X(1820, sD)])),
-    'muur_eind_l': eindigt_in_mid(E[:, X(20, sE):X(420, sE)]),
-    'muur_eind_r': begint_uit_mid(E[:, X(2080, sE):X(2440, sE)]),
-    'muur_poort_l': begint_uit_mid(P[:, X(620, sP):X(1108, sP)]),
-    'muur_poort_r': eindigt_in_mid(P[:, X(1365, sP):X(1880, sP)]),
+    'muur_midden_b': eindigt_in_mid(begint_uit_mid(D[:, X(1340, sD):X(1660, sD)])),
+    'muur_eind_l': eindigt_in_mid(E[:, X(15, sE):X(560, sE)]),
+    'muur_eind_r': begint_uit_mid(E[:, X(1340, sE):X(1838, sE)]),
+    'muur_poort_l': begint_uit_mid(P[:, X(520, sP):X(845, sP)]),
+    'muur_poort_r': eindigt_in_mid(P[:, X(1032, sP):X(1360, sP)]),
 }
 
 def delen(img):
@@ -115,7 +115,7 @@ def delen(img):
 
 def bewaar(arr, naam, bijsnijden_x=False):
     a = np.clip(arr, 0, 255).astype(np.uint8)
-    Image.fromarray(a, 'RGBA').save(f'uit/{naam}.png', optimize=True)
+    Image.fromarray(a, 'RGBA').save(f'uit18/{naam}.png', optimize=True)
     return a.shape
 
 info = {}
