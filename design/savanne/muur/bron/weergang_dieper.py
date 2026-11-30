@@ -1,7 +1,7 @@
-# rekt het bovenvlak van de weergang (muurrijen 74..94) op tot 36 rijen; alles eronder schuift 16 omlaag
+# rekt het bovenvlak van de weergang (muurrijen 74..94) op tot 65 rijen (0,25 Amir); alles eronder schuift 45 omlaag
 import sys, numpy as np
 from PIL import Image
-A,B,NIEUW=74,94,36
+A,B,NIEUW=74,94,65
 def rek(im, off=0):
     """im: RGBA; off: muur-y van rij 0 van dit plaatje"""
     a=np.asarray(im).astype(float); H,W=a.shape[:2]
