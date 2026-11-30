@@ -56982,10 +56982,71 @@ function rei2AmirTeken(cx, groundY, scale){
   ctx.drawImage(hurt > 0 ? amirRood(b, Math.min(0.75, hurt * 2)) : b, -w / 2, -SPR_GROUND * scale, w, h);
   ctx.restore();
 }
+// ---- moe zien: TIRED boven de balk, een balkje dat volloopt als hij op adem komt, zweet en ademwolkjes bij zijn hoofd ----
+// In de stijl van STUNNED (stunLabelTeken). Het balkje loopt vol met zijn kracht; vol is hij weer fris (en brult hij).
+const REI2_MOE = { kleur: '#8fd3ff', balk: '#6fb6e8', zweetElke: 0.16, ademElke: 0.6, letter: 1.7, druppel: 9, wolk: 1.6 };
+function rei2IsMoe(s){ return !!s && (s.moe || s.st === 'adem') && s.st !== 'dood' && s.st !== 'weg' && s.hp > 0; }
+function rei2MoeTeken(sx, topY, s, scale){
+  if (!rei2IsMoe(s)) return;
+  const ah = CHAR_H * scale, h = hpBalkHoog(ah), fs = Math.max(16, ah * 0.07 * REI2_MOE.letter);
+  const y = topY - h - ah * 0.1 - 4;
+  const puls = 1 + 0.05 * Math.sin(performance.now() / 160);  // trager dan STUNNED: hij hijgt
+  ctx.save();
+  ctx.font = '900 ' + (fs * puls).toFixed(1) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.lineWidth = Math.max(2, fs * 0.24); ctx.strokeStyle = 'rgba(8,14,24,0.9)'; ctx.fillStyle = REI2_MOE.kleur;
+  ctx.strokeText('TIRED', sx, y); ctx.fillText('TIRED', sx, y);
+  const w = ah * HP_BALK_MAAT.breed, x0 = sx - w / 2, ty = topY - ah * 0.1 + 2, th = Math.max(5, h * 0.7);
+  const f = s.st === 'adem' ? 0 : Math.max(0, Math.min(1, s.kracht / REI2.frisVanaf));
+  ctx.fillStyle = 'rgba(16,10,14,0.6)'; ctx.fillRect(x0, ty, w, th);
+  if (f > 0){ ctx.fillStyle = REI2_MOE.balk; ctx.fillRect(x0, ty, w * f, th); }
+  ctx.restore();
+}
+// zweetdruppels die van zijn hoofd spatten en vallen, en ademwolkjes voor zijn mond (wereld-x, hoogte in spritepixels)
+function rei2ZweetStap(s, dt){
+  const Z = s.zweet || (s.zweet = []);
+  for (let i = Z.length - 1; i >= 0; i--){
+    const d = Z[i]; d.t += dt;
+    if (d.wolk){ d.x += d.vx * dt; d.y += 12 * dt; if (d.t > d.duur) Z.splice(i, 1); continue; }
+    d.x += d.vx * dt; d.y += d.vy * dt; d.vy -= 900 * dt;
+    if (d.y < (s.base || 0) || d.t > 1.2) Z.splice(i, 1);
+  }
+  if (!rei2IsMoe(s) || !REI2_DATA) return;
+  const fr = REI2_DATA.f[s.f]; if (!fr) return;
+  const S = rei2S(), w = rei2W();
+  const hx = rei2WX(s, fr[0] + fr[2] * 0.5), hy = (s.base || 0) - (fr[1] + 40) * w;   // ongeveer zijn hoofd
+  s.zweetT = (s.zweetT || 0) + dt; s.ademT = (s.ademT || 0) + dt;
+  if (s.zweetT > REI2_MOE.zweetElke){
+    s.zweetT = 0;
+    const k = Math.random() < 0.5 ? -1 : 1;
+    Z.push({ x: hx + k * 22 * S, y: hy, vx: k * (60 + Math.random() * 90) * S, vy: 120 + Math.random() * 120, t: 0 });
+  }
+  if (s.ademT > REI2_MOE.ademElke){
+    s.ademT = 0;
+    Z.push({ wolk: true, x: hx + s.face * 70 * S, y: hy - 40 * w, vx: s.face * 60 * S, t: 0, duur: 0.8 });   // voor zijn mond, naar voren
+  }
+}
+function rei2ZweetTeken(s, cx, groundY, scale){
+  const Z = s.zweet; if (!Z || !Z.length) return;
+  ctx.save();
+  for (const d of Z){
+    const x = cx + (d.x - world), y = groundY - d.y * scale;
+    if (d.wolk){
+      const k = d.t / d.duur, r = (10 + 26 * k) * REI2_MOE.wolk * scale / 0.72;
+      ctx.globalAlpha = 0.5 * (1 - k); ctx.fillStyle = '#f2f4f8';
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      continue;
+    }
+    const r = REI2_MOE.druppel * scale / 0.72;
+    ctx.globalAlpha = 0.9 * Math.max(0, 1 - d.t / 1.2); ctx.fillStyle = REI2_MOE.kleur;
+    ctx.beginPath(); ctx.moveTo(x, y - r * 1.8); ctx.quadraticCurveTo(x + r, y, x, y + r); ctx.quadraticCurveTo(x - r, y, x, y - r * 1.8); ctx.fill();
+  }
+  ctx.restore();
+}
 // ---- het gedrag ----
 function updateReinier2(s, dt, plats, cliff){
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
   if (s.schok > 0 && s.st !== 'dood') s.schok = Math.max(0, s.schok - dt);
+  rei2ZweetStap(s, dt);
   if (s.inv > 0 && s.st !== 'grijp') s.inv = Math.max(0, s.inv - dt);
   reiFxStap(s, dt);
   if (rei2Greep && rei2Greep.s === s){                           // Amir in zijn greep, in de vlucht of op de grond
@@ -57200,6 +57261,7 @@ function reiTeken2(s, bodyX, voeten, alpha, pcx, groundY, scale){
     }
   }
   if (G && amirVoor) rei2AmirTeken(pcx, groundY, scale);
+  rei2ZweetTeken(s, bodyX - (s.x - world), groundY, scale);
 }
 
 const ZWM = {
@@ -65406,6 +65468,7 @@ function loop(now){
         const lhalf = lh;
         const nbox = { l: lx - lhalf, r: lx + lhalf, t: voeten - (v2 ? (REI2_DATA ? REI2_DATA.fig : 400) * g2 : (REI_DATA ? REI_DATA.fig : 389) * g), b: voeten, schacht: v2 };   // v2: de schacht van de speer telt mee, anders steek je er van dichtbij langs
         vijandHpBalk(lx, nbox.t, s, scale);
+        if (v2) rei2MoeTeken(lx, nbox.t, s, scale);   // moe: TIRED boven de balk en het herstelbalkje eronder
         if (showBoxes){ ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.strokeStyle = (v2 ? REI2_DATA && rei2Open(s) : reiOpen(s)) ? '#ffd25a' : '#c9a06b'; ctx.strokeRect(nbox.l, nbox.t, nbox.r - nbox.l, nbox.b - nbox.t); ctx.restore(); }
         if (s.inv > 0){ if (dubbelVliegt() && javRaakt(nbox, s)){ javHitEnemy(); hitReinier(s); } continue; }
         if (attacking && !swingUsed && steekLive() && steekRaakt('reinier')){

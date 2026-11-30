@@ -156,6 +156,9 @@ Gespeeld met `tools/rei2_speel.js` (echte toetsen, Lives, speer en stokken, de s
   trek-beelden 8 tot 22 heen en weer, `brutus_adem`), wijd open. Daarna is hij moe: hij loopt (5 beelden per s), ademt
   zwaar (schouders op en neer), kapt trager, het raam duurt langer en elke treffer telt 1,5. Is hij op adem (`herstel`),
   dan brult hij en is hij weer fris.
+- **Moe zien** (`REI2_MOE`, `rei2MoeTeken`, `rei2ZweetStap`): zolang hij moe is of op zijn bijl hijgt staat er **TIRED**
+  boven zijn health-balk (in de stijl van STUNNED), met eronder een blauw balkje dat volloopt naarmate hij op adem komt (vol
+  is weer fris, dan brult hij). Bij zijn hoofd spatten zweetdruppels en komen ademwolkjes voor zijn mond.
 - **Schade**: `hp` 28. Fris in het raam 1, moe 1,5, de eerste treffer in een raam dubbel. De kap kost 2 levens, de
   kopstoot 1.
 - **Het raam**: fris 1,8 s (`trekFps` 31), moe 2,7 s (`moeTrekFps` 21); daarna grijpt hij wie binnen `grijpVoor` (320
