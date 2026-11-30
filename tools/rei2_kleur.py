@@ -6,10 +6,14 @@
 # steeds opnieuw vanuit bron, dus het mag vaker draaien. Daarna: python3 tools/gen-offline-manifest.py
 # python3 tools/rei2_kleur.py [--proef map] [--midden]   --proef: alleen een vel met een paar frames voor en na
 # --midden: schrijft per beeld het midden onder zijn voeten in reinier2.json (midden), na een nieuwe export
+# Vlak voor het wegschrijven krijgt elk beeld de opfrisstap van tools/rei2_opfris.py (ook de bijl in de grond, zodat hij
+# gelijk oogt met de bijl in zijn hand). Bron blijft onopgefrist, dus opnieuw draaien frist niet dubbel op.
 import sys, os, glob, shutil, colorsys
 import numpy as np
 from scipy import ndimage
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rei2_opfris import opfris
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'enemies', 'reinier2')
 BRON = os.path.join(ROOT, 'bron')
@@ -133,12 +137,13 @@ def main():
     from multiprocessing import Pool
     with Pool(max(1, os.cpu_count() or 1), initializer=REF.update, initargs=(dict(REF),)) as pool:
         pool.map(eenFrame, paden)
-    print(len(paden), 'frames omgekleurd')
+    print(len(paden), 'frames omgekleurd en opgefrist')
 
 def eenFrame(p):
     n = os.path.basename(p)
-    if n.startswith('bijl'): shutil.copy2(p, os.path.join(ROOT, n)); return
-    kleur(np.array(Image.open(p).convert('RGBA'))).save(os.path.join(ROOT, n), 'WEBP', quality=90, method=4)
+    im = Image.open(p).convert('RGBA')
+    im = im if n.startswith('bijl') else kleur(np.array(im))         # de bijl houdt zijn kleur
+    opfris(im).save(os.path.join(ROOT, n), 'WEBP', quality=90, method=4)
 
 if __name__ == '__main__':
     main()
