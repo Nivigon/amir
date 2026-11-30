@@ -382,6 +382,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | speer in de baviaan: de speerval blijft in zijn borst zitten | `BAV_VALSPEER`, `bavSpeerTeken`, `baviaanTeken` | notities/baviaan.md |
 | voorgrond: de laag tussen de camera en Amir | `VOORGROND`, `VG_SOORT`, `VG_LAGEN` | notities/voorgrond.md |
 | het regenwoud: bijna zwarte silhouetten voor de camera, onderin struik en gras, bovenin bladerdak, een tak en lianen; per level een eigen indeling uit zijn naam, elke ronde dezelfde (`silhouet: false` zet het uit) | `VG_RW`, `vgRegenwoud`, `BLADERDAK`, `drawBladerdak`, `rwSilhouetAan` | notities/voorgrond.md |
+| acaciakruinen voor de camera: op de savanne af en toe bovenin beeld een bijna zwarte, onscherpe acaciakruin vlak voor de camera (`kruinen: true`, de acht savannelevels en Test 103) | `KRUINEN`, `drawKruinen`, `kruinenAan` | notities/voorgrond.md |
 | de stadsvoorgrond: kruiken, manden en een leemmuurtje voor de camera, per stuk straat naar wat er staat (De Gouden Poort) | `VG_STAD`, `vgStad`, `vgStadThema`, `voorgrond: 'stad'` | notities/voorgrond.md |
 | achtergrondlagen, uitzicht per level | `SCENE0`, `SCENES` | notities/wegwijzers.md |
 | startscherm, menu: hoofdmenu (Single Player, Multiplayer, Level Editor, Test Lab, klein Updates en Settings), Single Player met Campaign en Survival, het Test Lab met de Sandbox en de testreeksen; kaartjes per level | `menuMain`, `menuChoose`, `menuSurvival`, `menuLab`, `showMenu` |  |

@@ -90,3 +90,14 @@ minder verzadigd, minder contrast, iets groener en een tikje onscherp, zodat de 
 ## Binnen geen voorgrond
 
 Staat de camera binnen (een kamer of de winkel, `binnenNu()`), dan tekenen `drawVoorgrond` en `drawBladerdak` niets. De standaardvoorgrond (`vgStandaard`) loopt over het hele level, ook over de strook van de binnenkamers, dus zonder die check stond er gras voor de camera in de winkel van Co-op. Alleen de stadsvoorgrond (`vgStad`) liet de binnenkant al vrij.
+
+## Acaciakruinen voor de camera
+
+Op de savanne hangt er af en toe bovenin beeld een tak van een acacia die vlak voor de camera staat, bijna zwart en
+onscherp (`KRUINEN`, `drawKruinen`, `kruinenAan`, na `drawBladerdak`). Geen hele boom en geen uitgeknipte kruin: dat gaf
+een snijrand of een boom die nergens aan vastzat. Het is een stuk van de rand van een kruin met een stukje tak
+(`design/savanne/vegetatie/tak_a.png`, `tak_b.png`, uit de goedgekeurde acacia's, snijkant links), schuin gedraaid zodat
+de snijkant boven de rand van het beeld zit: de tak hangt van bovenaf in beeld. Om de `plek` schermpixels een plek, op
+`kans` daarvan een tak, vast per level (`lvZaad`). Schuift sneller dan de wereld (`par`), wiegt heel licht, valt onder
+de grond weg zoals de voorgrond en kleurt 's nachts mee (`vgSchaduw`). Level: `kruinen: true` (de 8 savannelevels en
+Test 103); niet in de stad, het regenwoud, de winter of binnen.
