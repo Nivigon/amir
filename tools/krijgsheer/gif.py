@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kleur
 from PIL import Image
 S, pre, uit = sys.argv[1:4]; ms = int(sys.argv[4]) if len(sys.argv) > 4 else 70
-W = '/home/claude/kh/w'
+W = os.environ.get('GW', '/home/claude/kh/w')
 n = len(glob.glob(f'/home/claude/amir/karakters/amir/stokken/bron/lijf/{S}_*.png'))
 fr = []
 for i in range(n):

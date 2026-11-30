@@ -119,3 +119,6 @@ groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
   schoudergewricht waar de arm het lijf verlaat, de hoorns van het gezicht af). De originelen staan in `bron/schouder_fout/`.
 - Schort in rugframes: Grok hangt hem altijd over het zitvlak. `schort_plak.py --achter` (vanzelf voor de RUG-frames) legt
   hem achter het lijf, zodat alleen het stuk tussen de benen te zien is; resten oude schort onder de riem worden broek.
+- Stapslag benen 22-27 af (00:30). Rugframes: Grok maakt de brede lage uitval steeds een smalle wandelpas; `kh_benen_breed`
+  (kh_benen + "VERY WIDE, LOW fighting lunge ... do not narrow the stance") werkt, maar Grok geeft dan 16:9: `beenpas.sh`
+  (pas_bbox.py zet de figuur op de bbox van de invoer). Alle 28 frames OK in schouder_check. GIF: rapport/stapslag_krijgsheer(_2x).gif.
