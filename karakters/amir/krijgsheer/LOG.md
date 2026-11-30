@@ -89,3 +89,6 @@ groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
   been staat rechts in beeld" maar "welk been is het": staat in het origineel het rechterbeen voor, dan moet dat in de
   Krijgsheer ook. Twee pose-teksten hielpen niet. Wat werkt: `tools/krijgsheer/benen.py`, de benen van het originele
   frame (broek omgekleurd naar hulpblauw) onder het bovenlijf van de Krijgsheer, eventueel met zijn schort erover.
+- Schort (Tom, 19:39): moet natuurlijk meebewegen met de stap, geen geplakte lap. Proef op frame 14: originele benen
+  (`benen.py` zonder schort) en dan Grok alleen de schort laten tekenen (`kh_schort2` in localStorage, verstuurd met
+  `kh_fire2`). Grok-post 4a9871e9-8c71-4dec-847f-3f24eb64683b, nog niet opgehaald (Chrome liep vast bij de screenshot).
