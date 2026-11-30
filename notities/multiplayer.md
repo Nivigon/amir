@@ -417,7 +417,7 @@ terug in hetzelfde potje en speelt hij verder. Alles staat in de sectie "multipl
   kist en het wapenrek ziet de teruggekomen gast zoals het level begon, de host beslist er wel over.
 
 Testen: `node tools/mptest.js --terug --spelers 2` (de gast ververst echt zijn pagina, eerst terwijl de host de oude lijn
-nog heeft, dan nadat de host hem kwijt was; daarna een verkeerd token en Escape).
+nog heeft, met zijn speer in de grond en een tweede los verderop, dan nadat de host hem kwijt was; daarna een verkeerd token en Escape).
 
 ### De versies van de map (dag, avond, nacht, diepe nacht)
 
