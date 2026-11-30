@@ -54,7 +54,14 @@ rest &= nd.binary_dilation(weg, iterations=4); out[rest] = 0
 R = nd.binary_dilation(weg, iterations=9)
 vorm = out[..., 3] > 128
 RS = int(os.environ.get("RONDING", 6)); schijf = np.hypot(*np.mgrid[-RS:RS + 1, -RS:RS + 1]) <= RS
-glad = nd.binary_closing(nd.binary_opening(vorm, structure=schijf), structure=schijf)
+rest = vorm & ~weg                               # het lijf zonder het oude stuk
+pad = np.pad(rest, RS + 2)
+dicht = nd.binary_closing(pad, structure=schijf)[RS + 2:-RS - 2, RS + 2:-RS - 2]   # alleen dichtgroeien tussen lijfdelen
+if os.environ.get('VORM') == 'vul':           # het oude stuk bedekte een bovenarm: huid laten staan, alleen rondmaken
+    klein = np.hypot(*np.mgrid[-3:4, -3:4]) <= 3
+    glad = nd.binary_closing(nd.binary_opening(vorm, structure=klein), structure=schijf)   # dips dicht, armen heel
+else:                                           # alleen dichtgroeien vanuit het lijf (geen bult)
+    glad = nd.binary_opening(dicht & vorm, structure=np.hypot(*np.mgrid[-3:4, -3:4]) <= 3)
 nieuw = np.where(R, glad, vorm)
 out[R & ~nieuw] = 0
 # zachte, ronde omtrek: het masker op 4x vergroot gladstrijken (geen trapjes), dan weer terug
