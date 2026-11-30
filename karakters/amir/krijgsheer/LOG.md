@@ -84,3 +84,8 @@ groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
   (anim + init per set) en met publish_files de pagina en de frames meesturen.
 - Rugband weg (Tom, 15:05): `tools/krijgsheer/rugband.py` (band over de vacht wordt vacht, met een stuk vacht ernaast) en `rugband2.py` (losse band op een blote arm wordt huid), op 21-27.
 - Vergelijking in de Animeer tool Krijgsheer (30-11, 15:20): rechts naast het speelveld hetzelfde frame in de oude outfit, uit het spel (`o/<set>_NN.png`, de gespiegelde sets terug gespiegeld). Een nieuwe set: ook zijn speelframes als `o/` meesturen.
+- LES benen (Tom, 16:10): Amir kijkt naar rechts en zijn RECHTERbeen is het been dichtst bij de kijker. Grok draait de
+  heupen naar de camera en zet dan zijn LINKERbeen voor, met de schort in het midden. Controleer per frame niet "welk
+  been staat rechts in beeld" maar "welk been is het": staat in het origineel het rechterbeen voor, dan moet dat in de
+  Krijgsheer ook. Twee pose-teksten hielpen niet. Wat werkt: `tools/krijgsheer/benen.py`, de benen van het originele
+  frame (broek omgekleurd naar hulpblauw) onder het bovenlijf van de Krijgsheer, eventueel met zijn schort erover.
