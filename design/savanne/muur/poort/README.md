@@ -1,13 +1,26 @@
 # De poort in de leemmuur (The Raid)
 
 Een eenvoudige dorpspoort van oude verweerde planken, met twee dwarsbalken die met touw zijn gesjord. Zelfde hout als
-de deur van `hut_rond.png` (en de luiken en deuren van de stad), geen ijzer: een arm savannedorp, geen burcht. De poort
-heeft vijf standen, van heel tot kapot, voor een poort met levens. Nagekeken in Test 97 tussen de poortpijlers van de
-muur (`bron/proef_test97.png`, `bron/proef_heel.jpg`).
+de deur van `hut_rond.png` (en de luiken en deuren van de stad), geen ijzer: een arm savannedorp, geen burcht. Vijf
+standen, van heel tot kapot, voor een poort met levens. Daarboven een **latei**: de weergang van de muur loopt over de
+poort door, zodat je over de poort loopt. Nagekeken in Test 97 (`bron/proef_test97.png`, `bron/proef_heel.jpg`,
+`bron/proef_standen.jpg`).
 
-## De standen
+## De weergang over de poort: `poort_latei.png`
 
-Alle vijf op **hetzelfde kader, 252 x 445**: over elkaar leggen en wisselen, niets verschuiven.
+Een dikke houten balk met daarop aangestampte aarde, net als de weergang van de muur: zelfde loopvlakte, zelfde
+diepte (zichtbaar bovenvlak van y 73 tot ongeveer y 106 in muurcoördinaten, 0,13 Amir, als de galerij), zelfde
+kijkhoek. Je staat er met je voeten in het midden van het bovenvlak, op **y = 90**, net als op de muur. De latei hoort
+bij de muur, niet bij de poort: hij blijft liggen als de poort kapot is.
+
+- Maat 196 x 86.
+- Plaats: **x = 197, y = 69** ten opzichte van de linkerbovenhoek van `muur_poort_l.png` (met `muur_poort_r` op 352
+  px rechts daarvan). Hij steekt aan elke kant 15 px achter de pijlers.
+- Onderkant van de balk: y = 155 in muurcoördinaten (1,55 Amir boven de grond).
+
+## De standen van de poort
+
+Alle vijf op **hetzelfde kader, 231 x 406**: over elkaar leggen en wisselen, niets verschuiven.
 
 | bestand | wat |
 | --- | --- |
@@ -15,25 +28,25 @@ Alle vijf op **hetzelfde kader, 252 x 445**: over elkaar leggen en wisselen, nie
 | `poort_schade1.png` | eerste klap: een plank gespleten van boven, een kop afgebroken, splinters, nog geen gat |
 | `poort_schade2.png` | een plank halverwege doorgeslagen: een gat met rafelige randen, een touw los |
 | `poort_schade3.png` | groot gat door de twee middelste planken, bovenste balk gebarsten en doorgezakt |
-| `poort_kapot.png` | kapot: alleen de onderste balk met stompen, links een afgebroken plank die nog aan zijn touw hangt |
+| `poort_kapot.png` | kapot: alleen de onderste balk met stompen, links een afgebroken plank aan zijn touw onder de latei |
 
 De gaten zijn echt doorzichtig, je ziet erdoor wat achter de muur ligt. De kieren tussen de planken zijn donkere
 schaduwlijnen (geen doorkijk).
 
-## Maten (259 px per Amir, net als de muur)
+- **Grondlijn**: y = 405, de onderste rij.
+- Bovenkant van de hele poort: y = 2, dus **1,56 Amir** hoog, net onder de balk van de latei.
+- De planken lopen van x = 32 tot 198 (166 px = precies de opening); de dwarsbalken steken een eindje uit.
 
-- **Grondlijn**: y = 444, de onderste rij.
-- Bovenkant van de hele poort: y = 2, dus **1,71 Amir** hoog, net onder de weergang van de muur (1,8 Amir).
-- De planken lopen van x = 35 tot 217 (182 px); de dwarsbalken steken uit tot x 17 en 235.
+## Plaatsen en tekenvolgorde
 
-## Plaatsen tussen de pijlers
+Ten opzichte van de linkerbovenhoek van `muur_poort_l.png` (`muur_poort_r` op x = 352):
 
-Met de poortstukken van de muur (`../muur_poort_l.png` en `../muur_poort_r.png`, zie `../README.md`), `muur_poort_r` op
-352 px rechts van `muur_poort_l`:
+1. `poort_latei.png` op (197, 69), **achter** de pijlers;
+2. `muur_poort_l.png` en `muur_poort_r.png`;
+3. de poort op **x = 180**, onderkant op de grond (y 556 van de muur, dus de poort op y = 150), **voor** de pijlers:
+   de dwarsbalken vallen over de pijlerranden, zoals een poort tegen de buitenkant hangt.
 
-- linkerkant van de poort op **169 px rechts van de linkerkant van `muur_poort_l`**, onderkant op de grond;
-- teken de poort **voor** de pijlers: de dwarsbalken vallen dan over de pijlerranden, zoals een poort tegen de
-  buitenkant hangt, en de hangende plank van de kapotte stand blijft zichtbaar.
+Personages op de weergang staan op y 90, voor de latei, net als op de muur.
 
 ## Grok
 
@@ -45,14 +58,16 @@ edit), zodat kader en hout gelijk blijven.
 - **d652d54f-9f3a-48a0-9b94-141613012af8**: schade 1.
 - **1bd7c94b-9d4c-4b99-8b66-4b618e78009a**: schade 2.
 - **64957804-0d57-40dc-b971-04085dea28a7**: schade 3.
-- **bc2dc0b5-d756-41e2-b117-45efdb82f373**: kapot.
+- **bc2dc0b5-d756-41e2-b117-45efdb82f373**: kapot (de hangende plank is daarna omhoog geschoven tot onder de latei).
+- **374adeed-b2fc-46aa-b330-8eec551e7fa0**: de latei, als edit van de muur met de poort ("the walking path continues
+  straight across the opening"); alleen het middenstuk van de latei is gebruikt, kleur gelijkgetrokken met de weergang.
 
-Bronnen in `bron/` (uitsnede van het origineel van 880 x 2240 op halve grootte). Grok tekende de standen 3 en kapot iets
-breder en de standen 1 en 2 iets langer; `bron/poort_knip.py` trekt ze gelijk op de breedte van de planken en de
-grondlijn, vult de kieren en schaalt naar het spel.
+Bronnen en scripts in `bron/`: `poort_knip.py` (gelijktrekken op plankbreedte en grondlijn, kieren vullen, schalen),
+`latei_knip.py`, `defringe.py` (haalt de lichte rand van het uitknippen weg; ook gedraaid op `muur_poort_l/r`).
 
 ## Nog te doen (Claude Code)
 
-- Inbouwen in de muur: levens per stand, wissel naar de volgende stand bij een klap, bij kapot een doorgang.
-  Losse splinters en planken die wegvliegen zijn er nog niet (eventueel apart in Grok). `amir-king-of-africa.html` is niet aangeraakt.
+- Inbouwen: de latei als stuk weergang (zelfde loopvlakte als de muur), de poort met levens, wissel naar de volgende
+  stand bij een klap, bij kapot een doorgang. Losse splinters en planken die wegvliegen zijn er nog niet.
+  `amir-king-of-africa.html` is niet aangeraakt.
 - Daarna `python3 tools/gen-offline-manifest.py`.

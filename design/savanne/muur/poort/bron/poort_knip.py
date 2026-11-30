@@ -1,7 +1,7 @@
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-PX=259; DOEL_H=442   # poorthoogte in px (1,7 Amir)
+PX=259; DOEL_H=404   # poorthoogte in px (1,7 Amir)
 stand=[('poort_heel','e2f0c6c1'),('poort_schade1','d652d54f'),('poort_schade2','1bd7c94b'),('poort_schade3','64957804'),('poort_kapot','bc2dc0b5')]
 BASE_TOP,BASE_BOT,BASE_L,BASE_W=61,742,78,280
 def meet(a):
@@ -15,6 +15,7 @@ def key(a):
     for d in range(1,8):
         L|=np.roll(hout,d,axis=1); R|=np.roll(hout,-d,axis=1)
     kier=wit&L&R
+    kier=ndimage.binary_opening(kier,structure=np.ones((14,1)))
     kier=ndimage.binary_dilation(kier,iterations=1)&(mn>150)
     lab,n=ndimage.label(wit&~kier)
     rand=set(np.unique(np.concatenate([lab[0],lab[-1],lab[:,0],lab[:,-1]])))-{0}
