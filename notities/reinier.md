@@ -49,6 +49,26 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
 - **Art opgefrist** (29-11-2026): Reinier was doffer dan Amir en de bandiet (verzadiging 0,31 tegen 0,47). Alle frames
   kregen kleur x1,18, contrast x1,12, een unsharp mask en een donkere rand van 2 px langs het silhouet (niet `hoop.png`).
 
+## Vloeiender (30-11-2026)
+
+Tom vond dat hij naast de bandiet en de schildman iets miste. Zonder nieuwe art, alleen code (`REI.vloeiend`, in de sandbox
+de knop **Smooth** in de rij van Reinier om aan en uit te vergelijken):
+
+- **Alle beelden** (`reiVol`, in `reiStart`): de reeksen sloegen in de snelle stukken beelden over (`reiElk(..., 2)` en
+  `3`). Die tussenbeelden komen terug en de duur wordt verdeeld, dus het ritme blijft tot op de milliseconde gelijk. Een stop
+  (langer dan `REI.vulTot`) blijft een stop en een vlag blijft op het eerste beeld. Kap 44 naar 78 beelden, draai 35 naar 53,
+  schijnkap 73 naar 122. De veeg (`reiVeeg`) neemt bij de kap nu het vorige beeld uit de reeks.
+- **Overvloeien** (`reiMengZet`, `reiClip`): bij een wissel van clip (ren, rem, aanval, klaar, wankel, dood) of van
+  kijkrichting staat het vorige beeld `REI.meng` s vervagend achter het nieuwe, op zijn oude plek, zodat de knip tussen de
+  Grok-opnames een beweging wordt.
+- **Ademen** (`REI.adem`): in rust en in de klaarstand rijst en zakt hij een tikje vanaf zijn voeten, in plaats van op een
+  bevroren beeld te staan. Een noodoplossing: een echte idle-clip blijft het beste.
+- **Inzakken in een stop** (`REI.zak`): in een stop van de aanval (de tell, de inslag) zakt hij even in de houding.
+
+Nog open, met nieuwe art: een idle-clip vanaf `uitR`, een ren en loop op hoger tempo (nu 11 beelden op 17 fps en 14 op 12,
+de bandiet rent en loopt op 24), en een opmerk-moment zoals de look en spot van de bandiet. De gaten die als stop bedoeld
+zijn (draai 32 naar 38 na de stop van 0,25 s) zijn niet gevuld.
+
 ## Maat en sprites
 
 - 12 procent groter dan een bandiet (`REI.hShare` = `BAN_H_SHARE` maal 1,12).
