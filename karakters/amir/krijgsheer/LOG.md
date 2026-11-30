@@ -137,3 +137,12 @@ groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
   en is in de Animeer tool een laag "Schouderstuk" (aan in 19-27, beginplaats uit los/schouder_init.json). Tom plaatst het;
   daarna zijn plaatsing (Kopieer alle instellingen) inbakken. 19 en 20: bovenarm onder het stuk teruggezet met `arm_terug.py`
   (19, uit het origineel) en `arm_brug.py` (20, losse onderarm aan de schouder).
+- Bovenlijf zwierf af (Tom, 00:37: "die hoek klopt niet"). Gemeten tegen de omtrek van het origineel: 18, 20, 21, 24 en 25
+  hadden het bovenlijf in een andere houding (20: opgeheven arm achter het hoofd in plaats van ervoor; 21: een extra hangende
+  arm; 24/25: achterste arm te ver uit). De benen klopten wel. LES: Grok laat bij het aankleden de draaiing van het
+  bovenlijf los, en onze checks keken alleen naar benen en schouderstuk. Nu `tools/krijgsheer/boven.py`:
+  `meet` (omtrek boven de riem tegen het origineel, FOUT onder 0,75; draai na elke Grok-ronde), en `prep`/`terug`: het blote
+  origineel boven de riem (vacht al hulporanje, oude vacht over de riem wordt riem) op de Krijgsheer vanaf de riem, Grok
+  tekent het schoon en zet alleen armkappen en verf erop (`kh_boven_rug`; 21 `kh_boven_21`: geen verf op de arm voor het
+  gezicht; 18 `kh_boven_18`: met schouderstuk, ketting en borstriem). Grok tot en met de riem overnemen. Bovenlijf-IoU nu
+  0,90-0,95. Oude versies in `bron/voor_boven/`. Grok gaf de hoorns van 18 geelgroen (tint 80-90): naar zonegroen gezet.
