@@ -9,14 +9,15 @@ poort door, zodat je over de poort loopt. Nagekeken in Test 97 (`bron/proef_test
 ## De weergang over de poort: `poort_latei.png`
 
 Een dikke houten balk met daarop aangestampte aarde, net als de weergang van de muur: zelfde loopvlakte, zelfde
-diepte (zichtbaar bovenvlak van y 73 tot ongeveer y 106 in muurcoördinaten, 0,13 Amir, als de galerij), zelfde
-kijkhoek. Je staat er met je voeten in het midden van het bovenvlak, op **y = 90**, net als op de muur. De latei hoort
+diepte (plat bovenvlak van y 74 tot 110 in muurcoördinaten, 0,14 Amir, minstens zo diep als de galerij), zelfde
+kijkhoek. Je staat er met je voeten in het midden van het bovenvlak, op **y = 92**, net als op de muur. Over de
+poort springen is ook genoeg; de latei maakt er een doorlopende weergang van. De latei hoort
 bij de muur, niet bij de poort: hij blijft liggen als de poort kapot is.
 
-- Maat 196 x 86.
+- Maat 196 x 102.
 - Plaats: **x = 197, y = 69** ten opzichte van de linkerbovenhoek van `muur_poort_l.png` (met `muur_poort_r` op 352
   px rechts daarvan). Hij steekt aan elke kant 15 px achter de pijlers.
-- Onderkant van de balk: y = 155 in muurcoördinaten (1,55 Amir boven de grond).
+- Onderkant van de balk: y = 171 in muurcoördinaten (1,55 Amir boven de grond).
 
 ## De standen van de poort
 
@@ -43,10 +44,10 @@ Ten opzichte van de linkerbovenhoek van `muur_poort_l.png` (`muur_poort_r` op x 
 
 1. `poort_latei.png` op (197, 69), **achter** de pijlers;
 2. `muur_poort_l.png` en `muur_poort_r.png`;
-3. de poort op **x = 180**, onderkant op de grond (y 556 van de muur, dus de poort op y = 150), **voor** de pijlers:
+3. de poort op **x = 180**, onderkant op de grond (y 572 van de muur, dus de poort op y = 166), **voor** de pijlers:
    de dwarsbalken vallen over de pijlerranden, zoals een poort tegen de buitenkant hangt.
 
-Personages op de weergang staan op y 90, voor de latei, net als op de muur.
+Personages op de weergang staan op y 92, voor de latei, net als op de muur.
 
 ## Grok
 
