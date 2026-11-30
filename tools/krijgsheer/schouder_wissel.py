@@ -37,6 +37,7 @@ huid = np.median(a[zon & (hel > 90) & (hel < 260)][:, :3], axis=0).astype('uint8
 stuk = a.copy(); stuk[~M] = 0
 ys, xs = np.nonzero(M); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
 st = Image.fromarray(stuk[y0:y1, x0:x1]).transpose(Image.FLIP_LEFT_RIGHT)
+if os.environ.get('STUK'): st.save(os.environ['STUK'])   # het losse stuk (gespiegeld, niet gedraaid) voor de Animeer tool
 if sch != 1: st = st.resize((round(st.width * sch), round(st.height * sch)), Image.LANCZOS)
 st = st.rotate(hoek, resample=Image.BICUBIC, expand=True)
 
@@ -101,7 +102,7 @@ if os.environ.get('VACHT'):
     vr = boven & ~nd.binary_erosion(boven | ~(out[..., 3] > 0), iterations=1)
     out[vr & (np.random.RandomState(1).rand(H, W) < .35)] = 0
 o = Image.fromarray(out)
-o.alpha_composite(st, (round(cx - st.width / 2), round(cy - st.height / 2)))
+if not os.environ.get('KAAL'): o.alpha_composite(st, (round(cx - st.width / 2), round(cy - st.height / 2)))
 # rood leer dat onder het nieuwe stuk of naast de vacht uitpiept wordt huid
 oa = np.array(o); stm = oa[..., 3] > 0
 z2, _ = kleur.zones(oa); bov = np.zeros_like(stm); bov[:int(.45 * H)] = True

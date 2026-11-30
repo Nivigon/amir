@@ -132,3 +132,8 @@ groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
   naast `RUG` (21-27); `ACHTER` (beide) geeft de schort achter het lijf. Bovenlijf opnieuw aangekleed vanaf het origineel met
   `kh_aankleed_rug2/3/4` (rug4: arm recht omhoog, brede vacht). 20 na paar.py nog 14 px verschoven op het silhouet (omtrek.py).
   LES: de rugkant begint al bij 19, niet bij 21; per frame vaststellen of de kijker de borst of de rug ziet.
+- Schouderstuk als losse laag (Tom, 00:27: "kan ik hem zelf plaatsen?"). Stapslag 19-27 zijn nu kaal (bron/kaal, zonder stuk; de
+  versie met stuk in bron/met_stuk); het stuk staat los in `los/schouderstuk.png` (Krijgsheer-kleuren, `_hulp`/`_zones` erbij)
+  en is in de Animeer tool een laag "Schouderstuk" (aan in 19-27, beginplaats uit los/schouder_init.json). Tom plaatst het;
+  daarna zijn plaatsing (Kopieer alle instellingen) inbakken. 19 en 20: bovenarm onder het stuk teruggezet met `arm_terug.py`
+  (19, uit het origineel) en `arm_brug.py` (20, losse onderarm aan de schouder).
