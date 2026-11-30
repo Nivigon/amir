@@ -9,7 +9,10 @@ from PIL import Image
 from scipy import ndimage as nd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import kleur
 K = '/home/claude/amir/karakters/amir/krijgsheer/hulp'
-RUG = {'stapslag': set(range(21, 28))}      # frames met de rug naar de kijker
+RUG = {'stapslag': set(range(21, 28))}      # rug naar de kijker EN rechterschouder rechts in beeld
+# rug naar de kijker maar halverwege de draai: de rechterschouder (opgeheven arm) zit nog links in beeld (Tom, 01-12)
+DRAAI = {'stapslag': {19, 20}}
+ACHTER = {s: RUG.get(s, set()) | DRAAI.get(s, set()) for s in set(RUG) | set(DRAAI)}   # schort achter het lijf
 
 
 def meet(p):

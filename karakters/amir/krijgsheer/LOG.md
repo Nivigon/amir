@@ -127,3 +127,8 @@ groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
   `vachtpas.sh NN tegel`): alleen het gebied van de oude schouder (+14 px) uit de Grok-pas overnemen. Herbouwen met de bewaarde
   tegels: `rugherbouw.sh NN benentegel schorttegel [pas]`. 26 had twee pogingen nodig (eerste zonder vacht op de schouder).
   LES: vergelijk na elke ingreep het silhouet met het origineel (de rode omtrek), niet alleen het nieuwe onderdeel.
+- 19 en 20 (Tom, 00:17): ook daar zat het schouderstuk verkeerd. Halverwege de draai: rug al naar de kijker, maar de
+  opgeheven rechterarm nog LINKS in beeld, dus het stuk hoort daar. In schouder_check `DRAAI` (19, 20; controle als borst)
+  naast `RUG` (21-27); `ACHTER` (beide) geeft de schort achter het lijf. Bovenlijf opnieuw aangekleed vanaf het origineel met
+  `kh_aankleed_rug2/3/4` (rug4: arm recht omhoog, brede vacht). 20 na paar.py nog 14 px verschoven op het silhouet (omtrek.py).
+  LES: de rugkant begint al bij 19, niet bij 21; per frame vaststellen of de kijker de borst of de rug ziet.
