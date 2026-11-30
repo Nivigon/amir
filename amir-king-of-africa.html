@@ -50762,8 +50762,6 @@ function hpSchildHoog(ah){ return Math.max(HP_BALK_MAAT.schildMin, ah * HP_BALK_
 // (ook knock en fosfor), de schorpioen, de hyena en de kruisboogbandiet blijven een klap, de rest heeft er 3. De panter
 // en de baviaan doen niet mee (bazen), de schildbandiet houdt zijn eigen leven onder het schild (zie schildHpBalk).
 const HP_BALK_SOORT = { slang: 1, fosfor: 1, schorpioen: 1, hyena: 1, kruisboogbandiet: 1 };
-// De balk van een speler (s.vakjes) staat in vakjes, een per leven, tot zoveel levens; vijanden houden de doorlopende balk.
-const HP_BALK_VAKKEN = 10;
 function hpBalkLevens(soort){ const n = HP_BALK_SOORT[soort]; return n > 0 ? n : HP_BALK_LEVENS; }
 let HP_BALK = 0;
 // null = elke vijand met een balk (hpBalk: true); een lijst soorten = alleen die soorten (hpBalk: ['bandiet','kooiman'])
@@ -50844,11 +50842,6 @@ function vijandHpBalk(sx, topY, s, scale){
     const f1 = Math.max(0, Math.min(1, s.hp / max)), puls = 0.55 + 0.35 * Math.sin(performance.now() / 120);
     ctx.fillStyle = 'rgba(127,212,58,' + puls.toFixed(3) + ')'; ctx.fillRect(x0 + w * f, y0, w * (f1 - f), h);
   }
-  if (s.vakjes && max > 1 && max <= HP_BALK_VAKKEN){                            // een speler in vakjes, een leven per vakje; vijanden houden de doorlopende balk
-    const sw = Math.max(1.5, ah * 0.009);
-    ctx.fillStyle = 'rgba(8,5,7,0.9)';
-    for (let i = 1; i < max; i++){ const tx = x0 + w * i / max; ctx.fillRect(tx - sw / 2, y0, sw, h); }
-  }
   ctx.strokeStyle = s.gif ? 'rgba(70,120,30,0.95)' : 'rgba(8,5,7,0.85)'; ctx.lineWidth = Math.max(1, ah * 0.006);
   ctx.strokeRect(x0, y0, w, h);                                                 // het randje
   if (s.aanvoerder){                                                            // de aanvoerder: een gouden rand, een kroontje en zijn naam erboven (zie "de aanvoerder")
@@ -50895,7 +50888,32 @@ function schildHpBalk(sx, topY, s, scale){
 // hpBalk (HP_BALK aan), naast de hartjes in de hoek.
 function amirHpBalk(sx, topY, scale){
   if (sandbox || !HP_BALK || dead || lives <= 0) return;   // de sandbox heeft geen levens
-  vijandHpBalk(sx, topY, { hpBalk: true, vakjes: true, hp: lives, maxHp: levensStart() }, scale);
+  const ah = CHAR_H * scale;
+  spelerBalk(sx, topY - hpBalkHoog(ah) - ah * 0.1, lives, levensStart(), scale);
+}
+// De levens van een speler (Amir zelf, en in Multiplayer de andere Amir): losse blokjes, een per leven, met een licht
+// randje, zodat je ze in een oogopslag telt en spelers niet verwart met vijanden (die houden de doorlopende balk). Een
+// half leven is een half blokje. De kleur loopt mee met wat er over is (hpBalkKleur: groen, oranje, rood). y0 is de
+// bovenkant van de blokjes.
+function spelerBalk(sx, y0, hp, max, scale){
+  max = Math.max(1, Math.round(max || 1));
+  const ah = CHAR_H * scale;
+  const w = ah * HP_BALK_MAAT.breed, h = hpBalkHoog(ah);
+  const gap = Math.max(2, ah * 0.014), seg = (w - gap * (max - 1)) / max, x0 = sx - w / 2;
+  const kleur = hpBalkKleur(hp / max);
+  ctx.save();
+  for (let i = 0; i < max; i++){
+    const x = x0 + i * (seg + gap);
+    ctx.fillStyle = 'rgba(16,10,14,0.65)'; ctx.fillRect(x, y0, seg, h);               // het lege blokje
+    const f = Math.max(0, Math.min(1, hp - i));
+    if (f > 0){
+      ctx.fillStyle = kleur; ctx.fillRect(x, y0, seg * f, h);
+      ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(x, y0, seg * f, h * 0.4); // een glans bovenop
+    }
+    ctx.strokeStyle = 'rgba(244,234,208,0.9)'; ctx.lineWidth = Math.max(1, ah * 0.006);
+    ctx.strokeRect(x, y0, seg, h);                                                     // het lichte randje
+  }
+  ctx.restore();
 }
 const KOOI_INV_T     = 0.5;     // onkwetsbaar na een treffer
 const KOOI_KNOCK     = 70;      // hij is zwaar: weinig terugstoot
@@ -80009,12 +80027,9 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
   ctx.save();
   ctx.fillStyle = pvp.coop ? '#4fc36b' : '#e0412b'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;   // een teamgenoot groen
   ctx.beginPath(); ctx.moveTo(sx - r * 1.6, kop - r * 2.6); ctx.lineTo(sx + r * 1.6, kop - r * 2.6); ctx.lineTo(sx, kop - r * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
-  const nl = g.lm || pvp.levens || 3;                // het Duel: zijn eigen aantal (Extra life uit de winkel)
-  for (let i = 0; i < nl; i++){
-    ctx.beginPath(); ctx.arc(sx + (i - (nl - 1) / 2) * r * 3, kop - r * 4.4, r, 0, Math.PI * 2);
-    ctx.fillStyle = i < (g.l || 0) ? '#e0412b' : 'rgba(0,0,0,0.5)'; ctx.fill(); ctx.stroke();
-  }
   ctx.restore();
+  const nl = g.lm || pvp.levens || 3;                // het Duel: zijn eigen aantal (Extra life uit de winkel)
+  spelerBalk(sx, kop - r * 4.4 - hpBalkHoog(CHAR_H * scale) / 2, g.l || 0, nl, scale);   // zijn levens in blokjes, net als die van jezelf
   mpNaamTeken(p, sx, kop - r * 8, scale, g.d ? 0.55 : 1);   // zijn naam erboven (mpNamenZien)
   if (g.bl) stofTeken(sx, voet - CHAR_H * scale * 0.95, {}, scale);   // het Duel: blind van mijn stof, de zandsterretjes om zijn hoofd
   // zijn speer, in de vlucht of in de grond (javSchacht tekent de globale jav: even wisselen); in Co-op alleen als
