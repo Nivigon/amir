@@ -63,6 +63,9 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
   los in de code. Het kleed gaat per gebied (een zone rond het lila, gesloten en verbreed), niet per pixel, anders bleven
   er roze vlekjes staan. De frames van ervoor staan in `enemies/reinier/bron/`; het script schrijft altijd vanuit daar, dus
   opnieuw draaien frist niet dubbel op. Een nieuw of vervangen frame gaat in `bron/`, dan dit script.
+  `tools/rei_gloed.py` zoekt de bijl in `bron/` (dezelfde bijl op dezelfde plek, zonder contour en scherpte): op de
+  opgeschoonde frames vond SIFT hem in 16 frames niet meer terug. Volgorde na een nieuw frame: `rei_opfris.py`, dan
+  `rei_gloed.py`.
 
 ## Vloeiender (30-11-2026)
 
@@ -238,6 +241,29 @@ Sahel-accent, in Voice Design). Tot die er is staan de roep en de kreet als teks
 Hoe we verder werken: elke volgende stap in een eigen chat (regel 10), die leest dit plan, bouwt een stap met een
 sandboxknop om te vergelijken, en zet hier bij die stap **Gebouwd** met de getallen en namen.
 
+## De groene bijl (01-12-2026)
+
+De nieuwe bijl (met een blad, het bot en de groene lappen) gloeit: een groene waas om het blad en twee groene scheuren
+die licht geven, de lange barst schuin door het midden naar het bot en de grootste langs de bovenkant. Uitgezocht in een
+proef met Tom (de artifact "De groene bijl"): in rust bijna stil, geen sintels of slierten, geen gloed die oplicht in de tell.
+Zijn keuze: waas 6, twee scheuren, licht van de scheuren 0,60, de flits bij de inslag en uitdoven bij de dood.
+
+- **Gebakken per frame** (`tools/rei_gloed.py`): de bijl staat in elk frame als een vast plaatje (op 0,303 van de bron),
+  alleen gedraaid en verschoven. Het script zoekt per frame waar (SIFT op `gloed/bron/bijl.png`; lukt dat niet met draaien
+  en schalen, dan een vrije vervorming, voor de draai met zijn rug naar de camera) en legt daar het blad (`blad.png`) en de
+  scheuren (`scheur.png`) op. Alleen waar het frame de bijl ook echt laat zien telt het mee, dus een hand of zijn lijf
+  voor de bijl dekt de gloed af. Uit: `enemies/reinier/gloed/<frame>.webp`, links de waas (zonder de bijl zelf), rechts de
+  scheuren met hun licht, en `gloed.json` met de frames die er een hebben. 326 van de 333; zonder: d19, v7 tot v9 en v14
+  tot v16 (de bijl achter zijn lijf). Na een nieuwe export van Reinier opnieuw draaien, met `--blad map` een contactblad.
+- **Tekenen** (`REI_GLOED`, `reiGloedTeken`, in `reiTeken` direct na het frame): beide helften op de rechthoek van het
+  frame. De waas ademt een tikje (`adem`, `ademA`), de scheuren niet. Bij de inslag van de kap een groene flits in het stof
+  (`reiGloedFlits`, `s.gloedFlits` uit `reiInslagFx`), gewoon gemengd zodat groen op een warme grond niet geel wordt. Sterft
+  hij, dan dooft de gloed in `doodDuur` (1,5 s, `s.gloedLeven`). Niet in de veeg en het overvloeien.
+- **De keuze** (`reiGloedSterk`): bij Play van een level met Reinier 1 de rij **Axe glow** (On, 50%, Off, `duoKeuze.gloed`,
+  `reiGloedKeuze`); 50% is alles op halve sterkte, Off laadt de plaatjes niet eens (`reiGloedLaad`). In de sandbox de knop
+  **Axe glow** in de rij van Reinier (`REI_GLOED.sandbox`). Overal anders staat hij aan. Reinier v2 heeft een andere bijl en
+  geen gloed.
+
 ## Nog niet
 
 - Geen Co-op/Multiplayer, geen sneak, gif, stofsweep of shove-reactie, geen eigen stem (hij leent de bandiet).
@@ -356,3 +382,19 @@ Nog niet goed (eerlijke lijst):
   niet door een mens gespeeld.
 - Geluid is alleen in de code nagelopen (adem, brul, plof, tik); de volumes zijn niet beluisterd.
 
+
+## Zijn stem (01-12-2026)
+
+Een eigen ElevenLabs-stem "Reinier" (Voice Design v4, remix met een Toeareg-Berberaccent: oud, laag, rauw, grommend). De teksten
+schrijven we in Berber-Engels (th wordt z, p wordt b, "kelb" en "ungif" als scheldwoorden), zo spreekt de stem het accent uit.
+
+- `rei_war.mp3` + `rei_dreun.mp3`: "I. BROUGHT. WAR!" met een diepe dreun eronder, een keer als hij binnen
+  `REI_STEM.aankondig` halve schermbreedtes van het midden komt, met een lichte schok (`reiStemStap`).
+- `rei_comezen1.mp3`, `rei_comezen2.mp3` ("Come zen, ungif! I have seen a tousand battles!") en `rei_speerhier.mp3`
+  ("Yourr sbear is heere, ungif... come get eet."): als een geworpen speer hem raakt (knikkerzak `speerZak`).
+- `rei_kelb.mp3` ("AAGH! KELB!") en `rei_ungif.mp3` ("GAAH! UNGIF!"): bij een gewone treffer, om en om met de oude
+  `rei_pijn.mp3` (knikkerzak `pijnZak`).
+- Tussen twee zinnen zit `REI_STEM.tussen` s (`reiStemKlok`); de dood en de oude pijn gaan altijd door.
+
+Nog te doen: "Patience, kelb. One mistake... is all I need." (als hij in beeld komt), "Hhh... good... timing." (dood),
+"Hrgh!" (korte pijn), en een overdonderende "WAR!" via Voice Changer (Tom neemt hem zelf op).

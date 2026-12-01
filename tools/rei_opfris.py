@@ -7,7 +7,8 @@
 # - Licht en contrast: de lichten opgetild, iets meer contrast, de schaduwen blijven.
 # - Scherpte: een unsharp mask en een donkere contour van 2 px langs het silhouet, zoals Amir en de bandiet.
 # - De bijl blijft met rust: het staal, het bot en de groene wikkels en ranken krijgen hun oorspronkelijke kleur terug
-#   (de groene gloed op de bijl komt los in de code). Alleen de contour loopt er ook langs.
+#   (de groene gloed komt in losse plaatjes uit tools/rei_gloed.py, en dat zoekt de bijl in bron/, niet in de
+#   opgeschoonde frames: op die frames vond het hem in 16 frames niet terug). Alleen de contour loopt er ook langs.
 #
 # De frames van voor deze stap staan in enemies/reinier/bron/ (de eerste keer zet het script ze daar neer). Het script
 # schrijft altijd vanuit bron/, dus opnieuw draaien frist niet dubbel op. Een nieuw of vervangen frame van Reinier v1:

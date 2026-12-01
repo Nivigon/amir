@@ -2133,6 +2133,7 @@
         <button data-spawn="reinier">Reinier</button>
         <button data-spawn="reinier2">Reinier v2</button>
         <button id="sbreivrij">AI uit</button>
+        <button id="sbreigloed" class="on" title="Reinier 1: the green glow on his axe. On, 50% or off">Axe glow: on</button>
         <button id="sbreivloei" class="on" title="Reinier 1: all frames in his attacks, a short blend between clips and turns, and breathing while he stands still. Off shows the old look, to compare">Smooth: on</button>
         <button id="sbreigok" class="on" title="Reinier 1: every hit that lands counts. A first hit makes him stagger, and he hits back after a fast, medium or slow pause (a marble bag): hit once and roll away, or gamble on a second hit. Off is the old version, where he was briefly untouchable after a hit">Gamble: on</button>
         <button id="sbreidazed" class="on" title="Reinier 1: his lunging chop throws you far back with a trail of dust, and you sit on one knee for a moment, Dazed: no moving, striking, rolling or jumping. Off is the old, small knockback">Dazed: on</button>
@@ -3390,6 +3391,7 @@
     <div class="dkrij">Weapon<small>Mkuki fights with the spear: thrust, throw and the low sweep. Bhubesi fights with two sticks: strikes, block on C, the counter and the ground slam</small><div id="dkwapen"></div></div>
     <div class="dkrij">Amir<small>Lives: hits cost lives as usual. Invulnerable: you take the hits but never lose a life</small><div id="dkonst"></div></div>
     <div class="dkrij">Grab zone<small>While his axe is stuck: a zone on the ground shows how far his grab reaches, with a timer until he grabs</small><div id="dkgreep"></div></div>
+    <div class="dkrij">Axe glow<small>His axe glows green: a haze around the blade and two glowing cracks. 50% is half as strong</small><div id="dkgloed"></div></div>
     <div class="dkrij">Slam dust<small>Current: a burst of dust at the sticks and lower puffs along the wave. Growing crest: the wave throws up dust that gets higher the further it rolls, and ends in a plume. Crown and ring: the dust sprays up in a V and a low ring rolls away over the ground, also towards you and away from you</small><div id="dkgkstof"></div></div>
     <div class="dkrij">Counter<small>Hold C to block with your sticks. Strike while blocking, or right after, for the spinning counter. Stun: he stands dazed for 2 seconds and is thrown back. Normal hit: just the damage</small><div id="dkstokcounter"></div></div>
     <div class="dkrij">Attack tickets<small>On: only an enemy with a ticket attacks; the others wait just out of reach and shuffle. Off: everyone attacks when he can (as in every other level)</small><div id="dktkaan"></div></div>
@@ -56675,14 +56677,35 @@ function reiGeluidLaad(){
   reiGeluid = { zwaai: banStemmen('sounds/bijl_zwaai.mp3', 2), raak: banStemmen('sounds/bijl_raak.mp3', 2),   // de bijl: eigen geluiden uit ElevenLabs
                 grond: banStemmen('sounds/bijl_grond.mp3', 2), grom: banStemmen('sounds/rei_grom.mp3', 2),   // zijn eigen stem (ElevenLabs)
                 kreun: banStemmen('sounds/rei_kreun.mp3', 2), pijn: banStemmen('sounds/rei_pijn.mp3', 3), dood: banStemmen('sounds/rei_dood.mp3', 1),
-                ruk: banStemmen('sounds/houtraak.mp3', 3), los: banStemmen('sounds/stofveeg.mp3', 2) };
+                ruk: banStemmen('sounds/houtraak.mp3', 3), los: banStemmen('sounds/stofveeg.mp3', 2),
+                // zijn Reinier-stem (ElevenLabs, 01-12-2026): de aankondiging met de dreun, de roep met de speer in zijn lijf en de schreeuwen
+                war: banStemmen('sounds/rei_war.mp3', 1), dreun: banStemmen('sounds/rei_dreun.mp3', 1),
+                comezen1: banStemmen('sounds/rei_comezen1.mp3', 1), comezen2: banStemmen('sounds/rei_comezen2.mp3', 1),
+                speerhier: banStemmen('sounds/rei_speerhier.mp3', 1), kelb: banStemmen('sounds/rei_kelb.mp3', 1), ungif: banStemmen('sounds/rei_ungif.mp3', 1) };
 }
-function reiZeg(k){ if (reiGeluid && reiGeluid[k]) banStemSpeel(reiGeluid[k], REI.vol[k]); }
+function reiZeg(k){ if (reiGeluid && reiGeluid[k]) banStemSpeel(reiGeluid[k], REI.vol[k] != null ? REI.vol[k] : 1); }
+// zijn stem (Tom, 01-12-2026): een keer "I brought war" met de dreun en een lichte schok als hij net buiten beeld komt,
+// een roep als de speer hem raakt, en bij een gewone treffer om en om een schreeuw of de oude pijn (knikkerzakken).
+// Tussen twee zinnen zit REI_STEM.tussen s, zodat hij niet door zichzelf heen praat; de dood gaat altijd voor.
+const REI_STEM = { tussen: 2.5, aankondig: 1.6, schok: 0.25 };   // aankondig: binnen zoveel halve schermbreedtes van het midden
+let reiStemKlok = 0;
+function reiStemZeg(k){ if (reiStemKlok > 0) return false; reiZeg(k); reiStemKlok = REI_STEM.tussen; return true; }
+function reiStemStap(s, dt){
+  if (s.stemAan || s.st === 'dood' || s.st === 'weg') return;
+  const halfVis = W / 2 / viewZoom();
+  if (Math.abs(s.x - kijkMidden()) > halfVis * REI_STEM.aankondig) return;
+  s.stemAan = true; reiZeg('war'); reiZeg('dreun'); shake = Math.max(shake, REI_STEM.schok); reiStemKlok = REI_STEM.tussen + 2;
+}
+function reiStemRaak(s, soort){
+  if (soort === 'worp'){ if (reiStemZeg(reiTrek(s, 'speerZak', () => ['comezen1', 'comezen2', 'speerhier']))) return; }
+  const k = reiTrek(s, 'pijnZak', () => ['kelb', 'ungif', 'pijn', 'pijn']);
+  if (k === 'pijn' || !reiStemZeg(k)) reiZeg('pijn');
+}
 let reiHoopImg = null;
 let REI_DATA = null, reiBezig = false;
 const reiBank = {};
 function reiLaad(){
-  laadNodig('rei'); reiGeluidLaad();
+  laadNodig('rei'); reiGeluidLaad(); reiGloedLaad();
   if (REI_DATA || reiBezig) return;
   reiBezig = true; laadJsonOpen++;
   fetch(REI_ROOT + 'reinier.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
@@ -56693,6 +56716,57 @@ function reiLaad(){
     REI_DATA = m;
   }).catch(e => { reiBezig = false; meldFout('reiData', 'reinier: reinier.json niet geladen', e); })
     .finally(() => { laadJsonOpen--; });
+}
+// ---- de groene gloed op de bijl van Reinier 1 ----
+// De nieuwe bijl gloeit: een groene waas om het blad en twee groene scheuren die licht geven, per frame vooraf gebakken
+// (tools/rei_gloed.py, enemies/reinier/gloed/<frame>.webp: links de waas, rechts de scheuren, even groot als het frame).
+// De waas ademt een tikje, bij de inslag van de kap is er een groene flits in het stof en bij zijn dood dooft de gloed uit.
+// De sterkte kies je bij Play (Axe glow: On, 50%, Off, duoKeuze.gloed); in de sandbox de knop Axe glow in de rij van Reinier.
+const REI_GLOED = {
+  adem: 3.4, ademA: 0.25,      // de waas ademt: zo lang duurt een ademhaling, en zoveel zakt hij in
+  doodDuur: 1.5,               // zo snel dooft de gloed als hij sterft
+  flitsDuur: 0.4, flitsR: 260, flitsA: 0.6, flitsHoog: 30,   // de flits bij de inslag (straal en hoogte boven de grond in spritepixels)
+  sandbox: 1                   // de sterkte in de sandbox (de knop Axe glow)
+};
+let reiGloedSet = null;
+const reiGloedBank = {};
+function reiGloedLaad(){
+  if (reiGloedSet || reiGloedSterk() <= 0) return;   // uit gekozen: niets laden (de sandbox kan hem later aanzetten, zie de knop)
+  reiGloedSet = new Set(); laadJsonOpen++;                          // de laadpoort wacht op de lijst, zoals bij reinier.json
+  fetch(REI_ROOT + 'gloed/gloed.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
+    for (const n of m.frames){ reiGloedSet.add(n); reiGloedBank[n] = loadQuiet([REI_ROOT + 'gloed/' + n + '.webp']); }
+  }).catch(e => meldFout('reiGloed', 'reinier: gloed.json niet geladen', e))
+    .finally(() => { laadJsonOpen--; });
+}
+// de sterkte nu: 1, 0,5 of 0
+function reiGloedSterk(){
+  if (sandbox) return REI_GLOED.sandbox;
+  if ((pvp && pvp.rei) || levelList === REI_LEVELS) return Number(duoKeuze.gloed);   // Reinier speelt als solo Co-op (pvp.rei)
+  return 1;
+}
+// laat het keuzescherm de rij Axe glow zien: alleen bij Play van een level met Reinier 1
+function reiGloedKeuze(){
+  const L = reiKies && typeof levelList !== 'undefined' && levelList ? levelList[levelIdx] : null;
+  return !!(L && (L.spawns || []).some(sp => sp.k === 'reinier' && !sp.v2));
+}
+function reiGloedTeken(s, fr, g, alpha){
+  const k = reiGloedSterk() * (s.gloedLeven ?? 1) * alpha; if (k <= 0.01) return;
+  const gi = reiGloedBank[fr[0]]; if (!gi || !imgReady(gi)) return;
+  const w = gi.naturalWidth / 2, h = gi.naturalHeight;
+  const adem = 1 - REI_GLOED.ademA * (0.5 + 0.5 * Math.sin((s.adem || 0) * Math.PI * 2 / REI_GLOED.adem));
+  const a0 = ctx.globalAlpha;
+  ctx.globalAlpha = a0 * k * adem; ctx.drawImage(gi, 0, 0, w, h, fr[1] * g, fr[2] * g, fr[3] * g, fr[4] * g);   // de waas
+  ctx.globalAlpha = a0 * k;        ctx.drawImage(gi, w, 0, w, h, fr[1] * g, fr[2] * g, fr[3] * g, fr[4] * g);   // de scheuren
+  ctx.globalAlpha = a0;
+}
+// de flits bij de inslag: gewoon gemengd, zodat groen op een warme grond niet geel wordt
+function reiGloedFlits(s, bodyX, voeten, g){
+  if (!(s.gloedFlits > 0) || s.gloedFlitsX == null) return;
+  const k = reiGloedSterk() * (s.gloedFlits / REI_GLOED.flitsDuur); if (k <= 0.01) return;
+  const x = bodyX + (s.gloedFlitsX - s.x), y = voeten - REI_GLOED.flitsHoog * g, r = REI_GLOED.flitsR * g, a = REI_GLOED.flitsA * k;
+  const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(90,240,70,${a})`); gr.addColorStop(0.5, `rgba(50,220,60,${a * 0.4})`); gr.addColorStop(1, 'rgba(40,210,50,0)');
+  ctx.save(); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 function reiLaadLevel(lv){ const sp = ((lv && lv.spawns) || []).filter(s => s && s.kind === 'reinier'); if (sp.some(s => !s.v2)) reiLaad(); if (sp.some(s => s.v2)) rei2Laad(); }
 function reiScale(){ const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * REI.hShare) / (REI_DATA ? REI_DATA.fig : 389); }
@@ -56852,6 +56926,7 @@ function reiInslagFx(s, blad){
     s.kluiten.push({ wx: blad + (Math.random() - 0.5) * 20 * P, h: 4, vx: (Math.random() - 0.5) * 380, vh: 220 + Math.random() * 300,
                      r: 3.5 + Math.random() * 4.5, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 14, lig: 0, base });
   s.hangStof = 0.9; s.hangStofX = blad;                          // nog even stof dat uit de kuil walmt
+  if (!s.v2){ s.gloedFlits = REI_GLOED.flitsDuur; s.gloedFlitsX = blad; }   // de groene flits van de gloeiende bijl
   const H = REI.hoop;                                              // de hoop aarde waar het blad in zit; hij blijft liggen als de bijl los is
   s.hoop = { wx: s.x - s.face * H.x * reiScale(), t: 0, base, bult: 0 };
 }
@@ -57038,10 +57113,13 @@ function reiSpeerHud(s, lx, top, scale){
 }
 function updateReinier(s, dt, plats, cliff){
   if (achterMasker(s.x, s.base)) return;
+  reiStemStap(s, dt);
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
   if (s.inv > 0) s.inv = Math.max(0, s.inv - dt);
   if (s.zwaaiFx > 0) s.zwaaiFx = Math.max(0, s.zwaaiFx - dt);
   if (s.meng > 0) s.meng = Math.max(0, s.meng - dt);
+  if (s.gloedFlits > 0) s.gloedFlits = Math.max(0, s.gloedFlits - dt);
+  s.gloedLeven = s.st === 'dood' || s.st === 'weg' ? Math.max(0, (s.gloedLeven ?? 1) - dt / REI_GLOED.doodDuur) : 1;   // sterft hij, dan dooft de gloed
   s.adem = (s.adem || 0) + dt;
   reiFxStap(s, dt);
   if (s.st !== 'dood') reiSpeerStap(s, dt);
@@ -57134,6 +57212,7 @@ function updateReinier(s, dt, plats, cliff){
 }
 function updateReinieren(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
+  if (reiStemKlok > 0) reiStemKlok = Math.max(0, reiStemKlok - dt);
   for (let i = reinieren.length - 1; i >= 0; i--){
     if (reinieren[i].v2){ updateReinier2(reinieren[i], dt, plats, cliff); if (REI2_DATA && reinieren[i].st !== 'dood' && reinieren[i].st !== 'weg') rei2Blok(reinieren[i], rei2LijfX(reinieren[i])); }   // na zijn stap: Amir staat niet in hem
     else updateReinier(reinieren[i], dt, plats, cliff);
@@ -57142,7 +57221,7 @@ function updateReinieren(dt, plats, cliff){
 }
 // soort: 'steek' (speer), 'stok', 'worp' of 'zwaai' (de lage zwaai)
 function hitReinier(s, soort){
-  if (s.v2) return hitReinier2(s);                       // de 3/4-Reinier (rei2)
+  if (s.v2) return hitReinier2(s, soort);                       // de 3/4-Reinier (rei2)
   if (s.st === 'dood' || s.st === 'weg' || s.inv > 0) return false;
   const open = reiOpen(s);
   hits++; hitsEl.textContent = hits;
@@ -57161,7 +57240,7 @@ function hitReinier(s, soort){
   hitstop = Math.max(hitstop, rugWankel ? 0.09 : 0.06); shake = Math.max(shake, rugWankel ? 0.2 : 0.12);
   if (dubbel || rugWankel) critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
   if (s.hp <= 0){ s.st = 'dood'; s.dood = 0; s.flash = 0.15; reiZeg('dood'); reiBloed(s, true); reiSpeerUit(s, 'val'); vijandDood(false, s); return true; }
-  reiZeg('pijn');
+  reiStemRaak(s, soort);
   if (soort === 'worp' && REI.speer.aan && jav && jav.hit){   // de speer in zijn lijf (REI.speer)
     const achterKant = (playerX() > s.x ? 1 : -1) !== s.face;
     if (achterKant || Math.abs(playerX() - s.x) > REI.speer.dichtbij * reiP()){
@@ -57245,8 +57324,10 @@ function reiTeken(s, bodyX, voeten, g, alpha){   // g: schermpixels per spritepi
   const vr = reiVeeg(s);                                    // de snelle stukken: het vorige beeld vaag erachter, als een veeg
   if (vr){ const vi = reiBank[vr[0]]; if (vi && imgReady(vi)){ ctx.globalAlpha = alpha * 0.32; ctx.drawImage(vi, vr[1] * g, vr[2] * g, vr[3] * g, vr[4] * g); ctx.globalAlpha = alpha; } }
   ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, fr[1] * g, fr[2] * g, fr[3] * g, fr[4] * g);
+  reiGloedTeken(s, fr, g, 1);                                // de groene gloed op de bijl
   if (s.speerIn) reiSpeerTeken(s, fr, im, g);               // de speer in zijn lijf
   ctx.restore();
+  reiGloedFlits(s, bodyX, voeten, g);
   if (s.zwaaiFx > 0 && s.zwaaiX){                           // de draaizwaai: een vlak veegspoor op heuphoogte
     const k = s.zwaaiFx / 0.22, a = bodyX + (s.zwaaiX[0] - s.x), b = bodyX + (s.zwaaiX[1] - s.x), y = voeten + REI_DATA.draaiY * g, P = g * REI_DATA.K;
     ctx.save(); ctx.lineCap = 'round';
@@ -57598,6 +57679,7 @@ function rei2ZoneTeken(s, bodyX, voeten, scale){
 }
 // ---- het gedrag ----
 function updateReinier2(s, dt, plats, cliff){
+  reiStemStap(s, dt);
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
   if (s.schok > 0 && s.st !== 'dood') s.schok = Math.max(0, s.schok - dt);
   rei2ZweetStap(s, dt);
@@ -57739,7 +57821,7 @@ function rei2GrijpBeeld(s, gi){                                  // een nieuw be
   if (n === 59){ rei2Zeg('brul'); }
   if (n === REI2_LOS) rei2Loslaten(s);
 }
-function hitReinier2(s){
+function hitReinier2(s, soort){
   if (s.st === 'dood' || s.st === 'weg' || s.inv > 0) return false;
   hits++; hitsEl.textContent = hits;
   if (!rei2Raakbaar(s)){                                          // fris buiten zijn raam: hij vangt de slag op de steel
@@ -57766,7 +57848,7 @@ function hitReinier2(s){
     if (rei2Greep && rei2Greep.s === s && rei2Greep.fase === 'stap') rei2Greep = null;
     return true;
   }
-  reiZeg('pijn');
+  reiStemRaak(s, soort);
   return true;
 }
 // tekenen: Reinier, de vastzittende bijl in de grijp, en Amir in zijn greep (ervoor of erachter)
@@ -60857,7 +60939,8 @@ const duoKeuze = (() => {
            gkSchade: ['licht', 'middel', 'zwaar'].includes(k.gkSchade) ? k.gkSchade : 'licht',
            gkStof: ['nu', 'kam', 'kroon'].includes(k.gkStof) ? k.gkStof : 'kam',
            wapen: k.wapen === 'stok' ? 'stok' : 'speer',
-           greepZone: k.greepZone === 'uit' ? 'uit' : 'aan',   // Reinier: Test 2, de zone van de greep met een timer (greepZoneKeuze)
+           greepZone: k.greepZone === 'uit' ? 'uit' : 'aan',
+           gloed: ['1', '0.5', '0'].includes(k.gloed) ? k.gloed : '1',   // Reinier 1: de groene gloed op zijn bijl (REI_GLOED)   // Reinier: Test 2, de zone van de greep met een timer (greepZoneKeuze)
            zwaar: ['easy', 'normal', 'hard'].includes(k.zwaar) ? k.zwaar : 'normal',   // The Clay City: de moeilijkheid (KLEI)
            // het aanvalsticket (ticketKeuze, Test 96): aan of uit, per kant (0 is onbeperkt), de pauze, de wachttijd-regel,
            // de scheiding (scheidMobs) en het ruitje boven wie een ticket heeft
@@ -60912,6 +60995,7 @@ function duoKeuzeBouw(){
   rij('dkonst', [['leven', 'Lives'], ['onst', 'Invulnerable']], 'onst');
   rij('dkwapen', [['speer', 'Mkuki (spear)'], ['stok', 'Bhubesi (sticks)']], 'wapen');
   rij('dkgreep', [['aan', 'On'], ['uit', 'Off']], 'greepZone');
+  rij('dkgloed', [['1', 'On'], ['0.5', '50%'], ['0', 'Off']], 'gloed');
   rij('dkzwaar', KLEI.standen.map(w => [w, KLEI.naam[w]]), 'zwaar');
   rij('dkgkbereik', [['kort', 'Short'], ['middel', 'Medium'], ['lang', 'Long']], 'gkBereik');
   rij('dkgkschade', [['licht', '0.5 (base)'], ['middel', '1'], ['zwaar', '1.5']], 'gkSchade');
@@ -60927,7 +61011,7 @@ function duoKeuzeBouw(){
   toon('dksalvo', duoKeuzeDuo()); toon('dkniveau', duoKeuzeDuo()); toon('dkzweep', !!(level && level.zweepKeuze));
   toon('dkcombo', !!(level && level.comboKeuze)); toon('dkmik', !!(level && level.mikKeuze));
   toon('dkmurconst', !!(level && level.murcKeuze)); toon('dkmurchy', !!(level && level.murcKeuze));
-  toon('dkstokcounter', !!(level && level.stokKeuze)); toon('dkonst', !!(level && level.onstKeuze) || reiKies); toon('dkwapen', wapenKeuzeAan() || reiKies); toon('dkgreep', rei2ZoneKeuze()); toon('dkzwaar', levelList === KLEI_LEVELS);
+  toon('dkstokcounter', !!(level && level.stokKeuze)); toon('dkonst', !!(level && level.onstKeuze) || reiKies); toon('dkwapen', wapenKeuzeAan() || reiKies); toon('dkgreep', rei2ZoneKeuze()); toon('dkgloed', reiGloedKeuze()); toon('dkzwaar', levelList === KLEI_LEVELS);
   toon('dkgkbereik', !!(level && level.gkKeuze)); toon('dkgkschade', !!(level && level.gkKeuze)); toon('dkgkstof', !!(level && level.gkKeuze));
   for (const id of ['dktkaan', 'dktkper', 'dktkpauze', 'dktkgratis', 'dktkscheid', 'dktktoon']) toon(id, ticketKeuzeNu());
   const broek = !!(level && level.broekKeuze);
@@ -60948,6 +61032,7 @@ function duoKeuzeStand(){
   for (const b of duoKeuzeEl.querySelectorAll('#dkonst button')) b.classList.toggle('on', b.dataset.w === duoKeuze.onst);
   for (const b of duoKeuzeEl.querySelectorAll('#dkwapen button')) b.classList.toggle('on', b.dataset.w === duoKeuze.wapen);
   for (const b of duoKeuzeEl.querySelectorAll('#dkgreep button')) b.classList.toggle('on', b.dataset.w === duoKeuze.greepZone);
+  for (const b of duoKeuzeEl.querySelectorAll('#dkgloed button')) b.classList.toggle('on', b.dataset.w === duoKeuze.gloed);
   for (const b of duoKeuzeEl.querySelectorAll('#dkzwaar button')) b.classList.toggle('on', b.dataset.w === duoKeuze.zwaar);
   for (const b of duoKeuzeEl.querySelectorAll('#dkgkbereik button')) b.classList.toggle('on', b.dataset.w === duoKeuze.gkBereik);
   for (const b of duoKeuzeEl.querySelectorAll('#dkgkschade button')) b.classList.toggle('on', b.dataset.w === duoKeuze.gkSchade);
@@ -75715,6 +75800,11 @@ const sbReiDazedBtn = document.getElementById('sbreidazed');   // Dazed aan of u
 sbReiDazedBtn.onclick = () => { DAZED.aan = !DAZED.aan; sbReiDazedBtn.textContent = 'Dazed: ' + (DAZED.aan ? 'on' : 'off'); sbReiDazedBtn.classList.toggle('on', DAZED.aan); cv.focus(); };
 sbReiGokBtn.onclick = () => { REI.gok.aan = !REI.gok.aan; sbReiGokBtn.textContent = 'Gamble: ' + (REI.gok.aan ? 'on' : 'off'); sbReiGokBtn.classList.toggle('on', REI.gok.aan); cv.focus(); };
 const sbReiVloeiBtn = document.getElementById('sbreivloei');   // vloeiend aan of uit (REI.vloeiend), om het oude en het nieuwe te vergelijken
+const sbReiGloedBtn = document.getElementById('sbreigloed');   // de groene gloed op de bijl: aan, 50% of uit (REI_GLOED.sandbox)
+sbReiGloedBtn.onclick = () => {
+  REI_GLOED.sandbox = REI_GLOED.sandbox === 1 ? 0.5 : REI_GLOED.sandbox === 0.5 ? 0 : 1; reiGloedLaad();
+  sbReiGloedBtn.textContent = 'Axe glow: ' + (REI_GLOED.sandbox === 1 ? 'on' : REI_GLOED.sandbox ? '50%' : 'off'); sbReiGloedBtn.classList.toggle('on', REI_GLOED.sandbox > 0); cv.focus();
+};
 sbReiVloeiBtn.onclick = () => { REI.vloeiend = !REI.vloeiend; sbReiVloeiBtn.textContent = 'Smooth: ' + (REI.vloeiend ? 'on' : 'off'); sbReiVloeiBtn.classList.toggle('on', REI.vloeiend); cv.focus(); };
 const sbZwmVrijBtn = document.getElementById('sbzwmvrij');
 function sbZwmLabel(){ sbZwmVrijBtn.textContent = sbZwmVrij ? 'AI aan' : 'AI uit'; sbZwmVrijBtn.classList.toggle('on', sbZwmVrij); }

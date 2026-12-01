@@ -1725,3 +1725,5 @@ music/                     bg.mp3 (het oude thema), darkafrica.mp3 (de basismuzi
 ```
 
 De `*_magenta.png` en `*_sheet.png` bestanden die nog in de mappen staan zijn bronmateriaal; het spel gebruikt de losse frames (behalve bij de vegetatie, die juist van de sheets komt).
+
+In het **Test Lab**, onder **Elite tests**, vecht je tegen **Reinier**, de bijlveteraan. Zijn nieuwe bijl gloeit groen: een waas om het blad en twee scheuren die licht geven, met een groene flits als hij de bijl in de grond slaat, en bij zijn dood dooft de gloed uit. Bij **Play** kies je bij **Axe glow** of de gloed aan staat, op 50% of uit; in de sandbox doet de knop **Axe glow** in de rij van Reinier hetzelfde.
