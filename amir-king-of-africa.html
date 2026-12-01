@@ -56681,7 +56681,10 @@ function reiGeluidLaad(){
                 // zijn Reinier-stem (ElevenLabs, 01-12-2026): de aankondiging met de dreun, de roep met de speer in zijn lijf en de schreeuwen
                 war: banStemmen('sounds/rei_war.mp3', 1), dreun: banStemmen('sounds/rei_dreun.mp3', 1),
                 comezen1: banStemmen('sounds/rei_comezen1.mp3', 1), comezen2: banStemmen('sounds/rei_comezen2.mp3', 1),
-                speerhier: banStemmen('sounds/rei_speerhier.mp3', 1), kelb: banStemmen('sounds/rei_kelb.mp3', 1), ungif: banStemmen('sounds/rei_ungif.mp3', 1) };
+                speerhier: banStemmen('sounds/rei_speerhier.mp3', 1), kelb: banStemmen('sounds/rei_kelb.mp3', 1), ungif: banStemmen('sounds/rei_ungif.mp3', 1),
+                // als hij Amir raakt: soms "Like ze ozzers", soms heel zacht de echo van een oud slagveld eronder
+                ozzers: banStemmen('sounds/rei_ozzers.mp3', 1), echo1: banStemmen('sounds/rei_echo1.mp3', 1),
+                echo2: banStemmen('sounds/rei_echo2.mp3', 1), echo3: banStemmen('sounds/rei_echo3.mp3', 1) };
 }
 function reiZeg(k){ if (reiGeluid && reiGeluid[k]) banStemSpeel(reiGeluid[k], REI.vol[k] != null ? REI.vol[k] : 1); }
 // zijn stem (Tom, 01-12-2026): een keer "I brought war" met de dreun en een lichte schok als hij net buiten beeld komt,
@@ -56700,6 +56703,18 @@ function reiStemRaak(s, soort){
   if (soort === 'worp'){ if (reiStemZeg(reiTrek(s, 'speerZak', () => ['comezen1', 'comezen2', 'speerhier']))) return; }
   const k = reiTrek(s, 'pijnZak', () => ['kelb', 'ungif', 'pijn', 'pijn']);
   if (k === 'pijn' || !reiStemZeg(k)) reiZeg('pijn');
+}
+// Raakt hij Amir (Tom, 01-12-2026): altijd de klap, 1 op 3 "Like ze ozzers" (als hij niet net iets zei) en 1 op 4
+// heel zacht de echo van een slagveld eronder, alsof de bijl zich de anderen herinnert. Allebei uit een knikkerzak.
+const REI_RAAK = { kreet: [1, 3], echo: [1, 4], echoVol: 0.18 };
+function reiZak(n, uit){ return () => Array.from({ length: uit }, (_, i) => i < n); }
+function reiRaakAmir(s){
+  reiZeg('raak');
+  if (reiTrek(s, 'kreetZak', reiZak(...REI_RAAK.kreet))) reiStemZeg('ozzers');
+  if (reiTrek(s, 'echoZak', reiZak(...REI_RAAK.echo)) && reiGeluid){
+    const k = reiTrek(s, 'echoSoort', () => ['echo1', 'echo2', 'echo3']);
+    if (reiGeluid[k]) banStemSpeel(reiGeluid[k], REI_RAAK.echoVol);
+  }
 }
 let reiHoopImg = null;
 let REI_DATA = null, reiBezig = false;
@@ -56892,7 +56907,7 @@ function reiKapRaak(s){
   const lo = Math.min(blad - 30 * P, bij), hi = Math.max(blad + 30 * P, bij);
   reiInslagFx(s, blad);
   if (REI.rug.aan && rol && px > lo - 40 * P && px < hi + 40 * P) s.kwijt = REI.rug.kwijt.kap;   // je rolt door zijn kap: hij is je even kwijt
-  if (px > lo && px < hi && reiAmirHoog(s) < REI.kapHoog * P){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px, REI.kapSchade); if (invuln > v0){ reiZeg('raak'); dazedStart(s.x < px); } }   // ver terug en op een knie (DAZED)
+  if (px > lo && px < hi && reiAmirHoog(s) < REI.kapHoog * P){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px, REI.kapSchade); if (invuln > v0){ reiRaakAmir(s); dazedStart(s.x < px); } }   // ver terug en op een knie (DAZED)
 }
 function reiZwaaiRaak(s, achter){
   // achter: het tweede raakmoment van de volle draai (draai360), de bijl zwaait achter hem langs: gespiegeld om zijn lijf
@@ -56904,7 +56919,7 @@ function reiZwaaiRaak(s, achter){
   s.zwaaiFx = 0.22; s.zwaaiX = [bij, blad]; shake = Math.max(shake, 0.14);
   for (let i = 0; i < 7; i++) stofWolk(bij + (blad - bij) * Math.random(), 4, s.base || 0, -f * (80 + Math.random() * 160), 20 + Math.random() * 16, 0.6, 0.55);
   if (REI.rug.aan && rol && px > lo - 40 * P && px < hi + 40 * P) s.kwijt = REI.rug.kwijt.zwaai;   // je rolt door zijn zwaai: hij is je even kwijt
-  if (px > lo && px < hi && reiAmirHoog(s) < REI.zwaaiHoog * P){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px); if (invuln > v0) reiZeg('raak'); }
+  if (px > lo && px < hi && reiAmirHoog(s) < REI.zwaaiHoog * P){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px); if (invuln > v0) reiRaakAmir(s); }
 }
 // de bijl slaat in de grond: een zware klap, een stofwolk die opspat en blijft hangen, gruis en kluiten
 function reiInslagFx(s, blad){
@@ -57471,7 +57486,7 @@ function rei2KapRaak(s){
   const lo = Math.min(blad, bij, s.x) - 60 * rei2S(), hi = Math.max(blad, bij, s.x) + 60 * rei2S();
   reiInslagFx(s, blad);
   if (s.hoop) s.hoop.wx = blad;
-  if (px > lo && px < hi && ph - (s.base || 0) < REI2.kapHoog){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px, REI2.kapSchade); if (invuln > v0) reiZeg('raak'); }
+  if (px > lo && px < hi && ph - (s.base || 0) < REI2.kapHoog){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px, REI2.kapSchade); if (invuln > v0) reiRaakAmir(s); }
 }
 // ---- Amir in de greep ----
 let rei2Greep = null;          // { s, fase: 'stap' | 'hang' | 'vlucht' | 'lig' | 'op', t, x0, ... }
