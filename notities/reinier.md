@@ -121,7 +121,9 @@ Canvas 300x460 (u30 plus 40 erboven en 30 rechts, de bijl komt hoger). Hoe en de
   getallen in `REI` zijn proefpixels (`reiP`), de json-waarden spritepixels (`reiScale`).
 - Sets: `idle` (de vechtidle), `run` (q0 tot q19, met `runTicks`), `loop`, `stop`, `feint`, `uit` (uitvalskap met lostrekken), `draai` (0 tot 23 de aanloop, 24 tot 58 de volledige
   zwaai en het terugdraaien), `hit`, `dood`. Root motion zit in de sprites; na een aanval schuift het anker (`uitDisp`,
-  `draaiDisp`) en kiest hij de klaarstand van die clip (`uitR`, `draaiR`).
+  `draaiDisp`) en kiest hij de klaarstand van die clip (`uitR`, `draaiR`). In de json staan `uitR` en `draaiR` nog op het anker
+  van voor de aanval; `reiLaad` trekt er `uitDisp` en `draaiDisp` van af, anders sprong hij na de draaizwaai een halve
+  lijfbreedte naar voren en bij de volgende clip terug (01-12-2026).
 - Het ontwerp en hoe de clips gemaakt zijn: het projectdocument `bijlveteraan_ontwerp.md`.
 
 ## Eén maat (29-11-2026)

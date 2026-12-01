@@ -57991,6 +57991,10 @@ function reiLaad(){
     for (const k of ['run', 'loop', 'stop', 'feint', 'uit', 'ruk', 'draai', 'draai360', 'hit', 'dood', 'idle']){ const L = m[k]; if (!L) continue; for (const i in L) naam.add(L[i][0]); }
     for (const n of naam) reiBank[n] = loadQuiet([REI_ROOT + n + '.webp']);
     reiHoopImg = loadQuiet([REI_ROOT + 'hoop.png']);
+    // de klaarstanden staan in de json nog op het anker van voor de aanval, maar na de aanval schuift het anker met
+    // uitDisp of draaiDisp op (updateReinier): zonder deze correctie sprong hij na de draaizwaai een halve lijfbreedte
+    // naar voren en bij de volgende clip weer terug (bij uitR viel het niet op, daar speelt de idle, i0 staat al goed)
+    for (const [k, d] of [['uitR', m.uitDisp], ['draaiR', m.draaiDisp]]) if (m[k] && d) m[k] = [m[k][0], m[k][1] - d, ...m[k].slice(2)];
     REI_DATA = m;
   }).catch(e => { reiBezig = false; meldFout('reiData', 'reinier: reinier.json niet geladen', e); })
     .finally(() => { laadJsonOpen--; });
