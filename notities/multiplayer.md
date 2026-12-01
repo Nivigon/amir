@@ -632,7 +632,7 @@ soort die zo begint: `mpStandaard`).
 - **Wanneer.** Vanaf ronde `vanaf` (6), uit een knikkerzak van `knikkers` (2) met `raak` (1) per potje (`pvp.coop.reiZak`,
   regel 16), hooguit een per ronde, en nooit twee tegelijk (opdrachtgever, 01-12-2026), hoeveel spawns er ook in de ronde
   passen: leeft er nog een (`mpcReiLeeft`), dan trekt `mpcRonde` er geen, en `mpcSpawn` weigert er een tweede als grendel. Hij neemt de plek van `telt` (5) gewone spawns in (`mpcRonde`), op een willekeurige plek
-  in de ronde. Alleen Reinier aan telt niet voor Start (`mpKnoppen`). Hij komt uit een benedendeur of van de mensenkant
+  in de ronde. Hij kiest zijn doel met de aggro, en zijn draaizwaai ontwapent (stap 5 en 7 in `notities/reinier.md`). Alleen Reinier aan telt niet voor Start (`mpKnoppen`). Hij komt uit een benedendeur of van de mensenkant
   (niet in `STAD_DEUR.bovenSoorten`) en loopt op zijn doel af (`st: 'loop'` met `nader`); pas als hij je ziet (binnen
   `REI.zicht`, zo'n 1800 px) rent hij. In Ishmul loopt hij zo een paar seconden, van de verste kant hooguit een halve minuut.
 - **Co-op.** De lijst `reinieren` in `MPC_LIJSTEN`, `updateReinieren` door `mpcUpdate`, `hitReinier` door `mpcHitDoor`,
