@@ -170,7 +170,7 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
    `gok.na` 0,12, 0,3 of 0,75 s na de klap, dan een kap met een korte tell (inslag zo'n 0,45 s later). Een tweede klap telt
    mee maar stelt het niet uit, en valt hij in die tell, dan slaat hij meteen (zoals al gold). Ben je verder weg dan
    `aanvalAf` maal `gok.af`, dan kapt hij niet in het niets maar gaat hij je achterna. De oude `wankelKoel` geldt alleen
-   met Gamble uit. Per speler komt met Co-op (Reinier zit nog niet in Multiplayer).
+   met Gamble uit. Per speler komt met Co-op. Reinier zit sinds 01-12-2026 als optie in Co-op Survival (zie "Reinier in Survival" in `notities/multiplayer.md`).
    **Gat dicht (01-12-2026):** de terugkap raakte alleen de strook van zo'n 95 proefpixels voor hem tot voorbij het blad
    (`reiKapRaak`, `bij` lag bij `body[0] + uitDisp`). Wie tegen hem aan stond kon eindeloos blijven slaan: elke kap van de
    gok ging over hem heen. Nu loopt de strook vanaf `lijfHalf` achter zijn anker tot het blad, dus dichtbij blijven staan

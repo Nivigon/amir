@@ -30,6 +30,7 @@
 //                                        startbudget, kopen, Ready, de ronde; de aankopen mee naar ronde 2 met goud erbij;
 //                                        het stof verblindt de ander zonder schade, de grondklap van de ander raakt
 //   node tools/mptest.js --teamhud --stokken host  de portretjes van de teamgenoten linksboven: levens, dood en hun items
+//   node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang   de speer in Reinier van een gast
 //   node tools/mptest.js --zilverhart --stokken host   Silver Pride: de gast valt, de host legt het hart neer, de gast komt eruit
 //   node tools/mptest.js --shove --spelers 2 --soorten bandiet   de shove van een gast: hij speelt hem zelf, de host duwt de
 //                                        bandiet terug, en de anderen zien de shove-frames (ook andersom, de host duwt)
@@ -346,6 +347,57 @@ async function shoveProef(R){
   await duw('gast', G, H);
   await wacht(2500);
   await duw('host', H, G);
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --reinier: de speer in het lijf van Reinier in Co-op (reiSpeerVast met van, reiVast, reiTrek, reiUit). De gast gooit in
+// zijn rug: de speer zit erin en is van de gast, de host kan hem er niet uit trekken, de gast wel (E), en hij landt in zijn
+// hand. Dan nog een keer, en Reinier sterft: de speer valt bij de gast op de grond. Plus: een verse Reinier loopt (nader).
+// node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang
+async function reiProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  const vers = await H.page.evaluate(() => { for (const l of [snakes, scorps, fosforSlangen]) l.length = 0; mpcSpawn({ k: 'reinier', hard: false });
+    const s = reinieren[reinieren.length - 1]; return s ? s.st + (s.nader ? ' nader' : '') + ' n=' + reinieren.length + ' gap=' + Math.round(Math.abs(world - s.x)) : 'geen'; });
+  meld(/^loop nader/.test(vers), 'een verse Reinier loopt op je af (' + vers + ')');
+  const id = await H.page.evaluate(() => reinieren[reinieren.length - 1].mpId);
+  meld(await tot(G.page, id => reinieren.some(s => s.mpId === id), id, 5000), 'de gast heeft Reinier in zijn lijst');
+  await H.page.evaluate(id => { for (let i = reinieren.length - 1; i >= 0; i--) if (reinieren[i].mpId !== id) reinieren.splice(i, 1);
+    const s = reinieren.find(s => s.mpId === id); Object.assign(s, { x: -2000, base: 0, face: 1, vrij: true, st: 'klaar', t: 0, nader: false }); }, id);
+  await H.page.evaluate(() => { world = -3200; ph = 0; });   // de host ver weg, zodat hij niet zijn doel is
+  await G.page.evaluate(() => { world = -2120; ph = 0; facing = 1; spear = false; spearFound = false; rugSperen.length = 0; });
+  await wacht(900);
+  await G.page.evaluate(id => { const s = reinieren.find(s => s.mpId === id); hitReinier(s, 'worp', false); }, id);
+  meld(await tot(H.page, id => { const s = reinieren.find(s => s.mpId === id); return s && s.speerIn && s.speerIn.van > 0 && s.speerIn.achter; }, id, 3000), 'bij de host zit de speer van de gast in zijn rug');
+  meld(await tot(G.page, id => reiMijn.has(id), id, 3000), 'de gast weet dat zijn speer erin zit (reiVast)');
+  meld(await tot(G.page, id => { const s = reinieren.find(s => s.mpId === id); return s && s.speerIn; }, id, 3000), 'de gast ziet de speer in hem');
+  // iedereen ziet hem (getekend door reiSpeerTeken), ook wie er niets mee kan: de host en een tweede gast
+  for (const r of R){
+    await r.page.evaluate(() => { window.__reiSp = 0; if (!window.__reiSpO){ window.__reiSpO = reiSpeerTeken; reiSpeerTeken = function(){ window.__reiSp++; return window.__reiSpO.apply(this, arguments); }; } });
+    if (r !== G) await r.page.evaluate(x => { world = x - 300; ph = 0; }, -2000);   // in beeld
+  }
+  for (const r of R) meld(await tot(r.page, () => window.__reiSp > 0, null, 3000), r.wie + ' tekent de speer van de gast in Reinier');
+  const hp1 = await H.page.evaluate(id => reinieren.find(s => s.mpId === id).hp, id);
+  await wacht(4000);                                  // de woede (raz) is voorbij
+  // razend draaide hij zich om naar de gast (zoals solo): ga weer achter hem staan, de host ook, maar het is niet zijn speer
+  const achter = await H.page.evaluate(id => { const s = reinieren.find(s => s.mpId === id); return Math.round(s.x - s.face * 100); }, id);
+  await H.page.evaluate(x => { world = x + 20; }, achter);
+  await G.page.evaluate(x => { world = x; }, achter);
+  await wacht(600);
+  meld(await H.page.evaluate(id => !reiTrekKan(reinieren.find(s => s.mpId === id)), id), 'de host kan de speer van de gast er niet uit trekken');
+  meld(await G.page.evaluate(id => reiTrekKan(reinieren.find(s => s.mpId === id)), id), 'de gast kan hem eruit trekken (E)');
+  await G.page.evaluate(() => reiSpeerTrek());
+  meld(await tot(G.page, () => spearFound && spear && !reiMijn.size, null, 3000), 'de speer is terug in de hand van de gast (reiUit)');
+  meld(await tot(H.page, ([id, hp]) => { const s = reinieren.find(s => s.mpId === id); return s && !s.speerIn && s.hp <= hp - 2; }, [id, hp1], 3000), 'bij de host is de speer eruit en kost het hem twee levens');
+  await H.page.evaluate(() => { world = -3200; });
+  await wacht(2500);
+  const los0 = await G.page.evaluate(() => losseSperen.length);
+  await G.page.evaluate(id => { spear = false; spearFound = false; const s = reinieren.find(s => s.mpId === id); hitReinier(s, 'worp', false); }, id);
+  meld(await tot(H.page, id => { const s = reinieren.find(s => s.mpId === id); return s && s.speerIn; }, id, 3000), 'een tweede worp: weer vast');
+  await H.page.evaluate(id => { const s = reinieren.find(s => s.mpId === id); s.hp = 1; s.inv = 0; }, id);
+  await wacht(500);
+  await G.page.evaluate(id => { const s = reinieren.find(s => s.mpId === id); hitReinier(s, 'steek'); }, id);
+  meld(await tot(H.page, id => { const s = reinieren.find(s => s.mpId === id); return !s || s.st === 'dood'; }, id, 3000), 'Reinier sterft');
+  meld(await tot(G.page, n => losseSperen.length > n && !reiMijn.size, los0, 3000), 'zijn speer valt bij de gast op de grond');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --sperenzien: de gast draagt een Pathfinder in de hand, een Shield Piercer en Ardhi's Reach op de rug, met gif; de host
@@ -1505,6 +1557,7 @@ async function elk(H, G){
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--neer')){ await neerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--reinier')){ await reiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--zilverhart')){ await zhProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ep')){ await epProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--elk')){ await elk(H, G); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
