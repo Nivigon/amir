@@ -230,6 +230,29 @@ Sahel-accent, in Voice Design). Tot die er is staan de roep en de kreet als teks
 Hoe we verder werken: elke volgende stap in een eigen chat (regel 10), die leest dit plan, bouwt een stap met een
 sandboxknop om te vergelijken, en zet hier bij die stap **Gebouwd** met de getallen en namen.
 
+## De groene bijl (01-12-2026)
+
+De nieuwe bijl (met een blad, het bot en de groene lappen) gloeit: een groene waas om het blad en twee groene scheuren
+die licht geven, de lange barst schuin door het midden naar het bot en de grootste langs de bovenkant. Uitgezocht in een
+proef met Tom (de artifact "De groene bijl"): in rust bijna stil, geen sintels of slierten, geen gloed die oplicht in de tell.
+Zijn keuze: waas 6, twee scheuren, licht van de scheuren 0,60, de flits bij de inslag en uitdoven bij de dood.
+
+- **Gebakken per frame** (`tools/rei_gloed.py`): de bijl staat in elk frame als een vast plaatje (op 0,303 van de bron),
+  alleen gedraaid en verschoven. Het script zoekt per frame waar (SIFT op `gloed/bron/bijl.png`; lukt dat niet met draaien
+  en schalen, dan een vrije vervorming, voor de draai met zijn rug naar de camera) en legt daar het blad (`blad.png`) en de
+  scheuren (`scheur.png`) op. Alleen waar het frame de bijl ook echt laat zien telt het mee, dus een hand of zijn lijf
+  voor de bijl dekt de gloed af. Uit: `enemies/reinier/gloed/<frame>.webp`, links de waas (zonder de bijl zelf), rechts de
+  scheuren met hun licht, en `gloed.json` met de frames die er een hebben. 326 van de 333; zonder: d19, v7 tot v9 en v14
+  tot v16 (de bijl achter zijn lijf). Na een nieuwe export van Reinier opnieuw draaien, met `--blad map` een contactblad.
+- **Tekenen** (`REI_GLOED`, `reiGloedTeken`, in `reiTeken` direct na het frame): beide helften op de rechthoek van het
+  frame. De waas ademt een tikje (`adem`, `ademA`), de scheuren niet. Bij de inslag van de kap een groene flits in het stof
+  (`reiGloedFlits`, `s.gloedFlits` uit `reiInslagFx`), gewoon gemengd zodat groen op een warme grond niet geel wordt. Sterft
+  hij, dan dooft de gloed in `doodDuur` (1,5 s, `s.gloedLeven`). Niet in de veeg en het overvloeien.
+- **De keuze** (`reiGloedSterk`): bij Play van een level met Reinier 1 de rij **Axe glow** (On, 50%, Off, `duoKeuze.gloed`,
+  `reiGloedKeuze`); 50% is alles op halve sterkte, Off laadt de plaatjes niet eens (`reiGloedLaad`). In de sandbox de knop
+  **Axe glow** in de rij van Reinier (`REI_GLOED.sandbox`). Overal anders staat hij aan. Reinier v2 heeft een andere bijl en
+  geen gloed.
+
 ## Nog niet
 
 - Geen Co-op/Multiplayer, geen sneak, gif, stofsweep of shove-reactie, geen eigen stem (hij leent de bandiet).
