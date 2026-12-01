@@ -479,11 +479,19 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   Dan ontwaakt hij (`kovuWakker`, `KOVU.na` s naloop tegen geflakker): de doffe klap `sounds/bijl_grond.mp3` (geen freeze,
   lastig in Co-op), een groene ring aan zijn voeten en de groene gloed (in het gloedblok van de woede, `kovuGloed`) die
   met `KOVU.af` per seconde wegebt.
-- Vijanden in die cirkel `KOVU.traag` (15%) trager: hun hele update krijgt een kleinere dt (`kovuTraagK`, nu bandieten
-  en schildbandieten). Hun projectielen niet.
+- Vijanden in die cirkel `KOVU.traag` (15%) trager: hun hele update krijgt een kleinere dt (`kovuTraagK`), dus lopen,
+  uithalen en slaan. Sinds 01-12-2026 alle vijanden: bandiet, schildbandiet, slangen, fosforslang, schorpioen, hyena, kooiman,
+  kruisboogbandiet, zweepman en Reinier (v1 en v2); niet de bazen en niet het goudaapje (dat loopt op `bavKlok`). Hun
+  projectielen ook, als de schutter zelf in de cirkel staat: het gif (`venom`), de bout (`krbPijlen`) en de dolk (`banDolken`)
+  onthouden van wie ze zijn (`van`) en vliegen met `kovuTraagK(van)`. Een schutter buiten de cirkel schiet gewoon.
 - Hij krijgt `KOVU.taai` (80%) van de schade (`hurtPlayer`).
 - 1 op 4 treffers (knikkerzak `kovuZak`, `KOVU.zak`) is een speciale treffer: `KOVU.extra` (1,5) keer de stokschade, een
-  groene flits op de vijand (`kovuTeken`, `kovuFlitsen`) en `sounds/bijl_raak.mp3`. Nu alleen op bandieten (`stokSchade`).
+  groene flits op de vijand (`kovuTeken`, `kovuFlitsen`) en `sounds/bijl_raak.mp3`. Sinds 01-12-2026 op elke vijand: de bandiet
+  via `stokSchade`, de rest via `kovuStokK` (de factor, alleen met de stokken) en `kovuStokExtra` (wat er bij een treffer van een
+  heel leven bij komt) in hitKooiman, hitKruisboog, hitZweepman (fase 1 met de vloer van 1, fase 2 in `zwmF2Hit`), hitReinier,
+  hitReinier2, hitHyena, `enemyTakeHit` (slangen, schorpioenen) en `fosforRaak`; bij de schildbandiet slaat hij een stand extra
+  van het schild. Wie een leven heeft, is toch al in een klap dood: daar zie je alleen de flits. Let op in Co-op: de treffer van
+  een gast speelt de host na, met de Kovu-stand van de host (nog niet bruikbaar, Kovu komt in Co-op pas via Duka).
 - Het beeld: een gemengd paar, Kovu in de voorste vuist (`stok_variant.py --alleen voor` volgt de vuist over de frames,
   want de volgorde in `stokhoeken.json` ligt niet vast) en de andere stok in de andere (`tools/stok_kovu_mix.py`). De kop
   is op verzoek gespiegeld (blad en slagtand aan de andere kant dan op de Grok-plaat). Er is nog geen idle op de
@@ -503,4 +511,10 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   stok een zwarte Hardwood, en slag_06, stapslag_21/27 en slag2 20/21 hebben paarse of roze vlekjes.
 - Test 104 (reeks Sticks): kies de stok naast Kovu, zes levens (`levens`), een bandietgolf om en om links en rechts.
   Sandboxknop Kovu (naast de gewone stok). Proefrit: `node tools/kovu_test.js [map]`.
+- De stokken in de inventory en het venster (01-12-2026, sectie "de stokken in de inventory, en het venster van Kovu"): met
+  de stokken staat bovenin de inventory een rij met de stokken in je handen (`invSperenLijst` geeft `stokInfoLijst`), met Kovu
+  twee vakken (Front hand: Kovu, Other hand: de stok ernaast), anders een. Aanwijzen of klikken toont naam, sfeerzin en wat hij
+  doet (`STOK_INFO`, `stokInfoToon`; de teksten van de winkelstokken uit `MPC_WINKEL`). Komt Kovu voor het eerst in je hand
+  (`kovuStap`), dan opent `kovuUitleg`: de naam, het plaatje (`items/buit/kovu.png`), de sfeerzin, What it does en How it works
+  (`kovuWerkt`, uit de getallen van `KOVU`); een keer per sessie, alleen pauzeert het spel. Sandboxknop Kovu: explain.
 

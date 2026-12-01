@@ -1086,6 +1086,20 @@
   #invuitleg{font-size:14px;color:rgba(242,232,213,.8)}
   #invsfeer{text-align:center;max-width:320px}
   #invgebruik.weg,#invslott.weg,#invprio.weg{display:none}
+  /* de stokken in de inventory (STOK_INFO) */
+  .invspeer.stok{height:78px}
+  .invspeer.stok img{max-height:44px;width:auto;max-width:130px}
+  /* het venster van Kovu als hij voor het eerst in je hand komt (kovuUitleg) */
+  #kovuui{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,12,6,.62);z-index:7}
+  #kovuui.on{display:flex}
+  #kovuui .invdoos{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 30px;border-radius:14px;max-width:min(560px,92vw);
+    background:rgba(52,34,20,.97);border:2px solid #5fbf6a;box-shadow:0 0 34px rgba(90,230,110,.28),0 10px 40px rgba(0,0,0,.5);text-align:center}
+  #kovuui strong{font-size:26px;font-weight:800}
+  #kovuui img{width:min(420px,80vw);height:auto;filter:drop-shadow(0 0 10px rgba(110,255,120,.45))}
+  #kovuui i{font-size:14px;color:rgba(242,232,213,.9)}
+  #kovuui small{font-size:12px;font-style:italic;color:#d9b77a;margin-top:-6px}
+  #kovuui h4{margin:6px 0 0;font-size:14px;color:#8fe39a;letter-spacing:.04em;text-transform:uppercase}
+  #kovuui p{margin:0;font-size:14px;line-height:1.4;color:rgba(242,232,213,.85);max-width:470px}
   /* het buitvenster van de baaskist (BUIT): bovenin, het spel loopt door */
   #kistui{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:none;z-index:6;max-width:92vw}
   #kistui.on{display:block}
@@ -2358,6 +2372,7 @@
         <button id="sbardhi">Ardhi: uit</button>
         <button id="sbardhibloom">Ardhi's Bloom: uit</button>
         <button id="sbkovu">Kovu: uit</button>
+        <button id="sbkovuuitleg" title="Show the window that explains Kovu, as when it first comes into your hand">Kovu: explain</button>
         <span class="hint">I opent de inventory. Een gifspeer vergiftigt de volgende 10 treffers: mensen en hyena's verliezen elke 3 s een leven, een baas eenmalig een half. Zet de health-balk aan om het te zien aflopen. In de sandbox is de winkel gratis</span>
       </div>
       <div class="row">
@@ -24567,10 +24582,12 @@ function stokDoor(){ return atkStok === 'draaislag' || (!!atkStok && straalBurst
 // Het ontwerp staat in het project (claude/reinier_drop_bijl.md). Je draagt een Kovu naast je andere stok: wat die doet
 // blijft, Kovu komt erbovenop. Omsingeld (KOVU.vanaf vijanden binnen KOVU.bereik Amir om hem heen) ontwaakt hij: een doffe
 // klap (geen freeze, dat is lastig in Co-op), een groene gloed die langzaam wegebt, vijanden in zijn buurt KOVU.traag
-// trager (hun hele update; hun projectielen niet, op afstand blijf je kwetsbaar), hij krijgt KOVU.taai van de schade, en
-// 1 op 4 treffers (knikkerzak, regel 16) is een speciale treffer met een groene flits: KOVU.extra keer de schade. Het paar
+// trager (hun hele update: lopen, uithalen en slaan; ook het gif, de bout of de dolk van een schutter die in de cirkel staat,
+// niet van een die erbuiten staat), hij krijgt KOVU.taai van de schade, en
+// 1 op 4 treffers (knikkerzak, regel 16) is een speciale treffer met een groene flits: KOVU.extra keer de schade, bij elke vijand
+// (de bandiet via stokSchade, de rest via kovuStokK en kovuStokExtra; bij de schildbandiet een stand extra van het schild). Het paar
 // (twee Kovu's, de War Veteran-skin) komt later. De stok: karakters/amir/stokken_kovu1/ (tools/stok_variant.py --alleen 0).
-// Nu alleen met de gewone stok ernaast, en de speciale treffer alleen op bandieten (stokSchade). Sandboxknop Kovu, Test 104.
+// Sandboxknop Kovu, Test 104.
 const KOVU = { vanaf: 3, bereik: 2.5,   // bereik: zoveel Amir aan elke kant (Tom: mag best groot)
   traag: 0.15, taai: 0.8, extra: 1.5, zak: [1, 4],   // zak: zoveel raak van zoveel
   na: 0.8,                    // zo lang blijft hij wakker als er net een vijand te weinig is (geen geflakker)
@@ -24614,6 +24631,7 @@ function kovuTel(){
 function kovuStap(dt){
   if (!kovuAan()){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); return; }
   kovuLaad(); stokSkinLaad(kovuSkin()); if (kovuNaast() === 'ardhi') ardhiLaad();   // de druppel van Ardhi's Grip
+  if (!kovuUitlegGezien && running && !paused && !laadWacht && !dead) kovuUitleg();   // de eerste keer in je hand: het venster
   kovuN = kovuTel();
   if (kovuN >= KOVU.vanaf){
     if (!kovuWakker){ kovuWakker = true; kovuOntwaakT = KOVU.ontwaakDuur; banStemSpeel(kovuSnd.wakker, 0.7); }
@@ -24644,8 +24662,70 @@ function kovuTreffer(s){
   return KOVU.extra;
 }
 // de gloed om Amir (in het blok van de woede, amirTekenNu): 0 tot 1, met een trage adem
+// de speciale treffer bij elke vijand die geen stokSchade heeft (alles behalve de bandiet): de factor met de stokken, en wat er
+// bij een treffer van een heel leven bij komt (KOVU.extra - 1). Een keer per treffer aanroepen: het trekt uit de knikkerzak
+function kovuStokK(s){ return stokAan() && atkStok && steekLive() ? kovuTreffer(s) : 1; }
+function kovuStokExtra(s){ return kovuStokK(s) - 1; }
 function kovuGloed(){ return kovuGloedK > 0 ? kovuGloedK * (0.78 + 0.22 * Math.sin(performance.now() / 1000 * 4.2)) : 0; }
 // voor Amir: de groene ring bij het ontwaken, en de flitsen van de speciale treffers
+// ---- de stokken in de inventory, en het venster van Kovu ----
+// Met de stokken staat bovenin de inventory een rij met de stokken in je handen (invSperenLijst geeft dan stokInfoLijst):
+// met Kovu twee (Kovu en de stok ernaast), anders een. Aanwijzen of klikken toont de naam, een sfeerzin en wat hij doet.
+// Komt Kovu voor het eerst in je hand (kovuStap), dan legt een venster uit wat hij is en hoe hij werkt (kovuUitleg),
+// een keer per sessie; in de sandbox laat de knop Kovu: uitleg hem opnieuw zien.
+const STOK_INFO = {
+  gewoon: { naam: 'Fighting sticks', img: 'items/winkel/hout.png', uitleg: () => 'Two plain fighting sticks. Strike, block with C, and strike during or right after a block for the counter.' },
+  hout:   { naam: 'Hardwood sticks', img: 'items/winkel/hout.png' },
+  klauw:  { naam: 'Lion Claw sticks', img: 'items/winkel/klauw.png' },
+  goud:   { naam: 'Gold King sticks', img: 'items/winkel/goud.png' },
+  ardhi:  { naam: "Ardhi's Grip", img: 'items/winkel/ardhi.png' },
+  kovu:   { naam: "Kovu, War Veteran's Scar", img: 'items/buit/kovu.png', sfeer: 'It wakes when they come for you.', bron: 'Duka, behind his counter',
+            uitleg: () => kovuWerkt() }
+};
+const STOK_SOORT = ['gewoon', 'hout', 'klauw', 'goud', 'ardhi'];   // het nummer van stokHoutNu
+function kovuWerkt(){
+  return 'When ' + KOVU.vanaf + ' enemies stand close around you, Kovu wakes: a dull thud and a green glow. While it is awake, '
+    + 'enemies near you move and strike ' + Math.round(KOVU.traag * 100) + '% slower (a shooter among them shoots slower too, one further away does not), you take ' + Math.round((1 - KOVU.taai) * 100) + '% less damage, and '
+    + KOVU.zak[0] + ' in ' + KOVU.zak[1] + ' hits is a green special hit that lands ' + KOVU.extra + ' times as hard. When they are gone, the glow fades.';
+}
+function stokInfoLijst(){
+  const ander = kovuAan() ? STOK_SOORT[KOVU.naast[kovuNaast()].hout] : STOK_SOORT[stokHoutNu()] || 'gewoon';
+  return kovuAan() ? [{ stok: 'kovu', plek: 'Front hand' }, { stok: ander, plek: 'Other hand' }] : [{ stok: ander, plek: 'Both hands' }];
+}
+function stokInfoToon(soort){
+  const I = STOK_INFO[soort], q = typeof MPC_WINKEL !== 'undefined' ? MPC_WINKEL.find(w => w.k === soort && w.stok) : null;
+  document.getElementById('invnaam').textContent = I.naam;
+  document.getElementById('invsfeer').textContent = (I.sfeer || (q && q.sfeer)) ? '\u201C' + (I.sfeer || q.sfeer) + '\u201D' : '';
+  document.getElementById('invbron').textContent = I.bron || (q && q.bron) || '';
+  document.getElementById('invuitleg').textContent = I.uitleg ? I.uitleg() : (q ? q.uitleg + '.' : '');
+  document.getElementById('invgebruik').classList.add('weg');
+}
+// het venster: Kovu, zijn plaatje, wat hij doet en hoe het werkt
+let kovuUitlegGezien = false, kovuUitlegAan = false;
+function kovuUitleg(){
+  let d = document.getElementById('kovuui');
+  if (!d){
+    d = document.createElement('div'); d.id = 'kovuui';
+    d.innerHTML = '<div class="invdoos"><strong>' + STOK_INFO.kovu.naam + '</strong><img src="' + STOK_INFO.kovu.img + '" alt="">'
+      + '<i>\u201C' + STOK_INFO.kovu.sfeer + '\u201D</i><small>' + STOK_INFO.kovu.bron + '</small>'
+      + '<h4>What it does</h4><p id="kovuwat"></p><h4>How it works</h4><p id="kovuhoe"></p>'
+      + '<button id="kovuok">Got it</button></div>';
+    invUIEl.parentNode.appendChild(d);
+    document.getElementById('kovuok').onclick = kovuUitlegDicht;
+  }
+  document.getElementById('kovuwat').textContent = 'Kovu sits in your front hand, next to your own stick. That stick keeps doing what it always did; Kovu comes on top. You can read this again in your inventory (I).';
+  document.getElementById('kovuhoe').textContent = kovuWerkt();
+  kovuUitlegGezien = true; kovuUitlegAan = true;
+  if (!pvp) paused = true;                          // alleen: het spel wacht; in Co-op loopt het door
+  for (const k in keys) keys[k] = false;
+  d.classList.add('on');
+}
+function kovuUitlegDicht(){
+  if (!kovuUitlegAan) return;
+  kovuUitlegAan = false; document.getElementById('kovuui').classList.remove('on');
+  if (!pvp) paused = false;
+  cv.focus();
+}
 function kovuTeken(pcx, groundY, lift, scale, cx){
   const voetY = groundY + lift;
   if (!kovuFlitsen.length && kovuOntwaakT <= 0) return;
@@ -31049,6 +31129,10 @@ addEventListener('keydown', e => {
     if (wkkAan() && wkkToets(e)) return;           // de winkel als kamer: pijltjes kiezen, Enter of spatie koopt (WKK)
     if (e.key === 'Escape' && pvp && pvp.dw && pvp.dw.inWinkel){ e.preventDefault(); winkelUIDicht(true); toMenu(); return; }   // de winkel van het Duel: Escape is terug naar de lobby
     if (e.key === 'Escape' || e.key === 'e' || e.key === 'E'){ e.preventDefault(); winkelUIDicht(); }
+    return;
+  }
+  if (kovuUitlegAan){                            // het venster van Kovu: Enter, spatie, E of Escape sluit
+    if (['Escape', 'Enter', ' ', 'e', 'E'].includes(e.key)){ e.preventDefault(); kovuUitlegDicht(); }
     return;
   }
   if (buitUI && !e.repeat){                      // het buitvenster van de baaskist (BUIT): E of Escape sluit, Enter pakt alles, 1-4 een vak
@@ -41852,7 +41936,7 @@ function speerKrachtTekst(soort){
   return null;
 }
 function invSperenLijst(){
-  if (STOK_AAN) return [];
+  if (STOK_AAN) return stokInfoLijst();             // met de stokken: de stokken in je handen (STOK_INFO)
   const l = [];
   if (spearFound) l.push({ blauw: speerBlauw, hand: true });
   if (rugAan()) for (const r of rugSperen) l.push({ blauw: r.blauw, hand: false });
@@ -41873,6 +41957,16 @@ function invSperenToon(){
   el.innerHTML = '';
   l.forEach((sp, i) => {
     const b = document.createElement('button');
+    if (sp.stok){                                     // een stok (STOK_INFO): aanwijzen of klikken toont wat hij doet
+      const I = STOK_INFO[sp.stok];
+      b.className = 'invspeer stok hand' + (i === invSpeer ? ' kies' : ''); b.title = I.naam;
+      b.innerHTML = '<img src="' + I.img + '" alt=""><small>' + sp.plek + '</small>';
+      b.onclick = () => { invSpeer = i; invKeus = -1; invUIToon(); };
+      b.onmouseenter = () => stokInfoToon(sp.stok);
+      b.onmouseleave = () => { if (invSpeer >= 0 && l[invSpeer] && l[invSpeer].stok) stokInfoToon(l[invSpeer].stok); };
+      el.appendChild(b);
+      return;
+    }
     b.className = 'invspeer' + (sp.hand ? ' hand' : '') + (i === invSpeer ? ' kies' : '');
     b.title = speerNaam(sp.blauw);
     const prio = speerPrio && speerVolgorde.indexOf(speerSoortVan(sp.blauw)) === 0;   // de priority speer
@@ -42448,7 +42542,8 @@ function invUIToon(){
   knop.classList.toggle('weg', !ding || !ding.knop);   // de buit van de baaskist heeft geen knop (BUIT)
   if (ding && ding.knop) knop.textContent = ding.knop;
   islotKnopT(ding);   // de spullen van Kivuli: een tweede knop, Slot T (ISLOT)
-  if (!ding && invSpeer >= 0) invSpeerInfo(sperenL); else speerPrioKnop(false);
+  if (!ding && invSpeer >= 0 && sperenL[invSpeer] && sperenL[invSpeer].stok){ stokInfoToon(sperenL[invSpeer].stok); speerPrioKnop(false); }
+  else if (!ding && invSpeer >= 0) invSpeerInfo(sperenL); else speerPrioKnop(false);
 }
 function islotKnopT(ding){
   const knop = document.getElementById('invgebruik');
@@ -43011,7 +43106,17 @@ function buitTrek(naam, knikkers){
 function buitKans(naam, [raak, van]){ return buitTrek(naam, Array.from({ length: van }, (_, i) => i < raak)); }
 function buitRol(){
   return { goud: BUIT.goud, item: buitTrek('item', ISLOT.dingen), kalebas: buitTrek('kalebas', BUIT.kalebas),
-           bijl: buitKans('bijl', BUIT.bijl) && buitStokIemand(), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0 };
+           bijl: buitBijlKans(), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0 };
+}
+// zit de bijl in deze kist? Met het vinkje van de host (pvp.regels.coop.bijlZeker, Co-op en Survival solo) zeker, maar
+// een keer per potje (pvp.coop.bijlGegeven): de volgende Reiniers laten hem niet meer vallen. Anders de knikkerzak.
+function buitBijlKans(){
+  const R = mpCoopAan() && pvp.regels && pvp.regels.coop, C = mpCoopAan() && pvp.coop;
+  if (R && R.bijlZeker && C){
+    if (C.bijlGegeven || !buitStokIemand()) return false;
+    C.bijlGegeven = true; return true;
+  }
+  return buitKans('bijl', BUIT.bijl) && buitStokIemand();
 }
 // alleen een bijl als iemand hem kan dragen, anders raakt de kist nooit leeg
 function buitStokIemand(){ return mpCoopAan() ? pvp.spelers.some(p => pvp.wapen[p] === 'stok') : stokAan(); }
@@ -47967,7 +48072,7 @@ function spit(s, scale, sScale, sx){
   venom.push({ x: startW, h: startH,
                vx: dx / T,
                vh: (targetH - startH + 0.5 * SPIT_G * T * T) / T,
-               age: 0, trail: [], knock: s.kind === 'knock' });   // de knockslang: jade/violet, duwt je terug
+               age: 0, trail: [], knock: s.kind === 'knock', van: s });   // van: de slang (Kovu, KOVU)   // de knockslang: jade/violet, duwt je terug
 }
 // De knockslang doet geen schade maar duwt je KNOCK_CELLEN level-maker cellen terug (elk MK_CEL_EENH).
 // De terugstoot (knock) dooft met 0.86 per 1/60 s, dus de afgelegde afstand is v0 * (1/60) / (1 - 0.86);
@@ -47984,9 +48089,9 @@ function knockVenomRaak(fromLeft){
 }
 function cxWorld(){ return W / 2; }
 
-function updateVenom(dt, scale){
+function updateVenom(dtAlle, scale){
   for (let i = venom.length - 1; i >= 0; i--){
-    const v = venom[i];
+    const v = venom[i], dt = dtAlle * kovuTraagK(v.van);   // Kovu: gif van een slang in zijn buurt vliegt trager (KOVU)
     v.age += dt;
     v.trail.unshift({ x: v.x, h: v.h }); if (v.trail.length > 7) v.trail.pop();
     const vorigH = v.h;
@@ -48104,7 +48209,7 @@ function enemyTakeHit(s){
   if (!s.hpBalk) return true;
   if (laagDood(s)){ s.hp = 0; return true; }       // de lage slag met de stokken: klein spul is in een klap dood
   if (s.inv > 0) return false;
-  s.hp--; if (critPak()) s.hp--; fcHalf(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij
+  s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij; Kovu: de speciale treffer
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.2); }   // blind van het stof (STOF): dubbel
   s.inv = HP_BALK_INV;
   if (s.hp <= 0) return true;
@@ -49173,7 +49278,7 @@ function updateSnakes(dt, plats, halfWNow, cliff){
   }
   for (let i = snakes.length - 1; i >= 0; i--){
     const s = snakes[i];
-    updateSnake(s, dt, plats, cliff);
+    updateSnake(s, dt * kovuTraagK(s), plats, cliff);   // Kovu: in zijn buurt trager (KOVU)
     // a snake you outran keeps chasing forever and blocks a slot: let it go (in een stadje met straten wacht hij in zijn straat)
     if (Math.abs(s.x - world) > W * 2 + 1600 && !straatAan()) s.state = 'gone';
     if (s.state === 'gone') snakes.splice(i, 1);
@@ -49447,7 +49552,7 @@ function updateScorps(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = scorps.length - 1; i >= 0; i--){
     const s = scorps[i];
-    updateScorp(s, dt, plats, cliff);
+    updateScorp(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (Math.abs(s.x - world) > W * 2 + 1600) s.state = 'gone';
     if (s.state === 'gone') scorps.splice(i, 1);
   }
@@ -51005,7 +51110,7 @@ function updateHyenas(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = hyenas.length - 1; i >= 0; i--){
     const s = hyenas[i];
-    updateHyena(s, dt, plats, cliff);
+    updateHyena(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (Math.abs(s.x - world) > W * 2 + 1600) s.state = 'gone';
     if (s.state === 'gone') hyenas.splice(i, 1);
   }
@@ -51150,7 +51255,7 @@ function hyFrameImg(s){
 function hitHyena(s){
   if (s.inv > 0 || s.state === 'dood' || s.state === 'gone') return false;
   lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);   // een gevecht hoor je (zie "sneak")
-  s.hp--; if (critPak()) s.hp--; fcHalf(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij
+  s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij; Kovu: de speciale treffer
   if (laagDood(s)) s.hp = 0;                       // de lage slag met de stokken: een hyena is in een klap dood
   hits++; hitsEl.textContent = hits; gifRaak(s, 'hyena');
   if (s.hp > 0){ s.inv = HY_INV_T; s.flash = 0.3; return true; }
@@ -51920,7 +52025,7 @@ function updateKooimannen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = kooimannen.length - 1; i >= 0; i--){
     const s = kooimannen[i];
-    updateKooiman(s, dt, plats, cliff);
+    updateKooiman(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (s.state === 'weg') kooimannen.splice(i, 1);
   }
   scheidMobs(kooimannen, KOOI_SCHEID * kooiScale(), kooiMove, dt, plats, cliff, kooiScheidHouding);
@@ -52237,7 +52342,7 @@ function hitKooiman(s){
   const sneak = !(s.inv > 0 || s.state === 'dood') && sneakKan(s);   // de sluipaanval: van achteren op wie je niet opmerkte, in een klap dood (zie "sneak")
   if (!sneak && !kooiRaakbaar(s) && !gifTikNu) return false;   // raak alleen in zijn herstel (worp of steek); het gif tikt altijd door
   if (sneak){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
-  s.hp--; if (critPak()) s.hp--; fcHalf(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij
+  s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij; Kovu: de speciale treffer
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): dubbel
   hits++; hitsEl.textContent = hits; gifRaak(s, 'kooiman');
   s.knock = (s.x < playerX() ? -1 : 1) * KOOI_KNOCK;   // altijd bij jou vandaan
@@ -52772,7 +52877,7 @@ function krbPijlVriend(b){
 function krbSchiet(s){
   const scale = amirSchaal(), p = krbPunt(s), r = s.hoek * Math.PI / 180;
   const vx = s.face * KRB_PIJL.v * Math.cos(r), vh = KRB_PIJL.v * Math.sin(r) / scale;
-  krbPijlen.push({ x: p.x, h: p.h, px: p.x, ph: p.h, vx, vh, t: 0, st: 'vlieg', vv: !!s.vriendVuur });
+  krbPijlen.push({ x: p.x, h: p.h, px: p.x, ph: p.h, vx, vh, t: 0, st: 'vlieg', vv: !!s.vriendVuur, van: s });   // van: de schutter (Kovu, KOVU)
   s.lading = Math.max(0, (s.lading || 1) - 1);                      // ligt er nog een bout op, dan meteen weer mikken
   s.geladen = s.lading > 0; s.snel = s.geladen; s.slag = 1;         // de terugslag (in het tekenen)
   puffWorld(p.x, 3, 0, 0.5, p.h);
@@ -52780,8 +52885,9 @@ function krbSchiet(s){
 }
 function krbPijlUpdate(dt){
   if (!running || (dead && !sandbox && !mpCoopAan())) return;   // in Co-op loopt het spel door als jij dood bent: de worp vliegt verder in plaats van stil te hangen
+  const dtAlle = dt;
   for (let i = krbPijlen.length - 1; i >= 0; i--){
-    const b = krbPijlen[i];
+    const b = krbPijlen[i], dt = dtAlle * (b.st === 'vast' ? 1 : kovuTraagK(b.van));   // Kovu: een bout van een schutter in zijn buurt (KOVU)
     b.t += dt;
     if (b.st === 'vast'){ if (b.t >= KRB_PIJL.steek) krbPijlen.splice(i, 1); continue; }
     b.px = b.x; b.ph = b.h;
@@ -52927,7 +53033,7 @@ function updateKruisbogen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = kruisbogen.length - 1; i >= 0; i--){
     const s = kruisbogen[i];
-    updateKruisboog(s, dt, plats, cliff);
+    updateKruisboog(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (s.state === 'weg') kruisbogen.splice(i, 1);
   }
 }
@@ -52935,7 +53041,7 @@ function updateKruisbogen(dt, plats, cliff){
 function hitKruisboog(s, soort){
   if (s.state === 'dood' || s.state === 'weg' || s.inv > 0 || (krbOntwijkt(s) && !gifTikNu)) return false;
   if (sneakKan(s)){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);   // de sluipaanval (zie "sneak")
-  s.hp--; if (critPak()) s.hp--; fcHalf(s); hits++; hitsEl.textContent = hits; gifRaak(s, 'kruisboog');   // True Flight: twee treffers
+  s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s); hits++; hitsEl.textContent = hits; gifRaak(s, 'kruisboog');   // True Flight: twee treffers
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): dubbel
   if (s.hp > 0){ s.inv = 0.45; s.flash = 0.3; return true; }
   s.state = 'dood'; s.dood = soort || 'steek'; s.doodT = 0; s.flash = 0.25; s.alpha = 1; s.slag = 0;
@@ -57912,8 +58018,8 @@ function updateReinieren(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   if (reiStemKlok > 0) reiStemKlok = Math.max(0, reiStemKlok - dt);
   for (let i = reinieren.length - 1; i >= 0; i--){
-    if (reinieren[i].v2){ updateReinier2(reinieren[i], dt, plats, cliff); if (REI2_DATA && reinieren[i].st !== 'dood' && reinieren[i].st !== 'weg') rei2Blok(reinieren[i], rei2LijfX(reinieren[i])); }   // na zijn stap: Amir staat niet in hem
-    else updateReinier(reinieren[i], dt, plats, cliff);
+    if (reinieren[i].v2){ updateReinier2(reinieren[i], dt * kovuTraagK(reinieren[i]), plats, cliff); if (REI2_DATA && reinieren[i].st !== 'dood' && reinieren[i].st !== 'weg') rei2Blok(reinieren[i], rei2LijfX(reinieren[i])); }   // na zijn stap: Amir staat niet in hem
+    else updateReinier(reinieren[i], dt * kovuTraagK(reinieren[i]), plats, cliff);   // Kovu (KOVU)
     if (reinieren[i].st === 'weg') reinieren.splice(i, 1);
   }
 }
@@ -57932,7 +58038,7 @@ function hitReinier(s, soort, blauw){
     if (soort === 'steek' || soort === 'worp'){ schade = Math.max(schade, REI.rug.speer); dubbel = true; }
     else if (soort === 'stok'){ if (s.rugStok > 0){ rugWankel = true; s.rugStok = 0; } else s.rugStok = REI.rug.stokTussen; }
   }
-  s.hp -= schade;
+  s.hp -= schade * kovuStokK(s);                 // Kovu: de speciale treffer met de stokken (KOVU)
   if (s.hp > 0 && critPak()) s.hp--;
   s.flash = 0.25; s.inv = REI.gok.aan ? REI.gok.inv : 0.42;
   reiBloed(s, dubbel || rugWankel);
@@ -58536,7 +58642,7 @@ function hitReinier2(s, soort){
   if (open) s.strafGehad = true;
   let schade = s.moe || s.st === 'adem' ? REI2.moeSchade : REI2.frisSchade;
   if (dubbel) schade *= 2;
-  s.hp -= schade;
+  s.hp -= schade * kovuStokK(s);                 // Kovu: de speciale treffer met de stokken (KOVU)
   if (s.hp > 0 && critPak()) s.hp--;
   s.flash = 0.1; s.inv = 0.42; s.schok = 0.22; s.schokRicht = playerX() < s.x ? 1 : -1;   // hij schokt weg van de klap
   reiBloed(s, dubbel);
@@ -59011,7 +59117,7 @@ function updateZweepmannen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = zweepmannen.length - 1; i >= 0; i--){
     const s = zweepmannen[i];
-    updateZweepman(s, dt, plats, cliff);
+    updateZweepman(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (s.state === 'weg') zweepmannen.splice(i, 1);
   }
 }
@@ -59035,7 +59141,7 @@ function hitZweepman(s){
   if (!sneak && !zwmF1Kwetsbaar(s) && !gifTikNu && !zwmWorpRaakt()){ s.flash = Math.max(s.flash, 0.12); s.inv = 0.25; houtRaak(HOUT.kets.toon, HOUT.kets.vol); return false; }   // nieuw: buiten zijn herstel ketst je speer af
   if (sneak){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
   hits++; hitsEl.textContent = hits; gifRaak(s, 'zweepman');
-  s.hp--; if (s.hp > 0 && critPak()) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - 1); if (s.hp > 0) fcHalf(s, s.fasen && s.fase === 1 ? 1 : 0);   // True Flight; de arm eraf slaat hij niet over
+  s.hp--; if (s.hp > 0 && critPak()) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - 1); if (s.hp > 0) fcHalf(s, s.fasen && s.fase === 1 ? 1 : 0); if (s.hp > 0) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - kovuStokExtra(s));   // True Flight; de arm eraf slaat hij niet over
   if (s.verblind > 0){ s.verblind = 0; if (s.hp > 0) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - 1); critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind: dubbel
   s.flash = 0.3; s.inv = ZWM.invHit;
   hitstop = Math.max(hitstop, 0.06); shake = Math.max(shake, 0.12);
@@ -59596,7 +59702,7 @@ function zwmF2Hit(s){
   if (s.state !== 'f2' || s.f2 === 'armeraf' || (s.f2 === 'lach' && !zwmSchreeuw()) || s.inv > 0) return false;
   if (!zwmF2Kwetsbaar(s)){ s.flash = Math.max(s.flash, 0.12); s.inv = 0.25; houtRaak(HOUT.kets.toon, HOUT.kets.vol); return false; }   // hij raast: je speer ketst af
   hits++; hitsEl.textContent = hits;
-  s.hp--; s.flash = 0.3; s.inv = ZWM.invHit;
+  s.hp -= 1 + kovuStokExtra(s); s.flash = 0.3; s.inv = ZWM.invHit;   // Kovu: de speciale treffer (KOVU)
   hitstop = Math.max(hitstop, 0.07); shake = Math.max(shake, 0.14);
   zwmBloedRaak(s, false); zwmKreet(s.hp > 0 ? 'geraakt' : 'sterf');   // bij de laatste treffer zijn doodskreet onder de val
   if (s.hp <= 0){ s.state = 'dood'; s.alpha = 1; s.flash = 0.6; s.touw = null; s.dood = { t: 0, lig: -1, van: null }; hitstop = Math.max(hitstop, 0.12); vijandDood(false, s); }
@@ -60135,6 +60241,7 @@ function hitSchildman(s, wijze, richting){               // wijze: 'steek', 'wor
   if (s.schild > 0){                                      // het schild vangt de treffer op
     s.schild--; if (s.schild > 0 && critPak()) s.schild--;   // True Flight: het schild een stand extra kapot
     else if (s.schild > 0 && atkStok && stokHoutNu() === 3 && Math.random() < STOK.goudSchild){ s.schild--; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // Gold King sticks
+    if (s.schild > 0 && wijze !== 'pijl' && kovuStokK(s) > 1) s.schild--;   // Kovu: de speciale treffer slaat een stand extra van het schild (KOVU)
     if (s.verblind > 0){ s.verblind = 0; if (s.schild > 0) s.schild--; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof: dubbel
     s.flash = 0.3; s.inv = SCHB.invHit;
     houtDuik();                                           // de stoot duikt weg voor de klap
@@ -61485,14 +61592,15 @@ function banGooiDolk(s){
   const vx = BAN_DOLK.v * ex / dist;                             // wereld-px/s
   const vScreenDown = BAN_DOLK.v * ey / dist;                    // scherm-px/s naar beneden
   banDolken.push({ x: handX, h: handH, vx, vh: -vScreenDown / scale, t: 0,
-                   face: s.face, stuck: false, lig: 0 });
+                   face: s.face, stuck: false, lig: 0, van: s });   // van: de bandiet (Kovu, KOVU)
   banPlayWorp();                                                 // het geluid van de geworpen dolk
 }
 function banDolkenUpdate(dt){
   if (!running || (dead && !sandbox && !mpCoopAan())) return;   // in Co-op loopt het spel door als jij dood bent: de worp vliegt verder in plaats van stil te hangen
   const g = GRAVITY * BAN_DOLK.g;
+  const dtAlle = dt;
   for (let i = banDolken.length - 1; i >= 0; i--){
-    const d = banDolken[i];
+    const d = banDolken[i], dt = dtAlle * (d.stuck ? 1 : kovuTraagK(d.van));   // Kovu: een dolk van een bandiet in zijn buurt (KOVU)
     if (d.stuck){ d.lig += dt; if (d.lig >= BAN_DOLK.lig) banDolken.splice(i, 1); continue; }
     d.t += dt;
     d.vh -= g * dt;
@@ -62059,7 +62167,7 @@ function updateFosforSlangen(dt, plats, cliff){
   }
   for (let i = fosforSlangen.length - 1; i >= 0; i--){
     const s = fosforSlangen[i];
-    updateFosfor(s, dt, plats, cliff);
+    updateFosfor(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (s.state === 'weg') fosforSlangen.splice(i, 1);
   }
 }
@@ -62214,7 +62322,7 @@ function fosforBijt(s){
 function fosforRaak(s, van){
   if (s.inv > 0 || s.state === 'dood') return;
   s.inv = 0.35;
-  s.hp--; if (laagDood(s)) s.hp = 0; hits++; hitsEl.textContent = hits;   // de lage slag met de stokken: in een klap dood
+  s.hp -= 1 + kovuStokExtra(s); if (laagDood(s)) s.hp = 0; hits++; hitsEl.textContent = hits;   // Kovu (KOVU)   // de lage slag met de stokken: in een klap dood
   shake = Math.max(shake, 0.2);
   if (s.hp <= 0){
     s.vleesDood = s.state !== 'steen';             // op het lijf: hij valt om in zijn eigen kleur
@@ -78731,6 +78839,7 @@ document.getElementById('sbkovu').onclick = e => {
   e.target.textContent = 'Kovu: ' + (sbKovu ? 'aan' : 'uit');
   flashHint(sbKovu ? 'Kovu naast de gewone stok (zet de stokken aan): omsingeld door 3 vijanden ontwaakt hij, vijanden trager, minder schade, 1 op 4 een groene treffer' : 'Weer de gewone stokken'); cv.focus();
 };
+document.getElementById('sbkovuuitleg').onclick = () => kovuUitleg();   // het venster van Kovu nog een keer (kovuUitleg)
 // ---- de Shield Piercer: aan en uit (zie "de Shield Piercer") ----
 document.getElementById('sbpiercer').onclick = e => {
   sbPiercer = !sbPiercer; spStap();
@@ -80056,7 +80165,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye',
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard) } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard) } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -80071,6 +80180,7 @@ function mpLaadInst(sleutel){
       for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka']) if (typeof c[k] === 'number') st.coop[k] = c[k];
       if (typeof c.winkelEerst === 'boolean') st.coop.winkelEerst = c.winkelEerst;
       if (typeof c.beginner === 'boolean') st.coop.beginner = c.beginner;
+      if (typeof c.bijlZeker === 'boolean') st.coop.bijlZeker = c.bijlZeker;
       for (const q of MP_SOORTEN) if (c.vij && typeof c.vij[q.k] === 'string') st.coop.vij[q.k] = c.vij[q.k];
       for (const v of MPC_VERSIE.soorten) if (c.licht && typeof c.licht[v] === 'boolean') st.coop.licht[v] = c.licht[v];
       if (!MPC_VERSIE.soorten.some(v => st.coop.licht[v])) st.coop.licht = Object.assign({}, MPC_VERSIE.standaard);
@@ -80168,6 +80278,12 @@ function mpLobbyToon(){
     sel.value = I.coop.vij[q.k];
     sel.onchange = () => mpWijzig(() => { I.coop.vij[q.k] = sel.value; });
     lab.append(sel); raster.append(lab);
+    if (q.k === 'reinier'){                          // het vinkje van de host: Veteran's Axe zeker uit de eerste baaskist, een per potje (buitBijlKans)
+      const bl = document.createElement('label'); bl.className = 'mprij'; bl.append("Veteran's Axe drops for sure (once per game)");
+      const bv = document.createElement('input'); bv.type = 'checkbox'; bv.checked = !!I.coop.bijlZeker;
+      bv.onchange = () => mpWijzig(() => { I.coop.bijlZeker = bv.checked; });
+      bl.append(bv); raster.append(bl);
+    }
   }
   // het licht van de map: welke versies meedoen (om de MPC_VERSIE.elke rondes een andere); minstens een blijft aan
   const lkop = document.createElement('p'); lkop.className = 'mpkop'; lkop.textContent = 'Time of day (every ' + MPC_VERSIE.elke + ' rounds)'; kolL.append(lkop);
