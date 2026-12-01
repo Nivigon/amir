@@ -34,7 +34,7 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
   Alleen de eerste treffer telt dan `REI.strafSchade` (2), met de crit-flits (`strafGehad`); de rest gewoon. Met de vakjes (H) wordt zijn vak geel.
 - **Hij leest je**: geraakt in zijn rem of tell kapt hij meteen (`reiStart(s, 'snel')`); sta je `REI.achterTijd` achter
   hem (binnen `REI.achterAf`), dan draait hij om en kapt.
-- **Geraakt**: alleen de eerste klap na een rustmoment laat hem wankelen (set `hit`); daarna slaat hij binnen `REI.wankelKoel` (4 s)
+- **Geraakt** (zonder de gok, zie het plan hieronder): alleen de eerste klap na een rustmoment laat hem wankelen (set `hit`); daarna slaat hij binnen `REI.wankelKoel` (4 s)
   op een treffer in zijn klaarstand of ren meteen terug met een snelle kap. In een aanval onderbreekt een treffer de aanval niet.
 - **Dood**: bijl omlaag, leunen, door de knieën, opgekruld voorover met de bijl plat ernaast; hij blijft `REI.doodLig` s
   liggen en vaagt dan weg. Tijdelijk: hij krijgt later een andere doodscène.
@@ -138,6 +138,57 @@ Hij trekt zijn achterste voet bij, rukt twee keer gehurkt, komt overeind en rukt
 op de schouder. Vlaggen in `reiKap`: `ruk` (een ruk: lijf even naar achter, stof, gruis, kraak) en `los` (aarde
 vliegt op). Het strafvenster is `ruk` 0 tot 48. Het blad zit in een hoop aarde (`enemies/reinier/hoop.png`, Grok,
 `REI.hoop`, `reiHoopTeken`), die na de klap ligt en na `blijf` seconden vervaagt.
+
+## Plan: eerlijk raken, de gok en Co-op (30-11-2026)
+
+Afgesproken met Tom. Het idee: je kunt hem een keer raken; omdat hij onregelmatig aanvalt kun je soms twee keer raken,
+maar is zijn antwoord snel of midden, dan raakt hij je daarna. Je neemt een gok. In Co-op moet hij van meerdere kanten
+aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te vergelijken en in Reinier: Test 1:
+
+1. **De gok.** Waarom het oneerlijk voelde: na een treffer was hij 0,42 s onkwetsbaar (`s.inv`), en een klap in die tijd
+   ging er zonder iets doorheen (ook een geworpen speer). Dat gaat eruit: elke klap die raakt telt. Na treffer 1 trekt hij
+   zijn antwoord uit een knikkerzak (snel, midden, traag); een tweede klap telt wel, maar bij snel en midden raakt zijn
+   uithaal je. Onkwetsbaarheid, als die er nog is, per speler (in Co-op blokkeerde de klap van de een die van de ander).
+   **Gebouwd** (`REI.gok`, sandboxknop **Gamble**): onkwetsbaar nog 0,1 s (`gok.inv`, alleen tegen een dubbele telling).
+   Een klap in zijn klaarstand, loop, ren of rust laat hem wankelen en trekt uit `gokZak` wanneer hij terugkapt:
+   `gok.na` 0,12, 0,3 of 0,75 s na de klap, dan een kap met een korte tell (inslag zo'n 0,45 s later). Een tweede klap telt
+   mee maar stelt het niet uit, en valt hij in die tell, dan slaat hij meteen (zoals al gold). Ben je verder weg dan
+   `aanvalAf` maal `gok.af`, dan kapt hij niet in het niets maar gaat hij je achterna. De oude `wankelKoel` geldt alleen
+   met Gamble uit. Per speler komt met Co-op (Reinier zit nog niet in Multiplayer).
+2. **Zijn rug.** Solo: een getimede rol langs hem heen en dan zijn rug; de speer telt daar dubbel, met de stokken
+   wankelt hij bij de tweede klap.
+   **Gebouwd** (`REI.rug`, sandboxknop **Back**, `hitReinier(s, soort)` met soort `steek`, `stok`, `worp` of `zwaai`):
+   in zijn rug (Amir aan de kant waar hij niet naar kijkt) telt een steek of worp `rug.speer` (2), met de crit-flits; het
+   strafvenster telt niet nog eens bovenop. Met de stokken telt elke klap 1, en een tweede klap in zijn rug binnen
+   `rug.stokTussen` (1 s) laat hem wankelen met een traag antwoord (`gok.na.traag`). Een eerste klap in zijn rug draait
+   hem niet meteen om: dat doet hij pas als hij terugkapt, zodat de tweede klap ook in zijn rug valt. In een aanval
+   (de bijl vast) wankelt hij er niet van, de klappen tellen wel. Rol je door zijn kap of zwaai terwijl die raakt (binnen
+   het bereik plus een marge), dan is hij je kwijt (`s.kwijt`, `rug.kwijt` 2,4 s na de kap, want hij trekt eerst nog
+   zijn bijl los, en 1,4 s na de zwaai): zo lang draait hij pas om na `achterTijdKwijt` (1 s) achter hem in plaats van
+   `achterTijd` (0,3 s). Daarna haalt hij snel uit zoals altijd.
+   Verschoven naar stap 3, omdat het de speer die blijft steken nodig heeft: een speer in zijn rug maakt hem 3 s razend
+   (wie dan dichtbij komt krijgt de rondslag; wegrollen of springen helpt), daarna trekt E de speer eruit: 2 schade, een
+   flinke bloedspat en 4 s trager.
+3. **De speer in zijn lijf.** Een geworpen speer blijft steken (de tekening van `BAV_VALSPEER`; die is per beeld van de
+   baviaan ingemeten, voor Reinier moet het per set of met een vast punt op het lijf). Ook de speer in zijn rug uit stap 2
+   (3 s razend, E trekken). Van voren en niemand
+   dichtbij: hij rukt hem eruit en gooit hem voor zich neer (eigen animatie, later); wel iemand dichtbij: gewone schade,
+   de speer valt neer met wat bloed. Zolang hij erin zit: bloedspoor, trager, dreigend kijken en de roep
+   "COME THEN! I'VE SEEN A THOUSAND BATTLES!". Trager stapelt niet, een tweede speer zet de klok terug.
+4. **De schrik.** Zit zijn bijl vast, dan laten de lage zwaai en de lage stokklap hem terugdeinzen: zo'n 1 s pakt hij zijn
+   bijl niet, genoeg voor 2 tot 3 klappen van een ander. Dezelfde animatie van Amir als nu (je raakt er ook andere
+   vijanden mee). Een harde klap en een woedende kreet ("ARGH! DOG!").
+5. **Aggro.** Een treffer 1, in de rug 2, een speer in zijn lijf of eruit trekken 4; zakt langzaam weg. Hij wisselt pas
+   als de ander duidelijk meer heeft en hij een paar seconden op dezelfde zat; bij gelijk de dichtstbijzijnde. Zichtbaar
+   aan zijn blik, en bij een wissel een rood streepje boven het naambordje en een grom.
+6. **De draaizwaai rondom.** Wacht op nieuwe frames (een volle draai in dezelfde greep, met de bijl groen voor een grotere
+   bijl, in het Claude-project). Het bereik in een eigen getal, rondom achter een schakelaar.
+
+Wacht op art en audio: de volle draai, de grotere bijl, de ruk van voren, en een eigen stem (een veteraan met een zwaar
+Sahel-accent, in Voice Design). Tot die er is staan de roep en de kreet als tekst in beeld met zijn pijnkreun.
+
+Hoe we verder werken: elke volgende stap in een eigen chat (regel 10), die leest dit plan, bouwt een stap met een
+sandboxknop om te vergelijken, en zet hier bij die stap **Gebouwd** met de getallen en namen.
 
 ## Nog niet
 
