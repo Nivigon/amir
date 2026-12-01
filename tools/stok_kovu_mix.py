@@ -11,6 +11,7 @@ winkelstok in de andere vuist staan zoals hij gebakken was.
 
 Gebruik:  python3 tools/stok_kovu_mix.py            alle drie (klauw, goud, ardhi)
           python3 tools/stok_kovu_mix.py goud       alleen deze
+          python3 tools/stok_kovu_mix.py --sets springen   alleen die sets opnieuw
 Uit: karakters/amir/stokken_kovu_<skin>/ (met de slip van de winkelstok). Daarna de mappen naar klein/karakters/amir/
 kopieren en tools/gen-offline-manifest.py.
 """
@@ -27,7 +28,7 @@ SKINS = {   # map, plaat (vanaf de repo, None is de standaardplaat) en rij, zoal
 }
 
 
-def maak(naam):
+def maak(naam, sets=()):
     map_, plaat, rij = SKINS[naam]
     sv.PLAAT = os.path.join(sv.ROOT, plaat) if plaat else os.path.join(sv.BRON, 'stokken_vet_grok.jpg')
     sv.KOP_X = sv.GRIP_X = None
@@ -39,6 +40,7 @@ def maak(naam):
         return cache[(k, kont)]
     uit = os.path.join(sv.AMIR, 'stokken_kovu_' + naam)
     for zet, frames in H.items():
+        if sets and zet not in sets: continue
         os.makedirs(os.path.join(uit, zet), exist_ok=True)
         for i, st in enumerate(frames):
             f = f'{zet}/{zet}_{i:02d}.png'
@@ -63,4 +65,7 @@ def maak(naam):
 
 
 if __name__ == '__main__':
-    for n in (sys.argv[1:] or SKINS): maak(n)
+    a = sys.argv[1:]
+    sets = a[a.index('--sets') + 1].split(',') if '--sets' in a else ()
+    if '--sets' in a: i = a.index('--sets'); a = a[:i] + a[i + 2:]
+    for n in (a or SKINS): maak(n, sets)
