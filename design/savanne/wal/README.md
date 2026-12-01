@@ -36,15 +36,15 @@ Alle op **hetzelfde kader, 855 x 594**: wisselen zonder iets te verschuiven.
 - **Bovenop lopen: y ongeveer 40**, in de bovenrand van de donkere kap: 1,9 Amir boven de looplijn. Te hoog om op
   te springen (Amir haalt zo'n 0,83 Amir), dus er is een weg omhoog nodig. Het loopvlak is de ronde rand van de kap,
   er is geen apart bovenvlak van bovenaf geschilderd.
-- **Het loopvlak bovenop** loopt van ongeveer x 85 tot x 775 (de kap).
-- **De opening links**: x 44 tot 146, boog tot y 171, 1,4 Amir hoog boven de looplijn.
-- **De poort rechts**: de nis loopt van x 730 tot de omtrek (ongeveer x 835), de planken beginnen op x 738; de boog
+- **Het loopvlak bovenop** loopt van ongeveer x 115 tot x 740 (de platte kant van de kap).
+- **De opening links**: x 20 tot 115, boog tot y 170, 1,4 Amir hoog boven de looplijn.
+- **De poort rechts**: de nis loopt van x 730 tot de omtrek (ongeveer x 830), de planken beginnen op x 738; de boog
   komt tot y 180. De botsing van de poort hoort op de rechterrand van de wal.
-- De gang loopt binnendoor van x 146 tot x 730, op de looplijn, 1,4 Amir hoog.
+- De gang loopt binnendoor van x 115 tot x 730, op de looplijn, 1,4 Amir hoog.
 
 ## Inbouwen (voorstel)
 
-- Botsing: een blok van x 60 tot 800 voor wie op de vloer loopt, een loopvlak bovenop, en de gang op de looplijn die
+- Botsing: een blok van x 26 tot 830 voor wie op de vloer loopt, een loopvlak bovenop, en de gang op de looplijn die
   open is zodra de poort kapot is (spelers van het dorp uit mogen er altijd in tot aan de poort).
 - **De voorkant vervaagt als er iemand in de gang is** (speler of vijand), zoals bij de holle stam (`holstamVoor`),
   zodat je het gevecht in de gang ziet. Staat er niemand in, dan is de wal dicht. Personages in de gang teken je
