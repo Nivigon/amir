@@ -872,7 +872,20 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   omhoog) terwijl de gewone muziek zakt (`muzDoelVol`). De geluiden uit `sounds/kovu/`: `bijl_neer` als clip 3 begint,
   `breek` als de breekanimatie begint, `werk` als die klaar is, `omhoog` in de overgang naar clip 4. Ze volgen `dukaKovu`,
   dus een Co-op gast hoort ze ook.
-  Wat nog moet: Kovu zichtbaar naar de klant laten vliegen (nu volgt het spel de wegvliegende balk tot hij uit beeld is), de
+  **De overhandiging (Tom, 1-12-2026)** (`DKOVU.vlucht`, `dukaKovuVlucht`, `dukaKovuVluchtStart`, `dukaKovuVluchtTeken`,
+  `dukaKovuVangst`, `dukaKovuDoel`, `dukaKovuAankondig`): een speciaal moment hoort gedeeld te zijn, dus het moet voor de
+  anderen duidelijk zijn voor wie het is en waar het eindigt. Tot `DKOVU.los` onthoudt `dukaKovuTeken` waar Kovu in de
+  hand van Duka zit (`K.ank`, in de wereld); op `los` laat het anker hem los en vliegt hij in een boog (0,62 s, een slag
+  en een half om zijn as, een groen spoor) naar de hand van wie hem krijgt (`K.p`, ik of `pvp.anders[p].g`; in de sandbox
+  Amir), over het donker van de kamer heen (in `binnenNa`). Bij aankomst een groene vang-flits die met de ontvanger
+  meeloopt, en pas dan `dukaKovuKrijg`; de anderen horen hem zachter landen en lezen "<naam> receives Kovu, War Veteran's
+  Scar". Bij de start lezen de anderen "<naam> gives Duka the Veteran's Axe". Ieder speelt de vlucht zelf af op de stand
+  van `dk`, er gaat niets extra over de lijn. Wie niet in de winkel staat ziet geen vlucht en krijgt Kovu meteen op `los`.
+  **Het aftellen wacht** (`dukaKovuBezig`, `DKOVU.naVertrek`, `DKOVU.wachtMax`, in `mpcVertrekStap` en `mpcVertrekToon`):
+  drukt iedereen Ready terwijl de reeks loopt, iemand in de rij staat of Kovu vliegt, dan staat er "Waiting for Duka to
+  finish Kovu..." en gaat de host pas 1,2 s na het eind van de reeks de straat op; hooguit 45 s langer dan het aftellen
+  (laden de frames bij de host niet, dan blijft het team niet hangen), daarna als vroeger met `dukaKovuAf`. Niet in het Duel.
+  Wat nog moet: de
   stem van Duka, en een refresh midden in de reeks (dan is de bijl weg en is er nog geen Kovu). Sandbox onder De stad: **Duka: Kovu** (de hele reeks, telkens opnieuw), **Kovu: 3 to 4** (alleen de
   laatste seconde van de lus, de overgang en clip 4) en **Kovu slow** (30 procent).
 - **Het geheim (easter egg, 21-11-2026)** (`WINKEL.geheim`, `winkelGeheim`, `winkelGeheimZet`, `winkelGeheimStap`,

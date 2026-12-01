@@ -39744,15 +39744,17 @@ function dukaKovuNetZet(kv){
   const K = dukaKovu;
   if (!kv){
     if (K && K.p >= 0){                                // de host is klaar (of had hem nooit): weer gewone Duka
-      if (K.p === pvp.mij && (K.los || K.stap === 4)) dukaKovuKrijg();
+      if (K.p === pvp.mij && (K.los || K.stap === 4) && !(dukaKovuVlucht && dukaKovuVlucht.p === pvp.mij)) dukaKovuKrijg();
       dukaKovu = null;
     }
     return;
   }
   dukaKovuLaad(); if (!dukaKovuKlaar()){ winkelMan.flip = true; return; }   // nog aan het laden: zolang de gewone Duka, naar de klant
   const [stap, t, bt, p] = kv;
-  if (!K || K.stap !== stap || K.p !== p || Math.abs(K.t - t) > 0.3)
-    dukaKovu = { stap, t, breekT: bt < 0 ? null : bt, p, los: K && K.p === p ? K.los : false };
+  if (!K || K.stap !== stap || K.p !== p || Math.abs(K.t - t) > 0.3){
+    dukaKovu = { stap, t, breekT: bt < 0 ? null : bt, p, los: K && K.p === p ? K.los : false, ank: K && K.p === p ? K.ank : null };
+    if (!K || K.p !== p) dukaKovuAankondig(p);
+  }
   winkelMan.fase = 'kovu';
 }
 // de gast, elk beeld: geen eigen besluiten, alleen verder lopen naar het doel dat de host gaf
@@ -39848,7 +39850,7 @@ function dukaWolkTeken(groundY, scale, cx){
 // Kovu (kovu4); de vingers die om de balk lagen (<map>_voor_NN.png) komen er weer overheen.
 // Volgorde: kovu1, kovu2, kovu3 (de intro, dan de lus van bron 111 tot 193 zolang de breekanimatie loopt), een crossfade
 // van kovu3 bron 193 naar kovu4 bron 26 (zijn eerste beeld), kovu4, terug naar idle (kovu4 eindigt op idle_00).
-// Nog niet in een level: alleen de sandboxknoppen Duka: Kovu en Kovu: 3 to 4 (dukaKovuSb).
+// In Co-op bij de toonbank (zie hieronder), en in de sandbox de knoppen Duka: Kovu en Kovu: 3 to 4 (dukaKovuSb).
 const DKOVU = {
   json: 'karakters/duka/kovu.json', dir: 'karakters/duka/',
   lus: [111, 193],          // de lus in clip 3, in bronbeelden (24 fps); 193 sluit aan op het eerste beeld van kovu4
@@ -39866,6 +39868,14 @@ const DKOVU = {
   // de geluiden (ElevenLabs, sounds/kovu/): de bijl op het blad (clip 3 begint), het breken (de breekanimatie begint),
   // het werk aan de stok (het breken is klaar) en de opgloei als hij Kovu omhoog houdt (de overgang naar clip 4)
   geluid: { neer: ['sounds/kovu/bijl_neer.mp3', 0.8], breek: ['sounds/kovu/breek.mp3', 0.85], werk: ['sounds/kovu/werk.mp3', 0.7], omhoog: ['sounds/kovu/omhoog.mp3', 0.75] },
+  // de overhandiging (Tom, 1-12-2026): waar de balk zijn hand verlaat (los) neemt het spel Kovu over en laat hem in een
+  // boog naar de hand van wie hem krijgt vliegen, draaiend, met een groen spoor; daar een groene vang-flits, en pas dan
+  // heeft die speler hem. duur in s, boog de top boven de rechte lijn in Amir, draai hoeveel slagen hij om zijn as maakt,
+  // hand de hoogte van de hand boven de voeten in Amir, vang hoe lang de flits duurt
+  vlucht: { duur: 0.62, boog: 0.55, draai: 1.5, hand: 0.55, vang: 0.7 },
+  // het aftellen van de winkel (Ready) wacht op Duka: loopt de reeks of vliegt Kovu nog, dan gaat de host pas na
+  // naVertrek s na de overhandiging de straat op, en hooguit wachtMax s langer dan het aftellen zelf
+  naVertrek: 1.2, wachtMax: 45,
   rust: 1.5,                // de sandbox: zo lang staat hij in zijn idle voor hij het opnieuw doet
   traag: 1,                 // de sandboxknop Kovu slow zet dit op 0.3
   data: null, img: null, wapen: null, breekData: null, breekImg: null, laadt: false
@@ -39875,8 +39885,9 @@ let dukaKovuSb = null;      // de sandbox: { modus: 'heel' of 'overgang', wacht 
 // Co-op (ook Co-op solo en City Survival): een stokspeler met Veteran's Axe drukt E bij de toonbank (binnenEBij, soort
 // 'bijl') en geeft Duka de bijl. De host is de baas over Duka (zie "Duka over de lijn"): een gast stuurt 'dkovu',
 // de host zet hem in de rij (dukaKovuRij) en speelt de reeks; de stand gaat mee in dk, zodat ieder
-// in de winkel dezelfde Duka ziet. Kovu (mpKoop().kovu) komt bij de speler zelf: op het beeld waar de balk zijn hand
-// verlaat (DKOVU.los), of meteen als de winkel dichtgaat voor het zover is (dukaKovuAf).
+// in de winkel dezelfde Duka ziet. Kovu (mpKoop().kovu) komt bij de speler zelf: als hij na DKOVU.los (de balk verlaat
+// zijn hand) in zijn hand landt (zie "de overhandiging"), of meteen als de winkel dichtgaat voor het zover is (dukaKovuAf).
+// Het aftellen van de winkel wacht daarop (dukaKovuBezig in mpcVertrekStap).
 const dukaKovuRij = [];     // de host: wie er nog op zijn beurt wacht (spelerslots)
 let dukaKovuMijn = false;   // ik gaf de bijl en heb Kovu nog niet
 function dukaKovuMag(){
@@ -39903,7 +39914,7 @@ function dukaKovuKrijg(){
 }
 // de reeks houdt op (de winkel gaat dicht): wie nog wachtte krijgt Kovu meteen, Duka staat weer gewoon
 function dukaKovuAf(){
-  dukaKovuKrijg(); dukaKovu = null; dukaKovuRij.length = 0;
+  dukaKovuKrijg(); dukaKovu = null; dukaKovuRij.length = 0; dukaKovuVlucht = null; dukaKovuVangst.length = 0;
   if (winkelMan.fase === 'kovu'){ winkelMan.fase = 'rust'; winkelMan.flip = true; winkelMan.anim = 'idle'; winkelMan.t = 0; winkelMan.klok = 1; }
 }
 function dukaKovuLaad(){
@@ -40008,6 +40019,7 @@ function dukaKovuStart(modus, p){
     dukaKovu = { stap: 3, t: (b - 12) / D.data.fps, breekT: D.breekData.duur, p: -1, los: false };
   }
   M.fase = 'kovu'; M.flip = false; dukaZet(M, 'idle');
+  dukaKovuAankondig(dukaKovu.p);
 }
 // elk beeld (vanuit winkelManStap): de sandbox start hem als hij rustig staat; geeft true zolang de reeks loopt
 function dukaKovuStap(dt, M){
@@ -40039,10 +40051,10 @@ function dukaKovuStap(dt, M){
   }
   else if (K.stap === 'fade' && K.t >= D.fade){ K.stap = 4; }     // kovu4 liep in de fade al mee (K.t telt door)
   else if (K.stap === 4 && !K.los && (L.kovu4[n] || L.kovu4[L.kovu4.length - 1]).bron >= D.los){   // de balk verlaat zijn hand
-    K.los = true; if (K.p === pvp?.mij) dukaKovuKrijg();
+    K.los = true; dukaKovuVluchtStart(K);
   }
   if (K.stap === 4 && n >= L.kovu4.length){
-    if (K.p === pvp?.mij) dukaKovuKrijg();
+    if (K.p === pvp?.mij && !dukaKovuVlucht) dukaKovuKrijg();
     dukaKovu = null; M.fase = 'rust'; M.flip = true; M.anim = 'idle'; M.t = 0; M.klok = winkelRnd(WINKEL.man.rust[0], WINKEL.man.rust[1]);
     if (S) S.wacht = D.rust;
     return false;
@@ -40053,7 +40065,7 @@ function dukaKovuStap(dt, M){
 function dukaKovuHouding(g, m, i, x, y, k){
   const D = DKOVU, f = D.img[m][i], e = D.data.maps[m][i]; if (!f) return;
   g.drawImage(f.im, x, y, D.data.w * k, D.data.h * k);
-  if (e.x != null){
+  if (e.x != null && !(m === 'kovu4' && dukaKovu && dukaKovu.los)){   // na los vliegt hij los (dukaKovuVluchtTeken)
     const W = m === 'kovu4' ? D.kovu : D.bijl, im = D.wapen[m === 'kovu4' ? 'kovu' : 'bijl'];
     const s = W.lang * D.data.fig * k / im.naturalWidth;
     g.save(); g.globalAlpha *= e.dek; g.translate(x + e.x * k, y + e.y * k); g.rotate(e.hoek);
@@ -40067,7 +40079,14 @@ function dukaKovuTeken(nx, voet, A){
   const D = DKOVU, J = D.data, K = dukaKovu, h = A * DUKA.tall * J.h / J.fig, k = h / J.h;
   const x = nx - J.ax * k, y = voet - J.ground * k, fps = J.fps, L = J.maps;
   const nr = (m, t) => Math.min(L[m].length - 1, Math.floor(t * fps));
-  if (K.stap !== 'fade') { const m = 'kovu' + K.stap; dukaKovuHouding(ctx, m, nr(m, K.t), x, y, k); return; }
+  if (K.stap !== 'fade') {
+    const m = 'kovu' + K.stap, i = nr(m, K.t), e = L[m][i];
+    if (m === 'kovu4' && !K.los && e && e.x != null && winkelMan.w){   // waar Kovu nu in zijn hand zit, voor de overhandiging
+      const sc = A / CHAR_H;
+      K.ank = { X: dukaX(winkelMan.w) + (x + e.x * k - nx) / sc, h: (voet - 0.04 * A - (y + e.y * k)) / sc, hoek: e.hoek };
+    }
+    dukaKovuHouding(ctx, m, i, x, y, k); return;
+  }
   // de crossfade: beide houdingen apart, dan opgeteld (lighter) met 1-u en u, zodat hij halverwege niet doorschijnt
   const u = Math.min(1, K.t / D.fade), rand = h * 0.6, cw = Math.ceil(J.w * k + 2 * rand), ch = Math.ceil(h + 2 * rand);
   const C = dukaKovuMeng;
@@ -40081,6 +40100,88 @@ function dukaKovuTeken(nx, voet, A){
   gc.globalCompositeOperation = 'source-over'; gc.globalAlpha = 1;
   ctx.drawImage(C.c, x - rand, y - rand);
 }
+// ---- Duka en Kovu: de overhandiging ----
+// Op DKOVU.los laat Duka Kovu los. Wie in die winkel staat (en dus het anker zag, K.ank) ziet Kovu dan in een boog naar
+// de hand van wie hem krijgt vliegen (K.p; in de sandbox naar Amir), met een groene vang-flits bij aankomst. Pas daar
+// krijgt die speler hem (dukaKovuKrijg); gaat de winkel eerder dicht, dan meteen (dukaKovuAf). Ieder speelt de vlucht zelf
+// af op de stand van de host (dk), dus er gaat niets extra over de lijn.
+let dukaKovuVlucht = null;  // { p, X, h, hoek, t }: waar hij vertrok (wereld) en hoe lang hij al vliegt
+const dukaKovuVangst = [];  // de vang-flitsen: [{ p, X, h, t }]
+function dukaKovuVluchtStart(K){
+  const hier = K.ank && dukaKovuSfeerWil();
+  if (!hier){ if (K.p === pvp?.mij) dukaKovuKrijg(); return; }   // niet in deze winkel: geen vlucht te zien
+  dukaKovuVlucht = { p: K.p, X: K.ank.X, h: K.ank.h, hoek: K.ank.hoek, t: 0 };
+}
+// waar de ontvanger nu is: [wereld-x, hoogte van de voeten] (de sandbox en ik: Amir zelf)
+function dukaKovuDoel(p){
+  if (p == null || p < 0 || !pvp || p === pvp.mij) return [playerX(), ph];
+  const g = pvp.anders && pvp.anders[p] && pvp.anders[p].g;
+  if (g && Number.isFinite(g.x)) return [g.x, g.h || 0];
+  return null;
+}
+// de naam erbij: wie in de winkel staat ziet voor wie Duka werkt (de gever zelf kreeg al zijn eigen regel)
+function dukaKovuAankondig(p){
+  if (p == null || p < 0 || !pvp || p === pvp.mij) return;
+  const b = binnenBij(world); if (!b || b.winkel !== winkelMan.w) return;
+  flashHint(mpSpelerNoem(p) + " gives Duka the Veteran's Axe", 3200);
+}
+// elk beeld in de winkel (na het donker van binnenNa): de vliegende Kovu en de vang-flits
+function dukaKovuVluchtTeken(groundY, scale, cx){
+  const V = dukaKovuVlucht, D = DKOVU, Z = D.vlucht, A = CHAR_H * scale;
+  const nu = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, nu - (dukaKovuVluchtTeken.nu || nu))); dukaKovuVluchtTeken.nu = nu;
+  const im = D.wapen && D.wapen.kovu;
+  if (V){
+    V.t += dt * D.traag;
+    const doel = dukaKovuDoel(V.p) || [V.X + 1.2 * CHAR_H, 0];
+    const tx = doel[0], th = doel[1] + Z.hand * CHAR_H;
+    const plek = u => { const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;   // zacht weg, zacht aan
+      return [V.X + (tx - V.X) * e, V.h + (th - V.h) * e + Math.sin(Math.PI * u) * Z.boog * CHAR_H, V.hoek + e * Z.draai * Math.PI * 2]; };
+    const u = Math.min(1, V.t / Z.duur);
+    if (imgReady(im)){
+      const L = D.kovu.lang * A * DUKA.tall, s = L / im.naturalWidth;
+      const een = (u2, alfa) => {
+        const [X, h, r] = plek(u2);
+        ctx.save(); ctx.globalAlpha = alfa; ctx.translate(cx + (X - world), groundY - h * scale); ctx.rotate(r);
+        ctx.drawImage(im, -D.kovu.grip * im.naturalWidth * s, -D.kovu.steel * s, im.naturalWidth * s, im.naturalHeight * s); ctx.restore();
+      };
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';   // het groene spoor
+      for (let i = 1; i <= 4; i++){
+        const u2 = u - i * 0.06; if (u2 <= 0) break;
+        const [X, h] = plek(u2), x = cx + (X - world), y = groundY - h * scale, r = A * (0.16 - i * 0.02);
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, 'rgba(125,255,140,' + (0.32 - i * 0.06) + ')'); g.addColorStop(1, 'rgba(125,255,140,0)');
+        ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+      }
+      ctx.restore();
+      een(u, 1);
+    }
+    if (u >= 1){
+      dukaKovuVangst.push({ p: V.p, X: tx, h: th, t: 0 });
+      dukaKovuVlucht = null;
+      if (V.p === pvp?.mij) dukaKovuKrijg();
+      else {
+        if (kovuSnd) banStemSpeel(kovuSnd.wakker, 0.35);   // de anderen horen hem zachter landen
+        if (pvp && V.p >= 0) flashHint(mpSpelerNoem(V.p) + " receives Kovu, War Veteran's Scar", 3600);
+      }
+    }
+  }
+  // de vang-flits: een groene ring en een gloed om de hand, die meeloopt met de ontvanger
+  for (let i = dukaKovuVangst.length - 1; i >= 0; i--){
+    const F = dukaKovuVangst[i]; F.t += dt;
+    const k = F.t / Z.vang; if (k >= 1){ dukaKovuVangst.splice(i, 1); continue; }
+    const doel = dukaKovuDoel(F.p); if (doel){ F.X = doel[0]; F.h = doel[1] + Z.hand * CHAR_H; }
+    const x = cx + (F.X - world), y = groundY - F.h * scale, uit = 1 - k;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const r = A * (0.12 + 0.5 * k), g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(160,255,170,' + (0.7 * uit) + ')'); g.addColorStop(0.5, 'rgba(125,255,140,' + (0.3 * uit) + ')'); g.addColorStop(1, 'rgba(125,255,140,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    ctx.globalAlpha = 0.8 * uit; ctx.strokeStyle = '#7dff8c'; ctx.lineWidth = A * 0.03 * uit;
+    ctx.beginPath(); ctx.arc(x, y, A * (0.1 + 0.75 * k), 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+}
+// het aftellen van de winkel wacht hierop: de reeks loopt (voor een speler), iemand wacht op zijn beurt, of Kovu vliegt nog
+function dukaKovuBezig(){ return !!(dukaKovu && dukaKovu.p >= 0) || dukaKovuRij.length > 0 || !!dukaKovuVlucht || dukaKovuMijn; }
 // op het blad (na de toonbank): de bijl ligt er vanaf het moment dat hij hem uit zijn handen legt, breekt in de lus, en
 // Kovu blijft liggen tot hij hem in de crossfade weer oppakt (dan vervaagt hij op het blad)
 function dukaKovuBlad(nx, vloer, A){
@@ -40383,6 +40484,7 @@ function binnenNa(groundY, scale, cx){
   ctx.restore();
   kivDonkerNa(G, groundY, scale, cx);                  // Kivuli er: de kamer donker met de lichtpoel van zijn lantaarn (zie "Kivuli: de sfeer")
   dukaKovuDonkerNa(G, groundY, scale, cx);             // Duka en Kovu: de kamer donker met een warme poel rond Duka (zie "Duka en Kovu: de sfeer")
+  if (dukaKovuVlucht || dukaKovuVangst.length) dukaKovuVluchtTeken(groundY, scale, cx);   // Duka en Kovu: de overhandiging, over het donker heen
   wkkNaTeken();                                         // de winkel als kamer: bordjes, labels en het gekozen ding over het schemer heen (WKK)
   if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false);
   if (E && (E.soort === 'klaar' || E.soort === 'bijl')){   // de deur van de winkel: wat E hier doet, boven de knop (WK_DEUR); of de bijl aan Duka
@@ -83989,7 +84091,7 @@ function mpcKlaarDruk(){
 function mpcWinkelKlaar(){
   const C = mpcWs(); if (!C.inWinkel) return;
   const allemaal = pvp.spelers.every(p => C.wkKlaar[p]);
-  if (allemaal && !C.vertrek){ C.vertrek = performance.now() + MPC_WINKEL_WEG.aftel * 1000; pvpZend({ t: 'wkvertrek', aan: true }); }
+  if (allemaal && !C.vertrek){ C.kovuWachtTot = null; C.vertrek = performance.now() + MPC_WINKEL_WEG.aftel * 1000; pvpZend({ t: 'wkvertrek', aan: true }); }
   else if (!allemaal && C.vertrek){ C.vertrek = null; pvpZend({ t: 'wkvertrek', aan: false }); }
   mpcVertrekToon();
 }
@@ -83997,13 +84099,17 @@ function mpcWinkelKlaar(){
 function mpcVertrekStap(){
   const C = mpcWs(); if (!C || !C.inWinkel || !C.vertrek) return;
   mpcVertrekToon();
+  if (pvp.host && !pvp.dw && performance.now() >= C.vertrek && dukaKovuBezig()){   // Duka en Kovu: wacht tot Kovu overhandigd is
+    if (!C.kovuWachtTot) C.kovuWachtTot = performance.now() + DKOVU.wachtMax * 1000;
+    if (performance.now() < C.kovuWachtTot){ C.vertrek = performance.now() + DKOVU.naVertrek * 1000; return; }
+  }
   if (pvp.host && performance.now() >= C.vertrek){ pvpZend({ t: 'winkelUit' }); if (pvp.dw) duelWinkelUit(); else mpcWinkelUit(); }
 }
 let mpcVertrekTekst = '';
 function mpcVertrekToon(){
   const C = mpcWs(); if (!C) return;
   const n = C.vertrek ? Math.max(1, Math.ceil((C.vertrek - performance.now()) / 1000)) : 0;
-  const t = n ? 'Leaving in ' + n + '\u2026' : '';
+  const t = n ? (!pvp.dw && dukaKovuBezig() ? 'Waiting for Duka to finish Kovu\u2026' : 'Leaving in ' + n + '\u2026') : '';
   if (t === mpcVertrekTekst) return;
   mpcVertrekTekst = t;
   const el = document.getElementById('wkvertrek'); if (el) el.textContent = t;

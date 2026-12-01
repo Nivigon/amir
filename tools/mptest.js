@@ -487,14 +487,15 @@ async function buitProef(R){
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --kovuduka: Duka en Kovu in Co-op. Beiden met de stokken en de bijl, in de winkel. De gast geeft Duka de bijl (E bij de
-// toonbank): de host speelt de reeks voor iedereen, de gast ziet dezelfde Duka (dk), de bijl is weg en de gast krijgt Kovu
-// op het beeld waar de balk zijn hand verlaat. Dan de host; en een derde keer: de winkel gaat dicht voor de reeks klaar is,
-// Kovu komt er dan toch. De reeks op drievoudige snelheid (DKOVU.traag).
+// toonbank): de host speelt de reeks voor iedereen, de gast ziet dezelfde Duka (dk), de bijl is weg, de host ziet de naam
+// van de gast, Kovu vliegt bij allebei naar de gast en de gast krijgt hem als hij landt. Dan de host; een derde keer: Ready
+// van iedereen tijdens de reeks, het aftellen wacht op Duka en de winkel gaat pas na de overhandiging dicht; en een vierde
+// keer met DKOVU.wachtMax 0: de winkel gaat dan wel meteen dicht en Kovu komt er toch. De reeks op drievoudige snelheid.
 // node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast
 async function kovuDukaProef(R){
   const [H, G] = R;
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; DKOVU.traag = 3; });
-  await H.page.evaluate(() => { const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+  await H.page.evaluate(() => { pvp.regels.coop.kivuli = 0; const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); });   // Duka, niet Kivuli
   meld(await tot(G.page, () => pvp.coop.inWinkel && !stadTrapFade && !!binnenBij(world), null, 15000), 'iedereen in de winkel');
   await tot(H.page, () => pvp.coop.inWinkel && !stadTrapFade, null, 5000);
   await wacht(500);
@@ -502,6 +503,7 @@ async function kovuDukaProef(R){
   await G.page.evaluate(bijToonbank);
   await H.page.evaluate(() => { world = MPC_WINKEL_KAMER.toonbank + 250; ph = 0; onGround = true; jump = null; });
   meld(await tot(G.page, () => (binnenEBij() || {}).soort === 'bijl', null, 15000), 'de gast met de bijl: E bij de toonbank is de bijl aan Duka');
+  await H.page.evaluate(() => { window._hints = []; const f = flashHint; flashHint = (t, d) => { _hints.push(t); return f(t, d); }; });
   await G.page.evaluate(() => binnenE());
   meld(await G.page.evaluate(() => !buitHeb('bijl') && !mpKoop().kovu), 'de bijl is weg, Kovu nog niet');
   const gSlot = await G.page.evaluate(() => pvp.mij);
@@ -511,8 +513,13 @@ async function kovuDukaProef(R){
   const loop = await Promise.all(R.map(r => r.page.evaluate(() => dukaKovu ? dukaKovu.stap + '@' + dukaKovu.t.toFixed(2) : '-')));
   meld(new Set(loop.map(x => x.split('@')[0])).size === 1, 'dezelfde stap bij allebei (' + loop.join(' ') + ')');
   if (shots){ fs.mkdirSync(shots, { recursive: true }); for (const r of R) await r.page.screenshot({ path: path.join(shots, 'kovuduka_' + r.wie + '.png') }); }
-  meld(await tot(G.page, () => mpKoop().kovu === true, null, 30000), 'de gast krijgt Kovu');
-  meld(await G.page.evaluate(() => dukaKovu && dukaKovu.stap === 4), 'op het beeld waar de balk zijn hand verlaat (nog in clip 4)');
+  meld(await H.page.evaluate(() => _hints.some(t => /gives Duka the Veteran's Axe/.test(t))), 'de host ziet wie Duka de bijl gaf');
+  await G.page.evaluate(() => { const f = dukaKovuKrijg; dukaKovuKrijg = () => { if (dukaKovuMijn) window._krijgNaVlucht = dukaKovuVangst.length > 0 && !dukaKovuVlucht; return f(); }; });
+  meld(await tot(G.page, () => !!dukaKovuVlucht || dukaKovuVangst.length > 0, null, 30000), 'Kovu vliegt bij de gast');
+  meld(await tot(H.page, () => !!dukaKovuVlucht || dukaKovuVangst.length > 0, null, 5000), 'en bij de host');
+  meld(await tot(G.page, () => mpKoop().kovu === true, null, 10000), 'de gast krijgt Kovu');
+  meld(await G.page.evaluate(() => window._krijgNaVlucht === true), 'pas als hij in zijn hand landt');
+  meld(await tot(H.page, () => _hints.some(t => /receives Kovu/.test(t)), null, 5000), 'de host ziet dat de gast Kovu krijgt');
   meld(await G.page.evaluate(() => kovuAan()), 'kovuAan bij de gast');
   meld(await tot(H.page, () => !dukaKovu && winkelMan.fase === 'rust', null, 15000) && await tot(G.page, () => !dukaKovu, null, 5000), 'daarna weer gewone Duka bij allebei');
   // de host
@@ -523,15 +530,32 @@ async function kovuDukaProef(R){
   meld(await tot(H.page, () => mpKoop().kovu === true, null, 40000), 'de host krijgt Kovu');
   meld(await G.page.evaluate(() => mpKoop().kovu === true), 'en de gast heeft de zijne nog');
   await tot(H.page, () => !dukaKovu, null, 15000);
-  // de winkel gaat dicht voor de reeks klaar is
+  // Ready van iedereen tijdens de reeks (op gewone snelheid, zodat het aftellen ruim voor het eind klaar is)
+  for (const r of R) await r.page.evaluate(() => { DKOVU.traag = 1; });
+  await G.page.evaluate(bijToonbank);
+  meld(await tot(G.page, () => (binnenEBij() || {}).soort === 'bijl', null, 15000), 'de gast nog een keer met de bijl');
+  await G.page.evaluate(() => binnenE());
+  meld(await tot(H.page, () => dukaKovu && dukaKovu.stap === 1, null, 20000), 'de host begint de reeks');
+  for (const r of R) await r.page.evaluate(() => mpcKlaarDruk());
+  await wacht(await H.page.evaluate(() => MPC_WINKEL_WEG.aftel * 1000) + 1500);
+  meld(await G.page.evaluate(() => pvp.coop.inWinkel && /Waiting for Duka/.test(mpcVertrekTekst)), 'Ready van iedereen tijdens de reeks: het aftellen wacht op Duka');
+  meld(await tot(G.page, () => !pvp.coop.inWinkel, null, 60000), 'na de overhandiging gaat de winkel dicht');
+  for (const r of R) await r.page.evaluate(() => { DKOVU.traag = 3; });
+  meld(await G.page.evaluate(() => mpKoop().kovu === true && !buitHeb('bijl') && !dukaKovuMijn), 'de gast heeft Kovu');
+  // de rem: met wachtMax 0 gaat de winkel meteen dicht, en Kovu komt er toch
+  await H.page.evaluate(() => { pvp.regels.coop.kivuli = 0; const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); });   // Duka, niet Kivuli
+  await tot(G.page, () => pvp.coop.inWinkel && !stadTrapFade && !!binnenBij(world), null, 40000);
+  await tot(H.page, () => pvp.coop.inWinkel && !stadTrapFade, null, 5000);
+  await wacht(500);
+  for (const r of R) await r.page.evaluate(() => { DKOVU.wachtMax = 0; });
   await G.page.evaluate(bijToonbank);
   await tot(G.page, () => (binnenEBij() || {}).soort === 'bijl', null, 15000);
   await G.page.evaluate(() => binnenE());
   await tot(H.page, () => dukaKovu && dukaKovu.stap === 2, null, 20000);
   for (const r of R) await r.page.evaluate(() => mpcKlaarDruk());
-  meld(await tot(G.page, () => !pvp.coop.inWinkel, null, 15000), 'Ready van iedereen: de winkel gaat dicht tijdens de reeks');
-  meld(await G.page.evaluate(() => mpKoop().kovu === true && !buitHeb('bijl') && !dukaKovuMijn), 'de gast heeft Kovu toch');
-  meld(await H.page.evaluate(() => !dukaKovu && !dukaKovuRij.length), 'de host is de reeks kwijt');
+  meld(await tot(G.page, () => !pvp.coop.inWinkel, null, 15000), 'met wachtMax 0: de winkel gaat dicht tijdens de reeks');
+  meld(await G.page.evaluate(() => mpKoop().kovu === true && !buitHeb('bijl') && !dukaKovuMijn), 'de gast heeft Kovu toch (' + await G.page.evaluate(() => JSON.stringify({ kovu: mpKoop().kovu, bijl: buitHeb('bijl'), mijn: dukaKovuMijn, kiv: !!kivDukaWeg() })) + ')');
+  meld(await H.page.evaluate(() => !dukaKovu && !dukaKovuRij.length && !dukaKovuVlucht), 'de host is de reeks kwijt');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --sperenzien: de gast draagt een Pathfinder in de hand, een Shield Piercer en Ardhi's Reach op de rug, met gif; de host
