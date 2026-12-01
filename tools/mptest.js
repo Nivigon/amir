@@ -405,8 +405,8 @@ async function reiProef(R){
 }
 // --baaskist: de baaskist van Reinier in Co-op (BUIT). De host heeft de speer, de gast de stokken. Reinier sterft bij de
 // host: de kist staat bij allebei, met dezelfde buit. Zolang er een vijand leeft gaat hij niet open. De host opent: het
-// goud voor allebei, de rest voor de host, de bijl blijft liggen (de host kan hem niet dragen). De winkel wacht, een nieuwe
-// ronde doet de kist dicht, en daarna pakt de gast de bijl: de kist is leeg en verdwijnt bij allebei.
+// goud voor allebei, het buitvenster voor de host, Take all geeft hem alles behalve de bijl (die kan hij niet dragen). De
+// winkel wacht, een nieuwe ronde doet de kist dicht, en daarna pakt de gast de bijl uit het venster: leeg en weg.
 // node tools/mptest.js --baaskist --spelers 2 --stokken gast
 async function buitProef(R){
   const [H, G] = R;
@@ -440,24 +440,45 @@ async function buitProef(R){
   const kal0 = await H.page.evaluate(() => hppotionCarry);
   await H.page.evaluate(() => kistE());
   meld(await tot(G.page, () => kisten.find(k => k.loot).open, null, 3000), 'de host opent: de kist gaat bij de gast ook open');
+  meld(await tot(H.page, () => !!buitUI, null, 2000), 'de host ziet het buitvenster');
+  meld(await G.page.evaluate(() => !buitUI), 'de gast niet (hij drukte geen E)');
+  await H.page.evaluate(() => buitPakAlles(buitUI));
+  await wacht(800);
   meld(await H.page.evaluate(k0 => hppotionCarry > k0 && Object.keys(islotTas).length > 0 && buitHeb('brief') && !buitHeb('bijl'), kal0),
-    'de host krijgt het ding van Kivuli, de kalebassen en het briefje, niet de bijl');
+    'Take all: de host krijgt het ding van Kivuli, de kalebassen en het briefje, niet de bijl');
   meld(await G.page.evaluate(g0 => pvp.coop.goud >= g0 + BUIT.goud && !buitHeb('brief') && !Object.keys(islotTas).length, goud0), 'de gast krijgt het goud, verder niets');
-  meld(await H.page.evaluate(() => kisten.find(k => k.loot).bijlLigt) && await G.page.evaluate(() => kisten.find(k => k.loot).bijlLigt), 'de bijl blijft op de open kist liggen, bij allebei');
+  meld(await G.page.evaluate(() => kisten.find(k => k.loot).inhoud.map(x => x.weg ? '-' : x.s).join() === '-,-,-,bijl'), 'de gast ziet dat alleen de bijl er nog in zit');
+  // de gast opent het venster ook en pakt een vak dat al weg is: geweigerd
+  await G.page.evaluate(() => kistE());
+  meld(await tot(G.page, () => !!buitUI, null, 2000), 'de gast opent het buitvenster van de open kist');
+  await G.page.evaluate(() => buitPak(buitUI, 0));
+  await wacht(600);
+  meld(await G.page.evaluate(() => !Object.keys(islotTas).length), 'een vak dat al gepakt is krijgt de gast niet');
+  await G.page.evaluate(() => buitUIDicht());
+  if (shots){ fs.mkdirSync(shots, { recursive: true }); await H.page.evaluate(() => kistE()); await wacht(300); await H.page.screenshot({ path: path.join(shots, 'kistui_host.png') }); await H.page.evaluate(() => buitUIDicht()); }
   // de winkel wacht tot hij leeg is
   await H.page.evaluate(() => { const C = pvp.coop; C.fase = 'naarWinkel'; C.klok = 0; });
   await wacht(1500);
   meld(await H.page.evaluate(() => pvp.coop.fase === 'naarWinkel' && pvp.coop.kistWacht), 'de winkel wacht: de kist is nog niet leeg');
-  // een nieuwe ronde: de kist gaat dicht
+  // een nieuwe ronde: de kist gaat dicht (en het venster ook)
+  await H.page.evaluate(() => kistE());
   await H.page.evaluate(() => { const C = pvp.coop; C.kistWacht = false; C.fase = 'wacht'; C.klok = 0.05; });
   meld(await tot(G.page, () => !kisten.find(k => k.loot).open, null, 3000), 'een nieuwe ronde: de kist gaat dicht, ook bij de gast');
+  meld(await H.page.evaluate(() => !buitUI), 'en het venster van de host gaat dicht');
   await wacht(1500);
   await H.page.evaluate(vrij);
-  meld(await tot(G.page, () => !buitVijandenLeven(), null, 5000), 'de vijanden van die ronde weer weg');
+  await wacht(2500);                                   // een vijand die nog uit een deur kwam
+  await H.page.evaluate(vrij);
+  meld(await tot(H.page, () => !buitVijandenLeven(), null, 5000) && await tot(G.page, () => !buitVijandenLeven(), null, 5000), 'de vijanden van die ronde weer weg, bij allebei');
+  const goud1 = await G.page.evaluate(() => pvp.coop.goud);
   await G.page.evaluate(() => kistE());
-  meld(await tot(G.page, () => buitHeb('bijl'), null, 3000), 'de gast (stokken) opent de dichte kist en krijgt de bijl');
-  meld(await tot(H.page, () => { const k = kisten.find(k => k.loot); return k && !k.bijlLigt && buitLeeg(k); }, null, 3000), 'bij de host is de kist nu leeg');
+  meld(await tot(G.page, () => !!buitUI, null, 3000), 'de gast (stokken) opent de dichte kist: het venster');
+  await G.page.evaluate(() => buitPak(buitUI, buitUI.inhoud.findIndex(x => x.s === 'bijl')));
+  meld(await tot(G.page, () => buitHeb('bijl'), null, 3000), 'de gast pakt de bijl');
+  meld(await G.page.evaluate(g1 => pvp.coop.goud === g1, goud1), 'het goud komt er geen tweede keer bij');
+  meld(await tot(H.page, () => buitLeeg(kisten.find(k => k.loot)), null, 3000), 'bij de host is de kist nu leeg');
   meld(await G.page.evaluate(() => !Object.keys(islotTas).length && pvp.coop.koop.buit_bijl === true), 'de gast kreeg alleen de bijl (in mpKoop)');
+  meld(await tot(G.page, () => !buitUI, null, 2000), 'een lege kist: het venster gaat vanzelf dicht');
   meld(await tot(H.page, () => kisten.find(k => k.loot).weg, null, 6000) && await tot(G.page, () => kisten.find(k => k.loot).weg, null, 3000), 'de lege kist verdwijnt bij allebei');
   await H.page.evaluate(() => { const C = pvp.coop; C.fase = 'naarWinkel'; C.klok = 0; });
   meld(await tot(H.page, () => pvp.coop.fase === 'winkel', null, 4000), 'nu gaat het team wel naar de winkel');

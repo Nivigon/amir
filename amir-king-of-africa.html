@@ -1086,6 +1086,26 @@
   #invuitleg{font-size:14px;color:rgba(242,232,213,.8)}
   #invsfeer{text-align:center;max-width:320px}
   #invgebruik.weg,#invslott.weg,#invprio.weg{display:none}
+  /* het buitvenster van de baaskist (BUIT): bovenin, het spel loopt door */
+  #kistui{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:none;z-index:6;max-width:92vw}
+  #kistui.on{display:block}
+  #kistui .invdoos{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 22px;border-radius:14px;
+    background:rgba(52,34,20,.96);border:2px solid #8a6a44;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center}
+  #kistui strong{font-size:22px;font-weight:800}
+  #kistgoud{font-size:14px;color:#f2c75a}
+  #kistgoud:empty{display:none}
+  #kistvakken{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .kistvak{width:108px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:8px;
+    border:2px solid #6b5034;background:rgba(0,0,0,.28);cursor:pointer;color:#f2e8d5;font:inherit}
+  .kistvak:hover{border-color:#f2c75a}
+  .kistvak img{height:52px;max-width:86px;object-fit:contain;display:block}
+  .kistvak b{font-size:13px}
+  .kistvak small{font-size:11px;color:rgba(242,232,213,.75)}
+  .kistvak.weg{opacity:.28;cursor:default;border-color:#6b5034}
+  .kistvak.nee small{color:#e8a060}
+  .kistvak.shake{animation:hppshake .38s ease}
+  #kistknoppen{display:flex;gap:8px}
+  #kistui small.kisttip{font-size:11px;color:rgba(242,232,213,.6)}
   #invgebruik.shake{animation:hppshake .38s ease}
   /* het tasje in de HUD: opent de inventory (ook op een telefoon) */
   #invknop{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;
@@ -31027,6 +31047,11 @@ addEventListener('keydown', e => {
     if (e.key === 'Escape' || e.key === 'e' || e.key === 'E'){ e.preventDefault(); winkelUIDicht(); }
     return;
   }
+  if (buitUI && !e.repeat){                      // het buitvenster van de baaskist (BUIT): E of Escape sluit, Enter pakt alles, 1-4 een vak
+    if (e.key === 'Escape' || e.key === 'e' || e.key === 'E'){ e.preventDefault(); buitUIDicht(); return; }
+    if (e.key === 'Enter'){ e.preventDefault(); buitPakAlles(buitUI); return; }
+    if (/^[1-4]$/.test(e.key)){ e.preventDefault(); buitPak(buitUI, +e.key - 1); return; }
+  }
   if (invUIAan){                                 // de inventory: Escape of I sluit hem, de rest doet niets
     if (e.key === 'Escape' || e.key === 'i' || e.key === 'I'){ e.preventDefault(); invUIDicht(); }
     return;
@@ -42612,9 +42637,9 @@ const KIST = {
   filter: 'saturate(1.35) contrast(1.15) brightness(0.88)',
   // de baaskist: de nomadenkist van Reinier (design/kist_reinier/, zie notities/reinier.md), een plaatje dicht en een open;
   // een kist met baas: true. breed: de dichte kist in Amir; ref: zijn breedte in px, zodat de open kist even breed tekent.
-  // bodem: de rij van de onderrand (de kwast hangt er een paar px onder), rand: de bovenrand van de open bak, binnen: de bak
+  // bodem: de rij van de onderrand (de kwast hangt er een paar px onder), rand: de bovenrand van de open bak
   baas: { src: 'design/kist_reinier/kist_reinier.png', open: 'design/kist_reinier/kist_reinier_open.png', breed: 0.8, ref: 526,
-          bodem: 426 / 436, bodemOpen: 626 / 637, rand: 386 / 637, binnen: [45 / 530, 485 / 530, 318 / 637] }
+          bodem: 426 / 436, bodemOpen: 626 / 637, rand: 386 / 637 }
 };
 let kistImg = null, kistBaasImg = null, kistBaasOpenImg = null;
 let kisten = [];
@@ -42635,7 +42660,7 @@ function kistReset(){ kisten = ((level && level.kisten) || []).map(kistMaak); }
 function kistBij(){
   if (dead || won) return null;
   for (const k of kisten){
-    if ((k.open && !(k.bijlLigt && stokAan())) || k.mpWacht || Math.abs(world - k.x) > KIST.bij) continue;
+    if ((k.open && !k.loot) || k.mpWacht || Math.abs(world - k.x) > KIST.bij) continue;   // een open baaskist: het buitvenster (BUIT)
     if (k.verschijn != null && k.verschijn < 0.5) continue;   // de baaskist komt nog tevoorschijn (BUIT)
     if (k.weg || (k.loot && buitLeeg(k))) continue;          // leeg: hij vervaagt (BUIT)
     if (k.h > ph + CHAR_H * KIST.hoog || k.h < ph - CHAR_H * 0.5) continue;
@@ -42647,13 +42672,13 @@ function kistE(){
   const k = kistBij();
   if (!k) return false;
   if (k.loot && buitVijandenLeven()){ flashHint('Defeat the enemies first', 1800); return true; }   // de baaskist: pas als ze dood zijn (BUIT)
+  if (k.loot && k.open){ buitUIOpen(k); return true; }   // een open baaskist: het buitvenster (BUIT)
   if (typeof mpCoopAan === 'function' && mpCoopAan()){ mpcKistE(k); return true; }   // Co-op: de host beslist wie hem opent
-  if (k.open){ k.bijlLigt = false; buitBijlGeef(); return true; }   // de bijl op een open baaskist (BUIT)
   kistOpenBeeld(k);
-  if (k.loot){                                      // de baaskist (BUIT): de buit een keer, de bijl voor een stokspeler
+  if (k.loot){                                      // de baaskist (BUIT): het goud een keer, de rest in het buitvenster
     banStemSpeel(houtRaakSnd, 0.5);
-    if (!k.gegeven){ playHppotionPickupSound(); buitOpen(k, true); k.gegeven = true; }
-    if (k.bijlLigt){ if (stokAan()){ k.bijlLigt = false; buitBijlGeef(); } else buitBijlNiet(); }
+    if (!k.gegeven){ buitGoud(k); k.gegeven = true; }
+    buitUIOpen(k);
     return true;
   }
   if (goudTelt()){ goud += k.goud; goudOnderweg += k.goud; goudVlieg({ x: k.x, base: k.h - CHAR_H * 0.3 }, k.goud); goudHud(); }   // het vliegt naar de teller (goudVlieg)
@@ -42677,6 +42702,7 @@ function kistStap(dt){
       const v0 = k.verschijn; k.verschijn += dt;
       if (v0 < 0 && k.verschijn >= 0){ banStemSpeel(houtRaakSnd, 0.45); shake = Math.max(shake, 0.12); }
     }
+    if (k === buitUI) buitUIStap();
     if (k.loot && !k.weg && buitLeeg(k)){ k.leegT = (k.leegT || 0) + dt; if (k.leegT > BUIT.leegWeg + BUIT.vaag) k.weg = true; }   // leeg: hij vervaagt (BUIT)
     for (const m of k.munten){                      // in Amir per seconde, zwaartekracht naar beneden, ze blijven liggen
       if (m.rust){ m.t += dt; continue; }
@@ -42715,15 +42741,7 @@ function drawKisten(groundY, scale, cx){
       const top = voet - ih * (isOpen ? B.bodemOpen : B.bodem) * pop;
       ctx.drawImage(im, bx - iw / 2, top, iw, ih * pop);
       romp = isOpen ? top + ih * pop * B.rand : top + ih * 0.3;   // dicht: zo komt de fonkeling op de bovenste hoeken
-      if (isOpen){                                  // goud in de bak
-        const x0 = bx - iw / 2 + iw * B.binnen[0], x1 = bx - iw / 2 + iw * B.binnen[1], yb = romp, yt = top + ih * pop * B.binnen[2];
-        const hoog = (yb - yt) * (0.35 + 0.45 * oe);
-        const gr = ctx.createLinearGradient(0, yb - hoog, 0, yb);
-        gr.addColorStop(0, '#ffe08a'); gr.addColorStop(0.55, '#d9a536'); gr.addColorStop(1, '#7a5212');
-        ctx.fillStyle = gr;
-        ctx.beginPath(); ctx.moveTo(x0, yb); ctx.quadraticCurveTo((x0 + x1) / 2, yb - hoog * 2, x1, yb); ctx.closePath(); ctx.fill();
-      }
-      if (k.bijlLigt && o > 0) buitBijlTeken(k, bx, romp, w);
+      // de inhoud zie je niet in de kist liggen: die staat in het buitvenster (buitUIOpen)
     } else {
     if (o > 0){                                     // binnenin: donker hout en goud dat glanst
       const bh = dekH * 0.95 * oe;
@@ -42771,11 +42789,11 @@ function drawKisten(groundY, scale, cx){
 // ---- de baaskist: de buit van Reinier ----
 // Sterft Reinier (v1 of v2), dan komt na BUIT.wacht een baaskist (KIST.baas) tevoorschijn waar hij viel. Erin: het goud
 // voor het gevecht (in Co-op voor iedereen), altijd een ding van Kivuli en een of twee kalebassen (voor wie hem opent,
-// de eerste die E drukt), een kans op Veteran's Axe en soms een gescheurd briefje. Alle kansen uit een knikkerzak
-// (regel 16), een verse zak per level. De bijl kan alleen een stokspeler hebben: opent een speerspeler de kist, dan
-// blijft de bijl op de open kist liggen tot een stokspeler E drukt. Voorlopig ook met een volle tas. Later lever je
-// de bijl in bij Duka, die er Kovu van maakt (KOVU). In Co-op beslist de host (de dood, de buit, wie wat krijgt) en
-// meldt hij het met kistNieuw, kistOpen en kistBijl. Bezit: in Co-op in mpKoop() (buit_bijl, buit_brief, gaat mee in
+// wie het pakt), een kans op Veteran's Axe en soms een gescheurd briefje. Alle kansen uit een knikkerzak (regel 16),
+// een verse zak per level. Open is er een buitvenster (buitUIOpen) met een vak per ding: wie het eerst klikt krijgt
+// het, ook met een volle tas; de bijl kan alleen een stokspeler pakken. Leeg is hij als alle vakken gepakt zijn. Later
+// lever je de bijl in bij Duka, die er Kovu van maakt (KOVU). In Co-op beslist de host (de dood, de buit, wie welk vak
+// krijgt) en meldt hij het met kistNieuw, kistOpen en kistPakt. Bezit: in Co-op in mpKoop() (buit_bijl, buit_brief, gaat mee in
 // de rejoin en de episode), anders in buitBezit.
 const BUIT = {
   goud: 30,                     // het goud voor het gevecht
@@ -42788,10 +42806,9 @@ const BUIT = {
     'Green in the dark. Then nothing. I did not see who held it.',
     'Do not take what he carries. It was never his to give.',
     'Rare, but not unique. Some carry. Lethal...' ],
-  bijlSrc: 'items/buit/veteran_axe.png', bijlIcoon: 'items/buit/veteran_axe_icoon.png', briefSrc: 'items/buit/briefje.png'
+  bijlIcoon: 'items/buit/veteran_axe_icoon.png', briefSrc: 'items/buit/briefje.png'
 };
-var buitBezit = {}, buitZakken = {}, buitZakVan = null, buitBijlImg = null;   // var: islotReset kan eerder lopen
-function buitLaad(){ if (!buitBijlImg) buitBijlImg = zetBron(new Image(), BUIT.bijlSrc, () => console.warn('ontbreekt: ' + BUIT.bijlSrc)); }
+var buitBezit = {}, buitZakken = {}, buitZakVan = null, buitUI = null;   // var: islotReset kan eerder lopen; buitUI: de kist van het open buitvenster
 // een knikkerzak per soort, vers per level
 function buitTrek(naam, knikkers){
   if (buitZakVan !== level){ buitZakken = {}; buitZakVan = level; }
@@ -42815,16 +42832,15 @@ function buitVijandenLeven(){
   for (const L of [...straatVijanden(), reinieren]) for (const v of L) if (kovuLevend(v)) return true;
   return false;
 }
-function buitLeeg(k){ return !!(k.gegeven && !k.bijlLigt); }
+function buitLeeg(k){ return !!(k.gegeven && k.inhoud.every(x => x.weg)); }
 function buitNietLeeg(){ return kisten.some(k => k.loot && !k.weg && !buitLeeg(k)); }
 // een nieuwe ronde: een open baaskist die nog niet leeg is gaat dicht (true als er een dichtging)
 function buitKistenDicht(){
   let n = 0;
-  for (const k of kisten) if (k.loot && k.open && !buitLeeg(k)){ k.open = false; k.openT = 0; k.munten.length = 0; n++; }
+  for (const k of kisten) if (k.loot && k.open && !buitLeeg(k)){ k.open = false; k.openT = 0; k.munten.length = 0; n++; if (buitUI === k) buitUIDicht(); }
   if (n) banStemSpeel(houtRaakSnd, 0.35);
   return n > 0;
 }
-function buitBijlNiet(){ setTimeout(() => flashHint("Only a stick fighter can carry the Veteran's Axe", 3200), 1800); }
 function buitBriefTrek(){ return 1 + buitTrek('briefTekst', BUIT.brieven.map((_, i) => i)); }   // welk briefje (1, 2 of 3)
 function buitWaarde(n){ const K = mpCoopAan() ? mpKoop() : null; return K ? K['buit_' + n] : buitBezit[n]; }
 function buitHeb(n){ return !!buitWaarde(n); }
@@ -42838,41 +42854,90 @@ function buitNaDood(s){
   buitKistZet({ x: Math.round(s.x), h: s.base || terrainH(s.x), loot: buitRol() }, true);
 }
 function buitKistZet(d, zend){
-  kistLaad(true); buitLaad(); islotLaad();
+  kistLaad(true); islotLaad();
   const k = kistMaak({ x: d.x, y: d.h, vast: true, baas: true, goud: d.loot.goud });
   k.loot = d.loot; k.verschijn = d.direct ? 0.6 : -BUIT.wacht;
-  k.bijlLigt = !!d.loot.bijl; k.gegeven = false;   // bijlLigt: de bijl zit er nog in (op een open kist zie je hem liggen)
+  k.inhoud = buitInhoud(d.loot); k.gegeven = false;   // de vakken van het buitvenster; gegeven: het goud is uitgedeeld
   kisten.push(k);
   if (zend && mpCoopAan()) pvpZend({ t: 'kistNieuw', x: d.x, h: d.h, l: d.loot });
 }
-// de kist gaat voor het eerst open: het goud, en voor wie hem opende (mijn) de rest; de bijl gaat apart (bijlLigt)
-function buitOpen(k, mijn){
-  const L = k.loot, delen = [];
-  if (mpCoopAan()) mpcGoudErbij(L.goud, "the veteran's chest");
-  else if (goudTelt()){ goud += L.goud; goudOnderweg += L.goud; goudVlieg({ x: k.x, base: k.h - CHAR_H * 0.3 }, L.goud); goudHud(); delen.push(L.goud + ' gold'); }
-  if (mijn){
-    islotTas[L.item] = (islotTas[L.item] || 0) + 1; delen.push(ISLOT.info[L.item].naam);
-    hppotionCarry += L.kalebas; hppotionHud(); hppotionHudAnim('pulse'); delen.push(L.kalebas + (L.kalebas > 1 ? ' gourds' : ' gourd'));
-    if (L.brief){ buitZet('brief', L.brief); delen.push('a torn note'); }   // een later briefje vervangt het vorige
-    balkHud(); invHud();
-    flashHint("The veteran's chest: " + delen.join(', '), 3600);
+// de vakken van de kist, in vaste volgorde (de index is ook de naam in de Co-op-berichten)
+function buitInhoud(L){
+  const v = [{ s: 'item', k: L.item }, { s: 'kalebas', n: L.kalebas }];
+  if (L.brief) v.push({ s: 'brief', v: L.brief });
+  if (L.bijl) v.push({ s: 'bijl' });
+  return v.map(x => Object.assign(x, { weg: false }));
+}
+// de kist gaat voor het eerst open: het goud (in Co-op op elke client voor zichzelf: voor iedereen)
+function buitGoud(k){
+  const n = k.loot.goud;
+  if (mpCoopAan()) mpcGoudErbij(n, "the veteran's chest");
+  else if (goudTelt()){ goud += n; goudOnderweg += n; goudVlieg({ x: k.x, base: k.h - CHAR_H * 0.3 }, n); goudHud(); }
+}
+function buitNaam(x){ return x.s === 'item' ? ISLOT.info[x.k].naam : x.s === 'kalebas' ? (x.n > 1 ? x.n + ' Gourds' : 'Gourd') : INV_DING[x.s].naam; }
+function buitIcoon(x){ return x.s === 'item' ? ISLOT.info[x.k].img : x.s === 'kalebas' ? HPPOTION_SRC : x.s === 'bijl' ? BUIT.bijlIcoon : BUIT.briefSrc; }
+// mag deze speler (p, of ik) dit vak pakken? De bijl alleen met de stokken
+function buitMag(x, p){ return !x.weg && (x.s !== 'bijl' || (mpCoopAan() ? pvp.wapen[p] === 'stok' : stokAan())); }
+// een vak is van mij: in de tas, ook als die vol is
+function buitGeef(x){
+  if (x.s === 'item'){ islotTas[x.k] = (islotTas[x.k] || 0) + 1; balkHud(); }
+  else if (x.s === 'kalebas'){ hppotionCarry += x.n; hppotionHud(); hppotionHudAnim('pulse'); }
+  else if (x.s === 'brief') buitZet('brief', x.v);      // een later briefje vervangt het vorige
+  if (x.s === 'bijl') buitBijlGeef(); else { playHppotionPickupSound(); flashHint('+ ' + buitNaam(x), 1800); }
+  invHud();
+}
+// pak vak j: single player meteen, in Co-op vraagt het de host (eerst wie het eerst vraagt)
+function buitPak(k, j){
+  const x = k.inhoud[j]; if (!x || x.weg) return;
+  if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, "Only a stick fighter can carry it"); return; }
+  if (mpCoopAan()){ const i = kisten.indexOf(k); if (pvp.host) mpcKistPak(i, j, pvp.mij); else pvpZendAan(0, { t: 'kistPak', i, j }); return; }
+  x.weg = true; buitGeef(x); buitUIToon();
+}
+function buitPakAlles(k){ k.inhoud.forEach((x, j) => { if (buitMag(x, pvp ? pvp.mij : 0)) buitPak(k, j); }); }
+// het buitvenster: wat er in de kist zit, bovenin beeld; het spel loopt door. E of Escape sluit, weglopen ook
+function buitUIOpen(k){
+  if (!document.getElementById('kistui')){
+    const d = document.createElement('div'); d.id = 'kistui';
+    d.innerHTML = '<div class="invdoos"><strong>Veteran\'s Chest</strong><span id="kistgoud"></span><div id="kistvakken"></div>'
+      + '<div id="kistknoppen"><button id="kistalles">Take all</button><button id="kistdicht">Close</button></div>'
+      + '<small class="kisttip">Click to take &middot; Enter takes all &middot; E closes</small></div>';
+    invUIEl.parentNode.appendChild(d);
+    document.getElementById('kistalles').onclick = () => { if (buitUI) buitPakAlles(buitUI); cv.focus(); };
+    document.getElementById('kistdicht').onclick = () => buitUIDicht();
   }
+  buitUI = k; buitUIToon();
+  document.getElementById('kistui').classList.add('on');
+}
+function buitUIToon(){
+  const k = buitUI, el = document.getElementById('kistui'); if (!k || !el) return;
+  document.getElementById('kistgoud').textContent = k.loot.goud && (mpCoopAan() || goudTelt())
+    ? '+' + k.loot.goud + ' gold' + (mpCoopAan() && pvp.spelers.length > 1 ? ' for everyone' : '') : '';
+  const vak = document.getElementById('kistvakken'); vak.innerHTML = '';
+  k.inhoud.forEach((x, j) => {
+    const b = document.createElement('button'), mag = buitMag(x, pvp ? pvp.mij : 0);
+    b.className = 'kistvak' + (x.weg ? ' weg' : mag ? '' : ' nee');
+    b.innerHTML = '<img src="' + buitIcoon(x) + '" alt=""><b>' + buitNaam(x) + '</b><small>'
+      + (x.weg ? 'Taken' : mag ? 'Take' : 'Sticks only') + '</small>';
+    b.onclick = () => { buitPak(k, j); cv.focus(); };
+    vak.appendChild(b);
+  });
+  if (buitLeeg(k)) setTimeout(() => { if (buitUI === k) buitUIDicht(); }, 700);
+}
+function buitUISchud(j, tekst){
+  const b = document.querySelectorAll('#kistvakken .kistvak')[j]; if (!b) return;
+  b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  if (tekst) flashHint(tekst, 1800);
+}
+function buitUIDicht(){ buitUI = null; const el = document.getElementById('kistui'); if (el) el.classList.remove('on'); cv.focus(); }
+// het venster sluit vanzelf als je wegloopt, of als de kist dicht of weg is
+function buitUIStap(){
+  const k = buitUI; if (!k) return;
+  if (!running || dead || k.weg || !k.open || Math.abs(world - k.x) > KIST.bij * 1.8) buitUIDicht();
 }
 function buitBijlGeef(){
   buitZet('bijl'); invHud();
   kovuLaad(); banStemSpeel(kovuSnd.wakker, 0.6);   // de doffe klap van Kovu
-  setTimeout(() => flashHint("Veteran's Axe! Bring it to Duka (I to look at it)", 4200), 1200);
-}
-// de bijl op de open kist: schuin over de rand, met een groene gloed die ademt
-function buitBijlTeken(k, bx, romp, w){
-  if (!buitBijlImg || !imgReady(buitBijlImg)) return;
-  const bw = w * 1.25, bh = bw * buitBijlImg.height / buitBijlImg.width;
-  const g = 0.5 + 0.5 * Math.sin(k.t * 3.2);
-  ctx.save();
-  ctx.translate(bx, romp - w * 0.06); ctx.rotate(-0.32);
-  ctx.shadowColor = 'rgba(110,255,120,' + (0.45 + 0.4 * g).toFixed(2) + ')'; ctx.shadowBlur = w * (0.08 + 0.1 * g);
-  ctx.drawImage(buitBijlImg, -bw / 2, -bh / 2, bw, bh);
-  ctx.restore();
+  flashHint("Veteran's Axe! Bring it to Duka (I to look at it)", 4200);
 }
 INV_DING.bijl = { naam: "Veteran's Axe", knop: null, img: () => '<img src="' + BUIT.bijlIcoon + '" alt="">',
   sfeer: 'The iron remembers every man it has met.', bron: 'Said of the veteran',
@@ -77641,7 +77706,7 @@ function sbKistBaas(bijl){
   if (bijl){ L.bijl = true; L.brief = L.brief || buitBriefTrek(); }   // ook zonder stokken: dan blijft hij liggen      // Boss chest: axe, altijd de bijl en het briefje erin
   kisten = [];
   buitKistZet({ x: x0 - 420, h: terrainH(x0 - 420), loot: L, direct: true }, false);
-  flashHint('Boss chest: walk up to it and press E (with sticks you can take the Veteran\'s Axe)', 3000);
+  flashHint('Boss chest: walk up to it and press E (only with sticks you can take the Veteran\'s Axe)', 3000);
   cv.focus();
 }
 // een bandiet op de galerij (een spawn met dak: 401, zie stadDakPlek): de rand van de galerij houdt hem tegen
@@ -82267,23 +82332,24 @@ function mpcKistNeem(i, p){
   const k = kisten[i]; if (!k) return;
   if (k.loot && buitVijandenLeven()){ if (p === pvp.mij) flashHint('Defeat the enemies first', 1800); else pvpZendAan(p, { t: 'kistVast', i }); return; }   // BUIT
   if (k.open){
-    if (k.bijlLigt && pvp.wapen[p] === 'stok'){ pvpZend({ t: 'kistBijl', i, p }); mpcKistBijl(i, p); return; }   // de bijl op een open baaskist
+    if (k.loot){ if (p !== pvp.mij) pvpZendAan(p, { t: 'kistOpen', i, p }); else buitUIOpen(k); return; }   // al open: alleen het venster
     if (p !== pvp.mij) pvpZendAan(p, { t: 'kistNee', i });
     return;
   }
-  const b = k.bijlLigt && pvp.wapen[p] === 'stok' ? p : -1;   // Veteran's Axe: alleen voor een stokspeler (BUIT)
-  pvpZend({ t: 'kistOpen', i, p, b });
-  mpcKistOpen(i, p, b);
+  pvpZend({ t: 'kistOpen', i, p });
+  mpcKistOpen(i, p);
 }
-function mpcKistOpen(i, p, b){
-  const k = kisten[i]; if (!k || k.open) return;
+function mpcKistOpen(i, p){
+  const k = kisten[i]; if (!k) return;
+  k.mpWacht = false;
+  if (k.open){ if (k.loot && p === pvp.mij) buitUIOpen(k); return; }
   kistOpenBeeld(k);
   banStemSpeel(houtRaakSnd, 0.5);
-  if (k.loot){                                      // de baaskist (BUIT): het goud voor iedereen, de rest voor wie hem opende
+  if (k.loot){                                      // de baaskist (BUIT): het goud voor iedereen, het venster voor wie hem opende
     const eerst = !k.gegeven;
-    if (eerst){ if (p === pvp.mij) playHppotionPickupSound(); buitOpen(k, p === pvp.mij); k.gegeven = true; }
-    if (k.bijlLigt){ if (b != null && b >= 0) mpcKistBijl(i, b); else if (p === pvp.mij) buitBijlNiet(); }
-    if (eerst && p !== pvp.mij && Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + " opened the veteran's chest", 2500);
+    if (eerst){ buitGoud(k); k.gegeven = true; }
+    if (p === pvp.mij) buitUIOpen(k);
+    else if (eerst && Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + " opened the veteran's chest", 2500);
     return;
   }
   if (p === pvp.mij){
@@ -82291,12 +82357,20 @@ function mpcKistOpen(i, p, b){
     mpcGoudErbij(k.goud, 'a treasure chest, all yours');
   } else if (Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + ' opened the chest', 2500);
 }
-// Veteran's Axe van een baaskist naar speler p (BUIT): de host besliste, iedereen hoort het met kistBijl
-function mpcKistBijl(i, p){
-  const k = kisten[i]; if (!k) return;
-  k.bijlLigt = false; k.mpWacht = false;
-  if (p === pvp.mij) buitBijlGeef();
-  else if (Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + " took the Veteran's Axe", 2800);
+// een vak uit de baaskist (BUIT): de host beslist (wie het eerst vraagt, de bijl alleen met de stokken) en iedereen hoort
+// het met kistPakt; wie te laat was hoort kistPakNee
+function mpcKistPak(i, j, p){
+  const k = kisten[i], x = k && k.inhoud && k.inhoud[j]; if (!x) return;
+  if (!buitMag(x, p)){ if (p === pvp.mij) buitUISchud(j, x.weg ? 'Already taken' : 'Only a stick fighter can carry it'); else pvpZendAan(p, { t: 'kistPakNee', i, j }); return; }
+  pvpZend({ t: 'kistPakt', i, j, p });
+  mpcKistPakt(i, j, p);
+}
+function mpcKistPakt(i, j, p){
+  const k = kisten[i], x = k && k.inhoud && k.inhoud[j]; if (!x || x.weg) return;
+  x.weg = true;
+  if (p === pvp.mij) buitGeef(x);
+  else if (x.s === 'bijl' && Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + " took the Veteran's Axe", 2800);
+  if (buitUI === k) buitUIToon();
 }
 // een kill, bij de host: punten voor het team, en de multikill van het team
 function mpcKill(o){
@@ -82775,8 +82849,10 @@ function mpCoopOntvang(m){
   if (m.t === 'epnaar'){ if (!pvp.host){ if (C.ep) C.ep.door = true; mpCoopStart(m.i); } return true; }
   if (m.t === 'cg'){ mpcGoudErbij(m.n, m.w); return true; }
   if (m.t === 'kistVraag'){ if (pvp.host) mpcKistNeem(m.i, m.p); return true; }
-  if (m.t === 'kistOpen'){ if (!pvp.host) mpcKistOpen(m.i, m.p, m.b); return true; }
-  if (m.t === 'kistBijl'){ if (!pvp.host) mpcKistBijl(m.i, m.p); return true; }
+  if (m.t === 'kistOpen'){ if (!pvp.host) mpcKistOpen(m.i, m.p); return true; }
+  if (m.t === 'kistPak'){ if (pvp.host) mpcKistPak(m.i, m.j, m.p); return true; }      // een vak uit de baaskist (BUIT)
+  if (m.t === 'kistPakt'){ if (!pvp.host) mpcKistPakt(m.i, m.j, m.p); return true; }
+  if (m.t === 'kistPakNee'){ const k = kisten[m.i], x = k && k.inhoud && k.inhoud[m.j]; if (buitUI === k) buitUISchud(m.j, x && x.weg ? 'Already taken' : 'Only a stick fighter can carry it'); return true; }
   if (m.t === 'kistDicht'){ if (!pvp.host) buitKistenDicht(); return true; }   // een nieuwe ronde: open baaskisten dicht (BUIT)
   if (m.t === 'kistVast'){ const k = kisten[m.i]; if (k) k.mpWacht = false; flashHint('Defeat the enemies first', 1800); return true; }
   if (m.t === 'kistNieuw'){ if (!pvp.host) buitKistZet({ x: m.x, h: m.h, loot: m.l }, false); return true; }   // de baaskist (BUIT)
