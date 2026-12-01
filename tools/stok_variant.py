@@ -23,6 +23,7 @@ Uit:
 Gebruik:  python3 tools/stok_variant.py --rij 1 --uit stokken_klauw --grip 125,30,35
           python3 tools/stok_variant.py --rij 0 --uit stokken_ardhi --plaat design/ardhi/bron/stok_grok.jpg --grip 70,120,40
           python3 tools/stok_variant.py --rij 3 --uit stokken_goud --slip 24,30,12
+          python3 tools/stok_variant.py --rij 0 --uit stokken_kovu --plaat design/kovu/bron/kovu_plaat.png --kop 918 --gripx 348 --grip 70,80,45
           --rij: welke stok van de plaat (0 is de bovenste); --grip: de kleur van de slippen
 Daarna:   de map ook naar klein/karakters/amir/ kopieren (de frames zijn lager dan de drempel van gen-klein.py, die
           kopieert ze ongewijzigd) en python3 tools/gen-offline-manifest.py
@@ -66,6 +67,8 @@ def sleutel(a):
 
 
 PLAAT = os.path.join(BRON, 'stokken_vet_grok.jpg')   # --plaat zet een andere plaat (een stok per rij, grip links)
+KOP_X = None                                         # --kop: de x op de plaat waar de kop begint, anders gemeten
+GRIP_X = None                                        # --gripx: de x op de plaat van het midden van de grip, anders gemeten
 
 
 def nieuwe_stok(rij, k=1.0, kont=0.0):
@@ -90,6 +93,7 @@ def nieuwe_stok(rij, k=1.0, kont=0.0):
     i = len(dik) * 3 // 5
     while i < len(dik) - 1 and dik[i] <= schacht * 1.12: i += 1
     kop = xa + i
+    if KOP_X is not None: kop = KOP_X                                   # --kop: met de hand (een ijzeren band voor de kop)
     rijen = np.where(band[:, (xa + kop) // 2])[0]; yc = y0 + (rijen[0] + rijen[-1]) / 2   # het midden van de schacht
     # wat onder de schacht hangt (een kwast van manen aan de grip): niet in de stok, maar los als slip (kwast_maken)
     onder = int(yc + schacht / 2 + 4)
@@ -103,6 +107,7 @@ def nieuwe_stok(rij, k=1.0, kont=0.0):
     j = len(kol) * 2 // 3
     while j > 0 and kol[j] < 90: j -= 1
     gripc = (xa + 10 + xa + j) / 2                                      # het midden van de grip
+    if GRIP_X is not None: gripc = GRIP_X                               # --gripx: met de hand (een grip midden op de steel)
     # doelmaten, in de pixels van de gewone stok (lengte 155): uiteinde rechts op 155, grip op 121,9, de schacht 12 dik
     # rond rij 6,5, de kop begint op 28 en loopt naar links door
     oud, okn = oude_stok(1.0)
@@ -152,8 +157,29 @@ def stokkleur(fr):
     return (a > 60) & (donker | oker | ring)
 
 
+ALLEEN = None                                        # --alleen j: alleen stok j van elk frame (een gemengd paar, Kovu)
+
+
+def voor_hand(H):
+    """Per set, per frame: welke stok in dezelfde vuist zit als de voorste (kleinste knoop-x) in frame 0. De volgorde van de
+    twee stokken in stokhoeken.json ligt niet vast; de vuist beweegt doorlopend, dus volg de knoop van frame tot frame."""
+    import math
+    d = lambda a, b: math.hypot(a[3] - b[3], a[4] - b[4])
+    uit = {}
+    for zet, fr in H.items():
+        j = 0 if fr[0][0][3] <= fr[0][1][3] else 1
+        lijst = [j]
+        for i in range(1, len(fr)):
+            a, b = fr[i - 1], fr[i]
+            if d(a[0], b[0]) + d(a[1], b[1]) > d(a[0], b[1]) + d(a[1], b[0]) + 5: j = 1 - j
+            lijst.append(j)
+        uit[zet] = lijst
+    return uit
+
+
 def wissel(fr_im, stokken, nieuw):
     """Haal de gewone stokken uit een frame en zet de nieuwe ervoor in de plaats."""
+    if ALLEEN is not None: stokken = [s for j, s in enumerate(stokken) if j == ALLEEN]   # met --alleen voor: per frame gezet in main
     W, H = fr_im.size
     fr = np.array(fr_im).astype(int)
     S = stokkleur(fr)
@@ -210,8 +236,13 @@ def main():
     ap.add_argument('--grip', default='125,30,35')
     ap.add_argument('--slip', default='24,30,12', help='w,h,piv van een kwast als slip (zet die ook in STOK.skins)')
     ap.add_argument('--plaat', default=None, help='een andere Grok-plaat dan bron/stokken_vet_grok.jpg (pad vanaf de repo)')
+    ap.add_argument('--kop', type=int, default=None, help='x op de plaat waar de kop begint (Kovu: de kraag)')
+    ap.add_argument('--gripx', type=int, default=None, help='x op de plaat van het midden van de grip (Kovu: het bindsel)')
+    ap.add_argument('--alleen', default=None, help='alleen stok j van elk frame wisselen (een gemengd paar); voor: de stok in de voorste vuist van frame 0, gevolgd over de frames')
     o = ap.parse_args()
-    global PLAAT
+    global PLAAT, KOP_X, GRIP_X, ALLEEN
+    KOP_X, GRIP_X = o.kop, o.gripx
+    ALLEEN = int(o.alleen) if o.alleen not in (None, 'voor') else None
     if o.plaat: PLAAT = os.path.join(ROOT, o.plaat)
     H = json.load(open(os.path.join(BRON, 'stokhoeken.json')))
     cache = {}
@@ -219,9 +250,11 @@ def main():
         if (k, kont) not in cache: cache[(k, kont)] = nieuwe_stok(o.rij, k, kont)
         return cache[(k, kont)]
     uit = os.path.join(AMIR, o.uit)
+    vh = voor_hand(H)
     for zet, frames in H.items():
         os.makedirs(os.path.join(uit, zet), exist_ok=True)
         for i, st in enumerate(frames):
+            if o.alleen == 'voor': ALLEEN = vh[zet][i]
             fr = Image.open(os.path.join(AMIR, 'stokken', zet, f'{zet}_{i:02d}.png')).convert('RGBA')
             wissel(fr, st, nieuw).save(os.path.join(uit, zet, f'{zet}_{i:02d}.png'), optimize=True)
         print(zet, len(frames))
