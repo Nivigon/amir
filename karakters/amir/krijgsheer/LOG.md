@@ -146,3 +146,4 @@ groene stokken op de plek uit `karakters/amir/stokken/plaatsing.json`.
   tekent het schoon en zet alleen armkappen en verf erop (`kh_boven_rug`; 21 `kh_boven_21`: geen verf op de arm voor het
   gezicht; 18 `kh_boven_18`: met schouderstuk, ketting en borstriem). Grok tot en met de riem overnemen. Bovenlijf-IoU nu
   0,90-0,95. Oude versies in `bron/voor_boven/`. Grok gaf de hoorns van 18 geelgroen (tint 80-90): naar zonegroen gezet.
+- Schouderstuk in hoeken (Tom, 01:01): Grok-modelsheet (post e7ceba5f-a838-4a9e-8f52-dc2c4bf78360, tekst kh_pauldron_sheet, invoer het stuk uit ref_hulp) gaf voor, schuin, zijkant en achter. Voor had drie hoorns, dus voor blijft het oude stuk. In los/: schouderstuk_schuin/zij/achter (126 hoog, Krijgsheer-kleuren, _hulp erbij). In de Animeer tool kies je de hoek bij de laag Schouderstuk (toets H).
