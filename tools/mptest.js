@@ -412,8 +412,9 @@ async function reiProef(R){
 // rode streepje (reiAg). node tools/mptest.js --ontwapen --spelers 2 --stokken gast --kaart ishmul --soorten reinier,slang
 async function ontwProef(R){
   const [H, G] = R;
-  for (const r of R) await r.page.evaluate(() => { godMode = false; MPC.reviveNa = 999; lives = 9; });
   const gSlot = await G.page.evaluate(() => pvp.mij);
+  await H.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  await G.page.evaluate(() => { godMode = false; MPC.reviveNa = 999; });   // de gast niet: anders raakt de klap hem niet (en ontwapent hij niet)
   await H.page.evaluate(() => { for (const l of [snakes, scorps, fosforSlangen]) l.length = 0; mpcSpawn({ k: 'reinier', hard: false }); });
   const id = await H.page.evaluate(() => reinieren[reinieren.length - 1].mpId);
   meld(await tot(G.page, id => reinieren.some(s => s.mpId === id) && REI_DATA, id, 8000), 'de gast heeft Reinier');
