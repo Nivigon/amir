@@ -1086,6 +1086,20 @@
   #invuitleg{font-size:14px;color:rgba(242,232,213,.8)}
   #invsfeer{text-align:center;max-width:320px}
   #invgebruik.weg,#invslott.weg,#invprio.weg{display:none}
+  /* de stokken in de inventory (STOK_INFO) */
+  .invspeer.stok{height:78px}
+  .invspeer.stok img{max-height:44px;width:auto;max-width:130px}
+  /* het venster van Kovu als hij voor het eerst in je hand komt (kovuUitleg) */
+  #kovuui{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,12,6,.62);z-index:7}
+  #kovuui.on{display:flex}
+  #kovuui .invdoos{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 30px;border-radius:14px;max-width:min(560px,92vw);
+    background:rgba(52,34,20,.97);border:2px solid #5fbf6a;box-shadow:0 0 34px rgba(90,230,110,.28),0 10px 40px rgba(0,0,0,.5);text-align:center}
+  #kovuui strong{font-size:26px;font-weight:800}
+  #kovuui img{width:min(420px,80vw);height:auto;filter:drop-shadow(0 0 10px rgba(110,255,120,.45))}
+  #kovuui i{font-size:14px;color:rgba(242,232,213,.9)}
+  #kovuui small{font-size:12px;font-style:italic;color:#d9b77a;margin-top:-6px}
+  #kovuui h4{margin:6px 0 0;font-size:14px;color:#8fe39a;letter-spacing:.04em;text-transform:uppercase}
+  #kovuui p{margin:0;font-size:14px;line-height:1.4;color:rgba(242,232,213,.85);max-width:470px}
   /* het buitvenster van de baaskist (BUIT): bovenin, het spel loopt door */
   #kistui{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:none;z-index:6;max-width:92vw}
   #kistui.on{display:block}
@@ -2358,6 +2372,7 @@
         <button id="sbardhi">Ardhi: uit</button>
         <button id="sbardhibloom">Ardhi's Bloom: uit</button>
         <button id="sbkovu">Kovu: uit</button>
+        <button id="sbkovuuitleg" title="Show the window that explains Kovu, as when it first comes into your hand">Kovu: explain</button>
         <span class="hint">I opent de inventory. Een gifspeer vergiftigt de volgende 10 treffers: mensen en hyena's verliezen elke 3 s een leven, een baas eenmalig een half. Zet de health-balk aan om het te zien aflopen. In de sandbox is de winkel gratis</span>
       </div>
       <div class="row">
@@ -24611,6 +24626,7 @@ function kovuTel(){
 function kovuStap(dt){
   if (!kovuAan()){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); return; }
   kovuLaad(); stokSkinLaad(kovuSkin()); if (kovuNaast() === 'ardhi') ardhiLaad();   // de druppel van Ardhi's Grip
+  if (!kovuUitlegGezien && running && !paused && !laadWacht && !dead) kovuUitleg();   // de eerste keer in je hand: het venster
   kovuN = kovuTel();
   if (kovuN >= KOVU.vanaf){
     if (!kovuWakker){ kovuWakker = true; kovuOntwaakT = KOVU.ontwaakDuur; banStemSpeel(kovuSnd.wakker, 0.7); }
@@ -24643,6 +24659,64 @@ function kovuTreffer(s){
 // de gloed om Amir (in het blok van de woede, amirTekenNu): 0 tot 1, met een trage adem
 function kovuGloed(){ return kovuGloedK > 0 ? kovuGloedK * (0.78 + 0.22 * Math.sin(performance.now() / 1000 * 4.2)) : 0; }
 // voor Amir: de groene ring bij het ontwaken, en de flitsen van de speciale treffers
+// ---- de stokken in de inventory, en het venster van Kovu ----
+// Met de stokken staat bovenin de inventory een rij met de stokken in je handen (invSperenLijst geeft dan stokInfoLijst):
+// met Kovu twee (Kovu en de stok ernaast), anders een. Aanwijzen of klikken toont de naam, een sfeerzin en wat hij doet.
+// Komt Kovu voor het eerst in je hand (kovuStap), dan legt een venster uit wat hij is en hoe hij werkt (kovuUitleg),
+// een keer per sessie; in de sandbox laat de knop Kovu: uitleg hem opnieuw zien.
+const STOK_INFO = {
+  gewoon: { naam: 'Fighting sticks', img: 'items/winkel/hout.png', uitleg: () => 'Two plain fighting sticks. Strike, block with C, and strike during or right after a block for the counter.' },
+  hout:   { naam: 'Hardwood sticks', img: 'items/winkel/hout.png' },
+  klauw:  { naam: 'Lion Claw sticks', img: 'items/winkel/klauw.png' },
+  goud:   { naam: 'Gold King sticks', img: 'items/winkel/goud.png' },
+  ardhi:  { naam: "Ardhi's Grip", img: 'items/winkel/ardhi.png' },
+  kovu:   { naam: "Kovu, War Veteran's Scar", img: 'items/buit/kovu.png', sfeer: 'It wakes when they come for you.', bron: 'Duka, behind his counter',
+            uitleg: () => kovuWerkt() }
+};
+const STOK_SOORT = ['gewoon', 'hout', 'klauw', 'goud', 'ardhi'];   // het nummer van stokHoutNu
+function kovuWerkt(){
+  return 'When ' + KOVU.vanaf + ' enemies stand close around you, Kovu wakes: a dull thud and a green glow. While it is awake, '
+    + 'enemies near you move ' + Math.round(KOVU.traag * 100) + '% slower, you take ' + Math.round((1 - KOVU.taai) * 100) + '% less damage, and '
+    + KOVU.zak[0] + ' in ' + KOVU.zak[1] + ' hits is a green special hit that lands ' + KOVU.extra + ' times as hard. When they are gone, the glow fades.';
+}
+function stokInfoLijst(){
+  const ander = kovuAan() ? STOK_SOORT[KOVU.naast[kovuNaast()].hout] : STOK_SOORT[stokHoutNu()] || 'gewoon';
+  return kovuAan() ? [{ stok: 'kovu', plek: 'Front hand' }, { stok: ander, plek: 'Other hand' }] : [{ stok: ander, plek: 'Both hands' }];
+}
+function stokInfoToon(soort){
+  const I = STOK_INFO[soort], q = typeof MPC_WINKEL !== 'undefined' ? MPC_WINKEL.find(w => w.k === soort && w.stok) : null;
+  document.getElementById('invnaam').textContent = I.naam;
+  document.getElementById('invsfeer').textContent = (I.sfeer || (q && q.sfeer)) ? '\u201C' + (I.sfeer || q.sfeer) + '\u201D' : '';
+  document.getElementById('invbron').textContent = I.bron || (q && q.bron) || '';
+  document.getElementById('invuitleg').textContent = I.uitleg ? I.uitleg() : (q ? q.uitleg + '.' : '');
+  document.getElementById('invgebruik').classList.add('weg');
+}
+// het venster: Kovu, zijn plaatje, wat hij doet en hoe het werkt
+let kovuUitlegGezien = false, kovuUitlegAan = false;
+function kovuUitleg(){
+  let d = document.getElementById('kovuui');
+  if (!d){
+    d = document.createElement('div'); d.id = 'kovuui';
+    d.innerHTML = '<div class="invdoos"><strong>' + STOK_INFO.kovu.naam + '</strong><img src="' + STOK_INFO.kovu.img + '" alt="">'
+      + '<i>\u201C' + STOK_INFO.kovu.sfeer + '\u201D</i><small>' + STOK_INFO.kovu.bron + '</small>'
+      + '<h4>What it does</h4><p id="kovuwat"></p><h4>How it works</h4><p id="kovuhoe"></p>'
+      + '<button id="kovuok">Got it</button></div>';
+    invUIEl.parentNode.appendChild(d);
+    document.getElementById('kovuok').onclick = kovuUitlegDicht;
+  }
+  document.getElementById('kovuwat').textContent = 'Kovu sits in your front hand, next to your own stick. That stick keeps doing what it always did; Kovu comes on top. You can read this again in your inventory (I).';
+  document.getElementById('kovuhoe').textContent = kovuWerkt();
+  kovuUitlegGezien = true; kovuUitlegAan = true;
+  if (!pvp) paused = true;                          // alleen: het spel wacht; in Co-op loopt het door
+  for (const k in keys) keys[k] = false;
+  d.classList.add('on');
+}
+function kovuUitlegDicht(){
+  if (!kovuUitlegAan) return;
+  kovuUitlegAan = false; document.getElementById('kovuui').classList.remove('on');
+  if (!pvp) paused = false;
+  cv.focus();
+}
 function kovuTeken(pcx, groundY, lift, scale, cx){
   const voetY = groundY + lift;
   if (!kovuFlitsen.length && kovuOntwaakT <= 0) return;
@@ -31046,6 +31120,10 @@ addEventListener('keydown', e => {
     if (wkkAan() && wkkToets(e)) return;           // de winkel als kamer: pijltjes kiezen, Enter of spatie koopt (WKK)
     if (e.key === 'Escape' && pvp && pvp.dw && pvp.dw.inWinkel){ e.preventDefault(); winkelUIDicht(true); toMenu(); return; }   // de winkel van het Duel: Escape is terug naar de lobby
     if (e.key === 'Escape' || e.key === 'e' || e.key === 'E'){ e.preventDefault(); winkelUIDicht(); }
+    return;
+  }
+  if (kovuUitlegAan){                            // het venster van Kovu: Enter, spatie, E of Escape sluit
+    if (['Escape', 'Enter', ' ', 'e', 'E'].includes(e.key)){ e.preventDefault(); kovuUitlegDicht(); }
     return;
   }
   if (buitUI && !e.repeat){                      // het buitvenster van de baaskist (BUIT): E of Escape sluit, Enter pakt alles, 1-4 een vak
@@ -41704,7 +41782,7 @@ function speerKrachtTekst(soort){
   return null;
 }
 function invSperenLijst(){
-  if (STOK_AAN) return [];
+  if (STOK_AAN) return stokInfoLijst();             // met de stokken: de stokken in je handen (STOK_INFO)
   const l = [];
   if (spearFound) l.push({ blauw: speerBlauw, hand: true });
   if (rugAan()) for (const r of rugSperen) l.push({ blauw: r.blauw, hand: false });
@@ -41725,6 +41803,16 @@ function invSperenToon(){
   el.innerHTML = '';
   l.forEach((sp, i) => {
     const b = document.createElement('button');
+    if (sp.stok){                                     // een stok (STOK_INFO): aanwijzen of klikken toont wat hij doet
+      const I = STOK_INFO[sp.stok];
+      b.className = 'invspeer stok hand' + (i === invSpeer ? ' kies' : ''); b.title = I.naam;
+      b.innerHTML = '<img src="' + I.img + '" alt=""><small>' + sp.plek + '</small>';
+      b.onclick = () => { invSpeer = i; invKeus = -1; invUIToon(); };
+      b.onmouseenter = () => stokInfoToon(sp.stok);
+      b.onmouseleave = () => { if (invSpeer >= 0 && l[invSpeer] && l[invSpeer].stok) stokInfoToon(l[invSpeer].stok); };
+      el.appendChild(b);
+      return;
+    }
     b.className = 'invspeer' + (sp.hand ? ' hand' : '') + (i === invSpeer ? ' kies' : '');
     b.title = speerNaam(sp.blauw);
     const prio = speerPrio && speerVolgorde.indexOf(speerSoortVan(sp.blauw)) === 0;   // de priority speer
@@ -42300,7 +42388,8 @@ function invUIToon(){
   knop.classList.toggle('weg', !ding || !ding.knop);   // de buit van de baaskist heeft geen knop (BUIT)
   if (ding && ding.knop) knop.textContent = ding.knop;
   islotKnopT(ding);   // de spullen van Kivuli: een tweede knop, Slot T (ISLOT)
-  if (!ding && invSpeer >= 0) invSpeerInfo(sperenL); else speerPrioKnop(false);
+  if (!ding && invSpeer >= 0 && sperenL[invSpeer] && sperenL[invSpeer].stok){ stokInfoToon(sperenL[invSpeer].stok); speerPrioKnop(false); }
+  else if (!ding && invSpeer >= 0) invSpeerInfo(sperenL); else speerPrioKnop(false);
 }
 function islotKnopT(ding){
   const knop = document.getElementById('invgebruik');
@@ -78572,6 +78661,7 @@ document.getElementById('sbkovu').onclick = e => {
   e.target.textContent = 'Kovu: ' + (sbKovu ? 'aan' : 'uit');
   flashHint(sbKovu ? 'Kovu naast de gewone stok (zet de stokken aan): omsingeld door 3 vijanden ontwaakt hij, vijanden trager, minder schade, 1 op 4 een groene treffer' : 'Weer de gewone stokken'); cv.focus();
 };
+document.getElementById('sbkovuuitleg').onclick = () => kovuUitleg();   // het venster van Kovu nog een keer (kovuUitleg)
 // ---- de Shield Piercer: aan en uit (zie "de Shield Piercer") ----
 document.getElementById('sbpiercer').onclick = e => {
   sbPiercer = !sbPiercer; spStap();
