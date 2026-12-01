@@ -24579,7 +24579,8 @@ function stokDoor(){ return atkStok === 'draaislag' || (!!atkStok && straalBurst
 // Het ontwerp staat in het project (claude/reinier_drop_bijl.md). Je draagt een Kovu naast je andere stok: wat die doet
 // blijft, Kovu komt erbovenop. Omsingeld (KOVU.vanaf vijanden binnen KOVU.bereik Amir om hem heen) ontwaakt hij: een doffe
 // klap (geen freeze, dat is lastig in Co-op), een groene gloed die langzaam wegebt, vijanden in zijn buurt KOVU.traag
-// trager (hun hele update; hun projectielen niet, op afstand blijf je kwetsbaar), hij krijgt KOVU.taai van de schade, en
+// trager (hun hele update: lopen, uithalen en slaan; ook het gif, de bout of de dolk van een schutter die in de cirkel staat,
+// niet van een die erbuiten staat), hij krijgt KOVU.taai van de schade, en
 // 1 op 4 treffers (knikkerzak, regel 16) is een speciale treffer met een groene flits: KOVU.extra keer de schade. Het paar
 // (twee Kovu's, de War Veteran-skin) komt later. De stok: karakters/amir/stokken_kovu1/ (tools/stok_variant.py --alleen 0).
 // Nu alleen met de gewone stok ernaast, en de speciale treffer alleen op bandieten (stokSchade). Sandboxknop Kovu, Test 104.
@@ -24676,7 +24677,7 @@ const STOK_INFO = {
 const STOK_SOORT = ['gewoon', 'hout', 'klauw', 'goud', 'ardhi'];   // het nummer van stokHoutNu
 function kovuWerkt(){
   return 'When ' + KOVU.vanaf + ' enemies stand close around you, Kovu wakes: a dull thud and a green glow. While it is awake, '
-    + 'enemies near you move and strike ' + Math.round(KOVU.traag * 100) + '% slower, you take ' + Math.round((1 - KOVU.taai) * 100) + '% less damage, and '
+    + 'enemies near you move and strike ' + Math.round(KOVU.traag * 100) + '% slower (a shooter among them shoots slower too, one further away does not), you take ' + Math.round((1 - KOVU.taai) * 100) + '% less damage, and '
     + KOVU.zak[0] + ' in ' + KOVU.zak[1] + ' hits is a green special hit that lands ' + KOVU.extra + ' times as hard. When they are gone, the glow fades.';
 }
 function stokInfoLijst(){
@@ -47908,7 +47909,7 @@ function spit(s, scale, sScale, sx){
   venom.push({ x: startW, h: startH,
                vx: dx / T,
                vh: (targetH - startH + 0.5 * SPIT_G * T * T) / T,
-               age: 0, trail: [], knock: s.kind === 'knock' });   // de knockslang: jade/violet, duwt je terug
+               age: 0, trail: [], knock: s.kind === 'knock', van: s });   // van: de slang (Kovu, KOVU)   // de knockslang: jade/violet, duwt je terug
 }
 // De knockslang doet geen schade maar duwt je KNOCK_CELLEN level-maker cellen terug (elk MK_CEL_EENH).
 // De terugstoot (knock) dooft met 0.86 per 1/60 s, dus de afgelegde afstand is v0 * (1/60) / (1 - 0.86);
@@ -47925,9 +47926,9 @@ function knockVenomRaak(fromLeft){
 }
 function cxWorld(){ return W / 2; }
 
-function updateVenom(dt, scale){
+function updateVenom(dtAlle, scale){
   for (let i = venom.length - 1; i >= 0; i--){
-    const v = venom[i];
+    const v = venom[i], dt = dtAlle * kovuTraagK(v.van);   // Kovu: gif van een slang in zijn buurt vliegt trager (KOVU)
     v.age += dt;
     v.trail.unshift({ x: v.x, h: v.h }); if (v.trail.length > 7) v.trail.pop();
     const vorigH = v.h;
@@ -49114,7 +49115,7 @@ function updateSnakes(dt, plats, halfWNow, cliff){
   }
   for (let i = snakes.length - 1; i >= 0; i--){
     const s = snakes[i];
-    updateSnake(s, dt, plats, cliff);
+    updateSnake(s, dt * kovuTraagK(s), plats, cliff);   // Kovu: in zijn buurt trager (KOVU)
     // a snake you outran keeps chasing forever and blocks a slot: let it go (in een stadje met straten wacht hij in zijn straat)
     if (Math.abs(s.x - world) > W * 2 + 1600 && !straatAan()) s.state = 'gone';
     if (s.state === 'gone') snakes.splice(i, 1);
@@ -49388,7 +49389,7 @@ function updateScorps(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = scorps.length - 1; i >= 0; i--){
     const s = scorps[i];
-    updateScorp(s, dt, plats, cliff);
+    updateScorp(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (Math.abs(s.x - world) > W * 2 + 1600) s.state = 'gone';
     if (s.state === 'gone') scorps.splice(i, 1);
   }
@@ -50946,7 +50947,7 @@ function updateHyenas(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = hyenas.length - 1; i >= 0; i--){
     const s = hyenas[i];
-    updateHyena(s, dt, plats, cliff);
+    updateHyena(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (Math.abs(s.x - world) > W * 2 + 1600) s.state = 'gone';
     if (s.state === 'gone') hyenas.splice(i, 1);
   }
@@ -51861,7 +51862,7 @@ function updateKooimannen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = kooimannen.length - 1; i >= 0; i--){
     const s = kooimannen[i];
-    updateKooiman(s, dt, plats, cliff);
+    updateKooiman(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (s.state === 'weg') kooimannen.splice(i, 1);
   }
   scheidMobs(kooimannen, KOOI_SCHEID * kooiScale(), kooiMove, dt, plats, cliff, kooiScheidHouding);
@@ -52713,7 +52714,7 @@ function krbPijlVriend(b){
 function krbSchiet(s){
   const scale = amirSchaal(), p = krbPunt(s), r = s.hoek * Math.PI / 180;
   const vx = s.face * KRB_PIJL.v * Math.cos(r), vh = KRB_PIJL.v * Math.sin(r) / scale;
-  krbPijlen.push({ x: p.x, h: p.h, px: p.x, ph: p.h, vx, vh, t: 0, st: 'vlieg', vv: !!s.vriendVuur });
+  krbPijlen.push({ x: p.x, h: p.h, px: p.x, ph: p.h, vx, vh, t: 0, st: 'vlieg', vv: !!s.vriendVuur, van: s });   // van: de schutter (Kovu, KOVU)
   s.lading = Math.max(0, (s.lading || 1) - 1);                      // ligt er nog een bout op, dan meteen weer mikken
   s.geladen = s.lading > 0; s.snel = s.geladen; s.slag = 1;         // de terugslag (in het tekenen)
   puffWorld(p.x, 3, 0, 0.5, p.h);
@@ -52721,8 +52722,9 @@ function krbSchiet(s){
 }
 function krbPijlUpdate(dt){
   if (!running || (dead && !sandbox && !mpCoopAan())) return;   // in Co-op loopt het spel door als jij dood bent: de worp vliegt verder in plaats van stil te hangen
+  const dtAlle = dt;
   for (let i = krbPijlen.length - 1; i >= 0; i--){
-    const b = krbPijlen[i];
+    const b = krbPijlen[i], dt = dtAlle * (b.st === 'vast' ? 1 : kovuTraagK(b.van));   // Kovu: een bout van een schutter in zijn buurt (KOVU)
     b.t += dt;
     if (b.st === 'vast'){ if (b.t >= KRB_PIJL.steek) krbPijlen.splice(i, 1); continue; }
     b.px = b.x; b.ph = b.h;
@@ -52868,7 +52870,7 @@ function updateKruisbogen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = kruisbogen.length - 1; i >= 0; i--){
     const s = kruisbogen[i];
-    updateKruisboog(s, dt, plats, cliff);
+    updateKruisboog(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (s.state === 'weg') kruisbogen.splice(i, 1);
   }
 }
@@ -57853,8 +57855,8 @@ function updateReinieren(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   if (reiStemKlok > 0) reiStemKlok = Math.max(0, reiStemKlok - dt);
   for (let i = reinieren.length - 1; i >= 0; i--){
-    if (reinieren[i].v2){ updateReinier2(reinieren[i], dt, plats, cliff); if (REI2_DATA && reinieren[i].st !== 'dood' && reinieren[i].st !== 'weg') rei2Blok(reinieren[i], rei2LijfX(reinieren[i])); }   // na zijn stap: Amir staat niet in hem
-    else updateReinier(reinieren[i], dt, plats, cliff);
+    if (reinieren[i].v2){ updateReinier2(reinieren[i], dt * kovuTraagK(reinieren[i]), plats, cliff); if (REI2_DATA && reinieren[i].st !== 'dood' && reinieren[i].st !== 'weg') rei2Blok(reinieren[i], rei2LijfX(reinieren[i])); }   // na zijn stap: Amir staat niet in hem
+    else updateReinier(reinieren[i], dt * kovuTraagK(reinieren[i]), plats, cliff);   // Kovu (KOVU)
     if (reinieren[i].st === 'weg') reinieren.splice(i, 1);
   }
 }
@@ -58952,7 +58954,7 @@ function updateZweepmannen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = zweepmannen.length - 1; i >= 0; i--){
     const s = zweepmannen[i];
-    updateZweepman(s, dt, plats, cliff);
+    updateZweepman(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (s.state === 'weg') zweepmannen.splice(i, 1);
   }
 }
@@ -61426,14 +61428,15 @@ function banGooiDolk(s){
   const vx = BAN_DOLK.v * ex / dist;                             // wereld-px/s
   const vScreenDown = BAN_DOLK.v * ey / dist;                    // scherm-px/s naar beneden
   banDolken.push({ x: handX, h: handH, vx, vh: -vScreenDown / scale, t: 0,
-                   face: s.face, stuck: false, lig: 0 });
+                   face: s.face, stuck: false, lig: 0, van: s });   // van: de bandiet (Kovu, KOVU)
   banPlayWorp();                                                 // het geluid van de geworpen dolk
 }
 function banDolkenUpdate(dt){
   if (!running || (dead && !sandbox && !mpCoopAan())) return;   // in Co-op loopt het spel door als jij dood bent: de worp vliegt verder in plaats van stil te hangen
   const g = GRAVITY * BAN_DOLK.g;
+  const dtAlle = dt;
   for (let i = banDolken.length - 1; i >= 0; i--){
-    const d = banDolken[i];
+    const d = banDolken[i], dt = dtAlle * (d.stuck ? 1 : kovuTraagK(d.van));   // Kovu: een dolk van een bandiet in zijn buurt (KOVU)
     if (d.stuck){ d.lig += dt; if (d.lig >= BAN_DOLK.lig) banDolken.splice(i, 1); continue; }
     d.t += dt;
     d.vh -= g * dt;
@@ -62000,7 +62003,7 @@ function updateFosforSlangen(dt, plats, cliff){
   }
   for (let i = fosforSlangen.length - 1; i >= 0; i--){
     const s = fosforSlangen[i];
-    updateFosfor(s, dt, plats, cliff);
+    updateFosfor(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (s.state === 'weg') fosforSlangen.splice(i, 1);
   }
 }
