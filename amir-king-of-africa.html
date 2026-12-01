@@ -1120,6 +1120,10 @@
   .kistvak.nee small{color:#e8a060;font-style:normal}
   .kistvak.shake{animation:hppshake .38s ease}
   #kistknoppen{display:flex;gap:8px}
+  #kistbrief{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:420px;text-align:center}
+  #kistbrief:empty{display:none}
+  #kistbrief i{font-size:15px;color:rgba(242,232,213,.95)}
+  #kistbrief small{font-size:12px;font-style:italic;color:#d9b77a}
   #kistui small.kisttip{font-size:11px;color:rgba(242,232,213,.6)}
   #invgebruik.shake{animation:hppshake .38s ease}
   /* het tasje in de HUD: opent de inventory (ook op een telefoon) */
@@ -24604,8 +24608,14 @@ const KOVU = { vanaf: 3, bereik: 2.5,   // bereik: zoveel Amir aan elke kant (To
            klauw: { naam: 'Lion Claw', hout: 2, skin: 'kovu_klauw' },
            goud:  { naam: 'Gold King', hout: 3, skin: 'kovu_goud' },
            ardhi: { naam: "Ardhi's Grip", hout: 4, skin: 'kovu_ardhi' } } };
-// welke stok er naast Kovu zit: in Test 104 de keuze aan het begin (duoKeuze.kovuNaast), in de sandbox de gewone
-function kovuNaast(){ return !sandbox && level && level.kovu && KOVU.naast[duoKeuze.kovuNaast] ? duoKeuze.kovuNaast : 'hout'; }
+// welke stok er naast Kovu zit: in Test 104 de keuze aan het begin (duoKeuze.kovuNaast), in Co-op de stok die je in de
+// winkel kocht (Lion Claw, Gold King of Ardhi's Grip blijven met hun effect in de andere hand), anders de gewone
+function kovuNaast(){
+  if (!sandbox && level && level.kovu && KOVU.naast[duoKeuze.kovuNaast]) return duoKeuze.kovuNaast;
+  const K = pvp && mpKoop();
+  if (K) return K.klauw ? 'klauw' : K.goud ? 'goud' : K.ardhi ? 'ardhi' : 'hout';   // dezelfde volgorde als stokHoutNu
+  return 'hout';
+}
 function kovuSkin(){ return KOVU.naast[kovuNaast()].skin; }
 let sbKovu = false;                               // de sandboxknop Kovu
 let kovuN = 0, kovuWakker = false, kovuNaT = 0, kovuGloedK = 0, kovuOntwaakT = 0, kovuZak = null, kovuSnd = null;
@@ -31259,6 +31269,11 @@ const typing = e => e.target && (e.target.tagName === 'TEXTAREA' || e.target.tag
 addEventListener('keydown', e => {
   if (makerOpen) return;                          // de Level Maker heeft zijn eigen scherm; het spel reageert dan niet op toetsen
   if (winkelUIAan){                              // het winkelscherm: Escape of E sluit het, de rest doet niets
+    if (invUIAan){                               // de inventory boven de winkel: Escape of I sluit hem, de winkel blijft open
+      if (e.key === 'Escape' || e.key === 'i' || e.key === 'I'){ e.preventDefault(); invUIDicht(); }
+      return;
+    }
+    if ((e.key === 'i' || e.key === 'I') && !e.repeat){ e.preventDefault(); invUIOpen(); return; }   // de inventory, ook in de winkel (iets weggooien)
     if (wkkAan() && wkkToets(e)) return;           // de winkel als kamer: pijltjes kiezen, Enter of spatie koopt (WKK)
     if (e.key === 'Escape' && pvp && pvp.dw && pvp.dw.inWinkel){ e.preventDefault(); winkelUIDicht(true); toMenu(); return; }   // de winkel van het Duel: Escape is terug naar de lobby
     if (e.key === 'Escape' || e.key === 'e' || e.key === 'E'){ e.preventDefault(); winkelUIDicht(); }
@@ -42977,6 +42992,7 @@ function invUIToon(){
   knop.classList.toggle('weg', !ding || !ding.knop);   // de buit van de baaskist heeft geen knop (BUIT)
   if (ding && ding.knop) knop.textContent = ding.knop;
   islotKnopT(ding);   // de spullen van Kivuli: een tweede knop, Slot T (ISLOT)
+  invWegKnoppen(ding ? lijst[invKeus] : null);   // Drop, en in de winkel Sell voor het briefje
   if (!ding && invSpeer >= 0 && sperenL[invSpeer] && sperenL[invSpeer].stok){ stokInfoToon(sperenL[invSpeer].stok); speerPrioKnop(false); }
   else if (!ding && invSpeer >= 0) invSpeerInfo(sperenL); else speerPrioKnop(false);
 }
@@ -42988,9 +43004,51 @@ function islotKnopT(ding){
   t.classList.toggle('weg', !(ding && ding.islot));
   if (ding && ding.islot) t.className = knop.className.replace(/\bweg\b/, '').trim();
 }
+let invPauzeVoor = false;                          // de pauze van voor de inventory (in de winkel kan die al aan staan)
+// ---- iets uit de inventory weggooien ----
+// Elk ding in de tas kun je altijd weggooien met Drop: de eerste klik vraagt het (Click again), de tweede binnen
+// INV_WEG_MS gooit het weg.
+const INV_WEG_MS = 3000;
+let invWegKlaar = null;                            // {soort, t}: de eerste klik op Drop
+function invWegKnoppen(soort){
+  const knop = document.getElementById('invgebruik'), stijl = knop.className.replace(/\bweg\b/, '').trim();
+  let w = document.getElementById('invweg');
+  if (!w){ w = document.createElement('button'); w.id = 'invweg'; (document.getElementById('invslott') || knop).after(w);
+           w.onclick = () => invWeg(); }
+  w.className = stijl + (soort ? '' : ' weg');
+  const klaar = soort && invWegKlaar && invWegKlaar.soort === soort && performance.now() - invWegKlaar.t < INV_WEG_MS;
+  if (!klaar) invWegKlaar = null;
+  w.textContent = klaar ? 'Click again to drop' : 'Drop';
+}
+function invWeg(){
+  const soort = invLijst()[invKeus]; if (!soort) return;
+  if (!invWegKlaar || invWegKlaar.soort !== soort || performance.now() - invWegKlaar.t >= INV_WEG_MS){
+    invWegKlaar = { soort, t: performance.now() }; invUIToon();
+    if (soort === 'bijl') document.getElementById('invuitleg').textContent = "Without the axe, Duka cannot make Kovu for you.";
+    return;
+  }
+  const naam = INV_DING[soort].naam;
+  invWegKlaar = null; invDingWeg(soort);
+  invKeus = -1; invUIToon();
+  document.getElementById('invuitleg').textContent = 'Dropped: ' + naam + '.';
+}
+// haal een ding van deze soort uit de tas (weggooien of verkopen)
+function invDingWeg(soort){
+  if (soort === 'kalebas'){ hppotionCarry = Math.max(0, hppotionCarry - 1); hppotionHud(); }
+  else if (soort === 'gif') gifCarry = Math.max(0, gifCarry - 1);
+  else if (INV_DING[soort] && INV_DING[soort].islot){
+    const k = INV_DING[soort].islot;
+    islotTas[k] = Math.max(0, (islotTas[k] || 0) - 1);
+    if (!islotTas[k]){ delete islotTas[k]; for (let i = 0; i < 2; i++) if (islot[i] === k) islot[i] = null; }
+    balkHud();
+  }
+  else if (soort === 'bijl' || soort === 'brief') buitZet(soort, false);
+  invHud();
+}
 function invUIOpen(){
-  if (!running || paused || dead || won) return;
-  paused = true; invUIAan = true; invKeus = -1; invSpeer = -1;
+  if (!running || (paused && !winkelUIAan) || dead || won) return;
+  invPauzeVoor = paused;
+  paused = true; invUIAan = true; invKeus = -1; invSpeer = -1; invWegKlaar = null;
   for (const k in keys) keys[k] = false;          // geen toets blijft 'ingedrukt' hangen
   atkKeyHeld = false;
   invUIToon(); invUIEl.classList.add('on');
@@ -42998,7 +43056,7 @@ function invUIOpen(){
 function invUIDicht(){
   if (!invUIAan) return;
   invUIAan = false; invUIEl.classList.remove('on');
-  paused = false; cv.focus();
+  paused = winkelUIAan ? invPauzeVoor : false; cv.focus();
 }
 // het gif op de speren: al je speren samen weer goed voor GIF.hits vergiftigde treffers
 function gifSmeer(){
@@ -43561,7 +43619,7 @@ function buitVijandenLeven(){
   for (const L of [...straatVijanden(), reinieren]) for (const v of L) if (kovuLevend(v)) return true;
   return false;
 }
-function buitLeeg(k){ return !!(k.gegeven && k.inhoud.every(x => x.weg)); }
+function buitLeeg(k){ return !!(k.gegeven && k.inhoud.every(x => x.weg || x.s === 'brief')); }   // het briefje blijft liggen: de kist gaat ermee weg
 function buitNietLeeg(){ return kisten.some(k => k.loot && !k.weg && !buitLeeg(k)); }
 // een nieuwe ronde: een open baaskist die nog niet leeg is gaat dicht (true als er een dichtging)
 function buitKistenDicht(){
@@ -43618,11 +43676,17 @@ function buitGeef(x){
 // pak vak j: single player meteen, in Co-op vraagt het de host (eerst wie het eerst vraagt)
 function buitPak(k, j){
   const x = k.inhoud[j]; if (!x || x.weg) return;
+  if (x.s === 'brief'){ buitBriefLees(k, x); return; }   // het briefje: alleen lezen, het blijft in de kist
   if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, x.s === 'bijl' ? BUIT.bijlTekst.nee : ''); return; }
   if (mpCoopAan()){ const i = kisten.indexOf(k); if (pvp.host) mpcKistPak(i, j, pvp.mij); else pvpZendAan(0, { t: 'kistPak', i, j }); return; }
   x.weg = true; buitGeef(x); buitUIToon();
 }
-function buitPakAlles(k){ k.inhoud.forEach((x, j) => { if (buitMag(x, pvp ? pvp.mij : 0)) buitPak(k, j); }); }
+function buitPakAlles(k){ k.inhoud.forEach((x, j) => { if (x.s !== 'brief' && buitMag(x, pvp ? pvp.mij : 0)) buitPak(k, j); }); }
+// het briefje lezen: de tekst onder de vakken van het buitvenster, het briefje zelf blijft liggen (lokaal, niets over het netwerk)
+function buitBriefLees(k, x){
+  k.briefOpen = !k.briefOpen; buitUIToon();
+  if (k.briefOpen) playHppotionPickupSound();
+}
 // het buitvenster: wat er in de kist zit, bovenin beeld; het spel loopt door. E of Escape sluit, weglopen ook
 function buitUIOpen(k){
   if (!document.getElementById('kistui')){
@@ -43647,7 +43711,7 @@ function buitUIToon(){
     b.className = 'kistvak' + (x.weg ? ' weg' : '');
     const bijl = x.s === 'bijl' && !x.weg, T = BUIT.bijlTekst;
     b.innerHTML = '<img src="' + buitIcoon(x) + '" alt=""><b>' + buitNaam(x) + '</b><small>'
-      + (x.weg ? 'Taken' : bijl ? T.sfeer : 'Take') + '</small>';
+      + (x.weg ? 'Taken' : bijl ? T.sfeer : x.s === 'brief' ? 'Read' : 'Take') + '</small>';
     if (bijl){                                      // de bijl: een sfeerzin; met de stokken bij aanwijzen de tip (BUIT.bijlTekst)
       b.classList.add('sfeer');
       if (mag){ b.onmouseenter = () => { b.querySelector('small').textContent = T.stok; };
@@ -43656,6 +43720,10 @@ function buitUIToon(){
     b.onclick = () => { buitPak(k, j); cv.focus(); };
     vak.appendChild(b);
   });
+  let br = document.getElementById('kistbrief');   // het gelezen briefje (buitBriefLees)
+  if (!br){ br = document.createElement('div'); br.id = 'kistbrief'; vak.after(br); }
+  const brief = k.inhoud.find(x => x.s === 'brief');
+  br.innerHTML = brief && k.briefOpen ? '<i>\u201C' + BUIT.brieven[((+brief.v || 1) - 1) % BUIT.brieven.length] + '\u201D</i><small>A torn note, stained with old blood</small>' : '';
   if (buitLeeg(k)) setTimeout(() => { if (buitUI === k) buitUIDicht(); }, 700);
 }
 function buitUISchud(j, tekst){
@@ -83221,7 +83289,7 @@ function mpcKistOpen(i, p){
 // een vak uit de baaskist (BUIT): de host beslist (wie het eerst vraagt, de bijl alleen met de stokken) en iedereen hoort
 // het met kistPakt; wie te laat was hoort kistPakNee
 function mpcKistPak(i, j, p){
-  const k = kisten[i], x = k && k.inhoud && k.inhoud[j]; if (!x) return;
+  const k = kisten[i], x = k && k.inhoud && k.inhoud[j]; if (!x || x.s === 'brief') return;   // het briefje pakt niemand
   if (!buitMag(x, p)){ if (p === pvp.mij) buitUISchud(j, x.weg ? 'Taken' : BUIT.bijlTekst.nee); else pvpZendAan(p, { t: 'kistPakNee', i, j }); return; }
   pvpZend({ t: 'kistPakt', i, j, p });
   mpcKistPakt(i, j, p);
