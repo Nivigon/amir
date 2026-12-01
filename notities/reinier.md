@@ -30,6 +30,11 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
   - **Draaizwaai** (`reiDraai`, set `draai`): hij draait in met zijn rug naar de camera, bijl horizontaal, stap, en een vlakke
     zwaai op heuphoogte (frame 24, `reiZwaaiRaak`, met een wit veegspoor) die doordraait tot zijn borst naar de camera staat.
     Ontwijken: springen (raakt tot `REI.zwaaiHoog`). Daarna draait hij terug met de bijl op de schouder.
+    Na de klap op d24 draait hij een volle cirkel door (set `draai360`, v0 tot v20, Grok-lus die begint en eindigt op d24,
+    met de nieuwe bijl gebakken uit de Animeer tool): langs voor, rechts (achter hem) en zijn rug weer naar voren, dan weer
+    d24 en verder. Op v7 (`REI.rondRaak`) slaat de bijl achter hem langs: het tweede raakmoment, `reiZwaaiRaak(s, true)`,
+    met het bereik uit de rand van v7. Tempo `REI.rondDuur` (1/32 s per beeld, de lus 0,66 s), zwiep op `REI.rondZwoesj`.
+    Werkwijze en lessen: `claude/reinier_v1_draai360.md` in het project.
 - **Het strafvenster** (`reiOpen`): als de bijl vastzit (uit 14 tot 18) en als hij na de zwaai open staat (draai 29 tot 37).
   Alleen de eerste treffer telt dan `REI.strafSchade` (2), met de crit-flits (`strafGehad`); de rest gewoon. Met de vakjes (H) wordt zijn vak geel.
 - **Hij leest je**: geraakt in zijn rem of tell kapt hij meteen (`reiStart(s, 'snel')`); sta je `REI.achterTijd` achter
@@ -211,10 +216,9 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
 5. **Aggro.** Een treffer 1, in de rug 2, een speer in zijn lijf of eruit trekken 4; zakt langzaam weg. Hij wisselt pas
    als de ander duidelijk meer heeft en hij een paar seconden op dezelfde zat; bij gelijk de dichtstbijzijnde. Zichtbaar
    aan zijn blik, en bij een wissel een rood streepje boven het naambordje en een grom.
-6. **De draaizwaai rondom.** Wacht op nieuwe frames (een volle draai in dezelfde greep, met de bijl groen voor een grotere
-   bijl, in het Claude-project). Het bereik in een eigen getal, rondom achter een schakelaar.
+6. **De draaizwaai rondom.** Gedaan (01-12-2026): de volle draai `draai360` met een tweede raakmoment achter hem (zie boven).
 
-Wacht op art en audio: de volle draai, de grotere bijl, de ruk van voren, en een eigen stem (een veteraan met een zwaar
+Wacht op art en audio: de ruk van voren, en een eigen stem (een veteraan met een zwaar
 Sahel-accent, in Voice Design). Tot die er is staan de roep en de kreet als tekst in beeld met zijn pijnkreun.
 
 Hoe we verder werken: elke volgende stap in een eigen chat (regel 10), die leest dit plan, bouwt een stap met een
