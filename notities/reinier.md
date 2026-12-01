@@ -175,6 +175,32 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
    dichtbij: hij rukt hem eruit en gooit hem voor zich neer (eigen animatie, later); wel iemand dichtbij: gewone schade,
    de speer valt neer met wat bloed. Zolang hij erin zit: bloedspoor, trager, dreigend kijken en de roep
    "COME THEN! I'VE SEEN A THOUSAND BATTLES!". Trager stapelt niet, een tweede speer zet de klok terug.
+   **Gebouwd** (`REI.speer`, sandboxknop **Spear in body**, `reiSpeerVast`, `reiSpeerUit`, `reiSpeerStap`, `reiSpeerTeken`):
+   - Waar hij zit: per frame een ingang van voren en een in zijn rug op borsthoogte, in `reinier.json` onder `speer`
+     ([voor-x, rug-x, y] in spritepixels van het frame), uit `tools/rei_speer_anker.py` (het midden van de tulband, het
+     zwaartepunt van het silhouet, de borst op 0,62 daartussen, en op die rij de rand van het lijf, hooguit 48 pixels van de
+     borst zodat een arm of de bijlsteel niet meetelt). Alle sets behalve de dood (sterft hij, dan valt de speer eruit).
+     Getekend met `lijfSpeerCanvas`, het stuk uit `bavSpeerTeken` dat nu de baviaan en Reinier delen: de punt `diep` (0,32)
+     in hem, wat voorbij de ingang over zijn lijf valt gaat eraf. Hoek `hoek` -8 van voren, `hoekRug` -16 in de rug.
+   - Wanneer: een worp in zijn rug blijft altijd steken; van voren alleen als Amir verder weg staat dan `dichtbij` (330
+     proefpixels). Dichterbij: gewone schade, de speer valt neer met een extra spatje bloed (zoals eerst). Zit er al een in,
+     dan valt de nieuwe gewoon, maar de klok van trager gaat terug.
+   - Zolang hij erin zit (`s.speerIn`): de speer is niet in de wereld (jav is weg), een bloedspoor (elke `drup` 0,1 s een
+     druppel uit de wond die 6 s blijft liggen), trager (`traag` 0,72 op alles van hem: lopen, rennen, aanvallen), en de roep
+     (`REI.roep`) als tekst boven zijn hoofd, 2,6 s, met zijn pijnkreun, hooguit eens per `roepKoel` 6 s.
+   - Van voren en niemand dichtbij: hij wankelt (de gok), blijft dan staan en kijkt je aan (de vechtidle, naar Amir toe), en
+     na `zelf` 1,8 s (traag: zo'n 2,5 s) trekt hij hem eruit en gooit hem 110 proefpixels voor zich neer, als losse speer
+     (`eigenSpeerLos`). Kom je binnen zijn bereik, dan valt hij gewoon aan en trekt hij hem pas na die aanval.
+   - In zijn rug (dubbele schade uit stap 2): geen wankel maar hij draait zich om en is `raz` 3 s razend: wie binnen
+     `aanvalAf` maal `razAf` (1,25) komt krijgt meteen de draaizwaai met een tell van 0,06 s (`reiStart(s, 'woede')`, springen
+     of wegrollen). Daarna staat hij `moe` 1,6 s op adem te komen: hij draait niet om (en `s.kwijt`), alleen wie voor hem in
+     bereik staat krijgt een aanval. Dat is het raam om achter hem te komen; ook als zijn bijl vastzit (`reiOpen`) kan het.
+   - E vasthouden achter hem (binnen `trekAf` 190 van zijn lijf, op zijn hoogte, een E met een ring boven zijn rug,
+     `reiSpeerTrek`, `reiTrekKan`): hij staat stil en de speer schuift eruit, na `trek` 0,5 s is hij los: `trekSchade` 2,
+     een flinke spat met de crit-flits, nog `traagNa` 4 s trager, hij wankelt met een traag antwoord, en de speer is weer van
+     Amir (hand leeg: in je hand; anders op je rug; rug vol: los naast hem). E te vroeg los of weglopen: hij zit er nog in.
+   - Getest met `node tools/rei_speer_test.js [map]` (alle gevallen hierboven, en met een map een afdruk van de speer in elk
+     zesde frame van elke set, voor en in de rug). Wacht op art en audio: de ruk van voren en de echte stem.
 4. **De schrik.** Zit zijn bijl vast, dan laten de lage zwaai en de lage stokklap hem terugdeinzen: zo'n 1 s pakt hij zijn
    bijl niet, genoeg voor 2 tot 3 klappen van een ander. Dezelfde animatie van Amir als nu (je raakt er ook andere
    vijanden mee). Een harde klap en een woedende kreet ("ARGH! DOG!").
@@ -193,12 +219,13 @@ sandboxknop om te vergelijken, en zet hier bij die stap **Gebouwd** met de getal
 ## Nog niet
 
 - Geen Co-op/Multiplayer, geen sneak, gif, stofsweep of shove-reactie, geen eigen stem (hij leent de bandiet).
-- Speer in zijn rug die blijft steken (en eruit trekken voor extra schade), de omslag op de helft (tulband af, hinken),
+- De omslag op de helft (tulband af, hinken),
   idle en lopen: zie het ontwerp.
 
 ## Testen
 
 `node tools/reinier_test.js [map]`: laadt Reinier: Test 1, volgt zijn toestanden, maakt afdrukken en raakt hem dood.
+`node tools/rei_speer_test.js [map]`: de speer in zijn lijf (stap 3), alle gevallen, met een map ook de speer in elke set.
 
 ## Reinier v2: de 3/4-Reinier met de greep (30-11-2026)
 

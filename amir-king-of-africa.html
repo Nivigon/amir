@@ -2136,6 +2136,7 @@
         <button id="sbreivloei" class="on" title="Reinier 1: all frames in his attacks, a short blend between clips and turns, and breathing while he stands still. Off shows the old look, to compare">Smooth: on</button>
         <button id="sbreigok" class="on" title="Reinier 1: every hit that lands counts. A first hit makes him stagger, and he hits back after a fast, medium or slow pause (a marble bag): hit once and roll away, or gamble on a second hit. Off is the old version, where he was briefly untouchable after a hit">Gamble: on</button>
         <button id="sbreirug" class="on" title="Reinier 1: his back is weak. A spear in his back (thrust or throw) does double damage; with the sticks, two quick hits in his back make him stagger. Roll through his chop or sweep and he loses you for a moment, so you can get behind him. Off is the old version">Back: on</button>
+        <button id="sbreispeer" class="on" title="Reinier 1: a thrown spear sticks in him, bleeds and slows him down. In his back he goes berserk for 3 s (stay away), then hold E behind him to pull it out: 2 damage and your spear back. From the front with nobody close he pulls it out himself and drops it. Off is the old version, where the spear just falls">Spear in body: on</button>
         <span class="hint">de bijlveteraan (elite): rent op je af, remt en heft de bijl. Dan de uitvalskap (rollen, daarna zit de bijl vast), de schijnkap (niet te vroeg wegrollen) of de draaizwaai met zijn rug naar je toe (springen). Na de kap en de zwaai even open: dubbele schade</span>
       </div>
       <div class="row">
@@ -18062,6 +18063,7 @@ function skeletTrek(){
   return true;
 }
 function skeletTrekLos(){                            // E losgelaten
+  if (reinieren.length) reiSpeerTrekLos();            // ook de speer in de rug van Reinier
   if (skTrek && skTrek.staat === 'trek'){ skTrek.staat = 'speer'; skTrek.t = 0; }
   skTrek = null;
 }
@@ -20637,14 +20639,23 @@ function bavSpeerTeken(r, fr, lx, ty, k, scale){
   let diep = BAV_VALSPEER.diep;
   const eind = ay + Math.sin(a) * (1 - diep) * lenBron;            // het uiteinde, in bronrijen
   if (a > 0 && eind > BAV_VALSPEER.grond - 6) diep = Math.min(BAV_VALSPEER.maxDiep, 1 - (BAV_VALSPEER.grond - 6 - ay) / (Math.sin(a) * lenBron));
-  const m = Math.ceil(len), fw = bronW(fr) * k, fh = bronH(fr) * k;
+  const m = Math.ceil(len);
   if (!bavSpeerCv) bavSpeerCv = document.createElement('canvas');
-  const c = bavSpeerCv, W2 = Math.ceil(fw + 2 * m), H2 = Math.ceil(fh + 2 * m);
+  lijfSpeerCanvas(bavSpeerCv, fr, bronW(fr) * k, bronH(fr) * k, ax * k, ay * k, a, achter, len, kk, diep);
+  ctx.drawImage(bavSpeerCv, lx - m, ty - m);
+}
+// een speer die in een lijf steekt, op een eigen canvas (c): het frame fr (fw bij fh schermpixels, kijkt naar links) met een
+// rand van de speerlengte eromheen; de ingang op (axK, ayK) in schermpixels vanaf de linkerbovenhoek van het frame, a de hoek
+// (+ laat het uiteinde zakken), achter: de punt wijst naar links, zijn rug in (de rug is rechts). Wat voorbij de ingang over zijn lijf valt
+// gaat eraf, zodat de punt in hem verdwijnt. Teken het canvas op (frame links - m, frame boven - m), m = ceil(len).
+// Voor de baviaan (bavSpeerTeken) en Reinier (reiSpeerTeken).
+function lijfSpeerCanvas(c, fr, fw, fh, axK, ayK, a, achter, len, kk, diep){
+  const img = draaiImgs.val[0], m = Math.ceil(len), W2 = Math.ceil(fw + 2 * m), H2 = Math.ceil(fh + 2 * m);
   if (c.width !== W2 || c.height !== H2){ c.width = W2; c.height = H2; }
   const g = c.getContext('2d');
   g.clearRect(0, 0, W2, H2);
   g.save();
-  g.translate(m + ax * k, m + ay * k);
+  g.translate(m + axK, m + ayK);
   if (achter) g.scale(-1, 1);                                       // van achteren: de punt wijst naar links, zijn rug in
   g.rotate(-a);                                                     // om de ingang: + laat het uiteinde zakken
   const w = DRAAI.w.val;
@@ -20652,12 +20663,11 @@ function bavSpeerTeken(r, fr, lx, ty, k, scale){
   g.restore();
   g.save();                                                         // wat in zijn lijf zit weg: voorbij de ingang
   g.beginPath();
-  if (achter) g.rect(0, 0, m + ax * k, H2); else g.rect(m + ax * k, 0, W2, H2);
+  if (achter) g.rect(0, 0, m + axK, H2); else g.rect(m + axK, 0, W2, H2);
   g.clip();
   g.globalCompositeOperation = 'destination-out';
   g.drawImage(fr, m, m, fw, fh);
   g.restore();
-  ctx.drawImage(c, lx - m, ty - m);
 }
 // het frame als wit silhouet, voor het oplichten bij de klap; een keer per frame gemaakt
 const bavWitten = new WeakMap();
@@ -30062,6 +30072,7 @@ function setSpearLabel(){
 }
 function toggleSpear(){
   if (exeTrek()) return;                            // een wankelende schildbandiet: E start de executie
+  if (reinieren.length && reiSpeerTrek()) return;   // een speer in de rug van Reinier: E vasthouden trekt hem eruit
   if (skeletTrek()) return;                         // een skelet met een speer erin gaat voor
   if (gaapSpeerTrek()) return;                       // en een dood aapje met je speer erin
   if (losTrek()) return;                            // en dan een speer die los op de grond ligt
@@ -56607,6 +56618,15 @@ const REI = {
   // terwijl hij raakt) laat hem je even kwijt zijn: zo lang (kwijt) duurt het achterTijdKwijt s voor hij omdraait in
   // plaats van achterTijd. De sandboxknop Back zet het uit om te vergelijken.
   rug: { aan: true, speer: 2, stokTussen: 1.0, kwijt: { kap: 2.4, zwaai: 1.4 }, achterTijdKwijt: 1.0 },   // kwijt vanaf zijn klap; na de kap trekt hij eerst nog zo'n 1,3 s zijn bijl los
+  // de speer in zijn lijf (Tom, 01-12-2026, stap 3 van het plan): een geworpen speer blijft steken (het punt per frame uit
+  // tools/rei_speer_anker.py, getekend zoals de speer in de baviaan, lijfSpeerCanvas). Zolang hij erin zit: een bloedspoor,
+  // trager (traag, stapelt niet; nog traagNa s na het eruit trekken) en de roep. In zijn rug: raz s razend (wie binnen
+  // aanvalAf maal razAf komt krijgt meteen de draaizwaai), daarna moe s traag met omdraaien (s.kwijt), en E vasthouden
+  // achter hem (trek s, binnen trekAf) trekt hem eruit: trekSchade, een flinke spat, de speer is weer van Amir. Van voren en
+  // Amir verder dan dichtbij: hij kijkt je zelf s aan en trekt hem er dan zelf uit (voor zich neer). De sandboxknop Spear in body.
+  speer: { aan: true, dichtbij: 330, zelf: 1.8, raz: 3, razAf: 1.25, moe: 1.6, trek: 0.5, trekAf: 190, trekSchade: 2,
+           traag: 0.72, traagNa: 4, roepKoel: 6, roepDuur: 2.6, drup: 0.1, hoek: -8, hoekRug: -16, diep: 0.32 },
+  roep: "COME THEN! I'VE SEEN A THOUSAND BATTLES!",
   doodLig: 6, doodVaag: 1.2,       // zo lang blijft hij liggen, dan vaagt hij weg
   vol: { zwaai: 0.8, raak: 0.95, grond: 1, kreun: 0.9, grom: 0.95, pijn: 0.85, dood: 0.95, ruk: 0.45, los: 0.8 },
   hoop: { x: -346, breed: 200, zak: 3, blijf: 4, vaag: 1 },   // de bijl zit echt in de grond: een hoop omgewoelde aarde over het blad (spritepixels)
@@ -56707,6 +56727,7 @@ function reiStart(s, soort){
   const tell = soort === 'snel' ? 0.1 : reiTrek(s, 'tellZak', () => [0.12, 0.28, 0.5]);
   s.st = 'aanval'; s.soort = soort; s.si = 0; s.t = 0; s.inslag = false; s.doorzien = false; s.strafGehad = false; s.zwoesj = false;
   if (soort !== 'snel' && reiTrek(s, 'gromZak', () => [1, 0, 0])) reiZeg('grom');
+  if (soort === 'woede'){ s.soort = 'draai'; s.seq = reiVol(reiDraai(0.06)); return; }   // razend met een speer in zijn rug: meteen de draaizwaai
   s.seq = reiVol(soort === 'schijn' ? reiSchijn() : soort === 'draai' ? reiDraai(tell * 0.8) : reiKap(tell));
 }
 function reiTijdFrame(lijst, t){ let i = 0; while (i < lijst.length - 1 && t >= lijst[i]){ t -= lijst[i]; i++; } return i; }
@@ -56828,7 +56849,7 @@ function reiFxStap(s, dt){
   }
   if (s.bloed) for (let i = s.bloed.length - 1; i >= 0; i--){
     const d = s.bloed[i];
-    if (d.lig){ d.lig += dt; if (d.lig > 3) s.bloed.splice(i, 1); continue; }
+    if (d.lig){ d.lig += dt; if (d.lig > (d.duur || 3)) s.bloed.splice(i, 1); continue; }
     d.vh -= 1500 * dt; d.h += d.vh * dt; d.wx += d.vx * dt;
     if (d.h <= 0){ d.h = 0; d.lig = 0.001; }
   }
@@ -56865,10 +56886,113 @@ function reiFxTeken(s, cx, gY, a){                               // kluiten en b
   }
   if (s.bloed) for (const d of s.bloed){
     const x = cx + (d.wx - world), y = gY - ((s.base || 0) + d.h) * sc;
-    ctx.globalAlpha = a * (d.lig ? Math.max(0, 1 - d.lig / 3) : 1); ctx.fillStyle = '#7a0c0c';
+    ctx.globalAlpha = a * (d.lig ? Math.max(0, 1 - d.lig / (d.duur || 3)) : 1); ctx.fillStyle = '#7a0c0c';
     ctx.beginPath(); if (d.lig) ctx.ellipse(x, y, d.r * 1.8, d.r * 0.5, 0, 0, 6.29); else ctx.arc(x, y, d.r, 0, 6.29); ctx.fill();
   }
   ctx.restore();
+}
+// ---- de speer in zijn lijf (REI.speer, stap 3 van het plan in notities/reinier.md) ----
+// Een geworpen speer blijft steken: in zijn rug altijd, van voren alleen als Amir verder weg staat dan REI.speer.dichtbij
+// (dichtbij valt hij eruit met wat bloed, zoals eerst). Hij zit in s.speerIn ({achter, blauw, t, zelf}); de speer zelf is dan
+// niet meer in de wereld (jav is weg) en komt terug via reiSpeerUit: E achter hem, hij trekt hem er zelf uit, of hij sterft.
+function reiTraagF(s){ return s.traag > 0 ? REI.speer.traag : 1; }   // trager: stapelt niet
+function reiMidX(s){ return s.x - s.face * (((REI_DATA ? REI_DATA.body[0] + REI_DATA.body[1] : 105) / 2) + reiLijfDX(s)) * reiScale(); }
+function reiSpeerVast(s, achter){
+  s.traag = REI.speer.traagNa;                      // een tweede speer zet de klok terug
+  if (s.speerIn) return false;                      // er zit er al een in: de nieuwe valt gewoon
+  s.speerIn = { achter, blauw: jav.blauw, t: 0, zelf: REI.speer.zelf };
+  jav = null; javLost = 0; javOver = null; spearX = null; spearH = null;   // de speer zit nu in hem (een tweede, jav2, wordt vanzelf de speer)
+  if (achter) s.raz = REI.speer.raz;
+  if (!(s.roepKoel > 0)){ s.roep = REI.speer.roepDuur; s.roepKoel = REI.speer.roepKoel; }   // de roep, als tekst (de stem komt later)
+  return true;
+}
+// de speer komt eruit. hoe: 'amir' (E achter hem: in je hand, op je rug of desnoods los), 'zelf' (hij trekt hem eruit en
+// gooit hem voor zich neer) of 'val' (hij sterft: de speer valt waar hij ligt)
+function reiSpeerUit(s, hoe){
+  const sp = s.speerIn; if (!sp) return;
+  s.speerIn = null; s.trek = 0; s.raz = 0;
+  const mid = reiMidX(s), P = reiP();
+  if (hoe === 'amir'){
+    if (!spearFound){ spearFound = true; spear = true; speerBlauw = sp.blauw; setSpearLabel(); flashHint('You pull your spear out of his back'); }
+    else if (rugErbij(sp.blauw)) flashHint('Spear out of his back, onto yours (' + rugSperen.length + ' of ' + RUG_MAX + ')');
+    else { eigenSpeerLos(mid, s.face, sp.blauw, s.base || 0); flashHint('Your hand and back are full: the spear drops'); }
+    return;
+  }
+  const x = hoe === 'zelf' ? mid + s.face * 110 * P : mid;
+  eigenSpeerLos(x, s.face, sp.blauw, s.base || 0);
+  if (hoe === 'zelf'){ reiBloed(s, false); reiZeg('pijn'); puffWorld(x, 4, 0, 0.6, s.base || 0); }
+}
+// E achter hem: kan het nu? (na de woede, dichtbij zijn rug, op zijn hoogte)
+function reiTrekKan(s){
+  const sp = s.speerIn;
+  if (!sp || !sp.achter || s.raz > 0 || s.v2 || dead || s.st === 'dood' || s.st === 'weg') return false;
+  if (s.st === 'aanval' && !reiOpen(s) && !(s.trek > 0)) return false;
+  if ((playerX() > s.x ? 1 : -1) === s.face) return false;           // je staat voor hem
+  return Math.abs(playerX() - reiMidX(s)) < REI.speer.trekAf * reiP() && Math.abs(reiAmirHoog(s)) < CHAR_H * nowScale() * 0.3;
+}
+function reiSpeerTrek(){                              // E ingedrukt
+  for (const s of reinieren) if (reiTrekKan(s)){ if (!(s.trek > 0)){ s.trek = 1e-4; flashHint('Hold E to pull the spear out'); } return true; }
+  return false;
+}
+function reiSpeerTrekLos(){ for (const s of reinieren) s.trek = 0; }   // E losgelaten
+function reiSpeerTrekKlaar(s){
+  reiSpeerUit(s, 'amir');
+  s.hp -= REI.speer.trekSchade; s.flash = 0.3;
+  reiBloed(s, true); reiBloed(s, true);             // een flinke spat
+  hitstop = Math.max(hitstop, 0.1); shake = Math.max(shake, 0.24); critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
+  s.traag = REI.speer.traagNa;
+  if (s.hp <= 0){ s.st = 'dood'; s.dood = 0; s.flash = 0.15; reiZeg('dood'); vijandDood(false, s); return; }
+  reiZeg('pijn');
+  s.st = 'wankel'; s.t = 0; s.gok = REI.gok.aan ? REI.gok.na.traag : null; s.wankelKoel = REI.wankelKoel;   // hij wankelt, en zijn antwoord is traag
+}
+// per beeld, in echte tijd: de roep, het trekken, de woede en het bloedspoor
+function reiSpeerStap(s, dt){
+  if (s.roep > 0) s.roep = Math.max(0, s.roep - dt);
+  if (s.roepKoel > 0) s.roepKoel = Math.max(0, s.roepKoel - dt);
+  const sp = s.speerIn;
+  if (!sp){ if (s.traag > 0) s.traag = Math.max(0, s.traag - dt); return; }
+  sp.t += dt; s.traag = REI.speer.traagNa;          // zolang hij erin zit blijft hij traag, en daarna nog traagNa
+  if (s.moe > 0) s.moe = Math.max(0, s.moe - dt);
+  if (s.trek > 0){
+    if (!reiTrekKan(s)) s.trek = 0;
+    else { s.trek += dt; if (s.trek >= REI.speer.trek){ reiSpeerTrekKlaar(s); return; } }
+  }
+  if (s.raz > 0){ s.raz = Math.max(0, s.raz - dt); if (s.raz <= 0){ s.moe = REI.speer.moe; s.kwijt = Math.max(s.kwijt || 0, REI.speer.moe); } }   // uitgeraasd: even op adem komen
+  s.drupT = (s.drupT || 0) + dt;
+  if (s.drupT >= REI.speer.drup){                   // het bloedspoor: druppels uit de wond die blijven liggen
+    s.drupT = 0;
+    const P = reiP(), kant = sp.achter ? -s.face : s.face;
+    s.bloed = s.bloed || [];
+    s.bloed.push({ wx: reiMidX(s) + kant * 38 * reiScale() + (Math.random() - 0.5) * 8, h: CHAR_H * REI.hShare * (0.5 + Math.random() * 0.06),
+                   vx: (Math.random() - 0.5) * 40, vh: 10 + Math.random() * 40, r: (1.1 + Math.random() * 1.3) * P / 1.5, lig: 0, duur: 6 });
+  }
+}
+// de speer in zijn lijf, in het assenstelsel van reiTeken (het frame kijkt naar links): de ingang per frame uit
+// REI_DATA.speer (tools/rei_speer_anker.py), getekend met lijfSpeerCanvas zoals bij de baviaan. Trekt Amir, dan schuift hij eruit.
+let reiSpeerCv = null;
+function reiSpeerTeken(s, fr, im, g){
+  const sp = s.speerIn, A = sp && REI_DATA && REI_DATA.speer && REI_DATA.speer[fr[0]], img = draaiImgs.val && draaiImgs.val[0];
+  if (!A || !imgReady(img)) return;
+  const S = REI.speer, scale = nowScale(), kk = javLen(scale) / JAV.w, len = DRAAI.w.val * kk, m = Math.ceil(len);
+  const diep = S.diep * (s.trek > 0 ? 1 - 0.85 * Math.min(1, s.trek / S.trek) : 1);
+  if (!reiSpeerCv) reiSpeerCv = document.createElement('canvas');
+  lijfSpeerCanvas(reiSpeerCv, im, fr[3] * g, fr[4] * g, (sp.achter ? A[1] : A[0]) * g, A[2] * g, (sp.achter ? S.hoekRug : S.hoek) * Math.PI / 180, sp.achter, len, kk, diep);
+  const tril = s.trek > 0 ? (Math.random() - 0.5) * 3 : 0;
+  ctx.drawImage(reiSpeerCv, fr[1] * g - m + tril, fr[2] * g - m);
+}
+// de E boven zijn rug als je de speer eruit kunt trekken, en de roep boven zijn hoofd
+function reiSpeerHud(s, lx, top, scale){
+  if (s.trek > 0 || reiTrekKan(s)) skE(lx - s.face * 34 * reiScale(), top - 30 * scale, scale, s.trek > 0 ? s.trek / REI.speer.trek : 0);
+  if (s.roep > 0){
+    const D = REI.speer.roepDuur, t = D - s.roep, a = Math.min(1, t / 0.15, s.roep / 0.4);
+    const sz = Math.max(13, Math.round(26 * scale)), y = top - 70 * scale - Math.min(1, t / 0.25) * 8 * scale;
+    ctx.save(); ctx.globalAlpha = a; ctx.font = '900 ' + sz + 'px Archivo, Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    const x = Math.max(ctx.measureText(REI.roep).width / 2 + 8, Math.min(W / viewZoom() - ctx.measureText(REI.roep).width / 2 - 8, lx));
+    ctx.lineWidth = Math.max(3, sz * 0.22); ctx.strokeStyle = 'rgba(20,10,6,0.9)'; ctx.strokeText(REI.roep, x, y);
+    ctx.fillStyle = '#ffd9a8'; ctx.fillText(REI.roep, x, y);
+    ctx.restore();
+  }
 }
 function updateReinier(s, dt, plats, cliff){
   if (achterMasker(s.x, s.base)) return;
@@ -56878,12 +57002,15 @@ function updateReinier(s, dt, plats, cliff){
   if (s.meng > 0) s.meng = Math.max(0, s.meng - dt);
   s.adem = (s.adem || 0) + dt;
   reiFxStap(s, dt);
+  if (s.st !== 'dood') reiSpeerStap(s, dt);
   if (s.st === 'dood'){
     s.dood += dt;
     if (s.dood > REI.doodLig){ s.alpha = Math.max(0, 1 - (s.dood - REI.doodLig) / REI.doodVaag); if (s.alpha <= 0) s.st = 'weg'; }
     return;
   }
   const D = REI_DATA; if (!D) return;
+  if (s.trek > 0) return;                                   // Amir trekt de speer uit zijn rug: hij staat stil
+  dt *= reiTraagF(s);                                       // een speer in zijn lijf: trager (REI.speer.traag)
   s.t += dt; s.wankelKoel = Math.max(0, s.wankelKoel - dt);
   if (s.rugStok > 0) s.rugStok = Math.max(0, s.rugStok - dt);
   if (s.kwijt > 0) s.kwijt = Math.max(0, s.kwijt - dt);
@@ -56891,6 +57018,18 @@ function updateReinier(s, dt, plats, cliff){
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);
   const P = reiP(), px = playerX(), dx = px - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
   if (s.vrij) return;
+  if (s.raz > 0 && s.st !== 'aanval' && s.st !== 'wankel' && gap < REI.aanvalAf * REI.speer.razAf * P && reiAmirHoog(s) < REI.kapHoog * P){
+    s.face = naarJe; reiStart(s, 'woede'); return;           // razend (een speer in zijn rug): wie dichtbij komt krijgt meteen de draaizwaai
+  }
+  if (s.moe > 0 && (s.st === 'klaar' || s.st === 'rust') && !(naarJe === s.face && gap < REI.aanvalAf * P)){ s.t = 0; return; }   // uitgeraasd: hij staat even op adem te komen en draait niet om (het raam voor E)
+  const spV = s.speerIn;
+  if (spV && !spV.achter && s.st !== 'aanval'){             // van voren: hij kijkt je dreigend aan en trekt hem er dan zelf uit
+    spV.zelf -= dt;
+    if (spV.zelf <= 0 && s.st !== 'wankel'){ reiSpeerUit(s, 'zelf'); s.st = 'klaar'; s.t = 0; s.klaarF = D.uitR; return; }
+    if ((s.st === 'klaar' || s.st === 'rust' || s.st === 'loop' || s.st === 'ren') && gap > REI.aanvalAf * P && s.gok == null){
+      s.face = naarJe; if (s.st !== 'klaar'){ s.st = 'klaar'; s.klaarF = D.uitR; } s.t = 0; return;
+    }
+  }
   // achter zijn rug: hij draait om en kapt meteen
   let draaibaar = s.st === 'klaar' || s.st === 'rem';
   if (s.st === 'aanval'){ const c = s.seq[s.si]; draaibaar = (c[0] === 'uit' && c[1] <= 10) || (c[0] === 'draai' && c[1] <= 19); }
@@ -56977,8 +57116,17 @@ function hitReinier(s, soort){
   reiBloed(s, dubbel || rugWankel);
   hitstop = Math.max(hitstop, rugWankel ? 0.09 : 0.06); shake = Math.max(shake, rugWankel ? 0.2 : 0.12);
   if (dubbel || rugWankel) critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
-  if (s.hp <= 0){ s.st = 'dood'; s.dood = 0; s.flash = 0.15; reiZeg('dood'); reiBloed(s, true); vijandDood(false, s); return true; }
+  if (s.hp <= 0){ s.st = 'dood'; s.dood = 0; s.flash = 0.15; reiZeg('dood'); reiBloed(s, true); reiSpeerUit(s, 'val'); vijandDood(false, s); return true; }
   reiZeg('pijn');
+  if (soort === 'worp' && REI.speer.aan && jav && jav.hit){   // de speer in zijn lijf (REI.speer)
+    const achterKant = (playerX() > s.x ? 1 : -1) !== s.face;
+    if (achterKant || Math.abs(playerX() - s.x) > REI.speer.dichtbij * reiP()){
+      if (reiSpeerVast(s, achterKant) && achterKant && (s.st === 'klaar' || s.st === 'ren' || s.st === 'loop' || s.st === 'rust' || s.st === 'rem')){
+        s.face = playerX() > s.x ? 1 : -1; s.st = 'klaar'; s.t = REI.klaar; s.klaarF = REI_DATA.uitR; s.gok = null;   // razend: hij draait zich om, geen wankel
+        return true;
+      }
+    } else reiBloed(s, false);                               // van voren en dichtbij: de speer valt neer met wat bloed
+  }
   if (rugWankel && (s.st === 'klaar' || s.st === 'ren' || s.st === 'loop' || s.st === 'rust' || s.st === 'rem' || s.st === 'wankel')){
     s.st = 'wankel'; s.t = 0; s.gok = REI.gok.aan ? REI.gok.na.traag : null;   // twee stokklappen in zijn rug: hij wankelt, en zijn antwoord is traag
     s.wankelKoel = REI.wankelKoel; return true;
@@ -57053,6 +57201,7 @@ function reiTeken(s, bodyX, voeten, g, alpha){   // g: schermpixels per spritepi
   const vr = reiVeeg(s);                                    // de snelle stukken: het vorige beeld vaag erachter, als een veeg
   if (vr){ const vi = reiBank[vr[0]]; if (vi && imgReady(vi)){ ctx.globalAlpha = alpha * 0.32; ctx.drawImage(vi, vr[1] * g, vr[2] * g, vr[3] * g, vr[4] * g); ctx.globalAlpha = alpha; } }
   ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, fr[1] * g, fr[2] * g, fr[3] * g, fr[4] * g);
+  if (s.speerIn) reiSpeerTeken(s, fr, im, g);               // de speer in zijn lijf
   ctx.restore();
   if (s.zwaaiFx > 0 && s.zwaaiX){                           // de draaizwaai: een vlak veegspoor op heuphoogte
     const k = s.zwaaiFx / 0.22, a = bodyX + (s.zwaaiX[0] - s.x), b = bodyX + (s.zwaaiX[1] - s.x), y = voeten + REI_DATA.draaiY * g, P = g * REI_DATA.K;
@@ -65834,7 +65983,7 @@ function loop(now){
         const lhalf = lh;
         const nbox = { l: lx - lhalf, r: lx + lhalf, t: voeten - (v2 ? (REI2_DATA ? REI2_DATA.fig : 400) * g2 : (REI_DATA ? REI_DATA.fig : 389) * g), b: voeten, schacht: v2 };   // v2: de schacht van de speer telt mee, anders steek je er van dichtbij langs
         vijandHpBalk(lx, nbox.t, s, scale);
-        if (v2) rei2MoeTeken(lx, nbox.t, s, scale);   // moe: TIRED boven de balk en het herstelbalkje eronder
+        if (v2) rei2MoeTeken(lx, nbox.t, s, scale); else reiSpeerHud(s, lx, nbox.t, scale);   // de E voor de speer in zijn rug, en de roep   // moe: TIRED boven de balk en het herstelbalkje eronder
         if (showBoxes){ ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.strokeStyle = (v2 ? REI2_DATA && rei2Open(s) : reiOpen(s)) ? '#ffd25a' : '#c9a06b'; ctx.strokeRect(nbox.l, nbox.t, nbox.r - nbox.l, nbox.b - nbox.t); ctx.restore(); }
         if (s.inv > 0){ if (dubbelVliegt() && javRaakt(nbox, s)){ javHitEnemy(); hitReinier(s, 'worp'); } continue; }
         if (attacking && !swingUsed && steekLive() && steekRaakt('reinier')){
@@ -75508,6 +75657,8 @@ const sbReiVrijBtn = document.getElementById('sbreivrij');
 function sbReiLabel(){ sbReiVrijBtn.textContent = sbReiVrij ? 'AI aan' : 'AI uit'; sbReiVrijBtn.classList.toggle('on', sbReiVrij); }
 sbReiVrijBtn.onclick = () => { sbReiVrij = !sbReiVrij; for (const s of reinieren) s.vrij = sbReiVrij; sbReiLabel(); cv.focus(); };
 const sbReiRugBtn = document.getElementById('sbreirug');   // zijn rug aan of uit (REI.rug.aan): de speer dubbel, twee stokklappen laten hem wankelen, de getimede rol
+const sbReiSpeerBtn = document.getElementById('sbreispeer');   // de speer in zijn lijf aan of uit (REI.speer.aan)
+sbReiSpeerBtn.onclick = () => { REI.speer.aan = !REI.speer.aan; sbReiSpeerBtn.textContent = 'Spear in body: ' + (REI.speer.aan ? 'on' : 'off'); sbReiSpeerBtn.classList.toggle('on', REI.speer.aan); cv.focus(); };
 sbReiRugBtn.onclick = () => { REI.rug.aan = !REI.rug.aan; sbReiRugBtn.textContent = 'Back: ' + (REI.rug.aan ? 'on' : 'off'); sbReiRugBtn.classList.toggle('on', REI.rug.aan); cv.focus(); };
 const sbReiGokBtn = document.getElementById('sbreigok');   // de gok aan of uit (REI.gok.aan): uit is de oude onkwetsbaarheid van 0,42 s en het oude antwoord
 sbReiGokBtn.onclick = () => { REI.gok.aan = !REI.gok.aan; sbReiGokBtn.textContent = 'Gamble: ' + (REI.gok.aan ? 'on' : 'off'); sbReiGokBtn.classList.toggle('on', REI.gok.aan); cv.focus(); };
