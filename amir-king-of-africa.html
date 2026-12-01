@@ -40014,17 +40014,17 @@ const DKOVU = {
   // het werk aan de stok (het breken is klaar) en de opgloei als hij Kovu omhoog houdt (de overgang naar clip 4)
   geluid: { neer: ['sounds/kovu/bijl_neer.mp3', 0.8], breek: ['sounds/kovu/breek.mp3', 0.85], werk: ['sounds/kovu/werk.mp3', 0.7], omhoog: ['sounds/kovu/omhoog.mp3', 0.75] },
   // wat Duka zegt (ElevenLabs, sounds/duka/kovu_*.mp3, Tom 1-12-2026), met ondertitels in zijn wolk. Per regel het
-  // bestand, de duur in s en de zinnen [vanaf s, tekst] (getimed op de stiltes in de opname). Het vertellen (vertel1 en
+  // bestand, de duur in s en de zinnen [vanaf s, tekst] (getimed per woord met ElevenLabs Speech to Text). Het vertellen (vertel1 en
   // vertel2) krijgt een eigen stap tussen clip 2 en 3 (K.stap 'vertel', vertel.duur s): tot de Grok-clip van Duka die
   // vertelt er is, wiegt hij heen en weer over het eind van clip 2 (vertel.lus beelden)
   stem: {
-    zwaar:    { src: 'sounds/duka/kovu_zwaar.mp3', duur: 5.8, zin: [[1.0, 'Hm. Heavy.']] },
-    oud:      { src: 'sounds/duka/kovu_oud.mp3', duur: 4.5, zin: [[0.6, 'Old iron. I have seen this one before...']] },
-    vertel1:  { src: 'sounds/duka/kovu_vertel1.mp3', duur: 17.0, zin: [[0, 'Maybe...'], [1.6, 'By the gods. This one is rare.'], [4.1, 'I have only heard tales of Kovu cha Vita.'], [7.1, 'Only a few of them are still in this world.'], [9.9, 'Weapons of the old days, with something...'], [12.8, '...magic inside them.']] },
-    vertel2:  { src: 'sounds/duka/kovu_vertel2.mp3', duur: 15.15, zin: [[0, 'To see one with my own eyes.'], [2.6, 'To hold one... But this one is dead.'], [5.6, 'The magic is gone, it does not work anymore.'], [9.0, 'But maybe... maybe it can still work for you!']] },
-    geduld:   { src: 'sounds/duka/kovu_geduld.mp3', duur: 6.2, zin: [[0.4, 'Patience. It does not want to be a stick.']] },
-    litteken: { src: 'sounds/duka/kovu_litteken.mp3', duur: 3.8, zin: [[0, 'Kovu. The scar of a war veteran.']] },
-    twee:     { src: 'sounds/duka/kovu_twee.mp3', duur: 12.0, zin: [[0.1, 'One can change the whole fight, bring a small war into your hands.'], [6.4, 'But imagine... what TWO Kovu cha Vita could do.']] }
+    zwaar:    { src: 'sounds/duka/kovu_zwaar.mp3', duur: 5.8, zin: [[2.1, 'Heavy.'], [3.2, 'Heavy. Hm. Heavy.']] },
+    oud:      { src: 'sounds/duka/kovu_oud.mp3', duur: 4.5, zin: [[1.2, 'Old iron.'], [2.8, 'I have seen this one before...']] },
+    vertel1:  { src: 'sounds/duka/kovu_vertel1.mp3', duur: 17.0, zin: [[1.7, 'Maybe...'], [4.1, 'By the gods. This one is rare.'], [7.2, 'I have only heard tales of Kovu cha Vita.'], [10.0, 'Only a few of them are still in this world.'], [12.8, 'Weapons of the old days, with something...'], [15.6, '...magic inside them.']] },
+    vertel2:  { src: 'sounds/duka/kovu_vertel2.mp3', duur: 15.15, zin: [[0.1, 'To see one with my own eyes.'], [2.6, 'To hold one...'], [5.6, 'But this one is dead.'], [7.5, 'The magic is gone, it does not work anymore.'], [11.8, 'But maybe... maybe it can still work for you!']] },
+    geduld:   { src: 'sounds/duka/kovu_geduld.mp3', duur: 6.2, zin: [[3.4, 'Patience.'], [4.8, 'It does not want to be a stick.']] },
+    litteken: { src: 'sounds/duka/kovu_litteken.mp3', duur: 3.8, zin: [[0.2, 'Kovu.'], [1.5, 'The scar of a war veteran.']] },
+    twee:     { src: 'sounds/duka/kovu_twee.mp3', duur: 12.0, zin: [[2.1, 'One can change the whole fight, bring a small war into your hands.'], [7.1, 'But imagine... what TWO Kovu cha Vita could do.']] }
   },
   // de momenten: zwaar op t in clip 1, oud op t in clip 2, vertel1 en vertel2 op t in het vertellen, geduld op breekT,
   // litteken als hij Kovu omhoog houdt (clip 4), twee bij de overhandiging (los)
@@ -40150,12 +40150,14 @@ function dukaKovuZeg(k){
 // de ondertitel van nu (eens per beeld): welke zin van de regel die loopt, tot de regel voorbij is
 function dukaKovuZinStap(){
   const Z = dukaKovuZin; if (!Z.k) return;
-  const r = DKOVU.stem[Z.k], t = performance.now() / 1000 - Z.t0;
+  const r = DKOVU.stem[Z.k], a = dukaKovuSfeer.stem && dukaKovuSfeer.stem[Z.k];
+  const t = a && dukaStem === a && !a.paused && a.currentTime > 0 ? a.currentTime : performance.now() / 1000 - Z.t0;   // op de stem zelf als die speelt
   if (t > r.duur + 0.3){ Z.k = null; return; }
   const b = binnenBij(world); if (!(b && winkelMan.w && b.winkel === winkelMan.w)){   // de winkel uit: hij zwijgt, behalve de laatste regel
     if (Z.k === 'twee'){ Z.k = null; dukaZeg.tot = 0; } else dukaKovuZwijg(); return;   // (die loopt na de overhandiging nog door als het team al vertrekt)
   }
   let tekst = null, tot = r.duur + 0.3;
+  if (a && dukaStem === a && !a.paused) Z.t0 = performance.now() / 1000 - t;   // de klok loopt mee, voor als de stem stopt
   for (let i = 0; i < r.zin.length; i++) if (t >= r.zin[i][0]){ tekst = r.zin[i][1]; tot = i + 1 < r.zin.length ? r.zin[i + 1][0] : r.duur + 0.3; }
   if (tekst){ dukaZeg.tekst = tekst; dukaZeg.tot = performance.now() + (tot - t) * 1000; }
 }

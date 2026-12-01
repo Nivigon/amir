@@ -874,7 +874,7 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   dus een Co-op gast hoort ze ook.
   **Wat Duka zegt (Tom, 1-12-2026)** (`DKOVU.stem`, `DKOVU.vertel`, `dukaKovuZeg`, `dukaKovuZinStap`, `dukaKovuZwijg`,
   `dukaKovuVertelBeeld`): zeven regels uit ElevenLabs (`sounds/duka/kovu_*.mp3`, zijn eigen stem met accent), elk met
-  Engelse ondertitels in zijn wolk (`dukaZeg`), per zin getimed op de stiltes in de opname en op de klok, dus ook zonder
+  Engelse ondertitels in zijn wolk (`dukaZeg`), per zin getimed op de woorden (ElevenLabs Speech to Text) en op de klok, dus ook zonder
   geluid. `zwaar` ("Hm. Heavy.") in clip 1, `oud` in clip 2, dan een eigen stap `vertel` van 33,8 s met `vertel1` en
   `vertel2` (het verhaal van Kovu cha Vita), `geduld` als de bijl breekt, `litteken` als hij Kovu omhoog houdt en `twee` bij
   de overhandiging. Tijdens `vertel` wiegt hij heen en weer over het eind van clip 2: een plek voor de Grok-clip van Duka
