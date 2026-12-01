@@ -172,7 +172,8 @@ en soms een briefje over de krijgers met magische bijlen. Sandboxknoppen **Boss 
 De inhoud (01-12-2026, `BUIT`, sectie "de baaskist: de buit van Reinier"): sterft Reinier (v1 of v2, `buitNaDood` in de drie
 doodsregels), dan zet de host (of single player) `buitKistZet` op zijn plek, met de buit uit `buitRol` (knikkerzakken per
 level, `buitTrek`/`buitKans`: een ding van Kivuli uit `ISLOT.dingen`, kalebassen uit `BUIT.kalebas`, de bijl `BUIT.bijl` 1 op 3,
-het briefje `BUIT.brief` 1 op 3). De kist komt na `BUIT.wacht` tevoorschijn (`k.verschijn`, vervagen en een bons). Openen
+het briefje `BUIT.brief` 1 op 3, en welk van de drie `BUIT.brieven` uit nog een zak, `buitBriefTrek`; een later briefje
+vervangt het vorige, `buit_brief` is het nummer). De kist komt na `BUIT.wacht` tevoorschijn (`k.verschijn`, vervagen en een bons). Openen
 (`buitOpen`): het goud voor iedereen in Co-op (elke client in `mpcKistOpen`), anders bij je goud als het level goud heeft; het
 ding van Kivuli, de kalebassen en het briefje voor wie opende, ook met een volle tas. Veteran's Axe alleen voor een stokspeler
 (`pvp.wapen[p] === 'stok'`, de host kiest in `mpcKistNeem`); anders blijft hij op de open kist liggen (`k.bijlLigt`,

@@ -42741,6 +42741,10 @@ const BUIT = {
   bijl: [1, 3],                 // Veteran's Axe: zoveel raak van zoveel
   brief: [1, 3],                // het briefje: zoveel raak van zoveel
   wacht: 1.4,                   // zoveel s na zijn dood komt de kist tevoorschijn
+  brieven: [                    // de briefjes: welk er in een kist zit, komt uit een knikkerzak (de tekst koos Tom)
+    'Green in the dark. Then nothing. I did not see who held it.',
+    'Do not take what he carries. It was never his to give.',
+    'Rare, but not unique. Some carry. Lethal...' ],
   bijlSrc: 'items/buit/veteran_axe.png', bijlIcoon: 'items/buit/veteran_axe_icoon.png', briefSrc: 'items/buit/briefje.png'
 };
 var buitBezit = {}, buitZakken = {}, buitZakVan = null, buitBijlImg = null;   // var: islotReset kan eerder lopen
@@ -42758,10 +42762,12 @@ function buitTrek(naam, knikkers){
 function buitKans(naam, [raak, van]){ return buitTrek(naam, Array.from({ length: van }, (_, i) => i < raak)); }
 function buitRol(){
   return { goud: BUIT.goud, item: buitTrek('item', ISLOT.dingen), kalebas: buitTrek('kalebas', BUIT.kalebas),
-           bijl: buitKans('bijl', BUIT.bijl), brief: buitKans('brief', BUIT.brief) };
+           bijl: buitKans('bijl', BUIT.bijl), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0 };
 }
-function buitHeb(n){ const K = mpCoopAan() ? mpKoop() : null; return K ? !!K['buit_' + n] : !!buitBezit[n]; }
-function buitZet(n){ const K = mpCoopAan() ? mpKoop() : null; if (K) K['buit_' + n] = true; else buitBezit[n] = true; }
+function buitBriefTrek(){ return 1 + buitTrek('briefTekst', BUIT.brieven.map((_, i) => i)); }   // welk briefje (1, 2 of 3)
+function buitWaarde(n){ const K = mpCoopAan() ? mpKoop() : null; return K ? K['buit_' + n] : buitBezit[n]; }
+function buitHeb(n){ return !!buitWaarde(n); }
+function buitZet(n, v = true){ const K = mpCoopAan() ? mpKoop() : null; if (K) K['buit_' + n] = v; else buitBezit[n] = v; }
 function buitLijst(){ return ['bijl', 'brief'].filter(buitHeb); }
 // Reinier sterft: de host (of single player) zet de kist neer en kiest de buit
 function buitNaDood(s){
@@ -42785,7 +42791,7 @@ function buitOpen(k, mijn, bijl){
   if (mijn){
     islotTas[L.item] = (islotTas[L.item] || 0) + 1; delen.push(ISLOT.info[L.item].naam);
     hppotionCarry += L.kalebas; hppotionHud(); hppotionHudAnim('pulse'); delen.push(L.kalebas + (L.kalebas > 1 ? ' gourds' : ' gourd'));
-    if (L.brief){ buitZet('brief'); delen.push('a torn note'); }
+    if (L.brief){ buitZet('brief', L.brief); delen.push('a torn note'); }   // een later briefje vervangt het vorige
     balkHud(); invHud();
     flashHint("The veteran's chest: " + delen.join(', '), 3600);
   }
@@ -42816,8 +42822,7 @@ INV_DING.bijl = { naam: "Veteran's Axe", knop: null, img: () => '<img src="' + B
     + 'the one who holds it. Too heavy and too wild to fight with as it is. Bring it to Duka: he will know what to do with it. '
     + 'Only a stick fighter can carry it.' };
 INV_DING.brief = { naam: 'Torn note', knop: null, img: () => '<img src="' + BUIT.briefSrc + '" alt="">',
-  sfeer: 'They say there are warriors who carry axes that wake when the killing starts. Green fire in the iron, and the men '
-    + 'around them slow as if wading through mud. Rarely is one seen. No one has ever seen a man holding two.',
+  get sfeer(){ return BUIT.brieven[((+buitWaarde('brief') || 1) - 1) % BUIT.brieven.length]; },
   bron: 'A torn note, stained with old blood',
   uitleg: () => 'Found in the chest of the veteran. The rest of the page is gone.' };
 
@@ -77586,7 +77591,7 @@ document.getElementById('sbkistbaas').onclick = () => sbKistBaas(false);
 document.getElementById('sbkistbijl').onclick = () => sbKistBaas(true);
 function sbKistBaas(bijl){
   const x0 = Math.round(world), L = buitRol();
-  if (bijl){ L.bijl = true; L.brief = true; }      // Boss chest: axe, altijd de bijl en het briefje erin
+  if (bijl){ L.bijl = true; L.brief = L.brief || buitBriefTrek(); }      // Boss chest: axe, altijd de bijl en het briefje erin
   kisten = [];
   buitKistZet({ x: x0 - 420, h: terrainH(x0 - 420), loot: L, direct: true }, false);
   flashHint('Boss chest: walk up to it and press E (with sticks you can take the Veteran\'s Axe)', 3000);
