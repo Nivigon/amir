@@ -42549,8 +42549,31 @@ function islotMirEind(p, dubbel){
 }
 function islotMirAan(p){ const m = islotMir[p]; return !!(m && m.t > 0); }
 function islotMirAlfa(p){ return islotMirAan(p) ? ISLOT.mirrors.alfa : 1; }
-// het filter voor de rand van glas: alleen zolang hij onzichtbaar is
-function islotMirFilter(p){ return islotMirAan(p) ? 'drop-shadow(0 0 1.5px ' + ISLOT.mirrors.rand + ') drop-shadow(0 0 1px ' + ISLOT.mirrors.rand + ')' : null; }
+// de rand van glas, alleen zolang hij onzichtbaar is. Vroeger een ctx.filter met twee drop-shadows op het grote doek, maar
+// dat kostte per beeld tientallen ms, en samen met een shadowBlur (de gloed van Kovu, de woede, de zonnestraal) honderden:
+// het spel liep vast. Nu een silhouet in de randkleur op een klein doekje, acht keer verschoven onder het beeld (islotMirBeeld)
+const islotMirCv = { s: null, o: null, P: 3 };
+function islotMirBeeld(img){
+  const W0 = img && (img.naturalWidth || img.width), H0 = img && (img.naturalHeight || img.height);
+  if (!W0 || !H0) return null;
+  const C = islotMirCv, P = C.P, W = W0 + 2 * P, H = H0 + 2 * P;
+  if (!C.s){ C.s = document.createElement('canvas'); C.o = document.createElement('canvas'); }
+  if (C.s.width !== W || C.s.height !== H){ C.s.width = C.o.width = W; C.s.height = C.o.height = H; }
+  const t = C.s.getContext('2d'), o = C.o.getContext('2d');
+  t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, W, H); t.drawImage(img, P, P);
+  t.globalCompositeOperation = 'source-in'; t.fillStyle = ISLOT.mirrors.rand; t.fillRect(0, 0, W, H);
+  o.clearRect(0, 0, W, H);
+  for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4; o.drawImage(C.s, Math.round(Math.cos(a) * 2), Math.round(Math.sin(a) * 2)); }
+  o.drawImage(img, P, P);
+  return C.o;
+}
+// teken img op (0, 0, w, h), met de rand van glas als speler p onzichtbaar is
+function islotMirTeken(p, img, w, h){
+  const r = islotMirAan(p) ? islotMirBeeld(img) : null;
+  if (!r) return ctx.drawImage(img, 0, 0, w, h);
+  const P = islotMirCv.P, kx = w / (r.width - 2 * P), ky = h / (r.height - 2 * P);
+  ctx.drawImage(r, -P * kx, -P * ky, r.width * kx, r.height * ky);
+}
 function islotKleiAan(){ return islotKleiT > 0; }
 function islotDubbelNu(){ return islotKleiT > 0 || islotDubbelT > 0; }
 function islotLoopK(){ return islotKleiT > 0 ? ISLOT.klei.traag : 1; }
@@ -66247,7 +66270,7 @@ function loop(now){
       const blink = invuln > 0 && invulnStil <= 0 && !dead && amirSteen <= 0 && !dazedVast() && Math.floor(invuln * 14) % 2 === 0;
       ctx.save();
       ctx.globalAlpha = amirWeg || bnActief() ? 0 : (blink ? 0.45 : 1) * trapAlfa * (pvp ? bnZelfAlfa(pvp.mij) : 1) * islotMirAlfa(islotMij());
-      { const fi = islotMirFilter(islotMij()); if (fi) ctx.filter = fi; else if (dazedVast()) ctx.filter = DAZED.filter; }   // versuft: licht verkleurd (DAZED)   // Oil of Mirrors: een rand van glas (ISLOT)   // Feathers of the Bennu: bnTekenAmir tekent hem, en de zelf-revive laat hem vervagen en infaden (bnZelfAlfa)
+      if (dazedVast() && !islotMirAan(islotMij())) ctx.filter = DAZED.filter;   // versuft: licht verkleurd (DAZED)   // Oil of Mirrors: de rand van glas tekent islotMirTeken (ISLOT)   // Feathers of the Bennu: bnTekenAmir tekent hem, en de zelf-revive laat hem vervagen en infaden (bnZelfAlfa)
       if (useThrow) thrWachtZet(pcx, groundY + lift);   // wachten met de speer: ademen en trillen
       if (zhEigenK < 1){ ctx.translate(pcx, groundY + lift); ctx.scale(zhEigenK, zhEigenK); ctx.translate(-pcx, -(groundY + lift)); }   // Silver Pride: hij komt klein uit het hart
       ctx.translate(x, y);
@@ -66293,7 +66316,7 @@ function loop(now){
       if (pvp && pvp.coop && dead && !useNeer) mpcLig(w, h, groundY + lift - y, onGround && mpcLigHoog(playerX(), ph));   // Co-op: wie dood is ligt, tot de revive (de val van NEER ligt al zelf)
       if (useStok && !useNeer){ stokSlipStap(x, y, w, h, autoFlip && facing === 1); stokSlipTeken(true, w, h, autoFlip && facing === 1); }   // de slippen van een stok achter hem
       const amirNu = hurt > 0 && amirSteen <= 0 ? amirRood(amirBeeld, Math.min(0.75, hurt * 2)) : amirBeeld;
-      ctx.drawImage(amirNu, 0, 0, w, h);
+      islotMirTeken(islotMij(), amirNu, w, h);          // Oil of Mirrors: met de rand van glas (ISLOT)
       if (gifHits > 0 && mkGifPunt && mkGifPunt.cv === amirBeeld && !amirWeg){   // de speer in zijn hand: van framepixels naar het scherm (gifDrup)
         const T = ctx.getTransform(), W0 = amirBeeld.width, H0 = amirBeeld.height;
         gifBron.lijst.push(mkGifPunt.pts.map(p => T.transformPoint(new DOMPoint(p.x * w / W0, p.y * h / H0))));
@@ -81988,7 +82011,7 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
     const w = g.dw * scale, h = g.dh * scale;
     ctx.save();
     ctx.globalAlpha = (g.a == null ? 1 : g.a) * bnZelfAlfa(p) * islotMirAlfa(p);
-    { const fi = islotMirFilter(p); if (fi) ctx.filter = fi; }   // Oil of Mirrors (ISLOT)   // de veren: zijn lijk vervaagt, waar hij opstaat fadet hij in
+    // Oil of Mirrors: de rand van glas tekent islotMirTeken hieronder (ISLOT)   // de veren: zijn lijk vervaagt, waar hij opstaat fadet hij in
     const zk = zhKVoor(p);                             // Silver Pride: hij komt klein uit het hart en groeit (ZH)
     if (zk < 1){ ctx.translate(sx, voet); ctx.scale(zk, zk); ctx.translate(-sx, -voet); }
     ctx.translate(sx + g.dx * scale, voet + g.dy * scale);
@@ -82002,7 +82025,7 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
     try { kb = rigS ? im : broekBeeld(im, im, broekKleurVan(pvp.broek[p]), pvpBroekCv[p] || (pvpBroekCv[p] = document.createElement('canvas')),
                          { s: typeof g.sp === 'string' && SPEER_SOORTEN[g.sp] ? g.sp : null, w: +g.vw || 0, g: g.gi > 0 ? 1 : 0, ab: g.ab > 0 ? 1 : 0 }); }
     finally { mkGifPunt = gifPunt; }
-    ctx.drawImage(g.hu > 0 ? amirRood(kb, Math.min(0.75, g.hu * 2)) : kb, 0, 0, w, h);
+    islotMirTeken(p, g.hu > 0 ? amirRood(kb, Math.min(0.75, g.hu * 2)) : kb, w, h);
     ctx.restore();
   }
   // boven zijn hoofd: een rood pijltje en zijn levens, zodat je hem van jezelf onderscheidt
