@@ -231,7 +231,7 @@ de lobby staat dan in het staande stokframe.
   3 met het extra slot uit de winkel. Een speer uit het rek komt niet terug. Na elke winkel is het rek weer vol en heeft
   ieder zijn speren terug.
 - **Punten (teamtotaal):** slang, schorpioen, goudaapje, hyena 10; bandiet, zweepman 15; kooiman, kruisboog 20;
-  schildbandiet 25. De moeilijke versie 5 extra. Een multikill 10 extra per kill in de reeks.
+  schildbandiet 25; Reinier 150 (zie "Reinier in Survival"). De moeilijke versie 5 extra. Een multikill 10 extra per kill in de reeks.
 - **Eindscherm:** alleen het team: score, de ronde waarin het eindigde, tijd. Een highscore op het apparaat, per keuze van
   vijanden, en solo apart van een team (`amir.coopBest.solo.`, in de episode `.solo` achter de sleutel). Logt de speler
   (tester of designer), dan komt de high score van Survival uit de Sheet, per team en solo op je naam (zie
@@ -613,6 +613,28 @@ er iets veranderde (een sleutel per kaartje). Proef: `node tools/mptest.js --tea
 - **Het Duel blijft een tegen een.** Met drie spelers in de lobby mag Start niet in Duel ("A duel is for two players").
 - **Wie dood de revive-ton krijgt:** bij de levende die het dichtst bij het lijk staat, niet bij een vaste speler.
 - **Een gast die weggaat:** de rest speelt door. Een nieuwe kan pas weer bij in de lobby, niet midden in een potje.
+
+### Reinier in Survival (gebouwd, 01-12-2026)
+
+`MPC.reinier`, `mpcReiKnikker`, `mpcReiTeam`, `mpcAu2Daz`; in de lobby `MP_SOORTEN` met `uit: true` (standaard uit, de eerste
+soort die zo begint: `mpStandaard`).
+
+- **Wat hij waard is.** Gerekend op het huidige niveau (Tom, 01-12-2026): een gemiddelde spawn met alles aan is 18,75 punten en
+  1,8 goud per persoon. Reinier (14 levens, de dubbele treffers in het strafvenster en in zijn rug, een kap van 2 levens) is
+  zo'n 5 spawns. Hij krijgt meer dan dat: 150 punten (`MPC.punten.reinier`) en 15 goud per persoon (`MPC.killGoud.reinier`),
+  omdat hij met andere vijanden erbij veel taaier is dan alleen (de gok gaat niet samen met een klap van achteren).
+- **Wanneer.** Vanaf ronde `vanaf` (6), uit een knikkerzak van `knikkers` (2) met `raak` (1) per potje (`pvp.coop.reiZak`,
+  regel 16), hooguit een per ronde. Hij neemt de plek van `telt` (5) gewone spawns in (`mpcRonde`), op een willekeurige plek
+  in de ronde. Alleen Reinier aan telt niet voor Start (`mpKnoppen`). Hij komt uit een benedendeur of van de mensenkant
+  (niet in `STAD_DEUR.bovenSoorten`) en begint meteen te rennen (`st: 'ren'`, anders ziet hij je pas binnen `REI.zicht`).
+- **Co-op.** De lijst `reinieren` in `MPC_LIJSTEN`, `updateReinieren` door `mpcUpdate`, `hitReinier` door `mpcHitDoor`,
+  `reiLaad` in `mpCoopLaad`. `mpcLeeft` kijkt ook naar `st` (Reinier heeft geen `state`). De kap op een gast gaat met `au2`
+  en `dz: 1`, zodat de gast ook Dazed op een knie zit. De speer die in zijn lijf blijft steken (`REI.speer`) is uit zodra er
+  een gast is (`mpcReiTeam`): die loopt over de eigen speer en E van een speler. Solo (Survival, de map van Reinier) blijft hij.
+- **Highscore.** Met Reinier uit blijft de sleutel dezelfde als ervoor (`mpcEindSleutel`, net als de chaser).
+- **Nog niet:** schud, hitstop en zijn stem hoort alleen de host; de shove, het stof en het gif werken niet op hem.
+  Testen: `node tools/mptest.js --spelers 2 --kaart ishmul --soorten reinier,slang --ronde 6 --geenwinkel --taai` (zet
+  `MPC.reinier.knikkers` even op 1 om hem zeker te zien).
 
 ### Voorstel: zwaardere rondes met drie man (nog niet gebouwd)
 

@@ -56907,7 +56907,7 @@ function reiKapRaak(s){
   const lo = Math.min(blad - 30 * P, bij), hi = Math.max(blad + 30 * P, bij);
   reiInslagFx(s, blad);
   if (REI.rug.aan && rol && px > lo - 40 * P && px < hi + 40 * P) s.kwijt = REI.rug.kwijt.kap;   // je rolt door zijn kap: hij is je even kwijt
-  if (px > lo && px < hi && reiAmirHoog(s) < REI.kapHoog * P){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px, REI.kapSchade); if (invuln > v0){ reiRaakAmir(s); dazedStart(s.x < px); } }   // ver terug en op een knie (DAZED)
+  if (px > lo && px < hi && reiAmirHoog(s) < REI.kapHoog * P){ tlogHint('reinieren'); const v0 = invuln; mpcAu2Daz = true; hurtPlayer(s.x < px, REI.kapSchade); mpcAu2Daz = false; if (invuln > v0){ reiRaakAmir(s); dazedStart(s.x < px); } }   // ver terug en op een knie (DAZED); bij een gast in Co-op via au2 (dz)
 }
 function reiZwaaiRaak(s, achter){
   // achter: het tweede raakmoment van de volle draai (draai360), de bijl zwaait achter hem langs: gespiegeld om zijn lijf
@@ -57256,7 +57256,7 @@ function hitReinier(s, soort){
   if (dubbel || rugWankel) critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
   if (s.hp <= 0){ s.st = 'dood'; s.dood = 0; s.flash = 0.15; reiZeg('dood'); reiBloed(s, true); reiSpeerUit(s, 'val'); vijandDood(false, s); return true; }
   reiStemRaak(s, soort);
-  if (soort === 'worp' && REI.speer.aan && jav && jav.hit){   // de speer in zijn lijf (REI.speer)
+  if (soort === 'worp' && REI.speer.aan && !mpcReiTeam() && jav && jav.hit){   // de speer in zijn lijf (REI.speer); niet met teamgenoten in Co-op (mpcReiTeam)
     const achterKant = (playerX() > s.x ? 1 : -1) !== s.face;
     if (achterKant || Math.abs(playerX() - s.x) > REI.speer.dichtbij * reiP()){
       if (reiSpeerVast(s, achterKant) && achterKant && (s.st === 'klaar' || s.st === 'ren' || s.st === 'loop' || s.st === 'rust' || s.st === 'rem')){
@@ -79166,11 +79166,12 @@ const MP_SOORTEN = [
   { k: 'schildman', naam: 'Shield bandit',   var: ['easy', 'normal'] },
   { k: 'kooiman',   naam: 'Cage man',        var: ['plain', 'duel'] },
   { k: 'zweepman',  naam: 'Whip man' },
-  { k: 'kruisboog', naam: 'Crossbow bandit', var: ['without horn', 'with horn'] }
+  { k: 'kruisboog', naam: 'Crossbow bandit', var: ['without horn', 'with horn'] },
+  { k: 'reinier',   naam: 'Reinier (axe veteran)', uit: true }   // de elite (MPC.reinier): standaard uit, een optie
 ];
 function mpStandaard(){
   const vij = {};
-  for (const q of MP_SOORTEN) vij[q.k] = q.var ? 'beide' : 'aan';
+  for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye',
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
            coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard) } };
@@ -79309,7 +79310,7 @@ function mpSpelersTekst(){
 function mpKnoppen(){
   if (!pvp) return;
   const I = pvp.inst, start = pvpEl('mpstart'), uitleg = pvpEl('mpstartuitleg');
-  const vijanden = MP_SOORTEN.some(q => I.coop.vij[q.k] !== 'uit');
+  const vijanden = MP_SOORTEN.some(q => q.k !== 'reinier' && I.coop.vij[q.k] && I.coop.vij[q.k] !== 'uit');   // Reinier alleen telt niet: hij komt pas in ronde 6
   const gasten = pvpGasten(), klaar = gasten.filter(p => pvp.klaarVan[p]).length;
   pvpEl('mpready').classList.toggle('on', pvp.klaar);
   pvpEl('mpready').firstChild.textContent = pvp.klaar ? 'Ready!' : 'Ready';
@@ -80609,13 +80610,16 @@ const MPC = {
   spawnRust: 0.5,           // zo lang begint een verse vijand geen aanval: hij mag naast je opduiken, maar niet meteen uithalen (mpRustAan)
   lijkWeg: 5,               // een dode vijand is na zoveel seconden weg, met een wolkje stof (mpcLijkStap); de gast volgt de lijst van de host
   dubbel: 0.25,             // de gast meldt een treffer op dezelfde vijand hooguit zo vaak
-  punten: { slang: 10, scorp: 10, goudaap: 10, hyena: 10, bandiet: 15, chaser: 20, zweepman: 15, kooiman: 20, kruisboog: 20, schildman: 25 },
+  punten: { slang: 10, scorp: 10, goudaap: 10, hyena: 10, bandiet: 15, chaser: 20, zweepman: 15, kooiman: 20, kruisboog: 20, schildman: 25, reinier: 150 },
   moeilijk: 5,              // de moeilijke versie: zoveel punten extra
   reeks: 10, reeksT: 3,     // een multikill: zoveel punten extra per kill in de reeks, kills binnen zoveel seconden
   knikkers: 10, goud: 3,    // de knikkerzak van de tonnen, en zoveel goud voor wie een ton met goud breekt
   elite: { hp: 5 },         // de elite-garde in Co-op: vijf levens en altijd een dolk die hij eerst werpt
   // de economie (stuk 3): het goud van een kill gedeeld, ieder zoveel; per overleefde ronde ieder rondeGoud; geef: Give 5 gold
-  killGoud: { dier: 1, mens: 2, zwaar: 3 }, rondeGoud: 5, geef: 5,
+  killGoud: { dier: 1, mens: 2, zwaar: 3, reinier: 15 }, rondeGoud: 5, geef: 5,
+  // Reinier als optie in Survival: pas vanaf ronde `vanaf`, hij telt als `telt` gewone spawns, en of hij in een ronde
+  // komt trekt de knikkerzak (zoveel knikkers, zoveel raak; regel 16). Hooguit een per ronde
+  reinier: { vanaf: 6, telt: 5, knikkers: 2, raak: 1 },
   rond: { dx: 0, y: 290, r: 330, ry: 150 }   // ry: de halve hoogte (plat, zoals FC.breed). Full Circle rondom (alleen hier te koop): een cirkel om Amir heen, net als FC.breed in canvas-px van de combo
 };
 // de winkelkamer van Co-op: de strook (r tot l) en de toonbank; de spelers komen binnen bij de deurkant
@@ -81057,7 +81061,7 @@ const MPC_LIJSTEN = [
   { k: 'snakes', l: () => snakes }, { k: 'scorps', l: () => scorps }, { k: 'hyenas', l: () => hyenas },
   { k: 'kooimannen', l: () => kooimannen }, { k: 'vogels', l: () => vogels },
   { k: 'kruisbogen', l: () => kruisbogen }, { k: 'bandieten', l: () => bandieten }, { k: 'schildmannen', l: () => schildmannen },
-  { k: 'zweepmannen', l: () => zweepmannen }, { k: 'fosforSlangen', l: () => fosforSlangen },
+  { k: 'zweepmannen', l: () => zweepmannen }, { k: 'fosforSlangen', l: () => fosforSlangen }, { k: 'reinieren', l: () => reinieren },
   { k: 'goudapen', l: () => goudapen, zet: a => { goudapen = a; } },
   { k: 'banDolken', l: () => banDolken, los: true }, { k: 'krbPijlen', l: () => krbPijlen, los: true },
   { k: 'venom', l: () => venom, los: true }
@@ -81071,7 +81075,11 @@ function mpcWs(){ return pvp ? (pvp.coop || pvp.dw || null) : null; }
 function mpWinkelAan(){ return !!mpcWs(); }
 function mpKoop(){ const W = typeof pvp !== 'undefined' && mpcWs(); return W ? W.koop : null; }
 function mpcGast(){ return mpCoopAan() && !pvp.host; }
-function mpcLeeft(o){ return sbLeeft(o) && o.fase !== 'dood' && o.fase !== 'weg' && !(o.doodT0 > 0); }
+function mpcLeeft(o){ return sbLeeft(o) && o.fase !== 'dood' && o.fase !== 'weg' && !(o.doodT0 > 0) && o.st !== 'dood' && o.st !== 'weg'; }   // st: Reinier
+// Reinier met teamgenoten: de speer die in zijn lijf blijft steken (REI.speer) loopt over de eigen speer en E van een speler, dus
+// die is uit zodra er een gast is; solo (Survival, de map van Reinier) blijft hij zoals hij is
+function mpcReiTeam(){ return typeof pvp !== 'undefined' && !!pvp && !!pvp.coop && pvpGasten().length > 0; }
+let mpcAu2Daz = false;                               // reiKapRaak: de klap op een gast zet hem ook op een knie (DAZED)
 
 // ---- de host: een doel per speler voor dezelfde AI ----
 // de stand van een gast in de globalen van de speler zetten, en daarna weer terug
@@ -81176,13 +81184,14 @@ updateKruisbogen = mpcUpdate(updateKruisbogen, 'kruisbogen');
 updateBandieten = mpcUpdate(updateBandieten, 'bandieten');
 updateSchildmannen = mpcUpdate(updateSchildmannen, 'schildmannen');
 updateZweepmannen = mpcUpdate(updateZweepmannen, 'zweepmannen');
+updateReinieren = mpcUpdate(updateReinieren, 'reinieren');
 updateFosforSlangen = mpcUpdate(updateFosforSlangen, 'fosforSlangen');
 updateGoudapen = mpcUpdate(updateGoudapen, 'goudapen');
 // raakt een vijand een gast terwijl de host voor hem denkt (een slag in de update, niet in het tekenblok), dan krijgt
 // die gast het bericht en beslist zijn eigen hurtPlayer (de rol, het schild, onkwetsbaar)
 const mpcHurtOrig = hurtPlayer;
 hurtPlayer = function(fromLeft, schade){
-  if (mpcWissel){ pvpZendAan(mpcWissel.p, { t: 'au2', l: fromLeft ? 1 : 0, s: schade == null ? 1 : schade, b: tlogOorzaak() }); return; }   // b: wie het was (TLOG), de host weet het
+  if (mpcWissel){ pvpZendAan(mpcWissel.p, { t: 'au2', l: fromLeft ? 1 : 0, s: schade == null ? 1 : schade, b: tlogOorzaak(), dz: mpcAu2Daz ? 1 : 0 }); return; }   // b: wie het was (TLOG), de host weet het
   const r = mpcHurtOrig.apply(this, arguments);
   tlog.hint = null;                                  // een hint die niet gebruikt is (Amir was onkwetsbaar) geldt niet voor de volgende klap
   return r;
@@ -81222,7 +81231,7 @@ function mpcHitDoor(naam){
 }
 enemyTakeHit = mpcHitDoor('enemyTakeHit'); hitHyena = mpcHitDoor('hitHyena'); hitKooiman = mpcHitDoor('hitKooiman');
 hitKruisboog = mpcHitDoor('hitKruisboog'); hitBandiet = mpcHitDoor('hitBandiet');
-hitZweepman = mpcHitDoor('hitZweepman'); hitSchildman = mpcHitDoor('hitSchildman'); fosforRaak = mpcHitDoor('fosforRaak');
+hitZweepman = mpcHitDoor('hitZweepman'); hitReinier = mpcHitDoor('hitReinier'); hitSchildman = mpcHitDoor('hitSchildman'); fosforRaak = mpcHitDoor('fosforRaak');
 gaapDood = mpcHitDoor('gaapDood');
 // een slang of schorpioen doodgaan zoals het tekenblok het doet (dat staat daar uitgeschreven, niet in een functie)
 function mpcInlineDood(s){
@@ -81474,13 +81483,27 @@ function mpCoopNieuw(){
 }
 // wat er in een ronde komt: willekeurig uit de soorten die aan staan, bij Both de helft van de keren de moeilijke
 function mpcRonde(n){
-  const C = pvp.regels.coop, aan = MP_SOORTEN.filter(q => C.vij[q.k] && C.vij[q.k] !== 'uit');
-  const rij = [], tal = C.start + (n - 1) * C.erbij;
+  const C = pvp.regels.coop, aan = MP_SOORTEN.filter(q => q.k !== 'reinier' && C.vij[q.k] && C.vij[q.k] !== 'uit');
+  const rij = [];
+  let tal = C.start + (n - 1) * C.erbij, rei = false;
+  // Reinier (een optie): vanaf ronde MPC.reinier.vanaf, uit de knikkerzak, en hij neemt de plek van `telt` gewone vijanden in
+  if (C.vij.reinier && C.vij.reinier !== 'uit' && n >= MPC.reinier.vanaf && mpcReiKnikker()){ rei = true; tal -= MPC.reinier.telt; }
   for (let i = 0; i < tal && aan.length; i++){
     const q = aan[Math.floor(Math.random() * aan.length)], v = C.vij[q.k];
     rij.push({ k: q.k, hard: v === 'moeilijk' || (v === 'beide' && Math.random() < 0.5) });
   }
+  if (rei) rij.splice(Math.floor(Math.random() * (rij.length + 1)), 0, { k: 'reinier', hard: false });   // ergens in de ronde, niet altijd eerst
   return rij;
+}
+// de knikkerzak van Reinier (regel 16): MPC.reinier.knikkers knikkers waarvan .raak raak, per potje een verse (pvp.coop)
+function mpcReiKnikker(){
+  const C = pvp.coop, R = MPC.reinier;
+  if (!C.reiZak || !C.reiZak.length){
+    C.reiZak = [];
+    for (let i = 0; i < R.knikkers; i++) C.reiZak.push(i < R.raak);
+    for (let i = C.reiZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [C.reiZak[i], C.reiZak[j]] = [C.reiZak[j], C.reiZak[i]]; }
+  }
+  return C.reiZak.pop();
 }
 function mpcLevend(){
   let n = 0, boven = 0, balkon = 0;
@@ -81536,6 +81559,7 @@ function mpcMaak(sp, x, side, base){
     s.x = x; s.side = side; s.base = base; snakes.push(s); return s;
   }
   if (sp.k === 'scorp'){ const s = makeScorp(x, side); s.base = base; scorps.push(s); return s; }
+  if (sp.k === 'reinier'){ const m = makeReinier(x, side); m.base = base; m.st = 'ren'; reinieren.push(m); return m; }   // meteen op pad: in rust ziet hij je pas binnen REI.zicht
   if (sp.k === 'hyena'){
     const voor = hyenas.length; spawnHyenaPack(1, side);
     const nieuw = hyenas.slice(voor); for (const o of nieuw){ o.x = x; o.base = base; o.wacht = 0; }
@@ -81785,7 +81809,7 @@ function mpcEinde(){
 function mpcEindSleutel(){
   const v = pvp.regels.coop.vij;
   // de chaser kwam later: met hem uit is de sleutel dezelfde als van voor hem, zodat de oude records blijven gelden
-  return 'amir.coopBest.' + (pvp.solo ? 'solo.' : '') + MP_SOORTEN.filter(q => q.k !== 'chaser' || (v[q.k] && v[q.k] !== 'uit')).map(q => q.k + '=' + v[q.k]).join(',');
+  return 'amir.coopBest.' + (pvp.solo ? 'solo.' : '') + MP_SOORTEN.filter(q => (q.k !== 'chaser' && q.k !== 'reinier') || (v[q.k] && v[q.k] !== 'uit')).map(q => q.k + '=' + v[q.k]).join(',');
 }
 function mpcEindToon(e){
   const C = pvp.coop;
@@ -82070,7 +82094,7 @@ function mpCoopOntvang(m){
   if (m.t === 'wortel'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) ardhiWortelZet(o); return true; }   // de host zette wortels (ARDHI)
   if (m.t === 'prooi'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host){ prooiZet(o); if (m.rest > 0) o.prooi.t = m.rest; } return true; }   // de host maakte hem prooi (zie "de Pathfinder Spear")
   if (m.t === 'gk'){ if (!laadWacht) gkKlapBeeld(m.x, m.x2, m.d, nowScale(), m.b * nowScale(), m.v); return true; }   // de grondklap van een ander: alleen beeld en geluid
-  if (m.t === 'au2'){ if (!laadWacht){ tlog.hint = m.b || null; mpcHurtOrig(!!m.l, m.s || 1); tlog.hint = null; } return true; }   // m.b: wie mij raakte, voor de tester-logging
+  if (m.t === 'au2'){ if (!laadWacht){ tlog.hint = m.b || null; const v0 = invuln; mpcHurtOrig(!!m.l, m.s || 1); tlog.hint = null; if (m.dz && invuln > v0) dazedStart(!!m.l); } return true; }   // dz: de kap van Reinier (DAZED)   // m.b: wie mij raakte, voor de tester-logging
   // de terugstoot die de host voor mij uitrekende (de landingsklap van de schildbandiet): nooit zwakker dan een al lopende
   if (m.t === 'duw2'){ if (!laadWacht && !dead && !godMode && !woedeAan() && Math.abs(m.k) > Math.abs(knock)) knock = m.k; return true; }
   if (m.t === 'deur'){ mpcDeurOpen({ gevel: m.g, verdieping: m.v }, true); return true; }
@@ -82132,6 +82156,7 @@ function mpCoopLaad(){
   if (aan('schildman')){ schbLagenLaad(); exeLaad(); }
   if (aan('kooiman')){ kooiLaad(); if (hard('kooiman')) vogelLaad(); }
   if (aan('zweepman')) zwmLaad();
+  if (aan('reinier')) reiLaad();
   if (aan('kruisboog')){ krbLaad(); if (hard('kruisboog')) hyLoad(); }
   deurLaad(); tonLaad(); rekLaad();
   fakkelLaad();                                     // de nachtversies van de map (MPC_VERSIE): al binnen voor een wissel
@@ -82648,6 +82673,7 @@ function leibandKlem(){
 // ze terug de straat op (mpcWinkelUit) met een vol wapenrek en begint de pauze naar de volgende ronde. Zie notities/multiplayer.md.
 function mpcKillGoud(k){
   if (MPC_DIER.has(k)) return MPC.killGoud.dier;
+  if (k === 'reinier') return MPC.killGoud.reinier;
   return k === 'schildman' || k === 'kruisboog' ? MPC.killGoud.zwaar : MPC.killGoud.mens;
 }
 function mpcGoudErbij(n, waarom){
