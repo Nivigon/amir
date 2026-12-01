@@ -42798,10 +42798,13 @@ function islotSlangStap(e, dt, A, gezag){
   if (gezag && e.staat !== 'uit' && !(e.doof > 0) && islotSlangGeraakt(e, A)){ islotSlangDood(e); if (pvp && pvp.coop) pvpZend({ t: 'isls', id: e.id }); return true; }
   // het doel: de dichtstbijzijnde levende vijand op zijn hoogte; een die een andere slang al bijt alleen als er geen ander is
   const bezet = new Set(islotFx.filter(o => o !== e && o.k === 'fangs' && o.doel && o.staat !== 'weg' && o.staat !== 'dood').map(o => o.doel[1]));
+  // het huidige doel telt een halve Amir dichterbij, zodat hij niet elk beeld wisselt tussen twee vijanden op bijna dezelfde
+  // afstand (dan trilde hij heen en weer); een vijand waar hij niet bij kan (een kei of ravijn ertussen) slaat hij even over
+  if (e.negeerT > 0){ e.negeerT -= dt; if (e.negeerT <= 0) e.negeer = null; }
   let doel = null, best = F.zoek * A, doel2 = null, best2 = F.zoek * A;
   for (const [k, o] of islotVijanden()){
-    if (Math.abs((o.base || 0) - e.h) > CHAR_H * 0.6) continue;
-    const d = Math.abs(o.x - e.x);
+    if (Math.abs((o.base || 0) - e.h) > CHAR_H * 0.6 || o === e.negeer) continue;
+    const d = Math.abs(o.x - e.x) - (e.doel && e.doel[1] === o ? 0.5 * A : 0);
     if (bezet.has(o)){ if (d < best2){ best2 = d; doel2 = [k, o]; } }
     else if (d < best){ best = d; doel = [k, o]; }
   }
@@ -42816,13 +42819,23 @@ function islotSlangStap(e, dt, A, gezag){
     return true;
   }
   if (e.staat === 'uit' && e.t - e.uitT < 0.5){ islotSlangSchuif(e, e.x + e.dir * F.v * A * 0.6 * dt); return true; }
-  e.staat = 'jacht'; e.doel = doel;
+  e.staat = 'jacht'; e.doel = doel; e.loopt = false;
   if (!doel) return true;
   // hij glipt langs de vijand (laag, onder zijn slag door) en bijt van achteren: zo ligt hij niet in de slag naar Amir.
   // Draait de vijand zich om, dan ligt hij er wel (islotSlangGeraakt)
   const o = doel[1], R = ISLOT_SLANG_RAAK[doel[0]], kijk = R && R.slang ? -(o.side || 1) : (o.face || 1);
   const plek = o.x - kijk * F.reik * A * 0.85, dx = plek - e.x;
-  if (Math.abs(dx) > F.reik * A * 0.2){ e.dir = Math.sign(dx); islotSlangSchuif(e, e.x + e.dir * Math.min(Math.abs(dx), F.v * A * dt)); }
+  if (Math.abs(dx) > F.reik * A * 0.2){
+    e.dir = Math.sign(dx);
+    e.loopt = islotSlangSchuif(e, e.x + e.dir * Math.min(Math.abs(dx), F.v * A * dt));
+    // staat hij al een halve seconde vast voor een kei of ravijn, dan zoekt hij anderhalve seconde een ander doel;
+    // ligt de vijand wel binnen zijn beet (alleen de plek achter hem is onbereikbaar), dan bijt hij van waar hij is
+    if (!e.loopt && e.vast > 30){
+      if (Math.abs(o.x - e.x) < F.reik * A){ e.dir = Math.sign(o.x - e.x) || e.dir; e.staat = 'beet'; e.beetT0 = e.t; e.gebeten = false; }
+      else { e.negeer = o; e.negeerT = 1.5; }
+      e.vast = 0;
+    }
+  }
   else { e.dir = Math.sign(o.x - e.x) || e.dir; e.staat = 'beet'; e.beetT0 = e.t; e.gebeten = false; }
   return true;
 }
@@ -42970,7 +42983,8 @@ function islotTeken(groundY, scale, cx){
         ctx.globalAlpha = 1; ctx.save(); ctx.translate(islotScherm(e.zx, cx), gy); ctx.rotate(wig); ctx.drawImage(zak, -ww / 2, -hh, ww, hh); ctx.restore();
       }
       if (e.staat !== 'zak' && islotSlang){
-        const set = e.staat === 'beet' ? islotSlang.atk : e.staat === 'jacht' && e.doel ? islotSlang.move : islotSlang.idle;
+        const loopt = e.staat === 'uit' ? e.t - e.uitT < 0.5 && !e.vast : e.staat === 'jacht' && e.doel && e.loopt;   // alleen als hij echt opschuift
+        const set = e.staat === 'beet' ? islotSlang.atk : loopt ? islotSlang.move : islotSlang.idle;
         const k = e.staat === 'beet' ? Math.min(7, Math.floor((e.t - e.beetT0) / ISLOT.fangs.beetT * 8)) : e.frame % 8;
         const im = set[k];
         if (im && im.complete && im.naturalWidth){
@@ -42985,7 +42999,7 @@ function islotTeken(groundY, scale, cx){
           ctx.beginPath(); ctx.arc(0, 0, grx * 0.78, 0, 7); ctx.stroke(); ctx.restore();
           ctx.globalAlpha = Math.max(0, e.a);
           ctx.save(); ctx.translate(islotScherm(e.x, cx), gy); ctx.scale(groei, groei);
-          if (e.dir === 1){ ctx.scale(-1, 1); }
+          if (e.dir === -1){ ctx.scale(-1, 1); }      // de frames kijken naar rechts (kop rechts, zoals SNK_HEAD): naar links gespiegeld
           if (e.flits > 0) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.3)';   // geraakt: even rood
           ctx.drawImage(im, -sw / 2, -SNK_GROUND * sc, sw, sh); ctx.restore();
           if (e.staat !== 'weg' && e.staat !== 'dood'){              // de beten die hij nog heeft: bolletjes in de kleur van de eigenaar
