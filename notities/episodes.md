@@ -167,8 +167,20 @@ De baaskist (01-12-2026, tijdelijk beeld): een kist met `baas: true` tekent `KIS
 de gewone kist omgekleurd naar donker roodhout met goud beslag, 2x opgeschaald) op `KIST.baas.breed` (0,8 Amir) in plaats van
 0,55. Hij is bedoeld als loot na Reinier (en later andere elites of bazen): goud voor het gevecht, altijd een item van Kivuli (de
 eerste die het pakt), soms een of twee kalebassen, een kans op Veteran's Axe (alleen voor een stokspeler, ook met een volle tas)
-en soms een briefje over de krijgers met magische bijlen. Die inhoud is nog niet gebouwd, nu doet hij hetzelfde als de gewone
-kist. Sandboxknop **Boss chest** naast Schatkist.
+en soms een briefje over de krijgers met magische bijlen. Sandboxknoppen **Boss chest** en **Boss chest: axe** naast Schatkist.
+
+De inhoud (01-12-2026, `BUIT`, sectie "de baaskist: de buit van Reinier"): sterft Reinier (v1 of v2, `buitNaDood` in de drie
+doodsregels), dan zet de host (of single player) `buitKistZet` op zijn plek, met de buit uit `buitRol` (knikkerzakken per
+level, `buitTrek`/`buitKans`: een ding van Kivuli uit `ISLOT.dingen`, kalebassen uit `BUIT.kalebas`, de bijl `BUIT.bijl` 1 op 3,
+het briefje `BUIT.brief` 1 op 3). De kist komt na `BUIT.wacht` tevoorschijn (`k.verschijn`, vervagen en een bons). Openen
+(`buitOpen`): het goud voor iedereen in Co-op (elke client in `mpcKistOpen`), anders bij je goud als het level goud heeft; het
+ding van Kivuli, de kalebassen en het briefje voor wie opende, ook met een volle tas. Veteran's Axe alleen voor een stokspeler
+(`pvp.wapen[p] === 'stok'`, de host kiest in `mpcKistNeem`); anders blijft hij op de open kist liggen (`k.bijlLigt`,
+`buitBijlTeken`) tot een stokspeler E drukt (`kistBij` laat die open kist dan toe, `kistBijl`). Bezit: `buitHeb`/`buitZet`, in
+Co-op `mpKoop().buit_bijl` en `buit_brief` (gaat mee met rejoin en episode), anders `buitBezit` (leeg in `islotReset`). In de
+inventory `INV_DING.bijl` en `INV_DING.brief` zonder knop; de plaatjes in `items/buit/`. Co-op-berichten: `kistNieuw` (de host
+zet een kist neer), `kistOpen` met `b` (wie de bijl krijgt, -1 geen), `kistBijl`. Nog niet: een gast die rejoint mist een
+baaskist die al stond; het inleveren bij Duka.
 
 ## kopgeld en de kleur van de makkelijke schildbandiet
 
