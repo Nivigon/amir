@@ -264,6 +264,33 @@ Zijn keuze: waas 6, twee scheuren, licht van de scheuren 0,60, de flits bij de i
   **Axe glow** in de rij van Reinier (`REI_GLOED.sandbox`). Overal anders staat hij aan. Reinier v2 heeft een andere bijl en
   geen gloed.
 
+## De tandenknots: de nieuwe bijl (01-12-2026)
+
+Tom vond Kovu (de stok die overblijft als de bijl breekt) in de hand niet indrukwekkend genoeg en zonder bijlkop een mager
+knuppeltje. Daarom een nieuwe bijl die als knots ook goed is: de steel loopt uit in een dikke knotskop met ijzeren ringen
+en een ijzeren dop, met witte slagtanden aan de punt en op de zijkant (het bot bleef, maar nu in de lengte van de knots),
+een vol bijlblad bovenop (smal bij de knots, breed bij de snijkant), roodbruin hout, felgroen koord en een felgroene wimpel
+(zichtbaarder op zand en in de schaduw). Grok-post c36ea7db; de uitleg en alle tussenstappen in het projectdoc
+`claude/reinier_drop_bijl.md`.
+
+- **In zijn frames** (`tools/rei_bijl_wissel.py`): per frame de oude bijl zoeken zoals `rei_gloed.py` dat doet (op de oude
+  bijl, `gloed/bron/bijl_oud.png`), de zichtbare oude bijl weghalen en de nieuwe met dezelfde transformatie neerleggen,
+  onder zijn lijf (handen en lijf blijven ervoor). De nieuwe ligt in het assenstelsel van de oude: punt op dezelfde plek, as
+  op dezelfde hoogte, even lang tot het eind van de kop (schaal 0,805 van `design/kovu/bron/bijl_nieuw.png`). Wat de oude
+  bijl bedekte en de nieuwe niet wordt doorzichtig als het aan de achtergrond grenst, en ingekleurd uit de rand als het in
+  zijn lijf ligt. De oude bron staat in `enemies/reinier/bron/bijl_oud/` (het script werkt altijd vanuit daar), en
+  `gloed/bron/wissel.json` zegt welke frames gewisseld zijn. Volgorde: `rei_bijl_wissel.py`, `rei_opfris.py`,
+  `rei_speer_anker.py`, `rei_gloed.py`, `gen-offline-manifest.py`.
+- **Gewisseld in 326 van de 333.** In v14 tot v16 zit de bijl achter zijn rug (niets te wisselen). In **d19 en v7 tot v9
+  staat nog de oude bijl**: daar is hij klein, in perspectief en vaag van de vaart, en SIFT vindt hem niet (ook niet met een
+  homografie). Die vier moeten nog met de hand.
+- **De gloed** (`rei_gloed.py`) zoekt nu de nieuwe bijl: `gloed/bron/bijl.png`, `blad.png` (de waas om de hele kop: blad,
+  kraag, knots en tanden) en `scheur.png` (de getekende scheuren in het blad) maakt `rei_bijl_wissel.py`; de oude staan als
+  `*_oud.png`. 321 frames met gloed (was 326): ook d30, d31, d34 tot d36 vallen nu af.
+- **Let op**: met de bijl op zijn schouder (i0 tot i31, de vechtidle) loopt de steel voor zijn gezicht langs, zoals de oude,
+  maar nu komt het witte bindsel met het groene kruis op zijn gezicht. Werkt het slecht in het spel, dan het bindsel daar
+  weglaten.
+
 ## Nog niet
 
 - Geen Co-op/Multiplayer, geen sneak, gif, stofsweep of shove-reactie, geen eigen stem (hij leent de bandiet).
