@@ -503,4 +503,10 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   stok een zwarte Hardwood, en slag_06, stapslag_21/27 en slag2 20/21 hebben paarse of roze vlekjes.
 - Test 104 (reeks Sticks): kies de stok naast Kovu, zes levens (`levens`), een bandietgolf om en om links en rechts.
   Sandboxknop Kovu (naast de gewone stok). Proefrit: `node tools/kovu_test.js [map]`.
+- De stokken in de inventory en het venster (01-12-2026, sectie "de stokken in de inventory, en het venster van Kovu"): met
+  de stokken staat bovenin de inventory een rij met de stokken in je handen (`invSperenLijst` geeft `stokInfoLijst`), met Kovu
+  twee vakken (Front hand: Kovu, Other hand: de stok ernaast), anders een. Aanwijzen of klikken toont naam, sfeerzin en wat hij
+  doet (`STOK_INFO`, `stokInfoToon`; de teksten van de winkelstokken uit `MPC_WINKEL`). Komt Kovu voor het eerst in je hand
+  (`kovuStap`), dan opent `kovuUitleg`: de naam, het plaatje (`items/buit/kovu.png`), de sfeerzin, What it does en How it works
+  (`kovuWerkt`, uit de getallen van `KOVU`); een keer per sessie, alleen pauzeert het spel. Sandboxknop Kovu: explain.
 
