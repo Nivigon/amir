@@ -576,7 +576,7 @@ async function kovuDukaProef(R){
   for (const r of R) await r.page.evaluate(() => mpcKlaarDruk());
   await wacht(await H.page.evaluate(() => MPC_WINKEL_WEG.aftel * 1000) + 1500);
   meld(await G.page.evaluate(() => pvp.coop.inWinkel && /Waiting for Duka/.test(mpcVertrekTekst)), 'Ready van iedereen tijdens de reeks: het aftellen wacht op Duka');
-  meld(await tot(G.page, () => !pvp.coop.inWinkel, null, 60000), 'na de overhandiging gaat de winkel dicht');
+  meld(await tot(G.page, () => !pvp.coop.inWinkel, null, 90000), 'na de overhandiging gaat de winkel dicht');
   for (const r of R) await r.page.evaluate(() => { DKOVU.traag = 3; });
   meld(await G.page.evaluate(() => mpKoop().kovu === true && !buitHeb('bijl') && !dukaKovuMijn), 'de gast heeft Kovu');
   // de rem: met wachtMax 0 gaat de winkel meteen dicht, en Kovu komt er toch

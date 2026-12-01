@@ -28,6 +28,7 @@ en een magenta-despill (de tulband is paars, dus kijk hem na, zie notities over 
 | clip2_bekijken.mp4 | draait de balk, buigt ernaartoe, fluit met getuite lippen (frames 81 tot 102), knikt | **frames 1 tot ongeveer 126** | **frames 133 tot 145 NIET gebruiken**: daar rolt hij met grote witte ogen naar boven (clownesk, afgekeurd door Tom). Frame 126 lijkt sterk op frame 1, dus 1 tot 126 sluit aan |
 | clip3_werken.mp4 | laat de balk zakken en los, buigt voorover, werkt met de handen op heuphoogte | intro 1 tot ongeveer 60; **lus 110 tot 193** (84 frames, 3,5 s) | de lusnaad (193 naar 110) is rustiger dan een gewone frame-overgang. Kortere lus kan ook: 157 tot 184 (1,17 s). Tempo is ongeveer een draai per 0,4 s (sneller dan gevraagd). Tijdens de lus speelt het spel de breekanimatie op de toonbank |
 | clip4_overhandigen.mp4 | komt overeind met de balk rechts, houdt hem trots rechtop op schouderhoogte, hand op de buik, strekt de arm, balk vliegt rechts weg, armen over elkaar | vanaf ongeveer frame 26 | eindigt op het startbeeld (armen over elkaar), sluit dus aan op idle. De lange hold met de balk omhoog (ongeveer frames 50 tot 160) mag korter. Op ongeveer frame 169 verlaat de balk zijn hand: daar laat het spel Kovu naar de klant gaan |
+| clip5_vertellen.mp4 | Duka vertelt (Tom, 2-12-2026): kijkt naar de balk, kijkt op en praat, gebaart een keer met zijn vrije hand naar de klant, kijkt weer naar de balk | alles (1 tot 241) | Toms clip was 928x928 en net iets anders gekadreerd: op 1,0175 geschaald en op (7, 8) gezet in een doek van 960 magenta, zodat hij op clip 2 frame 126 valt (IoU 0,99). Begint in pose A, eindigt naar de balk kijkend. Het spel kiest een eigen route erdoor (`DKOVU.vertel.weg`) |
 | duka_start_1400_rechts.png | startbeeld (idle_00 gespiegeld, 1050 px hoog op 1400x1400 magenta) | | begin van clip 1, eind van clip 4 |
 | duka_clip3_f110_1400.png | frame 110 uit clip 3, opgeschaald | | was het startbeeld voor clip 4 |
 
@@ -42,7 +43,7 @@ en een magenta-despill (de tulband is paars, dus kijk hem na, zie notities over 
   beoordelen in het spel.
 
 ## Volgorde in het spel
-startbeeld/idle, clip 1, clip 2 (1 tot 126), clip 3 intro, clip 3 lus (110 tot 193, herhalen zolang de
+startbeeld/idle, clip 1, clip 2 (1 tot 126), het vertellen (clip 5, zie `DKOVU.vertel.weg`), clip 3 intro, clip 3 lus (110 tot 193, herhalen zolang de
 breekanimatie loopt), crossfade, clip 4 (vanaf 26), idle.
 
 ## Grok-posts (voor als er opnieuw gegenereerd moet worden)
@@ -52,5 +53,6 @@ breekanimatie loopt), crossfade, clip 4 (vanaf 26), idle.
 - clip 2: https://grok.com/imagine/post/dc88cfff-5727-4933-9d04-d1b2325c3a8a
 - clip 3: https://grok.com/imagine/post/5b1bab71-3d65-44dd-a649-76f93c7537cb
 - clip 4: https://grok.com/imagine/post/dfe08466-4763-4d21-a229-29a19b1e1245
+- clip 5: van Tom (2-12-2026), uit pose A met zijn prompt "Duka stands on the spot and tells a story"
 
 Geluid (fluitje, krak, werkgeluiden) komt later via ElevenLabs.

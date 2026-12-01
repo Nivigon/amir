@@ -1,4 +1,4 @@
-# Duka levert Veteran's Axe in en geeft Kovu terug (karakters/duka/kovu1 tot kovu4, uit de Grok-clips van 1-12-2026 in
+# Duka levert Veteran's Axe in en geeft Kovu terug (karakters/duka/kovu1 tot kovu5, uit de Grok-clips van 1-12-2026 in
 # karakters/duka/kovu_bron/, zie de LEESMIJ daar).
 # python3 tools/duka_kovu_knip.py [map met de mp4's]   (standaard karakters/duka/kovu_bron)
 # python3 tools/duka_kovu_knip.py --blad map           ook een contactblad per clip met het anker en de as erop
@@ -33,6 +33,7 @@ CLIPS = [
     ('kovu2', 'clip2_bekijken.mp4', (1, 125), (1, 0)),  # 1 tot 126; 133 tot 145 is afgekeurd (ogen naar boven)
     ('kovu3', 'clip3_werken.mp4', (1, 193), (1, 0)),    # oneven beelden: de lus 111 tot 193 sluit aan op clip 4 frame 26
     ('kovu4', 'clip4_overhandigen.mp4', (26, 240), (0, -1)),
+    ('kovu5', 'clip5_vertellen.mp4', (1, 241), (1, 0)),   # het vertellen (2-12-2026): het spel kiest zijn eigen route erdoor
 ]
 GROEN_MIN = 150                      # zo veel groene pixels (in de clip) en er is een balk
 

@@ -846,7 +846,7 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   binnen de omtrek van de tulband alles weer dicht; `python3 tools/duka_knip.py --herstel` doet dat op de bestaande
   frames, zonder de mp4's. Paars ligt dicht bij magenta: een nieuwe regel op magenta-tinten altijd op de tulband nakijken.
 - **Duka en Kovu (1-12-2026)** (`DKOVU`, `dukaKovu`, `dukaKovuStap`, `dukaKovuTeken`, `dukaKovuBlad`, `dukaKovuSb`,
-  `karakters/duka/kovu1` tot `kovu4`, `karakters/duka/kovu.json`, `tools/duka_kovu_knip.py`, `tools/duka_kovu_test.js`): Duka
+  `karakters/duka/kovu1` tot `kovu5`, `karakters/duka/kovu.json`, `tools/duka_kovu_knip.py`, `tools/duka_kovu_test.js`): Duka
   neemt Veteran's Axe aan, bekijkt hem, legt hem op de toonbank, werkt hem om tot Kovu en geeft hem terug. Vier Grok-clips
   (`karakters/duka/kovu_bron/`, met een LEESMIJ over de knippunten) op 12 fps, op het gespiegelde idle-doek (402x361,
   grondlijn 349, lijf op x 168): deze set kijkt al naar rechts en wordt niet gespiegeld. Duka hield een groene balk als
@@ -875,10 +875,21 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   **Wat Duka zegt (Tom, 1-12-2026)** (`DKOVU.stem`, `DKOVU.vertel`, `dukaKovuZeg`, `dukaKovuZinStap`, `dukaKovuZwijg`,
   `dukaKovuVertelBeeld`): zeven regels uit ElevenLabs (`sounds/duka/kovu_*.mp3`, zijn eigen stem met accent), elk met
   Engelse ondertitels in zijn wolk (`dukaZeg`), per zin getimed op de stiltes in de opname en op de klok, dus ook zonder
-  geluid. `zwaar` ("Hm. Heavy.") in clip 1, `oud` in clip 2, dan een eigen stap `vertel` van 33,8 s met `vertel1` en
+  geluid. `zwaar` ("Hm. Heavy.") in clip 1, `oud` in clip 2, dan een eigen stap `vertel` van 35,5 s met `vertel1` en
   `vertel2` (het verhaal van Kovu cha Vita), `geduld` als de bijl breekt, `litteken` als hij Kovu omhoog houdt en `twee` bij
-  de overhandiging. Tijdens `vertel` wiegt hij heen en weer over het eind van clip 2: een plek voor de Grok-clip van Duka
-  die vertelt, die nog komt. Door het vertellen wacht het aftellen van de winkel nu hooguit 90 s (`DKOVU.wachtMax`).
+  de overhandiging. Door het vertellen wacht het aftellen van de winkel nu hooguit 90 s (`DKOVU.wachtMax`).
+  **Duka vertelt (2-12-2026)** (`kovu5`, `DKOVU.vertel.weg`, `DKOVU.vertel.opzij`, `DKOVU.vertel.meng`, `dukaKovuVertelBeeld`,
+  `dukaKovuVertelDuur`, `dukaKovuMengTeken`): de stap `vertel` speelt de vertelclip van Tom (`kovu_bron/clip5_vertellen.mp4`:
+  kijkt naar de balk, kijkt op en praat, gebaart met zijn vrije hand naar de klant, kijkt weer naar de balk; de clip van Grok
+  is 928 px, op 1,0175 en (7, 8) op het doek van clip 2 gezet). De clip duurt 10 s, het vertellen 35,5 s, dus het spel loopt
+  een eigen route door de beelden (`vertel.weg`: stukken van, tot, seconden, ook achteruit), zodat hij twee keer vertelt op de
+  zinnen: naar de balk bij "By the gods. This one is rare.", opkijken bij "tales of Kovu cha Vita", het gebaar bij "Weapons of
+  the old days", naar de balk bij "To see one with my own eyes", opkijken bij "this one is dead" en weer het gebaar bij "But
+  maybe... it can still work for you!". De route begint en eindigt in pose A (beeld 0, het eind van clip 2 en het begin van
+  clip 3), en springt alleen tussen beeld 77 en 35 (bijna gelijk). De naden met clip 2 en clip 3 vloeien 0,2 s over
+  (`vertel.meng`, de clip is net iets anders getekend). De bijl is veel langer dan de groene balk en zou de uitgestoken arm
+  bedekken: tijdens het gebaar schuift hij de bijl langs de steel naar zich toe (`vertel.opzij`, 58 doek-pixels), zodat de
+  kop bij zijn hand eindigt en de arm vrij is.
   **De overhandiging (Tom, 1-12-2026)** (`DKOVU.vlucht`, `dukaKovuVlucht`, `dukaKovuVluchtStart`, `dukaKovuVluchtTeken`,
   `dukaKovuVangst`, `dukaKovuDoel`, `dukaKovuAankondig`): een speciaal moment hoort gedeeld te zijn, dus het moet voor de
   anderen duidelijk zijn voor wie het is en waar het eindigt. Tot `DKOVU.los` onthoudt `dukaKovuTeken` waar Kovu in de
