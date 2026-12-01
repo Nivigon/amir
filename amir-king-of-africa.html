@@ -2135,6 +2135,7 @@
         <button id="sbreivrij">AI uit</button>
         <button id="sbreivloei" class="on" title="Reinier 1: all frames in his attacks, a short blend between clips and turns, and breathing while he stands still. Off shows the old look, to compare">Smooth: on</button>
         <button id="sbreigok" class="on" title="Reinier 1: every hit that lands counts. A first hit makes him stagger, and he hits back after a fast, medium or slow pause (a marble bag): hit once and roll away, or gamble on a second hit. Off is the old version, where he was briefly untouchable after a hit">Gamble: on</button>
+        <button id="sbreidazed" class="on" title="Reinier 1: his lunging chop throws you far back with a trail of dust, and you sit on one knee for a moment, Dazed: no moving, striking, rolling or jumping. Off is the old, small knockback">Dazed: on</button>
         <button id="sbreirug" class="on" title="Reinier 1: his back is weak. A spear in his back (thrust or throw) does double damage; with the sticks, two quick hits in his back make him stagger. Roll through his chop or sweep and he loses you for a moment, so you can get behind him. Off is the old version">Back: on</button>
         <button id="sbreispeer" class="on" title="Reinier 1: a thrown spear sticks in him, bleeds and slows him down. In his back he goes berserk for 3 s (stay away), then hold E behind him to pull it out: 2 damage and your spear back. From the front with nobody close he pulls it out himself and drops it. Off is the old version, where the spear just falls">Spear in body: on</button>
         <span class="hint">de bijlveteraan (elite): rent op je af, remt en heft de bijl. Dan de uitvalskap (rollen, daarna zit de bijl vast), de schijnkap (niet te vroeg wegrollen) of de draaizwaai met zijn rug naar je toe (springen). Na de kap en de zwaai even open: dubbele schade</span>
@@ -20036,7 +20037,7 @@ function bavFocusX(p){
 }
 // de entree van de bandiet-arena: Amir staat vast en kijkt toe terwijl de garde hem opmerken, tot het gevecht vrij is
 const arenaIntroVast = () => { const A = arenaAap; return !!(A && A.ban && A.fase === 'intro'); };
-const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
+const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast() || dazedVast();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
 // het gevecht in de tekenlus, na de andere vijanden: raakt zijn bek Amir, en raakt Amir hem
 function bavGevecht({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, valRaakt, attacking, hitBy }){
   const b = level && level.baviaan, r = b && bavRust.get(b), g = b && bavGeo.get(b);
@@ -25697,7 +25698,7 @@ function jav2Draw(groundY, scale, cx){
 // BAV_VALSPEER); dit houdt hem op één vaste plek op zijn rug. Tijdens de trek-beat glijdt de bovenste
 // van de rug naar zijn hand.
 function rugSpeerTeken(pcx, feetY, scale){
-  if (!rugAan() || dead) return;
+  if (!rugAan() || dead || dazedVast()) return;      // op een knie (DAZED): de rug staat niet waar hij staand zit
   rugSperenTeken(rugSperen.map(r => r.blauw), facing, rugTrekT, pcx, feetY, scale, pfRugWind(), pfWindX, gifSterkte());
 }
 // de speren op een rug: soorten (r.blauw, voorste eerst), de kijkrichting, de trek naar de hand, de wind en het gif.
@@ -44669,7 +44670,8 @@ function neerSandbox(set){
 }
 // het beeld van de val voor Amir zelf, of null (niet neer, of nog niet geladen: dan het oude beeld)
 function neerBeeld(){
-  if (!dead || !neer) return null;
+  if (!dead) return dazedBeeld();                   // op een knie na een zware klap (DAZED)
+  if (!neer) return null;
   const B = neerBank[neer.set]; if (!B) return null;
   for (let i = neer.i; i >= 0; i--) if (imgReady(B[i])) return B[i];   // een frame dat nog laadt: het vorige
   return null;
@@ -44686,6 +44688,75 @@ function neerMk(im){
   let v = neerMkCache.get(im);
   if (v === undefined){ v = /mkuki_spel\/beweging\/neer\/neer_\d+\.png$/.test(SKIN_SRC.get.call(im) || ''); neerMkCache.set(im, v); }
   return v;
+}
+// ---- dazed: Amir zit even op een knie na een zware klap ----
+// Een zware klap (nu alleen de uitvalskap van Reinier 1) slaat Amir ver terug, met stof langs de grond, en zet hem even
+// op een knie met "Dazed" boven zijn hoofd: niet lopen, slaan, rollen of springen (amirVast). De beelden zijn de eerste
+// van zijn val (NEER): door de knieen, even zitten, en terug overeind. Zo zit je bij Reinier het strafvenster uit (zijn
+// bijl zit vast), en blijf je niet tegen hem aan staan. Geen stunlock: na de klap ben je 1,3 s onkwetsbaar (hurtPlayer),
+// langer dan dit duurt. De sandboxknop Dazed (onder Reinier) zet het uit om te vergelijken (Tom, 01-12-2026).
+const DAZED = {
+  aan: true,
+  cellen: 3,                       // zo ver slaat de klap hem terug, in cellen van de Maker (de knockslang: 6)
+  neer: 0.2, zit: 0.5, op: 0.22,   // s: door de knieen, op een knie, weer overeind
+  knie: { mk: 11, stok: 11 },      // het beeld van de val waarop hij op een knie zit (nog niet voorover)
+  stofTik: 0.035, stofV: 140       // zolang hij harder schuift dan stofV: om de stofTik s een wolkje onder zijn voeten
+};
+let dazed = null;                    // { t, set, stofT }
+function dazedDuur(){ return DAZED.neer + DAZED.zit + DAZED.op; }
+function dazedVast(){ return !!dazed && !dead; }
+// de klap: ver terug, stof bij de inslag, en op een knie (alleen op de grond; in de lucht alleen de terugslag)
+function dazedStart(fromLeft){
+  if (!DAZED.aan || dead || !running) return;
+  if (knock !== 0){ const v0 = DAZED.cellen * MK_CEL_EENH * 60 * (1 - 0.86); knock = fromLeft ? v0 : -v0; }   // in de trance (knock 0) blijft hij staan
+  const px = playerX(), kant = fromLeft ? 1 : -1;
+  puffWorld(px, 9, kant * 180, 1.15);
+  for (let i = 0; i < 3; i++) stofWolk(px + kant * Math.random() * 30, 4, terrainH(px), kant * (60 + Math.random() * 120), 22 + Math.random() * 14, 0.7, 0.5);
+  if (!onGround || jump) return;
+  const set = neerSetNu(); neerLaad(set);
+  facing = fromLeft ? -1 : 1;                        // hij kijkt naar wie hem sloeg
+  atkFrame = -1; atkAcc = 0; swFrame = -1; thr = null; comboBuf = false;
+  dazed = { t: 0, set, stofT: 0 };
+}
+function dazedStap(dt){
+  if (!dazed) return;
+  if (dead){ dazed = null; return; }
+  dazed.t += dt;
+  if (Math.abs(knock) > DAZED.stofV && onGround){     // het stof langs de grond terwijl hij wegschuift
+    dazed.stofT -= dt;
+    if (dazed.stofT <= 0){ dazed.stofT = DAZED.stofTik; puffWorld(playerX(), 1, -Math.sign(knock) * 70, 0.7); }
+  }
+  if (dazed.t >= dazedDuur()) dazed = null;
+}
+// het beeld uit de val bij de tijd: erin, zitten, terug
+function dazedBeeld(){
+  if (!dazed || dead) return null;
+  const B = neerBank[dazed.set]; if (!B) return null;
+  const k = DAZED.knie[dazed.set] || 11, t = dazed.t;
+  const i = t < DAZED.neer ? Math.round(k * t / DAZED.neer)
+          : t < DAZED.neer + DAZED.zit ? k
+          : Math.max(0, Math.round(k * (1 - (t - DAZED.neer - DAZED.zit) / DAZED.op)));
+  for (let j = i; j >= 0; j--) if (imgReady(B[j])) return B[j];
+  return null;
+}
+// "Dazed" boven zijn hoofd, met drie sterretjes die rondjes draaien
+function dazedTeken(sx, topY, scale){
+  if (!dazed || dead) return;
+  const ah = CHAR_H * scale, t = dazed.t, D = dazedDuur();
+  const a = Math.min(1, t / 0.1, (D - t) / 0.15);
+  if (a <= 0) return;
+  const y = topY - ah * (HP_BALK && !sandbox ? 0.26 : 0.12);
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.font = 'bold ' + Math.round(ah * 0.11) + 'px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.lineWidth = Math.max(2, ah * 0.018); ctx.strokeStyle = 'rgba(20,12,6,0.85)'; ctx.strokeText('Dazed', sx, y);
+  ctx.fillStyle = '#f2d27a'; ctx.fillText('Dazed', sx, y);
+  for (let i = 0; i < 3; i++){                       // de sterretjes in een ellips boven zijn hoofd
+    const h = t * 7 + i * 2.094, r = ah * 0.11;
+    const x = sx + Math.cos(h) * r, yy = y + ah * 0.03 + Math.sin(h) * r * 0.3;
+    ctx.fillStyle = Math.sin(h) > 0 ? '#fff3c4' : 'rgba(242,210,122,0.6)';
+    ctx.beginPath(); ctx.arc(x, yy, Math.max(1.5, ah * 0.012), 0, 6.283); ctx.fill();
+  }
+  ctx.restore();
 }
 function fallDeath(){
   if (dead) return;
@@ -46795,7 +46866,7 @@ function restart(){
   kopReset();                                     // de slangenkop (KOP): een verse knikkerzak, geen koppen meer
   ardhiZakken = {}; ardhiHeelNu = null; for (const k in ardhiHeelAnder) delete ardhiHeelAnder[k];          // de Ardhi-wapens: verse knikkerzakken, geen druppel meer
   for (const o of ardhiWortels) delete o.wortel; ardhiWortels.length = 0;
-  lives = levensStart(); invuln = 0; invulnStil = 0; hurt = 0; knock = 0; shake = 0; hitstop = 0; dubbelTraagT = 0; kooiVries = 0; kooiVriesS = null; exeVries = null; bruVries = null; stadTrapFade = null; stadLuifelVx = 0; exeZoomNu = 1; exeSnijStop(); dead = false;
+  lives = levensStart(); invuln = 0; invulnStil = 0; hurt = 0; knock = 0; dazed = null; shake = 0; hitstop = 0; dubbelTraagT = 0; kooiVries = 0; kooiVriesS = null; exeVries = null; bruVries = null; stadTrapFade = null; stadLuifelVx = 0; exeZoomNu = 1; exeSnijStop(); dead = false;
   onstPlek = null;                                  // Immortal: de laatste vaste grond van dit potje
   woedeStop();                                      // de woede houdt op bij een nieuw begin
   schijnT = 0; schijnKeer = abilityWaarde('feign_death', 'keer', 0);   // Feign Death: weer klaar
@@ -56790,7 +56861,7 @@ function reiKapRaak(s){
   const lo = Math.min(blad - 30 * P, bij), hi = Math.max(blad + 30 * P, bij);
   reiInslagFx(s, blad);
   if (REI.rug.aan && rol && px > lo - 40 * P && px < hi + 40 * P) s.kwijt = REI.rug.kwijt.kap;   // je rolt door zijn kap: hij is je even kwijt
-  if (px > lo && px < hi && reiAmirHoog(s) < REI.kapHoog * P){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px, REI.kapSchade); if (invuln > v0) reiZeg('raak'); }
+  if (px > lo && px < hi && reiAmirHoog(s) < REI.kapHoog * P){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px, REI.kapSchade); if (invuln > v0){ reiZeg('raak'); dazedStart(s.x < px); } }   // ver terug en op een knie (DAZED)
 }
 function reiZwaaiRaak(s, achter){
   // achter: het tweede raakmoment van de volle draai (draai360), de bijl zwaait achter hem langs: gespiegeld om zijn lijf
@@ -63938,6 +64009,7 @@ function loop(now){
   zhStap(dt);                                       // Silver Pride: het hart, de uitbarsting en Tau (ZH)
   islotStap(dt);                                    // de spullen van Kivuli: wolk, slang, mieren, spiegels, klei (ISLOT)
   reviveZelfStap(dt);                               // Co-op: dood met een hart of de veren in de tas, die brengen je terug
+  dazedStap(dt);                                    // op een knie na een zware klap (DAZED)
   neerStap(dt);                                     // de val van Amir: neer (Co-op) of sterven (NEER)
   if (atkFrame >= 0 && atkStok) stokStap(dt);                       // de stokken lopen op hun eigen ms per beeld (STOK)
   else if (atkFrame >= 0 && atkCombo) comboStap(dt);               // de derde slag loopt op zijn eigen ticks
@@ -66386,7 +66458,8 @@ function loop(now){
       const g = pvp && pvpAnderNu(+k); if (!g) continue;
       ardhiHeelTeken(cx + (g.x - world), groundY - (g.h + CHAR_H) * scale, scale, groundY, cx, ardhiHeelAnder[k]);
     }
-    if (!exeAmirWeg() && stadTrapAlfa() > 0.5) amirHpBalk(pcx, pbox.t, scale);   // Amir zijn levens boven zijn hoofd (met hpBalk), na de vijanden zodat niets eroverheen tekent
+    if (!exeAmirWeg() && stadTrapAlfa() > 0.5) amirHpBalk(pcx, pbox.t, scale);
+    if (!exeAmirWeg()) dazedTeken(pcx, pbox.t, scale);   // "Dazed" boven zijn hoofd (DAZED)   // Amir zijn levens boven zijn hoofd (met hpBalk), na de vijanden zodat niets eroverheen tekent
     if (stadAan()){ stadTrapUitLaag(groundY, scale, cx); eindDeurTeken(groundY, scale, cx); }   // de stadstrap: waar je uitkomt, boven de personages
     kelderVoorTeken(groundY, scale, cx);          // de pijltjes en de E boven de open kelder
     straatPoortVoor(groundY, scale, cx);          // de voorkant van een hoekpoort, half doorzichtig over Amir in de boog
@@ -75677,6 +75750,8 @@ const sbReiSpeerBtn = document.getElementById('sbreispeer');   // de speer in zi
 sbReiSpeerBtn.onclick = () => { REI.speer.aan = !REI.speer.aan; sbReiSpeerBtn.textContent = 'Spear in body: ' + (REI.speer.aan ? 'on' : 'off'); sbReiSpeerBtn.classList.toggle('on', REI.speer.aan); cv.focus(); };
 sbReiRugBtn.onclick = () => { REI.rug.aan = !REI.rug.aan; sbReiRugBtn.textContent = 'Back: ' + (REI.rug.aan ? 'on' : 'off'); sbReiRugBtn.classList.toggle('on', REI.rug.aan); cv.focus(); };
 const sbReiGokBtn = document.getElementById('sbreigok');   // de gok aan of uit (REI.gok.aan): uit is de oude onkwetsbaarheid van 0,42 s en het oude antwoord
+const sbReiDazedBtn = document.getElementById('sbreidazed');   // Dazed aan of uit (DAZED.aan): uit is de oude kleine terugslag
+sbReiDazedBtn.onclick = () => { DAZED.aan = !DAZED.aan; sbReiDazedBtn.textContent = 'Dazed: ' + (DAZED.aan ? 'on' : 'off'); sbReiDazedBtn.classList.toggle('on', DAZED.aan); cv.focus(); };
 sbReiGokBtn.onclick = () => { REI.gok.aan = !REI.gok.aan; sbReiGokBtn.textContent = 'Gamble: ' + (REI.gok.aan ? 'on' : 'off'); sbReiGokBtn.classList.toggle('on', REI.gok.aan); cv.focus(); };
 const sbReiVloeiBtn = document.getElementById('sbreivloei');   // vloeiend aan of uit (REI.vloeiend), om het oude en het nieuwe te vergelijken
 sbReiVloeiBtn.onclick = () => { REI.vloeiend = !REI.vloeiend; sbReiVloeiBtn.textContent = 'Smooth: ' + (REI.vloeiend ? 'on' : 'off'); sbReiVloeiBtn.classList.toggle('on', REI.vloeiend); cv.focus(); };
