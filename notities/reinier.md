@@ -387,3 +387,10 @@ schrijven we in Berber-Engels (th wordt z, p wordt b, "kelb" en "ungif" als sche
 
 Nog te doen: "Patience, kelb. One mistake... is all I need." (als hij in beeld komt), "Hhh... good... timing." (dood),
 "Hrgh!" (korte pijn), en een overdonderende "WAR!" via Voice Changer (Tom neemt hem zelf op).
+
+### Als hij Amir raakt (01-12-2026)
+
+Bij elke treffer op Amir (kap, zwaai, en de kap van Reinier v2) speelt `reiRaakAmir`: altijd de klap (`raak`), 1 op 3 de kreet
+"Like ze ozzers" (`rei_ozzers.mp3`, via `reiStemZeg`, dus niet als hij net iets zei), en 1 op 4 heel zacht (`REI_RAAK.echoVol`, 0,18)
+de echo van een oud slagveld eronder, een van drie versies (`rei_echo1` tot `rei_echo3`, op gelijke sterkte gezet). Alle kansen uit
+een knikkerzak (`kreetZak`, `echoZak`, `echoSoort`). Nog te doen: het slepen van de bijl als hij loopt.
