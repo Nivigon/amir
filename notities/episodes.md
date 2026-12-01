@@ -178,7 +178,8 @@ vervangt het vorige, `buit_brief` is het nummer). De kist komt na `BUIT.wacht` t
 level goud heeft. De rest zie je niet in de kist liggen: wie E drukt krijgt het **buitvenster** (`buitUIOpen`, `#kistui`,
 bovenin, het spel loopt door) met een vak per ding (`k.inhoud` uit `buitInhoud`: het ding van Kivuli, de kalebassen, het
 briefje, de bijl). Klikken of 1-4 pakt een vak (`buitPak`), Enter of Take all pakt alles wat mag, E, Escape of weglopen sluit
-(`buitUIStap`). Wie het eerst pakt krijgt het (`buitGeef`), ook met een volle tas; de bijl alleen met de stokken (`buitMag`,
+(`buitUIStap`). Wie het eerst pakt krijgt het (`buitGeef`), ook met een volle tas; de bijl alleen met de stokken (`buitMag`; de teksten in zijn vak: `BUIT.bijlTekst`, een sfeerzin, "Not for you." bij een klik
+van een speerspeler, "Bring to Duka..." als een stokspeler hem aanwijst;
 in Co-op `pvp.wapen[p] === 'stok'`). Leeg (`buitLeeg`) is hij als alle vakken gepakt zijn. Bezit: `buitHeb`/`buitZet`, in
 Co-op `mpKoop().buit_bijl` en `buit_brief` (gaat mee met rejoin en episode), anders `buitBezit` (leeg in `islotReset`). In de
 inventory `INV_DING.bijl` en `INV_DING.brief` zonder knop; de plaatjes in `items/buit/`. Co-op-berichten: `kistNieuw` (de host

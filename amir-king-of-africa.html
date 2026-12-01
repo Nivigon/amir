@@ -1102,7 +1102,8 @@
   .kistvak b{font-size:13px}
   .kistvak small{font-size:11px;color:rgba(242,232,213,.75)}
   .kistvak.weg{opacity:.28;cursor:default;border-color:#6b5034}
-  .kistvak.nee small{color:#e8a060}
+  .kistvak.sfeer small{font-style:italic;color:#d9b77a}
+  .kistvak.nee small{color:#e8a060;font-style:normal}
   .kistvak.shake{animation:hppshake .38s ease}
   #kistknoppen{display:flex;gap:8px}
   #kistui small.kisttip{font-size:11px;color:rgba(242,232,213,.6)}
@@ -42801,6 +42802,7 @@ const BUIT = {
   bijl: [1, 3],                 // Veteran's Axe: zoveel raak van zoveel
   brief: [1, 3],                // het briefje: zoveel raak van zoveel
   wacht: 1.4,                   // zoveel s na zijn dood komt de kist tevoorschijn
+  bijlTekst: { sfeer: 'Old, worn, slightly glowing.', nee: 'Not for you.', stok: 'Bring to Duka. He might know more.' },   // het vak van de bijl
   leegWeg: 2.5, vaag: 0.8,      // leeg: zoveel s blijft hij open staan, dan vervaagt hij in zoveel s
   brieven: [                    // de briefjes: welk er in een kist zit, komt uit een knikkerzak (de tekst koos Tom)
     'Green in the dark. Then nothing. I did not see who held it.',
@@ -42889,7 +42891,7 @@ function buitGeef(x){
 // pak vak j: single player meteen, in Co-op vraagt het de host (eerst wie het eerst vraagt)
 function buitPak(k, j){
   const x = k.inhoud[j]; if (!x || x.weg) return;
-  if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, "Only a stick fighter can carry it"); return; }
+  if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, x.s === 'bijl' ? BUIT.bijlTekst.nee : ''); return; }
   if (mpCoopAan()){ const i = kisten.indexOf(k); if (pvp.host) mpcKistPak(i, j, pvp.mij); else pvpZendAan(0, { t: 'kistPak', i, j }); return; }
   x.weg = true; buitGeef(x); buitUIToon();
 }
@@ -42915,9 +42917,15 @@ function buitUIToon(){
   const vak = document.getElementById('kistvakken'); vak.innerHTML = '';
   k.inhoud.forEach((x, j) => {
     const b = document.createElement('button'), mag = buitMag(x, pvp ? pvp.mij : 0);
-    b.className = 'kistvak' + (x.weg ? ' weg' : mag ? '' : ' nee');
+    b.className = 'kistvak' + (x.weg ? ' weg' : '');
+    const bijl = x.s === 'bijl' && !x.weg, T = BUIT.bijlTekst;
     b.innerHTML = '<img src="' + buitIcoon(x) + '" alt=""><b>' + buitNaam(x) + '</b><small>'
-      + (x.weg ? 'Taken' : mag ? 'Take' : 'Sticks only') + '</small>';
+      + (x.weg ? 'Taken' : bijl ? T.sfeer : 'Take') + '</small>';
+    if (bijl){                                      // de bijl: een sfeerzin; met de stokken bij aanwijzen de tip (BUIT.bijlTekst)
+      b.classList.add('sfeer');
+      if (mag){ b.onmouseenter = () => { b.querySelector('small').textContent = T.stok; };
+                b.onmouseleave = () => { b.querySelector('small').textContent = T.sfeer; }; }
+    }
     b.onclick = () => { buitPak(k, j); cv.focus(); };
     vak.appendChild(b);
   });
@@ -42926,7 +42934,7 @@ function buitUIToon(){
 function buitUISchud(j, tekst){
   const b = document.querySelectorAll('#kistvakken .kistvak')[j]; if (!b) return;
   b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-  if (tekst) flashHint(tekst, 1800);
+  if (tekst){ b.classList.add('nee'); b.querySelector('small').textContent = tekst; }   // in het vak zelf: Not for you.
 }
 function buitUIDicht(){ buitUI = null; const el = document.getElementById('kistui'); if (el) el.classList.remove('on'); cv.focus(); }
 // het venster sluit vanzelf als je wegloopt, of als de kist dicht of weg is
@@ -42937,7 +42945,7 @@ function buitUIStap(){
 function buitBijlGeef(){
   buitZet('bijl'); invHud();
   kovuLaad(); banStemSpeel(kovuSnd.wakker, 0.6);   // de doffe klap van Kovu
-  flashHint("Veteran's Axe! Bring it to Duka (I to look at it)", 4200);
+  flashHint("Veteran's Axe! " + BUIT.bijlTekst.stok, 4200);
 }
 INV_DING.bijl = { naam: "Veteran's Axe", knop: null, img: () => '<img src="' + BUIT.bijlIcoon + '" alt="">',
   sfeer: 'The iron remembers every man it has met.', bron: 'Said of the veteran',
@@ -82361,7 +82369,7 @@ function mpcKistOpen(i, p){
 // het met kistPakt; wie te laat was hoort kistPakNee
 function mpcKistPak(i, j, p){
   const k = kisten[i], x = k && k.inhoud && k.inhoud[j]; if (!x) return;
-  if (!buitMag(x, p)){ if (p === pvp.mij) buitUISchud(j, x.weg ? 'Already taken' : 'Only a stick fighter can carry it'); else pvpZendAan(p, { t: 'kistPakNee', i, j }); return; }
+  if (!buitMag(x, p)){ if (p === pvp.mij) buitUISchud(j, x.weg ? 'Taken' : BUIT.bijlTekst.nee); else pvpZendAan(p, { t: 'kistPakNee', i, j }); return; }
   pvpZend({ t: 'kistPakt', i, j, p });
   mpcKistPakt(i, j, p);
 }
@@ -82852,7 +82860,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kistOpen'){ if (!pvp.host) mpcKistOpen(m.i, m.p); return true; }
   if (m.t === 'kistPak'){ if (pvp.host) mpcKistPak(m.i, m.j, m.p); return true; }      // een vak uit de baaskist (BUIT)
   if (m.t === 'kistPakt'){ if (!pvp.host) mpcKistPakt(m.i, m.j, m.p); return true; }
-  if (m.t === 'kistPakNee'){ const k = kisten[m.i], x = k && k.inhoud && k.inhoud[m.j]; if (buitUI === k) buitUISchud(m.j, x && x.weg ? 'Already taken' : 'Only a stick fighter can carry it'); return true; }
+  if (m.t === 'kistPakNee'){ const k = kisten[m.i], x = k && k.inhoud && k.inhoud[m.j]; if (buitUI === k) buitUISchud(m.j, x && x.weg ? 'Taken' : BUIT.bijlTekst.nee); return true; }
   if (m.t === 'kistDicht'){ if (!pvp.host) buitKistenDicht(); return true; }   // een nieuwe ronde: open baaskisten dicht (BUIT)
   if (m.t === 'kistVast'){ const k = kisten[m.i]; if (k) k.mpWacht = false; flashHint('Defeat the enemies first', 1800); return true; }
   if (m.t === 'kistNieuw'){ if (!pvp.host) buitKistZet({ x: m.x, h: m.h, loot: m.l }, false); return true; }   // de baaskist (BUIT)
