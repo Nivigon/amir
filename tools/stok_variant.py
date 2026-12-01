@@ -69,6 +69,10 @@ def sleutel(a):
 PLAAT = os.path.join(BRON, 'stokken_vet_grok.jpg')   # --plaat zet een andere plaat (een stok per rij, grip links)
 KOP_X = None                                         # --kop: de x op de plaat waar de kop begint, anders gemeten
 GRIP_X = None                                        # --gripx: de x op de plaat van het midden van de grip, anders gemeten
+DIK = 12.0                                           # --dik: de dikte van de schacht in px van de gewone stok (die is 12)
+VERLENG = 0.0                                        # --verleng: zoveel px schacht extra voor de kop (de stok wordt langer)
+KOP_SCHAAL = 1.0                                     # --kopschaal: de kop zoveel keer groter dan zijn eigen verhouding
+RAND = 3                                             # --rand: de dikte van de donkere omlijning (MaxFilter, oneven)
 
 
 def nieuwe_stok(rij, k=1.0, kont=0.0):
@@ -113,10 +117,10 @@ def nieuwe_stok(rij, k=1.0, kont=0.0):
     oud, okn = oude_stok(1.0)
     ow = oud.width; ocy = 6.5
     ogrip = ow / 2 + 44.4
-    sch_dik = 12.0
-    kopx = 28.0
+    sch_dik = DIK
+    kopx = 28.0 - VERLENG
     sy = sch_dik / schacht
-    kop_s = 0.15 * 1536 / 1508 * (ow / 155)                             # de kop: op zijn eigen verhouding
+    kop_s = 0.15 * 1536 / 1508 * (ow / 155) * KOP_SCHAAL                # de kop: op zijn eigen verhouding
     kopIm = Image.fromarray(rgba[y0:y1 + 1, kop:xb + 1].astype(np.uint8))
     kw, kh = round(kopIm.width * kop_s), round(kopIm.height * kop_s)
     kopIm = kopIm.resize((kw, kh), Image.LANCZOS).transpose(Image.FLIP_LEFT_RIGHT)
@@ -126,7 +130,7 @@ def nieuwe_stok(rij, k=1.0, kont=0.0):
         return im.resize((max(1, round(w)), max(1, round(im.height * sy))), Image.LANCZOS)
     a1 = stuk(xa, int(gripc), ow - ogrip + kont).transpose(Image.FLIP_LEFT_RIGHT)
     a2 = stuk(int(gripc), kop, ogrip - kopx).transpose(Image.FLIP_LEFT_RIGHT)
-    links = kw + 4                                                      # ruimte links van x 0 voor de kop
+    links = kw + 4 + max(0.0, VERLENG - 28.0)                           # ruimte links van x 0 voor de kop
     hoog = max(kh, a1.height) + 8
     W = int(ow + links + 2 + kont); H = int(hoog * 2)
     cy = H / 2                                                          # rij ocy van de gewone stok ligt op cy
@@ -137,7 +141,7 @@ def nieuwe_stok(rij, k=1.0, kont=0.0):
     kys = round(cy - (yc - y0) * kop_s)
     can.alpha_composite(kopIm, (round(links + kopx - kw + 2), kys))
     # een donkere omlijning eromheen, net als de gewone stok (anders verdwijnt een lichte stok tegen een lichte lucht)
-    al = can.getchannel('A').point(lambda v: 255 if v > 90 else 0).filter(ImageFilter.MaxFilter(3))
+    al = can.getchannel('A').point(lambda v: 255 if v > 90 else 0).filter(ImageFilter.MaxFilter(RAND))
     rand = Image.new('RGBA', can.size, (34, 22, 18, 0)); rand.putalpha(al)
     rand.alpha_composite(can); can = rand
     # de knoop: waar hij in de gewone stok zit, gerekend vanaf het midden van dit canvas
@@ -239,9 +243,14 @@ def main():
     ap.add_argument('--kop', type=int, default=None, help='x op de plaat waar de kop begint (Kovu: de kraag)')
     ap.add_argument('--gripx', type=int, default=None, help='x op de plaat van het midden van de grip (Kovu: het bindsel)')
     ap.add_argument('--alleen', default=None, help='alleen stok j van elk frame wisselen (een gemengd paar); voor: de stok in de voorste vuist van frame 0, gevolgd over de frames')
+    ap.add_argument('--dik', type=float, default=12.0, help='dikte van de schacht (de gewone stok is 12)')
+    ap.add_argument('--verleng', type=float, default=0.0, help='zoveel px schacht extra voor de kop')
+    ap.add_argument('--kopschaal', type=float, default=1.0, help='de kop zoveel keer groter')
+    ap.add_argument('--rand', type=int, default=3, help='dikte van de donkere omlijning (oneven)')
     o = ap.parse_args()
-    global PLAAT, KOP_X, GRIP_X, ALLEEN
+    global PLAAT, KOP_X, GRIP_X, ALLEEN, DIK, VERLENG, KOP_SCHAAL, RAND
     KOP_X, GRIP_X = o.kop, o.gripx
+    DIK, VERLENG, KOP_SCHAAL, RAND = o.dik, o.verleng, o.kopschaal, o.rand
     ALLEEN = int(o.alleen) if o.alleen not in (None, 'voor') else None
     if o.plaat: PLAAT = os.path.join(ROOT, o.plaat)
     H = json.load(open(os.path.join(BRON, 'stokhoeken.json')))
