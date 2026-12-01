@@ -11904,8 +11904,11 @@ function deurDemp(lang = SFX_DEUR.duur + SFX_DEUR.uit, tot = SFX_DEUR.demp){
 // het volume van de gewone muziek zoals het nu hoort: vol, of gedempt zolang Kivuli's muziek speelt
 function muzDoelVol(){
   const M = MUZIEK[muziekNu]; if (!M) return bg.volume;
-  if (typeof kivSfeer === 'undefined' || !kivSfeer.m || M.stil) return M.vol;
-  return M.vol * (1 - (1 - KIV.sfeer.muz.dempt) * kivSm(kivSfeer.m));
+  if (M.stil) return M.vol;
+  let f = 1;
+  if (typeof kivSfeer !== 'undefined' && kivSfeer.m) f = Math.min(f, 1 - (1 - KIV.sfeer.muz.dempt) * kivSm(kivSfeer.m));
+  if (window.dukaKovuM) f = Math.min(f, 1 - (1 - 0.1) * kivSm(window.dukaKovuM));   // Duka en Kovu (DKOVU.sfeer.muz.dempt)
+  return M.vol * f;
 }
 // De aardbeving van een ravijn dat openscheurt: hetzelfde gerommel als de rotswand, maar vanaf
 // het eerste trillen (onTremorStart) in plaats van pas op de klap, en tot het ravijn open ligt.
@@ -39857,6 +39860,12 @@ const DKOVU = {
   kovu: { src: 'design/kovu/kovu.png', lang: 0.46, grip: 0.36, steel: 98.5 },
   // de breekanimatie op het blad: de bijl beslaat x 20 tot 639 van een beeld, de steel ligt op y 186
   breek: { json: 'design/kovu/breek/breek.json', dir: 'design/kovu/breek/', bijlL: 20, bijlB: 619, steel: 186, dx: 0.25, op: 0.03 },
+  // de sfeer (Tom, 1-12-2026, net als bij Kivuli): de kamer wordt donker met een warme poel rond Duka en de toonbank, en
+  // music/kovu.mp3 (Suno, 32 s, de opbloei valt rond Kovu omhoog) vervangt de winkelmuziek; de gewone muziek zakt
+  sfeer: { donker: [96, 88, 118], poel: 1.9, inT: 1.4, uitT: 2.0, muz: { src: 'music/kovu.mp3', vol: 0.34, in: 1.0, uit: 2.4, dempt: 0.1 } },
+  // de geluiden (ElevenLabs, sounds/kovu/): de bijl op het blad (clip 3 begint), het breken (de breekanimatie begint),
+  // het werk aan de stok (het breken is klaar) en de opgloei als hij Kovu omhoog houdt (de overgang naar clip 4)
+  geluid: { neer: ['sounds/kovu/bijl_neer.mp3', 0.8], breek: ['sounds/kovu/breek.mp3', 0.85], werk: ['sounds/kovu/werk.mp3', 0.7], omhoog: ['sounds/kovu/omhoog.mp3', 0.75] },
   rust: 1.5,                // de sandbox: zo lang staat hij in zijn idle voor hij het opnieuw doet
   traag: 1,                 // de sandboxknop Kovu slow zet dit op 0.3
   data: null, img: null, wapen: null, breekData: null, breekImg: null, laadt: false
@@ -39899,6 +39908,9 @@ function dukaKovuAf(){
 }
 function dukaKovuLaad(){
   const D = DKOVU; if (D.laadt) return; D.laadt = true;
+  dukaKovuSfeer.snd = {}; for (const k in D.geluid) dukaKovuSfeer.snd[k] = banStemmen(D.geluid[k][0], 1);
+  const a = geluidAan(new Audio()); a.preload = 'auto'; a.volume = 0; a.onerror = () => { a._weg = true; }; a.src = D.sfeer.muz.src; dukaKovuSfeer.muz = a;
+  setInterval(dukaKovuMuzStap, 50);
   D.wapen = { bijl: zetBron(new Image(), D.bijl.src, () => {}), kovu: zetBron(new Image(), D.kovu.src, () => {}) };
   fetch(D.json).then(r => r.json()).then(j => {
     D.img = {};
@@ -39911,6 +39923,75 @@ function dukaKovuLaad(){
     D.breekImg = {}; for (const [n] of j.reeks) if (!D.breekImg[n]) D.breekImg[n] = zetBron(new Image(), D.breek.dir + n + '.webp', () => {});
     j.duur = j.reeks.reduce((s, [, n]) => s + n, 0) / j.fps; D.breekData = j;
   }).catch(() => console.warn('ontbreekt: ' + D.breek.json));
+}
+// ---- Duka en Kovu: de sfeer (Tom, 1-12-2026) ----
+// Zolang de reeks loopt en jij in die winkel staat: de kamer donker met een warme poel rond Duka (zoals bij Kivuli, maar
+// zonder lantaarn), zijn eigen muziek en de vier geluiden op hun moment. De geluiden volgen dukaKovu, dus ook een Co-op
+// gast (die de stand van de host krijgt) hoort ze; de vlaggen in W zorgen dat elk geluid een keer per reeks klinkt.
+const dukaKovuSfeer = { donker: 0, m: 0, nu: 0, muz: null, snd: null, W: null, doek: null, loopt: false };
+function dukaKovuSfeerWil(){
+  if (!dukaKovu || !winkelMan.w) return false;
+  const b = binnenBij(world); return !!(b && b.winkel === winkelMan.w);
+}
+function dukaKovuGeluid(k){ const S = dukaKovuSfeer; if (S.snd && S.snd[k]) banStemSpeel(S.snd[k], DKOVU.geluid[k][1]); }
+function dukaKovuGeluidStap(){
+  const S = dukaKovuSfeer, K = dukaKovu, D = DKOVU;
+  if (!K){ S.W = null; return; }
+  if (!S.W) S.W = { neer: false, breek: false, werk: false, omhoog: false };
+  const W = S.W, hier = dukaKovuSfeerWil(), klaar = D.breekData && K.breekT !== null && K.breekT >= D.breekData.duur;
+  const zet = (k, als) => { if (!W[k] && als){ W[k] = true; if (hier) dukaKovuGeluid(k); } };
+  zet('neer', K.stap === 3 && K.breekT === null);
+  zet('breek', K.breekT !== null && !klaar);
+  zet('werk', klaar && K.stap === 3);
+  zet('omhoog', K.stap === 'fade' || K.stap === 4);
+  if (klaar){ W.neer = true; W.breek = true; }                       // al gebroken (de sandbox Kovu: 3 to 4): die horen er niet meer bij
+}
+// eens per beeld: het donker en de geluiden
+function dukaKovuSfeerTik(){
+  const S = dukaKovuSfeer, nu = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, nu - (S.nu || nu))); if (nu === S.nu) return; S.nu = nu;
+  const Z = DKOVU.sfeer;
+  S.donker = dukaKovuSfeerWil() ? Math.min(1, S.donker + dt / Z.inT) : Math.max(0, S.donker - dt / Z.uitT);
+  dukaKovuGeluidStap();
+}
+// de donkere kamer met de warme poel rond Duka (in binnenNa, na kivDonkerNa)
+function dukaKovuDonkerNa(G, groundY, scale, cx){
+  const S = dukaKovuSfeer; dukaKovuSfeerTik();
+  if (S.donker < 0.01) return;
+  const b = binnenBij(world), w = b && b.winkel; if (!w || w !== winkelMan.w) return;
+  const Z = DKOVU.sfeer, o = winkelOpbouw(w), A = G.A, nx = cx + (w.x - world) - winkelMan.pos * o.tbB * A, py = groundY - 0.75 * A;
+  const nu = performance.now() / 1000, e = 1 + 0.02 * Math.sin(nu * 1.3) + 0.012 * Math.sin(nu * 3.1 + 1);   // het licht ademt zacht
+  ctx.save();
+  ctx.beginPath(); ctx.rect(G.xl, G.top - 4 * H, G.xr - G.xl, G.ver - G.top + 4 * H); ctx.clip();
+  const T = ctx.getTransform(), cw = ctx.canvas.width, ch = ctx.canvas.height, k = 0.25, wd = Math.max(1, Math.ceil(cw * k)), hd = Math.max(1, Math.ceil(ch * k));
+  if (!S.doek) S.doek = document.createElement('canvas');
+  if (S.doek.width !== wd || S.doek.height !== hd){ S.doek.width = wd; S.doek.height = hd; }
+  const g = S.doek.getContext('2d'), c = Z.donker.map(v => Math.round(255 - (255 - v) * S.donker));
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgb(' + c + ')'; g.fillRect(0, 0, wd, hd);
+  g.globalCompositeOperation = 'lighter';
+  const p = T.transformPoint(new DOMPoint(nx, py)), R = Z.poel * A * Math.hypot(T.a, T.b) * k * e;
+  if (R > 1){
+    const px = p.x * k, qy = p.y * k, gr = g.createRadialGradient(px, qy, 0, px, qy, R), a = S.donker;
+    gr.addColorStop(0, 'rgba(255,232,198,' + a + ')'); gr.addColorStop(0.35, 'rgba(255,214,170,' + (0.6 * a) + ')'); gr.addColorStop(0.7, 'rgba(255,200,150,' + (0.18 * a) + ')'); gr.addColorStop(1, 'rgba(255,195,145,0)');
+    g.fillStyle = gr; g.fillRect(px - R, qy - R, R * 2, R * 2);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(S.doek, 0, 0, cw, ch);
+  ctx.restore();
+}
+// zijn muziek: begint vooraan als de reeks begint, fade uit als hij voorbij is of jij de winkel uit gaat (50 ms klok)
+function dukaKovuMuzStap(){
+  const S = dukaKovuSfeer, a = S.muz, Z = DKOVU.sfeer.muz; if (!a || a._weg) return;
+  const wil = dukaKovuSfeerWil() && wantSound && started;
+  S.m = wil ? Math.min(1, S.m + 0.05 / Z.in) : Math.max(0, S.m - 0.05 / Z.uit);
+  window.dukaKovuM = S.m;                              // voor muzDoelVol: de gewone muziek zakt zolang
+  if (dukaKovu && !S.loopt){ S.loopt = true; try { a.currentTime = 0; } catch (e) {} }   // een nieuwe reeks: de muziek van voren af
+  if (!dukaKovu) S.loopt = false;
+  if (S.m > 0.001){
+    if (a.paused && wil && !a.ended){ try { const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    a.volume = Math.max(0, Math.min(1, Z.vol * kivSm(S.m)));
+  } else if (!a.paused || a.ended || a.currentTime > 0){ a.pause(); try { a.currentTime = 0; } catch (e) {} }
+  if (!bg.dempT && !bg.fadeT && MUZIEK[muziekNu] && !MUZIEK[muziekNu].stil){
+    const v = muzDoelVol(); if (Math.abs(bg.volume - v) > 0.002) bg.volume = Math.max(0, Math.min(1, v));
+  }
 }
 function dukaKovuKlaar(){
   const D = DKOVU; if (!D.data || !D.breekData || !imgReady(D.wapen.bijl) || !imgReady(D.wapen.kovu)) return false;
@@ -40301,6 +40382,7 @@ function binnenNa(groundY, scale, cx){
   }
   ctx.restore();
   kivDonkerNa(G, groundY, scale, cx);                  // Kivuli er: de kamer donker met de lichtpoel van zijn lantaarn (zie "Kivuli: de sfeer")
+  dukaKovuDonkerNa(G, groundY, scale, cx);             // Duka en Kovu: de kamer donker met een warme poel rond Duka (zie "Duka en Kovu: de sfeer")
   wkkNaTeken();                                         // de winkel als kamer: bordjes, labels en het gekozen ding over het schemer heen (WKK)
   if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false);
   if (E && (E.soort === 'klaar' || E.soort === 'bijl')){   // de deur van de winkel: wat E hier doet, boven de knop (WK_DEUR); of de bijl aan Duka

@@ -866,8 +866,14 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   winkel dezelfde Duka ziet; een gast die de frames nog laadt ziet zolang de gewone Duka. De speler zelf krijgt Kovu
   (`mpKoop().kovu`, `dukaKovuKrijg`) op bronbeeld `DKOVU.los` (169) van clip 4, waar de balk zijn hand verlaat, of meteen als de
   winkel dichtgaat (`dukaKovuAf` in `mpcWinkelUit`). Proef: `node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast`.
+  **De sfeer (Tom, 1-12-2026)** (`DKOVU.sfeer`, `DKOVU.geluid`, `dukaKovuSfeer`, `dukaKovuDonkerNa`, `dukaKovuGeluidStap`,
+  `dukaKovuMuzStap`): zolang de reeks loopt en jij in die winkel staat wordt de kamer donker met een warme poel rond Duka,
+  net als bij Kivuli maar zonder lantaarn, en speelt `music/kovu.mp3` (32 s uit de Suno-versie, de opbloei valt rond Kovu
+  omhoog) terwijl de gewone muziek zakt (`muzDoelVol`). De geluiden uit `sounds/kovu/`: `bijl_neer` als clip 3 begint,
+  `breek` als de breekanimatie begint, `werk` als die klaar is, `omhoog` in de overgang naar clip 4. Ze volgen `dukaKovu`,
+  dus een Co-op gast hoort ze ook.
   Wat nog moet: Kovu zichtbaar naar de klant laten vliegen (nu volgt het spel de wegvliegende balk tot hij uit beeld is), de
-  geluiden, en een refresh midden in de reeks (dan is de bijl weg en is er nog geen Kovu). Sandbox onder De stad: **Duka: Kovu** (de hele reeks, telkens opnieuw), **Kovu: 3 to 4** (alleen de
+  stem van Duka, en een refresh midden in de reeks (dan is de bijl weg en is er nog geen Kovu). Sandbox onder De stad: **Duka: Kovu** (de hele reeks, telkens opnieuw), **Kovu: 3 to 4** (alleen de
   laatste seconde van de lus, de overgang en clip 4) en **Kovu slow** (30 procent).
 - **Het geheim (easter egg, 21-11-2026)** (`WINKEL.geheim`, `winkelGeheim`, `winkelGeheimZet`, `winkelGeheimStap`,
   `winkelGeheimLinks`, `winkelGeheimDeurX`): in een winkel met `geheim: { naar }` (nu alleen Ishmul) loopt hij soms
