@@ -20,8 +20,11 @@ wel plek zijn. `winkelBetaal` doet het betalen en het schudden.
 
 ## De inventory
 
-`INV_MAX` (= `HPPOTION_MAX`, nu 5) plekken. Een plek per ding: eerst de kalebassen (`hppotionCarry`), dan het gif
-(`gifCarry`). `invVol()` is de enige check op ruimte: het oprapen van een kalebas, de winkel en de sandbox gebruiken
+`invMax()` plekken: standaard `TAS.start` (2), en in de winkel van Co-op en het Duel koop je er per stuk een bij
+(**Bigger bag**, `MPC_WINKEL` 'tas', de teller `K.tas`, prijzen `TAS.prijs`) tot `TAS.max` (7). Het symbool
+(`items/winkel/tas.png`, een buidel met een plusje) is tijdelijk. Een plek per ding: eerst de kalebassen
+(`hppotionCarry`), dan het gif (`gifCarry`), dan de spullen van Kivuli (`islotLijst`); `invGebruikt()` telt ze.
+Undo of verkopen van een tasplek kan alleen als die plek leeg is. `invVol()` is de enige check op ruimte: het oprapen van een kalebas, de winkel en de sandbox gebruiken
 hem allemaal. I of het tasje in de HUD (`#invknop`) opent hem (`invUIOpen`), het spel staat dan stil (`paused`), en
 Escape, I of Verder sluit hem. Klik op een vak voor de uitleg (`INV_DING`) en de knop: Drinken (`drinkHppotion(true)`,
 mag ook als het spel stilstaat) of Op speren smeren (`gifSmeer`). Het tasje krijgt een groene rand zolang de speren

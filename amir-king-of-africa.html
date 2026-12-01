@@ -4263,7 +4263,7 @@ const ATK_SP = nums(10).map(i => pick('aanval/speerstrike/attack_sp_' + i + '.pn
 // Alles wat je aan de hppotion wilt afstellen staat hier bij elkaar.
 const HPPOTION_SRC = 'items/potions/hppotion.png';   // 143 x 300, transparant
 const HPPOTION_H = 0.40;          // hoogte als deel van Amir's spritehoogte
-const HPPOTION_MAX = 5;           // zoveel plekken heeft de inventory (INV_MAX); een kalebas of een gif neemt er elk een (zie "inventory")
+const HPPOTION_MAX = 5;           // vroeger de maat van de inventory; nu is dat invMax() (TAS, zie "het gif")
 const HPPOTION_HEAL = 1;          // zoveel gezondheid geeft een slok terug
 const HPPOTION_HP_MAX = 3;        // volle gezondheid zonder Fourth Life; met is het levensStart()
 const HPPOTION_REACH = 0.14;      // extra oppakbereik naast Amir, als deel van zijn hoogte
@@ -40920,7 +40920,7 @@ const WKK = {
   cats: [ { k: 'spears', naam: 'Spears', stok: 'Sticks', stand: 'rek' }, { k: 'supplies', naam: 'Supplies', stand: 'plank' },
           { k: 'charms', naam: 'Charms', stand: 'plank' }, { k: 'team', naam: 'Team', stand: 'plank' } ],
   waar: { speer: 'spears', pathfinder: 'spears', piercer: 'spears', ardhireach: 'spears', hout: 'spears', klauw: 'spears', goud: 'spears', ardhi: 'spears',
-          kalebas: 'supplies', gif: 'supplies', slot: 'supplies', bones: 'supplies', fangs: 'supplies', ants: 'supplies', mirrors: 'supplies', klei: 'supplies',
+          kalebas: 'supplies', gif: 'supplies', slot: 'supplies', tas: 'supplies', bones: 'supplies', fangs: 'supplies', ants: 'supplies', mirrors: 'supplies', klei: 'supplies',
           leven: 'charms', amulet: 'charms', fc: 'charms', slam: 'charms',
           zilverhart: 'team', bennu: 'team', geef: 'team' },
   speerBeeld: { speer: null, pathfinder: 'design/speer/pathfinder/jav.png', piercer: 'design/speer/piercer/jav.png', ardhireach: 'design/speer/ardhi/jav.png' }
@@ -41754,7 +41754,7 @@ function winkelKruikVoor(groundY, scale, cx){
 
 // Het winkelscherm: E bij de toonbank opent het en het spel staat stil. Er liggen drie dingen: de kalebas, de speer en
 // het gif. Zonder goud (goudAan, zie "goud") is alles gratis; in een level met goud kost een kalebas GOUD.kalebas, een
-// speer GOUD.speer en het gif GOUD.gif. Een kalebas en een gif nemen elk een plek in de inventory (INV_MAX, zie
+// speer GOUD.speer en het gif GOUD.gif. Een kalebas en een gif nemen elk een plek in de inventory (invMax(), zie
 // "inventory"); de speer gaat op de rug en vult alleen aan wat je kwijt bent (hand plus rug, RUG_MAX), en geldt alleen
 // voor dit level, want elk level begint met een volle rug. Escape, E of Verder sluit het. Een gekochte speer heeft een
 // geel vaantje (SPEER_SOORTEN.geel).
@@ -41783,14 +41783,14 @@ function winkelVerkoopNiet(soort){
 function winkelTasToon(){
   const lijst = invLijst(), vak = document.getElementById('wkvakken');
   vak.innerHTML = '';
-  for (let i = 0; i < INV_MAX; i++){
+  for (let i = 0; i < invMax(); i++){
     const soort = lijst[i], d = document.createElement('div');
     d.className = 'invvak' + (soort ? '' : ' leeg');
     d.title = soort ? INV_DING[soort].naam : 'Leeg';
     if (soort) d.innerHTML = INV_DING[soort].img();
     vak.appendChild(d);
   }
-  document.getElementById('wkaantal').textContent = lijst.length + ' van ' + INV_MAX + ' plekken vol'
+  document.getElementById('wkaantal').textContent = lijst.length + ' van ' + invMax() + ' plekken vol'
     + (goudAan() ? ', ' + goud + ' goud' : '');
   const hand = spear || spearFound || rugTrekT > 0;
   let rug = (hand ? 'Speer in je hand' : 'Geen speer in je hand')
@@ -41818,7 +41818,7 @@ function winkelUIToon(){
   document.getElementById('wkspeerprijs').textContent = winkelPrijs(GOUD.speer);
   document.getElementById('wkgifprijs').textContent = winkelPrijs(GOUD.gif);
   document.getElementById('wkuitleg').textContent = g
-    ? 'Je hebt ' + goud + ' goud. Je inventory heeft ' + INV_MAX + ' plekken. Dubbelklik of Kopen koopt.'
+    ? 'Je hebt ' + goud + ' goud. Je inventory heeft ' + invMax() + ' plekken. Dubbelklik of Kopen koopt.'
     : 'Klik op iets voor wat het is; dubbelklik of Kopen koopt het.';
   document.getElementById('wkkalebas').classList.toggle('duur', invVol() || (g && goud < GOUD.kalebas));
   document.getElementById('wkspeer').classList.toggle('duur', !!winkelSpeerNiet() || (g && goud < GOUD.speer));
@@ -41842,7 +41842,7 @@ function winkelSchud(id, tekst){
 }
 // tas vol bij kopen: met goud lichten de verkoopknoppen even op, als uitweg
 function winkelVolTekst(){
-  if (!goudAan()) return INV_VOL_TEKST;
+  if (!goudAan()) return invVolTekst();
   for (const k of document.querySelectorAll('#winkelui .wkkol .wkverkoop:not(.duur)')){
     k.classList.remove('licht'); void k.offsetWidth; k.classList.add('licht');
   }
@@ -41922,7 +41922,7 @@ function winkelBetaal(knopId, prijs, reden){
   if (goudAan()){ goud -= prijs; goudHud('pulse'); }
   return true;
 }
-const INV_VOL_TEKST = 'Je inventory is vol (' + HPPOTION_MAX + ' plekken). Meer past er niet.';
+function invVolTekst(){ return 'Je inventory is vol (' + invMax() + ' plekken). Meer past er niet.'; }
 const wkKoop = {};                                  // de aankopen in de winkel buiten Co-op (een klik kiest, zie wkInfoToon)
 wkKoop.kalebas = () => {
   if (!winkelBetaal('wkkalebas', GOUD.kalebas, invVol() ? winkelVolTekst() : null)) return;
@@ -41984,7 +41984,7 @@ for (const soort of ['kalebas', 'speer', 'gif']) document.getElementById('wkv' +
 document.getElementById('wkterug').onclick = winkelTerugkoop;
 
 // ---- het gif: in de winkel te koop, uit de inventory op de speren smeren, en een vijand die langzaam leegloopt ----
-// GOUD.gif kost het in de winkel; het neemt een plek in de inventory (INV_MAX). Smeer je het op je speren (inventory,
+// GOUD.gif kost het in de winkel; het neemt een plek in de inventory (invMax()). Smeer je het op je speren (inventory,
 // Op speren smeren), dan zijn al je speren samen goed voor GIF.hits treffers: elke treffer van een speer op een mens
 // (GIF_SOORTEN, niet het mes) vergiftigt die vijand. Een treffer op het schild van de schildbandiet telt niet, en een
 // treffer die hem meteen doodt of op een vijand die al vergiftigd is ook niet: dan loopt zijn klok gewoon door.
@@ -41997,7 +41997,10 @@ document.getElementById('wkterug').onclick = winkelTerugkoop;
 // getekend wordt (gifPuntTeken), minder groen naarmate de treffers opraken. In de sandbox onder Speerworp, Gif.
 const GIF = { hits: 10, tik: 3, baas: 0.5, zie: 1.1,   // zie: hoe duidelijk de waas en belletjes om een vergiftigde vijand (1,1 = 10% meer dan eerst)
   spat: { rood: 5, groen: 4, tikRood: 3, tikGroen: 5 } };   // zoveel druppels per treffer en per tik
-const INV_MAX = HPPOTION_MAX;                      // de inventory: zoveel plekken, een kalebas of een gif per plek
+// de tas (de inventory): standaard TAS.start plekken, in de winkel van Co-op en het Duel per stuk een plek erbij tot TAS.max
+// (MPC_WINKEL 'tas', de koopteller K.tas). Een kalebas, een gif en een ding van Kivuli nemen elk een plek (invGebruikt)
+const TAS = { start: 2, max: 7, prijs: [5, 10, 20, 40, 55] };
+function invMax(){ const K = mpKoop(); return Math.min(TAS.max, TAS.start + (K && K.tas || 0)); }
 let gifCarry = 0;                                  // zoveel gif in de inventory
 let gifHits = 0;                                   // zoveel vergiftigde treffers hebben je speren nog
 let gifTikNu = false;                              // true tijdens een tik: de hit-functies slaan sluipaanval, crit en afketsen over
@@ -42016,7 +42019,8 @@ const gifPlas = [], gifDamp = [];                      // op de grond: de plasje
 // Co-op, bij de host: tijdens een treffer van een gast (mpcTrefferVanGast) zijn gif, niet dat van de host: {p, aan}.
 // Het verbruik gaat als 'gifOp' terug naar die gast, die zijn eigen speren telt
 let gifGast = null;
-function invVol(){ return hppotionCarry + gifCarry >= INV_MAX; }
+function invGebruikt(){ return hppotionCarry + gifCarry + islotLijst().length; }
+function invVol(){ return invGebruikt() >= invMax(); }
 // welke soorten het gif vatten, en hoe een tik bij die soort aankomt (zijn eigen hit-functie)
 const GIF_SOORTEN = {
   bandiet:   s => hitBandiet(s),
@@ -42976,7 +42980,7 @@ function invUIToon(){
   const lijst = invLijst(), vak = document.getElementById('invvakken');
   if (invKeus >= lijst.length) invKeus = -1;
   vak.innerHTML = '';
-  for (let i = 0; i < Math.max(INV_MAX, lijst.length); i++){
+  for (let i = 0; i < Math.max(invMax(), lijst.length); i++){
     const soort = lijst[i], b = document.createElement('button');
     b.className = 'invvak' + (soort ? '' : ' leeg') + (i === invKeus ? ' kies' : '');
     b.title = soort ? INV_DING[soort].naam : 'Leeg';
@@ -43225,7 +43229,7 @@ function goudVerder(){ if (goudWinst){ goudBank = goudWinst.goud; kalebasBank = 
 function goudReset(){
   goudVliegWeg();
   goudWinst = null;
-  if (goudAan()){ gifCarry = Math.min(INV_MAX, gifBank); gifHits = gifHitsBank; hppotionCarry = Math.min(INV_MAX - gifCarry, kalebasBank); goud = goudBank; hppotionHud(); }
+  if (goudAan()){ gifCarry = Math.min(invMax(), gifBank); gifHits = gifHitsBank; hppotionCarry = Math.min(invMax() - gifCarry, kalebasBank); goud = goudBank; hppotionHud(); }
   invHud();
   munt = null;
   const m = level && level.munt;
@@ -48219,7 +48223,7 @@ function restart(){
 // ============================================================================
 //  hppotion: de drinkkalebas die gezondheid teruggeeft
 //  Ligt op de grond (of op een terras), zweeft zachtjes op en neer en glinstert
-//  af en toe. Loop ertegenaan en Amir pakt hem op, tot HPPOTION_MAX stuks.
+//  af en toe. Loop ertegenaan en Amir pakt hem op, tot de tas vol is (invVol).
 //  Met Q (of de aanraakknop) drinkt hij er een: HPPOTION_HEAL gezondheid terug.
 //  Alles wat je eraan wilt afstellen staat bovenin bij de HPPOTION_-instellingen.
 // ============================================================================
@@ -79402,7 +79406,7 @@ for (const b of document.querySelectorAll('[data-rug]')) b.onclick = e => {
 };
 // ---- het gif: in de inventory, op de speren, en de winkel openen (zie "het gif") ----
 document.getElementById('sbgifinv').onclick = () => {
-  if (invVol()) flashHint('Je inventory is vol (' + INV_MAX + ' plekken)');
+  if (invVol()) flashHint('Je inventory is vol (' + invMax() + ' plekken)');
   else { gifCarry++; invHud(); flashHint('Gif in je inventory: druk op I'); }
   cv.focus();
 };
@@ -81787,7 +81791,7 @@ const pvpGkGolven = [];                              // het Duel: de golven van 
 function duelWinkelNieuw(){
   const D = pvp.regels.duel;
   pvp.levens = D.levens;                             // Extra life telt pas weer na een nieuwe aankoop
-  pvp.dw = D.winkel ? { goud: Math.max(0, Math.min(300, D.goud0 || 0)), koop: { slot: false, slam: false, leven: 0, amulet: 0 },
+  pvp.dw = D.winkel ? { goud: Math.max(0, Math.min(300, D.goud0 || 0)), koop: { slot: false, slam: false, leven: 0, amulet: 0, tas: 0 },
                         inWinkel: false, wkKlaar: {}, mijnKlaar: false, vertrek: null, straks: false, vers: true } : null;
 }
 // naar de winkel zodra het kan (na het laden, niet in een pauze); erbij: goud erbij (de winkel tussen de rondes)
@@ -82244,6 +82248,8 @@ const MPC_ZEG = {
 const MPC_WINKEL = [
   { k: 'kalebas', cat: 'voorraad',  naam: 'Gourd',                    prijs: 5,  uitleg: 'One life back, until your lives are full', duel: true,
     uitlegDuel: 'Goes in your bag. Press Q in a fight for one life back' },   // duel: ook in de winkel van het Duel (zie duelWinkelIn)
+  { k: 'tas', cat: 'voorraad',     naam: 'Bigger bag',               prijs: TAS.prijs, duel: true,
+    uitleg: 'One more slot in your bag, for gourds, poison and the wares of Kivuli. You start with ' + TAS.start + ', up to ' + TAS.max },   // TAS, invMax
   { k: 'speer', cat: 'wapen',    naam: 'New spear',                prijs: 10, uitleg: 'Until your hand and back are full', speer: true },
   { k: 'gif', cat: 'voorraad',      naam: 'Poison',                   prijs: 25, uitleg: 'One per spear slot. Press I to smear it on', speer: true,
     sfeer: 'Never let your spouse lick this spear.', bron: 'Old Nduta, keeper of spears' },
@@ -83084,7 +83090,7 @@ function mpCoopNieuw(){
            zak: [], goud: 0, reeks: { n: 0, t: -99 }, eind: null,
            doodT: {}, reviveTon: {}, symbolen: [], reviveRust: {}, symId: 0,   // per slot: sinds wanneer dood, zijn revive-ton, zijn symbool
            leegQ: {}, losWeg: new Set(), losVorig: {}, gezien: new Map(), sleutelT: 0, zendT: 0,
-           koop: { fc: false, kracht: false, rond: false, slot: false, hout: false, slam: false, leven: 0, amulet: mpcBeginAmulet() },   // wat ik in de winkel kocht (ieder het zijne)
+           koop: { fc: false, kracht: false, rond: false, slot: false, hout: false, slam: false, leven: 0, amulet: mpcBeginAmulet(), tas: 0 },   // wat ik in de winkel kocht (ieder het zijne)
            wkKlaar: {}, mijnKlaar: false };   // Ready in de winkel per slot: de host telt iedereen, ieder weet wie al klaar is
 }
 // wat er in een ronde komt: willekeurig uit de soorten die aan staan, bij Both de helft van de keren de moeilijke
@@ -84490,10 +84496,12 @@ function mpcWinkelNiet(q, vast){
   let r = null;
   if (!mpcWinkelVoorMij(q)) r = 'Not for your weapon.';
   else if (mpcWinkelHeb(q)) r = q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach' ? 'All your spear slots already hold a special spear.'
+                             : q.k === 'tas' ? 'Your bag is as big as it gets (' + TAS.max + ' slots).'
                              : Array.isArray(q.prijs) ? 'Sold out: you bought all three.' : 'You already have this.';
   else if (q.eis && !K[q.eis]) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.eis).naam + ' first.';
   else if (q.sluit && [].concat(q.sluit).some(k => K[k])) r = 'You chose ' + MPC_WINKEL.find(w => w.k === [].concat(q.sluit).find(k => K[k])).naam + '.';   // een keuze: het een of het ander (of een lijst)
   else if (q.kivuli && islotKivKoop) r = 'Kivuli sells you only one thing.';   // ISLOT
+  else if (q.kivuli && invVol()) r = 'Your bag is full.';
   else if (q.k === 'kalebas' && (pvp.dw || vast != null) && invVol()) r = 'Your bag is full.';   // het Duel (en terugkopen): de kalebas gaat in je tas
   else if (q.k === 'kalebas' && !pvp.dw && vast == null && lives >= levensStart()) r = 'Your lives are full.';
   else if ((q.k === 'zilverhart' || q.k === 'bennu') && !mpcZhZien()) r = 'Only with a teammate.';
@@ -84523,6 +84531,7 @@ function mpcWinkelKoop(q, aan, vast){
   else if (q.k === 'zilverhart'){ K.zilverhart = (K.zilverhart || 0) + 1; zhCarry++; zhLaad(); tekst = pvp.solo ? 'Silver Pride in your bag. If you fall, it brings you back.' : 'Silver Pride in your bag. Press G when a teammate is down. If you fall, it brings you back.'; }
   else if (q.k === 'bennu'){ K.bennu = (K.bennu || 0) + 1; bnCarry++; bnLaad(); tekst = pvp.solo ? 'Feathers of the Bennu in your bag. If you fall, they bring you back.' : 'Feathers of the Bennu in your bag. Press G when a teammate is down. If you fall, they bring you back.'; }
   else if (q.k === 'leven'){ K.leven++; pvp.levens++; lives++; drawLives(); }
+  else if (q.k === 'tas'){ K.tas = (K.tas || 0) + 1; invHud(); tekst = 'Bought: ' + q.naam + '. Your bag now has ' + invMax() + ' slots.'; }
   else if (q.k === 'amulet'){ K.amulet++; tekst = 'Bought: ' + q.naam + '. ' + Math.round(grisGrisKans() * 100) + '% chance a hit costs you no life.'; }
   else if (q.k === 'pathfinder'){   // een Pathfinder erbij: hij komt op een gewone speer die je draagt (pfStap)
     K.pathfinder = pfAantal() + 1; pfLaad(); pfStap(0); speerSorteer();   // het spel staat stil: meteen de beste in de hand
@@ -84564,6 +84573,7 @@ function mpcUndoKan(){
   if (k === 'zilverhart') return zhCarry === na.zh && zhCarry > 0;
   if (k === 'bennu') return bnCarry === na.bn && bnCarry > 0;
   if (k === 'slot') return RUG_MAX === na.rugMax;
+  if (k === 'tas') return invGebruikt() < invMax();   // de plek die erbij kwam moet nog leeg zijn
   if (k === 'pathfinder') return pfAantal() === na.pf && (speerBlauw === 'pathfinder' || rugSperen.some(r => r.blauw === 'pathfinder'));
   if (k === 'piercer') return spAantal() === na.sp && (speerBlauw === 'piercer' || rugSperen.some(r => r.blauw === 'piercer'));
   if (k === 'ardhireach') return ardhiAantal() === na.ar && (speerBlauw === 'ardhi' || rugSperen.some(r => r.blauw === 'ardhi')) && !((mpKoop().ardhiroots || mpKoop().ardhibloom) && ardhiAantal() === 1);
@@ -84575,6 +84585,7 @@ function mpcAfgeef(q, gewoon){
   const K = mpcWs().koop, k = q.k;
   if (k === 'leven'){ K.leven--; pvp.levens--; lives--; drawLives(); }
   else if (k === 'amulet') K.amulet--;
+  else if (k === 'tas'){ K.tas = Math.max(0, (K.tas || 0) - 1); invHud(); }
   else if (k === 'speer'){
     const g = gewoon ? rugSperen.findIndex(r => !r.blauw) : -1;   // verkopen: een gewone speer van je rug
     if (g >= 0) rugSperen.splice(g, 1); else if (rugSperen.length) rugSperen.pop(); else { spear = false; spearFound = false; speerBlauw = false; }
@@ -84657,6 +84668,7 @@ function mpcVerkoopNiet(q){
   if (q.k === 'speer' && !rugSperen.some(r => !r.blauw)) return 'Only a plain spear on your back can be sold.';
   if (q.k === 'leven' && lives <= 1) return 'You need that life.';
   if (q.k === 'slot' && rugSperen.length >= RUG_MAX) return 'Sell the spear in that slot first.';
+  if (q.k === 'tas' && invGebruikt() >= invMax()) return 'Empty a slot in your bag first.';
   const op = MPC_WINKEL.find(w => w.eis === q.k && mpcVerkoopHeb(w));   // wat erop bouwt (de upgrades), bij de laatste die je hebt
   if (op && n <= 1) return 'Sell ' + op.naam + ' first.';
   if ((q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach') && !mpcSpeerVan(q.k)) return 'That spear is not with you.';
@@ -84858,7 +84870,7 @@ function mpcInfoToon(){
   koop.onclick = () => mpcWinkelKoop(q, k.aan);
 }
 // het plaatje van een artikel: de speren, de kalebas en Silver Pride uit hun eigen map, de rest uit items/winkel/ (Grok, in de stijl van de winkelspullen; de stokken zijn de echte stokken uit het spel)
-const MPC_IKOON_IMG = { fc: 1, kracht: 1, rond: 1, slot: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, ardhi: 1, ardhiroots: 1, ardhibloom: 1 };
+const MPC_IKOON_IMG = { tas: 1, fc: 1, kracht: 1, rond: 1, slot: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, ardhi: 1, ardhiroots: 1, ardhibloom: 1 };
 // Give 5 gold: de kleuren van een outfit als stipjes achter zijn naam. Mkuki uit zijn zones (broek, schort, riem), Outfit 1
 // is de skin zelf; de stoktribe: broek en leeuwenvacht
 const MPC_SET_KLEUR = { mk1: ['#3c3839', '#bb8e63', '#88231f'],
@@ -84912,6 +84924,7 @@ function mpcDraagToon(){
   if (bnCarry) tas.push('Feathers of the Bennu');
   if (gifHits > 0) tas.push('poison on your spears');
   if (tas.length) h += '<small>In your bag: ' + tas.join(', ') + '</small>';
+  h += '<small>Bag: ' + invGebruikt() + ' of ' + invMax() + ' slots used</small>';   // TAS: Bigger bag in Supplies
   el.innerHTML = h;
 }
 // het winkelscherm in Co-op: de tabs, de kaarten van die tab (het nieuwe artikel groot bovenaan), je goud, Undo en Ready
