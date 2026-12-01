@@ -2114,6 +2114,7 @@
         <button id="sbreivrij">AI uit</button>
         <button id="sbreivloei" class="on" title="Reinier 1: all frames in his attacks, a short blend between clips and turns, and breathing while he stands still. Off shows the old look, to compare">Smooth: on</button>
         <button id="sbreigok" class="on" title="Reinier 1: every hit that lands counts. A first hit makes him stagger, and he hits back after a fast, medium or slow pause (a marble bag): hit once and roll away, or gamble on a second hit. Off is the old version, where he was briefly untouchable after a hit">Gamble: on</button>
+        <button id="sbreirug" class="on" title="Reinier 1: his back is weak. A spear in his back (thrust or throw) does double damage; with the sticks, two quick hits in his back make him stagger. Roll through his chop or sweep and he loses you for a moment, so you can get behind him. Off is the old version">Back: on</button>
         <span class="hint">de bijlveteraan (elite): rent op je af, remt en heft de bijl. Dan de uitvalskap (rollen, daarna zit de bijl vast), de schijnkap (niet te vroeg wegrollen) of de draaizwaai met zijn rug naar je toe (springen). Na de kap en de zwaai even open: dubbele schade</span>
       </div>
       <div class="row">
@@ -56486,6 +56487,11 @@ const REI = {
   // zoveel s kapt hij terug (snel, midden of traag). Een keer raken en wegrollen is veilig, twee keer is een gok.
   // De sandboxknop Gamble zet het uit om te vergelijken.
   gok: { aan: true, inv: 0.1, na: { snel: 0.12, midden: 0.3, traag: 0.75 }, af: 1.6 },   // af: verder weg dan aanvalAf maal dit, dan kapt hij niet in het niets
+  // zijn rug (Tom, 30-11-2026): de speer (steek of worp) in zijn rug telt dubbel; met de stokken tellen twee snelle
+  // klappen allebei en bij de tweede (binnen stokTussen s) wankelt hij. Een getimede rol door zijn kap of zwaai (je rolt
+  // terwijl hij raakt) laat hem je even kwijt zijn: zo lang (kwijt) duurt het achterTijdKwijt s voor hij omdraait in
+  // plaats van achterTijd. De sandboxknop Back zet het uit om te vergelijken.
+  rug: { aan: true, speer: 2, stokTussen: 1.0, kwijt: { kap: 2.4, zwaai: 1.4 }, achterTijdKwijt: 1.0 },   // kwijt vanaf zijn klap; na de kap trekt hij eerst nog zo'n 1,3 s zijn bijl los
   doodLig: 6, doodVaag: 1.2,       // zo lang blijft hij liggen, dan vaagt hij weg
   vol: { zwaai: 0.8, raak: 0.95, grond: 1, kreun: 0.9, grom: 0.95, pijn: 0.85, dood: 0.95, ruk: 0.45, los: 0.8 },
   hoop: { x: -346, breed: 200, zak: 3, blijf: 4, vaag: 1 },   // de bijl zit echt in de grond: een hoop omgewoelde aarde over het blad (spritepixels)
@@ -56636,6 +56642,7 @@ function reiKapRaak(s){
   const blad = s.x - s.face * D.uitBlade * g, bij = s.x - s.face * ((D.body[0] + D.uitDisp) * g - 10 * P);
   const lo = Math.min(blad - 30 * P, bij), hi = Math.max(blad + 30 * P, bij);
   reiInslagFx(s, blad);
+  if (REI.rug.aan && rol && px > lo - 40 * P && px < hi + 40 * P) s.kwijt = REI.rug.kwijt.kap;   // je rolt door zijn kap: hij is je even kwijt
   if (px > lo && px < hi && reiAmirHoog(s) < REI.kapHoog * P){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px, REI.kapSchade); if (invuln > v0) reiZeg('raak'); }
 }
 function reiZwaaiRaak(s){
@@ -56644,6 +56651,7 @@ function reiZwaaiRaak(s){
   const lo = Math.min(blad, bij) - 20 * P, hi = Math.max(blad, bij) + 20 * P;
   s.zwaaiFx = 0.22; s.zwaaiX = [bij, blad]; shake = Math.max(shake, 0.14);
   for (let i = 0; i < 7; i++) stofWolk(bij + (blad - bij) * Math.random(), 4, s.base || 0, -s.face * (80 + Math.random() * 160), 20 + Math.random() * 16, 0.6, 0.55);
+  if (REI.rug.aan && rol && px > lo - 40 * P && px < hi + 40 * P) s.kwijt = REI.rug.kwijt.zwaai;   // je rolt door zijn zwaai: hij is je even kwijt
   if (px > lo && px < hi && reiAmirHoog(s) < REI.zwaaiHoog * P){ tlogHint('reinieren'); const v0 = invuln; hurtPlayer(s.x < px); if (invuln > v0) reiZeg('raak'); }
 }
 // de bijl slaat in de grond: een zware klap, een stofwolk die opspat en blijft hangen, gruis en kluiten
@@ -56762,6 +56770,8 @@ function updateReinier(s, dt, plats, cliff){
   }
   const D = REI_DATA; if (!D) return;
   s.t += dt; s.wankelKoel = Math.max(0, s.wankelKoel - dt);
+  if (s.rugStok > 0) s.rugStok = Math.max(0, s.rugStok - dt);
+  if (s.kwijt > 0) s.kwijt = Math.max(0, s.kwijt - dt);
   s.idleT = reiIdle(s) ? (s.idleT || 0) + dt : 0;             // de idle begint bij beeld 0 (uitR) als hij in de klaarstand komt
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);
   const P = reiP(), px = playerX(), dx = px - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
@@ -56770,7 +56780,7 @@ function updateReinier(s, dt, plats, cliff){
   let draaibaar = s.st === 'klaar' || s.st === 'rem';
   if (s.st === 'aanval'){ const c = s.seq[s.si]; draaibaar = (c[0] === 'uit' && c[1] <= 10) || (c[0] === 'draai' && c[1] <= 19); }
   if (draaibaar && naarJe !== s.face && gap < REI.achterAf * P){
-    s.achter += dt; if (s.achter > REI.achterTijd){ s.face = naarJe; s.achter = 0; reiStart(s, 'snel'); return; }
+    s.achter += dt; if (s.achter > (s.kwijt > 0 ? REI.rug.achterTijdKwijt : REI.achterTijd)){ s.face = naarJe; s.achter = 0; reiStart(s, 'snel'); return; }
   } else s.achter = 0;
   if (s.st === 'rust'){
     if (gap < REI.zicht * P){ s.st = gap < REI.loopAf * P ? 'loop' : 'ren'; s.t = 0; }
@@ -56832,25 +56842,36 @@ function updateReinieren(dt, plats, cliff){
     if (reinieren[i].st === 'weg') reinieren.splice(i, 1);
   }
 }
-function hitReinier(s){
+// soort: 'steek' (speer), 'stok', 'worp' of 'zwaai' (de lage zwaai)
+function hitReinier(s, soort){
   if (s.v2) return hitReinier2(s);                       // de 3/4-Reinier (rei2)
   if (s.st === 'dood' || s.st === 'weg' || s.inv > 0) return false;
   const open = reiOpen(s);
   hits++; hitsEl.textContent = hits;
-  const dubbel = open && !s.strafGehad;                    // alleen de eerste klap in een strafvenster telt dubbel
+  let dubbel = open && !s.strafGehad;                      // alleen de eerste klap in een strafvenster telt dubbel
   if (open) s.strafGehad = true;
-  s.hp -= dubbel ? REI.strafSchade : 1;
+  let schade = dubbel ? REI.strafSchade : 1, rugWankel = false;
+  const inRug = REI.rug.aan && (playerX() > s.x ? 1 : -1) !== s.face;
+  if (inRug){                                              // in zijn rug
+    if (soort === 'steek' || soort === 'worp'){ schade = Math.max(schade, REI.rug.speer); dubbel = true; }
+    else if (soort === 'stok'){ if (s.rugStok > 0){ rugWankel = true; s.rugStok = 0; } else s.rugStok = REI.rug.stokTussen; }
+  }
+  s.hp -= schade;
   if (s.hp > 0 && critPak()) s.hp--;
   s.flash = 0.25; s.inv = REI.gok.aan ? REI.gok.inv : 0.42;
-  reiBloed(s, dubbel);
-  hitstop = Math.max(hitstop, 0.06); shake = Math.max(shake, 0.12);
-  if (dubbel) critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
+  reiBloed(s, dubbel || rugWankel);
+  hitstop = Math.max(hitstop, rugWankel ? 0.09 : 0.06); shake = Math.max(shake, rugWankel ? 0.2 : 0.12);
+  if (dubbel || rugWankel) critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
   if (s.hp <= 0){ s.st = 'dood'; s.dood = 0; s.flash = 0.15; reiZeg('dood'); reiBloed(s, true); vijandDood(false, s); return true; }
   reiZeg('pijn');
+  if (rugWankel && (s.st === 'klaar' || s.st === 'ren' || s.st === 'loop' || s.st === 'rust' || s.st === 'rem' || s.st === 'wankel')){
+    s.st = 'wankel'; s.t = 0; s.gok = REI.gok.aan ? REI.gok.na.traag : null;   // twee stokklappen in zijn rug: hij wankelt, en zijn antwoord is traag
+    s.wankelKoel = REI.wankelKoel; return true;
+  }
   if (s.st === 'rem'){ reiStart(s, 'snel'); return true; }   // geraakt in zijn tell: hij kapt meteen
   if (REI.gok.aan && (s.st === 'klaar' || s.st === 'ren' || s.st === 'loop' || s.st === 'rust')){
     if (s.gok != null) return true;                                          // zijn antwoord komt al: een tweede klap telt, maar stelt het niet uit
-    s.st = 'wankel'; s.t = 0; s.face = playerX() > s.x ? 1 : -1;            // de gok: hij wankelt en kapt terug na snel, midden of traag
+    s.st = 'wankel'; s.t = 0; if (!inRug) s.face = playerX() > s.x ? 1 : -1;   // de gok: hij wankelt en kapt terug na snel, midden of traag (in zijn rug draait hij pas om als hij terugkapt)
     s.gok = REI.gok.na[reiTrek(s, 'gokZak', () => ['snel', 'midden', 'traag'])];
     return true;
   }
@@ -65700,16 +65721,16 @@ function loop(now){
         vijandHpBalk(lx, nbox.t, s, scale);
         if (v2) rei2MoeTeken(lx, nbox.t, s, scale);   // moe: TIRED boven de balk en het herstelbalkje eronder
         if (showBoxes){ ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.strokeStyle = (v2 ? REI2_DATA && rei2Open(s) : reiOpen(s)) ? '#ffd25a' : '#c9a06b'; ctx.strokeRect(nbox.l, nbox.t, nbox.r - nbox.l, nbox.b - nbox.t); ctx.restore(); }
-        if (s.inv > 0){ if (dubbelVliegt() && javRaakt(nbox, s)){ javHitEnemy(); hitReinier(s); } continue; }
+        if (s.inv > 0){ if (dubbelVliegt() && javRaakt(nbox, s)){ javHitEnemy(); hitReinier(s, 'worp'); } continue; }
         if (attacking && !swingUsed && steekLive() && steekRaakt('reinier')){
           const dxv = steekDX() * scale, tipX = pcx + (facing === 1 ? -dxv : dxv), tipY = y + steekY() * scale, reach = steekR() * scale;
           const sch = nbox.schacht || (atkStok && STOK.heel && steekVoor(tipX, pcx, nbox)), lo = sch ? Math.min(tipX, pcx) : tipX, hi = sch ? Math.max(tipX, pcx) : tipX;
           if (hi + reach > nbox.l && lo - reach < nbox.r && steekOverY(tipY, reach, nbox)){
-            if (atkMes){ swingUsed = true; s.flash = Math.max(s.flash || 0, 0.2); continue; } if (slagEen(s)) stokRaakKlap(hitReinier(s)); continue;
+            if (atkMes){ swingUsed = true; s.flash = Math.max(s.flash || 0, 0.2); continue; } if (slagEen(s)) stokRaakKlap(hitReinier(s, atkStok ? 'stok' : 'steek')); continue;
           }
         }
-        if (javRaakt(nbox, s)){ javHitEnemy(); hitReinier(s); continue; }
-        if (s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'reinier'), nbox)){ s.sweptId = sweepId; hitReinier(s); }
+        if (javRaakt(nbox, s)){ javHitEnemy(); hitReinier(s, 'worp'); continue; }
+        if (s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'reinier'), nbox)){ s.sweptId = sweepId; hitReinier(s, 'zwaai'); }
       }
     }
 
@@ -75371,6 +75392,8 @@ let sbReiVrij = false;
 const sbReiVrijBtn = document.getElementById('sbreivrij');
 function sbReiLabel(){ sbReiVrijBtn.textContent = sbReiVrij ? 'AI aan' : 'AI uit'; sbReiVrijBtn.classList.toggle('on', sbReiVrij); }
 sbReiVrijBtn.onclick = () => { sbReiVrij = !sbReiVrij; for (const s of reinieren) s.vrij = sbReiVrij; sbReiLabel(); cv.focus(); };
+const sbReiRugBtn = document.getElementById('sbreirug');   // zijn rug aan of uit (REI.rug.aan): de speer dubbel, twee stokklappen laten hem wankelen, de getimede rol
+sbReiRugBtn.onclick = () => { REI.rug.aan = !REI.rug.aan; sbReiRugBtn.textContent = 'Back: ' + (REI.rug.aan ? 'on' : 'off'); sbReiRugBtn.classList.toggle('on', REI.rug.aan); cv.focus(); };
 const sbReiGokBtn = document.getElementById('sbreigok');   // de gok aan of uit (REI.gok.aan): uit is de oude onkwetsbaarheid van 0,42 s en het oude antwoord
 sbReiGokBtn.onclick = () => { REI.gok.aan = !REI.gok.aan; sbReiGokBtn.textContent = 'Gamble: ' + (REI.gok.aan ? 'on' : 'off'); sbReiGokBtn.classList.toggle('on', REI.gok.aan); cv.focus(); };
 const sbReiVloeiBtn = document.getElementById('sbreivloei');   // vloeiend aan of uit (REI.vloeiend), om het oude en het nieuwe te vergelijken

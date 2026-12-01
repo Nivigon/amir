@@ -156,9 +156,22 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
    `aanvalAf` maal `gok.af`, dan kapt hij niet in het niets maar gaat hij je achterna. De oude `wankelKoel` geldt alleen
    met Gamble uit. Per speler komt met Co-op (Reinier zit nog niet in Multiplayer).
 2. **Zijn rug.** Solo: een getimede rol langs hem heen en dan zijn rug; de speer telt daar dubbel, met de stokken
-   wankelt hij bij de tweede klap. Een speer in zijn rug maakt hem 3 s razend: wie dan dichtbij komt krijgt de rondslag
-   (wegrollen of springen helpt). Daarna trekt E de speer eruit: 2 schade, een flinke bloedspat en 4 s trager.
-3. **De speer in zijn lijf.** Een geworpen speer blijft steken (de tekening van `BAV_VALSPEER`). Van voren en niemand
+   wankelt hij bij de tweede klap.
+   **Gebouwd** (`REI.rug`, sandboxknop **Back**, `hitReinier(s, soort)` met soort `steek`, `stok`, `worp` of `zwaai`):
+   in zijn rug (Amir aan de kant waar hij niet naar kijkt) telt een steek of worp `rug.speer` (2), met de crit-flits; het
+   strafvenster telt niet nog eens bovenop. Met de stokken telt elke klap 1, en een tweede klap in zijn rug binnen
+   `rug.stokTussen` (1 s) laat hem wankelen met een traag antwoord (`gok.na.traag`). Een eerste klap in zijn rug draait
+   hem niet meteen om: dat doet hij pas als hij terugkapt, zodat de tweede klap ook in zijn rug valt. In een aanval
+   (de bijl vast) wankelt hij er niet van, de klappen tellen wel. Rol je door zijn kap of zwaai terwijl die raakt (binnen
+   het bereik plus een marge), dan is hij je kwijt (`s.kwijt`, `rug.kwijt` 2,4 s na de kap, want hij trekt eerst nog
+   zijn bijl los, en 1,4 s na de zwaai): zo lang draait hij pas om na `achterTijdKwijt` (1 s) achter hem in plaats van
+   `achterTijd` (0,3 s). Daarna haalt hij snel uit zoals altijd.
+   Verschoven naar stap 3, omdat het de speer die blijft steken nodig heeft: een speer in zijn rug maakt hem 3 s razend
+   (wie dan dichtbij komt krijgt de rondslag; wegrollen of springen helpt), daarna trekt E de speer eruit: 2 schade, een
+   flinke bloedspat en 4 s trager.
+3. **De speer in zijn lijf.** Een geworpen speer blijft steken (de tekening van `BAV_VALSPEER`; die is per beeld van de
+   baviaan ingemeten, voor Reinier moet het per set of met een vast punt op het lijf). Ook de speer in zijn rug uit stap 2
+   (3 s razend, E trekken). Van voren en niemand
    dichtbij: hij rukt hem eruit en gooit hem voor zich neer (eigen animatie, later); wel iemand dichtbij: gewone schade,
    de speer valt neer met wat bloed. Zolang hij erin zit: bloedspoor, trager, dreigend kijken en de roep
    "COME THEN! I'VE SEEN A THOUSAND BATTLES!". Trager stapelt niet, een tweede speer zet de klok terug.
@@ -173,6 +186,9 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
 
 Wacht op art en audio: de volle draai, de grotere bijl, de ruk van voren, en een eigen stem (een veteraan met een zwaar
 Sahel-accent, in Voice Design). Tot die er is staan de roep en de kreet als tekst in beeld met zijn pijnkreun.
+
+Hoe we verder werken: elke volgende stap in een eigen chat (regel 10), die leest dit plan, bouwt een stap met een
+sandboxknop om te vergelijken, en zet hier bij die stap **Gebouwd** met de getallen en namen.
 
 ## Nog niet
 
