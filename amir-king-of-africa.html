@@ -39477,7 +39477,17 @@ const DUKA = {
   // gesnapt achter de toonbank (zie "het geheim"): de wereld bevriest, hij draait zich om, lacht breeduit, klapt een keer,
   // een magisch stofwolkje, en Amir valt aan de voorkant van de toonbank uit de lucht
   regie: { weg: 0.3, val: 0.75, voor: 90 },   // weg: zo lang is Amir onzichtbaar na de klap; val: de hoogte (Amir) waaruit hij valt
-  geluid: { lach: 'sounds/duka/lach.mp3', klap: 'sounds/duka/klap.mp3', gaap: 'sounds/duka/gaap.mp3', vol: 0.9 },
+  // zijn stem (ElevenLabs, stem "Duka", Hausa-accent): per moment een of meer versies, getrokken uit een knikkerzak.
+  // lach: "HA! Behind MY countah?" bij het betrappen; groet: als je de winkel opent; dag: als je hem sluit; neurie: af en toe
+  // in zijn rust; wie: na Kivuli ("Who was DAT? ... Friend? ... gold teeth", beide wolkjes in een); wat: na een koop bij Kivuli
+  geluid: {
+    lach: ['sounds/duka/lach1.mp3', 'sounds/duka/lach2.mp3'], klap: ['sounds/duka/klap.mp3'], gaap: ['sounds/duka/gaap.mp3'],
+    groet: ['sounds/duka/groet1.mp3', 'sounds/duka/groet2.mp3'], dag: ['sounds/duka/dag1.mp3', 'sounds/duka/dag2.mp3'],
+    neurie: ['sounds/duka/neurie1.mp3', 'sounds/duka/neurie2.mp3'],
+    wie: ['sounds/duka/wie1.mp3', 'sounds/duka/wie2.mp3'], wat: ['sounds/duka/wat1.mp3', 'sounds/duka/wat2.mp3'],
+    vol: 0.9
+  },
+  neurie: [22, 45],         // zo veel s tussen twee keer neuriën (als je in zijn winkel staat)
   frames: null
 };
 function duIdx(a, b){ const u = []; for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) u.push(i); return u; }
@@ -39495,13 +39505,32 @@ function dukaLaad(){
     for (const i of nodig) DUKA.frames[m][i] = zetBron(new Image(), DUKA.dir + m + '/' + m + '_' + pad2(i) + '.png', () => {});
   }
   dukaSnd = {};
-  for (const k of ['lach', 'klap', 'gaap']){
-    const a = geluidAan(new Audio()); a.preload = 'auto'; a.onerror = () => { a._weg = true; }; a.src = DUKA.geluid[k]; dukaSnd[k] = a;
+  for (const k in DUKA.geluid){
+    if (k === 'vol') continue;
+    dukaSnd[k] = DUKA.geluid[k].map(src => { const a = geluidAan(new Audio()); a.preload = 'auto'; a.onerror = () => { a._weg = true; }; a.src = src; return a; });
   }
 }
+// zijn stem: een versie uit de knikkerzak; wat hij nog zei (of neuriede) houdt op, zodat hij nooit door zichzelf heen praat.
+// De klap is geen stem en speelt er gewoon overheen
+let dukaStem = null;
 function dukaGeluid(k){
-  const a = dukaSnd && dukaSnd[k]; if (!a || a._weg) return;
-  try { a.currentTime = 0; a.volume = DUKA.geluid.vol; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  const lijst = dukaSnd && dukaSnd[k] && dukaSnd[k].filter(a => !a._weg); if (!lijst || !lijst.length) return;
+  const a = kivZak('duka_' + k, lijst);
+  try {
+    if (k !== 'klap'){ if (dukaStem && dukaStem !== a){ dukaStem.pause(); } dukaStem = a; }
+    a.currentTime = 0; a.volume = DUKA.geluid.vol; const p = a.play(); if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+}
+function dukaPraat(){ return !!(dukaStem && !dukaStem.paused && !dukaStem.ended); }
+// neuriën: af en toe, zolang jij in zijn winkel staat en hij er rustig bij staat of loopt (niet als hij betrapt, gaapt of lacht)
+function dukaNeurieStap(M, w, dt){
+  if (M.neurieT == null) M.neurieT = winkelRnd(DUKA.neurie[0] * 0.4, DUKA.neurie[1] * 0.6);
+  if ((M.neurieT -= dt) > 0) return;
+  M.neurieT = winkelRnd(DUKA.neurie[0], DUKA.neurie[1]);
+  const b = binnenBij(world);
+  if (!b || b.winkel !== w || kivDukaWeg(w) || dukaRegie || dukaPraat()) return;
+  if (!['idle', 'rug', 'loop', 'loop2', 'loop2in', 'kalebas', 'schap'].includes(M.anim)) return;
+  dukaGeluid('neurie');
 }
 // zet een animatie op; loopt hij al, dan niets
 function dukaZet(M, anim){ if (M.anim !== anim){ M.anim = anim; M.t = 0; if (anim === 'gaap' || anim === 'gaap2') dukaGeluid('gaap'); } }
@@ -39558,6 +39587,7 @@ function winkelManStap(dt, w){
   if (dukaRegie) return;                                // gesnapt: de regie speelt zijn animaties (dukaRegieStap)
   const o = winkelOpbouw(w);
   M.t += dt;
+  dukaNeurieStap(M, w, dt);                             // ieder hoort zijn eigen neuriën, ook een Co-op gast
   if (dukaGast()){ dukaGastStap(M, o, dt); return; }   // Co-op: de host beslist wat Duka doet (zie "Duka over de lijn")
   // naar achteren: links van het doek, met zijn rug naar de winkel
   const achterPos = Math.min(0.97, (o.tbB - o.deurX + WINKEL.geheim.achterNaast) / o.tbB);
@@ -40723,6 +40753,7 @@ function kivDukaStap(dt, b){
       kiv.dukaFase = 'zegt'; kiv.dukaT = 0;
       const M = winkelMan; M.fase = 'rust'; M.klok = 8; M.flip = true; dukaZet(M, 'idle');   // hij kijkt het team aan zolang hij praat
       kivZeg(kiv.gekocht ? KIV_ZEG.dukaKoop[0] : KIV_ZEG.duka[0], 3, 'duka');
+      dukaGeluid(kiv.gekocht ? 'wat' : 'wie');         // "wie" zegt ook het tweede wolkje (gold teeth) al
     } else if (kiv.dukaFase === 'zegt' && kiv.dukaT > 3.2){
       kiv.dukaFase = 'terug'; kivZeg(KIV_ZEG.duka2[0], 3.4, 'duka');
       mpcWinkelBanner();                              // de gewone winkel: E bij de toonbank
@@ -41233,13 +41264,21 @@ function winkelUIOpen(){
   if (typeof mpWinkelAan === 'function' && mpWinkelAan()){ mpcZeg('open'); mpcKeus = null; }
   winkelUIToon(); winkelUIEl.classList.add('on');
   document.getElementById('pvphud').classList.add('wk');
+  if (dukaHier()) dukaGeluid('groet');             // Duka begroet je (niet bij Kivuli, en niet als Duka er niet is)
+}
+// staat Duka in de winkel waar jij bent (en praat jij niet met Kivuli)?
+function dukaHier(){
+  const b = binnenBij(world), w = b && b.winkel;
+  return !!(w && w.koopman !== false && !kivDukaWeg(w) && !(kiv.aan && kiv.mijnUI) && !dukaRegie && !(typeof pvp !== 'undefined' && pvp && pvp.dw));
 }
 function winkelUIDicht(af){
   if (!winkelUIAan) return;
   if (!af && typeof pvp !== 'undefined' && pvp && pvp.dw && pvp.dw.inWinkel) return;   // de winkel van het Duel: blijft open tot iedereen Ready is (Escape gaat naar de lobby)
+  const groet = !af && dukaHier();                      // Duka zegt je gedag als je de winkel zelf sluit
   winkelUIAan = false; winkelUIEl.classList.remove('on'); wkk.aan = false; winkelUIEl.classList.remove('kamer', 'kivm', 'kmlinks');
   document.getElementById('pvphud').classList.remove('wk');
   paused = false; cv.focus();
+  if (groet) dukaGeluid('dag');
 }
 // betalen: met reden (een tekst) kan het niet en schudt de knop; anders gaat het goud eraf. Geeft terug of het lukte
 function winkelBetaal(knopId, prijs, reden){
