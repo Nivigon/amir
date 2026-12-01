@@ -370,6 +370,12 @@ async function reiProef(R){
   meld(await tot(H.page, id => { const s = reinieren.find(s => s.mpId === id); return s && s.speerIn && s.speerIn.van > 0 && s.speerIn.achter; }, id, 3000), 'bij de host zit de speer van de gast in zijn rug');
   meld(await tot(G.page, id => reiMijn.has(id), id, 3000), 'de gast weet dat zijn speer erin zit (reiVast)');
   meld(await tot(G.page, id => { const s = reinieren.find(s => s.mpId === id); return s && s.speerIn; }, id, 3000), 'de gast ziet de speer in hem');
+  // iedereen ziet hem (getekend door reiSpeerTeken), ook wie er niets mee kan: de host en een tweede gast
+  for (const r of R){
+    await r.page.evaluate(() => { window.__reiSp = 0; if (!window.__reiSpO){ window.__reiSpO = reiSpeerTeken; reiSpeerTeken = function(){ window.__reiSp++; return window.__reiSpO.apply(this, arguments); }; } });
+    if (r !== G) await r.page.evaluate(x => { world = x - 300; ph = 0; }, -2000);   // in beeld
+  }
+  for (const r of R) meld(await tot(r.page, () => window.__reiSp > 0, null, 3000), r.wie + ' tekent de speer van de gast in Reinier');
   const hp1 = await H.page.evaluate(id => reinieren.find(s => s.mpId === id).hp, id);
   await wacht(4000);                                  // de woede (raz) is voorbij
   // razend draaide hij zich om naar de gast (zoals solo): ga weer achter hem staan, de host ook, maar het is niet zijn speer
