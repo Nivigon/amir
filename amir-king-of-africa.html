@@ -42952,7 +42952,17 @@ function buitTrek(naam, knikkers){
 function buitKans(naam, [raak, van]){ return buitTrek(naam, Array.from({ length: van }, (_, i) => i < raak)); }
 function buitRol(){
   return { goud: BUIT.goud, item: buitTrek('item', ISLOT.dingen), kalebas: buitTrek('kalebas', BUIT.kalebas),
-           bijl: buitKans('bijl', BUIT.bijl) && buitStokIemand(), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0 };
+           bijl: buitBijlKans(), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0 };
+}
+// zit de bijl in deze kist? Met het vinkje van de host (pvp.regels.coop.bijlZeker, Co-op en Survival solo) zeker, maar
+// een keer per potje (pvp.coop.bijlGegeven): de volgende Reiniers laten hem niet meer vallen. Anders de knikkerzak.
+function buitBijlKans(){
+  const R = mpCoopAan() && pvp.regels && pvp.regels.coop, C = mpCoopAan() && pvp.coop;
+  if (R && R.bijlZeker && C){
+    if (C.bijlGegeven || !buitStokIemand()) return false;
+    C.bijlGegeven = true; return true;
+  }
+  return buitKans('bijl', BUIT.bijl) && buitStokIemand();
 }
 // alleen een bijl als iemand hem kan dragen, anders raakt de kist nooit leeg
 function buitStokIemand(){ return mpCoopAan() ? pvp.spelers.some(p => pvp.wapen[p] === 'stok') : stokAan(); }
@@ -79987,7 +79997,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye',
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard) } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard) } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -80002,6 +80012,7 @@ function mpLaadInst(sleutel){
       for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka']) if (typeof c[k] === 'number') st.coop[k] = c[k];
       if (typeof c.winkelEerst === 'boolean') st.coop.winkelEerst = c.winkelEerst;
       if (typeof c.beginner === 'boolean') st.coop.beginner = c.beginner;
+      if (typeof c.bijlZeker === 'boolean') st.coop.bijlZeker = c.bijlZeker;
       for (const q of MP_SOORTEN) if (c.vij && typeof c.vij[q.k] === 'string') st.coop.vij[q.k] = c.vij[q.k];
       for (const v of MPC_VERSIE.soorten) if (c.licht && typeof c.licht[v] === 'boolean') st.coop.licht[v] = c.licht[v];
       if (!MPC_VERSIE.soorten.some(v => st.coop.licht[v])) st.coop.licht = Object.assign({}, MPC_VERSIE.standaard);
@@ -80099,6 +80110,12 @@ function mpLobbyToon(){
     sel.value = I.coop.vij[q.k];
     sel.onchange = () => mpWijzig(() => { I.coop.vij[q.k] = sel.value; });
     lab.append(sel); raster.append(lab);
+    if (q.k === 'reinier'){                          // het vinkje van de host: Veteran's Axe zeker uit de eerste baaskist, een per potje (buitBijlKans)
+      const bl = document.createElement('label'); bl.className = 'mprij'; bl.append("Veteran's Axe drops for sure (once per game)");
+      const bv = document.createElement('input'); bv.type = 'checkbox'; bv.checked = !!I.coop.bijlZeker;
+      bv.onchange = () => mpWijzig(() => { I.coop.bijlZeker = bv.checked; });
+      bl.append(bv); raster.append(bl);
+    }
   }
   // het licht van de map: welke versies meedoen (om de MPC_VERSIE.elke rondes een andere); minstens een blijft aan
   const lkop = document.createElement('p'); lkop.className = 'mpkop'; lkop.textContent = 'Time of day (every ' + MPC_VERSIE.elke + ' rounds)'; kolL.append(lkop);
