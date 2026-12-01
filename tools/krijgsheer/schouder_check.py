@@ -12,6 +12,7 @@ K = '/home/claude/amir/karakters/amir/krijgsheer/hulp'
 RUG = {'stapslag': set(range(21, 28))}      # rug naar de kijker EN rechterschouder rechts in beeld
 # rug naar de kijker maar halverwege de draai: de rechterschouder (opgeheven arm) zit nog links in beeld (Tom, 01-12)
 DRAAI = {'stapslag': {19, 20}}
+LOS = {'stapslag': set(range(15, 28))}   # schouderstuk als losse laag in de Animeer tool, frame is kaal
 ACHTER = {s: RUG.get(s, set()) | DRAAI.get(s, set()) for s in set(RUG) | set(DRAAI)}   # schort achter het lijf
 
 
@@ -30,7 +31,9 @@ if __name__ == '__main__':
     S = sys.argv[1] if len(sys.argv) > 1 else 'stapslag'
     fout = 0
     for f in sorted(os.listdir(f'{K}/{S}')):
-        n = int(f.split('_')[-1][:2]); d = meet(f'{K}/{S}/{f}'); rug = n in RUG.get(S, set())
+        n = int(f.split('_')[-1][:2])
+        if n in LOS.get(S, set()): print(f, 'los (laag in de tool)'); continue
+        d = meet(f'{K}/{S}/{f}'); rug = n in RUG.get(S, set())
         if d is None: print(f, 'GEEN METING'); fout += 1; continue
         goed = (d > 0) if rug else (d < 0)
         print(f, 'rug ' if rug else 'borst', f'{d:+6.1f}', 'OK' if goed else 'FOUT: schouderstuk aan de verkeerde kant')
