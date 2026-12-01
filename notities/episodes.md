@@ -180,7 +180,16 @@ ding van Kivuli, de kalebassen en het briefje voor wie opende, ook met een volle
 `buitBijlTeken`) tot een stokspeler E drukt (`kistBij` laat die open kist dan toe, `kistBijl`). Bezit: `buitHeb`/`buitZet`, in
 Co-op `mpKoop().buit_bijl` en `buit_brief` (gaat mee met rejoin en episode), anders `buitBezit` (leeg in `islotReset`). In de
 inventory `INV_DING.bijl` en `INV_DING.brief` zonder knop; de plaatjes in `items/buit/`. Co-op-berichten: `kistNieuw` (de host
-zet een kist neer), `kistOpen` met `b` (wie de bijl krijgt, -1 geen), `kistBijl`. Nog niet: een gast die rejoint mist een
+zet een kist neer), `kistOpen` met `b` (wie de bijl krijgt, -1 geen), `kistBijl`, `kistDicht`, `kistVast`.
+
+Spelregels (01-12-2026, op verzoek): de kist gaat pas open als er geen vijand meer leeft (`buitVijandenLeven`, in Co-op
+`mpcLevend`, de host controleert het ook in `mpcKistNeem` en meldt `kistVast`). Begint de volgende ronde, dan gaat een open
+kist die nog niet leeg is dicht (`buitKistenDicht`, `kistDicht`); de buit is al gegeven (`k.gegeven`), dus een volgende keer
+open is alleen nog de bijl. Leeg (`buitLeeg`: gegeven en geen bijl meer) blijft hij `BUIT.leegWeg` open staan en vervaagt hij
+(`k.weg`; de index in `kisten` blijft, voor de berichten). Het team gaat pas naar de winkel als elke baaskist leeg is
+(`buitNietLeeg` in de fase `naarWinkel`, met de banner "Empty the veteran's chest first"). Een bijl komt alleen in de buit als
+iemand in het team de stokken heeft (`buitStokIemand`), anders zou de kist nooit leeg raken. Proef:
+`node tools/mptest.js --baaskist --spelers 2 --stokken gast`. Nog niet: een gast die rejoint mist een
 baaskist die al stond; het inleveren bij Duka.
 
 ## kopgeld en de kleur van de makkelijke schildbandiet
