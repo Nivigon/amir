@@ -1,11 +1,13 @@
 # De kist van Reinier: knipt de linker kist uit een Grok-tegel op wit (design/kist_reinier/bron/) los.
-# Gebruik: python3 tools/kist_reinier_knip.py design/kist_reinier/bron/grok_28e07847_tegel.jpg design/kist_reinier/kist_reinier.png
+# Dicht: python3 tools/kist_reinier_knip.py design/kist_reinier/bron/grok_28e07847_tegel.jpg design/kist_reinier/kist_reinier.png
+# Open:  python3 tools/kist_reinier_knip.py design/kist_reinier/bron/grok_7500807c_open_tegel.png design/kist_reinier/kist_reinier_open.png 0,700,0,590
 # Wit dat aan de rand hangt of groot is (het gat in het hengsel) gaat weg; de rand krijgt de kleur van de dichtstbijzijnde volle pixel.
 import numpy as np, sys
 from PIL import Image
 from scipy import ndimage
 im=np.array(Image.open(sys.argv[1]).convert('RGB')).astype(np.float32)
-im=im[10:500, 0:590]           # alleen de linker kist
+y0,y1,x0,x1=(int(v) for v in (sys.argv[3].split(',') if len(sys.argv)>3 else (10,500,0,590)))
+im=im[y0:y1, x0:x1]           # alleen de linker kist
 mn=im.min(axis=2)
 bgish = mn > 205
 lab,n=ndimage.label(bgish)
