@@ -589,6 +589,25 @@ middelpunt van een ster: hij heeft een verbinding per gast, een gast alleen een 
   twee door (in de lobby blijven ze staan); is er niemand meer, dan zoals eerst. Gaat de host weg, dan is het voor iedereen
   uit.
 
+### De teamgenoten linksboven (gebouwd, 30-11-2026)
+
+`MP_TK`, `mpTkStap`, `mpTkPortret`, `mpTkKaart`, `#mptk`, de stand: `zc`, `bc`
+
+Op verzoek van de opdrachtgever: in Co-op (niet solo, niet in het Duel) staat linksboven per teamgenoot een kaartje
+(`#mptk`, in `#pvphud`, dus weg in de winkel en boven het laadscherm). Erop:
+- **Het portret**: zijn hoofd uit de idle (met de stokken het staande stokframe, net als op de kaart in de lobby, via
+  `mpAmirVak` en `broekBeeld` op een eigen doekje), gespiegeld zodat hij naar rechts kijkt, in een ring van zijn broekkleur
+  (`MP_NAAM.kleur`). Het knipsel staat in `MP_TK.kop` (x, y en breedte als deel van de breedte van het vak). Het portret wordt
+  elke `MP_TK.bak` s opnieuw gebakken, zodat een outfit die nog laadt vanzelf goed komt.
+- **Zijn naam** (`mpSpelerNoem`) en **zijn levens** als bolletjes uit zijn stand (`l`, tot `pvp.levens` of meer).
+- **Dood**: het portret grijs met een rood kruis en DOWN, of REVIVING als hij zelf terugkomt (`rz`: het hart of de veren in
+  zijn tas).
+- **Zijn items**: het icoon van Silver Pride en van de veren als hij ze bij zich heeft, met een getal vanaf twee. Daarvoor
+  gaan `zhCarry` en `bnCarry` mee in de stand (`zc`, `bc`, alleen als ze er zijn).
+
+`mpTkStap` draait elk beeld vanuit `pvpStap` (en in `pvpStop`, om de kaartjes weg te halen) en raakt het DOM alleen aan als
+er iets veranderde (een sleutel per kaartje). Proef: `node tools/mptest.js --teamhud --stokken host --shots map`.
+
 ### Anders dan de afspraak, of zelf ingevuld
 
 - **Het Duel blijft een tegen een.** Met drie spelers in de lobby mag Start niet in Duel ("A duel is for two players").
@@ -1318,7 +1337,7 @@ gezet hebt (`islotStaat`), en verdwijnt weer als het laatste op is.
 | ding | prijs | wat |
 | --- | --- | --- |
 | Sack o' Bones | 25 | een witte stofwolk van 6 s (1,725 Amir breed, 1,65 hoog), hij verblindt niemand; wie erin staat (ook een teamgenoot) wordt door geen projectiel geraakt: bout, dolk, gif en vogel vliegen erdoor (`islotInWolk`) |
-| Sack o' Fangs | 30 | de zak valt op de looplijn, een zwarte slang met gouden banden komt eruit en bijt steeds de dichtstbijzijnde vijand, 5 beten (elk een treffer); de vijanden negeren hem |
+| Sack o' Fangs | 30 | de zak valt op de looplijn, twee zwarte slangen met gouden banden komen eruit (de tweede iets later, de andere kant op), elk met een ring en bolletjes in de kleur van de eigenaar (`islotSlangKleur`, de naamkleur uit `MP_NAAM.kleur`). Ze glippen langs de vijand en bijten van achteren (liefst elk een andere vijand), 6 beten of 12 s per slang. Vijanden jagen er niet op, maar een slag die een slang raakt kost hem een leven: hij heeft er 2 (`ISLOT.fangs.leven`), de eerste klap kleurt hem even rood. Het raakmoment per soort staat in `ISLOT_SLANG_RAAK` (dezelfde vensters als de treffer op Amir); een vijand die van achteren gebeten wordt draait zich vaak om en slaat. De host beslist en meldt het met `isls`. Op verzoek (30-11-2026) van een slang met 5 beten naar dit: gemiddeld 2 tot 3 kills, als Amir meevecht |
 | Jar o' Fire Ants | 25 | een muur van mieren, 5 s, een Amir breed, voor je; vijanden komen er niet door en wie erin staat deinst terug, projectielen vliegen eroverheen |
 | Oil of Mirrors | 35 | 5 s onzichtbaar voor vijanden (jij en je team zien je op 40% met een glasrand); ze vallen niet aan maar rennen zoekend rond; aanvallen maakt je zichtbaar |
 | Ketemba Clay | 30 | 8 s klei onder je voeten: niet springen, 15% trager, dubbele schade (bovenop de bonus van je wapen); plakstappen, een hardere klap en kleiklonten van je voeten |
