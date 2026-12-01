@@ -518,3 +518,15 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   (`kovuStap`), dan opent `kovuUitleg`: de naam, het plaatje (`items/buit/kovu.png`), de sfeerzin, What it does en How it works
   (`kovuWerkt`, uit de getallen van `KOVU`); een keer per sessie, alleen pauzeert het spel. Sandboxknop Kovu: explain.
 
+
+## De buitenrand van de stokframes (01-12-2026)
+- De stokframes komen uit verschillende Grok-clips. De slag, het blok, de draaislag, de draaiterug, de sprong en staan
+  hebben een donkere omlijning van een paar px (zwartbruin, rond 30,20,20); de ren, de idles (`idle`, `idle_in`,
+  `idle_draai`), de lage zwaai, `slag2`, de grondklap, sluipen en de stapslag hadden die nauwelijks (gemeten: de
+  gemiddelde luma van de buitenste pixelrij 41 tot 62, tegen 30 tot 34 bij de slag). In het spel werd Amir in de ren
+  zachter en vlakker dan in de slag.
+- `tools/stok_rand.py` legt om die sets een ring van 3 px (dekking 215, 175, 90) in de kleur van de bestaande omlijning,
+  alleen waar de rand lichter is dan luma 40, in alle stokmappen (ook de winkelstokken, Kovu en `klein/`). De zachte franje
+  in de ring gaat weg. Een tweede keer draaien verandert niets. `--proef map` maakt een voor/na-blad zonder te schrijven.
+- Na een nieuwe of opnieuw gebakken stokset: `stok_rand.py` (de set in `STANDAARD` als zijn rand zacht is), dan
+  `node tools/vacht_bak.js` en `gen-offline-manifest.py`. Draait `stok_variant.py` of `kovu_frames.py` opnieuw, dan ook.
