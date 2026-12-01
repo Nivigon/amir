@@ -42519,7 +42519,12 @@ function islotStart(m, zelf){
     islotFx.push({ k: 'bones', x: m.x, h: m.h, t: 0, geraakt: new Set(), deel: [], acc: 0 });
     islotGeluid('veeg', 0.7);
   } else if (m.k === 'fangs'){
-    const F = ISLOT.fangs, x = m.x + f * F.zak * A * 1.4;
+    // de zak ligt op de vloer onder Amir, niet op zijn hoogte midden in een sprong (anders zweefden de slangen);
+    // valt het plekje voor hem buiten die vloer (een rand, een kei, een ravijn), dan legt hij hem aan zijn voeten
+    const F = ISLOT.fangs, h0 = islotVloerOnder(m.x, m.h);
+    let x = m.x + f * F.zak * A * 1.4, h = islotSlangVloer(x, h0);
+    if (h == null){ x = m.x; h = h0; }
+    m = { ...m, h };
     // een slang per stuk, met een id (eigenaar, worp, nummer) zodat de host zijn dood aan iedereen kan melden (isls);
     // alleen de eerste tekent de zak, de volgende blijven er wat langer in en glippen de andere kant op
     for (let i = 0; i < F.n; i++)
@@ -42727,23 +42732,48 @@ function islotSlangStap(e, dt, A, gezag){
     if (nu >= 8){ e.staat = 'jacht'; }
     return true;
   }
-  if (e.staat === 'uit' && e.t - e.uitT < 0.5){ e.x += e.dir * F.v * A * 0.6 * dt; return true; }
+  if (e.staat === 'uit' && e.t - e.uitT < 0.5){ islotSlangSchuif(e, e.x + e.dir * F.v * A * 0.6 * dt); return true; }
   e.staat = 'jacht'; e.doel = doel;
   if (!doel) return true;
   // hij glipt langs de vijand (laag, onder zijn slag door) en bijt van achteren: zo ligt hij niet in de slag naar Amir.
   // Draait de vijand zich om, dan ligt hij er wel (islotSlangGeraakt)
   const o = doel[1], R = ISLOT_SLANG_RAAK[doel[0]], kijk = R && R.slang ? -(o.side || 1) : (o.face || 1);
   const plek = o.x - kijk * F.reik * A * 0.85, dx = plek - e.x;
-  if (Math.abs(dx) > F.reik * A * 0.2){ e.dir = Math.sign(dx); e.x += e.dir * Math.min(Math.abs(dx), F.v * A * dt); }
+  if (Math.abs(dx) > F.reik * A * 0.2){ e.dir = Math.sign(dx); islotSlangSchuif(e, e.x + e.dir * Math.min(Math.abs(dx), F.v * A * dt)); }
   else { e.dir = Math.sign(o.x - e.x) || e.dir; e.staat = 'beet'; e.beetT0 = e.t; e.gebeten = false; }
   return true;
+}
+// de vloer onder wie op x op hoogte h is (ook in de lucht): de grond of laag eronder, tenzij daar een ravijn ligt
+function islotVloerOnder(x, h){
+  if (gatOp(x, h)) return h;
+  const v = vloerBij(x, h);
+  return v <= h + 1 ? v : h;
+}
+// de hoogte op x voor een slang op hoogte h, of null als hij daar niet mag komen: een ravijn, de rand van zijn
+// vloer, een trede of muur omhoog, een kei (regel 7: de slangen van de zak blijven op hun niveau)
+function islotSlangVloer(x, h){
+  if (gatOp(x, h)) return null;
+  const v = vloerBij(x, h);
+  if (Math.abs(v - h) > 1) return null;
+  const halfL = SNK_W * snakeSScale() * 0.3;
+  for (const p of platsNear(nowScale())){
+    if (!blocksMonster(p, h, false, true)) continue;
+    if (x + halfL > p.left && x - halfL < p.right) return null;
+  }
+  return v;
+}
+// een stap opzij: alleen als de nieuwe plek mag, anders blijft hij staan (en is hij vast)
+function islotSlangSchuif(e, nx){
+  const v = islotSlangVloer(nx, e.h);
+  if (v == null){ e.vast = (e.vast || 0) + 1; return false; }
+  e.x = nx; e.h = v; e.vast = 0; return true;
 }
 // een slang is dood: een rood spatje en weg (ook als de host het meldt, isls)
 function islotSlangDood(e){
   if (!e || e.staat === 'dood' || e.staat === 'weg') return;
   e.geraakt = (e.geraakt || 0) + 1;
   if (e.geraakt < ISLOT.fangs.leven){                // nog een leven: rood oplichten en een stukje terug, weg van de klap
-    e.doof = ISLOT.fangs.doof; e.flits = 0.25; e.staat = 'jacht'; e.doel = null; e.x -= e.dir * 0.25 * islotA();
+    e.doof = ISLOT.fangs.doof; e.flits = 0.25; e.staat = 'jacht'; e.doel = null; islotSlangSchuif(e, e.x - e.dir * 0.25 * islotA());
     for (let j = 0; j < 4; j++) e.wolk.push({ x: e.x, hh: 6 + Math.random() * 10, vx: (Math.random() - 0.5) * 70, vh: 10 + Math.random() * 30, r: 5 + Math.random() * 4, t: 0, leven: 0.3 + Math.random() * 0.2, rood: true });
     return;
   }
