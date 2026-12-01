@@ -24581,9 +24581,10 @@ function stokDoor(){ return atkStok === 'draaislag' || (!!atkStok && straalBurst
 // klap (geen freeze, dat is lastig in Co-op), een groene gloed die langzaam wegebt, vijanden in zijn buurt KOVU.traag
 // trager (hun hele update: lopen, uithalen en slaan; ook het gif, de bout of de dolk van een schutter die in de cirkel staat,
 // niet van een die erbuiten staat), hij krijgt KOVU.taai van de schade, en
-// 1 op 4 treffers (knikkerzak, regel 16) is een speciale treffer met een groene flits: KOVU.extra keer de schade. Het paar
+// 1 op 4 treffers (knikkerzak, regel 16) is een speciale treffer met een groene flits: KOVU.extra keer de schade, bij elke vijand
+// (de bandiet via stokSchade, de rest via kovuStokK en kovuStokExtra; bij de schildbandiet een stand extra van het schild). Het paar
 // (twee Kovu's, de War Veteran-skin) komt later. De stok: karakters/amir/stokken_kovu1/ (tools/stok_variant.py --alleen 0).
-// Nu alleen met de gewone stok ernaast, en de speciale treffer alleen op bandieten (stokSchade). Sandboxknop Kovu, Test 104.
+// Sandboxknop Kovu, Test 104.
 const KOVU = { vanaf: 3, bereik: 2.5,   // bereik: zoveel Amir aan elke kant (Tom: mag best groot)
   traag: 0.15, taai: 0.8, extra: 1.5, zak: [1, 4],   // zak: zoveel raak van zoveel
   na: 0.8,                    // zo lang blijft hij wakker als er net een vijand te weinig is (geen geflakker)
@@ -24658,6 +24659,10 @@ function kovuTreffer(s){
   return KOVU.extra;
 }
 // de gloed om Amir (in het blok van de woede, amirTekenNu): 0 tot 1, met een trage adem
+// de speciale treffer bij elke vijand die geen stokSchade heeft (alles behalve de bandiet): de factor met de stokken, en wat er
+// bij een treffer van een heel leven bij komt (KOVU.extra - 1). Een keer per treffer aanroepen: het trekt uit de knikkerzak
+function kovuStokK(s){ return stokAan() && atkStok && steekLive() ? kovuTreffer(s) : 1; }
+function kovuStokExtra(s){ return kovuStokK(s) - 1; }
 function kovuGloed(){ return kovuGloedK > 0 ? kovuGloedK * (0.78 + 0.22 * Math.sin(performance.now() / 1000 * 4.2)) : 0; }
 // voor Amir: de groene ring bij het ontwaken, en de flitsen van de speciale treffers
 // ---- de stokken in de inventory, en het venster van Kovu ----
@@ -48046,7 +48051,7 @@ function enemyTakeHit(s){
   if (!s.hpBalk) return true;
   if (laagDood(s)){ s.hp = 0; return true; }       // de lage slag met de stokken: klein spul is in een klap dood
   if (s.inv > 0) return false;
-  s.hp--; if (critPak()) s.hp--; fcHalf(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij
+  s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij; Kovu: de speciale treffer
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.2); }   // blind van het stof (STOF): dubbel
   s.inv = HP_BALK_INV;
   if (s.hp <= 0) return true;
@@ -51092,7 +51097,7 @@ function hyFrameImg(s){
 function hitHyena(s){
   if (s.inv > 0 || s.state === 'dood' || s.state === 'gone') return false;
   lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);   // een gevecht hoor je (zie "sneak")
-  s.hp--; if (critPak()) s.hp--; fcHalf(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij
+  s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij; Kovu: de speciale treffer
   if (laagDood(s)) s.hp = 0;                       // de lage slag met de stokken: een hyena is in een klap dood
   hits++; hitsEl.textContent = hits; gifRaak(s, 'hyena');
   if (s.hp > 0){ s.inv = HY_INV_T; s.flash = 0.3; return true; }
@@ -52179,7 +52184,7 @@ function hitKooiman(s){
   const sneak = !(s.inv > 0 || s.state === 'dood') && sneakKan(s);   // de sluipaanval: van achteren op wie je niet opmerkte, in een klap dood (zie "sneak")
   if (!sneak && !kooiRaakbaar(s) && !gifTikNu) return false;   // raak alleen in zijn herstel (worp of steek); het gif tikt altijd door
   if (sneak){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
-  s.hp--; if (critPak()) s.hp--; fcHalf(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij
+  s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij; Kovu: de speciale treffer
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): dubbel
   hits++; hitsEl.textContent = hits; gifRaak(s, 'kooiman');
   s.knock = (s.x < playerX() ? -1 : 1) * KOOI_KNOCK;   // altijd bij jou vandaan
@@ -52878,7 +52883,7 @@ function updateKruisbogen(dt, plats, cliff){
 function hitKruisboog(s, soort){
   if (s.state === 'dood' || s.state === 'weg' || s.inv > 0 || (krbOntwijkt(s) && !gifTikNu)) return false;
   if (sneakKan(s)){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);   // de sluipaanval (zie "sneak")
-  s.hp--; if (critPak()) s.hp--; fcHalf(s); hits++; hitsEl.textContent = hits; gifRaak(s, 'kruisboog');   // True Flight: twee treffers
+  s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s); hits++; hitsEl.textContent = hits; gifRaak(s, 'kruisboog');   // True Flight: twee treffers
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): dubbel
   if (s.hp > 0){ s.inv = 0.45; s.flash = 0.3; return true; }
   s.state = 'dood'; s.dood = soort || 'steek'; s.doodT = 0; s.flash = 0.25; s.alpha = 1; s.slag = 0;
@@ -57875,7 +57880,7 @@ function hitReinier(s, soort, blauw){
     if (soort === 'steek' || soort === 'worp'){ schade = Math.max(schade, REI.rug.speer); dubbel = true; }
     else if (soort === 'stok'){ if (s.rugStok > 0){ rugWankel = true; s.rugStok = 0; } else s.rugStok = REI.rug.stokTussen; }
   }
-  s.hp -= schade;
+  s.hp -= schade * kovuStokK(s);                 // Kovu: de speciale treffer met de stokken (KOVU)
   if (s.hp > 0 && critPak()) s.hp--;
   s.flash = 0.25; s.inv = REI.gok.aan ? REI.gok.inv : 0.42;
   reiBloed(s, dubbel || rugWankel);
@@ -58479,7 +58484,7 @@ function hitReinier2(s, soort){
   if (open) s.strafGehad = true;
   let schade = s.moe || s.st === 'adem' ? REI2.moeSchade : REI2.frisSchade;
   if (dubbel) schade *= 2;
-  s.hp -= schade;
+  s.hp -= schade * kovuStokK(s);                 // Kovu: de speciale treffer met de stokken (KOVU)
   if (s.hp > 0 && critPak()) s.hp--;
   s.flash = 0.1; s.inv = 0.42; s.schok = 0.22; s.schokRicht = playerX() < s.x ? 1 : -1;   // hij schokt weg van de klap
   reiBloed(s, dubbel);
@@ -58978,7 +58983,7 @@ function hitZweepman(s){
   if (!sneak && !zwmF1Kwetsbaar(s) && !gifTikNu && !zwmWorpRaakt()){ s.flash = Math.max(s.flash, 0.12); s.inv = 0.25; houtRaak(HOUT.kets.toon, HOUT.kets.vol); return false; }   // nieuw: buiten zijn herstel ketst je speer af
   if (sneak){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
   hits++; hitsEl.textContent = hits; gifRaak(s, 'zweepman');
-  s.hp--; if (s.hp > 0 && critPak()) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - 1); if (s.hp > 0) fcHalf(s, s.fasen && s.fase === 1 ? 1 : 0);   // True Flight; de arm eraf slaat hij niet over
+  s.hp--; if (s.hp > 0 && critPak()) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - 1); if (s.hp > 0) fcHalf(s, s.fasen && s.fase === 1 ? 1 : 0); if (s.hp > 0) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - kovuStokExtra(s));   // True Flight; de arm eraf slaat hij niet over
   if (s.verblind > 0){ s.verblind = 0; if (s.hp > 0) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - 1); critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind: dubbel
   s.flash = 0.3; s.inv = ZWM.invHit;
   hitstop = Math.max(hitstop, 0.06); shake = Math.max(shake, 0.12);
@@ -59539,7 +59544,7 @@ function zwmF2Hit(s){
   if (s.state !== 'f2' || s.f2 === 'armeraf' || (s.f2 === 'lach' && !zwmSchreeuw()) || s.inv > 0) return false;
   if (!zwmF2Kwetsbaar(s)){ s.flash = Math.max(s.flash, 0.12); s.inv = 0.25; houtRaak(HOUT.kets.toon, HOUT.kets.vol); return false; }   // hij raast: je speer ketst af
   hits++; hitsEl.textContent = hits;
-  s.hp--; s.flash = 0.3; s.inv = ZWM.invHit;
+  s.hp -= 1 + kovuStokExtra(s); s.flash = 0.3; s.inv = ZWM.invHit;   // Kovu: de speciale treffer (KOVU)
   hitstop = Math.max(hitstop, 0.07); shake = Math.max(shake, 0.14);
   zwmBloedRaak(s, false); zwmKreet(s.hp > 0 ? 'geraakt' : 'sterf');   // bij de laatste treffer zijn doodskreet onder de val
   if (s.hp <= 0){ s.state = 'dood'; s.alpha = 1; s.flash = 0.6; s.touw = null; s.dood = { t: 0, lig: -1, van: null }; hitstop = Math.max(hitstop, 0.12); vijandDood(false, s); }
@@ -60078,6 +60083,7 @@ function hitSchildman(s, wijze, richting){               // wijze: 'steek', 'wor
   if (s.schild > 0){                                      // het schild vangt de treffer op
     s.schild--; if (s.schild > 0 && critPak()) s.schild--;   // True Flight: het schild een stand extra kapot
     else if (s.schild > 0 && atkStok && stokHoutNu() === 3 && Math.random() < STOK.goudSchild){ s.schild--; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // Gold King sticks
+    if (s.schild > 0 && wijze !== 'pijl' && kovuStokK(s) > 1) s.schild--;   // Kovu: de speciale treffer slaat een stand extra van het schild (KOVU)
     if (s.verblind > 0){ s.verblind = 0; if (s.schild > 0) s.schild--; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof: dubbel
     s.flash = 0.3; s.inv = SCHB.invHit;
     houtDuik();                                           // de stoot duikt weg voor de klap
@@ -62158,7 +62164,7 @@ function fosforBijt(s){
 function fosforRaak(s, van){
   if (s.inv > 0 || s.state === 'dood') return;
   s.inv = 0.35;
-  s.hp--; if (laagDood(s)) s.hp = 0; hits++; hitsEl.textContent = hits;   // de lage slag met de stokken: in een klap dood
+  s.hp -= 1 + kovuStokExtra(s); if (laagDood(s)) s.hp = 0; hits++; hitsEl.textContent = hits;   // Kovu (KOVU)   // de lage slag met de stokken: in een klap dood
   shake = Math.max(shake, 0.2);
   if (s.hp <= 0){
     s.vleesDood = s.state !== 'steen';             // op het lijf: hij valt om in zijn eigen kleur
