@@ -56866,6 +56866,26 @@ function reiBloed(s, veel){                                      // een spat blo
 }
 // de hoop aarde over het blad (enemies/reinier/hoop.png, Grok): na Reinier getekend, zodat het blad in de scheur verdwijnt;
 // hij blijft liggen als de bijl weer los is en vervaagt dan
+// Reinier 1 achter Amir: zijn schaduw en lijf gaan voor Amir op het doek, net als de mentor, zodat Amir ervoor staat
+// als ze elkaar overlappen (anders bedekte de grote bijlman hem). De treffers, de hoop, het stof en de balk blijven in
+// de vijandenlus. Reinier v2 blijft daar ook: zijn greep tekent Amir zelf (rei2AmirTeken).
+function reiAchterAmirTeken(groundY, scale, cx){
+  if (!reinieren.length) return;
+  const g = reiScale(), P = reiP();
+  for (const s of reinieren){
+    if (s.v2 || achterMasker(s.x, s.base)) continue;
+    const bodyX = cx + (s.x - world);
+    if (bodyX < -900 * g - W || bodyX > W / viewZoom() + W + 900 * g) continue;
+    const voeten = groundY - (s.base || 0) * scale;
+    const alpha = Math.max(0, s.alpha != null ? s.alpha : 1);
+    const lx = bodyX - s.face * (((REI_DATA ? REI_DATA.body[0] + REI_DATA.body[1] : 105) / 2) + reiLijfDX(s)) * g;
+    const lh = REI.lijfHalf * P;
+    ctx.save(); ctx.globalAlpha = 0.26 * alpha; ctx.fillStyle = '#1d140f'; ctx.beginPath();
+    ctx.ellipse(lx, voeten, lh * 1.6, lh * 0.25, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    reiTeken(s, bodyX, voeten, g, alpha);
+  }
+}
+
 function reiHoopTeken(s, cx, gY, g, a){
   const h = s.hoop; if (!h) return;
   if (!reiHoopImg) reiHoopImg = loadQuiet([REI_ROOT + 'hoop.png']);
@@ -64815,6 +64835,7 @@ function loop(now){
     ctx.restore();
     drawLichtkaart(groundY, scale, cx, dt, 'wereld'); // het licht onder de grond, over de wereld achter hem
     mentorTeken(groundY, scale, cx);                  // de mentor van de tutorial, vlak voor Amir en in dezelfde stand van de camera
+    reiAchterAmirTeken(groundY, scale, cx);           // Reinier 1: zijn schaduw en lijf achter Amir, zodat hij Amir niet bedekt
     bnTekenAchter(groundY, scale, cx);                // Feathers of the Bennu: de bol en de veren achter Amir (BN)
     zhTeken(groundY, scale, cx);                      // Silver Pride: het hart op de grond, zijn licht en wie eruit komt (ZH)
     islotTeken(groundY, scale, cx);                   // de spullen van Kivuli: mieren, de slang en zijn zak, kleiklonten (ISLOT)
@@ -65976,9 +65997,11 @@ function loop(now){
         const v2 = !!s.v2, g2 = rei2G();                // de 3/4-Reinier (rei2): eigen frames en maat
         const lx = v2 ? bodyX + (s.off || 0) - s.face * rei2Voet(s) * g2 : bodyX - s.face * (((REI_DATA ? REI_DATA.body[0] + REI_DATA.body[1] : 105) / 2) + reiLijfDX(s)) * g;
         const lh = v2 ? REI2.lijfHalf * scale : REI.lijfHalf * P;
-        ctx.save(); ctx.globalAlpha = 0.26 * alpha; ctx.fillStyle = '#1d140f'; ctx.beginPath();
-        ctx.ellipse(lx, voeten, lh * 1.6, lh * 0.25, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        if (v2) reiTeken2(s, bodyX, voeten, alpha, pcx, groundY, scale); else reiTeken(s, bodyX, voeten, g, alpha);
+        if (v2){                                        // Reinier 1 staat al getekend, achter Amir (reiAchterAmirTeken)
+          ctx.save(); ctx.globalAlpha = 0.26 * alpha; ctx.fillStyle = '#1d140f'; ctx.beginPath();
+          ctx.ellipse(lx, voeten, lh * 1.6, lh * 0.25, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          reiTeken2(s, bodyX, voeten, alpha, pcx, groundY, scale);
+        }
         reiHoopTeken(s, cx, groundY, g, 1);
         reiFxTeken(s, cx, groundY, alpha);
         bruStofTeken(s, voeten, g, cx);
