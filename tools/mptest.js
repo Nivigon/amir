@@ -34,6 +34,8 @@
 //   node tools/mptest.js --baaskist --spelers 2 --stokken gast   de baaskist van Reinier (BUIT): op slot tot de vijanden dood
 //                                        zijn, de host (speer) opent, de bijl blijft liggen, dicht bij een nieuwe ronde, de winkel
 //                                        wacht, de gast (stokken) pakt de bijl, leeg en weg
+//   node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast   Duka en Kovu: de gast en de host geven Duka de bijl,
+//                                        iedereen ziet de reeks, Kovu op het beeld waar de balk zijn hand verlaat
 //   node tools/mptest.js --zilverhart --stokken host   Silver Pride: de gast valt, de host legt het hart neer, de gast komt eruit
 //   node tools/mptest.js --shove --spelers 2 --soorten bandiet   de shove van een gast: hij speelt hem zelf, de host duwt de
 //                                        bandiet terug, en de anderen zien de shove-frames (ook andersom, de host duwt)
@@ -482,6 +484,54 @@ async function buitProef(R){
   meld(await tot(H.page, () => kisten.find(k => k.loot).weg, null, 6000) && await tot(G.page, () => kisten.find(k => k.loot).weg, null, 3000), 'de lege kist verdwijnt bij allebei');
   await H.page.evaluate(() => { const C = pvp.coop; C.fase = 'naarWinkel'; C.klok = 0; });
   meld(await tot(H.page, () => pvp.coop.fase === 'winkel', null, 4000), 'nu gaat het team wel naar de winkel');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --kovuduka: Duka en Kovu in Co-op. Beiden met de stokken en de bijl, in de winkel. De gast geeft Duka de bijl (E bij de
+// toonbank): de host speelt de reeks voor iedereen, de gast ziet dezelfde Duka (dk), de bijl is weg en de gast krijgt Kovu
+// op het beeld waar de balk zijn hand verlaat. Dan de host; en een derde keer: de winkel gaat dicht voor de reeks klaar is,
+// Kovu komt er dan toch. De reeks op drievoudige snelheid (DKOVU.traag).
+// node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast
+async function kovuDukaProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; DKOVU.traag = 3; });
+  await H.page.evaluate(() => { const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+  meld(await tot(G.page, () => pvp.coop.inWinkel && !stadTrapFade && !!binnenBij(world), null, 15000), 'iedereen in de winkel');
+  await tot(H.page, () => pvp.coop.inWinkel && !stadTrapFade, null, 5000);
+  await wacht(500);
+  const bijToonbank = () => { world = MPC_WINKEL_KAMER.toonbank + 40; ph = 0; onGround = true; jump = null; buitZet('bijl'); mpKoop().kovu = false; };
+  await G.page.evaluate(bijToonbank);
+  await H.page.evaluate(() => { world = MPC_WINKEL_KAMER.toonbank + 250; ph = 0; onGround = true; jump = null; });
+  meld(await tot(G.page, () => (binnenEBij() || {}).soort === 'bijl', null, 15000), 'de gast met de bijl: E bij de toonbank is de bijl aan Duka');
+  await G.page.evaluate(() => binnenE());
+  meld(await G.page.evaluate(() => !buitHeb('bijl') && !mpKoop().kovu), 'de bijl is weg, Kovu nog niet');
+  const gSlot = await G.page.evaluate(() => pvp.mij);
+  meld(await tot(H.page, p => dukaKovu && dukaKovu.p === p, gSlot, 30000), 'de host speelt de reeks voor de gast');
+  meld(await tot(G.page, p => dukaKovu && dukaKovu.p === p && winkelMan.fase === 'kovu', gSlot, 30000), 'de gast ziet de reeks ook');
+  await tot(G.page, () => dukaKovu && dukaKovu.stap === 3, null, 20000);
+  const loop = await Promise.all(R.map(r => r.page.evaluate(() => dukaKovu ? dukaKovu.stap + '@' + dukaKovu.t.toFixed(2) : '-')));
+  meld(new Set(loop.map(x => x.split('@')[0])).size === 1, 'dezelfde stap bij allebei (' + loop.join(' ') + ')');
+  if (shots){ fs.mkdirSync(shots, { recursive: true }); for (const r of R) await r.page.screenshot({ path: path.join(shots, 'kovuduka_' + r.wie + '.png') }); }
+  meld(await tot(G.page, () => mpKoop().kovu === true, null, 30000), 'de gast krijgt Kovu');
+  meld(await G.page.evaluate(() => dukaKovu && dukaKovu.stap === 4), 'op het beeld waar de balk zijn hand verlaat (nog in clip 4)');
+  meld(await G.page.evaluate(() => kovuAan()), 'kovuAan bij de gast');
+  meld(await tot(H.page, () => !dukaKovu && winkelMan.fase === 'rust', null, 15000) && await tot(G.page, () => !dukaKovu, null, 5000), 'daarna weer gewone Duka bij allebei');
+  // de host
+  await H.page.evaluate(bijToonbank);
+  meld(await tot(H.page, () => (binnenEBij() || {}).soort === 'bijl', null, 15000), 'de host met de bijl: ook E bij de toonbank');
+  await H.page.evaluate(() => binnenE());
+  meld(await tot(G.page, () => dukaKovu && dukaKovu.p === 0, null, 10000), 'de gast ziet de reeks van de host');
+  meld(await tot(H.page, () => mpKoop().kovu === true, null, 40000), 'de host krijgt Kovu');
+  meld(await G.page.evaluate(() => mpKoop().kovu === true), 'en de gast heeft de zijne nog');
+  await tot(H.page, () => !dukaKovu, null, 15000);
+  // de winkel gaat dicht voor de reeks klaar is
+  await G.page.evaluate(bijToonbank);
+  await tot(G.page, () => (binnenEBij() || {}).soort === 'bijl', null, 15000);
+  await G.page.evaluate(() => binnenE());
+  await tot(H.page, () => dukaKovu && dukaKovu.stap === 2, null, 20000);
+  for (const r of R) await r.page.evaluate(() => mpcKlaarDruk());
+  meld(await tot(G.page, () => !pvp.coop.inWinkel, null, 15000), 'Ready van iedereen: de winkel gaat dicht tijdens de reeks');
+  meld(await G.page.evaluate(() => mpKoop().kovu === true && !buitHeb('bijl') && !dukaKovuMijn), 'de gast heeft Kovu toch');
+  meld(await H.page.evaluate(() => !dukaKovu && !dukaKovuRij.length), 'de host is de reeks kwijt');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --sperenzien: de gast draagt een Pathfinder in de hand, een Shield Piercer en Ardhi's Reach op de rug, met gif; de host
@@ -1415,7 +1465,7 @@ async function elk(H, G){
       meld(!mis.length, r.wie + ': alle bordjes te klikken op ' + await r.page.evaluate(() => innerWidth + 'x' + innerHeight) + (mis.length ? ' (' + mis.slice(0, 4).join('; ') + ')' : ''));
     }
   }
-  if (stokken.length && !args.includes('--neer') && !args.includes('--baaskist')){   // --neer en --baaskist: niet de hele stokkenproef
+  if (stokken.length && !args.includes('--neer') && !args.includes('--baaskist') && !args.includes('--kovuduka')){   // --neer en --baaskist: niet de hele stokkenproef
     await wacht(1500);
     for (const r of ramen){
       const st = await r.page.evaluate(() => ({ aan: stokAan(), spear, rug: RUG_MAX,
@@ -1641,6 +1691,7 @@ async function elk(H, G){
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--neer')){ await neerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--baaskist')){ await buitProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--reinier')){ await reiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--zilverhart')){ await zhProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

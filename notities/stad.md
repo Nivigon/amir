@@ -859,9 +859,15 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   de lus herhaalt tot die klaar is), een crossfade van `DKOVU.fade` (0,18 s) van clip 3 bron 193 naar clip 4 bron 26 (beide
   houdingen apart getekend en opgeteld, zodat hij halverwege niet doorschijnt; Kovu op het blad vervaagt tegelijk), clip 4,
   idle. De sprong in die overgang (Grok liet clip 4 dieper gebukt beginnen) is het zwakke punt: beoordelen in de sandbox.
-  Nog niet in een level en nog niet over het netwerk. Wat nog moet: Kovu naar de klant laten gaan op ongeveer bron 169
-  (nu volgt het spel de wegvliegende balk tot hij uit beeld is), de geluiden, en de echte aanleiding (een stokspeler met de
-  bijl in de tas). Sandbox onder De stad: **Duka: Kovu** (de hele reeks, telkens opnieuw), **Kovu: 3 to 4** (alleen de
+  **In Co-op (ook Co-op solo en City Survival)**: een stokspeler met de bijl (`buitHeb('bijl')`) en nog zonder Kovu ziet bij de
+  toonbank "Give Duka the Veteran's Axe" en E geeft hem af (`binnenEBij` soort `bijl`, `dukaKovuMag`, `dukaKovuGeef`): de bijl
+  gaat uit zijn tas, en de host zet hem in de rij (`dukaKovuRij`, een gast stuurt `dkovu`). De host speelt de reeks; de stand
+  (stap, tijd, breekanimatie, wie) gaat als achtste veld mee in `dk` (`dukaNetUit`, `dukaKovuNetZet`), zodat iedereen in de
+  winkel dezelfde Duka ziet; een gast die de frames nog laadt ziet zolang de gewone Duka. De speler zelf krijgt Kovu
+  (`mpKoop().kovu`, `dukaKovuKrijg`) op bronbeeld `DKOVU.los` (169) van clip 4, waar de balk zijn hand verlaat, of meteen als de
+  winkel dichtgaat (`dukaKovuAf` in `mpcWinkelUit`). Proef: `node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast`.
+  Wat nog moet: Kovu zichtbaar naar de klant laten vliegen (nu volgt het spel de wegvliegende balk tot hij uit beeld is), de
+  geluiden, en een refresh midden in de reeks (dan is de bijl weg en is er nog geen Kovu). Sandbox onder De stad: **Duka: Kovu** (de hele reeks, telkens opnieuw), **Kovu: 3 to 4** (alleen de
   laatste seconde van de lus, de overgang en clip 4) en **Kovu slow** (30 procent).
 - **Het geheim (easter egg, 21-11-2026)** (`WINKEL.geheim`, `winkelGeheim`, `winkelGeheimZet`, `winkelGeheimStap`,
   `winkelGeheimLinks`, `winkelGeheimDeurX`): in een winkel met `geheim: { naar }` (nu alleen Ishmul) loopt hij soms
