@@ -630,7 +630,8 @@ soort die zo begint: `mpStandaard`).
   zo'n 5 spawns. Hij krijgt meer dan dat: 150 punten (`MPC.punten.reinier`) en 15 goud per persoon (`MPC.killGoud.reinier`),
   omdat hij met andere vijanden erbij veel taaier is dan alleen (de gok gaat niet samen met een klap van achteren).
 - **Wanneer.** Vanaf ronde `vanaf` (6), uit een knikkerzak van `knikkers` (2) met `raak` (1) per potje (`pvp.coop.reiZak`,
-  regel 16), hooguit een per ronde. Hij neemt de plek van `telt` (5) gewone spawns in (`mpcRonde`), op een willekeurige plek
+  regel 16), hooguit een per ronde, en nooit twee tegelijk (opdrachtgever, 01-12-2026), hoeveel spawns er ook in de ronde
+  passen: leeft er nog een (`mpcReiLeeft`), dan trekt `mpcRonde` er geen, en `mpcSpawn` weigert er een tweede als grendel. Hij neemt de plek van `telt` (5) gewone spawns in (`mpcRonde`), op een willekeurige plek
   in de ronde. Alleen Reinier aan telt niet voor Start (`mpKnoppen`). Hij komt uit een benedendeur of van de mensenkant
   (niet in `STAD_DEUR.bovenSoorten`) en loopt op zijn doel af (`st: 'loop'` met `nader`); pas als hij je ziet (binnen
   `REI.zicht`, zo'n 1800 px) rent hij. In Ishmul loopt hij zo een paar seconden, van de verste kant hooguit een halve minuut.

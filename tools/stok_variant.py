@@ -25,6 +25,7 @@ Gebruik:  python3 tools/stok_variant.py --rij 1 --uit stokken_klauw --grip 125,3
           python3 tools/stok_variant.py --rij 3 --uit stokken_goud --slip 24,30,12
           python3 tools/stok_variant.py --rij 0 --uit stokken_kovu --plaat design/kovu/bron/kovu_plaat.png --kop 918 --gripx 348 --grip 70,80,45
           --rij: welke stok van de plaat (0 is de bovenste); --grip: de kleur van de slippen
+          --sets springen: alleen die sets opnieuw (een nieuwe set), de andere frames blijven staan
 Daarna:   de map ook naar klein/karakters/amir/ kopieren (de frames zijn lager dan de drempel van gen-klein.py, die
           kopieert ze ongewijzigd) en python3 tools/gen-offline-manifest.py
 """
@@ -238,6 +239,7 @@ def main():
     ap.add_argument('--plaat', default=None, help='een andere Grok-plaat dan bron/stokken_vet_grok.jpg (pad vanaf de repo)')
     ap.add_argument('--kop', type=int, default=None, help='x op de plaat waar de kop begint (Kovu: de kraag)')
     ap.add_argument('--gripx', type=int, default=None, help='x op de plaat van het midden van de grip (Kovu: het bindsel)')
+    ap.add_argument('--sets', default='', help='alleen deze sets opnieuw (met komma\'s), de rest blijft staan')
     ap.add_argument('--alleen', default=None, help='alleen stok j van elk frame wisselen (een gemengd paar); voor: de stok in de voorste vuist van frame 0, gevolgd over de frames')
     o = ap.parse_args()
     global PLAAT, KOP_X, GRIP_X, ALLEEN
@@ -251,7 +253,9 @@ def main():
         return cache[(k, kont)]
     uit = os.path.join(AMIR, o.uit)
     vh = voor_hand(H)
+    sets = [z for z in o.sets.split(',') if z]
     for zet, frames in H.items():
+        if sets and zet not in sets: continue
         os.makedirs(os.path.join(uit, zet), exist_ok=True)
         for i, st in enumerate(frames):
             if o.alleen == 'voor': ALLEEN = vh[zet][i]
