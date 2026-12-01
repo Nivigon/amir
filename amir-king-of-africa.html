@@ -81917,7 +81917,8 @@ function mpcRonde(n){
   const rij = [];
   let tal = C.start + (n - 1) * C.erbij, rei = false;
   // Reinier (een optie): vanaf ronde MPC.reinier.vanaf, uit de knikkerzak, en hij neemt de plek van `telt` gewone vijanden in
-  if (C.vij.reinier && C.vij.reinier !== 'uit' && n >= MPC.reinier.vanaf && mpcReiKnikker()){ rei = true; tal -= MPC.reinier.telt; }
+  // nooit twee Reiniers tegelijk (opdrachtgever): leeft er nog een, dan trekt deze ronde er geen, hoeveel plek er ook is
+  if (C.vij.reinier && C.vij.reinier !== 'uit' && n >= MPC.reinier.vanaf && !mpcReiLeeft() && mpcReiKnikker()){ rei = true; tal -= MPC.reinier.telt; }
   for (let i = 0; i < tal && aan.length; i++){
     const q = aan[Math.floor(Math.random() * aan.length)], v = C.vij[q.k];
     rij.push({ k: q.k, hard: v === 'moeilijk' || (v === 'beide' && Math.random() < 0.5) });
@@ -81925,6 +81926,8 @@ function mpcRonde(n){
   if (rei) rij.splice(Math.floor(Math.random() * (rij.length + 1)), 0, { k: 'reinier', hard: false });   // ergens in de ronde, niet altijd eerst
   return rij;
 }
+// leeft er een Reinier in Co-op of Survival (ook een die nog binnenkomt): dan komt er geen tweede bij
+function mpcReiLeeft(){ return reinieren.some(mpcLeeft); }
 // de knikkerzak van Reinier (regel 16): MPC.reinier.knikkers knikkers waarvan .raak raak, per potje een verse (pvp.coop)
 function mpcReiKnikker(){
   const C = pvp.coop, R = MPC.reinier;
@@ -81949,6 +81952,7 @@ const MPC_DIER = new Set(['slang', 'scorp', 'hyena', 'goudaap']);
 function mpRustAan(o){ return !!(o && o.mpRustTot && performance.now() < o.mpRustTot); }
 // een vijand erbij: een dier van de zijkant, een mens uit een deur (een kruisboog liefst op het balkon)
 function mpcSpawn(sp){
+  if (sp.k === 'reinier' && mpcReiLeeft()) return;   // de grendel: nooit twee Reiniers tegelijk, ook niet als de rij er per ongeluk twee had
   const K = mpcKaart(), dier = MPC_DIER.has(sp.k), vast = dier ? K.dierKant : K.mensKant;
   const lev = mpcLevend(), kant = vast || (Math.random() < 0.5 ? -1 : 1);
   const rechts = cliffAt().wall - 220, links = endWall() + 220;
