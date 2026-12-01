@@ -37,6 +37,8 @@ SCH_A, SCH_LICHT_A, SCH_WIJD_A = 0.92, 0.30, 0.30
 SCH_LICHT_BLUR, SCH_WIJD_BLUR = 7, 20
 GELIJK_MIN = 0.6                            # zo veel van de gepaste bijl moet het frame laten zien, anders geen gloed
 TS = 0.4                                    # het sjabloon op deze maat (dicht bij de spelmaat)
+BRON_NAMEN = ('bijl.png', 'blad.png', 'scheur.png')   # rei_bijl_wissel.py zoekt hiermee de oude bijl (de *_oud.png)
+laad_bron_breedte = None                    # de breedte van het sjabloon (gezet door laad_bron)
 
 sift = cv2.SIFT_create(nfeatures=4000, contrastThreshold=0.02)
 bf = cv2.BFMatcher()
@@ -49,10 +51,12 @@ def grijs(rgba):
 
 
 def laad_bron():
-    bijl = np.array(Image.open(os.path.join(BRON, 'bijl.png')).convert('RGBA'))
-    blad = np.array(Image.open(os.path.join(BRON, 'blad.png')).convert('L'))
-    sch = np.array(Image.open(os.path.join(BRON, 'scheur.png')).convert('L'))
+    global laad_bron_breedte
+    bijl = np.array(Image.open(os.path.join(BRON, BRON_NAMEN[0])).convert('RGBA'))
+    blad = np.array(Image.open(os.path.join(BRON, BRON_NAMEN[1])).convert('L'))
+    sch = np.array(Image.open(os.path.join(BRON, BRON_NAMEN[2])).convert('L'))
     k = lambda a, interp=cv2.INTER_AREA: cv2.resize(a, None, fx=TS, fy=TS, interpolation=interp)
+    laad_bron_breedte = k(bijl).shape[1]
     sjab = {}
     for flip in (0, 1):
         f = (lambda a: a[:, ::-1].copy()) if flip else (lambda a: a)

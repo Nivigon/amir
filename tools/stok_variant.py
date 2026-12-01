@@ -23,7 +23,7 @@ Uit:
 Gebruik:  python3 tools/stok_variant.py --rij 1 --uit stokken_klauw --grip 125,30,35
           python3 tools/stok_variant.py --rij 0 --uit stokken_ardhi --plaat design/ardhi/bron/stok_grok.jpg --grip 70,120,40
           python3 tools/stok_variant.py --rij 3 --uit stokken_goud --slip 24,30,12
-          python3 tools/stok_variant.py --rij 0 --uit stokken_kovu --plaat design/kovu/bron/kovu_plaat.png --kop 918 --gripx 348 --grip 70,80,45
+          python3 tools/stok_variant.py --rij 0 --uit stokken_kovu --plaat design/kovu/bron/oud/kovu_plaat_oud.png --kop 918 --gripx 348 --grip 70,80,45  (de oude Kovu; nu tools/kovu_frames.py)
           --rij: welke stok van de plaat (0 is de bovenste); --grip: de kleur van de slippen
           --sets springen: alleen die sets opnieuw (een nieuwe set), de andere frames blijven staan
 Daarna:   de map ook naar klein/karakters/amir/ kopieren (de frames zijn lager dan de drempel van gen-klein.py, die

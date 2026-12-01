@@ -488,6 +488,19 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   want de volgorde in `stokhoeken.json` ligt niet vast) en de andere stok in de andere (`tools/stok_kovu_mix.py`). De kop
   is op verzoek gespiegeld (blad en slagtand aan de andere kant dan op de Grok-plaat). Er is nog geen idle op de
   schouders met Kovu: met Kovu blijft hij in `staan`.
+- **Nieuw ontwerp (01-12-2026): de tandenknots, variant kort2.** De oude Kovu (gebroken bijl met benen haak) was in de
+  hand niet indrukwekkend genoeg. Nu de gebroken versie van de nieuwe bijl van Reinier: een dikke knotskop met witte
+  slagtanden, een stomp van het blad, felgroen koord en wimpel, roodbruin hout. Tom wilde de schacht niet veel dunner dan
+  de witte Lion Claw en de reikwijdte net iets langer: schacht 15 px met omlijning (net als de andere stokken), reikwijdte
+  ~164 px vanaf de vuist (Lion Claw 151, oude Kovu 160). De plaat (`design/kovu/bron/kovu_kort2_plaat.png`) maakt
+  `tools/kovu_plaat.py` uit de lange Grok-tekening (`kovu_lang_grok.png`): wit eruit, spiegelen, 185 px kaal hout eruit,
+  schacht 1,22x dikker, wimpel 0,7x. De frames maakt `tools/kovu_frames.py` (de functies van `stok_variant.py`, maar
+  gelijkmatig geschaald, 0,2876, in plaats van een vaste kern van 12 px), groot en klein. Per set een maat die in het
+  canvas past: volle maat in rennen, bukken, sluipen, slag, stapslag, grondklap, laag en blok; slag2 0,99, staan 0,9
+  (de kop net boven de grond), draaiterug 0,91, draaislag 0,86, springen 0,74 (anders onder zijn voeten afgesneden). Dat
+  verspringen tussen sets is het grootste gebrek. Het witte bindsel zit in de vuist en piept als randjes uit. Oude plaat:
+  `design/kovu/bron/oud/`. Al eerder in de stokframes (niet van Kovu): in `stokken_klauw/grondklap_17` is de andere
+  stok een zwarte Hardwood, en slag_06, stapslag_21/27 en slag2 20/21 hebben paarse of roze vlekjes.
 - Test 104 (reeks Sticks): kies de stok naast Kovu, zes levens (`levens`), een bandietgolf om en om links en rechts.
   Sandboxknop Kovu (naast de gewone stok). Proefrit: `node tools/kovu_test.js [map]`.
 
