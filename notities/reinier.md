@@ -175,12 +175,13 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
    (`reiKapRaak`, `bij` lag bij `body[0] + uitDisp`). Wie tegen hem aan stond kon eindeloos blijven slaan: elke kap van de
    gok ging over hem heen. Nu loopt de strook vanaf `lijfHalf` achter zijn anker tot het blad, dus dichtbij blijven staan
    kost twee levens; in zijn rug (verder dan `lijfHalf`) blijft vrij.
-   **Dazed (01-12-2026, `DAZED`, sandboxknop **Dazed**):** raakt zijn uitvalskap, dan slaat hij Amir `cellen` (3) Maker-cellen
-   terug met stof bij de inslag en een sliert langs de grond, en zit Amir 0,9 s op een knie (`neer`, `zit`, `op`; de eerste
-   beelden van de val, `NEER`, tot beeld `knie`) met "Dazed" en drie sterretjes boven zijn hoofd. In die tijd staat hij vast
-   (`dazedVast` in `amirVast`) en is de speer op zijn rug weg. Zo zit je het strafvenster uit (zijn bijl zit vast); geen
-   stunlock, want na de klap ben je 1,3 s onkwetsbaar. In de lucht geraakt: alleen de terugslag. Uit is de oude kleine
-   terugslag. `dazedStart(fromLeft)` is algemeen; nu roept alleen `reiKapRaak` hem aan.
+   **Dazed (01-12-2026, `DAZED`, sandboxknop **Dazed**):** raakt zijn uitvalskap of zijn draaizwaai, dan slaat hij Amir
+   `cellen` (4,5) Maker-cellen terug met stof bij de inslag en een sliert langs de grond, en staat Amir `duur` (1,6 s)
+   versuft: zijn gewone idle, licht verkleurd (`DAZED.filter`, zonder knipperen), met "Dazed" en drie sterretjes boven
+   zijn hoofd. In die tijd staat hij vast (`dazedVast` in `amirVast`). Geen stunlock: hij is onkwetsbaar tot `vrij`
+   (0,3 s) na het versuft zijn. In de lucht geraakt: alleen de terugslag. Uit is de oude kleine terugslag. Eerst zat hij
+   0,9 s op een knie (beelden uit de val, `NEER`); Tom wilde liever de idle, verder weg en langer.
+   `dazedStart(fromLeft)` is algemeen; nu roepen `reiKapRaak` en `reiZwaaiRaak` hem aan.
 2. **Zijn rug.** Solo: een getimede rol langs hem heen en dan zijn rug; de speer telt daar dubbel, met de stokken
    wankelt hij bij de tweede klap.
    **Gebouwd** (`REI.rug`, sandboxknop **Back**, `hitReinier(s, soort)` met soort `steek`, `stok`, `worp` of `zwaai`):
