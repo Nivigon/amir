@@ -24,7 +24,11 @@ wel plek zijn. `winkelBetaal` doet het betalen en het schudden.
 (**Bigger bag**, `MPC_WINKEL` 'tas', de teller `K.tas`, prijzen `TAS.prijs`) tot `TAS.max` (7). Het symbool
 (`items/winkel/tas.png`, een buidel met een plusje) is tijdelijk. Een plek per ding: eerst de kalebassen
 (`hppotionCarry`), dan het gif (`gifCarry`), dan de spullen van Kivuli (`islotLijst`); `invGebruikt()` telt ze.
-Undo of verkopen van een tasplek kan alleen als die plek leeg is. `invVol()` is de enige check op ruimte: het oprapen van een kalebas, de winkel en de sandbox gebruiken
+Undo of verkopen van een tasplek kan alleen als die plek leeg is. Op het tasje in de HUD staat een teller
+(`#invtel`, `invTelStap`, elk beeld in `updateHppotions`), rood als hij vol is. Loop je met een volle tas over een
+kalebas, dan blijft hij liggen met "Your bag is full" en schudt het tasje (`invVolMeld`, hooguit eens per
+`INV_VOL_MELD` s). Een kalebas uit een ton van Co-op (`mpcBuitKrijg`, het bericht `buit` met de plek van de ton) drink
+je met een volle tas meteen als je een leven mist; anders valt hij bij de ton op de grond, alleen bij jou. `invVol()` is de enige check op ruimte: het oprapen van een kalebas, de winkel en de sandbox gebruiken
 hem allemaal. I of het tasje in de HUD (`#invknop`) opent hem (`invUIOpen`), het spel staat dan stil (`paused`), en
 Escape, I of Verder sluit hem. Klik op een vak voor de uitleg (`INV_DING`) en de knop: Drinken (`drinkHppotion(true)`,
 mag ook als het spel stilstaat) of Op speren smeren (`gifSmeer`). Het tasje krijgt een groene rand zolang de speren

@@ -1127,6 +1127,12 @@
     border-radius:8px;border:2px solid rgba(242,232,213,.35);background:rgba(20,16,30,.35);cursor:pointer;min-width:0}
   #invknop svg{width:22px;height:22px;display:block}
   #invknop.gif{border-color:#8fe04a;box-shadow:0 0 6px rgba(143,224,74,.55)}
+  #invknop{position:relative}
+  #invknop.shake{animation:hppshake .38s ease}
+  /* de teller op het tasje: zoveel van zoveel plekken vol, rood als hij vol is (invTelStap) */
+  #invtel{position:absolute;right:-6px;bottom:-7px;font:700 10px/1 sans-serif;color:#f2e8d5;background:rgba(20,16,30,.85);
+    border-radius:6px;padding:2px 3px;pointer-events:none}
+  #invtel.vol{color:#fff;background:#b8322a}
   /* te lang voor het scherm (Instellingen en Mes: reacties open): dan scrollt het, en het midden
      blijft het midden zolang het past (de automatische marges boven en onder) */
   #pause{justify-content:flex-start;overflow:auto;padding:12px 0}
@@ -3059,7 +3065,7 @@
     <div id="schijn" title="Feign Death"><img alt=""></div>
     <div id="hppotion" class="none"><img id="hppotionicon" src="items/potions/hppotion.png" alt=""><span id="hppotioncount">0</span></div>
     <div id="goud" class="weg" title="Goud"><i></i><span id="goudtel">0</span></div>
-    <button id="invknop" type="button" title="Inventory (I)" aria-label="Inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="#f2e8d5" stroke-width="2"/><path d="M4 8h16l-1.5 13h-13z" fill="#a8743e" stroke="#f2e8d5" stroke-width="1.6"/><path d="M9 13h6" stroke="#f2e8d5" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    <button id="invknop" type="button" title="Inventory (I)" aria-label="Inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="#f2e8d5" stroke-width="2"/><path d="M4 8h16l-1.5 13h-13z" fill="#a8743e" stroke="#f2e8d5" stroke-width="1.6"/><path d="M9 13h6" stroke="#f2e8d5" stroke-width="1.6" stroke-linecap="round"/></svg><small id="invtel"></small></button>
   </div>
   <div id="mkill" class="weg" aria-hidden="true"><div class="mksnoer"><i></i><b></b><i></i><b></b><i></i><b></b><i></i></div><div class="mkwoord"></div></div>
   <button id="woede" type="button" aria-label="Fury" title="Fury"><img src="design/tribes/bhubesi/logo.png" alt=""><span id="woedebalk"><span id="woedevul"></span></span><kbd>G</kbd></button>
@@ -42006,6 +42012,26 @@ const gifPlas = [], gifDamp = [];                      // op de grond: de plasje
 let gifGast = null;
 function invGebruikt(){ return hppotionCarry + gifCarry + islotLijst().length; }
 function invVol(){ return invGebruikt() >= invMax(); }
+// de teller op het tasje in de HUD: elk beeld nagekeken, alleen bij een verandering geschreven
+let invTelNu = '';
+function invTelStap(){
+  const n = invGebruikt(), m = invMax(), t = n + '/' + m;
+  if (t === invTelNu) return;
+  invTelNu = t;
+  const el = document.getElementById('invtel'); if (!el) return;
+  el.textContent = t; el.classList.toggle('vol', n >= m);
+}
+// loop je tegen iets aan dat niet meer past: een melding en het tasje schudt, hooguit eens per INV_VOL_MELD seconden
+const INV_VOL_MELD = 2.5;
+let invVolMeldT = 0;
+function invVolMeld(){
+  const nu = performance.now() / 1000;
+  if (nu - invVolMeldT < INV_VOL_MELD) return;
+  invVolMeldT = nu;
+  flashHint('Your bag is full');
+  const k = document.getElementById('invknop');
+  if (k){ k.classList.remove('shake'); void k.offsetWidth; k.classList.add('shake'); }
+}
 // welke soorten het gif vatten, en hoe een tik bij die soort aankomt (zijn eigen hit-functie)
 const GIF_SOORTEN = {
   bandiet:   s => hitBandiet(s),
@@ -48264,6 +48290,7 @@ function hppotionFreeSpot(scale){
 // --- elke tel ---------------------------------------------------------------
 function updateHppotions(dt, scale){
   if (!running) return;
+  invTelStap();
   for (let i = hppotions.length - 1; i >= 0; i--){
     const p = hppotions[i];
     p.t += dt;
@@ -48283,9 +48310,9 @@ function updateHppotions(dt, scale){
     } else p.h = p.base;
     // oppakken: gewoon ertegenaan lopen. Zit hij vol, dan blijft het flesje liggen.
     if (p.valt) continue;                          // valt in een ravijn: ravijnDecorStap
-    if (!dead && !won && !fell && !invVol() && hppotionHits(p, scale)){
-      pickHppotion(p);
-      hppotions.splice(i, 1);
+    if (!dead && !won && !fell && hppotionHits(p, scale)){
+      if (invVol()) invVolMeld();                  // de tas is vol: hij blijft liggen, en dat zeggen we
+      else { pickHppotion(p); hppotions.splice(i, 1); }
     }
   }
   if (hppotionFreeMode()){
@@ -83148,10 +83175,23 @@ function mpcTonBuit(t, wie){
     return;
   }
   const k = mpcKnikker();
-  if (wie === 0) mpcBuitKrijg(k); else pvpZendAan(wie, { t: 'buit', k });
+  const x = t.x, h = tonBodem(t);                   // waar de ton stond: daar valt een kalebas die niet meer in de tas past
+  if (wie === 0) mpcBuitKrijg(k, x, h); else pvpZendAan(wie, { t: 'buit', k, x, h });
 }
-function mpcBuitKrijg(k){
-  if (k === 'kalebas'){ hppotionCarry++; hppotionHud(); hppotionHudAnim('pulse'); flashHint('A gourd from the barrel (Q to drink)'); }
+// een kalebas uit de ton met een volle tas: mis je een leven, dan drink je hem meteen; anders valt hij bij de ton op de
+// grond (alleen bij jou), zodat je hem later pakt als er weer plek is (TAS)
+function mpcBuitKrijg(k, x, h){
+  const vol = Math.max(HPPOTION_HP_MAX, levensStart());
+  if (k === 'kalebas' && invVol() && lives < vol){
+    lives = Math.min(vol, lives + HPPOTION_HEAL); drawLives(); hppotionLivesAnim(); hppotionDrinkT = HPPOTION_DRINK_T; playHppotionDrinkSound();
+    flashHint('Your bag is full: you drank the gourd from the barrel');
+  }
+  else if (k === 'kalebas' && invVol()){
+    const p = dropHppotion(x != null ? x : world, h != null ? h + 40 : undefined);
+    const t = x != null && tonnen.find(o => Math.abs(o.x - x) < 5 && o.vloer); if (t) p.vloer = t.vloer;   // op een dak blijft hij erop
+    flashHint('Your bag is full: the gourd fell by the barrel'); invVolMeldT = performance.now() / 1000;
+  }
+  else if (k === 'kalebas'){ hppotionCarry++; hppotionHud(); hppotionHudAnim('pulse'); flashHint('A gourd from the barrel (Q to drink)'); }
   else { pvp.coop.goud += MPC.goud; flashHint('+' + MPC.goud + ' gold'); }
   mpCoopHud();
 }
@@ -83660,7 +83700,7 @@ function mpCoopOntvang(m){
   if (m.t === 'ton'){ if (!tonnen.some(t => t.mpId === m.d.id)) mpcTonZet(m.d, true); return true; }
   if (m.t === 'tonH'){ const t = tonnen.find(o => o.mpId === m.id); if (pvp.host && t) mpcTonRaak(t, m.from, m.p); return true; }
   if (m.t === 'tonR'){ const t = tonnen.find(o => o.mpId === m.id); if (!pvp.host && t) mpcTonRaakOrig(t, m.from, true); return true; }
-  if (m.t === 'buit'){ mpcBuitKrijg(m.k); return true; }
+  if (m.t === 'buit'){ mpcBuitKrijg(m.k, m.x, m.h); return true; }
   if (m.t === 'tonWeg'){ const t = tonnen.find(o => o.mpId === m.id); if (t) t.weg = true; return true; }
   if (m.t === 'rek'){ const r = wapenrekken[0]; if (r && r.n !== m.n){ r.uit = { i: Math.max(0, m.n), t: WAPENREK.uit }; r.n = m.n; } return true; }
   if (m.t === 'sym'){ if (!C.symbolen.some(S => S.id === m.id)) C.symbolen.push({ id: m.id, x: m.x, h: m.h, voor: m.voor }); return true; }
