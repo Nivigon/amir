@@ -3875,6 +3875,7 @@ function laadMist(src){
   // Tijdens het wachten staat het weer in laadOpen, zodat de poort erop wacht. Pas na de laatste
   // poging is het opgegeven (laadMist), en dan probeert de volgende laadPoort het nog eens (laadKapot).
   function mis(){ const img = this, src = img.src; setTimeout(() => {
+    if (!src || src === location.href.split('#')[0]) return;   // een lege bron (vrijgegeven plaatje) is geen ontbrekend plaatje
     if (!img.complete || img.naturalWidth !== 0 || img.src !== src) return;
     const n = img._laadPoging || 0;
     if (n < LAAD_OPNIEUW.wacht.length){
@@ -32537,7 +32538,7 @@ function vegwTeken(soort, still, bx, by, h, flip, o, wx, far, g2 = ctx){
     vegwOpruim = nu;
     // een sheet van een plant die in dit level staat blijft (vegwLaadLevel, laadNodig): opnieuw uitpakken was een hapering
     for (const pad in vegwImgs) if (nu - vegwImgs[pad].t > VEGW.los * 1000 && !(laadGebruik && laadGebruik.has('vegw:' + pad))){
-      vegwImgs[pad].img.src = ''; delete vegwImgs[pad];
+      vegwImgs[pad].img.removeAttribute('src'); delete vegwImgs[pad];
     }
   }
 }
@@ -65187,7 +65188,7 @@ function loop(now){
   plafondBlok(halfWNow);              // en het steen waar de plafondlijn onder je kruin duikt
   zakBlok(halfWNow);                                 // en het zakkende plafond: tegenhouden, opzij duwen of pletten
   updateJump(dt, plats, halfWNow);
-  if (pvp) pvpStap(realDt);                       // PvP: de stand doorsturen en de andere Amir bijschuiven
+  if (pvp){ lusNetGedaan = true; pvpStap(realDt); }   // PvP: de stand doorsturen en de andere Amir bijschuiven (lusNetGedaan: zie safeLoop)
   // waar stond hij voor het laatst op vaste grond? Daar komt een verloren speer terug
   if (onGround && !fell && !gatOp(world, ph) && waterDepthAt(world, ph) < 0.2) lastSolid = world;
   // staat hij op de speer? Dan buigt de schacht door (zie javUpdate)
@@ -67779,13 +67780,26 @@ addEventListener('keydown', e => {
   meterToon();
   if (meterAan) meterEl.textContent = 'measuring...';
 });
+// Valt de lus om, dan sloeg hij alles erna over, ook de netwerkstap (pvpStap staat halverwege loop). Kwam dezelfde fout
+// elk beeld terug, dan stond het beeld bij de host stil (de muziek liep door), stuurde hij niets meer, en verloor de
+// gast na PVP.stilte de verbinding. Daarom: is pvpStap dit beeld nog niet gedraaid, dan draait hij hier alsnog, zodat
+// de verbinding en de rondes van Co-op blijven lopen. En komt dezelfde fout beeld na beeld terug (LUS_FOUT.vast), dan
+// blijft hij in beeld staan met de plek in de code, en gaat hij mee in de tester-logging (tlogVast, veld fout).
+const LUS_FOUT = { vast: 30 };                      // zoveel beelden achter elkaar dezelfde fout: het spel hangt erop
+let lusNetGedaan = false, lusFoutSl = '', lusFoutN = 0, lusVorigNu = 0, lusFoutVast = '';
 function safeLoop(now){
   const meterT0 = meterAan ? performance.now() : 0;
-  try { loop(now); }
+  const rdt = lusVorigNu ? Math.max(0, Math.min((now - lusVorigNu) / 1000, 0.1)) : 0;
+  lusVorigNu = now; lusNetGedaan = false;
+  try { loop(now); if (lusFoutN){ if (lusFoutN >= LUS_FOUT.vast) lusFoutLos(); lusFoutN = 0; lusFoutSl = ''; } }
   catch (err){
     if (camSwap !== null){ world = camSwap; camSwap = null; }
     try { tekenHerstel(); } catch (e) {}
-    meldFout(foutSleutel(err), 'Er ging iets mis bij het tekenen: ' + foutKort(err), err);
+    const sl = foutSleutel(err);
+    meldFout(sl, 'Er ging iets mis bij het tekenen: ' + foutKort(err), err);
+    lusFoutN = sl === lusFoutSl ? lusFoutN + 1 : 1; lusFoutSl = sl;
+    if (lusFoutN === LUS_FOUT.vast) lusFoutBlijft(err, sl);
+    if (pvp && !lusNetGedaan) try { pvpStap(rdt); } catch (e) { meldFout(foutSleutel(e), 'Er ging iets mis met de verbinding: ' + foutKort(e), e); }
     lusVraag();
   }
   try { amirRenGeluid(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis met de voetstappen: ' + foutKort(err), err); }
@@ -67793,6 +67807,18 @@ function safeLoop(now){
   try { gidsRenGeluid(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis met de voetstappen van de gids: ' + foutKort(err), err); }
   try { drawTouch(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis bij het tekenen: ' + foutKort(err), err); }
   if (meterAan) try { meterStap(now, performance.now() - meterT0); } catch (err) {}
+}
+// de lus hangt op een fout: in beeld laten staan (Engels, de speler leest het) met de plek, voor een schermafdruk
+function lusFoutBlijft(err, sl){
+  const plek = (sl.split('|')[1] || '').replace(/^at\s+/, '').replace(/https?:\/\/[^\s)]*\//, '');
+  lusFoutVast = foutKort(err) + (plek ? ' @ ' + plek : '');
+  console.error('lus hangt op een fout (' + LUS_FOUT.vast + ' beelden achter elkaar): ' + lusFoutVast, err);
+  const el = document.getElementById('fout');
+  if (el){ clearTimeout(meldFout.klok); el.textContent = 'The game is stuck on an error: ' + lusFoutVast; el.classList.remove('gone'); }
+}
+function lusFoutLos(){
+  const el = document.getElementById('fout');
+  if (el){ clearTimeout(meldFout.klok); meldFout.klok = setTimeout(() => el.classList.add('gone'), 6000); }
 }
 // ---- de lus op de achtergrond: de host van Co-op loopt door als hij wegklikt ----
 // De lus hangt aan requestAnimationFrame, en dat zet de browser stil zodra het tabblad verborgen is (ander
@@ -69375,7 +69401,7 @@ function laadVrij(){
     baviaanImg = bavHangImgs = bavAfzetImgs = bavValImgs = bavLandingImgs = bavBrulImgs = bavSchudImgs = null;
     bavRunImgs = bavHapImgs = bavSprongImgs = bavDoodImgs = bavGromImgs = bavSlagImgs = null;
   }
-  for (const pad in vegwImgs) if (!nodig('vegw:' + pad)){ vegwImgs[pad].img.src = ''; delete vegwImgs[pad]; }   // de windsheets (VEGW)
+  for (const pad in vegwImgs) if (!nodig('vegw:' + pad)){ vegwImgs[pad].img.removeAttribute('src'); delete vegwImgs[pad]; }   // de windsheets (VEGW); geen src = '': dat vroeg de pagina zelf als plaatje op en meldde hem als ontbrekend
   if (gaapImg && !nodig('gaap') && !level.apenArena){
     gaapImg = gaapHangImgs = gaapAfzetImgs = gaapValImgs = gaapLandingImgs = gaapRunImgs = gaapHapImgs = null;
     gaapBrulImgs = gaapGromImgs = gaapDoodImgs = gaapSprongImgs = gaapWandImg = gaapWandTegel = null;
@@ -71122,6 +71148,7 @@ function tlogVast(velden){
   }
   if (tlogAan()){ const b = tlogBezit(); if (b) velden.bezit = b; }   // wat hij bij zich had
   if (tlog.koop && tlog.koop.length){ velden.koop = tlog.koop.join(' '); tlog.koop = []; }
+  if (typeof lusFoutVast === 'string' && lusFoutVast){ velden.fout = lusFoutVast; lusFoutVast = ''; }   // de lus hing op deze fout (safeLoop)
   return velden;
 }
 // de poging dicht en de regel weg; reden: uit, dood, herstart, menu of weg (het tabblad dicht)

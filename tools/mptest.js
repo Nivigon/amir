@@ -57,6 +57,8 @@
 //                                        bij iedereen aankomt), dat ze achter het laadscherm al gekleurd zijn, dat er na het
 //                                        kleuren geen paars in de broek over is, en of er in het spel nog lapjes bij kwamen
 //                                        (zonder --stokken: of de outfits van Mkuki achter het laadscherm al gekleurd zijn)
+//   node tools/mptest.js --lusfout --spelers 2   de lus van de host valt elk beeld om (zakBlok gooit): de gast moet verbonden
+//                                        blijven, de rondes lopen door, de fout blijft met zijn plek in beeld (safeLoop, LUS_FOUT)
 //   node tools/mptest.js --profiel       meet de lag: per venster beeldtijd, ons eigen JS per beeld (gemiddeld, p95, slechtste),
 //                                        haperingen, de bytes en berichten per seconde over de lijn (per soort bericht), en een
 //                                        CPU-profiel met de functies die de meeste tijd kosten. Met --epkaart 0 of b3 een level
@@ -1386,6 +1388,19 @@ async function elk(H, G){
   let los = true;
   for (const r of ramen) los = await tot(r.page, () => running && !laadWacht, null, 90000) && los;
   meld(los, 'de gast is geladen: iedereen los');
+  if (args.includes('--lusfout')){
+    await H.page.evaluate(() => { window.__zb = zakBlok; zakBlok = () => { throw new Error('proeffout'); }; });
+    for (let i = 0; i < 12; i++){
+      await H.page.waitForTimeout(2500);
+      const h = await H.page.evaluate(() => ({ t: +pvp.t.toFixed(1), fase: pvp.coop.fase, r: pvp.coop.ronde, n: lusFoutN, el: document.getElementById('fout').textContent, zicht: !document.getElementById('fout').classList.contains('gone') }));
+      const g = await ramen[1].page.evaluate(() => pvp ? { t: +pvp.t.toFixed(1), geh: +(pvp.peers[0] ? pvp.t - pvp.peers[0].gehoord : -1).toFixed(1) } : 'weg');
+      console.log('LUS', JSON.stringify(h), JSON.stringify(g));
+    }
+    await H.page.evaluate(() => { zakBlok = window.__zb; });
+    await H.page.waitForTimeout(8000);
+    console.log('NA', JSON.stringify(await H.page.evaluate(() => ({ n: lusFoutN, zicht: !document.getElementById('fout').classList.contains('gone'), tl: tlogVast({}).fout }))));
+    process.exit(0);
+  }
   // --ronde N: de host springt naar ronde N (de volgende ronde is N); --geenwinkel: geen winkel tussendoor; --pauze s
   if (opt('--ronde', null) || args.includes('--geenwinkel') || opt('--pauze', null))
     await H.page.evaluate(([n, gw, pz]) => {
