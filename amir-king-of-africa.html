@@ -2185,6 +2185,8 @@
         <button id="sbreivloei" class="on" title="Reinier 1: all frames in his attacks, a short blend between clips and turns, and breathing while he stands still. Off shows the old look, to compare">Smooth: on</button>
         <button id="sbreigok" class="on" title="Reinier 1: every hit that lands counts. A first hit makes him stagger, and he hits back after a fast, medium or slow pause (a marble bag): hit once and roll away, or gamble on a second hit. Off is the old version, where he was briefly untouchable after a hit">Gamble: on</button>
         <button id="sbreidazed" class="on" title="Reinier 1: his lunging chop and his spinning swing throw you far back with a trail of dust, and you stand Dazed for a moment: no moving, striking, rolling or jumping. Off is the old, small knockback">Dazed: on</button>
+        <button id="sbreiontw" class="on" title="Reinier 1: his spinning swing knocks the weapon out of your hand, also when you block it with the sticks. The spear lands on the ground, the sticks too: pick them up with E. Off: you keep your weapon">Disarm: on</button>
+        <button id="sbreiaggro" class="on" title="Reinier 1, Co-op: he goes after whoever hurts him most (a hit, more in his back, most for a spear in his body or pulling it out), with a growl and a red bar above the name when he switches. Off: the nearest player">Aggro: on</button>
         <button id="sbreirug" class="on" title="Reinier 1: his back is weak. A spear in his back (thrust or throw) does double damage; with the sticks, two quick hits in his back make him stagger. Roll through his chop or sweep and he loses you for a moment, so you can get behind him. Off is the old version">Back: on</button>
         <button id="sbreispeer" class="on" title="Reinier 1: a thrown spear sticks in him, bleeds and slows him down. In his back he goes berserk for 3 s (stay away), then hold E behind him to pull it out: 2 damage and your spear back. From the front with nobody close he pulls it out himself and drops it. Off is the old version, where the spear just falls">Spear in body: on</button>
         <span class="hint">de bijlveteraan (elite): rent op je af, remt en heft de bijl. Dan de uitvalskap (rollen, daarna zit de bijl vast), de schijnkap (niet te vroeg wegrollen) of de draaizwaai met zijn rug naar je toe (springen). Na de kap en de zwaai even open: dubbele schade</span>
@@ -22661,7 +22663,7 @@ function stokBlokKoel(){
   const t = stokTribe(); if (!t) return 0;
   return Math.max(0, (t.blokKoel || 0) - stokTalentWaarde('stok_blok1', 'koelMin', 0) - stokTalentWaarde('stok_blok2', 'koelMin', 0));
 }
-function stokBlokOp(){ return stokAan() && stokBlok.f >= STOK.blokOp && !dead; }
+function stokBlokOp(){ return stokAan() && !stokKwijt && stokBlok.f >= STOK.blokOp && !dead; }
 function stokBlokNu(){ return stokAan() && stokBlok.f >= 0; }
 // de aanvalsknop met de stokken: de gewone slag, of de counter na een blok
 function stokAanval(){
@@ -24319,7 +24321,7 @@ function stokBlokStap(dt){
   if (B.koel > 0) B.koel = Math.max(0, B.koel - dt);
   if (cVast && !B.cWas && !B.vast && B.koel > 0) balkSchud('schild');   // nog niet klaar (stokBlokKoel): het vak schudt
   B.cWas = cVast;
-  const houd = cVast && onGround && !jump && !dead && hurt <= 0 && atkFrame < 0 && !rol && !straalBurst() && !straalTrance && zhOntwaakT <= 0   // ontketend (STRAAL): geen blok
+  const houd = cVast && onGround && !jump && !dead && hurt <= 0 && atkFrame < 0 && !rol && !straalBurst() && !straalTrance && zhOntwaakT <= 0 && !stokKwijt   // ontwapend (ONTW): geen blok   // ontketend (STRAAL): geen blok
     && (B.vast || B.koel <= 0);                    // een nieuw blok pas na de afkoeling (stokBlokKoel)
   if (!houd && B.vast){ B.vast = false; B.koel = stokBlokKoel(); }   // losgelaten: de afkoeling begint
   if (houd){
@@ -24369,7 +24371,7 @@ function stokBlokGestuit(s){
 }
 // het beeld met de stokken, of null als een andere pose voorgaat
 function stokBeeld(attacking, moving, frame){
-  if (!stokAan()) return null;
+  if (!stokAan() || stokKwijt) return null;          // ontwapend (ONTW): de gewone sets zonder speer
   const B = stokBank;
   if (attacking || stokBlok.f >= 0){ stokIdleT = 0; stokFlexVan = null; }
   if (attacking && atkStok){
@@ -24408,7 +24410,7 @@ function stokBeeld(attacking, moving, frame){
 // gebukt en kruipend met de stokken (sets bukken en sluipen, de speerloze frames uit het spel met de stokken erin, zie
 // notities/stokken.md): dezelfde frame-keuze als duckFrame en het kruipen, maar uit de stokbank
 function stokLaag(kruipt){
-  if (!stokAan()) return null;
+  if (!stokAan() || stokKwijt) return null;
   const B = stokBank;
   if (kruipt){ stokSetNu = 'sluipen'; stokFrameNu = crawlFrame % B.sluipen.length; return stokUitBank('sluipen', stokFrameNu); }
   if (duckT <= 0) return null;
@@ -24419,7 +24421,7 @@ function stokLaag(kruipt){
 // de sprong met de stokken (set springen, de 7 speerloze sprongposes uit beweging/jump/jump met de stokken erin, Toms
 // plaatsing uit de Animeer tool, zie notities/stokken.md): hetzelfde frame als jumpFrame, maar uit de stokbank
 function stokSprong(jf){
-  if (!stokAan() || jf < 0 || !stokBank.springen) return null;
+  if (!stokAan() || stokKwijt || jf < 0 || !stokBank.springen) return null;
   const im = stokUitBank('springen', jf);
   if (!imgReady(im)) return null;                  // nog niet binnen: dan de gewone sprong zonder stokken
   stokSetNu = 'springen'; stokFrameNu = jf; stokIdleT = 0;
@@ -25781,6 +25783,131 @@ function rugErbij(blauw){
 // x is de punt en dir de kant waar de punt heen wijst (zoals jav.dir); zij is de kant van de schacht, dus andersom.
 // Eerst kreeg zij dir zelf: een speer die na een treffer landde terwijl je al een speer van je rug in de hand had,
 // draaide bij het landen om, met de punt terug naar waar je hem vandaan gooide
+// ---- ontwapend: de draaizwaai van Reinier slaat je wapen uit je hand (ONTW) ----
+// Tom, 01-12-2026: blokken met de stokken was tegen Reinier te veilig (in Co-op kost het blok niets). Raakt zijn draaizwaai,
+// of vangt je blok hem, dan vliegt je wapen in een boog weg (ontwVlucht). De speer landt als losse speer (E pakt hem, zoals
+// altijd; heb je er een op je rug, dan trek je die na rugNa s). De stokken landen als losse stokken (losseStokken): tot je
+// ze met E opraapt geen slag, blok of grondklap en de gewone sets zonder speer (stokKwijt, in stokBeeld). In Co-op geeft
+// de host het door met wp in au2, en de anderen zien je stokken liggen via lk in je stand. De sandboxknop Disarm.
+const ONTW = {
+  aan: true,
+  vx: 2.4, vh: 2.6, g: 10,        // de boog: in Amir per seconde (x maal de schaal, zoals alles in x), de val in Amir per s²
+  draai: 11,                       // radialen per seconde
+  hand: 0.55,                      // vanaf deze hoogte (in Amir) vliegt hij weg
+  rugNa: 1.6,                      // de speer: zo lang voor je er een van je rug trekt
+  len: 0.5,                        // een losse stok, in Amir
+  pak: 0.75                        // zo dichtbij (in Amir) raap je ze op
+};
+let stokKwijt = false;
+const ontwVlucht = [], losseStokken = [];
+let losStokImg = null;
+function ontwLaad(){ if (!losStokImg){ losStokImg = new Image(); losStokImg.src = 'design/stokken/los.png'; } }
+function ontwReset(){ stokKwijt = false; ontwVlucht.length = 0; losseStokken.length = 0; }
+function wapenKwijt(fromLeft){
+  if (!ONTW.aan || dead || !running) return;
+  const dir = fromLeft ? 1 : -1, sc = nowScale(), x0 = playerX(), h0 = ph + CHAR_H * ONTW.hand;
+  const vlieg = (soort, k, kh, rot, extra) => ontwVlucht.push(Object.assign({ soort, x: x0, h: h0, vx: dir * CHAR_H * sc * ONTW.vx * k,
+    vh: CHAR_H * ONTW.vh * kh, rot, vr: dir * ONTW.draai * (0.8 + Math.random() * 0.4), dir }, extra || {}));
+  if (STOK_AAN && stokBank){
+    if (stokKwijt) return;
+    stokKwijt = true; stokBuf = false; atkStok = null; atkFrame = -1; atkAcc = 0; stokBlok.f = -1; stokBlok.vast = false; stokBlok.venster = 0;
+    vlieg('stok', 1.1, 0.9, 0.4); vlieg('stok', 0.75, 1.15, -0.6);
+    ontwLaad();
+  } else if (spearFound && !mesInHand()){
+    const blauw = speerBlauw;
+    spear = false; spearFound = false; spearX = null; spearH = null; thr = null; atkFrame = -1; atkAcc = 0; swFrame = -1;
+    setSpearLabel();
+    if (rugAan() && rugSperen.length && !rugTrekT) rugTrekT = ONTW.rugNa;   // de volgende van je rug, maar niet meteen
+    vlieg('speer', 1, 1, dir === 1 ? 0 : Math.PI, { blauw });
+  } else return;
+  if (reiGeluid) reiZeg('ruk');
+  shake = Math.max(shake, 0.18);
+  ontwTekst = 1.4;
+}
+let ontwTekst = 0;                                   // s dat "Disarmed" boven Amir staat
+// waar een wapen landt: niet in een ravijn of water, en binnen de wanden
+function ontwLandX(x, dir){
+  for (let i = 0; i < 80 && (inGap(x) || waterDepthAt(x) > 0.3); i++) x -= dir * 40;
+  return Math.min(cliffAt().wall - 60, Math.max(endWall() + 60, x));
+}
+function ontwStap(dt){
+  if (ontwTekst > 0) ontwTekst = Math.max(0, ontwTekst - dt);
+  for (let i = ontwVlucht.length - 1; i >= 0; i--){
+    const v = ontwVlucht[i];
+    v.x += v.vx * dt; v.h += v.vh * dt; v.vh -= CHAR_H * ONTW.g * dt; v.rot += v.vr * dt;
+    const x = ontwLandX(v.x, v.dir);
+    if (x !== v.x){ v.x = x; v.vx = 0; }             // tegen een wand of boven een ravijn: hij valt recht neer
+    const vloer = losVloer(v.x, Math.max(v.h, 0));
+    if (v.vh < 0 && v.h <= vloer){
+      ontwVlucht.splice(i, 1);
+      puffWorld(v.x, 3, 0, 0.8, vloer);
+      if (v.soort === 'speer') eigenSpeerLos(v.x, v.dir, v.blauw, vloer);
+      else losseStokken.push({ x: v.x, h: vloer, f: v.dir, rot: (v.vr > 0 ? 1 : -1) * 0.08 });
+    }
+  }
+  // de stokken zijn weg (een reset van iets anders): dan heb je ze weer
+  if (stokKwijt && (!STOK_AAN || (!losseStokken.length && !ontwVlucht.some(v => v.soort === 'stok')))) stokKwijt = false;
+}
+function stokOpraapBij(){
+  if (!stokKwijt || !losseStokken.length) return false;
+  const r = CHAR_H * nowScale() * ONTW.pak;
+  return losseStokken.some(k => Math.abs(k.x - playerX()) < r && Math.abs(k.h - ph) < CHAR_H * 0.6);
+}
+function stokOpraap(){
+  if (!stokOpraapBij() || dead) return false;
+  for (const k of losseStokken) puffWorld(k.x, 3, 0, 0.7, k.h);
+  losseStokken.length = 0; stokKwijt = false; stokReset();
+  houtRaak(STOK.toon.blok, 0.6);
+  flashHint('Sticks back in hand');
+  return true;
+}
+// een stok (vliegend of liggend): x is het midden, rot de draaiing
+function ontwStokTeken(sx, gy, scale, rot, f, a){
+  if (!losStokImg || !imgReady(losStokImg)) return;
+  const L = CHAR_H * scale * ONTW.len, Hh = L * losStokImg.naturalHeight / losStokImg.naturalWidth;
+  ctx.save(); ctx.globalAlpha = a == null ? 1 : a;
+  ctx.translate(sx, gy); ctx.rotate(rot); ctx.scale(f < 0 ? -1 : 1, 1);
+  ctx.drawImage(losStokImg, -L / 2, -Hh * 0.32, L, Hh);   // de stok ligt op zijn as (de wikkel hangt eronder)
+  ctx.restore();
+}
+function ontwTeken(groundY, scale, cx){
+  for (const v of ontwVlucht){
+    const sx = cx + (v.x - world), gy = groundY - v.h * scale;
+    if (v.soort === 'stok') ontwStokTeken(sx, gy, scale, v.rot, v.dir);
+    else if (imgReady(javImg)){
+      const len = javLen(scale), kk = len / JAV.w;
+      ctx.save(); ctx.translate(sx, gy); ctx.rotate(v.rot); ctx.translate(len / 2, 0); javTeken(v.blauw, kk, 'plat'); ctx.restore();
+    }
+  }
+  const bij = stokOpraapBij();
+  for (const k of losseStokken){
+    const sx = cx + (k.x - world), gy = groundY - k.h * scale - CHAR_H * scale * 0.025;
+    ontwStokTeken(sx, gy, scale, k.rot, k.f);
+  }
+  if (bij){                                          // de E, zoals bij een speer op de grond
+    const k = losseStokken[0], sx = cx + (k.x - world), gy = groundY - k.h * scale - CHAR_H * scale * 0.35;
+    ctx.save(); ctx.font = 'bold ' + Math.round(CHAR_H * scale * 0.1) + 'px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,12,6,0.85)'; ctx.strokeText('E', sx, gy); ctx.fillStyle = '#f2d27a'; ctx.fillText('E', sx, gy);
+    ctx.restore();
+  }
+  // de stokken van de anderen (Co-op), uit hun stand (lk)
+  if (typeof pvp !== 'undefined' && pvp && pvp.coop && pvp.anders) for (const p in pvp.anders){
+    if (+p === pvp.mij) continue;
+    const g = pvpAnderNu(p); if (!g || !g.lk) continue;
+    for (const k of g.lk) ontwStokTeken(cx + (k[0] - world), groundY - k[1] * scale - CHAR_H * scale * 0.025, scale, k[3] || 0, k[2]);
+  }
+}
+// "Disarmed" boven Amir, zoals Dazed
+function ontwTekstTeken(sx, topY, scale){
+  if (!(ontwTekst > 0) || dead || dazed) return;
+  const ah = CHAR_H * scale, a = Math.min(1, ontwTekst / 0.3);
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.font = 'bold ' + Math.round(ah * 0.1) + 'px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  const y = topY - ah * (HP_BALK && !sandbox ? 0.26 : 0.12);
+  ctx.lineWidth = Math.max(2, ah * 0.018); ctx.strokeStyle = 'rgba(20,12,6,0.85)'; ctx.strokeText('Disarmed', sx, y);
+  ctx.fillStyle = '#e8b25a'; ctx.fillText('Disarmed', sx, y);
+  ctx.restore();
+}
 function eigenSpeerLos(x, dir, blauw, h){
   losseSperen.push({ x, h: losVloer(x, h), zij: -(dir || -1), soort: 'eigen', blauw: blauw || false, wiebel: 0 });
 }
@@ -30389,6 +30516,7 @@ function toggleSpear(){
   if (reinieren.length && reiSpeerTrek()) return;   // een speer in de rug van Reinier: E vasthouden trekt hem eruit
   if (skeletTrek()) return;                         // een skelet met een speer erin gaat voor
   if (gaapSpeerTrek()) return;                       // en een dood aapje met je speer erin
+  if (stokOpraap()) return;                         // je stokken, uit je hand geslagen (ONTW)
   if (losTrek()) return;                            // en dan een speer die los op de grond ligt
   if (rekTrek()) return;                            // en een speer uit een wapenrek
   if (eigenSpeerPak()) return;
@@ -31087,6 +31215,7 @@ function startAttack(){
     if (swLading >= 1) sweepBuf = SWEEP_BUFFER; else sweepLeeg();
     return;
   }
+  if (stokKwijt && STOK_AAN){ if (!dead) flashHint('Disarmed! Pick up your sticks (E)'); return; }   // ontwapend (ONTW): niets om mee te slaan
   if (gkKan()){ gkStart(); return; }             // de grondklap: met de stokken in de lucht omlaag plus aanval (GK)
   if (gkAan() && !onGround && downKey() && !gkKan() && !gkFase && (gkKoelT > 0 || straalMoe())) balkSchud('grondklap');   // nog aan het afkoelen: het vak schudt
   // de stoktribe: omlaag is ook mediteren (STRAAL). Slaan breekt de meditatie af (ook de trance), dan is het de lage slag
@@ -47757,6 +47886,7 @@ function restart(){
   fakkelReset();                                     // de vonken weg en het vuurgeluid uit
   speervalReset();                                  // de speervallen weer in de wand
   losseSperen.length = 0;                           // geen losse speren meer op de grond
+  ontwReset();                                      // ontwapend (ONTW): je stokken weer in je hand
   // de rug: standaard 1 reserve-speer, in elk level. Een level met het veld rugMax houdt zijn eigen waarde (ook 0:
   // dan staat hij uit), en een level zonder speer (geenSpeer) krijgt er geen, want een reserve zonder speer in de
   // hand is onbruikbaar. De Valse Koning zet rugMax: 1 al op elk level (op naam, rule 1). De sandbox zet het met
@@ -57558,6 +57688,11 @@ const REI = {
   // Amir verder dan dichtbij: hij kijkt je zelf s aan en trekt hem er dan zelf uit (voor zich neer). De sandboxknop Spear in body.
   speer: { aan: true, dichtbij: 330, zelf: 1.8, raz: 3, razAf: 1.25, moe: 1.6, trek: 0.5, trekAf: 190, trekSchade: 2,
            traag: 0.72, traagNa: 4, roepKoel: 6, roepDuur: 2.6, drup: 0.1, hoek: -8, hoekRug: -16, diep: 0.32 },
+  // de aggro (Tom, 01-12-2026, stap 5 van het plan; alleen Co-op): per speler een getal, een treffer telt raak, in zijn rug
+  // rug, een speer in zijn lijf of eruit trekken speer; het zakt zak per seconde weg. Hij wisselt pas van doel als de ander
+  // marge meer heeft en hij minstens min s op dezelfde zat; scheelt het minder, dan de dichtstbijzijnde (mpcDoel). Bij een
+  // wissel een grom en streep s een rood streepje boven het naambordje van zijn nieuwe doel. De sandboxknop Aggro zet het uit.
+  aggro: { aan: true, raak: 1, rug: 2, speer: 4, zak: 0.35, marge: 2, min: 2.5, streep: 1.8 },
   roep: "COME THEN! I'VE SEEN A THOUSAND BATTLES!",
   doodLig: 6, doodVaag: 1.2,       // zo lang blijft hij liggen, dan vaagt hij weg
   vol: { zwaai: 0.8, raak: 0.95, grond: 1, kreun: 0.9, grom: 0.95, pijn: 0.85, dood: 0.95, ruk: 0.45, los: 0.8 },
@@ -57621,7 +57756,7 @@ let reiHoopImg = null;
 let REI_DATA = null, reiBezig = false;
 const reiBank = {};
 function reiLaad(){
-  laadNodig('rei'); reiGeluidLaad(); reiGloedLaad();
+  laadNodig('rei'); reiGeluidLaad(); reiGloedLaad(); ontwLaad();
   if (REI_DATA || reiBezig) return;
   reiBezig = true; laadJsonOpen++;
   fetch(REI_ROOT + 'reinier.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
@@ -57808,7 +57943,7 @@ function reiKapRaak(s){
   const lo = Math.min(blad - 30 * P, bij), hi = Math.max(blad + 30 * P, bij);
   reiInslagFx(s, blad);
   if (REI.rug.aan && rol && px > lo - 40 * P && px < hi + 40 * P) s.kwijt = REI.rug.kwijt.kap;   // je rolt door zijn kap: hij is je even kwijt
-  if (px > lo && px < hi && reiAmirHoog(s) < REI.kapHoog * P){ tlogHint('reinieren'); const v0 = invuln; mpcAu2Daz = true; hurtPlayer(s.x < px, REI.kapSchade); mpcAu2Daz = false; if (invuln > v0){ reiRaakAmir(s); dazedStart(s.x < px); } }   // ver terug en versuft (DAZED); bij een gast in Co-op via au2 (dz)
+  if (px > lo && px < hi && reiAmirHoog(s) < REI.kapHoog * P){ tlogHint('reinieren'); const v0 = invuln, b0 = stokBlok.vang; mpcAu2Daz = true; hurtPlayer(s.x < px, REI.kapSchade); mpcAu2Daz = false; if (invuln > v0 && stokBlok.vang === b0){ reiRaakAmir(s); dazedStart(s.x < px); } }   // een blok (stokBlok.vang) is geen treffer: geen Dazed   // ver terug en versuft (DAZED); bij een gast in Co-op via au2 (dz)
 }
 function reiZwaaiRaak(s, achter){
   // achter: het tweede raakmoment van de volle draai (draai360), de bijl zwaait achter hem langs: gespiegeld om zijn lijf
@@ -57820,7 +57955,13 @@ function reiZwaaiRaak(s, achter){
   s.zwaaiFx = 0.22; s.zwaaiX = [bij, blad]; shake = Math.max(shake, 0.14);
   for (let i = 0; i < 7; i++) stofWolk(bij + (blad - bij) * Math.random(), 4, s.base || 0, -f * (80 + Math.random() * 160), 20 + Math.random() * 16, 0.6, 0.55);
   if (REI.rug.aan && rol && px > lo - 40 * P && px < hi + 40 * P) s.kwijt = REI.rug.kwijt.zwaai;   // je rolt door zijn zwaai: hij is je even kwijt
-  if (px > lo && px < hi && reiAmirHoog(s) < REI.zwaaiHoog * P){ tlogHint('reinieren'); const v0 = invuln; mpcAu2Daz = true; hurtPlayer(s.x < px); mpcAu2Daz = false; if (invuln > v0){ reiRaakAmir(s); dazedStart(s.x < px); } }   // ook de draaizwaai: ver terug en versuft (DAZED)
+  if (px > lo && px < hi && reiAmirHoog(s) < REI.zwaaiHoog * P){
+    tlogHint('reinieren'); const v0 = invuln, b0 = stokBlok.vang;
+    mpcAu2Daz = true; mpcAu2Wap = true; hurtPlayer(s.x < px); mpcAu2Daz = false; mpcAu2Wap = false;
+    const blok = stokBlok.vang !== b0;
+    if (invuln > v0 && !blok){ reiRaakAmir(s); dazedStart(s.x < px); }   // ook de draaizwaai: ver terug en versuft (DAZED)
+    if (invuln > v0 || blok) wapenKwijt(s.x < px);   // en je wapen vliegt eruit, ook als je hem blokt (ONTW); bij een gast via au2 (wp)
+  }   // ook de draaizwaai: ver terug en versuft (DAZED)
 }
 // de bijl slaat in de grond: een zware klap, een stofwolk die opspat en blijft hangen, gruis en kluiten
 function reiInslagFx(s, blad){
@@ -57932,6 +58073,52 @@ function reiTraagF(s){ return s.traag > 0 ? REI.speer.traag : 1; }   // trager: 
 function reiMidX(s){ return s.x - s.face * (((REI_DATA ? REI_DATA.body[0] + REI_DATA.body[1] : 105) / 2) + reiLijfDX(s)) * reiScale(); }
 // Co-op: van is het slot van wie hem gooide (0 de host). De speer blijft van hem: alleen hij trekt hem eruit, en valt hij
 // eruit, dan landt hij bij hem (reiSpeerUit). Een gast hoort met reiVast dat zijn speer erin zit.
+// ---- de aggro van Reinier (Co-op): wie hem het meest pijn doet, krijgt hem op zijn dak ----
+// s.agg: per spelerslot een getal (REI.aggro), s.aggT: zo lang zit hij al op zijn huidige doel. Alleen de host rekent
+// ermee (mpcDoel); de anderen horen de grom en zien het streepje via het bericht reiAg.
+function reiAggro(s, p, n){
+  if (!REI.aggro.aan || !mpCoopAan() || p == null) return;
+  if (!s.agg) s.agg = {};
+  s.agg[p] = (s.agg[p] || 0) + n;
+}
+function reiAggroStap(s, dt){
+  s.aggT = (s.aggT || 0) + dt;
+  if (!s.agg) return;
+  for (const p in s.agg) s.agg[p] = Math.max(0, s.agg[p] - REI.aggro.zak * dt);
+}
+// in mpcDoel, bij de host: c = [{p, d}] de spelers die hij kan kiezen met hun afstand, dichtst = wie mpcDoel anders kiest.
+// Geeft het doel, of null als de aggro niets zegt (dan blijft het de dichtstbijzijnde)
+function reiAggroDoel(o, c, dichtst){
+  if (!REI.aggro.aan || !o.agg || o.st === 'dood' || o.st === 'weg') return null;
+  const A = REI.aggro, a = p => o.agg[p] || 0;
+  const nu = c.find(k => k.p === o.mpDoel);
+  let top = null; for (const k of c) if (!top || a(k.p) > a(top.p)) top = k;
+  if (!top) return null;
+  if (!nu) return a(top.p) > 0 ? top.p : null;                // zijn doel is weg (dood, weg): de hoogste aggro, of de dichtstbijzijnde
+  if (top.p !== nu.p && a(top.p) >= a(nu.p) + A.marge){
+    return o.aggT >= A.min ? top.p : nu.p;                    // duidelijk meer: wisselen, maar pas na min s op de vorige
+  }
+  if (Math.abs(a(dichtst) - a(nu.p)) < A.marge) return null;  // ongeveer gelijk: de dichtstbijzijnde (met de gewone wissel van mpcDoel)
+  return nu.p;                                                // zijn doel heeft duidelijk meer dan de dichtstbijzijnde: hij blijft
+}
+// de wissel: een grom, en een rood streepje boven het naambordje van zijn nieuwe doel (bij iedereen)
+const reiAgStreep = {};                              // slot: tot wanneer (performance.now in s)
+function reiAggroWissel(o, p){
+  o.aggT = 0;
+  reiZeg('grom');
+  reiAgStreep[p] = performance.now() / 1000 + REI.aggro.streep;
+  pvpZend({ t: 'reiAg', p });
+}
+function reiAgStreepTeken(p, sx, y, scale){
+  const tot = reiAgStreep[p]; if (!tot) return;
+  const r = tot - performance.now() / 1000;
+  if (r <= 0){ delete reiAgStreep[p]; return; }
+  const w = 46 * scale / 0.7, h = Math.max(3, 5 * scale / 0.7), a = Math.min(1, r / 0.3, (REI.aggro.streep - r) / 0.12 + 0.2);
+  ctx.save(); ctx.globalAlpha = Math.max(0, a);
+  ctx.fillStyle = 'rgba(20,6,4,0.8)'; ctx.fillRect(sx - w / 2 - 1.5, y - h / 2 - 1.5, w + 3, h + 3);
+  ctx.fillStyle = '#d8281c'; ctx.fillRect(sx - w / 2, y - h / 2, w, h);
+  ctx.restore();
+}
 function reiSpeerVast(s, achter, van, blauw){
   s.traag = REI.speer.traagNa;                      // een tweede speer zet de klok terug
   if (s.speerIn) return false;                      // er zit er al een in: de nieuwe valt gewoon
@@ -57941,6 +58128,7 @@ function reiSpeerVast(s, achter, van, blauw){
     jav = null; javLost = 0; javOver = null; spearX = null; spearH = null;   // de speer zit nu in hem (een tweede, jav2, wordt vanzelf de speer)
   }
   if (achter) s.raz = REI.speer.raz;
+  reiAggro(s, van != null ? van : 0, REI.aggro.speer);   // een speer in zijn lijf: veel aggro voor wie hem gooide
   if (!(s.roepKoel > 0)){ s.roep = REI.speer.roepDuur; s.roepKoel = REI.speer.roepKoel; }   // de roep, als tekst (de stem komt later)
   return true;
 }
@@ -58004,7 +58192,8 @@ function reiTrekCoopStap(dt){
     s.trek += dt; if (s.trek >= REI.speer.trek) reiSpeerTrekKlaar(s);
   }
 }
-function reiSpeerTrekKlaar(s){
+function reiSpeerTrekKlaar(s, wie){
+  reiAggro(s, wie || 0, REI.aggro.speer);          // eruit trekken: net zoveel aggro als erin gooien
   reiSpeerUit(s, 'amir');
   s.hp -= REI.speer.trekSchade; s.flash = 0.3;
   reiBloed(s, true); reiBloed(s, true);             // een flinke spat
@@ -58066,6 +58255,7 @@ function reiSpeerHud(s, lx, top, scale){
 }
 function updateReinier(s, dt, plats, cliff){
   if (achterMasker(s.x, s.base)) return;
+  reiAggroStap(s, dt);
   reiStemStap(s, dt);
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
   if (s.inv > 0) s.inv = Math.max(0, s.inv - dt);
@@ -58191,6 +58381,7 @@ function hitReinier(s, soort, blauw){
   }
   s.hp -= schade * kovuStokK(s);                 // Kovu: de speciale treffer met de stokken (KOVU)
   if (s.hp > 0 && critPak()) s.hp--;
+  reiAggro(s, mpcWissel ? mpcWissel.p : 0, inRug ? REI.aggro.rug : REI.aggro.raak);   // de aggro: wie hem raakt (Co-op)
   s.flash = 0.25; s.inv = REI.gok.aan ? REI.gok.inv : 0.42;
   reiBloed(s, dubbel || rugWankel);
   hitstop = Math.max(hitstop, rugWankel ? 0.09 : 0.06); shake = Math.max(shake, rugWankel ? 0.2 : 0.12);
@@ -65032,6 +65223,7 @@ function loop(now){
   stadLuifelStap(dt);                            // weggeworpen door de luifel bij de put: de vaart opzij tot hij weer staat
   if (atkCooldown > 0) atkCooldown = Math.max(0, atkCooldown - dt);
   updateThrow(dt);                               // spannen, uithalen, herstellen
+  ontwStap(dt);                                   // een wapen dat uit je hand vliegt, en de stokken op de grond (ONTW)
   rugUpdate(dt);                                 // de beat van het van je rug trekken na een worp
   oudSteekStap();                                // de oude speer: een steek die raakt is een gebruik
   gifUpdate(dt);                                 // het gif: wie er vergiftigd is tikt af, en de druppels vallen
@@ -65922,6 +66114,7 @@ function loop(now){
     speervalTeken(groundY, scale, cx, false);     // de speer uit de speerval, als hij uit de wand is
     skeletTeken(groundY, scale, cx);              // skeletten, met of zonder speer
     losTeken(groundY, scale, cx);                 // speren die los op de grond liggen
+    ontwTeken(groundY, scale, cx);                // een wapen dat uit je hand vliegt, en je stokken op de grond (ONTW)
     if (pvp) pvpLosTeken(groundY, scale, cx);     // en die van de ander in Co-op en het Duel
     ravijnRuneTeken(groundY, scale, cx);          // de rots met de rune bij het ravijn
     if (rolDoelen.length) rolDoelTeken(groundY, scale, cx);   // de oefendoelen van de rol-worp
@@ -67510,7 +67703,8 @@ function loop(now){
       ardhiHeelTeken(cx + (g.x - world), groundY - (g.h + CHAR_H) * scale, scale, groundY, cx, ardhiHeelAnder[k]);
     }
     if (!exeAmirWeg() && stadTrapAlfa() > 0.5) amirHpBalk(pcx, pbox.t, scale);
-    if (!exeAmirWeg()) dazedTeken(pcx, pbox.t, scale);   // "Dazed" boven zijn hoofd (DAZED)   // Amir zijn levens boven zijn hoofd (met hpBalk), na de vijanden zodat niets eroverheen tekent
+    if (!exeAmirWeg()){ dazedTeken(pcx, pbox.t, scale); ontwTekstTeken(pcx, pbox.t, scale); }
+    if (pvp && pvp.coop && pvp.mij != null) reiAgStreepTeken(pvp.mij, pcx, pbox.t - CHAR_H * scale * 0.2, scale);   // Reinier koos mij net (REI.aggro)   // "Dazed" boven zijn hoofd (DAZED)   // Amir zijn levens boven zijn hoofd (met hpBalk), na de vijanden zodat niets eroverheen tekent
     if (stadAan()){ stadTrapUitLaag(groundY, scale, cx); eindDeurTeken(groundY, scale, cx); }   // de stadstrap: waar je uitkomt, boven de personages
     kelderVoorTeken(groundY, scale, cx);          // de pijltjes en de E boven de open kelder
     straatPoortVoor(groundY, scale, cx);          // de voorkant van een hoekpoort, half doorzichtig over Amir in de boog
@@ -76951,6 +77145,10 @@ sbReiSpeerBtn.onclick = () => { REI.speer.aan = !REI.speer.aan; sbReiSpeerBtn.te
 sbReiRugBtn.onclick = () => { REI.rug.aan = !REI.rug.aan; sbReiRugBtn.textContent = 'Back: ' + (REI.rug.aan ? 'on' : 'off'); sbReiRugBtn.classList.toggle('on', REI.rug.aan); cv.focus(); };
 const sbReiGokBtn = document.getElementById('sbreigok');   // de gok aan of uit (REI.gok.aan): uit is de oude onkwetsbaarheid van 0,42 s en het oude antwoord
 const sbReiDazedBtn = document.getElementById('sbreidazed');   // Dazed aan of uit (DAZED.aan): uit is de oude kleine terugslag
+const sbReiOntwBtn = document.getElementById('sbreiontw');   // ontwapenen aan of uit (ONTW.aan)
+sbReiOntwBtn.onclick = () => { ONTW.aan = !ONTW.aan; if (!ONTW.aan) ontwReset(); sbReiOntwBtn.textContent = 'Disarm: ' + (ONTW.aan ? 'on' : 'off'); sbReiOntwBtn.classList.toggle('on', ONTW.aan); cv.focus(); };
+const sbReiAggroBtn = document.getElementById('sbreiaggro');   // de aggro in Co-op aan of uit (REI.aggro.aan)
+sbReiAggroBtn.onclick = () => { REI.aggro.aan = !REI.aggro.aan; sbReiAggroBtn.textContent = 'Aggro: ' + (REI.aggro.aan ? 'on' : 'off'); sbReiAggroBtn.classList.toggle('on', REI.aggro.aan); cv.focus(); };
 sbReiDazedBtn.onclick = () => { DAZED.aan = !DAZED.aan; sbReiDazedBtn.textContent = 'Dazed: ' + (DAZED.aan ? 'on' : 'off'); sbReiDazedBtn.classList.toggle('on', DAZED.aan); cv.focus(); };
 sbReiGokBtn.onclick = () => { REI.gok.aan = !REI.gok.aan; sbReiGokBtn.textContent = 'Gamble: ' + (REI.gok.aan ? 'on' : 'off'); sbReiGokBtn.classList.toggle('on', REI.gok.aan); cv.focus(); };
 const sbReiVloeiBtn = document.getElementById('sbreivloei');   // vloeiend aan of uit (REI.vloeiend), om het oude en het nieuwe te vergelijken
@@ -81591,7 +81789,7 @@ function pvpStap(rdt){
     pvpZendSnel(Object.assign({ t: 's', q: ++pvp.qs, tm: +pvpNu().toFixed(3), ak: pvp.coop && !pvp.host && pvp.nets[0] ? pvp.nets[0].v.q : undefined, x: Math.round(playerX()), h: Math.round(ph), f: facing, hu: +hurt.toFixed(2),
       sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
       iv: invuln > 0 ? 1 : 0, bk: pvp.coop && stokBlokOp() ? 1 : undefined, du: +duckT.toFixed(2), ds: +duckShare.toFixed(2), ...mkSpeerZend(),
-      bl: pvpBlindT > 0 ? 1 : undefined, lm: pvp.dw ? pvp.levens : undefined, ...pvpSperenZend() }, pvp.mijn));   // het Duel: blind van het stof, en mijn hartjes (Extra life)   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
+      bl: pvpBlindT > 0 ? 1 : undefined, lm: pvp.dw ? pvp.levens : undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2)]) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof, en mijn hartjes (Extra life)   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
   }
   if (pvp.coop) mpcVriesWacht(rdt);                 // Co-op: een freeze die niet afloopt laat Amir niet voorgoed staan
   if (pvp.coop) mpCoopStap(rdt, rdt);                // Co-op: de rondes, de deuren en de vijanden
@@ -81714,6 +81912,7 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
   const nl = g.lm || pvp.levens || 3;                // het Duel: zijn eigen aantal (Extra life uit de winkel)
   spelerBalk(sx, kop - r * 4.4 - hpBalkHoog(CHAR_H * scale) / 2, g.l || 0, nl, scale);   // zijn levens in blokjes, net als die van jezelf
   mpNaamTeken(p, sx, kop - r * 8, scale, g.d ? 0.55 : 1);   // zijn naam erboven (mpNamenZien)
+  reiAgStreepTeken(p, sx, kop - r * (mpNamenZien() ? 11.5 : 7.5), scale);   // Reinier koos hem net (REI.aggro): het rode streepje boven zijn naambordje
   if (g.bl) stofTeken(sx, voet - CHAR_H * scale * 0.95, {}, scale);   // het Duel: blind van mijn stof, de zandsterretjes om zijn hoofd
   // zijn speer, in de vlucht of in de grond (javSchacht tekent de globale jav: even wisselen); in Co-op alleen als
   // hij neerkwam (in de grond, een wand of een bos), want in de vlucht zie je alleen je eigen speren
@@ -82254,6 +82453,7 @@ function mpWinkelAan(){ return !!mpcWs(); }
 function mpKoop(){ const W = typeof pvp !== 'undefined' && mpcWs(); return W ? W.koop : null; }
 function mpcGast(){ return mpCoopAan() && !pvp.host; }
 function mpcLeeft(o){ return sbLeeft(o) && o.fase !== 'dood' && o.fase !== 'weg' && !(o.doodT0 > 0) && o.st !== 'dood' && o.st !== 'weg'; }   // st: Reinier
+let mpcAu2Wap = false;                               // en zijn draaizwaai slaat een gast zijn wapen uit de hand (ONTW)
 let mpcAu2Daz = false;                               // de kap en de draaizwaai van Reinier op een gast maken hem ook versuft (DAZED)
 
 // ---- de host: een doel per speler voor dezelfde AI ----
@@ -82284,11 +82484,18 @@ function mpcGastDoel(p){ const g = pvpAnderNu(p); return !!(g && g.x != null && 
 function mpcDoel(o){
   const oh = o.base || 0, afst = (x, h) => Math.abs(o.x - x) + Math.abs(oh - h) * 1.5;
   let best = null, bd = Infinity, nd = null;
-  const kijk = (p, x, h) => { const d = afst(x, h) + (islotMirAan(p) ? 1e6 : 0); if (d < bd){ bd = d; best = p; } if (p === o.mpDoel) nd = d; };   // ISLOT: liever wie hij ziet
+  const c = [];                                      // wie hij kan kiezen, voor de aggro van Reinier
+  const kijk = (p, x, h) => { const d = afst(x, h) + (islotMirAan(p) ? 1e6 : 0); c.push({ p, d }); if (d < bd){ bd = d; best = p; } if (p === o.mpDoel) nd = d; };   // ISLOT: liever wie hij ziet
   if (!dead) kijk(0, world, ph);
   for (const p of pvp.spelers) if (p !== 0 && mpcGastDoel(p)){ const g = pvpAnderNu(p); kijk(p, g.x, g.h); }
   if (best == null) return 0;
-  const keus = nd != null && nd < bd + MPC.wissel ? o.mpDoel : best;
+  let keus = nd != null && nd < bd + MPC.wissel ? o.mpDoel : best;
+  if (REI.aggro.aan && (o.agg !== undefined || o.aggT !== undefined)){   // Reinier: wie hem het meest pijn doet (REI.aggro)
+    const ag = reiAggroDoel(o, c, keus);
+    if (ag != null) keus = ag;
+    if (o.mpDoel != null && keus !== o.mpDoel) reiAggroWissel(o, keus);
+    else if (o.mpDoel == null) o.aggT = 0;
+  }
   o.mpDoel = keus; return keus;
 }
 // een update-functie van een soort: bij de gast niets, bij de host een keer per groep: eerst voor wie achter de host aan
@@ -82367,7 +82574,7 @@ updateGoudapen = mpcUpdate(updateGoudapen, 'goudapen');
 // die gast het bericht en beslist zijn eigen hurtPlayer (de rol, het schild, onkwetsbaar)
 const mpcHurtOrig = hurtPlayer;
 hurtPlayer = function(fromLeft, schade){
-  if (mpcWissel){ pvpZendAan(mpcWissel.p, { t: 'au2', l: fromLeft ? 1 : 0, s: schade == null ? 1 : schade, b: tlogOorzaak(), dz: mpcAu2Daz ? 1 : 0 }); return; }   // b: wie het was (TLOG), de host weet het
+  if (mpcWissel){ pvpZendAan(mpcWissel.p, { t: 'au2', l: fromLeft ? 1 : 0, s: schade == null ? 1 : schade, b: tlogOorzaak(), dz: mpcAu2Daz ? 1 : 0, wp: mpcAu2Wap ? 1 : undefined }); return; }   // b: wie het was (TLOG), de host weet het
   const r = mpcHurtOrig.apply(this, arguments);
   tlog.hint = null;                                  // een hint die niet gebruikt is (Amir was onkwetsbaar) geldt niet voor de volgende klap
   return r;
@@ -83288,7 +83495,8 @@ function mpCoopOntvang(m){
   // de speer in Reinier (reiSpeerVast, reiSpeerUit): bij de gast zit zijn speer erin of komt hij terug; de host trekt hem eruit voor de gast
   if (m.t === 'reiVast'){ if (!pvp.host){ jav = null; javLost = 0; javOver = null; spearX = null; spearH = null; reiMijn.add(m.id); } return true; }
   if (m.t === 'reiUit'){ if (!pvp.host){ reiMijn.delete(m.id); if (m.hoe === 'amir') reiSpeerKrijg(m.blauw, m.x, m.f, m.h); else eigenSpeerLos(m.x, m.f, m.blauw, m.h); } return true; }
-  if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o); } return true; }
+  if (m.t === 'reiAg'){ if (!pvp.host){ reiZeg('grom'); reiAgStreep[m.p] = performance.now() / 1000 + REI.aggro.streep; } return true; }   // Reinier wisselt van doel (REI.aggro)
+  if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o, m.p); } return true; }
   if (m.t === 'tk'){ if (!pvp.host) tlogKillGast(m); return true; }   // de host: mijn treffer doodde hem (TLOG)
   if (m.t === 'stofR'){ if (pvp.host) mpcStofVanGast(m); return true; }
   if (m.t === 'blokH'){ const o = !pvp.host && bandieten.find(v => v.mpId === m.id);   // de host ving zijn klap al op mijn blok
@@ -83312,7 +83520,7 @@ function mpCoopOntvang(m){
   if (m.t === 'wortel'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) ardhiWortelZet(o); return true; }   // de host zette wortels (ARDHI)
   if (m.t === 'prooi'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host){ prooiZet(o); if (m.rest > 0) o.prooi.t = m.rest; } return true; }   // de host maakte hem prooi (zie "de Pathfinder Spear")
   if (m.t === 'gk'){ if (!laadWacht) gkKlapBeeld(m.x, m.x2, m.d, nowScale(), m.b * nowScale(), m.v); return true; }   // de grondklap van een ander: alleen beeld en geluid
-  if (m.t === 'au2'){ if (!laadWacht){ tlog.hint = m.b || null; const v0 = invuln; mpcHurtOrig(!!m.l, m.s || 1); tlog.hint = null; if (m.dz && invuln > v0) dazedStart(!!m.l); } return true; }   // dz: de kap van Reinier (DAZED)   // m.b: wie mij raakte, voor de tester-logging
+  if (m.t === 'au2'){ if (!laadWacht){ tlog.hint = m.b || null; const v0 = invuln, b0 = stokBlok.vang; mpcHurtOrig(!!m.l, m.s || 1); tlog.hint = null; const blok = stokBlok.vang !== b0; if (m.dz && invuln > v0 && !blok) dazedStart(!!m.l); if (m.wp && (invuln > v0 || blok)) wapenKwijt(!!m.l); } return true; }   // dz: de kap van Reinier (DAZED)   // m.b: wie mij raakte, voor de tester-logging
   // de terugstoot die de host voor mij uitrekende (de landingsklap van de schildbandiet): nooit zwakker dan een al lopende
   if (m.t === 'duw2'){ if (!laadWacht && !dead && !godMode && !woedeAan() && Math.abs(m.k) > Math.abs(knock)) knock = m.k; return true; }
   if (m.t === 'deur'){ mpcDeurOpen({ gevel: m.g, verdieping: m.v }, true); return true; }
@@ -83918,6 +84126,7 @@ function mpcGoudErbij(n, waarom){
 function mpcGoudIedereen(n, waarom){ mpcGoudErbij(n, waarom); pvpZend({ t: 'cg', n, w: waarom || '' }); }
 // je speren terug: een in de hand en de gewone plek op de rug vol; wat er nog ligt of vliegt is weg
 function mpcSperenTerug(){
+  ontwReset();                                      // ontwapend (ONTW): je stokken weer in je hand
   jav = null; losseSperen.length = 0; rugTrekT = 0;
   if (stokAan()) return;                            // met de stokken: geen speer (mpWapenLevel)
   spear = true; spearFound = true; spearX = null; spearH = null; speerBlauw = false;
@@ -83947,6 +84156,7 @@ function mpcVriesWacht(rdt){
 function mpcWinkelGeheimKans(){ return binnenLijst().some(b => b.winkel && b.winkel.geheim) && Math.random() < WINKEL.geheim.kans; }
 function mpcWinkelIn(geheim, kv){
   mpcOntdooi();
+  ontwReset();                                       // ontwapend (ONTW): wat nog buiten ligt, heb je weer in je hand
   const C = pvp.coop;
   winkelGeheimZet(geheim, undefined, true);          // Duka blijft waar hij stond
   if (stokAan() && buitHeb('bijl')) dukaKovuLaad();   // Duka en Kovu: alvast laden als ik de bijl bij me heb

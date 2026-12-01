@@ -234,6 +234,26 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
 5. **Aggro.** Een treffer 1, in de rug 2, een speer in zijn lijf of eruit trekken 4; zakt langzaam weg. Hij wisselt pas
    als de ander duidelijk meer heeft en hij een paar seconden op dezelfde zat; bij gelijk de dichtstbijzijnde. Zichtbaar
    aan zijn blik, en bij een wissel een rood streepje boven het naambordje en een grom.
+   **Gebouwd** (01-12-2026, `REI.aggro`, sandboxknop **Aggro**): `reiAggro(s, slot, n)` in `hitReinier` (raak 1, rug 2),
+   `reiSpeerVast` en `reiSpeerTrekKlaar` (speer 4); `reiAggroStap` laat het zakken (0,35 per s) en telt `s.aggT`, de tijd op
+   zijn doel. De keuze zit in `mpcDoel` bij de host: `reiAggroDoel` wisselt naar de hoogste als die `marge` (2) meer heeft en
+   hij `min` (2,5 s) op zijn doel zat; scheelt het minder dan de marge, dan de gewone keuze (dichtstbij, met `MPC.wissel`).
+   Een wissel (`reiAggroWissel`): de grom en `streep` (1,8 s) een rood streepje boven het naambordje van zijn nieuwe doel,
+   bij de anderen via het bericht `reiAg`; boven je eigen Amir naast Dazed (`reiAgStreepTeken`). Alleen Co-op: solo is er
+   een doel. Aanleiding (Tom): een stokspeler die alleen blokt hield hem vast terwijl de ander zijn rug sloeg.
+7. **Ontwapenen** (01-12-2026, `ONTW`, sandboxknop **Disarm**, `tools/ontwapen_test.js`). Tom vond hem met twee spelers te
+   makkelijk als een stokspeler alleen blokt: in Co-op heeft het blok geen afkoeling (`blokKoel` is van de stoktribe). Nu
+   slaat de draaizwaai (`reiZwaaiRaak`) je wapen uit de hand, ook als je blok hem vangt (dan geen leven en geen Dazed):
+   `wapenKwijt(fromLeft)`. De speer vliegt in een boog (`ontwVlucht`) en landt als losse speer (`eigenSpeerLos`, E zoals
+   altijd); een speer op je rug trek je pas na `rugNa` (1,6 s). De stokken vliegen apart weg en landen als `losseStokken`
+   (plaatje `design/stokken/los.png`, uit `karakters/amir/stokken/bron/stok_grok.jpg`); tot je ze met E opraapt
+   (`stokOpraap`, in `toggleSpear`) is `stokKwijt` waar: geen stokbeeld (de gewone sets zonder speer), geen slag, blok of
+   grondklap. Ze landen niet in een ravijn of water (`ontwLandX`). Een nieuw level of de winkel geeft ze terug (`ontwReset`).
+   "Disarmed" staat even boven Amir. In Co-op: `wp` in `au2` (`mpcAu2Wap`), de gast ontwapent zichzelf; zijn stokken op de
+   grond gaan als `lk` in zijn stand mee voor het beeld van de anderen. De vlucht zelf zien de anderen niet.
+   Meegenomen: een blok op de kap of de zwaai gaf Dazed (het blok zet `invuln`, en dat telde als treffer); nu niet meer
+   (`stokBlok.vang` voor en na). De uitvalskap blijft gewoon te blokken, de zwaai rol of spring je.
+   Open: de losse stok is altijd de gewone stok, ook met Gold King, Lion Claw, Ardhi's Grip of Kovu in de hand.
 6. **De draaizwaai rondom.** Gedaan (01-12-2026): de volle draai `draai360` met een tweede raakmoment achter hem (zie boven).
 
 Wacht op art en audio: de ruk van voren, en een eigen stem (een veteraan met een zwaar
