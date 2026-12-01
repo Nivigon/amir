@@ -163,6 +163,35 @@ kopgeld uit de verslagen aanvoerder of Nyundo. `goudReset` roept `kistReset`: na
 munt, en het goud staat weer op de bank. Een dichte kist fonkelt om de `KIST.fonkel` seconden. In de sandbox onder De stad: de
 knop **Schatkist** (een op de straat, een op de galerij als er een stad staat).
 
+De baaskist (01-12-2026, tijdelijk beeld): een kist met `baas: true` tekent `KIST.baas` (`design/stad/binnen/spul_kist_baas.png`,
+de gewone kist omgekleurd naar donker roodhout met goud beslag, 2x opgeschaald) op `KIST.baas.breed` (0,8 Amir) in plaats van
+0,55. Hij is bedoeld als loot na Reinier (en later andere elites of bazen): goud voor het gevecht, altijd een item van Kivuli (de
+eerste die het pakt), soms een of twee kalebassen, een kans op Veteran's Axe (alleen voor een stokspeler, ook met een volle tas)
+en soms een briefje over de krijgers met magische bijlen. Sandboxknoppen **Boss chest** en **Boss chest: axe** naast Schatkist.
+
+De inhoud (01-12-2026, `BUIT`, sectie "de baaskist: de buit van Reinier"): sterft Reinier (v1 of v2, `buitNaDood` in de drie
+doodsregels), dan zet de host (of single player) `buitKistZet` op zijn plek, met de buit uit `buitRol` (knikkerzakken per
+level, `buitTrek`/`buitKans`: een ding van Kivuli uit `ISLOT.dingen`, kalebassen uit `BUIT.kalebas`, de bijl `BUIT.bijl` 1 op 3,
+het briefje `BUIT.brief` 1 op 3, en welk van de drie `BUIT.brieven` uit nog een zak, `buitBriefTrek`; een later briefje
+vervangt het vorige, `buit_brief` is het nummer). De kist komt na `BUIT.wacht` tevoorschijn (`k.verschijn`, vervagen en een bons). Openen
+(`buitOpen`): het goud voor iedereen in Co-op (elke client in `mpcKistOpen`), anders bij je goud als het level goud heeft; het
+ding van Kivuli, de kalebassen en het briefje voor wie opende, ook met een volle tas. Veteran's Axe alleen voor een stokspeler
+(`pvp.wapen[p] === 'stok'`, de host kiest in `mpcKistNeem`); anders blijft hij op de open kist liggen (`k.bijlLigt`,
+`buitBijlTeken`) tot een stokspeler E drukt (`kistBij` laat die open kist dan toe, `kistBijl`). Bezit: `buitHeb`/`buitZet`, in
+Co-op `mpKoop().buit_bijl` en `buit_brief` (gaat mee met rejoin en episode), anders `buitBezit` (leeg in `islotReset`). In de
+inventory `INV_DING.bijl` en `INV_DING.brief` zonder knop; de plaatjes in `items/buit/`. Co-op-berichten: `kistNieuw` (de host
+zet een kist neer), `kistOpen` met `b` (wie de bijl krijgt, -1 geen), `kistBijl`, `kistDicht`, `kistVast`.
+
+Spelregels (01-12-2026, op verzoek): de kist gaat pas open als er geen vijand meer leeft (`buitVijandenLeven`, in Co-op
+`mpcLevend`, de host controleert het ook in `mpcKistNeem` en meldt `kistVast`). Begint de volgende ronde, dan gaat een open
+kist die nog niet leeg is dicht (`buitKistenDicht`, `kistDicht`); de buit is al gegeven (`k.gegeven`), dus een volgende keer
+open is alleen nog de bijl. Leeg (`buitLeeg`: gegeven en geen bijl meer) blijft hij `BUIT.leegWeg` open staan en vervaagt hij
+(`k.weg`; de index in `kisten` blijft, voor de berichten). Het team gaat pas naar de winkel als elke baaskist leeg is
+(`buitNietLeeg` in de fase `naarWinkel`, met de banner "Empty the veteran's chest first"). Een bijl komt alleen in de buit als
+iemand in het team de stokken heeft (`buitStokIemand`), anders zou de kist nooit leeg raken. Proef:
+`node tools/mptest.js --baaskist --spelers 2 --stokken gast`. Nog niet: een gast die rejoint mist een
+baaskist die al stond; het inleveren bij Duka.
+
 ## kopgeld en de kleur van de makkelijke schildbandiet
 
 `kopgeld: true` in een level met goud: `goudKopgeld` geeft bij de dood van een aanvoerder (`aanvoerderDood`) `GOUD.kopgeld.aanvoerder`

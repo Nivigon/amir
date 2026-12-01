@@ -31,6 +31,9 @@
 //                                        het stof verblindt de ander zonder schade, de grondklap van de ander raakt
 //   node tools/mptest.js --teamhud --stokken host  de portretjes van de teamgenoten linksboven: levens, dood en hun items
 //   node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang   de speer in Reinier van een gast
+//   node tools/mptest.js --baaskist --spelers 2 --stokken gast   de baaskist van Reinier (BUIT): op slot tot de vijanden dood
+//                                        zijn, de host (speer) opent, de bijl blijft liggen, dicht bij een nieuwe ronde, de winkel
+//                                        wacht, de gast (stokken) pakt de bijl, leeg en weg
 //   node tools/mptest.js --zilverhart --stokken host   Silver Pride: de gast valt, de host legt het hart neer, de gast komt eruit
 //   node tools/mptest.js --shove --spelers 2 --soorten bandiet   de shove van een gast: hij speelt hem zelf, de host duwt de
 //                                        bandiet terug, en de anderen zien de shove-frames (ook andersom, de host duwt)
@@ -398,6 +401,66 @@ async function reiProef(R){
   await G.page.evaluate(id => { const s = reinieren.find(s => s.mpId === id); hitReinier(s, 'steek'); }, id);
   meld(await tot(H.page, id => { const s = reinieren.find(s => s.mpId === id); return !s || s.st === 'dood'; }, id, 3000), 'Reinier sterft');
   meld(await tot(G.page, n => losseSperen.length > n && !reiMijn.size, los0, 3000), 'zijn speer valt bij de gast op de grond');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --baaskist: de baaskist van Reinier in Co-op (BUIT). De host heeft de speer, de gast de stokken. Reinier sterft bij de
+// host: de kist staat bij allebei, met dezelfde buit. Zolang er een vijand leeft gaat hij niet open. De host opent: het
+// goud voor allebei, de rest voor de host, de bijl blijft liggen (de host kan hem niet dragen). De winkel wacht, een nieuwe
+// ronde doet de kist dicht, en daarna pakt de gast de bijl: de kist is leeg en verdwijnt bij allebei.
+// node tools/mptest.js --baaskist --spelers 2 --stokken gast
+async function buitProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  const gSlot = await G.page.evaluate(() => pvp.mij);
+  meld(await H.page.evaluate(p => pvp.wapen[p] === 'stok' && pvp.wapen[pvp.mij] !== 'stok', gSlot), 'de gast heeft de stokken, de host de speer');
+  const vrij = () => { const C = pvp.coop; C.fase = 'winkel'; C.rij = [];   // de rondes even stil (winkel: hostStap wacht)
+    for (const L of [...straatVijanden(), reinieren]) L.length = 0; };
+  await H.page.evaluate(vrij);
+  await wacht(800);
+  // Reinier en een slang; de bijl en het briefje zeker in de buit
+  await H.page.evaluate(() => { const o = buitRol; buitRol = () => Object.assign(o(), { bijl: true, brief: 1 });
+    mpcSpawn({ k: 'reinier', hard: false }); mpcSpawn({ k: 'slang' }); });
+  meld(await tot(G.page, () => reinieren.length > 0, null, 5000), 'de gast heeft Reinier in zijn lijst');
+  const goud0 = await G.page.evaluate(() => pvp.coop.goud);
+  await H.page.evaluate(() => { const s = reinieren[reinieren.length - 1]; Object.assign(s, { x: -1800, base: 0, hp: 1, inv: 0 }); hitReinier(s, 'steek'); });
+  meld(await tot(H.page, () => kisten.some(k => k.loot), null, 3000), 'bij de host staat een baaskist');
+  meld(await tot(G.page, () => kisten.some(k => k.loot), null, 3000), 'bij de gast ook');
+  const buit = await R.reduce(async (a, r) => (await a).concat(await r.page.evaluate(() => JSON.stringify(kisten.find(k => k.loot).loot))), Promise.resolve([]));
+  meld(buit[0] === buit[1], 'dezelfde buit bij allebei: ' + buit[0]);
+  await wacht(2200);                                   // tevoorschijn komen
+  const kx = await H.page.evaluate(() => kisten.find(k => k.loot).x);
+  for (const r of R) await r.page.evaluate(x => { world = x + 30; ph = 0; }, kx);
+  meld(await H.page.evaluate(() => buitVijandenLeven()), 'er leeft nog een vijand (de slang)');
+  await H.page.evaluate(() => kistE());
+  await G.page.evaluate(() => kistE());
+  await wacht(800);
+  meld(await H.page.evaluate(() => !kisten.find(k => k.loot).open) && await G.page.evaluate(() => !kisten.find(k => k.loot).open), 'zolang hij leeft gaat de kist niet open, bij geen van beiden');
+  await H.page.evaluate(() => { for (const L of [...straatVijanden(), reinieren]) L.length = 0; });
+  meld(await tot(G.page, () => !buitVijandenLeven(), null, 4000), 'de gast ziet ook dat iedereen dood is');
+  const kal0 = await H.page.evaluate(() => hppotionCarry);
+  await H.page.evaluate(() => kistE());
+  meld(await tot(G.page, () => kisten.find(k => k.loot).open, null, 3000), 'de host opent: de kist gaat bij de gast ook open');
+  meld(await H.page.evaluate(k0 => hppotionCarry > k0 && Object.keys(islotTas).length > 0 && buitHeb('brief') && !buitHeb('bijl'), kal0),
+    'de host krijgt het ding van Kivuli, de kalebassen en het briefje, niet de bijl');
+  meld(await G.page.evaluate(g0 => pvp.coop.goud >= g0 + BUIT.goud && !buitHeb('brief') && !Object.keys(islotTas).length, goud0), 'de gast krijgt het goud, verder niets');
+  meld(await H.page.evaluate(() => kisten.find(k => k.loot).bijlLigt) && await G.page.evaluate(() => kisten.find(k => k.loot).bijlLigt), 'de bijl blijft op de open kist liggen, bij allebei');
+  // de winkel wacht tot hij leeg is
+  await H.page.evaluate(() => { const C = pvp.coop; C.fase = 'naarWinkel'; C.klok = 0; });
+  await wacht(1500);
+  meld(await H.page.evaluate(() => pvp.coop.fase === 'naarWinkel' && pvp.coop.kistWacht), 'de winkel wacht: de kist is nog niet leeg');
+  // een nieuwe ronde: de kist gaat dicht
+  await H.page.evaluate(() => { const C = pvp.coop; C.kistWacht = false; C.fase = 'wacht'; C.klok = 0.05; });
+  meld(await tot(G.page, () => !kisten.find(k => k.loot).open, null, 3000), 'een nieuwe ronde: de kist gaat dicht, ook bij de gast');
+  await wacht(1500);
+  await H.page.evaluate(vrij);
+  meld(await tot(G.page, () => !buitVijandenLeven(), null, 5000), 'de vijanden van die ronde weer weg');
+  await G.page.evaluate(() => kistE());
+  meld(await tot(G.page, () => buitHeb('bijl'), null, 3000), 'de gast (stokken) opent de dichte kist en krijgt de bijl');
+  meld(await tot(H.page, () => { const k = kisten.find(k => k.loot); return k && !k.bijlLigt && buitLeeg(k); }, null, 3000), 'bij de host is de kist nu leeg');
+  meld(await G.page.evaluate(() => !Object.keys(islotTas).length && pvp.coop.koop.buit_bijl === true), 'de gast kreeg alleen de bijl (in mpKoop)');
+  meld(await tot(H.page, () => kisten.find(k => k.loot).weg, null, 6000) && await tot(G.page, () => kisten.find(k => k.loot).weg, null, 3000), 'de lege kist verdwijnt bij allebei');
+  await H.page.evaluate(() => { const C = pvp.coop; C.fase = 'naarWinkel'; C.klok = 0; });
+  meld(await tot(H.page, () => pvp.coop.fase === 'winkel', null, 4000), 'nu gaat het team wel naar de winkel');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --sperenzien: de gast draagt een Pathfinder in de hand, een Shield Piercer en Ardhi's Reach op de rug, met gif; de host
@@ -1331,7 +1394,7 @@ async function elk(H, G){
       meld(!mis.length, r.wie + ': alle bordjes te klikken op ' + await r.page.evaluate(() => innerWidth + 'x' + innerHeight) + (mis.length ? ' (' + mis.slice(0, 4).join('; ') + ')' : ''));
     }
   }
-  if (stokken.length && !args.includes('--neer')){   // --neer: alleen de val, niet de hele stokkenproef
+  if (stokken.length && !args.includes('--neer') && !args.includes('--baaskist')){   // --neer en --baaskist: niet de hele stokkenproef
     await wacht(1500);
     for (const r of ramen){
       const st = await r.page.evaluate(() => ({ aan: stokAan(), spear, rug: RUG_MAX,
@@ -1557,6 +1620,7 @@ async function elk(H, G){
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--neer')){ await neerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--baaskist')){ await buitProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--reinier')){ await reiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--zilverhart')){ await zhProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ep')){ await epProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

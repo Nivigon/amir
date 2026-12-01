@@ -175,12 +175,13 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
    (`reiKapRaak`, `bij` lag bij `body[0] + uitDisp`). Wie tegen hem aan stond kon eindeloos blijven slaan: elke kap van de
    gok ging over hem heen. Nu loopt de strook vanaf `lijfHalf` achter zijn anker tot het blad, dus dichtbij blijven staan
    kost twee levens; in zijn rug (verder dan `lijfHalf`) blijft vrij.
-   **Dazed (01-12-2026, `DAZED`, sandboxknop **Dazed**):** raakt zijn uitvalskap, dan slaat hij Amir `cellen` (3) Maker-cellen
-   terug met stof bij de inslag en een sliert langs de grond, en zit Amir 0,9 s op een knie (`neer`, `zit`, `op`; de eerste
-   beelden van de val, `NEER`, tot beeld `knie`) met "Dazed" en drie sterretjes boven zijn hoofd. In die tijd staat hij vast
-   (`dazedVast` in `amirVast`) en is de speer op zijn rug weg. Zo zit je het strafvenster uit (zijn bijl zit vast); geen
-   stunlock, want na de klap ben je 1,3 s onkwetsbaar. In de lucht geraakt: alleen de terugslag. Uit is de oude kleine
-   terugslag. `dazedStart(fromLeft)` is algemeen; nu roept alleen `reiKapRaak` hem aan.
+   **Dazed (01-12-2026, `DAZED`, sandboxknop **Dazed**):** raakt zijn uitvalskap of zijn draaizwaai, dan slaat hij Amir
+   `cellen` (4,5) Maker-cellen terug met stof bij de inslag en een sliert langs de grond, en staat Amir `duur` (1,6 s)
+   versuft: zijn gewone idle, licht verkleurd (`DAZED.filter`, zonder knipperen), met "Dazed" en drie sterretjes boven
+   zijn hoofd. In die tijd staat hij vast (`dazedVast` in `amirVast`). Geen stunlock: hij is onkwetsbaar tot `vrij`
+   (0,3 s) na het versuft zijn. In de lucht geraakt: alleen de terugslag. Uit is de oude kleine terugslag. Eerst zat hij
+   0,9 s op een knie (beelden uit de val, `NEER`); Tom wilde liever de idle, verder weg en langer.
+   `dazedStart(fromLeft)` is algemeen; nu roepen `reiKapRaak` en `reiZwaaiRaak` hem aan.
 2. **Zijn rug.** Solo: een getimede rol langs hem heen en dan zijn rug; de speer telt daar dubbel, met de stokken
    wankelt hij bij de tweede klap.
    **Gebouwd** (`REI.rug`, sandboxknop **Back**, `hitReinier(s, soort)` met soort `steek`, `stok`, `worp` of `zwaai`):
@@ -432,3 +433,21 @@ Bij elke treffer op Amir (kap, zwaai, en de kap van Reinier v2) speelt `reiRaakA
 "Like ze ozzers" (`rei_ozzers.mp3`, via `reiStemZeg`, dus niet als hij net iets zei), en 1 op 4 heel zacht (`REI_RAAK.echoVol`, 0,18)
 de echo van een oud slagveld eronder, een van drie versies (`rei_echo1` tot `rei_echo3`, op gelijke sterkte gezet). Alle kansen uit
 een knikkerzak (`kreetZak`, `echoZak`, `echoSoort`). Nog te doen: het slepen van de bijl als hij loopt.
+
+
+## De kist van Reinier (drop, nog niet ingebouwd)
+
+Als Reinier sterft, laat hij altijd een kist achter: niet de gewone schatkist (`KIST`, `spul_kist.png`) maar zijn eigen
+nomadenkist. Het plaatje staat klaar in `design/kist_reinier/kist_reinier.png` (526x436, vrijstaand): een reiskist van een
+woestijnnomade, hout met geometrische patronen in groen en beige, leren riemen, mat ijzeren hoeken, een ijzeren slotplaat,
+een leren hengsel bovenop met een groen gevlochten koord dat schuin over de kist naar een kwast linksonder loopt, en een
+tweede kwast die over het deksel naar rechts ligt. Gekozen door de opdrachtgever (01-12-2026) uit twee voorstellen.
+
+- Open stand: `design/kist_reinier/kist_reinier_open.png` (530x637), het deksel achterover met het hengsel en de bovenste kwast
+  erop, de kist leeg (het goud tekent de code). Even breed als de dichte kist; zet ze allebei met de onderkant op de grond.
+  Grok-post 7500807c, een edit van de dichte kist (28e07847), niet van een tussenstap.
+- Bron: Grok-post 28e07847 (edit-reeks 8a47a704, 8798aca0, 5fc60b21), de tegel op schaal 1 in `bron/`; knippen met
+  `tools/kist_reinier_knip.py`.
+- De kwast linksonder hangt een paar pixels onder de onderrand uit: zet de kist zo neer dat de onderrand op de grond staat.
+- Nog te bouwen: de drop bij de dood van Reinier (v1 en v2), wat erin zit (goud, Kovu met de knikkerzak), en de maat
+  (iets groter dan de gewone kist, die is `KIST.breed` 0,55 Amir).
