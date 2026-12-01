@@ -299,6 +299,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | de stoep: een strook straat over de voet van de huizen, zodat niemand op de muurvoet staat | `STAD_STOEP`, `stadStoep`, `stadVoorTeken` | notities/stad.md |
 | de verte van de stad: groepjes daken, palmen en de moskee in plaats van de verste rij minigevels, rook uit de daken en gieren die cirkelen | `STAD_VERTE`, `stadVerteRij`, `stadVerteRook`, `stadVerteGieren` | notities/stad.md |
 | de stad bij avond en nacht: de verte per uitzicht, brandende ramen, een olielampje bij elke kraam, de gloed na de lichtlaag (`stad_ochtend`, `stad_middag`, `stad_avond`, `stad_nacht`) | `STAD_NACHT`, `stadVerte`, `stadNachtNa`, `stadNacht` | notities/stad.md |
+| Clear night: de heldere maannacht van Ishmul (`stad_maan`), een volle maan met zeeen, koel zilverblauw licht, de verte donkerder, gloeiende ramen in de verte en een lichtrand op personages; de versie `maan` van Co-op, alleen Ishmul | `MAAN`, `maanBeeld`, `randZon`, `raamGloed`, `stadVerteRaamGloed`, `MPC_VERSIE.alleen` | notities/stad.md, notities/multiplayer.md |
 | stadsvolk: dorpelingen op de stoep, omgekleurd, weg als er gevochten wordt | `STAD_VOLK`, `volkTeken`, `volkRustig` | notities/stad.md |
 | de leemmuur: een terras met de look van de stad | `LEEM`, `leemMuurTeken`, `look: 'leem'` | notities/stad.md |
 | de verhoogde straat: een terras met de look van de straat, treden en een hoge wijk, de onderlaag eronder (`stad.onder`) | `STRAAT_TREDE`, `straatTredeTeken`, `look: 'straat'` | notities/stad.md |

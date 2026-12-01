@@ -403,8 +403,30 @@ De lichten (`STAD_NACHT`):
 - **Binnen** valt 's nachts zwak, koel maanlicht door het raam in plaats van de zonnebundel (`binnenNa`).
 - Fakkels (`fakkels`) werken in de stad al gewoon, ook aan een leemmuur.
 
+### Clear night: de heldere nacht (`stad_maan`)
+
+De nacht bij helder maanlicht, waar alles goed te zien is (de versie Clear night van Ishmul in Co-op, `MPC_VERSIE`). Het
+idee: leesbaarheid eerst, dan sfeer. Het speelvlak en de personages zijn lichter en contrastrijker dan de achtergrond, en
+warm licht (de ramen) staat tegen het koele maanlicht.
+
+- **De maan**: `sun` staat hoog (0,74 boven de horizon, op een derde van het scherm) en `maan: true` legt in `drawZon` de
+  zeeen op de schijf (`MAAN`, `maanBeeld`: een keer gebakken per straal, daarna een drawImage per beeld). De krans en de
+  ademende ring zijn die van de zon. De maan staat vast in beeld (hij is oneindig ver), achter de huizen.
+- **Het licht**: een koele, zilverblauwe lichtlaag die veel lichter is dan `stad_nacht` (`schaduwKleur` 118,136,192,
+  `lichtKleur` 214,226,255, `bodemDonker` 0,16), en een lichtere `dim`.
+- **De verte** een stap donkerder en blauwer (`stadVerte.donker` 0,26), zodat de straat, de brug, Amir en de vijanden
+  ervoor uitspringen.
+- **De lichtrand op personages**: de maan staat hoog, en `plichtBronnen` geeft pas een rand onder `PLICHT.zon.laag`.
+  `randZon: 0.3` laat die rand rekenen alsof de maan laag staat, zodat een donkere vijand (de zwarte slang) een koele rand krijgt.
+- **Gloeiende ramen in de verte** (`raamGloed: true`): in `stadRijHuis` tekent `stadVerteRaamGloed` in plaats van een
+  oranje vlak warm lamplicht dat onderin het felst is, met een kruishout en een gloed op de muur eromheen (source-atop,
+  dus alleen op de muur). Het zit in het gebakken plaatje (de sleutel van `stadVerte` krijgt `|g`), dus het kost per beeld niets.
+- `nacht: 0.8`: de meeste ramen en lampjes branden.
+
+In de sandbox de knop **Heldere nacht** onder Tijd van de dag (alleen in de stad), in de Maker Stad, heldere nacht.
+
 In de sandbox kiezen de knoppen onder **Tijd van de dag** in de stad het stad-uitzicht (`data-stad`; Ochtend heet daar
-Dag). In de Maker staan onder **Uitzicht** ook Stad, namiddag, Stad, avond en Stad, nacht.
+Dag). In de Maker staan onder **Uitzicht** ook Stad, namiddag, Stad, avond, Stad, nacht en Stad, heldere nacht.
 
 Nog niet: het stadsvolk, de kramen en de gordijnen hebben een vaste daglichttint (alleen de lichtlaag gaat erover), het
 raamlicht op Amir binnen blijft warm, en de maan als lichtbron op personages volgt de zonregel van `PLICHT`.

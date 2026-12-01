@@ -2865,6 +2865,7 @@
         <button data-lagen="middag" data-stad="stad_middag">Middag</button>
         <button data-lagen="" data-stad="stad_avond" class="on">Avond</button>
         <button data-lagen="dark_hart" data-stad="stad_nacht">Nacht</button>
+        <button data-lagen="dark_hart" data-stad="stad_maan" data-alleenstad="1" data-stadnaam="Heldere nacht" style="display:none">Heldere nacht</button>
         <button data-lagen="regenwoud">Regenwoud</button>
       </div>
       <div class="row">
@@ -36010,8 +36011,8 @@ function stadGebakken(key, maak){ return stadBakken[key] || (stadBakken[key] = m
 function stadVerte(){
   const sc = sceneCfg(), v = (sc && sc.stadVerte) || {};
   const nevel = v.nevel || STAD.nevel, straat = v.straat || STAD.verteStraat, donker = v.donker != null ? v.donker : 1;
-  const nacht = stadNacht();
-  return { nevel, straat, donker, nacht, sleutel: nevel.join(',') + '|' + donker + '|' + nacht };
+  const nacht = stadNacht(), gloed = !!(sc && sc.raamGloed);   // raamGloed: de ramen in de verte gloeien (Clear night)
+  return { nevel, straat, donker, nacht, gloed, sleutel: nevel.join(',') + '|' + donker + '|' + nacht + (gloed ? '|g' : '') };
 }
 // ---- de stad bij nacht: ramen die gloeien, een olielampje bij elke kraam ----
 // Een uitzicht met nacht (0 tot 1, in SCENES) steekt de lichten aan: stad_avond half, stad_nacht helemaal. Het raam zelf
@@ -37394,12 +37395,34 @@ function stadRijHuis(rij, n){                    // een huis van n hoog voor ach
       const NV = STAD_NACHT.verte, q = NV.raam, c0 = NV.kleur, top = (G.dak[1] - G.dak[0]) * k, vh = (G.ver[1] - G.ver[0]) * k;
       for (let j = 0; j < n; j++){
         if (stadNachtHash(rij, n, j, 7) >= NV.aan) continue;
+        if (V.gloed){ stadVerteRaamGloed(x, q[0] * k, top + j * vh + q[1] * k, (q[2] - q[0]) * k, (q[3] - q[1]) * k, V.nacht); continue; }
         x.fillStyle = 'rgba(' + c0.join(',') + ',' + (0.85 * V.nacht) + ')';
         x.fillRect(q[0] * k, top + j * vh + q[1] * k, (q[2] - q[0]) * k, (q[3] - q[1]) * k);
       }
     }
     return c;
   });
+}
+// een gloeiend raam in een huis in de verte (raamGloed, Clear night), in het gebakken plaatje: een gloed op de muur
+// eromheen en wat licht dat eronder op de muur valt (alleen op de muur, source-atop), dan het raam zelf, warm lamplicht
+// dat onderin het felst is en naar de randen donkerder, met een kruishout
+function stadVerteRaamGloed(x, rx, ry, rw, rh, n){
+  const mx = rx + rw / 2, my = ry + rh / 2, R = Math.max(rw, rh) * 1.5;
+  x.save(); x.globalCompositeOperation = 'source-atop';
+  let g = x.createRadialGradient(mx, my + rh * 0.15, 0, mx, my + rh * 0.15, R);
+  g.addColorStop(0, 'rgba(255,150,60,' + (0.34 * n) + ')'); g.addColorStop(0.45, 'rgba(255,140,55,' + (0.12 * n) + ')');
+  g.addColorStop(1, 'rgba(255,140,55,0)');
+  x.fillStyle = g; x.fillRect(mx - R, my - R + rh * 0.15, R * 2, R * 2);
+  x.restore();
+  x.save();
+  g = x.createRadialGradient(mx, ry + rh * 0.72, 0, mx, ry + rh * 0.72, Math.max(rw, rh) * 0.75);
+  g.addColorStop(0, 'rgba(255,226,150,' + n + ')'); g.addColorStop(0.55, 'rgba(250,170,80,' + n + ')');
+  g.addColorStop(1, 'rgba(200,105,40,' + n + ')');
+  x.fillStyle = g; x.fillRect(rx, ry, rw, rh);
+  x.fillStyle = 'rgba(40,22,10,' + (0.85 * n) + ')';
+  const b = Math.max(1, rw * 0.07);
+  x.fillRect(mx - b / 2, ry, b, rh); x.fillRect(rx, ry + rh * 0.42 - b / 2, rw, b);
+  x.restore();
 }
 // een vaste, per level herhaalbare reeks hoogtes
 function stadReeks(seed, rij, i){
@@ -42518,7 +42541,8 @@ function plichtBronnen(wx, vloer, lengte = 1){
   let zonHier = 0;
   if (!binnen){ try { zonHier = amirZon(vloer, wx); } catch (e) { zonHier = 1; } }
   if (P.zon.aan && !binnen){
-    const sc = sceneCfg(), zh = sc && sc.sun ? sc.sun[1] : 0.3, dim = sc && sc.dim ? sc.dim[1] : 0;
+    const sc = sceneCfg(), dim = sc && sc.dim ? sc.dim[1] : 0;
+    const zh = sc && sc.randZon != null ? sc.randZon : sc && sc.sun ? sc.sun[1] : 0.3;   // randZon: de maan van Clear night
     const laag = Math.max(0, Math.min(1, (P.zon.laag - zh) / P.zon.band));
     const sterk = laag * dag * zonHier * (1 - dim);
     if (sterk > 0.02){
@@ -62596,6 +62620,18 @@ SCENES.stad_diepnacht = Object.assign({}, SCENES.stad_nacht, {
   gaten: { kleur: '48,54,90', schaal: 0.25, fakkelR: 2.1, raamR: 0.8, raamA: 0.5,
            warm: '255,150,70', warmA: 0.16, warmR: 1.1 }
 });
+// Clear night (Ishmul, MPC_VERSIE): de nacht bij helder maanlicht, waar alles goed te zien is, ook de zwarte slang.
+// Een diepblauwe lucht met een volle maan hoog in beeld (maan: de zeeen op de schijf, zie MAAN), een koel zilverblauw
+// licht dat veel lichter is dan stad_nacht, en de verte een stap donkerder en blauwer zodat de straat, Amir en de
+// vijanden ervoor uitspringen. Warm tegen koel: de ramen in de verte gloeien (raamGloed, in stadRijHuis). De maan staat
+// hoog, maar de lichtrand op personages rekent met randZon, alsof hij laag staat (zie plichtBronnen), anders viel de rand weg
+SCENES.stad_maan = Object.assign({}, SCENES.stad_nacht, {
+  sky: ['#040a1e', '#0f2350', '#2c4a7e'], sun: [0.33, 0.74, 0.045, '#f4f7ff'], maan: true, randZon: 0.3,
+  mistColor: '58,76,118', land: '#34425f', dim: ['8,14,40', 0.16],
+  stadVerte: { nevel: [30, 42, 76], straat: 'rgb(40, 48, 72)', donker: 0.26 }, slag: { kleur: '6,10,34', alfa: 0.7 },
+  nacht: 0.8, raamGloed: true,
+  licht: { schaduwKleur: [118,136,192], lichtKleur: [214,226,255], gloedSterkte: 0.22, gloedStraal: 0.6, bodemDonker: 0.16 }
+});
 // de kelder (zie KZAAL): de diepe nacht, maar warm en bruin in plaats van blauw, met grotere gaten rond de fakkels
 SCENES.kelder = Object.assign({}, SCENES.stad_diepnacht, {
   gaten: { kleur: '100,78,62', schaal: 0.25, fakkelR: 3.2, raamR: 0.8, raamA: 0.5,
@@ -62661,7 +62697,31 @@ function drawZon(sc, horizonY, zx, zy, cx = ctx, ademVast){
   g.addColorStop(0, zonRgba(kern, 1)); g.addColorStop(0.6, zonRgba(mengKleur(kern, zc, 0.5), 1));
   g.addColorStop(0.97, zonRgba(rand, 1)); g.addColorStop(1, zonRgba(rand, 0));
   cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI * 2); cx.fill();   // zakt half achter de bergen
+  if (sc.maan) cx.drawImage(maanBeeld(r), -r, -r, r * 2, r * 2);                   // de maan: de zeeen erop (MAAN)
   cx.restore();
+}
+// de maan van een uitzicht met `maan` (Clear night): op de lichte schijf van drawZon de donkere zeeen en een rand die
+// iets donkerder wordt. Een keer gebakken per straal, dus elk beeld maar een drawImage. zeeen: [x, y, straal] in stralen
+const MAAN = { zeeen: [[-0.3, -0.2, 0.34], [0.2, -0.32, 0.24], [0.1, 0.16, 0.3], [-0.14, 0.42, 0.18], [0.42, 0.08, 0.16],
+                       [-0.5, 0.18, 0.14]], kleur: '96,106,140', diep: 0.24, rand: 0.2 };
+let maanBak = null;
+function maanBeeld(r){
+  const R = Math.max(2, Math.round(r));
+  if (maanBak && maanBak.R === R) return maanBak.c;
+  const c = document.createElement('canvas'); c.width = c.height = R * 2;
+  const x = c.getContext('2d');
+  x.beginPath(); x.arc(R, R, R * 0.97, 0, Math.PI * 2); x.clip();
+  for (const [zx, zy, zr] of MAAN.zeeen){
+    const g = x.createRadialGradient(R + zx * R, R + zy * R, 0, R + zx * R, R + zy * R, zr * R);
+    g.addColorStop(0, 'rgba(' + MAAN.kleur + ',' + MAAN.diep + ')'); g.addColorStop(0.7, 'rgba(' + MAAN.kleur + ',' + (MAAN.diep * 0.6) + ')');
+    g.addColorStop(1, 'rgba(' + MAAN.kleur + ',0)');
+    x.fillStyle = g; x.fillRect(0, 0, R * 2, R * 2);
+  }
+  const g = x.createRadialGradient(R, R, R * 0.55, R, R, R);
+  g.addColorStop(0, 'rgba(' + MAAN.kleur + ',0)'); g.addColorStop(1, 'rgba(' + MAAN.kleur + ',' + MAAN.rand + ')');
+  x.fillStyle = g; x.fillRect(0, 0, R * 2, R * 2);
+  maanBak = { R, c };
+  return c;
 }
 // Overdag ligt er lucht tussen jou en de verte: een waas in de kleur van de lucht, dik op de verre
 // bergen en dun waar de heuvels op de grond komen. Hij loopt van boven in, zodat er geen streep
@@ -71810,7 +71870,8 @@ mkMuziekEl.addEventListener('change', () => { MK.muziek = mkMuziekEl.value; mkBe
 // het uitzicht: een sleutel uit SCENES voor lvl.lagen. '' is vanzelf (zie mkUitzichtVan), 'basis' de gewone savanne in de avond
 const MK_UITZICHT = [ ['', 'Vanzelf'], ['basis', 'Savanne, avond'], ['ochtend', 'Savanne, ochtend'], ['middag', 'Savanne, middag'],
                       ['dark_hart', 'Nacht'], ['stad_ochtend', 'Stad, ochtendgloren'], ['stad_dag', 'Stad overdag'],
-                      ['stad_middag', 'Stad, namiddag'], ['stad_avond', 'Stad, avond'], ['stad_nacht', 'Stad, nacht'] ];
+                      ['stad_middag', 'Stad, namiddag'], ['stad_avond', 'Stad, avond'], ['stad_nacht', 'Stad, nacht'],
+                      ['stad_maan', 'Stad, heldere nacht'] ];
 const mkUitzichtEl = document.getElementById('mkuitzicht');
 for (const [id, naam] of MK_UITZICHT){ const o = document.createElement('option'); o.value = id; o.textContent = naam; mkUitzichtEl.appendChild(o); }
 mkUitzichtEl.value = MK.uitzicht;
@@ -78066,8 +78127,8 @@ sandboxEl.querySelectorAll('button[data-muziek]').forEach(b => b.onclick = () =>
   sbMuziekToon(); zetMuziek(); tryPlay(); cv.focus();
 });
 // tijd van de dag: een uitzicht uit SCENES, alleen voor de sandbox (sceneCfg en lichtNu lezen sbLagen)
-// In de stad kiest dezelfde knop het stad-uitzicht (data-stad): gloren, dag, namiddag, avond of nacht. Gloren (data-alleenstad)
-// staat alleen in de stad: buiten de stad is het dezelfde ochtend als de knop ernaast.
+// In de stad kiest dezelfde knop het stad-uitzicht (data-stad): gloren, dag, namiddag, avond of nacht. Gloren en Heldere
+// nacht (data-alleenstad, Clear night) staan alleen in de stad: buiten de stad is het dezelfde ochtend of nacht als de knop ernaast.
 function sbLagenToon(){
   const st = stadAan();
   sandboxEl.querySelectorAll('button[data-lagen]').forEach(b => {
@@ -80876,7 +80937,7 @@ const MP_ISHMUL_LEVEL = (() => {
   const lv = {
     name: 'Co-op: Ishmul',
     klif: 'rustig',                   // proef: de rustig geschilderde rotswand (CLIFF_RUSTIG)
-    tint: 'wit',                      // wit zand (zie "de tint van een level"); altijd overdag, met de blauwe lucht (versies in MPC_KAARTEN)
+    tint: 'wit',                      // wit zand (zie "de tint van een level"); overdag of Clear night (versies in MPC_KAARTEN)
     start: -120,                      // de rand rekent vanaf hier (rechts van het plein); waar iedereen begint staat in MPC_KAARTEN
     lagen: 'stad_dag',
     view: 0.8, hpBalk: true, zicht: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true,
@@ -80939,16 +81000,18 @@ const MP_ISHMUL_LEVEL = (() => {
 })();
 // ---- Co-op: drie versies van de map ----
 // De map is de avond (zoals hij was), de nacht met fakkels, of de diepe nacht waar alleen de fakkels en de ramen
-// licht geven (stad_diepnacht, donkerGatenNa). De host kiest bij de start een willekeurige en om de `elke` rondes
+// licht geven (stad_diepnacht, donkerGatenNa). Ishmul heeft overdag en Clear night, de heldere maannacht (stad_maan,
+// alleen daar: MPC_VERSIE.alleen). De host kiest bij de start een willekeurige en om de `elke` rondes
 // een andere, en stuurt hem met 'cv' (en in elke 'cs') naar de gasten. De fakkels hangen aan de muren van de drie
 // huizen: per gevel [deel van de muur, van links naar rechts; hoogte van de voet in Amir], naast de deuren, op de
 // galerij naast de ramen en bij het balkon van het middenhuis, niet in de stegen
 const MPC_VERSIE = {
-  soorten: ['dag', 'avond', 'nacht', 'donker'],
-  lagen: { dag: 'stad_dag', avond: 'stad_avond', nacht: 'stad_nacht', donker: 'stad_diepnacht' },
-  namen: { dag: 'Day (sun)', avond: 'Evening', nacht: 'Night with torches', donker: 'Deep night' },   // in de lobby
+  soorten: ['dag', 'avond', 'nacht', 'donker', 'maan'],
+  lagen: { dag: 'stad_dag', avond: 'stad_avond', nacht: 'stad_nacht', donker: 'stad_diepnacht', maan: 'stad_maan' },
+  namen: { dag: 'Day (sun)', avond: 'Evening', nacht: 'Night with torches', donker: 'Deep night', maan: 'Clear night (Ishmul)' },   // in de lobby
+  alleen: { maan: ['ishmul'] },                       // deze versies alleen op deze maps (Clear night is gemaakt voor het witte zand)
   fakkel: ['nacht', 'donker'],                        // alleen in deze versies branden de fakkels aan de muren
-  standaard: { dag: true, avond: true, nacht: true, donker: false },   // de diepe nacht is zwaar, dus standaard uit
+  standaard: { dag: true, avond: true, nacht: true, donker: false, maan: true },   // de diepe nacht is zwaar, dus standaard uit
   elke: 3,
   fakkels: [ [[0.08, 0.55], [0.83, 2.05]],                                  // 0: rechts, laag
              [[0.06, 0.55], [0.94, 0.55], [0.18, 3.35], [0.87, 3.35]],      // 1: het hoge middenhuis
@@ -80964,9 +81027,10 @@ function mpcVersieKies(behalve){
 }
 function mpcVersiesAan(){
   const L = (pvp && pvp.inst && pvp.inst.coop && pvp.inst.coop.licht) || MPC_VERSIE.standaard;
-  const K = mpcKaart();
-  if (K.versies) return K.versies.slice();                 // een map met vaste versies (Ishmul: alleen overdag)
-  return MPC_VERSIE.soorten.filter(v => L[v]);
+  const K = mpcKaart(), id = (pvp && pvp.regels && pvp.regels.kaart) || 'dye';
+  // een map met vaste versies (Ishmul: overdag en Clear night): daarvan wat er in de lobby aan staat, of anders de eerste
+  if (K.versies){ const l = K.versies.filter(v => L[v] !== false); return l.length ? l : K.versies.slice(0, 1); }
+  return MPC_VERSIE.soorten.filter(v => L[v] && (!MPC_VERSIE.alleen[v] || MPC_VERSIE.alleen[v].includes(id)));
 }
 function mpcVersieZet(v){
   if (!MPC_VERSIE.lagen[v] || !level) return;
@@ -81031,7 +81095,7 @@ const MPC_KAARTEN = {
                        [[0.06, 0.55], [0.94, 0.55], [0.18, 3.35]] ],
             // geen fakkels in de rots: die kwamen hier in de lucht uit
             rots: [], dierKant: -1, mensKant: 1, mensKans: 0.35,
-            versies: ['dag'] }                 // alleen overdag: wit zand bij nacht werd grauw
+            versies: ['dag', 'maan'] }         // overdag en Clear night: wit zand bij de gewone nacht werd grauw
 };
 function mpcKaart(){
   if (typeof pvp === 'undefined' || !pvp || (pvp.coop && pvp.coop.ep)) return MPC_KAARTEN.dye;
