@@ -31265,6 +31265,11 @@ const typing = e => e.target && (e.target.tagName === 'TEXTAREA' || e.target.tag
 addEventListener('keydown', e => {
   if (makerOpen) return;                          // de Level Maker heeft zijn eigen scherm; het spel reageert dan niet op toetsen
   if (winkelUIAan){                              // het winkelscherm: Escape of E sluit het, de rest doet niets
+    if (invUIAan){                               // de inventory boven de winkel: Escape of I sluit hem, de winkel blijft open
+      if (e.key === 'Escape' || e.key === 'i' || e.key === 'I'){ e.preventDefault(); invUIDicht(); }
+      return;
+    }
+    if ((e.key === 'i' || e.key === 'I') && !e.repeat){ e.preventDefault(); invUIOpen(); return; }   // de inventory, ook in de winkel (het briefje verkopen)
     if (wkkAan() && wkkToets(e)) return;           // de winkel als kamer: pijltjes kiezen, Enter of spatie koopt (WKK)
     if (e.key === 'Escape' && pvp && pvp.dw && pvp.dw.inWinkel){ e.preventDefault(); winkelUIDicht(true); toMenu(); return; }   // de winkel van het Duel: Escape is terug naar de lobby
     if (e.key === 'Escape' || e.key === 'e' || e.key === 'E'){ e.preventDefault(); winkelUIDicht(); }
@@ -42930,6 +42935,7 @@ function invUIToon(){
   knop.classList.toggle('weg', !ding || !ding.knop);   // de buit van de baaskist heeft geen knop (BUIT)
   if (ding && ding.knop) knop.textContent = ding.knop;
   islotKnopT(ding);   // de spullen van Kivuli: een tweede knop, Slot T (ISLOT)
+  invWegKnoppen(ding ? lijst[invKeus] : null);   // Drop, en in de winkel Sell voor het briefje
   if (!ding && invSpeer >= 0 && sperenL[invSpeer] && sperenL[invSpeer].stok){ stokInfoToon(sperenL[invSpeer].stok); speerPrioKnop(false); }
   else if (!ding && invSpeer >= 0) invSpeerInfo(sperenL); else speerPrioKnop(false);
 }
@@ -42941,9 +42947,66 @@ function islotKnopT(ding){
   t.classList.toggle('weg', !(ding && ding.islot));
   if (ding && ding.islot) t.className = knop.className.replace(/\bweg\b/, '').trim();
 }
+let invPauzeVoor = false;                          // de pauze van voor de inventory (in de winkel kan die al aan staan)
+// ---- iets uit de inventory weggooien, en het briefje verkopen in de winkel ----
+// Elk ding in de tas kun je altijd weggooien met Drop: de eerste klik vraagt het (Click again), de tweede binnen
+// INV_WEG_MS gooit het weg. Het briefje (Torn note, BUIT) verkoop je in de winkel voor INV_BRIEF_PRIJS goud.
+const INV_WEG_MS = 3000, INV_BRIEF_PRIJS = 1;
+let invWegKlaar = null;                            // {soort, t}: de eerste klik op Drop
+function invWinkelOpen(){ return winkelUIAan && !(typeof pvp !== 'undefined' && pvp && pvp.dw); }   // niet in de winkel van het Duel
+function invWegKnoppen(soort){
+  const knop = document.getElementById('invgebruik'), stijl = knop.className.replace(/\bweg\b/, '').trim();
+  let w = document.getElementById('invweg'), v = document.getElementById('invverkoop');
+  if (!w){ w = document.createElement('button'); w.id = 'invweg'; (document.getElementById('invslott') || knop).after(w);
+           w.onclick = () => invWeg(); }
+  if (!v){ v = document.createElement('button'); v.id = 'invverkoop'; w.before(v);
+           v.onclick = () => invBriefVerkoop(); }
+  w.className = stijl + (soort ? '' : ' weg');
+  const klaar = soort && invWegKlaar && invWegKlaar.soort === soort && performance.now() - invWegKlaar.t < INV_WEG_MS;
+  if (!klaar) invWegKlaar = null;
+  w.textContent = klaar ? 'Click again to drop' : 'Drop';
+  v.className = stijl + (soort === 'brief' && invWinkelOpen() ? '' : ' weg');
+  v.textContent = 'Sell +' + INV_BRIEF_PRIJS + ' gold';
+}
+function invWeg(){
+  const soort = invLijst()[invKeus]; if (!soort) return;
+  if (!invWegKlaar || invWegKlaar.soort !== soort || performance.now() - invWegKlaar.t >= INV_WEG_MS){
+    invWegKlaar = { soort, t: performance.now() }; invUIToon();
+    if (soort === 'bijl') document.getElementById('invuitleg').textContent = "Without the axe, Duka cannot make Kovu for you.";
+    return;
+  }
+  const naam = INV_DING[soort].naam;
+  invWegKlaar = null; invDingWeg(soort);
+  invKeus = -1; invUIToon();
+  document.getElementById('invuitleg').textContent = 'Dropped: ' + naam + '.';
+}
+// haal een ding van deze soort uit de tas (weggooien of verkopen)
+function invDingWeg(soort){
+  if (soort === 'kalebas'){ hppotionCarry = Math.max(0, hppotionCarry - 1); hppotionHud(); }
+  else if (soort === 'gif') gifCarry = Math.max(0, gifCarry - 1);
+  else if (INV_DING[soort] && INV_DING[soort].islot){
+    const k = INV_DING[soort].islot;
+    islotTas[k] = Math.max(0, (islotTas[k] || 0) - 1);
+    if (!islotTas[k]){ delete islotTas[k]; for (let i = 0; i < 2; i++) if (islot[i] === k) islot[i] = null; }
+    balkHud();
+  }
+  else if (soort === 'bijl' || soort === 'brief') buitZet(soort, false);
+  invHud();
+}
+function invBriefVerkoop(){
+  if (!buitHeb('brief') || !invWinkelOpen()) return;
+  const C = typeof mpcWs === 'function' ? mpcWs() : null;
+  invDingWeg('brief');
+  if (C){ C.goud += INV_BRIEF_PRIJS; tlogKoop('brief', INV_BRIEF_PRIJS, false, true); pvpHud(); if (winkelUIAan) mpcWinkelToon(); }
+  else { goud += INV_BRIEF_PRIJS; goudHud('pulse'); }
+  playHppotionPickupSound();
+  invKeus = -1; invUIToon();
+  document.getElementById('invuitleg').textContent = 'Sold: Torn note (+' + INV_BRIEF_PRIJS + ' gold).';
+}
 function invUIOpen(){
-  if (!running || paused || dead || won) return;
-  paused = true; invUIAan = true; invKeus = -1; invSpeer = -1;
+  if (!running || (paused && !winkelUIAan) || dead || won) return;
+  invPauzeVoor = paused;
+  paused = true; invUIAan = true; invKeus = -1; invSpeer = -1; invWegKlaar = null;
   for (const k in keys) keys[k] = false;          // geen toets blijft 'ingedrukt' hangen
   atkKeyHeld = false;
   invUIToon(); invUIEl.classList.add('on');
@@ -42951,7 +43014,7 @@ function invUIOpen(){
 function invUIDicht(){
   if (!invUIAan) return;
   invUIAan = false; invUIEl.classList.remove('on');
-  paused = false; cv.focus();
+  paused = winkelUIAan ? invPauzeVoor : false; cv.focus();
 }
 // het gif op de speren: al je speren samen weer goed voor GIF.hits vergiftigde treffers
 function gifSmeer(){
