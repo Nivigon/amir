@@ -371,3 +371,19 @@ Nog niet goed (eerlijke lijst):
   niet door een mens gespeeld.
 - Geluid is alleen in de code nagelopen (adem, brul, plof, tik); de volumes zijn niet beluisterd.
 
+
+## Zijn stem (01-12-2026)
+
+Een eigen ElevenLabs-stem "Reinier" (Voice Design v4, remix met een Toeareg-Berberaccent: oud, laag, rauw, grommend). De teksten
+schrijven we in Berber-Engels (th wordt z, p wordt b, "kelb" en "ungif" als scheldwoorden), zo spreekt de stem het accent uit.
+
+- `rei_war.mp3` + `rei_dreun.mp3`: "I. BROUGHT. WAR!" met een diepe dreun eronder, een keer als hij binnen
+  `REI_STEM.aankondig` halve schermbreedtes van het midden komt, met een lichte schok (`reiStemStap`).
+- `rei_comezen1.mp3`, `rei_comezen2.mp3` ("Come zen, ungif! I have seen a tousand battles!") en `rei_speerhier.mp3`
+  ("Yourr sbear is heere, ungif... come get eet."): als een geworpen speer hem raakt (knikkerzak `speerZak`).
+- `rei_kelb.mp3` ("AAGH! KELB!") en `rei_ungif.mp3` ("GAAH! UNGIF!"): bij een gewone treffer, om en om met de oude
+  `rei_pijn.mp3` (knikkerzak `pijnZak`).
+- Tussen twee zinnen zit `REI_STEM.tussen` s (`reiStemKlok`); de dood en de oude pijn gaan altijd door.
+
+Nog te doen: "Patience, kelb. One mistake... is all I need." (als hij in beeld komt), "Hhh... good... timing." (dood),
+"Hrgh!" (korte pijn), en een overdonderende "WAR!" via Voice Changer (Tom neemt hem zelf op).

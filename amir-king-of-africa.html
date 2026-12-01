@@ -56677,9 +56677,30 @@ function reiGeluidLaad(){
   reiGeluid = { zwaai: banStemmen('sounds/bijl_zwaai.mp3', 2), raak: banStemmen('sounds/bijl_raak.mp3', 2),   // de bijl: eigen geluiden uit ElevenLabs
                 grond: banStemmen('sounds/bijl_grond.mp3', 2), grom: banStemmen('sounds/rei_grom.mp3', 2),   // zijn eigen stem (ElevenLabs)
                 kreun: banStemmen('sounds/rei_kreun.mp3', 2), pijn: banStemmen('sounds/rei_pijn.mp3', 3), dood: banStemmen('sounds/rei_dood.mp3', 1),
-                ruk: banStemmen('sounds/houtraak.mp3', 3), los: banStemmen('sounds/stofveeg.mp3', 2) };
+                ruk: banStemmen('sounds/houtraak.mp3', 3), los: banStemmen('sounds/stofveeg.mp3', 2),
+                // zijn Reinier-stem (ElevenLabs, 01-12-2026): de aankondiging met de dreun, de roep met de speer in zijn lijf en de schreeuwen
+                war: banStemmen('sounds/rei_war.mp3', 1), dreun: banStemmen('sounds/rei_dreun.mp3', 1),
+                comezen1: banStemmen('sounds/rei_comezen1.mp3', 1), comezen2: banStemmen('sounds/rei_comezen2.mp3', 1),
+                speerhier: banStemmen('sounds/rei_speerhier.mp3', 1), kelb: banStemmen('sounds/rei_kelb.mp3', 1), ungif: banStemmen('sounds/rei_ungif.mp3', 1) };
 }
-function reiZeg(k){ if (reiGeluid && reiGeluid[k]) banStemSpeel(reiGeluid[k], REI.vol[k]); }
+function reiZeg(k){ if (reiGeluid && reiGeluid[k]) banStemSpeel(reiGeluid[k], REI.vol[k] != null ? REI.vol[k] : 1); }
+// zijn stem (Tom, 01-12-2026): een keer "I brought war" met de dreun en een lichte schok als hij net buiten beeld komt,
+// een roep als de speer hem raakt, en bij een gewone treffer om en om een schreeuw of de oude pijn (knikkerzakken).
+// Tussen twee zinnen zit REI_STEM.tussen s, zodat hij niet door zichzelf heen praat; de dood gaat altijd voor.
+const REI_STEM = { tussen: 2.5, aankondig: 1.6, schok: 0.25 };   // aankondig: binnen zoveel halve schermbreedtes van het midden
+let reiStemKlok = 0;
+function reiStemZeg(k){ if (reiStemKlok > 0) return false; reiZeg(k); reiStemKlok = REI_STEM.tussen; return true; }
+function reiStemStap(s, dt){
+  if (s.stemAan || s.st === 'dood' || s.st === 'weg') return;
+  const halfVis = W / 2 / viewZoom();
+  if (Math.abs(s.x - kijkMidden()) > halfVis * REI_STEM.aankondig) return;
+  s.stemAan = true; reiZeg('war'); reiZeg('dreun'); shake = Math.max(shake, REI_STEM.schok); reiStemKlok = REI_STEM.tussen + 2;
+}
+function reiStemRaak(s, soort){
+  if (soort === 'worp'){ if (reiStemZeg(reiTrek(s, 'speerZak', () => ['comezen1', 'comezen2', 'speerhier']))) return; }
+  const k = reiTrek(s, 'pijnZak', () => ['kelb', 'ungif', 'pijn', 'pijn']);
+  if (k === 'pijn' || !reiStemZeg(k)) reiZeg('pijn');
+}
 let reiHoopImg = null;
 let REI_DATA = null, reiBezig = false;
 const reiBank = {};
@@ -57092,6 +57113,7 @@ function reiSpeerHud(s, lx, top, scale){
 }
 function updateReinier(s, dt, plats, cliff){
   if (achterMasker(s.x, s.base)) return;
+  reiStemStap(s, dt);
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
   if (s.inv > 0) s.inv = Math.max(0, s.inv - dt);
   if (s.zwaaiFx > 0) s.zwaaiFx = Math.max(0, s.zwaaiFx - dt);
@@ -57190,6 +57212,7 @@ function updateReinier(s, dt, plats, cliff){
 }
 function updateReinieren(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
+  if (reiStemKlok > 0) reiStemKlok = Math.max(0, reiStemKlok - dt);
   for (let i = reinieren.length - 1; i >= 0; i--){
     if (reinieren[i].v2){ updateReinier2(reinieren[i], dt, plats, cliff); if (REI2_DATA && reinieren[i].st !== 'dood' && reinieren[i].st !== 'weg') rei2Blok(reinieren[i], rei2LijfX(reinieren[i])); }   // na zijn stap: Amir staat niet in hem
     else updateReinier(reinieren[i], dt, plats, cliff);
@@ -57198,7 +57221,7 @@ function updateReinieren(dt, plats, cliff){
 }
 // soort: 'steek' (speer), 'stok', 'worp' of 'zwaai' (de lage zwaai)
 function hitReinier(s, soort){
-  if (s.v2) return hitReinier2(s);                       // de 3/4-Reinier (rei2)
+  if (s.v2) return hitReinier2(s, soort);                       // de 3/4-Reinier (rei2)
   if (s.st === 'dood' || s.st === 'weg' || s.inv > 0) return false;
   const open = reiOpen(s);
   hits++; hitsEl.textContent = hits;
@@ -57217,7 +57240,7 @@ function hitReinier(s, soort){
   hitstop = Math.max(hitstop, rugWankel ? 0.09 : 0.06); shake = Math.max(shake, rugWankel ? 0.2 : 0.12);
   if (dubbel || rugWankel) critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
   if (s.hp <= 0){ s.st = 'dood'; s.dood = 0; s.flash = 0.15; reiZeg('dood'); reiBloed(s, true); reiSpeerUit(s, 'val'); vijandDood(false, s); return true; }
-  reiZeg('pijn');
+  reiStemRaak(s, soort);
   if (soort === 'worp' && REI.speer.aan && jav && jav.hit){   // de speer in zijn lijf (REI.speer)
     const achterKant = (playerX() > s.x ? 1 : -1) !== s.face;
     if (achterKant || Math.abs(playerX() - s.x) > REI.speer.dichtbij * reiP()){
@@ -57656,6 +57679,7 @@ function rei2ZoneTeken(s, bodyX, voeten, scale){
 }
 // ---- het gedrag ----
 function updateReinier2(s, dt, plats, cliff){
+  reiStemStap(s, dt);
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
   if (s.schok > 0 && s.st !== 'dood') s.schok = Math.max(0, s.schok - dt);
   rei2ZweetStap(s, dt);
@@ -57797,7 +57821,7 @@ function rei2GrijpBeeld(s, gi){                                  // een nieuw be
   if (n === 59){ rei2Zeg('brul'); }
   if (n === REI2_LOS) rei2Loslaten(s);
 }
-function hitReinier2(s){
+function hitReinier2(s, soort){
   if (s.st === 'dood' || s.st === 'weg' || s.inv > 0) return false;
   hits++; hitsEl.textContent = hits;
   if (!rei2Raakbaar(s)){                                          // fris buiten zijn raam: hij vangt de slag op de steel
@@ -57824,7 +57848,7 @@ function hitReinier2(s){
     if (rei2Greep && rei2Greep.s === s && rei2Greep.fase === 'stap') rei2Greep = null;
     return true;
   }
-  reiZeg('pijn');
+  reiStemRaak(s, soort);
   return true;
 }
 // tekenen: Reinier, de vastzittende bijl in de grijp, en Amir in zijn greep (ervoor of erachter)
