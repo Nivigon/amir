@@ -167,7 +167,10 @@ def main():
             os.remove(os.path.join(UIT, f))
     met, zonder, proef = [], [], []
     for naam in frames():
-        F = np.array(Image.open(os.path.join(REI, naam + '.webp')).convert('RGBA'))
+        # de frames van voor tools/rei_opfris.py (zelfde bijl op dezelfde plek, zonder contour en scherpte): daarop
+        # vindt SIFT de bijl het best terug; zonder bron/ het frame zelf
+        pad = os.path.join(REI, 'bron', naam + '.webp')
+        F = np.array(Image.open(pad if os.path.exists(pad) else os.path.join(REI, naam + '.webp')).convert('RGBA'))
         r = pas(sjab, F, False)
         if r is None or r['gelijk'] < GELIJK_MIN or abs(r['schaal'] - 0.303) > 0.004:
             r2 = pas(sjab, F, True)

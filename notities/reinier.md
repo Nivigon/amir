@@ -55,6 +55,17 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
   `rei_dood` (laatste zware zucht) dood. Volumes in `REI.vol`.
 - **Art opgefrist** (29-11-2026): Reinier was doffer dan Amir en de bandiet (verzadiging 0,31 tegen 0,47). Alle frames
   kregen kleur x1,18, contrast x1,12, een unsharp mask en een donkere rand van 2 px langs het silhouet (niet `hoop.png`).
+- **Opgeschoond** (01-12-2026, `tools/rei_opfris.py`): Tom vond hem nog dof. Uit twee proeven koos hij optie 1: zijn
+  ontwerp blijft, maar het kleed is overal crème (de kleur van de tulband; in de klaarstand, de kap en andere sets was het
+  grijslila, in de draaizwaai al crème), de grote groene vlakken van de jas zijn iets voller en lichter, de lichten zijn
+  opgetild met iets meer contrast, en er zit een unsharp mask en een donkere contour van 2 px op, zoals bij Amir en de
+  bandiet. De bijl (staal, bot, groene wikkels en ranken) houdt zijn kleur en wordt niet verscherpt: de groene gloed komt
+  los in de code. Het kleed gaat per gebied (een zone rond het lila, gesloten en verbreed), niet per pixel, anders bleven
+  er roze vlekjes staan. De frames van ervoor staan in `enemies/reinier/bron/`; het script schrijft altijd vanuit daar, dus
+  opnieuw draaien frist niet dubbel op. Een nieuw of vervangen frame gaat in `bron/`, dan dit script.
+  `tools/rei_gloed.py` zoekt de bijl in `bron/` (dezelfde bijl op dezelfde plek, zonder contour en scherpte): op de
+  opgeschoonde frames vond SIFT hem in 16 frames niet meer terug. Volgorde na een nieuw frame: `rei_opfris.py`, dan
+  `rei_gloed.py`.
 
 ## Vloeiender (30-11-2026)
 
