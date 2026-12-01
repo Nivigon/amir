@@ -99,6 +99,10 @@
   body.touch #menuMain > p{display:none}             /* de toetsenbord-uitleg heeft op een telefoon geen zin */
   body.touch .cards{max-height:40vh}
   #start #tmode button,#start #bmode button,#start #tcfg button{padding:6px 12px;font-size:13px}
+  #start #dmode button{padding:6px 12px;font-size:13px}
+  #start #dmode button.on{border-color:var(--sun);color:var(--sun)}
+  #dmode .seg{display:flex;gap:6px}
+  #dmode .read{font-size:12px;opacity:.7}
   #start #tmode button.on,#start #bmode button.on{border-color:var(--sun);color:var(--sun)}
   #tmode .seg,#bmode .seg{display:flex;gap:6px}
   #bmode .read{font-size:12px;opacity:.7}
@@ -1593,6 +1597,15 @@
         </span>
         <span class="read" id="bmodev"></span>
       </div>
+      <div class="row" id="dmode">
+        <label>Crowd</label>
+        <span class="seg">
+          <button type="button" data-drukte="auto" class="on">Auto</button>
+          <button type="button" data-drukte="altijd">Always</button>
+          <button type="button" data-drukte="uit">Off</button>
+        </span>
+        <span class="read">many enemies: no light and a simple shadow on them</span>
+      </div>
       <div class="row" id="tcfg">
         <span class="field"><label for="tsize">Knopgrootte</label><input id="tsize" type="range" min="70" max="160" step="5" value="100"><span class="read" id="tsizev">100</span></span>
         <span class="field"><label for="talpha">Dekking</label><input id="talpha" type="range" min="40" max="160" step="5" value="100"><span class="read" id="talphav">100</span></span>
@@ -2841,6 +2854,12 @@
       </div>
     </div>
     <div class="sbcat" data-cat="beeld">
+      <div class="row">
+        <label>Drukte</label>
+        <button data-drukte="auto" class="on">Crowd: Auto</button>
+        <button data-drukte="altijd">Always</button>
+        <button data-drukte="uit">Off</button>
+      </div>
       <div class="row">
         <label>Uitzicht</label>
         <button data-kijk="250">Kijken vanaf 1 Amir</button>
@@ -21003,6 +21022,11 @@ function gaapSchaduw(m, st, fr, sx, voet, h, w, groei, shY, scale, wx, vloer){
   const voetY = Y + grondRij * fh / bronH(img);
   const a0 = ctx.globalAlpha;
   if (st.alfa != null) ctx.globalAlpha = a0 * st.alfa;
+  if (m.fase === 'dood' || drukSober(m.x)){         // een lijk, of druk of ver weg: de platte ellips (DRUKTE), kleiner hoger in de lucht
+    const op = Math.max(0, (shY - voetY) / scale), k = Math.max(0, 1 - op / AMIR_SCHADUW.weg);
+    drukEllips(sx, shY, h * (m.fase === 'dood' ? 0.6 : 0.32) * groei * Math.max(0.3, k), k);
+    ctx.globalAlpha = a0; return;
+  }
   drawAmirSchaduw(img, X, Y, fw, fh, !!m.f, sx, voetY, shY, (shY - voetY) / scale, scale, amirZon(vloer, wx), 1);
   ctx.globalAlpha = a0;
 }
@@ -65308,6 +65332,8 @@ function loop(now){
       }
     };
 
+    drukteStap(cx, scale, realDt);  // hoe druk het is: wie krijgt licht en een silhouetschaduw (DRUKTE)
+
     // ---- the snakes -------------------------------------------------
     const sScale = (CHAR_H * scale * 0.62) / SNK_H;
     const sw = SNK_W * sScale, sh = SNK_H * sScale;
@@ -66097,6 +66123,7 @@ function loop(now){
         // Schaduw: zijn eigen frame als silhouet op de grond (banSchaduw, zoals Amir en de baviaan).
         // Liggend als lijk een platte ellips over zijn lengte, en hoog in de lucht (van boven neerkomend)
         // een kleine vage ellips die de landing aanwijst; staand en tijdens een vault het silhouet.
+        const banSober = s.state === 'dood' || drukSober(s.x);   // een lijk, of druk of ver weg: geen licht en geen silhouet (DRUKTE)
         if (s.state === 'dood' && s.klaar){              // liggend raakt hij de grond over zijn lengte
           ctx.save(); ctx.fillStyle = '#1d140f'; ctx.globalAlpha = 0.24 * Math.max(0, s.alpha);
           if (s.dakRand){ ctx.beginPath(); ctx.rect(cx + (s.dakRand.l - world), 0, s.dakRand.r - s.dakRand.l, H * 4); ctx.clip(); }   // op een dak: niet de lucht in
@@ -66108,7 +66135,8 @@ function loop(now){
           ctx.beginPath(); ctx.ellipse(bodyX, voeten, BAN_LIJF.half * bS * 1.15 * dropK, BAN_LIJF.half * bS * 0.17 * dropK, 0, 0, Math.PI * 2);
           ctx.fill(); ctx.restore();
         } else if ((s.schA ?? 1) > 0.3){
-          banSchaduw(s, bodyX, voeten, scale, bS);       // staand: zijn eigen silhouet (als schaduw, RAZ.schaduw, niet)
+          if (banSober) drukEllips(bodyX, voeten, BAN_LIJF.half * bS * 1.15, Math.max(0, s.alpha) * (s.vFade != null ? s.vFade : 1));   // sober: de platte ellips (DRUKTE)
+          else banSchaduw(s, bodyX, voeten, scale, bS);  // staand: zijn eigen silhouet (als schaduw, RAZ.schaduw, niet)
         }
 
         ctx.save();
@@ -66131,7 +66159,7 @@ function loop(now){
           ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img,
                         -geo.anker * gs, -grondRij * gs, geo.w * gs, geo.h * gs);
         ctx.restore();
-        if (img && imgReady(img)){                       // het licht op hem (zie "licht op personages")
+        if (img && imgReady(img) && !banSober){          // het licht op hem (zie "licht op personages"); niet sober (DRUKTE)
           const lx = -geo.anker * gs, fw = geo.w * gs;
           persLicht(img, face === 1 ? bodyX - (lx + fw) : bodyX + lx, voeten - vaultLift - dropLift - grondRij * gs, fw, geo.h * gs,
                     face === 1, s.x, s.base || 0, BAN.fig * bS, groundY, scale, cx,
@@ -66248,7 +66276,7 @@ function loop(now){
           }
         }
         ctx.restore();
-        if (!s.exe) for (const l of schbLagenLijst(s) || []){   // het licht op hem, laag voor laag (zie "licht op personages")
+        if (!s.exe && s.state !== 'weg' && !drukSober(s.x)) for (const l of schbLagenLijst(s) || []){   // het licht op hem, laag voor laag (zie "licht op personages"); niet sober (DRUKTE)
           const li = schbBank.lagen && schbBank.lagen[l.src];
           if (!li || !imgReady(li)) continue;
           const lx = l.dx * gs, lw = l.w * gs;
@@ -66833,6 +66861,124 @@ function amirRenGeluid(){
   if (!aan && amirRenVol < 0.01 && !amirRenSnd.paused){ amirRenSnd.pause(); amirRenVol = 0; }
 }
 
+// ---- drukte: veel vijanden tegelijk zonder haperen ----
+// Gemeten (tools/drukte_meet.js): de logica van veertig bandieten kost minder dan een milliseconde, het tekenen niet.
+// Per vijand gaan er tekenstappen naar zijn silhouetschaduw (drawAmirSchaduw, fakkelSchaduw: een omgevingsschaduw en
+// een zonneschaduw, gebakken en met filters) en naar het licht op hem (persLicht, per bron een laag met 'lighter').
+// Is het druk (DRUKTE.vanaf levende vijanden in beeld, alle soorten, eindbazen tellen mee), of staat een vijand verder
+// dan DRUKTE.ver van de dichtstbijzijnde levende Amir, dan krijgt hij die twee niet: geen licht, en een platte ellips
+// onder zijn voeten in de kleur van de lijkschaduw (drukEllips). Amir, de andere Amir in Co-op en de eindbazen houden
+// altijd alles. Elke speler beslist zelf, op wat hij in beeld heeft (host, gast, Duel). Lijken krijgen nooit licht of
+// een silhouet (alleen de ellips). Knop in de sandbox (Beeld, Crowd) en in Settings (Crowd), bewaard in localStorage.
+const DRUKTE = {
+  vanaf: 12,          // zoveel levende vijanden in beeld of meer: druk
+  naloop: 2,          // rustig pas weer onder vanaf - naloop ...
+  naloopT: 1,         // ... en dan nog zoveel seconden, zodat het niet flakkert rond de grens
+  ver: 4,             // verder dan zoveel Amir (hoogtes) van de dichtstbijzijnde levende Amir: altijd sober
+  marge: 200,         // in beeld: tot zoveel schermpixels buiten de rand telt nog mee
+  kleur: '#1d140f',   // de schaduw van een lijk (de bandiet, de schildbandiet)
+  alfa: 0.24,
+  sleutel: 'amir.drukte',
+  modi: ['auto', 'altijd', 'uit']
+};
+let drukteModus = 'auto';
+try { const v = localStorage.getItem(DRUKTE.sleutel); if (DRUKTE.modi.includes(v)) drukteModus = v; } catch (e) {}
+let drukNu = false, drukUitT = 0, drukTel = 0, drukSoberTel = 0, drukLijkTel = 0, drukVerPx = 0;
+const drukAmirs = [];
+function drukteZet(m){
+  if (!DRUKTE.modi.includes(m)) return;
+  drukteModus = m;
+  try { localStorage.setItem(DRUKTE.sleutel, m); } catch (e) {}
+  drukteKnoppen();
+}
+function drukteKnoppen(){
+  for (const b of document.querySelectorAll('[data-drukte]')) b.classList.toggle('on', b.dataset.drukte === drukteModus);
+}
+// de vijandlijsten, alle soorten (zoals meterVijanden, plus de rest), en de eindbazen los
+function drukLijsten(){ return [snakes, scorps, panthers, hyenas, kooimannen, kruisbogen, bandieten, zweepmannen, schildmannen, fosforSlangen, goudapen, reinieren]; }
+function drukLeeft(o){ return !!o && mpcLeeft(o) && !o.dood; }
+// in beeld: zijn wereld-x op het scherm, met de transformatie van de wereld (cx, de zoom)
+function drukInBeeld(wx, cx, T){ const sx = T.a * (cx + (wx - world)) + T.e; return sx > -DRUKTE.marge && sx < cv.width + DRUKTE.marge; }
+// elk beeld, voor de vijanden getekend worden: tellen en beslissen
+function drukteStap(cx, scale, dt){
+  drukSoberTel = 0; drukTel = 0; drukLijkTel = 0;
+  drukVerPx = DRUKTE.ver * CHAR_H * scale;
+  drukAmirs.length = 0;
+  if (!dead) drukAmirs.push(playerX());
+  if (typeof pvp !== 'undefined' && pvp && pvp.anders)
+    for (const p in pvp.anders){ const g = pvpAnderNu(p); if (g && g.x != null && !g.d) drukAmirs.push(g.x); }
+  if (!drukAmirs.length) drukAmirs.push(playerX());
+  const T = ctx.getTransform();
+  if (!mpcGast() && !paused) lijkPlafondStap(cx, T);   // te veel lijken in beeld: het oudste weg (de gast volgt de host)
+  if (drukteModus === 'uit'){ drukNu = false; return; }
+  for (const l of drukLijsten()) for (const o of l){
+    if (!o || o.x == null || !drukInBeeld(o.x, cx, T)) continue;
+    if (drukLeeft(o)) drukTel++; else drukLijkTel++;
+  }
+  for (const b of [level && level.baviaan, brutus, murg]) if (b && b.x != null && drukLeeft(b) && drukInBeeld(b.x, cx, T)) drukTel++;
+  if (drukTel >= DRUKTE.vanaf){ drukNu = true; drukUitT = DRUKTE.naloopT; }
+  else if (drukNu && drukTel < DRUKTE.vanaf - DRUKTE.naloop){ drukUitT -= dt; if (drukUitT <= 0) drukNu = false; }
+  else if (drukNu) drukUitT = DRUKTE.naloopT;
+}
+// teken deze vijand (op wereld-x wx) sober: geen licht en geen silhouetschaduw. Niet voor Amir en niet voor een eindbaas
+function drukSober(wx){
+  let sober;
+  if (drukteModus === 'uit') sober = false;
+  else if (drukteModus === 'altijd' || drukNu) sober = true;
+  else { let d = Infinity; for (const ax of drukAmirs) d = Math.min(d, Math.abs(wx - ax)); sober = d > drukVerPx; }
+  if (sober) drukSoberTel++;
+  return sober;
+}
+// ---- het lijkenplafond: nooit meer dan LIJK_PLAFOND.max lijken in beeld ----
+// Ligt er meer, dan gaat het oudste weg met een wolkje stof, zoals in Co-op (mpcLijkWolk); een bandiet vervaagt zoals
+// na de lage zwaai (veeg). Alle soorten uit MPC_LIJSTEN. Een lijk met een functie telt niet mee en gaat nooit vanzelf
+// weg (lijkHeeftFunctie). In Co-op beslist de host, de gast volgt zijn lijst (net als bij MPC.lijkWeg).
+const LIJK_PLAFOND = { max: 8 };
+let lijkKlok = 0;                                   // telt de beelden: wanneer een lijk voor het eerst als lijk gezien is
+function lijkHeeftFunctie(o){
+  if (o.veeg) return true;                          // al aan het wegvegen: dat rondt zichzelf af
+  if (o.vrij === true) return true;                 // stilgezet in de sandbox
+  if (o === exeVries || (sneakRegie && sneakRegie.s === o) || o === kooiVriesS) return true;
+  if (o.state === 'exe' || o.exe){                  // de schildbandiet: pas als de executie voorbij is en de speer los ligt
+    const e = o.exe;
+    if (!e || !((e.bew === 'lijk' && e.amirLos) || (e.bew === 'val' && (e.laag || e.speerWeg)))) return true;
+  }
+  if (o.speer === true) return true;                // de kruisboog met de speer in zijn borst (E haalt hem eruit)
+  if (o.speerIn || o.valDood) return true;          // het goudaapje met de speer erin (E), of nog vallend
+  if (o.snk && !o.snk.klaar) return true;           // de sluipdood loopt nog
+  if (o.state === 'dood' && o.klaar === false) return true;   // nog aan het neervallen
+  if (o.gjVal || o.kooiVal || o.bloedWacht || o.bloedFase === 'spuit') return true;   // een val of het bloed loopt nog
+  return false;
+}
+function lijkWeg(q, o){
+  if (q.k === 'bandieten'){ o.veeg = true; o.lig = 0; puffWorld(o.x, 7, 0, 1.0, o.base || 0); return; }   // vervagen zoals na de lage zwaai
+  mpcLijkWolk(o);
+  mpcZet(q, q.l().filter(x => x !== o));
+  if (q.k === 'schildmannen' && level && level.herhaal) exeHerhaalNodig = true;   // Test 50: de volgende komt (exeHerhaalStap)
+}
+function lijkPlafondStap(cx, T){
+  lijkKlok++;
+  const lijken = [];
+  for (const q of MPC_LIJSTEN){
+    if (q.los) continue;
+    for (const o of q.l()){
+      if (!o || mpcLeeft(o)) continue;
+      if (o.lijkSinds == null) o.lijkSinds = lijkKlok;
+      if (o.x == null || lijkHeeftFunctie(o) || !drukInBeeld(o.x, cx, T)) continue;
+      lijken.push({ q, o });
+    }
+  }
+  if (lijken.length <= LIJK_PLAFOND.max) return;
+  lijken.sort((a, b) => a.o.lijkSinds - b.o.lijkSinds);
+  for (let i = 0; i < lijken.length - LIJK_PLAFOND.max; i++) lijkWeg(lijken[i].q, lijken[i].o);
+}
+// de platte schaduw onder zijn voeten: half de halve breedte van zijn lijf, alfa zijn doorzichtigheid
+function drukEllips(x, y, half, alfa = 1, plat = 0.17){
+  if (alfa <= 0.01) return;
+  ctx.save(); ctx.fillStyle = DRUKTE.kleur; ctx.globalAlpha *= DRUKTE.alfa * alfa;
+  ctx.beginPath(); ctx.ellipse(x, y, half, half * plat, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+
 // ---- prestatiemeter: F9 laat zien hoe vlot het spel loopt ----
 // Een vakje linksboven (gewone HTML, dus het kost het tekenen zelf niets): beelden per seconde, hoe lang een beeld
 // duurt en hoeveel daarvan ons eigen JavaScript is (de rest is de browser en de grafische kaart), het aantal levende
@@ -66879,6 +67025,7 @@ function meterStap(now, jsMs){
     'our JS    ' + (S.js / Math.max(1, S.n)).toFixed(1) + ' ms, worst ' + S.jsMax.toFixed(0) + ' ms\n' +
     'hitches   ' + S.traag + ' (>' + METER.traag + ' ms)\n' +
     'enemies   ' + vij + '\n' +
+    'crowd     ' + (drukteModus === 'uit' ? 'off' : (drukNu ? 'ON' : 'calm') + ', ' + drukTel + ' in view, ' + drukSoberTel + ' plain, ' + drukLijkTel + ' dead' + (drukteModus === 'altijd' ? ' (always)' : '')) + '\n' +
     'bakes/s   ' + S.bak + '\n' +
     'dust      ' + wdust.length + mem + '\n' +
     (meterLaag.fps < Infinity ? 'low       ' + meterLaag.fps.toFixed(0) + ' fps at ' + meterLaag.vij + ' enemies' : 'low       -');
@@ -84054,6 +84201,9 @@ for (const b of bmodeBtns) b.onclick = () => {
   if (straks !== BEELD) location.reload();
 };
 showBeeld();
+// --- drukte: de knoppen in Settings en in de sandbox (DRUKTE) -------------
+for (const b of document.querySelectorAll('[data-drukte]')) b.onclick = () => { drukteZet(b.dataset.drukte); if (sandbox) cv.focus(); };
+drukteKnoppen();
 
 pauseBtn.onclick = () => { if (won) return; if (winkelUIAan){ winkelUIDicht(); return; } if (paused) resumeGame(); else pauseGame(); };
 document.getElementById('dvagain').onclick = () => { opnieuw(); };
