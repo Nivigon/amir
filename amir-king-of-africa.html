@@ -42610,15 +42610,20 @@ const KIST = {
   munten: 16,              // zoveel munten springen eruit
   fonkel: 2.6,             // om de zoveel seconden een fonkeling op een dichte kist
   filter: 'saturate(1.35) contrast(1.15) brightness(0.88)',
-  // de baaskist (tijdelijk): de loot na een elite of baas, nu de gewone kist omgekleurd (donker roodhout, goud beslag) en
-  // groter; een kist met baas: true. Het eigen plaatje komt later.
-  baas: { src: 'design/stad/binnen/spul_kist_baas.png', breed: 0.8, filter: 'saturate(1.1) contrast(1.08)' }
+  // de baaskist: de nomadenkist van Reinier (design/kist_reinier/, zie notities/reinier.md), een plaatje dicht en een open;
+  // een kist met baas: true. breed: de dichte kist in Amir; ref: zijn breedte in px, zodat de open kist even breed tekent.
+  // bodem: de rij van de onderrand (de kwast hangt er een paar px onder), rand: de bovenrand van de open bak, binnen: de bak
+  baas: { src: 'design/kist_reinier/kist_reinier.png', open: 'design/kist_reinier/kist_reinier_open.png', breed: 0.8, ref: 526,
+          bodem: 426 / 436, bodemOpen: 626 / 637, rand: 386 / 637, binnen: [45 / 530, 485 / 530, 318 / 637] }
 };
-let kistImg = null, kistBaasImg = null;
+let kistImg = null, kistBaasImg = null, kistBaasOpenImg = null;
 let kisten = [];
 function kistLaad(baas){
   if (!kistImg) kistImg = zetBron(new Image(), KIST.src, () => console.warn('ontbreekt: ' + KIST.src));
-  if (baas && !kistBaasImg) kistBaasImg = zetBron(new Image(), KIST.baas.src, () => console.warn('ontbreekt: ' + KIST.baas.src));
+  if (baas && !kistBaasImg){
+    kistBaasImg = zetBron(new Image(), KIST.baas.src, () => console.warn('ontbreekt: ' + KIST.baas.src));
+    kistBaasOpenImg = zetBron(new Image(), KIST.baas.open, () => console.warn('ontbreekt: ' + KIST.baas.open));
+  }
 }
 function kistLaadLevel(lv){ if (lv && lv.kisten && lv.kisten.length) kistLaad(lv.kisten.some(q => q && q.baas)); }
 function kistMaak(q){
@@ -42702,20 +42707,37 @@ function drawKisten(groundY, scale, cx){
     ctx.beginPath(); ctx.ellipse(bx, voet, w * 0.56, w * 0.07, 0, 0, Math.PI * 2); ctx.fill();
     if (k.f){ ctx.translate(bx, 0); ctx.scale(-1, 1); ctx.translate(-bx, 0); }
     const o = k.open ? Math.min(1, k.openT / KIST.open) : 0, oe = 1 - (1 - o) * (1 - o);
-    const romp = voet - hh + dekH;                  // de bovenkant van de romp (de naad)
+    let romp = voet - hh + dekH;                    // de bovenkant van de romp (de naad)
+    if (k.baas){                                    // de nomadenkist: een plaatje dicht, een open (KIST.baas)
+      const B = KIST.baas, im = o > 0 && kistBaasOpenImg && imgReady(kistBaasOpenImg) ? kistBaasOpenImg : img, isOpen = im !== img;
+      const iw = w * im.width / B.ref, ih = iw * im.height / im.width;
+      const pop = isOpen ? 1 + 0.06 * Math.sin(Math.min(1, o) * Math.PI) : 1;   // een klein veertje als het deksel opengaat
+      const top = voet - ih * (isOpen ? B.bodemOpen : B.bodem) * pop;
+      ctx.drawImage(im, bx - iw / 2, top, iw, ih * pop);
+      romp = isOpen ? top + ih * pop * B.rand : top + ih * 0.3;   // dicht: zo komt de fonkeling op de bovenste hoeken
+      if (isOpen){                                  // goud in de bak
+        const x0 = bx - iw / 2 + iw * B.binnen[0], x1 = bx - iw / 2 + iw * B.binnen[1], yb = romp, yt = top + ih * pop * B.binnen[2];
+        const hoog = (yb - yt) * (0.35 + 0.45 * oe);
+        const gr = ctx.createLinearGradient(0, yb - hoog, 0, yb);
+        gr.addColorStop(0, '#ffe08a'); gr.addColorStop(0.55, '#d9a536'); gr.addColorStop(1, '#7a5212');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.moveTo(x0, yb); ctx.quadraticCurveTo((x0 + x1) / 2, yb - hoog * 2, x1, yb); ctx.closePath(); ctx.fill();
+      }
+      if (k.bijlLigt && o > 0) buitBijlTeken(k, bx, romp, w);
+    } else {
     if (o > 0){                                     // binnenin: donker hout en goud dat glanst
       const bh = dekH * 0.95 * oe;
       const gr = ctx.createLinearGradient(0, romp - bh, 0, romp);
       gr.addColorStop(0, '#2a1708'); gr.addColorStop(0.5, '#c9962c'); gr.addColorStop(1, '#ffe08a');
       ctx.fillStyle = gr; ctx.fillRect(bx - w * 0.46, romp - bh, w * 0.92, bh + 1);
     }
-    ctx.filter = k.baas ? KIST.baas.filter : KIST.filter;   // iets donkerder en voller, zodat hij afsteekt tegen leem en zand
+    ctx.filter = KIST.filter;                       // iets donkerder en voller, zodat hij afsteekt tegen leem en zand
     ctx.drawImage(img, 0, sy0, img.width, img.height - sy0, bx - w / 2, romp, w, hh - dekH);
     // het deksel: dicht op de romp, open omhoog geklapt (korter, want je kijkt nu tegen de binnenkant)
     const dh = dekH * (1 - 0.6 * oe), dy = romp - dekH * 0.95 * oe - dh;
     ctx.drawImage(img, 0, 0, img.width, sy0, bx - w / 2, o > 0 ? dy : romp - dekH, w, o > 0 ? dh : dekH);
     ctx.filter = 'none';
-    if (k.bijlLigt && o > 0) buitBijlTeken(k, bx, romp, w);   // Veteran's Axe ligt nog op de open kist (BUIT)
+    }
     if (o > 0){                                     // de gloed van het goud
       const g = Math.max(0, 1 - Math.max(0, k.openT - 0.3) / 2.2);
       if (g > 0){
@@ -77611,7 +77633,7 @@ document.getElementById('sbkist').onclick = () => {
   flashHint('Schatkist: loop erheen en druk op E', 2600);
   cv.focus();
 };
-// de baaskist (KIST.baas, tijdelijk): de grotere, omgekleurde kist die na een elite of baas komt, voor je uit op de straat
+// de baaskist (KIST.baas): de nomadenkist die Reinier achterlaat, voor je uit op de straat
 document.getElementById('sbkistbaas').onclick = () => sbKistBaas(false);
 document.getElementById('sbkistbijl').onclick = () => sbKistBaas(true);
 function sbKistBaas(bijl){
