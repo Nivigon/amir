@@ -163,6 +163,13 @@ kopgeld uit de verslagen aanvoerder of Nyundo. `goudReset` roept `kistReset`: na
 munt, en het goud staat weer op de bank. Een dichte kist fonkelt om de `KIST.fonkel` seconden. In de sandbox onder De stad: de
 knop **Schatkist** (een op de straat, een op de galerij als er een stad staat).
 
+De baaskist (01-12-2026, tijdelijk beeld): een kist met `baas: true` tekent `KIST.baas` (`design/stad/binnen/spul_kist_baas.png`,
+de gewone kist omgekleurd naar donker roodhout met goud beslag, 2x opgeschaald) op `KIST.baas.breed` (0,8 Amir) in plaats van
+0,55. Hij is bedoeld als loot na Reinier (en later andere elites of bazen): goud voor het gevecht, altijd een item van Kivuli (de
+eerste die het pakt), soms een of twee kalebassen, een kans op Veteran's Axe (alleen voor een stokspeler, ook met een volle tas)
+en soms een briefje over de krijgers met magische bijlen. Die inhoud is nog niet gebouwd, nu doet hij hetzelfde als de gewone
+kist. Sandboxknop **Boss chest** naast Schatkist.
+
 ## kopgeld en de kleur van de makkelijke schildbandiet
 
 `kopgeld: true` in een level met goud: `goudKopgeld` geeft bij de dood van een aanvoerder (`aanvoerderDood`) `GOUD.kopgeld.aanvoerder`
