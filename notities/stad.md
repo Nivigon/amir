@@ -834,7 +834,13 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   hem suf), een kalebas pakken en weer neerzetten, iets van het schap pakken (daarbij staat hij even met zijn rug naar
   je toe, en dan kun je het ook proberen). Naar achteren: lopen, `draai` (om naar de muur), `rug` (krabt aan zijn
   hoofd), `terug` (de draai achterstevoren). De clip met de klap klapte twee keer: de tweede klap is eruit geknipt.
-  Geluid: `sounds/duka/lach.mp3`, `klap.mp3` en `gaap.mp3` (ElevenLabs), zolang ze er niet zijn speelt er niets.
+  Geluid: zijn stem is de ElevenLabs-stem "Duka" (zwaar Hausa-accent, script in accentspelling). Per moment twee versies
+  in `sounds/duka/`, getrokken uit een knikkerzak (`dukaGeluid`, `kivZak`): `lach1/2` ("HA! Behind MY countah?", bij het
+  betrappen), `groet1/2` ("Ahh... come to see Duka, eh?", als je de winkel opent, `dukaHier`), `dag1/2` ("Go well. Come back
+  wit more gold, eh?", als je hem zelf sluit), `neurie1/2` (om de 22 tot 45 s in zijn rust zolang jij in zijn winkel staat,
+  `dukaNeurieStap`, `DUKA.neurie`), `wie1/2` (na Kivuli: "Who was DAT? ... Friend? I no get friends wit gold teeth", beide
+  wolkjes in een) en `wat1/2` ("You bought WHAT from him?"). Een nieuwe zin onderbreekt wat hij nog zei (`dukaStem`), de klap
+  niet. `klap.mp3` en `gaap.mp3` ontbreken nog: zolang ze er niet zijn speelt er niets.
   De tulband in de schap-clip (25-11-2026): de regel die de plank achter hem weghaalt (g<22, r~b) pakte ook de donkere
   plooien van de paarse tulband, met gaten waar de muur doorheen scheen. `tulband_herstel` in `tools/duka_knip.py` maakt
   binnen de omtrek van de tulband alles weer dicht; `python3 tools/duka_knip.py --herstel` doet dat op de bestaande
