@@ -616,7 +616,7 @@ er iets veranderde (een sleutel per kaartje). Proef: `node tools/mptest.js --tea
 
 ### Reinier in Survival (gebouwd, 01-12-2026)
 
-`MPC.reinier`, `mpcReiKnikker`, `mpcReiTeam`, `mpcAu2Daz`; in de lobby `MP_SOORTEN` met `uit: true` (standaard uit, de eerste
+`MPC.reinier`, `mpcReiKnikker`, `mpcAu2Daz`, `reiMijn`, `reiTrekCoopStap`; in de lobby `MP_SOORTEN` met `uit: true` (standaard uit, de eerste
 soort die zo begint: `mpStandaard`).
 
 - **Wat hij waard is.** Gerekend op het huidige niveau (Tom, 01-12-2026): een gemiddelde spawn met alles aan is 18,75 punten en
@@ -626,14 +626,23 @@ soort die zo begint: `mpStandaard`).
 - **Wanneer.** Vanaf ronde `vanaf` (6), uit een knikkerzak van `knikkers` (2) met `raak` (1) per potje (`pvp.coop.reiZak`,
   regel 16), hooguit een per ronde. Hij neemt de plek van `telt` (5) gewone spawns in (`mpcRonde`), op een willekeurige plek
   in de ronde. Alleen Reinier aan telt niet voor Start (`mpKnoppen`). Hij komt uit een benedendeur of van de mensenkant
-  (niet in `STAD_DEUR.bovenSoorten`) en begint meteen te rennen (`st: 'ren'`, anders ziet hij je pas binnen `REI.zicht`).
+  (niet in `STAD_DEUR.bovenSoorten`) en loopt op zijn doel af (`st: 'loop'` met `nader`); pas als hij je ziet (binnen
+  `REI.zicht`, zo'n 1800 px) rent hij. In Ishmul loopt hij zo een paar seconden, van de verste kant hooguit een halve minuut.
 - **Co-op.** De lijst `reinieren` in `MPC_LIJSTEN`, `updateReinieren` door `mpcUpdate`, `hitReinier` door `mpcHitDoor`,
   `reiLaad` in `mpCoopLaad`. `mpcLeeft` kijkt ook naar `st` (Reinier heeft geen `state`). De kap op een gast gaat met `au2`
-  en `dz: 1`, zodat de gast ook Dazed op een knie zit. De speer die in zijn lijf blijft steken (`REI.speer`) is uit zodra er
-  een gast is (`mpcReiTeam`): die loopt over de eigen speer en E van een speler. Solo (Survival, de map van Reinier) blijft hij.
+  en `dz: 1`, zodat de gast ook Dazed op een knie zit.
+- **De speer in zijn lijf (`REI.speer`) werkt ook met teamgenoten.** De speer blijft van wie hem gooide: `speerIn.van` is
+  zijn slot (0 de host). De worp van een gast komt binnen met de speersoort erbij (`hitReinier(s, 'worp', blauw)`); de host
+  beslist of hij blijft steken en zegt het de gast met `reiVast` (die zijn `jav` dan kwijt is, `reiMijn`). Alleen de eigenaar
+  krijgt de E en trekt hem eruit (`reiTrekKan`). Een gast telt zijn E zelf (`reiTrekGast`) en meldt `reiTrek`; de host doet
+  de 2 schade en de wankel en stuurt `reiUit`: de speer in zijn hand, op zijn rug of bij hem op de grond. Trekt Reinier hem er
+  zelf uit of sterft hij, dan landt de speer bij de eigenaar (`reiUit`). Het trekken loopt in Co-op in `reiTrekCoopStap`,
+  buiten de update van de host, want die rekent met de stand van het doel en niet van wie trekt.
 - **Highscore.** Met Reinier uit blijft de sleutel dezelfde als ervoor (`mpcEindSleutel`, net als de chaser).
 - **Nog niet:** schud, hitstop en zijn stem hoort alleen de host; de shove, het stof en het gif werken niet op hem.
-  Testen: `node tools/mptest.js --spelers 2 --kaart ishmul --soorten reinier,slang --ronde 6 --geenwinkel --taai` (zet
+  Testen: `node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang` (het naderen en de speer van
+  een gast: vast, niet voor de host, E, terug in zijn hand, en bij de dood op de grond), en een potje met
+  `node tools/mptest.js --spelers 2 --kaart ishmul --soorten reinier,slang --ronde 6 --geenwinkel --taai` (zet
   `MPC.reinier.knikkers` even op 1 om hem zeker te zien).
 
 ### Voorstel: zwaardere rondes met drie man (nog niet gebouwd)

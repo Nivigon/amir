@@ -57029,11 +57029,16 @@ function reiFxTeken(s, cx, gY, a){                               // kluiten en b
 // niet meer in de wereld (jav is weg) en komt terug via reiSpeerUit: E achter hem, hij trekt hem er zelf uit, of hij sterft.
 function reiTraagF(s){ return s.traag > 0 ? REI.speer.traag : 1; }   // trager: stapelt niet
 function reiMidX(s){ return s.x - s.face * (((REI_DATA ? REI_DATA.body[0] + REI_DATA.body[1] : 105) / 2) + reiLijfDX(s)) * reiScale(); }
-function reiSpeerVast(s, achter){
+// Co-op: van is het slot van wie hem gooide (0 de host). De speer blijft van hem: alleen hij trekt hem eruit, en valt hij
+// eruit, dan landt hij bij hem (reiSpeerUit). Een gast hoort met reiVast dat zijn speer erin zit.
+function reiSpeerVast(s, achter, van, blauw){
   s.traag = REI.speer.traagNa;                      // een tweede speer zet de klok terug
   if (s.speerIn) return false;                      // er zit er al een in: de nieuwe valt gewoon
-  s.speerIn = { achter, blauw: jav.blauw, t: 0, zelf: REI.speer.zelf };
-  jav = null; javLost = 0; javOver = null; spearX = null; spearH = null;   // de speer zit nu in hem (een tweede, jav2, wordt vanzelf de speer)
+  if (van != null){ s.speerIn = { achter, blauw: blauw || false, t: 0, zelf: REI.speer.zelf, van }; pvpZendAan(van, { t: 'reiVast', id: s.mpId }); }
+  else {
+    s.speerIn = { achter, blauw: jav.blauw, t: 0, zelf: REI.speer.zelf, van: 0 };
+    jav = null; javLost = 0; javOver = null; spearX = null; spearH = null;   // de speer zit nu in hem (een tweede, jav2, wordt vanzelf de speer)
+  }
   if (achter) s.raz = REI.speer.raz;
   if (!(s.roepKoel > 0)){ s.roep = REI.speer.roepDuur; s.roepKoel = REI.speer.roepKoel; }   // de roep, als tekst (de stem komt later)
   return true;
@@ -57044,29 +57049,60 @@ function reiSpeerUit(s, hoe){
   const sp = s.speerIn; if (!sp) return;
   s.speerIn = null; s.trek = 0; s.raz = 0;
   const mid = reiMidX(s), P = reiP();
-  if (hoe === 'amir'){
-    if (!spearFound){ spearFound = true; spear = true; speerBlauw = sp.blauw; setSpearLabel(); flashHint('You pull your spear out of his back'); }
-    else if (rugErbij(sp.blauw)) flashHint('Spear out of his back, onto yours (' + rugSperen.length + ' of ' + RUG_MAX + ')');
-    else { eigenSpeerLos(mid, s.face, sp.blauw, s.base || 0); flashHint('Your hand and back are full: the spear drops'); }
+  if (sp.van){                                      // Co-op: de speer van een gast gaat naar hem terug, in zijn hand of bij hem op de grond
+    const x = hoe === 'zelf' ? mid + s.face * 110 * P : mid;
+    pvpZendAan(sp.van, { t: 'reiUit', id: s.mpId, hoe, blauw: sp.blauw, x: Math.round(x), f: s.face, h: Math.round(s.base || 0) });
+    if (hoe === 'zelf'){ reiBloed(s, false); reiZeg('pijn'); puffWorld(x, 4, 0, 0.6, s.base || 0); }
     return;
   }
+  if (hoe === 'amir'){ reiSpeerKrijg(sp.blauw, mid, s.face, s.base || 0); return; }
   const x = hoe === 'zelf' ? mid + s.face * 110 * P : mid;
   eigenSpeerLos(x, s.face, sp.blauw, s.base || 0);
   if (hoe === 'zelf'){ reiBloed(s, false); reiZeg('pijn'); puffWorld(x, 4, 0, 0.6, s.base || 0); }
+}
+// je speer uit zijn rug: in je hand, op je rug of desnoods los (ook bij een gast in Co-op, uit reiUit)
+function reiSpeerKrijg(blauw, mid, face, base){
+  if (!spearFound){ spearFound = true; spear = true; speerBlauw = blauw; setSpearLabel(); flashHint('You pull your spear out of his back'); }
+  else if (rugErbij(blauw)) flashHint('Spear out of his back, onto yours (' + rugSperen.length + ' of ' + RUG_MAX + ')');
+  else { eigenSpeerLos(mid, face, blauw, base); flashHint('Your hand and back are full: the spear drops'); }
 }
 // E achter hem: kan het nu? (na de woede, dichtbij zijn rug, op zijn hoogte)
 function reiTrekKan(s){
   const sp = s.speerIn;
   if (!sp || !sp.achter || s.raz > 0 || s.v2 || dead || s.st === 'dood' || s.st === 'weg') return false;
+  if (mpCoopAan() && (mpcGast() ? !reiMijn.has(s.mpId) : sp.van)) return false;   // Co-op: alleen wie hem gooide trekt hem eruit
   if (s.st === 'aanval' && !reiOpen(s) && !(s.trek > 0)) return false;
   if ((playerX() > s.x ? 1 : -1) === s.face) return false;           // je staat voor hem
   return Math.abs(playerX() - reiMidX(s)) < REI.speer.trekAf * reiP() && Math.abs(reiAmirHoog(s)) < CHAR_H * nowScale() * 0.3;
 }
 function reiSpeerTrek(){                              // E ingedrukt
-  for (const s of reinieren) if (reiTrekKan(s)){ if (!(s.trek > 0)){ s.trek = 1e-4; flashHint('Hold E to pull the spear out'); } return true; }
+  for (const s of reinieren) if (reiTrekKan(s)){
+    if (mpcGast()){ if (!reiTrekGast){ reiTrekGast = { id: s.mpId, t: 1e-4 }; flashHint('Hold E to pull the spear out'); } return true; }   // de gast telt zelf (reiTrekCoopStap)
+    if (!(s.trek > 0)){ s.trek = 1e-4; flashHint('Hold E to pull the spear out'); } return true; }
   return false;
 }
-function reiSpeerTrekLos(){ for (const s of reinieren) s.trek = 0; }   // E losgelaten
+function reiSpeerTrekLos(){ for (const s of reinieren) s.trek = 0; reiTrekGast = null; }   // E losgelaten
+// Co-op: de speer van een gast in Reinier (de mpId's, van reiVast tot reiUit), en zijn E die hij zelf telt
+const reiMijn = new Set();
+let reiTrekGast = null;
+// Co-op: het trekken loopt hier, buiten de update van de host (die rekent met de stand van het doel, niet van wie trekt).
+// De host trekt zijn eigen speer zoals solo; de gast telt zijn E en meldt reiTrek als het klaar is
+function reiTrekCoopStap(dt){
+  if (!running || !mpCoopAan()) return;
+  if (mpcGast()){
+    const g = reiTrekGast; if (!g) return;
+    const s = reinieren.find(o => o.mpId === g.id);
+    if (!s || !reiTrekKan(s)){ reiTrekGast = null; if (s) s.trek = 0; return; }
+    g.t += dt; s.trek = g.t;                        // voor het balkje (reiSpeerHud)
+    if (g.t >= REI.speer.trek){ pvpZendAan(0, { t: 'reiTrek', id: g.id }); reiMijn.delete(g.id); reiTrekGast = null; s.trek = 0; }
+    return;
+  }
+  for (const s of reinieren){
+    if (!(s.trek > 0) || s.v2) continue;
+    if (!reiTrekKan(s)){ s.trek = 0; continue; }
+    s.trek += dt; if (s.trek >= REI.speer.trek) reiSpeerTrekKlaar(s);
+  }
+}
 function reiSpeerTrekKlaar(s){
   reiSpeerUit(s, 'amir');
   s.hp -= REI.speer.trekSchade; s.flash = 0.3;
@@ -57085,7 +57121,7 @@ function reiSpeerStap(s, dt){
   if (!sp){ if (s.traag > 0) s.traag = Math.max(0, s.traag - dt); return; }
   sp.t += dt; s.traag = REI.speer.traagNa;          // zolang hij erin zit blijft hij traag, en daarna nog traagNa
   if (s.moe > 0) s.moe = Math.max(0, s.moe - dt);
-  if (s.trek > 0){
+  if (s.trek > 0 && !mpCoopAan()){                  // in Co-op: reiTrekCoopStap
     if (!reiTrekKan(s)) s.trek = 0;
     else { s.trek += dt; if (s.trek >= REI.speer.trek){ reiSpeerTrekKlaar(s); return; } }
   }
@@ -57179,7 +57215,9 @@ function updateReinier(s, dt, plats, cliff){
     s.face = naarJe;
     reiMove(s, naarJe * REI.loopV * P * dt, plats, cliff);
     if (gap < REI.aanvalAf * P) reiStart(s);
+    else if (s.nader && gap >= REI.zicht * P){}            // nader (Co-op): hij loopt op je af tot hij je ziet
     else if (gap > REI.loopAf * 1.3 * P){ s.st = 'ren'; s.t = 0; }
+    if (gap < REI.zicht * P) s.nader = false;
     return;
   }
   if (s.st === 'ren'){
@@ -57235,7 +57273,8 @@ function updateReinieren(dt, plats, cliff){
   }
 }
 // soort: 'steek' (speer), 'stok', 'worp' of 'zwaai' (de lage zwaai)
-function hitReinier(s, soort){
+// blauw: de speersoort van de worp van een gast (zijn jav is bij hem, niet bij de host)
+function hitReinier(s, soort, blauw){
   if (s.v2) return hitReinier2(s, soort);                       // de 3/4-Reinier (rei2)
   if (s.st === 'dood' || s.st === 'weg' || s.inv > 0) return false;
   const open = reiOpen(s);
@@ -57256,10 +57295,11 @@ function hitReinier(s, soort){
   if (dubbel || rugWankel) critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
   if (s.hp <= 0){ s.st = 'dood'; s.dood = 0; s.flash = 0.15; reiZeg('dood'); reiBloed(s, true); reiSpeerUit(s, 'val'); vijandDood(false, s); return true; }
   reiStemRaak(s, soort);
-  if (soort === 'worp' && REI.speer.aan && !mpcReiTeam() && jav && jav.hit){   // de speer in zijn lijf (REI.speer); niet met teamgenoten in Co-op (mpcReiTeam)
+  const worpGast = mpcWissel ? mpcWissel.p : null;          // Co-op: de worp van een gast, de host rekent met zijn stand (mpcTrefferVanGast)
+  if (soort === 'worp' && REI.speer.aan && (worpGast != null || (jav && jav.hit))){   // de speer in zijn lijf (REI.speer)
     const achterKant = (playerX() > s.x ? 1 : -1) !== s.face;
     if (achterKant || Math.abs(playerX() - s.x) > REI.speer.dichtbij * reiP()){
-      if (reiSpeerVast(s, achterKant) && achterKant && (s.st === 'klaar' || s.st === 'ren' || s.st === 'loop' || s.st === 'rust' || s.st === 'rem')){
+      if (reiSpeerVast(s, achterKant, worpGast, blauw) && achterKant && (s.st === 'klaar' || s.st === 'ren' || s.st === 'loop' || s.st === 'rust' || s.st === 'rem')){
         s.face = playerX() > s.x ? 1 : -1; s.st = 'klaar'; s.t = REI.klaar; s.klaarF = REI_DATA.uitR; s.gok = null;   // razend: hij draait zich om, geen wankel
         return true;
       }
@@ -66134,7 +66174,7 @@ function loop(now){
         vijandHpBalk(lx, nbox.t, s, scale);
         if (v2) rei2MoeTeken(lx, nbox.t, s, scale); else reiSpeerHud(s, lx, nbox.t, scale);   // de E voor de speer in zijn rug, en de roep   // moe: TIRED boven de balk en het herstelbalkje eronder
         if (showBoxes){ ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.strokeStyle = (v2 ? REI2_DATA && rei2Open(s) : reiOpen(s)) ? '#ffd25a' : '#c9a06b'; ctx.strokeRect(nbox.l, nbox.t, nbox.r - nbox.l, nbox.b - nbox.t); ctx.restore(); }
-        if (s.inv > 0){ if (dubbelVliegt() && javRaakt(nbox, s)){ javHitEnemy(); hitReinier(s, 'worp'); } continue; }
+        if (s.inv > 0){ if (dubbelVliegt() && javRaakt(nbox, s)){ javHitEnemy(); hitReinier(s, 'worp', jav && jav.blauw); } continue; }
         if (attacking && !swingUsed && steekLive() && steekRaakt('reinier')){
           const dxv = steekDX() * scale, tipX = pcx + (facing === 1 ? -dxv : dxv), tipY = y + steekY() * scale, reach = steekR() * scale;
           const sch = nbox.schacht || (atkStok && STOK.heel && steekVoor(tipX, pcx, nbox)), lo = sch ? Math.min(tipX, pcx) : tipX, hi = sch ? Math.max(tipX, pcx) : tipX;
@@ -66142,7 +66182,7 @@ function loop(now){
             if (atkMes){ swingUsed = true; s.flash = Math.max(s.flash || 0, 0.2); continue; } if (slagEen(s)) stokRaakKlap(hitReinier(s, atkStok ? 'stok' : 'steek')); continue;
           }
         }
-        if (javRaakt(nbox, s)){ javHitEnemy(); hitReinier(s, 'worp'); continue; }
+        if (javRaakt(nbox, s)){ javHitEnemy(); hitReinier(s, 'worp', jav && jav.blauw); continue; }   // blauw: voor een gast in Co-op (reiSpeerVast)
         if (s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'reinier'), nbox)){ s.sweptId = sweepId; hitReinier(s, 'zwaai'); }
       }
     }
@@ -81076,9 +81116,6 @@ function mpWinkelAan(){ return !!mpcWs(); }
 function mpKoop(){ const W = typeof pvp !== 'undefined' && mpcWs(); return W ? W.koop : null; }
 function mpcGast(){ return mpCoopAan() && !pvp.host; }
 function mpcLeeft(o){ return sbLeeft(o) && o.fase !== 'dood' && o.fase !== 'weg' && !(o.doodT0 > 0) && o.st !== 'dood' && o.st !== 'weg'; }   // st: Reinier
-// Reinier met teamgenoten: de speer die in zijn lijf blijft steken (REI.speer) loopt over de eigen speer en E van een speler, dus
-// die is uit zodra er een gast is; solo (Survival, de map van Reinier) blijft hij zoals hij is
-function mpcReiTeam(){ return typeof pvp !== 'undefined' && !!pvp && !!pvp.coop && pvpGasten().length > 0; }
 let mpcAu2Daz = false;                               // reiKapRaak: de klap op een gast zet hem ook op een knie (DAZED)
 
 // ---- de host: een doel per speler voor dezelfde AI ----
@@ -81185,6 +81222,7 @@ updateBandieten = mpcUpdate(updateBandieten, 'bandieten');
 updateSchildmannen = mpcUpdate(updateSchildmannen, 'schildmannen');
 updateZweepmannen = mpcUpdate(updateZweepmannen, 'zweepmannen');
 updateReinieren = mpcUpdate(updateReinieren, 'reinieren');
+{ const kaal = updateReinieren; updateReinieren = function(dt){ const r = kaal.apply(this, arguments); reiTrekCoopStap(dt); return r; }; }   // de E voor de speer in zijn rug, per speler
 updateFosforSlangen = mpcUpdate(updateFosforSlangen, 'fosforSlangen');
 updateGoudapen = mpcUpdate(updateGoudapen, 'goudapen');
 // raakt een vijand een gast terwijl de host voor hem denkt (een slag in de update, niet in het tekenblok), dan krijgt
@@ -81559,7 +81597,7 @@ function mpcMaak(sp, x, side, base){
     s.x = x; s.side = side; s.base = base; snakes.push(s); return s;
   }
   if (sp.k === 'scorp'){ const s = makeScorp(x, side); s.base = base; scorps.push(s); return s; }
-  if (sp.k === 'reinier'){ const m = makeReinier(x, side); m.base = base; m.st = 'ren'; reinieren.push(m); return m; }   // meteen op pad: in rust ziet hij je pas binnen REI.zicht
+  if (sp.k === 'reinier'){ const m = makeReinier(x, side); m.base = base; m.st = 'loop'; m.nader = true; reinieren.push(m); return m; }   // hij loopt op je af, en pas als hij je ziet (REI.zicht) rent hij (nader)
   if (sp.k === 'hyena'){
     const voor = hyenas.length; spawnHyenaPack(1, side);
     const nieuw = hyenas.slice(voor); for (const o of nieuw){ o.x = x; o.base = base; o.wacht = 0; }
@@ -82071,6 +82109,10 @@ function mpCoopOntvang(m){
   if (m.t === 'v'){ if (!pvp.host) pvpNetIn(pvpNetVan(0), 'v', m, mpcStandLees); return true; }   // in de speelbuffer (zie "de netcode")
   if (m.t === 'hb') return true;
   if (m.t === 'mh'){ if (pvp.host) mpcTrefferVanGast(m); return true; }
+  // de speer in Reinier (reiSpeerVast, reiSpeerUit): bij de gast zit zijn speer erin of komt hij terug; de host trekt hem eruit voor de gast
+  if (m.t === 'reiVast'){ if (!pvp.host){ jav = null; javLost = 0; javOver = null; spearX = null; spearH = null; reiMijn.add(m.id); } return true; }
+  if (m.t === 'reiUit'){ if (!pvp.host){ reiMijn.delete(m.id); if (m.hoe === 'amir') reiSpeerKrijg(m.blauw, m.x, m.f, m.h); else eigenSpeerLos(m.x, m.f, m.blauw, m.h); } return true; }
+  if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o); } return true; }
   if (m.t === 'tk'){ if (!pvp.host) tlogKillGast(m); return true; }   // de host: mijn treffer doodde hem (TLOG)
   if (m.t === 'stofR'){ if (pvp.host) mpcStofVanGast(m); return true; }
   if (m.t === 'blokH'){ const o = !pvp.host && bandieten.find(v => v.mpId === m.id);   // de host ving zijn klap al op mijn blok
@@ -82157,6 +82199,7 @@ function mpCoopLaad(){
   if (aan('kooiman')){ kooiLaad(); if (hard('kooiman')) vogelLaad(); }
   if (aan('zweepman')) zwmLaad();
   if (aan('reinier')) reiLaad();
+  reiMijn.clear(); reiTrekGast = null;
   if (aan('kruisboog')){ krbLaad(); if (hard('kruisboog')) hyLoad(); }
   deurLaad(); tonLaad(); rekLaad();
   fakkelLaad();                                     // de nachtversies van de map (MPC_VERSIE): al binnen voor een wissel
