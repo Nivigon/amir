@@ -41,8 +41,8 @@ Alle **929 x 688**: wisselen zonder iets te verschuiven.
   x 166 tot x 766 (2,3 Amir). Er is geen apart bovenvlak van bovenaf geschilderd; de voeten staan in de rand van de kap.
 - **De staken**: vijf dikke staken met een doornrand, van y 33 tot de kap, 0,7 Amir boven het loopvlak. Ze staan achter
   het loopvlak en zijn decor: teken de personages ervoor.
-- **De wal zelf**: x 139 tot x 794 op looplijnhoogte (2,53 Amir). Het puin steekt links uit tot ongeveer x 20 en
-  rechts tot x 915, laag en op de voorrand; het is decor en houdt niemand tegen.
+- **De wal zelf**: x 139 tot x 794 op looplijnhoogte (2,53 Amir). Het puin steekt links uit tot x 0 en
+  rechts tot x 928, laag en op de voorrand; het is decor en houdt niemand tegen.
 - **De doorgang links** (dorpskant): x 135 tot 231, de boog komt tot y 295: 1,3 Amir boven de looplijn. Binnenin een
   band leem langs de boog die de dikte van de muur laat zien, een paar leemstenen op de rand, en licht dat van links
   (het dorp) naar binnen valt.
@@ -61,8 +61,8 @@ eronder. Zelfde verweerde hout als de poort.
 - **Looplijn van de planken: y = 17** (in het bovenvlak van het dek), **1,6 Amir** boven de grond, gelijk met het
   loopvlak van de wal.
 - **Grondlijn: y = 431**, de onderste rij (de voet van de palen).
-- De onderkant van het dek ligt op y 80: daaronder is 1,35 Amir vrij, dus je loopt er rechtop onderdoor. De palen
-  staan op x 40 tot 140 (met de ladder), x 425 tot 455 en x 690 tot 740; ze zijn decor, geen botsing.
+- De onderkant van het dek ligt op y 68: daaronder is 1,4 Amir vrij, dus je loopt er rechtop onderdoor. De palen
+  staan op x 24 tot 142 (met de ladder), x 428 tot 455 en x 691 tot 735; ze zijn decor, geen botsing.
 - **Aansluiten:** zet de rechterrand van de stelling tegen de linkerwand van de wal: de rechterrand van het plaatje op
   x 139 tot 149 van de wal (in de proef 10 px overlap), grondlijn op de looplijn. Het dek sluit dan aan op de kap. De
   rechterpaal staat naast de doorgang; wie uit de gang komt loopt er op de looplijn langs.
