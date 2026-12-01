@@ -203,6 +203,19 @@ Scripts uit de sessie: /home/claude/stok/puppet2.py (tilt 3, stokken 5 en 7).
   `bron/stokhoeken.json` (voor `stok_variant.py`) en in `STOK.slip.punt`. De winkelstokken (klauw, goud, ardhi) zijn
   voor die drie frames opnieuw gebakken, net als de vachtmaskers (`node tools/vacht_bak.js --alleen /bukken/bukken_`).
 
+## De sprong met de stokken (01-12-2026)
+- In de lucht toonde de stokspeler de speerloze sprong zonder stokken. Nu heeft hij een eigen set `springen` (7 frames,
+  `karakters/amir/stokken/springen/`): de zeven sprongposes uit `beweging/jump/jump/` (staand, hurk, afzet, stijgen, top,
+  vallen, landing) met de stokken erin, op Toms plaatsing uit de Animeer tool Amir stokken (export 19-11-2026, ook in
+  `plaatsing.json`). `stokSprong(jf)` geeft hetzelfde frame als `jumpFrame()`, maar uit de stokbank (ook de winkelstokken en
+  Kovu); is het nog niet binnen, dan de gewone sprong. `STOK.maat.springen` 1, de knopen in `STOK.slip.punt.springen`.
+- Het lijf (`bron/lijf/springen_NN.png`) is het spelframe op het canvas van de Animeer tool: schaal `JMP_S` 0,45, canvasmidden
+  op x 297, grondrij 637 op y 297 (dezelfde omrekening als bukken, nagemeten: IoU 1,0 op bukken_00).
+- Bakken: `python3 tools/stok_bak.py --alleen springen`; de winkelstokken met `stok_variant.py ... --sets springen` (de
+  gewone opdrachten uit CLAUDE.md met `--sets springen` erachter) en `stok_kovu_mix.py --sets springen`, de hoeken in
+  `bron/stokhoeken.json` (rechtstreeks uit de plaatsing: hoek = rot mod 360, de knoop uit stok_bak). Vachtmaskers:
+  `node tools/vacht_bak.js --alleen /springen/`. Proefrit: `node tools/stok_sprong_test.js [map] [klauw|goud|ardhi]`.
+
 ## De idle met de stokken op de schouders (25-11-2026)
 
 - Staat de stokspeler `STOK.idle.wacht` (1) seconde stil op de grond, dan legt hij beide stokken op zijn schouders en ademt
