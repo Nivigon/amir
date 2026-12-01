@@ -638,6 +638,9 @@ soort die zo begint: `mpStandaard`).
   de 2 schade en de wankel en stuurt `reiUit`: de speer in zijn hand, op zijn rug of bij hem op de grond. Trekt Reinier hem er
   zelf uit of sterft hij, dan landt de speer bij de eigenaar (`reiUit`). Het trekken loopt in Co-op in `reiTrekCoopStap`,
   buiten de update van de host, want die rekent met de stand van het doel en niet van wie trekt.
+- **Iedereen ziet de speer en zijn soort.** `speerIn.blauw` gaat mee naar de gasten, en `lijfSpeerCanvas` tekent een
+  Pathfinder, Shield Piercer, Ardhi of blauwe speer met `javTeken` op het doek (met `g`, en het vaantje van de Pathfinder),
+  geschaald naar het draaibeeld van de gewone speer (`LIJF_SPEER_SOORT`). Dat geldt solo ook: eerst zat er altijd een gewone in.
 - **Highscore.** Met Reinier uit blijft de sleutel dezelfde als ervoor (`mpcEindSleutel`, net als de chaser).
 - **Nog niet:** schud, hitstop en zijn stem hoort alleen de host; de shove, het stof en het gif werken niet op hem.
   Testen: `node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang` (het naderen en de speer van
