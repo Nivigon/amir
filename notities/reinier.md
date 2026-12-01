@@ -416,6 +416,9 @@ woestijnnomade, hout met geometrische patronen in groen en beige, leren riemen, 
 een leren hengsel bovenop met een groen gevlochten koord dat schuin over de kist naar een kwast linksonder loopt, en een
 tweede kwast die over het deksel naar rechts ligt. Gekozen door de opdrachtgever (01-12-2026) uit twee voorstellen.
 
+- Open stand: `design/kist_reinier/kist_reinier_open.png` (530x637), het deksel achterover met het hengsel en de bovenste kwast
+  erop, de kist leeg (het goud tekent de code). Even breed als de dichte kist; zet ze allebei met de onderkant op de grond.
+  Grok-post 7500807c, een edit van de dichte kist (28e07847), niet van een tussenstap.
 - Bron: Grok-post 28e07847 (edit-reeks 8a47a704, 8798aca0, 5fc60b21), de tegel op schaal 1 in `bron/`; knippen met
   `tools/kist_reinier_knip.py`.
 - De kwast linksonder hangt een paar pixels onder de onderrand uit: zet de kist zo neer dat de onderrand op de grond staat.
