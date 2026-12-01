@@ -99,6 +99,10 @@
   body.touch #menuMain > p{display:none}             /* de toetsenbord-uitleg heeft op een telefoon geen zin */
   body.touch .cards{max-height:40vh}
   #start #tmode button,#start #bmode button,#start #tcfg button{padding:6px 12px;font-size:13px}
+  #start #dmode button{padding:6px 12px;font-size:13px}
+  #start #dmode button.on{border-color:var(--sun);color:var(--sun)}
+  #dmode .seg{display:flex;gap:6px}
+  #dmode .read{font-size:12px;opacity:.7}
   #start #tmode button.on,#start #bmode button.on{border-color:var(--sun);color:var(--sun)}
   #tmode .seg,#bmode .seg{display:flex;gap:6px}
   #bmode .read{font-size:12px;opacity:.7}
@@ -1593,6 +1597,15 @@
         </span>
         <span class="read" id="bmodev"></span>
       </div>
+      <div class="row" id="dmode">
+        <label>Crowd</label>
+        <span class="seg">
+          <button type="button" data-drukte="auto" class="on">Auto</button>
+          <button type="button" data-drukte="altijd">Always</button>
+          <button type="button" data-drukte="uit">Off</button>
+        </span>
+        <span class="read">many enemies: no light and a simple shadow on them</span>
+      </div>
       <div class="row" id="tcfg">
         <span class="field"><label for="tsize">Knopgrootte</label><input id="tsize" type="range" min="70" max="160" step="5" value="100"><span class="read" id="tsizev">100</span></span>
         <span class="field"><label for="talpha">Dekking</label><input id="talpha" type="range" min="40" max="160" step="5" value="100"><span class="read" id="talphav">100</span></span>
@@ -2323,6 +2336,7 @@
         <button id="sbpiercer">Shield Piercer: uit</button>
         <button id="sbardhi">Ardhi: uit</button>
         <button id="sbardhibloom">Ardhi's Bloom: uit</button>
+        <button id="sbkovu">Kovu: uit</button>
         <span class="hint">I opent de inventory. Een gifspeer vergiftigt de volgende 10 treffers: mensen en hyena's verliezen elke 3 s een leven, een baas eenmalig een half. Zet de health-balk aan om het te zien aflopen. In de sandbox is de winkel gratis</span>
       </div>
       <div class="row">
@@ -2841,6 +2855,12 @@
     </div>
     <div class="sbcat" data-cat="beeld">
       <div class="row">
+        <label>Drukte</label>
+        <button data-drukte="auto" class="on">Crowd: Auto</button>
+        <button data-drukte="altijd">Always</button>
+        <button data-drukte="uit">Off</button>
+      </div>
+      <div class="row">
         <label>Uitzicht</label>
         <button data-kijk="250">Kijken vanaf 1 Amir</button>
         <button data-kijk="500">2 Amir</button>
@@ -2865,6 +2885,7 @@
         <button data-lagen="middag" data-stad="stad_middag">Middag</button>
         <button data-lagen="" data-stad="stad_avond" class="on">Avond</button>
         <button data-lagen="dark_hart" data-stad="stad_nacht">Nacht</button>
+        <button data-lagen="dark_hart" data-stad="stad_maan" data-alleenstad="1" data-stadnaam="Heldere nacht" style="display:none">Heldere nacht</button>
         <button data-lagen="regenwoud">Regenwoud</button>
       </div>
       <div class="row">
@@ -3390,6 +3411,7 @@
     <div class="dkrij">Difficulty<small>Young Whelp: fewer enemies, more calabashes, and the shield bandit is slower. Lion: the city as it is meant. Hunter XL: more enemies, fewer calabashes</small><div id="dkzwaar"></div></div>
     <div class="dkrij">Weapon<small>Mkuki fights with the spear: thrust, throw and the low sweep. Bhubesi fights with two sticks: strikes, block on C, the counter and the ground slam</small><div id="dkwapen"></div></div>
     <div class="dkrij">Amir<small>Lives: hits cost lives as usual. Invulnerable: you take the hits but never lose a life</small><div id="dkonst"></div></div>
+    <div class="dkrij">Next to Kovu<small>You carry Kovu, War Veteran's Scar, in one hand. Choose the stick in your other hand: its effect stays and Kovu comes on top. Surrounded by three enemies, Kovu wakes up: nearby enemies slow down, you take less damage, and one in four hits is a green special hit</small><div id="dkkovu"></div></div>
     <div class="dkrij">Grab zone<small>While his axe is stuck: a zone on the ground shows how far his grab reaches, with a timer until he grabs</small><div id="dkgreep"></div></div>
     <div class="dkrij">Axe glow<small>His axe glows green: a haze around the blade and two glowing cracks. 50% is half as strong</small><div id="dkgloed"></div></div>
     <div class="dkrij">Slam dust<small>Current: a burst of dust at the sticks and lower puffs along the wave. Growing crest: the wave throws up dust that gets higher the further it rolls, and ends in a plume. Crown and ring: the dust sprays up in a V and a low ring rolls away over the ground, also towards you and away from you</small><div id="dkgkstof"></div></div>
@@ -8023,7 +8045,32 @@ const TEST_98 = {
   tips: [ { x: -80, t: 'Test level: snake heads. Strike twice quickly: the step strike, then the side hook. Kill a snake with the hook when it rears up to bite, and its head comes off' },
           { x: -3900, t: 'Now with a bandit close by: the head comes off small and drops in front of you' } ]
 };
-const STOK_LEVELS = [TEST_74, TEST_76, TEST_77, TEST_91, TEST_92, TEST_98];
+// Test 104 (op verzoek, regel 3, 01-12-2026): Kovu, War Veteran's Scar (KOVU). Een open savanne zoals Test 29, met alleen
+// bandieten die steeds sneller komen, om en om links en rechts (bandietGolf), zodat je vanzelf omsingeld raakt. Aan het
+// begin kies je welke stok je naast Kovu draagt (Hardwood, Lion Claw, Gold King of Ardhi's Grip, duoKeuze.kovuNaast). Zes
+// levens (levens) en een paar kalebassen, want het moet zwaar worden.
+const TEST_104 = {
+  name: 'Test 104: Kovu',
+  lagen: 'middag',
+  savGrond: true,
+  view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, slangEenKlap: true, hyOmkeer: true, dakRand: true,
+  geenSpeer: true, stokken: true, grondklap: true, nieuweRen: true,
+  kovu: true, levens: 6,
+  bandietGolf: { van: 4.0, tot: 1.2, ramp: 100, max: 7 },
+  hppotions: [ {x: -3200, y: null}, {x: -6800, y: null}, {x: -10200, y: null} ],
+  props: [ {x: -300, k: 'gras_b', s: 1.1, f: 0, v: 0}, {x: -900, k: 'struik_c', s: 1.0, f: 1, v: 0},
+           {x: -1700, k: 'acacia', s: 1.1, f: 0, v: 1}, {x: -2600, k: 'gras_a', s: 1.2, f: 1, v: 0},
+           {x: -3900, k: 'struik_a', s: 0.9, f: 0, v: 0}, {x: -4800, k: 'acacia_hoog', s: 1.0, f: 1, v: 1},
+           {x: -5900, k: 'gras_c', s: 1.2, f: 0, v: 0}, {x: -7400, k: 'struik_b', s: 1.1, f: 1, v: 0},
+           {x: -8600, k: 'baobab_kaal', s: 1.0, f: 0, v: 1}, {x: -9700, k: 'gras_b', s: 1.1, f: 1, v: 0},
+           {x: -11300, k: 'acacia_scheef', s: 1.0, f: 0, v: 1}, {x: -12600, k: 'struik_c', s: 1.0, f: 1, v: 0} ],
+  rocks: [], terraces: [], ledges: [], village: [], npcs: [], gaps: [], water: [], thickets: [], spawns: [],
+  cliffs: [ {x: -14500, s: 1.4} ],
+  ends: [ {x: -14000} ],
+  tips: [ { x: -80, t: 'Test level: Kovu, War Veteran\'s Scar. Bandits keep coming from both sides, faster and faster' },
+          { x: -500, t: 'Let three of them close in around you: Kovu wakes up with a green glow. They slow down, you take less damage, and one in four hits is a green special hit' } ]
+};
+const STOK_LEVELS = [TEST_74, TEST_76, TEST_77, TEST_91, TEST_92, TEST_98, TEST_104];
 // ---- Test levels rainforest: alle proefstukken in het regenwoud, in een eigen reeks (zoals Sticks, zonder tribekeuze) ----
 // Test 87: twee rivieren die naar je toe stromen (RIVIER_STROOM, `stroom: true`); de eerste is stil water (`stil: true`), op
 // verzoek van de opdrachtgever, omdat ook de rustige stroming te hard voelde. Op verzoek (regel 3), zelf ontworpen,
@@ -20982,6 +21029,11 @@ function gaapSchaduw(m, st, fr, sx, voet, h, w, groei, shY, scale, wx, vloer){
   const voetY = Y + grondRij * fh / bronH(img);
   const a0 = ctx.globalAlpha;
   if (st.alfa != null) ctx.globalAlpha = a0 * st.alfa;
+  if (m.fase === 'dood' || drukSober(m.x)){         // een lijk, of druk of ver weg: de platte ellips (DRUKTE), kleiner hoger in de lucht
+    const op = Math.max(0, (shY - voetY) / scale), k = Math.max(0, 1 - op / AMIR_SCHADUW.weg);
+    drukEllips(sx, shY, h * (m.fase === 'dood' ? 0.6 : 0.32) * groei * Math.max(0.3, k), k);
+    ctx.globalAlpha = a0; return;
+  }
   drawAmirSchaduw(img, X, Y, fw, fh, !!m.f, sx, voetY, shY, (shY - voetY) / scale, scale, amirZon(vloer, wx), 1);
   ctx.globalAlpha = a0;
 }
@@ -22326,7 +22378,12 @@ const STOK = {
   // manen onder de grip, met een eigen maat (slip: w, h en piv in pixels van de frames, zoals STOK.slip)
   skins: { klauw: { dir: 'stokken_klauw/' },
            goud:  { dir: 'stokken_goud/', slip: { w: 24, h: 30, piv: 12 } },
-           ardhi: { dir: 'stokken_ardhi/' } },   // Ardhi's Grip: hout met ranken en een botklauw (zie "de Ardhi-wapens")
+           ardhi: { dir: 'stokken_ardhi/' },     // Ardhi's Grip: hout met ranken en een botklauw (zie "de Ardhi-wapens")
+           // Kovu naast een andere stok, een gemengd paar (zie "Kovu, War Veteran's Scar"): Kovu in de voorste vuist
+           kovu1: { dir: 'stokken_kovu1/' },                                          // en de gewone stok (stok_variant.py --alleen voor)
+           kovu_klauw: { dir: 'stokken_kovu_klauw/' },                                // en Lion Claw (tools/stok_kovu_mix.py)
+           kovu_goud: { dir: 'stokken_kovu_goud/', slip: { w: 24, h: 30, piv: 12 } }, // en Gold King
+           kovu_ardhi: { dir: 'stokken_kovu_ardhi/' } },                              // en Ardhi's Grip
   // de maat per set: de vechtsets (slag, draaislag, draaiterug, blok) zijn groter getekend dan staan en rennen. Gemeten
   // op de hoofdbreedte (0,875), de voeten (0,85) en in het spel naast de speersteek (0,92): op 0,9 is hij even groot als
   // in zijn gewone steek. 0,8 (op de hoogte van het hoofd, dat in de vechtframes schuin staat) was te klein
@@ -22480,8 +22537,8 @@ function stokBankMaak(dir){
     B[set] = Array.from({ length: STOK.sets[set] }, (_, i) =>
       loadQuiet(uniq([AMIR, AMIR_GROOT]).map(d => d + dir + set + '/' + set + '_' + (i < 10 ? '0' : '') + i + '.png')));
   }
-  // de idle op de schouders (STOK.idle), de overgang ernaartoe en de draai: elke stok
-  for (const [set, n] of [['idle', STOK.idle.n], ['idle_in', STOK.idle.inN], ['idle_draai', STOK.idle.draaiN]])
+  // de idle op de schouders (STOK.idle), de overgang ernaartoe en de draai: elke stok (Kovu nog niet, die staat stil)
+  if (!dir.startsWith('stokken_kovu')) for (const [set, n] of [['idle', STOK.idle.n], ['idle_in', STOK.idle.inN], ['idle_draai', STOK.idle.draaiN]])
     B[set] = Array.from({ length: n }, (_, i) =>
       loadQuiet(uniq([AMIR, AMIR_GROOT]).map(d => d + dir + set + '/' + set + '_' + (i < 10 ? '0' : '') + i + '.png')));
   return B;
@@ -22497,6 +22554,7 @@ const stokSkinBank = {};
 function stokSkinLaad(naam){ if (!stokSkinBank[naam]) stokSkinBank[naam] = stokBankMaak(STOK.skins[naam].dir); }
 function stokSkinNu(){
   const K = mpKoop();
+  if (kovuAan()){ const n = kovuSkin(); stokSkinLaad(n); return n; }        // Kovu naast een andere stok (KOVU)
   if (!K && sandbox && sbArdhi){ stokSkinLaad('ardhi'); return 'ardhi'; }   // de sandboxknop Ardhi (ARDHI)
   if (!K) return null;
   for (const naam in STOK.skins) if (K[naam] && stokSkinBank[naam]) return naam;
@@ -24276,7 +24334,7 @@ function stokBeeld(attacking, moving, frame){
   if (stokBlok.f >= 0){ stokSetNu = 'blok'; stokFrameNu = Math.min(B.blok.length - 1, stokBlok.f); return stokUitBank('blok', stokFrameNu); }
   // de idle: na STOK.idle.wacht seconden stil legt hij de stokken op zijn schouders en ademt (ook met de winkelstokken)
   const I = STOK.idle, Bi = B.idle;
-  if (!moving && Bi && stokIdleT >= I.wacht && imgReady(Bi[0])){
+  if (!moving && Bi && stokIdleT >= I.wacht && imgReady(Bi[0]) && !kovuAan()){   // Kovu heeft (nog) geen idle op de schouders
     // eerst de overgang (idle_in), dan I.lussen keer ademen, dan de draai (idle_draai), en zo rond
     let set = 'idle', f, t = stokIdleT - I.wacht;
     const inDuur = I.inN / I.inFps, lus = Bi.length / I.fps, draaiDuur = I.draaiN / I.draaiFps;
@@ -24447,7 +24505,7 @@ function stokSlipTeken(achter, w, h, flip){
 // de schade van de stokken (STOK.schade): hitBandiet trekt een heel leven af, dit geeft het verschil terug
 function stokSchade(s){
   if (!atkStok || !steekLive()) return;
-  s.hp += 1 - (atkStok === 'laag' ? laagSchade(s) : atkStok !== 'draaislag' && stokHoutNu() ? (stokHoutNu() === 2 ? STOK.schadeKlauw : STOK.schadeHout) : (STOK.schade[atkStok] ?? 1)) * straalSchadeK()   // ontketend (STRAAL): dubbel
+  s.hp += 1 - (atkStok === 'laag' ? laagSchade(s) : atkStok !== 'draaislag' && stokHoutNu() ? (stokHoutNu() === 2 ? STOK.schadeKlauw : STOK.schadeHout) : (STOK.schade[atkStok] ?? 1)) * straalSchadeK() * kovuTreffer(s)   // ontketend (STRAAL): dubbel; Kovu: soms een speciale treffer (KOVU)
     - (straalBurst() ? stokTalentWaarde('stok_zon3', 'schade', 0) : 0);   // Sun King (stoktribe): ontketend een halve erbij
 }
 // de lage slag op een bandiet: de hele schade met de punt op afstand, anders een halve (STOK.laag)
@@ -24461,12 +24519,134 @@ function laagDood(s){
 let stokHoutGast = null;
 function stokHoutNu(){
   if (stokHoutGast != null) return stokHoutGast;
+  if (kovuAan()) return KOVU.naast[kovuNaast()].hout;   // Kovu: de stok ernaast slaat zoals hij altijd doet (KOVU)
   const K = mpKoop();
   if (!K && sandbox && sbArdhi) return 4;          // de sandboxknop Ardhi: Ardhi's Grip (ARDHI)
   return !K ? 0 : K.klauw ? 2 : K.goud ? 3 : K.ardhi ? 4 : K.hout ? 1 : 0;   // 4: Ardhi's Grip (slaat als Hardwood, kans op een leven, ARDHI)
 }
 // de counter gaat door een dekking heen, zoals de derde slag
 function stokDoor(){ return atkStok === 'draaislag' || (!!atkStok && straalBurst() && stokTalent('stok_zon3')); }   // Sun King: ontketend gaat elke slag door een parade
+
+// ---- Kovu, War Veteran's Scar: de drop van Reinier, een stok naast je eigen stok ----
+// Het ontwerp staat in het project (claude/reinier_drop_bijl.md). Je draagt een Kovu naast je andere stok: wat die doet
+// blijft, Kovu komt erbovenop. Omsingeld (KOVU.vanaf vijanden binnen KOVU.bereik Amir om hem heen) ontwaakt hij: een doffe
+// klap (geen freeze, dat is lastig in Co-op), een groene gloed die langzaam wegebt, vijanden in zijn buurt KOVU.traag
+// trager (hun hele update; hun projectielen niet, op afstand blijf je kwetsbaar), hij krijgt KOVU.taai van de schade, en
+// 1 op 4 treffers (knikkerzak, regel 16) is een speciale treffer met een groene flits: KOVU.extra keer de schade. Het paar
+// (twee Kovu's, de War Veteran-skin) komt later. De stok: karakters/amir/stokken_kovu1/ (tools/stok_variant.py --alleen 0).
+// Nu alleen met de gewone stok ernaast, en de speciale treffer alleen op bandieten (stokSchade). Sandboxknop Kovu, Test 104.
+const KOVU = { vanaf: 3, bereik: 2.5,   // bereik: zoveel Amir aan elke kant (Tom: mag best groot)
+  traag: 0.15, taai: 0.8, extra: 1.5, zak: [1, 4],   // zak: zoveel raak van zoveel
+  na: 0.8,                    // zo lang blijft hij wakker als er net een vijand te weinig is (geen geflakker)
+  op: 3, af: 0.45,            // de gloed: zo snel komt hij op en ebt hij weg (per seconde)
+  flitsDuur: 0.35, ontwaakDuur: 0.6,
+  // de stok naast Kovu: zijn effect blijft (stokHoutNu), en zijn beeld in de andere vuist (STOK.skins)
+  naast: { hout:  { naam: 'Hardwood', hout: 1, skin: 'kovu1' },
+           klauw: { naam: 'Lion Claw', hout: 2, skin: 'kovu_klauw' },
+           goud:  { naam: 'Gold King', hout: 3, skin: 'kovu_goud' },
+           ardhi: { naam: "Ardhi's Grip", hout: 4, skin: 'kovu_ardhi' } } };
+// welke stok er naast Kovu zit: in Test 104 de keuze aan het begin (duoKeuze.kovuNaast), in de sandbox de gewone
+function kovuNaast(){ return !sandbox && level && level.kovu && KOVU.naast[duoKeuze.kovuNaast] ? duoKeuze.kovuNaast : 'hout'; }
+function kovuSkin(){ return KOVU.naast[kovuNaast()].skin; }
+let sbKovu = false;                               // de sandboxknop Kovu
+let kovuN = 0, kovuWakker = false, kovuNaT = 0, kovuGloedK = 0, kovuOntwaakT = 0, kovuZak = null, kovuSnd = null;
+const kovuFlitsen = [];                           // de groene flitsen van de speciale treffers: {x, y, t}
+function kovuAan(){
+  if (!stokAan()) return false;
+  if (sandbox) return sbKovu;
+  if (pvp){ const K = mpKoop(); return !!(K && K.kovu); }   // later: de drop in Co-op
+  return !!(level && level.kovu);
+}
+function kovuLaad(){
+  if (kovuSnd) return;
+  kovuSnd = { wakker: banStemmen('sounds/bijl_grond.mp3', 2), raak: banStemmen('sounds/bijl_raak.mp3', 3) };
+}
+function kovuReset(){ kovuN = 0; kovuWakker = false; kovuNaT = 0; kovuGloedK = 0; kovuOntwaakT = 0; kovuZak = null; kovuFlitsen.length = 0; }
+function kovuA(){ return CHAR_H * nowScale(); }
+function kovuLevend(v){ return v && !v.dead && !(v.hp <= 0) && !/^(dying|dood|dead|gone|weg)$/.test(v.state || ''); }
+// hoeveel vijanden er nu om hem heen staan (op zijn hoogte, binnen KOVU.bereik Amir)
+function kovuTel(){
+  const R = KOVU.bereik * kovuA(), x = playerX();
+  let n = 0;
+  for (const L of [...straatVijanden(), reinieren]) for (const v of L){
+    if (!kovuLevend(v) || !Number.isFinite(v.x) || Math.abs(v.x - x) > R) continue;
+    if (v.base != null && Math.abs(v.base - ph) > kovuA() * 0.8) continue;   // een vijand op een dak boven hem telt niet
+    n++;
+  }
+  return n;
+}
+function kovuStap(dt){
+  if (!kovuAan()){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); return; }
+  kovuLaad(); stokSkinLaad(kovuSkin()); if (kovuNaast() === 'ardhi') ardhiLaad();   // de druppel van Ardhi's Grip
+  kovuN = kovuTel();
+  if (kovuN >= KOVU.vanaf){
+    if (!kovuWakker){ kovuWakker = true; kovuOntwaakT = KOVU.ontwaakDuur; banStemSpeel(kovuSnd.wakker, 0.7); }
+    kovuNaT = KOVU.na;
+  } else if (kovuWakker && (kovuNaT -= dt) <= 0) kovuWakker = false;
+  kovuGloedK = kovuWakker ? Math.min(1, kovuGloedK + dt * KOVU.op) : Math.max(0, kovuGloedK - dt * KOVU.af);
+  if (kovuOntwaakT > 0) kovuOntwaakT -= dt;
+  for (let i = kovuFlitsen.length - 1; i >= 0; i--) if ((kovuFlitsen[i].t += dt) > KOVU.flitsDuur) kovuFlitsen.splice(i, 1);
+}
+// de vertraging van een vijand in zijn buurt: zijn dt maal dit (updateBandieten, updateSchildmannen)
+function kovuTraagK(s){
+  return kovuWakker && s && Number.isFinite(s.x) && Math.abs(s.x - playerX()) <= KOVU.bereik * kovuA() ? 1 - KOVU.traag : 1;
+}
+// de taaiheid: een klap kost hem zoveel (hurtPlayer)
+function kovuTaaiK(){ return kovuWakker ? KOVU.taai : 1; }
+// een treffer met de stokken terwijl hij wakker is: 1 op 4 een speciale treffer met een groene flits (stokSchade)
+function kovuTreffer(s){
+  if (!kovuWakker) return 1;
+  if (!kovuZak || !kovuZak.length){
+    kovuZak = [];
+    for (let i = 0; i < KOVU.zak[1]; i++) kovuZak.push(i < KOVU.zak[0]);
+    for (let i = kovuZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [kovuZak[i], kovuZak[j]] = [kovuZak[j], kovuZak[i]]; }
+  }
+  if (!kovuZak.pop()) return 1;
+  kovuFlitsen.push({ s, x: s.x, h: terrainH(s.x), t: 0 });
+  banStemSpeel(kovuSnd.raak, 0.8); shake = Math.max(shake, 0.18);
+  tlogEffect('kovu');                                // TLOG: welke effecten afgingen
+  return KOVU.extra;
+}
+// de gloed om Amir (in het blok van de woede, amirTekenNu): 0 tot 1, met een trage adem
+function kovuGloed(){ return kovuGloedK > 0 ? kovuGloedK * (0.78 + 0.22 * Math.sin(performance.now() / 1000 * 4.2)) : 0; }
+// voor Amir: de groene ring bij het ontwaken, en de flitsen van de speciale treffers
+function kovuTeken(pcx, groundY, lift, scale, cx){
+  const voetY = groundY + lift;
+  if (!kovuFlitsen.length && kovuOntwaakT <= 0) return;
+  const A = CHAR_H * scale;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (kovuOntwaakT > 0){
+    const k = 1 - kovuOntwaakT / KOVU.ontwaakDuur, r = A * (0.35 + 1.1 * k);
+    ctx.globalAlpha = 0.55 * (1 - k);
+    ctx.strokeStyle = '#7dff8c'; ctx.lineWidth = A * 0.035 * (1 - k * 0.6);
+    ctx.beginPath(); ctx.ellipse(pcx, voetY, r, r * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  for (const f of kovuFlitsen){
+    if (f.s && Number.isFinite(f.s.x)) f.x = f.s.x;   // de flits blijft op de vijand die hij raakte
+    const k = f.t / KOVU.flitsDuur, x = cx + (f.x - world), y = groundY - f.h * scale - A * 0.55, uit = 1 - k;   // zoals een vijand getekend wordt
+    // een felle groene gloed, klein (anders wordt het een vale waas over het zand), dan een witte kern en spaken erover
+    ctx.globalCompositeOperation = 'lighter';
+    const R = A * (0.14 + 0.16 * k), g = ctx.createRadialGradient(x, y, 0, x, y, R);
+    g.addColorStop(0, 'rgba(120,255,120,' + (0.9 * uit).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(20,200,60,0)');
+    ctx.globalAlpha = 1; ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = uit;
+    ctx.strokeStyle = '#1f7a2c'; ctx.lineWidth = A * 0.03; ctx.lineCap = 'round';   // eerst een donkergroene rand onder de spaken
+    const spaak = (dik, kl) => {
+      ctx.strokeStyle = kl; ctx.lineWidth = A * dik;
+      for (let i = 0; i < 8; i++){
+        const a = i * Math.PI / 4 + 0.3, r0 = A * 0.05 * (1 + k), r1 = A * ((i % 2 ? 0.13 : 0.22) + 0.18 * k);
+        ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.stroke();
+      }
+    };
+    spaak(0.026, '#1f7a2c'); spaak(0.013, '#b8ff9c');
+    ctx.fillStyle = '#eaffdf';
+    ctx.beginPath(); ctx.arc(x, y, A * 0.045 * (1 - 0.6 * k), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
 
 // ---- het mes: Jackal Fang van Impungushe ------------------------------------
 // E wisselt rond tussen speer, mes en niets (toggleSpear). Er zijn nog geen frames van Amir met een
@@ -36021,8 +36201,8 @@ function stadGebakken(key, maak){ return stadBakken[key] || (stadBakken[key] = m
 function stadVerte(){
   const sc = sceneCfg(), v = (sc && sc.stadVerte) || {};
   const nevel = v.nevel || STAD.nevel, straat = v.straat || STAD.verteStraat, donker = v.donker != null ? v.donker : 1;
-  const nacht = stadNacht();
-  return { nevel, straat, donker, nacht, sleutel: nevel.join(',') + '|' + donker + '|' + nacht };
+  const nacht = stadNacht(), gloed = !!(sc && sc.raamGloed);   // raamGloed: de ramen in de verte gloeien (Clear night)
+  return { nevel, straat, donker, nacht, gloed, sleutel: nevel.join(',') + '|' + donker + '|' + nacht + (gloed ? '|g' : '') };
 }
 // ---- de stad bij nacht: ramen die gloeien, een olielampje bij elke kraam ----
 // Een uitzicht met nacht (0 tot 1, in SCENES) steekt de lichten aan: stad_avond half, stad_nacht helemaal. Het raam zelf
@@ -37405,12 +37585,34 @@ function stadRijHuis(rij, n){                    // een huis van n hoog voor ach
       const NV = STAD_NACHT.verte, q = NV.raam, c0 = NV.kleur, top = (G.dak[1] - G.dak[0]) * k, vh = (G.ver[1] - G.ver[0]) * k;
       for (let j = 0; j < n; j++){
         if (stadNachtHash(rij, n, j, 7) >= NV.aan) continue;
+        if (V.gloed){ stadVerteRaamGloed(x, q[0] * k, top + j * vh + q[1] * k, (q[2] - q[0]) * k, (q[3] - q[1]) * k, V.nacht); continue; }
         x.fillStyle = 'rgba(' + c0.join(',') + ',' + (0.85 * V.nacht) + ')';
         x.fillRect(q[0] * k, top + j * vh + q[1] * k, (q[2] - q[0]) * k, (q[3] - q[1]) * k);
       }
     }
     return c;
   });
+}
+// een gloeiend raam in een huis in de verte (raamGloed, Clear night), in het gebakken plaatje: een gloed op de muur
+// eromheen en wat licht dat eronder op de muur valt (alleen op de muur, source-atop), dan het raam zelf, warm lamplicht
+// dat onderin het felst is en naar de randen donkerder, met een kruishout
+function stadVerteRaamGloed(x, rx, ry, rw, rh, n){
+  const mx = rx + rw / 2, my = ry + rh / 2, R = Math.max(rw, rh) * 1.5;
+  x.save(); x.globalCompositeOperation = 'source-atop';
+  let g = x.createRadialGradient(mx, my + rh * 0.15, 0, mx, my + rh * 0.15, R);
+  g.addColorStop(0, 'rgba(255,150,60,' + (0.34 * n) + ')'); g.addColorStop(0.45, 'rgba(255,140,55,' + (0.12 * n) + ')');
+  g.addColorStop(1, 'rgba(255,140,55,0)');
+  x.fillStyle = g; x.fillRect(mx - R, my - R + rh * 0.15, R * 2, R * 2);
+  x.restore();
+  x.save();
+  g = x.createRadialGradient(mx, ry + rh * 0.72, 0, mx, ry + rh * 0.72, Math.max(rw, rh) * 0.75);
+  g.addColorStop(0, 'rgba(255,226,150,' + n + ')'); g.addColorStop(0.55, 'rgba(250,170,80,' + n + ')');
+  g.addColorStop(1, 'rgba(200,105,40,' + n + ')');
+  x.fillStyle = g; x.fillRect(rx, ry, rw, rh);
+  x.fillStyle = 'rgba(40,22,10,' + (0.85 * n) + ')';
+  const b = Math.max(1, rw * 0.07);
+  x.fillRect(mx - b / 2, ry, b, rh); x.fillRect(rx, ry + rh * 0.42 - b / 2, rw, b);
+  x.restore();
 }
 // een vaste, per level herhaalbare reeks hoogtes
 function stadReeks(seed, rij, i){
@@ -42529,7 +42731,8 @@ function plichtBronnen(wx, vloer, lengte = 1){
   let zonHier = 0;
   if (!binnen){ try { zonHier = amirZon(vloer, wx); } catch (e) { zonHier = 1; } }
   if (P.zon.aan && !binnen){
-    const sc = sceneCfg(), zh = sc && sc.sun ? sc.sun[1] : 0.3, dim = sc && sc.dim ? sc.dim[1] : 0;
+    const sc = sceneCfg(), dim = sc && sc.dim ? sc.dim[1] : 0;
+    const zh = sc && sc.randZon != null ? sc.randZon : sc && sc.sun ? sc.sun[1] : 0.3;   // randZon: de maan van Clear night
     const laag = Math.max(0, Math.min(1, (P.zon.laag - zh) / P.zon.band));
     const sterk = laag * dag * zonHier * (1 - dim);
     if (sterk > 0.02){
@@ -44930,7 +45133,7 @@ function drawLives(){                            // een half leven is een half h
   });
 }
 // Zoveel levens bij de start van een level: drie, plus wat Fourth Life erbij geeft (TRIBE_CONFIG).
-function levensStart(){ if (pvp && pvp.levens) return pvp.levens; return 3 + abilityWaarde('fourth_life', 'extraLevens', 0); }   // Multiplayer: de levens uit de lobby
+function levensStart(){ if (pvp && pvp.levens) return pvp.levens; if (level && level.levens && !sandbox) return level.levens; return 3 + abilityWaarde('fourth_life', 'extraLevens', 0); }   // Multiplayer: de levens uit de lobby
 // (geen drawLives hier bij het laden: tribeLijst kijkt naar sandbox, en die staat verderop. Het vierde
 // hartje staat in de HTML al op weg.)
 
@@ -46556,6 +46759,7 @@ function hurtPlayer(fromLeft, schade = 1){           // schade: hoeveel levens d
   lawaaiPuls(playerX(), ph, SNEAK.puls.klap);      // een klap op Amir hoor je (zie "sneak")
   const trance = straalTrance;                     // in de trance van de zonnestraal: minder schade en niet weggeduwd (STRAAL)
   schade *= straalTranceSchadeK();
+  schade *= kovuTaaiK();                           // Kovu: omsingeld is hij taaier (KOVU)
   if (sandbox && !sbArena){                        // sandbox: je ziet de klap, maar dood ga je nooit (de arena-modus wel, daar tel je hoe lang je het volhoudt)
     invuln = 1.3; hurt = 0.38; shake = 0.28; knock = trance ? 0 : fromLeft ? 260 : -260;
     if (trance) straalTranceSchade += schade;
@@ -46923,7 +47127,7 @@ function restart(){
   }
   camY = 0; camFloor = 0;
   drawLives(); deadEl.classList.remove('on');
-  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; reinieren.length = 0; rei2Greep = null; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
+  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; reinieren.length = 0; rei2Greep = null; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); kovuReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
   if (sbArena){ sbArenaVeld(); sbArenaReset(); }   // de arena-modus van de sandbox: eerst het veld (de wanden, de camera vast in het midden, Amir midden op de vloer), dan de klok en de afteller
   if (level && level.apenArena && !sandbox) arenaStart();   // de goudaap-arena: muren, camera in het midden, de spawner
   if (level && level.bandArena && !sandbox) bandArenaStart();   // de bandiet-arena: de garde van de valse koning
@@ -53333,7 +53537,7 @@ function updateBandieten(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = bandieten.length - 1; i >= 0; i--){
     const s = bandieten[i];
-    updateBandiet(s, dt, plats, cliff);
+    updateBandiet(s, dt * kovuTraagK(s), plats, cliff);   // Kovu: in zijn buurt trager (KOVU)
     if (s.state === 'weg') bandieten.splice(i, 1);
   }
   scheidMobs(bandieten, BAN_SCHEID * banScale(), banMove, dt, plats, cliff, banScheidHouding);
@@ -59457,7 +59661,7 @@ function updateSchildmannen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = schildmannen.length - 1; i >= 0; i--){
     const s = schildmannen[i];
-    updateSchildman(s, dt, plats, cliff);
+    updateSchildman(s, dt * kovuTraagK(s), plats, cliff);   // Kovu: in zijn buurt trager (KOVU)
     if (s.state === 'weg'){ schildmannen.splice(i, 1); if (level && level.herhaal) exeHerhaalNodig = true; }
   }
   scheidMobs(schildmannen, SCHB_SCHEID * CHAR_H * amirSchaal(), schbMove, dt, plats, cliff, schbScheidHouding);
@@ -61002,6 +61206,7 @@ const duoKeuze = (() => {
            broek: BROEK.kleuren.some(b => b.id === k.broek) ? k.broek : BROEK.kleuren[0].id,
            stokCounter: k.stokCounter === 'gewoon' ? 'gewoon' : 'stun',
            onst: k.onst === 'onst' ? 'onst' : 'leven',   // de stoklevels (onstKeuze): levens of onsterfelijk
+           kovuNaast: ['hout', 'klauw', 'goud', 'ardhi'].includes(k.kovuNaast) ? k.kovuNaast : 'hout',   // Test 104: de stok naast Kovu (KOVU)
            gkBereik: ['kort', 'middel', 'lang'].includes(k.gkBereik) ? k.gkBereik : 'middel',   // de grondklap: hoe ver de golf rolt (Test 76)
            gkSchade: ['licht', 'middel', 'zwaar'].includes(k.gkSchade) ? k.gkSchade : 'licht',
            gkStof: ['nu', 'kam', 'kroon'].includes(k.gkStof) ? k.gkStof : 'kam',
@@ -61041,7 +61246,7 @@ function duoKeuzeDuo(){ return !!(level && level.duoArena && level.duoArena.keuz
 function duoKeuzeNodig(){
   if (levelList === KLEI_LEVELS) return !!(kleiKies && !sandbox && !duoKeuzeDoor);
   if (levelList === REI_LEVELS) return !!(reiKies && !sandbox && !duoKeuzeDoor);   // Reinier: alleen bij Play (reiSpeel)   // The Clay City: alleen bij Play, niet bij elk volgend level
-  return !!(level && (duoKeuzeDuo() || wapenKeuzeAan() || level.zweepKeuze || level.comboKeuze || level.mikKeuze || level.murcKeuze || level.broekKeuze || level.stokKeuze || level.gkKeuze || level.onstKeuze || level.ticketKeuze) && !sandbox && !duoKeuzeDoor); }
+  return !!(level && (duoKeuzeDuo() || wapenKeuzeAan() || level.zweepKeuze || level.comboKeuze || level.mikKeuze || level.murcKeuze || level.broekKeuze || level.stokKeuze || level.gkKeuze || level.onstKeuze || level.ticketKeuze || level.kovu) && !sandbox && !duoKeuzeDoor); }
 function duoKeuzeBouw(){
   const rij = (id, lijst, veld) => {
     const el = document.getElementById(id); el.innerHTML = '';
@@ -61060,6 +61265,7 @@ function duoKeuzeBouw(){
   rij('dkmurchy', [[0, 'None'], [1, 'One'], [2, 'Two']], 'murcHy');
   rij('dkstokcounter', [['stun', 'Stun and knock back'], ['gewoon', 'Normal hit']], 'stokCounter');
   rij('dkonst', [['leven', 'Lives'], ['onst', 'Invulnerable']], 'onst');
+  rij('dkkovu', Object.entries(KOVU.naast).map(([w, o]) => [w, o.naam]), 'kovuNaast');
   rij('dkwapen', [['speer', 'Mkuki (spear)'], ['stok', 'Bhubesi (sticks)']], 'wapen');
   rij('dkgreep', [['aan', 'On'], ['uit', 'Off']], 'greepZone');
   rij('dkgloed', [['1', 'On'], ['0.5', '50%'], ['0', 'Off']], 'gloed');
@@ -61078,7 +61284,7 @@ function duoKeuzeBouw(){
   toon('dksalvo', duoKeuzeDuo()); toon('dkniveau', duoKeuzeDuo()); toon('dkzweep', !!(level && level.zweepKeuze));
   toon('dkcombo', !!(level && level.comboKeuze)); toon('dkmik', !!(level && level.mikKeuze));
   toon('dkmurconst', !!(level && level.murcKeuze)); toon('dkmurchy', !!(level && level.murcKeuze));
-  toon('dkstokcounter', !!(level && level.stokKeuze)); toon('dkonst', !!(level && level.onstKeuze) || reiKies); toon('dkwapen', wapenKeuzeAan() || reiKies); toon('dkgreep', rei2ZoneKeuze()); toon('dkgloed', reiGloedKeuze()); toon('dkzwaar', levelList === KLEI_LEVELS);
+  toon('dkstokcounter', !!(level && level.stokKeuze)); toon('dkkovu', !!(level && level.kovu)); toon('dkonst', !!(level && level.onstKeuze) || reiKies); toon('dkwapen', wapenKeuzeAan() || reiKies); toon('dkgreep', rei2ZoneKeuze()); toon('dkgloed', reiGloedKeuze()); toon('dkzwaar', levelList === KLEI_LEVELS);
   toon('dkgkbereik', !!(level && level.gkKeuze)); toon('dkgkschade', !!(level && level.gkKeuze)); toon('dkgkstof', !!(level && level.gkKeuze));
   for (const id of ['dktkaan', 'dktkper', 'dktkpauze', 'dktkgratis', 'dktkscheid', 'dktktoon']) toon(id, ticketKeuzeNu());
   const broek = !!(level && level.broekKeuze);
@@ -61097,6 +61303,7 @@ function duoKeuzeStand(){
   for (const b of duoKeuzeEl.querySelectorAll('#dkmurchy button')) b.classList.toggle('on', b.dataset.w === String(duoKeuze.murcHy));
   for (const b of duoKeuzeEl.querySelectorAll('#dkstokcounter button')) b.classList.toggle('on', b.dataset.w === duoKeuze.stokCounter);
   for (const b of duoKeuzeEl.querySelectorAll('#dkonst button')) b.classList.toggle('on', b.dataset.w === duoKeuze.onst);
+  for (const b of duoKeuzeEl.querySelectorAll('#dkkovu button')) b.classList.toggle('on', b.dataset.w === duoKeuze.kovuNaast);
   for (const b of duoKeuzeEl.querySelectorAll('#dkwapen button')) b.classList.toggle('on', b.dataset.w === duoKeuze.wapen);
   for (const b of duoKeuzeEl.querySelectorAll('#dkgreep button')) b.classList.toggle('on', b.dataset.w === duoKeuze.greepZone);
   for (const b of duoKeuzeEl.querySelectorAll('#dkgloed button')) b.classList.toggle('on', b.dataset.w === duoKeuze.gloed);
@@ -62663,6 +62870,18 @@ SCENES.stad_diepnacht = Object.assign({}, SCENES.stad_nacht, {
   gaten: { kleur: '48,54,90', schaal: 0.25, fakkelR: 2.1, raamR: 0.8, raamA: 0.5,
            warm: '255,150,70', warmA: 0.16, warmR: 1.1 }
 });
+// Clear night (Ishmul, MPC_VERSIE): de nacht bij helder maanlicht, waar alles goed te zien is, ook de zwarte slang.
+// Een diepblauwe lucht met een volle maan hoog in beeld (maan: de zeeen op de schijf, zie MAAN), een koel zilverblauw
+// licht dat veel lichter is dan stad_nacht, en de verte een stap donkerder en blauwer zodat de straat, Amir en de
+// vijanden ervoor uitspringen. Warm tegen koel: de ramen in de verte gloeien (raamGloed, in stadRijHuis). De maan staat
+// hoog, maar de lichtrand op personages rekent met randZon, alsof hij laag staat (zie plichtBronnen), anders viel de rand weg
+SCENES.stad_maan = Object.assign({}, SCENES.stad_nacht, {
+  sky: ['#040a1e', '#0f2350', '#2c4a7e'], sun: [0.33, 0.74, 0.045, '#f4f7ff'], maan: true, randZon: 0.3,
+  mistColor: '58,76,118', land: '#34425f', dim: ['8,14,40', 0.16],
+  stadVerte: { nevel: [30, 42, 76], straat: 'rgb(40, 48, 72)', donker: 0.26 }, slag: { kleur: '6,10,34', alfa: 0.7 },
+  nacht: 0.8, raamGloed: true,
+  licht: { schaduwKleur: [118,136,192], lichtKleur: [214,226,255], gloedSterkte: 0.22, gloedStraal: 0.6, bodemDonker: 0.16 }
+});
 // de kelder (zie KZAAL): de diepe nacht, maar warm en bruin in plaats van blauw, met grotere gaten rond de fakkels
 SCENES.kelder = Object.assign({}, SCENES.stad_diepnacht, {
   gaten: { kleur: '100,78,62', schaal: 0.25, fakkelR: 3.2, raamR: 0.8, raamA: 0.5,
@@ -62728,7 +62947,31 @@ function drawZon(sc, horizonY, zx, zy, cx = ctx, ademVast){
   g.addColorStop(0, zonRgba(kern, 1)); g.addColorStop(0.6, zonRgba(mengKleur(kern, zc, 0.5), 1));
   g.addColorStop(0.97, zonRgba(rand, 1)); g.addColorStop(1, zonRgba(rand, 0));
   cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI * 2); cx.fill();   // zakt half achter de bergen
+  if (sc.maan) cx.drawImage(maanBeeld(r), -r, -r, r * 2, r * 2);                   // de maan: de zeeen erop (MAAN)
   cx.restore();
+}
+// de maan van een uitzicht met `maan` (Clear night): op de lichte schijf van drawZon de donkere zeeen en een rand die
+// iets donkerder wordt. Een keer gebakken per straal, dus elk beeld maar een drawImage. zeeen: [x, y, straal] in stralen
+const MAAN = { zeeen: [[-0.3, -0.2, 0.34], [0.2, -0.32, 0.24], [0.1, 0.16, 0.3], [-0.14, 0.42, 0.18], [0.42, 0.08, 0.16],
+                       [-0.5, 0.18, 0.14]], kleur: '96,106,140', diep: 0.24, rand: 0.2 };
+let maanBak = null;
+function maanBeeld(r){
+  const R = Math.max(2, Math.round(r));
+  if (maanBak && maanBak.R === R) return maanBak.c;
+  const c = document.createElement('canvas'); c.width = c.height = R * 2;
+  const x = c.getContext('2d');
+  x.beginPath(); x.arc(R, R, R * 0.97, 0, Math.PI * 2); x.clip();
+  for (const [zx, zy, zr] of MAAN.zeeen){
+    const g = x.createRadialGradient(R + zx * R, R + zy * R, 0, R + zx * R, R + zy * R, zr * R);
+    g.addColorStop(0, 'rgba(' + MAAN.kleur + ',' + MAAN.diep + ')'); g.addColorStop(0.7, 'rgba(' + MAAN.kleur + ',' + (MAAN.diep * 0.6) + ')');
+    g.addColorStop(1, 'rgba(' + MAAN.kleur + ',0)');
+    x.fillStyle = g; x.fillRect(0, 0, R * 2, R * 2);
+  }
+  const g = x.createRadialGradient(R, R, R * 0.55, R, R, R);
+  g.addColorStop(0, 'rgba(' + MAAN.kleur + ',0)'); g.addColorStop(1, 'rgba(' + MAAN.kleur + ',' + MAAN.rand + ')');
+  x.fillStyle = g; x.fillRect(0, 0, R * 2, R * 2);
+  maanBak = { R, c };
+  return c;
 }
 // Overdag ligt er lucht tussen jou en de verte: een waas in de kleur van de lucht, dik op de verre
 // bergen en dun waar de heuvels op de grond komen. Hij loopt van boven in, zodat er geen streep
@@ -64114,6 +64357,7 @@ function loop(now){
   if (atkFrame < 0){ atkCombo = false; comboX = false; fcSoort = null; comboSinds += dt; atkStok = null; }   // de derde slag: hoe lang geleden de vorige steek klaar was (een afgebroken duw is ook voorbij)
   gkUpdate(dt);                                  // de grondklap: de golf, het stof en wie er wankelt (GK)
   straalUpdate(dt);                                 // de zonnestraal: mediteren, ontketend en uitgeput (STRAAL)
+  kovuStap(dt);                                     // Kovu: omsingeld, de gloed, de flitsen (KOVU)
   bnStap(dt, scaleNow);                             // Feathers of the Bennu: de veren, de bol en de wind, en de bol houdt alles buiten (BN)
   zhStap(dt);                                       // Silver Pride: het hart, de uitbarsting en Tau (ZH)
   islotStap(dt);                                    // de spullen van Kivuli: wolk, slang, mieren, spiegels, klei (ISLOT)
@@ -65037,13 +65281,13 @@ function loop(now){
       if (attacking && atkMes) ctx.translate(mesLeun(Math.min(atkFrame, MES.steek.length - 1)) * scale, 0);   // de uitval
       schijnDoodZet(w, h, scale);                       // Feign Death: hij ligt op de grond
       sgDuikZet(w, h, groundY + lift - y);              // de sprintgreep: even voorover naar de speer (SPRINTGREEP)
-      const gloedW = woedeGloed(), gloedZ = straalGloed(), gloed = Math.max(gloedW, gloedZ), zonKl = gloedZ > gloedW;   // de zonnestraal (STRAAL): goud in plaats van oranje
+      const gloedW = woedeGloed(), gloedZ = straalGloed(), gloedK = kovuGloed(), gloed = Math.max(gloedW, gloedZ, gloedK), zonKl = gloedZ > gloedW, kovuKl = gloedK > 0 && gloedK >= Math.max(gloedW, gloedZ);   // de zonnestraal (STRAAL): goud in plaats van oranje; Kovu groen (KOVU)
       if (gloed > 0){                                   // de woede: een warme gloed die als een vlam om zijn rand likt
         const beeld = amirSteen > 0 ? fosforKopie(img, 'steen') : img === rigMkCv ? img : broekBeeld(vaanBlauw(img), img, undefined, null, mkSpeerNu());
-        ctx.shadowColor = (zonKl ? 'rgba(255,196,40,' : 'rgba(255,120,30,') + (0.9 * gloed).toFixed(3) + ')';   // eerst ruim en diep oranje
+        ctx.shadowColor = (kovuKl ? 'rgba(70,220,95,' : zonKl ? 'rgba(255,196,40,' : 'rgba(255,120,30,') + (0.9 * gloed).toFixed(3) + ')';   // eerst ruim en diep oranje
         ctx.shadowBlur = CHAR_H * scale * (0.07 + 0.04 * gloed) * DPR;          // shadowBlur rekent in canvaspixels
         ctx.drawImage(beeld, 0, 0, w, h);
-        ctx.shadowColor = (zonKl ? 'rgba(255,244,190,' : 'rgba(255,196,90,') + gloed.toFixed(3) + ')';           // dan een smal, lichter randje
+        ctx.shadowColor = (kovuKl ? 'rgba(200,255,185,' : zonKl ? 'rgba(255,244,190,' : 'rgba(255,196,90,') + gloed.toFixed(3) + ')';           // dan een smal, lichter randje
         ctx.shadowBlur = CHAR_H * scale * 0.022 * DPR;
       }
       const amirBeeld = amirSteen > 0 ? fosforKopie(img, 'steen') : img === rigMkCv ? img : broekBeeld(vaanBlauw(img), img, undefined, null, mkSpeerNu());   // door de fosforslang versteend; anders met de broekkleur (BROEK)
@@ -65079,6 +65323,7 @@ function loop(now){
         persLicht(amirVormBeeld(img), x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), playerX(), ph, CHAR_H * scale, groundY, scale, cx, trapAlfa);   // binnen: het licht van een raam valt op hem
       rolGlansTeken(pcx, groundY + lift, scale);        // het perfecte venster van de rol-worp: een korte ster
       straalAmirTeken(pcx, groundY + lift, scale);         // de zonnestraal: stofjes naar hem toe en de ring met de tijd (STRAAL)
+      kovuTeken(pcx, groundY, lift, scale, cx);         // Kovu: de ring bij het ontwaken en de groene flitsen (KOVU)
       dubbelGlansTeken(pcx, groundY + lift, scale);     // en dat van de tweede speer (DUBBEL)
       stadLuifelVoor(groundY, scale, cx);              // de strakke luifel: de voorrand van de kuil over Amirs voeten
       kzaalVoor(groundY, scale, cx);                   // de kelderzaal: de wang van de trap over Amirs voeten
@@ -65138,6 +65383,8 @@ function loop(now){
         ctx.restore();
       }
     };
+
+    drukteStap(cx, scale, realDt);  // hoe druk het is: wie krijgt licht en een silhouetschaduw (DRUKTE)
 
     // ---- the snakes -------------------------------------------------
     const sScale = (CHAR_H * scale * 0.62) / SNK_H;
@@ -65928,6 +66175,7 @@ function loop(now){
         // Schaduw: zijn eigen frame als silhouet op de grond (banSchaduw, zoals Amir en de baviaan).
         // Liggend als lijk een platte ellips over zijn lengte, en hoog in de lucht (van boven neerkomend)
         // een kleine vage ellips die de landing aanwijst; staand en tijdens een vault het silhouet.
+        const banSober = s.state === 'dood' || drukSober(s.x);   // een lijk, of druk of ver weg: geen licht en geen silhouet (DRUKTE)
         if (s.state === 'dood' && s.klaar){              // liggend raakt hij de grond over zijn lengte
           ctx.save(); ctx.fillStyle = '#1d140f'; ctx.globalAlpha = 0.24 * Math.max(0, s.alpha);
           if (s.dakRand){ ctx.beginPath(); ctx.rect(cx + (s.dakRand.l - world), 0, s.dakRand.r - s.dakRand.l, H * 4); ctx.clip(); }   // op een dak: niet de lucht in
@@ -65939,7 +66187,8 @@ function loop(now){
           ctx.beginPath(); ctx.ellipse(bodyX, voeten, BAN_LIJF.half * bS * 1.15 * dropK, BAN_LIJF.half * bS * 0.17 * dropK, 0, 0, Math.PI * 2);
           ctx.fill(); ctx.restore();
         } else if ((s.schA ?? 1) > 0.3){
-          banSchaduw(s, bodyX, voeten, scale, bS);       // staand: zijn eigen silhouet (als schaduw, RAZ.schaduw, niet)
+          if (banSober) drukEllips(bodyX, voeten, BAN_LIJF.half * bS * 1.15, Math.max(0, s.alpha) * (s.vFade != null ? s.vFade : 1));   // sober: de platte ellips (DRUKTE)
+          else banSchaduw(s, bodyX, voeten, scale, bS);  // staand: zijn eigen silhouet (als schaduw, RAZ.schaduw, niet)
         }
 
         ctx.save();
@@ -65962,7 +66211,7 @@ function loop(now){
           ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img,
                         -geo.anker * gs, -grondRij * gs, geo.w * gs, geo.h * gs);
         ctx.restore();
-        if (img && imgReady(img)){                       // het licht op hem (zie "licht op personages")
+        if (img && imgReady(img) && !banSober){          // het licht op hem (zie "licht op personages"); niet sober (DRUKTE)
           const lx = -geo.anker * gs, fw = geo.w * gs;
           persLicht(img, face === 1 ? bodyX - (lx + fw) : bodyX + lx, voeten - vaultLift - dropLift - grondRij * gs, fw, geo.h * gs,
                     face === 1, s.x, s.base || 0, BAN.fig * bS, groundY, scale, cx,
@@ -66079,7 +66328,7 @@ function loop(now){
           }
         }
         ctx.restore();
-        if (!s.exe) for (const l of schbLagenLijst(s) || []){   // het licht op hem, laag voor laag (zie "licht op personages")
+        if (!s.exe && s.state !== 'weg' && !drukSober(s.x)) for (const l of schbLagenLijst(s) || []){   // het licht op hem, laag voor laag (zie "licht op personages"); niet sober (DRUKTE)
           const li = schbBank.lagen && schbBank.lagen[l.src];
           if (!li || !imgReady(li)) continue;
           const lx = l.dx * gs, lw = l.w * gs;
@@ -66664,6 +66913,124 @@ function amirRenGeluid(){
   if (!aan && amirRenVol < 0.01 && !amirRenSnd.paused){ amirRenSnd.pause(); amirRenVol = 0; }
 }
 
+// ---- drukte: veel vijanden tegelijk zonder haperen ----
+// Gemeten (tools/drukte_meet.js): de logica van veertig bandieten kost minder dan een milliseconde, het tekenen niet.
+// Per vijand gaan er tekenstappen naar zijn silhouetschaduw (drawAmirSchaduw, fakkelSchaduw: een omgevingsschaduw en
+// een zonneschaduw, gebakken en met filters) en naar het licht op hem (persLicht, per bron een laag met 'lighter').
+// Is het druk (DRUKTE.vanaf levende vijanden in beeld, alle soorten, eindbazen tellen mee), of staat een vijand verder
+// dan DRUKTE.ver van de dichtstbijzijnde levende Amir, dan krijgt hij die twee niet: geen licht, en een platte ellips
+// onder zijn voeten in de kleur van de lijkschaduw (drukEllips). Amir, de andere Amir in Co-op en de eindbazen houden
+// altijd alles. Elke speler beslist zelf, op wat hij in beeld heeft (host, gast, Duel). Lijken krijgen nooit licht of
+// een silhouet (alleen de ellips). Knop in de sandbox (Beeld, Crowd) en in Settings (Crowd), bewaard in localStorage.
+const DRUKTE = {
+  vanaf: 12,          // zoveel levende vijanden in beeld of meer: druk
+  naloop: 2,          // rustig pas weer onder vanaf - naloop ...
+  naloopT: 1,         // ... en dan nog zoveel seconden, zodat het niet flakkert rond de grens
+  ver: 4,             // verder dan zoveel Amir (hoogtes) van de dichtstbijzijnde levende Amir: altijd sober
+  marge: 200,         // in beeld: tot zoveel schermpixels buiten de rand telt nog mee
+  kleur: '#1d140f',   // de schaduw van een lijk (de bandiet, de schildbandiet)
+  alfa: 0.24,
+  sleutel: 'amir.drukte',
+  modi: ['auto', 'altijd', 'uit']
+};
+let drukteModus = 'auto';
+try { const v = localStorage.getItem(DRUKTE.sleutel); if (DRUKTE.modi.includes(v)) drukteModus = v; } catch (e) {}
+let drukNu = false, drukUitT = 0, drukTel = 0, drukSoberTel = 0, drukLijkTel = 0, drukVerPx = 0;
+const drukAmirs = [];
+function drukteZet(m){
+  if (!DRUKTE.modi.includes(m)) return;
+  drukteModus = m;
+  try { localStorage.setItem(DRUKTE.sleutel, m); } catch (e) {}
+  drukteKnoppen();
+}
+function drukteKnoppen(){
+  for (const b of document.querySelectorAll('[data-drukte]')) b.classList.toggle('on', b.dataset.drukte === drukteModus);
+}
+// de vijandlijsten, alle soorten (zoals meterVijanden, plus de rest), en de eindbazen los
+function drukLijsten(){ return [snakes, scorps, panthers, hyenas, kooimannen, kruisbogen, bandieten, zweepmannen, schildmannen, fosforSlangen, goudapen, reinieren]; }
+function drukLeeft(o){ return !!o && mpcLeeft(o) && !o.dood; }
+// in beeld: zijn wereld-x op het scherm, met de transformatie van de wereld (cx, de zoom)
+function drukInBeeld(wx, cx, T){ const sx = T.a * (cx + (wx - world)) + T.e; return sx > -DRUKTE.marge && sx < cv.width + DRUKTE.marge; }
+// elk beeld, voor de vijanden getekend worden: tellen en beslissen
+function drukteStap(cx, scale, dt){
+  drukSoberTel = 0; drukTel = 0; drukLijkTel = 0;
+  drukVerPx = DRUKTE.ver * CHAR_H * scale;
+  drukAmirs.length = 0;
+  if (!dead) drukAmirs.push(playerX());
+  if (typeof pvp !== 'undefined' && pvp && pvp.anders)
+    for (const p in pvp.anders){ const g = pvpAnderNu(p); if (g && g.x != null && !g.d) drukAmirs.push(g.x); }
+  if (!drukAmirs.length) drukAmirs.push(playerX());
+  const T = ctx.getTransform();
+  if (!mpcGast() && !paused) lijkPlafondStap(cx, T);   // te veel lijken in beeld: het oudste weg (de gast volgt de host)
+  if (drukteModus === 'uit'){ drukNu = false; return; }
+  for (const l of drukLijsten()) for (const o of l){
+    if (!o || o.x == null || !drukInBeeld(o.x, cx, T)) continue;
+    if (drukLeeft(o)) drukTel++; else drukLijkTel++;
+  }
+  for (const b of [level && level.baviaan, brutus, murg]) if (b && b.x != null && drukLeeft(b) && drukInBeeld(b.x, cx, T)) drukTel++;
+  if (drukTel >= DRUKTE.vanaf){ drukNu = true; drukUitT = DRUKTE.naloopT; }
+  else if (drukNu && drukTel < DRUKTE.vanaf - DRUKTE.naloop){ drukUitT -= dt; if (drukUitT <= 0) drukNu = false; }
+  else if (drukNu) drukUitT = DRUKTE.naloopT;
+}
+// teken deze vijand (op wereld-x wx) sober: geen licht en geen silhouetschaduw. Niet voor Amir en niet voor een eindbaas
+function drukSober(wx){
+  let sober;
+  if (drukteModus === 'uit') sober = false;
+  else if (drukteModus === 'altijd' || drukNu) sober = true;
+  else { let d = Infinity; for (const ax of drukAmirs) d = Math.min(d, Math.abs(wx - ax)); sober = d > drukVerPx; }
+  if (sober) drukSoberTel++;
+  return sober;
+}
+// ---- het lijkenplafond: nooit meer dan LIJK_PLAFOND.max lijken in beeld ----
+// Ligt er meer, dan gaat het oudste weg met een wolkje stof, zoals in Co-op (mpcLijkWolk); een bandiet vervaagt zoals
+// na de lage zwaai (veeg). Alle soorten uit MPC_LIJSTEN. Een lijk met een functie telt niet mee en gaat nooit vanzelf
+// weg (lijkHeeftFunctie). In Co-op beslist de host, de gast volgt zijn lijst (net als bij MPC.lijkWeg).
+const LIJK_PLAFOND = { max: 8 };
+let lijkKlok = 0;                                   // telt de beelden: wanneer een lijk voor het eerst als lijk gezien is
+function lijkHeeftFunctie(o){
+  if (o.veeg) return true;                          // al aan het wegvegen: dat rondt zichzelf af
+  if (o.vrij === true) return true;                 // stilgezet in de sandbox
+  if (o === exeVries || (sneakRegie && sneakRegie.s === o) || o === kooiVriesS) return true;
+  if (o.state === 'exe' || o.exe){                  // de schildbandiet: pas als de executie voorbij is en de speer los ligt
+    const e = o.exe;
+    if (!e || !((e.bew === 'lijk' && e.amirLos) || (e.bew === 'val' && (e.laag || e.speerWeg)))) return true;
+  }
+  if (o.speer === true) return true;                // de kruisboog met de speer in zijn borst (E haalt hem eruit)
+  if (o.speerIn || o.valDood) return true;          // het goudaapje met de speer erin (E), of nog vallend
+  if (o.snk && !o.snk.klaar) return true;           // de sluipdood loopt nog
+  if (o.state === 'dood' && o.klaar === false) return true;   // nog aan het neervallen
+  if (o.gjVal || o.kooiVal || o.bloedWacht || o.bloedFase === 'spuit') return true;   // een val of het bloed loopt nog
+  return false;
+}
+function lijkWeg(q, o){
+  if (q.k === 'bandieten'){ o.veeg = true; o.lig = 0; puffWorld(o.x, 7, 0, 1.0, o.base || 0); return; }   // vervagen zoals na de lage zwaai
+  mpcLijkWolk(o);
+  mpcZet(q, q.l().filter(x => x !== o));
+  if (q.k === 'schildmannen' && level && level.herhaal) exeHerhaalNodig = true;   // Test 50: de volgende komt (exeHerhaalStap)
+}
+function lijkPlafondStap(cx, T){
+  lijkKlok++;
+  const lijken = [];
+  for (const q of MPC_LIJSTEN){
+    if (q.los) continue;
+    for (const o of q.l()){
+      if (!o || mpcLeeft(o)) continue;
+      if (o.lijkSinds == null) o.lijkSinds = lijkKlok;
+      if (o.x == null || lijkHeeftFunctie(o) || !drukInBeeld(o.x, cx, T)) continue;
+      lijken.push({ q, o });
+    }
+  }
+  if (lijken.length <= LIJK_PLAFOND.max) return;
+  lijken.sort((a, b) => a.o.lijkSinds - b.o.lijkSinds);
+  for (let i = 0; i < lijken.length - LIJK_PLAFOND.max; i++) lijkWeg(lijken[i].q, lijken[i].o);
+}
+// de platte schaduw onder zijn voeten: half de halve breedte van zijn lijf, alfa zijn doorzichtigheid
+function drukEllips(x, y, half, alfa = 1, plat = 0.17){
+  if (alfa <= 0.01) return;
+  ctx.save(); ctx.fillStyle = DRUKTE.kleur; ctx.globalAlpha *= DRUKTE.alfa * alfa;
+  ctx.beginPath(); ctx.ellipse(x, y, half, half * plat, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+
 // ---- prestatiemeter: F9 laat zien hoe vlot het spel loopt ----
 // Een vakje linksboven (gewone HTML, dus het kost het tekenen zelf niets): beelden per seconde, hoe lang een beeld
 // duurt en hoeveel daarvan ons eigen JavaScript is (de rest is de browser en de grafische kaart), het aantal levende
@@ -66710,6 +67077,7 @@ function meterStap(now, jsMs){
     'our JS    ' + (S.js / Math.max(1, S.n)).toFixed(1) + ' ms, worst ' + S.jsMax.toFixed(0) + ' ms\n' +
     'hitches   ' + S.traag + ' (>' + METER.traag + ' ms)\n' +
     'enemies   ' + vij + '\n' +
+    'crowd     ' + (drukteModus === 'uit' ? 'off' : (drukNu ? 'ON' : 'calm') + ', ' + drukTel + ' in view, ' + drukSoberTel + ' plain, ' + drukLijkTel + ' dead' + (drukteModus === 'altijd' ? ' (always)' : '')) + '\n' +
     'bakes/s   ' + S.bak + '\n' +
     'dust      ' + wdust.length + mem + '\n' +
     (meterLaag.fps < Infinity ? 'low       ' + meterLaag.fps.toFixed(0) + ' fps at ' + meterLaag.vij + ' enemies' : 'low       -');
@@ -68131,6 +68499,8 @@ function readLevel(txt){
            grondklap: !!o.grondklap,                    // de grondklap met de stokken (GK, Test 76)
            gkKeuze: !!o.gkKeuze,                        // aan het begin en na R het bereik en de schade van de grondklap (Test 76)
            onstKeuze: !!o.onstKeuze,                    // aan het begin en na R: levens of onsterfelijk (de stoklevels)
+           kovu: !!o.kovu,                              // Kovu naast een andere stok, met de keuze aan het begin (KOVU, Test 104)
+           levens: Number(o.levens) > 0 ? Math.round(Number(o.levens)) : null,   // zoveel levens bij de start (levensStart)
            tickets: o.tickets === false ? false : o.tickets && typeof o.tickets === 'object' ? Object.assign({}, o.tickets) : o.tickets ? true : undefined,   // het aanvalsticket (zie TICKET); zonder veld TICKET.standaard
            ticketKeuze: !!o.ticketKeuze,                // aan het begin en na R de instellingen van het aanvalsticket (Test 96)
            zonnestralen: (o.zonnestralen || []).map(q => ({ x: Number(q.x), h: Number(q.h) || 0 })),   // de zonnestralen: mediteren met de stokken (STRAAL, Test 77)
@@ -69589,6 +69959,7 @@ const SUBS = {
   'Test 73: Trousers': 'Pick a colour for your trousers and fight three different enemies',
   'Test 92: Lion pelts': 'Pick one of six Bhubesi outfits (trousers and lion pelt), then fight',
   'Test 98: Snake heads': 'The side hook takes a snake\'s head off, toward the camera',
+  'Test 104: Kovu': 'Surrounded, the old scar wakes up',
   'Test 74: Sticks': 'Two sticks instead of the spear: strike, block and counter three elite bandits',
   'Test 75: New run': 'The new sprint: lean forward, long strides, then into a fight',
   'Test 78: Small steps': 'Low steps you walk up and down, and so do the bandits',
@@ -71877,7 +72248,8 @@ mkMuziekEl.addEventListener('change', () => { MK.muziek = mkMuziekEl.value; mkBe
 // het uitzicht: een sleutel uit SCENES voor lvl.lagen. '' is vanzelf (zie mkUitzichtVan), 'basis' de gewone savanne in de avond
 const MK_UITZICHT = [ ['', 'Vanzelf'], ['basis', 'Savanne, avond'], ['ochtend', 'Savanne, ochtend'], ['middag', 'Savanne, middag'],
                       ['dark_hart', 'Nacht'], ['stad_ochtend', 'Stad, ochtendgloren'], ['stad_dag', 'Stad overdag'],
-                      ['stad_middag', 'Stad, namiddag'], ['stad_avond', 'Stad, avond'], ['stad_nacht', 'Stad, nacht'] ];
+                      ['stad_middag', 'Stad, namiddag'], ['stad_avond', 'Stad, avond'], ['stad_nacht', 'Stad, nacht'],
+                      ['stad_maan', 'Stad, heldere nacht'] ];
 const mkUitzichtEl = document.getElementById('mkuitzicht');
 for (const [id, naam] of MK_UITZICHT){ const o = document.createElement('option'); o.value = id; o.textContent = naam; mkUitzichtEl.appendChild(o); }
 mkUitzichtEl.value = MK.uitzicht;
@@ -77901,6 +78273,12 @@ document.getElementById('sbardhibloom').onclick = e => {
   e.target.textContent = "Ardhi's Bloom: " + (sbArdhiBloom ? 'aan' : 'uit');
   flashHint(sbArdhiBloom ? "Ardhi's Bloom: steek 2 op 25, worp 2 op 10, en de aderen op de speer" : "Ardhi's Bloom uit: weer 1 op 25 en 1 op 10"); cv.focus();
 };
+// ---- Kovu: aan en uit (zie "Kovu, War Veteran's Scar"), naast de gewone stok; alleen met de stokken ----
+document.getElementById('sbkovu').onclick = e => {
+  sbKovu = !sbKovu; if (sbKovu){ kovuLaad(); stokSkinLaad('kovu1'); } else kovuReset();
+  e.target.textContent = 'Kovu: ' + (sbKovu ? 'aan' : 'uit');
+  flashHint(sbKovu ? 'Kovu naast de gewone stok (zet de stokken aan): omsingeld door 3 vijanden ontwaakt hij, vijanden trager, minder schade, 1 op 4 een groene treffer' : 'Weer de gewone stokken'); cv.focus();
+};
 // ---- de Shield Piercer: aan en uit (zie "de Shield Piercer") ----
 document.getElementById('sbpiercer').onclick = e => {
   sbPiercer = !sbPiercer; spStap();
@@ -78133,8 +78511,8 @@ sandboxEl.querySelectorAll('button[data-muziek]').forEach(b => b.onclick = () =>
   sbMuziekToon(); zetMuziek(); tryPlay(); cv.focus();
 });
 // tijd van de dag: een uitzicht uit SCENES, alleen voor de sandbox (sceneCfg en lichtNu lezen sbLagen)
-// In de stad kiest dezelfde knop het stad-uitzicht (data-stad): gloren, dag, namiddag, avond of nacht. Gloren (data-alleenstad)
-// staat alleen in de stad: buiten de stad is het dezelfde ochtend als de knop ernaast.
+// In de stad kiest dezelfde knop het stad-uitzicht (data-stad): gloren, dag, namiddag, avond of nacht. Gloren en Heldere
+// nacht (data-alleenstad, Clear night) staan alleen in de stad: buiten de stad is het dezelfde ochtend of nacht als de knop ernaast.
 function sbLagenToon(){
   const st = stadAan();
   sandboxEl.querySelectorAll('button[data-lagen]').forEach(b => {
@@ -80947,7 +81325,7 @@ const MP_ISHMUL_LEVEL = (() => {
   const lv = {
     name: 'Co-op: Ishmul',
     klif: 'rustig',                   // proef: de rustig geschilderde rotswand (CLIFF_RUSTIG)
-    tint: 'wit',                      // wit zand (zie "de tint van een level"); altijd overdag, met de blauwe lucht (versies in MPC_KAARTEN)
+    tint: 'wit',                      // wit zand (zie "de tint van een level"); overdag of Clear night (versies in MPC_KAARTEN)
     start: -120,                      // de rand rekent vanaf hier (rechts van het plein); waar iedereen begint staat in MPC_KAARTEN
     lagen: 'stad_dag',
     view: 0.8, hpBalk: true, zicht: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true,
@@ -81010,16 +81388,18 @@ const MP_ISHMUL_LEVEL = (() => {
 })();
 // ---- Co-op: drie versies van de map ----
 // De map is de avond (zoals hij was), de nacht met fakkels, of de diepe nacht waar alleen de fakkels en de ramen
-// licht geven (stad_diepnacht, donkerGatenNa). De host kiest bij de start een willekeurige en om de `elke` rondes
+// licht geven (stad_diepnacht, donkerGatenNa). Ishmul heeft overdag en Clear night, de heldere maannacht (stad_maan,
+// alleen daar: MPC_VERSIE.alleen). De host kiest bij de start een willekeurige en om de `elke` rondes
 // een andere, en stuurt hem met 'cv' (en in elke 'cs') naar de gasten. De fakkels hangen aan de muren van de drie
 // huizen: per gevel [deel van de muur, van links naar rechts; hoogte van de voet in Amir], naast de deuren, op de
 // galerij naast de ramen en bij het balkon van het middenhuis, niet in de stegen
 const MPC_VERSIE = {
-  soorten: ['dag', 'avond', 'nacht', 'donker'],
-  lagen: { dag: 'stad_dag', avond: 'stad_avond', nacht: 'stad_nacht', donker: 'stad_diepnacht' },
-  namen: { dag: 'Day (sun)', avond: 'Evening', nacht: 'Night with torches', donker: 'Deep night' },   // in de lobby
+  soorten: ['dag', 'avond', 'nacht', 'donker', 'maan'],
+  lagen: { dag: 'stad_dag', avond: 'stad_avond', nacht: 'stad_nacht', donker: 'stad_diepnacht', maan: 'stad_maan' },
+  namen: { dag: 'Day (sun)', avond: 'Evening', nacht: 'Night with torches', donker: 'Deep night', maan: 'Clear night (Ishmul)' },   // in de lobby
+  alleen: { maan: ['ishmul'] },                       // deze versies alleen op deze maps (Clear night is gemaakt voor het witte zand)
   fakkel: ['nacht', 'donker'],                        // alleen in deze versies branden de fakkels aan de muren
-  standaard: { dag: true, avond: true, nacht: true, donker: false },   // de diepe nacht is zwaar, dus standaard uit
+  standaard: { dag: true, avond: true, nacht: true, donker: false, maan: true },   // de diepe nacht is zwaar, dus standaard uit
   elke: 3,
   fakkels: [ [[0.08, 0.55], [0.83, 2.05]],                                  // 0: rechts, laag
              [[0.06, 0.55], [0.94, 0.55], [0.18, 3.35], [0.87, 3.35]],      // 1: het hoge middenhuis
@@ -81035,9 +81415,10 @@ function mpcVersieKies(behalve){
 }
 function mpcVersiesAan(){
   const L = (pvp && pvp.inst && pvp.inst.coop && pvp.inst.coop.licht) || MPC_VERSIE.standaard;
-  const K = mpcKaart();
-  if (K.versies) return K.versies.slice();                 // een map met vaste versies (Ishmul: alleen overdag)
-  return MPC_VERSIE.soorten.filter(v => L[v]);
+  const K = mpcKaart(), id = (pvp && pvp.regels && pvp.regels.kaart) || 'dye';
+  // een map met vaste versies (Ishmul: overdag en Clear night): daarvan wat er in de lobby aan staat, of anders de eerste
+  if (K.versies){ const l = K.versies.filter(v => L[v] !== false); return l.length ? l : K.versies.slice(0, 1); }
+  return MPC_VERSIE.soorten.filter(v => L[v] && (!MPC_VERSIE.alleen[v] || MPC_VERSIE.alleen[v].includes(id)));
 }
 function mpcVersieZet(v){
   if (!MPC_VERSIE.lagen[v] || !level) return;
@@ -81102,7 +81483,7 @@ const MPC_KAARTEN = {
                        [[0.06, 0.55], [0.94, 0.55], [0.18, 3.35]] ],
             // geen fakkels in de rots: die kwamen hier in de lucht uit
             rots: [], dierKant: -1, mensKant: 1, mensKans: 0.35,
-            versies: ['dag'] }                 // alleen overdag: wit zand bij nacht werd grauw
+            versies: ['dag', 'maan'] }         // overdag en Clear night: wit zand bij de gewone nacht werd grauw
 };
 function mpcKaart(){
   if (typeof pvp === 'undefined' || !pvp || (pvp.coop && pvp.coop.ep)) return MPC_KAARTEN.dye;
@@ -83901,6 +84282,9 @@ for (const b of bmodeBtns) b.onclick = () => {
   if (straks !== BEELD) location.reload();
 };
 showBeeld();
+// --- drukte: de knoppen in Settings en in de sandbox (DRUKTE) -------------
+for (const b of document.querySelectorAll('[data-drukte]')) b.onclick = () => { drukteZet(b.dataset.drukte); if (sandbox) cv.focus(); };
+drukteKnoppen();
 
 pauseBtn.onclick = () => { if (won) return; if (winkelUIAan){ winkelUIDicht(); return; } if (paused) resumeGame(); else pauseGame(); };
 document.getElementById('dvagain').onclick = () => { opnieuw(); };

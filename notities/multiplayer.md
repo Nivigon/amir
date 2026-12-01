@@ -419,7 +419,13 @@ terug in hetzelfde potje en speelt hij verder. Alles staat in de sectie "multipl
 Testen: `node tools/mptest.js --terug --spelers 2` (de gast ververst echt zijn pagina, eerst terwijl de host de oude lijn
 nog heeft, met zijn speer in de grond en een tweede los verderop, dan nadat de host hem kwijt was; daarna een verkeerd token en Escape).
 
-### De versies van de map (dag, avond, nacht, diepe nacht)
+### De versies van de map (dag, avond, nacht, diepe nacht, Clear night)
+
+Ishmul heeft er twee (`MPC_KAARTEN.ishmul.versies`): de **dag** en **Clear night** (`maan`, `stad_maan`), de heldere maannacht
+(zie "de stad bij nacht" in `notities/stad.md`). De gewone nacht werd op het witte zand grauw, daarom alleen deze. Clear night
+staat in de lobby als **Clear night (Ishmul)**, standaard aan, en hoort alleen bij Ishmul (`MPC_VERSIE.alleen`): op The Dye
+Yard doet hij niet mee, ook niet als hij aangevinkt staat. Van de vaste versies van een map telt wat er aan staat; staat geen
+van beide aan, dan de eerste (de dag). Clear night heeft geen fakkels aan de muren (niet in `MPC_VERSIE.fakkel`).
 
 The Dye Yard heeft in Co-op vier versies (`MPC_VERSIE`): de **dag** (`stad_dag`, blauwe lucht en zon, geen fakkels), de **avond** zoals hij altijd was (`stad_avond`, geen fakkels),
 de **nacht** (`stad_nacht`) met acht fakkels, en de **diepe nacht** (`stad_diepnacht`) met dezelfde fakkels, waar het

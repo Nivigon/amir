@@ -456,3 +456,25 @@ outfits, het voorbeeld is het staande stokframe. Sinds 23-11-2026 ook in Co-op, 
 `MP_VACHT`), met de maskers vooraf gebakken in `karakters/amir_vacht/` (`tools/vacht_bak.js`, `VACHT_BAK`): zie "De outfits
 van de stoktribe in Co-op en Survival" in `notities/multiplayer.md`. Een wijziging aan `vachtMasker`, `BROEK` of `VACHT`
 vraagt dus opnieuw bakken.
+
+## Kovu, War Veteran's Scar (01-12-2026)
+
+De drop van Reinier (het ontwerp, de drop en de breek-animatie staan in het project: `claude/reinier_drop_bijl.md`). Je
+draagt een Kovu naast je andere stok: wat die stok doet blijft (`stokHoutNu` geeft zijn nummer, `KOVU.naast`), Kovu komt
+erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
+- Omsingeld: `KOVU.vanaf` (3) levende vijanden binnen `KOVU.bereik` (2,5) Amir aan elke kant, op zijn hoogte (`kovuTel`).
+  Dan ontwaakt hij (`kovuWakker`, `KOVU.na` s naloop tegen geflakker): de doffe klap `sounds/bijl_grond.mp3` (geen freeze,
+  lastig in Co-op), een groene ring aan zijn voeten en de groene gloed (in het gloedblok van de woede, `kovuGloed`) die
+  met `KOVU.af` per seconde wegebt.
+- Vijanden in die cirkel `KOVU.traag` (15%) trager: hun hele update krijgt een kleinere dt (`kovuTraagK`, nu bandieten
+  en schildbandieten). Hun projectielen niet.
+- Hij krijgt `KOVU.taai` (80%) van de schade (`hurtPlayer`).
+- 1 op 4 treffers (knikkerzak `kovuZak`, `KOVU.zak`) is een speciale treffer: `KOVU.extra` (1,5) keer de stokschade, een
+  groene flits op de vijand (`kovuTeken`, `kovuFlitsen`) en `sounds/bijl_raak.mp3`. Nu alleen op bandieten (`stokSchade`).
+- Het beeld: een gemengd paar, Kovu in de voorste vuist (`stok_variant.py --alleen voor` volgt de vuist over de frames,
+  want de volgorde in `stokhoeken.json` ligt niet vast) en de andere stok in de andere (`tools/stok_kovu_mix.py`). De kop
+  is op verzoek gespiegeld (blad en slagtand aan de andere kant dan op de Grok-plaat). Er is nog geen idle op de
+  schouders met Kovu: met Kovu blijft hij in `staan`.
+- Test 104 (reeks Sticks): kies de stok naast Kovu, zes levens (`levens`), een bandietgolf om en om links en rechts.
+  Sandboxknop Kovu (naast de gewone stok). Proefrit: `node tools/kovu_test.js [map]`.
+
