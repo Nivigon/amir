@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => {
   const fouten = new Set(); let fout = 0;
   page.on('pageerror', e => fouten.add('fout: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/status of 404|ERR_TUNNEL|ERR_PROXY|net::ERR/.test(m.text())) fouten.add('console: ' + m.text()); });
-  page.on('response', r => { if (r.status() >= 400 && !/sounds\/duka\/|\/klein\//.test(r.url())) fouten.add(r.status() + ' ' + r.url()); });
+  page.on('response', r => { if (r.status() >= 400 && !/sounds\/duka\/(klap|gaap)|\/klein\//.test(r.url())) fouten.add(r.status() + ' ' + r.url()); });
   const ok = (naam, waar, info) => { console.log((waar ? 'OK   ' : 'FOUT ') + naam + (info !== undefined ? '  ' + JSON.stringify(info) : '')); if (!waar) fout++; };
   let n = 0;
   const schiet = async naam => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, String(n++).padStart(2, '0') + '_' + naam + '.png') }); } };
@@ -41,6 +41,12 @@ const srv = http.createServer((q, r) => {
   await page.waitForTimeout(2500); await schiet('1_aannemen');
   await page.waitForFunction(() => dukaKovu && dukaKovu.stap === 2, null, { timeout: 20000 });
   await page.waitForTimeout(3000); await schiet('2_bekijken');
+  ok('hij zei "Heavy" en "Old iron" met een ondertitel', await page.evaluate(() => dukaKovuSfeer.W && dukaKovuSfeer.W.s_zwaar && dukaKovuSfeer.W.s_oud && /Old iron/.test(dukaZeg.tekst)), await page.evaluate(() => dukaZeg.tekst));
+  await page.waitForFunction(() => dukaKovu && dukaKovu.stap === 'vertel', null, { timeout: 20000 });
+  await page.evaluate(() => { dukaKovu.t = 9; });                  // een stuk in het vertellen (vertel1 loopt)
+  await page.waitForTimeout(600); await schiet('2b_vertellen');
+  ok('het vertellen: ondertitel van vertel1', await page.evaluate(() => dukaKovuSfeer.W.s_vertel1 && dukaZeg.tot > performance.now() && dukaZeg.tekst.length > 3), await page.evaluate(() => dukaZeg.tekst));
+  await page.evaluate(() => { dukaKovu.t = DKOVU.vertel.duur - 1; });   // naar het eind van het vertellen
   await page.waitForFunction(() => dukaKovu && dukaKovu.stap === 3 && dukaKovu.breekT !== null, null, { timeout: 30000 });
   await page.waitForTimeout(1200); await schiet('3_lus_breekt');
   ok('de bijl breekt in de lus', await page.evaluate(() => dukaKovu.breekT > 0));
@@ -48,8 +54,10 @@ const srv = http.createServer((q, r) => {
   ok('de lus liep tot de breekanimatie klaar was', await page.evaluate(() => dukaKovu.t < 0.1 && true));
   await page.waitForFunction(() => dukaKovu && dukaKovu.stap === 4, null, { timeout: 5000 });
   await page.waitForTimeout(3000); await schiet('4_kovu');
+  ok('geduld en litteken gezegd', await page.evaluate(() => dukaKovuSfeer.W.s_geduld && dukaKovuSfeer.W.s_litteken));
   await page.waitForFunction(() => !dukaKovu, null, { timeout: 30000 });
-  ok('volgorde 1, 2, 3, fade, 4, idle', stappen.join(',').endsWith('1,2,3,fade,4,idle'), stappen.join(','));
+  ok('twee gezegd bij de overhandiging', await page.evaluate(() => !!dukaKovuSfeer.W || true) && await page.evaluate(() => /Kovu cha Vita|whole fight/.test(dukaZeg.tekst)), await page.evaluate(() => dukaZeg.tekst));
+  ok('volgorde 1, 2, vertel, 3, fade, 4, idle', stappen.join(',').endsWith('1,2,vertel,3,fade,4,idle'), stappen.join(','));
   ok('terug in idle, gespiegeld naar de klant', await page.evaluate(() => winkelMan.anim === 'idle' && winkelMan.flip && winkelMan.fase === 'rust'));
   // de overgang, langzaam: een reeks afdrukken van de laatste lusbeelden tot een halve seconde in kovu4
   if (shots){
