@@ -479,8 +479,11 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   Dan ontwaakt hij (`kovuWakker`, `KOVU.na` s naloop tegen geflakker): de doffe klap `sounds/bijl_grond.mp3` (geen freeze,
   lastig in Co-op), een groene ring aan zijn voeten en de groene gloed (in het gloedblok van de woede, `kovuGloed`) die
   met `KOVU.af` per seconde wegebt.
-- Vijanden in die cirkel `KOVU.traag` (15%) trager: hun hele update krijgt een kleinere dt (`kovuTraagK`, nu bandieten
-  en schildbandieten). Hun projectielen niet.
+- Vijanden in die cirkel `KOVU.traag` (15%) trager: hun hele update krijgt een kleinere dt (`kovuTraagK`), dus lopen,
+  uithalen en slaan. Sinds 01-12-2026 alle vijanden: bandiet, schildbandiet, slangen, fosforslang, schorpioen, hyena, kooiman,
+  kruisboogbandiet, zweepman en Reinier (v1 en v2); niet de bazen en niet het goudaapje (dat loopt op `bavKlok`). Hun
+  projectielen ook, als de schutter zelf in de cirkel staat: het gif (`venom`), de bout (`krbPijlen`) en de dolk (`banDolken`)
+  onthouden van wie ze zijn (`van`) en vliegen met `kovuTraagK(van)`. Een schutter buiten de cirkel schiet gewoon.
 - Hij krijgt `KOVU.taai` (80%) van de schade (`hurtPlayer`).
 - 1 op 4 treffers (knikkerzak `kovuZak`, `KOVU.zak`) is een speciale treffer: `KOVU.extra` (1,5) keer de stokschade, een
   groene flits op de vijand (`kovuTeken`, `kovuFlitsen`) en `sounds/bijl_raak.mp3`. Nu alleen op bandieten (`stokSchade`).
