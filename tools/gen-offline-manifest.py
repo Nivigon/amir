@@ -49,7 +49,7 @@ def is_source_material(rel: str) -> bool:
         return True
     # bron-mappen bewaren aangeleverde frames waar een script de speelversie van maakt
     # (tools/baviaan_run_fix.py); het spel laadt alleen die speelversie
-    if '/bron/' in rel:
+    if '/bron/' in rel or '_bron/' in rel:   # ook karakters/duka/kovu_bron/ (de clips van Duka en Kovu)
         return True
     if '_magenta' in name or '_preview' in name:
         return True

@@ -2744,6 +2744,9 @@
         <button id="sbwinkelkamer">Winkel</button>
         <button id="sbwinkelgeheim" title="De winkel met het geheim: de marktman draait zich af en toe om; spring dan over de toonbank, en achter het doek staat een kist met goud">Geheime winkel</button>
         <button id="sbkamer">Kamer ingericht</button>
+        <button id="sbdkovu" title="A shop where Duka takes Veteran's Axe, looks it over, breaks it on the counter, reworks it into Kovu and hands it back, again and again">Duka: Kovu</button>
+        <button id="sbdkovu34" title="Only the end of his work loop, the crossfade into the hand-over and the hand-over itself, again and again">Kovu: 3 to 4</button>
+        <button id="sbdkovutraag" title="Duka and Kovu at 30 percent speed (click again for normal speed)">Kovu slow</button>
         <button id="sbstadban">Bandiet op de galerij</button>
         <button id="sbstadzwm" title="Een zweepman op de eerste galerij: raak hem bij de rand en zijn bloed druppelt van de plankrand naar de straat (zie BLOED_RAND)">Zweepman op de galerij</button>
         <button id="sbstadschb" title="Een schildbandiet op de eerste galerij: een executie daar laat het bloed van de plankrand druppelen (met Executie: altijd zie je het elke keer)">Schildman op de galerij</button>
@@ -39669,6 +39672,7 @@ function winkelManStap(dt, w){
   if (M.w !== w){ const o = winkelOpbouw(w); M.w = w; M.pos = M.doel = o.koopman / o.tbB; M.fase = 'rust'; M.klok = winkelRnd(K.rust[0], K.rust[1]); M.kijk = 1; M.flip = true; M.anim = 'idle'; M.t = Math.random() * 5;
     if (dukaGast() && dukaNet && performance.now() - dukaNet.tm < 1500) dukaNetZet(M); }
   if (dukaRegie) return;                                // gesnapt: de regie speelt zijn animaties (dukaRegieStap)
+  if (!dukaGast() && dukaKovuStap(dt, M)) return;        // Duka en Kovu: de reeks speelt (zie "Duka en Kovu")
   const o = winkelOpbouw(w);
   M.t += dt;
   dukaNeurieStap(M, w, dt);                             // ieder hoort zijn eigen neuriën, ook een Co-op gast
@@ -39808,6 +39812,146 @@ function dukaWolkTeken(groundY, scale, cx){
       ctx.fillStyle = g; ctx.fillRect(sx - r, sy - r, 2 * r, 2 * r);
     }
   }
+  ctx.restore();
+}
+// ---- Duka en Kovu ----
+// Duka neemt Veteran's Axe aan, bekijkt hem, legt hem op de toonbank (daar speelt de breekanimatie, design/kovu/breek/),
+// werkt hem om tot Kovu en geeft hem terug. Frames: karakters/duka/kovu1 tot kovu4 (tools/duka_kovu_knip.py, uit de
+// Grok-clips in karakters/duka/kovu_bron/, zie de LEESMIJ daar). Deze set kijkt al naar rechts: niet spiegelen.
+// Op het anker van de groene balk (kovu.json: x, y, hoek, dek per frame) tekent het spel de bijl (kovu1 tot kovu3) of
+// Kovu (kovu4); de vingers die om de balk lagen (<map>_voor_NN.png) komen er weer overheen.
+// Volgorde: kovu1, kovu2, kovu3 (de intro, dan de lus van bron 111 tot 193 zolang de breekanimatie loopt), een crossfade
+// van kovu3 bron 193 naar kovu4 bron 26 (zijn eerste beeld), kovu4, terug naar idle (kovu4 eindigt op idle_00).
+// Nog niet in een level: alleen de sandboxknoppen Duka: Kovu en Kovu: 3 to 4 (dukaKovuSb).
+const DKOVU = {
+  json: 'karakters/duka/kovu.json', dir: 'karakters/duka/',
+  lus: [111, 193],          // de lus in clip 3, in bronbeelden (24 fps); 193 sluit aan op het eerste beeld van kovu4
+  fade: 0.18,               // de crossfade van kovu3 naar kovu4, in s (ruim 4 bronbeelden)
+  // de wapens: lang als deel van zijn figuurhoogte, grip waar zijn hand zit (deel van de lengte vanaf de achterkant),
+  // steel de y van de steel in het plaatje (de kop wijst in het plaatje naar rechts)
+  bijl: { src: 'design/kovu/bijl.png', lang: 0.5, grip: 0.5, steel: 120 },
+  kovu: { src: 'design/kovu/kovu.png', lang: 0.46, grip: 0.36, steel: 98.5 },
+  // de breekanimatie op het blad: de bijl beslaat x 20 tot 639 van een beeld, de steel ligt op y 186
+  breek: { json: 'design/kovu/breek/breek.json', dir: 'design/kovu/breek/', bijlL: 20, bijlB: 619, steel: 186, dx: 0.25, op: 0.03 },
+  rust: 1.5,                // de sandbox: zo lang staat hij in zijn idle voor hij het opnieuw doet
+  traag: 1,                 // de sandboxknop Kovu slow zet dit op 0.3
+  data: null, img: null, wapen: null, breekData: null, breekImg: null, laadt: false
+};
+let dukaKovu = null;        // de lopende reeks: { stap (1, 2, 3, 'fade', 4), t, breekT }
+let dukaKovuSb = null;      // de sandbox: { modus: 'heel' of 'overgang', wacht }
+function dukaKovuLaad(){
+  const D = DKOVU; if (D.laadt) return; D.laadt = true;
+  D.wapen = { bijl: zetBron(new Image(), D.bijl.src, () => {}), kovu: zetBron(new Image(), D.kovu.src, () => {}) };
+  fetch(D.json).then(r => r.json()).then(j => {
+    D.img = {};
+    for (const m in j.maps) D.img[m] = j.maps[m].map((e, i) => ({
+      im: zetBron(new Image(), D.dir + m + '/' + m + '_' + pad2(i) + '.png', () => {}),
+      voor: e.voor ? zetBron(new Image(), D.dir + m + '/' + m + '_voor_' + pad2(i) + '.png', () => {}) : null }));
+    D.data = j;
+  }).catch(() => console.warn('ontbreekt: ' + D.json));
+  fetch(D.breek.json).then(r => r.json()).then(j => {
+    D.breekImg = {}; for (const [n] of j.reeks) if (!D.breekImg[n]) D.breekImg[n] = zetBron(new Image(), D.breek.dir + n + '.webp', () => {});
+    j.duur = j.reeks.reduce((s, [, n]) => s + n, 0) / j.fps; D.breekData = j;
+  }).catch(() => console.warn('ontbreekt: ' + D.breek.json));
+}
+function dukaKovuKlaar(){
+  const D = DKOVU; if (!D.data || !D.breekData || !imgReady(D.wapen.bijl) || !imgReady(D.wapen.kovu)) return false;
+  for (const m in D.img) for (const f of D.img[m]) if (!imgReady(f.im) || (f.voor && !imgReady(f.voor))) return false;
+  return Object.values(D.breekImg).every(imgReady);
+}
+// het index van een bronbeeld in een map
+function dukaKovuIdx(m, bron){ return DKOVU.data.maps[m].findIndex(e => e.bron >= bron); }
+function dukaKovuStart(modus){
+  const D = DKOVU, M = winkelMan;
+  dukaKovu = { stap: 1, t: 0, breekT: null };
+  if (modus === 'overgang'){   // alleen de overgang: de laatste seconde van de lus, met Kovu al klaar op het blad
+    const b = dukaKovuIdx('kovu3', D.lus[1]);
+    dukaKovu = { stap: 3, t: (b - 12) / D.data.fps, breekT: D.breekData.duur };
+  }
+  M.fase = 'kovu'; M.flip = false; dukaZet(M, 'idle');
+}
+// elk beeld (vanuit winkelManStap): de sandbox start hem als hij rustig staat; geeft true zolang de reeks loopt
+function dukaKovuStap(dt, M){
+  const D = DKOVU, S = dukaKovuSb;
+  if (!dukaKovu){
+    if (!S || M.fase !== 'rust') return false;
+    dukaKovuLaad(); if (!dukaKovuKlaar()) return false;
+    if ((S.wacht -= dt) > 0) return false;
+    dukaKovuStart(S.modus);
+  }
+  const K = dukaKovu, L = D.data.maps, fps = D.data.fps; dt *= D.traag;
+  K.t += dt; if (K.breekT !== null) K.breekT += dt;
+  const n = Math.floor(K.t * fps);
+  if (K.stap === 1 && n >= L.kovu1.length){ K.stap = 2; K.t = 0; }
+  else if (K.stap === 2 && n >= L.kovu2.length){ K.stap = 3; K.t = 0; }
+  else if (K.stap === 3){
+    const a = dukaKovuIdx('kovu3', D.lus[0]), b = dukaKovuIdx('kovu3', D.lus[1]);
+    if (n >= a && K.breekT === null) K.breekT = 0;                 // de lus begint: de bijl breekt op het blad
+    if (n > b){
+      if (K.breekT >= D.breekData.duur){ K.stap = 'fade'; K.t = 0; }
+      else K.t -= (b - a + 1) / fps;                                // nog een keer de lus
+    }
+  }
+  else if (K.stap === 'fade' && K.t >= D.fade){ K.stap = 4; }     // kovu4 liep in de fade al mee (K.t telt door)
+  else if (K.stap === 4 && n >= L.kovu4.length){
+    dukaKovu = null; M.fase = 'rust'; M.flip = true; M.anim = 'idle'; M.t = 0; M.klok = winkelRnd(WINKEL.man.rust[0], WINKEL.man.rust[1]);
+    if (S) S.wacht = D.rust;
+    return false;
+  }
+  return true;
+}
+// een houding in een canvas (g): het frame, het wapen op het anker, de vingers erover. x, y linksboven, k doek naar scherm
+function dukaKovuHouding(g, m, i, x, y, k){
+  const D = DKOVU, f = D.img[m][i], e = D.data.maps[m][i]; if (!f) return;
+  g.drawImage(f.im, x, y, D.data.w * k, D.data.h * k);
+  if (e.x != null){
+    const W = m === 'kovu4' ? D.kovu : D.bijl, im = D.wapen[m === 'kovu4' ? 'kovu' : 'bijl'];
+    const s = W.lang * D.data.fig * k / im.naturalWidth;
+    g.save(); g.globalAlpha *= e.dek; g.translate(x + e.x * k, y + e.y * k); g.rotate(e.hoek);
+    g.drawImage(im, -W.grip * im.naturalWidth * s, -W.steel * s, im.naturalWidth * s, im.naturalHeight * s); g.restore();
+  }
+  if (f.voor) g.drawImage(f.voor, x, y, D.data.w * k, D.data.h * k);
+}
+// Duka in de reeks (in winkelVoor, in plaats van zijn gewone frame); nx zijn lijf, voet de vloer onder hem
+const dukaKovuMeng = { a: null, b: null, c: null };
+function dukaKovuTeken(nx, voet, A){
+  const D = DKOVU, J = D.data, K = dukaKovu, h = A * DUKA.tall * J.h / J.fig, k = h / J.h;
+  const x = nx - J.ax * k, y = voet - J.ground * k, fps = J.fps, L = J.maps;
+  const nr = (m, t) => Math.min(L[m].length - 1, Math.floor(t * fps));
+  if (K.stap !== 'fade') { const m = 'kovu' + K.stap; dukaKovuHouding(ctx, m, nr(m, K.t), x, y, k); return; }
+  // de crossfade: beide houdingen apart, dan opgeteld (lighter) met 1-u en u, zodat hij halverwege niet doorschijnt
+  const u = Math.min(1, K.t / D.fade), rand = h * 0.6, cw = Math.ceil(J.w * k + 2 * rand), ch = Math.ceil(h + 2 * rand);
+  const C = dukaKovuMeng;
+  for (const n of ['a', 'b', 'c']){ if (!C[n]) C[n] = document.createElement('canvas'); if (C[n].width !== cw || C[n].height !== ch){ C[n].width = cw; C[n].height = ch; } }
+  const ga = C.a.getContext('2d'), gb = C.b.getContext('2d'), gc = C.c.getContext('2d');
+  ga.clearRect(0, 0, cw, ch); gb.clearRect(0, 0, cw, ch); gc.clearRect(0, 0, cw, ch);
+  dukaKovuHouding(ga, 'kovu3', dukaKovuIdx('kovu3', D.lus[1]), rand, rand, k);
+  dukaKovuHouding(gb, 'kovu4', nr('kovu4', K.t), rand, rand, k);
+  gc.globalCompositeOperation = 'source-over'; gc.globalAlpha = 1 - u; gc.drawImage(C.a, 0, 0);
+  gc.globalCompositeOperation = 'lighter'; gc.globalAlpha = u; gc.drawImage(C.b, 0, 0);
+  gc.globalCompositeOperation = 'source-over'; gc.globalAlpha = 1;
+  ctx.drawImage(C.c, x - rand, y - rand);
+}
+// op het blad (na de toonbank): de bijl ligt er vanaf het moment dat hij hem uit zijn handen legt, breekt in de lus, en
+// Kovu blijft liggen tot hij hem in de crossfade weer oppakt (dan vervaagt hij op het blad)
+function dukaKovuBlad(nx, vloer, A){
+  const D = DKOVU, K = dukaKovu, B = D.breek, R = D.breekData; if (!K || !R) return;
+  if (K.stap === 1 || K.stap === 2 || K.stap === 4) return;
+  let alfa = 1;
+  if (K.stap === 3){   // pas als de balk uit zijn handen is (het eerste frame van kovu3 zonder anker)
+    const i = Math.floor(K.t * D.data.fps), neer = D.data.maps.kovu3.findIndex(e => e.x == null);
+    if (i < neer) return;
+  }
+  if (K.stap === 'fade') alfa = 1 - Math.min(1, K.t / D.fade);
+  // welk beeld van de breekanimatie
+  let t = (K.breekT || 0) * R.fps, naam = R.reeks[0][0];
+  for (const [n, d] of R.reeks){ naam = n; if ((t -= d) < 0) break; }
+  const im = D.breekImg[naam]; if (!imgReady(im)) return;
+  const k = A * DUKA.tall * D.bijl.lang / B.bijlB;   // even lang als de bijl in zijn handen
+  const blad = vloer - WINKEL.toonbankAmir * A * (1 - WINKEL.toonbankStaan) - B.op * A;
+  const mx = nx + B.dx * A;
+  ctx.save(); ctx.globalAlpha *= alfa;
+  ctx.drawImage(im, mx - (B.bijlL + B.bijlB / 2) * k, blad - B.steel * k, im.naturalWidth * k, im.naturalHeight * k);
   ctx.restore();
 }
 // elk beeld: de marktman loopt; achter de toonbank moet Amir sluipen. Loop je rechtop (langer dan geheim.hoor) of draait
@@ -41175,11 +41319,15 @@ function winkelVoor(groundY, scale, cx){
       // zijn schaduw op de vloer, dan Duka zelf; de bron kijkt naar links, gespiegeld kijkt hij naar de klant (rechts)
       ctx.save(); ctx.fillStyle = 'rgba(15,8,3,0.35)';
       ctx.beginPath(); ctx.ellipse(nx, groundY + 0.04 * A, 0.28 * A, 0.03 * A, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      ctx.save(); ctx.translate(nx, groundY + 0.04 * A - D.ground * k); if (winkelMan.w !== w || winkelMan.flip) ctx.scale(-1, 1);
-      ctx.drawImage(fr, -D.ax * k, 0, D.w * k, h); ctx.restore();
+      if (dukaKovu && winkelMan.w === w && DKOVU.data) dukaKovuTeken(nx, groundY + 0.04 * A, A);   // Duka en Kovu: deze set kijkt al naar rechts
+      else {
+        ctx.save(); ctx.translate(nx, groundY + 0.04 * A - D.ground * k); if (winkelMan.w !== w || winkelMan.flip) ctx.scale(-1, 1);
+        ctx.drawImage(fr, -D.ax * k, 0, D.w * k, h); ctx.restore();
+      }
     }
   }
-  if (!(w.geheim && winkelGeheim.achter)) winkelToonbankTeken(o, rechts, vloer, A);   // staat Amir erachter, dan komt de toonbank na hem (winkelKruikVoor)
+  if (!(w.geheim && winkelGeheim.achter)) winkelToonbankTeken(o, rechts, vloer, A);
+  if (dukaKovu && winkelMan.w === w && DKOVU.data) dukaKovuBlad(rechts - winkelMan.pos * o.tbB * A, vloer, A);   // de bijl op het blad   // staat Amir erachter, dan komt de toonbank na hem (winkelKruikVoor)
 }
 // de toonbank met zijn schaduw op de vloer
 function winkelToonbankTeken(o, rechts, vloer, A, alfa = 1){
@@ -77698,6 +77846,17 @@ function sbInrichting(winkel, geheim){
 document.getElementById('sbwinkelkamer').onclick = () => sbInrichting(true);   // had dezelfde id als de knop Winkel bij Gif, en deed daardoor niets
 document.getElementById('sbwinkelgeheim').onclick = () => sbInrichting(true, true);
 document.getElementById('sbkamer').onclick = () => sbInrichting(false);
+// Duka en Kovu (zie "Duka en Kovu"): de winkel, en zodra Duka rustig staat speelt hij de reeks, telkens opnieuw
+function sbDukaKovu(modus){
+  if (!dukaKovuSb || !binnenBij(world)) sbInrichting(true);
+  dukaKovuSb = { modus, wacht: 0.5 }; dukaKovu = null; if (winkelMan.fase === 'kovu') winkelMan.w = null;
+  dukaKovuLaad();
+  flashHint(binnenBij(world) ? 'Duka: ' + (modus === 'heel' ? 'the whole hand-over' : 'from clip 3 to clip 4') : 'Go in with E: Duka starts when he stands still', 3500);
+  cv.focus();
+}
+document.getElementById('sbdkovu').onclick = () => sbDukaKovu('heel');
+document.getElementById('sbdkovu34').onclick = () => sbDukaKovu('overgang');
+document.getElementById('sbdkovutraag').onclick = e => { DKOVU.traag = DKOVU.traag < 1 ? 1 : 0.3; e.target.classList.toggle('on', DKOVU.traag < 1); cv.focus(); };
 // De doorgang (zie "de doorgang"): drie huizen met een galerij erlangs en twee trappen die op die galerij uitkomen, een
 // rechts van het eerste huis (opening links ervan) en een links van het derde (opening rechts ervan): zo zie je hem twee
 // kanten op, met het hekje steeds aan de open kant

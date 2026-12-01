@@ -845,6 +845,24 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   plooien van de paarse tulband, met gaten waar de muur doorheen scheen. `tulband_herstel` in `tools/duka_knip.py` maakt
   binnen de omtrek van de tulband alles weer dicht; `python3 tools/duka_knip.py --herstel` doet dat op de bestaande
   frames, zonder de mp4's. Paars ligt dicht bij magenta: een nieuwe regel op magenta-tinten altijd op de tulband nakijken.
+- **Duka en Kovu (1-12-2026)** (`DKOVU`, `dukaKovu`, `dukaKovuStap`, `dukaKovuTeken`, `dukaKovuBlad`, `dukaKovuSb`,
+  `karakters/duka/kovu1` tot `kovu4`, `karakters/duka/kovu.json`, `tools/duka_kovu_knip.py`, `tools/duka_kovu_test.js`): Duka
+  neemt Veteran's Axe aan, bekijkt hem, legt hem op de toonbank, werkt hem om tot Kovu en geeft hem terug. Vier Grok-clips
+  (`karakters/duka/kovu_bron/`, met een LEESMIJ over de knippunten) op 12 fps, op het gespiegelde idle-doek (402x361,
+  grondlijn 349, lijf op x 168): deze set kijkt al naar rechts en wordt niet gespiegeld. Duka hield een groene balk als
+  plaatshouder; het knipscript haalt die eruit (ook de zwarte omlijning van de klos in clip 4, en wat er los van hem
+  wegvliegt), vult het gat met de kleur ernaast, bewaart de vingers die over de balk lagen als losse laag (`_voor_NN.png`)
+  en schrijft per frame het anker, de hoek (naar de kop van het wapen), de lengte en de dekking in `kovu.json`. Het spel
+  tekent op dat anker de bijl (`design/kovu/bijl.png`, clip 1 tot 3) of Kovu (`design/kovu/kovu.png`, clip 4), met de lengte
+  en het greeppunt uit `DKOVU.bijl` en `DKOVU.kovu`. Volgorde: clip 1, clip 2 (1 tot 126), clip 3 (zodra de balk uit zijn
+  handen is ligt de bijl op het blad; in de lus van bron 111 tot 193 speelt de breekanimatie uit `design/kovu/breek/`, en
+  de lus herhaalt tot die klaar is), een crossfade van `DKOVU.fade` (0,18 s) van clip 3 bron 193 naar clip 4 bron 26 (beide
+  houdingen apart getekend en opgeteld, zodat hij halverwege niet doorschijnt; Kovu op het blad vervaagt tegelijk), clip 4,
+  idle. De sprong in die overgang (Grok liet clip 4 dieper gebukt beginnen) is het zwakke punt: beoordelen in de sandbox.
+  Nog niet in een level en nog niet over het netwerk. Wat nog moet: Kovu naar de klant laten gaan op ongeveer bron 169
+  (nu volgt het spel de wegvliegende balk tot hij uit beeld is), de geluiden, en de echte aanleiding (een stokspeler met de
+  bijl in de tas). Sandbox onder De stad: **Duka: Kovu** (de hele reeks, telkens opnieuw), **Kovu: 3 to 4** (alleen de
+  laatste seconde van de lus, de overgang en clip 4) en **Kovu slow** (30 procent).
 - **Het geheim (easter egg, 21-11-2026)** (`WINKEL.geheim`, `winkelGeheim`, `winkelGeheimZet`, `winkelGeheimStap`,
   `winkelGeheimLinks`, `winkelGeheimDeurX`): in een winkel met `geheim: { naar }` (nu alleen Ishmul) loopt hij soms
   (`achterKans`, 1 op 10 keer dat hij verder loopt; in de sandbox `achterKansSandbox`) naar achteren, net links van het
