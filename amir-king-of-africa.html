@@ -2392,6 +2392,7 @@
         <button id="sbardhibloom">Ardhi's Bloom: uit</button>
         <button id="sbkovu">Kovu: uit</button>
         <button id="sbkovuuitleg" title="Show the window that explains Kovu, as when it first comes into your hand">Kovu: explain</button>
+        <button id="sbkovuvlam" title="Sliders for the green rim and the falling green flames on enemies Kovu slows">Kovu: tuning</button>
         <span class="hint">I opent de inventory. Een gifspeer vergiftigt de volgende 10 treffers: mensen en hyena's verliezen elke 3 s een leven, een baas eenmalig een half. Zet de health-balk aan om het te zien aflopen. In de sandbox is de winkel gratis</span>
       </div>
       <div class="row">
@@ -24663,7 +24664,7 @@ function kovuLaad(){
   if (kovuSnd) return;
   kovuSnd = { wakker: banStemmen('sounds/bijl_grond.mp3', 2), raak: banStemmen('sounds/bijl_raak.mp3', 3) };
 }
-function kovuReset(){ kovuN = 0; kovuWakker = false; kovuNaT = 0; kovuGloedK = 0; kovuOntwaakT = 0; kovuZak = null; kovuFlitsen.length = 0; }
+function kovuReset(){ kovuN = 0; kovuWakker = false; kovuNaT = 0; kovuGloedK = 0; kovuOntwaakT = 0; kovuZak = null; kovuFlitsen.length = 0; kovuVlammen.length = 0; }
 function kovuA(){ return CHAR_H * nowScale(); }
 function kovuLevend(v){ return v && !v.dead && !(v.hp <= 0) && !/^(dying|dood|dead|gone|weg)$/.test(v.state || ''); }
 // hoeveel vijanden er nu om hem heen staan (op zijn hoogte, binnen KOVU.bereik Amir)
@@ -24692,15 +24693,116 @@ function kovuStap(dt){
   kovuVijandGloed(dt);
 }
 // de groene rand om elke vijand die Kovu vertraagt (kovuTraagK), zodat iedereen ziet wie er in de cirkel staat; s.kovuG gaat
-// van 0 naar 1 en ebt weer weg, en de rand gaat met de gebakken rand van de prooi (prooiRandBak, in groen) onder zijn plaatje
+// van 0 naar 1 en ebt weer weg, en de rand gaat met de gebakken rand van de prooi (prooiRandBak, in groen) onder zijn plaatje.
+// Daarbij zakken er groene vlammetjes langs zijn lijf naar beneden (kovuVlammen, getekend in kovuVlamTeken, na de vijanden).
+// Alle getallen staan in KOVU_VLAM, live af te stellen met de sandboxknop Kovu: tuning (kovuVlamPaneel); maten in Amir.
+const KOVU_VLAM = {
+  rand: 1,          // de sterkte van de groene rand (0 is geen rand, 1 de gewone, tot 2)
+  per: 5,           // vlammetjes per seconde per vijand
+  grootte: 0.06,    // de straal van een vlammetje, in Amir
+  val: 0.3,         // zo snel zakt hij, in Amir per seconde
+  duur: 1.0,        // zo lang leeft hij, in seconden
+  licht: 0.65,      // hoe fel (de alpha)
+  breed: 0.26,      // de spreiding om het midden van de vijand, in Amir
+  wiebel: 0.6,      // hoeveel hij heen en weer flakkert
+  voorbeeld: false  // alleen in de sandbox: elke vijand gloeit, ook zonder Kovu (om af te stellen)
+};
+const KOVU_VLAM_HOOG = new Map();                 // de lijfhoogte per lijst, in Amir: een slang is laag, een mens hoog
+const kovuVlammen = [];                           // {s, dx, h, t, dur, r, fase}: h boven zijn voeten, in Amir
 function kovuVijandGloed(dt){
+  if (!KOVU_VLAM_HOOG.size){
+    for (const L of [snakes, scorps, fosforSlangen]) KOVU_VLAM_HOOG.set(L, 0.3);
+    KOVU_VLAM_HOOG.set(hyenas, 0.6);
+  }
+  const V = KOVU_VLAM, voorbeeld = sandbox && V.voorbeeld;
   for (const L of [snakes, scorps, hyenas, bandieten, schildmannen, kooimannen, kruisbogen, fosforSlangen, zweepmannen, reinieren])
     for (const s of L){
-      const doel = kovuLevend(s) && kovuTraagK(s) < 1 ? 1 : 0;
+      const doel = kovuLevend(s) && (voorbeeld || kovuTraagK(s) < 1) ? 1 : 0;
       if (!s.kovuG && !doel) continue;
       s.kovuG = doel ? Math.min(1, (s.kovuG || 0) + dt * KOVU.op) : Math.max(0, (s.kovuG || 0) - dt * KOVU.af * 3);
+      if (!doel || !(V.per > 0) || kovuVlammen.length > 240) continue;
+      s.kovuVt = (s.kovuVt || 0) + dt * V.per * s.kovuG;
+      const hoog = KOVU_VLAM_HOOG.get(L) || 1;
+      while (s.kovuVt >= 1){
+        s.kovuVt -= 1;
+        kovuVlammen.push({ s, dx: (Math.random() - 0.5) * V.breed * (hoog < 1 ? 1.6 : 1), h: hoog * (0.35 + 0.6 * Math.random()),
+          t: 0, dur: V.duur * (0.75 + 0.5 * Math.random()), r: V.grootte * (0.7 + 0.6 * Math.random()), fase: Math.random() * 6.3 });
+      }
     }
+  for (let i = kovuVlammen.length - 1; i >= 0; i--){
+    const f = kovuVlammen[i];
+    f.t += dt; f.h -= dt * V.val * (0.8 + 0.4 * Math.sin(f.fase));
+    if (f.t >= f.dur || f.h < -0.02 || !f.s || !Number.isFinite(f.s.x)) kovuVlammen.splice(i, 1);
+  }
 }
+// de vlammetjes: een druppel met de punt omhoog (hij zakt, de staart wappert erachter), licht opgeteld, flakkerend
+function kovuVlamTeken(cx, groundY, scale){
+  if (!kovuVlammen.length) return;
+  const V = KOVU_VLAM, A = CHAR_H * scale, nu = performance.now() / 1000;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const f of kovuVlammen){
+    const k = f.t / f.dur, op = V.licht * Math.sin(Math.PI * Math.min(1, k * 1.15)) * Math.min(1, f.h / 0.08 + 0.2);
+    if (op <= 0.01) continue;
+    const zwaai = Math.sin(nu * 7 + f.fase) * 0.03 * V.wiebel;
+    const x = cx + (f.s.x - world) + (f.dx + zwaai) * A, y = groundY - (f.s.base || 0) * scale - f.h * A;
+    const rr = f.r * A * (1 - 0.45 * k), lang = rr * (2.4 + 0.6 * Math.sin(nu * 13 + f.fase * 2) * V.wiebel);
+    const tip = Math.sin(nu * 9 + f.fase) * rr * 0.6 * V.wiebel;
+    const g = ctx.createRadialGradient(x, y, 0, x, y - lang * 0.35, lang * 0.9);
+    g.addColorStop(0, 'rgba(225,255,215,1)'); g.addColorStop(0.35, 'rgba(110,255,130,0.85)'); g.addColorStop(1, 'rgba(20,170,60,0)');
+    ctx.globalAlpha = Math.min(1, op); ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x - rr, y);
+    ctx.bezierCurveTo(x - rr, y - lang * 0.45, x + tip - rr * 0.2, y - lang * 0.7, x + tip, y - lang);
+    ctx.bezierCurveTo(x + tip + rr * 0.2, y - lang * 0.7, x + rr, y - lang * 0.45, x + rr, y);
+    ctx.arc(x, y, rr, 0, Math.PI);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+// het afstelpaneel (sandboxknop Kovu: tuning): schuifjes die KOVU_VLAM meteen veranderen, de regel voor de code eronder
+const KOVU_VLAM_SCHUIF = [
+  ['rand', 'Green rim', 0, 2, 0.05], ['per', 'Flames per second', 0, 20, 0.5], ['grootte', 'Flame size', 0.02, 0.2, 0.005],
+  ['val', 'Fall speed', 0, 1.5, 0.05], ['duur', 'Lifetime (s)', 0.2, 3, 0.05], ['licht', 'Brightness', 0, 1, 0.05],
+  ['breed', 'Spread', 0, 0.7, 0.02], ['wiebel', 'Flicker', 0, 2, 0.05]];
+function kovuVlamPaneel(){
+  let d = document.getElementById('kovuvlampaneel');
+  const regel = () => 'rand: ' + KOVU_VLAM.rand + ', per: ' + KOVU_VLAM.per + ', grootte: ' + KOVU_VLAM.grootte + ', val: ' + KOVU_VLAM.val
+    + ', duur: ' + KOVU_VLAM.duur + ', licht: ' + KOVU_VLAM.licht + ', breed: ' + KOVU_VLAM.breed + ', wiebel: ' + KOVU_VLAM.wiebel;
+  if (!d){
+    d = document.createElement('div'); d.id = 'kovuvlampaneel';
+    d.style.cssText = 'position:fixed; right:12px; top:100px; z-index:40; background:rgba(14,24,14,0.88); color:#e4f5dc; padding:8px 12px; border-radius:8px; font:13px system-ui, sans-serif; line-height:1.9; border:1px solid #3f8f4a';
+    let h = '<b>Kovu: green flames</b> <button id="kvpdicht" style="float:right">x</button><br>';
+    for (const [k, naam, lo, hi, st] of KOVU_VLAM_SCHUIF)
+      h += '<label>' + naam + ' <input id="kvp_' + k + '" type="range" min="' + lo + '" max="' + hi + '" step="' + st + '"></label> <span id="kvpv_' + k + '"></span><br>';
+    h += '<label><input id="kvpvoorbeeld" type="checkbox"> Glow on every enemy (preview)</label><br>'
+      + '<button id="kvpbandiet">3 bandits</button> <button id="kvpkopie">Copy values</button> <button id="kvpstandaard">Reset</button><br>'
+      + '<span id="kvpregel" style="opacity:0.8; font-size:12px; user-select:all"></span>';
+    d.innerHTML = h;
+    document.body.appendChild(d);
+    const STANDAARD = { ...KOVU_VLAM };
+    const toon = () => {
+      for (const [k] of KOVU_VLAM_SCHUIF){ document.getElementById('kvp_' + k).value = KOVU_VLAM[k]; document.getElementById('kvpv_' + k).textContent = KOVU_VLAM[k]; }
+      document.getElementById('kvpvoorbeeld').checked = KOVU_VLAM.voorbeeld;
+      document.getElementById('kvpregel').textContent = regel();
+    };
+    for (const [k] of KOVU_VLAM_SCHUIF){
+      const el = document.getElementById('kvp_' + k);
+      el.oninput = () => { KOVU_VLAM[k] = +el.value; prooiRanden = new Map(); toon(); };
+      el.onchange = () => cv.focus();               // na loslaten: de pijltjes weer voor Amir
+    }
+    document.getElementById('kvpvoorbeeld').onchange = e => { KOVU_VLAM.voorbeeld = e.target.checked; cv.focus(); };
+    document.getElementById('kvpbandiet').onclick = () => {   // drie bandieten om Amir heen, zodat Kovu ontwaakt
+      for (const dx of [-170, 150, 300]){ const x = world + dx, b = makeBandiet(x, dx > 0 ? 1 : -1, false, false, false, false, false, null, null); b.base = vloerBij(x, ph); bandieten.push(b); }
+      cv.focus();
+    };
+    document.getElementById('kvpkopie').onclick = () => { if (navigator.clipboard) navigator.clipboard.writeText(regel()); flashHint('Copied: ' + regel()); cv.focus(); };
+    document.getElementById('kvpstandaard').onclick = () => { Object.assign(KOVU_VLAM, STANDAARD); prooiRanden = new Map(); toon(); cv.focus(); };
+    document.getElementById('kvpdicht').onclick = () => { d.style.display = 'none'; cv.focus(); };
+    d.toon = toon;
+  }
+  d.style.display = ''; d.toon();
+}
+function kovuVlamPaneelUit(){ const d = document.getElementById('kovuvlampaneel'); if (d) d.style.display = 'none'; }
 // de vertraging van een vijand in zijn buurt: zijn dt maal dit (updateBandieten, updateSchildmannen)
 function kovuTraagK(s){
   return kovuWakker && s && Number.isFinite(s.x) && Math.abs(s.x - playerX()) <= KOVU.bereik * kovuA() ? 1 - KOVU.traag : 1;
@@ -29118,10 +29220,11 @@ let prooiRanden = new Map(), prooiRandId = new WeakMap(), prooiRandTel = 0;
 function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen){
   let id = prooiRandId.get(img);
   if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
-  const sleutel = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + bw + '|' + bh + '|' + fl + (groen ? '|g' : '');
+  const sleutel = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + bw + '|' + bh + '|' + (groen ? 'g' + Math.max(1, KOVU_VLAM.rand) : fl);
   let r = prooiRanden.get(sleutel);
   if (r) return r;
   if (prooiRanden.size >= PROOI_RAND.max) prooiRanden = new Map();
+  if (groen) fl = Math.max(1, KOVU_VLAM.rand);    // Kovu: een sterkere rand is een bredere gloed
   const pad = Math.ceil(14 * fl) + 2;
   const c = document.createElement('canvas');
   c.width = bw + pad * 2; c.height = bh + pad * 2;
@@ -29138,7 +29241,7 @@ function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen){
 }
 ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   const s = prooiGloedS;
-  const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02);   // de prooi gaat voor op Kovu
+  const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02) && KOVU_VLAM.rand > 0;   // de prooi gaat voor op Kovu
   if (!(rood || groen) || ctx.globalAlpha < 0.85) return prooiDrawImage.apply(null, arguments);   // doorzichtig: zijn schaduw op de grond, geen rand
   // de uitsnede en de plek op het doek, voor alle drie de vormen van drawImage
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
@@ -29151,7 +29254,7 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   if (!(bw > 0 && bh > 0) || bw > 2048 || bh > 2048 || !(iw > 0)) return prooiDrawImage.apply(null, arguments);
   const p = s.prooi, nu = performance.now() / 1000;
   const knip = rood && p.t < PROOI.knipper ? (Math.sin(nu * 22) > 0 ? 1 : 0.3) : 1, fl = rood && p.flits > 0 ? 1.5 : 1;
-  const op = (rood ? Math.min(1, p.leeft / PROOI.in) : s.kovuG) * knip, puls = 0.8 + 0.2 * Math.sin(nu * (rood ? 5 : 4.2) + s.x * 0.01);
+  const op = (rood ? Math.min(1, p.leeft / PROOI.in) : s.kovuG * Math.min(1, KOVU_VLAM.rand)) * knip, puls = 0.8 + 0.2 * Math.sin(nu * (rood ? 5 : 4.2) + s.x * 0.01);
   const r = prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen);
   const a0 = ctx.globalAlpha, pw = r.pad * Math.abs(dw) / bw, ph = r.pad * Math.abs(dh) / bh;
   ctx.globalAlpha = a0 * Math.min(1, op * (0.85 + 0.15 * puls));
@@ -67964,6 +68067,7 @@ function loop(now){
     }
     murKeverVeeg(swbox, cx);                         // de lage zwaai veegt kevers weg
     murKeverTeken(groundY, scale, cx);
+    kovuVlamTeken(cx, groundY, scale);               // Kovu: de groene vlammetjes langs de vijanden die hij vertraagt (KOVU_VLAM)
 
 
     // ---- de geworpen dolken ---------------------------------------------
@@ -69303,6 +69407,7 @@ function toMenu(){
   if (pvp && pvp.fase !== 'lobby' && !pvp.weg){ mpNaarLobby(true); return; }   // Multiplayer: allebei terug naar de lobby, de verbinding blijft
   if (pvp && pvp.weg) pvpStop();                 // de verbinding is weg: dicht, en terug naar Host en Join
   luifelPaneelUit();                             // het paneel van Stad 11 en de sandboxknop Trampoline
+  kovuVlamPaneelUit();                           // het afstelpaneel van de groene vlammen van Kovu (sandboxknop Kovu: tuning)
   if (mkTestActief){ mkTestActief = false; document.getElementById('mkterug').classList.remove('on'); }   // een test uit de Level Maker netjes opruimen
   paused = false; pauseEl.classList.remove('on');
   won = false; document.getElementById('win').classList.remove('on');
@@ -79770,7 +79875,13 @@ document.getElementById('sbkovu').onclick = e => {
   e.target.textContent = 'Kovu: ' + (sbKovu ? 'aan' : 'uit');
   flashHint(sbKovu ? 'Kovu naast de gewone stok (zet de stokken aan): omsingeld door 3 vijanden ontwaakt hij, vijanden trager, minder schade, 1 op 4 een groene treffer' : 'Weer de gewone stokken'); cv.focus();
 };
-document.getElementById('sbkovuuitleg').onclick = () => kovuUitleg();   // het venster van Kovu nog een keer (kovuUitleg)
+document.getElementById('sbkovuuitleg').onclick = () => kovuUitleg();
+// het afstelpaneel van de groene vlammen (KOVU_VLAM): zet de stokken en Kovu aan als dat nog niet zo is
+document.getElementById('sbkovuvlam').onclick = () => {
+  if (!sbStokken) document.getElementById('sbstokken').click();
+  if (!sbKovu) document.getElementById('sbkovu').click();
+  kovuUitlegGezien = true; kovuVlamPaneel(); cv.focus();
+};   // het venster van Kovu nog een keer (kovuUitleg)
 // ---- de Shield Piercer: aan en uit (zie "de Shield Piercer") ----
 document.getElementById('sbpiercer').onclick = e => {
   sbPiercer = !sbPiercer; spStap();

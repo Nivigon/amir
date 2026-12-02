@@ -499,6 +499,13 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   beeld opnieuw; een prooi houdt zijn rode rand. In de tekenlussen van slang, schorpioen, fosforslang, hyena, bandiet,
   schildbandiet, kooiman, kruisboogbandiet, zweepman en Reinier. In Co-op ziet ieder alleen de rand van zijn eigen Kovu, want
   de vertraging zelf rekent de host nog alleen met zijn eigen Kovu.
+- Groene vlammetjes (02-12-2026): langs het lijf van een vertraagde vijand zakken kleine groene vlammen langzaam naar beneden
+  (`kovuVlammen`, gemaakt in `kovuVijandGloed`, getekend door `kovuVlamTeken` na de vijanden, opgeteld licht, punt omhoog).
+  Een slang, schorpioen en fosforslang laag (0,3 Amir), een hyena 0,6, de rest een hele Amir (`KOVU_VLAM_HOOG`). Alle getallen
+  in `KOVU_VLAM`: `rand` (de sterkte van de groene rand, 0 is uit), `per`, `grootte`, `val`, `duur`, `licht`, `breed`, `wiebel`.
+  Afstellen: sandboxknop **Kovu: tuning** (onder Speer en spullen, zet de stokken en Kovu aan) opent rechts een paneel met
+  schuifjes (`kovuVlamPaneel`), een vinkje dat elke vijand laat gloeien zonder Kovu (`voorbeeld`, alleen de sandbox), een knop
+  3 bandits, Copy values (de regel voor `KOVU_VLAM`) en Reset.
 - Hij krijgt `KOVU.taai` (80%) van de schade (`hurtPlayer`).
 - 1 op 4 treffers (knikkerzak `kovuZak`, `KOVU.zak`) is een speciale treffer: `KOVU.extra` (1,5) keer de stokschade, een
   groene flits op de vijand (`kovuTeken`, `kovuFlitsen`) en `sounds/bijl_raak.mp3`. Sinds 01-12-2026 op elke vijand: de bandiet
