@@ -90,16 +90,17 @@ print('tempel_plateau.png', W + 2 * M, 'x', H, 'looplijn', L,
 
 
 # ================= het heiligdom (tempel.png) =================
-# Bron: bron/tempel_grok_44403a75.png, de uitsnede (300, 100) tot (1500, 800) van Grok 44403a75 (1792 x 1008),
-# een edit van d0be20d2. Grok zette de totempalen buiten de palen van het afdak; hier gaan ze naar binnen,
-# een aan elke kant van de nis, voor de muur.
-T_SCHAAL = 0.82            # bron-px naar 259 px per Amir: het heiligdom wordt zo'n 1,9 Amir hoog
-TOTEM_L = (124, 194)       # x-bereik van de linker totempaal in de bron
-TOTEM_R = (998, 1068)
-TOTEM_NAAR = (417, 777)    # nieuw midden in de bron: symmetrisch rond de nis (midden 597)
-BODEM = 681                # onderrand in de bron
+# Bron: bron/tempel_grok_178fdd62.png, de uitsnede (200, 100) tot (2128, 800) van Grok 178fdd62 (2128 x 912).
+# Zo gegroeid: d0be20d2 (eerste ronde) -> 44403a75 (een ontwerp, gesneden totempalen) -> 8b799097 (breder, kom en
+# kalebas van het altaar af naar een laag stenen plateautje ernaast) -> 178fdd62 (de bovenkant van de muur weer rond).
+# Grok zette de totempalen een stuk buiten de palen van het afdak; hier schuiven ze tot net naast de palen.
+T_SCHAAL = 0.775           # bron-px naar 259 px per Amir: even hoog als de eerste versie (1,9 Amir)
+TOTEM_L = (256, 335)       # x-bereik van de linker totempaal in de bron
+TOTEM_R = (1448, 1527)
+TOTEM_NAAR = (318, 1465)   # nieuw midden in de bron: een paar px naast de palen van het afdak
+BODEM = 647                # onderrand in de bron
 
-t = np.asarray(Image.open('bron/tempel_grok_44403a75.png').convert('RGB')).astype(float)
+t = np.asarray(Image.open('bron/tempel_grok_178fdd62.png').convert('RGB')).astype(float)
 
 def ontwit(rgb):
     # alfa uit de afstand tot wit, en het wit uit de randkleur halen
@@ -117,7 +118,7 @@ def ontwit(rgb):
 lagen = ontwit(t)
 romp = lagen.copy()
 totems = []
-TOTEM_Y = 250              # de palen beginnen onder het afdak; daarboven blijft alles staan
+TOTEM_Y = 130              # de palen beginnen onder het afdak; daarboven blijft alles staan
 for (l, r) in (TOTEM_L, TOTEM_R):
     tot = lagen[:, l:r].copy(); tot[:TOTEM_Y, :, 3] = 0
     totems.append(tot)

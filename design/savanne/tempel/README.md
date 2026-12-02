@@ -36,13 +36,14 @@ Nagekeken in de stijlproef (Test 97), zie onder.
 
 ## Het heiligdom: `tempel.png`
 
-**707 x 498.** Een lemen achterwand met een ronde nis, in de nis een stenen altaar met een kom en een kalebas, een laag
-afdak van ruwe palen op twee kromme palen, en twee gesneden totempalen met een rode band, een aan elke kant van de nis.
-Het afdak is decor, je staat er niet op.
+**951 x 498.** Een lemen achterwand met een ronde bovenkant en een ronde nis, onder de nis een leeg stenen altaar, rechts
+daarvan een laag stenen plateautje met een kom en een kalebas, een laag afdak van ruwe palen op twee kromme palen, en
+twee gesneden totempalen met een rode band, net buiten de palen van het afdak. Het afdak is decor, je staat er niet op.
 
 - **Grondlijn: y = 497** (de onderste rij, recht afgesneden, geen eigen grond).
-- Ongeveer 1,9 Amir hoog; de muur zelf 1,6 Amir, het afdak steekt erboven uit. De nis is ongeveer 0,65 Amir hoog (tot het altaar).
-- **Op het plateau:** in het midden, **links op x 504** van `tempel_plateau.png` (rechts 1211), met zijn **grondlijn op
+- 1,9 Amir hoog en 3,7 Amir breed (met de totempalen; de palen van het afdak staan zo'n 3,2 Amir uit elkaar). De muur
+  zelf is 1,6 Amir hoog, het afdak steekt erboven uit.
+- **Op het plateau:** in het midden, **links op x 382** van `tempel_plateau.png` (rechts 1333), met zijn **grondlijn op
   y 12** van het plateau: 8 px in de achterrand van het bovenvlak. Zo staat hij achteraan, en blijft het bovenvlak ervoor
   (looplijn y 30) vrij om te vechten. Teken het heiligdom achter de personages en na het plateau.
 - Los van het plateau, dus te verschuiven. De totempalen staan wel vast in de plaat.
@@ -53,12 +54,14 @@ Het afdak is decor, je staat er niet op.
 | --- | --- | --- |
 | plateau | **949411db** | edit van de silhouetgids `bron/gids_plateau.png` (`bron/gids_plateau.py`) met `bron/stijlref.jpg` (koepelhut en wal) als stijlreferentie |
 | heiligdom | d0be20d2 | eerste ronde: drie bijna gelijke ontwerpen naast elkaar, stijlreferentie `bron/stijlref2.jpg` (ronde hut, koepelhut, wal) |
-| heiligdom | **44403a75** | edit van d0be20d2: een ontwerp, groter, gesneden totempalen |
+| heiligdom | 44403a75 | edit: een ontwerp, groter, gesneden totempalen (de eerste versie, `bron/tempel_grok_44403a75.png`) |
+| heiligdom | 8b799097 | edit: een kwart breder, de kom en de kalebas van het altaar naar een laag stenen plateautje ernaast |
+| heiligdom | **178fdd62** | edit: de bovenkant van de muur weer rond (de huidige versie) |
 
 - `bron/plateau_grok_949411db.png` is de rij y 400 tot 900 van het origineel (1728 x 1152), op ware grootte.
-- `bron/tempel_grok_44403a75.png` is de uitsnede (300, 100) tot (1500, 800) van het origineel (1792 x 1008).
+- `bron/tempel_grok_178fdd62.png` is de uitsnede (200, 100) tot (2128, 800) van het origineel (2128 x 912).
 - Grok hield de treden even hoog (33 px), maar niet op de maat van de gids; het knipscript zet ze op 29 px. Grok zette
-  de totempalen buiten de palen van het afdak, ook na de vraag ze naar binnen te zetten; het knipscript zet ze naast de nis.
+  de totempalen een eind buiten de palen van het afdak; het knipscript schuift ze tot net naast de palen.
 
 ## Opnieuw maken
 
