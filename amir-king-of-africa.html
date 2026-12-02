@@ -43892,7 +43892,13 @@ function kistMaak(q){
   const h = p ? p.h : (q.y == null ? terrainH(q.x) : Number(q.y));
   return { x: p ? p.x : Number(q.x), h, goud: q.goud || KIST.goud, f: !!q.f, baas: !!q.baas, open: false, t: Math.random() * 3, openT: 0, munten: [], gezien: false };
 }
-function kistReset(){ kisten = ((level && level.kisten) || []).map(kistMaak); }
+// houBuit: de baaskisten van Reinier (BUIT) blijven staan, bij een geheim winkelbezoek; een open buitvenster van een
+// kist die er niet meer is gaat dicht, anders bleef het in beeld (kistStap kijkt alleen naar de kisten in de lijst)
+function kistReset(houBuit){
+  const buit = houBuit ? kisten.filter(k => k.loot && !k.weg) : [];
+  kisten = ((level && level.kisten) || []).map(kistMaak).concat(buit);
+  if (buitUI && !kisten.includes(buitUI)) buitUIDicht();
+}
 function kistBij(){
   if (dead || won) return null;
   for (const k of kisten){
@@ -44125,7 +44131,9 @@ function buitNaam(x){ return x.s === 'item' ? ISLOT.info[x.k].naam : x.s === 'ka
 function buitIcoon(x){ return x.s === 'item' ? ISLOT.info[x.k].img : x.s === 'kalebas' ? HPPOTION_SRC : x.s === 'bijl' ? BUIT.bijlIcoon : BUIT.briefSrc; }
 // mag deze speler (p, of ik) dit vak pakken? De bijl alleen met de stokken
 function buitMag(x, p){ return !x.weg && (x.s !== 'bijl' || (mpCoopAan() ? pvp.wapen[p] === 'stok' : stokAan())); }
-// een vak is van mij: in de tas, ook als die vol is
+// hoeveel plekken in de tas dit vak vraagt: een kalebas en een ding van Kivuli nemen een plek (invGebruikt)
+function buitPlek(x){ return x.s === 'kalebas' ? x.n : x.s === 'item' ? 1 : 0; }
+// een vak is van mij: in de tas (buitPak keek al of het past)
 function buitGeef(x){
   if (x.s === 'item'){ islotTas[x.k] = (islotTas[x.k] || 0) + 1; balkHud(); }
   else if (x.s === 'kalebas'){ hppotionCarry += x.n; hppotionHud(); hppotionHudAnim('pulse'); }
@@ -44138,6 +44146,7 @@ function buitPak(k, j){
   const x = k.inhoud[j]; if (!x || x.weg) return;
   if (x.s === 'brief'){ buitBriefLees(k, x); return; }   // het briefje: alleen lezen, het blijft in de kist
   if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, x.s === 'bijl' ? BUIT.bijlTekst.nee : ''); return; }
+  if (invGebruikt() + buitPlek(x) > invMax()){ buitUISchud(j, 'Bag full'); return; }   // de tas gaat niet over zijn maat (TAS)
   if (mpCoopAan()){ const i = kisten.indexOf(k); if (pvp.host) mpcKistPak(i, j, pvp.mij); else pvpZendAan(0, { t: 'kistPak', i, j }); return; }
   x.weg = true; buitGeef(x); buitUIToon();
 }
@@ -83750,7 +83759,8 @@ function mpcTonBuit(t, wie){
   if (wie === 0) mpcBuitKrijg(k); else pvpZendAan(wie, { t: 'buit', k });
 }
 function mpcBuitKrijg(k){
-  if (k === 'kalebas'){ hppotionCarry++; hppotionHud(); hppotionHudAnim('pulse'); flashHint('A gourd from the barrel (Q to drink)'); }
+  if (k === 'kalebas' && invVol()){ pvp.coop.goud += MPC.goud; flashHint('Your bag is full: +' + MPC.goud + ' gold instead'); }   // de tas gaat niet over zijn maat (TAS)
+  else if (k === 'kalebas'){ hppotionCarry++; hppotionHud(); hppotionHudAnim('pulse'); flashHint('A gourd from the barrel (Q to drink)'); }
   else { pvp.coop.goud += MPC.goud; flashHint('+' + MPC.goud + ' gold'); }
   mpCoopHud();
 }
@@ -84901,7 +84911,8 @@ function mpcWinkelIn(geheim, kv){
   const C = pvp.coop;
   winkelGeheimZet(geheim, undefined, true);          // Duka blijft waar hij stond
   if (stokAan() && buitHeb('bijl')) dukaKovuLaad();   // Duka en Kovu: alvast laden als ik de bijl bij me heb
-  if (geheim) kistReset();                            // de kist in de achterkamer is bij elk geheim bezoek weer dicht en vol
+  if (buitUI) buitUIDicht();                          // het buitvenster van de baaskist gaat niet mee de winkel in (BUIT)
+  if (geheim) kistReset(true);                        // de kist in de achterkamer is bij elk geheim bezoek weer dicht en vol
   C.fase = 'winkel'; C.inWinkel = true; C.wkKlaar = {}; C.mijnKlaar = false; mpcKeus = null; mpcLaatste = null; C.vertrek = null;
   C.doodT = {}; C.symbolen = []; C.reviveRust = {};
   for (const p of pvp.spelers) C.reviveRust[p] = C.t + 3;
