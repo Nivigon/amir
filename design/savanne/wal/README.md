@@ -59,7 +59,7 @@ Alle **1053 x 745**, zodat je ze zonder verschuiven wisselt en de schaduw op zij
 Staat er iemand in de gang, dan vervaagt een venster in de voorkant van de wal en kijk je de gang in, zoals bij de
 holle stam. De rest van de wal (trap, kap, verhoging, staken) blijft gewoon staan.
 
-- **De gang:** x 262 tot 872, **vloer y = 669** (de looplijn), **plafond y = 327** (1,32 Amir), ronde hoeken bovenin.
+- **De gang:** x 262 tot 872, **vloer y = 717** (de looplijn in het spel, `grond: 719`; de plint en vloerstrook zijn op verzoek 48 px omlaag geschoven, 2-12-2026, anders zweefden ze op kniehoogte), **plafond y = 327** (1,32 Amir), ronde hoeken bovenin.
   Binnen de achterwand van leem, daglicht dat door de doorgang van links naar binnen valt, een vloer van
   aangestampte aarde en vijf balken in het plafond. Om de gang heen de doorsnede van de muur, donkerder.
 - **Het venster:** `wal_gang_venster.png` zegt per pixel hoeveel van de voorkant weg mag (de gang plus de dikte van de
