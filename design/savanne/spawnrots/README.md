@@ -156,4 +156,9 @@ Eerst `achtergrond.png` (zie boven), dan de rots. De rots past op de manier van 
 grond: 766, k: 0.969 }` als achtergrond, met de twee richels als loopvlak (zwevers met look `geen`) volgens de maten
 hierboven, zoals de proef doet. De trede net zo als soort `{ w: 363, h: 184, grond: 183, k: 0.969 }`, met als loopvlak
 een plat met `thin: true` (voorlangs lopen, erop springen). De kei is een los voorwerp dat moet kunnen rollen (draaien om zijn midden), en zolang hij
-er ligt is de linkeropening dicht. `amir-king-of-africa.html` is in deze branch niet aangeraakt.
+er ligt is de linkeropening dicht.
+
+**De treden zijn los en mogen weg.** De rots, de achtergrond, de kei en het gruis werken zonder treden: elke trede is
+een eigen plaatje en een eigen loopvlak, niets ervan zit in de rots gebakken. Haal je de trede rechts weg, dan kom je
+alleen niet meer op de rechter richel (1,22 Amir) en het plateau; daar moet dan iets anders voor komen. Links is de
+optie met twee treden nog niet definitief. `amir-king-of-africa.html` is in deze branch niet aangeraakt.
