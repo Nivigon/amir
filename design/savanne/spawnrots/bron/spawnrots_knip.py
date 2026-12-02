@@ -6,8 +6,7 @@ Bron (deze map, aan elkaar geplakt uit schermtegels op schaal 1 met plak_tegels.
   De bovenste laag met de opening op het plateau tekende Grok te klein (de opening 0,7 Amir); dit script rekt die laag
   (alles boven de achterrand van het plateau) 1,2 keer breder en 1,45 keer hoger op, staand op dezelfde plek.
 - kei_b298f815.jpg: de losse ronde kei (Grok b298f815).
-- trede_89ddc734.jpg: twee lage treden links en rechts van de rots (Grok 89ddc734, een edit van spawnrots.png op wit met
-  ruimte opzij), zodat ze dezelfde blokken, kleur en textuur hebben als de rots: een platte plaat op twee ronde blokken.
+- trede_4934cdd6.jpg: de lage rotstrede, de linker van twee blokken (Grok 4934cdd6), alleen dat stuk bewaard.
 - achtergrond_8917fe4c.jpg: de rotsmassa achter de rots (Grok 8917fe4c, een edit van spawnrots.png op wit met ruimte
   erboven en een beetje opzij), nauwelijks breder dan de rots. Grok tekende de rots zelf kleiner na; de plaat wordt zo
   geschaald en verschoven dat zijn rots precies onder spawnrots.png valt (ingemeten op de twee openingen onderin en de
@@ -17,7 +16,8 @@ Bron (deze map, aan elkaar geplakt uit schermtegels op schaal 1 met plak_tegels.
 
 Uit (design/savanne/spawnrots/):
 - spawnrots.png, kei.png: wit weg, warm gemaakt zoals de andere rotsen (rots_warm.py, met de dunnere buitenrand).
-- trede.png, trede_b.png: de twee treden, looplijn op TREDE_LOOP Amir: met een sprong te halen, en van daar de richel.
+- trede.png: de lage rotstrede, looplijn op TREDE_LOOP Amir: met een sprong te halen. Daarna omgekleurd naar de steen van
+  de rots (gemiddelde en spreiding per kleurkanaal), zodat hij dezelfde kleur heeft.
 - achtergrond.png: de rotsformatie die achter spawnrots.png komt, warm gemaakt; Grok tekende hem al iets lichter en zachter (verder weg). Teken
   hem eerst en de rots erop; waar hij staat ten opzichte van de rots staat in maten.json (achtergrond.dx, dy).
 - kei_gruis.png: zachter gekeyd (afstand tot wit), zodat de losse steentjes en het stof blijven.
@@ -40,8 +40,7 @@ AMIR = 259            # px per Amir in de uitvoer
 BRON_AMIR = 310       # px per Amir in de Grok-plaat van de rots: de bovenste richel komt dan op 1,7 Amir
 KEI_HOOG = 1.60       # de kei in Amir: ruim groter dan de linkeropening
 TREDE_LOOP = 0.65     # looplijn van de trede in Amir (een sprong haalt veilig zo'n 0,7)
-TREDE_LOOPY = 361        # looplijn van beide treden in de Grok-plaat (bovenvlak van y 350 tot 372)
-TREDE_STUKKEN = {'trede': (90, 462), 'trede_b': (1448, 1822)}   # x-bereik van elke trede in de Grok-plaat
+TREDE_TOP = (100, 160)   # bovenvlak van de trede in de Grok-plaat (achterrand, voorrand), voor de looplijn
 ACHTER_S = 1.281      # achtergrond: px van spawnrots.png per px van de Grok-plaat
 ACHTER_T = (-294, -717)   # en de verschuiving: rots-x = ACHTER_S * grok-x + ACHTER_T[0], net zo voor y
 ACHTER_WAAS = (0.0, (236, 224, 204))   # menging met een lichte waas: uit, met 0,12 las hij als een losse rots
@@ -110,11 +109,17 @@ knip_massief('spawnrots', None, AMIR / BRON_AMIR)
 kei = Image.open(os.path.join(HIER, 'kei_b298f815.jpg')).convert('L')
 kh = np.where((np.array(kei) < 225).any(axis=1))[0]; kh = kh.max() - kh.min()
 knip_massief('kei', 'kei_b298f815.jpg', KEI_HOOG * AMIR / kh)
-for naam, (x0, x1) in TREDE_STUKKEN.items():                 # elke trede los uit de plaat, eigen witte rand eromheen
-    tr = Image.open(os.path.join(HIER, 'trede_89ddc734.jpg')).convert('RGB').crop((x0, 0, x1, 544))
-    tmp_bron = os.path.join(HIER, '_' + naam + '.png'); tr.save(tmp_bron)
-    onder = np.where(((255 - np.array(tr).astype(int)).max(2) > 20).any(axis=1))[0].max()
-    knip_massief(naam, '_' + naam + '.png', TREDE_LOOP * AMIR / (onder - TREDE_LOOPY)); os.remove(tmp_bron)
+tr = Image.open(os.path.join(HIER, 'trede_4934cdd6.jpg')).convert('L')
+rij = np.where((np.array(tr) < 225).any(axis=1))[0]
+loop_hoog = rij.max() - (200 + sum(TREDE_TOP) / 2)          # looplijn boven de onderkant, in px van de plaat
+knip_massief('trede', 'trede_4934cdd6.jpg', TREDE_LOOP * AMIR / loop_hoog)
+# dezelfde kleur als de rots: per kanaal het gemiddelde en de spreiding van de steen van de rots (zonder de donkere openingen)
+rots = np.array(Image.open(os.path.join(D, 'spawnrots.png'))).astype(float)
+steen = rots[(rots[..., 3] > 200) & (rots[..., :3].mean(2) > 70)][:, :3]
+tp = os.path.join(D, 'trede.png'); t = np.array(Image.open(tp)).astype(float)
+vol = t[..., 3] > 200; tv = t[vol][:, :3]
+t[..., :3] = (t[..., :3] - tv.mean(0)) / tv.std(0) * steen.std(0) + steen.mean(0)
+Image.fromarray(t.clip(0, 255).astype('uint8')).save(tp)
 knip_gruis('kei_gruis', 'gruis_34551e20.jpg', GRUIS_BREED)
 # de achtergrond
 im = Image.open(os.path.join(HIER, 'achtergrond_8917fe4c.jpg')).convert('RGB')
@@ -129,5 +134,5 @@ a = np.array(Image.open(uit)).astype(float); f, kl = ACHTER_WAAS
 a[..., :3] = a[..., :3] * (1 - f) + np.array(kl) * f
 Image.fromarray(a.clip(0, 255).astype('uint8')).save(uit)
 print('achtergrond: linksboven ten opzichte van spawnrots.png', round(ACHTER_S * bb[0] + ACHTER_T[0]), round(ACHTER_S * bb[1] + ACHTER_T[1]))
-for f in ['achtergrond.png', 'spawnrots.png', 'kei.png', 'kei_gruis.png', 'trede.png', 'trede_b.png']:
+for f in ['achtergrond.png', 'spawnrots.png', 'kei.png', 'kei_gruis.png', 'trede.png']:
     print(f, Image.open(os.path.join(D, f)).size)
