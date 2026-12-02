@@ -74,7 +74,7 @@ Live als los bouwstuk, klaar voor de map The Raid (die er nog niet is): het leve
 - Het spel tekent het plateau en het heiligdom achter de personages, met de looplijn van de plaat op de grond.
 - De treden zijn onzichtbare opstapjes (`opstap: true`, look `geen`), de hogere over de lagere heen, op 28, 56, 84 en 112
   (het bovenvlak). Amir en de bandieten lopen ze op, slangen en schorpioenen niet. Ze schalen mee met het beeld (`tempelStap`).
-- **De kalebas op het altaar:** aan het begin van elke ronde van Co-op trekt de host uit een knikkerzak van 3 met 1 raak
+- **De kalebas op het altaar:** aan het begin van elke ronde van Co-op trekt de host uit een knikkerzak van 6 met 2 raak
   (`TEMPEL.kalebas`) of er een kalebas op het lege altaar komt; ligt er nog een, dan niet. Hij zweeft een stukje (0,12 Amir) boven het
   altaar en deint heel licht op en neer (`zweef`, `bob`); je pakt hem bovenop het plateau. De gasten krijgen hem met `tkal`, wie hem pakt meldt `tkalPak` (doorgestuurd via `MP_DOOR`).
 - **Het dak** is een onzichtbare zwevende laag (`tempelDak`) op 596 (2,4 Amir), de onderkant op 540: je loopt eronderdoor

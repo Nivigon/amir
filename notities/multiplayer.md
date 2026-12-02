@@ -219,7 +219,7 @@ de lobby staat dan in het staande stokframe.
   Geen talents en geen tribe; wat je erbij krijgt koop je in de winkel.
 - **Levens:** 3 per speler, met een health-balk. Een kalebas geeft er een terug.
 - **Tonnen:** elke ronde een ton op een willekeurige bereikbare plek (straat, galerij, de daken van de lage huizen, de
-  kramen). Wat erin zit komt uit een knikkerzak: 10 knikkers, `kalebas`% kalebassen en de rest goud (3 voor wie hem breekt).
+  kramen). Wat erin zit komt uit een knikkerzak: 20 knikkers, `kalebas`% kalebassen en de rest goud (3 voor wie hem breekt).
   Is de zak leeg, dan wordt hij opnieuw gevuld. Zo komt het percentage echt uit, zonder lange droge reeksen.
 - **Lijken (16-11-2026):** een dode vijand is na `MPC.lijkWeg` (5) seconden weg, met een wolkje stof (`mpcLijkStap` bij de
   host, `mpcLijkWolk`); de gast volgt de lijst van de host en zet dan ook een wolkje. `tools/mptest.js --stokken host,gast
@@ -637,8 +637,8 @@ soort die zo begint: `mpStandaard`).
   1,8 goud per persoon. Reinier (14 levens, de dubbele treffers in het strafvenster en in zijn rug, een kap van 2 levens) is
   zo'n 5 spawns. Hij krijgt meer dan dat: 150 punten (`MPC.punten.reinier`) en 15 goud per persoon (`MPC.killGoud.reinier`),
   omdat hij met andere vijanden erbij veel taaier is dan alleen (de gok gaat niet samen met een klap van achteren).
-- **Wanneer.** In ronde `vanaf` (6) altijd (opdrachtgever, 02-12-2026), daarna uit een knikkerzak van `knikkers` (3) met
-  `raak` (1) per potje (`pvp.coop.reiZak`, regel 16; ronde 6 trekt niet uit de zak), dus 1 op de 3 rondes, hooguit een per ronde, en nooit twee tegelijk (opdrachtgever, 01-12-2026), hoeveel spawns er ook in de ronde
+- **Wanneer.** In ronde `vanaf` (6) altijd (opdrachtgever, 02-12-2026), daarna uit een knikkerzak van `knikkers` (6) met
+  `raak` (2) per potje (`pvp.coop.reiZak`, regel 16; ronde 6 trekt niet uit de zak), dus gemiddeld 1 op de 3 rondes (2 op 6, geen vast ritme), hooguit een per ronde, en nooit twee tegelijk (opdrachtgever, 01-12-2026), hoeveel spawns er ook in de ronde
   passen: leeft er nog een (`mpcReiLeeft`), dan trekt `mpcRonde` er geen, en `mpcSpawn` weigert er een tweede als grendel. Hij neemt de plek van `telt` (5) gewone spawns in (`mpcRonde`), op een willekeurige plek
   in de ronde. Hij kiest zijn doel met de aggro, en zijn draaizwaai ontwapent (stap 5 en 7 in `notities/reinier.md`). Alleen Reinier aan telt niet voor Start (`mpKnoppen`). Hij komt uit een benedendeur of van de mensenkant
   (niet in `STAD_DEUR.bovenSoorten`) en loopt op zijn doel af (`st: 'loop'` met `nader`); pas als hij je ziet (binnen
@@ -1279,7 +1279,7 @@ de marktman en de teamgenoten bewegen.
 ## Kivuli, de reizende handelaar (25-11-2026)
 
 Bij een op de drie winkelbezoeken van Co-op Survival (niet in de Co-op episode) staat Kivuli in de winkel en is Duka er nog niet.
-Welk bezoek dat is gaat met een knikkerzak van drie, een raak (`C.kivZak`, een verse zak per potje), dus twee bezoeken
+Welk bezoek dat is gaat met een knikkerzak van zes, twee raak (`C.kivZak`, een verse zak per potje), dus twee bezoeken
 achter elkaar kan, en drie zonder ook. Vroeger kwam hij alleen bij het eerste bezoek; dat kan nog met **Kivuli comes**.
 De host besluit het in `kivBesluit` en stuurt het mee met `{t:'winkel', g, kv}`; `mpcWinkelIn(geheim, kv)` zet het bij
 iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 3 shops, Every shop, First shop only), **Kivuli in the shop** (Random, At the counter, Walks in, Flips a coin, Off) en
@@ -1313,7 +1313,7 @@ iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 3 shops, Ever
   `tools/kivuli_knip.py`; `--temper` deed dat eenmalig op de bestaande frames, stempel `karakters/kivuli/.getemperd`).
   Elke winkel begint de sfeer uit (`kivStart`).
 - Zijn lachje met de mond dicht (`sounds/kivuli/lach.mp3`, ElevenLabs Sound Effects, gekozen door Tom) speelt heel soms
-  (`kivLach`, knikkerzakken): 1 op 3 bij psst, 1 op 3 bij een aankoop, 1 op 2 bij zijn vertrek.
+  (`kivLach`, knikkerzakken): 2 op 6 bij psst, 2 op 6 bij een aankoop, 2 op 4 bij zijn vertrek.
 - Wat hij zegt staat in `KIV_ZEG` (wolkjes boven zijn hoofd met `kivWolk`, en in de tekstballon van de winkel via `mpcZeg`).
 - De frames: `tools/kivuli_knip.py <map met de mp4's>`, naar `karakters/kivuli/`. Testen: `node tools/kivuli_test.js
   <versie> <duka 1|2>` maakt schermafbeeldingen van een heel bezoek.

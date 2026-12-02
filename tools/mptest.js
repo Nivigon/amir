@@ -623,6 +623,21 @@ async function kovuDukaProef(R){
   meld(await tot(G.page, () => !pvp.coop.inWinkel, null, 15000), 'met wachtMax 0: de winkel gaat dicht tijdens de reeks');
   meld(await G.page.evaluate(() => mpKoop().kovu === true && !buitHeb('bijl') && !dukaKovuMijn), 'de gast heeft Kovu toch (' + await G.page.evaluate(() => JSON.stringify({ kovu: mpKoop().kovu, bijl: buitHeb('bijl'), mijn: dukaKovuMijn, kiv: !!kivDukaWeg() })) + ')');
   meld(await H.page.evaluate(() => !dukaKovu && !dukaKovuRij.length && !dukaKovuVlucht), 'de host is de reeks kwijt');
+  // een gast die nog laadt: de host wacht op hem (DKOVU.gever), zodat hij het begin niet mist
+  await H.page.evaluate(() => { const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+  await tot(G.page, () => pvp.coop.inWinkel && !stadTrapFade && !!binnenBij(world), null, 40000);
+  await tot(H.page, () => pvp.coop.inWinkel && !stadTrapFade, null, 5000);
+  await wacht(500);
+  for (const r of R) await r.page.evaluate(() => { DKOVU.wachtMax = 90; });
+  await G.page.evaluate(() => { window._laadKlaar = false; const f = dukaKovuKlaar; dukaKovuKlaar = () => window._laadKlaar && f(); });
+  await G.page.evaluate(bijToonbank);
+  await tot(G.page, () => (binnenEBij() || {}).soort === 'bijl', null, 15000);
+  await G.page.evaluate(() => binnenE());
+  await wacht(3000);
+  meld(await H.page.evaluate(() => !dukaKovu && dukaKovuRij.length === 1), 'de gast laadt nog: de host wacht met de reeks');
+  await G.page.evaluate(() => { window._laadKlaar = true; });
+  meld(await tot(H.page, () => dukaKovu && dukaKovu.stap === 1, null, 5000), 'de gast is klaar: de host begint');
+  meld(await tot(G.page, () => dukaKovu && dukaKovu.stap === 1, null, 5000), 'en de gast ziet het begin');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --sperenzien: de gast draagt een Pathfinder in de hand, een Shield Piercer en Ardhi's Reach op de rug, met gif; de host
