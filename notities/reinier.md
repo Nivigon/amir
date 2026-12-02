@@ -461,6 +461,15 @@ Bij elke treffer op Amir (kap, zwaai, en de kap van Reinier v2) speelt `reiRaakA
 de echo van een oud slagveld eronder, een van drie versies (`rei_echo1` tot `rei_echo3`, op gelijke sterkte gezet). Alle kansen uit
 een knikkerzak (`kreetZak`, `echoZak`, `echoSoort`). Nog te doen: het slepen van de bijl als hij loopt.
 
+**De whispers** (02-12-2026, Tom): bij Play van Reinier: Test 1 kies je Whispers (Off, Soft, Medium, Loud, Very loud:
+0, 0,5, 1, 1,6, 2,4 maal `echoVol`, `duoKeuze.fluister`) en Whisper sound (Whisper of Plain, `duoKeuze.fluisterStijl`);
+buiten de Reinier-tests Medium met fluister. De fluisterbewerking (`reiFluister`, `REI_FLUISTER`) speelt de echo op de
+gedeelde AudioContext: hoogdoorlaat op 700 Hz (geen borststem), een ademkleur rond 4,5 kHz, de stem maal ruis als hese
+toonloze laag die de woorden volgt, twee geesten (45 en 110 ms later, iets lager en hoger, links en rechts), het geheel
+zwerft van de ene kant naar de andere met een galm erachter. Een compressor haalt de pieken van de hese laag en een begrenzer
+aan het eind houdt Loud en Very loud zonder kraken. Nagemeten: Medium even hard als de oude echo (energie 1,05 maal), Very
+loud zo'n 1,9 maal. Loopt de context niet of is het bestand nog niet binnen, dan de gewone echo.
+
 
 ## De kist van Reinier (de drop)
 
