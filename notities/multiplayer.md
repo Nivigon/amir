@@ -803,8 +803,8 @@ en tegen de hutmuren, in elke versie. Op de wal zelf hing er een in de gang als 
 Nacht met fakkels is niet geprobeerd: er is geen savannenacht in `MPC_VERSIE`.
 
 **De winkel** is de winkelkamer van Co-op, ver van de map (`lv.binnen` uit `MP_COOP_LEVEL`, met de achterkamer van het
-geheim zoals bij Ishmul): op tijd voor de winkel gaat het team er met een fade heen, zoals op de andere maps. Een eigen
-ingang (een hut met een deur naar een binnenkamer) is een voorstel voor later.
+geheim zoals bij Ishmul): op tijd voor de winkel gaat het team er met een fade heen, zoals op de andere maps. Zo heeft de
+opdrachtgever het gekozen (2-12-2026); een eigen ingang in het dorp (een hut met een deur, of een kraam) is afgewezen.
 
 **Revive en tonnen:** `midden` -5000 (tussen de rots en de muur), tonplekken op de vlakte en in het dorp.
 
