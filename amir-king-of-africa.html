@@ -66175,9 +66175,14 @@ function loop(now){
       const vorm = amirVormBeeld(img);               // het skinframe, niet het oude (anders een tweede Amir in de schaduw)
       amirSpiegel = { img: vorm, ox: x - pcx, y, w, h, flip: flipNu, wx: pWorld, t: performance.now() };   // voor het water (WATER_SPIEGEL)
       const fc = fakkelCast(pWorld, vloer);          // de fakkel als lichtbron: neemt de richtingsschaduw over waar het donker is
-      drawAmirSchaduw(vorm, x, y, w, h, flipNu, pcx, groundY + lift, shY,
-                      ph - (vloer === null ? 0 : vloer), scale, amirZon(vloer, pWorld) * (1 - fc.w), amirLicht());
-      fakkelSchaduw(fc, vorm, x, y, w, h, flipNu, pcx, groundY + lift, shY, scale, pWorld);
+      if (drukAmirSober()){                          // druk: ook Amir sober, de platte ellips in plaats van de silhouetten (DRUKTE)
+        const hoog = Math.max(0, ph - (vloer === null ? 0 : vloer));
+        drukEllips(pcx, shY, CHAR_H * scale * DRUKTE.amirHalf, DRUKTE.amirAlfa * Math.max(0, 1 - hoog / AMIR_SCHADUW.weg));
+      } else {
+        drawAmirSchaduw(vorm, x, y, w, h, flipNu, pcx, groundY + lift, shY,
+                        ph - (vloer === null ? 0 : vloer), scale, amirZon(vloer, pWorld) * (1 - fc.w), amirLicht());
+        fakkelSchaduw(fc, vorm, x, y, w, h, flipNu, pcx, groundY + lift, shY, scale, pWorld);
+      }
       binnenBundelSchaduw(vorm, x, y, w, h, flipNu, pcx, groundY + lift, shY, scale, groundY, cx);   // binnen: zijn schaduw in de lichtvlek van een raam
       ctx.restore();
     };
@@ -66569,7 +66574,7 @@ function loop(now){
       if (mesHand) mesTeken(mesHand, scale);            // het mes, over zijn hand heen (gespiegeld mee)
       ctx.restore();
       bnTekenAmir(groundY, scale, cx);                  // Feathers of the Bennu: Amir in de animatie, zijn ogen, de veren en de wind (BN)
-      if (!amirWeg && !blink && amirSteen <= 0 && trapAlfa > 0.01 && !bnActief())   // het licht op hem: zon, fakkel en het raam binnen (zie "licht op personages")
+      if (!amirWeg && !blink && amirSteen <= 0 && trapAlfa > 0.01 && !bnActief() && !drukAmirSober())   // het licht op hem (druk: niet, DRUKTE): zon, fakkel en het raam binnen (zie "licht op personages")
         persLicht(amirVormBeeld(img), x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), playerX(), ph, CHAR_H * scale, groundY, scale, cx, trapAlfa);   // binnen: het licht van een raam valt op hem
       rolGlansTeken(pcx, groundY + lift, scale);        // het perfecte venster van de rol-worp: een korte ster
       straalAmirTeken(pcx, groundY + lift, scale);         // de zonnestraal: stofjes naar hem toe en de ring met de tijd (STRAAL)
@@ -68177,6 +68182,7 @@ const DRUKTE = {
   vanaf: 12,          // zoveel levende vijanden in beeld of meer: druk
   naloop: 2,          // rustig pas weer onder vanaf - naloop ...
   naloopT: 1,         // ... en dan nog zoveel seconden, zodat het niet flakkert rond de grens
+  amirHalf: 0.2, amirAlfa: 2.2,   // de ellips onder Amir zelf als het druk is: halve breedte (deel van zijn lengte) en keer alfa, donkerder dan bij een vijand (drukAmirSober)
   ver: 4,             // verder dan zoveel Amir (hoogtes) van de dichtstbijzijnde levende Amir: altijd sober
   marge: 200,         // in beeld: tot zoveel schermpixels buiten de rand telt nog mee
   kleur: '#1d140f',   // de schaduw van een lijk (de bandiet, de schildbandiet)
@@ -68223,6 +68229,9 @@ function drukteStap(cx, scale, dt){
   else if (drukNu && drukTel < DRUKTE.vanaf - DRUKTE.naloop){ drukUitT -= dt; if (drukUitT <= 0) drukNu = false; }
   else if (drukNu) drukUitT = DRUKTE.naloopT;
 }
+// Amir zelf sober: alleen als het druk is (of drukteModus 'altijd'), niet op afstand zoals een vijand. Geen licht, en de
+// platte ellips in plaats van zijn twee silhouetschaduwen en die van een fakkel. Zijn schaduw in de lichtvlek van een raam blijft
+function drukAmirSober(){ return drukteModus === 'altijd' || (drukteModus !== 'uit' && drukNu); }
 // teken deze vijand (op wereld-x wx) sober: geen licht en geen silhouetschaduw. Niet voor Amir en niet voor een eindbaas
 function drukSober(wx){
   let sober;
