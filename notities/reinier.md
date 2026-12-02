@@ -457,7 +457,7 @@ Nog te doen: "Patience, kelb. One mistake... is all I need." (als hij in beeld k
 ### Als hij Amir raakt (01-12-2026)
 
 Bij elke treffer op Amir (kap, zwaai, en de kap van Reinier v2) speelt `reiRaakAmir`: altijd de klap (`raak`), 1 op 3 de kreet
-"Like ze ozzers" (`rei_ozzers.mp3`, via `reiStemZeg`, dus niet als hij net iets zei), en 1 op 3, `REI_RAAK.echoNa` (0,3 s) na de klap en op volle sterkte (`echoVol` 1; eerst 1 op 4 op 0,18, toen 0,45, allebei onhoorbaar onder de klap, daarom zijn de bestanden ook met een compressor opgehaald, de oude staan in `sounds/bron/rei_echo/`); in Reinier: Test 1 en Test 2 (`REI_LEVELS`) klinkt hij bij elke treffer, om hem te kunnen beluisteren
+"Like ze ozzers" (`rei_ozzers.mp3`, via `reiStemZeg`, dus niet als hij net iets zei), en 1 op 3, `REI_RAAK.echoNa` (0,3 s) na de klap en op volle sterkte (`echoVol` 1; eerst 1 op 4 op 0,18, toen 0,45, allebei onhoorbaar onder de klap, daarom zijn de bestanden ook met een compressor opgehaald, de oude staan in `sounds/bron/rei_echo/`); sinds 02-12 bij elk contact van de bijl (`reiEcho`): een treffer op Amir, de bijl in de grond, een blok en een slag die hij op de steel opvangt, hooguit een per `REI_RAAK.echoRust` (1,2 s); in Reinier: Test 1 en Test 2 (`REI_LEVELS`) bij elk contact, om hem te kunnen beluisteren
 de echo van een oud slagveld eronder, een van drie versies (`rei_echo1` tot `rei_echo3`, op gelijke sterkte gezet). Alle kansen uit
 een knikkerzak (`kreetZak`, `echoZak`, `echoSoort`). Nog te doen: het slepen van de bijl als hij loopt.
 

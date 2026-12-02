@@ -58506,16 +58506,25 @@ function reiStemRaak(s, soort){
 // (02-12) De echo was op 0,18 onder de klap niet te horen: nu 0,45 en 1 op 3. Ook dat bleef te zacht (de bestanden
 // zelf lagen 6 dB onder de klap): de bestanden opgehaald (de oude in sounds/bron/rei_echo/), op volle sterkte, en de
 // echo komt `echoNa` s na de klap op, zodat de klap hem niet wegdrukt.
-const REI_RAAK = { kreet: [1, 3], echo: [1, 3], echoVol: 1, echoNa: 0.3 };
+const REI_RAAK = { kreet: [1, 3], echo: [1, 3], echoVol: 1, echoNa: 0.3, echoRust: 1.2 };
 function reiZak(n, uit){ return () => Array.from({ length: uit }, (_, i) => i < n); }
 function reiRaakAmir(s){
   reiZeg('raak');
   if (reiTrek(s, 'kreetZak', reiZak(...REI_RAAK.kreet))) reiStemZeg('ozzers');
-  const echoTest = !!(level && REI_LEVELS.some(l => l.name === level.name));   // in de Reinier-tests elke treffer, om hem te kunnen beluisteren
-  if ((echoTest || reiTrek(s, 'echoZak', reiZak(...REI_RAAK.echo))) && reiGeluid){
-    const k = reiTrek(s, 'echoSoort', () => ['echo1', 'echo2', 'echo3']);
-    if (reiGeluid[k]) setTimeout(() => banStemSpeel(reiGeluid[k], REI_RAAK.echoVol), REI_RAAK.echoNa * 1000);
-  }
+  reiEcho(s);
+}
+// (02-12, Tom) De echo bij elk contact van de bijl: een treffer op Amir, de bijl in de grond, een blok en een slag die hij
+// op de steel opvangt. Uit dezelfde knikkerzak, en hooguit een per `echoRust` s, zodat een kap die Amir raakt en in de
+// grond slaat er maar een geeft. In de Reinier-tests klinkt hij bij elk contact, om hem te kunnen beluisteren.
+let reiEchoKlok = 0;
+function reiEcho(s){
+  const nu = performance.now() / 1000;
+  if (!reiGeluid || nu < reiEchoKlok) return;
+  const echoTest = !!(level && REI_LEVELS.some(l => l.name === level.name));
+  if (!echoTest && !reiTrek(s, 'echoZak', reiZak(...REI_RAAK.echo))) return;
+  reiEchoKlok = nu + REI_RAAK.echoRust;
+  const k = reiTrek(s, 'echoSoort', () => ['echo1', 'echo2', 'echo3']);
+  if (reiGeluid[k]) setTimeout(() => banStemSpeel(reiGeluid[k], REI_RAAK.echoVol), REI_RAAK.echoNa * 1000);
 }
 let reiHoopImg = null;
 let REI_DATA = null, reiBezig = false;
@@ -58728,6 +58737,7 @@ function reiZwaaiRaak(s, achter){
     tlogHint('reinieren'); const v0 = invuln, b0 = stokBlok.vang;
     mpcAu2Daz = true; mpcAu2Wap = true; hurtPlayer(s.x < px); mpcAu2Daz = false; mpcAu2Wap = false;
     const blok = stokBlok.vang !== b0;
+    if (blok) reiEcho(s);                                          // de bijl op de stokken: ook contact
     if (invuln > v0 && !blok){ reiRaakAmir(s); dazedStart(s.x < px); }   // ook de draaizwaai: ver terug en versuft (DAZED)
     if (invuln > v0 || blok) wapenKwijt(s.x < px);   // en je wapen vliegt eruit, ook als je hem blokt (ONTW); bij een gast via au2 (wp)
   }   // ook de draaizwaai: ver terug en versuft (DAZED)
@@ -58735,7 +58745,7 @@ function reiZwaaiRaak(s, achter){
 // de bijl slaat in de grond: een zware klap, een stofwolk die opspat en blijft hangen, gruis en kluiten
 function reiInslagFx(s, blad){
   const P = reiP(), base = s.base || 0;
-  reiZeg('grond');
+  reiZeg('grond'); reiEcho(s);
   shake = Math.max(shake, 0.34); hitstop = Math.max(hitstop, 0.05);
   puffWorld(blad, 14, 0, 2.4, base);
   const rnd = (a, b) => a + Math.random() * (b - a);              // de wolk (de deeltjes van Nyundo, bruStofDeeltje): laag en breed weg van het blad
@@ -59743,7 +59753,7 @@ function hitReinier2(s, soort){
   hits++; hitsEl.textContent = hits;
   if (!rei2Raakbaar(s)){                                          // fris buiten zijn raam: hij vangt de slag op de steel
     s.inv = 0.3; s.schok = 0.12; s.schokRicht = playerX() < s.x ? 1 : -1;
-    reiZeg('ruk'); banClang(s.x); if (s.sy != null) banVonk(s.x + (playerX() - s.x) * 0.45, s.sy);
+    reiZeg('ruk'); reiEcho(s); banClang(s.x); if (s.sy != null) banVonk(s.x + (playerX() - s.x) * 0.45, s.sy);
     hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.08);
     knock = playerX() < s.x ? -REI2.afweerDuw : REI2.afweerDuw;    // je wordt teruggeduwd
     return true;
