@@ -10363,8 +10363,8 @@ function tempelPak(p){ if (p.tempel != null && typeof mpCoopAan === 'function' &
 // Drie lagen: achter (op een stuk of een laag) tekent voor de grond (raidAchter, vanuit sceneGrond; nu geen stuk), midden bij
 // de terrassen achter de personages, en voor (een laag met voor) na de personages: de kei, waar Amir en de vijanden achter
 // langs lopen. Een laag met voet loopt aan de onderkant zacht uit (raidVoet). De regel op verzoek: waar je langs loopt (de
-// rots, de tent) staat net achter de voeten, waar je op staat (de kar, de opstaprotsjes) op de voeten, en waar je achter
-// langs loopt (de kei) ervoor. Een richel met opstap is een zwevende trede die je oploopt (tussen de rechter richel en het
+// rots, de tent, de kei) staat net achter de voeten, en waar je op staat (de kar, de opstaprotsjes) op de voeten. De kei
+// tekende eerst voor de personages, maar achter een kei langs lopen zag er vreemd uit (op verzoek): nu loop je ervoor langs. Een richel met opstap is een zwevende trede die je oploopt (tussen de rechter richel en het
 // plateau, elk hooguit OPSTAP.max hoger). Een wereld-x is een schermpixel: de breedte schaalt met nowScale(), dus raidStap legt de botsing opnieuw
 // als het beeld van maat verandert (net als de tempel).
 // De poort heeft levens (q.hp, RAID.poort.levens) en een plaat per stand (standen: heel, schade 1 tot 3, kapot). Kapot is
@@ -10408,6 +10408,9 @@ const RAID = {
            // het midden van de planken (mid) en de hoogte van zijn balk (balk), in px van het kader
            standen: [ 'wal_heel.png', 'wal_schade1.png', 'wal_schade2.png', 'wal_schade3.png', 'wal_kapot.png' ],
            poort: { x: 881, mid: 817, balk: 335 },
+           // de drie staken op de borstwering: dit stuk van de plaat tekent nog een keer na de personages, zodat wie op de
+           // wal staat erachter staat (op verzoek); tot net boven de kap, zodat de voeten erop blijven
+           staken: { l: 662, r: 863, t: 40, b: 170 },
            // de gang door de wal als de poort kapot is: de plaat, het venster, van l tot r, het plafond (px) en tot waar
            // de voorkant voor de personages tekent (onder het loopvlak, zodat wie bovenop staat er niet achter valt)
            gang: { src: 'wal_gang.png', venster: 'wal_gang_venster.png', l: 262, r: 872, plafond: 327, voorVan: 186 },
@@ -10437,7 +10440,7 @@ const RAID = {
                      { src: 'trede.png', w: 363, h: 184, dx: -440.4, dy: 485.2, s: 1.6, f: true, voet: 30 },    // links hoog
                      { src: 'achtergrond.png', w: 1536, h: 1144, dx: -1, dy: -366 },
                      { src: 'spawnrots.png', w: 1536, h: 777, dx: 0, dy: 0 },
-                     { src: 'kei.png', w: 414, h: 416, dx: 93, dy: 394, als: 'kei', voet: 40, voor: true },   // voor de personages, op de voorrand van de vloer
+                     { src: 'kei.png', w: 414, h: 416, dx: 93, dy: 394, als: 'kei', voet: 40 },   // achter de personages, voor de rots: je loopt er voorlangs
                      { src: 'kei_gruis.png', w: 259, h: 107, dx: 170.5, dy: 659, als: 'gruis' },
                      { src: 'trede.png', w: 363, h: 184, dx: 1298.5, dy: 596 } ],                               // rechts, naar de richel, op de voeten
             richel: [ { l: 190, r: 1110, y: 385, opstap: true },                            // het plateau (1,47 Amir), vanaf de trede op te lopen
@@ -10563,7 +10566,7 @@ function raidTeken(groundY, scale, cx, laag){
       // de poort kapot: de gang door de wal achter de personages; de voorkant tekent raidVoorkant erna
       if (L.als === 'poort' && S.gang && q.hp === 0){ const g = raidImgs[S.dir + S.gang.src]; if (imgReady(g)) ctx.drawImage(raidKlein(g, w), x0, y0, w, h); }
     }
-    if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
+    if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidStaken(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
     ctx.restore();
   }
 }
@@ -10617,6 +10620,16 @@ function raidVoorkant(q, S, sx, top, k){
   ctx.beginPath(); ctx.rect(x0 + 255 * k, y0 + S.gang.voorVan * k, (S.poort.x - 255) * k, h); ctx.clip();   // de gang: van de trap tot de poort
   if (f < 1){ ctx.globalAlpha = 1 - f; ctx.drawImage(raidKlein(im, w), x0, y0, w, h); }
   if (f > 0 && imgReady(ven)){ ctx.globalAlpha = f; ctx.drawImage(raidKlein(raidVaagBeeld(im, ven), w), x0, y0, w, h); }
+  ctx.restore();
+}
+// de staken op de borstwering voor de personages: hetzelfde stuk van de plaat van de poort, nog een keer, binnen S.staken
+function raidStaken(q, S, sx, top, k){
+  const Z = S.staken, L = S.lagen.find(l => l.als === 'poort'); if (!Z || !L) return;
+  const im = raidImgs[S.dir + S.standen[raidPoortStand(q)]]; if (!imgReady(im)) return;
+  const x0 = sx + L.dx * k, y0 = top + L.dy * k, w = L.w * k, h = L.h * k;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0 + Z.l * k, y0 + Z.t * k, (Z.r - Z.l) * k, (Z.b - Z.t) * k); ctx.clip();
+  ctx.drawImage(raidKlein(im, w), x0, y0, w, h);
   ctx.restore();
 }
 // de balk van de poort, in de stijl van vijandHpBalk maar breder, boven de boog; zolang hij niet kapot is
@@ -32365,6 +32378,7 @@ function startAttack(){
 const typing = e => e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') && e.target.type !== 'range';
 addEventListener('keydown', e => {
   if (makerOpen) return;                          // de Level Maker heeft zijn eigen scherm; het spel reageert dan niet op toetsen
+  if (e.key === 'Enter' && !e.repeat && !typing(e) && !paused && dukaKovuSkipMag()){ e.preventDefault(); dukaKovuSkip(); return; }   // Duka en Kovu overslaan
   if (winkelUIAan){                              // het winkelscherm: Escape of E sluit het, de rest doet niets
     if (invUIAan){                               // de inventory boven de winkel: Escape of I sluit hem, de winkel blijft open
       if (e.key === 'Escape' || e.key === 'i' || e.key === 'I'){ e.preventDefault(); invUIDicht(); }
@@ -41235,6 +41249,7 @@ function dukaKovuNetZet(kv){
     }
     return;
   }
+  if (kv[3] === pvp.mij && performance.now() - dukaKovuSkipT < 4000){ dukaKovu = null; return; }   // ik sloeg hem over (dukaKovuSkip)
   dukaKovuLaad(); if (!dukaKovuKlaar()){ winkelMan.flip = true; return; }   // nog aan het laden: zolang de gewone Duka, naar de klant
   const [stap, t, bt, p] = kv;
   if (!K || K.stap !== stap || K.p !== p || Math.abs(K.t - t) > 0.3){
@@ -41460,6 +41475,48 @@ function dukaKovuAf(){
   dukaKovuKrijg(); dukaKovuZwijg(); dukaKovu = null; dukaKovuRij.length = 0; dukaKovuWachtT = 0;
   for (const k in dukaKovuGeverKlaar) delete dukaKovuGeverKlaar[k]; dukaKovuVlucht = null; dukaKovuVangst.length = 0;
   if (winkelMan.fase === 'kovu'){ winkelMan.fase = 'rust'; winkelMan.flip = true; winkelMan.anim = 'idle'; winkelMan.t = 0; winkelMan.klok = 1; }
+}
+// ---- Duka en Kovu: overslaan ----
+// Wie Kovu krijgt kan de reeks overslaan met Enter (Tom, 2-12-2026): hij heeft Kovu meteen en Duka staat weer gewoon. In de
+// sandbox kan het ook (dan doet hij het na DKOVU.rust weer opnieuw). Een gast krijgt Kovu meteen zelf en vraagt de host
+// ('dkovuSkip') de reeks voor iedereen te stoppen; tot dat aankomt negeert hij de stand van de host voor zijn reeks
+// (dukaKovuSkipT). Alleen de ontvanger mag het: wie toekijkt bij de reeks van een ander kijkt mee tot het eind.
+let dukaKovuSkipT = 0;      // de gast: wanneer hij oversloeg (performance.now)
+function dukaKovuSkipMag(){
+  const K = dukaKovu; if (!K) return false;
+  if (K.p < 0) return !!dukaKovuSb;                   // de sandbox
+  return K.p === pvp?.mij && dukaKovuSfeerWil();
+}
+function dukaKovuSkip(){
+  const K = dukaKovu; if (!K) return;
+  if (K.p >= 0 && dukaGast()){                         // een gast: Kovu nu, en de host laten stoppen
+    if (dukaKovuVlucht && dukaKovuVlucht.p === K.p) dukaKovuVlucht = null;
+    dukaKovuKrijg(); dukaKovuZwijg(); dukaKovuSkipT = performance.now(); dukaKovu = null;
+    winkelMan.flip = true; winkelMan.anim = 'idle'; winkelMan.t = 0;
+    pvpZend({ t: 'dkovuSkip' }); return;
+  }
+  dukaKovuSkipHost(K.p);
+}
+// de host (of alleen): de reeks voor p stopt, wie hem krijgt heeft Kovu
+function dukaKovuSkipHost(p){
+  const K = dukaKovu, M = winkelMan; if (!K || K.p !== p) return;
+  if (dukaKovuVlucht && dukaKovuVlucht.p === p) dukaKovuVlucht = null;
+  if (p >= 0 && p === pvp?.mij) dukaKovuKrijg();
+  dukaKovuZwijg(); dukaKovu = null;
+  M.fase = 'rust'; M.flip = true; M.anim = 'idle'; M.t = 0; M.klok = winkelRnd(WINKEL.man.rust[0], WINKEL.man.rust[1]);
+  if (dukaKovuSb) dukaKovuSb.wacht = DKOVU.rust;
+}
+// de hint rechtsonder zolang je mag overslaan
+function dukaKovuSkipTeken(){
+  if (!dukaKovuSkipMag()) return;
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const fs = Math.round(Math.max(14, H * 0.024));
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.font = '700 ' + fs + 'px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+  ctx.globalAlpha = 0.55 + 0.25 * Math.sin(performance.now() / 400);
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText('Enter: skip', W - fs * 1.2 + 1, H - fs * 1.2 + 1);
+  ctx.fillStyle = '#f2e8d5'; ctx.fillText('Enter: skip', W - fs * 1.2, H - fs * 1.2);
+  ctx.restore();
 }
 // alvast laden zodra ik de bijl heb (oppakken, of de winkel in), en als gast de host ook laten laden: anders begint het
 // binnenhalen (ruim 12 MB) pas in de winkel, en een gast over internet viel dan midden in de reeks in (2-12-2026)
@@ -42170,7 +42227,8 @@ function binnenNa(groundY, scale, cx){
   kivDonkerNa(G, groundY, scale, cx);                  // Kivuli er: de kamer donker met de lichtpoel van zijn lantaarn (zie "Kivuli: de sfeer")
   dukaKovuDonkerNa(G, groundY, scale, cx);             // Duka en Kovu: de kamer donker met een warme poel rond Duka (zie "Duka en Kovu: de sfeer")
   dukaKovuLevenNa();                                   // en de groene gloed als het leven in Kovu terugkomt
-  if (dukaKovuVlucht || dukaKovuVangst.length) dukaKovuVluchtTeken(groundY, scale, cx);   // Duka en Kovu: de overhandiging, over het donker heen
+  if (dukaKovuVlucht || dukaKovuVangst.length) dukaKovuVluchtTeken(groundY, scale, cx);
+  dukaKovuSkipTeken();                                 // Enter: skip, voor wie Kovu krijgt   // Duka en Kovu: de overhandiging, over het donker heen
   wkkNaTeken();                                         // de winkel als kamer: bordjes, labels en het gekozen ding over het schemer heen (WKK)
   if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false);
   if (E && (E.soort === 'klaar' || E.soort === 'bijl')){   // de deur van de winkel: wat E hier doet, boven de knop (WK_DEUR); of de bijl aan Duka
@@ -53499,8 +53557,9 @@ function kooiScheidHouding(s){
 // Ook in de flinch (zijn eigen terugstoot) en het bijkomen daarna (stil) blijft hij staan. Zo landt de voorste altijd
 // op de speerpunt, en wordt alleen een rustig lopende maat opzij gezet.
 function schbScheidHouding(s){
-  if (s.state === 'exe' || s.verblind > 0 || s.stokStun > 0 || ticketDoorloop(s)) return 2;
-  if (s.state === 'strike' || s.state === 'vault' || s.state === 'flinch' || s.stil > 0) return 1;
+  // geraakt (flinch) of nog bijkomend van de terugslag (stil): de rest loopt langs hem heen in plaats van tegen hem op
+  if (s.state === 'exe' || s.state === 'flinch' || s.stil > 0 || s.verblind > 0 || s.stokStun > 0 || ticketDoorloop(s)) return 2;
+  if (s.state === 'strike' || s.state === 'vault') return 1;
   return 0;
 }
 // De hyena: de telegraaf en de storm (richting vast) schuiven niet. Wie wegrent, nog buiten beeld wacht of bij de roedel
@@ -56252,7 +56311,9 @@ function updateBandieten(dt, plats, cliff){
 // terugstoot van een treffer) laat de ander langs, in zijn aanval (slag, worp, spot, vault) of zijn rust na een slag
 // schuift hij niet op, zodat twee maten bij Amir niet op elkaar gaan staan.
 function banScheidHouding(s){
-  if (s.verblind > 0 || s.stokStun > 0 || s.knock || (s.rust > 0 && s.flash > 0) || ticketDoorloop(s)) return 2;
+  // wie nog bijkomt van een treffer, shove of terugslag (rust zonder rustEigen, of traag) laat de rest ook langs als
+  // de flits al voorbij is; anders stond hij na de terugslag van Full Circle bijna een seconde als een muur
+  if (s.verblind > 0 || s.stokStun > 0 || s.knock || (s.rust > 0 && (s.flash > 0 || !s.rustEigen || s.traag > 0)) || ticketDoorloop(s)) return 2;
   if (s.rust > 0 || s.state === 'slag' || s.state === 'worp' || s.state === 'spot' || s.state === 'vault' || BAN_GJ_SETS.includes(s.state) || s.air > 0) return 1;
   return 0;
 }
@@ -56361,7 +56422,7 @@ function updateBandiet(s, dt, plats, cliff){
     if (s.state === 'slag'){
       banAnim(s, dt);
       if (!s.hitUsed && s.frame >= BAN.klap){ s.hitUsed = true; if (tk && !bovenKlaar){ takelSlag(tk); wielSplinters(tk.x, terrainH(tk.x) + 0.42 * CHAR_H, s.x < tk.x ? -1 : 1, 9 + (Math.random() * 4 | 0)); } }   // splinters bij de klap, zodat de slag echt contact maakt
-      if (s.klaar){ banSet(s, 'run'); s.rust = 0.6; }
+      if (s.klaar){ banSet(s, 'run'); s.rust = 0.6; s.rustEigen = true; }
       return;
     }
     if (s.rust > 0){ s.frame = 0; s.acc = 0; return; }     // tussen twee slagen even wachten (stilstaan)
@@ -56433,7 +56494,7 @@ function updateBandiet(s, dt, plats, cliff){
     // meteen door naar run zodra hij geworpen heeft: het laatste spotframe heeft de dolk nog bij zijn
     // hand (de wegvliegframes zitten niet in de set), dus bleef die hangen terwijl het projectiel al
     // vloog, en zag je twee dolken. In run staat hij met lege hand na te hijgen (BAN_NA_SLAG)
-    if (s.klaar){ banSet(s, 'run'); s.rust = BAN_NA_SLAG; }
+    if (s.klaar){ banSet(s, 'run'); s.rust = BAN_NA_SLAG; s.rustEigen = true; }
     return;
   }
 
@@ -56466,7 +56527,7 @@ function updateBandiet(s, dt, plats, cliff){
     } else if (s.lunge !== 0){                         // de haal is voorbij: planten (geen nadrift), met een laatste wolk
       s.lunge = 0; banStofWolk(s.x, s.base || 0, 7, 0, 1.4);
     }
-    if (s.klaar){ if (!s.hitUsed) fcOpenZet(s); banSet(s, 'run'); s.rust = razNaSlag(s); }   // mis geslagen: even open (Full Circle)   // na-hijgen, dan omdraaien en weer op je af
+    if (s.klaar){ if (!s.hitUsed) fcOpenZet(s); banSet(s, 'run'); s.rust = razNaSlag(s); s.rustEigen = true; }   // mis geslagen: even open (Full Circle)   // na-hijgen, dan omdraaien en weer op je af
     return;
   }
 
@@ -56594,7 +56655,7 @@ function hitBandiet(s){
     if (s.duwId === duwId) return false;            // een keer per duw
     s.duwId = duwId; duwRaak = true; lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
     s.knock = (s.x < playerX() ? -1 : 1) * COMBO.terug.v;
-    s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); s.counter = false; banSet(s, 'run'); s.rust = COMBO.terug.rust; s.traag = COMBO.terug.traag;
+    s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); s.counter = false; banSet(s, 'run'); s.rust = COMBO.terug.rust; s.rustEigen = false; s.traag = COMBO.terug.traag;
     return true;
   }
   const sneak = !s.sluipVrij && sneakKan(s);       // de sluipaanval: van achteren op wie je niet opmerkte, in een klap dood (zie "sneak")
@@ -56609,7 +56670,7 @@ function hitBandiet(s){
   } else {
   s.knock = (s.x < playerX() ? -1 : 1) * (terug ? T.v : BAN_KNOCK);   // altijd bij jou vandaan
   s.fcVal = terug;                                 // de draaislag: aan de rand van een galerij slaat hij eraf (FC_VAL)
-  if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); banSet(s, 'run'); s.rust = terug ? T.rust : BAN_NA_HIT; s.traag = terug ? T.traag : 0; s.traagMax = s.traag; s.traagK = 1; return true; }
+  if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); banSet(s, 'run'); s.rust = terug ? T.rust : BAN_NA_HIT; s.rustEigen = false; s.traag = terug ? T.traag : 0; s.traagMax = s.traag; s.traagK = 1; return true; }
   }
   if (gjLucht) s.gjVal = true;                       // in de lucht gedood: hij valt zijn baan uit en sterft onderweg (banGjVal)
   s.deadFace = s.face;                                // de kant waar hij op keek: zo valt hij
@@ -69499,7 +69560,7 @@ function loop(now){
     gkStofTeken(cx, scale, groundY);                // de grondklap: stof en steentjes, voor Amir en de vijanden langs (GK)
     tonVoorTeken(groundY, scale, cx);              // de stukken ton die naar de camera vliegen
     holstamVoor(groundY, scale, cx);               // de holle stam: de schil voor Amir en de vijanden (na de vijanden, zodat een bandiet in de stam erachter staat), en de vuurvliegjes
-    raidTeken(groundY, scale, cx, 'voor');         // The Raid: de kei voor de spawnrots, Amir en de vijanden lopen erachter langs (RAID)
+    raidTeken(groundY, scale, cx, 'voor');         // The Raid: de voorkant van de kapotte wal en de balk van de poort (RAID)
 
     // ---- de speer (of de lage zwaai) tegen het takelwiel ----
     // In de bandiet-arena (na de aankomst) is het wiel weg: dan beweegt het plateau alleen de fasemachine (golfB/golfC),
@@ -84687,10 +84748,31 @@ function mpcWisselUit(){
 function mpcGastDoel(p){ const g = pvpAnderNu(p); return !!(g && g.x != null && !g.d && pvp.spelers.includes(p)); }
 // voor wie is deze vijand bezig: het slot van de dichtstbijzijnde levende speler (0 de host). Met een marge, zodat hij
 // niet heen en weer wisselt: zijn doel blijft tot een ander MPC.wissel dichterbij is. Leeft niemand, dan de host
-function mpcDoel(o){
+// Een speler op een ander niveau (een galerij, dak of terras boven of onder de vijand) komt achteraan: staat er een
+// teamgenoot op zijn eigen niveau, dan gaat hij daarheen, hoe ver ook (MPC_NIVEAU). Een vogel vliegt overal heen. Een
+// schutter (kruisboog) en een spugende slang houden je op een ander niveau wel, maar alleen met een vrij schot: zit er
+// grond, rots of een galerij of dak van de stad tussen, dan zoeken ze ook een ander (mpcSchotVrij)
+const MPC_NIVEAU = { straf: 1e5, vrij: ['vogels'], borst: 0.5 };
+function mpcSchutter(o, k){ return k === 'kruisbogen' || (k === 'snakes' && spuwer(o)); }
+function mpcSchotVrij(o, x, h){
+  const h0 = (o.base || 0) + CHAR_H * MPC_NIVEAU.borst, h1 = h + CHAR_H * MPC_NIVEAU.borst;
+  if (!zichtLijnVrij(o.x, h0, x, h1)) return false;
+  if (level && level.stad && h1 !== h0){              // een plank van een galerij of een dak houdt een bout of gif tegen
+    for (const p of stadVloeren()){
+      const t = (p.topH - h0) / (h1 - h0);
+      if (t <= 0 || t >= 1) continue;
+      const px = o.x + (x - o.x) * t;
+      if (px > p.left && px < p.right) return false;
+    }
+  }
+  return true;
+}
+function mpcDoel(o, k){
   const rp = raidPoortDoel(o);                       // The Raid: niemand buiten de muur, dan slaat hij op de poort
   if (rp != null){ o.mpDoel = rp; return rp; }
-  const oh = o.base || 0, afst = (x, h) => Math.abs(o.x - x) + Math.abs(oh - h) * 1.5;
+  const oh = o.base || 0, niv = !MPC_NIVEAU.vrij.includes(k), schut = mpcSchutter(o, k);
+  const anders = (x, h) => niv && Math.abs((vloerBij(x, h) || 0) - oh) > BAN_HOOGTE && !(schut && mpcSchotVrij(o, x, h));
+  const afst = (x, h) => Math.abs(o.x - x) + Math.abs(oh - h) * 1.5 + (anders(x, h) ? MPC_NIVEAU.straf : 0);
   let best = null, bd = Infinity, nd = null;
   const c = [];                                      // wie hij kan kiezen, voor de aggro van Reinier
   const kijk = (p, x, h) => { const d = afst(x, h) + (islotMirAan(p) ? 1e6 : 0); c.push({ p, d }); if (d < bd){ bd = d; best = p; } if (p === o.mpDoel) nd = d; };   // ISLOT: liever wie hij ziet
@@ -84736,7 +84818,7 @@ function mpcUpdateKaal(orig, k){
 }
 function mpcUpdateGroepen(orig, k, self, a){
   const q = mpcLijst(k), alle = q.l().slice(), groep = new Map();
-  for (const o of alle){ const p = mpcDoel(o); if (!groep.has(p)) groep.set(p, []); groep.get(p).push(o); }
+  for (const o of alle){ const p = mpcDoel(o, k); if (!groep.has(p)) groep.set(p, []); groep.get(p).push(o); }
   if (!alle.length || (groep.size === 1 && groep.has(0))){ islotMirOm(0, () => orig.apply(self, a), k); return; }
   const host = groep.get(0) || [];
   mpcZet(q, host);
@@ -85818,6 +85900,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
   if (m.t === 'winkelUit'){ if (!pvp.host) mpcWinkelUit(); return true; }
   if (m.t === 'dkovuLaad'){ if (pvp.host) dukaKovuLaad(); return true; }   // een gast heeft de bijl: alvast laden
+  if (m.t === 'dkovuSkip'){ if (pvp.host) dukaKovuSkipHost(m.p); return true; }   // de ontvanger slaat de reeks over
   if (m.t === 'dkovuKlaar'){ if (pvp.host) dukaKovuGeverKlaar[m.p] = true; return true; }   // de gever heeft alles binnen
   if (m.t === 'dkovu'){ if (m.k) dukaKovuGeverKlaar[m.p] = true; if (pvp.host && pvp.coop.inWinkel){ dukaKovuLaad(); if (!dukaKovuRij.includes(m.p) && !(dukaKovu && dukaKovu.p === m.p)) dukaKovuRij.push(m.p); } return true; }   // een gast gaf Duka de bijl (zie "Duka en Kovu")
   if (m.t === 'wkvertrek'){ if (!pvp.host && C.inWinkel){ C.vertrek = m.aan ? performance.now() + MPC_WINKEL_WEG.aftel * 1000 : null; mpcVertrekToon(); if (winkelUIAan) mpcWinkelToon(); } return true; }

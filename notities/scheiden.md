@@ -15,6 +15,12 @@ easing (`MOB_SCHEID_K`). Alleen wie op dezelfde vloer staat (`MOB_SCHEID_HOOG`) 
 De houding zegt per vijand: 0 gewoon (allebei de helft van de duw), 1 in zijn aanval (hij schuift niet, de ander krijgt
 de hele duw), 2 uitgeschakeld of geregisseerd (geen scheiding, de ander loopt langs hem heen).
 
+Wie geraakt is of bijkomt, staat de hele tijd op houding 2, niet alleen tijdens de flits. De bandiet: `rust` na een
+treffer, shove, grondklap of terugslag (`rustEigen` is dan `false`, of hij is nog `traag`). Alleen de rust na zijn eigen
+slag of worp (`rustEigen: true`) blijft houding 1. De schildbandiet: `flinch` en de `stil` na de terugslag. Daarvoor zakte
+een bandiet na de flits van 0,3 s naar houding 1 en stond hij na de terugslag van Full Circle (`rust` 1,2 s) bijna een
+seconde als een muur: wie achter hem op Amir af rende, kreeg de hele duw en bleef op zijn plek rennen.
+
 ## Waarom de houding nodig is
 
 Uitgezocht per soort voor de uitbreiding (november 2026):
