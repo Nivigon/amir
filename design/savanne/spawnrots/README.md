@@ -16,7 +16,7 @@ textuurgrootte niet op (zie `bron/proef_*.jpg`).
 | `spawnrots.png` | 1536 x 777 | de rots met alle drie de openingen open (de kei zit er niet in) |
 | `achtergrond.png` | 1536 x 1144 | een rotsmassa achter en boven de rots, zodat hij deel lijkt van een grotere kopje |
 | `kei.png` | 414 x 416 | de losse kei voor links, rond (raakt de grond in een punt), 1,6 Amir |
-| `trede.png` | 363 x 184 | de losse lage rotstrede rechts tegen de rots, looplijn op 0,65 Amir |
+| `trede.png`, `trede_b.png` | 445 x 188 | twee losse lage treden (een platte plaat op twee blokken, zelfde steen als de rots), looplijn op 0,65 Amir |
 | `kei_gruis.png` | 259 x 107 | een hoopje brokken met wat stof, voor waar de kei lag, 1 Amir breed |
 | `bron/` | | de Grok-originelen, het knipscript, de maten en de stijlproef |
 
@@ -33,7 +33,8 @@ Opnieuw maken: `python3 design/savanne/spawnrots/bron/spawnrots_knip.py` (vanuit
 | de achtergrond (edit van spawnrots.png op wit) | **8917fe4c** | `bron/achtergrond_8917fe4c.jpg` |
 | afgekeurd: achtergrond twee keer zo breed als de rots (te vol) | cdf7dab3 | niet gebruikt |
 | de kei | **b298f815** | `bron/kei_b298f815.jpg` |
-| de trede (de linker van twee blokken) | **4934cdd6** | `bron/trede_4934cdd6.jpg` |
+| de treden (edit van spawnrots.png op wit, links en rechts een trede erbij) | **89ddc734** | `bron/trede_89ddc734.jpg` |
+| afgekeurd: losse treden met een andere kleur en textuur (schors-achtig) | 4934cdd6 | niet gebruikt |
 | afgekeurd: een hoge trede (werd een gestapelde boomstronk, geen bovenvlak) | 22a9013d | niet gebruikt |
 | het gruis | **34551e20** | `bron/gruis_34551e20.jpg` |
 | het gruis, platte versie (afgekeurd: ingame een zwevende schijf) | 2bc214a2 | `bron/gruis_plat_2bc214a2.jpg` |
@@ -88,28 +89,29 @@ Alles gemeten in de uitgeknipte platen. Hoogtes in Amir rekenen met 259 px. In d
   onderkant op y 793 van de rots, midden op y 586. Dan dekt hij de hele opening, ook de onderhoeken, en steekt hij er
   rondom ruim buiten.
 
-### trede.png
+### trede.png en trede_b.png
 
-- **Looplijn: y 14**, onderkant (grondlijn) y 183: de looplijn ligt **169 px (0,65 Amir, 164 wereld) boven de grond**.
-  Een sprong haalt 208 wereld, dus je springt er van de grond op; van de trede naar de rechter richel is 142 wereld.
-- Bovenvlak van y 0 tot y 28, loopbaar van x 11 tot 351 van de trede.
-- **Plek: midden op x 1480 van de rots** (in px van `spawnrots.png`, met dezelfde grondlijn). Dan staat hij voor de
-  rechterste rotsblok, loopbaar van x 1310 tot 1650 van de rots, en overlapt hij de rechter richel (tot 1385): eerst de
-  trede, dan de richel, dan het plateau.
+- Twee varianten van dezelfde soort trede: een platte granietplaat op twee ronde blokken, uit dezelfde plaat als de rots
+  getekend (Grok 89ddc734 is een edit van `spawnrots.png`), dus zelfde blokken, kleur en textuur.
+- **Looplijn: y 16**, onderkant (grondlijn) y 187: de looplijn ligt **171 px (0,65 Amir, 166 wereld) boven de grond**.
+  Een sprong haalt 208 wereld, dus je springt er van de grond op; van de trede naar de rechter richel is 140 wereld.
+- Loopbaar is alleen de plaat: **x 63 tot 382** van de trede (de blokken eronder steken opzij uit).
+- **Plek rechts: midden op x 1480 van de rots** (in px van `spawnrots.png`, met dezelfde grondlijn). Loopbaar van x 1321
+  tot 1640 van de rots, en het overlapt de rechter richel (tot 1385): eerst de trede, dan de richel, dan het plateau.
 - **Hij blokkeert niets.** Op de grond loop je er gewoon voorlangs; de bovenkant draagt alleen van bovenaf. In de proef
   is dat een plat met `thin: true` (zie `blockByPlatforms`: "onder een richel loop je gewoon door"), niet een zwever:
-  een zwever met zo'n lage onderkant duwt Amir eronder in een buk. Een hogere trap kan met dezelfde plaat groter
-  geschaald (`s` 2 geeft een looplijn op 1,3 Amir), elke trede hooguit 0,7 Amir boven de vorige.
+  een zwever met zo'n lage onderkant duwt Amir eronder in een buk. Een hogere trede kan met dezelfde plaat groter
+  geschaald, elke trede hooguit 0,7 Amir boven de vorige.
 
 ### Optie: treden links
 
 Links is er geen lagere richel en ligt het plateau op 1,47 Amir (369 wereld), dus daar zijn twee treden nodig. In de
-proef staan ze gespiegeld (`f`), als `trede.png` op twee groottes (in px van `spawnrots.png`):
+proef staan ze gespiegeld (`f`), op twee groottes (in px van `spawnrots.png`):
 
-- **laag:** midden op x -470, grootte 1: looplijn 0,65 Amir (164 wereld)
-- **hoog:** midden op x -150, grootte 1,6: looplijn 1,04 Amir (262 wereld)
+- **laag:** `trede.png`, midden op x -470, grootte 1: looplijn 0,65 Amir (166 wereld)
+- **hoog:** `trede_b.png`, midden op x -150, grootte 1,6: looplijn 1,05 Amir (265 wereld)
 
-Van de grond naar laag 164, naar hoog 98, naar het plateau 107: allemaal ruim binnen een sprong. Ze staan links van de
+Van de grond naar laag 166, naar hoog 99, naar het plateau 104: allemaal ruim binnen een sprong. Ze staan links van de
 rots, zodat ze de linkeropening en de kei vrij laten. Ook hier een plat met `thin: true`.
 
 ### kei_gruis.png
