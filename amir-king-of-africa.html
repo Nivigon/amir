@@ -40003,10 +40003,17 @@ const DKOVU = {
   los: 169,                 // op dit bronbeeld van clip 4 verlaat de balk zijn hand: dan krijgt de speler Kovu
   // de wapens: lang als deel van zijn figuurhoogte, grip waar zijn hand zit (deel van de lengte vanaf de achterkant),
   // steel de y van de steel in het plaatje (de kop wijst in het plaatje naar rechts)
-  bijl: { src: 'design/kovu/bijl.png', lang: 0.5, grip: 0.5, steel: 120 },
+  // de bijl is dood (Tom, 2-12-2026): de magie is eruit, dus Duka houdt de doffe versie vast en ook op het blad ligt
+  // hij dof (tools/kovu_dof.py: bijl_dof.png en breek/dof/); pas als Kovu klaar is komt het leven terug (leven)
+  bijl: { src: 'design/kovu/bijl_dof.png', lang: 0.5, grip: 0.5, steel: 120 },
   kovu: { src: 'design/kovu/kovu.png', lang: 0.46, grip: 0.36, steel: 98.5 },
   // de breekanimatie op het blad: de bijl beslaat x 20 tot 639 van een beeld, de steel ligt op y 186
-  breek: { json: 'design/kovu/breek/breek.json', dir: 'design/kovu/breek/', bijlL: 20, bijlB: 619, steel: 186, dx: 0.25, op: 0.03 },
+  breek: { json: 'design/kovu/breek/breek.json', dir: 'design/kovu/breek/', dof: 'design/kovu/breek/dof/', bijlL: 20, bijlB: 619, steel: 186, dx: 0.25, op: 0.03 },
+  // het leven komt terug (Tom, 2-12-2026): als het breken bijna klaar is (voor s voor het eind) vloeit Kovu op het blad in
+  // duur s over van dof naar levend, met een groene gloed die opbloeit (piek) en dan zacht blijft (rust) tot hij hem
+  // oppakt en dan in uit s uitdooft, een groen licht in de donkere kamer (licht: straal in Amir) en vonkjes. kop: waar de kop van
+  // Kovu ligt in een beeld van de breekanimatie (x, y in pixels van het beeld)
+  leven: { voor: 0.35, duur: 1.1, piek: 1, rust: 0.35, uit: 1.2, licht: 1.5, kop: [585, 165], gloed: 1.1, vonk: 14 },
   // de sfeer (Tom, 1-12-2026, net als bij Kivuli): de kamer wordt donker met een warme poel rond Duka en de toonbank, en
   // music/kovu.mp3 (Suno, 32 s, de opbloei valt rond Kovu omhoog) vervangt de winkelmuziek; de gewone muziek zakt
   sfeer: { donker: [96, 88, 118], poel: 1.9, inT: 1.4, uitT: 2.0, muz: { src: 'music/kovu.mp3', vol: 0.34, in: 1.0, uit: 2.4, dempt: 0.1 } },
@@ -40058,7 +40065,7 @@ const DKOVU = {
   naVertrek: 1.2, wachtMax: 90,   // 90: met het vertellen duurt de reeks ruim een minuut
   rust: 1.5,                // de sandbox: zo lang staat hij in zijn idle voor hij het opnieuw doet
   traag: 1,                 // de sandboxknop Kovu slow zet dit op 0.3
-  data: null, img: null, wapen: null, breekData: null, breekImg: null, laadt: false
+  data: null, img: null, wapen: null, breekData: null, breekImg: null, breekLeef: null, laadt: false
 };
 let dukaKovu = null;        // de lopende reeks: { stap (1, 2, 3, 'fade', 4), t, breekT, p (wie Kovu krijgt), los (Kovu is weg) }
 let dukaKovuSb = null;      // de sandbox: { modus: 'heel' of 'overgang', wacht }
@@ -40112,7 +40119,10 @@ function dukaKovuLaad(){
     D.data = j;
   }).catch(() => console.warn('ontbreekt: ' + D.json));
   fetch(D.breek.json).then(r => r.json()).then(j => {
-    D.breekImg = {}; for (const [n] of j.reeks) if (!D.breekImg[n]) D.breekImg[n] = zetBron(new Image(), D.breek.dir + n + '.webp', () => {});
+    D.breekImg = {}; D.breekLeef = {};
+    for (const [n] of j.reeks) if (!D.breekImg[n]) D.breekImg[n] = zetBron(new Image(), D.breek.dof + n + '.webp', () => {});
+    const laatst = j.reeks[j.reeks.length - 1][0];   // het levende origineel van het eindbeeld (Kovu op het blad)
+    D.breekLeef[laatst] = zetBron(new Image(), D.breek.dir + laatst + '.webp', () => {});
     j.duur = j.reeks.reduce((s, [, n]) => s + n, 0) / j.fps; D.breekData = j;
   }).catch(() => console.warn('ontbreekt: ' + D.breek.json));
 }
@@ -40217,6 +40227,13 @@ function dukaKovuDonkerNa(G, groundY, scale, cx){
     gr.addColorStop(0, 'rgba(255,232,198,' + a + ')'); gr.addColorStop(0.35, 'rgba(255,214,170,' + (0.6 * a) + ')'); gr.addColorStop(0.7, 'rgba(255,200,150,' + (0.18 * a) + ')'); gr.addColorStop(1, 'rgba(255,195,145,0)');
     g.fillStyle = gr; g.fillRect(px - R, qy - R, R * 2, R * 2);
   }
+  const P = dukaKovu && dukaKovu.levenP, PE = dukaKovuLevenE();   // het leven komt terug: groen licht van Kovu op het blad
+  if (P && PE > 0.001){
+    const q = T.transformPoint(new DOMPoint(P.x, P.y)), RL = DKOVU.leven.licht * P.A * Math.hypot(T.a, T.b) * k, e = Math.min(1, PE) * S.donker;
+    const gl = g.createRadialGradient(q.x * k, q.y * k, 0, q.x * k, q.y * k, RL);
+    gl.addColorStop(0, 'rgba(120,255,150,' + (0.7 * e) + ')'); gl.addColorStop(0.4, 'rgba(80,220,120,' + (0.3 * e) + ')'); gl.addColorStop(1, 'rgba(60,200,100,0)');
+    g.fillStyle = gl; g.fillRect(q.x * k - RL, q.y * k - RL, RL * 2, RL * 2);
+  }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(S.doek, 0, 0, cw, ch);
   ctx.restore();
 }
@@ -40239,7 +40256,7 @@ function dukaKovuMuzStap(){
 function dukaKovuKlaar(){
   const D = DKOVU; if (!D.data || !D.breekData || !imgReady(D.wapen.bijl) || !imgReady(D.wapen.kovu)) return false;
   for (const m in D.img) for (const f of D.img[m]) if (!imgReady(f.im) || (f.voor && !imgReady(f.voor))) return false;
-  return Object.values(D.breekImg).every(imgReady);
+  return Object.values(D.breekImg).every(imgReady) && Object.values(D.breekLeef).every(imgReady);
 }
 // het index van een bronbeeld in een map
 function dukaKovuIdx(m, bron){ return DKOVU.data.maps[m].findIndex(e => e.bron >= bron); }
@@ -40446,9 +40463,46 @@ function dukaKovuBlad(nx, vloer, A){
   const im = D.breekImg[naam]; if (!imgReady(im)) return;
   const k = A * DUKA.tall * D.bijl.lang / B.bijlB;   // even lang als de bijl in zijn handen
   const blad = vloer - WINKEL.toonbankAmir * A * (1 - WINKEL.toonbankStaan) - B.op * A;
-  const mx = nx + B.dx * A;
+  const mx = nx + B.dx * A, x0 = mx - (B.bijlL + B.bijlB / 2) * k, y0 = blad - B.steel * k;
   ctx.save(); ctx.globalAlpha *= alfa;
-  ctx.drawImage(im, mx - (B.bijlL + B.bijlB / 2) * k, blad - B.steel * k, im.naturalWidth * k, im.naturalHeight * k);
+  ctx.drawImage(im, x0, y0, im.naturalWidth * k, im.naturalHeight * k);
+  // het leven komt terug: het levende eindbeeld eroverheen, en de gloed (de rest in dukaKovuLevenNa, na het donker)
+  const L = dukaKovuLeven(), leef = D.breekLeef[naam];
+  if (L.u > 0 && leef && imgReady(leef)){ ctx.globalAlpha = alfa * L.u; ctx.drawImage(leef, x0, y0, leef.naturalWidth * k, leef.naturalHeight * k); }
+  ctx.restore();
+  K.levenP = L.e > 0.001 ? { x: x0 + D.leven.kop[0] * k, y: y0 + D.leven.kop[1] * k, A, e: L.e, t: L.t } : null;   // in de fade en clip 4 dooft hij uit (dukaKovuLevenE)
+}
+// hoe ver het leven terug is: u (0 tot 1, dof naar levend), e (de sterkte van de gloed) en t (s sinds het begon)
+function dukaKovuLeven(){
+  const D = DKOVU, K = dukaKovu, R = D.breekData, V = D.leven;
+  if (!K || !R || K.breekT === null || K.breekT === undefined) return { u: 0, e: 0, t: 0 };
+  const t = K.breekT - (R.duur - V.voor); if (t <= 0) return { u: 0, e: 0, t: 0 };
+  const u = Math.min(1, t / V.duur), z = u * u * (3 - 2 * u);
+  const op = t < V.duur ? Math.sin(Math.PI * 0.5 * t / V.duur) * V.piek : V.rust + (V.piek - V.rust) * Math.exp(-(t - V.duur) * 2.2);
+  return { u: z, e: op * (1 + 0.06 * Math.sin(t * 7.3) + 0.04 * Math.sin(t * 13.1)), t };
+}
+// na het donker: de groene gloed om de kop van Kovu op het blad en de vonkjes, zodat ze door de donkere kamer heen schijnen
+// de sterkte nu: op het blad zoals dukaKovuLeven, en als hij Kovu oppakt (de fade en clip 4) dooft het in uit s uit
+function dukaKovuLevenE(){
+  const K = dukaKovu, P = K && K.levenP; if (!P) return 0;
+  if (K.stap === 'fade' || K.stap === 4) return P.e * Math.max(0, 1 - K.t / DKOVU.leven.uit);
+  return P.e;
+}
+function dukaKovuLevenNa(){
+  const K = dukaKovu, P = K && K.levenP, E = dukaKovuLevenE(); if (!P || !(E > 0.001)) return;
+  const tt = K.stap === 'fade' || K.stap === 4 ? P.t + K.t : P.t;   // de vonkjes blijven stijgen als het blad niet meer tekent
+  const V = DKOVU.leven, R = V.gloed * P.A, e = Math.min(1.2, E);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, R);
+  g.addColorStop(0, 'rgba(150,255,170,' + (0.55 * e) + ')'); g.addColorStop(0.25, 'rgba(70,230,120,' + (0.32 * e) + ')');
+  g.addColorStop(0.6, 'rgba(30,170,80,' + (0.1 * e) + ')'); g.addColorStop(1, 'rgba(20,140,60,0)');
+  ctx.fillStyle = g; ctx.fillRect(P.x - R, P.y - R, 2 * R, 2 * R);
+  for (let i = 0; i < V.vonk; i++){                  // vonkjes: elk zijn eigen ritme, ze stijgen op en doven uit
+    const f = ((tt * (0.55 + 0.37 * ((i * 7) % 5) / 5) + i * 0.618) % 1), a = Math.sin(Math.PI * f) * e;
+    const vx = P.x + (((i * 53) % 17) / 17 - 0.5) * 0.45 * P.A + Math.sin(tt * 2 + i) * 0.03 * P.A, vy = P.y + 0.05 * P.A - f * 0.6 * P.A;
+    const r = (0.008 + 0.006 * ((i * 3) % 4) / 4) * P.A;
+    ctx.fillStyle = 'rgba(170,255,180,' + (0.9 * a) + ')'; ctx.beginPath(); ctx.arc(vx, vy, r, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.restore();
 }
 // elk beeld: de marktman loopt; achter de toonbank moet Amir sluipen. Loop je rechtop (langer dan geheim.hoor) of draait
@@ -40731,6 +40785,7 @@ function binnenNa(groundY, scale, cx){
   ctx.restore();
   kivDonkerNa(G, groundY, scale, cx);                  // Kivuli er: de kamer donker met de lichtpoel van zijn lantaarn (zie "Kivuli: de sfeer")
   dukaKovuDonkerNa(G, groundY, scale, cx);             // Duka en Kovu: de kamer donker met een warme poel rond Duka (zie "Duka en Kovu: de sfeer")
+  dukaKovuLevenNa();                                   // en de groene gloed als het leven in Kovu terugkomt
   if (dukaKovuVlucht || dukaKovuVangst.length) dukaKovuVluchtTeken(groundY, scale, cx);   // Duka en Kovu: de overhandiging, over het donker heen
   wkkNaTeken();                                         // de winkel als kamer: bordjes, labels en het gekozen ding over het schemer heen (WKK)
   if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false);

@@ -890,6 +890,13 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   (`vertel.meng`, de clip is net iets anders getekend). De bijl is veel langer dan de groene balk en zou de uitgestoken arm
   bedekken: tijdens het gebaar schuift hij de bijl langs de steel naar zich toe (`vertel.opzij`, 58 doek-pixels), zodat de
   kop bij zijn hand eindigt en de arm vrij is.
+  **De dode bijl en het leven dat terugkomt (Tom, 2-12-2026)** (`DKOVU.leven`, `dukaKovuLeven`, `dukaKovuLevenE`,
+  `dukaKovuLevenNa`, `tools/kovu_dof.py`): de bijl die Duka krijgt heeft zijn magie kwijt, dus hij houdt een doffe versie
+  vast (`design/kovu/bijl_dof.png`: grauwer en donkerder, de groene wimpel en koorden bijna grijs olijf) en ook de
+  breekanimatie op het blad is dof (`design/kovu/breek/dof/`). Vlak voor het breken klaar is (`leven.voor` s voor het eind)
+  komt het leven terug: Kovu op het blad vloeit in `leven.duur` s over in het levende eindbeeld, een groene gloed bloeit op
+  (piek) en blijft zacht hangen (rust), een groen licht valt door de donkere kamer (in `dukaKovuDonkerNa`) en vonkjes stijgen
+  op; als hij Kovu oppakt dooft het in `leven.uit` s uit. Kovu in zijn handen is het levende origineel.
   **De overhandiging (Tom, 1-12-2026)** (`DKOVU.vlucht`, `dukaKovuVlucht`, `dukaKovuVluchtStart`, `dukaKovuVluchtTeken`,
   `dukaKovuVangst`, `dukaKovuDoel`, `dukaKovuAankondig`): een speciaal moment hoort gedeeld te zijn, dus het moet voor de
   anderen duidelijk zijn voor wie het is en waar het eindigt. Tot `DKOVU.los` onthoudt `dukaKovuTeken` waar Kovu in de
