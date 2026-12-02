@@ -2069,7 +2069,8 @@
 <div id="kovuaurapaneel" style="display:none; position:fixed; right:12px; top:56px; z-index:40; max-height:calc(100vh - 70px); overflow:auto; background:rgba(14,24,12,0.88); color:#e4f5dc; padding:8px 12px; border-radius:8px; font:13px system-ui, sans-serif; line-height:1.75; width:330px">
   <b>Kovu aura tuning</b> <button id="kovuauradicht" type="button" style="float:right">Close</button><br>
   <label>Style <select id="kovuaurasoort"><option value="uit">Off</option><option value="gloed">Glow</option><option value="vlam">Flame</option><option value="saiyan">Saiyan (weapon)</option><option value="lijf">Saiyan (Amir and weapon)</option></select></label><br>
-  <label><input id="kovuaura_altijd" type="checkbox"> Always on (no enemies needed)</label>
+  <label><input id="kovuaura_altijd" type="checkbox"> Always on (no enemies needed)</label><br>
+  <label><input id="kovuaura_lijf" type="checkbox"> Green glow around Amir</label>
   <div id="kovuaurarijen"></div>
   <button id="kovuaurastd" type="button">Default</button> <button id="kovuauracopy" type="button">Copy settings</button>
   <div id="kovuauratekst" style="font:11px monospace; opacity:0.8; word-break:break-all; margin-top:4px"></div>
@@ -24725,7 +24726,8 @@ function kovuTreffer(s){
 // bij een treffer van een heel leven bij komt (KOVU.extra - 1). Een keer per treffer aanroepen: het trekt uit de knikkerzak
 function kovuStokK(s){ return stokAan() && atkStok && steekLive() ? kovuTreffer(s) : 1; }
 function kovuStokExtra(s){ return kovuStokK(s) - 1; }
-function kovuGloed(){ return kovuGloedK > 0 ? kovuGloedK * (0.78 + 0.22 * Math.sin(performance.now() / 1000 * 4.2)) : 0; }
+function kovuGloed(){ return kovuGloedK > 0 && KOVU_AURA.lijfGloed !== false ?   // lijfGloed: de gloed om Amir zelf (KOVU_AURA)
+    kovuGloedK * (0.78 + 0.22 * Math.sin(performance.now() / 1000 * 4.2)) : 0; }
 // voor Amir: de groene ring bij het ontwaken, en de flitsen van de speciale treffers
 // ---- de stokken in de inventory, en het venster van Kovu ----
 // Met de stokken staat bovenin de inventory een rij met de stokken in je handen (invSperenLijst geeft dan stokInfoLijst):
@@ -24833,7 +24835,7 @@ function kovuTeken(pcx, groundY, lift, scale, cx){
 // saiyan (losse vlamtongen van het wapen), lijf (ook een vlammenkleed om Amir).
 // Afstellen: het zwevende paneel na de sandboxknop Kovu aura (kovuAuraPaneel), de browser onthoudt de stand.
 const KOVU_AURA_STANDAARD = {
-  soort: 'vlam', altijd: false,
+  soort: 'vlam', altijd: false, lijfGloed: true,   // lijfGloed: de groene gloed om Amir zelf (kovuGloed); uit is alleen het wapen
   vlamHoog: 120, vlamZwaai: 14, vlamSmal: 0.45, vlamTong: 0.8, vlamDek: 0.9, vlamVan: 0, vlamZacht: 1, vlamDans: 1,   // de vlam: hoogte (framepixels), zwaai, smaller naar boven, tongen, sterkte
   puls: 2, scherp: 3, groei: 0.6,           // kloppen per seconde, hoe scherp de piek, hoeveel de gloed op de piek groeit
   waas: 0.75, waasBreed: 0.04,              // de donkergroene waas achter de knots: dekking, blur in Amir
@@ -80027,6 +80029,7 @@ function kovuAuraPaneelBouw(){
   }
   document.getElementById('kovuaurasoort').addEventListener('change', e => { KOVU_AURA.soort = e.target.value; kovuAuraBewaar(); cv.focus(); });
   document.getElementById('kovuaura_altijd').addEventListener('change', e => { KOVU_AURA.altijd = e.target.checked; kovuAuraBewaar(); cv.focus(); });
+  document.getElementById('kovuaura_lijf').addEventListener('change', e => { KOVU_AURA.lijfGloed = e.target.checked; kovuAuraBewaar(); cv.focus(); });
   document.getElementById('kovuaurastd').onclick = () => { Object.assign(KOVU_AURA, KOVU_AURA_STANDAARD); kovuAuraPaneelToon(); kovuAuraBewaar(); };
   document.getElementById('kovuauradicht').onclick = () => { kovuAuraPaneelUit(); cv.focus(); };
   document.getElementById('kovuauracopy').onclick = () => {
@@ -80043,6 +80046,7 @@ function kovuAuraPaneelToon(){
   }
   document.getElementById('kovuaurasoort').value = KOVU_AURA.soort;
   document.getElementById('kovuaura_altijd').checked = !!KOVU_AURA.altijd;
+  document.getElementById('kovuaura_lijf').checked = KOVU_AURA.lijfGloed !== false;
 }
 function kovuAuraPaneelUit(){ const e = document.getElementById('kovuaurapaneel'); if (e) e.style.display = 'none'; }
 document.getElementById('sbkovuaura').onclick = () => {
