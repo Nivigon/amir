@@ -619,6 +619,19 @@ de rand van de fontein en de luifel aan zijn muur. Over de brug liggen twee huiz
 opstap), en helemaal links een stuk savanne tegen de rots, waar de dieren binnenkomen. Daarachter staan in de verte granieten rotsreuzen op een witte zandvlakte. Boven Ishmul drijven wolken en trekken witte reigers over. Bij nacht slapen de reigers: dan fladderen er vleermuizen ver boven de stad, en af en toe schiet er een grillig zigzaggend vlak boven je hoofd over de straat; soms draait hij halverwege om en vliegt hij van je weg de nacht in. Ishmul is overdag of een **Clear night**: een heldere nacht met een volle maan hoog boven de daken, koel zilverblauw licht waarin je alles goed ziet (ook een zwarte slang op de planken van de brug), en in de huizen in de verte gloeien de ramen warm. Onder Time of day staat hij als Clear night (Ishmul); de andere nachten zijn er in Ishmul niet. Alles is te halen zonder speer, ook
 met de stokken.
 
+De derde map is **The Raid on Ndarakwe**: de savanne bij avond, waar een bende rovers het dorp Ndarakwe aanvalt. Rechts ligt hun kamp met twee
+tenten en een paar kooien onder een vuil doek, dan de vlakte waar jullie beginnen, een grote rots met drie grotten, en
+links de dorpsmuur met een houten poort, met daarachter het dorp met een put, drie hutten en een tempel. Rovers komen uit de
+tenten (de flap slaat open) en uit de grotten van de rots, een kruisboogschutter het liefst boven op het plateau; dieren komen
+uit de grotten of uit een kooi die openzwaait (een kooi is de volgende ronde weer vol). Voor de linkergrot ligt een grote kei:
+in ronde 4 rolt hij weg, en dan komen ze ook daaruit, in je rug als je bij de muur staat. Waar iemand binnenkomt valt niet
+te raden. Op de muur kom je via de kar ervoor (drie sprongen), aan de dorpskant gaat er een trap af. De poort heeft zeven
+levens, met een balk erboven: staat er niemand van jullie buiten de muur, dan slaan de rovers op de poort, en je ziet hem
+steeds verder kapotgaan. Staat er wel iemand buiten, dan gaan ze op die af. Dieren laten de poort met rust. Is de poort
+kapot, dan blijft hij kapot: dan is de gang door de muur open, en sta je erin, dan wordt de voorkant van de muur doorzichtig.
+De tempel in het dorp heeft soms een kalebas op het altaar. Voor de winkel ga je, net als op de andere maps, met zijn allen
+naar de winkelkamer.
+
 Aan beide kanten van de huizen ligt even veel straat, op elk scherm: links eindigt die bij een rotsval tegen de rots (je loopt tegen de stenen aan in plaats van tegen een onzichtbare muur), rechts bij de rand van het beeld. 's Nachts branden er ook twee fakkels in de rots. Dat geldt ook voor het Duel.
 
 Je hebt de gewone kit plus stof in de ogen (gebukt F vasthouden), 3 levens met een balk, geen talents en geen tribe. In het midden staat een wapenrek met speren; je draagt er hooguit twee, een in de hand en een op je rug, en een speer uit het rek komt niet terug. Elke ronde komt er een ton bij op een plek die je kunt halen (de straat, de galerij, een dak of een kraam). Breek hem met drie treffers: er zit een kalebas of 3 goud in, voor wie hem breekt. Hoe vaak het een kalebas is stelt de host in, en dat komt ook echt zo uit, zonder lange reeksen zonder.
