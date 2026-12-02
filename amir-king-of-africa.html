@@ -10094,6 +10094,8 @@ function loopputTeken(groundY, scale, cx){
 // afdak op twee palen, twee totempalen). Allebei achter de personages getekend.
 // Botsing zoals de trap van de kelderzaal: per trede een onzichtbaar opstapje (look 'geen', opstap), de hogere over de lagere
 // heen. Amir en de lopende vijanden (bandieten) lopen de treden op, slangen en schorpioenen niet (geenOpstap, zie "opstapjes").
+// Het afdak is een dek van palen met een zichtbaar bovenvlak, zoals de galerij: een onzichtbare zwevende laag (tempelDak) op
+// 2,4 Amir, met een bovenvlak van 52 px zoals de galerij (zodat de voeten van de animaties kloppen); je staat erop en loopt eronderdoor. Hoe je erop komt is nog open (op verzoek: dat komt later).
 // Een wereld-x is een schermpixel, dus de breedte schaalt met nowScale() en de hoogte niet: tempelStap legt de treden opnieuw
 // als het beeld van maat verandert.
 // De kalebas op het altaar: aan het begin van elke ronde van Co-op trekt de host uit een knikkerzak (TEMPEL.kalebas, regel
@@ -10105,9 +10107,13 @@ const TEMPEL = {
   plateau: { src: 'tempel_plateau.png', w: 1716, h: 200, loop: 146,        // loop: de looplijn van de grond in de plaat
              banden: [[4, 1712], [116, 1600], [228, 1488], [340, 1376]],   // trede 1, 2, 3 en het bovenvlak (x in px)
              stap: 29 },                             // de hoogte van een trede in px (onder OPSTAP.max)
-  heilig: { src: 'tempel.png', w: 951, h: 498, x: 382, y: 12 },   // links op x 382 van het plateau, de onderrand op y 12
-  altaar: { x: 818, y: -113 },                       // het midden van het altaar in px van het plateau (boven de plaat: negatief)
-  kalebas: { knikkers: 6, raak: 2 }                  // per ronde: 2 op 6 (1 op 3, maar losser) een kalebas op het altaar
+  heilig: { src: 'tempel.png', w: 969, h: 514, x: 373, y: 12 },   // links op x 373 van het plateau, de onderrand op y 12
+  altaar: { x: 818, y: -117 },                       // het midden van het altaar in px van het plateau (boven de plaat: negatief)
+  // het dak: een dek van palen met een zichtbaar bovenvlak, zoals de galerij. In px van het plateau: van l tot r, de
+  // looplijn midden in het bovenvlak (loop) en de onderkant van de balk (onder); je loopt eronderdoor
+  dak: { l: 423, r: 1298, loop: -469, onder: -411 },   // het bovenvlak 52 px diep, net als de galerij
+  kalebas: { knikkers: 6, raak: 2,                  // per ronde: 2 op 6 (1 op 3, maar losser) een kalebas op het altaar
+             zweef: 0.12, bob: 0.6 }                 // hij zweeft een stukje (in Amir) boven het altaar en deint heel licht
 };
 let tempelImgs = null, tempelSc = 0, tempelZak = [];
 function tempelLaad(){
@@ -10127,13 +10133,21 @@ function tempelTreden(q, sc){
     return { l: Math.min(a, b), r: Math.max(a, b), h: Math.round(P.stap * (i + 1) * TEMPEL_KY()), look: 'geen', opstap: true, tp: true };
   });
 }
+// het dak als onzichtbare zwevende laag: bovenop loop je, eronder stoot je je hoofd niet (de onderkant ligt hoog)
+function tempelDak(q, sc){
+  const D = TEMPEL.dak, P = TEMPEL.plateau, a = tempelWx(q, D.l, sc), b = tempelWx(q, D.r, sc);
+  return { l: Math.min(a, b), r: Math.max(a, b), h: Math.round((P.loop - D.loop) * TEMPEL_KY()),
+           onder: Math.round((P.loop - D.onder) * TEMPEL_KY()), look: 'geen', tp: true };
+}
 function tempelLeg(){
   tempelSc = nowScale();
   if (!level) return;
   const T = level.tempels || [];
-  if (!T.length && !(level.terraces || []).some(t => t.tp)) return;
+  if (!T.length && !(level.terraces || []).some(t => t.tp) && !(level.zwevers || []).some(z => z.tp)) return;
   level.terraces = (level.terraces || []).filter(t => !t.tp);
   for (const q of T) level.terraces.push(...tempelTreden(q, tempelSc));
+  level.zwevers = (level.zwevers || []).filter(z => !z.tp);
+  for (const q of T) level.zwevers.push(tempelDak(q, tempelSc));
   for (const p of hppotions) if (p.tempel != null && T[p.tempel]) p.x = tempelAltaar(T[p.tempel]).x;   // de kalebas schuift mee
 }
 // bij de start van het level: de treden, en een verse knikkerzak
@@ -10177,7 +10191,7 @@ function tempelKalebasZet(i){
   const q = level && level.tempels && level.tempels[i];
   if (!q || hppotions.some(p => p.tempel === i)) return null;
   const a = tempelAltaar(q);
-  return spawnHppotion(a.x, a.h, { tempel: i });
+  return spawnHppotion(a.x, a.h, { tempel: i, zweef: TEMPEL.kalebas.zweef * CHAR_H, bobK: TEMPEL.kalebas.bob });
 }
 function tempelKalebasWeg(i){ for (let j = hppotions.length - 1; j >= 0; j--) if (hppotions[j].tempel === i) hppotions.splice(j, 1); }
 // de host, aan het begin van elke ronde van Co-op (mpcHostStap): per tempel met een leeg altaar een trek uit de zak
@@ -10189,6 +10203,28 @@ function tempelRonde(){
     if (tempelKalebasZet(i) && typeof pvpZend === 'function') pvpZend({ t: 'tkal', i });
   });
 }
+// ---- de losse kalebas: past een kalebas uit een ton of de kist van Reinier niet in je tas, dan valt hij op de grond ----
+// Hij blijft liggen voor een teamgenoot met plek: de rest van de ronde, en in de volgende ronde nog LOS_KAL.na seconden,
+// dan is hij weg (updateHppotions). Wie hem laat vallen meldt hem met 'lkal', wie hem pakt met 'lkalPak' (MP_DOOR), zodat
+// hij overal ligt en overal weg is. Buiten Co-op blijft hij gewoon liggen.
+const LOS_KAL = { na: 10, spreid: 40 };
+let losKalTel = 0;
+function losKalCoop(){ return typeof mpCoopAan === 'function' && mpCoopAan() && pvp.coop; }
+function losKalebasVal(x, h, n){
+  for (let i = 0; i < n; i++){
+    const id = ((pvp && pvp.mij) || 0) * 100000 + (++losKalTel), xi = x + (i - (n - 1) / 2) * LOS_KAL.spreid;
+    losKalebasZet(id, xi, h);
+    if (losKalCoop()) pvpZend({ t: 'lkal', id, x: xi, h });
+  }
+  flashHint(n > 1 ? 'Your bag is full: the gourds stay on the ground' : 'Your bag is full: the gourd stays on the ground', 2200);
+}
+function losKalebasZet(id, x, h){
+  if (hppotions.some(p => p.los === id)) return;
+  const p = dropHppotion(x, h + CHAR_H * 0.5);
+  p.vloer = { h, l: x - 80, r: x + 80 };            // een ton op een dak: hij komt op dat dak neer (hppotionHopVloer)
+  p.los = id; p.losRonde = losKalCoop() ? pvp.coop.ronde : null;
+}
+function losKalebasWeg(id){ for (let j = hppotions.length - 1; j >= 0; j--) if (hppotions[j].los === id) hppotions.splice(j, 1); }
 // iemand pakte hem: bij de anderen weg (in Co-op)
 function tempelPak(p){ if (p.tempel != null && typeof mpCoopAan === 'function' && mpCoopAan()) pvpZend({ t: 'tkalPak', i: p.tempel }); }
 // ---- rotsen met richels: een kopje, een tafelrots of een gespleten rots met richels erop (level.kopjes, KOPJE) ----
@@ -28968,6 +29004,21 @@ function pfAantal(){
   return n === true ? 1 : (n || 0);
 }
 function pfNu(){ return pfAantal() > 0; }
+// je speren die even niet in je hand, op je rug, in de lucht of op de grond liggen, maar nog wel van jou zijn: in het lijf
+// van Reinier (REI.speer), weggeslagen door zijn draaizwaai (ontwVlucht) en kwijt op weg terug (javLost). pfTel, spTel en
+// ardhiTel tellen ze mee; zonder dat gaf pfStap/spStap/ardhiStap de soort aan een andere speer (twee Ardhi's Reach en
+// geen Shield Piercer meer, nadat de piercer in Reinier zat)
+function speerEldersTel(is){
+  let n = 0;
+  if (typeof reinieren !== 'undefined') for (const s of reinieren){
+    const sp = s.speerIn;
+    if (sp && !sp.van && !mpcGast() && is(sp.blauw)) n++;   // solo of de host: zijn eigen speer
+  }
+  if (typeof reiMijn !== 'undefined') for (const v of reiMijn.values()) if (is(v.blauw)) n++;   // Co-op gast: mijn speer in Reinier
+  for (const v of ontwVlucht) if (v.soort === 'speer' && is(v.blauw)) n++;
+  if (javLost > 0 && javLostBlauw !== 'kapot' && is(javLostBlauw)) n++;
+  return n;
+}
 // hoeveel Pathfinder-speren er nu zijn: in je hand, op je rug, in de lucht en als losse speer op de grond
 function pfTel(){
   const is = b => b === 'pathfinder';
@@ -28976,7 +29027,7 @@ function pfTel(){
   if (jav && is(jav.blauw)) n++;
   if (jav2 && is(jav2.blauw)) n++;
   for (const l of losseSperen) if (l.soort === 'eigen' && is(l.blauw)) n++;
-  return n;
+  return n + speerEldersTel(is);
 }
 // de speer, liggend getekend met de punt op (0, 0) en de schacht naar -x, zoals overal met javImg: k de schaal van
 // JAV.w naar het scherm; wind 0 tot 1 (hoe hard het vaantje waait) of 'plat' (de speer ligt), windX waar het heen waait
@@ -29103,7 +29154,7 @@ function spTel(){
   if (jav && is(jav.blauw)) n++;
   if (jav2 && is(jav2.blauw)) n++;
   for (const l of losseSperen) if (l.soort === 'eigen' && is(l.blauw)) n++;
-  return n;
+  return n + speerEldersTel(is);
 }
 function spStap(){
   const n = spAantal();
@@ -29387,7 +29438,7 @@ function ardhiTel(){
   if (jav && is(jav.blauw)) n++;
   if (jav2 && is(jav2.blauw)) n++;
   for (const l of losseSperen) if (l.soort === 'eigen' && is(l.blauw)) n++;
-  return n;
+  return n + speerEldersTel(is);
 }
 // Ardhi's Bloom op de speer: de aderen (ARDHI.bloom.aderen) op doek g, langs de schacht van x0 (achter) L lang naar de
 // punt, h dik (de hoogte van het plaatje); vlucht: een dun golvend spoor achter de speer. javTeken (liggend, rug, worp) en
@@ -40333,7 +40384,9 @@ const DKOVU = {
   vlucht: { duur: 0.62, boog: 0.55, draai: 1.5, hand: 0.55, vang: 0.7 },
   // het aftellen van de winkel (Ready) wacht op Duka: loopt de reeks of vliegt Kovu nog, dan gaat de host pas na
   // naVertrek s na de overhandiging de straat op, en hooguit wachtMax s langer dan het aftellen zelf
-  naVertrek: 1.2, wachtMax: 90,   // 90: met het vertellen duurt de reeks ruim een minuut
+  naVertrek: 1.2, wachtMax: 90,
+  // de host wacht hooguit zoveel s tot de gast die de bijl gaf alles binnen heeft, dan begint hij toch
+  gever: 15,   // 90: met het vertellen duurt de reeks ruim een minuut
   rust: 1.5,                // de sandbox: zo lang staat hij in zijn idle voor hij het opnieuw doet
   traag: 1,                 // de sandboxknop Kovu slow zet dit op 0.3
   data: null, img: null, wapen: null, breekData: null, breekImg: null, breekLeef: null, laadt: false
@@ -40348,6 +40401,8 @@ let dukaKovuSb = null;      // de sandbox: { modus: 'heel' of 'overgang', wacht 
 // Het aftellen van de winkel wacht daarop (dukaKovuBezig in mpcVertrekStap).
 const dukaKovuRij = [];     // de host: wie er nog op zijn beurt wacht (spelerslots)
 let dukaKovuMijn = false;   // ik gaf de bijl en heb Kovu nog niet
+const dukaKovuGeverKlaar = {};   // de host: welke gevers alles al binnen hebben (spelerslot: true)
+let dukaKovuWachtT = 0;          // de host: sinds wanneer hij op de gever wacht (performance.now)
 function dukaKovuMag(){
   if (!mpCoopAan() || !stokAan() || !buitHeb('bijl') || dukaKovuMijn || dukaKovu) return false;
   const K = mpKoop(); if (K && K.kovu) return false;
@@ -40359,7 +40414,15 @@ function dukaKovuGeef(){
   buitZet('bijl', false); invHud(); dukaKovuMijn = true;
   dukaKovuLaad(); kovuLaad(); stokSkinLaad(kovuSkin());
   if (pvp.host) dukaKovuRij.push(pvp.mij);
-  else pvpZend({ t: 'dkovu' });                       // een gast: de host zet hem in de rij en speelt hem voor iedereen
+  else {                                              // een gast: de host zet hem in de rij en speelt hem voor iedereen
+    pvpZend({ t: 'dkovu', k: dukaKovuKlaar() });      // k: ik heb alles al, de host hoeft niet op mij te wachten
+    if (!dukaKovuKlaar()){                            // anders melden zodra het binnen is (de host wacht hooguit DKOVU.gever s)
+      const iv = setInterval(() => {
+        if (!dukaKovuMijn){ clearInterval(iv); return; }
+        if (dukaKovuKlaar()){ clearInterval(iv); pvpZend({ t: 'dkovuKlaar' }); }
+      }, 200);
+    }
+  }
   flashHint("You hand Duka the Veteran's Axe", 2600);
 }
 // Kovu voor mij (een keer)
@@ -40372,8 +40435,16 @@ function dukaKovuKrijg(){
 }
 // de reeks houdt op (de winkel gaat dicht): wie nog wachtte krijgt Kovu meteen, Duka staat weer gewoon
 function dukaKovuAf(){
-  dukaKovuKrijg(); dukaKovuZwijg(); dukaKovu = null; dukaKovuRij.length = 0; dukaKovuVlucht = null; dukaKovuVangst.length = 0;
+  dukaKovuKrijg(); dukaKovuZwijg(); dukaKovu = null; dukaKovuRij.length = 0; dukaKovuWachtT = 0;
+  for (const k in dukaKovuGeverKlaar) delete dukaKovuGeverKlaar[k]; dukaKovuVlucht = null; dukaKovuVangst.length = 0;
   if (winkelMan.fase === 'kovu'){ winkelMan.fase = 'rust'; winkelMan.flip = true; winkelMan.anim = 'idle'; winkelMan.t = 0; winkelMan.klok = 1; }
+}
+// alvast laden zodra ik de bijl heb (oppakken, of de winkel in), en als gast de host ook laten laden: anders begint het
+// binnenhalen (ruim 12 MB) pas in de winkel, en een gast over internet viel dan midden in de reeks in (2-12-2026)
+function dukaKovuVoorLaad(){
+  if (!stokAan()) return;
+  dukaKovuLaad();
+  if (mpCoopAan() && !pvp.host) pvpZend({ t: 'dkovuLaad' });
 }
 function dukaKovuLaad(){
   const D = DKOVU; if (D.laadt) return; D.laadt = true;
@@ -40549,6 +40620,12 @@ function dukaKovuStap(dt, M){
   if (!dukaKovu){
     if (dukaKovuRij.length && !dukaGast()){            // Co-op: de volgende die de bijl gaf
       if (!dukaKovuKlaar() || dukaRegie) return false;
+      const p = dukaKovuRij[0];                         // een gast: wacht tot hij alles heeft, anders mist hij het begin
+      if (p !== pvp.mij && !dukaKovuGeverKlaar[p]){
+        if (!dukaKovuWachtT) dukaKovuWachtT = performance.now();
+        if (performance.now() - dukaKovuWachtT < DKOVU.gever * 1000) return false;
+      }
+      dukaKovuWachtT = 0; delete dukaKovuGeverKlaar[p];
       dukaKovuStart('heel', dukaKovuRij.shift());
     } else {
       if (!S || M.fase !== 'rust') return false;
@@ -43892,7 +43969,13 @@ function kistMaak(q){
   const h = p ? p.h : (q.y == null ? terrainH(q.x) : Number(q.y));
   return { x: p ? p.x : Number(q.x), h, goud: q.goud || KIST.goud, f: !!q.f, baas: !!q.baas, open: false, t: Math.random() * 3, openT: 0, munten: [], gezien: false };
 }
-function kistReset(){ kisten = ((level && level.kisten) || []).map(kistMaak); }
+// houBuit: de baaskisten van Reinier (BUIT) blijven staan, bij een geheim winkelbezoek; een open buitvenster van een
+// kist die er niet meer is gaat dicht, anders bleef het in beeld (kistStap kijkt alleen naar de kisten in de lijst)
+function kistReset(houBuit){
+  const buit = houBuit ? kisten.filter(k => k.loot && !k.weg) : [];
+  kisten = ((level && level.kisten) || []).map(kistMaak).concat(buit);
+  if (buitUI && !kisten.includes(buitUI)) buitUIDicht();
+}
 function kistBij(){
   if (dead || won) return null;
   for (const k of kisten){
@@ -44124,10 +44207,17 @@ function buitNaam(x){ return x.s === 'item' ? ISLOT.info[x.k].naam : x.s === 'ka
 function buitIcoon(x){ return x.s === 'item' ? ISLOT.info[x.k].img : x.s === 'kalebas' ? HPPOTION_SRC : x.s === 'bijl' ? BUIT.bijlIcoon : BUIT.briefSrc; }
 // mag deze speler (p, of ik) dit vak pakken? De bijl alleen met de stokken
 function buitMag(x, p){ return !x.weg && (x.s !== 'bijl' || (mpCoopAan() ? pvp.wapen[p] === 'stok' : stokAan())); }
-// een vak is van mij: in de tas, ook als die vol is
-function buitGeef(x){
+// hoeveel plekken in de tas dit vak eerst vrij wil: een ding van Kivuli een. Een kalebas mag altijd: wat niet past valt
+// voor de kist op de grond (losKalebasVal)
+function buitPlek(x){ return x.s === 'item' ? 1 : 0; }
+// een vak is van mij: in de tas (buitPak keek al of het past); k de kist, voor waar een kalebas valt die niet past
+function buitGeef(x, k){
   if (x.s === 'item'){ islotTas[x.k] = (islotTas[x.k] || 0) + 1; balkHud(); }
-  else if (x.s === 'kalebas'){ hppotionCarry += x.n; hppotionHud(); hppotionHudAnim('pulse'); }
+  else if (x.s === 'kalebas'){
+    const past = Math.min(x.n, Math.max(0, invMax() - invGebruikt()));
+    hppotionCarry += past; hppotionHud(); hppotionHudAnim('pulse');
+    if (past < x.n){ losKalebasVal(k ? k.x : world, k ? k.h : ph, x.n - past); invHud(); return; }
+  }
   else if (x.s === 'brief') buitZet('brief', x.v);      // een later briefje vervangt het vorige
   if (x.s === 'bijl') buitBijlGeef(); else { playHppotionPickupSound(); flashHint('+ ' + buitNaam(x), 1800); }
   invHud();
@@ -44137,8 +44227,9 @@ function buitPak(k, j){
   const x = k.inhoud[j]; if (!x || x.weg) return;
   if (x.s === 'brief'){ buitBriefLees(k, x); return; }   // het briefje: alleen lezen, het blijft in de kist
   if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, x.s === 'bijl' ? BUIT.bijlTekst.nee : ''); return; }
+  if (invGebruikt() + buitPlek(x) > invMax()){ buitUISchud(j, 'Bag full'); return; }   // de tas gaat niet over zijn maat (TAS)
   if (mpCoopAan()){ const i = kisten.indexOf(k); if (pvp.host) mpcKistPak(i, j, pvp.mij); else pvpZendAan(0, { t: 'kistPak', i, j }); return; }
-  x.weg = true; buitGeef(x); buitUIToon();
+  x.weg = true; buitGeef(x, k); buitUIToon();
 }
 function buitPakAlles(k){ k.inhoud.forEach((x, j) => { if (x.s !== 'brief' && buitMag(x, pvp ? pvp.mij : 0)) buitPak(k, j); }); }
 // het briefje lezen: de tekst onder de vakken van het buitvenster, het briefje zelf blijft liggen (lokaal, niets over het netwerk)
@@ -44198,6 +44289,7 @@ function buitUIStap(){
 }
 function buitBijlGeef(){
   buitZet('bijl'); invHud();
+  dukaKovuVoorLaad();                                // Duka en Kovu: de reeks alvast binnenhalen, niet pas in de winkel
   kovuLaad(); banStemSpeel(kovuSnd.wakker, 0.6);   // de doffe klap van Kovu
   flashHint("Veteran's Axe! " + BUIT.bijlTekst.stok, 4200);
 }
@@ -48836,9 +48928,14 @@ function updateHppotions(dt, scale){
     } else p.h = p.base;
     // oppakken: gewoon ertegenaan lopen. Zit hij vol, dan blijft het flesje liggen.
     if (p.valt) continue;                          // valt in een ravijn: ravijnDecorStap
+    if (p.losRonde != null && losKalCoop() && pvp.coop.ronde > p.losRonde){   // de losse kalebas: in de volgende ronde nog even (LOS_KAL)
+      p.losNa = (p.losNa || 0) + dt;
+      if (p.losNa > LOS_KAL.na){ hppotions.splice(i, 1); continue; }
+    }
     if (!dead && !won && !fell && !invVol() && hppotionHits(p, scale)){
       pickHppotion(p);
       tempelPak(p);                                // de kalebas van het altaar: bij de teamgenoten weg (TEMPEL)
+      if (p.los != null && losKalCoop()) pvpZend({ t: 'lkalPak', id: p.los });   // de losse kalebas (LOS_KAL)
       hppotions.splice(i, 1);
     }
   }
@@ -48933,7 +49030,8 @@ function drawHppotions(groundY, scale, cx){
     if (za <= 0) continue;
     ctx.globalAlpha = a0 * za;                       // bij het onthullen komt hij mee op
     const gh = p.hop ? hppotionHopVloer(p) : p.base;
-    const up = Math.max(0, p.h - gh) + hppotionBob(p) * HPPOTION_BOB;   // in sprite-eenheden
+    // zweef: een vaste hoogte boven zijn vloer, bobK: hoe ver hij op en neer gaat (de kalebas op het altaar, TEMPEL)
+    const up = Math.max(0, p.h - gh) + (p.zweef || 0) + hppotionBob(p) * HPPOTION_BOB * (p.bobK || 1);   // in sprite-eenheden
     const bottom = groundY - gh * scale - up * scale;
     if (p.valt){                                   // valt in een ravijn: geen schaduw, vervaagt in de diepte
       ctx.save();
@@ -55356,6 +55454,8 @@ function banTicketWacht(s, dt, gap, naarJe, binnen, plats, cliff){
 // door in plaats van afstand te pakken, dan tikt hij je speer opzij (clang + vonk op het snijpunt) en zet
 // meteen zijn snelle tegenklap in. Stond hij al te slaan, dan loopt die slag gewoon door (alleen de clang).
 // Zo kun je hem niet vastzetten door te blijven rammen: elke stoot pareert alleen maar, en de haal valt op je.
+// wie slaat er nu: het slot van de speler (0 de host of single player; bij de host met mpcWisselIn de gast)
+function banWie(){ return mpcWissel ? mpcWissel.p : 0; }
 function banPareer(s, vonkWx, vonkY){
   if (s.raz && s.raz.sch) return;                  // als schaduw (RAZ.schaduw) is hij er niet: je steekt door de lucht
   banClang(s.x);
@@ -55365,6 +55465,9 @@ function banPareer(s, vonkWx, vonkY){
     if (s.state === 'run' || s.state === 'look'){ hitstop = Math.max(hitstop, BAN_PAREER_STOP); shake = Math.max(shake, BAN_PAREER_SHAKE); }
     return;
   }
+  // Co-op: bracht een andere speler hem in dekking, dan is dit een parade zonder counter (clang, je steek ketst af,
+  // maar geen tegenklap en geen schade): jij was niet gretig, je teamgenoot raakte hem net (banInvVan)
+  if (mpCoopAan() && !razAan(s) && s.invVan != null && s.invVan !== banWie()){ hitstop = Math.max(hitstop, BAN_PAREER_STOP); return; }
   if (s.state === 'run' || s.state === 'look'){    // nog niet aan het slaan: hij vangt je speer en countert direct
     banSet(s, 'slag'); s.frame = BAN_PAREER_FRAME; s.counter = true;
     s.face = s.x < playerX() ? 1 : -1;             // naar je toe
@@ -55382,7 +55485,7 @@ function hitBandiet(s){
     if (s.duwId === duwId) return false;            // een keer per duw
     s.duwId = duwId; duwRaak = true; lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
     s.knock = (s.x < playerX() ? -1 : 1) * COMBO.terug.v;
-    s.flash = 0.3; s.inv = BAN_INV_T; s.counter = false; banSet(s, 'run'); s.rust = COMBO.terug.rust; s.traag = COMBO.terug.traag;
+    s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); s.counter = false; banSet(s, 'run'); s.rust = COMBO.terug.rust; s.traag = COMBO.terug.traag;
     return true;
   }
   const sneak = !s.sluipVrij && sneakKan(s);       // de sluipaanval: van achteren op wie je niet opmerkte, in een klap dood (zie "sneak")
@@ -55393,11 +55496,11 @@ function hitBandiet(s){
   const terug = comboTerugNu();                    // de derde slag als terugslag: ver weg en even stil (COMBO.terug)
   const T = comboT();                              // Full Circle zonder Crushing Circle: de kleine terugslag (FC.terug)
   if (gjLucht){                                    // in de sprong geraakt: de vlucht loopt door (geen terugslag, geen andere staat)
-    if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; return true; }
+    if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); return true; }
   } else {
   s.knock = (s.x < playerX() ? -1 : 1) * (terug ? T.v : BAN_KNOCK);   // altijd bij jou vandaan
   s.fcVal = terug;                                 // de draaislag: aan de rand van een galerij slaat hij eraf (FC_VAL)
-  if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; banSet(s, 'run'); s.rust = terug ? T.rust : BAN_NA_HIT; s.traag = terug ? T.traag : 0; s.traagMax = s.traag; s.traagK = 1; return true; }
+  if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); banSet(s, 'run'); s.rust = terug ? T.rust : BAN_NA_HIT; s.traag = terug ? T.traag : 0; s.traagMax = s.traag; s.traagK = 1; return true; }
   }
   if (gjLucht) s.gjVal = true;                       // in de lucht gedood: hij valt zijn baan uit en sterft onderweg (banGjVal)
   s.deadFace = s.face;                                // de kant waar hij op keek: zo valt hij
@@ -58425,16 +58528,28 @@ function reiStemRaak(s, soort){
 }
 // Raakt hij Amir (Tom, 01-12-2026): altijd de klap, 1 op 3 "Like ze ozzers" (als hij niet net iets zei) en 1 op 3
 // zacht de echo van een slagveld eronder, alsof de bijl zich de anderen herinnert. Allebei uit een knikkerzak.
-// (02-12) De echo was op 0,18 onder de klap niet te horen: nu 0,45 en 1 op 3.
-const REI_RAAK = { kreet: [2, 6], echo: [2, 6], echoVol: 0.45 };   // 2 op 6: gemiddeld 1 op 3, minder voorspelbaar
+// (02-12) De echo was op 0,18 onder de klap niet te horen: nu 0,45 en 1 op 3. Ook dat bleef te zacht (de bestanden
+// zelf lagen 6 dB onder de klap): de bestanden opgehaald (de oude in sounds/bron/rei_echo/), op volle sterkte, en de
+// echo komt `echoNa` s na de klap op, zodat de klap hem niet wegdrukt.
+const REI_RAAK = { kreet: [2, 6], echo: [2, 6], echoVol: 1, echoNa: 0.3, echoRust: 1.2 };
 function reiZak(n, uit){ return () => Array.from({ length: uit }, (_, i) => i < n); }
 function reiRaakAmir(s){
   reiZeg('raak');
   if (reiTrek(s, 'kreetZak', reiZak(...REI_RAAK.kreet))) reiStemZeg('ozzers');
-  if (reiTrek(s, 'echoZak', reiZak(...REI_RAAK.echo)) && reiGeluid){
-    const k = reiTrek(s, 'echoSoort', () => ['echo1', 'echo2', 'echo3']);
-    if (reiGeluid[k]) banStemSpeel(reiGeluid[k], REI_RAAK.echoVol);
-  }
+  reiEcho(s);
+}
+// (02-12, Tom) De echo bij elk contact van de bijl: een treffer op Amir, de bijl in de grond, een blok en een slag die hij
+// op de steel opvangt. Uit dezelfde knikkerzak, en hooguit een per `echoRust` s, zodat een kap die Amir raakt en in de
+// grond slaat er maar een geeft. In de Reinier-tests klinkt hij bij elk contact, om hem te kunnen beluisteren.
+let reiEchoKlok = 0;
+function reiEcho(s){
+  const nu = performance.now() / 1000;
+  if (!reiGeluid || nu < reiEchoKlok) return;
+  const echoTest = !!(level && REI_LEVELS.some(l => l.name === level.name));
+  if (!echoTest && !reiTrek(s, 'echoZak', reiZak(...REI_RAAK.echo))) return;
+  reiEchoKlok = nu + REI_RAAK.echoRust;
+  const k = reiTrek(s, 'echoSoort', () => ['echo1', 'echo2', 'echo3']);
+  if (reiGeluid[k]) setTimeout(() => banStemSpeel(reiGeluid[k], REI_RAAK.echoVol), REI_RAAK.echoNa * 1000);
 }
 let reiHoopImg = null;
 let REI_DATA = null, reiBezig = false;
@@ -58647,6 +58762,7 @@ function reiZwaaiRaak(s, achter){
     tlogHint('reinieren'); const v0 = invuln, b0 = stokBlok.vang;
     mpcAu2Daz = true; mpcAu2Wap = true; hurtPlayer(s.x < px); mpcAu2Daz = false; mpcAu2Wap = false;
     const blok = stokBlok.vang !== b0;
+    if (blok) reiEcho(s);                                          // de bijl op de stokken: ook contact
     if (invuln > v0 && !blok){ reiRaakAmir(s); dazedStart(s.x < px); }   // ook de draaizwaai: ver terug en versuft (DAZED)
     if (invuln > v0 || blok) wapenKwijt(s.x < px);   // en je wapen vliegt eruit, ook als je hem blokt (ONTW); bij een gast via au2 (wp)
   }   // ook de draaizwaai: ver terug en versuft (DAZED)
@@ -58654,7 +58770,7 @@ function reiZwaaiRaak(s, achter){
 // de bijl slaat in de grond: een zware klap, een stofwolk die opspat en blijft hangen, gruis en kluiten
 function reiInslagFx(s, blad){
   const P = reiP(), base = s.base || 0;
-  reiZeg('grond');
+  reiZeg('grond'); reiEcho(s);
   shake = Math.max(shake, 0.34); hitstop = Math.max(hitstop, 0.05);
   puffWorld(blad, 14, 0, 2.4, base);
   const rnd = (a, b) => a + Math.random() * (b - a);              // de wolk (de deeltjes van Nyundo, bruStofDeeltje): laag en breed weg van het blad
@@ -58810,7 +58926,7 @@ function reiAgStreepTeken(p, sx, y, scale){
 function reiSpeerVast(s, achter, van, blauw){
   s.traag = REI.speer.traagNa;                      // een tweede speer zet de klok terug
   if (s.speerIn) return false;                      // er zit er al een in: de nieuwe valt gewoon
-  if (van != null){ s.speerIn = { achter, blauw: blauw || false, t: 0, zelf: REI.speer.zelf, van }; pvpZendAan(van, { t: 'reiVast', id: s.mpId }); }
+  if (van != null){ s.speerIn = { achter, blauw: blauw || false, t: 0, zelf: REI.speer.zelf, van }; pvpZendAan(van, { t: 'reiVast', id: s.mpId, blauw: blauw || false }); }
   else {
     s.speerIn = { achter, blauw: jav.blauw, t: 0, zelf: REI.speer.zelf, van: 0 };
     jav = null; javLost = 0; javOver = null; spearX = null; spearH = null;   // de speer zit nu in hem (een tweede, jav2, wordt vanzelf de speer)
@@ -58847,7 +58963,7 @@ function reiSpeerKrijg(blauw, mid, face, base){
 function reiTrekKan(s){
   const sp = s.speerIn;
   if (!sp || !sp.achter || s.raz > 0 || s.v2 || dead || s.st === 'dood' || s.st === 'weg') return false;
-  if (mpCoopAan() && (mpcGast() ? !reiMijn.has(s.mpId) : sp.van)) return false;   // Co-op: alleen wie hem gooide trekt hem eruit
+  if (mpCoopAan() && (mpcGast() ? !(reiMijn.has(s.mpId) && !reiMijn.get(s.mpId).trok) : sp.van)) return false;   // Co-op: alleen wie hem gooide trekt hem eruit
   if (s.st === 'aanval' && !reiOpen(s) && !(s.trek > 0)) return false;
   if ((playerX() > s.x ? 1 : -1) === s.face) return false;           // je staat voor hem
   return Math.abs(playerX() - reiMidX(s)) < REI.speer.trekAf * reiP() && Math.abs(reiAmirHoog(s)) < CHAR_H * nowScale() * 0.3;
@@ -58860,7 +58976,7 @@ function reiSpeerTrek(){                              // E ingedrukt
 }
 function reiSpeerTrekLos(){ for (const s of reinieren) s.trek = 0; reiTrekGast = null; }   // E losgelaten
 // Co-op: de speer van een gast in Reinier (de mpId's, van reiVast tot reiUit), en zijn E die hij zelf telt
-const reiMijn = new Set();
+const reiMijn = new Map();                          // mpId -> {blauw, trok}: trok als de E klaar is en reiUit nog onderweg
 let reiTrekGast = null;
 // Co-op: het trekken loopt hier, buiten de update van de host (die rekent met de stand van het doel, niet van wie trekt).
 // De host trekt zijn eigen speer zoals solo; de gast telt zijn E en meldt reiTrek als het klaar is
@@ -58871,7 +58987,7 @@ function reiTrekCoopStap(dt){
     const s = reinieren.find(o => o.mpId === g.id);
     if (!s || !reiTrekKan(s)){ reiTrekGast = null; if (s) s.trek = 0; return; }
     g.t += dt; s.trek = g.t;                        // voor het balkje (reiSpeerHud)
-    if (g.t >= REI.speer.trek){ pvpZendAan(0, { t: 'reiTrek', id: g.id }); reiMijn.delete(g.id); reiTrekGast = null; s.trek = 0; }
+    if (g.t >= REI.speer.trek){ pvpZendAan(0, { t: 'reiTrek', id: g.id }); const mi = reiMijn.get(g.id); if (mi) mi.trok = true; reiTrekGast = null; s.trek = 0; }
     return;
   }
   for (const s of reinieren){
@@ -59662,7 +59778,7 @@ function hitReinier2(s, soort){
   hits++; hitsEl.textContent = hits;
   if (!rei2Raakbaar(s)){                                          // fris buiten zijn raam: hij vangt de slag op de steel
     s.inv = 0.3; s.schok = 0.12; s.schokRicht = playerX() < s.x ? 1 : -1;
-    reiZeg('ruk'); banClang(s.x); if (s.sy != null) banVonk(s.x + (playerX() - s.x) * 0.45, s.sy);
+    reiZeg('ruk'); reiEcho(s); banClang(s.x); if (s.sy != null) banVonk(s.x + (playerX() - s.x) * 0.45, s.sy);
     hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.08);
     knock = playerX() < s.x ? -REI2.afweerDuw : REI2.afweerDuw;    // je wordt teruggeduwd
     return true;
@@ -81018,7 +81134,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'wapen', 'naam', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'wapen', 'naam', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -83753,10 +83869,13 @@ function mpcTonBuit(t, wie){
     return;
   }
   const k = mpcKnikker();
-  if (wie === 0) mpcBuitKrijg(k); else pvpZendAan(wie, { t: 'buit', k });
+  const x = t.x, h = t.vloer ? t.vloer.h : terrainH(t.x);   // waar een kalebas valt die niet in de tas past
+  if (wie === 0) mpcBuitKrijg(k, x, h); else pvpZendAan(wie, { t: 'buit', k, x, h });
 }
-function mpcBuitKrijg(k){
-  if (k === 'kalebas'){ hppotionCarry++; hppotionHud(); hppotionHudAnim('pulse'); flashHint('A gourd from the barrel (Q to drink)'); }
+function mpcBuitKrijg(k, x, h){
+  if (k === 'kalebas' && invVol() && x != null) losKalebasVal(x, h, 1);   // de tas gaat niet over zijn maat (TAS): hij valt op de grond
+  else if (k === 'kalebas' && invVol()){ pvp.coop.goud += MPC.goud; flashHint('Your bag is full: +' + MPC.goud + ' gold instead'); }   // een oud bericht zonder plek
+  else if (k === 'kalebas'){ hppotionCarry++; hppotionHud(); hppotionHudAnim('pulse'); flashHint('A gourd from the barrel (Q to drink)'); }
   else { pvp.coop.goud += MPC.goud; flashHint('+' + MPC.goud + ' gold'); }
   mpCoopHud();
 }
@@ -83810,7 +83929,7 @@ function mpcKistPak(i, j, p){
 function mpcKistPakt(i, j, p){
   const k = kisten[i], x = k && k.inhoud && k.inhoud[j]; if (!x || x.weg) return;
   x.weg = true;
-  if (p === pvp.mij) buitGeef(x);
+  if (p === pvp.mij) buitGeef(x, k);
   else if (x.s === 'bijl' && Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + " took the Veteran's Axe", 2800);
   if (buitUI === k) buitUIToon();
 }
@@ -84237,7 +84356,7 @@ function mpCoopOntvang(m){
   if (m.t === 'hb') return true;
   if (m.t === 'mh'){ if (pvp.host) mpcTrefferVanGast(m); return true; }
   // de speer in Reinier (reiSpeerVast, reiSpeerUit): bij de gast zit zijn speer erin of komt hij terug; de host trekt hem eruit voor de gast
-  if (m.t === 'reiVast'){ if (!pvp.host){ jav = null; javLost = 0; javOver = null; spearX = null; spearH = null; reiMijn.add(m.id); } return true; }
+  if (m.t === 'reiVast'){ if (!pvp.host){ jav = null; javLost = 0; javOver = null; spearX = null; spearH = null; reiMijn.set(m.id, { blauw: m.blauw || false, trok: false }); } return true; }
   if (m.t === 'reiUit'){ if (!pvp.host){ reiMijn.delete(m.id); if (m.hoe === 'amir') reiSpeerKrijg(m.blauw, m.x, m.f, m.h); else eigenSpeerLos(m.x, m.f, m.blauw, m.h); } return true; }
   if (m.t === 'reiAg'){ if (!pvp.host){ reiZeg('grom'); reiAgStreep[m.p] = performance.now() / 1000 + REI.aggro.streep; } return true; }   // Reinier wisselt van doel (REI.aggro)
   if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o, m.p); } return true; }
@@ -84276,7 +84395,9 @@ function mpCoopOntvang(m){
   if (m.t === 'tkalPak'){ tempelKalebasWeg(m.i); return true; }                 // een teamgenoot pakte hem
   if (m.t === 'tonH'){ const t = tonnen.find(o => o.mpId === m.id); if (pvp.host && t) mpcTonRaak(t, m.from, m.p); return true; }
   if (m.t === 'tonR'){ const t = tonnen.find(o => o.mpId === m.id); if (!pvp.host && t) mpcTonRaakOrig(t, m.from, true); return true; }
-  if (m.t === 'buit'){ mpcBuitKrijg(m.k); return true; }
+  if (m.t === 'buit'){ mpcBuitKrijg(m.k, m.x, m.h); return true; }
+  if (m.t === 'lkal'){ losKalebasZet(m.id, m.x, m.h); return true; }      // een teamgenoot had geen plek: de kalebas ligt (LOS_KAL)
+  if (m.t === 'lkalPak'){ losKalebasWeg(m.id); return true; }              // iemand pakte hem
   if (m.t === 'tonWeg'){ const t = tonnen.find(o => o.mpId === m.id); if (t) t.weg = true; return true; }
   if (m.t === 'rek'){ const r = wapenrekken[0]; if (r && r.n !== m.n){ r.uit = { i: Math.max(0, m.n), t: WAPENREK.uit }; r.n = m.n; } return true; }
   if (m.t === 'sym'){ if (!C.symbolen.some(S => S.id === m.id)) C.symbolen.push({ id: m.id, x: m.x, h: m.h, voor: m.voor }); return true; }
@@ -84319,7 +84440,9 @@ function mpCoopOntvang(m){
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
   if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
   if (m.t === 'winkelUit'){ if (!pvp.host) mpcWinkelUit(); return true; }
-  if (m.t === 'dkovu'){ if (pvp.host && pvp.coop.inWinkel){ dukaKovuLaad(); if (!dukaKovuRij.includes(m.p) && !(dukaKovu && dukaKovu.p === m.p)) dukaKovuRij.push(m.p); } return true; }   // een gast gaf Duka de bijl (zie "Duka en Kovu")
+  if (m.t === 'dkovuLaad'){ if (pvp.host) dukaKovuLaad(); return true; }   // een gast heeft de bijl: alvast laden
+  if (m.t === 'dkovuKlaar'){ if (pvp.host) dukaKovuGeverKlaar[m.p] = true; return true; }   // de gever heeft alles binnen
+  if (m.t === 'dkovu'){ if (m.k) dukaKovuGeverKlaar[m.p] = true; if (pvp.host && pvp.coop.inWinkel){ dukaKovuLaad(); if (!dukaKovuRij.includes(m.p) && !(dukaKovu && dukaKovu.p === m.p)) dukaKovuRij.push(m.p); } return true; }   // een gast gaf Duka de bijl (zie "Duka en Kovu")
   if (m.t === 'wkvertrek'){ if (!pvp.host && C.inWinkel){ C.vertrek = m.aan ? performance.now() + MPC_WINKEL_WEG.aftel * 1000 : null; mpcVertrekToon(); if (winkelUIAan) mpcWinkelToon(); } return true; }
   if (m.t === 'wkklaar'){ C.wkKlaar[m.p] = !!m.aan; if (pvp.host) mpcWinkelKlaar(); if (C.inWinkel){ mpcWinkelBanner(); if (winkelUIAan) mpcWinkelToon(); } return true; }
   return false;
@@ -84907,8 +85030,9 @@ function mpcWinkelIn(geheim, kv){
   ontwReset();                                       // ontwapend (ONTW): wat nog buiten ligt, heb je weer in je hand
   const C = pvp.coop;
   winkelGeheimZet(geheim, undefined, true);          // Duka blijft waar hij stond
-  if (stokAan() && buitHeb('bijl')) dukaKovuLaad();   // Duka en Kovu: alvast laden als ik de bijl bij me heb
-  if (geheim) kistReset();                            // de kist in de achterkamer is bij elk geheim bezoek weer dicht en vol
+  if (stokAan() && buitHeb('bijl')) dukaKovuVoorLaad();   // Duka en Kovu: alvast laden als ik de bijl bij me heb
+  if (buitUI) buitUIDicht();                          // het buitvenster van de baaskist gaat niet mee de winkel in (BUIT)
+  if (geheim) kistReset(true);                        // de kist in de achterkamer is bij elk geheim bezoek weer dicht en vol
   C.fase = 'winkel'; C.inWinkel = true; C.wkKlaar = {}; C.mijnKlaar = false; mpcKeus = null; mpcLaatste = null; C.vertrek = null;
   C.doodT = {}; C.symbolen = []; C.reviveRust = {};
   for (const p of pvp.spelers) C.reviveRust[p] = C.t + 3;

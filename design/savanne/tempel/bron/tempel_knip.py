@@ -90,17 +90,18 @@ print('tempel_plateau.png', W + 2 * M, 'x', H, 'looplijn', L,
 
 
 # ================= het heiligdom (tempel.png) =================
-# Bron: bron/tempel_grok_178fdd62.png, de uitsnede (200, 100) tot (2128, 800) van Grok 178fdd62 (2128 x 912).
+# Bron: bron/tempel_grok_7a24b336.png, het hele origineel van Grok 7a24b336 (2336 x 848), op ware grootte.
 # Zo gegroeid: d0be20d2 (eerste ronde) -> 44403a75 (een ontwerp, gesneden totempalen) -> 8b799097 (breder, kom en
-# kalebas van het altaar af naar een laag stenen plateautje ernaast) -> 178fdd62 (de bovenkant van de muur weer rond).
-# Grok zette de totempalen een stuk buiten de palen van het afdak; hier schuiven ze tot net naast de palen.
-T_SCHAAL = 0.775           # bron-px naar 259 px per Amir: even hoog als de eerste versie (1,9 Amir)
-TOTEM_L = (256, 335)       # x-bereik van de linker totempaal in de bron
-TOTEM_R = (1448, 1527)
-TOTEM_NAAR = (318, 1465)   # nieuw midden in de bron: een paar px naast de palen van het afdak
-BODEM = 647                # onderrand in de bron
+# kalebas van het altaar af naar een laag stenen plateautje ernaast) -> 178fdd62 (de bovenkant van de muur weer rond)
+# -> 7a24b336 (het afdak een beloopbaar dek van palen met een zichtbaar bovenvlak, de kijkhoek van de galerij).
+# Grok zette de totempalen een stuk buiten de palen van het afdak; hier schuiven ze tot net naast de muur.
+T_SCHAAL = 0.651           # bron-px naar 259 px per Amir: het altaar en de nis even groot als in de vorige versie
+TOTEM_L = (316, 406)       # x-bereik van de linker totempaal in de bron
+TOTEM_R = (1767, 1860)
+TOTEM_NAAR = (392, 1787)   # nieuw midden in de bron: een paar px naast de muur
+BODEM = 786                # onderrand in de bron
 
-t = np.asarray(Image.open('bron/tempel_grok_178fdd62.png').convert('RGB')).astype(float)
+t = np.asarray(Image.open('bron/tempel_grok_7a24b336.png').convert('RGB')).astype(float)
 
 def ontwit(rgb):
     # alfa uit de afstand tot wit, en het wit uit de randkleur halen
@@ -118,7 +119,7 @@ def ontwit(rgb):
 lagen = ontwit(t)
 romp = lagen.copy()
 totems = []
-TOTEM_Y = 130              # de palen beginnen onder het afdak; daarboven blijft alles staan
+TOTEM_Y = 180              # de palen beginnen onder het afdak; daarboven blijft alles staan
 for (l, r) in (TOTEM_L, TOTEM_R):
     tot = lagen[:, l:r].copy(); tot[:TOTEM_Y, :, 3] = 0
     totems.append(tot)
@@ -146,7 +147,18 @@ romp = romp[y0:BODEM, x0:x1]
 im = Image.fromarray(romp.clip(0, 255).astype(np.uint8), 'RGBA')
 im = im.resize((round(im.width * T_SCHAAL), round(im.height * T_SCHAAL)), Image.LANCZOS)
 pad = Image.new('RGBA', (im.width + 2 * M, im.height + M), (0, 0, 0, 0)); pad.paste(im, (M, M))
+# Het bovenvlak van het dak (de rij paalkoppen van y DAK[0] tot DAK[1]) was in Grok maar 28 px diep; de galerij is 52
+# (een vijfde Amir), en daar zijn de animaties op gemaakt. Dus rekken we die strook in de hoogte op tot DAK_DIEP: de
+# voorrand blijft waar hij is, de achterrand komt hoger te liggen, en de rest van de plaat schuift mee naar beneden.
+DAK, DAK_DIEP = (6, 34), 52
+P = np.asarray(pad)
+strook = Image.fromarray(P[DAK[0]:DAK[1]]).resize((pad.width, DAK_DIEP), Image.LANCZOS)
+uit = Image.new('RGBA', (pad.width, pad.height + DAK_DIEP - (DAK[1] - DAK[0])), (0, 0, 0, 0))
+uit.paste(Image.fromarray(P[:DAK[0]]), (0, 0)); uit.paste(strook, (0, DAK[0]))
+uit.paste(Image.fromarray(P[DAK[1]:]), (0, DAK[0] + DAK_DIEP))
+pad = uit
 pad.save('tempel.png')
+print('dak: bovenvlak y', DAK[0], 'tot', DAK[0] + DAK_DIEP, ', looplijn y', DAK[0] + DAK_DIEP // 2)
 print('tempel.png', pad.size, 'grondlijn (onderrand)', pad.height - 1)
 
 

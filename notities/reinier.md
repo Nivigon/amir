@@ -228,6 +228,11 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
      `reiSpeerTrek`, `reiTrekKan`): hij staat stil en de speer schuift eruit, na `trek` 0,5 s is hij los: `trekSchade` 2,
      een flinke spat met de crit-flits, nog `traagNa` 4 s trager, hij wankelt met een traag antwoord, en de speer is weer van
      Amir (hand leeg: in je hand; anders op je rug; rug vol: los naast hem). E te vroeg los of weglopen: hij zit er nog in.
+   - De soort blijft van jou (02-12-2026): een speer in zijn lijf, een speer die zijn draaizwaai uit je hand slaat
+     (`ontwVlucht`) en een speer die op weg terug is (`javLost`) tellen mee in `pfTel`, `spTel` en `ardhiTel`
+     (`speerEldersTel`). Zonder dat gaf `ardhiStap` (en die van de Piercer en Pathfinder) de soort aan een gewone speer
+     die je intussen pakte, en had je na het trekken twee Ardhi's Reach. In Co-op onthoudt de gast de soort van zijn
+     speer in Reinier (`reiMijn` is een Map, `blauw` in `reiVast`).
    - Getest met `node tools/rei_speer_test.js [map]` (alle gevallen hierboven, en met een map een afdruk van de speer in elk
      zesde frame van elke set, voor en in de rug). Wacht op art en audio: de ruk van voren en de echte stem.
 4. **De schrik.** Zit zijn bijl vast, dan laten de lage zwaai en de lage stokklap hem terugdeinzen: zo'n 1 s pakt hij zijn
@@ -452,7 +457,7 @@ Nog te doen: "Patience, kelb. One mistake... is all I need." (als hij in beeld k
 ### Als hij Amir raakt (01-12-2026)
 
 Bij elke treffer op Amir (kap, zwaai, en de kap van Reinier v2) speelt `reiRaakAmir`: altijd de klap (`raak`), 2 op 6 de kreet
-"Like ze ozzers" (`rei_ozzers.mp3`, via `reiStemZeg`, dus niet als hij net iets zei), en 2 op 6 zacht (`REI_RAAK.echoVol`, 0,45; tot 02-12 1 op 4 op 0,18, onhoorbaar onder de klap)
+"Like ze ozzers" (`rei_ozzers.mp3`, via `reiStemZeg`, dus niet als hij net iets zei), en 2 op 6, `REI_RAAK.echoNa` (0,3 s) na de klap en op volle sterkte (`echoVol` 1; eerst 1 op 4 op 0,18, toen 0,45, allebei onhoorbaar onder de klap, daarom zijn de bestanden ook met een compressor opgehaald, de oude staan in `sounds/bron/rei_echo/`); sinds 02-12 bij elk contact van de bijl (`reiEcho`): een treffer op Amir, de bijl in de grond, een blok en een slag die hij op de steel opvangt, hooguit een per `REI_RAAK.echoRust` (1,2 s); in Reinier: Test 1 en Test 2 (`REI_LEVELS`) bij elk contact, om hem te kunnen beluisteren
 de echo van een oud slagveld eronder, een van drie versies (`rei_echo1` tot `rei_echo3`, op gelijke sterkte gezet). Alle kansen uit
 een knikkerzak (`kreetZak`, `echoZak`, `echoSoort`). Nog te doen: het slepen van de bijl als hij loopt.
 

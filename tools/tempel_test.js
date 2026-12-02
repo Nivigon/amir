@@ -1,5 +1,5 @@
 // Proefrit voor de tempel (TEMPEL) in de sandbox: de knop Tempel zet het plateau met het heiligdom neer, Amir loopt de
-// treden op zonder te springen (opstapjes: 28, 56, 84, 112), de kalebas op het altaar pak je bovenop het plateau, en de knikkerzak geeft per drie rondes precies een kalebas.
+// treden op zonder te springen (opstapjes: 28, 56, 84, 112), loopt onder het dak door en staat erop (2,4 Amir), de kalebas op het altaar pak je bovenop het plateau, en de knikkerzak geeft per drie rondes precies een kalebas.
 // node tools/tempel_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -48,13 +48,28 @@ const srv = http.createServer((q, r) => {
   ok('Amir loopt de treden op tot het bovenvlak', Math.max(...hs) === 112, hs);
   ok('zonder sprong (geen opwaartse snelheid)', spoor.every(s => s[2] <= 0), spoor.filter(s => s[2] > 0).length);
   await page.waitForTimeout(500); await schiet('op_het_plateau');
+  // onder het dak door: over het hele bovenvlak blijft Amir op 112
+  const onder = [];
+  await page.keyboard.down('ArrowLeft');
+  for (let i = 0; i < 25; i++){ await page.waitForTimeout(60); onder.push(await page.evaluate(() => [Math.round(world), Math.round(ph)])); }
+  await page.keyboard.up('ArrowLeft');
+  const opTop = onder.filter(([x]) => x > tr[3].l + 30 && x < tr[3].r - 30).map(([, h]) => h);
+  ok('onder het dak door, zonder het hoofd te stoten', opTop.length > 5 && opTop.every(h => h === 112), [...new Set(opTop)]);
+  // het dak: van boven erop laten vallen, dan staat hij op het dek
+  const dak = await page.evaluate(() => { const z = level.zwevers.find(z => z.tp); return { l: Math.round(z.l), r: Math.round(z.r), h: z.h, onder: z.onder }; });
+  ok('het dak ligt op 2,4 Amir (596), de onderkant op 540', dak.h === 596 && dak.onder === 540, dak);
+  await page.evaluate(d => { world = (d.l + d.r) / 2 + 150; ph = d.h + 150; pvh = 0; }, dak);
+  await page.waitForTimeout(1200);
+  ok('Amir staat op het dak', await page.evaluate(() => Math.round(ph)) === 596, await page.evaluate(() => Math.round(ph)));
+  await schiet('op_het_dak');
   // de kalebas op het altaar
   await page.evaluate(() => { hppotionCarry = 0; hppotionHud(); });
   await page.evaluate(() => { world = level.tempels[0].x + 900; ph = 0; });
   await page.waitForTimeout(300);
   await page.evaluate(() => document.getElementById('sbtempelkal').click());
   const kal = await page.evaluate(() => hppotions.filter(p => p.tempel === 0).map(p => ({ x: Math.round(p.x), h: Math.round(p.h) })));
-  ok('een kalebas op het altaar', kal.length === 1 && Math.abs(kal[0].h - 251) < 3, kal);
+  const kalH = await page.evaluate(() => Math.round(tempelAltaar(level.tempels[0]).h));
+  ok('een kalebas op het altaar', kal.length === 1 && Math.abs(kal[0].h - kalH) < 2, kal);
   // bovenop: wel
   await page.evaluate(k => { world = k.x + 140; ph = 112; pvh = 0; }, kal[0]);
   await page.waitForTimeout(500); await schiet('kalebas_op_altaar');
