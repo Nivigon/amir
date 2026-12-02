@@ -82766,6 +82766,14 @@ function mpcVersieZet(v){
   level.fakkels = [];
   if (MPC_VERSIE.fakkel.includes(v)){ fakkelLaad(); mpcFakkelsStap(); }
 }
+// de host, op weg naar de winkel: welke versie het na de winkel is. Zijn er sinds de vorige wissel `elke` rondes
+// gespeeld, dan een andere, anders blijft het deze. De gasten krijgen hem mee in het bericht 'winkel'
+function mpcVersieNaWinkel(){
+  const C = pvp.coop;
+  if (C.ronde - (C.versieRonde || 0) < MPC_VERSIE.elke) return mpcVersieNu;
+  C.versieRonde = C.ronde;
+  return mpcVersieKies(mpcVersieNu);
+}
 // de host: een andere versie, en de gasten laten weten
 function mpcVersieWissel(v){
   mpcVersieZet(v || mpcVersieKies(mpcVersieNu));
@@ -83530,7 +83538,12 @@ function mpcHostStap(dt){
       if (!C.kistWacht){ C.kistWacht = true; mpcBanner("Empty the veteran's chest first", 2.5); }
       C.klok = 0.5; return;
     }
-    if (C.klok <= 0){ C.kistWacht = false; const g = mpcWinkelGeheimKans(), kv = kivBesluit(); C.winkelGeheim = g; C.winkelKiv = kv; pvpZend({ t: 'winkel', g, kv }); mpcWinkelIn(g, kv); }
+    if (C.klok <= 0){
+      C.kistWacht = false; const g = mpcWinkelGeheimKans(), kv = kivBesluit(); C.winkelGeheim = g; C.winkelKiv = kv;
+      // de versie na de winkel ligt nu al vast: wie de winkel uit komt staat meteen in de nieuwe dag of nacht (mpcWinkelUit)
+      const v = mpcVersieNaWinkel(); C.winkelVersie = v;
+      pvpZend({ t: 'winkel', g, kv, v }); mpcWinkelIn(g, kv);
+    }
     return;
   }
   if (C.fase === 'wacht'){
@@ -83540,7 +83553,9 @@ function mpcHostStap(dt){
       mpcBanner('Round ' + C.ronde, 1.6);
       if (buitKistenDicht()) pvpZend({ t: 'kistDicht' });   // een baaskist die nog niet leeg is gaat dicht (BUIT)
       mpcTonNieuw();
-      if (C.ronde > 1 && (C.ronde - 1) % MPC_VERSIE.elke === 0) mpcVersieWissel();   // om de 3 rondes een andere map
+      // om de 3 rondes een andere map; met een winkel gebeurt dat bij het verlaten van de winkel (mpcVersieNaWinkel),
+      // alleen zonder winkel nog hier, aan het begin van de ronde
+      if (!R.winkelNa && C.ronde > 1 && (C.ronde - 1) % MPC_VERSIE.elke === 0) mpcVersieWissel();
     }
     return;
   }
@@ -83960,7 +83975,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kistNieuw'){ if (!pvp.host) buitKistZet({ x: m.x, h: m.h, loot: m.l }, false); return true; }   // de baaskist (BUIT)
   if (m.t === 'kistNee'){ const k = kisten[m.i]; if (k){ k.mpWacht = false; if (!k.open) kistOpenBeeld(k); } flashHint('Too late: the chest is already open', 2500); return true; }
   if (m.t === 'geef'){ mpcGoudErbij(m.n, pvp.spelers.length > 2 ? 'from ' + mpSpelerNoem(m.p, true) : 'from your teammate'); return true; }
-  if (m.t === 'winkel'){ if (!pvp.host){ C.winkelGeheim = !!m.g; C.winkelKiv = m.kv || null; if (laadWacht) C.winkelStraks = true; else mpcWinkelIn(m.g, m.kv); } return true; }
+  if (m.t === 'winkel'){ if (!pvp.host){ C.winkelGeheim = !!m.g; C.winkelKiv = m.kv || null; C.winkelVersie = m.v || null; if (laadWacht) C.winkelStraks = true; else mpcWinkelIn(m.g, m.kv); } return true; }
   if (m.t === 'kivep'){ C.kivEp = { i: m.i, kv: m.kv }; return true; }   // Kivuli in een level: wat de host besliste (mpEpKivStart)
   if (m.t === 'kivin'){ if (!pvp.host) kivBinnen(); return true; }     // Kivuli komt binnen (versie 2)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
@@ -84600,6 +84615,10 @@ function mpcWinkelUit(){
   const dukaWeg = kivDukaWeg();                       // kwam Duka niet terug, dan ook niet in de fade naar buiten (tot het volgende bezoek)
   winkelUIDicht(); mpcOntdooi(); winkelGeheimZet(false, undefined, true); kivStart(null);
   if (dukaWeg) kiv.dukaVerstopt = true;
+  // de versie die bij het naar binnen gaan al vastlag (mpcVersieNaWinkel): binnen zie je de lucht niet, dus buiten is
+  // het meteen dag of nacht, en hij wisselt niet meer terwijl iedereen op straat staat
+  if (!C.ep && C.winkelVersie && C.winkelVersie !== mpcVersieNu) mpcVersieZet(C.winkelVersie);
+  C.winkelVersie = null;
   const r = wapenrekken[0]; if (r){ r.n = pvp.regels.coop.rek; r.uit = null; }
   const x = mpStarts()[pvpStartSlot()];
   stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: terrainH(x), face: pvpStartSlot() === 1 ? 1 : -1 }, T: MPC_WINKEL_WEG.fade, binnen: true };
