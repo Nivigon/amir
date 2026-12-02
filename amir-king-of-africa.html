@@ -40384,7 +40384,9 @@ const DKOVU = {
   vlucht: { duur: 0.62, boog: 0.55, draai: 1.5, hand: 0.55, vang: 0.7 },
   // het aftellen van de winkel (Ready) wacht op Duka: loopt de reeks of vliegt Kovu nog, dan gaat de host pas na
   // naVertrek s na de overhandiging de straat op, en hooguit wachtMax s langer dan het aftellen zelf
-  naVertrek: 1.2, wachtMax: 90,   // 90: met het vertellen duurt de reeks ruim een minuut
+  naVertrek: 1.2, wachtMax: 90,
+  // de host wacht hooguit zoveel s tot de gast die de bijl gaf alles binnen heeft, dan begint hij toch
+  gever: 15,   // 90: met het vertellen duurt de reeks ruim een minuut
   rust: 1.5,                // de sandbox: zo lang staat hij in zijn idle voor hij het opnieuw doet
   traag: 1,                 // de sandboxknop Kovu slow zet dit op 0.3
   data: null, img: null, wapen: null, breekData: null, breekImg: null, breekLeef: null, laadt: false
@@ -40399,6 +40401,8 @@ let dukaKovuSb = null;      // de sandbox: { modus: 'heel' of 'overgang', wacht 
 // Het aftellen van de winkel wacht daarop (dukaKovuBezig in mpcVertrekStap).
 const dukaKovuRij = [];     // de host: wie er nog op zijn beurt wacht (spelerslots)
 let dukaKovuMijn = false;   // ik gaf de bijl en heb Kovu nog niet
+const dukaKovuGeverKlaar = {};   // de host: welke gevers alles al binnen hebben (spelerslot: true)
+let dukaKovuWachtT = 0;          // de host: sinds wanneer hij op de gever wacht (performance.now)
 function dukaKovuMag(){
   if (!mpCoopAan() || !stokAan() || !buitHeb('bijl') || dukaKovuMijn || dukaKovu) return false;
   const K = mpKoop(); if (K && K.kovu) return false;
@@ -40410,7 +40414,15 @@ function dukaKovuGeef(){
   buitZet('bijl', false); invHud(); dukaKovuMijn = true;
   dukaKovuLaad(); kovuLaad(); stokSkinLaad(kovuSkin());
   if (pvp.host) dukaKovuRij.push(pvp.mij);
-  else pvpZend({ t: 'dkovu' });                       // een gast: de host zet hem in de rij en speelt hem voor iedereen
+  else {                                              // een gast: de host zet hem in de rij en speelt hem voor iedereen
+    pvpZend({ t: 'dkovu', k: dukaKovuKlaar() });      // k: ik heb alles al, de host hoeft niet op mij te wachten
+    if (!dukaKovuKlaar()){                            // anders melden zodra het binnen is (de host wacht hooguit DKOVU.gever s)
+      const iv = setInterval(() => {
+        if (!dukaKovuMijn){ clearInterval(iv); return; }
+        if (dukaKovuKlaar()){ clearInterval(iv); pvpZend({ t: 'dkovuKlaar' }); }
+      }, 200);
+    }
+  }
   flashHint("You hand Duka the Veteran's Axe", 2600);
 }
 // Kovu voor mij (een keer)
@@ -40423,8 +40435,16 @@ function dukaKovuKrijg(){
 }
 // de reeks houdt op (de winkel gaat dicht): wie nog wachtte krijgt Kovu meteen, Duka staat weer gewoon
 function dukaKovuAf(){
-  dukaKovuKrijg(); dukaKovuZwijg(); dukaKovu = null; dukaKovuRij.length = 0; dukaKovuVlucht = null; dukaKovuVangst.length = 0;
+  dukaKovuKrijg(); dukaKovuZwijg(); dukaKovu = null; dukaKovuRij.length = 0; dukaKovuWachtT = 0;
+  for (const k in dukaKovuGeverKlaar) delete dukaKovuGeverKlaar[k]; dukaKovuVlucht = null; dukaKovuVangst.length = 0;
   if (winkelMan.fase === 'kovu'){ winkelMan.fase = 'rust'; winkelMan.flip = true; winkelMan.anim = 'idle'; winkelMan.t = 0; winkelMan.klok = 1; }
+}
+// alvast laden zodra ik de bijl heb (oppakken, of de winkel in), en als gast de host ook laten laden: anders begint het
+// binnenhalen (ruim 12 MB) pas in de winkel, en een gast over internet viel dan midden in de reeks in (2-12-2026)
+function dukaKovuVoorLaad(){
+  if (!stokAan()) return;
+  dukaKovuLaad();
+  if (mpCoopAan() && !pvp.host) pvpZend({ t: 'dkovuLaad' });
 }
 function dukaKovuLaad(){
   const D = DKOVU; if (D.laadt) return; D.laadt = true;
@@ -40600,6 +40620,12 @@ function dukaKovuStap(dt, M){
   if (!dukaKovu){
     if (dukaKovuRij.length && !dukaGast()){            // Co-op: de volgende die de bijl gaf
       if (!dukaKovuKlaar() || dukaRegie) return false;
+      const p = dukaKovuRij[0];                         // een gast: wacht tot hij alles heeft, anders mist hij het begin
+      if (p !== pvp.mij && !dukaKovuGeverKlaar[p]){
+        if (!dukaKovuWachtT) dukaKovuWachtT = performance.now();
+        if (performance.now() - dukaKovuWachtT < DKOVU.gever * 1000) return false;
+      }
+      dukaKovuWachtT = 0; delete dukaKovuGeverKlaar[p];
       dukaKovuStart('heel', dukaKovuRij.shift());
     } else {
       if (!S || M.fase !== 'rust') return false;
@@ -44264,6 +44290,7 @@ function buitUIStap(){
 }
 function buitBijlGeef(){
   buitZet('bijl'); invHud();
+  dukaKovuVoorLaad();                                // Duka en Kovu: de reeks alvast binnenhalen, niet pas in de winkel
   kovuLaad(); banStemSpeel(kovuSnd.wakker, 0.6);   // de doffe klap van Kovu
   flashHint("Veteran's Axe! " + BUIT.bijlTekst.stok, 4200);
 }
@@ -84407,7 +84434,9 @@ function mpCoopOntvang(m){
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
   if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
   if (m.t === 'winkelUit'){ if (!pvp.host) mpcWinkelUit(); return true; }
-  if (m.t === 'dkovu'){ if (pvp.host && pvp.coop.inWinkel){ dukaKovuLaad(); if (!dukaKovuRij.includes(m.p) && !(dukaKovu && dukaKovu.p === m.p)) dukaKovuRij.push(m.p); } return true; }   // een gast gaf Duka de bijl (zie "Duka en Kovu")
+  if (m.t === 'dkovuLaad'){ if (pvp.host) dukaKovuLaad(); return true; }   // een gast heeft de bijl: alvast laden
+  if (m.t === 'dkovuKlaar'){ if (pvp.host) dukaKovuGeverKlaar[m.p] = true; return true; }   // de gever heeft alles binnen
+  if (m.t === 'dkovu'){ if (m.k) dukaKovuGeverKlaar[m.p] = true; if (pvp.host && pvp.coop.inWinkel){ dukaKovuLaad(); if (!dukaKovuRij.includes(m.p) && !(dukaKovu && dukaKovu.p === m.p)) dukaKovuRij.push(m.p); } return true; }   // een gast gaf Duka de bijl (zie "Duka en Kovu")
   if (m.t === 'wkvertrek'){ if (!pvp.host && C.inWinkel){ C.vertrek = m.aan ? performance.now() + MPC_WINKEL_WEG.aftel * 1000 : null; mpcVertrekToon(); if (winkelUIAan) mpcWinkelToon(); } return true; }
   if (m.t === 'wkklaar'){ C.wkKlaar[m.p] = !!m.aan; if (pvp.host) mpcWinkelKlaar(); if (C.inWinkel){ mpcWinkelBanner(); if (winkelUIAan) mpcWinkelToon(); } return true; }
   return false;
@@ -84994,7 +85023,7 @@ function mpcWinkelIn(geheim, kv){
   ontwReset();                                       // ontwapend (ONTW): wat nog buiten ligt, heb je weer in je hand
   const C = pvp.coop;
   winkelGeheimZet(geheim, undefined, true);          // Duka blijft waar hij stond
-  if (stokAan() && buitHeb('bijl')) dukaKovuLaad();   // Duka en Kovu: alvast laden als ik de bijl bij me heb
+  if (stokAan() && buitHeb('bijl')) dukaKovuVoorLaad();   // Duka en Kovu: alvast laden als ik de bijl bij me heb
   if (buitUI) buitUIDicht();                          // het buitvenster van de baaskist gaat niet mee de winkel in (BUIT)
   if (geheim) kistReset(true);                        // de kist in de achterkamer is bij elk geheim bezoek weer dicht en vol
   C.fase = 'winkel'; C.inWinkel = true; C.wkKlaar = {}; C.mijnKlaar = false; mpcKeus = null; mpcLaatste = null; C.vertrek = null;
