@@ -23,7 +23,7 @@ HIER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'design', 
 SETS = [('fladder', 'fladder.mp4', range(55, 79)),
         ('draai', 'draai.mp4', range(0, 48)),
         ('rug', 'draai.mp4', range(84, 108))]
-BREED = 300          # zo breed wordt het kader (px); de vleermuis staat in het spel op hooguit een kwart Amir
+BREED = 160          # zo breed wordt het kader (px); de vleermuis staat in het spel op hooguit zo'n 90 px breed
 HI, LO = 0.55, 0.22  # de key: boven HI is het achtergrond, onder LO de vleermuis, daartussen zacht
 
 
