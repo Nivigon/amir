@@ -7,9 +7,10 @@ Bron (deze map, aan elkaar geplakt uit schermtegels op schaal 1 met plak_tegels.
   (alles boven de achterrand van het plateau) 1,2 keer breder en 1,45 keer hoger op, staand op dezelfde plek.
 - kei_b298f815.jpg: de losse ronde kei (Grok b298f815).
 - trede_4934cdd6.jpg: de lage rotstrede, de linker van twee blokken (Grok 4934cdd6), alleen dat stuk bewaard.
-- achtergrond_cdf7dab3.jpg: de grotere rotsformatie achter de rots (Grok cdf7dab3, een edit van spawnrots.png op wit met
-  ruimte eromheen). Grok tekende de rots zelf kleiner na; de plaat wordt zo geschaald en verschoven dat zijn rots precies
-  onder spawnrots.png valt (ingemeten op de drie openingen: schaal ACHTER_S, verschuiving ACHTER_T).
+- achtergrond_8917fe4c.jpg: de rotsmassa achter de rots (Grok 8917fe4c, een edit van spawnrots.png op wit met ruimte
+  erboven en een beetje opzij), nauwelijks breder dan de rots. Grok tekende de rots zelf kleiner na; de plaat wordt zo
+  geschaald en verschoven dat zijn rots precies onder spawnrots.png valt (ingemeten op de twee openingen onderin en de
+  grondlijn: schaal ACHTER_S, verschuiving ACHTER_T).
 - gruis_34551e20.jpg: het gruis waar de kei lag, een hoopje brokken met stof (Grok 34551e20).
 - gruis_plat_2bc214a2.jpg: een eerdere, platte versie (Grok 2bc214a2); afgekeurd, ingame leest hij als een zwevende schijf.
 
@@ -39,8 +40,8 @@ BRON_AMIR = 310       # px per Amir in de Grok-plaat van de rots: de bovenste ri
 KEI_HOOG = 1.60       # de kei in Amir: ruim groter dan de linkeropening
 TREDE_LOOP = 0.65     # looplijn van de trede in Amir (een sprong haalt veilig zo'n 0,7)
 TREDE_TOP = (100, 160)   # bovenvlak van de trede in de Grok-plaat (achterrand, voorrand), voor de looplijn
-ACHTER_S = 1.486      # achtergrond: px van spawnrots.png per px van de Grok-plaat
-ACHTER_T = (-739, -622)   # en de verschuiving: rots-x = ACHTER_S * grok-x + ACHTER_T[0], net zo voor y
+ACHTER_S = 1.281      # achtergrond: px van spawnrots.png per px van de Grok-plaat
+ACHTER_T = (-294, -717)   # en de verschuiving: rots-x = ACHTER_S * grok-x + ACHTER_T[0], net zo voor y
 ACHTER_WAAS = (0.0, (236, 224, 204))   # menging met een lichte waas: uit, met 0,12 las hij als een losse rots
 GRUIS_BREED = 1.0     # het gruis in Amir: dan is het hoopje zo'n 0,4 Amir hoog, met het stof erboven
 
@@ -113,7 +114,7 @@ loop_hoog = rij.max() - (200 + sum(TREDE_TOP) / 2)          # looplijn boven de 
 knip_massief('trede', 'trede_4934cdd6.jpg', TREDE_LOOP * AMIR / loop_hoog)
 knip_gruis('kei_gruis', 'gruis_34551e20.jpg', GRUIS_BREED)
 # de achtergrond
-im = Image.open(os.path.join(HIER, 'achtergrond_cdf7dab3.jpg')).convert('RGB')
+im = Image.open(os.path.join(HIER, 'achtergrond_8917fe4c.jpg')).convert('RGB')
 fg = witweg(im); lab, n = ndimage.label(fg); sz = ndimage.sum(fg, lab, range(1, n + 1))
 m = ndimage.binary_fill_holes(lab == 1 + int(np.argmax(sz)))
 m = Image.fromarray((m * 255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.7))
