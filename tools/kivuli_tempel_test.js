@@ -1,0 +1,56 @@
+// Kivuli bij de tempel van The Raid (Co-op solo): hij verschijnt op het plateau, E opent zijn mantel in de wereld, een
+// ding kopen haalt de andere dingen weg (de kalebas blijft), en na de minuut loopt hij weg. Meldt OK of FOUT, met foto's.
+// node tools/kivuli_tempel_test.js [uitmap]          (standaard /tmp/kivuli_tempel)
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..'), UIT = process.argv[2] || '/tmp/kivuli_tempel';
+fs.mkdirSync(UIT, { recursive: true });
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.webp': 'image/webp',
+               '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.css': 'text/css' };
+let fouten = 0;
+const meld = (ok, t) => { if (!ok) fouten++; console.log((ok ? 'OK   ' : 'FOUT ') + t); };
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
+}).listen(0, async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  p.on('pageerror', e => { fouten++; console.log('fout:', e.message); });
+  p.on('response', r => { if (r.status() === 404) console.log('404:', r.url()); });
+  const foto = n => p.screenshot({ path: UIT + '/' + n + '.png' });
+  const wacht = ms => p.waitForTimeout(ms);
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await p.waitForFunction(() => typeof mpSoloOpen === 'function'); await wacht(1500);
+  await p.evaluate(() => mpSoloOpen()); await wacht(800);
+  await p.evaluate(() => { pvp.inst.kaart = 'raid'; mpStart(); });
+  await p.waitForFunction(() => pvp && pvp.coop && running && !laadWacht, null, { timeout: 120000 });
+  await p.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; godMode = true; pvp.coop.goud = 200; const h = document.getElementById('hint'); if (h) h.style.display = 'none'; });
+  await wacht(1000);
+  meld(await p.evaluate(() => kivTempelKaart() && kivBesluit() === null), 'The Raid: in de winkel komt hij niet');
+  // vaak genoeg trekken: 2 op 6, dus binnen zes rondes minstens twee keer
+  const n = await p.evaluate(() => { let n = 0; pvp.coop.kivZak = null; for (let i = 0; i < 6; i++) if (kivBesluit(false, true)) n++; return n; });
+  meld(n === 2, 'dezelfde kans als in de winkel: 2 van de 6 rondes (' + n + ')');
+  await p.evaluate(() => { kivTempelStart({ v: 3, duka: false, voorraad: ['kalebas', 'bones', 'ants', 'klei'] }); });
+  const x = await p.evaluate(() => kiv.x);
+  await p.evaluate(x => { world = x + 260; ph = kiv.h; facing = -1; }, x);
+  await wacht(400); await foto('1_verschijnt');
+  await wacht(2600); await foto('2_staat');
+  meld(await p.evaluate(() => kiv.aan && kiv.tempel && kiv.klok > 55 && kiv.klok < 60 && document.getElementById('kivklok').classList.contains('on')), 'hij staat er, de klok loopt vanaf zijn verschijnen');
+  await p.evaluate(x => { world = x + 120; ph = kiv.h; }, x);
+  await wacht(200);
+  await p.keyboard.press('e'); await wacht(900); await foto('3_mantel');
+  meld(await p.evaluate(() => kivMantel() && !paused), 'E opent zijn mantel, het spel loopt door');
+  const k0 = await p.evaluate(() => kiv.slots.filter(Boolean).length);
+  await p.evaluate(() => { kiv.sel = kiv.slots.findIndex(s => s && s !== 'kalebas'); wkkKoop(); });
+  await wacht(500); await foto('4_gekocht');
+  const st = await p.evaluate(() => ({ v: kiv.voorraad.slice(), s: kiv.slots.filter(Boolean) }));
+  meld(k0 === 4 && st.v.length === 1 && st.v[0] === 'kalebas' && st.s.length === 1, 'een ding gekocht: de andere zijn weg, de kalebas blijft (' + JSON.stringify(st) + ')');
+  await p.keyboard.press('Escape'); await wacht(300);
+  meld(await p.evaluate(() => !winkelUIAan), 'Escape sluit de mantel');
+  // de minuut om
+  await p.evaluate(() => { kiv.klok = 0.2; });
+  await wacht(1500); await foto('5_weg');
+  await wacht(3500);
+  meld(await p.evaluate(() => !kiv.aan && !document.getElementById('kivklok').classList.contains('on')), 'na de minuut loopt hij weg en is hij er niet meer');
+  console.log(fouten ? fouten + ' FOUT' : 'alles OK');
+  await b.close(); srv.close(); process.exit(fouten ? 1 : 0);
+});
