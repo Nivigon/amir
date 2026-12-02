@@ -518,6 +518,17 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   verspringen tussen sets is het grootste gebrek. Het witte bindsel zit in de vuist en piept als randjes uit. Oude plaat:
   `design/kovu/bron/oud/`. Al eerder in de stokframes (niet van Kovu): in `stokken_klauw/grondklap_17` is de andere
   stok een zwarte Hardwood, en slag_06, stapslag_21/27 en slag2 20/21 hebben paarse of roze vlekjes.
+- De aura (02-12-2026, `KOVU_AURA`): als Kovu wakker is een groene, kloppende gloed om alleen de knots, naast de gloed
+  om Amir die er al was. Per stokframe een masker met alleen Kovu (`karakters/amir/kovu_aura/`, `tools/kovu_aura_masker.py`:
+  het verschil tussen de Kovu-frames en de gewone stokframes, het grootste stuk), dat in de transformatie van Amir getekend
+  wordt. Achter Amir (`kovuAuraAchter`): de waas en het lichte randje (de schaduw van het masker, gestapeld, zodat het ook in
+  Safari werkt), en bij Saiyan de vlamtongen die van de knots opstijgen; ervoor (`kovuAuraVoor`): de kern over de knots en af
+  en toe een krakje. Vier soorten: Off, Glow, Saiyan (weapon) en Saiyan (Amir and weapon), met een vlammenkleed om hem heen.
+  De sterkte volgt `kovuGloedK` (komt op, ebt weg). Afstellen: sandboxknop **Kovu aura** (zet de stokken en Kovu aan) opent
+  rechts een zwevend paneel uit `KOVU_AURA_SCHUIF` (puls, scherpte, waas, randje, kern, vlammen, krakjes, lijf, tint), met
+  Always on om te kijken zonder vijanden, Default, en Copy settings (de JSON, om in `KOVU_AURA_STANDAARD` te zetten); de
+  browser onthoudt de stand (`KOVU_AURA_SLEUTEL`). Open punt: de tongen staan in framepixels, dus in een slag blijven ze even
+  hangen waar de knots net was (een spoor).
 - Test 104 (reeks Sticks): kies de stok naast Kovu, zes levens (`levens`), een bandietgolf om en om links en rechts.
   Sandboxknop Kovu (naast de gewone stok). Proefrit: `node tools/kovu_test.js [map]`.
 - De stokken in de inventory en het venster (01-12-2026, sectie "de stokken in de inventory, en het venster van Kovu"): met

@@ -2065,6 +2065,15 @@
   <label>Gap under awning <input id="sbluikonder" type="range" min="-0.3" max="0.4" step="0.01" value="0.10"></label> <span id="sbluikonderv">0.10</span><br>
   <span id="sbluifwaarden" style="opacity:0.8; font-size:12px"></span>
 </div>
+<!-- de aura van Kovu afstellen: zweeft boven het spel na de sandboxknop Kovu aura (kovuAuraPaneel, KOVU_AURA) -->
+<div id="kovuaurapaneel" style="display:none; position:fixed; right:12px; top:56px; z-index:40; max-height:calc(100vh - 70px); overflow:auto; background:rgba(14,24,12,0.88); color:#e4f5dc; padding:8px 12px; border-radius:8px; font:13px system-ui, sans-serif; line-height:1.75; width:330px">
+  <b>Kovu aura tuning</b> <button id="kovuauradicht" type="button" style="float:right">Close</button><br>
+  <label>Style <select id="kovuaurasoort"><option value="uit">Off</option><option value="gloed">Glow</option><option value="saiyan">Saiyan (weapon)</option><option value="lijf">Saiyan (Amir and weapon)</option></select></label><br>
+  <label><input id="kovuaura_altijd" type="checkbox"> Always on (no enemies needed)</label>
+  <div id="kovuaurarijen"></div>
+  <button id="kovuaurastd" type="button">Default</button> <button id="kovuauracopy" type="button">Copy settings</button>
+  <div id="kovuauratekst" style="font:11px monospace; opacity:0.8; word-break:break-all; margin-top:4px"></div>
+</div>
   <div id="sandbox">
     <div class="row">
       <strong>Sandbox</strong>
@@ -2391,6 +2400,7 @@
         <button id="sbardhi">Ardhi: uit</button>
         <button id="sbardhibloom">Ardhi's Bloom: uit</button>
         <button id="sbkovu">Kovu: uit</button>
+        <button id="sbkovuaura" title="Tune the green aura around Kovu: style, pulse, flames. Turns Kovu and the sticks on">Kovu aura</button>
         <button id="sbkovuuitleg" title="Show the window that explains Kovu, as when it first comes into your hand">Kovu: explain</button>
         <span class="hint">I opent de inventory. Een gifspeer vergiftigt de volgende 10 treffers: mensen en hyena's verliezen elke 3 s een leven, een baas eenmalig een half. Zet de health-balk aan om het te zien aflopen. In de sandbox is de winkel gratis</span>
       </div>
@@ -24809,6 +24819,167 @@ function kovuTeken(pcx, groundY, lift, scale, cx){
     spaak(0.026, '#1f7a2c'); spaak(0.013, '#b8ff9c');
     ctx.fillStyle = '#eaffdf';
     ctx.beginPath(); ctx.arc(x, y, A * 0.045 * (1 - 0.6 * k), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ---- de aura van Kovu: een groene, kloppende gloed om de knots als hij wakker is (KOVU_AURA) ----
+// Per stokframe een masker met alleen Kovu (karakters/amir/kovu_aura/, tools/kovu_aura_masker.py: het verschil tussen de
+// Kovu-frames en de gewone stokframes). Het masker ligt op hetzelfde canvas als het frame, dus het wordt in de transformatie
+// van Amir getekend (0, 0, w, h), gespiegeld mee. De gloed en de waas gaan met de schaduw van het masker (shadowBlur werkt
+// overal, ctx.filter niet in Safari): het masker zelf ver buiten beeld, de schaduw terug op zijn plek. Achter Amir: de waas,
+// de vlamtongen (Saiyan) en het lichte randje; voor Amir: de kern op de knots en af en toe een krakje.
+// Soorten: uit, gloed (alleen waas en kern), saiyan (vlammen van het wapen), lijf (ook een vlammenkleed om Amir).
+// Afstellen: het zwevende paneel na de sandboxknop Kovu aura (kovuAuraPaneel), de browser onthoudt de stand.
+const KOVU_AURA_STANDAARD = {
+  soort: 'saiyan', altijd: false,
+  puls: 2, scherp: 3, groei: 0.6,           // kloppen per seconde, hoe scherp de piek, hoeveel de gloed op de piek groeit
+  waas: 0.75, waasBreed: 0.04,              // de donkergroene waas achter de knots: dekking, blur in Amir
+  rand: 0.9,                                // het lichte randje om de knots
+  kern: 0.35,                               // de lichte kern over de knots (lighter)
+  vlam: 1, vlamLang: 1, vlamBreed: 1, vlamSnel: 1, vlamLicht: 0.5,   // de tongen: hoeveel, lang, breed, snel, de lichte binnenvlam
+  krak: 2,                                  // krakjes elektriciteit per seconde
+  lijf: 0.7,                                // het vlammenkleed om Amir (soort lijf)
+  tint: 135                                 // de kleur als tint (graden): 135 groen, 90 geelgroen, 170 jade
+};
+const KOVU_AURA = Object.assign({}, KOVU_AURA_STANDAARD);
+const KOVU_AURA_SLEUTEL = 'amir_kovu_aura';
+try { Object.assign(KOVU_AURA, JSON.parse(localStorage.getItem(KOVU_AURA_SLEUTEL) || '{}')); } catch (e) {}
+function kovuAuraBewaar(){ try { localStorage.setItem(KOVU_AURA_SLEUTEL, JSON.stringify(KOVU_AURA)); } catch (e) {} }
+let kovuAuraBank = null;                        // [set][f]: het masker, alleen de grote set (het wordt toch geblurd)
+const kovuAuraVan = new Map();                  // frame van Amir -> {m, pts} of null
+const kovuAuraDelen = [];                       // vlamtongen en vonken, in framepixels (511 x 384)
+let kovuAuraKlok = 0, kovuAuraDt = 0, kovuAuraT = 0, kovuAuraKrakT = 0, kovuAuraKrak = null;
+function kovuAuraLaad(){
+  if (kovuAuraBank) return;
+  kovuAuraBank = {};
+  for (const set in STOK.sets) kovuAuraBank[set] = Array.from({ length: STOK.sets[set] }, (_, i) => {
+    const im = new Image(); im.src = AMIR_GROOT + 'kovu_aura/' + set + '/' + set + '_' + (i < 10 ? '0' : '') + i + '.png'; return im; });
+}
+// het masker bij dit frame van Amir: zoek het frame op in de bank van de Kovu-skin, en de punten waar tongen uit komen
+function kovuAuraMasker(img){
+  if (kovuAuraVan.has(img)) return kovuAuraVan.get(img);
+  const bank = stokSkinBank[kovuSkin()];
+  if (!bank || !kovuAuraBank) return null;
+  for (const set in STOK.sets){
+    const i = bank[set] ? bank[set].indexOf(img) : -1;
+    if (i < 0) continue;
+    const m = kovuAuraBank[set][i];
+    if (!imgReady(m)) return null;               // nog niet binnen: volgende keer weer
+    const c = document.createElement('canvas'); c.width = m.naturalWidth; c.height = m.naturalHeight;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(m, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data, pts = [];
+    for (let y = 0; y < c.height; y += 3) for (let xx = 0; xx < c.width; xx += 3) if (d[(y * c.width + xx) * 4 + 3] > 0) pts.push(xx, y);
+    const r = { m, pts, W: c.width, H: c.height };
+    kovuAuraVan.set(img, r); return r;
+  }
+  kovuAuraVan.set(img, null); return null;
+}
+function kovuAuraSterk(){
+  if (KOVU_AURA.soort === 'uit' || !kovuAan()) return 0;
+  return KOVU_AURA.altijd ? 1 : kovuGloedK;
+}
+const kovuAuraKl = (l, a) => 'hsla(' + KOVU_AURA.tint + ',100%,' + l + '%,' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
+// de schaduw van het masker op zijn plek, zonder het masker zelf (dat ligt ver buiten beeld)
+// n keer gestapeld: een dunne knots verdunt in een ruime blur, zo blijft de gloed vol
+function kovuAuraSchaduw(m, w, h, kleur, blur, dy, s, n){
+  const T = ctx.getTransform(), D = 30000;
+  ctx.shadowColor = kleur; ctx.shadowBlur = Math.max(0, blur) * DPR;
+  ctx.shadowOffsetX = -D; ctx.shadowOffsetY = 0;
+  s = s || 1;
+  for (let i = 0; i < (n || 1); i++) ctx.drawImage(m, D / T.a - w * (s - 1) / 2, (dy || 0) - h * (s - 1), w * s, h * s);
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0;
+}
+// een vlamtong: de voet op x, y, de punt omhoog
+function kovuAuraTong(x, y, b, l, buig){
+  ctx.beginPath(); ctx.moveTo(x - b, y);
+  ctx.quadraticCurveTo(x - b * 0.9 + buig * 0.3, y - l * 0.55, x + buig, y - l);
+  ctx.quadraticCurveTo(x + b * 0.9 + buig * 0.3, y - l * 0.55, x + b, y);
+  ctx.quadraticCurveTo(x, y + b * 0.8, x - b, y); ctx.fill();
+}
+// de puls: een snelle klop met een scherpe piek (0 tot 1)
+function kovuAuraPuls(){ const f = (kovuAuraT * KOVU_AURA.puls) % 1; return Math.pow(Math.max(0, Math.cos(f * Math.PI * 2)), KOVU_AURA.scherp); }
+// achter Amir: de waas, het vlammenkleed, de tongen en het randje. Geeft het masker terug voor kovuAuraVoor (of null)
+function kovuAuraAchter(img, w, h, scale){
+  const k = kovuAuraSterk();
+  const nu = performance.now() / 1000, dt = Math.min(0.05, Math.max(0, nu - (kovuAuraKlok || nu))); kovuAuraKlok = nu; kovuAuraDt = dt;
+  if (k <= 0.01){ kovuAuraDelen.length = 0; return null; }
+  kovuAuraLaad();
+  const M = kovuAuraMasker(img);
+  if (!M) return null;
+  kovuAuraT += dt;
+  const P = kovuAuraPuls(), A = CHAR_H * scale, kx = w / M.W, ky = h / M.H, K = KOVU_AURA;
+  const saiyan = K.soort === 'saiyan' || K.soort === 'lijf';
+  ctx.save();
+  // het vlammenkleed om Amir (soort lijf): een waas en tongen langs een ovaal van de voeten omhoog
+  if (K.soort === 'lijf' && K.lijf > 0){
+    const cx = STOK.ANKER, voet = STOK.GROUND, kop = voet - CHAR_H * 0.95, rx = CHAR_H * 0.2;
+    ctx.globalAlpha = k * K.lijf * (0.35 + 0.25 * P);
+    const g = ctx.createRadialGradient(cx * kx, (voet + kop) / 2 * ky, 0, cx * kx, (voet + kop) / 2 * ky, (voet - kop) * 0.62 * ky * (1 + 0.06 * P));
+    g.addColorStop(0, kovuAuraKl(45, 0.8)); g.addColorStop(1, kovuAuraKl(40, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx * kx, (voet + kop) / 2 * ky, rx * kx * 1.1 * (1 + 0.06 * P), (voet - kop) * 0.62 * ky * (1 + 0.06 * P), 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    const n = (4 + 6 * P) * K.lijf * K.vlam * dt * 30;
+    for (let i = 0; i < n; i++){
+      if (i + 1 > n && Math.random() > n - i) break;
+      const a = Math.random() * Math.PI;
+      kovuAuraDelen.push({ lijf: true, x: cx + Math.cos(a) * rx * (Math.random() < 0.5 ? 1 : -1) * 0.9, y: voet - Math.sin(a) * (voet - kop) * 0.6 - Math.random() * 30,
+        vy: -(140 + 120 * Math.random()) * (0.8 + 0.5 * P) * K.vlamSnel, vx: 0, l: 0, d: (0.3 + 0.25 * Math.random()) / K.vlamSnel,
+        b: (7 + 7 * Math.random()) * K.vlamBreed, len: (40 + 40 * Math.random()) * K.vlamLang, f: Math.random() * 6 });
+    }
+  }
+  // de waas: donkergroen en ruim, groeit op de klop
+  if (K.waas > 0) kovuAuraSchaduw(M.m, w, h, kovuAuraKl(30, k * K.waas * (0.7 + 0.3 * P)), A * K.waasBreed * (1 + K.groei * P), -A * 0.02 * P, 1 + 0.04 * K.groei * P, 3);
+  // de tongen van de knots
+  if (saiyan && K.vlam > 0 && M.pts.length){
+    const n = (3 + 6 * P) * K.vlam * dt * 30;
+    for (let i = 0; i < n; i++){
+      if (i + 1 > n && Math.random() > n - i) break;
+      const j = 2 * Math.floor(Math.random() * M.pts.length / 2);
+      kovuAuraDelen.push({ x: M.pts[j], y: M.pts[j + 1], vy: -(70 + 110 * Math.random()) * (0.8 + 0.6 * P) * K.vlamSnel, vx: (Math.random() - 0.5) * 24,
+        l: 0, d: (0.28 + 0.25 * Math.random()) / K.vlamSnel, b: (4 + 5 * Math.random()) * K.vlamBreed, len: (22 + 26 * Math.random()) * (0.8 + 0.5 * P) * K.vlamLang, f: Math.random() * 6 });
+    }
+  }
+  for (const v of kovuAuraDelen){ v.l += dt; v.x += v.vx * dt; v.y += v.vy * dt; }
+  for (let i = kovuAuraDelen.length - 1; i >= 0; i--) if (kovuAuraDelen[i].l >= kovuAuraDelen[i].d) kovuAuraDelen.splice(i, 1);
+  if (kovuAuraDelen.length > 400) kovuAuraDelen.splice(0, kovuAuraDelen.length - 400);
+  const tongen = licht => {
+    for (const v of kovuAuraDelen){
+      const q = v.l / v.d, uit = Math.sin(Math.PI * Math.min(1, q * 1.2)), buig = Math.sin(kovuAuraT * 14 + v.f) * 6;
+      ctx.globalAlpha = k * uit * (licht ? K.vlamLicht : 0.55);
+      ctx.fillStyle = licht ? kovuAuraKl(77, 1) : kovuAuraKl(41, 1);
+      kovuAuraTong(v.x * kx, v.y * ky, v.b * (licht ? 0.45 : 1) * kx, v.len * (licht ? 0.45 + 0.5 * q : 0.6 + 0.6 * q) * ky, buig * kx);
+    }
+  };
+  tongen(false);
+  ctx.globalCompositeOperation = 'lighter'; tongen(true); ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  // het lichte randje: een smalle, felle gloed vlak om de knots
+  if (K.rand > 0) kovuAuraSchaduw(M.m, w, h, kovuAuraKl(82, k * K.rand * (0.6 + 0.4 * P) * (0.85 + 0.15 * Math.sin(kovuAuraT * 37))), A * 0.018, 0, 1, 3);
+  ctx.restore();
+  return M;
+}
+// voor Amir: de lichte kern over de knots en de krakjes
+function kovuAuraVoor(M, w, h, scale){
+  if (!M) return;
+  const k = kovuAuraSterk(), P = kovuAuraPuls(), A = CHAR_H * scale, kx = w / M.W, ky = h / M.H, K = KOVU_AURA;
+  ctx.save();
+  if (K.kern > 0){ ctx.globalCompositeOperation = 'lighter'; kovuAuraSchaduw(M.m, w, h, kovuAuraKl(55, k * K.kern * (0.5 + 0.5 * P)), A * 0.006); }
+  ctx.globalCompositeOperation = 'source-over';
+  if ((K.soort === 'saiyan' || K.soort === 'lijf') && K.krak > 0 && M.pts.length){
+    kovuAuraKrakT -= kovuAuraDt;
+    if (kovuAuraKrakT <= 0){
+      kovuAuraKrakT = (0.5 + Math.random()) / K.krak;
+      const j = 2 * Math.floor(Math.random() * M.pts.length / 2), lijn = [[M.pts[j], M.pts[j + 1]]];
+      for (let i = 0; i < 5; i++){ const [px, py] = lijn[lijn.length - 1]; lijn.push([px + (Math.random() - 0.5) * 30, py - 6 - Math.random() * 13]); }
+      kovuAuraKrak = { lijn, t: 0.07 };
+    }
+    if (kovuAuraKrak && kovuAuraKrak.t > 0){
+      kovuAuraKrak.t -= kovuAuraDt;
+      ctx.globalAlpha = k; ctx.strokeStyle = kovuAuraKl(92, 1); ctx.lineWidth = A * 0.008; ctx.lineJoin = 'round';
+      ctx.shadowColor = kovuAuraKl(55, 1); ctx.shadowBlur = A * 0.03 * DPR;
+      ctx.beginPath(); kovuAuraKrak.lijn.forEach(([px, py], i) => i ? ctx.lineTo(px * kx, py * ky) : ctx.moveTo(px * kx, py * ky)); ctx.stroke();
+    }
   }
   ctx.restore();
 }
@@ -66720,6 +66891,7 @@ function loop(now){
       if (mentorOpname) mentorOpname(img, x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), pcx, groundY + lift, scale);   // de opname van de mentor (tools/mentor_opname.js)
       if (pvp && pvp.coop && dead && !useNeer) mpcLig(w, h, groundY + lift - y, onGround && mpcLigHoog(playerX(), ph));   // Co-op: wie dood is ligt, tot de revive (de val van NEER ligt al zelf)
       if (useStok && !useNeer){ stokSlipStap(x, y, w, h, autoFlip && facing === 1); stokSlipTeken(true, w, h, autoFlip && facing === 1); }   // de slippen van een stok achter hem
+      const kovuAuraM = useStok && !useNeer && !amirWeg ? kovuAuraAchter(img, w, h, scale) : null;   // de aura van Kovu achter hem: waas, vlammen, randje (KOVU_AURA)
       const amirNu = hurt > 0 && amirSteen <= 0 ? amirRood(amirBeeld, Math.min(0.75, hurt * 2)) : amirBeeld;
       islotMirTeken(islotMij(), amirNu, w, h);          // Oil of Mirrors: met de rand van glas (ISLOT)
       if (gifHits > 0 && mkGifPunt && mkGifPunt.cv === amirBeeld && !amirWeg){   // de speer in zijn hand: van framepixels naar het scherm (gifDrup)
@@ -66727,6 +66899,7 @@ function loop(now){
         gifBron.lijst.push(mkGifPunt.pts.map(p => T.transformPoint(new DOMPoint(p.x * w / W0, p.y * h / H0))));
       }
       if (useStok && !useNeer) stokSlipTeken(false, w, h, autoFlip && facing === 1);   // en die van een stok ervoor
+      kovuAuraVoor(kovuAuraM, w, h, scale);            // en ervoor: de kern op de knots en de krakjes
       if (gloed > 0){ ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; }
       if (mesHand) mesTeken(mesHand, scale);            // het mes, over zijn hand heen (gespiegeld mee)
       ctx.restore();
@@ -69281,6 +69454,7 @@ function toMenu(){
   if (pvp && pvp.fase !== 'lobby' && !pvp.weg){ mpNaarLobby(true); return; }   // Multiplayer: allebei terug naar de lobby, de verbinding blijft
   if (pvp && pvp.weg) pvpStop();                 // de verbinding is weg: dicht, en terug naar Host en Join
   luifelPaneelUit();                             // het paneel van Stad 11 en de sandboxknop Trampoline
+  kovuAuraPaneelUit();                           // het paneel van de sandboxknop Kovu aura
   if (mkTestActief){ mkTestActief = false; document.getElementById('mkterug').classList.remove('on'); }   // een test uit de Level Maker netjes opruimen
   paused = false; pauseEl.classList.remove('on');
   won = false; document.getElementById('win').classList.remove('on');
@@ -79748,7 +79922,55 @@ document.getElementById('sbkovu').onclick = e => {
   e.target.textContent = 'Kovu: ' + (sbKovu ? 'aan' : 'uit');
   flashHint(sbKovu ? 'Kovu naast de gewone stok (zet de stokken aan): omsingeld door 3 vijanden ontwaakt hij, vijanden trager, minder schade, 1 op 4 een groene treffer' : 'Weer de gewone stokken'); cv.focus();
 };
-document.getElementById('sbkovuuitleg').onclick = () => kovuUitleg();   // het venster van Kovu nog een keer (kovuUitleg)
+document.getElementById('sbkovuuitleg').onclick = () => kovuUitleg();
+// ---- de aura van Kovu afstellen: een zwevend paneel met schuifjes, gebouwd uit KOVU_AURA_SCHUIF (KOVU_AURA) ----
+const KOVU_AURA_SCHUIF = [
+  // [sleutel, label, min, max, stap]
+  ['puls', 'Pulse per second', 0, 6, 0.1], ['scherp', 'Pulse sharpness', 1, 10, 0.5], ['groei', 'Grow on pulse', 0, 2, 0.05],
+  ['waas', 'Haze', 0, 1, 0.05], ['waasBreed', 'Haze width (Amir)', 0, 0.15, 0.005], ['rand', 'Bright rim', 0, 1, 0.05],
+  ['kern', 'Core on Kovu', 0, 1, 0.05], ['vlam', 'Flames: amount', 0, 4, 0.1], ['vlamLang', 'Flames: length', 0.2, 3, 0.05],
+  ['vlamBreed', 'Flames: width', 0.2, 3, 0.05], ['vlamSnel', 'Flames: speed', 0.3, 3, 0.05], ['vlamLicht', 'Flames: bright core', 0, 1, 0.05],
+  ['krak', 'Sparks per second', 0, 10, 0.5], ['lijf', 'Body aura', 0, 1.5, 0.05], ['tint', 'Hue (135 green)', 60, 200, 1]
+];
+function kovuAuraPaneelBouw(){
+  const doos = document.getElementById('kovuaurarijen'); if (doos.dataset.klaar) return;
+  doos.dataset.klaar = '1';
+  for (const [k, label, min, max, stap] of KOVU_AURA_SCHUIF){
+    const f = document.createElement('div');
+    f.innerHTML = '<label for="kovuaura_' + k + '" style="display:inline-block;width:140px;white-space:nowrap">' + label + '</label><input id="kovuaura_' + k + '" type="range" min="' + min + '" max="' + max + '" step="' + stap + '" style="width:100px;vertical-align:middle"> <span id="kovuaura_' + k + 'v"></span>';
+    doos.appendChild(f);
+    f.querySelector('input').addEventListener('input', e => { KOVU_AURA[k] = Number(e.target.value); kovuAuraPaneelToon(); kovuAuraBewaar(); });
+  }
+  document.getElementById('kovuaurasoort').addEventListener('change', e => { KOVU_AURA.soort = e.target.value; kovuAuraBewaar(); cv.focus(); });
+  document.getElementById('kovuaura_altijd').addEventListener('change', e => { KOVU_AURA.altijd = e.target.checked; kovuAuraBewaar(); cv.focus(); });
+  document.getElementById('kovuaurastd').onclick = () => { Object.assign(KOVU_AURA, KOVU_AURA_STANDAARD); kovuAuraPaneelToon(); kovuAuraBewaar(); };
+  document.getElementById('kovuauradicht').onclick = () => { kovuAuraPaneelUit(); cv.focus(); };
+  document.getElementById('kovuauracopy').onclick = () => {
+    const s = JSON.stringify(KOVU_AURA);
+    document.getElementById('kovuauratekst').textContent = s;
+    try { navigator.clipboard.writeText(s); flashHint('Kovu aura settings copied'); } catch (e) {}
+  };
+}
+function kovuAuraPaneelToon(){
+  kovuAuraPaneelBouw();
+  for (const [k, , , , stap] of KOVU_AURA_SCHUIF){
+    document.getElementById('kovuaura_' + k).value = KOVU_AURA[k];
+    document.getElementById('kovuaura_' + k + 'v').textContent = kommaGetal(KOVU_AURA[k], stap < 0.01 ? 3 : stap < 1 ? 2 : 0);
+  }
+  document.getElementById('kovuaurasoort').value = KOVU_AURA.soort;
+  document.getElementById('kovuaura_altijd').checked = !!KOVU_AURA.altijd;
+}
+function kovuAuraPaneelUit(){ const e = document.getElementById('kovuaurapaneel'); if (e) e.style.display = 'none'; }
+document.getElementById('sbkovuaura').onclick = () => {
+  if (!stokAan()) document.getElementById('sbstokken').click();   // de aura hoort bij Kovu, en Kovu bij de stokken
+  if (!sbKovu) document.getElementById('sbkovu').click();
+  kovuAuraLaad();
+  const e = document.getElementById('kovuaurapaneel'), aan = e.style.display === 'none';
+  e.style.display = aan ? '' : 'none';
+  if (aan) kovuAuraPaneelToon();
+  cv.focus();
+};
+   // het venster van Kovu nog een keer (kovuUitleg)
 // ---- de Shield Piercer: aan en uit (zie "de Shield Piercer") ----
 document.getElementById('sbpiercer').onclick = e => {
   sbPiercer = !sbPiercer; spStap();
