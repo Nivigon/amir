@@ -58,7 +58,8 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   await zet((lo.l + lo.r) / 2, null, false, false, 'open_links', -1);
   await zet((ro.l + ro.r) / 2, null, false, false, 'open_rechts', 1);
   await zet((M.rechts.l + M.rechts.r) / 2, M.rechts.loop, false, false, 'richel_rechts', 1);
-  await zet((M.boven.l + M.boven.r) / 2 - 120, M.boven.loop, false, false, 'richel_boven', -1);
+  await zet((M.boven_open.l + M.boven_open.r) / 2, M.boven.loop, false, false, 'open_boven', -1);
+  await zet(M.boven.l + 90, M.boven.loop, false, false, 'richel_boven', -1);
   await zet(M.kei.x + 330, null, true, false, 'kei_dicht', -1);
   await zet(M.kei.x + 330, null, false, true, 'kei_weg', -1);
   console.log([...fouten].join('\n') || 'geen fouten');
