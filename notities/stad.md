@@ -927,6 +927,14 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   drukt iedereen Ready terwijl de reeks loopt, iemand in de rij staat of Kovu vliegt, dan staat er "Waiting for Duka to
   finish Kovu..." en gaat de host pas 1,2 s na het eind van de reeks de straat op; hooguit 45 s langer dan het aftellen
   (laden de frames bij de host niet, dan blijft het team niet hangen), daarna als vroeger met `dukaKovuAf`. Niet in het Duel.
+  **Laden en wachten op de gever (2-12-2026)** (`dukaKovuVoorLaad`, `dukaKovuGeverKlaar`, `DKOVU.gever`, berichten
+  `dkovuLaad` en `dkovuKlaar`): een gast die Duka de bijl gaf zag niets en viel pas in toen Duka met de bijl aan het werk
+  was. De oorzaak: de gast begon de reeks (ruim 12 MB) pas in de winkel te laden, en `dukaKovuNetZet` toont hem pas als
+  alles binnen is, op de plek waar de host dan is. Nu laadt een stokspeler de reeks al zodra hij de bijl oppakt, en een
+  gast laat de host dan ook laden (`dkovuLaad`). Geeft een gast de bijl, dan zegt hij erbij of hij alles heeft (`k` in
+  `dkovu`), en anders meldt hij het zodra het binnen is (`dkovuKlaar`); de host begint de reeks pas dan, of na hooguit
+  `DKOVU.gever` (15) s. Andere teamgenoten die nog laden kunnen nog steeds midden in de reeks invallen. Proef: het eind
+  van `--kovuduka` in `tools/mptest.js`.
   Wat nog moet: de
   stem van Duka, en een refresh midden in de reeks (dan is de bijl weg en is er nog geen Kovu). Sandbox onder De stad: **Duka: Kovu** (de hele reeks, telkens opnieuw), **Kovu: 3 to 4** (alleen de
   laatste seconde van de lus, de overgang en clip 4) en **Kovu slow** (30 procent).
