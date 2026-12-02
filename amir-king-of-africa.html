@@ -310,6 +310,8 @@
     background:radial-gradient(ellipse at 50% 58%,color-mix(in srgb,var(--kl) 38%,transparent),transparent 66%),linear-gradient(#2c1b0e,#160d06);
     transition:background .5s,border-color .5s}
   .mpkaart canvas{width:120px;height:150px}
+  /* vier spelers: drie kaartjes naast je eigen Amir, dan wat smaller zodat de rij in de linkerhelft past */
+  #mpteam:has(.mpkaart:nth-child(3)){gap:6px} #mpteam:has(.mpkaart:nth-child(3)) .mpkaart{width:96px} #mpteam:has(.mpkaart:nth-child(3)) .mpkaart canvas{width:80px;height:100px}
   .mpkaart b{font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#f6ead0;text-shadow:0 2px 4px #000;max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mpkaart span{font-size:11px;color:rgba(242,232,213,.75);display:flex;align-items:center;gap:4px;margin-bottom:6px}
   .mpkaart i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid rgba(0,0,0,.6);background:var(--kl)}
@@ -322,7 +324,7 @@
   .mpkaart.leeg .plus{width:120px;height:150px;display:flex;align-items:center;justify-content:center;font-size:44px;color:rgba(242,232,213,.5)}
   .mpkaart.wissel{animation:mpwissel .6s ease-out}
   @keyframes mpwissel{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--kl) 80%,transparent)}40%{box-shadow:0 0 22px 4px color-mix(in srgb,var(--kl) 60%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
-  @media (max-height:520px){ .mpkaart canvas{width:64px;height:80px} .mpkaart{width:116px} }
+  @media (max-height:520px){ .mpkaart canvas,#mpteam:has(.mpkaart:nth-child(3)) .mpkaart canvas{width:64px;height:80px} .mpkaart{width:116px} #mpteam:has(.mpkaart:nth-child(3)) .mpkaart{width:100px} }
   @media (max-height:520px){ #mpbrcv{width:104px;height:130px} #mpbroek button{font-size:16px;padding:5px 8px} #mpamir{gap:2px;padding:6px 8px} }
   @media (max-width:700px){ #mplinks{top:8px;left:8px;transform:none} }
   #menuPvp.lobby #mplobby{display:flex}
@@ -81184,8 +81186,8 @@ const PVP = {
   hz: 20,                           // standberichten per seconde
   rolKoel: 1.2,                     // de afkoeling van de rol in PvP (ROL.koel is 0,5): anders rol je elke worp weg
   winst: 2,                         // rondes om te winnen zonder lobby (de lobby zet pvp.winst)
-  starts: [-250, -2550, -1150],     // de startplek van de host (rechts), de eerste gast (links) en de tweede gast (in het midden)
-  max: 3,                           // hooguit zoveel spelers: de host en twee gasten (Co-op; het Duel is een tegen een)
+  starts: [-250, -2550, -1150, -1750],   // de startplek van de host (rechts), de eerste gast (links), de tweede gast (in het midden) en de derde (tussen midden en links)
+  max: 4,                           // hooguit zoveel spelers: de host en drie gasten (Co-op; het Duel is een tegen een)
   pauze: 2.6,                       // seconden tussen twee rondes
   raak: { src: 'sounds/brutus_speerraak.mp3', vol: 0.8, stop: 0.06, schok: 0.12 },   // wat de aanvaller hoort en voelt bij een treffer (pvpRaakFx)
   stilte: 15                        // seconden niets gehoord: de verbinding is weg (pauzeert de ander, dan stuurt hij niets)
@@ -82330,10 +82332,10 @@ const MP_VACHT = VACHT.outfits.map(k => ({ id: k.id, naam: k.naam }));
 const MP_OUTFIT = MK_OUTFIT.lijst.map(k => ({ id: k.id, naam: k.naam }));
 const MP_BROEK = MP_VACHT.concat(MP_OUTFIT);
 function mpBroekNaam(id){ const k = MP_BROEK.find(b => b.id === id); return k ? k.naam : ''; }
-// per slot (de host, de eerste en de tweede gast) drie outfits die je in een gevecht meteen uit elkaar houdt: een andere
-// broek (paars, ossenbloed, indigo) en een andere vacht (tawny, goud, wit)
-const MP_VACHT_STANDAARD = ['homefinder', 'firedancer', 'icewarder'];
-const MP_OUTFIT_STANDAARD = ['mk1', 'mk3', 'mk4'];
+// per slot (de host en de drie gasten) vier outfits die je in een gevecht meteen uit elkaar houdt: een andere
+// broek (paars, ossenbloed, indigo, mosgroen) en een andere vacht (tawny, goud, wit)
+const MP_VACHT_STANDAARD = ['homefinder', 'firedancer', 'icewarder', 'mosscleaver'];
+const MP_OUTFIT_STANDAARD = ['mk1', 'mk3', 'mk4', 'mk6'];
 function mpBroekLijst(w){ return (w || (pvp && pvp.mij != null && pvp.wapen[pvp.mij]) || mpWapenEigen()) === 'stok' ? MP_VACHT : MP_OUTFIT; }
 function mpBroekEigen(slot, w){
   const L = mpBroekLijst(w), outfit = L === MP_OUTFIT;
@@ -82977,7 +82979,7 @@ function mpNaarLobby(zelf){
   if (running) toMenu();
   mpLobbyOpen();
 }
-// de startplek: in Co-op per slot (de tweede gast in het midden), in het Duel de host rechts en de gast links
+// de startplek: in Co-op per slot (de tweede gast in het midden, de derde tussen midden en links), in het Duel de host rechts en de gast links
 function pvpStartSlot(){ return pvp.coop ? pvp.mij : (pvp.mij === 0 ? 0 : 1); }
 // de startplekken: in Co-op Survival die van de map (MPC_KAARTEN), in het Duel die van PVP
 function mpStarts(){ return pvp && pvp.coop && !pvp.coop.ep ? mpcKaart().starts : PVP.starts; }
@@ -83102,7 +83104,7 @@ function pvpOntvang(m){
     pvpZend({ t: 'klaarStand', k: pvp.klaarVan });   // de gasten zien op de kaartjes wie Ready is
   } else if (m.t === 'klaarStand'){
     if (pvp.host || !m.k || typeof m.k !== 'object') return;
-    pvp.klaarVan = {}; for (const q of [1, 2]) pvp.klaarVan[q] = !!m.k[q];
+    pvp.klaarVan = {}; for (let q = 1; q < PVP.max; q++) pvp.klaarVan[q] = !!m.k[q];
     if (pvp.fase === 'lobby') mpTeamToon();
   } else if (m.t === 'naam'){
     mpNaamAnder(m.p, m.n);
@@ -83600,7 +83602,7 @@ const MPC = {
 };
 // de winkelkamer van Co-op: de strook (r tot l) en de toonbank; de spelers komen binnen bij de deurkant
 // toonbank -21020 (26-11-2026, was -21250): zo staat de doorgang met het doek achter Duka helemaal in beeld
-const MPC_WINKEL_KAMER = { deur: -20130, r: -20000, l: -21700, toonbank: -21020, plek: [-20300, -20480, -20660] };   // per slot
+const MPC_WINKEL_KAMER = { deur: -20130, r: -20000, l: -21700, toonbank: -21020, plek: [-20300, -20480, -20660, -20840] };   // per slot
 // de achterkamer van de winkel in Ishmul (het geheim, WINKEL.geheim): waar je uitkomt, de kist en wat erin zit
 const MPC_ACHTERKAMER = { r: -22200, l: -24400, plek: -22320, kist: -23900, goud: 30 };   // 2200 breed, zoals een gewone kamer (smaller zoomt binnenZoom in)
 // de weg naar de winkel: na de laatste kill van de ronde nog `wacht` seconden op straat (de host telt, fase 'naarWinkel'),
@@ -84032,8 +84034,8 @@ const MPC_KAARTEN = {
                       { gevel: 0, verdieping: 1 }, { gevel: 1, verdieping: 1 }, { gevel: 2, verdieping: 1 } ],
             tonplek: [ { x: -80 }, { x: -1000 }, { x: -1200 }, { x: -2070 }, { x: -3090 }, { x: -3690 }, { x: -4240 },
                        { x: -1150, dak: 401 }, { x: -3040, dak: 401 }, { x: -3690, dak: 401 } ],
-            // de host voor het huis aan de rivier, de gasten aan de overkant voor de twee huizen
-            starts: [-1150, -2950, -3550], midden: -2070, balkon: null,
+            // de host voor het huis aan de rivier, de gasten aan de overkant voor de twee huizen, de derde gast naast de host
+            starts: [-1150, -2950, -3550, -1300], midden: -2070, balkon: null,
             fakkels: [ [[0.08, 0.55], [0.83, 2.05]],
                        [[0.12, 0.55], [0.21, 2.05]],   // niet bij 0,7: daar staat de kraam voor de muur
                        [[0.06, 0.55], [0.94, 0.55], [0.18, 3.35]] ],

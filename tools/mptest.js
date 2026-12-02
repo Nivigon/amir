@@ -1106,7 +1106,7 @@ async function proef(R, L){
   meld(await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1 && tonnen.some(t => !t.weg), null, 60000), 'ronde 1 loopt en er staat een ton (host)');
   for (const p of allen) await zet(p);
   if (drie){
-    const st = await Promise.all(R.map(r => r.page.evaluate(() => ({ mij: pvp.mij, x: Math.round(world), anders: pvpAnderen(), broek: pvp.broek.slice() }))));
+    const st = await Promise.all(R.map(r => r.page.evaluate(() => ({ mij: pvp.mij, x: Math.round(world), anders: pvpAnderen(), broek: pvp.broek.filter(Boolean) }))));
     meld(st.every((v, i) => v.mij === i), 'ieder zijn eigen slot (' + st.map(v => v.mij).join(', ') + ')');
     meld(new Set(st.map(v => v.x)).size === 3, 'drie startplekken (' + st.map(v => v.x).join(', ') + ')');
     meld(st.every(v => v.anders.length === 2), 'iedereen ziet de twee anderen (' + st.map(v => v.anders.join('+')).join(', ') + ')');
@@ -1508,9 +1508,17 @@ async function elk(H, G){
     await H.page.evaluate(() => { const i = pvpEl('mpnaam'); i.value = 'Zola'; i.dispatchEvent(new Event('input')); });
     await wacht(500);
     lobby.push([await G2.page.evaluate(() => pvp.naam[1] === 'Kofi' && pvp.naam[0] === 'Zola' && /Kofi/.test(pvpEl('mpteam').textContent)), 'een naam komt bij iedereen aan, ook via de host (' + await G2.page.evaluate(kaart) + ')']);
+    // een vierde mag erbij (PVP.max 4), een vijfde niet; daarna gaat de vierde weer weg, zodat de rest met drie verder test
     await H.page.evaluate(() => { const c = window.__maakConn('g9'); pvpNieuweGast(c); window.__vierde = c; });
     await wacht(700);
-    lobby.push([await H.page.evaluate(() => pvp.spelers.length === 3 && !window.__vierde.open), 'een vierde speler wordt geweigerd (vol)']);
+    lobby.push([await H.page.evaluate(() => pvp.spelers.join() === '0,1,2,3' && window.__vierde.open), 'een vierde speler mag erbij (slot 3)']);
+    if (shots){ fs.mkdirSync(shots, { recursive: true }); await H.page.screenshot({ path: path.join(shots, 'lobby_vier.png') }); }
+    await H.page.evaluate(() => { const c = window.__maakConn('g8'); pvpNieuweGast(c); window.__vijfde = c; });
+    await wacht(700);
+    lobby.push([await H.page.evaluate(() => pvp.spelers.length === 4 && !window.__vijfde.open), 'een vijfde speler wordt geweigerd (vol)']);
+    await H.page.evaluate(() => pvpGastWeg(3));
+    await wacht(500);
+    lobby.push([await H.page.evaluate(() => pvp.spelers.join() === '0,1,2'), 'de vierde gaat weer weg']);
     await G.page.evaluate(() => pvpEl('mpready').click());
     await H.page.waitForTimeout(300);
     lobby.push([await H.page.evaluate(() => pvpEl('mpstart').disabled && /1 of 2/.test(pvpEl('mpstartuitleg').textContent)), 'een gast Ready: Start mag nog niet (' + await H.page.evaluate(() => pvpEl('mpstartuitleg').textContent) + ')']);
