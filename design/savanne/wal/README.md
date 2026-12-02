@@ -47,7 +47,8 @@ Alle **1053 x 745**, zodat je ze zonder verschuiven wisselt en de schaduw op zij
 - **Trap:** x 44 tot 255, aan de dorpskant. Je kijkt tegen de treden aan, hij klimt van je af. De bovenste trede ligt
   zo'n 0,2 Amir onder het loopvlak. In het spel alleen decor (2-12-2026): als botsing hield hij de vijanden in de gang
   tegen. Aan de dorpskant staat nu een tweede kar, gespiegeld, links van de achtermuur: over de kar op de kap van de
-  achtermuur (y 290), dan op de bovenste trede (y 232) en de wal.
+  achtermuur, dan op de bovenste trede (y 232) en de wal. Op die achtermuur ligt een kap van dezelfde donkere aarde als op
+  de wal (`achtermuur_kap.png`, uit `wal_heel.png` met `tools/raid_kap.py`), met een vlakke bovenkant op y 245: daar loop je.
 - **Doorgang links:** x 250 tot 323, boog tot y 370 (1,15 Amir hoog).
 - **Poort rechts:** planken van x 761 tot 874, boog tot y 394 (1,06 Amir hoog). De botsing van de poort hoort op de
   rechterrand van de wal (x 881).
