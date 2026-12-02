@@ -371,6 +371,13 @@ moskee als stijlreferentie voor de rest), de bronplaten staan in `verte/bron/` e
   zonder plaat. Bij nacht (meer dan half) vliegen ze niet. Eerst lag de afstand in wereld-px (3600), maar met de parallax van 0,06 gaf dat elke 216 schermpx een groepje: tien tot vijftien gieren tegelijk. Lege plekken (`leeg`) staan op 0: de laag schuift in een heel level maar een halve
   schermbreedte op, dus een lege plek bleef het hele level leeg (Stad 1 had zo geen enkele gier).
 - In de sandbox onder De stad: **Verte** (daken of de oude minigevels), **Gieren** en **Rook**, elk aan en uit.
+- Als strook (`STAD_VERTE_STROOK`, `stadVerteStrookTeken`, `stadVertePlan`): de moskee, de palmen en de daken worden een
+  keer gebakken voor het scherm plus `STROOK.marge` per kant, en per beeld als een drawImage op hele schermpixels
+  neergezet, zoals de twee rijen ervoor (`stadRijStrookTeken`). Stuk voor stuk was het de helft van alle drawImage per
+  beeld in de stad; in Stad 1 (headless, zonder GPU) ging het van zo'n 22 naar 27 tot 30 fps. Opnieuw bakken als de rij
+  uit de strook schuift of het level, de schermmaat, het uitzicht of de rand van `achterTot` wisselt. Zoomt de
+  meekijkende camera, dan tekent de rij zich stuk voor stuk tot de maat `STROOK.rust` beelden vast staat. De nevel en de
+  rook blijven per beeld. `tools/beeldgelijk.js --vlag STAD_VERTE_STROOK` vergelijkt: alleen herbemonstering langs de randen.
 
 Nog niet: lichtjes in de ramen van de daken en de moskee bij nacht (suggestie 3 van A2), palmen in de middelste rij.
 
@@ -874,14 +881,14 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   dus een Co-op gast hoort ze ook.
   **Wat Duka zegt (Tom, 1-12-2026)** (`DKOVU.stem`, `DKOVU.vertel`, `dukaKovuZeg`, `dukaKovuZinStap`, `dukaKovuZwijg`,
   `dukaKovuVertelBeeld`): zeven regels uit ElevenLabs (`sounds/duka/kovu_*.mp3`, zijn eigen stem met accent), elk met
-  Engelse ondertitels in zijn wolk (`dukaZeg`), per zin getimed op de stiltes in de opname en op de klok, dus ook zonder
-  geluid. `zwaar` ("Hm. Heavy.") in clip 1, `oud` in clip 2, dan een eigen stap `vertel` van 35,5 s met `vertel1` en
+  Engelse ondertitels in zijn wolk (`dukaZeg`), per zin getimed op de woorden (ElevenLabs Speech to Text) en op de klok, dus ook zonder
+  geluid. `zwaar` ("Hm. Heavy.") in clip 1, `oud` in clip 2, dan een eigen stap `vertel` van 36,75 s met `vertel1` en
   `vertel2` (het verhaal van Kovu cha Vita), `geduld` als de bijl breekt, `litteken` als hij Kovu omhoog houdt en `twee` bij
   de overhandiging. Door het vertellen wacht het aftellen van de winkel nu hooguit 90 s (`DKOVU.wachtMax`).
   **Duka vertelt (2-12-2026)** (`kovu5`, `DKOVU.vertel.weg`, `DKOVU.vertel.opzij`, `DKOVU.vertel.meng`, `dukaKovuVertelBeeld`,
   `dukaKovuVertelDuur`, `dukaKovuMengTeken`): de stap `vertel` speelt de vertelclip van Tom (`kovu_bron/clip5_vertellen.mp4`:
   kijkt naar de balk, kijkt op en praat, gebaart met zijn vrije hand naar de klant, kijkt weer naar de balk; de clip van Grok
-  is 928 px, op 1,0175 en (7, 8) op het doek van clip 2 gezet). De clip duurt 10 s, het vertellen 35,5 s, dus het spel loopt
+  is 928 px, op 1,0175 en (7, 8) op het doek van clip 2 gezet). De clip duurt 10 s, het vertellen 36,75 s, dus het spel loopt
   een eigen route door de beelden (`vertel.weg`: stukken van, tot, seconden, ook achteruit), zodat hij twee keer vertelt op de
   zinnen: naar de balk bij "By the gods. This one is rare.", opkijken bij "tales of Kovu cha Vita", het gebaar bij "Weapons of
   the old days", naar de balk bij "To see one with my own eyes", opkijken bij "this one is dead" en weer het gebaar bij "But
