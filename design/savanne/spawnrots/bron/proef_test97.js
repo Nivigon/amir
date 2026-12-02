@@ -36,8 +36,16 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     const reg = (naam, src, h, sink) => { const im = new Image(); im.src = src; propImg[naam] = im;
       im.onload = () => { PROPS[naam] = { src, h, sink, placeOnly: true, lui: true, r: im.naturalWidth / im.naturalHeight, naam }; }; };
     reg('sp_kei', 'design/savanne/spawnrots/kei.png', M.kei.h / M.amir, M.kei.zak / M.kei.h);
+    // de trede net als de rots als KOPJE-soort (midden op x, voor de rots getekend)
+    KOPJE.soort.sp_trede = { src: 'design/savanne/spawnrots/trede.png', w: M.trede.w, h: M.trede.h, grond: M.trede.grond, k };
+    level.kopjes.push({ x: wx(M.trede.x), soort: 'sp_trede', richels: [] });
+    // de trede is achtergrond: op de grond loop je er gewoon voorlangs, en de bovenkant draagt alleen van bovenaf, zoals een
+    // kei (een plat in platsNear). Een zwever zou hier niet werken: met zijn onderkant zo laag duwt die Amir eronder in een buk.
+    const tredePlat = { x: wx(M.trede.x), left: wx(M.trede.l), right: wx(M.trede.r), base: 0, topH: (M.trede.grond - M.trede.loop) * k, wPx: 0, hPx: 0, thin: true };   // thin: geen wand (blockByPlatforms), je loopt erdoor
+    const platsOud = platsNear;
+    platsNear = function(){ const uit = platsOud.apply(this, arguments); uit.push(tredePlat); return uit; };
     reg('sp_gruis', 'design/savanne/spawnrots/kei_gruis.png', M.gruis.h / M.amir, 0.12);
-    level.props.push({ x: -6150, kind: 'hut_rond', scale: 1, flip: false, far: false, y: 0 });
+    level.props.push({ x: -5850, kind: 'hut_rond', scale: 1, flip: false, far: false, y: 0 });
     level.camera = false; level.view = 0.5;
     for (const s of ['#hint', '#lives', '#hudrij', '#actiebalk', '#pausebtn', '#stijlproef', '#tipbox']) document.querySelectorAll(s).forEach(e => e.style.display = 'none');
   }, [X, M]);
@@ -50,7 +58,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
       if (gruis) level.props.push({ x: S.wx(M.kei.x), kind: 'sp_gruis', scale: 1, flip: false, far: false, y: 0 });
       world = S.wx(px); ph = py == null ? 0 : S.hh(py); pvh = 0; onGround = true; facing = f; fell = false;
     }, [px, py, kei, gruis, f, M]);
-    await p.waitForTimeout(700);
+    await p.waitForTimeout(2500);   // de camera loopt na een verplaatsing even achter: wacht tot hij stilstaat
     await p.screenshot({ path: path.join(HIER, 'proef_' + naam + '.jpg'), type: 'jpeg', quality: 90 });
     console.log('proef_' + naam + '.jpg');
   };
@@ -60,6 +68,12 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   await zet((M.rechts.l + M.rechts.r) / 2, M.rechts.loop, false, false, 'richel_rechts', 1);
   await zet((M.boven_open.l + M.boven_open.r) / 2, M.boven.loop, false, false, 'open_boven', -1);
   await zet(M.boven.l + 90, M.boven.loop, false, false, 'richel_boven', -1);
+  await zet(M.trede.x, null, false, false, 'trede_voorlangs', -1);   // op de grond, voor de trede langs
+  // op de trede: van boven laten vallen, zodat de botsing zelf bepaalt waar hij landt
+  await p.evaluate(([px, M]) => { const S = window.__sp; world = S.wx(px); ph = S.hh(M.grond - 300); pvh = 0; onGround = false; facing = -1; }, [M.trede.x, M]);
+  await p.waitForTimeout(1500);
+  await p.screenshot({ path: path.join(HIER, 'proef_trede_op.jpg'), type: 'jpeg', quality: 90 });
+  console.log('proef_trede_op.jpg, geland op', await p.evaluate(() => Math.round(ph)));
   await zet(M.kei.x + 330, null, true, false, 'kei_dicht', -1);
   await zet(M.kei.x + 330, null, false, true, 'kei_weg', -1);
   console.log([...fouten].join('\n') || 'geen fouten');

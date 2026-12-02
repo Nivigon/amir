@@ -6,11 +6,13 @@ Bron (deze map, aan elkaar geplakt uit schermtegels op schaal 1 met plak_tegels.
   De bovenste laag met de opening op het plateau tekende Grok te klein (de opening 0,7 Amir); dit script rekt die laag
   (alles boven de achterrand van het plateau) 1,2 keer breder en 1,45 keer hoger op, staand op dezelfde plek.
 - kei_b298f815.jpg: de losse ronde kei (Grok b298f815).
+- trede_4934cdd6.jpg: de lage rotstrede, de linker van twee blokken (Grok 4934cdd6), alleen dat stuk bewaard.
 - gruis_34551e20.jpg: het gruis waar de kei lag, een hoopje brokken met stof (Grok 34551e20).
 - gruis_plat_2bc214a2.jpg: een eerdere, platte versie (Grok 2bc214a2); afgekeurd, ingame leest hij als een zwevende schijf.
 
 Uit (design/savanne/spawnrots/):
 - spawnrots.png, kei.png: wit weg, warm gemaakt zoals de andere rotsen (rots_warm.py, met de dunnere buitenrand).
+- trede.png: de lage rotstrede, looplijn op TREDE_LOOP Amir: met een sprong te halen, en van daar de rechter richel.
 - kei_gruis.png: zachter gekeyd (afstand tot wit), zodat de losse steentjes en het stof blijven.
 Alles op AMIR px per Amir-hoogte (259, de maat van de opdracht).
 Draaien vanuit de root van de repo: python3 design/savanne/spawnrots/bron/spawnrots_knip.py
@@ -30,6 +32,8 @@ rw = {'__file__': os.path.join(ROOT, 'tools/rots_warm.py')}; exec(src, rw)   # a
 AMIR = 259            # px per Amir in de uitvoer
 BRON_AMIR = 310       # px per Amir in de Grok-plaat van de rots: de bovenste richel komt dan op 1,7 Amir
 KEI_HOOG = 1.60       # de kei in Amir: ruim groter dan de linkeropening
+TREDE_LOOP = 0.65     # looplijn van de trede in Amir (een sprong haalt veilig zo'n 0,7)
+TREDE_TOP = (100, 160)   # bovenvlak van de trede in de Grok-plaat (achterrand, voorrand), voor de looplijn
 GRUIS_BREED = 1.0     # het gruis in Amir: dan is het hoopje zo'n 0,4 Amir hoog, met het stof erboven
 
 
@@ -95,6 +99,10 @@ knip_massief('spawnrots', None, AMIR / BRON_AMIR)
 kei = Image.open(os.path.join(HIER, 'kei_b298f815.jpg')).convert('L')
 kh = np.where((np.array(kei) < 225).any(axis=1))[0]; kh = kh.max() - kh.min()
 knip_massief('kei', 'kei_b298f815.jpg', KEI_HOOG * AMIR / kh)
+tr = Image.open(os.path.join(HIER, 'trede_4934cdd6.jpg')).convert('L')
+rij = np.where((np.array(tr) < 225).any(axis=1))[0]
+loop_hoog = rij.max() - (200 + sum(TREDE_TOP) / 2)          # looplijn boven de onderkant, in px van de plaat
+knip_massief('trede', 'trede_4934cdd6.jpg', TREDE_LOOP * AMIR / loop_hoog)
 knip_gruis('kei_gruis', 'gruis_34551e20.jpg', GRUIS_BREED)
-for f in ['spawnrots.png', 'kei.png', 'kei_gruis.png']:
+for f in ['spawnrots.png', 'kei.png', 'kei_gruis.png', 'trede.png']:
     print(f, Image.open(os.path.join(D, f)).size)
