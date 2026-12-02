@@ -2796,6 +2796,7 @@
         <button id="sbwapenrek">Wapenrek</button>
         <button id="sbkooien">Dierenkooien</button>
         <button id="sbkooiopen">Kooien open</button>
+        <button id="sbkooischaduw">Cage shadow: on</button>
         <button id="sbdoorgang">Doorgang</button>
         <button id="sbbrug">Brug</button>
         <button id="sbbrugban">Brug met bandiet</button>
@@ -34166,6 +34167,10 @@ const DKOOI = {
           buiten: { hyena: 0.55, slang: 0.5, bandiet: 0.3 } },   // hoe ver (Amir) voorbij de rand hij loskomt
   vloer: 0.6,                // het donker achter de tralies
   dekking: 0.3, doekDekking: 0.62,   // het donker over het beest: zonder doek zie je het, met doek nauwelijks
+  // de schaduw in de kooi: het beest als silhouet (sil, met doek silDoek: zijn vorm en beweging, niet wat het is) en
+  // het donker als verloop, achterin en bovenin zwaar (boven), vlak achter de tralies licht (onder), onder het doek
+  // nog wat donkerder (doek). Zo blijft de kooi doorzichtig en zie je toch niet wat erin zit. aan: false de oude laag.
+  schaduw: { aan: true, sil: 0.8, silDoek: 0.9, boven: 0.88, onder: 0.3, doek: 0.3 },
   gebukt: 0.95,              // het beest past in de kooi: hooguit zoveel van de binnenhoogte
   rand: 0.04,                // de looplijn begint zoveel van de breedte binnen de rand
   grijp: 0.1,
@@ -34275,14 +34280,57 @@ function dkBouw(c, k, bx, by, A){
   const ach = I['achter_' + mt]; if (imgReady(ach)) c.drawImage(ach, x0, y0, w, h);
   if (k.dier && (!k.st || k.st.fase !== 'leeg')){      // het beest, alleen binnen de kooi (wat al buiten is: dkTeken)
     const fl = k.f ? -1 : 1, b = dkBeest(k, A);
-    if (b){ c.save(); c.beginPath(); c.rect(bl, bt, bw, bh); c.clip(); dkBeestTeken(c, b, (b.x - k.x) * fl, bt + bh, b.face * fl); c.restore(); }
+    if (b){
+      const S = DKOOI.schaduw, st = k.st;
+      // het silhouet: gaat de deur open, dan ebt het weg terwijl hij naar buiten stapt (buiten is hij gewoon)
+      const sil = !S.aan ? 0 : (k.doek ? S.silDoek : S.sil)
+        * (st && st.fase === 'open' ? Math.max(0, 1 - st.t / (DKOOI.open.wacht + DKOOI.open.uit * 0.5)) : 1);
+      if (sil > 0) dkSilhouet(c, b, (b.x - k.x) * fl, b.face * fl, bl, bt, bw, bh, sil);
+      else { c.save(); c.beginPath(); c.rect(bl, bt, bw, bh); c.clip(); dkBeestTeken(c, b, (b.x - k.x) * fl, bt + bh, b.face * fl); c.restore(); }
+    }
   }
   const dek = k.dekking != null ? k.dekking : (k.doek ? DKOOI.doekDekking : DKOOI.dekking);
-  c.fillStyle = 'rgba(14,9,6,' + dek + ')'; c.fillRect(bl, bt, bw, bh);
+  if (DKOOI.schaduw.aan) dkSchaduwVerloop(c, k, bl, bt, bw, bh, dek);
+  else { c.fillStyle = 'rgba(14,9,6,' + dek + ')'; c.fillRect(bl, bt, bw, bh); }
   const vo = I['voor_' + mt]; if (imgReady(vo)) c.drawImage(vo, x0, y0, w, h);
   const P = k.doek && DKOOI.doeken[k.doek], di = k.doek && I['doek_' + k.doek];
   if (P && imgReady(di)) c.drawImage(di, x0 + P[0] * w, y0 + P[1] * h, P[2] * w, P[3] * h);
   c.restore();
+}
+// het beest als silhouet: op een los canvas (in schermpixels, de binnenkant van de kooi) getekend en met source-atop
+// donker ingekleurd, zodat alleen zijn vorm en beweging overblijven; dan als een plaatje terug in de kooi
+let dkSilDoek = null;
+function dkSilhouet(c, b, px, face, bl, bt, bw, bh, sil){
+  const T = c.getTransform(), sx = Math.hypot(T.a, T.b) || 1;
+  const W = Math.max(1, Math.ceil(bw * sx)), H = Math.max(1, Math.ceil(bh * sx));
+  if (!dkSilDoek) dkSilDoek = document.createElement('canvas');
+  const D = dkSilDoek; if (D.width < W) D.width = W; if (D.height < H) D.height = H;
+  const g = D.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  g.setTransform(sx, 0, 0, sx, -bl * sx, -bt * sx);
+  dkBeestTeken(g, b, px, bt + bh, face);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'source-atop';
+  g.fillStyle = 'rgba(16,10,7,' + sil + ')'; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'source-over';
+  c.drawImage(D, 0, 0, W, H, bl, bt, bw, bh);
+}
+// het donker in de kooi als verloop: bovenin en achterin zwaar, onderin bij de tralies licht, onder een doek zwaarder.
+// dek (het veld dekking) schuift het geheel: 0,3 is de standaard zonder doek
+function dkSchaduwVerloop(c, k, bl, bt, bw, bh, dek){
+  const S = DKOOI.schaduw, m = dek / DKOOI.dekking;
+  const top = Math.min(0.95, S.boven * Math.min(1.1, 0.75 + 0.25 * m)), bod = Math.min(0.9, S.onder * m);
+  const v = c.createLinearGradient(0, bt, 0, bt + bh);
+  v.addColorStop(0, 'rgba(14,9,6,' + top + ')');
+  v.addColorStop(0.55, 'rgba(14,9,6,' + ((top + bod) / 2) + ')');
+  v.addColorStop(1, 'rgba(14,9,6,' + bod + ')');
+  c.fillStyle = v; c.fillRect(bl, bt, bw, bh);
+  if (k.doek){                                      // onder het doek: van de doekkant (links, of over de hele kooi) donkerder
+    const h = c.createLinearGradient(bl, 0, bl + bw, 0), d = S.doek;
+    if (k.doek === 'half'){ h.addColorStop(0, 'rgba(14,9,6,' + d + ')'); h.addColorStop(0.55, 'rgba(14,9,6,' + d * 0.8 + ')'); h.addColorStop(0.75, 'rgba(14,9,6,0)'); }
+    else { h.addColorStop(0, 'rgba(14,9,6,' + d + ')'); h.addColorStop(1, 'rgba(14,9,6,' + d * 0.6 + ')'); }
+    c.fillStyle = h; c.fillRect(bl, bt, bw, bh);
+  }
 }
 // ---- het beest in de kooi, en hoe hij eruit komt ----
 // de binnenkant van kooi k in px, ten opzichte van zijn midden (onderkant 0)
@@ -79788,6 +79836,13 @@ document.getElementById('sbkooiopen').onclick = () => {
     dkNieuw({ x: x0 - 8 * A, maat: 'slang', dier: 'slang', open: 'bij' }),
     dkNieuw({ x: x0 - 11 * A, maat: 'hoog', doek: 'over', dier: 'hyena' }));
   flashHint('Cages that open: walk up to them. The last one stays shut');
+  cv.focus();
+};
+// de schaduw in de kooi (DKOOI.schaduw): het silhouet en het verloop aan of uit, om met de oude laag te vergelijken
+document.getElementById('sbkooischaduw').onclick = e => {
+  DKOOI.schaduw.aan = !DKOOI.schaduw.aan; dkCache.clear();   // de gebakken kooien (stoep, voorgrond) opnieuw
+  e.target.textContent = 'Cage shadow: ' + (DKOOI.schaduw.aan ? 'on' : 'off');
+  flashHint(DKOOI.schaduw.aan ? 'Cage shadow: the animal as a silhouette, darker at the back' : 'Cage shadow off: the old flat layer');
   cv.focus();
 };
 document.getElementById('sbtonnen').onclick = () => {
