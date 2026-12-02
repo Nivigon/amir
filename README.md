@@ -6,6 +6,7 @@ Alle sprites, achtergronden en geluiden staan los op schijf. Het spel verwacht d
 
 Linksboven staat in heel kleine letters van wanneer de versie is die je speelt. Onder **Updates** in het menu staan de
 laatste vijf updates, rechtstreeks van GitHub, met bij elke of hij al in jouw versie zit. Zonder internet zie je alleen de datum.
+Staat er een nieuwere versie live, dan verschijnt bovenin **New version available, click to update**. Een klik (of een gewone F5) haalt de nieuwe versie op, en alleen de plaatjes en geluiden die veranderd zijn komen opnieuw binnen. Gebruik daarvoor geen Ctrl+Shift+R: een harde herlaad slaat de opgeslagen bestanden over en haalt alles opnieuw van internet.
 
 ## Episodes
 
@@ -423,7 +424,7 @@ De service worker houdt twee caches uit elkaar. Het spel zelf (HTML, manifest, i
 python3 tools/gen-offline-manifest.py
 ```
 
-De versie in `offline-assets.json` verandert mee, en de service worker ziet daaraan dat de oude assetcache weg mag.
+De lijst heeft per bestand een korte hash van de inhoud, en de versie verandert mee. De service worker gooit bij een nieuwe versie alleen de bestanden uit de cache waarvan de hash anders is (of die weg zijn); de rest blijft staan. Een update met een paar nieuwe sprites kost dus een paar honderd kB, niet de hele download opnieuw.
 
 ## Besturing
 

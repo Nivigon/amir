@@ -6,6 +6,8 @@ De korte cellen uit "Waar wat staat" die geen eigen notitie hebben.
 
 `versieTijd` (uit `document.lastModified`) heel klein linksboven, en `toonUpdates`: de laatste vijf samengevoegde pull requests van GitHub (`VERSIE_REPO`), met of ze erin zitten (regel 8)
 
+`nieuweVersieKijk` vraagt elke minuut (`NIEUWE_VERSIE.elke`) met een HEAD zonder cache de Last-Modified van de HTML op; is die nieuwer dan `versieTijd`, dan staat bovenin het knopje `#nieuweversie` ("New version available, click to update"), een klik is een gewone herlaad. Daarachter, in `sw.js`: de navigatie haalt de HTML zonder HTTP-cache op (een F5 geeft dus de nieuwste), en `syncStart` werkt bij elke navigatie de assetcache bij met de hash per bestand uit `offline-assets.json` (`hashes`, `HASHES_KEY`, `syncAssetVersion`): alleen wat veranderd of weg is gaat eruit, en `cacheFirst` wacht daar zo nodig even op (hooguit `NET_WACHT`). Een asset van het net gaat met `no-cache` en krijgt een tweede poging (`haalMetHerkansing`). Ctrl+Shift+R gaat langs de service worker heen en haalt alles opnieuw: zeg testers dat ze F5 of het knopje gebruiken.
+
 ## globale lichtlaag
 
 kleurwaas over het beeld, volgt de zon van het level; een level stelt hem bij met `licht` in `SCENES`
