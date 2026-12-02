@@ -694,7 +694,7 @@ Welk script draai je na welke wijziging (de volledige uitleg staat in `notities/
 - **Kleigrond van de savanne** (`design/savanne/grond/`, uit de Ishmul-straat en de Grok-rand in `bron/rand.png`) → `tools/savanne_grond.py`, daarna `gen-offline-manifest.py`
 - **Eindstukken van een terras van kleigrond** (`design/savanne/grond/kop/kop_B.png`, `kop_C.png`, uit de Grok-edits in `bron/`) → `tools/savanne_kopkant.py` (de maten die het print in `SG_KOP.maat`, de kruin plus 11), daarna `gen-offline-manifest.py`
 - **De kap van de achtermuren van The Raid** (`design/savanne/wal/achtermuur_kap.png`, en de rechter muur in de nevel `achtermuur_ver.png`, uit de kap op `wal_heel.png`) → `tools/raid_kap.py`, daarna `gen-offline-manifest.py`
-- **De springdoek van The Raid** (`design/savanne/wal/doek.png`, de strakke luifel van Ishmul in linnen) → `tools/raid_doek.py`, daarna `gen-offline-manifest.py`
+- **De springdoek en de put van The Raid** (`design/savanne/wal/doek.png`, de strakke luifel van Ishmul in linnen, en `put_bruin.png`, de loopput iets bruiner) → `tools/raid_doek.py`, daarna `gen-offline-manifest.py`
 - **Rotsdecor** (`design/rotsdecor/`, losse rotsstukken uit de platen in `bron/`) → `tools/rotsdecor_knip.py`, daarna `gen-offline-manifest.py`
 - **Stadsvoorgrond** (`design/stad/voorgrond/`, geknipt uit `design/stad/voetdecor.png`) → `tools/stad_voorgrond.py`, daarna `gen-offline-manifest.py`
 - **De val van Mkuki** (`karakters/amir/mkuki_spel/beweging/neer/`) → `tools/neer_zones.py` (de zonekaarten, ook in `klein/`), daarna `gen-offline-manifest.py`; nakijken met `tools/outfittest.js --frames mkuki_spel/beweging/neer/neer_45.png`

@@ -46,7 +46,7 @@ Alle **1053 x 745**, zodat je ze zonder verschuiven wisselt en de schaduw op zij
 - **Verhoging:** het hogere stuk muur met de balkkoppen achter het loopvlak, bovenkant y 19. Decor, geen botsing.
 - **Trap:** x 44 tot 255, aan de dorpskant. Je kijkt tegen de treden aan, hij klimt van je af. De bovenste trede ligt
   zo'n 0,2 Amir onder het loopvlak. In het spel alleen decor (2-12-2026): als botsing hield hij de vijanden in de gang
-  tegen. Aan de dorpskant staan de put (de loopput van de savanne, `put_loop_savanne.png`, deksel op y 554; anders dan de
+  tegen. Aan de dorpskant staan de put (de loopput van de savanne iets bruiner, `put_bruin.png` uit `tools/raid_doek.py`, deksel op y 554; anders dan de
   echte loopput houdt hij hier geen vijanden tegen: je loopt erdoor en springt erop) en een korte springdoek tegen
   de achtermuur (`doek.png`, de strakke luifel van Ishmul in linnen, `tools/raid_doek.py`): van de put op de doek, van
   de doek (die veert: wie erop afzet springt 1,3 keer zo hard, `raidVeerK`) op de kap van de achtermuur, dan op de
