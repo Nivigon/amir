@@ -10403,6 +10403,9 @@ const RAID = {
            // het midden van de planken (mid) en de hoogte van zijn balk (balk), in px van het kader
            standen: [ 'wal_heel.png', 'wal_schade1.png', 'wal_schade2.png', 'wal_schade3.png', 'wal_kapot.png' ],
            poort: { x: 881, mid: 817, balk: 335 },
+           // de drie staken op de borstwering: dit stuk van de plaat tekent nog een keer na de personages, zodat wie op de
+           // wal staat erachter staat (op verzoek); tot net boven de kap, zodat de voeten erop blijven
+           staken: { l: 662, r: 863, t: 40, b: 170 },
            // de gang door de wal als de poort kapot is: de plaat, het venster, van l tot r, het plafond (px) en tot waar
            // de voorkant voor de personages tekent (onder het loopvlak, zodat wie bovenop staat er niet achter valt)
            gang: { src: 'wal_gang.png', venster: 'wal_gang_venster.png', l: 262, r: 872, plafond: 327, voorVan: 186 },
@@ -10544,7 +10547,7 @@ function raidTeken(groundY, scale, cx, laag){
       // de poort kapot: de gang door de wal achter de personages; de voorkant tekent raidVoorkant erna
       if (L.als === 'poort' && S.gang && q.hp === 0){ const g = raidImgs[S.dir + S.gang.src]; if (imgReady(g)) ctx.drawImage(raidKlein(g, w), x0, y0, w, h); }
     }
-    if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
+    if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidStaken(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
     ctx.restore();
   }
 }
@@ -10598,6 +10601,16 @@ function raidVoorkant(q, S, sx, top, k){
   ctx.beginPath(); ctx.rect(x0 + 255 * k, y0 + S.gang.voorVan * k, (S.poort.x - 255) * k, h); ctx.clip();   // de gang: van de trap tot de poort
   if (f < 1){ ctx.globalAlpha = 1 - f; ctx.drawImage(raidKlein(im, w), x0, y0, w, h); }
   if (f > 0 && imgReady(ven)){ ctx.globalAlpha = f; ctx.drawImage(raidKlein(raidVaagBeeld(im, ven), w), x0, y0, w, h); }
+  ctx.restore();
+}
+// de staken op de borstwering voor de personages: hetzelfde stuk van de plaat van de poort, nog een keer, binnen S.staken
+function raidStaken(q, S, sx, top, k){
+  const Z = S.staken, L = S.lagen.find(l => l.als === 'poort'); if (!Z || !L) return;
+  const im = raidImgs[S.dir + S.standen[raidPoortStand(q)]]; if (!imgReady(im)) return;
+  const x0 = sx + L.dx * k, y0 = top + L.dy * k, w = L.w * k, h = L.h * k;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0 + Z.l * k, y0 + Z.t * k, (Z.r - Z.l) * k, (Z.b - Z.t) * k); ctx.clip();
+  ctx.drawImage(raidKlein(im, w), x0, y0, w, h);
   ctx.restore();
 }
 // de balk van de poort, in de stijl van vijandHpBalk maar breder, boven de boog; zolang hij niet kapot is

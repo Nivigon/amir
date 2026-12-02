@@ -42,7 +42,7 @@ Alle **1053 x 745**, zodat je ze zonder verschuiven wisselt en de schaduw op zij
 - **Loopvlak bovenop: y = 177**, in de bovenrand van de donkere kap: 1,9 Amir boven de looplijn. Het loopt van de
   bovenkant van de trap (x 255) tot de borstwering.
 - **Borstwering:** x 662 tot 863, bovenkant y 169 (een fractie hoger dan het loopvlak, je stapt er gewoon op). De drie
-  staken erin komen tot y 63; ze zijn decor, teken de personages ervoor.
+  staken erin komen tot y 63; ze zijn decor en staan voor de personages (in het spel tekent `raidStaken` dat stuk, x 662 tot 863 en y 40 tot 170, na de personages, op verzoek 2-12-2026).
 - **Verhoging:** het hogere stuk muur met de balkkoppen achter het loopvlak, bovenkant y 19. Decor, geen botsing.
 - **Trap:** x 44 tot 255, aan de dorpskant. Je kijkt tegen de treden aan, hij klimt van je af. De bovenste trede ligt
   zo'n 0,2 Amir onder het loopvlak. In het spel alleen decor (2-12-2026): als botsing hield hij de vijanden in de gang
