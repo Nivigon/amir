@@ -77,11 +77,12 @@ tussen de kisten en de kap van de achtermuur) niet. Hij rent naar de voet, hurkt
 springt in een boog (`boven` boven de trede uit) naar een plek `voor` voorbij de rand (op een smalle trede het midden). Zijn
 vloer blijft de oude tot hij neerkomt (`s.gjOp`, hoeveel hoger hij landt), dan de landingsframes vlot (`landFps`) en
 `houd` laag, en weer rennen. Zo gaat hij trede na trede: op The Raid van buiten grond, karbodem (174), kisten (338), wal
-(525); aan de dorpskant ook de kap van de achtermuur (416) en de bovenste trede (472). De vault staat uit zolang hij omhoog
+(525); aan de dorpskant grond, het deksel van de put (160), de springdoek (308 tot 334, een stapje op de doek loopt hij
+op, en zet hij er af dan klinkt de plof van de luifel), de kap van de achtermuur (454) en de wal. De vault staat uit zolang hij omhoog
 wil (anders pakte hij de wal als een kei en vaultte erover). Gedood in de lucht valt hij recht naar de vloer onder hem
 (`banGjVal`). Komt zijn doel naar beneden, dan springt hij met de galerijsprong weer af, ook stap voor stap.
 
-De dunne platen van The Raid (`raidPlats`: de kar, de kisten, de kap, de trede, de treden van de spawnrots) tellen alleen
+De dunne platen van The Raid (`raidPlats`: de kar, de kisten, de put, de springdoek, de kap, de trede, de treden van de spawnrots) tellen alleen
 voor de chaser als vloer: `updateBandieten` zet `vloerDun` aan tijdens zijn update, en `vloerBij` vraagt dan ook
 `raidVloerBij`. Andere vijanden lopen er nog voorlangs, zodat de kar voor Amir geen schuilplek wordt. Op The Raid kiest de
 chaser niet de poort als doel zolang er een speler op de wal of hoger staat (`raidIemandHoog` in `raidPoortDoel`). De
