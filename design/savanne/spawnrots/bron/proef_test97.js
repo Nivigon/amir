@@ -47,9 +47,10 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     // kei (een plat in platsNear). Een zwever zou hier niet werken: met zijn onderkant zo laag duwt die Amir eronder in een buk.
     const tredePlat = { x: wx(M.trede.x), left: wx(M.trede.l), right: wx(M.trede.r), base: 0, topH: (M.trede.grond - M.trede.loop) * k, wPx: 0, hPx: 0, thin: true };   // thin: geen wand (blockByPlatforms), je loopt erdoor
     // optie: links twee treden (gespiegeld), van de grond naar het plateau
+    KOPJE.soort.sp_trede_b = { src: 'design/savanne/spawnrots/trede_b.png', w: M.trede.w, h: M.trede.h, grond: M.trede.grond, k };
     const tredenL = [M.treden_links.hoog, M.treden_links.laag].map(t => {
-      level.kopjes.push({ x: wx(t.x), soort: 'sp_trede', s: t.s, f: true, richels: [] });
-      const half = (M.trede.w / 2 - 11) * t.s * k;
+      level.kopjes.push({ x: wx(t.x), soort: t.beeld === 'trede_b.png' ? 'sp_trede_b' : 'sp_trede', s: t.s, f: true, richels: [] });
+      const half = (M.trede.blad[1] - M.trede.blad[0]) / 2 * t.s * k;
       return { x: wx(t.x), left: wx(t.x) - half, right: wx(t.x) + half, base: 0, topH: (M.trede.grond - M.trede.loop) * t.s * k, wPx: 0, hPx: 0, thin: true };
     });
     const platsOud = platsNear;
