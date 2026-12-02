@@ -23294,6 +23294,8 @@ const STOK = {
   // (stokAnker): anders springt hij terug, want elke set staat anders in zijn canvas (de stapslag eindigt verder naar
   // voren dan de slag begint). Van staan naar een eerste slag schuift niets, dat dekt de stap van de slag
   voet: {"staan": [281], "slag": [338, 338, 338, 338, 338, 338, 338, 338, 338, 338, 338, 338, 338, 338, 338, 338, 338, 338], "stapslag": [337, 338, 337, 329, 322, 311, 301, 298, 284, 269, 258, 248, 246, 246, 247, 252, 256, 264, 274, 278, 278, 279, 279, 279, 279, 279, 279, 279], "slag2": [280, 280, 280, 270, 272, 219, 259, 254, 252, 238, 233, 232, 240, 256, 270, 282, 294, 301, 308, 310, 310, 310, 310, 310, 309, 309, 310], "blok": [338, 338, 338, 338, 338, 338, 338, 339, 344, 350, 354, 354, 354]},
+  blokMax: 4,                // zo lang (s) houdt het blok het hooguit vol, dan zakken de stokken vanzelf
+  blokKoel: 2,               // s na het loslaten (of na blokMax) voor je weer kunt blokken; de stoktribe heeft zijn eigen blokKoel
   venster: 0.7,              // seconden na het loslaten van het blok (of na een gevangen klap) dat een slag de counter is
   rust: 0.12,                // afkoeling na een slag
   // de buffer: een druk vanaf slag-frame buf telt voor de volgende slag, en die begint al op frame annuleer (de rest van
@@ -23356,7 +23358,7 @@ let STOK_AAN = false, sbStokken = false;
 let stokIdleT = 0;                                 // zo lang staat hij stil (de idle met de stokken, STOK.idle)
 let stokFlexVan = null;                            // Y: de draai op verzoek; null, 'na_in' (na de overgang) of de tijd in de idle waarop hij begint (stokFlex)
 let stokBank = null, atkStok = null, stokSetNu = 'staan', stokFrameNu = 0, stokSlipImg = null;   // stokSetNu: de set van het beeld dat stokBeeld gaf (voor STOK.maat), stokFrameNu het frame daarin (voor STOK.slip.punt)   // atkStok: 'slag', 'draaislag' of 'draaiterug' zolang er een loopt
-const stokBlok = { f: -1, acc: 0, venster: 0, vang: 0, koel: 0, vast: false, cWas: false };   // koel: s tot het volgende blok (stoktribe, stokBlokKoel), vast: C wordt nu vastgehouden voor dit blok   // vang: telt elke gevangen klap (zie stokBlokGestuit)
+const stokBlok = { f: -1, acc: 0, venster: 0, vang: 0, koel: 0, vast: false, cWas: false, duur: 0, op: false };   // duur: s dat dit blok al staat (STOK.blokMax), op: de tijd was om, C eerst loslaten   // koel: s tot het volgende blok (stoktribe, stokBlokKoel), vast: C wordt nu vastgehouden voor dit blok   // vang: telt elke gevangen klap (zie stokBlokGestuit)
 let stokStapK = 0;                               // de stap van de lopende slag: 1, STOK.stap.vervolg, of 0 (counter)
 let stokBuf = false;                             // er is gedrukt tijdens de slag: de volgende komt meteen (STOK.buf)   // vang: telt elke gevangen klap (zie stokBlokGestuit)  // f: het blok-frame (-1 = geen blok)
 function stokAan(){ return STOK_AAN && !!stokBank; }
@@ -23423,7 +23425,7 @@ function stokLaadLevel(lv){
     if (sp.some(s => s.kind === 'bandiet' && s.chaser)) banLaadIdle('as');
   }
 }
-function stokReset(){ stokBuf = false; atkStok = null; stokBlok.f = -1; stokBlok.acc = 0; stokBlok.venster = 0; stokBlok.koel = 0; stokBlok.vast = false; }
+function stokReset(){ stokBuf = false; atkStok = null; stokBlok.f = -1; stokBlok.acc = 0; stokBlok.venster = 0; stokBlok.koel = 0; stokBlok.vast = false; stokBlok.duur = 0; stokBlok.op = false; }
 // ---- de stoktribe: Bhubesi met de stokken in een episode ----
 // Een run met een tribe met stokken (TRIBE_CONFIG, bhubesi_stok) speelt elk level van de episode met de stokken: de
 // speer gaat eruit, de grondklap erin (stokTribeLevel, vanuit restart, zoals mpWapenLevel in Multiplayer). Niet in de
@@ -23440,9 +23442,9 @@ function stokTribeLevel(lv){
   if (lv && tribeStok()){ lv.stokken = true; lv.geenSpeer = true; lv.rugMax = 0; lv.grondklap = true; }
   return lv;
 }
-// het blok kan pas weer na zoveel s (de stoktribe: blokKoel, min Quick Guard en Ready Guard); elders altijd
+// het blok kan pas weer na zoveel s (de stoktribe: blokKoel, min Quick Guard en Ready Guard); elders STOK.blokKoel
 function stokBlokKoel(){
-  const t = stokTribe(); if (!t) return 0;
+  const t = stokTribe(); if (!t) return STOK.blokKoel;
   return Math.max(0, (t.blokKoel || 0) - stokTalentWaarde('stok_blok1', 'koelMin', 0) - stokTalentWaarde('stok_blok2', 'koelMin', 0));
 }
 function stokBlokOp(){ return stokAan() && !stokKwijt && stokBlok.f >= STOK.blokOp && !dead; }
@@ -25122,10 +25124,14 @@ function stokBlokStap(dt){
   if (B.koel > 0) B.koel = Math.max(0, B.koel - dt);
   if (cVast && !B.cWas && !B.vast && B.koel > 0) balkSchud('schild');   // nog niet klaar (stokBlokKoel): het vak schudt
   B.cWas = cVast;
+  if (!cVast) B.op = false;                        // losgelaten na blokMax: een nieuwe druk mag weer
+  if (B.vast) B.duur += dt;
+  const opNu = B.vast && B.duur >= STOK.blokMax;   // de tijd is om (STOK.blokMax): de stokken zakken
   const houd = cVast && onGround && !jump && !dead && hurt <= 0 && atkFrame < 0 && !rol && !straalBurst() && !straalTrance && zhOntwaakT <= 0 && !stokKwijt   // ontwapend (ONTW): geen blok   // ontketend (STRAAL): geen blok
-    && (B.vast || B.koel <= 0);                    // een nieuw blok pas na de afkoeling (stokBlokKoel)
-  if (!houd && B.vast){ B.vast = false; B.koel = stokBlokKoel(); }   // losgelaten: de afkoeling begint
+    && (B.vast || (B.koel <= 0 && !B.op)) && !opNu;   // een nieuw blok pas na de afkoeling (stokBlokKoel), en na blokMax pas na loslaten
+  if (!houd && B.vast){ B.vast = false; B.koel = stokBlokKoel(); if (opNu) B.op = true; }   // losgelaten of de tijd is om: de afkoeling begint
   if (houd){
+    if (!B.vast) B.duur = 0;                       // een nieuw blok: de klok van blokMax begint
     B.vast = true;
     if (B.f < 0){ B.f = 0; B.acc = 0; }
     B.acc += dt * 1000;
@@ -25133,7 +25139,7 @@ function stokBlokStap(dt){
     while (B.f < n - 1 && B.acc >= STOK.ms.blok[B.f] * bt){ B.acc -= STOK.ms.blok[B.f] * bt; B.f++; }
     if (B.f >= n - 1) B.acc = 0;
   } else if (B.f >= 0){
-    if (B.f >= STOK.blokOp) B.venster = STOK.venster;   // net losgelaten: de counter staat nog open
+    if (B.f >= STOK.blokOp && !B.op) B.venster = STOK.venster;   // net losgelaten: de counter staat nog open (niet als de tijd om was)
     B.acc += dt * 1000;
     while (B.f >= 0 && B.acc >= STOK.ms.blok[Math.max(0, B.f)] * STOK.tempo.blokNeer){ B.acc -= STOK.ms.blok[Math.max(0, B.f)] * STOK.tempo.blokNeer; B.f--; }
     if (B.f < 0) B.acc = 0;
@@ -72077,7 +72083,9 @@ const BALK = [
       return { zien: gkAan(), klaar: p >= 1, p, sec: straalMoe() ? straalT : zonKan ? 0 : gkKoelT, aan: !!gkFase };
     } },
   { id: 'schild', toets: 'C', icoon: () => BALK_SVG.schild, staat(){
-      const kd = stokBlokKoel(), k = STOK_AAN && kd > 0 ? stokBlok.koel : 0;   // de stoktribe: het blok laadt na (stokBlokKoel)
+      const kd = stokBlokKoel(), k = STOK_AAN && kd > 0 ? stokBlok.koel : 0;   // het blok laadt na (stokBlokKoel)
+      if (STOK_AAN && stokBlok.vast){ const rest = Math.max(0, STOK.blokMax - stokBlok.duur);   // het blok staat: de taart loopt leeg tot blokMax
+        return { zien: true, klaar: true, p: rest / STOK.blokMax, sec: rest, aan: true }; }
       return { zien: SCHILD_AAN || STOK_AAN, klaar: k <= 0, p: k > 0 ? 1 - k / kd : 1, sec: k, aan: schildOp() || stokBlokNu() };   // met de stokken is C het blok (STOK)
     } },
   { id: 'woede', toets: () => String(woedeWaarde('toets')).toUpperCase(), icoon: () => '<img class="klein" src="design/tribes/bhubesi/logo.png" alt="">', staat(){
