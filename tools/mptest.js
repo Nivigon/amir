@@ -35,6 +35,7 @@
 //   node tools/mptest.js --baaskist --spelers 2 --stokken gast   de baaskist van Reinier (BUIT): op slot tot de vijanden dood
 //                                        zijn, de host (speer) opent, de bijl blijft liggen, dicht bij een nieuwe ronde, de winkel
 //                                        wacht, de gast (stokken) pakt de bijl, leeg en weg
+//   node tools/mptest.js --slagvast --spelers 2 --stokken gast   het vangnet voor een slag die op een frame blijft staan (mpcSlagWacht)
 //   node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast   Duka en Kovu: de gast en de host geven Duka de bijl,
 //                                        iedereen ziet de reeks, Kovu op het beeld waar de balk zijn hand verlaat
 //   node tools/mptest.js --zilverhart --stokken host   Silver Pride: de gast valt, de host legt het hart neer, de gast komt eruit
@@ -527,6 +528,25 @@ async function buitProef(R){
 // flits meteen, de host rekent met de treffer van de gast (niet met zijn eigen Kovu) en toont de flits zachter (ander).
 // Dan de host: zijn speciale treffer verschijnt ook bij de gast.
 // node tools/mptest.js --kovuraak --spelers 2 --stokken host,gast
+// --slagvast: het vangnet voor een vastgelopen slag in Co-op (mpcSlagWacht). De gast staat midden in slag 2 en zijn tijd
+// staat stil (een hitstop die niet afloopt); na MPC.slagMax seconden gaat hij los, met een regel 'vast' en de stand.
+// node tools/mptest.js --slagvast --spelers 2 --stokken gast
+async function slagVastProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  await G.page.evaluate(() => { window.__vast = []; tlogAan = () => true; tlogStuur = v => { if (v.soort === 'vast') window.__vast.push(v); };
+    atkStok = 'slag2'; atkFrame = 12; atkAcc = 0; hitstop = 9999; invuln = 9999; });
+  await wacht(1500);
+  meld(await G.page.evaluate(() => atkStok === 'slag2' && atkFrame === 12), 'de gast staat vast in slag 2');
+  meld(await tot(G.page, () => atkFrame < 0 && hitstop === 0 && invuln <= 0.5, null, 4000), 'na ' + await G.page.evaluate(() => MPC.slagMax) + ' s gaat hij los');
+  const v = await G.page.evaluate(() => window.__vast);
+  meld(v.length === 1 && v[0].vast && v[0].vast.atk === 'slag2' && v[0].vast.hs > 0, 'een regel vast met de stand: ' + JSON.stringify(v[0] && v[0].vast));
+  await G.page.evaluate(() => { startAttack(); });
+  meld(await tot(G.page, () => atkFrame > 2, null, 2000), 'daarna slaat hij gewoon weer');
+  await wacht(3500);
+  meld(await G.page.evaluate(() => window.__vast.length === 1), 'een gewone slag geeft geen regel vast');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
 async function kovuRaakProef(R){
   const [H, G] = R;
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; mpKoop().kovu = true; kovuUitlegGezien = true; kovuTel = () => 5; });
@@ -1568,7 +1588,7 @@ async function elk(H, G){
       meld(!mis.length, r.wie + ': alle bordjes te klikken op ' + await r.page.evaluate(() => innerWidth + 'x' + innerHeight) + (mis.length ? ' (' + mis.slice(0, 4).join('; ') + ')' : ''));
     }
   }
-  if (stokken.length && !args.includes('--neer') && !args.includes('--baaskist') && !args.includes('--kovuduka') && !args.includes('--kovuraak')){   // --neer en --baaskist: niet de hele stokkenproef
+  if (stokken.length && !args.includes('--neer') && !args.includes('--baaskist') && !args.includes('--kovuduka') && !args.includes('--kovuraak') && !args.includes('--slagvast')){   // --neer en --baaskist: niet de hele stokkenproef
     await wacht(1500);
     for (const r of ramen){
       const st = await r.page.evaluate(() => ({ aan: stokAan(), spear, rug: RUG_MAX,
@@ -1794,6 +1814,7 @@ async function elk(H, G){
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--neer')){ await neerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--slagvast')){ await slagVastProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuraak')){ await kovuRaakProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--baaskist')){ await buitProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

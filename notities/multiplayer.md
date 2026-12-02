@@ -1417,3 +1417,24 @@ Hoe het werkt (zoek op `ISLOT`):
 - Bazen zitten niet in de vijandlijsten, dus de mieren en Mirrors werken niet op een baas.
 - Beelden: `items/kivuli/*.png` (Grok, gekozen door Tom); de slang `enemies/slang_kivuli/` uit `tools/slang_kivuli.py`.
 - Sandbox: de rij **Kivuli items** stopt er een in je tas. Testen: `node tools/islot_test.js [map]`.
+
+## Een slag die blijft staan (02-12-2026)
+
+Een gast met de stokken bleef op Ishmul twee keer midden in slag 2 staan, allebei de keren na een treffer op de
+knockslang (de blauwe): op beide schermen in dezelfde pose, hij hoorde alles, zijn beeld liep niet verder en vijanden
+deden hem niets. In de tester-log stond hij nog op ronde 1 terwijl de host op ronde 3 zat, zonder veld `fout` (de lus
+crashte dus niet). Een bevroren slagframe betekent dat zijn speltijd (`dt`) op 0 stond of zijn lus niet liep; welke
+bron dat was is niet gevonden. Nagebootst met de knockslang (spugen, slag, stapslag en slag 2, in en buiten een ronde)
+lukte het niet, en de bekende freezes vangt `mpcVriesWacht` al op.
+
+Daarom een tweede vangnet, `mpcSlagWacht` (in `pvpStap`, alleen Co-op): staat een slag, steek, zwaai of worp langer dan
+`MPC.slagMax` (3 s) echte tijd op hetzelfde frame (niet in de pauze), dan:
+
+- gaat er meteen een regel `vast` naar de tester-Sheet met de stand van dat moment in `extra.vast` (`mpcSlagStand`: de
+  aanval en het frame, `dt` van dat beeld (`lusDtNu`), hitstop, pauze, laadpoort, de freezes, `amirVast`, invuln, of het
+  tabblad zichtbaar is), en komt dezelfde stand in het veld `vast` van de volgende regel (en `effect.slagVast`);
+- gaan alle freezes eraf (`mpcOntdooi`, en de slowmotion van de kop en de dubbele speer), wordt de slag afgebroken en
+  gaat zijn invuln terug naar hooguit 0,5.
+
+Komt er een regel `vast` binnen, dan zegt die welke bron het was; dan kan de echte oorzaak eruit. Proef:
+`node tools/mptest.js --slagvast --spelers 2 --stokken gast`.
