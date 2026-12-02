@@ -14,6 +14,7 @@ textuurgrootte niet op (zie `bron/proef_*.jpg`).
 | bestand | maat | wat |
 | --- | --- | --- |
 | `spawnrots.png` | 1536 x 777 | de rots met alle drie de openingen open (de kei zit er niet in) |
+| `achtergrond.png` | 2844 x 1336 | een grotere rotsformatie achter de rots, zodat hij deel lijkt van een grote kopje |
 | `kei.png` | 414 x 416 | de losse kei voor links, rond (raakt de grond in een punt), 1,6 Amir |
 | `trede.png` | 363 x 184 | de losse lage rotstrede rechts tegen de rots, looplijn op 0,65 Amir |
 | `kei_gruis.png` | 259 x 107 | een hoopje brokken met wat stof, voor waar de kei lag, 1 Amir breed |
@@ -29,6 +30,7 @@ Opnieuw maken: `python3 design/savanne/spawnrots/bron/spawnrots_knip.py` (vanuit
 | de rots, eerste versie (openingen te smal) | de177b23 | niet gebruikt |
 | edit: openingen onderin twee keer zo breed | 60ec51b5 | niet gebruikt (eerste levering) |
 | edit: een derde laag met een opening op het plateau | **4bcc4d28** | `bron/rots_4bcc4d28.jpg` |
+| de achtergrond (edit van spawnrots.png op wit) | **cdf7dab3** | `bron/achtergrond_cdf7dab3.jpg` |
 | de kei | **b298f815** | `bron/kei_b298f815.jpg` |
 | de trede (de linker van twee blokken) | **4934cdd6** | `bron/trede_4934cdd6.jpg` |
 | afgekeurd: een hoge trede (werd een gestapelde boomstronk, geen bovenvlak) | 22a9013d | niet gebruikt |
@@ -67,6 +69,18 @@ Alles gemeten in de uitgeknipte platen. Hoogtes in Amir rekenen met 259 px. In d
 - **Rechter (lagere) richel:** looplijn y 450, dus **316 px (1,22 Amir) boven de grond**. Bovenvlak y 436 tot 465.
   Loopbaar van **x 950 tot 1385** (435 px, 1,68 Amir). Van deze richel naar het plateau is 65 px (0,25 Amir).
 
+### achtergrond.png
+
+- Teken hem **eerst**, en `spawnrots.png` erop. Zijn linkerbovenhoek ligt op **x -633, y -557** ten opzichte van de
+  linkerbovenhoek van `spawnrots.png` (zelfde schaal, 259 px per Amir); zijn grondlijn is y 1323, dezelfde als die van
+  de rots (766).
+- Grok tekende de rots zelf kleiner na in deze plaat; het knipscript schaalt de plaat 1,486 keer en schuift hem zo dat
+  zijn rots precies onder `spawnrots.png` valt (ingemeten op de drie openingen). Wat er aan de randen nog van zijn rots
+  te zien is, is gewoon steen van de formatie.
+- Zo'n 11 Amir breed en 5 Amir hoog. Alleen decor: geen loopvlak, geen botsing. De treden staan ervoor.
+- Grok maakte hem al iets lichter en zachter dan de rots (verder weg); een extra waas maakte hem een losse rots, dus
+  die staat uit (`ACHTER_WAAS`).
+
 ### kei.png
 
 - Rond, raakt de grond in een punt. Midden op **x 300** van de rots (het midden van de linkeropening).
@@ -86,6 +100,17 @@ Alles gemeten in de uitgeknipte platen. Hoogtes in Amir rekenen met 259 px. In d
   is dat een plat met `thin: true` (zie `blockByPlatforms`: "onder een richel loop je gewoon door"), niet een zwever:
   een zwever met zo'n lage onderkant duwt Amir eronder in een buk. Een hogere trap kan met dezelfde plaat groter
   geschaald (`s` 2 geeft een looplijn op 1,3 Amir), elke trede hooguit 0,7 Amir boven de vorige.
+
+### Optie: treden links
+
+Links is er geen lagere richel en ligt het plateau op 1,47 Amir (369 wereld), dus daar zijn twee treden nodig. In de
+proef staan ze gespiegeld (`f`), als `trede.png` op twee groottes (in px van `spawnrots.png`):
+
+- **laag:** midden op x -470, grootte 1: looplijn 0,65 Amir (164 wereld)
+- **hoog:** midden op x -150, grootte 1,6: looplijn 1,04 Amir (262 wereld)
+
+Van de grond naar laag 164, naar hoog 98, naar het plateau 107: allemaal ruim binnen een sprong. Ze staan links van de
+rots, zodat ze de linkeropening en de kei vrij laten. Ook hier een plat met `thin: true`.
 
 ### kei_gruis.png
 
@@ -110,12 +135,13 @@ Alles gemeten in de uitgeknipte platen. Hoogtes in Amir rekenen met 259 px. In d
 ## Nakijken
 
 `bron/proef_test97.js` zet de rots in Test 97 als `KOPJE`-soort (alleen in de browser, de HTML blijft onaangeroerd) met
-de twee richels als loopvlak, links naast het kopje en rechts een hut, en maakt:
+de twee richels als loopvlak en de achtergrond erachter, links naast het kopje en rechts een hut, en maakt:
 
 - `proef_open_links.jpg`, `proef_open_rechts.jpg`, `proef_open_boven.jpg`: Amir voor elke opening
 - `proef_richel_boven.jpg`, `proef_richel_rechts.jpg`: Amir op elke richel
 - `proef_trede_voorlangs.jpg`, `proef_trede_op.jpg`: Amir op de grond voor de trede langs, en erop geland (van boven
   laten vallen, dus de botsing zelf)
+- `proef_trede_links_laag.jpg`, `proef_trede_links_hoog.jpg`: de optie links, op elke trede geland
 - `proef_kei_dicht.jpg`, `proef_kei_weg.jpg`: de linkeropening dicht met de kei, en open met het gruis
 
 ```
@@ -124,7 +150,7 @@ node design/savanne/spawnrots/bron/proef_test97.js
 
 ## Inbouwen (voor Claude Code)
 
-De rots past op de manier van `KOPJE`: een soort `{ src: 'design/savanne/spawnrots/spawnrots.png', w: 1536, h: 777,
+Eerst `achtergrond.png` (zie boven), dan de rots. De rots past op de manier van `KOPJE`: een soort `{ src: 'design/savanne/spawnrots/spawnrots.png', w: 1536, h: 777,
 grond: 766, k: 0.969 }` als achtergrond, met de twee richels als loopvlak (zwevers met look `geen`) volgens de maten
 hierboven, zoals de proef doet. De trede net zo als soort `{ w: 363, h: 184, grond: 183, k: 0.969 }`, met als loopvlak
 een plat met `thin: true` (voorlangs lopen, erop springen). De kei is een los voorwerp dat moet kunnen rollen (draaien om zijn midden), en zolang hij

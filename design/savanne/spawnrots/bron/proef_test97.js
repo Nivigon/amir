@@ -21,17 +21,21 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   await p.evaluate(() => { const i = TEST_LEVELS.findIndex(d => d.name === 'Test 97: Stijlproef'); setLevel(i, TEST_LEVELS); beginPlay('medium'); });
   await p.waitForFunction(() => typeof running !== 'undefined' && running && !laadWacht, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
-  const X = -7200;                                    // midden van de rots in de wereld
+  const X = -6700;                                    // midden van de rots in de wereld
   await p.evaluate(([X, M]) => {
     const k = CHAR_H / M.amir;                        // wereld per px van de plaat
     KOPJE.soort.spawnrots = { src: 'design/savanne/spawnrots/spawnrots.png', w: M.w, h: M.h, grond: M.grond, k };
+    // de achtergrond (een grotere rotsformatie) eerst, dan de rots erop
+    const A = M.achtergrond;
+    KOPJE.soort.sp_achter = { src: 'design/savanne/spawnrots/achtergrond.png', w: A.w, h: A.h, grond: A.grond, k };
+    level.kopjes.push({ x: X + (A.dx + A.w / 2 - M.w / 2) * k, soort: 'sp_achter', richels: [] });
     level.kopjes.push({ x: X, soort: 'spawnrots', richels: [] });
     const wx = px => X + (px - M.w / 2) * k, hh = py => (M.grond - py) * k;
     window.__sp = { wx, hh, k };
     for (const r of [M.boven, M.rechts])
       level.zwevers = (level.zwevers || []).concat([{ l: wx(r.l), r: wx(r.r), h: hh(r.loop), onder: hh(r.loop) - 30, look: 'geen', kopje: true }]);
     // ruimte maken: het decor tussen het kopje en de hutten weg, een hut rechts van de rots
-    level.props = level.props.filter(q => !(q.x < -5500 && q.x > -8000));
+    level.props = level.props.filter(q => !(q.x < -4600 && q.x > -8000));
     level.loopPutten = [];
     const reg = (naam, src, h, sink) => { const im = new Image(); im.src = src; propImg[naam] = im;
       im.onload = () => { PROPS[naam] = { src, h, sink, placeOnly: true, lui: true, r: im.naturalWidth / im.naturalHeight, naam }; }; };
@@ -42,10 +46,16 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     // de trede is achtergrond: op de grond loop je er gewoon voorlangs, en de bovenkant draagt alleen van bovenaf, zoals een
     // kei (een plat in platsNear). Een zwever zou hier niet werken: met zijn onderkant zo laag duwt die Amir eronder in een buk.
     const tredePlat = { x: wx(M.trede.x), left: wx(M.trede.l), right: wx(M.trede.r), base: 0, topH: (M.trede.grond - M.trede.loop) * k, wPx: 0, hPx: 0, thin: true };   // thin: geen wand (blockByPlatforms), je loopt erdoor
+    // optie: links twee treden (gespiegeld), van de grond naar het plateau
+    const tredenL = [M.treden_links.hoog, M.treden_links.laag].map(t => {
+      level.kopjes.push({ x: wx(t.x), soort: 'sp_trede', s: t.s, f: true, richels: [] });
+      const half = (M.trede.w / 2 - 11) * t.s * k;
+      return { x: wx(t.x), left: wx(t.x) - half, right: wx(t.x) + half, base: 0, topH: (M.trede.grond - M.trede.loop) * t.s * k, wPx: 0, hPx: 0, thin: true };
+    });
     const platsOud = platsNear;
-    platsNear = function(){ const uit = platsOud.apply(this, arguments); uit.push(tredePlat); return uit; };
+    platsNear = function(){ const uit = platsOud.apply(this, arguments); uit.push(tredePlat); for (const t of tredenL) uit.push(t); return uit; };
     reg('sp_gruis', 'design/savanne/spawnrots/kei_gruis.png', M.gruis.h / M.amir, 0.12);
-    level.props.push({ x: -5850, kind: 'hut_rond', scale: 1, flip: false, far: false, y: 0 });
+    level.props.push({ x: -4950, kind: 'hut_rond', scale: 1, flip: false, far: false, y: 0 });
     level.camera = false; level.view = 0.5;
     for (const s of ['#hint', '#lives', '#hudrij', '#actiebalk', '#pausebtn', '#stijlproef', '#tipbox']) document.querySelectorAll(s).forEach(e => e.style.display = 'none');
   }, [X, M]);
@@ -74,6 +84,13 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   await p.waitForTimeout(1500);
   await p.screenshot({ path: path.join(HIER, 'proef_trede_op.jpg'), type: 'jpeg', quality: 90 });
   console.log('proef_trede_op.jpg, geland op', await p.evaluate(() => Math.round(ph)));
+  // optie links: op beide treden geland
+  for (const [t, naam] of [[M.treden_links.laag, 'links_laag'], [M.treden_links.hoog, 'links_hoog']]){
+    await p.evaluate(([px, M]) => { const S = window.__sp; world = S.wx(px); ph = S.hh(M.grond - 520); pvh = 0; onGround = false; facing = 1; }, [t.x, M]);
+    await p.waitForTimeout(2500);
+    await p.screenshot({ path: path.join(HIER, 'proef_trede_' + naam + '.jpg'), type: 'jpeg', quality: 90 });
+    console.log('proef_trede_' + naam + '.jpg, geland op', await p.evaluate(() => Math.round(ph)));
+  }
   await zet(M.kei.x + 330, null, true, false, 'kei_dicht', -1);
   await zet(M.kei.x + 330, null, false, true, 'kei_weg', -1);
   console.log([...fouten].join('\n') || 'geen fouten');
