@@ -15,13 +15,11 @@ Bron (deze map, aan elkaar geplakt uit schermtegels op schaal 1 met plak_tegels.
 - gruis_plat_2bc214a2.jpg: een eerdere, platte versie (Grok 2bc214a2); afgekeurd, ingame leest hij als een zwevende schijf.
 
 Uit (design/savanne/spawnrots/):
-- spawnrots.png, kei_rond.png: wit weg, warm gemaakt zoals de andere rotsen (rots_warm.py, met de dunnere buitenrand).
+- spawnrots.png, kei.png: wit weg, warm gemaakt zoals de andere rotsen (rots_warm.py, met de dunnere buitenrand).
 - trede.png: de lage rotstrede, looplijn op TREDE_LOOP Amir: met een sprong te halen. Daarna omgekleurd naar de steen van
   de rots (gemiddelde en spreiding per kleurkanaal), zodat hij dezelfde kleur heeft.
 - achtergrond.png: de rotsformatie die achter spawnrots.png komt, warm gemaakt; Grok tekende hem al iets lichter en zachter (verder weg). Teken
   hem eerst en de rots erop; waar hij staat ten opzichte van de rots staat in maten.json (achtergrond.dx, dy).
-- kei.png: de kei zoals hij voor de opening ligt, KEI_ZAK px in het zand (de onderkant eraf). Rolt hij weg, dan
-  kei_rond.png, de hele bal.
 - kei_gruis.png: zachter gekeyd (afstand tot wit), zodat de losse steentjes en het stof blijven.
 Alles op AMIR px per Amir-hoogte (259, de maat van de opdracht).
 Draaien vanuit de root van de repo: python3 design/savanne/spawnrots/bron/spawnrots_knip.py
@@ -111,37 +109,8 @@ def knip_gruis(naam, bron, breed):
 knip_massief('spawnrots', None, AMIR / BRON_AMIR)
 kei = Image.open(os.path.join(HIER, 'kei_b298f815.jpg')).convert('L')
 kh = np.where((np.array(kei) < 225).any(axis=1))[0]; kh = kh.max() - kh.min()
-knip_massief('kei_rond', 'kei_b298f815.jpg', KEI_HOOG * AMIR / kh)
-def kei_voet(k):
-    # geen strakke snijlijn onderaan: de onderste rand donkerder (contactschaduw, waar hij het zand in gaat) en een
-    # licht grillige snede; het zandheuveltje ervoor (kei_zand.png) dekt de snede af
-    a = np.asarray(k.convert('RGBA')).astype(np.float32)
-    h, w = a.shape[:2]
-    y = np.arange(h)[:, None]
-    donker = 1 - 0.30 * np.clip(1 - (h - y) / 45.0, 0, 1)
-    a[..., :3] *= donker[..., None]
-    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
-
-
-def kei_zand(breed=560, hoog=70):
-    # een zandheuveltje tegen de voet van de kei, uit het bovenvlak van de kleigrond van de savanne (grond.png), zodat
-    # het dezelfde korrel en kleur heeft als de grond van The Raid. Bol in het midden, plat naar de randen, zachte top.
-    g = np.asarray(Image.open(os.path.join(D, '../grond/grond.png')).convert('RGBA')).astype(np.float32)
-    bron = g[60:60 + hoog, 300:300 + breed].copy()
-    x = np.arange(breed) / (breed - 1) * 2 - 1
-    top = hoog * (1 - 0.92 * (1 - x ** 2) ** 0.7) + 4 * np.sin(np.arange(breed) / 11.0) + 3 * np.sin(np.arange(breed) / 4.3)
-    y = np.arange(hoog)[:, None]
-    alfa = np.clip((y - top[None, :]) / 6.0, 0, 1)
-    licht = 1.06 - 0.16 * np.clip((y - top[None, :]) / hoog, 0, 1)   # de kruin licht, naar onder iets donkerder
-    bron[..., :3] *= licht[..., None]
-    bron[..., 3] = 255 * alfa
-    return Image.fromarray(bron.clip(0, 255).astype(np.uint8))
-
-
-# de kei zoals hij voor de opening ligt: KEI_ZAK px in het zand gezakt, dus de onderkant afgesneden (plat op de grond)
-k = Image.open(os.path.join(D, 'kei_rond.png')).crop((0, 0, 414, 416 - KEI_ZAK))
-kei_voet(k).save(os.path.join(D, 'kei.png'))
-kei_zand().save(os.path.join(D, 'kei_zand.png'))
+knip_massief('kei', 'kei_b298f815.jpg', KEI_HOOG * AMIR / kh)
+# (de kei zakt in het spel KEI_ZAK px achter de grond weg: hij wordt achter de vloerlaag getekend, zie de README)
 tr = Image.open(os.path.join(HIER, 'trede_4934cdd6.jpg')).convert('L')
 rij = np.where((np.array(tr) < 225).any(axis=1))[0]
 loop_hoog = rij.max() - (200 + sum(TREDE_TOP) / 2)          # looplijn boven de onderkant, in px van de plaat
@@ -167,5 +136,5 @@ a = np.array(Image.open(uit)).astype(float); f, kl = ACHTER_WAAS
 a[..., :3] = a[..., :3] * (1 - f) + np.array(kl) * f
 Image.fromarray(a.clip(0, 255).astype('uint8')).save(uit)
 print('achtergrond: linksboven ten opzichte van spawnrots.png', round(ACHTER_S * bb[0] + ACHTER_T[0]), round(ACHTER_S * bb[1] + ACHTER_T[1]))
-for f in ['achtergrond.png', 'spawnrots.png', 'kei.png', 'kei_rond.png', 'kei_zand.png', 'kei_gruis.png', 'trede.png']:
+for f in ['achtergrond.png', 'spawnrots.png', 'kei.png', 'kei_gruis.png', 'trede.png']:
     print(f, Image.open(os.path.join(D, f)).size)

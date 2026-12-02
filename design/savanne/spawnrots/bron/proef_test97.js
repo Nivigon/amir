@@ -39,7 +39,6 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     level.loopPutten = [];
     const reg = (naam, src, h, sink) => { const im = new Image(); im.src = src; propImg[naam] = im;
       im.onload = () => { PROPS[naam] = { src, h, sink, placeOnly: true, lui: true, r: im.naturalWidth / im.naturalHeight, naam }; }; };
-    reg('sp_kei', 'design/savanne/spawnrots/kei.png', M.kei.h / M.amir, 0.07);
     // de trede net als de rots als KOPJE-soort (midden op x, voor de rots getekend)
     KOPJE.soort.sp_trede = { src: 'design/savanne/spawnrots/trede.png', w: M.trede.w, h: M.trede.h, grond: M.trede.grond, k };
     level.kopjes.push({ x: wx(M.trede.x), soort: 'sp_trede', richels: [] });
@@ -54,8 +53,21 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     });
     const platsOud = platsNear;
     platsNear = function(){ const uit = platsOud.apply(this, arguments); uit.push(tredePlat); for (const t of tredenL) uit.push(t); return uit; };
-    reg('sp_zand', 'design/savanne/spawnrots/kei_zand.png', 70 / M.amir, 0.45);
-    reg('sp_gruis', 'design/savanne/spawnrots/kei_gruis.png', M.gruis.h / M.amir, 0.12);
+    KOPJE.soort.sp_kei = { src: 'design/savanne/spawnrots/kei.png', w: 414, h: M.kei.h, grond: M.kei.h - M.kei.zak, k };
+    KOPJE.soort.sp_gruis = { src: 'design/savanne/spawnrots/kei_gruis.png', w: 259, h: M.gruis.h, grond: Math.round(M.gruis.h * 0.88), k };
+    // achter de vloerlaag: de rots, de achtergrond, de treden, de kei en het gruis tekenen voor de grond (in sceneGrond), zodat
+    // de rand van de grond over hun voet valt en de kei echt in de grond zit. De richels (zwevers) blijven waar ze zijn.
+    const ACHTER = new Set(['sp_achter', 'spawnrots', 'sp_trede', 'sp_kei', 'sp_gruis']);
+    const kopOud = kopjesTeken, grondOud = sceneGrond;
+    let laatst = null;
+    kopjesTeken = function(g, sc, cx){ laatst = [sc, cx, g, ctx.getTransform()]; const L = level.kopjes;
+      level.kopjes = L.filter(q => !ACHTER.has(q.soort)); try { kopOud(g, sc, cx); } finally { level.kopjes = L; } };
+    sceneGrond = function(g){
+      if (laatst){ const L = level.kopjes; level.kopjes = L.filter(q => ACHTER.has(q.soort));
+        ctx.save(); ctx.setTransform(laatst[3]);   // de transform van de terrassen (de zoom), niet die van de achtergrond
+        try { kopOud(laatst[2], laatst[0], laatst[1]); } finally { level.kopjes = L; ctx.restore(); } }
+      return grondOud.apply(this, arguments);
+    };
     level.props.push({ x: -4950, kind: 'hut_rond', scale: 1, flip: false, far: false, y: 0 });
     level.camera = false; level.view = 0.5;
     level.savGrond = true; sgBodem();   // The Raid ligt op de kleigrond van de savanne
@@ -66,10 +78,9 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   const zet = async (px, py, kei, gruis, naam, f) => {
     await p.evaluate(([px, py, kei, gruis, f, M]) => {
       const S = window.__sp;
-      level.props = level.props.filter(q => q.kind !== 'sp_kei' && q.kind !== 'sp_zand' && q.kind !== 'sp_gruis');
-      if (kei) level.props.push({ x: S.wx(M.kei.x), kind: 'sp_kei', scale: 1, flip: false, far: false, y: 0 },
-                                { x: S.wx(M.kei.x), kind: 'sp_zand', scale: 1, flip: false, far: false, y: 0 });
-      if (gruis) level.props.push({ x: S.wx(M.kei.x), kind: 'sp_gruis', scale: 1, flip: false, far: false, y: 0 });
+      level.kopjes = level.kopjes.filter(q => q.soort !== 'sp_kei' && q.soort !== 'sp_gruis');
+      if (kei) level.kopjes.push({ x: S.wx(M.kei.x), soort: 'sp_kei', richels: [] });
+      if (gruis) level.kopjes.push({ x: S.wx(M.kei.x), soort: 'sp_gruis', richels: [] });
       world = S.wx(px); ph = py == null ? 0 : S.hh(py); pvh = 0; onGround = true; facing = f; fell = false;
     }, [px, py, kei, gruis, f, M]);
     await p.waitForTimeout(2500);   // de camera loopt na een verplaatsing even achter: wacht tot hij stilstaat

@@ -15,9 +15,7 @@ textuurgrootte niet op (zie `bron/proef_*.jpg`).
 | --- | --- | --- |
 | `spawnrots.png` | 1536 x 777 | de rots met alle drie de openingen open (de kei zit er niet in) |
 | `achtergrond.png` | 1536 x 1144 | een rotsmassa achter en boven de rots, zodat hij deel lijkt van een grotere kopje |
-| `kei.png` | 414 x 321 | de losse kei voor links zoals hij voor de opening ligt: in het zand gezakt, de onderkant plat |
-| `kei_zand.png` | 560 x 70 | een zandheuveltje tegen de voet van de kei, uit de kleigrond van de savanne |
-| `kei_rond.png` | 414 x 416 | dezelfde kei als hele bal, 1,6 Amir, voor als hij wegrolt |
+| `kei.png` | 414 x 416 | de losse kei voor links, rond, 1,6 Amir |
 | `trede.png` | 363 x 184 | een losse lage steen met een plat bovenvlak, in de kleur van de rots, looplijn op 0,65 Amir |
 | `kei_gruis.png` | 259 x 107 | een hoopje brokken met wat stof, voor waar de kei lag, 1 Amir breed |
 | `bron/` | | de Grok-originelen, het knipscript, de maten en de stijlproef |
@@ -84,19 +82,13 @@ Alles gemeten in de uitgeknipte platen. Hoogtes in Amir rekenen met 259 px. In d
   zijn rots precies onder `spawnrots.png` valt (ingemeten op de twee openingen onderin en de grondlijn).
 - Alleen decor: geen loopvlak, geen botsing. De treden staan ervoor.
 
-### kei.png en kei_rond.png
+### kei.png
 
-- Midden op **x 300** van de rots (het midden van de linkeropening).
-- Een bal op de grond oogt raar en sluit een rechthoekig gat aan de onderkant niet af. Daarom ligt hij **95 px diep in
-  het zand**: `kei.png` is de bal met de onderste 95 px eraf, en staat met zijn onderkant op de looplijn (y 766 van de
-  rots), bovenkant op y 445. Zo is de onderkant plat, dekt hij de hele opening (top 476) en steekt hij er rondom buiten.
-- Over de snede ligt **`kei_zand.png`**: een heuveltje zand uit het bovenvlak van de kleigrond (`design/savanne/grond/grond.png`),
-  dus dezelfde korrel en kleur als de grond van The Raid. Teken het na de kei, midden op x 300, met **45% van zijn
-  hoogte onder de looplijn** (de kruin 0,15 Amir erboven). De onderste rand van de kei is al iets donkerder, als
-  contactschaduw. Ligt het level op een andere grond, maak het heuveltje dan uit die grond (`kei_zand()` in het knipscript).
-- Rolt hij weg, wissel dan naar `kei_rond.png` (de hele bal, 414 hoog): op de plek ligt die met zijn midden op y 654,
-  onderkant 95 px onder de looplijn, dus wat onder de grond zit tekent de grond eroverheen of knip je af. Zodra hij
-  rolt komt hij omhoog tot zijn onderkant op de looplijn staat.
+- Rond, midden op **x 300** van de rots (het midden van de linkeropening).
+- Hij ligt **95 px diep**: onderkant op y 861 van de rots (95 onder de looplijn), midden op y 654, bovenkant y 445. Zo
+  dekt hij de hele opening (bovenkant 476) en steekt hij er rondom buiten.
+- Hij wordt **achter de vloerlaag** getekend (zie Inbouwen), zodat de grond over zijn onderkant valt: dan zit hij in de
+  grond in plaats van als een bal erop. Rolt hij weg, dan komt hij omhoog tot zijn onderkant op de looplijn staat.
 
 ### trede.png
 
@@ -161,6 +153,11 @@ node design/savanne/spawnrots/bron/proef_test97.js
 ```
 
 ## Inbouwen (voor Claude Code)
+
+**Achter de vloerlaag.** De achtergrond, de rots, de treden, de kei en het gruis tekenen voor de grond (vlak voor
+`sceneGrond`, met de transform van de terrassen), niet erna zoals een gewoon `KOPJE`. Dan valt de rand van de grond over
+hun voet en staan ze in de grond in plaats van met een rechte snijlijn erop. De loopvlakken (richels en treden) en de
+botsing veranderen daar niet door. De proef doet dit met een omweg om `kopjesTeken` en `sceneGrond`.
 
 Eerst `achtergrond.png` (zie boven), dan de rots. De rots past op de manier van `KOPJE`: een soort `{ src: 'design/savanne/spawnrots/spawnrots.png', w: 1536, h: 777,
 grond: 766, k: 0.969 }` als achtergrond, met de twee richels als loopvlak (zwevers met look `geen`) volgens de maten
