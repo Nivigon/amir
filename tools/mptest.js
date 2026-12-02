@@ -523,6 +523,35 @@ async function buitProef(R){
   meld(await tot(H.page, () => pvp.coop.fase === 'winkel', null, 4000), 'nu gaat het team wel naar de winkel');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
+// --kovuraak: de speciale treffer van Kovu in Co-op. De gast heeft Kovu wakker en trekt zelf uit zijn knikkerzak: hij ziet de
+// flits meteen, de host rekent met de treffer van de gast (niet met zijn eigen Kovu) en toont de flits zachter (ander).
+// Dan de host: zijn speciale treffer verschijnt ook bij de gast.
+// node tools/mptest.js --kovuraak --spelers 2 --stokken host,gast
+async function kovuRaakProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; mpKoop().kovu = true; kovuUitlegGezien = true; kovuTel = () => 5; });
+  await H.page.evaluate(() => { const C = pvp.coop; C.rij = []; C.fase = 'golf'; for (const q of MPC_LIJSTEN) mpcZet(q, []); mpcSpawn({ k: 'bandiet' }); });
+  meld(await tot(G.page, () => bandieten.some(b => b.mpId != null), null, 10000), 'de gast ziet de bandiet');
+  meld(await tot(G.page, () => kovuWakker, null, 3000) && await tot(H.page, () => kovuWakker, null, 3000), 'Kovu wakker bij allebei');
+  const slag = () => Object.keys(STOK.actief).find(k => k !== 'laag' && k !== 'draaislag' && STOK.actief[k].length);
+  // de gast: zijn eigen zak zegt raak, die van de host zegt raak ook, maar die mag de host niet gebruiken voor de gast
+  await H.page.evaluate(() => { kovuZak = [true, true, true, true]; kovuFlitsen.length = 0; window._hp0 = bandieten[0].hp; });
+  await G.page.evaluate(s => { kovuZak = [true]; kovuFlitsen.length = 0; atkStok = s; atkFrame = STOK.actief[s][0]; const b = bandieten.find(q => q.mpId != null); hitBandiet(b); atkStok = null; atkFrame = -1; }, await G.page.evaluate(slag));
+  meld(await G.page.evaluate(() => kovuFlitsen.length === 1 && !kovuFlitsen[0].ander), 'de gast ziet zijn speciale treffer meteen');
+  meld(await tot(H.page, () => kovuFlitsen.length === 1 && kovuFlitsen[0].ander, null, 3000), 'de host ziet hem ook, als die van een teamgenoot');
+  meld(await H.page.evaluate(() => kovuZak.length === 4), 'de host trok niet uit zijn eigen zak voor de gast');
+  await new Promise(r => setTimeout(r, 600));
+  // een gewone treffer van de gast: de host geeft geen flits, ook al is zijn eigen Kovu wakker
+  await H.page.evaluate(() => { kovuFlitsen.length = 0; });
+  await G.page.evaluate(s => { kovuZak = [false]; kovuFlitsen.length = 0; atkStok = s; atkFrame = STOK.actief[s][0]; const b = bandieten.find(q => q.mpId != null); if (b) b.mpGemeld = 0; hitBandiet(b); atkStok = null; atkFrame = -1; }, await G.page.evaluate(slag));
+  await new Promise(r => setTimeout(r, 800));
+  meld(await H.page.evaluate(() => kovuFlitsen.length === 0 && kovuZak.length === 4), 'een gewone treffer van de gast: geen flits bij de host');
+  // de host: zijn speciale treffer verschijnt bij de gast
+  await G.page.evaluate(() => { kovuFlitsen.length = 0; });
+  await H.page.evaluate(s => { kovuZak = [true]; atkStok = s; atkFrame = STOK.actief[s][0]; const b = bandieten.find(q => q.mpId != null); if (b){ b.hp = 9; b.inv = 0; hitBandiet(b); } atkStok = null; atkFrame = -1; }, await H.page.evaluate(slag));
+  meld(await tot(G.page, () => kovuFlitsen.length === 1 && kovuFlitsen[0].ander, null, 3000), 'de gast ziet de speciale treffer van de host');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
 // --kovuduka: Duka en Kovu in Co-op. Beiden met de stokken en de bijl, in de winkel. De gast geeft Duka de bijl (E bij de
 // toonbank): de host speelt de reeks voor iedereen, de gast ziet dezelfde Duka (dk), de bijl is weg, de host ziet de naam
 // van de gast, Kovu vliegt bij allebei naar de gast en de gast krijgt hem als hij landt. Dan de host; een derde keer: Ready
@@ -1539,7 +1568,7 @@ async function elk(H, G){
       meld(!mis.length, r.wie + ': alle bordjes te klikken op ' + await r.page.evaluate(() => innerWidth + 'x' + innerHeight) + (mis.length ? ' (' + mis.slice(0, 4).join('; ') + ')' : ''));
     }
   }
-  if (stokken.length && !args.includes('--neer') && !args.includes('--baaskist') && !args.includes('--kovuduka')){   // --neer en --baaskist: niet de hele stokkenproef
+  if (stokken.length && !args.includes('--neer') && !args.includes('--baaskist') && !args.includes('--kovuduka') && !args.includes('--kovuraak')){   // --neer en --baaskist: niet de hele stokkenproef
     await wacht(1500);
     for (const r of ramen){
       const st = await r.page.evaluate(() => ({ aan: stokAan(), spear, rug: RUG_MAX,
@@ -1765,6 +1794,7 @@ async function elk(H, G){
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--neer')){ await neerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--kovuraak')){ await kovuRaakProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--baaskist')){ await buitProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ontwapen')){ await ontwProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
