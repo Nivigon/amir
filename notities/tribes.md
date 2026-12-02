@@ -59,7 +59,7 @@ Het vierde talent van beide trees. Het houten plaatje is `4_true_flight.png` en 
 
 - **True Flight** (`true_flight`, `critKans`, `zak`): een rol-worp met `jav.crit` (gezet in `rolWorpLos` door
   `rolWorpCrit`). Perfect is altijd een crit; een gewone trekt een knikker uit `critZak` (de marble bag: `zak` knikkers,
-  `critKans` deel crit, geschud, zonder terugleggen, `critZakVul`/`critZakTrek`), per level een verse zak (`restart`).
+  `critKans` deel crit, geschud, zonder terugleggen, `critZakVul`/`critZakTrek`), de zak loopt door over de levels van een run (`zakkenRunReset`).
   Raakt de speer, dan zet `javHitEnemy` `critNu`, en de `hitX` van de vijand haalt met `critPak()` een treffer extra af
   in dezelfde aanroep (een tweede aanroep stuit op zijn `inv`): `enemyTakeHit` (slangen, schorpioen), `hitHyena`,
   `hitBandiet`, `hitKruisboog`, `hitKooiman`, `hitZweepman` (die slaat de arm eraf niet over) en

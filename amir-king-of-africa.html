@@ -10112,7 +10112,7 @@ const TEMPEL = {
   // het dak: een dek van palen met een zichtbaar bovenvlak, zoals de galerij. In px van het plateau: van l tot r, de
   // looplijn midden in het bovenvlak (loop) en de onderkant van de balk (onder); je loopt eronderdoor
   dak: { l: 423, r: 1298, loop: -469, onder: -411 },   // het bovenvlak 52 px diep, net als de galerij
-  kalebas: { knikkers: 3, raak: 1,                  // per ronde: 1 op 3 een kalebas op het altaar
+  kalebas: { knikkers: 6, raak: 2,                  // per ronde: 2 op 6 (1 op 3, maar losser) een kalebas op het altaar
              zweef: 0.12, bob: 0.6 }                 // hij zweeft een stukje (in Amir) boven het altaar en deint heel licht
 };
 let tempelImgs = null, tempelSc = 0, tempelZak = [];
@@ -24813,7 +24813,7 @@ function kovuLaad(){
   if (kovuSnd) return;
   kovuSnd = { wakker: banStemmen('sounds/bijl_grond.mp3', 2), raak: banStemmen('sounds/kovu/raak.mp3', 3) };   // de speciale treffer: de bijlklap met de groene glinstering van Kovu erover (sounds/kovu/README.md)
 }
-function kovuReset(){ kovuN = 0; kovuWakker = false; kovuNaT = 0; kovuGloedK = 0; kovuOntwaakT = 0; kovuZak = null; kovuFlitsen.length = 0; }
+function kovuReset(){ kovuN = 0; kovuWakker = false; kovuNaT = 0; kovuGloedK = 0; kovuOntwaakT = 0; kovuFlitsen.length = 0; }   // kovuZak loopt door over de levels (zakkenRunReset)
 function kovuA(){ return CHAR_H * nowScale(); }
 function kovuLevend(v){ return v && !v.dead && !(v.hp <= 0) && !/^(dying|dood|dead|gone|weg)$/.test(v.state || ''); }
 // hoeveel vijanden er nu om hem heen staan (op zijn hoogte, binnen KOVU.bereik Amir)
@@ -41696,12 +41696,12 @@ function kivBesluit(ep){
   const C = pvp.coop, R = pvp.regels.coop, keus = R.kivuli == null ? 4 : R.kivuli;
   if (!keus || (C.ep && !ep)) return null;
   // hoe vaak (kivVaak): 0 een op de drie winkelbezoeken uit een knikkerzak (een verse zak per potje, in C),
-  // 1 bij elk bezoek, 2 alleen het eerste bezoek (zoals vroeger)
+  // 1 bij elk bezoek, 2 alleen het eerste bezoek (zoals vroeger); de zak is 2 op 6
   const vaak = ep ? 1 : R.kivVaak || 0;
   if (vaak === 2){ if (C.kivGeweest) return null; C.kivGeweest = true; }
   else if (vaak === 0){
     if (!C.kivZak || !C.kivZak.length){
-      const z = C.kivZak = [true, false, false];
+      const z = C.kivZak = [true, true, false, false, false, false];   // 2 op 6: gemiddeld 1 op 3, niet in een vast ritme
       for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
     }
     if (!C.kivZak.pop()) return null;
@@ -41825,7 +41825,7 @@ function kivStap(dt, b){
     }
     if (!kiv.praat && kiv.v !== 2){                   // nog niemand: af en toe psst
       kiv.psstT -= dt;
-      if (kiv.psstT <= 0){ kiv.psstT = KIV.psst; kivZet('psst'); kivZeg(KIV_ZEG.psst[0], 3); kivLach('psst', 1, 3); }
+      if (kiv.psstT <= 0){ kiv.psstT = KIV.psst; kivZet('psst'); kivZeg(KIV_ZEG.psst[0], 3); kivLach('psst', 2, 6); }
     } else if (!kiv.praat){
       kiv.psstT -= dt; if (kiv.psstT <= 0){ kiv.psstT = KIV.psst; kivZeg(KIV_ZEG.psst[0], 3); }
     }
@@ -41834,7 +41834,7 @@ function kivStap(dt, b){
   if (f === 'sluit'){                                 // de klok is om: eerst de jas dicht
     if (kiv.anim === 'jasOpen' || kiv.anim === 'jasHold'){ kivZet('jasDicht'); return; }
     if (kiv.anim === 'jasDicht' && !kivKlaar()) return;
-    kiv.fase = 'draai'; kiv.flip = false; kivZet('draai'); kivZeg(kivR(KIV_ZEG.vertrek), 3); kivLach('weg', 1, 2);
+    kiv.fase = 'draai'; kiv.flip = false; kivZet('draai'); kivZeg(kivR(KIV_ZEG.vertrek), 3); kivLach('weg', 2, 4);
     return;
   }
   if (f === 'draai' || f === 'weglopen'){
@@ -41878,7 +41878,7 @@ function kivWegUit(k, ikZelf){
   const i = kiv.voorraad.indexOf(k); if (i < 0) return;
   kiv.voorraad.splice(i, 1); kiv.gekocht = true;
   if (kiv.slots){ const j = kiv.slots.indexOf(k); if (j >= 0){ kiv.slots[j] = null; if (kiv.sel === j) kiv.sel = -1; } }   // de haak is leeg
-  if (!ikZelf) kivZeg(KIV_ZEG.weg[0], 2.6); else kivLach('koop', 1, 3);
+  if (!ikZelf) kivZeg(KIV_ZEG.weg[0], 2.6); else kivLach('koop', 2, 6);
   if (!kiv.voorraad.length){ mpcZeg('leeg'); kivZeg(KIV_ZEG.leeg[0], 3); if (kiv.klok != null && kiv.klok > 3) kiv.klok = 3; }
   if (winkelUIAan && kiv.mijnUI){ wkk.i = 0; wkk.upg = null; mpcWinkelToon(); }
 }
@@ -44117,8 +44117,8 @@ function drawKisten(groundY, scale, cx){
 const BUIT = {
   goud: 30,                     // het goud voor het gevecht
   kalebas: [1, 1, 2],           // zoveel kalebassen: de knikkers in de zak
-  bijl: [1, 3],                 // Veteran's Axe: zoveel raak van zoveel
-  brief: [1, 3],                // het briefje: zoveel raak van zoveel
+  bijl: [2, 10],                // Veteran's Axe: zoveel raak van zoveel (gemiddeld 1 op 5)
+  brief: [2, 4],                // het briefje: zoveel raak van zoveel (gemiddeld 1 op 2); welk briefje komt uit een eigen zak, dus je ziet ze eerst allemaal
   wacht: 1.4,                   // zoveel s na zijn dood komt de kist tevoorschijn
   bijlTekst: { sfeer: 'Old, worn, slightly glowing.', nee: 'Not for you.', stok: 'Bring to Duka. He might know more.' },   // het vak van de bijl
   leegWeg: 2.5, vaag: 0.8,      // leeg: zoveel s blijft hij open staan, dan vervaagt hij in zoveel s
@@ -44128,10 +44128,9 @@ const BUIT = {
     'Rare, but not unique. Some carry. Lethal...' ],
   bijlIcoon: 'items/buit/veteran_axe_icoon.png', briefSrc: 'items/buit/briefje.png'
 };
-var buitBezit = {}, buitZakken = {}, buitZakVan = null, buitUI = null;   // var: islotReset kan eerder lopen; buitUI: de kist van het open buitvenster
-// een knikkerzak per soort, vers per level
+var buitBezit = {}, buitZakken = {}, buitUI = null;   // var: islotReset kan eerder lopen; buitUI: de kist van het open buitvenster
+// een knikkerzak per soort, per run (zakkenRunReset), zodat ook een zak die een level niet leegraakt eerlijk blijft
 function buitTrek(naam, knikkers){
-  if (buitZakVan !== level){ buitZakken = {}; buitZakVan = level; }
   let z = buitZakken[naam];
   if (!z || !z.length){
     z = buitZakken[naam] = knikkers.slice();
@@ -48624,10 +48623,9 @@ function restart(){
   if (levelLaadLater && !sandbox){ levelLaadLater = false; laadLevel(level); }   // licht klaargezet (setLevel): nu alsnog laden
   laadPoort();                                      // pas verder als alles binnen is (zie laadpoort)
   won = false; document.getElementById('win').classList.remove('on');
-  critZak = []; critNu = false;                   // True Flight: een verse knikkerzak per level
-  speerKansReset();                               // de knikkerzakken van de speersoorten (SPEER_KANS): ook vers
+  critNu = false;                                 // True Flight: de knikkerzak loopt door over de levels (zakkenRunReset)
   kopReset();                                     // de slangenkop (KOP): een verse knikkerzak, geen koppen meer
-  ardhiZakken = {}; ardhiHeelNu = null; for (const k in ardhiHeelAnder) delete ardhiHeelAnder[k];          // de Ardhi-wapens: verse knikkerzakken, geen druppel meer
+  ardhiHeelNu = null; for (const k in ardhiHeelAnder) delete ardhiHeelAnder[k];          // de Ardhi-wapens: geen druppel meer (de zakken lopen door, zakkenRunReset)
   for (const o of ardhiWortels) delete o.wortel; ardhiWortels.length = 0;
   lives = levensStart(); invuln = 0; invulnStil = 0; hurt = 0; knock = 0; dazed = null; shake = 0; hitstop = 0; dubbelTraagT = 0; kooiVries = 0; kooiVriesS = null; exeVries = null; bruVries = null; stadTrapFade = null; stadLuifelVx = 0; exeZoomNu = 1; exeSnijStop(); dead = false;
   onstPlek = null;                                  // Immortal: de laatste vaste grond van dit potje
@@ -58533,7 +58531,7 @@ function reiStemRaak(s, soort){
 // (02-12) De echo was op 0,18 onder de klap niet te horen: nu 0,45 en 1 op 3. Ook dat bleef te zacht (de bestanden
 // zelf lagen 6 dB onder de klap): de bestanden opgehaald (de oude in sounds/bron/rei_echo/), op volle sterkte, en de
 // echo komt `echoNa` s na de klap op, zodat de klap hem niet wegdrukt.
-const REI_RAAK = { kreet: [1, 3], echo: [1, 3], echoVol: 1, echoNa: 0.3, echoRust: 1.2 };
+const REI_RAAK = { kreet: [2, 6], echo: [2, 6], echoVol: 1, echoNa: 0.3, echoRust: 1.2 };
 function reiZak(n, uit){ return () => Array.from({ length: uit }, (_, i) => i < n); }
 function reiRaakAmir(s){
   reiZeg('raak');
@@ -63876,8 +63874,8 @@ function slangDoodTeken(s, img, sx, sy, sS, sw, gy){
 // omgekleurd met tools/slang_kop.py. De zand-, zwarte en knockslang; de fosforslang niet. Niet in PvP en Co-op.
 const KOP = {
   aan: true,
-  kans: [1, 6],                  // knikkerzak: zoveel raak op zoveel knikkers, per slang die slag 2 doodt
-  door: [1, 3],                  // de grote versie: zoveel op zoveel door de camera, de rest rakelings langs
+  kans: [2, 12],                 // knikkerzak: zoveel raak op zoveel knikkers, per slang die slag 2 doodt (gemiddeld 1 op 6)
+  door: [2, 6],                  // de grote versie: zoveel op zoveel door de camera, de rest rakelings langs
   rust: 600, laag: 140,          // rustig: geen levende vijand binnen zoveel wereld-px, met minder dan laag px hoogteverschil
   gat: 30,                       // straal van het gat in het doodframe, in canvas-px van de slang
   maat: 0.27,                    // de kop (Grok-blad) ten opzichte van de slang: zo is kop_zij zo groot als zijn kop
@@ -70653,7 +70651,14 @@ function zwaaiVak(box, soort){
   const a = abilityVan('low_sweep');
   return a && a.raakt && a.raakt[soort] === false ? null : box;
 }
+// De knikkerzakken van wat de speler zelf meebrengt (True Flight, de speersoorten, Ardhi, Kovu) en de buit van Reinier lopen
+// door over de levels van een run, een Co-op-potje of een episode: een zak die een level niet leegraakt (Ardhi 1 op 22) blijft
+// zo eerlijk. Pas een nieuwe run, een nieuw potje of de sandbox begint met verse zakken (regel 16).
+function zakkenRunReset(){
+  critZak = []; speerKansReset(); ardhiZakken = {}; kovuZak = null; buitZakken = {};
+}
 function runReset(){
+  zakkenRunReset();
   RUN.tribeId = null; RUN.abilities = []; RUN.gehaald = 0; RUN.punten = 0; RUN.woede = 0; RUN.munt = false;
   RUN.alg = []; RUN.algPunten = 0; RUN.algGehaald = []; RUN.vrij = 0;
   tbKijk = null; tbAlg = false;
@@ -76737,6 +76742,7 @@ if (window.ResizeObserver){
 const sandboxEl = document.getElementById('sandbox');
 let sbFromRight = true, savedLevel = null;
 function startSandbox(arena, gates){
+  zakkenRunReset();                                     // verse knikkerzakken
   skinZet(null);                                        // de sandbox in het gewone tenue (SKIN)
   sbArena = arena === true;                             // Arena modus: golven vijanden, met levens
   straalLijst = []; straalWis();                            // geen zonnestralen uit een vorig potje (de knop Zonnestraal zet er een)
@@ -82821,13 +82827,13 @@ const MPC = {
   punten: { slang: 10, scorp: 10, goudaap: 10, hyena: 10, bandiet: 15, chaser: 20, zweepman: 15, kooiman: 20, kruisboog: 20, schildman: 25, reinier: 150 },
   moeilijk: 5,              // de moeilijke versie: zoveel punten extra
   reeks: 10, reeksT: 3,     // een multikill: zoveel punten extra per kill in de reeks, kills binnen zoveel seconden
-  knikkers: 10, goud: 3,    // de knikkerzak van de tonnen, en zoveel goud voor wie een ton met goud breekt
+  knikkers: 20, goud: 3,    // de knikkerzak van de tonnen (20 knikkers, het deel kalebas uit de lobby), en zoveel goud voor wie een ton met goud breekt
   elite: { hp: 5 },         // de elite-garde in Co-op: vijf levens en altijd een dolk die hij eerst werpt
   // de economie (stuk 3): het goud van een kill gedeeld, ieder zoveel; per overleefde ronde ieder rondeGoud; geef: Give 5 gold
   killGoud: { dier: 1, mens: 2, zwaar: 3, reinier: 15 }, rondeGoud: 5, geef: 5,
   // Reinier als optie in Survival: in ronde `vanaf` komt hij altijd, daarna trekt de knikkerzak of hij in een ronde komt
-  // (zoveel knikkers, zoveel raak; regel 16: 1 op 3). Hij telt als `telt` gewone spawns, hooguit een per ronde
-  reinier: { vanaf: 6, telt: 5, knikkers: 3, raak: 1 },
+  // (zoveel knikkers, zoveel raak; regel 16: 2 op 6, gemiddeld 1 op 3 maar niet in een vast ritme). Hij telt als `telt` gewone spawns, hooguit een per ronde
+  reinier: { vanaf: 6, telt: 5, knikkers: 6, raak: 2 },
   rond: { dx: 0, y: 290, r: 330, ry: 150 }   // ry: de halve hoogte (plat, zoals FC.breed). Full Circle rondom (alleen hier te koop): een cirkel om Amir heen, net als FC.breed in canvas-px van de combo
 };
 // de winkelkamer van Co-op: de strook (r tot l) en de toonbank; de spelers komen binnen bij de deurkant
@@ -84466,6 +84472,7 @@ function mpCoopStart(epI){
   Object.assign(pvp, { sc: [0, 0, 0], ronde: 1, zendT: 0, anders: {}, sn: 0, wn: 0, jn: 0, laatsteAtk: -1, laatsteSw: -1,
                        laatsteJav: null, mijn: null, jVorig: null, rematch: [false, false, false], levens: 3, banner: '', bannerT: 0 });
   winkelUIDicht();
+  if (!(oud && oud.ep && oud.ep.door)) zakkenRunReset();   // een nieuw potje: verse knikkerzakken; het volgende level van een episode niet
   pvp.coop = mpCoopNieuw();
   if (ep) mpEpNieuw(pvp.coop, oud, epI);
   else {                                            // Survival: het startgoud uit de lobby, en eventueel eerst naar de winkel
