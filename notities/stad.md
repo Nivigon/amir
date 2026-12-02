@@ -438,6 +438,27 @@ Dag). In de Maker staan onder **Uitzicht** ook Stad, namiddag, Stad, avond, Stad
 Nog niet: het stadsvolk, de kramen en de gordijnen hebben een vaste daglichttint (alleen de lichtlaag gaat erover), het
 raamlicht op Amir binnen blijft warm, en de maan als lichtbron op personages volgt de zonregel van `PLICHT`.
 
+### De vleermuizen (`VLM`)
+
+Overdag en 's avonds trekken boven Ishmul witte reigers over (`stadReigers`). Bij nacht slapen die: vanaf `VLM.nacht`
+(0,6, dus Clear night met 0,8 en de gewone nacht met 1; de avond met 0,45 niet) zijn er vleermuizen. Alleen in een level met
+`stad.lucht.vogels: 'wit'` (Ishmul, Test 97), en alleen sfeer: niemand botst ermee, en in Co-op ziet ieder zijn eigen.
+
+- **Ver** (`stadVleermuizenVer`, in plaats van `stadReigers`): een paar kleintjes boven de verste rij huizen, elk met een
+  eigen fladderende baan (twee golven en een snelle schok), op de klok van de lucht zoals de reigers. Maat en dichtheid in `VLM.ver`.
+- **Dicht** (`vlmDichtTeken`, in `loop` na `tekenVogels`): om de 6 tot 15 s schiet er een vlak boven Amir over de straat
+  (1,2 tot 1,85 Amir hoog, een spanwijdte van 0,26 Amir), grillig: om de 0,16 tot 0,38 s een nieuw doel op en neer, en hij
+  helt mee. Uit een knikkerzak (2 op 6, `vlmKnikker`) vliegt hij niet door maar draait hij voorbij het midden om
+  (`draai`, op het lusbeeld waar de clip op aansluit) en vliegt hij van je weg de lucht in, kleiner wordend (`weg`: remt,
+  stijgt, krimpt en vervaagt). Hij loopt op de tijd van het spel, dus hij staat stil in de pauze en achter het laadscherm.
+- **Frames**: `design/stad/vleermuis/`, uit twee Grok-clips in `bron/` (`tools/vleermuis_knip.py`): `fladder_00..23` (de
+  lus, van onderen, kop naar links), `draai_00..47` (wegdraaien) en `rug_00..23` (de lus van achteren). Een slag is 24 frames;
+  `VLM.slag` (3) zegt hoeveel slagen per seconde. `vleermuis.json` heeft het kader, het lijfje (`px`, `py`), de spanwijdte van
+  het startbeeld en de aansluitbeelden. Ze laden pas bij de eerste nacht (`vlmLaad`), niet in `KLEIN_FAM` (zoals de gordijnen).
+- In de sandbox onder Beeld, **Bat**: off (alleen bij nacht in Ishmul), bag (overal, met de zak) en fly away (altijd wegvliegen).
+
+Nog niet: geluid. Een zacht fladdergeluid alleen bij de dichte vleermuis (niet de verre) komt nog, via ElevenLabs.
+
 ## De stadstrap
 
 `STAD_TRAP`, `stadTrapMaat`, `stadTrapBij`, `stadTrapE`, `stadTrapStap`, `stadTrapAchter`, `stadTrapVoor`, `stadInGevecht`,
