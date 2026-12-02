@@ -903,7 +903,9 @@ lucht. Hij hangt even in de opzwaai, valt dan snel en slaat bij de landing beide
 hem staat krijgt een halve treffer extra en vliegt verder weg; dan rolt een golf door de vloer naar voren, de kant op waar hij
 kijkt (achter hem raakt hij niets, anders dan de lage zwaai), met een bult in de grond, een muur van stof en opspringende
 steentjes. Wie de golf raakt wordt teruggeduwd en wankelt even, zodat jij weer in beweging kunt komen; slangen en schorpioenen
-wippen omhoog. Een trede of terras houdt de golf tegen. Hij werkt pas vanaf een halve Amir boven de grond, en daarna is er
+wippen omhoog. Een trede of terras houdt de golf tegen. Op een dak, galerij of kraamdak slaat hij op die vloer; landt hij op een doek
+(een luifel, de doek van een kraam, een springdoek), dan geeft de doek mee en werpt hem terug zoals altijd, zonder klap en
+zonder afkoeling. Hij werkt pas vanaf een halve Amir boven de grond, en daarna is er
 8 seconden afkoeling. Voor het begin (en na R) kies je hoe ver de golf rolt (**Short**, **Medium**, **Long**) en hoeveel schade hij
 doet (**0.5**, **1** of **1.5** per treffer). Keien en twee plateaus om vanaf te springen, met onder elke rand een groepje
 vijanden. In de sandbox zet de knop **Grondklap** hem aan (met **Stokken** aan).

@@ -22778,7 +22778,14 @@ function gkLaad(){
   gkGeluid = { inslag: banStemmen('sounds/brutus_inslag.mp3', 2), grond: banStemmen('sounds/kooihitground.mp3', 2),
                ton: banStemmen('sounds/ton_zwaar.mp3', 2) };
 }
-function gkBoven(){ return ph - Math.max(0, gkVloerBij(playerX(), ph)); }   // hoe hoog boven de vloer eronder (ook een dak, galerij of zwever)
+// hoe hoog boven de vloer eronder: wat Amirs voeten echt zouden dragen (grond, dak, galerij, zwever, kei, doek), zoals
+// supportHeight, niet vloerBij (dat is de vloer van een vijand en kent geen kei of doek). Boven een gat: geen vloer, mag altijd
+function gkBoven(){
+  const sc = nowScale(), sw = steunVan(PLAYER_HALF_W * CHAR_H * sc), g = grondVloer(world, ph);
+  let v = g == null ? -Infinity : g;
+  for (const p of platsNear(sc)) if (world + sw > p.left && world - sw < p.right && p.topH <= ph + 1 && p.topH > v) v = p.topH;
+  return ph - v;
+}
 function gkKan(){
   return gkAan() && !onGround && downKey() && !dead && hurt <= 0 && atkFrame < 0 && !gkFase
     && (straalBurst() ? straalKlappen < STRAAL.klappen : gkKoelT <= 0) && !straalMoe()   // de zonnestraal: ontketend twee keer, uitgeput niet
@@ -22799,7 +22806,14 @@ function gkReset(){ gkFase = null; gkRaak = null; if (atkStok === 'grondklap'){ 
 // de verticale beweging tijdens de klap (vanuit updateJump): in de opzwaai hangt hij stil, daarna valt hij versneld
 function gkLucht(){ if (gkFase === 'op'){ pvh = 0; return true; } if (gkFase === 'val'){ pvh = -GK.val; return true; } return false; }
 // geland (vanuit updateJump): door naar de stokken omlaag en de klap
-function gkLand(){ if (gkFase !== 'op' && gkFase !== 'val') return; gkFase = 'land'; atkFrame = STOK.grondklap.land; atkAcc = 0; }
+// Op een doek (de luifel bij de put, de doek van een kraam, de springdoek) is er geen klap: de doek geeft mee en werpt hem
+// terug zoals altijd, en de grondklap vervalt zonder afkoeling. Anders kwam de klap pas in de lucht na de worp, met het
+// stof en de golf op de straat eronder
+function gkLand(plat){
+  if (gkFase !== 'op' && gkFase !== 'val') return;
+  if (plat && (plat.luifel || plat.veer)){ if (gkZon) straalKlappen = Math.max(0, straalKlappen - 1); gkReset(); return; }
+  gkFase = 'land'; atkFrame = STOK.grondklap.land; atkAcc = 0;
+}
 function gkStokStap(dt){
   if (dead || hurt > 0){ gkReset(); atkCooldown = STOK.rust; return; }
   const G = STOK.grondklap;
@@ -22819,14 +22833,16 @@ function gkRichting(){ return facing === 1 ? 1 : -1; }      // de kijkrichting i
 // de klap: de stokken in de grond. Hitstop, schok, het geluid, stof bij de stokpunten en de golf
 function gkInslag(){
   const sc = nowScale(), dir = gkRichting(), maat = stokMaat('grondklap');
-  const px = playerX(), tip = px + dir * -STOK.punt.grondklap[0] * maat * sc, vloer = gkVloerBij(px, ph);   // de vloer onder Amir zelf (ook een dak, galerij of zwever), niet de grond onder de stokpunt
+  // de vloer is waar Amir staat (hij is net geland): vloerBij kent geen kei of doek en is krap aan de rand van een galerij,
+  // en gaf dan de straat eronder, met het stof en de golf beneden
+  const px = playerX(), tip = px + dir * -STOK.punt.grondklap[0] * maat * sc, vloer = onGround ? ph : gkVloerBij(px, ph);
   const tip2 = px + dir * 10 * maat * sc;                   // de achterste stok staat vlak voor hem
   gkSchaal = sc;
   hitstop = Math.max(hitstop, GK.stop); shake = Math.max(shake, GK.schok);
   mistStoot(tip, 0.85, 45, dir * -520);                      // de klap duwt de mist weg, en het gat rolt met de golf mee naar voren
   gkId++; sweepId++;                                        // een nieuwe zwaai: elke vijand een keer
   let ber = (GK.bereik[straalBurst() ? 'lang' : (typeof duoKeuze !== 'undefined' && duoKeuze.gkBereik) || 'middel'] || 2) * CHAR_H * sc;   // ontketend (STRAAL): het lange bereik
-  gkRaak = { x0: px - dir * 0.08 * CHAR_H * sc, tip, front: tip, staart: px - dir * 0.08 * CHAR_H * sc, dir, ver: tip + dir * ber, t: 0,
+  gkRaak = { vloer, x0: px - dir * 0.08 * CHAR_H * sc, tip, front: tip, staart: px - dir * 0.08 * CHAR_H * sc, dir, ver: tip + dir * ber, t: 0,
              onderTot: tip + dir * GK.onderR * CHAR_H * sc,
              schade: tribeStok() ? GK.schade.licht + stokTalentWaarde('stok_slam1', 'schade', 0)   // de stoktribe: een halve, Heavy Slam erbij
                    : gkZwaarNu() ? GK.zwaar.schade : GK.schade[(typeof duoKeuze !== 'undefined' && duoKeuze.gkSchade) || 'licht'] ?? 0.5,
@@ -22952,7 +22968,9 @@ function gkRandVoor(px, tip, dir, vloer){
   return null;
 }
 function gkSteen(wx, vx, vh, r){
-  gkFx.stenen.push({ wx, vl: gkFx.vloer ?? terrainH(wx), h: 0, vx, vh, r, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 16, age: 0, life: 0.9 + Math.random() * 0.5,
+  const vl = gkFx.vloer ?? terrainH(wx);
+  // ken: vloerBij kent deze vloer (grond, dak, galerij); anders (een kei, het dek van een rots) blijft het steentje erop
+  gkFx.stenen.push({ wx, vl, ken: Math.abs(gkVloerBij(wx, vl) - vl) <= 30, h: 0, vx, vh, r, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 16, age: 0, life: 0.9 + Math.random() * 0.5,
                      kleur: Math.random() < 0.5 ? '#6b5236' : '#4a3826' });
 }
 // per beeld: de golf rolt, stof en steentjes, de vijanden die geraakt zijn wankelen en wippen, de afkoeling
@@ -23014,7 +23032,8 @@ function gkSchadeOp(s, min){
 function gkVak(cx, feetY, scale){
   if (!gkRaak) return null;
   const a = Math.min(gkRaak.staart, gkRaak.front), b = Math.max(gkRaak.staart, gkRaak.front);
-  return { l: cx + (a - world), r: cx + (b - world), t: feetY - GK.hoog * CHAR_H * scale, b: feetY + 14 * scale };
+  const fy = gkRaak.vloer != null ? feetY + (ph - gkRaak.vloer) * scale : feetY;   // op de vloer van de klap, ook als Amir er al van af springt
+  return { l: cx + (a - world), r: cx + (b - world), t: fy - GK.hoog * CHAR_H * scale, b: fy + 14 * scale };
 }
 // na de treffer: terug en wankelen (de handler zette zijn eigen knock; deze gaat erover), slangen en schorpioenen wippen
 function gkNaTreffer(dt){
@@ -23071,7 +23090,7 @@ function gkStofTeken(cx, scale, groundY){
     ctx.save();
     for (const st of gkFx.stenen){
       const k = 1 - Math.max(0, (st.age - st.life + 0.3) / 0.3), r = st.r * scale, sx = cx + (st.wx - world);
-      const vloer = groundY - gkVloerBij(st.wx, st.vl) * scale;
+      const vloer = groundY - (st.ken ? gkVloerBij(st.wx, st.vl) : st.vl) * scale;
       ctx.globalAlpha = k * 0.3; ctx.fillStyle = '#1d140f';
       ctx.beginPath(); ctx.ellipse(sx, vloer, r * 1.1, r * 0.3, 0, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = k; ctx.fillStyle = st.kleur; ctx.strokeStyle = '#241910'; ctx.lineWidth = Math.max(1, scale);
@@ -46350,7 +46369,7 @@ function updateJump(dt, plats, halfW){
     const diep = valVan - target;                     // en hoe diep je gevallen bent
     ph = target; pvh = 0; onGround = true;
     fell = false;                                     // toch ergens op geland: je mag weer lopen
-    if (gkFase) gkLand();                             // de grondklap: nu de stokken in de grond (GK)
+    if (gkFase) gkLand(targetPlat);                   // de grondklap: nu de stokken in de grond (GK), op een doek niet
     if (jump){ jump.phase = 'land'; jump.t = 0; }
     puffDust(9);
     if (winterOn() && waterDepthAt(world, target) < 0.2) snowBurst(world, target, vIn / 900);   // de sneeuw stuift op
