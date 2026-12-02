@@ -10107,7 +10107,8 @@ const TEMPEL = {
              stap: 29 },                             // de hoogte van een trede in px (onder OPSTAP.max)
   heilig: { src: 'tempel.png', w: 951, h: 498, x: 382, y: 12 },   // links op x 382 van het plateau, de onderrand op y 12
   altaar: { x: 818, y: -113 },                       // het midden van het altaar in px van het plateau (boven de plaat: negatief)
-  kalebas: { knikkers: 3, raak: 1 }                  // per ronde: 1 op 3 een kalebas op het altaar
+  kalebas: { knikkers: 3, raak: 1,                  // per ronde: 1 op 3 een kalebas op het altaar
+             zweef: 0.12, bob: 0.6 }                 // hij zweeft een stukje (in Amir) boven het altaar en deint heel licht
 };
 let tempelImgs = null, tempelSc = 0, tempelZak = [];
 function tempelLaad(){
@@ -10177,7 +10178,7 @@ function tempelKalebasZet(i){
   const q = level && level.tempels && level.tempels[i];
   if (!q || hppotions.some(p => p.tempel === i)) return null;
   const a = tempelAltaar(q);
-  return spawnHppotion(a.x, a.h, { tempel: i });
+  return spawnHppotion(a.x, a.h, { tempel: i, zweef: TEMPEL.kalebas.zweef * CHAR_H, bobK: TEMPEL.kalebas.bob });
 }
 function tempelKalebasWeg(i){ for (let j = hppotions.length - 1; j >= 0; j--) if (hppotions[j].tempel === i) hppotions.splice(j, 1); }
 // de host, aan het begin van elke ronde van Co-op (mpcHostStap): per tempel met een leeg altaar een trek uit de zak
@@ -48935,7 +48936,8 @@ function drawHppotions(groundY, scale, cx){
     if (za <= 0) continue;
     ctx.globalAlpha = a0 * za;                       // bij het onthullen komt hij mee op
     const gh = p.hop ? hppotionHopVloer(p) : p.base;
-    const up = Math.max(0, p.h - gh) + hppotionBob(p) * HPPOTION_BOB;   // in sprite-eenheden
+    // zweef: een vaste hoogte boven zijn vloer, bobK: hoe ver hij op en neer gaat (de kalebas op het altaar, TEMPEL)
+    const up = Math.max(0, p.h - gh) + (p.zweef || 0) + hppotionBob(p) * HPPOTION_BOB * (p.bobK || 1);   // in sprite-eenheden
     const bottom = groundY - gh * scale - up * scale;
     if (p.valt){                                   // valt in een ravijn: geen schaduw, vervaagt in de diepte
       ctx.save();

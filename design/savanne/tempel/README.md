@@ -71,8 +71,8 @@ Live als los bouwstuk, klaar voor de map The Raid (die er nog niet is): het leve
 - De treden zijn onzichtbare opstapjes (`opstap: true`, look `geen`), de hogere over de lagere heen, op 28, 56, 84 en 112
   (het bovenvlak). Amir en de bandieten lopen ze op, slangen en schorpioenen niet. Ze schalen mee met het beeld (`tempelStap`).
 - **De kalebas op het altaar:** aan het begin van elke ronde van Co-op trekt de host uit een knikkerzak van 3 met 1 raak
-  (`TEMPEL.kalebas`) of er een kalebas op het lege altaar komt; ligt er nog een, dan niet. Hij ligt op 1 Amir hoogte en je
-  pakt hem bovenop het plateau. De gasten krijgen hem met `tkal`, wie hem pakt meldt `tkalPak` (doorgestuurd via `MP_DOOR`).
+  (`TEMPEL.kalebas`) of er een kalebas op het lege altaar komt; ligt er nog een, dan niet. Hij zweeft een stukje (0,12 Amir) boven het
+  altaar en deint heel licht op en neer (`zweef`, `bob`); je pakt hem bovenop het plateau. De gasten krijgen hem met `tkal`, wie hem pakt meldt `tkalPak` (doorgestuurd via `MP_DOOR`).
 - Sandbox, rij Savannedorp: **Tempel** (een per klik, links van Amir), **Altar gourd** (meteen een kalebas), **Weg**.
 - Proefrit: `node tools/tempel_test.js [map]`.
 
