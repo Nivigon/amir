@@ -343,7 +343,11 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
 - **Tonnen** (`mpcTonNieuw`, `MPC_TONPLEK`): bij het begin van elke ronde een op een vrije plek, bij allebei met dezelfde id
   (`ton`). Een treffer van de gast gaat naar de host (`tonH`, de omwikkelde `tonRaak`), de host telt en stuurt elke treffer
   terug voor het beeld (`tonR`). Breekt hij, dan krijgt wie brak een knikker uit de zak (`mpcKnikker`, `buit`). De kalebas
-  gaat in je zak (Q), het goud in `pvp.coop.goud` (ieder zijn eigen, in de HUD).
+  gaat in je zak (Q), het goud in `pvp.coop.goud` (ieder zijn eigen, in de HUD). Is je tas vol (`invVol`), dan valt de kalebas
+  op de grond bij de ton, net als een kalebas uit de kist van Reinier die niet past (`LOS_KAL`, `losKalebasVal`, de berichten
+  `lkal` en `lkalPak`): een teamgenoot met plek kan hem pakken, hij ligt de rest van de ronde en in de volgende ronde nog
+  `LOS_KAL.na` (10) s, dan is hij weg. De tas gaat zo nooit over de plekken die je kocht (02-12-2026; eerder kreeg je er een
+  plek bij). `tools/mptest.js --loskalebas --spelers 2` kijkt het na.
 - **Dood en revive:** wie dood is ligt (`mpcLig`, het plaatje plat om zijn voeten, want het spel heeft geen doodspose; op een
   galerij, dak of trapbalkon ligt hij `MPC_LIG_TIL` hoger, op de vloer in plaats van half door de planken, `mpcLigHoog`), het
   dood-scherm komt niet, en de camera volgt de ander (`mpCoopCam`, in de hoofdlus de eerste keus van de camera, met `camVast`

@@ -49,6 +49,7 @@
 //   node tools/mptest.js --terug --spelers 2           terugkomen na een refresh (MP_TERUG): de gast ververst midden in de
 //                                        ronde en komt met Rejoin Co-op terug op zijn slot, met zijn goud en spullen
 //   node tools/mptest.js --tonproef --spelers 2        de gast breekt een ton: de stukken komen tot rust, het houtgeluid houdt op
+//   node tools/mptest.js --loskalebas --spelers 2      een kalebas uit een ton met een volle tas valt op de grond (LOS_KAL)
 //   node tools/mptest.js --neer --stokken host --spelers 2   de val (NEER): de gast valt als Mkuki, de host als de stokken-Amir,
 //                                        de ander ziet dezelfde frames, en het hart en de veren brengen ze terug
 //   node tools/mptest.js --bennu --spelers 2           de veren van de speerspeler, de bol als schild, en de zelf-revive met hart en veren
@@ -658,6 +659,27 @@ async function tonProef(R){
     const s = await r.page.evaluate(() => ({ klik: window.__hout, los: tonStukken.filter(s => !s.rust && !s.weg).length }));
     meld(s.los === 0 && s.klik < 60, r.wie + ': na 5 s liggen alle stukken stil en klinkt het hout niet meer (' + s.klik + ' klikken, ' + s.los + ' nog in beweging)');
   }
+}
+// --loskalebas: de gast heeft een volle tas en krijgt een kalebas uit een ton: die valt op de grond, ligt ook bij de host,
+// de tas gaat niet over zijn maat, de host pakt hem (dan is hij bij de gast weg); een tweede blijft liggen tot 10 s in de
+// volgende ronde (LOS_KAL)
+async function losKalProef(R){
+  const [H, G] = R;
+  meld(await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000), 'ronde 1 loopt');
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC_LEIBAND.max = 1e9; });
+  const g = await G.page.evaluate(() => { hppotionCarry = invMax() - invGebruikt() + hppotionCarry; hppotionHud();
+    const x = Math.round(world - 300); mpcBuitKrijg('kalebas', x, terrainH(x)); return { kal: hppotionCarry, max: invMax(), gebruikt: invGebruikt(), los: hppotions.filter(p => p.los != null).length, x }; });
+  meld(g.gebruikt <= g.max && g.los === 1, 'gast: de tas blijft ' + g.gebruikt + ' van ' + g.max + ' en de kalebas ligt op de grond');
+  meld(await tot(H.page, () => hppotions.some(p => p.los != null), null, 3000), 'host: de kalebas van de gast ligt ook bij de host');
+  await H.page.evaluate(x => { hppotionCarry = 0; hppotionHud(); world = x; ph = terrainH(x); }, g.x);
+  meld(await tot(H.page, () => !hppotions.some(p => p.los != null) && hppotionCarry === 1, null, 4000), 'host: loopt ertegenaan en pakt hem');
+  meld(await tot(G.page, () => !hppotions.some(p => p.los != null), null, 3000), 'gast: de kalebas is ook bij de gast weg');
+  await G.page.evaluate(() => { const x = Math.round(world + 900); mpcBuitKrijg('kalebas', x, terrainH(x)); });
+  await wacht(1500);
+  for (const r of R) await r.page.evaluate(() => { pvp.coop.ronde++; });
+  await wacht(5000);
+  for (const r of R) meld(await r.page.evaluate(() => hppotions.some(p => p.los != null)), r.wie + ': 5 s in de volgende ronde ligt hij er nog');
+  for (const r of R) meld(await tot(r.page, () => !hppotions.some(p => p.los != null), null, 9000), r.wie + ': na 10 s in de volgende ronde is hij weg');
 }
 // terugkomen na een refresh (MP_TERUG): de gast heeft goud en spullen, ververst zijn pagina midden in de ronde, ziet
 // Rejoin Co-op in het hoofdmenu en komt terug op zijn slot met zijn spullen, naast de host. Eerst terwijl de host de oude
@@ -1790,6 +1812,7 @@ async function elk(H, G){
   if (args.includes('--shove')){ await shoveProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--sperenzien')){ await sperenZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--terug')){ await terugProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--loskalebas')){ await losKalProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--tonproef')){ await tonProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--neer')){ await neerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
