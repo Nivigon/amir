@@ -1,11 +1,11 @@
-# de korte verdedigingswal (2,5 Amir) met zware poort, doorgang, dikke staken; plus de stelling.
+# de ronde wal (Grok 5fc97d6b), 2,5 Amir breed en 1,6 hoog: heel en rond, met zware poort, doorgang, dikke staken; plus de stelling.
 # Draaien vanuit design/savanne/wal/:  python3 bron/wal_knip.py [uitmap]
 import numpy as np, sys, os
 from PIL import Image, ImageDraw
 from scipy import ndimage
 PX=259
 TENT=os.environ.get('TENT_KNIP','../tent/bron/tent_knip.py'); POORT=os.environ.get('POORT','poort/poort_heel.png')
-BRON=os.environ.get('BRON','bron/wal_grok_b058b6a3.jpg'); STEL=os.environ.get('STEL','bron/stelling_grok_2a5ffea9.jpg')
+BRON=os.environ.get('BRON','bron/wal_grok_5fc97d6b.jpg'); STAAK=os.environ.get('STAAK','bron/staken_grok_b058b6a3.jpg'); STEL=os.environ.get('STEL','bron/stelling_grok_2a5ffea9.jpg')
 exec(open(TENT).read().split('src,uit,deur_top')[0])
 def schaal(arr,w,h):
     pm=arr.astype(float).copy(); pm[...,:3]*=pm[...,3:4]/255
@@ -18,64 +18,61 @@ def over(o,laag,x,y):
     reg[...,:3]=reg[...,:3]*(1-a)+q[...,:3]*a; reg[...,3:4]=np.maximum(reg[...,3:4],q[...,3:4])
 rng=np.random.default_rng(7)
 uitmap=sys.argv[1] if len(sys.argv)>1 else '.'
+b0=key(np.asarray(Image.open(STAAK).convert('RGB'))); b0[...,3][b0[...,3]<10]=0
+staken_bron=b0[118:224,330:1180].copy(); wit=staken_bron[...,:3].min(2); staken_bron[...,3]*=np.clip((158-wit)/36,0,1)   # ook het ingesloten wit tussen de takken weg                        # een rij staken uit de lange wal (Grok b058b6a3)
+steen_bron=b0[258:330,262:340,:3].copy()                       # leemsteen voor de rand om de poort
 r=key(np.asarray(Image.open(BRON).convert('RGB'))); r[...,3][r[...,3]<10]=0
-BASE=617; KAP=222
-# ---------- puin los ----------
-def veelhoek(pts,shape):
-    m=Image.new('L',(shape[1],shape[0]),0); ImageDraw.Draw(m).polygon(pts,fill=255); return ndimage.gaussian_filter(np.asarray(m).astype(float)/255,2)
-ml=veelhoek([(0,651),(0,585),(110,518),(205,500),(290,545),(372,612),(372,651)],r.shape)
-mr=veelhoek([(2640,651),(2640,585),(2540,520),(2440,490),(2380,545),(2290,612),(2290,651)],r.shape)
-def los(m,box):
-    p=r.copy(); p[...,3]*=m; return p[box[1]:box[3],box[0]:box[2]]
-puin_l=los(ml,(0,490,380,640)); puin_r=los(mr,(2280,480,2640,640))
-staken_bron=r[118:KAP+4,330:1180].copy()                       # een rij staken, voor de nieuwe dikke rij
-steen_bron=r[258:330,262:340,:3].copy()                        # blote leemsteen uit de afgebrokkelde hoek
-plek_bron=r[548:618,1590:1690].copy()                          # een plek leemsteen laag op de muur
-# ---------- leem onder het puin herstellen ----------
-def kant(y,links): return (207-(y-240)*0.105) if links else (2476+(y-240)*0.118)
-yy,xx=np.mgrid[0:r.shape[0],0:r.shape[1]]
-for links in (True,False):
-    rijen=(yy>=470)&(yy<=640); ex=kant(yy,links)
-    zone=rijen&((xx>=ex)&(xx<420) if links else (xx<=ex)&(xx>2230))
-    bron=np.roll(r,-230 if links else 230,axis=1)
-    w=np.clip((yy-470)/30,0,1)*np.clip(((420-xx)/40) if links else ((xx-2230)/40),0,1)*zone
-    r=r*(1-w[...,None])+bron*w[...,None]
-    r[...,3][rijen&((xx<ex) if links else (xx>ex))]=0
-r[...,3][yy>631]=0; r[:KAP-2,:,3]=0                             # de oude staken weg
-# ---------- drie stukken aan elkaar: linkereind, midden met leemsteen, rechtereind ----------
-stukken=[(170,410),(782,1012),(2262,2512)]; K=40; t=np.linspace(0,1,K)[None,:,None]
-b=r[:,stukken[0][0]:stukken[0][1]]
-for (a0,a1) in stukken[1:]:
-    nxt=r[:,a0:a1]; mix=b[:,-K:]*(1-t)+nxt[:,:K]*t; b=np.concatenate([b[:,:-K],mix,nxt[:,K:]],1)
-r=b; ys=np.where(r[...,3].max(1)>0)[0]; xs=np.where(r[...,3].max(0)>0)[0]; r=r[ys.min():ys.max()+1,xs.min():xs.max()+1]; top0=ys.min()
-S=1.6*PX/(BASE-(KAP+10))
+lab,n=ndimage.label(r[...,3]>0); gr=ndimage.sum(np.ones_like(lab),lab,range(1,n+1)); r[...,3][lab!=(np.argmax(gr)+1)]=0
+ys=np.where(r[...,3].max(1)>0)[0]; xs=np.where(r[...,3].max(0)>0)[0]; r=r[ys.min():ys.max()+1,xs.min():xs.max()+1]
+KAP0,KAP1,BASE=3,150,680                                        # kap van rij 3 tot 150, de voet op rij 680 (na het bijsnijden)
+# ---------- plattere kap: de laag aarde 0,6 keer zo dik ----------
+kap=schaal(r[:KAP1],r.shape[1],round(KAP1*0.6)); r=np.concatenate([kap,r[KAP1:]],0); BASE-=KAP1-kap.shape[0]; KAP1=kap.shape[0]
+WALK=9
+# ---------- midden inkorten tot 2,5 Amir ----------
+S=1.6*PX/(BASE-WALK)
+W0=r.shape[1]; weg=W0-round(2.62*PX/S); A=int(os.environ.get('SNEDE',420)); B=A+weg; K=60; t=np.linspace(0,1,K)[None,:,None]
+r=np.concatenate([r[:,:A],r[:,A:A+K]*(1-t)+r[:,B:B+K]*t,r[:,B+K:]],1)
+# ---------- rechtere zijwanden: de schuinte van de uiteinden gehalveerd, rond blijft rond ----------
+def recht(arr,f=0.5,Z=None):
+    out=arr.copy(); Wd=arr.shape[1]; Z=Wd//2; pm=arr.copy(); pm[...,:3]*=pm[...,3:4]/255
+    al=arr[...,3]>128; e=np.array([np.where(row)[0].min() if row.any() else 0 for row in al]).astype(float)
+    e=ndimage.uniform_filter1d(e,9); emin=np.percentile(e[KAP1+20:BASE-40],5)
+    schouder=(1-f)*(e[KAP1+10]-emin)                             # zoveel schuift de schouder naar buiten; de kap schuift mee
+    x=np.arange(Z)
+    for y in range(arr.shape[0]):
+        if not al[y].any(): continue
+        if y<KAP1+10: e2=e[y]-schouder
+        elif e[y]>emin: e2=emin+f*(e[y]-emin)
+        else: e2=emin                                            # de uitlopende voet recht afgesneden
+        bx=e[y]+(x-e2)*(Z-e[y])/(Z-e2) if e[y]>emin or y<KAP1+10 else x.astype(float)
+        for c in range(4): out[y,:Z,c]=np.interp(bx,np.arange(Wd),pm[y,:,c],left=0)
+        if e[y]<=emin and y>=KAP1+10: out[y,:int(emin),:]=0
+        a_=np.clip(out[y,:Z,3:4],1,255)/255; out[y,:Z,:3]=np.clip(out[y,:Z,:3]/a_,0,255)
+    return out
+r=r[:BASE+3]; r=recht(r); r=recht(r[:,::-1])[:,::-1]
 r=schaal(r,round(r.shape[1]*S),round(r.shape[0]*S)); H,W=r.shape[:2]
-base=round((BASE-top0)*S); loopvlak0=round((KAP+10-top0)*S)
-VOOR=50; a0,a1=base-190,base-6
-r=np.concatenate([r[:a0],schaal(r[a0:a1],W,a1-a0+VOOR),r[a1:]],0); H=r.shape[0]
-# ---------- kader: ruimte boven voor de staken, opzij voor puin en latei ----------
-BOVEN=205; M=120
+base=round(BASE*S); loopvlak0=round(WALK*S)
+VOOR=50; a0,a1=base-190,base-2
+r=np.concatenate([r[:a0],schaal(r[a0:a1],W,a1-a0+VOOR+8),r[a1:]],0); H=r.shape[0]
+# ---------- kader: ruimte boven voor de staken, rechts voor de balk ----------
+BOVEN=200; M=90
 canvas=np.zeros((H+BOVEN,W+2*M,4)); canvas[BOVEN:,M:M+W]=r; r=canvas; H,W=r.shape[:2]
-LOOP=base+BOVEN; GROND=LOOP+VOOR; LOOPVLAK=loopvlak0+BOVEN; KAPTOP=LOOPVLAK-round(10*S)
+LOOP=base+BOVEN; GROND=LOOP+VOOR; LOOPVLAK=loopvlak0+BOVEN; KAPTOP=LOOPVLAK-round(WALK*S)
 alpha=r[...,3]/255; yy,xx=np.mgrid[0:H,0:W]
+r[...,3][yy>GROND+6]=0; alpha=r[...,3]/255
 rij=np.where(alpha[LOOP-200]>0.5)[0]; XL,XR=rij.min(),rij.max()
-kr=np.where(alpha[KAPTOP+14]>0.5)[0]; KL,KR=kr.min(),kr.max()
-# ---------- een extra plek leemsteen, laag ----------
-p=schaal(plek_bron,round(plek_bron.shape[1]*S),round(plek_bron.shape[0]*S)); ph,pw=p.shape[:2]
-ey,ex_=np.mgrid[0:ph,0:pw]; p[...,3]*=np.clip(1.25-np.hypot((ex_-pw/2)/(pw/2),(ey-ph/2)/(ph/2)),0,1)**0.6
-over(r,p,XL+235,LOOP-ph-6)
-# ---------- dikke, scherpe staken: de oude rij anderhalf keer zo groot, dus minder ----------
-ST=1.55*S
+kr=np.where(alpha[KAPTOP+10]>0.5)[0]; KL,KR=kr.min(),kr.max()
+# ---------- weinig, dikke, scherpe staken: achter het loopvlak ----------
+ST=1.55*1.075
 st=schaal(staken_bron,round(staken_bron.shape[1]*ST),round(staken_bron.shape[0]*ST)); sh=st.shape[0]
-lab,n=ndimage.label(st[...,3]>60)
-breed=KR-KL-30; x0=120
-kol=(st[:sh//2,:,3]>60).sum(0)
-while kol[x0]>0: x0+=1                                             # begin en eind in een gat tussen twee staken
-x1=x0+breed
-while kol[x1]>0: x1-=1
-stuk=st[:,x0:x1].copy(); f=np.clip(np.minimum(np.arange(x1-x0),(x1-x0-1)-np.arange(x1-x0))/26,0,1); stuk[sh//2:,:,3]*=f[None,:]; over(r,stuk,KL+15+(breed-(x1-x0))//2,KAPTOP+6-sh)
-STAAK_TOP=KAPTOP+6-sh
-alpha=r[...,3]/255
+breed=KR-KL-20; x0=120
+kol=ndimage.uniform_filter1d((st[:int(sh*0.58),:,3]>40).sum(0).astype(float),7)   # hoeveel staak er in een kolom staat, boven de dwarstak
+x0=120+int(np.argmin(kol[120:210])); x1=x0+breed-90+int(np.argmin(kol[x0+breed-90:x0+breed]))  # snijden waar het minst staat
+stuk=st[:,x0:x1].copy(); stuk[...,3][stuk[...,3]<110]=0; f=np.clip(np.minimum(np.arange(x1-x0),(x1-x0-1)-np.arange(x1-x0))/40,0,1); stuk[sh*2//5:,:,3]*=f[None,:]; stuk[:sh*2//5,:,3]*=np.clip(f*40/10,0,1)[None,:]
+stuk[...,3][stuk[...,3]<110]=0
+onder=r.copy(); r[:]=0; over(r,stuk,KL+10+(breed-(x1-x0))//2,KAPTOP+10-sh); over(r,onder,0,0)   # de staken achter de kap
+STAAK_TOP=KAPTOP+10-sh
+alpha=np.maximum(alpha,0)*1.0; alpha=(onder[...,3]/255)
 # ---------- leemsteen als tegel ----------
 tegel=schaal(np.dstack([steen_bron,np.full(steen_bron.shape[:2],255.)]),round(steen_bron.shape[1]*S),round(steen_bron.shape[0]*S))[...,:3]
 def steenveld():
@@ -111,7 +108,7 @@ def opening(o):
     leem=np.roll(basis0[...,:3],-40,axis=1)*np.clip(0.50+0.30*((yy-OTOP)/360),0.45,0.85)[...,None]
     o[...,:3]=o[...,:3]*(1-dag)+leem*dag
     lijn=ndimage.binary_dilation(binnen,iterations=2)&v&~binnen; o[...,:3]*=(1-0.35*ndimage.gaussian_filter(lijn.astype(float),1)[...,None])
-    steenrand(o,v,13,1.0,0.38)
+    sch=ndimage.gaussian_filter(v.astype(float),6)*(~v); o[...,:3]*=(1-0.30*sch[...,None])
     return v
 # ---------- de poort rechts ----------
 g=np.asarray(Image.open(POORT).convert('RGBA')).astype(float)[45:450,14:162]
@@ -140,8 +137,8 @@ def poortmasker(stand):
     return ndimage.gaussian_filter(m,0.7)
 balk_bron=None
 def latei(lengte,dikte):
-    s=key(np.asarray(Image.open(STEL).convert('RGB'))[262:332,420:980]); s[...,3]=255
-    return schaal(s,lengte,dikte)
+    s=np.asarray(Image.open(STEL).convert('RGB'))[266:328,420:980].astype(float)
+    return schaal(np.dstack([s,np.full(s.shape[:2],255.)]),lengte,dikte)
 def poort(o,stand):
     cx=XR+4; rr=GW+10; top=GROND+6-GH-6
     v=boog(cx,rr,top,False)&(alpha>0.5)
@@ -160,16 +157,12 @@ def poort(o,stand):
     o[...,:3]*=(1-0.32*ndimage.gaussian_filter(sch,4)*(alpha>0.5))[...,None]
     over(o,L,lx,ly)
     return v,(lx,ly,L.shape[1])
-def puin(o):
-    for p,links in ((puin_l,True),(puin_r,False)):
-        q=schaal(p,round(p.shape[1]*S*0.62),round(p.shape[0]*S*0.62)); h,w=q.shape[:2]
-        over(o,q,(XL-w+70) if links else (XR-70),H-h+8)
 basis0=r.copy()
 def maak(stand,open_=True):
     o=r.copy()
     if open_: opening(o)
     if stand is not False: info=poort(o,stand)
-    puin(o); return Image.fromarray(o.clip(0,255).astype(np.uint8),'RGBA')
+    return Image.fromarray(o.clip(0,255).astype(np.uint8),'RGBA')
 for st in ['heel','schade1','schade2','schade3','kapot']: maak(st).save(f'{uitmap}/wal_{st}.png')
 maak(False,False).save(f'{uitmap}/wal_kaal.png')
 o=r.copy(); v,(lx,ly,ll)=poort(o,'heel')
