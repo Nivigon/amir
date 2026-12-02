@@ -5,10 +5,10 @@ De stokframes komen uit verschillende Grok-clips: de slag, het blok en de draais
 zo'n vier px (bijna zwartbruin, half doorzichtig), de ren, de idles, de lage zwaai en slag2 veel minder of geen. In het
 spel zie je dat als een Amir die bij de ren ineens zachter en vlakker wordt.
 
-Dit script legt per frame een ring van `DIKTE` px buiten het silhouet, in de kleur en dekking van de bestaande omlijning,
-maar alleen in de buurt van een randpixel die lichter is dan de omlijning (luma boven `DREMPEL`). Waar de rand al donker is (de stokken, de bestaande
-omlijning) komt er niets bij, dus een tweede keer draaien verandert niets. De zachte franje
-van het frame in de ring gaat weg, de rest blijft staan.
+Dit script legt per frame een zachte donkere rand onder het silhouet, in de kleur van de bestaande omlijning: een
+vervaagd silhouet (geen getrapte ring), waarvan de sterkte vloeiend de helderheid van de rand in de buurt volgt. Waar
+de rand al donker is (de stokken, de bestaande omlijning) komt er weinig of niets bij. De dichte pixels blijven zoals
+ze waren. Draai het een keer, op vers gebakken frames: een tweede keer legt er nog een laagje onder.
 
 Gebruik:  python3 tools/stok_rand.py                      de sets uit STANDAARD, in alle stokmappen, groot en klein
           python3 tools/stok_rand.py --sets rennen,idle   alleen die sets
@@ -19,46 +19,44 @@ import argparse, glob, os
 import numpy as np
 from PIL import Image, ImageFilter
 
-KLEUR = (30, 20, 20)       # de omlijning van slag/blok/draaislag
-DEKKING = (215, 175, 90)  # per px afstand van het silhouet: 1, 2, 3 (en verder de laatste)
-DIKTE = 3
-DREMPEL = 40
+KLEUR = (30, 20, 20)   # de omlijning van slag/blok/draaislag
+DEKKING = 0.9          # hoogste dekking van de rand
+ZACHT = 1.4            # sigma van de vervaging: hoe breed de rand uitloopt (rond 3 px)
+DREMPEL = (32, 60)     # lokale randhelderheid: daaronder geen rand erbij, daarboven de volle rand
 # de sets met een zwakke rand (gemeten: gemiddelde luma van de buitenste pixelrij boven de 38); slag, blok, draaislag,
 # draaiterug, springen, staan en bukken hebben hem al
 STANDAARD = ['rennen', 'idle', 'idle_draai', 'idle_in', 'laag', 'slag2', 'grondklap', 'sluipen', 'stapslag']
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 
 
+def vaag(m, r):
+    return np.array(Image.fromarray(np.clip(m * 255, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))) / 255.0
+
+
 def rand(im):
-    a = np.array(im.convert('RGBA'))
-    al = a[..., 3]
-    vast = al > 128
+    """Een zachte donkere rand onder het frame. Alles loopt vloeiend: de rand is een vervaagd silhouet (geen
+    getrapte ring), en hoe sterk hij is volgt de helderheid van de rand in de buurt (vervaagd, geen aan/uit per
+    pixel). De rand gaat onder het frame, dus de dichte pixels blijven precies zoals ze waren en de zachte franje
+    wordt alleen donkerder."""
+    a = np.array(im.convert('RGBA')).astype(float)
+    al = a[..., 3] / 255.0
     luma = 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
-    vm = Image.fromarray((vast * 255).astype(np.uint8))
-    binnen = np.array(vm.filter(ImageFilter.MinFilter(3))) > 0
-    licht = vast & ~binnen & (luma > DREMPEL)
-    buiten = al < 128
-    ring = np.zeros(al.shape, np.uint8)
-    # alleen bij een lichte rand: een ringpixel op d px van het silhouet ligt binnen d+1 px van een lichte randpixel
-    lm = Image.fromarray((licht * 255).astype(np.uint8))
-    vorige = vast
-    for d in range(1, DIKTE + 1):
-        groei = np.array(vm.filter(ImageFilter.MaxFilter(2 * d + 1))) > 0
-        bij = np.array(lm.filter(ImageFilter.MaxFilter(2 * d + 3))) > 0
-        nieuw = groei & ~vorige & buiten & bij
-        ring[nieuw] = DEKKING[min(d, len(DEKKING)) - 1]
-        vorige = groei
-    # de zachte franje in de ring gaat weg, anders legt hij zich over de rand
-    a[..., 3] = np.where(ring > 0, 0, al)
-    im = Image.fromarray(a, 'RGBA')
-    if not ring.any():
+    vast = (al > 0.98).astype(float)
+    # de dichte pixels vlak binnen de rand: die verandert dit script nooit, dus de meting is elke keer dezelfde
+    randzone = vast * (1 - (vaag(vast, 2.0) > 0.99))
+    gew = vaag(randzone, 4.0)
+    lok = vaag(randzone * luma / 255.0, 4.0) * 255.0 / np.maximum(gew, 1e-4)
+    w = np.clip((lok - DREMPEL[0]) / (DREMPEL[1] - DREMPEL[0]), 0, 1) * (gew > 0.01)
+    halo = np.clip(vaag(vast, ZACHT) * 2.2, 0, 1)
+    o = halo * w * DEKKING * (1 - al)
+    if o.max() < 0.02:
         return im, 0
-    onder = np.zeros_like(a)
+    onder = np.zeros(a.shape, np.uint8)
     onder[..., 0], onder[..., 1], onder[..., 2] = KLEUR
-    onder[..., 3] = ring
+    onder[..., 3] = np.clip(halo * w * DEKKING * 255, 0, 255).astype(np.uint8)
     uit = Image.fromarray(onder, 'RGBA')
     uit.alpha_composite(im.convert('RGBA'))
-    return uit, int((ring > 0).sum())
+    return uit, int((o > 0.05).sum())
 
 
 def frames(sets):

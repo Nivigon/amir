@@ -525,8 +525,12 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   `idle_draai`), de lage zwaai, `slag2`, de grondklap, sluipen en de stapslag hadden die nauwelijks (gemeten: de
   gemiddelde luma van de buitenste pixelrij 41 tot 62, tegen 30 tot 34 bij de slag). In het spel werd Amir in de ren
   zachter en vlakker dan in de slag.
-- `tools/stok_rand.py` legt om die sets een ring van 3 px (dekking 215, 175, 90) in de kleur van de bestaande omlijning,
-  alleen waar de rand lichter is dan luma 40, in alle stokmappen (ook de winkelstokken, Kovu en `klein/`). De zachte franje
-  in de ring gaat weg. Een tweede keer draaien verandert niets. `--proef map` maakt een voor/na-blad zonder te schrijven.
+- `tools/stok_rand.py` legt onder die sets een zachte donkere rand (30,20,20): een vervaagd silhouet (`ZACHT` 1,4,
+  rond 3 px, dekking tot `DEKKING` 0,9), waarvan de sterkte vloeiend de helderheid van de rand in de buurt volgt
+  (`DREMPEL` 32 tot 60). De dichte pixels blijven zoals ze waren, de zachte franje wordt alleen donkerder. In alle
+  stokmappen (ook de winkelstokken, Kovu en `klein/`). `--proef map` maakt een voor/na-blad zonder te schrijven.
+- De eerste versie (een getrapte ring van 3 px die per pixel aan of uit ging naast een lichte randpixel) maakte de
+  rand korrelig: hij knipperde langs elke rand waar lichte en donkere pixels afwisselden. Daarom nu alles vervaagd.
+- Draai hem een keer op vers gebakken frames: een tweede keer legt er nog een laagje onder.
 - Na een nieuwe of opnieuw gebakken stokset: `stok_rand.py` (de set in `STANDAARD` als zijn rand zacht is), dan
   `node tools/vacht_bak.js` en `gen-offline-manifest.py`. Draait `stok_variant.py` of `kovu_frames.py` opnieuw, dan ook.
