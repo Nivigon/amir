@@ -2545,6 +2545,9 @@
         <button id="sbloopput" title="de loopput van de savanne: een verweerde stenen put om op te staan; houdt vijanden tegen als een kei (LOOPPUT)">Loopput</button>
         <button id="sbloopputstad" title="de loopput van de stad: de leemput met een houten deksel (LOOPPUT, soort stad)">Loopput stad</button>
         <button id="sbloopputweg">Weg</button>
+        <button id="sbtempel" title="de tempel van The Raid: een lemen plateau met lage treden (opstapjes, slangen en schorpioenen niet) en het heiligdom achteraan (TEMPEL)">Tempel</button>
+        <button id="sbtempelkal" title="een kalebas op het lege altaar van de tempel, zoals aan het begin van een ronde van Co-op (in Co-op met de knikkerzak, 1 op 3)">Altar gourd</button>
+        <button id="sbtempelweg">Weg</button>
       </div>
       <div class="row">
         <label title="rotsen met richels: de rots is achtergrond, de richels zijn beloopbaar en zo diep als de galerij (KOPJE)">Rotsen met richels</label>
@@ -10083,6 +10086,111 @@ function loopputTeken(groundY, scale, cx){
     ctx.restore();
   }
 }
+// ---- de tempel: een lemen plateau met lage treden en een klein heiligdom erop (level.tempels, TEMPEL) ----
+// De laatste stand van het team in The Raid (Co-op Survival, savanne), als los bouwstuk: tempels: [{x, f}], x het midden van
+// het plateau, f spiegelen. Twee Grok-platen in design/savanne/tempel/ (maten in de README daar, 259 px per Amir): het plateau
+// (4 Amir bovenvlak, aan beide kanten drie treden van 0,11 Amir en dan het bovenvlak op 0,45 Amir, elk loopvlak zo diep als de
+// galerij) en het heiligdom achteraan erop (achterwand met nis, een leeg altaar, een laag plateautje met kom en kalebas, een
+// afdak op twee palen, twee totempalen). Allebei achter de personages getekend.
+// Botsing zoals de trap van de kelderzaal: per trede een onzichtbaar opstapje (look 'geen', opstap), de hogere over de lagere
+// heen. Amir en de lopende vijanden (bandieten) lopen de treden op, slangen en schorpioenen niet (geenOpstap, zie "opstapjes").
+// Een wereld-x is een schermpixel, dus de breedte schaalt met nowScale() en de hoogte niet: tempelStap legt de treden opnieuw
+// als het beeld van maat verandert.
+// De kalebas op het altaar: aan het begin van elke ronde van Co-op trekt de host uit een knikkerzak (TEMPEL.kalebas, regel
+// 16) of er een kalebas op het lege altaar verschijnt; ligt er nog een, dan niet. De gasten krijgen hem met tkal, en wie hem
+// pakt meldt dat met tkalPak, zodat hij bij iedereen weg is. Je pakt hem bovenop het plateau, niet van de grond.
+const TEMPEL = {
+  dir: 'design/savanne/tempel/',
+  px: 259,                                           // px per Amir in de platen
+  plateau: { src: 'tempel_plateau.png', w: 1716, h: 200, loop: 146,        // loop: de looplijn van de grond in de plaat
+             banden: [[4, 1712], [116, 1600], [228, 1488], [340, 1376]],   // trede 1, 2, 3 en het bovenvlak (x in px)
+             stap: 29 },                             // de hoogte van een trede in px (onder OPSTAP.max)
+  heilig: { src: 'tempel.png', w: 951, h: 498, x: 382, y: 12 },   // links op x 382 van het plateau, de onderrand op y 12
+  altaar: { x: 818, y: -113 },                       // het midden van het altaar in px van het plateau (boven de plaat: negatief)
+  kalebas: { knikkers: 3, raak: 1 }                  // per ronde: 1 op 3 een kalebas op het altaar
+};
+let tempelImgs = null, tempelSc = 0, tempelZak = [];
+function tempelLaad(){
+  if (tempelImgs) return;
+  const im = src => zetBron(new Image(), TEMPEL.dir + src, () => console.warn('ontbreekt: tempel ' + src));
+  tempelImgs = { plateau: im(TEMPEL.plateau.src), heilig: im(TEMPEL.heilig.src) };
+}
+function tempelLaadLevel(lv){ if (lv && lv.tempels && lv.tempels.length) tempelLaad(); }
+function tempelKx(sc){ return CHAR_H * sc / TEMPEL.px; }   // wereld-x per px van de plaat
+const TEMPEL_KY = () => CHAR_H / TEMPEL.px;          // hoogte per px van de plaat
+// een x in px van het plateau naar de wereld (gespiegeld: om het midden)
+function tempelWx(q, px, sc){ const d = (px - TEMPEL.plateau.w / 2) * tempelKx(sc); return Number(q.x) + (q.f ? -d : d); }
+function tempelTreden(q, sc){
+  const P = TEMPEL.plateau;
+  return P.banden.map(([l, r], i) => {
+    const a = tempelWx(q, l, sc), b = tempelWx(q, r, sc);
+    return { l: Math.min(a, b), r: Math.max(a, b), h: Math.round(P.stap * (i + 1) * TEMPEL_KY()), look: 'geen', opstap: true, tp: true };
+  });
+}
+function tempelLeg(){
+  tempelSc = nowScale();
+  if (!level) return;
+  const T = level.tempels || [];
+  if (!T.length && !(level.terraces || []).some(t => t.tp)) return;
+  level.terraces = (level.terraces || []).filter(t => !t.tp);
+  for (const q of T) level.terraces.push(...tempelTreden(q, tempelSc));
+  for (const p of hppotions) if (p.tempel != null && T[p.tempel]) p.x = tempelAltaar(T[p.tempel]).x;   // de kalebas schuift mee
+}
+// bij de start van het level: de treden, en een verse knikkerzak
+function tempelReset(){
+  tempelZak = [];
+  if (level && level.tempels && level.tempels.length) tempelLaad();
+  tempelLeg();
+}
+// per beeld: een ander formaat, dan liggen de treden anders
+function tempelStap(){
+  if (!level || !level.tempels || !level.tempels.length) return;
+  if (Math.abs(nowScale() - tempelSc) > 1e-6) tempelLeg();
+}
+function tempelTeken(groundY, scale, cx){
+  const T = level && level.tempels;
+  if (!T || !T.length || !tempelImgs) return;
+  const P = TEMPEL.plateau, Hh = TEMPEL.heilig, k = CHAR_H * scale / TEMPEL.px;
+  for (const q of T){
+    const w = P.w * k, sx = cx + (q.x - world) - w / 2;
+    if (sx > W / viewZoom() + W || sx + w < -W) continue;
+    ctx.save();
+    if (q.f){ ctx.translate(2 * sx + w, 0); ctx.scale(-1, 1); }
+    const top = groundY - P.loop * k;               // de bovenrand van de plaat
+    if (imgReady(tempelImgs.plateau)) ctx.drawImage(tempelImgs.plateau, sx, top, w, P.h * k);
+    if (imgReady(tempelImgs.heilig))
+      ctx.drawImage(tempelImgs.heilig, sx + Hh.x * k, top + (Hh.y - Hh.h + 1) * k, Hh.w * k, Hh.h * k);
+    ctx.restore();
+  }
+}
+// ---- de kalebas op het altaar ----
+function tempelAltaar(q){ return { x: tempelWx(q, TEMPEL.altaar.x, nowScale()), h: (TEMPEL.plateau.loop - TEMPEL.altaar.y) * TEMPEL_KY() }; }
+function tempelKnikker(){
+  if (!tempelZak.length){
+    const K = TEMPEL.kalebas;
+    for (let i = 0; i < K.knikkers; i++) tempelZak.push(i < K.raak);
+    for (let i = tempelZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [tempelZak[i], tempelZak[j]] = [tempelZak[j], tempelZak[i]]; }
+  }
+  return tempelZak.pop();
+}
+function tempelKalebasZet(i){
+  const q = level && level.tempels && level.tempels[i];
+  if (!q || hppotions.some(p => p.tempel === i)) return null;
+  const a = tempelAltaar(q);
+  return spawnHppotion(a.x, a.h, { tempel: i });
+}
+function tempelKalebasWeg(i){ for (let j = hppotions.length - 1; j >= 0; j--) if (hppotions[j].tempel === i) hppotions.splice(j, 1); }
+// de host, aan het begin van elke ronde van Co-op (mpcHostStap): per tempel met een leeg altaar een trek uit de zak
+function tempelRonde(){
+  const T = level && level.tempels;
+  if (!T || !T.length) return;
+  T.forEach((q, i) => {
+    if (hppotions.some(p => p.tempel === i) || !tempelKnikker()) return;
+    if (tempelKalebasZet(i) && typeof pvpZend === 'function') pvpZend({ t: 'tkal', i });
+  });
+}
+// iemand pakte hem: bij de anderen weg (in Co-op)
+function tempelPak(p){ if (p.tempel != null && typeof mpCoopAan === 'function' && mpCoopAan()) pvpZend({ t: 'tkalPak', i: p.tempel }); }
 // ---- rotsen met richels: een kopje, een tafelrots of een gespleten rots met richels erop (level.kopjes, KOPJE) ----
 // De savanne-tegenhanger van de galerij in de stad. De rots zelf is achtergrond: je loopt ervoor langs en je kunt er niet op
 // staan (behalve de platte top van de tafelrots). De richels zitten op de rots en zijn wel beloopbaar. Het bovenvlak van een
@@ -10235,6 +10343,7 @@ function drawClimb(groundY, scale, cx, onder){
   }
   if (!onder) kruipstamTeken(groundY, scale, cx);   // de kruipstam: een omgevallen stam op twee keien (KRUIPSTAM)
   if (!onder) kopjesTeken(groundY, scale, cx);    // rotsen met richels (KOPJE)
+  if (!onder) tempelTeken(groundY, scale, cx);     // de tempel: het plateau en het heiligdom (TEMPEL)
   if (!onder) loopputTeken(groundY, scale, cx);    // de loopput: een lage put om op te staan (LOOPPUT)
   // zwevende savannelagen: hetzelfde dikke blok, maar afgesneden op de onderkant met lucht eronder
   for (const z of zweefList().filter(z => hier(z.h) && z.look !== 'geen').sort((a, b) => a.h - b.h)){   // geen: onzichtbaar (het plafond van de kelderzaal)
@@ -48457,6 +48566,7 @@ function restart(){
   deurReset();                                       // de deur in de rotswand weer dicht
   kelderReset();                                     // en het kelderluik weer dicht
   kzaalReset();                                      // en de kelderzaal: de trap, de deuren en de kooien
+  tempelReset();                                     // en de tempel: de treden en een verse knikkerzak (TEMPEL)
   fakkelReset();                                     // de vonken weg en het vuurgeluid uit
   speervalReset();                                  // de speervallen weer in de wand
   losseSperen.length = 0;                           // geen losse speren meer op de grond
@@ -48730,6 +48840,7 @@ function updateHppotions(dt, scale){
     if (p.valt) continue;                          // valt in een ravijn: ravijnDecorStap
     if (!dead && !won && !fell && !invVol() && hppotionHits(p, scale)){
       pickHppotion(p);
+      tempelPak(p);                                // de kalebas van het altaar: bij de teamgenoten weg (TEMPEL)
       hppotions.splice(i, 1);
     }
   }
@@ -65769,6 +65880,7 @@ function loop(now){
   if (dt > 0) takelUpdate(dt);                    // het takelwiel: het rad draait naar zijn doel, het plateau zakt en veert
   if (dt > 0) hstamUpdate(dt);                    // de hangende stam: slingert, valt een kant op, dan plat (HSTAM)
   loopputDakStap();                               // het loopvlak van de loopput en de kruipstam schaalt mee met het beeld (LOOPPUT)
+  tempelStap();                                   // de treden van de tempel schalen mee met het beeld (TEMPEL)
   if (dt > 0) holstamUpdate(dt);                  // de holle stam: de voorkant vervaagt als Amir erin staat, en de vuurvliegjes (HOLSTAM)
   if (dt > 0) mistStootStap(dt);                  // een klap in de mist loopt weer dicht (MIST_STOOT)
   if (dt > 0) deurUpdate(dt);                     // de deur in de rotswand: vliegt open als Amir dichtbij komt, en laat een bandiet los
@@ -70098,6 +70210,7 @@ function laadLevel(lv){
   stofLaadLevel(lv);                               // stof in de ogen: de veeg van Amir en zijn geluid (level.stof)
   kelderLaadLevel(lv);                             // het kelderluik (level.kelder)
   kzaalLaadLevel(lv);                              // de kelderzaal (level.kelderZaal)
+  tempelLaadLevel(lv);                             // de tempel (level.tempels)
   if (lv.savGrond) sgBodem();                      // de kleigrond van de savanne (SG)
   vegwLaadLevel(lv);                               // de windsheets van de planten (VEGW)
   if (lv.kruipstammen && lv.kruipstammen.length) kruipstamPic();   // de kruipstam (KRUIPSTAM)
@@ -79212,6 +79325,23 @@ document.querySelectorAll('[data-kopje]').forEach(b => b.onclick = () => sbKopje
 document.getElementById('sbkopjeweg').onclick = () => { if (level.kopjes) level.kopjes.length = 0; if (level.zwevers) level.zwevers = level.zwevers.filter(z => !z.kopje); cv.focus(); };
 document.getElementById('sbloopput').onclick = () => sbLoopput();
 document.getElementById('sbloopputstad').onclick = () => sbLoopput('stad');
+// De tempel voor je uit (TEMPEL): een per klik, links van Amir; Altar gourd legt er meteen een kalebas op
+function sbTempel(){
+  tempelLaad();
+  if (!level.tempels) level.tempels = [];
+  const half = TEMPEL.plateau.w / 2 * tempelKx(nowScale());
+  const verst = level.tempels.reduce((m, o) => Math.min(m, o.x - half), world - 150);
+  level.tempels.push({ x: Math.round(verst - 250 - half), f: false });
+  tempelLeg();
+  cv.focus();
+}
+document.getElementById('sbtempel').onclick = () => sbTempel();
+document.getElementById('sbtempelkal').onclick = () => { (level.tempels || []).forEach((q, i) => tempelKalebasZet(i)); cv.focus(); };
+document.getElementById('sbtempelweg').onclick = () => {
+  if (level.tempels) level.tempels.length = 0;
+  for (let j = hppotions.length - 1; j >= 0; j--) if (hppotions[j].tempel != null) hppotions.splice(j, 1);
+  tempelLeg(); cv.focus();
+};
 document.getElementById('sbloopputweg').onclick = () => { if (level.loopPutten) level.loopPutten.length = 0; if (level.zwevers) level.zwevers = level.zwevers.filter(z => !z.loopput); cv.focus(); };
 document.getElementById('sbholstamlang').onclick = () => sbHolstam({ n: 3 });
 document.getElementById('sbholstamklein').onclick = () => sbHolstam({ s: 0.58, n: 0.3 });
@@ -80882,7 +81012,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'wapen', 'naam', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'wapen', 'naam', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -83750,6 +83880,7 @@ function mpcHostStap(dt){
       mpcBanner('Round ' + C.ronde, 1.6);
       if (buitKistenDicht()) pvpZend({ t: 'kistDicht' });   // een baaskist die nog niet leeg is gaat dicht (BUIT)
       mpcTonNieuw();
+      tempelRonde();                                  // misschien een kalebas op het altaar van de tempel (TEMPEL)
       // om de 3 rondes een andere map; met een winkel gebeurt dat bij het verlaten van de winkel (mpcVersieNaWinkel),
       // alleen zonder winkel nog hier, aan het begin van de ronde
       if (!R.winkelNa && C.ronde > 1 && (C.ronde - 1) % MPC_VERSIE.elke === 0) mpcVersieWissel();
@@ -84135,6 +84266,8 @@ function mpCoopOntvang(m){
   if (m.t === 'hl'){ if (!pvp.host) hinderStart(m.i); return true; }
   if (m.t === 'hlvrij'){ if (!pvp.host) hinderVrijLokaal(m.i); return true; }
   if (m.t === 'ton'){ if (!tonnen.some(t => t.mpId === m.d.id)) mpcTonZet(m.d, true); return true; }
+  if (m.t === 'tkal'){ if (!pvp.host) tempelKalebasZet(m.i); return true; }      // de host legde een kalebas op het altaar (TEMPEL)
+  if (m.t === 'tkalPak'){ tempelKalebasWeg(m.i); return true; }                 // een teamgenoot pakte hem
   if (m.t === 'tonH'){ const t = tonnen.find(o => o.mpId === m.id); if (pvp.host && t) mpcTonRaak(t, m.from, m.p); return true; }
   if (m.t === 'tonR'){ const t = tonnen.find(o => o.mpId === m.id); if (!pvp.host && t) mpcTonRaakOrig(t, m.from, true); return true; }
   if (m.t === 'buit'){ mpcBuitKrijg(m.k); return true; }

@@ -1,0 +1,80 @@
+// Proefrit voor de tempel (TEMPEL) in de sandbox: de knop Tempel zet het plateau met het heiligdom neer, Amir loopt de
+// treden op zonder te springen (opstapjes: 28, 56, 84, 112), de kalebas op het altaar pak je bovenop het plateau, en de knikkerzak geeft per drie rondes precies een kalebas.
+// node tools/tempel_test.js [map voor de afdrukken]
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const shots = process.argv[2] || null;
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; }
+    const t = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg' }[path.extname(f)] || 'application/octet-stream';
+    r.writeHead(200, { 'Content-Type': t }); r.end(d); });
+}).listen(0, async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const fouten = new Set(); let fout = 0;
+  page.on('pageerror', e => fouten.add('fout: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') fouten.add('console: ' + m.text()); });
+  page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
+  const ok = (naam, waar, info) => { console.log((waar ? 'OK   ' : 'FOUT ') + naam + (info !== undefined ? '  ' + JSON.stringify(info) : '')); if (!waar) fout++; };
+  let n = 0;
+  const schiet = async naam => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, String(n++).padStart(2, '0') + '_' + naam + '.png') }); } };
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.waitForFunction(() => typeof startSandbox === 'function');
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => startSandbox());
+  await page.addStyleTag({ content: '#sandbox{display:none!important}' });
+  await page.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 });
+  await page.waitForTimeout(1000);
+  // neerzetten
+  await page.evaluate(() => document.getElementById('sbtempel').click());
+  await page.waitForFunction(() => tempelImgs && imgReady(tempelImgs.plateau) && imgReady(tempelImgs.heilig), null, { timeout: 30000 });
+  const tr = await page.evaluate(() => level.terraces.filter(t => t.tp).map(t => ({ l: Math.round(t.l), r: Math.round(t.r), h: t.h })));
+  ok('vier loopvlakken: 28, 56, 84, 112', tr.map(t => t.h).join() === '28,56,84,112', tr);
+  const q = await page.evaluate(() => level.tempels[0]);
+  // de treden oplopen, van rechts
+  await page.evaluate(x => { world = x; ph = 0; pvh = 0; }, tr[0].r + 120);
+  await page.waitForTimeout(400);
+  const spoor = [];
+  await page.keyboard.down('ArrowLeft');
+  for (let i = 0; i < 40; i++){
+    await page.waitForTimeout(60);
+    spoor.push(await page.evaluate(() => [Math.round(world), Math.round(ph), Math.round(pvh)]));
+    if (spoor[spoor.length - 1][0] < q.x + 60) break;
+  }
+  await page.keyboard.up('ArrowLeft');
+  const hs = [...new Set(spoor.map(s => s[1]))];
+  ok('Amir loopt de treden op tot het bovenvlak', Math.max(...hs) === 112, hs);
+  ok('zonder sprong (geen opwaartse snelheid)', spoor.every(s => s[2] <= 0), spoor.filter(s => s[2] > 0).length);
+  await page.waitForTimeout(500); await schiet('op_het_plateau');
+  // de kalebas op het altaar
+  await page.evaluate(() => { hppotionCarry = 0; hppotionHud(); });
+  await page.evaluate(() => { world = level.tempels[0].x + 900; ph = 0; });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => document.getElementById('sbtempelkal').click());
+  const kal = await page.evaluate(() => hppotions.filter(p => p.tempel === 0).map(p => ({ x: Math.round(p.x), h: Math.round(p.h) })));
+  ok('een kalebas op het altaar', kal.length === 1 && Math.abs(kal[0].h - 251) < 3, kal);
+  // bovenop: wel
+  await page.evaluate(k => { world = k.x + 140; ph = 112; pvh = 0; }, kal[0]);
+  await page.waitForTimeout(500); await schiet('kalebas_op_altaar');
+  await page.evaluate(k => { world = k.x; }, kal[0]);
+  await page.waitForTimeout(500);
+  ok('bovenop het plateau gepakt', await page.evaluate(() => !hppotions.some(p => p.tempel === 0) && hppotionCarry === 1));
+  // de knikkerzak: per drie rondes een kalebas
+  const zak = await page.evaluate(() => {
+    tempelZak = []; let n = 0;
+    for (let r = 0; r < 9; r++){ tempelRonde(); if (hppotions.some(p => p.tempel === 0)){ n++; tempelKalebasWeg(0); } }
+    return n;
+  });
+  ok('knikkerzak: 3 op 9 rondes', zak === 3, zak);
+  // een kalebas die er nog ligt: geen tweede, en de zak trekt niet
+  const dubbel = await page.evaluate(() => { tempelZak = [true]; tempelKalebasZet(0); tempelRonde(); return { n: hppotions.filter(p => p.tempel === 0).length, zak: tempelZak.length }; });
+  ok('geen tweede kalebas, de zak blijft', dubbel.n === 1 && dubbel.zak === 1, dubbel);
+  // Weg
+  await page.evaluate(() => document.getElementById('sbtempelweg').click());
+  ok('Weg haalt alles weg', await page.evaluate(() => !level.tempels.length && !level.terraces.some(t => t.tp) && !hppotions.some(p => p.tempel != null)));
+  console.log(fouten.size ? [...fouten].join('\n') : 'geen fouten in de console');
+  console.log(fout ? fout + ' FOUT' : 'alles OK');
+  await browser.close(); srv.close();
+});
