@@ -37963,15 +37963,32 @@ function stadVerteZet(c, x, voet, s, flip){
 function stadVerteRij(R, voet, f0, seed, rand){
   if (!STAD_VERTE.daken) return false;
   stadVerteLaad();
-  const VG = STAD_VERTE.groep, VP = STAD_VERTE.palm, S = level.stad;
+  const VG = STAD_VERTE.groep;
   if (!stadVerteImgs.groep.every(imgReady)) return false;
-  const kd = VG.s * f0, kp = VP.s * f0, stap = VG.stap * kd, off = -world * R.par;
+  const kd = VG.s * f0, stap = VG.stap * kd, off = -world * R.par;
   // de rij staat iets hoger: daaronder loopt de nevel door tot de voet van de rij (en verder tot de grond, stadAchter)
   const lift = STAD_VERTE.lift * H;
   // achterTot (rand): de daken beginnen bij plek rand.k, de nevel eronder bij hun linkerkant
   const van = rand ? rand.k : -Infinity, nl = rand ? Math.max(0, rand.x) : 0;
   ctx.fillStyle = 'rgb(' + stadVerte().nevel.join(',') + ')'; ctx.fillRect(nl, voet - lift - 1, W - nl, lift + 2);
   voet -= lift;
+  const i0 = Math.max(van, Math.floor((-off - W) / stap) - 1), i1 = Math.ceil((W * 1.5 - off) / stap) + 1;
+  // eerst als strook (een keer gebakken, per beeld een drawImage), anders stuk voor stuk
+  let daken = STAD_VERTE_STROOK ? stadVerteStrookTeken(R, voet, f0, seed, rand, off, i0, i1) : null;
+  if (!daken){
+    const P = stadVertePlan(R, f0, seed, rand, i0, i1);
+    for (const s of P.stukken) stadVerteZet(s.c, off + s.u, voet + s.dy, s.k, s.flip);
+    daken = P.daken;
+  }
+  if (STAD_VERTE.rook) stadVerteRook(daken.filter(d => d.i >= i0 && d.i <= i1).map(d => ({ i: d.i, mid: off + d.u, w: d.w, h: d.h })), voet, seed);
+  return true;
+}
+// waar de stukken van de verste rij staan, voor de plekken i0 tot i1: x op de rij (u, het scherm is off + u), in
+// tekenvolgorde (moskee, palmen erachter, daken, palmen ervoor), en de daken apart voor de rook
+function stadVertePlan(R, f0, seed, rand, i0, i1){
+  const VG = STAD_VERTE.groep, VP = STAD_VERTE.palm, S = level.stad;
+  const kd = VG.s * f0, kp = VP.s * f0, stap = VG.stap * kd;
+  const stukken = [], daken = [];
   // de moskee eerst: de daken staan ervoor
   let mosL = null, mosR = null;
   if (S.moskee !== false){
@@ -37979,39 +37996,95 @@ function stadVerteRij(R, voet, f0, seed, rand){
     if (c){
       const km = STAD_VERTE.moskee.s * f0, mw = c.width * km;
       const mx = S.moskee != null ? S.moskee : (S.paleis != null ? S.paleis : -2500) + STAD_VERTE.moskee.voor;
-      const sx = W / 2 + (mx - world) * R.par - mw / 2;
-      if (!rand || sx >= rand.x){                            // niet voorbij de rand van de stad
-        stadVerteZet(c, sx, voet + 0.004 * H, km, false);
-        mosL = sx + mw * 0.2; mosR = sx + mw * 0.8;
+      const u = W / 2 + mx * R.par - mw / 2;
+      if (!rand || u >= rand.x + world * R.par){              // niet voorbij de rand van de stad (rand.x schuift met de rij)
+        // alleen als hij in het stuk rij valt (een strook hoeft niet tot een moskee ver buiten beeld door te lopen)
+        if (u + mw > i0 * stap - W * 0.25 - stap && u < (i1 + 1) * stap - W * 0.25 + stap) stukken.push({ c, u, dy: 0.004 * H, k: km, flip: false });
+        mosL = u + mw * 0.2; mosR = u + mw * 0.8;
       }
     }
   }
-  const i0 = Math.max(van, Math.floor((-off - W) / stap) - 1), i1 = Math.ceil((W * 1.5 - off) / stap) + 1;
   const palmen = (voor) => {
     for (let i = i0; i <= i1; i++){
       const h = stadVerteHash(seed, i, 2);
       if (h >= VP.kans || (h < VP.kans * VP.voor) !== voor) continue;
       const n = Math.floor(stadVerteHash(seed, i, 3) * VP.n), c = stadVerteStuk('palm', n);
       if (!c) continue;
-      const x = off + i * stap - W * 0.25 - c.width * kp / 2;
-      if (mosL !== null && x + c.width * kp > mosL && x < mosR) continue;
-      stadVerteZet(c, x, voet + 0.003 * H, kp, stadVerteHash(seed, i, 4) < 0.5);
+      const u = i * stap - W * 0.25 - c.width * kp / 2;
+      if (mosL !== null && u + c.width * kp > mosL && u < mosR) continue;
+      stukken.push({ c, u, dy: 0.003 * H, k: kp, flip: stadVerteHash(seed, i, 4) < 0.5 });
     }
   };
   palmen(false);
-  const daken = [];
   for (let i = i0; i <= i1; i++){
     const n = Math.floor(stadVerteHash(seed, i, 0) * VG.n), c = stadVerteStuk('groep', n);
     if (!c) continue;
-    const w = c.width * kd, mid = off + i * stap - W * 0.25 + stap / 2 + (stadVerteHash(seed, i, 1) - 0.5) * 2 * VG.schuif * kd;
+    const w = c.width * kd, mid = i * stap - W * 0.25 + stap / 2 + (stadVerteHash(seed, i, 1) - 0.5) * 2 * VG.schuif * kd;
     if (mosL !== null && mid > mosL && mid < mosR) continue;   // de moskee blijft te lezen
-    const flip = stadVerteHash(seed, i, 5) < 0.5;
-    stadVerteZet(c, mid - w / 2, voet, kd, flip);
-    daken.push({ i, mid, w, h: c.height * kd });
+    stukken.push({ c, u: mid - w / 2, dy: 0, k: kd, flip: stadVerteHash(seed, i, 5) < 0.5 });
+    daken.push({ i, u: mid, w, h: c.height * kd });
   }
   palmen(true);
-  if (STAD_VERTE.rook) stadVerteRook(daken, voet, seed);
-  return true;
+  return { stukken, daken };
+}
+// ---- de verste rij als strook: moskee, palmen en daken een keer voorgetekend, per beeld alleen verschoven ----
+// Stuk voor stuk was dat de helft van alle drawImage per beeld in de stad (Co-op Survival, Ishmul, The Clay City). Nu
+// bakt stadVerteStrookTeken de stukken van een flink stuk rij (het scherm plus STROOK.marge per kant) in een canvas op
+// schermresolutie en zet hij elk beeld alleen het stuk in beeld neer, op hele schermpixels, zoals stadRijStrookTeken.
+// Opnieuw bakken als de rij uit de strook schuift, het uitzicht, de schermmaat of het level wisselt. Zoomt de camera
+// (f0 verandert), dan tekent de rij zich even stuk voor stuk tot de maat STROOK.rust beelden vast staat: de stukken
+// staan niet in verhouding tot f0 (W * 0.25), dus verschalen klopt niet. De rook en de nevel blijven per beeld.
+// STAD_VERTE_STROOK = false geeft de oude weg terug (tools/beeldgelijk.js --vlag STAD_VERTE_STROOK vergelijkt de twee)
+var STAD_VERTE_STROOK = true;
+let stadVerteStrook = null;
+function stadVerteStrookTeken(R, voet, f0, seed, rand, off, i0, i1){
+  if (!stadVerteImgs.palm.every(imgReady) || !imgReady(stadVerteImgs.moskee)) return null;   // eerst alles binnen
+  const ra = rand ? rand.k + '|' + Math.round(rand.x + world * R.par) : '';
+  const sl = [level.name, seed, DPR, W, H, stadVerte().sleutel, ra].join('|');
+  let S = stadVerteStrook;
+  const vast = S && S.sl === sl && S.level === level;
+  if (vast && S.f0 !== f0){
+    S.rust = S.rustF === f0 ? S.rust + 1 : 0; S.rustF = f0;
+    if (S.rust < STROOK.rust) return null;                    // de camera zoomt: stuk voor stuk
+  }
+  if (!vast || S.f0 !== f0 || i0 < S.ia || i1 > S.ib){
+    const stap = STAD_VERTE.groep.stap * STAD_VERTE.groep.s * f0, marge = Math.ceil(W * STROOK.marge / stap);
+    S = stadVerteStrook = stadVerteStrookMaak(R, f0, seed, rand, Math.max(rand ? rand.k : -Infinity, i0 - marge), i1 + marge);
+    S.sl = sl; S.level = level;
+  }
+  const d = S.d, pas = v => Math.round(v * d) / d;
+  const sx = pas(off + S.u0), sy = pas(voet - S.boven);
+  const bw = S.cv.width / d;
+  const px0 = Math.max(0, Math.floor(-sx * d)), px1 = Math.min(S.cv.width, Math.ceil((W - sx) * d));
+  if (px1 > px0){
+    const glad = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = false;                        // 1 op 1 op hele schermpixels
+    ctx.drawImage(S.cv, px0, 0, px1 - px0, S.cv.height, sx + px0 / d, sy, (px1 - px0) / d, S.cv.height / d);
+    ctx.imageSmoothingEnabled = glad;
+  }
+  return S.daken;
+}
+function stadVerteStrookMaak(R, f0, seed, rand, ia, ib){
+  const P = stadVertePlan(R, f0, seed, rand, ia, ib);
+  let u0 = Infinity, u1 = -Infinity, boven = 1, onder = 1;
+  for (const s of P.stukken){
+    const w = s.c.width * s.k, h = s.c.height * s.k;
+    u0 = Math.min(u0, s.u); u1 = Math.max(u1, s.u + w);
+    boven = Math.max(boven, h - s.dy); onder = Math.max(onder, s.dy);
+  }
+  if (!P.stukken.length){ u0 = 0; u1 = 1; }
+  u0 = Math.floor(u0); boven = Math.ceil(boven); onder = Math.ceil(onder) + 1;
+  const d = DPR, cv2 = document.createElement('canvas');
+  cv2.width = Math.max(1, Math.ceil((u1 - u0) * d)); cv2.height = Math.ceil((boven + onder) * d);
+  const x = cv2.getContext('2d');
+  x.imageSmoothingQuality = ctx.imageSmoothingQuality;
+  x.setTransform(d, 0, 0, d, 0, 0);
+  for (const s of P.stukken){
+    const w = s.c.width * s.k, h = s.c.height * s.k, sx = s.u - u0, sy = boven + s.dy - h;
+    if (s.flip){ x.save(); x.translate(sx + w, 0); x.scale(-1, 1); x.drawImage(s.c, 0, sy, w, h); x.restore(); }
+    else x.drawImage(s.c, sx, sy, w, h);
+  }
+  return { cv: cv2, d, f0, ia, ib, u0, boven, daken: P.daken, rust: 0, rustF: f0 };
 }
 // rook: dunne kolommen zachte vlokjes die opstijgen, uitdijen, wegdrijven en vervagen. Geen staat: elk vlokje is een
 // vaste fase in een lus van `duur` seconden

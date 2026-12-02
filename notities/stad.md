@@ -371,6 +371,13 @@ moskee als stijlreferentie voor de rest), de bronplaten staan in `verte/bron/` e
   zonder plaat. Bij nacht (meer dan half) vliegen ze niet. Eerst lag de afstand in wereld-px (3600), maar met de parallax van 0,06 gaf dat elke 216 schermpx een groepje: tien tot vijftien gieren tegelijk. Lege plekken (`leeg`) staan op 0: de laag schuift in een heel level maar een halve
   schermbreedte op, dus een lege plek bleef het hele level leeg (Stad 1 had zo geen enkele gier).
 - In de sandbox onder De stad: **Verte** (daken of de oude minigevels), **Gieren** en **Rook**, elk aan en uit.
+- Als strook (`STAD_VERTE_STROOK`, `stadVerteStrookTeken`, `stadVertePlan`): de moskee, de palmen en de daken worden een
+  keer gebakken voor het scherm plus `STROOK.marge` per kant, en per beeld als een drawImage op hele schermpixels
+  neergezet, zoals de twee rijen ervoor (`stadRijStrookTeken`). Stuk voor stuk was het de helft van alle drawImage per
+  beeld in de stad; in Stad 1 (headless, zonder GPU) ging het van zo'n 22 naar 27 tot 30 fps. Opnieuw bakken als de rij
+  uit de strook schuift of het level, de schermmaat, het uitzicht of de rand van `achterTot` wisselt. Zoomt de
+  meekijkende camera, dan tekent de rij zich stuk voor stuk tot de maat `STROOK.rust` beelden vast staat. De nevel en de
+  rook blijven per beeld. `tools/beeldgelijk.js --vlag STAD_VERTE_STROOK` vergelijkt: alleen herbemonstering langs de randen.
 
 Nog niet: lichtjes in de ramen van de daken en de moskee bij nacht (suggestie 3 van A2), palmen in de middelste rij.
 
