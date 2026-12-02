@@ -203,6 +203,12 @@ de lobby staat dan in het staande stokframe.
 - **Wie stuurt de vijanden:** de laptop van de host denkt voor alle vijanden en stuurt hun plek en plaatje naar de gast (net
   zoals `pvpVang` dat voor Amir doet). Op dezelfde wifi merk je de vertraging niet. Een treffer van de gast gaat als bericht
   naar de host, die de hit-functie aanroept. Een vijand kiest de dichtstbijzijnde levende Amir als doel.
+  Een speler op een ander niveau dan de vijand (de vloer onder hem scheelt meer dan `BAN_HOOGTE` met die van de vijand,
+  een galerij, dak of terras) komt achteraan: staat er een teamgenoot op het niveau van de vijand, dan gaat die voor, hoe
+  ver ook (`MPC_NIVEAU` in `mpcDoel`). Vogels doen niet mee. Een kruisboogschutter en een spugende slang (zwart, knock)
+  houden een speler op een ander niveau wel als doel, maar alleen met een vrij schot: zit er grond, rots of een galerij of
+  dak van de stad tussen, dan zoeken ook zij een ander (`mpcSchutter`, `mpcSchotVrij`). Een slang of schorpioen naast een
+  kei blijft je op die kei bijten: een kei telt niet als ander niveau.
 - **Elkaar niet raken:** geen steek, zwaai of speer van de een raakt de ander. Een speer van de ander in de vlucht zie je niet, maar wel als hij neerkwam (zijn `jav` uit `s`, als `st` niet `vlucht` is) en zijn losse speren op de grond (`ls`, `pvpLosZend`, `pvpLosTeken`, zie "Wat er over de lijn gaat" in `notities/pvp.md`). Alleen beeld: oprapen kan alleen wie hem gooide. `tools/mptest.js --proef` kijkt na dat de host en de tweede gast een losse speer van de gast zien en dat hij weer weg is als de gast hem opraapt.
 - **Rondes:** ronde 1 heeft `start` vijanden, elke ronde `erbij` meer, willekeurig uit de gekozen soorten (bij Both de helft
   van de keren de moeilijke). Ze druppelen binnen over een paar seconden, niet allemaal tegelijk. Tussen twee rondes `pauze`
