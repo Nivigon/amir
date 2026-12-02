@@ -36,14 +36,15 @@ Nagekeken in de stijlproef (Test 97), zie onder.
 
 ## Het heiligdom: `tempel.png`
 
-**951 x 498.** Een lemen achterwand met een ronde bovenkant en een ronde nis, onder de nis een leeg stenen altaar, rechts
-daarvan een laag stenen plateautje met een kom en een kalebas, een laag afdak van ruwe palen op twee kromme palen, en
-twee gesneden totempalen met een rode band, net buiten de palen van het afdak. Het afdak is decor, je staat er niet op.
+**969 x 490.** Een lemen achterwand met een ronde bovenkant en een ronde nis, onder de nis een leeg stenen altaar, rechts
+daarvan een laag stenen plateautje met een kom en een kalebas, een plat dak van palen op twee kromme palen, en twee
+gesneden totempalen met een rode band, net naast de muur. Het dak is beloopbaar, met een zichtbaar bovenvlak zoals de galerij.
 
-- **Grondlijn: y = 497** (de onderste rij, recht afgesneden, geen eigen grond).
-- 1,9 Amir hoog en 3,7 Amir breed (met de totempalen; de palen van het afdak staan zo'n 3,2 Amir uit elkaar). De muur
-  zelf is 1,6 Amir hoog, het afdak steekt erboven uit.
-- **Op het plateau:** in het midden, **links op x 382** van `tempel_plateau.png` (rechts 1333), met zijn **grondlijn op
+- **Grondlijn: y = 489** (de onderste rij, recht afgesneden, geen eigen grond).
+- **Het dak:** het bovenvlak loopt van y 6 tot 30, de looplijn op **y 20**, beloopbaar van x 50 tot 925; de balk eronder
+  houdt op bij y 65. Op het plateau: looplijn y -457, onderkant y -412, x 423 tot 1298 (2,33 Amir boven de grond).
+- 1,9 Amir hoog en 3,7 Amir breed (met de totempalen). De muur zelf is 1,6 Amir hoog, het dak ligt erboven.
+- **Op het plateau:** in het midden, **links op x 373** van `tempel_plateau.png` (rechts 1342), met zijn **grondlijn op
   y 12** van het plateau: 8 px in de achterrand van het bovenvlak. Zo staat hij achteraan, en blijft het bovenvlak ervoor
   (looplijn y 30) vrij om te vechten. Teken het heiligdom achter de personages en na het plateau.
 - Los van het plateau, dus te verschuiven. De totempalen staan wel vast in de plaat.
@@ -56,10 +57,12 @@ twee gesneden totempalen met een rode band, net buiten de palen van het afdak. H
 | heiligdom | d0be20d2 | eerste ronde: drie bijna gelijke ontwerpen naast elkaar, stijlreferentie `bron/stijlref2.jpg` (ronde hut, koepelhut, wal) |
 | heiligdom | 44403a75 | edit: een ontwerp, groter, gesneden totempalen (de eerste versie, `bron/tempel_grok_44403a75.png`) |
 | heiligdom | 8b799097 | edit: een kwart breder, de kom en de kalebas van het altaar naar een laag stenen plateautje ernaast |
-| heiligdom | **178fdd62** | edit: de bovenkant van de muur weer rond (de huidige versie) |
+| heiligdom | 178fdd62 | edit: de bovenkant van de muur weer rond |
+| heiligdom | **7a24b336** | edit van 178fdd62 met de galerij als tweede beeld (alleen de kijkhoek): het afdak een plat dek van palen met een zichtbaar bovenvlak (de huidige versie) |
 
 - `bron/plateau_grok_949411db.png` is de rij y 400 tot 900 van het origineel (1728 x 1152), op ware grootte.
-- `bron/tempel_grok_178fdd62.png` is de uitsnede (200, 100) tot (2128, 800) van het origineel (2128 x 912).
+- `bron/tempel_grok_7a24b336.png` is het hele origineel (2336 x 848); `bron/tempel_grok_178fdd62.png` de uitsnede (200, 100)
+  tot (2128, 800) van de vorige versie.
 - Grok hield de treden even hoog (33 px), maar niet op de maat van de gids; het knipscript zet ze op 29 px. Grok zette
   de totempalen een eind buiten de palen van het afdak; het knipscript schuift ze tot net naast de palen.
 
@@ -73,6 +76,8 @@ Live als los bouwstuk, klaar voor de map The Raid (die er nog niet is): het leve
 - **De kalebas op het altaar:** aan het begin van elke ronde van Co-op trekt de host uit een knikkerzak van 3 met 1 raak
   (`TEMPEL.kalebas`) of er een kalebas op het lege altaar komt; ligt er nog een, dan niet. Hij zweeft een stukje (0,12 Amir) boven het
   altaar en deint heel licht op en neer (`zweef`, `bob`); je pakt hem bovenop het plateau. De gasten krijgen hem met `tkal`, wie hem pakt meldt `tkalPak` (doorgestuurd via `MP_DOOR`).
+- **Het dak** is een onzichtbare zwevende laag (`tempelDak`) op 584 (2,25 Amir), de onderkant op 541: je loopt eronderdoor
+  op het plateau en staat erop als je er komt. Hoe je erop komt is nog open.
 - Sandbox, rij Savannedorp: **Tempel** (een per klik, links van Amir), **Altar gourd** (meteen een kalebas), **Weg**.
 - Proefrit: `node tools/tempel_test.js [map]`.
 

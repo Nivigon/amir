@@ -90,17 +90,18 @@ print('tempel_plateau.png', W + 2 * M, 'x', H, 'looplijn', L,
 
 
 # ================= het heiligdom (tempel.png) =================
-# Bron: bron/tempel_grok_178fdd62.png, de uitsnede (200, 100) tot (2128, 800) van Grok 178fdd62 (2128 x 912).
+# Bron: bron/tempel_grok_7a24b336.png, het hele origineel van Grok 7a24b336 (2336 x 848), op ware grootte.
 # Zo gegroeid: d0be20d2 (eerste ronde) -> 44403a75 (een ontwerp, gesneden totempalen) -> 8b799097 (breder, kom en
-# kalebas van het altaar af naar een laag stenen plateautje ernaast) -> 178fdd62 (de bovenkant van de muur weer rond).
-# Grok zette de totempalen een stuk buiten de palen van het afdak; hier schuiven ze tot net naast de palen.
-T_SCHAAL = 0.775           # bron-px naar 259 px per Amir: even hoog als de eerste versie (1,9 Amir)
-TOTEM_L = (256, 335)       # x-bereik van de linker totempaal in de bron
-TOTEM_R = (1448, 1527)
-TOTEM_NAAR = (318, 1465)   # nieuw midden in de bron: een paar px naast de palen van het afdak
-BODEM = 647                # onderrand in de bron
+# kalebas van het altaar af naar een laag stenen plateautje ernaast) -> 178fdd62 (de bovenkant van de muur weer rond)
+# -> 7a24b336 (het afdak een beloopbaar dek van palen met een zichtbaar bovenvlak, de kijkhoek van de galerij).
+# Grok zette de totempalen een stuk buiten de palen van het afdak; hier schuiven ze tot net naast de muur.
+T_SCHAAL = 0.651           # bron-px naar 259 px per Amir: het altaar en de nis even groot als in de vorige versie
+TOTEM_L = (316, 406)       # x-bereik van de linker totempaal in de bron
+TOTEM_R = (1767, 1860)
+TOTEM_NAAR = (392, 1787)   # nieuw midden in de bron: een paar px naast de muur
+BODEM = 786                # onderrand in de bron
 
-t = np.asarray(Image.open('bron/tempel_grok_178fdd62.png').convert('RGB')).astype(float)
+t = np.asarray(Image.open('bron/tempel_grok_7a24b336.png').convert('RGB')).astype(float)
 
 def ontwit(rgb):
     # alfa uit de afstand tot wit, en het wit uit de randkleur halen
@@ -118,7 +119,7 @@ def ontwit(rgb):
 lagen = ontwit(t)
 romp = lagen.copy()
 totems = []
-TOTEM_Y = 130              # de palen beginnen onder het afdak; daarboven blijft alles staan
+TOTEM_Y = 180              # de palen beginnen onder het afdak; daarboven blijft alles staan
 for (l, r) in (TOTEM_L, TOTEM_R):
     tot = lagen[:, l:r].copy(); tot[:TOTEM_Y, :, 3] = 0
     totems.append(tot)

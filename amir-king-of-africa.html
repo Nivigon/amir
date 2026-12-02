@@ -10094,6 +10094,8 @@ function loopputTeken(groundY, scale, cx){
 // afdak op twee palen, twee totempalen). Allebei achter de personages getekend.
 // Botsing zoals de trap van de kelderzaal: per trede een onzichtbaar opstapje (look 'geen', opstap), de hogere over de lagere
 // heen. Amir en de lopende vijanden (bandieten) lopen de treden op, slangen en schorpioenen niet (geenOpstap, zie "opstapjes").
+// Het afdak is een dek van palen met een zichtbaar bovenvlak, zoals de galerij: een onzichtbare zwevende laag (tempelDak) op
+// 2,25 Amir, waar je op staat en onderdoor loopt. Hoe je erop komt is nog open (op verzoek: dat komt later).
 // Een wereld-x is een schermpixel, dus de breedte schaalt met nowScale() en de hoogte niet: tempelStap legt de treden opnieuw
 // als het beeld van maat verandert.
 // De kalebas op het altaar: aan het begin van elke ronde van Co-op trekt de host uit een knikkerzak (TEMPEL.kalebas, regel
@@ -10105,8 +10107,11 @@ const TEMPEL = {
   plateau: { src: 'tempel_plateau.png', w: 1716, h: 200, loop: 146,        // loop: de looplijn van de grond in de plaat
              banden: [[4, 1712], [116, 1600], [228, 1488], [340, 1376]],   // trede 1, 2, 3 en het bovenvlak (x in px)
              stap: 29 },                             // de hoogte van een trede in px (onder OPSTAP.max)
-  heilig: { src: 'tempel.png', w: 951, h: 498, x: 382, y: 12 },   // links op x 382 van het plateau, de onderrand op y 12
-  altaar: { x: 818, y: -113 },                       // het midden van het altaar in px van het plateau (boven de plaat: negatief)
+  heilig: { src: 'tempel.png', w: 969, h: 490, x: 373, y: 12 },   // links op x 373 van het plateau, de onderrand op y 12
+  altaar: { x: 818, y: -117 },                       // het midden van het altaar in px van het plateau (boven de plaat: negatief)
+  // het dak: een dek van palen met een zichtbaar bovenvlak, zoals de galerij. In px van het plateau: van l tot r, de
+  // looplijn midden in het bovenvlak (loop) en de onderkant van de balk (onder); je loopt eronderdoor
+  dak: { l: 423, r: 1298, loop: -457, onder: -412 },
   kalebas: { knikkers: 3, raak: 1,                  // per ronde: 1 op 3 een kalebas op het altaar
              zweef: 0.12, bob: 0.6 }                 // hij zweeft een stukje (in Amir) boven het altaar en deint heel licht
 };
@@ -10128,13 +10133,21 @@ function tempelTreden(q, sc){
     return { l: Math.min(a, b), r: Math.max(a, b), h: Math.round(P.stap * (i + 1) * TEMPEL_KY()), look: 'geen', opstap: true, tp: true };
   });
 }
+// het dak als onzichtbare zwevende laag: bovenop loop je, eronder stoot je je hoofd niet (de onderkant ligt hoog)
+function tempelDak(q, sc){
+  const D = TEMPEL.dak, P = TEMPEL.plateau, a = tempelWx(q, D.l, sc), b = tempelWx(q, D.r, sc);
+  return { l: Math.min(a, b), r: Math.max(a, b), h: Math.round((P.loop - D.loop) * TEMPEL_KY()),
+           onder: Math.round((P.loop - D.onder) * TEMPEL_KY()), look: 'geen', tp: true };
+}
 function tempelLeg(){
   tempelSc = nowScale();
   if (!level) return;
   const T = level.tempels || [];
-  if (!T.length && !(level.terraces || []).some(t => t.tp)) return;
+  if (!T.length && !(level.terraces || []).some(t => t.tp) && !(level.zwevers || []).some(z => z.tp)) return;
   level.terraces = (level.terraces || []).filter(t => !t.tp);
   for (const q of T) level.terraces.push(...tempelTreden(q, tempelSc));
+  level.zwevers = (level.zwevers || []).filter(z => !z.tp);
+  for (const q of T) level.zwevers.push(tempelDak(q, tempelSc));
   for (const p of hppotions) if (p.tempel != null && T[p.tempel]) p.x = tempelAltaar(T[p.tempel]).x;   // de kalebas schuift mee
 }
 // bij de start van het level: de treden, en een verse knikkerzak
