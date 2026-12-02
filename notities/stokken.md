@@ -485,7 +485,7 @@ De drop van Reinier (het ontwerp, de drop en de breek-animatie staan in het proj
 draagt een Kovu naast je andere stok: wat die stok doet blijft (`stokHoutNu` geeft zijn nummer, `KOVU.naast`), Kovu komt
 erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
 - Omsingeld: `KOVU.vanaf` (3) levende vijanden binnen `KOVU.bereik` (2,5) Amir aan elke kant, op zijn hoogte (`kovuTel`).
-  Dan ontwaakt hij (`kovuWakker`, `KOVU.na` s naloop tegen geflakker): de doffe klap `sounds/bijl_grond.mp3` (geen freeze,
+  Dan ontwaakt hij (`kovuWakker`, `KOVU.na` s naloop tegen geflakker): de stem van de veteraan (sinds 02-12-2026: `sounds/kovu/wakker1` tot `3`, grom, lach of "Amka" op de doffe klap, dubbele knikkerzak, `kovuOntwaakSpeel`, zie `sounds/kovu/README.md`; was alleen `sounds/bijl_grond.mp3`) (geen freeze,
   lastig in Co-op), een groene ring aan zijn voeten en de groene gloed (in het gloedblok van de woede, `kovuGloed`) die
   met `KOVU.af` per seconde wegebt.
 - Vijanden in die cirkel `KOVU.traag` (15%) trager: hun hele update krijgt een kleinere dt (`kovuTraagK`), dus lopen,
