@@ -14,7 +14,7 @@ textuurgrootte niet op (zie `bron/proef_*.jpg`).
 | bestand | maat | wat |
 | --- | --- | --- |
 | `spawnrots.png` | 1536 x 777 | de rots met alle drie de openingen open (de kei zit er niet in) |
-| `achtergrond.png` | 2844 x 1336 | een grotere rotsformatie achter de rots, zodat hij deel lijkt van een grote kopje |
+| `achtergrond.png` | 1536 x 1144 | een rotsmassa achter en boven de rots, zodat hij deel lijkt van een grotere kopje |
 | `kei.png` | 414 x 416 | de losse kei voor links, rond (raakt de grond in een punt), 1,6 Amir |
 | `trede.png` | 363 x 184 | de losse lage rotstrede rechts tegen de rots, looplijn op 0,65 Amir |
 | `kei_gruis.png` | 259 x 107 | een hoopje brokken met wat stof, voor waar de kei lag, 1 Amir breed |
@@ -30,7 +30,8 @@ Opnieuw maken: `python3 design/savanne/spawnrots/bron/spawnrots_knip.py` (vanuit
 | de rots, eerste versie (openingen te smal) | de177b23 | niet gebruikt |
 | edit: openingen onderin twee keer zo breed | 60ec51b5 | niet gebruikt (eerste levering) |
 | edit: een derde laag met een opening op het plateau | **4bcc4d28** | `bron/rots_4bcc4d28.jpg` |
-| de achtergrond (edit van spawnrots.png op wit) | **cdf7dab3** | `bron/achtergrond_cdf7dab3.jpg` |
+| de achtergrond (edit van spawnrots.png op wit) | **8917fe4c** | `bron/achtergrond_8917fe4c.jpg` |
+| afgekeurd: achtergrond twee keer zo breed als de rots (te vol) | cdf7dab3 | niet gebruikt |
 | de kei | **b298f815** | `bron/kei_b298f815.jpg` |
 | de trede (de linker van twee blokken) | **4934cdd6** | `bron/trede_4934cdd6.jpg` |
 | afgekeurd: een hoge trede (werd een gestapelde boomstronk, geen bovenvlak) | 22a9013d | niet gebruikt |
@@ -71,15 +72,14 @@ Alles gemeten in de uitgeknipte platen. Hoogtes in Amir rekenen met 259 px. In d
 
 ### achtergrond.png
 
-- Teken hem **eerst**, en `spawnrots.png` erop. Zijn linkerbovenhoek ligt op **x -633, y -557** ten opzichte van de
-  linkerbovenhoek van `spawnrots.png` (zelfde schaal, 259 px per Amir); zijn grondlijn is y 1323, dezelfde als die van
+- Teken hem **eerst**, en `spawnrots.png` erop. Zijn linkerbovenhoek ligt op **x -1, y -366** ten opzichte van de
+  linkerbovenhoek van `spawnrots.png` (zelfde schaal, 259 px per Amir); zijn grondlijn is y 1132, dezelfde als die van
   de rots (766).
-- Grok tekende de rots zelf kleiner na in deze plaat; het knipscript schaalt de plaat 1,486 keer en schuift hem zo dat
-  zijn rots precies onder `spawnrots.png` valt (ingemeten op de drie openingen). Wat er aan de randen nog van zijn rots
-  te zien is, is gewoon steen van de formatie.
-- Zo'n 11 Amir breed en 5 Amir hoog. Alleen decor: geen loopvlak, geen botsing. De treden staan ervoor.
-- Grok maakte hem al iets lichter en zachter dan de rots (verder weg); een extra waas maakte hem een losse rots, dus
-  die staat uit (`ACHTER_WAAS`).
+- Hij is even breed als de rots en steekt er zo'n 1,4 Amir bovenuit: achter de bovenste laag een hoge ronde kop, en
+  opzij een paar blokken tot boven het plateau. Zo lijkt de rots het voorste stuk van een grotere kopje.
+- Grok tekende de rots zelf kleiner na in deze plaat; het knipscript schaalt de plaat 1,281 keer en schuift hem zo dat
+  zijn rots precies onder `spawnrots.png` valt (ingemeten op de twee openingen onderin en de grondlijn).
+- Alleen decor: geen loopvlak, geen botsing. De treden staan ervoor.
 
 ### kei.png
 
