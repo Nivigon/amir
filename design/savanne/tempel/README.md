@@ -1,0 +1,81 @@
+# De tempel van The Raid (Co-op Survival, savanne)
+
+De laatste stand van het team, helemaal links in het dorp: een lemen plateau met aan beide kanten vier lage treden, en
+achteraan op het plateau een klein heiligdom. Bandieten lopen de treden op, slangen en schorpioenen niet (opstapjes,
+`OPSTAP`, de treden zijn 29 px, onder `OPSTAP.max` 32). Een plek om te vechten, geen paleis.
+
+Stijl: dezelfde familie als de savannehutten en de dorpsmuur: het verweerde oker en roodbruine leem van de koepelhut,
+kleine plekjes leemsteen, de bovenvlakken van donkere aangestampte aarde zoals de kap van de wal. Heel en rond, geen
+afgebrokkelde hoeken, geen puin. Recht van voren. Alles op **259 px per Amir**.
+
+Nagekeken in de stijlproef (Test 97), zie onder.
+
+## Het plateau: `tempel_plateau.png`
+
+**1716 x 200.** De vorm is op exacte maat getekend en gevuld met het leem van Grok (zie `bron/tempel_knip.py`).
+
+- **Looplijn (grond): y = 146.** Zet de plaat met deze rij op de looplijn van het level, niet met zijn onderkant.
+- **Voet: y = 196.** De voorkant loopt 50 px onder de looplijn door (net als de wal), recht afgesneden.
+- **x-randen:** de plaat heeft 4 px witruimte rondom; het plateau zelf loopt van **x 4 tot 1712** (6,6 Amir).
+- Elk loopvlak is een zichtbaar bovenvlak van **52 px diep** (een vijfde Amir, zo diep als de galerij), van schuin
+  boven gezien. De voeten staan in het midden ervan: de looplijn van een trede ligt 26 px boven zijn voorrand.
+
+| | x links | x rechts | voorrand y | looplijn y | boven de grond |
+| --- | --- | --- | --- | --- | --- |
+| grond | | | | 146 | 0 |
+| trede 1 | 4 tot 116 | 1600 tot 1712 | 143 | 117 | 29 px (0,11 Amir) |
+| trede 2 | 116 tot 228 | 1488 tot 1600 | 114 | 88 | 58 px |
+| trede 3 | 228 tot 340 | 1376 tot 1488 | 85 | 59 | 87 px |
+| bovenvlak (trede 4) | 340 | 1376 | 56 | 30 | 116 px (0,45 Amir) |
+
+- Elke trede is **112 px breed** (0,43 Amir), elke stap **29 px** hoog, vier stappen van de grond naar het bovenvlak.
+- Het **bovenvlak** is **1036 px breed** (4 Amir) en helemaal vrij om te lopen; de achterrand ligt op y 4.
+- De stootborden (de verticale randjes tussen de treden) liggen op x 116, 228, 340 en 1376, 1488, 1600.
+- Botsing voorstel: per trede een opstapje (`opstap: true`) of een onzichtbaar loopvlak op de hoogtes hierboven. In de
+  wereld is een plaat-px in de hoogte 251/259 eenheid (treden 28, 56, 84, 112), in de breedte `CHAR_H * nowScale() / 259`.
+
+## Het heiligdom: `tempel.png`
+
+**707 x 498.** Een lemen achterwand met een ronde nis, in de nis een stenen altaar met een kom en een kalebas, een laag
+afdak van ruwe palen op twee kromme palen, en twee gesneden totempalen met een rode band, een aan elke kant van de nis.
+Het afdak is decor, je staat er niet op.
+
+- **Grondlijn: y = 497** (de onderste rij, recht afgesneden, geen eigen grond).
+- Ongeveer 1,9 Amir hoog; de muur zelf 1,6 Amir, het afdak steekt erboven uit. De nis is ongeveer 0,65 Amir hoog (tot het altaar).
+- **Op het plateau:** in het midden, **links op x 504** van `tempel_plateau.png` (rechts 1211), met zijn **grondlijn op
+  y 12** van het plateau: 8 px in de achterrand van het bovenvlak. Zo staat hij achteraan, en blijft het bovenvlak ervoor
+  (looplijn y 30) vrij om te vechten. Teken het heiligdom achter de personages en na het plateau.
+- Los van het plateau, dus te verschuiven. De totempalen staan wel vast in de plaat.
+
+## Grok
+
+| plaat | Grok-ID | wat |
+| --- | --- | --- |
+| plateau | **949411db** | edit van de silhouetgids `bron/gids_plateau.png` (`bron/gids_plateau.py`) met `bron/stijlref.jpg` (koepelhut en wal) als stijlreferentie |
+| heiligdom | d0be20d2 | eerste ronde: drie bijna gelijke ontwerpen naast elkaar, stijlreferentie `bron/stijlref2.jpg` (ronde hut, koepelhut, wal) |
+| heiligdom | **44403a75** | edit van d0be20d2: een ontwerp, groter, gesneden totempalen |
+
+- `bron/plateau_grok_949411db.png` is de rij y 400 tot 900 van het origineel (1728 x 1152), op ware grootte.
+- `bron/tempel_grok_44403a75.png` is de uitsnede (300, 100) tot (1500, 800) van het origineel (1792 x 1008).
+- Grok hield de treden even hoog (33 px), maar niet op de maat van de gids; het knipscript zet ze op 29 px. Grok zette
+  de totempalen buiten de palen van het afdak, ook na de vraag ze naar binnen te zetten; het knipscript zet ze naast de nis.
+
+## Opnieuw maken
+
+```
+cd design/savanne/tempel
+python3 bron/tempel_knip.py          # tempel_plateau.png, tempel.png en bron/proef_plateau_tempel.png
+node bron/proef_test97.js            # de stijlproef (heeft design/savanne/wal/wal_heel.png van de muurbranch nodig)
+```
+
+Na het inbouwen: `python3 tools/gen-offline-manifest.py`.
+
+## Stijlproef (Test 97)
+
+`bron/proef_test97.js` speelt een kopie van Test 97 met het plateau en het heiligdom, de dorpsmuur en de drie hutten, met
+onzichtbare loopvlakken op de maten hierboven. Amir landt op hoogte 28, 56 en 112, precies op de treden.
+
+- `bron/proef_trede.jpg`, `bron/proef_trede2.jpg`: Amir op de eerste en de tweede trede.
+- `bron/proef_plateau.jpg`: Amir op het plateau, voor het heiligdom.
+- `bron/proef_overzicht.jpg`: het plateau naast de wal, Amir op de grond.
+- `bron/proef_hutten.jpg`: de wal naast de hutten, ter vergelijking.
