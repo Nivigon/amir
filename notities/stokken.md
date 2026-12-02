@@ -507,8 +507,11 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   komt onder elk plaatje van de vijand de aura (`kovuAuraBak`), dan de rand, dan het plaatje, en met `voor` nog een deel van de
   aura erover; afgeknipt aan de onderkant van het plaatje (zijn voeten). De brandstof is het vervaagde silhouet (een keer per
   plaatje berekend en bewaard, `kovuBrandstof`), per kolom naar beneden uitgesmeerd, en per cel vuur = brandstof min stromende
-  ruis (`kovuRuisVeld`), ingekleurd met `KOVU_KLEUR`. Op een grove maat (`KOVU_AURA_CEL`, 64 cellen per Amir) en zonder het doek
-  terug te lezen: zo'n 0,4 ms per vijand in de proefomgeving zonder GPU. Hooguit vier plaatjes per vijand per beeld. De
+  ruis (`kovuRuisVeld`), ingekleurd met `KOVU_KLEUR`. Op een grove maat (`KOVU_AURA_CEL`, 44 cellen per Amir, was 64) en zonder het doek
+  terug te lezen. Hooguit vier plaatjes per vijand per beeld.
+  Zuinig (02-12-2026, de opdrachtgever had lag als Kovu ontwaakte): een doek bakt hooguit 20 keer per seconde opnieuw (eerder bij
+  een nieuw plaatje), per beeld hooguit 3 bakbeurten over alle vijanden samen (`KOVU_AURA_BAK`), de voorraden gooien bij vol alleen
+  het oudste weg, en `voor` staat op 0 (geen tweede laag vuur over het lijf). Gemeten in Test 104 met zes bandieten. De
   getallen in `KOVU_AURA` (`rand`, `sterkte`, `lengte`, `breed`, `zacht`, `tongen`, `snelheid`, `wiebel`, `voor`), gekozen
   door de opdrachtgever in het artifact "Kovu flame aura tuning". In de sandbox stelt **Kovu: tuning** (onder Speer en
   spullen) ze live af, met een voorbeeld op elke vijand, drie bandieten, Copy values en Reset (`kovuAuraPaneel`).
