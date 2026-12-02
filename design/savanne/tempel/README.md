@@ -36,13 +36,14 @@ Nagekeken in de stijlproef (Test 97), zie onder.
 
 ## Het heiligdom: `tempel.png`
 
-**969 x 490.** Een lemen achterwand met een ronde bovenkant en een ronde nis, onder de nis een leeg stenen altaar, rechts
+**969 x 514.** Een lemen achterwand met een ronde bovenkant en een ronde nis, onder de nis een leeg stenen altaar, rechts
 daarvan een laag stenen plateautje met een kom en een kalebas, een plat dak van palen op twee kromme palen, en twee
 gesneden totempalen met een rode band, net naast de muur. Het dak is beloopbaar, met een zichtbaar bovenvlak zoals de galerij.
 
-- **Grondlijn: y = 489** (de onderste rij, recht afgesneden, geen eigen grond).
-- **Het dak:** het bovenvlak loopt van y 6 tot 30, de looplijn op **y 20**, beloopbaar van x 50 tot 925; de balk eronder
-  houdt op bij y 65. Op het plateau: looplijn y -457, onderkant y -412, x 423 tot 1298 (2,33 Amir boven de grond).
+- **Grondlijn: y = 513** (de onderste rij, recht afgesneden, geen eigen grond).
+- **Het dak:** het bovenvlak loopt van y 6 tot 58, **52 px diep zoals de galerij** (Grok gaf 28 px, het knipscript rekt die
+  strook op), de looplijn op **y 32**, beloopbaar van x 50 tot 925; de balk eronder houdt op bij y 90. Op het plateau:
+  looplijn y -469, onderkant y -411, x 423 tot 1298 (2,4 Amir boven de grond).
 - 1,9 Amir hoog en 3,7 Amir breed (met de totempalen). De muur zelf is 1,6 Amir hoog, het dak ligt erboven.
 - **Op het plateau:** in het midden, **links op x 373** van `tempel_plateau.png` (rechts 1342), met zijn **grondlijn op
   y 12** van het plateau: 8 px in de achterrand van het bovenvlak. Zo staat hij achteraan, en blijft het bovenvlak ervoor
@@ -76,7 +77,7 @@ Live als los bouwstuk, klaar voor de map The Raid (die er nog niet is): het leve
 - **De kalebas op het altaar:** aan het begin van elke ronde van Co-op trekt de host uit een knikkerzak van 3 met 1 raak
   (`TEMPEL.kalebas`) of er een kalebas op het lege altaar komt; ligt er nog een, dan niet. Hij zweeft een stukje (0,12 Amir) boven het
   altaar en deint heel licht op en neer (`zweef`, `bob`); je pakt hem bovenop het plateau. De gasten krijgen hem met `tkal`, wie hem pakt meldt `tkalPak` (doorgestuurd via `MP_DOOR`).
-- **Het dak** is een onzichtbare zwevende laag (`tempelDak`) op 584 (2,25 Amir), de onderkant op 541: je loopt eronderdoor
+- **Het dak** is een onzichtbare zwevende laag (`tempelDak`) op 596 (2,4 Amir), de onderkant op 540: je loopt eronderdoor
   op het plateau en staat erop als je er komt. Hoe je erop komt is nog open.
 - Sandbox, rij Savannedorp: **Tempel** (een per klik, links van Amir), **Altar gourd** (meteen een kalebas), **Weg**.
 - Proefrit: `node tools/tempel_test.js [map]`.

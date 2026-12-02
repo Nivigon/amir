@@ -1,5 +1,5 @@
 // Proefrit voor de tempel (TEMPEL) in de sandbox: de knop Tempel zet het plateau met het heiligdom neer, Amir loopt de
-// treden op zonder te springen (opstapjes: 28, 56, 84, 112), loopt onder het dak door en staat erop (2,25 Amir), de kalebas op het altaar pak je bovenop het plateau, en de knikkerzak geeft per drie rondes precies een kalebas.
+// treden op zonder te springen (opstapjes: 28, 56, 84, 112), loopt onder het dak door en staat erop (2,4 Amir), de kalebas op het altaar pak je bovenop het plateau, en de knikkerzak geeft per drie rondes precies een kalebas.
 // node tools/tempel_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -57,10 +57,10 @@ const srv = http.createServer((q, r) => {
   ok('onder het dak door, zonder het hoofd te stoten', opTop.length > 5 && opTop.every(h => h === 112), [...new Set(opTop)]);
   // het dak: van boven erop laten vallen, dan staat hij op het dek
   const dak = await page.evaluate(() => { const z = level.zwevers.find(z => z.tp); return { l: Math.round(z.l), r: Math.round(z.r), h: z.h, onder: z.onder }; });
-  ok('het dak ligt op 2,25 Amir (584), de onderkant op 541', dak.h === 584 && dak.onder === 541, dak);
+  ok('het dak ligt op 2,4 Amir (596), de onderkant op 540', dak.h === 596 && dak.onder === 540, dak);
   await page.evaluate(d => { world = (d.l + d.r) / 2 + 150; ph = d.h + 150; pvh = 0; }, dak);
   await page.waitForTimeout(1200);
-  ok('Amir staat op het dak', await page.evaluate(() => Math.round(ph)) === 584, await page.evaluate(() => Math.round(ph)));
+  ok('Amir staat op het dak', await page.evaluate(() => Math.round(ph)) === 596, await page.evaluate(() => Math.round(ph)));
   await schiet('op_het_dak');
   // de kalebas op het altaar
   await page.evaluate(() => { hppotionCarry = 0; hppotionHud(); });

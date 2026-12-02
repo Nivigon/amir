@@ -147,7 +147,18 @@ romp = romp[y0:BODEM, x0:x1]
 im = Image.fromarray(romp.clip(0, 255).astype(np.uint8), 'RGBA')
 im = im.resize((round(im.width * T_SCHAAL), round(im.height * T_SCHAAL)), Image.LANCZOS)
 pad = Image.new('RGBA', (im.width + 2 * M, im.height + M), (0, 0, 0, 0)); pad.paste(im, (M, M))
+# Het bovenvlak van het dak (de rij paalkoppen van y DAK[0] tot DAK[1]) was in Grok maar 28 px diep; de galerij is 52
+# (een vijfde Amir), en daar zijn de animaties op gemaakt. Dus rekken we die strook in de hoogte op tot DAK_DIEP: de
+# voorrand blijft waar hij is, de achterrand komt hoger te liggen, en de rest van de plaat schuift mee naar beneden.
+DAK, DAK_DIEP = (6, 34), 52
+P = np.asarray(pad)
+strook = Image.fromarray(P[DAK[0]:DAK[1]]).resize((pad.width, DAK_DIEP), Image.LANCZOS)
+uit = Image.new('RGBA', (pad.width, pad.height + DAK_DIEP - (DAK[1] - DAK[0])), (0, 0, 0, 0))
+uit.paste(Image.fromarray(P[:DAK[0]]), (0, 0)); uit.paste(strook, (0, DAK[0]))
+uit.paste(Image.fromarray(P[DAK[1]:]), (0, DAK[0] + DAK_DIEP))
+pad = uit
 pad.save('tempel.png')
+print('dak: bovenvlak y', DAK[0], 'tot', DAK[0] + DAK_DIEP, ', looplijn y', DAK[0] + DAK_DIEP // 2)
 print('tempel.png', pad.size, 'grondlijn (onderrand)', pad.height - 1)
 
 
