@@ -17,3 +17,11 @@ En de speciale treffer van Kovu in het gevecht (`kovuSnd.raak`, zie "Kovu" in `n
 De muziek `music/kovu.mp3` is 32 s uit de Suno-versie "Kovu, the Veteran's Scar" (dark ambient noir zoals Kivuli's
 Lantern, 3:17): van 2:04 tot 2:36, met een fade in en uit, zodat de opbloei (2:25 tot 2:40 in het origineel) valt
 rond het moment dat Duka Kovu omhoog houdt. Hij vervangt de winkelmuziek zolang de scène duurt (`DKOVU.sfeer.muz`).
+
+Het ontwaken van Kovu in het gevecht (drie vijanden om je heen, `kovuOntwaakSpeel`, `kovuSnd.ontwaak`, 02-12-2026):
+
+- `stem1.mp3` (grom), `stem2.mp3` (lach) en `stem3.mp3` ("Amka", Swahili voor "word wakker"): de stem van de oude veteraan,
+  uit ElevenLabs Sound Effects, ongemixt bewaard.
+- `wakker1.mp3` tot `wakker3.mp3`: wat het spel speelt, gemengd met ffmpeg: `sounds/bijl_grond.mp3` als klap, de stem
+  (stilte vooraf eraf, +7 dB, 60 ms later) en de glinstering van `omhoog.mp3` van 0,3 tot 1,1 s (250 ms later, zacht in en
+  uit), met een fade aan het eind en een limiter. Een uit de dubbele knikkerzak (2 van elk), `KOVU.ontwaakVol` 0,85.

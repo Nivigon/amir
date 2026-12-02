@@ -24990,6 +24990,7 @@ const KOVU = { vanaf: 3, bereik: 2.5,   // bereik: zoveel Amir aan elke kant (To
   na: 0.8,                    // zo lang blijft hij wakker als er net een vijand te weinig is (geen geflakker)
   op: 3, af: 0.45,            // de gloed: zo snel komt hij op en ebt hij weg (per seconde)
   flitsDuur: 0.6, ontwaakDuur: 0.6,
+  ontwaakVol: 0.85,           // het geluid van het ontwaken (sounds/kovu/wakker1 tot 3)
   vonken: 9,                  // de speciale treffer: zoveel groene splinters die van de vijand wegspatten
   anderVol: 0.5,              // het geluid van de speciale treffer van een teamgenoot (Co-op): zachter dan je eigen
   // de stok naast Kovu: zijn effect blijft (stokHoutNu), en zijn beeld in de andere vuist (STOK.skins)
@@ -25020,7 +25021,8 @@ function kovuAan(){
 }
 function kovuLaad(){
   if (kovuSnd) return;
-  kovuSnd = { wakker: banStemmen('sounds/bijl_grond.mp3', 2), raak: banStemmen('sounds/kovu/raak.mp3', 3) };   // de speciale treffer: de bijlklap met de groene glinstering van Kovu erover (sounds/kovu/README.md)
+  kovuSnd = { wakker: banStemmen('sounds/bijl_grond.mp3', 2), raak: banStemmen('sounds/kovu/raak.mp3', 3),
+    ontwaak: [1, 2, 3].map(n => banStemmen('sounds/kovu/wakker' + n + '.mp3', 1)) };   // het ontwaken: de klap, de stem van de veteraan en de glinstering (sounds/kovu/README.md)   // de speciale treffer: de bijlklap met de groene glinstering van Kovu erover (sounds/kovu/README.md)
 }
 function kovuReset(){ kovuN = 0; kovuWakker = false; kovuNaT = 0; kovuGloedK = 0; kovuOntwaakT = 0; kovuFlitsen.length = 0; }   // kovuZak loopt door over de levels (zakkenRunReset)
 function kovuA(){ return CHAR_H * nowScale(); }
@@ -25043,11 +25045,21 @@ function kovuStap(dt){
   if (!kovuUitlegGezien && running && !paused && !laadWacht && !dead) kovuUitleg();   // de eerste keer in je hand: het venster
   kovuN = kovuTel();
   if (kovuN >= KOVU.vanaf){
-    if (!kovuWakker){ kovuWakker = true; kovuOntwaakT = KOVU.ontwaakDuur; banStemSpeel(kovuSnd.wakker, 0.7); }
+    if (!kovuWakker){ kovuWakker = true; kovuOntwaakT = KOVU.ontwaakDuur; kovuOntwaakSpeel(); }
     kovuNaT = KOVU.na;
   } else if (kovuWakker && (kovuNaT -= dt) <= 0) kovuWakker = false;
   kovuGloedK = kovuWakker ? Math.min(1, kovuGloedK + dt * KOVU.op) : Math.max(0, kovuGloedK - dt * KOVU.af);
   if (kovuOntwaakT > 0) kovuOntwaakT -= dt;
+}
+// het ontwaken: een van de drie stemmen (grom, lach, Amka) uit een dubbele knikkerzak (regel 16: sfeer, 2 van elk),
+// zodat de speler geen vast rijtje hoort
+let kovuStemZak = null;
+function kovuOntwaakSpeel(){
+  if (!kovuStemZak || !kovuStemZak.length){
+    kovuStemZak = [0, 0, 1, 1, 2, 2];
+    for (let i = kovuStemZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [kovuStemZak[i], kovuStemZak[j]] = [kovuStemZak[j], kovuStemZak[i]]; }
+  }
+  banStemSpeel(kovuSnd.ontwaak[kovuStemZak.pop()], KOVU.ontwaakVol);
 }
 // de vertraging van een vijand in zijn buurt: zijn dt maal dit (updateBandieten, updateSchildmannen)
 function kovuTraagK(s){
@@ -70871,7 +70883,7 @@ function zwaaiVak(box, soort){
 // door over de levels van een run, een Co-op-potje of een episode: een zak die een level niet leegraakt (Ardhi 1 op 22) blijft
 // zo eerlijk. Pas een nieuwe run, een nieuw potje of de sandbox begint met verse zakken (regel 16).
 function zakkenRunReset(){
-  critZak = []; speerKansReset(); ardhiZakken = {}; kovuZak = null; buitZakken = {};
+  critZak = []; speerKansReset(); ardhiZakken = {}; kovuZak = null; kovuStemZak = null; buitZakken = {};
 }
 function runReset(){
   zakkenRunReset();
