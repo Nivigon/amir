@@ -55388,6 +55388,8 @@ function banTicketWacht(s, dt, gap, naarJe, binnen, plats, cliff){
 // door in plaats van afstand te pakken, dan tikt hij je speer opzij (clang + vonk op het snijpunt) en zet
 // meteen zijn snelle tegenklap in. Stond hij al te slaan, dan loopt die slag gewoon door (alleen de clang).
 // Zo kun je hem niet vastzetten door te blijven rammen: elke stoot pareert alleen maar, en de haal valt op je.
+// wie slaat er nu: het slot van de speler (0 de host of single player; bij de host met mpcWisselIn de gast)
+function banWie(){ return mpcWissel ? mpcWissel.p : 0; }
 function banPareer(s, vonkWx, vonkY){
   if (s.raz && s.raz.sch) return;                  // als schaduw (RAZ.schaduw) is hij er niet: je steekt door de lucht
   banClang(s.x);
@@ -55397,6 +55399,9 @@ function banPareer(s, vonkWx, vonkY){
     if (s.state === 'run' || s.state === 'look'){ hitstop = Math.max(hitstop, BAN_PAREER_STOP); shake = Math.max(shake, BAN_PAREER_SHAKE); }
     return;
   }
+  // Co-op: bracht een andere speler hem in dekking, dan is dit een parade zonder counter (clang, je steek ketst af,
+  // maar geen tegenklap en geen schade): jij was niet gretig, je teamgenoot raakte hem net (banInvVan)
+  if (mpCoopAan() && !razAan(s) && s.invVan != null && s.invVan !== banWie()){ hitstop = Math.max(hitstop, BAN_PAREER_STOP); return; }
   if (s.state === 'run' || s.state === 'look'){    // nog niet aan het slaan: hij vangt je speer en countert direct
     banSet(s, 'slag'); s.frame = BAN_PAREER_FRAME; s.counter = true;
     s.face = s.x < playerX() ? 1 : -1;             // naar je toe
@@ -55414,7 +55419,7 @@ function hitBandiet(s){
     if (s.duwId === duwId) return false;            // een keer per duw
     s.duwId = duwId; duwRaak = true; lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
     s.knock = (s.x < playerX() ? -1 : 1) * COMBO.terug.v;
-    s.flash = 0.3; s.inv = BAN_INV_T; s.counter = false; banSet(s, 'run'); s.rust = COMBO.terug.rust; s.traag = COMBO.terug.traag;
+    s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); s.counter = false; banSet(s, 'run'); s.rust = COMBO.terug.rust; s.traag = COMBO.terug.traag;
     return true;
   }
   const sneak = !s.sluipVrij && sneakKan(s);       // de sluipaanval: van achteren op wie je niet opmerkte, in een klap dood (zie "sneak")
@@ -55425,11 +55430,11 @@ function hitBandiet(s){
   const terug = comboTerugNu();                    // de derde slag als terugslag: ver weg en even stil (COMBO.terug)
   const T = comboT();                              // Full Circle zonder Crushing Circle: de kleine terugslag (FC.terug)
   if (gjLucht){                                    // in de sprong geraakt: de vlucht loopt door (geen terugslag, geen andere staat)
-    if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; return true; }
+    if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); return true; }
   } else {
   s.knock = (s.x < playerX() ? -1 : 1) * (terug ? T.v : BAN_KNOCK);   // altijd bij jou vandaan
   s.fcVal = terug;                                 // de draaislag: aan de rand van een galerij slaat hij eraf (FC_VAL)
-  if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; banSet(s, 'run'); s.rust = terug ? T.rust : BAN_NA_HIT; s.traag = terug ? T.traag : 0; s.traagMax = s.traag; s.traagK = 1; return true; }
+  if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); banSet(s, 'run'); s.rust = terug ? T.rust : BAN_NA_HIT; s.traag = terug ? T.traag : 0; s.traagMax = s.traag; s.traagK = 1; return true; }
   }
   if (gjLucht) s.gjVal = true;                       // in de lucht gedood: hij valt zijn baan uit en sterft onderweg (banGjVal)
   s.deadFace = s.face;                                // de kant waar hij op keek: zo valt hij
