@@ -16,6 +16,7 @@ textuurgrootte niet op (zie `bron/proef_*.jpg`).
 | `spawnrots.png` | 1536 x 777 | de rots met alle drie de openingen open (de kei zit er niet in) |
 | `achtergrond.png` | 1536 x 1144 | een rotsmassa achter en boven de rots, zodat hij deel lijkt van een grotere kopje |
 | `kei.png` | 414 x 321 | de losse kei voor links zoals hij voor de opening ligt: in het zand gezakt, de onderkant plat |
+| `kei_zand.png` | 560 x 70 | een zandheuveltje tegen de voet van de kei, uit de kleigrond van de savanne |
 | `kei_rond.png` | 414 x 416 | dezelfde kei als hele bal, 1,6 Amir, voor als hij wegrolt |
 | `trede.png` | 363 x 184 | een losse lage steen met een plat bovenvlak, in de kleur van de rots, looplijn op 0,65 Amir |
 | `kei_gruis.png` | 259 x 107 | een hoopje brokken met wat stof, voor waar de kei lag, 1 Amir breed |
@@ -89,6 +90,10 @@ Alles gemeten in de uitgeknipte platen. Hoogtes in Amir rekenen met 259 px. In d
 - Een bal op de grond oogt raar en sluit een rechthoekig gat aan de onderkant niet af. Daarom ligt hij **95 px diep in
   het zand**: `kei.png` is de bal met de onderste 95 px eraf, en staat met zijn onderkant op de looplijn (y 766 van de
   rots), bovenkant op y 445. Zo is de onderkant plat, dekt hij de hele opening (top 476) en steekt hij er rondom buiten.
+- Over de snede ligt **`kei_zand.png`**: een heuveltje zand uit het bovenvlak van de kleigrond (`design/savanne/grond/grond.png`),
+  dus dezelfde korrel en kleur als de grond van The Raid. Teken het na de kei, midden op x 300, met **45% van zijn
+  hoogte onder de looplijn** (de kruin 0,15 Amir erboven). De onderste rand van de kei is al iets donkerder, als
+  contactschaduw. Ligt het level op een andere grond, maak het heuveltje dan uit die grond (`kei_zand()` in het knipscript).
 - Rolt hij weg, wissel dan naar `kei_rond.png` (de hele bal, 414 hoog): op de plek ligt die met zijn midden op y 654,
   onderkant 95 px onder de looplijn, dus wat onder de grond zit tekent de grond eroverheen of knip je af. Zodra hij
   rolt komt hij omhoog tot zijn onderkant op de looplijn staat.
@@ -148,6 +153,7 @@ de twee richels als loopvlak en de achtergrond erachter, links naast het kopje e
 - `proef_trede_voorlangs.jpg`, `proef_trede_op.jpg`: Amir op de grond voor de trede langs, en erop geland (van boven
   laten vallen, dus de botsing zelf)
 - `proef_trede_links_laag.jpg`, `proef_trede_links_hoog.jpg`: de optie links, op elke trede geland
+- De proef zet de kleigrond van de savanne onder Test 97 (`savGrond`, en `bodemPic` op de kleitegel), want daar ligt The Raid op.
 - `proef_kei_dicht.jpg`, `proef_kei_weg.jpg`: de linkeropening dicht met de kei, en open met het gruis
 
 ```

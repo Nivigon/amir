@@ -39,7 +39,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     level.loopPutten = [];
     const reg = (naam, src, h, sink) => { const im = new Image(); im.src = src; propImg[naam] = im;
       im.onload = () => { PROPS[naam] = { src, h, sink, placeOnly: true, lui: true, r: im.naturalWidth / im.naturalHeight, naam }; }; };
-    reg('sp_kei', 'design/savanne/spawnrots/kei.png', M.kei.h / M.amir, 0.02);
+    reg('sp_kei', 'design/savanne/spawnrots/kei.png', M.kei.h / M.amir, 0.07);
     // de trede net als de rots als KOPJE-soort (midden op x, voor de rots getekend)
     KOPJE.soort.sp_trede = { src: 'design/savanne/spawnrots/trede.png', w: M.trede.w, h: M.trede.h, grond: M.trede.grond, k };
     level.kopjes.push({ x: wx(M.trede.x), soort: 'sp_trede', richels: [] });
@@ -54,17 +54,21 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     });
     const platsOud = platsNear;
     platsNear = function(){ const uit = platsOud.apply(this, arguments); uit.push(tredePlat); for (const t of tredenL) uit.push(t); return uit; };
+    reg('sp_zand', 'design/savanne/spawnrots/kei_zand.png', 70 / M.amir, 0.45);
     reg('sp_gruis', 'design/savanne/spawnrots/kei_gruis.png', M.gruis.h / M.amir, 0.12);
     level.props.push({ x: -4950, kind: 'hut_rond', scale: 1, flip: false, far: false, y: 0 });
     level.camera = false; level.view = 0.5;
+    level.savGrond = true; sgBodem();   // The Raid ligt op de kleigrond van de savanne
+    const bodemOud = bodemPic; bodemPic = function(){ const b = sgBodem(); return b || bodemOud(); };   // ook in deze stadsproef
     for (const s of ['#hint', '#lives', '#hudrij', '#actiebalk', '#pausebtn', '#stijlproef', '#tipbox']) document.querySelectorAll(s).forEach(e => e.style.display = 'none');
   }, [X, M]);
   await p.waitForTimeout(1500);
   const zet = async (px, py, kei, gruis, naam, f) => {
     await p.evaluate(([px, py, kei, gruis, f, M]) => {
       const S = window.__sp;
-      level.props = level.props.filter(q => q.kind !== 'sp_kei' && q.kind !== 'sp_gruis');
-      if (kei) level.props.push({ x: S.wx(M.kei.x), kind: 'sp_kei', scale: 1, flip: false, far: false, y: 0 });
+      level.props = level.props.filter(q => q.kind !== 'sp_kei' && q.kind !== 'sp_zand' && q.kind !== 'sp_gruis');
+      if (kei) level.props.push({ x: S.wx(M.kei.x), kind: 'sp_kei', scale: 1, flip: false, far: false, y: 0 },
+                                { x: S.wx(M.kei.x), kind: 'sp_zand', scale: 1, flip: false, far: false, y: 0 });
       if (gruis) level.props.push({ x: S.wx(M.kei.x), kind: 'sp_gruis', scale: 1, flip: false, far: false, y: 0 });
       world = S.wx(px); ph = py == null ? 0 : S.hh(py); pvh = 0; onGround = true; facing = f; fell = false;
     }, [px, py, kei, gruis, f, M]);
