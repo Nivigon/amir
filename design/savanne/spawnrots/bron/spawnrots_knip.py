@@ -2,7 +2,9 @@
 """De spawnrots van The Raid: knippen uit de Grok-platen.
 
 Bron (deze map, aan elkaar geplakt uit schermtegels op schaal 1 met plak_tegels.py):
-- rots_60ec51b5.jpg: de rots met de drie spawnplekken (Grok 60ec51b5, een edit van de177b23).
+- rots_4bcc4d28.jpg: de rots met de openingen (Grok 4bcc4d28, een edit van 60ec51b5, die weer een edit is van de177b23).
+  De bovenste laag met de opening op het plateau tekende Grok te klein (de opening 0,7 Amir); dit script rekt die laag
+  (alles boven de achterrand van het plateau) 1,2 keer breder en 1,45 keer hoger op, staand op dezelfde plek.
 - kei_b298f815.jpg: de losse ronde kei (Grok b298f815).
 - gruis_34551e20.jpg: het gruis waar de kei lag, een hoopje brokken met stof (Grok 34551e20).
 - gruis_plat_2bc214a2.jpg: een eerdere, platte versie (Grok 2bc214a2); afgekeurd, ingame leest hij als een zwevende schijf.
@@ -27,7 +29,7 @@ rw = {'__file__': os.path.join(ROOT, 'tools/rots_warm.py')}; exec(src, rw)   # a
 
 AMIR = 259            # px per Amir in de uitvoer
 BRON_AMIR = 310       # px per Amir in de Grok-plaat van de rots: de bovenste richel komt dan op 1,7 Amir
-KEI_HOOG = 1.40       # de kei in Amir: iets hoger dan de linkeropening
+KEI_HOOG = 1.60       # de kei in Amir: ruim groter dan de linkeropening
 GRUIS_BREED = 1.0     # het gruis in Amir: dan is het hoopje zo'n 0,4 Amir hoog, met het stof erboven
 
 
@@ -39,8 +41,24 @@ def witweg(im, drempel=20, klein=300):
     return ~bg
 
 
+def rots_samen():
+    """De rots met de bovenste laag opgerekt (zie boven), op wit, met ruimte erboven."""
+    im = Image.open(os.path.join(HIER, 'rots_4bcc4d28.jpg')).convert('RGB')
+    P, SX, SY, CUT, CX = 140, 1.2, 1.45, 360, 958        # CUT: net boven de achterrand van het plateau
+    c = Image.new('RGB', (im.width, im.height + P), 'white'); c.paste(im, (0, P))
+    a = np.array(c); x0, x1, y0 = 585, 1335, 40 + P
+    laag = c.crop((x0, y0, x1, CUT + P))
+    m = ndimage.binary_fill_holes((255 - np.array(laag).astype(int)).max(2) > 20)
+    t = laag.convert('RGBA'); t.putalpha(Image.fromarray((m * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.6)))
+    t = t.resize((round(t.width * SX), round(t.height * SY)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 50, 2))
+    a[y0:CUT + P, x0:x1][m] = 255                         # de oude laag weg
+    c = Image.fromarray(a)
+    c.paste(t, (round(CX - (CX - x0) * SX), CUT + P + 4 - t.height), t)
+    return c
+
+
 def knip_massief(naam, bron, schaal):
-    im = Image.open(os.path.join(HIER, bron)).convert('RGB')
+    im = rots_samen() if bron is None else Image.open(os.path.join(HIER, bron)).convert('RGB')
     fg = witweg(im); lab, n = ndimage.label(fg); sz = ndimage.sum(fg, lab, range(1, n + 1))
     groot = 1 + int(np.argmax(sz))                                   # alleen het grootste stuk, geen spikkels
     m = ndimage.binary_fill_holes(lab == groot)
@@ -73,7 +91,7 @@ def knip_gruis(naam, bron, breed):
     rw['warm'](tmp, os.path.join(D, naam + '.png'), rand=False); os.remove(tmp)
 
 
-knip_massief('spawnrots', 'rots_60ec51b5.jpg', AMIR / BRON_AMIR)
+knip_massief('spawnrots', None, AMIR / BRON_AMIR)
 kei = Image.open(os.path.join(HIER, 'kei_b298f815.jpg')).convert('L')
 kh = np.where((np.array(kei) < 225).any(axis=1))[0]; kh = kh.max() - kh.min()
 knip_massief('kei', 'kei_b298f815.jpg', KEI_HOOG * AMIR / kh)
