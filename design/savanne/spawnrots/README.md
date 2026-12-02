@@ -154,6 +154,6 @@ node design/savanne/spawnrots/bron/proef_test97.js
 
 Eerst `achtergrond.png` (zie boven), dan de rots. De rots past op de manier van `KOPJE`: een soort `{ src: 'design/savanne/spawnrots/spawnrots.png', w: 1536, h: 777,
 grond: 766, k: 0.969 }` als achtergrond, met de twee richels als loopvlak (zwevers met look `geen`) volgens de maten
-hierboven, zoals de proef doet. De trede net zo als soort `{ w: 363, h: 184, grond: 183, k: 0.969 }`, met als loopvlak
+hierboven, zoals de proef doet. De treden net zo als soort `{ w: 445, h: 188, grond: 187, k: 0.969 }`, met als loopvlak
 een plat met `thin: true` (voorlangs lopen, erop springen). De kei is een los voorwerp dat moet kunnen rollen (draaien om zijn midden), en zolang hij
 er ligt is de linkeropening dicht. `amir-king-of-africa.html` is in deze branch niet aangeraakt.
