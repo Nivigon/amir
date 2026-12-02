@@ -32346,6 +32346,7 @@ function startAttack(){
 const typing = e => e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') && e.target.type !== 'range';
 addEventListener('keydown', e => {
   if (makerOpen) return;                          // de Level Maker heeft zijn eigen scherm; het spel reageert dan niet op toetsen
+  if (e.key === 'Enter' && !e.repeat && !typing(e) && !paused && dukaKovuSkipMag()){ e.preventDefault(); dukaKovuSkip(); return; }   // Duka en Kovu overslaan
   if (winkelUIAan){                              // het winkelscherm: Escape of E sluit het, de rest doet niets
     if (invUIAan){                               // de inventory boven de winkel: Escape of I sluit hem, de winkel blijft open
       if (e.key === 'Escape' || e.key === 'i' || e.key === 'I'){ e.preventDefault(); invUIDicht(); }
@@ -41216,6 +41217,7 @@ function dukaKovuNetZet(kv){
     }
     return;
   }
+  if (kv[3] === pvp.mij && performance.now() - dukaKovuSkipT < 4000){ dukaKovu = null; return; }   // ik sloeg hem over (dukaKovuSkip)
   dukaKovuLaad(); if (!dukaKovuKlaar()){ winkelMan.flip = true; return; }   // nog aan het laden: zolang de gewone Duka, naar de klant
   const [stap, t, bt, p] = kv;
   if (!K || K.stap !== stap || K.p !== p || Math.abs(K.t - t) > 0.3){
@@ -41441,6 +41443,48 @@ function dukaKovuAf(){
   dukaKovuKrijg(); dukaKovuZwijg(); dukaKovu = null; dukaKovuRij.length = 0; dukaKovuWachtT = 0;
   for (const k in dukaKovuGeverKlaar) delete dukaKovuGeverKlaar[k]; dukaKovuVlucht = null; dukaKovuVangst.length = 0;
   if (winkelMan.fase === 'kovu'){ winkelMan.fase = 'rust'; winkelMan.flip = true; winkelMan.anim = 'idle'; winkelMan.t = 0; winkelMan.klok = 1; }
+}
+// ---- Duka en Kovu: overslaan ----
+// Wie Kovu krijgt kan de reeks overslaan met Enter (Tom, 2-12-2026): hij heeft Kovu meteen en Duka staat weer gewoon. In de
+// sandbox kan het ook (dan doet hij het na DKOVU.rust weer opnieuw). Een gast krijgt Kovu meteen zelf en vraagt de host
+// ('dkovuSkip') de reeks voor iedereen te stoppen; tot dat aankomt negeert hij de stand van de host voor zijn reeks
+// (dukaKovuSkipT). Alleen de ontvanger mag het: wie toekijkt bij de reeks van een ander kijkt mee tot het eind.
+let dukaKovuSkipT = 0;      // de gast: wanneer hij oversloeg (performance.now)
+function dukaKovuSkipMag(){
+  const K = dukaKovu; if (!K) return false;
+  if (K.p < 0) return !!dukaKovuSb;                   // de sandbox
+  return K.p === pvp?.mij && dukaKovuSfeerWil();
+}
+function dukaKovuSkip(){
+  const K = dukaKovu; if (!K) return;
+  if (K.p >= 0 && dukaGast()){                         // een gast: Kovu nu, en de host laten stoppen
+    if (dukaKovuVlucht && dukaKovuVlucht.p === K.p) dukaKovuVlucht = null;
+    dukaKovuKrijg(); dukaKovuZwijg(); dukaKovuSkipT = performance.now(); dukaKovu = null;
+    winkelMan.flip = true; winkelMan.anim = 'idle'; winkelMan.t = 0;
+    pvpZend({ t: 'dkovuSkip' }); return;
+  }
+  dukaKovuSkipHost(K.p);
+}
+// de host (of alleen): de reeks voor p stopt, wie hem krijgt heeft Kovu
+function dukaKovuSkipHost(p){
+  const K = dukaKovu, M = winkelMan; if (!K || K.p !== p) return;
+  if (dukaKovuVlucht && dukaKovuVlucht.p === p) dukaKovuVlucht = null;
+  if (p >= 0 && p === pvp?.mij) dukaKovuKrijg();
+  dukaKovuZwijg(); dukaKovu = null;
+  M.fase = 'rust'; M.flip = true; M.anim = 'idle'; M.t = 0; M.klok = winkelRnd(WINKEL.man.rust[0], WINKEL.man.rust[1]);
+  if (dukaKovuSb) dukaKovuSb.wacht = DKOVU.rust;
+}
+// de hint rechtsonder zolang je mag overslaan
+function dukaKovuSkipTeken(){
+  if (!dukaKovuSkipMag()) return;
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const fs = Math.round(Math.max(14, H * 0.024));
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.font = '700 ' + fs + 'px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+  ctx.globalAlpha = 0.55 + 0.25 * Math.sin(performance.now() / 400);
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText('Enter: skip', W - fs * 1.2 + 1, H - fs * 1.2 + 1);
+  ctx.fillStyle = '#f2e8d5'; ctx.fillText('Enter: skip', W - fs * 1.2, H - fs * 1.2);
+  ctx.restore();
 }
 // alvast laden zodra ik de bijl heb (oppakken, of de winkel in), en als gast de host ook laten laden: anders begint het
 // binnenhalen (ruim 12 MB) pas in de winkel, en een gast over internet viel dan midden in de reeks in (2-12-2026)
@@ -42151,7 +42195,8 @@ function binnenNa(groundY, scale, cx){
   kivDonkerNa(G, groundY, scale, cx);                  // Kivuli er: de kamer donker met de lichtpoel van zijn lantaarn (zie "Kivuli: de sfeer")
   dukaKovuDonkerNa(G, groundY, scale, cx);             // Duka en Kovu: de kamer donker met een warme poel rond Duka (zie "Duka en Kovu: de sfeer")
   dukaKovuLevenNa();                                   // en de groene gloed als het leven in Kovu terugkomt
-  if (dukaKovuVlucht || dukaKovuVangst.length) dukaKovuVluchtTeken(groundY, scale, cx);   // Duka en Kovu: de overhandiging, over het donker heen
+  if (dukaKovuVlucht || dukaKovuVangst.length) dukaKovuVluchtTeken(groundY, scale, cx);
+  dukaKovuSkipTeken();                                 // Enter: skip, voor wie Kovu krijgt   // Duka en Kovu: de overhandiging, over het donker heen
   wkkNaTeken();                                         // de winkel als kamer: bordjes, labels en het gekozen ding over het schemer heen (WKK)
   if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false);
   if (E && (E.soort === 'klaar' || E.soort === 'bijl')){   // de deur van de winkel: wat E hier doet, boven de knop (WK_DEUR); of de bijl aan Duka
@@ -85820,6 +85865,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
   if (m.t === 'winkelUit'){ if (!pvp.host) mpcWinkelUit(); return true; }
   if (m.t === 'dkovuLaad'){ if (pvp.host) dukaKovuLaad(); return true; }   // een gast heeft de bijl: alvast laden
+  if (m.t === 'dkovuSkip'){ if (pvp.host) dukaKovuSkipHost(m.p); return true; }   // de ontvanger slaat de reeks over
   if (m.t === 'dkovuKlaar'){ if (pvp.host) dukaKovuGeverKlaar[m.p] = true; return true; }   // de gever heeft alles binnen
   if (m.t === 'dkovu'){ if (m.k) dukaKovuGeverKlaar[m.p] = true; if (pvp.host && pvp.coop.inWinkel){ dukaKovuLaad(); if (!dukaKovuRij.includes(m.p) && !(dukaKovu && dukaKovu.p === m.p)) dukaKovuRij.push(m.p); } return true; }   // een gast gaf Duka de bijl (zie "Duka en Kovu")
   if (m.t === 'wkvertrek'){ if (!pvp.host && C.inWinkel){ C.vertrek = m.aan ? performance.now() + MPC_WINKEL_WEG.aftel * 1000 : null; mpcVertrekToon(); if (winkelUIAan) mpcWinkelToon(); } return true; }
