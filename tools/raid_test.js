@@ -75,6 +75,12 @@ const srv = http.createServer((q, r) => {
   meld(await p.evaluate(() => kruisbogen.some(o => o.base > 300)), 'een kruisboog boven op het plateau');
   meld(await p.evaluate(x => hyenas.some(o => Math.abs(o.x - x) < 400), rr), 'een hyena uit de rechteropening');
   await p.evaluate(() => { bandieten.length = 0; hyenas.length = 0; kruisbogen.length = 0; });
+  // op het plateau nooit meer dan RAID.bovenMens die geen kruisboog zijn; een kruisboog mag er dan nog wel bij
+  for (let i = 0; i < 5; i++) await spawn('bandiet', 'rb');
+  await spawn('kruisboog', 'rb');
+  const bv = await p.evaluate(() => ({ ban: bandieten.filter(o => o.base > 300).length, krb: kruisbogen.filter(o => o.base > 300).length }));
+  meld(bv.ban === 2 && bv.krb === 1, 'boven hooguit twee bandieten, een kruisboog mag er wel bij (' + JSON.stringify(bv) + ')');
+  await p.evaluate(() => { bandieten.length = 0; kruisbogen.length = 0; });
   // uit een kooi: de hyena
   const kooi = await p.evaluate(() => dkLijst.find(k => k.dier === 'hyena').x);
   await p.evaluate(x => { world = x - 450; facing = 1; }, kooi);

@@ -10381,6 +10381,7 @@ const RAID = {
   poort: { levens: 7, rust: 0.8, per: 2.4, bij: 1.1, vaag: 0.7, vaagV: 4 },
   kei: { duur: 1.7, rol: 270, r: 207, ronde: 4 },  // en in Co-op rolt hij weg aan het begin van ronde ronde
   // de openingen van de spawnrots (px van spawnrots.png): het midden van links, rechts en boven, en de looplijn van het plateau
+  bovenMens: 2,                                      // Co-op: hooguit zoveel vijanden die geen kruisboog zijn tegelijk op het plateau (raidSpawnPlek)
   openingen: { links: 300, rechts: 1224, boven: 707, plateau: 385 },             // de kei rolt in duur s rol px naar rechts (langs de rots), r zijn straal in px
   tent: { open: 1.6, v: 7, dicht: 3 },               // de flap staat open s open, en gaat in 1/v s open en 1/dicht s dicht
   stuk: {
@@ -10753,14 +10754,26 @@ function raidSpawnPlek(sp, lev){
     pl.push({ id: 'rr', x: raidWx(r, S, O.rechts, sc), base: null });
     if (r.kei === false || r.kei === 'gerold') pl.push({ id: 'rl', x: raidWx(r, S, O.links, sc), base: null });
     const soort = sp.k === 'kruisboog' ? 'kruisboogbandiet' : sp.k === 'chaser' ? 'bandiet' : sp.k;
-    if (!dier && STAD_DEUR.bovenSoorten.has(soort) && lev.boven < MPC.boven)
-      pl.push({ id: 'rb', x: raidWx(r, S, O.boven, sc), base: Math.round((S.grond - O.plateau) * ky), boven: true });
+    const hb = Math.round((S.grond - O.plateau) * ky);
+    // boven op het plateau staan nooit meer dan RAID.bovenMens vijanden die geen kruisboog zijn; een kruisboog mag altijd
+    const vol = sp.k !== 'kruisboog' && raidBovenMens(hb) >= RAID.bovenMens;
+    if (!dier && STAD_DEUR.bovenSoorten.has(soort) && lev.boven < MPC.boven && !vol)
+      pl.push({ id: 'rb', x: raidWx(r, S, O.boven, sc), base: hb, boven: true });
   }
   dkLijst.forEach((k, i) => { if (k.open === 'mpc' && k.st && k.st.fase === 'dicht' && k.dier === sp.k) pl.push({ id: 'k' + i, kooi: k }); });
   if (!pl.length) return null;
-  const p = (sp.k === 'kruisboog' && pl.find(q => q.boven)) || raidKnikker(pl);   // een kruisboog liefst boven, waar hij overzicht heeft
+  const p = raidKnikker(pl);   // ook een kruisboog: hij komt net zo goed beneden binnen als boven
   if (p.kooi) raidKooiOpen(p.kooi, sp);
   return p;
+}
+// hoeveel levende vijanden die geen kruisboog zijn staan er boven op het plateau van de rots (op de hoogte hb)
+function raidBovenMens(hb){
+  let n = 0;
+  for (const q of MPC_LIJSTEN){
+    if (q.los) continue;
+    for (const o of q.l()) if (o.mpSoort && o.mpSoort !== 'kruisboog' && mpcLeeft(o) && Math.abs((o.base || 0) - hb) < 40) n++;
+  }
+  return n;
 }
 // de knikkerzak van de plekken (regel 16): per keuze aan plekken twee knikkers per plek, zonder terugleggen
 function raidKnikker(pl){

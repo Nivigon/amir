@@ -772,8 +772,9 @@ zijn er niet, `deuren: []`). Een ronde is nog steeds de vaste pot uit `mpcRonde`
 
 - **Mensen** uit een van de twee tenten (de flap slaat open, `raidTentOpen`, een overvloeier van `tent_dicht` naar
   `tent_open`, en valt na `RAID.tent.open` weer dicht), uit de rechteropening van de rots (op de grond) of boven uit de
-  opening op het plateau (de soorten van `STAD_DEUR.bovenSoorten`, hooguit `MPC.boven` tegelijk boven). Een kruisboog gaat
-  altijd boven als dat kan.
+  opening op het plateau (de soorten van `STAD_DEUR.bovenSoorten`, hooguit `MPC.boven` tegelijk boven). Een kruisboog kiest
+  uit de knikkerzak zoals de rest, dus net zo goed beneden; op het plateau staan nooit meer dan `RAID.bovenMens` (2)
+  vijanden die geen kruisboog zijn (`raidBovenMens`), een kruisboog mag er altijd bij.
 - **Dieren** uit de rechteropening (een grot) of uit een kooi met dat dier (`open: 'mpc'` op de kooi, `raidKooiOpen`: het
   deurtje, het beest stapt eruit en bij de host maakt `dkLos` er een vijand van Co-op van, `raidKooiLos`; in Co-op geen
   freeze). Een bandiet kan ook uit de kooi met de bandiet komen. Een lege kooi is aan het begin van de volgende ronde weer vol
