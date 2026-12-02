@@ -107,6 +107,7 @@
   #tmode .seg,#bmode .seg{display:flex;gap:6px}
   #bmode .read{font-size:12px;opacity:.7}
   #tcfg{gap:16px}
+  #vmode{gap:16px}
   #lives{position:absolute;right:22px;top:22px;display:flex;gap:9px;z-index:5}
   #lives span{width:20px;height:20px;border-radius:50%;background:#e2774a;
     box-shadow:0 0 0 2px rgba(20,16,30,.45);transition:background .2s ease,transform .2s ease}
@@ -1657,6 +1658,11 @@
           <button type="button" data-drukte="uit">Off</button>
         </span>
         <span class="read">many enemies: no light and a simple shadow on them</span>
+      </div>
+      <div class="row" id="vmode">
+        <span class="field"><label for="vtot">Volume</label><input id="vtot" type="range" min="0" max="100" step="5" value="100"><span class="read" id="vtotv">100</span></span>
+        <span class="field"><label for="vmuz">Music</label><input id="vmuz" type="range" min="0" max="100" step="5" value="100"><span class="read" id="vmuzv">100</span></span>
+        <span class="field"><label for="vgel">Sounds</label><input id="vgel" type="range" min="0" max="100" step="5" value="100"><span class="read" id="vgelv">100</span></span>
       </div>
       <div class="row" id="tcfg">
         <span class="field"><label for="tsize">Knopgrootte</label><input id="tsize" type="range" min="70" max="160" step="5" value="100"><span class="read" id="tsizev">100</span></span>
@@ -3565,6 +3571,46 @@
 
 <script src="ravijn/ravijn-effect.js"></script>
 <script>
+// ---- volume: totaal, muziek en geluiden, onder Settings -----------------------
+// Drie schuifjes (0 tot 100) die over alles heen liggen, zonder dat een enkel geluid in de code
+// hoeft te veranderen. Een audio-element: de setter van volume onthoudt wat de code vraagt (de
+// getter geeft dat ook terug, zodat een fade die a.volume leest niet in zichzelf zakt) en zet er
+// totaal maal muziek of geluid op. Wat via de AudioContext loopt (viaAc, de versterkers en de
+// synthgeluiden) gaat door een gedeelde gain in plaats van ac.destination (zie geluidAc).
+// Muziek is een element met een van de nummers uit VOLUME.muziekRe; de rest telt als geluid.
+const VOLUME = {
+  totaal: 1, muziek: 1, geluid: 1,
+  muziekRe: /music\/(darkafrica|bg|marketshadows|tensegrounding|citysounds|kovu|kivuli)\.mp3/,
+  sleutel: 'amir.volume'
+};
+try { const v = JSON.parse(localStorage.getItem(VOLUME.sleutel) || 'null'); if (v) for (const k of ['totaal', 'muziek', 'geluid']) if (typeof v[k] === 'number') VOLUME[k] = Math.max(0, Math.min(1, v[k])); } catch (e) {}
+const volSpelend = new Set();                     // elementen die speelden: die zetten we bij een schuif meteen bij
+let volMaster = null;                             // de gain tussen de AudioContext en de speakers
+const volEigen = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'volume');
+function volFactor(a){
+  if (typeof geluidViaAc !== 'undefined' && geluidViaAc.has(a)) return 1;   // die gaat al door volMaster
+  return VOLUME.totaal * (VOLUME.muziekRe.test(a.currentSrc || a.src || '') ? VOLUME.muziek : VOLUME.geluid);
+}
+function volToepas(a){
+  const v = a._volLog === undefined ? 1 : a._volLog;
+  try { volEigen.set.call(a, Math.max(0, Math.min(1, v * volFactor(a)))); } catch (e) {}
+}
+Object.defineProperty(HTMLMediaElement.prototype, 'volume', {
+  configurable: true, enumerable: true,
+  get(){ return this._volLog === undefined ? volEigen.get.call(this) : this._volLog; },
+  set(v){ this._volLog = Number(v); volToepas(this); volSpelend.add(this); }
+});
+const volPlay = HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play = function(){ volToepas(this); volSpelend.add(this); return volPlay.apply(this, arguments); };
+function volMasterZet(){
+  if (volMaster) try { volMaster.gain.value = VOLUME.totaal * VOLUME.geluid; } catch (e) {}
+}
+function volAlles(){
+  for (const a of volSpelend){ volToepas(a); if (a.paused) volSpelend.delete(a); }
+  volMasterZet();
+  try { localStorage.setItem(VOLUME.sleutel, JSON.stringify({ totaal: VOLUME.totaal, muziek: VOLUME.muziek, geluid: VOLUME.geluid })); } catch (e) {}
+}
+
 // ---- tribes: de stam die je aan het begin van een run kiest ----------------
 // Alles wat je aan de tribes wilt bijstellen staat hier, en nergens anders in de code.
 // Een run begint met het keuzescherm (tribeKies), met bijStart talentpunten (nu een bij elke tribe); na elk
@@ -12505,6 +12551,10 @@ function geluidAc(maak){
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     acRuimte = new AC();
+    // alles wat naar ac.destination gaat loopt voortaan door de volumegain (VOLUME, bovenaan)
+    const echt = acRuimte.destination;
+    volMaster = acRuimte.createGain(); volMaster.connect(echt); volMasterZet();
+    Object.defineProperty(acRuimte, 'destination', { value: volMaster, configurable: true });
   } catch (e){ acRuimte = false; }
   return acRuimte || null;
 }
@@ -12543,7 +12593,7 @@ function geluidAan(...lijst){ for (const a of lijst) if (a) alleGeluiden.add(a);
 // hebben het ook niet nodig, want de tik ontgrendelt de context waar ze aan hangen al. Melden doet
 // de koppelcode met viaAc(a), op de regel van de createMediaElementSource.
 const geluidViaAc = new Set();
-function viaAc(a){ geluidViaAc.add(a); return a; }
+function viaAc(a){ geluidViaAc.add(a); volToepas(a); return a; }
 
 // Het geluid van de rots die opengaat. De opname duurt 42 seconden en staat van begin tot
 // eind even hard, zonder aanzet en zonder uitklank, terwijl het blok maar een halve seconde
@@ -87417,6 +87467,13 @@ for (const b of tmodeBtns) b.onclick = () => {
   if (TOUCH.mode !== 'auto') TOUCH.sawTouch = false;
   touchReleaseAll(); showTouchCfg(); saveTouchCfg(); syncTouch(); resize();   // resize: het plafond op de resolutie volgt de knoppen
 };
+// --- volume: de drie schuifjes onder Settings (zie VOLUME bovenaan) ---------------
+for (const [id, k] of [['vtot', 'totaal'], ['vmuz', 'muziek'], ['vgel', 'geluid']]){
+  const el = document.getElementById(id), lees = document.getElementById(id + 'v');
+  if (!el) continue;
+  el.value = Math.round(VOLUME[k] * 100); lees.textContent = el.value;
+  el.addEventListener('input', () => { VOLUME[k] = Number(el.value) / 100; lees.textContent = el.value; volAlles(); });
+}
 // --- beeld: de grote of de kleine spriteset (zie BEELD bovenaan) -------------
 const bmodeBtns = Array.prototype.slice.call(document.querySelectorAll('#bmode button'));
 const bmodevEl = document.getElementById('bmodev');
