@@ -633,8 +633,8 @@ soort die zo begint: `mpStandaard`).
   1,8 goud per persoon. Reinier (14 levens, de dubbele treffers in het strafvenster en in zijn rug, een kap van 2 levens) is
   zo'n 5 spawns. Hij krijgt meer dan dat: 150 punten (`MPC.punten.reinier`) en 15 goud per persoon (`MPC.killGoud.reinier`),
   omdat hij met andere vijanden erbij veel taaier is dan alleen (de gok gaat niet samen met een klap van achteren).
-- **Wanneer.** Vanaf ronde `vanaf` (6), uit een knikkerzak van `knikkers` (2) met `raak` (1) per potje (`pvp.coop.reiZak`,
-  regel 16), hooguit een per ronde, en nooit twee tegelijk (opdrachtgever, 01-12-2026), hoeveel spawns er ook in de ronde
+- **Wanneer.** In ronde `vanaf` (6) altijd (opdrachtgever, 02-12-2026), daarna uit een knikkerzak van `knikkers` (3) met
+  `raak` (1) per potje (`pvp.coop.reiZak`, regel 16; ronde 6 trekt niet uit de zak), dus 1 op de 3 rondes, hooguit een per ronde, en nooit twee tegelijk (opdrachtgever, 01-12-2026), hoeveel spawns er ook in de ronde
   passen: leeft er nog een (`mpcReiLeeft`), dan trekt `mpcRonde` er geen, en `mpcSpawn` weigert er een tweede als grendel. Hij neemt de plek van `telt` (5) gewone spawns in (`mpcRonde`), op een willekeurige plek
   in de ronde. Hij kiest zijn doel met de aggro, en zijn draaizwaai ontwapent (stap 5 en 7 in `notities/reinier.md`). Alleen Reinier aan telt niet voor Start (`mpKnoppen`). Hij komt uit een benedendeur of van de mensenkant
   (niet in `STAD_DEUR.bovenSoorten`) en loopt op zijn doel af (`st: 'loop'` met `nader`); pas als hij je ziet (binnen
