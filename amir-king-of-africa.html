@@ -29760,7 +29760,17 @@ function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen){
   prooiRanden.set(sleutel, r);
   return r;
 }
+// Een plaatje dat na alle herkansingen kapot bleef (laadMist) gooit bij drawImage een fout, en wie het elk beeld tekent
+// zette zo de hele lus stil ("The game is stuck on an error", Co-op ronde 8). Hier vangen we dat voor elke plek af: een
+// kapot plaatje tekenen we niet, en de naam komt een keer in de console. De volgende laadPoort vraagt het nog eens.
+const kapotGemeld = new WeakSet();
+function plaatjeKapot(img){
+  if (!(img instanceof HTMLImageElement) || !img.complete || img.naturalWidth !== 0 || !img.getAttribute('src')) return false;
+  if (!kapotGemeld.has(img)){ kapotGemeld.add(img); console.warn('drawImage: kapot plaatje overgeslagen: ' + img.src); }
+  return true;
+}
 ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
+  if (plaatjeKapot(img)) return;
   const s = prooiGloedS;
   const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02) && (KOVU_AURA.rand > 0 || KOVU_AURA.sterkte > 0);   // de prooi gaat voor op Kovu
   if (!(rood || groen) || ctx.globalAlpha < 0.85) return prooiDrawImage.apply(null, arguments);   // doorzichtig: zijn schaduw op de grond, geen rand
