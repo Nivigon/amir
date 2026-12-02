@@ -25531,14 +25531,14 @@ const KOVU_KLEUR = (() => { const st = [[0, 6, 80, 26], [0.4, 30, 180, 66], [0.8
     const a = st[k], b = st[k + 1], u = (f - a[0]) / (b[0] - a[0]); r.push([0, 1, 2].map(c => Math.round(a[c + 1] + (b[c + 1] - a[c + 1]) * u))); }
   return r; })();
 // de brandstof van een uitsnede op een kleine maat (w x h), een keer per plaatje, maat en zachtheid berekend en bewaard
-// (hooguit 200, dan begint de voorraad opnieuw): het silhouet vervaagd met een kastfilter van r cellen, 0 tot 1
+// (hooguit 400, dan gaat het oudste eruit): het silhouet vervaagd met een kastfilter van r cellen, 0 tot 1
 let kovuBrand = new Map();
 function kovuBrandstof(img, sx, sy, sw, sh, w, h, r, extra){
   let id = prooiRandId.get(img);
   if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
   const key = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + w + '|' + h + '|' + r + '|' + extra;
   let B = kovuBrand.get(key); if (B) return B;
-  if (kovuBrand.size >= 200) kovuBrand = new Map();
+  if (kovuBrand.size >= 400) kovuBrand.delete(kovuBrand.keys().next().value);   // vol: het oudste eruit, niet alles tegelijk (dan bakt elke vijand opnieuw)
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
   const d = g.getImageData(0, 0, w, h).data, a = new Float32Array(w * h), tmp = new Float32Array(w * h);
@@ -25566,6 +25566,13 @@ function kovuBrandstof(img, sx, sy, sw, sh, w, h, r, extra){
 // uitlopen. Op een grove maat (een Amir is zo'n KOVU_AURA_CEL cellen hoog), zonder teruglezen van het doek; per vijand
 // een paar doeken die elk beeld opnieuw gevuld worden.
 const KOVU_AURA_CEL = 64;
+// Zuinig (het vuur per pixel was elk beeld bij elke vijand opnieuw, met Kovu wakker en zes vijanden zo'n 15 ms per beeld):
+// een doek wordt hooguit KOVU_AURA_BAK.fps keer per seconde opnieuw gebakken, of eerder als het plaatje van de vijand
+// verandert (een nieuw animatieframe); daartussen tekent hij het vorige. En per getekend beeld hooguit KOVU_AURA_BAK.max
+// nieuwe bakbeurten over alle vijanden samen: de rest houdt een beeld lang zijn vorige vuur. Het vuur stroomt traag
+// (KOVU_AURA.snelheid), dus dat zie je niet.
+const KOVU_AURA_BAK = { fps: 20, max: 3 };
+let kovuAuraBeeld = -1, kovuAuraBakN = 0;
 function kovuAuraBak(s, img, sx, sy, sw, sh, bw, bh, A){
   const V = KOVU_AURA, q = Math.min(0.5, KOVU_AURA_CEL / Math.max(1, A)), Aq = A * q;
   const rz = Math.round(V.zacht * Aq), pad = Math.ceil((V.breed + V.zacht) * Aq) + 2, down = Math.ceil(V.lengte * Aq);
@@ -25574,10 +25581,19 @@ function kovuAuraBak(s, img, sx, sy, sw, sh, bw, bh, A){
   if (cw * ch > 60000) return null;
   if (!kovuRuisVeld) kovuRuisMaak();
   if (s.kovuAuraF !== last){ s.kovuAuraF = last; s.kovuAuraN = 0; }   // per getekend beeld de doeken van deze vijand opnieuw
+  if (kovuAuraBeeld !== last){ kovuAuraBeeld = last; kovuAuraBakN = 0; }
   const lijst = s.kovuAura || (s.kovuAura = []);
   if (s.kovuAuraN >= 4) return null;               // meer dan vier plaatjes per beeld: de rest zonder aura
   let d = lijst[s.kovuAuraN++];
   if (!d){ const o = document.createElement('canvas'); d = { o, og: o.getContext('2d') }; lijst.push(d); }
+  let id = prooiRandId.get(img);
+  if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
+  const sleutel = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + cw + '|' + ch + '|' + rz + '|' + V.breed + '|' + V.lengte;
+  if (d.res){
+    const vers = d.sleutel === sleutel && kovuKlok - d.t < 1 / KOVU_AURA_BAK.fps && kovuKlok >= d.t;
+    if (vers || kovuAuraBakN >= KOVU_AURA_BAK.max) return d.res;   // nog vers, of het budget van dit beeld is op: het vorige vuur
+  }
+  kovuAuraBakN++; d.sleutel = sleutel; d.t = kovuKlok;
   if (d.o.width !== cw || d.o.height !== ch){ d.o.width = cw; d.o.height = ch; d.beeld = d.og.createImageData(cw, ch); d.f = new Float32Array(cw); }
   const B = kovuBrandstof(img, sx, sy, sw, sh, iw, ih, rz, 1 + V.breed * 12);
   const uit = d.beeld.data, R = kovuRuisVeld, RN = KOVU_RN, kol = d.f, t = kovuKlok;
@@ -25603,7 +25619,7 @@ function kovuAuraBak(s, img, sx, sy, sw, sh, bw, bh, A){
     }
   }
   d.og.putImageData(d.beeld, 0, 0);
-  return { c: d.o, pad: pad / q, cw, ch, q };
+  return (d.res = { c: d.o, pad: pad / q, cw, ch, q });
 }
 // het afstelpaneel (sandboxknop Kovu: tuning): schuifjes die KOVU_AURA meteen veranderen, de regel voor de code eronder
 const KOVU_AURA_SCHUIF = [
@@ -30122,7 +30138,7 @@ function prooiExtra(s, min){
 // onder het plaatje gaat. De rest tekent zoals altijd, via de snelle weg bovenaan.
 let prooiGloedS = null;
 const prooiDrawImage = ctx.drawImage.bind(ctx);
-const PROOI_RAND = { max: 160, stap: 6 };         // max: zoveel gebakken randen, daarna begint de voorraad opnieuw; stap: de maat in stappen van zoveel px
+const PROOI_RAND = { max: 300, stap: 6 };         // max: zoveel gebakken randen, daarna gaat het oudste eruit; stap: de maat in stappen van zoveel px
 let prooiRanden = new Map(), prooiRandId = new WeakMap(), prooiRandTel = 0;
 // de rode rand (zonder het plaatje zelf) van img (uitsnede sx, sy, sw, sh) op bw x bh schermpixels, met de vlaag fl;
 // groen: de groene rand van Kovu (kovuVijandGloed) in plaats van de rode
@@ -30132,7 +30148,7 @@ function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen){
   const sleutel = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + bw + '|' + bh + '|' + (groen ? 'g' + Math.max(1, KOVU_AURA.rand) : fl);
   let r = prooiRanden.get(sleutel);
   if (r) return r;
-  if (prooiRanden.size >= PROOI_RAND.max) prooiRanden = new Map();
+  if (prooiRanden.size >= PROOI_RAND.max) prooiRanden.delete(prooiRanden.keys().next().value);   // vol: het oudste eruit
   if (groen) fl = Math.max(1, KOVU_AURA.rand);    // Kovu: een sterkere rand is een bredere gloed
   const pad = Math.ceil(14 * fl) + 2;
   const c = document.createElement('canvas');
