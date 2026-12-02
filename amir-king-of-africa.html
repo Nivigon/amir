@@ -107,6 +107,7 @@
   #tmode .seg,#bmode .seg{display:flex;gap:6px}
   #bmode .read{font-size:12px;opacity:.7}
   #tcfg{gap:16px}
+  #vmode{gap:16px}
   #lives{position:absolute;right:22px;top:22px;display:flex;gap:9px;z-index:5}
   #lives span{width:20px;height:20px;border-radius:50%;background:#e2774a;
     box-shadow:0 0 0 2px rgba(20,16,30,.45);transition:background .2s ease,transform .2s ease}
@@ -1657,6 +1658,11 @@
           <button type="button" data-drukte="uit">Off</button>
         </span>
         <span class="read">many enemies: no light and a simple shadow on them</span>
+      </div>
+      <div class="row" id="vmode">
+        <span class="field"><label for="vtot">Volume</label><input id="vtot" type="range" min="0" max="100" step="5" value="100"><span class="read" id="vtotv">100</span></span>
+        <span class="field"><label for="vmuz">Music</label><input id="vmuz" type="range" min="0" max="100" step="5" value="100"><span class="read" id="vmuzv">100</span></span>
+        <span class="field"><label for="vgel">Sounds</label><input id="vgel" type="range" min="0" max="100" step="5" value="100"><span class="read" id="vgelv">100</span></span>
       </div>
       <div class="row" id="tcfg">
         <span class="field"><label for="tsize">Knopgrootte</label><input id="tsize" type="range" min="70" max="160" step="5" value="100"><span class="read" id="tsizev">100</span></span>
@@ -3565,6 +3571,46 @@
 
 <script src="ravijn/ravijn-effect.js"></script>
 <script>
+// ---- volume: totaal, muziek en geluiden, onder Settings -----------------------
+// Drie schuifjes (0 tot 100) die over alles heen liggen, zonder dat een enkel geluid in de code
+// hoeft te veranderen. Een audio-element: de setter van volume onthoudt wat de code vraagt (de
+// getter geeft dat ook terug, zodat een fade die a.volume leest niet in zichzelf zakt) en zet er
+// totaal maal muziek of geluid op. Wat via de AudioContext loopt (viaAc, de versterkers en de
+// synthgeluiden) gaat door een gedeelde gain in plaats van ac.destination (zie geluidAc).
+// Muziek is een element met een van de nummers uit VOLUME.muziekRe; de rest telt als geluid.
+const VOLUME = {
+  totaal: 1, muziek: 1, geluid: 1,
+  muziekRe: /music\/(darkafrica|bg|marketshadows|tensegrounding|citysounds|kovu|kivuli)\.mp3/,
+  sleutel: 'amir.volume'
+};
+try { const v = JSON.parse(localStorage.getItem(VOLUME.sleutel) || 'null'); if (v) for (const k of ['totaal', 'muziek', 'geluid']) if (typeof v[k] === 'number') VOLUME[k] = Math.max(0, Math.min(1, v[k])); } catch (e) {}
+const volSpelend = new Set();                     // elementen die speelden: die zetten we bij een schuif meteen bij
+let volMaster = null;                             // de gain tussen de AudioContext en de speakers
+const volEigen = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'volume');
+function volFactor(a){
+  if (typeof geluidViaAc !== 'undefined' && geluidViaAc.has(a)) return 1;   // die gaat al door volMaster
+  return VOLUME.totaal * (VOLUME.muziekRe.test(a.currentSrc || a.src || '') ? VOLUME.muziek : VOLUME.geluid);
+}
+function volToepas(a){
+  const v = a._volLog === undefined ? 1 : a._volLog;
+  try { volEigen.set.call(a, Math.max(0, Math.min(1, v * volFactor(a)))); } catch (e) {}
+}
+Object.defineProperty(HTMLMediaElement.prototype, 'volume', {
+  configurable: true, enumerable: true,
+  get(){ return this._volLog === undefined ? volEigen.get.call(this) : this._volLog; },
+  set(v){ this._volLog = Number(v); volToepas(this); volSpelend.add(this); }
+});
+const volPlay = HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play = function(){ volToepas(this); volSpelend.add(this); return volPlay.apply(this, arguments); };
+function volMasterZet(){
+  if (volMaster) try { volMaster.gain.value = VOLUME.totaal * VOLUME.geluid; } catch (e) {}
+}
+function volAlles(){
+  for (const a of volSpelend){ volToepas(a); if (a.paused) volSpelend.delete(a); }
+  volMasterZet();
+  try { localStorage.setItem(VOLUME.sleutel, JSON.stringify({ totaal: VOLUME.totaal, muziek: VOLUME.muziek, geluid: VOLUME.geluid })); } catch (e) {}
+}
+
 // ---- tribes: de stam die je aan het begin van een run kiest ----------------
 // Alles wat je aan de tribes wilt bijstellen staat hier, en nergens anders in de code.
 // Een run begint met het keuzescherm (tribeKies), met bijStart talentpunten (nu een bij elke tribe); na elk
@@ -10228,6 +10274,7 @@ function tempelLeg(){
 // bij de start van het level: de treden, en een verse knikkerzak
 function tempelReset(){
   tempelZak = [];
+  if (typeof kiv !== 'undefined' && kiv.tempel) kivStart(null);   // Kivuli bij de tempel: weg bij een nieuw level
   if (level && level.tempels && level.tempels.length) tempelLaad();
   tempelLeg();
 }
@@ -10920,6 +10967,7 @@ function drawClimb(groundY, scale, cx, onder){
   if (!onder) kruipstamTeken(groundY, scale, cx);   // de kruipstam: een omgevallen stam op twee keien (KRUIPSTAM)
   if (!onder) kopjesTeken(groundY, scale, cx);    // rotsen met richels (KOPJE)
   if (!onder) tempelTeken(groundY, scale, cx);     // de tempel: het plateau en het heiligdom (TEMPEL)
+  if (!onder) kivTempelTeken(groundY, scale, cx);  // Kivuli bij de tempel (The Raid), achter de personages
   if (!onder) raidTeken(groundY, scale, cx, 'midden');   // The Raid: de wal met de kar, de tent en de spawnrots (RAID)
   if (!onder) loopputTeken(groundY, scale, cx);    // de loopput: een lage put om op te staan (LOOPPUT)
   // zwevende savannelagen: hetzelfde dikke blok, maar afgesneden op de onderkant met lucht eronder
@@ -12529,6 +12577,10 @@ function geluidAc(maak){
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     acRuimte = new AC();
+    // alles wat naar ac.destination gaat loopt voortaan door de volumegain (VOLUME, bovenaan)
+    const echt = acRuimte.destination;
+    volMaster = acRuimte.createGain(); volMaster.connect(echt); volMasterZet();
+    Object.defineProperty(acRuimte, 'destination', { value: volMaster, configurable: true });
   } catch (e){ acRuimte = false; }
   return acRuimte || null;
 }
@@ -12567,7 +12619,7 @@ function geluidAan(...lijst){ for (const a of lijst) if (a) alleGeluiden.add(a);
 // hebben het ook niet nodig, want de tik ontgrendelt de context waar ze aan hangen al. Melden doet
 // de koppelcode met viaAc(a), op de regel van de createMediaElementSource.
 const geluidViaAc = new Set();
-function viaAc(a){ geluidViaAc.add(a); return a; }
+function viaAc(a){ geluidViaAc.add(a); volToepas(a); return a; }
 
 // Het geluid van de rots die opengaat. De opname duurt 42 seconden en staat van begin tot
 // eind even hard, zonder aanzet en zonder uitklank, terwijl het blok maar een halve seconde
@@ -30066,6 +30118,9 @@ function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen){
   return r;
 }
 ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
+  // een plaatje dat niet laadde (een 404, of nog tussen twee herkansingen van de laadpoort) slaan we over:
+  // drawImage gooit daar een fout op en dan staat het spel stil; de laadpoort meldt het ontbrekende bestand al (laadMist)
+  if (img instanceof HTMLImageElement && img.complete && img.naturalWidth === 0) return;
   const s = prooiGloedS;
   const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02) && (KOVU_AURA.rand > 0 || KOVU_AURA.sterkte > 0);   // de prooi gaat voor op Kovu
   if (!(rood || groen) || ctx.globalAlpha < 0.85) return prooiDrawImage.apply(null, arguments);   // doorzichtig: zijn schaduw op de grond, geen rand
@@ -31635,7 +31690,7 @@ spearBtn.onclick = () => { toggleSpear(); cv.focus(); };
 // E, van het toetsenbord en van de knop op de telefoon: eerst de deur uit, anders de speer
 // (en daarin gaat een skelet met een speer weer voor). Zo doen ze altijd hetzelfde.
 function eDruk(){ if (dead) return;   // wie dood ligt (Co-op, wachtend op de revive) pakt niets op: geen speer, geen rek, geen kist
-  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade || straatFade) return; if (muntE() || kistE() || holstamGatE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
+  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade || straatFade) return; if (muntE() || kistE() || holstamGatE() || kivTempelE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
 // ligt er iets voor E dat voor de stadstrap gaat: een executie, een skelet, een losse speer of de eerste speer in de grond
 function eSpeerIets(){ return !!exeBij() || !!skeletBij() || !!gaapSpeerBij() || !!losBij() || spearNear(); }
 // Is er iets om E voor te gebruiken? Dan staat de E-knop op de telefoon erbij.
@@ -42367,6 +42422,7 @@ function wkkNaTeken(){ const L = wkk.na; wkk.na = []; if (!wkkAan()) return; for
 function wkkImg(src){ return wkk.imgs[src] || (wkk.imgs[src] = loadQuiet([src])); }
 function wkkKan(){
   if (typeof mpWinkelAan !== 'function' || !mpWinkelAan() || (pvp && pvp.dw)) return false;
+  if (kiv.tempel && kiv.mijnUI) return true;            // Kivuli bij de tempel: zijn mantel, buiten de winkelkamer
   const b = binnenBij(world); return !!(b && b.winkel && winkelImgs && winkelKlaar());
 }
 function wkkAan(){ return wkk.aan && winkelUIAan; }
@@ -42555,6 +42611,7 @@ const KIV = {
   draaiStap: 7,              // in de draai-clip zet hij vanaf dit frame zijn eerste stap: vanaf dan schuift hij mee (anders loopt hij op zijn plek)
   dukaBij: 200,              // zo ver van de deur (wereld) komt Duka uit de achterkamer: hij ziet Kivuli nog net vertrekken
   tijd: 45,                  // zo lang is hij er, vanaf de eerste die hem aanspreekt (s)
+  tempel: { tijd: 60, px: 580, weg: 200, muzBij: 4 },   // The Raid: zo lang staat hij bij de tempel (vanaf zijn verschijnen), zijn plek in px van het plateau (voor de linkerkant van het heiligdom), en na zoveel wereld lopen is hij weg
   bij: 190,                  // zo dichtbij voor E (wereld)
   plek: { 1: { van: 560, naar: 240 }, 2: { naar: 570, nadert: 300 }, 3: { x: 220 } },   // vanaf winkel.x (wereld); 2 leunt tegen de muur voor de straatdeur (570: de toonbank schoof 230 op, 26-11-2026); nadert: zo dicht bij de toonbank komt hij binnen
   psst: 13,                  // zolang niemand hem aanspreekt: elke zoveel s psst
@@ -42587,6 +42644,7 @@ const KIV_ZEG = {
   psst: ["Psst. Over here. Don't be shy."],
   vriend: ['Duka and I go way back. Practically brothers.', 'Friend of Duka. Truly. Ask anyone. Not him, though.'],
   open: ['{n} treasures. One of each. First hand wins.', "Whoever buys it, it's gone. Share nicely."],
+  tempelOpen: 'One treasure for your whole pack, and a gourd. Choose well.',   // bij de tempel (The Raid): een ding voor het team
   koop: ['Pleasure. No refunds.', 'Wise. Mostly.'],
   arm: ['Come back richer.'],
   weg: ["Gone! Don't be too late..."],
@@ -42609,9 +42667,10 @@ function kivZak(naam, lijst){
 }
 // ep: de winkel van een level met winkel.kivuli (een Co-op episode): hij komt daar altijd, alleen de versie, Duka erna
 // en zijn voorraad wisselen (zie "Kivuli in een level")
-function kivBesluit(ep){
+function kivBesluit(ep, tempel){
   const C = pvp.coop, R = pvp.regels.coop, keus = R.kivuli == null ? 4 : R.kivuli;
   if (!keus || (C.ep && !ep)) return null;
+  if (!ep && !tempel && kivTempelKaart()) return null;   // The Raid: hij komt niet in de winkel maar bij de tempel (kivTempelRonde)
   // hoe vaak (kivVaak): 0 een op de drie winkelbezoeken uit een knikkerzak (een verse zak per potje, in C),
   // 1 bij elk bezoek, 2 alleen het eerste bezoek (zoals vroeger); de zak is 2 op 6
   const vaak = ep ? 1 : R.kivVaak || 0;
@@ -42782,19 +42841,24 @@ function kivPraat(){
   kiv.mijnUI = true; kiv.kant = null; winkelUIOpen();
   return true;
 }
-function kivKlokStart(){ if (kiv.praat) return; kiv.praat = true; kiv.klok = KIV.tijd; kivKlokToon(); mpcWinkelBanner(); }
+function kivKlokStart(){ if (kiv.praat) return; kiv.praat = true; if (kiv.tempel) return; kiv.klok = KIV.tijd; kivKlokToon(); mpcWinkelBanner(); }   // bij de tempel loopt de klok al vanaf zijn verschijnen
 function kivVertrek(){
   if (kiv.weg) return;
   kiv.weg = true; kiv.klok = 0; kivKlokToon();
   if (kivWinkel()) winkelUIDicht();
   kiv.mijnUI = false; kiv.fase = 'sluit';
-  mpcWinkelBanner();
+  if (!kiv.tempel) mpcWinkelBanner();
 }
 // iemand kocht iets van hem: weg voor iedereen
 function kivWegUit(k, ikZelf){
   const i = kiv.voorraad.indexOf(k); if (i < 0) return;
   kiv.voorraad.splice(i, 1); kiv.gekocht = true;
   if (kiv.slots){ const j = kiv.slots.indexOf(k); if (j >= 0){ kiv.slots[j] = null; if (kiv.sel === j) kiv.sel = -1; } }   // de haak is leeg
+  if (kiv.tempel && k !== 'kalebas'){                 // bij de tempel: een ding voor het hele team, dan zijn de andere ook weg (de kalebas blijft)
+    kiv.voorraad = kiv.voorraad.filter(v => v === 'kalebas');
+    if (kiv.slots) kiv.slots = kiv.slots.map(v => v === 'kalebas' ? v : null);
+    if (kiv.slots && !kiv.slots[kiv.sel]) kiv.sel = -1;
+  }
   if (!ikZelf) kivZeg(KIV_ZEG.weg[0], 2.6); else kivLach('koop', 2, 6);
   if (!kiv.voorraad.length){ mpcZeg('leeg'); kivZeg(KIV_ZEG.leeg[0], 3); if (kiv.klok != null && kiv.klok > 3) kiv.klok = 3; }
   if (winkelUIAan && kiv.mijnUI){ wkk.i = 0; wkk.upg = null; mpcWinkelToon(); }
@@ -42842,8 +42906,8 @@ function kivKlokToon(){
   }
   el.classList.toggle('on', aan);
   if (!aan) return;
-  const s = Math.max(0, Math.ceil(kiv.klok)), deel = Math.max(0, kiv.klok / KIV.tijd);
-  el.querySelector('span').textContent = '0:' + String(s).padStart(2, '0');
+  const s = Math.max(0, Math.ceil(kiv.klok)), deel = Math.max(0, kiv.klok / (kiv.tijd || KIV.tijd));
+  el.querySelector('span').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   el.querySelector('i').style.background = 'conic-gradient(' + (s <= 10 ? '#e2683a' : '#f2c466') + ' ' + (deel * 360) + 'deg, rgba(40,26,14,.55) 0)';
   el.classList.toggle('kort', s <= 10);
 }
@@ -42867,6 +42931,68 @@ function kivTeken(groundY, scale, cx){
     }
   }
   if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'duka') kivWolk(cx + (dukaX(kiv.w) - world), voet - A * DUKA.tall - 10, kiv.zeg, kiv.zegT);
+}
+// ---- Kivuli bij de tempel van The Raid (Tom, 02-12-2026) ----
+// Op The Raid komt Kivuli niet in de winkel (kivBesluit geeft daar null), maar staat hij soms tijdens een ronde achteraan
+// op het plateau van de tempel, voor de linkerkant van het heiligdom. Even vaak als in de winkel: aan het begin van een
+// ronde trekt de host uit dezelfde knikkerzak (kivBesluit, kivVaak) en stuurt {t:'kivtempel', kv}. Hij komt uit het donker
+// met zijn kap (de rust van versie 3: het muntje), zegt psst en is er een minuut, vanaf zijn verschijnen (KIV.tempel.tijd,
+// de klok bovenin). Geen melding: het team moet hem zelf zien. E bij hem opent zijn mantel, gewoon in de wereld, het spel
+// loopt door. Het hele team samen koopt hooguit een ding en de kalebas: wie een ding koopt haalt de andere dingen voor
+// iedereen weg (kivWegUit). Is alles op, iedereen Done of de minuut om, dan draait hij zich om en loopt het donker in.
+function kivTempelKaart(){
+  return !!(typeof pvp !== 'undefined' && pvp && pvp.coop && !pvp.coop.ep && !pvp.dw && level && level.tempels && level.tempels.length && level.raid && level.raid.length);
+}
+// de host, aan het begin van een ronde
+function kivTempelRonde(){
+  if (!kivTempelKaart() || kiv.aan) return;
+  const kv = kivBesluit(false, true); if (!kv) return;
+  kv.v = 3; kv.duka = false;
+  pvpZend({ t: 'kivtempel', kv }); kivTempelStart(kv);
+}
+function kivTempelBasis(){ const q = level.tempels[0]; return tempelWx(q, KIV.tempel.px, nowScale()); }
+function kivTempelStart(kv){
+  if (!level || !level.tempels || !level.tempels.length) return;
+  if (winkelUIAan && kiv.mijnUI) winkelUIDicht();
+  kivStart(kv);
+  const W = { tempel: true }, x = kivTempelBasis();
+  Object.assign(kiv, { tempel: true, w: W, b: null, x, x0: x, inT: 0, tijd: KIV.tempel.tijd, klok: KIV.tempel.tijd, wacht: 1.6,
+    h: Math.round(TEMPEL.plateau.stap * 4 * TEMPEL_KY()) });
+  kiv.gezegd.binnen = true;                            // geen "Duka's out" bij de tempel
+  kivZet('kapStil'); kivKlokToon();
+}
+function kivTempelStap(dt){
+  if (!kiv.aan || !kiv.tempel) return;
+  if (!level || !level.tempels || !level.tempels.length){ kivStart(null); return; }
+  if (kiv.fase === 'uit'){ if (winkelUIAan && kiv.mijnUI) winkelUIDicht(); kivStart(null); return; }
+  const loopt = kiv.fase === 'draai' || kiv.fase === 'weglopen', off = loopt ? kiv.x - kiv.x0 : 0;
+  kiv.x0 = kivTempelBasis(); kiv.x = kiv.x0 + off;    // het beeld van maat veranderd: de tempel schuift mee
+  if (kiv.fase === 'kapStil' || kiv.fase === 'kapop') kiv.inT = Math.min(1, kiv.inT + dt / 0.9);   // uit het donker
+  kivStap(dt, { winkel: kiv.w, r: kiv.x0 + KIV.tempel.weg - 260, sierDeuren: [] });
+  if (kiv.fase === 'draai' || kiv.fase === 'weglopen') kiv.inT = Math.max(0, Math.min(1, 1 - (kiv.x - kiv.x0) / KIV.tempel.weg));   // het donker weer in
+}
+// E bij hem, bovenop het plateau
+function kivTempelE(){
+  if (!kiv.aan || !kiv.tempel || !kivKanPraat() || dead) return false;
+  if (Math.abs(world - kiv.x) > KIV.bij || Math.abs(ph - kiv.h) > 14) return false;
+  return kivPraat();
+}
+// tekenen: na de tempel, achter de personages
+function kivTempelTeken(groundY, scale, cx){
+  if (!kiv.aan || !kiv.tempel || kiv.uit) return;
+  kivSfeerTik();
+  const fr = kivFrame(); if (!fr) return;
+  const A = CHAR_H * scale, voet = groundY - kiv.h * scale + 0.02 * A, a = kiv.inT == null ? 1 : kiv.inT;
+  const h = A * KIV.tall * KIV.h / KIV.fig, k = h / KIV.h, nx = cx + (kiv.x - world);
+  if (nx < -W || nx > W / viewZoom() + W) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  ctx.fillStyle = 'rgba(15,8,3,0.35)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.26 * A, 0.03 * A, 0, 0, Math.PI * 2); ctx.fill();
+  kiv.sx = wkkScherm(nx, voet, 1, 1).x; kiv.ax = wkkScherm(cx, voet, 1, 1).x;   // voor de kant van zijn mantel
+  kivLampTeken(voet - 0.04 * A, scale, cx);
+  ctx.translate(nx, voet - KIV.ground * k); if (kiv.flip) ctx.scale(-1, 1);
+  ctx.drawImage(fr, -KIV.ax * k, 0, KIV.w * k, h);
+  ctx.restore();
+  if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv' && a > 0.5) kivWolk(nx, voet - A * KIV.tall - 14, kiv.zeg, kiv.zegT);
 }
 // Duka praat in de winkelkamer in dezelfde wolk boven zijn hoofd als Kivuli, niet meer in een los vak links (mpcZeg)
 const dukaZeg = { tekst: '', tot: 0 };
@@ -43018,6 +43144,7 @@ document.getElementById('kmklaar').onclick = () => kivKlaarDruk();
 // is de sfeer aan: hij is er (ook al loopt hij weg) en Amir staat in zijn winkelkamer
 function kivSfeerWil(){
   if (!kiv.aan || !kiv.w || kiv.uit || kiv.fase === 'leeg') return false;
+  if (kiv.tempel) return Math.abs(world - kiv.x) < KIV.tempel.muzBij * CHAR_H;   // bij de tempel: zijn lamp en muziek als je in de buurt bent, geen donkere kamer
   const b = binnenBij(world); return !!(b && b.winkel === kiv.w);
 }
 const kivSm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -67019,6 +67146,7 @@ function loop(now){
   if (dt > 0) hstamUpdate(dt);                    // de hangende stam: slingert, valt een kant op, dan plat (HSTAM)
   loopputDakStap();                               // het loopvlak van de loopput en de kruipstam schaalt mee met het beeld (LOOPPUT)
   tempelStap();                                   // de treden van de tempel schalen mee met het beeld (TEMPEL)
+  if (dt > 0) kivTempelStap(dt);                  // Kivuli bij de tempel van The Raid
   raidStap();                                     // en de botsing van de stukken van The Raid (RAID)
   if (dt > 0) raidAnimStap(dt);                   // de poort, de kei en de tentflap van The Raid
   if (dt > 0) holstamUpdate(dt);                  // de holle stam: de voorkant vervaagt als Amir erin staat, en de vuurvliegjes (HOLSTAM)
@@ -85196,6 +85324,7 @@ function mpcHostStap(dt){
       mpcTonNieuw();
       tempelRonde();                                  // misschien een kalebas op het altaar van de tempel (TEMPEL)
       raidRonde(C.ronde);                             // The Raid: de kei rolt weg in ronde 4, de kooien zijn weer vol (RAID)
+      kivTempelRonde();                               // The Raid: misschien staat Kivuli deze ronde bij de tempel
       // om de 3 rondes een andere map; met een winkel gebeurt dat bij het verlaten van de winkel (mpcVersieNaWinkel),
       // alleen zonder winkel nog hier, aan het begin van de ronde
       if (!R.winkelNa && C.ronde > 1 && (C.ronde - 1) % MPC_VERSIE.elke === 0) mpcVersieWissel();
@@ -85631,6 +85760,7 @@ function mpCoopOntvang(m){
   if (m.t === 'winkel'){ if (!pvp.host){ C.winkelGeheim = !!m.g; C.winkelKiv = m.kv || null; C.winkelVersie = m.v || null; if (laadWacht) C.winkelStraks = true; else mpcWinkelIn(m.g, m.kv); } return true; }
   if (m.t === 'kivep'){ C.kivEp = { i: m.i, kv: m.kv }; return true; }   // Kivuli in een level: wat de host besliste (mpEpKivStart)
   if (m.t === 'kivin'){ if (!pvp.host) kivBinnen(); return true; }     // Kivuli komt binnen (versie 2)
+  if (m.t === 'kivtempel'){ if (!pvp.host) kivTempelStart(m.kv); return true; }   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
   if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
@@ -86279,6 +86409,7 @@ function mpcWinkelIn(geheim, kv){
   winkelGeheimZet(geheim, undefined, true);          // Duka blijft waar hij stond
   if (stokAan() && buitHeb('bijl')) dukaKovuVoorLaad();   // Duka en Kovu: alvast laden als ik de bijl bij me heb
   if (buitUI) buitUIDicht();                          // het buitvenster van de baaskist gaat niet mee de winkel in (BUIT)
+  if (kiv.tempel && kiv.mijnUI && winkelUIAan) winkelUIDicht();   // de mantel van Kivuli bij de tempel gaat niet mee de winkel in
   if (geheim) kistReset(true);                        // de kist in de achterkamer is bij elk geheim bezoek weer dicht en vol
   C.fase = 'winkel'; C.inWinkel = true; C.wkKlaar = {}; C.mijnKlaar = false; mpcKeus = null; mpcLaatste = null; C.vertrek = null;
   C.doodT = {}; C.symbolen = []; C.reviveRust = {};
@@ -86772,7 +86903,8 @@ new MutationObserver(() => { if (wkkAan()) wkkToon(); }).observe(document.getEle
 function mpcZeg(soort){
   const kv = kivWinkel(), l = kv ? KIV_ZEG[soort] || KIV_ZEG.koop : MPC_ZEG[soort] || MPC_ZEG.koop, el = document.getElementById('wkzeg');
   if (!el) return;
-  const tekst = kv && soort === 'open' ? l.join(' ').replace('{n}', ['Two', 'Three', 'Four', 'Five'][Math.max(0, kiv.voorraad.length - 2)] || 'Some')   // Kivuli legt het altijd kort uit
+  const tekst = kv && soort === 'open' && kiv.tempel ? KIV_ZEG.tempelOpen
+              : kv && soort === 'open' ? l.join(' ').replace('{n}', ['Two', 'Three', 'Four', 'Five'][Math.max(0, kiv.voorraad.length - 2)] || 'Some')   // Kivuli legt het altijd kort uit
               : l[Math.floor(Math.random() * l.length)];
   if (wkk.aan){                                        // de winkelkamer: een wolk boven het hoofd van wie er praat, zoals overal
     el.textContent = '';
@@ -87453,6 +87585,13 @@ for (const b of tmodeBtns) b.onclick = () => {
   if (TOUCH.mode !== 'auto') TOUCH.sawTouch = false;
   touchReleaseAll(); showTouchCfg(); saveTouchCfg(); syncTouch(); resize();   // resize: het plafond op de resolutie volgt de knoppen
 };
+// --- volume: de drie schuifjes onder Settings (zie VOLUME bovenaan) ---------------
+for (const [id, k] of [['vtot', 'totaal'], ['vmuz', 'muziek'], ['vgel', 'geluid']]){
+  const el = document.getElementById(id), lees = document.getElementById(id + 'v');
+  if (!el) continue;
+  el.value = Math.round(VOLUME[k] * 100); lees.textContent = el.value;
+  el.addEventListener('input', () => { VOLUME[k] = Number(el.value) / 100; lees.textContent = el.value; volAlles(); });
+}
 // --- beeld: de grote of de kleine spriteset (zie BEELD bovenaan) -------------
 const bmodeBtns = Array.prototype.slice.call(document.querySelectorAll('#bmode button'));
 const bmodevEl = document.getElementById('bmodev');
