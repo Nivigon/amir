@@ -27,7 +27,7 @@ const srv = http.createServer((q, r) => {
   // de rondes stil: wij zetten de vijanden zelf neer
   await p.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; godMode = true; const h = document.getElementById('hint'); if (h) h.style.display = 'none'; });
   await wacht(1500);
-  meld(await p.evaluate(() => level.name === 'Co-op: The Raid' && mpcVersieNu === 'avond' && level.lagen === 'avond'), 'The Raid, bij avond');
+  meld(await p.evaluate(() => level.name === 'Co-op: The Raid on Ndarakwe' && mpcVersieNu === 'avond' && level.lagen === 'avond'), 'The Raid, bij avond');
   meld(await p.evaluate(() => level.fakkels.length === 4), 'de fakkels van het level staan tegen de muren');
   const wal = await p.evaluate(() => { const q = raidWal(); return { x: q.x, px: raidWx(q, RAID.stuk.wal, RAID.stuk.wal.poort.x, nowScale()) }; });
   // de poort in elke stand, van buiten

@@ -759,7 +759,7 @@ krijgen; elke Start loot opnieuw, een herstart met Shift+O speelt dezelfde map. 
 ## The Raid (gebouwd, 2-12-2026)
 
 `MP_RAID_LEVEL`, `MPC_KAARTEN.raid`, `raidSpawnPlek`, `raidPoortRaak`, `raidPoortStap`, `raidPoortDoel`, `raidKeiRol`,
-`raidTentOpen`, `raidKooiOpen`, `raidRonde`, `raidNetUit`; in de lobby `MP_KAARTEN.coop` (id `raid`, "The Raid")
+`raidTentOpen`, `raidKooiOpen`, `raidRonde`, `raidNetUit`; in de lobby `MP_KAARTEN.coop` (id `raid`, "The Raid on Ndarakwe"; het dorp heet Ndarakwe, zoals Ishmul de voorstad)
 
 De derde map van Co-op Survival, op de savanne bij avond, met de opbouw van Test 105 (de bouwstukken staan in `RAID`, zie
 `design/savanne/wal/README.md`, `spawnrots/README.md` en `tent/README.md`). Van rechts naar links: het bandietenkamp (twee

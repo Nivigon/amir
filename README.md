@@ -619,7 +619,7 @@ de rand van de fontein en de luifel aan zijn muur. Over de brug liggen twee huiz
 opstap), en helemaal links een stuk savanne tegen de rots, waar de dieren binnenkomen. Daarachter staan in de verte granieten rotsreuzen op een witte zandvlakte. Boven Ishmul drijven wolken en trekken witte reigers over. Bij nacht slapen de reigers: dan fladderen er vleermuizen ver boven de stad, en af en toe schiet er een grillig zigzaggend vlak boven je hoofd over de straat; soms draait hij halverwege om en vliegt hij van je weg de nacht in. Ishmul is overdag of een **Clear night**: een heldere nacht met een volle maan hoog boven de daken, koel zilverblauw licht waarin je alles goed ziet (ook een zwarte slang op de planken van de brug), en in de huizen in de verte gloeien de ramen warm. Onder Time of day staat hij als Clear night (Ishmul); de andere nachten zijn er in Ishmul niet. Alles is te halen zonder speer, ook
 met de stokken.
 
-De derde map is **The Raid**: de savanne bij avond, waar een bende rovers een dorp aanvalt. Rechts ligt hun kamp met twee
+De derde map is **The Raid on Ndarakwe**: de savanne bij avond, waar een bende rovers het dorp Ndarakwe aanvalt. Rechts ligt hun kamp met twee
 tenten en een paar kooien onder een vuil doek, dan de vlakte waar jullie beginnen, een grote rots met drie grotten, en
 links de dorpsmuur met een houten poort, met daarachter het dorp met een put, drie hutten en een tempel. Rovers komen uit de
 tenten (de flap slaat open) en uit de grotten van de rots, een kruisboogschutter het liefst boven op het plateau; dieren komen
