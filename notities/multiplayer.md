@@ -1338,7 +1338,7 @@ de marktman en de teamgenoten bewegen.
 
 ## Kivuli, de reizende handelaar (25-11-2026)
 
-Bij een op de drie winkelbezoeken van Co-op Survival (niet in de Co-op episode) staat Kivuli in de winkel en is Duka er nog niet.
+Bij een op de drie winkelbezoeken van Co-op Survival (niet in de Co-op episode, en niet op The Raid: daar staat hij bij de tempel) staat Kivuli in de winkel en is Duka er nog niet.
 Welk bezoek dat is gaat met een knikkerzak van zes, twee raak (`C.kivZak`, een verse zak per potje), dus twee bezoeken
 achter elkaar kan, en drie zonder ook. Vroeger kwam hij alleen bij het eerste bezoek; dat kan nog met **Kivuli comes**.
 De host besluit het in `kivBesluit` en stuurt het mee met `{t:'winkel', g, kv}`; `mpcWinkelIn(geheim, kv)` zet het bij
@@ -1412,6 +1412,31 @@ hoe hij er staat; daarna komt Duka soms niet. Een nieuw level met winkels krijgt
 - **De banner** in een episode (`mpcWinkelBanner`): alleen "A stranger in the shop: press E to talk to him", geen Ready-teksten.
 - **Waar hij staat**: in Clay City 4: The Narrow Lanes (1 van de 4 winkels van The Clay City) en in Ambush 4: Market at Dusk
   (1 van de 3 van The Smugglers' Cellar). Welke winkel hem krijgt is een keuze per level.
+
+## Kivuli bij de tempel van The Raid (02-12-2026)
+
+Gevraagd: op The Raid komt Kivuli niet meer in de winkel maar staat hij soms tijdens een ronde achter bij de tempel, met
+dezelfde kans als in de winkel, hooguit een minuut; het team koopt samen een ding en/of de kalebas. Blok "Kivuli bij de tempel
+van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart`, `kivTempelStap`, `kivTempelE`, `kivTempelTeken`.
+
+- **Waar**: `kivTempelKaart()` (Co-op Survival en Co-op solo, geen episode, geen Duel, een level met `tempels` en `raid`).
+  `kivBesluit` geeft daar in de winkel `null`; `kivBesluit(false, true)` is dezelfde trek voor de tempel (zelfde `kivVaak`,
+  dezelfde knikkerzak `C.kivZak` van 2 op 6, of elke ronde, of alleen de eerste).
+- **Wanneer**: de host trekt aan het begin van elke ronde (`kivTempelRonde`, in `mpcHostStap` na `raidRonde`), alleen als
+  hij er nog niet staat, en stuurt `{t:'kivtempel', kv}`. Altijd de rust van versie 3 (kap op, muntje), nooit Duka erna.
+- **Plek**: op het bovenvlak van het plateau, voor de linkerkant van het heiligdom (`KIV.tempel.px` 580 in px van het
+  plateau, `kiv.h` de hoogte van het bovenvlak), getekend na de tempel en voor de personages. Hij komt in 0,9 s uit het donker
+  (`kiv.inT`). Geen melding, op verzoek: het team ziet hem zelf (alleen de klok bovenin en zijn psst-wolkje).
+- **De minuut**: de klok loopt vanaf zijn verschijnen (`KIV.tempel.tijd` 60; `kivKlokStart` zet hem bij de tempel niet
+  opnieuw), niet vanaf het eerste praten. Done van het hele team of alles op stuurt hem eerder weg. Weg: jas dicht, draai,
+  en in `KIV.tempel.weg` (200) wereld loopt hij het donker in; dan `kivStart(null)`.
+- **E**: `kivTempelE` in de E-keten (bovenop het plateau, binnen `KIV.bij`), dan `kivPraat` zoals in de winkel. `wkkKan` laat
+  de mantel ook buiten de winkelkamer toe. Het spel loopt door; vijanden kunnen je raken terwijl de mantel open is.
+- **Een voor het team**: `kivWegUit` haalt bij de tempel na een gekocht ding de andere dingen voor iedereen weg (haken leeg),
+  de kalebas blijft tot iemand hem koopt. Zegt `KIV_ZEG.tempelOpen` bij het openen.
+- **Lamp en muziek**: `kivSfeerWil` is bij de tempel waar als Amir binnen `KIV.tempel.muzBij` (4) Amir van hem staat; geen
+  donkere kamer. Naar de winkel of een nieuw level (`tempelReset`) zet hem uit.
+- Testen: `node tools/kivuli_tempel_test.js [map]`.
 
 ## Verkopen in de winkel van Co-op (27-11-2026)
 
