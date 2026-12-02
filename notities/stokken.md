@@ -495,7 +495,7 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   onthouden van wie ze zijn (`van`) en vliegen met `kovuTraagK(van)`. Een schutter buiten de cirkel schiet gewoon.
 - Hij krijgt `KOVU.taai` (80%) van de schade (`hurtPlayer`).
 - 1 op 4 treffers (knikkerzak `kovuZak`, `KOVU.zak`) is een speciale treffer: `KOVU.extra` (1,5) keer de stokschade, een
-  groene flits op de vijand (`kovuTeken`, `kovuFlitsen`) en `sounds/bijl_raak.mp3`. Sinds 01-12-2026 op elke vijand: de bandiet
+  groene flits op de vijand (`kovuTeken`, `kovuFlitsen`) en `sounds/kovu/raak.mp3`. Sinds 01-12-2026 op elke vijand: de bandiet
   via `stokSchade`, de rest via `kovuStokK` (de factor, alleen met de stokken) en `kovuStokExtra` (wat er bij een treffer van een
   heel leven bij komt) in hitKooiman, hitKruisboog, hitZweepman (fase 1 met de vloer van 1, fase 2 in `zwmF2Hit`), hitReinier,
   hitReinier2, hitHyena, `enemyTakeHit` (slangen, schorpioenen) en `fosforRaak`; bij de schildbandiet slaat hij een stand extra
@@ -506,7 +506,8 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   een groene schokgolf aan de voeten van de vijand die wijd uitloopt, `KOVU.vonken` (9) groene splinters die wegspatten en
   vallen, en het getal "×1.5" (`KOVU.extra`) dat boven zijn levensbalk opstijgt (`kovuFlits`, `kovuTeken`). In Co-op ziet het
   hele team hem: de host stuurt `kovuf` (`kovuZendFlits`, met `p` van wie sloeg, die hem al zag), de teamgenoten tekenen
-  de flits op die vijand en horen de klap zachter (`KOVU.anderVol`). Proef: `node tools/mptest.js --kovuraak --spelers 2 --stokken host,gast`.
+  de flits op die vijand en horen de klap zachter (`KOVU.anderVol`). Het geluid is sinds 02-12-2026 eigen: `sounds/kovu/raak.mp3`, de bijlklap
+  met de glinstering en de groene sis van Kovu erover (zie `sounds/kovu/README.md`); was de bijlklap van Reinier. Proef: `node tools/mptest.js --kovuraak --spelers 2 --stokken host,gast`.
 - Het beeld: een gemengd paar, Kovu in de voorste vuist (`stok_variant.py --alleen voor` volgt de vuist over de frames,
   want de volgorde in `stokhoeken.json` ligt niet vast) en de andere stok in de andere (`tools/stok_kovu_mix.py`). De kop
   is op verzoek gespiegeld (blad en slagtand aan de andere kant dan op de Grok-plaat). Er is nog geen idle op de
