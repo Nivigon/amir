@@ -24834,7 +24834,7 @@ function kovuTeken(pcx, groundY, lift, scale, cx){
 // Afstellen: het zwevende paneel na de sandboxknop Kovu aura (kovuAuraPaneel), de browser onthoudt de stand.
 const KOVU_AURA_STANDAARD = {
   soort: 'vlam', altijd: false,
-  vlamHoog: 120, vlamZwaai: 14, vlamSmal: 0.45, vlamTong: 0.8, vlamDek: 0.9, vlamVan: 0, vlamZacht: 1,   // de vlam: hoogte (framepixels), zwaai, smaller naar boven, tongen, sterkte
+  vlamHoog: 120, vlamZwaai: 14, vlamSmal: 0.45, vlamTong: 0.8, vlamDek: 0.9, vlamVan: 0, vlamZacht: 1, vlamDans: 1,   // de vlam: hoogte (framepixels), zwaai, smaller naar boven, tongen, sterkte
   puls: 2, scherp: 3, groei: 0.6,           // kloppen per seconde, hoe scherp de piek, hoeveel de gloed op de piek groeit
   waas: 0.75, waasBreed: 0.04,              // de donkergroene waas achter de knots: dekking, blur in Amir
   rand: 0.9,                                // het lichte randje om de knots
@@ -25006,11 +25006,26 @@ function kovuVlamBak(cv, M, hoogte, t, zwaai, tong, snel){
     x.globalCompositeOperation = 'destination-in'; x.globalAlpha = 1; x.drawImage(m, 0, 0);
     x.globalCompositeOperation = 'source-over';
   }
+  const dans = KOVU_AURA.vlamDans ?? 1;              // het dansen: golven die langs de vlam omhoog lopen, bovenin het sterkst
+  if (dans > 0){
+    const d = KOVU_VLAM.dans || (KOVU_VLAM.dans = document.createElement('canvas'));
+    if (d.width !== W2 || d.height !== H2){ d.width = W2; d.height = H2; }
+    const z = d.getContext('2d'); z.setTransform(1, 0, 0, 1, 0, 0); z.globalCompositeOperation = 'copy'; z.drawImage(cv, 0, 0);
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, W2, H2);   // (niet copy: dat wist per strook het hele doek)
+    const voet = (KOVU_VLAM.pad + M.H * 0.5) / 2;   // ruwweg de knots: daaronder rustig, erboven steeds wilder
+    for (let y = 0; y < H2; y += 3){
+      const op = Math.max(0, Math.min(1, (voet - y) / (hoogte / 2 + 1)));
+      const dx = dans * 4 * (0.25 + op) * (Math.sin(y * 0.09 + t * 7.1 * snel) + 0.6 * Math.sin(y * 0.21 + t * 11.3 * snel + 1.3) + 0.3 * Math.sin(y * 0.43 + t * 17.7 * snel));
+      x.drawImage(d, 0, y, W2, 3, dx, y, W2, 3);
+    }
+    x.globalCompositeOperation = 'source-over';
+  }
   return cv;
 }
 // de vlam tekenen, achter Amir; schaduwFn tekent de schaduw van een beeld op (0, y, w, hh)
 function kovuVlamTeken(M, w, h, A, k, P, t){
-  const kx = w / M.W, ky = h / M.H, hoog = KOVU_AURA.vlamHoog * (1 + 0.5 * KOVU_AURA.groei * P);
+  const kx = w / M.W, ky = h / M.H, hoog = KOVU_AURA.vlamHoog * (1 + 0.5 * KOVU_AURA.groei * P)
+    * (1 + (KOVU_AURA.vlamDans ?? 1) * 0.12 * (Math.sin(t * 7.3) * 0.5 + Math.sin(t * 11.1 + 1) * 0.3 + Math.sin(t * 17.9) * 0.2));   // de top flakkert
   KOVU_VLAM.cv = KOVU_VLAM.cv || document.createElement('canvas'); KOVU_VLAM.kern = KOVU_VLAM.kern || document.createElement('canvas');
   kovuVlamBak(KOVU_VLAM.cv, M, hoog, t, KOVU_AURA.vlamZwaai, KOVU_AURA.vlamTong, KOVU_AURA.vlamSnel);
   kovuVlamBak(KOVU_VLAM.kern, M, hoog * 0.45, t + 0.37, KOVU_AURA.vlamZwaai * 0.6, KOVU_AURA.vlamTong * 0.7, KOVU_AURA.vlamSnel);
@@ -79997,7 +80012,7 @@ const KOVU_AURA_SCHUIF = [
   ['waas', 'Haze', 0, 1, 0.05], ['waasBreed', 'Haze width (Amir)', 0, 0.15, 0.005], ['rand', 'Bright rim', 0, 1, 0.05],
   ['kern', 'Core on Kovu', 0, 1, 0.05], ['vlam', 'Small flames: amount', 0, 4, 0.1], ['vlamLang', 'Small flames: length', 0.2, 3, 0.05],
   ['vlamBreed', 'Small flames: width', 0.2, 3, 0.05], ['vlamSnel', 'Flames: speed', 0.3, 3, 0.05], ['vlamLicht', 'Flames: bright core', 0, 1, 0.05],
-  ['vlamHoog', 'Flame: height', 20, 300, 5], ['vlamZwaai', 'Flame: sway', 0, 60, 1], ['vlamVan', 'Flame: start above stick', 0, 0.8, 0.05], ['vlamSmal', 'Flame: taper', 0, 0.9, 0.05],
+  ['vlamHoog', 'Flame: height', 20, 300, 5], ['vlamZwaai', 'Flame: sway', 0, 60, 1], ['vlamDans', 'Flame: dance', 0, 4, 0.1], ['vlamVan', 'Flame: start above stick', 0, 0.8, 0.05], ['vlamSmal', 'Flame: taper', 0, 0.9, 0.05],
   ['vlamTong', 'Flame: tongues', 0, 1, 0.05], ['vlamZacht', 'Flame: softness', 0.3, 6, 0.1], ['vlamDek', 'Flame: strength', 0, 1.5, 0.05],
   ['krak', 'Sparks per second', 0, 10, 0.5], ['lijf', 'Body aura', 0, 1.5, 0.05], ['tint', 'Hue (135 green)', 60, 200, 1]
 ];
