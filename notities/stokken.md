@@ -518,3 +518,19 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   (`kovuStap`), dan opent `kovuUitleg`: de naam, het plaatje (`items/buit/kovu.png`), de sfeerzin, What it does en How it works
   (`kovuWerkt`, uit de getallen van `KOVU`); een keer per sessie, alleen pauzeert het spel. Sandboxknop Kovu: explain.
 
+
+## De buitenrand van de stokframes (01-12-2026)
+- De stokframes komen uit verschillende Grok-clips. De slag, het blok, de draaislag, de draaiterug, de sprong en staan
+  hebben een donkere omlijning van een paar px (zwartbruin, rond 30,20,20); de ren, de idles (`idle`, `idle_in`,
+  `idle_draai`), de lage zwaai, `slag2`, de grondklap, sluipen en de stapslag hadden die nauwelijks (gemeten: de
+  gemiddelde luma van de buitenste pixelrij 41 tot 62, tegen 30 tot 34 bij de slag). In het spel werd Amir in de ren
+  zachter en vlakker dan in de slag.
+- `tools/stok_rand.py` legt onder die sets een zachte donkere rand (30,20,20): een vervaagd silhouet (`ZACHT` 1,6, `VOL` 3,2,
+  rond 3 px, dekking tot `DEKKING` 1,0, op verzoek iets steviger), waarvan de sterkte vloeiend de helderheid van de rand in de buurt volgt
+  (`DREMPEL` 28 tot 55). De dichte pixels blijven zoals ze waren, de zachte franje wordt alleen donkerder. In alle
+  stokmappen (ook de winkelstokken, Kovu en `klein/`). `--proef map` maakt een voor/na-blad zonder te schrijven.
+- De eerste versie (een getrapte ring van 3 px die per pixel aan of uit ging naast een lichte randpixel) maakte de
+  rand korrelig: hij knipperde langs elke rand waar lichte en donkere pixels afwisselden. Daarom nu alles vervaagd.
+- Draai hem een keer op vers gebakken frames: een tweede keer legt er nog een laagje onder.
+- Na een nieuwe of opnieuw gebakken stokset: `stok_rand.py` (de set in `STANDAARD` als zijn rand zacht is), dan
+  `node tools/vacht_bak.js` en `gen-offline-manifest.py`. Draait `stok_variant.py` of `kovu_frames.py` opnieuw, dan ook.
