@@ -53480,8 +53480,9 @@ function kooiScheidHouding(s){
 // Ook in de flinch (zijn eigen terugstoot) en het bijkomen daarna (stil) blijft hij staan. Zo landt de voorste altijd
 // op de speerpunt, en wordt alleen een rustig lopende maat opzij gezet.
 function schbScheidHouding(s){
-  if (s.state === 'exe' || s.verblind > 0 || s.stokStun > 0 || ticketDoorloop(s)) return 2;
-  if (s.state === 'strike' || s.state === 'vault' || s.state === 'flinch' || s.stil > 0) return 1;
+  // geraakt (flinch) of nog bijkomend van de terugslag (stil): de rest loopt langs hem heen in plaats van tegen hem op
+  if (s.state === 'exe' || s.state === 'flinch' || s.stil > 0 || s.verblind > 0 || s.stokStun > 0 || ticketDoorloop(s)) return 2;
+  if (s.state === 'strike' || s.state === 'vault') return 1;
   return 0;
 }
 // De hyena: de telegraaf en de storm (richting vast) schuiven niet. Wie wegrent, nog buiten beeld wacht of bij de roedel
@@ -56233,7 +56234,9 @@ function updateBandieten(dt, plats, cliff){
 // terugstoot van een treffer) laat de ander langs, in zijn aanval (slag, worp, spot, vault) of zijn rust na een slag
 // schuift hij niet op, zodat twee maten bij Amir niet op elkaar gaan staan.
 function banScheidHouding(s){
-  if (s.verblind > 0 || s.stokStun > 0 || s.knock || (s.rust > 0 && s.flash > 0) || ticketDoorloop(s)) return 2;
+  // wie nog bijkomt van een treffer, shove of terugslag (rust zonder rustEigen, of traag) laat de rest ook langs als
+  // de flits al voorbij is; anders stond hij na de terugslag van Full Circle bijna een seconde als een muur
+  if (s.verblind > 0 || s.stokStun > 0 || s.knock || (s.rust > 0 && (s.flash > 0 || !s.rustEigen || s.traag > 0)) || ticketDoorloop(s)) return 2;
   if (s.rust > 0 || s.state === 'slag' || s.state === 'worp' || s.state === 'spot' || s.state === 'vault' || BAN_GJ_SETS.includes(s.state) || s.air > 0) return 1;
   return 0;
 }
@@ -56342,7 +56345,7 @@ function updateBandiet(s, dt, plats, cliff){
     if (s.state === 'slag'){
       banAnim(s, dt);
       if (!s.hitUsed && s.frame >= BAN.klap){ s.hitUsed = true; if (tk && !bovenKlaar){ takelSlag(tk); wielSplinters(tk.x, terrainH(tk.x) + 0.42 * CHAR_H, s.x < tk.x ? -1 : 1, 9 + (Math.random() * 4 | 0)); } }   // splinters bij de klap, zodat de slag echt contact maakt
-      if (s.klaar){ banSet(s, 'run'); s.rust = 0.6; }
+      if (s.klaar){ banSet(s, 'run'); s.rust = 0.6; s.rustEigen = true; }
       return;
     }
     if (s.rust > 0){ s.frame = 0; s.acc = 0; return; }     // tussen twee slagen even wachten (stilstaan)
@@ -56414,7 +56417,7 @@ function updateBandiet(s, dt, plats, cliff){
     // meteen door naar run zodra hij geworpen heeft: het laatste spotframe heeft de dolk nog bij zijn
     // hand (de wegvliegframes zitten niet in de set), dus bleef die hangen terwijl het projectiel al
     // vloog, en zag je twee dolken. In run staat hij met lege hand na te hijgen (BAN_NA_SLAG)
-    if (s.klaar){ banSet(s, 'run'); s.rust = BAN_NA_SLAG; }
+    if (s.klaar){ banSet(s, 'run'); s.rust = BAN_NA_SLAG; s.rustEigen = true; }
     return;
   }
 
@@ -56447,7 +56450,7 @@ function updateBandiet(s, dt, plats, cliff){
     } else if (s.lunge !== 0){                         // de haal is voorbij: planten (geen nadrift), met een laatste wolk
       s.lunge = 0; banStofWolk(s.x, s.base || 0, 7, 0, 1.4);
     }
-    if (s.klaar){ if (!s.hitUsed) fcOpenZet(s); banSet(s, 'run'); s.rust = razNaSlag(s); }   // mis geslagen: even open (Full Circle)   // na-hijgen, dan omdraaien en weer op je af
+    if (s.klaar){ if (!s.hitUsed) fcOpenZet(s); banSet(s, 'run'); s.rust = razNaSlag(s); s.rustEigen = true; }   // mis geslagen: even open (Full Circle)   // na-hijgen, dan omdraaien en weer op je af
     return;
   }
 
@@ -56575,7 +56578,7 @@ function hitBandiet(s){
     if (s.duwId === duwId) return false;            // een keer per duw
     s.duwId = duwId; duwRaak = true; lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
     s.knock = (s.x < playerX() ? -1 : 1) * COMBO.terug.v;
-    s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); s.counter = false; banSet(s, 'run'); s.rust = COMBO.terug.rust; s.traag = COMBO.terug.traag;
+    s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); s.counter = false; banSet(s, 'run'); s.rust = COMBO.terug.rust; s.rustEigen = false; s.traag = COMBO.terug.traag;
     return true;
   }
   const sneak = !s.sluipVrij && sneakKan(s);       // de sluipaanval: van achteren op wie je niet opmerkte, in een klap dood (zie "sneak")
@@ -56590,7 +56593,7 @@ function hitBandiet(s){
   } else {
   s.knock = (s.x < playerX() ? -1 : 1) * (terug ? T.v : BAN_KNOCK);   // altijd bij jou vandaan
   s.fcVal = terug;                                 // de draaislag: aan de rand van een galerij slaat hij eraf (FC_VAL)
-  if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); banSet(s, 'run'); s.rust = terug ? T.rust : BAN_NA_HIT; s.traag = terug ? T.traag : 0; s.traagMax = s.traag; s.traagK = 1; return true; }
+  if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); banSet(s, 'run'); s.rust = terug ? T.rust : BAN_NA_HIT; s.rustEigen = false; s.traag = terug ? T.traag : 0; s.traagMax = s.traag; s.traagK = 1; return true; }
   }
   if (gjLucht) s.gjVal = true;                       // in de lucht gedood: hij valt zijn baan uit en sterft onderweg (banGjVal)
   s.deadFace = s.face;                                // de kant waar hij op keek: zo valt hij
