@@ -24635,7 +24635,9 @@ const KOVU = { vanaf: 3, bereik: 2.5,   // bereik: zoveel Amir aan elke kant (To
   traag: 0.15, taai: 0.8, extra: 1.5, zak: [1, 4],   // zak: zoveel raak van zoveel
   na: 0.8,                    // zo lang blijft hij wakker als er net een vijand te weinig is (geen geflakker)
   op: 3, af: 0.45,            // de gloed: zo snel komt hij op en ebt hij weg (per seconde)
-  flitsDuur: 0.35, ontwaakDuur: 0.6,
+  flitsDuur: 0.6, ontwaakDuur: 0.6,
+  vonken: 9,                  // de speciale treffer: zoveel groene splinters die van de vijand wegspatten
+  anderVol: 0.5,              // het geluid van de speciale treffer van een teamgenoot (Co-op): zachter dan je eigen
   // de stok naast Kovu: zijn effect blijft (stokHoutNu), en zijn beeld in de andere vuist (STOK.skins)
   naast: { hout:  { naam: 'Hardwood', hout: 1, skin: 'kovu1' },
            klauw: { naam: 'Lion Claw', hout: 2, skin: 'kovu_klauw' },
@@ -24652,7 +24654,10 @@ function kovuNaast(){
 function kovuSkin(){ return KOVU.naast[kovuNaast()].skin; }
 let sbKovu = false;                               // de sandboxknop Kovu
 let kovuN = 0, kovuWakker = false, kovuNaT = 0, kovuGloedK = 0, kovuOntwaakT = 0, kovuZak = null, kovuSnd = null;
-const kovuFlitsen = [];                           // de groene flitsen van de speciale treffers: {x, y, t}
+const kovuFlitsen = [];                           // de groene flitsen van de speciale treffers: {s, x, h, t, vonken, ander}
+// Co-op: de host speelt de treffer van een gast na met wat de gast zelf trok (zijn Kovu, zijn knikkerzak): true of false,
+// een keer te gebruiken (mpcTrefferVanGast); null is gewoon de eigen Kovu
+let kovuGast = null;
 function kovuAan(){
   if (!stokAan()) return false;
   if (sandbox) return sbKovu;
@@ -24661,7 +24666,7 @@ function kovuAan(){
 }
 function kovuLaad(){
   if (kovuSnd) return;
-  kovuSnd = { wakker: banStemmen('sounds/bijl_grond.mp3', 2), raak: banStemmen('sounds/bijl_raak.mp3', 3) };
+  kovuSnd = { wakker: banStemmen('sounds/bijl_grond.mp3', 2), raak: banStemmen('sounds/kovu/raak.mp3', 3) };   // de speciale treffer: de bijlklap met de groene glinstering van Kovu erover (sounds/kovu/README.md)
 }
 function kovuReset(){ kovuN = 0; kovuWakker = false; kovuNaT = 0; kovuGloedK = 0; kovuOntwaakT = 0; kovuZak = null; kovuFlitsen.length = 0; }
 function kovuA(){ return CHAR_H * nowScale(); }
@@ -24678,6 +24683,7 @@ function kovuTel(){
   return n;
 }
 function kovuStap(dt){
+  for (let i = kovuFlitsen.length - 1; i >= 0; i--) if ((kovuFlitsen[i].t += dt) > KOVU.flitsDuur) kovuFlitsen.splice(i, 1);   // ook zonder Kovu: de flits van een teamgenoot
   if (!kovuAan()){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); return; }
   kovuLaad(); stokSkinLaad(kovuSkin()); if (kovuNaast() === 'ardhi') ardhiLaad();   // de druppel van Ardhi's Grip
   if (!kovuUitlegGezien && running && !paused && !laadWacht && !dead) kovuUitleg();   // de eerste keer in je hand: het venster
@@ -24688,7 +24694,6 @@ function kovuStap(dt){
   } else if (kovuWakker && (kovuNaT -= dt) <= 0) kovuWakker = false;
   kovuGloedK = kovuWakker ? Math.min(1, kovuGloedK + dt * KOVU.op) : Math.max(0, kovuGloedK - dt * KOVU.af);
   if (kovuOntwaakT > 0) kovuOntwaakT -= dt;
-  for (let i = kovuFlitsen.length - 1; i >= 0; i--) if ((kovuFlitsen[i].t += dt) > KOVU.flitsDuur) kovuFlitsen.splice(i, 1);
 }
 // de vertraging van een vijand in zijn buurt: zijn dt maal dit (updateBandieten, updateSchildmannen)
 function kovuTraagK(s){
@@ -24698,6 +24703,12 @@ function kovuTraagK(s){
 function kovuTaaiK(){ return kovuWakker ? KOVU.taai : 1; }
 // een treffer met de stokken terwijl hij wakker is: 1 op 4 een speciale treffer met een groene flits (stokSchade)
 function kovuTreffer(s){
+  if (kovuGast !== null){                            // de host speelt de treffer van een gast na: wat de gast trok, een keer
+    const r = kovuGast; kovuGast = false;
+    if (!r) return 1;
+    kovuFlits(s, true); kovuZendFlits(s, mpcWissel ? mpcWissel.p : pvp.mij);   // de host hoort hem zachter: het is de klap van een teamgenoot
+    return KOVU.extra;
+  }
   if (!kovuWakker) return 1;
   if (!kovuZak || !kovuZak.length){
     kovuZak = [];
@@ -24705,15 +24716,32 @@ function kovuTreffer(s){
     for (let i = kovuZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [kovuZak[i], kovuZak[j]] = [kovuZak[j], kovuZak[i]]; }
   }
   if (!kovuZak.pop()) return 1;
-  kovuFlitsen.push({ s, x: s.x, h: terrainH(s.x), t: 0 });
-  banStemSpeel(kovuSnd.raak, 0.8); shake = Math.max(shake, 0.18);
+  kovuFlits(s, false); shake = Math.max(shake, 0.18);
+  if (pvp && pvp.host) kovuZendFlits(s, pvp.mij);   // mijn teamgenoten zien hem ook (een gast meldt het in zijn treffer, 'mh')
   tlogEffect('kovu');                                // TLOG: welke effecten afgingen
   return KOVU.extra;
+}
+// de flits van een speciale treffer op vijand s: groen, met splinters en "x1.5" erboven; ander: van een teamgenoot (zachter)
+function kovuFlits(s, ander){
+  if (!s || !Number.isFinite(s.x)) return;
+  kovuLaad();
+  const vonken = [];
+  for (let i = 0; i < KOVU.vonken; i++){
+    const a = -Math.PI * (0.08 + 0.84 * (i + Math.random() * 0.8) / KOVU.vonken);   // een waaier omhoog, links en rechts
+    vonken.push({ vx: Math.cos(a) * (1.2 + Math.random() * 1.3), vy: Math.sin(a) * (1.4 + Math.random() * 1.4), l: 0.05 + Math.random() * 0.05 });
+  }
+  kovuFlitsen.push({ s, x: s.x, h: terrainH(s.x), t: 0, vonken, ander });
+  banStemSpeel(kovuSnd.raak, ander ? KOVU.anderVol : 0.8);
+}
+// de host meldt een speciale treffer aan iedereen; p is wie hem sloeg (die zag hem al)
+function kovuZendFlits(s, p){
+  if (!pvp || !pvp.host || typeof mpcVind !== 'function') return;
+  const a = mpcVind(s); if (a && s.mpId != null) pvpZend({ t: 'kovuf', a, id: s.mpId, p });
 }
 // de gloed om Amir (in het blok van de woede, amirTekenNu): 0 tot 1, met een trage adem
 // de speciale treffer bij elke vijand die geen stokSchade heeft (alles behalve de bandiet): de factor met de stokken, en wat er
 // bij een treffer van een heel leven bij komt (KOVU.extra - 1). Een keer per treffer aanroepen: het trekt uit de knikkerzak
-function kovuStokK(s){ return stokAan() && atkStok && steekLive() ? kovuTreffer(s) : 1; }
+function kovuStokK(s){ return kovuGast !== null || (stokAan() && atkStok && steekLive()) ? kovuTreffer(s) : 1; }
 function kovuStokExtra(s){ return kovuStokK(s) - 1; }
 function kovuGloed(){ return kovuGloedK > 0 ? kovuGloedK * (0.78 + 0.22 * Math.sin(performance.now() / 1000 * 4.2)) : 0; }
 // voor Amir: de groene ring bij het ontwaken, en de flitsen van de speciale treffers
@@ -24787,28 +24815,53 @@ function kovuTeken(pcx, groundY, lift, scale, cx){
     ctx.beginPath(); ctx.ellipse(pcx, voetY, r, r * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
   }
   for (const f of kovuFlitsen){
-    if (f.s && Number.isFinite(f.s.x)) f.x = f.s.x;   // de flits blijft op de vijand die hij raakte
-    const k = f.t / KOVU.flitsDuur, x = cx + (f.x - world), y = groundY - f.h * scale - A * 0.55, uit = 1 - k;   // zoals een vijand getekend wordt
-    // een felle groene gloed, klein (anders wordt het een vale waas over het zand), dan een witte kern en spaken erover
+    if (f.s && Number.isFinite(f.s.x)){ f.x = f.s.x; f.h = terrainH(f.s.x); }   // de flits blijft op de vijand die hij raakte
+    const k = f.t / KOVU.flitsDuur, x = cx + (f.x - world), voet = groundY - f.h * scale, y = voet - A * 0.55, uit = 1 - k;   // zoals een vijand getekend wordt
+    const kb = Math.min(1, f.t / 0.35), ub = 1 - kb;   // de klap zelf: kort, de rest (golf, splinters, het getal) blijft wat langer
+    // de schokgolf aan zijn voeten: een groene ring die wijd uitloopt, ook van ver te zien
     ctx.globalCompositeOperation = 'lighter';
-    const R = A * (0.14 + 0.16 * k), g = ctx.createRadialGradient(x, y, 0, x, y, R);
-    g.addColorStop(0, 'rgba(120,255,120,' + (0.9 * uit).toFixed(3) + ')');
-    g.addColorStop(1, 'rgba(20,200,60,0)');
-    ctx.globalAlpha = 1; ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = uit;
-    ctx.strokeStyle = '#1f7a2c'; ctx.lineWidth = A * 0.03; ctx.lineCap = 'round';   // eerst een donkergroene rand onder de spaken
-    const spaak = (dik, kl) => {
-      ctx.strokeStyle = kl; ctx.lineWidth = A * dik;
-      for (let i = 0; i < 8; i++){
-        const a = i * Math.PI / 4 + 0.3, r0 = A * 0.05 * (1 + k), r1 = A * ((i % 2 ? 0.13 : 0.22) + 0.18 * k);
-        ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.stroke();
-      }
-    };
-    spaak(0.026, '#1f7a2c'); spaak(0.013, '#b8ff9c');
-    ctx.fillStyle = '#eaffdf';
-    ctx.beginPath(); ctx.arc(x, y, A * 0.045 * (1 - 0.6 * k), 0, Math.PI * 2); ctx.fill();
+    const rg = A * (0.25 + 1.0 * Math.sqrt(k));
+    ctx.globalAlpha = 0.8 * uit; ctx.strokeStyle = '#7dff8c'; ctx.lineWidth = A * 0.045 * (1 - 0.6 * k);
+    ctx.beginPath(); ctx.ellipse(x, voet, rg, rg * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
+    // een felle groene gloed (niet te groot, anders wordt het een vale waas over het zand), dan een witte kern en spaken erover
+    if (ub > 0){
+      const R = A * (0.22 + 0.24 * kb), g = ctx.createRadialGradient(x, y, 0, x, y, R);
+      g.addColorStop(0, 'rgba(140,255,130,' + (0.95 * ub).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(20,200,60,0)');
+      ctx.globalAlpha = 1; ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = ub; ctx.lineCap = 'round';
+      const spaak = (dik, kl) => {
+        ctx.strokeStyle = kl; ctx.lineWidth = A * dik;
+        for (let i = 0; i < 8; i++){
+          const a = i * Math.PI / 4 + 0.3, r0 = A * 0.07 * (1 + kb), r1 = A * ((i % 2 ? 0.18 : 0.3) + 0.24 * kb);
+          ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.stroke();
+        }
+      };
+      spaak(0.034, '#1f7a2c'); spaak(0.017, '#b8ff9c');   // eerst een donkergroene rand onder de spaken
+      ctx.fillStyle = '#eaffdf';
+      ctx.beginPath(); ctx.arc(x, y, A * 0.06 * (1 - 0.6 * kb), 0, Math.PI * 2); ctx.fill();
+    }
+    // groene splinters die van hem wegspatten en vallen
+    ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round';
+    const t = f.t;
+    for (const v of f.vonken || []){
+      const px = x + v.vx * A * t, py = y + v.vy * A * t + 2.2 * A * t * t;
+      const dx = v.vx, dy = v.vy + 4.4 * t, n = Math.hypot(dx, dy) || 1, l = v.l * A;
+      ctx.globalAlpha = uit;
+      ctx.strokeStyle = '#1f7a2c'; ctx.lineWidth = A * 0.026;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - dx / n * l, py - dy / n * l); ctx.stroke();
+      ctx.strokeStyle = '#b8ff9c'; ctx.lineWidth = A * 0.012;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - dx / n * l, py - dy / n * l); ctx.stroke();
+    }
+    // het getal: zoveel keer de schade, het stijgt op en vervaagt (KOVU.extra)
+    const ty = voet - A * (1.28 + 0.3 * k), fs = Math.round(A * 0.17 * (k < 0.12 ? 0.7 + 2.5 * k : 1));
+    ctx.globalAlpha = k < 0.65 ? 1 : (1 - k) / 0.35;
+    ctx.font = 'bold ' + fs + 'px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, fs * 0.18); ctx.strokeStyle = '#0d3a14';
+    ctx.strokeText('\u00d7' + KOVU.extra, x, ty);
+    ctx.fillStyle = '#b8ff9c'; ctx.fillText('\u00d7' + KOVU.extra, x, ty);
   }
   ctx.restore();
 }
@@ -83142,6 +83195,7 @@ function mpcHitDoor(naam){
       const dp = schb && o.schild > 0 && piercerDoor() ? 1 : undefined;   // een keer trekken (een knikkerzak): voor het beeld hier en voor de host
       if (schb) schbRaakLokaal(o, dp); else pvpRaakLokaal(o);   // de gast voelt het meteen; de host stuurt de schade terug
       ardhiTreffer(o);                                  // zijn Ardhi-wapen: het leven krijgt hij zelf, bij zich (ARDHI)
+      const kv = stokAan() && atkStok && steekLive() && kovuAan() && kovuTreffer(o) > 1 ? 1 : undefined;   // zijn Kovu: hij trekt zelf, ziet de flits meteen, en de host rekent ermee (KOVU)
       tlogRaak(o);                                      // de tester-logging: zijn treffer, per wapen (TLOG)
       pvpZendAan(0, { t: 'mh', a: k, id: o.mpId, f: naam, g: a.map(v => (v == null || typeof v === 'object') ? null : v),
                       st: atkStok || undefined, sf: atkFrame, co: atkCombo ? 1 : 0, hw: stokHoutNu(),
@@ -83149,6 +83203,7 @@ function mpcHitDoor(naam){
                       gi: gifHits > 0 ? 1 : undefined,             // zijn speren zijn vergiftigd (gifGast)
                       x2: islotDubbelNu() ? 1 : undefined,   // Ketemba Clay of de eerste slag uit Oil of Mirrors: dubbel (ISLOT)
                       pf: pfMarkeert() ? 1 : undefined,   // zijn Pathfinder markeert (de worp altijd, de steek en de zwaai uit zijn knikkerzak): de host maakt hem prooi
+                      kv,   // zijn Kovu gaf een speciale treffer (kovuGast)
                       dp,   // zijn Shield Piercer gaat door het schild (doorGast)
                       ar: (worpTref && jav && jav.blauw === 'ardhi' && ardhiRoots()) ? 1 : undefined,   // zijn Ardhi-worp met Roots: de host zet de wortels
                       gk: gkRaak ? [Math.round(gkRaak.x0), Math.round(gkRaak.onderTot), gkRaak.dir, gkRaak.schade, gkRaak.knock, gkRaak.traagK] : undefined });   // de golf van zijn grondklap   // zijn slag: de host rekent met zijn stand, niet met die van zichzelf
@@ -83176,7 +83231,7 @@ function mpcTrefferVanGast(m){
   o.tlogGp = m.p; o.tlogGt = performance.now();      // de tester-logging: deze gast raakte hem, voor een kill even later (tlogKill)
   mpcWisselIn(m.p);
   const eig = [atkStok, atkFrame, atkCombo, gkRaak, fcSoort];  // de slag van de gast, niet die van de host (de stokken, Full Circle, de grondklap)
-  atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; prooiGast = !!m.pf; doorGast = !!m.dp; ardhiGast = !!m.ar;
+  atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; doorGast = !!m.dp; ardhiGast = !!m.ar;
   fcSoort = m.fs || null; mpcFcGast = m.fm || null; gifGast = { p: m.p, aan: !!m.gi };   // zijn Full Circle en zijn gif
   gkRaak = m.gk ? { x0: m.gk[0], onderTot: m.gk[1], dir: m.gk[2], schade: m.gk[3], knock: m.gk[4] || 1, traagK: m.gk[5] || 1 } : null;   // zijn golf: zijn schade (gkSchadeOp)
   let raak = false;
@@ -83194,7 +83249,7 @@ function mpcTrefferVanGast(m){
       else MPC_ORIG.enemyTakeHit(o);
     } else if (MPC_ORIG[m.f]) raak = MPC_ORIG[m.f](o, ...(m.g || []));
     if (raak && atkStok && m.a === 'bandieten') stokTreffer(o, o.x, 0, undefined, 'gevolg');   // de reeks, het wankelen en de stun
-  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; prooiGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; mpcWisselUit(); }
+  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; mpcWisselUit(); }
 }
 // de host krijgt stof van gast m.p in de ogen van een vijand: met de stand van die gast (hij wankelt van hem weg), en
 // alleen als die vijand bij de host ook te verblinden is (STOF_SOORTEN, mag). De blindheid gaat met de stand mee terug
@@ -84069,6 +84124,7 @@ function mpCoopOntvang(m){
   if (m.t === 'gifSpat'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) gifSpat(o, !!m.tik); return true; }   // een gast gooide stof in de ogen van een vijand
   if (m.t === 'ah'){ if (!laadWacht && m.p != null && m.p !== pvp.mij){ ardhiLaad(); ardhiHeelAnder[m.p] = { t: 0, vx: +m.x || 0, vh: +m.h || 0 }; } return true; }   // de druppel van een teamgenoot (ARDHI)
   if (m.t === 'wortel'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) ardhiWortelZet(o); return true; }   // de host zette wortels (ARDHI)
+  if (m.t === 'kovuf'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !laadWacht && m.p !== pvp.mij) kovuFlits(o, true); return true; }   // de speciale treffer van een teamgenoot (KOVU)
   if (m.t === 'prooi'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host){ prooiZet(o); if (m.rest > 0) o.prooi.t = m.rest; } return true; }   // de host maakte hem prooi (zie "de Pathfinder Spear")
   if (m.t === 'gk'){ if (!laadWacht) gkKlapBeeld(m.x, m.x2, m.d, nowScale(), m.b * nowScale(), m.v); return true; }   // de grondklap van een ander: alleen beeld en geluid
   if (m.t === 'au2'){ if (!laadWacht){ tlog.hint = m.b || null; const v0 = invuln, b0 = stokBlok.vang; mpcHurtOrig(!!m.l, m.s || 1); tlog.hint = null; const blok = stokBlok.vang !== b0; if (m.dz && invuln > v0 && !blok) dazedStart(!!m.l); if (m.wp && (invuln > v0 || blok)) wapenKwijt(!!m.l); } return true; }   // dz: de kap van Reinier (DAZED)   // m.b: wie mij raakte, voor de tester-logging
