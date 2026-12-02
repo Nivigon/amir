@@ -101,7 +101,14 @@ met `veg` (familie: boom, dood, struik, gras) en lui geladen. De parasol-acacia,
 `_l` of `_r` naar de wind (de vlaag van nu of de laatste, `vegwDir`), omgedraaid bij `flip`. Een plant wisselt alleen van sheet als
 zijn lus rond is (`vegwStap`); de gewenste sheet laadt alvast. Elke plant heeft een eigen fase en tempo uit zijn plek (geen kans),
 een vlaag maakt de lus iets sneller (`VEGW.snel`), de engine buigt niets. Sheets die `VEGW.los` seconden niet getekend zijn laten we
-los (geheugen: de acaciasheets zijn 8000 px breed). `vol` in PROPS is het deel van de framebreedte dat de plant beslaat
+los (geheugen: de acaciasheets zijn 8000 px breed).
+Een sheet tekenen we niet als plaatje maar uit een canvas: `kleinBak` pakt hem een keer uit en verkleint hem tot de maat
+in beeld (maal `VEGW.bak`, 1,1, nooit groter dan het origineel), en `warmBouw` doet dat al achter het laadscherm, op de
+maat bij zoom 1. Als plaatje pakte de browser de sheets (25 tot 75 MB per stuk) telkens opnieuw uit: lag bij de bomen
+en struiken, en in de proef met drie vensters (`tools/mptest.js --proef --kaart raid`) zakte The Raid naar 2 beelden per
+seconde, zodat de host de weg naar de winkel niet haalde; nu 15 tot 25, en het langste beeld ging van 299 naar 81 ms.
+Een kleinere plant gebruikt het grotere canvas (`ruim` Infinity), `kleinVrij` laat het canvas mee los met de sheet.
+De platen van The Raid gaan door hetzelfde (`raidKlein`). `vol` in PROPS is het deel van de framebreedte dat de plant beslaat
 (`propHalfW` en `levelcheck.py`). De stille bomen (acacia hoog, scheef, jong, de baobabs, de dode bomen) zijn gewone props.
 De oude boom en struik (`tree`, `struik`, met `boom_sheet.png` en `struik_sheet.png`) zijn weg; alle levels gebruiken de nieuwe.
 Wat nog het oude droge gras (`design/drygrass.png`, `VEG.gras`) gebruikt: de polletjes aan de voet van de rotswand, de rand van een

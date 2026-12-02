@@ -10478,17 +10478,41 @@ function raidTeken(groundY, scale, cx, laag){
       if (L.voet) im = raidVoet(im, L.voet, L.h);
       const s = L.s || 1, w = L.w * s * k, h = L.h * s * k, x0 = sx + L.dx * k, y0 = top + L.dy * k;
       if (L.als === 'open') ctx.globalAlpha = o;
-      if (L.f){ ctx.save(); ctx.translate(2 * x0 + w, 0); ctx.scale(-1, 1); ctx.drawImage(im, x0, y0, w, h); ctx.restore(); }
-      else ctx.drawImage(im, x0, y0, w, h);
+      if (L.f){ ctx.save(); ctx.translate(2 * x0 + w, 0); ctx.scale(-1, 1); ctx.drawImage(raidKlein(im, w), x0, y0, w, h); ctx.restore(); }
+      else ctx.drawImage(raidKlein(im, w), x0, y0, w, h);
       ctx.globalAlpha = 1;
       // de poort kapot: de gang door de wal achter de personages; de voorkant tekent raidVoorkant erna
-      if (L.als === 'poort' && S.gang && q.hp === 0){ const g = raidImgs[S.dir + S.gang.src]; if (imgReady(g)) ctx.drawImage(g, x0, y0, w, h); }
+      if (L.als === 'poort' && S.gang && q.hp === 0){ const g = raidImgs[S.dir + S.gang.src]; if (imgReady(g)) ctx.drawImage(raidKlein(g, w), x0, y0, w, h); }
     }
     if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
     ctx.restore();
   }
 }
 // de plaat van de poort bij zijn levens: heel, dan drie standen schade, en kapot
+// De platen van The Raid zijn groot (259 px per Amir) en staan veel kleiner in beeld. Elk beeld opnieuw verkleinen kostte
+// het meeste van de tekentijd (met drie vensters liep een potje op 2 beelden per seconde), dus verkleinen we een plaat een
+// keer naar de maat in beeld, in stapjes van 6%, zodat het inzoomen van de camera niet elk beeld opnieuw bakt.
+function raidKlein(im, w){
+  const nw = im.naturalWidth || im.width; if (!nw) return im;
+  const t = ctx.getTransform(), s = w * (Math.hypot(t.a, t.b) || 1) / nw;
+  return s >= 0.94 ? im : kleinBak(im, s);           // niet (of nauwelijks) kleiner: gewoon tekenen
+}
+// Een plaatje een keer verkleind naar schaal s (in stapjes van 6%, nooit groter dan het origineel) in een eigen canvas.
+// Het canvas heeft q: de schaal waarmee het gebakken is. Bij een andere stap bakt hij opnieuw.
+const kleinBakCache = new WeakMap();                  // plaatje: [canvas, ...], hooguit drie maten (een plaat kan op twee maten staan)
+function kleinVrij(im){ for (const c of kleinBakCache.get(im) || []) c.width = c.height = 0; kleinBakCache.delete(im); }
+function kleinBak(im, s, ruim = 1.4){   // ruim: hoeveel groter een bestaand canvas mag zijn (Infinity: elk groter canvas)
+  const nw = im.naturalWidth || im.width, nh = im.naturalHeight || im.height;
+  const q = s >= 0.97 ? 1 : Math.pow(1.06, Math.ceil(Math.log(s) / Math.log(1.06)));
+  let l = kleinBakCache.get(im); if (!l) kleinBakCache.set(im, l = []);
+  // speling: een canvas dat groot genoeg is en niet veel te groot blijft goed, zodat de camera die in een gevecht
+  // van 0,75 naar 0,8 zoomt (of het laadscherm dat op zoom 1 bakte) niet midden in het spel opnieuw laat bakken
+  for (const c of l) if (c._q >= q && c._q <= q * ruim) return c;
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(nw * q)); c.height = Math.max(1, Math.round(nh * q)); c._q = q;
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+  l.push(c); if (l.length > 3){ const oud = l.shift(); oud.width = oud.height = 0; }
+  return c;
+}
 function raidPoortStand(q){
   const n = q.hp == null ? RAID.poort.levens : q.hp, M = RAID.poort.levens;
   if (n <= 0) return 4;
@@ -10512,8 +10536,8 @@ function raidVoorkant(q, S, sx, top, k){
   const x0 = sx + L.dx * k, y0 = top + L.dy * k, w = L.w * k, h = L.h * k, f = q._vaag || 0;
   ctx.save();
   ctx.beginPath(); ctx.rect(x0 + 255 * k, y0 + S.gang.voorVan * k, (S.poort.x - 255) * k, h); ctx.clip();   // de gang: van de trap tot de poort
-  if (f < 1){ ctx.globalAlpha = 1 - f; ctx.drawImage(im, x0, y0, w, h); }
-  if (f > 0 && imgReady(ven)){ ctx.globalAlpha = f; ctx.drawImage(raidVaagBeeld(im, ven), x0, y0, w, h); }
+  if (f < 1){ ctx.globalAlpha = 1 - f; ctx.drawImage(raidKlein(im, w), x0, y0, w, h); }
+  if (f > 0 && imgReady(ven)){ ctx.globalAlpha = f; ctx.drawImage(raidKlein(raidVaagBeeld(im, ven), w), x0, y0, w, h); }
   ctx.restore();
 }
 // de balk van de poort, in de stijl van vijandHpBalk maar breder, boven de boog; zolang hij niet kapot is
@@ -10543,7 +10567,7 @@ function raidKeiTeken(q, L, sx, top, k){
   const e = t * t * (3 - 2 * t), dx = e * K.rol, dy = -Math.min(1, t * 2.5) * 30, hoek = dx / K.r;
   const im = t > 0 ? im0 : raidVoet(im0, L.voet, L.h);   // in de grond loopt de voet uit; rollend staat hij er los op
   const w = L.w * k, h = L.h * k, cx0 = sx + (L.dx + dx) * k + w / 2, cy0 = top + (L.dy + dy) * k + h / 2;
-  ctx.save(); ctx.translate(cx0, cy0); ctx.rotate(hoek); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+  ctx.save(); ctx.translate(cx0, cy0); ctx.rotate(hoek); ctx.drawImage(raidKlein(im, w), -w / 2, -h / 2, w, h); ctx.restore();
 }
 // Een plaat met een voet die zacht uitloopt: de onderste n px gaan van dekkend naar doorzichtig (een keer gebakken per plaat).
 const raidVoetCache = new Map();
@@ -33578,7 +33602,7 @@ function drawVeg(kind, stillImg, bx, by, h, flip, o, wx, far, g2 = ctx){
 // lus wat sneller (snel), niet groter. De sheets zijn groot (de acacia 8000 px breed): ze laden pas als een plant ze nodig
 // heeft, en een sheet die los seconden niet getekend is laten we weer los, zodat het geheugen niet volloopt.
 const VEGW = {
-  dir: 'design/savanne/vegetatie/', fps: 12, cols: 8, snel: 0.35, los: 20,
+  dir: 'design/savanne/vegetatie/', fps: 12, cols: 8, snel: 0.35, los: 20, bak: 1.1,   // bak: zoveel ruimer dan in beeld bakken
   soorten: {
     acacia:   { pre: 'acacia12_',   n: { kalm_r: 46, kalm_l: 35, sterk_r: 60, sterk_l: 55 } },
     struik_a: { pre: 'struik12_A_', n: { kalm_r: 48, kalm_l: 34, sterk_r: 39, sterk_l: 48 } },
@@ -33636,7 +33660,10 @@ function vegwTeken(soort, still, bx, by, h, flip, o, wx, far, g2 = ctx){
       const S = VEGW.soorten[soort], n = S.n[o._vw], C = VEGW.cols;
       sw = sheet.naturalWidth / C; sh = sheet.naturalHeight / Math.ceil(n / C);
       const f = Math.floor(o._vf) % n;
-      src = sheet; sx = (f % C) * sw; sy = Math.floor(f / C) * sh;
+      // de sheet een keer uitgepakt in een canvas, verkleind tot de maat in beeld (VEGW.bak): een sheet is 25 tot 75 MB,
+      // en zo als plaatje gaf hij lag bij de bomen en struiken (de browser pakte ze telkens opnieuw uit)
+      const t = g2.getTransform(), c = kleinBak(sheet, Math.min(1, h * (Math.hypot(t.a, t.b) || 1) / sh * VEGW.bak), Infinity), q = c._q;   // een kleinere plant neemt het grotere canvas
+      src = c; sx = (f % C) * sw * q; sy = Math.floor(f / C) * sh * q; sw *= q; sh *= q;
     }
   }
   const w = sw / sh * h;
@@ -33650,7 +33677,7 @@ function vegwTeken(soort, still, bx, by, h, flip, o, wx, far, g2 = ctx){
     vegwOpruim = nu;
     // een sheet van een plant die in dit level staat blijft (vegwLaadLevel, laadNodig): opnieuw uitpakken was een hapering
     for (const pad in vegwImgs) if (nu - vegwImgs[pad].t > VEGW.los * 1000 && !(laadGebruik && laadGebruik.has('vegw:' + pad))){
-      vegwImgs[pad].img.removeAttribute('src'); delete vegwImgs[pad];
+      kleinVrij(vegwImgs[pad].img); vegwImgs[pad].img.removeAttribute('src'); delete vegwImgs[pad];
     }
   }
 }
@@ -49378,7 +49405,19 @@ function warmBouw(){
             duckNs.in, duckNs.hold, duckSp.in, duckSp.hold,
             crawlImgs, crawlNsImgs, draaiImgs.gewoon, javImg, spearImg]);
   if (level.speervallen && level.speervallen.length) warmDing(draaiImgs.val);
-  for (const [soort, r] of vegwLevelPaden(level)) warmDing(vegwSheet(soort, r));   // de windsheets (VEGW), 25 tot 75 MB per stuk   // de draaiende valspeer alleen bij een speerval
+  // de windsheets (VEGW), 25 tot 75 MB per stuk: uitpakken en meteen verkleind bakken (kleinBak), op de maat bij zoom 1,
+  // zodat de eerste keer in beeld niet midden in het spel bakt
+  const vegwHoog = {};
+  for (const p of level.props || []){ const d = PROPS[p.kind || p.k]; if (d && d.wind && !p.v && !p.far) vegwHoog[d.wind] = Math.max(vegwHoog[d.wind] || 0, CHAR_H * nowScale() * d.h * (p.scale || p.s || 1)); }
+  for (const [soort, r] of vegwLevelPaden(level)){
+    const img = vegwSheet(soort, r), S = VEGW.soorten[soort];
+    rij.push(() => {
+      if (!img.complete) return false;
+      if (!img.naturalWidth) return;
+      const fh = img.naturalHeight / Math.ceil(S.n[r] / VEGW.cols);
+      kleinBak(img, Math.min(1, (vegwHoog[soort] || fh) * (typeof DPR === 'number' ? DPR : 1) / fh * VEGW.bak));
+    });
+  }   // de draaiende valspeer alleen bij een speerval
   // de slangen (per kind), de schorpioen, de hyena en de panter; de witte huid alleen in de winter
   for (const k of ['groen', 'zwart', 'knock']) if (heeft(k)) warmDing(snk[k]);
   if (heeft('zwart')) warmDing(venomImg);
@@ -71432,7 +71471,7 @@ function laadVrij(){
     baviaanImg = bavHangImgs = bavAfzetImgs = bavValImgs = bavLandingImgs = bavBrulImgs = bavSchudImgs = null;
     bavRunImgs = bavHapImgs = bavSprongImgs = bavDoodImgs = bavGromImgs = bavSlagImgs = null;
   }
-  for (const pad in vegwImgs) if (!nodig('vegw:' + pad)){ vegwImgs[pad].img.removeAttribute('src'); delete vegwImgs[pad]; }   // de windsheets (VEGW); geen src = '': dat vroeg de pagina zelf als plaatje op en meldde hem als ontbrekend
+  for (const pad in vegwImgs) if (!nodig('vegw:' + pad)){ kleinVrij(vegwImgs[pad].img); vegwImgs[pad].img.removeAttribute('src'); delete vegwImgs[pad]; }   // de windsheets (VEGW); geen src = '': dat vroeg de pagina zelf als plaatje op en meldde hem als ontbrekend
   if (gaapImg && !nodig('gaap') && !level.apenArena){
     gaapImg = gaapHangImgs = gaapAfzetImgs = gaapValImgs = gaapLandingImgs = gaapRunImgs = gaapHapImgs = null;
     gaapBrulImgs = gaapGromImgs = gaapDoodImgs = gaapSprongImgs = gaapWandImg = gaapWandTegel = null;
