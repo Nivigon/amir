@@ -273,6 +273,15 @@ Met de stokken in de lucht omlaag plus aanval (`GK`, `gkKan`, `gkStart`, `gkLuch
   schorpioenen wippen omhoog (`gkH`, in hun tekencode).
 - Beeld: de bult in de vloer is de truc van Nyundo (`gkGrondTeken`, voor Amir getekend), stof met de deeltjes van Nyundo
   (`bruStofDeeltje`/`bruStofStap`/`bruStofTeken` op `gkFx`) en eigen steentjes (`gkStofTeken`, na de vijanden).
+- De vloer van de klap (02-12-2026): de klap valt op de vloer waar Amir geland is (`ph`, hij staat op dat moment), niet
+  op `vloerBij`. Dat is de vloer van een vijand: hij kent geen kei of kraamdak, en een galerij telt daar 15% korter aan
+  elke kant, dus het stof, de bult en de golf kwamen op de straat eronder. `gkBoven` (de halve Amir die nodig is) meet
+  nu ook tot wat zijn voeten echt dragen. De steentjes blijven op een vloer die `vloerBij` niet kent (`ken` in `gkSteen`),
+  en het raakvak (`gkVak`) staat op de vloer van de klap (`gkRaak.vloer`), ook als Amir er al vanaf springt.
+- Op een doek (02-12-2026): landt hij met de grondklap op de luifel bij de put, de doek van een kraam of een springdoek
+  (`p.luifel`, `p.veer`), dan is er geen klap: `gkLand(plat)` breekt hem af zonder afkoeling (een klap van de zonnestraal
+  telt niet mee) en de doek werpt hem zoals altijd. Eerst kwam de klap pas in de lucht na de worp, met het stof en de
+  golf op de vloer eronder.
 - In Co-op (16-11-2026): elke stokspeler heeft de grondklap (`mpWapenLevel` zet `grondklap`), met 5 s afkoeling
   in plaats van 8 (`GK.koelCoop`, `gkKoelDuur`; het vak in de actiebalk volgt dat). Zie "Het wapen" in `notities/multiplayer.md`.
 - Keuze in Test 76 (`gkKeuze`): `duoKeuze.gkBereik` en `duoKeuze.gkSchade` in het instellingenscherm.
