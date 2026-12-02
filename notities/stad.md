@@ -904,6 +904,16 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   komt het leven terug: Kovu op het blad vloeit in `leven.duur` s over in het levende eindbeeld, een groene gloed bloeit op
   (piek) en blijft zacht hangen (rust), een groen licht valt door de donkere kamer (in `dukaKovuDonkerNa`) en vonkjes stijgen
   op; als hij Kovu oppakt dooft het in `leven.uit` s uit. Kovu in zijn handen is het levende origineel.
+  **De timing van stem, tekst en beeld (2-12-2026)** (`dukaKovuLevenStart`, `dukaKovuKlaarT`, `leven.na`, `leven.klaar`):
+  `geduld` duurt 6,2 s (de opname begint met de voorgelezen aanwijzingen "Focused... Working with his hands."), en werd eerst
+  na 2 s afgekapt door `litteken` omdat clip 4 al begon; "Patience. It does not want to be a stick." hoorde je nooit. Nu zegt
+  hij `geduld` zodra hij begint te breken (`vertel.geduld` 0), komt het leven pas als die regel uit is (de breektijd plus
+  6,2 s min `leven.na`, ook als de breekanimatie al eerder klaar is), en werkt hij door tot het leven erin zit: de lus stopt op
+  de eerste lusrand na `dukaKovuKlaarT` (nu de tweede, breekT 7,0). `vertel.v1` is 1,0 (was 0,8), zodat `oud` uit is voor
+  `vertel1` begint. De route door de vertelclip is nagemeten op de ondertitels per woord: naar de balk bij "This one is rare"
+  en "To see one with my own eyes", opkijken bij "tales of Kovu cha Vita" en "But this one is dead", het gebaar bij "Weapons
+  of the old days" (tot "magic inside them") en "But maybe...". In de sandbox (Duka: Kovu) begint hij pas opnieuw als hij
+  uitgepraat is, anders kapte de volgende ronde `twee` af.
   **De overhandiging (Tom, 1-12-2026)** (`DKOVU.vlucht`, `dukaKovuVlucht`, `dukaKovuVluchtStart`, `dukaKovuVluchtTeken`,
   `dukaKovuVangst`, `dukaKovuDoel`, `dukaKovuAankondig`): een speciaal moment hoort gedeeld te zijn, dus het moet voor de
   anderen duidelijk zijn voor wie het is en waar het eindigt. Tot `DKOVU.los` onthoudt `dukaKovuTeken` waar Kovu in de
