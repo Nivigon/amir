@@ -528,6 +528,8 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   vlam (`kovuVlamBak`, `kovuVlamTeken`): het masker een paar dozijn keer omhoog gestempeld, steeds vager, smaller naar boven
   (`vlamSmal`, om het midden van de knots) en zwaaiend (`vlamZwaai`), met tongen erin geknipt door een strepenpatroon dat omhoog
   schuift (`vlamTong`), op halve maat gebakken, en ingekleurd met de schaduw: een buitenvlam en een korte lichte kern.
+  Alleen de bovenste laag (op verzoek): `vlamVan` (Start above stick) laat de vlam pas zo ver boven de knots beginnen,
+  onderaan uitgedund; zet dan ook Haze, Bright rim en Core on Kovu op 0, dan blijft de knots zelf schoon.
   De sterkte volgt `kovuGloedK` (komt op, ebt weg). Afstellen: sandboxknop **Kovu aura** (zet de stokken en Kovu aan) opent
   rechts een zwevend paneel uit `KOVU_AURA_SCHUIF` (puls, scherpte, waas, randje, kern, vlammen, krakjes, lijf, tint), met
   Always on om te kijken zonder vijanden, Default, en Copy settings (de JSON, om in `KOVU_AURA_STANDAARD` te zetten); de

@@ -24834,7 +24834,7 @@ function kovuTeken(pcx, groundY, lift, scale, cx){
 // Afstellen: het zwevende paneel na de sandboxknop Kovu aura (kovuAuraPaneel), de browser onthoudt de stand.
 const KOVU_AURA_STANDAARD = {
   soort: 'vlam', altijd: false,
-  vlamHoog: 120, vlamZwaai: 14, vlamSmal: 0.45, vlamTong: 0.8, vlamDek: 0.9,   // de vlam: hoogte (framepixels), zwaai, smaller naar boven, tongen, sterkte
+  vlamHoog: 120, vlamZwaai: 14, vlamSmal: 0.45, vlamTong: 0.8, vlamDek: 0.9, vlamVan: 0,   // de vlam: hoogte (framepixels), zwaai, smaller naar boven, tongen, sterkte
   puls: 2, scherp: 3, groei: 0.6,           // kloppen per seconde, hoe scherp de piek, hoeveel de gloed op de piek groeit
   waas: 0.75, waasBreed: 0.04,              // de donkergroene waas achter de knots: dekking, blur in Amir
   rand: 0.9,                                // het lichte randje om de knots
@@ -24986,11 +24986,13 @@ function kovuVlamBak(cv, M, hoogte, t, zwaai, tong, snel){
   const x = cv.getContext('2d');
   x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, W2, H2);
   const n = KOVU_VLAM.n;
-  for (let i = n; i >= -3; i--){                   // i onder 0: een stukje onder de knots, zodat de vlam er omheen grijpt
+  const van = KOVU_AURA.vlamVan || 0;                // de vlam pas vanaf zo ver boven de knots (0: vanaf de knots zelf)
+  for (let i = n; i >= (van > 0 ? 0 : -3); i--){                   // i onder 0: een stukje onder de knots, zodat de vlam er omheen grijpt
     const f = Math.max(0, i / n), dy = i < 0 ? -i * 3 : -f * hoogte;
     const dx = (Math.sin(t * 3.1 * snel + f * 4.5) * 0.6 + Math.sin(t * 5.7 * snel + f * 8.3) * 0.4) * zwaai * f * f;
     const sx = 1 - KOVU_AURA.vlamSmal * f;                 // naar boven smaller, om het midden van de knots
-    x.globalAlpha = Math.pow(1 - f, 1.2);
+    x.globalAlpha = van > 0 ? Math.min(1, Math.pow(Math.min(1, f / van), 1.5) * Math.pow((1 - f) / (1 - van * 0.6), 1.2))   // onderaan uitgedund
+                            : Math.pow(1 - f, 1.2);
     x.drawImage(M.m, (M.cx * (1 - sx) + dx) / 2, (KOVU_VLAM.pad + dy) / 2, M.W * sx / 2, M.H / 2);
   }
   if (tong > 0){                                   // de tongen: een strepenpatroon dat omhoog schuift
@@ -79995,7 +79997,7 @@ const KOVU_AURA_SCHUIF = [
   ['waas', 'Haze', 0, 1, 0.05], ['waasBreed', 'Haze width (Amir)', 0, 0.15, 0.005], ['rand', 'Bright rim', 0, 1, 0.05],
   ['kern', 'Core on Kovu', 0, 1, 0.05], ['vlam', 'Small flames: amount', 0, 4, 0.1], ['vlamLang', 'Small flames: length', 0.2, 3, 0.05],
   ['vlamBreed', 'Small flames: width', 0.2, 3, 0.05], ['vlamSnel', 'Flames: speed', 0.3, 3, 0.05], ['vlamLicht', 'Flames: bright core', 0, 1, 0.05],
-  ['vlamHoog', 'Flame: height', 20, 300, 5], ['vlamZwaai', 'Flame: sway', 0, 60, 1], ['vlamSmal', 'Flame: taper', 0, 0.9, 0.05],
+  ['vlamHoog', 'Flame: height', 20, 300, 5], ['vlamZwaai', 'Flame: sway', 0, 60, 1], ['vlamVan', 'Flame: start above stick', 0, 0.8, 0.05], ['vlamSmal', 'Flame: taper', 0, 0.9, 0.05],
   ['vlamTong', 'Flame: tongues', 0, 1, 0.05], ['vlamDek', 'Flame: strength', 0, 1.5, 0.05],
   ['krak', 'Sparks per second', 0, 10, 0.5], ['lijf', 'Body aura', 0, 1.5, 0.05], ['tint', 'Hue (135 green)', 60, 200, 1]
 ];
