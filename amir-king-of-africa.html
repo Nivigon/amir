@@ -10282,9 +10282,10 @@ function tempelPak(p){ if (p.tempel != null && typeof mpCoopAan === 'function' &
 // Botsing in px van het kader: terras (een massief blok tot y, onzichtbaar), trap (n treden van de grond tot y om op te
 // springen; opstapjes kunnen niet, de trap is smaller dan drie keer Amir), richel (een zwevende laag met een onderkant, je loopt eronder door)
 // en plat (een dun bovenvlak: je loopt ervoor langs en springt erop, zoals de trede van de rots).
-// achter: de groep tekent voor de grond (raidAchter, vanuit sceneGrond), zodat de rand van de grond over hun voet valt;
-// de rots en de kei staan zo in het zand in plaats van met een snijlijn erop. De rest tekent bij de terrassen, achter de
-// personages. Een wereld-x is een schermpixel: de breedte schaalt met nowScale(), dus raidStap legt de botsing opnieuw
+// achter: de groep tekent voor de grond (raidAchter, vanuit sceneGrond), zodat de rand van de grond over hun voet valt
+// (nu geen stuk). De rest tekent bij de terrassen, achter de personages. Een laag met zak tekent na de andere lagen van zijn
+// groep en krijgt de grond over zijn voet (raidGrondOver): de opstaprotsjes van de spawnrots staan zo voor de rots en toch
+// in het zand. Op verzoek: de rots en de kei op de grond zoals de hutten, alleen de opstaprotsjes in de grond. Een wereld-x is een schermpixel: de breedte schaalt met nowScale(), dus raidStap legt de botsing opnieuw
 // als het beeld van maat verandert (net als de tempel).
 // Nog niet: de poort met levens en zijn standen (wal_schade1..3, wal_kapot), de gang met het vervagende venster, de kei die
 // wegrolt en spawnen uit de openingen. Nu alleen om doorheen te lopen (Test 105).
@@ -10308,15 +10309,17 @@ const RAID = {
     tent: { dir: 'design/savanne/tent/', w: 1171, grond: 713,
             lagen: [ { src: 'tent_dicht.png', w: 1171, h: 714, dx: 0, dy: 0, als: 'dicht' },
                      { src: 'tent_open.png', w: 1171, h: 714, dx: 0, dy: 0, als: 'open' } ] },
-    // de spawnrots: het kader is spawnrots.png (1536 x 777, looplijn 766); de kei voor de linkeropening (kei: false: het gruis)
-    rots: { dir: 'design/savanne/spawnrots/', w: 1536, grond: 766, achter: true,
+    // de spawnrots: het kader is spawnrots.png (1536 x 777, looplijn 766); de kei voor de linkeropening (kei: false: het gruis).
+    // De rots en de kei staan op de grond zoals de hutten; de opstaprotsjes (zak) zakken met hun voet in de grond en staan
+    // voor de rots (raidGrondOver)
+    rots: { dir: 'design/savanne/spawnrots/', w: 1536, grond: 766,
             lagen: [ { src: 'achtergrond.png', w: 1536, h: 1144, dx: -1, dy: -366 },
                      { src: 'spawnrots.png', w: 1536, h: 777, dx: 0, dy: 0 },
-                     { src: 'trede.png', w: 363, h: 184, dx: 1298.5, dy: 583 },                      // rechts, naar de richel
-                     { src: 'trede.png', w: 363, h: 184, dx: -651.5, dy: 583, f: true },             // links laag
-                     { src: 'trede.png', w: 363, h: 184, dx: -440.4, dy: 473.2, s: 1.6, f: true },   // links hoog
-                     { src: 'kei.png', w: 414, h: 416, dx: 93, dy: 445, als: 'kei' },                // 95 px in het zand
-                     { src: 'kei_gruis.png', w: 259, h: 107, dx: 170.5, dy: 672, als: 'gruis' } ],
+                     { src: 'kei.png', w: 414, h: 416, dx: 93, dy: 350, als: 'kei' },                // op de looplijn
+                     { src: 'kei_gruis.png', w: 259, h: 107, dx: 170.5, dy: 659, als: 'gruis' },
+                     { src: 'trede.png', w: 363, h: 184, dx: 1298.5, dy: 583, zak: true },                      // rechts, naar de richel
+                     { src: 'trede.png', w: 363, h: 184, dx: -651.5, dy: 583, f: true, zak: true },             // links laag
+                     { src: 'trede.png', w: 363, h: 184, dx: -440.4, dy: 473.2, s: 1.6, f: true, zak: true } ],   // links hoog
             richel: [ { l: 190, r: 1110, y: 385 },                                          // het plateau (1,47 Amir)
                       { l: 950, r: 1385, y: 450 } ],                                        // de rechter richel (1,22 Amir)
             plat: [ { l: 1310, r: 1650, y: 597 },                                           // de trede rechts (0,65 Amir)
@@ -10392,18 +10395,33 @@ function raidTeken(groundY, scale, cx, achter){
     if (sx - fw > W / viewZoom() + W || sx + 2 * fw < -W) continue;   // de platen steken buiten het kader uit
     ctx.save();
     if (q.f){ ctx.translate(2 * sx + fw, 0); ctx.scale(-1, 1); }
-    for (const L of S.lagen){
+    let zl = Infinity, zr = -Infinity;               // de breedte van de lagen met zak (op het scherm)
+    for (const L of [...S.lagen.filter(L => !L.zak), ...S.lagen.filter(L => L.zak)]){   // de zakkende lagen als laatste
       if (L.als === 'kei' && q.kei === false) continue;
       if (L.als === 'gruis' && q.kei !== false) continue;
       if (L.als === 'dicht' && q.open) continue;
       if (L.als === 'open' && !q.open) continue;
       const im = raidImgs[S.dir + L.src]; if (!imgReady(im)) continue;
       const s = L.s || 1, w = L.w * s * k, h = L.h * s * k, x0 = sx + L.dx * k, y0 = top + L.dy * k;
+      if (L.zak){ const a = q.f ? 2 * sx + fw - x0 - w : x0; zl = Math.min(zl, a); zr = Math.max(zr, a + w); }
       if (L.f){ ctx.save(); ctx.translate(2 * x0 + w, 0); ctx.scale(-1, 1); ctx.drawImage(im, x0, y0, w, h); ctx.restore(); }
       else ctx.drawImage(im, x0, y0, w, h);
     }
     ctx.restore();
+    if (zr > zl) raidGrondOver(zl, zr, groundY);
   }
+}
+// De grond nog een keer, alleen in een strook om de voet van de zakkende lagen (de opstaprotsjes): zo valt de rand van de
+// grond over hun voet terwijl ze voor de rots staan. sceneGrond tekent zonder de zoom van de terrassen, dus terug naar
+// nepBasis en de strook omrekenen.
+function raidGrondOver(l, r, groundY){
+  if (typeof nepBasis === 'undefined' || !nepBasis) return;
+  const z = viewZoom(), naar = x => W / 2 + (x - W / 2) * z, a = naar(l) - 4, b = naar(r) + 4;
+  if (b < 0 || a > W) return;
+  ctx.save();
+  ctx.setTransform(nepBasis);
+  ctx.beginPath(); ctx.rect(a, groundY - 60, b - a, H); ctx.clip();
+  try { sceneGrond(groundY); } finally { ctx.restore(); }
 }
 // de groepen met achter: voor de grond, met de zoom van de terrassen (sceneGrond zelf tekent zonder die transform)
 function raidAchter(groundY){
