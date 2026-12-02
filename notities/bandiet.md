@@ -112,3 +112,11 @@ Vijanden, Bandiet: **Razernij** en **Schaduw** (een aanvoerder met 10 levens en 
 
 `banLoopStof`: op de twee neerkom-frames van de run (4 en 11) stuiven een paar wolkjes achter hem weg, zoals bij Amir in de
 sprint (`LOOPSTOF`), op de straat van de stad minder (`LOOPSTOF.stad`), binnen, in een ravijn en in het water niet.
+
+## De parade in Co-op
+
+Na een treffer staat de bandiet `BAN_INV_T` in dekking, en een steek in dat venster pareert hij met een snelle counter
+(`banPareer`). In Co-op voelde dat oneerlijk: je teamgenoot raakt hem, jij slaat er net achteraan en krijgt de tegenklap.
+Daarom onthoudt hij wie hem in dekking bracht (`s.invVan`, het slot uit `banWie`, 0 is de host). Steekt een andere speler
+in dat venster, dan is het een parade zonder counter: clang, vonk en je steek ketst af, maar geen tegenklap en geen schade.
+Wie hem zelf raakte en gretig doorstoot, krijgt de counter wel, net als in single player. Razend (`RAZ`) countert hij iedereen.

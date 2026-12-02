@@ -35,6 +35,7 @@
 //   node tools/mptest.js --baaskist --spelers 2 --stokken gast   de baaskist van Reinier (BUIT): op slot tot de vijanden dood
 //                                        zijn, de host (speer) opent, de bijl blijft liggen, dicht bij een nieuwe ronde, de winkel
 //                                        wacht, de gast (stokken) pakt de bijl, leeg en weg
+//   node tools/mptest.js --slagvast --spelers 2 --stokken gast   het vangnet voor een slag die op een frame blijft staan (mpcSlagWacht)
 //   node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast   Duka en Kovu: de gast en de host geven Duka de bijl,
 //                                        iedereen ziet de reeks, Kovu op het beeld waar de balk zijn hand verlaat
 //   node tools/mptest.js --zilverhart --stokken host   Silver Pride: de gast valt, de host legt het hart neer, de gast komt eruit
@@ -49,6 +50,7 @@
 //   node tools/mptest.js --terug --spelers 2           terugkomen na een refresh (MP_TERUG): de gast ververst midden in de
 //                                        ronde en komt met Rejoin Co-op terug op zijn slot, met zijn goud en spullen
 //   node tools/mptest.js --tonproef --spelers 2        de gast breekt een ton: de stukken komen tot rust, het houtgeluid houdt op
+//   node tools/mptest.js --loskalebas --spelers 2      een kalebas uit een ton met een volle tas valt op de grond (LOS_KAL)
 //   node tools/mptest.js --neer --stokken host --spelers 2   de val (NEER): de gast valt als Mkuki, de host als de stokken-Amir,
 //                                        de ander ziet dezelfde frames, en het hart en de veren brengen ze terug
 //   node tools/mptest.js --bennu --spelers 2           de veren van de speerspeler, de bol als schild, en de zelf-revive met hart en veren
@@ -523,6 +525,63 @@ async function buitProef(R){
   meld(await tot(H.page, () => pvp.coop.fase === 'winkel', null, 4000), 'nu gaat het team wel naar de winkel');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
+// --kovuraak: de speciale treffer van Kovu in Co-op. De gast heeft Kovu wakker en trekt zelf uit zijn knikkerzak: hij ziet de
+// flits meteen, de host rekent met de treffer van de gast (niet met zijn eigen Kovu) en toont de flits zachter (ander).
+// Dan de host: zijn speciale treffer verschijnt ook bij de gast.
+// node tools/mptest.js --kovuraak --spelers 2 --stokken host,gast
+// --slagvast: het vangnet voor een vastgelopen slag in Co-op (mpcSlagWacht). De gast staat midden in slag 2 en zijn tijd
+// staat stil (een hitstop die niet afloopt); na MPC.slagMax seconden gaat hij los, met een regel 'vast' en de stand. En
+// tekent de gast zijn Amir niet meer, dan ook een regel 'vast' (wat: beeld).
+// node tools/mptest.js --slagvast --spelers 2 --stokken gast
+async function slagVastProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  await G.page.evaluate(() => { window.__vast = []; tlogAan = () => true; tlogStuur = v => { if (v.soort === 'vast') window.__vast.push(v); };
+    atkStok = 'slag2'; atkFrame = 12; atkAcc = 0; hitstop = 9999; invuln = 9999; });
+  await wacht(1500);
+  meld(await G.page.evaluate(() => atkStok === 'slag2' && atkFrame === 12), 'de gast staat vast in slag 2');
+  meld(await tot(G.page, () => atkFrame < 0 && hitstop === 0 && invuln <= 0.5, null, 4000), 'na ' + await G.page.evaluate(() => MPC.slagMax) + ' s gaat hij los');
+  const v = await G.page.evaluate(() => window.__vast);
+  meld(v.length === 1 && v[0].vast && v[0].vast.atk === 'slag2' && v[0].vast.hs > 0, 'een regel vast met de stand: ' + JSON.stringify(v[0] && v[0].vast));
+  await G.page.evaluate(() => { startAttack(); });
+  meld(await tot(G.page, () => atkFrame > 2, null, 2000), 'daarna slaat hij gewoon weer');
+  await wacht(3500);
+  meld(await G.page.evaluate(() => window.__vast.length === 1), 'een gewone slag geeft geen regel vast');
+  // het beeld: de gast tekent zijn Amir niet meer (zoals bij een fout vlak ervoor); de anderen zien zijn laatste beeld staan
+  await G.page.evaluate(() => { window.__vangOud = pvpVang; pvpVang = () => {}; });
+  meld(await tot(G.page, () => window.__vast.length === 2, null, 6000), 'Amir niet meer getekend: een regel vast (beeld)');
+  const vb = await G.page.evaluate(() => window.__vast[1] && window.__vast[1].vast);
+  meld(vb && vb.wat === 'beeld' && vb.verstuurd > 2900, 'met de stand: ' + JSON.stringify(vb));
+  await G.page.evaluate(() => { pvpVang = window.__vangOud; });
+  await wacht(4000);
+  meld(await G.page.evaluate(() => window.__vast.length === 2), 'weer getekend: geen nieuwe regel');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+async function kovuRaakProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; mpKoop().kovu = true; kovuUitlegGezien = true; kovuTel = () => 5; });
+  await H.page.evaluate(() => { const C = pvp.coop; C.rij = []; C.fase = 'golf'; for (const q of MPC_LIJSTEN) mpcZet(q, []); mpcSpawn({ k: 'bandiet' }); });
+  meld(await tot(G.page, () => bandieten.some(b => b.mpId != null), null, 10000), 'de gast ziet de bandiet');
+  meld(await tot(G.page, () => kovuWakker, null, 3000) && await tot(H.page, () => kovuWakker, null, 3000), 'Kovu wakker bij allebei');
+  const slag = () => Object.keys(STOK.actief).find(k => k !== 'laag' && k !== 'draaislag' && STOK.actief[k].length);
+  // de gast: zijn eigen zak zegt raak, die van de host zegt raak ook, maar die mag de host niet gebruiken voor de gast
+  await H.page.evaluate(() => { kovuZak = [true, true, true, true]; kovuFlitsen.length = 0; window._hp0 = bandieten[0].hp; });
+  await G.page.evaluate(s => { kovuZak = [true]; kovuFlitsen.length = 0; atkStok = s; atkFrame = STOK.actief[s][0]; const b = bandieten.find(q => q.mpId != null); hitBandiet(b); atkStok = null; atkFrame = -1; }, await G.page.evaluate(slag));
+  meld(await G.page.evaluate(() => kovuFlitsen.length === 1 && !kovuFlitsen[0].ander), 'de gast ziet zijn speciale treffer meteen');
+  meld(await tot(H.page, () => kovuFlitsen.length === 1 && kovuFlitsen[0].ander, null, 3000), 'de host ziet hem ook, als die van een teamgenoot');
+  meld(await H.page.evaluate(() => kovuZak.length === 4), 'de host trok niet uit zijn eigen zak voor de gast');
+  await new Promise(r => setTimeout(r, 600));
+  // een gewone treffer van de gast: de host geeft geen flits, ook al is zijn eigen Kovu wakker
+  await H.page.evaluate(() => { kovuFlitsen.length = 0; });
+  await G.page.evaluate(s => { kovuZak = [false]; kovuFlitsen.length = 0; atkStok = s; atkFrame = STOK.actief[s][0]; const b = bandieten.find(q => q.mpId != null); if (b) b.mpGemeld = 0; hitBandiet(b); atkStok = null; atkFrame = -1; }, await G.page.evaluate(slag));
+  await new Promise(r => setTimeout(r, 800));
+  meld(await H.page.evaluate(() => kovuFlitsen.length === 0 && kovuZak.length === 4), 'een gewone treffer van de gast: geen flits bij de host');
+  // de host: zijn speciale treffer verschijnt bij de gast
+  await G.page.evaluate(() => { kovuFlitsen.length = 0; });
+  await H.page.evaluate(s => { kovuZak = [true]; atkStok = s; atkFrame = STOK.actief[s][0]; const b = bandieten.find(q => q.mpId != null); if (b){ b.hp = 9; b.inv = 0; hitBandiet(b); } atkStok = null; atkFrame = -1; }, await H.page.evaluate(slag));
+  meld(await tot(G.page, () => kovuFlitsen.length === 1 && kovuFlitsen[0].ander, null, 3000), 'de gast ziet de speciale treffer van de host');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
 // --kovuduka: Duka en Kovu in Co-op. Beiden met de stokken en de bijl, in de winkel. De gast geeft Duka de bijl (E bij de
 // toonbank): de host speelt de reeks voor iedereen, de gast ziet dezelfde Duka (dk), de bijl is weg, de host ziet de naam
 // van de gast, Kovu vliegt bij allebei naar de gast en de gast krijgt hem als hij landt. Dan de host; een derde keer: Ready
@@ -593,6 +652,21 @@ async function kovuDukaProef(R){
   meld(await tot(G.page, () => !pvp.coop.inWinkel, null, 15000), 'met wachtMax 0: de winkel gaat dicht tijdens de reeks');
   meld(await G.page.evaluate(() => mpKoop().kovu === true && !buitHeb('bijl') && !dukaKovuMijn), 'de gast heeft Kovu toch (' + await G.page.evaluate(() => JSON.stringify({ kovu: mpKoop().kovu, bijl: buitHeb('bijl'), mijn: dukaKovuMijn, kiv: !!kivDukaWeg() })) + ')');
   meld(await H.page.evaluate(() => !dukaKovu && !dukaKovuRij.length && !dukaKovuVlucht), 'de host is de reeks kwijt');
+  // een gast die nog laadt: de host wacht op hem (DKOVU.gever), zodat hij het begin niet mist
+  await H.page.evaluate(() => { const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+  await tot(G.page, () => pvp.coop.inWinkel && !stadTrapFade && !!binnenBij(world), null, 40000);
+  await tot(H.page, () => pvp.coop.inWinkel && !stadTrapFade, null, 5000);
+  await wacht(500);
+  for (const r of R) await r.page.evaluate(() => { DKOVU.wachtMax = 90; });
+  await G.page.evaluate(() => { window._laadKlaar = false; const f = dukaKovuKlaar; dukaKovuKlaar = () => window._laadKlaar && f(); });
+  await G.page.evaluate(bijToonbank);
+  await tot(G.page, () => (binnenEBij() || {}).soort === 'bijl', null, 15000);
+  await G.page.evaluate(() => binnenE());
+  await wacht(3000);
+  meld(await H.page.evaluate(() => !dukaKovu && dukaKovuRij.length === 1), 'de gast laadt nog: de host wacht met de reeks');
+  await G.page.evaluate(() => { window._laadKlaar = true; });
+  meld(await tot(H.page, () => dukaKovu && dukaKovu.stap === 1, null, 5000), 'de gast is klaar: de host begint');
+  meld(await tot(G.page, () => dukaKovu && dukaKovu.stap === 1, null, 5000), 'en de gast ziet het begin');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --sperenzien: de gast draagt een Pathfinder in de hand, een Shield Piercer en Ardhi's Reach op de rug, met gif; de host
@@ -629,6 +703,27 @@ async function tonProef(R){
     const s = await r.page.evaluate(() => ({ klik: window.__hout, los: tonStukken.filter(s => !s.rust && !s.weg).length }));
     meld(s.los === 0 && s.klik < 60, r.wie + ': na 5 s liggen alle stukken stil en klinkt het hout niet meer (' + s.klik + ' klikken, ' + s.los + ' nog in beweging)');
   }
+}
+// --loskalebas: de gast heeft een volle tas en krijgt een kalebas uit een ton: die valt op de grond, ligt ook bij de host,
+// de tas gaat niet over zijn maat, de host pakt hem (dan is hij bij de gast weg); een tweede blijft liggen tot 10 s in de
+// volgende ronde (LOS_KAL)
+async function losKalProef(R){
+  const [H, G] = R;
+  meld(await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000), 'ronde 1 loopt');
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC_LEIBAND.max = 1e9; });
+  const g = await G.page.evaluate(() => { hppotionCarry = invMax() - invGebruikt() + hppotionCarry; hppotionHud();
+    const x = Math.round(world - 300); mpcBuitKrijg('kalebas', x, terrainH(x)); return { kal: hppotionCarry, max: invMax(), gebruikt: invGebruikt(), los: hppotions.filter(p => p.los != null).length, x }; });
+  meld(g.gebruikt <= g.max && g.los === 1, 'gast: de tas blijft ' + g.gebruikt + ' van ' + g.max + ' en de kalebas ligt op de grond');
+  meld(await tot(H.page, () => hppotions.some(p => p.los != null), null, 3000), 'host: de kalebas van de gast ligt ook bij de host');
+  await H.page.evaluate(x => { hppotionCarry = 0; hppotionHud(); world = x; ph = terrainH(x); }, g.x);
+  meld(await tot(H.page, () => !hppotions.some(p => p.los != null) && hppotionCarry === 1, null, 4000), 'host: loopt ertegenaan en pakt hem');
+  meld(await tot(G.page, () => !hppotions.some(p => p.los != null), null, 3000), 'gast: de kalebas is ook bij de gast weg');
+  await G.page.evaluate(() => { const x = Math.round(world + 900); mpcBuitKrijg('kalebas', x, terrainH(x)); });
+  await wacht(1500);
+  for (const r of R) await r.page.evaluate(() => { pvp.coop.ronde++; });
+  await wacht(5000);
+  for (const r of R) meld(await r.page.evaluate(() => hppotions.some(p => p.los != null)), r.wie + ': 5 s in de volgende ronde ligt hij er nog');
+  for (const r of R) meld(await tot(r.page, () => !hppotions.some(p => p.los != null), null, 9000), r.wie + ': na 10 s in de volgende ronde is hij weg');
 }
 // terugkomen na een refresh (MP_TERUG): de gast heeft goud en spullen, ververst zijn pagina midden in de ronde, ziet
 // Rejoin Co-op in het hoofdmenu en komt terug op zijn slot met zijn spullen, naast de host. Eerst terwijl de host de oude
@@ -1539,7 +1634,7 @@ async function elk(H, G){
       meld(!mis.length, r.wie + ': alle bordjes te klikken op ' + await r.page.evaluate(() => innerWidth + 'x' + innerHeight) + (mis.length ? ' (' + mis.slice(0, 4).join('; ') + ')' : ''));
     }
   }
-  if (stokken.length && !args.includes('--neer') && !args.includes('--baaskist') && !args.includes('--kovuduka')){   // --neer en --baaskist: niet de hele stokkenproef
+  if (stokken.length && !args.includes('--neer') && !args.includes('--baaskist') && !args.includes('--kovuduka') && !args.includes('--kovuraak') && !args.includes('--slagvast')){   // --neer en --baaskist: niet de hele stokkenproef
     await wacht(1500);
     for (const r of ramen){
       const st = await r.page.evaluate(() => ({ aan: stokAan(), spear, rug: RUG_MAX,
@@ -1761,10 +1856,13 @@ async function elk(H, G){
   if (args.includes('--shove')){ await shoveProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--sperenzien')){ await sperenZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--terug')){ await terugProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--loskalebas')){ await losKalProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--tonproef')){ await tonProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--neer')){ await neerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--slagvast')){ await slagVastProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--kovuraak')){ await kovuRaakProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--baaskist')){ await buitProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ontwapen')){ await ontwProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

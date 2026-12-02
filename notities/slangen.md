@@ -42,7 +42,7 @@ steek laat hem wegebben (0,65 s), de lage zwaai zit ertussen. Een plof van het l
 
 - **Wanneer**: alleen een kill met slag 2 van de stokken (`atkStok === 'slag2'`, de zijwaartse hook) op een zand-, zwarte of
   knockslang (`SNAKE_DIRS`; de fosforslang heeft een eigen update en doet niet mee), niet in PvP. Is het rustig, dan gaat de
-  kop er altijd af (de grote versie, Tom 27-11); is het druk, dan uit een knikkerzak `KOP.kans` 1 op 6 de kleine (regel 16). De stapslag (de eerste slag) doodt een slang die opkomt om te bijten al in een klap; Tom
+  kop er altijd af (de grote versie, Tom 27-11); is het druk, dan uit een knikkerzak `KOP.kans` 2 op 12 (gemiddeld 1 op 6) de kleine (regel 16). De stapslag (de eerste slag) doodt een slang die opkomt om te bijten al in een klap; Tom
   koos (27-11) om het toch alleen bij slag 2 te houden. Slag 2 stapt een eind door, dus een slang net buiten het bereik van
   de stapslag is de kans.
 - **Rustig of druk** (`kopRustig`): rustig is geen levende vijand binnen `KOP.rust` (600) wereld-px op Amirs niveau

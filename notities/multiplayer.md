@@ -219,7 +219,7 @@ de lobby staat dan in het staande stokframe.
   Geen talents en geen tribe; wat je erbij krijgt koop je in de winkel.
 - **Levens:** 3 per speler, met een health-balk. Een kalebas geeft er een terug.
 - **Tonnen:** elke ronde een ton op een willekeurige bereikbare plek (straat, galerij, de daken van de lage huizen, de
-  kramen). Wat erin zit komt uit een knikkerzak: 10 knikkers, `kalebas`% kalebassen en de rest goud (3 voor wie hem breekt).
+  kramen). Wat erin zit komt uit een knikkerzak: 20 knikkers, `kalebas`% kalebassen en de rest goud (3 voor wie hem breekt).
   Is de zak leeg, dan wordt hij opnieuw gevuld. Zo komt het percentage echt uit, zonder lange droge reeksen.
 - **Lijken (16-11-2026):** een dode vijand is na `MPC.lijkWeg` (5) seconden weg, met een wolkje stof (`mpcLijkStap` bij de
   host, `mpcLijkWolk`); de gast volgt de lijst van de host en zet dan ook een wolkje. `tools/mptest.js --stokken host,gast
@@ -343,7 +343,11 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
 - **Tonnen** (`mpcTonNieuw`, `MPC_TONPLEK`): bij het begin van elke ronde een op een vrije plek, bij allebei met dezelfde id
   (`ton`). Een treffer van de gast gaat naar de host (`tonH`, de omwikkelde `tonRaak`), de host telt en stuurt elke treffer
   terug voor het beeld (`tonR`). Breekt hij, dan krijgt wie brak een knikker uit de zak (`mpcKnikker`, `buit`). De kalebas
-  gaat in je zak (Q), het goud in `pvp.coop.goud` (ieder zijn eigen, in de HUD).
+  gaat in je zak (Q), het goud in `pvp.coop.goud` (ieder zijn eigen, in de HUD). Is je tas vol (`invVol`), dan valt de kalebas
+  op de grond bij de ton, net als een kalebas uit de kist van Reinier die niet past (`LOS_KAL`, `losKalebasVal`, de berichten
+  `lkal` en `lkalPak`): een teamgenoot met plek kan hem pakken, hij ligt de rest van de ronde en in de volgende ronde nog
+  `LOS_KAL.na` (10) s, dan is hij weg. De tas gaat zo nooit over de plekken die je kocht (02-12-2026; eerder kreeg je er een
+  plek bij). `tools/mptest.js --loskalebas --spelers 2` kijkt het na.
 - **Dood en revive:** wie dood is ligt (`mpcLig`, het plaatje plat om zijn voeten, want het spel heeft geen doodspose; op een
   galerij, dak of trapbalkon ligt hij `MPC_LIG_TIL` hoger, op de vloer in plaats van half door de planken, `mpcLigHoog`), het
   dood-scherm komt niet, en de camera volgt de ander (`mpCoopCam`, in de hoofdlus de eerste keus van de camera, met `camVast`
@@ -560,7 +564,7 @@ Het blok `// ---- multiplayer: de winkel en de economie van Co-op (stuk 3) ----`
 ### Het geheim van de winkel in Ishmul (easter egg, 21-11-2026)
 
 Gevraagd: "een winkel waar je met een geheim trucje achter de toonbank komt en in de achterkamer een kist met goud vindt,
-af en toe in Ishmul". Het geheim staat in Ishmul bij elk winkelbezoek aan (`WINKEL.geheim.kans` 1, de host stuurt het mee in het bericht `winkel` als `g`); het zeldzame zit in de marktman, die maar 1 op 10 keer naar achteren loopt (`achterKans`). `mpcWinkelIn(g)` zet `winkelGeheimZet` en maakt de kist dicht en vol (`kistReset`). De host is de baas over de marktman: hij beslist waar Duka loopt en wanneer hij zich afdraait, en stuurt zijn stand mee in elk standbericht (`dk` in `'v'`, `dukaNetUit`, `dukaNetIn`); een gast laat hem alleen tussen twee berichten verder lopen (`dukaGastStap`), zodat iedereen dezelfde Duka ziet en ieder alleen achter de toonbank komt als die Duka zijn rug toekeert. Eerder liep hij op elke laptop zijn eigen rondje, en zag je een teamgenoot achter de toonbank springen terwijl jouw Duka je aankeek (27-11-2026). Staat de host zelf in de achterkamer, dan loopt Duka bij hem gewoon door. Wordt een gast betrapt, dan speelt die zijn regie alleen bij zich en luistert hij zolang niet naar de host. `tools/mptest.js --proef --winkeleerst --spelers 2` kijkt na dat Duka overal gelijk is. Het trucje (zie "het geheim" in `notities/stad.md`) loopt per speler op zijn eigen laptop. De
+af en toe in Ishmul". Het geheim staat in Ishmul bij elk winkelbezoek aan (`WINKEL.geheim.kans` 1, de host stuurt het mee in het bericht `winkel` als `g`); het zeldzame zit in de marktman, die maar 1 op 10 keer naar achteren loopt (`achterKans`). `mpcWinkelIn(g)` zet `winkelGeheimZet` en maakt de kist dicht en vol (`kistReset(true)`: een baaskist van Reinier blijft staan, en een open buitvenster gaat dicht; eerder bleef dat venster in de winkel in beeld, 02-12-2026). De host is de baas over de marktman: hij beslist waar Duka loopt en wanneer hij zich afdraait, en stuurt zijn stand mee in elk standbericht (`dk` in `'v'`, `dukaNetUit`, `dukaNetIn`); een gast laat hem alleen tussen twee berichten verder lopen (`dukaGastStap`), zodat iedereen dezelfde Duka ziet en ieder alleen achter de toonbank komt als die Duka zijn rug toekeert. Eerder liep hij op elke laptop zijn eigen rondje, en zag je een teamgenoot achter de toonbank springen terwijl jouw Duka je aankeek (27-11-2026). Staat de host zelf in de achterkamer, dan loopt Duka bij hem gewoon door. Wordt een gast betrapt, dan speelt die zijn regie alleen bij zich en luistert hij zolang niet naar de host. `tools/mptest.js --proef --winkeleerst --spelers 2` kijkt na dat Duka overal gelijk is. Het trucje (zie "het geheim" in `notities/stad.md`) loopt per speler op zijn eigen laptop. De
 achterkamer is `MPC_ACHTERKAMER` (een `binnen` zonder deur naar buiten, met een boog terug), met een kist van 30 goud: de
 kist van Co-op (`mpcKistE`), dus maar een speler krijgt het goud. `mpcWinkelUit` zet het geheim weer uit.
 
@@ -633,8 +637,8 @@ soort die zo begint: `mpStandaard`).
   1,8 goud per persoon. Reinier (14 levens, de dubbele treffers in het strafvenster en in zijn rug, een kap van 2 levens) is
   zo'n 5 spawns. Hij krijgt meer dan dat: 150 punten (`MPC.punten.reinier`) en 15 goud per persoon (`MPC.killGoud.reinier`),
   omdat hij met andere vijanden erbij veel taaier is dan alleen (de gok gaat niet samen met een klap van achteren).
-- **Wanneer.** In ronde `vanaf` (6) altijd (opdrachtgever, 02-12-2026), daarna uit een knikkerzak van `knikkers` (3) met
-  `raak` (1) per potje (`pvp.coop.reiZak`, regel 16; ronde 6 trekt niet uit de zak), dus 1 op de 3 rondes, hooguit een per ronde, en nooit twee tegelijk (opdrachtgever, 01-12-2026), hoeveel spawns er ook in de ronde
+- **Wanneer.** In ronde `vanaf` (6) altijd (opdrachtgever, 02-12-2026), daarna uit een knikkerzak van `knikkers` (6) met
+  `raak` (2) per potje (`pvp.coop.reiZak`, regel 16; ronde 6 trekt niet uit de zak), dus gemiddeld 1 op de 3 rondes (2 op 6, geen vast ritme), hooguit een per ronde, en nooit twee tegelijk (opdrachtgever, 01-12-2026), hoeveel spawns er ook in de ronde
   passen: leeft er nog een (`mpcReiLeeft`), dan trekt `mpcRonde` er geen, en `mpcSpawn` weigert er een tweede als grendel. Hij neemt de plek van `telt` (5) gewone spawns in (`mpcRonde`), op een willekeurige plek
   in de ronde. Hij kiest zijn doel met de aggro, en zijn draaizwaai ontwapent (stap 5 en 7 in `notities/reinier.md`). Alleen Reinier aan telt niet voor Start (`mpKnoppen`). Hij komt uit een benedendeur of van de mensenkant
   (niet in `STAD_DEUR.bovenSoorten`) en loopt op zijn doel af (`st: 'loop'` met `nader`); pas als hij je ziet (binnen
@@ -1275,7 +1279,7 @@ de marktman en de teamgenoten bewegen.
 ## Kivuli, de reizende handelaar (25-11-2026)
 
 Bij een op de drie winkelbezoeken van Co-op Survival (niet in de Co-op episode) staat Kivuli in de winkel en is Duka er nog niet.
-Welk bezoek dat is gaat met een knikkerzak van drie, een raak (`C.kivZak`, een verse zak per potje), dus twee bezoeken
+Welk bezoek dat is gaat met een knikkerzak van zes, twee raak (`C.kivZak`, een verse zak per potje), dus twee bezoeken
 achter elkaar kan, en drie zonder ook. Vroeger kwam hij alleen bij het eerste bezoek; dat kan nog met **Kivuli comes**.
 De host besluit het in `kivBesluit` en stuurt het mee met `{t:'winkel', g, kv}`; `mpcWinkelIn(geheim, kv)` zet het bij
 iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 3 shops, Every shop, First shop only), **Kivuli in the shop** (Random, At the counter, Walks in, Flips a coin, Off) en
@@ -1309,7 +1313,7 @@ iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 3 shops, Ever
   `tools/kivuli_knip.py`; `--temper` deed dat eenmalig op de bestaande frames, stempel `karakters/kivuli/.getemperd`).
   Elke winkel begint de sfeer uit (`kivStart`).
 - Zijn lachje met de mond dicht (`sounds/kivuli/lach.mp3`, ElevenLabs Sound Effects, gekozen door Tom) speelt heel soms
-  (`kivLach`, knikkerzakken): 1 op 3 bij psst, 1 op 3 bij een aankoop, 1 op 2 bij zijn vertrek.
+  (`kivLach`, knikkerzakken): 2 op 6 bij psst, 2 op 6 bij een aankoop, 2 op 4 bij zijn vertrek.
 - Wat hij zegt staat in `KIV_ZEG` (wolkjes boven zijn hoofd met `kivWolk`, en in de tekstballon van de winkel via `mpcZeg`).
 - De frames: `tools/kivuli_knip.py <map met de mp4's>`, naar `karakters/kivuli/`. Testen: `node tools/kivuli_test.js
   <versie> <duka 1|2>` maakt schermafbeeldingen van een heel bezoek.
@@ -1417,3 +1421,36 @@ Hoe het werkt (zoek op `ISLOT`):
 - Bazen zitten niet in de vijandlijsten, dus de mieren en Mirrors werken niet op een baas.
 - Beelden: `items/kivuli/*.png` (Grok, gekozen door Tom); de slang `enemies/slang_kivuli/` uit `tools/slang_kivuli.py`.
 - Sandbox: de rij **Kivuli items** stopt er een in je tas. Testen: `node tools/islot_test.js [map]`.
+
+## Een slag die blijft staan (02-12-2026)
+
+Een gast met de stokken bleef op Ishmul twee keer midden in slag 2 staan, allebei de keren na een treffer op de
+knockslang (de blauwe): op beide schermen in dezelfde pose, hij hoorde alles, zijn beeld liep niet verder en vijanden
+deden hem niets. In de tester-log stond hij nog op ronde 1 terwijl de host op ronde 3 zat, zonder veld `fout` (de lus
+crashte dus niet). Een bevroren slagframe betekent dat zijn speltijd (`dt`) op 0 stond of zijn lus niet liep; welke
+bron dat was is niet gevonden. Nagebootst met de knockslang (spugen, slag, stapslag en slag 2, in en buiten een ronde)
+lukte het niet, en de bekende freezes vangt `mpcVriesWacht` al op.
+
+Daarom een tweede vangnet, `mpcSlagWacht` (in `pvpStap`, alleen Co-op): staat een slag, steek, zwaai of worp langer dan
+`MPC.slagMax` (3 s) echte tijd op hetzelfde frame (niet in de pauze), dan:
+
+- gaat er meteen een regel `vast` naar de tester-Sheet met de stand van dat moment in `extra.vast` (`mpcSlagStand`: de
+  aanval en het frame, `dt` van dat beeld (`lusDtNu`), hitstop, pauze, laadpoort, de freezes, `amirVast`, invuln, of het
+  tabblad zichtbaar is), en komt dezelfde stand in het veld `vast` van de volgende regel (en `effect.slagVast`);
+- gaan alle freezes eraf (`mpcOntdooi`, en de slowmotion van de kop en de dubbele speer), wordt de slag afgebroken en
+  gaat zijn invuln terug naar hooguit 0,5.
+
+Later bleek uit dezelfde log dat de speeltijd van de gast gewoon doorliep (`levelTijd` 280 s van 306 s): zijn spel stond
+niet stil. Wat dan past is dat zijn eigen Amir niet meer getekend werd (een fout bij het tekenen vlak voor hem, of een
+beeld zonder bron): `pvpVang` laat dan het vorige beeld staan, dus de anderen zien hem in zijn laatste pose, en hij ziet
+zichzelf niet. Daarom kijkt `mpcSlagWacht` ook naar het beeld: gaat er in het spel `MPC.slagMax` seconden geen beeld met
+bron naar de anderen (`pvp.mijnT`), dan een regel `vast` met `wat: 'beeld'`, met erbij hoe lang geleden Amir getekend
+werd (`getekend`), of dat met bron was (`bron`), het laatste beeld (`beeld`) en de laatste fout van de lus (`fout`,
+`foutN`). Dit meldt alleen, het zet niets los.
+
+Nagebootst zonder resultaat: de knockslang die spuugt terwijl de gast slaat, het gif midden in slag 2 (de terugstoot
+duwt hem zo'n 1000 px weg, ook buiten de rechterrand van Ishmul), vanaf elke plek op Ishmul naar beide kanten, en met
+de uitrusting van de tester (Lion Claw, Slam, Show Stopper).
+
+Komt er een regel `vast` binnen, dan zegt die welke bron het was; dan kan de echte oorzaak eruit. Proef:
+`node tools/mptest.js --slagvast --spelers 2 --stokken gast`.
