@@ -15,7 +15,8 @@ textuurgrootte niet op (zie `bron/proef_*.jpg`).
 | --- | --- | --- |
 | `spawnrots.png` | 1536 x 777 | de rots met alle drie de openingen open (de kei zit er niet in) |
 | `achtergrond.png` | 1536 x 1144 | een rotsmassa achter en boven de rots, zodat hij deel lijkt van een grotere kopje |
-| `kei.png` | 414 x 416 | de losse kei voor links, rond (raakt de grond in een punt), 1,6 Amir |
+| `kei.png` | 414 x 321 | de losse kei voor links zoals hij voor de opening ligt: in het zand gezakt, de onderkant plat |
+| `kei_rond.png` | 414 x 416 | dezelfde kei als hele bal, 1,6 Amir, voor als hij wegrolt |
 | `trede.png` | 363 x 184 | een losse lage steen met een plat bovenvlak, in de kleur van de rots, looplijn op 0,65 Amir |
 | `kei_gruis.png` | 259 x 107 | een hoopje brokken met wat stof, voor waar de kei lag, 1 Amir breed |
 | `bron/` | | de Grok-originelen, het knipscript, de maten en de stijlproef |
@@ -82,12 +83,15 @@ Alles gemeten in de uitgeknipte platen. Hoogtes in Amir rekenen met 259 px. In d
   zijn rots precies onder `spawnrots.png` valt (ingemeten op de twee openingen onderin en de grondlijn).
 - Alleen decor: geen loopvlak, geen botsing. De treden staan ervoor.
 
-### kei.png
+### kei.png en kei_rond.png
 
-- Rond, raakt de grond in een punt. Midden op **x 300** van de rots (het midden van de linkeropening).
-- Een bal sluit een rechthoekig gat aan de onderkant niet helemaal af. Daarom zakt hij **27 px onder de looplijn**:
-  onderkant op y 793 van de rots, midden op y 586. Dan dekt hij de hele opening, ook de onderhoeken, en steekt hij er
-  rondom ruim buiten.
+- Midden op **x 300** van de rots (het midden van de linkeropening).
+- Een bal op de grond oogt raar en sluit een rechthoekig gat aan de onderkant niet af. Daarom ligt hij **95 px diep in
+  het zand**: `kei.png` is de bal met de onderste 95 px eraf, en staat met zijn onderkant op de looplijn (y 766 van de
+  rots), bovenkant op y 445. Zo is de onderkant plat, dekt hij de hele opening (top 476) en steekt hij er rondom buiten.
+- Rolt hij weg, wissel dan naar `kei_rond.png` (de hele bal, 414 hoog): op de plek ligt die met zijn midden op y 654,
+  onderkant 95 px onder de looplijn, dus wat onder de grond zit tekent de grond eroverheen of knip je af. Zodra hij
+  rolt komt hij omhoog tot zijn onderkant op de looplijn staat.
 
 ### trede.png
 
@@ -116,8 +120,8 @@ rots, zodat ze de linkeropening en de kei vrij laten. Ook hier een plat met `thi
 
 ### kei_gruis.png
 
-- Midden op **x 300** van de rots, onderkant op de looplijn (in de proef zakt hij 12% van zijn hoogte, net als de kei
-  een beetje in het zand). Het hoopje is zo'n 0,4 Amir hoog.
+- Midden op **x 300** van de rots, onderkant op de looplijn (in de proef zakt hij 12% van zijn hoogte, een beetje in
+  het zand). Het hoopje is zo'n 0,4 Amir hoog.
 
 ## Waar het afwijkt van de opdracht
 

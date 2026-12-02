@@ -15,11 +15,13 @@ Bron (deze map, aan elkaar geplakt uit schermtegels op schaal 1 met plak_tegels.
 - gruis_plat_2bc214a2.jpg: een eerdere, platte versie (Grok 2bc214a2); afgekeurd, ingame leest hij als een zwevende schijf.
 
 Uit (design/savanne/spawnrots/):
-- spawnrots.png, kei.png: wit weg, warm gemaakt zoals de andere rotsen (rots_warm.py, met de dunnere buitenrand).
+- spawnrots.png, kei_rond.png: wit weg, warm gemaakt zoals de andere rotsen (rots_warm.py, met de dunnere buitenrand).
 - trede.png: de lage rotstrede, looplijn op TREDE_LOOP Amir: met een sprong te halen. Daarna omgekleurd naar de steen van
   de rots (gemiddelde en spreiding per kleurkanaal), zodat hij dezelfde kleur heeft.
 - achtergrond.png: de rotsformatie die achter spawnrots.png komt, warm gemaakt; Grok tekende hem al iets lichter en zachter (verder weg). Teken
   hem eerst en de rots erop; waar hij staat ten opzichte van de rots staat in maten.json (achtergrond.dx, dy).
+- kei.png: de kei zoals hij voor de opening ligt, KEI_ZAK px in het zand (de onderkant eraf). Rolt hij weg, dan
+  kei_rond.png, de hele bal.
 - kei_gruis.png: zachter gekeyd (afstand tot wit), zodat de losse steentjes en het stof blijven.
 Alles op AMIR px per Amir-hoogte (259, de maat van de opdracht).
 Draaien vanuit de root van de repo: python3 design/savanne/spawnrots/bron/spawnrots_knip.py
@@ -39,6 +41,7 @@ rw = {'__file__': os.path.join(ROOT, 'tools/rots_warm.py')}; exec(src, rw)   # a
 AMIR = 259            # px per Amir in de uitvoer
 BRON_AMIR = 310       # px per Amir in de Grok-plaat van de rots: de bovenste richel komt dan op 1,7 Amir
 KEI_HOOG = 1.60       # de kei in Amir: ruim groter dan de linkeropening
+KEI_ZAK = 95          # zoveel px zakt hij in het zand: de onderkant is niet meer rond, en hij dekt de opening nog
 TREDE_LOOP = 0.65     # looplijn van de trede in Amir (een sprong haalt veilig zo'n 0,7)
 TREDE_TOP = (100, 160)   # bovenvlak van de trede in de Grok-plaat (achterrand, voorrand), voor de looplijn
 ACHTER_S = 1.281      # achtergrond: px van spawnrots.png per px van de Grok-plaat
@@ -108,7 +111,9 @@ def knip_gruis(naam, bron, breed):
 knip_massief('spawnrots', None, AMIR / BRON_AMIR)
 kei = Image.open(os.path.join(HIER, 'kei_b298f815.jpg')).convert('L')
 kh = np.where((np.array(kei) < 225).any(axis=1))[0]; kh = kh.max() - kh.min()
-knip_massief('kei', 'kei_b298f815.jpg', KEI_HOOG * AMIR / kh)
+knip_massief('kei_rond', 'kei_b298f815.jpg', KEI_HOOG * AMIR / kh)
+# de kei zoals hij voor de opening ligt: KEI_ZAK px in het zand gezakt, dus de onderkant afgesneden (plat op de grond)
+k = Image.open(os.path.join(D, 'kei_rond.png')); k.crop((0, 0, k.width, k.height - KEI_ZAK)).save(os.path.join(D, 'kei.png'))
 tr = Image.open(os.path.join(HIER, 'trede_4934cdd6.jpg')).convert('L')
 rij = np.where((np.array(tr) < 225).any(axis=1))[0]
 loop_hoog = rij.max() - (200 + sum(TREDE_TOP) / 2)          # looplijn boven de onderkant, in px van de plaat
@@ -134,5 +139,5 @@ a = np.array(Image.open(uit)).astype(float); f, kl = ACHTER_WAAS
 a[..., :3] = a[..., :3] * (1 - f) + np.array(kl) * f
 Image.fromarray(a.clip(0, 255).astype('uint8')).save(uit)
 print('achtergrond: linksboven ten opzichte van spawnrots.png', round(ACHTER_S * bb[0] + ACHTER_T[0]), round(ACHTER_S * bb[1] + ACHTER_T[1]))
-for f in ['achtergrond.png', 'spawnrots.png', 'kei.png', 'kei_gruis.png', 'trede.png']:
+for f in ['achtergrond.png', 'spawnrots.png', 'kei.png', 'kei_rond.png', 'kei_gruis.png', 'trede.png']:
     print(f, Image.open(os.path.join(D, f)).size)

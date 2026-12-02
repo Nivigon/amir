@@ -39,7 +39,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     level.loopPutten = [];
     const reg = (naam, src, h, sink) => { const im = new Image(); im.src = src; propImg[naam] = im;
       im.onload = () => { PROPS[naam] = { src, h, sink, placeOnly: true, lui: true, r: im.naturalWidth / im.naturalHeight, naam }; }; };
-    reg('sp_kei', 'design/savanne/spawnrots/kei.png', M.kei.h / M.amir, M.kei.zak / M.kei.h);
+    reg('sp_kei', 'design/savanne/spawnrots/kei.png', M.kei.h / M.amir, 0.02);
     // de trede net als de rots als KOPJE-soort (midden op x, voor de rots getekend)
     KOPJE.soort.sp_trede = { src: 'design/savanne/spawnrots/trede.png', w: M.trede.w, h: M.trede.h, grond: M.trede.grond, k };
     level.kopjes.push({ x: wx(M.trede.x), soort: 'sp_trede', richels: [] });
