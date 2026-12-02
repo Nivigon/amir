@@ -58503,15 +58503,18 @@ function reiStemRaak(s, soort){
 }
 // Raakt hij Amir (Tom, 01-12-2026): altijd de klap, 1 op 3 "Like ze ozzers" (als hij niet net iets zei) en 1 op 3
 // zacht de echo van een slagveld eronder, alsof de bijl zich de anderen herinnert. Allebei uit een knikkerzak.
-// (02-12) De echo was op 0,18 onder de klap niet te horen: nu 0,45 en 1 op 3.
-const REI_RAAK = { kreet: [1, 3], echo: [1, 3], echoVol: 0.45 };
+// (02-12) De echo was op 0,18 onder de klap niet te horen: nu 0,45 en 1 op 3. Ook dat bleef te zacht (de bestanden
+// zelf lagen 6 dB onder de klap): de bestanden opgehaald (de oude in sounds/bron/rei_echo/), op volle sterkte, en de
+// echo komt `echoNa` s na de klap op, zodat de klap hem niet wegdrukt.
+const REI_RAAK = { kreet: [1, 3], echo: [1, 3], echoVol: 1, echoNa: 0.3 };
 function reiZak(n, uit){ return () => Array.from({ length: uit }, (_, i) => i < n); }
 function reiRaakAmir(s){
   reiZeg('raak');
   if (reiTrek(s, 'kreetZak', reiZak(...REI_RAAK.kreet))) reiStemZeg('ozzers');
-  if (reiTrek(s, 'echoZak', reiZak(...REI_RAAK.echo)) && reiGeluid){
+  const echoTest = !!(level && REI_LEVELS.some(l => l.name === level.name));   // in de Reinier-tests elke treffer, om hem te kunnen beluisteren
+  if ((echoTest || reiTrek(s, 'echoZak', reiZak(...REI_RAAK.echo))) && reiGeluid){
     const k = reiTrek(s, 'echoSoort', () => ['echo1', 'echo2', 'echo3']);
-    if (reiGeluid[k]) banStemSpeel(reiGeluid[k], REI_RAAK.echoVol);
+    if (reiGeluid[k]) setTimeout(() => banStemSpeel(reiGeluid[k], REI_RAAK.echoVol), REI_RAAK.echoNa * 1000);
   }
 }
 let reiHoopImg = null;
