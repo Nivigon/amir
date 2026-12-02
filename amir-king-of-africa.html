@@ -2068,7 +2068,7 @@
 <!-- de aura van Kovu afstellen: zweeft boven het spel na de sandboxknop Kovu aura (kovuAuraPaneel, KOVU_AURA) -->
 <div id="kovuaurapaneel" style="display:none; position:fixed; right:12px; top:56px; z-index:40; max-height:calc(100vh - 70px); overflow:auto; background:rgba(14,24,12,0.88); color:#e4f5dc; padding:8px 12px; border-radius:8px; font:13px system-ui, sans-serif; line-height:1.75; width:330px">
   <b>Kovu aura tuning</b> <button id="kovuauradicht" type="button" style="float:right">Close</button><br>
-  <label>Style <select id="kovuaurasoort"><option value="uit">Off</option><option value="gloed">Glow</option><option value="saiyan">Saiyan (weapon)</option><option value="lijf">Saiyan (Amir and weapon)</option></select></label><br>
+  <label>Style <select id="kovuaurasoort"><option value="uit">Off</option><option value="gloed">Glow</option><option value="vlam">Flame</option><option value="saiyan">Saiyan (weapon)</option><option value="lijf">Saiyan (Amir and weapon)</option></select></label><br>
   <label><input id="kovuaura_altijd" type="checkbox"> Always on (no enemies needed)</label>
   <div id="kovuaurarijen"></div>
   <button id="kovuaurastd" type="button">Default</button> <button id="kovuauracopy" type="button">Copy settings</button>
@@ -24829,10 +24829,12 @@ function kovuTeken(pcx, groundY, lift, scale, cx){
 // van Amir getekend (0, 0, w, h), gespiegeld mee. De gloed en de waas gaan met de schaduw van het masker (shadowBlur werkt
 // overal, ctx.filter niet in Safari): het masker zelf ver buiten beeld, de schaduw terug op zijn plek. Achter Amir: de waas,
 // de vlamtongen (Saiyan) en het lichte randje; voor Amir: de kern op de knots en af en toe een krakje.
-// Soorten: uit, gloed (alleen waas en kern), saiyan (vlammen van het wapen), lijf (ook een vlammenkleed om Amir).
+// Soorten: uit, gloed (alleen waas en kern), vlam (een grote Saiyan-vlam over de hele breedte van de knots, de standaard),
+// saiyan (losse vlamtongen van het wapen), lijf (ook een vlammenkleed om Amir).
 // Afstellen: het zwevende paneel na de sandboxknop Kovu aura (kovuAuraPaneel), de browser onthoudt de stand.
 const KOVU_AURA_STANDAARD = {
-  soort: 'saiyan', altijd: false,
+  soort: 'vlam', altijd: false,
+  vlamHoog: 120, vlamZwaai: 14, vlamSmal: 0.45, vlamTong: 0.8, vlamDek: 0.9,   // de vlam: hoogte (framepixels), zwaai, smaller naar boven, tongen, sterkte
   puls: 2, scherp: 3, groei: 0.6,           // kloppen per seconde, hoe scherp de piek, hoeveel de gloed op de piek groeit
   waas: 0.75, waasBreed: 0.04,              // de donkergroene waas achter de knots: dekking, blur in Amir
   rand: 0.9,                                // het lichte randje om de knots
@@ -24870,7 +24872,8 @@ function kovuAuraMasker(img){
     const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(m, 0, 0);
     const d = x.getImageData(0, 0, c.width, c.height).data, pts = [];
     for (let y = 0; y < c.height; y += 3) for (let xx = 0; xx < c.width; xx += 3) if (d[(y * c.width + xx) * 4 + 3] > 0) pts.push(xx, y);
-    const r = { m, pts, W: c.width, H: c.height };
+    let sx = 0; for (let i = 0; i < pts.length; i += 2) sx += pts[i];
+    const r = { m, pts, W: c.width, H: c.height, cx: pts.length ? sx / (pts.length / 2) : c.width / 2 };   // cx: het midden van de knots
     kovuAuraVan.set(img, r); return r;
   }
   kovuAuraVan.set(img, null); return null;
@@ -24930,6 +24933,7 @@ function kovuAuraAchter(img, w, h, scale){
   }
   // de waas: donkergroen en ruim, groeit op de klop
   if (K.waas > 0) kovuAuraSchaduw(M.m, w, h, kovuAuraKl(30, k * K.waas * (0.7 + 0.3 * P)), A * K.waasBreed * (1 + K.groei * P), -A * 0.02 * P, 1 + 0.04 * K.groei * P, 3);
+  if (K.soort === 'vlam') kovuVlamTeken(M, w, h, A, k, P, kovuAuraT);   // de grote vlam
   // de tongen van de knots
   if (saiyan && K.vlam > 0 && M.pts.length){
     const n = (3 + 6 * P) * K.vlam * dt * 30;
@@ -24959,6 +24963,67 @@ function kovuAuraAchter(img, w, h, scale){
   ctx.restore();
   return M;
 }
+// de vlam van Kovu (KOVU_AURA soort vlam): een grote Saiyan-vlam die over de hele breedte van de knots omhoog slaat (soort vlam) ----
+// Het masker van Kovu wordt een paar dozijn keer omhoog gestempeld, steeds vager en hoger zwaaiend (de vlam),
+// dan knipt een strepenpatroon dat omhoog schuift er tongen in (destination-in), en de schaduw van die vorm kleurt
+// hem in: een ruime buitenvlam en een korte lichte kern. Op halve maat gebakken, de blur maakt het zacht.
+const KOVU_VLAM = { pad: 300, n: 24, cv: null, kern: null, streep: null };
+function kovuVlamStreep(){
+  if (KOVU_VLAM.streep) return KOVU_VLAM.streep;
+  const c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d');
+  const tong = (cx, cy, b, l) => { x.beginPath(); x.moveTo(cx - b, cy + l * 0.5);
+    x.quadraticCurveTo(cx - b, cy - l * 0.1, cx, cy - l * 0.5); x.quadraticCurveTo(cx + b, cy - l * 0.1, cx + b, cy + l * 0.5); x.fill(); };
+  x.fillStyle = 'rgba(255,255,255,0.45)';
+  for (let i = 0; i < 150; i++){
+    const cx = Math.random() * 128, cy = Math.random() * 256, b = 3 + Math.random() * 7, l = 40 + Math.random() * 70;
+    for (const ox of [-128, 0, 128]) for (const oy of [-256, 0, 256]) tong(cx + ox, cy + oy, b, l);
+  }
+  KOVU_VLAM.streep = c; return c;
+}
+function kovuVlamBak(cv, M, hoogte, t, zwaai, tong, snel){
+  const W2 = Math.ceil(M.W / 2), H2 = Math.ceil((M.H + KOVU_VLAM.pad) / 2);
+  if (cv.width !== W2 || cv.height !== H2){ cv.width = W2; cv.height = H2; }
+  const x = cv.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, W2, H2);
+  const n = KOVU_VLAM.n;
+  for (let i = n; i >= -3; i--){                   // i onder 0: een stukje onder de knots, zodat de vlam er omheen grijpt
+    const f = Math.max(0, i / n), dy = i < 0 ? -i * 3 : -f * hoogte;
+    const dx = (Math.sin(t * 3.1 * snel + f * 4.5) * 0.6 + Math.sin(t * 5.7 * snel + f * 8.3) * 0.4) * zwaai * f * f;
+    const sx = 1 - KOVU_AURA.vlamSmal * f;                 // naar boven smaller, om het midden van de knots
+    x.globalAlpha = Math.pow(1 - f, 1.2);
+    x.drawImage(M.m, (M.cx * (1 - sx) + dx) / 2, (KOVU_VLAM.pad + dy) / 2, M.W * sx / 2, M.H / 2);
+  }
+  if (tong > 0){                                   // de tongen: een strepenpatroon dat omhoog schuift
+    const m = KOVU_VLAM.tm || (KOVU_VLAM.tm = document.createElement('canvas'));
+    if (m.width !== W2 || m.height !== H2){ m.width = W2; m.height = H2; }
+    const y = m.getContext('2d'); y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = 'copy';
+    y.globalAlpha = 1; y.fillStyle = 'rgba(255,255,255,' + (1 - tong).toFixed(3) + ')'; y.fillRect(0, 0, W2, H2);
+    y.globalCompositeOperation = 'source-over';
+    const sch = (t * 70 * snel) % 256;
+    y.save(); y.translate(0, -sch); y.globalAlpha = tong; y.fillStyle = y.createPattern(kovuVlamStreep(), 'repeat'); y.fillRect(0, 0, W2, H2 + 512); y.restore();
+    x.globalCompositeOperation = 'destination-in'; x.globalAlpha = 1; x.drawImage(m, 0, 0);
+    x.globalCompositeOperation = 'source-over';
+  }
+  return cv;
+}
+// de vlam tekenen, achter Amir; schaduwFn tekent de schaduw van een beeld op (0, y, w, hh)
+function kovuVlamTeken(M, w, h, A, k, P, t){
+  const kx = w / M.W, ky = h / M.H, hoog = KOVU_AURA.vlamHoog * (1 + 0.5 * KOVU_AURA.groei * P);
+  KOVU_VLAM.cv = KOVU_VLAM.cv || document.createElement('canvas'); KOVU_VLAM.kern = KOVU_VLAM.kern || document.createElement('canvas');
+  kovuVlamBak(KOVU_VLAM.cv, M, hoog, t, KOVU_AURA.vlamZwaai, KOVU_AURA.vlamTong, KOVU_AURA.vlamSnel);
+  kovuVlamBak(KOVU_VLAM.kern, M, hoog * 0.45, t + 0.37, KOVU_AURA.vlamZwaai * 0.6, KOVU_AURA.vlamTong * 0.7, KOVU_AURA.vlamSnel);
+  const y0 = -KOVU_VLAM.pad * ky, hh = (M.H + KOVU_VLAM.pad) * ky;
+  kovuVlamSchaduw(KOVU_VLAM.cv, w, y0, hh, kovuAuraKl(42, k * KOVU_AURA.vlamDek * (0.75 + 0.25 * P)), A * 0.015, 3);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  kovuVlamSchaduw(KOVU_VLAM.kern, w, y0, hh, kovuAuraKl(72, k * KOVU_AURA.vlamLicht * (0.6 + 0.4 * P)), A * 0.01, 2);
+  ctx.restore();
+}
+function kovuVlamSchaduw(im, w, y, hh, kleur, blur, n){
+  const T = ctx.getTransform(), D = 30000;
+  ctx.shadowColor = kleur; ctx.shadowBlur = Math.max(0, blur) * DPR; ctx.shadowOffsetX = -D; ctx.shadowOffsetY = 0;
+  for (let i = 0; i < n; i++) ctx.drawImage(im, D / T.a, y, w, hh);
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0;
+}
 // voor Amir: de lichte kern over de knots en de krakjes
 function kovuAuraVoor(M, w, h, scale){
   if (!M) return;
@@ -24966,7 +25031,7 @@ function kovuAuraVoor(M, w, h, scale){
   ctx.save();
   if (K.kern > 0){ ctx.globalCompositeOperation = 'lighter'; kovuAuraSchaduw(M.m, w, h, kovuAuraKl(55, k * K.kern * (0.5 + 0.5 * P)), A * 0.006); }
   ctx.globalCompositeOperation = 'source-over';
-  if ((K.soort === 'saiyan' || K.soort === 'lijf') && K.krak > 0 && M.pts.length){
+  if ((K.soort === 'saiyan' || K.soort === 'lijf' || K.soort === 'vlam') && K.krak > 0 && M.pts.length){
     kovuAuraKrakT -= kovuAuraDt;
     if (kovuAuraKrakT <= 0){
       kovuAuraKrakT = (0.5 + Math.random()) / K.krak;
@@ -79928,8 +79993,10 @@ const KOVU_AURA_SCHUIF = [
   // [sleutel, label, min, max, stap]
   ['puls', 'Pulse per second', 0, 6, 0.1], ['scherp', 'Pulse sharpness', 1, 10, 0.5], ['groei', 'Grow on pulse', 0, 2, 0.05],
   ['waas', 'Haze', 0, 1, 0.05], ['waasBreed', 'Haze width (Amir)', 0, 0.15, 0.005], ['rand', 'Bright rim', 0, 1, 0.05],
-  ['kern', 'Core on Kovu', 0, 1, 0.05], ['vlam', 'Flames: amount', 0, 4, 0.1], ['vlamLang', 'Flames: length', 0.2, 3, 0.05],
-  ['vlamBreed', 'Flames: width', 0.2, 3, 0.05], ['vlamSnel', 'Flames: speed', 0.3, 3, 0.05], ['vlamLicht', 'Flames: bright core', 0, 1, 0.05],
+  ['kern', 'Core on Kovu', 0, 1, 0.05], ['vlam', 'Small flames: amount', 0, 4, 0.1], ['vlamLang', 'Small flames: length', 0.2, 3, 0.05],
+  ['vlamBreed', 'Small flames: width', 0.2, 3, 0.05], ['vlamSnel', 'Flames: speed', 0.3, 3, 0.05], ['vlamLicht', 'Flames: bright core', 0, 1, 0.05],
+  ['vlamHoog', 'Flame: height', 20, 300, 5], ['vlamZwaai', 'Flame: sway', 0, 60, 1], ['vlamSmal', 'Flame: taper', 0, 0.9, 0.05],
+  ['vlamTong', 'Flame: tongues', 0, 1, 0.05], ['vlamDek', 'Flame: strength', 0, 1.5, 0.05],
   ['krak', 'Sparks per second', 0, 10, 0.5], ['lijf', 'Body aura', 0, 1.5, 0.05], ['tint', 'Hue (135 green)', 60, 200, 1]
 ];
 function kovuAuraPaneelBouw(){

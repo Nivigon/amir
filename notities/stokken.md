@@ -523,7 +523,11 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   het verschil tussen de Kovu-frames en de gewone stokframes, het grootste stuk), dat in de transformatie van Amir getekend
   wordt. Achter Amir (`kovuAuraAchter`): de waas en het lichte randje (de schaduw van het masker, gestapeld, zodat het ook in
   Safari werkt), en bij Saiyan de vlamtongen die van de knots opstijgen; ervoor (`kovuAuraVoor`): de kern over de knots en af
-  en toe een krakje. Vier soorten: Off, Glow, Saiyan (weapon) en Saiyan (Amir and weapon), met een vlammenkleed om hem heen.
+  en toe een krakje. Vijf soorten: Off, Glow, Flame (de standaard), Saiyan (weapon) en Saiyan (Amir and weapon), met een
+  vlammenkleed om hem heen. Flame (02-12-2026, op verzoek: een vlam vanuit de volle breedte, niet losse vlammetjes) is een grote
+  vlam (`kovuVlamBak`, `kovuVlamTeken`): het masker een paar dozijn keer omhoog gestempeld, steeds vager, smaller naar boven
+  (`vlamSmal`, om het midden van de knots) en zwaaiend (`vlamZwaai`), met tongen erin geknipt door een strepenpatroon dat omhoog
+  schuift (`vlamTong`), op halve maat gebakken, en ingekleurd met de schaduw: een buitenvlam en een korte lichte kern.
   De sterkte volgt `kovuGloedK` (komt op, ebt weg). Afstellen: sandboxknop **Kovu aura** (zet de stokken en Kovu aan) opent
   rechts een zwevend paneel uit `KOVU_AURA_SCHUIF` (puls, scherpte, waas, randje, kern, vlammen, krakjes, lijf, tint), met
   Always on om te kijken zonder vijanden, Default, en Copy settings (de JSON, om in `KOVU_AURA_STANDAARD` te zetten); de
