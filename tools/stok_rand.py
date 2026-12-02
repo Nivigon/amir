@@ -20,9 +20,10 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 KLEUR = (30, 20, 20)   # de omlijning van slag/blok/draaislag
-DEKKING = 0.9          # hoogste dekking van de rand
-ZACHT = 1.4            # sigma van de vervaging: hoe breed de rand uitloopt (rond 3 px)
-DREMPEL = (32, 60)     # lokale randhelderheid: daaronder geen rand erbij, daarboven de volle rand
+DEKKING = 1.0          # hoogste dekking van de rand
+VOL = 3.2              # hoe ver de rand op volle dekking blijft voor hij uitloopt
+ZACHT = 1.6            # sigma van de vervaging: hoe breed de rand uitloopt (rond 3 px)
+DREMPEL = (28, 55)     # lokale randhelderheid: daaronder geen rand erbij, daarboven de volle rand
 # de sets met een zwakke rand (gemeten: gemiddelde luma van de buitenste pixelrij boven de 38); slag, blok, draaislag,
 # draaiterug, springen, staan en bukken hebben hem al
 STANDAARD = ['rennen', 'idle', 'idle_draai', 'idle_in', 'laag', 'slag2', 'grondklap', 'sluipen', 'stapslag']
@@ -47,7 +48,7 @@ def rand(im):
     gew = vaag(randzone, 4.0)
     lok = vaag(randzone * luma / 255.0, 4.0) * 255.0 / np.maximum(gew, 1e-4)
     w = np.clip((lok - DREMPEL[0]) / (DREMPEL[1] - DREMPEL[0]), 0, 1) * (gew > 0.01)
-    halo = np.clip(vaag(vast, ZACHT) * 2.2, 0, 1)
+    halo = np.clip(vaag(vast, ZACHT) * VOL, 0, 1)
     o = halo * w * DEKKING * (1 - al)
     if o.max() < 0.02:
         return im, 0
