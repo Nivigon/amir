@@ -1436,5 +1436,17 @@ Daarom een tweede vangnet, `mpcSlagWacht` (in `pvpStap`, alleen Co-op): staat ee
 - gaan alle freezes eraf (`mpcOntdooi`, en de slowmotion van de kop en de dubbele speer), wordt de slag afgebroken en
   gaat zijn invuln terug naar hooguit 0,5.
 
+Later bleek uit dezelfde log dat de speeltijd van de gast gewoon doorliep (`levelTijd` 280 s van 306 s): zijn spel stond
+niet stil. Wat dan past is dat zijn eigen Amir niet meer getekend werd (een fout bij het tekenen vlak voor hem, of een
+beeld zonder bron): `pvpVang` laat dan het vorige beeld staan, dus de anderen zien hem in zijn laatste pose, en hij ziet
+zichzelf niet. Daarom kijkt `mpcSlagWacht` ook naar het beeld: gaat er in het spel `MPC.slagMax` seconden geen beeld met
+bron naar de anderen (`pvp.mijnT`), dan een regel `vast` met `wat: 'beeld'`, met erbij hoe lang geleden Amir getekend
+werd (`getekend`), of dat met bron was (`bron`), het laatste beeld (`beeld`) en de laatste fout van de lus (`fout`,
+`foutN`). Dit meldt alleen, het zet niets los.
+
+Nagebootst zonder resultaat: de knockslang die spuugt terwijl de gast slaat, het gif midden in slag 2 (de terugstoot
+duwt hem zo'n 1000 px weg, ook buiten de rechterrand van Ishmul), vanaf elke plek op Ishmul naar beide kanten, en met
+de uitrusting van de tester (Lion Claw, Slam, Show Stopper).
+
 Komt er een regel `vast` binnen, dan zegt die welke bron het was; dan kan de echte oorzaak eruit. Proef:
 `node tools/mptest.js --slagvast --spelers 2 --stokken gast`.

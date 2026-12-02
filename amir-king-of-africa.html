@@ -82474,7 +82474,10 @@ function pvpBron(img){
 // vlak voor Amirs lijf getekend wordt: wat de ander nodig heeft om hem net zo te tekenen, in sprite-eenheden vanaf zijn voeten
 function pvpVang(img, x, y, w, h, fl, pcx, voet, scale){
   const im = img === rigMkCv && rigMkStand ? 'rig|' + rigMkStand : pvpBron(img);   // de mik-rig: de stand, de ander tekent hem zelf
+  pvp.mijnGezien = performance.now();               // het vangnet (mpcSlagWacht): Amir werd dit beeld getekend
+  pvp.mijnBron = !!im;
   if (!im) return;                                   // een gebakken doek zonder bron: het vorige beeld blijft staan
+  pvp.mijnT = performance.now();
   pvp.mijn = { im, dx: (x - pcx) / scale, dy: (y - voet) / scale, dw: w / scale, dh: h / scale, fl: fl ? 1 : 0, a: +ctx.globalAlpha.toFixed(2) };
 }
 // elk beeld (in de spelstap, met echte tijd): de stand doorsturen, de andere Amir laten bijschuiven, de dood melden
@@ -84909,17 +84912,34 @@ function mpcSlagStand(){
               zwm: r(zwmTraagNu()), fz: r(deurFreeze), kv: r(kooiVries), exe: exeVries ? 1 : 0, bru: bruVries ? 1 : 0, murc: murcVries ? 1 : 0,
               snk: sneakRegie ? 1 : 0, rol: rol ? 1 : 0, iv: r(invuln), hu: r(hurt), dead: dead ? 1 : 0, kn: r(knock), og: onGround ? 1 : 0,
               fade: stadTrapFade ? 1 : 0, vast: amirVast() ? 1 : 0, kop: kopLijst.length, gk: gkFase || '', inv: invUIAan ? 1 : 0,
-              vis: document.visibilityState === 'visible' ? 1 : 0 };
+              vis: document.visibilityState === 'visible' ? 1 : 0,
+              getekend: pvp.mijnGezien ? Math.round(performance.now() - pvp.mijnGezien) : -1,   // ms geleden dat Amir getekend werd
+              verstuurd: pvp.mijnT ? Math.round(performance.now() - pvp.mijnT) : -1,         // ms geleden dat zijn beeld (met bron) naar de anderen ging
+              bron: pvp.mijnBron ? 1 : 0, beeld: pvp.mijn ? pvp.mijn.im : '', fout: lusFoutSl ? lusFoutSl.slice(0, 160) : '', foutN: lusFoutN };
   for (const k in o) if (o[k] === 0 || o[k] === '' || o[k] === false) delete o[k];
   return o;
 }
+let mpcBeeldT = 0;
 function mpcSlagWacht(rdt){
+  const speelt = running && !dead && !paused && !laadWacht && !won;
   const loopt = !dead && (atkFrame >= 0 || swFrame >= 0) && !(paused && pauseEl.classList.contains('on'));
   const sig = loopt ? (atkStok || '') + ':' + atkFrame + ':' + swFrame : '';
   mpcSlagT = sig && sig === mpcSlagSig ? mpcSlagT + rdt : 0;
   mpcSlagSig = sig;
+  // het beeld: Amir wordt niet meer getekend, of alleen zonder bron, terwijl het spel loopt. Dan zien de anderen zijn
+  // laatste beeld staan (pvpVang laat het vorige staan) en ziet hij zichzelf niet. Een keer melden per keer dat het gebeurt
+  const beeldOud = speelt && pvp.mijnT > 0 && performance.now() - pvp.mijnT > MPC.slagMax * 1000;
+  if (!beeldOud) mpcBeeldT = 0;
+  else if (!mpcBeeldT){
+    mpcBeeldT = 1;
+    const st = mpcSlagStand(); st.wat = 'beeld';
+    mpcSlagVast = JSON.stringify(st);
+    console.warn('Co-op: mijn beeld ging ' + MPC.slagMax + ' s niet naar de anderen', st);
+    tlogEffect('beeldVast');
+    if (tlogAan()) try { tlogStuur(Object.assign(tlogInfo(), { soort: 'vast', plek_x: Math.round(world), levens: lives, vast: st }, tlogCoop())); } catch (e) {}
+  }
   if (mpcSlagT <= MPC.slagMax) return;
-  const st = mpcSlagStand();
+  const st = mpcSlagStand(); st.wat = 'slag';
   mpcSlagVast = JSON.stringify(st);
   console.warn('Co-op: de slag stond ' + MPC.slagMax + ' s stil, los gezet', st);
   tlogEffect('slagVast');

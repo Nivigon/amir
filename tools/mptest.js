@@ -529,7 +529,8 @@ async function buitProef(R){
 // Dan de host: zijn speciale treffer verschijnt ook bij de gast.
 // node tools/mptest.js --kovuraak --spelers 2 --stokken host,gast
 // --slagvast: het vangnet voor een vastgelopen slag in Co-op (mpcSlagWacht). De gast staat midden in slag 2 en zijn tijd
-// staat stil (een hitstop die niet afloopt); na MPC.slagMax seconden gaat hij los, met een regel 'vast' en de stand.
+// staat stil (een hitstop die niet afloopt); na MPC.slagMax seconden gaat hij los, met een regel 'vast' en de stand. En
+// tekent de gast zijn Amir niet meer, dan ook een regel 'vast' (wat: beeld).
 // node tools/mptest.js --slagvast --spelers 2 --stokken gast
 async function slagVastProef(R){
   const [H, G] = R;
@@ -545,6 +546,14 @@ async function slagVastProef(R){
   meld(await tot(G.page, () => atkFrame > 2, null, 2000), 'daarna slaat hij gewoon weer');
   await wacht(3500);
   meld(await G.page.evaluate(() => window.__vast.length === 1), 'een gewone slag geeft geen regel vast');
+  // het beeld: de gast tekent zijn Amir niet meer (zoals bij een fout vlak ervoor); de anderen zien zijn laatste beeld staan
+  await G.page.evaluate(() => { window.__vangOud = pvpVang; pvpVang = () => {}; });
+  meld(await tot(G.page, () => window.__vast.length === 2, null, 6000), 'Amir niet meer getekend: een regel vast (beeld)');
+  const vb = await G.page.evaluate(() => window.__vast[1] && window.__vast[1].vast);
+  meld(vb && vb.wat === 'beeld' && vb.verstuurd > 2900, 'met de stand: ' + JSON.stringify(vb));
+  await G.page.evaluate(() => { pvpVang = window.__vangOud; });
+  await wacht(4000);
+  meld(await G.page.evaluate(() => window.__vast.length === 2), 'weer getekend: geen nieuwe regel');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 async function kovuRaakProef(R){
