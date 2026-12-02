@@ -446,7 +446,7 @@ Overdag en 's avonds trekken boven Ishmul witte reigers over (`stadReigers`). Bi
 
 - **Ver** (`stadVleermuizenVer`, in plaats van `stadReigers`): een paar kleintjes boven de verste rij huizen, elk met een
   eigen fladderende baan (twee golven en een snelle schok), op de klok van de lucht zoals de reigers. Maat en dichtheid in `VLM.ver`.
-- **Dicht** (`vlmDichtTeken`, in `loop` na `tekenVogels`): om de 6 tot 15 s schiet er een vlak boven Amir over de straat
+- **Dicht** (`vlmDichtTeken`, in `loop` na `tekenVogels`): om de 18 tot 35 s schiet er een vlak boven Amir over de straat
   (1,2 tot 1,85 Amir hoog, een spanwijdte van 0,26 Amir), grillig: om de 0,16 tot 0,38 s een nieuw doel op en neer, en hij
   helt mee. Uit een knikkerzak (2 op 6, `vlmKnikker`) vliegt hij niet door maar draait hij voorbij het midden om
   (`draai`, op het lusbeeld waar de clip op aansluit) en vliegt hij van je weg de lucht in, kleiner wordend (`weg`: remt,
