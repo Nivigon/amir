@@ -493,6 +493,12 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   kruisboogbandiet, zweepman en Reinier (v1 en v2); niet de bazen en niet het goudaapje (dat loopt op `bavKlok`). Hun
   projectielen ook, als de schutter zelf in de cirkel staat: het gif (`venom`), de bout (`krbPijlen`) en de dolk (`banDolken`)
   onthouden van wie ze zijn (`van`) en vliegen met `kovuTraagK(van)`. Een schutter buiten de cirkel schiet gewoon.
+- De vertraagde vijanden krijgen een groene rand om hun silhouet (02-12-2026), zodat je ziet wie er in de cirkel staat:
+  `kovuVijandGloed` (vanuit `kovuStap`) zet per vijand `s.kovuG`, op met `KOVU.op`, weg met drie keer `KOVU.af`. De rand is die
+  van de Pathfinder-prooi (`prooiRandBak` met `groen`, de `ctx.drawImage`-wrapper met `prooiGloedS`), dus gebakken en niet elk
+  beeld opnieuw; een prooi houdt zijn rode rand. In de tekenlussen van slang, schorpioen, fosforslang, hyena, bandiet,
+  schildbandiet, kooiman, kruisboogbandiet, zweepman en Reinier. In Co-op ziet ieder alleen de rand van zijn eigen Kovu, want
+  de vertraging zelf rekent de host nog alleen met zijn eigen Kovu.
 - Hij krijgt `KOVU.taai` (80%) van de schade (`hurtPlayer`).
 - 1 op 4 treffers (knikkerzak `kovuZak`, `KOVU.zak`) is een speciale treffer: `KOVU.extra` (1,5) keer de stokschade, een
   groene flits op de vijand (`kovuTeken`, `kovuFlitsen`) en `sounds/bijl_raak.mp3`. Sinds 01-12-2026 op elke vijand: de bandiet

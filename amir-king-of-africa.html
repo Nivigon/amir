@@ -24678,7 +24678,7 @@ function kovuTel(){
   return n;
 }
 function kovuStap(dt){
-  if (!kovuAan()){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); return; }
+  if (!kovuAan()){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); kovuVijandGloed(dt); return; }
   kovuLaad(); stokSkinLaad(kovuSkin()); if (kovuNaast() === 'ardhi') ardhiLaad();   // de druppel van Ardhi's Grip
   if (!kovuUitlegGezien && running && !paused && !laadWacht && !dead) kovuUitleg();   // de eerste keer in je hand: het venster
   kovuN = kovuTel();
@@ -24689,6 +24689,17 @@ function kovuStap(dt){
   kovuGloedK = kovuWakker ? Math.min(1, kovuGloedK + dt * KOVU.op) : Math.max(0, kovuGloedK - dt * KOVU.af);
   if (kovuOntwaakT > 0) kovuOntwaakT -= dt;
   for (let i = kovuFlitsen.length - 1; i >= 0; i--) if ((kovuFlitsen[i].t += dt) > KOVU.flitsDuur) kovuFlitsen.splice(i, 1);
+  kovuVijandGloed(dt);
+}
+// de groene rand om elke vijand die Kovu vertraagt (kovuTraagK), zodat iedereen ziet wie er in de cirkel staat; s.kovuG gaat
+// van 0 naar 1 en ebt weer weg, en de rand gaat met de gebakken rand van de prooi (prooiRandBak, in groen) onder zijn plaatje
+function kovuVijandGloed(dt){
+  for (const L of [snakes, scorps, hyenas, bandieten, schildmannen, kooimannen, kruisbogen, fosforSlangen, zweepmannen, reinieren])
+    for (const s of L){
+      const doel = kovuLevend(s) && kovuTraagK(s) < 1 ? 1 : 0;
+      if (!s.kovuG && !doel) continue;
+      s.kovuG = doel ? Math.min(1, (s.kovuG || 0) + dt * KOVU.op) : Math.max(0, (s.kovuG || 0) - dt * KOVU.af * 3);
+    }
 }
 // de vertraging van een vijand in zijn buurt: zijn dt maal dit (updateBandieten, updateSchildmannen)
 function kovuTraagK(s){
@@ -29102,11 +29113,12 @@ let prooiGloedS = null;
 const prooiDrawImage = ctx.drawImage.bind(ctx);
 const PROOI_RAND = { max: 160, stap: 6 };         // max: zoveel gebakken randen, daarna begint de voorraad opnieuw; stap: de maat in stappen van zoveel px
 let prooiRanden = new Map(), prooiRandId = new WeakMap(), prooiRandTel = 0;
-// de rode rand (zonder het plaatje zelf) van img (uitsnede sx, sy, sw, sh) op bw x bh schermpixels, met de vlaag fl
-function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl){
+// de rode rand (zonder het plaatje zelf) van img (uitsnede sx, sy, sw, sh) op bw x bh schermpixels, met de vlaag fl;
+// groen: de groene rand van Kovu (kovuVijandGloed) in plaats van de rode
+function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen){
   let id = prooiRandId.get(img);
   if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
-  const sleutel = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + bw + '|' + bh + '|' + fl;
+  const sleutel = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + bw + '|' + bh + '|' + fl + (groen ? '|g' : '');
   let r = prooiRanden.get(sleutel);
   if (r) return r;
   if (prooiRanden.size >= PROOI_RAND.max) prooiRanden = new Map();
@@ -29114,7 +29126,8 @@ function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl){
   const c = document.createElement('canvas');
   c.width = bw + pad * 2; c.height = bh + pad * 2;
   const g = c.getContext('2d');
-  g.filter = 'drop-shadow(0 0 2px rgba(255,40,28,1)) drop-shadow(0 0 ' + (7 * fl).toFixed(1) + 'px rgba(255,50,30,0.7))';
+  g.filter = groen ? 'drop-shadow(0 0 2px rgba(110,255,120,1)) drop-shadow(0 0 ' + (7 * fl).toFixed(1) + 'px rgba(40,220,70,0.75))'
+                   : 'drop-shadow(0 0 2px rgba(255,40,28,1)) drop-shadow(0 0 ' + (7 * fl).toFixed(1) + 'px rgba(255,50,30,0.7))';
   g.drawImage(img, sx, sy, sw, sh, pad, pad, bw, bh);
   g.filter = 'none';
   g.globalCompositeOperation = 'destination-out';   // het plaatje zelf eruit: alleen de rand blijft, die gaat eronder
@@ -29125,7 +29138,8 @@ function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl){
 }
 ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   const s = prooiGloedS;
-  if (!s || !s.prooi || s.prooi.t <= 0 || ctx.globalAlpha < 0.85) return prooiDrawImage.apply(null, arguments);   // doorzichtig: zijn schaduw op de grond, geen rand
+  const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02);   // de prooi gaat voor op Kovu
+  if (!(rood || groen) || ctx.globalAlpha < 0.85) return prooiDrawImage.apply(null, arguments);   // doorzichtig: zijn schaduw op de grond, geen rand
   // de uitsnede en de plek op het doek, voor alle drie de vormen van drawImage
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
   let sx = 0, sy = 0, sw = iw, sh = ih, dx, dy, dw, dh;
@@ -29136,9 +29150,9 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   const q = PROOI_RAND.stap, bw = Math.ceil(Math.abs(dw) * sk / q) * q, bh = Math.ceil(Math.abs(dh) * (Math.hypot(m.c, m.d) || 1) / q) * q;   // in stappen, zodat een zoom niet elk beeld een nieuwe bakt
   if (!(bw > 0 && bh > 0) || bw > 2048 || bh > 2048 || !(iw > 0)) return prooiDrawImage.apply(null, arguments);
   const p = s.prooi, nu = performance.now() / 1000;
-  const knip = p.t < PROOI.knipper ? (Math.sin(nu * 22) > 0 ? 1 : 0.3) : 1, fl = p.flits > 0 ? 1.5 : 1;
-  const op = Math.min(1, p.leeft / PROOI.in) * knip, puls = 0.8 + 0.2 * Math.sin(nu * 5 + s.x * 0.01);
-  const r = prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl);
+  const knip = rood && p.t < PROOI.knipper ? (Math.sin(nu * 22) > 0 ? 1 : 0.3) : 1, fl = rood && p.flits > 0 ? 1.5 : 1;
+  const op = (rood ? Math.min(1, p.leeft / PROOI.in) : s.kovuG) * knip, puls = 0.8 + 0.2 * Math.sin(nu * (rood ? 5 : 4.2) + s.x * 0.01);
+  const r = prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen);
   const a0 = ctx.globalAlpha, pw = r.pad * Math.abs(dw) / bw, ph = r.pad * Math.abs(dh) / bh;
   ctx.globalAlpha = a0 * Math.min(1, op * (0.85 + 0.15 * puls));
   // een negatieve breedte of hoogte spiegelt; de rand gaat dan mee
@@ -63231,6 +63245,7 @@ function drawFosforSlangen(o){
   const sw = SNK_W * sS, sh = SNK_H * sS;
   let zwaaiDoel = null;                            // een lage zwaai raakt alleen de dichtstbijzijnde
   for (const s of fosforSlangen){
+    prooiGloedS = s.kovuG ? s : null;               // Kovu (kovuVijandGloed)
     if (achterMasker(s.x, s.base)) continue;        // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
     const schud = s.schud > 0 ? (Math.random() - 0.5) * 6 * s.schud * scale : 0;
     const sx = cx + (s.x - world) - sw / 2 + schud;
@@ -63305,6 +63320,7 @@ function drawFosforSlangen(o){
     if (s.sweptId !== sweepId && fosforZwaai !== sweepId && hitBy(zwaaiVak(swbox, 'fosfor'), sbox)
         && (!zwaaiDoel || Math.abs(s.x - world) < Math.abs(zwaaiDoel.x - world))) zwaaiDoel = s;
   }
+  prooiGloedS = null;
   if (zwaaiDoel){ zwaaiDoel.sweptId = sweepId; fosforZwaai = sweepId; fosforRaak(zwaaiDoel, zwaaiDoel.x); }
 }
 
@@ -66850,6 +66866,7 @@ function loop(now){
 
     kopWereldTeken(cx, groundY, scale);              // de kleine versie van de slangenkop (KOP): voor op de grond
     for (const s of snakes){
+      prooiGloedS = s.kovuG ? s : null;             // Kovu: een groene rand om wie hij vertraagt (kovuVijandGloed)
       if (achterMasker(s.x, s.base)) continue;      // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
       const sx = cx + (s.x - world) - sw / 2;
       const sBase = (s.base || 0) * scale;
@@ -67012,9 +67029,11 @@ function loop(now){
       }
       ctx.restore();
     }
+    prooiGloedS = null;
     // ---- de schorpioenen ---------------------------------------------
     const kScale = scpScale();
     for (const s of scorps){
+      prooiGloedS = s.kovuG ? s : null;             // Kovu (kovuVijandGloed)
       if (achterMasker(s.x, s.base)) continue;      // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
       const set = scpSet(s);
       const kw = set.w * kScale, kh = set.h * kScale;
@@ -67138,6 +67157,7 @@ function loop(now){
         }
       }
     }
+    prooiGloedS = null;
 
     // ---- de panters ----------------------------------------------------
     {
@@ -67257,7 +67277,7 @@ function loop(now){
       const hS = hyScale();
       const hw = HY.w * hS, hh = HY.h * hS;
       for (const s of hyenas){
-        prooiGloedS = s.prooi ? s : null;            // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed)
+        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         if (s.wacht > 0) continue;                  // staat nog achter de rand te wachten
         const bodyX = cx + (s.x - world);
@@ -67344,7 +67364,7 @@ function loop(now){
     {
       const kS = kooiScale();
       for (const s of kooimannen){
-        prooiGloedS = s.prooi ? s : null;            // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed)
+        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         const g = kooiGeo(s.state);                     // de worstel heeft een eigen, breder canvas en grondlijn
         const kw = g.w * kS, kh = g.h * kS;
@@ -67463,7 +67483,7 @@ function loop(now){
     {
       const boutLen = KRB_PIJL.len * CHAR_H * scale;
       for (const s of kruisbogen){
-        prooiGloedS = s.prooi ? s : null;            // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed)
+        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const k = krbDrawScale();
         const kw = KRB.w * k, kh = KRB.h * k, grondY = KRB.ground * k;
@@ -67567,7 +67587,7 @@ function loop(now){
     {
       const bS = banScale();
       for (const s of bandieten){
-        prooiGloedS = s.prooi ? s : null;            // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed)
+        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         const bodyX = cx + (s.x - world);
         if (bodyX < -BAN.w * bS - W || bodyX > W / viewZoom() + W + BAN.w * bS) continue;
@@ -67712,7 +67732,7 @@ function loop(now){
     {
       const gs = (CHAR_H * scale * SCHB.hShare) / SCHB.fig;
       for (const s of schildmannen){
-        prooiGloedS = s.prooi ? s : null;            // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed)
+        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const bodyX = cx + (s.x - world);
         if (bodyX < -SCHB.w * gs - W || bodyX > W / viewZoom() + W + SCHB.w * gs) continue;
@@ -67781,7 +67801,7 @@ function loop(now){
     {
       const gs = zwmScale();
       for (const s of zweepmannen){
-        prooiGloedS = s.prooi ? s : null;            // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed)
+        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const bodyX = cx + (s.x - world);
         if (bodyX < -900 * gs - W || bodyX > W / viewZoom() + W + 900 * gs) continue;
@@ -67837,7 +67857,9 @@ function loop(now){
         const lh = v2 ? REI2.lijfHalf * scale : REI.lijfHalf * P;
         ctx.save(); ctx.globalAlpha = 0.26 * alpha; ctx.fillStyle = '#1d140f'; ctx.beginPath();
         ctx.ellipse(lx, voeten, lh * 1.6, lh * 0.25, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        prooiGloedS = s.kovuG ? s : null;           // Kovu: een groene rand om zijn lijf (kovuVijandGloed)
         if (v2) reiTeken2(s, bodyX, voeten, alpha, pcx, groundY, scale); else reiTeken(s, bodyX, voeten, g, alpha);
+        prooiGloedS = null;
         reiHoopTeken(s, cx, groundY, g, 1);
         reiFxTeken(s, cx, groundY, alpha);
         bruStofTeken(s, voeten, g, cx);
