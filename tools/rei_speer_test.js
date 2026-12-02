@@ -95,6 +95,31 @@ const srv = http.createServer((q, r) => {
   r = await stand();
   check('dood: de speer valt eruit', r.st === 'dood' && !r.speerIn && r.los === los1 + 1, r);
 
+  // 6. de soort blijft van wie hij is: een Ardhi's Reach in zijn rug, een gewone speer op je rug. Zonder speerEldersTel
+  // maakte ardhiStap van die gewone speer een tweede Ardhi (de Ardhi in Reinier telde niet mee), en zo had je er na het
+  // trekken twee en je Shield Piercer niet meer
+  const oudA = await page.evaluate(() => { reinieren.length = 0; const s = makeReinier(world - 400, 1); reinieren.push(s);
+    window.__a = ardhiAantal; window.__s = spAantal; window.ardhiAantal = () => 1; window.spAantal = () => 1; return true; });
+  await raak(500, true);
+  await page.evaluate(() => { const s = reinieren[0]; s.speerIn.blauw = 'ardhi'; s.raz = 0; s.moe = 5;
+    spearFound = true; spear = true; speerBlauw = 'piercer'; rugSperen.length = 0; RUG_MAX = 2; rugSperen.push({ blauw: false }); });
+  await page.waitForTimeout(400);
+  const soort = () => page.evaluate(() => ({ hand: spearFound ? speerBlauw : null, rug: rugSperen.map(r => r.blauw), lijf: reinieren[0].speerIn && reinieren[0].speerIn.blauw }));
+  r = await soort();
+  check('soort: de Ardhi in zijn rug telt mee, de gewone speer blijft gewoon', r.lijf === 'ardhi' && r.hand === 'piercer' && r.rug.length === 1 && r.rug[0] === false, r);
+  await page.evaluate(() => { const s = reinieren[0]; s.st = 'klaar'; s.t = 0; s.gok = null; world = reiMidX(s) - s.face * 60 * reiP(); });
+  await page.keyboard.down('e'); await page.waitForTimeout(700); await page.keyboard.up('e');
+  await page.waitForTimeout(200);
+  r = await soort();
+  const alle = [r.hand, ...r.rug];
+  check('soort: eruit getrokken, een Ardhi, een Piercer en een gewone', !r.lijf && alle.filter(b => b === 'ardhi').length === 1 && alle.filter(b => b === 'piercer').length === 1 && alle.filter(b => !b).length === 1, r);
+  // en weggeslagen door zijn draaizwaai (ontwVlucht): ook in de lucht blijft hij een Piercer
+  await page.evaluate(() => { rugSperen.length = 0; rugSperen.push({ blauw: false }); spearFound = true; spear = true; speerBlauw = 'piercer'; wapenKwijt(true); });
+  await page.waitForTimeout(150);
+  r = await soort();
+  check('soort: weggeslagen, de gewone speer op je rug blijft gewoon', !r.rug.includes('piercer') && r.hand !== 'piercer', r);
+  await page.evaluate(() => { window.ardhiAantal = window.__a; window.spAantal = window.__s; });
+
   if (shots){
     // de speer in elk frame van elke set: reiFrame vast op een frame, voor en in de rug
     const sets = ['idle', 'loop', 'run', 'stop', 'hit', 'uit', 'feint', 'draai', 'ruk'];

@@ -228,6 +228,11 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
      `reiSpeerTrek`, `reiTrekKan`): hij staat stil en de speer schuift eruit, na `trek` 0,5 s is hij los: `trekSchade` 2,
      een flinke spat met de crit-flits, nog `traagNa` 4 s trager, hij wankelt met een traag antwoord, en de speer is weer van
      Amir (hand leeg: in je hand; anders op je rug; rug vol: los naast hem). E te vroeg los of weglopen: hij zit er nog in.
+   - De soort blijft van jou (02-12-2026): een speer in zijn lijf, een speer die zijn draaizwaai uit je hand slaat
+     (`ontwVlucht`) en een speer die op weg terug is (`javLost`) tellen mee in `pfTel`, `spTel` en `ardhiTel`
+     (`speerEldersTel`). Zonder dat gaf `ardhiStap` (en die van de Piercer en Pathfinder) de soort aan een gewone speer
+     die je intussen pakte, en had je na het trekken twee Ardhi's Reach. In Co-op onthoudt de gast de soort van zijn
+     speer in Reinier (`reiMijn` is een Map, `blauw` in `reiVast`).
    - Getest met `node tools/rei_speer_test.js [map]` (alle gevallen hierboven, en met een map een afdruk van de speer in elk
      zesde frame van elke set, voor en in de rug). Wacht op art en audio: de ruk van voren en de echte stem.
 4. **De schrik.** Zit zijn bijl vast, dan laten de lage zwaai en de lage stokklap hem terugdeinzen: zo'n 1 s pakt hij zijn
