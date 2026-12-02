@@ -28982,6 +28982,21 @@ function pfAantal(){
   return n === true ? 1 : (n || 0);
 }
 function pfNu(){ return pfAantal() > 0; }
+// je speren die even niet in je hand, op je rug, in de lucht of op de grond liggen, maar nog wel van jou zijn: in het lijf
+// van Reinier (REI.speer), weggeslagen door zijn draaizwaai (ontwVlucht) en kwijt op weg terug (javLost). pfTel, spTel en
+// ardhiTel tellen ze mee; zonder dat gaf pfStap/spStap/ardhiStap de soort aan een andere speer (twee Ardhi's Reach en
+// geen Shield Piercer meer, nadat de piercer in Reinier zat)
+function speerEldersTel(is){
+  let n = 0;
+  if (typeof reinieren !== 'undefined') for (const s of reinieren){
+    const sp = s.speerIn;
+    if (sp && !sp.van && !mpcGast() && is(sp.blauw)) n++;   // solo of de host: zijn eigen speer
+  }
+  if (typeof reiMijn !== 'undefined') for (const v of reiMijn.values()) if (is(v.blauw)) n++;   // Co-op gast: mijn speer in Reinier
+  for (const v of ontwVlucht) if (v.soort === 'speer' && is(v.blauw)) n++;
+  if (javLost > 0 && javLostBlauw !== 'kapot' && is(javLostBlauw)) n++;
+  return n;
+}
 // hoeveel Pathfinder-speren er nu zijn: in je hand, op je rug, in de lucht en als losse speer op de grond
 function pfTel(){
   const is = b => b === 'pathfinder';
@@ -28990,7 +29005,7 @@ function pfTel(){
   if (jav && is(jav.blauw)) n++;
   if (jav2 && is(jav2.blauw)) n++;
   for (const l of losseSperen) if (l.soort === 'eigen' && is(l.blauw)) n++;
-  return n;
+  return n + speerEldersTel(is);
 }
 // de speer, liggend getekend met de punt op (0, 0) en de schacht naar -x, zoals overal met javImg: k de schaal van
 // JAV.w naar het scherm; wind 0 tot 1 (hoe hard het vaantje waait) of 'plat' (de speer ligt), windX waar het heen waait
@@ -29117,7 +29132,7 @@ function spTel(){
   if (jav && is(jav.blauw)) n++;
   if (jav2 && is(jav2.blauw)) n++;
   for (const l of losseSperen) if (l.soort === 'eigen' && is(l.blauw)) n++;
-  return n;
+  return n + speerEldersTel(is);
 }
 function spStap(){
   const n = spAantal();
@@ -29401,7 +29416,7 @@ function ardhiTel(){
   if (jav && is(jav.blauw)) n++;
   if (jav2 && is(jav2.blauw)) n++;
   for (const l of losseSperen) if (l.soort === 'eigen' && is(l.blauw)) n++;
-  return n;
+  return n + speerEldersTel(is);
 }
 // Ardhi's Bloom op de speer: de aderen (ARDHI.bloom.aderen) op doek g, langs de schacht van x0 (achter) L lang naar de
 // punt, h dik (de hoogte van het plaatje); vlucht: een dun golvend spoor achter de speer. javTeken (liggend, rug, worp) en
@@ -58827,7 +58842,7 @@ function reiAgStreepTeken(p, sx, y, scale){
 function reiSpeerVast(s, achter, van, blauw){
   s.traag = REI.speer.traagNa;                      // een tweede speer zet de klok terug
   if (s.speerIn) return false;                      // er zit er al een in: de nieuwe valt gewoon
-  if (van != null){ s.speerIn = { achter, blauw: blauw || false, t: 0, zelf: REI.speer.zelf, van }; pvpZendAan(van, { t: 'reiVast', id: s.mpId }); }
+  if (van != null){ s.speerIn = { achter, blauw: blauw || false, t: 0, zelf: REI.speer.zelf, van }; pvpZendAan(van, { t: 'reiVast', id: s.mpId, blauw: blauw || false }); }
   else {
     s.speerIn = { achter, blauw: jav.blauw, t: 0, zelf: REI.speer.zelf, van: 0 };
     jav = null; javLost = 0; javOver = null; spearX = null; spearH = null;   // de speer zit nu in hem (een tweede, jav2, wordt vanzelf de speer)
@@ -58864,7 +58879,7 @@ function reiSpeerKrijg(blauw, mid, face, base){
 function reiTrekKan(s){
   const sp = s.speerIn;
   if (!sp || !sp.achter || s.raz > 0 || s.v2 || dead || s.st === 'dood' || s.st === 'weg') return false;
-  if (mpCoopAan() && (mpcGast() ? !reiMijn.has(s.mpId) : sp.van)) return false;   // Co-op: alleen wie hem gooide trekt hem eruit
+  if (mpCoopAan() && (mpcGast() ? !(reiMijn.has(s.mpId) && !reiMijn.get(s.mpId).trok) : sp.van)) return false;   // Co-op: alleen wie hem gooide trekt hem eruit
   if (s.st === 'aanval' && !reiOpen(s) && !(s.trek > 0)) return false;
   if ((playerX() > s.x ? 1 : -1) === s.face) return false;           // je staat voor hem
   return Math.abs(playerX() - reiMidX(s)) < REI.speer.trekAf * reiP() && Math.abs(reiAmirHoog(s)) < CHAR_H * nowScale() * 0.3;
@@ -58877,7 +58892,7 @@ function reiSpeerTrek(){                              // E ingedrukt
 }
 function reiSpeerTrekLos(){ for (const s of reinieren) s.trek = 0; reiTrekGast = null; }   // E losgelaten
 // Co-op: de speer van een gast in Reinier (de mpId's, van reiVast tot reiUit), en zijn E die hij zelf telt
-const reiMijn = new Set();
+const reiMijn = new Map();                          // mpId -> {blauw, trok}: trok als de E klaar is en reiUit nog onderweg
 let reiTrekGast = null;
 // Co-op: het trekken loopt hier, buiten de update van de host (die rekent met de stand van het doel, niet van wie trekt).
 // De host trekt zijn eigen speer zoals solo; de gast telt zijn E en meldt reiTrek als het klaar is
@@ -58888,7 +58903,7 @@ function reiTrekCoopStap(dt){
     const s = reinieren.find(o => o.mpId === g.id);
     if (!s || !reiTrekKan(s)){ reiTrekGast = null; if (s) s.trek = 0; return; }
     g.t += dt; s.trek = g.t;                        // voor het balkje (reiSpeerHud)
-    if (g.t >= REI.speer.trek){ pvpZendAan(0, { t: 'reiTrek', id: g.id }); reiMijn.delete(g.id); reiTrekGast = null; s.trek = 0; }
+    if (g.t >= REI.speer.trek){ pvpZendAan(0, { t: 'reiTrek', id: g.id }); const mi = reiMijn.get(g.id); if (mi) mi.trok = true; reiTrekGast = null; s.trek = 0; }
     return;
   }
   for (const s of reinieren){
@@ -84246,7 +84261,7 @@ function mpCoopOntvang(m){
   if (m.t === 'hb') return true;
   if (m.t === 'mh'){ if (pvp.host) mpcTrefferVanGast(m); return true; }
   // de speer in Reinier (reiSpeerVast, reiSpeerUit): bij de gast zit zijn speer erin of komt hij terug; de host trekt hem eruit voor de gast
-  if (m.t === 'reiVast'){ if (!pvp.host){ jav = null; javLost = 0; javOver = null; spearX = null; spearH = null; reiMijn.add(m.id); } return true; }
+  if (m.t === 'reiVast'){ if (!pvp.host){ jav = null; javLost = 0; javOver = null; spearX = null; spearH = null; reiMijn.set(m.id, { blauw: m.blauw || false, trok: false }); } return true; }
   if (m.t === 'reiUit'){ if (!pvp.host){ reiMijn.delete(m.id); if (m.hoe === 'amir') reiSpeerKrijg(m.blauw, m.x, m.f, m.h); else eigenSpeerLos(m.x, m.f, m.blauw, m.h); } return true; }
   if (m.t === 'reiAg'){ if (!pvp.host){ reiZeg('grom'); reiAgStreep[m.p] = performance.now() / 1000 + REI.aggro.streep; } return true; }   // Reinier wisselt van doel (REI.aggro)
   if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o, m.p); } return true; }
