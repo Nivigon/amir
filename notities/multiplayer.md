@@ -756,6 +756,66 @@ krijgen; elke Start loot opnieuw, een herstart met Shift+O speelt dezelfde map. 
 **Testen:** `node tools/mptest.js --kaart ishmul --proef` loopt de hele proef op Ishmul. De controle op de fakkels verwachtte
 8 bij nacht, maar sinds de fakkels in de rots zijn het er 10 (op main gaf hij al FOUT); nu telt elk aantal boven 0.
 
+## The Raid (gebouwd, 2-12-2026)
+
+`MP_RAID_LEVEL`, `MPC_KAARTEN.raid`, `raidSpawnPlek`, `raidPoortRaak`, `raidPoortStap`, `raidPoortDoel`, `raidKeiRol`,
+`raidTentOpen`, `raidKooiOpen`, `raidRonde`, `raidNetUit`; in de lobby `MP_KAARTEN.coop` (id `raid`, "The Raid")
+
+De derde map van Co-op Survival, op de savanne bij avond, met de opbouw van Test 105 (de bouwstukken staan in `RAID`, zie
+`design/savanne/wal/README.md`, `spawnrots/README.md` en `tent/README.md`). Van rechts naar links: het bandietenkamp (twee
+tenten, drie kooien met een bandiet, een hyena en een slang, het kistje), de vlakte waar het team begint (`starts` -2800,
+-2950, -3100), de spawnrots met de kei voor de linkeropening, de dorpsmuur met de poort en de kar ervoor, het dorp met de
+put en drie hutten, de tempel, en een huis aan het einde. Ook in Survival (Co-op solo) en in Random map.
+
+**Waar de vijanden vandaan komen** (`MPC_KAARTEN.raid.spawn`, `raidSpawnPlek`, vanuit `mpcSpawn`; de deuren van Ishmul
+zijn er niet, `deuren: []`). Een ronde is nog steeds de vaste pot uit `mpcRonde`; de plek zegt alleen waar iemand binnenkomt.
+
+- **Mensen** uit een van de twee tenten (de flap slaat open, `raidTentOpen`, een overvloeier van `tent_dicht` naar
+  `tent_open`, en valt na `RAID.tent.open` weer dicht), uit de rechteropening van de rots (op de grond) of boven uit de
+  opening op het plateau (de soorten van `STAD_DEUR.bovenSoorten`, hooguit `MPC.boven` tegelijk boven). Een kruisboog gaat
+  altijd boven als dat kan.
+- **Dieren** uit de rechteropening (een grot) of uit een kooi met dat dier (`open: 'mpc'` op de kooi, `raidKooiOpen`: het
+  deurtje, het beest stapt eruit en bij de host maakt `dkLos` er een vijand van Co-op van, `raidKooiLos`; in Co-op geen
+  freeze). Een bandiet kan ook uit de kooi met de bandiet komen. Een lege kooi is aan het begin van de volgende ronde weer vol
+  (`raidKooienVol`, `rvol`).
+- **De kei** rolt in ronde 4 weg (`RAID.kei.ronde`, `raidKeiRol`: hij rolt opzij langs de rots, draait, komt omhoog uit de
+  grond, het gerommel van de rotswand, en het gruis blijft liggen). Vanaf dan komen mensen en dieren ook uit de linkeropening,
+  in de rug van wie bij de muur staat.
+- Welke plek het wordt komt uit een knikkerzak (regel 16, `raidKnikker`): per keuze aan plekken twee knikkers per plek
+  (een verrassing van de wereld), zonder terugleggen.
+
+**De poort** (`RAID.poort`): zeven levens met een balk boven de boog (`raidPoortBalk`, in de stijl van `vijandHpBalk`). De plaat
+volgt de levens (`raidPoortStand`): 7 heel, 6 en 5 `wal_schade1`, 4 en 3 `wal_schade2`, 2 en 1 `wal_schade3`, 0 `wal_kapot`.
+Een mens (bandiet, chaser, schildman, zweepman, Reinier) buiten de muur kiest de poort als doel als er geen levende speler
+buiten staat (`raidPoortDoel` in `mpcDoel`, het doel `'P'`: de AI denkt met de stand van de poort, `raidPoortStandIn`); staat
+er wel iemand buiten, dan gaat hij op die af. Dieren slaan niet op de poort. Wie voor de poort staat slaat er een leven af,
+per mens een keer per `RAID.poort.per` s en de poort hooguit een keer per `RAID.poort.rust` s (`raidPoortStap`, bij de host
+in `mpcHostStap`): de slag van een bandiet raakt pas in het tekenblok tegen Amir, dus telt hier het staan voor de poort. Een
+klap in de update (Reinier) gaat via `hurtPlayer` ook naar de poort. Kapot is kapot, de rest van het potje: het blok van de
+wal wordt een zwevende laag boven de gang (`raidLeg`), achter de personages tekent `wal_gang.png` en ervoor de voorkant van
+de wal (`raidVoorkant`), die met `wal_gang_venster.png` vervaagt als er iemand in de gang staat (een speler of een vijand).
+De host stuurt een klap met `rpoort` en de stand ook in elke `cs` (`raidNetUit`: levens en de kei), zodat een gast die iets
+miste bijkomt.
+
+**De versie**: alleen de avond, met het uitzicht van de savanne (`versies: ['avond']`, `lagen: { avond: 'avond' }`: de lagen
+van `MPC_VERSIE` zijn die van de stad). De fakkels zijn die van het level (`fakkelsLevel`): tegen de achtermuur naast de wal
+en tegen de hutmuren, in elke versie. Op de wal zelf hing er een in de gang als de poort kapot is; die staat nu op de achtermuur.
+Nacht met fakkels is niet geprobeerd: er is geen savannenacht in `MPC_VERSIE`.
+
+**De winkel** is de winkelkamer van Co-op, ver van de map (`lv.binnen` uit `MP_COOP_LEVEL`, met de achterkamer van het
+geheim zoals bij Ishmul): op tijd voor de winkel gaat het team er met een fade heen, zoals op de andere maps. Een eigen
+ingang (een hut met een deur naar een binnenkamer) is een voorstel voor later.
+
+**Revive en tonnen:** `midden` -5000 (tussen de rots en de muur), tonplekken op de vlakte en in het dorp.
+
+**Testen:** `node tools/mptest.js --proef --kaart raid` (de proef van Co-op; de versiecontrole laat op deze map fakkels bij
+avond toe) en `node tools/raid_test.js [map]`: Co-op solo op The Raid, de poort in elke stand, de gang, de kei, een vijand uit
+een tent, uit de rots (rechts, boven, links) en uit een kooi, en bandieten die op de poort slaan als Amir op de muur staat,
+met schermafdrukken. Sandbox, onder Savannedorp: **Gate hit**, **Gate broken**, **Gate whole**, **Boulder roll** (nog een klik
+legt hem terug) en **Tent flap**.
+
+**Later** (niet gebouwd, op verzoek): de bouwer en zijn tenten, de chaser die de muur op springt, de slang uit een kruik.
+
 ## De Co-op episode (gebouwd, 18-11-2026)
 
 `COOPEP_1`, `COOPEP_2`, `COOPEP_3`, `COOPEP_LEVELS`, `MPC_EP`, `MPC_EP_SOORT`, `mpEpNieuw`, `mpEpHostStap`, `mpEpAllenBijEind`,

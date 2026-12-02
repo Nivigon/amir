@@ -1,0 +1,108 @@
+// The Raid in Co-op solo: de poort in elke stand, de kei die wegrolt, een vijand uit een tent, uit de rots en uit een
+// kooi, en bandieten die op de poort slaan als niemand buiten de muur staat. Maakt schermafdrukken en meldt OK of FOUT.
+// node tools/raid_test.js [uitmap]          (standaard /tmp/raid)
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..'), UIT = process.argv[2] || '/tmp/raid';
+fs.mkdirSync(UIT, { recursive: true });
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.webp': 'image/webp',
+               '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.css': 'text/css' };
+let fouten = 0;
+const meld = (ok, t) => { if (!ok) fouten++; console.log((ok ? 'OK   ' : 'FOUT ') + t); };
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
+}).listen(0, async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  const fout = [];
+  p.on('pageerror', e => { fout.push(e.message); console.log('fout:', e.message); });
+  p.on('response', r => { if (r.status() === 404) console.log('404:', r.url()); });
+  const foto = n => p.screenshot({ path: UIT + '/' + n + '.png' });
+  const wacht = ms => p.waitForTimeout(ms);
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await p.waitForFunction(() => typeof mpSoloOpen === 'function'); await wacht(1500);
+  await p.evaluate(() => mpSoloOpen()); await wacht(800);
+  await p.evaluate(() => { pvp.inst.kaart = 'raid'; mpStart(); });
+  await p.waitForFunction(() => pvp && pvp.coop && running && !laadWacht, null, { timeout: 120000 });
+  // de rondes stil: wij zetten de vijanden zelf neer
+  await p.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; godMode = true; const h = document.getElementById('hint'); if (h) h.style.display = 'none'; });
+  await wacht(1500);
+  meld(await p.evaluate(() => level.name === 'Co-op: The Raid' && mpcVersieNu === 'avond' && level.lagen === 'avond'), 'The Raid, bij avond');
+  meld(await p.evaluate(() => level.fakkels.length === 4), 'de fakkels van het level staan tegen de muren');
+  const wal = await p.evaluate(() => { const q = raidWal(); return { x: q.x, px: raidWx(q, RAID.stuk.wal, RAID.stuk.wal.poort.x, nowScale()) }; });
+  // de poort in elke stand, van buiten
+  for (const n of [7, 6, 4, 2, 0]){
+    await p.evaluate(([n, x]) => { raidPoortZet(n); world = x + 330; ph = 0; facing = -1; }, [n, wal.px]);
+    await wacht(700); await foto('poort_' + n);
+  }
+  meld(await p.evaluate(() => level.zwevers.some(z => z.rd && z.onder > 300) && !level.terraces.some(t => t.rd && t.h > 400)), 'kapot: de wal is een zwevende laag boven de gang');
+  await p.evaluate(x => { world = x - 250; ph = 0; facing = -1; }, wal.px);
+  await wacht(900); await foto('poort_gang');
+  const vg = await p.evaluate(() => raidWal()._vaag);
+  meld(vg > 0.5, 'in de gang vervaagt de voorkant (' + vg.toFixed(2) + ')');
+  await p.evaluate(() => raidPoortZet(RAID.poort.levens));
+  meld(await p.evaluate(() => level.terraces.some(t => t.rd && t.h > 400)), 'weer heel: de wal is weer een blok');
+  // de kei
+  const rots = await p.evaluate(() => raidStukken('rots')[0].x);
+  await p.evaluate(x => { world = x + 250; ph = 0; facing = -1; }, rots);
+  await wacht(800); await foto('kei_0');
+  await p.evaluate(() => raidKeiRol(false));
+  await wacht(500); await foto('kei_1');
+  await wacht(500); await foto('kei_2');
+  await wacht(1200); await foto('kei_3');
+  meld(await p.evaluate(() => raidStukken('rots')[0].kei === 'gerold'), 'de kei is weggerold, het gruis ligt er');
+  // vijanden: kies de plek met de hand (de knikkerzak)
+  const spawn = async (k, id, hard) => p.evaluate(([k, id, hard]) => {
+    const oud = raidKnikker; raidKnikker = pl => pl.find(q => q.id === id) || pl[0];
+    try { mpcSpawn({ k, hard: !!hard }); } finally { raidKnikker = oud; }
+  }, [k, id, hard]);
+  const tent = await p.evaluate(() => raidWx(raidStukken('tent')[0], RAID.stuk.tent, 576, nowScale()));
+  await p.evaluate(x => { world = x - 500; facing = 1; }, tent);
+  await wacht(600);
+  await spawn('bandiet', 't0');
+  const ut = await p.evaluate(x => ({ dx: bandieten.map(o => Math.round(o.x - x)), o: raidStukken('tent')[0]._o }), tent);
+  meld(ut.dx.some(d => Math.abs(d) < 150) && ut.o > 0, 'een bandiet uit de tent, de flap gaat open (' + JSON.stringify(ut) + ')');
+  await wacht(250); await foto('tent_1');
+  await wacht(700); await foto('tent_2');
+  await p.evaluate(() => { bandieten.length = 0; });
+  // uit de rots: een hyena rechts op de grond, een kruisboog boven op het plateau, een bandiet uit de linkeropening
+  const rr = await p.evaluate(() => raidWx(raidStukken('rots')[0], RAID.stuk.rots, RAID.openingen.rechts, nowScale()));
+  await p.evaluate(x => { world = x + 450; facing = -1; }, rr);
+  await wacht(600);
+  await spawn('hyena', 'rr'); await spawn('kruisboog', 'rb'); await spawn('bandiet', 'rl');
+  await wacht(500); await foto('rots_1');
+  await wacht(800); await foto('rots_2');
+  meld(await p.evaluate(() => kruisbogen.some(o => o.base > 300)), 'een kruisboog boven op het plateau');
+  meld(await p.evaluate(x => hyenas.some(o => Math.abs(o.x - x) < 400), rr), 'een hyena uit de rechteropening');
+  await p.evaluate(() => { bandieten.length = 0; hyenas.length = 0; kruisbogen.length = 0; });
+  // uit een kooi: de hyena
+  const kooi = await p.evaluate(() => dkLijst.find(k => k.dier === 'hyena').x);
+  await p.evaluate(x => { world = x - 450; facing = 1; }, kooi);
+  await wacht(600);
+  await spawn('hyena', 'k' + await p.evaluate(() => dkLijst.findIndex(k => k.dier === 'hyena')));
+  await wacht(350); await foto('kooi_1');
+  await wacht(700); await foto('kooi_2');
+  await wacht(800); await foto('kooi_3');
+  meld(await p.evaluate(() => hyenas.some(o => o.mpSoort === 'hyena')), 'een hyena uit de kooi, als vijand van Co-op');
+  meld(await p.evaluate(() => dkLijst.find(k => k.dier === 'hyena').st.fase === 'leeg'), 'de kooi is leeg');
+  await p.evaluate(() => raidKooienVol());
+  meld(await p.evaluate(() => dkLijst.filter(k => k.open === 'mpc').every(k => k.st.fase === 'dicht')), 'aan het begin van een ronde zijn de kooien weer vol');
+  await p.evaluate(() => { hyenas.length = 0; });
+  // de poort aanvallen: Amir boven op de muur (niemand buiten), drie bandieten buiten
+  await p.evaluate(px => {
+    world = px - 150; ph = Math.round((RAID.stuk.wal.grond - 177) * RAID_KY()); facing = 1;
+    for (let i = 0; i < 3; i++){ const o = mpcMaak({ k: 'bandiet', hard: false }, px + 400 + i * 150, 1, 0); mpcNaMaak(o, { k: 'bandiet', hard: false }, null); }
+  }, wal.px);
+  await wacht(5000); await foto('poort_aanval');
+  await wacht(4000);
+  const na = await p.evaluate(() => raidWal().hp);
+  meld(na < 7, 'bandieten slaan op de poort als niemand buiten staat (nog ' + na + ' van 7)');
+  await p.evaluate(px => { world = px + 380; ph = 0; facing = -1; }, wal.px);
+  await wacht(500);
+  // staat Amir buiten, dan gaan ze op hem af
+  const doel = await p.evaluate(() => bandieten.map(o => mpcDoel(o)));
+  meld(doel.every(d => d === 0), 'staat Amir buiten, dan is hij het doel (' + doel.join(',') + ')');
+  meld(!fout.length, 'geen fouten in de console' + (fout.length ? ': ' + fout[0] : ''));
+  console.log(fouten ? fouten + ' FOUT' : 'alles OK', '- schermafdrukken in', UIT);
+  await b.close(); srv.close();
+});
