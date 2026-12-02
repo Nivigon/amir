@@ -625,7 +625,7 @@ links de dorpsmuur met een houten poort, met daarachter het dorp met een put, dr
 tenten (de flap slaat open) en uit de grotten van de rots, een kruisboogschutter het liefst boven op het plateau; dieren komen
 uit de grotten of uit een kooi die openzwaait (een kooi is de volgende ronde weer vol). Voor de linkergrot ligt een grote kei:
 in ronde 4 rolt hij weg, en dan komen ze ook daaruit, in je rug als je bij de muur staat. Waar iemand binnenkomt valt niet
-te raden. Op de muur kom je via de kar ervoor (drie sprongen), aan de dorpskant staat ook een kar (de trap erachter is alleen nog decor, zodat de bandieten door een kapotte poort het dorp in kunnen). De poort heeft zeven
+te raden. Op de muur kom je via de kar ervoor (drie sprongen), aan de dorpskant over een kar op de achtermuur en zo op de wal (de trap is alleen nog decor, zodat de bandieten door een kapotte poort het dorp in kunnen). De poort heeft zeven
 levens, met een balk erboven: staat er niemand van jullie buiten de muur, dan slaan de rovers op de poort, en je ziet hem
 steeds verder kapotgaan. Staat er wel iemand buiten, dan gaan ze op die af. Dieren laten de poort met rust. Is de poort
 kapot, dan blijft hij kapot: dan is de gang door de muur open, en sta je erin, dan wordt de voorkant van de muur doorzichtig.
