@@ -1363,6 +1363,13 @@ hoe hij er staat; daarna komt Duka soms niet. Een nieuw level met winkels krijgt
   een episode (`mpcUndoKan` keek alleen naar `inWinkel`).
 - **Knoppen**: in het doek (`#wkkverkoop`, gebrand oranje naast Buy, **S** verkoopt) en in het oude paneel van het Duel
   (`#wkinfoverkoop`). Grijs als het niet kan; een klik schudt en zegt waarom.
+- **You carry (02-12-2026)**: `mpcVerkoopLijst`, `mpcDraagKnoppen`, `mpcDraagKlik`, `mpcDraagKies`, `#wkkdraag`, `.wkverkooprij`.
+  Een rij icoontjes van alles met `mpcVerkoopHeb > 0`, zodat je niet hoeft te zoeken waar iets in de winkel ligt: in de
+  winkelkamer linksonder (`#wkkdraag`, gevuld in `wkkToon`, weg bij Kivuli), in het oude paneel van het Duel onder You carry
+  (`mpcDraagToon`). Een klik kiest het ding: in de kamer de categorie en de plek op de uitstalplek, of bij een upgrade
+  (`wkkOuder`) de ouder met de upgrade in het doek; in het oude paneel de tab en `mpcKeus`. Dan doen Sell en **S** de rest.
+  Een dubbelklik (`mpcDubbelKlik('draag_' + k)`) verkoopt meteen. Grijs als het niet kan (`mpcVerkoopNiet`), in de kamer
+  zegt de houten tip waarom of wat je krijgt. Over de DOM van de kamer kiest de muis-hover niets meer op de uitstalplek.
 - **Logging**: `tlogKoop(k, prijs, false, true)` schrijft `sell:k:prijs`. Je goud is van jezelf, er gaat niets over het netwerk.
 
 ## De spullen van Kivuli en de itemslots (25-11-2026)

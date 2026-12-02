@@ -802,6 +802,19 @@
   #wkinfoverkoop{align-self:stretch;margin-top:6px;font-size:14px;font-weight:800;padding:7px 12px;border-radius:3px;border:3px solid #26262a;color:#ffd2a0;background:#7a3a12;font-family:Georgia,'Times New Roman',serif;cursor:pointer}
   #wkinfoverkoop.weg{display:none}
   #wkinfoverkoop.duur{opacity:.55}
+  /* You carry in de winkelkamer: alles wat je kunt verkopen, een klik kiest het, een dubbelklik verkoopt (mpcDraagKnoppen) */
+  .wkk-draag{position:absolute;left:20px;bottom:12px;max-width:calc(100% - 700px);min-width:200px;padding:6px 10px 8px;border-radius:6px;background:rgba(28,16,8,.82);border:2px solid #5a3a1c}
+  .wkk-draag:empty{display:none}
+  #winkelui.kivm .wkk-draag{display:none!important}
+  .wkk-draag > span,.wkdraagverkoop > span{display:block;font:11px 'Bree Serif',Georgia,serif;letter-spacing:1px;color:#b9a78a;margin-bottom:5px}
+  .wkverkooprij{display:flex;flex-wrap:wrap;gap:6px}
+  .wkverkooprij button{width:44px;height:44px;padding:3px;border-radius:5px;background:#3b2616;border:2px solid #1c1008;box-shadow:inset 0 0 0 2px #5e3d20;cursor:pointer;position:relative}
+  .wkverkooprij button img{max-width:100%;max-height:100%;pointer-events:none}
+  .wkverkooprij button{display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .wkverkooprij button.speer img{max-width:none;max-height:none;width:54px;transform:rotate(-45deg)}   /* een speer ligt plat: schuin past hij in het vakje */
+  .wkverkooprij button.dicht img{filter:grayscale(1) brightness(.6)}
+  .wkverkooprij button.aan{border-color:#f2c75a;box-shadow:inset 0 0 0 2px #a8743e,0 0 0 3px rgba(242,199,90,.3)}
+  .wkverkooprij button i{position:absolute;right:-5px;bottom:-5px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#7a3a12;border:2px solid #1c1008;color:#ffd2a0;font:bold 10px/12px Georgia,serif;font-style:normal;pointer-events:none}
   .wkk-koop.uit{filter:grayscale(.7) brightness(.7) drop-shadow(0 4px 3px rgba(0,0,0,.5));cursor:default}
   .wkk-klein{width:112px;height:62px;font-size:18px;bottom:12px}
   #wkkdicht{right:138px}#wkkklaar{right:18px}
@@ -3151,6 +3164,7 @@
       <button type="button" class="wkk-knop wkk-klein wkk-undo weg" id="wkkundo"></button>
       <button type="button" class="wkk-knop wkk-klein" id="wkkdicht">Leave</button>
       <button type="button" class="wkk-knop wkk-klein" id="wkkklaar">Ready</button>
+      <div class="wkk-draag" id="wkkdraag"></div>
       <div class="wkk-tip weg" id="wkktip"></div>
     </div>
     <div class="wkdoos">
@@ -84947,6 +84961,51 @@ function mpcVerkoop(q){
   pvpHud(); mpcWinkelToon();
   document.getElementById('wkuitleg').textContent = 'Sold: ' + q.naam + ' (+' + prijs + ' gold).';
 }
+// You carry: een rij icoontjes van alles wat je kunt verkopen, zodat je niet hoeft te zoeken waar het in de winkel ligt.
+// Een klik kiest het (in de winkelkamer op de uitstalplek of als upgrade in het doek, anders in het zijpaneel), zodat Sell
+// en S het verkopen; een dubbelklik verkoopt meteen (mpcDubbelKlik, zoals kopen). Buy back gaat met Undo, zoals altijd.
+function mpcVerkoopLijst(){ return kivWinkel() ? [] : MPC_WINKEL.filter(q => mpcVerkoopHeb(q) > 0); }
+function mpcDraagKies(q){
+  if (wkkAan()){
+    const ouder = wkkOuder(q), basis = ouder ? MPC_WINKEL.find(w => w.k === ouder) : q;
+    const cats = wkkCats(), c = basis ? cats.findIndex(c => c.k === WKK.waar[basis.k]) : -1; if (c < 0) return;
+    const i = wkkLijst(cats[c].k).findIndex(e => e.q === basis); if (i < 0) return;
+    wkk.cat = c; wkkKies(null, i, ouder ? q : null); return;
+  }
+  if (MPC_WINKEL_CAT.some(c => c.k === q.cat)) mpcTab = q.cat;
+  mpcKeus = { id: q.k, q, aan: null }; mpcWinkelToon();
+}
+function mpcDraagKlik(q){
+  const dubbel = mpcDubbelKlik('draag_' + q.k);
+  mpcDraagKies(q);
+  if (dubbel) mpcVerkoop(q);
+}
+function mpcDraagGekozen(){ const e = wkkAan() ? wkkKeus() : mpcKeus; return e && e.q; }
+function mpcDraagKnoppen(){
+  const rij = document.createElement('div'); rij.className = 'wkverkooprij';
+  const gekozen = mpcDraagGekozen(), tip = document.getElementById('wkktip');
+  for (const q of mpcVerkoopLijst()){
+    const n = mpcVerkoopHeb(q), niet = mpcVerkoopNiet(q), b = document.createElement('button');
+    b.type = 'button'; b.className = (niet ? 'dicht' : '') + (gekozen === q ? ' aan' : '') + (WKK.speerBeeld[q.k] !== undefined ? ' speer' : '');
+    b.innerHTML = '<img src="' + wkkBeeldSrc(q) + '" alt="">' + (n > 1 ? '<i>' + n + '</i>' : '');
+    b.setAttribute('aria-label', q.naam);
+    if (wkkAan()){                                    // in de kamer de houten tip van de upgrades, boven het icoontje
+      b.onmouseenter = () => {
+        tip.innerHTML = '<b></b><span></span><em></em>';
+        tip.querySelector('b').textContent = q.naam + (n > 1 ? ' (' + n + ')' : '');
+        tip.querySelector('span').textContent = niet || 'Double click to sell it.';
+        tip.querySelector('em').textContent = niet ? '' : 'Sell for ' + mpcVerkoopPrijs(q) + ' gold';
+        tip.classList.remove('weg');
+        const r = b.getBoundingClientRect();
+        tip.style.left = Math.max(8, r.left) + 'px'; tip.style.top = Math.max(8, r.top - tip.offsetHeight - 8) + 'px';
+      };
+      b.onmouseleave = () => tip.classList.add('weg');
+    } else b.title = q.naam + ': ' + (niet || 'sell for ' + mpcVerkoopPrijs(q) + ' gold');
+    b.onclick = () => { tip.classList.add('weg'); mpcDraagKlik(q); };
+    rij.append(b);
+  }
+  return rij;
+}
 // de verkoopknop onder een ding: alleen als je het hebt, met de opbrengst erop; kan het niet, dan grijs (een klik zegt waarom)
 function mpcVerkoopKnop(el, q){
   const n = q ? mpcVerkoopHeb(q) : 0;
@@ -85004,6 +85063,7 @@ function wkkRaak(x, y){
 // de muis: over een ding licht het op, een klik kiest het (een dubbelklik koopt, of de knop Buy); over een bordje wisselt de categorie
 addEventListener('pointermove', e => {
   if (!wkkAan() || e.pointerType === 'touch') return;
+  if (e.target.closest && e.target.closest('#wkkamer')){ cv.style.cursor = ''; return; }   // het doek, de knoppen en You carry
   const h = wkkRaak(e.clientX, e.clientY);
   cv.style.cursor = h ? 'pointer' : '';
   if (h && h.ding != null && (h.ding !== wkk.i || wkk.upg)) wkkKies(null, h.ding);
@@ -85027,6 +85087,8 @@ function wkkToon(){
   if (kivMantel()){ kivMantelToon(); return; }
   const e = wkkKeus(), zet = (id, t) => { document.getElementById(id).textContent = t || ''; };
   zet('wkkgoud', String(C.goud));
+  const draag = document.getElementById('wkkdraag'); draag.innerHTML = '';
+  if (mpcVerkoopLijst().length){ const kop = document.createElement('span'); kop.textContent = 'YOU CARRY: click to pick, double click to sell'; draag.append(kop, mpcDraagKnoppen()); }
   const ups = document.getElementById('wkkups'); ups.innerHTML = '';
   if (!e){ zet('wkknaam', ''); return; }
   const q = e.q, trap = Array.isArray(q.prijs) ? (C.koop[q.k] || 0) : 0, heb = mpcWinkelHeb(q), niet = mpcWinkelNiet(q);
@@ -85185,6 +85247,10 @@ function mpcDraagToon(){
   if (tas.length) h += '<small>In your bag: ' + tas.join(', ') + '</small>';
   h += '<small>Bag: ' + invGebruikt() + ' of ' + invMax() + ' slots used</small>';   // TAS: Bigger bag in Supplies
   el.innerHTML = h;
+  if (!kivWinkel() && mpcVerkoopLijst().length){      // verkopen vanuit wat je hebt (mpcDraagKnoppen)
+    const v = document.createElement('div'); v.className = 'wkdraagverkoop';
+    v.innerHTML = '<span>SELL: click to pick, double click to sell</span>'; v.append(mpcDraagKnoppen()); el.append(v);
+  }
 }
 // het winkelscherm in Co-op: de tabs, de kaarten van die tab (het nieuwe artikel groot bovenaan), je goud, Undo en Ready
 let mpcTab = 'wapen';
