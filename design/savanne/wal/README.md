@@ -32,6 +32,8 @@ Alle **1053 x 745**, zodat je ze zonder verschuiven wisselt en de schaduw op zij
 | `wal_kapot.png` | lage stompen, de doorgang open |
 | `wal_schaduw.png` | de slagschaduw die de wal naar rechtsachter werpt (zon linksboven) |
 | `wal_grondschaduw.png` | de schaduw op de vloer langs de voet |
+| `wal_gang.png` | de tunnelgang: wat je ziet als de voorkant vervaagt |
+| `wal_gang_venster.png` | het venster in de voorkant dat vervaagt (alleen alfa) |
 
 ### Lijnen (in het kader)
 
@@ -49,6 +51,19 @@ Alle **1053 x 745**, zodat je ze zonder verschuiven wisselt en de schaduw op zij
   rechterrand van de wal (x 881).
 - **De gang** loopt binnendoor van x 323 tot 761 (1,7 Amir), op de looplijn.
 - **De wal zelf:** x 44 tot 881 (3,2 Amir met de trap).
+
+## De tunnelgang: `wal_gang.png` en `wal_gang_venster.png`
+
+Staat er iemand in de gang, dan vervaagt een venster in de voorkant van de wal en kijk je de gang in, zoals bij de
+holle stam. De rest van de wal (trap, kap, verhoging, staken) blijft gewoon staan.
+
+- **De gang:** x 262 tot 872, **vloer y = 669** (de looplijn), **plafond y = 327** (1,32 Amir), ronde hoeken bovenin.
+  Binnen de achterwand van leem, daglicht dat door de doorgang van links naar binnen valt, een vloer van
+  aangestampte aarde en vijf balken in het plafond. Om de gang heen de doorsnede van de muur, donkerder.
+- **Het venster:** `wal_gang_venster.png` zegt per pixel hoeveel van de voorkant weg mag (de gang plus de dikte van de
+  muur eromheen, met een zachte rand). Teken de wal met zijn alfa maal `1 - f * venster`, met `f` van 0 naar zo'n 0,7
+  als er iemand in de gang staat: een vleugje voorkant blijft, zodat je de poort nog ziet.
+- Nagekeken: `bron/proef_gang.jpg`.
 
 ## De kar: `kar.png` en `kar_schaduw.png`
 
@@ -79,8 +94,9 @@ Een los stuk dorpsmuur in hetzelfde leem als de wal, iets rustiger omdat hij ver
 3. `wal_schaduw.png`, **alleen op wat er al staat**: laat hem in het spel vallen op de achtermuur en de kar (met
    `source-atop` op een laag met die twee), niet op de lucht. Zo klopt de schaduw waar je de kar ook neerzet.
 4. `wal_grondschaduw.png` op de vloer
-5. de personages
-6. `wal_<stand>.png`. Staat er iemand in de gang, laat de voorkant dan vervagen (zoals `holstamVoor`).
+5. `wal_gang.png`
+6. de personages
+7. `wal_<stand>.png`, met het venster vervaagd als er iemand in de gang staat (zie de tunnelgang).
 
 `amir-king-of-africa.html` is niet aangeraakt. Daarna `python3 tools/gen-offline-manifest.py`.
 
@@ -97,8 +113,8 @@ verhoging in hetzelfde leem ebe6e91d, de kar ervoor f562cd32, en het geheel lage
 - `bron/wal_knip.py` doet, in volgorde: de pijlen en de schroeiplek weg (leem van ernaast eroverheen), de wal los van
   het wit, de bleke muur en de kar, het licht (warm linksboven, donkerder naar de voet en de bandietenkant), de
   schadestanden van de poort, de schaduwlagen, schalen naar 259 px per Amir, de achtermuur uit het leem van de wal,
-  en de kar (de kisten 65 px lager, zodat de sprongen kloppen).
+  de kar (de kisten 65 px lager, zodat de sprongen kloppen) en de tunnelgang met zijn venster.
 - **Gerekend, geen Grok:** de schadestanden (maskers met een gezaagde rand, de gang erachter), de schaduwen, het
-  licht, de achtermuur en de verlaging van de kisten.
+  licht, de achtermuur, de tunnelgang en de verlaging van de kisten.
 - Wat niet werkte bij Grok: de poort in de zijkant (kwam op de voorkant), een halve poort, en een edit op een edit
   bleef soms hangen (de wal werd maar een klein stukje lager, en Grok schilderde de hele wal elke keer opnieuw).

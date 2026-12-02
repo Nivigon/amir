@@ -120,3 +120,32 @@ print('KAR',kar.shape[1],kh,'| grond y',kh-1,'| kisten y',kist,'(',round((kh-1-k
 ks=np.zeros((kh+30,kar.shape[1]+60,4)); ks[...,:3]=np.array([40,26,22]); sy,sx=np.mgrid[0:kh+30,0:kar.shape[1]+60]
 ks[...,3]=np.clip(1-np.hypot((sx-(kar.shape[1]/2+40))/(kar.shape[1]*0.52),(sy-(kh-4))/16),0,1)**1.3*120
 bewaar(ks,'kar_schaduw.png')
+# ---------- de tunnelgang: een venster in de voorkant, en wat je daarachter ziet (zelfde kader als de wal) ----------
+w=np.asarray(Image.open(f'{uit}/wal_heel.png')).astype(float); Hk,Wk=w.shape[:2]; gy,gx=np.mgrid[0:Hk,0:Wk]
+LL,VR=k(LOOP,Y0),k(VOOR,Y0)
+G0,G1,GT,R=262,872,LL-round(1.32*PX),70                           # de gang: van de doorgang tot de poort, 1,32 Amir hoog
+binnen=(gx>=G0)&(gx<=G1)&(gy>=GT)&(gy<=LL)
+hoekL=(gx<G0+R)&(gy<GT+R)&(np.hypot(gx-(G0+R),gy-(GT+R))>R); hoekR=(gx>G1-R)&(gy<GT+R)&(np.hypot(gx-(G1-R),gy-(GT+R))>R)
+binnen&=~hoekL&~hoekR
+raam=ndimage.binary_dilation(binnen,iterations=16)&(w[...,3]>128)&(gy<=VR)  # het venster: de gang plus de dikte van de muur eromheen
+bron=w[250:640,330:740,:3]; gem=bron.reshape(-1,3).mean(0); bron=gem+(bron-gem)*0.5
+bron=np.concatenate([bron,bron[::-1]],0)
+tex=np.tile(np.concatenate([bron,bron[:,::-1]],1),(Hk//bron.shape[0]+1,Wk//(2*bron.shape[1])+1,1))[:Hk,:Wk]
+o=np.zeros((Hk,Wk,4))
+o[...,:3]=tex*0.46*np.array([1.0,0.94,0.88])                      # de doorsnede van de muur, in de schaduw
+licht=0.60+0.58*np.clip(1-(gx-G0)/340,0,1)**1.5+0.10*np.clip(1-(G1-gx)/160,0,1)   # daglicht door de doorgang links
+licht*=0.80+0.20*np.clip((gy-GT)/(LL-GT),0,1)
+wand=tex*0.98*licht[...,None]*np.array([1.0,0.95,0.88])
+vloer=(gy>LL-24)&(gy<=LL)
+wand[vloer]=(gem*0.5+np.array([126,98,70])*0.5)*licht[vloer][:,None]*1.08
+wand[(gy>LL-32)&(gy<=LL-24)]*=0.8
+pl=ndimage.gaussian_filter(binnen.astype(float),1.0)[...,None]
+o[...,:3]=o[...,:3]*(1-pl)+wand*pl
+o[...,:3]*=(1-0.35*np.clip(1-(gy-GT)/46,0,1)*binnen)[...,None]   # donker onder het plafond
+for bx in np.linspace(G0+R+10,G1-R-10,5):                         # balken in het plafond, in doorsnede
+    d=np.hypot(gx-bx,gy-(GT-3)); kop=d<12
+    o[...,:3]=np.where(kop[...,None],np.array([92,68,46])*np.clip(1.15-d/13,0.6,1.1)[...,None],o[...,:3])
+o[...,3]=ndimage.gaussian_filter(raam.astype(float),1.0)*255
+bewaar(o,'wal_gang.png')
+v=np.zeros((Hk,Wk,4)); v[...,3]=ndimage.gaussian_filter(raam.astype(float),5)*255; bewaar(v,'wal_gang_venster.png')
+print('GANG x',G0,G1,'| plafond y',GT,'(',round((LL-GT)/PX,2),'Amir) | vloer y',LL)
