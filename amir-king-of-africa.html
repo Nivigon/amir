@@ -1157,9 +1157,9 @@
   #pzcfg .field{gap:12px}
   #pzcfg .hint{font-size:13px;color:rgba(242,232,213,.6);max-width:380px;text-align:center;line-height:1.35}
   #pzcfg button{min-width:0;padding:5px 12px;font-size:14px}
-  #pzmes,#pzkooi,#pzschb,#pzexe,#pzzwm,#pzbru,#pzrolw,#pzpin{display:none;flex-direction:column;align-items:center;gap:8px;padding:10px 12px;
+  #pzmes,#pzkooi,#pzschb,#pzexe,#pzzwm,#pzbru,#pzrolw,#pzpin,#pzkovu{display:none;flex-direction:column;align-items:center;gap:8px;padding:10px 12px;
     border-top:1px solid rgba(242,232,213,.22)}
-  #pzmes.on,#pzkooi.on,#pzschb.on,#pzexe.on,#pzzwm.on,#pzbru.on,#pzrolw.on,#pzpin.on{display:flex}
+  #pzmes.on,#pzkooi.on,#pzschb.on,#pzexe.on,#pzzwm.on,#pzbru.on,#pzrolw.on,#pzpin.on,#pzkovu.on{display:flex}
   .pzrolwgroep{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
   .pzrolwgroep summary{cursor:pointer;color:#f2e8d5;font-size:14px;text-align:center}
   .pzrolwgroep[open] summary{margin-bottom:4px}
@@ -2392,6 +2392,7 @@
         <button id="sbardhibloom">Ardhi's Bloom: uit</button>
         <button id="sbkovu">Kovu: uit</button>
         <button id="sbkovuuitleg" title="Show the window that explains Kovu, as when it first comes into your hand">Kovu: explain</button>
+        <button id="sbkovuvlam" title="Sliders for the green rim and the flame aura on enemies Kovu slows">Kovu: tuning</button>
         <span class="hint">I opent de inventory. Een gifspeer vergiftigt de volgende 10 treffers: mensen en hyena's verliezen elke 3 s een leven, een baas eenmalig een half. Zet de health-balk aan om het te zien aflopen. In de sandbox is de winkel gratis</span>
       </div>
       <div class="row">
@@ -3373,6 +3374,16 @@
           erover hangt, adem de pauze voor hij weer stormt. Tussen haakjes de duur zonder woede; in de woede gaat het nog
           sneller. Onsterfelijk: de klap landt wel, maar er gaat geen leven af. Geldt meteen; de browser onthoudt je stand.
           Ben je tevreden, neem de getallen dan over in BRU.</span>
+      </div>
+      <button id="pzkovubtn">Kovu aura: tune</button>
+      <div id="pzkovu">
+        <div class="field"><label for="pzkovusterkte">Fire strength</label>
+          <input id="pzkovusterkte" type="range" min="0" max="1.5" step="0.05"><span class="read" id="pzkovusterktev"></span></div>
+        <div class="field"><label for="pzkovulengte">Flame length</label>
+          <input id="pzkovulengte" type="range" min="0" max="1" step="0.02"><span class="read" id="pzkovulengtev"></span></div>
+        <div class="field"><label for="pzkovurand">Green rim</label>
+          <input id="pzkovurand" type="range" min="0" max="2" step="0.05"><span class="read" id="pzkovurandv"></span></div>
+        <button id="pzkovustd" type="button">Default</button>
       </div>
       <button id="pzpinbtn">Murghtaan pin: tune</button>
       <div id="pzpin"><div id="pzpinrijen" style="display:contents"></div><button id="pzpinstd" type="button">Default</button></div>
@@ -25040,7 +25051,7 @@ function kovuTel(){
 }
 function kovuStap(dt){
   for (let i = kovuFlitsen.length - 1; i >= 0; i--) if ((kovuFlitsen[i].t += dt) > KOVU.flitsDuur) kovuFlitsen.splice(i, 1);   // ook zonder Kovu: de flits van een teamgenoot
-  if (!kovuAan()){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); return; }
+  if (!kovuAan()){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); kovuVijandGloed(dt); return; }
   kovuLaad(); stokSkinLaad(kovuSkin()); if (kovuNaast() === 'ardhi') ardhiLaad();   // de druppel van Ardhi's Grip
   if (!kovuUitlegGezien && running && !paused && !laadWacht && !dead) kovuUitleg();   // de eerste keer in je hand: het venster
   kovuN = kovuTel();
@@ -25050,7 +25061,178 @@ function kovuStap(dt){
   } else if (kovuWakker && (kovuNaT -= dt) <= 0) kovuWakker = false;
   kovuGloedK = kovuWakker ? Math.min(1, kovuGloedK + dt * KOVU.op) : Math.max(0, kovuGloedK - dt * KOVU.af);
   if (kovuOntwaakT > 0) kovuOntwaakT -= dt;
+  kovuVijandGloed(dt);
 }
+// de groene rand om elke vijand die Kovu vertraagt (kovuTraagK), zodat iedereen ziet wie er in de cirkel staat; s.kovuG gaat
+// van 0 naar 1 en ebt weer weg. De rand is de gebakken rand van de prooi (prooiRandBak, in groen), en daaronder brandt een
+// aura van groen vuur om het hele lijf, met tongen die naar beneden lopen (kovuAuraBak). Allebei gaan ze in de
+// drawImage-wrapper onder elk plaatje van die vijand (prooiGloedS). Alle getallen in KOVU_AURA, live af te stellen met de
+// sandboxknop Kovu: tuning (kovuAuraPaneel), en buiten het spel in het artifact "Kovu flame aura tuning"; maten in Amir.
+const KOVU_AURA = {
+  rand: 1.95,       // de groene rand: 0 is geen rand, tot 1 feller, boven 1 breder
+  sterkte: 0.2,     // hoe fel het vuur
+  lengte: 0.35,     // zo ver hangen de tongen onder het lijf (afgeknipt aan de onderkant van zijn plaatje, zijn voeten)
+  breed: 0,         // zo ver reikt de aura buiten het silhouet
+  zacht: 0.025,     // de vervaging: laag scherpe tongen, hoog een zachte waas
+  tongen: 3,        // tongen per Amir breedte
+  snelheid: 0.25,   // zo snel stroomt het vuur naar beneden, in Amir per seconde
+  wiebel: 0.35,     // hoeveel de tongen zwaaien
+  voor: 0.1,        // zoveel van de aura ligt ook over het lijf
+  voorbeeld: false  // alleen in de sandbox: elke vijand gloeit, ook zonder Kovu (om af te stellen)
+};
+// de drie bepalende getallen zijn ook in de pauze af te stellen (Instellingen, Kovu aura: tune, in Test 104 en de sandbox
+// met Kovu); de browser onthoudt ze (KOVU_AURA_SLEUTEL), Default zet terug wat hier staat (KOVU_AURA_STANDAARD)
+const KOVU_AURA_STANDAARD = { ...KOVU_AURA }, KOVU_AURA_SLEUTEL = 'amir_kovu_aura', KOVU_AURA_PAUZE = ['sterkte', 'lengte', 'rand'];
+try { const o = JSON.parse(localStorage.getItem(KOVU_AURA_SLEUTEL) || '{}'); for (const k of KOVU_AURA_PAUZE) if (typeof o[k] === 'number') KOVU_AURA[k] = o[k]; } catch (e) {}
+function kovuAuraBewaar(){ try { const o = {}; for (const k of KOVU_AURA_PAUZE) o[k] = KOVU_AURA[k]; localStorage.setItem(KOVU_AURA_SLEUTEL, JSON.stringify(o)); } catch (e) {} }
+let kovuKlok = 0;                                 // de klok van het vuur: speltijd, dus met het tempo en de pauze mee
+function kovuVijandGloed(dt){
+  kovuKlok += dt;
+  const voorbeeld = sandbox && KOVU_AURA.voorbeeld;
+  for (const L of [snakes, scorps, hyenas, bandieten, schildmannen, kooimannen, kruisbogen, fosforSlangen, zweepmannen, reinieren])
+    for (const s of L){
+      const doel = kovuLevend(s) && (voorbeeld || kovuTraagK(s) < 1) ? 1 : 0;
+      if (!s.kovuG && !doel) continue;
+      s.kovuG = doel ? Math.min(1, (s.kovuG || 0) + dt * KOVU.op) : Math.max(0, (s.kovuG || 0) - dt * KOVU.af * 3);
+    }
+}
+// de ruis voor het vuur: naadloze value noise in drie octaven (gehele roosters), 0 tot 1; een keer gemaakt
+const KOVU_RN = 64;
+let kovuRuisVeld = null;
+function kovuRuisMaak(){
+  const N = KOVU_RN, roos = n => { const a = []; for (let i = 0; i < n * n; i++) a.push(Math.random());
+    const g = (i, j) => a[((j % n + n) % n) * n + ((i % n + n) % n)], z = u => u * u * (3 - 2 * u);
+    return (x, y) => { const fx = x * n, fy = y * n, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = z(fx - x0), ty = z(fy - y0);
+      const a0 = g(x0, y0) + (g(x0 + 1, y0) - g(x0, y0)) * tx, a1 = g(x0, y0 + 1) + (g(x0 + 1, y0 + 1) - g(x0, y0 + 1)) * tx;
+      return a0 + (a1 - a0) * ty; }; };
+  const o1 = roos(4), o2 = roos(8), o3 = roos(16), r = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) r[y * N + x] = 0.55 * o1(x / N, y / N) + 0.3 * o2(x / N, y / N) + 0.15 * o3(x / N, y / N);
+  kovuRuisVeld = r;
+}
+// de kleur van het vuur bij een sterkte van 0 tot 1: diepgroen aan de punten, lichtgroen, bijna wit in de kern
+const KOVU_KLEUR = (() => { const st = [[0, 6, 80, 26], [0.4, 30, 180, 66], [0.8, 100, 250, 124], [1, 200, 255, 190]], r = [];
+  for (let i = 0; i < 256; i++){ const f = i / 255; let k = 0; while (k < st.length - 2 && f > st[k + 1][0]) k++;
+    const a = st[k], b = st[k + 1], u = (f - a[0]) / (b[0] - a[0]); r.push([0, 1, 2].map(c => Math.round(a[c + 1] + (b[c + 1] - a[c + 1]) * u))); }
+  return r; })();
+// de brandstof van een uitsnede op een kleine maat (w x h), een keer per plaatje, maat en zachtheid berekend en bewaard
+// (hooguit 200, dan begint de voorraad opnieuw): het silhouet vervaagd met een kastfilter van r cellen, 0 tot 1
+let kovuBrand = new Map();
+function kovuBrandstof(img, sx, sy, sw, sh, w, h, r, extra){
+  let id = prooiRandId.get(img);
+  if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
+  const key = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + w + '|' + h + '|' + r + '|' + extra;
+  let B = kovuBrand.get(key); if (B) return B;
+  if (kovuBrand.size >= 200) kovuBrand = new Map();
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, a = new Float32Array(w * h), tmp = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) a[i] = d[i * 4 + 3] / 255;
+  const kast = (bron, doel, stapI, stapJ, n, m) => {   // een kastfilter langs een as: n lijnen van m cellen
+    for (let j = 0; j < n; j++){
+      let som = 0, cnt = 0;
+      for (let i = -r; i <= r; i++) if (i >= 0 && i < m){ som += bron[j * stapJ + i * stapI]; cnt++; }
+      for (let i = 0; i < m; i++){
+        doel[j * stapJ + i * stapI] = som / (2 * r + 1);
+        const uit = i - r, in_ = i + r + 1;
+        if (uit >= 0) som -= bron[j * stapJ + uit * stapI];
+        if (in_ < m) som += bron[j * stapJ + in_ * stapI];
+      }
+    }
+  };
+  if (r > 0){ kast(a, tmp, 1, w, h, w); kast(tmp, a, w, 1, w, h); }
+  for (let i = 0; i < w * h; i++) a[i] = Math.min(1, a[i] * extra);
+  B = { a, w, h };
+  kovuBrand.set(key, B); return B;
+}
+// de aura van een plaatje van vijand s, op bw x bh schermpixels, met A schermpixels per Amir. De brandstof f is het
+// vervaagde silhouet, per kolom naar beneden uitgesmeerd (f is het maximum van wat erboven brandde, steeds een stukje minder,
+// tot hij na lengte op is), dan per cel vuur = f min stromende ruis: waar f afneemt bijt de ruis er tongen in die smal
+// uitlopen. Op een grove maat (een Amir is zo'n KOVU_AURA_CEL cellen hoog), zonder teruglezen van het doek; per vijand
+// een paar doeken die elk beeld opnieuw gevuld worden.
+const KOVU_AURA_CEL = 64;
+function kovuAuraBak(s, img, sx, sy, sw, sh, bw, bh, A){
+  const V = KOVU_AURA, q = Math.min(0.5, KOVU_AURA_CEL / Math.max(1, A)), Aq = A * q;
+  const rz = Math.round(V.zacht * Aq), pad = Math.ceil((V.breed + V.zacht) * Aq) + 2, down = Math.ceil(V.lengte * Aq);
+  const iw = Math.max(1, Math.round(bw * q)), ih = Math.max(1, Math.round(bh * q));
+  const cw = iw + pad * 2, ch = ih + pad * 2 + down;
+  if (cw * ch > 60000) return null;
+  if (!kovuRuisVeld) kovuRuisMaak();
+  if (s.kovuAuraF !== last){ s.kovuAuraF = last; s.kovuAuraN = 0; }   // per getekend beeld de doeken van deze vijand opnieuw
+  const lijst = s.kovuAura || (s.kovuAura = []);
+  if (s.kovuAuraN >= 4) return null;               // meer dan vier plaatjes per beeld: de rest zonder aura
+  let d = lijst[s.kovuAuraN++];
+  if (!d){ const o = document.createElement('canvas'); d = { o, og: o.getContext('2d') }; lijst.push(d); }
+  if (d.o.width !== cw || d.o.height !== ch){ d.o.width = cw; d.o.height = ch; d.beeld = d.og.createImageData(cw, ch); d.f = new Float32Array(cw); }
+  const B = kovuBrandstof(img, sx, sy, sw, sh, iw, ih, rz, 1 + V.breed * 12);
+  const uit = d.beeld.data, R = kovuRuisVeld, RN = KOVU_RN, kol = d.f, t = kovuKlok;
+  const af = 1 / Math.max(1, down), tx = V.tongen / Aq, ty = tx * 0.35, vy = t * V.snelheid * Aq, zw = t * 0.15 * V.wiebel;
+  kol.fill(0);
+  for (let y = 0; y < ch; y++){
+    const by = y - pad, ny = (y - vy) * ty, kr = Math.sin(y * 0.1 + t * 2.1) * 0.08 * V.wiebel + zw;
+    const fy = (ny % 1 + 1) % 1 * RN, y0 = fy | 0, uy = fy - y0, r0 = y0 * RN, r1 = ((y0 + 1) % RN) * RN;
+    const rij = by >= 0 && by < ih ? by * iw : -1;
+    for (let x = 0; x < cw; x++){
+      const bx = x - pad, b = rij >= 0 && bx >= 0 && bx < iw ? B.a[rij + bx] : 0;
+      let f = kol[x] - af; if (b > f) f = b; if (f < 0) f = 0; kol[x] = f;   // naar beneden uitgesmeerd
+      const o = (y * cw + x) * 4;
+      const fv = Math.pow(f, 1.5);                   // zoals de kopieen in het artifact: (1 - k) tot de macht 1,5
+      if (fv < 0.02){ uit[o + 3] = 0; continue; }
+      const nx = x * tx + kr, fx = (nx % 1 + 1) % 1 * RN, x0 = fx | 0, ux = fx - x0, x1 = (x0 + 1) % RN;
+      const a0 = R[r0 + x0] + (R[r0 + x1] - R[r0 + x0]) * ux, a1 = R[r1 + x0] + (R[r1 + x1] - R[r1 + x0]) * ux;
+      let vuur = (fv * 1.1 - (a0 + (a1 - a0) * uy) * 0.75) * 1.6;
+      if (vuur <= 0){ uit[o + 3] = 0; continue; }
+      if (vuur > 1) vuur = 1;
+      const kl = KOVU_KLEUR[(vuur * 255) | 0];
+      uit[o] = kl[0]; uit[o + 1] = kl[1]; uit[o + 2] = kl[2]; uit[o + 3] = vuur * 260 > 255 ? 255 : vuur * 260;
+    }
+  }
+  d.og.putImageData(d.beeld, 0, 0);
+  return { c: d.o, pad: pad / q, cw, ch, q };
+}
+// het afstelpaneel (sandboxknop Kovu: tuning): schuifjes die KOVU_AURA meteen veranderen, de regel voor de code eronder
+const KOVU_AURA_SCHUIF = [
+  ['sterkte', 'Aura strength', 0, 1.5, 0.05], ['lengte', 'Flame length', 0, 1, 0.02], ['breed', 'Width', 0, 0.2, 0.005],
+  ['zacht', 'Softness', 0, 0.1, 0.0025], ['tongen', 'Tongues', 1, 14, 0.5], ['snelheid', 'Flow speed', 0, 2, 0.05],
+  ['wiebel', 'Flicker', 0, 2, 0.05], ['voor', 'Over the body', 0, 1, 0.05], ['rand', 'Green rim', 0, 2, 0.05]];
+function kovuAuraPaneel(){
+  let d = document.getElementById('kovuaurapaneel');
+  const regel = () => KOVU_AURA_SCHUIF.map(([k]) => k).sort((a, b) => Object.keys(KOVU_AURA).indexOf(a) - Object.keys(KOVU_AURA).indexOf(b))
+    .map(k => k + ': ' + +KOVU_AURA[k].toFixed(4)).join(', ');
+  if (!d){
+    d = document.createElement('div'); d.id = 'kovuaurapaneel';
+    d.style.cssText = 'position:fixed; right:12px; top:100px; z-index:40; background:rgba(14,24,14,0.88); color:#e4f5dc; padding:8px 12px; border-radius:8px; font:13px system-ui, sans-serif; line-height:1.9; border:1px solid #3f8f4a';
+    let h = '<b>Kovu: flame aura</b> <button id="kvpdicht" style="float:right">x</button><br>';
+    for (const [k, naam, lo, hi, st] of KOVU_AURA_SCHUIF)
+      h += '<label>' + naam + ' <input id="kvp_' + k + '" type="range" min="' + lo + '" max="' + hi + '" step="' + st + '"></label> <span id="kvpv_' + k + '"></span><br>';
+    h += '<label><input id="kvpvoorbeeld" type="checkbox"> Glow on every enemy (preview)</label><br>'
+      + '<button id="kvpbandiet">3 bandits</button> <button id="kvpkopie">Copy values</button> <button id="kvpstandaard">Reset</button><br>'
+      + '<span id="kvpregel" style="opacity:0.8; font-size:12px; user-select:all"></span>';
+    d.innerHTML = h;
+    document.body.appendChild(d);
+    const STANDAARD = { ...KOVU_AURA };
+    const toon = () => {
+      for (const [k] of KOVU_AURA_SCHUIF){ document.getElementById('kvp_' + k).value = KOVU_AURA[k]; document.getElementById('kvpv_' + k).textContent = +KOVU_AURA[k].toFixed(4); }
+      document.getElementById('kvpvoorbeeld').checked = KOVU_AURA.voorbeeld;
+      document.getElementById('kvpregel').textContent = regel();
+    };
+    for (const [k] of KOVU_AURA_SCHUIF){
+      const el = document.getElementById('kvp_' + k);
+      el.oninput = () => { KOVU_AURA[k] = +el.value; prooiRanden = new Map(); toon(); };
+      el.onchange = () => cv.focus();               // na loslaten: de pijltjes weer voor Amir
+    }
+    document.getElementById('kvpvoorbeeld').onchange = e => { KOVU_AURA.voorbeeld = e.target.checked; cv.focus(); };
+    document.getElementById('kvpbandiet').onclick = () => {   // drie bandieten om Amir heen, zodat Kovu ontwaakt
+      for (const dx of [-170, 150, 300]){ const x = world + dx, b = makeBandiet(x, dx > 0 ? 1 : -1, false, false, false, false, false, null, null); b.base = vloerBij(x, ph); bandieten.push(b); }
+      cv.focus();
+    };
+    document.getElementById('kvpkopie').onclick = () => { if (navigator.clipboard) navigator.clipboard.writeText(regel()).catch(() => {}); flashHint('Copied: ' + regel()); cv.focus(); };
+    document.getElementById('kvpstandaard').onclick = () => { Object.assign(KOVU_AURA, STANDAARD); prooiRanden = new Map(); toon(); cv.focus(); };
+    document.getElementById('kvpdicht').onclick = () => { d.style.display = 'none'; cv.focus(); };
+    d.toon = toon;
+  }
+  d.style.display = ''; d.toon();
+}
+function kovuAuraPaneelUit(){ const d = document.getElementById('kovuaurapaneel'); if (d) d.style.display = 'none'; }
 // de vertraging van een vijand in zijn buurt: zijn dt maal dit (updateBandieten, updateSchildmannen)
 function kovuTraagK(s){
   return kovuWakker && s && Number.isFinite(s.x) && Math.abs(s.x - playerX()) <= KOVU.bereik * kovuA() ? 1 - KOVU.traag : 1;
@@ -29526,19 +29708,22 @@ let prooiGloedS = null;
 const prooiDrawImage = ctx.drawImage.bind(ctx);
 const PROOI_RAND = { max: 160, stap: 6 };         // max: zoveel gebakken randen, daarna begint de voorraad opnieuw; stap: de maat in stappen van zoveel px
 let prooiRanden = new Map(), prooiRandId = new WeakMap(), prooiRandTel = 0;
-// de rode rand (zonder het plaatje zelf) van img (uitsnede sx, sy, sw, sh) op bw x bh schermpixels, met de vlaag fl
-function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl){
+// de rode rand (zonder het plaatje zelf) van img (uitsnede sx, sy, sw, sh) op bw x bh schermpixels, met de vlaag fl;
+// groen: de groene rand van Kovu (kovuVijandGloed) in plaats van de rode
+function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen){
   let id = prooiRandId.get(img);
   if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
-  const sleutel = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + bw + '|' + bh + '|' + fl;
+  const sleutel = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + bw + '|' + bh + '|' + (groen ? 'g' + Math.max(1, KOVU_AURA.rand) : fl);
   let r = prooiRanden.get(sleutel);
   if (r) return r;
   if (prooiRanden.size >= PROOI_RAND.max) prooiRanden = new Map();
+  if (groen) fl = Math.max(1, KOVU_AURA.rand);    // Kovu: een sterkere rand is een bredere gloed
   const pad = Math.ceil(14 * fl) + 2;
   const c = document.createElement('canvas');
   c.width = bw + pad * 2; c.height = bh + pad * 2;
   const g = c.getContext('2d');
-  g.filter = 'drop-shadow(0 0 2px rgba(255,40,28,1)) drop-shadow(0 0 ' + (7 * fl).toFixed(1) + 'px rgba(255,50,30,0.7))';
+  g.filter = groen ? 'drop-shadow(0 0 2px rgba(110,255,120,1)) drop-shadow(0 0 ' + (7 * fl).toFixed(1) + 'px rgba(40,220,70,0.75))'
+                   : 'drop-shadow(0 0 2px rgba(255,40,28,1)) drop-shadow(0 0 ' + (7 * fl).toFixed(1) + 'px rgba(255,50,30,0.7))';
   g.drawImage(img, sx, sy, sw, sh, pad, pad, bw, bh);
   g.filter = 'none';
   g.globalCompositeOperation = 'destination-out';   // het plaatje zelf eruit: alleen de rand blijft, die gaat eronder
@@ -29549,7 +29734,8 @@ function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl){
 }
 ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   const s = prooiGloedS;
-  if (!s || !s.prooi || s.prooi.t <= 0 || ctx.globalAlpha < 0.85) return prooiDrawImage.apply(null, arguments);   // doorzichtig: zijn schaduw op de grond, geen rand
+  const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02) && (KOVU_AURA.rand > 0 || KOVU_AURA.sterkte > 0);   // de prooi gaat voor op Kovu
+  if (!(rood || groen) || ctx.globalAlpha < 0.85) return prooiDrawImage.apply(null, arguments);   // doorzichtig: zijn schaduw op de grond, geen rand
   // de uitsnede en de plek op het doek, voor alle drie de vormen van drawImage
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
   let sx = 0, sy = 0, sw = iw, sh = ih, dx, dy, dw, dh;
@@ -29560,15 +29746,31 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   const q = PROOI_RAND.stap, bw = Math.ceil(Math.abs(dw) * sk / q) * q, bh = Math.ceil(Math.abs(dh) * (Math.hypot(m.c, m.d) || 1) / q) * q;   // in stappen, zodat een zoom niet elk beeld een nieuwe bakt
   if (!(bw > 0 && bh > 0) || bw > 2048 || bh > 2048 || !(iw > 0)) return prooiDrawImage.apply(null, arguments);
   const p = s.prooi, nu = performance.now() / 1000;
-  const knip = p.t < PROOI.knipper ? (Math.sin(nu * 22) > 0 ? 1 : 0.3) : 1, fl = p.flits > 0 ? 1.5 : 1;
-  const op = Math.min(1, p.leeft / PROOI.in) * knip, puls = 0.8 + 0.2 * Math.sin(nu * 5 + s.x * 0.01);
-  const r = prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl);
-  const a0 = ctx.globalAlpha, pw = r.pad * Math.abs(dw) / bw, ph = r.pad * Math.abs(dh) / bh;
-  ctx.globalAlpha = a0 * Math.min(1, op * (0.85 + 0.15 * puls));
-  // een negatieve breedte of hoogte spiegelt; de rand gaat dan mee
-  prooiDrawImage(r.c, dw < 0 ? dx + pw : dx - pw, dh < 0 ? dy + ph : dy - ph, dw < 0 ? dw - 2 * pw : dw + 2 * pw, dh < 0 ? dh - 2 * ph : dh + 2 * ph);
-  ctx.globalAlpha = a0;
-  return prooiDrawImage.apply(null, arguments);
+  const knip = rood && p.t < PROOI.knipper ? (Math.sin(nu * 22) > 0 ? 1 : 0.3) : 1, fl = rood && p.flits > 0 ? 1.5 : 1;
+  const op = (rood ? Math.min(1, p.leeft / PROOI.in) : s.kovuG * Math.min(1, KOVU_AURA.rand)) * knip, puls = 0.8 + 0.2 * Math.sin(nu * (rood ? 5 : 4.2) + s.x * 0.01);
+  const a0 = ctx.globalAlpha;
+  // Kovu: de vlammenaura achter hem (KOVU_AURA), en daarna een deel ervan over hem heen; afgeknipt aan de onderkant van zijn plaatje
+  const au = groen && KOVU_AURA.sterkte > 0 && dh > 0 ? kovuAuraBak(s, img, sx, sy, sw, sh, bw, bh, CHAR_H * nowScale() * sk) : null;
+  const auTeken = sterk => {
+    const fx = Math.abs(dw) / bw, fy = dh / bh, px = au.pad * fx, py = au.pad * fy, w = au.cw / au.q * fx, hh = au.ch / au.q * fy;
+    ctx.save(); ctx.beginPath(); ctx.rect(Math.min(dx, dx + dw) - px * 2, dy - py * 2 - dh, Math.abs(dw) + px * 4, dh * 2 + py * 2); ctx.clip();
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * Math.min(1, sterk);
+    prooiDrawImage(au.c, dw < 0 ? dx + px : dx - px, dy - py, dw < 0 ? -w : w, hh);
+    if (sterk > 1){ ctx.globalAlpha = a0 * Math.min(1, sterk - 1); prooiDrawImage(au.c, dw < 0 ? dx + px : dx - px, dy - py, dw < 0 ? -w : w, hh); }
+    ctx.restore();
+  };
+  if (au) auTeken(s.kovuG * KOVU_AURA.sterkte);
+  if (!groen || KOVU_AURA.rand > 0){
+    const r = prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen);
+    const pw = r.pad * Math.abs(dw) / bw, ph = r.pad * Math.abs(dh) / bh;
+    ctx.globalAlpha = a0 * Math.min(1, op * (0.85 + 0.15 * puls));
+    // een negatieve breedte of hoogte spiegelt; de rand gaat dan mee
+    prooiDrawImage(r.c, dw < 0 ? dx + pw : dx - pw, dh < 0 ? dy + ph : dy - ph, dw < 0 ? dw - 2 * pw : dw + 2 * pw, dh < 0 ? dh - 2 * ph : dh + 2 * ph);
+    ctx.globalAlpha = a0;
+  }
+  const uitk = prooiDrawImage.apply(null, arguments);
+  if (au && KOVU_AURA.voor > 0) auTeken(s.kovuG * KOVU_AURA.sterkte * KOVU_AURA.voor);
+  return uitk;
 };
 function prooiTeken(sx, topY, s, scale){
   const p = s && s.prooi;
@@ -63811,6 +64013,7 @@ function drawFosforSlangen(o){
   const sw = SNK_W * sS, sh = SNK_H * sS;
   let zwaaiDoel = null;                            // een lage zwaai raakt alleen de dichtstbijzijnde
   for (const s of fosforSlangen){
+    prooiGloedS = s.kovuG ? s : null;               // Kovu (kovuVijandGloed)
     if (achterMasker(s.x, s.base)) continue;        // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
     const schud = s.schud > 0 ? (Math.random() - 0.5) * 6 * s.schud * scale : 0;
     const sx = cx + (s.x - world) - sw / 2 + schud;
@@ -63885,6 +64088,7 @@ function drawFosforSlangen(o){
     if (s.sweptId !== sweepId && fosforZwaai !== sweepId && hitBy(zwaaiVak(swbox, 'fosfor'), sbox)
         && (!zwaaiDoel || Math.abs(s.x - world) < Math.abs(zwaaiDoel.x - world))) zwaaiDoel = s;
   }
+  prooiGloedS = null;
   if (zwaaiDoel){ zwaaiDoel.sweptId = sweepId; fosforZwaai = sweepId; fosforRaak(zwaaiDoel, zwaaiDoel.x); }
 }
 
@@ -67434,6 +67638,7 @@ function loop(now){
 
     kopWereldTeken(cx, groundY, scale);              // de kleine versie van de slangenkop (KOP): voor op de grond
     for (const s of snakes){
+      prooiGloedS = s.kovuG ? s : null;             // Kovu: een groene rand om wie hij vertraagt (kovuVijandGloed)
       if (achterMasker(s.x, s.base)) continue;      // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
       const sx = cx + (s.x - world) - sw / 2;
       const sBase = (s.base || 0) * scale;
@@ -67596,9 +67801,11 @@ function loop(now){
       }
       ctx.restore();
     }
+    prooiGloedS = null;
     // ---- de schorpioenen ---------------------------------------------
     const kScale = scpScale();
     for (const s of scorps){
+      prooiGloedS = s.kovuG ? s : null;             // Kovu (kovuVijandGloed)
       if (achterMasker(s.x, s.base)) continue;      // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
       const set = scpSet(s);
       const kw = set.w * kScale, kh = set.h * kScale;
@@ -67722,6 +67929,7 @@ function loop(now){
         }
       }
     }
+    prooiGloedS = null;
 
     // ---- de panters ----------------------------------------------------
     {
@@ -67841,7 +68049,7 @@ function loop(now){
       const hS = hyScale();
       const hw = HY.w * hS, hh = HY.h * hS;
       for (const s of hyenas){
-        prooiGloedS = s.prooi ? s : null;            // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed)
+        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         if (s.wacht > 0) continue;                  // staat nog achter de rand te wachten
         const bodyX = cx + (s.x - world);
@@ -67928,7 +68136,7 @@ function loop(now){
     {
       const kS = kooiScale();
       for (const s of kooimannen){
-        prooiGloedS = s.prooi ? s : null;            // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed)
+        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         const g = kooiGeo(s.state);                     // de worstel heeft een eigen, breder canvas en grondlijn
         const kw = g.w * kS, kh = g.h * kS;
@@ -68047,7 +68255,7 @@ function loop(now){
     {
       const boutLen = KRB_PIJL.len * CHAR_H * scale;
       for (const s of kruisbogen){
-        prooiGloedS = s.prooi ? s : null;            // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed)
+        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const k = krbDrawScale();
         const kw = KRB.w * k, kh = KRB.h * k, grondY = KRB.ground * k;
@@ -68151,7 +68359,7 @@ function loop(now){
     {
       const bS = banScale();
       for (const s of bandieten){
-        prooiGloedS = s.prooi ? s : null;            // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed)
+        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         const bodyX = cx + (s.x - world);
         if (bodyX < -BAN.w * bS - W || bodyX > W / viewZoom() + W + BAN.w * bS) continue;
@@ -68296,7 +68504,7 @@ function loop(now){
     {
       const gs = (CHAR_H * scale * SCHB.hShare) / SCHB.fig;
       for (const s of schildmannen){
-        prooiGloedS = s.prooi ? s : null;            // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed)
+        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const bodyX = cx + (s.x - world);
         if (bodyX < -SCHB.w * gs - W || bodyX > W / viewZoom() + W + SCHB.w * gs) continue;
@@ -68365,7 +68573,7 @@ function loop(now){
     {
       const gs = zwmScale();
       for (const s of zweepmannen){
-        prooiGloedS = s.prooi ? s : null;            // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed)
+        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const bodyX = cx + (s.x - world);
         if (bodyX < -900 * gs - W || bodyX > W / viewZoom() + W + 900 * gs) continue;
@@ -68421,7 +68629,9 @@ function loop(now){
         const lh = v2 ? REI2.lijfHalf * scale : REI.lijfHalf * P;
         ctx.save(); ctx.globalAlpha = 0.26 * alpha; ctx.fillStyle = '#1d140f'; ctx.beginPath();
         ctx.ellipse(lx, voeten, lh * 1.6, lh * 0.25, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        prooiGloedS = s.kovuG ? s : null;           // Kovu: een groene rand om zijn lijf (kovuVijandGloed)
         if (v2) reiTeken2(s, bodyX, voeten, alpha, pcx, groundY, scale); else reiTeken(s, bodyX, voeten, g, alpha);
+        prooiGloedS = null;
         reiHoopTeken(s, cx, groundY, g, 1);
         reiFxTeken(s, cx, groundY, alpha);
         bruStofTeken(s, voeten, g, cx);
@@ -69433,7 +69643,7 @@ function pauseGame(){
   document.getElementById('pzmesbtn').style.display = tribeHeeft('jackal_fang') ? '' : 'none';   // alleen met het mes
   if (!tribeHeeft('jackal_fang')) document.getElementById('pzmes').classList.remove('on');
   mesAfstelToon();
-  kooiDuelKnopToon(); schbTempoKnopToon(); zwmTestKnopToon(); bruTestKnopToon(); rolWorpKnopToon(); murcPinKnopToon();
+  kooiDuelKnopToon(); schbTempoKnopToon(); zwmTestKnopToon(); bruTestKnopToon(); rolWorpKnopToon(); murcPinKnopToon(); kovuAuraKnopToon();
   pauseEl.classList.add('on');
 }
 function resumeGame(){
@@ -69840,6 +70050,28 @@ function murcPinKnopToon(){
   document.getElementById('pzpinbtn').style.display = heeft ? '' : 'none';
   if (heeft) murcPinPaneelToon(); else document.getElementById('pzpin').classList.remove('on');
 }
+// ---- de vlammenaura van Kovu in de pauze (KOVU_AURA): het vuur, de lengte van de tongen en de groene rand ----
+function kovuAuraPauzeToon(){
+  for (const k of KOVU_AURA_PAUZE){
+    document.getElementById('pzkovu' + k).value = KOVU_AURA[k];
+    document.getElementById('pzkovu' + k + 'v').textContent = k === 'lengte' ? kommaGetal(KOVU_AURA[k], 2) + ' Amir' : Math.round(KOVU_AURA[k] * 100) + '%';
+  }
+}
+for (const k of KOVU_AURA_PAUZE) document.getElementById('pzkovu' + k).addEventListener('input', e => {
+  KOVU_AURA[k] = Number(e.target.value); prooiRanden = new Map(); kovuAuraPauzeToon(); kovuAuraBewaar();
+  const d = document.getElementById('kovuaurapaneel'); if (d && d.toon) d.toon();   // het sandboxpaneel loopt mee
+});
+document.getElementById('pzkovubtn').onclick = () => { document.getElementById('pzkovu').classList.toggle('on'); kovuAuraPauzeToon(); };
+document.getElementById('pzkovustd').onclick = () => {
+  for (const k of KOVU_AURA_PAUZE) KOVU_AURA[k] = KOVU_AURA_STANDAARD[k];
+  prooiRanden = new Map(); kovuAuraPauzeToon(); kovuAuraBewaar();
+};
+// de knop alleen waar Kovu is: Test 104 (level.kovu) en de sandbox met de knop Kovu
+function kovuAuraKnopToon(){
+  const heeft = !!((level && level.kovu) || (sandbox && sbKovu));
+  document.getElementById('pzkovubtn').style.display = heeft ? '' : 'none';
+  if (heeft) kovuAuraPauzeToon(); else document.getElementById('pzkovu').classList.remove('on');
+}
 // de knop alleen in Test 60 (rolWorpProef) en in de sandbox
 function rolWorpKnopToon(){
   const heeft = !!(sandbox || (level && level.rolWorpProef));
@@ -69865,6 +70097,7 @@ function toMenu(){
   if (pvp && pvp.fase !== 'lobby' && !pvp.weg){ mpNaarLobby(true); return; }   // Multiplayer: allebei terug naar de lobby, de verbinding blijft
   if (pvp && pvp.weg) pvpStop();                 // de verbinding is weg: dicht, en terug naar Host en Join
   luifelPaneelUit();                             // het paneel van Stad 11 en de sandboxknop Trampoline
+  kovuAuraPaneelUit();                           // het afstelpaneel van de vlammenaura van Kovu (sandboxknop Kovu: tuning)
   if (mkTestActief){ mkTestActief = false; document.getElementById('mkterug').classList.remove('on'); }   // een test uit de Level Maker netjes opruimen
   paused = false; pauseEl.classList.remove('on');
   won = false; document.getElementById('win').classList.remove('on');
@@ -80375,7 +80608,13 @@ document.getElementById('sbkovu').onclick = e => {
   e.target.textContent = 'Kovu: ' + (sbKovu ? 'aan' : 'uit');
   flashHint(sbKovu ? 'Kovu naast de gewone stok (zet de stokken aan): omsingeld door 3 vijanden ontwaakt hij, vijanden trager, minder schade, 1 op 4 een groene treffer' : 'Weer de gewone stokken'); cv.focus();
 };
-document.getElementById('sbkovuuitleg').onclick = () => kovuUitleg();   // het venster van Kovu nog een keer (kovuUitleg)
+document.getElementById('sbkovuuitleg').onclick = () => kovuUitleg();
+// het afstelpaneel van de vlammenaura (KOVU_AURA): zet de stokken en Kovu aan als dat nog niet zo is
+document.getElementById('sbkovuvlam').onclick = () => {
+  if (!sbStokken) document.getElementById('sbstokken').click();
+  if (!sbKovu) document.getElementById('sbkovu').click();
+  kovuUitlegGezien = true; kovuAuraPaneel(); cv.focus();
+};   // het venster van Kovu nog een keer (kovuUitleg)
 // ---- de Shield Piercer: aan en uit (zie "de Shield Piercer") ----
 document.getElementById('sbpiercer').onclick = e => {
   sbPiercer = !sbPiercer; spStap();

@@ -493,6 +493,25 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   kruisboogbandiet, zweepman en Reinier (v1 en v2); niet de bazen en niet het goudaapje (dat loopt op `bavKlok`). Hun
   projectielen ook, als de schutter zelf in de cirkel staat: het gif (`venom`), de bout (`krbPijlen`) en de dolk (`banDolken`)
   onthouden van wie ze zijn (`van`) en vliegen met `kovuTraagK(van)`. Een schutter buiten de cirkel schiet gewoon.
+- De vertraagde vijanden krijgen een groene rand om hun silhouet (02-12-2026), zodat je ziet wie er in de cirkel staat:
+  `kovuVijandGloed` (vanuit `kovuStap`) zet per vijand `s.kovuG`, op met `KOVU.op`, weg met drie keer `KOVU.af`. De rand is die
+  van de Pathfinder-prooi (`prooiRandBak` met `groen`, de `ctx.drawImage`-wrapper met `prooiGloedS`), dus gebakken en niet elk
+  beeld opnieuw; een prooi houdt zijn rode rand. In de tekenlussen van slang, schorpioen, fosforslang, hyena, bandiet,
+  schildbandiet, kooiman, kruisboogbandiet, zweepman en Reinier. In Co-op ziet ieder alleen de rand van zijn eigen Kovu, want
+  de vertraging zelf rekent de host nog alleen met zijn eigen Kovu.
+- De vlammenaura (02-12-2026, in plaats van de losse vlammetjes, die de opdrachtgever druppels vond): onder de groene rand
+  brandt een aura van groen vuur om het hele lijf, met tongen die naar beneden lopen. In de drawImage-wrapper (`prooiGloedS`)
+  komt onder elk plaatje van de vijand de aura (`kovuAuraBak`), dan de rand, dan het plaatje, en met `voor` nog een deel van de
+  aura erover; afgeknipt aan de onderkant van het plaatje (zijn voeten). De brandstof is het vervaagde silhouet (een keer per
+  plaatje berekend en bewaard, `kovuBrandstof`), per kolom naar beneden uitgesmeerd, en per cel vuur = brandstof min stromende
+  ruis (`kovuRuisVeld`), ingekleurd met `KOVU_KLEUR`. Op een grove maat (`KOVU_AURA_CEL`, 64 cellen per Amir) en zonder het doek
+  terug te lezen: zo'n 0,4 ms per vijand in de proefomgeving zonder GPU. Hooguit vier plaatjes per vijand per beeld. De
+  getallen in `KOVU_AURA` (`rand`, `sterkte`, `lengte`, `breed`, `zacht`, `tongen`, `snelheid`, `wiebel`, `voor`), gekozen
+  door de opdrachtgever in het artifact "Kovu flame aura tuning". In de sandbox stelt **Kovu: tuning** (onder Speer en
+  spullen) ze live af, met een voorbeeld op elke vijand, drie bandieten, Copy values en Reset (`kovuAuraPaneel`).
+  In de pauze (Instellingen, **Kovu aura: tune**, alleen voor de designer zoals alle afstelpanelen, in Test 104 en in de sandbox
+  met Kovu) staan de drie bepalende: Fire strength (`sterkte`), Flame length (`lengte`) en Green rim (`rand`); de browser
+  onthoudt ze (`KOVU_AURA_SLEUTEL`), Default zet de waarden uit de code terug (`kovuAuraKnopToon`, `kovuAuraPauzeToon`).
 - Hij krijgt `KOVU.taai` (80%) van de schade (`hurtPlayer`).
 - 1 op 4 treffers (knikkerzak `kovuZak`, `KOVU.zak`) is een speciale treffer: `KOVU.extra` (1,5) keer de stokschade, een
   groene flits op de vijand (`kovuTeken`, `kovuFlitsen`) en `sounds/kovu/raak.mp3`. Sinds 01-12-2026 op elke vijand: de bandiet

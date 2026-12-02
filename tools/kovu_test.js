@@ -26,7 +26,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForTimeout(1500);
   for (const naast of ['hout', 'klauw', 'goud', 'ardhi']){
     await page.evaluate(n => {
-      duoKeuze.kovuNaast = n; duoKeuzeDoor = true;
+      duoKeuze.kovuNaast = n; duoKeuzeDoor = true; kovuUitlegGezien = true;   // het uitlegvenster pauzeert het spel
       const lv = JSON.parse(JSON.stringify(TEST_104)); lv.bandietGolf = null; lv.tips = [];
       setLevel(0, [lv]); beginPlay('medium');
     }, naast);
