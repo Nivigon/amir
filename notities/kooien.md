@@ -26,7 +26,7 @@ heten de velden `dierkooien` en `kistjes`, en de code `DKOOI`/`dk...`.
     (standaard leemkleur 176,146,112). Nooit grijzer of waziger dan de muur erachter, anders leest hij als achter de
     muur. Geef bij een oranje huis een warmere `kleur` mee.
   - `vg: true`: groot (1,8), donker (0,3, warme tint) en onscherp voor de camera, na de voorgrond, met parallax 1,3.
-  - `dekking`: het donker over het beest (standaard 0,3 zonder doek, 0,62 met doek).
+  - `dekking`: het donker over het beest (standaard 0,3 zonder doek, 0,62 met doek); met de kooischaduw schuift het het verloop.
 - `kistjes: [{x, f, achter, vg, s}]`: 0,7 Amir breed, de bovenkant op 0,39 Amir; je staat op de middelste helft
   (het doek is bol), de voeten 0,04 Amir in de stof. Het is de opstap naar een hoge kooi, maar ook gewoon sfeer en een
   manier om ergens makkelijker op of af te komen (een galerij, een kraam).
@@ -57,11 +57,17 @@ Spawn op een kooi: `{x, k: 'bandiet', dak: 'kooi'}` (`stadDakPlek` kiest dan all
   (`DKOOI.doeken`, gemeten op de Grok-platen). Een kooi op de looplijn krijgt de schuine slagschaduw van de stad
   (`STAD_SLAG.ton`) en een contactstreep. Stoep en voorgrond worden een keer per maat en schaal in een eigen canvas
   gebakken (`dkPlaat`, `dkCache`).
+- **De kooischaduw** (`DKOOI.schaduw`, `dkSilhouet`, `dkSchaduwVerloop`): je moet moeilijk kunnen zien wat erin zit.
+  Het beest wordt op een los canvas getekend en met source-atop donker ingekleurd (`sil` 0,8, met doek `silDoek` 0,9),
+  zodat alleen zijn vorm en beweging overblijven; gaat de deur open, dan ebt het silhouet weg terwijl hij naar buiten
+  stapt. Daaroverheen een verloop in plaats van een egale laag: bovenin zwaar (`boven`), onderin licht (`onder`), onder
+  het doek nog wat donkerder (`doek`). `aan: false` geeft de oude egale laag. Geprobeerd en afgewezen (2-12-2026): de
+  onderkant lichter (dan lees je de vorm juist beter) en schuine banen licht door de spijlen (lazen als glas).
 - **Lui laden:** `dkLaadLevel` in `laadLevel`, `dkReset` naast `tonReset`.
 
 ## Sandbox
 
-De stad, **Dierenkooien** (decor) en **Kooien open**: een lage met een hyena, een hoge met een bandiet, een slangenkooi
+De stad, **Cage shadow** (de kooischaduw aan of uit, om te vergelijken), **Dierenkooien** (decor) en **Kooien open**: een lage met een hyena, een hoge met een bandiet, een slangenkooi
 en een volle die dicht blijft.
 
 ## Assets
