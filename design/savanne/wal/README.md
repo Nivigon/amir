@@ -1,116 +1,104 @@
-# De wal van het savannedorp (The Raid, Co-op Survival)
+# De dorpsmuur van The Raid (Co-op Survival, savanne)
 
-Een korte, ronde wal van leem dwars over de vloer, in vol zijaanzicht, met een poortdoorgang erdoor. Bandieten komen
-van rechts en lopen tegen de wal en zijn poort aan; het dorp ligt links erachter. Je vecht bovenop, op de stelling
-ernaast en in de doorgang.
+Een dikke wal van leem in vol zijaanzicht, met een poort waar de bandieten (van rechts) op stuiten en een doorgang
+naar het dorp (links). Hij staat dwars over de vloer tot aan de voorrand, zodat je er niet voorlangs kunt. Bovenop
+loop je en vecht je; aan de dorpskant gaat er een trap van leem de diepte in naar boven, aan de buitenkant staat een
+oude kar met kisten waar je in drie sprongen op klimt. Achter de wal loopt de dorpsmuur verder.
 
-Wat vastligt (Tom, 2-12-2026). Dit is weer **de eerste ronde wal** (Grok 5fc97d6b); de lange wal met afgebrokkelde
-hoeken en puin is vervallen.
-- **Heel en rond, niet vervallen.** Het leem en de kleur van de koepelhut, met de kleine ingesloten plekjes leemsteen
-  zoals op de hut, afgeronde uiteinden en een kap van donkere aangestampte aarde. **Geen afgebrokkelde hoeken, geen
-  kapotte randen, geen blootliggend metselwerk aan de bovenhoeken of de uiteinden, geen puin.**
-- **Een wal, geen hut**: iets rechtere zijwanden en een plattere kap dan de eerste versie; de uiteinden blijven rond.
-- **2,4 Amir breed en 1,6 Amir hoog** tot het loopvlak. De gang erdoor is 1,56 Amir: een korte poortdoorgang.
-- **Zijaanzicht**, dwars over de hele vloer tot aan de voorrand, zodat je er niet voorlangs kunt.
+Vastgelegd met Tom (2-12-2026):
+- **Heel en rond, niet vervallen.** Het leem van de koepelhut, afgeronde vormen, een kap van donkere aangestampte
+  aarde. Geen afgebrokkelde hoeken, geen puin, geen pijlen of schroeiplekken.
+- **Trap, wal en achtermuur zijn hetzelfde leem**, zodat het een bouwwerk is.
+- **Het loopvlak ligt 1,9 Amir boven de looplijn**, zodat de kar ervoor in drie sprongen werkt.
+- **Kar en achtermuur zijn losse voorwerpen**: elk een eigen plaatje, in het spel te verplaatsen.
 - **Alleen de poort raakt beschadigd**; de muur is in alle standen dezelfde.
+- Geen balk boven de poort, geen stelling, geen doorntakken.
 
-Nagekeken in het spel naast de hutten en Amir: `bron/proef_in_spel.jpg` (wal, stelling en kar); de vijf standen van de
-poort naast elkaar: `bron/proef_standen.jpg`.
+Nagekeken: `bron/proef_in_spel.jpg` (alles samen met Amir op elk loopvlak) en `bron/proef_standen.jpg` (de vijf
+standen van de poort).
 
-## De wal: zes plaatjes op een kader
+Alles op 259 px per Amir.
 
-Alle **859 x 681**, 259 px per Amir: wisselen zonder iets te verschuiven.
+## De wal: vijf standen en twee schaduwlagen op een kader
 
-| bestand | wat je in een gevecht ziet |
+Alle **1053 x 745**, zodat je ze zonder verschuiven wisselt en de schaduw op zijn plek blijft.
+
+| bestand | wat |
 | --- | --- |
 | `wal_heel.png` | poort dicht en heel |
-| `wal_schade1.png` | een gat midden in de planken |
-| `wal_schade2.png` | twee planken weg, de dwarsbalken hangen er nog |
-| `wal_schade3.png` | alleen de onderste dwarsbalk, een hele plank en twee stompen |
+| `wal_schade1.png` | een gat midden in de planken, je ziet de gang erachter |
+| `wal_schade2.png` | twee planken weg, de dwarslatten hangen er nog |
+| `wal_schade3.png` | alleen de onderste lat, een plank en twee stompen |
 | `wal_kapot.png` | lage stompen, de doorgang open |
-| `wal_kaal.png` | de wal zonder doorgang, zonder poort en zonder balk (wel met de staken) |
+| `wal_schaduw.png` | de slagschaduw die de wal naar rechtsachter werpt (zon linksboven) |
+| `wal_grondschaduw.png` | de schaduw op de vloer langs de voet |
 
-### Lijnen
+### Lijnen (in het kader)
 
-- **Looplijn van de vloer: y = 621.** Zet het plaatje met deze rij op de looplijn, niet met zijn onderkant.
-- **Voorrand: y = 671.** De wal loopt 50 px onder de looplijn door, tot waar de vloer ophoudt.
-- **Loopvlak bovenop: y = 206**, in de bovenrand van de donkere kap: **1,6 Amir** boven de looplijn. Het loopt van
-  x 175 tot x 683 (bijna 2 Amir). Er is geen apart bovenvlak van bovenaf geschilderd; de voeten staan in de rand van
-  de kap.
-- **De staken**: vijf dikke, scherpe staken met een doornige dwarstak, van y 33 tot de kap, 0,65 Amir boven het
-  loopvlak. Ze staan achter de kap (de kap is eroverheen getekend) en bedekken het loopvlak niet. Decor: teken de
-  personages ervoor.
-- **De wal zelf**: x 115 tot x 745 op 200 px boven de looplijn (2,43 Amir).
-- **De doorgang links** (dorpskant): x 111 tot 207, de boog komt tot y 284: 1,3 Amir boven de looplijn. Geen plat
-  zwart vlak: langs de binnenkant van de boog een band leem die de dikte van de muur laat zien, en licht dat van links
-  (het dorp) naar binnen valt, onderin het sterkst.
-- **De poort rechts** (bandietenkant): de boog loopt van x 611 tot de rand van de wal (x 745) en komt tot y 321:
-  1,16 Amir boven de looplijn. De planken beginnen op x 629. Om de boog een hele, nette rand leemsteen van 24 px. De
-  botsing van de poort hoort op de rechterrand van de wal.
-- **De balk boven de poort**: x 577 tot 801, y 281 tot 327. Hij steekt 56 px rechts uit de muur; decor.
-- **De gang** loopt binnendoor van x 207 tot x 611 (1,56 Amir), op de looplijn.
+- **Looplijn: y = 669.** Zet het kader met deze rij op de looplijn van het level, niet met zijn onderkant.
+- **Voorrand: y = 719.** De voet loopt 50 px onder de looplijn door, tot waar de vloer ophoudt.
+- **Loopvlak bovenop: y = 177**, in de bovenrand van de donkere kap: 1,9 Amir boven de looplijn. Het loopt van de
+  bovenkant van de trap (x 255) tot de borstwering.
+- **Borstwering:** x 662 tot 863, bovenkant y 169 (een fractie hoger dan het loopvlak, je stapt er gewoon op). De drie
+  staken erin komen tot y 63; ze zijn decor, teken de personages ervoor.
+- **Verhoging:** het hogere stuk muur met de balkkoppen achter het loopvlak, bovenkant y 19. Decor, geen botsing.
+- **Trap:** x 44 tot 255, aan de dorpskant. Je kijkt tegen de treden aan, hij klimt van je af. De bovenste trede ligt
+  zo'n 0,2 Amir onder het loopvlak. Voorstel: E bij de voet en een korte fade, zoals de stadstrap.
+- **Doorgang links:** x 250 tot 323, boog tot y 370 (1,15 Amir hoog).
+- **Poort rechts:** planken van x 761 tot 874, boog tot y 394 (1,06 Amir hoog). De botsing van de poort hoort op de
+  rechterrand van de wal (x 881).
+- **De gang** loopt binnendoor van x 323 tot 761 (1,7 Amir), op de looplijn.
+- **De wal zelf:** x 44 tot 881 (3,2 Amir met de trap).
 
-## De stelling: `stelling.png`
+## De kar: `kar.png` en `kar_schaduw.png`
 
-Een ruwe houten stelling voor de dorpskant: een dek van dikke planken op palen met touw, links een ladder, open
-eronder. Zelfde verweerde hout als de poort.
+Een losse oude handkar met twee kisten, zakken en een mand. Zet hem waar je wilt; in de proef staat hij met zijn
+linkerkant op x 780 van het walkader, zodat de kisten half achter de poort staan.
 
-- Maat **780 x 433** (3,0 Amir lang).
-- **Looplijn van de planken: y = 17** (in het bovenvlak van het dek), **1,6 Amir** boven de grond, gelijk met het
-  loopvlak van de wal.
-- **Grondlijn: y = 432**, de onderste rij (de voet van de palen).
-- De onderkant van het dek ligt op y 68: daaronder is 1,4 Amir vrij, dus je loopt er rechtop onderdoor. De palen
-  staan op x 24 tot 142 (met de ladder), x 429 tot 456 en x 693 tot 737; ze zijn decor, geen botsing.
-- **Aansluiten:** zet de rechterrand van de stelling tegen de linkerwand van de wal (x 115 van de wal, in de proef
-  14 px overlap), grondlijn op de looplijn. Het dek sluit dan aan op de kap. De rechterpaal staat naast de doorgang;
-  wie uit de gang komt loopt er op de looplijn langs.
-- De ladder links is decor of een klimplek, naar keuze bij het inbouwen.
+- Maat **521 x 355**. **Grondlijn: y = 354** (de onderste rij), zet die 4 px onder de looplijn.
+- **Bovenop de kisten: y = 1**, x 24 tot 216 (1,36 Amir boven de grond).
+- **Karbodem: y = 170**, x 2 tot 398 (0,71 Amir). Rechts van de kisten (x 216 tot 398) is hij vrij om op te staan.
+- `kar_schaduw.png` (581 x 385) is zijn schaduw op de vloer: teken hem eerst, 40 px links van de kar en met dezelfde
+  bovenkant.
 
-## De opstappen: twee losse plaatjes
+De sprongen naar boven: vloer, karbodem (0,71), kisten (+0,65), borstwering en loopvlak (+0,57). Amir haalt 0,8.
 
-Elk **0,8 Amir** van de grond tot het sta-vlak, dus een sprong erop en een sprong naar de wal of de stelling.
+## De achtermuur: `achtermuur.png`
 
-| bestand | maat | waar | sta-vlak | grondlijn |
-| --- | --- | --- | --- | --- |
-| `opstap_treden.png` | 321 x 218 | binnen, dorpskant (links van de wal): vier treden van leem, oplopend naar rechts, de rechte kant tegen de wal | y = 11, van x 165 tot 313 (de bovenste trede); de treden eronder op 0,2, 0,4 en 0,6 Amir | y = 217 |
-| `opstap_kar.png` | 488 x 219 | buiten, bandietenkant (rechts van de wal): een kapotte houten kar op een stut, met zakken en een mand eronder | y = 12, van x 15 tot 473 (het plankenbed) | y = 218 |
+Een los stuk dorpsmuur in hetzelfde leem als de wal, iets rustiger omdat hij verder weg staat.
 
-- De grondlijn van een opstap is zijn onderste rij: zet die op de looplijn.
-- Het sta-vlak is het bovenvlak van de bovenste trede en van het karbed; de voeten staan net in dat vlak.
-- **Plaatsen:** de gang zit aan de voet van beide einden van de wal, dus een opstap pal ertegen staat voor de opening
-  of de poort. Zet hem als een kei of kraam: je springt erop, maar loopt er op de looplijn gewoon langs (teken de
-  personages op de vloer ervoor). Dan blijft de gang vrij.
-- Spiegelen mag voor de andere kant; de treden lopen dan op naar links.
+- Maat **521 x 445**, **voet: y = 444** op de looplijn, bovenkant rond y 10 (1,68 Amir hoog), golvend.
+- Links een rond eind, rechts recht: die kant verdwijnt achter de wal. Gespiegeld is het het stuk voor de andere kant.
+- In de proef staat het linkerstuk met zijn rechterkant 70 px in de wal (x 114 van het walkader) en het rechterstuk
+  gespiegeld vanaf x 811.
 
-## Inbouwen (voorstel)
+## Volgorde van tekenen (voorstel)
 
-- Botsing: een blok van x 115 tot 745 voor wie op de vloer loopt, een loopvlak op y 206 dat links doorloopt over de
-  stelling, en de gang op de looplijn die open is zodra de poort kapot is (van het dorp uit mag je er altijd in tot
-  aan de poort).
-- **De voorkant vervaagt als er iemand in de gang is** (speler of vijand), zoals bij de holle stam (`holstamVoor`),
-  zodat je het gevecht in de gang ziet. Personages in de gang teken je achter de wal.
-- De poort heeft levens; wissel het plaatje per stand.
-- `amir-king-of-africa.html` is niet aangeraakt. Daarna `python3 tools/gen-offline-manifest.py`.
+1. `achtermuur.png` (links, en gespiegeld rechts)
+2. `kar_schaduw.png`, dan `kar.png`
+3. `wal_schaduw.png`, **alleen op wat er al staat**: laat hem in het spel vallen op de achtermuur en de kar (met
+   `source-atop` op een laag met die twee), niet op de lucht. Zo klopt de schaduw waar je de kar ook neerzet.
+4. `wal_grondschaduw.png` op de vloer
+5. de personages
+6. `wal_<stand>.png`. Staat er iemand in de gang, laat de voorkant dan vervagen (zoals `holstamVoor`).
 
-## Grok en de scripts
+`amir-king-of-africa.html` is niet aangeraakt. Daarna `python3 tools/gen-offline-manifest.py`.
 
-Alles in Toms Grok, witte achtergrond. Draai de scripts vanuit deze map.
+## Grok en het script
 
-- **5fc97d6b-4b7e-49ab-9db3-522dd9e96736**: de ronde wal, gemaakt uit de koepelhut zelf (`hut_koepel_groot.png`,
-  `bron/wal_start_koepelhut.jpg`). Bron: `bron/wal_grok_5fc97d6b.jpg`. Dit is de muur.
-- **b058b6a3-e94a-48c4-b134-c0b7907be72c**: de vervallen lange wal. Daarvan worden alleen de staken en een stukje
-  leemsteen (voor de rand om de poort) gebruikt: `bron/staken_grok_b058b6a3.jpg`. De muur zelf, de afgebrokkelde
-  hoeken en het puin daarvan zijn niet meer in gebruik.
-- **2a5ffea9-0278-43c0-a60c-f36fbbdfd1e8**: de stelling. Bron: `bron/stelling_grok_2a5ffea9.jpg`.
-- **2a603653-c650-44c5-ab08-8a4813fb6457**: de twee opstappen. Bron: `bron/opstap_grok_2a603653.jpg`, script
-  `bron/opstap_knip.py`.
-- `bron/wal_knip.py` maakt de zes plaatjes van de wal en de stelling. In volgorde: de ronde wal uitknippen, de kap
-  0,6 keer zo dik maken (platter), het midden inkorten tot 2,5 Amir, de schuinte van de zijwanden halveren (rechter,
-  de ronding blijft), schalen naar 1,6 Amir, de voet 50 px oprekken tot de voorrand, vijf dikke staken achter de kap,
-  de doorgang links met zijn dagkant en licht, de poort rechts met zijn rand leemsteen, de balk (hout uit het dek van
-  de stelling) en de schadestanden.
-- **Gerekend, geen Grok:** de platte kap en rechtere wanden, de doorgang, de boog en de rand van de poort, de balk, en
-  alle schadestanden. De schadestanden zijn maskers over de hele poort uit `poort/poort_heel.png`, met een gezaagde
-  rand als splinters. De oude standen in `poort/` worden niet meer gebruikt.
-- Wat niet werkte bij Grok: de poort en de boog in de zijkant laten zetten (ze kwamen op de voorkant), een halve
-  poort vragen, en een edit op een edit (geribbeld leem).
+Alles in Toms Grok, witte achtergrond. Draai het script vanuit deze map: `python3 bron/wal_knip.py .`
+
+De weg ernaartoe: de ronde wal 5fc97d6b, de trap ernaast 6b9ad64d, de verhoging erachter 4f2406a7, trap en
+verhoging in hetzelfde leem ebe6e91d, de kar ervoor f562cd32, en het geheel lager, met de doorlopende muur
+**d5fcb4e0**. Dat laatste beeld is de bron van de wal.
+
+- `bron/wal_grok_d5fcb4e0.jpg`: het hele beeld op volle grootte (1936 x 1024).
+- `bron/kar_grok_f562cd32.jpg`: de kar op volle grootte.
+- `bron/wal_knip.py` doet, in volgorde: de pijlen en de schroeiplek weg (leem van ernaast eroverheen), de wal los van
+  het wit, de bleke muur en de kar, het licht (warm linksboven, donkerder naar de voet en de bandietenkant), de
+  schadestanden van de poort, de schaduwlagen, schalen naar 259 px per Amir, de achtermuur uit het leem van de wal,
+  en de kar (de kisten 65 px lager, zodat de sprongen kloppen).
+- **Gerekend, geen Grok:** de schadestanden (maskers met een gezaagde rand, de gang erachter), de schaduwen, het
+  licht, de achtermuur en de verlaging van de kisten.
+- Wat niet werkte bij Grok: de poort in de zijkant (kwam op de voorkant), een halve poort, en een edit op een edit
+  bleef soms hangen (de wal werd maar een klein stukje lager, en Grok schilderde de hele wal elke keer opnieuw).
