@@ -434,8 +434,12 @@ donker echt donker is en alleen de fakkels en de ramen er licht in snijden (`don
 - **De lobby:** onder "Time of day" vinkt de host aan welke versies meedoen (`pvp.inst.coop.licht`, bewaard in `amir.mp`).
   Standaard staan de dag, de avond en de nacht aan en de diepe nacht uit (`MPC_VERSIE.standaard`), want die is echt
   zwaarder. De laatste die aan staat kun je niet uitvinken. Staat er maar een aan, dan wisselt de map niet.
-- **Kiezen:** de host kiest bij de start (`mpCoopStart`, ook na R) een willekeurige uit de aangevinkte (`mpcVersieKies`, `mpcVersiesAan`), en aan het begin van ronde
-  4, 7, 10 enzovoort (`MPC_VERSIE.elke`, in `mpcHostStap`) een andere dan de huidige. Dat staat los van `winkelNa`.
+- **Kiezen:** de host kiest bij de start (`mpCoopStart`, ook na R) een willekeurige uit de aangevinkte (`mpcVersieKies`, `mpcVersiesAan`). Een andere dan de huidige komt
+  nooit meer midden op straat: op weg naar de winkel beslist de host al welke versie het na de winkel is
+  (`mpcVersieNaWinkel`: een andere als er sinds de vorige wissel `MPC_VERSIE.elke` rondes gespeeld zijn, bijgehouden in
+  `C.versieRonde`), stuurt hem mee in het bericht `winkel` (`v`), en iedereen zet hem zelf in `mpcWinkelUit`
+  (`C.winkelVersie`). Binnen zie je de lucht niet, dus wie naar buiten komt staat meteen in de nieuwe tijd. Alleen met
+  `winkelNa: 0` (geen winkel) wisselt het nog aan het begin van ronde 4, 7, 10 enzovoort (in `mpcHostStap`).
 - **Sync:** `mpcVersieWissel` stuurt `{t: 'cv', v}` naar de gasten; ook elke `cs` draagt `v`, zodat een gast die er een
   mist hem binnen een seconde toch heeft. Een gast begint op de avond tot de host het zegt.
 - **De fakkels hangen aan de muren:** per gevel een deel van de muur (van links naar rechts) en een hoogte in Amir
