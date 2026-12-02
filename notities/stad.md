@@ -457,7 +457,7 @@ Overdag en 's avonds trekken boven Ishmul witte reigers over (`stadReigers`). Bi
   het startbeeld en de aansluitbeelden. Ze laden pas bij de eerste nacht (`vlmLaad`), niet in `KLEIN_FAM` (zoals de gordijnen).
 - In de sandbox onder Beeld, **Bat**: off (alleen bij nacht in Ishmul), bag (overal, met de zak) en fly away (altijd wegvliegen).
 
-Nog niet: geluid. Een zacht fladdergeluid alleen bij de dichte vleermuis (niet de verre) komt nog, via ElevenLabs.
+- **Geluid**: `sounds/vleermuis.mp3` (ElevenLabs Sound Effects, het origineel in `sounds/bron/vleermuis_elevenlabs.mp3`, 17 dB harder gezet en kort uitgefaded), een keer als de dichte vleermuis in beeld komt (`VLM.geluid`). De verre zijn stil.
 
 ## De stadstrap
 

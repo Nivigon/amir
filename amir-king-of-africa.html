@@ -38983,14 +38983,17 @@ const VLM = {
   dicht: { span: 0.26, wacht: [18, 35], hoog: [1.2, 1.85], v: [3.4, 4.6], zig: 0.42, elk: [0.16, 0.38], weg: [2, 6] },
   // wegvliegen: draai = hoe lang het omdraaien duurt (s), dan krimpt hij (krimp per seconde) en stijgt hij (Amir per s)
   weg: { draai: 0.75, krimp: 0.75, stijg: 1.4, uit: 0.2 },
+  // het fladderen (ElevenLabs, sounds/vleermuis.mp3): alleen bij de dichte, een keer als hij in beeld komt
+  geluid: { src: 'sounds/vleermuis.mp3', vol: 0.5 },
   // de verre: elke = afstand tussen twee plekken (deel van W), leeg = kans op een lege plek, hoog = boven de verste rij
   // huizen (deel van H), span = de grootte (deel van H), v = hoe snel de rij trekt (px per s)
   ver: { elke: 0.34, leeg: 0.3, hoog: [0.10, 0.40], span: [0.016, 0.03], v: 16, alfa: 0.85 }
 };
-let vlmMeta = null, vlmImgs = null, vlmDicht = null, vlmWacht = 4, vlmZak = [], vlmSb = 0;   // vlmSb: de sandboxknop (0 uit, 1 de zak, 2 altijd wegvliegen)
+let vlmMeta = null, vlmImgs = null, vlmDicht = null, vlmWacht = 4, vlmZak = [], vlmSb = 0, vlmSnd = null;   // vlmSb: de sandboxknop (0 uit, 1 de zak, 2 altijd wegvliegen)
 function vlmLaad(){
   if (vlmImgs) return;
   vlmImgs = { fladder: [], draai: [], rug: [] };
+  vlmSnd = banStemmen(VLM.geluid.src, 2);
   fetch(VLM.dir + 'vleermuis.json').then(r => r.json()).then(m => {
     vlmMeta = m;
     for (const k in vlmImgs) for (let i = 0; i < m.sets[k]; i++)
@@ -39054,6 +39057,7 @@ function vlmDichtTeken(cx, world, scale, groundY, dtSpel){
   const sx = cx + (B.x - world), sy = groundY - (B.h + B.dy) * A;
   { const m = ctx.getTransform(); B.sx = m.a * sx + m.c * sy + m.e; B.sy = m.b * sx + m.d * sy + m.f; }   // de plek op het doek (voor de proef)
   if ((B.x - world) * B.dir > half + A * 2 || B.alfa <= 0 || B.h > 12){ vlmDicht = null; return; }
+  if (!B.gehoord && Math.abs(B.x - world) < half + A * 0.5){ B.gehoord = true; if (vlmSnd) banStemSpeel(vlmSnd, VLM.geluid.vol); }   // hij komt in beeld: fladderen
   let im;
   if (B.fase === 'vlieg') im = vlmBeeld('fladder', vlmLusI(B.t, 24));
   else if (B.fase === 'draai') im = vlmBeeld('draai', Math.min(47, Math.floor(B.ft / VLM.weg.draai * 48)));
