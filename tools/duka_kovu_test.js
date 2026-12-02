@@ -46,7 +46,7 @@ const srv = http.createServer((q, r) => {
   await page.evaluate(() => { dukaKovu.t = 9; });                  // een stuk in het vertellen (vertel1 loopt)
   await page.waitForTimeout(600); await schiet('2b_vertellen');
   ok('het vertellen: ondertitel van vertel1', await page.evaluate(() => dukaKovuSfeer.W.s_vertel1 && dukaZeg.tot > performance.now() && dukaZeg.tekst.length > 3), await page.evaluate(() => dukaZeg.tekst));
-  await page.evaluate(() => { dukaKovu.t = DKOVU.vertel.duur - 1; });   // naar het eind van het vertellen
+  await page.evaluate(() => { dukaKovu.t = dukaKovuVertelDuur() - 1; });   // naar het eind van het vertellen
   await page.waitForFunction(() => dukaKovu && dukaKovu.stap === 3 && dukaKovu.breekT !== null, null, { timeout: 30000 });
   await page.waitForTimeout(1200); await schiet('3_lus_breekt');
   ok('de bijl breekt in de lus', await page.evaluate(() => dukaKovu.breekT > 0));

@@ -666,7 +666,8 @@ Welk script draai je na welke wijziging (de volledige uitleg staat in `notities/
 - **Fontein** (`design/stad/fontein.png`, uit de Grok-plaat in `design/stad/bron/fontein.webp`) → `tools/fontein_knip.py`, daarna `gen-offline-manifest.py`; een nieuwe plaat vraagt nieuwe maten in `WATER.soort.fontein`
 - **Winkelspullen, het derde vel** (`design/stad/binnen/spul_*.png`, uit `bron/spullen_vel3.png`) → `tools/spul_knip.py`, daarna `gen-offline-manifest.py`
 - **Winkelinrichting** (`design/stad/binnen/toonbank_leem.png`, `plank_pin.png`, `wand_*.png`, `kruik_groot.png`, `zak_*.png`, `manden.png`, uit `bron/winkel_b.jpg`) → `tools/winkel_b_knip.py`, daarna `gen-offline-manifest.py`
-- **Duka en Kovu** (`karakters/duka/kovu1` tot `kovu4` en `kovu.json`, uit de clips in `karakters/duka/kovu_bron/`) → `tools/duka_kovu_knip.py` (met `--blad map` een contactblad met het anker en de as), daarna `gen-offline-manifest.py`
+- **Duka en Kovu** (`karakters/duka/kovu1` tot `kovu5` en `kovu.json`, uit de clips in `karakters/duka/kovu_bron/`) → `tools/duka_kovu_knip.py` (met `--blad map` een contactblad met het anker en de as), daarna `gen-offline-manifest.py`
+- **De dode bijl van Duka** (`design/kovu/bijl_dof.png` en `design/kovu/breek/dof/`, uit `bijl.png` en de breekanimatie, ook na `tools/kovu_breek.py`) → `tools/kovu_dof.py` (`--blad bestand` om na te kijken), daarna `gen-offline-manifest.py`
 - **Kivuli** (`karakters/kivuli/`, uit de Grok-clips van Tom) → `tools/kivuli_knip.py <map met de mp4's>` (frames komen half getemperd uit `DIM`; de lantaarn: `tools/kivuli_lantaarn.py`), daarna `gen-offline-manifest.py`
 - **De slangenkop** (`enemies/slang_kop/<kleur>/`, uit de Grok-koppen in `bron/`) → `tools/slang_kop.py`, daarna `gen-offline-manifest.py`
 - **De slang van Sack o' Fangs** (`enemies/slang_kivuli/`, zwart met gouden banden, uit `enemies/slang2/`) → `tools/slang_kivuli.py`, daarna `gen-offline-manifest.py`

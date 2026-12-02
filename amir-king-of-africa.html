@@ -39970,7 +39970,7 @@ function dukaKovuNetZet(kv){
   dukaKovuLaad(); if (!dukaKovuKlaar()){ winkelMan.flip = true; return; }   // nog aan het laden: zolang de gewone Duka, naar de klant
   const [stap, t, bt, p] = kv;
   if (!K || K.stap !== stap || K.p !== p || Math.abs(K.t - t) > 0.3){
-    dukaKovu = { stap, t, breekT: bt < 0 ? null : bt, p, los: K && K.p === p ? K.los : false, ank: K && K.p === p ? K.ank : null };
+    dukaKovu = { stap, t, breekT: bt < 0 ? null : bt, p, los: K && K.p === p ? K.los : false, ank: K && K.p === p ? K.ank : null, uitVertel: stap === 3 && !!K && (K.stap === 'vertel' || K.uitVertel) };
     if (!K || K.p !== p) dukaKovuAankondig(p);
   }
   winkelMan.fase = 'kovu';
@@ -40062,7 +40062,7 @@ function dukaWolkTeken(groundY, scale, cx){
 }
 // ---- Duka en Kovu ----
 // Duka neemt Veteran's Axe aan, bekijkt hem, legt hem op de toonbank (daar speelt de breekanimatie, design/kovu/breek/),
-// werkt hem om tot Kovu en geeft hem terug. Frames: karakters/duka/kovu1 tot kovu4 (tools/duka_kovu_knip.py, uit de
+// werkt hem om tot Kovu en geeft hem terug. Frames: karakters/duka/kovu1 tot kovu5 (tools/duka_kovu_knip.py, uit de
 // Grok-clips in karakters/duka/kovu_bron/, zie de LEESMIJ daar). Deze set kijkt al naar rechts: niet spiegelen.
 // Op het anker van de groene balk (kovu.json: x, y, hoek, dek per frame) tekent het spel de bijl (kovu1 tot kovu3) of
 // Kovu (kovu4); de vingers die om de balk lagen (<map>_voor_NN.png) komen er weer overheen.
@@ -40076,10 +40076,17 @@ const DKOVU = {
   los: 169,                 // op dit bronbeeld van clip 4 verlaat de balk zijn hand: dan krijgt de speler Kovu
   // de wapens: lang als deel van zijn figuurhoogte, grip waar zijn hand zit (deel van de lengte vanaf de achterkant),
   // steel de y van de steel in het plaatje (de kop wijst in het plaatje naar rechts)
-  bijl: { src: 'design/kovu/bijl.png', lang: 0.5, grip: 0.5, steel: 120 },
+  // de bijl is dood (Tom, 2-12-2026): de magie is eruit, dus Duka houdt de doffe versie vast en ook op het blad ligt
+  // hij dof (tools/kovu_dof.py: bijl_dof.png en breek/dof/); pas als Kovu klaar is komt het leven terug (leven)
+  bijl: { src: 'design/kovu/bijl_dof.png', lang: 0.5, grip: 0.5, steel: 120 },
   kovu: { src: 'design/kovu/kovu.png', lang: 0.46, grip: 0.36, steel: 98.5 },
   // de breekanimatie op het blad: de bijl beslaat x 20 tot 639 van een beeld, de steel ligt op y 186
-  breek: { json: 'design/kovu/breek/breek.json', dir: 'design/kovu/breek/', bijlL: 20, bijlB: 619, steel: 186, dx: 0.25, op: 0.03 },
+  breek: { json: 'design/kovu/breek/breek.json', dir: 'design/kovu/breek/', dof: 'design/kovu/breek/dof/', bijlL: 20, bijlB: 619, steel: 186, dx: 0.25, op: 0.03 },
+  // het leven komt terug (Tom, 2-12-2026): als het breken bijna klaar is (voor s voor het eind) vloeit Kovu op het blad in
+  // duur s over van dof naar levend, met een groene gloed die opbloeit (piek) en dan zacht blijft (rust) tot hij hem
+  // oppakt en dan in uit s uitdooft, een groen licht in de donkere kamer (licht: straal in Amir) en vonkjes. kop: waar de kop van
+  // Kovu ligt in een beeld van de breekanimatie (x, y in pixels van het beeld)
+  leven: { voor: 0.35, duur: 1.1, piek: 1, rust: 0.35, uit: 1.2, licht: 1.5, kop: [585, 165], gloed: 1.1, vonk: 14 },
   // de sfeer (Tom, 1-12-2026, net als bij Kivuli): de kamer wordt donker met een warme poel rond Duka en de toonbank, en
   // music/kovu.mp3 (Suno, 32 s, de opbloei valt rond Kovu omhoog) vervangt de winkelmuziek; de gewone muziek zakt
   sfeer: { donker: [96, 88, 118], poel: 1.9, inT: 1.4, uitT: 2.0, muz: { src: 'music/kovu.mp3', vol: 0.34, in: 1.0, uit: 2.4, dempt: 0.1 } },
@@ -40088,8 +40095,8 @@ const DKOVU = {
   geluid: { neer: ['sounds/kovu/bijl_neer.mp3', 0.8], breek: ['sounds/kovu/breek.mp3', 0.85], werk: ['sounds/kovu/werk.mp3', 0.7], omhoog: ['sounds/kovu/omhoog.mp3', 0.75] },
   // wat Duka zegt (ElevenLabs, sounds/duka/kovu_*.mp3, Tom 1-12-2026), met ondertitels in zijn wolk. Per regel het
   // bestand, de duur in s en de zinnen [vanaf s, tekst] (getimed per woord met ElevenLabs Speech to Text). Het vertellen (vertel1 en
-  // vertel2) krijgt een eigen stap tussen clip 2 en 3 (K.stap 'vertel', vertel.duur s): tot de Grok-clip van Duka die
-  // vertelt er is, wiegt hij heen en weer over het eind van clip 2 (vertel.lus beelden)
+  // vertel2) krijgt een eigen stap tussen clip 2 en 3 (K.stap 'vertel', dukaKovuVertelDuur() s), met de vertelclip kovu5 (zie
+  // vertel.weg)
   stem: {
     zwaar:    { src: 'sounds/duka/kovu_zwaar.mp3', duur: 5.8, zin: [[2.1, 'Heavy.'], [3.2, 'Heavy. Hm. Heavy.']] },
     oud:      { src: 'sounds/duka/kovu_oud.mp3', duur: 4.5, zin: [[1.2, 'Old iron.'], [2.8, 'I have seen this one before...']] },
@@ -40101,7 +40108,26 @@ const DKOVU = {
   },
   // de momenten: zwaar op t in clip 1, oud op t in clip 2, vertel1 en vertel2 op t in het vertellen, geduld op breekT,
   // litteken als hij Kovu omhoog houdt (clip 4), twee bij de overhandiging (los)
-  vertel: { zwaar: 1.0, oud: 1.6, v1: 0.8, v2: 18.2, duur: 33.8, lus: 24, geduld: 1.5 },
+  // weg: de route door de vertelclip kovu5 (Grok, 2-12-2026: kijkt naar de balk, kijkt op en praat, gebaart met zijn
+  // vrije hand naar de klant, kijkt weer naar de balk), zodat hij twee keer vertelt op de zinnen van vertel1 en vertel2.
+  // Elk stuk [van, tot, s]: de beelden van, tot (12 fps, 0 is pose A, het eind van clip 2) in zoveel seconden, ook
+  // achteruit. De stukken van de clip: 0-6 kijkt omlaag, 6-24 kijkt naar de balk, 24-30 kijkt op, 30-48 praat,
+  // 48-69 het gebaar, 69-75 arm terug, 75-85 praat, 85-95 kijkt omlaag, 95-120 kijkt naar de balk. Een sprong mag alleen
+  // tussen 77 en 35 (bijna hetzelfde beeld). De duur van het vertellen is de som (dukaKovuVertelDuur)
+  vertel: { zwaar: 1.0, oud: 1.6, v1: 0.8, v2: 18.2, geduld: 1.5, weg: [
+    [0, 6, 0.6], [6, 24, 1.5], [24, 14, 0.9], [14, 24, 0.9], [24, 12, 1.0], [12, 24, 1.0], [24, 16, 0.7], [16, 24, 0.7],   // "Maybe... By the gods. This one is rare."
+    [24, 30, 0.5], [30, 48, 1.5], [48, 34, 1.2], [34, 48, 1.2], [48, 38, 0.8], [38, 48, 0.8],   // "I have only heard tales..."
+    [48, 66, 1.5], [66, 57, 0.8], [57, 68, 0.95], [68, 75, 0.6], [75, 85, 0.7],       // "Weapons of the old days... magic"
+    [85, 95, 0.6], [95, 120, 2.1], [120, 102, 1.5], [102, 112, 0.8], [112, 95, 0.55],   // "To see one... To hold one..."
+    [95, 85, 0.7], [85, 77, 0.7], [35, 48, 1.1], [48, 34, 1.2], [34, 48, 1.2], [48, 38, 0.7], [38, 48, 0.7],   // "But this one is dead..."
+    [48, 66, 1.5], [66, 57, 0.8], [57, 68, 0.95], [68, 75, 0.6], [75, 77, 0.25],      // "But maybe... for you!"
+    [35, 30, 0.45], [30, 24, 0.5], [24, 6, 1.5], [6, 0, 0.5]                          // terug naar de balk en pose A
+  ],
+  // het gebaar: de bijl is veel langer dan de groene balk en zou zijn uitgestoken arm bedekken. Tijdens het gebaar
+  // (beelden van-vol op, vol-tot uit, tot-af terug) schuift hij de bijl dx doek-pixels naar zich toe, langs de steel,
+  // zodat de kop bij zijn hand eindigt en de arm vrij is
+  opzij: { van: 45, vol: 51, tot: 68, af: 75, dx: -58 },
+  meng: 0.2 },             // de naden van de vertelclip: zo lang vloeit hij over (s)
   // de overhandiging (Tom, 1-12-2026): waar de balk zijn hand verlaat (los) neemt het spel Kovu over en laat hem in een
   // boog naar de hand van wie hem krijgt vliegen, draaiend, met een groen spoor; daar een groene vang-flits, en pas dan
   // heeft die speler hem. duur in s, boog de top boven de rechte lijn in Amir, draai hoeveel slagen hij om zijn as maakt,
@@ -40112,7 +40138,7 @@ const DKOVU = {
   naVertrek: 1.2, wachtMax: 90,   // 90: met het vertellen duurt de reeks ruim een minuut
   rust: 1.5,                // de sandbox: zo lang staat hij in zijn idle voor hij het opnieuw doet
   traag: 1,                 // de sandboxknop Kovu slow zet dit op 0.3
-  data: null, img: null, wapen: null, breekData: null, breekImg: null, laadt: false
+  data: null, img: null, wapen: null, breekData: null, breekImg: null, breekLeef: null, laadt: false
 };
 let dukaKovu = null;        // de lopende reeks: { stap (1, 2, 3, 'fade', 4), t, breekT, p (wie Kovu krijgt), los (Kovu is weg) }
 let dukaKovuSb = null;      // de sandbox: { modus: 'heel' of 'overgang', wacht }
@@ -40166,7 +40192,10 @@ function dukaKovuLaad(){
     D.data = j;
   }).catch(() => console.warn('ontbreekt: ' + D.json));
   fetch(D.breek.json).then(r => r.json()).then(j => {
-    D.breekImg = {}; for (const [n] of j.reeks) if (!D.breekImg[n]) D.breekImg[n] = zetBron(new Image(), D.breek.dir + n + '.webp', () => {});
+    D.breekImg = {}; D.breekLeef = {};
+    for (const [n] of j.reeks) if (!D.breekImg[n]) D.breekImg[n] = zetBron(new Image(), D.breek.dof + n + '.webp', () => {});
+    const laatst = j.reeks[j.reeks.length - 1][0];   // het levende origineel van het eindbeeld (Kovu op het blad)
+    D.breekLeef[laatst] = zetBron(new Image(), D.breek.dir + laatst + '.webp', () => {});
     j.duur = j.reeks.reduce((s, [, n]) => s + n, 0) / j.fps; D.breekData = j;
   }).catch(() => console.warn('ontbreekt: ' + D.breek.json));
 }
@@ -40205,10 +40234,15 @@ function dukaKovuGeluidStap(){
   zeg('litteken', K.stap === 4);
   zeg('twee', K.stap === 4 && K.los);
 }
-// het beeld tijdens het vertellen: heen en weer over de laatste vertel.lus beelden van clip 2 (hij kijkt naar de bijl)
+// het beeld tijdens het vertellen: de route vertel.weg door de vertelclip kovu5
+function dukaKovuVertelDuur(){ return DKOVU.vertel.weg.reduce((s, w) => s + w[2], 0); }
 function dukaKovuVertelBeeld(t){
-  const L = DKOVU.data.maps.kovu2, n = DKOVU.vertel.lus, f = Math.floor(t * DKOVU.data.fps * 0.5) % (2 * n - 2);
-  return L.length - 1 - (f < n ? f : 2 * n - 2 - f);
+  const W = DKOVU.vertel.weg, n = DKOVU.data.maps.kovu5.length;
+  for (const [a, b, d] of W){
+    if (t < d) return Math.max(0, Math.min(n - 1, Math.round(a + (b - a) * t / d)));
+    t -= d;
+  }
+  return 0;
 }
 // een regel van Duka: zijn stem (zijn eigen kanaal, dukaStem, zodat hij nooit door zichzelf heen praat) en de zinnen in
 // zijn wolk (dukaZeg), op de klok, zodat de ondertitels ook zonder geluid lopen
@@ -40268,6 +40302,13 @@ function dukaKovuDonkerNa(G, groundY, scale, cx){
     gr.addColorStop(0, 'rgba(255,232,198,' + a + ')'); gr.addColorStop(0.35, 'rgba(255,214,170,' + (0.6 * a) + ')'); gr.addColorStop(0.7, 'rgba(255,200,150,' + (0.18 * a) + ')'); gr.addColorStop(1, 'rgba(255,195,145,0)');
     g.fillStyle = gr; g.fillRect(px - R, qy - R, R * 2, R * 2);
   }
+  const P = dukaKovu && dukaKovu.levenP, PE = dukaKovuLevenE();   // het leven komt terug: groen licht van Kovu op het blad
+  if (P && PE > 0.001){
+    const q = T.transformPoint(new DOMPoint(P.x, P.y)), RL = DKOVU.leven.licht * P.A * Math.hypot(T.a, T.b) * k, e = Math.min(1, PE) * S.donker;
+    const gl = g.createRadialGradient(q.x * k, q.y * k, 0, q.x * k, q.y * k, RL);
+    gl.addColorStop(0, 'rgba(120,255,150,' + (0.7 * e) + ')'); gl.addColorStop(0.4, 'rgba(80,220,120,' + (0.3 * e) + ')'); gl.addColorStop(1, 'rgba(60,200,100,0)');
+    g.fillStyle = gl; g.fillRect(q.x * k - RL, q.y * k - RL, RL * 2, RL * 2);
+  }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(S.doek, 0, 0, cw, ch);
   ctx.restore();
 }
@@ -40290,7 +40331,7 @@ function dukaKovuMuzStap(){
 function dukaKovuKlaar(){
   const D = DKOVU; if (!D.data || !D.breekData || !imgReady(D.wapen.bijl) || !imgReady(D.wapen.kovu)) return false;
   for (const m in D.img) for (const f of D.img[m]) if (!imgReady(f.im) || (f.voor && !imgReady(f.voor))) return false;
-  return Object.values(D.breekImg).every(imgReady);
+  return Object.values(D.breekImg).every(imgReady) && Object.values(D.breekLeef).every(imgReady);
 }
 // het index van een bronbeeld in een map
 function dukaKovuIdx(m, bron){ return DKOVU.data.maps[m].findIndex(e => e.bron >= bron); }
@@ -40324,7 +40365,7 @@ function dukaKovuStap(dt, M){
   const n = Math.floor(K.t * fps);
   if (K.stap === 1 && n >= L.kovu1.length){ K.stap = 2; K.t = 0; }
   else if (K.stap === 2 && n >= L.kovu2.length){ K.stap = 'vertel'; K.t = 0; }
-  else if (K.stap === 'vertel' && K.t >= D.vertel.duur){ K.stap = 3; K.t = 0; }
+  else if (K.stap === 'vertel' && K.t >= dukaKovuVertelDuur()){ K.stap = 3; K.t = 0; K.uitVertel = true; }
   else if (K.stap === 3){
     const a = dukaKovuIdx('kovu3', D.lus[0]), b = dukaKovuIdx('kovu3', D.lus[1]);
     if (n >= a && K.breekT === null) K.breekT = 0;                 // de lus begint: de bijl breekt op het blad
@@ -40352,7 +40393,12 @@ function dukaKovuHouding(g, m, i, x, y, k){
   if (e.x != null && !(m === 'kovu4' && dukaKovu && dukaKovu.los)){   // na los vliegt hij los (dukaKovuVluchtTeken)
     const W = m === 'kovu4' ? D.kovu : D.bijl, im = D.wapen[m === 'kovu4' ? 'kovu' : 'bijl'];
     const s = W.lang * D.data.fig * k / im.naturalWidth;
-    g.save(); g.globalAlpha *= e.dek; g.translate(x + e.x * k, y + e.y * k); g.rotate(e.hoek);
+    let dx = 0;
+    if (m === 'kovu5'){   // het gebaar: de bijl naar zich toe (vertel.opzij)
+      const O = D.vertel.opzij, z = u => u * u * (3 - 2 * u);
+      dx = O.dx * k * (i <= O.van || i >= O.af ? 0 : i < O.vol ? z((i - O.van) / (O.vol - O.van)) : i <= O.tot ? 1 : z((O.af - i) / (O.af - O.tot)));
+    }
+    g.save(); g.globalAlpha *= e.dek; g.translate(x + e.x * k, y + e.y * k); g.rotate(e.hoek); g.translate(dx, 0);
     g.drawImage(im, -W.grip * im.naturalWidth * s, -W.steel * s, im.naturalWidth * s, im.naturalHeight * s); g.restore();
   }
   if (f.voor) g.drawImage(f.voor, x, y, D.data.w * k, D.data.h * k);
@@ -40364,21 +40410,30 @@ function dukaKovuTeken(nx, voet, A){
   const x = nx - J.ax * k, y = voet - J.ground * k, fps = J.fps, L = J.maps;
   const nr = (m, t) => Math.min(L[m].length - 1, Math.floor(t * fps));
   if (K.stap !== 'fade') {
-    const m = K.stap === 'vertel' ? 'kovu2' : 'kovu' + K.stap, i = K.stap === 'vertel' ? dukaKovuVertelBeeld(K.t) : nr(m, K.t), e = L[m][i];
+    const m = K.stap === 'vertel' ? 'kovu5' : 'kovu' + K.stap, i = K.stap === 'vertel' ? dukaKovuVertelBeeld(K.t) : nr(m, K.t), e = L[m][i];
     if (m === 'kovu4' && !K.los && e && e.x != null && winkelMan.w){   // waar Kovu nu in zijn hand zit, voor de overhandiging
       const sc = A / CHAR_H;
       K.ank = { X: dukaX(winkelMan.w) + (x + e.x * k - nx) / sc, h: (voet - 0.04 * A - (y + e.y * k)) / sc, hoek: e.hoek };
     }
+    // de naden van de vertelclip (een andere Grok-clip, net iets anders getekend): kort overvloeien van het eind van
+    // clip 2 in het vertellen, en van pose A van het vertellen in clip 3
+    const vm = D.vertel.meng;
+    if (K.stap === 'vertel' && K.t < vm){ dukaKovuMengTeken(['kovu2', L.kovu2.length - 1], [m, i], K.t / vm, x, y, k, h); return; }
+    if (K.stap === 3 && K.uitVertel && K.t < vm){ dukaKovuMengTeken(['kovu5', 0], [m, i], K.t / vm, x, y, k, h); return; }
     dukaKovuHouding(ctx, m, i, x, y, k); return;
   }
-  // de crossfade: beide houdingen apart, dan opgeteld (lighter) met 1-u en u, zodat hij halverwege niet doorschijnt
-  const u = Math.min(1, K.t / D.fade), rand = h * 0.6, cw = Math.ceil(J.w * k + 2 * rand), ch = Math.ceil(h + 2 * rand);
+  dukaKovuMengTeken(['kovu3', dukaKovuIdx('kovu3', D.lus[1])], ['kovu4', nr('kovu4', K.t)], Math.min(1, K.t / D.fade), x, y, k, h);
+}
+// de crossfade van houding a naar b (u van 0 naar 1): beide houdingen apart, dan opgeteld (lighter) met 1-u en u, zodat
+// hij halverwege niet doorschijnt
+function dukaKovuMengTeken(a, b, u, x, y, k, h){
+  const J = DKOVU.data, rand = h * 0.6, cw = Math.ceil(J.w * k + 2 * rand), ch = Math.ceil(h + 2 * rand);
   const C = dukaKovuMeng;
   for (const n of ['a', 'b', 'c']){ if (!C[n]) C[n] = document.createElement('canvas'); if (C[n].width !== cw || C[n].height !== ch){ C[n].width = cw; C[n].height = ch; } }
   const ga = C.a.getContext('2d'), gb = C.b.getContext('2d'), gc = C.c.getContext('2d');
   ga.clearRect(0, 0, cw, ch); gb.clearRect(0, 0, cw, ch); gc.clearRect(0, 0, cw, ch);
-  dukaKovuHouding(ga, 'kovu3', dukaKovuIdx('kovu3', D.lus[1]), rand, rand, k);
-  dukaKovuHouding(gb, 'kovu4', nr('kovu4', K.t), rand, rand, k);
+  dukaKovuHouding(ga, a[0], a[1], rand, rand, k);
+  dukaKovuHouding(gb, b[0], b[1], rand, rand, k);
   gc.globalCompositeOperation = 'source-over'; gc.globalAlpha = 1 - u; gc.drawImage(C.a, 0, 0);
   gc.globalCompositeOperation = 'lighter'; gc.globalAlpha = u; gc.drawImage(C.b, 0, 0);
   gc.globalCompositeOperation = 'source-over'; gc.globalAlpha = 1;
@@ -40483,9 +40538,46 @@ function dukaKovuBlad(nx, vloer, A){
   const im = D.breekImg[naam]; if (!imgReady(im)) return;
   const k = A * DUKA.tall * D.bijl.lang / B.bijlB;   // even lang als de bijl in zijn handen
   const blad = vloer - WINKEL.toonbankAmir * A * (1 - WINKEL.toonbankStaan) - B.op * A;
-  const mx = nx + B.dx * A;
+  const mx = nx + B.dx * A, x0 = mx - (B.bijlL + B.bijlB / 2) * k, y0 = blad - B.steel * k;
   ctx.save(); ctx.globalAlpha *= alfa;
-  ctx.drawImage(im, mx - (B.bijlL + B.bijlB / 2) * k, blad - B.steel * k, im.naturalWidth * k, im.naturalHeight * k);
+  ctx.drawImage(im, x0, y0, im.naturalWidth * k, im.naturalHeight * k);
+  // het leven komt terug: het levende eindbeeld eroverheen, en de gloed (de rest in dukaKovuLevenNa, na het donker)
+  const L = dukaKovuLeven(), leef = D.breekLeef[naam];
+  if (L.u > 0 && leef && imgReady(leef)){ ctx.globalAlpha = alfa * L.u; ctx.drawImage(leef, x0, y0, leef.naturalWidth * k, leef.naturalHeight * k); }
+  ctx.restore();
+  K.levenP = L.e > 0.001 ? { x: x0 + D.leven.kop[0] * k, y: y0 + D.leven.kop[1] * k, A, e: L.e, t: L.t } : null;   // in de fade en clip 4 dooft hij uit (dukaKovuLevenE)
+}
+// hoe ver het leven terug is: u (0 tot 1, dof naar levend), e (de sterkte van de gloed) en t (s sinds het begon)
+function dukaKovuLeven(){
+  const D = DKOVU, K = dukaKovu, R = D.breekData, V = D.leven;
+  if (!K || !R || K.breekT === null || K.breekT === undefined) return { u: 0, e: 0, t: 0 };
+  const t = K.breekT - (R.duur - V.voor); if (t <= 0) return { u: 0, e: 0, t: 0 };
+  const u = Math.min(1, t / V.duur), z = u * u * (3 - 2 * u);
+  const op = t < V.duur ? Math.sin(Math.PI * 0.5 * t / V.duur) * V.piek : V.rust + (V.piek - V.rust) * Math.exp(-(t - V.duur) * 2.2);
+  return { u: z, e: op * (1 + 0.06 * Math.sin(t * 7.3) + 0.04 * Math.sin(t * 13.1)), t };
+}
+// na het donker: de groene gloed om de kop van Kovu op het blad en de vonkjes, zodat ze door de donkere kamer heen schijnen
+// de sterkte nu: op het blad zoals dukaKovuLeven, en als hij Kovu oppakt (de fade en clip 4) dooft het in uit s uit
+function dukaKovuLevenE(){
+  const K = dukaKovu, P = K && K.levenP; if (!P) return 0;
+  if (K.stap === 'fade' || K.stap === 4) return P.e * Math.max(0, 1 - K.t / DKOVU.leven.uit);
+  return P.e;
+}
+function dukaKovuLevenNa(){
+  const K = dukaKovu, P = K && K.levenP, E = dukaKovuLevenE(); if (!P || !(E > 0.001)) return;
+  const tt = K.stap === 'fade' || K.stap === 4 ? P.t + K.t : P.t;   // de vonkjes blijven stijgen als het blad niet meer tekent
+  const V = DKOVU.leven, R = V.gloed * P.A, e = Math.min(1.2, E);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, R);
+  g.addColorStop(0, 'rgba(150,255,170,' + (0.55 * e) + ')'); g.addColorStop(0.25, 'rgba(70,230,120,' + (0.32 * e) + ')');
+  g.addColorStop(0.6, 'rgba(30,170,80,' + (0.1 * e) + ')'); g.addColorStop(1, 'rgba(20,140,60,0)');
+  ctx.fillStyle = g; ctx.fillRect(P.x - R, P.y - R, 2 * R, 2 * R);
+  for (let i = 0; i < V.vonk; i++){                  // vonkjes: elk zijn eigen ritme, ze stijgen op en doven uit
+    const f = ((tt * (0.55 + 0.37 * ((i * 7) % 5) / 5) + i * 0.618) % 1), a = Math.sin(Math.PI * f) * e;
+    const vx = P.x + (((i * 53) % 17) / 17 - 0.5) * 0.45 * P.A + Math.sin(tt * 2 + i) * 0.03 * P.A, vy = P.y + 0.05 * P.A - f * 0.6 * P.A;
+    const r = (0.008 + 0.006 * ((i * 3) % 4) / 4) * P.A;
+    ctx.fillStyle = 'rgba(170,255,180,' + (0.9 * a) + ')'; ctx.beginPath(); ctx.arc(vx, vy, r, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.restore();
 }
 // elk beeld: de marktman loopt; achter de toonbank moet Amir sluipen. Loop je rechtop (langer dan geheim.hoor) of draait
@@ -40768,6 +40860,7 @@ function binnenNa(groundY, scale, cx){
   ctx.restore();
   kivDonkerNa(G, groundY, scale, cx);                  // Kivuli er: de kamer donker met de lichtpoel van zijn lantaarn (zie "Kivuli: de sfeer")
   dukaKovuDonkerNa(G, groundY, scale, cx);             // Duka en Kovu: de kamer donker met een warme poel rond Duka (zie "Duka en Kovu: de sfeer")
+  dukaKovuLevenNa();                                   // en de groene gloed als het leven in Kovu terugkomt
   if (dukaKovuVlucht || dukaKovuVangst.length) dukaKovuVluchtTeken(groundY, scale, cx);   // Duka en Kovu: de overhandiging, over het donker heen
   wkkNaTeken();                                         // de winkel als kamer: bordjes, labels en het gekozen ding over het schemer heen (WKK)
   if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false);
