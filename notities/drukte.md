@@ -22,7 +22,11 @@ van het silhouet een platte ellips onder zijn voeten (`drukEllips`, de kleur en 
 op 0,24). Wie er al alleen een ellips had (schildbandiet, zweepman, de rest) merkt niets behalve het licht.
 
 Waar het geldt: de bandiet (silhouet en licht), de schildbandiet (licht, laag voor laag) en het goudaapje (silhouet).
-Amir, de andere Amir en de eindbazen (de baviaan, Brutus, Reinier, Murghtaan) houden altijd alles; ze tellen wel mee.
+De eindbazen (de baviaan, Brutus, Reinier, Murghtaan) houden altijd alles; ze tellen wel mee. De andere Amir in Co-op
+krijgt sowieso geen silhouet en geen licht. Amir zelf wordt op verzoek van de opdrachtgever (02-12-2026) ook sober als
+het druk is (of met `'altijd'`), niet op afstand (`drukAmirSober`): geen licht, en een ellips in plaats van zijn
+silhouetschaduwen en die van een fakkel, donkerder en breder dan bij een vijand (`DRUKTE.amirHalf`, `amirAlfa`), zodat
+hij niet zweeft. Zijn schaduw in de lichtvlek van een raam (`binnenBundelSchaduw`) blijft.
 Elke speler beslist zelf op wat hij in beeld heeft, dus host, gast en Duel werken hetzelfde.
 
 Keuze: `drukteModus` `'auto'` (standaard), `'altijd'` of `'uit'` (het oude beeld), in Settings (`#dmode`) en in de

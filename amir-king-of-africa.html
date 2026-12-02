@@ -37963,15 +37963,32 @@ function stadVerteZet(c, x, voet, s, flip){
 function stadVerteRij(R, voet, f0, seed, rand){
   if (!STAD_VERTE.daken) return false;
   stadVerteLaad();
-  const VG = STAD_VERTE.groep, VP = STAD_VERTE.palm, S = level.stad;
+  const VG = STAD_VERTE.groep;
   if (!stadVerteImgs.groep.every(imgReady)) return false;
-  const kd = VG.s * f0, kp = VP.s * f0, stap = VG.stap * kd, off = -world * R.par;
+  const kd = VG.s * f0, stap = VG.stap * kd, off = -world * R.par;
   // de rij staat iets hoger: daaronder loopt de nevel door tot de voet van de rij (en verder tot de grond, stadAchter)
   const lift = STAD_VERTE.lift * H;
   // achterTot (rand): de daken beginnen bij plek rand.k, de nevel eronder bij hun linkerkant
   const van = rand ? rand.k : -Infinity, nl = rand ? Math.max(0, rand.x) : 0;
   ctx.fillStyle = 'rgb(' + stadVerte().nevel.join(',') + ')'; ctx.fillRect(nl, voet - lift - 1, W - nl, lift + 2);
   voet -= lift;
+  const i0 = Math.max(van, Math.floor((-off - W) / stap) - 1), i1 = Math.ceil((W * 1.5 - off) / stap) + 1;
+  // eerst als strook (een keer gebakken, per beeld een drawImage), anders stuk voor stuk
+  let daken = STAD_VERTE_STROOK ? stadVerteStrookTeken(R, voet, f0, seed, rand, off, i0, i1) : null;
+  if (!daken){
+    const P = stadVertePlan(R, f0, seed, rand, i0, i1);
+    for (const s of P.stukken) stadVerteZet(s.c, off + s.u, voet + s.dy, s.k, s.flip);
+    daken = P.daken;
+  }
+  if (STAD_VERTE.rook) stadVerteRook(daken.filter(d => d.i >= i0 && d.i <= i1).map(d => ({ i: d.i, mid: off + d.u, w: d.w, h: d.h })), voet, seed);
+  return true;
+}
+// waar de stukken van de verste rij staan, voor de plekken i0 tot i1: x op de rij (u, het scherm is off + u), in
+// tekenvolgorde (moskee, palmen erachter, daken, palmen ervoor), en de daken apart voor de rook
+function stadVertePlan(R, f0, seed, rand, i0, i1){
+  const VG = STAD_VERTE.groep, VP = STAD_VERTE.palm, S = level.stad;
+  const kd = VG.s * f0, kp = VP.s * f0, stap = VG.stap * kd;
+  const stukken = [], daken = [];
   // de moskee eerst: de daken staan ervoor
   let mosL = null, mosR = null;
   if (S.moskee !== false){
@@ -37979,39 +37996,95 @@ function stadVerteRij(R, voet, f0, seed, rand){
     if (c){
       const km = STAD_VERTE.moskee.s * f0, mw = c.width * km;
       const mx = S.moskee != null ? S.moskee : (S.paleis != null ? S.paleis : -2500) + STAD_VERTE.moskee.voor;
-      const sx = W / 2 + (mx - world) * R.par - mw / 2;
-      if (!rand || sx >= rand.x){                            // niet voorbij de rand van de stad
-        stadVerteZet(c, sx, voet + 0.004 * H, km, false);
-        mosL = sx + mw * 0.2; mosR = sx + mw * 0.8;
+      const u = W / 2 + mx * R.par - mw / 2;
+      if (!rand || u >= rand.x + world * R.par){              // niet voorbij de rand van de stad (rand.x schuift met de rij)
+        // alleen als hij in het stuk rij valt (een strook hoeft niet tot een moskee ver buiten beeld door te lopen)
+        if (u + mw > i0 * stap - W * 0.25 - stap && u < (i1 + 1) * stap - W * 0.25 + stap) stukken.push({ c, u, dy: 0.004 * H, k: km, flip: false });
+        mosL = u + mw * 0.2; mosR = u + mw * 0.8;
       }
     }
   }
-  const i0 = Math.max(van, Math.floor((-off - W) / stap) - 1), i1 = Math.ceil((W * 1.5 - off) / stap) + 1;
   const palmen = (voor) => {
     for (let i = i0; i <= i1; i++){
       const h = stadVerteHash(seed, i, 2);
       if (h >= VP.kans || (h < VP.kans * VP.voor) !== voor) continue;
       const n = Math.floor(stadVerteHash(seed, i, 3) * VP.n), c = stadVerteStuk('palm', n);
       if (!c) continue;
-      const x = off + i * stap - W * 0.25 - c.width * kp / 2;
-      if (mosL !== null && x + c.width * kp > mosL && x < mosR) continue;
-      stadVerteZet(c, x, voet + 0.003 * H, kp, stadVerteHash(seed, i, 4) < 0.5);
+      const u = i * stap - W * 0.25 - c.width * kp / 2;
+      if (mosL !== null && u + c.width * kp > mosL && u < mosR) continue;
+      stukken.push({ c, u, dy: 0.003 * H, k: kp, flip: stadVerteHash(seed, i, 4) < 0.5 });
     }
   };
   palmen(false);
-  const daken = [];
   for (let i = i0; i <= i1; i++){
     const n = Math.floor(stadVerteHash(seed, i, 0) * VG.n), c = stadVerteStuk('groep', n);
     if (!c) continue;
-    const w = c.width * kd, mid = off + i * stap - W * 0.25 + stap / 2 + (stadVerteHash(seed, i, 1) - 0.5) * 2 * VG.schuif * kd;
+    const w = c.width * kd, mid = i * stap - W * 0.25 + stap / 2 + (stadVerteHash(seed, i, 1) - 0.5) * 2 * VG.schuif * kd;
     if (mosL !== null && mid > mosL && mid < mosR) continue;   // de moskee blijft te lezen
-    const flip = stadVerteHash(seed, i, 5) < 0.5;
-    stadVerteZet(c, mid - w / 2, voet, kd, flip);
-    daken.push({ i, mid, w, h: c.height * kd });
+    stukken.push({ c, u: mid - w / 2, dy: 0, k: kd, flip: stadVerteHash(seed, i, 5) < 0.5 });
+    daken.push({ i, u: mid, w, h: c.height * kd });
   }
   palmen(true);
-  if (STAD_VERTE.rook) stadVerteRook(daken, voet, seed);
-  return true;
+  return { stukken, daken };
+}
+// ---- de verste rij als strook: moskee, palmen en daken een keer voorgetekend, per beeld alleen verschoven ----
+// Stuk voor stuk was dat de helft van alle drawImage per beeld in de stad (Co-op Survival, Ishmul, The Clay City). Nu
+// bakt stadVerteStrookTeken de stukken van een flink stuk rij (het scherm plus STROOK.marge per kant) in een canvas op
+// schermresolutie en zet hij elk beeld alleen het stuk in beeld neer, op hele schermpixels, zoals stadRijStrookTeken.
+// Opnieuw bakken als de rij uit de strook schuift, het uitzicht, de schermmaat of het level wisselt. Zoomt de camera
+// (f0 verandert), dan tekent de rij zich even stuk voor stuk tot de maat STROOK.rust beelden vast staat: de stukken
+// staan niet in verhouding tot f0 (W * 0.25), dus verschalen klopt niet. De rook en de nevel blijven per beeld.
+// STAD_VERTE_STROOK = false geeft de oude weg terug (tools/beeldgelijk.js --vlag STAD_VERTE_STROOK vergelijkt de twee)
+var STAD_VERTE_STROOK = true;
+let stadVerteStrook = null;
+function stadVerteStrookTeken(R, voet, f0, seed, rand, off, i0, i1){
+  if (!stadVerteImgs.palm.every(imgReady) || !imgReady(stadVerteImgs.moskee)) return null;   // eerst alles binnen
+  const ra = rand ? rand.k + '|' + Math.round(rand.x + world * R.par) : '';
+  const sl = [level.name, seed, DPR, W, H, stadVerte().sleutel, ra].join('|');
+  let S = stadVerteStrook;
+  const vast = S && S.sl === sl && S.level === level;
+  if (vast && S.f0 !== f0){
+    S.rust = S.rustF === f0 ? S.rust + 1 : 0; S.rustF = f0;
+    if (S.rust < STROOK.rust) return null;                    // de camera zoomt: stuk voor stuk
+  }
+  if (!vast || S.f0 !== f0 || i0 < S.ia || i1 > S.ib){
+    const stap = STAD_VERTE.groep.stap * STAD_VERTE.groep.s * f0, marge = Math.ceil(W * STROOK.marge / stap);
+    S = stadVerteStrook = stadVerteStrookMaak(R, f0, seed, rand, Math.max(rand ? rand.k : -Infinity, i0 - marge), i1 + marge);
+    S.sl = sl; S.level = level;
+  }
+  const d = S.d, pas = v => Math.round(v * d) / d;
+  const sx = pas(off + S.u0), sy = pas(voet - S.boven);
+  const bw = S.cv.width / d;
+  const px0 = Math.max(0, Math.floor(-sx * d)), px1 = Math.min(S.cv.width, Math.ceil((W - sx) * d));
+  if (px1 > px0){
+    const glad = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = false;                        // 1 op 1 op hele schermpixels
+    ctx.drawImage(S.cv, px0, 0, px1 - px0, S.cv.height, sx + px0 / d, sy, (px1 - px0) / d, S.cv.height / d);
+    ctx.imageSmoothingEnabled = glad;
+  }
+  return S.daken;
+}
+function stadVerteStrookMaak(R, f0, seed, rand, ia, ib){
+  const P = stadVertePlan(R, f0, seed, rand, ia, ib);
+  let u0 = Infinity, u1 = -Infinity, boven = 1, onder = 1;
+  for (const s of P.stukken){
+    const w = s.c.width * s.k, h = s.c.height * s.k;
+    u0 = Math.min(u0, s.u); u1 = Math.max(u1, s.u + w);
+    boven = Math.max(boven, h - s.dy); onder = Math.max(onder, s.dy);
+  }
+  if (!P.stukken.length){ u0 = 0; u1 = 1; }
+  u0 = Math.floor(u0); boven = Math.ceil(boven); onder = Math.ceil(onder) + 1;
+  const d = DPR, cv2 = document.createElement('canvas');
+  cv2.width = Math.max(1, Math.ceil((u1 - u0) * d)); cv2.height = Math.ceil((boven + onder) * d);
+  const x = cv2.getContext('2d');
+  x.imageSmoothingQuality = ctx.imageSmoothingQuality;
+  x.setTransform(d, 0, 0, d, 0, 0);
+  for (const s of P.stukken){
+    const w = s.c.width * s.k, h = s.c.height * s.k, sx = s.u - u0, sy = boven + s.dy - h;
+    if (s.flip){ x.save(); x.translate(sx + w, 0); x.scale(-1, 1); x.drawImage(s.c, 0, sy, w, h); x.restore(); }
+    else x.drawImage(s.c, sx, sy, w, h);
+  }
+  return { cv: cv2, d, f0, ia, ib, u0, boven, daken: P.daken, rust: 0, rustF: f0 };
 }
 // rook: dunne kolommen zachte vlokjes die opstijgen, uitdijen, wegdrijven en vervagen. Geen staat: elk vlokje is een
 // vaste fase in een lus van `duur` seconden
@@ -40014,17 +40087,17 @@ const DKOVU = {
   // het werk aan de stok (het breken is klaar) en de opgloei als hij Kovu omhoog houdt (de overgang naar clip 4)
   geluid: { neer: ['sounds/kovu/bijl_neer.mp3', 0.8], breek: ['sounds/kovu/breek.mp3', 0.85], werk: ['sounds/kovu/werk.mp3', 0.7], omhoog: ['sounds/kovu/omhoog.mp3', 0.75] },
   // wat Duka zegt (ElevenLabs, sounds/duka/kovu_*.mp3, Tom 1-12-2026), met ondertitels in zijn wolk. Per regel het
-  // bestand, de duur in s en de zinnen [vanaf s, tekst] (getimed op de stiltes in de opname). Het vertellen (vertel1 en
+  // bestand, de duur in s en de zinnen [vanaf s, tekst] (getimed per woord met ElevenLabs Speech to Text). Het vertellen (vertel1 en
   // vertel2) krijgt een eigen stap tussen clip 2 en 3 (K.stap 'vertel', vertel.duur s): tot de Grok-clip van Duka die
   // vertelt er is, wiegt hij heen en weer over het eind van clip 2 (vertel.lus beelden)
   stem: {
-    zwaar:    { src: 'sounds/duka/kovu_zwaar.mp3', duur: 5.8, zin: [[1.0, 'Hm. Heavy.']] },
-    oud:      { src: 'sounds/duka/kovu_oud.mp3', duur: 4.5, zin: [[0.6, 'Old iron. I have seen this one before...']] },
-    vertel1:  { src: 'sounds/duka/kovu_vertel1.mp3', duur: 17.0, zin: [[0, 'Maybe...'], [1.6, 'By the gods. This one is rare.'], [4.1, 'I have only heard tales of Kovu cha Vita.'], [7.1, 'Only a few of them are still in this world.'], [9.9, 'Weapons of the old days, with something...'], [12.8, '...magic inside them.']] },
-    vertel2:  { src: 'sounds/duka/kovu_vertel2.mp3', duur: 15.15, zin: [[0, 'To see one with my own eyes.'], [2.6, 'To hold one... But this one is dead.'], [5.6, 'The magic is gone, it does not work anymore.'], [9.0, 'But maybe... maybe it can still work for you!']] },
-    geduld:   { src: 'sounds/duka/kovu_geduld.mp3', duur: 6.2, zin: [[0.4, 'Patience. It does not want to be a stick.']] },
-    litteken: { src: 'sounds/duka/kovu_litteken.mp3', duur: 3.8, zin: [[0, 'Kovu. The scar of a war veteran.']] },
-    twee:     { src: 'sounds/duka/kovu_twee.mp3', duur: 12.0, zin: [[0.1, 'One can change the whole fight, bring a small war into your hands.'], [6.4, 'But imagine... what TWO Kovu cha Vita could do.']] }
+    zwaar:    { src: 'sounds/duka/kovu_zwaar.mp3', duur: 5.8, zin: [[2.1, 'Heavy.'], [3.2, 'Heavy. Hm. Heavy.']] },
+    oud:      { src: 'sounds/duka/kovu_oud.mp3', duur: 4.5, zin: [[1.2, 'Old iron.'], [2.8, 'I have seen this one before...']] },
+    vertel1:  { src: 'sounds/duka/kovu_vertel1.mp3', duur: 17.0, zin: [[1.7, 'Maybe...'], [4.1, 'By the gods. This one is rare.'], [7.2, 'I have only heard tales of Kovu cha Vita.'], [10.0, 'Only a few of them are still in this world.'], [12.8, 'Weapons of the old days, with something...'], [15.6, '...magic inside them.']] },
+    vertel2:  { src: 'sounds/duka/kovu_vertel2.mp3', duur: 15.15, zin: [[0.1, 'To see one with my own eyes.'], [2.6, 'To hold one...'], [5.6, 'But this one is dead.'], [7.5, 'The magic is gone, it does not work anymore.'], [11.8, 'But maybe... maybe it can still work for you!']] },
+    geduld:   { src: 'sounds/duka/kovu_geduld.mp3', duur: 6.2, zin: [[3.4, 'Patience.'], [4.8, 'It does not want to be a stick.']] },
+    litteken: { src: 'sounds/duka/kovu_litteken.mp3', duur: 3.8, zin: [[0.2, 'Kovu.'], [1.5, 'The scar of a war veteran.']] },
+    twee:     { src: 'sounds/duka/kovu_twee.mp3', duur: 12.0, zin: [[2.1, 'One can change the whole fight, bring a small war into your hands.'], [7.1, 'But imagine... what TWO Kovu cha Vita could do.']] }
   },
   // de momenten: zwaar op t in clip 1, oud op t in clip 2, vertel1 en vertel2 op t in het vertellen, geduld op breekT,
   // litteken als hij Kovu omhoog houdt (clip 4), twee bij de overhandiging (los)
@@ -40150,12 +40223,14 @@ function dukaKovuZeg(k){
 // de ondertitel van nu (eens per beeld): welke zin van de regel die loopt, tot de regel voorbij is
 function dukaKovuZinStap(){
   const Z = dukaKovuZin; if (!Z.k) return;
-  const r = DKOVU.stem[Z.k], t = performance.now() / 1000 - Z.t0;
+  const r = DKOVU.stem[Z.k], a = dukaKovuSfeer.stem && dukaKovuSfeer.stem[Z.k];
+  const t = a && dukaStem === a && !a.paused && a.currentTime > 0 ? a.currentTime : performance.now() / 1000 - Z.t0;   // op de stem zelf als die speelt
   if (t > r.duur + 0.3){ Z.k = null; return; }
   const b = binnenBij(world); if (!(b && winkelMan.w && b.winkel === winkelMan.w)){   // de winkel uit: hij zwijgt, behalve de laatste regel
     if (Z.k === 'twee'){ Z.k = null; dukaZeg.tot = 0; } else dukaKovuZwijg(); return;   // (die loopt na de overhandiging nog door als het team al vertrekt)
   }
   let tekst = null, tot = r.duur + 0.3;
+  if (a && dukaStem === a && !a.paused) Z.t0 = performance.now() / 1000 - t;   // de klok loopt mee, voor als de stem stopt
   for (let i = 0; i < r.zin.length; i++) if (t >= r.zin[i][0]){ tekst = r.zin[i][1]; tot = i + 1 < r.zin.length ? r.zin[i + 1][0] : r.duur + 0.3; }
   if (tekst){ dukaZeg.tekst = tekst; dukaZeg.tot = performance.now() + (tot - t) * 1000; }
 }
@@ -42798,10 +42873,13 @@ function islotSlangStap(e, dt, A, gezag){
   if (gezag && e.staat !== 'uit' && !(e.doof > 0) && islotSlangGeraakt(e, A)){ islotSlangDood(e); if (pvp && pvp.coop) pvpZend({ t: 'isls', id: e.id }); return true; }
   // het doel: de dichtstbijzijnde levende vijand op zijn hoogte; een die een andere slang al bijt alleen als er geen ander is
   const bezet = new Set(islotFx.filter(o => o !== e && o.k === 'fangs' && o.doel && o.staat !== 'weg' && o.staat !== 'dood').map(o => o.doel[1]));
+  // het huidige doel telt een halve Amir dichterbij, zodat hij niet elk beeld wisselt tussen twee vijanden op bijna dezelfde
+  // afstand (dan trilde hij heen en weer); een vijand waar hij niet bij kan (een kei of ravijn ertussen) slaat hij even over
+  if (e.negeerT > 0){ e.negeerT -= dt; if (e.negeerT <= 0) e.negeer = null; }
   let doel = null, best = F.zoek * A, doel2 = null, best2 = F.zoek * A;
   for (const [k, o] of islotVijanden()){
-    if (Math.abs((o.base || 0) - e.h) > CHAR_H * 0.6) continue;
-    const d = Math.abs(o.x - e.x);
+    if (Math.abs((o.base || 0) - e.h) > CHAR_H * 0.6 || o === e.negeer) continue;
+    const d = Math.abs(o.x - e.x) - (e.doel && e.doel[1] === o ? 0.5 * A : 0);
     if (bezet.has(o)){ if (d < best2){ best2 = d; doel2 = [k, o]; } }
     else if (d < best){ best = d; doel = [k, o]; }
   }
@@ -42816,13 +42894,23 @@ function islotSlangStap(e, dt, A, gezag){
     return true;
   }
   if (e.staat === 'uit' && e.t - e.uitT < 0.5){ islotSlangSchuif(e, e.x + e.dir * F.v * A * 0.6 * dt); return true; }
-  e.staat = 'jacht'; e.doel = doel;
+  e.staat = 'jacht'; e.doel = doel; e.loopt = false;
   if (!doel) return true;
   // hij glipt langs de vijand (laag, onder zijn slag door) en bijt van achteren: zo ligt hij niet in de slag naar Amir.
   // Draait de vijand zich om, dan ligt hij er wel (islotSlangGeraakt)
   const o = doel[1], R = ISLOT_SLANG_RAAK[doel[0]], kijk = R && R.slang ? -(o.side || 1) : (o.face || 1);
   const plek = o.x - kijk * F.reik * A * 0.85, dx = plek - e.x;
-  if (Math.abs(dx) > F.reik * A * 0.2){ e.dir = Math.sign(dx); islotSlangSchuif(e, e.x + e.dir * Math.min(Math.abs(dx), F.v * A * dt)); }
+  if (Math.abs(dx) > F.reik * A * 0.2){
+    e.dir = Math.sign(dx);
+    e.loopt = islotSlangSchuif(e, e.x + e.dir * Math.min(Math.abs(dx), F.v * A * dt));
+    // staat hij al een halve seconde vast voor een kei of ravijn, dan zoekt hij anderhalve seconde een ander doel;
+    // ligt de vijand wel binnen zijn beet (alleen de plek achter hem is onbereikbaar), dan bijt hij van waar hij is
+    if (!e.loopt && e.vast > 30){
+      if (Math.abs(o.x - e.x) < F.reik * A){ e.dir = Math.sign(o.x - e.x) || e.dir; e.staat = 'beet'; e.beetT0 = e.t; e.gebeten = false; }
+      else { e.negeer = o; e.negeerT = 1.5; }
+      e.vast = 0;
+    }
+  }
   else { e.dir = Math.sign(o.x - e.x) || e.dir; e.staat = 'beet'; e.beetT0 = e.t; e.gebeten = false; }
   return true;
 }
@@ -42970,7 +43058,8 @@ function islotTeken(groundY, scale, cx){
         ctx.globalAlpha = 1; ctx.save(); ctx.translate(islotScherm(e.zx, cx), gy); ctx.rotate(wig); ctx.drawImage(zak, -ww / 2, -hh, ww, hh); ctx.restore();
       }
       if (e.staat !== 'zak' && islotSlang){
-        const set = e.staat === 'beet' ? islotSlang.atk : e.staat === 'jacht' && e.doel ? islotSlang.move : islotSlang.idle;
+        const loopt = e.staat === 'uit' ? e.t - e.uitT < 0.5 && !e.vast : e.staat === 'jacht' && e.doel && e.loopt;   // alleen als hij echt opschuift
+        const set = e.staat === 'beet' ? islotSlang.atk : loopt ? islotSlang.move : islotSlang.idle;
         const k = e.staat === 'beet' ? Math.min(7, Math.floor((e.t - e.beetT0) / ISLOT.fangs.beetT * 8)) : e.frame % 8;
         const im = set[k];
         if (im && im.complete && im.naturalWidth){
@@ -42985,7 +43074,7 @@ function islotTeken(groundY, scale, cx){
           ctx.beginPath(); ctx.arc(0, 0, grx * 0.78, 0, 7); ctx.stroke(); ctx.restore();
           ctx.globalAlpha = Math.max(0, e.a);
           ctx.save(); ctx.translate(islotScherm(e.x, cx), gy); ctx.scale(groei, groei);
-          if (e.dir === 1){ ctx.scale(-1, 1); }
+          if (e.dir === -1){ ctx.scale(-1, 1); }      // de frames kijken naar rechts (kop rechts, zoals SNK_HEAD): naar links gespiegeld
           if (e.flits > 0) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.3)';   // geraakt: even rood
           ctx.drawImage(im, -sw / 2, -SNK_GROUND * sc, sw, sh); ctx.restore();
           if (e.staat !== 'weg' && e.staat !== 'dood'){              // de beten die hij nog heeft: bolletjes in de kleur van de eigenaar
@@ -66102,9 +66191,14 @@ function loop(now){
       const vorm = amirVormBeeld(img);               // het skinframe, niet het oude (anders een tweede Amir in de schaduw)
       amirSpiegel = { img: vorm, ox: x - pcx, y, w, h, flip: flipNu, wx: pWorld, t: performance.now() };   // voor het water (WATER_SPIEGEL)
       const fc = fakkelCast(pWorld, vloer);          // de fakkel als lichtbron: neemt de richtingsschaduw over waar het donker is
-      drawAmirSchaduw(vorm, x, y, w, h, flipNu, pcx, groundY + lift, shY,
-                      ph - (vloer === null ? 0 : vloer), scale, amirZon(vloer, pWorld) * (1 - fc.w), amirLicht());
-      fakkelSchaduw(fc, vorm, x, y, w, h, flipNu, pcx, groundY + lift, shY, scale, pWorld);
+      if (drukAmirSober()){                          // druk: ook Amir sober, de platte ellips in plaats van de silhouetten (DRUKTE)
+        const hoog = Math.max(0, ph - (vloer === null ? 0 : vloer));
+        drukEllips(pcx, shY, CHAR_H * scale * DRUKTE.amirHalf, DRUKTE.amirAlfa * Math.max(0, 1 - hoog / AMIR_SCHADUW.weg));
+      } else {
+        drawAmirSchaduw(vorm, x, y, w, h, flipNu, pcx, groundY + lift, shY,
+                        ph - (vloer === null ? 0 : vloer), scale, amirZon(vloer, pWorld) * (1 - fc.w), amirLicht());
+        fakkelSchaduw(fc, vorm, x, y, w, h, flipNu, pcx, groundY + lift, shY, scale, pWorld);
+      }
       binnenBundelSchaduw(vorm, x, y, w, h, flipNu, pcx, groundY + lift, shY, scale, groundY, cx);   // binnen: zijn schaduw in de lichtvlek van een raam
       ctx.restore();
     };
@@ -66496,7 +66590,7 @@ function loop(now){
       if (mesHand) mesTeken(mesHand, scale);            // het mes, over zijn hand heen (gespiegeld mee)
       ctx.restore();
       bnTekenAmir(groundY, scale, cx);                  // Feathers of the Bennu: Amir in de animatie, zijn ogen, de veren en de wind (BN)
-      if (!amirWeg && !blink && amirSteen <= 0 && trapAlfa > 0.01 && !bnActief())   // het licht op hem: zon, fakkel en het raam binnen (zie "licht op personages")
+      if (!amirWeg && !blink && amirSteen <= 0 && trapAlfa > 0.01 && !bnActief() && !drukAmirSober())   // het licht op hem (druk: niet, DRUKTE): zon, fakkel en het raam binnen (zie "licht op personages")
         persLicht(amirVormBeeld(img), x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), playerX(), ph, CHAR_H * scale, groundY, scale, cx, trapAlfa);   // binnen: het licht van een raam valt op hem
       rolGlansTeken(pcx, groundY + lift, scale);        // het perfecte venster van de rol-worp: een korte ster
       straalAmirTeken(pcx, groundY + lift, scale);         // de zonnestraal: stofjes naar hem toe en de ring met de tijd (STRAAL)
@@ -68104,6 +68198,7 @@ const DRUKTE = {
   vanaf: 12,          // zoveel levende vijanden in beeld of meer: druk
   naloop: 2,          // rustig pas weer onder vanaf - naloop ...
   naloopT: 1,         // ... en dan nog zoveel seconden, zodat het niet flakkert rond de grens
+  amirHalf: 0.2, amirAlfa: 2.2,   // de ellips onder Amir zelf als het druk is: halve breedte (deel van zijn lengte) en keer alfa, donkerder dan bij een vijand (drukAmirSober)
   ver: 4,             // verder dan zoveel Amir (hoogtes) van de dichtstbijzijnde levende Amir: altijd sober
   marge: 200,         // in beeld: tot zoveel schermpixels buiten de rand telt nog mee
   kleur: '#1d140f',   // de schaduw van een lijk (de bandiet, de schildbandiet)
@@ -68150,6 +68245,9 @@ function drukteStap(cx, scale, dt){
   else if (drukNu && drukTel < DRUKTE.vanaf - DRUKTE.naloop){ drukUitT -= dt; if (drukUitT <= 0) drukNu = false; }
   else if (drukNu) drukUitT = DRUKTE.naloopT;
 }
+// Amir zelf sober: alleen als het druk is (of drukteModus 'altijd'), niet op afstand zoals een vijand. Geen licht, en de
+// platte ellips in plaats van zijn twee silhouetschaduwen en die van een fakkel. Zijn schaduw in de lichtvlek van een raam blijft
+function drukAmirSober(){ return drukteModus === 'altijd' || (drukteModus !== 'uit' && drukNu); }
 // teken deze vijand (op wereld-x wx) sober: geen licht en geen silhouetschaduw. Niet voor Amir en niet voor een eindbaas
 function drukSober(wx){
   let sober;
