@@ -570,7 +570,7 @@ kist van Co-op (`mpcKistE`), dus maar een speler krijgt het goud. `mpcWinkelUit`
 
 ## Drie spelers: de ster (stap 2 van de netcode)
 
-Co-op is voor twee of drie spelers (`PVP.max`), het Duel voor twee. De host blijft denken voor de vijanden en is het
+Co-op is voor twee tot vier spelers (`PVP.max`, 4 sinds 02-12-2026), het Duel voor twee. De host blijft denken voor de vijanden en is het
 middelpunt van een ster: hij heeft een verbinding per gast, een gast alleen een naar de host.
 
 - **Slots.** De host is slot 0, de gasten 1 en 2 (het laagste vrije). Wie inbelt terwijl de lobby open is en er plek is,
@@ -597,6 +597,14 @@ middelpunt van een ster: hij heeft een verbinding per gast, een gast alleen een 
   met twee teamgenoten een knop per teamgenoot (`wkc_geef_<slot>`).
 - **De derde.** Een derde broekkleur (turkoois) en startplek (`PVP.starts[2]`, -1150, in het midden), en een derde plek in de
   winkelkamer (`MPC_WINKEL_KAMER.plek`).
+- **De vierde (gebouwd, 02-12-2026).** Op verzoek van de opdrachtgever, alleen zodat het kan: `PVP.max` 4, een vierde
+  startplek per map (`PVP.starts[3]` -1750 in The Dye Yard, tussen het midden en de linkergast; -1300 in Ishmul, naast de
+  host voor het huis aan de rivier, buiten de tonplekken), een vierde plek in de winkelkamer (-20840), een vierde standaardoutfit
+  (`mk6` met de speer, `mosscleaver` met de stokken) en `klaarStand` die alle gasten telt in plaats van slot 1 en 2. De
+  netcode is dezelfde ster; de host stuurt met drie gasten zo'n 35 KB/s. In de lobby zijn de kaartjes smaller zodra er drie
+  naast je eigen Amir staan (`#mpteam:has(.mpkaart:nth-child(3))`), anders liep de rij uit de linkerhelft. Niet gedaan: de
+  balans (rondes groeien niet mee, zie het voorstel voor drie man), een laadscherm met vier Amirs, en `tools/mptest.js` kan
+  nog geen vier vensters (hooguit drie; de proef laat wel een vierde nep-gast in de lobby toe en een vijfde weigeren).
 - **Het relais per sid.** Een gast stuurt naar `/h/<sid>`, de host luistert op `/h/+` en stuurt naar `/g/<sid>`: elke gast
   zijn eigen onderwerp. De host heeft een client voor alle gasten (`pvpRelayConn` met `gedeeld`).
 - **Weg.** Gaat een gast weg (Leave, of `PVP.stilte` niets gehoord), dan meldt de host `{t: 'weg', wie}` en spelen de andere
