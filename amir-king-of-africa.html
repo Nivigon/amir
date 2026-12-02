@@ -3482,6 +3482,8 @@
     <div class="dkrij">Next to Kovu<small>You carry Kovu, War Veteran's Scar, in one hand. Choose the stick in your other hand: its effect stays and Kovu comes on top. Surrounded by three enemies, Kovu wakes up: nearby enemies slow down, you take less damage, and one in four hits is a green special hit</small><div id="dkkovu"></div></div>
     <div class="dkrij">Grab zone<small>While his axe is stuck: a zone on the ground shows how far his grab reaches, with a timer until he grabs</small><div id="dkgreep"></div></div>
     <div class="dkrij">Axe glow<small>His axe glows green: a haze around the blade and two glowing cracks. 50% is half as strong</small><div id="dkgloed"></div></div>
+    <div class="dkrij">Whispers<small>The echo of an old battlefield when his axe hits. How loud it is</small><div id="dkfluister"></div></div>
+    <div class="dkrij">Whisper sound<small>Whisper: breathy, layered and wandering past your ear. Plain: the recording as it is</small><div id="dkfluistijl"></div></div>
     <div class="dkrij">Slam dust<small>Current: a burst of dust at the sticks and lower puffs along the wave. Growing crest: the wave throws up dust that gets higher the further it rolls, and ends in a plume. Crown and ring: the dust sprays up in a V and a low ring rolls away over the ground, also towards you and away from you</small><div id="dkgkstof"></div></div>
     <div class="dkrij">Counter<small>Hold C to block with your sticks. Strike while blocking, or right after, for the spinning counter. Stun: he stands dazed for 2 seconds and is thrown back. Normal hit: just the damage</small><div id="dkstokcounter"></div></div>
     <div class="dkrij">Attack tickets<small>On: only an enemy with a ticket attacks; the others wait just out of reach and shuffle. Off: everyone attacks when he can (as in every other level)</small><div id="dktkaan"></div></div>
@@ -58759,7 +58761,90 @@ function reiEcho(s){
   if (!echoTest && !reiTrek(s, 'echoZak', reiZak(...REI_RAAK.echo))) return;
   reiEchoKlok = nu + REI_RAAK.echoRust;
   const k = reiTrek(s, 'echoSoort', () => ['echo1', 'echo2', 'echo3']);
-  if (reiGeluid[k]) setTimeout(() => banStemSpeel(reiGeluid[k], REI_RAAK.echoVol), REI_RAAK.echoNa * 1000);
+  const vol = REI_RAAK.echoVol * reiFluisterSterk();
+  if (vol <= 0.001) return;
+  setTimeout(() => reiFluister(k, vol), REI_RAAK.echoNa * 1000);
+}
+// ---- de whispers: de echo van Reinier als een fluistering ----
+// (02-12, Tom) Bij Play van Reinier: Test 1 kies je hoe hard de echo klinkt (Whispers, duoKeuze.fluister) en of hij
+// door de fluisterbewerking gaat (Whisper sound, duoKeuze.fluisterStijl). Buiten die test: volle sterkte, met fluister.
+// De bewerking, op de gedeelde AudioContext (de bestanden komen pas binnen bij de eerste echo):
+//   - de borststem eruit (een hoogdoorlaat) en de adem erin (een piek rond 4,5 kHz): fluisteren heeft geen toon;
+//   - de stem vermenigvuldigd met ruis (ruis in een gain waarvan de stem de knop is): een hese, toonloze laag
+//     die precies de vorm van de woorden volgt, de "hhh" van een fluistering;
+//   - twee geesten erachter, een fractie later en iets hoger en lager, links en rechts: meer monden tegelijk;
+//   - het geheel trekt langzaam van de ene kant naar de andere, alsof het langs je oor gaat, en een galm erachter.
+// Loopt de context niet (nog geen tik) of is het bestand nog niet binnen, dan de gewone echo, zoals voorheen.
+const REI_FLUISTER = {
+  standen: ['0', '0.5', '1', '1.6', '2.4'], namen: ['Off', 'Soft', 'Medium', 'Loud', 'Very loud'], standaard: '1',
+  hoog: 700, adem: { f: 4500, q: 0.9, db: 7 }, laag: 9500,   // hoogdoorlaat, de ademkleur en de bovenkant (Hz)
+  droog: 0.55, hees: 1.6,                                    // de stem zelf en de ruislaag (de hese fluistering)
+  geest: [{ na: 0.045, rate: 0.985, pan: -0.75, vol: 0.45 }, { na: 0.11, rate: 1.025, pan: 0.75, vol: 0.35 }],
+  comp: { drempel: -24, ratio: 10 },                        // de compressor achter de kleur (dB, verhouding)
+  zwerf: 0.8, galm: { duur: 2.2, nat: 0.45 }, inval: 0.12, op: 0.95   // pan van -zwerf naar +zwerf; op: zo staat Medium even hard als de oude echo
+};
+function reiFluisterSterk(){
+  if ((pvp && pvp.rei) || levelList === REI_LEVELS) return Number(duoKeuze.fluister);
+  return 1;
+}
+function reiFluisterStijl(){ return ((pvp && pvp.rei) || levelList === REI_LEVELS) ? duoKeuze.fluisterStijl : 'fluister'; }
+const reiFluisterBuf = {}, reiFluisterLaadt = {};
+let reiRuisBuf = null, reiGalmBuf = null;
+function reiFluisterLaad(ac, k){
+  if (reiFluisterBuf[k] || reiFluisterLaadt[k]) return;
+  reiFluisterLaadt[k] = true;
+  const src = 'sounds/rei_' + k + '.mp3';
+  fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => ac.decodeAudioData(b)).then(buf => { reiFluisterBuf[k] = buf; })
+    .catch(() => { reiFluisterLaadt[k] = false; console.warn('ontbreekt: ' + src); });
+}
+function reiFluisterVast(ac){
+  if (reiRuisBuf) return;
+  const n = ac.sampleRate * 2; reiRuisBuf = ac.createBuffer(1, n, ac.sampleRate);
+  const d = reiRuisBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const G = REI_FLUISTER.galm, m = Math.floor(ac.sampleRate * G.duur);    // een galm: twee kanalen ruis die uitsterft
+  reiGalmBuf = ac.createBuffer(2, m, ac.sampleRate);
+  for (let c = 0; c < 2; c++){ const g = reiGalmBuf.getChannelData(c); for (let i = 0; i < m; i++) g[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / m, 3); }
+}
+function reiFluister(k, vol){
+  if (!wantSound) return;
+  const ac = reiFluisterStijl() === 'fluister' ? acLoopt() : null;
+  if (ac){ for (const e of ['echo1', 'echo2', 'echo3']) reiFluisterLaad(ac, e); reiFluisterVast(ac); }
+  const buf = ac && reiFluisterBuf[k];
+  if (!buf){ if (reiGeluid[k]) banStemSpeel(reiGeluid[k], Math.min(1, vol)); return; }   // nog niet binnen, of Plain: de gewone echo
+  const F = REI_FLUISTER, t0 = ac.currentTime + 0.01, duur = buf.duration + F.geest[F.geest.length - 1].na;
+  // het einde: volume, de zwerftocht van links naar rechts (of andersom), de galm ernaast
+  const uit = ac.createGain(); uit.gain.setValueAtTime(0, t0); uit.gain.linearRampToValueAtTime(vol * F.op, t0 + F.inval);
+  const grens = ac.createDynamicsCompressor();             // Loud en Very loud: harder zonder te kraken
+  grens.threshold.value = -2; grens.ratio.value = 20; grens.knee.value = 0; grens.attack.value = 0.001; grens.release.value = 0.1;
+  grens.connect(ac.destination);
+  const pan = ac.createStereoPanner ? ac.createStereoPanner() : null, kant = Math.random() < 0.5 ? 1 : -1;
+  if (pan){ pan.pan.setValueAtTime(-F.zwerf * kant, t0); pan.pan.linearRampToValueAtTime(F.zwerf * kant, t0 + duur); uit.connect(pan); pan.connect(grens); }
+  else uit.connect(grens);
+  const galm = ac.createConvolver(); galm.buffer = reiGalmBuf; const nat = ac.createGain(); nat.gain.value = F.galm.nat;
+  uit.connect(galm); galm.connect(nat); nat.connect(grens);
+  // de kleur: zonder borststem, met adem
+  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = F.hoog; hp.Q.value = 0.7;
+  const pk = ac.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = F.adem.f; pk.Q.value = F.adem.q; pk.gain.value = F.adem.db;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = F.laag;
+  const dr = ac.createDynamicsCompressor(), C = REI_FLUISTER.comp;   // de hese laag piekt: de pieken eraf, de fluistering blijft
+  dr.threshold.value = C.drempel; dr.ratio.value = C.ratio; dr.knee.value = 6; dr.attack.value = 0.002; dr.release.value = 0.12;
+  hp.connect(pk); pk.connect(lp); lp.connect(dr); dr.connect(uit);
+  const stem = (na, rate, p, v) => {                      // een mond: de stem en zijn hese ruislaag
+    const b = ac.createBufferSource(); b.buffer = buf; b.playbackRate.value = rate;
+    const ruis = ac.createBufferSource(); ruis.buffer = reiRuisBuf; ruis.loop = true;
+    const hees = ac.createGain(); hees.gain.value = 0;     // ruis maal stem: de stem is de volumeknop van de ruis
+    ruis.connect(hees); b.connect(hees.gain);
+    const droog = ac.createGain(); droog.gain.value = F.droog * v; b.connect(droog);
+    const hg = ac.createGain(); hg.gain.value = F.hees * v; hees.connect(hg);
+    let naar = hp;
+    if (p && ac.createStereoPanner){ const sp = ac.createStereoPanner(); sp.pan.value = p; sp.connect(hp); naar = sp; }
+    droog.connect(naar); hg.connect(naar);
+    const t = t0 + na, eind = t + buf.duration / rate;
+    b.start(t); ruis.start(t, Math.random()); ruis.stop(eind + 0.05);
+  };
+  stem(0, 1, 0, 1);
+  for (const g of F.geest) stem(g.na, g.rate, g.pan, g.vol);
 }
 let reiHoopImg = null;
 let REI_DATA = null, reiBezig = false;
@@ -63106,6 +63191,8 @@ const duoKeuze = (() => {
            wapen: k.wapen === 'stok' ? 'stok' : 'speer',
            greepZone: k.greepZone === 'uit' ? 'uit' : 'aan',
            gloed: ['1', '0.5', '0'].includes(k.gloed) ? k.gloed : '1',   // Reinier 1: de groene gloed op zijn bijl (REI_GLOED)   // Reinier: Test 2, de zone van de greep met een timer (greepZoneKeuze)
+           fluister: REI_FLUISTER.standen.includes(k.fluister) ? k.fluister : REI_FLUISTER.standaard,   // Reinier 1: hoe hard de echo (de whispers) klinkt
+           fluisterStijl: k.fluisterStijl === 'gewoon' ? 'gewoon' : 'fluister',   // en of hij door de fluisterbewerking gaat (reiFluister)
            zwaar: ['easy', 'normal', 'hard'].includes(k.zwaar) ? k.zwaar : 'normal',   // The Clay City: de moeilijkheid (KLEI)
            // het aanvalsticket (ticketKeuze, Test 96): aan of uit, per kant (0 is onbeperkt), de pauze, de wachttijd-regel,
            // de scheiding (scheidMobs) en het ruitje boven wie een ticket heeft
@@ -63162,6 +63249,8 @@ function duoKeuzeBouw(){
   rij('dkwapen', [['speer', 'Mkuki (spear)'], ['stok', 'Bhubesi (sticks)']], 'wapen');
   rij('dkgreep', [['aan', 'On'], ['uit', 'Off']], 'greepZone');
   rij('dkgloed', [['1', 'On'], ['0.5', '50%'], ['0', 'Off']], 'gloed');
+  rij('dkfluister', REI_FLUISTER.standen.map((w, i) => [w, REI_FLUISTER.namen[i]]), 'fluister');
+  rij('dkfluistijl', [['fluister', 'Whisper'], ['gewoon', 'Plain']], 'fluisterStijl');
   rij('dkzwaar', KLEI.standen.map(w => [w, KLEI.naam[w]]), 'zwaar');
   rij('dkgkbereik', [['kort', 'Short'], ['middel', 'Medium'], ['lang', 'Long']], 'gkBereik');
   rij('dkgkschade', [['licht', '0.5 (base)'], ['middel', '1'], ['zwaar', '1.5']], 'gkSchade');
@@ -63177,7 +63266,7 @@ function duoKeuzeBouw(){
   toon('dksalvo', duoKeuzeDuo()); toon('dkniveau', duoKeuzeDuo()); toon('dkzweep', !!(level && level.zweepKeuze));
   toon('dkcombo', !!(level && level.comboKeuze)); toon('dkmik', !!(level && level.mikKeuze));
   toon('dkmurconst', !!(level && level.murcKeuze)); toon('dkmurchy', !!(level && level.murcKeuze));
-  toon('dkstokcounter', !!(level && level.stokKeuze)); toon('dkkovu', !!(level && level.kovu)); toon('dkonst', !!(level && level.onstKeuze) || reiKies); toon('dkwapen', wapenKeuzeAan() || reiKies); toon('dkgreep', rei2ZoneKeuze()); toon('dkgloed', reiGloedKeuze()); toon('dkzwaar', levelList === KLEI_LEVELS);
+  toon('dkstokcounter', !!(level && level.stokKeuze)); toon('dkkovu', !!(level && level.kovu)); toon('dkonst', !!(level && level.onstKeuze) || reiKies); toon('dkwapen', wapenKeuzeAan() || reiKies); toon('dkgreep', rei2ZoneKeuze()); toon('dkgloed', reiGloedKeuze()); toon('dkfluister', reiGloedKeuze()); toon('dkfluistijl', reiGloedKeuze()); toon('dkzwaar', levelList === KLEI_LEVELS);
   toon('dkgkbereik', !!(level && level.gkKeuze)); toon('dkgkschade', !!(level && level.gkKeuze)); toon('dkgkstof', !!(level && level.gkKeuze));
   for (const id of ['dktkaan', 'dktkper', 'dktkpauze', 'dktkgratis', 'dktkscheid', 'dktktoon']) toon(id, ticketKeuzeNu());
   const broek = !!(level && level.broekKeuze);
@@ -63200,6 +63289,8 @@ function duoKeuzeStand(){
   for (const b of duoKeuzeEl.querySelectorAll('#dkwapen button')) b.classList.toggle('on', b.dataset.w === duoKeuze.wapen);
   for (const b of duoKeuzeEl.querySelectorAll('#dkgreep button')) b.classList.toggle('on', b.dataset.w === duoKeuze.greepZone);
   for (const b of duoKeuzeEl.querySelectorAll('#dkgloed button')) b.classList.toggle('on', b.dataset.w === duoKeuze.gloed);
+  for (const b of duoKeuzeEl.querySelectorAll('#dkfluister button')) b.classList.toggle('on', b.dataset.w === duoKeuze.fluister);
+  for (const b of duoKeuzeEl.querySelectorAll('#dkfluistijl button')) b.classList.toggle('on', b.dataset.w === duoKeuze.fluisterStijl);
   for (const b of duoKeuzeEl.querySelectorAll('#dkzwaar button')) b.classList.toggle('on', b.dataset.w === duoKeuze.zwaar);
   for (const b of duoKeuzeEl.querySelectorAll('#dkgkbereik button')) b.classList.toggle('on', b.dataset.w === duoKeuze.gkBereik);
   for (const b of duoKeuzeEl.querySelectorAll('#dkgkschade button')) b.classList.toggle('on', b.dataset.w === duoKeuze.gkSchade);
