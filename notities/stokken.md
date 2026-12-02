@@ -509,6 +509,9 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   getallen in `KOVU_AURA` (`rand`, `sterkte`, `lengte`, `breed`, `zacht`, `tongen`, `snelheid`, `wiebel`, `voor`), gekozen
   door de opdrachtgever in het artifact "Kovu flame aura tuning". In de sandbox stelt **Kovu: tuning** (onder Speer en
   spullen) ze live af, met een voorbeeld op elke vijand, drie bandieten, Copy values en Reset (`kovuAuraPaneel`).
+  In de pauze (Instellingen, **Kovu aura: tune**, alleen voor de designer zoals alle afstelpanelen, in Test 104 en in de sandbox
+  met Kovu) staan de drie bepalende: Fire strength (`sterkte`), Flame length (`lengte`) en Green rim (`rand`); de browser
+  onthoudt ze (`KOVU_AURA_SLEUTEL`), Default zet de waarden uit de code terug (`kovuAuraKnopToon`, `kovuAuraPauzeToon`).
 - Hij krijgt `KOVU.taai` (80%) van de schade (`hurtPlayer`).
 - 1 op 4 treffers (knikkerzak `kovuZak`, `KOVU.zak`) is een speciale treffer: `KOVU.extra` (1,5) keer de stokschade, een
   groene flits op de vijand (`kovuTeken`, `kovuFlitsen`) en `sounds/bijl_raak.mp3`. Sinds 01-12-2026 op elke vijand: de bandiet

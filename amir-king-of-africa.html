@@ -1157,9 +1157,9 @@
   #pzcfg .field{gap:12px}
   #pzcfg .hint{font-size:13px;color:rgba(242,232,213,.6);max-width:380px;text-align:center;line-height:1.35}
   #pzcfg button{min-width:0;padding:5px 12px;font-size:14px}
-  #pzmes,#pzkooi,#pzschb,#pzexe,#pzzwm,#pzbru,#pzrolw,#pzpin{display:none;flex-direction:column;align-items:center;gap:8px;padding:10px 12px;
+  #pzmes,#pzkooi,#pzschb,#pzexe,#pzzwm,#pzbru,#pzrolw,#pzpin,#pzkovu{display:none;flex-direction:column;align-items:center;gap:8px;padding:10px 12px;
     border-top:1px solid rgba(242,232,213,.22)}
-  #pzmes.on,#pzkooi.on,#pzschb.on,#pzexe.on,#pzzwm.on,#pzbru.on,#pzrolw.on,#pzpin.on{display:flex}
+  #pzmes.on,#pzkooi.on,#pzschb.on,#pzexe.on,#pzzwm.on,#pzbru.on,#pzrolw.on,#pzpin.on,#pzkovu.on{display:flex}
   .pzrolwgroep{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
   .pzrolwgroep summary{cursor:pointer;color:#f2e8d5;font-size:14px;text-align:center}
   .pzrolwgroep[open] summary{margin-bottom:4px}
@@ -3367,6 +3367,16 @@
           erover hangt, adem de pauze voor hij weer stormt. Tussen haakjes de duur zonder woede; in de woede gaat het nog
           sneller. Onsterfelijk: de klap landt wel, maar er gaat geen leven af. Geldt meteen; de browser onthoudt je stand.
           Ben je tevreden, neem de getallen dan over in BRU.</span>
+      </div>
+      <button id="pzkovubtn">Kovu aura: tune</button>
+      <div id="pzkovu">
+        <div class="field"><label for="pzkovusterkte">Fire strength</label>
+          <input id="pzkovusterkte" type="range" min="0" max="1.5" step="0.05"><span class="read" id="pzkovusterktev"></span></div>
+        <div class="field"><label for="pzkovulengte">Flame length</label>
+          <input id="pzkovulengte" type="range" min="0" max="1" step="0.02"><span class="read" id="pzkovulengtev"></span></div>
+        <div class="field"><label for="pzkovurand">Green rim</label>
+          <input id="pzkovurand" type="range" min="0" max="2" step="0.05"><span class="read" id="pzkovurandv"></span></div>
+        <button id="pzkovustd" type="button">Default</button>
       </div>
       <button id="pzpinbtn">Murghtaan pin: tune</button>
       <div id="pzpin"><div id="pzpinrijen" style="display:contents"></div><button id="pzpinstd" type="button">Default</button></div>
@@ -24709,6 +24719,11 @@ const KOVU_AURA = {
   voor: 0.1,        // zoveel van de aura ligt ook over het lijf
   voorbeeld: false  // alleen in de sandbox: elke vijand gloeit, ook zonder Kovu (om af te stellen)
 };
+// de drie bepalende getallen zijn ook in de pauze af te stellen (Instellingen, Kovu aura: tune, in Test 104 en de sandbox
+// met Kovu); de browser onthoudt ze (KOVU_AURA_SLEUTEL), Default zet terug wat hier staat (KOVU_AURA_STANDAARD)
+const KOVU_AURA_STANDAARD = { ...KOVU_AURA }, KOVU_AURA_SLEUTEL = 'amir_kovu_aura', KOVU_AURA_PAUZE = ['sterkte', 'lengte', 'rand'];
+try { const o = JSON.parse(localStorage.getItem(KOVU_AURA_SLEUTEL) || '{}'); for (const k of KOVU_AURA_PAUZE) if (typeof o[k] === 'number') KOVU_AURA[k] = o[k]; } catch (e) {}
+function kovuAuraBewaar(){ try { const o = {}; for (const k of KOVU_AURA_PAUZE) o[k] = KOVU_AURA[k]; localStorage.setItem(KOVU_AURA_SLEUTEL, JSON.stringify(o)); } catch (e) {} }
 let kovuKlok = 0;                                 // de klok van het vuur: speltijd, dus met het tempo en de pauze mee
 function kovuVijandGloed(dt){
   kovuKlok += dt;
@@ -69044,7 +69059,7 @@ function pauseGame(){
   document.getElementById('pzmesbtn').style.display = tribeHeeft('jackal_fang') ? '' : 'none';   // alleen met het mes
   if (!tribeHeeft('jackal_fang')) document.getElementById('pzmes').classList.remove('on');
   mesAfstelToon();
-  kooiDuelKnopToon(); schbTempoKnopToon(); zwmTestKnopToon(); bruTestKnopToon(); rolWorpKnopToon(); murcPinKnopToon();
+  kooiDuelKnopToon(); schbTempoKnopToon(); zwmTestKnopToon(); bruTestKnopToon(); rolWorpKnopToon(); murcPinKnopToon(); kovuAuraKnopToon();
   pauseEl.classList.add('on');
 }
 function resumeGame(){
@@ -69450,6 +69465,28 @@ function murcPinKnopToon(){
   const heeft = !!((level && level.murcKeuze) || (sandbox && murg && murg.charge));
   document.getElementById('pzpinbtn').style.display = heeft ? '' : 'none';
   if (heeft) murcPinPaneelToon(); else document.getElementById('pzpin').classList.remove('on');
+}
+// ---- de vlammenaura van Kovu in de pauze (KOVU_AURA): het vuur, de lengte van de tongen en de groene rand ----
+function kovuAuraPauzeToon(){
+  for (const k of KOVU_AURA_PAUZE){
+    document.getElementById('pzkovu' + k).value = KOVU_AURA[k];
+    document.getElementById('pzkovu' + k + 'v').textContent = k === 'lengte' ? kommaGetal(KOVU_AURA[k], 2) + ' Amir' : Math.round(KOVU_AURA[k] * 100) + '%';
+  }
+}
+for (const k of KOVU_AURA_PAUZE) document.getElementById('pzkovu' + k).addEventListener('input', e => {
+  KOVU_AURA[k] = Number(e.target.value); prooiRanden = new Map(); kovuAuraPauzeToon(); kovuAuraBewaar();
+  const d = document.getElementById('kovuaurapaneel'); if (d && d.toon) d.toon();   // het sandboxpaneel loopt mee
+});
+document.getElementById('pzkovubtn').onclick = () => { document.getElementById('pzkovu').classList.toggle('on'); kovuAuraPauzeToon(); };
+document.getElementById('pzkovustd').onclick = () => {
+  for (const k of KOVU_AURA_PAUZE) KOVU_AURA[k] = KOVU_AURA_STANDAARD[k];
+  prooiRanden = new Map(); kovuAuraPauzeToon(); kovuAuraBewaar();
+};
+// de knop alleen waar Kovu is: Test 104 (level.kovu) en de sandbox met de knop Kovu
+function kovuAuraKnopToon(){
+  const heeft = !!((level && level.kovu) || (sandbox && sbKovu));
+  document.getElementById('pzkovubtn').style.display = heeft ? '' : 'none';
+  if (heeft) kovuAuraPauzeToon(); else document.getElementById('pzkovu').classList.remove('on');
 }
 // de knop alleen in Test 60 (rolWorpProef) en in de sandbox
 function rolWorpKnopToon(){
