@@ -84661,15 +84661,30 @@ function mpcGastDoel(p){ const g = pvpAnderNu(p); return !!(g && g.x != null && 
 // voor wie is deze vijand bezig: het slot van de dichtstbijzijnde levende speler (0 de host). Met een marge, zodat hij
 // niet heen en weer wisselt: zijn doel blijft tot een ander MPC.wissel dichterbij is. Leeft niemand, dan de host
 // Een speler op een ander niveau (een galerij, dak of terras boven of onder de vijand) komt achteraan: staat er een
-// teamgenoot op zijn eigen niveau, dan gaat hij daarheen, hoe ver ook (MPC_NIVEAU). Een vogel en een schutter niet:
-// die halen je ook op een andere hoogte
-const MPC_NIVEAU = { straf: 1e5, vrij: ['vogels', 'kruisbogen'] };
+// teamgenoot op zijn eigen niveau, dan gaat hij daarheen, hoe ver ook (MPC_NIVEAU). Een vogel vliegt overal heen. Een
+// schutter (kruisboog) en een spugende slang houden je op een ander niveau wel, maar alleen met een vrij schot: zit er
+// grond, rots of een galerij of dak van de stad tussen, dan zoeken ze ook een ander (mpcSchotVrij)
+const MPC_NIVEAU = { straf: 1e5, vrij: ['vogels'], borst: 0.5 };
+function mpcSchutter(o, k){ return k === 'kruisbogen' || (k === 'snakes' && spuwer(o)); }
+function mpcSchotVrij(o, x, h){
+  const h0 = (o.base || 0) + CHAR_H * MPC_NIVEAU.borst, h1 = h + CHAR_H * MPC_NIVEAU.borst;
+  if (!zichtLijnVrij(o.x, h0, x, h1)) return false;
+  if (level && level.stad && h1 !== h0){              // een plank van een galerij of een dak houdt een bout of gif tegen
+    for (const p of stadVloeren()){
+      const t = (p.topH - h0) / (h1 - h0);
+      if (t <= 0 || t >= 1) continue;
+      const px = o.x + (x - o.x) * t;
+      if (px > p.left && px < p.right) return false;
+    }
+  }
+  return true;
+}
 function mpcDoel(o, k){
   const rp = raidPoortDoel(o);                       // The Raid: niemand buiten de muur, dan slaat hij op de poort
   if (rp != null){ o.mpDoel = rp; return rp; }
-  const oh = o.base || 0, niv = !MPC_NIVEAU.vrij.includes(k);
-  const afst = (x, h) => Math.abs(o.x - x) + Math.abs(oh - h) * 1.5
-    + (niv && Math.abs((vloerBij(x, h) || 0) - oh) > BAN_HOOGTE ? MPC_NIVEAU.straf : 0);
+  const oh = o.base || 0, niv = !MPC_NIVEAU.vrij.includes(k), schut = mpcSchutter(o, k);
+  const anders = (x, h) => niv && Math.abs((vloerBij(x, h) || 0) - oh) > BAN_HOOGTE && !(schut && mpcSchotVrij(o, x, h));
+  const afst = (x, h) => Math.abs(o.x - x) + Math.abs(oh - h) * 1.5 + (anders(x, h) ? MPC_NIVEAU.straf : 0);
   let best = null, bd = Infinity, nd = null;
   const c = [];                                      // wie hij kan kiezen, voor de aggro van Reinier
   const kijk = (p, x, h) => { const d = afst(x, h) + (islotMirAan(p) ? 1e6 : 0); c.push({ p, d }); if (d < bd){ bd = d; best = p; } if (p === o.mpDoel) nd = d; };   // ISLOT: liever wie hij ziet
