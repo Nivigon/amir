@@ -1435,8 +1435,9 @@ dezelfde kans als in de winkel, hooguit een minuut; het team koopt samen een din
 van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart`, `kivTempelStap`, `kivTempelE`, `kivTempelTeken`.
 
 - **Waar**: `kivTempelKaart()` (Co-op Survival en Co-op solo, geen episode, geen Duel, een level met `tempels` en `raid`).
-  `kivBesluit` geeft daar in de winkel `null`; `kivBesluit(false, true)` is dezelfde trek voor de tempel (zelfde `kivVaak`,
-  dezelfde knikkerzak `C.kivZak` van 2 op 6, of elke ronde, of alleen de eerste).
+  `kivBesluit` geeft daar in de winkel `null`; `kivBesluit(false, true)` is de trek voor de tempel (zelfde `kivVaak`,
+  maar een eigen knikkerzak `C.kivZakTempel` van 2 op 10, een op de vijf rondes (03-12-2026, was 2 op 6); of elke ronde, of
+  alleen de eerste).
 - **Wanneer**: de host trekt aan het begin van elke ronde (`kivTempelRonde`, in `mpcHostStap` na `raidRonde`), alleen als
   hij er nog niet staat, en stuurt `{t:'kivtempel', kv}`. Altijd de rust van versie 3 (kap op, muntje), nooit Duka erna.
 - **Plek**: op het bovenvlak van het plateau, voor de linkerkant van het heiligdom (`KIV.tempel.px` 580 in px van het

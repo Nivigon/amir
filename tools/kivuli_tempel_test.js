@@ -26,9 +26,9 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; godMode = true; pvp.coop.goud = 200; const h = document.getElementById('hint'); if (h) h.style.display = 'none'; });
   await wacht(1000);
   meld(await p.evaluate(() => kivTempelKaart() && kivBesluit() === null), 'The Raid: in de winkel komt hij niet');
-  // vaak genoeg trekken: 2 op 6, dus binnen zes rondes minstens twee keer
-  const n = await p.evaluate(() => { let n = 0; pvp.coop.kivZak = null; for (let i = 0; i < 6; i++) if (kivBesluit(false, true)) n++; return n; });
-  meld(n === 2, 'dezelfde kans als in de winkel: 2 van de 6 rondes (' + n + ')');
+  // een eigen knikkerzak van 2 op 10: binnen tien rondes precies twee keer
+  const n = await p.evaluate(() => { let n = 0; pvp.coop.kivZakTempel = null; for (let i = 0; i < 10; i++) if (kivBesluit(false, true)) n++; return n; });
+  meld(n === 2, 'een op de vijf: 2 van de 10 rondes (' + n + ')');
   await p.evaluate(() => { kivTempelStart({ v: 3, duka: false, voorraad: ['kalebas', 'bones', 'ants', 'klei'] }); });
   const x = await p.evaluate(() => kiv.x);
   await p.evaluate(x => { world = x + 900; ph = terrainH(world); facing = -1; }, x);
