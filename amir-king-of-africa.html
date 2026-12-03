@@ -11055,8 +11055,11 @@ function raidKooienVol(){
 function raidSpawnPlek(sp, lev){
   const sc = nowScale(), dier = MPC_DIER.has(sp.k), pl = [], ky = RAID_KY();
   if (!dier) raidStukken('tent').forEach((q, i) => q.spawn !== false && pl.push({ id: 't' + i, x: raidWx(q, RAID.stuk.tent, 576, sc), base: null, na: () => raidTentOpen(i) }));
-  // de smalle tent: een spawnplek in zijn ingang op de zijkant (x 710 op de plaat), zonder flap; als voorgrond loopt de vijand er van achter uit
-  if (!dier) raidStukken('tentsmal').forEach((q, i) => q.spawn !== false && pl.push({ id: 'ts' + i, x: raidWx(q, RAID.stuk.tentsmal, 710, sc), base: null }));
+  // de smalle tent: een spawnplek in zijn ingang op de zijkant (x 710 op de plaat), zonder flap; als voorgrond loopt de vijand er van achter uit.
+  // Met de schaal van het beeld (q.schaal, zoals raidTeken), en nooit binnen 100 van de rechtergrens: daar stond hij vast achter de tent
+  const tsX = q => { const S = RAID.stuk.tentsmal, d = (710 - S.w / 2) * raidKx(sc) * (q.schaal || 1);
+                     return Math.min(Number(q.x) + (q.f ? -d : d), cliffAt().wall - 100); };
+  if (!dier) raidStukken('tentsmal').forEach((q, i) => q.spawn !== false && pl.push({ id: 'ts' + i, x: tsX(q), base: null }));
   const r = raidStukken('rots')[0];
   if (r){
     const S = RAID.stuk.rots, O = RAID.openingen;
@@ -65496,8 +65499,10 @@ let plats_ = [], cliff_ = null;
 // de harde dingen: de klifwand, het einde van de wereld en elke rots die boven hem
 // uitsteekt. Hier loopt niemand doorheen, ook niet in volle ren.
 function hardBlocked(s, nx, plats, cliff, wallGap){
-  if (cliff && nx > cliff.wall - wallGap) return true;
-  if (nx < endWall() + wallGap) return true;
+  // de wand en het eind houden alleen tegen wie erheen loopt: wie binnen wallGap begint (The Raid: de spawnplek in de
+  // voorgrondtent vlak bij rechtsWall) loopt er gewoon vandaan, in plaats van vast te staan
+  if (cliff && nx > cliff.wall - wallGap && nx > s.x) return true;
+  if (nx < endWall() + wallGap && nx < s.x) return true;
   for (const p of plats){
     if (!blocksMob(s, p)) continue;                // wie op een takel-dek staat stapt een net iets hoger terras gewoon op
     const half = 60 * (p.wPx / 400), mid = (p.left + p.right) / 2;
