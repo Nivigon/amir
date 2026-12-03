@@ -77,18 +77,24 @@ stop en uitvalskap iets geler (0,05), ren en de volle draai geel en donker (0,06
 `dichtVanaf` (2,5 px) van de rand dicht, wat het half doorzichtige kleed van u17 tot u30 oplost. Het script werkt vanuit
 `bron/`, dus opnieuw draaien corrigeert niet dubbel. De gloed (`rei_gloed.py`) leest `bron/` en verandert niet mee.
 
-## Plan: hijgen na de draaizwaai (03-12-2026)
+## Hijgen na de draaizwaai (03-12-2026)
 
-Tom vindt het gezicht recht naar de camera (d28 tot d37, met de stop van 0,25 s op d32) niet mooi, en wil geen stil
-beeld in het strafvenster (regel 18). Het plan: na de volle draai eindigt hij op d24 (360) of halverwege (180, dan
-gespiegeld), buigt voorover op zijn bijl en hijgt zwaar (de bijlkop op de grond, zijn handen op de steel, zijn hoofd
-omlaag), en richt zich dan op in de klaarstand u30, waar de vechtidle naadloos verdergaat. Het strafvenster ligt op het
-hijgen; de frontframes d28 tot d58 vallen dan weg. Een knikkerzak kiest 360 of 180. De Grok-clips komen uit
-`bron/hijg/begin_d24.png` en `eind_u30.png` (1400x1000 magenta, schaal 1,8, op dezelfde grondlijn en hetzelfde anker).
+Tom vond het gezicht recht naar de camera (d28 tot d37, met de stop van 0,25 s op d32) niet mooi, en wilde geen stil
+beeld in het strafvenster (regel 18). Nu: na de volle draai (v20, het eind van `draai360`) hijgt hij een keer zwaar,
+voorover, de bijl hangend achter zich (set `hijg`, w0 tot w35, samen `REI.hijg.duur` 0,9 s), en vloeit dan over in de
+klaarstand uitR met de vechtidle. Het strafvenster (`reiOpen`) ligt op het hijgen; de frontframes d25 tot d58 vallen weg.
 
-Bijvangst: in de klaarstand van de uitvalskap (u17 tot u30, ook in `bron/`) was het kleed half doorzichtig (alpha rond
-185 binnen het silhouet), zodat de grond er een beetje doorheen schemerde. Opgelost in `tools/rei_opfris.py` (zie
-"De huid gelijk").
+- **Beelden**: de Grok-lus uit `bron/hijg/hijg_lus/` (zie `LEESMIJ.md` daar) gaat door `tools/rei_hijg.py`: de groene
+  bijl eruit, de echte tandenknots erin langs de lijn van de steel, verkleind (`SCHAAL` 0,62) en op een canvas met de
+  voeten onder die van v20. Het schrijft `hijg` en `hijgDisp` (hoever het anker na het hijgen opschuift, zodat uitR op
+  dezelfde plek staat) in `reinier.json`. Daarna `rei_opfris.py`, `rei_speer_anker.py`, `rei_gloed.py`, manifest.
+- **Code**: `REI.hijg` (`aan`, `duur`, `meng` de overvloei in en uit, `a` hoe sterk de borst rijst), in `reiDraai` de
+  reeks, `reiLijfDX` en het eind van de reeks in `updateReinier` (`hijgDisp`, geen kettingzak na het hijgen), het
+  geluid `rei_hijg_kort.mp3` (de eerste ademstoot van `rei_hijg_sync`, sneller) via `reiZeg('hijg')` op w0.
+- **Sandbox**: in de rij van Reinier de knop **Pant** (aan of uit), uit is het oude eind met het gezicht naar de camera.
+
+Nog open: de 180-variant (halve draai, gespiegeld eindigen; met een knikkerzak tussen 360 en 180), en een
+overbruggingsclip uit Grok van de hijgpose naar u30, zodat de uitgang een beweging is in plaats van een overvloei.
 
 ## Vloeiender (30-11-2026)
 

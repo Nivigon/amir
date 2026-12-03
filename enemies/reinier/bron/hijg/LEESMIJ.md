@@ -29,7 +29,5 @@ Geluid in `sounds/`:
   van de beeldlus (drie lussen).
 
 ## Nog te doen
-- De groene bijl vervangen door de echte bijl van Reinier 1.
-- Uitlijnen op de maat en het anker van Reinier 1 (de pose staat in 3/4, de oude sets in profiel).
-- De overgangen: van het einde van de draai (d24) naar de hijgpose, en van de hijgpose naar de klaarstand (u30).
-- Inbouwen in het strafvenster, met `rei_hijg` of `rei_hijg_sync` eronder.
+- Gedaan (03-12-2026): de echte bijl, de maat en het anker, inbouwen met `rei_hijg_kort.mp3` (`tools/rei_hijg.py`, zie "Hijgen na de draaizwaai" in `notities/reinier.md`).
+- Open: een overbruggingsclip van de hijgpose naar de klaarstand u30 (nu een overvloei), en de 180-variant.
