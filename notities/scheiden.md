@@ -33,8 +33,8 @@ Uitgezocht per soort voor de uitbreiding (november 2026):
 - **Kooiman**: de klapzone van de smash rekent vanaf `s.x` (`KOOI_SMASH.near/far`); voor deze uitbreiding werd hij ook
   tijdens de smash geduwd. Nu is alleen `drag` en `duw` los. Het duel met de vogel en de freeze (`kooiVries`) staan in
   hun regie.
-- **Hyena**: de uitval gaat een richting op (`s.dir`), geen afstand, dus een duw is daar onschuldig; `telegraaf` en
-  `storm` staan toch vast. De roedel van Murghtaan heeft zijn eigen trapjes (`gapPlus`, `murcRoedelRij`) en doet niet mee,
+- **Hyena**: `telegraaf` staat vast. De `storm` doet niet mee (houding 2): op houding 1 kreeg een hyena die in de weg
+  stond elk beeld de hele duw in de stormrichting, en sleepte de renner hem mee (december 2026). De roedel van Murghtaan heeft zijn eigen trapjes (`gapPlus`, `murcRoedelRij`) en doet niet mee,
   net als een hyena die wegrent of nog buiten beeld wacht.
 - **Zandslang**: wie wacht en weer buiten `snakeStopGap + 18` geduwd werd, ging weer kruipen; `wait` en `bite` staan
   daarom vast. Patrouille, blind en sterven doen niet mee.
