@@ -42802,7 +42802,9 @@ const KIV = {
   draaiStap: 7,              // in de draai-clip zet hij vanaf dit frame zijn eerste stap: vanaf dan schuift hij mee (anders loopt hij op zijn plek)
   dukaBij: 200,              // zo ver van de deur (wereld) komt Duka uit de achterkamer: hij ziet Kivuli nog net vertrekken
   tijd: 45,                  // zo lang is hij er, vanaf de eerste die hem aanspreekt (s)
-  tempel: { tijd: 60, px: 580, weg: 200, muzBij: 4 },   // The Raid: zo lang staat hij bij de tempel (vanaf zijn verschijnen), zijn plek in px van het plateau (voor de linkerkant van het heiligdom), en na zoveel wereld lopen is hij weg
+  tempel: { tijd: 50, px: 580, weg: 200, muzBij: 4,   // The Raid: zo lang is hij er (vanaf zijn verschijnen), waar hij verschijnt in px van het plateau (voor de linkerkant van het heiligdom), en na zoveel wereld lopen is hij weg
+            pad: { r: -7300, l: -12250 },             // hij wandelt door het dorp tussen deze twee x heen en weer (Tom, 03-12-2026)
+            rust: 2.2, stil: 1.2, sync: 1 },          // zo lang staat hij aan een eind van zijn pad, zo lang blijft hij staan als je net weg bent, en zo vaak meldt de host waar hij is (s)
   bij: 190,                  // zo dichtbij voor E (wereld)
   plek: { 1: { van: 560, naar: 240 }, 2: { naar: 570, nadert: 300 }, 3: { x: 220 } },   // vanaf winkel.x (wereld); 2 leunt tegen de muur voor de straatdeur (570: de toonbank schoof 230 op, 26-11-2026); nadert: zo dicht bij de toonbank komt hij binnen
   psst: 13,                  // zolang niemand hem aanspreekt: elke zoveel s psst
@@ -42863,15 +42865,17 @@ function kivBesluit(ep, tempel){
   if (!keus || (C.ep && !ep)) return null;
   if (!ep && !tempel && kivTempelKaart()) return null;   // The Raid: hij komt niet in de winkel maar bij de tempel (kivTempelRonde)
   // hoe vaak (kivVaak): 0 een op de drie winkelbezoeken uit een knikkerzak (een verse zak per potje, in C),
-  // 1 bij elk bezoek, 2 alleen het eerste bezoek (zoals vroeger); de zak is 2 op 6
+  // 1 bij elk bezoek, 2 alleen het eerste bezoek (zoals vroeger); de zak is 2 op 6, bij de tempel van The Raid 2 op 10
+  // (een op de vijf rondes, Tom 03-12-2026: hij wandelt daar door het dorp en hoeft minder vaak)
   const vaak = ep ? 1 : R.kivVaak || 0;
   if (vaak === 2){ if (C.kivGeweest) return null; C.kivGeweest = true; }
   else if (vaak === 0){
-    if (!C.kivZak || !C.kivZak.length){
-      const z = C.kivZak = [true, true, false, false, false, false];   // 2 op 6: gemiddeld 1 op 3, niet in een vast ritme
+    const zn = tempel ? 'kivZakTempel' : 'kivZak';
+    if (!C[zn] || !C[zn].length){
+      const z = C[zn] = [true, true, ...Array(tempel ? 8 : 4).fill(false)];   // 2 op 6 (2 op 10 bij de tempel): niet in een vast ritme
       for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
     }
-    if (!C.kivZak.pop()) return null;
+    if (!C[zn].pop()) return null;
   }
   const versie = keus === 4 ? kivZak('versie', [1, 2, 3]) : keus;
   const dk = R.kivDuka || 0, duka = dk === 1 ? true : dk === 2 ? false : kivZak('duka', [true, false]);
@@ -43023,7 +43027,7 @@ function kivBinnen(){
   kiv.fase = 'lopen'; kiv.doel = kiv.w.x + KIV.plek[2].naar; kiv.x = d ? d.x : kiv.b.r + 140; kiv.inT = d ? 0 : 1; kivZet('loop');
 }
 // E bij hem: de eerste start de klok (en meldt het de anderen), dan de jas open en de winkel
-function kivKanPraat(){ return kivHier() && (kiv.fase === 'rust' || kiv.fase === 'actie' || kiv.fase === 'kapop'); }
+function kivKanPraat(){ return kivHier() && (kiv.fase === 'rust' || kiv.fase === 'actie' || kiv.fase === 'kapop' || kiv.fase === 'wandel'); }
 function kivPraat(){
   if (!kivKanPraat()) return false;
   if (kiv.fase !== 'rust'){ kiv.fase = 'rust'; kivZet(kivRust()); }
@@ -43148,19 +43152,55 @@ function kivTempelStart(kv){
   kivStart(kv);
   const W = { tempel: true }, x = kivTempelBasis();
   Object.assign(kiv, { tempel: true, w: W, b: null, x, x0: x, inT: 0, tijd: KIV.tempel.tijd, klok: KIV.tempel.tijd, wacht: 1.6,
-    h: Math.round(TEMPEL.plateau.stap * 4 * TEMPEL_KY()) });
+    h: Math.round(TEMPEL.plateau.stap * 4 * TEMPEL_KY()), dir: 1, rustT: 0, stilT: 0, syncT: 0 });
   kiv.gezegd.binnen = true;                            // geen "Duka's out" bij de tempel
   kivZet('kapStil'); kivKlokToon();
+}
+// staat er iemand bij hem (ik of een teamgenoot, levend, op zijn hoogte)? Dan blijft hij staan, zodat je hem kunt aanspreken
+function kivTempelIemandBij(){
+  if (!dead && Math.abs(world - kiv.x) < KIV.bij && Math.abs(ph - kiv.h) < 40) return world;
+  for (const p of pvpAnderen()){ const g = pvp.anders[p].g; if (!g.d && Math.abs(g.x - kiv.x) < KIV.bij && Math.abs((g.h || 0) - kiv.h) < 40) return g.x; }
+  return null;
+}
+// De wandeling (Tom, 03-12-2026): na de kap op loopt hij van de tempel door het dorp, heen en weer tussen KIV.tempel.pad,
+// over de treden van de tempel (terrainH). Komt er iemand bij hem, dan blijft hij staan en kijkt hem aan; E opent zijn
+// mantel (kivPraat zet hem in rust, kivStap doet de jas). Is iedereen weg en de jas dicht, dan loopt hij verder. Iedereen
+// rekent dat zelf; de host meldt elke KIV.tempel.sync s waar hij is (kivpos), zodat de gasten niet uit de pas raken.
+function kivTempelWandel(dt){
+  const P = KIV.tempel.pad, bij = kivTempelIemandBij();
+  if (kiv.fase === 'rust'){
+    if (bij != null || kiv.mijnUI || kiv.weg){ kiv.stilT = KIV.tempel.stil; if (bij != null && !kiv.mijnUI && /^(munt|idle)$/.test(kiv.anim)) kiv.flip = bij > kiv.x; return; }
+    if (!/^(munt|idle)$/.test(kiv.anim)) return;       // eerst de jas dicht (of de psst uit)
+    if ((kiv.stilT -= dt) > 0) return;
+    kiv.fase = 'wandel'; kivZet('loop');
+  }
+  if (kiv.fase !== 'wandel') return;
+  if (bij != null){ kiv.fase = 'rust'; kiv.stilT = KIV.tempel.stil; kivZet(kivRust()); kiv.flip = bij > kiv.x; return; }
+  if (kiv.rustT > 0){ kiv.rustT -= dt; if (kiv.rustT <= 0) kivZet('loop'); return; }
+  if (kiv.x >= P.r && kiv.dir > 0 || kiv.x <= P.l && kiv.dir < 0){ kiv.dir = -kiv.dir; kiv.rustT = KIV.tempel.rust; kivZet(kivRust()); return; }   // aan het eind: even staan, dan terug
+  kiv.flip = kiv.dir > 0;                              // de bron kijkt naar links
+  kiv.x += kiv.dir * KIV.v * CHAR_H * dt;
+  if (!kiv.praat){ kiv.psstT -= dt; if (kiv.psstT <= 0){ kiv.psstT = KIV.psst; kivZeg(KIV_ZEG.psst[0], 3); kivLach('psst', 2, 6); } }   // onderweg: af en toe psst
 }
 function kivTempelStap(dt){
   if (!kiv.aan || !kiv.tempel) return;
   if (!level || !level.tempels || !level.tempels.length){ kivStart(null); return; }
   if (kiv.fase === 'uit'){ if (winkelUIAan && kiv.mijnUI) winkelUIDicht(); kivStart(null); return; }
-  const loopt = kiv.fase === 'draai' || kiv.fase === 'weglopen', off = loopt ? kiv.x - kiv.x0 : 0;
-  kiv.x0 = kivTempelBasis(); kiv.x = kiv.x0 + off;    // het beeld van maat veranderd: de tempel schuift mee
-  if (kiv.fase === 'kapStil' || kiv.fase === 'kapop') kiv.inT = Math.min(1, kiv.inT + dt / 0.9);   // uit het donker
+  if (kiv.fase === 'kapStil' || kiv.fase === 'kapop'){
+    kiv.x0 = kiv.x = kivTempelBasis();                 // het beeld van maat veranderd: de tempel schuift mee
+    kiv.inT = Math.min(1, kiv.inT + dt / 0.9);         // uit het donker
+  }
+  kivTempelWandel(dt);
+  if (kiv.fase === 'sluit') kiv.x0 = kiv.x;            // hij vertrekt van waar hij nu is
   kivStap(dt, { winkel: kiv.w, r: kiv.x0 + KIV.tempel.weg - 260, sierDeuren: [] });
   if (kiv.fase === 'draai' || kiv.fase === 'weglopen') kiv.inT = Math.max(0, Math.min(1, 1 - (kiv.x - kiv.x0) / KIV.tempel.weg));   // het donker weer in
+  const hd = terrainH(kiv.x); kiv.h += (hd - kiv.h) * Math.min(1, dt * 12);   // de treden van de tempel op en af
+  if (pvp && pvp.host && /^(wandel|rust)$/.test(kiv.fase) && (kiv.syncT -= dt) <= 0){ kiv.syncT = KIV.tempel.sync; pvpZend({ t: 'kivpos', x: Math.round(kiv.x), d: kiv.dir }); }
+}
+// een gast: waar de host hem ziet lopen
+function kivTempelPos(m){
+  if (!kiv.aan || !kiv.tempel || !/^(wandel|rust)$/.test(kiv.fase)) return;
+  const d = m.x - kiv.x; kiv.x = Math.abs(d) > 120 ? m.x : kiv.x + d * 0.5; kiv.dir = m.d;
 }
 // E bij hem, bovenop het plateau
 function kivTempelE(){
@@ -86145,7 +86185,8 @@ function mpCoopOntvang(m){
   if (m.t === 'winkel'){ if (!pvp.host){ C.winkelGeheim = !!m.g; C.winkelKiv = m.kv || null; C.winkelVersie = m.v || null; if (laadWacht) C.winkelStraks = true; else mpcWinkelIn(m.g, m.kv); } return true; }
   if (m.t === 'kivep'){ C.kivEp = { i: m.i, kv: m.kv }; return true; }   // Kivuli in een level: wat de host besliste (mpEpKivStart)
   if (m.t === 'kivin'){ if (!pvp.host) kivBinnen(); return true; }     // Kivuli komt binnen (versie 2)
-  if (m.t === 'kivtempel'){ if (!pvp.host) kivTempelStart(m.kv); return true; }   // Kivuli verschijnt bij de tempel (The Raid)
+  if (m.t === 'kivtempel'){ if (!pvp.host) kivTempelStart(m.kv); return true; }
+  if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
   if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
