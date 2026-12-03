@@ -1478,7 +1478,8 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 - **Wanneer**: de host trekt aan het begin van elke ronde (`kivTempelRonde`, in `mpcHostStap` na `raidRonde`), alleen als
   hij er nog niet staat, en stuurt `{t:'kivtempel', kv}`. Altijd de rust van versie 3 (kap op, muntje), nooit Duka erna.
 - **Plek**: op het bovenvlak van het plateau, voor de linkerkant van het heiligdom (`KIV.tempel.px` 580 in px van het
-  plateau, `kiv.h` de hoogte van het bovenvlak), getekend na de tempel en voor de personages. Hij komt in 0,9 s uit het donker
+  plateau, `kiv.h` de hoogte van het bovenvlak), getekend na de tempel, de hutten, het dorpsdecor en de wal (naast `kivTeken`, vlak voor de personages), want hij wandelt door
+  het dorp; eerst stond hij in `drawClimb` en liep hij achter de hutten langs (03-12-2026). Hij komt in 0,9 s uit het donker
   (`kiv.inT`). Geen melding, op verzoek: het team ziet hem zelf (alleen de klok bovenin en zijn psst-wolkje).
 - **De wandeling** (03-12-2026, op verzoek: niet stilstaan): na de kap op loopt hij van het plateau door het dorp, heen en
   weer tussen `KIV.tempel.pad` (r -7300, l -12250), over de treden van de tempel (`terrainH`, de hoogte volgt zacht), aan
@@ -1495,7 +1496,14 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 - **Een voor het team**: `kivWegUit` haalt bij de tempel na een gekocht ding de andere dingen voor iedereen weg (haken leeg),
   de kalebas blijft tot iemand hem koopt. Zegt `KIV_ZEG.tempelOpen` bij het openen.
 - **Lamp en muziek**: `kivSfeerWil` is bij de tempel waar als Amir binnen `KIV.tempel.muzBij` (4) Amir van hem staat; geen
-  donkere kamer. Naar de winkel of een nieuw level (`tempelReset`) zet hem uit.
+  donkere kamer. Zijn muziek speelt bij de tempel alleen als je zijn mantel open hebt (`kiv.mijnUI`, in `kivMuzStap`), niet
+  midden in een ronde zodra je langs hem loopt (03-12-2026).
+- **Vijanden in de buurt** (03-12-2026, op verzoek): komt er een levende vijand binnen `KIV.tempel.vijandBij` (6) Amir van
+  hem, dan gaat zijn mantel dicht en trekt hij zich in `wegT` s terug in het donker (`kivTempelSchuil`, `kiv.verstopt`,
+  `kiv.schuilA`); E doet dan niets en zijn klok loopt door. Is er `terug` (3) s niemand binnen `vrij` (8) Amir, dan komt hij op
+  dezelfde plek weer op. Is de tijd om terwijl hij weg is, dan blijft hij weg. Ieder rekent het zelf uit de vijanden die hij ziet.
+- **Zijn naam**: boven zijn hoofd het bordje `Kivuli` (`KIV.naam`, `kivNaamTeken`, het bakje van de spelernamen `mpNaamBak`),
+  in de winkel en bij de tempel; zijn praatwolk staat erboven. Naar de winkel of een nieuw level (`tempelReset`) zet hem uit.
 - Testen: `node tools/kivuli_tempel_test.js [map]`.
 
 ## Verkopen in de winkel van Co-op (27-11-2026)
