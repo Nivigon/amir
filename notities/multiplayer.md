@@ -547,7 +547,7 @@ Het blok `// ---- multiplayer: de winkel en de economie van Co-op (stuk 3) ----`
   raakt iedereen een keer, net als Wide Circle (`fcBreedNu`, `slagEen`). Het extra speerslot is `RUG_MAX` plus een, een extra
   leven `pvp.levens` plus een (dat is wat `levensStart` in een potje geeft).
 - **De Gris-gris** (`GRISGRIS`, `grisGrisKans`, `grisGrisVang`): het beschermende amulet uit de Sahel, drie trappen in
-  `koop.amulet` (10%, 20%, 30% voor 40, 75 en 110 goud). Een item met een lijst als `prijs` (Extra life en de Gris-gris)
+  `koop.amulet` (10%, 20%, 30% voor 40, 75 en 110 goud). Extra life heeft vier trappen (60, 100, 150 en 300 goud; de HUD heeft zeven hartjes, drie plus vier). Een item met een lijst als `prijs` (Extra life en de Gris-gris)
   telt in `koop[k]` hoe vaak je het kocht, en een lijst als `uitleg` geeft per trap de tekst. `hurtPlayer` gooit de kans na
   de rol, het schild en de stokken: gevangen is de klap er wel (terugduw, `invuln` zodat dezelfde aanval niet elk beeld
   opnieuw gooit), maar zonder leven en zonder rode flits, met een klokje en "Warded" in de banner. Ieder gooit zelf: een
