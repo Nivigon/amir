@@ -29,7 +29,7 @@ Keuze van de sheet (zo getest in de proefscripts):
 
 | Boom | Bestand | h |
 |---|---|---|
-| Hoge acacia | `acacia_hoog.png` | 3.4 |
+| Hoge acacia | `acacia_hoog.png` (scherpe versie, 03-12-2026, bron in `bron/acacia_hoog_grok.webp`) | 3.4 |
 | Scheve acacia | `acacia_scheef.png` | 2.8 |
 | Jonge acacia | `acacia_jong.png` | 2.0 |
 | Grote baobab | `baobab_groot.png` | 2.6 |
