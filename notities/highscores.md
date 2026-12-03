@@ -94,9 +94,11 @@ en staat het lager dan je ziet "Your team: round 9 (#5)". Een team is hetzelfde 
   kaartjes van het team (solo: naast je eigen Amir, in `#mpteamkol`) een kaart met de uitleg en de top 3 voor het aantal
   spelers dat nu in de lobby zit. Bij de host en bij elke gast. Met vier spelers past hij in het vlak boven de drie
   kaartjes (nagemeten op 1280x720, 1366x768 en 1920x1080).
+- **Laadscherm** (`raidLaadToon`, vanuit `laadPoort`): rechtsboven dezelfde kaart, voor iedereen, ook wie de lobby
+  oversloeg (Random map, Rejoin). Het laadscherm van Co-op staat er altijd minstens `LAAD.coopMin` (10) s, ook bij opnieuw
+  spelen in dezelfde map (zie `notities/laadpoort.md`).
 - **In het spel** (`raidKaartSpelStap`, vanuit `mpCoopHud`): onder de score een regel "Defend the chief's house · Best:
-  round 9" (`#mpdoel`). Wie de kaart in de lobby niet zag (Random map die The Raid werd, Rejoin na een refresh;
-  `pvp.raidGezien`) krijgt hem in het spel (`#mpraidin`), pas als het laden klaar is en het team los is, tot Enter of 12 s.
+  round 9" (`#mpdoel`).
 - **Eindscherm** (`raidEindToon`, in `mpcEindToon`): in plaats van de regels high score en record een regel met de beste
   ronde van dit team ("New best for your team! (previous: round 9)") en de top 3 met dit potje erin. Telt het potje niet
   (niemand logt), dan de high score van dit apparaat zoals op de andere maps, en de top 3 zonder dit potje.
