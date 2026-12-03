@@ -33,6 +33,25 @@ gescheurd rood vaantje. Vergelijking oud en nieuw: `bron/proef_vergelijk.jpg`.
 Uitgeknipt met `bron/tent_knip2.py bron/tent_knip.py` (witte achtergrond weg, beide op dezelfde uitsnede, schaal zo dat
 de ingang 1,25 Amir hoog is; de stofrand onder de zoom valt onder de grondlijn weg).
 
+## Twee tenten als decor (3-12-2026)
+
+Op verzoek van Tom twee extra tenten in dezelfde stijl, op dezelfde schaal (bron x 0,7227, zoals de grote tent),
+uitgeknipt met `bron/tent_knip.py`. Losse stukken voor `level.raid`, te gebruiken waar nodig (sandbox: Tent B, Small tent).
+
+| bestand | maat (b x h) | grondlijn | stuk | Grok |
+| --- | --- | --- | --- | --- |
+| `tent_groot.png` | 946 x 704 | y 703 | `tentgroot` | 222860e9-508b-432c-8c86-3579f711fc98: kleinere ronde tent, ingang links van de middenpaal |
+| `tent_smal.png` | 905 x 724 | y 723 | `tentsmal` | 32b10968-f9b0-431e-a8d5-498bf10c5439: smalle eenpersoonstent, rond paviljoen met puntrand, kalebas en speer, ingang op de rechterzijkant |
+
+Bronnen (door Tom gedownload): `bron/tent_groot_grok_222860e9.png`, `bron/tent_smal_grok_32b10968.png`.
+Uitknippen: `python3 tent_knip.py tent_groot_grok_222860e9.png ../tent_groot.png 583 1031` en
+`python3 tent_knip.py tent_smal_grok_32b10968.png ../tent_smal.png 595 1043` (in `bron/`), daarna wit dat nog
+ingesloten lag (een spikkel in de vlag) op helderheid weggehaald.
+
+In The Raid (de map van Co-op) staat de smalle tent aan de rand in plaats van de kleine indigo decortent: gespiegeld
+(`f: true`), zodat de ingang naar het level kijkt, op `schaal: 0.85`, het doek wijnrood (`kleur: {draai: 130,
+verzadig: 1.1, licht: 0.95}`), geen spawnplek.
+
 ## Nog te doen (Claude Code)
 
 - Als prop inbouwen, de open stand als wissel zodra een bandiet eruit komt. `amir-king-of-africa.html` is niet aangeraakt.
