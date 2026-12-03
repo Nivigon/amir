@@ -1611,3 +1611,25 @@ de uitrusting van de tester (Lion Claw, Slam, Show Stopper).
 
 Komt er een regel `vast` binnen, dan zegt die welke bron het was; dan kan de echte oorzaak eruit. Proef:
 `node tools/mptest.js --slagvast --spelers 2 --stokken gast`.
+
+
+## De lobby van Co-op Survival in blokken (03-12-2026)
+
+Gevraagd: het scherm met alle regels was voor iedereen te vol. Nu (`mpCoopBlokken`, vanuit `mpLobbyToon`):
+
+- **Difficulty** (`MP_PRESETS`): Easy, Normal en Hard zetten in een klik de rondes (`start`, `erbij`, `pauze`, `kalebas`) en
+  de vijanden. Normal is precies `mpStandaard`, zodat er voor wie niets kiest niets verandert. Easy: alleen de makkelijke
+  versies, 15 s tussen de rondes, kalebassen 50%. Hard: twee vijanden in ronde 1 en twee erbij per ronde, 8 s, 20%, de
+  moeilijke versies en Reinier aan. Die getallen heb ik zelf gekozen; bijstellen in `MP_PRESETS`. Staat alles precies op
+  een preset, dan licht die op (`mpPresetNu`), anders **Custom**.
+- **Vier blokken** (`MP_BLOKKEN`): Rounds, Shop, Enemies en Time of day, elk een kopje met een samenvatting op een regel.
+  De host klapt er een open, een tegelijk (`mpBlokOpen`, alleen op dit apparaat); dichte blokken bouwen hun inhoud niet.
+  Een gast ziet alleen de kopjes en de samenvattingen, geen grijze bediening.
+- **De vijanden als portretjes** (`mpVijRaster`, `mpVijSamenvat`, `MP_VIJ_ICOON`): een klik wisselt Off, Easy, Hard en Both
+  (zonder varianten: Off en On), de tooltip zegt wat Easy en Hard zijn. In de samenvatting een portretje per vijand die aan
+  staat, met een rode gloed als de moeilijke versie meedoet. De portretjes bakt `tools/vijand_iconen.py` uit de sprites
+  (`design/vijanden/<k>.png`, `k` zoals in `MP_SOORTEN`); een nieuwe soort in `MP_SOORTEN` krijgt een regel in `BRON`.
+- Het blok is `min(600px, 100%)` breed, zodat de samenvattingen afkappen in plaats van het paneel op te rekken. Nagemeten
+  op 1280x720 met vier spelers en Enemies open: Start en Leave the lobby blijven in beeld.
+
+Het Duel en de Co-op episode zijn ongewijzigd.

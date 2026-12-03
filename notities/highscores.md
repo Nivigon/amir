@@ -87,8 +87,9 @@ er geen verbinding, dan de lokale high score van dit apparaat (`mpcEindSleutel`)
 ## The Raid: de top 3 per aantal spelers, op ronde (`RAIDKAART`, 03-12-2026)
 
 Gevraagd: op The Raid is het doel zo lang mogelijk overleven, dus de lijst staat op **ronde** en bij een gelijke ronde op
-score (`raidBeter`). Per aantal spelers (solo, 2, 3, 4) de top 3 teams (`raidLijst`, `raidTopVul`); je eigen team licht op,
-en staat het lager dan je ziet "Your team: round 9 (#5)". Een team is hetzelfde als hierboven (`hsTeam`).
+score (`raidBeter`). Eerst altijd het record van jullie team ("Our record", solo "Your record": de ronde en de plek, bijvoorbeeld "Round 7 #2 of 5";
+"none yet" als jullie er nog niet op staan), dan de top 3 van alle teams met evenveel spelers (solo, 2, 3, 4; `raidLijst`,
+`raidTopVul`), waarin je eigen team oplicht. Een team is hetzelfde als hierboven (`hsTeam`).
 
 - **Lobby** (`raidKaartLobbyToon`, vanuit `mpLobbyToon` en `mpKnoppen`): zodra de map The Raid is, staat links boven de
   kaartjes van het team (solo: naast je eigen Amir, in `#mpteamkol`) een kaart met de uitleg en de top 3 voor het aantal
