@@ -10743,12 +10743,13 @@ function raidStap(){
   if (!level || !level.raid || !level.raid.length) return;
   if (Math.abs(nowScale() - raidSc) > 1e-6) raidLeg();
 }
-function raidTeken(groundY, scale, cx, laag){
+function raidTeken(groundY, scale, cx, laag, naDecor){   // naDecor: de stukken met voorDecor, na het decor (voor de struiken)
   const Q = level && level.raid;
   if (!Q || !Q.length) return;
   const k0 = CHAR_H * scale / RAID.px;
   for (const q of Q){
     const S = RAID.stuk[q.k]; if (!S) continue;
+    if (laag === 'midden' && !!q.voorDecor !== !!naDecor) continue;   // voorDecor: voor de planten en struiken, nog wel achter de personages
     const k = k0 * (q.schaal || 1);                    // schaal: alleen het beeld kleiner of groter (de tent als decor, zonder loopvlak)
     const lagen = S.lagen.filter(L => (L.voor ? 'voor' : (S.achter || L.achter) ? 'achter' : 'midden') === laag);   // achter: voor de grond, voor: na de personages
     const poortVoor = laag === 'voor' && S.poort;      // de wal: na de personages de voorkant over de gang en de balk van de poort
@@ -10778,7 +10779,7 @@ function raidTeken(groundY, scale, cx, laag){
     if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidStaken(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
     ctx.restore();
   }
-  if (laag === 'midden') for (const p of level.luifelsLos || [])   // de springdoek: de strakke luifel, achter de personages
+  if (laag === 'midden' && !naDecor) for (const p of level.luifelsLos || [])   // de springdoek: de strakke luifel, achter de personages
     stadLuifelTeken(p, groundY, scale, cx, (x, w) => x + w > -W && x < W / viewZoom() + W);
 }
 // een stuk in een andere kleur (kleur: {draai, verzadig, licht}): alleen het blauwe doek draait mee in kleur (draai in graden,
@@ -68724,6 +68725,7 @@ function loop(now){
       }
     }
 
+    raidTeken(groundY, scale, cx, 'midden', true);   // The Raid: een stuk met voorDecor staat voor de struiken (de smalle tent)
     drawSchildStof(groundY, scale, cx);            // stof dat tegen een schild aan waait
     drawVillage('mid', groundY, scale, cx);        // dorpsdecor: staat achter Amir
     drawHppotions(groundY, scale, cx);
@@ -72097,7 +72099,7 @@ function readLevel(txt){
            loopPutten: Array.isArray(o.loopPutten) ? o.loopPutten.map(q => ({ x: Number(q.x), s: Number(q.s) || 1, f: !!q.f, soort: q.soort === 'stad' ? 'stad' : undefined })) : undefined,   // de loopput (LOOPPUT)
            tempels: Array.isArray(o.tempels) ? o.tempels.map(q => ({ x: Number(q.x), f: !!q.f })) : undefined,   // de tempel (TEMPEL)
            raid: Array.isArray(o.raid) ? o.raid.filter(q => q && RAID.stuk[q.k]).map(q => ({ k: q.k, x: Number(q.x), f: !!q.f, kei: q.kei === false ? false : undefined, open: !!q.open,
-                                                                       schaal: q.schaal != null ? Number(q.schaal) : undefined, kleur: q.kleur || undefined, spawn: q.spawn === false ? false : undefined })) : undefined,   // de stukken van The Raid (RAID); schaal, kleur en spawn: false voor een tent als decor
+                                                                       schaal: q.schaal != null ? Number(q.schaal) : undefined, kleur: q.kleur || undefined, spawn: q.spawn === false ? false : undefined, voorDecor: q.voorDecor ? true : undefined })) : undefined,   // de stukken van The Raid (RAID); schaal, kleur en spawn: false voor een tent als decor
            zwammen: Array.isArray(o.zwammen) ? o.zwammen.map(q => ({ x: Number(q.x), k: q.k === 'gloei' ? 'gloei' : 'paddo', v: q.v ? 1 : 0, s: Number(q.s) || 1, f: !!q.f })) : undefined,   // losse paddenstoeltjes (HOLSTAM.zwam)
            holstammen: Array.isArray(o.holstammen) ? o.holstammen.map(q => ({ x: Number(q.x), s: Number(q.s) || 1, n: q.n != null ? Number(q.n) : undefined, vlieg: q.vlieg === true, anker: q.anker === 'r' ? 'r' : undefined, boma: q.boma === true || undefined,
                                                                        hol: q.hol ? { dx: Number(q.hol.dx) || 0, inhoud: ['goud', 'ruimte', 'uitzicht', 'ingang'].includes(q.hol.inhoud) ? q.hol.inhoud : 'kalebas', vondst: q.hol.vondst === 'kist' ? 'kist' : 'kalebas', goud: q.hol.goud != null ? Number(q.hol.goud) : undefined, f: !!q.hol.f, kruis: q.hol.kruis === true, h: q.hol.h != null ? Number(q.hol.h) : undefined } : undefined })) : undefined,   // de holle stam (HOLSTAM)
@@ -85505,8 +85507,9 @@ const MP_RAID_LEVEL = (() => {
     vredig: true, combo: true, multikill: false, rapport: false, geenEinde: true,
     stof: true, rugMax: 1, dakRand: true,
     // de rechtertent is decor (op verzoek, 3-12-2026): kleiner, groenblauw, half achter de rand, en geen spawnplek meer
-    // aan de rand de smalle tent als decor, gespiegeld zodat de ingang naar het level kijkt, het doek wijnrood
-    raid: [ {k: 'tentsmal', x: -850, f: true, schaal: 0.85, kleur: {draai: 130, verzadig: 1.1, licht: 0.95}, spawn: false},
+    // de smalle tent als decor op de plek van de eerste kooi, gespiegeld zodat de ingang naar het level kijkt, het doek
+    // wijnrood, voor de struik
+    raid: [ {k: 'tentsmal', x: -1300, f: true, schaal: 0.85, kleur: {draai: 130, verzadig: 1.1, licht: 0.95}, spawn: false, voorDecor: true},
             {k: 'tent', x: -1850}, {k: 'rots', x: -3900}, {k: 'wal', x: -6300},
             // het huis van het dorpshoofd, links van de tempel met de deur naar de tempel toe: is de poort kapot, dan slaan
             // de bandieten op zijn deur, en valt die, dan is het potje verloren (raidDoelStuk, op verzoek 3-12-2026)
@@ -85514,9 +85517,9 @@ const MP_RAID_LEVEL = (() => {
     rechtsWall: -650,                                // de rechtergrens: het level houdt op in de rechtertent
     tempels: [ {x: -10350} ],
     // de kooien gaan open als er een vijand van die soort uit moet (open: 'mpc'), met het deurtje naar de vlakte
-    dierkooien: [ {x: -1300, maat: 'hoog', doek: 'over', dier: 'bandiet', open: 'mpc', deur: 'l'},
+    dierkooien: [ {x: -850, maat: 'hoog', doek: 'over', dier: 'bandiet', f: 1, open: 'mpc', deur: 'l'},   // aan de rand, gespiegeld
                   {x: -2450, maat: 'laag', doek: 'half', dier: 'hyena', f: 1, open: 'mpc', deur: 'l'} ],
-    kistjes: [ {x: -1420} ],
+    kistjes: [ {x: -730} ],                          // het kistje gaat mee met de kooi, gespiegeld naar de andere kant
     tonnen: [],
     wapenrekken: [ {x: -7640, n: 4} ],               // in het dorp, achter de muur
     // tegen de achtermuur links van de wal (op de wal zelf hing hij in de gang als de poort kapot is), en tegen de hutmuren

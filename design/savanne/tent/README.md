@@ -48,7 +48,7 @@ Uitknippen: `python3 tent_knip.py tent_groot_grok_222860e9.png ../tent_groot.png
 `python3 tent_knip.py tent_smal_grok_32b10968.png ../tent_smal.png 595 1043` (in `bron/`), daarna wit dat nog
 ingesloten lag (een spikkel in de vlag) op helderheid weggehaald.
 
-In The Raid (de map van Co-op) staat de smalle tent aan de rand in plaats van de kleine indigo decortent: gespiegeld
+In The Raid (de map van Co-op) staat de smalle tent op de plek van de eerste kooi (die met het kistje gespiegeld aan de rand staat), in plaats van de kleine indigo decortent, met `voorDecor: true` voor de struik: gespiegeld
 (`f: true`), zodat de ingang naar het level kijkt, op `schaal: 0.85`, het doek wijnrood (`kleur: {draai: 130,
 verzadig: 1.1, licht: 0.95}`), geen spawnplek.
 
