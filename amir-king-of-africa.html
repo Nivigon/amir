@@ -44811,7 +44811,7 @@ function gifUpdate(dt){
     const w = gifWacht.shift();
     if ((w.gast == null && gifHits <= 0) || w.s.gif || !gifLeeft(w.s, w.soort)) continue;
     if (w.gast != null) pvpZendAan(w.gast, { t: 'gifOp' });   // het gif van een gast: hij telt zijn eigen speren
-    else { gifHits--; invHud(); }
+    else { gifHits--; invHud(); gifSlotNa(); }
     w.s.gif = { t: GIF.tik, baas: gifBaas(w.s, w.soort) };
     gifVijanden.push({ s: w.s, soort: w.soort });
   }
@@ -45016,7 +45016,10 @@ const INV_DING = {
     uitleg: () => 'Smeer het op je speren: de volgende ' + GIF.hits + ' treffers vergiftigen een vijand. Hij verliest elke '
       + GIF.tik + ' seconden een leven, tot hij dood is. Een baas of aanvoerder verliest er eenmalig een half leven. '
       + 'Alleen mensen en hyena\'s worden ziek, slangen en schorpioenen niet.'
-      + (gifHits > 0 ? ' Je speren hebben nog ' + gifHits + ' treffers gif; opnieuw smeren zet ze weer op ' + GIF.hits + '.' : '') },
+      + (gifHits > 0 ? ' Je speren hebben nog ' + gifHits + ' treffers gif; opnieuw smeren zet ze weer op ' + GIF.hits + '.' : '')
+    + ' ' + (islot[0] === 'gif' ? 'It is in slot R: R smears it, and when the poison on your spears runs out a fresh one comes from your bag.'
+      : islot[1] === 'gif' ? 'It is in slot T: T smears it, and when the poison on your spears runs out a fresh one comes from your bag.'
+      : 'Put it in slot R or T: that key smears it, and a fresh one comes from your bag when the poison runs out.') },
 };
 let invUIAan = false, invKeus = -1;
 // de speren in de inventory (zie "de speervolgorde"): bovenaan een rij met de speer in je hand en die op je rug, in die
@@ -45217,8 +45220,18 @@ function islotReset(){
 }
 function islotLijst(){ const r = []; for (const k of ISLOT.dingen) for (let i = 0; i < (islotTas[k] || 0); i++) r.push('isl_' + k); return r; }
 // in de inventory: een ding in slot R (0) of T (1) zetten; staat het al in het andere slot, dan wisselen ze
+// het gif kan ook in een slot (op verzoek, 03-12-2026): R of T smeert het op de speren, en is het gif op de speren op,
+// dan smeert het spel vanzelf een nieuw uit je tas (gifSlotNa). Het slot blijft staan als de tas leeg is, voor het volgende gif.
+function islotAantal(k){ return k === 'gif' ? gifCarry : (islotTas[k] || 0); }
+function islotBeeld(k){ return k === 'gif' ? 'items/winkel/gif.png' : ISLOT.info[k].img; }
+function gifInSlot(){ return islot[0] === 'gif' || islot[1] === 'gif'; }
+function gifSlotNa(){
+  if (gifHits > 0 || gifCarry <= 0 || !gifInSlot() || !running || dead) return;
+  gifSmeer(); balkHud && balkHud();
+  flashHint && flashHint('Fresh poison from your bag');
+}
 function islotZet(k, i){
-  if (!(islotTas[k] > 0)) return false;
+  if (!(islotAantal(k) > 0)) return false;
   const j = 1 - i;
   if (islot[j] === k) islot[j] = islot[i];
   islot[i] = k;
@@ -45227,6 +45240,7 @@ function islotZet(k, i){
 }
 function islotKan(k){
   if (!running || paused || dead || won || hurt > 0 || amirVast()) return false;
+  if (k === 'gif') return true;
   if (k === 'mirrors') return !islotMirAan(islotMij());
   if (k === 'klei') return islotKleiT <= 0;
   return onGround && !jump;
@@ -45235,9 +45249,13 @@ function islotKan(k){
 function islotToets(i){
   if (!running || paused || dead || won) return false;
   const k = islot[i];
-  if (!k || !(islotTas[k] > 0) || !islotKan(k)){
+  if (!k || !(islotAantal(k) > 0) || !islotKan(k)){
     if (islotIets()){ balkSchud && balkSchud('islot' + i); return true; }
     return false;
+  }
+  if (k === 'gif'){                                // het gif: op de speren smeren, zoals in de inventory
+    gifSmeer(); tlogEffect('item.gif'); balkHud && balkHud();
+    return true;
   }
   islotTas[k]--;
   if (islotTas[k] <= 0){ islotTas[k] = 0; if (islot[0] === k) islot[0] = null; if (islot[1] === k) islot[1] = null; }
@@ -45694,9 +45712,10 @@ function islotTekenVoor(groundY, scale, cx){
 // de balk: de twee slots met hun ding en hoeveel je er nog hebt; een vak staat er alleen als je er in de inventory iets op gezet hebt
 function islotStaat(i){
   const k = islot[i], el = document.querySelector('img[data-islot="' + i + '"]');
-  const src = k ? ISLOT.info[k].img : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+  const src = k ? islotBeeld(k) : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
   if (el && el.getAttribute('src') !== src) el.setAttribute('src', src);
-  return { zien: !!k, klaar: !!(k && islotTas[k] > 0), p: 1, tel: k ? islotTas[k] : null, dim: !k,
+  const n = k ? islotAantal(k) : 0;
+  return { zien: !!k, klaar: n > 0, p: 1, tel: k ? n : null, dim: !k || (k === 'gif' && n <= 0),
            aan: (k === 'klei' && islotKleiAan()) || (k === 'mirrors' && islotMirAan(islotMij())) };
 }
 // de inventory: de spullen van Kivuli, met twee knoppen (slot R en slot T)
@@ -45733,11 +45752,17 @@ function invUIToon(){
 }
 function islotKnopT(ding){
   const knop = document.getElementById('invgebruik');
+  let r = document.getElementById('invslotr');     // het gif: ook Slot R, want zijn eigen knop is smeren
+  if (!r){ r = document.createElement('button'); r.id = 'invslotr'; r.textContent = 'Slot R'; knop.after(r);
+           r.onclick = () => { if (invLijst()[invKeus] === 'gif'){ islotZet('gif', 0); invUIToon(); } }; }
+  const gif = !!ding && ding === INV_DING.gif;
+  r.className = knop.className.replace(/\bweg\b/, '').trim() + (gif ? '' : ' weg');
   let t = document.getElementById('invslott');
-  if (!t){ t = document.createElement('button'); t.id = 'invslott'; t.textContent = 'Slot T'; knop.after(t);
-           t.onclick = () => { const d = INV_DING[invLijst()[invKeus]]; if (d && d.islot){ islotZet(d.islot, 1); invUIToon(); } }; }
-  t.classList.toggle('weg', !(ding && ding.islot));
-  if (ding && ding.islot) t.className = knop.className.replace(/\bweg\b/, '').trim();
+  if (!t){ t = document.createElement('button'); t.id = 'invslott'; t.textContent = 'Slot T'; (document.getElementById('invslotr') || knop).after(t);
+           t.onclick = () => { const soort = invLijst()[invKeus], d = INV_DING[soort];
+             if (d && d.islot){ islotZet(d.islot, 1); invUIToon(); } else if (soort === 'gif'){ islotZet('gif', 1); invUIToon(); } }; }
+  t.classList.toggle('weg', !(ding && (ding.islot || gif)));
+  if (ding && (ding.islot || gif)) t.className = knop.className.replace(/\bweg\b/, '').trim();
 }
 let invPauzeVoor = false;                          // de pauze van voor de inventory (in de winkel kan die al aan staan)
 // ---- iets uit de inventory weggooien ----
@@ -87714,7 +87739,7 @@ function mpCoopOntvang(m){
   if (m.t === 'shvK'){ if (!laadWacht && m.p !== pvp.mij) shoveKlap(+m.x || 0, +m.b || 0, m.k === 1 ? 1 : -1, +m.ax || 0, +m.ah || 0, shoveKlapVol(+m.x || 0)); return true; }   // de duw van een teamgenoot: geluid en stof (SHOVE)   // de shove van een gast duwt een vijand (SHOVE)
   if (m.t === 'crit'){ if (!pvp.host && !laadWacht) critFx(m.x, m.h, true); return true; }
   if (m.t === 'blokK'){ if (!laadWacht){ houtRaak(STOK.toon.blok, 0.6); puffWorld(m.x, 4, 0, 0.8, m.h); } return true; }   // het stokblok van een ander
-  if (m.t === 'gifOp'){ if (gifHits > 0){ gifHits--; invHud(); } return true; }   // de host zette mijn gif op een vijand: een treffer minder
+  if (m.t === 'gifOp'){ if (gifHits > 0){ gifHits--; invHud(); gifSlotNa(); } return true; }   // de host zette mijn gif op een vijand: een treffer minder
   if (m.t === 'gifSpat'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) gifSpat(o, !!m.tik); return true; }   // een gast gooide stof in de ogen van een vijand
   if (m.t === 'ah'){ if (!laadWacht && m.p != null && m.p !== pvp.mij){ ardhiLaad(); ardhiHeelAnder[m.p] = { t: 0, vx: +m.x || 0, vh: +m.h || 0 }; } return true; }   // de druppel van een teamgenoot (ARDHI)
   if (m.t === 'wortel'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) ardhiWortelZet(o); return true; }   // de host zette wortels (ARDHI)
