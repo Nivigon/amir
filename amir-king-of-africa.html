@@ -9726,6 +9726,9 @@ function zwartDrapeTeken(groundY, scale, cx){
 }
 // de hoogste zwevende savannelaag die deze x bedekt (of -Infinity): een fakkel kan erbovenop staan,
 // zodat een uitgang op zo'n laag (de rechtse uitgang van Honingjacht 3) de hoogtecheck haalt
+// een dunne richel (de richels van de spawnrots, RAID, dun: true) is alleen van boven een vloer: is vloer de bovenkant
+// van zo'n richel en zit h er onder, dan gaat wat er vliegt er doorheen (een bout, net als de speer in javFloor)
+function zweefDun(x, h, vloer){ for (const z of zweefList()) if (z.dun && x >= z.l && x <= z.r && Math.abs(z.h - vloer) < 1 && h < z.h - 2) return true; return false; }
 function zweefTopBij(x){ let h = -Infinity; for (const z of zweefList()) if (z.zwart !== 'plafond' && x >= z.l && x <= z.r && z.h > h) h = z.h; return h; }   // een zwart plafond is een plafond, geen vloer: sla het over, anders snapt een zegel/rune/vijand ernaar omhoog (zie zegelVloer)
 // de hoogte van de bovenverdieping op deze x: een zwevende laag, anders de savanne boven een gang,
 // anders gewoon de grond. Hiermee kan een vijand met boven: true op de bovengrond (boven een gang)
@@ -9777,7 +9780,7 @@ function terracePlats(scale){
   for (const z of zweefList()){               // zwevende savannelaag: bovenop landen, eronderdoor lopen
     const pi = z.pas ? Math.min(hw, (z.r - z.l) / 2 - 1) : 0;
     out.push({ x: (z.l + z.r) / 2, left: z.l + pi, right: z.r - pi, topH: z.h, floatBot: z.onder, zweef: true, zwart: z.zwart, wPx: 400, hPx: 0,
-               opstap: !!z.opstap, stap: z.opstap ? OPSTAP.max : 0 });   // een zwevende trede tussen twee richels loop je op (RAID)
+               opstap: !!z.opstap, stap: z.opstap ? OPSTAP.max : 0, dun: !!z.dun });   // een zwevende trede tussen twee richels loop je op (RAID)
   }
   return out;
 }
@@ -10521,7 +10524,7 @@ function raidLeg(){
     }
     for (const r of S.richel || []){
       const h = Math.round((S.grond - r.y) * ky);
-      level.zwevers.push({ ...raidLR(q, S, r.l, r.r, raidSc), h, onder: h - Math.round(RAID.richelDiep * ky), look: 'geen', rd: true, opstap: !!r.opstap });
+      level.zwevers.push({ ...raidLR(q, S, r.l, r.r, raidSc), h, onder: h - Math.round(RAID.richelDiep * ky), look: 'geen', rd: true, opstap: !!r.opstap, dun: true });   // dun: alleen van boven een vloer (zie zweefDun)
     }
   }
 }
@@ -12531,6 +12534,7 @@ function zweefKop(halfW){
   let cap = Infinity;
   for (const z of zweefList()){
     if (world + halfW <= z.l || world - halfW >= z.r) continue;
+    if (z.dun) continue;                    // een dunne richel (RAID): van onderen spring je erdoorheen
     if (ph >= z.onder - 2) continue;        // alleen een laag die echt boven hem hangt is een kop-stop (zoals in zweefDakBoven); de laag waar hij op staat of een diepere laag in een Maker-gang ligt op/onder zijn voeten en mag de sprong niet pinnen
     const tand = z.zwart === 'plafond' ? ZWART_TAND_KOP : 0;
     const t = z.onder - tand - amirOnderRuimte();
@@ -12545,6 +12549,7 @@ function zweefDakBoven(halfW){
   let dak = Infinity;
   for (const z of zweefList()){
     if (world + halfW <= z.l || world - halfW >= z.r) continue;
+    if (z.dun) continue;                                       // een dunne richel (RAID) houdt je niet gebukt
     if (z.onder < dak && ph < z.onder - 2) dak = z.onder;      // alleen een laag waar hij echt onder zit
   }
   return dak;
@@ -27625,6 +27630,7 @@ function javFloor(x, plats, h){              // hoogte van de vaste grond op dez
     // laat hem met rust, net als Amir die er gebukt onderdoor loopt (blockByPlatforms). Zonder dit
     // werd een speer die onder een zwart plafond of overhang door vloog meteen op de bovenkant gezet
     if (p.zweef && p.floatBot != null && h !== undefined && h <= p.floatBot) continue;
+    if (p.dun && h !== undefined && h < p.topH - 2) continue;   // een dunne richel (RAID): alleen van boven een vloer
     if (p.topH > s) s = p.topH;
   }
   return s;
@@ -47893,6 +47899,7 @@ function blockByPlatforms(plats, halfW){     // je loopt niet dwars door een rot
     // grond is ph 0 en verandert er niets, maar onder de grond (een zwart plafond in een gang, ph negatief)
     // zit de laag op een negatieve hoogte en moet je nog steeds onder de tandjes door kunnen lopen.
     if (p.zweef && p.floatBot - ph >= amirOnderRuimte() && ph < p.floatBot - 2) continue;
+    if (p.dun) continue;                     // een dunne richel (RAID): geen wand, je springt er van onderen doorheen
     // een terras (een mesa boven de grondlijn, of een trede) is geen muur voor wie er in een gang helemaal
     // onder door loopt: zit Amir onder de grond in een gang en past hij met zijn kop onder de bovenkant van
     // het terras, dan loopt hij eronderdoor in plaats van tegen een onzichtbare stenen pilaar (dat was de bekende
@@ -50414,7 +50421,7 @@ function updateVenom(dtAlle, scale){
     // raakt het gif de laag (tussen de onderkant en de looplijn, over de x-breedte), dan spat het daar
     // (Honingjacht 3: lagen met vijanden, waar het gif anders door de laag heen raakte)
     let slab = false;
-    for (const z of zweefList()) if (v.x > z.l && v.x < z.r && v.h >= z.onder - 2 && v.h <= z.h){ slab = true; break; }
+    for (const z of zweefList()) if (!z.dun && v.x > z.l && v.x < z.r && v.h >= z.onder - 2 && v.h <= z.h){ slab = true; break; }   // een dunne richel (RAID) laat het door
     if (v.h <= floorV || slab || v.age > 4 || px < -200 || px > W + 200){
       if (v.h <= floorV || slab) makeSplat(v.x, v.h, v.knock);  // op de grond, een terras, een zwevende laag of tegen de wand
       venom.splice(i, 1);
@@ -55190,7 +55197,7 @@ function krbPijlUpdate(dt){
     if (b.vv && krbPijlVriend(b)){ krbPijlen.splice(i, 1); continue; }
     if (b.terug && krbPijlTerug(b)){ krbPijlen.splice(i, 1); continue; }   // teruggekaatst door Amirs schild: in de schutter   // friendly fire: in de schildbandiet
     const vloer = vloerBij(b.x, b.h);
-    if (vloer > -Infinity && b.h <= vloer){                          // in de grond of tegen een wand: blijft steken
+    if (vloer > -Infinity && b.h <= vloer && !zweefDun(b.x, b.h, vloer)){   // in de grond of tegen een wand: blijft steken
       if (b.vh < 0) b.h = Math.max(vloer - 6, b.h);
       b.st = 'vast'; b.t = 0; puffWorld(b.x, 3, 0, 0.5, vloer);
       krbKlank('inslag', b.x);
