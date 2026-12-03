@@ -1446,7 +1446,8 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 - **Wanneer**: de host trekt aan het begin van elke ronde (`kivTempelRonde`, in `mpcHostStap` na `raidRonde`), alleen als
   hij er nog niet staat, en stuurt `{t:'kivtempel', kv}`. Altijd de rust van versie 3 (kap op, muntje), nooit Duka erna.
 - **Plek**: op het bovenvlak van het plateau, voor de linkerkant van het heiligdom (`KIV.tempel.px` 580 in px van het
-  plateau, `kiv.h` de hoogte van het bovenvlak), getekend na de tempel en voor de personages. Hij komt in 0,9 s uit het donker
+  plateau, `kiv.h` de hoogte van het bovenvlak), getekend na de tempel, de hutten, het dorpsdecor en de wal (naast `kivTeken`, vlak voor de personages), want hij wandelt door
+  het dorp; eerst stond hij in `drawClimb` en liep hij achter de hutten langs (03-12-2026). Hij komt in 0,9 s uit het donker
   (`kiv.inT`). Geen melding, op verzoek: het team ziet hem zelf (alleen de klok bovenin en zijn psst-wolkje).
 - **De wandeling** (03-12-2026, op verzoek: niet stilstaan): na de kap op loopt hij van het plateau door het dorp, heen en
   weer tussen `KIV.tempel.pad` (r -7300, l -12250), over de treden van de tempel (`terrainH`, de hoogte volgt zacht), aan
