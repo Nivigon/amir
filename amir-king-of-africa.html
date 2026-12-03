@@ -32348,6 +32348,13 @@ function amirVormBeeld(img){
   const kl = broekNu();
   return (kl && kl.skin && img instanceof HTMLImageElement && mkSkinVan(img, kl.skin)) || img;
 }
+// Wat Amir getekend zou worden zonder outfit: het oude frame met het vaantje in de kleur van de speersoort (vaanBlauw).
+// Met een outfit van Mkuki toont broekBeeld het skinframe (met de losse speer), en dan is het gekleurde oude frame nooit
+// te zien: het kleuren maakte toch een kopie van elk frame (met een gekochte speer zo'n 90 MB), dus dat slaan we over.
+function amirSpeerOudNodig(img, kl = broekNu()){
+  return !(kl && kl.skin && img instanceof HTMLImageElement && mkSkinVan(img, kl.skin));
+}
+function amirBasis(img){ return amirSpeerOudNodig(img) ? vaanBlauw(img) : img; }
 function broekBeeld(basis, img, kl = broekNu(), cv = null, speer = null){
   if (!kl || !img || !(img instanceof HTMLImageElement)) return basis;
   if (kl.skin && neerMk(img)){                          // de val van Mkuki (NEER): zijn eigen frame, geen skin ervoor
@@ -32358,7 +32365,7 @@ function broekBeeld(basis, img, kl = broekNu(), cv = null, speer = null){
     // de losse speer (MK_LOS): de soort in zijn hand en de wind voor het vaantje (speer: mkSpeerNu, of van een teamgenoot)
     const los = mkLosBeeld(mk, img._skinRel, kl, speer, cv);
     if (los) return los;
-    basis = basis === img ? mk : vaanBlauw(mk);         // nog aan het laden: het gebakken frame, het lint in de kleur van de soort
+    basis = vaanBlauw(mk);                              // nog aan het laden: het gebakken frame, het lint in de kleur van de soort
     img = mk;
     if (!kl.zones) return basis;
   }
@@ -32475,13 +32482,20 @@ let vaanRij = null;
 function speerVoorafFrames(){
   return [javImg, spearImg, sets.sp.idle, ...thrImgs, ...sets.sp.idleAnim, ...sets.sp.run, ...draaiImgs.gewoon, ...crawlImgs];
 }
+// een frame van Amir dat met een outfit van Mkuki nooit gekleurd te zien is (amirSpeerOudNodig) hoeft niet vooraf;
+// de speer zelf (liggend, geworpen, rollend) wel. In Multiplayer telt de outfit van ieder die meespeelt.
+function speerVoorafNodig(img){
+  if (img === javImg || img === spearImg || (draaiImgs.gewoon || []).includes(img)) return true;
+  const lijst = typeof outfitsNu === 'function' ? outfitsNu() : [broekNu()];
+  return !lijst.length || lijst.some(kl => amirSpeerOudNodig(img, kl));
+}
 function speerVooraf(soortId){
   if (!soortId){ vaanRij = null; return; }
   if (!vaanRij) vaanRij = speerVoorafFrames();
   const cache = speerKopie.get(soortId);
   while (vaanRij.length){
     const im = vaanRij.shift();
-    if (im && imgReady(im) && !(cache && cache.has(im))){ speerKleur(im, soortId); return; }
+    if (im && imgReady(im) && !(cache && cache.has(im)) && speerVoorafNodig(im)){ speerKleur(im, soortId); return; }
   }
 }
 // Waar pak je hem vast? Niet aan de punt: die is scherp en zit in de grond, in een wand of in
@@ -50711,11 +50725,11 @@ function warmBouw(){
     // de blauwe skeletspeer is hier te halen: bak de omgekleurde speer-frames al op het laadscherm,
     // zodat het oppakken en de eerste worp nooit haperen. De lint-detectie is het dure (tot 0,1 s op
     // een groot werpframe); WARM_BUDGET deelt ze over de beelden, een frame dat nog onderweg is wacht.
-    for (const img of new Set(speerVoorafFrames())) if (img) rij.push(() => { if (!klaar(img)) return false; speerKleur(img, 'blauw'); });
+    for (const img of new Set(speerVoorafFrames())) if (img) rij.push(() => { if (!klaar(img)) return false; if (speerVoorafNodig(img)) speerKleur(img, 'blauw'); });
   }
   if ((level.binnen || []).some(b => b && b.winkel)){
     // een winkel: een gekochte speer heeft een geel vaantje (SPEER_SOORTEN.geel), bak die frames ook alvast
-    for (const img of new Set(speerVoorafFrames())) if (img) rij.push(() => { if (!klaar(img)) return false; speerKleur(img, 'geel'); });
+    for (const img of new Set(speerVoorafFrames())) if (img) rij.push(() => { if (!klaar(img)) return false; if (speerVoorafNodig(img)) speerKleur(img, 'geel'); });
   }
   if (level.tekens && level.tekens.length){ try { tekenLaad(); } catch (e) {} warmDing(tkImg); }
   if (level.fakkels && level.fakkels.length){ try { fakkelLaad(); } catch (e) {} warmDing(fakkelImgs); }
@@ -69522,14 +69536,14 @@ function loop(now){
       sgDuikZet(w, h, groundY + lift - y);              // de sprintgreep: even voorover naar de speer (SPRINTGREEP)
       const gloedW = woedeGloed(), gloedZ = straalGloed(), gloedK = kovuGloed(), gloed = Math.max(gloedW, gloedZ, gloedK), zonKl = gloedZ > gloedW, kovuKl = gloedK > 0 && gloedK >= Math.max(gloedW, gloedZ);   // de zonnestraal (STRAAL): goud in plaats van oranje; Kovu groen (KOVU)
       if (gloed > 0){                                   // de woede: een warme gloed die als een vlam om zijn rand likt
-        const beeld = amirSteen > 0 ? fosforKopie(img, 'steen') : img === rigMkCv ? img : broekBeeld(vaanBlauw(img), img, undefined, null, mkSpeerNu());
+        const beeld = amirSteen > 0 ? fosforKopie(img, 'steen') : img === rigMkCv ? img : broekBeeld(amirBasis(img), img, undefined, null, mkSpeerNu());
         ctx.shadowColor = (kovuKl ? 'rgba(70,220,95,' : zonKl ? 'rgba(255,196,40,' : 'rgba(255,120,30,') + (0.9 * gloed).toFixed(3) + ')';   // eerst ruim en diep oranje
         ctx.shadowBlur = CHAR_H * scale * (0.07 + 0.04 * gloed) * DPR;          // shadowBlur rekent in canvaspixels
         ctx.drawImage(beeld, 0, 0, w, h);
         ctx.shadowColor = (kovuKl ? 'rgba(200,255,185,' : zonKl ? 'rgba(255,244,190,' : 'rgba(255,196,90,') + gloed.toFixed(3) + ')';           // dan een smal, lichter randje
         ctx.shadowBlur = CHAR_H * scale * 0.022 * DPR;
       }
-      const amirBeeld = amirSteen > 0 ? fosforKopie(img, 'steen') : img === rigMkCv ? img : broekBeeld(vaanBlauw(img), img, undefined, null, mkSpeerNu());   // door de fosforslang versteend; anders met de broekkleur (BROEK)
+      const amirBeeld = amirSteen > 0 ? fosforKopie(img, 'steen') : img === rigMkCv ? img : broekBeeld(amirBasis(img), img, undefined, null, mkSpeerNu());   // door de fosforslang versteend; anders met de broekkleur (BROEK)
       if (useRolW && ROL_WORP.smear > 0 && Math.abs(rwF - ROL_WORP.los) <= 1){
         // de smear: rond het loslaten een paar vage kopieen achter hem, zodat de worp snel oogt. Het beeld kijkt naar
         // links (ook gespiegeld, want de spiegeling zit al in de transformatie), dus achter hem is +x
