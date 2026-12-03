@@ -2313,6 +2313,8 @@
         <button data-spawn="schildman">Moeilijk</button>
         <button data-spawn="schildman_makkelijk">Makkelijk</button>
         <button data-spawn="schildman_kleur" title="De makkelijke schildbandiet in zijn eigen kleur, zoals in De Rivierstad (schildKleur: true)">Makkelijk, kleur</button>
+        <button data-schbaf="150" title="Jump down (SCHB_AF): a terrace half a level high ahead of you with a shield bandit on it. Stand below, close to the edge: he leaps off with his attack and plants his spear on you. He never jumps back up">Jump down: half</button>
+        <button data-schbaf="260" title="Jump down (SCHB_AF): a terrace a full level high (about a reed market roof). Higher than SCHB_AF.max (300, a gallery) and he stays up">Jump down: full</button>
         <button id="sbschvrij">AI uit</button>
         <button id="sbschdood">Dood</button>
         <button id="sbschexe">Executie: kans</button>
@@ -63612,6 +63614,49 @@ function schbLeapDoel(s, target, plats, cliff){
   }
   return dir > 0 ? Math.min(x, target) : Math.max(x, target);
 }
+// De sprong omlaag (uitzondering op "vijanden blijven op hun niveau", op verzoek van de opdrachtgever): staat hij op een
+// terras, dak, kooi of zwever en staat Amir een half tot een heel niveau lager binnen zijn bereik, dan springt hij met zijn
+// gewone aanval van de rand naar beneden en plant zijn speer op Amir. Niet hoger dan zo'n rieten kraamdak (SCHB_AF.max), dus
+// niet van een galerij van Ishmul (401). Terug omhoog doet hij niet.
+const SCHB_AF = {
+  min: 90,       // zoveel lager moet Amirs vloer liggen (daaronder is het dezelfde hoogte, kooiZelfdeHoogte)
+  max: 300,      // en niet meer dan zoveel: een rieten kraamdak (zo'n 264) wel, een galerij (401) niet
+  rand: 130,     // zo dicht bij de rand moet hij staan (wereld-px van zijn midden tot waar het naar beneden gaat)
+  vrij: 30,      // zo ver voorbij de rand (bovenop zijn halve lijf) landt hij minstens
+  bereik: 1.3    // Amir staat binnen zoveel maal zijn aanvalsafstand
+};
+// waar hij landt als hij nu naar Amir toe van de rand springt: { doel, b0, b1, rand }, of null als het niet kan
+function schbAfDoel(s, plats, cliff, scale){
+  const b0 = s.base || 0, px = playerX(), b1 = vloerBij(px, ph), dh = b0 - b1;
+  if (!(dh > SCHB_AF.min && dh <= SCHB_AF.max)) return null;
+  if (gatOp(px, b1) || inGap(px) || binnenBij(s.x) || binnenBij(px)) return null;
+  const A = CHAR_H * scale, dx = px - s.x, dir = dx >= 0 ? 1 : -1;
+  if (Math.abs(dx) > schbN(s, 'aanval') * A * SCHB_AF.bereik) return null;
+  const halfL = SCHB_LIJF.half * schbScale();
+  let rand = null;                                     // de rand van zijn vloer tussen hem en Amir
+  for (let d = 0; d <= SCHB_AF.rand; d += 10){
+    if (dropAhead(s.x + dir * (d + halfL), b0, undefined, undefined, s.x + dir * d)){ rand = s.x + dir * (d + halfL); break; }
+  }
+  if (rand == null || (dir > 0 ? rand > px : rand < px)) return null;   // geen rand, of Amir staat niet voorbij de rand
+  let doel = px - dir * SCHB.speerVoor * A;            // de speerpunt op Amir, zoals de gewone sprong
+  const min = rand + dir * (halfL + SCHB_AF.vrij), max = s.x + dir * SCHB.sprongMax * A;
+  doel = dir > 0 ? Math.min(max, Math.max(min, doel)) : Math.max(max, Math.min(min, doel));
+  const lb = vloerBij(doel, b0 - SCHB_AF.min);
+  if (Math.abs(lb - b1) > 30 || gatOp(doel, lb) || inGap(doel) || gatOp(doel + dir * halfL, lb)) return null;   // niet op Amirs vloer, of een ravijn
+  for (let k = 0; k <= 4; k++) if (banGjKraam(rand + (doel + dir * halfL - rand) * k / 4)) return null;   // geen kraam onderweg of eronder
+  if (hardBlocked({ x: s.x, base: lb }, doel, plats, cliff, 80)) return null;   // een wand, levelgrens of trede tussen
+  return { doel, b0, b1: lb, rand };
+}
+// de sprong omlaag per beeld: over de rand zakt hij in een valboog naar de lage vloer (s.air, zoals FC_VAL)
+function schbAfStap(s){
+  const af = s.af, P = schbSprongP(s), d = af.doel - s.leapVan;
+  if (!d) return;
+  const e = Math.max(0, Math.min(0.95, (af.rand - s.leapVan) / d));   // zo ver in de sprong is hij over de rand
+  if (P <= e){ s.base = af.b0; s.air = 0; return; }
+  const q = (P - e) / (1 - e);
+  s.base = af.b1; s.air = (af.b0 - af.b1) * (1 - q * q);
+}
+function schbAfKlaar(s){ if (s.af){ s.base = s.af.b1; s.air = 0; s.af = null; } }
 function schbSplinters(s, n){                      // houtsnippers van het doornbos hergebruikt (wielSplinters)
   wielSplinters(s.x, (s.base || 0) + 0.42 * CHAR_H, playerX() < s.x ? 1 : -1, n);
 }
@@ -63739,14 +63784,22 @@ function updateSchildman(s, dt, plats, cliff){
     }
     return;
   }
+  if (s.af && s.state !== 'strike') schbAfKlaar(s);       // onderbroken in de sprong omlaag: hij staat beneden
   if (s.state === 'strike'){
     schbAnim(s, dt);
     const f = s.frame, A = CHAR_H * scale;
     if (f < SCHB.leapVan) s.leapVan = s.x;                 // waar hij afzet
-    if (f <= schbN(s, 'mikTot')) schbMik(s, plats, cliff, scale);  // in de tell en net na de afzet volgt hij Amir nog
+    if (f <= schbN(s, 'mikTot')){                          // in de tell en net na de afzet volgt hij Amir nog
+      if (s.af){                                           // de sprong omlaag (SCHB_AF): het doel beneden, of toch de gewone
+        const af = schbAfDoel(s, plats, cliff, scale);
+        if (af){ s.af = af; s.leapDoel = af.doel; }
+        else if (f < SCHB.leapVan && schbKanBij(s)){ s.af = null; schbMik(s, plats, cliff, scale); }
+      } else schbMik(s, plats, cliff, scale);
+    }
     if (f >= SCHB.leapVan && f <= SCHB.leapTot){           // de sprong: de engine verschuift hem naar het doel
       s.x = s.leapVan + (s.leapDoel - s.leapVan) * schbSprongP(s);
-    } else if (f > SCHB.leapTot) s.x = s.leapDoel;          // geland: precies op zijn doel
+      if (s.af) schbAfStap(s);                             // van de rand af, naar beneden
+    } else if (f > SCHB.leapTot){ s.x = s.leapDoel; schbAfKlaar(s); }   // geland: precies op zijn doel
     if (f >= SCHB.hitVan && f <= SCHB.hitTot && !s.geraaktAmir){   // de speer gaat de grond in
       const px = playerX(), punt = s.x + s.face * SCHB.speerVoor * A;
       const opPunt = Math.abs(px - punt) < (SCHB.speerR + PLAYER_HALF_W) * A;
@@ -63794,6 +63847,17 @@ function updateSchildman(s, dt, plats, cliff){
     if (!inGap(doel)){                                     // niet via een kei een ravijn in springen
       schbSet(s, 'vault'); s.frame = SCHB.vFrom;
       s.leapVan = s.x; s.leapDoel = doel;
+      return;
+    }
+  }
+  // de sprong omlaag (SCHB_AF): Amir staat een half tot een heel niveau lager, vlak voorbij de rand waar hij staat
+  if (s.cool <= 0 && !schbKanBij(s) && !mpRustAan(s) && ticketMag(s, 'slag')){
+    const af = schbAfDoel(s, plats, cliff, scale);
+    if (af){
+      schbSet(s, 'strike');
+      if (s.wraak > 0){ s.frame = schbN(s, 'pantserVan'); s.wraak = 0; }
+      s.geraaktAmir = false; s.landed = false;
+      s.leapVan = s.x; s.af = af; s.leapDoel = af.doel; s.face = naarJe;
       return;
     }
   }
@@ -80747,6 +80811,15 @@ const sbSchVrijBtn = document.getElementById('sbschvrij');
 function sbSchLabel(){ sbSchVrijBtn.textContent = sbSchVrij ? 'AI aan' : 'AI uit'; sbSchVrijBtn.classList.toggle('on', sbSchVrij); }
 sbSchVrijBtn.onclick = () => { sbSchVrij = !sbSchVrij; for (const s of schildmannen) s.vrij = sbSchVrij; sbSchLabel(); cv.focus(); };
 sbSchLabel();
+// de sprong omlaag (SCHB_AF): een terras voor je uit met een schildbandiet erop; ga eronder staan
+sandboxEl.querySelectorAll('button[data-schbaf]').forEach(k => k.onclick = () => {
+  const h = Number(k.dataset.schbaf), r = world - 500;
+  level.terraces = (level.terraces || []).filter(q => !q.sbSchAf);
+  level.terraces.push({ r, l: r - 900, h, grond: true, sbSchAf: true });
+  const m = makeSchildman(r - 350, 1, 'moeilijk'); m.base = h; m.vrij = sbSchVrij; schildmannen.push(m);
+  flashHint('Stand below the terrace, near the edge: he jumps down at you');
+  cv.focus();
+});
 document.getElementById('sbschdood').onclick = () => {   // de gewone dood (Dood laag) bekijken zonder eerst zijn schild te breken
   for (const s of schildmannen) if (s.state !== 'weg' && !s.exe) schbSterf(s, 'steek');
   cv.focus();
