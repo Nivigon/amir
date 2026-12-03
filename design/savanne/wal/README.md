@@ -48,8 +48,10 @@ Alle **1053 x 745**, zodat je ze zonder verschuiven wisselt en de schaduw op zij
   zo'n 0,2 Amir onder het loopvlak. In het spel alleen decor (2-12-2026): als botsing hield hij de vijanden in de gang
   tegen. Aan de dorpskant staan de put (de loopput van de savanne iets bruiner, `put_bruin.png` uit `tools/raid_doek.py`, deksel op y 554; anders dan de
   echte loopput houdt hij hier geen vijanden tegen: je loopt erdoor en springt erop) en een korte springdoek tegen
-  de achtermuur (`doek.png`, de strakke luifel van Ishmul in linnen, `tools/raid_doek.py`): van de put op de doek, van
-  de doek (die veert: wie erop afzet springt 1,3 keer zo hard, `raidVeerK`) op de kap van de achtermuur, dan op de
+  de achtermuur: de strakke luifel van Ishmul zelf (`RAID.stuk.wal.luifel`, op verzoek 3-12-2026), los aan de muur
+  (`wandX` in plaats van een gevel, `level.luifelsLos`, `stadLuifelLijst`), maat 0,44 (2/3 van de oude plaat), in linnen
+  (kleur `linnen` in `luifelStrak.kleuren`, dezelfde omkleuring als vroeger `tools/raid_doek.py`), en hij werkt net zo:
+  de kuil, de trampoline (`ritme`), omlaag erdoorheen. Van de put op de doek, van de doek op de kap van de achtermuur, dan op de
   bovenste trede (y 232) en de wal. Op die achtermuur ligt een kap van dezelfde donkere aarde als op
   de wal (`achtermuur_kap.png`, uit `wal_heel.png` met `tools/raid_kap.py`), met een vlakke bovenkant op y 245: daar loop je. De rechter achtermuur (aan de kant van het kamp) heeft dezelfde kap, maar
   daar loop je niet: muur en kap staan samen in de nevel van de avond, alsof ze verder weg staan, met een lichte gradient
