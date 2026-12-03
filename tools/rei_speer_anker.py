@@ -22,7 +22,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 MAP = os.path.join(os.path.dirname(__file__), '..', 'enemies', 'reinier')
-SETS = ['idle', 'loop', 'run', 'stop', 'hit', 'uit', 'feint', 'draai', 'draai360', 'ruk']
+SETS = ['idle', 'loop', 'run', 'stop', 'hit', 'uit', 'feint', 'draai', 'draai360', 'ruk', 'hijg']
 BORST = 0.62     # van de tulband naar het zwaartepunt
 RAND = 6         # zoveel pixels het lijf in
 HALF = 48        # hooguit zo ver van de borst: een arm of de steel van de bijl op die rij telt niet als lijf

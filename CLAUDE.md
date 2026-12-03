@@ -189,6 +189,13 @@ de clip, als mp4) en komt het in de `bron/`-map naast dat asset of personage, me
 Stuur hem zodra een ontwerp goedgekeurd is de link naar de Grok-pagina (`https://grok.com/imagine/post/<id>`), geen
 directe link naar het plaatje; een uitsnede die je zelf uit de browser haalde mag er tot dan staan, het origineel gaat voor.
 
+**19. Een kwetsbaar moment van een vijand beweegt.** Op verzoek van de opdrachtgever (03-12-2026): een strafvenster,
+uitrustmoment, wankel, vastzittend wapen of ander open moment van een vijand is nooit een stilstaand beeld. Hij hijgt,
+leunt, zakt in, wankelt of rukt: iets dat zijn lijf zichtbaar beweegt, zodat de speler ziet dat hij open is en het niet
+leest als een bevroren sprite. Een lange stop in een reeks (zoals de 0,25 s op d32 in de draaizwaai van Reinier) is
+daarom geen venster. Heb je de frames niet, beweeg hem dan eerst in code (ademen, inzakken, zoals `REI.adem` en
+`REI.zak`) en stel nieuwe art voor; bij een nieuwe vijand plan je de beweging van zijn open momenten meteen mee.
+
 ## Waar wat staat
 
 De HTML is opgedeeld met commentaarkoppen (`// ---- ... ----`). Zoek daarop, niet op
@@ -675,6 +682,7 @@ Welk script draai je na welke wijziging (de volledige uitleg staat in `notities/
 - **Kooi-plaat van de kooiman** → `tools/kooi_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`
 - **Schildbandiet** → `tools/schildman_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`. Het bandietpalet is zijn standaard: elke nieuwe export (lijf, schild, executie) zet je in de speelmap en haal je meteen door dit script, ook als er niemand om de kleuren vraagt. Het zet frames in de oude kleuren eerst in `enemies/schildbandiet/bron/` (de oude kleuren blijven bewaard), kleurt ze om en meldt FOUT als er nog een in de oude kleuren staat
 - **Reinier 1** (`enemies/reinier/`, een frame erbij of vervangen: zet het in `enemies/reinier/bron/bijl_oud/` met de oude bijl, of in `bron/` als hij al de nieuwe heeft) → `tools/rei_bijl_wissel.py` (de nieuwe bijl, de tandenknots, in plaats van de oude; met `--blad map` om na te kijken), dan `tools/rei_opfris.py` (crème kleed, lichten, scherpte, de bijl blijft), dan `tools/rei_speer_anker.py` (waar een speer in zijn lijf zit, `speer` in `reinier.json`; met `--blad` een contactblad om na te kijken), daarna `gen-offline-manifest.py`
+- **Het hijgen van Reinier 1** (set `hijg`, uit de Grok-lus in `enemies/reinier/bron/hijg/hijg_lus/`) → `tools/rei_hijg.py` (`--blad map` om na te kijken), dan `rei_opfris.py`, `rei_speer_anker.py`, `rei_gloed.py` en `gen-offline-manifest.py`
 - **De gloed op de bijl van Reinier 1** (`enemies/reinier/gloed/`, ook na elke nieuwe export van Reinier 1 en na `rei_opfris.py`) → `tools/rei_gloed.py` (met `--blad map` een contactblad om na te kijken), daarna `gen-offline-manifest.py`
 - **Reinier v2** (`enemies/reinier2/`, een nieuwe export uit `tools/rei2_export.py`) → `tools/rei2_kleur.py` (de kleuren van de oude Reinier, uit `bron/`) en `tools/rei2_kleur.py --midden`, daarna `gen-offline-manifest.py`
 - **Goudaapje** → `tools/goudaapje_kleur.js`

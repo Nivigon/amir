@@ -10,6 +10,12 @@
 #   (de groene gloed komt in losse plaatjes uit tools/rei_gloed.py, en dat zoekt de bijl in bron/, niet in de
 #   opgeschoonde frames: op die frames vond het hem in 16 frames niet terug). Alleen de contour loopt er ook langs.
 #
+# - De huid (03-12-2026): de sets komen uit verschillende Grok-clips en de huid verschilde (de idle en de loop roodbruin,
+#   de ren en de draai valer en geler). Per frame gaat de huid naar die van de vechtidle (`HUID`: tint, verzadiging en
+#   helderheid, gemeten als mediaan in bron/i*.webp), met een zacht masker zodat er geen naad komt.
+# - Het kleed was op plekken half doorzichtig (u17 tot u30, alpha rond 185, de grond schemerde erdoor): binnen het
+#   silhouet is alles nu dicht, alleen de rand blijft zacht.
+#
 # De frames van voor deze stap staan in enemies/reinier/bron/ (de eerste keer zet het script ze daar neer). Het script
 # schrijft altijd vanuit bron/, dus opnieuw draaien frist niet dubbel op. Een nieuw of vervangen frame van Reinier v1:
 # zet het in bron/ en draai dit script, daarna tools/rei_speer_anker.py en tools/gen-offline-manifest.py.
@@ -34,7 +40,26 @@ W = {
     'kleur': 1.06,              # de rest iets voller
     'straal': 1.6, 'procent': 110, 'drempel': 1,
     'rand': 2, 'randDonker': 0.45,
+    'dichtVanaf': 2.5,          # px van de rand: daarbinnen is het silhouet dicht
 }
+
+# De huid van de vechtidle (mediaan van tint, verzadiging en helderheid in bron/i*.webp), en het masker: roodbruin,
+# niet het donkerrode hout van de bijl (tint onder 0,015) en niet het kleed of de jas.
+HUID = {'h': 0.035, 's': 0.625, 'v': 0.455,
+        'hVan': 0.015, 'hTot': 0.11, 'sVan': 0.28, 'sTot': 0.75, 'vVan': 0.18, 'vTot': 0.80, 'zacht': 0.02}
+
+def ramp(x, lo, hi, z):
+    return np.clip((x - lo) / z + 0.5, 0, 1) * np.clip((hi - x) / z + 0.5, 0, 1)
+
+def huidGelijk(rgb, vast):
+    h, s, v = rgb_hsv(rgb); H = HUID
+    m = vast & (h > H['hVan']) & (h < H['hTot']) & (s > H['sVan']) & (s < H['sTot']) & (v > H['vVan']) & (v < H['vTot'])
+    if m.sum() < 50: return rgb
+    dh = H['h'] - np.median(h[m]); fs = H['s'] / np.median(s[m]); fv = H['v'] / np.median(v[m])
+    w = ramp(h, H['hVan'], H['hTot'], H['zacht']) * ramp(s, H['sVan'], H['sTot'], 0.08) * ramp(v, H['vVan'], H['vTot'], 0.08) * vast
+    w = np.minimum(w, zacht(w, 0.7) * 1.3)
+    h2 = h + dh * w; s2 = np.clip(s * (1 + (fs - 1) * w), 0, 1); v2 = np.clip(v * (1 + (fv - 1) * w), 0, 1)
+    return hsv_rgb(h2 % 1, s2, v2)
 
 def rgb_hsv(rgb):
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
@@ -59,7 +84,12 @@ def lum(c):
 
 def opschoon(im, w=W):
     a = np.asarray(im.convert('RGBA')).astype(float) / 255
-    rgb0 = a[..., :3]; al = a[..., 3]; vast = al > 0.5
+    al = a[..., 3]
+    dicht = ndimage.distance_transform_edt(al > 0.08) > w['dichtVanaf']
+    al = np.where(dicht, 1.0, al)                                   # het half doorzichtige kleed dicht
+    vast = al > 0.5
+    orig = a[..., :3]
+    rgb0 = huidGelijk(orig, vast)
     h, s, v = rgb_hsv(rgb0)
     # de bijl: staal (grijs), bot (licht, bijna kleurloos, klein) en groen buiten de grote jasvlakken
     groen = vast & (h > 0.30) & (h < 0.55) & (s > 0.12)
@@ -84,7 +114,7 @@ def opschoon(im, w=W):
     lv = w['lichtVanaf']
     v = np.where(v > lv, v + (1 - v) * w['licht'] * ((v - lv) / (1 - lv)), v)
     rgb = hsv_rgb(h, s, v)
-    rgb = rgb * (1 - bijlW[..., None]) + rgb0 * bijlW[..., None]   # de bijl zoals hij was
+    rgb = rgb * (1 - bijlW[..., None]) + orig * bijlW[..., None]   # de bijl zoals hij was (ook zonder huidcorrectie)
     uit = Image.fromarray((np.dstack([np.clip(rgb, 0, 1), al]) * 255).round().astype(np.uint8), 'RGBA')
     sc = uit.convert('RGB').filter(ImageFilter.UnsharpMask(w['straal'], w['procent'], w['drempel']))
     x = np.asarray(sc).astype(float)

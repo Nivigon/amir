@@ -2212,6 +2212,7 @@
         <button data-spawn="reinier2">Reinier v2</button>
         <button id="sbreivrij">AI uit</button>
         <button id="sbreigloed" class="on" title="Reinier 1: the green glow on his axe. On, 50% or off">Axe glow: on</button>
+        <button id="sbreihijg" class="on" title="Reinier 1: after his spinning swing he pants once, heavily, with the axe hanging behind him: that is your opening. Off is the old ending, where he stands open facing the camera">Pant: on</button>
         <button id="sbreivloei" class="on" title="Reinier 1: all frames in his attacks, a short blend between clips and turns, and breathing while he stands still. Off shows the old look, to compare">Smooth: on</button>
         <button id="sbreigok" class="on" title="Reinier 1: every hit that lands counts. A first hit makes him stagger, and he hits back after a fast, medium or slow pause (a marble bag): hit once and roll away, or gamble on a second hit. Off is the old version, where he was briefly untouchable after a hit">Gamble: on</button>
         <button id="sbreidazed" class="on" title="Reinier 1: his lunging chop and his spinning swing throw you far back with a trail of dust, and you stand Dazed for a moment: no moving, striking, rolling or jumping. Off is the old, small knockback">Dazed: on</button>
@@ -60139,7 +60140,7 @@ const REI = {
   aggro: { aan: true, raak: 1, rug: 2, speer: 4, zak: 0.35, marge: 2, min: 2.5, streep: 1.8 },
   roep: "COME THEN! I'VE SEEN A THOUSAND BATTLES!",
   doodLig: 6, doodVaag: 1.2,       // zo lang blijft hij liggen, dan vaagt hij weg
-  vol: { zwaai: 0.8, raak: 0.95, grond: 1, kreun: 0.9, grom: 0.95, pijn: 0.85, dood: 0.95, ruk: 0.45, los: 0.8 },
+  vol: { hijg: 0.9, zwaai: 0.8, raak: 0.95, grond: 1, kreun: 0.9, grom: 0.95, pijn: 0.85, dood: 0.95, ruk: 0.45, los: 0.8 },
   hoop: { x: -346, breed: 200, zak: 3, blijf: 4, vaag: 1 },   // de bijl zit echt in de grond: een hoop omgewoelde aarde over het blad (spritepixels)
   ruk: { duur: 0.15, terug: 7, kantel: 0.02 },  // een ruk aan de vastzittende bijl (de vlag 'ruk' in reiKap): spritepixels naar achter, radialen achterover
   // vloeiender (Tom, 30-11-2026: hij miste iets naast de bandiet en de schildman); de sandboxknop Smooth zet het uit om te vergelijken
@@ -60148,6 +60149,11 @@ const REI = {
   meng: 0.1, mengA: 0.5,           // bij een wissel van clip of kijkrichting vervaagt het vorige beeld zo lang (s) achter het nieuwe, vanaf deze dekking
   zak: { vanaf: 0.1, duur: 0.2, a: 0.012 },   // in een stop van minstens vanaf s zakt hij in duur s zoveel in en komt weer op (de tell, de inslag)
   adem: { a: 0.012, per: 1.7 },    // geen idle-clip (de klaarstand na de draaizwaai): zoveel hoger en smaller op het hoogste punt, een ademhaling per zoveel s
+  // het hijgen na de draaizwaai (Tom, 03-12-2026, regel 19): na de volle draai staat hij niet stil met zijn gezicht naar de
+  // camera (d25 tot d58) maar hijgt hij een keer zwaar uit in zijn vechtstand, de bijl achter zich in een hand (set hijg,
+  // w0 tot w35, uit Grok via tools/rei_hijg.py). Dat is het strafvenster. duur s voor een ademhaling, meng s overvloeien
+  // erin en eruit, a zoveel zakt en rijst zijn bovenlijf extra mee (de Grok-beweging is klein). De sandboxknop Pant.
+  hijg: { aan: true, duur: 0.9, meng: 0.18, a: 0.035 },
   idleFps: 12                      // de vechtidle (set idle, Grok, 30-11-2026): in rust en in de klaarstand uitR ademt hij zwaar uit, 32 beelden
 };
 // zijn geluiden: bestaande uit sounds/ (de knots van Nyundo voor de bijl, de bandiet voor zijn stem)
@@ -60164,7 +60170,8 @@ function reiGeluidLaad(){
                 speerhier: banStemmen('sounds/rei_speerhier.mp3', 1), kelb: banStemmen('sounds/rei_kelb.mp3', 1), ungif: banStemmen('sounds/rei_ungif.mp3', 1),
                 // als hij Amir raakt: soms "Like ze ozzers", soms heel zacht de echo van een oud slagveld eronder
                 ozzers: banStemmen('sounds/rei_ozzers.mp3', 1), echo1: banStemmen('sounds/rei_echo1.mp3', 1),
-                echo2: banStemmen('sounds/rei_echo2.mp3', 1), echo3: banStemmen('sounds/rei_echo3.mp3', 1) };
+                echo2: banStemmen('sounds/rei_echo2.mp3', 1), echo3: banStemmen('sounds/rei_echo3.mp3', 1),
+                hijg: banStemmen('sounds/rei_hijg_kort.mp3', 1) };   // een zware ademhaling na de draaizwaai (REI.hijg)
 }
 function reiZeg(k){ if (reiGeluid && reiGeluid[k]) banStemSpeel(reiGeluid[k], REI.vol[k] != null ? REI.vol[k] : 1); }
 // zijn stem (Tom, 01-12-2026): een keer "I brought war" met de dreun en een lichte schok als hij net buiten beeld komt,
@@ -60301,7 +60308,7 @@ function reiLaad(){
   reiBezig = true; laadJsonOpen++;
   fetch(REI_ROOT + 'reinier.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
     const naam = new Set();
-    for (const k of ['run', 'loop', 'stop', 'feint', 'uit', 'ruk', 'draai', 'draai360', 'hit', 'dood', 'idle']){ const L = m[k]; if (!L) continue; for (const i in L) naam.add(L[i][0]); }
+    for (const k of ['run', 'loop', 'stop', 'feint', 'uit', 'ruk', 'draai', 'draai360', 'hijg', 'hit', 'dood', 'idle']){ const L = m[k]; if (!L) continue; for (const i in L) naam.add(L[i][0]); }
     for (const n of naam) reiBank[n] = loadQuiet([REI_ROOT + n + '.webp']);
     reiHoopImg = loadQuiet([REI_ROOT + 'hoop.png']);
     // de klaarstanden staan in de json nog op het anker van voor de aanval, maar na de aanval schuift het anker met
@@ -60415,6 +60422,11 @@ function reiDraai(tell){
   const voor = [[0, .08], ...reiElk(2, 18, 2).map(i => [i, 1/28]), [19, tell], ...[20,21,22,23].map(i => [i, 1/30]), [24, 1/34]]
                  .map(([i, d]) => ['draai', i, d]);
   const lus = reiElk(0, rond - 1, 1).map(i => ['draai360', i, REI.rondDuur]);
+  // het hijgen (REI.hijg): na de volle draai (v20 staat als d24) een zware ademhaling, dan de klaarstand uitR met de vechtidle
+  if (REI.hijg.aan && rond && D.hijg && D.hijg.length){
+    const n = D.hijg.length;
+    return voor.concat(lus, D.hijg.map((_, i) => ['hijg', i, REI.hijg.duur / n]));
+  }
   const na = [...reiElk(rond ? 24 : 25, 31, 1).map(i => [i, 1/34]), [32, .25],
               ...reiElk(38, 56, 2).map(i => [i, 1/26]), [58, .1]].map(([i, d]) => ['draai', i, d]);
   return voor.concat(lus, na);
@@ -60459,14 +60471,14 @@ function reiIdle(s){
 function reiOpen(s){
   if (s.st !== 'aanval') return false;
   const c = s.seq[s.si];
-  return (c[0] === 'ruk' && c[1] <= 48) || (c[0] === 'draai' && c[1] >= 29 && c[1] <= 37);   // ruk: zolang de bijl vastzit
+  return (c[0] === 'ruk' && c[1] <= 48) || (c[0] === 'draai' && c[1] >= 29 && c[1] <= 37) || c[0] === 'hijg';   // ruk: zolang de bijl vastzit; hijg: de hele ademhaling
 }
 // waar zijn lijf nu staat t.o.v. het anker (spritepixels): de uitval en de draai verplaatsen hem binnen de clip
 function reiLijfDX(s){
   const D = REI_DATA; if (!D || s.st !== 'aanval') return 0;
   const c = s.seq[s.si];
   if (c[0] === 'draai') return D.draaiHX[c[1]] - D.draaiHX[0];
-  if (c[0] === 'draai360') return D.draaiHX[24] - D.draaiHX[0];   // de volle draai staat op de plek van d24
+  if (c[0] === 'draai360' || c[0] === 'hijg') return D.draaiHX[24] - D.draaiHX[0];   // de volle draai en het hijgen staan op de plek van d24
   if (c[0] === 'uit') return D.uitDisp * Math.min(1, Math.max(0, (c[1] - 1) / 11));   // glijdend mee met de stap, geen sprongen
   if (c[0] === 'ruk') return D.uitDisp;
   return 0;
@@ -60897,17 +60909,17 @@ function updateReinier(s, dt, plats, cliff){
     if (c[3] === 'houd' && reiAmirWeg(s)) s.t = Math.min(s.t, c[2] - 0.25);   // de rugdraai: hij wacht tot je landt
     if (!s.zwoesj && ((c[0] === 'uit' && c[1] === 9) || (c[0] === 'draai' && c[1] === 21))){ s.zwoesj = true; reiZeg('zwaai'); if (reiTrek(s, 'kreunZak', () => [1, 1, 0])) reiZeg('kreun'); }
     if (c[0] === 'uit' && c[1] === 13 && !s.inslag){ s.inslag = true; reiKapRaak(s); }
-    if (c[0] + c[1] !== s.vorigFr){ s.vorigFr = c[0] + c[1]; reiFrameIn(s, c); }
+    if (c[0] + c[1] !== s.vorigFr){ s.vorigFr = c[0] + c[1]; reiFrameIn(s, c); if (c[0] === 'hijg' && c[1] === 0) reiZeg('hijg'); }
     if (c[0] === 'draai' && c[1] === 24 && !s.inslag){ s.inslag = true; reiZwaaiRaak(s); }
     if (c[0] === 'draai360' && c[1] === REI.rondZwoesj && !s.zwoesj2){ s.zwoesj2 = true; reiZeg('zwaai'); }
     if (c[0] === 'draai360' && c[1] === REI.rondRaak && !s.inslag2){ s.inslag2 = true; reiZwaaiRaak(s, true); }   // de bijl achter hem langs
     while (s.st === 'aanval' && s.t >= s.seq[s.si][2]){
       s.t -= s.seq[s.si][2]; s.si++;
       if (s.si >= s.seq.length){
-        const dr = s.seq[s.seq.length - 1][0] === 'draai';
-        reiAnkerZet(s, s.x - s.face * (dr ? D.draaiDisp : D.uitDisp) * reiScale());   // het anker schuift op naar waar hij nu staat (niet door een muur)
-        s.klaarF = dr ? D.draaiR : D.uitR; s.st = 'klaar'; s.t = 0;
-        if (reiTrek(s, 'kettingZak', () => [1, 1, 0])) s.t = REI.klaar - REI.ketting;   // hij pakt door: nauwelijks een adempauze
+        const laatst = s.seq[s.seq.length - 1][0], dr = laatst === 'draai', hg = laatst === 'hijg';
+        reiAnkerZet(s, s.x - s.face * (hg ? D.hijgDisp : dr ? D.draaiDisp : D.uitDisp) * reiScale());   // het anker schuift op naar waar hij nu staat (niet door een muur)
+        s.klaarF = dr ? D.draaiR : D.uitR; s.st = 'klaar'; s.t = 0;   // na het hijgen de klaarstand uitR: de vechtidle loopt verder
+        if (!hg && reiTrek(s, 'kettingZak', () => [1, 1, 0])) s.t = REI.klaar - REI.ketting;   // hij pakt door: nauwelijks een adempauze (niet na het hijgen)
       }
     }
   }
@@ -60999,7 +61011,8 @@ function reiClip(s){
 function reiMengZet(s, fr){
   const clip = reiClip(s);
   if (REI.vloeiend && s.tekFr && s.tekFr !== fr && (clip !== s.tekClip || s.face !== s.tekFace) && s.st !== 'weg'){
-    s.mengVan = { fr: s.tekFr, x: s.tekX, face: s.tekFace }; s.meng = REI.meng;
+    s.mengVan = { fr: s.tekFr, x: s.tekX, face: s.tekFace };
+    s.mengDuur = s.meng = (clip === 'hijg' || s.tekClip === 'hijg') ? REI.hijg.meng : REI.meng;   // erin en eruit bij het hijgen langer: de houding verschilt veel
   }
   s.tekFr = fr; s.tekClip = clip; s.tekFace = s.face; s.tekX = s.x;
 }
@@ -61009,7 +61022,7 @@ function reiTeken(s, bodyX, voeten, g, alpha){   // g: schermpixels per spritepi
   reiMengZet(s, fr);
   const mv = s.meng > 0 && s.mengVan, mi = mv && reiBank[mv.fr[0]];
   if (mi && imgReady(mi)){                                   // het vorige beeld, vervagend achter het nieuwe
-    ctx.save(); ctx.globalAlpha = alpha * REI.mengA * (s.meng / REI.meng);
+    ctx.save(); ctx.globalAlpha = alpha * REI.mengA * (s.meng / (s.mengDuur || REI.meng));
     ctx.translate(bodyX + (mv.x - s.x), voeten); if (mv.face === 1) ctx.scale(-1, 1);
     ctx.drawImage(mi, mv.fr[1] * g, mv.fr[2] * g, mv.fr[3] * g, mv.fr[4] * g);
     ctx.restore();
@@ -61018,6 +61031,9 @@ function reiTeken(s, bodyX, voeten, g, alpha){   // g: schermpixels per spritepi
   if (REI.vloeiend && (s.st === 'klaar' || s.st === 'rust') && !reiIdle(s)){   // geen idle-clip: hij ademt, vanaf zijn voeten (hoger en een tikje smaller)
     const k = (1 - Math.cos((s.adem || 0) * Math.PI * 2 / REI.adem.per)) / 2;
     ctx.scale(1 - REI.adem.a * 0.4 * k, 1 + REI.adem.a * k);
+  } else if (s.st === 'aanval' && s.seq[s.si][0] === 'hijg'){   // het hijgen: zijn bovenlijf rijst en zakt extra mee, vanaf zijn voeten (eerst in, dan uit)
+    const n = REI_DATA.hijg.length, p = Math.min(1, (s.seq[s.si][1] + s.t / s.seq[s.si][2]) / n), k = Math.sin(p * Math.PI * 2);
+    ctx.scale(1 - REI.hijg.a * 0.3 * k, 1 + REI.hijg.a * k);
   } else if (REI.vloeiend && s.st === 'aanval' && s.seq[s.si][2] >= REI.zak.vanaf){   // een stop (de tell, de inslag): hij zakt even in de houding
     const k = Math.sin(Math.min(1, s.t / REI.zak.duur) * Math.PI);
     ctx.scale(1 + REI.zak.a * 0.5 * k, 1 - REI.zak.a * k);
@@ -79853,6 +79869,8 @@ sbReiGloedBtn.onclick = () => {
   REI_GLOED.sandbox = REI_GLOED.sandbox === 1 ? 0.5 : REI_GLOED.sandbox === 0.5 ? 0 : 1; reiGloedLaad();
   sbReiGloedBtn.textContent = 'Axe glow: ' + (REI_GLOED.sandbox === 1 ? 'on' : REI_GLOED.sandbox ? '50%' : 'off'); sbReiGloedBtn.classList.toggle('on', REI_GLOED.sandbox > 0); cv.focus();
 };
+const sbReiHijgBtn = document.getElementById('sbreihijg');   // het hijgen na de draaizwaai aan of uit (REI.hijg), om met de oude afloop te vergelijken
+sbReiHijgBtn.onclick = () => { REI.hijg.aan = !REI.hijg.aan; sbReiHijgBtn.textContent = 'Pant: ' + (REI.hijg.aan ? 'on' : 'off'); sbReiHijgBtn.classList.toggle('on', REI.hijg.aan); cv.focus(); };
 sbReiVloeiBtn.onclick = () => { REI.vloeiend = !REI.vloeiend; sbReiVloeiBtn.textContent = 'Smooth: ' + (REI.vloeiend ? 'on' : 'off'); sbReiVloeiBtn.classList.toggle('on', REI.vloeiend); cv.focus(); };
 const sbZwmVrijBtn = document.getElementById('sbzwmvrij');
 function sbZwmLabel(){ sbZwmVrijBtn.textContent = sbZwmVrij ? 'AI aan' : 'AI uit'; sbZwmVrijBtn.classList.toggle('on', sbZwmVrij); }
