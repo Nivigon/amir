@@ -48,9 +48,10 @@ Uitknippen: `python3 tent_knip.py tent_groot_grok_222860e9.png ../tent_groot.png
 `python3 tent_knip.py tent_smal_grok_32b10968.png ../tent_smal.png 595 1043` (in `bron/`), daarna wit dat nog
 ingesloten lag (een spikkel in de vlag) op helderheid weggehaald.
 
-In The Raid (de map van Co-op) staat de smalle tent op de plek van de eerste kooi (die met het kistje gespiegeld aan de rand staat), in plaats van de kleine indigo decortent, met `voorDecor: true` voor de struik: gespiegeld
-(`f: true`), zodat de ingang naar het level kijkt, op `schaal: 0.85`, het doek wijnrood (`kleur: {draai: 130,
-verzadig: 1.1, licht: 0.95}`), geen spawnplek.
+In The Raid (de map van Co-op) is de smalle tent de rechtergrens: voorgrond (`voor: true`, `zak: 0.3`, `schaal: 1.15`),
+gespiegeld met de ingang naar het level, het doek wijnrood. Links ervan staat de bandietenkooi met het deurtje naar het
+level, de rechterhelft achter de tent en zonder dak om op te staan (`nietOp`). De speler stopt op `rechtsWall: -1150`,
+de camera kijkt 800 verder (`randZicht`), zodat de hele tent in beeld is.
 
 ## Nog te doen (Claude Code)
 
