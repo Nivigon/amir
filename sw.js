@@ -36,11 +36,17 @@ const SHELL_CACHE = 'amir-shell-v1';
 // v7: de kruisboogbandiet kreeg een nieuwe set onder dezelfde bestandsnamen (loop_00 tot 13, mik_00 tot 08)
 // op een ander canvas; een schone cache, want een oud frame uit de cache werd ruim anderhalf keer te groot
 // getekend tussen de nieuwe frames door.
+// Na v7 hoeft deze naam niet meer omhoog voor een vervangen sprite: de hash per bestand in
+// offline-assets.json ruimt precies die bestanden op (zie syncAssetVersion). Ophogen gooit alles weg.
 const ASSET_CACHE = 'amir-assets-v7';
 
 // Sleutel waaronder we in de assetcache bijhouden welke assetversie erin zit.
 // Geen echt bestand, alleen een plek om een string te bewaren.
 const VERSION_KEY = new URL('./__offline-version__', self.location).href;
+// En daarnaast de inhoudshash per bestand van die versie (pad -> hash, als json), zodat we bij een nieuwe
+// versie alleen weggooien wat echt veranderd is (zie syncAssetVersion).
+const HASHES_KEY = new URL('./__offline-hashes__', self.location).href;
+const isSleutel = (url) => url === VERSION_KEY || url === HASHES_KEY;
 
 const SHELL = [
   './',
@@ -138,15 +144,41 @@ self.addEventListener('fetch', (event) => {
 
   // Het spel zelf en de lijst: online de nieuwste, offline de bewaarde.
   event.respondWith(networkFirst(event, SHELL_CACHE));
+  // Een nieuwe pagina is het moment waarop een update binnenkomt: dan de assetcache meteen bijwerken
+  // (alleen de veranderde bestanden weg), zodat de sprites die het spel zo meteen vraagt al kloppen.
+  if (req.mode === 'navigate') event.waitUntil(syncStart());
 });
 
+// Een bestand van het net, en een keer opnieuw als dat mislukt (een verbinding die even hapert, een
+// 5xx van de server midden in een uitrol). Een tweede poging scheelt een laadfout in het spel.
+async function haalMetHerkansing(maak) {
+  try {
+    const res = await maak();
+    if (res && (res.ok || res.type === 'opaque' || res.status < 500)) return res;
+  } catch (err) {
+    // hieronder nog een keer
+  }
+  await new Promise((klaar) => setTimeout(klaar, 400));
+  return maak();
+}
+
 async function cacheFirst(req, cacheName, opts = {}) {
+  // Loopt de assetcache net bij (een nieuwe versie), dan daar even op wachten, zodat we geen oude
+  // sprite uitserveren die zo meteen weggegooid wordt. Nooit langer dan NET_WACHT.
+  if (cacheName === ASSET_CACHE && syncBezig) {
+    await Promise.race([syncBezig, new Promise((klaar) => setTimeout(klaar, NET_WACHT))]);
+  }
   const cache = await caches.open(cacheName);
   const hit = await cache.match(req, { ignoreVary: true });
   if (hit) return hit;
 
   try {
-    const res = await fetch(opts.crossOrigin ? new Request(req.url, { mode: 'no-cors' }) : req);
+    // Eigen bestanden met no-cache: de browser mag zijn HTTP-cache alleen gebruiken als de server zegt
+    // dat het bestand niet veranderd is (een 304). Anders kon na een update de oude sprite uit de
+    // HTTP-cache (GitHub Pages bewaart tien minuten) alsnog in onze cache belanden.
+    const res = await haalMetHerkansing(() =>
+      fetch(opts.crossOrigin ? new Request(req.url, { mode: 'no-cors' }) : new Request(req.url, { cache: 'no-cache' })),
+    );
     // Een opaak antwoord (status 0) bewaren we ook; de browser kan het
     // uitserveren, alleen wij kunnen er niet in kijken.
     if (res && (res.ok || res.type === 'opaque')) {
@@ -183,7 +215,7 @@ async function rangeBuffer(req) {
 
   if (!hit) {
     // Nog niet in de cache: het hele bestand halen en bewaren, dan snijden.
-    const res = await fetch(plain);
+    const res = await haalMetHerkansing(() => fetch(new Request(req.url, { cache: 'no-cache' })));
     if (!res.ok) return null;
     // past het niet in de cache (opslag vol), dan toch afspelen: alleen niet bewaren
     try { await cache.put(plain, res.clone()); } catch (err) { runtimeFout(err); }
@@ -262,7 +294,10 @@ async function networkFirst(event, cacheName) {
     return undefined;
   };
 
-  const net = fetch(req).then((res) => {
+  // Zonder de HTTP-cache van de browser (no-cache: alleen een 304 als er niets veranderd is), zodat een
+  // gewone F5 de nieuwste versie geeft. Ctrl+Shift+R is dan niet meer nodig, en die is juist duur: een
+  // harde herlaad gaat langs de service worker heen en haalt elk bestand opnieuw van het net.
+  const net = fetch(req.mode === 'navigate' ? new Request(req.url, { cache: 'no-cache' }) : req).then((res) => {
     if (res && res.ok) return cache.put(req, res.clone()).catch(runtimeFout).then(() => res);
     return res;
   });
@@ -350,11 +385,15 @@ async function post(msg) {
   for (const client of clients) client.postMessage(msg);
 }
 
-async function loadManifest() {
+async function loadManifest(wacht) {
   const cache = await caches.open(SHELL_CACHE);
   try {
-    // Bewust langs de HTTP-cache heen: we willen weten of de lijst veranderd is.
-    const res = await fetch('./offline-assets.json', { cache: 'no-cache' });
+    // Bewust langs de HTTP-cache heen: we willen weten of de lijst veranderd is. Met een grens
+    // (wacht, in ms) wint na die tijd de bewaarde lijst, zoals bij networkFirst.
+    const net = fetch('./offline-assets.json', { cache: 'no-cache' });
+    const res = wacht
+      ? await Promise.race([net, new Promise((_, nee) => setTimeout(() => nee(new Error('traag')), wacht))])
+      : await net;
     if (res.ok) {
       cache.put('./offline-assets.json', res.clone()).catch(() => {});
       return res.json();
@@ -371,25 +410,74 @@ async function loadManifest() {
 }
 
 // De assetcache is cache-first en haalt een bestand nooit opnieuw op zodra het erin staat. Dat is
-// goed voor de honderd megabyte sprites en geluiden, maar het betekent ook dat een vervangen sprite
-// (zelfde bestandsnaam, andere inhoud) als oude versie blijft hangen. gen-offline-manifest.py geeft
-// bij elke assetwijziging een nieuwe versie-hash; zodra die verandert, gooien we de assetcache weg,
-// zodat verse sprites binnenkomen in plaats van de oude. De cache vult zich daarna vanzelf weer
-// tijdens het spelen (of met de downloadknop). Dit draait op elke start (vanuit reportStatus), niet
-// alleen bij het downloaden, want juist de gewone speler liep tegen de oude cache aan. Een eerste
-// keer (nog geen stempel) gooit niets weg: dan onthouden we alleen de huidige versie.
-async function syncAssetVersion(manifest) {
+// goed voor de gigabyte sprites en geluiden, maar het betekent ook dat een vervangen sprite (zelfde
+// bestandsnaam, andere inhoud) als oude versie blijft hangen. gen-offline-manifest.py geeft bij elke
+// assetwijziging een nieuwe versie, en per bestand een hash van de inhoud. Verandert de versie, dan
+// gooien we alleen de bestanden weg waarvan de hash anders is of die niet meer in de lijst staan; de
+// rest blijft staan. Vroeger ging hier de hele cache weg, en moest een tester na elke update alles
+// opnieuw downloaden voor een veranderd plaatje.
+// Een cache zonder bewaarde hashes (van voor deze regeling) kunnen we niet controleren: die gaat nog
+// een laatste keer helemaal weg. Een eerste keer (nog geen stempel) gooit niets weg: dan onthouden we
+// alleen de huidige versie en hashes.
+function hashKaart(manifest) {
+  const h = manifest.hashes;
+  if (!Array.isArray(h) || h.length !== manifest.assets.length) return null;
+  const kaart = {};
+  manifest.assets.forEach((rel, i) => { kaart[new URL(rel, self.location).pathname] = h[i]; });
+  return kaart;
+}
+
+async function syncAssetVersionNu(manifest) {
   let cache = await caches.open(ASSET_CACHE);
   const stamp = await cache.match(VERSION_KEY);
   const seen = stamp ? await stamp.text() : null;
-  if (seen !== null && seen !== manifest.version) {
-    await caches.delete(ASSET_CACHE);
-    cache = await caches.open(ASSET_CACHE);
+  if (seen === manifest.version) return cache;
+
+  const nieuw = hashKaart(manifest);
+  if (seen !== null) {
+    const oudRes = await cache.match(HASHES_KEY);
+    const oud = oudRes ? await oudRes.json().catch(() => null) : null;
+    if (oud && nieuw) {
+      const keys = await cache.keys();
+      let weg = 0;
+      for (const req of keys) {
+        if (isSleutel(req.url)) continue;
+        const pad = new URL(req.url).pathname;
+        if (nieuw[pad] === undefined || oud[pad] !== nieuw[pad]) {
+          await cache.delete(req);
+          weg++;
+        }
+      }
+      console.log('[sw] nieuwe assetversie ' + manifest.version + ': ' + weg + ' van ' + keys.length + ' bestanden ververst');
+    } else {
+      await caches.delete(ASSET_CACHE);
+      cache = await caches.open(ASSET_CACHE);
+    }
   }
-  if (seen !== manifest.version) {
-    await cache.put(VERSION_KEY, new Response(manifest.version));
-  }
+  // eerst de hashes, dan pas de versie: valt er halverwege iets om, dan probeert de volgende keer het opnieuw
+  if (nieuw) await cache.put(HASHES_KEY, new Response(JSON.stringify(nieuw), { headers: { 'Content-Type': 'application/json' } }));
+  else await cache.delete(HASHES_KEY);
+  await cache.put(VERSION_KEY, new Response(manifest.version));
   return cache;
+}
+
+// Nooit twee tegelijk: de navigatie, de status en de download vragen er allemaal om.
+let syncKetting = Promise.resolve();
+function syncAssetVersion(manifest) {
+  const p = syncKetting.then(() => syncAssetVersionNu(manifest));
+  syncKetting = p.catch(() => {});
+  return p;
+}
+
+// De bijwerking die bij een navigatie begint (zie de fetch-handler); cacheFirst wacht erop zolang hij loopt.
+let syncBezig = null;
+function syncStart() {
+  if (syncBezig) return syncBezig;
+  syncBezig = loadManifest(NET_WACHT)
+    .then((manifest) => syncAssetVersion(manifest))
+    .catch(() => {})
+    .then(() => { syncBezig = null; });
+  return syncBezig;
 }
 
 /** Hoeveel bytes deze lijst (al gekozen op set, deel en soorten) telt. De lijst heeft per bestand zijn

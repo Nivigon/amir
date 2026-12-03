@@ -198,7 +198,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | prestatiemeter: F9 toont fps, beeldtijd, eigen JS-tijd, vijanden, bakbeurten en het dieptepunt per level | `METER`, `meterStap`, `meterVijanden`, `buitenDoek` |  |
 | drukte: veel vijanden in beeld (of ver van Amir) zonder licht en silhouetschaduw, een platte ellips eronder; lijken nooit, en hooguit 8 lijken in beeld (het oudste weg, behalve een lijk met een functie); Settings en sandbox Crowd, `tools/drukte_test.js`, `tools/drukte_meet.js` | `DRUKTE`, `drukteStap`, `drukSober`, `drukEllips`, `LIJK_PLAFOND`, `lijkPlafondStap`, `lijkHeeftFunctie` | notities/drukte.md |
 | foutmelding: een fout een keer melden, ook als hij elk beeld terugkomt | `meldFout`, `tekenHerstel`, `ctxDiepte`, `laadMist` |  |
-| versie: welke update er live staat | `versieTijd`, `document.lastModified`, `toonUpdates` | notities/wegwijzers.md |
+| versie: welke update er live staat, het knopje bij een nieuwere versie, en de service worker die na een update alleen de veranderde assets opnieuw haalt (hash per bestand) | `versieTijd`, `document.lastModified`, `toonUpdates`, `nieuweVersieKijk`, `syncAssetVersion`, `HASHES_KEY` | notities/wegwijzers.md |
 | niet verder tekenen dan er in beeld komt | `zichtVak(marge)`, `view`, `null` | notities/tekenlagen.md |
 | de verte als platen: de lucht met de zon en per bergrij een strook met land en nevel erin, in plaats van ruim tien vullingen per beeld | `VERTE`, `VERTE_PLAAT`, `vertePlaten`, `verteBak`, `verteTeken` | notities/tekenlagen.md |
 | de zon: schijf, krans en ademende ring | `ZON`, `drawZon`, `ringAdem` | notities/zon.md |

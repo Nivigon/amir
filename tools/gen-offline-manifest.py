@@ -6,9 +6,11 @@ Draai dit opnieuw zodra je sprites of geluiden toevoegt, weghaalt of vervangt:
 
     python3 tools/gen-offline-manifest.py
 
-De versie in het bestand is een hash over alle paden en groottes. Verandert er
-iets aan de assets, dan verandert de versie, en de service worker weet dat hij
-de oude cache mag weggooien.
+Per bestand staat er een korte hash van de inhoud in ('hashes', in de volgorde
+van 'assets'), en de versie is een hash over alle paden en die hashes. Verandert
+er iets aan de assets, dan verandert de versie, en de service worker gooit alleen
+de bestanden uit de cache waarvan de hash veranderd is (of die weg zijn). Zo hoeft
+een tester na een update niet alles opnieuw te downloaden, alleen wat anders is.
 """
 
 import hashlib
@@ -49,6 +51,11 @@ def is_source_material(rel: str) -> bool:
         return True
     # bron-mappen bewaren aangeleverde frames waar een script de speelversie van maakt
     # (tools/baviaan_run_fix.py); het spel laadt alleen die speelversie
+    # behalve de speer in de hand van Mkuki: die tekent het spel los uit bron/ (mkLosBeeld, de vier
+    # speersoorten amirspeer, ar, pf en sp per hoek). Ontbrak hij, dan was hij offline weg, en kwam hij
+    # na elke update opnieuw van het net omdat de service worker zijn hash niet kende.
+    if kaal.startswith('karakters/amir/mkuki_spel/bron/') and name.endswith('.png'):
+        return False
     if '/bron/' in rel or '_bron/' in rel:   # ook karakters/duka/kovu_bron/ (de clips van Duka en Kovu)
         return True
     if '_magenta' in name or '_preview' in name:
@@ -146,12 +153,24 @@ def collect():
     return files
 
 
+def inhoud_hash(rel: str) -> str:
+    """Acht tekens sha1 over de inhoud: genoeg om een vervangen bestand te herkennen."""
+    h = hashlib.sha1()
+    with open(os.path.join(ROOT, rel), 'rb') as fh:
+        for stuk in iter(lambda: fh.read(1 << 20), b''):
+            h.update(stuk)
+    return h.hexdigest()[:8]
+
+
 def main():
     assets = collect()
 
+    # de inhoud telt, niet alleen de grootte: een vervangen sprite van precies dezelfde grootte
+    # gaf vroeger geen nieuwe versie, en bleef dan oud in de cache hangen
+    hashes = [inhoud_hash(rel) for rel, _ in assets]
     digest = hashlib.sha256()
-    for rel, size in assets:
-        digest.update(f'{rel}:{size}\n'.encode())
+    for (rel, _), h in zip(assets, hashes):
+        digest.update(f'{rel}:{h}\n'.encode())
 
     # Van een deel van de sprites staat er een halve versie in klein/. Een toestel
     # speelt er maar één van, dus de service worker haalt ook maar één set binnen.
@@ -183,6 +202,9 @@ def main():
         # de grootte per bestand, in dezelfde volgorde als 'assets', zodat de service worker voor elke
         # keuze (set, deel, soorten) kan uitrekenen hoeveel er te halen is
         'groottes': [size for _, size in assets],
+        # de inhoudshash per bestand, ook in die volgorde: de service worker gooit bij een nieuwe versie
+        # alleen de bestanden weg waarvan die veranderd is
+        'hashes': hashes,
     }
 
     out = os.path.join(ROOT, 'offline-assets.json')

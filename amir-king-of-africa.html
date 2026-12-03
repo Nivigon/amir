@@ -46,6 +46,11 @@
   /* welke update er live staat: heel klein en zacht linksboven, ook in het menu */
   #versie{position:absolute;z-index:10;left:calc(6px + env(safe-area-inset-left,0px));top:3px;
     font-size:10px;line-height:1;letter-spacing:.02em;color:var(--bone);opacity:.35;pointer-events:none;white-space:nowrap}
+  /* staat er een nieuwere versie live (nieuweVersieKijk), dan bovenin een klikbaar knopje */
+  #nieuweversie{position:absolute;z-index:60;left:50%;top:calc(4px + env(safe-area-inset-top,0px));transform:translateX(-50%);
+    display:none;padding:4px 12px;border-radius:12px;font-size:12px;line-height:1.2;white-space:nowrap;cursor:pointer;
+    color:#1a1018;background:#e8b04a;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+  #nieuweversie.on{display:block}
   #turn{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;
     justify-content:center;gap:16px;background:var(--earth);text-align:center;padding:24px}
   #turn.on{display:flex}
@@ -1577,6 +1582,7 @@
   <canvas id="tc"></canvas>
   <button id="pausebtn" type="button" aria-label="Pauze">II</button>
   <div id="versie"></div>
+  <div id="nieuweversie" title="A newer version is live. Reloading only downloads what changed.">New version available, click to update</div>
   <div id="start">
     <!-- Multiplayer: naast de lobby je eigen Amir, met de kleur van zijn broek (mpBroek) -->
     <div id="mplinks">
@@ -4143,6 +4149,25 @@ async function toonUpdates(){
   }
 }
 document.getElementById('btnupdates').onclick = toonUpdates;
+
+// ---- nieuwe versie: een melding als er een nieuwere versie live staat ----
+// Testers deden Ctrl+Shift+R om de nieuwe versie te krijgen, en die harde herlaad gaat langs de
+// service worker heen: dan kwam elk bestand opnieuw van het net. Nu vraagt het spel elke minuut
+// (met een HEAD, zonder cache) of het bestand op de server nieuwer is dan wat je speelt, en zet dan
+// bovenin een knopje. Een klik is een gewone herlaad: de service worker haalt de nieuwe HTML op
+// (zonder HTTP-cache, zie networkFirst in sw.js) en gooit alleen de sprites weg die veranderd zijn.
+const NIEUWE_VERSIE = { elke: 60000 };
+async function nieuweVersieKijk(){
+  if (!versieTijd || document.hidden || navigator.onLine === false) return;
+  try {
+    const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
+    const t = Date.parse(r.headers.get('last-modified') || '');
+    if (r.ok && isFinite(t) && t > versieTijd + 1000) document.getElementById('nieuweversie').classList.add('on');
+  } catch (e) { /* geen verbinding: de volgende keer weer */ }
+}
+document.getElementById('nieuweversie').onclick = () => location.reload();
+setInterval(nieuweVersieKijk, NIEUWE_VERSIE.elke);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) nieuweVersieKijk(); });
 document.getElementById('updsluit').onclick = () => document.getElementById('updates').classList.remove('on');
 
 // ---- globale lichtlaag --------------------------------------------------
