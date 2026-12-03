@@ -1193,10 +1193,8 @@
   #laad.brutus .laadart{background-image:url('design/menu/laadscherm_brutus.jpg')}   /* het plein: Amir tegenover Nyundo in de poort */
   #laad.coop2 .laadart{background-image:url('design/menu/laadscherm_coop2.jpg')}   /* Co-op met twee: twee jongens rug aan rug tussen de bandieten */
   #laad.coop3 .laadart{background-image:url('design/menu/laadscherm_coop3.jpg')}   /* Co-op met drie: drie jongens rug aan rug (Co-op met drie spelers) */
-  #laad.ishmul1 .laadart{background-image:url('design/menu/laadscherm_ishmul1.jpg')}   /* Ishmul met een speler: Amir alleen op de brug over de blauwe rivier */
-  #laad.ishmul2 .laadart{background-image:url('design/menu/laadscherm_ishmul2.jpg')}   /* Ishmul met twee spelers: twee Amirs op de kade (paars met speer op een meerpaal, rood met de stokken), bandieten op de brug */
+  #laad.ishmul .laadart{background-image:url('design/menu/laadscherm_ishmul.jpg')}   /* Ishmul, elk aantal spelers: Mkuki stil op de brug, hoofd gebogen, speer rechtop (kalmte voor de storm) */
   #laad.raid .laadart{background-image:url('design/menu/laadscherm_raid.jpg')}   /* The Raid, elk aantal spelers: Mkuki gehurkt op de dorpsmuur, de rovers komen over de vlakte */
-  #laad.ishmul3 .laadart{background-image:url('design/menu/laadscherm_ishmul3.jpg')}   /* Ishmul met drie spelers: drie Amirs (paars, rood, turkoois) gehurkt op een dak boven de rivier met de brug */
   #laad .laadart::after{content:"";position:absolute;inset:0;background:
      linear-gradient(180deg, rgba(21,13,8,0) 38%, rgba(21,13,8,.5) 64%, rgba(16,9,5,.96) 100%)}
   #laad .laadart::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 220px 60px rgba(0,0,0,.55)}
@@ -2555,6 +2553,10 @@
         <button data-sdorp="hut_rond">Hut rond</button>
         <button data-sdorp="hut_koepel_groot">Koepel</button>
         <button data-sdorp="hut_koepel_hoog">Koepel hoog</button>
+        <button data-sdorp="hut_rond_achter" title="de rieten hut zonder deur, voor de tweede rij van het dorp (DORP)">Hut achter</button>
+        <button data-sdorp="hut_koepel_achter" title="de koepel zonder deur of gat, voor de tweede rij van het dorp (DORP)">Koepel achter</button>
+        <button data-sdorp="erf_muur" title="een stuk erfmuur met afgebrokkelde einden (DORP)">Erfmuur</button>
+        <button id="sbdorplicht" title="dorpslicht: brandende ramen, lichtplassen onder de fakkels en slagschaduwen van de hutten (DORP)">Village light: off</button>
         <button data-sdorp="put_leem">Put leem</button>
         <button data-sdorp="put_steen">Put steen</button>
         <button data-sdorp="put_shaduf">Shaduf</button>
@@ -2573,6 +2575,10 @@
         <button id="sbpoortheel" title="de poort weer heel, zeven levens">Gate whole</button>
         <button id="sbkeirol" title="de kei voor de linkeropening van de spawnrots rolt weg; nog een klik legt hem terug (RAID.kei)">Boulder roll</button>
         <button id="sbtentflap" title="de flap van de tent slaat open, zoals als er een bandiet uitkomt (RAID.tent)">Tent flap</button>
+        <button data-raid="huis" title="het huis van het dorpshoofd van The Raid: groot en rond met een graanschuur, de dubbele deur om de rechterhoek (RAID.stuk.huis)">Chief house</button>
+        <button id="sbdeurklap" title="een klap op de deur van het huis van het dorpshoofd: een leven eraf (zeven), het deurstuk volgt de levens">Door hit</button>
+        <button id="sbdeurkapot" title="de deur van het huis kapot (in Co-op: verloren)">Door broken</button>
+        <button id="sbdeurheel" title="de deur van het huis weer heel, zeven levens">Door whole</button>
         <button id="sbraidweg">Weg</button>
       </div>
       <div class="row">
@@ -4032,11 +4038,9 @@ function laadPoort(){
   const coopN = pvp && pvp.coop ? pvp.spelers.length : 0;
   document.getElementById('laad').classList.toggle('coop2', coopN === 2);
   document.getElementById('laad').classList.toggle('coop3', coopN >= 3);
-  // Ishmul heeft eigen beelden (gaan boven de co-op beelden): een beeld met zoveel Amirs als er spelers zijn
+  // Ishmul: een eigen beeld voor elk aantal spelers (Mkuki op de brug); gaat boven de co-op beelden
   const ishmul = !!(level && typeof MP_ISHMUL_LEVEL !== 'undefined' && level.name === MP_ISHMUL_LEVEL.name);
-  document.getElementById('laad').classList.toggle('ishmul3', ishmul && coopN >= 3);
-  document.getElementById('laad').classList.toggle('ishmul2', ishmul && coopN === 2);
-  document.getElementById('laad').classList.toggle('ishmul1', ishmul && coopN < 2);
+  document.getElementById('laad').classList.toggle('ishmul', ishmul);
   // The Raid: een eigen beeld voor elk aantal spelers (Mkuki op de dorpsmuur); gaat boven de co-op beelden
   const raid = !!(level && typeof MP_RAID_LEVEL !== 'undefined' && level.name === MP_RAID_LEVEL.name);
   document.getElementById('laad').classList.toggle('raid', raid);
@@ -8170,7 +8174,8 @@ const TEST_103 = {
 // kooien onder een doek, tonnen; geen fakkels, er is geen muur), de vlakte met hoog gras, de spawnrots met de kei ervoor
 // (je loopt erachter langs) en een trede tussen de rechter richel en het plateau, de dorpsmuur met de kar ervoor en de
 // poort dicht (een fakkel op de wal), het dorp (een pleintje met de put direct achter de wal, dan drie hutten met ruimte
-// ertussen, fakkels tegen hun muren), de tempel, en aan het einde een huis (geen eindfakkels, geenEinde). Avond, kleigrond.
+// ertussen, fakkels tegen hun muren), de tempel, en aan het einde het huis van het dorpshoofd (RAID.stuk.huis; geen
+// eindfakkels, geenEinde). Avond, kleigrond.
 // Over de wal kom je via de kar (drie sprongen), en aan de dorpskant via de put, de springdoek en de achtermuur (RAID, TEMPEL).
 const TEST_105 = {
   name: 'Test 105: The Raid',
@@ -8181,7 +8186,8 @@ const TEST_105 = {
   kruinen: true,                   // af en toe een acaciakruin vlak voor de camera (KRUINEN)
   view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true,
   rand: true, speerInHand: true, vredig: true, geenEinde: true,   // geen einde: aan het eind staat een huis, eruit via het menu
-  raid: [ {k: 'tent', x: -850, open: true}, {k: 'tent', x: -1850}, {k: 'rots', x: -3900}, {k: 'wal', x: -6300} ],
+  // het huis van het dorpshoofd links van de tempel, met de deur naar de tempel toe (RAID.stuk.huis)
+  raid: [ {k: 'tent', x: -850, open: true}, {k: 'tent', x: -1850}, {k: 'rots', x: -3900}, {k: 'wal', x: -6300}, {k: 'huis', x: -12900} ],
   tempels: [ {x: -10350} ],
   dierkooien: [ {x: -1300, maat: 'hoog', doek: 'over', dier: 'bandiet'}, {x: -2450, maat: 'laag', doek: 'half', dier: 'hyena', f: 1} ],
   kistjes: [ {x: -1420} ],
@@ -8202,17 +8208,53 @@ const TEST_105 = {
            {x: -8100, k: 'hut_koepel_groot'}, {x: -8420, k: 'gras_c'},
            {x: -8700, k: 'hut_rond'}, {x: -9000, k: 'gras_a', f: 1},
            {x: -9330, k: 'hut_koepel_hoog'},
-           // de tempel, dan kort erachter de baobab en een huis aan het einde
-           {x: -11300, k: 'baobab_groot'}, {x: -11530, k: 'gras_b'},
-           {x: -11850, k: 'hut_koepel_groot', f: 1},
-           {x: -12200, k: 'struik_b'}, {x: -12450, k: 'dood_breed'} ],
-  cliffs: [ {x: -12900, s: 1.4} ],
+           // de tempel, dan kort erachter de baobab en het huis van het dorpshoofd (in raid)
+           {x: -11300, k: 'baobab_groot'}, {x: -11530, k: 'gras_b'} ],
+  cliffs: [ {x: -14200, s: 1.4} ],
   ends: [],                        // geen eindfakkels: aan het einde staat een huis (het level hoeft niet uit)
   tips: [ { x: -80, t: 'Test level: The Raid. The savanna map for Co-op, without enemies: walk through it from the bandit camp to the temple' },
           { x: -3200, t: 'The spawn rock: three openings, the left one closed by a boulder. Climb it with the steps' },
           { x: -5500, t: 'The village wall: the gate is shut. Climb over it via the cart' } ]
 };
-const TEST_LEVELS = [TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13, TEST_14, TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26, TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38, TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51, TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63, TEST_64, TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79, TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99, TEST_100, TEST_101, TEST_102, TEST_103, TEST_105];
+// Test 106: Village Depth. Op verzoek (3-12-2026): het dorp van The Raid met de diepte van DORP, om doorheen te lopen.
+// Je begint net achter de dorpsmuur. De rieten hut schuift half achter de grote koepel, tussen de hutten kijkt een hut
+// zonder deur over het erfmuurtje, ver weg bij de put een klein hutje, en bij de baobab een koepel achter de voorste.
+// De tempel blijft open (daar zie je de bergen). Dorpslicht aan: brandende ramen, lichtplassen, slagschaduwen.
+// Geen vijanden en geen einde: eruit via het menu.
+const TEST_106 = {
+  name: 'Test 106: Village Depth',
+  lagen: 'avond',
+  klif: 'rustig',
+  savGrond: true,
+  tussen: true,                    // de bomen op zo'n vijftig meter (TUSSEN), plus de tweede rij van het dorp hieronder
+  kruinen: true,
+  dorpLicht: true,                 // ramen, lichtplassen en slagschaduwen (DORP)
+  view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true,
+  rand: true, speerInHand: true, vredig: true, geenEinde: true,
+  start: -6700,                    // net achter de dorpsmuur
+  raid: [ {k: 'wal', x: -6300} ],
+  tempels: [ {x: -10350} ],
+  wapenrekken: [ {x: -7640, n: 4} ],
+  tussenErbij: [ {x: -7600, k: 'hut_rond_achter', d: 'ver', s: 0.34},                 // ver weg tussen het rek en de put
+                 {x: -8850, k: 'erf_muur', d: 'dicht', s: 0.48},                     // achter de drie hutten
+                 {x: -9020, k: 'hut_rond_achter', d: 'dicht', s: 0.5},               // kijkt tussen de hoge koepel en de rieten hut door
+                 {x: -11650, k: 'hut_koepel_achter', d: 'dicht', s: 0.5, f: true} ], // achter de koepel bij de baobab
+  fakkels: [ {x: -6180, y: 0.9, s: 1},
+             {x: -7980, y: 0.75, s: 1}, {x: -8640, y: 0.7, s: 1}, {x: -9130, y: 0.8, s: 1} ],
+  spawns: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], hppotions: [], rocks: [],
+  props: [ {x: -7820, k: 'struik_a'},
+           // de rieten hut eerst, zodat de koepel ervoor staat: ze schuiven half over elkaar
+           {x: -8520, k: 'hut_rond'}, {x: -8100, k: 'hut_koepel_groot'}, {x: -8420, k: 'gras_c'},
+           {x: -9000, k: 'gras_a', f: 1},
+           {x: -9330, k: 'hut_koepel_hoog'},
+           {x: -11300, k: 'baobab_groot'}, {x: -11530, k: 'gras_b'},
+           {x: -11850, k: 'hut_koepel_groot', f: 1},
+           {x: -12200, k: 'struik_b'}, {x: -12450, k: 'dood_breed'} ],
+  cliffs: [ {x: -12900, s: 1.4} ],
+  ends: [],
+  tips: [ { x: -6800, t: 'Test level: Village Depth. A second row of huts, a yard wall and village light. No enemies, leave via the menu' } ]
+};
+const TEST_LEVELS = [TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13, TEST_14, TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26, TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38, TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51, TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63, TEST_64, TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79, TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99, TEST_100, TEST_101, TEST_102, TEST_103, TEST_105, TEST_106];
 // de tutorial: een reeks van een, gestart met de knop The First Hunt onder Single Player (zie btnTutorial)
 const TUT_LEVELS = [TUT_1, TUT_2];
 // ---- Test levels sticks: alle proefstukken met de stokken, in een eigen reeks (zoals Baboon tests, zonder tribekeuze) ----
@@ -9731,6 +9773,9 @@ function zwartDrapeTeken(groundY, scale, cx){
 }
 // de hoogste zwevende savannelaag die deze x bedekt (of -Infinity): een fakkel kan erbovenop staan,
 // zodat een uitgang op zo'n laag (de rechtse uitgang van Honingjacht 3) de hoogtecheck haalt
+// een dunne richel (de richels van de spawnrots, RAID, dun: true) is alleen van boven een vloer: is vloer de bovenkant
+// van zo'n richel en zit h er onder, dan gaat wat er vliegt er doorheen (een bout, net als de speer in javFloor)
+function zweefDun(x, h, vloer){ for (const z of zweefList()) if (z.dun && x >= z.l && x <= z.r && Math.abs(z.h - vloer) < 1 && h < z.h - 2) return true; return false; }
 function zweefTopBij(x){ let h = -Infinity; for (const z of zweefList()) if (z.zwart !== 'plafond' && x >= z.l && x <= z.r && z.h > h) h = z.h; return h; }   // een zwart plafond is een plafond, geen vloer: sla het over, anders snapt een zegel/rune/vijand ernaar omhoog (zie zegelVloer)
 // de hoogte van de bovenverdieping op deze x: een zwevende laag, anders de savanne boven een gang,
 // anders gewoon de grond. Hiermee kan een vijand met boven: true op de bovengrond (boven een gang)
@@ -9765,7 +9810,7 @@ function terracePlats(scale){
   const out = [];
   for (const t of terraceList())
     out.push({ x: (t.l + t.r) / 2, left: t.l, right: t.r, topH: t.h, wPx: 400, hPx: 0, terrace: true,
-               opstap: !!t.opstap, stap: t.opstap ? OPSTAP.max : 0 });   // een opstapje loop je op (zie OPSTAP)
+               opstap: !!t.opstap, stap: t.opstap ? OPSTAP.max : 0, tp: !!t.tp });   // een opstapje loop je op (zie OPSTAP); tp: een tempeltrede
   // een zuil met een hoogte draagt als een kei, maar alleen waar zijn midden op de zuil staat: net als
   // op een zuil tussen twee ravijnen telt het punt van Amir, niet zijn halve breedte (zie ZUIL_HOOG)
   const hw = PLAYER_HALF_W * CHAR_H * scale;
@@ -9782,7 +9827,7 @@ function terracePlats(scale){
   for (const z of zweefList()){               // zwevende savannelaag: bovenop landen, eronderdoor lopen
     const pi = z.pas ? Math.min(hw, (z.r - z.l) / 2 - 1) : 0;
     out.push({ x: (z.l + z.r) / 2, left: z.l + pi, right: z.r - pi, topH: z.h, floatBot: z.onder, zweef: true, zwart: z.zwart, wPx: 400, hPx: 0,
-               opstap: !!z.opstap, stap: z.opstap ? OPSTAP.max : 0 });   // een zwevende trede tussen twee richels loop je op (RAID)
+               opstap: !!z.opstap, stap: z.opstap ? OPSTAP.max : 0, dun: !!z.dun });   // een zwevende trede tussen twee richels loop je op (RAID)
   }
   return out;
 }
@@ -10246,7 +10291,7 @@ function loopputTeken(groundY, scale, cx){
 // galerij) en het heiligdom achteraan erop (achterwand met nis, een leeg altaar, een laag plateautje met kom en kalebas, een
 // afdak op twee palen, twee totempalen). Allebei achter de personages getekend.
 // Botsing zoals de trap van de kelderzaal: per trede een onzichtbaar opstapje (look 'geen', opstap), de hogere over de lagere
-// heen. Amir en de lopende vijanden (bandieten) lopen de treden op, slangen en schorpioenen niet (geenOpstap, zie "opstapjes").
+// heen. Amir en alle vijanden lopen de treden op en af, ook slangen, fosforslangen en schorpioenen (tempelTrede, zie "opstapjes").
 // Het afdak is een dek van palen met een zichtbaar bovenvlak, zoals de galerij: een onzichtbare zwevende laag (tempelDak) op
 // 2,4 Amir, met een bovenvlak van 52 px zoals de galerij (zodat de voeten van de animaties kloppen); je staat erop en loopt eronderdoor. Hoe je erop komt is nog open (op verzoek: dat komt later).
 // Een wereld-x is een schermpixel, dus de breedte schaalt met nowScale() en de hoogte niet: tempelStap legt de treden opnieuw
@@ -10381,7 +10426,7 @@ function losKalebasZet(id, x, h){
 function losKalebasWeg(id){ for (let j = hppotions.length - 1; j >= 0; j--) if (hppotions[j].los === id) hppotions.splice(j, 1); }
 // iemand pakte hem: bij de anderen weg (in Co-op)
 function tempelPak(p){ if (p.tempel != null && typeof mpCoopAan === 'function' && mpCoopAan()) pvpZend({ t: 'tkalPak', i: p.tempel }); }
-// ---- The Raid: de wal, de kar, de tent en de spawnrots als losse platen (level.raid, RAID) ----
+// ---- The Raid: de wal, de kar, de tent, de spawnrots en het huis van het dorpshoofd als losse platen (level.raid, RAID) ----
 // De stukken van The Raid (Co-op Survival, savanne) als bouwstukken: raid: [{k, x, f, kei, open}], k een stuk uit
 // RAID.stuk, x het midden van zijn kader, f spiegelen. Elk stuk is een groep platen uit design/savanne/ (wal, tent,
 // spawnrots; maten in de README daar, 259 px per Amir) op een kader met zijn looplijn (grond) in px. De platen van een
@@ -10411,6 +10456,10 @@ const RAID = {
   // wegvalt als er iemand in de gang staat (vaag, 0 tot 1; een vleugje voorkant blijft)
   // per: elke mens voor de poort slaat er hooguit een keer per per s een leven af, bij (Amir) hoe dicht hij erbij moet staan
   poort: { levens: 7, rust: 0.8, per: 2.4, bij: 1.1, vaag: 0.7, vaagV: 4 },
+  // de deur van het huis van het dorpshoofd: dezelfde levens, rust en klap als de poort (RAID.poort); valt hij, dan
+  // komt na val s het eindscherm van Co-op (raidPoortRaak, mpcDodenStap)
+  // bij: staat er een levende speler binnen zoveel Amir van een bandiet, dan vecht die met hem in plaats van op de deur te slaan
+  huis: { val: 2.6, bij: 1 },
   kei: { duur: 1.7, rol: 270, r: 207, ronde: 4 },  // en in Co-op rolt hij weg aan het begin van ronde ronde
   // de openingen van de spawnrots (px van spawnrots.png): het midden van links, rechts en boven, en de looplijn van het plateau
   bovenMens: 2,                                      // Co-op: hooguit zoveel vijanden die geen kruisboog zijn tegelijk op het plateau (raidSpawnPlek)
@@ -10430,10 +10479,14 @@ const RAID = {
                     // aan de dorpskant de put en de springdoek tegen de achtermuur: van de put op de doek, van de doek op de
                     // kap van de achtermuur, over de bovenste trede op de wal (de trap is alleen nog decor). De put is de
                     // loopput van de savanne (LOOPPUT.savanne, zelfde maat), maar hier zonder het tegenhouden: je loopt
-                    // erdoor en springt erop, en een vijand loopt ervoor langs. De doek is de strakke luifel van Ishmul
-                    // in linnen (tools/raid_doek.py), de paal tegen de muur
-                    { src: 'put_bruin.png', w: 595, h: 540, dx: -1159, dy: 200 },     // iets bruiner (tools/raid_doek.py)
-                    { src: 'doek.png', w: 300, h: 90, dx: -671, dy: 340 } ],
+                    // erdoor en springt erop, en een vijand loopt ervoor langs. De doek is niet langer een plaat maar de
+                    // strakke luifel van Ishmul zelf (luifel, hieronder)
+                    { src: 'put_bruin.png', w: 595, h: 540, dx: -1159, dy: 186 } ],     // iets bruiner (tools/raid_doek.py); 14 px hoger dan de looplijn, zodat de voet achter de voeten staat (zoals de hutten en de rots)
+           // de springdoek: de strakke luifel van Ishmul (stijl 'strak', de trampoline met ritme), los aan de linker achtermuur
+           // in plaats van aan een gevel (wandX, raidLeg zet hem in level.luifelsLos), in linnen (kleur 'linnen', dezelfde
+           // omkleuring als tools/raid_doek.py). wand: de muur (px van het kader), h: de stallijn aan het open eind (px van boven),
+           // maat: 2/3 van de oude doek (op verzoek, 3-12-2026)
+           luifel: { wand: -372, h: 400.5, maat: 0.44, kleur: 'linnen', ritme: true },
            // de plaat van de poort per stand, van heel tot kapot (raidPoortStand); de poort zelf: zijn rechterrand (x),
            // het midden van de planken (mid) en de hoogte van zijn balk (balk), in px van het kader
            standen: [ 'wal_heel.png', 'wal_schade1.png', 'wal_schade2.png', 'wal_schade3.png', 'wal_kapot.png' ],
@@ -10450,12 +10503,7 @@ const RAID = {
            // dunne platen waar een vijand voorlangs loopt
            plat: [ { l: 1076, r: 1258, y: 539 },                                            // de karbodem (0,71 Amir)
                    { l: 884, r: 1076, y: 370 },                                             // bovenop de kisten (1,36 Amir)
-                   { l: -1115, r: -610, y: 554 },                                           // het deksel van de put (0,64 Amir)
-                   // de doek, in stukken langs zijn stallijn (luifelStrak.stal): lopend stap je op naar het volgende stuk,
-                   // en wie erop staat en springt veert hoger (veer, raidVeerK)
-                   { l: -629, r: -595, y: 401, stap: 8, veer: 1.3 }, { l: -595, r: -556, y: 400, stap: 8, veer: 1.3 },
-                   { l: -556, r: -517, y: 397, stap: 8, veer: 1.3 }, { l: -517, r: -478, y: 391, stap: 10, veer: 1.3 },
-                   { l: -478, r: -439, y: 384, stap: 10, veer: 1.3 }, { l: -439, r: -405, y: 375, stap: 12, veer: 1.3 },
+                   { l: -1115, r: -610, y: 540 },                                           // het deksel van de put (0,69 Amir), 14 px mee omhoog met de put
                    { l: -390, r: 85, y: 250 },                                              // de kap van de linker achtermuur (1,83 Amir)
                    { l: 85, r: 255, y: 232 } ] },                                            // de bovenste trede van de trap (1,9 Amir)
     // de bandietentent: dicht, of met open: true de flappen opzij
@@ -10478,13 +10526,30 @@ const RAID = {
                       { l: 950, r: 1385, y: 450 } ],                                        // de rechter richel (1,22 Amir)
             plat: [ { l: 1310, r: 1650, y: 610 },                                           // de trede rechts (0,65 Amir)
                     { l: -640, r: -300, y: 609 },                                           // links laag (12 px ingezakt)
-                    { l: -421, r: 123, y: 507.6 } ] }                                       // links hoog (1,0 Amir)
+                    { l: -421, r: 123, y: 507.6 } ] },                                      // links hoog (1,0 Amir)
+    // het huis van het dorpshoofd (design/savanne/hoofdhuis/, 1580 x 1346, grondlijn 1345): de dorpelingen zitten erin, en
+    // als de poort van de wal kapot is slaan de bandieten op zijn deur (raidDoelStuk). De deur zit om de rechterhoek, zoals
+    // de poort van de wal: poort zegt waar (de rechterrand x, het midden van de deur mid, de balk boven de boog), standen
+    // zijn de deurstukken die over het hele huis vallen (op 1280, 760; pixel voor pixel de volle plaat van die stand), zodat
+    // het spel een grote plaat laadt en vijf kleine. Je loopt ervoor langs (achter de voeten, 12 px boven de grondlijn net
+    // als de tent), het is geen loopvlak: de botsing is een terras tot boven het dak, waar je niet op komt en dat een
+    // vijand tegenhoudt, met zijn rechterrand op de deur
+    huis: { dir: 'design/savanne/hoofdhuis/', w: 1580, grond: 1357,
+            lagen: [ { src: 'hoofdhuis_heel.png', w: 1580, h: 1346, dx: 0, dy: 0 },
+                     { src: 'deurstuk_heel.png', w: 300, h: 586, dx: 1280, dy: 760, als: 'poort' } ],
+            standen: [ 'deurstuk_heel.png', 'deurstuk_schade1.png', 'deurstuk_schade2.png', 'deurstuk_schade3.png', 'deurstuk_kapot.png' ],
+            poort: { x: 1566, mid: 1428, balk: 740 },
+            terras: [ { l: 40, r: 1566, y: 0 } ] }
   }
 };
 let raidImgs = {}, raidSc = 0;
 function raidLaad(lv){
   for (const q of (lv && lv.raid) || []){
     const S = RAID.stuk[q.k]; if (!S) continue;
+    if (S.luifel){                                     // de springdoek: de plaat van de strakke luifel uit de stad
+      stadLaad();
+      if (!stadImgs.luifelStrak) stadImgs.luifelStrak = zetBron(new Image(), STAD_DIR + STAD.plein.luifelStrak.src, () => console.warn('ontbreekt: stad ' + STAD.plein.luifelStrak.src));
+    }
     for (const L of S.lagen){
       const pad = S.dir + L.src;
       if (!raidImgs[pad]) raidImgs[pad] = zetBron(new Image(), pad, () => console.warn('ontbreekt: raid ' + pad));
@@ -10509,8 +10574,14 @@ function raidLeg(){
   level.terraces = (level.terraces || []).filter(t => !t.rd);
   level.zwevers = (level.zwevers || []).filter(z => !z.rd);
   const ky = RAID_KY();
+  level.luifelsLos = [];
   for (const q of Q){
     const S = RAID.stuk[q.k]; if (!S) continue;
+    if (S.luifel){                                   // de springdoek: een strakke luifel aan de muur, steeds hetzelfde object (zijn kuil en veer)
+      const L = S.luifel, p = q._luifel || (q._luifel = { stijl: 'strak', maat: L.maat, kleur: L.kleur, ritme: !!L.ritme, rd: true });
+      p.wand = q.f ? 'r' : 'l'; p.wandX = raidWx(q, S, L.wand, raidSc); p.h = (S.grond - L.h) * ky;
+      level.luifelsLos.push(p);
+    }
     for (const t of S.terras || []){
       const lr = raidLR(q, S, t.l, t.r, raidSc), h = Math.round((S.grond - t.y) * ky);
       // de poort kapot: de wal wordt een zwevende laag boven de gang, je loopt eronder door en er nog steeds op
@@ -10526,11 +10597,12 @@ function raidLeg(){
     }
     for (const r of S.richel || []){
       const h = Math.round((S.grond - r.y) * ky);
-      level.zwevers.push({ ...raidLR(q, S, r.l, r.r, raidSc), h, onder: h - Math.round(RAID.richelDiep * ky), look: 'geen', rd: true, opstap: !!r.opstap });
+      level.zwevers.push({ ...raidLR(q, S, r.l, r.r, raidSc), h, onder: h - Math.round(RAID.richelDiep * ky), look: 'geen', rd: true, opstap: !!r.opstap, dun: true });   // dun: alleen van boven een vloer (zie zweefDun)
     }
   }
 }
-function raidPlats(scale){
+// chaser: ook een plaat op de springdoek voor de chaser (Amir staat op de luifel zelf, via stadPlats)
+function raidPlats(scale, chaser){
   const uit = [], Q = level && level.raid;
   if (!Q || !Q.length) return uit;
   const ky = RAID_KY();
@@ -10539,7 +10611,12 @@ function raidPlats(scale){
     for (const p of S.plat){
       const { l, r } = raidLR(q, S, p.l, p.r, raidSc || scale);
       uit.push({ x: (l + r) / 2, left: l, right: r, base: 0, topH: (S.grond - p.y) * ky, wPx: 0, hPx: 0, thin: true,   // thin: je loopt ervoor langs
-                 ...(p.stap ? { stap: p.stap * ky } : {}), ...(p.veer ? { veer: p.veer, raidDoek: true } : {}) });
+                 ...(p.stap ? { stap: p.stap * ky } : {}) });
+    }
+    if (chaser && q._luifel && q._luifel.wandX != null){   // de doek, plat op de hoogte van het midden van zijn stallijn
+      const p = q._luifel, lm = stadLuifelMaat(p, raidSc || scale), St = lm.L.stal, a = lm.bx(St[0][0]), b = lm.bx(St[St.length - 1][0]);
+      const h = terrainH(lm.wand) + lm.bh(stadStalY(lm.L, (St[0][0] + St[St.length - 1][0]) / 2));
+      uit.push({ x: (a + b) / 2, left: Math.min(a, b), right: Math.max(a, b), base: 0, topH: h, wPx: 0, hPx: 0, thin: true, veer: true });
     }
   }
   return uit;
@@ -10549,19 +10626,10 @@ function raidPlats(scale){
 let vloerDun = false, raidDunLijst = null, raidDunSc = -1, raidDunLv = null;
 function raidVloerBij(x, h){
   if (!level || !level.raid || !level.raid.length) return -Infinity;
-  if (!raidDunLijst || raidDunSc !== raidSc || raidDunLv !== level){ raidDunLijst = raidPlats(raidSc || nowScale()); raidDunSc = raidSc; raidDunLv = level; }
+  if (!raidDunLijst || raidDunSc !== raidSc || raidDunLv !== level){ raidDunLijst = raidPlats(raidSc || nowScale(), true); raidDunSc = raidSc; raidDunLv = level; }
   let v = -Infinity;
   for (const p of raidDunLijst) if (x > p.left && x < p.right && h >= p.topH - STAD.vijandMarge && p.topH > v) v = p.topH;
   return v;
-}
-// de springdoek van de wal: wie erop staat en afzet springt veer keer zo hard (met de plof van de strakke luifel van Ishmul)
-function raidVeerK(){
-  if (!onGround || !level || !level.raid || !level.raid.length) return 1;
-  const hw = PLAYER_STEUN_W * CHAR_H * nowScale();
-  const d = raidPlats(nowScale()).find(q => q.veer && world + hw > q.left && world - hw < q.right && Math.abs(q.topH - ph) < 3);
-  if (!d) return 1;
-  stadLuifelPlof(0.45, 0);
-  return d.veer;
 }
 function raidReset(){
   for (const q of (level && level.raid) || []){       // de stand van een stuk: weer zoals in de leveldefinitie
@@ -10580,9 +10648,10 @@ function raidStap(){
 function raidTeken(groundY, scale, cx, laag){
   const Q = level && level.raid;
   if (!Q || !Q.length) return;
-  const k = CHAR_H * scale / RAID.px;
+  const k0 = CHAR_H * scale / RAID.px;
   for (const q of Q){
     const S = RAID.stuk[q.k]; if (!S) continue;
+    const k = k0 * (q.schaal || 1);                    // schaal: alleen het beeld kleiner of groter (de tent als decor, zonder loopvlak)
     const lagen = S.lagen.filter(L => (L.voor ? 'voor' : (S.achter || L.achter) ? 'achter' : 'midden') === laag);   // achter: voor de grond, voor: na de personages
     const poortVoor = laag === 'voor' && S.poort;      // de wal: na de personages de voorkant over de gang en de balk van de poort
     if (!lagen.length && !poortVoor) continue;
@@ -10596,7 +10665,9 @@ function raidTeken(groundY, scale, cx, laag){
       const o = q._o || 0;                             // de tent: 0 dicht, 1 open, ertussen vloeit hij over
       if (L.als === 'dicht' && o >= 1) continue;
       if (L.als === 'open' && o <= 0) continue;
+      if (L.als === 'poort' && !S.gang && raidPoortStand(q) === 0) continue;   // het huis: het deurstuk van heel zit al in de plaat
       let im = raidImgs[S.dir + (L.als === 'poort' && S.standen ? S.standen[raidPoortStand(q)] : L.src)]; if (!imgReady(im)) continue;
+      if (q.kleur) im = raidKleur(im, q.kleur);
       if (L.voet) im = raidVoet(im, L.voet, L.h);
       const s = L.s || 1, w = L.w * s * k, h = L.h * s * k, x0 = sx + L.dx * k, y0 = top + L.dy * k;
       if (L.als === 'open') ctx.globalAlpha = o;
@@ -10609,6 +10680,36 @@ function raidTeken(groundY, scale, cx, laag){
     if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidStaken(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
     ctx.restore();
   }
+  if (laag === 'midden') for (const p of level.luifelsLos || [])   // de springdoek: de strakke luifel, achter de personages
+    stadLuifelTeken(p, groundY, scale, cx, (x, w) => x + w > -W && x < W / viewZoom() + W);
+}
+// een stuk in een andere kleur (kleur: {draai, verzadig, licht}): alleen het blauwe doek draait mee in kleur (draai in graden,
+// zoals hue-rotate), het hout, de vlag, de lappen en het zand blijven zoals ze zijn. Een keer gebakken per plaat en kleur.
+const raidKleurCache = new WeakMap();
+function raidKleur(im, K){
+  let m = raidKleurCache.get(im); if (!m) raidKleurCache.set(im, m = {});
+  const key = K.draai + ',' + K.verzadig + ',' + K.licht;
+  if (m[key]) return m[key];
+  const c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  try {
+    const d = g.getImageData(0, 0, c.width, c.height), p = d.data, a = (K.draai || 0) * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+    const S = K.verzadig == null ? 1 : K.verzadig, Li = K.licht == null ? 1 : K.licht;
+    const M = [0.213 + co * 0.787 - si * 0.213, 0.715 - co * 0.715 - si * 0.715, 0.072 - co * 0.072 + si * 0.928,
+               0.213 - co * 0.213 + si * 0.143, 0.715 + co * 0.285 + si * 0.140, 0.072 - co * 0.072 - si * 0.283,
+               0.213 - co * 0.213 - si * 0.787, 0.715 - co * 0.715 + si * 0.715, 0.072 + co * 0.928 + si * 0.072];
+    for (let i = 0; i < p.length; i += 4){
+      if (!p[i + 3]) continue;
+      const r = p[i], gr = p[i + 1], b = p[i + 2], w = Math.min(1, (b - Math.max(r, gr)) / 24);   // hoe blauw: alleen het doek
+      if (w <= 0) continue;
+      let nr = M[0] * r + M[1] * gr + M[2] * b, ng = M[3] * r + M[4] * gr + M[5] * b, nb = M[6] * r + M[7] * gr + M[8] * b;
+      const y = 0.2126 * nr + 0.7152 * ng + 0.0722 * nb;
+      nr = (y + (nr - y) * S) * Li; ng = (y + (ng - y) * S) * Li; nb = (y + (nb - y) * S) * Li;
+      p[i] = r + (nr - r) * w; p[i + 1] = gr + (ng - gr) * w; p[i + 2] = b + (nb - b) * w;
+    }
+    g.putImageData(d, 0, 0);
+  } catch (e){ return im; }                          // een plaat die niet te lezen is (file://): gewoon in zijn eigen kleur
+  return m[key] = c;
 }
 // de plaat van de poort bij zijn levens: heel, dan drie standen schade, en kapot
 // De platen van The Raid zijn groot (259 px per Amir) en staan veel kleiner in beeld. Elk beeld opnieuw verkleinen kostte
@@ -10728,6 +10829,15 @@ function raidAchter(groundY){
 // ---- The Raid in beweging: de poort, de kei, de tentflap, en waar de vijanden vandaan komen ----
 function raidStukken(k){ return ((level && level.raid) || []).filter(q => q.k === k); }
 function raidWal(){ const q = raidStukken('wal')[0] || null; if (q && q.hp === undefined) q.hp = RAID.poort.levens; return q; }
+function raidHuis(){ const q = raidStukken('huis')[0] || null; if (q && q.hp === undefined) q.hp = RAID.poort.levens; return q; }
+// waar de bandieten nu op slaan: de poort van de wal zolang hij staat, daarna de deur van het huis van het dorpshoofd
+// (null: allebei kapot, of geen van beide). Het doel 'P' van Co-op is dit stuk, wat het ook is
+function raidDoelStuk(){
+  const w = raidWal(); if (w && w.hp > 0) return w;
+  const h = raidHuis(); return h && h.hp > 0 ? h : null;
+}
+// de x van de poort of de deur van stuk q (zijn rechterrand, gespiegeld de linker)
+function raidPoortX(q){ const S = RAID.stuk[q.k]; return raidWx(q, S, S.poort.x, nowScale()); }
 // iedereen die in de gang kan staan: ik, mijn teamgenoten en de vijanden
 function raidInGang(q, S){
   const { l, r } = raidLR(q, S, S.gang.l, S.gang.r, raidSc || nowScale()), plaf = (S.grond - S.gang.plafond) * RAID_KY();
@@ -10777,22 +10887,29 @@ function raidKeiRol(gast, meteen){
   if (!gast && typeof mpCoopAan === 'function' && mpCoopAan() && pvp.host){ pvpZend({ t: 'rkei' }); mpcBanner('The boulder rolls away!', 2); }
 }
 // een klap op de poort (de host, of de sandbox met zelf): een leven eraf, hooguit een per RAID.poort.rust s
-function raidPoortRaak(zelf){
-  const q = raidWal(); if (!q || !(q.hp > 0)) return false;
+// Zonder q het stuk waar de bandieten nu op slaan (raidDoelStuk): de poort, of als die kapot is de deur van het huis.
+// Valt de deur, dan heeft het team verloren: na RAID.huis.val s het eindscherm (C.huisOm, in mpcDodenStap)
+function raidPoortRaak(zelf, q){
+  q = q || raidDoelStuk(); if (q && q.hp == null) q.hp = RAID.poort.levens;
+  if (!q || !(q.hp > 0)) return false;
   const nu = performance.now() / 1000;
   if (!zelf && nu < (q.inv || 0)) return false;
   q.inv = nu + RAID.poort.rust;
-  raidPoortZet(q.hp - 1);
+  raidPoortZet(q.hp - 1, q);
   if (typeof mpCoopAan === 'function' && mpCoopAan() && pvp.host){
-    pvpZend({ t: 'rpoort', n: q.hp });
-    if (q.hp === 0) mpcBanner('The gate is broken!', 2.2);
+    pvpZend({ t: 'rpoort', n: q.hp, k: q.k === 'huis' ? 'huis' : undefined });
+    if (q.k === 'huis'){
+      if (q.hp === 0){ mpcBanner("The chief's house has fallen!", 3); const C = pvp.coop; if (C && C.huisOm == null) C.huisOm = C.t + RAID.huis.val; }
+      else if (q.hp === RAID.poort.levens - 1) mpcBanner("They are at the chief's door!", 2.2);   // de eerste klap: het alarm
+    }
+    else if (q.hp === 0) mpcBanner(raidHuis() ? "The gate is broken! Defend the chief's house" : 'The gate is broken!', 2.6);
   }
   return true;
 }
-// de poort naar n levens, met het geluid en het stof van een klap (of van het breken)
-function raidPoortZet(n){
-  const q = raidWal(); if (!q) return;
-  const S = RAID.stuk.wal, oud = q.hp == null ? RAID.poort.levens : q.hp;
+// de poort (of met q de deur van het huis) naar n levens, met het geluid en het stof van een klap (of van het breken)
+function raidPoortZet(n, q){
+  q = q || raidWal(); if (!q) return;
+  const S = RAID.stuk[q.k], oud = q.hp == null ? RAID.poort.levens : q.hp;
   n = Math.max(0, Math.min(RAID.poort.levens, n));
   q.hp = n;
   const x = raidWx(q, S, S.poort.x, nowScale()), naar = q.f ? -1 : 1;
@@ -10804,14 +10921,15 @@ function raidPoortZet(n){
 }
 // de stand van de poort en de kei over de lijn (in 'cs'), voor wie een bericht miste
 function raidNetUit(){
-  const q = raidWal(), r = raidStukken('rots')[0];
-  if (!q && !r) return undefined;
-  return [q ? q.hp : -1, r && (r.kei === 'gerold' || r.keiT != null) ? 1 : 0];
+  const q = raidWal(), r = raidStukken('rots')[0], h = raidHuis();
+  if (!q && !r && !h) return undefined;
+  return [q ? q.hp : -1, r && (r.kei === 'gerold' || r.keiT != null) ? 1 : 0, h ? h.hp : -1];
 }
 function raidNetIn(a){
   if (!Array.isArray(a)) return;
-  const q = raidWal();
+  const q = raidWal(), h = raidHuis();
   if (q && a[0] >= 0 && a[0] !== q.hp) raidPoortZet(a[0]);
+  if (h && a[2] >= 0 && a[2] !== h.hp) raidPoortZet(a[2], h);
   if (a[1]) raidKeiRol(true, true);
 }
 // Co-op, bij de host, aan het begin van elke ronde: in ronde RAID.kei.ronde rolt de kei weg, en de lege kooien zijn weer vol
@@ -10831,7 +10949,7 @@ function raidKooienVol(){
 // open (raidKooiOpen) en de vijand komt pas als hij buiten is (dkLos): dan geeft dit {kooi}
 function raidSpawnPlek(sp, lev){
   const sc = nowScale(), dier = MPC_DIER.has(sp.k), pl = [], ky = RAID_KY();
-  if (!dier) raidStukken('tent').forEach((q, i) => pl.push({ id: 't' + i, x: raidWx(q, RAID.stuk.tent, 576, sc), base: null, na: () => raidTentOpen(i) }));
+  if (!dier) raidStukken('tent').forEach((q, i) => q.spawn !== false && pl.push({ id: 't' + i, x: raidWx(q, RAID.stuk.tent, 576, sc), base: null, na: () => raidTentOpen(i) }));
   const r = raidStukken('rots')[0];
   if (r){
     const S = RAID.stuk.rots, O = RAID.openingen;
@@ -10887,13 +11005,30 @@ function raidKooiLos(sp, x){
 const RAID_POORT_SOORTEN = new Set(['bandiet', 'chaser', 'schildman', 'zweepman', 'reinier']);
 function raidPoortDoel(o){
   if (!o || !RAID_POORT_SOORTEN.has(o.mpSoort)) return null;
-  const q = raidWal(); if (!q || !(q.hp > 0)) return null;
+  const q = raidWal(); if (!q || !(q.hp > 0)) return raidDeurDoel(o);
   const px = raidWx(q, RAID.stuk.wal, RAID.stuk.wal.poort.x, nowScale()), buiten = x => q.f ? x < px : x > px;
   if (!buiten(o.x) || (o.base || 0) > CHAR_H * 0.5) return null;
   if (!dead && buiten(world)) return null;
   for (const p of pvp.spelers) if (p !== 0 && mpcGastDoel(p) && buiten(pvpAnderNu(p).x)) return null;
   if (o.mpSoort === 'chaser' && raidIemandHoog()) return null;   // de chaser: staat er iemand op de wal of hoger, dan springt hij erheen (BAN_OP)
   return 'P';
+}
+// De poort is kapot: slaat deze mens op de deur van het huis van het dorpshoofd? Ja als hij op de grond staat en de deur
+// dichter bij hem is dan elke levende speler (met de marge van MPC.wissel, zodat hij niet heen en weer wisselt): wie
+// tussen hem en de deur staat vecht hij eerst, wie langs het team glipt gaat naar de deur, en wie vlak bij een speler staat
+// (RAID.huis.bij) vecht ook met hem, zodat je de deur verdedigt door ervoor te gaan staan. De chaser springt liever naar
+// wie hoog staat, zoals bij de poort
+function raidDeurDoel(o){
+  const h = raidHuis(); if (!h || !(h.hp > 0)) return null;
+  if ((o.base || 0) > CHAR_H * 0.5) return null;
+  if (o.mpSoort === 'chaser' && raidIemandHoog()) return null;
+  const st = raidPoortStandIn(), dd = Math.abs(o.x - st[0]), oh = o.base || 0;
+  let dm = Infinity;
+  const kijk = (x, hh) => { const d = Math.abs(o.x - x) + Math.abs(oh - (hh || 0)) * 1.5; if (d < dm) dm = d; };
+  if (!dead) kijk(world, ph);
+  for (const p of pvp.spelers) if (p !== 0 && mpcGastDoel(p)){ const g = pvpAnderNu(p); kijk(g.x, g.h); }
+  if (dm < RAID.huis.bij * CHAR_H * nowScale()) return null;
+  return dd < dm + (o.mpDoel === 'P' ? MPC.wissel : 0) ? 'P' : null;
 }
 // staat er een levende speler hoger dan een halve Amir (op de wal, de kap van de achtermuur, het plateau van de rots)?
 function raidIemandHoog(){
@@ -10905,18 +11040,18 @@ function raidIemandHoog(){
 // Co-op, bij de host, elk beeld: wie de poort als doel heeft en ervoor staat, slaat erop. De slag van een bandiet raakt pas
 // in het tekenblok (tegen Amir), dus hier telt het staan voor de poort, met per mens een eigen ritme (RAID.poort.per)
 function raidPoortStap(){
-  const q = raidWal(); if (!q || !(q.hp > 0)) return;
-  const px = raidWx(q, RAID.stuk.wal, RAID.stuk.wal.poort.x, nowScale()), A = CHAR_H * nowScale(), nu = performance.now() / 1000;
+  const q = raidDoelStuk(); if (!q) return;
+  const px = raidPoortX(q), A = CHAR_H * nowScale(), nu = performance.now() / 1000;
   for (const L of [bandieten, schildmannen, zweepmannen, reinieren]) for (const o of L){
     if (o.mpDoel !== 'P' || !mpcLeeft(o) || Math.abs(o.x - px) > RAID.poort.bij * A) continue;
     if (nu < (o.mpPoortT || 0)) continue;
     if (o.mpPoortT == null){ o.mpPoortT = nu + RAID.poort.per * (0.4 + Math.random() * 0.4); continue; }   // de eerste klap na een korte aanloop
-    if (raidPoortRaak()) o.mpPoortT = nu + RAID.poort.per;
+    if (raidPoortRaak(false, q)) o.mpPoortT = nu + RAID.poort.per;
   }
 }
-// de stand van de poort als doel: net voor de planken, op de grond
+// de stand van het doel (de poort, of als die kapot is de deur van het huis): net voor de planken, op de grond
 function raidPoortStandIn(){
-  const q = raidWal(), px = q ? raidWx(q, RAID.stuk.wal, RAID.stuk.wal.poort.x, nowScale()) : world;
+  const q = raidDoelStuk(), px = q ? raidPoortX(q) : world;
   return [px + (q && q.f ? -1 : 1) * 20, 0, false, 0, 3, q && q.f ? 1 : -1, 0, 1, null, 0];
 }
 // ---- rotsen met richels: een kopje, een tafelrots of een gespleten rots met richels erop (level.kopjes, KOPJE) ----
@@ -11072,7 +11207,6 @@ function drawClimb(groundY, scale, cx, onder){
   if (!onder) kruipstamTeken(groundY, scale, cx);   // de kruipstam: een omgevallen stam op twee keien (KRUIPSTAM)
   if (!onder) kopjesTeken(groundY, scale, cx);    // rotsen met richels (KOPJE)
   if (!onder) tempelTeken(groundY, scale, cx);     // de tempel: het plateau en het heiligdom (TEMPEL)
-  if (!onder) kivTempelTeken(groundY, scale, cx);  // Kivuli bij de tempel (The Raid), achter de personages
   if (!onder) raidTeken(groundY, scale, cx, 'midden');   // The Raid: de wal met de kar, de tent en de spawnrots (RAID)
   if (!onder) loopputTeken(groundY, scale, cx);    // de loopput: een lage put om op te staan (LOOPPUT)
   // zwevende savannelagen: hetzelfde dikke blok, maar afgesneden op de onderkant met lucht eronder
@@ -12536,6 +12670,7 @@ function zweefKop(halfW){
   let cap = Infinity;
   for (const z of zweefList()){
     if (world + halfW <= z.l || world - halfW >= z.r) continue;
+    if (z.dun) continue;                    // een dunne richel (RAID): van onderen spring je erdoorheen
     if (ph >= z.onder - 2) continue;        // alleen een laag die echt boven hem hangt is een kop-stop (zoals in zweefDakBoven); de laag waar hij op staat of een diepere laag in een Maker-gang ligt op/onder zijn voeten en mag de sprong niet pinnen
     const tand = z.zwart === 'plafond' ? ZWART_TAND_KOP : 0;
     const t = z.onder - tand - amirOnderRuimte();
@@ -12550,6 +12685,7 @@ function zweefDakBoven(halfW){
   let dak = Infinity;
   for (const z of zweefList()){
     if (world + halfW <= z.l || world - halfW >= z.r) continue;
+    if (z.dun) continue;                                       // een dunne richel (RAID) houdt je niet gebukt
     if (z.onder < dak && ph < z.onder - 2) dak = z.onder;      // alleen een laag waar hij echt onder zit
   }
   return dak;
@@ -22981,6 +23117,11 @@ const PROPS = {
   hut_rond:         { src: 'design/savanne/hutten/hut_rond.png',         h: 2.6, sink: 0.02, placeOnly: true, lui: true, r: 1.15, naam: 'Hut rond' },
   hut_koepel_groot: { src: 'design/savanne/hutten/hut_koepel_groot.png', h: 2.9, sink: 0.02, placeOnly: true, lui: true, r: 1.26, naam: 'Hut koepel groot' },
   hut_koepel_hoog:  { src: 'design/savanne/hutten/hut_koepel_hoog.png',  h: 4.0, sink: 0.02, placeOnly: true, lui: true, r: 0.92, naam: 'Hut koepel hoog' },
+  // de achterkant van het dorp (DORP): dezelfde hutten zonder deur of gat, voor de tweede rij in de tussenlaag, en een stuk
+  // erfmuur (de achtermuur van The Raid met zijn kap, afgebrokkelde einden); uit tools/hut_achter.py
+  hut_rond_achter:   { src: 'design/savanne/hutten/hut_rond_achter.png',   h: 2.6, sink: 0.02, placeOnly: true, lui: true, r: 1.15, naam: 'Hut rond (achter)' },
+  hut_koepel_achter: { src: 'design/savanne/hutten/hut_koepel_achter.png', h: 2.9, sink: 0.02, placeOnly: true, lui: true, r: 1.26, naam: 'Koepel (achter)' },
+  erf_muur:          { src: 'design/savanne/wal/erfmuur.png',              h: 1.6, sink: 0.02, placeOnly: true, lui: true, r: 6.06, naam: 'Erfmuur' },
   // de savannerotsen van de richels (KOPJE) als losse props, op hun maat in KOPJE (wereld per px), vooral voor de tussenlaag (TUSSEN)
   sav_kopje:      { src: 'design/savanne/rotsen/kopje.png',      h: 2.51, sink: 0.005, placeOnly: true, lui: true, r: 1.29, naam: 'Kopje' },
   sav_spleetrots: { src: 'design/savanne/rotsen/spleetrots.png', h: 2.98, sink: 0.005, placeOnly: true, lui: true, r: 1.23, naam: 'Spleetrots' },
@@ -26946,8 +27087,23 @@ const ONTW = {
 };
 let stokKwijt = false;
 const ontwVlucht = [], losseStokken = [];
-let losStokImg = null;
-function ontwLaad(){ if (!losStokImg){ losStokImg = new Image(); losStokImg.src = 'design/stokken/los.png'; } }
+// de losse stok per soort (tools/stok_los.py): '' de gewone en Hardwood (los.png), anders los_<soort>.png. De stokken die
+// wegvliegen zijn de stokken die je op dat moment had (ontwStokSoorten), niet altijd de gewone
+const losStokImgs = {};
+function ontwStokImg(los){
+  const n = los || '';
+  if (!losStokImgs[n]){ losStokImgs[n] = new Image(); losStokImgs[n].src = 'design/stokken/' + (n ? 'los_' + n : 'los') + '.png'; }
+  return losStokImgs[n];
+}
+function ontwLaad(){ ontwStokImg(''); }
+// welke twee stokken je nu in je handen hebt, als naam voor ontwStokImg: de skin uit de winkel (Lion Claw, Gold King,
+// Ardhi's Grip) twee keer, of Kovu en de stok ernaast (kovu1 is Kovu met de gewone stok)
+function ontwStokSoorten(){
+  const s = stokSkinNu();
+  if (!s) return ['', ''];
+  if (s.startsWith('kovu')) return ['kovu', s === 'kovu1' ? '' : s.slice(5)];
+  return [s, s];
+}
 function ontwReset(){ stokKwijt = false; ontwVlucht.length = 0; losseStokken.length = 0; }
 function wapenKwijt(fromLeft){
   if (!ONTW.aan || dead || !running) return;
@@ -26957,8 +27113,9 @@ function wapenKwijt(fromLeft){
   if (STOK_AAN && stokBank){
     if (stokKwijt) return;
     stokKwijt = true; stokBuf = false; atkStok = null; atkFrame = -1; atkAcc = 0; stokBlok.f = -1; stokBlok.vast = false; stokBlok.venster = 0;
-    vlieg('stok', 1.1, 0.9, 0.4); vlieg('stok', 0.75, 1.15, -0.6);
-    ontwLaad();
+    const [los1, los2] = ontwStokSoorten();
+    vlieg('stok', 1.1, 0.9, 0.4, { los: los1 }); vlieg('stok', 0.75, 1.15, -0.6, { los: los2 });
+    ontwStokImg(los1); ontwStokImg(los2);
   } else if (spearFound && !mesInHand()){
     const blauw = speerBlauw;
     spear = false; spearFound = false; spearX = null; spearH = null; thr = null; atkFrame = -1; atkAcc = 0; swFrame = -1;
@@ -26988,7 +27145,7 @@ function ontwStap(dt){
       ontwVlucht.splice(i, 1);
       puffWorld(v.x, 3, 0, 0.8, vloer);
       if (v.soort === 'speer') eigenSpeerLos(v.x, v.dir, v.blauw, vloer);
-      else losseStokken.push({ x: v.x, h: vloer, f: v.dir, rot: (v.vr > 0 ? 1 : -1) * 0.08 });
+      else losseStokken.push({ x: v.x, h: vloer, f: v.dir, rot: (v.vr > 0 ? 1 : -1) * 0.08, los: v.los || '' });
     }
   }
   // de stokken zijn weg (een reset van iets anders): dan heb je ze weer
@@ -27007,10 +27164,12 @@ function stokOpraap(){
   flashHint('Sticks back in hand');
   return true;
 }
-// een stok (vliegend of liggend): x is het midden, rot de draaiing
-function ontwStokTeken(sx, gy, scale, rot, f, a){
-  if (!losStokImg || !imgReady(losStokImg)) return;
-  const L = CHAR_H * scale * ONTW.len, Hh = L * losStokImg.naturalHeight / losStokImg.naturalWidth;
+// een stok (vliegend of liggend): x is het midden, rot de draaiing, los de soort (ontwStokImg); de gewone stok is
+// 360 px breed en ONTW.len lang, een andere even groot naar verhouding (een kop maakt hem langer)
+function ontwStokTeken(sx, gy, scale, rot, f, a, los){
+  const losStokImg = ontwStokImg(los);
+  if (!imgReady(losStokImg)) return;
+  const L = CHAR_H * scale * ONTW.len * losStokImg.naturalWidth / 360, Hh = L * losStokImg.naturalHeight / losStokImg.naturalWidth;
   ctx.save(); ctx.globalAlpha = a == null ? 1 : a;
   ctx.translate(sx, gy); ctx.rotate(rot); ctx.scale(f < 0 ? -1 : 1, 1);
   ctx.drawImage(losStokImg, -L / 2, -Hh * 0.32, L, Hh);   // de stok ligt op zijn as (de wikkel hangt eronder)
@@ -27019,7 +27178,7 @@ function ontwStokTeken(sx, gy, scale, rot, f, a){
 function ontwTeken(groundY, scale, cx){
   for (const v of ontwVlucht){
     const sx = cx + (v.x - world), gy = groundY - v.h * scale;
-    if (v.soort === 'stok') ontwStokTeken(sx, gy, scale, v.rot, v.dir);
+    if (v.soort === 'stok') ontwStokTeken(sx, gy, scale, v.rot, v.dir, 1, v.los);
     else if (imgReady(javImg)){
       const len = javLen(scale), kk = len / JAV.w;
       ctx.save(); ctx.translate(sx, gy); ctx.rotate(v.rot); ctx.translate(len / 2, 0); javTeken(v.blauw, kk, 'plat'); ctx.restore();
@@ -27028,7 +27187,7 @@ function ontwTeken(groundY, scale, cx){
   const bij = stokOpraapBij();
   for (const k of losseStokken){
     const sx = cx + (k.x - world), gy = groundY - k.h * scale - CHAR_H * scale * 0.025;
-    ontwStokTeken(sx, gy, scale, k.rot, k.f);
+    ontwStokTeken(sx, gy, scale, k.rot, k.f, 1, k.los);
   }
   if (bij){                                          // de E, zoals bij een speer op de grond
     const k = losseStokken[0], sx = cx + (k.x - world), gy = groundY - k.h * scale - CHAR_H * scale * 0.35;
@@ -27040,7 +27199,7 @@ function ontwTeken(groundY, scale, cx){
   if (typeof pvp !== 'undefined' && pvp && pvp.coop && pvp.anders) for (const p in pvp.anders){
     if (+p === pvp.mij) continue;
     const g = pvpAnderNu(p); if (!g || !g.lk) continue;
-    for (const k of g.lk) ontwStokTeken(cx + (k[0] - world), groundY - k[1] * scale - CHAR_H * scale * 0.025, scale, k[3] || 0, k[2]);
+    for (const k of g.lk) ontwStokTeken(cx + (k[0] - world), groundY - k[1] * scale - CHAR_H * scale * 0.025, scale, k[3] || 0, k[2], 1, k[4] || '');
   }
 }
 // "Disarmed" boven Amir, zoals Dazed
@@ -27630,6 +27789,7 @@ function javFloor(x, plats, h){              // hoogte van de vaste grond op dez
     // laat hem met rust, net als Amir die er gebukt onderdoor loopt (blockByPlatforms). Zonder dit
     // werd een speer die onder een zwart plafond of overhang door vloog meteen op de bovenkant gezet
     if (p.zweef && p.floatBot != null && h !== undefined && h <= p.floatBot) continue;
+    if (p.dun && h !== undefined && h < p.topH - 2) continue;   // een dunne richel (RAID): alleen van boven een vloer
     if (p.topH > s) s = p.topH;
   }
   return s;
@@ -32563,7 +32723,7 @@ let amirPlat = null;
 const dust = [];
 
 function takeOff(){
-  jump = { phase: 'air', t: 0 }; pvh = jumpV() * (1 - (1 - POOL.jump) * waterDepthAt(world, ph)) * straalSprongK() * raidVeerK(); onGround = false; fell = false; coyote = 0; amirPlat = null; puffDust(4);
+  jump = { phase: 'air', t: 0 }; pvh = jumpV() * (1 - (1 - POOL.jump) * waterDepthAt(world, ph)) * straalSprongK(); onGround = false; fell = false; coyote = 0; amirPlat = null; puffDust(4);
 }
 function startJump(){
   if (islotKleiAan()) return;                       // Ketemba Clay: niet springen (ISLOT)
@@ -32573,7 +32733,7 @@ function startJump(){
   if (thr && thr.held && rigMik()) return;         // de mik-rig: pijl omhoog is mikken, geen sprong
   thrAfbreken();                                   // springen tijdens het spannen: de worp gaat niet door
   if (dead || hurt > 0 || schijnLigt() || atkFrame >= 0 || swFrame >= 0 || swRecover > 0 || thr || stofA || shoveA) return;
-  if (stadAan() && stadSprong()) return;             // de stad: net na het opwippen van een doek alsnog de hoge sprong
+  if (stadDoekAan() && stadSprong()) return;             // de stad: net na het opwippen van een doek alsnog de hoge sprong
   if (doorvalStart()) return;                        // omlaag + springen op een houten galerij: erdoorheen zakken (DOORVAL)
   if (!onGround && coyote > 0 && (!jump || jump.phase === 'air') && pvh <= 0){ takeOff(); return; }
   if (jump || !onGround) return;
@@ -37571,7 +37731,9 @@ const STAD = {
                    vast: [110, 170, 875, 150], omhoog: 0.25,
                    veer: { amp: 1.3, demp: 6, freq: 18, duur: 0.7 }, stap: 6,
                    // kleur: de doek omgekleurd (alleen de blauwe pixels, het hout blijft), zie stadLuifelStrakBeeld
-                   kleuren: { oker: { hue: 150, sat: 1.15, licht: 1.0 } },
+                   // linnen: het indigo naar ongeverfd linnen met een zweem oker (hsv: tint, verzadiging x, helderheid x), zoals
+                   // tools/raid_doek.py het deed voor de springdoek van The Raid
+                   kleuren: { oker: { hue: 150, sat: 1.15, licht: 1.0 }, linnen: { hsv: [0.09, 0.45, 1.25] } },
                    // ritme (ritme: true): de trampoline. Op tijd springen bij een landing (raam, in seconden) maakt de volgende
                    // stuit stap x jumpV sneller, tot max; niets doen dempt hem (demp x de valsnelheid), en onder rust x jumpV
                    // blijf je staan. Vanaf stilstand springen is een gewone sprong: hoogte bouw je op
@@ -37594,6 +37756,11 @@ const STAD = {
 };
 let stadImgs = null;
 function stadAan(){ return !!(level && level.stad); }
+// de luifels van een level: die van de stad, of zonder stad de losse (level.luifelsLos: de springdoek van The Raid, aan een
+// muur op wereld-x wandX in plaats van aan een gevel, gezet door raidLeg)
+function stadLuifelLijst(){ return !level ? [] : level.stad ? (level.stad.luifels || []) : (level.luifelsLos || []); }
+function stadDoekAan(){ return stadAan() || stadLuifelLijst().length > 0; }
+function stadStrak(p){ return p.stijl === 'strak' && (p.gevel != null || p.wandX != null); }
 function stadLaad(){
   if (stadImgs) return;
   stadImgs = {};
@@ -38164,7 +38331,7 @@ function stadLuifelStrakMaat(p, scale){
   const L = STAD.plein.luifelStrak, mt = p.maat || 1, fsH = CHAR_H * L.breed * mt / L.w, fs = fsH * scale;
   const g = level && level.stad && (level.stad.gevels || [])[p.gevel], m = g && stadGevelMaat(g, scale);
   const dir = p.wand === 'l' ? -1 : 1;              // de linkermuur: de doek gaat naar links
-  const wand = m ? (dir < 0 ? m.left : m.right) : 0;
+  const wand = p.wandX != null ? p.wandX : m ? (dir < 0 ? m.left : m.right) : 0;   // wandX: een losse luifel, zonder gevel
   let h = p.h;
   if (typeof p.raam === 'number'){                  // raam: k: de luifel hangt boven het raam van verdieping k, op de hoogte van de voorramen
     const R = L.raamZij, top = stadVerdieping(p.raam) + (R.midden + (p.raamHoog || R.hoog) / 2) * CHAR_H;
@@ -38175,7 +38342,7 @@ function stadLuifelStrakMaat(p, scale){
   return { strak: true, L, fs, fsH, dir, paal: wand, wand, w: L.w * fs, h: L.h * fs, left: Math.min(a, b), right: Math.max(a, b), bx, bh, top: bh(0) };
 }
 function stadLuifelMaat(p, scale){
-  if (p.stijl === 'strak' && p.gevel != null) return stadLuifelStrakMaat(p, scale);
+  if (stadStrak(p)) return stadLuifelStrakMaat(p, scale);
   const L = STAD.plein.luifel, A = CHAR_H * scale, mt = p.maat || 1, fs = A * mt / L.amir, w = L.w * fs, h = L.h * fs;
   const kant = p.luifel === 'l' ? -1 : 1;
   let paal = p.x + kant * L.af * A, laag = L.eind * CHAR_H;
@@ -38295,7 +38462,10 @@ function stadDakRand(g, m, scale){
 }
 function stadPlats(scale){
   const out = [];
-  if (!stadAan()) return out;
+  if (!stadAan()){                                 // zonder stad: alleen de losse luifels (The Raid)
+    for (const p of stadLuifelLijst()) if (Math.abs(p.wandX - world) < 2600) stadLuifelPlats(p, scale, out);
+    return out;
+  }
   const S = level.stad, bij = x => x > world - 2600 && x < world + 2600;
   for (const g of (S.gevels || [])){
     if (!bij(stadGevelX(g, scale)) || stadGeenDak(g)) continue;     // een ruine heeft geen dak om op te staan
@@ -38928,7 +39098,7 @@ function stadStalY(L, x, S){
 }
 function stadLuifelPlats(p, scale, out){
   if (!stadLuifelRuimte(p, scale)) return;         // een luifel van de accenten zonder plek naast het huis
-  if (p.stijl === 'strak' && p.gevel != null){     // de strakke luifel: een stuk, op de hoogte van de stallijn onder Amirs midden
+  if (stadStrak(p)){                                // de strakke luifel: een stuk, op de hoogte van de stallijn onder Amirs midden
     // (op de helling anders de hoogste plek onder zijn voeten, en dan stond hij op de bovenrand), iets lager: je staat in de kuil
     const lm = stadLuifelMaat(p, scale), L = lm.L, th = terrainH(lm.wand), S = L.stal, zak = L.kuil.amir * stadKuilDiep(p) * CHAR_H;
     const hw = 0;                                   // de hele doek is landingsplek: aan het eind mag een voet over de rand hangen, pas met zijn midden ervan af valt hij
@@ -38970,7 +39140,7 @@ function stadLuifelWorp(p){
 }
 function stadLuifelStap(dt){
   stadKuilStap();                                // de strakke luifel: staat Amir erop (hier, niet bij het tekenen: daar is world de camera)
-  if (onGround && downKey() && stadAan()) doorvalStart(false, true);   // omlaag op een doek: erdoorheen vallen (in plaats van bukken)
+  if (onGround && downKey() && stadDoekAan()) doorvalStart(false, true);   // omlaag op een doek: erdoorheen vallen (in plaats van bukken)
   if (!stadLuifelVx) return;
   if (onGround || dead || fell){ stadLuifelVx = 0; return; }
   world += stadLuifelVx * dt;
@@ -39003,10 +39173,10 @@ const DOEK_TREK = 1.2;                            // zo snel (Amir per seconde) 
 // behalve als je naar buiten loopt: dan loop je er gewoon af. Springen gaat vrij. Het herkent "erop staan" aan de hoogte
 // van de doek, niet aan kuilOp (die valt even weg bij een stapje op de helling).
 function stadLuifelKlem(dir, dt){
-  if (!stadAan()) return;
+  if (!stadDoekAan()) return;
   const sc = nowScale(), A = CHAR_H * sc;
-  for (const p of (level.stad.luifels || [])){
-    if (!(p.stijl === 'strak' || p.recht) || p.gevel == null) continue;
+  for (const p of stadLuifelLijst()){
+    if (!(p.stijl === 'strak' || p.recht) || (p.gevel == null && p.wandX == null)) continue;
     const op = onGround && !dead && stadPlats(sc).some(q => q.springdoek === p && Math.abs(q.topH - ph) <= 0.15 * CHAR_H &&
                                                          world >= q.left - 0.3 * A && world <= q.right + 0.3 * A);
     if (!op){ p.klemPos = null; continue; }
@@ -39034,7 +39204,7 @@ function stadDoekStuitTerug(q){
 }
 // de doek waar Amir nu op staat, of null
 function stadDoekOnder(){
-  if (!onGround || !stadAan()) return null;
+  if (!onGround || !stadDoekAan()) return null;
   // de voeten zo breed als bij het landen: een springdoek is in stukken, en je staat op het hoogste stuk onder je voeten
   const hw = PLAYER_STEUN_W * CHAR_H * nowScale();
   return stadPlats(nowScale()).find(q => q.veer && world + hw > q.left && world - hw < q.right && Math.abs(q.topH - ph) < 2) || null;
@@ -42783,7 +42953,11 @@ const KIV = {
   draaiStap: 7,              // in de draai-clip zet hij vanaf dit frame zijn eerste stap: vanaf dan schuift hij mee (anders loopt hij op zijn plek)
   dukaBij: 200,              // zo ver van de deur (wereld) komt Duka uit de achterkamer: hij ziet Kivuli nog net vertrekken
   tijd: 45,                  // zo lang is hij er, vanaf de eerste die hem aanspreekt (s)
-  tempel: { tijd: 60, px: 580, weg: 200, muzBij: 4 },   // The Raid: zo lang staat hij bij de tempel (vanaf zijn verschijnen), zijn plek in px van het plateau (voor de linkerkant van het heiligdom), en na zoveel wereld lopen is hij weg
+  tempel: { tijd: 50, px: 580, weg: 200, muzBij: 4,   // The Raid: zo lang is hij er (vanaf zijn verschijnen), waar hij verschijnt in px van het plateau (voor de linkerkant van het heiligdom), en na zoveel wereld lopen is hij weg
+            pad: { r: -7300, l: -12250 },             // hij wandelt door het dorp tussen deze twee x heen en weer (Tom, 03-12-2026)
+            rust: 2.2, stil: 1.2, sync: 1,
+            vijandBij: 6, vrij: 8, terug: 3, wegT: 0.4, inT: 0.6 },   // komt een vijand binnen vijandBij Amir, dan trekt hij zich in wegT s terug in het donker; pas als er terug s niemand binnen vrij Amir is komt hij in inT s weer op (Tom, 03-12-2026)
+  naam: { tekst: 'Kivuli', kleur: '#d9a441' },   // het naambordje boven zijn hoofd, net als bij de spelers (mpNaamBak), in elk level          // zo lang staat hij aan een eind van zijn pad, zo lang blijft hij staan als je net weg bent, en zo vaak meldt de host waar hij is (s)
   bij: 190,                  // zo dichtbij voor E (wereld)
   plek: { 1: { van: 560, naar: 240 }, 2: { naar: 570, nadert: 300 }, 3: { x: 220 } },   // vanaf winkel.x (wereld); 2 leunt tegen de muur voor de straatdeur (570: de toonbank schoof 230 op, 26-11-2026); nadert: zo dicht bij de toonbank komt hij binnen
   psst: 13,                  // zolang niemand hem aanspreekt: elke zoveel s psst
@@ -42844,15 +43018,17 @@ function kivBesluit(ep, tempel){
   if (!keus || (C.ep && !ep)) return null;
   if (!ep && !tempel && kivTempelKaart()) return null;   // The Raid: hij komt niet in de winkel maar bij de tempel (kivTempelRonde)
   // hoe vaak (kivVaak): 0 een op de drie winkelbezoeken uit een knikkerzak (een verse zak per potje, in C),
-  // 1 bij elk bezoek, 2 alleen het eerste bezoek (zoals vroeger); de zak is 2 op 6
+  // 1 bij elk bezoek, 2 alleen het eerste bezoek (zoals vroeger); de zak is 2 op 6, bij de tempel van The Raid 2 op 10
+  // (een op de vijf rondes, Tom 03-12-2026: hij wandelt daar door het dorp en hoeft minder vaak)
   const vaak = ep ? 1 : R.kivVaak || 0;
   if (vaak === 2){ if (C.kivGeweest) return null; C.kivGeweest = true; }
   else if (vaak === 0){
-    if (!C.kivZak || !C.kivZak.length){
-      const z = C.kivZak = [true, true, false, false, false, false];   // 2 op 6: gemiddeld 1 op 3, niet in een vast ritme
+    const zn = tempel ? 'kivZakTempel' : 'kivZak';
+    if (!C[zn] || !C[zn].length){
+      const z = C[zn] = [true, true, ...Array(tempel ? 8 : 4).fill(false)];   // 2 op 6 (2 op 10 bij de tempel): niet in een vast ritme
       for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
     }
-    if (!C.kivZak.pop()) return null;
+    if (!C[zn].pop()) return null;
   }
   const versie = keus === 4 ? kivZak('versie', [1, 2, 3]) : keus;
   const dk = R.kivDuka || 0, duka = dk === 1 ? true : dk === 2 ? false : kivZak('duka', [true, false]);
@@ -43004,7 +43180,7 @@ function kivBinnen(){
   kiv.fase = 'lopen'; kiv.doel = kiv.w.x + KIV.plek[2].naar; kiv.x = d ? d.x : kiv.b.r + 140; kiv.inT = d ? 0 : 1; kivZet('loop');
 }
 // E bij hem: de eerste start de klok (en meldt het de anderen), dan de jas open en de winkel
-function kivKanPraat(){ return kivHier() && (kiv.fase === 'rust' || kiv.fase === 'actie' || kiv.fase === 'kapop'); }
+function kivKanPraat(){ return kivHier() && (kiv.fase === 'rust' || kiv.fase === 'actie' || kiv.fase === 'kapop' || kiv.fase === 'wandel'); }
 function kivPraat(){
   if (!kivKanPraat()) return false;
   if (kiv.fase !== 'rust'){ kiv.fase = 'rust'; kivZet(kivRust()); }
@@ -43099,7 +43275,8 @@ function kivTeken(groundY, scale, cx){
       kivLampTeken(groundY, scale, cx);                                   // zijn lantaarn bij zijn voet, voor hem
       ctx.save(); ctx.translate(nx, voet - KIV.ground * k); if (kiv.flip) ctx.scale(-1, 1); if (kiv.inT != null) ctx.globalAlpha *= kiv.inT;
       ctx.drawImage(fr, -KIV.ax * k, 0, KIV.w * k, h); kiv.masker = { fr, T: ctx.getTransform(), x: -KIV.ax * k, w: KIV.w * k, h }; ctx.restore();
-      if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv') kivWolk(nx, voet - A * KIV.tall - 14, kiv.zeg, kiv.zegT);
+      const nh = kivNaamTeken(nx, voet - A * KIV.tall, scale, kiv.inT != null ? kiv.inT : 1);
+      if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv') kivWolk(nx, voet - A * KIV.tall - 14 - nh, kiv.zeg, kiv.zegT);
     }
   }
   if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'duka') kivWolk(cx + (dukaX(kiv.w) - world), voet - A * DUKA.tall - 10, kiv.zeg, kiv.zegT);
@@ -43129,23 +43306,91 @@ function kivTempelStart(kv){
   kivStart(kv);
   const W = { tempel: true }, x = kivTempelBasis();
   Object.assign(kiv, { tempel: true, w: W, b: null, x, x0: x, inT: 0, tijd: KIV.tempel.tijd, klok: KIV.tempel.tijd, wacht: 1.6,
-    h: Math.round(TEMPEL.plateau.stap * 4 * TEMPEL_KY()) });
+    h: Math.round(TEMPEL.plateau.stap * 4 * TEMPEL_KY()), dir: 1, rustT: 0, stilT: 0, syncT: 0 });
   kiv.gezegd.binnen = true;                            // geen "Duka's out" bij de tempel
   kivZet('kapStil'); kivKlokToon();
+}
+// staat er iemand bij hem (ik of een teamgenoot, levend, op zijn hoogte)? Dan blijft hij staan, zodat je hem kunt aanspreken
+function kivTempelIemandBij(){
+  if (!dead && Math.abs(world - kiv.x) < KIV.bij && Math.abs(ph - kiv.h) < 40) return world;
+  for (const p of pvpAnderen()){ const g = pvp.anders[p].g; if (!g.d && Math.abs(g.x - kiv.x) < KIV.bij && Math.abs((g.h || 0) - kiv.h) < 40) return g.x; }
+  return null;
+}
+// De wandeling (Tom, 03-12-2026): na de kap op loopt hij van de tempel door het dorp, heen en weer tussen KIV.tempel.pad,
+// over de treden van de tempel (terrainH). Komt er iemand bij hem, dan blijft hij staan en kijkt hem aan; E opent zijn
+// mantel (kivPraat zet hem in rust, kivStap doet de jas). Is iedereen weg en de jas dicht, dan loopt hij verder. Iedereen
+// rekent dat zelf; de host meldt elke KIV.tempel.sync s waar hij is (kivpos), zodat de gasten niet uit de pas raken.
+function kivTempelWandel(dt){
+  const P = KIV.tempel.pad, bij = kivTempelIemandBij();
+  if (kiv.fase === 'rust'){
+    if (bij != null || kiv.mijnUI || kiv.weg){ kiv.stilT = KIV.tempel.stil; if (bij != null && !kiv.mijnUI && /^(munt|idle)$/.test(kiv.anim)) kiv.flip = bij > kiv.x; return; }
+    if (!/^(munt|idle)$/.test(kiv.anim)) return;       // eerst de jas dicht (of de psst uit)
+    if ((kiv.stilT -= dt) > 0) return;
+    kiv.fase = 'wandel'; kivZet('loop');
+  }
+  if (kiv.fase !== 'wandel') return;
+  if (bij != null){ kiv.fase = 'rust'; kiv.stilT = KIV.tempel.stil; kivZet(kivRust()); kiv.flip = bij > kiv.x; return; }
+  if (kiv.rustT > 0){ kiv.rustT -= dt; if (kiv.rustT <= 0) kivZet('loop'); return; }
+  if (kiv.x >= P.r && kiv.dir > 0 || kiv.x <= P.l && kiv.dir < 0){ kiv.dir = -kiv.dir; kiv.rustT = KIV.tempel.rust; kivZet(kivRust()); return; }   // aan het eind: even staan, dan terug
+  kiv.flip = kiv.dir > 0;                              // de bron kijkt naar links
+  kiv.x += kiv.dir * KIV.v * CHAR_H * dt;
+  if (!kiv.praat){ kiv.psstT -= dt; if (kiv.psstT <= 0){ kiv.psstT = KIV.psst; kivZeg(KIV_ZEG.psst[0], 3); kivLach('psst', 2, 6); } }   // onderweg: af en toe psst
 }
 function kivTempelStap(dt){
   if (!kiv.aan || !kiv.tempel) return;
   if (!level || !level.tempels || !level.tempels.length){ kivStart(null); return; }
   if (kiv.fase === 'uit'){ if (winkelUIAan && kiv.mijnUI) winkelUIDicht(); kivStart(null); return; }
-  const loopt = kiv.fase === 'draai' || kiv.fase === 'weglopen', off = loopt ? kiv.x - kiv.x0 : 0;
-  kiv.x0 = kivTempelBasis(); kiv.x = kiv.x0 + off;    // het beeld van maat veranderd: de tempel schuift mee
-  if (kiv.fase === 'kapStil' || kiv.fase === 'kapop') kiv.inT = Math.min(1, kiv.inT + dt / 0.9);   // uit het donker
+  if (kiv.fase === 'kapStil' || kiv.fase === 'kapop'){
+    kiv.x0 = kiv.x = kivTempelBasis();                 // het beeld van maat veranderd: de tempel schuift mee
+    kiv.inT = Math.min(1, kiv.inT + dt / 0.9);         // uit het donker
+  }
+  if (kivTempelSchuil(dt)) return;                    // een vijand in de buurt: hij is weg in het donker
+  kivTempelWandel(dt);
+  if (kiv.fase === 'sluit') kiv.x0 = kiv.x;            // hij vertrekt van waar hij nu is
   kivStap(dt, { winkel: kiv.w, r: kiv.x0 + KIV.tempel.weg - 260, sierDeuren: [] });
   if (kiv.fase === 'draai' || kiv.fase === 'weglopen') kiv.inT = Math.max(0, Math.min(1, 1 - (kiv.x - kiv.x0) / KIV.tempel.weg));   // het donker weer in
+  const hd = terrainH(kiv.x); kiv.h += (hd - kiv.h) * Math.min(1, dt * 12);   // de treden van de tempel op en af
+  if (pvp && pvp.host && /^(wandel|rust)$/.test(kiv.fase) && (kiv.syncT -= dt) <= 0){ kiv.syncT = KIV.tempel.sync; pvpZend({ t: 'kivpos', x: Math.round(kiv.x), d: kiv.dir }); }
+}
+// Vijanden in de buurt (Tom, 03-12-2026): een handelaar blijft niet staan als er gevochten wordt. Komt er een levende
+// vijand binnen KIV.tempel.vijandBij Amir, dan sluit zijn mantel en trekt hij zich terug in het donker (kiv.schuilA naar 0);
+// zijn klok loopt door. Is er KIV.tempel.terug s niemand binnen KIV.tempel.vrij Amir, dan komt hij op dezelfde plek weer
+// op. Ieder rekent het zelf, uit de vijanden die hij ziet. Geeft true zolang hij weg is (dan geen wandeling en geen kivStap).
+function kivTempelVijandBij(r){
+  const R = r * CHAR_H;
+  for (const lijst of [bandieten, schildmannen, kooimannen, kruisbogen, zweepmannen, hyenas, reinieren]){
+    for (const e of lijst){
+      if (!e || e.dead || e.dood || e.hp <= 0 || e.state === 'dood' || e.state === 'dead' || e.state === 'weg') continue;
+      if (Math.abs(e.x - kiv.x) < R) return true;
+    }
+  }
+  return false;
+}
+function kivTempelSchuil(dt){
+  const T = KIV.tempel;
+  if (kiv.schuilA == null) kiv.schuilA = 1;
+  const mag = kiv.verstopt || /^(kapStil|kapop|wandel|rust)$/.test(kiv.fase);   // niet als hij al vertrekt
+  if (mag && !kiv.verstopt && kivTempelVijandBij(T.vijandBij)){
+    kiv.verstopt = true; kiv.terugT = T.terug; kiv.zegT = 0;
+    if (kiv.mijnUI && winkelUIAan) winkelUIDicht();
+    kiv.mijnUI = false; if (kiv.fase === 'rust') kivZet(kivRust());
+  }
+  if (!kiv.verstopt){ kiv.schuilA = Math.min(1, kiv.schuilA + dt / T.inT); return false; }
+  kiv.schuilA = Math.max(0, kiv.schuilA - dt / T.wegT);
+  if (kivTempelVijandBij(T.vrij)) kiv.terugT = T.terug;
+  else if (kiv.schuilA <= 0 && (kiv.terugT -= dt) <= 0) kiv.verstopt = false;
+  if (kiv.zegT > 0) kiv.zegT -= dt;
+  if (kiv.klok != null){ kiv.klok -= dt; kivKlokToon(); if (kiv.klok <= 0){ kivStart(null); return true; } }   // de tijd is om terwijl hij weg is: dan blijft hij weg
+  return kiv.verstopt;
+}
+// een gast: waar de host hem ziet lopen
+function kivTempelPos(m){
+  if (!kiv.aan || !kiv.tempel || !/^(wandel|rust)$/.test(kiv.fase)) return;
+  const d = m.x - kiv.x; kiv.x = Math.abs(d) > 120 ? m.x : kiv.x + d * 0.5; kiv.dir = m.d;
 }
 // E bij hem, bovenop het plateau
 function kivTempelE(){
-  if (!kiv.aan || !kiv.tempel || !kivKanPraat() || dead) return false;
+  if (!kiv.aan || !kiv.tempel || !kivKanPraat() || dead || kiv.verstopt || (kiv.schuilA != null && kiv.schuilA < 0.5)) return false;
   if (Math.abs(world - kiv.x) > KIV.bij || Math.abs(ph - kiv.h) > 14) return false;
   return kivPraat();
 }
@@ -43154,9 +43399,9 @@ function kivTempelTeken(groundY, scale, cx){
   if (!kiv.aan || !kiv.tempel || kiv.uit) return;
   kivSfeerTik();
   const fr = kivFrame(); if (!fr) return;
-  const A = CHAR_H * scale, voet = groundY - kiv.h * scale + 0.02 * A, a = kiv.inT == null ? 1 : kiv.inT;
+  const A = CHAR_H * scale, voet = groundY - kiv.h * scale + 0.02 * A, a = (kiv.inT == null ? 1 : kiv.inT) * (kiv.schuilA == null ? 1 : kiv.schuilA);
   const h = A * KIV.tall * KIV.h / KIV.fig, k = h / KIV.h, nx = cx + (kiv.x - world);
-  if (nx < -W || nx > W / viewZoom() + W) return;
+  if (a <= 0.01 || nx < -W || nx > W / viewZoom() + W) return;
   ctx.save(); ctx.globalAlpha *= a;
   ctx.fillStyle = 'rgba(15,8,3,0.35)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.26 * A, 0.03 * A, 0, 0, Math.PI * 2); ctx.fill();
   kiv.sx = wkkScherm(nx, voet, 1, 1).x; kiv.ax = wkkScherm(cx, voet, 1, 1).x;   // voor de kant van zijn mantel
@@ -43164,7 +43409,18 @@ function kivTempelTeken(groundY, scale, cx){
   ctx.translate(nx, voet - KIV.ground * k); if (kiv.flip) ctx.scale(-1, 1);
   ctx.drawImage(fr, -KIV.ax * k, 0, KIV.w * k, h);
   ctx.restore();
-  if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv' && a > 0.5) kivWolk(nx, voet - A * KIV.tall - 14, kiv.zeg, kiv.zegT);
+  const nh = kivNaamTeken(nx, voet - A * KIV.tall, scale, a);
+  if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv' && a > 0.5) kivWolk(nx, voet - A * KIV.tall - 14 - nh, kiv.zeg, kiv.zegT);
+}
+// zijn naam boven zijn hoofd, in het bordje van de spelernamen (mpNaamBak); geeft terug hoeveel ruimte het inneemt
+function kivNaamTeken(nx, kop, scale, a){
+  if (typeof mpNaamBak !== 'function') return 0;
+  const fs = Math.max(12, Math.round(17 * scale / 0.7)), b = mpNaamBak(KIV.naam.tekst, fs, KIV.naam.kleur);
+  const y = kop - b.h * 0.85;
+  ctx.save(); ctx.globalAlpha *= a;
+  ctx.drawImage(b.c, nx - b.bw / 2 - 1 / DPR, y - b.h / 2 - 1 / DPR, b.c.width / DPR, b.c.height / DPR);
+  ctx.restore();
+  return b.h * 1.4;
 }
 // Duka praat in de winkelkamer in dezelfde wolk boven zijn hoofd als Kivuli, niet meer in een los vak links (mpcZeg)
 const dukaZeg = { tekst: '', tot: 0 };
@@ -43316,7 +43572,7 @@ document.getElementById('kmklaar').onclick = () => kivKlaarDruk();
 // is de sfeer aan: hij is er (ook al loopt hij weg) en Amir staat in zijn winkelkamer
 function kivSfeerWil(){
   if (!kiv.aan || !kiv.w || kiv.uit || kiv.fase === 'leeg') return false;
-  if (kiv.tempel) return Math.abs(world - kiv.x) < KIV.tempel.muzBij * CHAR_H;   // bij de tempel: zijn lamp en muziek als je in de buurt bent, geen donkere kamer
+  if (kiv.tempel) return !kiv.verstopt && Math.abs(world - kiv.x) < KIV.tempel.muzBij * CHAR_H;   // bij de tempel: zijn lamp en muziek als je in de buurt bent, geen donkere kamer
   const b = binnenBij(world); return !!(b && b.winkel === kiv.w);
 }
 const kivSm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -43427,7 +43683,7 @@ function kivDonkerNa(G, groundY, scale, cx){
 // zijn muziek: fade in zodra hij er is, de gewone muziek zakt weg, fade uit als hij weg is (50 ms klok, ook buiten de winkel)
 function kivMuzStap(){
   const S = kivSfeer, a = S.muz, K = KIV.sfeer.muz; if (!a || a._weg) return;
-  const wil = kivSfeerWil() && wantSound && started;
+  const wil = kivSfeerWil() && (!kiv.tempel || kiv.mijnUI) && wantSound && started;   // bij de tempel (The Raid) alleen met zijn mantel open: geen winkeldeuntje midden in een ronde
   S.m = wil ? Math.min(1, S.m + 0.05 / K.in) : Math.max(0, S.m - 0.05 / K.uit);
   if (S.m > 0.001){
     if (a.paused){ try { const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
@@ -46578,8 +46834,8 @@ let stadAmirX = null;
 const KUIL_BIJ = 0.08;                            // zo ver (in Amir) boven de doek telt Amir al als erop (de stuit van de trampoline)
 function stadKuilStap(){
   stadAmirX = world;
-  if (!stadAan()) return;
-  const lijst = (level.stad.luifels || []).filter(q => q.stijl === 'strak' || q.recht);   // ook de rechte springdoek heeft een kuil
+  if (!stadDoekAan()) return;
+  const lijst = stadLuifelLijst().filter(q => q.stijl === 'strak' || q.recht);   // ook de rechte springdoek heeft een kuil
   if (!lijst.length) return;
   // erop staan, of er vlak boven zijn (de trampoline: bij een stuit raakt hij de doek maar een beeld of twee, en dan stonden
   // zijn voeten bovenop de doek omdat de kuil pas een stap later aanging). Zijn voeten tot KUIL_BIJ Amir boven de doek tellen mee.
@@ -46597,7 +46853,7 @@ function stadKuilStap(){
 function stadKuilDiep(p){ return STAD.plein.luifelStrak.kuil.diep * Math.min(1, (p.maat || 1) / 0.85); }
 function stadKuilBreed(L){ return L.kuil.breed * (1 + (L.kuil.buk - 1) * Math.max(0, Math.min(1, duckT))); }   // in Amir
 function stadOpStrak(p){
-  return stadAan() && (level.stad.luifels || []).some(q => q.kuilOp && (!p || q === p));
+  return stadLuifelLijst().some(q => q.kuilOp && (!p || q === p));
 }
 function stadKuil(p){
   const L = STAD.plein.luifelStrak, K = L.kuil, V = L.veer, nu = stadNu(), op = !!p.kuilOp;
@@ -46614,9 +46870,21 @@ function stadLuifelStrakBeeld(kleur){
   return stadGebakken('luifelStrak:' + kleur + ':' + (im._bron || 1), () => {
     const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d'); x.drawImage(im, 0, 0);
-    const d = x.getImageData(0, 0, w, h), px = d.data, M = stadKleurMat(K.hue, K.sat);
+    const d = x.getImageData(0, 0, w, h), px = d.data, M = K.hsv ? null : stadKleurMat(K.hue, K.sat);
     for (let k = 0; k < px.length; k += 4){
       const r = px[k], g = px[k + 1], b = px[k + 2];
+      if (K.hsv){                                  // het indigo (tint 0,5 tot 0,75, verzadigd) naar een vaste tint
+        if (!px[k + 3]) continue;
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn, s = mx ? c / mx : 0;
+        if (!c || s <= 0.25) continue;
+        let t = mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4; t = (t < 0 ? t + 6 : t) / 6;
+        if (!(t > 0.5 && t < 0.75)) continue;
+        const [H, Sk, Vk] = K.hsv, S2 = s * Sk, V2 = Math.min(1, mx / 255 * Vk), i = Math.floor(H * 6), f = H * 6 - i;
+        const P = V2 * (1 - S2), Q = V2 * (1 - S2 * f), T = V2 * (1 - S2 * (1 - f));
+        const rgb = [[V2, T, P], [Q, V2, P], [P, V2, T], [P, Q, V2], [T, P, V2], [V2, P, Q]][i % 6];
+        px[k] = rgb[0] * 255; px[k + 1] = rgb[1] * 255; px[k + 2] = rgb[2] * 255;
+        continue;
+      }
       if (!px[k + 3] || !(b > r + 25 && b > g + 5)) continue;   // alleen de doek, niet het hout
       px[k] = K.licht * (M[0] * r + M[1] * g + M[2] * b); px[k + 1] = K.licht * (M[3] * r + M[4] * g + M[5] * b); px[k + 2] = K.licht * (M[6] * r + M[7] * g + M[8] * b);
     }
@@ -46721,9 +46989,9 @@ function stadVoorZak(p){
 }
 // na Amir: de voorrand van de kuil over zijn voeten (in de render-lus, na de personages)
 function stadLuifelVoor(groundY, scale, cx){
-  if (!stadAan()) return;
-  for (const p of (level.stad.luifels || [])){
-    if (p.stijl !== 'strak' || p.gevel == null || !stadKlaar('luifelStrak')) continue;
+  if (!stadDoekAan()) return;
+  for (const p of stadLuifelLijst()){
+    if (!stadStrak(p) || !stadKlaar('luifelStrak')) continue;
     const K = stadKuil(p); if (K.rust < 0.05) continue;
     const L = STAD.plein.luifelStrak, A = CHAR_H * scale, D = stadKuilDiep(p) * A * K.amp, sg = stadKuilBreed(L) * A, kx = cx + (K.x - world);
     stadLuifelStrakKolommen(p, stadLuifelMaat(p, scale), groundY, scale, cx, stadLuifelDip(D, kx, sg), stadVoorZak(p));
@@ -46731,7 +46999,7 @@ function stadLuifelVoor(groundY, scale, cx){
   // de rechte springdoek: de doek opnieuw, minder diep ingezakt, in een vak rond Amir vanaf net boven zijn voeten
   if (!stadKlaar('luifel')) return;
   const K = STAD_SPRINGDOEK.kuil, A = CHAR_H * scale;
-  for (const p of (level.stad.luifels || [])){
+  for (const p of stadLuifelLijst()){
     if (!p.recht || p.stijl === 'strak') continue;
     const kr = stadKuilRecht(p); if (kr.rust < 0.05) continue;
     const kx = cx + (kr.x - world), sg = K.breed * A, voet = groundY - ph * scale - K.rand * A;
@@ -46743,7 +47011,7 @@ function stadLuifelVoor(groundY, scale, cx){
 // voor: alleen de doek zelf, met de kuil zoveel keer zo diep (de voorrand na Amir, zie stadLuifelVoor)
 function stadLuifelTeken(p, groundY, scale, cx, zicht, voor){
   if (!stadLuifelRuimte(p, scale)) return;
-  if (p.stijl === 'strak' && p.gevel != null){ stadLuifelStrakTeken(p, groundY, scale, cx, zicht); return; }
+  if (stadStrak(p)){ stadLuifelStrakTeken(p, groundY, scale, cx, zicht); return; }
   if (!stadKlaar('luifel')) return;
   const lm = stadLuifelMaat(p, scale), L = lm.L, sx = cx + (lm.left - world);
   if (!zicht(sx, lm.w)) return;
@@ -47787,7 +48055,7 @@ function updateJump(dt, plats, halfW){
     jump.t += dt;
     if (jump.phase === 'crouch' && jump.t >= CROUCH_T){ jump.phase = 'push'; jump.t = 0; }
     else if (jump.phase === 'push' && jump.t >= PUSH_T){
-      jump.phase = 'air'; jump.t = 0; pvh = jumpV() * (1 - (1 - POOL.jump) * waterDepthAt(world, ph)) * straalSprongK() * raidVeerK(); onGround = false; puffDust(4);
+      jump.phase = 'air'; jump.t = 0; pvh = jumpV() * (1 - (1 - POOL.jump) * waterDepthAt(world, ph)) * straalSprongK(); onGround = false; puffDust(4);
     } else if (jump.phase === 'land' && jump.t >= LAND_T) jump = null;
     else if (jump.phase === 'zak' && jump.t >= DOORVAL.zak){ if (onGround && !dead) doorvalLos(false); else if (onGround) jump = null; }   // door de doek (DOORVAL)
   }
@@ -47898,6 +48166,7 @@ function blockByPlatforms(plats, halfW){     // je loopt niet dwars door een rot
     // grond is ph 0 en verandert er niets, maar onder de grond (een zwart plafond in een gang, ph negatief)
     // zit de laag op een negatieve hoogte en moet je nog steeds onder de tandjes door kunnen lopen.
     if (p.zweef && p.floatBot - ph >= amirOnderRuimte() && ph < p.floatBot - 2) continue;
+    if (p.dun) continue;                     // een dunne richel (RAID): geen wand, je springt er van onderen doorheen
     // een terras (een mesa boven de grondlijn, of een trede) is geen muur voor wie er in een gang helemaal
     // onder door loopt: zit Amir onder de grond in een gang en past hij met zijn kop onder de bovenkant van
     // het terras, dan loopt hij eronderdoor in plaats van tegen een onzichtbare stenen pilaar (dat was de bekende
@@ -50419,7 +50688,7 @@ function updateVenom(dtAlle, scale){
     // raakt het gif de laag (tussen de onderkant en de looplijn, over de x-breedte), dan spat het daar
     // (Honingjacht 3: lagen met vijanden, waar het gif anders door de laag heen raakte)
     let slab = false;
-    for (const z of zweefList()) if (v.x > z.l && v.x < z.r && v.h >= z.onder - 2 && v.h <= z.h){ slab = true; break; }
+    for (const z of zweefList()) if (!z.dun && v.x > z.l && v.x < z.r && v.h >= z.onder - 2 && v.h <= z.h){ slab = true; break; }   // een dunne richel (RAID) laat het door
     if (v.h <= floorV || slab || v.age > 4 || px < -200 || px > W + 200){
       if (v.h <= floorV || slab) makeSplat(v.x, v.h, v.knock);  // op de grond, een terras, een zwevende laag of tegen de wand
       venom.splice(i, 1);
@@ -51339,9 +51608,20 @@ const KLIM_STAP = 170, KLIM_V = 420;
 // om op te lopen in plaats van op te springen: Amir en de lopende vijanden glijden in een paar beelden omhoog of
 // omlaag (OPSTAP.v, px/s), met hun looppas erbij. Een uitzondering op "vijanden gaan niet over treden", op verzoek
 // van de opdrachtgever, en alleen voor terrassen met de vlag: elke andere trede houdt een vijand tegen zoals altijd.
-// Slangen, fosforslangen en schorpioenen blijven beneden (geenOpstap): voor hen is een opstapje een hele trede.
+// Slangen, fosforslangen en schorpioenen blijven beneden (geenOpstap): voor hen is een opstapje een hele trede, behalve de treden van de tempel.
 // Test 78 is het proefstuk.
 const OPSTAP = { max: 32, v: 400 };
+// De treden van de tempel (TEMPEL, `tp`) zijn de uitzondering, op verzoek van de opdrachtgever: die lopen ook slangen,
+// fosforslangen en schorpioenen op en af (tempelTrede, in blocksMonster, dropAhead en tempelOpstapVolg).
+function tempelTrede(x){
+  for (const t of terraceList()) if (t.tp && x >= t.l - 160 && x <= t.r + 160) return true;
+  return false;
+}
+// de hoogte van een slang of schorpioen op de tempeltreden: glijdend, zoals de lopende vijanden (alleen bij een tempel)
+function tempelOpstapVolg(s, dt){
+  if (s.klim || s.ymode || !tempelTrede(s.x)) return;
+  s.base = opstapVolg(s, vloerBij(s.x, s.base || 0), dt);
+}
 // ligt er bij x een opstapje dat het hoogteverschil tussen a en b verklaart (ook halverwege het glijden)?
 function opstapBij(x, a, b){
   const lo = Math.min(a, b), hi = Math.max(a, b);
@@ -51374,7 +51654,7 @@ function opstapVolg(s, doel, dt){
   return d > 0 ? Math.min(doel, b + st) : Math.max(doel, b - st);
 }
 function blocksMonster(p, base, klim, geenOpstap){
-  if (!geenOpstap && p.opstap && p.topH - base <= OPSTAP.max + 1) return false;   // een opstapje loopt hij op
+  if ((!geenOpstap || p.tp) && p.opstap && p.topH - base <= OPSTAP.max + 1) return false;   // een opstapje loopt hij op (een tempeltrede iedereen)
   if (p.thin) return false;
   // een zwevende savannelaag is geen muur over zijn hele hoogte: een vijand op de grond loopt
   // eronderdoor. Alleen wie met zijn lijf tot aan het blok reikt wordt tegengehouden.
@@ -51396,6 +51676,7 @@ function blocksMonster(p, base, klim, geenOpstap){
 function dropAhead(x, base, klim, geenOpstap, x0){
   if (base < -1 && !holteAt(x)) return true;                   // de eindwand van een gang: altijd
   const vf = vloerBij(x, base);
+  if (geenOpstap && vf < base - 1 && tempelTrede(x)) geenOpstap = false;   // de treden van de tempel loopt iedereen af
   if (vf < base - 1 && !geenOpstap && base - vf <= OPSTAP.max + 1 && opstapBij(x, base, vf)) return false;   // een opstapje af
   if (vf < base - 1 && !geenOpstap && x0 != null && opstapTrap(x0, x, base)) return false;                   // een trap van opstapjes af
   if (vf < base - 1) return klim ? base - vf > KLIM_STAP : true;
@@ -51651,6 +51932,7 @@ function slangSchuif(s, dt, plats, cliff, tempo){
     s.x = voor; edge = true;
   }
   if (s.klim) klimBase(s, dt);                  // zijn hoogte loopt de trede op of af
+  else tempelOpstapVolg(s, dt);                 // of de treden van de tempel (TEMPEL)
   return { edge, vast: Math.abs(s.x - voor) < spd * tempo * dt * 0.4 };
 }
 
@@ -52240,7 +52522,8 @@ function updatePanther(s, dt, plats, cliff){
   // loopt hij door de lucht, of staat hij voorgoed op een wand waar jij niet bij kunt.
   if (s.state !== 'leap' && s.state !== 'dive' && s.state !== 'hop'){
     const grond = vloerBij(s.x, s.base);          // boven een gang de savanne, erin de bodem
-    if (grond > s.base){ s.base = grond; s.fallV = 0; }            // op iets hogers gezet: meteen erop
+    if (grond > s.base && grond - s.base <= OPSTAP.max + 1 && opstapBij(s.x, s.base, grond)){ s.base = opstapVolg(s, grond, dt); s.fallV = 0; }   // een opstapje op: glijdend
+    else if (grond > s.base){ s.base = grond; s.fallV = 0; }       // op iets hogers gezet: meteen erop
     else if (grond < s.base - 0.5){                                // eraf: hij valt
       s.fallV += PAN_FALL_G * dt;
       s.base = Math.max(grond, s.base - s.fallV * dt);
@@ -55195,7 +55478,7 @@ function krbPijlUpdate(dt){
     if (b.vv && krbPijlVriend(b)){ krbPijlen.splice(i, 1); continue; }
     if (b.terug && krbPijlTerug(b)){ krbPijlen.splice(i, 1); continue; }   // teruggekaatst door Amirs schild: in de schutter   // friendly fire: in de schildbandiet
     const vloer = vloerBij(b.x, b.h);
-    if (vloer > -Infinity && b.h <= vloer){                          // in de grond of tegen een wand: blijft steken
+    if (vloer > -Infinity && b.h <= vloer && !zweefDun(b.x, b.h, vloer)){   // in de grond of tegen een wand: blijft steken
       if (b.vh < 0) b.h = Math.max(vloer - 6, b.h);
       b.st = 'vast'; b.t = 0; puffWorld(b.x, 3, 0, 0.5, vloer);
       krbKlank('inslag', b.x);
@@ -59866,7 +60149,7 @@ const REI = {
   meng: 0.1, mengA: 0.5,           // bij een wissel van clip of kijkrichting vervaagt het vorige beeld zo lang (s) achter het nieuwe, vanaf deze dekking
   zak: { vanaf: 0.1, duur: 0.2, a: 0.012 },   // in een stop van minstens vanaf s zakt hij in duur s zoveel in en komt weer op (de tell, de inslag)
   adem: { a: 0.012, per: 1.7 },    // geen idle-clip (de klaarstand na de draaizwaai): zoveel hoger en smaller op het hoogste punt, een ademhaling per zoveel s
-  // het hijgen na de draaizwaai (Tom, 03-12-2026, regel 18): na de volle draai staat hij niet stil met zijn gezicht naar de
+  // het hijgen na de draaizwaai (Tom, 03-12-2026, regel 19): na de volle draai staat hij niet stil met zijn gezicht naar de
   // camera (d25 tot d58) maar hijgt hij een keer zwaar uit in zijn vechtstand, de bijl achter zich in een hand (set hijg,
   // w0 tot w35, uit Grok via tools/rei_hijg.py). Dat is het strafvenster. duur s voor een ademhaling, meng s overvloeien
   // erin en eruit, a zoveel zakt en rijst zijn bovenlijf extra mee (de Grok-beweging is klein). De sandboxknop Pant.
@@ -60206,6 +60489,17 @@ function reiMove(s, stap, plats, cliff){
   const nx = s.x + stap;
   if (knockBlocked(s, nx, plats, cliff, REI.lijfHalf * reiP(), 80)) return false;
   s.x = nx; return true;
+}
+// het anker schuift na een aanval of een beeldwissel naar waar zijn voeten nu staan; ook dat gaat niet door een muur of
+// over een rand. Zonder dit schoof hij na een uitval op de dichte poort van The Raid de wal in, en zette vloerBij hem
+// op het dak. Geblokkeerd schuift hij tot vlak voor de muur (reiPl en reiCl: plats en cliff van dit beeld)
+let reiPl = null, reiCl = null;
+function reiAnkerZet(s, nx, half){
+  if (!reiPl || nx === s.x){ s.x = nx; return; }
+  half = half ?? REI.lijfHalf * reiP();
+  if (!knockBlocked(s, nx, reiPl, reiCl, half, 80)){ s.x = nx; return; }
+  const d = nx > s.x ? 1 : -1;
+  while (Math.abs(nx - s.x) > 4 && !knockBlocked(s, s.x + d * 4, reiPl, reiCl, half, 80)) s.x += d * 4;
 }
 function reiKapRaak(s){
   const D = REI_DATA, P = reiP(), g = reiScale(), px = playerX();   // D in spritepixels (maal g), REI in proefpixels (maal P)
@@ -60552,6 +60846,7 @@ function updateReinier(s, dt, plats, cliff){
   if (s.rugStok > 0) s.rugStok = Math.max(0, s.rugStok - dt);
   if (s.kwijt > 0) s.kwijt = Math.max(0, s.kwijt - dt);
   s.idleT = reiIdle(s) ? (s.idleT || 0) + dt : 0;             // de idle begint bij beeld 0 (uitR) als hij in de klaarstand komt
+  reiPl = plats; reiCl = cliff;
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);
   const P = reiP(), px = playerX(), dx = px - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
   if (s.vrij) return;
@@ -60622,7 +60917,7 @@ function updateReinier(s, dt, plats, cliff){
       s.t -= s.seq[s.si][2]; s.si++;
       if (s.si >= s.seq.length){
         const laatst = s.seq[s.seq.length - 1][0], dr = laatst === 'draai', hg = laatst === 'hijg';
-        s.x -= s.face * (hg ? D.hijgDisp : dr ? D.draaiDisp : D.uitDisp) * reiScale();   // het anker schuift op naar waar hij nu staat
+        reiAnkerZet(s, s.x - s.face * (hg ? D.hijgDisp : dr ? D.draaiDisp : D.uitDisp) * reiScale());   // het anker schuift op naar waar hij nu staat (niet door een muur)
         s.klaarF = dr ? D.draaiR : D.uitR; s.st = 'klaar'; s.t = 0;   // na het hijgen de klaarstand uitR: de vechtidle loopt verder
         if (!hg && reiTrek(s, 'kettingZak', () => [1, 1, 0])) s.t = REI.klaar - REI.ketting;   // hij pakt door: nauwelijks een adempauze (niet na het hijgen)
       }
@@ -60882,13 +61177,13 @@ function rei2KappenTrek(s){
   return s.zak.pop();
 }
 function rei2Schuif(s, vanF){                                     // het anker schuift naar waar zijn voeten nu staan
-  const D = REI2_DATA; s.x = rei2WX(s, D.voet[vanF] - D.voet.i0);
+  const D = REI2_DATA; reiAnkerZet(s, rei2WX(s, D.voet[vanF] - D.voet.i0), REI2.lijfHalf * rei2S());
 }
 // van het ene beeld naar een beeld uit een andere reeks (staan naar rennen en terug): het midden onder zijn voeten blijft
 // op zijn plek (midden, uit tools/rei2_kleur.py --midden; 'voet' is in de vechtstand de achterste voet en in de ren de steunvoet)
 function rei2Wissel(s, van, naar){
   const V = REI2_DATA.midden || REI2_DATA.voet; if (V[van] == null || V[naar] == null) return;
-  s.x = rei2WX(s, V[van] - V[naar]); s.f = naar;
+  reiAnkerZet(s, rei2WX(s, V[van] - V[naar]), REI2.lijfHalf * rei2S()); s.f = naar;
 }
 function rei2KapRaak(s){
   const D = REI2_DATA, w = rei2W(), px = playerX();
@@ -61105,6 +61400,7 @@ function rei2ZoneTeken(s, bodyX, voeten, scale){
 }
 // ---- het gedrag ----
 function updateReinier2(s, dt, plats, cliff){
+  reiPl = plats; reiCl = cliff;
   reiStemStap(s, dt);
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
   if (s.schok > 0 && s.st !== 'dood') s.schok = Math.max(0, s.schok - dt);
@@ -65128,6 +65424,7 @@ function updateScorp(s, dt, plats, cliff){
   s.glow += dt;
   rijsDraagtMob(s, dt);                             // mee omhoog en omlaag met een lift of rijzend blok
   mobOpZweef(s);                                    // op een zwevende laag blijven
+  tempelOpstapVolg(s, dt);                          // de treden van de tempel op en af (TEMPEL)
   const gap = Math.abs(world - s.x);
 
   if (s.state === 'dying'){
@@ -65646,6 +65943,64 @@ for (let i = 0; i < 40; i++){
   });
 }
 const PROP_SPAN = 40 * 1350;
+
+// ---- dorpslicht: diepte in het savannedorp ----
+// Op verzoek (3-12-2026, The Raid): het dorp mist de diepte van Ishmul. Drie dingen, met `dorpLicht: true` in een level:
+// de ramen van de hoge koepel branden, onder elke fakkel ligt een warme lichtplas op de grond, en elke hut werpt een
+// slagschaduw schuin over de grond, weg van de lage zon (die staat bij avond rechts). De tweede rij hutten en het
+// erfmuurtje staan in de tussenlaag (TUSSEN, `tussenErbij` in een level): hutten zonder deur of gat (hut_rond_achter,
+// hut_koepel_achter) en erf_muur, uit tools/hut_achter.py. Proefstuk Test 106.
+const DORP = {
+  // de ramen per plaatje: [x0, y0, x1, y1] in px van het bronplaatje (maat), uit de donkere vlakken gemeten
+  ramen: { hut_koepel_hoog: { maat: [698, 762], vak: [[180, 300, 213, 357], [324, 299, 364, 356], [474, 300, 505, 356]] } },
+  raam: { kleur: 'rgba(255,168,72,0.92)', gloed: 'rgba(255,140,50,0.9)', blur: 0.18 },   // blur: de gloed om het raam, in Amir
+  schaduw: { dx: -0.9, diep: 0.32, breed: 0.82, alfa: 0.55 },   // in Amir: zo ver schuin opzij (min is naar links), zo diep de grond in
+  plas: { breed: 1.1, hoog: 0.2, alfa: 0.45 }                  // de lichtplas onder een fakkel, in Amir
+};
+const dorpLichtAan = () => !!(level && level.dorpLicht);
+function dorpRaamTeken(p, w, h){
+  if (!dorpLichtAan()) return;
+  const R = DORP.ramen[p.kind]; if (!R) return;
+  const kx = w / R.maat[0], ky = h / R.maat[1], unit = h / (PROPS[p.kind].h * p.scale);
+  ctx.save();
+  ctx.fillStyle = DORP.raam.kleur;
+  ctx.shadowColor = DORP.raam.gloed; ctx.shadowBlur = unit * DORP.raam.blur;
+  for (const [x0, y0, x1, y1] of R.vak){
+    const b = (x1 - x0) * kx * 0.12;                // de rand van het raamgat blijft donker hout
+    ctx.fillRect(x0 * kx + b, y0 * ky + b, (x1 - x0) * kx - 2 * b, (y1 - y0) * ky - 2 * b);
+  }
+  ctx.restore();
+}
+function dorpGrondTeken(groundY, scale, cx, propTerug){
+  if (!dorpLichtAan()) return;
+  const unit = CHAR_H * scale, S = DORP.schaduw, links = -W, rechts = W / viewZoom() + W;
+  for (const p of level.props || []){
+    if (p.far || p.kind.indexOf('hut_') !== 0) continue;
+    const def = PROPS[p.kind], im = propImg[p.kind];
+    if (!def || !im || !im.naturalWidth) continue;
+    const h = unit * def.h * p.scale, w = im.naturalWidth * h / im.naturalHeight;
+    const x = cx + (p.x - world), y = groundY - terrainH(p.x) * scale - propTerug;
+    if (x + w < links || x - w > rechts) continue;
+    const bw = w * S.breed / 2, dx = S.dx * unit, dy = S.diep * unit;
+    const g = ctx.createLinearGradient(0, y, 0, y + dy);
+    g.addColorStop(0, 'rgba(30,10,22,' + S.alfa + ')'); g.addColorStop(1, 'rgba(30,10,22,0)');
+    ctx.save(); ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(x - bw, y); ctx.lineTo(x + bw, y); ctx.lineTo(x + bw + dx, y + dy); ctx.lineTo(x - bw + dx, y + dy);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  const P = DORP.plas;
+  for (const o of level.fakkels || []){
+    const x = cx + (o.x - world), y = groundY - terrainH(o.x) * scale - propTerug + unit * 0.03;
+    if (x < links || x > rechts) continue;
+    const rx = unit * P.breed, ry = unit * P.hoog, flik = fakkelFlik(o);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.translate(x, y); ctx.scale(1, ry / rx);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    g.addColorStop(0, 'rgba(255,150,60,' + (P.alfa * (0.85 + 0.3 * flik)) + ')'); g.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+}
 
 const FAR_GAP_LIFT = 40;     // zo hoog moet achtergronddecor staan om boven een ravijn te mogen
 function drawPlacedFar(groundY){
@@ -66551,7 +66906,7 @@ const TUSSEN = {
             ver:   { s: 0.34, blur: 1.2, nevel: 0.32, zak: 0.14, par: 0.62 } },
   // per soort (begin van de naam): lichte stenen en lemen muren worden in de nevel te wit, die gaan eerst wat naar de
   // landkleur van het uitzicht (donker); een hut zakt minder ver weg, anders zie je alleen het dak (zak)
-  per: { hut_: { zak: 0.06, donker: 0.22 }, put_: { zak: 0.04, donker: 0.2 }, sav_: { donker: 0.28 }, baobab_: { donker: 0.16 },
+  per: { hut_: { zak: 0.06, donker: 0.22 }, erf_: { zak: 0.03, donker: 0.2 }, put_: { zak: 0.04, donker: 0.2 }, sav_: { donker: 0.28 }, baobab_: { donker: 0.16 },
          dood_: { donker: 0.18 } },
   // tussen: true: per vak van zoveel wereld-px een groepje uit deze lijst (gewicht, wat erin staat: [soort, dx in Amir,
   // schaal ten opzichte van de diepte]); vast per level via een hash op de naam, geen kans in het spel
@@ -66568,7 +66923,7 @@ const TUSSEN = {
   ],
   soort: { boom: ['acacia', 'acacia', 'acacia_hoog', 'acacia_scheef', 'acacia_jong', 'baobab_groot', 'baobab_kaal'],
            dood: ['dood_hoog', 'dood_breed', 'dood_stomp'], struik: ['struik_a', 'struik_b', 'struik_c'],
-           rots: ['sav_kopje', 'sav_tafelrots', 'sav_kopje'], hut: ['hut_rond', 'hut_koepel_groot', 'hut_koepel_hoog'] }
+           rots: ['sav_kopje', 'sav_tafelrots', 'sav_kopje'], hut: ['hut_rond_achter', 'hut_koepel_achter'] }   // achter staan alleen hutten zonder deur of raam (DORP)
 };
 const tussenCache = {};
 let tussenVoor = null, tussenLijst = [];
@@ -66592,7 +66947,7 @@ function tussenNu(){
   if (!level || !level.tussen || sceneCfg().biome || stadAan()) return [];
   if (tussenVoor !== level){
     tussenVoor = level;
-    tussenLijst = (level.tussen === true ? tussenAuto(level) : level.tussen).filter(q => PROPS[q.k])
+    tussenLijst = (level.tussen === true ? tussenAuto(level) : level.tussen).concat(level.tussenErbij || []).filter(q => PROPS[q.k])
       .map(q => { const per = Object.keys(TUSSEN.per).find(p => q.k.indexOf(p) === 0);
                   return Object.assign({ donker: 0 }, TUSSEN.diepte[q.d === 'ver' ? 'ver' : 'dicht'], per ? TUSSEN.per[per] : null, q); })
       .sort((a, b) => a.par - b.par);                  // het verste eerst
@@ -68053,7 +68408,7 @@ function loop(now){
     // keien (vlak voor de lichtkaart), anders tekenen die over de schaduw heen en zie je op een
     // trede of een kei geen schaduw.
     const amirSchaduw = () => {
-      if (stadAan() && stadOpStrak()) return;          // op de strakke luifel: de zachte schaduw in de kuil (stadLuifelStrakTeken)
+      if (stadOpStrak()) return;                       // op de strakke luifel: de zachte schaduw in de kuil (stadLuifelStrakTeken)
       // supportHeight kijkt op world, en tijdens het tekenen is dat de camera: met de meekijkende camera lag die een
       // eind voor Amir uit, en op een smalle steun (het rieten dak van een kraam, een tafel, een kei) viel de schaduw dan
       // op de straat. Daarom even op zijn eigen plek (pWorld) zoeken.
@@ -68228,6 +68583,7 @@ function loop(now){
 
     if (level && level.props){
       const propTerug = (groundY - edgeCrust(groundY)) * PROP_ACHTER;
+      dorpGrondTeken(groundY, scale, cx, propTerug);   // dorpslicht: slagschaduwen van de hutten en lichtplassen onder de fakkels (DORP)
       for (const pass of [false]){                  // ver weg staat al achter de grond getekend
         for (const p of level.props){
           if (!!p.far !== pass) continue;
@@ -68258,6 +68614,7 @@ function loop(now){
           if (p.flip){ ctx.translate(pw2, 0); ctx.scale(-1, 1); }
           ctx.drawImage(src2, 0, 0, pw2, ph2);
           hangersTeken(p, def.src, pw2, ph2, ph2 / (def.h * p.scale));   // de hangers aan een savannegebouw (HANGER)
+          if (!p.far) dorpRaamTeken(p, pw2, ph2);      // dorpslicht: brandende ramen (DORP)
           ctx.restore();
         }
       }
@@ -68344,6 +68701,7 @@ function loop(now){
       }
     }
     winkelVoor(groundY, scale, cx); kivTeken(groundY, scale, cx); dukaZegTeken(groundY, scale, cx);   // binnen: de marktman en de toonbank, voor de personages en achter Amir (zie "de winkel")
+    kivTempelTeken(groundY, scale, cx);            // Kivuli bij de tempel (The Raid): na de tempel, de hutten, het dorpsdecor en de wal, want hij wandelt door het dorp; achter de personages
 
     // de speer die in de grond staat, met een E erboven als je dichtbij bent
     if (!spearFound && spearX !== null && !jav && !imgReady(spearImg)){
@@ -71437,6 +71795,10 @@ function readLevel(txt){
            kruinen: !!o.kruinen,                     // acaciakruinen voor de camera (KRUINEN)
            tussen: o.tussen === true ? true : Array.isArray(o.tussen) ? o.tussen.filter(q => PROPS[q.k]).map(q => ({ x: Number(q.x), k: q.k, f: !!q.f, d: q.d === 'ver' ? 'ver' : 'dicht',
                      ...['s', 'blur', 'nevel', 'zak', 'par'].reduce((m, n) => (q[n] != null ? Object.assign(m, { [n]: Number(q[n]) }) : m), {}) })) : undefined,
+           // de tweede rij van het dorp bovenop de vaste spreiding (DORP): dezelfde vorm als een tussen-lijst
+           tussenErbij: Array.isArray(o.tussenErbij) ? o.tussenErbij.filter(q => PROPS[q.k]).map(q => ({ x: Number(q.x), k: q.k, f: !!q.f, d: q.d === 'ver' ? 'ver' : 'dicht',
+                     ...['s', 'blur', 'nevel', 'zak', 'par'].reduce((m, n) => (q[n] != null ? Object.assign(m, { [n]: Number(q[n]) }) : m), {}) })) : undefined,
+           dorpLicht: !!o.dorpLicht,                    // brandende ramen, lichtplassen en slagschaduwen in het dorp (DORP)
            // dorpsdecor: id uit het VILLAGE-register, x in de wereld, flip en depth (0..1)
            village: (o.village || []).filter(q => VILLAGE[q.id])
                                      .map(q => ({ id: q.id, x: Number(q.x), flip: !!q.flip,
@@ -71630,7 +71992,8 @@ function readLevel(txt){
                                                        richels: Array.isArray(q.richels) ? q.richels.map(r => ({ dx: Number(r.dx) || 0, h: Number(r.h) || 200, breed: Number(r.breed) || 600 })) : [] })) : undefined,   // rotsen met richels (KOPJE)
            loopPutten: Array.isArray(o.loopPutten) ? o.loopPutten.map(q => ({ x: Number(q.x), s: Number(q.s) || 1, f: !!q.f, soort: q.soort === 'stad' ? 'stad' : undefined })) : undefined,   // de loopput (LOOPPUT)
            tempels: Array.isArray(o.tempels) ? o.tempels.map(q => ({ x: Number(q.x), f: !!q.f })) : undefined,   // de tempel (TEMPEL)
-           raid: Array.isArray(o.raid) ? o.raid.filter(q => q && RAID.stuk[q.k]).map(q => ({ k: q.k, x: Number(q.x), f: !!q.f, kei: q.kei === false ? false : undefined, open: !!q.open })) : undefined,   // de stukken van The Raid (RAID)
+           raid: Array.isArray(o.raid) ? o.raid.filter(q => q && RAID.stuk[q.k]).map(q => ({ k: q.k, x: Number(q.x), f: !!q.f, kei: q.kei === false ? false : undefined, open: !!q.open,
+                                                                       schaal: q.schaal != null ? Number(q.schaal) : undefined, kleur: q.kleur || undefined, spawn: q.spawn === false ? false : undefined })) : undefined,   // de stukken van The Raid (RAID); schaal, kleur en spawn: false voor een tent als decor
            zwammen: Array.isArray(o.zwammen) ? o.zwammen.map(q => ({ x: Number(q.x), k: q.k === 'gloei' ? 'gloei' : 'paddo', v: q.v ? 1 : 0, s: Number(q.s) || 1, f: !!q.f })) : undefined,   // losse paddenstoeltjes (HOLSTAM.zwam)
            holstammen: Array.isArray(o.holstammen) ? o.holstammen.map(q => ({ x: Number(q.x), s: Number(q.s) || 1, n: q.n != null ? Number(q.n) : undefined, vlieg: q.vlieg === true, anker: q.anker === 'r' ? 'r' : undefined, boma: q.boma === true || undefined,
                                                                        hol: q.hol ? { dx: Number(q.hol.dx) || 0, inhoud: ['goud', 'ruimte', 'uitzicht', 'ingang'].includes(q.hol.inhoud) ? q.hol.inhoud : 'kalebas', vondst: q.hol.vondst === 'kist' ? 'kist' : 'kalebas', goud: q.hol.goud != null ? Number(q.hol.goud) : undefined, f: !!q.hol.f, kruis: q.hol.kruis === true, h: q.hol.h != null ? Number(q.hol.h) : undefined } : undefined })) : undefined,   // de holle stam (HOLSTAM)
@@ -73234,6 +73597,7 @@ const SUBS = {
   'Test 102: Savanna Vegetation': 'All the new savanna trees, shrubs and grass side by side, then a sandstorm',
   'Test 103: Middle Layer': 'Now and then a tree about fifty metres away, between the background and the ground',
   'Test 105: The Raid': 'The savanna map for Co-op: the bandit camp, the spawn rock, the village wall and the temple',
+  'Test 106: Village Depth': 'The village of The Raid with a second row of huts, a yard wall and village light',
   'Test 96: Attack tickets': 'Only an enemy with a ticket attacks: one in front, one behind, the rest wait their turn',
   'Test 88: Mkuki': 'Amir in the Mkuki outfit of the spear tribe, every animation in one short walk',
   'Test 85: Roll outfit': 'V rolls in the normal outfit, C in the monk outfit, and he keeps what he rolled in',
@@ -79905,6 +80269,10 @@ sandboxEl.querySelectorAll('button[data-veg]').forEach(b => b.onclick = () => {
 sandboxEl.querySelectorAll('button[data-vloer]').forEach(b => b.onclick = () => sbRots(b.dataset.vloer, true));
 // het savannedorp: een hut of put op dezelfde plek als een schild, lui geladen
 sandboxEl.querySelectorAll('button[data-sdorp]').forEach(b => b.onclick = () => { propLaad(b.dataset.sdorp); sbSchild(b.dataset.sdorp); });
+document.getElementById('sbdorplicht').onclick = e => {   // dorpslicht aan of uit (DORP)
+  if (level){ level.dorpLicht = !level.dorpLicht; e.currentTarget.textContent = 'Village light: ' + (level.dorpLicht ? 'on' : 'off'); }
+  cv.focus();
+};
 document.getElementById('sbhangers').onclick = e => {   // de hangers aan de hutten: knikkerzak, altijd twee, of uit
   hangerModus = (hangerModus + 1) % HANGER_MODI.length; hangerLevel = null; hangerLaad();
   e.currentTarget.textContent = 'Hangers: ' + HANGER_MODI[hangerModus]; cv.focus();
@@ -81013,6 +81381,9 @@ document.getElementById('sbkeirol').onclick = () => {
   if (q.kei === 'gerold'){ q.kei = undefined; q.keiT = null; } else raidKeiRol(true);
   cv.focus();
 };
+document.getElementById('sbdeurklap').onclick = () => { raidPoortRaak(true, sbRaidStuk('huis')); cv.focus(); };
+document.getElementById('sbdeurkapot').onclick = () => { raidPoortZet(0, sbRaidStuk('huis')); cv.focus(); };
+document.getElementById('sbdeurheel').onclick = () => { raidPoortZet(RAID.poort.levens, sbRaidStuk('huis')); cv.focus(); };
 document.getElementById('sbtentflap').onclick = () => { sbRaidStuk('tent'); raidTentOpen(0, true); cv.focus(); };
 document.getElementById('sbraidweg').onclick = () => { if (level.raid) level.raid.length = 0; raidLeg(); cv.focus(); };
 document.getElementById('sbtempelkal').onclick = () => { (level.tempels || []).forEach((q, i) => tempelKalebasZet(i)); cv.focus(); };
@@ -84200,7 +84571,7 @@ function pvpStap(rdt){
     pvpZendSnel(Object.assign({ t: 's', q: ++pvp.qs, tm: +pvpNu().toFixed(3), ak: pvp.coop && !pvp.host && pvp.nets[0] ? pvp.nets[0].v.q : undefined, x: Math.round(playerX()), h: Math.round(ph), f: facing, hu: +hurt.toFixed(2),
       sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
       iv: invuln > 0 ? 1 : 0, bk: pvp.coop && stokBlokOp() ? 1 : undefined, du: +duckT.toFixed(2), ds: +duckShare.toFixed(2), ...mkSpeerZend(),
-      bl: pvpBlindT > 0 ? 1 : undefined, lm: pvp.dw ? pvp.levens : undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2)]) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof, en mijn hartjes (Extra life)   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
+      bl: pvpBlindT > 0 ? 1 : undefined, lm: pvp.dw ? pvp.levens : undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof, en mijn hartjes (Extra life)   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
   }
   if (pvp.coop) mpcVriesWacht(rdt);                 // Co-op: een freeze die niet afloopt laat Amir niet voorgoed staan
   if (pvp.coop) mpcSlagWacht(rdt);                  // Co-op: een slag die op een frame blijft staan gaat los, en de stand gaat naar de tester-logging
@@ -84748,7 +85119,7 @@ const MP_ISHMUL_LEVEL = (() => {
 // The Raid, de derde map van Co-op Survival (op verzoek, 2-12-2026): de savanne bij avond, met de opbouw van Test 105. Van
 // rechts naar links het bandietenkamp (twee tenten, drie kooien met een hyena, een bandiet en een slang), de vlakte waar het
 // team begint, de spawnrots met de kei voor de linkeropening, de dorpsmuur met de poort (zeven levens, de kar ervoor om op de
-// muur te komen), het dorp met de put en drie hutten, de tempel, en een huis aan het einde. De vijanden komen uit de tenten,
+// muur te komen), het dorp met de put en drie hutten, de tempel, en het huis van het dorpshoofd aan het einde. De vijanden komen uit de tenten,
 // de rots en de kooien (raidSpawnPlek), niet uit deuren; de winkel is de winkelkamer van Co-op, ver van de map, zoals
 // bij Ishmul. De instellingen per map staan in MPC_KAARTEN.raid
 const MP_RAID_LEVEL = (() => {
@@ -84761,12 +85132,17 @@ const MP_RAID_LEVEL = (() => {
     view: 0.8, hpBalk: true, zicht: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
     vredig: true, combo: true, multikill: false, rapport: false, geenEinde: true,
     stof: true, rugMax: 1, dakRand: true,
-    raid: [ {k: 'tent', x: -850}, {k: 'tent', x: -1850}, {k: 'rots', x: -3900}, {k: 'wal', x: -6300} ],
+    // de rechtertent is decor (op verzoek, 3-12-2026): kleiner, groenblauw, half achter de rand, en geen spawnplek meer
+    raid: [ {k: 'tent', x: -850, schaal: 0.8, kleur: {draai: -35, verzadig: 0.85, licht: 0.95}, spawn: false},
+            {k: 'tent', x: -1850}, {k: 'rots', x: -3900}, {k: 'wal', x: -6300},
+            // het huis van het dorpshoofd, links van de tempel met de deur naar de tempel toe: is de poort kapot, dan slaan
+            // de bandieten op zijn deur, en valt die, dan is het potje verloren (raidDoelStuk, op verzoek 3-12-2026)
+            {k: 'huis', x: -12900} ],
+    rechtsWall: -650,                                // de rechtergrens: het level houdt op in de rechtertent
     tempels: [ {x: -10350} ],
     // de kooien gaan open als er een vijand van die soort uit moet (open: 'mpc'), met het deurtje naar de vlakte
     dierkooien: [ {x: -1300, maat: 'hoog', doek: 'over', dier: 'bandiet', open: 'mpc', deur: 'l'},
-                  {x: -2450, maat: 'laag', doek: 'half', dier: 'hyena', f: 1, open: 'mpc', deur: 'l'},
-                  {x: -250, maat: 'slang', doek: 'half', dier: 'slang', open: 'mpc', deur: 'l'} ],
+                  {x: -2450, maat: 'laag', doek: 'half', dier: 'hyena', f: 1, open: 'mpc', deur: 'l'} ],
     kistjes: [ {x: -1420} ],
     tonnen: [],
     wapenrekken: [ {x: -7640, n: 4} ],               // in het dorp, achter de muur
@@ -84774,7 +85150,7 @@ const MP_RAID_LEVEL = (() => {
     fakkels: [ {x: -6760, y: 0.9, s: 1},
                {x: -7980, y: 0.75, s: 1}, {x: -8590, y: 0.7, s: 1}, {x: -9130, y: 0.8, s: 1} ],
     spawns: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], hppotions: [], rocks: [],
-    props: [ {x: -380, k: 'gras_a'}, {x: -1080, k: 'struik_c', f: 1}, {x: -2250, k: 'gras_b'}, {x: -2600, k: 'dood_stomp'},
+    props: [ {x: -1080, k: 'struik_c', f: 1}, {x: -2250, k: 'gras_b'}, {x: -2600, k: 'dood_stomp'},
              {x: -2750, k: 'acacia'}, {x: -2900, k: 'gras_b'}, {x: -2980, k: 'gras_c', f: 1}, {x: -3060, k: 'struik_a'},
              {x: -3150, k: 'gras_a'}, {x: -3230, k: 'gras_b', f: 1},
              {x: -5150, k: 'gras_c'}, {x: -5260, k: 'acacia_scheef'}, {x: -5420, k: 'struik_b'}, {x: -5520, k: 'gras_a', f: 1},
@@ -84783,10 +85159,8 @@ const MP_RAID_LEVEL = (() => {
              {x: -8100, k: 'hut_koepel_groot'}, {x: -8420, k: 'gras_c'},
              {x: -8700, k: 'hut_rond'}, {x: -9000, k: 'gras_a', f: 1},
              {x: -9330, k: 'hut_koepel_hoog'},
-             {x: -11300, k: 'baobab_groot'}, {x: -11530, k: 'gras_b'},
-             {x: -11850, k: 'hut_koepel_groot', f: 1},
-             {x: -12200, k: 'struik_b'}, {x: -12450, k: 'dood_breed'} ],
-    cliffs: [ {x: -12900, s: 1.4} ],
+             {x: -11300, k: 'baobab_groot'}, {x: -11530, k: 'gras_b'} ],
+    cliffs: [ {x: -14200, s: 1.4} ],                 // achter het huis van het dorpshoofd (de laatste hut is eruit, 3-12-2026)
     ends: [], tips: []
   };
   // dezelfde winkelkamer als de andere maps, ver van de map (en de achterkamer van het geheim, zoals bij Ishmul)
@@ -85710,6 +86084,7 @@ function mpcDodenStap(){
   const C = pvp.coop, S = pvp.spelers;
   for (const p of S){ if (mpcDood(p)){ if (C.doodT[p] == null) C.doodT[p] = C.t; } else delete C.doodT[p]; }
   for (const k in C.doodT) if (!S.includes(+k)) delete C.doodT[k];
+  if (C.huisOm != null){ if (C.t >= C.huisOm) mpcEinde(); return; }   // The Raid: de deur van het huis van het dorpshoofd is gevallen
   if (S.every(mpcDood) && !mpcReviveKomt()){         // een hart of de veren brengen nog iemand terug: nog geen game over
     if (C.eindOm == null) C.eindOm = C.t + mpcEindWacht();   // eerst de val van de laatste uitspelen, dan pas het eindscherm
     if (C.t >= C.eindOm) mpcEinde();
@@ -85761,7 +86136,7 @@ function mpcEinde(){
   const C = pvp.coop;
   if (C.fase === 'uit') return;
   C.eindOm = null;
-  const e = { score: C.score, ronde: C.ronde, tijd: Math.round(C.t), kills: C.kills, ep: C.ep ? { i: C.ep.i, alles: !!C.ep.alles } : undefined };
+  const e = { score: C.score, ronde: C.ronde, tijd: Math.round(C.t), kills: C.kills, ep: C.ep ? { i: C.ep.i, alles: !!C.ep.alles } : undefined, huis: C.huisOm != null ? 1 : undefined };
   pvpZend({ t: 'ceind', e });
   mpcEindToon(e);
 }
@@ -85782,7 +86157,7 @@ function mpcEindToon(e){
   const el = pvpEl('mpeind');
   el.innerHTML = '';
   const regel = (t, k) => { const p = document.createElement('p'); p.textContent = t; if (k) p.className = k; el.append(p); return p; };
-  regel('Game over', 'kop');
+  regel(e.huis ? "The chief's house has fallen" : 'Game over', 'kop');   // The Raid: verloren omdat de deur van het huis viel
   regel((pvp.solo ? 'Score: ' : 'Team score: ') + e.score, 'score');
   regel('Survived until round ' + e.ronde + ', in ' + m + ':' + s + ' (' + e.kills + ' kills)');
   const hoog = regel('', 'best'), rec = regel('', 'rec');   // de high score en het record, ingevuld door hsEindToon
@@ -86068,7 +86443,7 @@ function mpCoopOntvang(m){
   if (m.t === 'hlvrij'){ if (!pvp.host) hinderVrijLokaal(m.i); return true; }
   if (m.t === 'ton'){ if (!tonnen.some(t => t.mpId === m.d.id)) mpcTonZet(m.d, true); return true; }
   if (m.t === 'tkal'){ if (!pvp.host) tempelKalebasZet(m.i); return true; }      // de host legde een kalebas op het altaar (TEMPEL)
-  if (m.t === 'rpoort'){ if (!pvp.host) raidPoortZet(m.n); return true; }    // een klap op de poort van The Raid (RAID)
+  if (m.t === 'rpoort'){ if (!pvp.host) raidPoortZet(m.n, m.k === 'huis' ? raidHuis() : raidWal()); return true; }    // een klap op de poort of de deur van het huis van The Raid (RAID)
   if (m.t === 'rkei'){ if (!pvp.host) raidKeiRol(true); return true; }       // de kei rolt weg
   if (m.t === 'rtent'){ if (!pvp.host) raidTentOpen(m.i, true); return true; }   // er komt iemand uit een tent
   if (m.t === 'rkooi'){ const k = dkLijst[m.i]; if (!pvp.host && k) raidKooiOpen(k, null, true); return true; }   // een kooi gaat open
@@ -86117,7 +86492,8 @@ function mpCoopOntvang(m){
   if (m.t === 'winkel'){ if (!pvp.host){ C.winkelGeheim = !!m.g; C.winkelKiv = m.kv || null; C.winkelVersie = m.v || null; if (laadWacht) C.winkelStraks = true; else mpcWinkelIn(m.g, m.kv); } return true; }
   if (m.t === 'kivep'){ C.kivEp = { i: m.i, kv: m.kv }; return true; }   // Kivuli in een level: wat de host besliste (mpEpKivStart)
   if (m.t === 'kivin'){ if (!pvp.host) kivBinnen(); return true; }     // Kivuli komt binnen (versie 2)
-  if (m.t === 'kivtempel'){ if (!pvp.host) kivTempelStart(m.kv); return true; }   // Kivuli verschijnt bij de tempel (The Raid)
+  if (m.t === 'kivtempel'){ if (!pvp.host) kivTempelStart(m.kv); return true; }
+  if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
   if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen

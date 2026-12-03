@@ -595,7 +595,7 @@ brug moeten kunnen lopen.
   kooiman, kruisboog, zweepman en hyena (en de panter, die `updateHyena` deelt) volgt de vloer met `opstapVolg`.
   Een uitzondering op "vijanden gaan niet over treden", maar alleen voor terrassen met de vlag; elke andere trede houdt ze
   tegen zoals altijd.
-- **Slangen en schorpioenen** blijven beneden (`geenOpstap` in `slangSchuif` en `scpBlocked`): voor hen is 28 een hele trede.
+- **Slangen en schorpioenen** blijven beneden (`geenOpstap` in `slangSchuif` en `scpBlocked`): voor hen is 28 een hele trede. Behalve op de treden van de tempel van The Raid: die lopen ze op en af (`tempelTrede`, `tempelOpstapVolg`).
 - `opstapBij` zoekt tot 160 voorbij de rand van een opstapje: de bandiet kijkt een halve lijfbreedte vooruit, en met 60 bleef
   hij op de laatste trede staan.
 - Een trap van opstapjes af (`opstapTrap`, met de plek waar hij staat als `x0` in `dropAhead`, vanuit `knockBlocked` en de

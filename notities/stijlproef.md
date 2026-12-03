@@ -54,6 +54,11 @@ knippen verlengd (een strook herhaald), zodat de balk boven Amirs hoofd uitkomt.
   slang bleef aan de linkerkant staan, een hyena aan de rechterkant.
 - Getekend in `drawClimb` na de kruipstam, dus achter de personages (`loopputTeken`).
 - Nagekeken met Playwright: tegen de muur, de sprong, staan, de steek en de worp bovenop, eraf lopen.
+- **Een put waar je langs loopt staat hoger dan de looplijn** (op verzoek, 3-12-2026, voor elk level en elk bouwstuk
+  voortaan): zet je de put als decor neer waar Amir en de vijanden ervoor langs lopen (zoals in The Raid, `put_bruin.png`
+  in `RAID.stuk.wal`), dan ligt de voet van de stenen muur zo'n 14 px (in de plaat op 259 px per Amir) boven de looplijn,
+  net als de hutten, de tent en de spawnrots. Op de looplijn zelf loopt Amir over de stenen voet. Een loopvlak of deksel
+  dat erbij hoort gaat evenveel mee omhoog. De echte loopput (`loopPutten`) houdt je tegen en staat wel op de grond.
 - In Test 97 de savanneversie na de drie putten (x -7150). In de sandbox in de rij **Savannedorp**: **Loopput**,
   **Loopput stad** (elke klik een verder) en **Weg**.
 

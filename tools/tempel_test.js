@@ -86,6 +86,26 @@ const srv = http.createServer((q, r) => {
   // een kalebas die er nog ligt: geen tweede, en de zak trekt niet
   const dubbel = await page.evaluate(() => { tempelZak = [true]; tempelKalebasZet(0); tempelRonde(); return { n: hppotions.filter(p => p.tempel === 0).length, zak: tempelZak.length }; });
   ok('geen tweede kalebas, de zak blijft', dubbel.n === 1 && dubbel.zak === 1, dubbel);
+  // slangen, schorpioenen en de andere vijanden lopen de treden op (tempelTrede): Amir bovenop, zij van rechts
+  for (const k of ['groen', 'scorp', 'fosfor', 'bandiet', 'hyena1']){
+    await page.evaluate(() => { snakes.length = 0; scorps.length = 0; bandieten.length = 0; hyenas.length = 0; fosforGroepen.length = 0; fosforSlangen.length = 0; });
+    await page.evaluate(() => { world = level.tempels[0].x; ph = 112; pvh = 0; });
+    await page.waitForTimeout(300);
+    await page.evaluate(([k, x]) => sbSpawn(k, 1, x, 0), [k, tr[0].r + 260]);
+    if (k === 'fosfor')                             // de groep kronkelt rond haar plek: leg die op de treden, Amir ver weg
+      await page.evaluate(([c, x]) => { world = x; ph = 0; for (const g of fosforGroepen){ g.c = c; g.zag = false; } for (const s of fosforSlangen) s.state = 'rond'; }, [tr[1].r - 40, tr[0].r + 1400]);
+    let hoog = 0;
+    for (let i = 0; i < 40; i++){
+      await page.waitForTimeout(200);
+      hoog = Math.max(hoog, await page.evaluate(() => {
+        const l = [...snakes, ...scorps, ...bandieten, ...hyenas, ...fosforSlangen];
+        return Math.max(0, ...l.map(s => s.base || 0));
+      }));
+      if (hoog >= 56) break;
+    }
+    ok(k + ' loopt de treden op', hoog >= 56, hoog);
+  }
+  await page.evaluate(() => { snakes.length = 0; scorps.length = 0; bandieten.length = 0; hyenas.length = 0; fosforGroepen.length = 0; fosforSlangen.length = 0; ph = 0; world = level.tempels[0].x + 900; });
   // Weg
   await page.evaluate(() => document.getElementById('sbtempelweg').click());
   ok('Weg haalt alles weg', await page.evaluate(() => !level.tempels.length && !level.terraces.some(t => t.tp) && !hppotions.some(p => p.tempel != null)));

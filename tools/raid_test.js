@@ -35,13 +35,13 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(([n, x]) => { raidPoortZet(n); world = x + 330; ph = 0; facing = -1; }, [n, wal.px]);
     await wacht(700); await foto('poort_' + n);
   }
-  meld(await p.evaluate(() => level.zwevers.some(z => z.rd && z.onder > 300) && !level.terraces.some(t => t.rd && t.h > 400)), 'kapot: de wal is een zwevende laag boven de gang');
+  meld(await p.evaluate(w => level.zwevers.some(z => z.rd && z.onder > 300) && !level.terraces.some(t => t.rd && t.h > 400 && Math.abs(t.r - w) < 5), wal.px), 'kapot: de wal is een zwevende laag boven de gang');
   await p.evaluate(x => { world = x - 250; ph = 0; facing = -1; }, wal.px);
   await wacht(900); await foto('poort_gang');
   const vg = await p.evaluate(() => raidWal()._vaag);
   meld(vg > 0.5, 'in de gang vervaagt de voorkant (' + vg.toFixed(2) + ')');
   await p.evaluate(() => raidPoortZet(RAID.poort.levens));
-  meld(await p.evaluate(() => level.terraces.some(t => t.rd && t.h > 400)), 'weer heel: de wal is weer een blok');
+  meld(await p.evaluate(w => level.terraces.some(t => t.rd && t.h > 400 && Math.abs(t.r - w) < 5), wal.px), 'weer heel: de wal is weer een blok');
   // de kei
   const rots = await p.evaluate(() => raidStukken('rots')[0].x);
   await p.evaluate(x => { world = x + 250; ph = 0; facing = -1; }, rots);
@@ -56,11 +56,13 @@ const srv = http.createServer((q, r) => {
     const oud = raidKnikker; raidKnikker = pl => pl.find(q => q.id === id) || pl[0];
     try { mpcSpawn({ k, hard: !!hard }); } finally { raidKnikker = oud; }
   }, [k, id, hard]);
-  const tent = await p.evaluate(() => raidWx(raidStukken('tent')[0], RAID.stuk.tent, 576, nowScale()));
+  // de eerste tent die een spawnplek is (de rechtertent is decor, spawn: false)
+  const ti = await p.evaluate(() => raidStukken('tent').findIndex(q => q.spawn !== false));
+  const tent = await p.evaluate(i => raidWx(raidStukken('tent')[i], RAID.stuk.tent, 576, nowScale()), ti);
   await p.evaluate(x => { world = x - 500; facing = 1; }, tent);
   await wacht(600);
-  await spawn('bandiet', 't0');
-  const ut = await p.evaluate(x => ({ dx: bandieten.map(o => Math.round(o.x - x)), o: raidStukken('tent')[0]._o }), tent);
+  await spawn('bandiet', 't' + ti);
+  const ut = await p.evaluate(([x, i]) => ({ dx: bandieten.map(o => Math.round(o.x - x)), o: raidStukken('tent')[i]._o }), [tent, ti]);
   meld(ut.dx.some(d => Math.abs(d) < 150) && ut.o > 0, 'een bandiet uit de tent, de flap gaat open (' + JSON.stringify(ut) + ')');
   await wacht(250); await foto('tent_1');
   await wacht(700); await foto('tent_2');
@@ -108,6 +110,43 @@ const srv = http.createServer((q, r) => {
   // staat Amir buiten, dan gaan ze op hem af
   const doel = await p.evaluate(() => bandieten.map(o => mpcDoel(o)));
   meld(doel.every(d => d === 0), 'staat Amir buiten, dan is hij het doel (' + doel.join(',') + ')');
+  await p.evaluate(() => { bandieten.length = 0; });
+  // het huis van het dorpshoofd: de deur in elke stand, van buiten (rechts)
+  const deur = await p.evaluate(() => { const q = raidHuis(); return q ? raidPoortX(q) : null; });
+  meld(deur != null, 'het huis van het dorpshoofd staat links van de tempel');
+  for (const n of [7, 6, 4, 2, 0]){
+    await p.evaluate(([n, x]) => { raidPoortZet(n, raidHuis()); world = x + 420; ph = 0; facing = -1; }, [n, deur]);
+    await wacht(700); await foto('deur_' + n);
+  }
+  await p.evaluate(() => raidPoortZet(RAID.poort.levens, raidHuis()));
+  meld(await p.evaluate(x => level.terraces.some(t => t.rd && t.h > 1000 && Math.abs(t.r - x) < 5), deur), 'het huis is een muur tot boven het dak, met de rechterkant op de deur');
+  // zolang de poort staat is de deur geen doel
+  meld(await p.evaluate(() => raidDoelStuk() === raidWal()), 'zolang de poort staat slaan ze op de poort');
+  // de poort kapot: drie bandieten bij de tempel, Amir ver weg bij de rots, dan slaan ze op de deur
+  await p.evaluate(([px, dx]) => {
+    raidPoortZet(0);
+    world = px + 1200; ph = 0; facing = -1;
+    for (let i = 0; i < 3; i++){ const o = mpcMaak({ k: 'bandiet', hard: false }, dx + 300 + i * 140, 1, 0); mpcNaMaak(o, { k: 'bandiet', hard: false }, null); }
+  }, [wal.px, deur]);
+  meld(await p.evaluate(() => raidDoelStuk() === raidHuis()), 'de poort kapot: nu is de deur het doel');
+  await wacht(4500);
+  await p.evaluate(x => { world = x + 520; ph = 0; facing = -1; }, deur);
+  await wacht(300); await foto('deur_aanval');
+  await p.evaluate(x => { world = x + 4000; }, deur);
+  await wacht(3500);
+  const dhp = await p.evaluate(() => raidHuis().hp);
+  meld(dhp < 7, 'bandieten slaan op de deur als de poort kapot is (nog ' + dhp + ' van 7)');
+  meld(await p.evaluate(() => JSON.stringify(raidNetUit()) === JSON.stringify([0, 1, raidHuis().hp])), 'de deur gaat mee in cs (' + await p.evaluate(() => JSON.stringify(raidNetUit())) + ')');
+  // Amir vlak bij een bandiet aan de deur: dan vecht die met hem (RAID.huis.bij)
+  const doel2 = await p.evaluate(() => { const o = bandieten[0]; world = o.x + 40; ph = 0; facing = -1; return mpcDoel(o); });
+  meld(doel2 === 0, 'staat Amir bij een bandiet aan de deur, dan is hij het doel (' + doel2 + ')');
+  // de deur valt: het eindscherm met de eigen tekst
+  await p.evaluate(() => { bandieten.length = 0; const q = raidHuis(); while (q.hp > 0){ q.inv = 0; raidPoortRaak(false, q); } });
+  await wacht(500); await foto('deur_gevallen');
+  await wacht(3200);
+  const eind = await p.evaluate(() => ({ fase: pvp.coop.fase, t: (document.getElementById('mpeind') || {}).innerText || '' }));
+  meld(eind.fase === 'uit' && /chief's house has fallen/.test(eind.t), 'de deur gevallen: het eindscherm (' + eind.t.split('\n')[0] + ')');
+  await foto('deur_eind');
   meld(!fout.length, 'geen fouten in de console' + (fout.length ? ': ' + fout[0] : ''));
   console.log(fouten ? fouten + ' FOUT' : 'alles OK', '- schermafdrukken in', UIT);
   await b.close(); srv.close();

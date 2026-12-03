@@ -80,7 +80,7 @@ stop en uitvalskap iets geler (0,05), ren en de volle draai geel en donker (0,06
 ## Hijgen na de draaizwaai (03-12-2026)
 
 Tom vond het gezicht recht naar de camera (d28 tot d37, met de stop van 0,25 s op d32) niet mooi, en wilde geen stil
-beeld in het strafvenster (regel 18). Nu: na de volle draai (v20, het eind van `draai360`) hijgt hij een keer zwaar,
+beeld in het strafvenster (regel 19). Nu: na de volle draai (v20, het eind van `draai360`) hijgt hij een keer zwaar,
 voorover, de bijl hangend achter zich (set `hijg`, w0 tot w35, samen `REI.hijg.duur` 0,9 s), en vloeit dan over in de
 klaarstand uitR met de vechtidle. Het strafvenster (`reiOpen`) ligt op het hijgen; de frontframes d25 tot d58 vallen weg.
 
@@ -282,7 +282,9 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
    slaat de draaizwaai (`reiZwaaiRaak`) je wapen uit de hand, ook als je blok hem vangt (dan geen leven en geen Dazed):
    `wapenKwijt(fromLeft)`. De speer vliegt in een boog (`ontwVlucht`) en landt als losse speer (`eigenSpeerLos`, E zoals
    altijd); een speer op je rug trek je pas na `rugNa` (1,6 s). De stokken vliegen apart weg en landen als `losseStokken`
-   (plaatje `design/stokken/los.png`, uit `karakters/amir/stokken/bron/stok_grok.jpg`); tot je ze met E opraapt
+   (plaatje `design/stokken/los.png`, uit `karakters/amir/stokken/bron/stok_grok.jpg`; de stokken uit de winkel en Kovu
+   hebben een eigen `los_<soort>.png` uit `tools/stok_los.py`, en er vallen de stokken die je had: `ontwStokSoorten`, bij Kovu
+   Kovu en de stok ernaast, in Co-op als vijfde veld in `lk`); tot je ze met E opraapt
    (`stokOpraap`, in `toggleSpear`) is `stokKwijt` waar: geen stokbeeld (de gewone sets zonder speer), geen slag, blok of
    grondklap. Ze landen niet in een ravijn of water (`ontwLandX`). Een nieuw level of de winkel geeft ze terug (`ontwReset`).
    "Disarmed" staat even boven Amir. In Co-op: `wp` in `au2` (`mpcAu2Wap`), de gast ontwapent zichzelf; zijn stokken op de

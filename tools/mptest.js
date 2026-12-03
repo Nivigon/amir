@@ -1124,6 +1124,18 @@ async function proef(R, L){
   meld(await elk(id => tonnen.find(t => t.mpId === id).weg, voor.id, 5000) === null, 'en bij de gasten');
   meld(await tot(G.page, v => pvp.coop.goud > v.g || hppotionCarry > v.k, voor, 5000), 'de gast krijgt wat erin zat (goud of een kalebas)');
   if (drie) meld(await G2.page.evaluate(v => pvp.coop.goud === v.g && hppotionCarry === v.k, voor2), 'de tweede gast niet (de buit is voor wie brak)');
+  if (await H.page.evaluate(() => typeof raidHuis === 'function' && !!raidHuis())){
+    // The Raid: de host breekt de poort en slaat twee keer op de deur van het huis van het dorpshoofd ('rpoort' met k huis)
+    await H.page.evaluate(() => {
+      const w = raidWal(), h = raidHuis();
+      while (w.hp > 0){ w.inv = 0; raidPoortRaak(false, w); }
+      for (let i = 0; i < 2; i++){ h.inv = 0; raidPoortRaak(false, h); }
+    });
+    meld(await elk(() => raidWal().hp === 0 && raidHuis().hp === RAID.poort.levens - 2, null, 5000) === null, 'The Raid: de poort kapot en twee klappen op de deur, bij iedereen');
+    // weer heel bij de host, zonder bericht: de stand in 'cs' (raidNetUit) brengt de gasten mee
+    await H.page.evaluate(() => { raidPoortZet(RAID.poort.levens); raidPoortZet(RAID.poort.levens, raidHuis()); });
+    meld(await elk(() => raidWal().hp === RAID.poort.levens && raidHuis().hp === RAID.poort.levens, null, 8000) === null, 'en weer heel via de stand van de host (cs)');
+  }
   meld(await tot(G.page, () => MPC_LIJSTEN.some(q => !q.los && q.l().some(o => o.mpId != null && mpcLeeft(o))), null, 40000), 'er is een vijand bij de gast');
   const kills = await H.page.evaluate(() => pvp.coop.kills);
   const geraakt = new Set();

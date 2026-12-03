@@ -1,7 +1,7 @@
 # Hijgen na de draaizwaai (03-12-2026)
 
 Bronmateriaal voor het uitrustmoment (strafvenster) van Reinier 1, zie "Plan: hijgen na de draaizwaai" in
-`notities/reinier.md` en regel 18 van `CLAUDE.md`. Nog niet ingebouwd in de HTML.
+`notities/reinier.md` en regel 19 van `CLAUDE.md`. Nog niet ingebouwd in de HTML.
 
 ## Wat Tom koos
 In plaats van voorover leunen op de bijl (die pose vond Tom een slechte rustpositie) blijft hij in zijn

@@ -125,6 +125,19 @@ lichte stenen en leem eerst wat naar de landkleur (`donker`), en zakt een hut mi
 (`mistColor` half naar `sky[2]`), een keer gebakken per soort en maat. `tussen: true` kiest per vak van 1300 een groepje uit
 `TUSSEN.groepen` (niets, boom, boom met struik, twee bomen, rots, hut met boom, dorpje, dode boom), vast per level. Proefstuk Test 103.
 
+## diepte in het savannedorp
+
+`DORP`, `dorpRaamTeken`, `dorpGrondTeken`, `tussenErbij` (3-12-2026, op verzoek: het dorp van The Raid miste de diepte van
+Ishmul). De tweede rij staat in de tussenlaag: `tussenErbij` in een level zet extra stukken bovenop de vaste spreiding van
+`tussen: true` (dezelfde vorm als een tussen-lijst). Achter staan alleen hutten zonder deur, gat of raam (`hut_rond_achter`,
+`hut_koepel_achter`, ook in `TUSSEN.soort.hut`, dus ook in The Raid en Test 103): een opening die je niet in kunt, klopt niet.
+Het erfmuurtje (`erf_muur`) is de achtermuur van The Raid met zijn kap en afgebrokkelde einden, zodat een stuk muur ergens mag
+ophouden. Alle drie uit `tools/hut_achter.py`. Hou het een dorpje: hooguit een hut achter per open stuk, en niet waar je
+anders de bergen of de zon ziet. Voorste hutten mogen half over elkaar: de volgorde in `props` bepaalt wie ervoor staat.
+`dorpLicht: true` geeft brandende ramen (`DORP.ramen`, per plaatje gemeten in px van de bron, nu alleen de hoge koepel), een
+lichtplas onder elke fakkel en een slagschaduw schuin over de grond (`DORP.schaduw`, weg van de lage zon rechts). Proefstuk
+Test 106; in de sandbox onder Savannedorp: Hut achter, Koepel achter, Erfmuur en Village light.
+
 ## achtergrondlagen, uitzicht per level
 
 `SCENE0` en `SCENES`
