@@ -4307,10 +4307,16 @@ function beeldKeuze(){                 // 'auto' | 'groot' | 'klein', zoals opge
 // buiten. Alles wordt getekend naar rato van de schermhoogte, dus op een iPad
 // (700 CSS-pixels en hoger in liggende stand) komt elke sprite ongeveer twee keer
 // zo groot in beeld als op een telefoon, en dan is de halve set te zacht.
+// Ook een toestel met weinig geheugen krijgt de kleine set: Chrome meldt het werkgeheugen in navigator.deviceMemory
+// (afgerond, hooguit 8). Op een Chromebook met 4 GB liep het geheugen vol met de grote set (zwart, dan wit scherm, en
+// tekenvlakken met alleen een rand); de kleine set scheelt in een potje Co-op zo'n 550 MB. Safari en Firefox melden het
+// niet, daar blijft de oude keuze.
+const BEELD_WEINIG_GB = 4;
 function beeldAuto(){
   const grof = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   const kort = Math.min(screen.width || 0, screen.height || 0) < 600;
-  return (grof && kort) ? 'klein' : 'groot';
+  const gb = navigator.deviceMemory;
+  return (grof && kort) || (gb && gb <= BEELD_WEINIG_GB) ? 'klein' : 'groot';
 }
 const BEELD = beeldKeuze() === 'auto' ? beeldAuto() : beeldKeuze();   // wat er nu geladen wordt
 const KLEIN = BEELD === 'klein' ? 'klein/' : '';                       // voorvoegsel voor de families met een kleine set
