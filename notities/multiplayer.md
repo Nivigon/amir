@@ -1501,6 +1501,8 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 - **De 50 seconden** (was een minuut): de klok loopt vanaf zijn verschijnen (`KIV.tempel.tijd` 50; `kivKlokStart` zet hem bij de tempel niet
   opnieuw), niet vanaf het eerste praten. Done van het hele team of alles op stuurt hem eerder weg. Weg: jas dicht, draai,
   en in `KIV.tempel.weg` (200) wereld loopt hij het donker in; dan `kivStart(null)`.
+- **Geen klok in beeld** (Tom, 03-12-2026): bij de tempel loopt de klok wel, maar `kivKlokToon` toont hem niet (`kiv.tempel`).
+  Kivuli kom je op The Raid toevallig tegen; een aftellende klok bovenin zou verraden dat hij er is.
 - **E**: `kivTempelE` in de E-keten (bovenop het plateau, binnen `KIV.bij`), dan `kivPraat` zoals in de winkel. `wkkKan` laat
   de mantel ook buiten de winkelkamer toe. Het spel loopt door; vijanden kunnen je raken terwijl de mantel open is.
 - **Een voor het team**: `kivWegUit` haalt bij de tempel na een gekocht ding de andere dingen voor iedereen weg (haken leeg),
