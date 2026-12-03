@@ -42898,7 +42898,9 @@ const KIV = {
   tijd: 45,                  // zo lang is hij er, vanaf de eerste die hem aanspreekt (s)
   tempel: { tijd: 50, px: 580, weg: 200, muzBij: 4,   // The Raid: zo lang is hij er (vanaf zijn verschijnen), waar hij verschijnt in px van het plateau (voor de linkerkant van het heiligdom), en na zoveel wereld lopen is hij weg
             pad: { r: -7300, l: -12250 },             // hij wandelt door het dorp tussen deze twee x heen en weer (Tom, 03-12-2026)
-            rust: 2.2, stil: 1.2, sync: 1 },          // zo lang staat hij aan een eind van zijn pad, zo lang blijft hij staan als je net weg bent, en zo vaak meldt de host waar hij is (s)
+            rust: 2.2, stil: 1.2, sync: 1,
+            vijandBij: 6, vrij: 8, terug: 3, wegT: 0.4, inT: 0.6 },   // komt een vijand binnen vijandBij Amir, dan trekt hij zich in wegT s terug in het donker; pas als er terug s niemand binnen vrij Amir is komt hij in inT s weer op (Tom, 03-12-2026)
+  naam: { tekst: 'Kivuli', kleur: '#d9a441' },   // het naambordje boven zijn hoofd, net als bij de spelers (mpNaamBak), in elk level          // zo lang staat hij aan een eind van zijn pad, zo lang blijft hij staan als je net weg bent, en zo vaak meldt de host waar hij is (s)
   bij: 190,                  // zo dichtbij voor E (wereld)
   plek: { 1: { van: 560, naar: 240 }, 2: { naar: 570, nadert: 300 }, 3: { x: 220 } },   // vanaf winkel.x (wereld); 2 leunt tegen de muur voor de straatdeur (570: de toonbank schoof 230 op, 26-11-2026); nadert: zo dicht bij de toonbank komt hij binnen
   psst: 13,                  // zolang niemand hem aanspreekt: elke zoveel s psst
@@ -43216,7 +43218,8 @@ function kivTeken(groundY, scale, cx){
       kivLampTeken(groundY, scale, cx);                                   // zijn lantaarn bij zijn voet, voor hem
       ctx.save(); ctx.translate(nx, voet - KIV.ground * k); if (kiv.flip) ctx.scale(-1, 1); if (kiv.inT != null) ctx.globalAlpha *= kiv.inT;
       ctx.drawImage(fr, -KIV.ax * k, 0, KIV.w * k, h); kiv.masker = { fr, T: ctx.getTransform(), x: -KIV.ax * k, w: KIV.w * k, h }; ctx.restore();
-      if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv') kivWolk(nx, voet - A * KIV.tall - 14, kiv.zeg, kiv.zegT);
+      const nh = kivNaamTeken(nx, voet - A * KIV.tall, scale, kiv.inT != null ? kiv.inT : 1);
+      if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv') kivWolk(nx, voet - A * KIV.tall - 14 - nh, kiv.zeg, kiv.zegT);
     }
   }
   if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'duka') kivWolk(cx + (dukaX(kiv.w) - world), voet - A * DUKA.tall - 10, kiv.zeg, kiv.zegT);
@@ -43284,12 +43287,44 @@ function kivTempelStap(dt){
     kiv.x0 = kiv.x = kivTempelBasis();                 // het beeld van maat veranderd: de tempel schuift mee
     kiv.inT = Math.min(1, kiv.inT + dt / 0.9);         // uit het donker
   }
+  if (kivTempelSchuil(dt)) return;                    // een vijand in de buurt: hij is weg in het donker
   kivTempelWandel(dt);
   if (kiv.fase === 'sluit') kiv.x0 = kiv.x;            // hij vertrekt van waar hij nu is
   kivStap(dt, { winkel: kiv.w, r: kiv.x0 + KIV.tempel.weg - 260, sierDeuren: [] });
   if (kiv.fase === 'draai' || kiv.fase === 'weglopen') kiv.inT = Math.max(0, Math.min(1, 1 - (kiv.x - kiv.x0) / KIV.tempel.weg));   // het donker weer in
   const hd = terrainH(kiv.x); kiv.h += (hd - kiv.h) * Math.min(1, dt * 12);   // de treden van de tempel op en af
   if (pvp && pvp.host && /^(wandel|rust)$/.test(kiv.fase) && (kiv.syncT -= dt) <= 0){ kiv.syncT = KIV.tempel.sync; pvpZend({ t: 'kivpos', x: Math.round(kiv.x), d: kiv.dir }); }
+}
+// Vijanden in de buurt (Tom, 03-12-2026): een handelaar blijft niet staan als er gevochten wordt. Komt er een levende
+// vijand binnen KIV.tempel.vijandBij Amir, dan sluit zijn mantel en trekt hij zich terug in het donker (kiv.schuilA naar 0);
+// zijn klok loopt door. Is er KIV.tempel.terug s niemand binnen KIV.tempel.vrij Amir, dan komt hij op dezelfde plek weer
+// op. Ieder rekent het zelf, uit de vijanden die hij ziet. Geeft true zolang hij weg is (dan geen wandeling en geen kivStap).
+function kivTempelVijandBij(r){
+  const R = r * CHAR_H;
+  for (const lijst of [bandieten, schildmannen, kooimannen, kruisbogen, zweepmannen, hyenas, reinieren]){
+    for (const e of lijst){
+      if (!e || e.dead || e.dood || e.hp <= 0 || e.state === 'dood' || e.state === 'dead' || e.state === 'weg') continue;
+      if (Math.abs(e.x - kiv.x) < R) return true;
+    }
+  }
+  return false;
+}
+function kivTempelSchuil(dt){
+  const T = KIV.tempel;
+  if (kiv.schuilA == null) kiv.schuilA = 1;
+  const mag = kiv.verstopt || /^(kapStil|kapop|wandel|rust)$/.test(kiv.fase);   // niet als hij al vertrekt
+  if (mag && !kiv.verstopt && kivTempelVijandBij(T.vijandBij)){
+    kiv.verstopt = true; kiv.terugT = T.terug; kiv.zegT = 0;
+    if (kiv.mijnUI && winkelUIAan) winkelUIDicht();
+    kiv.mijnUI = false; if (kiv.fase === 'rust') kivZet(kivRust());
+  }
+  if (!kiv.verstopt){ kiv.schuilA = Math.min(1, kiv.schuilA + dt / T.inT); return false; }
+  kiv.schuilA = Math.max(0, kiv.schuilA - dt / T.wegT);
+  if (kivTempelVijandBij(T.vrij)) kiv.terugT = T.terug;
+  else if (kiv.schuilA <= 0 && (kiv.terugT -= dt) <= 0) kiv.verstopt = false;
+  if (kiv.zegT > 0) kiv.zegT -= dt;
+  if (kiv.klok != null){ kiv.klok -= dt; kivKlokToon(); if (kiv.klok <= 0){ kivStart(null); return true; } }   // de tijd is om terwijl hij weg is: dan blijft hij weg
+  return kiv.verstopt;
 }
 // een gast: waar de host hem ziet lopen
 function kivTempelPos(m){
@@ -43298,7 +43333,7 @@ function kivTempelPos(m){
 }
 // E bij hem, bovenop het plateau
 function kivTempelE(){
-  if (!kiv.aan || !kiv.tempel || !kivKanPraat() || dead) return false;
+  if (!kiv.aan || !kiv.tempel || !kivKanPraat() || dead || kiv.verstopt || (kiv.schuilA != null && kiv.schuilA < 0.5)) return false;
   if (Math.abs(world - kiv.x) > KIV.bij || Math.abs(ph - kiv.h) > 14) return false;
   return kivPraat();
 }
@@ -43307,9 +43342,9 @@ function kivTempelTeken(groundY, scale, cx){
   if (!kiv.aan || !kiv.tempel || kiv.uit) return;
   kivSfeerTik();
   const fr = kivFrame(); if (!fr) return;
-  const A = CHAR_H * scale, voet = groundY - kiv.h * scale + 0.02 * A, a = kiv.inT == null ? 1 : kiv.inT;
+  const A = CHAR_H * scale, voet = groundY - kiv.h * scale + 0.02 * A, a = (kiv.inT == null ? 1 : kiv.inT) * (kiv.schuilA == null ? 1 : kiv.schuilA);
   const h = A * KIV.tall * KIV.h / KIV.fig, k = h / KIV.h, nx = cx + (kiv.x - world);
-  if (nx < -W || nx > W / viewZoom() + W) return;
+  if (a <= 0.01 || nx < -W || nx > W / viewZoom() + W) return;
   ctx.save(); ctx.globalAlpha *= a;
   ctx.fillStyle = 'rgba(15,8,3,0.35)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.26 * A, 0.03 * A, 0, 0, Math.PI * 2); ctx.fill();
   kiv.sx = wkkScherm(nx, voet, 1, 1).x; kiv.ax = wkkScherm(cx, voet, 1, 1).x;   // voor de kant van zijn mantel
@@ -43317,7 +43352,18 @@ function kivTempelTeken(groundY, scale, cx){
   ctx.translate(nx, voet - KIV.ground * k); if (kiv.flip) ctx.scale(-1, 1);
   ctx.drawImage(fr, -KIV.ax * k, 0, KIV.w * k, h);
   ctx.restore();
-  if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv' && a > 0.5) kivWolk(nx, voet - A * KIV.tall - 14, kiv.zeg, kiv.zegT);
+  const nh = kivNaamTeken(nx, voet - A * KIV.tall, scale, a);
+  if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv' && a > 0.5) kivWolk(nx, voet - A * KIV.tall - 14 - nh, kiv.zeg, kiv.zegT);
+}
+// zijn naam boven zijn hoofd, in het bordje van de spelernamen (mpNaamBak); geeft terug hoeveel ruimte het inneemt
+function kivNaamTeken(nx, kop, scale, a){
+  if (typeof mpNaamBak !== 'function') return 0;
+  const fs = Math.max(12, Math.round(17 * scale / 0.7)), b = mpNaamBak(KIV.naam.tekst, fs, KIV.naam.kleur);
+  const y = kop - b.h * 0.85;
+  ctx.save(); ctx.globalAlpha *= a;
+  ctx.drawImage(b.c, nx - b.bw / 2 - 1 / DPR, y - b.h / 2 - 1 / DPR, b.c.width / DPR, b.c.height / DPR);
+  ctx.restore();
+  return b.h * 1.4;
 }
 // Duka praat in de winkelkamer in dezelfde wolk boven zijn hoofd als Kivuli, niet meer in een los vak links (mpcZeg)
 const dukaZeg = { tekst: '', tot: 0 };
@@ -43469,7 +43515,7 @@ document.getElementById('kmklaar').onclick = () => kivKlaarDruk();
 // is de sfeer aan: hij is er (ook al loopt hij weg) en Amir staat in zijn winkelkamer
 function kivSfeerWil(){
   if (!kiv.aan || !kiv.w || kiv.uit || kiv.fase === 'leeg') return false;
-  if (kiv.tempel) return Math.abs(world - kiv.x) < KIV.tempel.muzBij * CHAR_H;   // bij de tempel: zijn lamp en muziek als je in de buurt bent, geen donkere kamer
+  if (kiv.tempel) return !kiv.verstopt && Math.abs(world - kiv.x) < KIV.tempel.muzBij * CHAR_H;   // bij de tempel: zijn lamp en muziek als je in de buurt bent, geen donkere kamer
   const b = binnenBij(world); return !!(b && b.winkel === kiv.w);
 }
 const kivSm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -43580,7 +43626,7 @@ function kivDonkerNa(G, groundY, scale, cx){
 // zijn muziek: fade in zodra hij er is, de gewone muziek zakt weg, fade uit als hij weg is (50 ms klok, ook buiten de winkel)
 function kivMuzStap(){
   const S = kivSfeer, a = S.muz, K = KIV.sfeer.muz; if (!a || a._weg) return;
-  const wil = kivSfeerWil() && wantSound && started;
+  const wil = kivSfeerWil() && (!kiv.tempel || kiv.mijnUI) && wantSound && started;   // bij de tempel (The Raid) alleen met zijn mantel open: geen winkeldeuntje midden in een ronde
   S.m = wil ? Math.min(1, S.m + 0.05 / K.in) : Math.max(0, S.m - 0.05 / K.uit);
   if (S.m > 0.001){
     if (a.paused){ try { const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
