@@ -9809,7 +9809,7 @@ function terracePlats(scale){
   const out = [];
   for (const t of terraceList())
     out.push({ x: (t.l + t.r) / 2, left: t.l, right: t.r, topH: t.h, wPx: 400, hPx: 0, terrace: true,
-               opstap: !!t.opstap, stap: t.opstap ? OPSTAP.max : 0 });   // een opstapje loop je op (zie OPSTAP)
+               opstap: !!t.opstap, stap: t.opstap ? OPSTAP.max : 0, tp: !!t.tp });   // een opstapje loop je op (zie OPSTAP); tp: een tempeltrede
   // een zuil met een hoogte draagt als een kei, maar alleen waar zijn midden op de zuil staat: net als
   // op een zuil tussen twee ravijnen telt het punt van Amir, niet zijn halve breedte (zie ZUIL_HOOG)
   const hw = PLAYER_HALF_W * CHAR_H * scale;
@@ -10290,7 +10290,7 @@ function loopputTeken(groundY, scale, cx){
 // galerij) en het heiligdom achteraan erop (achterwand met nis, een leeg altaar, een laag plateautje met kom en kalebas, een
 // afdak op twee palen, twee totempalen). Allebei achter de personages getekend.
 // Botsing zoals de trap van de kelderzaal: per trede een onzichtbaar opstapje (look 'geen', opstap), de hogere over de lagere
-// heen. Amir en de lopende vijanden (bandieten) lopen de treden op, slangen en schorpioenen niet (geenOpstap, zie "opstapjes").
+// heen. Amir en alle vijanden lopen de treden op en af, ook slangen, fosforslangen en schorpioenen (tempelTrede, zie "opstapjes").
 // Het afdak is een dek van palen met een zichtbaar bovenvlak, zoals de galerij: een onzichtbare zwevende laag (tempelDak) op
 // 2,4 Amir, met een bovenvlak van 52 px zoals de galerij (zodat de voeten van de animaties kloppen); je staat erop en loopt eronderdoor. Hoe je erop komt is nog open (op verzoek: dat komt later).
 // Een wereld-x is een schermpixel, dus de breedte schaalt met nowScale() en de hoogte niet: tempelStap legt de treden opnieuw
@@ -51607,9 +51607,20 @@ const KLIM_STAP = 170, KLIM_V = 420;
 // om op te lopen in plaats van op te springen: Amir en de lopende vijanden glijden in een paar beelden omhoog of
 // omlaag (OPSTAP.v, px/s), met hun looppas erbij. Een uitzondering op "vijanden gaan niet over treden", op verzoek
 // van de opdrachtgever, en alleen voor terrassen met de vlag: elke andere trede houdt een vijand tegen zoals altijd.
-// Slangen, fosforslangen en schorpioenen blijven beneden (geenOpstap): voor hen is een opstapje een hele trede.
+// Slangen, fosforslangen en schorpioenen blijven beneden (geenOpstap): voor hen is een opstapje een hele trede, behalve de treden van de tempel.
 // Test 78 is het proefstuk.
 const OPSTAP = { max: 32, v: 400 };
+// De treden van de tempel (TEMPEL, `tp`) zijn de uitzondering, op verzoek van de opdrachtgever: die lopen ook slangen,
+// fosforslangen en schorpioenen op en af (tempelTrede, in blocksMonster, dropAhead en tempelOpstapVolg).
+function tempelTrede(x){
+  for (const t of terraceList()) if (t.tp && x >= t.l - 160 && x <= t.r + 160) return true;
+  return false;
+}
+// de hoogte van een slang of schorpioen op de tempeltreden: glijdend, zoals de lopende vijanden (alleen bij een tempel)
+function tempelOpstapVolg(s, dt){
+  if (s.klim || s.ymode || !tempelTrede(s.x)) return;
+  s.base = opstapVolg(s, vloerBij(s.x, s.base || 0), dt);
+}
 // ligt er bij x een opstapje dat het hoogteverschil tussen a en b verklaart (ook halverwege het glijden)?
 function opstapBij(x, a, b){
   const lo = Math.min(a, b), hi = Math.max(a, b);
@@ -51642,7 +51653,7 @@ function opstapVolg(s, doel, dt){
   return d > 0 ? Math.min(doel, b + st) : Math.max(doel, b - st);
 }
 function blocksMonster(p, base, klim, geenOpstap){
-  if (!geenOpstap && p.opstap && p.topH - base <= OPSTAP.max + 1) return false;   // een opstapje loopt hij op
+  if ((!geenOpstap || p.tp) && p.opstap && p.topH - base <= OPSTAP.max + 1) return false;   // een opstapje loopt hij op (een tempeltrede iedereen)
   if (p.thin) return false;
   // een zwevende savannelaag is geen muur over zijn hele hoogte: een vijand op de grond loopt
   // eronderdoor. Alleen wie met zijn lijf tot aan het blok reikt wordt tegengehouden.
@@ -51664,6 +51675,7 @@ function blocksMonster(p, base, klim, geenOpstap){
 function dropAhead(x, base, klim, geenOpstap, x0){
   if (base < -1 && !holteAt(x)) return true;                   // de eindwand van een gang: altijd
   const vf = vloerBij(x, base);
+  if (geenOpstap && vf < base - 1 && tempelTrede(x)) geenOpstap = false;   // de treden van de tempel loopt iedereen af
   if (vf < base - 1 && !geenOpstap && base - vf <= OPSTAP.max + 1 && opstapBij(x, base, vf)) return false;   // een opstapje af
   if (vf < base - 1 && !geenOpstap && x0 != null && opstapTrap(x0, x, base)) return false;                   // een trap van opstapjes af
   if (vf < base - 1) return klim ? base - vf > KLIM_STAP : true;
@@ -51919,6 +51931,7 @@ function slangSchuif(s, dt, plats, cliff, tempo){
     s.x = voor; edge = true;
   }
   if (s.klim) klimBase(s, dt);                  // zijn hoogte loopt de trede op of af
+  else tempelOpstapVolg(s, dt);                 // of de treden van de tempel (TEMPEL)
   return { edge, vast: Math.abs(s.x - voor) < spd * tempo * dt * 0.4 };
 }
 
@@ -52508,7 +52521,8 @@ function updatePanther(s, dt, plats, cliff){
   // loopt hij door de lucht, of staat hij voorgoed op een wand waar jij niet bij kunt.
   if (s.state !== 'leap' && s.state !== 'dive' && s.state !== 'hop'){
     const grond = vloerBij(s.x, s.base);          // boven een gang de savanne, erin de bodem
-    if (grond > s.base){ s.base = grond; s.fallV = 0; }            // op iets hogers gezet: meteen erop
+    if (grond > s.base && grond - s.base <= OPSTAP.max + 1 && opstapBij(s.x, s.base, grond)){ s.base = opstapVolg(s, grond, dt); s.fallV = 0; }   // een opstapje op: glijdend
+    else if (grond > s.base){ s.base = grond; s.fallV = 0; }       // op iets hogers gezet: meteen erop
     else if (grond < s.base - 0.5){                                // eraf: hij valt
       s.fallV += PAN_FALL_G * dt;
       s.base = Math.max(grond, s.base - s.fallV * dt);
@@ -65394,6 +65408,7 @@ function updateScorp(s, dt, plats, cliff){
   s.glow += dt;
   rijsDraagtMob(s, dt);                             // mee omhoog en omlaag met een lift of rijzend blok
   mobOpZweef(s);                                    // op een zwevende laag blijven
+  tempelOpstapVolg(s, dt);                          // de treden van de tempel op en af (TEMPEL)
   const gap = Math.abs(world - s.x);
 
   if (s.state === 'dying'){
