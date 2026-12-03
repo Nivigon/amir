@@ -68,6 +68,27 @@ en klein, en zet de factor als `schaal` per frame in `sprites_galerij.json`; sta
 krimp). `BAN_GJ.landY` is daarna mee geschaald. Maak je de sets opnieuw uit de clips, draai dan eerst dit script weer
 (na het weghalen van de `schaal`-velden) en meet na.
 
+**De klimsprong** (`BAN_OP`, `banOpWil`, `banOpDoel`, `banOpZoekKant`, `banOpStart`, `banOpLos`, `banOpStap`, `s.gjOpL`;
+op verzoek van de opdrachtgever, ook een uitzondering op "vijanden gaan niet over treden"). Staat zijn doel hoger
+(`BAN_OP.min`, de vloer onder Amir of de teamgenoot), dan zoekt hij een keer per `BAN_OP.elke` naar Amirs kant (staat Amir
+boven hem ook de andere kant) een trede tot `BAN_OP.zoek` ver: minstens `stap` en hooguit `max` (215) hoger dan hij, en niet
+hoger dan zijn doel. Een te hoge wand of een ravijn (regel 7) houdt het zoeken op; een smalle naad tussen twee platen (zoals
+tussen de kisten en de kap van de achtermuur) niet. Hij rent naar de voet, hurkt kort (`tell`), zet af met de afzetset en
+springt in een boog (`boven` boven de trede uit) naar een plek `voor` voorbij de rand (op een smalle trede het midden). Zijn
+vloer blijft de oude tot hij neerkomt (`s.gjOp`, hoeveel hoger hij landt), dan de landingsframes vlot (`landFps`) en
+`houd` laag, en weer rennen. Zo gaat hij trede na trede: op The Raid van buiten grond, karbodem (174), kisten (338), wal
+(525); aan de dorpskant grond, het deksel van de put (160), de springdoek (308 tot 334, een stapje op de doek loopt hij
+op, en zet hij er af dan klinkt de plof van de luifel), de kap van de achtermuur (454) en de wal. De vault staat uit zolang hij omhoog
+wil (anders pakte hij de wal als een kei en vaultte erover). Gedood in de lucht valt hij recht naar de vloer onder hem
+(`banGjVal`). Komt zijn doel naar beneden, dan springt hij met de galerijsprong weer af, ook stap voor stap.
+
+De dunne platen van The Raid (`raidPlats`: de kar, de kisten, de put, de springdoek, de kap, de trede, de treden van de spawnrots) tellen alleen
+voor de chaser als vloer: `updateBandieten` zet `vloerDun` aan tijdens zijn update, en `vloerBij` vraagt dan ook
+`raidVloerBij`. Andere vijanden lopen er nog voorlangs, zodat de kar voor Amir geen schuilplek wordt. Op The Raid kiest de
+chaser niet de poort als doel zolang er een speler op de wal of hoger staat (`raidIemandHoog` in `raidPoortDoel`). De
+rieten kraamdaken van de stad zijn voor hem nog steeds geen trede (alleen de tussenstop omlaag).
+Proef: een chaser buiten en een aan de dorpskant met Amir op de wal; hij komt in drie of vijf sprongen boven en valt aan.
+
 In **City Survival** (Co-op Survival) is hij een eigen soort `chaser` in `MP_SOORTEN` (Enemies: Chaser, standaard aan,
 `MPC.punten.chaser` 20). `mpcSpawn` laat hem liefst (3 op 4) uit een bovendeur komen, zodat hij van de galerij springt.
 De recordsleutel (`amir.coopBest`) telt hem alleen mee als hij aan staat, zodat de records van voor de chaser blijven gelden.
