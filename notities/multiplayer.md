@@ -61,7 +61,7 @@ zoekraakte. Blijkt het TURN te zijn, dan helpt alleen stap 3 echt, en die wacht 
 | Lives per round | 3 | 1 tot 5 (`pvp.levens`, `levensStart` geeft dit in een potje; er zijn nu 6 hartjes in de HUD) |
 | Longer roll cooldown | aan | `PVP.rolKoel` (1,2 s) of de gewone `ROL.koel` |
 | Shop and gold | uit | vinkje: de winkel van het Duel (`pvp.dw`, zie "De winkel van het Duel" in `notities/pvp.md`); de rijen hieronder staan er alleen met het vinkje aan (`winkel: true` in `MP_DUEL_RIJEN`) |
-| Starting gold | 100 | 0 tot 300, per 10 (`goud0`) |
+| Starting gold | 100 | 0 tot 200, per 10 (`goud0`); de designer als host tot 300 (`mpGoudMax`) |
 | Shop before round 1 | aan | eerst allebei naar de winkel (`winkelEerst`) |
 | Shop between rounds | After every round | Never, of na elke 1, 2 of 3 rondes (`winkelNa`) |
 | Gold at each shop | 50 | 0 tot 200, per 10, bij elke winkel tussen de rondes (`goudErbij`) |
@@ -79,7 +79,7 @@ Co-op: stof in de ogen met de speer, de grondklap met de stokken (5 s afkoeling,
 | Time between rounds | 10 s | 5 tot 30 |
 | Spears in the rack | 4 | 0 tot 4 |
 | Gourd chance in a barrel | 30% | 0 tot 100, per 10 |
-| Starting gold | 0 | 0 tot 400, per 10: ieder begint met zoveel in zijn beurs (`goud0`, in `mpCoopStart`) |
+| Starting gold | 0 | 0 tot 200, per 10: ieder begint met zoveel in zijn beurs (`goud0`, in `mpCoopStart`); de designer als host tot 500 (`mpGoudMax`, de host knipt het af in `mpStart`) |
 | Start in the shop | uit | vinkje: voor ronde 1 eerst allemaal naar de winkel; de host zet `fase: 'naarWinkel'` (`winkelEerst`) |
 | Enemies | alles aan | per soort Off/On, of Off/Easy/Hard/Both |
 
@@ -547,7 +547,7 @@ Het blok `// ---- multiplayer: de winkel en de economie van Co-op (stuk 3) ----`
   raakt iedereen een keer, net als Wide Circle (`fcBreedNu`, `slagEen`). Het extra speerslot is `RUG_MAX` plus een, een extra
   leven `pvp.levens` plus een (dat is wat `levensStart` in een potje geeft).
 - **De Gris-gris** (`GRISGRIS`, `grisGrisKans`, `grisGrisVang`): het beschermende amulet uit de Sahel, drie trappen in
-  `koop.amulet` (10%, 20%, 30% voor 40, 75 en 110 goud). Een item met een lijst als `prijs` (Extra life en de Gris-gris)
+  `koop.amulet` (10%, 20%, 30% voor 40, 75 en 110 goud). Extra life heeft vier trappen (60, 100, 150 en 300 goud; de HUD heeft zeven hartjes, drie plus vier). Een item met een lijst als `prijs` (Extra life en de Gris-gris)
   telt in `koop[k]` hoe vaak je het kocht, en een lijst als `uitleg` geeft per trap de tekst. `hurtPlayer` gooit de kans na
   de rol, het schild en de stokken: gevangen is de klap er wel (terugduw, `invuln` zodat dezelfde aanval niet elk beeld
   opnieuw gooit), maar zonder leven en zonder rode flits, met een klokje en "Warded" in de banner. Ieder gooit zelf: een
@@ -1490,9 +1490,11 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 - **Plek**: op het bovenvlak van het plateau, voor de linkerkant van het heiligdom (`KIV.tempel.px` 580 in px van het
   plateau, `kiv.h` de hoogte van het bovenvlak), getekend na de tempel, de hutten, het dorpsdecor en de wal (naast `kivTeken`, vlak voor de personages), want hij wandelt door
   het dorp; eerst stond hij in `drawClimb` en liep hij achter de hutten langs (03-12-2026). Hij komt in 0,9 s uit het donker
-  (`kiv.inT`). Geen melding, op verzoek: het team ziet hem zelf (alleen de klok bovenin en zijn psst-wolkje).
+  (`kiv.inT`). Bij zijn verschijnen een banner "A mysterious visitor is in town..." (`KIV.tempel.melding`, `pvpBanner`, ieder zelf
+  in `kivTempelStart`), op verzoek (03-12-2026, eerst was er geen melding): het team hoort dat hij er is, niet waar.
 - **De wandeling** (03-12-2026, op verzoek: niet stilstaan): na de kap op loopt hij van het plateau door het dorp, heen en
-  weer tussen `KIV.tempel.pad` (r -7300, l -12250), over de treden van de tempel (`terrainH`, de hoogte volgt zacht), aan
+  weer tussen `KIV.tempel.pad` (r -7300, l -12250; solo zolang de poort heel is `KIV.tempel.poortPad`, r -7300, l -8900: in het
+  dorp vlak achter de poort, en daar verschijnt hij ook, `kivTempelBijPoort`, `kivTempelPad`; is de poort kapot, dan weer het hele dorp), over de treden van de tempel (`terrainH`, de hoogte volgt zacht), aan
   elk eind `KIV.tempel.rust` s stil (`kivTempelWandel`, fase `wandel`, de loop-clip, gespiegeld naar rechts). Staat er iemand
   levend bij hem (`kivTempelIemandBij`, binnen `KIV.bij`, ik of een teamgenoot), dan blijft hij staan en kijkt hem aan; E
   (ook al lopend) is `kivPraat` en opent de mantel. Iedereen weg en de jas dicht, dan na `KIV.tempel.stil` s verder.

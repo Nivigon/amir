@@ -853,6 +853,10 @@
   #wkkamer .weg{display:none!important}
   .wkk-goud{position:absolute;right:290px;top:20px;display:flex;align-items:center;gap:8px;font-size:28px;color:#f6d77a;text-shadow:0 2px 0 #1c1008,0 0 6px rgba(0,0,0,.6);pointer-events:none}
   .wkk-goud i{width:30px;height:30px;background:url(design/winkel_ui/munt.png) center/contain no-repeat}
+  /* het doek met Buy en Sell als een groep die krimpt in een laag venster, zodat hij boven Leave, Ready en Undo
+     blijft (wkkSchaal); anders lagen die onder de 722 px hoogte over Buy en Sell */
+  #wkkamer > .wkk-rechts{position:absolute;right:0;top:0;width:370px;height:648px;transform:scale(var(--wks,1));transform-origin:top right;pointer-events:none}
+  .wkk-rechts > *{pointer-events:auto}
   .wkk-doek{position:absolute;right:20px;top:60px;width:248px;height:507px;background:url(design/winkel_ui/doek.png) center/100% 100% no-repeat;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
   .wkk-doek::before,.wkk-doek::after{content:'';position:absolute;top:-60px;width:4px;height:66px;background:repeating-linear-gradient(160deg,#9a7448 0 3px,#6b4a2a 3px 5px)}
   .wkk-doek::before{left:46px}.wkk-doek::after{right:46px}
@@ -2309,6 +2313,8 @@
         <button data-spawn="schildman">Moeilijk</button>
         <button data-spawn="schildman_makkelijk">Makkelijk</button>
         <button data-spawn="schildman_kleur" title="De makkelijke schildbandiet in zijn eigen kleur, zoals in De Rivierstad (schildKleur: true)">Makkelijk, kleur</button>
+        <button data-schbaf="150" title="Jump down (SCHB_AF): a terrace half a level high ahead of you with a shield bandit on it. Stand below, close to the edge: he leaps off with his attack and plants his spear on you. He never jumps back up">Jump down: half</button>
+        <button data-schbaf="260" title="Jump down (SCHB_AF): a terrace a full level high (about a reed market roof). Higher than SCHB_AF.max (300, a gallery) and he stays up">Jump down: full</button>
         <button id="sbschvrij">AI uit</button>
         <button id="sbschdood">Dood</button>
         <button id="sbschexe">Executie: kans</button>
@@ -2489,6 +2495,7 @@
         <button id="sbkovu">Kovu: uit</button>
         <button id="sbkovuuitleg" title="Show the window that explains Kovu, as when it first comes into your hand">Kovu: explain</button>
         <button id="sbkovuvlam" title="Sliders for the green rim and the flame aura on enemies Kovu slows">Kovu: tuning</button>
+        <button id="sbkovugl" title="Draw the flame aura and the green rim on the graphics card (WebGL) instead of Canvas 2D, to compare">Kovu: WebGL off</button>
         <span class="hint">I opent de inventory. Een gifspeer vergiftigt de volgende 10 treffers: mensen en hyena's verliezen elke 3 s een leven, een baas eenmalig een half. Zet de health-balk aan om het te zien aflopen. In de sandbox is de winkel gratis</span>
       </div>
       <div class="row">
@@ -3193,7 +3200,7 @@
     </div>
   </div>
   <button id="arenaopzet" type="button" title="de opzet van de arena (Esc): het spel pauzeert zolang hij open is">&#9881; Opzet</button>
-  <div id="lives"><span></span><span></span><span></span><span class="extra weg"></span><span class="extra weg"></span><span class="extra weg"></span></div>
+  <div id="lives"><span></span><span></span><span></span><span class="extra weg"></span><span class="extra weg"></span><span class="extra weg"></span><span class="extra weg"></span></div>
   <div id="hudrij">
     <div id="zwaai" aria-label="Low sweep"><span id="zwtegel"><img src="design/tribes/mkuki/abilities/3_low_sweep.png" alt=""></span><span id="zwpips"></span></div>
     <div id="stofhud" aria-label="Sand in the eyes"><span id="stoftegel"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 27h26" stroke="#f2e8d5" stroke-width="2" stroke-linecap="round"/><path d="M27 6L13 24" stroke="#f2e8d5" stroke-width="2.4" stroke-linecap="round"/><path d="M10 26l3-6 3 3z" fill="#f2e8d5"/><circle cx="8" cy="19" r="1.5" fill="#e6c58f"/><circle cx="5" cy="15" r="1.5" fill="#e6c58f"/><circle cx="9" cy="13" r="1.3" fill="#e6c58f"/><circle cx="4" cy="21" r="1.3" fill="#e6c58f"/><circle cx="6" cy="10" r="1.1" fill="#e6c58f"/></svg></span></div>
@@ -3272,6 +3279,7 @@
           <button type="button" class="wkk-knop" id="kmklaar">Done</button>
         </div>
       </div>
+      <div class="wkk-rechts" id="wkkrechts">
       <div class="wkk-doek"><div class="wkk-in">
         <span class="wkk-upg" id="wkkupg"></span>
         <b id="wkknaam"></b>
@@ -3284,6 +3292,7 @@
       </div></div>
       <button type="button" class="wkk-knop wkk-koop" id="wkkkoop">Buy</button>
       <button type="button" class="wkk-knop wkk-verkoop weg" id="wkkverkoop">Sell</button>
+      </div>
       <p class="wkk-bericht" id="wkkbericht"></p>
       <button type="button" class="wkk-knop wkk-klein wkk-undo weg" id="wkkundo"></button>
       <button type="button" class="wkk-knop wkk-klein" id="wkkdicht">Leave</button>
@@ -4306,10 +4315,16 @@ function beeldKeuze(){                 // 'auto' | 'groot' | 'klein', zoals opge
 // buiten. Alles wordt getekend naar rato van de schermhoogte, dus op een iPad
 // (700 CSS-pixels en hoger in liggende stand) komt elke sprite ongeveer twee keer
 // zo groot in beeld als op een telefoon, en dan is de halve set te zacht.
+// Ook een toestel met weinig geheugen krijgt de kleine set: Chrome meldt het werkgeheugen in navigator.deviceMemory
+// (afgerond, hooguit 8). Op een Chromebook met 4 GB liep het geheugen vol met de grote set (zwart, dan wit scherm, en
+// tekenvlakken met alleen een rand); de kleine set scheelt in een potje Co-op zo'n 550 MB. Safari en Firefox melden het
+// niet, daar blijft de oude keuze.
+const BEELD_WEINIG_GB = 4;
 function beeldAuto(){
   const grof = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   const kort = Math.min(screen.width || 0, screen.height || 0) < 600;
-  return (grof && kort) ? 'klein' : 'groot';
+  const gb = navigator.deviceMemory;
+  return (grof && kort) || (gb && gb <= BEELD_WEINIG_GB) ? 'klein' : 'groot';
 }
 const BEELD = beeldKeuze() === 'auto' ? beeldAuto() : beeldKeuze();   // wat er nu geladen wordt
 const KLEIN = BEELD === 'klein' ? 'klein/' : '';                       // voorvoegsel voor de families met een kleine set
@@ -10833,6 +10848,9 @@ function kleinBak(im, s, ruim = 1.4){   // ruim: hoeveel groter een bestaand can
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(nw * q)); c.height = Math.max(1, Math.round(nh * q)); c._q = q;
   const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
   l.push(c); if (l.length > 3){ const oud = l.shift(); oud.width = oud.height = 0; }
+  // ruim Infinity (de windsheets): het nieuwe, grotere canvas dient elke kleinere maat ook, dus de kleinere mogen weg.
+  // Een grassheet stond anders op twee maten in het geheugen (het laadscherm bakte kleiner dan het spel tekent)
+  if (ruim === Infinity) for (let i = l.length - 1; i >= 0; i--) if (l[i] !== c && l[i]._q < q){ l[i].width = l[i].height = 0; l.splice(i, 1); }
   return c;
 }
 // de levens van een stuk met een poort: de poort van de wal RAID.poort.levens, de deur van het huis RAID.huis.levens
@@ -23141,9 +23159,9 @@ const PROPS = {
   // framebreedte dat de plant in zijn wijdste windbeeld beslaat (voor propHalfW en levelcheck.py). veg: de familie voor de Maker
   // en de sandbox. Lui: pas geladen als een level ze gebruikt.
   acacia:        { src: 'design/savanne/vegetatie/acacia_still.png',  h: 3.0,   sink: 0.01,  lui: true, r: 2.564, vol: 0.84, wind: 'acacia',   veg: 'boom',   naam: 'Parasol acacia' },
-  acacia_hoog:   { src: 'design/savanne/vegetatie/acacia_hoog.png',   h: 3.4,   sink: 0.01,  lui: true, r: 1.179, veg: 'boom',   naam: 'Hoge acacia' },
-  acacia_scheef: { src: 'design/savanne/vegetatie/acacia_scheef.png', h: 2.8,   sink: 0.01,  lui: true, r: 1.300, veg: 'boom',   naam: 'Scheve acacia' },
-  acacia_jong:   { src: 'design/savanne/vegetatie/acacia_jong.png',   h: 2.0,   sink: 0.01,  lui: true, r: 1.359, veg: 'boom',   naam: 'Jonge acacia' },
+  acacia_hoog:   { src: 'design/savanne/vegetatie/acacia_hoog.png',   h: 3.4,   sink: 0.01,  lui: true, r: 1.17, veg: 'boom',   naam: 'Hoge acacia' },
+  acacia_scheef: { src: 'design/savanne/vegetatie/acacia_scheef.png', h: 2.8,   sink: 0.01,  lui: true, r: 1.314, veg: 'boom',   naam: 'Scheve acacia' },
+  acacia_jong:   { src: 'design/savanne/vegetatie/acacia_jong.png',   h: 2.0,   sink: 0.01,  lui: true, r: 1.325, veg: 'boom',   naam: 'Jonge acacia' },
   baobab_groot:  { src: 'design/savanne/vegetatie/baobab_groot.png',  h: 2.6,   sink: 0.01,  lui: true, r: 0.981, veg: 'boom',   naam: 'Grote baobab' },
   baobab_kaal:   { src: 'design/savanne/vegetatie/baobab_kaal.png',   h: 2.3,   sink: 0.01,  lui: true, r: 0.848, veg: 'boom',   naam: 'Kale baobab' },
   dood_hoog:     { src: 'design/savanne/vegetatie/dood_hoog.png',     h: 3.0,   sink: 0.01,  lui: true, r: 1.011, veg: 'dood',   naam: 'Hoge dode boom' },
@@ -25788,7 +25806,8 @@ function kovuTel(){
 }
 function kovuStap(dt){
   for (let i = kovuFlitsen.length - 1; i >= 0; i--) if ((kovuFlitsen[i].t += dt) > KOVU.flitsDuur) kovuFlitsen.splice(i, 1);   // ook zonder Kovu: de flits van een teamgenoot
-  if (!kovuAan()){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); kovuVijandGloed(dt); return; }
+  kovuVoorbakAan = kovuAan();
+  if (!kovuVoorbakAan){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); kovuVijandGloed(dt); return; }
   kovuLaad(); stokSkinLaad(kovuSkin()); if (kovuNaast() === 'ardhi') ardhiLaad();   // de druppel van Ardhi's Grip
   if (!kovuUitlegGezien && running && !paused && !laadWacht && !dead) kovuUitleg();   // de eerste keer in je hand: het venster
   kovuN = kovuTel();
@@ -25833,15 +25852,49 @@ const KOVU_AURA_STANDAARD = { ...KOVU_AURA }, KOVU_AURA_SLEUTEL = 'amir_kovu_aur
 try { const o = JSON.parse(localStorage.getItem(KOVU_AURA_SLEUTEL) || '{}'); for (const k of KOVU_AURA_PAUZE) if (typeof o[k] === 'number') KOVU_AURA[k] = o[k]; } catch (e) {}
 function kovuAuraBewaar(){ try { const o = {}; for (const k of KOVU_AURA_PAUZE) o[k] = KOVU_AURA[k]; localStorage.setItem(KOVU_AURA_SLEUTEL, JSON.stringify(o)); } catch (e) {} }
 let kovuKlok = 0;                                 // de klok van het vuur: speltijd, dus met het tempo en de pauze mee
+// Zuinig zonder iets te verliezen (03-12-2026, lag in The Raid met 8 tot 10 vijanden als Kovu ontwaakte): bij het ontwaken
+// moest voor elke vijand tegelijk een rand en brandstof gebakken worden. Nu:
+// golf: het groen loopt als een golf vanaf Amir naar buiten, de verste vijand gaat zoveel seconden later aan, zodat de
+//   bakbeurten over een paar beelden verdeeld zijn (en de ring aan zijn voeten slaat zichtbaar over);
+// randMax: per beeld zoveel nieuwe randen, de rest houdt een beeld zijn vorige rand; wie nog geen rand heeft of al een
+//   beeld wacht mag toch, tot randHard per beeld (anders wacht de vijand die het laatst getekend wordt eindeloos);
+// randA: de rand wordt op een vaste maat per Amir gebakken (randRef: de schermmaat waarop de getallen van de rand gekozen
+//   zijn), los van de zoom van de camera, zodat het inzoomen bij een gevecht niet alles opnieuw laat bakken; het is een
+//   zachte gloed, dus kleiner bakken en opgeschaald tekenen zie je niet, en het scheelt de helft tot driekwart van het werk;
+// voorbak: met Kovu in de hand bakt het spel per beeld zoveel randen of brandstof alvast voor vijanden in de buurt
+//   (binnen voorbakVer keer het bereik), in hooguit voorbakFps beelden per seconde, ook als hij nog slaapt;
+// drukN, drukFps: gloeien er meer dan drukN vijanden, dan ververst het vuur drukFps keer per seconde in plaats van
+//   KOVU_AURA_BAK.fps (het vuur stroomt traag, dat zie je niet)
+const KOVU_SNEL = { golf: 0.3, randMax: 2, randHard: 8, randA: 100, randRef: 160, voorbak: 1, voorbakFps: 15, voorbakVer: 2.5, drukN: 6, drukFps: 12 };
+let kovuGloeiN = 0, kovuVoorbakAan = false;
 function kovuVijandGloed(dt){
   kovuKlok += dt;
-  const voorbeeld = sandbox && KOVU_AURA.voorbeeld;
+  const voorbeeld = sandbox && KOVU_AURA.voorbeeld, R = KOVU.bereik * kovuA(), px = playerX();
+  let n = 0;
   for (const L of [snakes, scorps, hyenas, bandieten, schildmannen, kooimannen, kruisbogen, fosforSlangen, zweepmannen, reinieren])
     for (const s of L){
       const doel = kovuLevend(s) && (voorbeeld || kovuTraagK(s) < 1) ? 1 : 0;
+      if (!doel) s.kovuW = null;
       if (!s.kovuG && !doel) continue;
+      if (doel && !(s.kovuG > 0)){   // de golf: hoe verder van Amir, hoe later hij oplicht
+        if (s.kovuW == null) s.kovuW = voorbeeld ? 0 : KOVU_SNEL.golf * Math.min(1, Math.abs(s.x - px) / Math.max(1, R));
+        if ((s.kovuW -= dt) > 0) continue;
+      }
       s.kovuG = doel ? Math.min(1, (s.kovuG || 0) + dt * KOVU.op) : Math.max(0, (s.kovuG || 0) - dt * KOVU.af * 3);
+      if (s.kovuG > 0.02) n++;
     }
+  kovuGloeiN = n;
+}
+// voor de tekenlussen: wie de drawImage-wrapper moet zien (prooiGloedS): wie gloeit, en met Kovu in de hand ook de rest,
+// zodat zijn randen en brandstof alvast gebakken worden (KOVU_SNEL.voorbak)
+function kovuGloedS(s){ return s && (s.kovuG || kovuVoorbakAan) ? s : null; }
+// de maten van het vuur voor een plaatje van aw x ah Amir, met A schermpixels per Amir; los van de zoom (behalve op een heel
+// klein scherm), zodat de brandstof en de doeken bij het inzoomen niet opnieuw gebakken worden
+function kovuAuraMaat(aw, ah, A){
+  const V = KOVU_AURA, q = Math.min(0.5, KOVU_AURA_CEL / Math.max(1, A)), Aq = Math.round(A * q);
+  const rz = Math.round(V.zacht * Aq), pad = Math.ceil((V.breed + V.zacht) * Aq) + 2, down = Math.ceil(V.lengte * Aq);
+  const iw = Math.max(1, Math.round(aw * Aq)), ih = Math.max(1, Math.round(ah * Aq));
+  return { Aq, rz, pad, down, iw, ih, cw: iw + pad * 2, ch: ih + pad * 2 + down };
 }
 // de ruis voor het vuur: naadloze value noise in drie octaven (gehele roosters), 0 tot 1; een keer gemaakt
 const KOVU_RN = 64;
@@ -25863,15 +25916,21 @@ const KOVU_KLEUR = (() => { const st = [[0, 6, 80, 26], [0.4, 30, 180, 66], [0.8
   return r; })();
 // de brandstof van een uitsnede op een kleine maat (w x h), een keer per plaatje, maat en zachtheid berekend en bewaard
 // (hooguit 400, dan gaat het oudste eruit): het silhouet vervaagd met een kastfilter van r cellen, 0 tot 1
-let kovuBrand = new Map();
+let kovuBrand = new Map(), kovuKlad = null;
+function kovuBrandIn(img, sx, sy, sw, sh, w, h, r, extra){
+  const id = prooiRandId.get(img);
+  return id != null && kovuBrand.has(id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + w + '|' + h + '|' + r + '|' + extra);
+}
 function kovuBrandstof(img, sx, sy, sw, sh, w, h, r, extra){
   let id = prooiRandId.get(img);
   if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
   const key = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + w + '|' + h + '|' + r + '|' + extra;
   let B = kovuBrand.get(key); if (B) return B;
-  if (kovuBrand.size >= 400) kovuBrand.delete(kovuBrand.keys().next().value);   // vol: het oudste eruit, niet alles tegelijk (dan bakt elke vijand opnieuw)
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+  if (kovuBrand.size >= 800) kovuBrand.delete(kovuBrand.keys().next().value);   // vol: het oudste eruit, niet alles tegelijk (dan bakt elke vijand opnieuw)
+  if (!kovuKlad){ const c = document.createElement('canvas'); kovuKlad = { c, g: c.getContext('2d', { willReadFrequently: true }) }; }   // een kladdoek voor allemaal
+  const c = kovuKlad.c, g = kovuKlad.g;
+  if (c.width < w || c.height < h){ c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
+  g.clearRect(0, 0, w, h); g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
   const d = g.getImageData(0, 0, w, h).data, a = new Float32Array(w * h), tmp = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) a[i] = d[i * 4 + 3] / 255;
   const kast = (bron, doel, stapI, stapJ, n, m) => {   // een kastfilter langs een as: n lijnen van m cellen
@@ -25904,11 +25963,8 @@ const KOVU_AURA_CEL = 44;   // was 64; grover is ruwweg de helft van het rekenwe
 // (KOVU_AURA.snelheid), dus dat zie je niet.
 const KOVU_AURA_BAK = { fps: 20, max: 3 };
 let kovuAuraBeeld = -1, kovuAuraBakN = 0;
-function kovuAuraBak(s, img, sx, sy, sw, sh, bw, bh, A){
-  const V = KOVU_AURA, q = Math.min(0.5, KOVU_AURA_CEL / Math.max(1, A)), Aq = A * q;
-  const rz = Math.round(V.zacht * Aq), pad = Math.ceil((V.breed + V.zacht) * Aq) + 2, down = Math.ceil(V.lengte * Aq);
-  const iw = Math.max(1, Math.round(bw * q)), ih = Math.max(1, Math.round(bh * q));
-  const cw = iw + pad * 2, ch = ih + pad * 2 + down;
+function kovuAuraBak(s, img, sx, sy, sw, sh, aw, ah, A){
+  const V = KOVU_AURA, M = kovuAuraMaat(aw, ah, A), { Aq, rz, pad, down, iw, ih, cw, ch } = M;
   if (cw * ch > 60000) return null;
   if (!kovuRuisVeld) kovuRuisMaak();
   if (s.kovuAuraF !== last){ s.kovuAuraF = last; s.kovuAuraN = 0; }   // per getekend beeld de doeken van deze vijand opnieuw
@@ -25921,7 +25977,8 @@ function kovuAuraBak(s, img, sx, sy, sw, sh, bw, bh, A){
   if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
   const sleutel = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + cw + '|' + ch + '|' + rz + '|' + V.breed + '|' + V.lengte;
   if (d.res){
-    const vers = d.sleutel === sleutel && kovuKlok - d.t < 1 / KOVU_AURA_BAK.fps && kovuKlok >= d.t;
+    const fps = kovuGloeiN > KOVU_SNEL.drukN ? KOVU_SNEL.drukFps : KOVU_AURA_BAK.fps;   // druk: het vuur ververst wat trager
+    const vers = d.sleutel === sleutel && kovuKlok - d.t < 1 / fps && kovuKlok >= d.t;
     if (vers || kovuAuraBakN >= KOVU_AURA_BAK.max) return d.res;   // nog vers, of het budget van dit beeld is op: het vorige vuur
   }
   kovuAuraBakN++; d.sleutel = sleutel; d.t = kovuKlok;
@@ -25950,7 +26007,7 @@ function kovuAuraBak(s, img, sx, sy, sw, sh, bw, bh, A){
     }
   }
   d.og.putImageData(d.beeld, 0, 0);
-  return (d.res = { c: d.o, pad: pad / q, cw, ch, q });
+  return (d.res = { c: d.o, pad, cw, ch, iw, ih });
 }
 // het afstelpaneel (sandboxknop Kovu: tuning): schuifjes die KOVU_AURA meteen veranderen, de regel voor de code eronder
 const KOVU_AURA_SCHUIF = [
@@ -29079,6 +29136,11 @@ function resizeIfNeeded(){
   }
 }
 addEventListener('resize', resize);
+// Chrome kan het tekenvlak kwijtraken als het videogeheugen op is (een Chromebook in The Raid): het beeld wordt wit, en
+// geeft Chrome het terug, dan staat de schaal weer op 1 en is de save-stapel leeg. Zonder herstel tekende het spel daarna
+// alles op 1/DPR vanuit de linkerbovenhoek, met rechts en onder resten van een oud beeld (de winkel die uitgezoomd leek).
+cv.addEventListener('contextlost', () => console.warn('tekenvlak kwijt (geheugen vol?), wacht op herstel'));
+cv.addEventListener('contextrestored', () => { ctxDiepte = 0; tekenHerstel(); resize(); console.warn('tekenvlak hersteld'); });
 // Verandert het speelvlak van maat zonder dat het venster verandert (de balk van de
 // sandbox verschijnt of verdwijnt), dan hoort het canvas meteen mee te
 // gaan. De ResizeObserver ziet dat direct; zonder observer valt het spel terug op de
@@ -30134,6 +30196,389 @@ function vaanBlauw(img, aan){
 }
 function speerSoortId(v){ return typeof v === 'string' ? v : v ? 'blauw' : null; }
 
+// ---- WebGL-laag: effecten op de grafische kaart (zie notities/webgl.md) ----
+// Een eigen WebGL2-doek buiten de pagina (niet in de DOM). Een effect rekent er een vak op uit met een shader, en glNaar
+// zet dat vak met de gewone drawImage van Canvas 2D op het spelcanvas, precies op de plek in de tekenvolgorde waar het hoort
+// (onder de vijand, onder de voorgrond, onder de HUD). Zo blijft de volgorde vanzelf kloppen en hoeft niemand te weten dat
+// het van de grafische kaart komt. Het doek is van iedereen: een volgend effect krijgt een eigen programma (glProg) en
+// gebruikt dezelfde sprites als texture (glSprite), dezelfde vakken (glVak) en dezelfde weg terug (glNaar).
+// Valt WebGL weg (geen WebGL2, een fout bij het opstarten, of de context gaat verloren), dan geeft glKlaar() false en
+// neemt de oude Canvas 2D-weg het over; komt de context terug, dan bouwt de laag zich opnieuw op.
+// Stap 1 (de proef): de aura en de groene rand van Kovu (glKovuTeken), alleen in de sandbox met de knop Kovu: WebGL.
+const GLL = {
+  kovu: false,         // de proef aan (sandboxknop Kovu: WebGL); alleen in de sandbox (glKovuAan)
+  texMax: 300,         // zoveel sprites als texture, daarna gaat de langst niet gebruikte eruit
+  uploadMax: 4,        // zoveel nieuwe sprites per beeld naar de kaart; wie dan nog wacht, gloeit een beeld later
+  pxVuur: 64,          // de maat waarop het vuur van Kovu rekent, in px per Amir (de oude weg 44 cellen); opgeschaald getekend
+  houdingMax: 240,     // zoveel houdingen van Kovu (brandstof en rand per plaatje en maat) op de kaart, daarna de oudste eruit
+  houdingNieuw: 4,     // zoveel nieuwe houdingen per beeld; wie dan nog wacht, houdt een beeld zijn vorige
+  maxVak: 1024,        // groter dan dit (in px) rekent een vak niet: dan de oude weg
+  maxDoek: 2048        // het doek van de beurt wordt hooguit zo breed en hoog
+};
+let gl = null, glDoek = null, glWeg = false, glMis = '', glProgs = {}, glData = {}, glTex = new Map(), glBuf = null;
+let glUpBeeld = -1, glUpN = 0;
+const glDraw2D = CanvasRenderingContext2D.prototype.drawImage;   // de echte drawImage, buiten de wrapper van de prooi om
+// opstarten (lui, de eerste keer dat een effect het vraagt); true als de laag werkt
+function glStart(){
+  if (gl && !glWeg) return true;
+  if (glMis) return false;
+  try {
+    if (!glDoek){
+      glDoek = document.createElement('canvas'); glDoek.width = 512; glDoek.height = 256;
+      glDoek.addEventListener('webglcontextlost', e => { e.preventDefault(); glWeg = true; glVergeet(); }, false);
+      glDoek.addEventListener('webglcontextrestored', () => { glWeg = false; gl = null; glStart(); }, false);
+    }
+    gl = glDoek.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });   // alles op de kaart gebeurt in de beurt, voor de eerste kopie van het beeld (anders kan de browser het doek tussendoor leegmaken)
+    if (!gl){ glMis = 'geen WebGL2'; return false; }
+    glVergeet();
+    glBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, glBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    return true;
+  } catch (e){ glMis = String(e && e.message || e); gl = null; return false; }
+}
+function glKlaar(){ return !!gl && !glWeg && !gl.isContextLost(); }
+// alles wat op de kaart stond is weg (context lost): programma's, data en sprites opnieuw bij de volgende keer
+function glVergeet(){ glProgs = {}; glData = {}; glTex = new Map(); glBuf = null; glHoudingen = new Map(); glStukken = new Map(); glVragen = new Map(); glVoorbakRij = []; }
+// een programma: de gedeelde vertexshader (een vak, vUV van 0 tot 1, y omlaag zoals op het doek) en een eigen fragmentshader
+const GL_VS = '#version 300 es\nin vec2 aP; out vec2 vUV; void main(){ vUV = vec2(aP.x, 1.0 - aP.y); gl_Position = vec4(aP * 2.0 - 1.0, 0.0, 1.0); }';
+function glProg(naam, fs){
+  let p = glProgs[naam]; if (p) return p;
+  const sh = (t, bron) => { const s = gl.createShader(t); gl.shaderSource(s, bron); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(naam + ': ' + gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, GL_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+  gl.bindAttribLocation(pr, 0, 'aP'); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(naam + ': ' + gl.getProgramInfoLog(pr));
+  p = { pr, u: {} }; glProgs[naam] = p; return p;
+}
+function glGebruik(p){ gl.useProgram(p.pr); gl.bindBuffer(gl.ARRAY_BUFFER, glBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); }
+// de uniforms van een programma: glZet(p, { uT: 1.2, uLo: [0, 0], ... }); een getal is een float, een lijst vec2 tot vec4
+function glZet(p, w){
+  for (const k in w){
+    let l = p.u[k]; if (l === undefined) l = p.u[k] = gl.getUniformLocation(p.pr, k);
+    if (l === null) continue;
+    const v = w[k];
+    if (typeof v === 'number') gl.uniform1f(l, v);
+    else if (v.length === 2) gl.uniform2f(l, v[0], v[1]); else if (v.length === 3) gl.uniform3f(l, v[0], v[1], v[2]); else gl.uniform4f(l, v[0], v[1], v[2], v[3]);
+  }
+}
+function glTexBind(p, naam, eenheid, tex){ gl.activeTexture(gl.TEXTURE0 + eenheid); gl.bindTexture(gl.TEXTURE_2D, tex);
+  let l = p.u[naam]; if (l === undefined) l = p.u[naam] = gl.getUniformLocation(p.pr, naam); if (l !== null) gl.uniform1i(l, eenheid); }
+// een sprite als texture: een keer per plaatje naar de kaart (met mipmaps, voor zachte en vervaagde monsters), en bewaard
+// tot er texMax zijn (dan de langst niet gebruikte eruit). Hooguit uploadMax nieuwe per beeld: null als hij moet wachten.
+// Een plaatje is een plaatje: een doek dat later anders beschilderd wordt, ziet de laag niet (net als prooiRandId)
+function glSprite(img){
+  let t = glTex.get(img);
+  if (t){ glTex.delete(img); glTex.set(img, t); return t; }   // achteraan: het laatst gebruikt
+  if (img instanceof HTMLImageElement && !(img.complete && img.naturalWidth)) return null;
+  if (glUpBeeld !== last){ glUpBeeld = last; glUpN = 0; }
+  if (glUpN >= GLL.uploadMax) return null;
+  glUpN++;
+  if (glTex.size >= GLL.texMax){ const k = glTex.keys().next().value; gl.deleteTexture(glTex.get(k).tex); glTex.delete(k); }
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  t = { tex, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height };
+  glTex.set(img, t); return t;
+}
+function glSpriteKlaar(img){ return glTex.has(img); }
+// een doeltexture om op te rekenen (render-to-texture): { tex, fbo, w, h }, rgba of r (een kanaal); glOp(d) tekent het
+// programma dat nu gebruikt wordt over de hele texture, glDoelWeg(d) ruimt hem op. Lezen in een volgende shader: rij 0 is
+// de onderkant, dus y omdraaien
+function glDoel(w, h, fmt){
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  if (fmt === 'r') gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, null);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { tex, fbo, w, h };
+}
+function glOp(d){
+  gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo);
+  gl.viewport(0, 0, d.w, d.h); gl.scissor(0, 0, d.w, d.h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+function glDoelWeg(d){ if (d){ gl.deleteTexture(d.tex); gl.deleteFramebuffer(d.fbo); } }
+// een vaste texture uit getallen (ruis, kleurverloop): een keer gemaakt, onder een naam bewaard
+function glDataTex(naam, w, h, data, fmt, herhaal){
+  let t = glData[naam]; if (t) return t;
+  t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  if (fmt === 'r') gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, data);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  const wr = herhaal ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wr); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wr);
+  glData[naam] = t; return t;
+}
+// De beurt van een beeld (een atlas). Elke keer dat het WebGL-doek verandert en daarna op Canvas 2D gaat, moet de browser
+// het doek overzetten (zonder grafische kaart voor Canvas 2D: helemaal teruglezen, gemeten 3,4 ms voor 512x512); zolang het
+// niet verandert, gebruikt hij dezelfde kopie. Dus rekent de laag een keer per beeld alles in een keer uit: een effect vraagt
+// tijdens het tekenen een stuk aan (glVraag, met een sleutel: hetzelfde plaatje op dezelfde maat is hetzelfde stuk) en krijgt
+// het stuk terug dat aan het begin van dit beeld voor die sleutel is uitgerekend. Bij de eerste aanvraag van een nieuw beeld
+// rekent glBeurt alle aanvragen van het vorige beeld uit: ingepakt in rijen op het doek, een programma per stuk. Een nieuwe
+// sleutel (een nieuw animatieframe) heeft dus pas een beeld later een stuk; tot dan neemt het effect zijn vorige stuk.
+// Een effect is { maat(vraag) -> [[w, h], ...] (een vak per laag, 0 voor geen), teken(vraag, vakken) } in GL_EFFECTEN.
+const GL_EFFECTEN = {};
+let glVragen = new Map(), glStukken = new Map(), glBeurtBeeld = -1, glBeeldN = 0, glVoorbakRij = [];
+// werk dat alvast mag (een effect bakt vooruit): in de volgende beurt, niet midden in het tekenen (dan moet het doek nog
+// eens naar Canvas 2D); hooguit 16 tegelijk
+function glVoorbak(f){ if (glVoorbakRij.length < 16) glVoorbakRij.push(f); }
+function glVraag(effect, sleutel, vraag){
+  glBeurt();
+  vraag.effect = effect; vraag.n = glBeeldN; glVragen.set(effect + '|' + sleutel, vraag);
+  return glStukken.get(effect + '|' + sleutel) || null;
+}
+function glBeurt(){
+  if (glBeurtBeeld === last) return;
+  glBeurtBeeld = last; glBeeldN++;
+  const vragen = [];
+  for (const [k, v] of glVragen) if (v.n === glBeeldN - 1) vragen.push([k, v]);   // alleen die van het vorige beeld
+  glVragen = new Map(); glStukken = new Map();
+  // eerst wat effecten alvast willen uitrekenen (glVoorbak): ook op de kaart, en dus hier, voor het doek naar Canvas 2D gaat
+  const vb = glVoorbakRij; glVoorbakRij = []; for (const f of vb) f();
+  if (!vragen.length) return;
+  // inpakken: per stuk zijn vakken, in rijen van de hoogste naar de laagste
+  const vakken = [];
+  for (const [k, v] of vragen){ const m = GL_EFFECTEN[v.effect].maat(v); if (!m) continue; v.vak = m.map(([w, h]) => w > 0 && h > 0 ? { w, h } : null); v.k = k; for (const x of v.vak) if (x) vakken.push(x); }
+  let opp = 0; for (const x of vakken) opp += (x.w + 2) * (x.h + 2);
+  const B = Math.min(GLL.maxDoek, Math.max(256, 1 << Math.ceil(Math.log2(Math.sqrt(opp) * 1.15))));
+  let rx = 0, ry = 0, rh = 0;
+  for (const x of [...vakken].sort((p, q) => q.h - p.h)){
+    if (rx + x.w > B){ rx = 0; ry += rh + 2; rh = 0; }
+    x.x = rx; x.y = ry; rx += x.w + 2; rh = Math.max(rh, x.h);
+  }
+  const H = Math.min(GLL.maxDoek, Math.ceil((ry + rh + 2) / 64) * 64);
+  // het doek alleen van maat veranderen als het moet (groter), of als het veel te groot is geworden
+  if (glDoek.width !== B || glDoek.height < H || glDoek.height > H * 2){ glDoek.width = B; glDoek.height = H; }
+  gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, glDoek.width, glDoek.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
+  for (const [, v] of vragen){
+    if (!v.vak || v.vak.some(x => x && (x.x + x.w > glDoek.width || x.y + x.h > glDoek.height))) continue;   // past niet: dit beeld zonder
+    if (GL_EFFECTEN[v.effect].teken(v, v.vak) !== false) glStukken.set(v.k, v);
+  }
+}
+// een vak tekenen met programma p (glGebruik en glZet al gedaan); de shader schrijft elke pixel van het vak
+function glVul(v){
+  const y = glDoek.height - v.y - v.h;               // GL telt van onderen
+  gl.viewport(v.x, y, v.w, v.h); gl.scissor(v.x, y, v.w, v.h);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+// een vak op het spelcanvas zetten, in de transform, alpha en compositie die daar nu gelden
+function glNaar(c2d, v, dx, dy, dw, dh){ glDraw2D.call(c2d, glDoek, v.x, v.y, v.w, v.h, dx, dy, dw, dh); }
+
+// -- het effect van stap 1: de aura en de groene rand van Kovu --
+// Dezelfde rekenregels als kovuAuraBak (het vuur) en prooiRandBak (de rand met de twee drop-shadows), in twee lagen:
+// - per houding (een plaatje op een maat, glKovuHouding) een keer, op de kaart: de brandstof (het silhouet vervaagd en naar
+//   beneden uitgesmeerd, GL_KOVU_BRAND_FS) en de rand (GL_RAND_FS), elk in een eigen texture, bewaard tot er GLL.houdingMax
+//   zijn; hooguit GLL.houdingNieuw nieuwe per beeld, en met Kovu in de hand alvast voor vijanden in de buurt (glKovuVoorbak);
+// - per beeld in de beurt: het vuur uit de brandstof met de stromende ruis en KOVU_KLEUR (GL_KOVU_VUUR_FS, drie monsters
+//   per pixel), en de rand gekopieerd (GL_KOPIE_FS). Zo stroomt het vuur op de volle beeldsnelheid.
+const GL_SPRITE_FS = `
+uniform sampler2D uSpr; uniform vec4 uSub;           // de uitsnede in texture-uv: x, y, breedte, hoogte
+uniform vec2 uLo, uHi;                                // het vak in plaatje-uv (0 tot 1 is het plaatje)
+float sprA(vec2 p, float lod){                        // de alpha van het plaatje op p, buiten de uitsnede 0
+  if (p.x < 0.0 || p.y < 0.0 || p.x > 1.0 || p.y > 1.0) return 0.0;
+  return textureLod(uSpr, uSub.xy + p * uSub.zw, lod).a;
+}`;
+// de brandstof van een houding: het silhouet op de maat van een cel vervaagd (een mip-niveau), maal extra, en per kolom
+// naar beneden uitgesmeerd: het beste van wat erboven brandde, per cel 1/down minder (zoals de kolommen van kovuAuraBak)
+const GL_KOVU_BRAND_FS = `#version 300 es
+precision highp float;
+in vec2 vUV; out vec4 uit;
+${GL_SPRITE_FS}
+uniform float uDown, uLod, uExtra, uCy;              // uCy: een cel in plaatje-uv (hoogte)
+void main(){
+  vec2 p = mix(uLo, uHi, vUV);
+  float af = 1.0 / max(1.0, uDown), f = 0.0;
+  for (int k = 0; k < 96; k++){
+    float kf = float(k); if (kf > uDown) break;
+    f = max(f, clamp(sprA(vec2(p.x, p.y - kf * uCy), uLod) * uExtra, 0.0, 1.0) - kf * af);
+  }
+  uit = vec4(f, 0.0, 0.0, 1.0);
+}`;
+// het vuur van een beeld: brandstof min stromende ruis, ingekleurd; afgeknipt aan de onderkant van het plaatje (zijn voeten)
+const GL_KOVU_VUUR_FS = `#version 300 es
+precision highp float;
+in vec2 vUV; out vec4 uit;
+uniform sampler2D uBrand, uRuis, uLut;
+uniform vec2 uLo, uHi, uCel;                          // uCel: cellen in het plaatje (iw, ih van kovuAuraMaat, niet afgerond)
+uniform float uPad, uTx, uTy, uVy, uT, uWiebel;
+void main(){
+  vec2 p = mix(uLo, uHi, vUV);
+  if (p.y > 1.0){ uit = vec4(0.0); return; }
+  float fv = pow(texture(uBrand, vec2(vUV.x, 1.0 - vUV.y)).r, 1.5);
+  if (fv < 0.02){ uit = vec4(0.0); return; }
+  vec2 c = p * uCel + uPad;                          // de cel op het doek van kovuAuraBak
+  float kr = sin(c.y * 0.1 + uT * 2.1) * 0.08 * uWiebel + uT * 0.15 * uWiebel;
+  float n = texture(uRuis, vec2(c.x * uTx + kr, (c.y - uVy) * uTy) + 0.5 / 64.0).r;
+  float vuur = min(1.0, (fv * 1.1 - n * 0.75) * 1.6);
+  if (vuur <= 0.0){ uit = vec4(0.0); return; }
+  vec3 kl = texture(uLut, vec2((vuur * 255.0 + 0.5) / 256.0, 0.5)).rgb;
+  float a = min(1.0, vuur * 260.0 / 255.0);
+  uit = vec4(kl * a, a);                             // voorvermenigvuldigd; de sterkte doet globalAlpha
+}`;
+// de rand: zoals twee drop-shadows (een scherpe en een zachte, elk een gaussische vervaging van de alpha) met het plaatje
+// zelf eruit; algemeen (kleuren en breedtes zijn uniforms), zodat de rode rand van de prooi hem straks ook kan gebruiken
+const GL_RAND_FS = `#version 300 es
+precision highp float;
+in vec2 vUV; out vec4 uit;
+${GL_SPRITE_FS}
+uniform vec2 uS1, uS2;      // sigma van de scherpe en de zachte gloed, in plaatje-uv (x, y); uS1 alleen voor wie hem breder wil
+uniform float uL0, uL1, uL2;  // mip-niveaus: het plaatje zelf, de scherpe en de zachte gloed
+uniform vec4 uK1, uK2;      // kleur en dekking van de twee gloeden
+float gauss(vec2 p, vec2 s, float lod){                // een gaussische vervaging met dertien monsters op twee ringen
+  float som = sprA(p, lod);
+  for (int i = 0; i < 6; i++){
+    float a = float(i) * 1.0472, b = a + 0.5236;
+    som += 0.6065 * sprA(p + vec2(cos(a), sin(a)) * s * 1.3, lod);
+    som += 0.1353 * sprA(p + vec2(cos(b), sin(b)) * s * 2.6, lod);
+  }
+  return som / 5.4508;
+}
+void main(){
+  vec2 p = mix(uLo, uHi, vUV);
+  float a = sprA(p, uL0), s1 = uK1.a * sprA(p, uL1), s2 = uK2.a * gauss(p, uS2, uL2);   // de scherpe gloed is ruim een pixel: een mip-niveau is genoeg
+  float al = s1 + s2 * (1.0 - s1);
+  vec3 kl = uK1.rgb * s1 + uK2.rgb * s2 * (1.0 - s1);
+  uit = vec4(kl, al) * (1.0 - a);                     // het plaatje zelf eruit: alleen de rand blijft, die gaat eronder
+}`;
+// een doeltexture kopieren (in de beurt), algemeen
+const GL_KOPIE_FS = `#version 300 es
+precision highp float;
+in vec2 vUV; out vec4 uit;
+uniform sampler2D uBron;
+void main(){ uit = texture(uBron, vec2(vUV.x, 1.0 - vUV.y)); }`;
+// de proef alleen in de sandbox (regel 2), en alleen als de laag werkt
+function glKovuAan(){ return GLL.kovu && sandbox && (glKlaar() || (!glWeg && glStart())); }
+// de ruis en het kleurverloop van het vuur als texture (dezelfde als die van kovuAuraBak)
+function glKovuData(){
+  if (!kovuRuisVeld) kovuRuisMaak();
+  const r = new Uint8Array(KOVU_RN * KOVU_RN); for (let i = 0; i < r.length; i++) r[i] = Math.round(kovuRuisVeld[i] * 255);
+  const l = new Uint8Array(256 * 4); for (let i = 0; i < 256; i++){ const k = KOVU_KLEUR[i]; l.set([k[0], k[1], k[2], 255], i * 4); }
+  return { ruis: glDataTex('kovuRuis', KOVU_RN, KOVU_RN, r, 'r', true), lut: glDataTex('kovuLut', 256, 1, l, 'rgba', false) };
+}
+// de maten van een stuk (een plaatje van aw x ah Amir, A schermpixels per Amir): het vuur met de cellen van kovuAuraMaat,
+// van -pad tot de voeten, gerekend op GLL.pxVuur px per Amir; de rand met de pad en de gloeden van prooiRandBak (gekozen bij
+// KOVU_SNEL.randRef px per Amir), gerekend op KOVU_SNEL.randA px per Amir zoals de oude bakmaat. lo en hi in plaatje-uv
+function glKovuMaten(aw, ah, A){
+  const V = KOVU_AURA, q = Math.min(0.5, KOVU_AURA_CEL / Math.max(1, A)), Aq = Math.round(A * q);
+  const rz = Math.round(V.zacht * Aq), padC = Math.ceil((V.breed + V.zacht) * Aq) + 2, down = Math.ceil(V.lengte * Aq);
+  const pv = Math.min(GLL.pxVuur, A), pr = Math.min(KOVU_SNEL.randA, A);
+  const fl = Math.max(1, V.rand), ref = KOVU_SNEL.randRef, padA = (18 * fl + 3) / ref;   // tot zo'n 2,5 keer de zachte gloed
+  const vx = padC / Aq / aw, vy = padC / Aq / ah, rx = padA / aw, ry = padA / ah;
+  return { Aq, rz, padC, down, fl, ref, pr,
+    vuur: { lo: [-vx, -vy], hi: [1 + vx, 1], w: Math.ceil((aw + 2 * padC / Aq) * pv), h: Math.ceil((ah + padC / Aq) * pv) },
+    rand: { lo: [-rx, -ry], hi: [1 + rx, 1 + ry], w: Math.ceil((aw + 2 * padA) * pr), h: Math.ceil((ah + 2 * padA) * pr) } };
+}
+// de houdingen: sleutel (plaatje, uitsnede, maat en de getallen die de vorm bepalen) naar { M, brand, rand }
+let glHoudingen = new Map(), glHoudBeeld = -1, glHoudN = 0;
+function glKovuSleutel(img, sx, sy, sw, sh, aw, ah, A){
+  let id = prooiRandId.get(img); if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
+  const V = KOVU_AURA;
+  return id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + aw + '|' + ah + '|' + A + '|' + V.zacht + '|' + V.breed + '|' + V.lengte + '|' + V.rand + '|' + (V.sterkte > 0) + '|' + (V.rand > 0);
+}
+// de houding uitrekenen (of uit de voorraad); null als het budget van dit beeld op is of de sprite nog niet op de kaart staat
+function glKovuHouding(k, img, sx, sy, sw, sh, aw, ah, A){
+  let H = glHoudingen.get(k);
+  if (H){ glHoudingen.delete(k); glHoudingen.set(k, H); return H; }
+  if (glHoudBeeld !== last){ glHoudBeeld = last; glHoudN = 0; }
+  if (glHoudN >= GLL.houdingNieuw) return null;
+  const t = glSprite(img); if (!t) return null;
+  glHoudN++;
+  const V = KOVU_AURA, M = glKovuMaten(aw, ah, A);
+  if (Math.max(M.vuur.w, M.vuur.h, M.rand.w, M.rand.h) > GLL.maxVak) return null;
+  if (glHoudingen.size >= GLL.houdingMax){ const ok = glHoudingen.keys().next().value, o = glHoudingen.get(ok); glDoelWeg(o.brand); glDoelWeg(o.rand); glHoudingen.delete(ok); }
+  const sub = [sx / t.w, sy / t.h, sw / t.w, sh / t.h], tpa = sh / ah;   // texels per Amir in het plaatje
+  const lod = n => Math.max(0, Math.log2(Math.max(1, n)));
+  H = { M, brand: null, rand: null };
+  if (V.sterkte > 0){
+    H.brand = glDoel(M.vuur.w, M.vuur.h, 'r');      // eerst het doel maken: dat bindt een texture, en de sprite moet erna
+    const p = glProg('kovuBrand', GL_KOVU_BRAND_FS); glGebruik(p); glTexBind(p, 'uSpr', 0, t.tex);
+    glZet(p, { uSub: sub, uLo: M.vuur.lo, uHi: M.vuur.hi, uDown: M.down, uLod: lod(tpa / M.Aq * (2 * M.rz + 1)), uExtra: 1 + V.breed * 12, uCy: 1 / (ah * M.Aq) });
+    glOp(H.brand);
+  }
+  if (V.rand > 0){
+    H.rand = glDoel(M.rand.w, M.rand.h, 'rgba');
+    const p = glProg('rand', GL_RAND_FS); glGebruik(p); glTexBind(p, 'uSpr', 0, t.tex);
+    const s1 = Math.max(1, 2 * KOVU_SNEL.randA / M.ref) / KOVU_SNEL.randA, s2 = 7 * M.fl / M.ref;   // sigma in Amir: bij drop-shadow is de blur de standaarddeviatie zelf
+    glZet(p, { uSub: sub, uLo: M.rand.lo, uHi: M.rand.hi, uS1: [s1 / aw, s1 / ah], uS2: [s2 / aw, s2 / ah],
+      uL0: lod(tpa / M.pr), uL1: lod(tpa * s1 * 2.5), uL2: lod(tpa * s2 * 0.8),
+      uK1: [110 / 255, 1, 120 / 255, 1], uK2: [40 / 255, 220 / 255, 70 / 255, 0.75] });
+    glOp(H.rand);
+  }
+  glHoudingen.set(k, H); return H;
+}
+GL_EFFECTEN.kovu = {
+  maat(v){
+    const H = v.H = glKovuHouding(v.hk, v.img, v.sx, v.sy, v.sw, v.sh, v.aw, v.ah, v.A);
+    return H ? [H.brand ? [H.M.vuur.w, H.M.vuur.h] : [0, 0], H.rand ? [H.M.rand.w, H.M.rand.h] : [0, 0]] : null;
+  },
+  teken(v, [vv, rv]){
+    const V = KOVU_AURA, H = v.H, M = H.M;
+    if (vv){
+      const p = glProg('kovuVuur', GL_KOVU_VUUR_FS), d = glKovuData(), tx = V.tongen / M.Aq; glGebruik(p);
+      glTexBind(p, 'uBrand', 0, H.brand.tex); glTexBind(p, 'uRuis', 1, d.ruis); glTexBind(p, 'uLut', 2, d.lut);
+      glZet(p, { uLo: M.vuur.lo, uHi: M.vuur.hi, uCel: [v.aw * M.Aq, v.ah * M.Aq], uPad: M.padC, uTx: tx, uTy: tx * 0.35,
+        uVy: kovuKlok * V.snelheid * M.Aq, uT: kovuKlok, uWiebel: V.wiebel });
+      glVul(vv);
+    }
+    if (rv){ const p = glProg('kopie', GL_KOPIE_FS); glGebruik(p); glTexBind(p, 'uBron', 0, H.rand.tex); glVul(rv); }
+  }
+};
+// de maat van een plaatje in Amir, op 1/64 (zo is een zoomstapje geen nieuwe houding), en de schermpixels per Amir op 4
+function glKovuMaat(dw, dh){
+  const m = ctx.getTransform(), sk = Math.hypot(m.a, m.b) || 1, ap = CHAR_H * nowScale();
+  const kw = d => Math.max(1, Math.round(Math.abs(d) / ap * 64)) / 64;
+  return [kw(dw), kw(dh), Math.max(8, Math.round(ap * sk / 4) * 4)];
+}
+// de aura en de rand van een plaatje van vijand s (vanuit de drawImage-wrapper, voor het plaatje zelf getekend wordt):
+// true als het via WebGL gaat (ook als er dit beeld nog geen stuk is), false voor de oude weg. a0: de alpha van het doek,
+// op en puls: de dekking van de rand zoals de wrapper hem uitrekent
+function glKovuTeken(s, img, sx, sy, sw, sh, dx, dy, dw, dh, a0, op, puls){
+  try {
+    const V = KOVU_AURA, [aw, ah, A] = glKovuMaat(dw, dh), hk = glKovuSleutel(img, sx, sy, sw, sh, aw, ah, A);
+    let st = glVraag('kovu', hk, { hk, img, sx, sy, sw, sh, aw, ah, A });
+    if (s.glF !== glBeeldN){ s.glF = glBeeldN; s.glI = 0; if (!s.glVorig) s.glVorig = []; }   // een vijand tekent soms meer plaatjes per beeld
+    const i = s.glI++, vorig = s.glVorig[i];
+    if (st) s.glVorig[i] = st;                       // het stuk van dit plaatje
+    else if (vorig && glStukken.get(vorig.k) === vorig) st = vorig;   // nieuw plaatje (animatieframe): een beeld het vorige stuk
+    if (!st) return true;                            // nog niets: dit beeld zonder gloed (de gloed komt toch op, KOVU.op)
+    const [vv, rv] = st.vak, M = st.H.M, fx = Math.abs(dw), fy = dh, x0 = Math.min(dx, dx + dw);
+    // op het spelcanvas, op de plek van dit plaatje; een negatieve breedte spiegelt
+    const naar = (v, lo, hi) => {
+      const ww = (hi[0] - lo[0]) * fx, hh = (hi[1] - lo[1]) * fy, y = dy + lo[1] * fy;
+      if (dw < 0) glNaar(ctx, v, x0 + fx * (1 - lo[0]), y, -ww, hh); else glNaar(ctx, v, x0 + lo[0] * fx, y, ww, hh);
+    };
+    const sterk = s.kovuG * V.sterkte;
+    if (vv && sterk > 0){                            // het vuur: licht erbij ('lighter'), zoals auTeken
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a0 * Math.min(1, sterk); naar(vv, M.vuur.lo, M.vuur.hi);
+      if (sterk > 1){ ctx.globalAlpha = a0 * Math.min(1, sterk - 1); naar(vv, M.vuur.lo, M.vuur.hi); }
+      ctx.restore();
+    }
+    if (rv){ ctx.globalAlpha = a0 * Math.min(1, op * (0.85 + 0.15 * puls)); naar(rv, M.rand.lo, M.rand.hi); ctx.globalAlpha = a0; }   // de rand eronder
+    return true;
+  } catch (e){ glMis = String(e && e.message || e); gl = null; console.warn('WebGL-laag uit, terug naar Canvas 2D:', e); return false; }   // kapot: voortaan de oude weg
+}
+// met Kovu in de hand alvast de houdingen van vijanden in de buurt uitrekenen (in plaats van randen en brandstof bakken)
+function glKovuVoorbak(s, img, sx, sy, sw, sh, dw, dh){
+  if (!kovuLevend(s) || !Number.isFinite(s.x) || !(dh > 0) || Math.abs(s.x - playerX()) > KOVU.bereik * kovuA() * KOVU_SNEL.voorbakVer) return;
+  glBeurt();                                        // de beurt van dit beeld (ook als nog niemand gloeit): daar gebeurt het voorbakken
+  const [aw, ah, A] = glKovuMaat(dw, dh), k = glKovuSleutel(img, sx, sy, sw, sh, aw, ah, A);
+  if (glHoudingen.has(k) || glVoorbakRij.some(f => f.k === k)) return;
+  const f = () => { try { glKovuHouding(k, img, sx, sy, sw, sh, aw, ah, A); } catch (e){ glMis = String(e && e.message || e); gl = null; } };
+  f.k = k; glVoorbak(f);
+}
+
 // ---- de Pathfinder Spear: de speer uit de winkel van Co-op, met het rode vaantje en de prooi ----
 // Te koop in de winkel van Co-op (MPC_WINKEL, 'pathfinder'), in de sandbox de knop Pathfinder Spear (sbPathfinder).
 // Je koopt er een per speerplek (pfAantal); elke keer wordt een gewone speer die je draagt een Pathfinder: de soort
@@ -30488,31 +30933,69 @@ function prooiExtra(s, min){
 // onder het plaatje gaat. De rest tekent zoals altijd, via de snelle weg bovenaan.
 let prooiGloedS = null;
 const prooiDrawImage = ctx.drawImage.bind(ctx);
-const PROOI_RAND = { max: 300, stap: 6 };         // max: zoveel gebakken randen, daarna gaat het oudste eruit; stap: de maat in stappen van zoveel px
+const PROOI_RAND = { max: 400, stap: 4 };         // max: zoveel gebakken randen, daarna gaat het oudste eruit; stap: de maat in stappen van zoveel px (van de bakmaat)
 let prooiRanden = new Map(), prooiRandId = new WeakMap(), prooiRandTel = 0;
 // de rode rand (zonder het plaatje zelf) van img (uitsnede sx, sy, sw, sh) op bw x bh schermpixels, met de vlaag fl;
 // groen: de groene rand van Kovu (kovuVijandGloed) in plaats van de rode
-function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen){
+// bw x bh is de bakmaat (prooiRandMaat: een vaste maat per Amir, los van de zoom); de rand is gekozen op een scherm met
+// KOVU_SNEL.randRef px per Amir en schaalt mee naar de bakmaat. Met mag: false (het budget van dit beeld is op) bakt hij
+// niets en geeft null als hij er nog geen heeft
+let prooiRandBeeld = -1, prooiRandBakN = 0;
+function prooiRandMag(){ if (prooiRandBeeld !== last){ prooiRandBeeld = last; prooiRandBakN = 0; } return prooiRandBakN < KOVU_SNEL.randMax; }
+function prooiRandSleutel(img, sx, sy, sw, sh, bw, bh, fl, groen){
   let id = prooiRandId.get(img);
   if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
-  const sleutel = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + bw + '|' + bh + '|' + (groen ? 'g' + Math.max(1, KOVU_AURA.rand) : fl);
+  return id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + bw + '|' + bh + '|' + (groen ? 'g' + Math.max(1, KOVU_AURA.rand) : fl);
+}
+function prooiRandMaat(dw, dh){
+  const a = KOVU_SNEL.randA / (CHAR_H * nowScale()), q = PROOI_RAND.stap;
+  return [Math.max(q, Math.ceil(Math.abs(dw) * a / q) * q), Math.max(q, Math.ceil(Math.abs(dh) * a / q) * q)];
+}
+function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen, mag){
+  const sleutel = prooiRandSleutel(img, sx, sy, sw, sh, bw, bh, fl, groen);
   let r = prooiRanden.get(sleutel);
-  if (r) return r;
-  if (prooiRanden.size >= PROOI_RAND.max) prooiRanden.delete(prooiRanden.keys().next().value);   // vol: het oudste eruit
+  if (r || mag === false) return r || null;
+  prooiRandMag(); prooiRandBakN++;                  // telt mee in het budget van dit beeld (ook het voorbakken)
+  let c = null;
+  if (prooiRanden.size >= PROOI_RAND.max){ const k = prooiRanden.keys().next().value, oud = prooiRanden.get(k); oud.weg = true; c = oud.c; prooiRanden.delete(k); }   // vol: het oudste eruit, zijn doek gaat opnieuw mee
   if (groen) fl = Math.max(1, KOVU_AURA.rand);    // Kovu: een sterkere rand is een bredere gloed
-  const pad = Math.ceil(14 * fl) + 2;
-  const c = document.createElement('canvas');
-  c.width = bw + pad * 2; c.height = bh + pad * 2;
+  const k = KOVU_SNEL.randA / KOVU_SNEL.randRef;   // de rand is gekozen in schermpixels bij randRef px per Amir
+  const pad = Math.ceil(14 * fl * k) + 2;
+  if (!c) c = document.createElement('canvas');
+  c.width = bw + pad * 2; c.height = bh + pad * 2;   // ook bij een hergebruikt doek: dat maakt hem meteen leeg
   const g = c.getContext('2d');
-  g.filter = groen ? 'drop-shadow(0 0 2px rgba(110,255,120,1)) drop-shadow(0 0 ' + (7 * fl).toFixed(1) + 'px rgba(40,220,70,0.75))'
-                   : 'drop-shadow(0 0 2px rgba(255,40,28,1)) drop-shadow(0 0 ' + (7 * fl).toFixed(1) + 'px rgba(255,50,30,0.7))';
+  const scherp = Math.max(1, 2 * k).toFixed(1), zacht = (7 * fl * k).toFixed(1);
+  g.filter = groen ? 'drop-shadow(0 0 ' + scherp + 'px rgba(110,255,120,1)) drop-shadow(0 0 ' + zacht + 'px rgba(40,220,70,0.75))'
+                   : 'drop-shadow(0 0 ' + scherp + 'px rgba(255,40,28,1)) drop-shadow(0 0 ' + zacht + 'px rgba(255,50,30,0.7))';
   g.drawImage(img, sx, sy, sw, sh, pad, pad, bw, bh);
   g.filter = 'none';
   g.globalCompositeOperation = 'destination-out';   // het plaatje zelf eruit: alleen de rand blijft, die gaat eronder
   g.drawImage(img, sx, sy, sw, sh, pad, pad, bw, bh);
-  r = { c, pad };
+  r = { c, pad, bw, bh };
   prooiRanden.set(sleutel, r);
   return r;
+}
+// alvast bakken (KOVU_SNEL.voorbak): de rand en de brandstof van dit plaatje van vijand s, als hij in de buurt is en het
+// budget van dit beeld het toelaat; tekent niets
+// hooguit voorbakFps beelden per seconde; vond een beeld niets meer te bakken, dan een halve seconde rust (dan kijkt hij
+// niet elk beeld alle plaatjes na)
+let kovuVoorbakBeeld = -1, kovuVoorbakN = 0, kovuVoorbakMag = false, kovuVoorbakVolg = 0;
+function kovuVoorbak(s, img, sx, sy, sw, sh, dw, dh){
+  if (kovuVoorbakBeeld !== last){
+    if (kovuVoorbakMag) kovuVoorbakVolg = kovuKlok + (kovuVoorbakN ? 1 / KOVU_SNEL.voorbakFps : 0.5);
+    kovuVoorbakBeeld = last; kovuVoorbakN = 0; kovuVoorbakMag = !(kovuKlok < kovuVoorbakVolg) || kovuKlok < kovuVoorbakVolg - 1;   // ook na een herstart (de klok terug)
+  }
+  if (!kovuVoorbakMag || kovuVoorbakN >= KOVU_SNEL.voorbak || !kovuLevend(s) || !Number.isFinite(s.x)) return;
+  if (Math.abs(s.x - playerX()) > KOVU.bereik * kovuA() * KOVU_SNEL.voorbakVer) return;
+  const [bw, bh] = prooiRandMaat(dw, dh);
+  if (KOVU_AURA.rand > 0 && !prooiRanden.has(prooiRandSleutel(img, sx, sy, sw, sh, bw, bh, 1, true))){
+    kovuVoorbakN++; prooiRandBak(img, sx, sy, sw, sh, bw, bh, 1, true); return;
+  }
+  if (KOVU_AURA.sterkte > 0 && dh > 0){
+    const ap = CHAR_H * nowScale(), m = ctx.getTransform(), sk = Math.hypot(m.a, m.b) || 1;
+    const M = kovuAuraMaat(Math.abs(dw) / ap, Math.abs(dh) / ap, ap * sk), ex = 1 + KOVU_AURA.breed * 12;
+    if (M.cw * M.ch <= 60000 && !kovuBrandIn(img, sx, sy, sw, sh, M.iw, M.ih, M.rz, ex)){ kovuVoorbakN++; kovuBrandstof(img, sx, sy, sw, sh, M.iw, M.ih, M.rz, ex); }
+  }
 }
 ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   // een plaatje dat niet laadde (een 404, of nog tussen twee herkansingen van de laadpoort) slaan we over:
@@ -30520,7 +31003,17 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   if (img instanceof HTMLImageElement && img.complete && img.naturalWidth === 0) return;
   const s = prooiGloedS;
   const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02) && (KOVU_AURA.rand > 0 || KOVU_AURA.sterkte > 0);   // de prooi gaat voor op Kovu
-  if (!(rood || groen) || ctx.globalAlpha < 0.85) return prooiDrawImage.apply(null, arguments);   // doorzichtig: zijn schaduw op de grond, geen rand
+  if (!(rood || groen) || ctx.globalAlpha < 0.85){   // doorzichtig: zijn schaduw op de grond, geen rand
+    if (s && !rood && !groen && kovuVoorbakAan && ctx.globalAlpha >= 0.85 && arguments.length >= 5 && !(img instanceof HTMLImageElement && !img.complete)){   // Kovu in de hand: alvast bakken
+      if (glKovuAan()){                             // via WebGL: de houding alvast op de kaart
+        if (arguments.length >= 9) glKovuVoorbak(s, img, a, b, c, d, g, h);
+        else glKovuVoorbak(s, img, 0, 0, img.naturalWidth || img.width, img.naturalHeight || img.height, c, d);
+      }
+      else if (arguments.length >= 9) kovuVoorbak(s, img, a, b, c, d, g, h);
+      else kovuVoorbak(s, img, 0, 0, img.naturalWidth || img.width, img.naturalHeight || img.height, c, d);
+    }
+    return prooiDrawImage.apply(null, arguments);
+  }
   // de uitsnede en de plek op het doek, voor alle drie de vormen van drawImage
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
   let sx = 0, sy = 0, sw = iw, sh = ih, dx, dy, dw, dh;
@@ -30528,16 +31021,19 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   else if (arguments.length >= 5){ dx = a; dy = b; dw = c; dh = d; }
   else { dx = a; dy = b; dw = iw; dh = ih; }
   const m = ctx.getTransform(), sk = Math.hypot(m.a, m.b) || 1;
-  const q = PROOI_RAND.stap, bw = Math.ceil(Math.abs(dw) * sk / q) * q, bh = Math.ceil(Math.abs(dh) * (Math.hypot(m.c, m.d) || 1) / q) * q;   // in stappen, zodat een zoom niet elk beeld een nieuwe bakt
+  const [bw, bh] = prooiRandMaat(dw, dh);           // de bakmaat: vast per Amir, los van de zoom (KOVU_SNEL.randA)
   if (!(bw > 0 && bh > 0) || bw > 2048 || bh > 2048 || !(iw > 0)) return prooiDrawImage.apply(null, arguments);
   const p = s.prooi, nu = performance.now() / 1000;
   const knip = rood && p.t < PROOI.knipper ? (Math.sin(nu * 22) > 0 ? 1 : 0.3) : 1, fl = rood && p.flits > 0 ? 1.5 : 1;
   const op = (rood ? Math.min(1, p.leeft / PROOI.in) : s.kovuG * Math.min(1, KOVU_AURA.rand)) * knip, puls = 0.8 + 0.2 * Math.sin(nu * (rood ? 5 : 4.2) + s.x * 0.01);
   const a0 = ctx.globalAlpha;
+  // Kovu via de WebGL-laag (de proef, sandboxknop Kovu: WebGL): het vuur en de rand op de kaart, dan het plaatje zelf
+  if (groen && dh > 0 && glKovuAan() && glKovuTeken(s, img, sx, sy, sw, sh, dx, dy, dw, dh, a0, op, puls)) return prooiDrawImage.apply(null, arguments);
   // Kovu: de vlammenaura achter hem (KOVU_AURA), en daarna een deel ervan over hem heen; afgeknipt aan de onderkant van zijn plaatje
-  const au = groen && KOVU_AURA.sterkte > 0 && dh > 0 ? kovuAuraBak(s, img, sx, sy, sw, sh, bw, bh, CHAR_H * nowScale() * sk) : null;
+  const ap = CHAR_H * nowScale();
+  const au = groen && KOVU_AURA.sterkte > 0 && dh > 0 ? kovuAuraBak(s, img, sx, sy, sw, sh, Math.abs(dw) / ap, dh / ap, ap * sk) : null;
   const auTeken = sterk => {
-    const fx = Math.abs(dw) / bw, fy = dh / bh, px = au.pad * fx, py = au.pad * fy, w = au.cw / au.q * fx, hh = au.ch / au.q * fy;
+    const fx = Math.abs(dw) / au.iw, fy = dh / au.ih, px = au.pad * fx, py = au.pad * fy, w = au.cw * fx, hh = au.ch * fy;
     ctx.save(); ctx.beginPath(); ctx.rect(Math.min(dx, dx + dw) - px * 2, dy - py * 2 - dh, Math.abs(dw) + px * 4, dh * 2 + py * 2); ctx.clip();
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * Math.min(1, sterk);
     prooiDrawImage(au.c, dw < 0 ? dx + px : dx - px, dy - py, dw < 0 ? -w : w, hh);
@@ -30546,12 +31042,19 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   };
   if (au) auTeken(s.kovuG * KOVU_AURA.sterkte);
   if (!groen || KOVU_AURA.rand > 0){
-    const r = prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen);
-    const pw = r.pad * Math.abs(dw) / bw, ph = r.pad * Math.abs(dh) / bh;
-    ctx.globalAlpha = a0 * Math.min(1, op * (0.85 + 0.15 * puls));
-    // een negatieve breedte of hoogte spiegelt; de rand gaat dan mee
-    prooiDrawImage(r.c, dw < 0 ? dx + pw : dx - pw, dh < 0 ? dy + ph : dy - ph, dw < 0 ? dw - 2 * pw : dw + 2 * pw, dh < 0 ? dh - 2 * ph : dh + 2 * ph);
-    ctx.globalAlpha = a0;
+    // eerlijk: wie nog geen rand heeft of al een beeld wacht gaat voor, tot de harde grens van dit beeld (zo staat een oude rand
+    // hooguit een beeld om een nieuwe houding)
+    const honger = !s.randVorig || s.randVorig.weg || (s.randHonger || 0) >= 1;
+    let r = prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen, prooiRandMag() || (honger && prooiRandBakN < KOVU_SNEL.randHard));
+    if (r){ s.randVorig = r; s.randHonger = 0; }
+    else if (s.randVorig && !s.randVorig.weg){ r = s.randVorig; s.randHonger = (s.randHonger || 0) + 1; }   // het budget is op: nog even zijn vorige rand
+    if (r){
+      const pw = r.pad * Math.abs(dw) / r.bw, ph = r.pad * Math.abs(dh) / r.bh;
+      ctx.globalAlpha = a0 * Math.min(1, op * (0.85 + 0.15 * puls));
+      // een negatieve breedte of hoogte spiegelt; de rand gaat dan mee
+      prooiDrawImage(r.c, dw < 0 ? dx + pw : dx - pw, dh < 0 ? dy + ph : dy - ph, dw < 0 ? dw - 2 * pw : dw + 2 * pw, dh < 0 ? dh - 2 * ph : dh + 2 * ph);
+      ctx.globalAlpha = a0;
+    }
   }
   const uitk = prooiDrawImage.apply(null, arguments);
   if (au && KOVU_AURA.voor > 0) auTeken(s.kovuG * KOVU_AURA.sterkte * KOVU_AURA.voor);
@@ -31509,11 +32012,58 @@ function mkSpelTaken(ids){
   if (!mkWarmKlaar()) return [];
   return mkWarmRij(mkKleurOutfits(ids), KLEIN, [...SKIN.lijst.mkuki]);
 }
-// de outfits van Mkuki die in Multiplayer meespelen (pvp.broek, ook die van een teamgenoot)
-function mkWarmTaken(){
-  if (!pvp || !pvp.broek) return [];
+// De outfits die in dit potje meespelen (broekkleuren, ook die zonder kleur): in Multiplayer die van iedereen (pvp.broek,
+// ook een teamgenoot), anders wat broekNu geeft (Outfit 1 van Mkuki, of de keuze in een level met broekKeuze).
+function outfitsNu(){
+  const uit = [];
+  if (pvp && pvp.broek){ for (const p of pvp.spelers || []){ const kl = broekKleurVan(pvp.broek[p]); if (kl && !uit.includes(kl)) uit.push(kl); } }
+  else if (!sandbox){ const kl = broekNu(); if (kl) uit.push(kl); }
+  return uit;
+}
+// de val van Mkuki (NEER) kleurt zijn eigen frames om (neerMk, geen skin ervoor): dezelfde taak als mkWarmTaak, op het plaatje
+function mkNeerTaak(im, kl){
+  return () => {
+    if (!im.complete) return false;
+    if (!im.naturalWidth) return;
+    if (mkLap(im, kl) || mkZonen(im) !== undefined) return;
+    const zi = mkSkinLaad(SKIN_SRC.get.call(im).replace(/\.png$/, '_zones.png'));
+    return zi.complete && !zi.naturalWidth ? undefined : false;
+  };
+}
+// De outfits van Mkuki die meespelen, alvast gekleurd: elk frame van de skin en de val. Met `rij` (warmBouw, achter het
+// laadscherm) ook: de skin moet binnen zijn voor het level begint, anders geeft mkSkinVan null en staat Amir even in het
+// oude tenue (in Single Player begon het laden pas bij het eerste beeld in het spel, ook voor Outfit 1). Is de lijst van
+// de skin er nog niet, dan wacht een taak erop en zet daarna de rest achteraan in `rij` (zoals de lichtkaart).
+function mkWarmTaken(rij){
+  if (SKIN.aan) return [];                               // een level met een eigen skin: geen Mkuki
+  const kls = outfitsNu().filter(kl => kl.skin);
+  if (!kls.length) return [];
   mkSkinVoorladen();
-  return mkSpelTaken((pvp.spelers || []).map(p => pvp.broek[p]));
+  const ids = kls.map(kl => kl.id), kleur = mkKleurOutfits(ids);
+  const taken = () => {
+    const uit = mkSpelTaken(ids);
+    // de val (alleen een outfit met kleur: Outfit 1 is het frame zelf)
+    if (rij && kleur.length) neerLaad('mk');
+    if (kleur.length) for (const im of neerBank.mk || []) for (const kl of kleur) uit.push(mkNeerTaak(im, kl));
+    if (rij){
+      // elk frame van de skin met zijn losse delen binnen (MK_LOS), zoals mkSkinVoorladen ze vraagt
+      const F = MK_LOS.data.frames, b = KLEIN + SKIN.soorten.mkuki, paden = [];
+      for (const r of SKIN.lijst.mkuki){
+        paden.push(b + r);
+        const d = F[r]; if (!d) continue;
+        const s = b + r.replace(/\.png$/, '');
+        paden.push(s + '_lijf.png'); if (d.b) paden.push(s + '_boven.png'); if (d.m) paden.push(s + '_sm.png');
+      }
+      for (const p of paden) uit.push(() => { const im = mkSkinLaad(p); if (!im.complete) return false; });
+    }
+    return uit;
+  };
+  if (mkWarmKlaar()) return taken();
+  if (!rij) return [];                                   // de lobby: die bouwt zijn rij opnieuw als de skin er is (sleutel)
+  return [() => {
+    if (!mkWarmKlaar()) return false;
+    const t = taken(); rij.push(...t); warmTotaal += t.length;
+  }];
 }
 // in het menu: eerst het voorbeeld in de lobby, dan de outfit van de vorige keer. Elk beeld hooguit MK_WARM_MENU ms, zodat
 // het menu blijft lopen (requestIdleCallback kwam in het menu nooit aan de beurt: de menulus houdt de browser bezig).
@@ -31680,28 +32230,36 @@ function vachtBakBeeld(rel){
 // van de teamgenoot. Eerst de stokken, dan de rest van zijn frames; wat alleen met de speer bestaat slaan we over.
 // (gebukt en kruipend heeft de stokspeler eigen sets, stokken/bukken en stokken/sluipen: de speerloze van beweging/ niet)
 const VACHT_WARM_NIET = /speer|idle_sp|rol\/(met|worp|monnik)|sneakaanval|speerstrike|combo|stofsweep|beweging\/(sluipen|bukken)/;
-function vachtWarmTaken(){
-  const kls = [];
-  if (pvp && pvp.broek) for (const p of pvp.spelers || []){
-    const kl = broekKleurVan(pvp.broek[p]);
-    if (kl && kl.vacht && !kls.includes(kl)) kls.push(kl);
-  }
-  if (!kls.length) return [];
+function vachtWarmTaken(rij){
+  const alle = outfitsNu(), kls = alle.filter(kl => kl.vacht);
+  // een broekkleur zonder vacht en zonder skin (BROEK.kleuren, Test 73): geen gebakken maskers, het lapje staat per plaatje
+  // (broekLap rekent het zelf, tientallen ms per frame), dus elk plaatje van Amir dat er is een keer
+  // Alleen buiten Multiplayer: daar draagt niemand zo'n broek (MP_OUTFIT, MP_VACHT).
+  const kale = pvp ? [] : alle.filter(kl => !kl.vacht && !kl.skin && kl.id);
+  const rest = [];
+  for (const kl of kale) for (const im of [...SKIN.imgs]) rest.push(() => {
+    if (!im.complete) return false;
+    if (im.naturalWidth) broekLap(im, kl);
+  });
+  if (!kls.length) return rest;
   vachtBakLijst();
   stokLaad();                                        // ook als ik zelf de speer heb: de frames van de stokspeler
+  if (rij) try { stokSkinNu(); } catch (e){}         // achter het laadscherm: de stok die ik heb (Kovu, gekocht), alvast laden
   const beelden = new Map();                         // framenaam -> een plaatje (de kleine en de grote set geven hetzelfde lapje)
   for (const set in stokBank) for (const im of stokBank[set]) if (im && im._skinRel) beelden.set(im._skinRel, im);
+  // de andere stokken die er zijn (gekocht, Kovu, Ardhi: stokSkinBank): elk een eigen framenaam, dus een eigen lapje
+  for (const naam in stokSkinBank) for (const set in stokSkinBank[naam]) for (const im of stokSkinBank[naam][set] || []) if (im && im._skinRel) beelden.set(im._skinRel, im);
   for (const im of SKIN.imgs) if (im._skinRel && !beelden.has(im._skinRel) && !VACHT_WARM_NIET.test(im._skinRel)) beelden.set(im._skinRel, im);
   vachtBakVoor([...beelden.keys()]);               // de maskers meteen laden, zodat de laadpoort erop wacht (laadOpen)
-  const rij = [];
-  for (const kl of kls) for (const [rel, im] of beelden) rij.push(() => {
+  const uit = [];
+  for (const kl of kls) for (const [rel, im] of beelden) uit.push(() => {
     if (!VACHT_BAK.klaar || !im.complete) return false;
     if (!im.naturalWidth || (VACHT_BAK.lijst.size && !VACHT_BAK.lijst.has(rel))) return;   // ontbreekt, of geen broek of vacht
     broekLap(im, kl);
     const C = broekLapCache.get(kl.id);
     if (!(C && C.n.has(rel))) return false;          // het masker komt nog binnen
   });
-  return rij;
+  return uit.concat(rest);
 }
 // Al in de lobby: zolang iemand daar staat te kiezen kleuren we in elk beeld een paar ms van de outfits die nu gedragen
 // worden (vachtWarmTaken, en voor Mkuki mkWarmTaken), zodat er achter het laadscherm weinig over is. Eerst het voorbeeld in
@@ -31798,6 +32356,13 @@ function amirVormBeeld(img){
   const kl = broekNu();
   return (kl && kl.skin && img instanceof HTMLImageElement && mkSkinVan(img, kl.skin)) || img;
 }
+// Wat Amir getekend zou worden zonder outfit: het oude frame met het vaantje in de kleur van de speersoort (vaanBlauw).
+// Met een outfit van Mkuki toont broekBeeld het skinframe (met de losse speer), en dan is het gekleurde oude frame nooit
+// te zien: het kleuren maakte toch een kopie van elk frame (met een gekochte speer zo'n 90 MB), dus dat slaan we over.
+function amirSpeerOudNodig(img, kl = broekNu()){
+  return !(kl && kl.skin && img instanceof HTMLImageElement && mkSkinVan(img, kl.skin));
+}
+function amirBasis(img){ return amirSpeerOudNodig(img) ? vaanBlauw(img) : img; }
 function broekBeeld(basis, img, kl = broekNu(), cv = null, speer = null){
   if (!kl || !img || !(img instanceof HTMLImageElement)) return basis;
   if (kl.skin && neerMk(img)){                          // de val van Mkuki (NEER): zijn eigen frame, geen skin ervoor
@@ -31808,7 +32373,7 @@ function broekBeeld(basis, img, kl = broekNu(), cv = null, speer = null){
     // de losse speer (MK_LOS): de soort in zijn hand en de wind voor het vaantje (speer: mkSpeerNu, of van een teamgenoot)
     const los = mkLosBeeld(mk, img._skinRel, kl, speer, cv);
     if (los) return los;
-    basis = basis === img ? mk : vaanBlauw(mk);         // nog aan het laden: het gebakken frame, het lint in de kleur van de soort
+    basis = vaanBlauw(mk);                              // nog aan het laden: het gebakken frame, het lint in de kleur van de soort
     img = mk;
     if (!kl.zones) return basis;
   }
@@ -31925,13 +32490,20 @@ let vaanRij = null;
 function speerVoorafFrames(){
   return [javImg, spearImg, sets.sp.idle, ...thrImgs, ...sets.sp.idleAnim, ...sets.sp.run, ...draaiImgs.gewoon, ...crawlImgs];
 }
+// een frame van Amir dat met een outfit van Mkuki nooit gekleurd te zien is (amirSpeerOudNodig) hoeft niet vooraf;
+// de speer zelf (liggend, geworpen, rollend) wel. In Multiplayer telt de outfit van ieder die meespeelt.
+function speerVoorafNodig(img){
+  if (img === javImg || img === spearImg || (draaiImgs.gewoon || []).includes(img)) return true;
+  const lijst = typeof outfitsNu === 'function' ? outfitsNu() : [broekNu()];
+  return !lijst.length || lijst.some(kl => amirSpeerOudNodig(img, kl));
+}
 function speerVooraf(soortId){
   if (!soortId){ vaanRij = null; return; }
   if (!vaanRij) vaanRij = speerVoorafFrames();
   const cache = speerKopie.get(soortId);
   while (vaanRij.length){
     const im = vaanRij.shift();
-    if (im && imgReady(im) && !(cache && cache.has(im))){ speerKleur(im, soortId); return; }
+    if (im && imgReady(im) && !(cache && cache.has(im)) && speerVoorafNodig(im)){ speerKleur(im, soortId); return; }
   }
 }
 // Waar pak je hem vast? Niet aan de punt: die is scherp en zit in de grond, in een wand of in
@@ -34138,6 +34710,31 @@ function vegwTeken(soort, still, bx, by, h, flip, o, wx, far, g2 = ctx){
 // sheet pas binnen als de plant in beeld kwam, en dat uitpakken (25 tot 75 MB per sheet) haperde midden in het spel;
 // in Co-op op Ishmul bij de savannestrook links. Beide kalme richtingen, want de wind draait onderweg; de storm-sheets
 // komen zoals eerst pas als het stormt. Ze blijven tot het volgende level (laadVrij), niet meer 20 s na het laatste beeld.
+// Binnen (de winkelkamer van Co-op, een huis) zie je geen planten, maar hun gebakken sheets houden samen zo'n 500 MB
+// vast. Op een Chromebook in The Raid liep het videogeheugen daardoor vol en werd het beeld wit. Sta je even binnen
+// (VEGW_BINNEN.na), dan gaan de canvassen weg (de plaatjes zelf blijven geladen); weer buiten bakt hij ze op dezelfde maat
+// terug, een per beeld, in de fade naar buiten. Een plant die eerder in beeld komt bakt zichzelf al in vegwTeken.
+const VEGW_BINNEN = { na: 1 };                         // zo lang binnen (s) voor de sheets weggaan
+let vegwBinnenT = 0, vegwBewaard = null;               // vegwBewaard: [plaatje, maat] om terug te bakken
+function vegwBinnenStap(dt){
+  if (running && binnenNu()){
+    vegwBinnenT += dt;
+    if (vegwBinnenT < VEGW_BINNEN.na || vegwBewaard) return;
+    vegwBewaard = [];
+    for (const pad in vegwImgs){
+      const im = vegwImgs[pad].img, l = kleinBakCache.get(im);
+      if (!l || !l.length) continue;
+      vegwBewaard.push([im, Math.max(...l.map(c => c._q))]);
+      kleinVrij(im);
+    }
+    return;
+  }
+  vegwBinnenT = 0;
+  if (!vegwBewaard) return;
+  const v = vegwBewaard.shift();
+  if (v && imgReady(v[0]) && v[0].getAttribute('src')) kleinBak(v[0], v[1] * 0.999, Infinity);
+  if (!vegwBewaard.length) vegwBewaard = null;
+}
 function vegwLevelPaden(lv){
   const uit = [];
   for (const p of (lv && lv.props) || []){
@@ -43065,6 +43662,8 @@ const KIV = {
   tijd: 45,                  // zo lang is hij er, vanaf de eerste die hem aanspreekt (s)
   tempel: { tijd: 50, px: 580, weg: 200, muzBij: 4,   // The Raid: zo lang is hij er (vanaf zijn verschijnen), waar hij verschijnt in px van het plateau (voor de linkerkant van het heiligdom), en na zoveel wereld lopen is hij weg
             pad: { r: -7300, l: -12250 },             // hij wandelt door het dorp tussen deze twee x heen en weer (Tom, 03-12-2026)
+            poortPad: { r: -7300, l: -8900 },         // solo, zolang de poort heel is: in het dorp vlak achter de poort (Tom, 03-12-2026)
+            melding: 'A mysterious visitor is in town...',   // de banner als hij verschijnt (Tom, 03-12-2026)
             rust: 2.2, stil: 1.2, sync: 1,
             vijandBij: 6, vrij: 8, terug: 3, wegT: 0.4, inT: 0.6 },   // komt een vijand binnen vijandBij Amir, dan trekt hij zich in wegT s terug in het donker; pas als er terug s niemand binnen vrij Amir is komt hij in inT s weer op (Tom, 03-12-2026)
   naam: { tekst: 'Kivuli', kleur: '#d9a441' },   // het naambordje boven zijn hoofd, net als bij de spelers (mpNaamBak), in elk level          // zo lang staat hij aan een eind van zijn pad, zo lang blijft hij staan als je net weg bent, en zo vaak meldt de host waar hij is (s)
@@ -43396,7 +43995,7 @@ function kivTeken(groundY, scale, cx){
 // op het plateau van de tempel, voor de linkerkant van het heiligdom. Even vaak als in de winkel: aan het begin van een
 // ronde trekt de host uit dezelfde knikkerzak (kivBesluit, kivVaak) en stuurt {t:'kivtempel', kv}. Hij komt uit het donker
 // met zijn kap (de rust van versie 3: het muntje), zegt psst en is er een minuut, vanaf zijn verschijnen (KIV.tempel.tijd,
-// de klok bovenin). Geen melding: het team moet hem zelf zien. E bij hem opent zijn mantel, gewoon in de wereld, het spel
+// de klok bovenin). Een banner dat er een bezoeker is (KIV.tempel.melding), niet waar: het team moet hem zelf vinden. E bij hem opent zijn mantel, gewoon in de wereld, het spel
 // loopt door. Het hele team samen koopt hooguit een ding en de kalebas: wie een ding koopt haalt de andere dingen voor
 // iedereen weg (kivWegUit). Is alles op, iedereen Done of de minuut om, dan draait hij zich om en loopt het donker in.
 function kivTempelKaart(){
@@ -43409,16 +44008,24 @@ function kivTempelRonde(){
   kv.v = 3; kv.duka = false;
   pvpZend({ t: 'kivtempel', kv }); kivTempelStart(kv);
 }
-function kivTempelBasis(){ const q = level.tempels[0]; return tempelWx(q, KIV.tempel.px, nowScale()); }
+// Solo, zolang de poort van de wal heel is, blijft hij in het dorp vlak achter de poort (KIV.tempel.poortPad): daar komt
+// de speler langs. Is de poort kapot, of speel je met een team, dan het hele dorp (KIV.tempel.pad) vanaf de tempel.
+function kivTempelBijPoort(){ const w = typeof raidWal === 'function' ? raidWal() : null; return !!(pvp && pvp.solo && w && w.hp > 0); }
+function kivTempelPad(){ return kivTempelBijPoort() ? KIV.tempel.poortPad : KIV.tempel.pad; }
+function kivTempelBasis(){
+  if (kivTempelBijPoort()){ const P = KIV.tempel.poortPad; return Math.round((P.r + P.l) / 2); }
+  const q = level.tempels[0]; return tempelWx(q, KIV.tempel.px, nowScale());
+}
 function kivTempelStart(kv){
   if (!level || !level.tempels || !level.tempels.length) return;
   if (winkelUIAan && kiv.mijnUI) winkelUIDicht();
   kivStart(kv);
   const W = { tempel: true }, x = kivTempelBasis();
   Object.assign(kiv, { tempel: true, w: W, b: null, x, x0: x, inT: 0, tijd: KIV.tempel.tijd, klok: KIV.tempel.tijd, wacht: 1.6,
-    h: Math.round(TEMPEL.plateau.stap * 4 * TEMPEL_KY()), dir: 1, rustT: 0, stilT: 0, syncT: 0 });
+    h: kivTempelBijPoort() ? terrainH(x) : Math.round(TEMPEL.plateau.stap * 4 * TEMPEL_KY()), dir: 1, rustT: 0, stilT: 0, syncT: 0 });
   kiv.gezegd.binnen = true;                            // geen "Duka's out" bij de tempel
   kivZet('kapStil'); kivKlokToon();
+  if (typeof pvpBanner === 'function') pvpBanner(KIV.tempel.melding, 3.5);   // ieder zelf (de gasten starten hem ook): het team hoort dat hij er is, niet waar
 }
 // staat er iemand bij hem (ik of een teamgenoot, levend, op zijn hoogte)? Dan blijft hij staan, zodat je hem kunt aanspreken
 function kivTempelIemandBij(){
@@ -43431,7 +44038,7 @@ function kivTempelIemandBij(){
 // mantel (kivPraat zet hem in rust, kivStap doet de jas). Is iedereen weg en de jas dicht, dan loopt hij verder. Iedereen
 // rekent dat zelf; de host meldt elke KIV.tempel.sync s waar hij is (kivpos), zodat de gasten niet uit de pas raken.
 function kivTempelWandel(dt){
-  const P = KIV.tempel.pad, bij = kivTempelIemandBij();
+  const P = kivTempelPad(), bij = kivTempelIemandBij();
   if (kiv.fase === 'rust'){
     if (bij != null || kiv.mijnUI || kiv.weg){ kiv.stilT = KIV.tempel.stil; if (bij != null && !kiv.mijnUI && /^(munt|idle)$/.test(kiv.anim)) kiv.flip = bij > kiv.x; return; }
     if (!/^(munt|idle)$/.test(kiv.anim)) return;       // eerst de jas dicht (of de psst uit)
@@ -50099,7 +50706,7 @@ function warmBouw(){
       if (!img.complete) return false;
       if (!img.naturalWidth) return;
       const fh = img.naturalHeight / Math.ceil(S.n[r] / VEGW.cols);
-      kleinBak(img, Math.min(1, (vegwHoog[soort] || fh) * (typeof DPR === 'number' ? DPR : 1) / fh * VEGW.bak));
+      kleinBak(img, Math.min(1, (vegwHoog[soort] || fh) * (typeof DPR === 'number' ? DPR : 1) / fh * VEGW.bak), Infinity);   // zoals vegwTeken: een groter canvas is ook goed
     });
   }   // de draaiende valspeer alleen bij een speerval
   // de slangen (per kind), de schorpioen, de hyena en de panter; de witte huid alleen in de winter
@@ -50126,11 +50733,11 @@ function warmBouw(){
     // de blauwe skeletspeer is hier te halen: bak de omgekleurde speer-frames al op het laadscherm,
     // zodat het oppakken en de eerste worp nooit haperen. De lint-detectie is het dure (tot 0,1 s op
     // een groot werpframe); WARM_BUDGET deelt ze over de beelden, een frame dat nog onderweg is wacht.
-    for (const img of new Set(speerVoorafFrames())) if (img) rij.push(() => { if (!klaar(img)) return false; speerKleur(img, 'blauw'); });
+    for (const img of new Set(speerVoorafFrames())) if (img) rij.push(() => { if (!klaar(img)) return false; if (speerVoorafNodig(img)) speerKleur(img, 'blauw'); });
   }
   if ((level.binnen || []).some(b => b && b.winkel)){
     // een winkel: een gekochte speer heeft een geel vaantje (SPEER_SOORTEN.geel), bak die frames ook alvast
-    for (const img of new Set(speerVoorafFrames())) if (img) rij.push(() => { if (!klaar(img)) return false; speerKleur(img, 'geel'); });
+    for (const img of new Set(speerVoorafFrames())) if (img) rij.push(() => { if (!klaar(img)) return false; if (speerVoorafNodig(img)) speerKleur(img, 'geel'); });
   }
   if (level.tekens && level.tekens.length){ try { tekenLaad(); } catch (e) {} warmDing(tkImg); }
   if (level.fakkels && level.fakkels.length){ try { fakkelLaad(); } catch (e) {} warmDing(fakkelImgs); }
@@ -50222,10 +50829,12 @@ function warmBouw(){
       return kapot(muurImg) ? undefined : false;
     });
   }
-  // Multiplayer: de outfits van de stoktribe die meespelen alvast kleuren, elk frame een keer (vachtWarmTaken)
-  rij.push(...vachtWarmTaken());
-  // en de outfits van Mkuki die meespelen (mkWarmTaken), zodat geen beweging eerst in Outfit 1 te zien is
-  rij.push(...mkWarmTaken());
+  // De outfits die meespelen alvast kleuren, elk frame een keer, zodat geen beweging pas na de eerste keer op kleur is: in
+  // Multiplayer die van iedereen, anders de eigen (Test 92 en 73, en Mkuki zelf in Single Player, outfitsNu). Eerst de
+  // stoktribe (vachtWarmTaken), dan Mkuki met zijn val (mkWarmTaken); die laatste houdt het laadscherm ook dicht tot de
+  // frames van de skin binnen zijn.
+  rij.push(...vachtWarmTaken(rij));
+  rij.push(...mkWarmTaken(rij));
   return rij;
 }
 function restart(){
@@ -63005,6 +63614,49 @@ function schbLeapDoel(s, target, plats, cliff){
   }
   return dir > 0 ? Math.min(x, target) : Math.max(x, target);
 }
+// De sprong omlaag (uitzondering op "vijanden blijven op hun niveau", op verzoek van de opdrachtgever): staat hij op een
+// terras, dak, kooi of zwever en staat Amir een half tot een heel niveau lager binnen zijn bereik, dan springt hij met zijn
+// gewone aanval van de rand naar beneden en plant zijn speer op Amir. Niet hoger dan zo'n rieten kraamdak (SCHB_AF.max), dus
+// niet van een galerij van Ishmul (401). Terug omhoog doet hij niet.
+const SCHB_AF = {
+  min: 90,       // zoveel lager moet Amirs vloer liggen (daaronder is het dezelfde hoogte, kooiZelfdeHoogte)
+  max: 300,      // en niet meer dan zoveel: een rieten kraamdak (zo'n 264) wel, een galerij (401) niet
+  rand: 130,     // zo dicht bij de rand moet hij staan (wereld-px van zijn midden tot waar het naar beneden gaat)
+  vrij: 30,      // zo ver voorbij de rand (bovenop zijn halve lijf) landt hij minstens
+  bereik: 1.3    // Amir staat binnen zoveel maal zijn aanvalsafstand
+};
+// waar hij landt als hij nu naar Amir toe van de rand springt: { doel, b0, b1, rand }, of null als het niet kan
+function schbAfDoel(s, plats, cliff, scale){
+  const b0 = s.base || 0, px = playerX(), b1 = vloerBij(px, ph), dh = b0 - b1;
+  if (!(dh > SCHB_AF.min && dh <= SCHB_AF.max)) return null;
+  if (gatOp(px, b1) || inGap(px) || binnenBij(s.x) || binnenBij(px)) return null;
+  const A = CHAR_H * scale, dx = px - s.x, dir = dx >= 0 ? 1 : -1;
+  if (Math.abs(dx) > schbN(s, 'aanval') * A * SCHB_AF.bereik) return null;
+  const halfL = SCHB_LIJF.half * schbScale();
+  let rand = null;                                     // de rand van zijn vloer tussen hem en Amir
+  for (let d = 0; d <= SCHB_AF.rand; d += 10){
+    if (dropAhead(s.x + dir * (d + halfL), b0, undefined, undefined, s.x + dir * d)){ rand = s.x + dir * (d + halfL); break; }
+  }
+  if (rand == null || (dir > 0 ? rand > px : rand < px)) return null;   // geen rand, of Amir staat niet voorbij de rand
+  let doel = px - dir * SCHB.speerVoor * A;            // de speerpunt op Amir, zoals de gewone sprong
+  const min = rand + dir * (halfL + SCHB_AF.vrij), max = s.x + dir * SCHB.sprongMax * A;
+  doel = dir > 0 ? Math.min(max, Math.max(min, doel)) : Math.max(max, Math.min(min, doel));
+  const lb = vloerBij(doel, b0 - SCHB_AF.min);
+  if (Math.abs(lb - b1) > 30 || gatOp(doel, lb) || inGap(doel) || gatOp(doel + dir * halfL, lb)) return null;   // niet op Amirs vloer, of een ravijn
+  for (let k = 0; k <= 4; k++) if (banGjKraam(rand + (doel + dir * halfL - rand) * k / 4)) return null;   // geen kraam onderweg of eronder
+  if (hardBlocked({ x: s.x, base: lb }, doel, plats, cliff, 80)) return null;   // een wand, levelgrens of trede tussen
+  return { doel, b0, b1: lb, rand };
+}
+// de sprong omlaag per beeld: over de rand zakt hij in een valboog naar de lage vloer (s.air, zoals FC_VAL)
+function schbAfStap(s){
+  const af = s.af, P = schbSprongP(s), d = af.doel - s.leapVan;
+  if (!d) return;
+  const e = Math.max(0, Math.min(0.95, (af.rand - s.leapVan) / d));   // zo ver in de sprong is hij over de rand
+  if (P <= e){ s.base = af.b0; s.air = 0; return; }
+  const q = (P - e) / (1 - e);
+  s.base = af.b1; s.air = (af.b0 - af.b1) * (1 - q * q);
+}
+function schbAfKlaar(s){ if (s.af){ s.base = s.af.b1; s.air = 0; s.af = null; } }
 function schbSplinters(s, n){                      // houtsnippers van het doornbos hergebruikt (wielSplinters)
   wielSplinters(s.x, (s.base || 0) + 0.42 * CHAR_H, playerX() < s.x ? 1 : -1, n);
 }
@@ -63132,14 +63784,22 @@ function updateSchildman(s, dt, plats, cliff){
     }
     return;
   }
+  if (s.af && s.state !== 'strike') schbAfKlaar(s);       // onderbroken in de sprong omlaag: hij staat beneden
   if (s.state === 'strike'){
     schbAnim(s, dt);
     const f = s.frame, A = CHAR_H * scale;
     if (f < SCHB.leapVan) s.leapVan = s.x;                 // waar hij afzet
-    if (f <= schbN(s, 'mikTot')) schbMik(s, plats, cliff, scale);  // in de tell en net na de afzet volgt hij Amir nog
+    if (f <= schbN(s, 'mikTot')){                          // in de tell en net na de afzet volgt hij Amir nog
+      if (s.af){                                           // de sprong omlaag (SCHB_AF): het doel beneden, of toch de gewone
+        const af = schbAfDoel(s, plats, cliff, scale);
+        if (af){ s.af = af; s.leapDoel = af.doel; }
+        else if (f < SCHB.leapVan && schbKanBij(s)){ s.af = null; schbMik(s, plats, cliff, scale); }
+      } else schbMik(s, plats, cliff, scale);
+    }
     if (f >= SCHB.leapVan && f <= SCHB.leapTot){           // de sprong: de engine verschuift hem naar het doel
       s.x = s.leapVan + (s.leapDoel - s.leapVan) * schbSprongP(s);
-    } else if (f > SCHB.leapTot) s.x = s.leapDoel;          // geland: precies op zijn doel
+      if (s.af) schbAfStap(s);                             // van de rand af, naar beneden
+    } else if (f > SCHB.leapTot){ s.x = s.leapDoel; schbAfKlaar(s); }   // geland: precies op zijn doel
     if (f >= SCHB.hitVan && f <= SCHB.hitTot && !s.geraaktAmir){   // de speer gaat de grond in
       const px = playerX(), punt = s.x + s.face * SCHB.speerVoor * A;
       const opPunt = Math.abs(px - punt) < (SCHB.speerR + PLAYER_HALF_W) * A;
@@ -63187,6 +63847,17 @@ function updateSchildman(s, dt, plats, cliff){
     if (!inGap(doel)){                                     // niet via een kei een ravijn in springen
       schbSet(s, 'vault'); s.frame = SCHB.vFrom;
       s.leapVan = s.x; s.leapDoel = doel;
+      return;
+    }
+  }
+  // de sprong omlaag (SCHB_AF): Amir staat een half tot een heel niveau lager, vlak voorbij de rand waar hij staat
+  if (s.cool <= 0 && !schbKanBij(s) && !mpRustAan(s) && ticketMag(s, 'slag')){
+    const af = schbAfDoel(s, plats, cliff, scale);
+    if (af){
+      schbSet(s, 'strike');
+      if (s.wraak > 0){ s.frame = schbN(s, 'pantserVan'); s.wraak = 0; }
+      s.geraaktAmir = false; s.landed = false;
+      s.leapVan = s.x; s.af = af; s.leapDoel = af.doel; s.face = naarJe;
       return;
     }
   }
@@ -65396,7 +66067,7 @@ function drawFosforSlangen(o){
   const sw = SNK_W * sS, sh = SNK_H * sS;
   let zwaaiDoel = null;                            // een lage zwaai raakt alleen de dichtstbijzijnde
   for (const s of fosforSlangen){
-    prooiGloedS = s.kovuG ? s : null;               // Kovu (kovuVijandGloed)
+    prooiGloedS = kovuGloedS(s);               // Kovu (kovuVijandGloed)
     if (achterMasker(s.x, s.base)) continue;        // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
     const schud = s.schud > 0 ? (Math.random() - 0.5) * 6 * s.schud * scale : 0;
     const sx = cx + (s.x - world) - sw / 2 + schud;
@@ -67844,6 +68515,7 @@ function winLevel(){
 document.getElementById('wnreplay').onclick = () => { restart(); cv.focus(); };
 document.getElementById('wnmenu').onclick = () => { won = false; document.getElementById('win').classList.remove('on'); toMenu(); };
 function loop(now){
+  if (ctxDiepte === 0) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // de basisschaal elk beeld opnieuw, ook na een herstel van het tekenvlak
   persBakTeller = 0;              // het bakbudget voor schaduwen en lichtranden begint elk beeld opnieuw (PERS_BAK)
   const wacht = laadStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // nog aan het laden: stilstaan
   const realDt = Math.max(0, Math.min((now - last) / 1000, 0.1));   // echte verstreken tijd, ook tijdens een freeze
@@ -67857,6 +68529,7 @@ function loop(now){
   dt *= dubbelTraagNu(realDt);    // even vertraagd na een perfecte tweede speer (DUBBEL)
   dt *= kopTraagNu(realDt);       // even vertraagd na de kop eraf (KOP)
   if (running && !paused && !won) kopStap(realDt);   // de slangenkop vliegt op echte tijd (KOP)
+  vegwBinnenStap(realDt);         // binnen de plantensheets loslaten, buiten terugbakken (VEGW_BINNEN)
   if (hitstop > 0){ hitstop -= dt; dt = 0; }     // een korte freeze op een klap (nu de parry): alles staat heel even stil, de shake schudt door
   // de deur-freeze: op de klap van de open deur staat het beeld even stil. De wereld bevriest (dt 0), maar de
   // bandiet komt wel op uit het donker (vFade op echte tijd) en de shake zakt weg, zodat de klap narommelt.
@@ -68933,14 +69606,14 @@ function loop(now){
       sgDuikZet(w, h, groundY + lift - y);              // de sprintgreep: even voorover naar de speer (SPRINTGREEP)
       const gloedW = woedeGloed(), gloedZ = straalGloed(), gloedK = kovuGloed(), gloed = Math.max(gloedW, gloedZ, gloedK), zonKl = gloedZ > gloedW, kovuKl = gloedK > 0 && gloedK >= Math.max(gloedW, gloedZ);   // de zonnestraal (STRAAL): goud in plaats van oranje; Kovu groen (KOVU)
       if (gloed > 0){                                   // de woede: een warme gloed die als een vlam om zijn rand likt
-        const beeld = amirSteen > 0 ? fosforKopie(img, 'steen') : img === rigMkCv ? img : broekBeeld(vaanBlauw(img), img, undefined, null, mkSpeerNu());
+        const beeld = amirSteen > 0 ? fosforKopie(img, 'steen') : img === rigMkCv ? img : broekBeeld(amirBasis(img), img, undefined, null, mkSpeerNu());
         ctx.shadowColor = (kovuKl ? 'rgba(70,220,95,' : zonKl ? 'rgba(255,196,40,' : 'rgba(255,120,30,') + (0.9 * gloed).toFixed(3) + ')';   // eerst ruim en diep oranje
         ctx.shadowBlur = CHAR_H * scale * (0.07 + 0.04 * gloed) * DPR;          // shadowBlur rekent in canvaspixels
         ctx.drawImage(beeld, 0, 0, w, h);
         ctx.shadowColor = (kovuKl ? 'rgba(200,255,185,' : zonKl ? 'rgba(255,244,190,' : 'rgba(255,196,90,') + gloed.toFixed(3) + ')';           // dan een smal, lichter randje
         ctx.shadowBlur = CHAR_H * scale * 0.022 * DPR;
       }
-      const amirBeeld = amirSteen > 0 ? fosforKopie(img, 'steen') : img === rigMkCv ? img : broekBeeld(vaanBlauw(img), img, undefined, null, mkSpeerNu());   // door de fosforslang versteend; anders met de broekkleur (BROEK)
+      const amirBeeld = amirSteen > 0 ? fosforKopie(img, 'steen') : img === rigMkCv ? img : broekBeeld(amirBasis(img), img, undefined, null, mkSpeerNu());   // door de fosforslang versteend; anders met de broekkleur (BROEK)
       if (useRolW && ROL_WORP.smear > 0 && Math.abs(rwF - ROL_WORP.los) <= 1){
         // de smear: rond het loslaten een paar vage kopieen achter hem, zodat de worp snel oogt. Het beeld kijkt naar
         // links (ook gespiegeld, want de spiegeling zit al in de transformatie), dus achter hem is +x
@@ -69088,7 +69761,7 @@ function loop(now){
 
     kopWereldTeken(cx, groundY, scale);              // de kleine versie van de slangenkop (KOP): voor op de grond
     for (const s of snakes){
-      prooiGloedS = s.kovuG ? s : null;             // Kovu: een groene rand om wie hij vertraagt (kovuVijandGloed)
+      prooiGloedS = kovuGloedS(s);             // Kovu: een groene rand om wie hij vertraagt (kovuVijandGloed)
       if (achterMasker(s.x, s.base)) continue;      // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
       const sx = cx + (s.x - world) - sw / 2;
       const sBase = (s.base || 0) * scale;
@@ -69255,7 +69928,7 @@ function loop(now){
     // ---- de schorpioenen ---------------------------------------------
     const kScale = scpScale();
     for (const s of scorps){
-      prooiGloedS = s.kovuG ? s : null;             // Kovu (kovuVijandGloed)
+      prooiGloedS = kovuGloedS(s);             // Kovu (kovuVijandGloed)
       if (achterMasker(s.x, s.base)) continue;      // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
       const set = scpSet(s);
       const kw = set.w * kScale, kh = set.h * kScale;
@@ -69499,7 +70172,7 @@ function loop(now){
       const hS = hyScale();
       const hw = HY.w * hS, hh = HY.h * hS;
       for (const s of hyenas){
-        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
+        prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         if (s.wacht > 0) continue;                  // staat nog achter de rand te wachten
         const bodyX = cx + (s.x - world);
@@ -69586,7 +70259,7 @@ function loop(now){
     {
       const kS = kooiScale();
       for (const s of kooimannen){
-        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
+        prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         const g = kooiGeo(s.state);                     // de worstel heeft een eigen, breder canvas en grondlijn
         const kw = g.w * kS, kh = g.h * kS;
@@ -69705,7 +70378,7 @@ function loop(now){
     {
       const boutLen = KRB_PIJL.len * CHAR_H * scale;
       for (const s of kruisbogen){
-        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
+        prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const k = krbDrawScale();
         const kw = KRB.w * k, kh = KRB.h * k, grondY = KRB.ground * k;
@@ -69809,7 +70482,7 @@ function loop(now){
     {
       const bS = banScale();
       for (const s of bandieten){
-        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
+        prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         const bodyX = cx + (s.x - world);
         if (bodyX < -BAN.w * bS - W || bodyX > W / viewZoom() + W + BAN.w * bS) continue;
@@ -69954,7 +70627,7 @@ function loop(now){
     {
       const gs = (CHAR_H * scale * SCHB.hShare) / SCHB.fig;
       for (const s of schildmannen){
-        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
+        prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const bodyX = cx + (s.x - world);
         if (bodyX < -SCHB.w * gs - W || bodyX > W / viewZoom() + W + SCHB.w * gs) continue;
@@ -70023,7 +70696,7 @@ function loop(now){
     {
       const gs = zwmScale();
       for (const s of zweepmannen){
-        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
+        prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const bodyX = cx + (s.x - world);
         if (bodyX < -900 * gs - W || bodyX > W / viewZoom() + W + 900 * gs) continue;
@@ -70079,7 +70752,7 @@ function loop(now){
         const lh = v2 ? REI2.lijfHalf * scale : REI.lijfHalf * P;
         ctx.save(); ctx.globalAlpha = 0.26 * alpha; ctx.fillStyle = '#1d140f'; ctx.beginPath();
         ctx.ellipse(lx, voeten, lh * 1.6, lh * 0.25, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        prooiGloedS = s.kovuG ? s : null;           // Kovu: een groene rand om zijn lijf (kovuVijandGloed)
+        prooiGloedS = kovuGloedS(s);           // Kovu: een groene rand om zijn lijf (kovuVijandGloed)
         if (v2) reiTeken2(s, bodyX, voeten, alpha, pcx, groundY, scale); else reiTeken(s, bodyX, voeten, g, alpha);
         prooiGloedS = null;
         reiHoopTeken(s, cx, groundY, g, 1);
@@ -73837,6 +74510,7 @@ function showMenu(which){
   document.getElementById('start').classList.toggle('submenu', which !== 'menuMain' && which !== 'menuRol');
   document.getElementById('start').classList.toggle('rolscherm', which === 'menuRol');   // alleen hier de Designer-knop (TLOG)
   if (which === 'menuMain'){ noteTelVraag(); mpTerugKnop(); }   // de teller van de open notities (NOTE), Rejoin Co-op (MP_TERUG)
+  if (which === 'menuPvp') hsVooruit();   // de highscores alvast ophalen (HS)
 
 }
 buildCards(document.getElementById('cardsTest'), TEST_LEVELS);
@@ -74222,11 +74896,22 @@ function hsTeam(){
   return pvp.spelers.map(q => eigen(q) || mpSpelerNoem(q) || '?').sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())).join(' + ');
 }
 function hsSleutel(t){ return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+// de laatst opgehaalde lijst blijft op dit apparaat bewaard (HS_OPSLAG): het overzicht staat dan meteen in beeld en wordt
+// bijgewerkt zodra de Sheet antwoordt (het Apps Script doet er een paar seconden over, de eerste keer soms langer)
+const HS_OPSLAG = 'amir.hs';
+function hsBewaard(){
+  if (HS.lijst) return;
+  try {
+    const b = JSON.parse(localStorage.getItem(HS_OPSLAG) || 'null');
+    if (b && Array.isArray(b.lijst)){ HS.lijst = b.lijst; if (HS.perMap === undefined) HS.perMap = Array.isArray(b.perMap) ? b.perMap : null; HS.t = 0; }   // t 0: oud, dus de volgende vraag haalt opnieuw
+  } catch (x) {}
+}
 // de lijst van de Sheet, hooguit eens per 15 s opnieuw; cb krijgt de lijst (of null zonder verbinding)
 function hsVraag(cb, nu){
   if (!nu && HS.lijst && Date.now() - HS.t < 15000){ cb(HS.lijst); return; }
   if (!HS.bezig) HS.bezig = fetch(TLOG.url + '?actie=scores&sleutel=' + encodeURIComponent(TLOG.sleutel))
-    .then(a => a.json()).then(a => { HS.bezig = null; if (a && a.ok && Array.isArray(a.scores)){ HS.lijst = a.scores; HS.perMap = Array.isArray(a.perMap) ? a.perMap : null; HS.t = Date.now(); } return HS.lijst; })
+    .then(a => a.json()).then(a => { HS.bezig = null; if (a && a.ok && Array.isArray(a.scores)){ HS.lijst = a.scores; HS.perMap = Array.isArray(a.perMap) ? a.perMap : null; HS.t = Date.now();
+      try { localStorage.setItem(HS_OPSLAG, JSON.stringify({ lijst: HS.lijst, perMap: HS.perMap })); } catch (x) {} } return HS.lijst; })
     .catch(() => { HS.bezig = null; if (HS.perMap === undefined) HS.perMap = null; return HS.lijst; });
   HS.bezig.then(cb);
 }
@@ -74263,13 +74948,23 @@ function hsEindToon(e, lokaal, hoog, rec){
   // geen lijst van voor het potje: nu vragen, en staat dit potje er al in (zelfde score, ronde en kills), dan telt hij niet als oude
   hsVraag(lijst => toon(lijst && lijst.filter(x => !(hsSleutel(x.team) === hsSleutel(team) && +x.score === e.score && +x.ronde === e.ronde && +x.kills === e.kills))), true);
 }
-// het overzicht onder Multiplayer: elk team met zijn beste score, je eigen naam erin licht op
+// het scherm Multiplayer gaat open: de lijst alvast ophalen, zodat hij er al is als je op High scores drukt
+function hsVooruit(){ if (!HS) return; hsBewaard(); if (!HS.bezig && Date.now() - HS.t > 15000) hsVraag(() => {}); }
+// het overzicht onder Multiplayer: elk team met zijn beste score, je eigen naam erin licht op. Is er al een lijst (opgehaald
+// bij het openen van Multiplayer, of bewaard van de vorige keer), dan staat die meteen in beeld en komt de nieuwe eroverheen
 function hsOverzicht(){
   const el = pvpEl('mphs');
   if (el.classList.toggle('on') === false) return;
-  el.innerHTML = '<p class="mphsk">High scores, Co-op Survival</p><p>Loading...</p>';
-  hsVraag(lijst => {
-    el.innerHTML = '<p class="mphsk">High scores, Co-op Survival</p>';
+  hsBewaard();
+  const vers = HS.lijst && Date.now() - HS.t < 15000;
+  if (HS.lijst) hsOverzichtVul(el, HS.lijst, !vers);
+  else el.innerHTML = '<p class="mphsk">High scores, Co-op Survival</p><p>Loading...</p>';
+  if (vers) return;
+  hsVraag(lijst => { if (el.classList.contains('on')) hsOverzichtVul(el, lijst || HS.lijst, false, !lijst); }, true);
+}
+function hsOverzichtVul(el, lijst, bijwerken, geenVerbinding){
+    el.innerHTML = '<p class="mphsk">High scores, Co-op Survival' + (bijwerken ? ' <small style="opacity:.6;font-weight:400">(updating...)</small>' : '') + '</p>';
+    if (geenVerbinding && lijst) el.insertAdjacentHTML('beforeend', '<p style="opacity:.7">No connection, these are the last scores loaded.</p>');
     if (!lijst){ el.insertAdjacentHTML('beforeend', '<p>No connection to the scoreboard.</p>'); return; }
     if (!lijst.length){ el.insertAdjacentHTML('beforeend', '<p>No scores yet.</p>'); return; }
     const ik = hsSleutel(mpNaamEigen()), tab = document.createElement('table');
@@ -74289,7 +74984,6 @@ function hsOverzicht(){
     const s = document.createElement('p'); s.className = 'mphsper';
     s.textContent = Object.keys(per).sort().map(n => (n === '1' ? 'Solo' : n + ' players') + ': ' + per[n].score + ' (' + per[n].team + ')').join('   ');
     el.append(s);
-  }, true);
 }
 // ---- The Raid: de kaart met de uitleg en de top 3 (RAIDKAART) ----
 // In de lobby, zodra The Raid de map is: boven de kaartjes van het team (solo naast je eigen Amir), bij de host en bij
@@ -80117,6 +80811,15 @@ const sbSchVrijBtn = document.getElementById('sbschvrij');
 function sbSchLabel(){ sbSchVrijBtn.textContent = sbSchVrij ? 'AI aan' : 'AI uit'; sbSchVrijBtn.classList.toggle('on', sbSchVrij); }
 sbSchVrijBtn.onclick = () => { sbSchVrij = !sbSchVrij; for (const s of schildmannen) s.vrij = sbSchVrij; sbSchLabel(); cv.focus(); };
 sbSchLabel();
+// de sprong omlaag (SCHB_AF): een terras voor je uit met een schildbandiet erop; ga eronder staan
+sandboxEl.querySelectorAll('button[data-schbaf]').forEach(k => k.onclick = () => {
+  const h = Number(k.dataset.schbaf), r = world - 500;
+  level.terraces = (level.terraces || []).filter(q => !q.sbSchAf);
+  level.terraces.push({ r, l: r - 900, h, grond: true, sbSchAf: true });
+  const m = makeSchildman(r - 350, 1, 'moeilijk'); m.base = h; m.vrij = sbSchVrij; schildmannen.push(m);
+  flashHint('Stand below the terrace, near the edge: he jumps down at you');
+  cv.focus();
+});
 document.getElementById('sbschdood').onclick = () => {   // de gewone dood (Dood laag) bekijken zonder eerst zijn schild te breken
   for (const s of schildmannen) if (s.state !== 'weg' && !s.exe) schbSterf(s, 'steek');
   cv.focus();
@@ -82231,6 +82934,19 @@ document.getElementById('sbkovuvlam').onclick = () => {
   if (!sbKovu) document.getElementById('sbkovu').click();
   kovuUitlegGezien = true; kovuAuraPaneel(); cv.focus();
 };   // het venster van Kovu nog een keer (kovuUitleg)
+// de proef van de WebGL-laag (zie notities/webgl.md): de aura en de rand van Kovu op de grafische kaart, aan en uit om te
+// vergelijken; zet de stokken en Kovu aan, en met Glow on every enemy (preview) uit het afstelpaneel gloeit iedereen
+document.getElementById('sbkovugl').onclick = e => {
+  GLL.kovu = !GLL.kovu;
+  if (GLL.kovu && !glStart()){ GLL.kovu = false; flashHint('WebGL is not available here (' + (glMis || 'no context') + '): Kovu stays on Canvas 2D'); }
+  else {
+    if (!sbStokken) document.getElementById('sbstokken').click();
+    if (!sbKovu) document.getElementById('sbkovu').click();
+    kovuUitlegGezien = true;
+    flashHint(GLL.kovu ? 'Kovu: aura and rim on the graphics card (WebGL)' : 'Kovu: aura and rim on Canvas 2D again');
+  }
+  e.target.textContent = 'Kovu: WebGL ' + (GLL.kovu ? 'on' : 'off'); cv.focus();
+};
 // ---- de Shield Piercer: aan en uit (zie "de Shield Piercer") ----
 document.getElementById('sbpiercer').onclick = e => {
   sbPiercer = !sbPiercer; spStap();
@@ -83586,7 +84302,7 @@ const MP_DUEL_RIJEN = [
   { k: 'rolKoel', naam: 'Longer roll cooldown (' + PVP.rolKoel + ' s)', vink: true },
   // de winkel van het Duel (duelWinkelIn): een startbudget, en wanneer en hoe vaak de winkel komt, met goud erbij
   { k: 'winkel', naam: 'Shop and gold', vink: true },
-  { k: 'goud0', naam: 'Starting gold', min: 0, max: 300, stap: 10, winkel: true },
+  { k: 'goud0', naam: 'Starting gold', min: 0, max: () => mpGoudMax(300), stap: 10, winkel: true },
   { k: 'winkelEerst', naam: 'Shop before round 1', vink: true, winkel: true },
   { k: 'winkelNa', naam: 'Shop between rounds', keus: [[0, 'Never'], [1, 'After every round'], [2, 'After every 2 rounds'], [3, 'After every 3 rounds']], winkel: true },
   { k: 'goudErbij', naam: 'Gold at each shop', min: 0, max: 200, stap: 10, winkel: true }
@@ -83598,13 +84314,16 @@ const MP_COOP_RIJEN = [
   { k: 'pauze', naam: 'Time between rounds', min: 5, max: 30, stap: 1, een: ' s' },
   { k: 'rek', naam: 'Spears in the rack', min: 0, max: 4, stap: 1 },
   { k: 'kalebas', naam: 'Gourd chance in a barrel', min: 0, max: 100, stap: 10, een: '%' },
-  { k: 'goud0', naam: 'Starting gold', min: 0, max: 400, stap: 10 },          // ieder begint met zoveel in zijn beurs (mpCoopStart)
+  { k: 'goud0', naam: 'Starting gold', min: 0, max: () => mpGoudMax(500), stap: 10 },   // ieder begint met zoveel in zijn beurs (mpCoopStart); boven 200 alleen de designer
   { k: 'winkelEerst', naam: 'Start in the shop', vink: true },                // voor ronde 1 eerst allemaal naar de winkel
   // Kivuli in de winkel (kivBesluit): hoe vaak, welke versie, en of Duka daarna komt
   { k: 'kivVaak', naam: 'Kivuli comes', keus: [[0, '1 in 3 shops'], [1, 'Every shop'], [2, 'First shop only']] },
   { k: 'kivuli', naam: 'Kivuli in the shop', keus: [[4, 'Random'], [1, 'At the counter'], [2, 'Walks in'], [3, 'Flips a coin'], [0, 'Off']] },
   { k: 'kivDuka', naam: 'Duka after Kivuli', keus: [[0, 'Sometimes'], [1, 'Always'], [2, 'Never']] }
 ];
+// het startgoud: meer dan 200 kan alleen de designer (als host), en die tot het plafond van de modus (Co-op 500, Duel 300)
+const MP_GOUD_GEWOON = 200;
+function mpGoudMax(plafond){ return tlogRol() === 'designer' ? plafond : MP_GOUD_GEWOON; }
 // bouwt de regels van een modus: een schuif, een keuzelijst of een vinkje per rij
 function mpRijen(doos, rijen, waarden, wijzig){
   doos.innerHTML = '';
@@ -83624,7 +84343,9 @@ function mpRijen(doos, rijen, waarden, wijzig){
       lab.append(inv);
     } else {
       const sp = document.createElement('span'); sp.className = 'row';
-      inv = document.createElement('input'); inv.type = 'range'; inv.min = r.min; inv.max = r.max; inv.step = r.stap; inv.value = waarden[r.k];
+      const max = typeof r.max === 'function' ? r.max() : r.max;   // een functie: het plafond hangt af van wie er speelt (mpGoudMax)
+      if (waarden[r.k] > max) waarden[r.k] = max;
+      inv = document.createElement('input'); inv.type = 'range'; inv.min = r.min; inv.max = max; inv.step = r.stap; inv.value = waarden[r.k];
       const out = document.createElement('output'); out.textContent = waarden[r.k] + (r.een || '');
       inv.oninput = () => { out.textContent = inv.value + (r.een || ''); wijzig(r.k, +inv.value); };
       sp.append(inv, out); lab.append(sp);
@@ -83660,7 +84381,7 @@ const MP_BLOKKEN = [
               + c.rek + ' spears in the rack  ·  gourds ' + c.kalebas + '%',
     rijen: ['start', 'erbij', 'pauze', 'rek', 'kalebas'] },
   { id: 'winkel', naam: 'Shop',
-    sam: c => 'Every ' + c.winkelNa + ' rounds  ·  ' + c.goud0 + ' starting gold' + (c.winkelEerst ? '  ·  starts in the shop' : '')
+    sam: c => 'Every ' + c.winkelNa + ' rounds  ·  ' + Math.min(c.goud0, mpGoudMax(500)) + ' starting gold' + (c.winkelEerst ? '  ·  starts in the shop' : '')
               + '  ·  Kivuli: ' + (c.kivuli === 0 ? 'off' : (MP_COOP_RIJEN.find(r => r.k === 'kivVaak').keus.find(x => x[0] === c.kivVaak) || [0, ''])[1].toLowerCase()),
     rijen: ['winkelNa', 'goud0', 'winkelEerst', 'kivVaak', 'kivuli', 'kivDuka'] },
   { id: 'vijanden', naam: 'Enemies', vij: true },
@@ -84494,6 +85215,8 @@ function mpTerugNaLos(){
 function mpStart(){
   if (!pvp || !pvp.host || pvp.fase !== 'lobby' || pvpEl('mpstart').disabled) return;
   const regels = JSON.parse(JSON.stringify({ modus: pvp.inst.modus, kaart: pvp.inst.kaart, duel: pvp.inst.duel, coop: pvp.inst.coop }));
+  regels.coop.goud0 = Math.min(regels.coop.goud0 || 0, mpGoudMax(500));   // de host beslist: boven 200 alleen als designer
+  regels.duel.goud0 = Math.min(regels.duel.goud0 || 0, mpGoudMax(300));
   // Random map: de host loot hier een echte map, zodat de gasten dezelfde krijgen (elke Start opnieuw)
   if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random'); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }
   pvpZend({ t: 'start', regels, spelers: pvp.spelers });
@@ -85212,7 +85935,7 @@ const MPC_WINKEL = [
     sfeer: 'Strike the earth and it remembers you. Strike for it, and it gives back.', bron: 'Mama Ardhi, root-keeper of the Bhubesi' },   // ARDHI, STOK.skins.ardhi
   { k: 'slam', cat: 'wapen',     naam: 'Ground slam: heavier',     prijs: 50, uitleg: 'Your ground slam hits for a full life instead of half, and throws enemies further back', stok: true, duel: true,
     uitlegDuel: 'Your ground slam costs your opponent a full life instead of half' },   // GK.zwaar
-  { k: 'leven', cat: 'charm',    naam: 'Extra life',               prijs: [60, 90, 120], uitleg: 'One more life, for the rest of the game', duel: true, uitlegDuel: 'One more life in every round, for the rest of the duel' },
+  { k: 'leven', cat: 'charm',    naam: 'Extra life',               prijs: [60, 100, 150, 300], uitleg: 'One more life, for the rest of the game', duel: true, uitlegDuel: 'One more life in every round, for the rest of the duel' },
   { k: 'amulet', cat: 'charm',   naam: 'Gris-gris',                prijs: [40, 75, 110], duel: true, uitleg: ['A charm against harm: 10% chance a hit costs you no life',
                                                                             'Stronger charm: 20% chance', 'Strongest charm: 30% chance'] },   // GRISGRIS
   { k: 'zilverhart', cat: 'team', nieuw: true, naam: 'Silver Pride',       prijs: [35, 50, 65], prijsSolo: [50, 80, 110], stok: true,
@@ -86921,7 +87644,7 @@ function mpCoopStart(epI){
   pvp.coop = mpCoopNieuw();
   if (ep) mpEpNieuw(pvp.coop, oud, epI);
   else {                                            // Survival: het startgoud uit de lobby, en eventueel eerst naar de winkel
-    pvp.coop.goud = Math.max(0, Math.min(400, pvp.regels.coop.goud0 || 0));
+    pvp.coop.goud = Math.max(0, Math.min(500, pvp.regels.coop.goud0 || 0));   // de host heeft het al op 200 gezet als hij geen designer is (mpStart)
     if (pvp.regels.coop.winkelEerst && pvp.host){ pvp.coop.fase = 'naarWinkel'; pvp.coop.klok = 1; }   // de host stuurt iedereen erheen
   }
   pvpEl('mpeind').classList.remove('on');
@@ -87954,8 +88677,17 @@ document.getElementById('wkkundo').onclick = () => mpcUndo();
 document.getElementById('wkkdicht').onclick = () => winkelUIDicht();
 document.getElementById('wkkklaar').onclick = () => mpcKlaarDruk();
 // het doek: wat gekozen is, met de upgrades eronder (een hover laat zien wat ze doen, een klik kiest ze)
+// het doek met Buy en Sell (648 px hoog) eindigt boven de onderste knoppen (die beginnen 74 px van onder): in een
+// laag venster krimpt de groep, nooit kleiner dan de helft
+function wkkSchaal(){
+  const k = document.getElementById('wkkamer'), h = document.getElementById('winkelui').clientHeight;
+  if (!k || !h) return;
+  k.style.setProperty('--wks', Math.max(0.5, Math.min(1, (h - 82) / 648)).toFixed(3));
+}
+addEventListener('resize', wkkSchaal);
 function wkkToon(){
   const C = mpcWs(); if (!C || !wkkAan()) return;
+  wkkSchaal();
   if (kivMantel()){ kivMantelToon(); return; }
   const e = wkkKeus(), zet = (id, t) => { document.getElementById(id).textContent = t || ''; };
   zet('wkkgoud', String(C.goud));
