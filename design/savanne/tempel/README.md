@@ -1,7 +1,7 @@
 # De tempel van The Raid (Co-op Survival, savanne)
 
 De laatste stand van het team, helemaal links in het dorp: een lemen plateau met aan beide kanten vier lage treden, en
-achteraan op het plateau een klein heiligdom. Bandieten lopen de treden op, slangen en schorpioenen niet (opstapjes,
+achteraan op het plateau een klein heiligdom. Alle vijanden lopen de treden op en af, ook slangen en schorpioenen (opstapjes, `tempelTrede`,
 `OPSTAP`, de treden zijn 29 px, onder `OPSTAP.max` 32). Een plek om te vechten, geen paleis.
 
 Stijl: dezelfde familie als de savannehutten en de dorpsmuur: het verweerde oker en roodbruine leem van de koepelhut,
