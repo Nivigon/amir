@@ -119,7 +119,7 @@ Ingebouwd (3-12-2026) als het stuk `huis` in `RAID` (`RAID.stuk.huis`), naast `w
   geladen met de rest van The Raid (`raidLaad`).
 - **Botsing**: een terras van x 40 tot de deur (x 1566), tot boven het dak: geen loopvlak, een muur waar een vijand tegen stopt.
 - **De deur**: `poort: { x: 1566, mid: 1428, balk: 740 }` (de rechterrand, het midden van de deur en de balk boven de boog),
-  zeven levens zoals de poort van de wal. Is de poort kapot, dan is de deur het doel van de bandieten (`raidDoelStuk`,
+  twaalf levens (`RAID.huis.levens`, vijf meer dan de poort van de wal). Is de poort kapot, dan is de deur het doel van de bandieten (`raidDoelStuk`,
   `raidDeurDoel`), en valt de deur, dan is het potje van Co-op verloren ("The chief's house has fallen").
 - **Sandbox**, onder Savannedorp: **Chief house**, **Door hit**, **Door broken**, **Door whole**.
 - **Testen**: `node tools/raid_test.js` en `node tools/mptest.js --proef --kaart raid`.

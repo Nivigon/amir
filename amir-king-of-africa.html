@@ -397,6 +397,14 @@
   .mptk.dood .pt canvas{filter:grayscale(1) brightness(.55)}
   .mptk.dood .pt i{display:flex}
   .mptk.dood{border-color:rgba(224,65,43,.45)}
+  .mptk.raid .pt{background:#6b4a2c;box-shadow:0 0 0 2px #c9a06a}
+  .mptk.raid .hp{width:96px;height:8px;border-radius:4px;background:rgba(0,0,0,.45);box-shadow:0 0 0 1px rgba(0,0,0,.6);overflow:hidden}
+  .mptk.raid .hp span{display:block;height:100%;border-radius:4px}
+  .mptk.raid em{font:800 10px/1 Archivo,Arial,sans-serif;font-style:normal;letter-spacing:.12em;color:rgba(246,234,208,.7)}
+  .mptk.raid.aanval{border-color:rgba(224,65,43,.75);animation:mptkAanval .6s ease-in-out infinite alternate}
+  .mptk.raid.aanval em{color:#ff6a4a}
+  .mptk.raid.dood em{color:#e0412b}
+  @keyframes mptkAanval{from{background:rgba(14,8,3,.62)}to{background:rgba(120,26,14,.7)}}
   #pvphud.on.wk{display:none}                       /* het winkelscherm heeft zijn eigen goud en uitleg */
   #pvpscore{font-size:20px;background:rgba(0,0,0,.45);padding:4px 14px;border-radius:8px}
   #pvpbanner{font-size:34px;font-weight:700;min-height:1em}
@@ -10456,10 +10464,14 @@ const RAID = {
   // wegvalt als er iemand in de gang staat (vaag, 0 tot 1; een vleugje voorkant blijft)
   // per: elke mens voor de poort slaat er hooguit een keer per per s een leven af, bij (Amir) hoe dicht hij erbij moet staan
   poort: { levens: 7, rust: 0.8, per: 2.4, bij: 1.1, vaag: 0.7, vaagV: 4 },
-  // de deur van het huis van het dorpshoofd: dezelfde levens, rust en klap als de poort (RAID.poort); valt hij, dan
+  // de deur van het huis van het dorpshoofd: dezelfde rust en klap als de poort (RAID.poort), maar levens eigen levens
+  // (vijf meer dan de poort, raidMax); valt hij, dan
   // komt na val s het eindscherm van Co-op (raidPoortRaak, mpcDodenStap)
   // bij: staat er een levende speler binnen zoveel Amir van een bandiet, dan vecht die met hem in plaats van op de deur te slaan
-  huis: { val: 2.6, bij: 1 },
+  huis: { val: 2.6, bij: 1, levens: 12 },
+  // de melding Under attack (mpcBanner) bij een klap op de poort of de deur na zoveel s zonder klap; het kaartje linksboven
+  // (mpTkRaid) staat zoveel s op UNDER ATTACK na de laatste klap (aanval)
+  alarm: 10, aanval: 3,
   kei: { duur: 1.7, rol: 270, r: 207, ronde: 4 },  // en in Co-op rolt hij weg aan het begin van ronde ronde
   // de openingen van de spawnrots (px van spawnrots.png): het midden van links, rechts en boven, en de looplijn van het plateau
   bovenMens: 2,                                      // Co-op: hooguit zoveel vijanden die geen kruisboog zijn tegelijk op het plateau (raidSpawnPlek)
@@ -10635,7 +10647,7 @@ function raidReset(){
   for (const q of (level && level.raid) || []){       // de stand van een stuk: weer zoals in de leveldefinitie
     if (!('_kei0' in q)) q._kei0 = q.kei;
     q.kei = q._kei0; q.keiT = null;
-    q.hp = RAID.stuk[q.k] && RAID.stuk[q.k].poort ? RAID.poort.levens : undefined; q.inv = 0; q._vaag = 0;
+    q.hp = RAID.stuk[q.k] && RAID.stuk[q.k].poort ? raidMax(q) : undefined; q.inv = 0; q._vaag = 0; q.raakT = 0; q.alarmT = undefined;
     q.openT = 0; q._o = q.open ? 1 : 0;
   }
   if (level && level.raid && level.raid.length) raidLaad(level);
@@ -10736,11 +10748,13 @@ function kleinBak(im, s, ruim = 1.4){   // ruim: hoeveel groter een bestaand can
   l.push(c); if (l.length > 3){ const oud = l.shift(); oud.width = oud.height = 0; }
   return c;
 }
+// de levens van een stuk met een poort: de poort van de wal RAID.poort.levens, de deur van het huis RAID.huis.levens
+function raidMax(q){ return q && q.k === 'huis' ? RAID.huis.levens : RAID.poort.levens; }
 function raidPoortStand(q){
-  const n = q.hp == null ? RAID.poort.levens : q.hp, M = RAID.poort.levens;
+  const M = raidMax(q), n = q.hp == null ? M : q.hp;
   if (n <= 0) return 4;
   if (n >= M) return 0;
-  return Math.min(3, 1 + Math.floor((M - 1 - n) / 2));   // 6 en 5 schade 1, 4 en 3 schade 2, 2 en 1 schade 3
+  return Math.min(3, 1 + Math.floor((M - 1 - n) * 3 / (M - 1)));   // de schade in drie gelijke stukken (poort: 6 en 5 schade 1, 4 en 3 schade 2, 2 en 1 schade 3)
 }
 // de voorkant van de wal over de gang, voor de personages: met het venster weggevaagd als er iemand in de gang staat
 const raidVaagCache = new Map();
@@ -10776,8 +10790,8 @@ function raidStaken(q, S, sx, top, k){
 // de balk van de poort, in de stijl van vijandHpBalk maar breder, boven de boog; zolang hij niet kapot is
 function raidPoortBalk(q, S, sx, top, k, scale){
   if (q.hp == null || q.hp <= 0) return;
-  if (!(typeof mpCoopAan === 'function' && mpCoopAan()) && q.hp >= RAID.poort.levens) return;   // buiten Co-op alleen als hij geraakt is
-  const ah = CHAR_H * scale, w = ah * HP_BALK_MAAT.breed * 1.6, h = hpBalkHoog(ah), f = Math.max(0, Math.min(1, q.hp / RAID.poort.levens));
+  if (!(typeof mpCoopAan === 'function' && mpCoopAan()) && q.hp >= raidMax(q)) return;   // buiten Co-op alleen als hij geraakt is
+  const ah = CHAR_H * scale, w = ah * HP_BALK_MAAT.breed * 1.6, h = hpBalkHoog(ah), f = Math.max(0, Math.min(1, q.hp / raidMax(q)));
   let cxp = sx + S.poort.mid * k;
   const y0 = top + S.poort.balk * k - h;
   ctx.save();
@@ -10828,8 +10842,8 @@ function raidAchter(groundY){
 }
 // ---- The Raid in beweging: de poort, de kei, de tentflap, en waar de vijanden vandaan komen ----
 function raidStukken(k){ return ((level && level.raid) || []).filter(q => q.k === k); }
-function raidWal(){ const q = raidStukken('wal')[0] || null; if (q && q.hp === undefined) q.hp = RAID.poort.levens; return q; }
-function raidHuis(){ const q = raidStukken('huis')[0] || null; if (q && q.hp === undefined) q.hp = RAID.poort.levens; return q; }
+function raidWal(){ const q = raidStukken('wal')[0] || null; if (q && q.hp === undefined) q.hp = raidMax(q); return q; }
+function raidHuis(){ const q = raidStukken('huis')[0] || null; if (q && q.hp === undefined) q.hp = raidMax(q); return q; }
 // waar de bandieten nu op slaan: de poort van de wal zolang hij staat, daarna de deur van het huis van het dorpshoofd
 // (null: allebei kapot, of geen van beide). Het doel 'P' van Co-op is dit stuk, wat het ook is
 function raidDoelStuk(){
@@ -10890,28 +10904,32 @@ function raidKeiRol(gast, meteen){
 // Zonder q het stuk waar de bandieten nu op slaan (raidDoelStuk): de poort, of als die kapot is de deur van het huis.
 // Valt de deur, dan heeft het team verloren: na RAID.huis.val s het eindscherm (C.huisOm, in mpcDodenStap)
 function raidPoortRaak(zelf, q){
-  q = q || raidDoelStuk(); if (q && q.hp == null) q.hp = RAID.poort.levens;
+  q = q || raidDoelStuk(); if (q && q.hp == null) q.hp = raidMax(q);
   if (!q || !(q.hp > 0)) return false;
   const nu = performance.now() / 1000;
   if (!zelf && nu < (q.inv || 0)) return false;
   q.inv = nu + RAID.poort.rust;
+  const stil = nu - (q.alarmT || -1e9) > RAID.alarm;  // een klap na een rustige tijd: het alarm opnieuw
+  q.alarmT = nu;
   raidPoortZet(q.hp - 1, q);
   if (typeof mpCoopAan === 'function' && mpCoopAan() && pvp.host){
     pvpZend({ t: 'rpoort', n: q.hp, k: q.k === 'huis' ? 'huis' : undefined });
     if (q.k === 'huis'){
       if (q.hp === 0){ mpcBanner("The chief's house has fallen!", 3); const C = pvp.coop; if (C && C.huisOm == null) C.huisOm = C.t + RAID.huis.val; }
-      else if (q.hp === RAID.poort.levens - 1) mpcBanner("They are at the chief's door!", 2.2);   // de eerste klap: het alarm
+      else if (stil) mpcBanner("The chief's house is under attack!", 2.2);
     }
     else if (q.hp === 0) mpcBanner(raidHuis() ? "The gate is broken! Defend the chief's house" : 'The gate is broken!', 2.6);
+    else if (stil) mpcBanner('The gate is under attack!', 2.2);
   }
   return true;
 }
 // de poort (of met q de deur van het huis) naar n levens, met het geluid en het stof van een klap (of van het breken)
 function raidPoortZet(n, q){
   q = q || raidWal(); if (!q) return;
-  const S = RAID.stuk[q.k], oud = q.hp == null ? RAID.poort.levens : q.hp;
-  n = Math.max(0, Math.min(RAID.poort.levens, n));
+  const S = RAID.stuk[q.k], M = raidMax(q), oud = q.hp == null ? M : q.hp;
+  n = Math.max(0, Math.min(M, n));
   q.hp = n;
+  if (n < oud) q.raakT = performance.now();          // voor de statuskaartjes linksboven: UNDER ATTACK (mpTkRaid)
   const x = raidWx(q, S, S.poort.x, nowScale()), naar = q.f ? -1 : 1;
   if (n < oud){
     if (n === 0){ tonLaad(); tonBreekGeluid(true); shake = Math.max(shake, 0.35); puffWorld(x, 12, naar * 120, 1.6, 0); }
@@ -81383,7 +81401,7 @@ document.getElementById('sbkeirol').onclick = () => {
 };
 document.getElementById('sbdeurklap').onclick = () => { raidPoortRaak(true, sbRaidStuk('huis')); cv.focus(); };
 document.getElementById('sbdeurkapot').onclick = () => { raidPoortZet(0, sbRaidStuk('huis')); cv.focus(); };
-document.getElementById('sbdeurheel').onclick = () => { raidPoortZet(RAID.poort.levens, sbRaidStuk('huis')); cv.focus(); };
+document.getElementById('sbdeurheel').onclick = () => { raidPoortZet(RAID.huis.levens, sbRaidStuk('huis')); cv.focus(); };
 document.getElementById('sbtentflap').onclick = () => { sbRaidStuk('tent'); raidTentOpen(0, true); cv.focus(); };
 document.getElementById('sbraidweg').onclick = () => { if (level.raid) level.raid.length = 0; raidLeg(); cv.focus(); };
 document.getElementById('sbtempelkal').onclick = () => { (level.tempels || []).forEach((q, i) => tempelKalebasZet(i)); cv.focus(); };
@@ -83792,10 +83810,12 @@ function mpTkStap(){
   const doos = pvpEl('mptk');
   if (!doos) return;
   const ps = pvp && pvp.coop && !pvp.solo ? pvp.spelers.filter(p => p !== pvp.mij) : [];
-  const lijst = ps.join(',');
+  const rs = mpTkRaidStukken();
+  const lijst = ps.join(',') + '|' + rs.map(q => q.k).join(',');
   if (lijst !== mpTkLijst){
     mpTkLijst = lijst; doos.innerHTML = '';
     for (const k in mpTkKaart) delete mpTkKaart[k];
+    for (const k in mpTkRaidKaart) delete mpTkRaidKaart[k];
     if (ps.length) broekVbLaad();                      // de idle-frames van het voorbeeld in de lobby: daar komt het hoofd uit
     for (const p of ps){
       const el = document.createElement('div'); el.className = 'mptk';
@@ -83803,10 +83823,16 @@ function mpTkStap(){
       doos.append(el);
       mpTkKaart[p] = { el, cv: el.querySelector('canvas'), naam: el.querySelector('b'), lv: el.querySelector('.lv'), it: el.querySelector('.it'), sl: '' };
     }
+    for (const q of rs){
+      const el = document.createElement('div'); el.className = 'mptk raid';
+      el.innerHTML = '<div class="pt"><canvas width="' + MP_TK.maat + '" height="' + MP_TK.maat + '"></canvas><i>\u2715</i></div><div class="tk"><b></b><div class="hp"><span></span></div><em></em></div>';
+      doos.append(el);
+      mpTkRaidKaart[q.k] = { el, cv: el.querySelector('canvas'), naam: el.querySelector('b'), hp: el.querySelector('.hp span'), em: el.querySelector('em'), sl: '' };
+    }
   }
+  if (rs.length) mpTkRaid(rs, mpTkBakNu(performance.now()));
   if (!ps.length) return;
-  const nu = performance.now(), bak = nu - mpTkBakT > MP_TK.bak * 1000;
-  if (bak) mpTkBakT = nu;
+  const nu = performance.now(), bak = mpTkBakNu(nu);
   for (const p of ps){
     const K = mpTkKaart[p], g = pvpAnderNu(p) || {};
     const d = !!g.d, l = Math.max(0, g.l | 0), max = Math.max(pvp.levens || 3, l);
@@ -83825,6 +83851,62 @@ function mpTkStap(){
     }
     if (bak || !K.bakOk) K.bakOk = mpTkPortret(K.cv, p, broek);
   }
+}
+// een paar keer per seconde mag een portret opnieuw gebakken worden (een keer per beeld dezelfde uitkomst)
+let mpTkBakBeeld = -1, mpTkBakUit = false;
+function mpTkBakNu(nu){
+  if (mpTkBakBeeld === nu) return mpTkBakUit;
+  mpTkBakBeeld = nu; mpTkBakUit = nu - mpTkBakT > MP_TK.bak * 1000;
+  if (mpTkBakUit) mpTkBakT = nu;
+  return mpTkBakUit;
+}
+// The Raid in Co-op: onder de teamgenoten een kaartje voor de poort en voor het huis van het dorpshoofd, met een plaatje
+// van de stand, een balk met de levens (raidMax), UNDER ATTACK zolang er net op geslagen is (RAID.aanval, q.raakT uit
+// raidPoortZet, dus bij de host en de gasten), en BROKEN of FALLEN als hij kapot is
+const mpTkRaidKaart = {};
+function mpTkRaidStukken(){
+  if (!(typeof mpCoopAan === 'function' && mpCoopAan()) || !level || !level.raid) return [];
+  return [raidWal(), raidHuis()].filter(q => q && q.hp != null);
+}
+function mpTkRaid(rs, bak){
+  const nu = performance.now();
+  for (const q of rs){
+    const K = mpTkRaidKaart[q.k]; if (!K) continue;
+    const M = raidMax(q), n = Math.max(0, q.hp | 0), huis = q.k === 'huis';
+    const aanval = n > 0 && q.raakT && nu - q.raakT < RAID.aanval * 1000;
+    const stand = raidPoortStand(q);
+    const sl = [n, M, aanval ? 1 : 0].join('|');
+    if (sl !== K.sl){
+      K.sl = sl;
+      K.el.classList.toggle('dood', n === 0);
+      K.el.classList.toggle('aanval', !!aanval);
+      K.naam.textContent = huis ? "Chief's house" : 'Gate';
+      K.hp.style.width = (100 * n / M) + '%';
+      K.hp.style.background = hpBalkKleur(n / M);
+      K.em.textContent = n === 0 ? (huis ? 'FALLEN' : 'BROKEN') : aanval ? 'UNDER ATTACK' : n + ' / ' + M;
+    }
+    if (bak || !K.bakOk || K.stand !== stand){ K.stand = stand; K.bakOk = mpTkRaidPortret(K.cv, q, stand); }
+  }
+}
+// het plaatje op het kaartje: de poort uit de plaat van de wal in zijn stand, of het hele huis met zijn deurstuk
+function mpTkRaidPortret(cv, q, stand){
+  const S = RAID.stuk[q.k]; if (!S) return false;
+  const im = raidImgs[S.dir + S.standen[stand]];
+  if (!imgReady(im)) return false;
+  const g = cv.getContext('2d'), W = cv.width;
+  g.clearRect(0, 0, W, W);
+  if (q.k === 'huis'){
+    const L0 = S.lagen[0], Lp = S.lagen.find(l => l.als === 'poort'), basis = raidImgs[S.dir + L0.src];
+    if (!imgReady(basis)) return false;
+    const k = W / L0.w * 1.15, dy = (W - L0.h * k) / 2 + W * 0.06, dx = (W - L0.w * k) / 2;
+    g.drawImage(basis, dx, dy, L0.w * k, L0.h * k);
+    g.drawImage(im, dx + Lp.dx * k, dy + Lp.dy * k, Lp.w * k, Lp.h * k);
+  } else {
+    const zij = 300, cx = S.poort.mid, cy = S.poort.balk + 160;   // een vierkant rond de boog van de poort, in px van de plaat
+    const sx = im.naturalWidth / S.w;
+    g.drawImage(im, (cx - zij) * sx, (cy - zij) * sx, 2 * zij * sx, 2 * zij * sx, 0, 0, W, W);
+  }
+  return true;
 }
 // het hoofd van een teamgenoot op zijn doekje: zijn idle (met de speer) of het staande stokframe, in zijn outfit
 function mpTkPortret(cv, p, broek){

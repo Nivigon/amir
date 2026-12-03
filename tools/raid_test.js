@@ -118,7 +118,7 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(([n, x]) => { raidPoortZet(n, raidHuis()); world = x + 420; ph = 0; facing = -1; }, [n, deur]);
     await wacht(700); await foto('deur_' + n);
   }
-  await p.evaluate(() => raidPoortZet(RAID.poort.levens, raidHuis()));
+  await p.evaluate(() => raidPoortZet(RAID.huis.levens, raidHuis()));
   meld(await p.evaluate(x => level.terraces.some(t => t.rd && t.h > 1000 && Math.abs(t.r - x) < 5), deur), 'het huis is een muur tot boven het dak, met de rechterkant op de deur');
   // zolang de poort staat is de deur geen doel
   meld(await p.evaluate(() => raidDoelStuk() === raidWal()), 'zolang de poort staat slaan ze op de poort');
@@ -135,7 +135,7 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(x => { world = x + 4000; }, deur);
   await wacht(3500);
   const dhp = await p.evaluate(() => raidHuis().hp);
-  meld(dhp < 7, 'bandieten slaan op de deur als de poort kapot is (nog ' + dhp + ' van 7)');
+  meld(dhp < 12, 'bandieten slaan op de deur als de poort kapot is (nog ' + dhp + ' van 12)');
   meld(await p.evaluate(() => JSON.stringify(raidNetUit()) === JSON.stringify([0, 1, raidHuis().hp])), 'de deur gaat mee in cs (' + await p.evaluate(() => JSON.stringify(raidNetUit())) + ')');
   // Amir vlak bij een bandiet aan de deur: dan vecht die met hem (RAID.huis.bij)
   const doel2 = await p.evaluate(() => { const o = bandieten[0]; world = o.x + 40; ph = 0; facing = -1; return mpcDoel(o); });
