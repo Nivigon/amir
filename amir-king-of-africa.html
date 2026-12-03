@@ -10425,10 +10425,14 @@ const RAID = {
                     // aan de dorpskant de put en de springdoek tegen de achtermuur: van de put op de doek, van de doek op de
                     // kap van de achtermuur, over de bovenste trede op de wal (de trap is alleen nog decor). De put is de
                     // loopput van de savanne (LOOPPUT.savanne, zelfde maat), maar hier zonder het tegenhouden: je loopt
-                    // erdoor en springt erop, en een vijand loopt ervoor langs. De doek is de strakke luifel van Ishmul
-                    // in linnen (tools/raid_doek.py), de paal tegen de muur
-                    { src: 'put_bruin.png', w: 595, h: 540, dx: -1159, dy: 200 },     // iets bruiner (tools/raid_doek.py)
-                    { src: 'doek.png', w: 300, h: 90, dx: -671, dy: 340 } ],
+                    // erdoor en springt erop, en een vijand loopt ervoor langs. De doek is niet langer een plaat maar de
+                    // strakke luifel van Ishmul zelf (luifel, hieronder)
+                    { src: 'put_bruin.png', w: 595, h: 540, dx: -1159, dy: 200 } ],     // iets bruiner (tools/raid_doek.py)
+           // de springdoek: de strakke luifel van Ishmul (stijl 'strak', de trampoline met ritme), los aan de linker achtermuur
+           // in plaats van aan een gevel (wandX, raidLeg zet hem in level.luifelsLos), in linnen (kleur 'linnen', dezelfde
+           // omkleuring als tools/raid_doek.py). wand: de muur (px van het kader), h: de stallijn aan het open eind (px van boven),
+           // maat: 2/3 van de oude doek (op verzoek, 3-12-2026)
+           luifel: { wand: -372, h: 400.5, maat: 0.44, kleur: 'linnen', ritme: true },
            // de plaat van de poort per stand, van heel tot kapot (raidPoortStand); de poort zelf: zijn rechterrand (x),
            // het midden van de planken (mid) en de hoogte van zijn balk (balk), in px van het kader
            standen: [ 'wal_heel.png', 'wal_schade1.png', 'wal_schade2.png', 'wal_schade3.png', 'wal_kapot.png' ],
@@ -10446,11 +10450,6 @@ const RAID = {
            plat: [ { l: 1076, r: 1258, y: 539 },                                            // de karbodem (0,71 Amir)
                    { l: 884, r: 1076, y: 370 },                                             // bovenop de kisten (1,36 Amir)
                    { l: -1115, r: -610, y: 554 },                                           // het deksel van de put (0,64 Amir)
-                   // de doek, in stukken langs zijn stallijn (luifelStrak.stal): lopend stap je op naar het volgende stuk,
-                   // en wie erop staat en springt veert hoger (veer, raidVeerK)
-                   { l: -629, r: -595, y: 401, stap: 8, veer: 1.3 }, { l: -595, r: -556, y: 400, stap: 8, veer: 1.3 },
-                   { l: -556, r: -517, y: 397, stap: 8, veer: 1.3 }, { l: -517, r: -478, y: 391, stap: 10, veer: 1.3 },
-                   { l: -478, r: -439, y: 384, stap: 10, veer: 1.3 }, { l: -439, r: -405, y: 375, stap: 12, veer: 1.3 },
                    { l: -390, r: 85, y: 250 },                                              // de kap van de linker achtermuur (1,83 Amir)
                    { l: 85, r: 255, y: 232 } ] },                                            // de bovenste trede van de trap (1,9 Amir)
     // de bandietentent: dicht, of met open: true de flappen opzij
@@ -10480,6 +10479,10 @@ let raidImgs = {}, raidSc = 0;
 function raidLaad(lv){
   for (const q of (lv && lv.raid) || []){
     const S = RAID.stuk[q.k]; if (!S) continue;
+    if (S.luifel){                                     // de springdoek: de plaat van de strakke luifel uit de stad
+      stadLaad();
+      if (!stadImgs.luifelStrak) stadImgs.luifelStrak = zetBron(new Image(), STAD_DIR + STAD.plein.luifelStrak.src, () => console.warn('ontbreekt: stad ' + STAD.plein.luifelStrak.src));
+    }
     for (const L of S.lagen){
       const pad = S.dir + L.src;
       if (!raidImgs[pad]) raidImgs[pad] = zetBron(new Image(), pad, () => console.warn('ontbreekt: raid ' + pad));
@@ -10504,8 +10507,14 @@ function raidLeg(){
   level.terraces = (level.terraces || []).filter(t => !t.rd);
   level.zwevers = (level.zwevers || []).filter(z => !z.rd);
   const ky = RAID_KY();
+  level.luifelsLos = [];
   for (const q of Q){
     const S = RAID.stuk[q.k]; if (!S) continue;
+    if (S.luifel){                                   // de springdoek: een strakke luifel aan de muur, steeds hetzelfde object (zijn kuil en veer)
+      const L = S.luifel, p = q._luifel || (q._luifel = { stijl: 'strak', maat: L.maat, kleur: L.kleur, ritme: !!L.ritme, rd: true });
+      p.wand = q.f ? 'r' : 'l'; p.wandX = raidWx(q, S, L.wand, raidSc); p.h = (S.grond - L.h) * ky;
+      level.luifelsLos.push(p);
+    }
     for (const t of S.terras || []){
       const lr = raidLR(q, S, t.l, t.r, raidSc), h = Math.round((S.grond - t.y) * ky);
       // de poort kapot: de wal wordt een zwevende laag boven de gang, je loopt eronder door en er nog steeds op
@@ -10525,7 +10534,8 @@ function raidLeg(){
     }
   }
 }
-function raidPlats(scale){
+// chaser: ook een plaat op de springdoek voor de chaser (Amir staat op de luifel zelf, via stadPlats)
+function raidPlats(scale, chaser){
   const uit = [], Q = level && level.raid;
   if (!Q || !Q.length) return uit;
   const ky = RAID_KY();
@@ -10534,7 +10544,12 @@ function raidPlats(scale){
     for (const p of S.plat){
       const { l, r } = raidLR(q, S, p.l, p.r, raidSc || scale);
       uit.push({ x: (l + r) / 2, left: l, right: r, base: 0, topH: (S.grond - p.y) * ky, wPx: 0, hPx: 0, thin: true,   // thin: je loopt ervoor langs
-                 ...(p.stap ? { stap: p.stap * ky } : {}), ...(p.veer ? { veer: p.veer, raidDoek: true } : {}) });
+                 ...(p.stap ? { stap: p.stap * ky } : {}) });
+    }
+    if (chaser && q._luifel && q._luifel.wandX != null){   // de doek, plat op de hoogte van het midden van zijn stallijn
+      const p = q._luifel, lm = stadLuifelMaat(p, raidSc || scale), St = lm.L.stal, a = lm.bx(St[0][0]), b = lm.bx(St[St.length - 1][0]);
+      const h = terrainH(lm.wand) + lm.bh(stadStalY(lm.L, (St[0][0] + St[St.length - 1][0]) / 2));
+      uit.push({ x: (a + b) / 2, left: Math.min(a, b), right: Math.max(a, b), base: 0, topH: h, wPx: 0, hPx: 0, thin: true, veer: true });
     }
   }
   return uit;
@@ -10544,19 +10559,10 @@ function raidPlats(scale){
 let vloerDun = false, raidDunLijst = null, raidDunSc = -1, raidDunLv = null;
 function raidVloerBij(x, h){
   if (!level || !level.raid || !level.raid.length) return -Infinity;
-  if (!raidDunLijst || raidDunSc !== raidSc || raidDunLv !== level){ raidDunLijst = raidPlats(raidSc || nowScale()); raidDunSc = raidSc; raidDunLv = level; }
+  if (!raidDunLijst || raidDunSc !== raidSc || raidDunLv !== level){ raidDunLijst = raidPlats(raidSc || nowScale(), true); raidDunSc = raidSc; raidDunLv = level; }
   let v = -Infinity;
   for (const p of raidDunLijst) if (x > p.left && x < p.right && h >= p.topH - STAD.vijandMarge && p.topH > v) v = p.topH;
   return v;
-}
-// de springdoek van de wal: wie erop staat en afzet springt veer keer zo hard (met de plof van de strakke luifel van Ishmul)
-function raidVeerK(){
-  if (!onGround || !level || !level.raid || !level.raid.length) return 1;
-  const hw = PLAYER_STEUN_W * CHAR_H * nowScale();
-  const d = raidPlats(nowScale()).find(q => q.veer && world + hw > q.left && world - hw < q.right && Math.abs(q.topH - ph) < 3);
-  if (!d) return 1;
-  stadLuifelPlof(0.45, 0);
-  return d.veer;
 }
 function raidReset(){
   for (const q of (level && level.raid) || []){       // de stand van een stuk: weer zoals in de leveldefinitie
@@ -10604,6 +10610,8 @@ function raidTeken(groundY, scale, cx, laag){
     if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidStaken(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
     ctx.restore();
   }
+  if (laag === 'midden') for (const p of level.luifelsLos || [])   // de springdoek: de strakke luifel, achter de personages
+    stadLuifelTeken(p, groundY, scale, cx, (x, w) => x + w > -W && x < W / viewZoom() + W);
 }
 // de plaat van de poort bij zijn levens: heel, dan drie standen schade, en kapot
 // De platen van The Raid zijn groot (259 px per Amir) en staan veel kleiner in beeld. Elk beeld opnieuw verkleinen kostte
@@ -32558,7 +32566,7 @@ let amirPlat = null;
 const dust = [];
 
 function takeOff(){
-  jump = { phase: 'air', t: 0 }; pvh = jumpV() * (1 - (1 - POOL.jump) * waterDepthAt(world, ph)) * straalSprongK() * raidVeerK(); onGround = false; fell = false; coyote = 0; amirPlat = null; puffDust(4);
+  jump = { phase: 'air', t: 0 }; pvh = jumpV() * (1 - (1 - POOL.jump) * waterDepthAt(world, ph)) * straalSprongK(); onGround = false; fell = false; coyote = 0; amirPlat = null; puffDust(4);
 }
 function startJump(){
   if (islotKleiAan()) return;                       // Ketemba Clay: niet springen (ISLOT)
@@ -32568,7 +32576,7 @@ function startJump(){
   if (thr && thr.held && rigMik()) return;         // de mik-rig: pijl omhoog is mikken, geen sprong
   thrAfbreken();                                   // springen tijdens het spannen: de worp gaat niet door
   if (dead || hurt > 0 || schijnLigt() || atkFrame >= 0 || swFrame >= 0 || swRecover > 0 || thr || stofA || shoveA) return;
-  if (stadAan() && stadSprong()) return;             // de stad: net na het opwippen van een doek alsnog de hoge sprong
+  if (stadDoekAan() && stadSprong()) return;             // de stad: net na het opwippen van een doek alsnog de hoge sprong
   if (doorvalStart()) return;                        // omlaag + springen op een houten galerij: erdoorheen zakken (DOORVAL)
   if (!onGround && coyote > 0 && (!jump || jump.phase === 'air') && pvh <= 0){ takeOff(); return; }
   if (jump || !onGround) return;
@@ -37566,7 +37574,9 @@ const STAD = {
                    vast: [110, 170, 875, 150], omhoog: 0.25,
                    veer: { amp: 1.3, demp: 6, freq: 18, duur: 0.7 }, stap: 6,
                    // kleur: de doek omgekleurd (alleen de blauwe pixels, het hout blijft), zie stadLuifelStrakBeeld
-                   kleuren: { oker: { hue: 150, sat: 1.15, licht: 1.0 } },
+                   // linnen: het indigo naar ongeverfd linnen met een zweem oker (hsv: tint, verzadiging x, helderheid x), zoals
+                   // tools/raid_doek.py het deed voor de springdoek van The Raid
+                   kleuren: { oker: { hue: 150, sat: 1.15, licht: 1.0 }, linnen: { hsv: [0.09, 0.45, 1.25] } },
                    // ritme (ritme: true): de trampoline. Op tijd springen bij een landing (raam, in seconden) maakt de volgende
                    // stuit stap x jumpV sneller, tot max; niets doen dempt hem (demp x de valsnelheid), en onder rust x jumpV
                    // blijf je staan. Vanaf stilstand springen is een gewone sprong: hoogte bouw je op
@@ -37589,6 +37599,11 @@ const STAD = {
 };
 let stadImgs = null;
 function stadAan(){ return !!(level && level.stad); }
+// de luifels van een level: die van de stad, of zonder stad de losse (level.luifelsLos: de springdoek van The Raid, aan een
+// muur op wereld-x wandX in plaats van aan een gevel, gezet door raidLeg)
+function stadLuifelLijst(){ return !level ? [] : level.stad ? (level.stad.luifels || []) : (level.luifelsLos || []); }
+function stadDoekAan(){ return stadAan() || stadLuifelLijst().length > 0; }
+function stadStrak(p){ return p.stijl === 'strak' && (p.gevel != null || p.wandX != null); }
 function stadLaad(){
   if (stadImgs) return;
   stadImgs = {};
@@ -38159,7 +38174,7 @@ function stadLuifelStrakMaat(p, scale){
   const L = STAD.plein.luifelStrak, mt = p.maat || 1, fsH = CHAR_H * L.breed * mt / L.w, fs = fsH * scale;
   const g = level && level.stad && (level.stad.gevels || [])[p.gevel], m = g && stadGevelMaat(g, scale);
   const dir = p.wand === 'l' ? -1 : 1;              // de linkermuur: de doek gaat naar links
-  const wand = m ? (dir < 0 ? m.left : m.right) : 0;
+  const wand = p.wandX != null ? p.wandX : m ? (dir < 0 ? m.left : m.right) : 0;   // wandX: een losse luifel, zonder gevel
   let h = p.h;
   if (typeof p.raam === 'number'){                  // raam: k: de luifel hangt boven het raam van verdieping k, op de hoogte van de voorramen
     const R = L.raamZij, top = stadVerdieping(p.raam) + (R.midden + (p.raamHoog || R.hoog) / 2) * CHAR_H;
@@ -38170,7 +38185,7 @@ function stadLuifelStrakMaat(p, scale){
   return { strak: true, L, fs, fsH, dir, paal: wand, wand, w: L.w * fs, h: L.h * fs, left: Math.min(a, b), right: Math.max(a, b), bx, bh, top: bh(0) };
 }
 function stadLuifelMaat(p, scale){
-  if (p.stijl === 'strak' && p.gevel != null) return stadLuifelStrakMaat(p, scale);
+  if (stadStrak(p)) return stadLuifelStrakMaat(p, scale);
   const L = STAD.plein.luifel, A = CHAR_H * scale, mt = p.maat || 1, fs = A * mt / L.amir, w = L.w * fs, h = L.h * fs;
   const kant = p.luifel === 'l' ? -1 : 1;
   let paal = p.x + kant * L.af * A, laag = L.eind * CHAR_H;
@@ -38290,7 +38305,10 @@ function stadDakRand(g, m, scale){
 }
 function stadPlats(scale){
   const out = [];
-  if (!stadAan()) return out;
+  if (!stadAan()){                                 // zonder stad: alleen de losse luifels (The Raid)
+    for (const p of stadLuifelLijst()) if (Math.abs(p.wandX - world) < 2600) stadLuifelPlats(p, scale, out);
+    return out;
+  }
   const S = level.stad, bij = x => x > world - 2600 && x < world + 2600;
   for (const g of (S.gevels || [])){
     if (!bij(stadGevelX(g, scale)) || stadGeenDak(g)) continue;     // een ruine heeft geen dak om op te staan
@@ -38923,7 +38941,7 @@ function stadStalY(L, x, S){
 }
 function stadLuifelPlats(p, scale, out){
   if (!stadLuifelRuimte(p, scale)) return;         // een luifel van de accenten zonder plek naast het huis
-  if (p.stijl === 'strak' && p.gevel != null){     // de strakke luifel: een stuk, op de hoogte van de stallijn onder Amirs midden
+  if (stadStrak(p)){                                // de strakke luifel: een stuk, op de hoogte van de stallijn onder Amirs midden
     // (op de helling anders de hoogste plek onder zijn voeten, en dan stond hij op de bovenrand), iets lager: je staat in de kuil
     const lm = stadLuifelMaat(p, scale), L = lm.L, th = terrainH(lm.wand), S = L.stal, zak = L.kuil.amir * stadKuilDiep(p) * CHAR_H;
     const hw = 0;                                   // de hele doek is landingsplek: aan het eind mag een voet over de rand hangen, pas met zijn midden ervan af valt hij
@@ -38965,7 +38983,7 @@ function stadLuifelWorp(p){
 }
 function stadLuifelStap(dt){
   stadKuilStap();                                // de strakke luifel: staat Amir erop (hier, niet bij het tekenen: daar is world de camera)
-  if (onGround && downKey() && stadAan()) doorvalStart(false, true);   // omlaag op een doek: erdoorheen vallen (in plaats van bukken)
+  if (onGround && downKey() && stadDoekAan()) doorvalStart(false, true);   // omlaag op een doek: erdoorheen vallen (in plaats van bukken)
   if (!stadLuifelVx) return;
   if (onGround || dead || fell){ stadLuifelVx = 0; return; }
   world += stadLuifelVx * dt;
@@ -38998,10 +39016,10 @@ const DOEK_TREK = 1.2;                            // zo snel (Amir per seconde) 
 // behalve als je naar buiten loopt: dan loop je er gewoon af. Springen gaat vrij. Het herkent "erop staan" aan de hoogte
 // van de doek, niet aan kuilOp (die valt even weg bij een stapje op de helling).
 function stadLuifelKlem(dir, dt){
-  if (!stadAan()) return;
+  if (!stadDoekAan()) return;
   const sc = nowScale(), A = CHAR_H * sc;
-  for (const p of (level.stad.luifels || [])){
-    if (!(p.stijl === 'strak' || p.recht) || p.gevel == null) continue;
+  for (const p of stadLuifelLijst()){
+    if (!(p.stijl === 'strak' || p.recht) || (p.gevel == null && p.wandX == null)) continue;
     const op = onGround && !dead && stadPlats(sc).some(q => q.springdoek === p && Math.abs(q.topH - ph) <= 0.15 * CHAR_H &&
                                                          world >= q.left - 0.3 * A && world <= q.right + 0.3 * A);
     if (!op){ p.klemPos = null; continue; }
@@ -39029,7 +39047,7 @@ function stadDoekStuitTerug(q){
 }
 // de doek waar Amir nu op staat, of null
 function stadDoekOnder(){
-  if (!onGround || !stadAan()) return null;
+  if (!onGround || !stadDoekAan()) return null;
   // de voeten zo breed als bij het landen: een springdoek is in stukken, en je staat op het hoogste stuk onder je voeten
   const hw = PLAYER_STEUN_W * CHAR_H * nowScale();
   return stadPlats(nowScale()).find(q => q.veer && world + hw > q.left && world - hw < q.right && Math.abs(q.topH - ph) < 2) || null;
@@ -46573,8 +46591,8 @@ let stadAmirX = null;
 const KUIL_BIJ = 0.08;                            // zo ver (in Amir) boven de doek telt Amir al als erop (de stuit van de trampoline)
 function stadKuilStap(){
   stadAmirX = world;
-  if (!stadAan()) return;
-  const lijst = (level.stad.luifels || []).filter(q => q.stijl === 'strak' || q.recht);   // ook de rechte springdoek heeft een kuil
+  if (!stadDoekAan()) return;
+  const lijst = stadLuifelLijst().filter(q => q.stijl === 'strak' || q.recht);   // ook de rechte springdoek heeft een kuil
   if (!lijst.length) return;
   // erop staan, of er vlak boven zijn (de trampoline: bij een stuit raakt hij de doek maar een beeld of twee, en dan stonden
   // zijn voeten bovenop de doek omdat de kuil pas een stap later aanging). Zijn voeten tot KUIL_BIJ Amir boven de doek tellen mee.
@@ -46592,7 +46610,7 @@ function stadKuilStap(){
 function stadKuilDiep(p){ return STAD.plein.luifelStrak.kuil.diep * Math.min(1, (p.maat || 1) / 0.85); }
 function stadKuilBreed(L){ return L.kuil.breed * (1 + (L.kuil.buk - 1) * Math.max(0, Math.min(1, duckT))); }   // in Amir
 function stadOpStrak(p){
-  return stadAan() && (level.stad.luifels || []).some(q => q.kuilOp && (!p || q === p));
+  return stadLuifelLijst().some(q => q.kuilOp && (!p || q === p));
 }
 function stadKuil(p){
   const L = STAD.plein.luifelStrak, K = L.kuil, V = L.veer, nu = stadNu(), op = !!p.kuilOp;
@@ -46609,9 +46627,21 @@ function stadLuifelStrakBeeld(kleur){
   return stadGebakken('luifelStrak:' + kleur + ':' + (im._bron || 1), () => {
     const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d'); x.drawImage(im, 0, 0);
-    const d = x.getImageData(0, 0, w, h), px = d.data, M = stadKleurMat(K.hue, K.sat);
+    const d = x.getImageData(0, 0, w, h), px = d.data, M = K.hsv ? null : stadKleurMat(K.hue, K.sat);
     for (let k = 0; k < px.length; k += 4){
       const r = px[k], g = px[k + 1], b = px[k + 2];
+      if (K.hsv){                                  // het indigo (tint 0,5 tot 0,75, verzadigd) naar een vaste tint
+        if (!px[k + 3]) continue;
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn, s = mx ? c / mx : 0;
+        if (!c || s <= 0.25) continue;
+        let t = mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4; t = (t < 0 ? t + 6 : t) / 6;
+        if (!(t > 0.5 && t < 0.75)) continue;
+        const [H, Sk, Vk] = K.hsv, S2 = s * Sk, V2 = Math.min(1, mx / 255 * Vk), i = Math.floor(H * 6), f = H * 6 - i;
+        const P = V2 * (1 - S2), Q = V2 * (1 - S2 * f), T = V2 * (1 - S2 * (1 - f));
+        const rgb = [[V2, T, P], [Q, V2, P], [P, V2, T], [P, Q, V2], [T, P, V2], [V2, P, Q]][i % 6];
+        px[k] = rgb[0] * 255; px[k + 1] = rgb[1] * 255; px[k + 2] = rgb[2] * 255;
+        continue;
+      }
       if (!px[k + 3] || !(b > r + 25 && b > g + 5)) continue;   // alleen de doek, niet het hout
       px[k] = K.licht * (M[0] * r + M[1] * g + M[2] * b); px[k + 1] = K.licht * (M[3] * r + M[4] * g + M[5] * b); px[k + 2] = K.licht * (M[6] * r + M[7] * g + M[8] * b);
     }
@@ -46716,9 +46746,9 @@ function stadVoorZak(p){
 }
 // na Amir: de voorrand van de kuil over zijn voeten (in de render-lus, na de personages)
 function stadLuifelVoor(groundY, scale, cx){
-  if (!stadAan()) return;
-  for (const p of (level.stad.luifels || [])){
-    if (p.stijl !== 'strak' || p.gevel == null || !stadKlaar('luifelStrak')) continue;
+  if (!stadDoekAan()) return;
+  for (const p of stadLuifelLijst()){
+    if (!stadStrak(p) || !stadKlaar('luifelStrak')) continue;
     const K = stadKuil(p); if (K.rust < 0.05) continue;
     const L = STAD.plein.luifelStrak, A = CHAR_H * scale, D = stadKuilDiep(p) * A * K.amp, sg = stadKuilBreed(L) * A, kx = cx + (K.x - world);
     stadLuifelStrakKolommen(p, stadLuifelMaat(p, scale), groundY, scale, cx, stadLuifelDip(D, kx, sg), stadVoorZak(p));
@@ -46726,7 +46756,7 @@ function stadLuifelVoor(groundY, scale, cx){
   // de rechte springdoek: de doek opnieuw, minder diep ingezakt, in een vak rond Amir vanaf net boven zijn voeten
   if (!stadKlaar('luifel')) return;
   const K = STAD_SPRINGDOEK.kuil, A = CHAR_H * scale;
-  for (const p of (level.stad.luifels || [])){
+  for (const p of stadLuifelLijst()){
     if (!p.recht || p.stijl === 'strak') continue;
     const kr = stadKuilRecht(p); if (kr.rust < 0.05) continue;
     const kx = cx + (kr.x - world), sg = K.breed * A, voet = groundY - ph * scale - K.rand * A;
@@ -46738,7 +46768,7 @@ function stadLuifelVoor(groundY, scale, cx){
 // voor: alleen de doek zelf, met de kuil zoveel keer zo diep (de voorrand na Amir, zie stadLuifelVoor)
 function stadLuifelTeken(p, groundY, scale, cx, zicht, voor){
   if (!stadLuifelRuimte(p, scale)) return;
-  if (p.stijl === 'strak' && p.gevel != null){ stadLuifelStrakTeken(p, groundY, scale, cx, zicht); return; }
+  if (stadStrak(p)){ stadLuifelStrakTeken(p, groundY, scale, cx, zicht); return; }
   if (!stadKlaar('luifel')) return;
   const lm = stadLuifelMaat(p, scale), L = lm.L, sx = cx + (lm.left - world);
   if (!zicht(sx, lm.w)) return;
@@ -47782,7 +47812,7 @@ function updateJump(dt, plats, halfW){
     jump.t += dt;
     if (jump.phase === 'crouch' && jump.t >= CROUCH_T){ jump.phase = 'push'; jump.t = 0; }
     else if (jump.phase === 'push' && jump.t >= PUSH_T){
-      jump.phase = 'air'; jump.t = 0; pvh = jumpV() * (1 - (1 - POOL.jump) * waterDepthAt(world, ph)) * straalSprongK() * raidVeerK(); onGround = false; puffDust(4);
+      jump.phase = 'air'; jump.t = 0; pvh = jumpV() * (1 - (1 - POOL.jump) * waterDepthAt(world, ph)) * straalSprongK(); onGround = false; puffDust(4);
     } else if (jump.phase === 'land' && jump.t >= LAND_T) jump = null;
     else if (jump.phase === 'zak' && jump.t >= DOORVAL.zak){ if (onGround && !dead) doorvalLos(false); else if (onGround) jump = null; }   // door de doek (DOORVAL)
   }
@@ -68033,7 +68063,7 @@ function loop(now){
     // keien (vlak voor de lichtkaart), anders tekenen die over de schaduw heen en zie je op een
     // trede of een kei geen schaduw.
     const amirSchaduw = () => {
-      if (stadAan() && stadOpStrak()) return;          // op de strakke luifel: de zachte schaduw in de kuil (stadLuifelStrakTeken)
+      if (stadOpStrak()) return;                       // op de strakke luifel: de zachte schaduw in de kuil (stadLuifelStrakTeken)
       // supportHeight kijkt op world, en tijdens het tekenen is dat de camera: met de meekijkende camera lag die een
       // eind voor Amir uit, en op een smalle steun (het rieten dak van een kraam, een tafel, een kei) viel de schaduw dan
       // op de straat. Daarom even op zijn eigen plek (pWorld) zoeken.
