@@ -74440,6 +74440,7 @@ function showMenu(which){
   document.getElementById('start').classList.toggle('submenu', which !== 'menuMain' && which !== 'menuRol');
   document.getElementById('start').classList.toggle('rolscherm', which === 'menuRol');   // alleen hier de Designer-knop (TLOG)
   if (which === 'menuMain'){ noteTelVraag(); mpTerugKnop(); }   // de teller van de open notities (NOTE), Rejoin Co-op (MP_TERUG)
+  if (which === 'menuPvp') hsVooruit();   // de highscores alvast ophalen (HS)
 
 }
 buildCards(document.getElementById('cardsTest'), TEST_LEVELS);
@@ -74825,11 +74826,22 @@ function hsTeam(){
   return pvp.spelers.map(q => eigen(q) || mpSpelerNoem(q) || '?').sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())).join(' + ');
 }
 function hsSleutel(t){ return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+// de laatst opgehaalde lijst blijft op dit apparaat bewaard (HS_OPSLAG): het overzicht staat dan meteen in beeld en wordt
+// bijgewerkt zodra de Sheet antwoordt (het Apps Script doet er een paar seconden over, de eerste keer soms langer)
+const HS_OPSLAG = 'amir.hs';
+function hsBewaard(){
+  if (HS.lijst) return;
+  try {
+    const b = JSON.parse(localStorage.getItem(HS_OPSLAG) || 'null');
+    if (b && Array.isArray(b.lijst)){ HS.lijst = b.lijst; if (HS.perMap === undefined) HS.perMap = Array.isArray(b.perMap) ? b.perMap : null; HS.t = 0; }   // t 0: oud, dus de volgende vraag haalt opnieuw
+  } catch (x) {}
+}
 // de lijst van de Sheet, hooguit eens per 15 s opnieuw; cb krijgt de lijst (of null zonder verbinding)
 function hsVraag(cb, nu){
   if (!nu && HS.lijst && Date.now() - HS.t < 15000){ cb(HS.lijst); return; }
   if (!HS.bezig) HS.bezig = fetch(TLOG.url + '?actie=scores&sleutel=' + encodeURIComponent(TLOG.sleutel))
-    .then(a => a.json()).then(a => { HS.bezig = null; if (a && a.ok && Array.isArray(a.scores)){ HS.lijst = a.scores; HS.perMap = Array.isArray(a.perMap) ? a.perMap : null; HS.t = Date.now(); } return HS.lijst; })
+    .then(a => a.json()).then(a => { HS.bezig = null; if (a && a.ok && Array.isArray(a.scores)){ HS.lijst = a.scores; HS.perMap = Array.isArray(a.perMap) ? a.perMap : null; HS.t = Date.now();
+      try { localStorage.setItem(HS_OPSLAG, JSON.stringify({ lijst: HS.lijst, perMap: HS.perMap })); } catch (x) {} } return HS.lijst; })
     .catch(() => { HS.bezig = null; if (HS.perMap === undefined) HS.perMap = null; return HS.lijst; });
   HS.bezig.then(cb);
 }
@@ -74866,13 +74878,23 @@ function hsEindToon(e, lokaal, hoog, rec){
   // geen lijst van voor het potje: nu vragen, en staat dit potje er al in (zelfde score, ronde en kills), dan telt hij niet als oude
   hsVraag(lijst => toon(lijst && lijst.filter(x => !(hsSleutel(x.team) === hsSleutel(team) && +x.score === e.score && +x.ronde === e.ronde && +x.kills === e.kills))), true);
 }
-// het overzicht onder Multiplayer: elk team met zijn beste score, je eigen naam erin licht op
+// het scherm Multiplayer gaat open: de lijst alvast ophalen, zodat hij er al is als je op High scores drukt
+function hsVooruit(){ if (!HS) return; hsBewaard(); if (!HS.bezig && Date.now() - HS.t > 15000) hsVraag(() => {}); }
+// het overzicht onder Multiplayer: elk team met zijn beste score, je eigen naam erin licht op. Is er al een lijst (opgehaald
+// bij het openen van Multiplayer, of bewaard van de vorige keer), dan staat die meteen in beeld en komt de nieuwe eroverheen
 function hsOverzicht(){
   const el = pvpEl('mphs');
   if (el.classList.toggle('on') === false) return;
-  el.innerHTML = '<p class="mphsk">High scores, Co-op Survival</p><p>Loading...</p>';
-  hsVraag(lijst => {
-    el.innerHTML = '<p class="mphsk">High scores, Co-op Survival</p>';
+  hsBewaard();
+  const vers = HS.lijst && Date.now() - HS.t < 15000;
+  if (HS.lijst) hsOverzichtVul(el, HS.lijst, !vers);
+  else el.innerHTML = '<p class="mphsk">High scores, Co-op Survival</p><p>Loading...</p>';
+  if (vers) return;
+  hsVraag(lijst => { if (el.classList.contains('on')) hsOverzichtVul(el, lijst || HS.lijst, false, !lijst); }, true);
+}
+function hsOverzichtVul(el, lijst, bijwerken, geenVerbinding){
+    el.innerHTML = '<p class="mphsk">High scores, Co-op Survival' + (bijwerken ? ' <small style="opacity:.6;font-weight:400">(updating...)</small>' : '') + '</p>';
+    if (geenVerbinding && lijst) el.insertAdjacentHTML('beforeend', '<p style="opacity:.7">No connection, these are the last scores loaded.</p>');
     if (!lijst){ el.insertAdjacentHTML('beforeend', '<p>No connection to the scoreboard.</p>'); return; }
     if (!lijst.length){ el.insertAdjacentHTML('beforeend', '<p>No scores yet.</p>'); return; }
     const ik = hsSleutel(mpNaamEigen()), tab = document.createElement('table');
@@ -74892,7 +74914,6 @@ function hsOverzicht(){
     const s = document.createElement('p'); s.className = 'mphsper';
     s.textContent = Object.keys(per).sort().map(n => (n === '1' ? 'Solo' : n + ' players') + ': ' + per[n].score + ' (' + per[n].team + ')').join('   ');
     el.append(s);
-  }, true);
 }
 // ---- The Raid: de kaart met de uitleg en de top 3 (RAIDKAART) ----
 // In de lobby, zodra The Raid de map is: boven de kaartjes van het team (solo naast je eigen Amir), bij de host en bij

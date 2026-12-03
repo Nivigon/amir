@@ -11,6 +11,9 @@ Een team is een combinatie van spelers: de namen uit de lobby (`mpSpelerNoem`), 
   klaar is telt meteen mee, ook als de regel nog in de wachtrij staat (`hsMetEigen`).
 - Onder Multiplayer de knop **High scores** (`hsOverzicht`): elk team met zijn score, ronde en map, teams waar jouw
   lobbynaam in zit licht op, en onderaan het beste team per aantal spelers.
+  Het Apps Script doet een paar seconden over zijn antwoord, dus het scherm Multiplayer haalt de lijst al op zodra het
+  opengaat (`hsVooruit`, vanuit `showMenu`), en de laatst opgehaalde lijst blijft op het apparaat bewaard (`HS_OPSLAG`,
+  `hsBewaard`): die staat meteen in beeld met "(updating...)" en de nieuwe komt eroverheen (`hsOverzichtVul`).
 - Logt niemand in het team (geen tester en geen designer), dan komt het potje er niet in. Speel je met elkaar, dan sturen
   allebei de apparaten de uitslag; dat geeft niets, er blijft per team alleen de hoogste staan.
 
