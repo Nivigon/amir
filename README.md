@@ -630,6 +630,10 @@ te raden. Op de muur kom je via de kar ervoor (drie sprongen), aan de dorpskant 
 levens, met een balk erboven: staat er niemand van jullie buiten de muur, dan slaan de rovers op de poort, en je ziet hem
 steeds verder kapotgaan. Staat er wel iemand buiten, dan gaan ze op die af. Dieren laten de poort met rust. Is de poort
 kapot, dan blijft hij kapot: dan is de gang door de muur open, en sta je erin, dan wordt de voorkant van de muur doorzichtig.
+Achter de tempel staat het huis van het dorpshoofd, waar de dorpelingen naartoe gevlucht zijn. Is de poort gevallen, dan
+lopen de rovers door de muur naar de deur van dat huis en slaan erop: wie langs jullie glipt gaat naar de deur, wie bij een
+van jullie staat vecht met jou. Ook de deur heeft zeven levens en een balk. Valt de deur, dan hebben jullie verloren, ook
+als jullie nog leven.
 De tempel in het dorp heeft soms een kalebas op het altaar. Voor de winkel ga je, net als op de andere maps, met zijn allen
 naar de winkelkamer.
 

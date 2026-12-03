@@ -817,6 +817,35 @@ de wal (`raidVoorkant`), die met `wal_gang_venster.png` vervaagt als er iemand i
 De host stuurt een klap met `rpoort` en de stand ook in elke `cs` (`raidNetUit`: levens en de kei), zodat een gast die iets
 miste bijkomt.
 
+**Het huis van het dorpshoofd** (op verzoek, 3-12-2026; `RAID.stuk.huis`, `raidHuis`, `raidDoelStuk`, `raidDeurDoel`,
+`raidPoortX`, `RAID.huis`, `C.huisOm`; de platen en hun maten in `design/savanne/hoofdhuis/README.md`). Het laatste stuk links,
+achter de tempel, met de dubbele deur om de rechterhoek naar de tempel toe. Een RAID-stuk zoals de wal: het hele huis
+(`hoofdhuis_heel.png`) tekent achter de personages, en de stand van de deur is een deurstuk (`deurstuk_<stand>.png`, als `poort`
+in de lagen) dat er op (1280, 760) overheen valt; bij heel slaat het spel het deurstuk over. De botsing is een terras van de
+graanschuur tot de deur, tot boven het dak (5,2 Amir): je komt er niet op en het houdt een vijand tegen, met de rechterrand op
+de deur. Het doel `'P'` is nu het stuk waar ze op slaan (`raidDoelStuk`): de poort zolang hij staat, daarna de deur.
+- **Wie op de deur slaat**: dezelfde mensen als bij de poort (`RAID_POORT_SOORTEN`), op de grond, als de deur dichter bij hem is
+  dan elke levende speler (met `MPC.wissel` als marge, zodat hij niet heen en weer wisselt). Wie tussen hem en de deur staat
+  vecht hij dus eerst, wie langs het team glipt gaat naar de deur. Staat er een speler binnen `RAID.huis.bij` (1 Amir) van
+  hem, dan vecht hij met die speler: je verdedigt de deur door ervoor te gaan staan. De chaser springt liever naar wie hoog
+  staat, net als bij de poort (`raidDeurDoel`).
+- **Levens en standen**: die van de poort (`RAID.poort`: zeven levens, `rust`, `per`, `bij`), met de balk boven de boog en
+  dezelfde verdeling over de vijf standen (`raidPoortStand`). `raidPoortRaak(zelf, q)` en `raidPoortZet(n, q)` werken met een
+  stuk; zonder `q` de poort (zet) of het huidige doel (raak).
+- **Verloren**: de deur op nul, dan zegt de banner "The chief's house has fallen!" en na `RAID.huis.val` (2,6 s) komt het
+  eindscherm van Co-op met die kop in plaats van Game over (`C.huisOm` in `mpcDodenStap`, `e.huis` in `mpcEinde`). De eerste
+  klap op de deur geeft het alarm "They are at the chief's door!", en de poort die valt zegt "Defend the chief's house".
+- **Sync**: de host beslist; `rpoort` heeft `k: 'huis'` voor de deur, en `raidNetUit` stuurt in elke `cs` ook de levens
+  van de deur (het derde getal).
+- **Waar**: `x: -12900` in `MP_RAID_LEVEL` en Test 105, de rotswand achter het huis op -14200. Een wereld-x is een
+  schermpixel en de platen schalen met het scherm, dus de ruimte tussen de tempel en de deur hangt af van de schermhoogte: 3,1
+  Amir op 1080p, ruim 5 Amir op een laptop van 900 hoog, en zo'n 0,8 Amir op 1440p. Dichterbij en ze raken elkaar op een groot
+  scherm. De hut die aan het einde stond (`hut_koepel_groot` op -11850) en in Test 105 de struik en dode boom erachter zijn
+  eruit: het huis van het dorpshoofd is het huis aan het einde.
+- **De camera**: op 1080p met de meekijkende camera (0,75 onderweg, 0,8 in een gevecht) staan de deur, de witte band en het
+  dak in beeld; alleen de hoorns op de top en de graanschuur vallen eraf als je bij de deur staat. Dat leest goed: je ziet
+  meteen welke deur het is. Geen eigen view voor The Raid.
+
 **De versie**: alleen de avond, met het uitzicht van de savanne (`versies: ['avond']`, `lagen: { avond: 'avond' }`: de lagen
 van `MPC_VERSIE` zijn die van de stad). De fakkels zijn die van het level (`fakkelsLevel`): tegen de achtermuur naast de wal
 en tegen de hutmuren, in elke versie. Op de wal zelf hing er een in de gang als de poort kapot is; die staat nu op de achtermuur.
@@ -831,8 +860,11 @@ opdrachtgever het gekozen (2-12-2026); een eigen ingang in het dorp (een hut met
 **Testen:** `node tools/mptest.js --proef --kaart raid` (de proef van Co-op; de versiecontrole laat op deze map fakkels bij
 avond toe) en `node tools/raid_test.js [map]`: Co-op solo op The Raid, de poort in elke stand, de gang, de kei, een vijand uit
 een tent, uit de rots (rechts, boven, links) en uit een kooi, en bandieten die op de poort slaan als Amir op de muur staat,
-met schermafdrukken. Sandbox, onder Savannedorp: **Gate hit**, **Gate broken**, **Gate whole**, **Boulder roll** (nog een klik
-legt hem terug) en **Tent flap**.
+met schermafdrukken, en het huis van het dorpshoofd: de deur in elke stand, de deur als doel als de poort kapot is, de deur in
+`cs`, Amir bij een bandiet aan de deur, en de deur die valt met het eindscherm. De proef van mptest breekt op The Raid ook de
+poort en slaat twee keer op de deur, en kijkt of de gasten meegaan (ook terug naar heel via `cs`). Sandbox, onder Savannedorp:
+**Gate hit**, **Gate broken**, **Gate whole**, **Boulder roll** (nog een klik legt hem terug), **Tent flap**, **Chief house**,
+**Door hit**, **Door broken** en **Door whole**.
 
 **Later** (niet gebouwd, op verzoek): de bouwer en zijn tenten, de chaser die de muur op springt, de slang uit een kruik.
 

@@ -58,6 +58,10 @@ def is_source_material(rel: str) -> bool:
         return False
     if '/bron/' in rel or '_bron/' in rel:   # ook karakters/duka/kovu_bron/ (de clips van Duka en Kovu)
         return True
+    # het huis van het dorpshoofd: het spel laadt het hele huis heel en per stand alleen het deurstuk; de volle
+    # standen, het huis zonder deur en de deur van voren (deur/) zijn de bron van tools/hoofdhuis_bak.py
+    if kaal.startswith('design/savanne/hoofdhuis/') and not (name == 'hoofdhuis_heel.png' or name.startswith('deurstuk_')):
+        return True
     if '_magenta' in name or '_preview' in name:
         return True
     # ravijn/assets/ heeft twee werkbestanden van de module naast de platen die het spel laadt
