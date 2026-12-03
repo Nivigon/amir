@@ -84208,7 +84208,7 @@ const MP_DUEL_RIJEN = [
   { k: 'rolKoel', naam: 'Longer roll cooldown (' + PVP.rolKoel + ' s)', vink: true },
   // de winkel van het Duel (duelWinkelIn): een startbudget, en wanneer en hoe vaak de winkel komt, met goud erbij
   { k: 'winkel', naam: 'Shop and gold', vink: true },
-  { k: 'goud0', naam: 'Starting gold', min: 0, max: 300, stap: 10, winkel: true },
+  { k: 'goud0', naam: 'Starting gold', min: 0, max: () => mpGoudMax(300), stap: 10, winkel: true },
   { k: 'winkelEerst', naam: 'Shop before round 1', vink: true, winkel: true },
   { k: 'winkelNa', naam: 'Shop between rounds', keus: [[0, 'Never'], [1, 'After every round'], [2, 'After every 2 rounds'], [3, 'After every 3 rounds']], winkel: true },
   { k: 'goudErbij', naam: 'Gold at each shop', min: 0, max: 200, stap: 10, winkel: true }
@@ -84220,13 +84220,16 @@ const MP_COOP_RIJEN = [
   { k: 'pauze', naam: 'Time between rounds', min: 5, max: 30, stap: 1, een: ' s' },
   { k: 'rek', naam: 'Spears in the rack', min: 0, max: 4, stap: 1 },
   { k: 'kalebas', naam: 'Gourd chance in a barrel', min: 0, max: 100, stap: 10, een: '%' },
-  { k: 'goud0', naam: 'Starting gold', min: 0, max: 400, stap: 10 },          // ieder begint met zoveel in zijn beurs (mpCoopStart)
+  { k: 'goud0', naam: 'Starting gold', min: 0, max: () => mpGoudMax(500), stap: 10 },   // ieder begint met zoveel in zijn beurs (mpCoopStart); boven 200 alleen de designer
   { k: 'winkelEerst', naam: 'Start in the shop', vink: true },                // voor ronde 1 eerst allemaal naar de winkel
   // Kivuli in de winkel (kivBesluit): hoe vaak, welke versie, en of Duka daarna komt
   { k: 'kivVaak', naam: 'Kivuli comes', keus: [[0, '1 in 3 shops'], [1, 'Every shop'], [2, 'First shop only']] },
   { k: 'kivuli', naam: 'Kivuli in the shop', keus: [[4, 'Random'], [1, 'At the counter'], [2, 'Walks in'], [3, 'Flips a coin'], [0, 'Off']] },
   { k: 'kivDuka', naam: 'Duka after Kivuli', keus: [[0, 'Sometimes'], [1, 'Always'], [2, 'Never']] }
 ];
+// het startgoud: meer dan 200 kan alleen de designer (als host), en die tot het plafond van de modus (Co-op 500, Duel 300)
+const MP_GOUD_GEWOON = 200;
+function mpGoudMax(plafond){ return tlogRol() === 'designer' ? plafond : MP_GOUD_GEWOON; }
 // bouwt de regels van een modus: een schuif, een keuzelijst of een vinkje per rij
 function mpRijen(doos, rijen, waarden, wijzig){
   doos.innerHTML = '';
@@ -84246,7 +84249,9 @@ function mpRijen(doos, rijen, waarden, wijzig){
       lab.append(inv);
     } else {
       const sp = document.createElement('span'); sp.className = 'row';
-      inv = document.createElement('input'); inv.type = 'range'; inv.min = r.min; inv.max = r.max; inv.step = r.stap; inv.value = waarden[r.k];
+      const max = typeof r.max === 'function' ? r.max() : r.max;   // een functie: het plafond hangt af van wie er speelt (mpGoudMax)
+      if (waarden[r.k] > max) waarden[r.k] = max;
+      inv = document.createElement('input'); inv.type = 'range'; inv.min = r.min; inv.max = max; inv.step = r.stap; inv.value = waarden[r.k];
       const out = document.createElement('output'); out.textContent = waarden[r.k] + (r.een || '');
       inv.oninput = () => { out.textContent = inv.value + (r.een || ''); wijzig(r.k, +inv.value); };
       sp.append(inv, out); lab.append(sp);
@@ -84282,7 +84287,7 @@ const MP_BLOKKEN = [
               + c.rek + ' spears in the rack  ·  gourds ' + c.kalebas + '%',
     rijen: ['start', 'erbij', 'pauze', 'rek', 'kalebas'] },
   { id: 'winkel', naam: 'Shop',
-    sam: c => 'Every ' + c.winkelNa + ' rounds  ·  ' + c.goud0 + ' starting gold' + (c.winkelEerst ? '  ·  starts in the shop' : '')
+    sam: c => 'Every ' + c.winkelNa + ' rounds  ·  ' + Math.min(c.goud0, mpGoudMax(500)) + ' starting gold' + (c.winkelEerst ? '  ·  starts in the shop' : '')
               + '  ·  Kivuli: ' + (c.kivuli === 0 ? 'off' : (MP_COOP_RIJEN.find(r => r.k === 'kivVaak').keus.find(x => x[0] === c.kivVaak) || [0, ''])[1].toLowerCase()),
     rijen: ['winkelNa', 'goud0', 'winkelEerst', 'kivVaak', 'kivuli', 'kivDuka'] },
   { id: 'vijanden', naam: 'Enemies', vij: true },
@@ -85116,6 +85121,8 @@ function mpTerugNaLos(){
 function mpStart(){
   if (!pvp || !pvp.host || pvp.fase !== 'lobby' || pvpEl('mpstart').disabled) return;
   const regels = JSON.parse(JSON.stringify({ modus: pvp.inst.modus, kaart: pvp.inst.kaart, duel: pvp.inst.duel, coop: pvp.inst.coop }));
+  regels.coop.goud0 = Math.min(regels.coop.goud0 || 0, mpGoudMax(500));   // de host beslist: boven 200 alleen als designer
+  regels.duel.goud0 = Math.min(regels.duel.goud0 || 0, mpGoudMax(300));
   // Random map: de host loot hier een echte map, zodat de gasten dezelfde krijgen (elke Start opnieuw)
   if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random'); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }
   pvpZend({ t: 'start', regels, spelers: pvp.spelers });
@@ -87543,7 +87550,7 @@ function mpCoopStart(epI){
   pvp.coop = mpCoopNieuw();
   if (ep) mpEpNieuw(pvp.coop, oud, epI);
   else {                                            // Survival: het startgoud uit de lobby, en eventueel eerst naar de winkel
-    pvp.coop.goud = Math.max(0, Math.min(400, pvp.regels.coop.goud0 || 0));
+    pvp.coop.goud = Math.max(0, Math.min(500, pvp.regels.coop.goud0 || 0));   // de host heeft het al op 200 gezet als hij geen designer is (mpStart)
     if (pvp.regels.coop.winkelEerst && pvp.host){ pvp.coop.fase = 'naarWinkel'; pvp.coop.klok = 1; }   // de host stuurt iedereen erheen
   }
   pvpEl('mpeind').classList.remove('on');

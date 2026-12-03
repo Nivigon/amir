@@ -61,7 +61,7 @@ zoekraakte. Blijkt het TURN te zijn, dan helpt alleen stap 3 echt, en die wacht 
 | Lives per round | 3 | 1 tot 5 (`pvp.levens`, `levensStart` geeft dit in een potje; er zijn nu 6 hartjes in de HUD) |
 | Longer roll cooldown | aan | `PVP.rolKoel` (1,2 s) of de gewone `ROL.koel` |
 | Shop and gold | uit | vinkje: de winkel van het Duel (`pvp.dw`, zie "De winkel van het Duel" in `notities/pvp.md`); de rijen hieronder staan er alleen met het vinkje aan (`winkel: true` in `MP_DUEL_RIJEN`) |
-| Starting gold | 100 | 0 tot 300, per 10 (`goud0`) |
+| Starting gold | 100 | 0 tot 200, per 10 (`goud0`); de designer als host tot 300 (`mpGoudMax`) |
 | Shop before round 1 | aan | eerst allebei naar de winkel (`winkelEerst`) |
 | Shop between rounds | After every round | Never, of na elke 1, 2 of 3 rondes (`winkelNa`) |
 | Gold at each shop | 50 | 0 tot 200, per 10, bij elke winkel tussen de rondes (`goudErbij`) |
@@ -79,7 +79,7 @@ Co-op: stof in de ogen met de speer, de grondklap met de stokken (5 s afkoeling,
 | Time between rounds | 10 s | 5 tot 30 |
 | Spears in the rack | 4 | 0 tot 4 |
 | Gourd chance in a barrel | 30% | 0 tot 100, per 10 |
-| Starting gold | 0 | 0 tot 400, per 10: ieder begint met zoveel in zijn beurs (`goud0`, in `mpCoopStart`) |
+| Starting gold | 0 | 0 tot 200, per 10: ieder begint met zoveel in zijn beurs (`goud0`, in `mpCoopStart`); de designer als host tot 500 (`mpGoudMax`, de host knipt het af in `mpStart`) |
 | Start in the shop | uit | vinkje: voor ronde 1 eerst allemaal naar de winkel; de host zet `fase: 'naarWinkel'` (`winkelEerst`) |
 | Enemies | alles aan | per soort Off/On, of Off/Easy/Hard/Both |
 
