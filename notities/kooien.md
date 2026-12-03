@@ -17,7 +17,8 @@ heten de velden `dierkooien` en `kistjes`, en de code `DKOOI`/`dk...`.
     `laag` (0,76 hoog, in een sprong te halen, het beest zit gebukt) of `slang` (1,44 x 0,74).
   - `doek`: `half` (over de linkerkant) of `over` (slordig overgegooid), zonder doek een kale kooi.
   - `dier`: `hyena`, `slang` of `bandiet`. De hyena en de slang lopen heen en weer en ademen licht (in een donker level
-    zie je alleen een silhouet bewegen), de bandiet zit gehurkt (`hurk_idle`). Zonder `open` blijft het decor.
+    zie je alleen een silhouet bewegen), de bandiet zit gehurkt (`hurk_idle`). Zonder `open` blijft het decor. Alleen beesten komen eruit (`DKOOI.beest`, op verzoek van de opdrachtgever): een kooi
+    met een bandiet is altijd decor met een gevangene en gaat nooit open, ook niet met `open`.
   - `open`: `'bij'` (de kooi gaat open als Amir `DKOOI.open.bij` Amir van de rand is) of `'zegel'` (een zegel met
     `kooi: id` opent hem, ook als een vijand erop stapt). Niet elke volle kooi hoeft open: dat is juist iets om op te letten.
   - `id`: de naam voor het zegel. `deur`: `'l'` of `'r'` zet de kant van het deurtje vast (anders de kant van Amir).
@@ -67,7 +68,7 @@ Spawn op een kooi: `{x, k: 'bandiet', dak: 'kooi'}` (`stadDakPlek` kiest dan all
 
 ## Sandbox
 
-De stad, **Cage shadow** (de kooischaduw aan of uit, om te vergelijken), **Dierenkooien** (decor) en **Kooien open**: een lage met een hyena, een hoge met een bandiet, een slangenkooi
+De stad, **Cage shadow** (de kooischaduw aan of uit, om te vergelijken), **Dierenkooien** (decor) en **Kooien open**: een lage met een hyena, een hoge met een hyena, een slangenkooi
 en een volle die dicht blijft.
 
 ## Assets

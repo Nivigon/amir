@@ -9128,7 +9128,7 @@ const STAD_16 = {
     {x: -2950, maat: 'laag', doek: 'over'},
     {x: -3300, maat: 'slang', doek: 'half', dier: 'slang', achter: true},
     {x: -1550, maat: 'hoog', doek: 'half', vg: true},
-    {x: -3620, maat: 'hoog', doek: 'half', dier: 'bandiet', open: 'zegel', id: 'markt'}   // het zegel ervoor laat de bandiet eruit
+    {x: -3620, maat: 'hoog', doek: 'half', dier: 'hyena', open: 'zegel', id: 'markt'}   // het zegel ervoor laat de hyena eruit
   ],
   zegels: [ {x: -3250, kooi: 'markt'} ],
   kistjes: [ {x: -1040}, {x: -2560, achter: true}, {x: -2620, achter: true, f: true}, {x: -3420, vg: true} ],
@@ -11072,7 +11072,7 @@ function raidSpawnPlek(sp, lev){
     if (!dier && STAD_DEUR.bovenSoorten.has(soort) && lev.boven < MPC.boven && !vol)
       pl.push({ id: 'rb', x: raidWx(r, S, O.boven, sc), base: hb, boven: true });
   }
-  dkLijst.forEach((k, i) => { if (k.open === 'mpc' && k.st && k.st.fase === 'dicht' && k.dier === sp.k) pl.push({ id: 'k' + i, kooi: k }); });
+  dkLijst.forEach((k, i) => { if (dier && k.open === 'mpc' && k.st && k.st.fase === 'dicht' && k.dier === sp.k && DKOOI.beest.has(k.dier)) pl.push({ id: 'k' + i, kooi: k }); });
   if (!pl.length) return null;
   const p = raidKnikker(pl);   // ook een kruisboog: hij komt net zo goed beneden binnen als boven
   if (p.kooi) raidKooiOpen(p.kooi, sp);
@@ -34917,6 +34917,7 @@ function drawWaterStrips(groundY){
 // kooien niet steeds stilstaat). Het beest stapt gebukt naar buiten, richt zich op tot zijn volle maat en is dan een
 // echte vijand (dkLos): dier hyena, slang of bandiet.
 const DKOOI = {
+  beest: new Set(['hyena', 'slang']),   // wat er uit een kooi mag komen (dkOpen); een mens nooit
   dir: 'design/stad/kooi/',
   // breed en hoog (met blad) in Amir, en binnen [l, t, r, b] als deel van de plaat (kooi.json)
   maten: {
@@ -35207,8 +35208,10 @@ function dkStap(rdt){
   for (const k of dkLijst) if (k.st && k.st.fase === 'leeg') k.st.t += rdt;   // het deurtje wiebelt uit
 }
 // de kooi gaat open: het deurtje aan de kant van Amir, het luikje van de kooiman, een korte freeze (niet te vaak)
+// Alleen beesten komen uit een kooi (op verzoek van de opdrachtgever): een kooi met een mens erin (dier: 'bandiet') is
+// decor met een gevangene en gaat nooit open (DKOOI.beest)
 function dkOpen(k){
-  if (!k.st || k.st.fase !== 'dicht') return;
+  if (!k.st || k.st.fase !== 'dicht' || !DKOOI.beest.has(k.dier)) return;
   k.st = { fase: 'open', t: 0, kant: k.deur === 'l' ? -1 : k.deur === 'r' ? 1 : (world >= k.x ? 1 : -1), x0: null };
   kooiDeurGeluid();
   shake = Math.max(shake, 0.1);
@@ -81235,13 +81238,13 @@ document.getElementById('sbkooien').onclick = () => {
   flashHint('Dierenkooien: spring via het kistje op de hoge kooi, de lage haal je in een sprong');
   cv.focus();
 };
-// kooien die opengaan (DKOOI.open): een lage met een hyena, een hoge met een bandiet, een lage met een slang en een
+// kooien die opengaan (DKOOI.open): een lage met een hyena, een hoge met een hyena, een lage met een slang en een
 // volle die dicht blijft; loop erheen en het deurtje gaat open
 document.getElementById('sbkooiopen').onclick = () => {
   dkLaad();
   const A = CHAR_H * nowScale(), x0 = world - 5 * A;
   dkLijst.push(dkNieuw({ x: x0, maat: 'laag', dier: 'hyena', open: 'bij' }),
-    dkNieuw({ x: x0 - 4 * A, maat: 'hoog', doek: 'half', dier: 'bandiet', open: 'bij' }),
+    dkNieuw({ x: x0 - 4 * A, maat: 'hoog', doek: 'half', dier: 'hyena', open: 'bij' }),
     dkNieuw({ x: x0 - 8 * A, maat: 'slang', dier: 'slang', open: 'bij' }),
     dkNieuw({ x: x0 - 11 * A, maat: 'hoog', doek: 'over', dier: 'hyena' }));
   flashHint('Cages that open: walk up to them. The last one stays shut');
@@ -85526,7 +85529,7 @@ const MP_RAID_LEVEL = (() => {
     rechtsWall: -1060,                               // de rechtergrens: de voorkant van de voorgrondtent (ook bovenop de kooi)
     tempels: [ {x: -10350} ],
     // de kooien gaan open als er een vijand van die soort uit moet (open: 'mpc'), met het deurtje naar de vlakte
-    dierkooien: [ {x: -1130, maat: 'hoog', doek: 'over', dier: 'bandiet', f: 1, open: 'mpc', deur: 'l'},   // tussen de tenten, half achter de voorgrondtent, gespiegeld; via het kistje op te staan tot de grens
+    dierkooien: [ {x: -1130, maat: 'hoog', doek: 'over', dier: 'hyena', f: 1, open: 'mpc', deur: 'l'},   // tussen de tenten, half achter de voorgrondtent, gespiegeld; via het kistje op te staan tot de grens
                   {x: -2450, maat: 'laag', doek: 'half', dier: 'hyena', f: 1, open: 'mpc', deur: 'l'} ],
     kistjes: [ {x: -1270} ],                          // het kistje voor de kooi, als opstap                          // het kistje gaat mee met de kooi, gespiegeld naar de andere kant
     tonnen: [],
