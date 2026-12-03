@@ -138,6 +138,21 @@ anders de bergen of de zon ziet. Voorste hutten mogen half over elkaar: de volgo
 lichtplas onder elke fakkel en een slagschaduw schuin over de grond (`DORP.schaduw`, weg van de lage zon rechts). Proefstuk
 Test 106; in de sandbox onder Savannedorp: Hut achter, Koepel achter, Erfmuur en Village light.
 
+Drie dieptes (3-12-2026, op verzoek: de deuren geven geen toegang, dus de hutten hoeven niet allemaal op de looplijn).
+- **Middenrij**: een stuk in `tussenErbij` met `d: 'mid'` (`TUSSEN.diepte.mid`: driekwart, parallax 0,9, weinig nevel), net
+  achter de speellaag. Daar mag een hut met deur staan, het is een gewone hut die verder weg staat.
+- **Bij een hut in de tussenlaag**: `fakkel: {dx, y, s}` een fakkel aan de muur met gloed en lichtplas, `rook: {dx, y}` rook
+  uit het dak, `vuur: {dx}` een kookvuurtje, in Amir van die diepte (`tussenLichtTeken`).
+- **Lichtrand** (`DORP.rand`, `dorpRandTeken`, met `dorpLicht`): een smalle warme strook langs de rand van een hut aan de kant
+  van de zon, additief, per plaatje, hoogte en kant gebakken.
+- **De voorgrondhut** (`voorHutten: [{x, k, s, f, zak}]`, `VOORHUT`, `voorhutTeken`): een hut vlak voor de camera als bijna
+  zwart, onscherp silhouet met alleen een lichtrand, parallax 1,45 (sneller dan de grond), zoals Ori en Hollow Knight het doen.
+  Staat Amir of een vijand er half achter (het midden van zijn lijf binnen de dichte rij van het silhouet op halve
+  Amir-hoogte), dan vervaagt hij in zo'n 0,2 s naar 40 procent en de lichtrand eerder dan het silhouet. Gekozen door de
+  opdrachtgever: de hele hut vervaagt, voor iedereen (geen uitsparing, geen verstoppertje voor vijanden).
+Alleen Test 106; The Raid nog niet. Sandbox onder Savannedorp: **Front hut** (een voorgrondhut voor Amir uit, of weer weg);
+de lichtrand gaat met Village light mee.
+
 ## achtergrondlagen, uitzicht per level
 
 `SCENE0` en `SCENES`
