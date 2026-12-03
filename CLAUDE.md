@@ -182,6 +182,13 @@ er niets voor, stel er niets voor voor, test er niet op en zet het niet als open
 wijziging iets op de telefoon, dan is dat geen reden om het te laten. Pas als de opdrachtgever er zelf weer over begint,
 komt de telefoon terug.
 
+**18. Een kwetsbaar moment van een vijand beweegt.** Op verzoek van de opdrachtgever (03-12-2026): een strafvenster,
+uitrustmoment, wankel, vastzittend wapen of ander open moment van een vijand is nooit een stilstaand beeld. Hij hijgt,
+leunt, zakt in, wankelt of rukt: iets dat zijn lijf zichtbaar beweegt, zodat de speler ziet dat hij open is en het niet
+leest als een bevroren sprite. Een lange stop in een reeks (zoals de 0,25 s op d32 in de draaizwaai van Reinier) is
+daarom geen venster. Heb je de frames niet, beweeg hem dan eerst in code (ademen, inzakken, zoals `REI.adem` en
+`REI.zak`) en stel nieuwe art voor; bij een nieuwe vijand plan je de beweging van zijn open momenten meteen mee.
+
 ## Waar wat staat
 
 De HTML is opgedeeld met commentaarkoppen (`// ---- ... ----`). Zoek daarop, niet op

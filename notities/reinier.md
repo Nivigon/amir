@@ -67,6 +67,18 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
   opgeschoonde frames vond SIFT hem in 16 frames niet meer terug. Volgorde na een nieuw frame: `rei_opfris.py`, dan
   `rei_gloed.py`.
 
+## Plan: hijgen na de draaizwaai (03-12-2026)
+
+Tom vindt het gezicht recht naar de camera (d28 tot d37, met de stop van 0,25 s op d32) niet mooi, en wil geen stil
+beeld in het strafvenster (regel 18). Het plan: na de volle draai eindigt hij op d24 (360) of halverwege (180, dan
+gespiegeld), buigt voorover op zijn bijl en hijgt zwaar (de bijlkop op de grond, zijn handen op de steel, zijn hoofd
+omlaag), en richt zich dan op in de klaarstand u30, waar de vechtidle naadloos verdergaat. Het strafvenster ligt op het
+hijgen; de frontframes d28 tot d58 vallen dan weg. Een knikkerzak kiest 360 of 180. De Grok-clips komen uit
+`bron/hijg/begin_d24.png` en `eind_u30.png` (1400x1000 magenta, schaal 1,8, op dezelfde grondlijn en hetzelfde anker).
+
+Bijvangst: in de klaarstand van de uitvalskap (u17 tot u30, ook in `bron/`) is het kleed half doorzichtig (alpha rond
+185 binnen het silhouet), zodat de grond er een beetje doorheen schemert. Nog niet opgelost.
+
 ## Vloeiender (30-11-2026)
 
 Tom vond dat hij naast de bandiet en de schildman iets miste. Zonder nieuwe art, alleen code (`REI.vloeiend`, in de sandbox
