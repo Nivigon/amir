@@ -632,8 +632,10 @@ steeds verder kapotgaan. Staat er wel iemand buiten, dan gaan ze op die af. Dier
 kapot, dan blijft hij kapot: dan is de gang door de muur open, en sta je erin, dan wordt de voorkant van de muur doorzichtig.
 Achter de tempel staat het huis van het dorpshoofd, waar de dorpelingen naartoe gevlucht zijn. Is de poort gevallen, dan
 lopen de rovers door de muur naar de deur van dat huis en slaan erop: wie langs jullie glipt gaat naar de deur, wie bij een
-van jullie staat vecht met jou. Ook de deur heeft zeven levens en een balk. Valt de deur, dan hebben jullie verloren, ook
-als jullie nog leven.
+van jullie staat vecht met jou. De deur heeft twaalf levens en een balk. Valt de deur, dan hebben jullie verloren, ook
+als jullie nog leven. Linksboven, onder je teamgenoten, staan de poort en het huis met hun levens; slaan de rovers erop,
+dan knippert het kaartje rood met UNDER ATTACK en zegt een melding "The gate is under attack!" of "The chief's house is
+under attack!".
 De tempel in het dorp heeft soms een kalebas op het altaar. Voor de winkel ga je, net als op de andere maps, met zijn allen
 naar de winkelkamer.
 

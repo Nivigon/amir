@@ -829,12 +829,18 @@ de deur. Het doel `'P'` is nu het stuk waar ze op slaan (`raidDoelStuk`): de poo
   vecht hij dus eerst, wie langs het team glipt gaat naar de deur. Staat er een speler binnen `RAID.huis.bij` (1 Amir) van
   hem, dan vecht hij met die speler: je verdedigt de deur door ervoor te gaan staan. De chaser springt liever naar wie hoog
   staat, net als bij de poort (`raidDeurDoel`).
-- **Levens en standen**: die van de poort (`RAID.poort`: zeven levens, `rust`, `per`, `bij`), met de balk boven de boog en
-  dezelfde verdeling over de vijf standen (`raidPoortStand`). `raidPoortRaak(zelf, q)` en `raidPoortZet(n, q)` werken met een
+- **Levens en standen**: twaalf levens (`RAID.huis.levens`, vijf meer dan de poort, `raidMax(q)`), verder die van de poort
+  (`RAID.poort`: `rust`, `per`, `bij`), met de balk boven de boog en de schade in drie gelijke stukken over de vijf standen
+  (`raidPoortStand`). `raidPoortRaak(zelf, q)` en `raidPoortZet(n, q)` werken met een
   stuk; zonder `q` de poort (zet) of het huidige doel (raak).
 - **Verloren**: de deur op nul, dan zegt de banner "The chief's house has fallen!" en na `RAID.huis.val` (2,6 s) komt het
-  eindscherm van Co-op met die kop in plaats van Game over (`C.huisOm` in `mpcDodenStap`, `e.huis` in `mpcEinde`). De eerste
-  klap op de deur geeft het alarm "They are at the chief's door!", en de poort die valt zegt "Defend the chief's house".
+  eindscherm van Co-op met die kop in plaats van Game over (`C.huisOm` in `mpcDodenStap`, `e.huis` in `mpcEinde`). Een klap op
+  de deur of de poort na `RAID.alarm` (10 s) zonder klap geeft het alarm "The chief's house is under attack!" of "The gate is
+  under attack!", en de poort die valt zegt "Defend the chief's house".
+- **Status linksboven**: onder de kaartjes van de teamgenoten (`#mptk`) een kaartje voor de poort en een voor het huis
+  (`mpTkRaid`, `mpTkRaidPortret`): een plaatje van de stand, een balk, de levens, UNDER ATTACK (rood knipperend) tot
+  `RAID.aanval` (3 s) na de laatste klap (`q.raakT`, gezet in `raidPoortZet`, dus ook bij de gasten), en BROKEN of FALLEN.
+  Ook in Co-op solo.
 - **Sync**: de host beslist; `rpoort` heeft `k: 'huis'` voor de deur, en `raidNetUit` stuurt in elke `cs` ook de levens
   van de deur (het derde getal).
 - **Waar**: `x: -12900` in `MP_RAID_LEVEL` en Test 105, de rotswand achter het huis op -14200. Een wereld-x is een
