@@ -10834,6 +10834,9 @@ function kleinBak(im, s, ruim = 1.4){   // ruim: hoeveel groter een bestaand can
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(nw * q)); c.height = Math.max(1, Math.round(nh * q)); c._q = q;
   const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
   l.push(c); if (l.length > 3){ const oud = l.shift(); oud.width = oud.height = 0; }
+  // ruim Infinity (de windsheets): het nieuwe, grotere canvas dient elke kleinere maat ook, dus de kleinere mogen weg.
+  // Een grassheet stond anders op twee maten in het geheugen (het laadscherm bakte kleiner dan het spel tekent)
+  if (ruim === Infinity) for (let i = l.length - 1; i >= 0; i--) if (l[i] !== c && l[i]._q < q){ l[i].width = l[i].height = 0; l.splice(i, 1); }
   return c;
 }
 // de levens van een stuk met een poort: de poort van de wal RAID.poort.levens, de deur van het huis RAID.huis.levens
@@ -29119,6 +29122,11 @@ function resizeIfNeeded(){
   }
 }
 addEventListener('resize', resize);
+// Chrome kan het tekenvlak kwijtraken als het videogeheugen op is (een Chromebook in The Raid): het beeld wordt wit, en
+// geeft Chrome het terug, dan staat de schaal weer op 1 en is de save-stapel leeg. Zonder herstel tekende het spel daarna
+// alles op 1/DPR vanuit de linkerbovenhoek, met rechts en onder resten van een oud beeld (de winkel die uitgezoomd leek).
+cv.addEventListener('contextlost', () => console.warn('tekenvlak kwijt (geheugen vol?), wacht op herstel'));
+cv.addEventListener('contextrestored', () => { ctxDiepte = 0; tekenHerstel(); resize(); console.warn('tekenvlak hersteld'); });
 // Verandert het speelvlak van maat zonder dat het venster verandert (de balk van de
 // sandbox verschijnt of verdwijnt), dan hoort het canvas meteen mee te
 // gaan. De ResizeObserver ziet dat direct; zonder observer valt het spel terug op de
@@ -34674,6 +34682,31 @@ function vegwTeken(soort, still, bx, by, h, flip, o, wx, far, g2 = ctx){
 // sheet pas binnen als de plant in beeld kwam, en dat uitpakken (25 tot 75 MB per sheet) haperde midden in het spel;
 // in Co-op op Ishmul bij de savannestrook links. Beide kalme richtingen, want de wind draait onderweg; de storm-sheets
 // komen zoals eerst pas als het stormt. Ze blijven tot het volgende level (laadVrij), niet meer 20 s na het laatste beeld.
+// Binnen (de winkelkamer van Co-op, een huis) zie je geen planten, maar hun gebakken sheets houden samen zo'n 500 MB
+// vast. Op een Chromebook in The Raid liep het videogeheugen daardoor vol en werd het beeld wit. Sta je even binnen
+// (VEGW_BINNEN.na), dan gaan de canvassen weg (de plaatjes zelf blijven geladen); weer buiten bakt hij ze op dezelfde maat
+// terug, een per beeld, in de fade naar buiten. Een plant die eerder in beeld komt bakt zichzelf al in vegwTeken.
+const VEGW_BINNEN = { na: 1 };                         // zo lang binnen (s) voor de sheets weggaan
+let vegwBinnenT = 0, vegwBewaard = null;               // vegwBewaard: [plaatje, maat] om terug te bakken
+function vegwBinnenStap(dt){
+  if (running && binnenNu()){
+    vegwBinnenT += dt;
+    if (vegwBinnenT < VEGW_BINNEN.na || vegwBewaard) return;
+    vegwBewaard = [];
+    for (const pad in vegwImgs){
+      const im = vegwImgs[pad].img, l = kleinBakCache.get(im);
+      if (!l || !l.length) continue;
+      vegwBewaard.push([im, Math.max(...l.map(c => c._q))]);
+      kleinVrij(im);
+    }
+    return;
+  }
+  vegwBinnenT = 0;
+  if (!vegwBewaard) return;
+  const v = vegwBewaard.shift();
+  if (v && imgReady(v[0]) && v[0].getAttribute('src')) kleinBak(v[0], v[1] * 0.999, Infinity);
+  if (!vegwBewaard.length) vegwBewaard = null;
+}
 function vegwLevelPaden(lv){
   const uit = [];
   for (const p of (lv && lv.props) || []){
@@ -50645,7 +50678,7 @@ function warmBouw(){
       if (!img.complete) return false;
       if (!img.naturalWidth) return;
       const fh = img.naturalHeight / Math.ceil(S.n[r] / VEGW.cols);
-      kleinBak(img, Math.min(1, (vegwHoog[soort] || fh) * (typeof DPR === 'number' ? DPR : 1) / fh * VEGW.bak));
+      kleinBak(img, Math.min(1, (vegwHoog[soort] || fh) * (typeof DPR === 'number' ? DPR : 1) / fh * VEGW.bak), Infinity);   // zoals vegwTeken: een groter canvas is ook goed
     });
   }   // de draaiende valspeer alleen bij een speerval
   // de slangen (per kind), de schorpioen, de hyena en de panter; de witte huid alleen in de winter
@@ -68392,6 +68425,7 @@ function winLevel(){
 document.getElementById('wnreplay').onclick = () => { restart(); cv.focus(); };
 document.getElementById('wnmenu').onclick = () => { won = false; document.getElementById('win').classList.remove('on'); toMenu(); };
 function loop(now){
+  if (ctxDiepte === 0) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // de basisschaal elk beeld opnieuw, ook na een herstel van het tekenvlak
   persBakTeller = 0;              // het bakbudget voor schaduwen en lichtranden begint elk beeld opnieuw (PERS_BAK)
   const wacht = laadStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // nog aan het laden: stilstaan
   const realDt = Math.max(0, Math.min((now - last) / 1000, 0.1));   // echte verstreken tijd, ook tijdens een freeze
@@ -68405,6 +68439,7 @@ function loop(now){
   dt *= dubbelTraagNu(realDt);    // even vertraagd na een perfecte tweede speer (DUBBEL)
   dt *= kopTraagNu(realDt);       // even vertraagd na de kop eraf (KOP)
   if (running && !paused && !won) kopStap(realDt);   // de slangenkop vliegt op echte tijd (KOP)
+  vegwBinnenStap(realDt);         // binnen de plantensheets loslaten, buiten terugbakken (VEGW_BINNEN)
   if (hitstop > 0){ hitstop -= dt; dt = 0; }     // een korte freeze op een klap (nu de parry): alles staat heel even stil, de shake schudt door
   // de deur-freeze: op de klap van de open deur staat het beeld even stil. De wereld bevriest (dt 0), maar de
   // bandiet komt wel op uit het donker (vFade op echte tijd) en de shake zakt weg, zodat de klap narommelt.
