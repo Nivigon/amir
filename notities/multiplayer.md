@@ -777,7 +777,7 @@ krijgen; elke Start loot opnieuw, een herstart met Shift+O speelt dezelfde map. 
 
 De derde map van Co-op Survival, op de savanne bij avond, met de opbouw van Test 105 (de bouwstukken staan in `RAID`, zie
 `design/savanne/wal/README.md`, `spawnrots/README.md` en `tent/README.md`). Van rechts naar links: het bandietenkamp (twee
-tenten, twee kooien met een bandiet en een hyena, het kistje), de vlakte waar het team begint (`starts` -2800,
+tenten, twee kooien met een hyena, het kistje), de vlakte waar het team begint (`starts` -2800,
 -2950, -3100), de spawnrots met de kei voor de linkeropening, de dorpsmuur met de poort en de kar ervoor, het dorp met de
 put en drie hutten, de tempel, en een huis aan het einde tegen de rotswand. Ook in Survival (Co-op solo) en in Random map.
 
@@ -796,7 +796,7 @@ zijn er niet, `deuren: []`). Een ronde is nog steeds de vaste pot uit `mpcRonde`
   vijanden die geen kruisboog zijn (`raidBovenMens`), een kruisboog mag er altijd bij.
 - **Dieren** uit de rechteropening (een grot) of uit een kooi met dat dier (`open: 'mpc'` op de kooi, `raidKooiOpen`: het
   deurtje, het beest stapt eruit en bij de host maakt `dkLos` er een vijand van Co-op van, `raidKooiLos`; in Co-op geen
-  freeze). Een bandiet kan ook uit de kooi met de bandiet komen. Een lege kooi is aan het begin van de volgende ronde weer vol
+  freeze). Alleen beesten komen uit een kooi, nooit een mens (`DKOOI.beest`). Een lege kooi is aan het begin van de volgende ronde weer vol
   (`raidKooienVol`, `rvol`).
 - **De kei** rolt in ronde 4 weg (`RAID.kei.ronde`, `raidKeiRol`: hij rolt opzij langs de rots, draait, komt omhoog uit de
   grond, het gerommel van de rotswand, en het gruis blijft liggen). Vanaf dan komen mensen en dieren ook uit de linkeropening,
