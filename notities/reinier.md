@@ -253,7 +253,9 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
    slaat de draaizwaai (`reiZwaaiRaak`) je wapen uit de hand, ook als je blok hem vangt (dan geen leven en geen Dazed):
    `wapenKwijt(fromLeft)`. De speer vliegt in een boog (`ontwVlucht`) en landt als losse speer (`eigenSpeerLos`, E zoals
    altijd); een speer op je rug trek je pas na `rugNa` (1,6 s). De stokken vliegen apart weg en landen als `losseStokken`
-   (plaatje `design/stokken/los.png`, uit `karakters/amir/stokken/bron/stok_grok.jpg`); tot je ze met E opraapt
+   (plaatje `design/stokken/los.png`, uit `karakters/amir/stokken/bron/stok_grok.jpg`; de stokken uit de winkel en Kovu
+   hebben een eigen `los_<soort>.png` uit `tools/stok_los.py`, en er vallen de stokken die je had: `ontwStokSoorten`, bij Kovu
+   Kovu en de stok ernaast, in Co-op als vijfde veld in `lk`); tot je ze met E opraapt
    (`stokOpraap`, in `toggleSpear`) is `stokKwijt` waar: geen stokbeeld (de gewone sets zonder speer), geen slag, blok of
    grondklap. Ze landen niet in een ravijn of water (`ontwLandX`). Een nieuw level of de winkel geeft ze terug (`ontwReset`).
    "Disarmed" staat even boven Amir. In Co-op: `wp` in `au2` (`mpcAu2Wap`), de gast ontwapent zichzelf; zijn stokken op de

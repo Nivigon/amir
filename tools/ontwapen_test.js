@@ -37,7 +37,7 @@ const srv = http.createServer((q, r) => {
     await page.evaluate(() => {
       const s = makeReinier(playerX() - 400, 1); s.base = 0; s.face = 1; s.st = 'klaar'; s.t = 9; reinieren.push(s);
     });
-    await page.waitForFunction(() => REI_DATA && imgReady(losStokImg || { complete: false }) || REI_DATA, null, { timeout: 30000 });
+    await page.waitForFunction(() => REI_DATA && imgReady(ontwStokImg('')) || REI_DATA, null, { timeout: 30000 });
     await page.waitForTimeout(600);
   };
   const zwaai = () => page.evaluate(() => {
