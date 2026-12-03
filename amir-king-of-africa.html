@@ -2489,6 +2489,7 @@
         <button id="sbkovu">Kovu: uit</button>
         <button id="sbkovuuitleg" title="Show the window that explains Kovu, as when it first comes into your hand">Kovu: explain</button>
         <button id="sbkovuvlam" title="Sliders for the green rim and the flame aura on enemies Kovu slows">Kovu: tuning</button>
+        <button id="sbkovugl" title="Draw the flame aura and the green rim on the graphics card (WebGL) instead of Canvas 2D, to compare">Kovu: WebGL off</button>
         <span class="hint">I opent de inventory. Een gifspeer vergiftigt de volgende 10 treffers: mensen en hyena's verliezen elke 3 s een leven, een baas eenmalig een half. Zet de health-balk aan om het te zien aflopen. In de sandbox is de winkel gratis</span>
       </div>
       <div class="row">
@@ -30173,6 +30174,389 @@ function vaanBlauw(img, aan){
 }
 function speerSoortId(v){ return typeof v === 'string' ? v : v ? 'blauw' : null; }
 
+// ---- WebGL-laag: effecten op de grafische kaart (zie notities/webgl.md) ----
+// Een eigen WebGL2-doek buiten de pagina (niet in de DOM). Een effect rekent er een vak op uit met een shader, en glNaar
+// zet dat vak met de gewone drawImage van Canvas 2D op het spelcanvas, precies op de plek in de tekenvolgorde waar het hoort
+// (onder de vijand, onder de voorgrond, onder de HUD). Zo blijft de volgorde vanzelf kloppen en hoeft niemand te weten dat
+// het van de grafische kaart komt. Het doek is van iedereen: een volgend effect krijgt een eigen programma (glProg) en
+// gebruikt dezelfde sprites als texture (glSprite), dezelfde vakken (glVak) en dezelfde weg terug (glNaar).
+// Valt WebGL weg (geen WebGL2, een fout bij het opstarten, of de context gaat verloren), dan geeft glKlaar() false en
+// neemt de oude Canvas 2D-weg het over; komt de context terug, dan bouwt de laag zich opnieuw op.
+// Stap 1 (de proef): de aura en de groene rand van Kovu (glKovuTeken), alleen in de sandbox met de knop Kovu: WebGL.
+const GLL = {
+  kovu: false,         // de proef aan (sandboxknop Kovu: WebGL); alleen in de sandbox (glKovuAan)
+  texMax: 300,         // zoveel sprites als texture, daarna gaat de langst niet gebruikte eruit
+  uploadMax: 4,        // zoveel nieuwe sprites per beeld naar de kaart; wie dan nog wacht, gloeit een beeld later
+  pxVuur: 64,          // de maat waarop het vuur van Kovu rekent, in px per Amir (de oude weg 44 cellen); opgeschaald getekend
+  houdingMax: 240,     // zoveel houdingen van Kovu (brandstof en rand per plaatje en maat) op de kaart, daarna de oudste eruit
+  houdingNieuw: 4,     // zoveel nieuwe houdingen per beeld; wie dan nog wacht, houdt een beeld zijn vorige
+  maxVak: 1024,        // groter dan dit (in px) rekent een vak niet: dan de oude weg
+  maxDoek: 2048        // het doek van de beurt wordt hooguit zo breed en hoog
+};
+let gl = null, glDoek = null, glWeg = false, glMis = '', glProgs = {}, glData = {}, glTex = new Map(), glBuf = null;
+let glUpBeeld = -1, glUpN = 0;
+const glDraw2D = CanvasRenderingContext2D.prototype.drawImage;   // de echte drawImage, buiten de wrapper van de prooi om
+// opstarten (lui, de eerste keer dat een effect het vraagt); true als de laag werkt
+function glStart(){
+  if (gl && !glWeg) return true;
+  if (glMis) return false;
+  try {
+    if (!glDoek){
+      glDoek = document.createElement('canvas'); glDoek.width = 512; glDoek.height = 256;
+      glDoek.addEventListener('webglcontextlost', e => { e.preventDefault(); glWeg = true; glVergeet(); }, false);
+      glDoek.addEventListener('webglcontextrestored', () => { glWeg = false; gl = null; glStart(); }, false);
+    }
+    gl = glDoek.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });   // alles op de kaart gebeurt in de beurt, voor de eerste kopie van het beeld (anders kan de browser het doek tussendoor leegmaken)
+    if (!gl){ glMis = 'geen WebGL2'; return false; }
+    glVergeet();
+    glBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, glBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    return true;
+  } catch (e){ glMis = String(e && e.message || e); gl = null; return false; }
+}
+function glKlaar(){ return !!gl && !glWeg && !gl.isContextLost(); }
+// alles wat op de kaart stond is weg (context lost): programma's, data en sprites opnieuw bij de volgende keer
+function glVergeet(){ glProgs = {}; glData = {}; glTex = new Map(); glBuf = null; glHoudingen = new Map(); glStukken = new Map(); glVragen = new Map(); glVoorbakRij = []; }
+// een programma: de gedeelde vertexshader (een vak, vUV van 0 tot 1, y omlaag zoals op het doek) en een eigen fragmentshader
+const GL_VS = '#version 300 es\nin vec2 aP; out vec2 vUV; void main(){ vUV = vec2(aP.x, 1.0 - aP.y); gl_Position = vec4(aP * 2.0 - 1.0, 0.0, 1.0); }';
+function glProg(naam, fs){
+  let p = glProgs[naam]; if (p) return p;
+  const sh = (t, bron) => { const s = gl.createShader(t); gl.shaderSource(s, bron); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(naam + ': ' + gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, GL_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+  gl.bindAttribLocation(pr, 0, 'aP'); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(naam + ': ' + gl.getProgramInfoLog(pr));
+  p = { pr, u: {} }; glProgs[naam] = p; return p;
+}
+function glGebruik(p){ gl.useProgram(p.pr); gl.bindBuffer(gl.ARRAY_BUFFER, glBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); }
+// de uniforms van een programma: glZet(p, { uT: 1.2, uLo: [0, 0], ... }); een getal is een float, een lijst vec2 tot vec4
+function glZet(p, w){
+  for (const k in w){
+    let l = p.u[k]; if (l === undefined) l = p.u[k] = gl.getUniformLocation(p.pr, k);
+    if (l === null) continue;
+    const v = w[k];
+    if (typeof v === 'number') gl.uniform1f(l, v);
+    else if (v.length === 2) gl.uniform2f(l, v[0], v[1]); else if (v.length === 3) gl.uniform3f(l, v[0], v[1], v[2]); else gl.uniform4f(l, v[0], v[1], v[2], v[3]);
+  }
+}
+function glTexBind(p, naam, eenheid, tex){ gl.activeTexture(gl.TEXTURE0 + eenheid); gl.bindTexture(gl.TEXTURE_2D, tex);
+  let l = p.u[naam]; if (l === undefined) l = p.u[naam] = gl.getUniformLocation(p.pr, naam); if (l !== null) gl.uniform1i(l, eenheid); }
+// een sprite als texture: een keer per plaatje naar de kaart (met mipmaps, voor zachte en vervaagde monsters), en bewaard
+// tot er texMax zijn (dan de langst niet gebruikte eruit). Hooguit uploadMax nieuwe per beeld: null als hij moet wachten.
+// Een plaatje is een plaatje: een doek dat later anders beschilderd wordt, ziet de laag niet (net als prooiRandId)
+function glSprite(img){
+  let t = glTex.get(img);
+  if (t){ glTex.delete(img); glTex.set(img, t); return t; }   // achteraan: het laatst gebruikt
+  if (img instanceof HTMLImageElement && !(img.complete && img.naturalWidth)) return null;
+  if (glUpBeeld !== last){ glUpBeeld = last; glUpN = 0; }
+  if (glUpN >= GLL.uploadMax) return null;
+  glUpN++;
+  if (glTex.size >= GLL.texMax){ const k = glTex.keys().next().value; gl.deleteTexture(glTex.get(k).tex); glTex.delete(k); }
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  t = { tex, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height };
+  glTex.set(img, t); return t;
+}
+function glSpriteKlaar(img){ return glTex.has(img); }
+// een doeltexture om op te rekenen (render-to-texture): { tex, fbo, w, h }, rgba of r (een kanaal); glOp(d) tekent het
+// programma dat nu gebruikt wordt over de hele texture, glDoelWeg(d) ruimt hem op. Lezen in een volgende shader: rij 0 is
+// de onderkant, dus y omdraaien
+function glDoel(w, h, fmt){
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  if (fmt === 'r') gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, null);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { tex, fbo, w, h };
+}
+function glOp(d){
+  gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo);
+  gl.viewport(0, 0, d.w, d.h); gl.scissor(0, 0, d.w, d.h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+function glDoelWeg(d){ if (d){ gl.deleteTexture(d.tex); gl.deleteFramebuffer(d.fbo); } }
+// een vaste texture uit getallen (ruis, kleurverloop): een keer gemaakt, onder een naam bewaard
+function glDataTex(naam, w, h, data, fmt, herhaal){
+  let t = glData[naam]; if (t) return t;
+  t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  if (fmt === 'r') gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, data);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  const wr = herhaal ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wr); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wr);
+  glData[naam] = t; return t;
+}
+// De beurt van een beeld (een atlas). Elke keer dat het WebGL-doek verandert en daarna op Canvas 2D gaat, moet de browser
+// het doek overzetten (zonder grafische kaart voor Canvas 2D: helemaal teruglezen, gemeten 3,4 ms voor 512x512); zolang het
+// niet verandert, gebruikt hij dezelfde kopie. Dus rekent de laag een keer per beeld alles in een keer uit: een effect vraagt
+// tijdens het tekenen een stuk aan (glVraag, met een sleutel: hetzelfde plaatje op dezelfde maat is hetzelfde stuk) en krijgt
+// het stuk terug dat aan het begin van dit beeld voor die sleutel is uitgerekend. Bij de eerste aanvraag van een nieuw beeld
+// rekent glBeurt alle aanvragen van het vorige beeld uit: ingepakt in rijen op het doek, een programma per stuk. Een nieuwe
+// sleutel (een nieuw animatieframe) heeft dus pas een beeld later een stuk; tot dan neemt het effect zijn vorige stuk.
+// Een effect is { maat(vraag) -> [[w, h], ...] (een vak per laag, 0 voor geen), teken(vraag, vakken) } in GL_EFFECTEN.
+const GL_EFFECTEN = {};
+let glVragen = new Map(), glStukken = new Map(), glBeurtBeeld = -1, glBeeldN = 0, glVoorbakRij = [];
+// werk dat alvast mag (een effect bakt vooruit): in de volgende beurt, niet midden in het tekenen (dan moet het doek nog
+// eens naar Canvas 2D); hooguit 16 tegelijk
+function glVoorbak(f){ if (glVoorbakRij.length < 16) glVoorbakRij.push(f); }
+function glVraag(effect, sleutel, vraag){
+  glBeurt();
+  vraag.effect = effect; vraag.n = glBeeldN; glVragen.set(effect + '|' + sleutel, vraag);
+  return glStukken.get(effect + '|' + sleutel) || null;
+}
+function glBeurt(){
+  if (glBeurtBeeld === last) return;
+  glBeurtBeeld = last; glBeeldN++;
+  const vragen = [];
+  for (const [k, v] of glVragen) if (v.n === glBeeldN - 1) vragen.push([k, v]);   // alleen die van het vorige beeld
+  glVragen = new Map(); glStukken = new Map();
+  // eerst wat effecten alvast willen uitrekenen (glVoorbak): ook op de kaart, en dus hier, voor het doek naar Canvas 2D gaat
+  const vb = glVoorbakRij; glVoorbakRij = []; for (const f of vb) f();
+  if (!vragen.length) return;
+  // inpakken: per stuk zijn vakken, in rijen van de hoogste naar de laagste
+  const vakken = [];
+  for (const [k, v] of vragen){ const m = GL_EFFECTEN[v.effect].maat(v); if (!m) continue; v.vak = m.map(([w, h]) => w > 0 && h > 0 ? { w, h } : null); v.k = k; for (const x of v.vak) if (x) vakken.push(x); }
+  let opp = 0; for (const x of vakken) opp += (x.w + 2) * (x.h + 2);
+  const B = Math.min(GLL.maxDoek, Math.max(256, 1 << Math.ceil(Math.log2(Math.sqrt(opp) * 1.15))));
+  let rx = 0, ry = 0, rh = 0;
+  for (const x of [...vakken].sort((p, q) => q.h - p.h)){
+    if (rx + x.w > B){ rx = 0; ry += rh + 2; rh = 0; }
+    x.x = rx; x.y = ry; rx += x.w + 2; rh = Math.max(rh, x.h);
+  }
+  const H = Math.min(GLL.maxDoek, Math.ceil((ry + rh + 2) / 64) * 64);
+  // het doek alleen van maat veranderen als het moet (groter), of als het veel te groot is geworden
+  if (glDoek.width !== B || glDoek.height < H || glDoek.height > H * 2){ glDoek.width = B; glDoek.height = H; }
+  gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, glDoek.width, glDoek.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
+  for (const [, v] of vragen){
+    if (!v.vak || v.vak.some(x => x && (x.x + x.w > glDoek.width || x.y + x.h > glDoek.height))) continue;   // past niet: dit beeld zonder
+    if (GL_EFFECTEN[v.effect].teken(v, v.vak) !== false) glStukken.set(v.k, v);
+  }
+}
+// een vak tekenen met programma p (glGebruik en glZet al gedaan); de shader schrijft elke pixel van het vak
+function glVul(v){
+  const y = glDoek.height - v.y - v.h;               // GL telt van onderen
+  gl.viewport(v.x, y, v.w, v.h); gl.scissor(v.x, y, v.w, v.h);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+// een vak op het spelcanvas zetten, in de transform, alpha en compositie die daar nu gelden
+function glNaar(c2d, v, dx, dy, dw, dh){ glDraw2D.call(c2d, glDoek, v.x, v.y, v.w, v.h, dx, dy, dw, dh); }
+
+// -- het effect van stap 1: de aura en de groene rand van Kovu --
+// Dezelfde rekenregels als kovuAuraBak (het vuur) en prooiRandBak (de rand met de twee drop-shadows), in twee lagen:
+// - per houding (een plaatje op een maat, glKovuHouding) een keer, op de kaart: de brandstof (het silhouet vervaagd en naar
+//   beneden uitgesmeerd, GL_KOVU_BRAND_FS) en de rand (GL_RAND_FS), elk in een eigen texture, bewaard tot er GLL.houdingMax
+//   zijn; hooguit GLL.houdingNieuw nieuwe per beeld, en met Kovu in de hand alvast voor vijanden in de buurt (glKovuVoorbak);
+// - per beeld in de beurt: het vuur uit de brandstof met de stromende ruis en KOVU_KLEUR (GL_KOVU_VUUR_FS, drie monsters
+//   per pixel), en de rand gekopieerd (GL_KOPIE_FS). Zo stroomt het vuur op de volle beeldsnelheid.
+const GL_SPRITE_FS = `
+uniform sampler2D uSpr; uniform vec4 uSub;           // de uitsnede in texture-uv: x, y, breedte, hoogte
+uniform vec2 uLo, uHi;                                // het vak in plaatje-uv (0 tot 1 is het plaatje)
+float sprA(vec2 p, float lod){                        // de alpha van het plaatje op p, buiten de uitsnede 0
+  if (p.x < 0.0 || p.y < 0.0 || p.x > 1.0 || p.y > 1.0) return 0.0;
+  return textureLod(uSpr, uSub.xy + p * uSub.zw, lod).a;
+}`;
+// de brandstof van een houding: het silhouet op de maat van een cel vervaagd (een mip-niveau), maal extra, en per kolom
+// naar beneden uitgesmeerd: het beste van wat erboven brandde, per cel 1/down minder (zoals de kolommen van kovuAuraBak)
+const GL_KOVU_BRAND_FS = `#version 300 es
+precision highp float;
+in vec2 vUV; out vec4 uit;
+${GL_SPRITE_FS}
+uniform float uDown, uLod, uExtra, uCy;              // uCy: een cel in plaatje-uv (hoogte)
+void main(){
+  vec2 p = mix(uLo, uHi, vUV);
+  float af = 1.0 / max(1.0, uDown), f = 0.0;
+  for (int k = 0; k < 96; k++){
+    float kf = float(k); if (kf > uDown) break;
+    f = max(f, clamp(sprA(vec2(p.x, p.y - kf * uCy), uLod) * uExtra, 0.0, 1.0) - kf * af);
+  }
+  uit = vec4(f, 0.0, 0.0, 1.0);
+}`;
+// het vuur van een beeld: brandstof min stromende ruis, ingekleurd; afgeknipt aan de onderkant van het plaatje (zijn voeten)
+const GL_KOVU_VUUR_FS = `#version 300 es
+precision highp float;
+in vec2 vUV; out vec4 uit;
+uniform sampler2D uBrand, uRuis, uLut;
+uniform vec2 uLo, uHi, uCel;                          // uCel: cellen in het plaatje (iw, ih van kovuAuraMaat, niet afgerond)
+uniform float uPad, uTx, uTy, uVy, uT, uWiebel;
+void main(){
+  vec2 p = mix(uLo, uHi, vUV);
+  if (p.y > 1.0){ uit = vec4(0.0); return; }
+  float fv = pow(texture(uBrand, vec2(vUV.x, 1.0 - vUV.y)).r, 1.5);
+  if (fv < 0.02){ uit = vec4(0.0); return; }
+  vec2 c = p * uCel + uPad;                          // de cel op het doek van kovuAuraBak
+  float kr = sin(c.y * 0.1 + uT * 2.1) * 0.08 * uWiebel + uT * 0.15 * uWiebel;
+  float n = texture(uRuis, vec2(c.x * uTx + kr, (c.y - uVy) * uTy) + 0.5 / 64.0).r;
+  float vuur = min(1.0, (fv * 1.1 - n * 0.75) * 1.6);
+  if (vuur <= 0.0){ uit = vec4(0.0); return; }
+  vec3 kl = texture(uLut, vec2((vuur * 255.0 + 0.5) / 256.0, 0.5)).rgb;
+  float a = min(1.0, vuur * 260.0 / 255.0);
+  uit = vec4(kl * a, a);                             // voorvermenigvuldigd; de sterkte doet globalAlpha
+}`;
+// de rand: zoals twee drop-shadows (een scherpe en een zachte, elk een gaussische vervaging van de alpha) met het plaatje
+// zelf eruit; algemeen (kleuren en breedtes zijn uniforms), zodat de rode rand van de prooi hem straks ook kan gebruiken
+const GL_RAND_FS = `#version 300 es
+precision highp float;
+in vec2 vUV; out vec4 uit;
+${GL_SPRITE_FS}
+uniform vec2 uS1, uS2;      // sigma van de scherpe en de zachte gloed, in plaatje-uv (x, y); uS1 alleen voor wie hem breder wil
+uniform float uL0, uL1, uL2;  // mip-niveaus: het plaatje zelf, de scherpe en de zachte gloed
+uniform vec4 uK1, uK2;      // kleur en dekking van de twee gloeden
+float gauss(vec2 p, vec2 s, float lod){                // een gaussische vervaging met dertien monsters op twee ringen
+  float som = sprA(p, lod);
+  for (int i = 0; i < 6; i++){
+    float a = float(i) * 1.0472, b = a + 0.5236;
+    som += 0.6065 * sprA(p + vec2(cos(a), sin(a)) * s * 1.3, lod);
+    som += 0.1353 * sprA(p + vec2(cos(b), sin(b)) * s * 2.6, lod);
+  }
+  return som / 5.4508;
+}
+void main(){
+  vec2 p = mix(uLo, uHi, vUV);
+  float a = sprA(p, uL0), s1 = uK1.a * sprA(p, uL1), s2 = uK2.a * gauss(p, uS2, uL2);   // de scherpe gloed is ruim een pixel: een mip-niveau is genoeg
+  float al = s1 + s2 * (1.0 - s1);
+  vec3 kl = uK1.rgb * s1 + uK2.rgb * s2 * (1.0 - s1);
+  uit = vec4(kl, al) * (1.0 - a);                     // het plaatje zelf eruit: alleen de rand blijft, die gaat eronder
+}`;
+// een doeltexture kopieren (in de beurt), algemeen
+const GL_KOPIE_FS = `#version 300 es
+precision highp float;
+in vec2 vUV; out vec4 uit;
+uniform sampler2D uBron;
+void main(){ uit = texture(uBron, vec2(vUV.x, 1.0 - vUV.y)); }`;
+// de proef alleen in de sandbox (regel 2), en alleen als de laag werkt
+function glKovuAan(){ return GLL.kovu && sandbox && (glKlaar() || (!glWeg && glStart())); }
+// de ruis en het kleurverloop van het vuur als texture (dezelfde als die van kovuAuraBak)
+function glKovuData(){
+  if (!kovuRuisVeld) kovuRuisMaak();
+  const r = new Uint8Array(KOVU_RN * KOVU_RN); for (let i = 0; i < r.length; i++) r[i] = Math.round(kovuRuisVeld[i] * 255);
+  const l = new Uint8Array(256 * 4); for (let i = 0; i < 256; i++){ const k = KOVU_KLEUR[i]; l.set([k[0], k[1], k[2], 255], i * 4); }
+  return { ruis: glDataTex('kovuRuis', KOVU_RN, KOVU_RN, r, 'r', true), lut: glDataTex('kovuLut', 256, 1, l, 'rgba', false) };
+}
+// de maten van een stuk (een plaatje van aw x ah Amir, A schermpixels per Amir): het vuur met de cellen van kovuAuraMaat,
+// van -pad tot de voeten, gerekend op GLL.pxVuur px per Amir; de rand met de pad en de gloeden van prooiRandBak (gekozen bij
+// KOVU_SNEL.randRef px per Amir), gerekend op KOVU_SNEL.randA px per Amir zoals de oude bakmaat. lo en hi in plaatje-uv
+function glKovuMaten(aw, ah, A){
+  const V = KOVU_AURA, q = Math.min(0.5, KOVU_AURA_CEL / Math.max(1, A)), Aq = Math.round(A * q);
+  const rz = Math.round(V.zacht * Aq), padC = Math.ceil((V.breed + V.zacht) * Aq) + 2, down = Math.ceil(V.lengte * Aq);
+  const pv = Math.min(GLL.pxVuur, A), pr = Math.min(KOVU_SNEL.randA, A);
+  const fl = Math.max(1, V.rand), ref = KOVU_SNEL.randRef, padA = (18 * fl + 3) / ref;   // tot zo'n 2,5 keer de zachte gloed
+  const vx = padC / Aq / aw, vy = padC / Aq / ah, rx = padA / aw, ry = padA / ah;
+  return { Aq, rz, padC, down, fl, ref, pr,
+    vuur: { lo: [-vx, -vy], hi: [1 + vx, 1], w: Math.ceil((aw + 2 * padC / Aq) * pv), h: Math.ceil((ah + padC / Aq) * pv) },
+    rand: { lo: [-rx, -ry], hi: [1 + rx, 1 + ry], w: Math.ceil((aw + 2 * padA) * pr), h: Math.ceil((ah + 2 * padA) * pr) } };
+}
+// de houdingen: sleutel (plaatje, uitsnede, maat en de getallen die de vorm bepalen) naar { M, brand, rand }
+let glHoudingen = new Map(), glHoudBeeld = -1, glHoudN = 0;
+function glKovuSleutel(img, sx, sy, sw, sh, aw, ah, A){
+  let id = prooiRandId.get(img); if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
+  const V = KOVU_AURA;
+  return id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + aw + '|' + ah + '|' + A + '|' + V.zacht + '|' + V.breed + '|' + V.lengte + '|' + V.rand + '|' + (V.sterkte > 0) + '|' + (V.rand > 0);
+}
+// de houding uitrekenen (of uit de voorraad); null als het budget van dit beeld op is of de sprite nog niet op de kaart staat
+function glKovuHouding(k, img, sx, sy, sw, sh, aw, ah, A){
+  let H = glHoudingen.get(k);
+  if (H){ glHoudingen.delete(k); glHoudingen.set(k, H); return H; }
+  if (glHoudBeeld !== last){ glHoudBeeld = last; glHoudN = 0; }
+  if (glHoudN >= GLL.houdingNieuw) return null;
+  const t = glSprite(img); if (!t) return null;
+  glHoudN++;
+  const V = KOVU_AURA, M = glKovuMaten(aw, ah, A);
+  if (Math.max(M.vuur.w, M.vuur.h, M.rand.w, M.rand.h) > GLL.maxVak) return null;
+  if (glHoudingen.size >= GLL.houdingMax){ const ok = glHoudingen.keys().next().value, o = glHoudingen.get(ok); glDoelWeg(o.brand); glDoelWeg(o.rand); glHoudingen.delete(ok); }
+  const sub = [sx / t.w, sy / t.h, sw / t.w, sh / t.h], tpa = sh / ah;   // texels per Amir in het plaatje
+  const lod = n => Math.max(0, Math.log2(Math.max(1, n)));
+  H = { M, brand: null, rand: null };
+  if (V.sterkte > 0){
+    H.brand = glDoel(M.vuur.w, M.vuur.h, 'r');      // eerst het doel maken: dat bindt een texture, en de sprite moet erna
+    const p = glProg('kovuBrand', GL_KOVU_BRAND_FS); glGebruik(p); glTexBind(p, 'uSpr', 0, t.tex);
+    glZet(p, { uSub: sub, uLo: M.vuur.lo, uHi: M.vuur.hi, uDown: M.down, uLod: lod(tpa / M.Aq * (2 * M.rz + 1)), uExtra: 1 + V.breed * 12, uCy: 1 / (ah * M.Aq) });
+    glOp(H.brand);
+  }
+  if (V.rand > 0){
+    H.rand = glDoel(M.rand.w, M.rand.h, 'rgba');
+    const p = glProg('rand', GL_RAND_FS); glGebruik(p); glTexBind(p, 'uSpr', 0, t.tex);
+    const s1 = Math.max(1, 2 * KOVU_SNEL.randA / M.ref) / KOVU_SNEL.randA, s2 = 7 * M.fl / M.ref;   // sigma in Amir: bij drop-shadow is de blur de standaarddeviatie zelf
+    glZet(p, { uSub: sub, uLo: M.rand.lo, uHi: M.rand.hi, uS1: [s1 / aw, s1 / ah], uS2: [s2 / aw, s2 / ah],
+      uL0: lod(tpa / M.pr), uL1: lod(tpa * s1 * 2.5), uL2: lod(tpa * s2 * 0.8),
+      uK1: [110 / 255, 1, 120 / 255, 1], uK2: [40 / 255, 220 / 255, 70 / 255, 0.75] });
+    glOp(H.rand);
+  }
+  glHoudingen.set(k, H); return H;
+}
+GL_EFFECTEN.kovu = {
+  maat(v){
+    const H = v.H = glKovuHouding(v.hk, v.img, v.sx, v.sy, v.sw, v.sh, v.aw, v.ah, v.A);
+    return H ? [H.brand ? [H.M.vuur.w, H.M.vuur.h] : [0, 0], H.rand ? [H.M.rand.w, H.M.rand.h] : [0, 0]] : null;
+  },
+  teken(v, [vv, rv]){
+    const V = KOVU_AURA, H = v.H, M = H.M;
+    if (vv){
+      const p = glProg('kovuVuur', GL_KOVU_VUUR_FS), d = glKovuData(), tx = V.tongen / M.Aq; glGebruik(p);
+      glTexBind(p, 'uBrand', 0, H.brand.tex); glTexBind(p, 'uRuis', 1, d.ruis); glTexBind(p, 'uLut', 2, d.lut);
+      glZet(p, { uLo: M.vuur.lo, uHi: M.vuur.hi, uCel: [v.aw * M.Aq, v.ah * M.Aq], uPad: M.padC, uTx: tx, uTy: tx * 0.35,
+        uVy: kovuKlok * V.snelheid * M.Aq, uT: kovuKlok, uWiebel: V.wiebel });
+      glVul(vv);
+    }
+    if (rv){ const p = glProg('kopie', GL_KOPIE_FS); glGebruik(p); glTexBind(p, 'uBron', 0, H.rand.tex); glVul(rv); }
+  }
+};
+// de maat van een plaatje in Amir, op 1/64 (zo is een zoomstapje geen nieuwe houding), en de schermpixels per Amir op 4
+function glKovuMaat(dw, dh){
+  const m = ctx.getTransform(), sk = Math.hypot(m.a, m.b) || 1, ap = CHAR_H * nowScale();
+  const kw = d => Math.max(1, Math.round(Math.abs(d) / ap * 64)) / 64;
+  return [kw(dw), kw(dh), Math.max(8, Math.round(ap * sk / 4) * 4)];
+}
+// de aura en de rand van een plaatje van vijand s (vanuit de drawImage-wrapper, voor het plaatje zelf getekend wordt):
+// true als het via WebGL gaat (ook als er dit beeld nog geen stuk is), false voor de oude weg. a0: de alpha van het doek,
+// op en puls: de dekking van de rand zoals de wrapper hem uitrekent
+function glKovuTeken(s, img, sx, sy, sw, sh, dx, dy, dw, dh, a0, op, puls){
+  try {
+    const V = KOVU_AURA, [aw, ah, A] = glKovuMaat(dw, dh), hk = glKovuSleutel(img, sx, sy, sw, sh, aw, ah, A);
+    let st = glVraag('kovu', hk, { hk, img, sx, sy, sw, sh, aw, ah, A });
+    if (s.glF !== glBeeldN){ s.glF = glBeeldN; s.glI = 0; if (!s.glVorig) s.glVorig = []; }   // een vijand tekent soms meer plaatjes per beeld
+    const i = s.glI++, vorig = s.glVorig[i];
+    if (st) s.glVorig[i] = st;                       // het stuk van dit plaatje
+    else if (vorig && glStukken.get(vorig.k) === vorig) st = vorig;   // nieuw plaatje (animatieframe): een beeld het vorige stuk
+    if (!st) return true;                            // nog niets: dit beeld zonder gloed (de gloed komt toch op, KOVU.op)
+    const [vv, rv] = st.vak, M = st.H.M, fx = Math.abs(dw), fy = dh, x0 = Math.min(dx, dx + dw);
+    // op het spelcanvas, op de plek van dit plaatje; een negatieve breedte spiegelt
+    const naar = (v, lo, hi) => {
+      const ww = (hi[0] - lo[0]) * fx, hh = (hi[1] - lo[1]) * fy, y = dy + lo[1] * fy;
+      if (dw < 0) glNaar(ctx, v, x0 + fx * (1 - lo[0]), y, -ww, hh); else glNaar(ctx, v, x0 + lo[0] * fx, y, ww, hh);
+    };
+    const sterk = s.kovuG * V.sterkte;
+    if (vv && sterk > 0){                            // het vuur: licht erbij ('lighter'), zoals auTeken
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a0 * Math.min(1, sterk); naar(vv, M.vuur.lo, M.vuur.hi);
+      if (sterk > 1){ ctx.globalAlpha = a0 * Math.min(1, sterk - 1); naar(vv, M.vuur.lo, M.vuur.hi); }
+      ctx.restore();
+    }
+    if (rv){ ctx.globalAlpha = a0 * Math.min(1, op * (0.85 + 0.15 * puls)); naar(rv, M.rand.lo, M.rand.hi); ctx.globalAlpha = a0; }   // de rand eronder
+    return true;
+  } catch (e){ glMis = String(e && e.message || e); gl = null; console.warn('WebGL-laag uit, terug naar Canvas 2D:', e); return false; }   // kapot: voortaan de oude weg
+}
+// met Kovu in de hand alvast de houdingen van vijanden in de buurt uitrekenen (in plaats van randen en brandstof bakken)
+function glKovuVoorbak(s, img, sx, sy, sw, sh, dw, dh){
+  if (!kovuLevend(s) || !Number.isFinite(s.x) || !(dh > 0) || Math.abs(s.x - playerX()) > KOVU.bereik * kovuA() * KOVU_SNEL.voorbakVer) return;
+  glBeurt();                                        // de beurt van dit beeld (ook als nog niemand gloeit): daar gebeurt het voorbakken
+  const [aw, ah, A] = glKovuMaat(dw, dh), k = glKovuSleutel(img, sx, sy, sw, sh, aw, ah, A);
+  if (glHoudingen.has(k) || glVoorbakRij.some(f => f.k === k)) return;
+  const f = () => { try { glKovuHouding(k, img, sx, sy, sw, sh, aw, ah, A); } catch (e){ glMis = String(e && e.message || e); gl = null; } };
+  f.k = k; glVoorbak(f);
+}
+
 // ---- de Pathfinder Spear: de speer uit de winkel van Co-op, met het rode vaantje en de prooi ----
 // Te koop in de winkel van Co-op (MPC_WINKEL, 'pathfinder'), in de sandbox de knop Pathfinder Spear (sbPathfinder).
 // Je koopt er een per speerplek (pfAantal); elke keer wordt een gewone speer die je draagt een Pathfinder: de soort
@@ -30599,7 +30983,11 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02) && (KOVU_AURA.rand > 0 || KOVU_AURA.sterkte > 0);   // de prooi gaat voor op Kovu
   if (!(rood || groen) || ctx.globalAlpha < 0.85){   // doorzichtig: zijn schaduw op de grond, geen rand
     if (s && !rood && !groen && kovuVoorbakAan && ctx.globalAlpha >= 0.85 && arguments.length >= 5 && !(img instanceof HTMLImageElement && !img.complete)){   // Kovu in de hand: alvast bakken
-      if (arguments.length >= 9) kovuVoorbak(s, img, a, b, c, d, g, h);
+      if (glKovuAan()){                             // via WebGL: de houding alvast op de kaart
+        if (arguments.length >= 9) glKovuVoorbak(s, img, a, b, c, d, g, h);
+        else glKovuVoorbak(s, img, 0, 0, img.naturalWidth || img.width, img.naturalHeight || img.height, c, d);
+      }
+      else if (arguments.length >= 9) kovuVoorbak(s, img, a, b, c, d, g, h);
       else kovuVoorbak(s, img, 0, 0, img.naturalWidth || img.width, img.naturalHeight || img.height, c, d);
     }
     return prooiDrawImage.apply(null, arguments);
@@ -30617,6 +31005,8 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   const knip = rood && p.t < PROOI.knipper ? (Math.sin(nu * 22) > 0 ? 1 : 0.3) : 1, fl = rood && p.flits > 0 ? 1.5 : 1;
   const op = (rood ? Math.min(1, p.leeft / PROOI.in) : s.kovuG * Math.min(1, KOVU_AURA.rand)) * knip, puls = 0.8 + 0.2 * Math.sin(nu * (rood ? 5 : 4.2) + s.x * 0.01);
   const a0 = ctx.globalAlpha;
+  // Kovu via de WebGL-laag (de proef, sandboxknop Kovu: WebGL): het vuur en de rand op de kaart, dan het plaatje zelf
+  if (groen && dh > 0 && glKovuAan() && glKovuTeken(s, img, sx, sy, sw, sh, dx, dy, dw, dh, a0, op, puls)) return prooiDrawImage.apply(null, arguments);
   // Kovu: de vlammenaura achter hem (KOVU_AURA), en daarna een deel ervan over hem heen; afgeknipt aan de onderkant van zijn plaatje
   const ap = CHAR_H * nowScale();
   const au = groen && KOVU_AURA.sterkte > 0 && dh > 0 ? kovuAuraBak(s, img, sx, sy, sw, sh, Math.abs(dw) / ap, dh / ap, ap * sk) : null;
@@ -82389,6 +82779,19 @@ document.getElementById('sbkovuvlam').onclick = () => {
   if (!sbKovu) document.getElementById('sbkovu').click();
   kovuUitlegGezien = true; kovuAuraPaneel(); cv.focus();
 };   // het venster van Kovu nog een keer (kovuUitleg)
+// de proef van de WebGL-laag (zie notities/webgl.md): de aura en de rand van Kovu op de grafische kaart, aan en uit om te
+// vergelijken; zet de stokken en Kovu aan, en met Glow on every enemy (preview) uit het afstelpaneel gloeit iedereen
+document.getElementById('sbkovugl').onclick = e => {
+  GLL.kovu = !GLL.kovu;
+  if (GLL.kovu && !glStart()){ GLL.kovu = false; flashHint('WebGL is not available here (' + (glMis || 'no context') + '): Kovu stays on Canvas 2D'); }
+  else {
+    if (!sbStokken) document.getElementById('sbstokken').click();
+    if (!sbKovu) document.getElementById('sbkovu').click();
+    kovuUitlegGezien = true;
+    flashHint(GLL.kovu ? 'Kovu: aura and rim on the graphics card (WebGL)' : 'Kovu: aura and rim on Canvas 2D again');
+  }
+  e.target.textContent = 'Kovu: WebGL ' + (GLL.kovu ? 'on' : 'off'); cv.focus();
+};
 // ---- de Shield Piercer: aan en uit (zie "de Shield Piercer") ----
 document.getElementById('sbpiercer').onclick = e => {
   sbPiercer = !sbPiercer; spStap();
