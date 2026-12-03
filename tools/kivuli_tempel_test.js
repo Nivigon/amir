@@ -1,5 +1,5 @@
-// Kivuli bij de tempel van The Raid (Co-op solo): hij verschijnt op het plateau, E opent zijn mantel in de wereld, een
-// ding kopen haalt de andere dingen weg (de kalebas blijft), en na de minuut loopt hij weg. Meldt OK of FOUT, met foto's.
+// Kivuli bij de tempel van The Raid (Co-op solo): hij verschijnt op het plateau en wandelt door het dorp, blijft staan als je bij hem komt, E opent zijn mantel in de wereld, een
+// ding kopen haalt de andere dingen weg (de kalebas blijft), en na 50 s loopt hij weg. Meldt OK of FOUT, met foto's.
 // node tools/kivuli_tempel_test.js [uitmap]          (standaard /tmp/kivuli_tempel)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -31,12 +31,22 @@ const srv = http.createServer((q, r) => {
   meld(n === 2, 'dezelfde kans als in de winkel: 2 van de 6 rondes (' + n + ')');
   await p.evaluate(() => { kivTempelStart({ v: 3, duka: false, voorraad: ['kalebas', 'bones', 'ants', 'klei'] }); });
   const x = await p.evaluate(() => kiv.x);
-  await p.evaluate(x => { world = x + 260; ph = kiv.h; facing = -1; }, x);
+  await p.evaluate(x => { world = x + 900; ph = terrainH(world); facing = -1; }, x);
   await wacht(400); await foto('1_verschijnt');
   await wacht(2600); await foto('2_staat');
-  meld(await p.evaluate(() => kiv.aan && kiv.tempel && kiv.klok > 55 && kiv.klok < 60 && document.getElementById('kivklok').classList.contains('on')), 'hij staat er, de klok loopt vanaf zijn verschijnen');
-  await p.evaluate(x => { world = x + 120; ph = kiv.h; }, x);
-  await wacht(200);
+  meld(await p.evaluate(() => kiv.aan && kiv.tempel && kiv.klok > 45 && kiv.klok < 50 && document.getElementById('kivklok').classList.contains('on')), 'hij is er, de klok (50 s) loopt vanaf zijn verschijnen');
+  // hij wandelt door het dorp: eerst naar de muur toe, over de treden van de tempel naar beneden
+  await wacht(5000); await foto('2b_wandelt');
+  const w = await p.evaluate(x0 => ({ fase: kiv.fase, dx: kiv.x - x0, h: kiv.h, th: terrainH(kiv.x), anim: kiv.anim }), x);
+  meld(w.fase === 'wandel' && w.dx > 100 && Math.abs(w.h - w.th) < 8, 'hij loopt door het dorp (' + JSON.stringify(w) + ')');
+  // het pad: nergens hoger dan een trede van de tempel
+  const hoog = await p.evaluate(() => { let m = 0; for (let x = KIV.tempel.pad.l; x <= KIV.tempel.pad.r; x += 20) m = Math.max(m, terrainH(x)); return m; });
+  meld(hoog <= 130, 'zijn pad is gewone grond en de tempel (hoogste ' + hoog + ')');
+  // erbij komen: hij blijft staan en kijkt je aan
+  await p.evaluate(() => { world = kiv.x + 120; ph = kiv.h; });
+  await wacht(400);
+  const s1 = await p.evaluate(() => kiv.x); await wacht(500);
+  meld(await p.evaluate(s1 => kiv.fase === 'rust' && kiv.x === s1 && kiv.flip, s1), 'met iemand bij hem blijft hij staan');
   await p.keyboard.press('e'); await wacht(900); await foto('3_mantel');
   meld(await p.evaluate(() => kivMantel() && !paused), 'E opent zijn mantel, het spel loopt door');
   const k0 = await p.evaluate(() => kiv.slots.filter(Boolean).length);
@@ -46,6 +56,9 @@ const srv = http.createServer((q, r) => {
   meld(k0 === 4 && st.v.length === 1 && st.v[0] === 'kalebas' && st.s.length === 1, 'een ding gekocht: de andere zijn weg, de kalebas blijft (' + JSON.stringify(st) + ')');
   await p.keyboard.press('Escape'); await wacht(300);
   meld(await p.evaluate(() => !winkelUIAan), 'Escape sluit de mantel');
+  await p.evaluate(() => { world = kiv.x + 900; ph = terrainH(world); });
+  await wacht(3500);
+  meld(await p.evaluate(() => kiv.fase === 'wandel'), 'iedereen weg en de jas dicht: hij loopt verder');
   // de minuut om
   await p.evaluate(() => { kiv.klok = 0.2; });
   await wacht(1500); await foto('5_weg');
