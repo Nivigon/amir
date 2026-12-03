@@ -1490,9 +1490,11 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 - **Plek**: op het bovenvlak van het plateau, voor de linkerkant van het heiligdom (`KIV.tempel.px` 580 in px van het
   plateau, `kiv.h` de hoogte van het bovenvlak), getekend na de tempel, de hutten, het dorpsdecor en de wal (naast `kivTeken`, vlak voor de personages), want hij wandelt door
   het dorp; eerst stond hij in `drawClimb` en liep hij achter de hutten langs (03-12-2026). Hij komt in 0,9 s uit het donker
-  (`kiv.inT`). Geen melding, op verzoek: het team ziet hem zelf (alleen de klok bovenin en zijn psst-wolkje).
+  (`kiv.inT`). Bij zijn verschijnen een banner "A mysterious visitor is in town..." (`KIV.tempel.melding`, `pvpBanner`, ieder zelf
+  in `kivTempelStart`), op verzoek (03-12-2026, eerst was er geen melding): het team hoort dat hij er is, niet waar.
 - **De wandeling** (03-12-2026, op verzoek: niet stilstaan): na de kap op loopt hij van het plateau door het dorp, heen en
-  weer tussen `KIV.tempel.pad` (r -7300, l -12250), over de treden van de tempel (`terrainH`, de hoogte volgt zacht), aan
+  weer tussen `KIV.tempel.pad` (r -7300, l -12250; solo zolang de poort heel is `KIV.tempel.poortPad`, r -7300, l -8900: in het
+  dorp vlak achter de poort, en daar verschijnt hij ook, `kivTempelBijPoort`, `kivTempelPad`; is de poort kapot, dan weer het hele dorp), over de treden van de tempel (`terrainH`, de hoogte volgt zacht), aan
   elk eind `KIV.tempel.rust` s stil (`kivTempelWandel`, fase `wandel`, de loop-clip, gespiegeld naar rechts). Staat er iemand
   levend bij hem (`kivTempelIemandBij`, binnen `KIV.bij`, ik of een teamgenoot), dan blijft hij staan en kijkt hem aan; E
   (ook al lopend) is `kivPraat` en opent de mantel. Iedereen weg en de jas dicht, dan na `KIV.tempel.stil` s verder.
