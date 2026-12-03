@@ -1435,14 +1435,22 @@ dezelfde kans als in de winkel, hooguit een minuut; het team koopt samen een din
 van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart`, `kivTempelStap`, `kivTempelE`, `kivTempelTeken`.
 
 - **Waar**: `kivTempelKaart()` (Co-op Survival en Co-op solo, geen episode, geen Duel, een level met `tempels` en `raid`).
-  `kivBesluit` geeft daar in de winkel `null`; `kivBesluit(false, true)` is dezelfde trek voor de tempel (zelfde `kivVaak`,
-  dezelfde knikkerzak `C.kivZak` van 2 op 6, of elke ronde, of alleen de eerste).
+  `kivBesluit` geeft daar in de winkel `null`; `kivBesluit(false, true)` is de trek voor de tempel (zelfde `kivVaak`,
+  maar een eigen knikkerzak `C.kivZakTempel` van 2 op 10, een op de vijf rondes (03-12-2026, was 2 op 6); of elke ronde, of
+  alleen de eerste).
 - **Wanneer**: de host trekt aan het begin van elke ronde (`kivTempelRonde`, in `mpcHostStap` na `raidRonde`), alleen als
   hij er nog niet staat, en stuurt `{t:'kivtempel', kv}`. Altijd de rust van versie 3 (kap op, muntje), nooit Duka erna.
 - **Plek**: op het bovenvlak van het plateau, voor de linkerkant van het heiligdom (`KIV.tempel.px` 580 in px van het
   plateau, `kiv.h` de hoogte van het bovenvlak), getekend na de tempel en voor de personages. Hij komt in 0,9 s uit het donker
   (`kiv.inT`). Geen melding, op verzoek: het team ziet hem zelf (alleen de klok bovenin en zijn psst-wolkje).
-- **De minuut**: de klok loopt vanaf zijn verschijnen (`KIV.tempel.tijd` 60; `kivKlokStart` zet hem bij de tempel niet
+- **De wandeling** (03-12-2026, op verzoek: niet stilstaan): na de kap op loopt hij van het plateau door het dorp, heen en
+  weer tussen `KIV.tempel.pad` (r -7300, l -12250), over de treden van de tempel (`terrainH`, de hoogte volgt zacht), aan
+  elk eind `KIV.tempel.rust` s stil (`kivTempelWandel`, fase `wandel`, de loop-clip, gespiegeld naar rechts). Staat er iemand
+  levend bij hem (`kivTempelIemandBij`, binnen `KIV.bij`, ik of een teamgenoot), dan blijft hij staan en kijkt hem aan; E
+  (ook al lopend) is `kivPraat` en opent de mantel. Iedereen weg en de jas dicht, dan na `KIV.tempel.stil` s verder.
+  Ieder rekent het zelf; de host stuurt elke `KIV.tempel.sync` s `{t:'kivpos', x, d}` en een gast schuift bij
+  (`kivTempelPos`). Bij de klok om vertrekt hij van waar hij is (`x0` = zijn x).
+- **De 50 seconden** (was een minuut): de klok loopt vanaf zijn verschijnen (`KIV.tempel.tijd` 50; `kivKlokStart` zet hem bij de tempel niet
   opnieuw), niet vanaf het eerste praten. Done van het hele team of alles op stuurt hem eerder weg. Weg: jas dicht, draai,
   en in `KIV.tempel.weg` (200) wereld loopt hij het donker in; dan `kivStart(null)`.
 - **E**: `kivTempelE` in de E-keten (bovenop het plateau, binnen `KIV.bij`), dan `kivPraat` zoals in de winkel. `wkkKan` laat
