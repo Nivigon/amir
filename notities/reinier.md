@@ -67,6 +67,35 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
   opgeschoonde frames vond SIFT hem in 16 frames niet meer terug. Volgorde na een nieuw frame: `rei_opfris.py`, dan
   `rei_gloed.py`.
 
+## De huid gelijk (03-12-2026)
+
+Tom zag de huidskleur verschillen tussen de sets: ze komen uit verschillende Grok-clips. Gemeten (mediaan tint,
+verzadiging, helderheid van de huid in `bron/`): idle, loop, geraakt, kap en dood roodbruin (tint 0,033), draai, schijnkap,
+stop en uitvalskap iets geler (0,05), ren en de volle draai geel en donker (0,065, helderheid 0,38 tegen 0,455).
+`tools/rei_opfris.py` trekt nu per frame de huid naar die van de vechtidle (`HUID`), met een zacht masker op roodbruin
+(niet het donkerrode hout van de bijl; de bijl krijgt toch zijn oorspronkelijke kleur terug). Daarna is alles binnen
+`dichtVanaf` (2,5 px) van de rand dicht, wat het half doorzichtige kleed van u17 tot u30 oplost. Het script werkt vanuit
+`bron/`, dus opnieuw draaien corrigeert niet dubbel. De gloed (`rei_gloed.py`) leest `bron/` en verandert niet mee.
+
+## Hijgen na de draaizwaai (03-12-2026)
+
+Tom vond het gezicht recht naar de camera (d28 tot d37, met de stop van 0,25 s op d32) niet mooi, en wilde geen stil
+beeld in het strafvenster (regel 19). Nu: na de volle draai (v20, het eind van `draai360`) hijgt hij een keer zwaar,
+voorover, de bijl hangend achter zich (set `hijg`, w0 tot w35, samen `REI.hijg.duur` 0,9 s), en vloeit dan over in de
+klaarstand uitR met de vechtidle. Het strafvenster (`reiOpen`) ligt op het hijgen; de frontframes d25 tot d58 vallen weg.
+
+- **Beelden**: de Grok-lus uit `bron/hijg/hijg_lus/` (zie `LEESMIJ.md` daar) gaat door `tools/rei_hijg.py`: de groene
+  bijl eruit, de echte tandenknots erin langs de lijn van de steel, verkleind (`SCHAAL` 0,62) en op een canvas met de
+  voeten onder die van v20. Het schrijft `hijg` en `hijgDisp` (hoever het anker na het hijgen opschuift, zodat uitR op
+  dezelfde plek staat) in `reinier.json`. Daarna `rei_opfris.py`, `rei_speer_anker.py`, `rei_gloed.py`, manifest.
+- **Code**: `REI.hijg` (`aan`, `duur`, `meng` de overvloei in en uit, `a` hoe sterk de borst rijst), in `reiDraai` de
+  reeks, `reiLijfDX` en het eind van de reeks in `updateReinier` (`hijgDisp`, geen kettingzak na het hijgen), het
+  geluid `rei_hijg_kort.mp3` (de eerste ademstoot van `rei_hijg_sync`, sneller) via `reiZeg('hijg')` op w0.
+- **Sandbox**: in de rij van Reinier de knop **Pant** (aan of uit), uit is het oude eind met het gezicht naar de camera.
+
+Nog open: de 180-variant (halve draai, gespiegeld eindigen; met een knikkerzak tussen 360 en 180), en een
+overbruggingsclip uit Grok van de hijgpose naar u30, zodat de uitgang een beweging is in plaats van een overvloei.
+
 ## Vloeiender (30-11-2026)
 
 Tom vond dat hij naast de bandiet en de schildman iets miste. Zonder nieuwe art, alleen code (`REI.vloeiend`, in de sandbox
