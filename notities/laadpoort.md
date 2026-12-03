@@ -94,3 +94,21 @@ je `Runtime.releaseObjectGroup` doet, en dan lijkt het alsof niets vrijkomt.
 Op verzoek staat het laadscherm in Co-op (Survival en de episode, solo ook) altijd minstens `LAAD.coopMin` (10) s in beeld,
 ook bij opnieuw spelen in dezelfde map of terugkomen na een refresh (`coopLaad` in `laadPoort`, `laadMinT`). Zo is er tijd
 voor de uitleg en de top 3 van The Raid (`raidLaadToon`). Buiten Co-op blijft het `LAAD.min` voor een nieuw level.
+
+## de outfits op kleur voor het level begint (03-12-2026)
+
+Op verzoek: een animatie mag niet pas bij de eerste keer afspelen op kleur komen. `warmBouw` kleurt daarom achter het
+laadscherm de outfits die in dit potje meespelen (`outfitsNu`): in Multiplayer die van iedereen (`pvp.broek`), anders wat
+`broekNu` geeft. Eerst gold het alleen in Multiplayer.
+
+- `mkWarmTaken(rij)`: Mkuki. Het laadscherm blijft dicht tot elk frame van de skin met zijn losse delen (`_lijf`, `_boven`,
+  `_sm`) binnen is, ook voor Outfit 1 in Single Player: eerst begon dat laden pas bij het eerste beeld, en kwam `lijst.json`
+  te laat, dan stond Amir even in het oude tenue (nagemeten met een `lijst.json` die 9 s onderweg is: eerst 0 van 302
+  frames klaar bij de start, nu 302 van 302). Is de lijst er nog niet, dan wacht een taak en zet daarna de rest achteraan.
+  Met een outfit met kleur ook de val (`neerBank.mk`, `mkNeerTaak`): die kleurt zijn eigen frames om en zat nergens in.
+- `vachtWarmTaken(rij)`: de stoktribe, nu ook in Test 92, en de stokken in `stokSkinBank` (gekocht, Kovu, Ardhi), met
+  `stokSkinNu` vooraf geladen. Een broek uit `BROEK.kleuren` (Test 73) kleurt elk plaatje van Amir per plaatje
+  (geen gebakken masker): dat maakt het laadscherm van Test 73 en 92 zo'n 10 s langer, de prijs van geen kleur achteraf.
+
+Niet vooraf, want het geeft geen verkeerde kleur maar hooguit een haper: het vaantje per speersoort op de Mkuki-speer
+(`speerKleur`), het gif (`mkGifBeeld`), de stad-tint (`tintStap`) en de platen van The Raid (`raidKleur`).
