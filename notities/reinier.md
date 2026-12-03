@@ -67,6 +67,16 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
   opgeschoonde frames vond SIFT hem in 16 frames niet meer terug. Volgorde na een nieuw frame: `rei_opfris.py`, dan
   `rei_gloed.py`.
 
+## De huid gelijk (03-12-2026)
+
+Tom zag de huidskleur verschillen tussen de sets: ze komen uit verschillende Grok-clips. Gemeten (mediaan tint,
+verzadiging, helderheid van de huid in `bron/`): idle, loop, geraakt, kap en dood roodbruin (tint 0,033), draai, schijnkap,
+stop en uitvalskap iets geler (0,05), ren en de volle draai geel en donker (0,065, helderheid 0,38 tegen 0,455).
+`tools/rei_opfris.py` trekt nu per frame de huid naar die van de vechtidle (`HUID`), met een zacht masker op roodbruin
+(niet het donkerrode hout van de bijl; de bijl krijgt toch zijn oorspronkelijke kleur terug). Daarna is alles binnen
+`dichtVanaf` (2,5 px) van de rand dicht, wat het half doorzichtige kleed van u17 tot u30 oplost. Het script werkt vanuit
+`bron/`, dus opnieuw draaien corrigeert niet dubbel. De gloed (`rei_gloed.py`) leest `bron/` en verandert niet mee.
+
 ## Plan: hijgen na de draaizwaai (03-12-2026)
 
 Tom vindt het gezicht recht naar de camera (d28 tot d37, met de stop van 0,25 s op d32) niet mooi, en wil geen stil
@@ -76,8 +86,9 @@ omlaag), en richt zich dan op in de klaarstand u30, waar de vechtidle naadloos v
 hijgen; de frontframes d28 tot d58 vallen dan weg. Een knikkerzak kiest 360 of 180. De Grok-clips komen uit
 `bron/hijg/begin_d24.png` en `eind_u30.png` (1400x1000 magenta, schaal 1,8, op dezelfde grondlijn en hetzelfde anker).
 
-Bijvangst: in de klaarstand van de uitvalskap (u17 tot u30, ook in `bron/`) is het kleed half doorzichtig (alpha rond
-185 binnen het silhouet), zodat de grond er een beetje doorheen schemert. Nog niet opgelost.
+Bijvangst: in de klaarstand van de uitvalskap (u17 tot u30, ook in `bron/`) was het kleed half doorzichtig (alpha rond
+185 binnen het silhouet), zodat de grond er een beetje doorheen schemerde. Opgelost in `tools/rei_opfris.py` (zie
+"De huid gelijk").
 
 ## Vloeiender (30-11-2026)
 
