@@ -56,11 +56,13 @@ const srv = http.createServer((q, r) => {
     const oud = raidKnikker; raidKnikker = pl => pl.find(q => q.id === id) || pl[0];
     try { mpcSpawn({ k, hard: !!hard }); } finally { raidKnikker = oud; }
   }, [k, id, hard]);
-  const tent = await p.evaluate(() => raidWx(raidStukken('tent')[0], RAID.stuk.tent, 576, nowScale()));
+  // de eerste tent die een spawnplek is (de rechtertent is decor, spawn: false)
+  const ti = await p.evaluate(() => raidStukken('tent').findIndex(q => q.spawn !== false));
+  const tent = await p.evaluate(i => raidWx(raidStukken('tent')[i], RAID.stuk.tent, 576, nowScale()), ti);
   await p.evaluate(x => { world = x - 500; facing = 1; }, tent);
   await wacht(600);
-  await spawn('bandiet', 't0');
-  const ut = await p.evaluate(x => ({ dx: bandieten.map(o => Math.round(o.x - x)), o: raidStukken('tent')[0]._o }), tent);
+  await spawn('bandiet', 't' + ti);
+  const ut = await p.evaluate(([x, i]) => ({ dx: bandieten.map(o => Math.round(o.x - x)), o: raidStukken('tent')[i]._o }), [tent, ti]);
   meld(ut.dx.some(d => Math.abs(d) < 150) && ut.o > 0, 'een bandiet uit de tent, de flap gaat open (' + JSON.stringify(ut) + ')');
   await wacht(250); await foto('tent_1');
   await wacht(700); await foto('tent_2');

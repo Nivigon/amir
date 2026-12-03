@@ -10584,9 +10584,10 @@ function raidStap(){
 function raidTeken(groundY, scale, cx, laag){
   const Q = level && level.raid;
   if (!Q || !Q.length) return;
-  const k = CHAR_H * scale / RAID.px;
+  const k0 = CHAR_H * scale / RAID.px;
   for (const q of Q){
     const S = RAID.stuk[q.k]; if (!S) continue;
+    const k = k0 * (q.schaal || 1);                    // schaal: alleen het beeld kleiner of groter (de tent als decor, zonder loopvlak)
     const lagen = S.lagen.filter(L => (L.voor ? 'voor' : (S.achter || L.achter) ? 'achter' : 'midden') === laag);   // achter: voor de grond, voor: na de personages
     const poortVoor = laag === 'voor' && S.poort;      // de wal: na de personages de voorkant over de gang en de balk van de poort
     if (!lagen.length && !poortVoor) continue;
@@ -10601,6 +10602,7 @@ function raidTeken(groundY, scale, cx, laag){
       if (L.als === 'dicht' && o >= 1) continue;
       if (L.als === 'open' && o <= 0) continue;
       let im = raidImgs[S.dir + (L.als === 'poort' && S.standen ? S.standen[raidPoortStand(q)] : L.src)]; if (!imgReady(im)) continue;
+      if (q.kleur) im = raidKleur(im, q.kleur);
       if (L.voet) im = raidVoet(im, L.voet, L.h);
       const s = L.s || 1, w = L.w * s * k, h = L.h * s * k, x0 = sx + L.dx * k, y0 = top + L.dy * k;
       if (L.als === 'open') ctx.globalAlpha = o;
@@ -10615,6 +10617,34 @@ function raidTeken(groundY, scale, cx, laag){
   }
   if (laag === 'midden') for (const p of level.luifelsLos || [])   // de springdoek: de strakke luifel, achter de personages
     stadLuifelTeken(p, groundY, scale, cx, (x, w) => x + w > -W && x < W / viewZoom() + W);
+}
+// een stuk in een andere kleur (kleur: {draai, verzadig, licht}): alleen het blauwe doek draait mee in kleur (draai in graden,
+// zoals hue-rotate), het hout, de vlag, de lappen en het zand blijven zoals ze zijn. Een keer gebakken per plaat en kleur.
+const raidKleurCache = new WeakMap();
+function raidKleur(im, K){
+  let m = raidKleurCache.get(im); if (!m) raidKleurCache.set(im, m = {});
+  const key = K.draai + ',' + K.verzadig + ',' + K.licht;
+  if (m[key]) return m[key];
+  const c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  try {
+    const d = g.getImageData(0, 0, c.width, c.height), p = d.data, a = (K.draai || 0) * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+    const S = K.verzadig == null ? 1 : K.verzadig, Li = K.licht == null ? 1 : K.licht;
+    const M = [0.213 + co * 0.787 - si * 0.213, 0.715 - co * 0.715 - si * 0.715, 0.072 - co * 0.072 + si * 0.928,
+               0.213 - co * 0.213 + si * 0.143, 0.715 + co * 0.285 + si * 0.140, 0.072 - co * 0.072 - si * 0.283,
+               0.213 - co * 0.213 - si * 0.787, 0.715 - co * 0.715 + si * 0.715, 0.072 + co * 0.928 + si * 0.072];
+    for (let i = 0; i < p.length; i += 4){
+      if (!p[i + 3]) continue;
+      const r = p[i], gr = p[i + 1], b = p[i + 2], w = Math.min(1, (b - Math.max(r, gr)) / 24);   // hoe blauw: alleen het doek
+      if (w <= 0) continue;
+      let nr = M[0] * r + M[1] * gr + M[2] * b, ng = M[3] * r + M[4] * gr + M[5] * b, nb = M[6] * r + M[7] * gr + M[8] * b;
+      const y = 0.2126 * nr + 0.7152 * ng + 0.0722 * nb;
+      nr = (y + (nr - y) * S) * Li; ng = (y + (ng - y) * S) * Li; nb = (y + (nb - y) * S) * Li;
+      p[i] = r + (nr - r) * w; p[i + 1] = gr + (ng - gr) * w; p[i + 2] = b + (nb - b) * w;
+    }
+    g.putImageData(d, 0, 0);
+  } catch (e){ return im; }                          // een plaat die niet te lezen is (file://): gewoon in zijn eigen kleur
+  return m[key] = c;
 }
 // de plaat van de poort bij zijn levens: heel, dan drie standen schade, en kapot
 // De platen van The Raid zijn groot (259 px per Amir) en staan veel kleiner in beeld. Elk beeld opnieuw verkleinen kostte
@@ -10837,7 +10867,7 @@ function raidKooienVol(){
 // open (raidKooiOpen) en de vijand komt pas als hij buiten is (dkLos): dan geeft dit {kooi}
 function raidSpawnPlek(sp, lev){
   const sc = nowScale(), dier = MPC_DIER.has(sp.k), pl = [], ky = RAID_KY();
-  if (!dier) raidStukken('tent').forEach((q, i) => pl.push({ id: 't' + i, x: raidWx(q, RAID.stuk.tent, 576, sc), base: null, na: () => raidTentOpen(i) }));
+  if (!dier) raidStukken('tent').forEach((q, i) => q.spawn !== false && pl.push({ id: 't' + i, x: raidWx(q, RAID.stuk.tent, 576, sc), base: null, na: () => raidTentOpen(i) }));
   const r = raidStukken('rots')[0];
   if (r){
     const S = RAID.stuk.rots, O = RAID.openingen;
@@ -71718,7 +71748,8 @@ function readLevel(txt){
                                                        richels: Array.isArray(q.richels) ? q.richels.map(r => ({ dx: Number(r.dx) || 0, h: Number(r.h) || 200, breed: Number(r.breed) || 600 })) : [] })) : undefined,   // rotsen met richels (KOPJE)
            loopPutten: Array.isArray(o.loopPutten) ? o.loopPutten.map(q => ({ x: Number(q.x), s: Number(q.s) || 1, f: !!q.f, soort: q.soort === 'stad' ? 'stad' : undefined })) : undefined,   // de loopput (LOOPPUT)
            tempels: Array.isArray(o.tempels) ? o.tempels.map(q => ({ x: Number(q.x), f: !!q.f })) : undefined,   // de tempel (TEMPEL)
-           raid: Array.isArray(o.raid) ? o.raid.filter(q => q && RAID.stuk[q.k]).map(q => ({ k: q.k, x: Number(q.x), f: !!q.f, kei: q.kei === false ? false : undefined, open: !!q.open })) : undefined,   // de stukken van The Raid (RAID)
+           raid: Array.isArray(o.raid) ? o.raid.filter(q => q && RAID.stuk[q.k]).map(q => ({ k: q.k, x: Number(q.x), f: !!q.f, kei: q.kei === false ? false : undefined, open: !!q.open,
+                                                                       schaal: q.schaal != null ? Number(q.schaal) : undefined, kleur: q.kleur || undefined, spawn: q.spawn === false ? false : undefined })) : undefined,   // de stukken van The Raid (RAID); schaal, kleur en spawn: false voor een tent als decor
            zwammen: Array.isArray(o.zwammen) ? o.zwammen.map(q => ({ x: Number(q.x), k: q.k === 'gloei' ? 'gloei' : 'paddo', v: q.v ? 1 : 0, s: Number(q.s) || 1, f: !!q.f })) : undefined,   // losse paddenstoeltjes (HOLSTAM.zwam)
            holstammen: Array.isArray(o.holstammen) ? o.holstammen.map(q => ({ x: Number(q.x), s: Number(q.s) || 1, n: q.n != null ? Number(q.n) : undefined, vlieg: q.vlieg === true, anker: q.anker === 'r' ? 'r' : undefined, boma: q.boma === true || undefined,
                                                                        hol: q.hol ? { dx: Number(q.hol.dx) || 0, inhoud: ['goud', 'ruimte', 'uitzicht', 'ingang'].includes(q.hol.inhoud) ? q.hol.inhoud : 'kalebas', vondst: q.hol.vondst === 'kist' ? 'kist' : 'kalebas', goud: q.hol.goud != null ? Number(q.hol.goud) : undefined, f: !!q.hol.f, kruis: q.hol.kruis === true, h: q.hol.h != null ? Number(q.hol.h) : undefined } : undefined })) : undefined,   // de holle stam (HOLSTAM)
@@ -84847,12 +84878,14 @@ const MP_RAID_LEVEL = (() => {
     view: 0.8, hpBalk: true, zicht: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
     vredig: true, combo: true, multikill: false, rapport: false, geenEinde: true,
     stof: true, rugMax: 1, dakRand: true,
-    raid: [ {k: 'tent', x: -850}, {k: 'tent', x: -1850}, {k: 'rots', x: -3900}, {k: 'wal', x: -6300} ],
+    // de rechtertent is decor (op verzoek, 3-12-2026): kleiner, groenblauw, half achter de rand, en geen spawnplek meer
+    raid: [ {k: 'tent', x: -850, schaal: 0.8, kleur: {draai: -35, verzadig: 0.85, licht: 0.95}, spawn: false},
+            {k: 'tent', x: -1850}, {k: 'rots', x: -3900}, {k: 'wal', x: -6300} ],
+    rechtsWall: -650,                                // de rechtergrens: het level houdt op in de rechtertent
     tempels: [ {x: -10350} ],
     // de kooien gaan open als er een vijand van die soort uit moet (open: 'mpc'), met het deurtje naar de vlakte
     dierkooien: [ {x: -1300, maat: 'hoog', doek: 'over', dier: 'bandiet', open: 'mpc', deur: 'l'},
-                  {x: -2450, maat: 'laag', doek: 'half', dier: 'hyena', f: 1, open: 'mpc', deur: 'l'},
-                  {x: -250, maat: 'slang', doek: 'half', dier: 'slang', open: 'mpc', deur: 'l'} ],
+                  {x: -2450, maat: 'laag', doek: 'half', dier: 'hyena', f: 1, open: 'mpc', deur: 'l'} ],
     kistjes: [ {x: -1420} ],
     tonnen: [],
     wapenrekken: [ {x: -7640, n: 4} ],               // in het dorp, achter de muur
@@ -84860,7 +84893,7 @@ const MP_RAID_LEVEL = (() => {
     fakkels: [ {x: -6760, y: 0.9, s: 1},
                {x: -7980, y: 0.75, s: 1}, {x: -8590, y: 0.7, s: 1}, {x: -9130, y: 0.8, s: 1} ],
     spawns: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], hppotions: [], rocks: [],
-    props: [ {x: -380, k: 'gras_a'}, {x: -1080, k: 'struik_c', f: 1}, {x: -2250, k: 'gras_b'}, {x: -2600, k: 'dood_stomp'},
+    props: [ {x: -1080, k: 'struik_c', f: 1}, {x: -2250, k: 'gras_b'}, {x: -2600, k: 'dood_stomp'},
              {x: -2750, k: 'acacia'}, {x: -2900, k: 'gras_b'}, {x: -2980, k: 'gras_c', f: 1}, {x: -3060, k: 'struik_a'},
              {x: -3150, k: 'gras_a'}, {x: -3230, k: 'gras_b', f: 1},
              {x: -5150, k: 'gras_c'}, {x: -5260, k: 'acacia_scheef'}, {x: -5420, k: 'struik_b'}, {x: -5520, k: 'gras_a', f: 1},
@@ -84870,9 +84903,8 @@ const MP_RAID_LEVEL = (() => {
              {x: -8700, k: 'hut_rond'}, {x: -9000, k: 'gras_a', f: 1},
              {x: -9330, k: 'hut_koepel_hoog'},
              {x: -11300, k: 'baobab_groot'}, {x: -11530, k: 'gras_b'},
-             {x: -11850, k: 'hut_koepel_groot', f: 1},
-             {x: -12200, k: 'struik_b'}, {x: -12450, k: 'dood_breed'} ],
-    cliffs: [ {x: -12900, s: 1.4} ],
+             {x: -11850, k: 'hut_koepel_groot', f: 1} ],
+    cliffs: [ {x: -12150, s: 1.4} ],                 // tegen de laatste hut (het stuk erachter is eruit, 3-12-2026)
     ends: [], tips: []
   };
   // dezelfde winkelkamer als de andere maps, ver van de map (en de achterkamer van het geheim, zoals bij Ishmul)

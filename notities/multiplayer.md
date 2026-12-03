@@ -777,14 +777,19 @@ krijgen; elke Start loot opnieuw, een herstart met Shift+O speelt dezelfde map. 
 
 De derde map van Co-op Survival, op de savanne bij avond, met de opbouw van Test 105 (de bouwstukken staan in `RAID`, zie
 `design/savanne/wal/README.md`, `spawnrots/README.md` en `tent/README.md`). Van rechts naar links: het bandietenkamp (twee
-tenten, drie kooien met een bandiet, een hyena en een slang, het kistje), de vlakte waar het team begint (`starts` -2800,
+tenten, twee kooien met een bandiet en een hyena, het kistje), de vlakte waar het team begint (`starts` -2800,
 -2950, -3100), de spawnrots met de kei voor de linkeropening, de dorpsmuur met de poort en de kar ervoor, het dorp met de
-put en drie hutten, de tempel, en een huis aan het einde. Ook in Survival (Co-op solo) en in Random map.
+put en drie hutten, de tempel, en een huis aan het einde tegen de rotswand. Ook in Survival (Co-op solo) en in Random map.
+
+Ingekort op verzoek (3-12-2026): rechts houdt het level op in de rechtertent (`rechtsWall: -650`); die tent is decor
+(`spawn: false`, `schaal: 0.8`, en `kleur`: het blauwe doek iets groenblauwer, `raidKleur`), de slangenkooi en het gras
+daarachter zijn weg. Links staat de rotswand nu tegen het laatste huis (`cliffs` -12150), zonder de dode boom en de struik.
+Een slang komt dus alleen nog uit de rots.
 
 **Waar de vijanden vandaan komen** (`MPC_KAARTEN.raid.spawn`, `raidSpawnPlek`, vanuit `mpcSpawn`; de deuren van Ishmul
 zijn er niet, `deuren: []`). Een ronde is nog steeds de vaste pot uit `mpcRonde`; de plek zegt alleen waar iemand binnenkomt.
 
-- **Mensen** uit een van de twee tenten (de flap slaat open, `raidTentOpen`, een overvloeier van `tent_dicht` naar
+- **Mensen** uit de linkertent (de rechtertent is decor) (de flap slaat open, `raidTentOpen`, een overvloeier van `tent_dicht` naar
   `tent_open`, en valt na `RAID.tent.open` weer dicht), uit de rechteropening van de rots (op de grond) of boven uit de
   opening op het plateau (de soorten van `STAD_DEUR.bovenSoorten`, hooguit `MPC.boven` tegelijk boven). Een kruisboog kiest
   uit de knikkerzak zoals de rest, dus net zo goed beneden; op het plateau staan nooit meer dan `RAID.bovenMens` (2)
