@@ -866,6 +866,10 @@ poort en slaat twee keer op de deur, en kijkt of de gasten meegaan (ook terug na
 **Gate hit**, **Gate broken**, **Gate whole**, **Boulder roll** (nog een klik legt hem terug), **Tent flap**, **Chief house**,
 **Door hit**, **Door broken** en **Door whole**.
 
+**De uitleg en de top 3** (`RAIDKAART`, 03-12-2026): in de lobby een kaart met wat je moet doen en de top 3 per aantal
+spelers, in het spel de regel "Defend the chief's house" en de kaart voor wie hem niet zag, en op het eindscherm de top 3. Zie
+"The Raid" in `notities/highscores.md`.
+
 **Later** (niet gebouwd, op verzoek): de bouwer en zijn tenten, de chaser die de muur op springt, de slang uit een kruik.
 
 ## De Co-op episode (gebouwd, 18-11-2026)
