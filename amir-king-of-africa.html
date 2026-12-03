@@ -39,10 +39,18 @@
   /* laag met de aanraakknoppen: ligt boven het spel, maar onder alle menu's */
   #tc{position:absolute;inset:0;z-index:4;display:none;pointer-events:none}
   #tc.on{display:block;pointer-events:auto}
+  /* de menuknop linksboven: een rond houten schijfje met drie gouden streepjes (het hout van de winkelknop).
+     Op een laptop zakt hij weg tot je de muis beweegt (.stil, zie menuKnopStap); aanraken houdt hem vol */
   #pausebtn{display:none;position:absolute;z-index:5;
-    left:calc(14px + env(safe-area-inset-left,0px));top:14px;padding:6px 16px;
-    background:rgba(20,14,26,.5);border-color:rgba(242,232,213,.45)}
-  #pausebtn.on{display:block}
+    left:calc(14px + env(safe-area-inset-left,0px));top:18px;width:48px;height:48px;padding:0;border:0;border-radius:50%;
+    background:url(design/winkel_ui/knop.png) center/180% 180% no-repeat;
+    box-shadow:inset 0 0 0 3px #1c1008,inset 0 0 0 5px rgba(231,173,82,.55),0 4px 6px rgba(0,0,0,.55);
+    align-items:center;justify-content:center;flex-direction:column;gap:5px;cursor:pointer;
+    transition:opacity .5s,filter .15s}
+  #pausebtn.on{display:flex}
+  #pausebtn i{display:block;width:20px;height:3px;border-radius:2px;background:var(--gold);box-shadow:0 2px 0 #1c1008}
+  #pausebtn:hover{filter:brightness(1.18)}
+  #pausebtn.stil{opacity:.3}
   /* welke update er live staat: heel klein en zacht linksboven, ook in het menu */
   #versie{position:absolute;z-index:10;left:calc(6px + env(safe-area-inset-left,0px));top:3px;
     font-size:10px;line-height:1;letter-spacing:.02em;color:var(--bone);opacity:.35;pointer-events:none;white-space:nowrap}
@@ -447,7 +455,7 @@
   #pvphud{position:fixed;left:0;right:0;top:96px;display:none;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:40;font-family:inherit;color:#fff;text-shadow:0 2px 4px #000}
   #pvphud.on{display:flex}
   /* Co-op: linksboven een portretje per teamgenoot, met zijn levens, of hij nog leeft, en de veren of Silver Pride (mpTkStap) */
-  #mptk{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-shadow:none}
+  #mptk{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:78px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-shadow:none}
   #mptk:empty{display:none}
   .mptk{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:30px;background:rgba(14,8,3,.62);border:1px solid rgba(246,234,208,.14)}
   .mptk .pt{position:relative;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#3a2716;box-shadow:0 0 0 2px var(--kl,#c9a06a)}
@@ -566,13 +574,13 @@
   /* de extra regel kost hoogte; iets krappere tussenruimtes houden het menu
      op een liggende telefoon in beeld zonder te scrollen */
   body.touch #menuMain{gap:12px}
-  #sandbox{position:absolute;left:18px;top:18px;z-index:7;display:none;flex-direction:column;gap:10px;
+  #sandbox{position:absolute;left:18px;top:76px;z-index:7;display:none;flex-direction:column;gap:10px;
     background:rgba(20,14,26,.88);padding:14px 16px;border-radius:3px;max-width:430px;font-size:13px}
   #sandbox.on{display:flex}
   #sandbox .hint{color:rgba(242,232,213,.55)}
   #sandbox button.on{background:var(--bone);color:#241a2b;border-color:var(--bone)}
   /* de sandbox in tabbladen: een categorie tegelijk, zodat het paneel in beeld past */
-  #sandbox{max-height:calc(100% - 36px);overflow-y:auto}
+  #sandbox{max-height:calc(100% - 94px);overflow-y:auto}
   #sandbox .sbcat{display:none;flex-direction:column;gap:10px}
   #sandbox .sbcat.open{display:flex}
   #sbtabs button{border-radius:3px 3px 0 0}
@@ -593,8 +601,8 @@
   #sandbox.dicht > :not(:first-child), #sandbox.dicht .hint{display:none}
   #sbklap{margin-left:auto;padding:3px 10px}
   /* op een telefoon onder de pauzeknop, en nooit breder dan een deel van het scherm */
-  body.touch #sandbox{top:calc(14px + 44px);left:calc(14px + env(safe-area-inset-left,0px));
-    max-width:min(430px,46vw);max-height:calc(100% - 72px);font-size:12px;padding:10px 12px}
+  body.touch #sandbox{top:76px;left:calc(14px + env(safe-area-inset-left,0px));
+    max-width:min(430px,46vw);max-height:calc(100% - 94px);font-size:12px;padding:10px 12px}
   body.touch #sandbox.dicht{padding:6px 8px}
   body.touch #sandbox > .row:first-child .hint{display:none}
   /* de arena-modus: het oude paneel is weg, #sandbox wordt de wizard over de arena heen (zie sbWizOpen) */
@@ -1664,7 +1672,7 @@
 <div id="stage">
   <canvas id="c"></canvas>
   <canvas id="tc"></canvas>
-  <button id="pausebtn" type="button" aria-label="Pauze">II</button>
+  <button id="pausebtn" type="button" aria-label="Menu" title="Menu (Esc)"><i></i><i></i><i></i></button>
   <div id="versie"></div>
   <div id="nieuweversie" title="A newer version is live. Reloading only downloads what changed.">New version available, click to update</div>
   <div id="start">
@@ -1751,6 +1759,11 @@
           <button type="button" data-drukte="uit">Off</button>
         </span>
         <span class="read">many enemies: no light and a simple shadow on them</span>
+      </div>
+      <div class="row" id="fsmode">
+        <label>Fullscreen</label>
+        <span class="seg"><button type="button" id="fsknop" class="fsknop">Fullscreen: off</button></span>
+        <span class="read">F10 switches too; Esc still pauses</span>
       </div>
       <div class="row" id="vmode">
         <span class="field"><label for="vtot">Volume</label><input id="vtot" type="range" min="0" max="100" step="5" value="100"><span class="read" id="vtotv">100</span></span>
@@ -3344,6 +3357,7 @@
   <div id="pause">
     <strong>Pauze</strong>
     <button id="pzresume">Verder</button>
+    <button id="pzfs" class="fsknop">Fullscreen: off</button>
     <button id="pztalents">Talents</button>
     <button id="pzkeuze">Talents kiezen</button>
     <button id="pzduo">Arena instellen</button>
@@ -89547,8 +89561,9 @@ function drawTouch(){
   if (TOUCH.mode === 'auto' && TOUCH.sawTouch && !running && laptopTouch()){ TOUCH.sawTouch = false; touchReleaseAll(); syncTouch(); }   // een laptop: in het menu de laptopindeling
   const on = touchOn();
   if (document.body.classList.contains('touch') !== on) document.body.classList.toggle('touch', on);
-  const wantPause = on && running && !turnEl.classList.contains('on');
+  const wantPause = running && !turnEl.classList.contains('on');   // de menuknop: met aanraken en op een laptop
   if (pauseBtn.classList.contains('on') !== wantPause) pauseBtn.classList.toggle('on', wantPause);
+  if (wantPause) menuKnopStap();
 
   const play = touchPlaying();
   if (tcv.classList.contains('on') !== play) tcv.classList.toggle('on', play);
@@ -89667,7 +89682,70 @@ showBeeld();
 for (const b of document.querySelectorAll('[data-drukte]')) b.onclick = () => { drukteZet(b.dataset.drukte); if (sandbox) cv.focus(); };
 drukteKnoppen();
 
-pauseBtn.onclick = () => { if (won) return; if (winkelUIAan){ winkelUIDicht(); return; } if (paused) resumeGame(); else pauseGame(); };
+pauseBtn.onclick = () => {
+  if (won) return;
+  if (winkelUIAan){ winkelUIDicht(); return; }
+  if (sbArena && running && !pauseEl.classList.contains('on')){ if (sbWiz.open) sbWizSluit(); else sbWizOpen(1); return; }   // net als Escape: de wizard van de arena-modus
+  if (paused) resumeGame(); else pauseGame();
+};
+
+// ---- fullscreen en de menuknop ----
+// Fullscreen zet de hele pagina op het scherm (ook de menu's, de winkel en de inventory, die zijn HTML). Een browser
+// staat dat alleen toe na een klik of toets van de speler, dus het gaat via de knop in Settings, in het pauzemenu of
+// F10. Escape blijft de pauzetoets: met de Keyboard Lock (Chrome, Edge) krijgt het spel Escape en verlaat je fullscreen
+// door Escape vast te houden. Zonder die lock (Firefox, Safari) haalt de browser je met Escape uit fullscreen; valt
+// fullscreen zo weg tijdens het spelen, dan gaat het spel in de pauze. De menuknop linksboven is dan het vaste vangnet.
+const FS = { toets: 'F10', stil: 2.5 };            // stil: na zoveel seconden zonder muis zakt de menuknop weg
+let fsZelf = false;                                // wij verlaten fullscreen zelf: dan niet pauzeren
+const fsAan = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const fsKan = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+function fsWissel(){
+  if (fsAan()){
+    fsZelf = true;
+    const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    if (p && p.catch) p.catch(() => { fsZelf = false; });
+    return;
+  }
+  const d = document.documentElement;
+  const p = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen();
+  if (p && p.then) p.then(() => {
+    if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {});
+  }).catch(() => flashHint('Fullscreen is not allowed here', 2200));
+}
+function fsKnoppen(){
+  for (const b of document.querySelectorAll('.fsknop')){
+    b.textContent = 'Fullscreen: ' + (fsAan() ? 'on' : 'off');
+    b.classList.toggle('on', fsAan());
+    b.style.display = fsKan() ? '' : 'none';
+  }
+  const rij = document.getElementById('fsmode');
+  if (rij) rij.style.display = fsKan() ? '' : 'none';
+}
+function fsWijzig(){
+  if (!fsAan()){
+    if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();
+    if (!fsZelf && running && !paused && !won) pauseGame();   // door de browser eruit gehaald: niet doorspelen zonder het te zien
+  }
+  fsZelf = false;
+  fsKnoppen();
+  resize();
+}
+document.addEventListener('fullscreenchange', fsWijzig);
+document.addEventListener('webkitfullscreenchange', fsWijzig);
+for (const b of document.querySelectorAll('.fsknop')) b.onclick = () => { fsWissel(); cv.focus(); };
+addEventListener('keydown', e => {
+  if (e.key !== FS.toets || e.repeat || !fsKan()) return;
+  e.preventDefault();
+  fsWissel();
+});
+fsKnoppen();
+// de menuknop zakt op een laptop weg tot de muis beweegt; aanraken houdt hem vol in beeld
+let menuKnopMuis = -1e9;
+addEventListener('mousemove', () => { menuKnopMuis = performance.now(); });
+function menuKnopStap(){
+  const stil = !touchOn() && performance.now() - menuKnopMuis > FS.stil * 1000 && !pauseBtn.matches(':hover');
+  if (pauseBtn.classList.contains('stil') !== stil) pauseBtn.classList.toggle('stil', stil);
+}
 document.getElementById('dvagain').onclick = () => { opnieuw(); };
 
 // ---- ravijn opent: proefaansluiting ----
