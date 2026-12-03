@@ -31,7 +31,7 @@ Keuze van de sheet (zo getest in de proefscripts):
 |---|---|---|
 | Hoge acacia | `acacia_hoog.png` (scherpe versie, 03-12-2026, bron in `bron/plaat_grok_613d3d39-a8a6-4fb1-af9a-bdafdf719ddb.webp`, https://grok.com/imagine/post/613d3d39-a8a6-4fb1-af9a-bdafdf719ddb) | 3.4 |
 | Scheve acacia | `acacia_scheef.png` (scherpe versie, 03-12-2026, bron in `bron/plaat_grok_8d83fc6c-61fc-4350-b8cb-4520ef1fc089.webp`, https://grok.com/imagine/post/8d83fc6c-61fc-4350-b8cb-4520ef1fc089) | 2.8 |
-| Jonge acacia | `acacia_jong.png` (scherpe versie, 03-12-2026, bron in `bron/acacia_jong_grok.webp`) | 2.0 |
+| Jonge acacia | `acacia_jong.png` (scherpe versie, 03-12-2026, bron in `bron/plaat_grok_98704235-195f-409e-b3f9-58a746d93648.webp`, https://grok.com/imagine/post/98704235-195f-409e-b3f9-58a746d93648) | 2.0 |
 | Grote baobab | `baobab_groot.png` | 2.6 |
 | Kale baobab | `baobab_kaal.png` | 2.3 |
 | Hoge dode boom | `dood_hoog.png` | 3.0 |
