@@ -31509,11 +31509,58 @@ function mkSpelTaken(ids){
   if (!mkWarmKlaar()) return [];
   return mkWarmRij(mkKleurOutfits(ids), KLEIN, [...SKIN.lijst.mkuki]);
 }
-// de outfits van Mkuki die in Multiplayer meespelen (pvp.broek, ook die van een teamgenoot)
-function mkWarmTaken(){
-  if (!pvp || !pvp.broek) return [];
+// De outfits die in dit potje meespelen (broekkleuren, ook die zonder kleur): in Multiplayer die van iedereen (pvp.broek,
+// ook een teamgenoot), anders wat broekNu geeft (Outfit 1 van Mkuki, of de keuze in een level met broekKeuze).
+function outfitsNu(){
+  const uit = [];
+  if (pvp && pvp.broek){ for (const p of pvp.spelers || []){ const kl = broekKleurVan(pvp.broek[p]); if (kl && !uit.includes(kl)) uit.push(kl); } }
+  else if (!sandbox){ const kl = broekNu(); if (kl) uit.push(kl); }
+  return uit;
+}
+// de val van Mkuki (NEER) kleurt zijn eigen frames om (neerMk, geen skin ervoor): dezelfde taak als mkWarmTaak, op het plaatje
+function mkNeerTaak(im, kl){
+  return () => {
+    if (!im.complete) return false;
+    if (!im.naturalWidth) return;
+    if (mkLap(im, kl) || mkZonen(im) !== undefined) return;
+    const zi = mkSkinLaad(SKIN_SRC.get.call(im).replace(/\.png$/, '_zones.png'));
+    return zi.complete && !zi.naturalWidth ? undefined : false;
+  };
+}
+// De outfits van Mkuki die meespelen, alvast gekleurd: elk frame van de skin en de val. Met `rij` (warmBouw, achter het
+// laadscherm) ook: de skin moet binnen zijn voor het level begint, anders geeft mkSkinVan null en staat Amir even in het
+// oude tenue (in Single Player begon het laden pas bij het eerste beeld in het spel, ook voor Outfit 1). Is de lijst van
+// de skin er nog niet, dan wacht een taak erop en zet daarna de rest achteraan in `rij` (zoals de lichtkaart).
+function mkWarmTaken(rij){
+  if (SKIN.aan) return [];                               // een level met een eigen skin: geen Mkuki
+  const kls = outfitsNu().filter(kl => kl.skin);
+  if (!kls.length) return [];
   mkSkinVoorladen();
-  return mkSpelTaken((pvp.spelers || []).map(p => pvp.broek[p]));
+  const ids = kls.map(kl => kl.id), kleur = mkKleurOutfits(ids);
+  const taken = () => {
+    const uit = mkSpelTaken(ids);
+    // de val (alleen een outfit met kleur: Outfit 1 is het frame zelf)
+    if (rij && kleur.length) neerLaad('mk');
+    if (kleur.length) for (const im of neerBank.mk || []) for (const kl of kleur) uit.push(mkNeerTaak(im, kl));
+    if (rij){
+      // elk frame van de skin met zijn losse delen binnen (MK_LOS), zoals mkSkinVoorladen ze vraagt
+      const F = MK_LOS.data.frames, b = KLEIN + SKIN.soorten.mkuki, paden = [];
+      for (const r of SKIN.lijst.mkuki){
+        paden.push(b + r);
+        const d = F[r]; if (!d) continue;
+        const s = b + r.replace(/\.png$/, '');
+        paden.push(s + '_lijf.png'); if (d.b) paden.push(s + '_boven.png'); if (d.m) paden.push(s + '_sm.png');
+      }
+      for (const p of paden) uit.push(() => { const im = mkSkinLaad(p); if (!im.complete) return false; });
+    }
+    return uit;
+  };
+  if (mkWarmKlaar()) return taken();
+  if (!rij) return [];                                   // de lobby: die bouwt zijn rij opnieuw als de skin er is (sleutel)
+  return [() => {
+    if (!mkWarmKlaar()) return false;
+    const t = taken(); rij.push(...t); warmTotaal += t.length;
+  }];
 }
 // in het menu: eerst het voorbeeld in de lobby, dan de outfit van de vorige keer. Elk beeld hooguit MK_WARM_MENU ms, zodat
 // het menu blijft lopen (requestIdleCallback kwam in het menu nooit aan de beurt: de menulus houdt de browser bezig).
@@ -31680,28 +31727,36 @@ function vachtBakBeeld(rel){
 // van de teamgenoot. Eerst de stokken, dan de rest van zijn frames; wat alleen met de speer bestaat slaan we over.
 // (gebukt en kruipend heeft de stokspeler eigen sets, stokken/bukken en stokken/sluipen: de speerloze van beweging/ niet)
 const VACHT_WARM_NIET = /speer|idle_sp|rol\/(met|worp|monnik)|sneakaanval|speerstrike|combo|stofsweep|beweging\/(sluipen|bukken)/;
-function vachtWarmTaken(){
-  const kls = [];
-  if (pvp && pvp.broek) for (const p of pvp.spelers || []){
-    const kl = broekKleurVan(pvp.broek[p]);
-    if (kl && kl.vacht && !kls.includes(kl)) kls.push(kl);
-  }
-  if (!kls.length) return [];
+function vachtWarmTaken(rij){
+  const alle = outfitsNu(), kls = alle.filter(kl => kl.vacht);
+  // een broekkleur zonder vacht en zonder skin (BROEK.kleuren, Test 73): geen gebakken maskers, het lapje staat per plaatje
+  // (broekLap rekent het zelf, tientallen ms per frame), dus elk plaatje van Amir dat er is een keer
+  // Alleen buiten Multiplayer: daar draagt niemand zo'n broek (MP_OUTFIT, MP_VACHT).
+  const kale = pvp ? [] : alle.filter(kl => !kl.vacht && !kl.skin && kl.id);
+  const rest = [];
+  for (const kl of kale) for (const im of [...SKIN.imgs]) rest.push(() => {
+    if (!im.complete) return false;
+    if (im.naturalWidth) broekLap(im, kl);
+  });
+  if (!kls.length) return rest;
   vachtBakLijst();
   stokLaad();                                        // ook als ik zelf de speer heb: de frames van de stokspeler
+  if (rij) try { stokSkinNu(); } catch (e){}         // achter het laadscherm: de stok die ik heb (Kovu, gekocht), alvast laden
   const beelden = new Map();                         // framenaam -> een plaatje (de kleine en de grote set geven hetzelfde lapje)
   for (const set in stokBank) for (const im of stokBank[set]) if (im && im._skinRel) beelden.set(im._skinRel, im);
+  // de andere stokken die er zijn (gekocht, Kovu, Ardhi: stokSkinBank): elk een eigen framenaam, dus een eigen lapje
+  for (const naam in stokSkinBank) for (const set in stokSkinBank[naam]) for (const im of stokSkinBank[naam][set] || []) if (im && im._skinRel) beelden.set(im._skinRel, im);
   for (const im of SKIN.imgs) if (im._skinRel && !beelden.has(im._skinRel) && !VACHT_WARM_NIET.test(im._skinRel)) beelden.set(im._skinRel, im);
   vachtBakVoor([...beelden.keys()]);               // de maskers meteen laden, zodat de laadpoort erop wacht (laadOpen)
-  const rij = [];
-  for (const kl of kls) for (const [rel, im] of beelden) rij.push(() => {
+  const uit = [];
+  for (const kl of kls) for (const [rel, im] of beelden) uit.push(() => {
     if (!VACHT_BAK.klaar || !im.complete) return false;
     if (!im.naturalWidth || (VACHT_BAK.lijst.size && !VACHT_BAK.lijst.has(rel))) return;   // ontbreekt, of geen broek of vacht
     broekLap(im, kl);
     const C = broekLapCache.get(kl.id);
     if (!(C && C.n.has(rel))) return false;          // het masker komt nog binnen
   });
-  return rij;
+  return uit.concat(rest);
 }
 // Al in de lobby: zolang iemand daar staat te kiezen kleuren we in elk beeld een paar ms van de outfits die nu gedragen
 // worden (vachtWarmTaken, en voor Mkuki mkWarmTaken), zodat er achter het laadscherm weinig over is. Eerst het voorbeeld in
@@ -50222,10 +50277,12 @@ function warmBouw(){
       return kapot(muurImg) ? undefined : false;
     });
   }
-  // Multiplayer: de outfits van de stoktribe die meespelen alvast kleuren, elk frame een keer (vachtWarmTaken)
-  rij.push(...vachtWarmTaken());
-  // en de outfits van Mkuki die meespelen (mkWarmTaken), zodat geen beweging eerst in Outfit 1 te zien is
-  rij.push(...mkWarmTaken());
+  // De outfits die meespelen alvast kleuren, elk frame een keer, zodat geen beweging pas na de eerste keer op kleur is: in
+  // Multiplayer die van iedereen, anders de eigen (Test 92 en 73, en Mkuki zelf in Single Player, outfitsNu). Eerst de
+  // stoktribe (vachtWarmTaken), dan Mkuki met zijn val (mkWarmTaken); die laatste houdt het laadscherm ook dicht tot de
+  // frames van de skin binnen zijn.
+  rij.push(...vachtWarmTaken(rij));
+  rij.push(...mkWarmTaken(rij));
   return rij;
 }
 function restart(){
