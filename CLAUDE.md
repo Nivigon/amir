@@ -182,6 +182,13 @@ er niets voor, stel er niets voor voor, test er niet op en zet het niet als open
 wijziging iets op de telefoon, dan is dat geen reden om het te laten. Pas als de opdrachtgever er zelf weer over begint,
 komt de telefoon terug.
 
+**18. Belangrijke Grok-beelden staan in de repo, en de opdrachtgever downloadt ze.** Is een Grok-afbeelding goedgekeurd
+of de bron van een asset of personage, dan downloadt de opdrachtgever het origineel in volle kwaliteit (en soms de
+clip, als mp4) en komt het in de `bron/`-map naast dat asset of personage, met de Grok-ID in de bestandsnaam
+(`plaat_grok_<id>.png`, `clip_grok_<id>.mp4`). Zo hoeft niemand later in Grok te zoeken en heeft hij ze zelf ook.
+Vraag hem erom zodra een ontwerp goedgekeurd is, en noem de Grok-ID's; een uitsnede die je zelf uit de browser haalde
+mag er tot dan staan, maar het origineel gaat voor.
+
 ## Waar wat staat
 
 De HTML is opgedeeld met commentaarkoppen (`// ---- ... ----`). Zoek daarop, niet op
