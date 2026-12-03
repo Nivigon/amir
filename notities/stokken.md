@@ -511,7 +511,18 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   terug te lezen. Hooguit vier plaatjes per vijand per beeld.
   Zuinig (02-12-2026, de opdrachtgever had lag als Kovu ontwaakte): een doek bakt hooguit 20 keer per seconde opnieuw (eerder bij
   een nieuw plaatje), per beeld hooguit 3 bakbeurten over alle vijanden samen (`KOVU_AURA_BAK`), de voorraden gooien bij vol alleen
-  het oudste weg, en `voor` staat op 0 (geen tweede laag vuur over het lijf). Gemeten in Test 104 met zes bandieten. De
+  het oudste weg, en `voor` staat op 0 (geen tweede laag vuur over het lijf). Gemeten in Test 104 met zes bandieten.
+  Nog zuiniger (03-12-2026, lag in The Raid met 8 tot 10 vijanden bij het ontwaken; alle getallen in `KOVU_SNEL`): de lag
+  was een opstartpiek, want bij het ontwaken moest voor elke vijand tegelijk een rand (`prooiRandBak`) en brandstof gebakken
+  worden, en het inzoomen van de camera bij een gevecht liet alles opnieuw bakken. Nu loopt het groen als een golf vanaf Amir
+  naar buiten (`golf`, `s.kovuW`); de rand wordt op een vaste maat per Amir gebakken, los van de zoom (`prooiRandMaat`,
+  `randA`), en het vuur ook (`kovuAuraMaat`); per beeld een nieuwe rand (`randMax`), behalve voor wie nog geen rand heeft of
+  al een beeld wacht (`randHard`, `s.randHonger`), de rest houdt een beeld zijn vorige (`s.randVorig`), en de rand wordt kleiner gebakken (zachte gloed, opgeschaald); met Kovu in de hand
+  bakt het spel alvast voor vijanden in de buurt, ook als hij slaapt (`kovuVoorbak`, `kovuGloedS` in de tekenlussen); de
+  brandstof gebruikt een kladdoek (`kovuKlad`), weggegooide randen geven hun doek door, en bij meer dan `drukN` gloeiende
+  vijanden ververst het vuur `drukFps` keer per seconde. Gemeten met een gemengde Raid-golf van tien (bandiet, schildbandiet,
+  kooiman, hyena), headless: de eerste seconde na het ontwaken van gemiddeld 233 ms per beeld (uitschieter 385) naar 30 tot 60
+  (uitschieter 45 tot 125), de seconden daarna van 124 naar 30 tot 60. De
   getallen in `KOVU_AURA` (`rand`, `sterkte`, `lengte`, `breed`, `zacht`, `tongen`, `snelheid`, `wiebel`, `voor`), gekozen
   door de opdrachtgever in het artifact "Kovu flame aura tuning". In de sandbox stelt **Kovu: tuning** (onder Speer en
   spullen) ze live af, met een voorbeeld op elke vijand, drie bandieten, Copy values en Reset (`kovuAuraPaneel`).

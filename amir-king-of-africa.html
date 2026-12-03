@@ -25788,7 +25788,8 @@ function kovuTel(){
 }
 function kovuStap(dt){
   for (let i = kovuFlitsen.length - 1; i >= 0; i--) if ((kovuFlitsen[i].t += dt) > KOVU.flitsDuur) kovuFlitsen.splice(i, 1);   // ook zonder Kovu: de flits van een teamgenoot
-  if (!kovuAan()){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); kovuVijandGloed(dt); return; }
+  kovuVoorbakAan = kovuAan();
+  if (!kovuVoorbakAan){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); kovuVijandGloed(dt); return; }
   kovuLaad(); stokSkinLaad(kovuSkin()); if (kovuNaast() === 'ardhi') ardhiLaad();   // de druppel van Ardhi's Grip
   if (!kovuUitlegGezien && running && !paused && !laadWacht && !dead) kovuUitleg();   // de eerste keer in je hand: het venster
   kovuN = kovuTel();
@@ -25833,15 +25834,49 @@ const KOVU_AURA_STANDAARD = { ...KOVU_AURA }, KOVU_AURA_SLEUTEL = 'amir_kovu_aur
 try { const o = JSON.parse(localStorage.getItem(KOVU_AURA_SLEUTEL) || '{}'); for (const k of KOVU_AURA_PAUZE) if (typeof o[k] === 'number') KOVU_AURA[k] = o[k]; } catch (e) {}
 function kovuAuraBewaar(){ try { const o = {}; for (const k of KOVU_AURA_PAUZE) o[k] = KOVU_AURA[k]; localStorage.setItem(KOVU_AURA_SLEUTEL, JSON.stringify(o)); } catch (e) {} }
 let kovuKlok = 0;                                 // de klok van het vuur: speltijd, dus met het tempo en de pauze mee
+// Zuinig zonder iets te verliezen (03-12-2026, lag in The Raid met 8 tot 10 vijanden als Kovu ontwaakte): bij het ontwaken
+// moest voor elke vijand tegelijk een rand en brandstof gebakken worden. Nu:
+// golf: het groen loopt als een golf vanaf Amir naar buiten, de verste vijand gaat zoveel seconden later aan, zodat de
+//   bakbeurten over een paar beelden verdeeld zijn (en de ring aan zijn voeten slaat zichtbaar over);
+// randMax: per beeld zoveel nieuwe randen, de rest houdt een beeld zijn vorige rand; wie nog geen rand heeft of al een
+//   beeld wacht mag toch, tot randHard per beeld (anders wacht de vijand die het laatst getekend wordt eindeloos);
+// randA: de rand wordt op een vaste maat per Amir gebakken (randRef: de schermmaat waarop de getallen van de rand gekozen
+//   zijn), los van de zoom van de camera, zodat het inzoomen bij een gevecht niet alles opnieuw laat bakken; het is een
+//   zachte gloed, dus kleiner bakken en opgeschaald tekenen zie je niet, en het scheelt de helft tot driekwart van het werk;
+// voorbak: met Kovu in de hand bakt het spel per beeld zoveel randen of brandstof alvast voor vijanden in de buurt
+//   (binnen voorbakVer keer het bereik), in hooguit voorbakFps beelden per seconde, ook als hij nog slaapt;
+// drukN, drukFps: gloeien er meer dan drukN vijanden, dan ververst het vuur drukFps keer per seconde in plaats van
+//   KOVU_AURA_BAK.fps (het vuur stroomt traag, dat zie je niet)
+const KOVU_SNEL = { golf: 0.3, randMax: 2, randHard: 8, randA: 100, randRef: 160, voorbak: 1, voorbakFps: 15, voorbakVer: 2.5, drukN: 6, drukFps: 12 };
+let kovuGloeiN = 0, kovuVoorbakAan = false;
 function kovuVijandGloed(dt){
   kovuKlok += dt;
-  const voorbeeld = sandbox && KOVU_AURA.voorbeeld;
+  const voorbeeld = sandbox && KOVU_AURA.voorbeeld, R = KOVU.bereik * kovuA(), px = playerX();
+  let n = 0;
   for (const L of [snakes, scorps, hyenas, bandieten, schildmannen, kooimannen, kruisbogen, fosforSlangen, zweepmannen, reinieren])
     for (const s of L){
       const doel = kovuLevend(s) && (voorbeeld || kovuTraagK(s) < 1) ? 1 : 0;
+      if (!doel) s.kovuW = null;
       if (!s.kovuG && !doel) continue;
+      if (doel && !(s.kovuG > 0)){   // de golf: hoe verder van Amir, hoe later hij oplicht
+        if (s.kovuW == null) s.kovuW = voorbeeld ? 0 : KOVU_SNEL.golf * Math.min(1, Math.abs(s.x - px) / Math.max(1, R));
+        if ((s.kovuW -= dt) > 0) continue;
+      }
       s.kovuG = doel ? Math.min(1, (s.kovuG || 0) + dt * KOVU.op) : Math.max(0, (s.kovuG || 0) - dt * KOVU.af * 3);
+      if (s.kovuG > 0.02) n++;
     }
+  kovuGloeiN = n;
+}
+// voor de tekenlussen: wie de drawImage-wrapper moet zien (prooiGloedS): wie gloeit, en met Kovu in de hand ook de rest,
+// zodat zijn randen en brandstof alvast gebakken worden (KOVU_SNEL.voorbak)
+function kovuGloedS(s){ return s && (s.kovuG || kovuVoorbakAan) ? s : null; }
+// de maten van het vuur voor een plaatje van aw x ah Amir, met A schermpixels per Amir; los van de zoom (behalve op een heel
+// klein scherm), zodat de brandstof en de doeken bij het inzoomen niet opnieuw gebakken worden
+function kovuAuraMaat(aw, ah, A){
+  const V = KOVU_AURA, q = Math.min(0.5, KOVU_AURA_CEL / Math.max(1, A)), Aq = Math.round(A * q);
+  const rz = Math.round(V.zacht * Aq), pad = Math.ceil((V.breed + V.zacht) * Aq) + 2, down = Math.ceil(V.lengte * Aq);
+  const iw = Math.max(1, Math.round(aw * Aq)), ih = Math.max(1, Math.round(ah * Aq));
+  return { Aq, rz, pad, down, iw, ih, cw: iw + pad * 2, ch: ih + pad * 2 + down };
 }
 // de ruis voor het vuur: naadloze value noise in drie octaven (gehele roosters), 0 tot 1; een keer gemaakt
 const KOVU_RN = 64;
@@ -25863,15 +25898,21 @@ const KOVU_KLEUR = (() => { const st = [[0, 6, 80, 26], [0.4, 30, 180, 66], [0.8
   return r; })();
 // de brandstof van een uitsnede op een kleine maat (w x h), een keer per plaatje, maat en zachtheid berekend en bewaard
 // (hooguit 400, dan gaat het oudste eruit): het silhouet vervaagd met een kastfilter van r cellen, 0 tot 1
-let kovuBrand = new Map();
+let kovuBrand = new Map(), kovuKlad = null;
+function kovuBrandIn(img, sx, sy, sw, sh, w, h, r, extra){
+  const id = prooiRandId.get(img);
+  return id != null && kovuBrand.has(id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + w + '|' + h + '|' + r + '|' + extra);
+}
 function kovuBrandstof(img, sx, sy, sw, sh, w, h, r, extra){
   let id = prooiRandId.get(img);
   if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
   const key = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + w + '|' + h + '|' + r + '|' + extra;
   let B = kovuBrand.get(key); if (B) return B;
-  if (kovuBrand.size >= 400) kovuBrand.delete(kovuBrand.keys().next().value);   // vol: het oudste eruit, niet alles tegelijk (dan bakt elke vijand opnieuw)
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+  if (kovuBrand.size >= 800) kovuBrand.delete(kovuBrand.keys().next().value);   // vol: het oudste eruit, niet alles tegelijk (dan bakt elke vijand opnieuw)
+  if (!kovuKlad){ const c = document.createElement('canvas'); kovuKlad = { c, g: c.getContext('2d', { willReadFrequently: true }) }; }   // een kladdoek voor allemaal
+  const c = kovuKlad.c, g = kovuKlad.g;
+  if (c.width < w || c.height < h){ c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
+  g.clearRect(0, 0, w, h); g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
   const d = g.getImageData(0, 0, w, h).data, a = new Float32Array(w * h), tmp = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) a[i] = d[i * 4 + 3] / 255;
   const kast = (bron, doel, stapI, stapJ, n, m) => {   // een kastfilter langs een as: n lijnen van m cellen
@@ -25904,11 +25945,8 @@ const KOVU_AURA_CEL = 44;   // was 64; grover is ruwweg de helft van het rekenwe
 // (KOVU_AURA.snelheid), dus dat zie je niet.
 const KOVU_AURA_BAK = { fps: 20, max: 3 };
 let kovuAuraBeeld = -1, kovuAuraBakN = 0;
-function kovuAuraBak(s, img, sx, sy, sw, sh, bw, bh, A){
-  const V = KOVU_AURA, q = Math.min(0.5, KOVU_AURA_CEL / Math.max(1, A)), Aq = A * q;
-  const rz = Math.round(V.zacht * Aq), pad = Math.ceil((V.breed + V.zacht) * Aq) + 2, down = Math.ceil(V.lengte * Aq);
-  const iw = Math.max(1, Math.round(bw * q)), ih = Math.max(1, Math.round(bh * q));
-  const cw = iw + pad * 2, ch = ih + pad * 2 + down;
+function kovuAuraBak(s, img, sx, sy, sw, sh, aw, ah, A){
+  const V = KOVU_AURA, M = kovuAuraMaat(aw, ah, A), { Aq, rz, pad, down, iw, ih, cw, ch } = M;
   if (cw * ch > 60000) return null;
   if (!kovuRuisVeld) kovuRuisMaak();
   if (s.kovuAuraF !== last){ s.kovuAuraF = last; s.kovuAuraN = 0; }   // per getekend beeld de doeken van deze vijand opnieuw
@@ -25921,7 +25959,8 @@ function kovuAuraBak(s, img, sx, sy, sw, sh, bw, bh, A){
   if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
   const sleutel = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + cw + '|' + ch + '|' + rz + '|' + V.breed + '|' + V.lengte;
   if (d.res){
-    const vers = d.sleutel === sleutel && kovuKlok - d.t < 1 / KOVU_AURA_BAK.fps && kovuKlok >= d.t;
+    const fps = kovuGloeiN > KOVU_SNEL.drukN ? KOVU_SNEL.drukFps : KOVU_AURA_BAK.fps;   // druk: het vuur ververst wat trager
+    const vers = d.sleutel === sleutel && kovuKlok - d.t < 1 / fps && kovuKlok >= d.t;
     if (vers || kovuAuraBakN >= KOVU_AURA_BAK.max) return d.res;   // nog vers, of het budget van dit beeld is op: het vorige vuur
   }
   kovuAuraBakN++; d.sleutel = sleutel; d.t = kovuKlok;
@@ -25950,7 +25989,7 @@ function kovuAuraBak(s, img, sx, sy, sw, sh, bw, bh, A){
     }
   }
   d.og.putImageData(d.beeld, 0, 0);
-  return (d.res = { c: d.o, pad: pad / q, cw, ch, q });
+  return (d.res = { c: d.o, pad, cw, ch, iw, ih });
 }
 // het afstelpaneel (sandboxknop Kovu: tuning): schuifjes die KOVU_AURA meteen veranderen, de regel voor de code eronder
 const KOVU_AURA_SCHUIF = [
@@ -30488,31 +30527,69 @@ function prooiExtra(s, min){
 // onder het plaatje gaat. De rest tekent zoals altijd, via de snelle weg bovenaan.
 let prooiGloedS = null;
 const prooiDrawImage = ctx.drawImage.bind(ctx);
-const PROOI_RAND = { max: 300, stap: 6 };         // max: zoveel gebakken randen, daarna gaat het oudste eruit; stap: de maat in stappen van zoveel px
+const PROOI_RAND = { max: 400, stap: 4 };         // max: zoveel gebakken randen, daarna gaat het oudste eruit; stap: de maat in stappen van zoveel px (van de bakmaat)
 let prooiRanden = new Map(), prooiRandId = new WeakMap(), prooiRandTel = 0;
 // de rode rand (zonder het plaatje zelf) van img (uitsnede sx, sy, sw, sh) op bw x bh schermpixels, met de vlaag fl;
 // groen: de groene rand van Kovu (kovuVijandGloed) in plaats van de rode
-function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen){
+// bw x bh is de bakmaat (prooiRandMaat: een vaste maat per Amir, los van de zoom); de rand is gekozen op een scherm met
+// KOVU_SNEL.randRef px per Amir en schaalt mee naar de bakmaat. Met mag: false (het budget van dit beeld is op) bakt hij
+// niets en geeft null als hij er nog geen heeft
+let prooiRandBeeld = -1, prooiRandBakN = 0;
+function prooiRandMag(){ if (prooiRandBeeld !== last){ prooiRandBeeld = last; prooiRandBakN = 0; } return prooiRandBakN < KOVU_SNEL.randMax; }
+function prooiRandSleutel(img, sx, sy, sw, sh, bw, bh, fl, groen){
   let id = prooiRandId.get(img);
   if (id == null){ id = ++prooiRandTel; prooiRandId.set(img, id); }
-  const sleutel = id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + bw + '|' + bh + '|' + (groen ? 'g' + Math.max(1, KOVU_AURA.rand) : fl);
+  return id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + bw + '|' + bh + '|' + (groen ? 'g' + Math.max(1, KOVU_AURA.rand) : fl);
+}
+function prooiRandMaat(dw, dh){
+  const a = KOVU_SNEL.randA / (CHAR_H * nowScale()), q = PROOI_RAND.stap;
+  return [Math.max(q, Math.ceil(Math.abs(dw) * a / q) * q), Math.max(q, Math.ceil(Math.abs(dh) * a / q) * q)];
+}
+function prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen, mag){
+  const sleutel = prooiRandSleutel(img, sx, sy, sw, sh, bw, bh, fl, groen);
   let r = prooiRanden.get(sleutel);
-  if (r) return r;
-  if (prooiRanden.size >= PROOI_RAND.max) prooiRanden.delete(prooiRanden.keys().next().value);   // vol: het oudste eruit
+  if (r || mag === false) return r || null;
+  prooiRandMag(); prooiRandBakN++;                  // telt mee in het budget van dit beeld (ook het voorbakken)
+  let c = null;
+  if (prooiRanden.size >= PROOI_RAND.max){ const k = prooiRanden.keys().next().value, oud = prooiRanden.get(k); oud.weg = true; c = oud.c; prooiRanden.delete(k); }   // vol: het oudste eruit, zijn doek gaat opnieuw mee
   if (groen) fl = Math.max(1, KOVU_AURA.rand);    // Kovu: een sterkere rand is een bredere gloed
-  const pad = Math.ceil(14 * fl) + 2;
-  const c = document.createElement('canvas');
-  c.width = bw + pad * 2; c.height = bh + pad * 2;
+  const k = KOVU_SNEL.randA / KOVU_SNEL.randRef;   // de rand is gekozen in schermpixels bij randRef px per Amir
+  const pad = Math.ceil(14 * fl * k) + 2;
+  if (!c) c = document.createElement('canvas');
+  c.width = bw + pad * 2; c.height = bh + pad * 2;   // ook bij een hergebruikt doek: dat maakt hem meteen leeg
   const g = c.getContext('2d');
-  g.filter = groen ? 'drop-shadow(0 0 2px rgba(110,255,120,1)) drop-shadow(0 0 ' + (7 * fl).toFixed(1) + 'px rgba(40,220,70,0.75))'
-                   : 'drop-shadow(0 0 2px rgba(255,40,28,1)) drop-shadow(0 0 ' + (7 * fl).toFixed(1) + 'px rgba(255,50,30,0.7))';
+  const scherp = Math.max(1, 2 * k).toFixed(1), zacht = (7 * fl * k).toFixed(1);
+  g.filter = groen ? 'drop-shadow(0 0 ' + scherp + 'px rgba(110,255,120,1)) drop-shadow(0 0 ' + zacht + 'px rgba(40,220,70,0.75))'
+                   : 'drop-shadow(0 0 ' + scherp + 'px rgba(255,40,28,1)) drop-shadow(0 0 ' + zacht + 'px rgba(255,50,30,0.7))';
   g.drawImage(img, sx, sy, sw, sh, pad, pad, bw, bh);
   g.filter = 'none';
   g.globalCompositeOperation = 'destination-out';   // het plaatje zelf eruit: alleen de rand blijft, die gaat eronder
   g.drawImage(img, sx, sy, sw, sh, pad, pad, bw, bh);
-  r = { c, pad };
+  r = { c, pad, bw, bh };
   prooiRanden.set(sleutel, r);
   return r;
+}
+// alvast bakken (KOVU_SNEL.voorbak): de rand en de brandstof van dit plaatje van vijand s, als hij in de buurt is en het
+// budget van dit beeld het toelaat; tekent niets
+// hooguit voorbakFps beelden per seconde; vond een beeld niets meer te bakken, dan een halve seconde rust (dan kijkt hij
+// niet elk beeld alle plaatjes na)
+let kovuVoorbakBeeld = -1, kovuVoorbakN = 0, kovuVoorbakMag = false, kovuVoorbakVolg = 0;
+function kovuVoorbak(s, img, sx, sy, sw, sh, dw, dh){
+  if (kovuVoorbakBeeld !== last){
+    if (kovuVoorbakMag) kovuVoorbakVolg = kovuKlok + (kovuVoorbakN ? 1 / KOVU_SNEL.voorbakFps : 0.5);
+    kovuVoorbakBeeld = last; kovuVoorbakN = 0; kovuVoorbakMag = !(kovuKlok < kovuVoorbakVolg) || kovuKlok < kovuVoorbakVolg - 1;   // ook na een herstart (de klok terug)
+  }
+  if (!kovuVoorbakMag || kovuVoorbakN >= KOVU_SNEL.voorbak || !kovuLevend(s) || !Number.isFinite(s.x)) return;
+  if (Math.abs(s.x - playerX()) > KOVU.bereik * kovuA() * KOVU_SNEL.voorbakVer) return;
+  const [bw, bh] = prooiRandMaat(dw, dh);
+  if (KOVU_AURA.rand > 0 && !prooiRanden.has(prooiRandSleutel(img, sx, sy, sw, sh, bw, bh, 1, true))){
+    kovuVoorbakN++; prooiRandBak(img, sx, sy, sw, sh, bw, bh, 1, true); return;
+  }
+  if (KOVU_AURA.sterkte > 0 && dh > 0){
+    const ap = CHAR_H * nowScale(), m = ctx.getTransform(), sk = Math.hypot(m.a, m.b) || 1;
+    const M = kovuAuraMaat(Math.abs(dw) / ap, Math.abs(dh) / ap, ap * sk), ex = 1 + KOVU_AURA.breed * 12;
+    if (M.cw * M.ch <= 60000 && !kovuBrandIn(img, sx, sy, sw, sh, M.iw, M.ih, M.rz, ex)){ kovuVoorbakN++; kovuBrandstof(img, sx, sy, sw, sh, M.iw, M.ih, M.rz, ex); }
+  }
 }
 ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   // een plaatje dat niet laadde (een 404, of nog tussen twee herkansingen van de laadpoort) slaan we over:
@@ -30520,7 +30597,13 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   if (img instanceof HTMLImageElement && img.complete && img.naturalWidth === 0) return;
   const s = prooiGloedS;
   const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02) && (KOVU_AURA.rand > 0 || KOVU_AURA.sterkte > 0);   // de prooi gaat voor op Kovu
-  if (!(rood || groen) || ctx.globalAlpha < 0.85) return prooiDrawImage.apply(null, arguments);   // doorzichtig: zijn schaduw op de grond, geen rand
+  if (!(rood || groen) || ctx.globalAlpha < 0.85){   // doorzichtig: zijn schaduw op de grond, geen rand
+    if (s && !rood && !groen && kovuVoorbakAan && ctx.globalAlpha >= 0.85 && arguments.length >= 5 && !(img instanceof HTMLImageElement && !img.complete)){   // Kovu in de hand: alvast bakken
+      if (arguments.length >= 9) kovuVoorbak(s, img, a, b, c, d, g, h);
+      else kovuVoorbak(s, img, 0, 0, img.naturalWidth || img.width, img.naturalHeight || img.height, c, d);
+    }
+    return prooiDrawImage.apply(null, arguments);
+  }
   // de uitsnede en de plek op het doek, voor alle drie de vormen van drawImage
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
   let sx = 0, sy = 0, sw = iw, sh = ih, dx, dy, dw, dh;
@@ -30528,16 +30611,17 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   else if (arguments.length >= 5){ dx = a; dy = b; dw = c; dh = d; }
   else { dx = a; dy = b; dw = iw; dh = ih; }
   const m = ctx.getTransform(), sk = Math.hypot(m.a, m.b) || 1;
-  const q = PROOI_RAND.stap, bw = Math.ceil(Math.abs(dw) * sk / q) * q, bh = Math.ceil(Math.abs(dh) * (Math.hypot(m.c, m.d) || 1) / q) * q;   // in stappen, zodat een zoom niet elk beeld een nieuwe bakt
+  const [bw, bh] = prooiRandMaat(dw, dh);           // de bakmaat: vast per Amir, los van de zoom (KOVU_SNEL.randA)
   if (!(bw > 0 && bh > 0) || bw > 2048 || bh > 2048 || !(iw > 0)) return prooiDrawImage.apply(null, arguments);
   const p = s.prooi, nu = performance.now() / 1000;
   const knip = rood && p.t < PROOI.knipper ? (Math.sin(nu * 22) > 0 ? 1 : 0.3) : 1, fl = rood && p.flits > 0 ? 1.5 : 1;
   const op = (rood ? Math.min(1, p.leeft / PROOI.in) : s.kovuG * Math.min(1, KOVU_AURA.rand)) * knip, puls = 0.8 + 0.2 * Math.sin(nu * (rood ? 5 : 4.2) + s.x * 0.01);
   const a0 = ctx.globalAlpha;
   // Kovu: de vlammenaura achter hem (KOVU_AURA), en daarna een deel ervan over hem heen; afgeknipt aan de onderkant van zijn plaatje
-  const au = groen && KOVU_AURA.sterkte > 0 && dh > 0 ? kovuAuraBak(s, img, sx, sy, sw, sh, bw, bh, CHAR_H * nowScale() * sk) : null;
+  const ap = CHAR_H * nowScale();
+  const au = groen && KOVU_AURA.sterkte > 0 && dh > 0 ? kovuAuraBak(s, img, sx, sy, sw, sh, Math.abs(dw) / ap, dh / ap, ap * sk) : null;
   const auTeken = sterk => {
-    const fx = Math.abs(dw) / bw, fy = dh / bh, px = au.pad * fx, py = au.pad * fy, w = au.cw / au.q * fx, hh = au.ch / au.q * fy;
+    const fx = Math.abs(dw) / au.iw, fy = dh / au.ih, px = au.pad * fx, py = au.pad * fy, w = au.cw * fx, hh = au.ch * fy;
     ctx.save(); ctx.beginPath(); ctx.rect(Math.min(dx, dx + dw) - px * 2, dy - py * 2 - dh, Math.abs(dw) + px * 4, dh * 2 + py * 2); ctx.clip();
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * Math.min(1, sterk);
     prooiDrawImage(au.c, dw < 0 ? dx + px : dx - px, dy - py, dw < 0 ? -w : w, hh);
@@ -30546,12 +30630,19 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   };
   if (au) auTeken(s.kovuG * KOVU_AURA.sterkte);
   if (!groen || KOVU_AURA.rand > 0){
-    const r = prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen);
-    const pw = r.pad * Math.abs(dw) / bw, ph = r.pad * Math.abs(dh) / bh;
-    ctx.globalAlpha = a0 * Math.min(1, op * (0.85 + 0.15 * puls));
-    // een negatieve breedte of hoogte spiegelt; de rand gaat dan mee
-    prooiDrawImage(r.c, dw < 0 ? dx + pw : dx - pw, dh < 0 ? dy + ph : dy - ph, dw < 0 ? dw - 2 * pw : dw + 2 * pw, dh < 0 ? dh - 2 * ph : dh + 2 * ph);
-    ctx.globalAlpha = a0;
+    // eerlijk: wie nog geen rand heeft of al een beeld wacht gaat voor, tot de harde grens van dit beeld (zo staat een oude rand
+    // hooguit een beeld om een nieuwe houding)
+    const honger = !s.randVorig || s.randVorig.weg || (s.randHonger || 0) >= 1;
+    let r = prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen, prooiRandMag() || (honger && prooiRandBakN < KOVU_SNEL.randHard));
+    if (r){ s.randVorig = r; s.randHonger = 0; }
+    else if (s.randVorig && !s.randVorig.weg){ r = s.randVorig; s.randHonger = (s.randHonger || 0) + 1; }   // het budget is op: nog even zijn vorige rand
+    if (r){
+      const pw = r.pad * Math.abs(dw) / r.bw, ph = r.pad * Math.abs(dh) / r.bh;
+      ctx.globalAlpha = a0 * Math.min(1, op * (0.85 + 0.15 * puls));
+      // een negatieve breedte of hoogte spiegelt; de rand gaat dan mee
+      prooiDrawImage(r.c, dw < 0 ? dx + pw : dx - pw, dh < 0 ? dy + ph : dy - ph, dw < 0 ? dw - 2 * pw : dw + 2 * pw, dh < 0 ? dh - 2 * ph : dh + 2 * ph);
+      ctx.globalAlpha = a0;
+    }
   }
   const uitk = prooiDrawImage.apply(null, arguments);
   if (au && KOVU_AURA.voor > 0) auTeken(s.kovuG * KOVU_AURA.sterkte * KOVU_AURA.voor);
@@ -65463,7 +65554,7 @@ function drawFosforSlangen(o){
   const sw = SNK_W * sS, sh = SNK_H * sS;
   let zwaaiDoel = null;                            // een lage zwaai raakt alleen de dichtstbijzijnde
   for (const s of fosforSlangen){
-    prooiGloedS = s.kovuG ? s : null;               // Kovu (kovuVijandGloed)
+    prooiGloedS = kovuGloedS(s);               // Kovu (kovuVijandGloed)
     if (achterMasker(s.x, s.base)) continue;        // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
     const schud = s.schud > 0 ? (Math.random() - 0.5) * 6 * s.schud * scale : 0;
     const sx = cx + (s.x - world) - sw / 2 + schud;
@@ -69155,7 +69246,7 @@ function loop(now){
 
     kopWereldTeken(cx, groundY, scale);              // de kleine versie van de slangenkop (KOP): voor op de grond
     for (const s of snakes){
-      prooiGloedS = s.kovuG ? s : null;             // Kovu: een groene rand om wie hij vertraagt (kovuVijandGloed)
+      prooiGloedS = kovuGloedS(s);             // Kovu: een groene rand om wie hij vertraagt (kovuVijandGloed)
       if (achterMasker(s.x, s.base)) continue;      // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
       const sx = cx + (s.x - world) - sw / 2;
       const sBase = (s.base || 0) * scale;
@@ -69322,7 +69413,7 @@ function loop(now){
     // ---- de schorpioenen ---------------------------------------------
     const kScale = scpScale();
     for (const s of scorps){
-      prooiGloedS = s.kovuG ? s : null;             // Kovu (kovuVijandGloed)
+      prooiGloedS = kovuGloedS(s);             // Kovu (kovuVijandGloed)
       if (achterMasker(s.x, s.base)) continue;      // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
       const set = scpSet(s);
       const kw = set.w * kScale, kh = set.h * kScale;
@@ -69566,7 +69657,7 @@ function loop(now){
       const hS = hyScale();
       const hw = HY.w * hS, hh = HY.h * hS;
       for (const s of hyenas){
-        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
+        prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         if (s.wacht > 0) continue;                  // staat nog achter de rand te wachten
         const bodyX = cx + (s.x - world);
@@ -69653,7 +69744,7 @@ function loop(now){
     {
       const kS = kooiScale();
       for (const s of kooimannen){
-        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
+        prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         const g = kooiGeo(s.state);                     // de worstel heeft een eigen, breder canvas en grondlijn
         const kw = g.w * kS, kh = g.h * kS;
@@ -69772,7 +69863,7 @@ function loop(now){
     {
       const boutLen = KRB_PIJL.len * CHAR_H * scale;
       for (const s of kruisbogen){
-        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
+        prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const k = krbDrawScale();
         const kw = KRB.w * k, kh = KRB.h * k, grondY = KRB.ground * k;
@@ -69876,7 +69967,7 @@ function loop(now){
     {
       const bS = banScale();
       for (const s of bandieten){
-        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
+        prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         const bodyX = cx + (s.x - world);
         if (bodyX < -BAN.w * bS - W || bodyX > W / viewZoom() + W + BAN.w * bS) continue;
@@ -70021,7 +70112,7 @@ function loop(now){
     {
       const gs = (CHAR_H * scale * SCHB.hShare) / SCHB.fig;
       for (const s of schildmannen){
-        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
+        prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const bodyX = cx + (s.x - world);
         if (bodyX < -SCHB.w * gs - W || bodyX > W / viewZoom() + W + SCHB.w * gs) continue;
@@ -70090,7 +70181,7 @@ function loop(now){
     {
       const gs = zwmScale();
       for (const s of zweepmannen){
-        prooiGloedS = s.prooi || s.kovuG ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
+        prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const bodyX = cx + (s.x - world);
         if (bodyX < -900 * gs - W || bodyX > W / viewZoom() + W + 900 * gs) continue;
@@ -70146,7 +70237,7 @@ function loop(now){
         const lh = v2 ? REI2.lijfHalf * scale : REI.lijfHalf * P;
         ctx.save(); ctx.globalAlpha = 0.26 * alpha; ctx.fillStyle = '#1d140f'; ctx.beginPath();
         ctx.ellipse(lx, voeten, lh * 1.6, lh * 0.25, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        prooiGloedS = s.kovuG ? s : null;           // Kovu: een groene rand om zijn lijf (kovuVijandGloed)
+        prooiGloedS = kovuGloedS(s);           // Kovu: een groene rand om zijn lijf (kovuVijandGloed)
         if (v2) reiTeken2(s, bodyX, voeten, alpha, pcx, groundY, scale); else reiTeken(s, bodyX, voeten, g, alpha);
         prooiGloedS = null;
         reiHoopTeken(s, cx, groundY, g, 1);
