@@ -12,10 +12,12 @@ Nagekeken in de stijlproef (Test 97), zie onder.
 
 ## Het plateau: `tempel_plateau.png`
 
-**1716 x 200.** De vorm is op exacte maat getekend en gevuld met het leem van Grok (zie `bron/tempel_knip.py`).
+**1716 x 200.** Geknipt uit Grok 960a1379 en per trede op exacte maat gezet (zie `bron/v2/plateau_v2_knip.py`). Elke trede
+en het bovenvlak is een echte vloer van aangestampte aarde, net als het dak en de galerij.
 
 - **Looplijn (grond): y = 146.** Zet de plaat met deze rij op de looplijn van het level, niet met zijn onderkant.
-- **Voet: y = 196.** De voorkant loopt 50 px onder de looplijn door (net als de wal), recht afgesneden.
+- **Voet: tot y = 196.** Onder de eerste trede een zachte rok van aangestampte aarde met platte stenen, vanaf y 160, die
+  de laatste 12 px uitloopt in doorzichtig: geen harde onderrand.
 - **x-randen:** de plaat heeft 4 px witruimte rondom; het plateau zelf loopt van **x 4 tot 1712** (6,6 Amir).
 - Elk loopvlak is een zichtbaar bovenvlak van **52 px diep** (een vijfde Amir, zo diep als de galerij), van schuin
   boven gezien. De voeten staan in het midden ervan: de looplijn van een trede ligt 26 px boven zijn voorrand.
@@ -54,14 +56,22 @@ gesneden totempalen met een rode band, net naast de muur. Het dak is beloopbaar,
 
 | plaat | Grok-ID | wat |
 | --- | --- | --- |
-| plateau | **949411db** | edit van de silhouetgids `bron/gids_plateau.png` (`bron/gids_plateau.py`) met `bron/stijlref.jpg` (koepelhut en wal) als stijlreferentie |
+| plateau | **960a1379** | edit van de silhouetgids `bron/v2/gids_plateau2.png` (`bron/v2/gids2.py`) met `bron/v2/stijlref3.jpg` (galerij, dak van de tempel, koepelhut): elke trede een echte vloer met voor- en achterrand, een zachte voet (de huidige versie) |
+| plateau | 949411db | edit van de silhouetgids `bron/gids_plateau.png` (`bron/gids_plateau.py`) met `bron/stijlref.jpg` (koepelhut en wal) als stijlreferentie |
 | heiligdom | d0be20d2 | eerste ronde: drie bijna gelijke ontwerpen naast elkaar, stijlreferentie `bron/stijlref2.jpg` (ronde hut, koepelhut, wal) |
 | heiligdom | 44403a75 | edit: een ontwerp, groter, gesneden totempalen (de eerste versie, `bron/tempel_grok_44403a75.png`) |
 | heiligdom | 8b799097 | edit: een kwart breder, de kom en de kalebas van het altaar naar een laag stenen plateautje ernaast |
 | heiligdom | 178fdd62 | edit: de bovenkant van de muur weer rond |
 | heiligdom | **7a24b336** | edit van 178fdd62 met de galerij als tweede beeld (alleen de kijkhoek): het afdak een plat dek van palen met een zichtbaar bovenvlak (de huidige versie) |
 
-- `bron/plateau_grok_949411db.png` is de rij y 400 tot 900 van het origineel (1728 x 1152), op ware grootte.
+- `bron/v2/plateau_grok_960a1379.png` is de rij y 250 tot 850 van het origineel (1888 x 1040). Het knipscript zet per
+  trede het bovenvlak op 52 px, de voorkant op 29 px per stap en de voet eronder; naast elk stootbord blijft een schuin
+  stukje van de hogere trede zichtbaar, zoals Grok het tekende. `bron/v2/contactblad.jpg` toont Amir op elke looplijn
+  (`bron/v2/contactblad.py`).
+- Kleur voor The Raid: Grok gaf een lichter, roziger leem. Het knipscript zet het plateau in Lab op het warme leem van
+  de muur van het heiligdom (sterkte 0,7) en de voet op de kleigrond (0,75), zodat het plateau bij het heiligdom en de wal
+  past en de voet in de grond wegloopt. Het origineel van Grok staat als `bron/v2/plateau_grok_960a1379.jpg`.
+- `bron/plateau_grok_949411db.png` (de vorige versie, met `bron/tempel_knip.py`) is de rij y 400 tot 900 van het origineel (1728 x 1152), op ware grootte.
 - `bron/tempel_grok_7a24b336.png` is het hele origineel (2336 x 848); `bron/tempel_grok_178fdd62.png` de uitsnede (200, 100)
   tot (2128, 800) van de vorige versie.
 - Grok hield de treden even hoog (33 px), maar niet op de maat van de gids; het knipscript zet ze op 29 px. Grok zette
