@@ -87,3 +87,10 @@ GC en een gesimuleerde geheugendruk (`Memory.simulatePressureNotification`). De 
 je `Runtime.releaseObjectGroup` doet, en dan lijkt het alsof niets vrijkomt.
 
 
+
+
+## Co-op: altijd minstens 10 s (03-12-2026)
+
+Op verzoek staat het laadscherm in Co-op (Survival en de episode, solo ook) altijd minstens `LAAD.coopMin` (10) s in beeld,
+ook bij opnieuw spelen in dezelfde map of terugkomen na een refresh (`coopLaad` in `laadPoort`, `laadMinT`). Zo is er tijd
+voor de uitleg en de top 3 van The Raid (`raidLaadToon`). Buiten Co-op blijft het `LAAD.min` voor een nieuw level.

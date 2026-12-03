@@ -83,3 +83,79 @@ dit team uit de Sheet, solo op je naam: de naam uit de lobby, en zonder lobbynaa
 naam van de outfit. Of het een nieuwe is, vergelijkt hij met de lijst van voor het potje (`HS.voor`, gevraagd in
 `mpCoopStart`): bij het einde vragen is te laat, want de regel van dit potje kan er dan al in staan. Logt er niemand of is
 er geen verbinding, dan de lokale high score van dit apparaat (`mpcEindSleutel`), met "(this device)" erbij.
+
+## The Raid: de top 3 per aantal spelers, op ronde (`RAIDKAART`, 03-12-2026)
+
+Gevraagd: op The Raid is het doel zo lang mogelijk overleven, dus de lijst staat op **ronde** en bij een gelijke ronde op
+score (`raidBeter`). Eerst altijd het record van jullie team ("Our record", solo "Your record": de ronde en de plek, bijvoorbeeld "Round 7 #2 of 5";
+"none yet" als jullie er nog niet op staan), dan de top 3 van alle teams met evenveel spelers (solo, 2, 3, 4; `raidLijst`,
+`raidTopVul`), waarin je eigen team oplicht. Een team is hetzelfde als hierboven (`hsTeam`).
+
+- **Lobby** (`raidKaartLobbyToon`, vanuit `mpLobbyToon` en `mpKnoppen`): zodra de map The Raid is, staat links boven de
+  kaartjes van het team (solo: naast je eigen Amir, in `#mpteamkol`) een kaart met de uitleg en de top 3 voor het aantal
+  spelers dat nu in de lobby zit. Bij de host en bij elke gast. Met vier spelers past hij in het vlak boven de drie
+  kaartjes (nagemeten op 1280x720, 1366x768 en 1920x1080).
+- **Laadscherm** (`raidLaadToon`, vanuit `laadPoort`): rechtsboven dezelfde kaart, voor iedereen, ook wie de lobby
+  oversloeg (Random map, Rejoin). Het laadscherm van Co-op staat er altijd minstens `LAAD.coopMin` (10) s, ook bij opnieuw
+  spelen in dezelfde map (zie `notities/laadpoort.md`).
+- **In het spel** (`raidKaartSpelStap`, vanuit `mpCoopHud`): onder de score een regel "Defend the chief's house · Best:
+  round 9" (`#mpdoel`).
+- **Eindscherm** (`raidEindToon`, in `mpcEindToon`): in plaats van de regels high score en record een regel met de beste
+  ronde van dit team ("New best for your team! (previous: round 9)") en de top 3 met dit potje erin. Telt het potje niet
+  (niemand logt), dan de high score van dit apparaat zoals op de andere maps, en de top 3 zonder dit potje.
+
+**Het Apps Script** moet hiervoor de lijst per map bijhouden (het tabblad **Highscores per map**). Zolang het dat niet
+doet, zegt de kaart "No raids yet" (het script antwoordt wel, maar zonder `perMap`). Erbij:
+
+1. In `doPost(e)` de regel van de highscores wordt:
+
+```js
+  try { const h = JSON.parse(e.postData.contents); if (h && h.soort === 'eind' && h.team && !h.epLevel && h.sleutel === 'amir-tester-2026'){ hsRegel(h); hsMapRegel(h); } } catch (x) {}
+```
+
+2. In `doGet` de regel van de scores wordt:
+
+```js
+  if (p.actie === 'scores') return notitieAntwoord({ ok: true, scores: hsLijst(), perMap: hsMapLijst() });
+```
+
+3. Onderaan het script:
+
+```js
+// ---- de beste per team en per map (The Raid: op ronde, dan score) ----
+const HS_MAP_TAB = 'Highscores per map';
+function hsMapTab(){
+  const ss = SpreadsheetApp.openById(NOTITIE_SHEET);
+  let sh = ss.getSheetByName(HS_MAP_TAB);
+  if (!sh){
+    sh = ss.insertSheet(HS_MAP_TAB);
+    sh.appendRow(['sleutel', 'team', 'spelers', 'map', 'ronde', 'score', 'kills', 'tijd_s', 'wanneer', 'logger']);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function hsMapRegel(d){
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const sh = hsMapTab(), team = String(d.team).slice(0, 120), map = String(d.map || 'dye').slice(0, 20);
+    const k = team.toLowerCase().replace(/\s+/g, ' ').trim() + '|' + map;
+    const ronde = Number(d.ronde) || 0, score = Number(d.score) || 0, n = sh.getLastRow() - 1;
+    const rij = [k, notitieVeilig(team), team.split(' + ').length, notitieVeilig(map), ronde, score, Number(d.kills) || 0,
+      Number(d.duur_s) || 0, notitieVeilig(d.gespeeld), notitieVeilig(d.tester)];
+    const keys = n > 0 ? sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0])) : [];
+    const i = keys.indexOf(k);
+    if (i < 0) { sh.appendRow(rij); return; }
+    const oud = sh.getRange(i + 2, 5, 1, 2).getValues()[0];
+    if (ronde > Number(oud[0]) || (ronde === Number(oud[0]) && score > Number(oud[1]))) sh.getRange(i + 2, 1, 1, rij.length).setValues([rij]);
+  } finally { lock.releaseLock(); }
+}
+function hsMapLijst(){
+  const sh = hsMapTab(), n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  return sh.getRange(2, 1, n, 10).getValues()
+    .map(r => ({ team: String(r[1]).replace(/^'/, ''), map: String(r[3]).replace(/^'/, ''), ronde: Number(r[4]) || 0, score: Number(r[5]) || 0 }));
+}
+```
+
+4. Opslaan en **Implementeren, Implementaties beheren**, potloodje, **Versie: Nieuwe versie**, Implementeren. Het tabblad
+   begint leeg: potjes van daarvoor staan er niet in.
