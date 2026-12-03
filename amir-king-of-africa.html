@@ -29119,6 +29119,11 @@ function resizeIfNeeded(){
   }
 }
 addEventListener('resize', resize);
+// Chrome kan het tekenvlak kwijtraken als het videogeheugen op is (een Chromebook in The Raid): het beeld wordt wit, en
+// geeft Chrome het terug, dan staat de schaal weer op 1 en is de save-stapel leeg. Zonder herstel tekende het spel daarna
+// alles op 1/DPR vanuit de linkerbovenhoek, met rechts en onder resten van een oud beeld (de winkel die uitgezoomd leek).
+cv.addEventListener('contextlost', () => console.warn('tekenvlak kwijt (geheugen vol?), wacht op herstel'));
+cv.addEventListener('contextrestored', () => { ctxDiepte = 0; tekenHerstel(); resize(); console.warn('tekenvlak hersteld'); });
 // Verandert het speelvlak van maat zonder dat het venster verandert (de balk van de
 // sandbox verschijnt of verdwijnt), dan hoort het canvas meteen mee te
 // gaan. De ResizeObserver ziet dat direct; zonder observer valt het spel terug op de
@@ -68392,6 +68397,7 @@ function winLevel(){
 document.getElementById('wnreplay').onclick = () => { restart(); cv.focus(); };
 document.getElementById('wnmenu').onclick = () => { won = false; document.getElementById('win').classList.remove('on'); toMenu(); };
 function loop(now){
+  if (ctxDiepte === 0) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // de basisschaal elk beeld opnieuw, ook na een herstel van het tekenvlak
   persBakTeller = 0;              // het bakbudget voor schaduwen en lichtranden begint elk beeld opnieuw (PERS_BAK)
   const wacht = laadStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // nog aan het laden: stilstaan
   const realDt = Math.max(0, Math.min((now - last) / 1000, 0.1));   // echte verstreken tijd, ook tijdens een freeze
