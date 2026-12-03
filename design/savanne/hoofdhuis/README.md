@@ -110,6 +110,16 @@ Na het inbouwen in het spel: `python3 tools/gen-offline-manifest.py`.
 
 ## In het spel
 
-Nog niet ingebouwd. Voorstel: een stuk `huis` in `RAID` (naast `wal`, `rots`, `tent`), met de deur als doel van de
-bandieten als de poort kapot is, levens en de vijf standen zoals de poort van de wal (`raidPoortZet`), en kapot is
-verloren.
+Ingebouwd (3-12-2026) als het stuk `huis` in `RAID` (`RAID.stuk.huis`), naast `wal`, `rots` en `tent`, in The Raid
+(`MP_RAID_LEVEL`) en Test 105 op `x: -12900`, links van de tempel. De uitleg van het gedrag staat bij The Raid in
+`notities/multiplayer.md`; kort:
+
+- **Tekenen**: `hoofdhuis_heel.png` achter de personages (de grondlijn 12 px boven de looplijn, `grond: 1357`, zoals de tent),
+  en de stand van de deur als deurstuk op (1280, 760) (`standen`, de laag met `als: 'poort'`); bij heel geen deurstuk. Lui
+  geladen met de rest van The Raid (`raidLaad`).
+- **Botsing**: een terras van x 40 tot de deur (x 1566), tot boven het dak: geen loopvlak, een muur waar een vijand tegen stopt.
+- **De deur**: `poort: { x: 1566, mid: 1428, balk: 740 }` (de rechterrand, het midden van de deur en de balk boven de boog),
+  zeven levens zoals de poort van de wal. Is de poort kapot, dan is de deur het doel van de bandieten (`raidDoelStuk`,
+  `raidDeurDoel`), en valt de deur, dan is het potje van Co-op verloren ("The chief's house has fallen").
+- **Sandbox**, onder Savannedorp: **Chief house**, **Door hit**, **Door broken**, **Door whole**.
+- **Testen**: `node tools/raid_test.js` en `node tools/mptest.js --proef --kaart raid`.
