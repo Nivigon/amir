@@ -2646,6 +2646,7 @@
         <button data-sdorp="hut_koepel_achter" title="de koepel zonder deur of gat, voor de tweede rij van het dorp (DORP)">Koepel achter</button>
         <button data-sdorp="erf_muur" title="een stuk erfmuur met afgebrokkelde einden (DORP)">Erfmuur</button>
         <button id="sbdorplicht" title="dorpslicht: brandende ramen, lichtplassen onder de fakkels en slagschaduwen van de hutten (DORP)">Village light: off</button>
+        <button id="sbvoorhut" title="een hut vlak voor de camera als silhouet met een lichtrand; vervaagt als er iemand achter staat (VOORHUT)">Front hut: off</button>
         <button data-sdorp="put_leem">Put leem</button>
         <button data-sdorp="put_steen">Put steen</button>
         <button data-sdorp="put_shaduf">Shaduf</button>
@@ -8337,10 +8338,15 @@ const TEST_106 = {
   raid: [ {k: 'wal', x: -6300} ],
   tempels: [ {x: -10350} ],
   wapenrekken: [ {x: -7640, n: 4} ],
-  tussenErbij: [ {x: -7600, k: 'hut_rond_achter', d: 'ver', s: 0.34},                 // ver weg tussen het rek en de put
+  // drie dieptes (3-12-2026): ver en dicht in de nevel, met rook en een kookvuurtje, een middenrij net achter de speellaag
+  // met een eigen fakkel (d: 'mid'), en twee voorgrondhutten als silhouet voor de camera (voorHutten, VOORHUT)
+  tussenErbij: [ {x: -7600, k: 'hut_rond_achter', d: 'ver', s: 0.34, rook: {dx: 0.05, y: 2.4}},   // ver weg tussen het rek en de put
                  {x: -8850, k: 'erf_muur', d: 'dicht', s: 0.48},                     // achter de drie hutten
-                 {x: -9020, k: 'hut_rond_achter', d: 'dicht', s: 0.5},               // kijkt tussen de hoge koepel en de rieten hut door
-                 {x: -11650, k: 'hut_koepel_achter', d: 'dicht', s: 0.5, f: true} ], // achter de koepel bij de baobab
+                 {x: -9020, k: 'hut_rond_achter', d: 'dicht', s: 0.5, vuur: {dx: 1.6}},   // kijkt tussen de hoge koepel en de rieten hut door
+                 {x: -9800, k: 'hut_rond', d: 'mid', fakkel: {dx: -1.1, y: 0.75}},   // de middenrij: kleiner, net achter de speellaag
+                 {x: -11650, k: 'hut_koepel_achter', d: 'dicht', s: 0.5, f: true, rook: {dx: 0.1, y: 2.7}} ], // achter de koepel bij de baobab
+  voorHutten: [ {x: -8850, k: 'hut_koepel_groot', s: 1.1},
+                {x: -11050, k: 'hut_rond', s: 1.05, f: true} ],
   fakkels: [ {x: -6180, y: 0.9, s: 1},
              {x: -7980, y: 0.75, s: 1}, {x: -8640, y: 0.7, s: 1}, {x: -9130, y: 0.8, s: 1} ],
   spawns: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], hppotions: [], rocks: [],
@@ -8354,7 +8360,7 @@ const TEST_106 = {
            {x: -12200, k: 'struik_b'}, {x: -12450, k: 'dood_breed'} ],
   cliffs: [ {x: -12900, s: 1.4} ],
   ends: [],
-  tips: [ { x: -6800, t: 'Test level: Village Depth. A second row of huts, a yard wall and village light. No enemies, leave via the menu' } ]
+  tips: [ { x: -6800, t: 'Test level: Village Depth. Huts at three depths, a yard wall, village light and a hut in front of the camera that fades when someone is behind it. No enemies, leave via the menu' } ]
 };
 const TEST_LEVELS = [TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13, TEST_14, TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26, TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38, TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51, TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63, TEST_64, TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79, TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99, TEST_100, TEST_101, TEST_102, TEST_103, TEST_105, TEST_106];
 // de tutorial: een reeks van een, gestart met de knop The First Hunt onder Single Player (zie btnTutorial)
@@ -28724,7 +28730,7 @@ function propLaad(k){
   // loaded from disk, not embedded; op een telefoon eerst de halve versie
   zetBron(im, PROPS[k].src, () => console.warn('ontbreekt: ' + PROPS[k].src));
 }
-function propLaadLevel(lv){ for (const q of (lv && lv.props) || []) propLaad(q.k || q.kind); }
+function propLaadLevel(lv){ for (const q of ((lv && lv.props) || []).concat((lv && lv.voorHutten) || [])) propLaad(q.k || q.kind); }
 for (const k in PROPS) if (!PROPS[k].lui) propLaad(k);
 
 // ---- hangers aan savannegebouwen ----------------------------------------
@@ -66742,7 +66748,8 @@ const DORP = {
   ramen: { hut_koepel_hoog: { maat: [698, 762], vak: [[180, 300, 213, 357], [324, 299, 364, 356], [474, 300, 505, 356]] } },
   raam: { kleur: 'rgba(255,168,72,0.92)', gloed: 'rgba(255,140,50,0.9)', blur: 0.18 },   // blur: de gloed om het raam, in Amir
   schaduw: { dx: -0.9, diep: 0.32, breed: 0.82, alfa: 0.55 },   // in Amir: zo ver schuin opzij (min is naar links), zo diep de grond in
-  plas: { breed: 1.1, hoog: 0.2, alfa: 0.45 }                  // de lichtplas onder een fakkel, in Amir
+  plas: { breed: 1.1, hoog: 0.2, alfa: 0.45 },                 // de lichtplas onder een fakkel, in Amir
+  rand: { kleur: 'rgb(255,130,40)', breed: 0.024, alfa: 1 }   // de lichtrand van de lage zon op de kant van een hut die naar de zon kijkt (breed: deel van de breedte)
 };
 const dorpLichtAan = () => !!(level && level.dorpLicht);
 function dorpRaamTeken(p, w, h){
@@ -66785,6 +66792,150 @@ function dorpGrondTeken(groundY, scale, cx, propTerug){
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
     g.addColorStop(0, 'rgba(255,150,60,' + (P.alfa * (0.85 + 0.3 * flik)) + ')'); g.addColorStop(1, 'rgba(255,120,40,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+}
+
+// de lichtrand: een smalle, zachte strook langs de rand van de hut aan de kant van de zon, additief. Per plaatje, hoogte
+// en kant een keer gebakken: de vorm min zichzelf een stukje opgeschoven is de rand, dan ingekleurd, vervaagd en weer
+// binnen de vorm geknipt
+const dorpRandCache = {};
+function dorpRandBeeld(im, h, rechts){
+  const hh = Math.max(8, Math.round(h / 8) * 8), ww = Math.round(im.naturalWidth * hh / im.naturalHeight);
+  const sleutel = im.src + '|' + hh + '|' + (rechts ? 1 : 0);
+  if (dorpRandCache[sleutel]) return dorpRandCache[sleutel];
+  const R = DORP.rand, d = Math.max(2, Math.round(ww * R.breed)), pad = d * 2;
+  const a = document.createElement('canvas'); a.width = ww + pad * 2; a.height = hh + pad * 2;
+  const g = a.getContext('2d');
+  g.drawImage(im, pad, pad, ww, hh);
+  g.globalCompositeOperation = 'destination-out'; g.drawImage(im, pad + (rechts ? -d : d), pad, ww, hh);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = R.kleur; g.fillRect(0, 0, a.width, a.height);
+  const c = document.createElement('canvas'); c.width = a.width; c.height = a.height;
+  const gc = c.getContext('2d'); gc.filter = 'blur(' + (d * 0.6) + 'px)'; gc.drawImage(a, 0, 0); gc.filter = 'none';
+  gc.globalCompositeOperation = 'destination-in'; gc.drawImage(im, pad, pad, ww, hh);
+  const keys = Object.keys(dorpRandCache); if (keys.length > 40) delete dorpRandCache[keys[0]];
+  return dorpRandCache[sleutel] = { c, pad, ww };
+}
+// in de transform van de prop (links boven, gespiegeld als p.flip); mid is het midden van de hut in de zoomruimte
+function dorpRandTeken(p, im, w, h, mid){
+  if (!dorpLichtAan() || p.kind.indexOf('hut_') !== 0 || !zonScherm.geldig) return;
+  const sx = W / 2 + (mid - W / 2) * viewZoom(), rechts = (zonScherm.x > sx) !== !!p.flip;
+  const b = dorpRandBeeld(im, h, rechts), k = w / b.ww;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= DORP.rand.alfa;
+  ctx.drawImage(b.c, -b.pad * k, -b.pad * k, b.c.width * k, b.c.height * k);
+  ctx.restore();
+}
+// wat er bij een hut in de tussenlaag hoort (tussenErbij): een fakkel aan de muur, rook uit het dak, een kookvuurtje
+// ernaast. x en y zijn de voet van de hut op het scherm, A een Amir op die diepte; dx en y in Amir van die diepte
+function tussenLichtTeken(q, x, y, A){
+  const tijd = performance.now() / 1000, zij = q.f ? -1 : 1;
+  if (q.rook){
+    const rx = x + q.rook.dx * A * zij, ry = y - q.rook.y * A;
+    for (let i = 0; i < 9; i++){
+      const t = (tijd * 0.18 + i / 9 + Math.abs(q.x) * 0.001) % 1;
+      const px = rx - t * t * A * 0.9 + Math.sin(tijd * 0.8 + i) * A * 0.03, py = ry - t * A * 1.5, r = A * (0.06 + 0.22 * t);
+      const a = 0.2 * (1 - t) * Math.min(1, t * 6);
+      const g = ctx.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, 'rgba(176,146,148,' + a + ')'); g.addColorStop(1, 'rgba(176,146,148,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  const gloed = (gx, gy, r, a, plat) => {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(gx, gy); ctx.scale(1, plat);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, 'rgba(255,150,60,' + a + ')'); g.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  };
+  if (q.vuur){
+    const vx = x + q.vuur.dx * A * zij, flik = fakkelFlik({ x: q.x + 77 });
+    gloed(vx, y, A * 0.5, 0.55 * flik, 0.35);
+    gloed(vx, y - A * 0.05, A * 0.12, 0.9 * flik, 1);
+  }
+  if (q.fakkel && fakkelImgs){
+    const o = { x: q.x + 31 }, sh = A * FAKKEL.h * (q.fakkel.s || 1), sw = sh * FAKKEL.w;
+    const fx = x + q.fakkel.dx * A * zij, voet = y - q.fakkel.y * A, top = voet - sh, flik = fakkelFlik(o);
+    const im = fakkelImgs[fakkelFrame(o)];
+    if (imgReady(im)) ctx.drawImage(im, fx - FAKKEL.kern[0] * sw, top, sw, sh);
+    gloed(fx, top + FAKKEL.kern[1] * sh, A * 0.9, 0.35 * flik, 1);
+    gloed(fx, y, A * 0.9, 0.5 * flik, 0.16);
+  }
+}
+
+// de voorgrondhut (voorHutten): een hut vlak voor de camera, als bijna zwart, onscherp silhouet met alleen een
+// lichtrand van de zon, die sneller voorbijschuift dan de grond (par). Staat Amir of een vijand er half achter, dan
+// vervaagt hij (zoals de voorkant van de kapotte poort), zodat je nooit mist wat er gebeurt
+const VOORHUT = { par: 1.45, bron: 420, vaag: 4, zak: 0.3,
+  boven: [66, 38, 52], onder: [14, 8, 12],             // de kleur: bovenin de avondlucht, onderin zwart
+  rand: { kleur: 'rgb(255,135,55)', breed: 0.032, alfa: 0.95 },
+  doorzicht: 0.4, snel: 5 };                          // zo ver vervaagt hij, en zo snel (per seconde)
+const voorhutCache = {};
+function voorhutBeeld(k, rechts){
+  const sleutel = k + '|' + (rechts ? 1 : 0);
+  if (voorhutCache[sleutel]) return voorhutCache[sleutel];
+  const im = propImg[k]; if (!imgReady(im)) return null;
+  const V = VOORHUT, hh = V.bron, ww = Math.round(im.naturalWidth * hh / im.naturalHeight), d = Math.round(ww * V.rand.breed), pad = V.vaag * 3 + d;
+  const a = document.createElement('canvas'); a.width = ww + pad * 2; a.height = hh + pad * 2;
+  const g = a.getContext('2d');
+  g.drawImage(im, pad, pad, ww, hh);
+  g.globalCompositeOperation = 'source-in';
+  const kl = g.createLinearGradient(0, pad, 0, pad + hh);
+  kl.addColorStop(0, 'rgb(' + V.boven + ')'); kl.addColorStop(1, 'rgb(' + V.onder + ')');
+  g.fillStyle = kl; g.fillRect(0, 0, a.width, a.height);
+  // de lichtrand: de vorm min zichzelf opgeschoven, ingekleurd en zacht, binnen de vorm
+  const r = document.createElement('canvas'); r.width = a.width; r.height = a.height;
+  const gr = r.getContext('2d');
+  gr.drawImage(im, pad, pad, ww, hh);
+  gr.globalCompositeOperation = 'destination-out'; gr.drawImage(im, pad + (rechts ? -d : d), pad, ww, hh);
+  gr.globalCompositeOperation = 'source-in'; gr.fillStyle = V.rand.kleur; gr.fillRect(0, 0, r.width, r.height);
+  // de rand apart, zodat hij bij het vervagen eerder weg is dan het silhouet (anders blijft er een losse lichtboog hangen)
+  const cr = document.createElement('canvas'); cr.width = a.width; cr.height = a.height;
+  const gcr = cr.getContext('2d'); gcr.globalAlpha = V.rand.alfa; gcr.filter = 'blur(' + (d * 0.5 + V.vaag) + 'px)'; gcr.drawImage(r, 0, 0); gcr.filter = 'none';
+  const c = document.createElement('canvas'); c.width = a.width; c.height = a.height;
+  const gc = c.getContext('2d'); gc.filter = 'blur(' + V.vaag + 'px)'; gc.drawImage(a, 0, 0); gc.filter = 'none';
+  // per rij waar het silhouet dicht is: daarmee kijken we of iemand er half achter staat
+  let span = null;
+  try {
+    const px = gc.getImageData(0, 0, c.width, c.height).data; span = [];
+    for (let y = 0; y < c.height; y++){
+      let l = -1, rr = -1;
+      for (let x = 0; x < c.width; x++) if (px[(y * c.width + x) * 4 + 3] > 128){ if (l < 0) l = x; rr = x; }
+      span.push(l < 0 ? null : [l, rr]);
+    }
+  } catch (e){ span = null; }                          // niet uit te lezen (geen webserver): de hele breedte telt
+  return voorhutCache[sleutel] = { c, cr, pad, ww, span };
+}
+function voorhutTeken(groundY, scale){
+  const lijst = level && level.voorHutten;
+  if (!lijst || !lijst.length || binnenNu()) return;
+  const V = VOORHUT, zoom = viewZoom(), A = CHAR_H * scale * zoom, nu = performance.now() / 1000;
+  const dt = Math.min(0.1, Math.max(0, nu - (V._t || nu))); V._t = nu;
+  const dy = Math.max(-40, Math.min(40, camY * 0.1)) * (H / 720);
+  // wie er achter kan staan: Amir en de levende vijanden (wereld-x)
+  const wie = [playerX()];
+  for (const l of [snakes, scorps, panthers, hyenas, kooimannen, kruisbogen, bandieten, zweepmannen, schildmannen])
+    for (const m of l) if (m && m.state !== 'dood' && !m.dood && !m.dead && typeof m.x === 'number') wie.push(m.x);
+  const midY = groundY - 0.5 * A;                      // half Amir hoog: daar moet hij achter het silhouet staan
+  for (const q of lijst){
+    const def = PROPS[q.k]; if (!def) continue;
+    propLaad(q.k);
+    const sx = W / 2 + (q.x - world) * V.par * zoom;
+    const rechts = (zonScherm.geldig ? zonScherm.x > sx : true) !== !!q.f;
+    const b = voorhutBeeld(q.k, rechts); if (!b) continue;
+    const h = A * def.h * (q.s || 1), k = h / V.bron, bw = b.c.width * k;
+    if (sx + bw / 2 < 0 || sx - bw / 2 > W){ q._vaag = 0; continue; }
+    const top = groundY + (q.zak != null ? q.zak : V.zak) * A + dy - h, y0 = top - b.pad * k;
+    let achter = false;
+    const rij = b.span ? b.span[Math.round((midY - y0) / k)] : [0, b.c.width];
+    if (rij) for (const wx of wie){
+      const bx = b.c.width / 2 + ((W / 2 + (wx - world) * zoom) - sx) / k * (q.f ? -1 : 1);
+      if (bx > rij[0] && bx < rij[1]){ achter = true; break; }
+    }
+    q._vaag = (q._vaag || 0) + ((achter ? 1 : 0) - (q._vaag || 0)) * Math.min(1, dt * V.snel);
+    ctx.save();
+    ctx.globalAlpha = 1 - q._vaag * (1 - V.doorzicht);
+    ctx.translate(sx, y0); if (q.f) ctx.scale(-1, 1);
+    ctx.drawImage(b.c, -bw / 2, 0, bw, b.c.height * k);
+    if (q._vaag < 0.99){ ctx.globalAlpha = (1 - q._vaag) * (1 - q._vaag); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(b.cr, -bw / 2, 0, bw, b.c.height * k); }
     ctx.restore();
   }
 }
@@ -67690,7 +67841,8 @@ function scene(groundY){
 const TUSSEN = {
   camPar: 0.4,
   diepte: { dicht: { s: 0.48, blur: 0.6, nevel: 0.22, zak: 0.24, par: 0.78 },
-            ver:   { s: 0.34, blur: 1.2, nevel: 0.32, zak: 0.14, par: 0.62 } },
+            ver:   { s: 0.34, blur: 1.2, nevel: 0.32, zak: 0.14, par: 0.62 },
+            mid:   { s: 0.75, blur: 0.3, nevel: 0.12, zak: 0.03, par: 0.9 } },   // de middenrij van het dorp, net achter de speellaag (alleen met d: 'mid')
   // per soort (begin van de naam): lichte stenen en lemen muren worden in de nevel te wit, die gaan eerst wat naar de
   // landkleur van het uitzicht (donker); een hut zakt minder ver weg, anders zie je alleen het dak (zak)
   per: { hut_: { zak: 0.06, donker: 0.22 }, erf_: { zak: 0.03, donker: 0.2 }, put_: { zak: 0.04, donker: 0.2 }, sav_: { donker: 0.28 }, baobab_: { donker: 0.16 },
@@ -67736,7 +67888,8 @@ function tussenNu(){
     tussenVoor = level;
     tussenLijst = (level.tussen === true ? tussenAuto(level) : level.tussen).concat(level.tussenErbij || []).filter(q => PROPS[q.k])
       .map(q => { const per = Object.keys(TUSSEN.per).find(p => q.k.indexOf(p) === 0);
-                  return Object.assign({ donker: 0 }, TUSSEN.diepte[q.d === 'ver' ? 'ver' : 'dicht'], per ? TUSSEN.per[per] : null, q); })
+                  return Object.assign({ donker: 0 }, TUSSEN.diepte[q.d] || TUSSEN.diepte.dicht, per ? TUSSEN.per[per] : null,
+                                      q.d === 'mid' ? { zak: TUSSEN.diepte.mid.zak } : null, q); })
       .sort((a, b) => a.par - b.par);                  // het verste eerst
     for (const q of tussenLijst) propLaad(q.k);
   }
@@ -67779,6 +67932,7 @@ function tussenTeken(groundY, sc){
     ctx.save(); ctx.translate(x, 0); if (q.f) ctx.scale(-1, 1);
     ctx.drawImage(b.c, -w / 2 - b.pad * k, y - h - b.pad * k, (b.w + b.pad * 2) * k, (b.h + b.pad * 2) * k);
     ctx.restore();
+    if (q.fakkel || q.rook || q.vuur) tussenLichtTeken(q, x, y, A * q.s);   // een fakkel, rook of een vuurtje bij deze hut
   }
   ctx.restore();
 }
@@ -69404,6 +69558,7 @@ function loop(now){
           ctx.drawImage(src2, 0, 0, pw2, ph2);
           hangersTeken(p, def.src, pw2, ph2, ph2 / (def.h * p.scale));   // de hangers aan een savannegebouw (HANGER)
           if (!p.far) dorpRaamTeken(p, pw2, ph2);      // dorpslicht: brandende ramen (DORP)
+          if (!p.far) dorpRandTeken(p, src2, pw2, ph2, px2 + pw2 / 2);   // en de lichtrand van de zon (DORP.rand)
           ctx.restore();
         }
       }
@@ -71185,6 +71340,7 @@ function loop(now){
     dkVgTeken(groundY, scaleNow);                  // en een stuk dierenkooi voor de camera (DKOOI)
     drawBladerdak(groundY, scaleNow);               // in het regenwoud: het bladerdak, de takken en lianen bovenin
     drawKruinen(groundY, scaleNow);                 // op de savanne: af en toe een acaciakruin vlak voor de camera (KRUINEN)
+    voorhutTeken(groundY, scaleNow);                // de voorgrondhut: een silhouet vlak voor de camera dat vervaagt als er iemand achter staat (VOORHUT)
     leibandNaTeken();                               // Co-op episode: het lichtgordijn op de grens van het leiband, over de lichtlaag en het weer
     pvpBlindNa();                                   // het Duel: blind van het stof, een sluier van zand over alles behalve vlak om Amir
     bavWerpTeken(scaleNow);                         // de speerpunt die de baviaan naar de camera smijt
@@ -72586,8 +72742,16 @@ function readLevel(txt){
            tussen: o.tussen === true ? true : Array.isArray(o.tussen) ? o.tussen.filter(q => PROPS[q.k]).map(q => ({ x: Number(q.x), k: q.k, f: !!q.f, d: q.d === 'ver' ? 'ver' : 'dicht',
                      ...['s', 'blur', 'nevel', 'zak', 'par'].reduce((m, n) => (q[n] != null ? Object.assign(m, { [n]: Number(q[n]) }) : m), {}) })) : undefined,
            // de tweede rij van het dorp bovenop de vaste spreiding (DORP): dezelfde vorm als een tussen-lijst
-           tussenErbij: Array.isArray(o.tussenErbij) ? o.tussenErbij.filter(q => PROPS[q.k]).map(q => ({ x: Number(q.x), k: q.k, f: !!q.f, d: q.d === 'ver' ? 'ver' : 'dicht',
-                     ...['s', 'blur', 'nevel', 'zak', 'par'].reduce((m, n) => (q[n] != null ? Object.assign(m, { [n]: Number(q[n]) }) : m), {}) })) : undefined,
+           tussenErbij: Array.isArray(o.tussenErbij) ? o.tussenErbij.filter(q => PROPS[q.k]).map(q => ({ x: Number(q.x), k: q.k, f: !!q.f,
+                     d: q.d === 'ver' || q.d === 'mid' ? q.d : 'dicht',       // mid: de middenrij net achter de speellaag
+                     ...['s', 'blur', 'nevel', 'zak', 'par'].reduce((m, n) => (q[n] != null ? Object.assign(m, { [n]: Number(q[n]) }) : m), {}),
+                     // een fakkel, rook of een kookvuurtje bij die hut (tussenLichtTeken), in Amir van die diepte
+                     ...(q.fakkel ? { fakkel: { dx: Number(q.fakkel.dx) || 0, y: Number(q.fakkel.y) || 0, s: Number(q.fakkel.s) || 1 } } : {}),
+                     ...(q.rook ? { rook: { dx: Number(q.rook.dx) || 0, y: Number(q.rook.y) || 0 } } : {}),
+                     ...(q.vuur ? { vuur: { dx: Number(q.vuur.dx) || 0 } } : {}) })) : undefined,
+           // de voorgrondhut: een silhouet voor de camera dat vervaagt als er iemand achter staat (VOORHUT)
+           voorHutten: Array.isArray(o.voorHutten) ? o.voorHutten.filter(q => PROPS[q.k]).map(q => ({ x: Number(q.x), k: q.k, f: !!q.f,
+                     s: Number(q.s) || 1, ...(q.zak != null ? { zak: Number(q.zak) } : {}) })) : undefined,
            dorpLicht: !!o.dorpLicht,                    // brandende ramen, lichtplassen en slagschaduwen in het dorp (DORP)
            // dorpsdecor: id uit het VILLAGE-register, x in de wereld, flip en depth (0..1)
            village: (o.village || []).filter(q => VILLAGE[q.id])
@@ -74389,7 +74553,7 @@ const SUBS = {
   'Test 102: Savanna Vegetation': 'All the new savanna trees, shrubs and grass side by side, then a sandstorm',
   'Test 103: Middle Layer': 'Now and then a tree about fifty metres away, between the background and the ground',
   'Test 105: The Raid': 'The savanna map for Co-op: the bandit camp, the spawn rock, the village wall and the temple',
-  'Test 106: Village Depth': 'The village of The Raid with a second row of huts, a yard wall and village light',
+  'Test 106: Village Depth': 'The village of The Raid at three depths, with village light and a hut in front of the camera',
   'Test 96: Attack tickets': 'Only an enemy with a ticket attacks: one in front, one behind, the rest wait their turn',
   'Test 88: Mkuki': 'Amir in the Mkuki outfit of the spear tribe, every animation in one short walk',
   'Test 85: Roll outfit': 'V rolls in the normal outfit, C in the monk outfit, and he keeps what he rolled in',
@@ -81215,6 +81379,15 @@ sandboxEl.querySelectorAll('button[data-vloer]').forEach(b => b.onclick = () => 
 sandboxEl.querySelectorAll('button[data-sdorp]').forEach(b => b.onclick = () => { propLaad(b.dataset.sdorp); sbSchild(b.dataset.sdorp); });
 document.getElementById('sbdorplicht').onclick = e => {   // dorpslicht aan of uit (DORP)
   if (level){ level.dorpLicht = !level.dorpLicht; e.currentTarget.textContent = 'Village light: ' + (level.dorpLicht ? 'on' : 'off'); }
+  cv.focus();
+};
+document.getElementById('sbvoorhut').onclick = e => {   // de voorgrondhut aan (een stuk voor Amir uit) of weer weg (VOORHUT)
+  if (level){
+    const aan = !(level.voorHutten && level.voorHutten.length);
+    level.voorHutten = aan ? [{ x: playerX() - 450, k: 'hut_koepel_groot', s: 1.1 }] : [];
+    if (aan) propLaad('hut_koepel_groot');
+    e.currentTarget.textContent = 'Front hut: ' + (aan ? 'on' : 'off');
+  }
   cv.focus();
 };
 document.getElementById('sbhangers').onclick = e => {   // de hangers aan de hutten: knikkerzak, altijd twee, of uit
