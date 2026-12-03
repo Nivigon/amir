@@ -361,6 +361,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | het weer: regen, onweer, zandstorm, sneeuw en sneeuwstorm | `WEER`, `weerDoel`, `updateWeer` | notities/wegwijzers.md |
 | vegetatie, water, doornbos | `props`, `water`, `thickets` | notities/wegwijzers.md |
 | de savanne vegetatie: parasol-acacia, struiken en gras met windsheets uit Grok (kalm of sterk, links of rechts, wisselen als de lus rond is, storm naar links), en stille acacia's, baobabs en dode bomen; sandboxrij Vegetatie, Test 102 | `VEGW`, `vegwTeken`, `vegwKeuze`, `plantTeken`, `PROPS.acacia`, `veg`, `kleinBak` | notities/wegwijzers.md, design/savanne/vegetatie/README.md |
+| diepte in het savannedorp: een tweede rij hutten zonder deur en een erfmuurtje in de tussenlaag (`tussenErbij`), voorste hutten half over elkaar, en met `dorpLicht` brandende ramen, lichtplassen onder de fakkels en slagschaduwen (Test 106) | `DORP`, `dorpRaamTeken`, `dorpGrondTeken`, `tussenErbij`, `hut_rond_achter` | notities/wegwijzers.md |
 | de tussenlaag: hier en daar een boom, rots of hutje op zo'n vijftig meter, net achter de grond, in twee dieptes (voet achter de grondrand, kleiner, wazig, nevel in de kleur van het uitzicht, eigen parallax); `tussen: true` of een lijst (Test 103) | `TUSSEN`, `tussenTeken`, `tussenBak`, `tussenAuto` | notities/wegwijzers.md |
 | water: één materiaal voor plas, poel, rivier, waterval en bron (palet, rimpels, glinsters, schuim, regenringen, geruis); proefstuk Test 67 | `WATER`, `waterTeken`, `waterVoorTeken`, `waterStap` | notities/water.md |
 | de brug: een houten brug over een rivier, de galerij van de stad op straathoogte, je loopt er droog over (`brug: true` op een rivier) | `BRUG`, `brugTeken`, `brugIn` | notities/water.md |
@@ -515,6 +516,8 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `bandietGolf` | een oplopende golf bandieten: `{van, tot, ramp, max, dolk, niveau}`; met `niveau: true` komt een nieuwe rover alleen op de hoogte waar Amir staat, en telt een rover die op een ander niveau vastzit niet mee (Rivier 14) (zie `notities/velden.md`) |
 | `duel` | per kooiman-spawn `{x, k: 'kooiman', duel}`; standaard aan is het 1-op-1 duel, `duel: false` de gewone kooiman (zie `notities/velden.md`) |
 | `props` | decor: `{x, k, s, f, v}`, `k` uit `PROPS`, `f` spiegelen, `v` verre laag |
+| `tussenErbij` | extra stukken in de tussenlaag bovenop `tussen: true`, in dezelfde vorm: de tweede rij van het dorp, `hut_rond_achter`, `hut_koepel_achter`, `erf_muur` (alleen Test 106, zie "diepte in het savannedorp" in `notities/wegwijzers.md`) |
+| `dorpLicht` | `true`: brandende ramen in de hoge koepel, een lichtplas onder elke fakkel en een slagschaduw van elke hut over de grond (`DORP`, alleen Test 106) |
 | `tussen` | de tussenlaag (`TUSSEN`): `true` voor een vaste spreiding uit de levelnaam, of `[{x, k, d, s, blur, nevel, zak, par, f}]`, `k` een soort uit PROPS, `d` `dicht` of `ver` (de standaard per diepte staat in `TUSSEN.diepte`); niet in de stad of het regenwoud (alleen Test 103) |
 | `village` | dorpsplaten uit `VILLAGE`: `{id, x, depth, flip}` |
 | `gaps` | ravijnen: `{x, w}` |
@@ -688,6 +691,7 @@ Welk script draai je na welke wijziging (de volledige uitleg staat in `notities/
 - **Dierenkooien** (`design/stad/kooi/`, uit de Grok-segmenten in `bron/` en het blad van `galerij.png`) → `tools/kooi_bak.py`, en het deurtje (`deur.png`) `tools/kooi_deur.py`, daarna `gen-offline-manifest.py`
 - **Tonnen** (`design/stad/ton/`, uit de Grok-platen in `bron/`) → `tools/ton_kleur.py`, daarna `gen-offline-manifest.py`
 - **Savanne-opstapjes** (`design/opstap/savanne_onder.png` uit de grondrand, `savanne_eind.png` uit de Grok-plaat in `bron/`) → `tools/savanne_opstap.py`, daarna `gen-offline-manifest.py`
+- **De achterkant van het savannedorp** (`design/savanne/hutten/hut_rond_achter.png`, `hut_koepel_achter.png`, `design/savanne/wal/erfmuur.png`, uit de hutten en de achtermuur van The Raid) → `tools/hut_achter.py`, daarna `gen-offline-manifest.py`; een andere hutplaat vraagt nieuwe deurvakken in het script
 - **Hangers aan de savannegebouwen** (`design/savanne/hangers/hanger_*.png`, verkleind uit de uitgeknipte Grok-platen in `bron/`, 518 px per Amir-hoogte) → `gen-offline-manifest.py`; een nieuw gebouw krijgt hangers met een regel in `HANGER.haken` (de plaat en twee ophangpunten)
 - **Hutten en putten van het savannedorp** (`design/savanne/hutten/`, `design/savanne/putten/`, ook na een nieuwe Grok-plaat op wit) → `tools/rand_ontwit.py` (haalt de witte franje en het ingesloten wit weg), daarna `gen-offline-manifest.py`
 - **Savanne vegetatie** (`design/savanne/vegetatie/`, ook na een nieuwe Grok-plaat of windsheet op wit) → `tools/veg_ontwit.py` (de witte franje weg, en bij de dode bomen de gaten die het knippen in de lichte bast sloeg), daarna `gen-offline-manifest.py`. Witte randjes horen er nooit in, ook niet bij andere vegetatie
