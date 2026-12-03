@@ -26954,8 +26954,23 @@ const ONTW = {
 };
 let stokKwijt = false;
 const ontwVlucht = [], losseStokken = [];
-let losStokImg = null;
-function ontwLaad(){ if (!losStokImg){ losStokImg = new Image(); losStokImg.src = 'design/stokken/los.png'; } }
+// de losse stok per soort (tools/stok_los.py): '' de gewone en Hardwood (los.png), anders los_<soort>.png. De stokken die
+// wegvliegen zijn de stokken die je op dat moment had (ontwStokSoorten), niet altijd de gewone
+const losStokImgs = {};
+function ontwStokImg(los){
+  const n = los || '';
+  if (!losStokImgs[n]){ losStokImgs[n] = new Image(); losStokImgs[n].src = 'design/stokken/' + (n ? 'los_' + n : 'los') + '.png'; }
+  return losStokImgs[n];
+}
+function ontwLaad(){ ontwStokImg(''); }
+// welke twee stokken je nu in je handen hebt, als naam voor ontwStokImg: de skin uit de winkel (Lion Claw, Gold King,
+// Ardhi's Grip) twee keer, of Kovu en de stok ernaast (kovu1 is Kovu met de gewone stok)
+function ontwStokSoorten(){
+  const s = stokSkinNu();
+  if (!s) return ['', ''];
+  if (s.startsWith('kovu')) return ['kovu', s === 'kovu1' ? '' : s.slice(5)];
+  return [s, s];
+}
 function ontwReset(){ stokKwijt = false; ontwVlucht.length = 0; losseStokken.length = 0; }
 function wapenKwijt(fromLeft){
   if (!ONTW.aan || dead || !running) return;
@@ -26965,8 +26980,9 @@ function wapenKwijt(fromLeft){
   if (STOK_AAN && stokBank){
     if (stokKwijt) return;
     stokKwijt = true; stokBuf = false; atkStok = null; atkFrame = -1; atkAcc = 0; stokBlok.f = -1; stokBlok.vast = false; stokBlok.venster = 0;
-    vlieg('stok', 1.1, 0.9, 0.4); vlieg('stok', 0.75, 1.15, -0.6);
-    ontwLaad();
+    const [los1, los2] = ontwStokSoorten();
+    vlieg('stok', 1.1, 0.9, 0.4, { los: los1 }); vlieg('stok', 0.75, 1.15, -0.6, { los: los2 });
+    ontwStokImg(los1); ontwStokImg(los2);
   } else if (spearFound && !mesInHand()){
     const blauw = speerBlauw;
     spear = false; spearFound = false; spearX = null; spearH = null; thr = null; atkFrame = -1; atkAcc = 0; swFrame = -1;
@@ -26996,7 +27012,7 @@ function ontwStap(dt){
       ontwVlucht.splice(i, 1);
       puffWorld(v.x, 3, 0, 0.8, vloer);
       if (v.soort === 'speer') eigenSpeerLos(v.x, v.dir, v.blauw, vloer);
-      else losseStokken.push({ x: v.x, h: vloer, f: v.dir, rot: (v.vr > 0 ? 1 : -1) * 0.08 });
+      else losseStokken.push({ x: v.x, h: vloer, f: v.dir, rot: (v.vr > 0 ? 1 : -1) * 0.08, los: v.los || '' });
     }
   }
   // de stokken zijn weg (een reset van iets anders): dan heb je ze weer
@@ -27015,10 +27031,12 @@ function stokOpraap(){
   flashHint('Sticks back in hand');
   return true;
 }
-// een stok (vliegend of liggend): x is het midden, rot de draaiing
-function ontwStokTeken(sx, gy, scale, rot, f, a){
-  if (!losStokImg || !imgReady(losStokImg)) return;
-  const L = CHAR_H * scale * ONTW.len, Hh = L * losStokImg.naturalHeight / losStokImg.naturalWidth;
+// een stok (vliegend of liggend): x is het midden, rot de draaiing, los de soort (ontwStokImg); de gewone stok is
+// 360 px breed en ONTW.len lang, een andere even groot naar verhouding (een kop maakt hem langer)
+function ontwStokTeken(sx, gy, scale, rot, f, a, los){
+  const losStokImg = ontwStokImg(los);
+  if (!imgReady(losStokImg)) return;
+  const L = CHAR_H * scale * ONTW.len * losStokImg.naturalWidth / 360, Hh = L * losStokImg.naturalHeight / losStokImg.naturalWidth;
   ctx.save(); ctx.globalAlpha = a == null ? 1 : a;
   ctx.translate(sx, gy); ctx.rotate(rot); ctx.scale(f < 0 ? -1 : 1, 1);
   ctx.drawImage(losStokImg, -L / 2, -Hh * 0.32, L, Hh);   // de stok ligt op zijn as (de wikkel hangt eronder)
@@ -27027,7 +27045,7 @@ function ontwStokTeken(sx, gy, scale, rot, f, a){
 function ontwTeken(groundY, scale, cx){
   for (const v of ontwVlucht){
     const sx = cx + (v.x - world), gy = groundY - v.h * scale;
-    if (v.soort === 'stok') ontwStokTeken(sx, gy, scale, v.rot, v.dir);
+    if (v.soort === 'stok') ontwStokTeken(sx, gy, scale, v.rot, v.dir, 1, v.los);
     else if (imgReady(javImg)){
       const len = javLen(scale), kk = len / JAV.w;
       ctx.save(); ctx.translate(sx, gy); ctx.rotate(v.rot); ctx.translate(len / 2, 0); javTeken(v.blauw, kk, 'plat'); ctx.restore();
@@ -27036,7 +27054,7 @@ function ontwTeken(groundY, scale, cx){
   const bij = stokOpraapBij();
   for (const k of losseStokken){
     const sx = cx + (k.x - world), gy = groundY - k.h * scale - CHAR_H * scale * 0.025;
-    ontwStokTeken(sx, gy, scale, k.rot, k.f);
+    ontwStokTeken(sx, gy, scale, k.rot, k.f, 1, k.los);
   }
   if (bij){                                          // de E, zoals bij een speer op de grond
     const k = losseStokken[0], sx = cx + (k.x - world), gy = groundY - k.h * scale - CHAR_H * scale * 0.35;
@@ -27048,7 +27066,7 @@ function ontwTeken(groundY, scale, cx){
   if (typeof pvp !== 'undefined' && pvp && pvp.coop && pvp.anders) for (const p in pvp.anders){
     if (+p === pvp.mij) continue;
     const g = pvpAnderNu(p); if (!g || !g.lk) continue;
-    for (const k of g.lk) ontwStokTeken(cx + (k[0] - world), groundY - k[1] * scale - CHAR_H * scale * 0.025, scale, k[3] || 0, k[2]);
+    for (const k of g.lk) ontwStokTeken(cx + (k[0] - world), groundY - k[1] * scale - CHAR_H * scale * 0.025, scale, k[3] || 0, k[2], 1, k[4] || '');
   }
 }
 // "Disarmed" boven Amir, zoals Dazed
@@ -84268,7 +84286,7 @@ function pvpStap(rdt){
     pvpZendSnel(Object.assign({ t: 's', q: ++pvp.qs, tm: +pvpNu().toFixed(3), ak: pvp.coop && !pvp.host && pvp.nets[0] ? pvp.nets[0].v.q : undefined, x: Math.round(playerX()), h: Math.round(ph), f: facing, hu: +hurt.toFixed(2),
       sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
       iv: invuln > 0 ? 1 : 0, bk: pvp.coop && stokBlokOp() ? 1 : undefined, du: +duckT.toFixed(2), ds: +duckShare.toFixed(2), ...mkSpeerZend(),
-      bl: pvpBlindT > 0 ? 1 : undefined, lm: pvp.dw ? pvp.levens : undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2)]) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof, en mijn hartjes (Extra life)   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
+      bl: pvpBlindT > 0 ? 1 : undefined, lm: pvp.dw ? pvp.levens : undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof, en mijn hartjes (Extra life)   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
   }
   if (pvp.coop) mpcVriesWacht(rdt);                 // Co-op: een freeze die niet afloopt laat Amir niet voorgoed staan
   if (pvp.coop) mpcSlagWacht(rdt);                  // Co-op: een slag die op een frame blijft staan gaat los, en de stand gaat naar de tester-logging
