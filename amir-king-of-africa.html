@@ -853,6 +853,10 @@
   #wkkamer .weg{display:none!important}
   .wkk-goud{position:absolute;right:290px;top:20px;display:flex;align-items:center;gap:8px;font-size:28px;color:#f6d77a;text-shadow:0 2px 0 #1c1008,0 0 6px rgba(0,0,0,.6);pointer-events:none}
   .wkk-goud i{width:30px;height:30px;background:url(design/winkel_ui/munt.png) center/contain no-repeat}
+  /* het doek met Buy en Sell als een groep die krimpt in een laag venster, zodat hij boven Leave, Ready en Undo
+     blijft (wkkSchaal); anders lagen die onder de 722 px hoogte over Buy en Sell */
+  #wkkamer > .wkk-rechts{position:absolute;right:0;top:0;width:370px;height:648px;transform:scale(var(--wks,1));transform-origin:top right;pointer-events:none}
+  .wkk-rechts > *{pointer-events:auto}
   .wkk-doek{position:absolute;right:20px;top:60px;width:248px;height:507px;background:url(design/winkel_ui/doek.png) center/100% 100% no-repeat;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
   .wkk-doek::before,.wkk-doek::after{content:'';position:absolute;top:-60px;width:4px;height:66px;background:repeating-linear-gradient(160deg,#9a7448 0 3px,#6b4a2a 3px 5px)}
   .wkk-doek::before{left:46px}.wkk-doek::after{right:46px}
@@ -3273,6 +3277,7 @@
           <button type="button" class="wkk-knop" id="kmklaar">Done</button>
         </div>
       </div>
+      <div class="wkk-rechts" id="wkkrechts">
       <div class="wkk-doek"><div class="wkk-in">
         <span class="wkk-upg" id="wkkupg"></span>
         <b id="wkknaam"></b>
@@ -3285,6 +3290,7 @@
       </div></div>
       <button type="button" class="wkk-knop wkk-koop" id="wkkkoop">Buy</button>
       <button type="button" class="wkk-knop wkk-verkoop weg" id="wkkverkoop">Sell</button>
+      </div>
       <p class="wkk-bericht" id="wkkbericht"></p>
       <button type="button" class="wkk-knop wkk-klein wkk-undo weg" id="wkkundo"></button>
       <button type="button" class="wkk-knop wkk-klein" id="wkkdicht">Leave</button>
@@ -88570,8 +88576,17 @@ document.getElementById('wkkundo').onclick = () => mpcUndo();
 document.getElementById('wkkdicht').onclick = () => winkelUIDicht();
 document.getElementById('wkkklaar').onclick = () => mpcKlaarDruk();
 // het doek: wat gekozen is, met de upgrades eronder (een hover laat zien wat ze doen, een klik kiest ze)
+// het doek met Buy en Sell (648 px hoog) eindigt boven de onderste knoppen (die beginnen 74 px van onder): in een
+// laag venster krimpt de groep, nooit kleiner dan de helft
+function wkkSchaal(){
+  const k = document.getElementById('wkkamer'), h = document.getElementById('winkelui').clientHeight;
+  if (!k || !h) return;
+  k.style.setProperty('--wks', Math.max(0.5, Math.min(1, (h - 82) / 648)).toFixed(3));
+}
+addEventListener('resize', wkkSchaal);
 function wkkToon(){
   const C = mpcWs(); if (!C || !wkkAan()) return;
+  wkkSchaal();
   if (kivMantel()){ kivMantelToon(); return; }
   const e = wkkKeus(), zet = (id, t) => { document.getElementById(id).textContent = t || ''; };
   zet('wkkgoud', String(C.goud));
