@@ -60191,6 +60191,17 @@ function reiMove(s, stap, plats, cliff){
   if (knockBlocked(s, nx, plats, cliff, REI.lijfHalf * reiP(), 80)) return false;
   s.x = nx; return true;
 }
+// het anker schuift na een aanval of een beeldwissel naar waar zijn voeten nu staan; ook dat gaat niet door een muur of
+// over een rand. Zonder dit schoof hij na een uitval op de dichte poort van The Raid de wal in, en zette vloerBij hem
+// op het dak. Geblokkeerd schuift hij tot vlak voor de muur (reiPl en reiCl: plats en cliff van dit beeld)
+let reiPl = null, reiCl = null;
+function reiAnkerZet(s, nx, half){
+  if (!reiPl || nx === s.x){ s.x = nx; return; }
+  half = half ?? REI.lijfHalf * reiP();
+  if (!knockBlocked(s, nx, reiPl, reiCl, half, 80)){ s.x = nx; return; }
+  const d = nx > s.x ? 1 : -1;
+  while (Math.abs(nx - s.x) > 4 && !knockBlocked(s, s.x + d * 4, reiPl, reiCl, half, 80)) s.x += d * 4;
+}
 function reiKapRaak(s){
   const D = REI_DATA, P = reiP(), g = reiScale(), px = playerX();   // D in spritepixels (maal g), REI in proefpixels (maal P)
   // de strook loopt van vlak achter zijn anker tot voorbij het blad: wie tegen hem aan of onder hem staat krijgt de
@@ -60536,6 +60547,7 @@ function updateReinier(s, dt, plats, cliff){
   if (s.rugStok > 0) s.rugStok = Math.max(0, s.rugStok - dt);
   if (s.kwijt > 0) s.kwijt = Math.max(0, s.kwijt - dt);
   s.idleT = reiIdle(s) ? (s.idleT || 0) + dt : 0;             // de idle begint bij beeld 0 (uitR) als hij in de klaarstand komt
+  reiPl = plats; reiCl = cliff;
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);
   const P = reiP(), px = playerX(), dx = px - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
   if (s.vrij) return;
@@ -60606,7 +60618,7 @@ function updateReinier(s, dt, plats, cliff){
       s.t -= s.seq[s.si][2]; s.si++;
       if (s.si >= s.seq.length){
         const dr = s.seq[s.seq.length - 1][0] === 'draai';
-        s.x -= s.face * (dr ? D.draaiDisp : D.uitDisp) * reiScale();   // het anker schuift op naar waar hij nu staat
+        reiAnkerZet(s, s.x - s.face * (dr ? D.draaiDisp : D.uitDisp) * reiScale());   // het anker schuift op naar waar hij nu staat (niet door een muur)
         s.klaarF = dr ? D.draaiR : D.uitR; s.st = 'klaar'; s.t = 0;
         if (reiTrek(s, 'kettingZak', () => [1, 1, 0])) s.t = REI.klaar - REI.ketting;   // hij pakt door: nauwelijks een adempauze
       }
@@ -60862,13 +60874,13 @@ function rei2KappenTrek(s){
   return s.zak.pop();
 }
 function rei2Schuif(s, vanF){                                     // het anker schuift naar waar zijn voeten nu staan
-  const D = REI2_DATA; s.x = rei2WX(s, D.voet[vanF] - D.voet.i0);
+  const D = REI2_DATA; reiAnkerZet(s, rei2WX(s, D.voet[vanF] - D.voet.i0), REI2.lijfHalf * rei2S());
 }
 // van het ene beeld naar een beeld uit een andere reeks (staan naar rennen en terug): het midden onder zijn voeten blijft
 // op zijn plek (midden, uit tools/rei2_kleur.py --midden; 'voet' is in de vechtstand de achterste voet en in de ren de steunvoet)
 function rei2Wissel(s, van, naar){
   const V = REI2_DATA.midden || REI2_DATA.voet; if (V[van] == null || V[naar] == null) return;
-  s.x = rei2WX(s, V[van] - V[naar]); s.f = naar;
+  reiAnkerZet(s, rei2WX(s, V[van] - V[naar]), REI2.lijfHalf * rei2S()); s.f = naar;
 }
 function rei2KapRaak(s){
   const D = REI2_DATA, w = rei2W(), px = playerX();
@@ -61085,6 +61097,7 @@ function rei2ZoneTeken(s, bodyX, voeten, scale){
 }
 // ---- het gedrag ----
 function updateReinier2(s, dt, plats, cliff){
+  reiPl = plats; reiCl = cliff;
   reiStemStap(s, dt);
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
   if (s.schok > 0 && s.st !== 'dood') s.schok = Math.max(0, s.schok - dt);
