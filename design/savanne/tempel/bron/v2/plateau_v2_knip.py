@@ -95,3 +95,38 @@ uit[yy >= VOET_ONDER] = 0
 naar = sys.argv[1] if len(sys.argv) > 1 else 'tempel_plateau.png'
 Image.fromarray(uit.clip(0, 255).astype(np.uint8), 'RGBA').save(naar)
 print(naar, Wt, 'x', H, 'looplijnen', [L - RISE * k for k in range(1, 5)], 'voorranden', [F(k) for k in range(1, 5)])
+
+# ---- kleur voor The Raid ----
+# Grok gaf een lichter, roziger leem dan de rest van het dorp. In Lab zetten we het gemiddelde en de spreiding van de
+# plateau (vloeren en voorkant) op die van de muur van het heiligdom (tempel.png), zodat plateau en heiligdom een geheel
+# zijn en bij de wal passen; de vloeren blijven daarbij lichter dan de voorkant. De voet gaat naar de kleur van de
+# kleigrond (savanne/grond/grond.png), zodat hij in de grond wegloopt in plaats van als een lichte streep erop te liggen.
+from skimage import color as skc
+def lab_stats(rgb):
+    lab = skc.rgb2lab(rgb / 255.0); return lab.reshape(-1, 3).mean(0), lab.reshape(-1, 3).std(0)
+def overzet(rgb, bron_st, doel_st, sterk=1.0):
+    lab = skc.rgb2lab(rgb / 255.0)
+    m0, s0 = bron_st; m1, s1 = doel_st
+    nieuw = (lab - m0) / np.maximum(s0, 1e-3) * (s0 + (s1 - s0) * sterk * np.array([0.6, 1, 1])) + m0 + (m1 - m0) * sterk
+    return (skc.lab2rgb(nieuw) * 255).clip(0, 255)
+def vol(f, rij=None):
+    a = np.asarray(Image.open(f).convert('RGBA')).astype(float)
+    if rij is not None: a = a[rij[0]:rij[1]]
+    return a[..., :3][a[..., 3] > 240]
+img = np.asarray(Image.open(naar).convert('RGBA')).astype(float)
+rgb, alf = img[..., :3], img[..., 3]
+muur = vol('tempel.png', (150, 500))
+muur = muur[(muur[:, 0] - muur[:, 2]) > 45]                 # alleen het warme leem van de muur, niet de palen en het altaarsteen
+grond = vol('../grond/grond.png')
+lijf = (alf > 240) & (yy < VOET_TOP)
+voet = (alf > 40) & (yy >= VOET_TOP)
+st_lijf = lab_stats(rgb[lijf][None]); st_muur = lab_stats(muur[None])
+st_voet = lab_stats(rgb[voet][None]); st_grond = lab_stats(grond[None])
+LIJF_K, VOET_K = 0.7, 0.75
+uitrgb = rgb.copy()
+a = overzet(rgb, st_lijf, st_muur, LIJF_K)
+b = overzet(rgb, st_voet, st_grond, VOET_K)
+w = np.clip((yy - (VOET_TOP - 6)) / 12, 0, 1)[..., None]  # zacht van lijf naar voet
+uitrgb = a * (1 - w) + b * w
+Image.fromarray(np.dstack([uitrgb, alf]).clip(0, 255).astype(np.uint8), 'RGBA').save(naar)
+print('kleur: lijf naar de muur van het heiligdom, voet naar de kleigrond')

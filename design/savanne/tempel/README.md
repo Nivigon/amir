@@ -68,6 +68,9 @@ gesneden totempalen met een rode band, net naast de muur. Het dak is beloopbaar,
   trede het bovenvlak op 52 px, de voorkant op 29 px per stap en de voet eronder; naast elk stootbord blijft een schuin
   stukje van de hogere trede zichtbaar, zoals Grok het tekende. `bron/v2/contactblad.jpg` toont Amir op elke looplijn
   (`bron/v2/contactblad.py`).
+- Kleur voor The Raid: Grok gaf een lichter, roziger leem. Het knipscript zet het plateau in Lab op het warme leem van
+  de muur van het heiligdom (sterkte 0,7) en de voet op de kleigrond (0,75), zodat het plateau bij het heiligdom en de wal
+  past en de voet in de grond wegloopt. Het origineel van Grok staat als `bron/v2/plateau_grok_960a1379.jpg`.
 - `bron/plateau_grok_949411db.png` (de vorige versie, met `bron/tempel_knip.py`) is de rij y 400 tot 900 van het origineel (1728 x 1152), op ware grootte.
 - `bron/tempel_grok_7a24b336.png` is het hele origineel (2336 x 848); `bron/tempel_grok_178fdd62.png` de uitsnede (200, 100)
   tot (2128, 800) van de vorige versie.
