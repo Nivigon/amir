@@ -150,7 +150,7 @@ Drie dieptes (3-12-2026, op verzoek: de deuren geven geen toegang, dus de hutten
   Staat Amir of een vijand er half achter (het midden van zijn lijf binnen de dichte rij van het silhouet op halve
   Amir-hoogte), dan vervaagt hij in zo'n 0,2 s naar 40 procent en de lichtrand eerder dan het silhouet. Gekozen door de
   opdrachtgever: de hele hut vervaagt, voor iedereen (geen uitsparing, geen verstoppertje voor vijanden).
-Alleen Test 106; The Raid nog niet. Sandbox onder Savannedorp: **Front hut** (een voorgrondhut voor Amir uit, of weer weg);
+In Test 106 en sinds 4-12-2026 ook als standaard in The Raid (`MP_RAID_LEVEL`, dezelfde lagen op dezelfde plekken); in Co-op laten ook de teamgenoten de voorgrondhut vervagen. Sandbox onder Savannedorp: **Front hut** (een voorgrondhut voor Amir uit, of weer weg);
 de lichtrand gaat met Village light mee.
 
 ## achtergrondlagen, uitzicht per level
