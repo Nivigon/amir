@@ -162,3 +162,24 @@ function hsMapLijst(){
 
 4. Opslaan en **Implementeren, Implementaties beheren**, potloodje, **Versie: Nieuwe versie**, Implementeren. Het tabblad
    begint leeg: potjes van daarvoor staan er niet in.
+
+## Het wapen solo, en de top 3 op het eindscherm (04-12-2026)
+
+Gevraagd: bij de solo scores zien of het Mkuki (de speer) of Bhubesi (de stokken) was, en op het eindscherm een top 3.
+
+- De regel `eind` krijgt `wapens` mee (`hsWapens`, in `tlogCoop`): per speler `mkuki` of `bhubesi`, in de volgorde van de
+  namen in `hsTeam`, met ` + `. Niet `wapen`: dat veld bestaat al in de log (het eigen wapen, uit `tlogInfo`).
+- Een solo team heet op elk scorebord "Tom (Mkuki)" of "Tom (Bhubesi)" (`hsNaam`): in het overzicht High scores, de regel
+  per aantal spelers eronder, de top 3 van The Raid en de top 3 op het eindscherm. Een team van meer spelers blijft de
+  namen. De beste per team blijft een regel: speel je solo met de stokken een hogere score dan met de speer, dan staat er
+  Bhubesi bij. Een regel van voor deze stap heeft geen wapen en staat er zonder haakjes.
+- Op het eindscherm van Co-op Survival (niet The Raid, die had er al een) staat onder het record de top 3 van alle teams
+  met evenveel spelers, op score, met dit potje erin als het telt (`hsEindTop`).
+
+**Het Apps Script** moet het wapen opslaan en teruggeven. Zolang het dat niet doet, staan de namen er zonder wapen.
+
+1. Op beide tabbladen (Highscores en Highscores per map) in cel K1 de kop `wapen` typen.
+2. In `hsRegel` en in `hsMapRegel` achteraan de `rij` erbij: `, notitieVeilig(d.wapens || '')` (na `notitieVeilig(d.tester)`).
+3. In `hsLijst` en in `hsMapLijst` de `getRange(2, 1, n, 10)` wordt `getRange(2, 1, n, 11)`, en in de `map` erbij:
+   `wapen: String(r[10] || '').replace(/^'/, '')`.
+4. Opslaan en **Implementeren, Implementaties beheren**, potloodje, **Versie: Nieuwe versie**, Implementeren.

@@ -74854,7 +74854,7 @@ function tlogCoop(){
   if (!mpCoopAan()) return {};
   const C = pvp.coop;
   return { ronde: C.ronde, score: C.score, kaart: typeof mpcVersieNu !== 'undefined' ? mpcVersieNu : '', spelers: pvp.spelers ? pvp.spelers.length : 0,
-           host: !!pvp.host, map: (pvp.regels && pvp.regels.kaart) || 'dye', team: hsTeam(), ...(C.ep ? { epLevel: C.ep.i + 1 } : {}) };
+           host: !!pvp.host, map: (pvp.regels && pvp.regels.kaart) || 'dye', team: hsTeam(), wapens: hsWapens(), ...(C.ep ? { epLevel: C.ep.i + 1 } : {}) };
 }
 // wie Amir het laatst raakte: de naam van de functie die hurtPlayer aanriep (updateBandiet, schbSlag, ...), of zelf meegegeven
 function tlogBron(naam){
@@ -75103,6 +75103,19 @@ function hsTeam(){
   return pvp.spelers.map(q => eigen(q) || mpSpelerNoem(q) || '?').sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())).join(' + ');
 }
 function hsSleutel(t){ return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+// het wapen van elke speler, in de volgorde van de namen in hsTeam: 'mkuki' (de speer) of 'bhubesi' (de stokken), met ' + '
+function hsWapens(){
+  if (!pvp || !pvp.spelers) return '';
+  const eigen = q => q === pvp.mij && !(pvp.naam && pvp.naam[q]) && tlogRol() === 'tester' && tlogLees(TLOG.naamKey);
+  return pvp.spelers.map(q => ({ n: eigen(q) || mpSpelerNoem(q) || '?', w: pvp.wapen && pvp.wapen[q] === 'stok' ? 'bhubesi' : 'mkuki' }))
+    .sort((a, b) => a.n.toLowerCase().localeCompare(b.n.toLowerCase())).map(x => x.w).join(' + ');
+}
+// de naam op een scorebord: solo met het wapen erachter, "Tom (Mkuki)" of "Tom (Bhubesi)" (een oude regel heeft geen wapen)
+function hsNaam(x){
+  const t = String((x && x.team) || ''), w = String((x && x.wapen) || '');
+  if (t.includes(' + ') || !/^(mkuki|bhubesi)$/.test(w)) return t;
+  return t + ' (' + (w === 'bhubesi' ? 'Bhubesi' : 'Mkuki') + ')';
+}
 // de laatst opgehaalde lijst blijft op dit apparaat bewaard (HS_OPSLAG): het overzicht staat dan meteen in beeld en wordt
 // bijgewerkt zodra de Sheet antwoordt (het Apps Script doet er een paar seconden over, de eerste keer soms langer)
 const HS_OPSLAG = 'amir.hs';
@@ -75127,8 +75140,8 @@ function hsMetEigen(lijst, e){
   const l = (lijst || []).map(x => Object.assign({}, x)), team = hsTeam(), k = hsSleutel(team);
   if (!e || !team) return l;
   const m = l.find(x => hsSleutel(x.team) === k);
-  if (!m) l.push({ team, score: e.score, ronde: e.ronde, kills: e.kills, nieuw: true });
-  else if (e.score > (+m.score || 0)) Object.assign(m, { score: e.score, ronde: e.ronde, kills: e.kills, nieuw: true });
+  if (!m) l.push({ team, score: e.score, ronde: e.ronde, kills: e.kills, wapen: hsWapens(), nieuw: true });
+  else if (e.score > (+m.score || 0)) Object.assign(m, { score: e.score, ronde: e.ronde, kills: e.kills, wapen: hsWapens(), nieuw: true });
   return l.sort((a, b) => (+b.score || 0) - (+a.score || 0));
 }
 // de beste van dit team in de Sheet zoals hij was voor het potje (HS.voor), gevraagd bij de start (mpCoopStart). Bij het
@@ -75155,6 +75168,31 @@ function hsEindToon(e, lokaal, hoog, rec){
   // geen lijst van voor het potje: nu vragen, en staat dit potje er al in (zelfde score, ronde en kills), dan telt hij niet als oude
   hsVraag(lijst => toon(lijst && lijst.filter(x => !(hsSleutel(x.team) === hsSleutel(team) && +x.score === e.score && +x.ronde === e.ronde && +x.kills === e.kills))), true);
 }
+// op het eindscherm van Co-op Survival (niet The Raid, die heeft zijn eigen top 3): de top 3 van alle teams met evenveel
+// spelers, op score, solo met het wapen erbij. Telt dit potje (iemand logt), dan staat het erin en licht het op
+function hsEindTop(e, el){
+  const n = pvp.spelers.length, team = hsTeam(), k = hsSleutel(team), telt = tlogAan() && !!team;
+  const blok = document.createElement('div'); blok.className = 'raidk raideind'; el.insertBefore(blok, el.lastElementChild);
+  const p = (t, c) => { const q = document.createElement('p'); q.className = c; q.textContent = t; blok.append(q); };
+  const kop = 'Top 3 ' + (n === 1 ? 'solo' : 'with ' + n + ' players');
+  const toon = lijst => {
+    blok.innerHTML = ''; p(kop, 'rt');
+    if (!lijst){ p('No connection to the scoreboard.', 'rl'); return; }
+    const l = (telt ? hsMetEigen(lijst, e) : lijst.slice()).filter(x => raidAantal(x.team) === n).sort((a, b) => (+b.score || 0) - (+a.score || 0));
+    if (!l.length){ p(n === 1 ? 'No solo scores yet.' : 'No scores yet with ' + n + ' players.', 'rl'); return; }
+    const tab = document.createElement('table');
+    l.slice(0, 3).forEach((x, j) => {
+      const tr = document.createElement('tr'); if (team && hsSleutel(x.team) === k) tr.className = 'ik';
+      for (const [v, c] of [[j + 1, 'n'], [hsNaam(x), ''], [x.score, 'r']]){ const td = document.createElement('td'); td.textContent = v; if (c) td.className = c; tr.append(td); }
+      tab.append(tr);
+    });
+    blok.append(tab);
+  };
+  if (HS.voor){ toon(HS.voor); return; }
+  p(kop, 'rt'); p('Loading...', 'rl');
+  // zonder lijst van voor het potje: staat dit potje er al in (zelfde score, ronde en kills), dan telt hij als het potje van nu
+  hsVraag(lijst => toon(lijst && lijst.filter(x => !(hsSleutel(x.team) === k && +x.score === e.score && +x.ronde === e.ronde && +x.kills === e.kills))));
+}
 // het scherm Multiplayer gaat open: de lijst alvast ophalen, zodat hij er al is als je op High scores drukt
 function hsVooruit(){ if (!HS) return; hsBewaard(); if (!HS.bezig && Date.now() - HS.t > 15000) hsVraag(() => {}); }
 // het overzicht onder Multiplayer: elk team met zijn beste score, je eigen naam erin licht op. Is er al een lijst (opgehaald
@@ -75180,7 +75218,7 @@ function hsOverzichtVul(el, lijst, bijwerken, geenVerbinding){
       const tr = document.createElement('tr');
       const leden = String(x.team || '').split(' + ');
       if (ik && leden.some(n => hsSleutel(n) === ik)) tr.className = 'ik';
-      for (const v of [i + 1, x.team, leden.length, x.score, x.ronde || '', x.map === 'ishmul' ? 'Ishmul' : x.map === 'raid' ? 'The Raid on Ndarakwe' : x.map ? 'The Dye Yard' : '']){
+      for (const v of [i + 1, hsNaam(x), leden.length, x.score, x.ronde || '', x.map === 'ishmul' ? 'Ishmul' : x.map === 'raid' ? 'The Raid on Ndarakwe' : x.map ? 'The Dye Yard' : '']){
         const td = document.createElement('td'); td.textContent = v; tr.append(td);
       }
       tab.append(tr);
@@ -75189,7 +75227,7 @@ function hsOverzichtVul(el, lijst, bijwerken, geenVerbinding){
     // per aantal spelers het beste team
     const per = {}; for (const x of lijst){ const n = String(x.team || '').split(' + ').length; if (!per[n]) per[n] = x; }
     const s = document.createElement('p'); s.className = 'mphsper';
-    s.textContent = Object.keys(per).sort().map(n => (n === '1' ? 'Solo' : n + ' players') + ': ' + per[n].score + ' (' + per[n].team + ')').join('   ');
+    s.textContent = Object.keys(per).sort().map(n => (n === '1' ? 'Solo' : n + ' players') + ': ' + per[n].score + ' (' + hsNaam(per[n]) + ')').join('   ');
     el.append(s);
 }
 // ---- The Raid: de kaart met de uitleg en de top 3 (RAIDKAART) ----
@@ -75208,7 +75246,7 @@ function raidLijst(perMap, n, e){
   const l = (perMap || []).filter(x => x.map === RAIDKAART.map && raidAantal(x.team) === n).map(x => Object.assign({}, x));
   const team = hsTeam(), k = hsSleutel(team);
   if (e && team){
-    const m = l.find(x => hsSleutel(x.team) === k), nu = { team, ronde: e.ronde, score: e.score, nieuw: true };
+    const m = l.find(x => hsSleutel(x.team) === k), nu = { team, ronde: e.ronde, score: e.score, wapen: hsWapens(), nieuw: true };
     if (!m) l.push(nu); else if (raidBeter(nu, m) > 0) Object.assign(m, nu);
   }
   return l.sort((a, b) => raidBeter(b, a));
@@ -75236,7 +75274,7 @@ function raidTopVul(el, n, lijst, kop){
   const tab = document.createElement('table');
   lijst.slice(0, RAIDKAART.top).forEach((x, j) => {
     const tr = document.createElement('tr'); if (team && hsSleutel(x.team) === k) tr.className = 'ik';
-    for (const [v, c] of [[j + 1, 'n'], [x.team, ''], ['Round ' + (+x.ronde || 0), 'r']]){ const td = document.createElement('td'); td.textContent = v; if (c) td.className = c; tr.append(td); }
+    for (const [v, c] of [[j + 1, 'n'], [hsNaam(x), ''], ['Round ' + (+x.ronde || 0), 'r']]){ const td = document.createElement('td'); td.textContent = v; if (c) td.className = c; tr.append(td); }
     tab.append(tr);
   });
   el.append(tab);
@@ -87486,7 +87524,7 @@ function mpcEindToon(e){
   regel('Survived until round ' + e.ronde + ', in ' + m + ':' + s + ' (' + e.kills + ' kills)');
   const hoog = regel('', 'best'), rec = regel('', 'rec');   // de high score en het record, ingevuld door hsEindToon
   regel('Shift+O: play again' + mpcIedereen() + '   Esc: back to the lobby', 'klein');
-  if (!raidEindToon(e, el, hoog, rec, best)) hsEindToon(e, best, hoog, rec);   // The Raid: op ronde, met de top 3; anders de high score van dit team (solo: je naam) uit de Sheet (HS)
+  if (!raidEindToon(e, el, hoog, rec, best)){ hsEindToon(e, best, hoog, rec); hsEindTop(e, el); }   // The Raid: op ronde, met de top 3; anders de high score van dit team (solo: je naam) uit de Sheet (HS)
   el.classList.add('on');
   pvpBanner('');
 }
