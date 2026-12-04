@@ -97,6 +97,19 @@ Het beeld: vrijwel gelijk. De rand van WebGL is een fractie scherper, de zachte 
 iets smaller; het vuur stroomt vloeiender. Een animatieframe dat voor het eerst langskomt, houdt een beeld de rand van
 het vorige frame (zoals de oude weg bij een vol budget).
 
+### Lag na het aanzetten (04-12-2026)
+
+De opdrachtgever had na het aanzetten nog lag met Kovu. Gevonden en aangepast:
+- **Het doek van de beurt wisselde bijna elk beeld van maat** (de maat volgde het aantal vijanden en hun frames, en kromp ook
+  weer). Een nieuwe maat is een nieuwe buffer op de kaart. Nu groeit het alleen (`glTel.maat` telt het).
+- **De meettool zette WebGL niet echt aan** sinds de softwareterugval (`GLL.soft`): hij mat twee keer Canvas 2D. Nu zet hij
+  `GLL.dwing` erbij.
+- **F9 toont een regel `kovu`**: WebGL met de naam van de kaart, of Canvas 2D en waarom (software, uitgezet, fout), en per
+  seconde `up` (sprites naar de kaart), `new` (nieuwe houdingen) en `resize` (`meterKovu`). Staat er Canvas 2D (software),
+  dan blokkeert de browser de kaart en draait de oude weg. Hoge `up`/`new` bij het ontwaken wijst op de opstartpiek
+  (`GLL.uploadMax`, `GLL.houdingNieuw` lager zetten, of de houdingen uit een pool halen in plaats van per stuk een texture
+  en framebuffer aanmaken).
+
 ## Stap 2: de andere effecten naar dezelfde laag (nog niet gebouwd)
 
 Pas beginnen als de meting op de laptop zegt dat WebGL wint. Volgorde die ik aanraad:

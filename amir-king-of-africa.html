@@ -30679,6 +30679,7 @@ const GLL = {
 };
 let gl = null, glDoek = null, glWeg = false, glMis = '', glProgs = {}, glData = {}, glTex = new Map(), glBuf = null;
 let glUpBeeld = -1, glUpN = 0;
+let glRenderer = '', glTel = { up: 0, houd: 0, maat: 0 };   // voor de prestatiemeter (F9): uploads, nieuwe houdingen en maatwissels van het doek
 const glDraw2D = CanvasRenderingContext2D.prototype.drawImage;   // de echte drawImage, buiten de wrapper van de prooi om
 // opstarten (lui, de eerste keer dat een effect het vraagt); true als de laag werkt
 function glStart(){
@@ -30695,7 +30696,7 @@ function glStart(){
     try {                                                // een kaart in software is trager dan Canvas 2D (gemeten in de cloud, zie notities/webgl.md)
       const di = gl.getExtension('WEBGL_debug_renderer_info');
       const rn = String(gl.getParameter(di ? di.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
-      GLL.soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(rn);
+      GLL.soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(rn); glRenderer = rn;
     } catch (e){}
     glVergeet();
     glBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, glBuf);
@@ -30742,7 +30743,7 @@ function glSprite(img){
   if (img instanceof HTMLImageElement && !(img.complete && img.naturalWidth)) return null;
   if (glUpBeeld !== last){ glUpBeeld = last; glUpN = 0; }
   if (glUpN >= GLL.uploadMax) return null;
-  glUpN++;
+  glUpN++; glTel.up++;
   if (glTex.size >= GLL.texMax){ const k = glTex.keys().next().value; gl.deleteTexture(glTex.get(k).tex); glTex.delete(k); }
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
@@ -30825,8 +30826,10 @@ function glBeurt(){
     x.x = rx; x.y = ry; rx += x.w + 2; rh = Math.max(rh, x.h);
   }
   const H = Math.min(GLL.maxDoek, Math.ceil((ry + rh + 2) / 64) * 64);
-  // het doek alleen van maat veranderen als het moet (groter), of als het veel te groot is geworden
-  if (glDoek.width !== B || glDoek.height < H || glDoek.height > H * 2){ glDoek.width = B; glDoek.height = H; }
+  // het doek alleen groter maken, nooit kleiner: een nieuwe maat is een nieuwe buffer op de kaart (en een nieuwe kopie
+  // naar Canvas 2D), en die wisselde bijna elk beeld mee met het aantal vijanden en hun frames (lag bij het ontwaken).
+  // Inpakken gebeurt in een rij van B breed, ook als het doek breder is; hooguit GLL.maxDoek in het vierkant (16 MB)
+  if (glDoek.width < B || glDoek.height < H){ glDoek.width = Math.max(glDoek.width, B); glDoek.height = Math.max(glDoek.height, H); glTel.maat++; }
   gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, glDoek.width, glDoek.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
   for (const [, v] of vragen){
     if (!v.vak || v.vak.some(x => x && (x.x + x.w > glDoek.width || x.y + x.h > glDoek.height))) continue;   // past niet: dit beeld zonder
@@ -30960,7 +30963,7 @@ function glKovuHouding(k, img, sx, sy, sw, sh, aw, ah, A){
   if (glHoudBeeld !== last){ glHoudBeeld = last; glHoudN = 0; }
   if (glHoudN >= GLL.houdingNieuw) return null;
   const t = glSprite(img); if (!t) return null;
-  glHoudN++;
+  glHoudN++; glTel.houd++;
   const V = KOVU_AURA, M = glKovuMaten(aw, ah, A);
   if (Math.max(M.vuur.w, M.vuur.h, M.rand.w, M.rand.h) > GLL.maxVak) return null;
   if (glHoudingen.size >= GLL.houdingMax){ const ok = glHoudingen.keys().next().value, o = glHoudingen.get(ok); glDoelWeg(o.brand); glDoelWeg(o.rand); glHoudingen.delete(ok); }
@@ -73484,6 +73487,17 @@ function meterVijanden(){
     for (const s of lijst) if (s && s.state !== 'dood' && !s.dood && !s.dead) n++;
   return n;
 }
+// waar de gloed van Kovu op rekent: de grafische kaart (met welke), of Canvas 2D (en waarom), en per seconde wat de
+// WebGL-laag nieuw deed: sprites naar de kaart, nieuwe houdingen, en hoe vaak het doek een nieuwe maat kreeg
+function meterKovu(){
+  const kort = glRenderer.replace(/^ANGLE \(|\)$/g, '').replace(/Direct3D.*|OpenGL.*|Metal.*|vs_\d.*/i, '').replace(/,\s*$/, '').trim().slice(0, 34);
+  const t = glTel; glTel = { up: 0, houd: 0, maat: 0 };
+  if (!GLL.kovu) return 'Canvas 2D (switched off)';
+  if (glMis) return 'Canvas 2D (' + glMis.slice(0, 30) + ')';
+  if (!gl) return 'not started';
+  if (GLL.soft && !GLL.dwing) return 'Canvas 2D (software: ' + kort + ')';
+  return 'WebGL ' + kort + '\n          ' + t.up + ' up, ' + t.houd + ' new, ' + t.maat + ' resize /s';
+}
 function meterToon(){
   if (!meterEl){
     meterEl = document.createElement('div');
@@ -73515,6 +73529,7 @@ function meterStap(now, jsMs){
     'enemies   ' + vij + '\n' +
     'crowd     ' + (drukteModus === 'uit' ? 'off' : (drukNu ? 'ON' : 'calm') + ', ' + drukTel + ' in view, ' + drukSoberTel + ' plain, ' + drukLijkTel + ' dead' + (drukteModus === 'altijd' ? ' (always)' : '')) + '\n' +
     'bakes/s   ' + S.bak + '\n' +
+    'kovu      ' + meterKovu() + '\n' +
     'dust      ' + wdust.length + mem + '\n' +
     (meterLaag.fps < Infinity ? 'low       ' + meterLaag.fps.toFixed(0) + ' fps at ' + meterLaag.vij + ' enemies' : 'low       -');
   S.t0 = now; S.n = 0; S.som = 0; S.max = 0; S.js = 0; S.jsMax = 0; S.bak = 0; S.traag = 0;
