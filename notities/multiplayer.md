@@ -1394,7 +1394,7 @@ de marktman en de teamgenoten bewegen.
   naar de tekencoördinaten; staat de uitstalplek te ver naar rechts (een gast, wiens camera zijn eigen Amir volgt, zag Team
   onder het doek verdwijnen), dan schuiven de uitstalplek en het blok naar links tot ze `WKK.marge` naast het doek staan.
 - **Wat waar ligt**: `WKK.waar` (artikel naar categorie). Een artikel met `eis` dat zelf niet op een uitstalplek ligt is een upgrade
-  van zijn ouder en staat als icoontje in het doek (`wkkOuder`, `wkkUpgrades`): Full Circle: more damage en all around, Ardhi's Roots.
+  van zijn ouder en staat in het doek als boompje onder dat ding, een regel per upgrade met naam en prijs, Owned of een slot (`wkkOuder`, `wkkUpgrades`). Op het rek of de plank hangt aan het prijslabel van zo'n ouder een rond plaatje met een gouden pijl en het aantal open upgrades; heb je de ouder en kun je er een kopen, dan pulseert het en staat er Upgrade boven, alles gekocht is een vinkje (`wkkUpStand`, `wkkUpTeken`, 04-12-2026): Full Circle: more damage en all around, Ardhi's Roots.
   Give 5 gold staat bij Team, een keer per teamgenoot.
 - **Besturing** (`wkkToets`): links en rechts kiezen, omhoog en omlaag (of Q, Tab) wisselen de categorie, Enter of spatie koopt,
   Backspace is Undo, R is Ready; Escape en E sluiten zoals altijd.
@@ -1404,7 +1404,7 @@ de marktman en de teamgenoten bewegen.
   Duka verspringt niet meer bij het in- en uitgaan: `mpcWinkelIn` en `mpcWinkelUit` roepen `winkelGeheimZet` met `houd`, zodat
   hij staat waar hij stond (alleen na een betrapping begint hij opnieuw op zijn plek). De muis: hover en klik kiezen, een dubbelklik koopt (`mpcDubbelKlik`, een enkele klik nooit), een
   klik op een bordje wisselt (`pointermove`/`pointerdown` met capture).
-- **Het doek** (`#wkkamer`, `wkkToon`): naam, upgrade-label, uitleg, citaat, de upgrade-icoontjes met een hover-kaartje (`wkkTip`),
+- **Het doek** (`#wkkamer`, `wkkToon`): naam, upgrade-label, uitleg, citaat, de upgradelijst met een hover-kaartje (`wkkTip`),
   de prijs, en de knoppen Buy, Leave, Ready en Undo. De regel bovenin (`.wkk-bericht`) spiegelt `#wkuitleg` en `#wkvertrek` van de
   oude winkel. Kopen, Undo en Ready zijn ongewijzigd (`mpcWinkelKoop`, `mpcUndo`, `mpcKlaarDruk`); `mpcWinkelToon` vult het oude
   paneel nog (verborgen) en roept daarna `wkkToon`.

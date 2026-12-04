@@ -976,13 +976,24 @@
   .wkk-sfeer{margin:8px 0 0;font:italic 12px/1.28 Georgia,serif;color:#6b5236}
   .wkk-sfeer:empty,.wkk-bron:empty{display:none}
   .wkk-bron{font:11px Georgia,serif;color:#8a6a46;margin-top:3px}
-  .wkk-ups{display:flex;gap:8px;margin-top:8px;flex-shrink:0}
+  /* de upgrades als boompje: het ding zelf, daaronder met een lijntje elke upgrade met naam en prijs */
+  .wkk-ups{display:flex;flex-direction:column;align-self:stretch;gap:3px;margin-top:8px;flex-shrink:0;text-align:left}
   .wkk-ups:empty{display:none}
-  .wkk-ups button{width:44px;height:44px;padding:3px;border-radius:5px;background:#3b2616;border:2px solid #1c1008;box-shadow:inset 0 0 0 2px #5e3d20;cursor:pointer;position:relative}
-  .wkk-ups button img{max-width:100%;max-height:100%}
-  .wkk-ups button.dicht img{filter:grayscale(1) brightness(.6)}
-  .wkk-ups button.heb::after{content:'';position:absolute;right:-5px;bottom:-5px;width:12px;height:12px;border-radius:50%;background:#a8c98a;border:2px solid #1c1008}
-  .wkk-ups button.aan{border-color:#f2c75a;box-shadow:inset 0 0 0 2px #a8743e,0 0 0 3px rgba(242,199,90,.3)}
+  .wkk-upkop{font-size:11px;letter-spacing:1px;color:#6a3a12;text-transform:uppercase;text-align:center;margin-bottom:1px}
+  .wkk-ups button{display:flex;align-items:center;gap:5px;width:100%;min-height:28px;padding:2px 5px 2px 3px;border-radius:4px;background:#3b2616;border:2px solid #1c1008;box-shadow:inset 0 0 0 1px #5e3d20;cursor:pointer;position:relative;color:#f3dfb4;font:12px/1.1 'Bree Serif',Georgia,serif;text-align:left}
+  .wkk-ups button.tak{margin-left:14px;width:calc(100% - 14px)}
+  .wkk-ups button.tak::before{content:'';position:absolute;left:-11px;top:-6px;width:9px;height:19px;border-left:2px solid #5a3a1c;border-bottom:2px solid #5a3a1c}
+  .wkk-ups button img{width:22px;height:22px;object-fit:contain;flex-shrink:0}
+  .wkk-ups button span{flex:1;min-width:0}
+  .wkk-ups button em{font-style:normal;font-size:12px;color:#f6d77a;display:flex;align-items:center;gap:2px;flex-shrink:0}
+  .wkk-ups button em.munt::after{content:'';width:12px;height:12px;background:url(design/winkel_ui/munt.png) center/contain no-repeat}
+  .wkk-ups button em.slot::after{content:'\1F512';font-size:11px;filter:grayscale(1)}
+  .wkk-ups button.heb em{color:#b8d99a;font-size:11px}
+  .wkk-ups button.dicht{opacity:.65}
+  .wkk-ups button.dicht img{filter:grayscale(1) brightness(.7)}
+  .wkk-ups button:hover{border-color:#a8743e}
+  .wkk-ups button.aan{border-color:#f2c75a;box-shadow:inset 0 0 0 1px #a8743e,0 0 0 2px rgba(242,199,90,.35)}
+  .wkk-doek.metups .wkk-sfeer,.wkk-doek.metups .wkk-bron{display:none}   /* met upgrades geen ruimte voor het citaat */
   .wkk-prijs{margin-top:auto;padding-top:4px;flex-shrink:0;font-size:30px;display:flex;align-items:center;gap:6px;color:#2e1a0c}
   .wkk-prijs i{width:28px;height:28px;background:url(design/winkel_ui/munt.png) center/contain no-repeat}
   .wkk-prijs.niet{color:#8a3a22}
@@ -44443,6 +44454,35 @@ function wkkLabel(e, x, y, A, gekozen){
   }
   ctx.restore();
 }
+// heeft een ding upgrades (Full Circle, Ground slam, Ardhi's Reach), dan hangt er een rond houten plaatje met een gouden pijl
+// omhoog en het aantal aan zijn prijslabel; heb je het ding al en kun je een upgrade nu kopen, dan gloeit het en zegt het
+// "Upgrade" (de upgrades zelf staan als lijst op het doek, wkkToon)
+function wkkUpStand(q){
+  if (wkk.verkoop) return null;
+  const ups = wkkUpgrades(q); if (!ups.length) return null;
+  const open = ups.filter(u => !mpcWinkelHeb(u));
+  return { n: ups.length, open: open.length, klaar: mpcWinkelHeb(q) && open.some(u => !mpcWinkelNiet(u)) };
+}
+function wkkUpTeken(e, x, y, A){
+  const st = wkkUpStand(e.q); if (!st) return;
+  const r = 0.105 * A, bx = x + WKK.label.B * A * 0.55, by = y + 0.05 * A, t = performance.now() / 1000;
+  ctx.save();
+  if (st.klaar){                                     // te koop: een zachte gouden puls
+    const p = 0.5 + 0.5 * Math.sin(t * 4);
+    ctx.shadowColor = 'rgba(255,200,80,' + (0.55 + 0.4 * p) + ')'; ctx.shadowBlur = (0.06 + 0.08 * p) * A;
+  }
+  ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2);
+  ctx.fillStyle = !st.open ? '#3d4a2a' : st.klaar ? '#7a4a14' : '#3b2616'; ctx.fill();
+  ctx.shadowBlur = 0; ctx.lineWidth = Math.max(1.5, 0.018 * A); ctx.strokeStyle = st.klaar ? '#f2c75a' : '#1c1008'; ctx.stroke();
+  if (st.open){                                      // de pijl omhoog
+    const k = st.klaar ? '#ffe6a6' : '#e3b65a', a = r * 0.5;
+    ctx.fillStyle = k; ctx.beginPath(); ctx.moveTo(bx - r * 0.62, by + a * 0.15); ctx.lineTo(bx - r * 0.12, by - a * 1.05); ctx.lineTo(bx + r * 0.38, by + a * 0.15); ctx.closePath(); ctx.fill();
+    ctx.fillRect(bx - r * 0.3, by + a * 0.1, r * 0.36, a * 0.85);
+    wkkTekst(String(st.open), bx + r * 0.52, by + r * 0.05, 0.1 * A, k);
+  } else wkkTekst('\u2713', bx, by, 0.11 * A, '#b8d99a');   // alles al gekocht
+  if (st.klaar) wkkTekst('Upgrade', bx, by - r - 0.07 * A, 0.09 * A, '#ffe6a6');
+  ctx.restore();
+}
 function wkkPlank(){
   if (wkk.plank) return wkk.plank;
   const im = winkelImgs.touw, P = WINKEL.P, B = WKK.plank.B, H = B * im.naturalHeight / im.naturalWidth;
@@ -44513,7 +44553,7 @@ function wkkTeken(b, groundY, scale, cx, A){
             r = wkkScherm(x - w / 2, y, w, h);
           }
         }
-        const ly = ry + rh * 0.74; wkk.na.push(() => wkkLabel(e, x, ly, A, gekozen));
+        const ly = ry + rh * 0.74; wkk.na.push(() => { wkkLabel(e, x, ly, A, gekozen); wkkUpTeken(e, x, ly, A); });
         if (r) wkk.rects.push({ i, r });
       });
     }
@@ -44530,7 +44570,7 @@ function wkkTeken(b, groundY, scale, cx, A){
         if (gekozen) wkk.na.push(() => wkkGloed(t, A, x, staan - hh / 2, 0.5 * A)); else { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 0.03 * A; ctx.shadowOffsetY = 0.01 * A; t(); ctx.restore(); }
         r = wkkScherm(x - w / 2, staan - hh, w, hh);
       }
-      wkk.na.push(() => wkkLabel(e, x, staan + 0.2 * A, A, gekozen));
+      wkk.na.push(() => { wkkLabel(e, x, staan + 0.2 * A, A, gekozen); wkkUpTeken(e, x, staan + 0.2 * A, A); });
       if (r) wkk.rects.push({ i, r });
     });
   }
@@ -91123,19 +91163,30 @@ function wkkToon(){
     + (speerKrachtTekst(q.k) ? speerKrachtTekst(q.k) : mpcUitleg(q, trap)));
   zet('wkksfeer', q.sfeer ? '“' + q.sfeer + '”' : ''); zet('wkkbron', q.bron || '');
   // de upgrades van dit ding (of, met een upgrade gekozen, die van zijn ouder)
+  // als een boompje: bovenaan het ding zelf, daaronder elke upgrade als regel met naam en prijs (of Owned, of een slot)
   const basis = wkk.upg ? MPC_WINKEL.find(w => w.k === wkkOuder(wkk.upg)) || null : q;
-  for (const u of (basis ? wkkUpgrades(basis) : [])){
-    const b = document.createElement('button'), uHeb = mpcWinkelHeb(u), uNiet = !uHeb && mpcWinkelNiet(u);
-    b.type = 'button'; b.className = (uHeb ? 'heb' : uNiet ? 'dicht' : '') + (wkk.upg === u ? ' aan' : '');
-    b.innerHTML = '<img src="' + wkkBeeldSrc(u) + '" alt="">';
-    b.onmouseenter = () => wkkTip(b, u); b.onmouseleave = () => wkkTip(null);
-    b.onclick = () => wkkKies(null, null, wkk.upg === u ? null : u);
-    ups.append(b);
+  const lijstUps = basis ? wkkUpgrades(basis) : [];
+  if (lijstUps.length){
+    const kop = document.createElement('span'); kop.className = 'wkk-upkop'; kop.textContent = 'Upgrades'; ups.append(kop);
+    const regel = (u, isBasis) => {
+      const b = document.createElement('button'), uHeb = mpcWinkelHeb(u), uNiet = !uHeb && mpcWinkelNiet(u);
+      const aan = isBasis ? !wkk.upg : wkk.upg === u;
+      b.type = 'button'; b.className = (isBasis ? 'basis' : 'tak') + (uHeb ? ' heb' : uNiet ? ' dicht' : '') + (aan ? ' aan' : '');
+      const kort = isBasis ? u.naam : u.naam.replace(new RegExp('^' + basis.naam.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*', 'i'), '');
+      b.innerHTML = '<img src="' + wkkBeeldSrc(u) + '" alt=""><span></span><em></em>';
+      b.querySelector('span').textContent = kort.charAt(0).toUpperCase() + kort.slice(1);
+      const em = b.querySelector('em');
+      if (uHeb) em.textContent = 'Owned';
+      else if (uNiet && !isBasis && !mpcWinkelHeb(basis)) { em.className = 'slot'; em.title = uNiet; }
+      else { em.textContent = mpcWinkelPrijs(u); em.className = 'munt'; }
+      if (!isBasis){ b.onmouseenter = () => wkkTip(b, u); b.onmouseleave = () => wkkTip(null); }
+      b.onclick = () => { wkkTip(null); wkkKies(null, null, isBasis || wkk.upg === u ? null : u); };
+      ups.append(b);
+    };
+    regel(basis, true);
+    for (const u of lijstUps) regel(u, false);
   }
-  if (basis && wkk.upg){                            // terug naar het ding zelf
-    const t = document.createElement('button'); t.type = 'button'; t.innerHTML = '<img src="' + wkkBeeldSrc(basis) + '" alt="">';
-    t.title = basis.naam; t.onclick = () => wkkKies(null, null, null); ups.prepend(t);
-  }
+  document.querySelector('#wkkamer .wkk-doek').classList.toggle('metups', lijstUps.length > 0);
   const prijs = document.getElementById('wkkprijs');
   prijs.className = 'wkk-prijs' + (niet && !heb ? ' niet' : '');
   prijs.innerHTML = heb ? '<small>' + (Array.isArray(q.prijs) ? 'Sold out' : 'Owned') + '</small>' : mpcWinkelPrijs(q) + '<i></i>';
