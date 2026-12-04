@@ -86,6 +86,29 @@ gedeeld met de bron), de druppels en het geruis. Alles achter Amir, na `stadVoor
 - Eerst getekend in code (een ring, zuil en schaal van vlakken): dat paste niet bij de geschilderde stad, vandaar de plaat.
 - **Sandbox**: onder De stad de knop **Fontein**: het plein met de fontein in het midden. Geen level heeft hem nog.
 
+### De leeuwenfontein (`vorm: 'leeuw'`)
+
+Een fontein met `vorm` krijgt de plaat en de maten uit `WATER.soort.fontein.vormen[vorm]`; wat daar niet staat komt van de
+gewone fontein (`fonteinS`, `fonteinBeeld`). De enige vorm is `leeuw`: de muurfontein van de Waterhof (Stad 17), een hoge
+leemmuur met kartels, een gekroonde leeuw die in een stenen schaal spuwt en een lange bak met een blauwe tegelrand ervoor.
+Plaat: `design/stad/waterhof/leeuwfontein.png`, geknipt met `tools/waterhof_knip.py` uit de Grok-plaat in `bron/`.
+
+- Het water in code (`waterLeeuwTeken`): de bak als vierhoek in perspectief (`bak`, de vier hoeken), de voet van de schaal er
+  nog eens over (`zuil`), het water in de schaal (`schaal`, binnen `schaalKlip`), de straal uit de bek (`bek`) en aan twee
+  kanten een sliert over de schaal (`over`). Geen straal omhoog (`hoog: 0`).
+- Een plons en de rand als trede werken zoals bij de gewone fontein. De plaat staat in `stadImgs` (`fontein_leeuw`), zodat
+  de tint van het level (Ishmul: wit) hem ook omkleurt.
+- **Sandbox**: onder De stad **Lion fountain** (het plein met de leeuwenfontein) en **Aqueduct** (met het aquaduct erachter).
+
+### Het aquaduct (`stad.aquaduct`)
+
+Een rij bogen achter de huizen, in de nevel zoals de pleinwand: `{x, n, h, f, tot}`, `x` de bek van de leeuw op de laatste
+pijler, `n` het aantal middenstukken, `h` de hoogte van de voet (zonder: het terrein onder de bek), `f` spiegelt (de leeuw
+links), `tot` waar het water landt. Drie platen (`aq_toren`, `aq_midden`, `aq_eind`, uit dezelfde Grok-plaat): het middenstuk
+loopt van het midden van de ene boog tot het midden van de volgende en herhaalt dus naadloos; het wordt afgeknipt op het
+midden van de pijler van het torentje en van het eind, en die liggen eroverheen (`aquaductTeken`, maten in `AQUADUCT`). Het
+water uit de bek komt na de terrassen (`aquaductStraalTeken`), zodat het voor de rand langs in de vijver valt.
+
 De diepte telt mee in `waterDepthAt`, dus de spetters, het watergeluid, het wegzakken en de speer die in het water verloren
 gaat werken voor elke vorm zoals bij de oude poel.
 
