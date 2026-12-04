@@ -40,6 +40,13 @@ bewaard in `amir.mphuid`). De stokken (het oude tenue met de vacht) hebben nog g
   eigen lapjes heeft. In Multiplayer staat de tint per speler in `pvp.huid` en gaat hij als `{t: 'huid', id}` naar de
   anderen (in `MP_DOOR`, bij een nieuwe gast en bij terugkomen); tekenen gaat met `mpBroekId(p)`.
 - **Passen**: hover in de Wardrobe over een tint of outfit en de Amir in de lobby draagt de combinatie (`ppKijkId`).
+- **Afstellen (designer)**: onder Skin tone staan voor de designer per tint vier kleurkiezers, van schaduw naar licht
+  (`huidAfstelZet`). Amir in de lobby toont het meteen; het blijft op dat apparaat (`amir.huidAfstel`, `huidAfstelLaad`)
+  tot het in de code staat. **Copy for the code** geeft de regels voor `HUID.tinten` (`huidAfstelTekst`), Reset zet een tint
+  terug op de code (`HUID_STANDAARD`). Een afgestelde tint krijgt een versie in zijn id (`mk1~honey.3`, `huidVernieuw`), zodat
+  geen lapje of memo de oude kleur nog toont. Testers zien alleen de tinten uit de code.
+- **De tinten**: Afrikaanse huid, warmbruin tot diep donker. Honey was te licht en is op 04-12-2026 donkerder gezet, Copper
+  iets mee.
 
 Nog open: huidtinten voor de stokken (een huidzone in de maskers van `tools/vacht_bak.js`).
 

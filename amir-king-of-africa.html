@@ -613,6 +613,12 @@
   #ppwin .ppkaart span{flex:1}
   #ppwin .ppkaart em{font-size:12px;color:var(--gold)}
   #ppwin .ppnamen{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+  #ppwin .pphuidaf{margin:6px 0;padding:6px;border:1px dashed rgba(255,215,140,.35);border-radius:6px}
+  #ppwin .pphuidrij{display:flex;align-items:center;gap:5px;margin:4px 0}
+  #ppwin .pphuidrij span{width:58px;font-size:.85em}
+  #ppwin .pphuidrij input[type=color]{width:34px;height:24px;padding:0;border:none;background:none;cursor:pointer}
+  #ppwin #pphuidtekst{display:none;width:100%;font:11px monospace;margin-top:5px}
+  #ppwin #pphuidtekst.on{display:block}
   #ppwin .pptekst{display:block;font-size:12px;opacity:.8;margin:6px 0}
   #ppwin .ppmeld{color:#ffb070;font-size:13px;margin:6px 0}
   #ppwin .pppinrij{display:flex;gap:6px}
@@ -32301,9 +32307,49 @@ function broekKleurVan(id){
 // Alleen de Mkuki-skin (de speer); de stokken (het oude tenue met de vacht) hebben nog geen huidzone.
 const HUID = { lo: 14, hi: 108,                          // de luminantie van de huid in de frames: schaduw en licht
   tinten: [
-    { id: 'honey',  naam: 'Honey',  stops: [[0, '#2a160c'], [0.35, '#6e4126'], [0.7, '#a8693d'], [1, '#e0a874']] },
-    { id: 'copper', naam: 'Copper', stops: [[0, '#2a110a'], [0.35, '#64301c'], [0.7, '#9c5232'], [1, '#d6885c']] },
-    { id: 'ebony',  naam: 'Ebony',  stops: [[0, '#0e0806'], [0.35, '#2a1a14'], [0.7, '#4a3026'], [1, '#7a5646']] } ] };
+    { id: 'honey',  naam: 'Honey',  stops: [[0, '#22120a'], [0.35, '#4f2d1c'], [0.7, '#7a4a2e'], [1, '#a8714a']] },
+    { id: 'copper', naam: 'Copper', stops: [[0, '#24100a'], [0.35, '#552818'], [0.7, '#844327'], [1, '#b06a45']] },
+    { id: 'ebony',  naam: 'Ebony',  stops: [[0, '#0e0806'], [0.35, '#2a1a14'], [0.7, '#4a3026'], [1, '#7a5646']] } ],
+  afstelKey: 'amir.huidAfstel' };
+// de designer stelt de tinten zelf af in de Wardrobe (vier kleuren per tint, van schaduw naar licht); dat staat op zijn
+// apparaat (afstelKey) tot het met Copy in de code komt. HUID_STANDAARD houdt de stops uit de code voor Reset.
+const HUID_STANDAARD = HUID.tinten.map(t => t.stops.map(s => s[1]));
+function huidAfstelLaad(){
+  let o = null; try { o = JSON.parse(localStorage.getItem(HUID.afstelKey) || 'null'); } catch (e){}
+  HUID.tinten.forEach((t, i) => {
+    const k = o && Array.isArray(o[t.id]) && o[t.id].length === 4 && o[t.id].every(c => /^#[0-9a-f]{6}$/i.test(c)) ? o[t.id] : HUID_STANDAARD[i];
+    k.forEach((c, j) => { t.stops[j][1] = c.toLowerCase(); });
+    huidVernieuw(t);
+  });
+}
+// een tint is veranderd: nieuwe tabel, en een nieuwe versie in het id, zodat geen lapje of memo de oude kleur nog toont
+function huidVernieuw(t){
+  t.lut = null; t.v = (t.v || 0) + 1;
+  for (const k of [...huidKlCache.keys()]) if (k.indexOf('~' + t.id) > 0) huidKlCache.delete(k);
+  for (const k of [...mkLapCache.keys()]) if (k.indexOf('~' + t.id) > 0) mkLapCache.delete(k);
+}
+function huidAfstelZet(id, j, kleur){
+  const t = HUID.tinten.find(x => x.id === id);
+  if (!t || !/^#[0-9a-f]{6}$/i.test(kleur)) return;
+  t.stops[j][1] = kleur.toLowerCase(); huidVernieuw(t); huidAfstelBewaar();
+}
+function huidAfstelBewaar(){
+  const o = {}; let eigen = false;
+  HUID.tinten.forEach((t, i) => { o[t.id] = t.stops.map(s => s[1]); if (o[t.id].join() !== HUID_STANDAARD[i].join()) eigen = true; });
+  try { eigen ? localStorage.setItem(HUID.afstelKey, JSON.stringify(o)) : localStorage.removeItem(HUID.afstelKey); } catch (e){}
+}
+function huidAfstelReset(id){
+  const i = HUID.tinten.findIndex(x => x.id === id);
+  if (i < 0) return;
+  HUID_STANDAARD[i].forEach((c, j) => { HUID.tinten[i].stops[j][1] = c; });
+  huidVernieuw(HUID.tinten[i]); huidAfstelBewaar();
+}
+// de tinten als regels voor HUID.tinten, om in de code te zetten
+function huidAfstelTekst(){
+  return HUID.tinten.map(t => "    { id: '" + t.id + "', " + ' '.repeat(Math.max(0, 6 - t.id.length)) + "naam: '" + t.naam + "', " + ' '.repeat(Math.max(0, 6 - t.naam.length))
+    + 'stops: [' + t.stops.map(s => '[' + s[0] + ", '" + s[1] + "']").join(', ') + '] }').join(',\n');
+}
+function huidVerloop(t){ return 'linear-gradient(90deg,' + t.stops.map(s => s[1] + ' ' + Math.round(s[0] * 100) + '%').join(',') + ')'; }
 // per tint een tabel van 256 kleuren voor de luminantie 0..255
 function huidLut(t){
   if (t.lut) return t.lut;
@@ -32320,7 +32366,7 @@ const huidKlCache = new Map();
 function huidKl(kl, h){
   const t = HUID.tinten.find(x => x.id === h);
   if (!kl || !t || kl.skin !== 'mkuki') return kl;
-  const id = kl.id + '~' + h;
+  const id = kl.id + '~' + h + (t.v > 1 ? '.' + t.v : '');   // de versie na het afstellen (huidVernieuw)
   let o = huidKlCache.get(id);
   if (!o){ o = Object.assign({}, kl, { id, huid: t }); huidKlCache.set(id, o); }
   return o;
@@ -32365,6 +32411,7 @@ const MK_OUTFIT = {
 };
 const mkSkinBeeld = new Map();                            // pad in de skin -> Image
 const mkLapCache = new Map();                             // outfit-id -> WeakMap(skinframe -> {cv, x, y} of null)
+huidAfstelLaad();                                          // de tinten van de designer (HUID), nu de caches er zijn
 function skinLijstLaad(soort){
   if (SKIN.lijst[soort]) return SKIN.lijst[soort];
   SKIN.lijst[soort] = new Set();                          // eerst leeg, tot lijst.json binnen is
@@ -87652,12 +87699,22 @@ function ppWinVul(){
     h += '<p class="mpkop">Skin tone</p><div class="ppkaarten">';
     for (const t of [{ id: 'basis', naam: 'Mkuki' }].concat(HUID.tinten)){
       const item = 'huid_' + t.id, heeft = t.id === 'basis' || ppHeeft(item), prijs = PP.prijs[item];
-      const kleur = t.stops ? t.stops[2][1] : '#5a3424';
+      const kleur = t.stops ? huidVerloop(t) : '#5a3424';
       const knop = t.id === mijn ? '<em>Wearing</em>' : heeft ? '<button type="button" data-huid="' + t.id + '">Wear</button>'
         : '<button type="button" data-koophuid="' + t.id + '"' + (pp.punten != null && pp.punten >= prijs && !pp.fout ? '' : ' disabled') + '>\u25C6 ' + prijs + '</button>';
-      h += '<div class="ppkaart' + (heeft ? '' : ' dicht') + '" data-kijk="huid:' + t.id + '"><i style="background:' + kleur + '"></i><span>' + esc(t.naam) + (heeft ? '' : ' \uD83D\uDD12') + '</span>' + knop + '</div>';
+      h += '<div class="ppkaart' + (heeft ? '' : ' dicht') + '" data-kijk="huid:' + t.id + '"><i data-verloop="' + t.id + '" style="background:' + kleur + '"></i><span>' + esc(t.naam) + (heeft ? '' : ' \uD83D\uDD12') + '</span>' + knop + '</div>';
     }
     h += '</div>';
+    // de designer stelt de tinten af: vier kleuren van schaduw naar licht, meteen op Amir hiernaast (HUID, huidAfstelZet)
+    if (des){
+      h += '<div class="pphuidaf"><small class="pptekst">Tune the tones (designer): shadow to light. Hover a tone card to see it on Amir.</small>';
+      for (const t of HUID.tinten){
+        h += '<div class="pphuidrij" data-kijk="huid:' + t.id + '"><span>' + esc(t.naam) + '</span>';
+        t.stops.forEach((st, j) => { h += '<input type="color" data-afstel="' + t.id + ':' + j + '" value="' + st[1] + '">'; });
+        h += '<button type="button" data-huidreset="' + t.id + '">Reset</button></div>';
+      }
+      h += '<button type="button" id="pphuidkopie">Copy for the code</button><textarea id="pphuidtekst" readonly rows="3"></textarea></div>';
+    }
   }
   const namen = pp.bezit.filter(x => x.indexOf('naam:') === 0).map(x => x.slice(5));
   h += '<p class="mpkop">Funny names</p><div class="ppnamen"><button type="button" id="ppnaamrol"' + (des || (pp.punten >= PP.naamPrijs && !pp.fout) ? '' : ' disabled') + '>Roll a funny name ◆ ' + PP.naamPrijs + '</button>';
@@ -87712,9 +87769,25 @@ function ppNaamRol(){
     if (t.dataset.huid){ mpHuidZet(t.dataset.huid); pp.kijk = null; return ppWinVul(); }
     if (t.dataset.koophuid){ const id = t.dataset.koophuid; return ppKoop('huid_' + id).then(a => { if (a && a.ok){ mpHuidZet(id); pp.kijk = null; ppWinVul(); } }); }
     if (t.dataset.naam){ pvpEl('mpnaam').value = t.dataset.naam; mpNaamZet(t.dataset.naam); return; }
+    if (t.dataset.huidreset){ huidAfstelReset(t.dataset.huidreset); pp.kijk = 'huid:' + t.dataset.huidreset; return ppWinVul(); }
+    if (t.id === 'pphuidkopie'){
+      const ta = pvpEl('pphuidtekst'); ta.value = huidAfstelTekst(); ta.classList.add('on'); ta.select();
+      try { navigator.clipboard.writeText(ta.value).catch(() => {}); } catch (x){}
+      return;
+    }
     if (t.id === 'pppingo'){ pp.pin = (pvpEl('pppin').value || '').trim(); tlogZet(PP.pinKey + '.' + ppNaam(), pp.pin); ppVraag(true); }
   });
   w.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pppin') pvpEl('pppingo').click(); e.stopPropagation(); });
+  // een kleur afstellen: niet opnieuw opbouwen (dan valt de kleurkiezer dicht), alleen het staaltje en Amir
+  w.addEventListener('input', e => {
+    const a = e.target.dataset && e.target.dataset.afstel;
+    if (!a) return;
+    const [id, j] = a.split(':');
+    huidAfstelZet(id, +j, e.target.value);
+    pp.kijk = 'huid:' + id;
+    const t = HUID.tinten.find(x => x.id === id), sw = w.querySelector('[data-verloop="' + id + '"]');
+    if (t && sw) sw.style.background = huidVerloop(t);
+  });
   // een outfit die je nog niet hebt: even passen in de lobby, zonder dat de anderen het zien
   w.addEventListener('mouseover', e => { const k = e.target.closest('[data-kijk]'); pp.kijk = k ? k.dataset.kijk : null; });
   w.addEventListener('mouseleave', () => { pp.kijk = null; });
