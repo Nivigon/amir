@@ -39,10 +39,18 @@
   /* laag met de aanraakknoppen: ligt boven het spel, maar onder alle menu's */
   #tc{position:absolute;inset:0;z-index:4;display:none;pointer-events:none}
   #tc.on{display:block;pointer-events:auto}
+  /* de menuknop linksboven: een rond houten schijfje met drie gouden streepjes (het hout van de winkelknop).
+     Op een laptop zakt hij weg tot je de muis beweegt (.stil, zie menuKnopStap); aanraken houdt hem vol */
   #pausebtn{display:none;position:absolute;z-index:5;
-    left:calc(14px + env(safe-area-inset-left,0px));top:14px;padding:6px 16px;
-    background:rgba(20,14,26,.5);border-color:rgba(242,232,213,.45)}
-  #pausebtn.on{display:block}
+    left:calc(14px + env(safe-area-inset-left,0px));top:18px;width:48px;height:48px;padding:0;border:0;border-radius:50%;
+    background:url(design/winkel_ui/knop.png) center/180% 180% no-repeat;
+    box-shadow:inset 0 0 0 3px #1c1008,inset 0 0 0 5px rgba(231,173,82,.55),0 4px 6px rgba(0,0,0,.55);
+    align-items:center;justify-content:center;flex-direction:column;gap:5px;cursor:pointer;
+    transition:opacity .5s,filter .15s}
+  #pausebtn.on{display:flex}
+  #pausebtn i{display:block;width:20px;height:3px;border-radius:2px;background:var(--gold);box-shadow:0 2px 0 #1c1008}
+  #pausebtn:hover{filter:brightness(1.18)}
+  #pausebtn.stil{opacity:.3}
   /* welke update er live staat: heel klein en zacht linksboven, ook in het menu */
   #versie{position:absolute;z-index:10;left:calc(6px + env(safe-area-inset-left,0px));top:3px;
     font-size:10px;line-height:1;letter-spacing:.02em;color:var(--bone);opacity:.35;pointer-events:none;white-space:nowrap}
@@ -447,7 +455,7 @@
   #pvphud{position:fixed;left:0;right:0;top:96px;display:none;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:40;font-family:inherit;color:#fff;text-shadow:0 2px 4px #000}
   #pvphud.on{display:flex}
   /* Co-op: linksboven een portretje per teamgenoot, met zijn levens, of hij nog leeft, en de veren of Silver Pride (mpTkStap) */
-  #mptk{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-shadow:none}
+  #mptk{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:78px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-shadow:none}
   #mptk:empty{display:none}
   .mptk{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:30px;background:rgba(14,8,3,.62);border:1px solid rgba(246,234,208,.14)}
   .mptk .pt{position:relative;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#3a2716;box-shadow:0 0 0 2px var(--kl,#c9a06a)}
@@ -566,13 +574,13 @@
   /* de extra regel kost hoogte; iets krappere tussenruimtes houden het menu
      op een liggende telefoon in beeld zonder te scrollen */
   body.touch #menuMain{gap:12px}
-  #sandbox{position:absolute;left:18px;top:18px;z-index:7;display:none;flex-direction:column;gap:10px;
+  #sandbox{position:absolute;left:18px;top:76px;z-index:7;display:none;flex-direction:column;gap:10px;
     background:rgba(20,14,26,.88);padding:14px 16px;border-radius:3px;max-width:430px;font-size:13px}
   #sandbox.on{display:flex}
   #sandbox .hint{color:rgba(242,232,213,.55)}
   #sandbox button.on{background:var(--bone);color:#241a2b;border-color:var(--bone)}
   /* de sandbox in tabbladen: een categorie tegelijk, zodat het paneel in beeld past */
-  #sandbox{max-height:calc(100% - 36px);overflow-y:auto}
+  #sandbox{max-height:calc(100% - 94px);overflow-y:auto}
   #sandbox .sbcat{display:none;flex-direction:column;gap:10px}
   #sandbox .sbcat.open{display:flex}
   #sbtabs button{border-radius:3px 3px 0 0}
@@ -593,8 +601,8 @@
   #sandbox.dicht > :not(:first-child), #sandbox.dicht .hint{display:none}
   #sbklap{margin-left:auto;padding:3px 10px}
   /* op een telefoon onder de pauzeknop, en nooit breder dan een deel van het scherm */
-  body.touch #sandbox{top:calc(14px + 44px);left:calc(14px + env(safe-area-inset-left,0px));
-    max-width:min(430px,46vw);max-height:calc(100% - 72px);font-size:12px;padding:10px 12px}
+  body.touch #sandbox{top:76px;left:calc(14px + env(safe-area-inset-left,0px));
+    max-width:min(430px,46vw);max-height:calc(100% - 94px);font-size:12px;padding:10px 12px}
   body.touch #sandbox.dicht{padding:6px 8px}
   body.touch #sandbox > .row:first-child .hint{display:none}
   /* de arena-modus: het oude paneel is weg, #sandbox wordt de wizard over de arena heen (zie sbWizOpen) */
@@ -1664,7 +1672,7 @@
 <div id="stage">
   <canvas id="c"></canvas>
   <canvas id="tc"></canvas>
-  <button id="pausebtn" type="button" aria-label="Pauze">II</button>
+  <button id="pausebtn" type="button" aria-label="Menu" title="Menu (Esc)"><i></i><i></i><i></i></button>
   <div id="versie"></div>
   <div id="nieuweversie" title="A newer version is live. Reloading only downloads what changed.">New version available, click to update</div>
   <div id="start">
@@ -1751,6 +1759,11 @@
           <button type="button" data-drukte="uit">Off</button>
         </span>
         <span class="read">many enemies: no light and a simple shadow on them</span>
+      </div>
+      <div class="row" id="fsmode">
+        <label>Fullscreen</label>
+        <span class="seg"><button type="button" id="fsknop" class="fsknop">Fullscreen: off</button></span>
+        <span class="read">F10 switches too; Esc still pauses</span>
       </div>
       <div class="row" id="vmode">
         <span class="field"><label for="vtot">Volume</label><input id="vtot" type="range" min="0" max="100" step="5" value="100"><span class="read" id="vtotv">100</span></span>
@@ -3344,6 +3357,7 @@
   <div id="pause">
     <strong>Pauze</strong>
     <button id="pzresume">Verder</button>
+    <button id="pzfs" class="fsknop">Fullscreen: off</button>
     <button id="pztalents">Talents</button>
     <button id="pzkeuze">Talents kiezen</button>
     <button id="pzduo">Arena instellen</button>
@@ -44716,7 +44730,7 @@ const GIF = { hits: 10, tik: 3, baas: 0.5, zie: 1.1,   // zie: hoe duidelijk de 
   spat: { rood: 5, groen: 4, tikRood: 3, tikGroen: 5 } };   // zoveel druppels per treffer en per tik
 // de tas (de inventory): standaard TAS.start plekken, in de winkel van Co-op en het Duel per stuk een plek erbij tot TAS.max
 // (MPC_WINKEL 'tas', de koopteller K.tas). Een kalebas, een gif en een ding van Kivuli nemen elk een plek (invGebruikt)
-const TAS = { start: 2, max: 7, prijs: [5, 10, 20, 40, 55] };
+const TAS = { start: 2, max: 8, prijs: [5, 10, 20, 40, 55, 75] };
 function invMax(){ const K = mpKoop(); return Math.min(TAS.max, TAS.start + (K && K.tas || 0)); }
 let gifCarry = 0;                                  // zoveel gif in de inventory
 let gifHits = 0;                                   // zoveel vergiftigde treffers hebben je speren nog
@@ -44811,7 +44825,7 @@ function gifUpdate(dt){
     const w = gifWacht.shift();
     if ((w.gast == null && gifHits <= 0) || w.s.gif || !gifLeeft(w.s, w.soort)) continue;
     if (w.gast != null) pvpZendAan(w.gast, { t: 'gifOp' });   // het gif van een gast: hij telt zijn eigen speren
-    else { gifHits--; invHud(); }
+    else { gifHits--; invHud(); gifSlotNa(); }
     w.s.gif = { t: GIF.tik, baas: gifBaas(w.s, w.soort) };
     gifVijanden.push({ s: w.s, soort: w.soort });
   }
@@ -45016,7 +45030,10 @@ const INV_DING = {
     uitleg: () => 'Smeer het op je speren: de volgende ' + GIF.hits + ' treffers vergiftigen een vijand. Hij verliest elke '
       + GIF.tik + ' seconden een leven, tot hij dood is. Een baas of aanvoerder verliest er eenmalig een half leven. '
       + 'Alleen mensen en hyena\'s worden ziek, slangen en schorpioenen niet.'
-      + (gifHits > 0 ? ' Je speren hebben nog ' + gifHits + ' treffers gif; opnieuw smeren zet ze weer op ' + GIF.hits + '.' : '') },
+      + (gifHits > 0 ? ' Je speren hebben nog ' + gifHits + ' treffers gif; opnieuw smeren zet ze weer op ' + GIF.hits + '.' : '')
+    + ' ' + (islot[0] === 'gif' ? 'It is in slot R: R smears it, and when the poison on your spears runs out a fresh one comes from your bag.'
+      : islot[1] === 'gif' ? 'It is in slot T: T smears it, and when the poison on your spears runs out a fresh one comes from your bag.'
+      : 'Put it in slot R or T: that key smears it, and a fresh one comes from your bag when the poison runs out.') },
 };
 let invUIAan = false, invKeus = -1;
 // de speren in de inventory (zie "de speervolgorde"): bovenaan een rij met de speer in je hand en die op je rug, in die
@@ -45217,8 +45234,18 @@ function islotReset(){
 }
 function islotLijst(){ const r = []; for (const k of ISLOT.dingen) for (let i = 0; i < (islotTas[k] || 0); i++) r.push('isl_' + k); return r; }
 // in de inventory: een ding in slot R (0) of T (1) zetten; staat het al in het andere slot, dan wisselen ze
+// het gif kan ook in een slot (op verzoek, 03-12-2026): R of T smeert het op de speren, en is het gif op de speren op,
+// dan smeert het spel vanzelf een nieuw uit je tas (gifSlotNa). Het slot blijft staan als de tas leeg is, voor het volgende gif.
+function islotAantal(k){ return k === 'gif' ? gifCarry : (islotTas[k] || 0); }
+function islotBeeld(k){ return k === 'gif' ? 'items/winkel/gif.png' : ISLOT.info[k].img; }
+function gifInSlot(){ return islot[0] === 'gif' || islot[1] === 'gif'; }
+function gifSlotNa(){
+  if (gifHits > 0 || gifCarry <= 0 || !gifInSlot() || !running || dead) return;
+  gifSmeer(); balkHud && balkHud();
+  flashHint && flashHint('Fresh poison from your bag');
+}
 function islotZet(k, i){
-  if (!(islotTas[k] > 0)) return false;
+  if (!(islotAantal(k) > 0)) return false;
   const j = 1 - i;
   if (islot[j] === k) islot[j] = islot[i];
   islot[i] = k;
@@ -45227,6 +45254,7 @@ function islotZet(k, i){
 }
 function islotKan(k){
   if (!running || paused || dead || won || hurt > 0 || amirVast()) return false;
+  if (k === 'gif') return true;
   if (k === 'mirrors') return !islotMirAan(islotMij());
   if (k === 'klei') return islotKleiT <= 0;
   return onGround && !jump;
@@ -45235,9 +45263,13 @@ function islotKan(k){
 function islotToets(i){
   if (!running || paused || dead || won) return false;
   const k = islot[i];
-  if (!k || !(islotTas[k] > 0) || !islotKan(k)){
+  if (!k || !(islotAantal(k) > 0) || !islotKan(k)){
     if (islotIets()){ balkSchud && balkSchud('islot' + i); return true; }
     return false;
+  }
+  if (k === 'gif'){                                // het gif: op de speren smeren, zoals in de inventory
+    gifSmeer(); tlogEffect('item.gif'); balkHud && balkHud();
+    return true;
   }
   islotTas[k]--;
   if (islotTas[k] <= 0){ islotTas[k] = 0; if (islot[0] === k) islot[0] = null; if (islot[1] === k) islot[1] = null; }
@@ -45694,9 +45726,10 @@ function islotTekenVoor(groundY, scale, cx){
 // de balk: de twee slots met hun ding en hoeveel je er nog hebt; een vak staat er alleen als je er in de inventory iets op gezet hebt
 function islotStaat(i){
   const k = islot[i], el = document.querySelector('img[data-islot="' + i + '"]');
-  const src = k ? ISLOT.info[k].img : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+  const src = k ? islotBeeld(k) : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
   if (el && el.getAttribute('src') !== src) el.setAttribute('src', src);
-  return { zien: !!k, klaar: !!(k && islotTas[k] > 0), p: 1, tel: k ? islotTas[k] : null, dim: !k,
+  const n = k ? islotAantal(k) : 0;
+  return { zien: !!k, klaar: n > 0, p: 1, tel: k ? n : null, dim: !k || (k === 'gif' && n <= 0),
            aan: (k === 'klei' && islotKleiAan()) || (k === 'mirrors' && islotMirAan(islotMij())) };
 }
 // de inventory: de spullen van Kivuli, met twee knoppen (slot R en slot T)
@@ -45733,11 +45766,17 @@ function invUIToon(){
 }
 function islotKnopT(ding){
   const knop = document.getElementById('invgebruik');
+  let r = document.getElementById('invslotr');     // het gif: ook Slot R, want zijn eigen knop is smeren
+  if (!r){ r = document.createElement('button'); r.id = 'invslotr'; r.textContent = 'Slot R'; knop.after(r);
+           r.onclick = () => { if (invLijst()[invKeus] === 'gif'){ islotZet('gif', 0); invUIToon(); } }; }
+  const gif = !!ding && ding === INV_DING.gif;
+  r.className = knop.className.replace(/\bweg\b/, '').trim() + (gif ? '' : ' weg');
   let t = document.getElementById('invslott');
-  if (!t){ t = document.createElement('button'); t.id = 'invslott'; t.textContent = 'Slot T'; knop.after(t);
-           t.onclick = () => { const d = INV_DING[invLijst()[invKeus]]; if (d && d.islot){ islotZet(d.islot, 1); invUIToon(); } }; }
-  t.classList.toggle('weg', !(ding && ding.islot));
-  if (ding && ding.islot) t.className = knop.className.replace(/\bweg\b/, '').trim();
+  if (!t){ t = document.createElement('button'); t.id = 'invslott'; t.textContent = 'Slot T'; (document.getElementById('invslotr') || knop).after(t);
+           t.onclick = () => { const soort = invLijst()[invKeus], d = INV_DING[soort];
+             if (d && d.islot){ islotZet(d.islot, 1); invUIToon(); } else if (soort === 'gif'){ islotZet('gif', 1); invUIToon(); } }; }
+  t.classList.toggle('weg', !(ding && (ding.islot || gif)));
+  if (ding && (ding.islot || gif)) t.className = knop.className.replace(/\bweg\b/, '').trim();
 }
 let invPauzeVoor = false;                          // de pauze van voor de inventory (in de winkel kan die al aan staan)
 // ---- iets uit de inventory weggooien ----
@@ -74818,7 +74857,7 @@ function tlogCoop(){
   if (!mpCoopAan()) return {};
   const C = pvp.coop;
   return { ronde: C.ronde, score: C.score, kaart: typeof mpcVersieNu !== 'undefined' ? mpcVersieNu : '', spelers: pvp.spelers ? pvp.spelers.length : 0,
-           host: !!pvp.host, map: (pvp.regels && pvp.regels.kaart) || 'dye', team: hsTeam(), ...(C.ep ? { epLevel: C.ep.i + 1 } : {}) };
+           host: !!pvp.host, map: (pvp.regels && pvp.regels.kaart) || 'dye', team: hsTeam(), wapens: hsWapens(), ...(C.ep ? { epLevel: C.ep.i + 1 } : {}) };
 }
 // wie Amir het laatst raakte: de naam van de functie die hurtPlayer aanriep (updateBandiet, schbSlag, ...), of zelf meegegeven
 function tlogBron(naam){
@@ -75067,6 +75106,19 @@ function hsTeam(){
   return pvp.spelers.map(q => eigen(q) || mpSpelerNoem(q) || '?').sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())).join(' + ');
 }
 function hsSleutel(t){ return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+// het wapen van elke speler, in de volgorde van de namen in hsTeam: 'mkuki' (de speer) of 'bhubesi' (de stokken), met ' + '
+function hsWapens(){
+  if (!pvp || !pvp.spelers) return '';
+  const eigen = q => q === pvp.mij && !(pvp.naam && pvp.naam[q]) && tlogRol() === 'tester' && tlogLees(TLOG.naamKey);
+  return pvp.spelers.map(q => ({ n: eigen(q) || mpSpelerNoem(q) || '?', w: pvp.wapen && pvp.wapen[q] === 'stok' ? 'bhubesi' : 'mkuki' }))
+    .sort((a, b) => a.n.toLowerCase().localeCompare(b.n.toLowerCase())).map(x => x.w).join(' + ');
+}
+// de naam op een scorebord: solo met het wapen erachter, "Tom (Mkuki)" of "Tom (Bhubesi)" (een oude regel heeft geen wapen)
+function hsNaam(x){
+  const t = String((x && x.team) || ''), w = String((x && x.wapen) || '');
+  if (t.includes(' + ') || !/^(mkuki|bhubesi)$/.test(w)) return t;
+  return t + ' (' + (w === 'bhubesi' ? 'Bhubesi' : 'Mkuki') + ')';
+}
 // de laatst opgehaalde lijst blijft op dit apparaat bewaard (HS_OPSLAG): het overzicht staat dan meteen in beeld en wordt
 // bijgewerkt zodra de Sheet antwoordt (het Apps Script doet er een paar seconden over, de eerste keer soms langer)
 const HS_OPSLAG = 'amir.hs';
@@ -75091,8 +75143,8 @@ function hsMetEigen(lijst, e){
   const l = (lijst || []).map(x => Object.assign({}, x)), team = hsTeam(), k = hsSleutel(team);
   if (!e || !team) return l;
   const m = l.find(x => hsSleutel(x.team) === k);
-  if (!m) l.push({ team, score: e.score, ronde: e.ronde, kills: e.kills, nieuw: true });
-  else if (e.score > (+m.score || 0)) Object.assign(m, { score: e.score, ronde: e.ronde, kills: e.kills, nieuw: true });
+  if (!m) l.push({ team, score: e.score, ronde: e.ronde, kills: e.kills, wapen: hsWapens(), nieuw: true });
+  else if (e.score > (+m.score || 0)) Object.assign(m, { score: e.score, ronde: e.ronde, kills: e.kills, wapen: hsWapens(), nieuw: true });
   return l.sort((a, b) => (+b.score || 0) - (+a.score || 0));
 }
 // de beste van dit team in de Sheet zoals hij was voor het potje (HS.voor), gevraagd bij de start (mpCoopStart). Bij het
@@ -75119,6 +75171,31 @@ function hsEindToon(e, lokaal, hoog, rec){
   // geen lijst van voor het potje: nu vragen, en staat dit potje er al in (zelfde score, ronde en kills), dan telt hij niet als oude
   hsVraag(lijst => toon(lijst && lijst.filter(x => !(hsSleutel(x.team) === hsSleutel(team) && +x.score === e.score && +x.ronde === e.ronde && +x.kills === e.kills))), true);
 }
+// op het eindscherm van Co-op Survival (niet The Raid, die heeft zijn eigen top 3): de top 3 van alle teams met evenveel
+// spelers, op score, solo met het wapen erbij. Telt dit potje (iemand logt), dan staat het erin en licht het op
+function hsEindTop(e, el){
+  const n = pvp.spelers.length, team = hsTeam(), k = hsSleutel(team), telt = tlogAan() && !!team;
+  const blok = document.createElement('div'); blok.className = 'raidk raideind'; el.insertBefore(blok, el.lastElementChild);
+  const p = (t, c) => { const q = document.createElement('p'); q.className = c; q.textContent = t; blok.append(q); };
+  const kop = 'Top 3 ' + (n === 1 ? 'solo' : 'with ' + n + ' players');
+  const toon = lijst => {
+    blok.innerHTML = ''; p(kop, 'rt');
+    if (!lijst){ p('No connection to the scoreboard.', 'rl'); return; }
+    const l = (telt ? hsMetEigen(lijst, e) : lijst.slice()).filter(x => raidAantal(x.team) === n).sort((a, b) => (+b.score || 0) - (+a.score || 0));
+    if (!l.length){ p(n === 1 ? 'No solo scores yet.' : 'No scores yet with ' + n + ' players.', 'rl'); return; }
+    const tab = document.createElement('table');
+    l.slice(0, 3).forEach((x, j) => {
+      const tr = document.createElement('tr'); if (team && hsSleutel(x.team) === k) tr.className = 'ik';
+      for (const [v, c] of [[j + 1, 'n'], [hsNaam(x), ''], [x.score, 'r']]){ const td = document.createElement('td'); td.textContent = v; if (c) td.className = c; tr.append(td); }
+      tab.append(tr);
+    });
+    blok.append(tab);
+  };
+  if (HS.voor){ toon(HS.voor); return; }
+  p(kop, 'rt'); p('Loading...', 'rl');
+  // zonder lijst van voor het potje: staat dit potje er al in (zelfde score, ronde en kills), dan telt hij als het potje van nu
+  hsVraag(lijst => toon(lijst && lijst.filter(x => !(hsSleutel(x.team) === k && +x.score === e.score && +x.ronde === e.ronde && +x.kills === e.kills))));
+}
 // het scherm Multiplayer gaat open: de lijst alvast ophalen, zodat hij er al is als je op High scores drukt
 function hsVooruit(){ if (!HS) return; hsBewaard(); if (!HS.bezig && Date.now() - HS.t > 15000) hsVraag(() => {}); }
 // het overzicht onder Multiplayer: elk team met zijn beste score, je eigen naam erin licht op. Is er al een lijst (opgehaald
@@ -75144,7 +75221,7 @@ function hsOverzichtVul(el, lijst, bijwerken, geenVerbinding){
       const tr = document.createElement('tr');
       const leden = String(x.team || '').split(' + ');
       if (ik && leden.some(n => hsSleutel(n) === ik)) tr.className = 'ik';
-      for (const v of [i + 1, x.team, leden.length, x.score, x.ronde || '', x.map === 'ishmul' ? 'Ishmul' : x.map === 'raid' ? 'The Raid on Ndarakwe' : x.map ? 'The Dye Yard' : '']){
+      for (const v of [i + 1, hsNaam(x), leden.length, x.score, x.ronde || '', x.map === 'ishmul' ? 'Ishmul' : x.map === 'raid' ? 'The Raid on Ndarakwe' : x.map ? 'The Dye Yard' : '']){
         const td = document.createElement('td'); td.textContent = v; tr.append(td);
       }
       tab.append(tr);
@@ -75153,7 +75230,7 @@ function hsOverzichtVul(el, lijst, bijwerken, geenVerbinding){
     // per aantal spelers het beste team
     const per = {}; for (const x of lijst){ const n = String(x.team || '').split(' + ').length; if (!per[n]) per[n] = x; }
     const s = document.createElement('p'); s.className = 'mphsper';
-    s.textContent = Object.keys(per).sort().map(n => (n === '1' ? 'Solo' : n + ' players') + ': ' + per[n].score + ' (' + per[n].team + ')').join('   ');
+    s.textContent = Object.keys(per).sort().map(n => (n === '1' ? 'Solo' : n + ' players') + ': ' + per[n].score + ' (' + hsNaam(per[n]) + ')').join('   ');
     el.append(s);
 }
 // ---- The Raid: de kaart met de uitleg en de top 3 (RAIDKAART) ----
@@ -75172,7 +75249,7 @@ function raidLijst(perMap, n, e){
   const l = (perMap || []).filter(x => x.map === RAIDKAART.map && raidAantal(x.team) === n).map(x => Object.assign({}, x));
   const team = hsTeam(), k = hsSleutel(team);
   if (e && team){
-    const m = l.find(x => hsSleutel(x.team) === k), nu = { team, ronde: e.ronde, score: e.score, nieuw: true };
+    const m = l.find(x => hsSleutel(x.team) === k), nu = { team, ronde: e.ronde, score: e.score, wapen: hsWapens(), nieuw: true };
     if (!m) l.push(nu); else if (raidBeter(nu, m) > 0) Object.assign(m, nu);
   }
   return l.sort((a, b) => raidBeter(b, a));
@@ -75200,7 +75277,7 @@ function raidTopVul(el, n, lijst, kop){
   const tab = document.createElement('table');
   lijst.slice(0, RAIDKAART.top).forEach((x, j) => {
     const tr = document.createElement('tr'); if (team && hsSleutel(x.team) === k) tr.className = 'ik';
-    for (const [v, c] of [[j + 1, 'n'], [x.team, ''], ['Round ' + (+x.ronde || 0), 'r']]){ const td = document.createElement('td'); td.textContent = v; if (c) td.className = c; tr.append(td); }
+    for (const [v, c] of [[j + 1, 'n'], [hsNaam(x), ''], ['Round ' + (+x.ronde || 0), 'r']]){ const td = document.createElement('td'); td.textContent = v; if (c) td.className = c; tr.append(td); }
     tab.append(tr);
   });
   el.append(tab);
@@ -87450,7 +87527,7 @@ function mpcEindToon(e){
   regel('Survived until round ' + e.ronde + ', in ' + m + ':' + s + ' (' + e.kills + ' kills)');
   const hoog = regel('', 'best'), rec = regel('', 'rec');   // de high score en het record, ingevuld door hsEindToon
   regel('Shift+O: play again' + mpcIedereen() + '   Esc: back to the lobby', 'klein');
-  if (!raidEindToon(e, el, hoog, rec, best)) hsEindToon(e, best, hoog, rec);   // The Raid: op ronde, met de top 3; anders de high score van dit team (solo: je naam) uit de Sheet (HS)
+  if (!raidEindToon(e, el, hoog, rec, best)){ hsEindToon(e, best, hoog, rec); hsEindTop(e, el); }   // The Raid: op ronde, met de top 3; anders de high score van dit team (solo: je naam) uit de Sheet (HS)
   el.classList.add('on');
   pvpBanner('');
 }
@@ -87717,7 +87794,7 @@ function mpCoopOntvang(m){
   if (m.t === 'shvK'){ if (!laadWacht && m.p !== pvp.mij) shoveKlap(+m.x || 0, +m.b || 0, m.k === 1 ? 1 : -1, +m.ax || 0, +m.ah || 0, shoveKlapVol(+m.x || 0)); return true; }   // de duw van een teamgenoot: geluid en stof (SHOVE)   // de shove van een gast duwt een vijand (SHOVE)
   if (m.t === 'crit'){ if (!pvp.host && !laadWacht) critFx(m.x, m.h, true); return true; }
   if (m.t === 'blokK'){ if (!laadWacht){ houtRaak(STOK.toon.blok, 0.6); puffWorld(m.x, 4, 0, 0.8, m.h); } return true; }   // het stokblok van een ander
-  if (m.t === 'gifOp'){ if (gifHits > 0){ gifHits--; invHud(); } return true; }   // de host zette mijn gif op een vijand: een treffer minder
+  if (m.t === 'gifOp'){ if (gifHits > 0){ gifHits--; invHud(); gifSlotNa(); } return true; }   // de host zette mijn gif op een vijand: een treffer minder
   if (m.t === 'gifSpat'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) gifSpat(o, !!m.tik); return true; }   // een gast gooide stof in de ogen van een vijand
   if (m.t === 'ah'){ if (!laadWacht && m.p != null && m.p !== pvp.mij){ ardhiLaad(); ardhiHeelAnder[m.p] = { t: 0, vx: +m.x || 0, vh: +m.h || 0 }; } return true; }   // de druppel van een teamgenoot (ARDHI)
   if (m.t === 'wortel'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) ardhiWortelZet(o); return true; }   // de host zette wortels (ARDHI)
@@ -89525,8 +89602,9 @@ function drawTouch(){
   if (TOUCH.mode === 'auto' && TOUCH.sawTouch && !running && laptopTouch()){ TOUCH.sawTouch = false; touchReleaseAll(); syncTouch(); }   // een laptop: in het menu de laptopindeling
   const on = touchOn();
   if (document.body.classList.contains('touch') !== on) document.body.classList.toggle('touch', on);
-  const wantPause = on && running && !turnEl.classList.contains('on');
+  const wantPause = running && !turnEl.classList.contains('on');   // de menuknop: met aanraken en op een laptop
   if (pauseBtn.classList.contains('on') !== wantPause) pauseBtn.classList.toggle('on', wantPause);
+  if (wantPause) menuKnopStap();
 
   const play = touchPlaying();
   if (tcv.classList.contains('on') !== play) tcv.classList.toggle('on', play);
@@ -89645,7 +89723,70 @@ showBeeld();
 for (const b of document.querySelectorAll('[data-drukte]')) b.onclick = () => { drukteZet(b.dataset.drukte); if (sandbox) cv.focus(); };
 drukteKnoppen();
 
-pauseBtn.onclick = () => { if (won) return; if (winkelUIAan){ winkelUIDicht(); return; } if (paused) resumeGame(); else pauseGame(); };
+pauseBtn.onclick = () => {
+  if (won) return;
+  if (winkelUIAan){ winkelUIDicht(); return; }
+  if (sbArena && running && !pauseEl.classList.contains('on')){ if (sbWiz.open) sbWizSluit(); else sbWizOpen(1); return; }   // net als Escape: de wizard van de arena-modus
+  if (paused) resumeGame(); else pauseGame();
+};
+
+// ---- fullscreen en de menuknop ----
+// Fullscreen zet de hele pagina op het scherm (ook de menu's, de winkel en de inventory, die zijn HTML). Een browser
+// staat dat alleen toe na een klik of toets van de speler, dus het gaat via de knop in Settings, in het pauzemenu of
+// F10. Escape blijft de pauzetoets: met de Keyboard Lock (Chrome, Edge) krijgt het spel Escape en verlaat je fullscreen
+// door Escape vast te houden. Zonder die lock (Firefox, Safari) haalt de browser je met Escape uit fullscreen; valt
+// fullscreen zo weg tijdens het spelen, dan gaat het spel in de pauze. De menuknop linksboven is dan het vaste vangnet.
+const FS = { toets: 'F10', stil: 2.5 };            // stil: na zoveel seconden zonder muis zakt de menuknop weg
+let fsZelf = false;                                // wij verlaten fullscreen zelf: dan niet pauzeren
+const fsAan = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const fsKan = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+function fsWissel(){
+  if (fsAan()){
+    fsZelf = true;
+    const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    if (p && p.catch) p.catch(() => { fsZelf = false; });
+    return;
+  }
+  const d = document.documentElement;
+  const p = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen();
+  if (p && p.then) p.then(() => {
+    if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {});
+  }).catch(() => flashHint('Fullscreen is not allowed here', 2200));
+}
+function fsKnoppen(){
+  for (const b of document.querySelectorAll('.fsknop')){
+    b.textContent = 'Fullscreen: ' + (fsAan() ? 'on' : 'off');
+    b.classList.toggle('on', fsAan());
+    b.style.display = fsKan() ? '' : 'none';
+  }
+  const rij = document.getElementById('fsmode');
+  if (rij) rij.style.display = fsKan() ? '' : 'none';
+}
+function fsWijzig(){
+  if (!fsAan()){
+    if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();
+    if (!fsZelf && running && !paused && !won) pauseGame();   // door de browser eruit gehaald: niet doorspelen zonder het te zien
+  }
+  fsZelf = false;
+  fsKnoppen();
+  resize();
+}
+document.addEventListener('fullscreenchange', fsWijzig);
+document.addEventListener('webkitfullscreenchange', fsWijzig);
+for (const b of document.querySelectorAll('.fsknop')) b.onclick = () => { fsWissel(); cv.focus(); };
+addEventListener('keydown', e => {
+  if (e.key !== FS.toets || e.repeat || !fsKan()) return;
+  e.preventDefault();
+  fsWissel();
+});
+fsKnoppen();
+// de menuknop zakt op een laptop weg tot de muis beweegt; aanraken houdt hem vol in beeld
+let menuKnopMuis = -1e9;
+addEventListener('mousemove', () => { menuKnopMuis = performance.now(); });
+function menuKnopStap(){
+  const stil = !touchOn() && performance.now() - menuKnopMuis > FS.stil * 1000 && !pauseBtn.matches(':hover');
+  if (pauseBtn.classList.contains('stil') !== stil) pauseBtn.classList.toggle('stil', stil);
+}
 document.getElementById('dvagain').onclick = () => { opnieuw(); };
 
 // ---- ravijn opent: proefaansluiting ----
