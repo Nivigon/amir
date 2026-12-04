@@ -41,8 +41,13 @@ steek laat hem wegebben (0,65 s), de lage zwaai zit ertussen. Een plof van het l
 `kopStompTeken`, `kopZoef`, `kopReset`. Ontwerp van Tom; zie ook het projectdocument `claude/slang_onthoofding.md`.
 
 - **Wanneer**: alleen een kill met slag 2 van de stokken (`atkStok === 'slag2'`, de zijwaartse hook) op een zand-, zwarte of
-  knockslang (`SNAKE_DIRS`; de fosforslang heeft een eigen update en doet niet mee), niet in PvP. Is het rustig, dan gaat de
-  kop er altijd af (de grote versie, Tom 27-11); is het druk, dan uit een knikkerzak `KOP.kans` 2 op 12 (gemiddeld 1 op 6) de kleine (regel 16). De stapslag (de eerste slag) doodt een slang die opkomt om te bijten al in een klap; Tom
+  knockslang (`SNAKE_DIRS`; de fosforslang heeft een eigen update en doet niet mee), niet in het Duel. Is het rustig, dan gaat de
+  kop er altijd af (de grote versie, Tom 27-11); is het druk, dan uit een knikkerzak `KOP.kans` 2 op 6 (gemiddeld 1 op 3, Tom 04-12) de kleine (regel 16).
+- **Co-op** (sinds 04-12; eerder stond het in alles met `pvp` uit, ook Survival en The Clay City, en zag Tom hem nooit): met
+  teamgenoten (`kopTeam`) altijd de kleine versie, zonder hitstop en slowmotion. De host beslist, ook voor de slag 2 van een
+  gast (`mpcInlineDood`), en zet `s.kop` en `s.ddSoort` op de slang; die gaan vanzelf mee in de stand. Het tekenblok start het
+  kopje bij elke speler die een slang met `s.kop` ziet sterven (`kopStart(..., vanNet)`, `s._kopGestart`): het kopje, de
+  nekstomp en de spuit, geen lens. Solo Co-op (een speler) doet het zoals single player. De stapslag (de eerste slag) doodt een slang die opkomt om te bijten al in een klap; Tom
   koos (27-11) om het toch alleen bij slag 2 te houden. Slag 2 stapt een eind door, dus een slang net buiten het bereik van
   de stapslag is de kans.
 - **Rustig of druk** (`kopRustig`): rustig is geen levende vijand binnen `KOP.rust` (600) wereld-px op Amirs niveau
