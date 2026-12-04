@@ -60880,6 +60880,7 @@ const REI = {
   ketting: 0.08,                   // de klaarstand na een aanval als hij doorpakt (knikkerzak: 2 van 3 keer)
   achterTijd: 0.3, achterAf: 320,  // zo lang achter hem (binnen achterAf) en hij draait om en kapt
   klaar: 0.16,                     // s in de klaarstand voor hij beslist
+  opmerk: 1,                       // s dat Amir binnen een scherm van hem staat voor hij mag aanvallen (bij een spawn of als hij in beeld komt: geen hinderlaag)
   rondDuur: 1/32, rondZwoesj: 3, rondRaak: 7,   // de volle draai (draai360): tijd per beeld, waar het tweede zwiepgeluid zit en het tweede raakmoment (achter hem)
   kapHoog: 140, zwaaiHoog: 55,     // de kap raakt Amir tot deze hoogte (proefpixels boven zijn voeten), de zwaai tot deze
   lijfHalf: 30,
@@ -61206,7 +61207,15 @@ function reiSchijn(){
 }
 const REI_WANKEL = [1/30, 1/28, 1/28, 1/28, 1/28, 1/26, 1/26, 1/26, 1/26, 1/26, 1/26, 1/26, 1/26, .08];
 const REI_DOOD = [.08, 1/12, 1/12, 1/12, .1, .1, .1, .1, .12, .12, .12, .12, .12, 1/12, 1/12, 1/12, 1/12, 1/12, 1/12, 99];
+// de opmerktijd (REI.opmerk): telt op zolang Amir binnen een half scherm van hem staat, en begint opnieuw als hij verder
+// weg is of achter een masker staat. Zo valt hij net na zijn spawn of als hij in beeld komt niet meteen aan.
+function reiOpmerkStap(s, dt, weg){
+  const half = W / 2 / viewZoom() + 120;
+  s.opmerkT = !weg && Math.abs(playerX() - s.x) < half ? (s.opmerkT || 0) + dt : 0;
+}
+function reiMagAanval(s){ return (s.opmerkT || 0) >= REI.opmerk; }
 function reiStart(s, soort){
+  if (!reiMagAanval(s)){ s.st = 'klaar'; s.t = 0; s.klaarF = REI_DATA ? REI_DATA.uitR : s.klaarF; s.face = playerX() >= s.x ? 1 : -1; return; }   // nog niet opgemerkt: hij kijkt je eerst aan
   soort = soort || reiTrek(s, 'zak', () => ['kap', 'kap', 'schijn', 'draai', 'draai']);
   const tell = soort === 'snel' ? 0.1 : reiTrek(s, 'tellZak', () => [0.12, 0.28, 0.5]);
   s.st = 'aanval'; s.soort = soort; s.si = 0; s.t = 0; s.inslag = false; s.inslag2 = false; s.zwoesj2 = false; s.doorzien = false; s.strafGehad = false; s.zwoesj = false;
@@ -61590,7 +61599,8 @@ function reiSpeerHud(s, lx, top, scale){
   }
 }
 function updateReinier(s, dt, plats, cliff){
-  if (achterMasker(s.x, s.base)) return;
+  if (achterMasker(s.x, s.base)){ s.opmerkT = 0; return; }
+  reiOpmerkStap(s, dt);
   reiAggroStap(s, dt);
   reiStemStap(s, dt);
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
@@ -61934,6 +61944,7 @@ function rei2Bereik(s){
 }
 function rei2Zet(s, st){ s.st = st; s.t = 0; s.ti = 0; }
 function rei2KapStart(s){
+  if (!reiMagAanval(s)){ rei2Zet(s, 'klaar'); s.wacht = REI.opmerk - (s.opmerkT || 0); return; }   // nog niet opgemerkt (REI.opmerk)
   rei2Zet(s, 'kap'); s.kapI = 0; s.inslag = false; s.zwoesj = false; s.strafGehad = false; reiZeg('grom');
 }
 // hoeveel kappen tot hij op is: een knikkerzak per Reinier (regel 16), zodat hij onregelmatig is maar eerlijk
@@ -62169,6 +62180,7 @@ function rei2ZoneTeken(s, bodyX, voeten, scale){
 // ---- het gedrag ----
 function updateReinier2(s, dt, plats, cliff){
   reiPl = plats; reiCl = cliff;
+  reiOpmerkStap(s, dt, achterMasker(s.x, s.base));
   reiStemStap(s, dt);
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
   if (s.schok > 0 && s.st !== 'dood') s.schok = Math.max(0, s.schok - dt);

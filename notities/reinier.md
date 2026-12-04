@@ -17,6 +17,9 @@ het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
 
 - **Rust, ren, rem**: binnen `REI.zicht` rent hij op je af (de ren-clip, `REI.renV`), binnen `REI.remAf` remt hij (de
   stop-clip, die eindigt in de tell met de bijl hoog) en schuift `REI.remDuw` door.
+- **Eerst opmerken** (`REI.opmerk`, `reiOpmerkStap`, `reiMagAanval`, 04-12-2026, Tom werd keihard overvallen): hij valt pas aan
+  als Amir 1 s binnen een half scherm van hem staat. Bij een spawn of als hij in beeld komt kijkt hij je dus eerst aan
+  (de klaarstand); verder weg of achter een masker begint de klok opnieuw. Geldt ook voor Reinier v2 (`rei2KapStart`).
 - **Drie aanvallen** uit een knikkerzak (`reiTrek`, trekken zonder terugleggen): kap, kap, schijn, draai, draai. De lengte
   van de tell komt ook uit een zak (0,12, 0,28 of 0,5 s). Na een aanval pakt hij 2 van de 3 keer meteen door (`kettingZak`,
   `REI.ketting`): nauwelijks een adempauze.
