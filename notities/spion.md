@@ -32,6 +32,13 @@ in de sandbox en in een testlevel.
   beweegt (regel 19).
 - **Dood** (`dood`, 100 frames op 30 fps): het lijk ligt 6 s en vervaagt in 1 s. Er is geen geraakt-animatie.
 
+De stem (SPY DATES, ElevenLabs, de bestanden en teksten in `enemies/jasusi/LEESMIJ.md`) speelt het tekenblok
+(`jasLachKijk`), bij iedereen die hem in beeld heeft, op een wissel van zijn stand of set: een groet (ahlan, salaam of
+effendi, een dubbele knikkerzak) als een groet begint, "Dates! Sweet dates!" bij het aanbieden, de lange of korte lach
+bij de onthulling (dubbele zak), "Ya homar!" bij 2 op 6 aanvallen, "Ze gate opens from inside!" als hij aan de poort
+begint, en "Aagh... my dates..." als hij sterft. Vermomd praten heeft een rust van 4 s voor alle spionnen samen
+(`JAS_STEM.rust`), de rest gaat voor.
+
 Maten: de staande figuur is 352 px (`JAS.fig`) en wordt 1,12 Amir hoog getekend (iets kleiner dan de bandiet, 1,22),
 per set met het gemeten voetpunt (`ax`) en de grondlijn (`voet`) uit `jasusi.json`. Zijn eigen kleuren, geen kleurscript.
 

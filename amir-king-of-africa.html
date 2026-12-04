@@ -22460,7 +22460,7 @@ function arenaStart(midLevel){
 // seconden, dan stoppen de apen en speel je het level uit (zie arenaTick). De aanloop-vijanden ruimen we
 // op, en Amir teleporteert naar het midden van de arena.
 function arenaBinnen(sec){
-  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); reinieren.length = 0; rei2Greep = null; ticketReset();
+  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; ticketReset();
   arenaStart(true);
   if (arenaAap) arenaAap.overleef = Math.max(1, sec || 60);
   world = Math.round(arenaMidden());
@@ -51055,7 +51055,7 @@ function restart(){
   }
   camY = 0; camFloor = 0;
   drawLives(); deadEl.classList.remove('on');
-  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); reinieren.length = 0; rei2Greep = null; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); kovuReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
+  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); kovuReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
   if (sbArena){ sbArenaVeld(); sbArenaReset(); }   // de arena-modus van de sandbox: eerst het veld (de wanden, de camera vast in het midden, Amir midden op de vloer), dan de klok en de afteller
   if (level && level.apenArena && !sandbox) arenaStart();   // de goudaap-arena: muren, camera in het midden, de spawner
   if (level && level.bandArena && !sandbox) bandArenaStart();   // de bandiet-arena: de garde van de valse koning
@@ -62928,7 +62928,7 @@ const RAID_JAS = {
   meer: [[8, 2], [14, 3]],         // vanaf die ronde zoveel tegelijk
   vlucht: 1.4                      // de dief met de kalebas: zoveel s buiten beeld en hij is weg
 };
-let jasBank = {}, jasLachSnd = null;
+let jasBank = {}, jasLachSnd = null, jasStem = null;
 const jasusis = [];
 function jasLaadSet(k){
   laadNodig('jas:' + k);
@@ -62940,6 +62940,11 @@ function jasLaad(goed){
   for (const k in JAS.sets) if (!JAS.goedSets.includes(k) || goed) jasLaadSet(k);
   if (goed) for (const k of JAS.goedSets) jasLaadSet(k);
   if (!jasLachSnd) jasLachSnd = praatStem(banStemmen('sounds/jasusi_lach.mp3', 2));
+  if (!jasStem){                                     // de stem SPY DATES (ElevenLabs, zie de LEESMIJ): per regel een kleine pool
+    const st = n => praatStem(banStemmen('sounds/jasusi_' + n + '.mp3', 2));
+    jasStem = { dadels: st('dadels'), groet: [st('groet_ahlan'), st('groet_salaam'), st('groet_effendi')], lachKort: st('lach_kort'),
+                vloek: st('vloek'), sterf: st('sterf'), verraad: st('verraad') };
+  }
 }
 function jasLaadLevel(lv){
   const sp = ((lv && lv.spawns) || []).filter(s => s.kind === 'jasusi');
@@ -63023,7 +63028,7 @@ function hitJasusi(s){
   hits++; hitsEl.textContent = hits;
   s.hp = 0; s.state = 'dood'; s.deadFace = s.face; jasSet(s, 'dood'); s.flash = 0.35; s.sabo = 0; s.ligT = 0;
   hitstop = Math.max(hitstop, 0.06); shake = Math.max(shake, 0.12);
-  puffWorld(s.x, 6, 0, 0.9, s.base || 0); banSterf();
+  puffWorld(s.x, 6, 0, 0.9, s.base || 0);          // de sterfregel speelt het tekenblok (jasLachKijk)
   if (s.buit){ s.buit = false; jasBuitVal(s); }      // de dief laat de kalebas vallen
   vijandDood(false, s);
   return true;
@@ -63293,11 +63298,45 @@ function jasToeslaan(C, D){
   }
   mpcBanner('Spies have infiltrated the village!', 2.6);
 }
-// de lach van de onthulling: bij iedereen die hem ziet, een keer per spion (ook bij de gast, die geen update draait)
+// zijn stem: bij iedereen die hem in beeld heeft (ook bij de gast, die geen update draait), op een wissel van zijn stand of
+// set. Vermomd (de groet, "Dates! Sweet dates!") met een rust ertussen voor alle spionnen samen, zodat drie wandelaars niet
+// door elkaar kletsen; de onthulling, de vloek, het verraad en de sterfregel gaan voor. De groeten, de lachen en de vloek
+// gaan uit een dubbele knikkerzak (regel 16)
+const JAS_STEM = { vol: 0.9, rust: 4, vloek: [2, 6] };   // rust: s tussen twee vermomde regels; vloek: zoveel van de zoveel aanvallen
+const jasStemOud = new Map();
+let jasStemVrij = 0, jasZakken = {};
+function jasKnikker(naam, maak){
+  if (!jasZakken[naam] || !jasZakken[naam].length){ const z = maak(); for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; } jasZakken[naam] = z; }
+  return jasZakken[naam].pop();
+}
+function jasZeg(snd, goed){
+  if (!snd) return;
+  const nu = performance.now() / 1000;
+  if (goed && nu < jasStemVrij) return;              // vermomd praten wacht op de rust
+  jasStemVrij = nu + JAS_STEM.rust;
+  banStemSpeel(snd, JAS_STEM.vol);
+}
 function jasLachKijk(s){
-  if (s.state !== 'onthul' || s.frame < JAS.lachFrame) return;
-  const k = jasKey(s); if (jasLachGehad.has(k)) return;
-  jasLachGehad.add(k); if (jasLachSnd) banStemSpeel(jasLachSnd, 0.95);
+  if (!jasStem) return;
+  const k = jasKey(s), oud = jasStemOud.get(k) || {};
+  jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo });
+  if (s.state === 'onthul' && s.frame >= JAS.lachFrame && !jasLachGehad.has(k)){   // de lach: de lange of de korte (een dubbele zak)
+    jasLachGehad.add(k);
+    jasZeg(jasKnikker('lach', () => [0, 0, 1, 1]) ? jasStem.lachKort : jasLachSnd, false);
+    return;
+  }
+  if (oud.state === undefined && s.state !== 'goed') return;   // net in beeld: nog geen wissel (vermomd telt het begin van het aanbieden wel)
+  if (s.state === 'dood' && oud.state !== 'dood'){ jasZeg(jasStem.sterf, false); return; }   // "Aagh... my dates..."
+  if (s.state === 'aanval' && oud.state !== 'aanval'){   // "Ya homar!" bij een deel van zijn aanvallen
+    const [raak, van] = JAS_STEM.vloek;
+    if (jasKnikker('vloek', () => Array.from({ length: van }, (_, i) => i < raak))) jasZeg(jasStem.vloek, false);
+    return;
+  }
+  if (s.state === 'sabo' && s.saboK === 'wal' && oud.sabo !== 'wal'){ jasZeg(jasStem.verraad, false); return; }   // "Ze gate opens from inside!"
+  if (s.state !== 'goed') return;
+  if (s.set === 'aanbied' && oud.set !== 'aanbied' && s.frame < 12){ jasZeg(jasStem.dadels, true); return; }   // "Dates! Sweet dates!" (aan het begin van het aanbieden)
+  if (s.set === 'groet' && s.frame >= 1 && oud.set === 'groet' && oud.frame === 0)   // een groet begint (niet de stilstand)
+    jasZeg(jasStem.groet[jasKnikker('groet', () => [0, 0, 1, 1, 2, 2])], true);
 }
 function updateZweepmannen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
@@ -80476,7 +80515,7 @@ function stopSandbox(){
   document.getElementById('lives').style.display = '';
   sandboxEl.classList.remove('on');
   level = savedLevel; savedLevel = null;
-  scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; fosforSlangen.length = 0; fosforGroepen.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); reinieren.length = 0; rei2Greep = null; ticketReset(); brutus = null; murg = null; murKevers.length = 0; murRook.length = 0;
+  scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; fosforSlangen.length = 0; fosforGroepen.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; ticketReset(); brutus = null; murg = null; murKevers.length = 0; murRook.length = 0;
   arenaReset(); arena = null;                           // het veld van de arena-modus (of een arena uit de knoppen) weg, anders bleef de camera vast staan
   deadEl.classList.remove('on'); restart();
   startEl.classList.remove('off');
@@ -84140,7 +84179,7 @@ document.getElementById('sbjasraid').onclick = () => {
   const A = CHAR_H * nowScale(), px = raidPoortX(q), x = px + (q.f ? 1 : -1) * A * 4;   // in het dorp, binnen de poort
   const m = makeJasusi(x, x > world ? 1 : -1, false); m.base = vloerBij(x, 0); m.raid = true; jasusis.push(m);
 };
-document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); reinieren.length = 0; rei2Greep = null; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
+document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
 document.getElementById('sbmurkever').onclick = () => { if (murg && murMeta){ murg.bz = true; murg.actief = true; murSet(murg, 'roep', 'brul'); } cv.focus(); };
 document.getElementById('sbback').onclick = stopSandbox;
 // het pijltje onderin het beeld: de testbalk met schuifjes uit- en inklappen (in de sandbox standaard ingeklapt)

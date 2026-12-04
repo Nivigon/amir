@@ -71,7 +71,7 @@ getrimd en genormaliseerd zoals de stem van de gids:
 | `jasusi_sterf.mp3` (2,8 s) | "Aagh... my dates..." | bij `dood` |
 | `jasusi_verraad.mp3` (1,6 s) | "Ze gate opens from inside!" (snel) | The Raid, op weg naar of bij de poort |
 
-De drie groeten en de lachen gaan uit een dubbele knikkerzak (regel 16). Nog niet gekoppeld in het spel en nog niet in het offline-manifest.
+De drie groeten en de lachen gaan uit een dubbele knikkerzak (regel 16). Gekoppeld in het spel (`jasLachKijk`, `JAS_STEM`, zie `notities/spion.md`) en in het offline-manifest.
 
 ## Bron
 
