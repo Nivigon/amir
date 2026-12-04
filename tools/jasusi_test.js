@@ -1,0 +1,103 @@
+// Jasusi, de spion: de sandbox (actief, vermomd, E, de onthulling, de aanval, een klap dood) en The Raid in Co-op solo
+// (vermomd in het dorp, toeslaan met de melding, sluipen naar de binnenkant van de poort, saboteren met de gele balk,
+// de deur van het huis als de poort kapot is, de kalebas van het altaar stelen). Maakt schermafdrukken en meldt OK of FOUT.
+// node tools/jasusi_test.js [uitmap]          (standaard /tmp/jasusi)
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..'), UIT = process.argv[2] || '/tmp/jasusi';
+fs.mkdirSync(UIT, { recursive: true });
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.webp': 'image/webp',
+               '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.css': 'text/css' };
+let fouten = 0;
+const meld = (ok, t) => { if (!ok) fouten++; console.log((ok ? 'OK   ' : 'FOUT ') + t); };
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
+}).listen(0, async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  const fout = [];
+  p.on('pageerror', e => { fout.push(e.message); console.log('fout:', e.message); });
+  p.on('response', r => { if (r.status() === 404) console.log('404:', r.url()); });
+  const foto = n => p.screenshot({ path: UIT + '/' + n + '.png' });
+  const wacht = ms => p.waitForTimeout(ms);
+  const url = 'http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html';
+  try {
+    // ---- de sandbox ----
+    await p.goto(url);
+    await p.waitForFunction(() => typeof startSandbox === 'function'); await wacht(1200);
+    await p.evaluate(() => { startSandbox(); godMode = true; });
+    await p.waitForFunction(() => running && !laadWacht, null, { timeout: 60000 });
+    await p.evaluate(() => { sbFromRight = false; sbSpawn('jasusi_goed', -1, world - 220); });
+    await wacht(1500); await foto('sb_vermomd');
+    meld(await p.evaluate(() => jasusis.length === 1 && jasusis[0].state === 'goed'), 'vermomd in de sandbox');
+    meld(await p.evaluate(() => !hitJasusi(jasusis[0])), 'vermomd is hij niet te raken');
+    await p.evaluate(() => jasE());
+    await wacht(400); await foto('sb_e');
+    meld(await p.evaluate(() => jasZegMap.size === 1), 'E: hij zegt iets');
+    await p.evaluate(() => jasOnthul(jasusis[0]));
+    await wacht(700); await foto('sb_onthul_1');
+    await wacht(1400); await foto('sb_onthul_2');
+    meld(await p.evaluate(() => jasLachGehad.size === 1), 'de lach bij de onthulling');
+    await wacht(1500); await foto('sb_actief');
+    const st = await p.evaluate(() => jasusis[0] && jasusis[0].state);
+    meld(['idle', 'aanval', 'ren'].includes(st), 'na de onthulling is hij actief (' + st + ')');
+    // de aanval: wachten tot hij steekt
+    let raakt = false;
+    for (let i = 0; i < 40 && !raakt; i++){ await wacht(150); raakt = await p.evaluate(() => jasusis[0] && jasusis[0].state === 'aanval' && jasusis[0].frame >= JAS.raak[0]); }
+    await foto('sb_steek');
+    meld(raakt, 'hij steekt');
+    meld(await p.evaluate(() => hitJasusi(jasusis[0]) && jasusis[0].state === 'dood'), 'een klap dood');
+    await wacht(2500); await foto('sb_dood');
+    await p.evaluate(() => { sbSpawn('jasusi', -1, world - 600); });
+    await wacht(1500); await foto('sb_spy');
+    meld(await p.evaluate(() => jasusis.some(s => s.state !== 'dood' && s.state !== 'goed')), 'Spy: meteen actief');
+
+    // ---- The Raid in Co-op solo ----
+    await p.goto(url);
+    await p.waitForFunction(() => typeof mpSoloOpen === 'function'); await wacht(1500);
+    await p.evaluate(() => mpSoloOpen()); await wacht(800);
+    await p.evaluate(() => { pvp.inst.kaart = 'raid'; mpStart(); });
+    await p.waitForFunction(() => pvp && pvp.coop && running && !laadWacht, null, { timeout: 120000 });
+    await p.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; godMode = true; const h = document.getElementById('hint'); if (h) h.style.display = 'none'; });
+    await wacht(1200);
+    const n0 = await p.evaluate(() => jasusis.filter(s => s.state === 'goed').length);
+    meld(n0 >= 1 && n0 <= 3, 'vermomde spionnen in het dorp (' + n0 + ')');
+    const w = await p.evaluate(() => { const q = raidWal(), h = raidHuis(); return { px: raidPoortX(q), hx: raidPoortX(h), f: !!q.f, xs: jasusis.map(s => Math.round(s.x)) }; });
+    console.log('poort', Math.round(w.px), 'huis', Math.round(w.hx), 'spionnen', w.xs);
+    meld(w.xs.every(x => (x - w.px) * (x - w.hx) < 0), 'ze staan tussen de poort en het huis');
+    await p.evaluate(x => { world = x; ph = 0; facing = -1; }, w.xs[0] + 200);
+    await wacht(2500); await foto('raid_vermomd');
+    // toeslaan: de speler ver buiten, de balk kort
+    await p.evaluate(px => { RAID_JAS.sabo.wal = 2; RAID_JAS.sabo.huis = 2; world = px + 900; ph = 0; facing = -1;
+                             pvp.coop.jasRonde = 3; jasToeslaan(pvp.coop, jasDorp()); }, w.px);
+    await wacht(300);
+    meld(await p.evaluate(() => pvp.banner === 'Spies have infiltrated the village!'), 'de melding Spies have infiltrated the village!');
+    await p.evaluate(px => { world = px + 900; }, w.px);
+    let sabo = false;
+    for (let i = 0; i < 200 && !sabo; i++){ await wacht(250); sabo = await p.evaluate(() => jasusis.some(s => s.state === 'sabo')); if (!sabo) await p.evaluate(px => { world = px + 900; }, w.px); }
+    await p.evaluate(() => { const s = jasusis.find(s => s.state === 'sabo'); world = s.x - CHAR_H * nowScale() * 2.8; });   // binnen, maar buiten zijn aggro: anders valt hij ons aan
+    await wacht(900); await foto('raid_sabo');
+    meld(sabo, 'een spion saboteert de poort van binnenuit');
+    const hp0 = await p.evaluate(() => raidWal().hp);
+    await p.evaluate(px => { world = px + 900; }, w.px);
+    await wacht(2600);
+    const hp1 = await p.evaluate(() => raidWal().hp);
+    meld(hp1 < hp0, 'de balk vol: een leven van de poort (' + hp0 + ' -> ' + hp1 + ')');
+    // dichtbij en bereikbaar: hij valt aan
+    const sp = await p.evaluate(() => jasusis.find(s => s.state === 'sabo').x);
+    await p.evaluate(x => { world = x - 180; ph = 0; }, sp);
+    await wacht(900);
+    meld(await p.evaluate(() => !jasusis.some(s => s.state === 'sabo')), 'een speler dichtbij: hij laat de poort los en vecht');
+    await foto('raid_vecht');
+    // de poort kapot: naar de deur van het huis
+    await p.evaluate(px => { raidPoortZet(0); world = px + 900; }, w.px);
+    let huis = false;
+    for (let i = 0; i < 260 && !huis; i++){ await wacht(250); huis = await p.evaluate(() => jasusis.some(s => s.state === 'sabo' && s.saboK === 'huis')); }
+    meld(huis, 'de poort kapot: hij saboteert de deur van het dorpshoofd');
+    if (huis){ await p.evaluate(() => { const s = jasusis.find(s => s.saboK === 'huis'); world = s.x + 500; }); await wacht(600); await foto('raid_huis'); }
+    meld(fout.length === 0, 'geen fouten in de console (' + fout.length + ')');
+  } catch (e){ console.log('FOUT', e.message); fouten++; }
+  await b.close(); srv.close();
+  console.log(fouten ? fouten + ' FOUT' : 'alles OK');
+  process.exit(fouten ? 1 : 0);
+});
