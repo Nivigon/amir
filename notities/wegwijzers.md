@@ -133,7 +133,9 @@ Ishmul). De tweede rij staat in de tussenlaag: `tussenErbij` in een level zet ex
 `hut_koepel_achter`, ook in `TUSSEN.soort.hut`, dus ook in The Raid en Test 103): een opening die je niet in kunt, klopt niet.
 Het erfmuurtje (`erf_muur`) is de achtermuur van The Raid met zijn kap en afgebrokkelde einden, zodat een stuk muur ergens mag
 ophouden. Alle drie uit `tools/hut_achter.py`. Hou het een dorpje: hooguit een hut achter per open stuk, en niet waar je
-anders de bergen of de zon ziet. Voorste hutten mogen half over elkaar: de volgorde in `props` bepaalt wie ervoor staat.
+anders de bergen of de zon ziet. Voorste hutten mogen half over elkaar: de volgorde in `props` bepaalt wie ervoor staat. De hutplaten (`hut_*` in `PROPS`) zakken
+maar 0,003 van hun hoogte in de grond (`sink`): met 0,02 lag de muurvoet op de voetlijn en leek het of Amir op de hut stond; nu staat
+de voet net achter de voeten, zoals de tent en de rots van The Raid.
 `dorpLicht: true` geeft brandende ramen (`DORP.ramen`, per plaatje gemeten in px van de bron, nu alleen de hoge koepel), een
 lichtplas onder elke fakkel en een slagschaduw schuin over de grond (`DORP.schaduw`, weg van de lage zon rechts). Proefstuk
 Test 106; in de sandbox onder Savannedorp: Hut achter, Koepel achter, Erfmuur en Village light.

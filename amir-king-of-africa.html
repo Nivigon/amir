@@ -23310,13 +23310,15 @@ const PROPS = {
   rw_varen_2: { src: 'design/regenwoud/decor/varen_2.png', h: 0.95, sink: 0.06, placeOnly: true, lui: true, r: 1.43, rw: 'varen', naam: 'Reuzenblad breed' },
   rw_varen_3: { src: 'design/regenwoud/decor/varen_3.png', h: 1.3, sink: 0.06, placeOnly: true, lui: true, r: 0.89, rw: 'varen', naam: 'Reuzenblad met bloem' },
   // savannehutten recht van voren, in de stijl van Ishmul (zie de stijlsheet en notities/stijlproef.md); h zo dat de deur ~1,2 Amir is
-  hut_rond:         { src: 'design/savanne/hutten/hut_rond.png',         h: 2.6, sink: 0.02, placeOnly: true, lui: true, r: 1.15, naam: 'Hut rond' },
-  hut_koepel_groot: { src: 'design/savanne/hutten/hut_koepel_groot.png', h: 2.9, sink: 0.02, placeOnly: true, lui: true, r: 1.26, naam: 'Hut koepel groot' },
-  hut_koepel_hoog:  { src: 'design/savanne/hutten/hut_koepel_hoog.png',  h: 4.0, sink: 0.02, placeOnly: true, lui: true, r: 0.92, naam: 'Hut koepel hoog' },
+  // sink 0.003: de plaat heeft onderaan zelf een randje aarde; met 0,02 zakte de muurvoet tot op de voetlijn en leek het of
+  // Amir en de vijanden op de hut stonden. Nu staat de voet net achter de voeten, zoals de tent en de rots van The Raid
+  hut_rond:         { src: 'design/savanne/hutten/hut_rond.png',         h: 2.6, sink: 0.003, placeOnly: true, lui: true, r: 1.15, naam: 'Hut rond' },
+  hut_koepel_groot: { src: 'design/savanne/hutten/hut_koepel_groot.png', h: 2.9, sink: 0.003, placeOnly: true, lui: true, r: 1.26, naam: 'Hut koepel groot' },
+  hut_koepel_hoog:  { src: 'design/savanne/hutten/hut_koepel_hoog.png',  h: 4.0, sink: 0.003, placeOnly: true, lui: true, r: 0.92, naam: 'Hut koepel hoog' },
   // de achterkant van het dorp (DORP): dezelfde hutten zonder deur of gat, voor de tweede rij in de tussenlaag, en een stuk
   // erfmuur (de achtermuur van The Raid met zijn kap, afgebrokkelde einden); uit tools/hut_achter.py
-  hut_rond_achter:   { src: 'design/savanne/hutten/hut_rond_achter.png',   h: 2.6, sink: 0.02, placeOnly: true, lui: true, r: 1.15, naam: 'Hut rond (achter)' },
-  hut_koepel_achter: { src: 'design/savanne/hutten/hut_koepel_achter.png', h: 2.9, sink: 0.02, placeOnly: true, lui: true, r: 1.26, naam: 'Koepel (achter)' },
+  hut_rond_achter:   { src: 'design/savanne/hutten/hut_rond_achter.png',   h: 2.6, sink: 0.003, placeOnly: true, lui: true, r: 1.15, naam: 'Hut rond (achter)' },
+  hut_koepel_achter: { src: 'design/savanne/hutten/hut_koepel_achter.png', h: 2.9, sink: 0.003, placeOnly: true, lui: true, r: 1.26, naam: 'Koepel (achter)' },
   erf_muur:          { src: 'design/savanne/wal/erfmuur.png',              h: 1.6, sink: 0.02, placeOnly: true, lui: true, r: 6.06, naam: 'Erfmuur' },
   // de savannerotsen van de richels (KOPJE) als losse props, op hun maat in KOPJE (wereld per px), vooral voor de tussenlaag (TUSSEN)
   sav_kopje:      { src: 'design/savanne/rotsen/kopje.png',      h: 2.51, sink: 0.005, placeOnly: true, lui: true, r: 1.29, naam: 'Kopje' },
@@ -62891,7 +62893,9 @@ const JAS = {
     dood:    { n: 100, c: 464, voet: 401, ax: 239, fps: 30 },
     onthul:  { n: 70,  c: 464, voet: 415, ax: 238, fps: 24 },
     groet:   { n: 76,  c: 464, voet: 415, ax: 238, fps: 24 },
-    aanbied: { n: 90,  c: 464, voet: 427, ax: 209, fps: 24 },
+    // aanbied: hij staat eerst zoals de groet (voeten op 413) en doet dan een stapje naar de camera (tot 426); met een vaste
+    // voet 427 zweefde hij het eerste stuk boven zijn schaduw, dus de voetlijn per beeld (voetF: [vanaf frame, voet], gemeten)
+    aanbied: { n: 90,  c: 464, voet: 427, ax: 209, fps: 24, voetF: [[0, 414], [32, 419], [34, 424], [35, 426], [44, 427]] },
     loop:    { n: 24,  c: 464, voet: 414, ax: 226, fps: 24, lus: true },   // vermomd: hij wandelt met de mand (op zijn plek getekend)
     kijk:    { n: 69,  c: 464, voet: 415, ax: 261, fps: 24 }               // vermomd: schichtig over zijn schouder
   },
@@ -63179,7 +63183,9 @@ function jasTeken(s, bodyX, voeten, gs, alpha){
   ctx.translate(bodyX, voeten);
   if (face === 1) ctx.scale(-1, 1);
   if (s.state === 'goed' && s.set === 'groet' && s.frame === 0) ctx.scale(1, 1 + 0.008 * Math.sin(s.t * 2.4));   // vermomd stil: hij ademt
-  ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img, -S.ax * gs, -S.voet * gs, S.c * gs, S.c * gs);
+  let voet = S.voet;
+  if (S.voetF) for (const [f, v] of S.voetF) if (s.frame >= f) voet = v;   // een set waarin zijn voeten verschuiven (het stapje van aanbied)
+  ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img, -S.ax * gs, -voet * gs, S.c * gs, S.c * gs);
   ctx.restore();
 }
 // de gele balk Sabotaging (of Stealing) boven zijn hoofd
@@ -63201,7 +63207,7 @@ function jasKey(s){ return s.mpId != null ? 'm' + s.mpId : s; }
 function jasZegTeken(s, x, top, scale){
   const k = jasKey(s), z = jasZegMap.get(k); if (!z) return;
   const over = z.tot - performance.now() / 1000;
-  if (over <= 0 || s.state !== 'goed'){ jasZegMap.delete(k); return; }
+  if (over <= 0 || (z.goed !== false && s.state !== 'goed')){ jasZegMap.delete(k); return; }   // een vermomde wolk gaat weg bij de onthulling
   const tekst = z.txt, fs = Math.round(Math.max(13, CHAR_H * scale * 0.085));
   ctx.save(); ctx.globalAlpha = Math.min(1, over / 0.3);
   ctx.font = '600 ' + fs + 'px sans-serif';
@@ -63299,22 +63305,26 @@ function jasToeslaan(C, D){
   mpcBanner('Spies have infiltrated the village!', 2.6);
 }
 // zijn stem: bij iedereen die hem in beeld heeft (ook bij de gast, die geen update draait), op een wissel van zijn stand of
-// set. Vermomd (de groet, "Dates! Sweet dates!") met een rust ertussen voor alle spionnen samen, zodat drie wandelaars niet
-// door elkaar kletsen; de onthulling, de vloek, het verraad en de sterfregel gaan voor. De groeten, de lachen en de vloek
+// set. Vermomd (de groet, "Dates! Sweet dates!") hoort een speler hooguit een keer per 45 s (JAS_STEM.goedRust, voor alle
+// spionnen samen en per speler: elke client houdt zijn eigen klok), zodat de wandelaars niet blijven kletsen; de onthulling, de vloek, het verraad en de sterfregel gaan voor. De groeten, de lachen en de vloek
 // gaan uit een dubbele knikkerzak (regel 16)
-const JAS_STEM = { vol: 0.9, rust: 4, vloek: [2, 6] };   // rust: s tussen twee vermomde regels; vloek: zoveel van de zoveel aanvallen
+const JAS_STEM = { vol: 0.9, rust: 4, goedRust: 45, vloek: [2, 6],   // goedRust: s tussen twee vermomde regels per speler; rust: na een andere regel even stil; vloek: zoveel van de zoveel aanvallen
+  // wat hij zegt staat ook in een tekstwolk boven zijn hoofd (je hoort en leest het), zo lang als de regel duurt
+  tekst: { dadels: ['Dates! Sweet dates! Very cheap, my friend!', 3.9], groet: [['Ahlan, ahlan!', 1.7], ['Salaam, my friend.', 1.5], ['Ah, effendi! Welcome, welcome.', 3.1]],
+           lach: ['Heh heh heh heh...', 2.75], lachKort: ['Heh heh heh...', 2.6], vloek: ['Ya homar!', 1.1], sterf: ['Aagh... my dates...', 2.8], verraad: ['Ze gate opens from inside!', 1.6] } };
 const jasStemOud = new Map();
 let jasStemVrij = 0, jasZakken = {};
 function jasKnikker(naam, maak){
   if (!jasZakken[naam] || !jasZakken[naam].length){ const z = maak(); for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; } jasZakken[naam] = z; }
   return jasZakken[naam].pop();
 }
-function jasZeg(snd, goed){
+function jasZeg(snd, goed, s, regel){
   if (!snd) return;
   const nu = performance.now() / 1000;
-  if (goed && nu < jasStemVrij) return;              // vermomd praten wacht op de rust
-  jasStemVrij = nu + JAS_STEM.rust;
+  if (goed && nu < jasStemVrij) return;              // vermomd praten: hooguit een keer per JAS_STEM.goedRust
+  jasStemVrij = goed ? nu + JAS_STEM.goedRust : Math.max(jasStemVrij, nu + JAS_STEM.rust);
   banStemSpeel(snd, JAS_STEM.vol);
+  if (s && regel) jasZegMap.set(jasKey(s), { txt: regel[0], tot: nu + Math.max(2.2, regel[1] + 0.6), goed });   // en de tekstwolk erbij
 }
 function jasLachKijk(s){
   if (!jasStem) return;
@@ -63322,21 +63332,22 @@ function jasLachKijk(s){
   jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo });
   if (s.state === 'onthul' && s.frame >= JAS.lachFrame && !jasLachGehad.has(k)){   // de lach: de lange of de korte (een dubbele zak)
     jasLachGehad.add(k);
-    jasZeg(jasKnikker('lach', () => [0, 0, 1, 1]) ? jasStem.lachKort : jasLachSnd, false);
+    const kort = jasKnikker('lach', () => [0, 0, 1, 1]);
+    jasZeg(kort ? jasStem.lachKort : jasLachSnd, false, s, kort ? JAS_STEM.tekst.lachKort : JAS_STEM.tekst.lach);
     return;
   }
   if (oud.state === undefined && s.state !== 'goed') return;   // net in beeld: nog geen wissel (vermomd telt het begin van het aanbieden wel)
-  if (s.state === 'dood' && oud.state !== 'dood'){ jasZeg(jasStem.sterf, false); return; }   // "Aagh... my dates..."
+  if (s.state === 'dood' && oud.state !== 'dood'){ jasZeg(jasStem.sterf, false, s, JAS_STEM.tekst.sterf); return; }   // "Aagh... my dates..."
   if (s.state === 'aanval' && oud.state !== 'aanval'){   // "Ya homar!" bij een deel van zijn aanvallen
     const [raak, van] = JAS_STEM.vloek;
-    if (jasKnikker('vloek', () => Array.from({ length: van }, (_, i) => i < raak))) jasZeg(jasStem.vloek, false);
+    if (jasKnikker('vloek', () => Array.from({ length: van }, (_, i) => i < raak))) jasZeg(jasStem.vloek, false, s, JAS_STEM.tekst.vloek);
     return;
   }
-  if (s.state === 'sabo' && s.saboK === 'wal' && oud.sabo !== 'wal'){ jasZeg(jasStem.verraad, false); return; }   // "Ze gate opens from inside!"
+  if (s.state === 'sabo' && s.saboK === 'wal' && oud.sabo !== 'wal'){ jasZeg(jasStem.verraad, false, s, JAS_STEM.tekst.verraad); return; }   // "Ze gate opens from inside!"
   if (s.state !== 'goed') return;
-  if (s.set === 'aanbied' && oud.set !== 'aanbied' && s.frame < 12){ jasZeg(jasStem.dadels, true); return; }   // "Dates! Sweet dates!" (aan het begin van het aanbieden)
+  if (s.set === 'aanbied' && oud.set !== 'aanbied' && s.frame < 12){ jasZeg(jasStem.dadels, true, s, JAS_STEM.tekst.dadels); return; }   // "Dates! Sweet dates!" (aan het begin van het aanbieden)
   if (s.set === 'groet' && s.frame >= 1 && oud.set === 'groet' && oud.frame === 0)   // een groet begint (niet de stilstand)
-    jasZeg(jasStem.groet[jasKnikker('groet', () => [0, 0, 1, 1, 2, 2])], true);
+  { const g = jasKnikker('groet', () => [0, 0, 1, 1, 2, 2]); jasZeg(jasStem.groet[g], true, s, JAS_STEM.tekst.groet[g]); }
 }
 function updateZweepmannen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
@@ -71499,7 +71510,8 @@ function loop(now){
           drukEllips(bodyX - (s.deadFace || -1) * 60 * gs, voeten, 170 * gs, 0.9 * alpha, 0.12);
         else drukEllips(bodyX, voeten, JAS.half * gs * 1.3, alpha);
         jasTeken(s, bodyX, voeten, gs, alpha);
-        if (s.state === 'dood' || s.state === 'weg') continue;
+        if (s.state === 'dood'){ jasZegTeken(s, bodyX, voeten - JAS.fig * gs * 0.45, scale); continue; }   // de sterfregel boven het lijk
+        if (s.state === 'weg') continue;
         const top = voeten - JAS.fig * gs, lhalf = JAS.half * gs;
         const nbox = { l: bodyX - lhalf, r: bodyX + lhalf, t: top, b: voeten };
         jasBalkTeken(s, bodyX, top, scale);

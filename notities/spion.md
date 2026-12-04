@@ -36,11 +36,15 @@ De stem (SPY DATES, ElevenLabs, de bestanden en teksten in `enemies/jasusi/LEESM
 (`jasLachKijk`), bij iedereen die hem in beeld heeft, op een wissel van zijn stand of set: een groet (ahlan, salaam of
 effendi, een dubbele knikkerzak) als een groet begint, "Dates! Sweet dates!" bij het aanbieden, de lange of korte lach
 bij de onthulling (dubbele zak), "Ya homar!" bij 2 op 6 aanvallen, "Ze gate opens from inside!" als hij aan de poort
-begint, en "Aagh... my dates..." als hij sterft. Vermomd praten heeft een rust van 4 s voor alle spionnen samen
-(`JAS_STEM.rust`), de rest gaat voor.
+begint, en "Aagh... my dates..." als hij sterft. Vermomd praten (de groet en de dadels) hoort een speler hooguit een keer per 45 s, van alle spionnen samen
+(`JAS_STEM.goedRust`; elke client houdt zijn eigen klok, dus het is per speler); na een andere regel is het nog 4 s stil
+(`JAS_STEM.rust`). De onthulling, de vloek, het verraad en de sterfregel gaan voor. Elke regel die je hoort staat ook in een
+tekstwolk boven zijn hoofd, zo lang als de regel duurt (`JAS_STEM.tekst`, in `jasZegMap`; de sterfregel boven het lijk). Een
+vermomde wolk verdwijnt bij de onthulling, de andere blijven tot hun tijd om is.
 
 Maten: de staande figuur is 352 px (`JAS.fig`) en wordt 1,12 Amir hoog getekend (iets kleiner dan de bandiet, 1,22),
-per set met het gemeten voetpunt (`ax`) en de grondlijn (`voet`) uit `jasusi.json`. Zijn eigen kleuren, geen kleurscript.
+per set met het gemeten voetpunt (`ax`) en de grondlijn (`voet`) uit `jasusi.json`. In `aanbied` doet hij een stapje naar de
+camera (zijn voeten zakken van 413 naar 426): die set heeft een voetlijn per beeld (`voetF`), anders zweefde hij eerst boven zijn schaduw. Zijn eigen kleuren, geen kleurscript.
 
 ## The Raid (`RAID_JAS`, alleen bij de host; Co-op solo ook)
 
