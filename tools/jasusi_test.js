@@ -67,7 +67,7 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; godMode = true; const h = document.getElementById('hint'); if (h) h.style.display = 'none'; });
     await wacht(1200);
     const n0 = await p.evaluate(() => jasusis.filter(s => s.state === 'goed').length);
-    meld(n0 >= 1 && n0 <= 3, 'vermomde spionnen in het dorp (' + n0 + ')');
+    meld(n0 === 1, 'een dadelverkoper in het dorp (' + n0 + ')');
     const w = await p.evaluate(() => { const q = raidWal(), h = raidHuis(); return { px: raidPoortX(q), hx: raidPoortX(h), f: !!q.f, xs: jasusis.map(s => Math.round(s.x)) }; });
     console.log('poort', Math.round(w.px), 'huis', Math.round(w.hx), 'spionnen', w.xs);
     meld(w.xs.every(x => (x - w.px) * (x - w.hx) < 0), 'ze staan tussen de poort en het huis');

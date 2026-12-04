@@ -72,11 +72,12 @@ tweede keer legt er nog een laagje onder, dus alleen op vers geknipte frames). E
 
 ## The Raid (`RAID_JAS`, alleen bij de host; Co-op solo ook)
 
-- Bij de start staan er 1, 2 of 3 vermomd tussen de poort en het huis van het dorpshoofd (een knikkerzak per potje).
-  Aan het begin van elke ronde vult `jasRaidRonde` ze aan.
+- Er loopt hooguit een dadelverkoper tegelijk rond, tussen de poort en het huis van het dorpshoofd (`RAID_JAS.goed`, op
+  verzoek van de opdrachtgever: meer tegelijk werkte niet). Is hij onthuld of dood, dan komt er aan het begin van de
+  volgende ronde een nieuwe (`jasRaidRonde`, `jasVul`).
 - Vanaf ronde 2 trekt de host per ronde uit een dubbele zak (regel 16) of ze toeslaan: Sometimes 2 op 6, Often 4 op 6
   (de lobbyregel **Spies (The Raid)** onder Rounds, `spionnen`: 1, 2 of 0 voor Off). Dan 6 tot 16 s in de ronde de
-  melding **Spies have been spotted in the village!** (3,5 s, pas dan: bij de start meldt het spel niets) en de onthulling. Een tegelijk, vanaf ronde 8 twee, vanaf 14 drie.
+  melding **Spies have been spotted in the village!** (3,5 s, pas dan: bij de start meldt het spel niets) en de onthulling. Er is er maar een.
 - Zijn doel (`jasRaidDoel`): de binnenkant van de poort, in de gang tegen de planken (het dorpseind van het blok van de poort, `jasPoortBinnen`;
   vanaf dan is de gang voor iedereen zichtbaar, `gangGezien`), en als de poort
   kapot is de deur van het huis. Voor het huis nemen we de spionnen die het verst van het huis staan, en de balk loopt
