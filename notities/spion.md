@@ -41,6 +41,10 @@ begint, en "Aagh... my dates..." als hij sterft. Vermomd praten (de groet en de 
 (`JAS_STEM.rust`). De onthulling, de vloek, het verraad en de sterfregel gaan voor. Elke regel die je hoort staat ook in een
 tekstwolk boven zijn hoofd, zo lang als de regel duurt (`JAS_STEM.tekst`, in `jasZegMap`; de sterfregel boven het lijk). Een
 vermomde wolk verdwijnt bij de onthulling, de andere blijven tot hun tijd om is.
+Je hoort en leest hem alleen in de buurt van je eigen Amir (`jasHoor`, `JAS_STEM.hoor`): vermomd binnen 4 Amir, de rest
+(lach, vloek, verraad, sterfregel) binnen 8 Amir, vol tot 2,5 en daarna zachter. Staat de dichte poort van The Raid
+ertussen, dan niets (`jasPoortTussen`). Vroeger speelde hij bij iedereen die hem binnen een scherm extra aan elke kant had,
+zodat je ze buiten de poort hoorde kletsen.
 
 Maten: de staande figuur is 352 px (`JAS.fig`) en wordt 1,12 Amir hoog getekend (iets kleiner dan de bandiet, 1,22),
 per set met het gemeten voetpunt (`ax`) en de grondlijn (`voet`) uit `jasusi.json`. In `aanbied` doet hij een stapje naar de
@@ -52,7 +56,7 @@ camera (zijn voeten zakken van 413 naar 426): die set heeft een voetlijn per bee
   Aan het begin van elke ronde vult `jasRaidRonde` ze aan.
 - Vanaf ronde 2 trekt de host per ronde uit een dubbele zak (regel 16) of ze toeslaan: Sometimes 2 op 6, Often 4 op 6
   (de lobbyregel **Spies (The Raid)** onder Rounds, `spionnen`: 1, 2 of 0 voor Off). Dan 6 tot 16 s in de ronde de
-  melding **Spies have infiltrated the village!** en de onthulling. Een tegelijk, vanaf ronde 8 twee, vanaf 14 drie.
+  melding **Spies have been spotted in the village!** (3,5 s, pas dan: bij de start meldt het spel niets) en de onthulling. Een tegelijk, vanaf ronde 8 twee, vanaf 14 drie.
 - Zijn doel (`jasRaidDoel`): de binnenkant van de poort (het dorpseind van het muurblok, `jasPoortBinnen`), en als de poort
   kapot is de deur van het huis. Voor het huis nemen we de spionnen die het verst van het huis staan, en de balk loopt
   daar trager (12 s in plaats van 8): het is een flinke loop voor het team. Ligt er een kalebas op het altaar, dan gaat een

@@ -6,7 +6,7 @@ Hij heeft maar een leven: een treffer is dood, daarom is er geen "geraakt"-anima
 ## Wat hij doet (wens van de opdrachtgever)
 
 - **The Raid:** spionnen spawnen in het dorp en er komt een melding in het spel:
-  "Spies have infiltrated the village". Dat dwingt de spelers soms terug te gaan.
+  "Spies have been spotted in the village". Dat dwingt de spelers soms terug te gaan.
   Ze vallen de poort van binnenuit aan, en als die kapot is het hoofdgebouw.
   Alleen als een speler binnen een bepaalde afstand is en te raken is, stoppen ze en vallen ze die speler aan.
 - **Andere levels:** gewoon een simpele vijand.
