@@ -67116,7 +67116,7 @@ function fosforGroep(x, side, base, klim){
     s.base = base === undefined ? terrainH(s.x) : base; s.state = 'rond';
     g.leden.push(s); fosforSlangen.push(s);
   }
-  kopBeelden('fosfor');                           // de losse kop voor de onthoofding (KOP), lui
+  kopBeelden('fosfor'); kopBeelden('fosfor_steen');   // de losse kop voor de onthoofding (KOP), lui
   fosforGroepen.push(g);
   return g;
 }
@@ -67245,7 +67245,7 @@ function updateFosfor(s, dt, plats, cliff){
 
   if (s.state === 'dood'){
     s.t += dt;
-    const blijf = s.kop ? 1.8 : 0.5;               // zonder kop blijft hij langer liggen, voor de spuit (KOP)
+    const blijf = s.kopSteen ? KOP.fosfor.brokkel.duur : s.kop ? 1.8 : 0.5;   // zonder kop blijft hij langer liggen, voor de spuit; van steen tot hij verbrokkeld is (KOP)
     if (s.t > blijf) s.alpha = Math.max(0, 1 - (s.t - blijf) / 1.2);
     if (s.alpha <= 0) s.state = 'weg';
     return;
@@ -67325,7 +67325,7 @@ function fosforRaak(s, van){
   shake = Math.max(shake, 0.2);
   if (s.hp <= 0){
     s.vleesDood = s.state !== 'steen';             // op het lijf: hij valt om in zijn eigen kleur
-    if (s.vleesDood && kopMag(s)) kopZet(s);          // slag 2 van de stokken: de kop eraf (KOP), niet van steen
+    if (kopMag(s)) kopZet(s);                         // slag 2 van de stokken: de kop eraf (KOP), ook van steen
     s.steenImg = fosforFrame(s);                      // en blijft liggen in de pose waarin hij stond
     if (!s.vleesDood) fosforBrokken(s, 18, 1.1);
     puffWorld(s.x, 10, 0, 1.1, s.base);
@@ -67382,7 +67382,9 @@ function drawFosforSlangen(o){
     ctx.globalAlpha = Math.max(0, s.alpha);
     ctx.translate(sx, sy);
     if (s.side === 1){ ctx.translate(sw, 0); ctx.scale(-1, 1); }
-    if (steen){
+    if (steen && s.kop === true && s.state === 'dood'){   // van steen zonder kop: hij brokkelt af van de nek naar de staart (KOP)
+      ctx.drawImage(kopFosforBrokkel(s, fosforKopie(img, 'steen'), sS), 0, 0, sw, sh);
+    } else if (steen){
       ctx.drawImage(fosforKopie(img, 'steen'), 0, 0, sw, sh);
       if (s.schud > 0){                            // hij kleurt terug en zijn ogen gaan weer aan
         ctx.globalAlpha = Math.max(0, s.alpha) * s.schud * s.schud;
@@ -67745,7 +67747,8 @@ const KOP = {
   stomp: 13,                     // halve dikte van de nekstomp, in canvas-px van de slang
   spuit: 125,                    // hoogte van de spuit uit de nekstomp, in canvas-px van de slang
   hoofd: { bijt: [240, 34], anders: [200, 98] },   // waar de kop zit op het moment van de treffer, in canvas-px van de slang
-  fosfor: { kop: [12, 6], gat: 29, stomp: [-17, 6] },   // de fosforslang ligt in zijn laatste houding: alles vanaf zijn oog (fosforKopie 'ogen'), in canvas-px
+  fosfor: { kop: [12, 6], gat: 29, stomp: [-17, 6],   // de fosforslang ligt in zijn laatste houding: alles vanaf zijn oog (fosforKopie 'ogen'), in canvas-px
+            brokkel: { duur: 1.1, stappen: 9, brok: 4 } },   // van steen: het lijf brokkelt van de nek naar de staart, in zoveel stappen (s)
   groot: { stop: 0.09, traag: { duur: 0.6, ramp: 0.3, f: 0.35 } },
   klein: { stop: 0.06, traag: { duur: 0.3, ramp: 0.15, f: 0.4 },
            vlucht: 0.7, boog: 230, ver: 190, voor: 0.18, groei: 0.35, stuit: 0.3, stuitH: 28, rol: 35, lig: 3.8, vervaag: 0.8 },
@@ -67758,13 +67761,14 @@ const KOP = {
   geluid: { bats: 1, batsKlein: 0.6, zoef: 0.9 }   // de bats (sounds/houtraak.mp3, de klap van hout) en de zoef (sounds/kop_zoef.mp3, ElevenLabs, de kop die naar de camera tolt)
 };
 const KOP_SB = [0, 1, 'door', 'langs', 'klein'];   // de sandboxknop: gewoon, altijd (de rust beslist), of altijd die versie
-let kopLijst = [], kopTraagT = 0, kopTraag = null, kopSb = 0, kopAltijd = 0, kopFosforImgs = null;
+let kopLijst = [], kopTraagT = 0, kopTraag = null, kopSb = 0, kopAltijd = 0, kopFosforImgs = {};
 const kopLensSpat = { lijst: null, t: 0, x: 0, y: 0 };
 // de soort van de kop: de zand-, zwarte en knockslang naar hun kind, de fosforslang (geen kind) naar 'fosfor'
 function kopKind(s){ return SNAKE_DIRS[s.kind] ? s.kind : fosforSlangen.indexOf(s) >= 0 ? 'fosfor' : null; }
-// de vier koppen van een soort; die van de fosforslang laden mee met zijn groep (fosforGroep)
+// de vier koppen van een soort; die van de fosforslang (ook van steen, 'fosfor_steen') laden mee met zijn groep (fosforGroep)
 function kopBeelden(kind){
-  if (kind === 'fosfor') return kopFosforImgs || (kopFosforImgs = ['zij', 'schuin', 'voor', 'rug'].map(n => load('enemies/slang_kop/fosfor/kop_' + n + '.png')));
+  if (kind === 'fosfor' || kind === 'fosfor_steen')
+    return kopFosforImgs[kind] || (kopFosforImgs[kind] = ['zij', 'schuin', 'voor', 'rug'].map(n => load('enemies/slang_kop/' + kind + '/kop_' + n + '.png')));
   const set = snk[kind]; return set && set.kop;
 }
 // Test 98 (slangKop) of de sandboxknop zet hem op altijd
@@ -67789,7 +67793,8 @@ function kopRustig(nietDeze){
 function kopTeam(){ return !!(pvp && pvp.coop && pvp.spelers && pvp.spelers.length > 1); }
 function kopMag(s){
   if (!KOP.aan || atkStok !== 'slag2' || (pvp && !pvp.coop)) return false;   // het Duel niet, Co-op wel
-  const kind = kopKind(s), set = kind && kopBeelden(kind);
+  let kind = kopKind(s); if (kind === 'fosfor' && s.state === 'steen') kind = 'fosfor_steen';
+  const set = kind && kopBeelden(kind);
   return !!(set && set.every(imgReady));
 }
 // de kop gaat eraf: op de slang, zodat het in Co-op vanzelf meegaat in de stand. kopVan is wie sloeg (de host rekent een
@@ -67799,6 +67804,7 @@ function kopZet(s){
   s.kopVan = typeof mpcWissel !== 'undefined' && mpcWissel ? mpcWissel.p : pvp ? pvp.mij : 0;
   s.kopGroot = kopRustig(s) ? 1 : 0;
   s.kopPose = s.state === 'bite' || s.state === 'beet' ? 'bijt' : 'anders';
+  s.kopSteen = kopKind(s) === 'fosfor' && s.state === 'steen' ? 1 : 0;   // van steen: een stenen kopje, het lijf brokkelt, geen bloed
   if (kopKind(s) === 'fosfor'){                     // zijn kop zit waar zijn oog zit, per houding anders
     const o = fosforKopie(fosforFrame(s), 'ogen');
     if (o && o.oogX) s.kopOog = [Math.round(o.oogX), Math.round(o.oogY)];
@@ -67822,8 +67828,8 @@ function kopStart(s, sx, sy, sS, cx, groundY, scale){
   const G = soort === 'klein' ? KOP.klein : KOP.groot;
   if (mijn && !kopTeam()){ hitstop = Math.max(hitstop, G.stop); kopTraag = G.traag; kopTraagT = G.traag.duur + G.traag.ramp; }
   s._kopGestart = true;
-  bloedLaadSpuit('donker');
-  const k = { soort, kind: kopKind(s), t: 0, weg: s.x < playerX() ? -1 : 1, sS };
+  if (!s.kopSteen) bloedLaadSpuit('donker');
+  const k = { soort, kind: s.kopSteen ? 'fosfor_steen' : kopKind(s), steen: !!s.kopSteen, t: 0, weg: s.x < playerX() ? -1 : 1, sS };
   if (soort === 'klein') Object.assign(k, { wx: world + (hx - cx), h: (groundY - hy) / scale, base: s.base || 0, sc0: scale });
   else {
     const m = ctx.getTransform(), q = m.transformPoint({ x: hx, y: hy });
@@ -67832,7 +67838,7 @@ function kopStart(s, sx, sy, sS, cx, groundY, scale){
   }
   kopLaadGeluid(); kopBats(soort === 'klein' ? KOP.geluid.batsKlein * (mijn ? 1 : 0.7) : KOP.geluid.bats);
   kopLijst.push(k);
-  slangBloedSpeel(true, 'steek');
+  if (!s.kopSteen) slangBloedSpeel(true, 'steek');
 }
 // de wereld even trager na de klap (zoals dubbelTraagNu), op echte tijd
 function kopTraagNu(realDt){
@@ -67868,6 +67874,7 @@ function kopBeeld(im, x, y, s, hoek, spiegel, alfa, blur){
 }
 // door de camera: het bloed op de lens en de rode flits
 function kopDoorLens(k){
+  if (k.steen){ shake = Math.max(shake, 0.3); return; }   // een stenen kopje: geen bloed op de lens
   kopLensSpat.lijst = lensSpatMaak(KOP.lens); kopLensSpat.t = 0;
   kopLensSpat.x = W * (k.weg < 0 ? KOP.doorC.doel[0] : 1 - KOP.doorC.doel[0]); kopLensSpat.y = H * KOP.doorC.doel[1];
   shake = Math.max(shake, 0.3);
@@ -67947,8 +67954,8 @@ function kopStompVorm(r, sS, t, sp){
   }
 }
 // het lijk van een fosforslang zonder kop: zijn laatste houding met een gat waar de kop zat, een keer gemaakt
-function kopFosforLijk(s, l){
-  if (s._kopLijk && s._kopLijkVan === l) return s._kopLijk;
+function kopFosforLijk(s, l, verder){
+  if (s._kopLijk && s._kopLijkVan === l && (verder || !s.kopSteen)) return s._kopLijk;
   const w = l.naturalWidth || l.width, h = l.naturalHeight || l.height, k = w / SNK_W;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'); g.drawImage(l, 0, 0);
@@ -67956,6 +67963,28 @@ function kopFosforLijk(s, l){
   g.globalCompositeOperation = 'destination-out';
   g.beginPath(); g.arc(H0[0] * k, H0[1] * k, r * k, 0, Math.PI * 2); g.fill();
   s._kopLijk = c; s._kopLijkVan = l;
+  return c;
+}
+// het stenen lijk zonder kop: elke stap een rafelige hap verder van de nek naar de staart, met brokjes op die plek
+function kopFosforBrokkel(s, l, sS){
+  const B = KOP.fosfor.brokkel, stap = Math.min(B.stappen, Math.floor(s.t / B.duur * B.stappen));
+  if (s._kopLijk && s._kopLijkVan === l && s._kopStap === stap) return s._kopLijk;
+  const c = kopFosforLijk(s, l, true), g = c.getContext('2d'), k = c.width / SNK_W;
+  const H0 = kopHoofd(s), nek = H0[0] - KOP.fosfor.gat;
+  g.globalCompositeOperation = 'destination-out';
+  for (let i = (s._kopStap || 0) + 1; i <= stap; i++){
+    const x = nek * (1 - i / B.stappen);            // de rand schuift naar de staart (links in het beeld)
+    g.beginPath(); g.moveTo(c.width, 0); g.lineTo(x * k, 0);
+    for (let y = 0; y <= SNK_H; y += 10) g.lineTo((x + (Math.random() - 0.5) * 16) * k, y * k);
+    g.lineTo(c.width, c.height); g.closePath(); g.fill();
+    for (let j = 0; j < B.brok; j++){                // brokjes waar het afbrokkelt
+      const cy = 40 + Math.random() * (SNK_GROUND - 50);
+      fosforBrok.push({ x: s.x + (s.side === 1 ? SNK_W / 2 - x : x - SNK_W / 2) * sS, h: (s.base || 0) + (SNK_GROUND - cy) * sS / nowScale(),
+                        vx: (Math.random() - 0.5) * 160, vh: 40 + Math.random() * 160, r: 2 + Math.random() * 5,
+                        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 10, t: 0, life: 0.8 + Math.random() * 0.5 });
+    }
+  }
+  s._kopStap = stap;
   return c;
 }
 // de geluiden van de kop: lui geladen met de slangenkoppen (in slangLaad)

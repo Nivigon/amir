@@ -52,10 +52,14 @@ steek laat hem wegebben (0,65 s), de lage zwaai zit ertussen. Een plof van het l
   fosforslangen start dan het kopje bij elke speler (`kopStart`, `s._kopGestart`). Wie sloeg ziet de grote versie als het
   rustig was, de rest het kleine kopje met de nekstomp en de spuit, zonder lens. Hitstop en slowmotion alleen zonder
   teamgenoten (`kopTeam`), want die zouden het spel van de anderen storen.
-- **De fosforslang**: alleen op het lijf, niet als hij van steen is. Zijn koppen komen uit `tools/slang_kop.py` (mosgroen met
+- **De fosforslang**: op het lijf en van steen. Zijn koppen komen uit `tools/slang_kop.py` (mosgroen met
   geelgroene zadels, het oog dof), geladen met zijn groep (`kopBeelden('fosfor')`). Hij ligt in zijn laatste houding, dus
   gat, kop en stomp liggen vanaf zijn oog (`fosforKopie(img, 'ogen')`, `kopOog`, `KOP.fosfor`); het lijk met het gat maakt
   `kopFosforLijk` een keer, en zonder kop blijft hij 1,8 s liggen voor hij vervaagt.
+- **De fosforslang van steen** (Tom 04-12, `kopSteen`): een stenen kopje (`enemies/slang_kop/fosfor_steen/`, uit
+  `tools/slang_kop.py`: koud grijs met korrel zoals `fosforMaak`, de stomp een ruw breukvlak) vliegt weg, zonder bloed, zonder
+  spuit en zonder lens (door de camera alleen een schok). Het lijf brokkelt van de nek naar de staart weg in
+  `KOP.fosfor.brokkel.stappen` rafelige happen over `duur` seconden, met brokjes waar het afbreekt (`kopFosforBrokkel`).
 - **Rustig of druk** (`kopRustig`): rustig is geen levende vijand binnen `KOP.rust` (600) wereld-px op Amirs niveau
   (`KOP.laag`), geen Nyundo, en geen gif, bout of dolk in de lucht (`venom`, `krbPijlen`, `banDolken`).
   - Rustig, de grote versie: hitstop 0,09 s en de wereld 0,6 s op 0,35 met een korte ramp terug (`kopTraagNu`, in `loop`
