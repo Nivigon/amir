@@ -125,8 +125,11 @@ hoog zweeft de voet waar de daken in de verte lager liggen: het schuift met de w
 Daarom staat het in Stad 17 met `verte: true` (of `{hoog, par, lift, nevel}`, standaard `AQUADUCT_VERTE`) in de verte zelf:
 `aquaductVerteTeken` in `stadAchter`, na de verste rij en voor de andere twee, met een eigen parallax (`par`, tussen die
 van de rijen). `hoog` is de hoogte op het scherm (deel van H), `lift` hoeveel H de voet boven de voet van de tweede rij
-staat (net onder zijn daklijn, zodat de voeten achter die huizen wegvallen). De pijlers lopen uitgerekt door tot de voet
-van die rij (`voet`: de onderste rijen van de plaat), zodat er geen pijler in de lucht hangt waar de rij een gat heeft. Door
+staat (net onder zijn daklijn, zodat de voeten achter die huizen wegvallen). De pijlers lopen uitgerekt door tot onder in
+beeld (`voet`: de onderste rijen van de plaat, tot de grond of de onderkant van het scherm), net als de muren van de huizen in
+de verte: zo hangt er nergens een pijler in de lucht, ook niet waar de rijen ervoor een gat hebben. Eerst liepen ze alleen
+tot de voet van de tweede rij, en waar de voorste rij een gat had zweefden ze weer: kijk zoiets na met een scan over het
+hele level, niet op een paar plekken. Door
 de bogen zie je dan de echte lucht en de verste daken. De leeuw spuwt een dunne straal die achter de huizen verdwijnt;
 het water in de Waterhof zelf komt bovenaan uit de muur (nu de leeuwenfontein, straks het castellum).
 

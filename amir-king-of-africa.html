@@ -41453,7 +41453,7 @@ function stadAchter(sc, horizonY, groundY){
   ctx.fillRect(nevelL, voeten[0] - 2, W - nevelL, groundY - voeten[0] + 4);
   STAD.rijen.forEach((R, rij) => {
     stadAchterRij(R, rij, V, voeten, f0, seed, groundY, randen ? randen[rij] : null);
-    if (rij === 0) aquaductVerteTeken(V, voeten);   // het aquaduct in de verte: achter de verste daken, voor de andere rijen
+    if (rij === 0) aquaductVerteTeken(V, voeten, groundY);   // het aquaduct in de verte: achter de verste daken, voor de andere rijen
   });
 }
 // ---- het achterbeeld: een landschap in de verte waar de stad ophoudt (achterTot, Ishmul) ----
@@ -48396,7 +48396,7 @@ var AQUADUCT = { dir: 'waterhof/', amir: 250, lift: 0.13, nevel: 0.24, h: 930,
 // de parallax (tussen die van de verste rij, 0,25, en de volgende, 0,40), lift: de voet zoveel H boven de voet van de
 // tweede rij (daar zakt hij achter weg). De leeuw spuwt een dunne straal die achter de tweede rij verdwijnt.
 const AQUADUCT_VERTE = { hoog: 0.34, par: 0.32, lift: 0.46, nevel: 0.42, voet: 24 };   // voet: zoveel onderste rijen van de plaat lopen door
-function aquaductVerteTeken(V, voeten){
+function aquaductVerteTeken(V, voeten, groundY){
   const S = level && level.stad, A = AQUADUCT; if (!S || !S.aquaduct) return;
   if (![A.eind, A.midden, A.toren].every(d => stadKlaar(d.k))) return;
   for (const q of [].concat(S.aquaduct)){
@@ -48411,9 +48411,10 @@ function aquaductVerteTeken(V, voeten){
     const bek = pn - A.eind.pijler + A.eind.bek[0];
     const sx = W / 2 + (q.x - world) * Q.par - u(bek) * f, gy = voeten[1] - Q.lift * H, top = gy - hh;
     if (sx > W || sx + T * f < 0) continue;
-    // de pijlers lopen door tot de voet van de tweede rij: de onderste rijen van de plaat uitgerekt, zodat er nooit een
-    // pijler in de lucht hangt waar die rij een gat heeft
-    const onder = Math.max(0, voeten[1] - gy + 2), ob = AQUADUCT_VERTE.voet;
+    // de pijlers lopen door tot onder in beeld (de grond, of de onderkant van het scherm als die hoger ligt): de onderste
+    // rijen van de plaat uitgerekt, net als de muren van de huizen in de verte. Zo hangt er nooit een pijler in de lucht,
+    // waar de rijen ervoor ook een gat hebben en hoe hoog de camera ook staat
+    const onder = Math.max(0, Math.max(groundY, H) - gy + 2), ob = AQUADUCT_VERTE.voet;
     const stuk = (d, u0, c0, c1) => {
       const c = bak(d), bw = d.w * f + 0.6;
       ctx.save();
