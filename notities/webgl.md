@@ -97,6 +97,29 @@ Het beeld: vrijwel gelijk. De rand van WebGL is een fractie scherper, de zachte 
 iets smaller; het vuur stroomt vloeiender. Een animatieframe dat voor het eerst langskomt, houdt een beeld de rand van
 het vorige frame (zoals de oude weg bij een vol budget).
 
+### Lag na het aanzetten (04-12-2026)
+
+De opdrachtgever had na het aanzetten nog lag met Kovu. Gevonden en aangepast:
+- **Het doek van de beurt wisselde bijna elk beeld van maat** (de maat volgde het aantal vijanden en hun frames, en kromp ook
+  weer). Een nieuwe maat is een nieuwe buffer op de kaart. Nu groeit het alleen (`glTel.maat` telt het).
+- **De meettool zette WebGL niet echt aan** sinds de softwareterugval (`GLL.soft`): hij mat twee keer Canvas 2D. Nu zet hij
+  `GLL.dwing` erbij.
+- **F9 toont een regel `kovu`**: WebGL met de naam van de kaart, of Canvas 2D en waarom (software, uitgezet, fout), en per
+  seconde `up` (sprites naar de kaart), `new` (nieuwe houdingen) en `resize` (`meterKovu`). Staat er Canvas 2D (software),
+  dan blokkeert de browser de kaart en draait de oude weg. Hoge `up`/`new` bij het ontwaken wijst op de opstartpiek
+  (`GLL.uploadMax`, `GLL.houdingNieuw` lager zetten, of de houdingen uit een pool halen in plaats van per stuk een texture
+  en framebuffer aanmaken).
+
+### De kovu-meting in de tester-logging (KLOG, 04-12-2026)
+
+Op verzoek zonder F9: heeft de speler Kovu in de hand, dan meet het spel per poging vanzelf mee en stuurt het als veld
+`kovu` in de regel naar de Sheet (kolom extra; de sandbox logt niets, Test 104 en Co-op wel). Grep `KLOG`, `klogStap`,
+`klogVeld`. Inhoud: `weg` (webgl, c2d, c2d-software, c2d-uit, c2d-fout), `kaart` (de renderer), `wek` (hoe vaak hij
+ontwaakte), `gloeiMax`, en per bak `rust`, `wakker`, `piek` (de eerste 2 s na het ontwaken): `beelden`, `gem` (ms per
+beeld), `js` (eigen JS-tijd), `max`, `hik` (beelden boven 50 ms); `gl` telt uploads, nieuwe houdingen en maatwissels.
+Lees bij lag eerst `weg`: c2d-software is de oude weg omdat de browser de kaart niet gebruikt. Is `gem` veel hoger dan `js`,
+dan zit de tijd in de browser of de kaart, niet in onze code.
+
 ## Stap 2: de andere effecten naar dezelfde laag (nog niet gebouwd)
 
 Pas beginnen als de meting op de laptop zegt dat WebGL wint. Volgorde die ik aanraad:

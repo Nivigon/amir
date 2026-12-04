@@ -62,7 +62,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForFunction(() => running && !laadWacht, null, { timeout: 120000 });
   // de modus: 'oud' (Canvas 2D), 'gl' (WebGL), 'geen' (dezelfde vijanden zonder gloed)
   const modus = m => page.evaluate(m => {
-    GLL.kovu = m === 'gl';
+    GLL.kovu = m === 'gl'; GLL.dwing = m === 'gl';   // ook in software (SwiftShader) op de kaart, anders meet hij twee keer Canvas 2D
     if (m === 'gl' && !glStart()) return 'geen webgl: ' + glMis;
     if (!window.__kv) window.__kv = { rand: KOVU_AURA.rand, sterkte: KOVU_AURA.sterkte };
     KOVU_AURA.rand = m === 'geen' ? 0 : window.__kv.rand; KOVU_AURA.sterkte = m === 'geen' ? 0 : window.__kv.sterkte;
