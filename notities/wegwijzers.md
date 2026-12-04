@@ -155,6 +155,16 @@ Drie dieptes (3-12-2026, op verzoek: de deuren geven geen toegang, dus de hutten
 In Test 106 en sinds 4-12-2026 ook als standaard in The Raid (`MP_RAID_LEVEL`, dezelfde lagen op dezelfde plekken); in Co-op laten ook de teamgenoten de voorgrondhut vervagen. Sandbox onder Savannedorp: **Front hut** (een voorgrondhut voor Amir uit, of weer weg);
 de lichtrand gaat met Village light mee.
 
+**De contactschaduw** (`VOETSCH`, `voetSchBak`, `voetSchTeken`, 4-12-2026, op verzoek: de rechte naad waar een hut of een stuk
+van The Raid op de grond staat). Onder elke hut (`hut_*`, niet ver) en onder elke laag van The Raid die de grond raakt (wal,
+rots, tent, het huis van het dorpshoofd, de kar; niet de kei, de achtergrond, een schaduwplaat of de kap) ligt een zachte,
+onregelmatige schaduw: een brede vage vlek die naar links uitloopt (van de lage zon af, `dx`) en een smalle donkere kern vlak
+onder de voet. Per plaat een keer gebakken uit de kolommen die de grond raken (onderste tiende van de plaat), de randen golven
+met een vaste ruis per plaat. In elk level, ook zonder `dorpLicht`; met de contactschaduw aan tekent `dorpGrondTeken` het oude
+trapezium (`DORP.schaduw`) niet meer, de lichtplassen wel. Sandbox onder Savannedorp: **Contact shadow** (aan of uit).
+Geprobeerd en afgewezen: de voet met code laten uitvagen of in zand laten overlopen. Achter de voet zit lucht (de stukken staan
+op de achterrand van de grond), en zand uit code is een egale veeg naast geschilderde platen: dat zag er slecht uit.
+
 **Het voetdecor** (`VOETDECOR`, `voetStroken`, `voetDecorKies`, `voetDecorTeken`, `voetStrooiTeken`, 4-12-2026, op verzoek:
 de rechte naad waar een hut of een stuk van The Raid op de grond staat). Twee delen, allebei met art die er al was en allebei
 achter de personages, zodat het nooit een animatie afdekt:
