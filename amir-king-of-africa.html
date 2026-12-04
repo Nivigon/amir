@@ -35196,28 +35196,52 @@ function plantTeken(p, src, bx, by, h, wx, far){
   return false;
 }
 
-// ---- voetdecor: geschilderd gras en kiezels langs de voet van een hut of een stuk van The Raid ----
-// De rechte naad waar een plaat op de grond staat wordt op een paar plekken onderbroken door art die er al is: het lage
-// gras (gras_c), graspollen (gras_a, gras_b) en kleine keien. Per plaat een keer gemeten welke kolommen de grond raken
-// (de voetstroken); per stuk een keer gekozen wat er komt, uit een knikkerzak met een vaste seed (zelfde elke ronde),
-// en een stukje op elke hoek, waar de naad het meest opvalt. Achter de personages, met de wind van het gras (VEGW).
+// ---- voetdecor: graspollen op de hoeken van een hut of een stuk van The Raid, en los gras over de grond ----
+// De rechte naad waar een plaat op de grond staat wordt op de hoeken zacht gemaakt met art die er al is (gras_a, gras_b):
+// per plaat een keer gemeten welke kolommen de grond raken (de voetstroken), en per hoek een trekking uit een knikkerzak
+// met een vaste seed (zelfde elke ronde), met een lege knikker, zodat niet elke hoek gras heeft. Daarnaast staat er los
+// over de grond af en toe een pol, een strookje gras of een steentje, op een willekeurige x en een andere diepte, zodat
+// de pollen bij de naad geen patroon zijn. Alles achter de personages (het dekt nooit een animatie af), met de wind van
+// het gras (VEGW). Bewust weinig: een eerdere versie met een grasrand langs de hele voet maakte er een nieuwe lijn van.
 // Sandbox: Foot decor (onder Savannedorp).
 const VOETDECOR = {
   aan: true,
-  // h is de hoogte van de hele plaat in Amir; het gras staat onderin een plaat met ruimte voor de wind (gras_c is een lage
-  // strook van een zevende van zijn plaat, gras_a een pol van tweevijfde)
-  zak: [ { k: 'gras_c', h: [0.9, 1.3], n: 4 }, { k: 'gras_a', h: [0.7, 1.0], n: 2 }, { k: 'gras_b', h: [0.55, 0.8], n: 2 },
-         { k: 'kei', h: [0.10, 0.17], n: 2 }, { k: 'brok_07', h: [0.15, 0.22], n: 1 }, { k: null, n: 1 } ],   // null: een gat, niets
-  hoek: ['gras_c', 'gras_a'],   // op de hoeken van een voetstrook altijd gras
-  stap: [0.35, 0.7],      // zoveel Amir tussen twee stukjes
-  voor: 0.025,            // zoveel Amir onder de naad: het stukje staat er net voor
-  minStrook: 0.35         // een voetstrook smaller dan dit (Amir) krijgt alleen zijn hoeken
+  // h is de hoogte van de hele plaat in Amir: het gras staat onderin een plaat met ruimte voor de wind (gras_a is een pol
+  // van tweevijfde van zijn plaat, gras_b iets hoger en smaller, gras_c een lage strook van een zevende)
+  // bij de naad: alleen op de hoeken van een voetstrook, en niet op elke (de lege knikker), alleen pollen, geen strook (die
+  // maakt een nieuwe rechte lijn)
+  hoek: [ { k: 'gras_a', h: [0.55, 0.95], n: 2 }, { k: 'gras_b', h: [0.45, 0.75], n: 1 }, { k: null, n: 2 } ],
+  in: 0.05,               // zoveel Amir naar binnen van de hoek
+  voor: 0.025,            // zoveel Amir onder de naad: de pol staat er net voor
+  // los over de grond: per vak een trekking, op een willekeurige x in het vak en een diepte tussen de naad en net achter de
+  // voeten, zodat de pollen bij de naad bij wat er overal groeit horen in plaats van een patroon te zijn
+  strooi: {
+    vak: 1.6,             // zo breed is een vak, in Amir
+    zak: [ { k: 'gras_a', h: [0.45, 0.85], n: 2 }, { k: 'gras_b', h: [0.40, 0.70], n: 1 }, { k: 'gras_c', h: [0.8, 1.1], n: 1 },
+           { k: 'kei', h: [0.08, 0.13], n: 1 }, { k: null, n: 7 } ],
+    diep: [0.12, 0.55],   // deel van de grondband achter de looplijn (de naad staat op PROP_ACHTER, 0,55): achter de voeten
+    klein: 0.85           // achteraan iets kleiner dan vooraan
+  }
 };
 const voetDecorKeien = () => rotsSoorten('kei');
 function voetDecorRng(seed){
   let s = 2166136261;
   for (const c of String(seed)) s = Math.imul(s ^ c.charCodeAt(0), 16777619) >>> 0;
   return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
+// een knikkerzak met een vaste seed: zonder terugleggen, leeg is geschud weer vol (regel 16)
+function voetDecorZak(lijst, rnd){
+  let zak = [];
+  return () => {
+    if (!zak.length){ for (const q of lijst) for (let i = 0; i < q.n; i++) zak.push(q);
+      for (let i = zak.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [zak[i], zak[j]] = [zak[j], zak[i]]; } }
+    return zak.pop();
+  };
+}
+function voetDecorMaak(q, rnd){
+  if (!q || !q.k) return null;
+  const kei = voetDecorKeien(), k = q.k === 'kei' ? kei[Math.floor(rnd() * kei.length)] : q.k;
+  return PROPS[k] ? { k, h: q.h[0] + rnd() * (q.h[1] - q.h[0]), f: rnd() < 0.5 } : null;
 }
 // de voetstroken van een plaat: [{u0, u1, v}] als deel van de breedte, v de onderkant als deel van de hoogte
 const voetStrokenCache = new Map();
@@ -35237,58 +35261,70 @@ function voetStroken(im){
   }
   voetStrokenCache.set(key, uit); return uit;
 }
-// de stukjes voor een plaat van zoveel Amir breed: [{u, v, k, h, f}], een keer per stuk en laag
+// de pollen op de hoeken van een plaat van zoveel Amir breed: [{u, v, k, h, f}], een keer per stuk en laag
 function voetDecorKies(im, breedA, seed){
-  const V = VOETDECOR, rnd = voetDecorRng(seed);
-  let zak = [];
-  const trek = () => {                                  // de knikkerzak: zonder terugleggen, leeg is geschud weer vol
-    if (!zak.length){ for (const q of V.zak) for (let i = 0; i < q.n; i++) zak.push(q);
-      for (let i = zak.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [zak[i], zak[j]] = [zak[j], zak[i]]; } }
-    return zak.pop();
-  };
-  const maak = (q, u, v) => {
-    if (!q || !q.k) return null;
-    const kei = voetDecorKeien(), k = q.k === 'kei' ? kei[Math.floor(rnd() * kei.length)] : q.k;
-    return PROPS[k] ? { u, v, k, h: q.h[0] + rnd() * (q.h[1] - q.h[0]), f: rnd() < 0.5 } : null;
-  };
-  const hoekQ = () => V.zak.find(q => q.k === V.hoek[Math.floor(rnd() * V.hoek.length)]);
-  const uit = [];
+  const V = VOETDECOR, rnd = voetDecorRng(seed), trek = voetDecorZak(V.hoek, rnd), uit = [];
   for (const r of voetStroken(im)){
-    const lA = (r.u1 - r.u0) * breedA;
-    uit.push(maak(hoekQ(), r.u0 + 0.06 / breedA, r.v), maak(hoekQ(), r.u1 - 0.06 / breedA, r.v));
-    if (lA < V.minStrook) continue;
-    for (let a = V.stap[0] + rnd() * (V.stap[1] - V.stap[0]); a < lA - 0.3; a += V.stap[0] + rnd() * (V.stap[1] - V.stap[0]))
-      uit.push(maak(trek(), r.u0 + a / breedA, r.v));
+    for (const u of [r.u0 + V.in / breedA, r.u1 - V.in / breedA]){
+      const d = voetDecorMaak(trek(), rnd); if (d){ d.u = u; d.v = r.v; uit.push(d); }
+    }
   }
-  return uit.filter(Boolean).sort((p, q) => q.h - p.h);   // de hoge pollen eerst, de kiezels ervoor
+  return uit;
 }
-// tekent het voetdecor van een plaat op (x0, y0) met maat w x h; houder onthoudt de keuze (een prop of een stuk van The Raid)
+// een stukje decor met de voet op (bx, by), met de wind van het gras als het een plant is
+function voetDecorStuk(d, bx, by, hp, wx){
+  if (!propImg[d.k]) propLaad(d.k);
+  const pim = propImg[d.k]; if (!imgReady(pim)) return;
+  const wp = pim.naturalWidth * hp / pim.naturalHeight;
+  if (bx + wp < -W || bx - wp > W / viewZoom() + W) return;
+  const pp = { kind: d.k, flip: d.f, x: wx };
+  if (plantTeken(pp, pim, bx, by, hp, wx, false)) return;
+  ctx.save(); ctx.translate(bx - wp / 2, by - hp);
+  if (d.f){ ctx.translate(wp, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(pim, 0, 0, wp, hp); ctx.restore();
+}
+// tekent de hoekpollen van een plaat op (x0, y0) met maat w x h; houder onthoudt de keuze (een prop of een stuk van The Raid)
 function voetDecorTeken(houder, sleutel, im, x0, y0, w, h, flip, amirPx, wx){
   if (!VOETDECOR.aan || !im) return;
-  const ih = im.naturalWidth ? im.naturalHeight : im.height, iw = im.naturalWidth || im.width;
-  const breedA = w / amirPx;
   const cache = houder._vd || (houder._vd = {});
-  let lijst = cache[sleutel];
-  if (!lijst){ if (!voetStroken(im).length && !(iw && ih)) return; lijst = cache[sleutel] = voetDecorKies(im, breedA, (im.src || '') + '|' + Math.round(wx) + '|' + sleutel); }
+  const lijst = cache[sleutel] || (cache[sleutel] = voetDecorKies(im, w / amirPx, (im.src || '') + '|' + Math.round(wx) + '|' + sleutel));
   for (const d of lijst){
-    if (!propImg[d.k]) propLaad(d.k);
-    const pim = propImg[d.k]; if (!imgReady(pim)) continue;
-    const def = PROPS[d.k], hp = d.h * amirPx, wp = pim.naturalWidth * hp / pim.naturalHeight;
-    const u = flip ? 1 - d.u : d.u, bx = x0 + u * w, by = y0 + d.v * h + VOETDECOR.voor * amirPx + (def.sink || 0.02) * hp;
-    if (bx + wp < -W || bx - wp > W / viewZoom() + W) continue;
-    const pp = { kind: d.k, flip: d.f, x: wx + (u - 0.5) * w };
-    if (plantTeken(pp, pim, bx, by, hp, pp.x, false)) continue;
-    ctx.save(); ctx.translate(bx - wp / 2, by - hp);
-    if (d.f){ ctx.translate(wp, 0); ctx.scale(-1, 1); }
-    ctx.drawImage(pim, 0, 0, wp, hp); ctx.restore();
+    const u = flip ? 1 - d.u : d.u, hp = d.h * amirPx, def = PROPS[d.k];
+    voetDecorStuk(d, x0 + u * w, y0 + d.v * h + VOETDECOR.voor * amirPx + (def.sink || 0.02) * hp, hp, wx + (u - 0.5) * w);
   }
 }
+// het strooisel los over de grond, in beeld: per vak een trekking uit een knikkerzak van acht vakken met een vaste seed
+// per level, alleen op de vlakke grond (geen terras, geen ravijn); achter de personages, voor de hutten en The Raid
+const voetStrooiCache = new Map();
+function voetStrooiTeken(groundY, scale, cx){
+  if (!VOETDECOR.aan || !voetDecorLevel(level)) return;
+  const S = VOETDECOR.strooi, amirPx = CHAR_H * scale, vak = S.vak * CHAR_H, band = groundY - edgeCrust(groundY);
+  const n = S.zak.reduce((t, q) => t + q.n, 0);
+  const x0 = world - cx - W, x1 = world - cx + W / viewZoom() + W;
+  for (let i = Math.floor(x0 / vak); i <= Math.floor(x1 / vak); i++){
+    const b = Math.floor(i / n), sl = level.name + '|' + b;
+    let blok = voetStrooiCache.get(sl);
+    if (!blok){
+      const rnd = voetDecorRng(sl), trek = voetDecorZak(S.zak, rnd); blok = [];
+      for (let j = 0; j < n; j++){ const d = voetDecorMaak(trek(), rnd); if (d){ d.dx = rnd(); d.t = rnd(); } blok.push(d); }
+      if (voetStrooiCache.size > 400) voetStrooiCache.clear();
+      voetStrooiCache.set(sl, blok);
+    }
+    const d = blok[i - b * n]; if (!d) continue;
+    const wx = (i + d.dx) * vak;
+    if (terrainH(wx) !== 0 || inGap(wx)) continue;
+    const diep = S.diep[0] + d.t * (S.diep[1] - S.diep[0]);
+    const hp = d.h * amirPx * (1 - (1 - S.klein) * (diep - S.diep[0]) / (S.diep[1] - S.diep[0]));
+    voetDecorStuk(d, cx + (wx - world), groundY - band * diep + (PROPS[d.k].sink || 0.02) * hp, hp, wx);
+  }
+}
+const voetDecorLevel = lv => !!(lv && lv.savGrond && ((lv.raid && lv.raid.length) || (lv.props || []).some(p => (p.kind || p.k || '').indexOf('hut_') === 0)));
 // laden: de plaatjes en de windsheets van het gras, in een level met hutten of stukken van The Raid
 function voetDecorLaadLevel(lv){
   if (!lv || !((lv.raid && lv.raid.length) || (lv.props || []).some(p => (p.kind || p.k || '').indexOf('hut_') === 0))) return;
-  for (const q of VOETDECOR.zak) if (q.k && q.k !== 'kei') propLaad(q.k);
+  for (const q of VOETDECOR.hoek.concat(VOETDECOR.strooi.zak)) if (q.k && q.k !== 'kei') propLaad(q.k);
   for (const k of voetDecorKeien()) propLaad(k);
-  for (const k of VOETDECOR.hoek){ const wnd = PROPS[k] && PROPS[k].wind; if (!wnd) continue;
+  for (const k of ['gras_a', 'gras_b', 'gras_c']){ const wnd = PROPS[k] && PROPS[k].wind; if (!wnd) continue;
     for (const r of ['kalm_l', 'kalm_r']){ laadNodig('vegw:' + VEGW.dir + VEGW.soorten[wnd].pre + r + '.png'); vegwSheet(wnd, r); } }
 }
 
@@ -71183,6 +71219,7 @@ function loop(now){
       }
     }
 
+    voetStrooiTeken(groundY, scale, cx);           // los gras en een steentje over de grond, achter de personages (VOETDECOR)
     raidTeken(groundY, scale, cx, 'midden', true);   // The Raid: een stuk met voorDecor staat voor de struiken (de smalle tent)
     drawSchildStof(groundY, scale, cx);            // stof dat tegen een schild aan waait
     drawVillage('mid', groundY, scale, cx);        // dorpsdecor: staat achter Amir
