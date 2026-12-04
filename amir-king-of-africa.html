@@ -597,6 +597,31 @@
   #mphs tr.ik td{color:#ffe28a}
   #mphs .mphsk{font-weight:700;margin:0 0 6px}
   #mphs .mphsper{font-size:13px;opacity:.85;margin:8px 0 0}
+  /* Play Points: de regel onder de outfit, de Wardrobe en het overzicht Testers (PP) */
+  #pprij{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gold)}
+  #start #ppknop{min-width:0;padding:4px 10px;font-size:13px}
+  #ppwin{display:none;position:fixed;right:3vw;top:12vh;width:min(400px,44vw);max-height:84vh;overflow:auto;z-index:60;background:rgba(20,12,6,.94);border:1px solid #8a6a3a;border-radius:10px;padding:10px 14px;text-align:left;color:#f2e8d5}
+  #ppwin.on{display:block}
+  #ppwin .ppkop{display:flex;align-items:center;gap:10px}
+  #ppwin .ppkop b{font-size:18px;color:var(--gold)}
+  #ppwin .ppkop span{flex:1;font-size:13px}
+  #ppwin button{min-width:0;padding:3px 9px;font-size:13px}
+  #ppwin .ppkaarten{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+  #ppwin .ppkaart{display:flex;align-items:center;gap:6px;padding:5px 6px;border:1px solid rgba(138,106,58,.5);border-radius:7px;font-size:13px}
+  #ppwin .ppkaart.dicht{opacity:.8}
+  #ppwin .ppkaart i{width:14px;height:14px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(0,0,0,.5)}
+  #ppwin .ppkaart span{flex:1}
+  #ppwin .ppkaart em{font-size:12px;color:var(--gold)}
+  #ppwin .ppnamen{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+  #ppwin .pptekst{display:block;font-size:12px;opacity:.8;margin:6px 0}
+  #ppwin .ppmeld{color:#ffb070;font-size:13px;margin:6px 0}
+  #ppwin .pppinrij{display:flex;gap:6px}
+  #ppwin #pppin{width:6em;font-size:16px;text-align:center}
+  #pptesters{display:none;max-width:760px;margin:8px auto 0;background:rgba(20,12,6,.7);border:1px solid #8a6a3a;border-radius:10px;padding:10px 14px;max-height:46vh;overflow:auto}
+  #pptesters.on{display:block}
+  #pptesters table{width:100%;border-collapse:collapse;font-size:14px}
+  #pptesters th,#pptesters td{padding:3px 6px;text-align:left;border-bottom:1px solid rgba(138,106,58,.35)}
+  #pptesters button{min-width:0;padding:2px 7px;font-size:12px}
   #mpeind{display:none;margin-top:40px;background:rgba(20,12,6,.86);border:1px solid #8a6a3a;border-radius:12px;padding:18px 30px;text-align:center;font-size:19px}
   #mpeind.on{display:block}
   #mpeind p{margin:6px 0}
@@ -1801,6 +1826,8 @@
           <div id="mpbroek"><button id="mpbrlinks" type="button" aria-label="Previous colour">&#9664;</button><canvas id="mpbrcv" width="200" height="250"></canvas><button id="mpbrrechts" type="button" aria-label="Next colour">&#9654;</button></div>
           <span id="mpbrnaam"></span>
           <small id="mpbrander"></small>
+          <div id="pprij"><span id="ppsaldo"></span><button id="ppknop" type="button">Wardrobe</button></div>
+          <div id="ppwin"></div>
           <p class="mpkop">Your weapon</p>
           <div id="mpwapen"><button id="mpwpspeer" type="button">Spear</button><button id="mpwpstok" type="button">Sticks</button></div>
           <small id="mpwpuitleg"></small>
@@ -1979,6 +2006,8 @@
         </div>
         <div class="row"><button id="mphsknop" type="button">High scores</button></div>
         <div id="mphs"></div>
+        <div class="row alleenDesigner"><button id="pptestersknop" type="button">Testers</button></div>
+        <div id="pptesters" class="alleenDesigner"></div>
       </div>
       <div id="mplobby">
         <p id="mpwie"></p>
@@ -87339,7 +87368,9 @@ function mpBroekEigen(slot, w){
   const L = mpBroekLijst(w), outfit = L === MP_OUTFIT;
   let id = null;
   try { id = localStorage.getItem(outfit ? 'amir.mpoutfit' : 'amir.mpvacht'); } catch (e){}
-  return L.some(b => b.id === id) ? id : (outfit ? MP_OUTFIT_STANDAARD : MP_VACHT_STANDAARD)[slot] || L[0].id;
+  if (L.some(b => b.id === id) && ppHeeft(id)) return id;
+  const st = (outfit ? MP_OUTFIT_STANDAARD : MP_VACHT_STANDAARD)[slot];   // de kleur van je slot, als je die hebt (Play Points, PP)
+  return st && ppHeeft(st) ? st : L[0].id;
 }
 function mpBroekZet(id){
   if (!pvp || id === pvp.broek[pvp.mij]) return;
@@ -87363,7 +87394,7 @@ function mpBroekAnders(){ return pvp.spelers.filter(p => p !== pvp.mij && pvp.br
 function mpBroekVrij(van, stap){
   const L = mpBroekLijst(), bezet = mpBroekAnders();
   let i = Math.max(0, L.findIndex(b => b.id === van));
-  for (let n = 0; n < L.length; n++){ i = (i + stap + L.length) % L.length; if (!bezet.includes(L[i].id)) return L[i].id; }
+  for (let n = 0; n < L.length; n++){ i = (i + stap + L.length) % L.length; if (!bezet.includes(L[i].id) && ppHeeft(L[i].id)) return L[i].id; }
   return van;
 }
 function mpBroekWissel(stap){ if (pvp && pvp.fase === 'lobby') mpBroekZet(mpBroekVrij(pvp.broek[pvp.mij], stap)); }
@@ -87383,6 +87414,7 @@ function mpBroekToon(){
   pvpEl('mpbrander').textContent = !a.length ? 'Waiting for the other players'
     : (a.length === 1 ? 'The other player wears ' : 'The others wear ') + a.join(' and ');
   if (pvp.fase === 'lobby') pvpEl('mpspelers').textContent = mpSpelersTekst();
+  if (pp.open) ppWinVul();                           // de Wardrobe volgt je outfit en je wapen (PP)
 }
 let mpBroekLoopt = false;
 const mpBroekA = document.createElement('canvas'), mpBroekB = document.createElement('canvas');
@@ -87390,11 +87422,12 @@ function mpBroekStart(){
   broekVbLaad();
   mkVoorWarm();                                     // de outfits van Mkuki alvast laden en kleuren (MK_WARM)
   vachtBakLijst();                                  // welke frames een gebakken masker hebben (VACHT_BAK), alvast voor de outfits van de stoktribe
+  ppVraag(); ppToon();                              // het saldo van de Play Points (PP)
   if (mpBroekLoopt) return;
   mpBroekLoopt = true;
   const cv = pvpEl('mpbrcv'), g = cv.getContext('2d');
   const stap = now => {
-    if (!pvp || pvp.fase !== 'lobby' || !pvpEl('menuPvp').classList.contains('lobby')){ mpBroekLoopt = false; return; }
+    if (!pvp || pvp.fase !== 'lobby' || !pvpEl('menuPvp').classList.contains('lobby')){ mpBroekLoopt = false; ppWinDicht(); return; }
     const stok = mpStokken() && stokBank && imgReady(stokBank.staan[0]);   // met de stokken: zijn staande stokframe
     const img = stok ? stokBank.staan[0] : broekVbBeelden[Math.floor(now / 1000 * BROEK_VB.fps) % broekVbBeelden.length];
     g.clearRect(0, 0, cv.width, cv.height);
@@ -87402,7 +87435,7 @@ function mpBroekStart(){
       const teken = (id, doek, a) => mpAmirTeken(g, cv, img, stok, id, a, false);
       const f = pvp.broekVan ? Math.min(1, (now - pvp.broekT0) / 1000 / BROEK_VB.over) : 1;
       if (f < 1) teken(pvp.broekVan, mpBroekA, 1);
-      teken(pvp.broek[pvp.mij], mpBroekB, f);
+      teken(pp.open && pp.kijk ? pp.kijk : pvp.broek[pvp.mij], mpBroekB, pp.open && pp.kijk ? 1 : f);   // in de Wardrobe: passen (PP)
       if (f >= 1) pvp.broekVan = null;
     }
     mpTeamTeken(now);
@@ -87468,6 +87501,172 @@ function mpNaamVeld(){
 }
 pvpEl('mpnaam').addEventListener('input', e => mpNaamZet(e.target.value));
 pvpEl('mpnaamrol').onclick = mpNaamRol;
+
+// ---- Play Points: punten voor testers, de Wardrobe in de lobby en het overzicht Testers (PP) ----
+// Een tester verdient punten met spelen; het saldo staat in de Sheet "Amir testers log" (tabblad Play Points), niet op dit
+// apparaat, zodat het op elk apparaat met dezelfde testernaam (tlogWie) hetzelfde is. Het Apps Script rekent ze uit de
+// regels van de tester-log (een keer per regel, rid) en houdt bij wat je bezit; het stuk script staat in notities/play-points.md.
+// Basis is Mkuki Outfit 1 en Homefinder, de andere outfits kosten punten (PP.prijs, dezelfde tabel als PP_PRIJS in het
+// script). Voor 1 punt een grappige naam (PP.namen) als naambordje. De eerste keer dat een naam het saldo vraagt maakt het
+// script een pincode; een ander apparaat met dezelfde naam moet die intikken. De designer bezit alles en ziet onder
+// Multiplayer, Testers iedereen met pin, saldo en bezit, en kan punten bijgeven.
+const PP = {
+  basis: ['mk1', 'homefinder'],
+  prijs: { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100 },
+  naamPrijs: 1, key: 'amir.pp', pinKey: 'amir.pppin',
+  namen: [ 'Sleepy Warthog', 'Captain Dust', 'Brave Gourd', 'Grumpy Gnu', 'Lord Dikdik', 'Muddy Hippo', 'Snack Hyena',
+    'Wobbly Ostrich', 'Baron Baobab', 'Dusty Toes', 'Spear Wiggler', 'Chief Snorer', 'Lazy Lion', 'Tiny Tusk', 'Count Termite',
+    'Hairy Meerkat', 'Bongo Boss', 'Mister Mango', 'Clumsy Kudu', 'Sneaky Snack', 'Rhino Dancer', 'Giggle Gazelle',
+    'Duke of Dust', 'Snail Sprinter', 'Termite Taster', 'Pebble Prince', 'Gourd Guardian', 'Sir Hops-a-Lot' ],
+};
+// punten null: nog niet bekend; fout: '' of 'pin' (deze naam heeft een pin die dit apparaat niet weet) of 'net' (geen verbinding)
+const pp = { punten: null, bezit: [], pin: '', fout: '', t: 0, bezig: null, kijk: null, open: false, melding: '' };
+function ppDesigner(){ return tlogRol() === 'designer'; }
+function ppNaam(){ return tlogRol() === 'tester' ? tlogLees(TLOG.naamKey) || '' : ''; }
+// wat dit apparaat de vorige keer wist, voor deze testernaam (een andere naam: opnieuw beginnen)
+function ppBewaardLaad(){
+  const naam = ppNaam();
+  pp.van = naam; pp.punten = null; pp.bezit = []; pp.fout = ''; pp.t = 0;
+  try { const b = JSON.parse(tlogLees(PP.key) || 'null'); if (b && b.naam === naam){ pp.punten = b.punten; pp.bezit = b.bezit || []; } } catch (e) {}
+  pp.pin = tlogLees(PP.pinKey + '.' + naam) || '';
+}
+ppBewaardLaad();
+function ppBewaar(){ tlogZet(PP.key, JSON.stringify({ naam: ppNaam(), punten: pp.punten, bezit: pp.bezit })); }
+// heb ik dit? Wat geen prijs heeft (de oude broekkleuren) is van iedereen
+function ppHeeft(id){ return ppDesigner() || PP.basis.includes(id) || !(id in PP.prijs) || pp.bezit.includes(id); }
+function ppAntwoord(a){
+  if (a && a.ok){
+    pp.fout = ''; pp.punten = +a.punten || 0; pp.bezit = Array.isArray(a.bezit) ? a.bezit : [];
+    if (a.pin){ pp.pin = String(a.pin); tlogZet(PP.pinKey + '.' + ppNaam(), pp.pin); }
+    ppBewaar();
+  } else pp.fout = a && a.fout === 'pin' ? 'pin' : a && a.fout === 'saldo' ? '' : 'net';
+  return a;
+}
+// het saldo van de Sheet, hooguit eens per 15 s
+function ppVraag(nu){
+  const naam = ppNaam();
+  if (!naam || ppDesigner()) return Promise.resolve(null);
+  if (pp.van !== naam) ppBewaardLaad();
+  if (!nu && Date.now() - pp.t < 15000) return Promise.resolve(null);
+  if (pp.bezig) return pp.bezig;
+  pp.t = Date.now();
+  pp.bezig = fetch(TLOG.url + '?actie=pp&sleutel=' + encodeURIComponent(TLOG.sleutel) + '&naam=' + encodeURIComponent(naam) + '&pin=' + encodeURIComponent(pp.pin))
+    .then(a => a.json()).then(ppAntwoord).catch(() => { pp.fout = 'net'; })
+    .then(a => { pp.bezig = null; ppToon(); return a; });
+  return pp.bezig;
+}
+function ppPost(velden){
+  return fetch(TLOG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(Object.assign({ sleutel: TLOG.sleutel }, velden)) }).then(a => a.json()).catch(() => ({ ok: false, fout: 'net' }));
+}
+function ppKoop(item){
+  if (pp.bezig || ppDesigner()) return Promise.resolve(null);
+  pp.melding = '';
+  pp.bezig = ppPost({ soort: 'pp_koop', naam: ppNaam(), pin: pp.pin, item }).then(a => {
+    pp.bezig = null;
+    if (a && !a.ok && a.fout === 'saldo') pp.melding = 'Not enough Play Points';
+    else if (a && !a.ok && a.fout !== 'pin') pp.melding = 'No connection, try again';
+    ppAntwoord(a); ppToon(); return a;
+  });
+  ppToon();
+  return pp.bezig;
+}
+// de regel onder de outfit in de lobby
+function ppToon(){
+  const s = pvpEl('ppsaldo');
+  if (s) s.textContent = ppDesigner() ? 'Designer: all unlocked' : !ppNaam() ? '' : pp.punten == null ? '◆ ...' : '◆ ' + pp.punten + ' Play Points';
+  if (pp.open) ppWinVul();
+}
+function ppKleur(id){ return MP_NAAM.kleur[id] || '#b98c62'; }
+// de Wardrobe: de outfits voor je wapen van nu, de grappige namen en je pin
+function ppWinVul(){
+  const w = pvpEl('ppwin'), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  if (!w || !pvp || pvp.mij == null) return;
+  const L = mpBroekLijst(), stok = L === MP_VACHT, draag = pvp.broek[pvp.mij], des = ppDesigner();
+  let h = '<div class="ppkop"><b>Wardrobe</b><span>' + (des ? 'Designer: all unlocked' : '◆ ' + (pp.punten == null ? '...' : pp.punten) + ' Play Points')
+    + '</span><button type="button" class="ppdicht" aria-label="Close">✕</button></div>';
+  if (pp.fout === 'pin' && !des){
+    h += '<p class="pptekst">The name <b>' + esc(ppNaam()) + '</b> already has a PIN. Type it to use your Play Points on this device. Forgot it? Ask the designer.</p>'
+      + '<div class="pppinrij"><input id="pppin" maxlength="4" inputmode="numeric" placeholder="PIN" autocomplete="off"><button type="button" id="pppingo">OK</button></div>';
+  }
+  h += '<p class="mpkop">' + (stok ? 'Sticks outfits' : 'Spear outfits (Mkuki)') + '</p><div class="ppkaarten">';
+  for (const b of L){
+    const heeft = ppHeeft(b.id), prijs = PP.prijs[b.id];
+    const knop = b.id === draag ? '<em>Wearing</em>' : heeft ? '<button type="button" data-draag="' + b.id + '">Wear</button>'
+      : '<button type="button" data-koop="' + b.id + '"' + (pp.punten != null && pp.punten >= prijs && !pp.fout ? '' : ' disabled') + '>◆ ' + prijs + '</button>';
+    h += '<div class="ppkaart' + (heeft ? '' : ' dicht') + '" data-kijk="' + b.id + '"><i style="background:' + ppKleur(b.id) + '"></i><span>' + esc(b.naam) + (heeft ? '' : ' 🔒') + '</span>' + knop + '</div>';
+  }
+  h += '</div><small class="pptekst">Switch weapon to see the ' + (stok ? 'spear' : 'sticks') + ' outfits.</small>';
+  const namen = pp.bezit.filter(x => x.indexOf('naam:') === 0).map(x => x.slice(5));
+  h += '<p class="mpkop">Funny names</p><div class="ppnamen"><button type="button" id="ppnaamrol"' + (des || (pp.punten >= PP.naamPrijs && !pp.fout) ? '' : ' disabled') + '>Roll a funny name ◆ ' + PP.naamPrijs + '</button>';
+  for (const n of namen) h += '<button type="button" class="ppnaam" data-naam="' + esc(n) + '">' + esc(n) + '</button>';
+  h += '</div>';
+  if (pp.melding) h += '<p class="ppmeld">' + esc(pp.melding) + '</p>';
+  if (!des){
+    h += pp.fout === 'net' ? '<small class="pptekst">No connection: your Play Points could not be loaded.</small>'
+      : pp.pin && !pp.fout ? '<small class="pptekst">Your PIN: <b>' + esc(pp.pin) + '</b>. You need it to play with your name on another device.</small>' : '';
+    h += '<small class="pptekst">Earn Play Points by playing: a level finished +3, a Co-op game +2 and +1 per round (up to 10), feedback +2, the first game of the day +5.</small>';
+  }
+  w.innerHTML = h;
+}
+function ppWinOpen(){
+  if (!pvp || pvp.mij == null) return;
+  pp.open = true; pp.melding = ''; pvpEl('ppwin').classList.add('on');
+  ppWinVul(); ppVraag(true);
+}
+function ppWinDicht(){ pp.open = false; pp.kijk = null; const w = pvpEl('ppwin'); if (w) w.classList.remove('on'); }
+function ppNaamRol(){
+  const n = PP.namen[Math.floor(Math.random() * PP.namen.length)];   // voor de grap, geen kans in het spel: geen knikkerzak nodig
+  const zet = () => { pvpEl('mpnaam').value = n; mpNaamZet(n); ppWinVul(); };
+  if (ppDesigner()){ zet(); return; }
+  ppKoop('naam:' + n).then(a => { if (a && a.ok) zet(); });
+}
+(function ppKoppel(){
+  const w = pvpEl('ppwin');
+  document.body.appendChild(w);                      // los van de lobby (die heeft een transform): rechts over de regels, zodat Amir zichtbaar blijft
+  pvpEl('ppknop').onclick = () => pp.open ? ppWinDicht() : ppWinOpen();
+  w.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.classList.contains('ppdicht')) return ppWinDicht();
+    if (t.dataset.draag){ mpBroekZet(t.dataset.draag); pp.kijk = null; return ppWinVul(); }
+    if (t.dataset.koop){ const id = t.dataset.koop; return ppKoop(id).then(a => { if (a && a.ok){ mpBroekZet(id); pp.kijk = null; ppWinVul(); } }); }
+    if (t.id === 'ppnaamrol') return ppNaamRol();
+    if (t.dataset.naam){ pvpEl('mpnaam').value = t.dataset.naam; mpNaamZet(t.dataset.naam); return; }
+    if (t.id === 'pppingo'){ pp.pin = (pvpEl('pppin').value || '').trim(); tlogZet(PP.pinKey + '.' + ppNaam(), pp.pin); ppVraag(true); }
+  });
+  w.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pppin') pvpEl('pppingo').click(); e.stopPropagation(); });
+  // een outfit die je nog niet hebt: even passen in de lobby, zonder dat de anderen het zien
+  w.addEventListener('mouseover', e => { const k = e.target.closest('[data-kijk]'); pp.kijk = k ? k.dataset.kijk : null; });
+  w.addEventListener('mouseleave', () => { pp.kijk = null; });
+})();
+// het overzicht Testers onder Multiplayer, alleen voor de designer
+function ppTesters(){
+  const el = pvpEl('pptesters');
+  if (el.classList.toggle('on') === false) return;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const vul = () => {
+    el.innerHTML = '<p class="mphsk">Testers (loading...)</p>';
+    fetch(TLOG.url + '?actie=pp_alle&sleutel=' + encodeURIComponent(TLOG.sleutel) + '&ww=' + TLOG.ww).then(a => a.json()).then(a => {
+      if (!a || !a.ok || !Array.isArray(a.testers)){ el.innerHTML = '<p class="mphsk">Testers: no connection</p>'; return; }
+      let h = '<p class="mphsk">Testers</p><table><tr><th>Name</th><th>PIN</th><th>Points</th><th>Earned</th><th>Owns</th><th></th></tr>';
+      for (const t of a.testers.sort((x, y) => String(x.naam).localeCompare(String(y.naam)))){
+        const bezit = (t.bezit || []).map(x => x.indexOf('naam:') === 0 ? '"' + x.slice(5) + '"' : mpBroekNaam(x) || x).join(', ');
+        h += '<tr><td>' + esc(t.naam) + '</td><td>' + esc(t.pin || '-') + '</td><td>' + (+t.punten || 0) + '</td><td>' + (+t.verdiend || 0) + '</td><td>' + esc(bezit || '-')
+          + '</td><td><button type="button" data-geef="10" data-wie="' + esc(t.naam) + '">+10</button> <button type="button" data-geef="50" data-wie="' + esc(t.naam) + '">+50</button></td></tr>';
+      }
+      el.innerHTML = h + '</table>';
+    }).catch(() => { el.innerHTML = '<p class="mphsk">Testers: no connection</p>'; });
+  };
+  el.onclick = e => {
+    const t = e.target.closest('button[data-geef]');
+    if (!t) return;
+    t.disabled = true;
+    ppPost({ soort: 'pp_geef', ww: TLOG.ww, naam: t.dataset.wie, punten: +t.dataset.geef }).then(vul);
+  };
+  vul();
+}
+pvpEl('pptestersknop').onclick = ppTesters;
 pvpEl('mpnaam').addEventListener('change', e => { mpNaamZet(e.target.value); e.target.value = mpNaamSchoon(e.target.value); });
 pvpEl('mpnaam').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); });   // typen is geen spelknop
 pvpEl('mpnamen').addEventListener('change', e => { try { localStorage.setItem('amir.mpnamen', e.target.checked ? '1' : '0'); } catch (x){} });
