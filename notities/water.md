@@ -110,7 +110,9 @@ midden van de pijler van het torentje en van het eind, en die liggen eroverheen 
 water uit de bek valt door tot in de vijver eronder (water op een terras met `op`, `aquaductVijver`), zodat je ziet dat
 het aquaduct de vijver voedt: `aquaductVijverTeken` tekent de straal in `waterTerrasTeken`, na het water van de vijver en
 voor de brug, zodat de brug met zijn leuning er helemaal voor staat en de straal erachter in het achterste deel van de
-vijver valt, met schuim op het water. Staat er geen vijver onder de bek, dan valt hij in een kom aan de voet van de pijler
+vijver valt, met schuim op het water. De vijver van Stad 17 heeft daarvoor `achter: 62`: het water loopt
+zoveel (px bij s = 1) verder de diepte in, achter de brug langs tot tegen de muur, met de voorrand op dezelfde plek
+(`waterKomVorm`), zodat de straal niet op een strook grond achter de brug valt maar in het water. Staat er geen vijver onder de bek, dan valt hij in een kom aan de voet van de pijler
 (`AQUADUCT.kom`). De dikte is `AQUADUCT.straal` (in Amir).
 
 De diepte telt mee in `waterDepthAt`, dus de spetters, het watergeluid, het wegzakken en de speer die in het water verloren

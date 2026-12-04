@@ -9275,7 +9275,7 @@ const STAD_17 = {
   zwevers: [ {r: 1330, l: 970, h: 168, onder: 150, look: 'hout'},     // het bruggetje over de vijver
              {r: -20000, l: -21700, h: 900, onder: 750, look: 'hout'} ],
   wateren: [ {k: 'rivier', x: -2070, w: 1280, brug: true, achter: 0.9}, {k: 'fontein', x: -520},
-             {k: 'poel', x: 1150, w: 300, op: true, brug: true},                  // de vijver, op het terras van 140
+             {k: 'poel', x: 1150, w: 300, op: true, brug: true, achter: 62},                  // de vijver, op het terras van 140
              {k: 'fontein', x: 2060, vorm: 'leeuw'} ],                  // de leeuwenfontein: de muurfontein met de gekroonde leeuw
   grondSoort: [ {van: 4500, tot: -745, soort: 'plein'}, {van: -4040, tot: -6500, soort: 'savanne'} ],
   voorgrond: false,
@@ -36612,11 +36612,19 @@ function waterTeken(groundY){
   }
 }
 // de kom van een plas, poel, val of bron: het water met rimpels, ringen en de natte rand; met `op` op de hoogte van het terras
+// de ellips van een kom op het scherm: midden cy en hoogte ry. Met `achter` (px bij s = 1) loopt het water zoveel verder
+// de diepte in, achter een bruggetje langs tot tegen wat erachter staat; de voorrand blijft waar hij was (Stad 17: de
+// straal van het aquaduct valt daar in de vijver in plaats van op een strook grond)
+function waterKomVorm(o, groundY, s, rx){
+  const S = WATER.soort[o.k], a = (o.achter || 0) * s / 2;
+  const ry = Math.min(rx * 0.5, (o.ry || S.ry) * s);
+  return { ry: ry + a, cy: groundY - waterOpH(o) * nowScale() + S.y * s - a, achter: a * 2 };
+}
 function waterKomTeken(o, i, groundY, s, vr){
     const S = WATER.soort[o.k], k = waterKom(o);
     const cx = W / 2 + (k.x - world), rx = k.w / 2;
     if (cx - rx > vr || cx + rx < -W) return;
-    const ry = Math.min(rx * 0.5, (o.ry || S.ry) * s), cy = groundY - waterOpH(o) * nowScale() + S.y * s;
+    const { ry, cy } = waterKomVorm(o, groundY, s, rx);
     const pad = waterKomPad(cx, cy, rx, ry, S.ruw, i * 1.7 + 0.4);
     waterVul(pad, cy - ry, cy + ry, cx - rx, cx + rx, { seed: i * 97, ringen: waterRingenVan(i, cx, cy, rx, ry) });
     waterRand(pad, o.k === 'plas' ? 1.2 : 1.8);
@@ -47740,9 +47748,10 @@ function aquaductVijverTeken(groundY, scale, cx, s){
   const S = level && level.stad; if (!S || !S.aquaduct || !stadKlaar(AQUADUCT.eind.k)) return;
   for (const q of [].concat(S.aquaduct)){
     const o = aquaductVijver(q); if (!o) continue;
-    const K = WATER.soort[o.k], k = waterKom(o), rx = k.w / 2;
-    const ry = Math.min(rx * 0.5, (o.ry || K.ry) * s), cy = groundY - waterOpH(o) * scale + K.y * s;
-    aquaductStraal(q, groundY, scale, cx, cy - ry * 0.3, { schuimRy: ry * 0.3, geenKom: true });
+    const k = waterKom(o), V = waterKomVorm(o, groundY, s, k.w / 2);
+    // de straal komt neer in het achterste deel, achter de brug (bij `achter` in die strook)
+    const y1 = V.achter ? V.cy - V.ry + V.achter * 0.6 : V.cy - V.ry * 0.3;
+    aquaductStraal(q, groundY, scale, cx, y1, { schuimRy: Math.max(4 * s, V.achter * 0.3 || V.ry * 0.3), geenKom: true });
   }
 }
 // de straal uit de bek tot de voet (y1 op het scherm), in de verte iets dunner, in een kom water aan de voet van de pijler
