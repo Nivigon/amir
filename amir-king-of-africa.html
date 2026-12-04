@@ -19745,6 +19745,7 @@ function skeletTrek(){
   return true;
 }
 function skeletTrekLos(){                            // E losgelaten
+  kistWrikLos();                                      // ook het open wrikken van de baaskist (kistWrik)
   if (reinieren.length) reiSpeerTrekLos();            // ook de speer in de rug van Reinier
   if (skTrek && skTrek.staat === 'trek'){ skTrek.staat = 'speer'; skTrek.t = 0; }
   skTrek = null;
@@ -47484,7 +47485,8 @@ const KIST = {
   // een kist met baas: true. breed: de dichte kist in Amir; ref: zijn breedte in px, zodat de open kist even breed tekent.
   // bodem: de rij van de onderrand (de kwast hangt er een paar px onder), rand: de bovenrand van de open bak
   baas: { src: 'design/kist_reinier/kist_reinier.png', open: 'design/kist_reinier/kist_reinier_open.png', breed: 0.8, ref: 526,
-          bodem: 426 / 436, bodemOpen: 626 / 637, rand: 386 / 637 }
+          bodem: 426 / 436, bodemOpen: 626 / 637, rand: 386 / 637,
+          wrik: 2, wrikTik: 0.45 }      // leven er nog vijanden, dan E zo lang vasthouden om hem open te wrikken, en elke zoveel s een tik van het hout (Tom, 04-12-2026)
 };
 let kistImg = null, kistBaasImg = null, kistBaasOpenImg = null;
 let kisten = [];
@@ -47522,7 +47524,7 @@ function kistBij(){
 function kistE(){
   const k = kistBij();
   if (!k) return false;
-  if (k.loot && buitVijandenLeven()){ flashHint('Defeat the enemies first', 1800); return true; }   // de baaskist: pas als ze dood zijn (BUIT)
+  if (k.loot && !k.open && !k.wrik && buitVijandenLeven()){ kistWrikStart(k); return true; }   // de baaskist met vijanden in leven: E vasthouden wrikt hem open (kistWrik)
   if (k.loot && k.open){ buitUIOpen(k); return true; }   // een open baaskist: het buitvenster (BUIT)
   if (typeof mpCoopAan === 'function' && mpCoopAan()){ mpcKistE(k); return true; }   // Co-op: de host beslist wie hem opent
   kistOpenBeeld(k);
@@ -47538,6 +47540,39 @@ function kistE(){
   flashHint('Een schatkist! ' + k.goud + ' goud', 3200);
   return true;
 }
+// Open wrikken (Tom, 04-12-2026): leven er nog vijanden, dan gaat de baaskist niet meer pas na de ronde open, maar met E
+// vasthouden (KIST.baas.wrik s), zoals de speer uit het skelet. De kist schudt, een balkje loopt vol, het hout tikt.
+// Loslaten, weglopen of een treffer (hurtPlayer) breekt het af. Vol: hij gaat open zoals anders (in Co-op met de vlag f,
+// zodat de host hem ook met vijanden in leven geeft). Het loslaten loopt mee met skeletTrekLos (keyup, blur, de knop).
+let kistWrik = null;
+function kistWrikStart(k){
+  if (kistWrik && kistWrik.k === k) return;
+  kistWrik = { k, t: 0, tik: 0 };
+  flashHint('Hold E to force the chest open', 1800);
+}
+function kistWrikLos(raak){
+  if (!kistWrik) return;
+  if (raak) flashHint('Interrupted', 1200);
+  kistWrik = null;
+}
+function kistWrikStap(dt){
+  if (!kistWrik) return;
+  const k = kistWrik.k;
+  if (dead || k.open || k.mpWacht || kistBij() !== k){ kistWrik = null; return; }
+  kistWrik.t += dt;
+  if ((kistWrik.tik -= dt) <= 0){ kistWrik.tik = KIST.baas.wrikTik; banStemSpeel(houtRaakSnd, 0.18 + 0.2 * kistWrik.t / KIST.baas.wrik); }
+  if (kistWrik.t >= KIST.baas.wrik){ kistWrik = null; k.wrik = true; kistE(); k.wrik = false; }
+}
+// het balkje boven de kist terwijl je hem open wrikt
+function kistWrikBalk(groundY, scale, cx){
+  if (!kistWrik) return;
+  const k = kistWrik.k, A = CHAR_H * scale, d = Math.min(1, kistWrik.t / KIST.baas.wrik);
+  const bw = KIST.baas.breed * A * 0.7, bh = Math.max(4, 0.022 * A), x = cx + (k.x - world) - bw / 2, y = groundY - k.h * scale - KIST.baas.breed * A * 1.05;
+  ctx.save();
+  ctx.fillStyle = 'rgba(20,12,5,0.7)'; ctx.fillRect(x - 2, y - 2, bw + 4, bh + 4);
+  ctx.fillStyle = '#d9a441'; ctx.fillRect(x, y, bw * d, bh);
+  ctx.restore();
+}
 // het deksel open en de munten eruit: alleen het beeld
 function kistOpenBeeld(k){
   k.open = true; k.openT = 0; k.mpWacht = false;
@@ -47546,6 +47581,7 @@ function kistOpenBeeld(k){
                     t: 0, draai: Math.random() * 6, rust: false });
 }
 function kistStap(dt){
+  kistWrikStap(dt);
   for (const k of kisten){
     k.t += dt;
     if (k.open) k.openT += dt;
@@ -47565,6 +47601,7 @@ function kistStap(dt){
 }
 function drawKisten(groundY, scale, cx){
   if (!kisten.length) return;
+  kistWrikBalk(groundY, scale, cx);
   const A = CHAR_H * scale;
   for (const k of kisten){
     const img = k.baas ? kistBaasImg : kistImg;   // de baaskist: eigen plaatje en groter (KIST.baas)
@@ -47582,6 +47619,7 @@ function drawKisten(groundY, scale, cx){
     ctx.globalAlpha = va;
     ctx.fillStyle = 'rgba(25,14,6,0.35)';           // schaduw
     ctx.beginPath(); ctx.ellipse(bx, voet, w * 0.56, w * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+    if (kistWrik && kistWrik.k === k){ const d = kistWrik.t / KIST.baas.wrik; ctx.translate(Math.sin(kistWrik.t * 55) * (0.004 + 0.012 * d) * A, -Math.abs(Math.sin(kistWrik.t * 31)) * 0.006 * d * A); }   // open wrikken: hij schudt steeds harder
     if (k.f){ ctx.translate(bx, 0); ctx.scale(-1, 1); ctx.translate(-bx, 0); }
     const o = k.open ? Math.min(1, k.openT / KIST.open) : 0, oe = 1 - (1 - o) * (1 - o);
     let romp = voet - hh + dekH;                    // de bovenkant van de romp (de naad)
@@ -52078,6 +52116,7 @@ function hurtPlayer(fromLeft, schade = 1){           // schade: hoeveel levens d
   if (!running || invuln > 0 || dead || godMode || hinderVast() || woedeAan() || exeVries || bruVries || (sneakRegie && !sneakRegie.vrij) || comboPantser()) return;   // in de woede raakt niets hem, en in de executie en de sluipaanval (tot het loslaten) ook niet
   if (schildVang(fromLeft, 'klap')) return;        // het schild van Amir vangt een klap van voren (AMIR_SCHILD)
   if (stokBlokVang(fromLeft)) return;              // de gekruiste stokken vangen een klap van voren (STOK)
+  kistWrikLos(true);                               // een treffer breekt het open wrikken van de baaskist af
   thrHurt();                                       // de hele worp is kwetsbaar (zie thrHurt)
   playRaak();
   lawaaiPuls(playerX(), ph, SNEAK.puls.klap);      // een klap op Amir hoor je (zie "sneak")
@@ -90130,14 +90169,14 @@ function mpcBuitKrijg(k, x, h){
 // was; bij de rest gaat het deksel ook open, leeg. Een gast die te laat was hoort kistNee
 function mpcKistE(k){
   const i = kisten.indexOf(k);
-  if (pvp.host){ mpcKistNeem(i, pvp.mij); return; }
+  if (pvp.host){ mpcKistNeem(i, pvp.mij, k.wrik); return; }
   k.mpWacht = true; k.mpWachtT = performance.now();
-  pvpZendAan(0, { t: 'kistVraag', i });
+  pvpZendAan(0, { t: 'kistVraag', i, f: k.wrik ? 1 : 0 });   // f: open gewrikt, dan ook met vijanden in leven
   setTimeout(() => { if (k.mpWacht && !k.open) k.mpWacht = false; }, 3000);   // geen antwoord: weer te proberen
 }
-function mpcKistNeem(i, p){
+function mpcKistNeem(i, p, wrik){
   const k = kisten[i]; if (!k) return;
-  if (k.loot && buitVijandenLeven()){ if (p === pvp.mij) flashHint('Defeat the enemies first', 1800); else pvpZendAan(p, { t: 'kistVast', i }); return; }   // BUIT
+  if (k.loot && !k.open && !wrik && buitVijandenLeven()){ if (p === pvp.mij) flashHint('Defeat the enemies first', 1800); else pvpZendAan(p, { t: 'kistVast', i }); return; }   // BUIT
   if (k.open){
     if (k.loot){ if (p !== pvp.mij) pvpZendAan(p, { t: 'kistOpen', i, p }); else buitUIOpen(k); return; }   // al open: alleen het venster
     if (p !== pvp.mij) pvpZendAan(p, { t: 'kistNee', i });
@@ -90684,7 +90723,7 @@ function mpCoopOntvang(m){
   if (m.t === 'epklaar'){ if (!pvp.host) mpEpKlaarLokaal(); return true; }
   if (m.t === 'epnaar'){ if (!pvp.host){ if (C.ep) C.ep.door = true; mpCoopStart(m.i); } return true; }
   if (m.t === 'cg'){ mpcGoudErbij(m.n, m.w); return true; }
-  if (m.t === 'kistVraag'){ if (pvp.host) mpcKistNeem(m.i, m.p); return true; }
+  if (m.t === 'kistVraag'){ if (pvp.host) mpcKistNeem(m.i, m.p, !!m.f); return true; }
   if (m.t === 'kistOpen'){ if (!pvp.host) mpcKistOpen(m.i, m.p); return true; }
   if (m.t === 'kistPak'){ if (pvp.host) mpcKistPak(m.i, m.j, m.p); return true; }      // een vak uit de baaskist (BUIT)
   if (m.t === 'kistPakt'){ if (!pvp.host) mpcKistPakt(m.i, m.j, m.p); return true; }
