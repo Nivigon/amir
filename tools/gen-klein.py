@@ -72,6 +72,8 @@ DOELEN = [
     ('enemies/brutus/frames', 60),     # Brutus (brutus.json): bijgesneden frames, de figuur ~340 hoog; halveren voor de telefoon
     ('enemies/brutus/frames_donker', 60),  # Nyundo donker (tools/brutus_donker.py), dezelfde frames
     ('enemies/zweepman/lagen', 60),  # de zweepman (zweepman.json): bijgesneden lagen, de figuur ~313 hoog; halveren voor de telefoon
+    ('enemies/jasusi', 60),             # Jasusi de spion (jasusi.json): canvas 464 tot 480, de figuur ~313 tot 352
+                                        # hoog; bron/ blijft erbuiten. Halveren voor de telefoon, net als de zweepman
     ('enemies/schildbandiet/lagen', 60),  # de schildbandiet (lagen.json): de figuur is 340 hoog op een canvas van
                                         # 544x860, maar elk stuk is bijgesneden tot zijn eigen randen (het schild
                                         # 266 hoog, een lijf rond 330), dus onder de gewone drempel; even veilig te

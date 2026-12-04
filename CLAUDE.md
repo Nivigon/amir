@@ -125,7 +125,7 @@ subagent die notitie lezen en alleen de conclusie teruggeven (regel 10).
 soorten tegenstanders:
 
 - **Vijanden**: zandslang, zwarte slang, knockslang, fosforslang, schorpioen, hyena, bandiet, schildbandiet,
-  kooiman, kruisboogbandiet, zweepman en goudaapje. Die mag je in de sandbox en in een testlevel (regel 1 en 3) gewoon neerzetten.
+  kooiman, kruisboogbandiet, zweepman, goudaapje en Jasusi (de spion). Die mag je in de sandbox en in een testlevel (regel 1 en 3) gewoon neerzetten.
 - **Bazen**: de panter (zwart, en wit in een winterlevel: dezelfde spawn `k: 'panter'`, altijd met `boss: true`
   en de arena-camera, drie treffers), de baviaan (`BAVIAAN`, de eindbaas in wording) en Brutus (in beeld Nyundo,
   `BRU`, de baas van Stad 6: Het plein, zestien treffers, zie `notities/brutus.md`) en Murghtaan (`MUR`, de bezeten
@@ -395,6 +395,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | zwarte panter, de witte panter (baas, regel 12), de hyena | de grote vijanden: `boss`, `arena`, `hitPanther` |  |
 | de bandiet: een rover met een kromzwaard; de chaser springt van een galerij af en trede voor trede omhoog | `BAN`, `banLaad`, `makeBandiet`, `BAN_GJ`, `BAN_OP` | notities/bandiet.md |
 | de kruisboogbandiet: herlaadt (de tell), volgt Amir over twintig hoeken, blinkt en schiet; drie doden, de speer in zijn borst | `KRB`, `krbDoelHoek`, `krbSpeerVolg`, `hitKruisboog(s, soort)`; de hoorn (ontwijkt de worp, rolt, blaast twee hyena's erbij): `KRB_HOORN`, `krbWerpGezien`, `krbHoornStap` |  |
+| Jasusi, de spion: vermomd als dadelverkoper (niet te raken, E laat hem praten), de onthulling met de lach, een klap dood; in The Raid sluipt hij naar de binnenkant van de poort of de deur van het huis en saboteert met een gele balk, of steelt de kalebas van het altaar; lobbyregel Spies (The Raid); sandbox Spy, Disguised, Reveal, Saboteur; `tools/jasusi_test.js` | `JAS`, `RAID_JAS`, `makeJasusi`, `updateJasusi`, `hitJasusi`, `jasRaidStap`, `jasToeslaan`, `jasRaidDoel` | notities/spion.md |
 | de zweepman: sluipt laag op je af en slaat laag met een zweep (touw in code); testvijand, Test 58 | `ZWM`, `ZWM_TOUW`, `makeZweepman`, `zwmTouwStap` | notities/zweepman.md |
 | de zweepman, fase 2: de arm eraf, meppen, sprong-slag en uitrusten (`fasen: true`, Test 59) | `ZWM2`, `zwmArmEraf`, `zwmF2Stap`, `zwmF2Kwetsbaar` | notities/zweepman.md |
 | de schildbandiet: loopt met zijn schild op en valt springend aan, ook een half tot een heel niveau omlaag | `SCHB`, `makeSchildman`, `updateSchildman`, `SCHB_AF`, `schbAfDoel` | notities/schildbandiet.md |
@@ -516,7 +517,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `tonnen` | houten tonnen die breken: `{x, y, f, kalebas}`, of `put`/`luifel`/`kraam` met `a` (Amir van die put, losse luifel of kraam) in plaats van `x`; hoger op met `dak` (een dak of galerij van de stad, met `a` vanaf het midden van dat dak) of `zwever: true` (zie `notities/tonnen.md`) |
 | `dierkooien` | dierenkooien: `{x, maat, doek, dier, f, achter, vg, s, dekking, kleur, open, id, deur}`, `maat` hoog/laag/slang, `doek` half/over, `dier` hyena/slang/bandiet, `open` `'bij'` of `'zegel'` (een zegel met `kooi: id`) laat het beest eruit als echte vijand, `nietOp: true` geen dak om op te staan, zonder `open` decor, `achter` decor op de stoep, `vg` voor de camera; `kistjes: [{x, f, achter, vg, s}]` het kistje onder het doek, opstap en sfeer; een spawn met `dak: 'kooi'` staat op een kooi (Stad 16, zie `notities/kooien.md`) |
 | `wapenrekken` | houten rekken met speren: `{x, f, n}`, `n` speren (standaard en hooguit 4, een per touwlus), of `put`/`luifel`/`kraam` met `a` zoals bij `tonnen`; E pakt er een (zie `notities/wapenrek.md`) |
-| `spawns` | vijanden: `{x, k}`, `k` is groen/zwart/knock/scorp/hyenas/panter/fosfor/bandiet/kooiman/schildman/kruisboogbandiet, met vlaggen per soort (zie `notities/velden.md`) |
+| `spawns` | vijanden: `{x, k}`, `k` is groen/zwart/knock/scorp/hyenas/panter/fosfor/bandiet/kooiman/schildman/kruisboogbandiet/jasusi (met `goed: true` vermomd), met vlaggen per soort (zie `notities/velden.md`) |
 | `goud` | `true`: een goudstuk per kill, een kalebas kost 5 goud in de winkel, goud en kalebassen gaan mee naar het volgende level (De Gouden Poort, zie "goud" in `notities/episodes.md`) |
 | `multikill` | kills binnen 3 s na elkaar zijn een reeks, met het snoer kralen, het woord, de stinger en vanaf de tweede kill 1 goud extra (in een level met goud). Standaard aan in elk level, `multikill: false` zet hem uit (zie `notities/multikill.md`) |
 | `rapport` | na het level het levelrapport in het winscherm: kills, multikills, langste reeks, tijd en goud (in een level met goud). Standaard aan in elk level, `rapport: false` zet het uit (zie `notities/multikill.md`) |

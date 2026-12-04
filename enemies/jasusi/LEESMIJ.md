@@ -1,0 +1,67 @@
+# Jasusi, de spion
+
+Een saboteur, geen vechter. Hij vermomt zich als dadelverkoper en heeft een simpele dolk.
+Hij heeft maar een leven: een treffer is dood, daarom is er geen "geraakt"-animatie.
+
+## Wat hij doet (wens van de opdrachtgever)
+
+- **The Raid:** spionnen spawnen in het dorp en er komt een melding in het spel:
+  "Spies have infiltrated the village". Dat dwingt de spelers soms terug te gaan.
+  Ze vallen de poort van binnenuit aan, en als die kapot is het hoofdgebouw.
+  Alleen als een speler binnen een bepaalde afstand is en te raken is, stoppen ze en vallen ze die speler aan.
+- **Andere levels:** gewoon een simpele vijand.
+- **Goedzak-modus:** voor de onthulling loopt hij als vriendelijke dadelverkoper rond. Af en toe
+  groet hij of biedt hij dadels aan (een beetje interactie als een speler in de buurt komt). Daarna
+  de onthulling met de lach, en vanaf dan is hij vijand.
+
+## Sets
+
+Alle frames op 24 fps, magenta weggekeyd, verkleind naar de helft van de Grok-clip.
+Elke set staat op zijn eigen vierkante canvas (`canvas` in `jasusi.json`); `voet_y` is de
+mediaan van de onderkant van de figuur in die set (pixels vanaf boven), om hem op de grond te zetten.
+Alle sets komen uit hetzelfde personage op ongeveer dezelfde schaal.
+
+| set | frames | soort | wat |
+|---|---|---|---|
+| `idle` | 47 | lus | vechthouding, laag, dolk in de achterste hand |
+| `ren` | 24 | lus | renlus (voor een gevecht, op weg naar een speler) |
+| `sluip` | 68 | lus | sluiplus (op weg naar de poort of het hoofdgebouw) |
+| `aanval` | 214 | eenmalig | zie hieronder |
+| `dood` | 100 | eenmalig | komt overeind, hand op de borst in ongeloof, zakt door de knieen en valt opzij; laatste frame blijft liggen |
+| `onthul` | 70 | eenmalig | dadelverkoper lacht vriendelijk, lach wordt kil, gooit de mand weg, dolk verschijnt plots in zijn hand, zakt in een hurk |
+| `groet` | 76 | eenmalig | goedzak: buigt beleefd zijn hoofd naar iemand en komt weer glimlachend overeind |
+| `aanbied` | 90 | eenmalig | goedzak: stapje naar voren, houdt de mand met dadels uit naar links, trekt hem terug |
+
+In de goedzak-sets en in de onthulling tot het moment dat hij de dolk pakt is de dolk achter zijn rug weggehaald.
+
+### Aanval (`aanval`)
+
+Opgebouwd uit drie clips (`bron/aanval_reeks.json`):
+- frames 0 tot 27: de tell, hij zakt heel laag weg
+- 28 tot 45: korte hold en opveren
+- 46 tot 122: de steek van onder schuin naar boven, het hoogste punt rond frame 122 (treffer)
+- 123 tot 170: herstel
+- 171 tot 213: terug naar de idle (sluit aan op `idle`)
+Samen 8,9 s; de opdrachtgever vond de steek eventueel nog wat traag, versnellen mag in code.
+
+### Aansluitingen
+
+- `onthul` eindigt in een hurk met de dolk in de VOORSTE hand; `idle` heeft hem in de achterste hand.
+  Die sluiten niet naadloos aan. Laat hem na de onthulling meteen sluipen of rennen, dan valt de sprong weg.
+- `aanbied` eindigt een klein stukje links van waar hij begon (het stapje); schuif hem mee of laat het zo.
+
+## Geluid
+
+`sounds/jasusi_lach.mp3` (2,75 s): verraderlijke lach (ElevenLabs). Hoort bij `onthul`, start op
+frame 13 (de knip naar de kille grijns, ongeveer 0,5 s in de set).
+
+## Nog niet binnen
+
+- Goedzak loopcyclus (Grok `5ab47e09-4018-4ae9-a5d4-4f62be56afc7`) en het schichtige omkijken
+  (Grok `a3a1bdcc-5dd7-4410-b08d-fcc4e70a38bf`, af en toe tussen het lopen, bijvoorbeeld eens per 8 tot 15 s).
+  Komen in `loop` en `kijk` zodra de clips er zijn. Tot dan kan de goedzak de eerste frames van `groet` als staan gebruiken.
+
+## Bron
+
+`bron/` bevat de Grok-clips met de Grok-ID in de naam (regel 18) en de reeksen waaruit de sets zijn geknipt.
+Ontwerp: dadelverkoper `ebfbf00d-63e9-4226-80d3-c223a412ce8e`, vechthouding `c824de4f-a8f6-4cef-b224-c330f38adcb9`.

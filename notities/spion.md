@@ -1,0 +1,75 @@
+# Jasusi, de spion
+
+Gebouwd. De animaties en de lach komen van de opdrachtgever (`enemies/jasusi/`, zie `LEESMIJ.md` daar); de code staat
+onder de kop `// ---- Jasusi, de spion` in de HTML (`JAS`, `RAID_JAS`, `makeJasusi`, `updateJasusi`, `hitJasusi`,
+`jasTeken`, `jasRaidStap`, `jasRaidRonde`, `jasToeslaan`). Test: `node tools/jasusi_test.js`.
+
+## Wat hij is
+
+Een saboteur, geen vechter: een leven (een klap dood, ook met de stokken, de worp, de lage zwaai en de grondklap; het mes
+van Jackal Fang doodt niets), een dolk, hij springt niet. Hij is een gewone vijand (geen baas, regel 12) en staat dus vrij
+in de sandbox en in een testlevel.
+
+## De standen
+
+- **Vermomd** (`state: 'goed'`): de dadelverkoper. Hij staat (op frame 0 van `groet`, ademend), groet om de 5 tot 11 s en
+  biedt dadels aan als je binnen 2,4 Amir komt (`aanbied`, hooguit om de 9 s). Je speer gaat door hem heen. E binnen 1,7
+  Amir laat hem iets zeggen in een tekstwolk (`JAS.zeg`, Engels, uit een knikkerzak), en hij groet of biedt dadels aan.
+  De wolk staat alleen bij wie E drukte (`jasZegMap`). In een gewoon level (spawn `goed: true`) laat hij zijn masker
+  vallen als je binnen 1,3 Amir komt.
+- **De onthulling** (`onthul`, 70 frames op 24 fps): de lach (`sounds/jasusi_lach.mp3`) begint op frame 13, voor iedereen
+  die hem ziet, een keer per spion (`jasLachKijk`, `jasLachGehad`); vanaf frame 40 heeft hij zijn dolk en is hij te raken.
+  Daarna meteen idle, sluipen of rennen (de hurk sluit niet aan op de idle, zie de LEESMIJ).
+- **Actief**: in een gewoon level ziet hij je met het zicht (`zichtWaak`, 1100) en rent hij op je af (`ren`). Binnen
+  `JAS.aanvalAfst` (175 px voor zijn voetpunt) begint de aanval.
+- **De aanval** (214 frames, `JAS.aanvalFps`): de tell en het opveren op 30 fps, de steek op 62 (de opdrachtgever vond
+  hem traag), het herstel op 34 en terug naar de idle op 40, samen zo'n 5 s. De dolk raakt in frame 100 tot 124
+  (`JAS.raak`, het vak `JAS.dolk`); het blok van de stokken kaatst hem terug. Het herstel is zijn open moment, en dat
+  beweegt (regel 19).
+- **Dood** (`dood`, 100 frames op 30 fps): het lijk ligt 6 s en vervaagt in 1 s. Er is geen geraakt-animatie.
+
+Maten: de staande figuur is 352 px (`JAS.fig`) en wordt 1,12 Amir hoog getekend (iets kleiner dan de bandiet, 1,22),
+per set met het gemeten voetpunt (`ax`) en de grondlijn (`voet`) uit `jasusi.json`. Zijn eigen kleuren, geen kleurscript.
+
+## The Raid (`RAID_JAS`, alleen bij de host; Co-op solo ook)
+
+- Bij de start staan er 1, 2 of 3 vermomd tussen de poort en het huis van het dorpshoofd (een knikkerzak per potje).
+  Aan het begin van elke ronde vult `jasRaidRonde` ze aan.
+- Vanaf ronde 2 trekt de host per ronde uit een dubbele zak (regel 16) of ze toeslaan: Sometimes 2 op 6, Often 4 op 6
+  (de lobbyregel **Spies (The Raid)** onder Rounds, `spionnen`: 1, 2 of 0 voor Off). Dan 6 tot 16 s in de ronde de
+  melding **Spies have infiltrated the village!** en de onthulling. Een tegelijk, vanaf ronde 8 twee, vanaf 14 drie.
+- Zijn doel (`jasRaidDoel`): de binnenkant van de poort (het dorpseind van het muurblok, `jasPoortBinnen`), en als de poort
+  kapot is de deur van het huis. Voor het huis nemen we de spionnen die het verst van het huis staan, en de balk loopt
+  daar trager (12 s in plaats van 8): het is een flinke loop voor het team. Ligt er een kalebas op het altaar, dan gaat een
+  op de drie (knikkerzak) die stelen (4 s, **Stealing**) en rent hij het dorp uit; ontsnapt hij, dan is de kalebas weg
+  (**The spies escaped with your valuables!**), raak je hem, dan valt de kalebas als losse kalebas (`LOS_KAL`).
+- Bij zijn doel saboteert hij: de steek als lus en de gele balk **Sabotaging** boven zijn hoofd (`jasBalkTeken`). Vol is een
+  leven van de poort of de deur (`raidPoortRaak`), en hij begint opnieuw. In de winkel staat alles stil.
+- Staat een speler binnen 2,4 Amir en is hij bereikbaar (zelfde hoogte, `BAN_HOOGTE`, en niet aan de andere kant van de
+  dichte poort, `jasPoortTussen`), dan laat hij zijn doel los en valt hij die aan.
+- Is de poort kapot en staat er een rover in het dorp, dan gooien alle vermomde spionnen hun vermomming af
+  (**The spies reveal themselves!**) en doen ze mee.
+- Een spion telt niet mee voor het einde van een ronde (geen `mpSoort`): het is een dreiging ernaast, geen golf.
+
+## Co-op
+
+`jasusis` staat in `MPC_LIJSTEN` (de stand gaat naar de gasten), de update is gewikkeld met `mpcUpdate` (de host denkt per
+doelspeler) en `hitJasusi` met `mpcHitDoor`. De dolk raakt in het tekenblok, dus bij iedereen zijn eigen Amir.
+
+## Sandbox
+
+Onder Vijanden, de rij **Jasusi (spy)**: **Spy** (meteen actief), **Disguised** (vermomd; E laat hem praten), **Reveal**
+(alle vermomde onthullen) en **Saboteur** (een spion met een doel in The Raid: zet eerst Raid wall neer onder Savannedorp).
+
+## Nog open
+
+- De goedzak-loopcyclus en het schichtige omkijken (Grok `5ab47e09-4018-4ae9-a5d4-4f62be56afc7` en
+  `a3a1bdcc-5dd7-4410-b08d-fcc4e70a38bf`) zijn er nog niet: tot dan staat hij stil. Komen ze in `loop` en `kijk`, dan kan
+  hij vermomd door het dorp wandelen.
+- Hij staat niet in `MP_SOORTEN`: in andere maps van Co-op Survival komt hij (nog) niet uit de deuren. Een spawn
+  `{x, k: 'jasusi'}` (met `goed: true` vermomd) werkt wel in elk level.
+
+## Later
+
+Wat hij nog meer kan: een fakkel uitblazen (een stuk dorp donker), de poort van binnen openzetten (een golf extra van
+buiten), een hoorn blazen als je hem mist (zoals de kruisboogbandiet).
