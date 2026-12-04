@@ -379,6 +379,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | de savanne vegetatie: parasol-acacia, struiken en gras met windsheets uit Grok (kalm of sterk, links of rechts, wisselen als de lus rond is, storm naar links), en stille acacia's, baobabs en dode bomen; sandboxrij Vegetatie, Test 102 | `VEGW`, `vegwTeken`, `vegwKeuze`, `plantTeken`, `PROPS.acacia`, `veg`, `kleinBak` | notities/wegwijzers.md, design/savanne/vegetatie/README.md |
 | diepte in het savannedorp: een tweede rij hutten zonder deur en een erfmuurtje in de tussenlaag (`tussenErbij`), een middenrij (`d: 'mid'`) met fakkel, rook en vuurtje, voorste hutten half over elkaar, met `dorpLicht` brandende ramen, lichtplassen, slagschaduwen en een lichtrand van de zon, en de voorgrondhut: een silhouet voor de camera dat vervaagt als er iemand achter staat (`voorHutten`, sandbox Front hut; Test 106 en The Raid) | `DORP`, `dorpRaamTeken`, `dorpGrondTeken`, `dorpRandTeken`, `tussenErbij`, `tussenLichtTeken`, `VOORHUT`, `voorhutTeken`, `hut_rond_achter` | notities/wegwijzers.md |
 | de contactschaduw: een zachte, onregelmatige schaduw onder de voet van elke hut en elk stuk van The Raid dat de grond raakt, per plaat gebakken (in plaats van het trapezium van het dorpslicht); sandbox Contact shadow onder Savannedorp | `VOETSCH`, `voetSchBak`, `voetSchTeken` | notities/wegwijzers.md |
+| het voetdecor: graspollen op sommige hoeken van een hut of een stuk van The Raid, en af en toe los gras of een steentje over de grond op een andere x en diepte, tegen de rechte naad, uit knikkerzakken met een vaste seed, achter de personages; sandbox Foot decor onder Savannedorp | `VOETDECOR`, `voetStroken`, `voetDecorKies`, `voetDecorTeken`, `voetStrooiTeken` | notities/wegwijzers.md |
 | de tussenlaag: hier en daar een boom, rots of hutje op zo'n vijftig meter, net achter de grond, in twee dieptes (voet achter de grondrand, kleiner, wazig, nevel in de kleur van het uitzicht, eigen parallax); `tussen: true` of een lijst (Test 103) | `TUSSEN`, `tussenTeken`, `tussenBak`, `tussenAuto` | notities/wegwijzers.md |
 | water: één materiaal voor plas, poel, rivier, waterval en bron (palet, rimpels, glinsters, schuim, regenringen, geruis); proefstuk Test 67 | `WATER`, `waterTeken`, `waterVoorTeken`, `waterStap` | notities/water.md |
 | de brug: een houten brug over een rivier, de galerij van de stad op straathoogte, je loopt er droog over (`brug: true` op een rivier) | `BRUG`, `brugTeken`, `brugIn` | notities/water.md |
@@ -616,6 +617,9 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
    alleen de nieuwe savanne vegetatie (`acacia*`, `baobab_*`, `dood_*`, `struik_a/b/c`, `gras_a/b/c`), nooit de
    oude grond of oude planten. Dat geldt op verzoek van de opdrachtgever (30-11-2026) voor elk nieuw level en
    elk nieuw testlevel; de oude levels mogen blijven zoals ze zijn.
+   Hutten en de stukken van The Raid krijgen daar vanzelf voetdecor (graspollen op sommige hoeken van de voet en los gras
+   over de grond, `VOETDECOR`): zet dus niet zelf een rand gras of stenen langs de voet van een gebouw, dat maakt van de
+   rechte naad een nieuwe lijn (op verzoek, 04-12-2026; zie "het voetdecor" in `notities/wegwijzers.md`).
 2. De naam in de array van die reeks (`KLEI_LEVELS`, `TEST_LEVELS`, `STOK_LEVELS`, `RW_LEVELS`, `TUT_LEVELS`, `BAB_LEVELS`, `MUR_LEVELS` of `STAD_LEVELS`).
 3. Een ondertitel in `SUBS`, op de naam van het level.
 4. Een eigen uitzicht in `SCENES` als het level er anders uit moet zien.
@@ -642,7 +646,10 @@ Wil de episode een verhaal, zet dan de tekst in `VERHAAL` en `SLOT` en `verhaalA
 ### Een vijand of prop toevoegen
 
 Tekencode en gedrag erbij, opnemen in `PROPS`, `VILLAGE` of de dierenlijst, en
-knoppen in de sandbox. Kies de soort (vast, los, plant of ver, zie "wat mag waar") en zet hem in
+knoppen in de sandbox. Staat het op de grond met een brede voet (een gebouw, een grote
+rots, een tent), zet dan `naad: true` in zijn regel in `PROPS`: dan krijgt het voetdecor op de hoeken (`voetDecorProp`), net als
+de hutten. Een nieuw design voor zo'n stuk laat je bij voorkeur al met een onregelmatige voet schilderen (zand, puin en gras
+eromheen in de plaat zelf) in plaats van een rechte onderkant: de rechte naad met de grond is een open probleem. Kies de soort (vast, los, plant of ver, zie "wat mag waar") en zet hem in
 de vijf functies die daarbij horen. Pas daarna is de vraag aan de orde of er een level bij moet.
 Laadt de soort niet in elk level, laad hem dan lui: een idempotente `xxxLaad`, een `xxxLaadLevel(lv)`
 die in het level kijkt, een regel in `laadLevel` (die `setLevel` en de Test van de Maker allebei
