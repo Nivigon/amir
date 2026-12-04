@@ -77,7 +77,7 @@ const srv = http.createServer((q, r) => {
     const wl = await p.evaluate(() => jasusis.map(s => ({ x: Math.round(s.x), set: s.set })));
     meld(wl.some((q, i) => Math.abs(q.x - w.xs[i]) > 80 && q.set === 'loop'), 'vermomd wandelen ze door het dorp (' + JSON.stringify(wl) + ')');
     meld(wl.every(q => (q.x - w.px) * (q.x - w.hx) < 0), 'en blijven in het dorp');
-    await p.evaluate(() => { jasusis[0].kijkT = 0; world = jasusis[0].x + 600; });
+    await p.evaluate(() => { jasusis[0].kijkT = 0; jasusis[0].loopt = true; world = jasusis[0].x + 600; });   // alleen een wandelaar kijkt om
     await wacht(500); await foto('raid_kijk');
     meld(await p.evaluate(() => jasusis[0].set === 'kijk'), 'af en toe kijkt hij schichtig om');
     await p.evaluate(() => { jasusis[0].kijkT = 30; jasusis[0].loopt = true; jasusis[0].goedT = 20; });
@@ -95,7 +95,7 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(() => { const s = jasusis.find(s => s.state === 'sabo'); world = s.x - CHAR_H * nowScale() * 2.8; });   // binnen, maar buiten zijn aggro: anders valt hij ons aan
     await wacht(900); await foto('raid_sabo');
     meld(sabo, 'een spion saboteert de poort van binnenuit');
-    meld(await p.evaluate(() => __stem.includes('jasusi_verraad.mp3')), 'bij de poort: "Ze gate opens from inside!"');
+    meld(await p.evaluate(() => !__stem.includes('jasusi_verraad.mp3')), 'buiten de dichte poort hoor je "Ze gate opens from inside!" niet (jasHoor)');
     const hp0 = await p.evaluate(() => raidWal().hp);
     await p.evaluate(px => { world = px + 900; }, w.px);
     await wacht(2600);
