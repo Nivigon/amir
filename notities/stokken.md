@@ -526,8 +526,11 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   getallen in `KOVU_AURA` (`rand`, `sterkte`, `lengte`, `breed`, `zacht`, `tongen`, `snelheid`, `wiebel`, `voor`), gekozen
   door de opdrachtgever in het artifact "Kovu flame aura tuning". In de sandbox stelt **Kovu: tuning** (onder Speer en
   spullen) ze live af, met een voorbeeld op elke vijand, drie bandieten, Copy values en Reset (`kovuAuraPaneel`).
-  De proef om de aura en de rand op de grafische kaart te rekenen (sandboxknop **Kovu: WebGL**, `glKovuTeken`) staat in
-  `notities/webgl.md`.
+  Sinds 04-12-2026 rekent de grafische kaart de aura en de rand overal waar Kovu komt (`glKovuTeken`, op verzoek), behalve
+  als WebGL in software draait (`GLL.soft`): dan blijft de oude weg. Zie `notities/webgl.md`. De golf is 0,15 s (was 0,3), zodat
+  het groen bijna gelijk loopt met de vertraging, die meteen ingaat voor iedereen binnen `KOVU.bereik`.
+- Het tekentje (04-12-2026, op verzoek): wie onder Kovu trager is, krijgt linksonder zijn health-balk een klein rond tekentje
+  met drie groene klauwstrepen, dat met zijn gloed (`s.kovuG`) komt en gaat (`kovuIcoTeken`, in `vijandHpBalk`).
   In de pauze (Instellingen, **Kovu aura: tune**, alleen voor de designer zoals alle afstelpanelen, in Test 104 en in de sandbox
   met Kovu) staan de drie bepalende: Fire strength (`sterkte`), Flame length (`lengte`) en Green rim (`rand`); de browser
   onthoudt ze (`KOVU_AURA_SLEUTEL`), Default zet de waarden uit de code terug (`kovuAuraKnopToon`, `kovuAuraPauzeToon`).

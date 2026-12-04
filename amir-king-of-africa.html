@@ -2573,7 +2573,7 @@
         <button id="sbkovu">Kovu: uit</button>
         <button id="sbkovuuitleg" title="Show the window that explains Kovu, as when it first comes into your hand">Kovu: explain</button>
         <button id="sbkovuvlam" title="Sliders for the green rim and the flame aura on enemies Kovu slows">Kovu: tuning</button>
-        <button id="sbkovugl" title="Draw the flame aura and the green rim on the graphics card (WebGL) instead of Canvas 2D, to compare">Kovu: WebGL off</button>
+        <button id="sbkovugl" title="Draw the flame aura and the green rim on the graphics card (WebGL) instead of Canvas 2D, to compare">Kovu: WebGL auto</button>
         <span class="hint">I opent de inventory. Een gifspeer vergiftigt de volgende 10 treffers: mensen en hyena's verliezen elke 3 s een leven, een baas eenmalig een half. Zet de health-balk aan om het te zien aflopen. In de sandbox is de winkel gratis</span>
       </div>
       <div class="row">
@@ -26127,7 +26127,7 @@ let kovuKlok = 0;                                 // de klok van het vuur: spelt
 //   (binnen voorbakVer keer het bereik), in hooguit voorbakFps beelden per seconde, ook als hij nog slaapt;
 // drukN, drukFps: gloeien er meer dan drukN vijanden, dan ververst het vuur drukFps keer per seconde in plaats van
 //   KOVU_AURA_BAK.fps (het vuur stroomt traag, dat zie je niet)
-const KOVU_SNEL = { golf: 0.3, randMax: 2, randHard: 8, randA: 100, randRef: 160, voorbak: 1, voorbakFps: 15, voorbakVer: 2.5, drukN: 6, drukFps: 12 };
+const KOVU_SNEL = { golf: 0.15, randMax: 2, randHard: 8, randA: 100, randRef: 160, voorbak: 1, voorbakFps: 15, voorbakVer: 2.5, drukN: 6, drukFps: 12 };
 let kovuGloeiN = 0, kovuVoorbakAan = false;
 function kovuVijandGloed(dt){
   kovuKlok += dt;
@@ -30476,9 +30476,12 @@ function speerSoortId(v){ return typeof v === 'string' ? v : v ? 'blauw' : null;
 // gebruikt dezelfde sprites als texture (glSprite), dezelfde vakken (glVak) en dezelfde weg terug (glNaar).
 // Valt WebGL weg (geen WebGL2, een fout bij het opstarten, of de context gaat verloren), dan geeft glKlaar() false en
 // neemt de oude Canvas 2D-weg het over; komt de context terug, dan bouwt de laag zich opnieuw op.
-// Stap 1 (de proef): de aura en de groene rand van Kovu (glKovuTeken), alleen in de sandbox met de knop Kovu: WebGL.
+// Stap 1: de aura en de groene rand van Kovu (glKovuTeken), sinds 04-12-2026 de standaard overal waar Kovu komt (op verzoek);
+// de sandboxknop Kovu: WebGL en de knop in de pauze van Test 104 zetten hem om, om te vergelijken.
 const GLL = {
-  kovu: false,         // de proef aan (sandboxknop Kovu: WebGL); alleen in de sandbox (glKovuAan)
+  kovu: true,          // Kovu op de kaart (glKovuAan); uit met de sandboxknop Kovu: WebGL of de pauzeknop in Test 104
+  soft: false,         // WebGL draait in software (SwiftShader, llvmpipe): dan is Canvas 2D sneller en blijft Kovu daar, tenzij dwing
+  dwing: false,        // met de knop aangezet: ook in software op de kaart (om te meten)
   texMax: 300,         // zoveel sprites als texture, daarna gaat de langst niet gebruikte eruit
   uploadMax: 4,        // zoveel nieuwe sprites per beeld naar de kaart; wie dan nog wacht, gloeit een beeld later
   pxVuur: 64,          // de maat waarop het vuur van Kovu rekent, in px per Amir (de oude weg 44 cellen); opgeschaald getekend
@@ -30502,6 +30505,11 @@ function glStart(){
     }
     gl = glDoek.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });   // alles op de kaart gebeurt in de beurt, voor de eerste kopie van het beeld (anders kan de browser het doek tussendoor leegmaken)
     if (!gl){ glMis = 'geen WebGL2'; return false; }
+    try {                                                // een kaart in software is trager dan Canvas 2D (gemeten in de cloud, zie notities/webgl.md)
+      const di = gl.getExtension('WEBGL_debug_renderer_info');
+      const rn = String(gl.getParameter(di ? di.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+      GLL.soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(rn);
+    } catch (e){}
     glVergeet();
     glBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, glBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
@@ -30729,8 +30737,8 @@ precision highp float;
 in vec2 vUV; out vec4 uit;
 uniform sampler2D uBron;
 void main(){ uit = texture(uBron, vec2(vUV.x, 1.0 - vUV.y)); }`;
-// de proef alleen in de sandbox (regel 2) en in Test 104 (level.kovu, de knop in de pauze), en alleen als de laag werkt
-function glKovuAan(){ return GLL.kovu && (sandbox || !!(level && level.kovu)) && (glKlaar() || (!glWeg && glStart())); }
+// overal waar Kovu komt, als de laag werkt en niet in software draait (dan de oude weg)
+function glKovuAan(){ return GLL.kovu && (glKlaar() || (!glWeg && glStart())) && (!GLL.soft || GLL.dwing); }
 // de ruis en het kleurverloop van het vuur als texture (dezelfde als die van kovuAuraBak)
 function glKovuData(){
   if (!kovuRuisVeld) kovuRuisMaak();
@@ -55731,12 +55739,31 @@ function stunLabelTeken(sx, topY, s, scale){
   ctx.strokeStyle = 'rgba(8,5,7,0.85)'; ctx.lineWidth = Math.max(1, ah * 0.006); ctx.strokeRect(x0, ty, w, th);
   ctx.restore();
 }
+// Kovu: wie in zijn bereik trager is, krijgt linksonder de balk een klein rond tekentje met drie groene klauwstrepen
+// (het litteken, War Veteran's Scar); het komt en gaat met zijn gloed (s.kovuG, de golf), dus mee met het groen
+function kovuIcoTeken(sx, topY, s, scale){
+  if (!s || !(s.kovuG > 0.02) || s.hp <= 0 || s.state === 'dood') return;
+  if (kovuWakker && kovuTraagK(s) >= 1) return;              // wakker maar buiten bereik: niet trager, geen teken
+  const ah = CHAR_H * scale, h = hpBalkHoog(ah), w = ah * HP_BALK_MAAT.breed;
+  const r = Math.max(5, ah * 0.034), x = sx - w / 2 + r, y = topY - ah * 0.1 + r + Math.max(1.5, ah * 0.008);
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, s.kovuG) * (0.85 + 0.15 * Math.sin(performance.now() / 1000 * 4.2));
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(12,22,10,0.82)'; ctx.fill();
+  ctx.lineWidth = Math.max(1, r * 0.2); ctx.strokeStyle = '#5ee07a'; ctx.stroke();
+  ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1, r * 0.2); ctx.strokeStyle = '#9dffb0';
+  for (const d of [-0.42, 0, 0.42]){                       // drie schuine klauwstrepen
+    ctx.beginPath(); ctx.moveTo(x + (d - 0.22) * r, y - 0.5 * r); ctx.lineTo(x + (d + 0.22) * r, y + 0.5 * r); ctx.stroke();
+  }
+  ctx.restore();
+}
 function vijandHpBalk(sx, topY, s, scale){
   sneakOogTeken(sx, topY, s, scale);                        // de sluipaanval: het oog boven zijn hoofd, ook zonder de balk (zie "sneak")
   gifVijandTeken(sx, topY, s, scale);                       // vergiftigd: de groene zweem en de belletjes (zie "het gif")
   prooiTeken(sx, topY, s, scale);                           // prooi van een Pathfinder-speer: rode gloed en het vaantje (zie "de Pathfinder Spear")
   ticketTeken(sx, topY, s, scale);                          // het aanvalsticket: een ruitje boven wie er een heeft (TICKET.toon)
   stunLabelTeken(sx, topY, s, scale);                       // verdoofd door de stun-counter van de stokken: STUNNED boven de balk
+  kovuIcoTeken(sx, topY, s, scale);                         // onder Kovu (trager): een klein groen litteken onder de balk (KOVU)
   if (!s || !s.hpBalk || s.hp <= 0 || s.state === 'dood') return;
   const max = s.maxHp || s.hp || 1;
   const af = gifBalkAf(s);                                  // het gif eet de balk langzaam op, naar de volgende tik toe
@@ -73950,13 +73977,14 @@ function kovuAuraPauzeToon(){
     document.getElementById('pzkovu' + k).value = KOVU_AURA[k];
     document.getElementById('pzkovu' + k + 'v').textContent = k === 'lengte' ? kommaGetal(KOVU_AURA[k], 2) + ' Amir' : Math.round(KOVU_AURA[k] * 100) + '%';
   }
-  document.getElementById('pzkovugl').textContent = 'Graphics card (WebGL): ' + (GLL.kovu ? 'on' : 'off');
+  document.getElementById('pzkovugl').textContent = 'Graphics card (WebGL): ' + (glKovuAan() ? 'on' : 'off');
 }
 // de WebGL-proef ook in Test 104: dezelfde schakelaar als de sandboxknop Kovu: WebGL (GLL.kovu), om met F9 te vergelijken
 function glKovuSchakel(){
-  GLL.kovu = !GLL.kovu;
+  const aan = glKovuAan();                           // wat je nu ziet: in software staat hij uit, ook met GLL.kovu
+  GLL.kovu = !aan; GLL.dwing = !aan;
   if (GLL.kovu && !glStart()){ GLL.kovu = false; flashHint('WebGL is not available here (' + (glMis || 'no context') + '): Kovu stays on Canvas 2D'); return false; }
-  const sb = document.getElementById('sbkovugl'); if (sb) sb.textContent = 'Kovu: WebGL ' + (GLL.kovu ? 'on' : 'off');
+  const sb = document.getElementById('sbkovugl'); if (sb) sb.textContent = 'Kovu: WebGL ' + (glKovuAan() ? 'on' : 'off');
   kovuAuraPauzeToon();
   return true;
 }
@@ -84823,7 +84851,7 @@ document.getElementById('sbkovugl').onclick = e => {
     kovuUitlegGezien = true;
     flashHint(GLL.kovu ? 'Kovu: aura and rim on the graphics card (WebGL)' : 'Kovu: aura and rim on Canvas 2D again');
   }
-  e.target.textContent = 'Kovu: WebGL ' + (GLL.kovu ? 'on' : 'off'); cv.focus();
+  e.target.textContent = 'Kovu: WebGL ' + (glKovuAan() ? 'on' : 'off'); cv.focus();
 };
 // ---- de Shield Piercer: aan en uit (zie "de Shield Piercer") ----
 document.getElementById('sbpiercer').onclick = e => {
