@@ -6,16 +6,25 @@ Alleen voor de speer: er komt geen wapen voor de stokspeler uit.
 
 ## Damu, the Last Breath (het wapen)
 
-Een roodzwarte speer, gemaakt voor een krijger die al opgegeven is. Werkt alleen op je laatste leven.
+Een roodzwarte speer, gemaakt voor een krijger die al opgegeven is. Hij werkt naar het deel van je levens dat
+over is, zodat hij ook met extra levens (Co-op, tot zes) iets doet (04-12-2026):
 
-- **Steek en lage zwaai** (veilig, vaak): de aanval herstelt zo'n 25% korter; een kill geeft 1 op 8 een leven terug
-  (knikkerzak, regel 16).
-- **Worp** (riskant, zwaar): het spannen gaat sneller, meteen volle kracht; een kill met een worp geeft 2 op 6 een leven
-  terug (op je laatste leven sta je na een misser zonder speer); een geraakte vijand bloedt en verliest 2 s later nog een
-  halve treffer.
-- **Rem**: twee levens of meer en hij slaapt, met 3 s nagloed. Een leven terug via Damu zet hem dus ook uit: hij brengt je
-  nooit verder dan twee levens. Kalebassen werken gewoon; bewust op een leven blijven mag. Ardhi en Damu hebben elk hun
-  eigen zak.
+| trede | wanneer | aanval herstelt | leven terug: steek / worp | bloeden |
+| --- | --- | --- | --- | --- |
+| slaapt | meer dan 50% over | gewoon | geen | nee |
+| ontwaakt | 50% of minder | 10% korter | 1 op 14 / 1 op 6 | nee |
+| actief | 25% of minder | 18% korter | 1 op 10 / 2 op 9 | ja |
+| full on | 10% of minder, en altijd op je laatste leven | 25% korter | 1 op 8 / 2 op 6 | ja |
+
+- Je laatste leven is altijd full on: met hele levens haal je 10% anders pas met meer dan tien levens. Uitgerekend:
+  met 3 levens slaapt hij op 2 en is hij full on op 1; met 5 ontwaakt hij op 2 (40%); met 8 ontwaakt hij op 4, is hij
+  actief op 2 en full on op 1.
+- **Worp** (riskant, zwaar): vanaf actief spant hij sneller (meteen volle kracht); bloeden: een geraakte vijand
+  verliest 2 s later nog een halve treffer.
+- Een zak per trede en per soort kill (regel 16), die over de run of het potje blijft (`zakkenRunReset`).
+- **Rem**: een leven terug zet hem een trede lager, met 3 s nagloed bij elke stap omlaag. Kalebassen werken gewoon;
+  bewust laag blijven mag. Ardhi en Damu hebben elk hun eigen zak.
+- Getekend: de rode gloed op de speer wordt per trede sterker.
 - **Co-op**: neer en gerevived, dan sta je op met je levens en slaapt Damu tot je weer op je laatste leven staat.
 - Getallen zijn een eerste voorstel.
 
