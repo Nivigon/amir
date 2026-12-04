@@ -62,8 +62,14 @@ kijkrichting; de Grok-originelen in `enemies/spion/bron/` (regel 18).
 - Actief: sluipen of rennen, saboteren (lus), aanval, geraakt, dood.
 - Optioneel: de omslag van vriendelijk naar vijand.
 
-Nog te horen: zijn hoogte ten opzichte van Amir, zijn palet (bandietpalet of dorpelingkleuren), en het frame waarop
-de klap van zijn aanval raakt.
+De opdrachtgever liet deze drie aan Claude (en past ze aan als ze niet bevallen):
+
+- **Hoogte**: even groot als de dorpelingen, net iets kleiner dan Amir (0,95 Amir), zodat hij in het dorp opgaat
+  maar niet groter oogt dan een bandiet.
+- **Palet**: zijn eigen kleuren uit de animaties, niet door een kleurscript. Zijn uiterlijk mag hem verraden, dat is
+  de bedoeling; hij hoort niet in het bandietpalet, want vermomd is hij geen bandiet.
+- **Het raakframe**: het frame waarop zijn arm of mes het verst naar voren staat, gemeten op de frames zelf; daarna
+  op gevoel bijstellen in de sandbox.
 
 ## Later
 
