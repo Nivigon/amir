@@ -30679,7 +30679,7 @@ const GLL = {
 };
 let gl = null, glDoek = null, glWeg = false, glMis = '', glProgs = {}, glData = {}, glTex = new Map(), glBuf = null;
 let glUpBeeld = -1, glUpN = 0;
-let glRenderer = '', glTel = { up: 0, houd: 0, maat: 0 };   // voor de prestatiemeter (F9): uploads, nieuwe houdingen en maatwissels van het doek
+let glRenderer = '', glTel = { up: 0, houd: 0, maat: 0 }, glTot = { up: 0, houd: 0, maat: 0 };   // glTot: opgeteld, voor de kovu-meting in de tester-logging (KLOG)   // voor de prestatiemeter (F9): uploads, nieuwe houdingen en maatwissels van het doek
 const glDraw2D = CanvasRenderingContext2D.prototype.drawImage;   // de echte drawImage, buiten de wrapper van de prooi om
 // opstarten (lui, de eerste keer dat een effect het vraagt); true als de laag werkt
 function glStart(){
@@ -30743,7 +30743,7 @@ function glSprite(img){
   if (img instanceof HTMLImageElement && !(img.complete && img.naturalWidth)) return null;
   if (glUpBeeld !== last){ glUpBeeld = last; glUpN = 0; }
   if (glUpN >= GLL.uploadMax) return null;
-  glUpN++; glTel.up++;
+  glUpN++; glTel.up++; glTot.up++;
   if (glTex.size >= GLL.texMax){ const k = glTex.keys().next().value; gl.deleteTexture(glTex.get(k).tex); glTex.delete(k); }
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
@@ -30829,7 +30829,7 @@ function glBeurt(){
   // het doek alleen groter maken, nooit kleiner: een nieuwe maat is een nieuwe buffer op de kaart (en een nieuwe kopie
   // naar Canvas 2D), en die wisselde bijna elk beeld mee met het aantal vijanden en hun frames (lag bij het ontwaken).
   // Inpakken gebeurt in een rij van B breed, ook als het doek breder is; hooguit GLL.maxDoek in het vierkant (16 MB)
-  if (glDoek.width < B || glDoek.height < H){ glDoek.width = Math.max(glDoek.width, B); glDoek.height = Math.max(glDoek.height, H); glTel.maat++; }
+  if (glDoek.width < B || glDoek.height < H){ glDoek.width = Math.max(glDoek.width, B); glDoek.height = Math.max(glDoek.height, H); glTel.maat++; glTot.maat++; }
   gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, glDoek.width, glDoek.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
   for (const [, v] of vragen){
     if (!v.vak || v.vak.some(x => x && (x.x + x.w > glDoek.width || x.y + x.h > glDoek.height))) continue;   // past niet: dit beeld zonder
@@ -30963,7 +30963,7 @@ function glKovuHouding(k, img, sx, sy, sw, sh, aw, ah, A){
   if (glHoudBeeld !== last){ glHoudBeeld = last; glHoudN = 0; }
   if (glHoudN >= GLL.houdingNieuw) return null;
   const t = glSprite(img); if (!t) return null;
-  glHoudN++; glTel.houd++;
+  glHoudN++; glTel.houd++; glTot.houd++;
   const V = KOVU_AURA, M = glKovuMaten(aw, ah, A);
   if (Math.max(M.vuur.w, M.vuur.h, M.rand.w, M.rand.h) > GLL.maxVak) return null;
   if (glHoudingen.size >= GLL.houdingMax){ const ok = glHoudingen.keys().next().value, o = glHoudingen.get(ok); glDoelWeg(o.brand); glDoelWeg(o.rand); glHoudingen.delete(ok); }
@@ -73550,7 +73550,7 @@ addEventListener('keydown', e => {
 const LUS_FOUT = { vast: 30 };                      // zoveel beelden achter elkaar dezelfde fout: het spel hangt erop
 let lusNetGedaan = false, lusFoutSl = '', lusFoutN = 0, lusVorigNu = 0, lusFoutVast = '';
 function safeLoop(now){
-  const meterT0 = meterAan ? performance.now() : 0;
+  const meterT0 = performance.now();
   const rdt = lusVorigNu ? Math.max(0, Math.min((now - lusVorigNu) / 1000, 0.1)) : 0;
   lusVorigNu = now; lusNetGedaan = false;
   try { loop(now); if (lusFoutN){ if (lusFoutN >= LUS_FOUT.vast) lusFoutLos(); lusFoutN = 0; lusFoutSl = ''; } }
@@ -73568,7 +73568,9 @@ function safeLoop(now){
   try { gidsStemStap(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis met de stem van de gids: ' + foutKort(err), err); }
   try { gidsRenGeluid(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis met de voetstappen van de gids: ' + foutKort(err), err); }
   try { drawTouch(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis bij het tekenen: ' + foutKort(err), err); }
-  if (meterAan) try { meterStap(now, performance.now() - meterT0); } catch (err) {}
+  const jsMs = performance.now() - meterT0;
+  if (meterAan) try { meterStap(now, jsMs); } catch (err) {}
+  try { klogStap(now, jsMs); } catch (err) {}
 }
 // de lus hangt op een fout: in beeld laten staan (Engels, de speler leest het) met de plek, voor een schermafdruk
 function lusFoutBlijft(err, sl){
@@ -77013,12 +77015,51 @@ function tlogVast(velden){
     if (Object.keys(P.raak).length) velden.raakMet = P.raak;       // treffers per wapen en aanval
     if (Object.keys(P.kills).length) velden.killsMet = P.kills;    // mijn kills per wapen en aanval
     if (Object.keys(P.effect).length) velden.effect = P.effect;    // effecten van upgrades en items die afgingen
+    const kv = klogVeld(); if (kv) velden.kovu = kv;               // de kovu-meting (KLOG)
   }
   if (tlogAan()){ const b = tlogBezit(); if (b) velden.bezit = b; }   // wat hij bij zich had
   if (tlog.koop && tlog.koop.length){ velden.koop = tlog.koop.join(' '); tlog.koop = []; }
   if (typeof lusFoutVast === 'string' && lusFoutVast){ velden.fout = lusFoutVast; lusFoutVast = ''; }
   if (typeof mpcSlagVast === 'string' && mpcSlagVast){ velden.vast = mpcSlagVast; mpcSlagVast = ''; }   // de slag stond stil, met de stand van dat moment (mpcSlagWacht)   // de lus hing op deze fout (safeLoop)
   return velden;
+}
+// ---- kovu-meting in de tester-logging (KLOG) ----
+// Zonder F9: heeft de speler Kovu in de hand, dan telt het spel per poging de beeldtijden, in drie bakken: rustig (Kovu
+// slaapt), wakker, en de eerste KLOG.piek seconden na het ontwaken (de opstartpiek). Per bak het aantal beelden, de
+// gemiddelde beeldtijd en eigen JS-tijd, het slechtste beeld en de haperingen (boven KLOG.hik ms). Daarbij hoe vaak hij
+// ontwaakte, het meeste aantal gloeiende vijanden, waar de gloed op rekende (webgl of c2d, met de kaart) en wat de
+// WebGL-laag nieuw deed (glTot). Het gaat als veld kovu mee in de regel van de poging (tlogVast), in de kolom extra.
+const KLOG = { piek: 2, hik: 50 };
+let klogVorig = 0, klogWaakNu = 0, klogWasWakker = false;
+function klogBak(){ return { n: 0, ms: 0, js: 0, max: 0, hik: 0 }; }
+function klogStap(now, jsMs){
+  const dt = klogVorig ? now - klogVorig : 0; klogVorig = now;
+  const P = tlog.potje;
+  if (!P || paused || !running || !(dt > 0 && dt < 1000) || !kovuAan()) { klogWasWakker = kovuWakker; return; }
+  if (!P.kovu){
+    P.kovu = { wek: 0, rust: klogBak(), wakker: klogBak(), piek: klogBak(), gloeiMax: 0,
+      gl0: { ...glTot }, weg: '', kaart: '' };
+  }
+  const K = P.kovu;
+  if (kovuWakker && !klogWasWakker){ K.wek++; klogWaakNu = now; }
+  klogWasWakker = kovuWakker;
+  const bak = (b) => { b.n++; b.ms += dt; b.js += jsMs; if (dt > b.max) b.max = dt; if (dt > KLOG.hik) b.hik++; };
+  if (kovuWakker){ bak(K.wakker); if (now - klogWaakNu < KLOG.piek * 1000) bak(K.piek); } else bak(K.rust);
+  if (kovuWakker){
+    let g = 0; for (const L of [...straatVijanden(), reinieren]) for (const v of L) if (v && v.kovuG > 0.05) g++;
+    if (g > K.gloeiMax) K.gloeiMax = g;
+  }
+  if ((K.tel = (K.tel || 0) + 1) % 60 === 1){        // eens per 60 beelden kijken waar de gloed op rekent
+    K.weg = glKovuAan() ? 'webgl' : (!GLL.kovu ? 'c2d-uit' : glMis ? 'c2d-fout' : GLL.soft ? 'c2d-software' : 'c2d');
+    K.kaart = String(glRenderer || '').slice(0, 80);
+  }
+}
+function klogVeld(){
+  const K = tlog.potje && tlog.potje.kovu; if (!K) return null;
+  const sam = b => b.n ? { beelden: b.n, gem: +(b.ms / b.n).toFixed(1), js: +(b.js / b.n).toFixed(1), max: Math.round(b.max), hik: b.hik } : null;
+  return { weg: K.weg, kaart: K.kaart, wek: K.wek, gloeiMax: K.gloeiMax,
+    rust: sam(K.rust), wakker: sam(K.wakker), piek: sam(K.piek),
+    gl: { up: glTot.up - K.gl0.up, nieuw: glTot.houd - K.gl0.houd, resize: glTot.maat - K.gl0.maat } };
 }
 // de poging dicht en de regel weg; reden: uit, dood, herstart, menu of weg (het tabblad dicht)
 function tlogAf(reden, beacon){
