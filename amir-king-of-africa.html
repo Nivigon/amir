@@ -44740,6 +44740,7 @@ const KIV = {
             poortPad: { r: -7300, l: -8900 },         // solo, zolang de poort heel is: in het dorp vlak achter de poort (Tom, 03-12-2026)
             melding: 'A mysterious visitor is in town...',   // de banner als hij verschijnt (Tom, 03-12-2026)
             rust: 2.2, stil: 1.2, sync: 1,
+            pauzeExtra: 20, pauzeNa: 3,                // hij komt in de pauze tussen twee rondes, en die duurt dan zoveel s langer; is hij eerder weg, dan nog zoveel s tot de ronde (Tom, 04-12-2026)
             vijandBij: 6, vrij: 8, terug: 3, wegT: 0.4, inT: 0.6 },   // komt een vijand binnen vijandBij Amir, dan trekt hij zich in wegT s terug in het donker; pas als er terug s niemand binnen vrij Amir is komt hij in inT s weer op (Tom, 03-12-2026)
   naam: { tekst: 'Kivuli', kleur: '#d9a441' },   // het naambordje boven zijn hoofd, net als bij de spelers (mpNaamBak), in elk level          // zo lang staat hij aan een eind van zijn pad, zo lang blijft hij staan als je net weg bent, en zo vaak meldt de host waar hij is (s)
   bij: 190,                  // zo dichtbij voor E (wereld)
@@ -45308,12 +45309,15 @@ function drpTeken(groundY, scale, cx){
 function kivTempelKaart(){
   return !!(typeof pvp !== 'undefined' && pvp && pvp.coop && !pvp.coop.ep && !pvp.dw && level && level.tempels && level.tempels.length && level.raid && level.raid.length);
 }
-// de host, aan het begin van een ronde
-function kivTempelRonde(){
-  if (!kivTempelKaart() || kiv.aan) return;
-  const kv = kivBesluit(false, true); if (!kv) return;
-  kv.v = 3; kv.duka = false;
+// de host, aan het begin van de pauze tussen twee rondes (Tom, 04-12-2026: tijdens een ronde was er solo nooit tijd voor
+// hem). Komt hij, dan geeft dat true en duurt de pauze KIV.tempel.pauzeExtra s langer; hij blijft precies tot de ronde begint
+// (kv.tijd), zodat de klok van Kivuli en die van de pauze gelijk lopen.
+function kivTempelRonde(pauze){
+  if (!kivTempelKaart() || kiv.aan) return false;
+  const kv = kivBesluit(false, true); if (!kv) return false;
+  kv.v = 3; kv.duka = false; kv.tijd = pauze;
   pvpZend({ t: 'kivtempel', kv }); kivTempelStart(kv);
+  return true;
 }
 // Solo, zolang de poort van de wal heel is, blijft hij in het dorp vlak achter de poort (KIV.tempel.poortPad): daar komt
 // de speler langs. Is de poort kapot, of speel je met een team, dan het hele dorp (KIV.tempel.pad) vanaf de tempel.
@@ -45328,7 +45332,7 @@ function kivTempelStart(kv){
   if (winkelUIAan && kiv.mijnUI) winkelUIDicht();
   kivStart(kv);
   const W = { tempel: true }, x = kivTempelBasis();
-  Object.assign(kiv, { tempel: true, w: W, b: null, x, x0: x, inT: 0, tijd: KIV.tempel.tijd, klok: KIV.tempel.tijd, wacht: 1.6,
+  Object.assign(kiv, { tempel: true, w: W, b: null, x, x0: x, inT: 0, tijd: kv.tijd || KIV.tempel.tijd, klok: kv.tijd || KIV.tempel.tijd, wacht: 1.6,
     h: kivTempelBijPoort() ? terrainH(x) : Math.round(TEMPEL.plateau.stap * 4 * TEMPEL_KY()), dir: 1, rustT: 0, stilT: 0, syncT: 0 });
   kiv.gezegd.binnen = true;                            // geen "Duka's out" bij de tempel
   kivZet('kapStil'); kivKlokToon();
@@ -90243,6 +90247,7 @@ function mpcHostStap(dt){
     return;
   }
   if (C.fase === 'wacht'){
+    if (C.kivPauze && !kiv.aan){ C.kivPauze = false; if (C.klok > KIV.tempel.pauzeNa) C.klok = KIV.tempel.pauzeNa; }   // Kivuli is eerder weg (alles op, of iedereen Done): de extra tijd vervalt
     C.klok -= dt;
     if (C.klok <= 0){
       C.ronde++; C.rij = mpcRonde(C.ronde); C.fase = 'golf'; C.spawnKlok = 0;
@@ -90251,7 +90256,6 @@ function mpcHostStap(dt){
       mpcTonNieuw();
       tempelRonde();                                  // misschien een kalebas op het altaar van de tempel (TEMPEL)
       raidRonde(C.ronde);                             // The Raid: de kei rolt weg in ronde 4, de kooien zijn weer vol (RAID)
-      kivTempelRonde();                               // The Raid: misschien staat Kivuli deze ronde bij de tempel
       // om de 3 rondes een andere map; met een winkel gebeurt dat bij het verlaten van de winkel (mpcVersieNaWinkel),
       // alleen zonder winkel nog hier, aan het begin van de ronde
       if (!R.winkelNa && C.ronde > 1 && (C.ronde - 1) % MPC_VERSIE.elke === 0) mpcVersieWissel();
@@ -90319,7 +90323,9 @@ function mpcSpelersKijk(){
 function mpcVolgendeRonde(){
   const C = pvp.coop, R = pvp.regels.coop;
   C.fase = 'wacht'; C.klok = R.pauze;
-  mpcBanner('Round ' + (C.ronde + 1) + ' in ' + R.pauze + ' s', 2);
+  C.kivPauze = kivTempelRonde(R.pauze + KIV.tempel.pauzeExtra);   // The Raid: misschien komt Kivuli in deze pauze, die dan langer duurt
+  if (C.kivPauze) C.klok += KIV.tempel.pauzeExtra;
+  mpcBanner('Round ' + (C.ronde + 1) + ' in ' + Math.round(C.klok) + ' s', 2);
 }
 // zo lang na de laatste dood komt het eindscherm: de val (NEER) speelt eerst uit, plus NEER.scherm en MPC.eindRust. Solo
 // weten we hoe ver onze eigen val is (in een ravijn gestort ligt hij meteen); met een team kan de laatste een ander zijn,
