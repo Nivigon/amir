@@ -11206,7 +11206,7 @@ function raidPoortDoel(o){
   if (!buiten(o.x) || (o.base || 0) > CHAR_H * 0.5) return null;
   if (!dead && buiten(world)) return null;
   for (const p of pvp.spelers) if (p !== 0 && mpcGastDoel(p) && buiten(pvpAnderNu(p).x)) return null;
-  if (o.mpSoort === 'chaser' && raidIemandHoog()) return null;   // de chaser: staat er iemand op de wal of hoger, dan springt hij erheen (BAN_OP)
+  if (o.mpSoort === 'chaser') return null;   // de chaser slaat niet op de poort: hij klimt over de wal naar je toe (BAN_OP) en springt binnen af (BAN_GJ)
   return 'P';
 }
 // De poort is kapot: slaat deze mens op de deur van het huis van het dorpshoofd? Ja als hij op de grond staat en de deur
@@ -57215,8 +57215,10 @@ function banGjKraam(x){
 function banGjHoog(px){ return px * banSetScale('afzet') / nowScale(); }
 // de rand van zijn vloer in richting dir: de eerste plek waar het naar beneden gaat (dropAhead), of null
 function banGjRand(s, dir, halfL){
+  const b0 = s.base || 0;
   for (let d = 20; d <= BAN_GJ.zoek; d += 20){
-    const nx = s.x + dir * d;
+    const nx = s.x + dir * d, hier = vloerBij(nx, b0);
+    if (hier > b0 + BAN_OP.stap && !opstapBij(nx, b0, hier)) return null;   // een wand ervoor: daar komt hij niet langs
     if (dropAhead(nx + dir * halfL, s.base || 0, undefined, undefined, nx)) return nx;
   }
   return null;
@@ -57276,6 +57278,7 @@ const BAN_OP = {
   stap: 30,             // een trede is minstens zoveel hoger dan hij staat
   max: 215,             // en hooguit zoveel (de kar is 174, kar naar kisten 167, kisten naar de wal 184)
   zoek: 900,            // zo ver zoekt hij een trede (wereld-px)
+  diep: 4,              // zoveel treden kijkt hij vooruit (banOpVerder)
   elke: 0.2,            // zo vaak (s) zoekt hij opnieuw
   aanloop: 50,          // zo dicht bij de rand (bovenop zijn halve lijf) zet hij af
   voor: 45,             // zo ver voorbij de rand landt hij (bovenop zijn halve lijf)
@@ -57286,9 +57289,26 @@ const BAN_OP = {
   houd: 0.12            // en zo kort blijft hij laag zitten
 };
 // wil de chaser omhoog: zijn doel staat hoger dan hij
-function banOpWil(s){ return !!s.chaser && vloerBij(playerX(), ph) > (s.base || 0) + BAN_OP.min; }
+function banOpWil(s){ return !!s.chaser && banOpDoelH(s) > (s.base || 0) + BAN_OP.min; }
+// hoe hoog de chaser moet komen: de vloer van zijn doel, of de top van een wand die tussen hem en zijn doel staat (de wal
+// van The Raid met de poort dicht, een huis): dan klimt hij erover en springt aan de andere kant af (BAN_GJ). Even bewaard
+function banOpDoelH(s){
+  const nu = performance.now();
+  if (s.opHt != null && nu - s.opHt < 200 && Math.abs(s.opHx - s.x) < 24 && s.opHb === (s.base || 0)) return s.opH;
+  const b0 = s.base || 0, px = playerX(), d = px < s.x ? -1 : 1, n = Math.min(Math.abs(px - s.x), BAN_OP.zoek * 2);
+  let h = vloerBij(px, ph);
+  for (let dd = 16; dd < n; dd += 16){
+    const x = s.x + d * dd, hier = vloerBij(x, b0);
+    if (gatOp(x, b0)) break;                                       // een ravijn: daar gaat hij niet overheen (regel 7)
+    if (hier > b0 + BAN_OP.stap && !opstapBij(x, b0, hier)){ h = Math.max(h, hier); break; }
+  }
+  s.opH = h; s.opHt = nu; s.opHx = s.x; s.opHb = b0;
+  return h;
+}
 // een trede in richting d: { d, rand, f, x1 } (de rand, de hoogte bovenop, waar hij landt), of null
-function banOpZoekKant(s, d, doelH, halfL){
+// diepte: hoe ver de vooruitblik al is (banOpVerder). Een trede telt alleen als hij daarvandaan verder kan: hoog genoeg,
+// of nog een trede verder, of een open weg op die hoogte. Zo springt hij niet op een doodlopende trede (de spawnrots, de tempel)
+function banOpZoekKant(s, d, doelH, halfL, diepte){
   const b0 = s.base || 0;
   let laag = null;                                                // waar zijn vloer wegviel (een naad tussen twee platen telt niet)
   for (let dd = 0; dd <= BAN_OP.zoek; dd += 16){
@@ -57301,6 +57321,7 @@ function banOpZoekKant(s, d, doelH, halfL){
       const x1 = d > 0 ? Math.min(x + halfL + BAN_OP.voor, (x + eind) / 2 + Math.max(0, (eind - x) / 2 - halfL * 0.5))
                        : Math.max(x - halfL - BAN_OP.voor, (x + eind) / 2 - Math.max(0, (x - eind) / 2 - halfL * 0.5));
       if (Math.abs(vloerBij(x1, f) - f) > 2 || gatOp(x1, f)) return null;
+      if (!banOpVerder(x1, f, doelH, halfL, (diepte || 0) + 1)) return null;   // doodlopend: deze niet
       return { d, rand: x, f, x1 };
     }
     const hier = vloerBij(x, b0);
@@ -57313,13 +57334,29 @@ function banOpZoekKant(s, d, doelH, halfL){
   }
   return null;
 }
+// kan de chaser vanaf (x, f) verder naar zijn doel: hoog genoeg, nog een trede (tot BAN_OP.diep diep), of een open weg op
+// die hoogte naar zijn doel dat verder weg is dan hij zoekt
+function banOpVerder(x, f, doelH, halfL, diepte){
+  if (f >= doelH - BAN_OP.min) return true;
+  if (diepte > BAN_OP.diep) return false;
+  const px = playerX(), d = px < x ? -1 : 1, p = { x, base: f };
+  if (banOpZoekKant(p, d, doelH, halfL, diepte)) return true;
+  if (Math.abs(px - x) < BAN_OP.zoek * 0.5 && banOpZoekKant(p, -d, doelH, halfL, diepte)) return true;
+  if (Math.abs(px - x) <= BAN_OP.zoek) return false;
+  for (let dd = 16; dd <= BAN_OP.zoek; dd += 16){                 // ver weg: loopt de weg op deze hoogte door?
+    const xx = x + d * dd, hier = vloerBij(xx, f);
+    if (hier > f + BAN_OP.stap && !opstapBij(xx, f, hier)) return false;
+    if (gatOp(xx, f) || dropAhead(xx, f, undefined, undefined, x)) return false;
+  }
+  return true;
+}
 // waar de chaser naartoe moet om omhoog te komen (een keer per BAN_OP.elke), of null
 function banOpDoel(s, naarJe, dt){
   if (!banOpWil(s) || s.rust > 0 || (s.air || 0) > 0){ s.opZoek = null; return null; }
   s.opZoekT = (s.opZoekT || 0) - dt;
   if (s.opZoekT > 0 && s.opZoek !== undefined) return s.opZoek;
   s.opZoekT = BAN_OP.elke;
-  const doelH = vloerBij(playerX(), ph), halfL = BAN_LIJF.half * banScale();
+  const doelH = banOpDoelH(s), halfL = BAN_LIJF.half * banScale();
   let z = banOpZoekKant(s, naarJe, doelH, halfL);
   if (!z && Math.abs(playerX() - s.x) < BAN_OP.zoek * 0.5) z = banOpZoekKant(s, -naarJe, doelH, halfL);   // zijn doel boven hem: de andere kant
   s.opZoek = z;
@@ -57909,16 +57946,20 @@ function updateBandiet(s, dt, plats, cliff){
   }
   // de chaser staat hoger dan Amir: naar de rand rennen en eraf springen (BAN_GJ)
   let loop = naarJe;
-  const gd = banGjRichting(s, naarJe);
   const halfL = BAN_LIJF.half * banScale();
+  // moet de chaser omhoog (zijn doel staat hoger, of er staat een wand tussen, zoals de wal met de poort dicht), dan
+  // springt hij niet af maar zoekt een trede (BAN_OP); is er geen trede en staat hij zelf op iets hoogs (de spawnrots),
+  // dan springt hij er aan Amirs kant af en zoekt beneden verder
+  const wil = !!s.chaser && banOpWil(s);
+  let gd = wil ? 0 : banGjRichting(s, naarJe);
+  const op = wil ? banOpDoel(s, naarJe, dt) : null;
+  if (wil && !op && (s.base || 0) > BAN_OP.stap && banGjRand(s, naarJe, halfL) != null) gd = naarJe;
   if (gd){
     if (dropAhead(s.x + gd * (halfL + 24), s.base || 0, undefined, undefined, s.x + gd * 24) && banGjLanding(s, gd, plats, cliff)){
       banGjStart(s, gd); return;
     }
     loop = gd; s.face = gd;
   }
-  // de chaser staat lager dan Amir: naar de voet van een trede rennen en erop springen (BAN_OP)
-  const op = !gd && s.chaser ? banOpDoel(s, naarJe, dt) : null;
   if (op){
     if (Math.abs(op.rand - s.x) <= halfL + BAN_OP.aanloop){ banOpStart(s, op); return; }
     loop = op.d; s.face = op.d;

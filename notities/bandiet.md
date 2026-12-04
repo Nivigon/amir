@@ -82,6 +82,16 @@ op, en zet hij er af dan klinkt de plof van de luifel), de kap van de achtermuur
 wil (anders pakte hij de wal als een kei en vaultte erover). Gedood in de lucht valt hij recht naar de vloer onder hem
 (`banGjVal`). Komt zijn doel naar beneden, dan springt hij met de galerijsprong weer af, ook stap voor stap.
 
+Een trede telt alleen als hij daarvandaan verder kan (`banOpVerder`, tot `BAN_OP.diep` treden vooruit): hoog genoeg, nog een
+trede verder, of een open weg op die hoogte. Zo springt hij niet meer op een doodlopende trede (de treden van de spawnrots,
+de tempel) om daar te blijven staan. Staat hij zelf op iets hoogs zonder trede verder (het plateau van de spawnrots), dan
+springt hij aan de kant van zijn doel af (de galerijsprong) en zoekt beneden verder. Staat er een wand tussen hem en zijn
+doel (de wal met de poort dicht, terwijl je binnen staat), dan is de top van die wand het doel (`banOpDoelH`): hij klimt
+over de kar, de kisten en de wal en springt binnen af. Daarom slaat de chaser nooit op de poort (`raidPoortDoel`). Een
+wand houdt het zoeken naar een rand om af te springen op (`banGjRand`), zodat hij niet naar een rand achter de wal rent.
+Zo bleef hij vroeger op de kar staan. Proef: zes chasers uit de echte spawnplekken, Amir op de wal,
+binnen of buiten; ze komen allemaal bij hem.
+
 De dunne platen van The Raid (`raidPlats`: de kar, de kisten, de put, de springdoek, de kap, de trede, de treden van de spawnrots) tellen alleen
 voor de chaser als vloer: `updateBandieten` zet `vloerDun` aan tijdens zijn update, en `vloerBij` vraagt dan ook
 `raidVloerBij`. Andere vijanden lopen er nog voorlangs, zodat de kar voor Amir geen schuilplek wordt. Op The Raid kiest de
