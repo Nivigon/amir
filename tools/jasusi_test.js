@@ -97,12 +97,17 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(() => { const s = jasusis.find(s => s.state === 'sabo'); world = s.x - CHAR_H * nowScale() * 2.8; });   // binnen, maar buiten zijn aggro: anders valt hij ons aan
     await wacht(900); await foto('raid_sabo');
     meld(sabo, 'een spion saboteert de poort van binnenuit');
+    meld(await p.evaluate(() => pvp.banner === JAS_MELD.begin.wal), 'de melding: A spy is sabotaging the gate from inside!');
+    meld(await p.evaluate(() => { const k = document.querySelector('.mptk.raid.sabo'); return !!k && /SPY SABOTAGE/.test(k.textContent); }), 'het kaartje van de poort: SPY SABOTAGE');
     meld(await p.evaluate(() => !__stem.includes('jasusi_verraad.mp3')), 'buiten de dichte poort hoor je "Ze gate opens from inside!" niet (jasHoor)');
     const hp0 = await p.evaluate(() => raidWal().hp);
     await p.evaluate(px => { world = px + 900; }, w.px);
-    await wacht(2600);
+    await wacht(500); await foto('raid_sabo_pijl');
+    meld(await p.evaluate(() => jasWijsLijst.some(q => q.x < 0 || q.x > W)), 'buiten beeld: de pijl aan de rand naar de spion');
+    await wacht(2100);
     const hp1 = await p.evaluate(() => raidWal().hp);
     meld(hp1 < hp0, 'de balk vol: een leven van de poort (' + hp0 + ' -> ' + hp1 + ')');
+    meld(await p.evaluate(() => pvp.banner === JAS_MELD.raak.wal), 'de melding: The spy damaged the gate!');
     // dichtbij en bereikbaar: hij valt aan
     const sp = await p.evaluate(() => jasusis.find(s => s.state === 'sabo').x);
     await p.evaluate(x => { world = x - 180; ph = 0; }, sp);

@@ -502,6 +502,10 @@
   .mptk.raid.aanval{border-color:rgba(224,65,43,.75);animation:mptkAanval .6s ease-in-out infinite alternate}
   .mptk.raid.aanval em{color:#ff6a4a}
   .mptk.raid.dood em{color:#e0412b}
+  .mptk.raid.sabo{border-color:rgba(242,194,48,.85);animation:mptkSabo .5s ease-in-out infinite alternate;
+    background-image:linear-gradient(90deg,rgba(242,194,48,.35) var(--sabo,0%),transparent var(--sabo,0%))}
+  .mptk.raid.sabo em{color:#f6d45a}
+  @keyframes mptkSabo{from{background-color:rgba(14,8,3,.62)}to{background-color:rgba(110,80,10,.7)}}
   @keyframes mptkAanval{from{background:rgba(14,8,3,.62)}to{background:rgba(120,26,14,.7)}}
   #pvphud.on.wk{display:none}                       /* het winkelscherm heeft zijn eigen goud en uitleg */
   #pvpscore{font-size:20px;background:rgba(0,0,0,.45);padding:4px 14px;border-radius:8px}
@@ -63186,6 +63190,7 @@ function updateJasusi(s, dt, plats, cliff){
     // aangekomen: saboteren (of stelen). Hij kijkt naar het doel
     const naar = D.k === 'wal' ? (D.q.f ? -1 : 1) : D.k === 'huis' ? (D.q.f ? 1 : -1) : s.face;
     s.face = naar; s.state = 'sabo'; s.saboK = D.k; s.sabo = 0; s.saboMax = RAID_JAS.sabo[D.k] || 8;
+    if (s.saboMeld !== D.k){ s.saboMeld = D.k; jasSaboMeld(JAS_MELD.begin[D.k], 3); }   // een keer per doel, niet na elk vechtje
     jasSet(s, 'aanval'); s.frame = 46;                 // de steek als lus: hij hakt aan de grendel
     return;
   }
@@ -63241,7 +63246,19 @@ function jasSaboKlaar(s, D){
   }
   const q = D.q; q.inv = 0;                          // de rust van de poort telt voor de bandieten, niet voor zijn balk
   raidPoortRaak(false, q);
-  if (!mpCoopAanJas()) flashHint(q.k === 'huis' ? "A spy is sabotaging the chief's house!" : 'A spy is sabotaging the gate!', 2000);
+  jasSaboMeld(JAS_MELD.raak[q.k], 2.4);
+}
+// de meldingen van de sabotage (op verzoek: de opdrachtgever zag pas aan de poort dat er een leven af was): voor iedereen,
+// met de trom van het alarm erbij, zodat je het ook midden in een gevecht buiten de muur hoort
+const JAS_MELD = {
+  begin: { wal: 'A spy is sabotaging the gate from inside!', huis: "A spy is sabotaging the chief's house!" },
+  raak: { wal: 'The spy damaged the gate!', huis: "The spy damaged the chief's house!" }
+};
+function jasMeldIs(t){ return [JAS_MELD.begin, JAS_MELD.raak].some(o => Object.values(o).includes(t)); }
+function jasSaboMeld(t, dur){
+  if (!t) return;
+  if (mpCoopAanJas()) mpcBanner(t, dur); else flashHint(t, dur * 1000);
+  jasAlarm();
 }
 function jasOntsnapt(s){
   s.state = 'weg'; s.buit = false;
@@ -63278,6 +63295,48 @@ function jasBalkTeken(s, x, top, scale){
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)'; const t = s.saboK === 'kalebas' ? 'Stealing' : 'Sabotaging';
   ctx.strokeText(t, x, y - 3); ctx.fillStyle = '#f6d45a'; ctx.fillText(t, x, y - 3);
   ctx.restore();
+}
+// de pijl aan de rand van het scherm naar een spion die saboteert of steelt (The Raid), zodat je het ook ziet als je
+// buiten de muur vecht: geel, kloppend, met de voortgang van zijn balk als ring om het oog. In beeld zie je de balk zelf
+const JAS_WIJS = { rand: 34, r: 22, klop: 5, alleenBuiten: true };
+const jasWijsLijst = [];
+function jasWijsOnthoud(s, sx, sy){
+  if (s.state !== 'sabo' || !(s.saboMax > 0)) return;
+  const p = ctx.getTransform().transformPoint(new DOMPoint(sx, sy));
+  jasWijsLijst.push({ x: p.x / DPR, y: p.y / DPR, k: Math.min(1, s.sabo / s.saboMax), kal: s.saboK === 'kalebas' });
+}
+function jasWijsTeken(){
+  if (!jasWijsLijst.length) return;
+  const Z = JAS_WIJS, t = performance.now() / 1000;
+  for (const q of jasWijsLijst){
+    const buiten = q.x < 0 ? -1 : q.x > W ? 1 : 0;
+    if (!buiten && Z.alleenBuiten && q.y > 0 && q.y < H) continue;
+    const r = Z.r * (1 + 0.08 * Math.sin(t * Z.klop * 2));
+    const x = buiten < 0 ? Z.rand + r : buiten > 0 ? W - Z.rand - r : Math.max(Z.rand + r, Math.min(W - Z.rand - r, q.x));
+    const y = Math.max(H * 0.22, Math.min(H * 0.78, q.y));
+    const hoek = Math.atan2(q.y - y, q.x - x);
+    ctx.save();
+    ctx.translate(x, y);
+    // de punt naar de spion
+    ctx.save(); ctx.rotate(hoek);
+    ctx.beginPath(); ctx.moveTo(r + 16, 0); ctx.lineTo(r - 2, -11); ctx.lineTo(r - 2, 11); ctx.closePath();
+    ctx.fillStyle = '#f2c230'; ctx.strokeStyle = 'rgba(20,14,8,0.9)'; ctx.lineWidth = 3; ctx.stroke(); ctx.fill();
+    ctx.restore();
+    // het rondje met de voortgang
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(20,14,8,0.82)'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(242,194,48,0.35)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * q.k);
+    ctx.lineWidth = 4; ctx.strokeStyle = '#f2c230'; ctx.stroke();
+    // het woord erin: SPY, en eronder wat hij doet
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 13px Archivo, "Helvetica Neue", Arial, sans-serif'; ctx.fillStyle = '#f6d45a';
+    ctx.fillText('SPY', 0, 1);
+    ctx.font = '800 10px Archivo, "Helvetica Neue", Arial, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.9)';
+    const w = q.kal ? 'STEALING' : 'SABOTAGE';
+    ctx.strokeText(w, 0, r + 12); ctx.fillText(w, 0, r + 12);
+    ctx.restore();
+  }
 }
 // de health-balk van de spion: pas als hij niet meer vermomd is (een klap is dood, maar je ziet zo dat hij een vijand is)
 function jasHpZie(s){ return !!s.hpBalk && !s.goed && s.state !== 'goed' && jasLeeft(s); }
@@ -71634,10 +71693,12 @@ function loop(now){
     }
 
     // ---- Jasusi, de spion -------------------------------------------------
+    jasWijsLijst.length = 0;
     if (jasusis.length){
       const gs = jasScale();
       for (const s of jasusis){
         prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;
+        jasWijsOnthoud(s, cx + (s.x - world), groundY - (s.base || 0) * scale - JAS.fig * gs * 0.6);
         if (achterMasker(s.x, s.base)) continue;
         const bodyX = cx + (s.x - world);
         if (bodyX < -500 * gs - W || bodyX > W / viewZoom() + W + 500 * gs) continue;
@@ -72162,6 +72223,7 @@ function loop(now){
     straatFadeTeken();                              // en de zwarte fade door een poort
     exeVignetTeken();                               // de rode waas op het splijten van de executie
     mentorWolkTeken();                              // de tekstwolk van de mentor (tutorial), en de fade na een val
+    jasWijsTeken();                                 // de pijl aan de schermrand naar een spion die saboteert of steelt (The Raid)
     drawMuurE(camSwap !== null ? camSwap : world);   // voor de open rotsdeur of de houten uitgang: Press E
   }
   ctx.restore();
@@ -85947,16 +86009,20 @@ function mpTkRaid(rs, bak){
     const K = mpTkRaidKaart[q.k]; if (!K) continue;
     const M = raidMax(q), n = Math.max(0, q.hp | 0), huis = q.k === 'huis';
     const aanval = n > 0 && q.raakT && nu - q.raakT < RAID.aanval * 1000;
+    const sabo = n > 0 && jasusis.find(j => j.state === 'sabo' && j.saboK === q.k);   // een spion hakt eraan (de gele balk)
+    const saboPct = sabo && sabo.saboMax > 0 ? Math.round(100 * Math.min(1, sabo.sabo / sabo.saboMax)) : 0;
     const stand = raidPoortStand(q);
-    const sl = [n, M, aanval ? 1 : 0].join('|');
+    const sl = [n, M, aanval ? 1 : 0, sabo ? 1 : 0, saboPct].join('|');
     if (sl !== K.sl){
       K.sl = sl;
       K.el.classList.toggle('dood', n === 0);
-      K.el.classList.toggle('aanval', !!aanval);
+      K.el.classList.toggle('aanval', !!aanval && !sabo);
+      K.el.classList.toggle('sabo', !!sabo);
+      K.el.style.setProperty('--sabo', saboPct + '%');
       K.naam.textContent = huis ? "Chief's house" : 'Gate';
       K.hp.style.width = (100 * n / M) + '%';
       K.hp.style.background = hpBalkKleur(n / M);
-      K.em.textContent = n === 0 ? (huis ? 'FALLEN' : 'BROKEN') : aanval ? 'UNDER ATTACK' : n + ' / ' + M;
+      K.em.textContent = n === 0 ? (huis ? 'FALLEN' : 'BROKEN') : sabo ? 'SPY SABOTAGE' : aanval ? 'UNDER ATTACK' : n + ' / ' + M;
     }
     if (bak || !K.bakOk || K.stand !== stand){ K.stand = stand; K.bakOk = mpTkRaidPortret(K.cv, q, stand); }
   }
@@ -88644,7 +88710,7 @@ function mpCoopOntvang(m){
     if (m.voor === pvp.mij && dead) mpcOpstaan(m.x, m.h);
     return true;
   }
-  if (m.t === 'cb'){ pvpBanner(m.b, m.d); if (m.b === JAS_ALARM.tekst) jasAlarm(); return true; }   // het alarm van de spionnen ook bij de gast
+  if (m.t === 'cb'){ pvpBanner(m.b, m.d); if (m.b === JAS_ALARM.tekst || jasMeldIs(m.b)) jasAlarm(); return true; }   // het alarm van de spionnen ook bij de gast, ook bij de sabotage
   if (m.t === 'cs'){ if (!pvp.host){ C.ronde = m.r; C.score = m.s; C.kills = m.k; if (m.f !== 'uit') C.fase = m.f; if (m.ri) pvp.run = m.ri;
                                       if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); if (m.rd) raidNetIn(m.rd); } return true; }
   if (m.t === 'cv'){ if (!pvp.host) mpcVersieZet(m.v); return true; }
