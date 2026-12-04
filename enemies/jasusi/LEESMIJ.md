@@ -31,6 +31,8 @@ Alle sets komen uit hetzelfde personage op ongeveer dezelfde schaal.
 | `onthul` | 70 | eenmalig | dadelverkoper lacht vriendelijk, lach wordt kil, gooit de mand weg, dolk verschijnt plots in zijn hand, zakt in een hurk |
 | `groet` | 76 | eenmalig | goedzak: buigt beleefd zijn hoofd naar iemand en komt weer glimlachend overeind |
 | `aanbied` | 90 | eenmalig | goedzak: stapje naar voren, houdt de mand met dadels uit naar links, trekt hem terug |
+| `loop` | 24 | lus | goedzak: loopt vriendelijk met de mand op zijn plek (1 s, twee stappen); verplaats hem in code |
+| `kijk` | 69 | eenmalig | goedzak: staat stil, ogen schieten opzij, kijkt snel over zijn schouder en daarna weer onschuldig naar voren; af en toe tussen het lopen, bijvoorbeeld eens per 8 tot 15 s |
 
 In de goedzak-sets en in de onthulling tot het moment dat hij de dolk pakt is de dolk achter zijn rug weggehaald.
 
@@ -69,13 +71,7 @@ getrimd en genormaliseerd zoals de stem van de gids:
 | `jasusi_sterf.mp3` (2,8 s) | "Aagh... my dates..." | bij `dood` |
 | `jasusi_verraad.mp3` (1,6 s) | "Ze gate opens from inside!" (snel) | The Raid, op weg naar of bij de poort |
 
-De drie groeten en de lachen gaan uit een dubbele knikkerzak (regel 16). Nog niet gekoppeld in het spel en nog niet in het offline-manifest.
-
-## Nog niet binnen
-
-- Goedzak loopcyclus (Grok `5ab47e09-4018-4ae9-a5d4-4f62be56afc7`) en het schichtige omkijken
-  (Grok `a3a1bdcc-5dd7-4410-b08d-fcc4e70a38bf`, af en toe tussen het lopen, bijvoorbeeld eens per 8 tot 15 s).
-  Komen in `loop` en `kijk` zodra de clips er zijn. Tot dan kan de goedzak de eerste frames van `groet` als staan gebruiken.
+De drie groeten en de lachen gaan uit een dubbele knikkerzak (regel 16). Gekoppeld in het spel (`jasLachKijk`, `JAS_STEM`, zie `notities/spion.md`) en in het offline-manifest.
 
 ## Bron
 

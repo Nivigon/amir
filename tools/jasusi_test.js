@@ -27,6 +27,7 @@ const srv = http.createServer((q, r) => {
     await p.waitForFunction(() => typeof startSandbox === 'function'); await wacht(1200);
     await p.evaluate(() => { startSandbox(); godMode = true; });
     await p.waitForFunction(() => running && !laadWacht, null, { timeout: 60000 });
+    await p.evaluate(() => { window.__stem = []; const o = banStemSpeel; banStemSpeel = (k, v) => { __stem.push(k.pool[0].src.split('/').pop()); return o(k, v); }; });   // welke regels hij zegt
     await p.evaluate(() => { sbFromRight = false; sbSpawn('jasusi_goed', -1, world - 220); });
     await wacht(1500); await foto('sb_vermomd');
     meld(await p.evaluate(() => jasusis.length === 1 && jasusis[0].state === 'goed'), 'vermomd in de sandbox');
@@ -48,6 +49,10 @@ const srv = http.createServer((q, r) => {
     meld(raakt, 'hij steekt');
     meld(await p.evaluate(() => hitJasusi(jasusis[0]) && jasusis[0].state === 'dood'), 'een klap dood');
     await wacht(2500); await foto('sb_dood');
+    const stem = await p.evaluate(() => __stem);
+    meld(stem.some(n => /jasusi_(groet_|dadels)/.test(n)), 'vermomd: een groet of de dadels (' + stem.join(', ') + ')');
+    meld(stem.some(n => /jasusi_lach/.test(n)), 'de lach bij de onthulling');
+    meld(stem.includes('jasusi_sterf.mp3'), 'de sterfregel');
     await p.evaluate(() => { sbSpawn('jasusi', -1, world - 600); });
     await wacht(1500); await foto('sb_spy');
     meld(await p.evaluate(() => jasusis.some(s => s.state !== 'dood' && s.state !== 'goed')), 'Spy: meteen actief');
@@ -58,6 +63,7 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(() => mpSoloOpen()); await wacht(800);
     await p.evaluate(() => { pvp.inst.kaart = 'raid'; mpStart(); });
     await p.waitForFunction(() => pvp && pvp.coop && running && !laadWacht, null, { timeout: 120000 });
+    await p.evaluate(() => { window.__stem = []; const o = banStemSpeel; banStemSpeel = (k, v) => { __stem.push(k.pool[0].src.split('/').pop()); return o(k, v); }; });
     await p.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; godMode = true; const h = document.getElementById('hint'); if (h) h.style.display = 'none'; });
     await wacht(1200);
     const n0 = await p.evaluate(() => jasusis.filter(s => s.state === 'goed').length);
@@ -65,6 +71,17 @@ const srv = http.createServer((q, r) => {
     const w = await p.evaluate(() => { const q = raidWal(), h = raidHuis(); return { px: raidPoortX(q), hx: raidPoortX(h), f: !!q.f, xs: jasusis.map(s => Math.round(s.x)) }; });
     console.log('poort', Math.round(w.px), 'huis', Math.round(w.hx), 'spionnen', w.xs);
     meld(w.xs.every(x => (x - w.px) * (x - w.hx) < 0), 'ze staan tussen de poort en het huis');
+    // vermomd wandelen: de speler ver weg, dan lopen ze binnen het dorp heen en weer, en een kijkt om
+    await p.evaluate(px => { world = px + 900; for (const s of jasusis){ s.loopt = true; s.goedT = 20; s.kijkT = 30; } }, w.px);
+    await wacht(3000);
+    const wl = await p.evaluate(() => jasusis.map(s => ({ x: Math.round(s.x), set: s.set })));
+    meld(wl.some((q, i) => Math.abs(q.x - w.xs[i]) > 80 && q.set === 'loop'), 'vermomd wandelen ze door het dorp (' + JSON.stringify(wl) + ')');
+    meld(wl.every(q => (q.x - w.px) * (q.x - w.hx) < 0), 'en blijven in het dorp');
+    await p.evaluate(() => { jasusis[0].kijkT = 0; world = jasusis[0].x + 600; });
+    await wacht(500); await foto('raid_kijk');
+    meld(await p.evaluate(() => jasusis[0].set === 'kijk'), 'af en toe kijkt hij schichtig om');
+    await p.evaluate(() => { jasusis[0].kijkT = 30; jasusis[0].loopt = true; jasusis[0].goedT = 20; });
+    await wacht(3200); await foto('raid_wandel');
     await p.evaluate(x => { world = x; ph = 0; facing = -1; }, w.xs[0] + 200);
     await wacht(2500); await foto('raid_vermomd');
     // toeslaan: de speler ver buiten, de balk kort
@@ -78,6 +95,7 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(() => { const s = jasusis.find(s => s.state === 'sabo'); world = s.x - CHAR_H * nowScale() * 2.8; });   // binnen, maar buiten zijn aggro: anders valt hij ons aan
     await wacht(900); await foto('raid_sabo');
     meld(sabo, 'een spion saboteert de poort van binnenuit');
+    meld(await p.evaluate(() => __stem.includes('jasusi_verraad.mp3')), 'bij de poort: "Ze gate opens from inside!"');
     const hp0 = await p.evaluate(() => raidWal().hp);
     await p.evaluate(px => { world = px + 900; }, w.px);
     await wacht(2600);
