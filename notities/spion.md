@@ -44,6 +44,10 @@ Maten: de staande figuur is 352 px (`JAS.fig`) en wordt 1,22 Amir hoog getekend,
 zijn vechtsets staat hij diep gebukt en oogde hij kleiner dan Amir), per set met het gemeten voetpunt (`ax`) en de
 grondlijn (`voet`) uit `jasusi.json`. Zijn eigen kleuren, geen kleurscript.
 
+De dolk: in de Grok-frames was de hele dolk een vlak felgroen (een hulpkleur). `tools/jasusi_dolk.py` maakt er een
+stalen lemmet met een donkerleren greep van; in de vermomde sets (en de onthulling tot frame 40) is de dolk weggehaald
+en is groen een restje in zijn hand, dat wordt huid.
+
 Rand en licht: de Grok-frames hadden bijna geen omlijning, zodat zijn gele kaftan wegliep tegen de savannegrond.
 `tools/jasusi_rand.py` legt er een keer de zachte donkere rand van `tools/stok_rand.py` onder (groot en klein; een
 tweede keer legt er nog een laagje onder, dus alleen op vers geknipte frames). En hij krijgt het licht op personages
