@@ -54,6 +54,28 @@ duw zonder schade. Nu is het een talent van Mkuki dat je verdient door een openi
   Gemeten met een script in Chromium op Test 68: een gewone steek 1 treffer; verblind 2 en een stukje terug; mis
   geslagen 1 en een stukje terug; Crushing 1,5 en ver terug; Wide raakt meerdere bandieten in een rij.
 
+## De kit: Full Circle als basis van de speer (4 december 2026)
+
+Op verzoek van de opdrachtgever, na een gesprek: Full Circle hoort bij de basiskit van de speer, zoals de grondklap bij de
+stokken. Blind sweep is de opener en Full Circle de afmaker, en die afmaker moest je eerst kopen. Dit geldt voor de kit van
+Co-op (Survival, de Co-op episodes, The Clay City, solo); de talent tree van de episodes blijft zoals hij was. In het Duel is
+er geen Full Circle (hij zoekt een open vijand, geen speler).
+
+- **De basis (gratis):** de draaislag op een open vijand, 1 schade, de kleine terugslag. Onkwetsbaar alleen tijdens de draai
+  zelf (`fcNaOnkw` geeft `FC.naKit`, alleen de naad tussen twee beelden); de 0,4 s erna (`FC.naOnkw`) hoort bij all around.
+  In de winkel een kaart met `basis: true` die altijd Owned staat (`mpcWinkelHeb`, `mpcHeeft`), met de upgrades in zijn doek.
+- **Drie upgrades** (reeks `fc`), samen te nemen, in elke volgorde voor 40, 50 en 60 (`MPC_KIT_PRIJS`, `mpcKitPrijs`):
+  - **more damage** (`kracht`): 1,5 schade en de grote terugslag, zoals Crushing Circle.
+  - **all around** (`rond`): raakt iedereen rondom (`MPC.rond`), en de 0,4 s onkwetsbaar na de draai.
+  - **opportunist** (`opp`): een wankelende vijand telt ook als open (`fcWankelt`: de stun van de stokken `stokStun`, de
+    shove `shoveRust`, of de wankel na de golf van de grondklap `rust` zonder `rustEigen`), maar alleen als er geen echte
+    opening is. Zo'n draai is altijd `basis` (alleen hij, 1 schade, de kleine terugslag, ook met de andere upgrades) en mag
+    hooguit eens per `FC.opp` (3) s (`fcOppKlok`, `fcOppNu`). Waarom zo streng: een stokspeler zet met elke klap een groep
+    aan het wankelen, en zonder rem kon de speerspeler bijna onafgebroken onkwetsbaar draaien.
+- Sandbox: **Opportunist** naast Combo (`sbKitFc`). Gemeten: wankel zonder opportunist geen draai; met opportunist de draai
+  als `basis`; binnen 3 s niet nog eens; een verblinde vijand blijft gewoon open (de gekozen soort); onkwetsbaar 0,05 in de
+  draai en 0 erna.
+
 De rest van deze notitie is de oude derde slag, die nu alleen in Test 68 en de sandbox bestaat.
 
 ## De oude derde slag (alleen Test 68 en de sandbox)

@@ -165,6 +165,25 @@ trapezium (`DORP.schaduw`) niet meer, de lichtplassen wel. Sandbox onder Savanne
 Geprobeerd en afgewezen: de voet met code laten uitvagen of in zand laten overlopen. Achter de voet zit lucht (de stukken staan
 op de achterrand van de grond), en zand uit code is een egale veeg naast geschilderde platen: dat zag er slecht uit.
 
+**Het voetdecor** (`VOETDECOR`, `voetStroken`, `voetDecorKies`, `voetDecorTeken`, `voetStrooiTeken`, 4-12-2026, op verzoek:
+de rechte naad waar een hut of een stuk van The Raid op de grond staat). Twee delen, allebei met art die er al was en allebei
+achter de personages, zodat het nooit een animatie afdekt:
+- **Op de hoeken**: per plaat meet het spel een keer welke kolommen de grond raken (`voetStroken`, de onderste tiende van de
+  plaat). Op elke hoek van zo'n strook een trekking uit een knikkerzak met een vaste seed per stuk (`VOETDECOR.hoek`: twee
+  keer `gras_a`, een keer `gras_b`, twee lege knikkers), 0,025 Amir onder de naad (`voor`). Geldt voor elke hut (`hut_*`, niet
+  ver) en elke laag van The Raid die de grond raakt (wal, rots, tent, het huis van het dorpshoofd; niet de kar, de kei, de
+  achtergrond, een schaduwplaat, de kap of een trede met `voet`). Een nieuwe prop krijgt het met `naad: true` in `PROPS`
+  (`voetDecorProp`), voor een gebouw, een grote rots of een tent met een brede voet.
+- **Los over de grond** (`VOETDECOR.strooi`, alleen in een level met `savGrond` en hutten of The Raid): per vak van 1,6 Amir
+  een trekking uit een knikkerzak van twaalf knikkers per blok (vaste seed uit de levelnaam), meest leeg, verder een pol, een
+  strookje gras of een steentje, op een willekeurige x in het vak en een diepte tussen de naad en net achter de voeten
+  (`diep`, deel van de grondband; achteraan iets kleiner). Niet op een terras of boven een ravijn. Zo horen de pollen bij de
+  naad bij wat er overal groeit, in plaats van een patroon te zijn.
+De hoogte `h` is die van de hele plaat: het gras staat onderin een plaat met ruimte voor de wind. Bewust weinig: een eerdere
+versie zette een rand gras (met de lage strook `gras_c`) en kiezels langs de hele voet, en dat werd een nieuwe rechte lijn,
+gras voor de deuren en ruis. Niets voor de voeten: wat over de tenen valt, ziet er bij een animatie al snel vreemd uit.
+Sandbox onder Savannedorp: **Foot decor** (aan of uit).
+
 ## achtergrondlagen, uitzicht per level
 
 `SCENE0` en `SCENES`

@@ -154,7 +154,7 @@ elke worp wegrolt.
 `pvpGkIn`, `pvpGkStap`, `pvpGkGolven`
 
 `gkInslag` stuurt het bericht `gk` nu in elke Multiplayer-modus, met `ax` (waar ik sta) en `s` (de schade van de golf:
-`GK.schade.licht`, een half leven, of met Ground slam: heavier een heel). Bij de ander rolt de golf van `ax` over de vloer naar
+`GK.schade.licht`, een half leven, of met Ground slam: heavier een heel; wide quake en shockwave zijn er in het Duel niet). Bij de ander rolt de golf van `ax` over de vloer naar
 voren tot het bereik (`b` keer zijn eigen schaal) met `GK.golfV`, en raakt hem een keer als hij langs komt terwijl hij op die
 vloer staat (vloer tot 40 verschil, niet hoger dan `GK.hoog` erboven). Dat gaat via `hurtPlayer`, dus de rol, het blok van
 de stokken en Gris-gris werken zoals altijd, en de aanvaller krijgt `au`.
