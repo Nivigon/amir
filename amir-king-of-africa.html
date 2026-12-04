@@ -47675,13 +47675,14 @@ function stadPleinWandTeken(groundY, scale, cx, zicht){
 // middenstuk wordt afgeknipt op het midden van de pijler van het torentje en van het eind, en die twee liggen eroverheen:
 // zo zie je door hun bogen niets van een middenstuk. x is waar de bek van de leeuw staat, f spiegelt (de leeuw links), h de
 // hoogte waarop de voet staat (zonder: het terrein onder de bek), en de voet staat lift Amir hoger (verder weg) en in de nevel,
-// zoals de pleinwand. Het water valt uit de bek tot de voet, in de verte: de terrassen en de brug liggen ervoor. Maten in px van de platen: pijler het midden van de pijler waar het middenstuk aansluit,
+// zoals de pleinwand. Het water valt uit de bek in een kom water aan de voet (kom, in Amir), in de verte: de terrassen en de
+// brug liggen ervoor (eerst viel het in de vijver, maar die ligt voor de brug, en daar kan water van achter niet komen). Maten in px van de platen: pijler het midden van de pijler waar het middenstuk aansluit,
 // bek waar het water uit de bek komt.
 var AQUADUCT = { dir: 'waterhof/', amir: 250, lift: 0.13, nevel: 0.24, h: 930,
   eind:   { k: 'aqEind',   src: 'aq_eind.png',   w: 502, pijler: 84, bek: [408, 735] },
   midden: { k: 'aqMidden', src: 'aq_midden.png', w: 304, pijler: 153 },
   toren:  { k: 'aqToren',  src: 'aq_toren.png',  w: 494, pijler: 386 },
-  straal: 0.022 };
+  straal: 0.022, kom: { rx: 0.5, ry: 0.06, alfa: 0.85 } };
 function aquaductLaadLevel(lv){
   if (!lv || !lv.stad || !lv.stad.aquaduct) return;
   if (!stadImgs) stadLaad();
@@ -47719,13 +47720,23 @@ function aquaductTeken(groundY, scale, cx, zicht){
     };
     for (let i = 0; i <= m.n; i++) stuk(A.midden, A.toren.pijler + i * A.midden.w - A.midden.pijler, A.toren.pijler, m.pn);
     stuk(A.toren, 0); stuk(A.eind, m.pn - A.eind.pijler);
-    // het water uit de bek valt in de verte, tot de voet van het aquaduct: de terrassen en de brug liggen ervoor
-    const bx = cx + (q.x - world), by = top + A.eind.bek[1] * f, bw = A.straal * CHAR_H * scale * 0.8;   // in de verte iets dunner
-    ctx.save(); ctx.globalAlpha = 0.7;
-    waterValGordijn(bx - bw, bx + bw, by, gy, WATER.soort.fontein.v * 0.8, 17, false, 0);
-    ctx.restore();
-    waterKomSchuim(bx, gy, bw * 3, hh * 0.01, 23);
+    // het water uit de bek valt in een kom aan de voet, in de verte: de terrassen en de brug liggen ervoor
+    aquaductStraal(q, groundY, scale, cx, gy);
   }
+}
+// de straal uit de bek tot de voet (y1 op het scherm), in de verte iets dunner, in een kom water aan de voet van de pijler
+function aquaductStraal(q, groundY, scale, cx, y1){
+  const A = AQUADUCT, m = aquaductMaat(q, scale), f = m.f, K = A.kom, Am = CHAR_H * scale;
+  const top = aquaductVoet(q, groundY, scale) - A.h * f, bx = cx + (q.x - world), by = top + A.eind.bek[1] * f;
+  const bw = A.straal * Am * 0.8, rx = K.rx * Am, ry = K.ry * Am, ky = y1 - ry * 0.4;
+  if (y1 <= by) return;
+  const pad = waterKomPad(bx, ky, rx, ry, 0.05, 7.3);
+  ctx.save(); ctx.globalAlpha = K.alfa;
+  waterVul(pad, ky - ry, ky + ry, bx - rx, bx + rx, { seed: 71 });
+  waterRand(pad, 1.2);
+  waterValGordijn(bx - bw, bx + bw, by, ky, WATER.soort.fontein.v * 0.8, 17, false, 0);
+  ctx.restore();
+  waterKomSchuim(bx, ky, bw * 3.2, ry * 0.45, 23);
 }
 function stadPleinPoortTeken(groundY, scale, cx, zicht){
   const S = level.stad; if (!(S.pleinpoorten || []).length || !stadKlaar('poortRecht')) return;

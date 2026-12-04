@@ -107,8 +107,9 @@ pijler, `n` het aantal middenstukken, `h` de hoogte van de voet (zonder: het ter
 links). Drie platen (`aq_toren`, `aq_midden`, `aq_eind`, uit dezelfde Grok-plaat): het middenstuk
 loopt van het midden van de ene boog tot het midden van de volgende en herhaalt dus naadloos; het wordt afgeknipt op het
 midden van de pijler van het torentje en van het eind, en die liggen eroverheen (`aquaductTeken`, maten in `AQUADUCT`). Het
-water uit de bek valt in de verte tot de voet van het aquaduct, in dezelfde beurt: de terrassen en de brug liggen ervoor
-(eerst viel het na de terrassen in de vijver, maar dan stond het voor de brug en leek het dichtbij).
+water uit de bek valt in de verte in een kom water aan de voet van de pijler (`AQUADUCT.kom`), in dezelfde beurt, dus
+de terrassen en de brug liggen ervoor (`aquaductStraal`). Eerst viel het in de vijver, maar die ligt voor de brug: water
+van achter het aquaduct kan daar niet neerkomen zonder voor de leuning langs te gaan, en zonder kom viel het op steen.
 
 De diepte telt mee in `waterDepthAt`, dus de spetters, het watergeluid, het wegzakken en de speer die in het water verloren
 gaat werken voor elke vorm zoals bij de oude poel.
