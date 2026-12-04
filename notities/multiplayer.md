@@ -1530,8 +1530,12 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
   `kivBesluit` geeft daar in de winkel `null`; `kivBesluit(false, true)` is de trek voor de tempel (zelfde `kivVaak`,
   maar een eigen knikkerzak `C.kivZakTempel` van 2 op 10, een op de vijf rondes (03-12-2026, was 2 op 6); of elke ronde, of
   alleen de eerste).
-- **Wanneer**: de host trekt aan het begin van elke ronde (`kivTempelRonde`, in `mpcHostStap` na `raidRonde`), alleen als
-  hij er nog niet staat, en stuurt `{t:'kivtempel', kv}`. Altijd de rust van versie 3 (kap op, muntje), nooit Duka erna.
+- **Wanneer** (04-12-2026, was aan het begin van een ronde: solo was er tijdens een ronde nooit tijd voor hem): de host trekt
+  aan het begin van de pauze tussen twee rondes (`kivTempelRonde`, in `mpcVolgendeRonde`, ook na de winkel), alleen als hij er
+  nog niet staat, en stuurt `{t:'kivtempel', kv}`. Komt hij, dan duurt die pauze `KIV.tempel.pauzeExtra` (20) s langer
+  (`C.kivPauze`, de banner telt het mee) en blijft hij precies tot de ronde begint (`kv.tijd`, in plaats van de 50 s). Is
+  hij eerder weg (alles op, iedereen Done), dan vervalt de extra tijd en begint de ronde na `KIV.tempel.pauzeNa` (3) s.
+  Altijd de rust van versie 3 (kap op, muntje), nooit Duka erna.
 - **Plek**: op het bovenvlak van het plateau, voor de linkerkant van het heiligdom (`KIV.tempel.px` 580 in px van het
   plateau, `kiv.h` de hoogte van het bovenvlak), getekend na de tempel, de hutten, het dorpsdecor en de wal (naast `kivTeken`, vlak voor de personages), want hij wandelt door
   het dorp; eerst stond hij in `drawClimb` en liep hij achter de hutten langs (03-12-2026). Hij komt in 0,9 s uit het donker
@@ -1545,7 +1549,7 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
   (ook al lopend) is `kivPraat` en opent de mantel. Iedereen weg en de jas dicht, dan na `KIV.tempel.stil` s verder.
   Ieder rekent het zelf; de host stuurt elke `KIV.tempel.sync` s `{t:'kivpos', x, d}` en een gast schuift bij
   (`kivTempelPos`). Bij de klok om vertrekt hij van waar hij is (`x0` = zijn x).
-- **De 50 seconden** (was een minuut): de klok loopt vanaf zijn verschijnen (`KIV.tempel.tijd` 50; `kivKlokStart` zet hem bij de tempel niet
+- **De 50 seconden** (was een minuut; in de pauze nu de pauze zelf, zie Wanneer): de klok loopt vanaf zijn verschijnen (`KIV.tempel.tijd` 50; `kivKlokStart` zet hem bij de tempel niet
   opnieuw), niet vanaf het eerste praten. Done van het hele team of alles op stuurt hem eerder weg. Weg: jas dicht, draai,
   en in `KIV.tempel.weg` (200) wereld loopt hij het donker in; dan `kivStart(null)`.
 - **Geen klok in beeld** (Tom, 03-12-2026): bij de tempel loopt de klok wel, maar `kivKlokToon` toont hem niet (`kiv.tempel`).

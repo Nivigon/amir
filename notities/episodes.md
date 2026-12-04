@@ -189,7 +189,13 @@ zet een kist neer), `kistOpen` (en het venster voor wie opende), `kistPak` (een 
 geeft het), `kistPakNee`, `kistDicht`, `kistVast`.
 
 Spelregels (01-12-2026, op verzoek): de kist gaat pas open als er geen vijand meer leeft (`buitVijandenLeven`, in Co-op
-`mpcLevend`, de host controleert het ook in `mpcKistNeem` en meldt `kistVast`). Begint de volgende ronde, dan gaat een open
+`mpcLevend`, de host controleert het ook in `mpcKistNeem` en meldt `kistVast`). Open wrikken (04-12-2026, op verzoek: in
+Survival moest je anders tot het eind van de ronde wachten): leven er nog vijanden, dan wrikt E vasthouden hem open in
+`KIST.baas.wrik` (2) s, zoals de speer uit het skelet (`kistWrik`, `kistWrikStart`, `kistWrikStap`, `kistWrikBalk`): hij schudt,
+een balkje loopt vol, het hout tikt. Loslaten (`kistWrikLos` via `skeletTrekLos`), weglopen of een treffer (`hurtPlayer`)
+breekt het af. Vol gaat hij open zoals anders, in Co-op met de vlag `f` in `kistVraag`, zodat de host hem ook met vijanden
+in leven geeft (`mpcKistNeem(i, p, wrik)`). Een kist die al open was (het venster opnieuw) gaat ook met vijanden met een E.
+Proef: `node tools/baaskist_wrik_test.js`. Begint de volgende ronde, dan gaat een open
 kist die nog niet leeg is dicht (`buitKistenDicht`, `kistDicht`); de buit is al gegeven (`k.gegeven`), dus een volgende keer
 open is alleen nog het venster met wat er over is. Leeg (`buitLeeg`: alle vakken gepakt) blijft hij `BUIT.leegWeg` open staan en vervaagt hij
 (`k.weg`; de index in `kisten` blijft, voor de berichten). Het team gaat pas naar de winkel als elke baaskist leeg is

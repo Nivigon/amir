@@ -34,7 +34,7 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(x => { world = x + 900; ph = terrainH(world); facing = -1; }, x);
   await wacht(400); await foto('1_verschijnt');
   await wacht(2600); await foto('2_staat');
-  meld(await p.evaluate(() => kiv.aan && kiv.tempel && kiv.klok > 45 && kiv.klok < 50 && document.getElementById('kivklok').classList.contains('on')), 'hij is er, de klok (50 s) loopt vanaf zijn verschijnen');
+  meld(await p.evaluate(() => kiv.aan && kiv.tempel && kiv.klok > 45 && kiv.klok < 50), 'hij is er, de klok (50 s) loopt vanaf zijn verschijnen (niet in beeld)');
   // hij wandelt door het dorp: eerst naar de muur toe, over de treden van de tempel naar beneden
   await wacht(5000); await foto('2b_wandelt');
   const w = await p.evaluate(x0 => ({ fase: kiv.fase, dx: kiv.x - x0, h: kiv.h, th: terrainH(kiv.x), anim: kiv.anim }), x);
@@ -63,7 +63,16 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => { kiv.klok = 0.2; });
   await wacht(1500); await foto('5_weg');
   await wacht(3500);
-  meld(await p.evaluate(() => !kiv.aan && !document.getElementById('kivklok').classList.contains('on')), 'na de minuut loopt hij weg en is hij er niet meer');
+  meld(await p.evaluate(() => !kiv.aan), 'na de minuut loopt hij weg en is hij er niet meer');
+  // de pauze tussen twee rondes (Tom, 04-12-2026): komt hij, dan duurt de pauze pauzeExtra s langer en blijft hij tot de ronde
+  const pz = await p.evaluate(() => { const C = pvp.coop, R = pvp.regels.coop; C.kivZakTempel = [true]; mpcVolgendeRonde();
+    return { klok: C.klok, kiv: kiv.aan && kiv.tempel, kk: kiv.klok, verwacht: R.pauze + KIV.tempel.pauzeExtra }; });
+  meld(pz.kiv && Math.abs(pz.klok - pz.verwacht) < 0.01 && Math.abs(pz.kk - pz.verwacht) < 0.01, 'in de pauze: hij komt en de pauze duurt langer (' + JSON.stringify(pz) + ')');
+  await p.evaluate(() => { kiv.klok = 0.2; }); await wacht(5000);
+  const pz2 = await p.evaluate(() => ({ kiv: kiv.aan, klok: pvp.coop.klok, fase: pvp.coop.fase }));
+  meld(!pz2.kiv && (pz2.fase !== 'wacht' || pz2.klok <= 3), 'is hij eerder weg, dan vervalt de extra tijd (' + JSON.stringify(pz2) + ')');
+  const pz3 = await p.evaluate(() => { const C = pvp.coop, R = pvp.regels.coop; C.ronde = 1; C.rij = []; C.kivZakTempel = [false]; mpcVolgendeRonde(); return { klok: C.klok, kiv: kiv.aan, p: R.pauze }; });
+  meld(!pz3.kiv && pz3.klok === pz3.p, 'zonder hem de gewone pauze (' + JSON.stringify(pz3) + ')');
   console.log(fouten ? fouten + ' FOUT' : 'alles OK');
   await b.close(); srv.close(); process.exit(fouten ? 1 : 0);
 });
