@@ -55,6 +55,22 @@ Samen 8,9 s; de opdrachtgever vond de steek eventueel nog wat traag, versnellen 
 `sounds/jasusi_lach.mp3` (2,75 s): verraderlijke lach (ElevenLabs). Hoort bij `onthul`, start op
 frame 13 (de knip naar de kille grijns, ongeveer 0,5 s in de set).
 
+Stem (ElevenLabs, stem "SPY DATES": Egyptische dadelverkoper, Eleven v4; teksten in `claude/spy_stem.md` in het project),
+getrimd en genormaliseerd zoals de stem van de gids:
+
+| bestand | tekst | wanneer |
+|---|---|---|
+| `jasusi_dadels.mp3` (3,9 s) | "Dates! Sweet dates! Very sheap, my friend!" | goedzak, bij `aanbied` |
+| `jasusi_groet_ahlan.mp3` (1,7 s) | "Ahlan, ahlan!" | goedzak, bij `groet` |
+| `jasusi_groet_salaam.mp3` (1,5 s) | "Salaam, my friend." | goedzak, bij `groet` |
+| `jasusi_groet_effendi.mp3` (3,1 s) | "Ah, effendi! Welcome, welcome." | goedzak, bij `groet` |
+| `jasusi_lach_kort.mp3` (2,6 s) | sluwe lach | onthulling, als variant naast `jasusi_lach.mp3` |
+| `jasusi_vloek.mp3` (1,1 s) | "Ya homar!" (Egyptisch: jij ezel) | bij een aanval of na de onthulling |
+| `jasusi_sterf.mp3` (2,8 s) | "Aagh... my dates..." | bij `dood` |
+| `jasusi_verraad.mp3` (1,6 s) | "Ze gate opens from inside!" (snel) | The Raid, op weg naar of bij de poort |
+
+De drie groeten en de lachen gaan uit een dubbele knikkerzak (regel 16). Nog niet gekoppeld in het spel en nog niet in het offline-manifest.
+
 ## Nog niet binnen
 
 - Goedzak loopcyclus (Grok `5ab47e09-4018-4ae9-a5d4-4f62be56afc7`) en het schichtige omkijken
