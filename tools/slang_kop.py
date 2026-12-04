@@ -7,10 +7,11 @@ Bron: enemies/slang_kop/bron/kop_{zij,schuin,voor,rug}.png, de vier koppen uit h
 422e6582-1aea-4db3-9e6c-47163666f01f), gekeyd van magenta, in de kleuren van de zandslang, met een fel groene
 nekstomp (#00FF00, zo kwam het langs de moderatie van Grok).
 
-Uit elke bron komen drie kleuren, net als de slangen zelf (tools/slang_kleur.py):
+Uit elke bron komen vier kleuren, net als de slangen zelf (tools/slang_kleur.py):
 - enemies/slang_kop/groen/  de zandslang (de bron zoals hij is)
 - enemies/slang_kop/zwart/  de zwarte slang: bijna zwart lijf, leisteengrijze zadels
 - enemies/slang_kop/knock/  de knockslang: jade lijf, violette zadels
+- enemies/slang_kop/fosfor/ de fosforslang: mosgroen lijf, geelgroene zadels, het oog dof (hij is dood)
 En overal wordt de groene stomp donkerrood vlees met een lichtere kern.
 
 Per pixel: het lijf (licht zand) en de zadels (roestbruin) krijgen de kleur van de soort met hun eigen helderheid
@@ -32,6 +33,7 @@ SOORTEN = {
     'groen': None,
     'zwart': ((34, 31, 28), (112, 104, 98)),
     'knock': ((112, 206, 176), (84, 52, 116)),
+    'fosfor': ((58, 96, 38), (210, 250, 66)),   # zoals fosforMaak in het spel: lijf mosgroen, zadels als een glimworm
 }
 # de gemiddelde helderheid van lijf en zadel in de bron (zand), om de schaduw relatief mee te nemen
 BRON_V = (0.88, 0.55)
@@ -74,6 +76,16 @@ def kleur(a, doel, geen):
     a[huid, :3] = np.clip(nieuw[huid], 0, 255)
 
 
+def oog_dof(a):
+    """het amberen oog van de fosforslang: dof groen, zoals fosforMaak het doet als zijn ogen uit zijn"""
+    h, s, v = hsv(a)
+    oog = (a[..., 3] > 0) & (s > 0.55) & (h >= 30) & (h < 70) & (v > 0.5)
+    a[oog, 0] = 40 * v[oog]
+    a[oog, 1] = 62 * v[oog]
+    a[oog, 2] = 22 * v[oog]
+    return oog
+
+
 def main():
     for soort, doel in SOORTEN.items():
         uit = os.path.join(ROOT, 'enemies', 'slang_kop', soort)
@@ -81,6 +93,8 @@ def main():
         for k in KOPPEN:
             a = np.array(Image.open(os.path.join(BRON, f'kop_{k}.png')).convert('RGBA')).astype(float)
             gr = stomp(a)
+            if soort == 'fosfor':
+                gr = gr | oog_dof(a)
             if doel:
                 kleur(a, doel, gr)
             im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))

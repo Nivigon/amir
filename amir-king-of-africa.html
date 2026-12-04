@@ -67116,6 +67116,7 @@ function fosforGroep(x, side, base, klim){
     s.base = base === undefined ? terrainH(s.x) : base; s.state = 'rond';
     g.leden.push(s); fosforSlangen.push(s);
   }
+  kopBeelden('fosfor');                           // de losse kop voor de onthoofding (KOP), lui
   fosforGroepen.push(g);
   return g;
 }
@@ -67244,7 +67245,8 @@ function updateFosfor(s, dt, plats, cliff){
 
   if (s.state === 'dood'){
     s.t += dt;
-    if (s.t > 0.5) s.alpha = Math.max(0, 1 - (s.t - 0.5) / 1.2);
+    const blijf = s.kop ? 1.8 : 0.5;               // zonder kop blijft hij langer liggen, voor de spuit (KOP)
+    if (s.t > blijf) s.alpha = Math.max(0, 1 - (s.t - blijf) / 1.2);
     if (s.alpha <= 0) s.state = 'weg';
     return;
   }
@@ -67323,6 +67325,7 @@ function fosforRaak(s, van){
   shake = Math.max(shake, 0.2);
   if (s.hp <= 0){
     s.vleesDood = s.state !== 'steen';             // op het lijf: hij valt om in zijn eigen kleur
+    if (s.vleesDood && kopMag(s)) kopZet(s);          // slag 2 van de stokken: de kop eraf (KOP), niet van steen
     s.steenImg = fosforFrame(s);                      // en blijft liggen in de pose waarin hij stond
     if (!s.vleesDood) fosforBrokken(s, 18, 1.1);
     puffWorld(s.x, 10, 0, 1.1, s.base);
@@ -67371,6 +67374,7 @@ function drawFosforSlangen(o){
     const img = fosforFrame(s);
     if (!imgReady(img)) continue;
     const steen = s.state === 'steen' || (s.state === 'dood' && !s.vleesDood);
+    if (s.kop === true && !s._kopGestart && s.state === 'dood') kopStart(s, sx - schud, sy, sS, cx, groundY, scale);   // de kop eraf (KOP)
 
     zonEllips(sx + sw / 2 - schud, groundY - sBase, sw * 0.32, sh * 0.06, Math.max(0, s.alpha), sh * 0.25, s.x, s.base || 0);   // ZON_ELLIPS
 
@@ -67385,6 +67389,11 @@ function drawFosforSlangen(o){
         ctx.drawImage(fosforKopie(img, 'fosfor'), 0, 0, sw, sh);
         fosforOgen(img, sw, sh, s.schud);
       }
+    } else if (s.kop === true && s.state === 'dood'){   // zonder kop: een gat waar hij zat, de nekstomp en de spuit (KOP)
+      ctx.drawImage(kopFosforLijk(s, fosforKopie(img, 'fosfor')), 0, 0, sw, sh);
+      const H0 = s.kopOog || kopHoofd(s), St = s.kopOog ? KOP.fosfor.stomp : [-KOP.gat * 0.75, 0];
+      ctx.translate((H0[0] + St[0]) * sS, (H0[1] + St[1]) * sS);
+      kopStompVorm(KOP.stomp * sS, sS, s.t, false);
     } else {
       const l = fosforKopie(img, 'fosfor');
       ctx.drawImage(s.flash > 0 ? whiteCopy(l, s.flash * 4) : l, 0, 0, sw, sh);
@@ -67729,7 +67738,6 @@ function slangDoodTeken(s, img, sx, sy, sS, sw, gy){
 // het op de slang (s.kop, gaat vanzelf mee in de stand): elke speler ziet het kopje en het bloed van de stomp, zonder lens.
 const KOP = {
   aan: true,
-  kans: [2, 6],                  // knikkerzak: zoveel raak op zoveel knikkers, per slang die slag 2 doodt als het druk is (gemiddeld 1 op 3, Tom 04-12)
   door: [2, 6],                  // de grote versie: zoveel op zoveel door de camera, de rest rakelings langs
   rust: 600, laag: 140,          // rustig: geen levende vijand binnen zoveel wereld-px, met minder dan laag px hoogteverschil
   gat: 30,                       // straal van het gat in het doodframe, in canvas-px van de slang
@@ -67737,6 +67745,7 @@ const KOP = {
   stomp: 13,                     // halve dikte van de nekstomp, in canvas-px van de slang
   spuit: 125,                    // hoogte van de spuit uit de nekstomp, in canvas-px van de slang
   hoofd: { bijt: [240, 34], anders: [200, 98] },   // waar de kop zit op het moment van de treffer, in canvas-px van de slang
+  fosfor: { kop: [12, 6], gat: 29, stomp: [-17, 6] },   // de fosforslang ligt in zijn laatste houding: alles vanaf zijn oog (fosforKopie 'ogen'), in canvas-px
   groot: { stop: 0.09, traag: { duur: 0.6, ramp: 0.3, f: 0.35 } },
   klein: { stop: 0.06, traag: { duur: 0.3, ramp: 0.15, f: 0.4 },
            vlucht: 0.7, boog: 230, ver: 190, voor: 0.18, groei: 0.35, stuit: 0.3, stuitH: 28, rol: 35, lig: 3.8, vervaag: 0.8 },
@@ -67748,21 +67757,19 @@ const KOP = {
   zoef: { van: 450, tot: 2800, vol: 0.55 },
   geluid: { bats: 1, batsKlein: 0.6, zoef: 0.9 }   // de bats (sounds/houtraak.mp3, de klap van hout) en de zoef (sounds/kop_zoef.mp3, ElevenLabs, de kop die naar de camera tolt)
 };
-const KOP_SB = [0, 1, 'door', 'langs', 'klein'];   // de sandboxknop: knikkerzak, altijd (de rust beslist), of altijd die versie
-let kopZakken = {}, kopLijst = [], kopTraagT = 0, kopTraag = null, kopSb = 0, kopAltijd = 0;
+const KOP_SB = [0, 1, 'door', 'langs', 'klein'];   // de sandboxknop: gewoon, altijd (de rust beslist), of altijd die versie
+let kopLijst = [], kopTraagT = 0, kopTraag = null, kopSb = 0, kopAltijd = 0, kopFosforImgs = null;
 const kopLensSpat = { lijst: null, t: 0, x: 0, y: 0 };
-function kopKnikker(naam, raak, n){
-  let z = kopZakken[naam];
-  if (!z || !z.length){
-    z = kopZakken[naam] = [];
-    for (let i = 0; i < n; i++) z.push(i < raak);
-    for (let i = n - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
-  }
-  return z.pop();
+// de soort van de kop: de zand-, zwarte en knockslang naar hun kind, de fosforslang (geen kind) naar 'fosfor'
+function kopKind(s){ return SNAKE_DIRS[s.kind] ? s.kind : fosforSlangen.indexOf(s) >= 0 ? 'fosfor' : null; }
+// de vier koppen van een soort; die van de fosforslang laden mee met zijn groep (fosforGroep)
+function kopBeelden(kind){
+  if (kind === 'fosfor') return kopFosforImgs || (kopFosforImgs = ['zij', 'schuin', 'voor', 'rug'].map(n => load('enemies/slang_kop/fosfor/kop_' + n + '.png')));
+  const set = snk[kind]; return set && set.kop;
 }
-// een verse zak per level; Test 98 (slangKop) of de sandboxknop zet hem op altijd
+// Test 98 (slangKop) of de sandboxknop zet hem op altijd
 function kopReset(){
-  kopZakken = {}; kopLijst = []; kopLensSpat.lijst = null; kopTraagT = 0; kopTraag = null;
+  kopLijst = []; kopLensSpat.lijst = null; kopTraagT = 0; kopTraag = null;
   kopAltijd = (level && level.slangKop) || (sandbox ? KOP_SB[kopSb] : 0);
   if (sandbox || !level || !(level.spawns || []).length || level.spawns.some(sp => SNAKE_DIRS[sp.k])) kopLaadGeluid();   // de bats en de zoef alleen waar slangen kunnen komen
 }
@@ -67776,36 +67783,54 @@ function kopRustig(nietDeze){
   if (venom.length || krbPijlen.length || banDolken.length) return false;
   return true;
 }
-// mag deze kill de kop eraf slaan? (slag 2, een gewone slang, de koppen geladen, en de zak zegt ja)
+// mag deze kill de kop eraf slaan? Slag 2 van de stokken op een slang doodt hem altijd zonder kop (Tom 04-12: zo zeldzaam
+// is een kill met slag 2, dus geen knikkerzak meer). Rustig (kopRustig) is de grote versie door de camera, anders de kleine.
 // Co-op met teamgenoten: alleen de kleine versie, zonder hitstop en slowmotion
 function kopTeam(){ return !!(pvp && pvp.coop && pvp.spelers && pvp.spelers.length > 1); }
 function kopMag(s){
-  if (!KOP.aan || atkStok !== 'slag2' || !SNAKE_DIRS[s.kind] || (pvp && !pvp.coop)) return false;   // het Duel niet, Co-op wel
-  const set = snk[s.kind]; if (!set || !set.kop || !set.kop.every(imgReady)) return false;
-  if (kopAltijd) return true;
-  return kopRustig(s) || kopKnikker('kop', KOP.kans[0], KOP.kans[1]);   // rustig: altijd; druk: 2 op 6 de kleine
+  if (!KOP.aan || atkStok !== 'slag2' || (pvp && !pvp.coop)) return false;   // het Duel niet, Co-op wel
+  const kind = kopKind(s), set = kind && kopBeelden(kind);
+  return !!(set && set.every(imgReady));
+}
+// de kop gaat eraf: op de slang, zodat het in Co-op vanzelf meegaat in de stand. kopVan is wie sloeg (de host rekent een
+// treffer van een gast met diens stand, mpcWissel), kopGroot of het rustig was om hem heen, kopPose de houding bij de klap.
+function kopZet(s){
+  s.kop = true; if (SNAKE_DIRS[s.kind]) s.ddSoort = 'kop';
+  s.kopVan = typeof mpcWissel !== 'undefined' && mpcWissel ? mpcWissel.p : pvp ? pvp.mij : 0;
+  s.kopGroot = kopRustig(s) ? 1 : 0;
+  s.kopPose = s.state === 'bite' || s.state === 'beet' ? 'bijt' : 'anders';
+  if (kopKind(s) === 'fosfor'){                     // zijn kop zit waar zijn oog zit, per houding anders
+    const o = fosforKopie(fosforFrame(s), 'ogen');
+    if (o && o.oogX) s.kopOog = [Math.round(o.oogX), Math.round(o.oogY)];
+  }
+}
+// waar de kop zat, in canvas-px van de slang
+function kopHoofd(s){
+  if (s.kopOog){ const F = KOP.fosfor.kop; return [s.kopOog[0] + F[0], s.kopOog[1] + F[1]]; }
+  return KOP.hoofd[s.kopPose || 'anders'];
 }
 // de kop eraf: (sx, sy) de linkerbovenhoek van de slang op het scherm (wereldlaag), sS zijn schaal
-// vanNet: de kop van een slang die de host al zonder kop doodde (een teamgenoot sloeg hem, of wij zijn de gast): alleen het
-// kopje en het bloed, geen hitstop, slowmotion of lens
-function kopStart(s, sx, sy, sS, cx, groundY, scale, vanNet){
-  const H0 = s.state === 'bite' ? KOP.hoofd.bijt : KOP.hoofd.anders;
+// het kopje vliegt, bij elke speler die de slang zo ziet sterven (na kopZet; het tekenblok roept dit aan). Wie sloeg (mijn)
+// ziet de grote versie als het rustig was; een teamgenoot ziet het kleine kopje en het bloed, zonder lens. Hitstop en
+// slowmotion alleen zonder teamgenoten, want die zouden hun spel storen.
+function kopStart(s, sx, sy, sS, cx, groundY, scale){
+  const H0 = kopHoofd(s);
   const hx = sx + (s.side === 1 ? SNK_W - H0[0] : H0[0]) * sS, hy = sy + H0[1] * sS;
-  let soort = kopRustig(s) ? 'door' : 'klein';                       // de grote vliegt altijd door de camera ('langs' alleen nog in de sandbox)
-  if (typeof kopAltijd === 'string') soort = kopAltijd;
-  if (vanNet || kopTeam()) soort = 'klein';
+  const mijn = !pvp || s.kopVan == null || s.kopVan === pvp.mij;
+  let soort = mijn && s.kopGroot ? 'door' : 'klein';                // de grote vliegt altijd door de camera ('langs' alleen nog in de sandbox)
+  if (mijn && typeof kopAltijd === 'string') soort = kopAltijd;
   const G = soort === 'klein' ? KOP.klein : KOP.groot;
-  if (!vanNet && !kopTeam()){ hitstop = Math.max(hitstop, G.stop); kopTraag = G.traag; kopTraagT = G.traag.duur + G.traag.ramp; }
-  s.kop = true; s.ddSoort = 'kop'; s._kopGestart = true;
+  if (mijn && !kopTeam()){ hitstop = Math.max(hitstop, G.stop); kopTraag = G.traag; kopTraagT = G.traag.duur + G.traag.ramp; }
+  s._kopGestart = true;
   bloedLaadSpuit('donker');
-  const k = { soort, kind: s.kind, t: 0, weg: s.x < playerX() ? -1 : 1, sS };
+  const k = { soort, kind: kopKind(s), t: 0, weg: s.x < playerX() ? -1 : 1, sS };
   if (soort === 'klein') Object.assign(k, { wx: world + (hx - cx), h: (groundY - hy) / scale, base: s.base || 0, sc0: scale });
   else {
     const m = ctx.getTransform(), q = m.transformPoint({ x: hx, y: hy });
     Object.assign(k, { x0: q.x / DPR, y0: q.y / DPR, s0: sS * KOP.maat * Math.hypot(m.a, m.b) / DPR });
     kopZoef(soort === 'door' ? KOP.doorC.duur : KOP.langs.duur);
   }
-  kopLaadGeluid(); kopBats(soort === 'klein' ? KOP.geluid.batsKlein : KOP.geluid.bats);
+  kopLaadGeluid(); kopBats(soort === 'klein' ? KOP.geluid.batsKlein * (mijn ? 1 : 0.7) : KOP.geluid.bats);
   kopLijst.push(k);
   slangBloedSpeel(true, 'steek');
 }
@@ -67854,16 +67879,16 @@ function kopLensTeken(){
     ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     for (const k of kopLijst){
       if (k.soort === 'klein' || k.voorbij) continue;
-      const set = snk[k.kind]; if (!set || !set.kop) continue;
+      const set = kopBeelden(k.kind); if (!set) continue;
       const p = kopLensPos(k);
       let view, hoek;
       if (k.soort === 'door'){ view = p.u < 0.35 ? 0 : p.u < 0.62 ? 1 : 2; hoek = Math.PI * 2 * (1 - Math.pow(1 - p.u, 2.2)) - Math.PI * 2; if (view === 2) hoek *= 0.6; }
       else { view = Math.floor(p.u * 7) % 4; hoek = 10.8 * Math.pow(p.u, 1.1); }
-      const im = set.kop[view], s = k.s0 * p.k;
+      const im = set[view], s = k.s0 * p.k;
       if (k.soort === 'door' && (im.naturalHeight * s > H * KOP.doorC.weg || p.u >= 1)){ k.voorbij = true; kopDoorLens(k); continue; }
       if (k.soort === 'langs' && p.u >= 1){ k.voorbij = true; continue; }
       const blur = ((p.d < 0.5 ? (0.5 - p.d) * 6 : 0) + (k.soort === 'door' ? Math.min(14, Math.max(0, (p.k - 2) * 0.35)) : 0)) * H / 720;
-      if (k.vorig && im.naturalHeight * s < H) for (let i = 0; i < k.vorig.length; i++){ const v = k.vorig[i]; kopBeeld(set.kop[v.view], v.x, v.y, v.s, v.hoek, k.weg > 0, [0.3, 0.18, 0.09][i], v.blur); }
+      if (k.vorig && im.naturalHeight * s < H) for (let i = 0; i < k.vorig.length; i++){ const v = k.vorig[i]; kopBeeld(set[v.view], v.x, v.y, v.s, v.hoek, k.weg > 0, [0.3, 0.18, 0.09][i], v.blur); }
       kopBeeld(im, p.x, p.y, s, hoek, k.weg > 0, 1, blur);
       if (hitstop <= 0){ k.vorig = [{ view, x: p.x, y: p.y, s, hoek, blur }].concat(k.vorig || []).slice(0, 3); }
     }
@@ -67879,7 +67904,7 @@ function kopLensTeken(){
 function kopWereldTeken(cx, groundY, scale){
   for (const k of kopLijst){
     if (k.soort !== 'klein') continue;
-    const set = snk[k.kind]; if (!set || !set.kop) continue;
+    const set = kopBeelden(k.kind); if (!set) continue;
     const K = KOP.klein, s0 = scale / k.sc0, hl = -K.voor * CHAR_H, lx = k.wx + k.weg * K.ver;
     let x, hh, groei, hoek, view;
     if (k.t < K.vlucht){
@@ -67893,19 +67918,24 @@ function kopWereldTeken(cx, groundY, scale){
       groei = 1 + K.groei * Math.sin(Math.PI * 0.8); hoek = 6.42 - 0.17 * v; view = 0;
     }
     const alfa = k.t > K.lig ? Math.max(0, 1 - (k.t - K.lig) / K.vervaag) : 1;
-    const im = set.kop[view]; if (!imgReady(im)) continue;
+    const im = set[view]; if (!imgReady(im)) continue;
     kopBeeld(im, cx + (x - world), groundY - (k.base + hh) * scale, k.sS * s0 * KOP.maat * groei, hoek, k.weg > 0, alfa, 0);
   }
 }
 // de nekstomp en de spuit op het lijk (vanuit slangDoodTeken), op het scherm
 function kopStompTeken(s, kp, links, sy, sS, a){
   const sp = s.side === 1, x = links + (sp ? SLANG_DOOD.W - kp[2] : kp[2]) * sS, y = sy + kp[3] * sS;
-  const hoek = sp ? Math.PI - kp[4] : kp[4], r = KOP.stomp * sS;
+  const hoek = sp ? Math.PI - kp[4] : kp[4];
   ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(hoek);
+  kopStompVorm(KOP.stomp * sS, sS, (s.dd && s.dd.kopT) || 0, sp);
+  ctx.restore();
+}
+// de nekstomp (een ellips vlees) en de spuit eruit, op de plek en in de richting van de huidige transform; t de klok van de spuit
+function kopStompVorm(r, sS, t, sp){
   ctx.fillStyle = '#7a0d12'; ctx.strokeStyle = '#1d0b08'; ctx.lineWidth = Math.max(1, 1.6 * sS);
   ctx.beginPath(); ctx.ellipse(0, 0, r * 0.42, r, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#b3242a'; ctx.beginPath(); ctx.ellipse(r * 0.06, 0, r * 0.22, r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-  const set = bloedSpuitCache.donker, t = (s.dd && s.dd.kopT) || 0;
+  const set = bloedSpuitCache.donker;
   if (set){                                        // de spuit uit de stomp, van het lijf af (BLOED.ticks, BLOED.snel)
     let acc = t * 24 * BLOED.snel, i = 0;
     while (i < BLOED.frames - 1 && acc >= BLOED.ticks[i]){ acc -= BLOED.ticks[i]; i++; }
@@ -67915,7 +67945,18 @@ function kopStompTeken(s, kp, links, sy, sS, a){
       ctx.rotate(Math.PI / 2 - 0.35 * (sp ? -1 : 1)); ctx.drawImage(im, -w / 2, -h, w, h);
     }
   }
-  ctx.restore();
+}
+// het lijk van een fosforslang zonder kop: zijn laatste houding met een gat waar de kop zat, een keer gemaakt
+function kopFosforLijk(s, l){
+  if (s._kopLijk && s._kopLijkVan === l) return s._kopLijk;
+  const w = l.naturalWidth || l.width, h = l.naturalHeight || l.height, k = w / SNK_W;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.drawImage(l, 0, 0);
+  const H0 = kopHoofd(s), r = s.kopOog ? KOP.fosfor.gat : KOP.gat;
+  g.globalCompositeOperation = 'destination-out';
+  g.beginPath(); g.arc(H0[0] * k, H0[1] * k, r * k, 0, Math.PI * 2); g.fill();
+  s._kopLijk = c; s._kopLijkVan = l;
+  return c;
 }
 // de geluiden van de kop: lui geladen met de slangenkoppen (in slangLaad)
 let kopSnd = null;
@@ -71225,7 +71266,7 @@ function loop(now){
 
       zonEllips(sx + sw / 2, groundY - sBase, sw * 0.32, sh * 0.06, Math.max(0, s.alpha), sh * 0.25, s.x, s.base || 0);   // ZON_ELLIPS
 
-      if (s.kop === true && !s._kopGestart && s.state === 'dying') kopStart(s, sx, sy, sScale, cx, groundY, scale, true);   // Co-op: de host sloeg de kop eraf (KOP)
+      if (s.kop === true && !s._kopGestart && s.state === 'dying') kopStart(s, sx, sy, sScale, cx, groundY, scale);   // Co-op: de host sloeg de kop eraf (KOP)
       if (s.state === 'dying' && s.dd) slangDoodTeken(s, simg, sx, sy, sScale, sw, groundY - sBase);
       else {
       ctx.save();
@@ -71302,7 +71343,7 @@ function loop(now){
           hits++; hitsEl.textContent = hits;
           const kopEraf = atkStok && kopMag(s);     // slag 2: de kop eraf (KOP), voor de staat 'dying' wordt
           s.ddSoort = atkStok ? 'stok' : 'steek';
-          if (kopEraf) kopStart(s, sx, sy, sScale, cx, groundY, scale);
+          if (kopEraf){ kopZet(s); kopStart(s, sx, sy, sScale, cx, groundY, scale); }
           s.state = 'dying'; s.flash = 0.25;
           s.vx = (facing === 1 ? 420 : -420);
           vijandDood(false, s);
@@ -88318,7 +88359,7 @@ gaapDood = mpcHitDoor('gaapDood'); hitJasusi = mpcHitDoor('hitJasusi');
 // een slang of schorpioen doodgaan zoals het tekenblok het doet (dat staat daar uitgeschreven, niet in een functie)
 function mpcInlineDood(s){
   if (!MPC_ORIG.enemyTakeHit(s)) return;
-  if (kopMag(s)){ s.kop = true; s.ddSoort = 'kop'; }   // slag 2 van een gast: de kop eraf, het tekenblok start het kopje bij iedereen (KOP)
+  if (kopMag(s)) kopZet(s);   // slag 2 van een gast: de kop eraf, het tekenblok start het kopje bij iedereen (KOP)
   hits++; hitsEl.textContent = hits;
   s.state = 'dying'; s.flash = 0.25;
   s.vx = s.x < playerX() ? -420 : 420;

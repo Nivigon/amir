@@ -37,19 +37,25 @@ steek laat hem wegebben (0,65 s), de lage zwaai zit ertussen. Een plof van het l
 
 ## de slangenkop eraf (KOP, 27-11-2026)
 
-`KOP`, `kopMag`, `kopStart`, `kopRustig`, `kopKnikker`, `kopTraagNu`, `kopStap`, `kopLensPos`, `kopLensTeken`, `kopWereldTeken`,
+`KOP`, `kopMag`, `kopZet`, `kopStart`, `kopKind`, `kopBeelden`, `kopRustig`, `kopTraagNu`, `kopStap`, `kopLensPos`, `kopLensTeken`, `kopWereldTeken`,
 `kopStompTeken`, `kopZoef`, `kopReset`. Ontwerp van Tom; zie ook het projectdocument `claude/slang_onthoofding.md`.
 
-- **Wanneer**: alleen een kill met slag 2 van de stokken (`atkStok === 'slag2'`, de zijwaartse hook) op een zand-, zwarte of
-  knockslang (`SNAKE_DIRS`; de fosforslang heeft een eigen update en doet niet mee), niet in het Duel. Is het rustig, dan gaat de
-  kop er altijd af (de grote versie, Tom 27-11); is het druk, dan uit een knikkerzak `KOP.kans` 2 op 6 (gemiddeld 1 op 3, Tom 04-12) de kleine (regel 16).
-- **Co-op** (sinds 04-12; eerder stond het in alles met `pvp` uit, ook Survival en The Clay City, en zag Tom hem nooit): met
-  teamgenoten (`kopTeam`) altijd de kleine versie, zonder hitstop en slowmotion. De host beslist, ook voor de slag 2 van een
-  gast (`mpcInlineDood`), en zet `s.kop` en `s.ddSoort` op de slang; die gaan vanzelf mee in de stand. Het tekenblok start het
-  kopje bij elke speler die een slang met `s.kop` ziet sterven (`kopStart(..., vanNet)`, `s._kopGestart`): het kopje, de
-  nekstomp en de spuit, geen lens. Solo Co-op (een speler) doet het zoals single player. De stapslag (de eerste slag) doodt een slang die opkomt om te bijten al in een klap; Tom
-  koos (27-11) om het toch alleen bij slag 2 te houden. Slag 2 stapt een eind door, dus een slang net buiten het bereik van
-  de stapslag is de kans.
+- **Wanneer**: elke kill met slag 2 van de stokken (`atkStok === 'slag2'`, de zijwaartse hook) op een zand-, zwarte, knock-
+  of fosforslang, altijd (Tom 04-12: een kill met slag 2 is al zeldzaam, dus geen knikkerzak meer; `kopMag`). Niet in het
+  Duel, wel in Co-op, Survival en The Clay City (tot 04-12 stond het in alles met `pvp` uit, en zag Tom hem nooit). De stapslag
+  (de eerste slag) doodt een slang die opkomt om te bijten al in een klap; Tom koos (27-11) om het toch alleen bij slag 2 te
+  houden, want die slaat de kop richting de camera. Slag 2 stapt een eind door, dus een slang net buiten het bereik van de
+  stapslag is de kans.
+- **Een plek die beslist** (`kopZet`): wie de kill rekent (single player, of de host in Co-op, ook voor de slag 2 van een gast
+  via `mpcInlineDood` en `fosforRaak`) zet op de slang `kop`, `kopVan` (wie sloeg, `mpcWissel.p` bij een gast), `kopGroot`
+  (`kopRustig`) en `kopPose`. Die velden gaan in Co-op vanzelf mee in de stand. Het tekenblok van de slangen en van de
+  fosforslangen start dan het kopje bij elke speler (`kopStart`, `s._kopGestart`). Wie sloeg ziet de grote versie als het
+  rustig was, de rest het kleine kopje met de nekstomp en de spuit, zonder lens. Hitstop en slowmotion alleen zonder
+  teamgenoten (`kopTeam`), want die zouden het spel van de anderen storen.
+- **De fosforslang**: alleen op het lijf, niet als hij van steen is. Zijn koppen komen uit `tools/slang_kop.py` (mosgroen met
+  geelgroene zadels, het oog dof), geladen met zijn groep (`kopBeelden('fosfor')`). Hij ligt in zijn laatste houding, dus
+  gat, kop en stomp liggen vanaf zijn oog (`fosforKopie(img, 'ogen')`, `kopOog`, `KOP.fosfor`); het lijk met het gat maakt
+  `kopFosforLijk` een keer, en zonder kop blijft hij 1,8 s liggen voor hij vervaagt.
 - **Rustig of druk** (`kopRustig`): rustig is geen levende vijand binnen `KOP.rust` (600) wereld-px op Amirs niveau
   (`KOP.laag`), geen Nyundo, en geen gif, bout of dolk in de lucht (`venom`, `krbPijlen`, `banDolken`).
   - Rustig, de grote versie: hitstop 0,09 s en de wereld 0,6 s op 0,35 met een korte ramp terug (`kopTraagNu`, in `loop`
