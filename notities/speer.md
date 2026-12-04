@@ -170,7 +170,28 @@ alleen buiten de hand: in de hand volgt hij de plaatsing uit de animeer tool.
 - **De steek en de lage zwaai** (23-11-2026, op verzoek): met de Pathfinder in je hand markeert een steek 1 op 5 en de lage
   zwaai 1 op 4 per geraakte vijand, uit een knikkerzak (`SPEER_KANS.pathfinder`, `pfMarkeert`, zie "de kansen" hieronder).
   De worp markeert altijd. Een gast trekt zelf en meldt het met `pf` (`prooiGast`).
-- **Sandbox:** Speer en spullen, Gif, **Pathfinder Spear** (`sbPathfinder`).
+- **De jacht houdt aan** (04-12-2026, op verzoek): elke treffer op een prooi (`prooiExtra`) geeft het merkteken
+  `PROOI.verleng` (1) s erbij, tot hooguit `PROOI.max` (6) s. Opnieuw markeren (`prooiZet`) zet hem nooit lager dan hij al
+  stond. De stand neemt `prooi` mee naar de gasten.
+- **Bounty** (04-12-2026, op verzoek, omdat niemand de Pathfinder kocht: de extra schade voelde je niet): wie een prooi
+  doodt (`vijandDood` roept `pfBounty`, zolang het merkteken loopt) krijgt `PROOI.bounty.goud` (1) goud extra, en uit een
+  knikkerzak (`SPEER_KANS.pathfinder.jackpot`, 1 op 6, de zak blijft over de run) de jackpot van `PROOI.bounty.jackpot` (5).
+  Was een ander de jager (`prooi.van`, gezet in `prooiRaak`, gaat mee met het vliegende vaantje), dan krijgt die
+  `PROOI.bounty.merker` (1) goud als assist. De host beslist (`pfDoder` zoekt de doder zoals `tlogKill`) en stuurt een gast
+  zijn deel met `pfb` (`pfBountyKrijg`). In Co-op gaat het in de eigen beurs (`mpcGoudErbij`, zonder melding), in een
+  level met goud bij `goud`, in de sandbox alleen de munt; in een level zonder goud niets.
+  Te zien en te horen: een gouden munt met +1 (+5 Jackpot! met draaiende stralen, +1 Assist) stijgt op uit het lijk
+  (`pfMunten`, `pfHudTeken`, in de HUD na de lichtlaag zodat de nacht hem niet dooft), met een cha-ching in WebAudio en bij
+  de jackpot een loopje munten met glans (`pfBountyGeluid`). Het vaantje boven een prooi krijgt een gouden gloed en een
+  gouden stokje als nog een treffer genoeg is (`hp <= 1 + PROOI.extra`, in `prooiTeken`): er zit een bounty op.
+  Bijgehouden per potje (`pfBonusStand`: in Co-op `pvp.coop.pfb`, anders `pfBonusLos`, terug op 0 in `goudBegin`):
+  in de inventory staat bij de Pathfinder "Bounty this game: N gold from K kills, J jackpots" (`#invpfb`).
+  Tester-logging: `effect.bounty` en `effect.bountyJackpot`.
+- **De pijl aan de rand** (04-12-2026): staat een prooi buiten beeld, dan wijst een rood vaantje met een punt aan de rand
+  van het scherm waar hij is (`pfHudTeken`, `PROOI.bounty.pijl`), voor iedereen, zodat het team de prooi vindt.
+- **Sandbox:** Speer en spullen, Gif, **Pathfinder Spear** (`sbPathfinder`) en **Bounty jackpot** (`sbPfJackpot`: elke
+  prooikill de jackpot, of uit de zak). Proefrit: `tools/pathfinder_bounty_test.js` (de munt, de jackpot, de verlenging,
+  de pijl, het gouden vaantje en de inventory, met afdrukken als je een map meegeeft).
 
 
 ## De Ardhi-wapens: Ardhi's Grip, Ardhi's Reach en Ardhi's Roots (`ARDHI`, `ardhiStap`, `ardhiTreffer`, `ardhiWortelRaak`)

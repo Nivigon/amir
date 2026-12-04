@@ -1045,6 +1045,8 @@
   #wkinfosfeer,#invsfeer{font-size:13px;line-height:1.35;color:rgba(242,232,213,.9)}
   #wkinfobron,#invbron{font-size:12px;font-style:italic;color:#d9b77a;margin-top:-3px}
   #wkinfosfeer:empty,#wkinfobron:empty,#invsfeer:empty,#invbron:empty{display:none}
+  #invpfb{font-size:13px;color:#f2c94c;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+  #invpfb:empty{display:none}
   #wkinfouitleg{font-size:13px;line-height:1.3;color:rgba(242,232,213,.78)}
   #wkinfokoop{align-self:flex-start;background:rgba(60,110,40,.6);border-color:#8fc06a}
   #wkinfokoop.duur{opacity:.55}
@@ -2554,6 +2556,7 @@
         <button id="sbgifweg">Speren schoon</button>
         <button id="sbwinkel">Winkel</button>
         <button id="sbpathfinder">Pathfinder Spear: uit</button>
+        <button id="sbpfjackpot">Bounty jackpot: zak</button>
         <button id="sbpiercer">Shield Piercer: uit</button>
         <button id="sbardhi">Ardhi: uit</button>
         <button id="sbardhibloom">Ardhi's Bloom: uit</button>
@@ -30789,7 +30792,15 @@ const PROOI = { duur: 3, extra: 1, traag: 0.2, knipper: 1, in: 0.22, flits: 0.2,
   // de jacht gaat door (29-11-2026): sterft een prooi, dan vliegt het vaantje naar de dichtstbijzijnde levende vijand binnen
   // bereik (in Amir, zijn niveau: hoog Amir verschil) en die is prooi voor de tijd die nog over was (minstens min s).
   // vlucht: zo lang vliegt het vaantje in een boog (boog: zo hoog, in Amir) van de een naar de ander (prooiOver)
-  over: { bereik: 2.2, hoog: 0.5, min: 1, vlucht: 0.32, boog: 0.6 } };
+  over: { bereik: 2.2, hoog: 0.5, min: 1, vlucht: 0.32, boog: 0.6 },
+  // de jacht houdt aan (04-12-2026): elke treffer op een prooi geeft er verleng s bij, tot hooguit max s
+  verleng: 1, max: 6,
+  // Bounty (04-12-2026): wie een prooi doodt krijgt goud extra, uit een knikkerzak soms de jackpot (SPEER_KANS.pathfinder.jackpot);
+  // was een ander de jager (wie hem markeerde), dan krijgt die merker goud (assist). munt: de munt die opstijgt (duur s, hoog en
+  // r in Amir); pijl: de pijl aan de rand van het scherm naar een prooi buiten beeld (rand in px, r de maat in Amir)
+  bounty: { goud: 1, jackpot: 5, merker: 1,
+    munt: { duur: 1.25, hoog: 0.75, r: 0.075, rJack: 0.11 },
+    pijl: { rand: 34, r: 0.26 } } };
 const prooiVluchten = [];                          // vaantjes onderweg naar de volgende prooi: {x0, h0, doel, rest, t}
 let pfImg = null, pfVaan = [];
 function pfLaad(){
@@ -30934,6 +30945,7 @@ function pfStap(dt){
     const oud = o.prooi ? o.prooi.t : 0;
     prooiZet(o);
     o.prooi.t = Math.max(oud, v.rest);              // de tijd die nog over was, of wat hij al had
+    if (o.prooi.van === undefined) o.prooi.van = v.van;   // de jager blijft dezelfde (Bounty)
     if (typeof mpCoopAan === 'function' && mpCoopAan() && pvp.host && o.mpId != null){
       const a = mpcVind(o); if (a) pvpZend({ t: 'prooi', a, id: o.mpId, rest: o.prooi.t });
     }
@@ -30985,7 +30997,7 @@ function spStap(){
 // Een verre worp: volledig aangespannen, of verder gevlogen dan verAmir keer de lengte van Amir.
 const SPEER_KANS = {
   piercer:    { steek: [1, 8], zwaai: [1, 8], kort: [1, 3], ver: [2, 3] },
-  pathfinder: { steek: [1, 5], zwaai: [1, 4] },
+  pathfinder: { steek: [1, 5], zwaai: [1, 4], jackpot: [1, 6] },   // jackpot: de kans op PROOI.bounty.jackpot goud bij een prooikill
   verAmir: 3
 };
 const speerZakken = {};
@@ -31042,6 +31054,7 @@ function prooiRaak(s){
   if (!pf || !(s.hp > 0)) return;
   if (prooiGast == null) tlogEffect('prooi');     // de tester-logging: mijn Pathfinder markeerde (TLOG)
   prooiZet(s);
+  s.prooi.van = prooiGast != null ? (gifGast ? gifGast.p : null) : pfIk();   // de jager: wie markeerde, voor de assist (Bounty)
   if (typeof mpCoopAan === 'function' && mpCoopAan() && pvp.host && s.mpId != null){
     const a = mpcVind(s); if (a) pvpZend({ t: 'prooi', a, id: s.mpId });
   }
@@ -31072,7 +31085,7 @@ function prooiOver(s){
   }
   if (!best) return;
   pfLaad();
-  prooiVluchten.push({ x0: s.x, h0: (s.base || 0) + CHAR_H * 1.15, doel: best, rest: Math.max(O.min, p.t), t: 0 });
+  prooiVluchten.push({ x0: s.x, h0: (s.base || 0) + CHAR_H * 1.15, doel: best, rest: Math.max(O.min, p.t), t: 0, van: p.van });
   tlogEffect('prooiOver');                          // de tester-logging: de markering sprong door (TLOG)
 }
 // het vaantje onderweg (vanuit de wereldtekening, naast goudVliegProj): in een boog van de dode prooi naar de volgende
@@ -31095,7 +31108,7 @@ function prooiVluchtTeken(cx, groundY, scale){
 }
 function prooiZet(s){
   pfLaad();
-  if (s.prooi){ s.prooi.t = PROOI.duur; return; }
+  if (s.prooi){ s.prooi.t = Math.max(s.prooi.t, PROOI.duur); return; }   // al prooi en verlengd: dat houdt hij
   s.prooi = { t: PROOI.duur, leeft: 0, flits: 0 };
   prooiLijst.push(s);
 }
@@ -31111,6 +31124,7 @@ function prooiExtra(s, min){
   if (!s || !s.prooi || s.prooi.t <= 0 || gifTikNu) return;
   s.hp = Math.max(min === undefined ? -1 : min, s.hp - PROOI.extra);
   s.prooi.flits = PROOI.flits;
+  s.prooi.t = Math.min(PROOI.max, s.prooi.t + PROOI.verleng);   // de jacht houdt aan: elke treffer een seconde erbij (de stand neemt het mee naar de gasten)
 }
 // de markering boven zijn hoofd (vanuit vijandHpBalk): het vaantje op een stokje; de rode rand om zijn lijf doet prooiGloed
 // de rode rand om het silhouet van een prooi (zoals de rode gloed van een razende aanvoerder, RAZ): terwijl de lus van
@@ -31258,9 +31272,157 @@ function prooiTeken(sx, topY, s, scale){
   if (imgReady(img)){
     ctx.globalAlpha = knip;
     const voet = topY - ah * (s.hpBalk ? 0.2 : 0.08), hoog = ah * 0.3 * plop, stok = ah * 0.016;
-    ctx.fillStyle = '#4a2f1a'; ctx.fillRect(sx - stok / 2, voet - hoog - ah * 0.02, stok, hoog + ah * 0.02);   // het stokje
+    const bijna = s.hp > 0 && s.hp <= 1 + PROOI.extra;   // nog een treffer en hij valt: een gouden glans, er zit een bounty op (PROOI.bounty)
+    if (bijna){
+      const gy = voet - hoog + ah * 0.06, gr = ah * (0.21 + 0.03 * Math.sin(nu * 6));
+      const g = ctx.createRadialGradient(sx + ah * 0.06, gy, 0, sx + ah * 0.06, gy, gr);
+      g.addColorStop(0, 'rgba(255,222,110,.75)'); g.addColorStop(1, 'rgba(255,222,110,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx + ah * 0.06, gy, gr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = bijna ? '#d9a531' : '#4a2f1a'; ctx.fillRect(sx - stok / 2, voet - hoog - ah * 0.02, stok, hoog + ah * 0.02);   // het stokje
     const kn = PATHFINDER.vaan[pfVaan.indexOf(img)], fk = (ah * 0.27 * plop) / img.naturalHeight;
     ctx.drawImage(img, sx - kn[0] * fk, voet - hoog - kn[1] * fk, img.naturalWidth * fk, img.naturalHeight * fk);
+  }
+  ctx.restore();
+}
+
+// ---- Bounty: goud extra voor een prooikill, de munt die opstijgt, en de pijl naar een prooi buiten beeld ----
+// Wie een prooi doodt (vijandDood, zolang het merkteken loopt) krijgt PROOI.bounty.goud extra, uit een knikkerzak
+// (SPEER_KANS.pathfinder.jackpot, de zak blijft over de run) soms de jackpot van PROOI.bounty.jackpot. Was een ander de jager
+// (prooi.van), dan krijgt die PROOI.bounty.merker (assist). Solo en bij de host; die stuurt een gast zijn deel met pfb.
+// Te zien: een gouden munt met +1 (of +5 en Jackpot, met stralen) die uit het lijk opstijgt, met een eigen geluid; te tellen:
+// wat je dit potje aan bonusgoud kreeg (pfBonusStand) staat in de inventory bij de Pathfinder.
+const pfMunten = [];                               // munten die opstijgen: {x, h, n, jack, assist, t0}
+let pfProj = null, pfBonusLos = { goud: 0, jack: 0, n: 0 }, sbPfJackpot = false;
+function pfIk(){ return typeof mpCoopAan === 'function' && mpCoopAan() ? pvp.mij : null; }
+// wat je dit potje aan bonusgoud kreeg: in Co-op per potje (pvp.coop), anders sinds het begin van de episode (goudBegin)
+function pfBonusStand(){
+  if (typeof mpCoopAan === 'function' && mpCoopAan() && pvp.coop) return pvp.coop.pfb || (pvp.coop.pfb = { goud: 0, jack: 0, n: 0 });
+  return pfBonusLos;
+}
+// wie de kill maakte: in Co-op de gast die net raakte (zoals tlogKill het uitzoekt), anders ik
+function pfDoder(wie){
+  if (!(typeof mpCoopAan === 'function' && mpCoopAan())) return null;
+  if (stokHoutGast != null) return gifGast ? gifGast.p : pvp.mij;
+  const nu = performance.now();
+  if (wie.tlogGt && nu - wie.tlogGt < 3000 && !(wie.tlogT > wie.tlogGt) && wie.tlogGp != null) return wie.tlogGp;
+  return pvp.mij;
+}
+function pfBounty(wie){
+  if (typeof mpcGast === 'function' && mpcGast()) return;   // de host beslist
+  const B = PROOI.bounty, h = (wie.base || 0) + CHAR_H * 0.9, dood = pfDoder(wie), jager = wie.prooi.van;
+  const jack = (sandbox && sbPfJackpot) || speerKansTrek('pathfinder', 'jackpot');
+  pfBountyGeef(dood, jack ? B.jackpot : B.goud, jack, false, wie.x, h);
+  if (jager != null && dood != null && jager !== dood && pvp.spelers && pvp.spelers.includes(jager))
+    pfBountyGeef(jager, B.merker, false, true, wie.x, h + CHAR_H * 0.25);
+}
+function pfBountyGeef(p, n, jack, assist, x, h){
+  if (p != null && p !== pvp.mij){ pvpZendAan(p, { t: 'pfb', n, j: jack ? 1 : 0, as: assist ? 1 : 0, x: Math.round(x), h: Math.round(h) }); return; }
+  pfBountyKrijg(n, jack, assist, x, h);
+}
+// mijn bonusgoud: in de beurs, in de teller van dit potje, de munt en het geluid
+function pfBountyKrijg(n, jack, assist, x, h){
+  const coop = typeof mpCoopAan === 'function' && mpCoopAan();
+  if (coop) mpcGoudErbij(n);
+  else if (goudTelt()){ goud += n; goudHud('pulse'); }
+  else if (!sandbox) return;                        // geen goud in dit level: dan ook geen bounty
+  const st = pfBonusStand(); st.goud += n; st.n++; if (jack) st.jack++;
+  tlogEffect(jack ? 'bountyJackpot' : 'bounty');    // de tester-logging (TLOG)
+  pfMunten.push({ x, h, n, jack, assist, t0: performance.now() });
+  pfBountyGeluid(jack, assist);
+  if (jack) shake = Math.max(shake, 0.12);
+  if (invUIAan) invUIToon();
+}
+// het geluid: een bounty is een korte cha-ching (twee tinks omhoog), de jackpot een loopje munten met een glans erover
+function pfBountyGeluid(jack, assist){
+  if (!wantSound) return;
+  const ac = acLoopt(); if (!ac) return;
+  const t0 = ac.currentTime + 0.01;
+  const tink = (t, f, v, lang) => {
+    const g = ac.createGain(); g.connect(ac.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + lang);
+    for (const [k, w] of [[1, 1], [1.5, 0.5], [2.76, 0.2]]){
+      const o = ac.createOscillator(), og = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * k; og.gain.value = w;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + lang + 0.02);
+    }
+  };
+  if (!jack){
+    const f = assist ? 1568 : 1760;
+    tink(t0, f, 0.12, 0.18); tink(t0 + 0.075, f * 1.335, 0.13, 0.32);
+    return;
+  }
+  const loop = [1319, 1568, 1760, 2093, 2637];
+  loop.forEach((f, i) => tink(t0 + i * 0.065, f, 0.11, 0.3));
+  tink(t0 + loop.length * 0.065 + 0.03, 3136, 0.14, 0.7);
+  for (let i = 0; i < 6; i++) tink(t0 + 0.35 + i * 0.045 + Math.random() * 0.02, 2600 + Math.random() * 1600, 0.035, 0.25);   // de glans
+}
+// vanuit de wereldtekening: genoeg om een wereld-x en een hoogte naar het scherm te rekenen (zoals goudVliegProj)
+function pfProjZet(cx, groundY, scale){
+  pfProj = (pfMunten.length || prooiLijst.length) ? { T: ctx.getTransform(), cx, groundY, scale, world } : null;
+}
+function pfNaarScherm(x, h){
+  const P = pfProj; if (!P) return null;
+  return P.T.transformPoint(new DOMPoint(P.cx + (x - P.world), P.groundY - h * P.scale));
+}
+// een gouden munt op het scherm (in canvaspixels), sx: de breedte van het draaien (1 plat van voren, 0 op zijn kant)
+function pfMuntTeken(x, y, r, sx){
+  ctx.save(); ctx.translate(x, y); ctx.scale(Math.max(0.15, sx), 1);
+  const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
+  g.addColorStop(0, '#fff4c2'); g.addColorStop(0.45, '#f2c544'); g.addColorStop(1, '#a8740f');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = Math.max(1, r * 0.14); ctx.strokeStyle = '#7a4f08'; ctx.stroke();
+  ctx.lineWidth = Math.max(1, r * 0.08); ctx.strokeStyle = 'rgba(255,236,160,.8)';
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+// in de HUD (na de lichtlaag, zodat de nacht hem niet dooft): de munten die opstijgen en de pijlen naar een prooi buiten beeld
+function pfHudTeken(){
+  if (!pfProj || (!pfMunten.length && !prooiLijst.length)) return;
+  const B = PROOI.bounty, M = B.munt, P = pfProj, ah = CHAR_H * P.scale * Math.abs(P.T.a), nu = performance.now();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = pfMunten.length - 1; i >= 0; i--){
+    const m = pfMunten[i], k = (nu - m.t0) / 1000 / M.duur;
+    if (k >= 1){ pfMunten.splice(i, 1); continue; }
+    const e = 1 - Math.pow(1 - k, 3), p = pfNaarScherm(m.x, m.h + CHAR_H * M.hoog * e);
+    if (!p) continue;
+    const r = ah * (m.jack ? M.rJack : M.r) * (m.assist ? 0.8 : 1) * (1 + 0.35 * Math.sin(Math.min(1, k * 5) * Math.PI));
+    ctx.globalAlpha = k > 0.72 ? (1 - k) / 0.28 : 1;
+    if (m.jack){                                     // de jackpot: stralen die draaien, en een gloed
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(k * 3);
+      ctx.fillStyle = 'rgba(255,222,120,.35)';
+      for (let j = 0; j < 10; j++){ ctx.rotate(Math.PI / 5); ctx.beginPath(); ctx.moveTo(0, -r * 0.4); ctx.lineTo(r * 0.28, -r * 2.6); ctx.lineTo(-r * 0.28, -r * 2.6); ctx.closePath(); ctx.fill(); }
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.2);
+      g.addColorStop(0, 'rgba(255,230,140,.55)'); g.addColorStop(1, 'rgba(255,230,140,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    pfMuntTeken(p.x, p.y, r, Math.abs(Math.cos(k * (m.jack ? 16 : 11))));
+    const fs = Math.max(11, Math.round(ah * (m.jack ? 0.13 : 0.1)));
+    const tekst = '+' + m.n + (m.jack ? ' Jackpot!' : m.assist ? ' Assist' : '');
+    ctx.font = 'bold ' + fs + 'px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = Math.max(2, fs * 0.22); ctx.strokeStyle = 'rgba(40,22,4,.85)'; ctx.lineJoin = 'round';
+    ctx.strokeText(tekst, p.x + r * 1.35, p.y); ctx.fillStyle = m.jack ? '#ffe27a' : '#f6d35c'; ctx.fillText(tekst, p.x + r * 1.35, p.y);
+  }
+  ctx.globalAlpha = 1;
+  // de pijl naar een prooi buiten beeld: het vaantje aan de rand, met een punt naar waar hij staat
+  const W = ctx.canvas.width, H = ctx.canvas.height, rand = B.pijl.rand * (typeof DPR === 'number' ? DPR : 1);
+  const img = pfVaan[2];
+  for (const s of prooiLijst){
+    const pr = s.prooi; if (!pr || !(pr.t > 0) || !(s.hp > 0)) continue;
+    const p = pfNaarScherm(s.x, (s.base || 0) + CHAR_H * 0.6); if (!p) continue;
+    if (p.x >= 0 && p.x <= W) continue;
+    const links = p.x < 0, x = links ? rand : W - rand, y = Math.max(rand * 2, Math.min(H - rand * 2, p.y));
+    const r = ah * B.pijl.r, knip = pr.t < PROOI.knipper ? (Math.sin(nu / 1000 * 22) > 0 ? 1 : 0.3) : 0.9;
+    ctx.globalAlpha = knip;
+    ctx.fillStyle = 'rgba(20,10,6,.55)'; ctx.beginPath(); ctx.arc(x, y, r * 0.75, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#c8281e'; ctx.beginPath();
+    const d = links ? -1 : 1, puls = 1 + 0.12 * Math.sin(nu / 160);
+    ctx.moveTo(x + d * r * 1.15 * puls, y); ctx.lineTo(x + d * r * 0.7, y - r * 0.32); ctx.lineTo(x + d * r * 0.7, y + r * 0.32); ctx.closePath(); ctx.fill();
+    if (imgReady(img)){
+      const fk = (r * 1.05) / img.naturalHeight, kn = PATHFINDER.vaan[2];
+      ctx.drawImage(img, x - kn[0] * fk, y - r * 0.5 - kn[1] * fk + r * 0.2, img.naturalWidth * fk, img.naturalHeight * fk);
+    }
   }
   ctx.restore();
 }
@@ -45342,7 +45504,10 @@ function speerKrachtTekst(soort){
     const K = SPEER_KANS.pathfinder;
     return 'Thrown, it always marks prey for ' + PROOI.duur + ' s; a stab marks ' + kans(K.steek) + ' times, the low sweep '
       + kans(K.zwaai) + ' per enemy. Marked prey is ' + Math.round(PROOI.traag * 100)
-      + '% slower, and every hit on it, also from your team, does a full life extra. When marked prey dies, the pennant flies to the nearest enemy and the hunt goes on.';
+      + '% slower, and every hit on it, also from your team, does a full life extra and keeps the mark ' + PROOI.verleng + ' s longer (up to ' + PROOI.max + ' s). '
+      + 'Kill marked prey for a bounty: ' + PROOI.bounty.goud + ' gold extra, ' + K.jackpot[0] + ' in ' + K.jackpot[1] + ' times a jackpot of ' + PROOI.bounty.jackpot
+      + '. When a teammate kills your prey, you get ' + PROOI.bounty.merker + ' gold too. The pennant turns gold when one more hit will do. '
+      + 'When marked prey dies, the pennant flies to the nearest enemy and the hunt goes on.';
   }
   if (soort === 'ardhi'){
     const K = ARDHI.kans;
@@ -45407,6 +45572,11 @@ function invSpeerInfo(l){
   document.getElementById('invnaam').textContent = speerNaam(sp.blauw);
   document.getElementById('invsfeer').textContent = q ? '\u201C' + q.sfeer + '\u201D' : '';
   document.getElementById('invbron').textContent = q ? q.bron : '';
+  let pfb = document.getElementById('invpfb');      // de Pathfinder: wat hij dit potje aan bonusgoud opleverde (Bounty)
+  if (!pfb){ pfb = document.createElement('b'); pfb.id = 'invpfb'; document.getElementById('invbron').after(pfb); }
+  const st = soort === 'pathfinder' ? pfBonusStand() : null;
+  pfb.textContent = st ? 'Bounty this game: ' + st.goud + ' gold from ' + st.n + (st.n === 1 ? ' kill' : ' kills')
+    + (st.jack ? ', ' + st.jack + (st.jack === 1 ? ' jackpot' : ' jackpots') : '') : '';
   const plek = speerVolgorde.indexOf(soort), prio = speerPrio && plek === 0;
   document.getElementById('invuitleg').textContent = (kracht || INV_SPEER_UITLEG[soort] || INV_SPEER_UITLEG.standaard)
     + (prio ? ' This is your priority spear: when you pick one up it always goes in your hand, the others on your back.'
@@ -46183,7 +46353,7 @@ function goudKill(wie){
   goudVlieg(wie, GOUD.perKill, mkillToon());       // in een multikill-reeks klinkt de tink per kill hoger (zie "multikill")
   goudHud();
 }
-function goudBegin(){ goudVliegWeg(); goud = goudBank = kalebasBank = gifBank = gifHitsBank = 0; goudWinst = null; }
+function goudBegin(){ goudVliegWeg(); goud = goudBank = kalebasBank = gifBank = gifHitsBank = 0; goudWinst = null; pfBonusLos = { goud: 0, jack: 0, n: 0 }; }
 
 // ---- goud dat vliegt: het goudstuk van een kill springt uit de vijand en vliegt naar de teller ----
 // Het goud telt meteen (goud), maar de teller laat het pas zien als het stuk aankomt (goudOnderweg), zodat
@@ -50967,6 +51137,7 @@ function vijandDood(baas, wie){
   if (sbArena) sbArenaKill();
   straatKill();                                    // de teller van een stadje met straten (zie "straten")                      // de teller van de arena-modus
   woedeVul(woedeWaarde('perKill'));                // elke kill vult de woedemeter (als je die hebt)
+  if (wie && wie.prooi && wie.prooi.t > 0) pfBounty(wie);   // de Pathfinder: goud extra voor een prooikill (PROOI.bounty), voor tlogKill: die wist wie er raakte
   tlogKill(wie);                                   // de tester-logging: mijn kill, en waarmee (TLOG)
   if (wie && wie.prooi) prooiOver(wie);            // de Pathfinder: de markering springt door naar de volgende (PROOI.over)
   mkillKill(wie);                                  // de multikill-reeks en het rapport (zie "multikill"), voor goudKill: die leest de toon
@@ -71154,6 +71325,7 @@ function loop(now){
                javBox, swbox, sweepId);
     goudVliegProj(cx, groundY, scale);               // voor het goud dat vliegt: waar de gevallen vijand in beeld staat
     prooiVluchtTeken(cx, groundY, scale);            // het vaantje dat naar de volgende prooi vliegt (PROOI.over)
+    pfProjZet(cx, groundY, scale);                   // en waar de munten van de Bounty en de prooien in beeld staan (pfHudTeken)
     // ---- stof van de schorpioenen ------------------------------------
     if (wdust.length){
       ctx.save();
@@ -72486,6 +72658,7 @@ function loop(now){
     murcIntroTeken();                               // de opening van Murghtaan 3: balken en de naam
     tonLensTeken();                                 // en de stukken ton die daar tegen de lens vliegen, over de balken heen
     kopLensTeken();                                 // en de slangenkop die langs of door de camera vliegt, met het bloed op de lens (KOP)
+    pfHudTeken();                                   // de Pathfinder: de munt van de Bounty die opstijgt, en de pijl naar een prooi buiten beeld
     holstamLensTeken();                             // en de scherven van de holle stam die langs de camera vliegen
     holstamFadeTeken();                             // en de fade naar het hol van een holle stam en terug
     bruLensTeken();                                 // het bloed op de lens als Nyundo in zijn knots valt
@@ -84342,6 +84515,12 @@ document.getElementById('sbpathfinder').onclick = e => {
   e.target.textContent = 'Pathfinder Spear: ' + (sbPathfinder ? 'aan' : 'uit');
   flashHint(sbPathfinder ? 'Pathfinder Spear: een van je speren is nu een Pathfinder (I voor de volgorde, Z wisselt)' : 'Weer de gewone speer'); cv.focus();
 };
+// de Bounty van de Pathfinder: elke prooikill de jackpot, of uit de knikkerzak zoals in het spel
+document.getElementById('sbpfjackpot').onclick = e => {
+  sbPfJackpot = !sbPfJackpot;
+  e.target.textContent = 'Bounty jackpot: ' + (sbPfJackpot ? 'altijd' : 'zak');
+  flashHint(sbPfJackpot ? 'Elke prooikill met de Pathfinder is nu de jackpot' : 'De jackpot weer uit de knikkerzak (1 op 6)'); cv.focus();
+};
 // ---- de Ardhi-wapens: aan en uit (zie "de Ardhi-wapens"): Ardhi's Reach met Roots, en met de stokken Ardhi's Grip ----
 document.getElementById('sbardhi').onclick = e => {
   sbArdhi = !sbArdhi; ardhiStap(0); if (sbArdhi) ardhiLaad();
@@ -87407,7 +87586,7 @@ const MPC_WINKEL = [
   { k: 'kracht', cat: 'wapen',   naam: 'Full Circle: more damage', prijs: 50, uitleg: '1.5 damage and a big knockback', eis: 'fc', speer: true },
   { k: 'rond', cat: 'wapen',     naam: 'Full Circle: all around',  prijs: 50, uitleg: 'The spin hits everyone around you, also behind you', eis: 'fc', speer: true },
   { k: 'slot', cat: 'wapen',     naam: 'Extra spear slot',         prijs: 45, uitleg: 'A second spare spear on your back', speer: true, duel: true },
-  { k: 'pathfinder', cat: 'wapen', nieuw: true,  naam: 'Pathfinder Spear',      prijs: 40, uitleg: 'One of your spears becomes a Pathfinder Spear. Thrown, it marks prey for 3 s (a stab 1 in 5, the low sweep 1 in 4): it is 20% slower, and every hit on it, also from your team, does a full life extra. When marked prey dies, the mark jumps to the nearest enemy close by for the time that was left. One per spear slot. Z swaps the spear in your hand', speer: true,
+  { k: 'pathfinder', cat: 'wapen', nieuw: true,  naam: 'Pathfinder Spear',      prijs: 40, uitleg: 'One of your spears becomes a Pathfinder Spear. Thrown, it marks prey for 3 s (a stab 1 in 5, the low sweep 1 in 4): it is 20% slower, and every hit on it, also from your team, does a full life extra and keeps the mark 1 s longer (up to 6 s). Kill marked prey for a bounty of 1 gold extra, 1 in 6 times a jackpot of 5; when a teammate kills your prey, you get 1 gold too. Off screen, an arrow at the edge shows your team where the prey is. When marked prey dies, the mark jumps to the nearest enemy close by for the time that was left. One per spear slot. Z swaps the spear in your hand', speer: true,
     sfeer: 'The Pathfinder Spear is not easily earned. Those who carry it walk first, so the others may walk home.', bron: 'Elder Mwangi of the Mkuki' },   // PROOI, zie "de Pathfinder Spear"
   { k: 'piercer', cat: 'wapen', nieuw: true,  naam: 'Shield Piercer',        prijs: 40, uitleg: 'One of your spears becomes a Shield Piercer: it can punch through a shield, and a shield bandit without his shield falls in one blow. A far throw 2 in 3, a short throw 1 in 3, a stab or the low sweep 1 in 8. One per spear slot. Z swaps the spear in your hand', speer: true,
     sfeer: 'A shield is a promise. The Piercer breaks promises.', bron: 'Elder Mwangi of the Mkuki' },   // SPEER_KANS, zie "de Shield Piercer"
@@ -89042,6 +89221,7 @@ function mpCoopOntvang(m){
   if (m.t === 'ah'){ if (!laadWacht && m.p != null && m.p !== pvp.mij){ ardhiLaad(); ardhiHeelAnder[m.p] = { t: 0, vx: +m.x || 0, vh: +m.h || 0 }; } return true; }   // de druppel van een teamgenoot (ARDHI)
   if (m.t === 'wortel'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) ardhiWortelZet(o); return true; }   // de host zette wortels (ARDHI)
   if (m.t === 'kovuf'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !laadWacht && m.p !== pvp.mij) kovuFlits(o, true); return true; }   // de speciale treffer van een teamgenoot (KOVU)
+  if (m.t === 'pfb'){ pfBountyKrijg(m.n, !!m.j, !!m.as, m.x, m.h); return true; }   // mijn bonusgoud van de Pathfinder, de host besliste (pfBounty)
   if (m.t === 'prooi'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host){ prooiZet(o); if (m.rest > 0) o.prooi.t = m.rest; } return true; }   // de host maakte hem prooi (zie "de Pathfinder Spear")
   if (m.t === 'gk'){ if (!laadWacht) gkKlapBeeld(m.x, m.x2, m.d, nowScale(), m.b * nowScale(), m.v); return true; }   // de grondklap van een ander: alleen beeld en geluid
   if (m.t === 'au2'){ if (!laadWacht){ tlog.hint = m.b || null; const v0 = invuln, b0 = stokBlok.vang; mpcHurtOrig(!!m.l, m.s || 1); tlog.hint = null; const blok = stokBlok.vang !== b0; if (m.dz && invuln > v0 && !blok) dazedStart(!!m.l); if (m.wp && (invuln > v0 || blok)) wapenKwijt(!!m.l); } return true; }   // dz: de kap van Reinier (DAZED)   // m.b: wie mij raakte, voor de tester-logging
