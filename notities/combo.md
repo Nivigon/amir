@@ -17,6 +17,17 @@ duw zonder schade. Nu is het een talent van Mkuki dat je verdient door een openi
   binnen `FC.bereik` (300 sprite-eenheden) voor Amir op zijn hoogte staat en verblind is (`s.verblind`, het stof) of net
   mis sloeg: `fcOpenZet` zet `s.fcOpenTot` op `FC.openT` (0,9 s) als de slag van de bandiet afloopt zonder `hitUsed`, of
   de strike van de schildbandiet zonder `geraaktAmir`. Een verblinde vijand krijgt er de dubbele treffer van het stof bij.
+- **Onkwetsbaar in de draai** (op verzoek van de opdrachtgever, 4 december 2026): zolang de draaislag van Full Circle loopt
+  is Amir onkwetsbaar, en nog `FC.naOnkw` (0,4 s) erna om los te komen, zonder knipperen (`invuln` en `invulnStil` in
+  `comboStap`, zoals de rol). Waarom: de draai duurt 0,75 s en midden in een groep werd je erin geraakt, terwijl je juist
+  koos voor de opening. In Co-op gaat het bij een gast vanzelf mee (zijn `iv` en `au2`). Ook in het Duel: daar raakt de
+  ander je dan ook niet.
+- **De duw op wie niet te raken is** (zelfde verzoek): raakt de draai een vijand die nu niet te raken is, de zweepman buiten
+  zijn herstel (waar je speer anders afketst) of de schildbandiet in zijn korte onkwetsbaarheid (`s.inv`), dan is het geen
+  treffer maar de duw van de shove (`fcDuwKan`, `fcDuw`, `shoveDuw`): terug, `SHOVE.wankel` stil en een aanvalsklok, en een
+  lopende zweepslag breekt af. Geen schade, dus hun venster blijft het venster (regel 19). Hooguit eens per `FC.duwT`
+  (0,7 s) per vijand, op de klok `bavKlok`, zodat het bij de host ook voor de draai van een gast klopt. Niet voor de
+  schildbandiet in zijn sprong of val, de razende aanvoerder en de zweepman in fase 2.
 - Daaronder de keuze (rij VI, `sluit`, zie "Een keuze tussen twee" in `notities/tribes.md`):
   - **Crushing Circle** (`fc_kracht`): een halve treffer erbij (`fcHalf` naast `critPak` in de hit-functies; de levens
     mogen een half zijn, de balk tekent dat) en de grote terugslag `COMBO.terug`. Op de schildbandiet (standen in plaats
