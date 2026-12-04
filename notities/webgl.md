@@ -9,9 +9,11 @@ Stap 1 is gebouwd als proef in de sandbox; stap 2 en 3 staan hieronder uitgeschr
 De aura (het groene vuur) en de groene rand van Kovu via WebGL in plaats van Canvas 2D. Alleen in de sandbox: knop
 **Kovu: WebGL** (onder Speer en spullen, naast Kovu: tuning). Hij zet de stokken en Kovu aan; met **Glow on every enemy
 (preview)** uit Kovu: tuning gloeit iedereen, dan vergelijk je oud en nieuw op dezelfde vijanden door de knop om te zetten.
-Sinds 04-12-2026 ook in Test 104 (een testlevel, regel 1): in de pauze onder **Kovu aura: tune** de knop **Graphics card (WebGL)**,
-zodat je het in een echt gevecht met de bandietgolf vergelijkt (`glKovuSchakel`, dezelfde schakelaar `GLL.kovu` als de sandboxknop).
-`glKovuAan()` eist `sandbox` of `level.kovu`; de echte episodes en Co-op blijven op Canvas 2D.
+Sinds 04-12-2026 de standaard overal waar Kovu komt, op verzoek van de opdrachtgever (levels, Co-op, de sandbox): `GLL.kovu`
+staat aan en `glKovuAan()` eist alleen een werkende laag. Draait WebGL in software (SwiftShader, llvmpipe; `GLL.soft`, uit de
+renderer bij `glStart`), dan blijft Kovu op Canvas 2D, want daar was WebGL trager. Vergelijken kan met de sandboxknop
+**Kovu: WebGL** en in Test 104 met de knop **Graphics card (WebGL)** in de pauze onder **Kovu aura: tune** (`glKovuSchakel`);
+die zet hem ook in software aan (`GLL.dwing`), om te meten.
 
 ### Hoe de laag in elkaar zit
 
