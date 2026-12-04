@@ -115,10 +115,10 @@
   #start #dmode button{padding:6px 12px;font-size:13px}
   #start #dmode button.on{border-color:var(--sun);color:var(--sun)}
   #dmode .seg{display:flex;gap:6px}
-  #fsmode .seg{display:flex;gap:6px;align-items:center}
-  #start #fsmode button{padding:6px 12px;font-size:13px}
-  #start #fsmode button.on{border-color:var(--sun);color:var(--sun)}
-  #fsmode .read{font-size:12px;opacity:.7}
+  #fsmode .seg,#fsruim .seg{display:flex;gap:6px;align-items:center}
+  #start #fsmode button,#start #fsruim button{padding:6px 12px;font-size:13px}
+  #start #fsmode button.on,#start #fsruim button.on{border-color:var(--sun);color:var(--sun)}
+  #fsmode .read,#fsruim .read{font-size:12px;opacity:.7}
   /* de vraag bij de start: fullscreen of een venster (FS.start 'vraag', zie fsVraagStap) */
   #fsvraag{display:none;position:absolute;z-index:20;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
     flex-direction:column;align-items:center;gap:10px;padding:14px 20px 12px;border-radius:6px;
@@ -1802,6 +1802,15 @@
           <button type="button" data-fsstart="nooit">Never</button>
         </span>
         <span class="read">F10 switches too; Esc still pauses</span>
+      </div>
+      <div class="row" id="fsruim">
+        <label>Fullscreen view</label>
+        <span class="seg">
+          <button type="button" data-fsruim="0" class="on">Same</button>
+          <button type="button" data-fsruim="1">Wider</button>
+          <button type="button" data-fsruim="2">Widest</button>
+        </span>
+        <span class="read">Amir stays as big as in the window; Wider and Widest show more world</span>
       </div>
       <div class="row" id="vmode">
         <span class="field"><label for="vtot">Volume</label><input id="vtot" type="range" min="0" max="100" step="5" value="100"><span class="read" id="vtotv">100</span></span>
@@ -17087,7 +17096,7 @@ function hstamStof(wx, breedte, n, base){
 // Zonder hRaak (vanzelf geknapt) breekt hij net boven de knoop, waar hij het zwaarst trekt.
 function hstamKnap(s, i, door, hRaak){
   const z = hstamZ(s); if (!hstamVast(z, i)) return;
-  const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H, M = hstamMaat(s, scale), P = hstamPose(s, M, scale);
+  const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H, M = hstamMaat(s, scale), P = hstamPose(s, M, scale);
   const hk = hstamHaak(s, M, P, scale, i), an = hstamAnker(s, M, i);
   const ch = Math.max(hk.h, Math.min(hk.h + HSTAM.raakBoven * CHAR_H, hRaak == null ? hk.h + 0.3 * CHAR_H : hRaak));
   const f = (ch - hk.h) / Math.max(1, an.h - hk.h), cx = hk.x + (an.x - hk.x) * f;
@@ -17113,7 +17122,7 @@ function hstamKnap(s, i, door, hRaak){
 function hstamUpdate(dt){
   const lijst = hstamLijst(); if (!lijst.length) return;
   if (!hstamImg) hstamLaad();
-  const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   lijst.forEach((s, idx) => {
     const z = hstamZ(s), M = hstamMaat(s, scale), g = terrainH(s.x);
     z.t += dt;
@@ -20453,7 +20462,7 @@ function hekUpdate(dt){
   hekGeluid(geluid);
   // de regie: vanzelf open als hij in beeld komt, Amir staat stil tot de vijanden eruit zijn
   if (!poortRegie && running && !dead && !schildmannen.some(hekLeeft)){
-    const half = (W / 2) / viewZoom(), scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+    const half = (W / 2) / viewZoom(), scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
     const groep = [];
     for (const o of level.poorten){
       if (!o.regie || o.regieKlaar || o.open || o.hekAan) continue;
@@ -20468,7 +20477,7 @@ function hekUpdate(dt){
     }
   }
   if (poortRegie){
-    const R = poortRegie, scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H, A = CHAR_H * scale;
+    const R = poortRegie, scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H, A = CHAR_H * scale;
     R.t += dt;
     for (const m of schildmannen) m.cool = Math.max(m.cool, 0.6);               // tijdens de regie springt niemand: eerst naar buiten lopen
     let klaar = true;
@@ -27830,7 +27839,7 @@ function rugSperenTeken(soorten, facing, rugTrekT, pcx, feetY, scale, wind, wind
   ctx.restore();
 }
 
-function nowScale(){ return (H * (Number(sizeEl.value) / 100)) / CHAR_H; }
+function nowScale(){ return (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; }
 function javLen(scale){ return CHAR_H * scale * JAV.len; }   // schermlengte van de speer
 function thrFlip(){ return autoFlip ? facing !== 1 : false; }
 function thrDir(){ return facing === 1 ? 1 : -1; }
@@ -29281,6 +29290,18 @@ function tekenHerstel(){
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = beeldSoepel() ? 'low' : 'medium';
 }
 let W = 0, H = 0, DPR = 1, lastW = -1, lastH = -1;
+// De wereld schaalt met de hoogte van het speelveld (Formaat is een deel van die hoogte). In fullscreen zou dat alles
+// groter maken en je minder vooruit laten zien dan in het venster, dus rekent de schaal dan met de hoogte die het
+// venster had vlak voor fullscreen (FSV.vensterH, gezet in fsWissel): Amir blijft even groot en de extra pixels worden
+// extra wereld. FSV.ruim zoomt daar nog wat verder uit (Settings, Fullscreen view). Het venster telt minstens voor
+// FSV.min van het scherm, zodat een piepklein venster in fullscreen geen piepkleine Amir geeft; is er geen venster
+// gemeten (fullscreen van de browser zelf), dan geldt FSV.schat.
+const FSV = { vensterH: 0, min: 0.8, schat: 0.85, ruim: 0, standen: [0, 0.05, 0.1] };
+function schaalH(){
+  if (!H || !(document.fullscreenElement || document.webkitFullscreenElement)) return H;
+  const v = FSV.vensterH > 0 ? Math.max(H * FSV.min, Math.min(H, FSV.vensterH)) : H * FSV.schat;
+  return v * (1 - FSV.ruim);
+}
 // Hoeveel canvaspixels per CSS-pixel, hoogstens. Elke laag belichting, mist en lucht
 // gaat over het hele canvas, dus dit plafond bepaalt direct hoeveel werk een frame is.
 // Op een telefoon beginnen we op 1,5: op zo'n klein, dicht scherm zie je het verschil
@@ -38155,7 +38176,7 @@ function ravijnBij(wx){ return ravijnenNu().find(fx => Math.abs(fx.x - wx) < 1) 
 const ravijnVast = new WeakMap();
 function ravijnVastVoor(g){
   if (!ravijnWand.complete || !ravijnWand.naturalWidth) return null;
-  const sch = ((H * (Number(sizeEl.value) / 100)) / CHAR_H) / RAVIJN_MAAT.ref;
+  const sch = ((schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H) / RAVIJN_MAAT.ref;
   const wand = ravijnWandNu() || ravijnWand;
   let fx = ravijnVast.get(g);
   if (fx && fx.s === sch && fx.wall === wand && fx.x === g.x && fx.bronW === g.w && fx.lvl === level) return fx;
@@ -49706,7 +49727,7 @@ const putVast = new WeakMap();
 function putVastVoor(q){
   const wand = putWand();
   if (!wand || !ravijnWand.complete || !ravijnWand.naturalWidth) return null;
-  const sch = ((H * (Number(sizeEl.value) / 100)) / CHAR_H) / RAVIJN_MAAT.ref;
+  const sch = ((schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H) / RAVIJN_MAAT.ref;
   const bron = level.putten.find(p => p.x === q.x && p.w === q.w) || q;
   let fx = putVast.get(bron);
   if (fx && fx.s === sch && fx.wall === wand && fx.lvl === level) return fx;
@@ -52012,7 +52033,7 @@ function zichtZet(o, sp){
 // tot hier kijkt een vijand die geen eigen zichtafstand heeft: nooit ver buiten beeld
 function zichtBereik(max){ return Math.min(max, W / 2 / viewZoom() + 120); }
 function zichtNiveau(s){ return Math.abs(vloerBij(playerX(), ph) - (s.base || 0)) <= ZICHT.niveau; }
-function zichtSc(){ return (H * (Number(sizeEl.value) / 100)) / CHAR_H; }   // hoogte (sprite-eenheden) naar px
+function zichtSc(){ return (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; }   // hoogte (sprite-eenheden) naar px
 function zichtVast(x, h){
   if (lkVastPunt(x, h)) return true;                       // grond, terrassen, de gang, rots boven je
   for (const z of zweefList()) if (x >= z.l && x <= z.r && h <= z.h && h >= z.onder) return true;   // een zwevende laag
@@ -53049,7 +53070,7 @@ function updateSnakes(dt, plats, halfWNow, cliff){
 }
 
 function snakeSScale(){
-  const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   return (CHAR_H * scale * 0.62) / SNK_H;
 }
 
@@ -53279,7 +53300,7 @@ function updateSnake(s, dt, plats, cliff){
 
 const scorps = [];
 function scpScale(){
-  const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   return (CHAR_H * scale * SCP_H_SHARE) / SCP_WALK.h;
 }
 function makeScorp(x, side){
@@ -53564,7 +53585,7 @@ function drawSnowFx(groundY, scale, cx){
   ctx.restore();
 }
 function panScale(){
-  const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   return (CHAR_H * scale * PAN_H_SHARE) / PAN.fig;
 }
 function makePanther(x, side){
@@ -53697,7 +53718,7 @@ function updatePanther(s, dt, plats, cliff){
   const phase2 = s.hp <= 3;                      // sprong, nepsprong en lage tackle
   const phase3 = s.hp <= 2;                      // daar komt de klauwhaal bij
   const phase4 = s.hp <= 1;                      // alles, en sneller
-  const sc = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const sc = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   // De grond onder hem. Hij kan op een terras belanden (een sprong, een duik, een wegspringer)
   // en moet daar ook weer vanaf kunnen. Zonder dit blijft zijn base hangen op de oude hoogte en
   // loopt hij door de lucht, of staat hij voorgoed op een wand waar jij niet bij kunt.
@@ -54770,7 +54791,7 @@ function stopHyena(){
 // ---- de dieren zelf -------------------------------------------------------
 const hyenas = [];
 function hyScale(){
-  const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   return (CHAR_H * scale * HY_H_SHARE) / HY.fig;
 }
 function hyThreatGap(s){ return HY_THREAT_GAP * HY.bodyW * hyScale() + (s && s.gapPlus || 0) + (s && s.murcRoedel ? murcRoedelRij(s) : 0); }   // gapPlus: de roedel van Murghtaan 3 staat zo niet op elkaar
@@ -55635,7 +55656,7 @@ function kooiDeurGeluid(){ if (!wantSound) return; banStemSpeel(kooiDeurSnd, 0.9
 // ---- de kooimannen zelf --------------------------------------------------
 const kooimannen = [];
 function kooiScale(){
-  const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   return (CHAR_H * scale * kooiShare()) / KOOI.fig;
 }
 function makeKooiman(x, side, vogel, duel){
@@ -56322,7 +56343,7 @@ function tekenVogels(cx, world, scale, groundY){
 }
 
 // scherm-px per Amir-eenheid (het schuifje Formaat), gedeeld door de kruisboogbandiet, het schild en de hyena
-function amirSchaal(){ return (H * (Number(sizeEl.value) / 100)) / CHAR_H; }   // scherm-px per Amir-eenheid
+function amirSchaal(){ return (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; }   // scherm-px per Amir-eenheid
 
 // ---------- de kruisboogbandiet --------------------------------------------
 // Een rover met een kruisboog, laag en gehaast (enemies/kruisboog/, omgekleurd naar het bandietpalet met
@@ -57425,7 +57446,7 @@ const banDolken = [];
 // ---- de bandieten zelf ----------------------------------------------------
 const bandieten = [];
 function banScale(){
-  const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   return (CHAR_H * scale * BAN_H_SHARE) / BAN.fig;
 }
 // een set met een eigen canvas wordt zo geschaald dat de figuur even groot op het scherm komt
@@ -58780,7 +58801,7 @@ function bruVrij(nodigNu){
   if (bruData && !nodigNu){ delete bruBank.lagen; delete bruBank.donker; bruBank.donkerWil = false; bruData = null; bruBezig = false; }
   if (bruGeluid && !nodigNu){ try { bruGeluid.adem.pause(); bruGeluid.hek.pause(); } catch (e) {} bruGeluid = null; }
 }
-function bruScale(){ const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * BRU.hShare) / BRU.fig; }
+function bruScale(){ const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * BRU.hShare) / BRU.fig; }
 function makeBrutus(x, opts){
   bruLaad();
   const o = opts || {};
@@ -59337,7 +59358,7 @@ function bruSprongKlap(s, balX){
 function bruSprongZwaaiRaak(s, van, tot){
   const P = BRU.sprong;
   if (dead || invuln > 0 || s.geraaktAmir || ph < P.raakHoog || van.bal == null || tot.bal == null) return;
-  const gs = bruScale(), sc = (H * (Number(sizeEl.value) / 100)) / CHAR_H, px = playerX();
+  const gs = bruScale(), sc = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H, px = playerX();
   const balX = s.x - s.face * (tot.dx + 60) * gs;           // waar de bal nu is, net als bij de inslag
   const lijf = s.x, voor = balX + s.face * 70 * gs;          // van zijn lijf tot net voorbij de bal
   if (px <= Math.min(lijf, voor) || px >= Math.max(lijf, voor)) return;
@@ -59352,7 +59373,7 @@ function bruSteen(s, wx, vx, vy, r){ s.stenen.push({ wx, y: -2, vx, vy, r, rot: 
 // steentjes en stof die van de pleinpoorten vallen (BRU_SCHADE.poort): van elke poort binnen ver van x, of alleen van
 // de dichtstbijzijnde (een). Ze vallen pas na hun wacht; de grote blijven onder de poort liggen, net als de andere brokken.
 function bruPoortStenen(s, x, nn, een){
-  const P = BRU_SCHADE.poort, gs = bruScale(), sc = (H * (Number(sizeEl.value) / 100)) / CHAR_H, rnd = (a, b) => a + Math.random() * (b - a);
+  const P = BRU_SCHADE.poort, gs = bruScale(), sc = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H, rnd = (a, b) => a + Math.random() * (b - a);
   let poorten = pleinPoorten().filter(p => Math.abs(p.x - x) < P.ver);
   if (een && poorten.length) poorten = [poorten.reduce((a, b) => Math.abs(a.x - x) < Math.abs(b.x - x) ? a : b)];
   for (const p of poorten){
@@ -60017,8 +60038,8 @@ function murcStap1(){
 }
 function murcZwijg(naam){ const a = murcSnd[naam]; if (a) a.pause(); }
 function murcStil(){ for (const k in murcSnd) murcSnd[k].pause(); }
-function murScale(){ const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * MUR.hShare) / MUR.fig; }
-function murAmir(){ const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H; return CHAR_H * scale; }   // een Amir in wereld-px
+function murScale(){ const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * MUR.hShare) / MUR.fig; }
+function murAmir(){ const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; return CHAR_H * scale; }   // een Amir in wereld-px
 function makeMurg(x, opts){
   const o = opts || {};
   if (o.charge) murcLaad(); else murLaad();
@@ -60063,7 +60084,7 @@ function murArena(s){
 }
 // over een kei springt hij in een boog: hoe hoog hangt af van waar hij boven de kei is
 function murLift(x){
-  const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   let lift = 0;
   for (const p of (level && level.rocks) || []){
     const m = measurePlat(p, scale), marge = murAmir() * 0.55;
@@ -60206,7 +60227,7 @@ function hitMurg(s){
   else murSet(s, 'dood', 'inzakken');
 }
 // ---- Murghtaan 2: de charge (zie MURC) ----
-function murcScale(){ const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * MURC.hShare) / MURC.fig; }
+function murcScale(){ const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * MURC.hShare) / MURC.fig; }
 function murcN(set){ return murcMeta && murcMeta.sets[set] ? murcMeta.sets[set].frames : 1; }
 function murcSet(s, state, set, frame){ s.state = state; s.t = 0; s.set = set; s.frame = frame || 0; s.acc = 0; s.tempo = 1; }
 // speelt de set een keer af (of rond met lus); true als hij klaar is. Met duur_ms in de metadata een eigen duur per frame.
@@ -60844,7 +60865,7 @@ function murcRoedelAanvul(s, dt){
 // Amir onder de hyena, tijdelijk: zijn gewone beeld plat op de grond, de speer omhoog bij een steek
 function murcPinAmirTeken(s, bodyX, voeten){
   const a = murcPinAmir; if (!a) return;
-  const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   const img = idleImg(sets.sp); if (!imgReady(img)) return;
   const w = SPR_W * scale, h = SPR_H * scale;
   const ax = bodyX + (a.x - s.x);
@@ -60977,7 +60998,7 @@ function murKeverSpuw(s, dt){
   }
 }
 function murKeien(){
-  const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   return ((level && level.rocks) || []).map(p => measurePlat(p, scale));
 }
 // de kei waar Amir op staat (of net boven hangt), of null
@@ -61594,7 +61615,7 @@ function reiGloedFlits(s, bodyX, voeten, g){
   ctx.save(); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 function reiLaadLevel(lv){ const sp = ((lv && lv.spawns) || []).filter(s => s && s.kind === 'reinier'); if (sp.some(s => !s.v2)) reiLaad(); if (sp.some(s => s.v2)) rei2Laad(); }
-function reiScale(){ const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * REI.hShare) / (REI_DATA ? REI_DATA.fig : 389); }
+function reiScale(){ const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * REI.hShare) / (REI_DATA ? REI_DATA.fig : 389); }
 function reiP(){ return reiScale() * (REI_DATA ? REI_DATA.K : 2.2); }   // schermpixels per proefpixel
 const reinieren = [];
 // de zakken (knikkerzak: trekken zonder terugleggen): welke aanval, en hoe lang de tell
@@ -61706,7 +61727,7 @@ function reiLijfDX(s){
   if (c[0] === 'ruk') return D.uitDisp;
   return 0;
 }
-function reiAmirHoog(s){ return (ph - (s.base || 0)) * (H * (Number(sizeEl.value) / 100)) / CHAR_H; }   // Amirs voeten boven de zijne, in schermpixels
+function reiAmirHoog(s){ return (ph - (s.base || 0)) * (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; }   // Amirs voeten boven de zijne, in schermpixels
 function reiAmirWeg(s){ return rol || reiAmirHoog(s) > 12; }          // rolt of springt: voor de schijnkap
 function reiMove(s, stap, plats, cliff){
   const nx = s.x + stap;
@@ -61832,7 +61853,7 @@ function reiHoopTeken(s, cx, gY, g, a){
   const h = s.hoop; if (!h) return;
   if (!reiHoopImg) reiHoopImg = loadQuiet([REI_ROOT + 'hoop.png']);
   if (!imgReady(reiHoopImg)) return;
-  const HP = REI.hoop, sc = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const HP = REI.hoop, sc = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   const k = h.t > HP.blijf ? Math.max(0, 1 - (h.t - HP.blijf) / HP.vaag) : 1;
   const w = HP.breed * g, hh = w * reiHoopImg.naturalHeight / reiHoopImg.naturalWidth * Math.min(1, h.t / 0.06);
   const x = cx + (h.wx - world), y = gY - (h.base || 0) * sc + HP.zak * g;
@@ -61841,7 +61862,7 @@ function reiHoopTeken(s, cx, gY, g, a){
   ctx.restore();
 }
 function reiFxTeken(s, cx, gY, a){                               // kluiten en bloed, in schermpixels op de grond van hem
-  const sc = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const sc = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   ctx.save(); ctx.globalAlpha = a;
   if (s.kluiten) for (const k of s.kluiten){
     const x = cx + (k.wx - world), y = gY - (k.base + k.h) * sc;
@@ -62337,8 +62358,8 @@ function rei2Laad(){
 }
 function rei2Zeg(k){ if (rei2Geluid && rei2Geluid[k]) banStemSpeel(rei2Geluid[k], REI2.vol[k]); }
 function rei2W(){ return REI2_DATA ? REI2_DATA.wPerE : 0.85; }                // wereld per exportpixel
-function rei2G(){ return (H * (Number(sizeEl.value) / 100)) / CHAR_H * rei2W(); }   // schermpixels per exportpixel
-function rei2S(){ return (H * (Number(sizeEl.value) / 100)) / CHAR_H; }          // wereld-x (schermpixels) per spritepixel van Amir
+function rei2G(){ return (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H * rei2W(); }   // schermpixels per exportpixel
+function rei2S(){ return (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; }          // wereld-x (schermpixels) per spritepixel van Amir
 function rei2WX(s, e){ return s.x + (s.off || 0) - s.face * e * rei2G(); }                    // exportpixels (t.o.v. het anker) naar wereld-x (schermpixels)
 // de greep: een rij [frame, duur, n] met n het beeld van de grijp (voor de plek van Amir en de geluiden), daarna het oprapen
 // Duren uit de preview (grijp_kopstoot.mp4): snel de stap, traag het hangen, een stop op de kopstoot
@@ -62952,7 +62973,7 @@ function zwmLaadLevel(lv){
   const sp = ((lv && lv.spawns) || []).filter(s => s.kind === 'zweepman');
   if (sp.length){ if (sp.some(s => s.fasen)) zwmF2Wil = true; zwmLaad(); if (zwmF2Wil) zwmLaadF2(); }
 }
-function zwmScale(){ const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * ZWM.hShare) / ZWM.fig; }
+function zwmScale(){ const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * ZWM.hShare) / ZWM.fig; }
 const zweepmannen = [];
 function makeZweepman(x, side, fasen){
   if (fasen) zwmF2Wil = true;
@@ -63337,7 +63358,7 @@ function jasLaadLevel(lv){
   if (sp.length) jasLaad(sp.some(s => s.goed));
   if (lv && lv.raid && lv.raid.length) jasLaad(true);   // The Raid: de spionnen in het dorp
 }
-function jasScale(){ const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * JAS.hShare) / JAS.fig; }
+function jasScale(){ const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * JAS.hShare) / JAS.fig; }
 function makeJasusi(x, side, goed){
   jasLaad(goed);
   return { x, face: -side, state: goed ? 'goed' : 'idle', set: goed ? 'groet' : 'idle', frame: 0, acc: 0, t: 0,
@@ -64574,7 +64595,7 @@ function schbDur(s, i){
 }
 const SCHB_LIJF = { half: 85 };  // halve lijfbreedte in canvaspixels (het lijf, niet het schild), voor de botsing en de nbox
 function schbScale(){
-  const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   return (CHAR_H * scale * SCHB.hShare) / SCHB.fig;
 }
 const schbBank = {};
@@ -64857,7 +64878,7 @@ function updateSchildman(s, dt, plats, cliff){
   // het dek draagt hem in elke stand: vloerBij kent het takeldek niet, dus anders viel hij midden in een sprong,
   // treffer of vault naar de grond en zette de loop hem daarna weer bovenop (Beleg 1)
   rijsDraagtMob(s, dt);
-  const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
 
   if (s.state === 'exe'){ if (exeVries !== s) exeTick(s, dt); return; }   // knielen, wankelen, vallen of de executie (die loopt in de freeze via loop)
   if (s.verblind > 0 && s.state !== 'flinch' && stofTel(s, dt)){   // blind van het stof (STOF): langzaam heen en weer, geen aanval
@@ -66378,7 +66399,7 @@ function bloedTeken(s, bodyX, voeten, bS, face, geo, gs, grondRij, img){
 // het scherm), de hoogte is sprite-eenheden (zoals base en ph), net als bij de geworpen speer.
 function banGooiDolk(s){
   const sc = banScale();
-  const scale = H * (Number(sizeEl.value) / 100) / CHAR_H;      // sprite-eenheden naar scherm (verticaal)
+  const scale = schaalH() * (Number(sizeEl.value) / 100) / CHAR_H;      // sprite-eenheden naar scherm (verticaal)
   const handX = s.x + s.face * BAN_DOLK.handDX * sc;
   const handH = (s.base || 0) + BAN_DOLK.handH;                 // sprite-eenheden boven de grond (borsthoogte)
   const doelX = playerX(), doelH = ph + BAN_DOLK.doelH;
@@ -69858,13 +69879,13 @@ function loop(now){
 
   // how far the tongue reaches on screen right now, so the snake knows when to stop
   {
-    const sc = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+    const sc = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
     const ss = (CHAR_H * sc * 0.62) / SNK_H;
     const reach = (SNK_HEAD.x + SNK_STRIKE[3] + SNK_STRIKE_R - SNK_W / 2) * ss
                 + PLAYER_HALF_W * CHAR_H * sc;
     snakeStopGap = reach * 0.78;
   }
-  const scaleNow = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const scaleNow = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   const halfWNow = PLAYER_HALF_W * CHAR_H * scaleNow;
   if (dt > 0) takelUpdate(dt);                    // het takelwiel: het rad draait naar zijn doel, het plateau zakt en veert
   if (dt > 0) hstamUpdate(dt);                    // de hangende stam: slingert, valt een kant op, dan plat (HSTAM)
@@ -70176,7 +70197,7 @@ function loop(now){
   const shakeY = shake > 0 ? (Math.random() - 0.5) * 14 * (shake / 0.28) : 0;
   updateCamera(dt, scaleNow);
   const groundY = H * 0.82 + camY + touchLift();   // met knoppen in beeld ligt de grond hoger
-  propUnit = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  propUnit = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   // ravijn opent: rij 0 van de wand op de bovenkant van de zandband, elk beeld opnieuw,
   // zodat hij met de camera meegaat. Zijn schok telt op bij die van het spel; in de pauze
   // (dt 0) niet, anders trilt het beeld achter het pauzemenu door.
@@ -70348,7 +70369,7 @@ function loop(now){
                   : moving ? MES.hand.loop[frame % MES.hand.loop.length] : houding.aan ? MES.hand.dreig : MES.hand.stil;
     if (mesHand) mesLaad();
     if (img && img.complete){
-    const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+    const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
     const cx = W / 2;
     const pcx = cx + (pWorld - world);            // Amir zelf (gelijk aan cx, behalve in de boss-arena)
     const wetDraw = waterDepthAt(pWorld, ph) * Math.max(0, 1 - ph / 40);
@@ -73691,7 +73712,7 @@ function thicketHalfW(d, scale){ return makeThicket(d.x, d.n, d.seed).halfW * sc
 // steekt schuiven we naar de dichtstbijzijnde kant van het ravijn. Lukt dat
 // niet, dan gaat het weg: liever een boom minder dan een boom in de lucht.
 let levelSchoon = { verplaatst: 0, weg: 0 };
-function schoonScale(){ return ((H || 720) * (Number(sizeEl.value) / 100)) / CHAR_H; }
+function schoonScale(){ return ((schaalH() || 720) * (Number(sizeEl.value) / 100)) / CHAR_H; }
 function naastHetRavijn(x, halfW, gaps){
   let nx = x;
   for (let pass = 0; pass < 4; pass++){
@@ -83131,7 +83152,7 @@ document.getElementById('sbaccenten').onclick = () => sbAccenten();
 // een dichte straat: de huizen muur tegen muur, alle types door elkaar. De breedte van een huis schaalt mee met het
 // scherm, dus de stap rekent met de schaal van nu (net als het tekenen); na een andere schermmaat opnieuw neerzetten.
 function sbDichteStraat(){
-  const x0 = world - 400, G = STAD.gevel, scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H;
+  const x0 = world - 400, G = STAD.gevel, scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
   const stap = (G.muur[1] - G.muur[0] - 10) * stadGevelF(scale);   // 10 bronpx over elkaar: de randen zijn niet kaarsrecht, anders zie je lucht
   const st = [ {hoog: 2, soort: 'relief'}, {hoog: 3, soort: 'koopman'}, {hoog: 3}, {hoog: 4, soort: 'pilaren'}, {hoog: 2, soort: 'relief', f: 1},
     {hoog: 1}, {hoog: 3, soort: 'pilaren', f: 1}, {hoog: 2, soort: 'koopman', f: 1}, {hoog: 4, soort: 'relief'}, {hoog: 2, f: 1} ];
@@ -83147,7 +83168,7 @@ document.getElementById('sbdichtestraat').onclick = () => sbDichteStraat();
 // de deurgordijnen (zie "gordijnen" in notities/gordijnen.md): een dichte straat met alle zeven doeken, houten deuren en een
 // open deur door elkaar. Het eerste huis heeft een gordijn en een binnenkant; Uit de deur stapt daar door het gordijn.
 function sbGordijnen(){
-  const x0 = world - 400, G = STAD.gevel, scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H, R = -60000;
+  const x0 = world - 400, G = STAD.gevel, scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H, R = -60000;
   const stap = (G.muur[1] - G.muur[0] - 10) * stadGevelF(scale);
   const st = [ {hoog: 2, gordijn: 'olijf'}, {hoog: 3, soort: 'relief'}, {hoog: 3, gordijn: 'indigo_streep'}, {hoog: 4, soort: 'pilaren', gordijn: 'terracotta'},
     {hoog: 2, f: 1, gordijn: false}, {hoog: 1, gordijn: 'adire'}, {hoog: 3, soort: 'koopman', f: 1}, {hoog: 2, soort: 'pilaren', f: 1, gordijn: 'geel'},
@@ -91024,6 +91045,7 @@ function fsWissel(){
     return;
   }
   const d = document.documentElement;
+  FSV.vensterH = cv.parentElement.getBoundingClientRect().height;   // de schaal in fullscreen rekent hiermee (zie schaalH)
   const p = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen();
   if (p && p.then) p.then(() => {
     if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {});
@@ -91037,6 +91059,8 @@ function fsKnoppen(){
   }
   const rij = document.getElementById('fsmode');
   if (rij) rij.style.display = fsKan() ? '' : 'none';
+  const rij2 = document.getElementById('fsruim');
+  if (rij2) rij2.style.display = fsKan() ? '' : 'none';
 }
 function fsWijzig(){
   if (!fsAan()){
@@ -91055,6 +91079,16 @@ addEventListener('keydown', e => {
   e.preventDefault();
   fsWissel();
 });
+// Fullscreen view: hoeveel verder fullscreen uitzoomt dan het venster (FSV.ruim, bewaard op het apparaat)
+function fsRuimZet(i){
+  i = Math.max(0, Math.min(FSV.standen.length - 1, Number(i) || 0));
+  FSV.ruim = FSV.standen[i];
+  for (const b of document.querySelectorAll('[data-fsruim]')) b.classList.toggle('on', Number(b.dataset.fsruim) === i);
+  try { localStorage.setItem('amir.fsruim', String(i)); } catch (e) {}
+  if (fsAan()) resize();
+}
+for (const b of document.querySelectorAll('[data-fsruim]')) b.onclick = () => fsRuimZet(b.dataset.fsruim);
+{ let i = 0; try { i = Number(localStorage.getItem('amir.fsruim')) || 0; } catch (e) {} fsRuimZet(i); }
 // Bij de start (FS.start, bewaard op het apparaat): 'vraag' toont in het hoofdmenu het kaartje "Play in fullscreen?",
 // 'altijd' zet fullscreen aan bij de eerste klik of toets in het menu (eerder mag een browser het niet), 'nooit' niets.
 // Het kaartje komt een keer per keer dat je het spel opent; met "Remember my choice" wordt het Always of Never.
@@ -91190,7 +91224,7 @@ function ravijnOpen(wx, breed = RAVIJN_MAAT.breed, put = null){
   const looplijn = H * 0.82 + camY + touchLift() + (put ? put.diep * propUnit : 0);   // een put: de vloer van de gang
   const zandTop = Math.round(edgeCrust(looplijn));
   const band = looplijn - zandTop;
-  const sch = ((H * (Number(sizeEl.value) / 100)) / CHAR_H) / RAVIJN_MAAT.ref;   // 1 op 720 hoog, Formaat 25
+  const sch = ((schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H) / RAVIJN_MAAT.ref;   // 1 op 720 hoog, Formaat 25
   const oud = ravijnBij(wx);
   if (oud) ravijnen.splice(ravijnen.indexOf(oud), 1);
   const spreid = breed / RAVIJN_MAAT.breed;
