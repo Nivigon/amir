@@ -6,7 +6,7 @@ zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op
 
 - **Basis**: Mkuki Outfit 1 en Homefinder (`PP.basis`). De andere outfits kosten punten (`PP.prijs`, dezelfde tabel als
   `PP_PRIJS` in het script: Outfit 2 en 3, Ice Warder, Moss Cleaver 50; Outfit 4, Firedancer 75; Outfit 5 en 6, Dawnbreaker,
-  Show Stopper 100). Iets zonder prijs is van iedereen. De pijltjes in de lobby slaan wat je niet hebt over (`mpBroekVrij`),
+  Show Stopper 100); de huidtinten 40). Iets zonder prijs is van iedereen. De pijltjes in de lobby slaan wat je niet hebt over (`mpBroekVrij`),
   en wie alleen de basis heeft mag dezelfde outfit dragen als een teamgenoot (de naambordjes houden ze uit elkaar).
 - **Verdienen** (alleen het script rekent, `ppVerdien`, een keer per regel op `rid`): een level uitgespeeld (`uit`) +3, een
   potje Co-op (`eind`) +2 en +1 per ronde tot 10, feedback +2, hooguit 60 per dag, en de eerste regel van de dag +5. Een
@@ -24,8 +24,24 @@ Het wachtwoord van de designer gaat als hash mee (`TLOG.ww`); dat is een lichte 
 
 Namen om op te grepen: `PP`, `pp`, `ppHeeft`, `ppVraag`, `ppKoop`, `ppWinVul`, `ppTesters`.
 
-Nog open: de huidtinten van Amir (een eigen huidzone in de zonekaarten, `tools/mkuki_spel_zones.py` en de maskers van de
-stokken) en daarna als items in de Wardrobe.
+## De huidtinten (`HUID`, 04-12-2026)
+
+In de Wardrobe onder Skin tone: Mkuki (de huid zoals hij is, gratis), Honey, Copper en Ebony (40 punten, `huid_<id>`). Een
+tint gaat met elke outfit samen en geldt overal waar Amir de Mkuki-skin draagt, ook in single player (`huidEigen`,
+bewaard in `amir.mphuid`). De stokken (het oude tenue met de vacht) hebben nog geen huidzone en blijven zoals ze zijn.
+
+- **De zone**: `tools/mkuki_huid_zone.py` zet de huid als zevende zone (magenta) in elke zonekaart van de Mkuki-skin, ook
+  de val en de kleine set. Een vol frame neemt de huid over van zijn `_lijf.png` (zonder speer), zodat de houten speer niet
+  meekleurt. Draai het opnieuw na `tools/mkuki_spel_zones.py` of `tools/neer_zones.py`.
+- **Het inkleuren**: per tint een kleurverloop in vier stappen over de luminantie van de huid (`HUID.lo` tot `HUID.hi`,
+  een tabel per tint, `huidLut`), zodat de tekening blijft. In `mkZonen` krijgt de huid de luminantie in plaats van de
+  helderste kleur, in `mkLap` de kleur uit de tabel. Zonder tint blijft de huid zoals hij is.
+- **Als outfit**: een outfit met tint heet `<outfit>~<tint>` (`huidKl`, via `broekKleurVan`), zodat elke combinatie zijn
+  eigen lapjes heeft. In Multiplayer staat de tint per speler in `pvp.huid` en gaat hij als `{t: 'huid', id}` naar de
+  anderen (in `MP_DOOR`, bij een nieuwe gast en bij terugkomen); tekenen gaat met `mpBroekId(p)`.
+- **Passen**: hover in de Wardrobe over een tint of outfit en de Amir in de lobby draagt de combinatie (`ppKijkId`).
+
+Nog open: huidtinten voor de stokken (een huidzone in de maskers van `tools/vacht_bak.js`).
 
 ## Het stuk Apps Script
 
@@ -51,7 +67,8 @@ Wardrobe "No connection" en heeft iedereen alleen de basis.
 ```js
 // ---- Play Points: punten voor testers en de Wardrobe (PP in het spel) ----
 const PP_TAB = 'Play Points';
-const PP_PRIJS = { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100 };
+const PP_PRIJS = { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
+  huid_honey: 40, huid_copper: 40, huid_ebony: 40 };
 const PP_NAAM_PRIJS = 1, PP_WELKOM = 20, PP_DAG = 5, PP_DAG_MAX = 60;
 const PP_WW = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';   // TLOG.ww in het spel
 const PP_KOP = ['naam', 'pin', 'punten', 'verdiend', 'uitgegeven', 'bezit', 'dag', 'vandaag', 'aangemaakt'];
