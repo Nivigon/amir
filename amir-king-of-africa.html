@@ -3582,6 +3582,7 @@
           <input id="pzkovulengte" type="range" min="0" max="1" step="0.02"><span class="read" id="pzkovulengtev"></span></div>
         <div class="field"><label for="pzkovurand">Green rim</label>
           <input id="pzkovurand" type="range" min="0" max="2" step="0.05"><span class="read" id="pzkovurandv"></span></div>
+        <button id="pzkovugl" type="button" title="Draw the flame aura and the green rim on the graphics card (WebGL) instead of Canvas 2D. Compare with F9">Graphics card (WebGL): off</button>
         <button id="pzkovustd" type="button">Default</button>
       </div>
       <button id="pzpinbtn">Murghtaan pin: tune</button>
@@ -30675,8 +30676,8 @@ precision highp float;
 in vec2 vUV; out vec4 uit;
 uniform sampler2D uBron;
 void main(){ uit = texture(uBron, vec2(vUV.x, 1.0 - vUV.y)); }`;
-// de proef alleen in de sandbox (regel 2), en alleen als de laag werkt
-function glKovuAan(){ return GLL.kovu && sandbox && (glKlaar() || (!glWeg && glStart())); }
+// de proef alleen in de sandbox (regel 2) en in Test 104 (level.kovu, de knop in de pauze), en alleen als de laag werkt
+function glKovuAan(){ return GLL.kovu && (sandbox || !!(level && level.kovu)) && (glKlaar() || (!glWeg && glStart())); }
 // de ruis en het kleurverloop van het vuur als texture (dezelfde als die van kovuAuraBak)
 function glKovuData(){
   if (!kovuRuisVeld) kovuRuisMaak();
@@ -73734,7 +73735,19 @@ function kovuAuraPauzeToon(){
     document.getElementById('pzkovu' + k).value = KOVU_AURA[k];
     document.getElementById('pzkovu' + k + 'v').textContent = k === 'lengte' ? kommaGetal(KOVU_AURA[k], 2) + ' Amir' : Math.round(KOVU_AURA[k] * 100) + '%';
   }
+  document.getElementById('pzkovugl').textContent = 'Graphics card (WebGL): ' + (GLL.kovu ? 'on' : 'off');
 }
+// de WebGL-proef ook in Test 104: dezelfde schakelaar als de sandboxknop Kovu: WebGL (GLL.kovu), om met F9 te vergelijken
+function glKovuSchakel(){
+  GLL.kovu = !GLL.kovu;
+  if (GLL.kovu && !glStart()){ GLL.kovu = false; flashHint('WebGL is not available here (' + (glMis || 'no context') + '): Kovu stays on Canvas 2D'); return false; }
+  const sb = document.getElementById('sbkovugl'); if (sb) sb.textContent = 'Kovu: WebGL ' + (GLL.kovu ? 'on' : 'off');
+  kovuAuraPauzeToon();
+  return true;
+}
+document.getElementById('pzkovugl').onclick = () => {
+  if (glKovuSchakel()) flashHint(GLL.kovu ? 'Kovu: aura and rim on the graphics card (WebGL)' : 'Kovu: aura and rim on Canvas 2D again');
+};
 for (const k of KOVU_AURA_PAUZE) document.getElementById('pzkovu' + k).addEventListener('input', e => {
   KOVU_AURA[k] = Number(e.target.value); prooiRanden = new Map(); kovuAuraPauzeToon(); kovuAuraBewaar();
   const d = document.getElementById('kovuaurapaneel'); if (d && d.toon) d.toon();   // het sandboxpaneel loopt mee
@@ -84578,9 +84591,7 @@ document.getElementById('sbkovuvlam').onclick = () => {
 // de proef van de WebGL-laag (zie notities/webgl.md): de aura en de rand van Kovu op de grafische kaart, aan en uit om te
 // vergelijken; zet de stokken en Kovu aan, en met Glow on every enemy (preview) uit het afstelpaneel gloeit iedereen
 document.getElementById('sbkovugl').onclick = e => {
-  GLL.kovu = !GLL.kovu;
-  if (GLL.kovu && !glStart()){ GLL.kovu = false; flashHint('WebGL is not available here (' + (glMis || 'no context') + '): Kovu stays on Canvas 2D'); }
-  else {
+  if (glKovuSchakel()){
     if (!sbStokken) document.getElementById('sbstokken').click();
     if (!sbKovu) document.getElementById('sbkovu').click();
     kovuUitlegGezien = true;
