@@ -10,6 +10,10 @@ Een saboteur, geen vechter: een leven (een klap dood, ook met de stokken, de wor
 van Jackal Fang doodt niets), een dolk, hij springt niet. Hij is een gewone vijand (geen baas, regel 12) en staat dus vrij
 in de sandbox en in een testlevel.
 
+In een level met `hpBalk` (The Raid, de sandboxknop) heeft hij de health-balk zodra hij niet meer vermomd is, ook al is
+hij in een klap dood: zo zie je dat hij een vijand is. Vermomd geen balk (`jasHpZie`); de gele balk Sabotaging schuift
+dan erboven.
+
 ## De standen
 
 - **Vermomd** (`state: 'goed'`, `jasGoedStap`): de dadelverkoper. Hij wandelt met de mand (`loop`, een lus op zijn plek,
@@ -73,7 +77,8 @@ tweede keer legt er nog een laagje onder, dus alleen op vers geknipte frames). E
 - Vanaf ronde 2 trekt de host per ronde uit een dubbele zak (regel 16) of ze toeslaan: Sometimes 2 op 6, Often 4 op 6
   (de lobbyregel **Spies (The Raid)** onder Rounds, `spionnen`: 1, 2 of 0 voor Off). Dan 6 tot 16 s in de ronde de
   melding **Spies have been spotted in the village!** (3,5 s, pas dan: bij de start meldt het spel niets) en de onthulling. Een tegelijk, vanaf ronde 8 twee, vanaf 14 drie.
-- Zijn doel (`jasRaidDoel`): de binnenkant van de poort (het dorpseind van het muurblok, `jasPoortBinnen`), en als de poort
+- Zijn doel (`jasRaidDoel`): de binnenkant van de poort, in de gang tegen de planken (het dorpseind van het blok van de poort, `jasPoortBinnen`;
+  vanaf dan is de gang voor iedereen zichtbaar, `gangGezien`), en als de poort
   kapot is de deur van het huis. Voor het huis nemen we de spionnen die het verst van het huis staan, en de balk loopt
   daar trager (12 s in plaats van 8): het is een flinke loop voor het team. Ligt er een kalebas op het altaar, dan gaat een
   op de drie (knikkerzak) die stelen (4 s, **Stealing**) en rent hij het dorp uit; ontsnapt hij, dan is de kalebas weg
