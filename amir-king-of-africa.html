@@ -913,7 +913,9 @@
   .wkk-knop:hover{filter:brightness(1.12) drop-shadow(0 4px 3px rgba(0,0,0,.5))}
   .wkk-knop.shake{animation:hppshake .38s ease}
   .wkk-koop{right:69px;top:548px;width:150px;height:100px;font-size:30px;letter-spacing:2px}
-  .wkk-verkoop{right:229px;top:570px;width:132px;height:68px;font-size:19px;color:#ffd2a0;filter:hue-rotate(-18deg) saturate(1.7) brightness(.95) drop-shadow(0 4px 3px rgba(0,0,0,.5))}   /* verkopen: gebrand oranje, anders dan Buy */
+  .wkk-verkoop{right:229px;top:570px;width:132px;height:68px;font-size:19px}   /* de wissel tussen kopen en verkopen (Sell of Buy) */
+  .wkk-koop.vk{color:#ffe2b0;filter:sepia(.4) saturate(2.2) hue-rotate(-18deg) brightness(.95) drop-shadow(0 4px 3px rgba(0,0,0,.5))}   /* verkopen: de grote knop gebrand oranje */
+  .wkk-koop.vk.uit{filter:sepia(.4) saturate(1.2) hue-rotate(-18deg) brightness(.6) drop-shadow(0 4px 3px rgba(0,0,0,.5))}
   .wkk-verkoop.weg{display:none}
   .wkk-verkoop.duur{opacity:.5}
   #winkelui.kivm .wkk-verkoop{display:none!important}
@@ -43529,7 +43531,7 @@ const WKK = {
           zilverhart: 'team', bennu: 'team', geef: 'team' },
   speerBeeld: { speer: null, pathfinder: 'design/speer/pathfinder/jav.png', piercer: 'design/speer/piercer/jav.png', ardhireach: 'design/speer/ardhi/jav.png' }
 };
-const wkk = { aan: false, cat: 0, i: 0, upg: null, rects: [], borden: [], schud: null, imgs: {}, plank: null, na: [] };
+const wkk = { aan: false, verkoop: false, cat: 0, i: 0, upg: null, rects: [], borden: [], schud: null, imgs: {}, plank: null, na: [] };
 // na het schemer van de kamer (binnenNa): wat leesbaar en helder moet blijven, in wkkTeken klaargezet
 function wkkNaTeken(){ const L = wkk.na; wkk.na = []; if (!wkkAan()) return; for (const f of L) f(); }
 function wkkImg(src){ return wkk.imgs[src] || (wkk.imgs[src] = loadQuiet([src])); }
@@ -43551,6 +43553,10 @@ function wkkZichtbaar(q){
 // wat er in een categorie ligt: [{q, aan, id}], Give gold een keer per teamgenoot
 function wkkLijst(cat){
   const uit = [], anderen = pvp.spelers.filter(p => p !== pvp.mij);
+  if (wkk.verkoop){                                  // de verkoopstand: alleen wat je bij je hebt en kunt verkopen
+    for (const q of mpcVerkoopLijst()) if (WKK.waar[q.k] === cat) uit.push({ q, aan: null, id: q.k });
+    return uit;
+  }
   for (const q of MPC_WINKEL){
     if (WKK.waar[q.k] !== cat || !wkkZichtbaar(q)) continue;
     if (q.k === 'geef'){ for (const a of anderen) uit.push({ q, aan: a, id: 'geef_' + a }); }
@@ -43604,11 +43610,17 @@ function wkkLabel(e, x, y, A, gekozen){
   const L = WKK.label, w = L.B * A, h = L.H * A, im = wkkImg('design/winkel_ui/label.png'), munt = wkkImg('design/winkel_ui/munt.png');
   let dx = 0;
   if (wkk.schud && wkk.schud.id === e.id){ const t = (performance.now() - wkk.schud.t) / 1000; if (t < 0.4) dx = Math.sin(t * 60) * 0.03 * A * (1 - t / 0.4); else wkk.schud = null; }
-  const heb = mpcWinkelHeb(e.q), niet = !heb && mpcWinkelNiet(e.q);
+  const vk = wkk.verkoop, heb = !vk && mpcWinkelHeb(e.q), niet = vk ? mpcVerkoopNiet(e.q) : !heb && mpcWinkelNiet(e.q);
   ctx.save(); ctx.globalAlpha = niet && !gekozen ? 0.8 : 1;
   if (im.complete && im.naturalWidth) ctx.drawImage(im, x - w / 2 + dx, y, w, h);
   const ty = y + h * 0.6;
-  if (heb) wkkTekst(Array.isArray(e.q.prijs) ? 'Sold' : 'Owned', x + dx, ty, 0.085 * A, '#b8d99a');
+  if (vk){                                           // de verkoopstand: wat Duka ervoor geeft, en hoeveel je er hebt
+    const n = mpcVerkoopHeb(e.q);
+    wkkTekst('+' + mpcVerkoopPrijs(e.q), x + dx, ty - 0.04 * A, 0.12 * A, niet ? '#c9a58c' : '#ffcf8a');
+    if (munt.complete && munt.naturalWidth) ctx.drawImage(munt, x + dx - 0.05 * A, ty + 0.05 * A, 0.1 * A, 0.1 * A);
+    if (n > 1) wkkTekst('x' + n, x + dx, y - 0.06 * A, 0.1 * A, '#f7e6c0');
+  }
+  else if (heb) wkkTekst(Array.isArray(e.q.prijs) ? 'Sold' : 'Owned', x + dx, ty, 0.085 * A, '#b8d99a');
   else {
     wkkTekst(String(mpcWinkelPrijs(e.q)), x + dx, ty - 0.04 * A, 0.13 * A, niet ? '#e0a48c' : '#f7e6c0');
     if (munt.complete && munt.naturalWidth) ctx.drawImage(munt, x + dx - 0.05 * A, ty + 0.05 * A, 0.1 * A, 0.1 * A);
@@ -44658,7 +44670,7 @@ function winkelUIOpen(){
   paused = !(typeof mpCoopAan === 'function' && mpCoopAan() && pvp.coop.ep); winkelUIAan = true; winkelTerug = null; wkKeus = null;
   // de winkel als kamer (WKK): het spel loopt door, zodat de marktman en de teamgenoten bewegen; de toetsen kiezen
   wkk.aan = wkkKan(); winkelUIEl.classList.toggle('kamer', wkk.aan);
-  if (wkk.aan){ paused = false; wkk.upg = null; wkk.i = 0; }
+  if (wkk.aan){ paused = false; wkk.upg = null; wkk.i = 0; wkk.verkoop = false; }
   winkelUIEl.classList.toggle('kivm', !!(wkk.aan && kiv.aan && kiv.mijnUI));   // Kivuli: zijn mantel in plaats van het doek
   for (const k in keys) keys[k] = false;          // geen toets blijft 'ingedrukt' hangen
   atkKeyHeld = false;
@@ -86205,6 +86217,7 @@ const MPC_ZEG = {
   pathfinder: ['A fine choice. Few hunters carry the red pennant.'],
   piercer: ['Black iron. Their shields will not save them.'],
   terug: ['Changed your mind? Fine, the coin is yours again.'],
+  verkoop: ['Let me see what you have got.', 'Show me. I pay fair, not generous.'],
   arm: ['Come back with more gold.'],
   klaar: ['Go. The streets are waiting.']
 };
@@ -88825,6 +88838,9 @@ function mpcBetaald(q){
 }
 function mpcVerkoopPrijs(q){ return Math.max(1, Math.floor(mpcBetaald(q) * MPC_VERKOOP)); }
 // hoeveel je ervan hebt om te verkopen (0: niets, dan is er geen verkoopknop)
+// vaardigheden die je geleerd hebt (en Extra life) blijven van jou: niet te verkopen, niet in de verkoopstand
+const MPC_VERKOOP_NOOIT = ['fc', 'kracht', 'rond', 'slot', 'tas', 'slam', 'ardhiroots', 'ardhibloom', 'leven', 'geef'];
+function mpcVerkoopbaar(q){ return !q.kivuli && !MPC_VERKOOP_NOOIT.includes(q.k); }
 function mpcVerkoopHeb(q){
   const K = mpcWs().koop;
   if (q.k === 'geef' || q.kivuli) return 0;
@@ -88843,12 +88859,13 @@ function mpcVerkoopHeb(q){
 function mpcVerkoopNiet(q){
   const n = mpcVerkoopHeb(q);
   if (kivWinkel()) return 'Kivuli does not buy.';
+  if (!mpcVerkoopbaar(q)) return q.k === 'leven' ? 'A life cannot be sold.' : 'Skills you learned stay with you.';
   if (!n) return 'You have none to sell.';
   if (q.k === 'speer' && !rugSperen.some(r => !r.blauw)) return 'Only a plain spear on your back can be sold.';
   if (q.k === 'leven' && lives <= 1) return 'You need that life.';
   if (q.k === 'slot' && rugSperen.length >= RUG_MAX) return 'Sell the spear in that slot first.';
   if (q.k === 'tas' && invGebruikt() >= invMax()) return 'Empty a slot in your bag first.';
-  const op = MPC_WINKEL.find(w => w.eis === q.k && mpcVerkoopHeb(w));   // wat erop bouwt (de upgrades), bij de laatste die je hebt
+  const op = MPC_WINKEL.find(w => w.eis === q.k && mpcVerkoopbaar(w) && mpcVerkoopHeb(w));   // wat erop bouwt (de upgrades), bij de laatste die je hebt
   if (op && n <= 1) return 'Sell ' + op.naam + ' first.';
   if ((q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach') && !mpcSpeerVan(q.k)) return 'That spear is not with you.';
   return null;
@@ -88856,7 +88873,7 @@ function mpcVerkoopNiet(q){
 function mpcSpeerVan(k){ const b = k === 'ardhireach' ? 'ardhi' : k; return speerBlauw === b || rugSperen.some(r => r.blauw === b); }
 function mpcVerkoop(q){
   const C = mpcWs(); if (!C || !q) return;
-  const reden = mpcVerkoopNiet(q), knop = wkkAan() ? 'wkkverkoop' : 'wkinfoverkoop';
+  const reden = mpcVerkoopNiet(q), knop = wkkAan() ? 'wkkkoop' : 'wkinfoverkoop';
   if (reden){ winkelSchud(knop, reden); return; }
   const prijs = mpcVerkoopPrijs(q);
   tlogKoop(q.k, prijs, false, true);                  // de tester-logging: verkocht (TLOG)
@@ -88870,7 +88887,7 @@ function mpcVerkoop(q){
 // You carry: een rij icoontjes van alles wat je kunt verkopen, zodat je niet hoeft te zoeken waar het in de winkel ligt.
 // Een klik kiest het (in de winkelkamer op de uitstalplek of als upgrade in het doek, anders in het zijpaneel), zodat Sell
 // en S het verkopen; een dubbelklik verkoopt meteen (mpcDubbelKlik, zoals kopen). Buy back gaat met Undo, zoals altijd.
-function mpcVerkoopLijst(){ return kivWinkel() ? [] : MPC_WINKEL.filter(q => mpcVerkoopHeb(q) > 0); }
+function mpcVerkoopLijst(){ return kivWinkel() ? [] : MPC_WINKEL.filter(q => mpcVerkoopbaar(q) && mpcVerkoopHeb(q) > 0); }
 function mpcDraagKies(q){
   if (wkkAan()){
     const ouder = wkkOuder(q), basis = ouder ? MPC_WINKEL.find(w => w.k === ouder) : q;
@@ -88914,7 +88931,7 @@ function mpcDraagKnoppen(){
 }
 // de verkoopknop onder een ding: alleen als je het hebt, met de opbrengst erop; kan het niet, dan grijs (een klik zegt waarom)
 function mpcVerkoopKnop(el, q){
-  const n = q ? mpcVerkoopHeb(q) : 0;
+  const n = q && mpcVerkoopbaar(q) ? mpcVerkoopHeb(q) : 0;   // een vaardigheid of Extra life: geen verkoopknop
   el.classList.toggle('weg', !n);
   if (!n) return;
   el.textContent = 'Sell +' + mpcVerkoopPrijs(q);
@@ -88931,8 +88948,22 @@ function wkkKies(cat, i, upg){
   document.getElementById('wkuitleg').textContent = '';   // het bericht hoort bij de vorige keuze
   wkkToon();
 }
+// de verkoopstand (wkk.verkoop): Sell naast Buy wisselt, het rek en de plank tonen dan wat je bij je hebt
+function wkkVerkoopZet(aan){
+  if (aan && !mpcVerkoopLijst().length){ winkelSchud('wkkverkoop', 'You have nothing to sell.'); return; }
+  wkk.verkoop = !!aan; wkk.cat = 0; wkk.i = 0; wkk.upg = null;
+  if (aan) mpcZeg('verkoop');
+  document.getElementById('wkuitleg').textContent = '';
+  wkkToon();
+}
 function wkkKoop(){
   const e = wkkKeus(); if (!e) return;
+  if (wkk.verkoop){
+    if (mpcVerkoopNiet(e.q)) wkk.schud = { id: e.id, t: performance.now() };
+    mpcVerkoop(e.q);
+    if (!mpcVerkoopLijst().length){ const t = document.getElementById('wkuitleg').textContent; wkkVerkoopZet(false); document.getElementById('wkuitleg').textContent = t; }
+    return;
+  }
   const reden = mpcWinkelNiet(e.q);
   if (reden){ wkk.schud = { id: e.id, t: performance.now() }; const k = document.getElementById('wkkkoop'); k.classList.remove('shake'); void k.offsetWidth; k.classList.add('shake'); }
   mpcKeus = { id: e.id, q: e.q, aan: e.aan };
@@ -88941,7 +88972,7 @@ function wkkKoop(){
 }
 function wkkToets(e){
   if (kivMantel()) return kivMantelToets(e);
-  const n = wkkNu(); if (!n) return false;
+  const n = wkkNu(); if (!n){ if (wkk.verkoop) wkkVerkoopZet(false); return false; }
   const k = e.key;
   if (k === 'ArrowLeft' || k === 'ArrowRight'){
     e.preventDefault();
@@ -88956,7 +88987,7 @@ function wkkToets(e){
   }
   if (k === 'Enter' || k === ' '){ e.preventDefault(); wkkKoop(); return true; }
   if (k === 'Backspace'){ e.preventDefault(); if (mpcLaatste) mpcUndo(); return true; }
-  if (k === 's' || k === 'S'){ e.preventDefault(); const ke = wkkKeus(); if (ke && mpcVerkoopHeb(ke.q)) mpcVerkoop(ke.q); return true; }   // verkopen
+  if (k === 's' || k === 'S'){ e.preventDefault(); wkkVerkoopZet(!wkk.verkoop); return true; }   // wisselen tussen kopen en verkopen
   if (k === 'r' || k === 'R'){ e.preventDefault(); if (!mpcWs().ep) mpcKlaarDruk(); return true; }
   return false;                                      // Escape en E: sluiten, zoals de oude winkel
 }
@@ -88984,6 +89015,7 @@ addEventListener('pointerdown', e => {
   if (dubbel && h.ding === wkk.i && !wkk.upg) wkkKoop(); else wkkKies(null, h.ding);
 }, true);
 document.getElementById('wkkkoop').onclick = () => wkkKoop();
+document.getElementById('wkkverkoop').onclick = () => wkkVerkoopZet(!wkk.verkoop);
 document.getElementById('wkkundo').onclick = () => mpcUndo();
 document.getElementById('wkkdicht').onclick = () => winkelUIDicht();
 document.getElementById('wkkklaar').onclick = () => mpcKlaarDruk();
@@ -89002,10 +89034,14 @@ function wkkToon(){
   if (kivMantel()){ kivMantelToon(); return; }
   const e = wkkKeus(), zet = (id, t) => { document.getElementById(id).textContent = t || ''; };
   zet('wkkgoud', String(C.goud));
-  const draag = document.getElementById('wkkdraag'); draag.innerHTML = '';
-  if (mpcVerkoopLijst().length){ const kop = document.createElement('span'); kop.textContent = 'YOU CARRY: click to pick, double click to sell'; draag.append(kop, mpcDraagKnoppen()); }
+  document.getElementById('wkkdraag').innerHTML = '';   // You carry is weg: Sell naast Buy toont je spullen op het rek
   const ups = document.getElementById('wkkups'); ups.innerHTML = '';
+  const wissel = document.getElementById('wkkverkoop');
+  wissel.classList.remove('weg', 'duur'); wissel.textContent = wkk.verkoop ? 'Buy' : 'Sell';
+  wissel.classList.toggle('duur', !wkk.verkoop && !mpcVerkoopLijst().length);
+  if (wkk.verkoop && !e){ wkkVerkoopZet(false); return; }
   if (!e){ zet('wkknaam', ''); return; }
+  if (wkk.verkoop){ wkkVerkoopToon(e.q, zet); return; }
   const q = e.q, trap = Array.isArray(q.prijs) ? (C.koop[q.k] || 0) : 0, heb = mpcWinkelHeb(q), niet = mpcWinkelNiet(q);
   const ouder = wkkOuder(q) ? MPC_WINKEL.find(w => w.k === q.eis) : null;
   zet('wkkupg', WKK.speerBeeld[q.k] !== undefined && q.k !== 'speer' ? 'Upgrade of your plain spear'
@@ -89034,8 +89070,7 @@ function wkkToon(){
   prijs.innerHTML = heb ? '<small>' + (Array.isArray(q.prijs) ? 'Sold out' : 'Owned') + '</small>' : mpcWinkelPrijs(q) + '<i></i>';
   const koop = document.getElementById('wkkkoop');
   koop.textContent = q.k === 'geef' ? 'Give' : heb ? 'Owned' : 'Buy';
-  koop.classList.toggle('uit', !!heb);
-  mpcVerkoopKnop(document.getElementById('wkkverkoop'), q.k === 'geef' ? null : q);
+  koop.classList.toggle('uit', !!heb); koop.classList.remove('vk');
   const undo = document.getElementById('wkkundo');
   undo.classList.toggle('weg', !mpcLaatste);
   if (mpcLaatste) undo.textContent = mpcLaatste.verkocht ? 'Buy back: ' + mpcLaatste.q.naam + ' -' + mpcLaatste.prijs : 'Undo: ' + mpcLaatste.q.naam + ' +' + mpcLaatste.prijs;
@@ -89046,6 +89081,27 @@ function wkkToon(){
   // de regel onder het doek: wat de oude winkel meldt (gekocht, te weinig goud, aftellen, wie er klaar is)
   const tekst = [document.getElementById('wkuitleg').textContent, document.getElementById('wkvertrek').textContent].filter(Boolean).join(' ');
   zet('wkkbericht', tekst || (niet && !heb ? niet : ''));
+}
+// het doek in de verkoopstand: wat je hebt, wat je betaalde en wat Duka ervoor geeft; de grote knop is Sell
+function wkkVerkoopToon(q, zet){
+  const n = mpcVerkoopHeb(q), niet = mpcVerkoopNiet(q), prijs = mpcVerkoopPrijs(q);
+  zet('wkkupg', 'In your pack');
+  zet('wkknaam', q.naam + (n > 1 ? ' (' + n + ')' : ''));
+  zet('wkkuitleg', niet || 'You paid ' + mpcBetaald(q) + ' gold. Duka buys it back for ' + prijs + '.');
+  zet('wkksfeer', ''); zet('wkkbron', '');
+  const p = document.getElementById('wkkprijs');
+  p.className = 'wkk-prijs' + (niet ? ' niet' : ''); p.innerHTML = '+' + prijs + '<i></i>';
+  const koop = document.getElementById('wkkkoop');
+  koop.textContent = 'Sell'; koop.classList.add('vk'); koop.classList.toggle('uit', !!niet);
+  const undo = document.getElementById('wkkundo');
+  undo.classList.toggle('weg', !mpcLaatste);
+  if (mpcLaatste) undo.textContent = mpcLaatste.verkocht ? 'Buy back: ' + mpcLaatste.q.naam + ' -' + mpcLaatste.prijs : 'Undo: ' + mpcLaatste.q.naam + ' +' + mpcLaatste.prijs;
+  const C = mpcWs(), klaar = document.getElementById('wkkklaar');
+  klaar.textContent = C.mijnKlaar ? 'Not ready' : 'Ready'; klaar.classList.toggle('niet', !!C.mijnKlaar);
+  klaar.classList.toggle('weg', !!C.ep);
+  document.getElementById('wkkdicht').textContent = C.ep ? 'Close' : 'Leave';
+  const tekst = [document.getElementById('wkuitleg').textContent, document.getElementById('wkvertrek').textContent].filter(Boolean).join(' ');
+  zet('wkkbericht', tekst || 'Selling: Duka pays ' + Math.round(MPC_VERKOOP * 100) + '% of what you paid.');
 }
 function wkkTip(knop, u){
   const tip = document.getElementById('wkktip');

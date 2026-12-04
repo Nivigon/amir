@@ -1524,27 +1524,30 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 
 `MPC_VERKOOP` (0,4), `mpcVerkoopHeb`, `mpcVerkoopNiet`, `mpcVerkoop`, `mpcVerkoopKnop`, `mpcAfgeef`, `#wkkverkoop`, `#wkinfoverkoop`.
 
-- **Wat**: alles wat je kocht en nog hebt, ook wat blijft (Extra life, Gris-gris, Full Circle en zijn upgrades, de stokken,
-  Ground slam, het speerslot, de speersoorten, Silver Pride en de veren), plus de kalebassen en het gif in je tas. Niet: Give 5 gold
+- **Wat**: de spullen die je kocht en nog hebt (Gris-gris, de stokken, de speersoorten, Silver Pride en de veren), plus de
+  kalebassen en het gif in je tas; geen vaardigheden en geen Extra life (zie "Nooit te verkopen" hieronder). Niet: Give 5 gold
   en de spullen van Kivuli, en Kivuli koopt niets.
 - **De prijs**: 40% van wat je betaalde, naar beneden afgerond, minstens 1 (`mpcBetaald`: bij trappen de prijs van de hoogste,
   in Co-op solo `prijsSolo`). Kopen en verkopen geeft dus nooit winst.
-- **Wanneer niet** (`mpcVerkoopNiet`): een upgrade die erop bouwt eerst (Full Circle na more damage en all around, Hardwood na
-  Lion Claw, Gold King en Ardhi's Grip, de laatste Ardhi's Reach na Roots en Bloom), een speerslot als het leeg is, een speer alleen
-  een gewone op je rug, een extra leven niet als het je laatste is.
+- **Wanneer niet** (`mpcVerkoopNiet`): een upgrade die erop bouwt eerst (Hardwood na Lion Claw, Gold King en
+  Ardhi's Grip), een speer alleen een gewone op je rug, en nooit een vaardigheid of Extra life.
 - **Weghalen** gaat met `mpcAfgeef`, dezelfde takken als Undo (Undo roept het nu ook aan); `gewoon` pakt een gewone speer van de rug.
 - **Buy back**: na een verkoop is `mpcLaatste` `{q, prijs, verkocht: true}`, en Undo koopt het terug voor die prijs
   (`mpcWinkelKoop(q, null, vast)`; een kalebas gaat dan terug in je tas, `tas` in `mpcLaatste`). Undo werkt nu ook in de winkel van
   een episode (`mpcUndoKan` keek alleen naar `inWinkel`).
 - **Knoppen**: in het doek (`#wkkverkoop`, gebrand oranje naast Buy, **S** verkoopt) en in het oude paneel van het Duel
   (`#wkinfoverkoop`). Grijs als het niet kan; een klik schudt en zegt waarom.
-- **You carry (02-12-2026)**: `mpcVerkoopLijst`, `mpcDraagKnoppen`, `mpcDraagKlik`, `mpcDraagKies`, `#wkkdraag`, `.wkverkooprij`.
-  Een rij icoontjes van alles met `mpcVerkoopHeb > 0`, zodat je niet hoeft te zoeken waar iets in de winkel ligt: in de
-  winkelkamer linksonder (`#wkkdraag`, gevuld in `wkkToon`, weg bij Kivuli), in het oude paneel van het Duel onder You carry
-  (`mpcDraagToon`). Een klik kiest het ding: in de kamer de categorie en de plek op de uitstalplek, of bij een upgrade
-  (`wkkOuder`) de ouder met de upgrade in het doek; in het oude paneel de tab en `mpcKeus`. Dan doen Sell en **S** de rest.
-  Een dubbelklik (`mpcDubbelKlik('draag_' + k)`) verkoopt meteen. Grijs als het niet kan (`mpcVerkoopNiet`), in de kamer
-  zegt de houten tip waarom of wat je krijgt. Over de DOM van de kamer kiest de muis-hover niets meer op de uitstalplek.
+- **You carry (02-12-2026)** is in de winkelkamer vervangen door de verkoopstand (04-12-2026); in het oude paneel van het Duel
+  staat hij nog (`mpcDraagToon`, `mpcDraagKnoppen`).
+- **De verkoopstand (04-12-2026)**: `wkk.verkoop`, `wkkVerkoopZet`, `wkkVerkoopToon`. Naast Buy staat `#wkkverkoop` als wissel
+  (Sell, in de verkoopstand Buy; **S** wisselt ook). In de verkoopstand geeft `wkkLijst` alleen `mpcVerkoopLijst()`, dus het rek
+  en de plank tonen je eigen spullen en bordjes zonder spullen vallen weg; `wkkLabel` toont `+prijs` en het aantal, het doek
+  (`wkkVerkoopToon`) "In your pack", wat je betaalde en wat Duka geeft, en de grote knop (`#wkkkoop`, klasse `vk`) verkoopt
+  (`wkkKoop`, ook Enter, spatie en een dubbelklik). De regel bovenin zegt "Selling: ...". Is er niets meer te verkopen, dan
+  gaat hij terug naar kopen; `winkelUIOpen` begint altijd op kopen. Duka zegt `MPC_ZEG.verkoop`.
+- **Nooit te verkopen** (`MPC_VERKOOP_NOOIT`, `mpcVerkoopbaar`): vaardigheden (Full Circle, more damage, all around, Ground slam,
+  het speerslot, Bigger bag, Ardhi's Roots en Bloom), Extra life en Give 5 gold. Ze staan niet in de lijst, krijgen geen
+  verkoopknop, en houden een ouder niet tegen (Ardhi's Reach mag weg terwijl Roots blijft; die doet dan niets tot je weer een Reach koopt).
 - **Logging**: `tlogKoop(k, prijs, false, true)` schrijft `sell:k:prijs`. Je goud is van jezelf, er gaat niets over het netwerk.
 
 ## De spullen van Kivuli en de itemslots (25-11-2026)
