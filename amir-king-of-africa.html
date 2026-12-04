@@ -62924,7 +62924,8 @@ function updateZweepman(s, dt, plats, cliff){
 // De frames kijken naar links; per set een vierkant canvas, voet de grondlijn en ax het voetpunt (gemeten, mediaan).
 const JAS_ROOT = 'enemies/jasusi/';
 const JAS = {
-  fig: 352, hShare: 1.12,          // de staande figuur (groet) in px, en hoe groot t.o.v. Amir (iets kleiner dan de bandiet)
+  fig: 352, hShare: 1.22,          // de staande figuur (groet) in px, en hoe groot t.o.v. Amir: zo groot als de bandiet (BAN_H_SHARE),
+                                   // want in zijn vechtsets staat hij diep gebukt en oogde hij op 1,12 kleiner dan Amir
   half: 62,                        // halve lijfbreedte in px, voor de botsing en de nbox
   sets: {
     idle:    { n: 47,  c: 464, voet: 400, ax: 241, fps: 24, lus: true },
@@ -62941,9 +62942,11 @@ const JAS = {
     kijk:    { n: 69,  c: 464, voet: 415, ax: 261, fps: 24 }               // vermomd: schichtig over zijn schouder
   },
   goedSets: ['groet', 'aanbied', 'onthul', 'loop', 'kijk'],   // laden pas als er een vermomde spion is
-  // de aanval in stukken (bron/aanval_reeks.json) met een eigen tempo: de tell en het opveren rustig, de steek vlot
-  // (de opdrachtgever vond hem traag), het herstel en terug naar de idle beweeglijk (regel 19: zijn open moment beweegt)
-  aanvalFps: [[28, 30], [46, 30], [123, 62], [171, 34], [214, 40]],
+  // de aanval in stukken (bron/aanval_reeks.json) met een eigen tempo. De clip is 8,9 s en zit vol stilstand: 18 tot 72
+  // is bijna een stilstaande hurk, 108 tot 170 de uitgestoken arm. Die stukken gaan op hoge fps voorbij (er blijft
+  // beweging over, geen stilstaand beeld, regel 19), de tell blijft leesbaar. Samen zo'n 2,8 s, de dolk raakt na 1,1 s
+  // (was 5 s en 2,1 s; de opdrachtgever vond hem veel te traag)
+  aanvalFps: [[28, 50], [72, 150], [100, 90], [125, 60], [171, 90], [214, 60]],
   raak: [100, 124],                // in deze frames van de aanval raakt de dolk
   dolk: { van: 40, tot: 215, laag: 110, hoog: 320 },   // het dolkvak in px voor zijn voetpunt (naar voren) en boven de grond
   renV: 210, sluipV: 130,          // wereld-px/s
@@ -63217,6 +63220,12 @@ function jasOntsnapt(s){
 }
 // tekenen in de lus: het frame, de schaduw, de balk en de tekstwolk; de botsing staat in het tekenblok
 function jasFrameImg(s){ const b = jasBank[s.set]; return b && b[Math.min(s.frame, b.length - 1)]; }
+// de grondlijn van zijn huidige beeld: een set waarin zijn voeten verschuiven (het stapje van aanbied) heeft er een per beeld
+function jasVoet(s){
+  const S = JAS.sets[s.set]; let voet = S.voet;
+  if (S.voetF) for (const [f, v] of S.voetF) if (s.frame >= f) voet = v;
+  return voet;
+}
 function jasTeken(s, bodyX, voeten, gs, alpha){
   const S = JAS.sets[s.set], img = jasFrameImg(s), face = s.state === 'dood' ? s.deadFace : s.face;
   if (!img || !imgReady(img)) return;
@@ -63224,8 +63233,7 @@ function jasTeken(s, bodyX, voeten, gs, alpha){
   ctx.translate(bodyX, voeten);
   if (face === 1) ctx.scale(-1, 1);
   if (s.state === 'goed' && s.set === 'groet' && s.frame === 0) ctx.scale(1, 1 + 0.008 * Math.sin(s.t * 2.4));   // vermomd stil: hij ademt
-  let voet = S.voet;
-  if (S.voetF) for (const [f, v] of S.voetF) if (s.frame >= f) voet = v;   // een set waarin zijn voeten verschuiven (het stapje van aanbied)
+  const voet = jasVoet(s);
   ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img, -S.ax * gs, -voet * gs, S.c * gs, S.c * gs);
   ctx.restore();
 }
@@ -71606,6 +71614,12 @@ function loop(now){
           drukEllips(bodyX - (s.deadFace || -1) * 60 * gs, voeten, 170 * gs, 0.9 * alpha, 0.12);
         else drukEllips(bodyX, voeten, JAS.half * gs * 1.3, alpha);
         jasTeken(s, bodyX, voeten, gs, alpha);
+        if (s.state !== 'dood' && !drukSober(s.x)){     // het licht op hem (zie "licht op personages"), zoals bij de bandiet
+          const img = jasFrameImg(s), S = JAS.sets[s.set], face = s.face, w = S.c * gs;
+          if (img && imgReady(img))
+            persLicht(img, face === 1 ? bodyX - (w - S.ax * gs) : bodyX - S.ax * gs, voeten - jasVoet(s) * gs, w, w,
+                      face === 1, s.x, s.base || 0, JAS.fig * gs, groundY, scale, cx, alpha);
+        }
         if (s.state === 'dood'){ jasZegTeken(s, bodyX, voeten - JAS.fig * gs * 0.45, scale); continue; }   // de sterfregel boven het lijk
         if (s.state === 'weg') continue;
         const top = voeten - JAS.fig * gs, lhalf = JAS.half * gs;
