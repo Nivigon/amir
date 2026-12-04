@@ -2541,6 +2541,7 @@
         <label>Stof in de ogen</label>
         <button id="sbstof" title="Gebukt F vasthouden: Amir veegt stof op naar een vijand die hem aankijkt. Hij is even blind en de volgende treffer telt dubbel. Gebukt F tikken blijft de lage zwaai.">Stof: uit</button>
         <button id="sbcombo" title="Drie steken kort na elkaar: de derde is een draaislag. Standaard aan als terugslag. Rond: uit, terugslag (telt enkel, zet de vijand ver terug), schade (telt dubbel, met een flits op de treffer) beide (wat het talent Full Circle van Mkuki geeft) en knop (geen derde slag; X speelt de draaislag los af als duw, zonder schade, met 8 s afkoeling). Druk tijdens de tweede steek nog een keer en hij gaat er direct in over.">Combo: uit</button>
+        <button id="sbopp" title="Full Circle with the Co-op upgrade opportunist: a staggered enemy (shove, ground slam, stun) counts as open, a spin on him hits only him, once every 3 s">Opportunist: off</button>
         <button id="sbshove" class="on" title="De shove: aanvallen met de speer terwijl een mens-vijand te dichtbij staat en de steek niemand raakt: Amir duwt hem terug tot op steekafstand, zonder schade, met een korte wankel en 2 s afkoeling (SHOVE).">Shove: aan</button>
       </div>
       <div class="row">
@@ -2628,6 +2629,7 @@
         <button id="sbstokheel" class="on" title="Met de stokken: de slag raakt over de hele stok, van Amir tot voorbij de punt, zodat je een vijand die tegen je aan staat ook raakt. Uit: alleen de punt, met een dode zone vlak voor je, zoals de speer (STOK.heel). H toont het raakvak">Hele stok: aan</button>
         <button id="sbstokstap" class="on" title="Met de stokken: Amir stapt bij elke slag naar voren (STOK.stap)">Stokstap: aan</button>
         <button id="sbgrondklap" title="Met de stokken: in de lucht omlaag plus aanval is de grondklap, de stokken in de grond en een golf naar voren (GK)">Grondklap: uit</button>
+        <button id="sbslamrang" title="The ground slam as in the Co-op kit: live (as in the levels), base (half a life, 2 enemies), or with one shop upgrade (heavier, wide quake, shockwave), or all three">Slam rank: live</button>
         <button id="sbzon" title="Met de stokken: een zonnestraal voor Amir. Sta erin en houd omlaag 3 s vast: 5 s Sun Lion (geen blok, dubbele schade, sneller, de hoge sprong), daarna moe (STRAAL)">Zonnestraal</button>
         <button id="sbzonweg" title="Alle zonnestralen weg">Zonnestralen weg</button>
         <button id="sbzonterug" title="Kandidaat-talent: bij het losbarsten na de trance komt de helft van de schade uit de trance terug (STRAAL.talent.terug)">Trance: schade terug</button>
@@ -23687,6 +23689,8 @@ const FC = {
   terug: { v: 750, rust: 0.6, traag: 0.6, schb: 1.6, schbRust: 0.5 },   // de kleine terugslag (de grote is COMBO.terug)
   naOnkw: 0.4,                // Amir is onkwetsbaar tijdens de draai en nog zo lang (s) erna, om los te komen (zonder knipperen)
   duwT: 0.7,                  // de duw op een vijand die nu niet te raken is (fcDuw): niet vaker dan eens per zoveel s
+  opp: 3,                     // de kit (Co-op): opportunist, een wankelende vijand telt ook als open; zo'n draai niet vaker dan eens per zoveel s
+  naKit: 0.05,                // de kit zonder all around: alleen in de draai onkwetsbaar (dit is alleen de naad tussen twee beelden)
   breed: { dx: -175, y: 290, r: 185, ry: 150 }   // Wide Circle: een zone voor Amir in canvas-px van de combo (dx naar voren, y vanaf boven); ry: de halve hoogte, plat, zodat hij niet raakt wat ver boven of onder Amir staat
 };
 let mpcFcGast;                         // Co-op, bij de host: de Full Circle van de gast wiens treffer nu speelt (mpcTrefferVanGast)
@@ -23700,17 +23704,29 @@ function fcModus(){
   if (!tribeHeeft('full_circle')) return null;
   return tribeHeeft('fc_kracht') ? 'kracht' : tribeHeeft('fc_breed') ? 'breed' : 'basis';
 }
-// de open vijand voor Amir waar de steek de draaislag van maakt (null: een gewone steek)
+// de open vijand voor Amir waar de steek de draaislag van maakt (null: een gewone steek). Met opportunist (de kit, FC.opp)
+// telt een wankelende vijand ook, als er geen echte opening is: fcOppNu zegt dat de draai zo begon
+let fcOppNu = false, fcOppKlok = -1e9;
 function fcOpenDoel(){
   const dir = facing === 1 ? 1 : -1, ver = FC.bereik * COMBO.schaal * nowScale();
+  const K = kitKoop('fc'), opp = !!(K && K.opp) && bavKlok - fcOppKlok >= FC.opp * 1000;
+  let wankel = null;
+  fcOppNu = false;
   for (const S of STOF_SOORTEN) for (const s of S.lijst()){
     if (!S.mag(s) || !S.hoogte(s)) continue;
     const dx = s.x - world;
     if (Math.sign(dx) !== dir || Math.abs(dx) > ver) continue;
     if (s.verblind > 0 || (s.fcOpenTot || 0) > bavKlok) return s;
+    if (opp && !wankel && fcWankelt(s)) wankel = s;
   }
-  return null;
+  if (wankel) fcOppNu = true;
+  return wankel;
 }
+// wankelt hij: gestund door de counter van de stokken, teruggeduwd door de shove, of na de golf van de grondklap (s.rust,
+// niet de rust die hij zelf neemt). Bij een gast komen die velden met de stand van de host mee
+function fcWankelt(s){ return s.stokStun > 0 || s.shoveRust > 0 || (s.rust > 0 && !s.rustEigen); }
+// onkwetsbaar na de draai: in de kit alleen met all around (fcRondNu), elders zoals het was (FC.naOnkw)
+function fcNaOnkw(){ return kitKoop('fc') && !fcRondNu() ? FC.naKit : FC.naOnkw; }
 // Full Circle op een vijand die nu niet te raken is (de zweepman buiten zijn herstel, de schildbandiet in zijn korte
 // onkwetsbaarheid): geen schade, wel de duw van de shove (terug, wankel en een aanvalsklok, shoveDuw). Zo onderbreekt
 // de draai een zweepslag zonder zijn venster weg te nemen. Ook bij de host voor de draai van een gast (fcSoort, atkCombo
@@ -23848,7 +23864,7 @@ function comboSchuif(px){
   world += stap;
 }
 function comboStap(dt){
-  if (fcSoort && atkFrame >= 0){ invuln = Math.max(invuln, FC.naOnkw); invulnStil = Math.max(invulnStil, FC.naOnkw); }   // Full Circle: onkwetsbaar in de draai en FC.naOnkw erna (de rol doet het net zo)
+  if (fcSoort && atkFrame >= 0){ const na = fcNaOnkw(); invuln = Math.max(invuln, na); invulnStil = Math.max(invulnStil, na); }   // Full Circle: onkwetsbaar in de draai en FC.naOnkw erna (de rol doet het net zo)
   atkAcc += dt * 24;
   while (atkFrame >= 0 && atkAcc >= COMBO.ticks[atkFrame]){
     atkAcc -= COMBO.ticks[atkFrame];
@@ -24193,7 +24209,12 @@ const GK = {
   val: 1700,                 // de val na de opzwaai (eenheden per seconde omlaag)
   koel: 8,                   // afkoeling na de klap (s): een grondklap per 8 s, met een vak in de actiebalk (BALK, 'grondklap'); ontketend in een zonnestraal twee keer los daarvan (STRAAL.klappen)
   koelCoop: 5,               // in Co-op: zoveel afkoeling (mpCoopAan, gkKoelDuur)
-  zwaar: { schade: 1, knock: 1.6 },   // Co-op, gekocht in de winkel (Ground slam: heavier, gkZwaarNu): zoveel schade en zoveel keer verder terug
+  zwaar: { schade: 1, knock: 1.6 },   // Co-op, gekocht in de winkel: Ground slam: heavier geeft de schade (gkZwaarNu), shockwave de terugduw (gkSchokNu)
+  // de kit van Co-op en het Duel (de winkel, mpKoop): de grondklap raakt hooguit zoveel vijanden, basis 2, met heavier 3,
+  // met wide quake iedereen. stof en geluid groeien mee met het aantal upgrades (0 tot 3, gkGroei); alles gekocht is hoe
+  // hij was voor de opsplitsing (zie "de kit" in notities/stokken.md)
+  rang: { basis: 2, zwaar: 3 },
+  groei: [0.7, 0.8, 0.9, 1],
   bereik: { kort: 1, middel: 2, lang: 4 },          // hoe ver de golf rolt, in Amir-hoogtes voor de stokpunt
   schade: { licht: 0.5, middel: 1, zwaar: 1.5 },     // per treffer van de golf, in levens
   onder: 0.5, onderR: 0.55,  // recht onder hem (binnen onderR Amir van de stokpunt of achter tot Amir): zoveel schade erbij
@@ -24271,7 +24292,27 @@ function gkStokStap(dt){
   }
 }
 function gkKoelDuur(){ return pvp ? GK.koelCoop : GK.koel; }   // de afkoeling: in Multiplayer (Co-op en Duel) korter
-function gkZwaarNu(){ const K = mpKoop(); return !!(K && K.slam); }   // de winkel van Co-op of van het Duel (MPC_WINKEL)
+// wat er op de kit gekocht is: de winkel van Co-op of het Duel (MPC_WINKEL), of in de sandbox de knoppen Slam rank en
+// Opportunist (sbKitGk, sbKitFc). null: geen winkel, de grondklap zoals in de levels (geen maximum, de keuze van Test 76)
+let sbKitGk = null, sbKitFc = null, sbSlamRang = 0;
+function kitKoop(soort){ return sandbox ? (soort === 'fc' ? sbKitFc : sbKitGk) : mpKoop(); }
+function gkZwaarNu(){ const K = kitKoop(); return !!(K && K.slam); }   // heavier: een hele treffer
+function gkSchokNu(){ const K = kitKoop(); return !!(K && K.schok); }  // shockwave: verder terug
+// hoeveel vijanden de golf hooguit raakt (Infinity: iedereen)
+function gkMaxNu(){ const K = kitKoop(); return !K || tribeStok() || K.wijd ? Infinity : K.slam ? GK.rang.zwaar : GK.rang.basis; }
+// de maat van stof en dreun: met de kit kleiner zolang er weinig op gekocht is
+function gkGroeiNu(){ const K = kitKoop(); if (!K || tribeStok()) return 1; if (pvp && pvp.dw) return K.slam ? 1 : GK.groei[2];   // het Duel kent alleen heavier
+  return GK.groei[(K.slam ? 1 : 0) + (K.wijd ? 1 : 0) + (K.schok ? 1 : 0)]; }
+let gkMaatK = 1;                     // de maat van stof en geluid van de klap die nu stof maakt (gkKlapBeeld, per golf g.k)
+let gkVakNu = null;                  // het vak van de golf dit beeld (gkVak), zodat zwaaiVak het maximum kan toepassen
+// hoeveel vijanden deze golf al raakte: wie hij raakt krijgt sweptId = sweepId (gkInslag begon een nieuwe zwaai)
+function gkGeraakt(){
+  let n = 0;
+  for (const L of [bandieten, schildmannen, zweepmannen, kruisbogen, kooimannen, hyenas, snakes, scorps,
+                   typeof jasusis !== 'undefined' ? jasusis : [], typeof reinieren !== 'undefined' ? reinieren : []])
+    for (const s of L) if (s.sweptId === sweepId) n++;
+  return n;
+}
 function gkRichting(){ return facing === 1 ? 1 : -1; }      // de kijkrichting in de wereld (zie steekDX)
 // de klap: de stokken in de grond. Hitstop, schok, het geluid, stof bij de stokpunten en de golf
 function gkInslag(){
@@ -24290,28 +24331,31 @@ function gkInslag(){
              schade: tribeStok() ? GK.schade.licht + stokTalentWaarde('stok_slam1', 'schade', 0)   // de stoktribe: een halve, Heavy Slam erbij
                    : gkZwaarNu() ? GK.zwaar.schade : GK.schade[(typeof duoKeuze !== 'undefined' && duoKeuze.gkSchade) || 'licht'] ?? 0.5,
              knock: tribeStok() ? stokTalentWaarde('stok_slam1', 'knock', 1) * stokTalentWaarde('stok_slam2', 'knock', 1)
-                   : gkZwaarNu() ? GK.zwaar.knock : 1,
+                   : kitKoop() ? (gkSchokNu() ? GK.zwaar.knock : 1) : 1,   // de kit: shockwave (eerst gaf heavier dit ook)
+             max: gkMaxNu(),
              traagK: stokTalentWaarde('stok_slam2', 'traagK', 1) };   // Crushing Slam: de vijand loopt daarna trager
   const rand = gkRandVoor(px, tip, dir, vloer);             // een ravijn vlak voor hem: de golf komt er niet overheen
   if (rand != null){ gkRaak.tip = gkRaak.front = gkRaak.ver = gkRaak.onderTot = rand; ber = 0; }
-  gkKlapBeeld(rand ?? tip, tip2, dir, sc, ber, vloer);
+  const groei = gkGroeiNu();
+  gkKlapBeeld(rand ?? tip, tip2, dir, sc, ber, vloer, groei);
   if (pvp) pvpZend({ t: 'gk', x: Math.round(rand ?? tip), x2: Math.round(tip2), d: dir, b: Math.round(ber / sc), v: Math.round(vloer),   // de anderen zien de klap ook
-    ax: Math.round(px), s: gkRaak.schade });   // het Duel: waar ik sta en wat de golf kost (pvpGkIn beslist bij de ander)
+    ax: Math.round(px), s: gkRaak.schade, k: groei });   // het Duel: waar ik sta en wat de golf kost (pvpGkIn beslist bij de ander)
 }
 // de golf, het stof en het geluid van een klap; ook voor de klap van een andere speler in Co-op (zonder treffers)
-function gkKlapBeeld(tip, tip2, dir, sc, ber, vloer){
+function gkKlapBeeld(tip, tip2, dir, sc, ber, vloer, k){
   gkLaad(); gkSchaal = sc; gkFx.vloer = vloer;          // het stof hoort bij de vloer van deze klap, niet bij de grond eronder
   const soort = gkStofSoort();
-  gkFx.golven.push({ x: tip, x0: tip, dir, ver: ber, stofAcc: 0, vloer, soort });
+  k = k > 0 ? k : 1; gkMaatK = k;                        // k: kleiner stof en een lichtere dreun met weinig upgrades (gkGroeiNu)
+  gkFx.golven.push({ x: tip, x0: tip, dir, ver: ber, stofAcc: 0, vloer, soort, k });
   const rnd = (a, b) => a + Math.random() * (b - a);
   if (soort !== 'nu') gkKlapStof(soort, tip, tip2, dir);
   else gkKlapStofNu(tip, tip2, dir, sc);
   puffWorld(tip, 10, dir * 140, 1.3, vloer);
   for (let i = 0; i < 18; i++) stofKorrel(tip + rnd(-20, 20), vloer, rnd(-1, 1) * 300, rnd(120, 420));
   if (wantSound && gkGeluid){
-    banStemSpeel(gkGeluid.inslag, GK.vol.inslag); banStemSpeel(gkGeluid.grond, GK.vol.grond); banStemSpeel(gkGeluid.ton, GK.vol.ton);
+    banStemSpeel(gkGeluid.inslag, GK.vol.inslag * k); banStemSpeel(gkGeluid.grond, GK.vol.grond * k); banStemSpeel(gkGeluid.ton, GK.vol.ton * k);
     houtRaak(0.5, GK.vol.hout); houtRaak(0.4, GK.vol.hout);   // het hout van de stokken, zwaar
-    if (typeof bavBeving === 'function') bavBeving(0.12, GK.vol.beving);   // en de vloer rommelt na
+    if (typeof bavBeving === 'function') bavBeving(0.12, GK.vol.beving * k);   // en de vloer rommelt na
   }
 }
 // het stof van de klap zoals het eerst was ('nu')
@@ -24341,7 +24385,7 @@ function gkWolk(o){
   if (gkFx.stof.length >= GK_STOF_MAX) return;       // snel na elkaar klappen: niet eindeloos meer wolken
   const X = CHAR_H * gkSchaal / 90, Y = CHAR_H / 90;
   bruStofDeeltje(gkFx, { wx: o.x, y: -(o.y || 0) * Y, z: o.z || 0, vx: (o.vx || 0) * X, vy: -(o.vy || 0) * Y, vz: o.vz || 0,
-    r: (o.r + o.groei * o.life * 0.5) * 0.6 * Y * (GK.stofMaat[gkStofSoort()] || 1), life: o.life, a: o.a ?? 0.9, zw: (o.zw ?? 300) * Y, rem: o.rem || 1.7,
+    r: (o.r + o.groei * o.life * 0.5) * 0.6 * Y * (GK.stofMaat[gkStofSoort()] || 1) * gkMaatK, life: o.life, a: o.a ?? 0.9, zw: (o.zw ?? 300) * Y, rem: o.rem || 1.7,
     zweef: o.zweef ? o.zweef * Y : 0 });
 }
 function gkKlapStof(soort, tip, tip2, dir){
@@ -24428,6 +24472,7 @@ function gkUpdate(dt){
       if (gkRaak && gkRaak.dir === g.dir) gkRaak.ver = g.x;
     }
     if (Math.abs(g.x - g.x0) < g.ver){ g.x += g.dir * stap; g.stofAcc += stap; }
+    gkMaatK = g.k || 1;                                     // de maat van deze klap (gkGroeiNu)
     if (g.soort && g.soort !== 'nu'){                       // kam of kroon: eigen stof (gkGolfStof), de kam eindigt in een pluim
       const per = (g.soort === 'kam' ? 10 : 12) * CHAR_H * sc / 90;
       while (g.stofAcc >= per && Math.abs(g.x - g.x0) < g.ver){ g.stofAcc -= per; gkGolfStof(g); }
@@ -24473,10 +24518,10 @@ function gkSchadeOp(s, min){
 // het vak waarin de golf dit beeld raakt (schermcoordinaten, zoals swbox): op de klap van vlak achter Amir tot de
 // stokpunt, daarna alleen de strook die het front net passeert
 function gkVak(cx, feetY, scale){
-  if (!gkRaak) return null;
+  if (!gkRaak) return (gkVakNu = null);
   const a = Math.min(gkRaak.staart, gkRaak.front), b = Math.max(gkRaak.staart, gkRaak.front);
   const fy = gkRaak.vloer != null ? feetY + (ph - gkRaak.vloer) * scale : feetY;   // op de vloer van de klap, ook als Amir er al van af springt
-  return { l: cx + (a - world), r: cx + (b - world), t: fy - GK.hoog * CHAR_H * scale, b: fy + 14 * scale };
+  return (gkVakNu = { l: cx + (a - world), r: cx + (b - world), t: fy - GK.hoog * CHAR_H * scale, b: fy + 14 * scale });
 }
 // na de treffer: terug en wankelen (de handler zette zijn eigen knock; deze gaat erover), slangen en schorpioenen wippen
 function gkNaTreffer(dt){
@@ -33771,7 +33816,11 @@ function startAttack(){
   if (!spear && !mesInHand()){ flashHint(spearFound ? 'Zet eerst de speer aan met E' : 'Pak eerst je speer op: ga erbij staan en druk op E'); return; }
   if (spear && COMBO.aan && comboKlaar()){         // Full Circle: een steek naar een open vijand wordt de draaislag
     const m = fcModus();
-    if (m && fcOpenDoel()){ comboStart(); fcSoort = m; return; }
+    if (m && fcOpenDoel()){
+      comboStart(); fcSoort = m;
+      if (fcOppNu){ fcSoort = 'basis'; fcOppKlok = bavKlok; }   // opportunist: alleen hij, 1 schade, de kleine terugslag
+      return;
+    }
   }
   const shDoel = shoveDoel();                      // te dichtbij en de steek raakt niemand: de shove (zie SHOVE)
   if (shDoel && shoveStart(shDoel)) return;
@@ -44082,7 +44131,7 @@ const WKK = {
           { k: 'charms', naam: 'Charms', stand: 'plank' }, { k: 'team', naam: 'Team', stand: 'plank' } ],
   waar: { speer: 'spears', pathfinder: 'spears', piercer: 'spears', ardhireach: 'spears', hout: 'spears', klauw: 'spears', goud: 'spears', ardhi: 'spears',
           kalebas: 'supplies', gif: 'supplies', slot: 'supplies', tas: 'supplies', bones: 'supplies', fangs: 'supplies', ants: 'supplies', mirrors: 'supplies', klei: 'supplies',
-          leven: 'charms', amulet: 'charms', fc: 'charms', slam: 'charms',
+          leven: 'charms', amulet: 'charms', fc: 'charms', gk: 'charms',
           zilverhart: 'team', bennu: 'team', geef: 'team' },
   speerBeeld: { speer: null, pathfinder: 'design/speer/pathfinder/jav.png', piercer: 'design/speer/piercer/jav.png', ardhireach: 'design/speer/ardhi/jav.png' }
 };
@@ -44138,7 +44187,8 @@ function wkkBeeldSrc(q){
   if (q.k === 'zilverhart') return 'items/zilverhart/hart.png';
   if (q.k === 'bennu') return 'items/bennu/veren.png';
   if (q.k === 'geef') return 'design/winkel_ui/munt.png';
-  return 'items/winkel/' + q.k + '.png';
+  const f = MPC_IKOON_IMG[q.k];
+  return 'items/winkel/' + (typeof f === 'string' ? f : q.k) + '.png';
 }
 // van canvas naar scherm (CSS-pixels), voor de muis: het canvas staat in de wereldtransformatie van het moment
 function wkkScherm(x, y, w, h){
@@ -75211,6 +75261,8 @@ function abilityWaarde(id, veld, anders){
 // het vak van de lage zwaai, of niets als hij dit soort niet raakt (TRIBE_CONFIG, low_sweep.raakt);
 // dat geldt voor iedereen, want de zwaai zelf heeft iedereen
 function zwaaiVak(box, soort){
+  // de golf van de grondklap met de kit: na zijn maximum aan vijanden raakt hij niemand meer (GK.rang, gkMaxNu)
+  if (box && box === gkVakNu && gkRaak && gkRaak.max < Infinity && gkGeraakt() >= gkRaak.max) return null;
   const a = abilityVan('low_sweep');
   return a && a.raakt && a.raakt[soort] === false ? null : box;
 }
@@ -84749,6 +84801,20 @@ document.getElementById('sbstapslag').onclick = e => {
   e.currentTarget.textContent = 'Stapslag: ' + (STOK.stapslag.aan ? 'aan' : 'uit');
   e.currentTarget.classList.toggle('on', STOK.stapslag.aan);
 };
+// de grondklap met de kit van Co-op (GK.rang): rond live, basis, een upgrade per stap, alles
+const SB_SLAM_RANG = [ ['live', null], ['base', {}], ['heavier', { slam: true }], ['wide quake', { wijd: true }],
+                       ['shockwave', { schok: true }], ['all', { slam: true, wijd: true, schok: true }] ];
+document.getElementById('sbslamrang').onclick = e => {
+  sbSlamRang = (sbSlamRang + 1) % SB_SLAM_RANG.length;
+  const [naam, K] = SB_SLAM_RANG[sbSlamRang];
+  sbKitGk = K; e.currentTarget.textContent = 'Slam rank: ' + naam; e.currentTarget.classList.toggle('on', !!K);
+  cv.focus();
+};
+document.getElementById('sbopp').onclick = e => {   // Full Circle: opportunist (FC.opp)
+  sbKitFc = sbKitFc ? null : { opp: true };
+  e.currentTarget.textContent = 'Opportunist: ' + (sbKitFc ? 'on' : 'off'); e.currentTarget.classList.toggle('on', !!sbKitFc);
+  cv.focus();
+};
 document.getElementById('sbgrondklap').onclick = e => {
   sbGrondklap = !sbGrondklap; if (sbGrondklap) gkLaad();
   e.currentTarget.textContent = 'Grondklap: ' + (sbGrondklap ? 'aan' : 'uit');
@@ -87937,6 +88003,8 @@ const MPC_ZEG = {
   klaar: ['Go. The streets are waiting.']
 };
 // de prijslijst van de winkel in Co-op (per speler). prijs een getal, of een rij voor de zoveelste keer; eis: eerst dat
+// de upgrades van de kit (reeks fc en gk): de eerste kost zoveel, de tweede zoveel, de derde zoveel, welke het ook is
+const MPC_KIT_PRIJS = [40, 50, 60];
 const MPC_WINKEL = [
   { k: 'kalebas', cat: 'voorraad',  naam: 'Gourd',                    prijs: 5,  uitleg: 'One life back, until your lives are full', duel: true,
     uitlegDuel: 'Goes in your bag. Press Q in a fight for one life back' },   // duel: ook in de winkel van het Duel (zie duelWinkelIn)
@@ -87945,9 +88013,14 @@ const MPC_WINKEL = [
   { k: 'speer', cat: 'wapen',    naam: 'New spear',                prijs: 10, uitleg: 'Until your hand and back are full', speer: true },
   { k: 'gif', cat: 'voorraad',      naam: 'Poison',                   prijs: 25, uitleg: 'One per spear slot. Press I to smear it on', speer: true,
     sfeer: 'Never let your spouse lick this spear.', bron: 'Old Nduta, keeper of spears' },
-  { k: 'fc', cat: 'wapen',       naam: 'Full Circle',              prijs: 30, uitleg: 'A stab at an open enemy (blinded by dust, or one that just missed) becomes a spinning strike', speer: true },
-  { k: 'kracht', cat: 'wapen',   naam: 'Full Circle: more damage', prijs: 50, uitleg: '1.5 damage and a big knockback', eis: 'fc', speer: true },
-  { k: 'rond', cat: 'wapen',     naam: 'Full Circle: all around',  prijs: 50, uitleg: 'The spin hits everyone around you, also behind you', eis: 'fc', speer: true },
+  // Full Circle is de basis van de speer (gratis, basis: true, staat altijd op Owned); de drie upgrades erop kosten samen
+  // in elke volgorde 40, 50 en 60 (reeks, MPC_KIT_PRIJS), net als die van de grondklap (zie "de kit" in notities/combo.md)
+  { k: 'fc', cat: 'wapen',       naam: 'Full Circle',              prijs: 0, basis: true, speer: true,
+    uitleg: 'Part of your kit. A stab at an open enemy (blinded by dust, or one that just missed) becomes a spinning strike. You cannot be hit while you spin' },
+  { k: 'kracht', cat: 'wapen',   naam: 'Full Circle: more damage', prijs: 40, reeks: 'fc', uitleg: '1.5 damage and a big knockback', eis: 'fc', speer: true },
+  { k: 'rond', cat: 'wapen',     naam: 'Full Circle: all around',  prijs: 40, reeks: 'fc', uitleg: 'The spin hits everyone around you, also behind you, and you stay safe a moment after it', eis: 'fc', speer: true },
+  { k: 'opp', cat: 'wapen',      naam: 'Full Circle: opportunist', prijs: 40, reeks: 'fc', eis: 'fc', speer: true,
+    uitleg: 'A staggered enemy counts as open too: pushed back by your shove, or reeling from a ground slam or stun of your team. Such a spin hits only him, once every 3 s' },   // FC.opp
   { k: 'slot', cat: 'wapen',     naam: 'Extra spear slot',         prijs: 45, uitleg: 'A second spare spear on your back', speer: true, duel: true },
   { k: 'pathfinder', cat: 'wapen', nieuw: true,  naam: 'Pathfinder Spear',      prijs: 40, uitleg: 'One of your spears becomes a Pathfinder Spear. Thrown, it marks prey for 3 s (a stab 1 in 5, the low sweep 1 in 4): it is 20% slower, and every hit on it, also from your team, does a full life extra and keeps the mark 1 s longer (up to 6 s). Kill marked prey for a bounty of 1 gold extra, 1 in 6 times a jackpot of 5; when a teammate kills your prey, you get 1 gold too. Off screen, an arrow at the edge shows your team where the prey is. When marked prey dies, the mark jumps to the nearest enemy close by for the time that was left. One per spear slot. Z swaps the spear in your hand', speer: true,
     sfeer: 'The Pathfinder Spear is not easily earned. Those who carry it walk first, so the others may walk home.', bron: 'Elder Mwangi of the Mkuki' },   // PROOI, zie "de Pathfinder Spear"
@@ -87962,8 +88035,18 @@ const MPC_WINKEL = [
   { k: 'goud', cat: 'wapen',     naam: 'Gold King sticks',         prijs: 80, uitleg: 'Black sticks with a golden lion head: half your strikes on a shield break off two pieces', eis: 'hout', sluit: ['klauw', 'ardhi'], stok: true },   // STOK.goudSchild, STOK.skins.goud
   { k: 'ardhi', cat: 'wapen', nieuw: true, naam: "Ardhi's Grip",   prijs: 80, uitleg: 'Hardwood wrapped in living vines, with a bone claw. Your strikes hit as Hardwood, and each hit has a small chance to give you a life back', eis: 'hout', sluit: ['klauw', 'goud'], stok: true,
     sfeer: 'Strike the earth and it remembers you. Strike for it, and it gives back.', bron: 'Mama Ardhi, root-keeper of the Bhubesi' },   // ARDHI, STOK.skins.ardhi
-  { k: 'slam', cat: 'wapen',     naam: 'Ground slam: heavier',     prijs: 50, uitleg: 'Your ground slam hits for a full life instead of half, and throws enemies further back', stok: true, duel: true,
-    uitlegDuel: 'Your ground slam costs your opponent a full life instead of half' },   // GK.zwaar
+  // de grondklap is de basis van de stokken (gratis): een halve treffer op hooguit 2 vijanden. Alles samen is wat hij was
+  // voor deze opsplitsing (GK.rang)
+  { k: 'gk', cat: 'wapen',       naam: 'Ground slam',              prijs: 0, basis: true, stok: true, duel: true,
+    uitleg: 'Part of your kit. Down and attack in the air: a wave that hits the first 2 enemies for half a life and pushes them back',
+    uitlegDuel: 'Part of your kit. Down and attack in the air: a wave that costs your opponent half a life' },
+  { k: 'slam', cat: 'wapen',     naam: 'Ground slam: heavier',     prijs: 40, reeks: 'gk', eis: 'gk', stok: true, duel: true,
+    uitleg: 'Your ground slam hits for a full life instead of half, and up to 3 enemies',
+    uitlegDuel: 'Your ground slam costs your opponent a full life instead of half' },   // GK.zwaar, GK.rang
+  { k: 'wijd', cat: 'wapen',     naam: 'Ground slam: wide quake',  prijs: 40, reeks: 'gk', eis: 'gk', stok: true,
+    uitleg: 'Your ground slam hits every enemy the wave reaches' },   // GK.rang
+  { k: 'schok', cat: 'wapen',    naam: 'Ground slam: shockwave',   prijs: 40, reeks: 'gk', eis: 'gk', stok: true,
+    uitleg: 'Your ground slam throws enemies much further back' },   // GK.zwaar.knock
   { k: 'leven', cat: 'charm',    naam: 'Extra life',               prijs: [60, 100, 150, 300], uitleg: 'One more life, for the rest of the game', duel: true, uitlegDuel: 'One more life in every round, for the rest of the duel' },
   { k: 'amulet', cat: 'charm',   naam: 'Gris-gris',                prijs: [40, 75, 110], duel: true, uitleg: ['A charm against harm: 10% chance a hit costs you no life',
                                                                             'Stronger charm: 20% chance', 'Strongest charm: 30% chance'] },   // GRISGRIS
@@ -88901,7 +88984,7 @@ function mpCoopNieuw(){
            zak: [], goud: 0, reeks: { n: 0, t: -99 }, eind: null,
            doodT: {}, reviveTon: {}, symbolen: [], reviveRust: {}, symId: 0,   // per slot: sinds wanneer dood, zijn revive-ton, zijn symbool
            leegQ: {}, losWeg: new Set(), losVorig: {}, gezien: new Map(), sleutelT: 0, zendT: 0,
-           koop: { fc: false, kracht: false, rond: false, slot: false, hout: false, slam: false, leven: 0, amulet: mpcBeginAmulet(), tas: 0 },   // wat ik in de winkel kocht (ieder het zijne)
+           koop: { kracht: false, rond: false, opp: false, slot: false, hout: false, slam: false, wijd: false, schok: false, leven: 0, amulet: mpcBeginAmulet(), tas: 0 },   // wat ik in de winkel kocht (ieder het zijne)
            wkKlaar: {}, mijnKlaar: false };   // Ready in de winkel per slot: de host telt iedereen, ieder weet wie al klaar is
 }
 // wat er in een ronde komt: willekeurig uit de soorten die aan staan, bij Both de helft van de keren de moeilijke
@@ -90397,13 +90480,21 @@ function mpcVertrekToon(){
 }
 // de prijslijst: wat het nu kost (een extra leven wordt duurder), en waarom het niet kan (null: het kan)
 // een item met trappen (prijs is een lijst: Extra life, Gris-gris) telt in koop hoe vaak je het kocht
-function mpcWinkelPrijs(q){ const P = pvp.solo && q.prijsSolo || q.prijs; return Array.isArray(P) ? P[Math.min(mpcWs().koop[q.k] || 0, P.length - 1)] : P; }   // Co-op solo: een eigen prijs (prijsSolo)
+function mpcWinkelPrijs(q){ if (q.reeks) return mpcKitPrijs(q); const P = pvp.solo && q.prijsSolo || q.prijs; return Array.isArray(P) ? P[Math.min(mpcWs().koop[q.k] || 0, P.length - 1)] : P; }   // Co-op solo: een eigen prijs (prijsSolo)
+// een upgrade van de kit: de zoveelste uit zijn reeks die je koopt (MPC_KIT_PRIJS), wat je al hebt telt niet mee als je hem zelf bekijkt
+function mpcKitPrijs(q){
+  const K = mpcWs().koop, n = MPC_WINKEL.filter(w => w.reeks === q.reeks && w !== q && K[w.k]).length;
+  return MPC_KIT_PRIJS[Math.min(n, MPC_KIT_PRIJS.length - 1)];
+}
+// de basis van de kit (Full Circle, de grondklap) heb je altijd, ook in een stand van voor deze opsplitsing
+function mpcHeeft(k){ const q = MPC_WINKEL.find(w => w.k === k); return !!(q && q.basis) || !!mpcWs().koop[k]; }
 // de uitleg op een kaart, per trap; Co-op solo heeft soms een eigen tekst (uitlegSolo)
 function mpcUitleg(q, trap){ const U = pvp.solo && q.uitlegSolo || pvp.dw && q.uitlegDuel || q.uitleg; return Array.isArray(U) ? U[Math.min(trap, U.length - 1)] : U; }
 // Silver Pride: met een teamgenoot, of in Co-op solo (dan voor jezelf)
 function mpcZhZien(){ return !pvp.dw && (pvp.solo || pvp.spelers.some(p => p !== pvp.mij)); }   // het Duel: geen teamgenoot
 function mpcWinkelHeb(q){
   if (q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach') return pfAantal() + spAantal() + ardhiAantal() >= 1 + RUG_MAX;   // samen een per speerplek (de hand en de rug), meer mag
+  if (q.basis) return true;                         // de basis van de kit: altijd Owned
   const K = mpcWs().koop; return Array.isArray(q.prijs) ? (K[q.k] || 0) >= q.prijs.length : (q.k in K) && !!K[q.k]; }
 // de speerspullen (speer: true) ziet een stokspeler niet, en Hardwood sticks (stok: true) alleen hij
 function mpcWinkelVoorMij(q){ if (pvp && pvp.dw && !q.duel) return false; return stokAan() ? !q.speer : !q.stok; }   // het Duel: alleen wat duel: true heeft   // Silver Pride is van de stokken, de veren van de speer (ook solo)
@@ -90414,7 +90505,7 @@ function mpcWinkelNiet(q, vast){
   else if (mpcWinkelHeb(q)) r = q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach' ? 'All your spear slots already hold a special spear.'
                              : q.k === 'tas' ? 'Your bag is as big as it gets (' + TAS.max + ' slots).'
                              : Array.isArray(q.prijs) ? 'Sold out: you bought all three.' : 'You already have this.';
-  else if (q.eis && !K[q.eis]) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.eis).naam + ' first.';
+  else if (q.eis && !mpcHeeft(q.eis)) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.eis).naam + ' first.';
   else if (q.sluit && [].concat(q.sluit).some(k => K[k])) r = 'You chose ' + MPC_WINKEL.find(w => w.k === [].concat(q.sluit).find(k => K[k])).naam + '.';   // een keuze: het een of het ander (of een lijst)
   else if (q.kivuli && islotKivKoop) r = 'Kivuli sells you only one thing.';   // ISLOT
   else if (q.kivuli && invVol()) r = 'Your bag is full.';
@@ -90563,7 +90654,7 @@ function mpcBetaald(q){
 function mpcVerkoopPrijs(q){ return Math.max(1, Math.floor(mpcBetaald(q) * MPC_VERKOOP)); }
 // hoeveel je ervan hebt om te verkopen (0: niets, dan is er geen verkoopknop)
 // vaardigheden die je geleerd hebt (en Extra life) blijven van jou: niet te verkopen, niet in de verkoopstand
-const MPC_VERKOOP_NOOIT = ['fc', 'kracht', 'rond', 'slot', 'tas', 'slam', 'ardhiroots', 'ardhibloom', 'leven', 'geef'];
+const MPC_VERKOOP_NOOIT = ['fc', 'kracht', 'rond', 'opp', 'slot', 'tas', 'gk', 'slam', 'wijd', 'schok', 'ardhiroots', 'ardhibloom', 'leven', 'geef'];
 function mpcVerkoopbaar(q){ return !q.kivuli && !MPC_VERKOOP_NOOIT.includes(q.k); }
 function mpcVerkoopHeb(q){
   const K = mpcWs().koop;
@@ -90887,7 +90978,8 @@ function mpcInfoToon(){
   koop.onclick = () => mpcWinkelKoop(q, k.aan);
 }
 // het plaatje van een artikel: de speren, de kalebas en Silver Pride uit hun eigen map, de rest uit items/winkel/ (Grok, in de stijl van de winkelspullen; de stokken zijn de echte stokken uit het spel)
-const MPC_IKOON_IMG = { tas: 1, fc: 1, kracht: 1, rond: 1, slot: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, ardhi: 1, ardhiroots: 1, ardhibloom: 1 };
+// een naam in plaats van 1: het plaatje van een ander artikel (de nieuwe upgrades van de kit hebben nog geen eigen plaatje)
+const MPC_IKOON_IMG = { tas: 1, fc: 1, kracht: 1, rond: 1, opp: 'fc', slot: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, gk: 'slam', wijd: 'slam', schok: 'slam', ardhi: 1, ardhiroots: 1, ardhibloom: 1 };
 // Give 5 gold: de kleuren van een outfit als stipjes achter zijn naam. Mkuki uit zijn zones (broek, schort, riem), Outfit 1
 // is de skin zelf; de stoktribe: broek en leeuwenvacht
 const MPC_SET_KLEUR = { mk1: ['#3c3839', '#bb8e63', '#88231f'],
@@ -90920,7 +91012,8 @@ function mpcBeeld(q, aan){
     case 'bennu': return '<img src="items/bennu/veren.png" alt="">';   // Feathers of the Bennu: drie roze veren (tools/bennu_item.py)
     case 'zilverhart': return '<span class="zhbeeld"><img src="items/zilverhart/hart.png" alt=""><img class="zhmed" src="items/zilverhart/leeuw_medaillon.png" alt=""></span>';   // Silver Pride: het leeuwenmedaillon linksboven
   }
-  return MPC_IKOON_IMG[q.k] ? '<img src="items/winkel/' + q.k + '.png" alt="">' : '';
+  const f = MPC_IKOON_IMG[q.k];
+  return f ? '<img src="items/winkel/' + (f === 1 ? q.k : f) + '.png" alt="">' : '';
 }
 // You carry, in het zijpaneel: je speren (hand en rug, zoals in de inventory) en wat er in je tas zit
 function mpcDraagToon(){
@@ -90991,7 +91084,7 @@ function mpcWinkelToon(){
                       : q.k === 'piercer' && spAantal() ? 'You have ' + spAantal() + ' of ' + (1 + RUG_MAX)
                       : q.k === 'ardhireach' && ardhiAantal() ? 'You have ' + ardhiAantal() + ' of ' + (1 + RUG_MAX)
                       : mpcUitleg(q, trap);
-      prijs.textContent = heb ? (Array.isArray(q.prijs) || q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach' ? 'Sold out' : 'Bought') : mpcWinkelPrijs(q) + ' gold';
+      prijs.textContent = heb ? (q.basis ? 'Owned' : Array.isArray(q.prijs) || q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach' ? 'Sold out' : 'Bought') : mpcWinkelPrijs(q) + ' gold';
       if (q.nieuw && !heb){ const n = document.createElement('span'); n.className = 'wknieuw'; n.textContent = 'NEW'; tekst.append(n); }
       tekst.append(naam, uit, prijs);
       b.append(beeld, tekst);
@@ -91027,10 +91120,10 @@ function mpcWinkelToon(){
   winkelTasToon();
   if (wkkAan()) wkkToon();                          // de winkel als kamer: het doek (WKK)
 }
-// Full Circle in Co-op: wat je kocht. De twee upgrades mogen samen (anders dan de keuze in de talent tree)
+// Full Circle in Co-op: de basis van de speer (altijd), en wat je erop kocht. De upgrades mogen samen (anders dan de keuze
+// in de talent tree); opportunist kiest geen soort maar wie open is (fcOpenDoel)
 function mpcFcModus(){
   const K = pvp.coop.koop;
-  if (!K.fc) return null;
   return K.kracht && K.rond ? 'kracht_rond' : K.kracht ? 'kracht' : K.rond ? 'rond' : 'basis';
 }
 pvpEl('btnpvp').onclick = () => { pvpStatus(''); showMenu('menuPvp'); mkVoorWarm(); };   // de outfits alvast laden en kleuren (MK_WARM)
