@@ -9249,14 +9249,14 @@ const STAD_17 = {
               {x: -3240, hoog: 2},
               {x: -4000, hoog: 3, aan: 1.0},
               {x: 380, hoog: 1, gordijn: 'indigo_streep'},          // 3: de ververij, op het eerste terras
-              {x: 2700, hoog: 2, soort: 'koopman', gordijn: false},  // 4: Duka, op het bovenste terras (E: de winkel)
+              {x: 2700, hoog: 2, soort: 'winkel'},  // 4: Duka, het winkelhuis op het bovenste terras (E bij de toonbank: de winkel)
               {x: 3250, hoog: 2, balkon: 'nis', gordijn: 'terracotta'} ],   // 5: het huis met het balkon
     galerijen: [ {van: 0, tot: 0, h: 401, meer: [0.3, 0]}, {van: 1, tot: 2, h: 401} ],
     kramen: [ {x: -2860, soort: 'riet'}, {x: 1750, soort: 'doek', f: 1} ],
     luifels: [ {gevel: 0, wand: 'r', h: 300, raam: true, raamHoog: 0.56, maat: 0.45, stijl: 'strak', ritme: true} ],
     voet: [ {x: -1330, stuk: 'kruik'}, {x: -3390, stuk: 'stenen'} ],
     pleinwanden: [ {x: -300} ],
-    aquaduct: { x: 1150, n: 4, f: 1, h: 140 },          // de bogen achter de Waterhof, de leeuw spuwt in de vijver
+    aquaduct: { x: 1150, n: 4, f: 1, h: 140 },          // de bogen achter de Waterhof, de leeuw spuwt water in de verte
     volk: [ {x: 760, k: 'dorpelinge', kleur: 'rood', f: 1}, {x: 1600, k: 'dorpeling', kleur: 'blauw'},
             {x: 2560, k: 'dorpelinge', kleur: 'blauw'}, {x: 3560, k: 'dorpeling', kleur: 'rood', f: 1} ]
   },
@@ -9292,7 +9292,7 @@ const STAD_17 = {
   cliffs: [ {x: -4590, s: 1.6} ],
   ends: [ {x: -4200} ],
   tips: [ { x: 3500, t: 'Test level: the Water Court of Ishmul. Walk down to the square and into the town' },
-          { x: 2900, t: 'Duka lives here: press E at his door' } ]
+          { x: 2900, t: 'Duka keeps shop here: press E at his counter' } ]
 };
 const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17];
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
@@ -38779,9 +38779,9 @@ function stadLeesBasis(o){
            trappen: (o.trappen || []).map(stadTrapLees),
            // het plein: de pleinwand (x is het midden), de put (x het midden) en de poorten met hek (x het midden; hek 'open' of 'dicht')
            pleinwanden: (o.pleinwanden || []).map(q => ({ x: n(q.x), f: q.f ? 1 : 0 })),
-           // het aquaduct (Stad 17): x de bek van de leeuw, n middenstukken, h de voet, f gespiegeld, tot waar het water landt
+           // het aquaduct (Stad 17): x de bek van de leeuw, n middenstukken, h de voet, f gespiegeld
            ...(o.aquaduct ? { aquaduct: { x: n(o.aquaduct.x), n: n(o.aquaduct.n || 0), f: o.aquaduct.f ? 1 : 0,
-                                          ...(o.aquaduct.h != null ? { h: n(o.aquaduct.h) } : {}), ...(o.aquaduct.tot != null ? { tot: n(o.aquaduct.tot) } : {}) } } : {}),
+                                          ...(o.aquaduct.h != null ? { h: n(o.aquaduct.h) } : {}) } } : {}),
            putten: (o.putten || []).map(q => ({ x: n(q.x), f: q.f ? 1 : 0, ...(q.luifel === 'l' || q.luifel === 'r' ? { luifel: q.luifel } : {}) })),
            // een losse luifel zonder put: x is waar het midden van de put zou staan, kant 'l' of 'r' zoals luifel bij een put
            // of aan de muur van een huis (gevel, wand 'l' of 'r'): de paal tegen die muur, de doek steekt van het huis af de
@@ -39583,10 +39583,13 @@ const STAD_DEUR = {
 let stadDeurStaat = {};                  // 'gevel:verdieping' -> { open, uitT }
 const stadDeurKey = d => (d.gevel | 0) + ':' + (d.verdieping | 0);
 const stadDeurTelt = sp => !!(sp && sp.deur && sp.kind !== 'panter' && sp.kind !== 'hyenas' && !sp.boss);
+// een winkelhuis met een binnenkant (de winkel van Duka in Stad 17): de toonbank op de plek van de deur is dan de weg naar
+// binnen. Alleen beneden; er komt geen deur, gordijn of vijand uit (die vragen de deur niet aan een winkelhuis)
+function stadWinkelIn(d){ return !(d.verdieping | 0) && binnenLijst().some(b => b.gevel === (d.gevel | 0)); }
 // de maat van een deur: het gat in wereld-x (l, r, cx) en sprite-hoogte (vloer, top), of null als hij er niet is
 function stadDeurMaat(d, scale, gat){
   if (!stadAan() || !d) return null;
-  const g = (level.stad.gevels || [])[d.gevel | 0]; if (!g || stadGeenDeur(g)) return null;   // een winkelhuis heeft geen deur
+  const g = (level.stad.gevels || [])[d.gevel | 0]; if (!g || (stadGeenDeur(g) && !stadWinkelIn(d))) return null;   // een winkelhuis heeft geen deur
   const m = stadGevelMaat(g, scale), v = d.verdieping | 0;
   if (v < 0 || v >= m.hoog) return null;
   const D = STAD_DEUR, s = (v ? D.boven : 1) * (m.G.deur || 1), A = CHAR_H / STAD.gevel.amir, R = gat || D.gat;
@@ -47662,13 +47665,12 @@ function stadPleinWandTeken(groundY, scale, cx, zicht){
   }
 }
 // ---- het aquaduct: een rij bogen achter de huizen, met een leeuw die water spuwt (de Waterhof, Stad 17) ----
-// stad.aquaduct: {x, n, h, f, tot}. Drie platen uit tools/waterhof_knip.py: het stuk met het torentje, n keer het middenstuk
+// stad.aquaduct: {x, n, h, f}. Drie platen uit tools/waterhof_knip.py: het stuk met het torentje, n keer het middenstuk
 // (van het midden van de ene boog tot het midden van de volgende, dus het herhaalt naadloos) en het eind met de leeuw. Een
 // middenstuk wordt afgeknipt op het midden van de pijler van het torentje en van het eind, en die twee liggen eroverheen:
 // zo zie je door hun bogen niets van een middenstuk. x is waar de bek van de leeuw staat, f spiegelt (de leeuw links), h de
 // hoogte waarop de voet staat (zonder: het terrein onder de bek), en de voet staat lift Amir hoger (verder weg) en in de nevel,
-// zoals de pleinwand. Het water valt uit de bek tot op de hoogte tot (zonder: het terrein onder de bek), na de terrassen
-// getekend (aquaductStraalTeken). Maten in px van de platen: pijler het midden van de pijler waar het middenstuk aansluit,
+// zoals de pleinwand. Het water valt uit de bek tot de voet, in de verte: de terrassen en de brug liggen ervoor. Maten in px van de platen: pijler het midden van de pijler waar het middenstuk aansluit,
 // bek waar het water uit de bek komt.
 var AQUADUCT = { dir: 'waterhof/', amir: 250, lift: 0.13, nevel: 0.24, h: 930,
   eind:   { k: 'aqEind',   src: 'aq_eind.png',   w: 502, pijler: 84, bek: [408, 735] },
@@ -47712,23 +47714,12 @@ function aquaductTeken(groundY, scale, cx, zicht){
     };
     for (let i = 0; i <= m.n; i++) stuk(A.midden, A.toren.pijler + i * A.midden.w - A.midden.pijler, A.toren.pijler, m.pn);
     stuk(A.toren, 0); stuk(A.eind, m.pn - A.eind.pijler);
-  }
-}
-// het water uit de bek: na de terrassen, zodat het voor de rand van het terras langs in de vijver valt
-function aquaductStraalTeken(groundY, scale, cx){
-  const S = level && level.stad; if (!S || !S.aquaduct || !stadKlaar(AQUADUCT.eind.k)) return;
-  const A = AQUADUCT;
-  for (const q of [].concat(S.aquaduct)){
-    const m = aquaductMaat(q, scale), f = m.f, sx = cx + (m.left - world);
-    if (sx > W / viewZoom() + W || sx + m.w < -W) continue;
-    const top = aquaductVoet(q, groundY, scale) - A.h * f;
-    const bx = cx + (q.x - world), by = top + A.eind.bek[1] * f;
-    const y1 = groundY - (q.tot != null ? q.tot : terrainH(q.x)) * scale, bw = A.straal * CHAR_H * scale;
-    if (y1 <= by) continue;
-    ctx.save(); ctx.globalAlpha = 0.88;
-    waterValGordijn(bx - bw, bx + bw, by, y1, WATER.soort.fontein.v, 17, false, 0);
+    // het water uit de bek valt in de verte, tot de voet van het aquaduct: de terrassen en de brug liggen ervoor
+    const bx = cx + (q.x - world), by = top + A.eind.bek[1] * f, bw = A.straal * CHAR_H * scale * 0.8;   // in de verte iets dunner
+    ctx.save(); ctx.globalAlpha = 0.7;
+    waterValGordijn(bx - bw, bx + bw, by, gy, WATER.soort.fontein.v * 0.8, 17, false, 0);
     ctx.restore();
-    waterKomSchuim(bx, y1, bw * 3, CHAR_H * scale * 0.014, 23);
+    waterKomSchuim(bx, gy, bw * 3, hh * 0.01, 23);
   }
 }
 function stadPleinPoortTeken(groundY, scale, cx, zicht){
@@ -70342,7 +70333,6 @@ function loop(now){
     inhamNa(groundY, scale, cx);                  // het grillige plafond van die gang, de schaduw en de worteltjes
     waterFonteinTeken(groundY, scale, cx, true);   // een fontein die op een terras staat, over de rand van dat terras
     waterTerrasTeken(groundY, scale, cx);          // het beekje op een terras naar zijn waterval (zie "water")
-    aquaductStraalTeken(groundY, scale, cx);       // het water uit de bek van de leeuw op het aquaduct, in de vijver
     stadVoorTeken(groundY, scale, cx, true);       // kramen en voetdecor op een hoger stuk straat: op het terras, niet erachter
     binnenNa(groundY, scale, cx);                 // binnen: het schemer, het licht van de ramen en de stofjes (zie "binnen")
 

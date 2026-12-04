@@ -102,12 +102,13 @@ Plaat: `design/stad/waterhof/leeuwfontein.png`, geknipt met `tools/waterhof_knip
 
 ### Het aquaduct (`stad.aquaduct`)
 
-Een rij bogen achter de huizen, in de nevel zoals de pleinwand: `{x, n, h, f, tot}`, `x` de bek van de leeuw op de laatste
+Een rij bogen achter de huizen, in de nevel zoals de pleinwand: `{x, n, h, f}`, `x` de bek van de leeuw op de laatste
 pijler, `n` het aantal middenstukken, `h` de hoogte van de voet (zonder: het terrein onder de bek), `f` spiegelt (de leeuw
-links), `tot` waar het water landt. Drie platen (`aq_toren`, `aq_midden`, `aq_eind`, uit dezelfde Grok-plaat): het middenstuk
+links). Drie platen (`aq_toren`, `aq_midden`, `aq_eind`, uit dezelfde Grok-plaat): het middenstuk
 loopt van het midden van de ene boog tot het midden van de volgende en herhaalt dus naadloos; het wordt afgeknipt op het
 midden van de pijler van het torentje en van het eind, en die liggen eroverheen (`aquaductTeken`, maten in `AQUADUCT`). Het
-water uit de bek komt na de terrassen (`aquaductStraalTeken`), zodat het voor de rand langs in de vijver valt.
+water uit de bek valt in de verte tot de voet van het aquaduct, in dezelfde beurt: de terrassen en de brug liggen ervoor
+(eerst viel het na de terrassen in de vijver, maar dan stond het voor de brug en leek het dichtbij).
 
 De diepte telt mee in `waterDepthAt`, dus de spetters, het watergeluid, het wegzakken en de speer die in het water verloren
 gaat werken voor elke vorm zoals bij de oude poel.
