@@ -11235,7 +11235,7 @@ function raidPoortDoel(o){
   if (!buiten(o.x) || (o.base || 0) > CHAR_H * 0.5) return null;
   if (!dead && buiten(world)) return null;
   for (const p of pvp.spelers) if (p !== 0 && mpcGastDoel(p) && buiten(pvpAnderNu(p).x)) return null;
-  if (o.mpSoort === 'chaser' && raidIemandHoog()) return null;   // de chaser: staat er iemand op de wal of hoger, dan springt hij erheen (BAN_OP)
+  if (o.mpSoort === 'chaser') return null;   // de chaser slaat niet op de poort: hij klimt over de wal naar je toe (BAN_OP) en springt binnen af (BAN_GJ)
   return 'P';
 }
 // De poort is kapot: slaat deze mens op de deur van het huis van het dorpshoofd? Ja als hij op de grond staat en de deur
@@ -23339,13 +23339,15 @@ const PROPS = {
   rw_varen_2: { src: 'design/regenwoud/decor/varen_2.png', h: 0.95, sink: 0.06, placeOnly: true, lui: true, r: 1.43, rw: 'varen', naam: 'Reuzenblad breed' },
   rw_varen_3: { src: 'design/regenwoud/decor/varen_3.png', h: 1.3, sink: 0.06, placeOnly: true, lui: true, r: 0.89, rw: 'varen', naam: 'Reuzenblad met bloem' },
   // savannehutten recht van voren, in de stijl van Ishmul (zie de stijlsheet en notities/stijlproef.md); h zo dat de deur ~1,2 Amir is
-  hut_rond:         { src: 'design/savanne/hutten/hut_rond.png',         h: 2.6, sink: 0.02, placeOnly: true, lui: true, r: 1.15, naam: 'Hut rond' },
-  hut_koepel_groot: { src: 'design/savanne/hutten/hut_koepel_groot.png', h: 2.9, sink: 0.02, placeOnly: true, lui: true, r: 1.26, naam: 'Hut koepel groot' },
-  hut_koepel_hoog:  { src: 'design/savanne/hutten/hut_koepel_hoog.png',  h: 4.0, sink: 0.02, placeOnly: true, lui: true, r: 0.92, naam: 'Hut koepel hoog' },
+  // sink 0.003: de plaat heeft onderaan zelf een randje aarde; met 0,02 zakte de muurvoet tot op de voetlijn en leek het of
+  // Amir en de vijanden op de hut stonden. Nu staat de voet net achter de voeten, zoals de tent en de rots van The Raid
+  hut_rond:         { src: 'design/savanne/hutten/hut_rond.png',         h: 2.6, sink: 0.003, placeOnly: true, lui: true, r: 1.15, naam: 'Hut rond' },
+  hut_koepel_groot: { src: 'design/savanne/hutten/hut_koepel_groot.png', h: 2.9, sink: 0.003, placeOnly: true, lui: true, r: 1.26, naam: 'Hut koepel groot' },
+  hut_koepel_hoog:  { src: 'design/savanne/hutten/hut_koepel_hoog.png',  h: 4.0, sink: 0.003, placeOnly: true, lui: true, r: 0.92, naam: 'Hut koepel hoog' },
   // de achterkant van het dorp (DORP): dezelfde hutten zonder deur of gat, voor de tweede rij in de tussenlaag, en een stuk
   // erfmuur (de achtermuur van The Raid met zijn kap, afgebrokkelde einden); uit tools/hut_achter.py
-  hut_rond_achter:   { src: 'design/savanne/hutten/hut_rond_achter.png',   h: 2.6, sink: 0.02, placeOnly: true, lui: true, r: 1.15, naam: 'Hut rond (achter)' },
-  hut_koepel_achter: { src: 'design/savanne/hutten/hut_koepel_achter.png', h: 2.9, sink: 0.02, placeOnly: true, lui: true, r: 1.26, naam: 'Koepel (achter)' },
+  hut_rond_achter:   { src: 'design/savanne/hutten/hut_rond_achter.png',   h: 2.6, sink: 0.003, placeOnly: true, lui: true, r: 1.15, naam: 'Hut rond (achter)' },
+  hut_koepel_achter: { src: 'design/savanne/hutten/hut_koepel_achter.png', h: 2.9, sink: 0.003, placeOnly: true, lui: true, r: 1.26, naam: 'Koepel (achter)' },
   erf_muur:          { src: 'design/savanne/wal/erfmuur.png',              h: 1.6, sink: 0.02, placeOnly: true, lui: true, r: 6.06, naam: 'Erfmuur' },
   // de savannerotsen van de richels (KOPJE) als losse props, op hun maat in KOPJE (wereld per px), vooral voor de tussenlaag (TUSSEN)
   sav_kopje:      { src: 'design/savanne/rotsen/kopje.png',      h: 2.51, sink: 0.005, placeOnly: true, lui: true, r: 1.29, naam: 'Kopje' },
@@ -57242,8 +57244,10 @@ function banGjKraam(x){
 function banGjHoog(px){ return px * banSetScale('afzet') / nowScale(); }
 // de rand van zijn vloer in richting dir: de eerste plek waar het naar beneden gaat (dropAhead), of null
 function banGjRand(s, dir, halfL){
+  const b0 = s.base || 0;
   for (let d = 20; d <= BAN_GJ.zoek; d += 20){
-    const nx = s.x + dir * d;
+    const nx = s.x + dir * d, hier = vloerBij(nx, b0);
+    if (hier > b0 + BAN_OP.stap && !opstapBij(nx, b0, hier)) return null;   // een wand ervoor: daar komt hij niet langs
     if (dropAhead(nx + dir * halfL, s.base || 0, undefined, undefined, nx)) return nx;
   }
   return null;
@@ -57303,6 +57307,7 @@ const BAN_OP = {
   stap: 30,             // een trede is minstens zoveel hoger dan hij staat
   max: 215,             // en hooguit zoveel (de kar is 174, kar naar kisten 167, kisten naar de wal 184)
   zoek: 900,            // zo ver zoekt hij een trede (wereld-px)
+  diep: 4,              // zoveel treden kijkt hij vooruit (banOpVerder)
   elke: 0.2,            // zo vaak (s) zoekt hij opnieuw
   aanloop: 50,          // zo dicht bij de rand (bovenop zijn halve lijf) zet hij af
   voor: 45,             // zo ver voorbij de rand landt hij (bovenop zijn halve lijf)
@@ -57313,9 +57318,26 @@ const BAN_OP = {
   houd: 0.12            // en zo kort blijft hij laag zitten
 };
 // wil de chaser omhoog: zijn doel staat hoger dan hij
-function banOpWil(s){ return !!s.chaser && vloerBij(playerX(), ph) > (s.base || 0) + BAN_OP.min; }
+function banOpWil(s){ return !!s.chaser && banOpDoelH(s) > (s.base || 0) + BAN_OP.min; }
+// hoe hoog de chaser moet komen: de vloer van zijn doel, of de top van een wand die tussen hem en zijn doel staat (de wal
+// van The Raid met de poort dicht, een huis): dan klimt hij erover en springt aan de andere kant af (BAN_GJ). Even bewaard
+function banOpDoelH(s){
+  const nu = performance.now();
+  if (s.opHt != null && nu - s.opHt < 200 && Math.abs(s.opHx - s.x) < 24 && s.opHb === (s.base || 0)) return s.opH;
+  const b0 = s.base || 0, px = playerX(), d = px < s.x ? -1 : 1, n = Math.min(Math.abs(px - s.x), BAN_OP.zoek * 2);
+  let h = vloerBij(px, ph);
+  for (let dd = 16; dd < n; dd += 16){
+    const x = s.x + d * dd, hier = vloerBij(x, b0);
+    if (gatOp(x, b0)) break;                                       // een ravijn: daar gaat hij niet overheen (regel 7)
+    if (hier > b0 + BAN_OP.stap && !opstapBij(x, b0, hier)){ h = Math.max(h, hier); break; }
+  }
+  s.opH = h; s.opHt = nu; s.opHx = s.x; s.opHb = b0;
+  return h;
+}
 // een trede in richting d: { d, rand, f, x1 } (de rand, de hoogte bovenop, waar hij landt), of null
-function banOpZoekKant(s, d, doelH, halfL){
+// diepte: hoe ver de vooruitblik al is (banOpVerder). Een trede telt alleen als hij daarvandaan verder kan: hoog genoeg,
+// of nog een trede verder, of een open weg op die hoogte. Zo springt hij niet op een doodlopende trede (de spawnrots, de tempel)
+function banOpZoekKant(s, d, doelH, halfL, diepte){
   const b0 = s.base || 0;
   let laag = null;                                                // waar zijn vloer wegviel (een naad tussen twee platen telt niet)
   for (let dd = 0; dd <= BAN_OP.zoek; dd += 16){
@@ -57328,6 +57350,7 @@ function banOpZoekKant(s, d, doelH, halfL){
       const x1 = d > 0 ? Math.min(x + halfL + BAN_OP.voor, (x + eind) / 2 + Math.max(0, (eind - x) / 2 - halfL * 0.5))
                        : Math.max(x - halfL - BAN_OP.voor, (x + eind) / 2 - Math.max(0, (x - eind) / 2 - halfL * 0.5));
       if (Math.abs(vloerBij(x1, f) - f) > 2 || gatOp(x1, f)) return null;
+      if (!banOpVerder(x1, f, doelH, halfL, (diepte || 0) + 1)) return null;   // doodlopend: deze niet
       return { d, rand: x, f, x1 };
     }
     const hier = vloerBij(x, b0);
@@ -57340,13 +57363,29 @@ function banOpZoekKant(s, d, doelH, halfL){
   }
   return null;
 }
+// kan de chaser vanaf (x, f) verder naar zijn doel: hoog genoeg, nog een trede (tot BAN_OP.diep diep), of een open weg op
+// die hoogte naar zijn doel dat verder weg is dan hij zoekt
+function banOpVerder(x, f, doelH, halfL, diepte){
+  if (f >= doelH - BAN_OP.min) return true;
+  if (diepte > BAN_OP.diep) return false;
+  const px = playerX(), d = px < x ? -1 : 1, p = { x, base: f };
+  if (banOpZoekKant(p, d, doelH, halfL, diepte)) return true;
+  if (Math.abs(px - x) < BAN_OP.zoek * 0.5 && banOpZoekKant(p, -d, doelH, halfL, diepte)) return true;
+  if (Math.abs(px - x) <= BAN_OP.zoek) return false;
+  for (let dd = 16; dd <= BAN_OP.zoek; dd += 16){                 // ver weg: loopt de weg op deze hoogte door?
+    const xx = x + d * dd, hier = vloerBij(xx, f);
+    if (hier > f + BAN_OP.stap && !opstapBij(xx, f, hier)) return false;
+    if (gatOp(xx, f) || dropAhead(xx, f, undefined, undefined, x)) return false;
+  }
+  return true;
+}
 // waar de chaser naartoe moet om omhoog te komen (een keer per BAN_OP.elke), of null
 function banOpDoel(s, naarJe, dt){
   if (!banOpWil(s) || s.rust > 0 || (s.air || 0) > 0){ s.opZoek = null; return null; }
   s.opZoekT = (s.opZoekT || 0) - dt;
   if (s.opZoekT > 0 && s.opZoek !== undefined) return s.opZoek;
   s.opZoekT = BAN_OP.elke;
-  const doelH = vloerBij(playerX(), ph), halfL = BAN_LIJF.half * banScale();
+  const doelH = banOpDoelH(s), halfL = BAN_LIJF.half * banScale();
   let z = banOpZoekKant(s, naarJe, doelH, halfL);
   if (!z && Math.abs(playerX() - s.x) < BAN_OP.zoek * 0.5) z = banOpZoekKant(s, -naarJe, doelH, halfL);   // zijn doel boven hem: de andere kant
   s.opZoek = z;
@@ -57936,16 +57975,20 @@ function updateBandiet(s, dt, plats, cliff){
   }
   // de chaser staat hoger dan Amir: naar de rand rennen en eraf springen (BAN_GJ)
   let loop = naarJe;
-  const gd = banGjRichting(s, naarJe);
   const halfL = BAN_LIJF.half * banScale();
+  // moet de chaser omhoog (zijn doel staat hoger, of er staat een wand tussen, zoals de wal met de poort dicht), dan
+  // springt hij niet af maar zoekt een trede (BAN_OP); is er geen trede en staat hij zelf op iets hoogs (de spawnrots),
+  // dan springt hij er aan Amirs kant af en zoekt beneden verder
+  const wil = !!s.chaser && banOpWil(s);
+  let gd = wil ? 0 : banGjRichting(s, naarJe);
+  const op = wil ? banOpDoel(s, naarJe, dt) : null;
+  if (wil && !op && (s.base || 0) > BAN_OP.stap && banGjRand(s, naarJe, halfL) != null) gd = naarJe;
   if (gd){
     if (dropAhead(s.x + gd * (halfL + 24), s.base || 0, undefined, undefined, s.x + gd * 24) && banGjLanding(s, gd, plats, cliff)){
       banGjStart(s, gd); return;
     }
     loop = gd; s.face = gd;
   }
-  // de chaser staat lager dan Amir: naar de voet van een trede rennen en erop springen (BAN_OP)
-  const op = !gd && s.chaser ? banOpDoel(s, naarJe, dt) : null;
   if (op){
     if (Math.abs(op.rand - s.x) <= halfL + BAN_OP.aanloop){ banOpStart(s, op); return; }
     loop = op.d; s.face = op.d;
@@ -62910,7 +62953,8 @@ function updateZweepman(s, dt, plats, cliff){
 // De frames kijken naar links; per set een vierkant canvas, voet de grondlijn en ax het voetpunt (gemeten, mediaan).
 const JAS_ROOT = 'enemies/jasusi/';
 const JAS = {
-  fig: 352, hShare: 1.12,          // de staande figuur (groet) in px, en hoe groot t.o.v. Amir (iets kleiner dan de bandiet)
+  fig: 352, hShare: 1.22,          // de staande figuur (groet) in px, en hoe groot t.o.v. Amir: zo groot als de bandiet (BAN_H_SHARE),
+                                   // want in zijn vechtsets staat hij diep gebukt en oogde hij op 1,12 kleiner dan Amir
   half: 62,                        // halve lijfbreedte in px, voor de botsing en de nbox
   sets: {
     idle:    { n: 47,  c: 464, voet: 400, ax: 241, fps: 24, lus: true },
@@ -62920,14 +62964,18 @@ const JAS = {
     dood:    { n: 100, c: 464, voet: 401, ax: 239, fps: 30 },
     onthul:  { n: 70,  c: 464, voet: 415, ax: 238, fps: 24 },
     groet:   { n: 76,  c: 464, voet: 415, ax: 238, fps: 24 },
-    aanbied: { n: 90,  c: 464, voet: 427, ax: 209, fps: 24 },
+    // aanbied: hij staat eerst zoals de groet (voeten op 413) en doet dan een stapje naar de camera (tot 426); met een vaste
+    // voet 427 zweefde hij het eerste stuk boven zijn schaduw, dus de voetlijn per beeld (voetF: [vanaf frame, voet], gemeten)
+    aanbied: { n: 90,  c: 464, voet: 427, ax: 209, fps: 24, voetF: [[0, 414], [32, 419], [34, 424], [35, 426], [44, 427]] },
     loop:    { n: 24,  c: 464, voet: 414, ax: 226, fps: 24, lus: true },   // vermomd: hij wandelt met de mand (op zijn plek getekend)
     kijk:    { n: 69,  c: 464, voet: 415, ax: 261, fps: 24 }               // vermomd: schichtig over zijn schouder
   },
   goedSets: ['groet', 'aanbied', 'onthul', 'loop', 'kijk'],   // laden pas als er een vermomde spion is
-  // de aanval in stukken (bron/aanval_reeks.json) met een eigen tempo: de tell en het opveren rustig, de steek vlot
-  // (de opdrachtgever vond hem traag), het herstel en terug naar de idle beweeglijk (regel 19: zijn open moment beweegt)
-  aanvalFps: [[28, 30], [46, 30], [123, 62], [171, 34], [214, 40]],
+  // de aanval in stukken (bron/aanval_reeks.json) met een eigen tempo. De clip is 8,9 s en zit vol stilstand: 18 tot 72
+  // is bijna een stilstaande hurk, 108 tot 170 de uitgestoken arm. Die stukken gaan op hoge fps voorbij (er blijft
+  // beweging over, geen stilstaand beeld, regel 19), de tell blijft leesbaar. Samen zo'n 2,8 s, de dolk raakt na 1,1 s
+  // (was 5 s en 2,1 s; de opdrachtgever vond hem veel te traag)
+  aanvalFps: [[28, 50], [72, 150], [100, 90], [125, 60], [171, 90], [214, 60]],
   raak: [100, 124],                // in deze frames van de aanval raakt de dolk
   dolk: { van: 40, tot: 215, laag: 110, hoog: 320 },   // het dolkvak in px voor zijn voetpunt (naar voren) en boven de grond
   renV: 210, sluipV: 130,          // wereld-px/s
@@ -63201,6 +63249,12 @@ function jasOntsnapt(s){
 }
 // tekenen in de lus: het frame, de schaduw, de balk en de tekstwolk; de botsing staat in het tekenblok
 function jasFrameImg(s){ const b = jasBank[s.set]; return b && b[Math.min(s.frame, b.length - 1)]; }
+// de grondlijn van zijn huidige beeld: een set waarin zijn voeten verschuiven (het stapje van aanbied) heeft er een per beeld
+function jasVoet(s){
+  const S = JAS.sets[s.set]; let voet = S.voet;
+  if (S.voetF) for (const [f, v] of S.voetF) if (s.frame >= f) voet = v;
+  return voet;
+}
 function jasTeken(s, bodyX, voeten, gs, alpha){
   const S = JAS.sets[s.set], img = jasFrameImg(s), face = s.state === 'dood' ? s.deadFace : s.face;
   if (!img || !imgReady(img)) return;
@@ -63208,7 +63262,8 @@ function jasTeken(s, bodyX, voeten, gs, alpha){
   ctx.translate(bodyX, voeten);
   if (face === 1) ctx.scale(-1, 1);
   if (s.state === 'goed' && s.set === 'groet' && s.frame === 0) ctx.scale(1, 1 + 0.008 * Math.sin(s.t * 2.4));   // vermomd stil: hij ademt
-  ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img, -S.ax * gs, -S.voet * gs, S.c * gs, S.c * gs);
+  const voet = jasVoet(s);
+  ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img, -S.ax * gs, -voet * gs, S.c * gs, S.c * gs);
   ctx.restore();
 }
 // de gele balk Sabotaging (of Stealing) boven zijn hoofd
@@ -63233,7 +63288,7 @@ function jasKey(s){ return s.mpId != null ? 'm' + s.mpId : s; }
 function jasZegTeken(s, x, top, scale){
   const k = jasKey(s), z = jasZegMap.get(k); if (!z) return;
   const over = z.tot - performance.now() / 1000;
-  if (over <= 0 || s.state !== 'goed'){ jasZegMap.delete(k); return; }
+  if (over <= 0 || (z.goed !== false && s.state !== 'goed')){ jasZegMap.delete(k); return; }   // een vermomde wolk gaat weg bij de onthulling
   const tekst = z.txt, fs = Math.round(Math.max(13, CHAR_H * scale * 0.085));
   ctx.save(); ctx.globalAlpha = Math.min(1, over / 0.3);
   ctx.font = '600 ' + fs + 'px sans-serif';
@@ -63328,25 +63383,84 @@ function jasToeslaan(C, D){
     if (kalebas && jasZakTrek(C, 'kalebas', () => [true, false, false])) s.doelK = 'kalebas';
     jasOnthul(s);
   }
-  mpcBanner('Spies have infiltrated the village!', 2.6);
+  mpcBanner(JAS_ALARM.tekst, JAS_ALARM.duur);   // pas als een spion actief wordt, niet bij de start
+  jasAlarm();                                    // hier bij de host; de gast hoort hem bij de melding ('cb')
+}
+// het alarm bij de melding dat de spionnen toeslaan: drie slagen op een lage trom (doem, doem-doem) en een korte, lage
+// hoorn die aanzwelt en wegsterft, gemaakt met de Web Audio API zoals de poten van de baviaan (bavPoot), want er is geen
+// opname van. Voor iedereen even hard, waar hij ook staat: het is een melding, geen geluid in de wereld
+const JAS_ALARM = { tekst: 'Spies have been spotted in the village!', duur: 3.5, vol: 0.55,
+  trom: { hz: 95, zak: 0.45, duur: 0.42, slagen: [0, 0.34, 0.52] },
+  hoorn: { hz: 110, van: 0.55, duur: 1.5, filter: 900 } };
+let jasAlarmRuis = null;
+function jasAlarm(){
+  if (!wantSound) return;
+  const ac = acLoopt();
+  if (!ac) return;
+  const A = JAS_ALARM, T = A.trom, t0 = ac.currentTime + 0.01;
+  if (!jasAlarmRuis){
+    jasAlarmRuis = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.2), ac.sampleRate);
+    const d = jasAlarmRuis.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  for (const dt of T.slagen){
+    const t = t0 + dt, v = A.vol * (dt ? 0.8 : 1);
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(T.hz, t); o.frequency.exponentialRampToValueAtTime(T.hz * T.zak, t + T.duur * 0.8);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + T.duur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + T.duur + 0.02);
+    const n = ac.createBufferSource(), lp = ac.createBiquadFilter(), ng = ac.createGain();
+    n.buffer = jasAlarmRuis; lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(1400, t); lp.frequency.exponentialRampToValueAtTime(200, t + 0.12);
+    ng.gain.setValueAtTime(v * 0.5, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+    n.connect(lp); lp.connect(ng); ng.connect(ac.destination); n.start(t); n.stop(t + 0.16);
+  }
+  const H = A.hoorn, t = t0 + H.van, lp = ac.createBiquadFilter(), g = ac.createGain();
+  lp.type = 'lowpass'; lp.frequency.value = H.filter; lp.Q.value = 2;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(A.vol * 0.35, t + 0.35);
+  g.gain.setValueAtTime(A.vol * 0.35, t + H.duur * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + H.duur);
+  for (const [k, mul] of [['sawtooth', 1], ['sawtooth', 1.006], ['triangle', 0.5]]){
+    const o = ac.createOscillator(); o.type = k;
+    o.frequency.setValueAtTime(H.hz * mul * 0.94, t); o.frequency.linearRampToValueAtTime(H.hz * mul, t + 0.3);
+    o.frequency.linearRampToValueAtTime(H.hz * mul * 0.97, t + H.duur);
+    o.connect(lp); o.start(t); o.stop(t + H.duur + 0.02);
+  }
+  lp.connect(g); g.connect(ac.destination);
 }
 // zijn stem: bij iedereen die hem in beeld heeft (ook bij de gast, die geen update draait), op een wissel van zijn stand of
-// set. Vermomd (de groet, "Dates! Sweet dates!") met een rust ertussen voor alle spionnen samen, zodat drie wandelaars niet
-// door elkaar kletsen; de onthulling, de vloek, het verraad en de sterfregel gaan voor. De groeten, de lachen en de vloek
+// set. Vermomd (de groet, "Dates! Sweet dates!") hoort een speler hooguit een keer per 45 s (JAS_STEM.goedRust, voor alle
+// spionnen samen en per speler: elke client houdt zijn eigen klok), zodat de wandelaars niet blijven kletsen; de onthulling, de vloek, het verraad en de sterfregel gaan voor. De groeten, de lachen en de vloek
 // gaan uit een dubbele knikkerzak (regel 16)
-const JAS_STEM = { vol: 0.9, rust: 4, vloek: [2, 6] };   // rust: s tussen twee vermomde regels; vloek: zoveel van de zoveel aanvallen
+const JAS_STEM = { vol: 0.9, rust: 4, goedRust: 45, vloek: [2, 6],   // goedRust: s tussen twee vermomde regels per speler; rust: na een andere regel even stil; vloek: zoveel van de zoveel aanvallen
+  // wat hij zegt staat ook in een tekstwolk boven zijn hoofd (je hoort en leest het), zo lang als de regel duurt
+  tekst: { dadels: ['Dates! Sweet dates! Very cheap, my friend!', 3.9], groet: [['Ahlan, ahlan!', 1.7], ['Salaam, my friend.', 1.5], ['Ah, effendi! Welcome, welcome.', 3.1]],
+           lach: ['Heh heh heh heh...', 2.75], lachKort: ['Heh heh heh...', 2.6], vloek: ['Ya homar!', 1.1], sterf: ['Aagh... my dates...', 2.8], verraad: ['Ze gate opens from inside!', 1.6] },
+  hoor: { vermomd: 4, ver: 8, vol: 2.5, min: 0.35 } };      // in Amir van de eigen Amir: vermomd praat hij alleen binnen vermomd, de rest
+                                                            // tot ver, vol tot vol en daarna zachter tot min; een dichte poort ertussen: niets
+// hoe hard de eigen Amir hem hoort (0 = niet): alleen in de buurt, en niet door de dichte poort van The Raid heen
+function jasHoor(s, goed){
+  const A = CHAR_H * nowScale(), px = playerX(), d = Math.abs(s.x - px) / A, H = JAS_STEM.hoor;
+  if (jasPoortTussen(s.x, px)) return 0;
+  if (d > (goed ? H.vermomd : H.ver)) return 0;
+  if (d <= H.vol) return 1;
+  return Math.max(H.min, 1 - (1 - H.min) * (d - H.vol) / (H.ver - H.vol));
+}
 const jasStemOud = new Map();
 let jasStemVrij = 0, jasZakken = {};
 function jasKnikker(naam, maak){
   if (!jasZakken[naam] || !jasZakken[naam].length){ const z = maak(); for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; } jasZakken[naam] = z; }
   return jasZakken[naam].pop();
 }
-function jasZeg(snd, goed){
+function jasZeg(snd, goed, s, regel){
   if (!snd) return;
+  const hoor = s ? jasHoor(s, goed) : 1;
+  if (!(hoor > 0)) return;                           // te ver weg, of achter de dichte poort (JAS_STEM.hoor)
   const nu = performance.now() / 1000;
-  if (goed && nu < jasStemVrij) return;              // vermomd praten wacht op de rust
-  jasStemVrij = nu + JAS_STEM.rust;
-  banStemSpeel(snd, JAS_STEM.vol);
+  if (goed && nu < jasStemVrij) return;              // vermomd praten: hooguit een keer per JAS_STEM.goedRust
+  jasStemVrij = goed ? nu + JAS_STEM.goedRust : Math.max(jasStemVrij, nu + JAS_STEM.rust);
+  banStemSpeel(snd, JAS_STEM.vol * hoor);
+  if (s && regel) jasZegMap.set(jasKey(s), { txt: regel[0], tot: nu + Math.max(2.2, regel[1] + 0.6), goed });   // en de tekstwolk erbij
 }
 function jasLachKijk(s){
   if (!jasStem) return;
@@ -63354,21 +63468,22 @@ function jasLachKijk(s){
   jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo });
   if (s.state === 'onthul' && s.frame >= JAS.lachFrame && !jasLachGehad.has(k)){   // de lach: de lange of de korte (een dubbele zak)
     jasLachGehad.add(k);
-    jasZeg(jasKnikker('lach', () => [0, 0, 1, 1]) ? jasStem.lachKort : jasLachSnd, false);
+    const kort = jasKnikker('lach', () => [0, 0, 1, 1]);
+    jasZeg(kort ? jasStem.lachKort : jasLachSnd, false, s, kort ? JAS_STEM.tekst.lachKort : JAS_STEM.tekst.lach);
     return;
   }
   if (oud.state === undefined && s.state !== 'goed') return;   // net in beeld: nog geen wissel (vermomd telt het begin van het aanbieden wel)
-  if (s.state === 'dood' && oud.state !== 'dood'){ jasZeg(jasStem.sterf, false); return; }   // "Aagh... my dates..."
+  if (s.state === 'dood' && oud.state !== 'dood'){ jasZeg(jasStem.sterf, false, s, JAS_STEM.tekst.sterf); return; }   // "Aagh... my dates..."
   if (s.state === 'aanval' && oud.state !== 'aanval'){   // "Ya homar!" bij een deel van zijn aanvallen
     const [raak, van] = JAS_STEM.vloek;
-    if (jasKnikker('vloek', () => Array.from({ length: van }, (_, i) => i < raak))) jasZeg(jasStem.vloek, false);
+    if (jasKnikker('vloek', () => Array.from({ length: van }, (_, i) => i < raak))) jasZeg(jasStem.vloek, false, s, JAS_STEM.tekst.vloek);
     return;
   }
-  if (s.state === 'sabo' && s.saboK === 'wal' && oud.sabo !== 'wal'){ jasZeg(jasStem.verraad, false); return; }   // "Ze gate opens from inside!"
+  if (s.state === 'sabo' && s.saboK === 'wal' && oud.sabo !== 'wal'){ jasZeg(jasStem.verraad, false, s, JAS_STEM.tekst.verraad); return; }   // "Ze gate opens from inside!"
   if (s.state !== 'goed') return;
-  if (s.set === 'aanbied' && oud.set !== 'aanbied' && s.frame < 12){ jasZeg(jasStem.dadels, true); return; }   // "Dates! Sweet dates!" (aan het begin van het aanbieden)
+  if (s.set === 'aanbied' && oud.set !== 'aanbied' && s.frame < 12){ jasZeg(jasStem.dadels, true, s, JAS_STEM.tekst.dadels); return; }   // "Dates! Sweet dates!" (aan het begin van het aanbieden)
   if (s.set === 'groet' && s.frame >= 1 && oud.set === 'groet' && oud.frame === 0)   // een groet begint (niet de stilstand)
-    jasZeg(jasStem.groet[jasKnikker('groet', () => [0, 0, 1, 1, 2, 2])], true);
+  { const g = jasKnikker('groet', () => [0, 0, 1, 1, 2, 2]); jasZeg(jasStem.groet[g], true, s, JAS_STEM.tekst.groet[g]); }
 }
 function updateZweepmannen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
@@ -71533,7 +71648,14 @@ function loop(now){
           drukEllips(bodyX - (s.deadFace || -1) * 60 * gs, voeten, 170 * gs, 0.9 * alpha, 0.12);
         else drukEllips(bodyX, voeten, JAS.half * gs * 1.3, alpha);
         jasTeken(s, bodyX, voeten, gs, alpha);
-        if (s.state === 'dood' || s.state === 'weg') continue;
+        if (s.state !== 'dood' && !drukSober(s.x)){     // het licht op hem (zie "licht op personages"), zoals bij de bandiet
+          const img = jasFrameImg(s), S = JAS.sets[s.set], face = s.face, w = S.c * gs;
+          if (img && imgReady(img))
+            persLicht(img, face === 1 ? bodyX - (w - S.ax * gs) : bodyX - S.ax * gs, voeten - jasVoet(s) * gs, w, w,
+                      face === 1, s.x, s.base || 0, JAS.fig * gs, groundY, scale, cx, alpha);
+        }
+        if (s.state === 'dood'){ jasZegTeken(s, bodyX, voeten - JAS.fig * gs * 0.45, scale); continue; }   // de sterfregel boven het lijk
+        if (s.state === 'weg') continue;
         const top = voeten - JAS.fig * gs, lhalf = JAS.half * gs;
         const nbox = { l: bodyX - lhalf, r: bodyX + lhalf, t: top, b: voeten };
         if (jasHpZie(s)) vijandHpBalk(bodyX, top, s, scale);   // het health-balkje, alleen als hij niet meer vermomd is
@@ -88522,7 +88644,7 @@ function mpCoopOntvang(m){
     if (m.voor === pvp.mij && dead) mpcOpstaan(m.x, m.h);
     return true;
   }
-  if (m.t === 'cb'){ pvpBanner(m.b, m.d); return true; }
+  if (m.t === 'cb'){ pvpBanner(m.b, m.d); if (m.b === JAS_ALARM.tekst) jasAlarm(); return true; }   // het alarm van de spionnen ook bij de gast
   if (m.t === 'cs'){ if (!pvp.host){ C.ronde = m.r; C.score = m.s; C.kills = m.k; if (m.f !== 'uit') C.fase = m.f; if (m.ri) pvp.run = m.ri;
                                       if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); if (m.rd) raidNetIn(m.rd); } return true; }
   if (m.t === 'cv'){ if (!pvp.host) mpcVersieZet(m.v); return true; }

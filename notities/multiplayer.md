@@ -806,9 +806,10 @@ zijn er niet, `deuren: []`). Een ronde is nog steeds de vaste pot uit `mpcRonde`
 
 **De poort** (`RAID.poort`): zeven levens met een balk boven de boog (`raidPoortBalk`, in de stijl van `vijandHpBalk`). De plaat
 volgt de levens (`raidPoortStand`): 7 heel, 6 en 5 `wal_schade1`, 4 en 3 `wal_schade2`, 2 en 1 `wal_schade3`, 0 `wal_kapot`.
-Een mens (bandiet, chaser, schildman, zweepman, Reinier) buiten de muur kiest de poort als doel als er geen levende speler
+Een mens (bandiet, schildman, zweepman, Reinier) buiten de muur kiest de poort als doel als er geen levende speler
 buiten staat (`raidPoortDoel` in `mpcDoel`, het doel `'P'`: de AI denkt met de stand van de poort, `raidPoortStandIn`); staat
-er wel iemand buiten, dan gaat hij op die af. Dieren slaan niet op de poort. Wie voor de poort staat slaat er een leven af,
+er wel iemand buiten, dan gaat hij op die af. Dieren slaan niet op de poort, en de chaser ook niet: die klimt over de wal
+naar je toe en springt binnen af (zie "de klimsprong" in `notities/bandiet.md`). Wie voor de poort staat slaat er een leven af,
 per mens een keer per `RAID.poort.per` s en de poort hooguit een keer per `RAID.poort.rust` s (`raidPoortStap`, bij de host
 in `mpcHostStap`): de slag van een bandiet raakt pas in het tekenblok tegen Amir, dus telt hier het staan voor de poort. Een
 klap in de update (Reinier) gaat via `hurtPlayer` ook naar de poort. Kapot is kapot, de rest van het potje: het blok van de
