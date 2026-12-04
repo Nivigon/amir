@@ -110,6 +110,21 @@ const srv = http.createServer((q, r) => {
   // staat Amir buiten, dan gaan ze op hem af
   const doel = await p.evaluate(() => bandieten.map(o => mpcDoel(o)));
   meld(doel.every(d => d === 0), 'staat Amir buiten, dan is hij het doel (' + doel.join(',') + ')');
+  // staat Amir buiten maar boven op de rots, waar ze niet bij kunnen, dan wachten ze even en gaan dan naar de poort
+  await spawn('kruisboog', 'rb');
+  const top = await p.evaluate(() => { const o = kruisbogen.find(o => o.base > 300); kruisbogen.length = 0; return o && { x: o.x, h: o.base }; });
+  await p.evaluate(t => { world = t.x; ph = t.h; facing = -1; }, top);
+  await wacht(400);
+  const d1 = await p.evaluate(() => bandieten.map(o => mpcDoel(o)));
+  meld(d1.every(d => d === 0), 'Amir boven op de rots: eerst nog het doel (' + d1.join(',') + ')');
+  await wacht(2600);
+  const d2 = await p.evaluate(() => ({ d: bandieten.map(o => mpcDoel(o)), h: Math.round(ph) }));
+  meld(d2.h > 300 && d2.d.every(d => d === 'P'), 'Amir onbereikbaar op de rots: na 2 s naar de poort (' + JSON.stringify(d2) + ')');
+  await wacht(1500); await foto('poort_rots');
+  await p.evaluate(px => { world = px + 380; ph = 0; facing = -1; }, wal.px);
+  await wacht(300);
+  const d3 = await p.evaluate(() => bandieten.map(o => mpcDoel(o)));
+  meld(d3.every(d => d === 0), 'Amir weer op de grond buiten: meteen weer het doel (' + d3.join(',') + ')');
   await p.evaluate(() => { bandieten.length = 0; });
   // het huis van het dorpshoofd: de deur in elke stand, van buiten (rechts)
   const deur = await p.evaluate(() => { const q = raidHuis(); return q ? raidPoortX(q) : null; });
