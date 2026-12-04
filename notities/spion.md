@@ -10,6 +10,10 @@ Een saboteur, geen vechter: een leven (een klap dood, ook met de stokken, de wor
 van Jackal Fang doodt niets), een dolk, hij springt niet. Hij is een gewone vijand (geen baas, regel 12) en staat dus vrij
 in de sandbox en in een testlevel.
 
+In een level met `hpBalk` (The Raid, de sandboxknop) heeft hij de health-balk zodra hij niet meer vermomd is, ook al is
+hij in een klap dood: zo zie je dat hij een vijand is. Vermomd geen balk (`jasHpZie`); de gele balk Sabotaging schuift
+dan erboven.
+
 ## De standen
 
 - **Vermomd** (`state: 'goed'`, `jasGoedStap`): de dadelverkoper. Hij wandelt met de mand (`loop`, een lus op zijn plek,
@@ -26,10 +30,11 @@ in de sandbox en in een testlevel.
   Daarna meteen idle, sluipen of rennen (de hurk sluit niet aan op de idle, zie de LEESMIJ).
 - **Actief**: in een gewoon level ziet hij je met het zicht (`zichtWaak`, 1100) en rent hij op je af (`ren`). Binnen
   `JAS.aanvalAfst` (175 px voor zijn voetpunt) begint de aanval.
-- **De aanval** (214 frames, `JAS.aanvalFps`): de tell en het opveren op 30 fps, de steek op 62 (de opdrachtgever vond
-  hem traag), het herstel op 34 en terug naar de idle op 40, samen zo'n 5 s. De dolk raakt in frame 100 tot 124
-  (`JAS.raak`, het vak `JAS.dolk`); het blok van de stokken kaatst hem terug. Het herstel is zijn open moment, en dat
-  beweegt (regel 19).
+- **De aanval** (214 frames, `JAS.aanvalFps`): de clip zit vol stilstand (18 tot 72 een bijna stilstaande hurk, 108 tot
+  170 de uitgestoken arm), die stukken gaan op 150 en 90 fps voorbij; de tell op 50, de steek op 90, de raakframes op 60
+  en terug naar de idle op 60. Samen zo'n 2,8 s, de dolk raakt na 1,1 s (04-12-2026, was 5 s en 2,1 s: de opdrachtgever
+  vond hem veel te traag). De dolk raakt in frame 100 tot 124 (`JAS.raak`, het vak `JAS.dolk`); het blok van de stokken
+  kaatst hem terug. De uitgestoken arm en het herstel zijn zijn open moment, en dat beweegt (regel 19).
 - **Dood** (`dood`, 100 frames op 30 fps): het lijk ligt 6 s en vervaagt in 1 s. Er is geen geraakt-animatie.
 
 De stem (SPY DATES, ElevenLabs, de bestanden en teksten in `enemies/jasusi/LEESMIJ.md`) speelt het tekenblok
@@ -41,25 +46,52 @@ begint, en "Aagh... my dates..." als hij sterft. Vermomd praten (de groet en de 
 (`JAS_STEM.rust`). De onthulling, de vloek, het verraad en de sterfregel gaan voor. Elke regel die je hoort staat ook in een
 tekstwolk boven zijn hoofd, zo lang als de regel duurt (`JAS_STEM.tekst`, in `jasZegMap`; de sterfregel boven het lijk). Een
 vermomde wolk verdwijnt bij de onthulling, de andere blijven tot hun tijd om is.
+Je hoort en leest hem alleen in de buurt van je eigen Amir (`jasHoor`, `JAS_STEM.hoor`): vermomd binnen 4 Amir, de rest
+(lach, vloek, verraad, sterfregel) binnen 8 Amir, vol tot 2,5 en daarna zachter. Staat de dichte poort van The Raid
+ertussen, dan niets (`jasPoortTussen`). Vroeger speelde hij bij iedereen die hem binnen een scherm extra aan elke kant had,
+zodat je ze buiten de poort hoorde kletsen.
 
-Maten: de staande figuur is 352 px (`JAS.fig`) en wordt 1,12 Amir hoog getekend (iets kleiner dan de bandiet, 1,22),
-per set met het gemeten voetpunt (`ax`) en de grondlijn (`voet`) uit `jasusi.json`. In `aanbied` doet hij een stapje naar de
-camera (zijn voeten zakken van 413 naar 426): die set heeft een voetlijn per beeld (`voetF`), anders zweefde hij eerst boven zijn schaduw. Zijn eigen kleuren, geen kleurscript.
+Maten: de staande figuur is 352 px (`JAS.fig`) en wordt 1,22 Amir hoog getekend, zo groot als de bandiet (was 1,12: in
+zijn vechtsets staat hij diep gebukt en oogde hij kleiner dan Amir), per set met het gemeten voetpunt (`ax`) en de
+grondlijn (`voet`) uit `jasusi.json`. In `aanbied` doet hij een stapje naar de camera (zijn voeten zakken van 413 naar
+426): die set heeft een voetlijn per beeld (`voetF`), anders zweefde hij eerst boven zijn schaduw.
+
+De kaftan: in de Grok-frames fel mosterdgeel, het lichtste en felste vlak in beeld. De opdrachtgever koos uit vier
+proeven (nu, gedempt oker, ongebleekt katoen, dof olijf) het ongebleekte katoen: `tools/jasusi_kaftan.py` kleurt het
+geel om naar creme op zijn helderheid (de plooien blijven), met een eigen drempel voor de vechtsets (oranjer geel) en de
+vermomde sets (de mand en de sloffen blijven). Een keer draaien, na `jasusi_dolk.py`.
+
+De dolk: in de Grok-frames was de hele dolk een vlak felgroen (een hulpkleur). `tools/jasusi_dolk.py` maakt er een
+stalen lemmet met een donkerleren greep van; in de vermomde sets (en de onthulling tot frame 40) is de dolk weggehaald
+en is groen een restje in zijn hand, dat wordt huid.
+
+Rand en licht: de Grok-frames hadden bijna geen omlijning, zodat zijn gele kaftan wegliep tegen de savannegrond.
+`tools/jasusi_rand.py` legt er een keer de zachte donkere rand van `tools/stok_rand.py` onder (groot en klein; een
+tweede keer legt er nog een laagje onder, dus alleen op vers geknipte frames). En hij krijgt het licht op personages
+(`persLicht`, zoals de bandiet), behalve als lijk of in de drukte.
 
 ## The Raid (`RAID_JAS`, alleen bij de host; Co-op solo ook)
 
-- Bij de start staan er 1, 2 of 3 vermomd tussen de poort en het huis van het dorpshoofd (een knikkerzak per potje).
-  Aan het begin van elke ronde vult `jasRaidRonde` ze aan.
+- Er loopt hooguit een dadelverkoper tegelijk rond, tussen de poort en het huis van het dorpshoofd (`RAID_JAS.goed`, op
+  verzoek van de opdrachtgever: meer tegelijk werkte niet). Is hij onthuld of dood, dan komt er aan het begin van de
+  volgende ronde een nieuwe (`jasRaidRonde`, `jasVul`).
 - Vanaf ronde 2 trekt de host per ronde uit een dubbele zak (regel 16) of ze toeslaan: Sometimes 2 op 6, Often 4 op 6
   (de lobbyregel **Spies (The Raid)** onder Rounds, `spionnen`: 1, 2 of 0 voor Off). Dan 6 tot 16 s in de ronde de
-  melding **Spies have infiltrated the village!** en de onthulling. Een tegelijk, vanaf ronde 8 twee, vanaf 14 drie.
-- Zijn doel (`jasRaidDoel`): de binnenkant van de poort (het dorpseind van het muurblok, `jasPoortBinnen`), en als de poort
+  melding **Spies have been spotted in the village!** (3,5 s, pas dan: bij de start meldt het spel niets) en de onthulling. Er is er maar een.
+- Zijn doel (`jasRaidDoel`): de binnenkant van de poort, in de gang tegen de planken (het dorpseind van het blok van de poort, `jasPoortBinnen`;
+  vanaf dan is de gang voor iedereen zichtbaar, `gangGezien`), en als de poort
   kapot is de deur van het huis. Voor het huis nemen we de spionnen die het verst van het huis staan, en de balk loopt
   daar trager (12 s in plaats van 8): het is een flinke loop voor het team. Ligt er een kalebas op het altaar, dan gaat een
   op de drie (knikkerzak) die stelen (4 s, **Stealing**) en rent hij het dorp uit; ontsnapt hij, dan is de kalebas weg
   (**The spies escaped with your valuables!**), raak je hem, dan valt de kalebas als losse kalebas (`LOS_KAL`).
 - Bij zijn doel saboteert hij: de steek als lus en de gele balk **Sabotaging** boven zijn hoofd (`jasBalkTeken`). Vol is een
   leven van de poort of de deur (`raidPoortRaak`), en hij begint opnieuw. In de winkel staat alles stil.
+- Zodat je het merkt als je buiten de muur vecht (op verzoek: de opdrachtgever zag pas aan de poort dat er een leven af
+  was), voor iedereen: de melding **A spy is sabotaging the gate from inside!** (of *the chief's house*) zodra hij begint,
+  een keer per doel (`s.saboMeld`), en **The spy damaged the gate!** bij elk leven, allebei met de trom van het alarm
+  (`JAS_MELD`, `jasSaboMeld`, de gast via `cb` en `jasMeldIs`). Is hij buiten beeld, dan wijst een gele pijl met SPY en
+  de voortgang als ring vanaf de schermrand naar hem (`JAS_WIJS`, `jasWijsOnthoud`, `jasWijsTeken`). Het kaartje linksboven
+  zegt dan **SPY SABOTAGE**, klopt geel en loopt vol met zijn balk (`.mptk.raid.sabo`, in `mpTkRaid`).
 - Staat een speler binnen 2,4 Amir en is hij bereikbaar (zelfde hoogte, `BAN_HOOGTE`, en niet aan de andere kant van de
   dichte poort, `jasPoortTussen`), dan laat hij zijn doel los en valt hij die aan.
 - Is de poort kapot en staat er een rover in het dorp, dan gooien alle vermomde spionnen hun vermomming af
