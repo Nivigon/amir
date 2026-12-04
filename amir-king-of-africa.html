@@ -10703,7 +10703,8 @@ const RAID = {
   // de poort: levens, een klap per rust s (zo houdt een groep bandieten hem een tijdje), en hoeveel van de voorkant
   // wegvalt als er iemand in de gang staat (vaag, 0 tot 1; een vleugje voorkant blijft)
   // per: elke mens voor de poort slaat er hooguit een keer per per s een leven af, bij (Amir) hoe dicht hij erbij moet staan
-  poort: { levens: 7, rust: 0.8, per: 2.4, bij: 1.1, vaag: 0.7, vaagV: 4, door: 2.5 },
+  // onbereik: zoveel s staat een speler buiten de muur op een hoogte waar een mens niet bij kan voor die mens naar de poort gaat
+  poort: { levens: 7, rust: 0.8, per: 2.4, bij: 1.1, vaag: 0.7, vaagV: 4, door: 2.5, onbereik: 2 },
   // de deur van het huis van het dorpshoofd: dezelfde rust en klap als de poort (RAID.poort), maar levens eigen levens
   // (vijf meer dan de poort, raidMax); valt hij, dan
   // komt na val s het eindscherm van Co-op (raidPoortRaak, mpcDodenStap)
@@ -11314,10 +11315,24 @@ function raidPoortDoel(o){
   const q = raidWal(); if (!q || !(q.hp > 0)) return raidDeurDoel(o);
   const px = raidWx(q, RAID.stuk.wal, RAID.stuk.wal.poort.x, nowScale()), buiten = x => q.f ? x < px : x > px;
   if (!buiten(o.x) || (o.base || 0) > CHAR_H * 0.5) return null;
-  if (!dead && buiten(world)) return null;
-  for (const p of pvp.spelers) if (p !== 0 && mpcGastDoel(p) && buiten(pvpAnderNu(p).x)) return null;
   if (o.mpSoort === 'chaser') return null;   // de chaser slaat niet op de poort: hij klimt over de wal naar je toe (BAN_OP) en springt binnen af (BAN_GJ)
-  return 'P';
+  // wie buiten staat houdt hem van de poort, maar alleen als hij er kan komen: een speler buiten op een hoogte die hij
+  // niet haalt (het plateau van de spawnrots, een richel) telt na RAID.poort.onbereik s niet meer mee, dan gaat hij
+  // naar de poort. Komt die speler weer op zijn niveau, dan gaat hij meteen weer op hem af (o.raidOnb, de klok)
+  let bij = false, weg = false;
+  const kijk = (x, h) => { if (!buiten(x)) return; if (raidKanBij(o, x, h)) bij = true; else weg = true; };
+  if (!dead) kijk(world, ph);
+  for (const p of pvp.spelers) if (p !== 0 && mpcGastDoel(p)){ const g = pvpAnderNu(p); kijk(g.x, g.h || 0); }
+  if (!weg || bij){ o.raidOnb = null; if (bij) return null; return 'P'; }
+  const nu = performance.now() / 1000;
+  if (o.raidOnb == null) o.raidOnb = nu;
+  return nu - o.raidOnb < RAID.poort.onbereik ? null : 'P';
+}
+// kan deze mens bij een speler op x, h? Zijn vloer en die onder de speler schelen niet meer dan BAN_HOOGTE (de toets van
+// banZelfdeHoogte), met de platen van The Raid erbij (raidVloerBij)
+function raidKanBij(o, x, h){
+  const v = Math.max(vloerBij(x, h) || 0, raidVloerBij(x, h) || 0);
+  return Math.abs(v - (o.base || 0)) <= BAN_HOOGTE;
 }
 // De poort is kapot: slaat deze mens op de deur van het huis van het dorpshoofd? Ja als hij op de grond staat en de deur
 // dichter bij hem is dan elke levende speler (met de marge van MPC.wissel, zodat hij niet heen en weer wisselt): wie
