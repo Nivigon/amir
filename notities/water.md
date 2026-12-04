@@ -86,6 +86,37 @@ gedeeld met de bron), de druppels en het geruis. Alles achter Amir, na `stadVoor
 - Eerst getekend in code (een ring, zuil en schaal van vlakken): dat paste niet bij de geschilderde stad, vandaar de plaat.
 - **Sandbox**: onder De stad de knop **Fontein**: het plein met de fontein in het midden. Geen level heeft hem nog.
 
+### De leeuwenfontein (`vorm: 'leeuw'`)
+
+Een fontein met `vorm` krijgt de plaat en de maten uit `WATER.soort.fontein.vormen[vorm]`; wat daar niet staat komt van de
+gewone fontein (`fonteinS`, `fonteinBeeld`). De enige vorm is `leeuw`: de muurfontein van de Waterhof (Stad 17), een hoge
+leemmuur met kartels, een gekroonde leeuw die in een stenen schaal spuwt en een lange bak met een blauwe tegelrand ervoor.
+Plaat: `design/stad/waterhof/leeuwfontein.png`, geknipt met `tools/waterhof_knip.py` uit de Grok-plaat in `bron/`.
+
+- Het water in code (`waterLeeuwTeken`): de bak als vierhoek in perspectief (`bak`, de vier hoeken), de voet van de schaal er
+  nog eens over (`zuil`), het water in de schaal (`schaal`, binnen `schaalKlip`), de straal uit de bek (`bek`) en aan twee
+  kanten een sliert over de schaal (`over`). Geen straal omhoog (`hoog: 0`).
+- Een plons en de rand als trede werken zoals bij de gewone fontein. De plaat staat in `stadImgs` (`fontein_leeuw`), zodat
+  de tint van het level (Ishmul: wit) hem ook omkleurt.
+- **Sandbox**: onder De stad **Lion fountain** (het plein met de leeuwenfontein) en **Aqueduct** (met het aquaduct erachter).
+
+### Het aquaduct (`stad.aquaduct`)
+
+Een rij bogen achter de huizen, in de nevel zoals de pleinwand: `{x, n, h, f}`, `x` de bek van de leeuw op de laatste
+pijler, `n` het aantal middenstukken, `h` de hoogte van de voet (zonder: het terrein onder de bek), `f` spiegelt (de leeuw
+links). Drie platen (`aq_toren`, `aq_midden`, `aq_eind`, uit dezelfde Grok-plaat): het middenstuk
+loopt van het midden van de ene boog tot het midden van de volgende en herhaalt dus naadloos; het wordt afgeknipt op het
+midden van de pijler van het torentje en van het eind, en die liggen eroverheen (`aquaductTeken`, maten in `AQUADUCT`). Het
+water uit de bek valt door tot in de vijver eronder (water op een terras met `op`, `aquaductVijver`), zodat je ziet dat
+het aquaduct de vijver voedt: `aquaductVijverTeken` tekent de straal in `waterTerrasTeken`, na het water van de vijver en
+voor de brug, zodat de brug met zijn leuning er helemaal voor staat en de straal erachter in het achterste deel van de
+vijver valt, met schuim op het water. Omdat de leeuw ver weg staat, loopt het water achter de brug als een kanaal in perspectief de diepte in
+(`AQUADUCT.kanaal`): breed in de vijver, smal waar de straal neerkomt, zodat het als een lange aanvoer leest. De vijver zelf
+heeft `achter: 14`: hij loopt zoveel (px bij s = 1) verder de diepte in, met de voorrand op dezelfde plek (`waterKomVorm`).
+Het bruggetje over de vijver toont de voorkant van het dek en de balk eronder (`BRUG.vijverRij`, rijen van `galerij.png`),
+zodat het niet als losse planken op het water ligt. Staat er geen vijver onder de bek, dan valt hij in een kom aan de voet van de pijler
+(`AQUADUCT.kom`). De dikte is `AQUADUCT.straal` (in Amir).
+
 De diepte telt mee in `waterDepthAt`, dus de spetters, het watergeluid, het wegzakken en de speer die in het water verloren
 gaat werken voor elke vorm zoals bij de oude poel.
 
@@ -110,6 +141,18 @@ De brug is een gewoon onderdeel: een nieuw level (met toestemming, regel 3) mag 
 
 In **Test 69: De brug**: een stadsstraat met een rivier met brug (een bandiet erop) en een zonder, om het verschil te voelen. Een rivier op een plek zonder brug blijft gewoon water: de looplijn is een lijn, dus een brug
 neemt de plek van het water in en je kunt er niet naast het water in stappen.
+
+## Water op een terras (`op: true`, met `brug`)
+
+Op verzoek (04-12-2026), voor de Waterhof van Stad 17. Een plas, poel of bron met `op: true` ligt niet op de grondlijn maar
+op de hoogte van het terras onder zijn midden (`waterOpH`, `terrainH(o.x)`). Hij wordt na de terrassen getekend
+(`waterKomTeken` vanuit `waterTerrasTeken`), anders viel hij achter de voorkant van het terras weg. Alleen wie op die hoogte
+staat, staat erin (`waterenDiep`, binnen 14): wie er op een bruggetje overheen loopt blijft droog. De druppels van een bron
+vallen tot zijn eigen hoogte.
+
+Met `brug: true` ligt er een houten bruggetje over, de planken van de galerij (`stadStrook` met alleen het bovenvlak), op de
+hoogte van het terras links van de kom (of `brugH`). Dat is alleen beeld: de botsing is een zwevende laag met `look: 'hout'`
+die over de kom loopt. Zo in Stad 17: het terras van 168 met een trede van 140 ertussen, de poel op 140, de zwever op 168.
 
 ## Wat er beweegt
 

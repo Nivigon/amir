@@ -86,6 +86,12 @@ tweede keer legt er nog een laagje onder, dus alleen op vers geknipte frames). E
   (**The spies escaped with your valuables!**), raak je hem, dan valt de kalebas als losse kalebas (`LOS_KAL`).
 - Bij zijn doel saboteert hij: de steek als lus en de gele balk **Sabotaging** boven zijn hoofd (`jasBalkTeken`). Vol is een
   leven van de poort of de deur (`raidPoortRaak`), en hij begint opnieuw. In de winkel staat alles stil.
+- Zodat je het merkt als je buiten de muur vecht (op verzoek: de opdrachtgever zag pas aan de poort dat er een leven af
+  was), voor iedereen: de melding **A spy is sabotaging the gate from inside!** (of *the chief's house*) zodra hij begint,
+  een keer per doel (`s.saboMeld`), en **The spy damaged the gate!** bij elk leven, allebei met de trom van het alarm
+  (`JAS_MELD`, `jasSaboMeld`, de gast via `cb` en `jasMeldIs`). Is hij buiten beeld, dan wijst een gele pijl met SPY en
+  de voortgang als ring vanaf de schermrand naar hem (`JAS_WIJS`, `jasWijsOnthoud`, `jasWijsTeken`). Het kaartje linksboven
+  zegt dan **SPY SABOTAGE**, klopt geel en loopt vol met zijn balk (`.mptk.raid.sabo`, in `mpTkRaid`).
 - Staat een speler binnen 2,4 Amir en is hij bereikbaar (zelfde hoogte, `BAN_HOOGTE`, en niet aan de andere kant van de
   dichte poort, `jasPoortTussen`), dan laat hij zijn doel los en valt hij die aan.
 - Is de poort kapot en staat er een rover in het dorp, dan gooien alle vermomde spionnen hun vermomming af

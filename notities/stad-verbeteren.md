@@ -212,7 +212,8 @@ volgende stadsverbetering.
 18. [ ] A3, kleur uit doeken: was, vaandels, tapijten, unieke gebouwen, misschien een fontein (de muren blijven zand)
 19. [ ] D1b, het winkelhuis met deur: de deur per huistype op een andere plek dan het midden (`STAD_DEUR.midden` per type),
     zodat de eerste winkelplaat (`gevel_winkel_grok.jpg`, de deur links en de brede winkel rechts) met deur past, net als de
-    dichte versie. Geen nieuwe art nodig.
+    dichte versie. Geen nieuwe art nodig. Gebouwd op 04-12-2026 voor het pand van Duka in Stad 17 (`winkel_deur`, `deurX`,
+    `stadDeurMid`, zie "huistypes" in `notities/stad.md`), alleen de open versie; nog niet afgevinkt.
 20. [ ] D3, huizen van een andere breedte: een smal huis, een poorthuis, en het winkelhuis met de brede winkel naast de deur
     (de Grok-plaat `design/stad/bron/gevel_winkel_grok.jpg` heeft hem al). Het spel rekent nu overal met een huisbreedte
     (daken, galerijen, trappen, schaduwen, de Maker); dit leert het een breedte per type. Breekt het ritme van de straat.

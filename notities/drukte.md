@@ -23,7 +23,7 @@ op 0,24). Wie er al alleen een ellips had (schildbandiet, zweepman, de rest) mer
 
 Waar het geldt: de bandiet (silhouet en licht), de schildbandiet (licht, laag voor laag) en het goudaapje (silhouet).
 De eindbazen (de baviaan, Brutus, Reinier, Murghtaan) houden altijd alles; ze tellen wel mee. De andere Amir in Co-op
-krijgt sowieso geen silhouet en geen licht. Amir zelf wordt op verzoek van de opdrachtgever (02-12-2026) ook sober als
+krijgt geen licht, wel zijn silhouetschaduw, en bij drukte de ellips van mijn Amir (`pvpSchaduwen`, zie `notities/schaduw-amir.md`). Amir zelf wordt op verzoek van de opdrachtgever (02-12-2026) ook sober als
 het druk is (of met `'altijd'`), niet op afstand (`drukAmirSober`): geen licht, en een ellips in plaats van zijn
 silhouetschaduwen en die van een fakkel, donkerder en breder dan bij een vijand (`DRUKTE.amirHalf`, `amirAlfa`), zodat
 hij niet zweeft. Zijn schaduw in de lichtvlek van een raam (`binnenBundelSchaduw`) blijft.
