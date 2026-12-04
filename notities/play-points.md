@@ -1,0 +1,166 @@
+# Play Points (`PP`)
+
+Testers verdienen punten met spelen en geven ze uit aan cosmetica in de **Wardrobe** in de lobby (Co-op, Duel en Co-op
+solo). Het saldo staat in de Sheet "Amir testers log", tabblad **Play Points**, op de testernaam (`tlogWie`, kleine letters
+zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op verzoek van de opdrachtgever (04-12-2026).
+
+- **Basis**: Mkuki Outfit 1 en Homefinder (`PP.basis`). De andere outfits kosten punten (`PP.prijs`, dezelfde tabel als
+  `PP_PRIJS` in het script: Outfit 2 en 3, Ice Warder, Moss Cleaver 50; Outfit 4, Firedancer 75; Outfit 5 en 6, Dawnbreaker,
+  Show Stopper 100). Iets zonder prijs is van iedereen. De pijltjes in de lobby slaan wat je niet hebt over (`mpBroekVrij`),
+  en wie alleen de basis heeft mag dezelfde outfit dragen als een teamgenoot (de naambordjes houden ze uit elkaar).
+- **Verdienen** (alleen het script rekent, `ppVerdien`, een keer per regel op `rid`): een level uitgespeeld (`uit`) +3, een
+  potje Co-op (`eind`) +2 en +1 per ronde tot 10, feedback +2, hooguit 60 per dag, en de eerste regel van de dag +5. Een
+  nieuwe naam begint met 20 (`PP_WELKOM`), ook de testers die er al waren. De designer verdient niets en bezit alles.
+- **Grappige namen**: in de Wardrobe voor 1 punt een willekeurige naam uit `PP.namen` als naambordje (`ppNaamRol`); een
+  gekochte naam blijft in je bezit (`naam:<naam>`) en zet je met een klik weer op. De dobbelsteen naast het naamveld blijft gratis.
+- **Pincode**: de eerste keer dat het spel voor een naam het saldo vraagt (`?actie=pp`), maakt het script een pin van vier
+  cijfers; die staat onderin de Wardrobe. Een ander apparaat met dezelfde naam krijgt `fout: 'pin'` en vraagt hem in de
+  Wardrobe. Bewaard per naam (`amir.pppin.<naam>`).
+- **Testers** (alleen de designer): onder Multiplayer de knop Testers (`ppTesters`, `?actie=pp_alle`) met iedereen, zijn pin,
+  saldo, verdiend en bezit, en +10 en +50 (`pp_geef`). Punten afhalen of een pin wissen doe je in de Sheet zelf.
+- **Passen**: hover in de Wardrobe over een outfit en de Amir in de lobby draagt hem even (`pp.kijk`), alleen bij jou.
+
+Het wachtwoord van de designer gaat als hash mee (`TLOG.ww`); dat is een lichte drempel, geen beveiliging, net als het rolscherm.
+
+Namen om op te grepen: `PP`, `pp`, `ppHeeft`, `ppVraag`, `ppKoop`, `ppWinVul`, `ppTesters`.
+
+Nog open: de huidtinten van Amir (een eigen huidzone in de zonekaarten, `tools/mkuki_spel_zones.py` en de maskers van de
+stokken) en daarna als items in de Wardrobe.
+
+## Het stuk Apps Script
+
+Het hangt aan dezelfde Sheet als de notities en de highscores (Extensies, Apps Script). Zolang het er niet in staat, zegt de
+Wardrobe "No connection" en heeft iedereen alleen de basis.
+
+1. Bovenaan in de bestaande `doPost(e)`, boven de regel van de notities:
+
+```js
+  let ppH = null; try { ppH = JSON.parse(e.postData.contents); } catch (x) {}
+  if (ppH && String(ppH.soort || '').indexOf('pp_') === 0) return notitieAntwoord(ppPost(ppH));
+  try { ppVerdien(ppH); } catch (x) {}
+```
+
+2. In de bestaande `doGet`, naast de regel `if (p.actie === 'open') ...`:
+
+```js
+  if (p.actie === 'pp' || p.actie === 'pp_alle') return notitieAntwoord(ppGet(p));
+```
+
+3. Onderaan het script:
+
+```js
+// ---- Play Points: punten voor testers en de Wardrobe (PP in het spel) ----
+const PP_TAB = 'Play Points';
+const PP_PRIJS = { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100 };
+const PP_NAAM_PRIJS = 1, PP_WELKOM = 20, PP_DAG = 5, PP_DAG_MAX = 60;
+const PP_WW = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';   // TLOG.ww in het spel
+const PP_KOP = ['naam', 'pin', 'punten', 'verdiend', 'uitgegeven', 'bezit', 'dag', 'vandaag', 'aangemaakt'];
+function ppTab(){
+  const ss = SpreadsheetApp.openById(NOTITIE_SHEET);
+  let sh = ss.getSheetByName(PP_TAB);
+  if (!sh){ sh = ss.insertSheet(PP_TAB); sh.appendRow(PP_KOP); sh.setFrozenRows(1); }
+  return sh;
+}
+function ppNorm(n){ return String(n || '').toLowerCase().replace(/\s+/g, '').slice(0, 20); }
+function ppDag(){ return Utilities.formatDate(new Date(), 'Europe/Amsterdam', 'yyyy-MM-dd'); }
+function ppTekst(v){ return "'" + String(v).replace(/^[=+\-@']+/, ''); }   // als tekst, nooit een formule
+function ppZoek(sh, naam){
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return -1;
+  const i = sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0]).replace(/^'/, '')).indexOf(naam);
+  return i < 0 ? -1 : i + 2;
+}
+function ppLees(sh, r){
+  const v = sh.getRange(r, 1, 1, PP_KOP.length).getValues()[0];
+  return { naam: String(v[0]).replace(/^'/, ''), pin: String(v[1]).replace(/^'/, ''), punten: Number(v[2]) || 0, verdiend: Number(v[3]) || 0,
+    uitgegeven: Number(v[4]) || 0, bezit: String(v[5] || '').replace(/^'/, '').split('|').filter(Boolean), dag: String(v[6]).replace(/^'/, ''),
+    vandaag: Number(v[7]) || 0, aangemaakt: v[8] };
+}
+function ppSchrijf(sh, r, o){
+  sh.getRange(r, 1, 1, PP_KOP.length).setValues([[ppTekst(o.naam), o.pin ? ppTekst(o.pin) : '', o.punten, o.verdiend, o.uitgegeven,
+    o.bezit.length ? ppTekst(o.bezit.join('|')) : '', o.dag ? ppTekst(o.dag) : '', o.vandaag, o.aangemaakt]]);
+}
+// zoek de tester, of maak hem (met het welkomstsaldo, nog zonder pin: die komt bij de eerste vraag van het spel)
+function ppHaal(sh, naam){
+  let r = ppZoek(sh, naam);
+  if (r < 0){
+    sh.appendRow([ppTekst(naam), '', PP_WELKOM, PP_WELKOM, 0, '', '', 0, ppTekst(ppDag())]);
+    r = sh.getLastRow();
+  }
+  return r;
+}
+function ppMetLock(f){ const lock = LockService.getScriptLock(); lock.waitLock(10000); try { return f(); } finally { lock.releaseLock(); } }
+function ppUit(o, extra){ return Object.assign({ ok: true, punten: o.punten, bezit: o.bezit }, extra || {}); }
+// punten verdienen uit de regels van de tester-log (doPost); een regel telt een keer (rid), de designer verdient niets
+function ppVerdien(h){
+  if (!h || h.sleutel !== 'amir-tester-2026') return;
+  const naam = ppNorm(h.tester);
+  if (!naam || naam === 'designer') return;
+  if (h.rid){ const c = CacheService.getScriptCache(); if (c.get('pp' + h.rid)) return; c.put('pp' + h.rid, '1', 21600); }
+  let erbij = 0;
+  if (h.soort === 'uit') erbij = 3;                                        // een level uitgespeeld
+  if (h.soort === 'eind') erbij = 2 + Math.min(10, Number(h.ronde) || 0);  // een potje Co-op, plus een per ronde
+  if (h.soort === 'feedback') erbij = 2;
+  ppMetLock(() => {
+    const sh = ppTab(), r = ppHaal(sh, naam), o = ppLees(sh, r), dag = ppDag();
+    let bonus = 0;
+    if (o.dag !== dag){ o.dag = dag; o.vandaag = 0; bonus = PP_DAG; }      // de eerste regel van de dag
+    erbij = Math.max(0, Math.min(erbij, PP_DAG_MAX - o.vandaag));
+    o.vandaag += erbij; erbij += bonus;
+    o.punten += erbij; o.verdiend += erbij;
+    ppSchrijf(sh, r, o);
+  });
+}
+// doGet: actie=pp (saldo, en de eerste keer een pin) of actie=pp_alle (de designer: iedereen)
+function ppGet(p){
+  if (p.actie === 'pp_alle'){
+    if (p.ww !== PP_WW) return { ok: false };
+    const sh = ppTab(), n = sh.getLastRow() - 1, l = [];
+    for (let r = 2; r < n + 2; r++) l.push(ppLees(sh, r));
+    return { ok: true, testers: l };
+  }
+  const naam = ppNorm(p.naam);
+  if (!naam || naam === 'designer') return { ok: false };
+  return ppMetLock(() => {
+    const sh = ppTab(), r = ppHaal(sh, naam), o = ppLees(sh, r);
+    if (!o.pin){ o.pin = String(1000 + Math.floor(Math.random() * 9000)); ppSchrijf(sh, r, o); return ppUit(o, { pin: o.pin, nieuw: true }); }
+    if (String(p.pin || '') !== o.pin) return { ok: false, fout: 'pin' };
+    return ppUit(o, { pin: o.pin });
+  });
+}
+// doPost met soort pp_koop (iets kopen) of pp_geef (de designer geeft punten)
+function ppPost(h){
+  if (!h || h.sleutel !== 'amir-tester-2026') return { ok: false };
+  if (h.soort === 'pp_geef'){
+    if (h.ww !== PP_WW) return { ok: false };
+    const naam = ppNorm(h.naam), d = Math.round(Number(h.punten) || 0);
+    if (!naam) return { ok: false };
+    return ppMetLock(() => {
+      const sh = ppTab(), r = ppHaal(sh, naam), o = ppLees(sh, r);
+      o.punten = Math.max(0, o.punten + d); if (d > 0) o.verdiend += d;
+      ppSchrijf(sh, r, o); return ppUit(o);
+    });
+  }
+  if (h.soort !== 'pp_koop') return { ok: false };
+  const naam = ppNorm(h.naam), item = String(h.item || '');
+  const isNaam = item.indexOf('naam:') === 0 && item.length > 5 && item.length <= 19 && item.indexOf('|') < 0;
+  const prijs = isNaam ? PP_NAAM_PRIJS : PP_PRIJS[item];
+  if (!naam || !prijs) return { ok: false };
+  return ppMetLock(() => {
+    const sh = ppTab(), r = ppZoek(sh, naam);
+    if (r < 0) return { ok: false, fout: 'pin' };
+    const o = ppLees(sh, r);
+    if (!o.pin || String(h.pin || '') !== o.pin) return { ok: false, fout: 'pin' };
+    if (o.bezit.indexOf(item) >= 0) return ppUit(o);
+    if (o.punten < prijs) return { ok: false, fout: 'saldo', punten: o.punten, bezit: o.bezit };
+    o.punten -= prijs; o.uitgegeven += prijs; o.bezit.push(item);
+    ppSchrijf(sh, r, o); return ppUit(o);
+  });
+}
+```
+
+4. Opslaan, en dan **Implementeren, Implementaties beheren**, potloodje bij de bestaande implementatie, **Versie: Nieuwe
+   versie**, Implementeren (zo blijft de URL in `TLOG.url` hetzelfde).
+
+Nagemeten met dit script in een nagebootste Sheet en het spel in Chromium: verdienen (ook een dubbele regel die niet telt),
+de pin, kopen, een naam rollen, een ander apparaat met en zonder pin, en het overzicht Testers met +50.
