@@ -35318,10 +35318,13 @@ function voetStrooiTeken(groundY, scale, cx){
     voetDecorStuk(d, cx + (wx - world), groundY - band * diep + (PROPS[d.k].sink || 0.02) * hp, hp, wx);
   }
 }
-const voetDecorLevel = lv => !!(lv && lv.savGrond && ((lv.raid && lv.raid.length) || (lv.props || []).some(p => (p.kind || p.k || '').indexOf('hut_') === 0)));
+// wat op de grond staat en voetdecor krijgt: een hut (hut_*) of een prop met naad: true in PROPS (een nieuw gebouw of een grote
+// rots), en de stukken van The Raid (die doet raidTeken zelf)
+const voetDecorProp = k => !!k && (k.indexOf('hut_') === 0 || !!(PROPS[k] && PROPS[k].naad));
+const voetDecorLevel = lv => !!(lv && lv.savGrond && ((lv.raid && lv.raid.length) || (lv.props || []).some(p => voetDecorProp(p.kind || p.k))));
 // laden: de plaatjes en de windsheets van het gras, in een level met hutten of stukken van The Raid
 function voetDecorLaadLevel(lv){
-  if (!lv || !((lv.raid && lv.raid.length) || (lv.props || []).some(p => (p.kind || p.k || '').indexOf('hut_') === 0))) return;
+  if (!lv || !((lv.raid && lv.raid.length) || (lv.props || []).some(p => voetDecorProp(p.kind || p.k)))) return;
   for (const q of VOETDECOR.hoek.concat(VOETDECOR.strooi.zak)) if (q.k && q.k !== 'kei') propLaad(q.k);
   for (const k of voetDecorKeien()) propLaad(k);
   for (const k of ['gras_a', 'gras_b', 'gras_c']){ const wnd = PROPS[k] && PROPS[k].wind; if (!wnd) continue;
@@ -71214,7 +71217,7 @@ function loop(now){
           if (!p.far) dorpRaamTeken(p, pw2, ph2);      // dorpslicht: brandende ramen (DORP)
           if (!p.far) dorpRandTeken(p, src2, pw2, ph2, px2 + pw2 / 2);   // en de lichtrand van de zon (DORP.rand)
           ctx.restore();
-          if (!p.far && !rv && p.kind.indexOf('hut_') === 0) voetDecorTeken(p, 'hut', pim, px2, py2, pw2, ph2, p.flip, CHAR_H * scale, wx);   // VOETDECOR
+          if (!p.far && !rv && voetDecorProp(p.kind)) voetDecorTeken(p, 'hut', pim, px2, py2, pw2, ph2, p.flip, CHAR_H * scale, wx);   // VOETDECOR
         }
       }
     }

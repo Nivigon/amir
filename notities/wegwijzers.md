@@ -162,7 +162,8 @@ achter de personages, zodat het nooit een animatie afdekt:
   plaat). Op elke hoek van zo'n strook een trekking uit een knikkerzak met een vaste seed per stuk (`VOETDECOR.hoek`: twee
   keer `gras_a`, een keer `gras_b`, twee lege knikkers), 0,025 Amir onder de naad (`voor`). Geldt voor elke hut (`hut_*`, niet
   ver) en elke laag van The Raid die de grond raakt (wal, rots, tent, het huis van het dorpshoofd; niet de kar, de kei, de
-  achtergrond, een schaduwplaat, de kap of een trede met `voet`).
+  achtergrond, een schaduwplaat, de kap of een trede met `voet`). Een nieuwe prop krijgt het met `naad: true` in `PROPS`
+  (`voetDecorProp`), voor een gebouw, een grote rots of een tent met een brede voet.
 - **Los over de grond** (`VOETDECOR.strooi`, alleen in een level met `savGrond` en hutten of The Raid): per vak van 1,6 Amir
   een trekking uit een knikkerzak van twaalf knikkers per blok (vaste seed uit de levelnaam), meest leeg, verder een pol, een
   strookje gras of een steentje, op een willekeurige x in het vak en een diepte tussen de naad en net achter de voeten

@@ -616,6 +616,9 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
    alleen de nieuwe savanne vegetatie (`acacia*`, `baobab_*`, `dood_*`, `struik_a/b/c`, `gras_a/b/c`), nooit de
    oude grond of oude planten. Dat geldt op verzoek van de opdrachtgever (30-11-2026) voor elk nieuw level en
    elk nieuw testlevel; de oude levels mogen blijven zoals ze zijn.
+   Hutten en de stukken van The Raid krijgen daar vanzelf voetdecor (graspollen op sommige hoeken van de voet en los gras
+   over de grond, `VOETDECOR`): zet dus niet zelf een rand gras of stenen langs de voet van een gebouw, dat maakt van de
+   rechte naad een nieuwe lijn (op verzoek, 04-12-2026; zie "het voetdecor" in `notities/wegwijzers.md`).
 2. De naam in de array van die reeks (`KLEI_LEVELS`, `TEST_LEVELS`, `STOK_LEVELS`, `RW_LEVELS`, `TUT_LEVELS`, `BAB_LEVELS`, `MUR_LEVELS` of `STAD_LEVELS`).
 3. Een ondertitel in `SUBS`, op de naam van het level.
 4. Een eigen uitzicht in `SCENES` als het level er anders uit moet zien.
@@ -642,7 +645,10 @@ Wil de episode een verhaal, zet dan de tekst in `VERHAAL` en `SLOT` en `verhaalA
 ### Een vijand of prop toevoegen
 
 Tekencode en gedrag erbij, opnemen in `PROPS`, `VILLAGE` of de dierenlijst, en
-knoppen in de sandbox. Kies de soort (vast, los, plant of ver, zie "wat mag waar") en zet hem in
+knoppen in de sandbox. Staat het op de grond met een brede voet (een gebouw, een grote
+rots, een tent), zet dan `naad: true` in zijn regel in `PROPS`: dan krijgt het voetdecor op de hoeken (`voetDecorProp`), net als
+de hutten. Een nieuw design voor zo'n stuk laat je bij voorkeur al met een onregelmatige voet schilderen (zand, puin en gras
+eromheen in de plaat zelf) in plaats van een rechte onderkant: de rechte naad met de grond is een open probleem. Kies de soort (vast, los, plant of ver, zie "wat mag waar") en zet hem in
 de vijf functies die daarbij horen. Pas daarna is de vraag aan de orde of er een level bij moet.
 Laadt de soort niet in elk level, laad hem dan lui: een idempotente `xxxLaad`, een `xxxLaadLevel(lv)`
 die in het level kijkt, een regel in `laadLevel` (die `setLevel` en de Test van de Maker allebei
