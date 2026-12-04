@@ -128,7 +128,7 @@ async function duelWinkelProef(ramen){
   await H.page.evaluate(() => mpcWinkelKoop(MPC_WINKEL.find(q => q.k === (stokAan() ? 'slam' : 'slot'))));
   for (const r of ramen) await r.page.evaluate(() => mpcKlaarDruk());
   meld(await tot(H.page, () => pvp.fase === 'vecht' && !winkelUIAan, null, 8000), 'ronde 2 na Ready');
-  if (await H.page.evaluate(() => stokAan())) meld(await H.page.evaluate(() => gkZwaarNu() && pvp.dw.goud === 40), 'met de stokken: Ground slam: heavier gekocht');
+  if (await H.page.evaluate(() => stokAan())) meld(await H.page.evaluate(() => gkZwaarNu() && pvp.dw.goud === 50), 'met de stokken: Ground slam: heavier gekocht (40)');
   else meld(await H.page.evaluate(() => RUG_MAX === 2 && rugSperen.length === 2), 'het speerslot: een tweede speer op de rug (' + await H.page.evaluate(() => RUG_MAX + '/' + rugSperen.length) + ')');
   for (const r of ramen){ if (r.fouten.size){ console.log(r.wie + ' fouten:'); for (const f of r.fouten) console.log('  ' + f); } }
 }
@@ -952,8 +952,8 @@ async function winkelProef(R){
   meld(knoppen.length >= zou, 'alles van Survival te koop (' + knoppen.length + ' knoppen: ' + knoppen.join(' ') + ')');
   meld(await G.page.evaluate(() => document.getElementById('wkklaar').style.display === 'none'), 'geen Ready in de episode');
   meld(await H.page.evaluate(() => !paused), 'de host speelt gewoon door');
-  await G.page.evaluate(() => { pvp.coop.goud = 300; mpcWinkelToon(); for (const k of ['fc', 'slot', 'leven', 'gif', 'kracht']) document.getElementById('wkc_' + k).click(); });
-  const na = await G.page.evaluate(() => ({ g: pvp.coop.goud, fc: pvp.coop.koop.fc, kr: pvp.coop.koop.kracht, rug: RUG_MAX, lv: pvp.levens, gif: gifCarry }));
+  await G.page.evaluate(() => { pvp.coop.goud = 300; mpcWinkelToon(); for (const k of ['slot', 'leven', 'gif', 'kracht']) document.getElementById('wkc_' + k).click(); });
+  const na = await G.page.evaluate(() => ({ g: pvp.coop.goud, fc: mpcFcModus(), kr: pvp.coop.koop.kracht, rug: RUG_MAX, lv: pvp.levens, gif: gifCarry }));
   meld(na.fc && na.kr && na.rug === 2 && na.lv === 4 && na.gif === 1, 'gekocht: Full Circle, more damage, slot, extra life, gif (' + JSON.stringify(na) + ')');
   await G.page.evaluate(() => winkelUIDicht());
   meld(await G.page.evaluate(() => !winkelUIAan && !paused), 'Close: de winkel dicht');
@@ -1203,15 +1203,15 @@ async function proef(R, L){
   const hGoud = await H.page.evaluate(() => pvp.coop.goud), g2Goud = drie ? await G2.page.evaluate(() => pvp.coop.goud) : 0;
   const koop = await G.page.evaluate(() => {
     pvp.coop.goud = 300; const klik = k => document.getElementById('wkc_' + k).click();
-    const voorFc = fcModus(); klik('kracht'); const zonder = !pvp.coop.koop.kracht;
-    klik('fc'); klik('rond'); klik('kracht'); klik('slot'); klik('leven'); klik('geef_0');
+    const voorFc = fcModus(); klik('fc'); const fcGratis = pvp.coop.goud === 300;   // Full Circle is de basis: niets te kopen
+    klik('rond'); klik('kracht'); klik('opp'); klik('slot'); klik('leven'); klik('geef_0');
     if (document.getElementById('wkc_geef_2')) klik('geef_2');
-    return { voorFc, zonder, fc: fcModus(), rug: RUG_MAX, levens: pvp.levens, lives, goud: pvp.coop.goud };
+    return { voorFc, fcGratis, opp: !!pvp.coop.koop.opp, fc: fcModus(), rug: RUG_MAX, levens: pvp.levens, lives, goud: pvp.coop.goud };
   });
-  meld(koop.voorFc === null && koop.zonder, 'zonder Full Circle geen upgrade');
-  meld(koop.fc === 'kracht_rond', 'Full Circle met allebei de upgrades (' + koop.fc + ')');
+  meld(koop.voorFc === 'basis' && koop.fcGratis, 'Full Circle zit in de basis van de speer (' + koop.voorFc + ')');
+  meld(koop.fc === 'kracht_rond' && koop.opp, 'Full Circle met alle drie de upgrades (' + koop.fc + ', opportunist ' + koop.opp + ')');
   meld(koop.rug === 2 && koop.levens === 4, 'het extra speerslot en een extra leven (rug ' + koop.rug + ', levens ' + koop.levens + ')');
-  meld(koop.goud === 300 - 30 - 50 - 50 - 45 - 60 - 5 * (drie ? 2 : 1), 'de prijzen kloppen (over: ' + koop.goud + ')');
+  meld(koop.goud === 300 - 40 - 50 - 60 - 45 - 60 - 5 * (drie ? 2 : 1), 'de prijzen kloppen (de upgrades 40, 50, 60) (over: ' + koop.goud + ')');
   // de Gris-gris bij de host (een eigen beurs, zodat de prijzen hierboven blijven kloppen): drie trappen, dan uitverkocht,
   // en een klap die het amulet vangt kost geen leven, een die het mist wel (GRISGRIS)
   const amu = await H.page.evaluate(() => {

@@ -191,8 +191,8 @@ de lobby staat dan in het staande stokframe.
   `grondklap`, niet in het Duel), met 5 s afkoeling (`GK.koelCoop`). Een treffer van de golf van een gast gaat in `mh` met
   `gk` (begin, eind van "recht eronder", richting, schade, knock) naar de host, die er tijdens de treffer `gkRaak` van maakt,
   zodat de schade en de terugduw van de gast zijn (`gkVan`, `gkKnock` op de vijand). De klap zelf (golf, stof, geluid) gaat
-  met `{t: 'gk'}` naar de anderen (in `MP_DOOR`), alleen voor het beeld (`gkKlapBeeld`). In de winkel **Ground slam: heavier**
-  (50 goud, `slam`, `stok: true`): een hele treffer in plaats van een halve en 1,6 keer verder terug (`GK.zwaar`, `gkZwaarNu`).
+  met `{t: 'gk'}` naar de anderen (in `MP_DOOR`), alleen voor het beeld (`gkKlapBeeld`). De grondklap is de basis van de stokken
+  (de kaart `gk`, altijd Owned) met drie upgrades: heavier, wide quake en shockwave (zie "de kit" in `notities/stokken.md`).
   `tools/mptest.js --stokken host,gast --soorten bandiet` kijkt het na.
 - **Open:** de stokken doen alleen bij een bandiet een halve treffer (`stokSchade` zit alleen in `hitBandiet`); bij de andere
   vijanden is een stokslag een hele. In het Duel kost elke stokslag een leven, net als een steek. De slippen aan de grip
@@ -264,14 +264,19 @@ de lobby staat dan in het staande stokframe.
 | Kalebas | 5 | tot je levens vol zijn |
 | Nieuwe speer | 10 | tot je slots vol zijn |
 | Gif | 25 | per speer |
-| Full Circle (de draaislag op een open vijand, ook verblind door het stof) | 30 | 1 keer |
-| Full Circle: meer schade (1,5 en ver terug, zoals Crushing Circle) | 50 | 1 keer, na Full Circle |
-| Full Circle: rondom (raakt iedereen om je heen, ook achter je) | 50 | 1 keer, na Full Circle |
+| Full Circle (de draaislag op een open vijand, ook verblind door het stof) | gratis, de basis van de speer | altijd |
+| Full Circle: meer schade (1,5 en ver terug, zoals Crushing Circle) | 40, 50 of 60 | 1 keer |
+| Full Circle: rondom (raakt iedereen om je heen, ook achter je, en 0,4 s onkwetsbaar erna) | 40, 50 of 60 | 1 keer |
+| Full Circle: opportunist (een wankelende vijand telt als open, dan alleen hij, eens per 3 s) | 40, 50 of 60 | 1 keer |
+| Ground slam (de basis van de stokken: 0,5 op hooguit 2) | gratis | altijd |
+| Ground slam: heavier (1, tot 3) / wide quake (iedereen) / shockwave (1,6 keer terug) | 40, 50 of 60 | elk 1 keer |
 | Extra speerslot (een 2e reserve) | 45 | 1 keer |
 | Extra leven, permanent | 60, dan 90, dan 120 | 3 keer |
 | Give 5 gold | 5 | onbeperkt |
 
-  De twee upgrades van Full Circle mogen samen (anders dan in de talent tree, waar het een keuze is). Rondom is nieuw:
+  De upgrades van een basisbeweging (reeks `fc` of `gk`) kosten in elke volgorde 40, dan 50, dan 60 (`MPC_KIT_PRIJS`,
+  sinds 4-12-2026; zie "de kit" in `notities/combo.md` en `notities/stokken.md`). De upgrades van Full Circle mogen samen
+  (anders dan in de talent tree, waar het een keuze is). Rondom is nieuw:
   Wide Circle raakt alleen voor je, dus rondom vraagt een eigen raakzone.
 - Afgewezen: de Ankh, planken voor een deur en de gouden speerpunt.
 
@@ -808,7 +813,10 @@ zijn er niet, `deuren: []`). Een ronde is nog steeds de vaste pot uit `mpcRonde`
 volgt de levens (`raidPoortStand`): 7 heel, 6 en 5 `wal_schade1`, 4 en 3 `wal_schade2`, 2 en 1 `wal_schade3`, 0 `wal_kapot`.
 Een mens (bandiet, schildman, zweepman, Reinier) buiten de muur kiest de poort als doel als er geen levende speler
 buiten staat (`raidPoortDoel` in `mpcDoel`, het doel `'P'`: de AI denkt met de stand van de poort, `raidPoortStandIn`); staat
-er wel iemand buiten, dan gaat hij op die af. Dieren slaan niet op de poort, en de chaser ook niet: die klimt over de wal
+er wel iemand buiten, dan gaat hij op die af. Maar alleen als hij er kan komen (`raidKanBij`, de toets van `banZelfdeHoogte`
+met `raidVloerBij` erbij): staat de speler buiten op een hoogte die hij niet haalt (het plateau van de spawnrots, een richel),
+dan wacht hij `RAID.poort.onbereik` (2) s onder hem (`o.raidOnb`) en gaat dan naar de poort; komt de speler weer op zijn
+niveau, dan gaat hij meteen weer op hem af. Zo is de rots geen plek waar je de ronde stillegt. Dieren slaan niet op de poort, en de chaser ook niet: die klimt over de wal
 naar je toe en springt binnen af (zie "de klimsprong" in `notities/bandiet.md`). Wie voor de poort staat slaat er een leven af,
 per mens een keer per `RAID.poort.per` s en de poort hooguit een keer per `RAID.poort.rust` s (`raidPoortStap`, bij de host
 in `mpcHostStap`): de slag van een bandiet raakt pas in het tekenblok tegen Amir, dus telt hier het staan voor de poort. Een
@@ -838,10 +846,18 @@ de deur. Het doel `'P'` is nu het stuk waar ze op slaan (`raidDoelStuk`): de poo
   eindscherm van Co-op met die kop in plaats van Game over (`C.huisOm` in `mpcDodenStap`, `e.huis` in `mpcEinde`). Een klap op
   de deur of de poort na `RAID.alarm` (10 s) zonder klap geeft het alarm "The chief's house is under attack!" of "The gate is
   under attack!", en de poort die valt zegt "Defend the chief's house".
-- **Status linksboven**: onder de kaartjes van de teamgenoten (`#mptk`) een kaartje voor de poort en een voor het huis
-  (`mpTkRaid`, `mpTkRaidPortret`): een plaatje van de stand, een balk, de levens, UNDER ATTACK (rood knipperend) tot
-  `RAID.aanval` (3 s) na de laatste klap (`q.raakT`, gezet in `raidPoortZet`, dus ook bij de gasten), en BROKEN of FALLEN.
-  Ook in Co-op solo.
+- **De doelen midden bovenaan** (`RDOEL`, `rdoelStap`, `#mpdoelst`, op verzoek van de opdrachtgever in plaats van de
+  kaartjes linksboven): de poort en het huis onder elkaar, met Round, Score en Gold eronder (`#pvphud.rdoel` schuift de score
+  omlaag). Het doel van nu staat groot op een houten bord met een gouden medaillon (de stand uit `mpTkRaidPortret`), het andere
+  klein op een leren strook eronder; zolang de poort staat is dat de poort, daarna het huis. Een vakje per leven (`raidMax`),
+  groen, geel (onder `RDOEL.geel`) of rood (onder `RDOEL.rood`). Een klap: het vakje dat wegvalt flitst wit (`rdbFlits`) en het
+  bord tikt (`rdbTik`); bij `RDOEL.laag` (3) levens of minder pulseert het medaillon rood (`rdbPuls`). Tot `RAID.aanval` (3 s)
+  na de laatste klap (`q.raakT`, gezet in `raidPoortZet`, dus ook bij de gasten) hangt er rechts een rood vaantje UNDER ATTACK
+  aan, en hakt een spion eraan een geel (SPY AT THE GATE of SPY AT THE DOOR) met zijn voortgang als gele streep onder de balk.
+  Valt de poort, dan zakt zijn bord naar de kleine plek (`rdbValt`), grijs met een rood kruis en de stempel BROKEN (het huis
+  FALLEN), en schuift het huis omhoog (`rdbStijgt`). De balk boven de poort in de wereld (`raidPoortBalk`) is er in Co-op niet
+  meer; buiten Co-op (Test 105) wel, als hij geraakt is. Het hout en leer komen uit de winkelknop en het prijslabel
+  (`design/winkel_ui/hout.png`, `leer.png`, `tools/raid_ui_knip.py`). Ook in Co-op solo.
 - **Sync**: de host beslist; `rpoort` heeft `k: 'huis'` voor de deur, en `raidNetUit` stuurt in elke `cs` ook de levens
   van de deur (het derde getal).
 - **Waar**: `x: -12900` in `MP_RAID_LEVEL` en Test 105, de rotswand achter het huis op -14200. Een wereld-x is een

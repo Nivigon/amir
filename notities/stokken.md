@@ -284,6 +284,19 @@ Met de stokken in de lucht omlaag plus aanval (`GK`, `gkKan`, `gkStart`, `gkLuch
   golf op de vloer eronder.
 - In Co-op (16-11-2026): elke stokspeler heeft de grondklap (`mpWapenLevel` zet `grondklap`), met 5 s afkoeling
   in plaats van 8 (`GK.koelCoop`, `gkKoelDuur`; het vak in de actiebalk volgt dat). Zie "Het wapen" in `notities/multiplayer.md`.
+- **De kit: de grondklap in stukken (4 december 2026).** Op verzoek van de opdrachtgever: wat er live stond (een halve
+  treffer op iedereen in 2 Amir, met Ground slam: heavier een hele en 1,6 keer terug) is het plafond, verdeeld over een
+  zwakkere basis en drie upgrades in de winkel van Co-op (reeks `gk`, in elke volgorde 40, 50 en 60, `MPC_KIT_PRIJS`). Het
+  bereik blijft overal 2 Amir. Basis: 0,5 schade, hooguit `GK.rang.basis` (2) vijanden, de gewone terugduw. **heavier**
+  (`slam`): 1 schade en tot `GK.rang.zwaar` (3). **wide quake** (`wijd`): iedereen. **shockwave** (`schok`): 1,6 keer terug
+  (`gkSchokNu`; eerst gaf heavier dat ook). Het maximum zit in `zwaaiVak`: is het vak dat van de golf (`gkVakNu`) en raakte
+  de golf er al `gkRaak.max` (`gkMaxNu`, `gkGeraakt` telt wie `sweptId === sweepId` heeft), dan raakt hij niemand meer; de
+  golf rolt naar voren, dus het zijn de eersten die hij tegenkomt. Stof en dreun groeien mee (`GK.groei`, `gkGroeiNu`,
+  `gkMaatK`, per golf `g.k`, en in het bericht `gk` als `k` voor de anderen). Buiten de winkel (de levels, Test 76, de
+  stoktribe) is alles zoals het was (`kitKoop` geeft null). In het Duel alleen heavier; daar is het stof met heavier vol.
+  Sandbox: **Slam rank** naast Grondklap (`sbKitGk`, `SB_SLAM_RANG`: live, base, heavier, wide quake, shockwave, all).
+  Gemeten op vijf bandieten op een rij: base raakt er 2, heavier 3 voor een hele, wide quake en live alle vijf, shockwave 2
+  en ver terug, all alle vijf voor een hele en ver terug.
 - Keuze in Test 76 (`gkKeuze`): `duoKeuze.gkBereik` en `duoKeuze.gkSchade` in het instellingenscherm.
 - Het stof (16-11-2026): drie soorten, in Test 76 te kiezen onder **Slam dust** (`duoKeuze.gkStof`, `gkStofSoort`).
   `nu` (Current) is het oude stof (`gkKlapStofNu`). `kam` (Growing crest): een kleine kroon op de klap, en
@@ -526,8 +539,11 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   getallen in `KOVU_AURA` (`rand`, `sterkte`, `lengte`, `breed`, `zacht`, `tongen`, `snelheid`, `wiebel`, `voor`), gekozen
   door de opdrachtgever in het artifact "Kovu flame aura tuning". In de sandbox stelt **Kovu: tuning** (onder Speer en
   spullen) ze live af, met een voorbeeld op elke vijand, drie bandieten, Copy values en Reset (`kovuAuraPaneel`).
-  De proef om de aura en de rand op de grafische kaart te rekenen (sandboxknop **Kovu: WebGL**, `glKovuTeken`) staat in
-  `notities/webgl.md`.
+  Sinds 04-12-2026 rekent de grafische kaart de aura en de rand overal waar Kovu komt (`glKovuTeken`, op verzoek), behalve
+  als WebGL in software draait (`GLL.soft`): dan blijft de oude weg. Zie `notities/webgl.md`. De golf is 0,15 s (was 0,3), zodat
+  het groen bijna gelijk loopt met de vertraging, die meteen ingaat voor iedereen binnen `KOVU.bereik`.
+- Het tekentje (04-12-2026, op verzoek): wie onder Kovu trager is, krijgt linksonder zijn health-balk een klein rond tekentje
+  met drie groene klauwstrepen, dat met zijn gloed (`s.kovuG`) komt en gaat (`kovuIcoTeken`, in `vijandHpBalk`).
   In de pauze (Instellingen, **Kovu aura: tune**, alleen voor de designer zoals alle afstelpanelen, in Test 104 en in de sandbox
   met Kovu) staan de drie bepalende: Fire strength (`sterkte`), Flame length (`lengte`) en Green rim (`rand`); de browser
   onthoudt ze (`KOVU_AURA_SLEUTEL`), Default zet de waarden uit de code terug (`kovuAuraKnopToon`, `kovuAuraPauzeToon`).

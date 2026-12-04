@@ -98,7 +98,7 @@ const srv = http.createServer((q, r) => {
     await wacht(900); await foto('raid_sabo');
     meld(sabo, 'een spion saboteert de poort van binnenuit');
     meld(await p.evaluate(() => pvp.banner === JAS_MELD.begin.wal), 'de melding: A spy is sabotaging the gate from inside!');
-    meld(await p.evaluate(() => { const k = document.querySelector('.mptk.raid.sabo'); return !!k && /SPY SABOTAGE/.test(k.textContent); }), 'het kaartje van de poort: SPY SABOTAGE');
+    meld(await p.evaluate(() => { const k = document.querySelector('#mpdoelst .rdb.sabo'); return !!k && /SPY AT THE GATE/.test(k.textContent); }), 'het bord van de poort: SPY AT THE GATE');
     meld(await p.evaluate(() => !__stem.includes('jasusi_verraad.mp3')), 'buiten de dichte poort hoor je "Ze gate opens from inside!" niet (jasHoor)');
     const hp0 = await p.evaluate(() => raidWal().hp);
     await p.evaluate(px => { world = px + 900; }, w.px);
