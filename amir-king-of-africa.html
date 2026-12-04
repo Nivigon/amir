@@ -500,18 +500,87 @@
   .mptk.dood .pt canvas{filter:grayscale(1) brightness(.55)}
   .mptk.dood .pt i{display:flex}
   .mptk.dood{border-color:rgba(224,65,43,.45)}
-  .mptk.raid .pt{background:#6b4a2c;box-shadow:0 0 0 2px #c9a06a}
-  .mptk.raid .hp{width:96px;height:8px;border-radius:4px;background:rgba(0,0,0,.45);box-shadow:0 0 0 1px rgba(0,0,0,.6);overflow:hidden}
-  .mptk.raid .hp span{display:block;height:100%;border-radius:4px}
-  .mptk.raid em{font:800 10px/1 Archivo,Arial,sans-serif;font-style:normal;letter-spacing:.12em;color:rgba(246,234,208,.7)}
-  .mptk.raid.aanval{border-color:rgba(224,65,43,.75);animation:mptkAanval .6s ease-in-out infinite alternate}
-  .mptk.raid.aanval em{color:#ff6a4a}
-  .mptk.raid.dood em{color:#e0412b}
-  .mptk.raid.sabo{border-color:rgba(242,194,48,.85);animation:mptkSabo .5s ease-in-out infinite alternate;
-    background-image:linear-gradient(90deg,rgba(242,194,48,.35) var(--sabo,0%),transparent var(--sabo,0%))}
-  .mptk.raid.sabo em{color:#f6d45a}
-  @keyframes mptkSabo{from{background-color:rgba(14,8,3,.62)}to{background-color:rgba(110,80,10,.7)}}
-  @keyframes mptkAanval{from{background:rgba(14,8,3,.62)}to{background:rgba(120,26,14,.7)}}
+  /* The Raid: de doelen midden bovenaan (RDOEL). Het doel van nu groot op een houten bord (.groot), het andere klein op een
+     leren strook (.klein); een gouden medaillon met de stand erin, een vakje per leven. Het hout en leer: tools/raid_ui_knip.py */
+  #mpdoelst{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:9px;text-shadow:none;font-family:'Bree Serif',Georgia,serif}
+  #mpdoelst:empty{display:none}
+  #pvphud.rdoel{top:calc(106px + env(safe-area-inset-top,0px))}
+  #pvphud.rdoel #mpdoel{font:13px 'Bree Serif',Georgia,serif;letter-spacing:.4px;color:#d9c49a;background:none;padding:0 6px;text-shadow:0 1px 0 #1c1008,0 0 5px rgba(0,0,0,.9)}
+  #pvphud.rdoel #pvpscore{font:16px 'Bree Serif',Georgia,serif;letter-spacing:.6px;color:#efe0bf;background:none;padding:0 6px;text-shadow:0 2px 0 #1c1008,0 0 6px rgba(0,0,0,.9)}
+  .rdb{position:relative;box-sizing:border-box;display:flex;align-items:center}
+  .rdb .med{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;z-index:2;
+    background:radial-gradient(circle,transparent 58%,rgba(0,0,0,.35) 60%,transparent 63%),
+      repeating-conic-gradient(from 0deg,rgba(90,55,10,.55) 0 3deg,transparent 3deg 15deg),
+      radial-gradient(circle at 35% 28%,#fff0b0,#e2ad45 40%,#a66d1e 72%,#5b3a0e);
+    box-shadow:0 3px 5px rgba(0,0,0,.75),inset 0 -2px 2px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,250,220,.6)}
+  .rdb .in{width:100%;height:100%;border-radius:50%;overflow:hidden;position:relative;background:radial-gradient(circle at 50% 40%,#5a3c52,#2a1828 75%);box-shadow:inset 0 0 0 1.5px #3c2408}
+  .rdb .in canvas{width:100%;height:100%;display:block}
+  .rdb .in:after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 9px 2px rgba(0,0,0,.65)}
+  .rdb .tk{flex:1;min-width:0}
+  .rdb .rij{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .rdb b{font-weight:400;white-space:nowrap}
+  .rdb .goot{position:relative;border-radius:7px;box-sizing:border-box;background:linear-gradient(#0d0703,#1d1008);box-shadow:inset 0 2px 3px rgba(0,0,0,.9),0 1px 0 rgba(255,220,160,.22)}
+  .rdb .vul{display:flex;height:100%}
+  .rdb .vul i{flex:1;background:rgba(255,235,200,.05)}
+  .rdb .vul i.v{background:linear-gradient(180deg,var(--l),var(--k) 50%,var(--d));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.25)}
+  .rdb .vul i.flits{animation:rdbFlits .45s ease-out forwards}
+  .rdb .vul.groen{--l:#d4f59a;--k:#79b83c;--d:#3d6e1a}
+  .rdb .vul.geel{--l:#ffe7a0;--k:#e4a52c;--d:#94590f}
+  .rdb .vul.rood{--l:#ffb09a;--k:#d9442a;--d:#7e1a0c}
+  .rdb .sb{position:absolute;left:2px;bottom:-4px;height:3px;width:calc((100% - 4px) * var(--sabo,0) / 100);border-radius:2px;background:#f6d45a;box-shadow:0 0 5px rgba(246,212,90,.9);display:none}
+  .rdb.sabo .sb{display:block}
+  .rdb .lint{position:absolute;left:100%;margin-left:-3px;z-index:-1;display:none;white-space:nowrap;color:#fff1d8;text-shadow:0 1px 0 #4a0c04;letter-spacing:2px;
+    background:linear-gradient(180deg,#d2432a,#9a2414 60%,#7a1a0c);clip-path:polygon(0 0,100% 0,86% 50%,100% 100%,0 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+  .rdb.aanval .lint,.rdb.sabo .lint{display:block}
+  .rdb.sabo .lint{background:linear-gradient(180deg,#e7b43a,#b07d16 60%,#7e560c);color:#2a1806;text-shadow:0 1px 0 rgba(255,240,200,.5)}
+  .rdb.aanval .med{box-shadow:0 0 0 2px rgba(240,80,50,.95),0 0 14px 4px rgba(230,60,30,.6),0 3px 5px rgba(0,0,0,.75)}
+  .rdb.laag .med{animation:rdbPuls 1.1s ease-in-out infinite}
+  .rdb .stempel{display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%) rotate(-5deg);font-size:10.5px;letter-spacing:2px;color:#ff6a4a;border:1.5px solid #ff6a4a;border-radius:3px;padding:1px 6px;background:rgba(30,8,4,.55);z-index:3}
+  .rdb.dood .stempel{display:block}
+  .rdb.dood .tel,.rdb.dood .lint{display:none}
+  .rdb.dood>.med,.rdb.dood>.tk{filter:grayscale(.9) brightness(.62)}
+  .rdb.klein.dood{background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),linear-gradient(#808080,#808080),url(design/winkel_ui/leer.png) center/cover;background-blend-mode:normal,saturation,normal}
+  .rdb.dood .in:before{content:"";position:absolute;inset:3px;z-index:3;background:linear-gradient(45deg,transparent 43%,#ff4a2e 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,#ff4a2e 43% 57%,transparent 57%)}
+  /* groot: het houten bord */
+  .rdb.groot{width:300px;height:48px;padding:7px 14px 0 40px;align-items:flex-start;border-radius:9px;background:url(design/winkel_ui/hout.png) center/cover;
+    box-shadow:0 0 0 1.5px #1b0e05,inset 0 1px 0 rgba(255,220,160,.28),inset 0 -2px 3px rgba(0,0,0,.45),0 4px 6px rgba(0,0,0,.55)}
+  .rdb.groot:after{content:"";position:absolute;inset:4px;border-radius:6px;border:1px solid rgba(232,190,110,.28);pointer-events:none}
+  .rdb.groot .med{width:60px;height:60px;padding:6px}
+  .rdb.groot b{font-size:15px;line-height:1;letter-spacing:1.6px;text-transform:uppercase;color:#f6e6c2;text-shadow:0 1px 0 #1c1008,0 0 4px rgba(0,0,0,.6)}
+  .rdb.groot .tel{font-size:13px;line-height:1;color:#f6e6c2;text-shadow:0 1px 0 #1c1008}
+  .rdb.groot .tel small{font-size:11px;color:#c7ae82}
+  .rdb.groot .goot{margin-top:7px;height:14px;padding:2px}
+  .rdb.groot .vul{gap:2px}
+  .rdb.groot .vul i{border-radius:2px}
+  .rdb.groot .vul i:first-child{border-radius:5px 2px 2px 5px}
+  .rdb.groot .vul i:last-child{border-radius:2px 5px 5px 2px}
+  .rdb.groot .lint{top:9px;height:30px;line-height:30px;padding:0 24px 0 14px;font-size:11px}
+  .rdb.groot.aanval{box-shadow:0 0 0 1.5px #3a0c04,0 0 10px 2px rgba(230,60,30,.45),inset 0 1px 0 rgba(255,220,160,.28),inset 0 -2px 3px rgba(0,0,0,.45),0 4px 6px rgba(0,0,0,.55)}
+  /* klein: de leren strook */
+  .rdb.klein{width:200px;height:26px;padding:0 12px 0 24px;border-radius:6px;background:url(design/winkel_ui/leer.png) center/cover;
+    box-shadow:0 0 0 1.5px #1b0e05,inset 0 1px 0 rgba(255,220,160,.2),0 3px 4px rgba(0,0,0,.55)}
+  .rdb.klein:after{content:"";position:absolute;inset:3px;border-radius:4px;border:1px dashed rgba(233,206,160,.38);pointer-events:none}
+  .rdb.klein .med{width:34px;height:34px;padding:3.5px}
+  .rdb.klein .tk{display:flex;align-items:center;gap:9px}
+  .rdb.klein .rij{flex:none}
+  .rdb.klein b{font-size:12.5px;line-height:1;letter-spacing:.6px;color:#f1e0bc;text-shadow:0 1px 0 #1c1008}
+  .rdb.klein .tel{display:none}
+  .rdb.klein .goot{flex:1;height:9px;padding:1.5px}
+  .rdb.klein .vul i:first-child{border-radius:4px 0 0 4px}
+  .rdb.klein .vul i:last-child{border-radius:0 4px 4px 0}
+  .rdb.klein .lint{top:2px;height:22px;line-height:22px;padding:0 18px 0 10px;font-size:9.5px}
+  .rdb.klein.dood .goot:after{content:"";position:absolute;left:30%;top:-4px;bottom:-4px;width:10px;background:linear-gradient(115deg,transparent 40%,#120804 40% 52%,transparent 52%)}
+  /* een klap, de rode puls bij weinig leven, en de wissel als de poort valt */
+  .rdb.tik{animation:rdbTik .35s ease-out}
+  .rdb.valt{z-index:1}
+  .rdb.stijgt{z-index:2}
+  .rdb.valt{animation:rdbValt .7s ease-out}
+  .rdb.stijgt{animation:rdbStijgt .7s ease-out}
+  @keyframes rdbFlits{0%{background:linear-gradient(#fff,#ffe3c0);box-shadow:0 0 7px 2px rgba(255,220,180,.95)}100%{background:rgba(255,235,200,.05);box-shadow:none}}
+  @keyframes rdbPuls{0%,100%{box-shadow:0 0 0 2px rgba(240,80,50,.5),0 0 4px 1px rgba(230,60,30,.25),0 3px 5px rgba(0,0,0,.75)}50%{box-shadow:0 0 0 2.5px rgba(255,90,60,1),0 0 18px 6px rgba(230,60,30,.75),0 3px 5px rgba(0,0,0,.75)}}
+  @keyframes rdbTik{0%{transform:translateX(0)}20%{transform:translateX(-4px) rotate(-.6deg)}45%{transform:translateX(3px) rotate(.4deg)}70%{transform:translateX(-2px)}100%{transform:none}}
+  @keyframes rdbValt{0%{transform:translateY(-44px) scale(1.25)}15%{transform:translateY(-44px) scale(1.25) rotate(-2deg)}30%{transform:translateY(-40px) scale(1.22) rotate(2deg)}100%{transform:none}}
+  @keyframes rdbStijgt{0%{transform:translateY(40px) scale(.7);opacity:.6}35%{transform:translateY(40px) scale(.7);opacity:.6}100%{transform:none;opacity:1}}
   #pvphud.on.wk{display:none}                       /* het winkelscherm heeft zijn eigen goud en uitleg */
   #pvpscore{font-size:20px;background:rgba(0,0,0,.45);padding:4px 14px;border-radius:8px}
   #pvpbanner{font-size:34px;font-weight:700;min-height:1em}
@@ -3703,7 +3772,7 @@
     <button id="dkstart" type="button">Start level</button></div>
   <div id="verhaal"><div id="vhtitel"></div><div id="vhtekst"></div><button id="vhstart" type="button">Start level</button></div>
   <div id="updates"><div id="updtitel">Updates</div><div id="updstand"></div><ul id="updlijst"></ul><button id="updsluit" type="button">Terug</button></div>
-  <div id="pvphud"><div id="mptk"></div><div id="pvpscore"></div><div id="mpdoel"></div><div id="pvpbanner"></div><div id="mpkijk"></div><div id="mpeind"></div></div>
+  <div id="pvphud"><div id="mptk"></div><div id="mpdoelst"></div><div id="pvpscore"></div><div id="mpdoel"></div><div id="pvpbanner"></div><div id="mpkijk"></div><div id="mpeind"></div></div>
   <div id="dead"><strong>Je bent dood</strong><span>Druk op R om opnieuw te beginnen</span><button id="dvagain" type="button">Opnieuw</button></div>
   <div id="task"><span class="lbl">Opdracht</span><span class="txt"></span></div>
   <div id="turn">
@@ -10710,7 +10779,7 @@ const RAID = {
   // bij: staat er een levende speler binnen zoveel Amir van een bandiet, dan vecht die met hem in plaats van op de deur te slaan
   huis: { val: 2.6, bij: 1, levens: 12 },
   // de melding Under attack (mpcBanner) bij een klap op de poort of de deur na zoveel s zonder klap; het kaartje linksboven
-  // (mpTkRaid) staat zoveel s op UNDER ATTACK na de laatste klap (aanval)
+  // (RDOEL) staat zoveel s op UNDER ATTACK na de laatste klap (aanval)
   alarm: 10, aanval: 3,
   kei: { duur: 1.7, rol: 270, r: 207, ronde: 4 },  // en in Co-op rolt hij weg aan het begin van ronde ronde
   // de openingen van de spawnrots (px van spawnrots.png): het midden van links, rechts en boven, en de looplijn van het plateau
@@ -11053,7 +11122,8 @@ function raidStaken(q, S, sx, top, k){
 // de balk van de poort, in de stijl van vijandHpBalk maar breder, boven de boog; zolang hij niet kapot is
 function raidPoortBalk(q, S, sx, top, k, scale){
   if (q.hp == null || q.hp <= 0) return;
-  if (!(typeof mpCoopAan === 'function' && mpCoopAan()) && q.hp >= raidMax(q)) return;   // buiten Co-op alleen als hij geraakt is
+  if (typeof mpCoopAan === 'function' && mpCoopAan()) return;   // in Co-op staat de poort op het bord midden bovenaan (RDOEL)
+  if (q.hp >= raidMax(q)) return;                    // buiten Co-op alleen als hij geraakt is
   const ah = CHAR_H * scale, w = ah * HP_BALK_MAAT.breed * 1.6, h = hpBalkHoog(ah), f = Math.max(0, Math.min(1, q.hp / raidMax(q)));
   let cxp = sx + S.poort.mid * k;
   const y0 = top + S.poort.balk * k - h;
@@ -11210,7 +11280,7 @@ function raidPoortZet(n, q){
   const S = RAID.stuk[q.k], M = raidMax(q), oud = q.hp == null ? M : q.hp;
   n = Math.max(0, Math.min(M, n));
   q.hp = n;
-  if (n < oud) q.raakT = performance.now();          // voor de statuskaartjes linksboven: UNDER ATTACK (mpTkRaid)
+  if (n < oud) q.raakT = performance.now();          // voor het bord midden bovenaan: UNDER ATTACK (RDOEL)
   const x = raidWx(q, S, S.poort.x, nowScale()), naar = q.f ? -1 : 1;
   if (n < oud){
     if (n === 0){ tonLaad(); tonBreekGeluid(true); shake = Math.max(shake, 0.35); puffWorld(x, 12, naar * 120, 1.6, 0); }
@@ -86277,13 +86347,12 @@ let mpTkLijst = '', mpTkBakT = 0;
 function mpTkStap(){
   const doos = pvpEl('mptk');
   if (!doos) return;
+  rdoelStap();                                        // The Raid: de poort en het huis midden bovenaan (RDOEL)
   const ps = pvp && pvp.coop && !pvp.solo ? pvp.spelers.filter(p => p !== pvp.mij) : [];
-  const rs = mpTkRaidStukken();
-  const lijst = ps.join(',') + '|' + rs.map(q => q.k).join(',');
+  const lijst = ps.join(',');
   if (lijst !== mpTkLijst){
     mpTkLijst = lijst; doos.innerHTML = '';
     for (const k in mpTkKaart) delete mpTkKaart[k];
-    for (const k in mpTkRaidKaart) delete mpTkRaidKaart[k];
     if (ps.length) broekVbLaad();                      // de idle-frames van het voorbeeld in de lobby: daar komt het hoofd uit
     for (const p of ps){
       const el = document.createElement('div'); el.className = 'mptk';
@@ -86291,14 +86360,7 @@ function mpTkStap(){
       doos.append(el);
       mpTkKaart[p] = { el, cv: el.querySelector('canvas'), naam: el.querySelector('b'), lv: el.querySelector('.lv'), it: el.querySelector('.it'), sl: '' };
     }
-    for (const q of rs){
-      const el = document.createElement('div'); el.className = 'mptk raid';
-      el.innerHTML = '<div class="pt"><canvas width="' + MP_TK.maat + '" height="' + MP_TK.maat + '"></canvas><i>\u2715</i></div><div class="tk"><b></b><div class="hp"><span></span></div><em></em></div>';
-      doos.append(el);
-      mpTkRaidKaart[q.k] = { el, cv: el.querySelector('canvas'), naam: el.querySelector('b'), hp: el.querySelector('.hp span'), em: el.querySelector('em'), sl: '' };
-    }
   }
-  if (rs.length) mpTkRaid(rs, mpTkBakNu(performance.now()));
   if (!ps.length) return;
   const nu = performance.now(), bak = mpTkBakNu(nu);
   for (const p of ps){
@@ -86328,35 +86390,80 @@ function mpTkBakNu(nu){
   if (mpTkBakUit) mpTkBakT = nu;
   return mpTkBakUit;
 }
-// The Raid in Co-op: onder de teamgenoten een kaartje voor de poort en voor het huis van het dorpshoofd, met een plaatje
-// van de stand, een balk met de levens (raidMax), UNDER ATTACK zolang er net op geslagen is (RAID.aanval, q.raakT uit
-// raidPoortZet, dus bij de host en de gasten), en BROKEN of FALLEN als hij kapot is
-const mpTkRaidKaart = {};
+// ---- The Raid: de doelen midden bovenaan (RDOEL) ----
+// In Co-op staan de poort en het huis van het dorpshoofd boven in het midden, onder elkaar, met Round, Score en Gold eronder.
+// Het doel van nu groot op een houten bord met een gouden medaillon (de poort, en als die kapot is het huis), het andere klein
+// op een leren strook eronder. Een vakje per leven (raidMax), groen, geel of rood naar wat er over is. Een klap: het vakje dat
+// wegvalt flitst wit en het bord tikt; bij RDOEL.laag levens of minder pulseert het medaillon rood; zolang er net op geslagen is
+// (RAID.aanval, q.raakT) hangt er een rood vaantje UNDER ATTACK aan, en hakt een spion eraan (de gele balk) een geel. Valt de
+// poort, dan zakt zijn bord gebarsten naar de kleine plek, grijs met BROKEN, en schuift het huis omhoog.
+// Het medaillon is mpTkRaidPortret: de stand van de poort of het huis. De texturen: tools/raid_ui_knip.py.
+const RDOEL = { laag: 3, geel: 0.6, rood: 0.3 };   // laag: zoveel levens of minder pulseert rood; geel en rood: onder dit deel van de levens
+const rdoelKaart = {};
+let rdoelLijst = '', rdoelVoor = null;
 function mpTkRaidStukken(){
   if (!(typeof mpCoopAan === 'function' && mpCoopAan()) || !level || !level.raid) return [];
   return [raidWal(), raidHuis()].filter(q => q && q.hp != null);
 }
-function mpTkRaid(rs, bak){
-  const nu = performance.now();
+function rdoelOpnieuw(el, kl){ el.classList.remove(kl); void el.offsetWidth; el.classList.add(kl); }   // een animatie van voren af aan
+function rdoelStap(){
+  const doos = pvpEl('mpdoelst'), hud = pvpEl('pvphud');
+  if (!doos) return;
+  const rs = mpTkRaidStukken();
+  const lijst = rs.map(q => q.k).join(',');
+  if (lijst !== rdoelLijst){
+    rdoelLijst = lijst; doos.innerHTML = ''; rdoelVoor = null;
+    for (const k in rdoelKaart) delete rdoelKaart[k];
+    for (const q of rs){
+      const el = document.createElement('div'); el.className = 'rdb';
+      el.innerHTML = '<div class="med"><div class="in"><canvas width="' + MP_TK.maat + '" height="' + MP_TK.maat + '"></canvas></div></div>'
+                   + '<div class="tk"><div class="rij"><b></b><span class="tel"></span></div><div class="goot"><div class="vul"></div><div class="sb"></div></div></div>'
+                   + '<div class="lint"></div><span class="stempel"></span>';
+      doos.append(el);
+      rdoelKaart[q.k] = { el, cv: el.querySelector('canvas'), naam: el.querySelector('b'), tel: el.querySelector('.tel'), vul: el.querySelector('.vul'),
+                          lint: el.querySelector('.lint'), stempel: el.querySelector('.stempel'), sl: '', n: null, M: 0 };
+    }
+  }
+  if (hud) hud.classList.toggle('rdoel', rs.length > 0);
+  if (!rs.length) return;
+  const nu = performance.now(), bak = mpTkBakNu(nu);
+  const wal = rs.find(q => q.k === 'wal'), voor = wal && wal.hp > 0 ? 'wal' : (rs.find(q => q.k !== 'wal') || rs[0]).k;   // het doel van nu
+  const wissel = rdoelVoor !== null && voor !== rdoelVoor;
+  rdoelVoor = voor;
   for (const q of rs){
-    const K = mpTkRaidKaart[q.k]; if (!K) continue;
-    const M = raidMax(q), n = Math.max(0, q.hp | 0), huis = q.k === 'huis';
+    const K = rdoelKaart[q.k]; if (!K) continue;
+    const M = raidMax(q), n = Math.max(0, q.hp | 0), huis = q.k === 'huis', groot = q.k === voor;
     const aanval = n > 0 && q.raakT && nu - q.raakT < RAID.aanval * 1000;
     const sabo = n > 0 && jasusis.find(j => j.state === 'sabo' && j.saboK === q.k);   // een spion hakt eraan (de gele balk)
     const saboPct = sabo && sabo.saboMax > 0 ? Math.round(100 * Math.min(1, sabo.sabo / sabo.saboMax)) : 0;
-    const stand = raidPoortStand(q);
-    const sl = [n, M, aanval ? 1 : 0, sabo ? 1 : 0, saboPct].join('|');
+    const sl = [n, M, groot ? 1 : 0, aanval ? 1 : 0, sabo ? 1 : 0, saboPct].join('|');
     if (sl !== K.sl){
       K.sl = sl;
-      K.el.classList.toggle('dood', n === 0);
-      K.el.classList.toggle('aanval', !!aanval && !sabo);
-      K.el.classList.toggle('sabo', !!sabo);
-      K.el.style.setProperty('--sabo', saboPct + '%');
-      K.naam.textContent = huis ? "Chief's house" : 'Gate';
-      K.hp.style.width = (100 * n / M) + '%';
-      K.hp.style.background = hpBalkKleur(n / M);
-      K.em.textContent = n === 0 ? (huis ? 'FALLEN' : 'BROKEN') : sabo ? 'SPY SABOTAGE' : aanval ? 'UNDER ATTACK' : n + ' / ' + M;
+      const el = K.el, f = M > 0 ? n / M : 0;
+      el.style.order = groot ? 0 : 1;
+      el.classList.toggle('groot', groot); el.classList.toggle('klein', !groot);
+      el.classList.toggle('dood', n === 0);
+      el.classList.toggle('laag', n > 0 && n <= RDOEL.laag);
+      el.classList.toggle('aanval', !!aanval && !sabo);
+      el.classList.toggle('sabo', !!sabo);
+      el.style.setProperty('--sabo', saboPct);
+      K.naam.textContent = huis ? "Chief's house" : 'The gate';
+      K.tel.innerHTML = n + '<small> / ' + M + '</small>';
+      K.lint.textContent = sabo ? (huis ? 'SPY AT THE DOOR' : 'SPY AT THE GATE') : 'UNDER ATTACK';
+      K.stempel.textContent = huis ? 'FALLEN' : 'BROKEN';
+      if (K.M !== M){ K.M = M; K.vul.innerHTML = '<i></i>'.repeat(M); }
+      K.vul.className = 'vul ' + (f > RDOEL.geel ? 'groen' : f > RDOEL.rood ? 'geel' : 'rood');
+      const oud = K.n == null ? n : K.n;
+      [...K.vul.children].forEach((s, i) => {
+        if (i < n) s.className = 'v';
+        else if (i < oud) rdoelOpnieuw(s, 'flits');       // net weggeslagen: flitst wit en loopt leeg
+        else if (s.className !== 'flits') s.className = '';   // een flits van een eerdere klap loopt zelf leeg
+      });
+      if (n < oud && n > 0) rdoelOpnieuw(el, 'tik');
+      K.n = n;
     }
+    if (wissel) rdoelOpnieuw(K.el, groot ? 'stijgt' : 'valt');
+    const stand = raidPoortStand(q);
     if (bak || !K.bakOk || K.stand !== stand){ K.stand = stand; K.bakOk = mpTkRaidPortret(K.cv, q, stand); }
   }
 }
@@ -86374,9 +86481,10 @@ function mpTkRaidPortret(cv, q, stand){
     g.drawImage(basis, dx, dy, L0.w * k, L0.h * k);
     g.drawImage(im, dx + Lp.dx * k, dy + Lp.dy * k, Lp.w * k, Lp.h * k);
   } else {
-    const zij = 300, cx = S.poort.mid, cy = S.poort.balk + 160;   // een vierkant rond de boog van de poort, in px van de plaat
-    const sx = im.naturalWidth / S.w;
-    g.drawImage(im, (cx - zij) * sx, (cy - zij) * sx, 2 * zij * sx, 2 * zij * sx, 0, 0, W, W);
+    // de poort met de muur en de staken erboven, van de top tot de drempel, staand in het medaillon (RDOEL)
+    const x0 = S.poort.mid - 200, x1 = S.poort.mid + 80, y0 = 60, y1 = S.grond + 16, sx = im.naturalWidth / S.w;
+    const k = W * 0.98 / (y1 - y0), w = (x1 - x0) * k;
+    g.drawImage(im, x0 * sx, y0 * sx, (x1 - x0) * sx, (y1 - y0) * sx, (W - w) / 2, W - (y1 - y0) * k, w, (y1 - y0) * k);
   }
   return true;
 }

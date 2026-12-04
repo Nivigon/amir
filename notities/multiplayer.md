@@ -838,10 +838,18 @@ de deur. Het doel `'P'` is nu het stuk waar ze op slaan (`raidDoelStuk`): de poo
   eindscherm van Co-op met die kop in plaats van Game over (`C.huisOm` in `mpcDodenStap`, `e.huis` in `mpcEinde`). Een klap op
   de deur of de poort na `RAID.alarm` (10 s) zonder klap geeft het alarm "The chief's house is under attack!" of "The gate is
   under attack!", en de poort die valt zegt "Defend the chief's house".
-- **Status linksboven**: onder de kaartjes van de teamgenoten (`#mptk`) een kaartje voor de poort en een voor het huis
-  (`mpTkRaid`, `mpTkRaidPortret`): een plaatje van de stand, een balk, de levens, UNDER ATTACK (rood knipperend) tot
-  `RAID.aanval` (3 s) na de laatste klap (`q.raakT`, gezet in `raidPoortZet`, dus ook bij de gasten), en BROKEN of FALLEN.
-  Ook in Co-op solo.
+- **De doelen midden bovenaan** (`RDOEL`, `rdoelStap`, `#mpdoelst`, op verzoek van de opdrachtgever in plaats van de
+  kaartjes linksboven): de poort en het huis onder elkaar, met Round, Score en Gold eronder (`#pvphud.rdoel` schuift de score
+  omlaag). Het doel van nu staat groot op een houten bord met een gouden medaillon (de stand uit `mpTkRaidPortret`), het andere
+  klein op een leren strook eronder; zolang de poort staat is dat de poort, daarna het huis. Een vakje per leven (`raidMax`),
+  groen, geel (onder `RDOEL.geel`) of rood (onder `RDOEL.rood`). Een klap: het vakje dat wegvalt flitst wit (`rdbFlits`) en het
+  bord tikt (`rdbTik`); bij `RDOEL.laag` (3) levens of minder pulseert het medaillon rood (`rdbPuls`). Tot `RAID.aanval` (3 s)
+  na de laatste klap (`q.raakT`, gezet in `raidPoortZet`, dus ook bij de gasten) hangt er rechts een rood vaantje UNDER ATTACK
+  aan, en hakt een spion eraan een geel (SPY AT THE GATE of SPY AT THE DOOR) met zijn voortgang als gele streep onder de balk.
+  Valt de poort, dan zakt zijn bord naar de kleine plek (`rdbValt`), grijs met een rood kruis en de stempel BROKEN (het huis
+  FALLEN), en schuift het huis omhoog (`rdbStijgt`). De balk boven de poort in de wereld (`raidPoortBalk`) is er in Co-op niet
+  meer; buiten Co-op (Test 105) wel, als hij geraakt is. Het hout en leer komen uit de winkelknop en het prijslabel
+  (`design/winkel_ui/hout.png`, `leer.png`, `tools/raid_ui_knip.py`). Ook in Co-op solo.
 - **Sync**: de host beslist; `rpoort` heeft `k: 'huis'` voor de deur, en `raidNetUit` stuurt in elke `cs` ook de levens
   van de deur (het derde getal).
 - **Waar**: `x: -12900` in `MP_RAID_LEVEL` en Test 105, de rotswand achter het huis op -14200. Een wereld-x is een
