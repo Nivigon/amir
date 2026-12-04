@@ -63296,7 +63296,50 @@ function jasToeslaan(C, D){
     if (kalebas && jasZakTrek(C, 'kalebas', () => [true, false, false])) s.doelK = 'kalebas';
     jasOnthul(s);
   }
-  mpcBanner('Spies have infiltrated the village!', 2.6);
+  mpcBanner(JAS_ALARM.tekst, JAS_ALARM.duur);   // pas als een spion actief wordt, niet bij de start
+  jasAlarm();                                    // hier bij de host; de gast hoort hem bij de melding ('cb')
+}
+// het alarm bij de melding dat de spionnen toeslaan: drie slagen op een lage trom (doem, doem-doem) en een korte, lage
+// hoorn die aanzwelt en wegsterft, gemaakt met de Web Audio API zoals de poten van de baviaan (bavPoot), want er is geen
+// opname van. Voor iedereen even hard, waar hij ook staat: het is een melding, geen geluid in de wereld
+const JAS_ALARM = { tekst: 'Spies have been spotted in the village!', duur: 3.5, vol: 0.55,
+  trom: { hz: 95, zak: 0.45, duur: 0.42, slagen: [0, 0.34, 0.52] },
+  hoorn: { hz: 110, van: 0.55, duur: 1.5, filter: 900 } };
+let jasAlarmRuis = null;
+function jasAlarm(){
+  if (!wantSound) return;
+  const ac = acLoopt();
+  if (!ac) return;
+  const A = JAS_ALARM, T = A.trom, t0 = ac.currentTime + 0.01;
+  if (!jasAlarmRuis){
+    jasAlarmRuis = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.2), ac.sampleRate);
+    const d = jasAlarmRuis.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  for (const dt of T.slagen){
+    const t = t0 + dt, v = A.vol * (dt ? 0.8 : 1);
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(T.hz, t); o.frequency.exponentialRampToValueAtTime(T.hz * T.zak, t + T.duur * 0.8);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + T.duur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + T.duur + 0.02);
+    const n = ac.createBufferSource(), lp = ac.createBiquadFilter(), ng = ac.createGain();
+    n.buffer = jasAlarmRuis; lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(1400, t); lp.frequency.exponentialRampToValueAtTime(200, t + 0.12);
+    ng.gain.setValueAtTime(v * 0.5, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+    n.connect(lp); lp.connect(ng); ng.connect(ac.destination); n.start(t); n.stop(t + 0.16);
+  }
+  const H = A.hoorn, t = t0 + H.van, lp = ac.createBiquadFilter(), g = ac.createGain();
+  lp.type = 'lowpass'; lp.frequency.value = H.filter; lp.Q.value = 2;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(A.vol * 0.35, t + 0.35);
+  g.gain.setValueAtTime(A.vol * 0.35, t + H.duur * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + H.duur);
+  for (const [k, mul] of [['sawtooth', 1], ['sawtooth', 1.006], ['triangle', 0.5]]){
+    const o = ac.createOscillator(); o.type = k;
+    o.frequency.setValueAtTime(H.hz * mul * 0.94, t); o.frequency.linearRampToValueAtTime(H.hz * mul, t + 0.3);
+    o.frequency.linearRampToValueAtTime(H.hz * mul * 0.97, t + H.duur);
+    o.connect(lp); o.start(t); o.stop(t + H.duur + 0.02);
+  }
+  lp.connect(g); g.connect(ac.destination);
 }
 // zijn stem: bij iedereen die hem in beeld heeft (ook bij de gast, die geen update draait), op een wissel van zijn stand of
 // set. Vermomd (de groet, "Dates! Sweet dates!") met een rust ertussen voor alle spionnen samen, zodat drie wandelaars niet
@@ -88498,7 +88541,7 @@ function mpCoopOntvang(m){
     if (m.voor === pvp.mij && dead) mpcOpstaan(m.x, m.h);
     return true;
   }
-  if (m.t === 'cb'){ pvpBanner(m.b, m.d); return true; }
+  if (m.t === 'cb'){ pvpBanner(m.b, m.d); if (m.b === JAS_ALARM.tekst) jasAlarm(); return true; }   // het alarm van de spionnen ook bij de gast
   if (m.t === 'cs'){ if (!pvp.host){ C.ronde = m.r; C.score = m.s; C.kills = m.k; if (m.f !== 'uit') C.fase = m.f; if (m.ri) pvp.run = m.ri;
                                       if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); if (m.rd) raidNetIn(m.rd); } return true; }
   if (m.t === 'cv'){ if (!pvp.host) mpcVersieZet(m.v); return true; }

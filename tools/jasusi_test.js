@@ -88,7 +88,7 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(px => { RAID_JAS.sabo.wal = 2; RAID_JAS.sabo.huis = 2; world = px + 900; ph = 0; facing = -1;
                              pvp.coop.jasRonde = 3; jasToeslaan(pvp.coop, jasDorp()); }, w.px);
     await wacht(300);
-    meld(await p.evaluate(() => pvp.banner === 'Spies have infiltrated the village!'), 'de melding Spies have infiltrated the village!');
+    meld(await p.evaluate(() => pvp.banner === 'Spies have been spotted in the village!'), 'de melding Spies have been spotted in the village!');
     await p.evaluate(px => { world = px + 900; }, w.px);
     let sabo = false;
     for (let i = 0; i < 200 && !sabo; i++){ await wacht(250); sabo = await p.evaluate(() => jasusis.some(s => s.state === 'sabo')); if (!sabo) await p.evaluate(px => { world = px + 900; }, w.px); }

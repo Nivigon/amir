@@ -51,7 +51,7 @@ per set met het gemeten voetpunt (`ax`) en de grondlijn (`voet`) uit `jasusi.jso
   Aan het begin van elke ronde vult `jasRaidRonde` ze aan.
 - Vanaf ronde 2 trekt de host per ronde uit een dubbele zak (regel 16) of ze toeslaan: Sometimes 2 op 6, Often 4 op 6
   (de lobbyregel **Spies (The Raid)** onder Rounds, `spionnen`: 1, 2 of 0 voor Off). Dan 6 tot 16 s in de ronde de
-  melding **Spies have infiltrated the village!** en de onthulling. Een tegelijk, vanaf ronde 8 twee, vanaf 14 drie.
+  melding **Spies have been spotted in the village!** (3,5 s, pas dan: bij de start meldt het spel niets) en de onthulling. Een tegelijk, vanaf ronde 8 twee, vanaf 14 drie.
 - Zijn doel (`jasRaidDoel`): de binnenkant van de poort (het dorpseind van het muurblok, `jasPoortBinnen`), en als de poort
   kapot is de deur van het huis. Voor het huis nemen we de spionnen die het verst van het huis staan, en de balk loopt
   daar trager (12 s in plaats van 8): het is een flinke loop voor het team. Ligt er een kalebas op het altaar, dan gaat een
