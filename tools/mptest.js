@@ -1197,6 +1197,10 @@ async function proef(R, L){
   // een map met een vaste versie (Ishmul speelt altijd overdag) wisselt niet: dan blijft het bij iedereen die versie
   const vast = await H.page.evaluate(() => (mpcKaart().versies || []).length === 1);
   if (vast){ await H.page.waitForTimeout(4000); meld((await versie()).every(v => v.split(':')[0] === v0[0].split(':')[0]), 'ronde 4: de map heeft een vaste versie en blijft hem houden'); }
+  else if (await H.page.evaluate(() => pvp.regels.coop.winkelNa > 0)){   // met een winkel wisselt de versie op weg naar de winkel (mpcVersieNaWinkel), niet aan het begin van een ronde
+    await H.page.waitForTimeout(2000);
+    meld((await versie()).every(v => v.split(':')[0] === v0[0].split(':')[0]), 'ronde 4 met een winkel: dezelfde versie, hij wisselt na de winkel');
+  }
   else meld(await elk(v => mpcVersieNu !== v, v0[0].split(':')[0], 4000) === null, 'ronde 4: een andere versie van de map, bij iedereen');
   const v1 = await versie();
   meld(new Set(v1).size === 1, 'en weer bij iedereen dezelfde (' + v1.join(' ') + ')');
@@ -1235,7 +1239,7 @@ async function proef(R, L){
     running = true; invuln = 0; Math.random = () => 0; hurtPlayer(true); uit.gevangen = lives === voor && invuln > 0;
     invuln = 0; Math.random = () => 0.99; hurtPlayer(true); uit.geraakt = lives === voor - 1;
     Math.random = rnd; lives = voor; invuln = 0; hurt = 0; dead = false; running = r; godMode = god; drawLives();
-    pvp.coop.goud = goud; pvp.banner = ''; return uit;
+    pvp.coop.goud = goud; pvp.coop.koop.amulet = 0; pvp.banner = ''; return uit;   // de Gris-gris weer weg: anders vangt hij later de klap van game over op
   });
   meld(amu.trap === 3 && Math.abs(amu.kans - 0.3) < 1e-9 && amu.over === 400 - 40 - 75 - 110 && /Sold out/.test(amu.knop),
        'Gris-gris: drie trappen, 30%, de prijzen kloppen, dan uitverkocht (' + JSON.stringify(amu) + ')');
@@ -1254,6 +1258,7 @@ async function proef(R, L){
   }
   meld(await tot(H.page, () => !pvp.coop.inWinkel && !stadTrapFade && !binnenBij(world) && pvp.coop.fase === 'wacht' && wapenrekken[0].n === pvp.regels.coop.rek, null, 15000), 'iedereen Ready (3 s aftellen en de fade): de host weer op straat, het rek vol, de pauze loopt');
   meld(await elk(() => !pvp.coop.inWinkel && !stadTrapFade && !binnenBij(world), null, 15000) === null, 'en de gasten ook');
+  if (!vast){ const vn = await versie(); meld(new Set(vn.map(v => v.split(':')[0])).size === 1 && vn[0].split(':')[0] !== v0[0].split(':')[0], 'na de winkel een andere versie van de map, bij iedereen (' + v0[0] + ' -> ' + vn.join(' ') + ')'); }
   // Full Circle rondom: een verblinde bandiet voor de host en een achter hem; de draaislag raakt ze allebei
   const rond = await H.page.evaluate(async () => {
     godMode = true; pvp.coop.koop.fc = true; pvp.coop.koop.rond = true; facing = -1;
