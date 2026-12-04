@@ -155,6 +155,17 @@ Drie dieptes (3-12-2026, op verzoek: de deuren geven geen toegang, dus de hutten
 In Test 106 en sinds 4-12-2026 ook als standaard in The Raid (`MP_RAID_LEVEL`, dezelfde lagen op dezelfde plekken); in Co-op laten ook de teamgenoten de voorgrondhut vervagen. Sandbox onder Savannedorp: **Front hut** (een voorgrondhut voor Amir uit, of weer weg);
 de lichtrand gaat met Village light mee.
 
+**Het voetdecor** (`VOETDECOR`, `voetStroken`, `voetDecorKies`, `voetDecorTeken`, `voetDecorLaadLevel`, 4-12-2026, op verzoek:
+de rechte naad waar een hut of een stuk van The Raid op de grond staat). Langs de voet van elke hut (`hut_*`, niet ver) en elke
+laag van The Raid die de grond raakt (wal, rots, tent, het huis van het dorpshoofd; niet de kar, de kei, de achtergrond, een
+schaduwplaat, de kap of een trede met `voet`) staat geschilderd decor dat er al was: de lage grasstrook `gras_c`, de pollen
+`gras_a` en `gras_b`, kleine keien uit het rotsdecor (`rotsSoorten('kei')`) en `brok_07` als kiezelhoopje. Per plaat meet het
+spel een keer welke kolommen de grond raken (`voetStroken`, de onderste tiende van de plaat); op elke hoek van zo'n strook
+staat altijd gras, ertussen om de 0,35 tot 0,7 Amir een trekking uit een knikkerzak met een vaste seed per stuk (zelfde elke
+ronde, met een lege knikker voor een gat). Een stukje staat 0,025 Amir onder de naad (`voor`), achter de personages, met de wind
+van het gras (`plantTeken`). De hoogte `h` in `VOETDECOR.zak` is die van de hele plaat: het gras staat onderin een plaat met
+ruimte voor de wind. Sandbox onder Savannedorp: **Foot decor** (aan of uit).
+
 ## achtergrondlagen, uitzicht per level
 
 `SCENE0` en `SCENES`
