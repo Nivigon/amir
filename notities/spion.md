@@ -53,7 +53,8 @@ per set met het gemeten voetpunt (`ax`) en de grondlijn (`voet`) uit `jasusi.jso
 - Vanaf ronde 2 trekt de host per ronde uit een dubbele zak (regel 16) of ze toeslaan: Sometimes 2 op 6, Often 4 op 6
   (de lobbyregel **Spies (The Raid)** onder Rounds, `spionnen`: 1, 2 of 0 voor Off). Dan 6 tot 16 s in de ronde de
   melding **Spies have infiltrated the village!** en de onthulling. Een tegelijk, vanaf ronde 8 twee, vanaf 14 drie.
-- Zijn doel (`jasRaidDoel`): de binnenkant van de poort (het dorpseind van het muurblok, `jasPoortBinnen`), en als de poort
+- Zijn doel (`jasRaidDoel`): de binnenkant van de poort, in de gang tegen de planken (het dorpseind van het blok van de poort, `jasPoortBinnen`;
+  vanaf dan is de gang voor iedereen zichtbaar, `gangGezien`), en als de poort
   kapot is de deur van het huis. Voor het huis nemen we de spionnen die het verst van het huis staan, en de balk loopt
   daar trager (12 s in plaats van 8): het is een flinke loop voor het team. Ligt er een kalebas op het altaar, dan gaat een
   op de drie (knikkerzak) die stelen (4 s, **Stealing**) en rent hij het dorp uit; ontsnapt hij, dan is de kalebas weg

@@ -10622,7 +10622,7 @@ const RAID = {
   // de poort: levens, een klap per rust s (zo houdt een groep bandieten hem een tijdje), en hoeveel van de voorkant
   // wegvalt als er iemand in de gang staat (vaag, 0 tot 1; een vleugje voorkant blijft)
   // per: elke mens voor de poort slaat er hooguit een keer per per s een leven af, bij (Amir) hoe dicht hij erbij moet staan
-  poort: { levens: 7, rust: 0.8, per: 2.4, bij: 1.1, vaag: 0.7, vaagV: 4 },
+  poort: { levens: 7, rust: 0.8, per: 2.4, bij: 1.1, vaag: 0.7, vaagV: 4, door: 2.5 },
   // de deur van het huis van het dorpshoofd: dezelfde rust en klap als de poort (RAID.poort), maar levens eigen levens
   // (vijf meer dan de poort, raidMax); valt hij, dan
   // komt na val s het eindscherm van Co-op (raidPoortRaak, mpcDodenStap)
@@ -10665,9 +10665,10 @@ const RAID = {
            // de drie staken op de borstwering: dit stuk van de plaat tekent nog een keer na de personages, zodat wie op de
            // wal staat erachter staat (op verzoek); tot net boven de kap, zodat de voeten erop blijven
            staken: { l: 662, r: 863, t: 40, b: 170 },
-           // de gang door de wal als de poort kapot is: de plaat, het venster, van l tot r, het plafond (px) en tot waar
-           // de voorkant voor de personages tekent (onder het loopvlak, zodat wie bovenop staat er niet achter valt)
-           gang: { src: 'wal_gang.png', venster: 'wal_gang_venster.png', l: 262, r: 872, plafond: 327, voorVan: 186 },
+           // de gang door de wal: de plaat, het venster, van l tot r, het plafond (px) en tot waar de voorkant voor de
+           // personages tekent (onder het loopvlak, zodat wie bovenop staat er niet achter valt). Ook met de poort dicht
+           // loop je erin, tot binnen: de binnenkant van de planken (op verzoek 4-12-2026); kapot loopt hij door tot buiten
+           gang: { src: 'wal_gang.png', venster: 'wal_gang_venster.png', l: 262, r: 872, plafond: 327, voorVan: 186, binnen: 761 },
            terras: [ { l: 255, r: 881, y: 177 } ],                                          // de wal zelf, tot het loopvlak
            // aan de dorpskant geen trap meer als botsing (die hield de vijanden in de gang tegen, terrassen houden een vijand
            // tegen): de put en de springdoek links van de achtermuur, dan de kap van de achtermuur en de bovenste trede, allemaal
@@ -10763,7 +10764,13 @@ function raidLeg(){
     for (const t of S.terras || []){
       const lr = raidLR(q, S, t.l, t.r, raidSc), h = Math.round((S.grond - t.y) * ky);
       // de poort kapot: de wal wordt een zwevende laag boven de gang, je loopt eronder door en er nog steeds op
-      if (S.gang && q.hp === 0) level.zwevers.push({ ...lr, h, onder: Math.round((S.grond - S.gang.plafond) * ky), look: 'geen', rd: true });
+      const onder = S.gang ? Math.round((S.grond - S.gang.plafond) * ky) : 0;
+      if (S.gang && q.hp === 0) level.zwevers.push({ ...lr, h, onder, look: 'geen', rd: true });
+      else if (S.gang && S.gang.binnen > t.l && S.gang.binnen < t.r){
+        // de poort dicht: de gang is begaanbaar tot de planken, alleen de poort zelf (binnen tot de rand) is een blok
+        level.zwevers.push({ ...raidLR(q, S, t.l, S.gang.binnen, raidSc), h, onder, look: 'geen', rd: true });
+        level.terraces.push({ ...raidLR(q, S, S.gang.binnen, t.r, raidSc), h, look: 'geen', rd: true });
+      }
       else level.terraces.push({ ...lr, h, look: 'geen', rd: true });
     }
     for (const t of S.trap || []){
@@ -10813,7 +10820,7 @@ function raidReset(){
   for (const q of (level && level.raid) || []){       // de stand van een stuk: weer zoals in de leveldefinitie
     if (!('_kei0' in q)) q._kei0 = q.kei;
     q.kei = q._kei0; q.keiT = null;
-    q.hp = RAID.stuk[q.k] && RAID.stuk[q.k].poort ? raidMax(q) : undefined; q.inv = 0; q._vaag = 0; q.raakT = 0; q.alarmT = undefined;
+    q.hp = RAID.stuk[q.k] && RAID.stuk[q.k].poort ? raidMax(q) : undefined; q.inv = 0; q._vaag = 0; q.gangGezien = false; q.raakT = 0; q.alarmT = undefined;
     q.openT = 0; q._o = q.open ? 1 : 0;
   }
   if (level && level.raid && level.raid.length) raidLaad(level);
@@ -10854,7 +10861,11 @@ function raidTeken(groundY, scale, cx, laag, naDecor){   // naDecor: de stukken 
       else ctx.drawImage(raidKlein(im, w), x0, y0, w, h);
       ctx.globalAlpha = 1;
       // de poort kapot: de gang door de wal achter de personages; de voorkant tekent raidVoorkant erna
-      if (L.als === 'poort' && S.gang && q.hp === 0){ const g = raidImgs[S.dir + S.gang.src]; if (imgReady(g)) ctx.drawImage(raidKlein(g, w), x0, y0, w, h); }
+      // met de poort dicht alleen tot de binnenkant van de planken, zodat de poort zelf blijft staan
+      if (L.als === 'poort' && S.gang){ const g = raidImgs[S.dir + S.gang.src]; if (imgReady(g)){
+        if (q.hp === 0) ctx.drawImage(raidKlein(g, w), x0, y0, w, h);
+        else { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, S.gang.binnen * k, h); ctx.clip(); ctx.drawImage(raidKlein(g, w), x0, y0, w, h); ctx.restore(); }
+      } }
     }
     if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidStaken(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
     ctx.restore();
@@ -10937,12 +10948,13 @@ function raidVaagBeeld(im, venster){
   return c;
 }
 function raidVoorkant(q, S, sx, top, k){
-  if (!S.gang || q.hp !== 0) return;
-  const L = S.lagen.find(l => l.als === 'poort'), im = raidImgs[S.dir + S.standen[4]], ven = raidImgs[S.dir + S.gang.venster];
+  if (!S.gang) return;
+  const L = S.lagen.find(l => l.als === 'poort'), im = raidImgs[S.dir + S.standen[raidPoortStand(q)]], ven = raidImgs[S.dir + S.gang.venster];
+  const eind = q.hp === 0 ? S.poort.x : S.gang.binnen;   // met de poort dicht tot de planken, die blijven staan
   if (!L || !imgReady(im)) return;
   const x0 = sx + L.dx * k, y0 = top + L.dy * k, w = L.w * k, h = L.h * k, f = q._vaag || 0;
   ctx.save();
-  ctx.beginPath(); ctx.rect(x0 + 255 * k, y0 + S.gang.voorVan * k, (S.poort.x - 255) * k, h); ctx.clip();   // de gang: van de trap tot de poort
+  ctx.beginPath(); ctx.rect(x0 + 255 * k, y0 + S.gang.voorVan * k, (eind - 255) * k, h); ctx.clip();   // de gang: van de trap tot de poort
   if (f < 1){ ctx.globalAlpha = 1 - f; ctx.drawImage(raidKlein(im, w), x0, y0, w, h); }
   if (f > 0 && imgReady(ven)){ ctx.globalAlpha = f; ctx.drawImage(raidKlein(raidVaagBeeld(im, ven), w), x0, y0, w, h); }
   ctx.restore();
@@ -11022,6 +11034,21 @@ function raidDoelStuk(){
 }
 // de x van de poort of de deur van stuk q (zijn rechterrand, gespiegeld de linker)
 function raidPoortX(q){ const S = RAID.stuk[q.k]; return raidWx(q, S, S.poort.x, nowScale()); }
+// Niemand slaat door de dichte poort heen: niet een speler in de gang naar buiten, niet een bandiet buiten naar binnen,
+// en niet een speler buiten naar de spion die binnen saboteert. raidDoorZet legt elk beeld de schermx van het midden
+// van de planken vast (null als de poort kapot is), raidDoorPoort(a, b) zegt of a en b aan weerskanten ervan staan
+// (binnen RAID.poort.door Amir, zodat een worp over de wal heen gewoon raakt). In steekOver en hitBy van het tekenblok
+let raidDoorSch = null;
+function raidDoorZet(cx){
+  raidDoorSch = null;
+  const q = level && level.raid && level.raid.length && raidWal(); if (!q || !(q.hp > 0)) return;
+  const S = RAID.stuk.wal, sc = nowScale();
+  raidDoorSch = { x: cx + (raidWx(q, S, S.poort.mid, sc) - world), r: RAID.poort.door * CHAR_H * sc };
+}
+function raidDoorPoort(a, b){
+  const D = raidDoorSch;
+  return !!D && (a - D.x) * (b - D.x) < 0 && Math.abs(a - D.x) < D.r && Math.abs(b - D.x) < D.r;
+}
 // iedereen die in de gang kan staan: ik, mijn teamgenoten en de vijanden
 function raidInGang(q, S){
   const { l, r } = raidLR(q, S, S.gang.l, S.gang.r, raidSc || nowScale()), plaf = (S.grond - S.gang.plafond) * RAID_KY();
@@ -11050,7 +11077,9 @@ function raidAnimStap(dt){
     }
     const S = RAID.stuk[q.k];
     if (S && S.gang){
-      const doel = q.hp === 0 && raidInGang(q, S) ? 1 : 0;
+      // een spion die de poort van binnenuit saboteert: vanaf dan is de gang voor iedereen zichtbaar (gangGezien)
+      if (!q.gangGezien && q.hp > 0 && jasusis.some(j => j.state === 'sabo' && j.saboK === 'wal')) q.gangGezien = true;
+      const doel = q.gangGezien || raidInGang(q, S) ? 1 : 0;
       q._vaag = doel > (q._vaag || 0) ? Math.min(1, (q._vaag || 0) + dt * RAID.poort.vaagV) : Math.max(0, (q._vaag || 0) - dt * RAID.poort.vaagV);
     }
   }
@@ -26363,7 +26392,7 @@ function steekVakX(tipX, reach, pcx, stok){
 function steekVoor(tipX, pcx, box, stok){
   return !((stok === undefined ? atkStok : stok) && STOK.heel) || (tipX - pcx) * ((box.l + box.r) / 2 - pcx) >= 0;
 }
-function steekOver(tipX, reach, pcx, box){ const v = steekVakX(tipX, reach, pcx); return v[1] > box.l && v[0] < box.r && steekVoor(tipX, pcx, box); }
+function steekOver(tipX, reach, pcx, box){ const v = steekVakX(tipX, reach, pcx); return v[1] > box.l && v[0] < box.r && steekVoor(tipX, pcx, box) && !raidDoorPoort(pcx, (box.l + box.r) / 2); }
 function steekRaakt(soort){ if (!duwRaakt(soort)) return false; const r = mesWaarde('raakt'); return !atkMes || !r || r[soort] !== false; }
 function steekEind(){ if (atkStok) return STOK.ms[atkStok].length; return atkCombo ? COMBO.ticks.length : atkMes ? MES.steek.length : atkImgs.length; }
 // ---- afweren met het mes ----
@@ -70469,7 +70498,9 @@ function loop(now){
     const swR = SWEEP_REACH * CHAR_H * scale;
     const swbox = sweepLive ? { l: pcx - swR, r: pcx + swR,
                                 t: feetY - SWEEP_HIGH * CHAR_H * scale, b: feetY + 12 * scale } : gkVak(cx, feetY, scale);   // de golf van de grondklap raakt als een lage zwaai, maar alleen voor hem (GK)
-    const hitBy = (b, k) => b && k.r > b.l && k.l < b.r && k.b > b.t && k.t < b.b;
+    raidDoorZet(cx);                                 // The Raid: niemand slaat door de dichte poort heen (raidDoorPoort)
+    const hitBy = (b, k) => b && k.r > b.l && k.l < b.r && k.b > b.t && k.t < b.b &&
+      !(raidDoorSch && (k === pbox ? raidDoorPoort((b.l + b.r) / 2, pcx) : raidDoorPoort(pcx, (k.l + k.r) / 2)));
     // de geworpen speer: een vak rond de punt, net als de speerpunt bij de stoot
     const javR = 26 * scale;
     critNu = false;                                 // True Flight: een crit uit een vorig beeld telt niet meer
