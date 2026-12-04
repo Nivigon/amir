@@ -62955,7 +62955,7 @@ function jasScale(){ const scale = (H * (Number(sizeEl.value) / 100)) / CHAR_H; 
 function makeJasusi(x, side, goed){
   jasLaad(goed);
   return { x, face: -side, state: goed ? 'goed' : 'idle', set: goed ? 'groet' : 'idle', frame: 0, acc: 0, t: 0,
-           inv: 0, flash: 0, base: 0, alpha: 1, hp: 1, maxHp: 1, hpBalk: false, cool: 0.3, knock: 0, vrij: false,
+           inv: 0, flash: 0, base: 0, alpha: 1, hp: 1, maxHp: 1, hpBalk: hpBalkAan('jasusi'), cool: 0.3, knock: 0, vrij: false,
            sweptId: -1, goed: !!goed, goedT: JAS.goed.rust[0] + Math.random() * 2, biedT: 0, hitUsed: false,
            sabo: 0, saboMax: 0, saboK: null, buit: false, ligT: 0 };
 }
@@ -63185,7 +63185,8 @@ function jasTeken(s, bodyX, voeten, gs, alpha){
 // de gele balk Sabotaging (of Stealing) boven zijn hoofd
 function jasBalkTeken(s, x, top, scale){
   if (s.state !== 'sabo' || !(s.saboMax > 0)) return;
-  const A = CHAR_H * scale, w = A * 0.6, h = Math.max(6, A * 0.055), y = top - A * 0.16, k = Math.min(1, s.sabo / s.saboMax);
+  const A = CHAR_H * scale, w = A * 0.6, h = Math.max(6, A * 0.055), k = Math.min(1, s.sabo / s.saboMax);
+  const y = top - A * 0.16 - (jasHpZie(s) ? hpBalkHoog(A) + A * 0.05 : 0);   // met de health-balk staat hij erboven
   ctx.save();
   ctx.fillStyle = 'rgba(20,14,8,0.75)'; ctx.fillRect(x - w / 2 - 2, y - 2, w + 4, h + 4);
   ctx.fillStyle = '#f2c230'; ctx.fillRect(x - w / 2, y, w * k, h);
@@ -63194,6 +63195,8 @@ function jasBalkTeken(s, x, top, scale){
   ctx.strokeText(t, x, y - 3); ctx.fillStyle = '#f6d45a'; ctx.fillText(t, x, y - 3);
   ctx.restore();
 }
+// de health-balk van de spion: pas als hij niet meer vermomd is (een klap is dood, maar je ziet zo dat hij een vijand is)
+function jasHpZie(s){ return !!s.hpBalk && !s.goed && s.state !== 'goed' && jasLeeft(s); }
 // de tekstwolk na E (alleen bij wie E drukte)
 // de wolk en de lach houden we bij op zijn mpId (in Co-op vervangt de stand van de host zijn velden bij de gast)
 const jasZegMap = new Map(), jasLachGehad = new Set();
@@ -71502,6 +71505,7 @@ function loop(now){
         if (s.state === 'dood' || s.state === 'weg') continue;
         const top = voeten - JAS.fig * gs, lhalf = JAS.half * gs;
         const nbox = { l: bodyX - lhalf, r: bodyX + lhalf, t: top, b: voeten };
+        if (jasHpZie(s)) vijandHpBalk(bodyX, top, s, scale);   // het health-balkje, alleen als hij niet meer vermomd is
         jasBalkTeken(s, bodyX, top, scale);
         jasZegTeken(s, bodyX, top, scale);
         if (s.verblind > 0) stofTeken(bodyX, nbox.t, s, scale);
@@ -83877,6 +83881,7 @@ sbHpBalk.onclick = () => {
   const hpZet = (lijst, soort, uit) => { const m = HP_BALK ? hpBalkLevens(soort) : uit; for (const s of lijst){ s.hpBalk = !!HP_BALK; s.maxHp = m; s.hp = m; s.inv = 0; } };
   hpZet(snakes, 'slang', 1); hpZet(scorps, 'schorpioen', 1); hpZet(fosforSlangen, 'fosfor', FOSFOR.hp); hpZet(hyenas, 'hyena', HY_HP);
   for (const s of kruisbogen) s.hpBalk = !!HP_BALK;      // de kruisboogbandiet houdt zijn ene leven, alleen de balk gaat aan of uit
+  for (const s of jasusis) s.hpBalk = !!HP_BALK;         // de spion houdt zijn ene leven, alleen de balk gaat aan of uit
   for (const s of schildmannen) s.hpBalk = !!HP_BALK;    // de schildbandiet houdt zijn ene leven, alleen de balk (met het schild erboven) gaat aan of uit
   hpBalkToon();
   flashHint('Health-balk: ' + (HP_BALK ? 'aan (3 levens, slangen, schorpioen, hyena en kruisboog 1)' : 'uit'));

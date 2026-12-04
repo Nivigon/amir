@@ -10,6 +10,10 @@ Een saboteur, geen vechter: een leven (een klap dood, ook met de stokken, de wor
 van Jackal Fang doodt niets), een dolk, hij springt niet. Hij is een gewone vijand (geen baas, regel 12) en staat dus vrij
 in de sandbox en in een testlevel.
 
+In een level met `hpBalk` (The Raid, de sandboxknop) heeft hij de health-balk zodra hij niet meer vermomd is, ook al is
+hij in een klap dood: zo zie je dat hij een vijand is. Vermomd geen balk (`jasHpZie`); de gele balk Sabotaging schuift
+dan erboven.
+
 ## De standen
 
 - **Vermomd** (`state: 'goed'`, `jasGoedStap`): de dadelverkoper. Hij wandelt met de mand (`loop`, een lus op zijn plek,
