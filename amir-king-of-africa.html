@@ -2303,6 +2303,7 @@
         <button id="sbanelite">Elite uit</button>
         <button id="sbanduin">Duin uit</button>
         <button id="sbanchaser" title="de chaser (Asloper, asgrijs met oranje): iets sneller, en hij springt van een galerij of dak naar beneden als je lager staat (zie BAN_GJ)">Chaser uit</button>
+        <button id="sbansheet" title="de proef met sprite sheets: de gewone bandiet uit een vel per animatie in plaats van een plaatje per frame (BAN_SHEET, Test 107)">Sheet uit</button>
         <button id="sbanarena">Arena aan</button>
         <button id="sbangolf">Golf aan</button>
         <button id="sbbloed">Bloed uit</button>
@@ -8449,7 +8450,31 @@ const TEST_106 = {
   ends: [],
   tips: [ { x: -6800, t: 'Test level: Village Depth. Huts at three depths, a yard wall, village light and a hut in front of the camera that fades when someone is behind it. No enemies, leave via the menu' } ]
 };
-const TEST_LEVELS = [TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13, TEST_14, TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26, TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38, TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51, TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63, TEST_64, TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79, TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99, TEST_100, TEST_101, TEST_102, TEST_103, TEST_105, TEST_106];
+// Test 107: Sprite Sheets. Op verzoek (4-12-2026): de proef met sprite sheets. Een kort, vlak stuk savanne met vier
+// gewone bandieten die uit vellen getekend worden (banSheet, BAN_SHEET) in plaats van uit een plaatje per frame: een die
+// op je af rent en slaat, een hinderlaag (hurk, schouder, spot), een dolkwerper en een achter een kei (de vault). Linksonder
+// staat hoeveel vellen er binnen zijn en hoe snel. Vergelijk met de sandbox, knop Sheet onder Bandiet.
+const TEST_107 = {
+  name: 'Test 107: Sprite Sheets',
+  lagen: 'middag',
+  klif: 'rustig',
+  savGrond: true,
+  banSheet: true,                  // de gewone bandiet uit sprite sheets (BAN_SHEET)
+  view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true,
+  rand: true, speerInHand: true,
+  spawns: [ {x: -1300, k: 'bandiet'},
+            {x: -2500, k: 'bandiet', hurk: true},
+            {x: -3700, k: 'bandiet', dolk: true},
+            {x: -5000, k: 'bandiet', vault: true} ],
+  rocks: [ {x: -4700, s: 1} ],
+  gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], hppotions: [ {x: -3200, y: null} ],
+  props: [ {x: -900, k: 'gras_a'}, {x: -2000, k: 'struik_b', f: 1}, {x: -3400, k: 'gras_c'}, {x: -4400, k: 'struik_a'},
+           {x: -5600, k: 'gras_b', f: 1} ],
+  cliffs: [ {x: -6600, s: 1.4} ],
+  ends: [ {x: -6100} ],
+  tips: [ { x: -80, t: 'Test level: sprite sheets. These bandits are drawn from one image per animation instead of one image per frame. Bottom left shows how many sheets loaded and how fast' } ]
+};
+const TEST_LEVELS = [TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13, TEST_14, TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26, TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38, TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51, TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63, TEST_64, TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79, TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99, TEST_100, TEST_101, TEST_102, TEST_103, TEST_105, TEST_106, TEST_107];
 // de tutorial: een reeks van een, gestart met de knop The First Hunt onder Single Player (zie btnTutorial)
 const TUT_LEVELS = [TUT_1, TUT_2];
 // ---- Test levels sticks: alle proefstukken met de stokken, in een eigen reeks (zoals Baboon tests, zonder tribekeuze) ----
@@ -57551,7 +57576,77 @@ const BAN_ROOT_DUIN = 'enemies/bandiet_duin/';     // duinzand met brons, kopere
 const banBankAs = {};      // de chaser (de Asloper) tekent uit een eigen cache (enemies/bandiet_as/), met de galerijsprong erbij
 const BAN_ROOT_AS = 'enemies/bandiet_as/';         // asgrijs gewaad met een oranje sjerp, uit tools/bandiet_as_kleur.py
 // welke cache en map een bandiet gebruikt: 'as' de chaser, 'duin' de Duinwacht, waar (truthy anders) de elite, anders de gewone rovers
-function banVar(v){ return v === 'as' ? { bank: banBankAs, root: BAN_ROOT_AS }
+// ---- sprite sheets (proef, alleen de gewone bandiet) ----
+// In plaats van een PNG per frame laadt de bandiet hier een vel per animatie (enemies/bandiet/sheet/, gebakken met
+// tools/sheet_bak.py): 14 vellen en een json in plaats van 500 losse bestanden. Na het laden knippen we elk frame
+// terug op een eigen doek op de maat van het oude frame, zodat de tekencode niets merkt (het doek krijgt complete
+// en naturalWidth, net als een plaatje). Aan met het veld banSheet in een level (Test 107) of de sandboxknop Sheet.
+// Het scheelt verzoeken aan de server en bestanden; het geheugen is nog hetzelfde (dat kan pas als we direct
+// van het vel tekenen, een volgende stap).
+const BAN_SHEET = { aan: false, root: 'enemies/bandiet/sheet/', json: null, wacht: [], vellen: 0, frames: 0, t0: 0, ms: 0 };
+const banBankSheet = {};
+function banSheetJson(klaar){
+  const B = BAN_SHEET;
+  if (B.json) return klaar(B.json);
+  B.wacht.push(klaar);
+  if (B.wacht.length > 1) return;                   // al onderweg
+  const paden = KLEIN ? [KLEIN + B.root, B.root] : [B.root];   // de kleine set eerst, zoals kleinEerst
+  laadJsonOpen++;                                   // de laadpoort wacht op de json
+  const probeer = i => fetch(paden[i] + 'sheet.json')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(j => { j.map = paden[i]; B.json = j; laadJsonOpen--; const w = B.wacht; B.wacht = []; w.forEach(f => f(j)); },
+          () => { if (i + 1 < paden.length) return probeer(i + 1);
+                  laadJsonOpen--; B.wacht = []; console.warn('ontbreekt: ' + B.root + 'sheet.json'); });
+  probeer(0);
+}
+// de frames van een set: meteen een lijst lege doeken (nog niet klaar), gevuld zodra het vel binnen is
+function banSheetSet(k){
+  const lijst = Array.from({ length: BAN.n[k] }, () => {
+    const c = document.createElement('canvas'); c.complete = false; c.naturalWidth = 0; c.naturalHeight = 0; return c;
+  });
+  if (!BAN_SHEET.t0) BAN_SHEET.t0 = performance.now();
+  banSheetJson(j => {
+    const s = j.sets[k]; if (!s) return console.warn('sheet: geen set ' + k);
+    let open = s.vellen.length;
+    const vellen = s.vellen.map(n => {
+      const im = new Image();
+      im.addEventListener('load', () => { if (--open === 0) knip(); });   // voor de laadpoort klaar meldt (die wacht een tik)
+      im.src = j.map + n;
+      return im;
+    });
+    function knip(){
+      s.f.forEach(([vel, x, y, w, h, dx, dy], i) => {     // [vel, plek op het vel, maat, plek in het canvas]
+        const c = lijst[i]; if (!c) return;
+        c.width = s.w; c.height = s.h;
+        c.getContext('2d').drawImage(vellen[vel], x, y, w, h, dx, dy, w, h);
+        c.naturalWidth = s.w; c.naturalHeight = s.h; c.complete = true;
+      });
+      BAN_SHEET.vellen += vellen.length; BAN_SHEET.frames += s.f.length;
+      BAN_SHEET.ms = Math.round(performance.now() - BAN_SHEET.t0);
+      banSheetToon();
+    }
+  });
+  return lijst;
+}
+// een klein vakje linksonder: zoveel vellen en frames binnen, in zoveel ms (alleen als de proef aan staat)
+function banSheetToon(){
+  let el = document.getElementById('bansheet');
+  const knop = document.getElementById('sbansheet');   // de sandboxknop volgt mee als een level de proef aan of uit zet
+  if (knop){ knop.textContent = BAN_SHEET.aan ? 'Sheet aan' : 'Sheet uit'; knop.classList.toggle('on', BAN_SHEET.aan); }
+  if (!BAN_SHEET.aan){ if (el) el.style.display = 'none'; return; }
+  if (!el){
+    el = document.createElement('div'); el.id = 'bansheet';
+    el.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:50;padding:6px 10px;border-radius:6px;' +
+      'background:rgba(0,0,0,.6);color:#f3e2b8;font:13px/1.35 sans-serif;pointer-events:none';
+    document.body.appendChild(el);
+  }
+  el.style.display = 'block';
+  el.textContent = 'Sprite sheets: ' + BAN_SHEET.vellen + ' sheets, ' + BAN_SHEET.frames + ' frames, loaded in ' + BAN_SHEET.ms + ' ms' +
+    (KLEIN ? ' (small set)' : '');
+}
+function banVar(v){ return v === 'gewoon' ? { bank: banBank, root: BAN_ROOT }   // de gewone rovers uit losse frames, ook als de proef aan staat
+                    : v === 'sheet' || (!v && BAN_SHEET.aan) ? { bank: banBankSheet, root: BAN_SHEET.root }
+                    : v === 'as' ? { bank: banBankAs, root: BAN_ROOT_AS }
                     : v === 'duin' ? { bank: banBankDuin, root: BAN_ROOT_DUIN }
                     : v ? { bank: banBankElite, root: BAN_ROOT_ELITE }
                     : { bank: banBank, root: BAN_ROOT }; }
@@ -57565,6 +57660,7 @@ function banLaadSet(k, variant){
   const { bank, root } = banVar(variant);
   laadNodig('ban:' + root + k);
   if (bank[k]) return;
+  if (bank === banBankSheet){ bank[k] = banSheetSet(k); return; }   // de proef: uit een vel (BAN_SHEET)
   bank[k] = Array.from({ length: BAN.n[k] }, (_, i) =>
     loadQuiet([root + k + '/' + k + '_' + pad2(i) + '.png']));
 }
@@ -57587,6 +57683,7 @@ function banLaadChaser(){ banLaad('as'); banLaadVault('as'); for (const k of BAN
 // er niemand zonder frame opkomt
 function banLaadLevel(lv){
   if (!lv) return;
+  BAN_SHEET.aan = !!lv.banSheet; banSheetToon();   // de proef met sprite sheets (Test 107)
   const sp = lv.spawns || [];
   if (lv.bandietGolf || sp.some(s => s.kind === 'bandiet')) banLaad();
   if (sp.some(s => s.kind === 'bandiet' && s.hurk)) banLaadHurk();
@@ -74146,6 +74243,7 @@ function readLevel(txt){
            // de voorgrondhut: een silhouet voor de camera dat vervaagt als er iemand achter staat (VOORHUT)
            voorHutten: Array.isArray(o.voorHutten) ? o.voorHutten.filter(q => PROPS[q.k]).map(q => ({ x: Number(q.x), k: q.k, f: !!q.f,
                      s: Number(q.s) || 1, ...(q.zak != null ? { zak: Number(q.zak) } : {}) })) : undefined,
+           banSheet: !!o.banSheet,                      // de gewone bandiet uit sprite sheets (BAN_SHEET, Test 107)
            dorpLicht: !!o.dorpLicht,                    // brandende ramen, lichtplassen en slagschaduwen in het dorp (DORP)
            // dorpsdecor: id uit het VILLAGE-register, x in de wereld, flip en depth (0..1)
            village: (o.village || []).filter(q => VILLAGE[q.id])
@@ -74627,7 +74725,7 @@ function laadVrij(){
   for (const s in hySkins) if (s !== 'zwart' && !nodig('hy:' + s)) delete hySkins[s];
   if (panGeladen && !nodig('pan')){ for (const k in panImg) delete panImg[k]; panGeladen = false; }
   for (const s in panSkins) if (s !== 'zwart' && !nodig('pan:' + s)) delete panSkins[s];
-  for (const v of [false, true, 'duin', 'as']){
+  for (const v of ['gewoon', true, 'duin', 'as', 'sheet']){
     const { bank, root } = banVar(v);
     for (const k in bank) if (!nodig('ban:' + root + k)) delete bank[k];
   }
@@ -75954,6 +76052,7 @@ const SUBS = {
   'Test 103: Middle Layer': 'Now and then a tree about fifty metres away, between the background and the ground',
   'Test 105: The Raid': 'The savanna map for Co-op: the bandit camp, the spawn rock, the village wall and the temple',
   'Test 106: Village Depth': 'The village of The Raid at three depths, with village light and a hut in front of the camera',
+  'Test 107: Sprite Sheets': 'Four bandits drawn from sprite sheets instead of one image per frame',
   'Test 96: Attack tickets': 'Only an enemy with a ticket attacks: one in front, one behind, the rest wait their turn',
   'Test 88: Mkuki': 'Amir in the Mkuki outfit of the spear tribe, every animation in one short walk',
   'Test 85: Roll outfit': 'V rolls in the normal outfit, C in the monk outfit, and he keeps what he rolled in',
@@ -82507,6 +82606,15 @@ sbBanDuinBtn.onclick = () => {
   sbBanDuinLabel(); cv.focus();
 };
 sbBanDuinLabel();
+// de proef met sprite sheets (BAN_SHEET): de gewone rovers tekenen meteen uit de vellen, of weer uit de losse frames
+const sbBanSheetBtn = document.getElementById('sbansheet');
+function sbBanSheetLabel(){ sbBanSheetBtn.textContent = BAN_SHEET.aan ? 'Sheet aan' : 'Sheet uit'; sbBanSheetBtn.classList.toggle('on', BAN_SHEET.aan); }
+sbBanSheetBtn.onclick = () => {
+  BAN_SHEET.aan = !BAN_SHEET.aan;
+  banLaad(false); banLaadHurk(false); banLaadVault(false); banLaadIdle(false);   // de vellen (of de losse frames) laden
+  banSheetToon(); sbBanSheetLabel(); cv.focus();
+};
+sbBanSheetLabel();
 // de chaser aan of uit (de Asloper: asgrijs met oranje, iets sneller, springt van een galerij, zie BAN_GJ); sluit elite en duin uit
 let sbBanChaser = false;
 const sbBanChaserBtn = document.getElementById('sbanchaser');
