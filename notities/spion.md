@@ -42,7 +42,12 @@ begint, en "Aagh... my dates..." als hij sterft. Vermomd praten heeft een rust v
 
 Maten: de staande figuur is 352 px (`JAS.fig`) en wordt 1,22 Amir hoog getekend, zo groot als de bandiet (was 1,12: in
 zijn vechtsets staat hij diep gebukt en oogde hij kleiner dan Amir), per set met het gemeten voetpunt (`ax`) en de
-grondlijn (`voet`) uit `jasusi.json`. Zijn eigen kleuren, geen kleurscript.
+grondlijn (`voet`) uit `jasusi.json`.
+
+De kaftan: in de Grok-frames fel mosterdgeel, het lichtste en felste vlak in beeld. De opdrachtgever koos uit vier
+proeven (nu, gedempt oker, ongebleekt katoen, dof olijf) het ongebleekte katoen: `tools/jasusi_kaftan.py` kleurt het
+geel om naar creme op zijn helderheid (de plooien blijven), met een eigen drempel voor de vechtsets (oranjer geel) en de
+vermomde sets (de mand en de sloffen blijven). Een keer draaien, na `jasusi_dolk.py`.
 
 De dolk: in de Grok-frames was de hele dolk een vlak felgroen (een hulpkleur). `tools/jasusi_dolk.py` maakt er een
 stalen lemmet met een donkerleren greep van; in de vermomde sets (en de onthulling tot frame 40) is de dolk weggehaald
