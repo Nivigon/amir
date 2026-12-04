@@ -10775,7 +10775,7 @@ const RAID = {
     // rotsen), zakken 12 px in en lopen aan de voet zacht uit (voet), zodat ze in het zand staan zonder snijlijn
     rots: { dir: 'design/savanne/spawnrots/', w: 1536, grond: 780,       // de plaat zegt 766; 14 px hoger: de voet staat achter de voeten, zoals bij de hutten
             lagen: [ { src: 'trede.png', w: 363, h: 184, dx: -651.5, dy: 595, f: true, voet: 30 },               // links laag
-                     { src: 'trede.png', w: 363, h: 184, dx: -440.4, dy: 485.2, s: 1.6, f: true, voet: 30 },    // links hoog
+                     { src: 'trede.png', w: 363, h: 184, dx: -440.4, dy: 485.2, s: 1.6, f: true, voet: 30, dek: { plat: 1, y: 507.6 } },    // links hoog; dek: wie op de lage trede eronder doorloopt staat erachter (raidDekTeken)
                      { src: 'achtergrond.png', w: 1536, h: 1144, dx: -1, dy: -366 },
                      { src: 'spawnrots.png', w: 1536, h: 777, dx: 0, dy: 0 },
                      { src: 'kei.png', w: 414, h: 416, dx: 93, dy: 394, als: 'kei', voet: 40 },   // achter de personages, voor de rots: je loopt er voorlangs
@@ -10915,6 +10915,7 @@ function raidTeken(groundY, scale, cx, laag, naDecor){   // naDecor: de stukken 
   const Q = level && level.raid;
   if (!Q || !Q.length) return;
   const k0 = CHAR_H * scale / RAID.px;
+  if (laag === 'voor') raidDekTeken(groundY, scale, cx);
   for (const q of Q){
     const S = RAID.stuk[q.k]; if (!S) continue;
     if (laag === 'midden' && !!q.voorDecor !== !!naDecor) continue;   // voorDecor: voor de planten en struiken, nog wel achter de personages
@@ -10953,6 +10954,40 @@ function raidTeken(groundY, scale, cx, laag, naDecor){   // naDecor: de stukken 
   }
   if (laag === 'midden' && !naDecor) for (const p of level.luifelsLos || [])   // de springdoek: de strakke luifel, achter de personages
     stadLuifelTeken(p, groundY, scale, cx, (x, w) => x + w > -W && x < W / viewZoom() + W);
+}
+// Een laag met dek (de hoge trede links van de spawnrots) staat voor een lagere plat (dek.plat): wie op die plat doorloopt tot
+// onder de hoge trede, staat erachter (op verzoek, 4-12-2026). Na de personages tekent de laag dan nog een keer, alleen
+// onder zijn eigen looplijn (dek.y, px van de plaat) en alleen in een strook rond wie daar staat, zodat iemand die ervoor op
+// de grond loopt of bovenop de hoge trede staat er niet onder verdwijnt. Wie: Amir en de teamgenoten (vijanden komen niet op treden).
+function raidDekTeken(groundY, scale, cx){
+  const k0 = CHAR_H * scale / RAID.px, sc = raidSc || nowScale(), A = CHAR_H * scale;
+  const wie = [{ x: playerX(), h: ph }];
+  if (typeof pvp !== 'undefined' && pvp && pvp.anders)
+    for (const p of pvpAnderen()){ const g = pvp.anders[p] && pvp.anders[p].g; if (g && !g.d && typeof g.x === 'number') wie.push({ x: g.x, h: g.h || 0 }); }
+  for (const q of level.raid){
+    const S = RAID.stuk[q.k]; if (!S || q.voor) continue;
+    for (const L of S.lagen){
+      if (!L.dek || !S.plat || !S.plat[L.dek.plat]) continue;
+      const P = S.plat[L.dek.plat], pl = raidLR(q, S, P.l, P.r, sc), ph0 = (S.grond - P.y) * RAID_KY();
+      const s = L.s || 1, lr = raidLR(q, S, L.dx, L.dx + L.w * s, sc);
+      const op = wie.filter(w => Math.abs(w.h - ph0) < 14 && w.x > pl.l && w.x < pl.r && w.x > lr.l && w.x < lr.r);
+      if (!op.length) continue;
+      let im = raidImgs[S.dir + L.src]; if (!imgReady(im)) continue;
+      if (q.kleur) im = raidKleur(im, q.kleur);
+      if (L.voet) im = raidVoet(im, L.voet, L.h);
+      const k = k0 * (q.schaal || 1), fw = S.w * k, sx = cx + (q.x - world) - fw / 2, top = groundY - S.grond * k + (q.zak || 0) * A;
+      const lijn = top + L.dek.y * k;
+      ctx.save();
+      ctx.beginPath();
+      for (const w of op){ const x = cx + (w.x - world); ctx.rect(x - 0.45 * A, lijn, 0.9 * A, groundY + A - lijn); }
+      ctx.clip();
+      if (q.f){ ctx.translate(2 * sx + fw, 0); ctx.scale(-1, 1); }
+      const w = L.w * s * k, h = L.h * s * k, x0 = sx + L.dx * k, y0 = top + L.dy * k;
+      if (L.f){ ctx.translate(2 * x0 + w, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(raidKlein(im, w), x0, y0, w, h);
+      ctx.restore();
+    }
+  }
 }
 // een stuk in een andere kleur (kleur: {draai, verzadig, licht}): alleen het blauwe doek draait mee in kleur (draai in graden,
 // zoals hue-rotate), het hout, de vlag, de lappen en het zand blijven zoals ze zijn. Een keer gebakken per plaat en kleur.
