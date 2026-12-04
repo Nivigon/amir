@@ -111,6 +111,18 @@ De brug is een gewoon onderdeel: een nieuw level (met toestemming, regel 3) mag 
 In **Test 69: De brug**: een stadsstraat met een rivier met brug (een bandiet erop) en een zonder, om het verschil te voelen. Een rivier op een plek zonder brug blijft gewoon water: de looplijn is een lijn, dus een brug
 neemt de plek van het water in en je kunt er niet naast het water in stappen.
 
+## Water op een terras (`op: true`, met `brug`)
+
+Op verzoek (04-12-2026), voor de Waterhof van Stad 17. Een plas, poel of bron met `op: true` ligt niet op de grondlijn maar
+op de hoogte van het terras onder zijn midden (`waterOpH`, `terrainH(o.x)`). Hij wordt na de terrassen getekend
+(`waterKomTeken` vanuit `waterTerrasTeken`), anders viel hij achter de voorkant van het terras weg. Alleen wie op die hoogte
+staat, staat erin (`waterenDiep`, binnen 14): wie er op een bruggetje overheen loopt blijft droog. De druppels van een bron
+vallen tot zijn eigen hoogte.
+
+Met `brug: true` ligt er een houten bruggetje over, de planken van de galerij (`stadStrook` met alleen het bovenvlak), op de
+hoogte van het terras links van de kom (of `brugH`). Dat is alleen beeld: de botsing is een zwevende laag met `look: 'hout'`
+die over de kom loopt. Zo in Stad 17: het terras van 168 met een trede van 140 ertussen, de poel op 140, de zwever op 168.
+
 ## Wat er beweegt
 
 - `waterStap(dt)`: de klok (speltijd, stil in de pauze), de druppels (`waterDruppels`, als streepjes in hun vliegrichting),
