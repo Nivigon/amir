@@ -979,7 +979,8 @@
   /* de upgrades als boompje: het ding zelf, daaronder met een lijntje elke upgrade met naam en prijs */
   .wkk-ups{display:flex;flex-direction:column;align-self:stretch;gap:3px;margin-top:8px;flex-shrink:0;text-align:left}
   .wkk-ups:empty{display:none}
-  .wkk-upkop{font-size:11px;letter-spacing:1px;color:#6a3a12;text-transform:uppercase;text-align:center;margin-bottom:1px}
+  .wkk-upkop{font-size:11px;letter-spacing:1px;color:#6a3a12;text-transform:uppercase;text-align:center}
+  .wkk-uphint{font:italic 12px/1.2 Georgia,serif;color:#5e3d20;text-align:center;margin-bottom:3px}
   .wkk-ups button{display:flex;align-items:center;gap:5px;width:100%;min-height:28px;padding:2px 5px 2px 3px;border-radius:4px;background:#3b2616;border:2px solid #1c1008;box-shadow:inset 0 0 0 1px #5e3d20;cursor:pointer;position:relative;color:#f3dfb4;font:12px/1.1 'Bree Serif',Georgia,serif;text-align:left}
   .wkk-ups button.tak{margin-left:14px;width:calc(100% - 14px)}
   .wkk-ups button.tak::before{content:'';position:absolute;left:-11px;top:-6px;width:9px;height:19px;border-left:2px solid #5a3a1c;border-bottom:2px solid #5a3a1c}
@@ -91088,8 +91089,13 @@ function wkkToets(e){
   if (k === 'ArrowLeft' || k === 'ArrowRight'){
     e.preventDefault();
     const d = k === 'ArrowLeft' ? -1 : 1;
-    if (wkk.upg){ wkkKies(null, wkk.i); return true; }
-    wkkKies(null, (wkk.i + d + n.lijst.length) % n.lijst.length); return true;
+    // heeft het gekozen ding upgrades, dan lopen links en rechts er doorheen: het ding, zijn upgrades, dan het volgende ding
+    const ups = !wkk.verkoop && n.keus ? wkkUpgrades(n.keus.q) : [], j = wkk.upg ? ups.indexOf(wkk.upg) : -1;
+    if (d > 0 && j + 1 < ups.length){ wkkKies(null, wkk.i, ups[j + 1]); return true; }
+    if (d < 0 && j >= 0){ wkkKies(null, wkk.i, j > 0 ? ups[j - 1] : null); return true; }
+    const i2 = (wkk.i + d + n.lijst.length) % n.lijst.length;
+    const ups2 = d < 0 && !wkk.verkoop ? wkkUpgrades(n.lijst[i2].q) : [];   // terug: op de laatste upgrade van het vorige ding
+    wkkKies(null, i2, ups2.length ? ups2[ups2.length - 1] : null); return true;
   }
   if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'q' || k === 'Q' || k === 'Tab'){
     e.preventDefault();
@@ -91168,6 +91174,7 @@ function wkkToon(){
   const lijstUps = basis ? wkkUpgrades(basis) : [];
   if (lijstUps.length){
     const kop = document.createElement('span'); kop.className = 'wkk-upkop'; kop.textContent = 'Upgrades'; ups.append(kop);
+    const hint = document.createElement('small'); hint.className = 'wkk-uphint'; hint.textContent = 'Click one or use the arrow keys'; ups.append(hint);
     const regel = (u, isBasis) => {
       const b = document.createElement('button'), uHeb = mpcWinkelHeb(u), uNiet = !uHeb && mpcWinkelNiet(u);
       const aan = isBasis ? !wkk.upg : wkk.upg === u;
