@@ -138,6 +138,7 @@ DOELEN = [
     ('design/stad/gevel_ruine2.png', 60),
     ('design/stad/gevel_winkel.png', 60),
     ('design/stad/gevel_winkel_dicht.png', 60),
+    ('design/stad/gevel_winkel_deur.png', 60),
     ('design/stad/balkon_voor.png', 60),   # de balustrades van het ingebouwde balkon (tools/balkon_knip.py)
     ('design/stad/balkon_zij.png', 60),
     ('design/stad/takel_arm.png', 60),     # de takel (tools/takel_knip.py)
