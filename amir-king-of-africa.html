@@ -115,6 +115,26 @@
   #start #dmode button{padding:6px 12px;font-size:13px}
   #start #dmode button.on{border-color:var(--sun);color:var(--sun)}
   #dmode .seg{display:flex;gap:6px}
+  #fsmode .seg{display:flex;gap:6px;align-items:center}
+  #start #fsmode button{padding:6px 12px;font-size:13px}
+  #start #fsmode button.on{border-color:var(--sun);color:var(--sun)}
+  #fsmode .read{font-size:12px;opacity:.7}
+  /* de vraag bij de start: fullscreen of een venster (FS.start 'vraag', zie fsVraagStap) */
+  #fsvraag{display:none;position:absolute;z-index:20;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+    flex-direction:column;align-items:center;gap:10px;padding:14px 20px 12px;border-radius:6px;
+    background:rgba(28,16,8,.86);border:1px solid rgba(231,173,82,.45);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  #fsvraag.on{display:flex}
+  /* in fullscreen rechtsboven in het menu: in een klik weer een venster (fsVraagStap), onder het potloodje van de designer */
+  #fsuit{display:none;position:fixed;z-index:20;top:calc(28px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));
+    align-items:center;gap:7px;padding:5px 12px;font-size:13px;background:rgba(28,16,8,.7);border-color:rgba(231,173,82,.45)}
+  #fsuit.on{display:flex}
+  #fsuit:hover{border-color:var(--gold);color:var(--gold)}
+  #fsuit svg{width:14px;height:14px}
+  #fsvraag strong{font-size:15px;letter-spacing:.04em;color:var(--bone)}
+  #fsvraag .knoppen{display:flex;gap:10px}
+  #fsvraag button{padding:7px 18px;font-size:14px}
+  #fsvraag button.prim{border-color:var(--gold);color:var(--gold)}
+  #fsvraag label{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.75;cursor:pointer}
   #dmode .read{font-size:12px;opacity:.7}
   #start #tmode button.on,#start #bmode button.on{border-color:var(--sun);color:var(--sun)}
   #tmode .seg,#bmode .seg{display:flex;gap:6px}
@@ -1717,6 +1737,13 @@
       <p id="rolnote">We save your name and what you play, to improve the game.</p>
     </div>
 
+    <button id="fsuit" type="button" title="Exit fullscreen (F10)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 1v5H1M10 1v5h5M6 15v-5H1M10 15v-5h5"/></svg>Exit fullscreen</button>
+    <div id="fsvraag">
+      <strong>Play in fullscreen?</strong>
+      <span class="knoppen"><button type="button" id="fsvja" class="prim">Fullscreen</button><button type="button" id="fsvnee">Window</button></span>
+      <label><input type="checkbox" id="fsvonthoud"> Remember my choice</label>
+    </div>
+
     <div id="menuMain" class="on">
       <button id="btnLevels" class="bigbtn prim">Single Player<small>Campaign or Survival</small></button>
       <button id="btnterug" class="bigbtn" type="button" style="display:none">Rejoin Co-op<small id="btnterugsub"></small></button>
@@ -1763,6 +1790,11 @@
       <div class="row" id="fsmode">
         <label>Fullscreen</label>
         <span class="seg"><button type="button" id="fsknop" class="fsknop">Fullscreen: off</button></span>
+        <span class="seg"><span class="read">At start:</span>
+          <button type="button" data-fsstart="vraag">Ask</button>
+          <button type="button" data-fsstart="altijd">Always</button>
+          <button type="button" data-fsstart="nooit">Never</button>
+        </span>
         <span class="read">F10 switches too; Esc still pauses</span>
       </div>
       <div class="row" id="vmode">
@@ -89627,6 +89659,7 @@ function drawTouch(){
   const wantPause = running && !turnEl.classList.contains('on');   // de menuknop: met aanraken en op een laptop
   if (pauseBtn.classList.contains('on') !== wantPause) pauseBtn.classList.toggle('on', wantPause);
   if (wantPause) menuKnopStap();
+  fsVraagStap();
 
   const play = touchPlaying();
   if (tcv.classList.contains('on') !== play) tcv.classList.toggle('on', play);
@@ -89801,6 +89834,49 @@ addEventListener('keydown', e => {
   e.preventDefault();
   fsWissel();
 });
+// Bij de start (FS.start, bewaard op het apparaat): 'vraag' toont in het hoofdmenu het kaartje "Play in fullscreen?",
+// 'altijd' zet fullscreen aan bij de eerste klik of toets in het menu (eerder mag een browser het niet), 'nooit' niets.
+// Het kaartje komt een keer per keer dat je het spel opent; met "Remember my choice" wordt het Always of Never.
+FS.start = 'vraag';
+try { const s = localStorage.getItem('amir.fsstart'); if (s === 'altijd' || s === 'nooit') FS.start = s; } catch (e) {}
+let fsVraagKlaar = false;                          // deze keer al gekozen (of fullscreen al aan): het kaartje niet meer
+const fsVraagEl = document.getElementById('fsvraag');
+function fsStartZet(m){
+  FS.start = m;
+  try { localStorage.setItem('amir.fsstart', m); } catch (e) {}
+  for (const b of document.querySelectorAll('[data-fsstart]')) b.classList.toggle('on', b.dataset.fsstart === m);
+}
+function fsVraagKies(vol){
+  fsVraagKlaar = true;
+  if (document.getElementById('fsvonthoud').checked) fsStartZet(vol ? 'altijd' : 'nooit');
+  if (vol && !fsAan()) fsWissel();
+  fsVraagEl.classList.remove('on');
+}
+document.getElementById('fsvja').onclick = () => fsVraagKies(true);
+document.getElementById('fsvnee').onclick = () => fsVraagKies(false);
+for (const b of document.querySelectorAll('[data-fsstart]')) b.onclick = () => { fsStartZet(b.dataset.fsstart); if (b.dataset.fsstart !== 'vraag') fsVraagKlaar = true; };
+fsStartZet(FS.start);
+// Always: de eerste klik of toets op deze pagina zet fullscreen aan (een klik is wat de browser vraagt)
+function fsEersteGebaar(e){
+  removeEventListener('pointerdown', fsEersteGebaar, true);
+  removeEventListener('keydown', fsEersteGebaar, true);
+  if (FS.start !== 'altijd' || fsAan() || !fsKan()) return;
+  if (e.type === 'keydown' && e.key === FS.toets) return;     // F10 doet het zelf al
+  fsVraagKlaar = true;
+  fsWissel();
+}
+addEventListener('pointerdown', fsEersteGebaar, true);
+addEventListener('keydown', fsEersteGebaar, true);
+// het kaartje: alleen in het hoofdmenu, met 'vraag', zolang er deze keer niets gekozen is
+function fsVraagStap(){
+  if (fsAan()) fsVraagKlaar = true;
+  const zie = FS.start === 'vraag' && !fsVraagKlaar && fsKan() && !running && document.getElementById('menuMain').classList.contains('on');
+  if (fsVraagEl.classList.contains('on') !== zie) fsVraagEl.classList.toggle('on', zie);
+  const uit = fsAan() && !running;                 // in het menu: de knop Exit fullscreen
+  if (fsUitEl.classList.contains('on') !== uit) fsUitEl.classList.toggle('on', uit);
+}
+const fsUitEl = document.getElementById('fsuit');
+fsUitEl.onclick = () => { if (fsAan()) fsWissel(); };
 fsKnoppen();
 // de menuknop zakt op een laptop weg tot de muis beweegt; aanraken houdt hem vol in beeld
 let menuKnopMuis = -1e9;
