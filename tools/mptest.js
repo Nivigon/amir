@@ -947,12 +947,13 @@ async function winkelProef(R){
   await wacht(200);
   await G.page.evaluate(() => binnenE());
   meld(await G.page.evaluate(() => winkelUIAan && !paused && winkelUIEl.classList.contains('coop')), 'de winkel is open, in Co-op-stijl, en het spel loopt door');
-  const knoppen = await G.page.evaluate(() => [...document.querySelectorAll('#wkcoop .wkcoopknop')].map(b => b.id));
-  const zou = await G.page.evaluate(() => MPC_WINKEL.filter(q => mpcWinkelVoorMij(q)).length);
+  await G.page.evaluate(WK_HULP);
+  const knoppen = await G.page.evaluate(() => wkAlle());
+  const zou = await G.page.evaluate(() => MPC_WINKEL.filter(q => mpcWinkelVoorMij(q) && !q.kivuli && q.k !== 'geef').length + pvp.spelers.length - 1);   // Kivuli niet, Give gold per teamgenoot
   meld(knoppen.length >= zou, 'alles van Survival te koop (' + knoppen.length + ' knoppen: ' + knoppen.join(' ') + ')');
   meld(await G.page.evaluate(() => document.getElementById('wkklaar').style.display === 'none'), 'geen Ready in de episode');
   meld(await H.page.evaluate(() => !paused), 'de host speelt gewoon door');
-  await G.page.evaluate(() => { pvp.coop.goud = 300; mpcWinkelToon(); for (const k of ['slot', 'leven', 'gif', 'kracht']) document.getElementById('wkc_' + k).click(); });
+  await G.page.evaluate(() => { pvp.coop.goud = 300; mpcWinkelToon(); for (const k of ['slot', 'leven', 'gif', 'kracht']) wkKlik('wkc_' + k); });
   const na = await G.page.evaluate(() => ({ g: pvp.coop.goud, fc: mpcFcModus(), kr: pvp.coop.koop.kracht, rug: RUG_MAX, lv: pvp.levens, gif: gifCarry }));
   meld(na.fc && na.kr && na.rug === 2 && na.lv === 4 && na.gif === 1, 'gekocht: Full Circle, more damage, slot, extra life, gif (' + JSON.stringify(na) + ')');
   await G.page.evaluate(() => winkelUIDicht());
@@ -960,9 +961,9 @@ async function winkelProef(R){
   // samen naar het eind: level 4, met alles mee
   for (const p of allen) await p.evaluate(() => { hinder.stand = hinder.stand.map(() => 'vrij'); world = levelEndX() - 30; ph = 0; });
   meld(await klaar(3) === null, 'Ambush 4 loopt bij iedereen');
-  const mee = await G.page.evaluate(() => ({ g: pvp.coop.goud, fc: pvp.coop.koop.fc, rug: RUG_MAX, rugN: rugSperen.length, lv: pvp.levens, lives, gif: gifCarry }));
+  const mee = await G.page.evaluate(() => ({ g: pvp.coop.goud, fc: pvp.coop.koop.kracht, rug: RUG_MAX, rugN: rugSperen.length, lv: pvp.levens, lives, gif: gifCarry }));
   meld(mee.g === na.g + 10 && mee.fc && mee.rug === 2 && mee.rugN === 2 && mee.lv === 4 && mee.lives === 4 && mee.gif === 1,
-    'mee naar level 4: goud plus 10, Full Circle, het slot gevuld, 4 levens, het gif (' + JSON.stringify(mee) + ')');
+    'mee naar level 4: goud plus 10, more damage, het slot gevuld, 4 levens, het gif (' + JSON.stringify(mee) + ')');
   // de kist van level 4 opent de gast alleen: hij krijgt het goud, de host niets, en bij de host is hij ook open
   const hg = await H.page.evaluate(() => pvp.coop.goud);
   await G.page.evaluate(() => { hinder.stand = hinder.stand.map(() => 'vrij'); const k = kisten[0]; world = k.x; ph = k.h; onGround = true; jump = null; leibandOud = null; });
@@ -978,7 +979,7 @@ async function winkelProef(R){
   meld(await elk(() => pvp.coop.fase === 'uit', null, 8000) === null, 'iedereen dood: game over');
   for (const p of allen) await p.evaluate(() => mpCoopOpnieuw());
   meld(await klaar(3) === null, 'R: level 4 opnieuw');
-  meld(await G.page.evaluate(g => pvp.coop.goud === g && pvp.coop.koop.fc && RUG_MAX === 2, mee.g), 'het goud en de upgrades van het begin van level 4 (' + await G.page.evaluate(() => pvp.coop.goud) + ')');
+  meld(await G.page.evaluate(g => pvp.coop.goud === g && pvp.coop.koop.kracht && RUG_MAX === 2, mee.g), 'het goud en de upgrades van het begin van level 4 (' + await G.page.evaluate(() => pvp.coop.goud) + ')');
   for (const r of R){ if (r.fouten.size){ console.log(r.wie + ' fouten:'); for (const f of r.fouten) console.log('  ' + f); } }
 }
 async function hlProef(R){
@@ -1098,12 +1099,22 @@ const MPCLEI = 1600;   // MPC_LEIBAND.max
 // de vaste proef: wat de spelers niet vanzelf doen, stap voor stap, met OK of FOUT per stap. R de ramen (host, gast,
 // en met drie spelers gast2), L wat er in de lobby gebeurde
 const meld = (ok, t) => { console.log((ok ? 'OK   ' : 'FOUT ') + t); if (!ok) process.exitCode = 1; };
+// het winkelscherm heeft tabbladen (MPC_WINKEL_CAT) en zet alleen de knoppen van het open tabblad neer: wkKnop opent eerst
+// het tabblad van dat artikel, wkAlle haalt de knoppen van alle tabbladen op (en zet het tabblad terug). Een klik kiest een
+// artikel, een tweede klik koopt het (mpcDubbelKlik): wkKlik doet allebei
+const WK_HULP = `window.wkKnop = id => { const q = MPC_WINKEL.find(w => w.k === id.replace(/^wkc_/, '').replace(/_\\d+$/, ''));
+  if (q && mpcTab !== q.cat){ mpcTab = q.cat; mpcWinkelToon(); } return document.getElementById(id); };
+window.wkAlle = () => { const oud = mpcTab, ids = [];
+  for (const c of MPC_WINKEL_CAT){ mpcTab = c.k; mpcWinkelToon(); if (mpcTab === c.k) ids.push(...[...document.querySelectorAll('#wkcoop .wkcoopknop')].map(b => b.id)); }
+  mpcTab = oud; mpcWinkelToon(); return ids; };
+window.wkKlik = id => { const b = wkKnop(id); if (!b) return false; b.click(); const b2 = document.getElementById(id); if (b2) b2.click(); return true; };`;
 async function proef(R, L){
   const [H, G, G2] = R, drie = !!G2, allen = R.map(r => r.page);
   const elk = async (f, arg, max) => { for (const r of R) if (!await tot(r.page, f, arg, max)) return r.wie; return null; };
   if (L) for (const [ok, t] of L) meld(ok, t);
   const zet = p => p.evaluate(() => { godMode = true; });
   for (const p of allen) await p.evaluate(() => { MPC_LEIBAND.max = 1e9; });   // deze proef zet spelers ver uit elkaar neer: het leiband uit (--hl test het)
+  await H.page.evaluate(() => { if (pvp.regels && pvp.regels.coop) pvp.regels.coop.kivuli = 0; });   // geen Kivuli: dan doet E bij de toonbank niets (kivToonbankDicht)
   meld(await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1 && tonnen.some(t => !t.weg), null, 60000), 'ronde 1 loopt en er staat een ton (host)');
   for (const p of allen) await zet(p);
   if (drie){
@@ -1196,16 +1207,17 @@ async function proef(R, L){
   if (drie) meld(new Set(await Promise.all(R.map(r => r.page.evaluate(() => Math.round(world))))).size === 3, 'ieder op zijn eigen plek in de kamer');
   const goudNa = await Promise.all(R.map(r => r.page.evaluate(() => pvp.coop.goud)));
   meld(goudNa.every((g, i) => g >= goudVoor[i] + 5), 'iedereen krijgt het goud van de overleefde ronde (' + goudVoor.join('/') + ' -> ' + goudNa.join('/') + ')');
+  for (const r of [H, G]) await r.page.evaluate(WK_HULP);
   const scherm = await G.page.evaluate(() => { world = MPC_WINKEL_KAMER.toonbank + 40; onGround = true; jump = null; binnenE();
-    return winkelUIAan && winkelUIEl.classList.contains('coop') && document.querySelectorAll('#wkcoop button').length === MPC_WINKEL.filter(q => mpcWinkelVoorMij(q) && !q.kivuli).length - 1 + pvp.spelers.length - 1; });   // de spullen van Kivuli staan alleen bij hem   // alleen wat bij zijn wapen hoort
+    return winkelUIAan && winkelUIEl.classList.contains('coop') && wkAlle().length === MPC_WINKEL.filter(q => mpcWinkelVoorMij(q) && !q.kivuli).length - 1 + pvp.spelers.length - 1; });   // de spullen van Kivuli staan alleen bij hem   // alleen wat bij zijn wapen hoort
   meld(scherm, 'E bij de toonbank: het winkelscherm met de prijslijst van Co-op (Give 5 gold per teamgenoot)');
   if (shots){ fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'winkel_scherm.png') }); await H.page.screenshot({ path: path.join(shots, 'winkel_kamer_host.png') }); }
   const hGoud = await H.page.evaluate(() => pvp.coop.goud), g2Goud = drie ? await G2.page.evaluate(() => pvp.coop.goud) : 0;
   const koop = await G.page.evaluate(() => {
-    pvp.coop.goud = 300; const klik = k => document.getElementById('wkc_' + k).click();
+    pvp.coop.goud = 300; const klik = k => wkKlik('wkc_' + k);
     const voorFc = fcModus(); klik('fc'); const fcGratis = pvp.coop.goud === 300;   // Full Circle is de basis: niets te kopen
     klik('rond'); klik('kracht'); klik('opp'); klik('slot'); klik('leven'); klik('geef_0');
-    if (document.getElementById('wkc_geef_2')) klik('geef_2');
+    klik('geef_2');
     return { voorFc, fcGratis, opp: !!pvp.coop.koop.opp, fc: fcModus(), rug: RUG_MAX, levens: pvp.levens, lives, goud: pvp.coop.goud };
   });
   meld(koop.voorFc === 'basis' && koop.fcGratis, 'Full Circle zit in de basis van de speer (' + koop.voorFc + ')');
@@ -1216,8 +1228,8 @@ async function proef(R, L){
   // en een klap die het amulet vangt kost geen leven, een die het mist wel (GRISGRIS)
   const amu = await H.page.evaluate(() => {
     const goud = pvp.coop.goud; pvp.coop.goud = 400; mpcWinkelToon();
-    const b = () => document.getElementById('wkc_amulet');
-    for (let i = 0; i < 4; i++) b().click();
+    const b = () => wkKnop('wkc_amulet');
+    for (let i = 0; i < 4; i++) wkKlik('wkc_amulet');
     const uit = { trap: pvp.coop.koop.amulet, kans: grisGrisKans(), over: pvp.coop.goud, knop: b().textContent };
     const rnd = Math.random, voor = lives, r = running, god = godMode; godMode = false;
     running = true; invuln = 0; Math.random = () => 0; hurtPlayer(true); uit.gevangen = lives === voor && invuln > 0;
@@ -1231,7 +1243,7 @@ async function proef(R, L){
   meld(await tot(H.page, v => pvp.coop.goud === v + 5, hGoud, 3000), 'Give 5 gold aan de host komt bij de host aan');
   if (drie) meld(await tot(G2.page, v => pvp.coop.goud === v + 5, g2Goud, 3000), 'en Give 5 gold aan de tweede gast bij hem (via de host)');
   await G.page.evaluate(() => document.getElementById('wkklaar').click());
-  meld(await G.page.evaluate(() => !winkelUIAan && pvp.coop.mijnKlaar), 'Ready bij de gast: het scherm dicht');
+  meld(await G.page.evaluate(() => pvp.coop.mijnKlaar), 'Ready bij de gast (het scherm blijft open: tijdens het aftellen kan hij nog Not ready drukken)');
   meld(await tot(H.page, () => pvp.coop.wkKlaar[1] && pvp.coop.inWinkel, null, 3000), 'de host hoort het, en wacht nog');
   if (drie) meld(await tot(G2.page, () => pvp.coop.wkKlaar[1] && /1 of 2 teammates ready/.test(pvpEl('pvpbanner').textContent), null, 3000), 'de tweede gast ziet het ook (1 of 2 teammates ready)');
   await H.page.evaluate(() => mpcKlaarDruk());
@@ -1240,8 +1252,8 @@ async function proef(R, L){
     meld(await H.page.evaluate(() => pvp.coop.inWinkel), 'de host en een gast Ready: nog in de winkel, de tweede gast is er nog niet');
     await G2.page.evaluate(() => mpcKlaarDruk());
   }
-  meld(await tot(H.page, () => !pvp.coop.inWinkel && !stadTrapFade && !binnenBij(world) && pvp.coop.fase === 'wacht' && wapenrekken[0].n === pvp.regels.coop.rek, null, 6000), 'iedereen Ready: de host weer op straat, het rek vol, de pauze loopt');
-  meld(await elk(() => !pvp.coop.inWinkel && !stadTrapFade && !binnenBij(world), null, 6000) === null, 'en de gasten ook');
+  meld(await tot(H.page, () => !pvp.coop.inWinkel && !stadTrapFade && !binnenBij(world) && pvp.coop.fase === 'wacht' && wapenrekken[0].n === pvp.regels.coop.rek, null, 15000), 'iedereen Ready (3 s aftellen en de fade): de host weer op straat, het rek vol, de pauze loopt');
+  meld(await elk(() => !pvp.coop.inWinkel && !stadTrapFade && !binnenBij(world), null, 15000) === null, 'en de gasten ook');
   // Full Circle rondom: een verblinde bandiet voor de host en een achter hem; de draaislag raakt ze allebei
   const rond = await H.page.evaluate(async () => {
     godMode = true; pvp.coop.koop.fc = true; pvp.coop.koop.rond = true; facing = -1;
@@ -1460,20 +1472,22 @@ async function elk(H, G){
     // ze, ook op de kaartjes van het team
     const ob = await Promise.all(ramen.map(r => r.page.evaluate(() => ({ b: pvp.spelers.map(p => pvp.broek[p]),
       vacht: VACHT.outfits.map(k => k.id), std: MP_VACHT_STANDAARD, namen: pvp.spelers.map(p => mpBroekNaam(pvp.broek[p])),
-      kaart: [...pvpEl('mpteam').querySelectorAll('.mpkaart span')].map(s => s.textContent) }))));
+      kaart: (() => { const sp = [...pvpEl('mpteam').querySelectorAll('.mpkaart span')].map(s => s.textContent), k = {};   // alleen de anderen, in de volgorde van pvp.spelers; je eigen kaart is het grote vak (mpamir)
+        pvp.spelers.filter(p => p !== pvp.mij).forEach((p, j) => { k[p] = sp[j]; }); return k; })(), mij: pvp.mij }))));
     const o0 = ob[0], stokSlots = ramen.map((r, i) => stokken.includes(r.wie) ? i : -1).filter(i => i >= 0);
     meld(ob.every(o => o.b.join() === o0.b.join()), 'de outfits zijn bij iedereen dezelfde (' + o0.b.join(', ') + ')');
     meld(stokSlots.every(i => o0.b[i] === o0.std[i]), 'met de stokken de standaard outfit van zijn slot (' + stokSlots.map(i => o0.namen[i]).join(', ') + ')');
     meld(new Set(o0.b).size === o0.b.length, 'iedereen een andere outfit');
-    meld(ob.every(o => stokSlots.every(i => o.kaart[i] && o.kaart[i].startsWith(o0.namen[i] + ' \u00b7 Sticks'))), 'de outfit op het kaartje van het team, bij iedereen (' + ob[ob.length - 1].kaart.join(' | ') + ')');
+    meld(ob.every(o => stokSlots.every(i => i === o.mij || (o.kaart[i] && o.kaart[i].startsWith(o0.namen[i] + ' \u00b7 Sticks')))), 'de outfit op het kaartje van het team, bij de anderen (' + ob.map(o => Object.values(o.kaart).join(' | ')).join(' / ') + ')');
     // in een venster een outfit kiezen: de anderen zien hem meteen, met de naam in Title Case
     const ki = stokSlots[stokSlots.length - 1];
     if (ki != null){
       await ramen[ki].page.evaluate(() => { mpBroekZet('showstopper'); });
       for (const r of ramen) await tot(r.page, i => pvp.broek[i] === 'showstopper', ki, 5000);
       await wacht(300);
-      const ziet = await Promise.all(ramen.map(r => r.page.evaluate(i => pvp.broek[i] + '|' + [...pvpEl('mpteam').querySelectorAll('.mpkaart span')][i].textContent, ki)));
-      meld(ziet.every(z => z === 'showstopper|Show Stopper \u00b7 Sticks'), 'een andere outfit kiezen komt bij iedereen aan (' + ziet.join(', ') + ')');
+      const ziet = (await Promise.all(ramen.map(r => r.page.evaluate(i => i === pvp.mij ? null : pvp.broek[i] + '|'
+        + [...pvpEl('mpteam').querySelectorAll('.mpkaart span')][pvp.spelers.filter(p => p !== pvp.mij).indexOf(i)].textContent, ki)))).filter(Boolean);
+      meld(ziet.length && ziet.every(z => z === 'showstopper|Show Stopper \u00b7 Sticks'), 'een andere outfit kiezen komt bij iedereen aan (' + ziet.join(', ') + ')');
       await ramen[ki].page.evaluate(i => { mpBroekZet(MP_VACHT_STANDAARD[i]); }, ki);
       for (const r of ramen) await tot(r.page, i => pvp.broek[i] === MP_VACHT_STANDAARD[i], ki, 5000);
     }
