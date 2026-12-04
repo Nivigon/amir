@@ -275,6 +275,11 @@ steekafstand (`shoveDoel`, `shoveStart`, `shoveStap`, `shoveRaak`). Op verzoek v
   die met zijn lijf voor die strook staat; is dat een mens (bandiet, schildbandiet, kruisboogbandiet, zweepman, kooiman),
   dan de shove, is het een dier of baas, dan gewoon steken. Niet bij een razende bandiet, een springende schildbandiet,
   of met de stokken. In Co-op kiest en speelt een gast de shove zelf, op zijn kopie van de vijanden.
+- **Alleen wie je ziet** (`shoveZichtbaar`): een vijand achter Amir (ook half over hem heen) telt niet, en ook niet wie
+  `sbLeeft` wel doorlaat maar die je niet ziet of al dood is: achter een masker, vallend in een ravijn (`ravijnVal`,
+  of `hp` 0), opdoemend uit een deur (`vFade` onder 0,5), vervaagd na de schaduwslag (`schA` onder 0,3), aan de speer
+  van de sluipaanval of in de val van Full Circle. Anders kreeg je soms de duw (die eruitziet als een stap achteruit)
+  zonder dat er iemand stond (04-12-2026).
 - **Co-op**: op `raakStap` stuurt een gast `shvR` (`a`, `id`, `kant`) naar de host, zoals `mh` bij een treffer
   (`mpcHitDoor`); de host duwt met de stand van die gast (`mpcShoveVanGast`, `mpcWisselIn`, met wat speling voor de
   vertraging) via `shoveDuw`, en houdt zijn eigen schok en hitstop. De gast tekent alleen stof en schok. De frames gaan

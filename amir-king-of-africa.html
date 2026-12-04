@@ -4877,6 +4877,18 @@ function shoveVijanden(){
   if (brutus) r.push({ s: brutus, L: null, soort: 'brutus', half: mens * 1.6, duw: false });
   return r;
 }
+// Telt deze vijand mee voor de shove? sbLeeft laat ook vijanden door die de speler niet ziet of die al dood zijn:
+// bevroren achter een masker, vallend in een ravijn (hp 0, state nog levend), opdoemend uit een deur (vFade),
+// vervaagd na de schaduwslag (schA), of aan de speer van de sluipaanval. Dan kreeg je de duw (die eruitziet als
+// een stap achteruit) zonder dat er iemand stond; nu wordt het een gewone steek
+function shoveZichtbaar(s){
+  if (s.ravijnVal || s.sneakVast || s.hang || s.valX1 != null) return false;
+  if (s.hp != null && s.hp <= 0) return false;
+  if (s.vFade != null && s.vFade < 0.5) return false;
+  if (s.schA != null && s.schA < 0.3) return false;
+  if (achterMasker(s.x, s.base || 0)) return false;
+  return true;
+}
 // Mag de aanval een shove zijn? Dan de vijand die geduwd wordt, anders null (en dan steekt hij gewoon)
 function shoveDoel(){
   if (!SHOVE.aan || shoveA || shoveKoel > 0 || !spear || atkMes || stokAan() || !onGround || jump || fell) return null;
@@ -4887,8 +4899,9 @@ function shoveDoel(){
   for (const v of shoveVijanden()){
     const s = v.s;
     if (!sbLeeft(s) || s.air > 0 || s.dropping || Math.abs((s.base || 0) - ph) > SHOVE.hoog) continue;
+    if (!shoveZichtbaar(s)) continue;             // niet te zien of eigenlijk al dood: telt niet mee
     const d = (s.x - px) * kant;                  // hoe ver voor Amir (negatief: achter hem)
-    if (d < -v.half * 0.5) continue;              // achter hem: daar duwt hij niet
+    if (d < 0) continue;                          // achter hem (ook half over hem heen): daar duwt hij niet
     if (d + v.half >= van && d - v.half <= tot) return null;   // de steek raakt iemand: gewoon steken
     if (d + v.half < van && (!dicht || d < dicht.d)) dicht = { ...v, d };
   }
