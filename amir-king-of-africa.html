@@ -3403,6 +3403,8 @@
     <button id="pztalents">Talents</button>
     <button id="pzkeuze">Talents kiezen</button>
     <button id="pzduo">Arena instellen</button>
+    <button id="pzdsonst" class="alleenDesigner">Immortal (only you): off</button>
+    <button id="pzdspoort" class="alleenDesigner">Gate and chief's house: can fall</button>
     <button id="pzcfgbtn">Instellingen</button>
     <div id="pzcfg">
       <div class="field"><label for="pztempo">Tempo van het spel</label>
@@ -11079,6 +11081,7 @@ function raidPoortRaak(zelf, q){
   q.inv = nu + RAID.poort.rust;
   const stil = nu - (q.alarmT || -1e9) > RAID.alarm;  // een klap na een rustige tijd: het alarm opnieuw
   q.alarmT = nu;
+  if (dsvPoortOnst()) return true;                   // de designer zette de poort en het huis onsterfelijk (DSV): de klap telt, er gaat niets af
   raidPoortZet(q.hp - 1, q);
   if (typeof mpCoopAan === 'function' && mpCoopAan() && pvp.host){
     pvpZend({ t: 'rpoort', n: q.hp, k: q.k === 'huis' ? 'huis' : undefined });
@@ -72489,6 +72492,7 @@ function pauseGame(){
   document.getElementById('pzmesbtn').style.display = tribeHeeft('jackal_fang') ? '' : 'none';   // alleen met het mes
   if (!tribeHeeft('jackal_fang')) document.getElementById('pzmes').classList.remove('on');
   mesAfstelToon();
+  dsvToon();                                      // de designer in Co-op Survival (DSV)
   kooiDuelKnopToon(); schbTempoKnopToon(); zwmTestKnopToon(); bruTestKnopToon(); rolWorpKnopToon(); murcPinKnopToon(); kovuAuraKnopToon();
   pauseEl.classList.add('on');
 }
@@ -72584,7 +72588,32 @@ document.getElementById('pzbeeld').onclick = () =>
 // Immortal: een schakelaar voor elk level, de browser onthoudt hem niet (na herladen weer uit)
 const pzOnstBtn = document.getElementById('pzonst');
 function pzOnstToon(){ pzOnstBtn.textContent = pzOnst ? 'Immortal: on' : 'Immortal: off'; pzOnstBtn.classList.toggle('on', pzOnst); }
-pzOnstBtn.onclick = () => { pzOnst = !pzOnst; pzOnstToon(); };
+pzOnstBtn.onclick = () => { pzOnst = !pzOnst; pzOnstToon(); dsvToon(); };
+// ---- de designer in Co-op Survival (DSV) ----
+// Alleen voor de designer (body.designer, alleenDesigner), in het pauzemenu van Co-op Survival en City Survival: zelf onsterfelijk
+// (dat is pzOnst: ieder beslist zijn eigen hurtPlayer, dus het blijft op dit apparaat) en op The Raid de poort en het huis van het
+// dorpshoofd onsterfelijk. Die laatste beslist de host (raidPoortRaak): is de designer gast, dan gaat het stil naar de host ('dzo',
+// per speler in DSV.net). Niemand anders ziet een knop, een melding of een balk die zakt. Een potje waarin het aan stond telt in de
+// log van de designer niet voor de highscores (DSV.ooit, tlogCoop).
+const DSV = { poort: false, net: {}, ooit: false };
+function dsvAan(){ return typeof mpCoopAan === 'function' && mpCoopAan() && !pvp.coop.ep; }
+function dsvPoortOnst(){
+  if (!dsvAan()) return false;
+  if (DSV.poort) return true;
+  return !!pvp.spelers && pvp.spelers.some(q => q !== pvp.mij && DSV.net[q]);
+}
+function dsvZend(){ if (dsvAan() && !pvp.host && tlogRol() === 'designer') pvpZend({ t: 'dzo', a: DSV.poort }); }
+function dsvToon(){
+  const a = document.getElementById('pzdsonst'), b = document.getElementById('pzdspoort');
+  const co = dsvAan() && tlogRol() === 'designer';
+  if (co && (pzOnst || DSV.poort)) DSV.ooit = true;
+  a.style.display = co ? '' : 'none';
+  b.style.display = co && (raidWal() || raidHuis()) ? '' : 'none';
+  a.textContent = 'Immortal (only you): ' + (pzOnst ? 'on' : 'off'); a.classList.toggle('on', pzOnst);
+  b.textContent = "Gate and chief's house: " + (DSV.poort ? 'immortal' : 'can fall'); b.classList.toggle('on', DSV.poort);
+}
+document.getElementById('pzdsonst').onclick = () => { pzOnst = !pzOnst; pzOnstToon(); dsvToon(); };
+document.getElementById('pzdspoort').onclick = () => { DSV.poort = !DSV.poort; dsvToon(); dsvZend(); };
 document.getElementById('pzcfgreset').onclick = () => {
   gameTempo = tempoAdvies(); walkTempo = 1;
   sizeEl.value = 25; sizeEl.oninput();
@@ -75379,7 +75408,7 @@ function tlogCoop(){
   if (!mpCoopAan()) return {};
   const C = pvp.coop;
   return { ronde: C.ronde, score: C.score, kaart: typeof mpcVersieNu !== 'undefined' ? mpcVersieNu : '', spelers: pvp.spelers ? pvp.spelers.length : 0,
-           host: !!pvp.host, map: (pvp.regels && pvp.regels.kaart) || 'dye', team: hsTeam(), wapens: hsWapens(), ...(C.ep ? { epLevel: C.ep.i + 1 } : {}) };
+           host: !!pvp.host, map: (pvp.regels && pvp.regels.kaart) || 'dye', team: DSV.ooit ? '' : hsTeam(), wapens: hsWapens(), ...(C.ep ? { epLevel: C.ep.i + 1 } : {}) };
 }
 // wie Amir het laatst raakte: de naam van de functie die hurtPlayer aanriep (updateBandiet, schbSlag, ...), of zelf meegegeven
 function tlogBron(naam){
@@ -75696,7 +75725,7 @@ function hsEindToon(e, lokaal, hoog, rec){
 // op het eindscherm van Co-op Survival (niet The Raid, die heeft zijn eigen top 3): de top 3 van alle teams met evenveel
 // spelers, op score, solo met het wapen erbij. Telt dit potje (iemand logt), dan staat het erin en licht het op
 function hsEindTop(e, el){
-  const n = pvp.spelers.length, team = hsTeam(), k = hsSleutel(team), telt = tlogAan() && !!team;
+  const n = pvp.spelers.length, team = hsTeam(), k = hsSleutel(team), telt = tlogAan() && !!team && !DSV.ooit;
   const blok = document.createElement('div'); blok.className = 'raidk raideind'; el.insertBefore(blok, el.lastElementChild);
   const p = (t, c) => { const q = document.createElement('p'); q.className = c; q.textContent = t; blok.append(q); };
   const kop = 'Top 3 ' + (n === 1 ? 'solo' : 'with ' + n + ' players');
@@ -75855,7 +75884,7 @@ function raidKaartSpelStap(){
 // het eindscherm van The Raid: de beste ronde van dit team en de top 3 met dit potje erin (alleen als het telt: iemand logt)
 function raidEindToon(e, el, hoog, rec, best){
   if (!raidKaartSpel()) return false;
-  const n = pvp.spelers.length, team = hsTeam(), telt = tlogAan() && !!team;
+  const n = pvp.spelers.length, team = hsTeam(), telt = tlogAan() && !!team && !DSV.ooit;
   if (!telt) hsEindToon(e, best, hoog, rec);          // dit potje komt niet op het bord: de high score van dit apparaat, zoals op de andere maps
   const blok = document.createElement('div'); blok.className = 'raidk raideind'; el.insertBefore(blok, el.lastElementChild);
   const toon = (perMap, voor) => {
@@ -88357,6 +88386,7 @@ function mpCoopOntvang(m){
   if (m.t === 'hlvrij'){ if (!pvp.host) hinderVrijLokaal(m.i); return true; }
   if (m.t === 'ton'){ if (!tonnen.some(t => t.mpId === m.d.id)) mpcTonZet(m.d, true); return true; }
   if (m.t === 'tkal'){ if (!pvp.host) tempelKalebasZet(m.i); return true; }      // de host legde een kalebas op het altaar (TEMPEL)
+  if (m.t === 'dzo'){ if (pvp.host) DSV.net[m.p] = !!m.a; return true; }     // een designer-gast: de poort en het huis onsterfelijk (DSV)
   if (m.t === 'rpoort'){ if (!pvp.host) raidPoortZet(m.n, m.k === 'huis' ? raidHuis() : raidWal()); return true; }    // een klap op de poort of de deur van het huis van The Raid (RAID)
   if (m.t === 'rkei'){ if (!pvp.host) raidKeiRol(true); return true; }       // de kei rolt weg
   if (m.t === 'rtent'){ if (!pvp.host) raidTentOpen(m.i, true); return true; }   // er komt iemand uit een tent
@@ -88442,11 +88472,14 @@ function mpCoopStart(epI){
   const ep = pvp.regels.modus === 'ep', oud = pvp.coop;   // de Co-op episode: epI is het level (0, 1 of 2)
   if (pvp.host && !(oud && oud.ep && oud.ep.door)) pvp.run = Math.random().toString(36).slice(2, 10);   // welk potje: de stand van MP_TERUG hoort erbij
   if (!ep) hsVoorVraag();                            // de high scores van voor dit potje (HS)
+  if (pvp.host) DSV.net = {};                        // de designer (DSV): een gast stuurt het hieronder opnieuw
+  DSV.ooit = tlogRol() === 'designer' && (pzOnst || DSV.poort);
   Object.assign(pvp, { sc: [0, 0, 0], ronde: 1, zendT: 0, anders: {}, sn: 0, wn: 0, jn: 0, laatsteAtk: -1, laatsteSw: -1,
                        laatsteJav: null, mijn: null, jVorig: null, rematch: [false, false, false], levens: 3, banner: '', bannerT: 0 });
   winkelUIDicht();
   if (!(oud && oud.ep && oud.ep.door)) zakkenRunReset();   // een nieuw potje: verse knikkerzakken; het volgende level van een episode niet
   pvp.coop = mpCoopNieuw();
+  dsvZend();                                         // een designer-gast: de poort en het huis opnieuw naar de host (DSV)
   if (ep) mpEpNieuw(pvp.coop, oud, epI);
   else {                                            // Survival: het startgoud uit de lobby, en eventueel eerst naar de winkel
     pvp.coop.goud = Math.max(0, Math.min(500, pvp.regels.coop.goud0 || 0));   // de host heeft het al op 200 gezet als hij geen designer is (mpStart)

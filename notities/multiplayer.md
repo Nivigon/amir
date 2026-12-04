@@ -1646,3 +1646,14 @@ Gevraagd: het scherm met alle regels was voor iedereen te vol. Nu (`mpCoopBlokke
   op 1280x720 met vier spelers en Enemies open: Start en Leave the lobby blijven in beeld.
 
 Het Duel en de Co-op episode zijn ongewijzigd.
+
+## De designer in Co-op Survival (DSV)
+
+Alleen voor de designer (`body.designer`, klasse `alleenDesigner`): in het pauzemenu van Co-op Survival en City Survival
+(niet in een Co-op episode) twee knoppen. **Immortal (only you)** zet `pzOnst` aan, dezelfde schakelaar als Immortal onder
+Instellingen; ieder beslist zijn eigen `hurtPlayer`, dus het blijft op dit apparaat. **Gate and chief's house** (alleen op
+The Raid) laat de poort en de deur van het huis niets meer kosten: de klap telt in `raidPoortRaak` (de rust van de poort loopt),
+maar er gaat geen leven af en er komt geen banner. Dat beslist de host; is de designer gast, dan stuurt hij het stil naar de
+host (`dzo`, niet in `MP_DOOR`, per speler in `DSV.net`, opnieuw bij elke `mpCoopStart`). Testers en andere spelers zien geen
+knop en geen melding. Stond een van de twee dit potje aan (`DSV.ooit`), dan stuurt de log van de designer geen `team` mee, zodat
+het potje niet in de highscores komt; een tester in hetzelfde team logt zijn eigen regel wel gewoon.
