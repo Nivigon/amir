@@ -64066,6 +64066,10 @@ function jasMove(s, stap, plats, cliff){
   s.x = nx; return true;
 }
 function jasLeeft(s){ return s.state !== 'dood' && s.state !== 'weg'; }
+// houdt een spion de ronde van Co-op open? Een onthulde spion die nog leeft (aan het saboteren, vechten of stelen), of een
+// die deze ronde nog toeslaat (jasKlok loopt): de ronde is pas om als hij dood of ontsnapt is (op verzoek, 04-12-2026: hij
+// viel nog aan terwijl het team in de winkel stond). Een vermomde dadelverkoper telt niet mee.
+function jasHoudtRonde(C){ return (C && C.jasKlok > 0) || jasusis.some(s => jasLeeft(s) && s.state !== 'goed'); }
 function jasRaakbaar(s){ return jasLeeft(s) && s.state !== 'goed' && !(s.state === 'onthul' && s.frame < JAS.dolkVanaf); }
 // de onthulling: de lach wordt kil, de mand gaat weg, de dolk verschijnt (LEESMIJ). Ook bij een gast via de stand
 function jasOnthul(s){
@@ -89556,7 +89560,7 @@ function mpcHostStap(dt){
   const lev = mpcLevend();
   if (C.rij.length){
     if (C.spawnKlok <= 0 && lev.n < MPC.tegelijk){ mpcSpawn(C.rij.shift()); C.spawnKlok = MPC.tussen * (0.7 + Math.random() * 0.6); }
-  } else if (!lev.n){
+  } else if (!lev.n && !jasHoudtRonde(C)){   // een actieve spion moet eerst dood (jasHoudtRonde)
     mpcGoudIedereen(MPC.rondeGoud, 'round survived');  // de ronde is overleefd: ieder rondeGoud
     if (C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor de winkel, na een korte adem
     mpcVolgendeRonde();

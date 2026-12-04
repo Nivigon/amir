@@ -97,7 +97,9 @@ tweede keer legt er nog een laagje onder, dus alleen op vers geknipte frames). E
   dichte poort, `jasPoortTussen`), dan laat hij zijn doel los en valt hij die aan.
 - Is de poort kapot en staat er een rover in het dorp, dan gooien alle vermomde spionnen hun vermomming af
   (**The spies reveal themselves!**) en doen ze mee.
-- Een spion telt niet mee voor het einde van een ronde (geen `mpSoort`): het is een dreiging ernaast, geen golf.
+- Een vermomde spion telt niet mee voor het einde van een ronde (geen `mpSoort`). Een onthulde spion wel: zolang hij leeft
+  (saboteren, vechten, stelen) of deze ronde nog toeslaat (`jasKlok`), is de ronde niet om en gaat niemand naar de winkel
+  (`jasHoudtRonde`, op verzoek 04-12-2026: hij viel nog aan terwijl het team in de winkel stond). Hij moet dood, of ontsnapt zijn.
 
 ## Co-op
 
