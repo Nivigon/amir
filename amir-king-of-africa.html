@@ -66906,7 +66906,8 @@ function tussenLichtTeken(q, x, y, A){
 const VOORHUT = { par: 1.45, bron: 420, vaag: 4, zak: 0.3,
   boven: [66, 38, 52], onder: [14, 8, 12],             // de kleur: bovenin de avondlucht, onderin zwart
   rand: { kleur: 'rgb(255,135,55)', breed: 0.032, alfa: 0.95 },
-  doorzicht: 0.4, snel: 5 };                          // zo ver vervaagt hij, en zo snel (per seconde)
+  doorzicht: 0.4, snel: 5,
+  voetOnder: 0.08 };                                   // zo ver (Amir) zakt de voet minstens onder de onderrand van het beeld                          // zo ver vervaagt hij, en zo snel (per seconde)
 const voorhutCache = {};
 function voorhutBeeld(k, rechts){
   const sleutel = k + '|' + (rechts ? 1 : 0);
@@ -66962,7 +66963,9 @@ function voorhutTeken(groundY, scale){
     const b = voorhutBeeld(q.k, rechts); if (!b) continue;
     const h = A * def.h * (q.s || 1), k = h / V.bron, bw = b.c.width * k;
     if (sx + bw / 2 < 0 || sx - bw / 2 > W){ q._vaag = 0; continue; }
-    const top = groundY + (q.zak != null ? q.zak : V.zak) * A + dy - h, y0 = top - b.pad * k;
+    // de voet valt altijd onder de onderrand van het beeld: de hut staat dichter bij de camera dan de grond
+    const voet = Math.max(groundY + (q.zak != null ? q.zak : V.zak) * A + dy, H + A * V.voetOnder);
+    const top = voet - h, y0 = top - b.pad * k;
     let achter = false;
     const rij = b.span ? b.span[Math.round((midY - y0) / k)] : [0, b.c.width];
     if (rij) for (const wx of wie){
