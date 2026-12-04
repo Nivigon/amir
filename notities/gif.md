@@ -21,7 +21,7 @@ wel plek zijn. `winkelBetaal` doet het betalen en het schudden.
 ## De inventory
 
 `invMax()` plekken: standaard `TAS.start` (2), en in de winkel van Co-op en het Duel koop je er per stuk een bij
-(**Bigger bag**, `MPC_WINKEL` 'tas', de teller `K.tas`, prijzen `TAS.prijs`) tot `TAS.max` (7). Het symbool
+(**Bigger bag**, `MPC_WINKEL` 'tas', de teller `K.tas`, prijzen `TAS.prijs`) tot `TAS.max` (8). Het symbool
 (`items/winkel/tas.png`, een buidel met een plusje) is tijdelijk. Een plek per ding: eerst de kalebassen
 (`hppotionCarry`), dan het gif (`gifCarry`), dan de spullen van Kivuli (`islotLijst`); `invGebruikt()` telt ze.
 Undo of verkopen van een tasplek kan alleen als die plek leeg is. `invVol()` is de enige check op ruimte: het oprapen van een kalebas, de winkel en de sandbox gebruiken
