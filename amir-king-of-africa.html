@@ -11177,6 +11177,13 @@ function raidDoorZet(cx){
   const S = RAID.stuk.wal, sc = nowScale();
   raidDoorSch = { x: cx + (raidWx(q, S, S.poort.mid, sc) - world), r: RAID.poort.door * CHAR_H * sc };
 }
+// het blok van de dichte poort in wereld-x ({l, r}, de binnenkant van de planken tot de buitenrand; null als hij kapot is
+// of er geen wal is). Een bandiet vault daar niet overheen: het is een poort in een muur, geen kei (banKeiVoor)
+function raidPoortBlok(){
+  const q = level && level.raid && level.raid.length && raidWal(); if (!q || !(q.hp > 0)) return null;
+  const S = RAID.stuk.wal; if (!S.gang) return null;
+  return raidLR(q, S, S.gang.binnen, S.poort.x, raidSc || nowScale());
+}
 function raidDoorPoort(a, b){
   const D = raidDoorSch;
   return !!D && (a - D.x) * (b - D.x) < 0 && Math.abs(a - D.x) < D.r && Math.abs(b - D.x) < D.r;
@@ -49575,8 +49582,15 @@ function updateJump(dt, plats, halfW){
   }
 }
 
+// waar Amir na het vorige beeld stond (na het tegenhouden): een terugslag (de knockslang, een slag, de schildvang) of een
+// duw van een vijand kan in een beeld verder schuiven dan een smal blok breed is, zoals de dichte poort van The Raid. Met
+// deze plek kijkt blockByPlatforms of hij het blok overstak en zet hem dan terug aan de kant waar hij vandaan kwam, in plaats
+// van aan de kant van het midden waar hij nu staat. Een sprong over meer dan BLOK_VEEG (een teleport, een nieuw level) telt niet
+let blokVan = null;
+const BLOK_VEEG = 400;
 function blockByPlatforms(plats, halfW){     // je loopt niet dwars door een rots
   holteBlok(halfW);                          // en onder de grond niet door de wand van de gang
+  const van = blokVan != null && Math.abs(world - blokVan) < BLOK_VEEG ? blokVan : null;
   for (const p of plats){
     if (p.thin) continue;                    // onder een richel loop je gewoon door
     if (p.cel) continue;                     // rastercellen duwen zelf, per cel (grotBlok)
@@ -49596,11 +49610,15 @@ function blockByPlatforms(plats, halfW){     // je loopt niet dwars door een rot
     if (p.terrace && ph < -40 && p.topH > ph + CHAR_H && holteAt(world)) continue;
     if (ph >= p.topH - 2 - (p.stijg || 0)) continue;   // je staat erboven (of een stijgend blok kwam net onder je)
     if (p.opstap && onGround && p.topH - ph <= OPSTAP.max + 1) continue;   // een opstapje loop je op (zie OPSTAP)
+    // eerst de oversteek: stond hij er het vorige beeld helemaal naast en is hij er nu in of voorbij, dan terug aan die kant
+    if (van !== null && van + halfW <= p.left + 0.5 && world + halfW > p.left){ world = p.left - halfW; continue; }
+    if (van !== null && van - halfW >= p.right - 0.5 && world - halfW < p.right){ world = p.right + halfW; continue; }
     if (world + halfW > p.left && world - halfW < p.right){
       if (world < (p.left + p.right) / 2) world = p.left - halfW;
       else world = p.right + halfW;
     }
   }
+  blokVan = world;
 }
 
 function jumpFrame(){
@@ -58241,13 +58259,14 @@ function banMove(s, stap, plats, cliff){
 // Dezelfde bloktest als kooiTegenKei (een stap vooruit), zodat hij precies dan vault als hij anders stil
 // tegen de kei zou blijven staan. Amir moet aan de verre kant van de kei staan, anders helpt de sprong niet.
 function banKeiVoor(s, naarJe, plats){
-  const halfL = BAN_VOET_VOOR * banScale();
+  const halfL = BAN_VOET_VOOR * banScale(), pb = raidPoortBlok();
   const nx = s.x + naarJe * BAN_RUN_SPD / 60;            // één renstap vooruit
   for (const p of plats){
     // een opstapje loopt hij op, ook een hoger opstapje dat net voor hem ligt terwijl zijn hoogte nog naar de
     // trede eronder glijdt: daar springt hij niet overheen (anders vaultte hij heen en weer over de hele trap)
     if (p.opstap) continue;
     if (!blocksMonster(p, s.base || 0)) continue;
+    if (pb && p.terrace && p.right > pb.l && p.left < pb.r) continue;   // de dichte poort van The Raid is geen kei (raidPoortBlok)
     const mid = (p.left + p.right) / 2;
     if (!(nx + halfL > p.left && nx - halfL < p.right && Math.abs(nx - mid) < Math.abs(s.x - mid))) continue;
     // Amir staat niet meer aan de kant van de bandiet: op de kei of aan de overkant. Dan is de kei voor
