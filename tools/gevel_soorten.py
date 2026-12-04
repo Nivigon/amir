@@ -23,7 +23,8 @@ zodat het deurgat op zijn plek valt, en een brede rechts), met een zachte overga
 
 Het script print de maten voor STAD.gevelSoort en zet ze in design/stad/metadata.json.
 
-    python3 tools/gevel_soorten.py
+    python3 tools/gevel_soorten.py              alle soorten
+    python3 tools/gevel_soorten.py winkel_deur  alleen deze (de rest in metadata.json blijft staan)
 
 Daarna: python3 tools/gen-klein.py en python3 tools/gen-offline-manifest.py
 Vereist Pillow, numpy en scipy.
@@ -75,6 +76,15 @@ SOORTEN = {
                     knipL=140, knipR=1235, zand=(5, 2, 3)),
     'winkel_dicht': dict(muur=(46, 1250), midden=878, dak=205, alt=(205, 600), ver=(600, 1010), bod=(1010, 1508),
                          knipL=140, knipR=1235, zand=(5, 2, 3)),
+    # het winkelhuis met deur (D1b): dezelfde plaat, maar de deur links blijft staan, naast de brede winkel. Die passen
+    # samen niet met de deur op MIDDEN, dus de deur blijft waar hij valt (deurX in de uitvoer, STAD.gevelSoort) en er gaan
+    # drie stroken kale muur uit (knippen: van, hoeveel): links van de deur, tussen deur en winkel, rechts van de winkel.
+    'winkel_deur': dict(bron='gevel_winkel_grok.jpg', muur=(46, 1250), deur=(304, 509), dak=205, alt=(205, 600),
+                        # kartels: de stroken van knippen vallen niet op de maat van de kartels (een kartel op een gat gaf
+                        # een spookkartel), dus de rij kartels apart: tot die hoogte (bronpx) met stroken van precies een
+                        # kartel breed (125 px), daarna in de breedte op maat geschaald, met een zachte overgang (zacht)
+                        ver=(600, 1010), bod=(1010, 1508), knippen=[(70, 206), (530, 50), (1155, 70)], zand=(5, 2, 3), ontwit=True,
+                        kartels=dict(tot=110, zacht=24, knippen=[(300, 125), (700, 124)])),
 }
 #   zand   de tint ten opzichte van gevel.png, in Lab (licht, rood, geel): de huizen blijven zandkleurig, elk met een
 #          eigen tint (relief licht zand, koopman warm rossig zand, pilaren donkere leem). De kleur in de straat komt van
@@ -141,6 +151,19 @@ def wit_weg(rgb, gaten=False):
     return np.dstack([rgb, alpha])
 
 
+def rand_ontwit(a, breed=4, licht=200):
+    """Witte franje langs de rand (de kartels): lichte pixels vlak bij het doorzichtige krijgen de kleur van binnen."""
+    al = a[..., 3]
+    leeg = al < 20
+    buurt = nd.binary_dilation(leeg, iterations=breed) & ~leeg
+    fel = buurt & (a[..., :3].astype(int).min(2) > licht)
+    kern = ~leeg & ~nd.binary_dilation(leeg, iterations=breed + 2)
+    _, (iy, ix) = nd.distance_transform_edt(~kern, return_indices=True)
+    uit = a.copy()
+    uit[..., :3][fel] = a[..., :3][iy[fel], ix[fel]]
+    return uit
+
+
 def knip(a, x0, x1):
     """Haal kolommen x0..x1 weg, met een zachte overgang van NAAD breed over de naad."""
     h = NAAD // 2
@@ -157,7 +180,10 @@ def band(a, y0, y1, h):
 
 def maak(naam, S):
     S = dict(S)
-    im = Image.open(os.path.join(BRON, f'gevel_{naam}_grok.jpg')).convert('RGB')
+    im = Image.open(os.path.join(BRON, S.pop('bron', f'gevel_{naam}_grok.jpg'))).convert('RGB')
+    knippen = S.pop('knippen', None)
+    ontwit = S.pop('ontwit', False)
+    kartels = S.pop('kartels', None)
     k = S.pop('schaal', 1)
     if k != 1:                                            # de hele plaat groter, en alle maten mee
         im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
@@ -168,15 +194,37 @@ def maak(naam, S):
     a = zand(wit_weg(bron, S.get('ruine')).astype(float), S['zand'])
     m0, m1 = S['muur']
     mid = S['midden'] if 'midden' in S else (S['deur'][0] + S['deur'][1]) / 2
-    remL = round((mid - m0) - (MIDDEN - MUUR[0]))       # zo komt het midden van de deur op MIDDEN (negatief: er komt muur bij)
-    remR = round((m1 - m0 - remL) - (MUUR[1] - MUUR[0]))  # en de muur op zijn breedte
-    a = knip(a, S['knipR'], S['knipR'] + remR)
-    a = knip(a, S['knipL'], S['knipL'] + remL)
+    deurX = None
+    if kartels:                                           # de rij kartels apart, met stroken op de maat van de kartels
+        m0, m1 = S['muur']
+        r = a[:kartels['tot']]
+        for x0, n in sorted(kartels['knippen'], reverse=True):
+            r = knip(r, x0, x0 + n)
+        weg = sum(n for _, n in kartels['knippen'])
+        r = r[:, m0:m1 - weg]
+        r = np.asarray(Image.fromarray(r.round().clip(0, 255).astype(np.uint8), 'RGBA')
+                       .resize((MUUR[1] - MUUR[0], r.shape[0]), Image.LANCZOS)).astype(float)
+        kartelRij = np.zeros((r.shape[0], W_UIT, 4)); kartelRij[:, MUUR[0]:MUUR[1]] = r
+    if knippen:                                           # eigen stroken: de deur blijft waar hij valt (deurX)
+        weg = sum(n for _, n in knippen)
+        assert weg == (m1 - m0) - (MUUR[1] - MUUR[0]), f'{naam}: de stroken halen {weg} weg, nodig is {(m1 - m0) - (MUUR[1] - MUUR[0])}'
+        for x0, n in sorted(knippen, reverse=True):       # van rechts naar links, zodat de bron-x links ervan blijft kloppen
+            a = knip(a, x0, x0 + n)
+        deurX = round(MUUR[0] + (mid - m0) - sum(n for x0, n in knippen if x0 < mid))
+    else:
+        remL = round((mid - m0) - (MIDDEN - MUUR[0]))       # zo komt het midden van de deur op MIDDEN (negatief: er komt muur bij)
+        remR = round((m1 - m0 - remL) - (MUUR[1] - MUUR[0]))  # en de muur op zijn breedte
+        a = knip(a, S['knipR'], S['knipR'] + remR)
+        a = knip(a, S['knipL'], S['knipL'] + remL)
     # links bijsnijden of aanvullen zodat de muur op x 44 begint, dan op 970 breed
     dx = m0 - MUUR[0]
     a = a[:, dx:] if dx >= 0 else np.concatenate([np.zeros((a.shape[0], -dx, 4)), a], axis=1)
     if a.shape[1] < W_UIT: a = np.concatenate([a, np.zeros((a.shape[0], W_UIT - a.shape[1], 4))], axis=1)
     a = a[:, :W_UIT]
+    if kartels:                                           # de kartels erin, met een zachte overgang naar wat eronder zit
+        T, Z = kartels['tot'], kartels['zacht']
+        t = np.clip((np.arange(T) - (T - Z)) / Z, 0, 1)[:, None, None]
+        a[:T] = kartelRij * (1 - t) + a[:T] * t
     # de banden op hun maat
     dak = a[:S['dak']]
     D = S['dak']
@@ -191,9 +239,11 @@ def maak(naam, S):
         delen = [dak, band(a, *S['alt'], VER_H), band(a, *S['ver'], VER_H), band(a, *S['bod'], BOD_H)]
         maat = {'dak': [0, D], 'alt': [D, D + VER_H], 'ver': [D + VER_H, D + 2 * VER_H], 'bod': [D + 2 * VER_H, D + 2 * VER_H + BOD_H]}
     uit = np.concatenate(delen, axis=0).round().clip(0, 255).astype(np.uint8)
+    if ontwit: uit = rand_ontwit(uit)
     Image.fromarray(uit, 'RGBA').save(os.path.join(STAD, f'gevel_{naam}.png'), optimize=True)
     deurW = (S['deur'][1] - S['deur'][0]) / 214 if 'deur' in S else 0   # het deurgat t.o.v. dat van gevel.png; 0: geen deur
-    return {'src': f'gevel_{naam}.png', 'h': uit.shape[0], **maat, 'dakAchter': D - DAK_ONDER, 'deur': round(deurW, 3)}
+    return {'src': f'gevel_{naam}.png', 'h': uit.shape[0], **maat, 'dakAchter': D - DAK_ONDER, 'deur': round(deurW, 3),
+            **({'deurX': deurX} if deurX is not None else {})}
 
 
 META_VERVALLEN = None
@@ -201,17 +251,22 @@ META_VERVALLEN = None
 
 def main():
     global META_VERVALLEN
-    maten = {}
-    for naam, S in SOORTEN.items():                     # in volgorde: het vervallen huis voor de ruines
-        maten[naam] = maak(naam, S)
-        if naam == 'vervallen': META_VERVALLEN = maten[naam]
+    import sys
+    alleen = set(sys.argv[1:])                          # namen meegeven: alleen die soorten opnieuw (de rest blijft staan)
     pad = os.path.join(STAD, 'metadata.json')
     meta = json.load(open(pad))
+    maten = dict(meta.get('gevel_soorten', {})) if alleen else {}
+    META_VERVALLEN = maten.get('vervallen')
+    for naam, S in SOORTEN.items():                     # in volgorde: het vervallen huis voor de ruines
+        if alleen and naam not in alleen: continue
+        maten[naam] = maak(naam, S)
+        if naam == 'vervallen': META_VERVALLEN = maten[naam]
     meta['gevel_soorten'] = maten
     json.dump(meta, open(pad, 'w'), indent=1, ensure_ascii=False)
     for naam, m in maten.items():
         print(f"  {naam}: {{ src: '{m['src']}', dak: {m['dak']}, alt: {m['alt']}, ver: {m['ver']}, bod: {m['bod']}, "
-              f"dakAchter: {m['dakAchter']}, deur: {m['deur']}{', ruine: true' if m.get('ruine') else ''} }},")
+              f"dakAchter: {m['dakAchter']}, deur: {m['deur']}{', deurX: ' + str(m['deurX']) if m.get('deurX') else ''}"
+              f"{', ruine: true' if m.get('ruine') else ''} }},")
 
 
 if __name__ == '__main__':

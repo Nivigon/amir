@@ -91,9 +91,14 @@ in een gevel: `gevels: [{x, hoog, f, soort}]`. Zonder `soort` blijft het de oude
 - `winkel` en `winkel_dicht`: het winkelhuis, een brede lage opening met een luik op een stok, een rieten matje erboven en
   een leembank als toonbank; open of met het luik dicht. De twee platen liggen precies over elkaar. De winkel staat **op de
   plek van de deur**, want naast de deur paste hij niet in de breedte van een huis (`geenDeur: true`, `stadGeenDeur`): geen
-  houten deur, geen gordijn, geen binnenkant en geen vijand uit de deur (`stadDeurMaat` geeft null). Wil een winkel een
-  ingang, zet dan een huis met een deur strak ertegen (`aan`), zoals het pand van Duka in Stad 17: de binnenkant hoort bij
-  dat huis.
+  houten deur, geen gordijn, geen binnenkant en geen vijand uit de deur (`stadDeurMaat` geeft null).
+- `winkel_deur`: het winkelhuis **met deur** (D1b), uit de eerste Grok-plaat (`bron/gevel_winkel_grok.jpg`): links de deur,
+  rechts de brede winkel met het luik. Dat past alleen in de breedte van een huis als de deur niet in het midden staat: het
+  huistype heeft zijn eigen `deurX` (het midden van het deurgat in bronpx, 198 in plaats van `STAD_DEUR.midden`, 473), en de
+  houten deur, het gordijn, de binnenkant, de deur op een verdieping en een vijand uit de deur schuiven mee (`stadDeurMid`).
+  `tools/gevel_soorten.py winkel_deur` knipt drie stroken kale muur weg (links van de deur, tussen deur en winkel, rechts
+  van de winkel) en doet de rij kartels apart, met stroken van precies een kartel breed, zodat er geen spookkartel op een
+  naad valt. De Maker kent dit huistype nog niet (zijn deur rekent met het midden). Het pand van Duka in Stad 17.
 
 De muren blijven zandkleurig, elk met een eigen tint (`zand` in `tools/gevel_soorten.py`, ten opzichte van `gevel.png`).
 Grok gaf wit, roze en chocoladebruin: dat werd een kleurenfestival. De kleur in de straat hoort van doeken, was en
