@@ -91,9 +91,9 @@ in een gevel: `gevels: [{x, hoog, f, soort}]`. Zonder `soort` blijft het de oude
 - `winkel` en `winkel_dicht`: het winkelhuis, een brede lage opening met een luik op een stok, een rieten matje erboven en
   een leembank als toonbank; open of met het luik dicht. De twee platen liggen precies over elkaar. De winkel staat **op de
   plek van de deur**, want naast de deur paste hij niet in de breedte van een huis (`geenDeur: true`, `stadGeenDeur`): geen
-  houten deur, geen gordijn en geen vijand uit de deur (`stadDeurMaat` geeft null). Hoort er een binnenkant bij (`binnen`
-  met die `gevel`, de winkel van Duka in Stad 17), dan is de toonbank beneden de weg naar binnen: E ervoor en je staat in de
-  winkel (`stadWinkelIn`).
+  houten deur, geen gordijn, geen binnenkant en geen vijand uit de deur (`stadDeurMaat` geeft null). Wil een winkel een
+  ingang, zet dan een huis met een deur strak ertegen (`aan`), zoals het pand van Duka in Stad 17: de binnenkant hoort bij
+  dat huis.
 
 De muren blijven zandkleurig, elk met een eigen tint (`zand` in `tools/gevel_soorten.py`, ten opzichte van `gevel.png`).
 Grok gaf wit, roze en chocoladebruin: dat werd een kleurenfestival. De kleur in de straat hoort van doeken, was en
