@@ -65,6 +65,17 @@ const srv = http.createServer((q, r) => {
     const w = await p.evaluate(() => { const q = raidWal(), h = raidHuis(); return { px: raidPoortX(q), hx: raidPoortX(h), f: !!q.f, xs: jasusis.map(s => Math.round(s.x)) }; });
     console.log('poort', Math.round(w.px), 'huis', Math.round(w.hx), 'spionnen', w.xs);
     meld(w.xs.every(x => (x - w.px) * (x - w.hx) < 0), 'ze staan tussen de poort en het huis');
+    // vermomd wandelen: de speler ver weg, dan lopen ze binnen het dorp heen en weer, en een kijkt om
+    await p.evaluate(px => { world = px + 900; for (const s of jasusis){ s.loopt = true; s.goedT = 20; s.kijkT = 30; } }, w.px);
+    await wacht(3000);
+    const wl = await p.evaluate(() => jasusis.map(s => ({ x: Math.round(s.x), set: s.set })));
+    meld(wl.some((q, i) => Math.abs(q.x - w.xs[i]) > 80 && q.set === 'loop'), 'vermomd wandelen ze door het dorp (' + JSON.stringify(wl) + ')');
+    meld(wl.every(q => (q.x - w.px) * (q.x - w.hx) < 0), 'en blijven in het dorp');
+    await p.evaluate(() => { jasusis[0].kijkT = 0; world = jasusis[0].x + 600; });
+    await wacht(500); await foto('raid_kijk');
+    meld(await p.evaluate(() => jasusis[0].set === 'kijk'), 'af en toe kijkt hij schichtig om');
+    await p.evaluate(() => { jasusis[0].kijkT = 30; jasusis[0].loopt = true; jasusis[0].goedT = 20; });
+    await wacht(3200); await foto('raid_wandel');
     await p.evaluate(x => { world = x; ph = 0; facing = -1; }, w.xs[0] + 200);
     await wacht(2500); await foto('raid_vermomd');
     // toeslaan: de speler ver buiten, de balk kort

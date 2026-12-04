@@ -12,8 +12,12 @@ in de sandbox en in een testlevel.
 
 ## De standen
 
-- **Vermomd** (`state: 'goed'`): de dadelverkoper. Hij staat (op frame 0 van `groet`, ademend), groet om de 5 tot 11 s en
-  biedt dadels aan als je binnen 2,4 Amir komt (`aanbied`, hooguit om de 9 s). Je speer gaat door hem heen. E binnen 1,7
+- **Vermomd** (`state: 'goed'`, `jasGoedStap`): de dadelverkoper. Hij wandelt met de mand (`loop`, een lus op zijn plek,
+  in code verplaatst met `JAS.goed.loopPx`, 220 px/s: zijn voet zet zo'n 9 px per beeld, dus hij glijdt niet) en staat
+  afwisselend stil (frame 0 van `groet`, ademend): 3 tot 7 s lopen, 1,5 tot 4 s stil, soms eerst een groet. Om de 8 tot
+  15 s wandelen kijkt hij schichtig om (`kijk`). Hij blijft in zijn gebied (`s.gebied`): in The Raid een eigen stuk dorp
+  per spion, elders 2,5 Amir om zijn plek; tegen iets aan draait hij om. Komt een speler binnen 2,4 Amir, dan blijft hij
+  staan, kijkt hem aan en biedt dadels aan (`aanbied`, hooguit om de 9 s). Je speer gaat door hem heen. E binnen 1,7
   Amir laat hem iets zeggen in een tekstwolk (`JAS.zeg`, Engels, uit een knikkerzak), en hij groet of biedt dadels aan.
   De wolk staat alleen bij wie E drukte (`jasZegMap`). In een gewoon level (spawn `goed: true`) laat hij zijn masker
   vallen als je binnen 1,3 Amir komt.
@@ -63,9 +67,6 @@ Onder Vijanden, de rij **Jasusi (spy)**: **Spy** (meteen actief), **Disguised** 
 
 ## Nog open
 
-- De goedzak-loopcyclus en het schichtige omkijken (Grok `5ab47e09-4018-4ae9-a5d4-4f62be56afc7` en
-  `a3a1bdcc-5dd7-4410-b08d-fcc4e70a38bf`) zijn er nog niet: tot dan staat hij stil. Komen ze in `loop` en `kijk`, dan kan
-  hij vermomd door het dorp wandelen.
 - Hij staat niet in `MP_SOORTEN`: in andere maps van Co-op Survival komt hij (nog) niet uit de deuren. Een spawn
   `{x, k: 'jasusi'}` (met `goed: true` vermomd) werkt wel in elk level.
 

@@ -62888,9 +62888,11 @@ const JAS = {
     dood:    { n: 100, c: 464, voet: 401, ax: 239, fps: 30 },
     onthul:  { n: 70,  c: 464, voet: 415, ax: 238, fps: 24 },
     groet:   { n: 76,  c: 464, voet: 415, ax: 238, fps: 24 },
-    aanbied: { n: 90,  c: 464, voet: 427, ax: 209, fps: 24 }
+    aanbied: { n: 90,  c: 464, voet: 427, ax: 209, fps: 24 },
+    loop:    { n: 24,  c: 464, voet: 414, ax: 226, fps: 24, lus: true },   // vermomd: hij wandelt met de mand (op zijn plek getekend)
+    kijk:    { n: 69,  c: 464, voet: 415, ax: 261, fps: 24 }               // vermomd: schichtig over zijn schouder
   },
-  goedSets: ['groet', 'aanbied', 'onthul'],   // laden pas als er een vermomde spion is
+  goedSets: ['groet', 'aanbied', 'onthul', 'loop', 'kijk'],   // laden pas als er een vermomde spion is
   // de aanval in stukken (bron/aanval_reeks.json) met een eigen tempo: de tell en het opveren rustig, de steek vlot
   // (de opdrachtgever vond hem traag), het herstel en terug naar de idle beweeglijk (regel 19: zijn open moment beweegt)
   aanvalFps: [[28, 30], [46, 30], [123, 62], [171, 34], [214, 40]],
@@ -62903,7 +62905,11 @@ const JAS = {
   lig: 6, vervaag: 1,              // zo lang ligt het lijk, en zo lang vervaagt het
   lachFrame: 13,                   // de lach (sounds/jasusi_lach.mp3) begint op dit frame van de onthulling
   dolkVanaf: 40,                   // vanaf dit frame van de onthulling heeft hij zijn dolk: dan is hij te raken
-  goed: { rust: [5, 11], bij: 2.4, biedKoel: 9, onthul: 1.3 },   // vermomd: om de zoveel s een groet; binnen bij (Amir) biedt hij dadels aan
+  goed: { rust: [5, 11], bij: 2.4, biedKoel: 9, onthul: 1.3,
+          loopPx: 220,              // px/s van de loopset: zijn voet zet per beeld zo'n 9 px, op 24 fps; zo glijdt hij niet
+          loop: [3, 7], stil: [1.5, 4], groetKans: 0.3,   // zo lang wandelen, zo lang stilstaan, en de kans op een groet in de pauze
+          kijk: [8, 15],            // om de zoveel s wandelen kijkt hij schichtig om (LEESMIJ)
+          gebied: 2.5 },            // buiten The Raid wandelt hij zoveel Amir heen en weer om zijn plek   // vermomd: om de zoveel s een groet; binnen bij (Amir) biedt hij dadels aan
   zeg: ['A date, friend? Sweet as honey.', 'Peace be upon your house.', 'Fine dates, fresh from the oasis!',
         'Such a strong young hunter.', 'I only sell dates. Truly.', 'Your gate looks very sturdy...'],
   zegDuur: 2.6
@@ -63046,16 +63052,8 @@ function updateJasusi(s, dt, plats, cliff){
   if (s.knock){ if (!jasMove(s, s.knock * dt, plats, cliff)) s.knock = 0; else { s.knock *= Math.pow(0.02, dt); if (Math.abs(s.knock) < 4) s.knock = 0; } }
   if (s.vrij){ jasAnim(s, dt); return; }             // de sandbox: bevroren op zijn plek, wel ademend
   const A = CHAR_H * nowScale(), gs = jasScale(), px = playerX(), dx = px - s.x, dist = Math.abs(dx);
-  // vermomd: staan, groeten, dadels aanbieden
-  if (s.state === 'goed'){
-    if (s.set !== 'groet' || s.frame > 0 || s.acc > 0){ if (jasAnim(s, dt)){ s.set = 'groet'; s.frame = 0; s.acc = 0; } return; }
-    if (!dead && dist < JAS.goed.bij * A) s.face = dx < 0 ? -1 : 1;
-    if (s.goedLevel && !dead && dist < JAS.goed.onthul * A && jasZelfdeHoogte(s)){ jasOnthul(s); return; }   // een gewoon level: dichtbij laat hij zijn masker vallen
-    s.biedT -= dt; s.goedT -= dt;
-    if (!dead && dist < JAS.goed.bij * A && s.biedT <= 0){ s.biedT = JAS.goed.biedKoel; jasSet(s, 'aanbied'); s.frame = 0; s.acc = 1e-6; return; }
-    if (s.goedT <= 0){ s.goedT = JAS.goed.rust[0] + Math.random() * (JAS.goed.rust[1] - JAS.goed.rust[0]); s.acc = 1e-6; }   // de groet: de set loopt vanaf frame 0
-    return;
-  }
+  // vermomd: wandelen met de mand, stilstaan, groeten, omkijken en dadels aanbieden
+  if (s.state === 'goed'){ jasGoedStap(s, dt, plats, cliff, A, gs, dx, dist); return; }
   if (s.state === 'onthul'){
     if (jasAnim(s, dt)){ s.state = 'idle'; jasSet(s, 'idle'); s.cool = 0; }   // de LEESMIJ: meteen sluipen of rennen, dan valt de sprong weg
     return;
@@ -63107,6 +63105,40 @@ function updateJasusi(s, dt, plats, cliff){
     return;
   }
   jasSet(s, 'idle');
+}
+// vermomd: een eenmalige set (groet, aanbied, kijk) loopt af; dichtbij staat hij stil en biedt dadels aan; verder
+// wisselt hij wandelen (de lus loop, binnen zijn gebied heen en weer) af met stilstaan, en kijkt hij af en toe om
+function jasRust(s){ s.set = 'groet'; s.frame = 0; s.acc = 0; }   // de stilstand: frame 0 van de groet, ademend
+function jasGoedStap(s, dt, plats, cliff, A, gs, dx, dist){
+  const G = JAS.goed, tussen = a => a[0] + Math.random() * (a[1] - a[0]);
+  if (s.kijkT == null){ s.kijkT = tussen(G.kijk); s.loopt = Math.random() < 0.6; s.goedT = tussen(s.loopt ? G.loop : G.stil); }
+  if (s.set === 'aanbied' || s.set === 'kijk' || (s.set === 'groet' && (s.frame > 0 || s.acc > 0))){ if (jasAnim(s, dt)) jasRust(s); return; }
+  const bij = !dead && dist < G.bij * A;
+  if (bij){
+    s.face = dx < 0 ? -1 : 1;
+    if (s.set === 'loop') jasRust(s);
+    if (s.goedLevel && dist < G.onthul * A && jasZelfdeHoogte(s)){ jasOnthul(s); return; }   // een gewoon level: dichtbij laat hij zijn masker vallen
+    s.biedT -= dt;
+    if (s.biedT <= 0){ s.biedT = G.biedKoel; jasSet(s, 'aanbied'); s.frame = 0; s.acc = 1e-6; }
+    return;
+  }
+  s.biedT -= dt; s.goedT -= dt;
+  if (s.loopt){
+    s.kijkT -= dt;
+    if (s.kijkT <= 0){ s.kijkT = tussen(G.kijk); jasSet(s, 'kijk'); s.frame = 0; s.acc = 1e-6; return; }
+    jasSet(s, 'loop'); jasAnim(s, dt);
+    const g = s.gebied || { l: s.x - G.gebied * A, r: s.x + G.gebied * A };
+    if (!s.gebied) s.gebied = g;
+    if ((s.face < 0 && s.x <= g.l) || (s.face > 0 && s.x >= g.r)) s.face = -s.face;   // de rand van zijn gebied: omdraaien
+    else if (!jasMove(s, s.face * G.loopPx * gs * dt, plats, cliff)) s.face = -s.face;   // ergens tegenaan: ook omdraaien
+    if (s.goedT <= 0){ s.loopt = false; s.goedT = tussen(G.stil); jasRust(s); }
+    return;
+  }
+  if (s.goedT <= 0){
+    s.loopt = true; s.goedT = tussen(G.loop);
+    if (Math.random() < 0.5) s.face = -s.face;
+    if (Math.random() < G.groetKans){ jasSet(s, 'groet'); s.acc = 1e-6; }   // eerst een beleefde groet
+  }
 }
 // in The Raid valt hij alleen een speler aan die dichtbij en bereikbaar is
 function jasKanVechten(s, dist, A){
@@ -63226,7 +63258,9 @@ function jasVul(C, D){
   const n = jasZakTrek(C, 'goed', () => RAID_JAS.goed.slice()), nu = jasusis.filter(s => s.state === 'goed').length;
   for (let i = nu; i < n; i++){
     const x = D.l + (D.r - D.l) * ((i + 0.5 + (Math.random() - 0.5) * 0.6) / n);
-    const s = makeJasusi(x, Math.random() < 0.5 ? -1 : 1, true); s.base = vloerBij(x, 0); s.raid = true; jasusis.push(s);
+    const s = makeJasusi(x, Math.random() < 0.5 ? -1 : 1, true); s.base = vloerBij(x, 0); s.raid = true;
+    const vak = (D.r - D.l) / n; s.gebied = { l: Math.max(D.l, x - vak * 0.6), r: Math.min(D.r, x + vak * 0.6) };   // zijn eigen stuk dorp
+    jasusis.push(s);
   }
 }
 // aan het begin van een ronde (raidRonde): de vermomde spionnen aanvullen, en misschien slaan ze toe deze ronde
