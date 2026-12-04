@@ -78,8 +78,10 @@ const srv = http.createServer((q, r) => {
     meld(wl.some((q, i) => Math.abs(q.x - w.xs[i]) > 80 && q.set === 'loop'), 'vermomd wandelen ze door het dorp (' + JSON.stringify(wl) + ')');
     meld(wl.every(q => (q.x - w.px) * (q.x - w.hx) < 0), 'en blijven in het dorp');
     await p.evaluate(() => { jasusis[0].kijkT = 0; jasusis[0].loopt = true; world = jasusis[0].x + 600; });   // alleen een wandelaar kijkt om
-    await wacht(500); await foto('raid_kijk');
-    meld(await p.evaluate(() => jasusis[0].set === 'kijk'), 'af en toe kijkt hij schichtig om');
+    let kijkt = false;   // zit hij nog in een groet of het aanbieden, dan kijkt hij daarna om
+    for (let i = 0; i < 12 && !kijkt; i++){ await wacht(250); kijkt = await p.evaluate(() => jasusis[0].set === 'kijk'); }
+    await foto('raid_kijk');
+    meld(kijkt, 'af en toe kijkt hij schichtig om');
     await p.evaluate(() => { jasusis[0].kijkT = 30; jasusis[0].loopt = true; jasusis[0].goedT = 20; });
     await wacht(3200); await foto('raid_wandel');
     await p.evaluate(x => { world = x; ph = 0; facing = -1; }, w.xs[0] + 200);
