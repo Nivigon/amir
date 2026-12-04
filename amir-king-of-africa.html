@@ -30066,9 +30066,7 @@ function mentorTeken(groundY, scale, cx){
   mentor.wolkPlek = { x: kop.x / DPR, y: kop.y / DPR };          // ook buiten beeld: dan wijst de wolk naar hem vanaf de rand
   if (sx < -400 || sx > W / Math.max(0.3, viewZoom()) + 400) return;
   if (grond && !gidsKlaar()){                               // een zachte schaduw onder zijn voeten (de gids heeft zijn eigen, gidsSchaduw)
-    ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = '#1a0f08';
-    ctx.beginPath(); ctx.ellipse(sx, voet, CHAR_H * scale * 0.26, CHAR_H * scale * 0.045, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+    zonEllips(sx, voet, CHAR_H * scale * 0.26, CHAR_H * scale * 0.045, 1, CHAR_H * scale, x, h);   // ZON_ELLIPS
   }
   if (gidsTeken(f, sx, voet, scale)) return;
   const im = mentorPlaat(mentor.spoor.beelden[bi]);
@@ -44103,8 +44101,7 @@ function kivTeken(groundY, scale, cx){
     const fr = kivFrame();
     if (fr){
       const h = A * KIV.tall * KIV.h / KIV.fig, k = h / KIV.h, nx = cx + (kiv.x - world);
-      ctx.save(); ctx.fillStyle = 'rgba(15,8,3,0.35)';
-      ctx.beginPath(); ctx.ellipse(nx, voet, 0.26 * A, 0.03 * A, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      zonEllips(nx, voet, 0.26 * A, 0.03 * A, 1, h, kiv.x);   // ZON_ELLIPS (in de winkel recht onder hem, bij de tempel van The Raid met de zon)
       kiv.sx = wkkScherm(nx, voet, 1, 1).x; kiv.ax = wkkScherm(cx, voet, 1, 1).x;   // waar hij en Amir op het scherm staan (voor de kant van zijn mantel)
       kivLampTeken(groundY, scale, cx);                                   // zijn lantaarn bij zijn voet, voor hem
       ctx.save(); ctx.translate(nx, voet - KIV.ground * k); if (kiv.flip) ctx.scale(-1, 1); if (kiv.inT != null) ctx.globalAlpha *= kiv.inT;
@@ -44547,8 +44544,7 @@ function winkelVoor(groundY, scale, cx){
       const D = DUKA, h = A * D.tall * D.h / D.fig, k = h / D.h;
       const nx = rechts - (winkelMan.w === w ? winkelMan.pos * o.tbB : o.koopman) * A;   // waar hij nu loopt (winkelManStap)
       // zijn schaduw op de vloer, dan Duka zelf; de bron kijkt naar links, gespiegeld kijkt hij naar de klant (rechts)
-      ctx.save(); ctx.fillStyle = 'rgba(15,8,3,0.35)';
-      ctx.beginPath(); ctx.ellipse(nx, groundY + 0.04 * A, 0.28 * A, 0.03 * A, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      zonEllips(nx, groundY + 0.04 * A, 0.28 * A, 0.03 * A, 1, h);   // ZON_ELLIPS (binnen: recht onder hem)
       if (dukaKovu && winkelMan.w === w && dukaKovuKlaar()) dukaKovuTeken(nx, groundY + 0.04 * A, A);   // Duka en Kovu: deze set kijkt al naar rechts
       else {
         ctx.save(); ctx.translate(nx, groundY + 0.04 * A - D.ground * k); if (winkelMan.w !== w || winkelMan.flip) ctx.scale(-1, 1);
@@ -47348,9 +47344,8 @@ function volkTeken(groundY, scale, cx){
     const fr = d.cycli ? npcFrame(d, st) : d.frames[Math.floor(now * d.fps + Math.abs(q.x) * 0.013) % d.frames.length];
     if (!fr || !fr.complete || !fr.naturalWidth) continue;
     const th = terrainH(q.x), voet = groundY - th * scale - (th ? 0 : D * V.stoep);
+    zonEllips(nx + ns.w / 2, voet, ns.w * 0.3, Math.max(2, ns.h * 0.018), st.a, ns.h * 0.8, q.x, th);   // contactschaduw op de stoep (ZON_ELLIPS)
     ctx.save();
-    ctx.globalAlpha = st.a * 0.28; ctx.fillStyle = '#28180c';      // contactschaduw op de stoep
-    ctx.beginPath(); ctx.ellipse(nx + ns.w / 2, voet, ns.w * 0.3, Math.max(2, ns.h * 0.018), 0, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = st.a;
     ctx.translate(nx, voet - ns.ground);
     if (q.f){ ctx.translate(ns.w, 0); ctx.scale(-1, 1); }
@@ -66875,10 +66870,7 @@ function drawFosforSlangen(o){
     if (!imgReady(img)) continue;
     const steen = s.state === 'steen' || (s.state === 'dood' && !s.vleesDood);
 
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, s.alpha) * 0.24; ctx.fillStyle = '#1d140f';
-    ctx.beginPath(); ctx.ellipse(sx + sw / 2 - schud, groundY - sBase, sw * 0.32, sh * 0.06, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.restore();
+    zonEllips(sx + sw / 2 - schud, groundY - sBase, sw * 0.32, sh * 0.06, Math.max(0, s.alpha), sh * 0.25, s.x, s.base || 0);   // ZON_ELLIPS
 
     ctx.save();
     ctx.globalAlpha = Math.max(0, s.alpha);
@@ -69466,7 +69458,7 @@ document.getElementById('wnreplay').onclick = () => { restart(); cv.focus(); };
 document.getElementById('wnmenu').onclick = () => { won = false; document.getElementById('win').classList.remove('on'); toMenu(); };
 function loop(now){
   if (ctxDiepte === 0) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // de basisschaal elk beeld opnieuw, ook na een herstel van het tekenvlak
-  persBakTeller = 0;              // het bakbudget voor schaduwen en lichtranden begint elk beeld opnieuw (PERS_BAK)
+  persBakTeller = 0; zonEllipsZ = null;   // het bakbudget voor schaduwen en lichtranden begint elk beeld opnieuw (PERS_BAK)
   const wacht = laadStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // nog aan het laden: stilstaan
   const realDt = Math.max(0, Math.min((now - last) / 1000, 0.1));   // echte verstreken tijd, ook tijdens een freeze
   let dt = (paused || won || wacht) ? 0 : Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
@@ -70425,10 +70417,7 @@ function loop(now){
         const lift = (n.y || 0) + terrainH(n.x) * scale + (rv ? rv.val.h * scale : 0);
         const ny = groundY - ns.ground - lift;
         if (!rv){                                   // wie valt heeft geen schaduw meer
-          ctx.save();
-          ctx.globalAlpha = 0.22; ctx.fillStyle = '#1d140f';
-          ctx.beginPath(); ctx.ellipse(nx + ns.w / 2, groundY - lift, ns.w * 0.34, ns.h * 0.02, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
+          zonEllips(nx + ns.w / 2, groundY - lift, ns.w * 0.34, ns.h * 0.02, 1, ns.h * 0.8, n.x, terrainH(n.x));   // ZON_ELLIPS
         }
         ctx.save();
         if (rv) ctx.globalAlpha *= rv.a;
@@ -70526,6 +70515,7 @@ function loop(now){
     if (!amirWeg && !bnActief()) rugSpeerTeken(pcx, groundY + lift, scale);   // de reserve op zijn rug: achter zijn lijf, dus voor Amir getekend
     schildTeken(pcx, groundY + lift, scale, true);    // het schild omlaag: aan zijn arm, achter zijn lijf
     ctx.restore();
+    pvpSchaduwen(groundY, scale, cx);                 // de schaduw van de andere Amirs, op dezelfde plek in de volgorde
     drawLichtkaart(groundY, scale, cx, dt, 'wereld'); // het licht onder de grond, over de wereld achter hem
     mentorTeken(groundY, scale, cx);                  // de mentor van de tutorial, vlak voor Amir en in dezelfde stand van de camera
     bnTekenAchter(groundY, scale, cx);                // Feathers of the Bennu: de bol en de veren achter Amir (BN)
@@ -70724,10 +70714,7 @@ function loop(now){
       const simg = snakeImg(s);
       if (!simg || !simg.complete || !simg.naturalWidth) continue;
 
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, s.alpha) * 0.22; ctx.fillStyle = '#1d140f';
-      ctx.beginPath(); ctx.ellipse(sx + sw / 2, groundY - sBase, sw * 0.32, sh * 0.06, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.restore();
+      zonEllips(sx + sw / 2, groundY - sBase, sw * 0.32, sh * 0.06, Math.max(0, s.alpha), sh * 0.25, s.x, s.base || 0);   // ZON_ELLIPS
 
       if (s.state === 'dying' && s.dd) slangDoodTeken(s, simg, sx, sy, sScale, sw, groundY - sBase);
       else {
@@ -70897,10 +70884,7 @@ function loop(now){
       const img = scpImg(s);
       if (!img || !img.complete || !img.naturalWidth) continue;
 
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, s.alpha) * 0.22; ctx.fillStyle = '#1d140f';
-      ctx.beginPath(); ctx.ellipse(sx + kw / 2, groundY - kBase, kw * 0.30, kh * 0.05, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.restore();
+      zonEllips(sx + kw / 2, groundY - kBase, kw * 0.30, kh * 0.05, Math.max(0, s.alpha), kh * 0.3, s.x, s.base || 0);   // ZON_ELLIPS
 
       // overgang: de looppose vervaagt terwijl de gestrekte pose erdoorheen komt
       const fadeK = (s.state === 'stance' && !scpTurning(s) && !curlReady()) ? (s.fade || 0) : 1;   // alleen als de staart-frames ontbreken
@@ -71031,11 +71015,8 @@ function loop(now){
         const py = groundY - PAN.ground * pS - pBase - liftPx;
         // de witte panter verdwijnt half in de sneeuw zolang hij sluipt; zijn schaduw blijft je houvast
         const camo = (s.white && PAN_CAMO_STATES.indexOf(s.state) !== -1) ? (s.sneak ? PAN_CAMO_SNEAK : PAN_CAMO) : 1;
-        ctx.save();                                   // schaduw blijft op de grond
-        ctx.globalAlpha = Math.max(0, s.alpha) * (s.white ? 0.44 : 0.22) * Math.max(0.35, 1 - s.lift / CHAR_H);
-        ctx.fillStyle = s.white ? '#2a3140' : '#1d140f';
-        ctx.beginPath(); ctx.ellipse(bodyX, groundY - pBase, CHAR_H * scale * 0.42, CHAR_H * scale * 0.035, 0, 0, Math.PI * 2);
-        ctx.fill(); ctx.restore();
+        zonEllips(bodyX, groundY - pBase, CHAR_H * scale * 0.42, CHAR_H * scale * 0.035,   // schaduw blijft op de grond (ZON_ELLIPS; in de sneeuw koel en sterker)
+                  Math.max(0, s.alpha) * Math.max(0.35, 1 - s.lift / CHAR_H), CHAR_H * scale * 0.6, s.x, s.base || 0);
         if (s.inSnow && (s.state === 'land' || s.state === 'rest')){   // sneeuw die om hem heen opgestoven ligt
           ctx.save();
           ctx.globalAlpha = 0.9; ctx.fillStyle = '#f4f7fb';
@@ -71133,12 +71114,7 @@ function loop(now){
         if (bodyX < -hw - W || bodyX > W / viewZoom() + W + hw) continue;
         const hBase = (s.base || 0) * scale;
         const voeten = groundY - hBase;                 // hier ligt de grondlijn van zijn canvas
-        ctx.save();                                     // schaduw blijft op de grond
-        ctx.globalAlpha = Math.max(0, s.alpha) * 0.22;
-        ctx.fillStyle = '#1d140f';
-        ctx.beginPath();
-        ctx.ellipse(bodyX, voeten, CHAR_H * scale * 0.34, CHAR_H * scale * 0.03, 0, 0, Math.PI * 2);
-        ctx.fill(); ctx.restore();
+        zonEllips(bodyX, voeten, CHAR_H * scale * 0.34, CHAR_H * scale * 0.03, Math.max(0, s.alpha), CHAR_H * scale * 0.55, s.x, s.base || 0);   // schaduw blijft op de grond (ZON_ELLIPS)
 
         ctx.save();
         const hBlink = s.inv > 0 && s.state !== 'dood' && Math.floor(s.inv * 14) % 2 === 0;
@@ -71224,12 +71200,7 @@ function loop(now){
         const open = kooiOpen(s);
         const raak = kooiRaakbaar(s) || sneakKan(s);     // raakbaar in zijn herstel (worp, stoot of lage zwaai), of van achteren als hij je niet opmerkte (de sluipaanval, zie "sneak")
         // schaduw op de grond, zijn eigen breedte (schaalt mee), vervaagt bij de dood
-        ctx.save();
-        ctx.fillStyle = '#1d140f';
-        ctx.globalAlpha = 0.22 * Math.max(0, s.alpha);
-        ctx.beginPath();
-        ctx.ellipse(bodyX, voeten, KOOI_LIJF.half * kS * 1.1, KOOI_LIJF.half * kS * 0.16, 0, 0, Math.PI * 2);
-        ctx.fill(); ctx.restore();
+        zonEllips(bodyX, voeten, KOOI_LIJF.half * kS * 1.1, KOOI_LIJF.half * kS * 0.16, Math.max(0, s.alpha), CHAR_H * scale, s.x, s.base || 0);   // ZON_ELLIPS
 
         ctx.save();
         const kBlink = s.inv > 0 && s.state !== 'dood' && Math.floor(s.inv * 14) % 2 === 0;
@@ -71341,8 +71312,7 @@ function loop(now){
         const voeten = groundY - (s.base || 0) * scale;
         const fh = KRB_H_SHARE * CHAR_H * scale;
         const half = fh * 0.24, dood = s.state === 'dood';
-        ctx.save(); ctx.fillStyle = '#1d140f'; ctx.globalAlpha = 0.22;
-        ctx.beginPath(); ctx.ellipse(bodyX, voeten, half * (dood ? 2.4 : 1.4), half * 0.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        zonEllips(bodyX, voeten, half * (dood ? 2.4 : 1.4), half * 0.2, 1, dood ? 0 : fh, s.x, s.base || 0);   // ZON_ELLIPS
         ctx.save();
         // de terugslag van het schot: even naar achter en de punt omhoog
         const slag = s.slag > 0 ? Math.sin(s.slag * Math.PI / 2) : 0;
@@ -71588,13 +71558,9 @@ function loop(now){
         if (!s.geroepen && bodyX > -SCHB.w * gs && bodyX < W){ s.geroepen = true; schbGrom(); }   // de grom zodra hij echt in beeld komt
         const grondV = groundY - (s.base || 0) * scale;
         const voeten = grondV - (s.air || 0) * scale;    // van de galerij geslagen (FC_VAL): zo hoog hangt hij nog boven de straat
-        ctx.save();                                       // schaduw: een eenvoudige ellips op de grond
-        ctx.globalAlpha = 0.24 * Math.max(0, s.alpha != null ? s.alpha : 1);
-        ctx.fillStyle = '#1d140f';
-        ctx.beginPath();
         const ligt = (s.exe && s.exe.bew === 'val') ? Math.min(1, s.exe.frame / 15) : 0;   // valt hij, dan wordt de schaduw breder
-        ctx.ellipse(bodyX, grondV, SCHB_LIJF.half * gs * (1.05 + 1.2 * ligt), SCHB_LIJF.half * gs * 0.16, 0, 0, Math.PI * 2);
-        ctx.fill(); ctx.restore();
+        zonEllips(bodyX, grondV, SCHB_LIJF.half * gs * (1.05 + 1.2 * ligt), SCHB_LIJF.half * gs * 0.16,   // schaduw: een ellips op de grond (ZON_ELLIPS)
+                  Math.max(0, s.alpha != null ? s.alpha : 1), CHAR_H * scale * (1 - ligt), s.x, s.base || 0);
         ctx.save();
         ctx.globalAlpha = Math.max(0, s.alpha != null ? s.alpha : 1);
         ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
@@ -71657,8 +71623,7 @@ function loop(now){
         if (!s.geroepen && bodyX > 0 && bodyX < W){ s.geroepen = true; zwmZeg('lach'); }   // de lach zodra hij echt in beeld komt
         const voeten = groundY - (s.base || 0) * scale;
         const alpha = Math.max(0, s.alpha != null ? s.alpha : 1);
-        ctx.save(); ctx.globalAlpha = 0.24 * alpha; ctx.fillStyle = '#1d140f'; ctx.beginPath();
-        ctx.ellipse(bodyX, voeten, ZWM.half * gs * 1.4, ZWM.half * gs * 0.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        zonEllips(bodyX, voeten, ZWM.half * gs * 1.4, ZWM.half * gs * 0.2, alpha, CHAR_H * scale * 0.8, s.x, s.base || 0);   // ZON_ELLIPS
         zwmTeken(s, bodyX, voeten, gs, alpha);
         if (s.state === 'dood' || s.state === 'weg') continue;
         const lhalf = ZWM.half * gs;
@@ -71764,8 +71729,7 @@ function loop(now){
         const v2 = !!s.v2, g2 = rei2G();                // de 3/4-Reinier (rei2): eigen frames en maat
         const lx = v2 ? bodyX + (s.off || 0) - s.face * rei2Voet(s) * g2 : bodyX - s.face * (((REI_DATA ? REI_DATA.body[0] + REI_DATA.body[1] : 105) / 2) + reiLijfDX(s)) * g;
         const lh = v2 ? REI2.lijfHalf * scale : REI.lijfHalf * P;
-        ctx.save(); ctx.globalAlpha = 0.26 * alpha; ctx.fillStyle = '#1d140f'; ctx.beginPath();
-        ctx.ellipse(lx, voeten, lh * 1.6, lh * 0.25, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        zonEllips(lx, voeten, lh * 1.6, lh * 0.25, alpha, CHAR_H * scale * 1.1, s.x, s.base || 0);   // ZON_ELLIPS
         prooiGloedS = kovuGloedS(s);           // Kovu: een groene rand om zijn lijf (kovuVijandGloed)
         if (v2) reiTeken2(s, bodyX, voeten, alpha, pcx, groundY, scale); else reiTeken(s, bodyX, voeten, g, alpha);
         prooiGloedS = null;
@@ -71798,8 +71762,8 @@ function loop(now){
       const grondV = groundY - (s.base || 0) * scale + BRU.zak * gs;
       const lift = bruLift(s), voeten = grondV - lift * gs;  // in de sprong tilt de boog hem op; zijn schaduw blijft op de grond
       bruGolfTeken(s, grondV, gs, cx);                       // de golven door de vloer, onder hem
-      if (s.state !== 'dood' || s.fase !== 'lig'){ const k = 1 / (1 + lift / 250); ctx.save(); ctx.globalAlpha = 0.28 * k; ctx.fillStyle = '#1d140f'; ctx.beginPath();
-        ctx.ellipse(bodyX, grondV, BRU.half * gs * 1.5 * k, BRU.half * gs * 0.22 * k, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+      if (s.state !== 'dood' || s.fase !== 'lig'){ const k = 1 / (1 + lift / 250);   // ZON_ELLIPS
+        zonEllips(bodyX, grondV, BRU.half * gs * 1.5 * k, BRU.half * gs * 0.22 * k, k, CHAR_H * scale * 1.4 * k, s.x, s.base || 0); }
       bruVloerGloed(s, bodyX, grondV, gs);                   // de rode plas licht van zijn woede
       bruTeken(s, bodyX, voeten, gs);
       bruStofTeken(s, grondV, gs, cx);                       // het stof voor hem langs
@@ -71837,8 +71801,8 @@ function loop(now){
       const bodyX = cx + (s.x - world);
       const grondV = groundY - (s.base || 0) * scale;
       const voeten = grondV - (s.lift || 0);
-      if (s.state !== 'dood'){ const k = 1 / (1 + (s.lift || 0) / 200); ctx.save(); ctx.globalAlpha = 0.24 * k; ctx.fillStyle = '#1d140f'; ctx.beginPath();
-        ctx.ellipse(bodyX, grondV, 130 * gs * k, 14 * gs * k, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+      if (s.state !== 'dood'){ const k = 1 / (1 + (s.lift || 0) / 200);   // ZON_ELLIPS
+        zonEllips(bodyX, grondV, 130 * gs * k, 14 * gs * k, k, CHAR_H * scale * 0.8 * k, s.x, s.base || 0); }
       if (s.charge && s.lijkX != null) murcLijkTeken(s, cx + (s.lijkX - world), grondV);   // het lijk waar hij aan vreet (MURC_INTRO)
       if (s.charge) murcTeken(s, bodyX, voeten, gs); else murTeken(s, bodyX, voeten, gs);
       if (s.charge && s.intro && s.muurX != null) murcMuurTeken(cx + (s.muurX - world), grondV);
@@ -72375,6 +72339,36 @@ function lijkPlafondStap(cx, T){
   if (lijken.length <= LIJK_PLAFOND.max) return;
   lijken.sort((a, b) => a.o.lijkSinds - b.o.lijkSinds);
   for (let i = 0; i < lijken.length - LIJK_PLAFOND.max; i++) lijkWeg(lijken[i].q, lijken[i].o);
+}
+// ---- de zonnige ellips: de schaduw van wie geen silhouet heeft ----
+// Slang, schorpioen, hyena, panter, kooiman, kruisboog, zweepman, schildbandiet, Reinier, Nyundo, Murghtaan, Duka,
+// Kivuli, de mentor, het volk en de dorpelingen hebben geen silhouetschaduw (dat bakt per frame, PERS_BAK), maar een
+// ellips. Die lag recht onder hen en elk had een eigen sterkte; nu gaan ze allemaal hierdoorheen. Een ellips, dus geen
+// bakwerk, maar hij schuift en rekt mee de kant op waar de zon de schaduw heen werpt (zonSchaduw), zoals het silhouet
+// van Amir en de bandiet: `hoog` is hoe hoog de figuur op het scherm is (hoe ver zijn schaduw kan vallen). Waar geen zon
+// komt (onder de grond, onder rots: amirZon met `wx` en `vloer`) en binnen blijft hij recht onder de voeten liggen.
+// `k` is wat de aanroeper erbij doet (vervagen, de hoogte van een sprong). In de sneeuw koel en sterker, zoals de witte
+// panter het al had. De zon wordt een keer per beeld uitgerekend (zonEllipsZ, leeg in loop).
+const ZON_ELLIPS = { alfa: 0.24, winterAlfa: 0.4, schuif: 0.45, voor: 0.3, max: 1.6 };
+let zonEllipsZ = null;
+function zonEllips(x, y, rx, ry, k = 1, hoog = 0, wx = null, vloer = 0){
+  if (k <= 0.01 || rx <= 0) return;
+  const E = ZON_ELLIPS, S = AMIR_SCHADUW, winter = winterOn();
+  let dx = 0, dy = 0;
+  if (hoog > 0){
+    if (!zonEllipsZ){
+      const L = lichtNu(), z = zonSchaduw();
+      const dag = Math.max(S.nacht, Math.min(1, (L.gloedSterkte || LICHT.gloedSterkte) / LICHT.gloedSterkte));
+      zonEllipsZ = { dx: z.dx, dy: z.dy, dag: binnenNu() ? 0 : dag };
+    }
+    const Z = zonEllipsZ, zon = Z.dag * (wx == null ? 1 : amirZon(vloer, wx));
+    if (zon > 0.01){
+      dx = Math.max(-rx * E.max, Math.min(rx * E.max, Z.dx * hoog * E.schuif * zon));
+      dy = Math.min(ry * 2, Z.dy * hoog * E.voor * zon);
+    }
+  }
+  ctx.save(); ctx.fillStyle = winter ? S.kleurWinter : S.kleur; ctx.globalAlpha = (winter ? E.winterAlfa : E.alfa) * k;
+  ctx.beginPath(); ctx.ellipse(x + dx / 2, y + dy / 2, rx + Math.abs(dx) / 2, ry + dy / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 // de platte schaduw onder zijn voeten: half de halve breedte van zijn lijf, alfa zijn doorzichtigheid
 function drukEllips(x, y, half, alfa = 1, plat = 0.17){
@@ -86869,6 +86863,42 @@ function pvpTeken(groundY, scale, cx, pbox, hitBy){
   for (const p of pvpAnderen()) pvpTekenEen(p, pvp.anders[p].g, groundY, scale, cx, pbox, hitBy);
   if (pvp.coop) mpCoopTeken(groundY, scale, cx);    // Co-op: de revive-tonnen en hun symbolen
   else pvpBlindPlek(groundY, scale, cx);            // het Duel: waar ik sta, voor de sluier van het stof (pvpBlindNa)
+}
+// De schaduw van de andere Amirs (een teamgenoot in Co-op, de tegenstander in het Duel): dezelfde als die van mijn
+// Amir, zijn eigen frame als silhouet op de grond (drawAmirSchaduw, met de fakkel erbij), getekend waar de mijne komt
+// (na de terrassen en keien, voor de lichtkaart). Het silhouet komt van het vaste plaatje van zijn frame, met zijn outfit
+// het skinframe (zoals amirVormBeeld), niet van het doek van broekBeeld, zodat het per plaatje gebakken blijft. Is het
+// druk (drukAmirSober), of mikt hij met de rig (een doek dat elk beeld anders is), dan de ellips van mijn Amir in de
+// drukte. Een dode teamgenoot en wie boven een ravijn hangt (geen vloer) krijgt geen schaduw.
+function pvpSchaduwen(groundY, scale, cx){
+  if (!pvp) return;
+  for (const p of pvpAnderen()){
+    const g = pvp.anders[p] && pvp.anders[p].g;
+    if (!g || g.d || !g.im || g.x == null) continue;
+    if (pvp.coop && zhLijst.some(z => z.voor === p && z.op)) continue;   // Silver Pride: hij komt nog uit het hart
+    if (bnTekentAnder(p)) continue;                                      // Feathers of the Bennu: zijn ritueel tekent hem
+    const sx = cx + (g.x - world);
+    if (sx < -W || sx > W / viewZoom() + W) continue;
+    const h = g.h || 0, vloer = vloerBij(g.x, h);
+    if (vloer === null || vloer === undefined || !isFinite(vloer)) continue;   // boven een ravijn: geen grond onder hem
+    const voet = groundY - h * scale, shY = groundY - vloer * scale, hoog = Math.max(0, h - vloer);
+    const a = (g.a == null ? 1 : g.a) * bnZelfAlfa(p) * islotMirAlfa(p);
+    if (a <= 0.01) continue;
+    ctx.save(); ctx.globalAlpha *= a;
+    const rig = typeof g.im === 'string' && g.im.startsWith('rig|');
+    const im = rig ? null : pvpBeeld(g.im);
+    if (drukAmirSober() || !im){
+      drukEllips(sx, shY, CHAR_H * scale * DRUKTE.amirHalf, DRUKTE.amirAlfa * Math.max(0, 1 - hoog / AMIR_SCHADUW.weg));
+    } else {
+      const kl = broekKleurVan(pvp.broek[p]);
+      const vorm = (kl && kl.skin && mkSkinVan(im, kl.skin)) || im;
+      const w = g.dw * scale, hh = g.dh * scale, x = sx + g.dx * scale, y = voet + g.dy * scale;
+      const fc = fakkelCast(g.x, vloer);
+      drawAmirSchaduw(vorm, x, y, w, hh, !!g.fl, sx, voet, shY, hoog, scale, amirZon(vloer, g.x) * (1 - fc.w), 1);
+      fakkelSchaduw(fc, vorm, x, y, w, hh, !!g.fl, sx, voet, shY, scale, g.x);
+    }
+    ctx.restore();
+  }
 }
 const pvpBroekCv = {};                              // per slot een eigen doek voor zijn broekkleur (zie pvpTekenEen)
 // een teamgenoot die met de mik-rig mikt: zijn Mkuki-frame met de speer op zijn hoek, op zijn eigen doek; in een ander

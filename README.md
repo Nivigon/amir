@@ -1463,6 +1463,12 @@ blijft de zachte schaduw recht onder hem: zo zie je waar je neerkomt. Op een kei
 trede ligt hij op het bovenvlak. Onder de grond komt de zonneschaduw er alleen bij waar de zon door een
 gat naar binnen valt. 's Nachts is hij zwakker en in de sneeuw koel blauw.
 
+In Co-op en het Duel heeft de andere Amir dezelfde schaduw: zijn silhouet op de grond, met de zon en een
+fakkel mee. De vijanden en personages zonder silhouetschaduw (slangen, schorpioenen, hyena's, de panter,
+de kooiman, de kruisboogbandiet, de zweepman, de schildbandiet, Reinier, Nyundo, Murghtaan, Duka, Kivuli,
+de mentor en het volk) hebben een platte schaduw, maar ook die schuift en rekt mee van de zon af, zodat
+iedereen zijn schaduw dezelfde kant op werpt. Onder de grond en binnen ligt hij recht onder hun voeten.
+
 Het licht valt ook op de personages zelf. Staat de zon laag, 's ochtends of 's avonds, dan krijgen Amir en de
 vijanden een warm randje licht aan de kant van de zon, zodat ze loskomen van de achtergrond; bij de hoge middagzon
 en onder de grond is dat er niet. Een fakkel doet hetzelfde met oranje licht dat meeflakkert met de vlam, en in het

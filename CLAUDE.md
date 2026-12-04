@@ -219,7 +219,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | de zon: schijf, krans en ademende ring | `ZON`, `drawZon`, `ringAdem` | notities/zon.md |
 | wolken in de lucht: Grok-wolken in drie lagen diepte, per uitzicht ingekleurd, standaard in de savanne (`wolken: false` zet ze uit), in de stad alleen met `stad.lucht` (Ishmul) | `STAD_LUCHT`, `luchtWolken`, `luchtWolkenAan`, `luchtWolkKleur` | notities/wegwijzers.md |
 | globale lichtlaag | `licht`, `SCENES` | notities/wegwijzers.md |
-| de schaduw van Amir | `AMIR_SCHADUW`, `amirSilhouet`, `amirSilLeg` | notities/schaduw-amir.md |
+| de schaduw van Amir, en van de andere Amir in Co-op en het Duel; de zonnige ellips van wie geen silhouet heeft (meeschuivend van de zon af, een sterkte voor iedereen) | `AMIR_SCHADUW`, `amirSilhouet`, `amirSilLeg`, `pvpSchaduwen`, `ZON_ELLIPS`, `zonEllips` | notities/schaduw-amir.md |
 | licht op personages: zon, fakkel en raam leggen een rand van licht op Amir en de vijanden | `PLICHT`, `persLicht`, `plichtBronnen` | notities/licht-personages.md |
 | tribes: de keuze per run en de abilities | `TRIBE_CONFIG`, `RUN`, `tribeKies` | notities/tribes.md |
 | volume onder Settings: Volume (alles), Music en Sounds; de setter van `volume` op elk audio-element rekent het mee, de AudioContext gaat door een gedeelde gain | `VOLUME`, `volToepas`, `volMaster`, `volAlles` |  |

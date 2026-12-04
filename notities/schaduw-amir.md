@@ -14,3 +14,29 @@ canvassen: een hapering, gemeten in Rivier 1 en 3, Rivier 13 en ook Valse Koning
 wachten leent de laatst gebakken schaduw uit dezelfde animatie (dezelfde map, `amirSilLeen`), dus bijna dezelfde vorm,
 en knippert niet. Op het laadscherm (`laadWacht`) geldt het budget niet. De twee hulpdoeken van het bakken worden
 hergebruikt (`persKladDoek`), alleen de schaduw zelf is een nieuw doek.
+
+## de andere Amir (Co-op en het Duel)
+
+`pvpSchaduwen`: de teamgenoot of tegenstander krijgt dezelfde schaduw als mijn Amir (`drawAmirSchaduw` en
+`fakkelSchaduw`), getekend op dezelfde plek in de volgorde (na `amirSchaduw`, voor de lichtkaart). Het silhouet komt van
+het vaste plaatje van zijn frame (`pvpBeeld`), met een outfit van Mkuki het skinframe (`mkSkinVan`, zoals
+`amirVormBeeld`), niet van het doek van `broekBeeld`: dat doek is elk beeld anders en zou de cache per plaatje breken.
+Zijn vloer is `vloerBij(g.x, g.h)`; boven een ravijn (geen vloer) en dood heeft hij geen schaduw. Druk
+(`drukAmirSober`) of mikkend met de rig: de ellips van mijn Amir in de drukte. Met dezelfde outfit als ik zijn de
+silhouetten al gebakken (`warmBouw`); een andere outfit bakt onder `PERS_BAK` en leent zolang.
+
+## de zonnige ellips (ZON_ELLIPS)
+
+`ZON_ELLIPS`, `zonEllips`, `zonEllipsZ`. Wie geen silhouetschaduw heeft (slangen, fosforslang, schorpioen, hyena,
+panter, kooiman, kruisboog, zweepman, schildbandiet, Reinier v1 en v2, Nyundo, Murghtaan, Duka, Kivuli, de mentor, het
+stadsvolk en de dorpelingen) krijgt een ellips, en die gaan allemaal door `zonEllips`. Eerst had elke soort een eigen
+inline ellips met een eigen sterkte (0,22 tot 0,44) en lag hij recht onder de voeten; nu is de sterkte overal
+`ZON_ELLIPS.alfa` (in de sneeuw `winterAlfa` in `AMIR_SCHADUW.kleurWinter`, zoals de witte panter het al had), en schuift
+en rekt de ellips mee de kant op waar de zon de schaduw werpt (`zonSchaduw`, maal `schuif` en `voor`, hooguit `max` keer
+de halve breedte opzij). `hoog` is hoe hoog de figuur op het scherm is: een slang of schorpioen schuift dus weinig, een
+mens of Nyundo meer. Waar geen zon komt (`amirZon` met zijn `x` en vloer) en binnen (`binnenNu`) ligt hij recht onder
+de voeten. De zon wordt een keer per beeld uitgerekend (`zonEllipsZ`, leeggemaakt in `loop`), dus het kost per vijand
+een ellips, zoals voorheen; gemeten met `tools/drukte_meet.js --mix` geen verschil binnen de ruis.
+
+Niet erdoorheen: de lijken en landingsplek van de bandiet, de neervallende sluipdood, tonnen, stenen en de speer.
+
