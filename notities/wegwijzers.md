@@ -182,6 +182,13 @@ achter de personages, zodat het nooit een animatie afdekt:
 De hoogte `h` is die van de hele plaat: het gras staat onderin een plaat met ruimte voor de wind. Bewust weinig: een eerdere
 versie zette een rand gras (met de lage strook `gras_c`) en kiezels langs de hele voet, en dat werd een nieuwe rechte lijn,
 gras voor de deuren en ruis. Niets voor de voeten: wat over de tenen valt, ziet er bij een animatie al snel vreemd uit.
+Nooit over een ander stuk (4-12-2026, na een grasstrook die over de rechterkant van de spawnrots hing): elk beeld zet elke hut
+en elk stuk van The Raid zijn grondstroken in wereld-x in een register (`voetBezet`, `voetBezetZet`, `voetPlaatStroken`), ook de
+treden en de kar. Een hoekpol staat alleen op een buitenhoek van het hele stuk (de stroken van al zijn lagen samengevoegd,
+`voetStrokenSamen`), nooit op een trede, en vervalt binnen `VOETDECOR.marge` (0,12 Amir) van een ander stuk (een buurhut, een
+trede vóór de rots). Strooisel blijft `strooi.vrij` (0,35 Amir) van elk stuk af. Zo valt er geen gras over een plaat die ervoor
+of erachter staat. Nameten: de camera over het hele level schuiven en bij elk getekend stukje kijken of het binnen een stuk
+valt dat er niet bij hoort (gedaan voor The Raid: 0 fouten; de oude versie gaf de rots en een koepelhut binnen de wal).
 Sandbox onder Savannedorp: **Foot decor** (aan of uit).
 
 ## achtergrondlagen, uitzicht per level
