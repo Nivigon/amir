@@ -455,6 +455,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | tester-logging: per poging een regel naar de Sheet (moves, treffers, fps, aankopen), en welke upgrade werkt: treffers en kills per wapen en aanval (`raakMet`, `killsMet`), effecten die afgingen (`effect`: ardhiLeven, prooi, prooiOver, door, warded, item, zilverhart, bennu) en wat de speler bij zich had (`bezit`) | `TLOG`, `tlogStap`, `tlogVast`, `tlogAanval`, `tlogRaak`, `tlogKill`, `tlogEffect`, `tlogBezit` | claude/tester_logging.md (in het project) |
 | highscores per team in Co-op Survival: de combinatie van spelers, het tabblad Highscores van de testers-Sheet, het eindscherm en de knop High scores onder Multiplayer; de designer logt ook (als `designer`); The Raid heeft een kaart met uitleg en de top 3 per aantal spelers op ronde (lobby, spel, eindscherm) | `HS`, `hsTeam`, `hsEindToon`, `hsOverzicht`, `tlogWie`, `RAIDKAART`, `raidKaartLobbyToon`, `raidEindToon` | notities/highscores.md |
 | notities van de designer: rechtsboven een potloodje voor bugs en verbeterpunten, naar het tabblad Notities van de testers-Sheet, en in het hoofdmenu de teller Open notes | `NOTE`, `noteOpen`, `noteZend`, `noteTelVraag` | notities/designer-notities.md |
+| sprite sheets (proef): de gewone bandiet uit een vel per animatie in plaats van een PNG per frame, `banSheet: true` (Test 107) of de sandboxknop Sheet | `BAN_SHEET`, `banSheetSet`, `banBankSheet`, `tools/sheet_bak.py` | notities/sprite-sheets.md |
 | sandbox | de vrije testmodus |  |
 
 Op schijf: `karakters/` (Amir, dorpeling, dorpelinge), `enemies/`, `design/` (decor,
@@ -592,6 +593,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `kruipstammen` | een omgevallen stam op twee keien om onderdoor te kruipen: `{x, s}`, `x` het midden; readLevel zet er een onzichtbaar dak onder (`KRUIPSTAM`, `kruipstamDak`; geen level gebruikt hem nog, The First Hunt heeft nu de holle savannestam met boma) |
 | `mentor` | de mentor van de tutorial: `{spoor, finish, prijs, win, verlies, vallen, stations: [{zeg, seg, ok, eis, nog, kijk, terug, race}]}`; zijn spoor komt uit `tools/mentor_opname.js` (alleen The First Hunt, zie `notities/tutorial.md`) |
 | `hinderlagen` | de hinderlaag van Co-op: `[{x, vecht, shots: [{x, h, t, poort, deur, kelder}]}]`, een lijn op `x` tot het hele team er levend is, dan de regie langs de shots en het gevecht; een spawn met `hl` en `shot` komt binnen op zijn shot (alleen de Co-op episode The Smugglers' Cellar, zie `notities/multiplayer.md`) |
+| `banSheet` | `true`: de gewone bandiet uit sprite sheets in plaats van losse frames (`BAN_SHEET`, alleen Test 107, zie `notities/sprite-sheets.md`) |
 | `pijlen` | rode pijlen in de lucht die iets aanwijzen: `{x, t}`, alleen voor testlevels (Test 47) |
 
 ### Een level toevoegen (alleen na toestemming)
@@ -740,6 +742,7 @@ Welk script draai je na welke wijziging (de volledige uitleg staat in `notities/
 - **Shield Piercer** (`design/speer/piercer/jav.png` en de speer in Amirs hand, `karakters/amir/mkuki_spel/bron/sp_<hoek>.png`, uit `bron/speer.png`) → `tools/piercer_speer.py`, daarna `gen-offline-manifest.py`
 - **De gids van The First Hunt** (`design/tutorial/gids/`, uit de Grok-clips in `bron/`, ook na een nieuwe opname van het spoor) → `tools/gids_bouw.py`, dan `tools/gids_glad.py` (anker op het zwaartepunt, de sprong gelijkmatig), daarna `gen-offline-manifest.py`
 - **Portretjes van de vijanden in de lobby** (`design/vijanden/`, uit de sprites; ook voor een nieuwe soort in `MP_SOORTEN`) → `tools/vijand_iconen.py` (`--blad bestand` om na te kijken), daarna `gen-offline-manifest.py`
+- **Frames van de gewone bandiet** (`enemies/bandiet/<set>/`) → `tools/sheet_bak.py` (de vellen voor de proef met sprite sheets, groot en klein), daarna `gen-offline-manifest.py`
 - **Tribe-logo's** → `tools/tribe_logos.py`
 - **Winterversies** → `tools/sneeuw.py`, `sneeuw_bg.py`, `sneeuw_dorp.py`, `winter_art.py`
 
