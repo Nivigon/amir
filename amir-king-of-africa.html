@@ -9275,7 +9275,7 @@ const STAD_17 = {
   zwevers: [ {r: 1330, l: 970, h: 168, onder: 150, look: 'hout'},     // het bruggetje over de vijver
              {r: -20000, l: -21700, h: 900, onder: 750, look: 'hout'} ],
   wateren: [ {k: 'rivier', x: -2070, w: 1280, brug: true, achter: 0.9}, {k: 'fontein', x: -520},
-             {k: 'poel', x: 1150, w: 300, op: true, brug: true, achter: 62},                  // de vijver, op het terras van 140
+             {k: 'poel', x: 1150, w: 300, op: true, brug: true, achter: 14},                  // de vijver, op het terras van 140
              {k: 'fontein', x: 2060, vorm: 'leeuw'} ],                  // de leeuwenfontein: de muurfontein met de gekroonde leeuw
   grondSoort: [ {van: 4500, tot: -745, soort: 'plein'}, {van: -4040, tot: -6500, soort: 'savanne'} ],
   voorgrond: false,
@@ -36388,7 +36388,8 @@ function waterenDiep(x, h){
 // midden zo vaak als nodig, rechts) met het midden van de planken op de looplijn, zonder palen; de zware onderbalk ligt op
 // het water en de rivier stroomt eronder door en valt ervoor over de rand. Op de brug loop je droog (waterenDiep slaat
 // hem over), dus Amir, de speer en de vijanden lopen er gewoon overheen. De stoep van de stad slaat elke rivier over.
-const BRUG = { oever: 0.3 };      // zo ver (in Amir) ligt de brug aan elke kant op de oever
+const BRUG = { oever: 0.3,          // zo ver (in Amir) ligt de brug aan elke kant op de oever
+  vijverRij: 200 };                     // het bruggetje over een vijver op een terras: zoveel rijen van galerij.png, met de voorkant van het dek en de balk
 function brugIn(lv){ return Array.isArray(lv && lv.wateren) && lv.wateren.some(o => o.k === 'rivier' && o.brug); }
 function brugTeken(groundY, scale, cx){
   if (!stadImgs || !stadKlaar('galerij')) return;
@@ -36852,7 +36853,7 @@ function waterTerrasTeken(groundY, scale, cx){
         const l = k.x - k.w / 2 - BRUG.oever * A, r = k.x + k.w / 2 + BRUG.oever * A;
         const sx = cx + (l - world);
         if (sx > vr || sx + (r - l) < -W) continue;
-        stadStrook(l, r, o.brugH != null ? o.brugH : terrainH(k.x - k.w / 2 - 4), groundY, scale, cx, null, true);
+        stadStrook(l, r, o.brugH != null ? o.brugH : terrainH(k.x - k.w / 2 - 4), groundY, scale, cx, null, BRUG.vijverRij);
       }
     }
   }
@@ -41302,8 +41303,10 @@ function stadStrook(left, right, h, groundY, scale, cx, gaten, alleenTop, beeld)
   const n = Math.max(0, Math.ceil((right - left - lw - rw) / mw));
   const tot = lw + n * mw + rw, sx = cx + (left - world);
   // het bordes (alleenTop) is alleen beeld en sluit aan op de bovenste trede: dat blijft met zijn achterrand op h;
-  // een strook waar je op loopt (het balkon) ligt met het midden van de planken op h, net als een galerij
-  const top = groundY - h * scale - (alleenTop ? GL.dek : GL.sta) * f, bronH = alleenTop ? 128 : 293, hh = bronH * f;
+  // een strook waar je op loopt (het balkon) ligt met het midden van de planken op h, net als een galerij; een getal als
+  // alleenTop is hoeveel rijen van de plaat er getekend worden (het bruggetje over een vijver: met de voorkant en de balk)
+  const top = groundY - h * scale - (alleenTop ? GL.dek : GL.sta) * f;
+  const bronH = alleenTop ? (typeof alleenTop === 'number' ? alleenTop : 128) : 293, hh = bronH * f;
   ctx.save();
   // de strook houdt op bij right (het middenstuk wordt afgesneden), en de openingen gaan uit de leuning
   ctx.beginPath(); ctx.rect(sx - 1, top - 2, right - left + 2, hh + 4);
@@ -47691,7 +47694,12 @@ var AQUADUCT = { dir: 'waterhof/', amir: 250, lift: 0.13, nevel: 0.24, h: 930,
   eind:   { k: 'aqEind',   src: 'aq_eind.png',   w: 502, pijler: 84, bek: [408, 735] },
   midden: { k: 'aqMidden', src: 'aq_midden.png', w: 304, pijler: 153 },
   toren:  { k: 'aqToren',  src: 'aq_toren.png',  w: 494, pijler: 386 },
-  straal: 0.032, kom: { rx: 0.5, ry: 0.06, alfa: 0.85 } };
+  straal: 0.032,
+  kanaal: { ver: 1.6, dicht: 0.45, in: 0.55, lang: 0.16 },   // het kanaal van de voet naar de vijver: halve breedte bij de voet (in
+                                                            // straaldiktes) en bij de vijver (deel van de vijver), hoe ver het in
+                                                            // de vijver steekt (deel van ry), en hoe ver het achter de vijver de diepte in loopt (in
+                                                            // Amir op het scherm; de voet zelf zit achter het terras)
+  kom: { rx: 0.5, ry: 0.06, alfa: 0.85 } };
 function aquaductLaadLevel(lv){
   if (!lv || !lv.stad || !lv.stad.aquaduct) return;
   if (!stadImgs) stadLaad();
@@ -47749,7 +47757,28 @@ function aquaductVijverTeken(groundY, scale, cx, s){
   for (const q of [].concat(S.aquaduct)){
     const o = aquaductVijver(q); if (!o) continue;
     const k = waterKom(o), V = waterKomVorm(o, groundY, s, k.w / 2);
-    // de straal komt neer in het achterste deel, achter de brug (bij `achter` in die strook)
+    // het kanaal: de leeuw staat ver weg, dus het water loopt van de vijver achter de brug in perspectief de diepte in,
+    // smaller naar de voet van het aquaduct, en daar valt de straal in
+    const C = AQUADUCT.kanaal, Am = CHAR_H * scale, bx = cx + (q.x - world), vx = cx + (k.x - world);
+    const yN = V.cy - V.ry * C.in, yV = V.cy - V.ry - C.lang * Am;
+    if (yN - yV > 4){
+      const hwV = AQUADUCT.straal * Am * C.ver, hwN = k.w / 2 * C.dicht;
+      const nx = Math.max(vx - k.w / 2 + hwN, Math.min(vx + k.w / 2 - hwN, bx));   // het brede eind ligt in de vijver
+      const pts = [], n = 24;
+      for (let j = 0; j <= n; j++){
+        const t = j / n, e = t * t, x = bx + (nx - bx) * e, y = yV + (yN - yV) * t, hw = hwV + (hwN - hwV) * e;
+        pts.push([x - hw * (1 + 0.06 * Math.sin(t * 11 + 1)), y]);
+      }
+      for (let j = n; j >= 0; j--){
+        const t = j / n, e = t * t, x = bx + (nx - bx) * e, y = yV + (yN - yV) * t, hw = hwV + (hwN - hwV) * e;
+        pts.push([x + hw * (1 + 0.06 * Math.sin(t * 9 + 2)), y]);
+      }
+      const pad = waterPadVan(pts);
+      waterVul(pad, yV, yN, nx - hwN, nx + hwN, { seed: 113 });
+      waterRand(pad, 1.1);
+      aquaductStraal(q, groundY, scale, cx, yV + 1, { schuimRy: Math.max(2, hwV * 0.25), geenKom: true });
+      continue;
+    }
     const y1 = V.achter ? V.cy - V.ry + V.achter * 0.6 : V.cy - V.ry * 0.3;
     aquaductStraal(q, groundY, scale, cx, y1, { schuimRy: Math.max(4 * s, V.achter * 0.3 || V.ry * 0.3), geenKom: true });
   }
