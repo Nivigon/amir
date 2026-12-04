@@ -117,6 +117,27 @@ Het bruggetje over de vijver toont de voorkant van het dek en de balk eronder (`
 zodat het niet als losse planken op het water ligt. Staat er geen vijver onder de bek, dan valt hij in een kom aan de voet van de pijler
 (`AQUADUCT.kom`). De dikte is `AQUADUCT.straal` (in Amir).
 
+Sinds de herinrichting van de Waterhof (04-12-2026) heeft het aquaduct nog vier velden: `s` de grootte (1 de maat van de
+platen), `lift` hoe ver de voet naar achteren staat (in Amir, standaard `AQUADUCT.lift`), `nevel` hoeveel van de nevelkleur
+erover ligt (standaard `AQUADUCT.nevel`) en `lucht: true`: tussen de torenpijler en de pijler met de leeuw ligt de lucht
+achter de bogen, van net onder het dek (`AQUADUCT.lucht`) tot de voet, over de huizen in de verte heen (`aquaductLucht`;
+`stadAchter` bewaart daarvoor zijn transformatie en horizon). Het aquaduct krijgt de tint van het level niet (`tintNiet`):
+het houdt zijn oker, zodat het in de witte stad loskomt. Wat werkt: klein en lang, hoog op de horizon. Groot en laag
+leest als een muur vlak achter de huizen, want het schuift mee met de wereld (geen eigen parallax). Stad 17 heeft
+`{x: 2290, n: 7, f: 1, h: 448, s: 0.62, lift: 1.5, nevel: 0.38, lucht: true}`: de voet valt achter de verre huizen weg.
+
+### De trap: een cascade over een terras (`k: 'trap'`)
+
+`WATER.soort.trap`, `waterTrapTerras`, `waterTrapTeken`. Voor de Waterhof: water dat van een terras naar het terras
+eronder valt, achter Amir langs. `{k: 'trap', x, w, lang, achter}`: `x` de linkerrand van het terras waar het vanaf valt
+(het hoogste terras met zijn `l` binnen 60 px), `w` de breedte van de val, `lang` hoe ver de goot over het bovenvlak
+terugloopt (standaard 3 keer `w`), `achter` waar de goot op het bovenvlak ligt (0 de looplijn, 1 de verre rand). De val is
+het gordijn van de waterval, gespiegeld (de oude `val` valt van een rechterrand), en komt neer in water met `op` eronder
+(achteraan erin, met schuim) of anders achteraan op het terras eronder. Hij heeft geen kom van zichzelf en is niet om in te
+lopen: zet een poel met `op` onder de val en een aan het begin van de goot. Getekend in `waterTerrasTeken`, na de kommen en
+voor de brug. In Stad 17: het bekken bovenaan onder de leeuw, een trap naar het bekken op het middelste terras, en een
+trap in de vijver.
+
 De diepte telt mee in `waterDepthAt`, dus de spetters, het watergeluid, het wegzakken en de speer die in het water verloren
 gaat werken voor elke vorm zoals bij de oude poel.
 

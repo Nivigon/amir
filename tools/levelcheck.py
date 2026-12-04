@@ -1939,6 +1939,12 @@ def terrassen(lv, sp):
         if eind is not None and t['r'] < eind - sp.EIND_BEREIK:
             yield info(t['r'], 'terras van %s hoog staat achter het einde: een eindmuur, beklimmen hoeft niet' % n0(t['h']))
             continue
+        # met rand ligt de rechtergrens RAND.ruimte (320, of het getal zelf) achter de start: een wand die daar voorbij ligt
+        # haalt Amir nooit (Stad 17: de terrassen van de Waterhof lopen door tot voorbij de grens)
+        rd = lv.d.get('rand')
+        if rd and t['r'] > (lv.d.get('start') or 0) + (rd if isinstance(rd, (int, float)) and rd is not True else 320):
+            yield info(t['r'], 'terras van %s hoog: zijn rechterwand ligt voorbij de grens van rand, beklimmen hoeft niet' % n0(t['h']))
+            continue
         # het kelderluik staat tegen deze muur: de straat loopt hier dood en de kelder is het einde
         kel = lv.d.get('kelder')
         if kel and abs(t['r'] - kel.get('x', 1e9)) < 1:
