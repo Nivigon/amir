@@ -1333,7 +1333,7 @@ Op verzoek van de opdrachtgever:
 
 Op verzoek: een speler met de stokken kiest in de lobby (Co-op met 2 of 3, Co-op solo en City Survival) niet meer uit de
 oude broekkleuren maar uit de zes outfits van de stoktribe, broek en leeuwenvacht samen (`VACHT.outfits`, zie "De outfits
-van de stoktribe" in `notities/stokken.md`): Homefinder, Ice Warder, Dawnbreaker, Firedancer, Moss Cleaver, Show Stopper.
+van de stoktribe" in `notities/stokken.md`): Homefinder, Ice Warder, Dawnbreaker, Firedancer, Moss Cleaver, Show Stopper, Firemane.
 Met de speer blijven het de outfits van Mkuki.
 
 - **De lijst.** `MP_VACHT` (in plaats van `MP_BROEK_OUD`), bewaard in `amir.mpvacht`. `MP_BROEK` is `MP_VACHT` plus
