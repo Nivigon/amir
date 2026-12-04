@@ -23386,6 +23386,8 @@ const FC = {
   bereik: 300,                // tot zo ver voor Amir (sprite-eenheden, zoals COMBO.stap) moet de open vijand staan
   openT: 0.9,                 // zo lang (s) is een vijand open na een slag die mis ging
   terug: { v: 750, rust: 0.6, traag: 0.6, schb: 1.6, schbRust: 0.5 },   // de kleine terugslag (de grote is COMBO.terug)
+  naOnkw: 0.4,                // Amir is onkwetsbaar tijdens de draai en nog zo lang (s) erna, om los te komen (zonder knipperen)
+  duwT: 0.7,                  // de duw op een vijand die nu niet te raken is (fcDuw): niet vaker dan eens per zoveel s
   breed: { dx: -175, y: 290, r: 185, ry: 150 }   // Wide Circle: een zone voor Amir in canvas-px van de combo (dx naar voren, y vanaf boven); ry: de halve hoogte, plat, zodat hij niet raakt wat ver boven of onder Amir staat
 };
 let mpcFcGast;                         // Co-op, bij de host: de Full Circle van de gast wiens treffer nu speelt (mpcTrefferVanGast)
@@ -23410,6 +23412,12 @@ function fcOpenDoel(){
   }
   return null;
 }
+// Full Circle op een vijand die nu niet te raken is (de zweepman buiten zijn herstel, de schildbandiet in zijn korte
+// onkwetsbaarheid): geen schade, wel de duw van de shove (terug, wankel en een aanvalsklok, shoveDuw). Zo onderbreekt
+// de draai een zweepslag zonder zijn venster weg te nemen. Ook bij de host voor de draai van een gast (fcSoort, atkCombo
+// en playerX zijn dan van hem, mpcTrefferVanGast)
+function fcDuwKan(s){ return !!fcSoort && atkCombo && !gifTikNu && !comboX && !(s.fcDuwT > bavKlok - FC.duwT * 1000); }
+function fcDuw(s, soort){ s.fcDuwT = bavKlok; shoveDuw({ s, soort }, Math.sign(s.x - playerX()) || 1, 0); return true; }
 function fcOpenZet(s){ s.fcOpenTot = bavKlok + FC.openT * 1000; }   // hij sloeg mis: even open
 // Van de galerij geslagen (op verzoek van de opdrachtgever): de terugslag van de draaislag stopt niet aan de rand van
 // een galerij of dak in de stad, maar slaat de vijand eraf, naar de straat eronder. Alleen als die plek veilig is:
@@ -23541,6 +23549,7 @@ function comboSchuif(px){
   world += stap;
 }
 function comboStap(dt){
+  if (fcSoort && atkFrame >= 0){ invuln = Math.max(invuln, FC.naOnkw); invulnStil = Math.max(invulnStil, FC.naOnkw); }   // Full Circle: onkwetsbaar in de draai en FC.naOnkw erna (de rol doet het net zo)
   atkAcc += dt * 24;
   while (atkFrame >= 0 && atkAcc >= COMBO.ticks[atkFrame]){
     atkAcc -= COMBO.ticks[atkFrame];
@@ -62822,7 +62831,7 @@ function hitZweepman(s){
   if (s.state === 'f2') return zwmF2Hit(s);
   if (s.state === 'dood' || s.state === 'weg' || s.inv > 0) return false;
   const sneak = sneakKan(s);                        // de sluipaanval: van achteren op wie je niet opmerkte, in een klap dood, ook langs zijn pantser (zie "sneak")
-  if (!sneak && !zwmF1Kwetsbaar(s) && !gifTikNu && !zwmWorpRaakt()){ s.flash = Math.max(s.flash, 0.12); s.inv = 0.25; houtRaak(HOUT.kets.toon, HOUT.kets.vol); return false; }   // nieuw: buiten zijn herstel ketst je speer af
+  if (!sneak && !zwmF1Kwetsbaar(s) && !gifTikNu && !zwmWorpRaakt()){ if (fcDuwKan(s)) return fcDuw(s, 'zweepman'); s.flash = Math.max(s.flash, 0.12); s.inv = 0.25; houtRaak(HOUT.kets.toon, HOUT.kets.vol); return false; }   // nieuw: buiten zijn herstel ketst je speer af
   if (sneak){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
   hits++; hitsEl.textContent = hits; gifRaak(s, 'zweepman');
   s.hp--; if (s.hp > 0 && critPak()) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - 1); if (s.hp > 0) fcHalf(s, s.fasen && s.fase === 1 ? 1 : 0); if (s.hp > 0) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - kovuStokExtra(s));   // True Flight; de arm eraf slaat hij niet over
@@ -63949,6 +63958,7 @@ function updateSchildmannen(dt, plats, cliff){
   exeHerhaalStap(dt);
 }
 function hitSchildman(s, wijze, richting){               // wijze: 'steek', 'worp', 'zwaai' of 'pijl' (de steek en de worp kunnen een executie worden, zie EXE); richting: bij een pijl de kant waarheen hij vloog
+  if (s.inv > 0 && wijze === 'steek' && !s.exe && s.state !== 'weg' && s.state !== 'flinch' && !schbOnaantastbaar(s) && !(s.air > 0) && fcDuwKan(s)) return fcDuw(s, 'schildman');   // Full Circle door zijn korte onkwetsbaarheid: de duw, geen schade
   if (s.state === 'weg' || s.exe || (s.inv > 0 && !(comboX && wijze === 'steek'))) return false;   // dood (s.exe) of weg: niets meer te raken; de duw gaat door zijn korte onkwetsbaarheid
   if (schbOnaantastbaar(s)) return false;                 // in de sprong is hij onaantastbaar
   if (s.air > 0) return false;                            // van de galerij geslagen (FC_VAL): in de val niet te raken
