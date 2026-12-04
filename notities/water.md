@@ -117,6 +117,38 @@ Het bruggetje over de vijver toont de voorkant van het dek en de balk eronder (`
 zodat het niet als losse planken op het water ligt. Staat er geen vijver onder de bek, dan valt hij in een kom aan de voet van de pijler
 (`AQUADUCT.kom`). De dikte is `AQUADUCT.straal` (in Amir).
 
+Sinds de herinrichting van de Waterhof (04-12-2026) heeft het aquaduct nog een paar velden. In de wereld (de oude
+manier, vlak achter de huizen): `s` de grootte, `lift` hoe ver de voet naar achteren staat (in Amir) en `nevel`. Het krijgt
+de tint van het level niet (`tintNiet`): het houdt zijn oker. Maar groot leest het als een muur vlak achter de huizen, en
+hoog zweeft de voet waar de daken in de verte lager liggen: het schuift met de wereld mee, niet met de verte.
+
+Daarom staat het in Stad 17 met `verte: true` (of `{hoog, par, lift, nevel}`, standaard `AQUADUCT_VERTE`) in de verte zelf:
+`aquaductVerteTeken` in `stadAchter`, na de verste rij en voor de andere twee, met een eigen parallax (`par`, tussen die
+van de rijen). `hoog` is de hoogte op het scherm (deel van H), `lift` hoeveel H de voet boven de voet van de tweede rij
+staat (net onder zijn daklijn, zodat de voeten achter die huizen wegvallen). De pijlers lopen uitgerekt door tot onder in
+beeld (`voet`: de onderste rijen van de plaat, tot de grond of de onderkant van het scherm), net als de muren van de huizen in
+de verte: zo hangt er nergens een pijler in de lucht, ook niet waar de rijen ervoor een gat hebben. Eerst liepen ze alleen
+tot de voet van de tweede rij, en waar de voorste rij een gat had zweefden ze weer: kijk zoiets na met een scan over het
+hele level, niet op een paar plekken. Door
+de bogen zie je dan de echte lucht en de verste daken. De leeuw spuwt een dunne straal die achter de huizen verdwijnt;
+het water in de Waterhof zelf komt bovenaan uit de muur (nu de leeuwenfontein, straks het castellum).
+
+Daar hoort `stad.verteKlim` bij: klimt de camera, dan zakt de stad in de verte zoveel mee met de grond (het getal maal de
+`cam` van elke rij; kleiner is meer meezakken). Stad 17 heeft 0,25: bovenop de Waterhof kijk je over de daken in plaats
+van tegen een muur van huizen, en het aquaduct staat vrij tegen de lucht.
+
+### De trap: een cascade over een terras (`k: 'trap'`)
+
+`WATER.soort.trap`, `waterTrapTerras`, `waterTrapTeken`. Voor de Waterhof: water dat van een terras naar het terras
+eronder valt, achter Amir langs. `{k: 'trap', x, w, lang, achter}`: `x` de linkerrand van het terras waar het vanaf valt
+(het hoogste terras met zijn `l` binnen 60 px), `w` de breedte van de val, `lang` hoe ver de goot over het bovenvlak
+terugloopt (standaard 3 keer `w`), `achter` waar de goot op het bovenvlak ligt (0 de looplijn, 1 de verre rand). De val is
+het gordijn van de waterval, gespiegeld (de oude `val` valt van een rechterrand), en komt neer in water met `op` eronder
+(achteraan erin, met schuim) of anders achteraan op het terras eronder. Hij heeft geen kom van zichzelf en is niet om in te
+lopen: zet een poel met `op` onder de val en een aan het begin van de goot. Getekend in `waterTerrasTeken`, na de kommen en
+voor de brug. In Stad 17: de goot begint bij de bak van de leeuwenfontein bovenaan, een trap valt in het bekken op het middelste
+terras, en een trap in de vijver.
+
 De diepte telt mee in `waterDepthAt`, dus de spetters, het watergeluid, het wegzakken en de speer die in het water verloren
 gaat werken voor elke vorm zoals bij de oude poel.
 

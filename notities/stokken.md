@@ -471,6 +471,10 @@ het echte stokframe en dezelfde kleurberekening) en ze een naam gegeven (`VACHT.
 | Firedancer | ossenbloed | goud |
 | Moss Cleaver | olijf | as |
 | Show Stopper | bloedrood | zilver |
+| Cinder King | antraciet | vuurrood |
+
+Cinder King kwam er op 04-12-2026 bij (ontwerp D; heette eerst even Firemane, vandaar de id `firemane`);
+de maskers hangen niet van de outfit af, dus er hoefde niets opnieuw gebakken te worden.
 
 De namen in Title Case, zoals ze in het spel staan. Ice Warder is indigo, ook al lijkt dat op het kleed van de bandiet: de
 keuze van de opdrachtgever.
