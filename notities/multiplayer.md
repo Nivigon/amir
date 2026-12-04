@@ -1492,6 +1492,32 @@ hoe hij er staat; daarna komt Duka soms niet. Een nieuw level met winkels krijgt
 - **Waar hij staat**: in Clay City 4: The Narrow Lanes (1 van de 4 winkels van The Clay City) en in Ambush 4: Market at Dusk
   (1 van de 3 van The Smugglers' Cellar). Welke winkel hem krijgt is een keuze per level.
 
+## De dorpeling met de zak in The Raid (04-12-2026)
+
+`DRP`, `drp`, `drpStap`, `drpBesluit`, `drpVolgende`, `drpGevaar`, `drpDoe`, `drpVan`, `drpTeken`; levelveld `raidVolk: true`
+(The Raid en Test 105); frames in `karakters/dorpeling1/raid/` uit `tools/dorpeling_raid_knip.py`; test `tools/dorpeling_raid_test.js`.
+
+Op verzoek van Tom: zolang de poort heel is loopt er een dorpeling (de man met de jutezak, `karakters/dorpeling1/`) door het dorp.
+- **De clips.** Vier Grok-clips van Tom in `karakters/dorpeling1/raid/bron/` (Grok-ID in de naam): lopen met zak (99c6a9d0),
+  lopen zonder zak (eb877b02), de zak neerzetten (eab33b95) en de draai met zak (1fcad37f). Het knipscript keyt (key2 van Duka
+  plus een magentaverhouding tegen de paarse schaduwvlekjes van Grok), zet alles op een doek (283x382, grondlijn 370, voeten op
+  x 137, figuur 360 hoog) en haalt de dubbele beelden eruit: Grok levert de neerzet- en de draaiclip met elk beeld drie keer,
+  dus per beeld een eigen tijd (`DRP.sets[..].ms`). Oppakken is neerzetten achterstevoren, op gang komen en afremmen is `loopIn`
+  vooruit en achteruit. De zak op de grond is een los plaatje (`zak.png`), geknipt uit het laatste beeld van neerzetten.
+- **Wandelen.** De host (en solo) kiest uit een knikkerzak (regel 16): lopen binnen `DRP.pad`, staan, de zak neer, de verte in
+  kijken. Na het neerzetten loopt hij de andere kant op dan hij kijkt, zodat hij straks van de goede kant terugkomt
+  (`drpOpPlek`); komt hij van de verkeerde kant, dan loopt hij eerst langs de zak. Loopsnelheid 0,4 Amir/s, gemeten aan de
+  voeten in de clips, keer `nowScale`, zodat zijn voeten niet glijden.
+- **Kijkplekken.** Tom: niet naar een gebouw staan kijken. In het dorp zelf staat overal een hut, de put of het wapenrek achter
+  hem (nagekeken met schermafdrukken langs het hele dorp), dus de kijkplekken liggen na de tempel, tussen de baobab en het huis
+  van het dorpshoofd (`DRP.kijk`), waar alleen savanne achter hem ligt.
+- **Gevaar** (`drpGevaar`): een levende vijand op de wal (binnen de wal-plaat, hoger dan `DRP.wal` Amir) en hij loopt sneller
+  weg naar `DRP.veilig` (bij de baobab) en wacht; een vijand binnen de muur (links van de wal-plaat) of de poort kapot, en hij
+  loopt door tot `DRP.eind` en vervaagt. Is het weer rustig en staat de poort, dan komt hij terug. De vermomde Jasusi telt niet.
+  Een zak die op de grond lag blijft liggen tot hij hem ophaalt.
+- **Netwerk.** De host zendt bij elke nieuwe handeling `{t:'drp'}` (handeling, plek, doel, zak, stand) en elke 2 s zijn plek;
+  de gasten spelen het na (`drpVan`) en beslissen zelf niets.
+
 ## Kivuli bij de tempel van The Raid (02-12-2026)
 
 Gevraagd: op The Raid komt Kivuli niet meer in de winkel maar staat hij soms tijdens een ronde achter bij de tempel, met
