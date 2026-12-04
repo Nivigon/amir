@@ -270,6 +270,11 @@
     color:rgba(242,232,213,.45);background:transparent;border:1px solid rgba(231,173,82,.15);border-radius:6px}
   #btnDesigner:hover{color:var(--bone);border-color:var(--gold)}
   #start.rolscherm #btnDesigner{display:block}
+  /* linksonder in het hoofdmenu: een stap terug naar het rolscherm, zodat een ander met zijn naam kan beginnen (rolTerug) */
+  #btnRolTerug{display:none;position:absolute;left:14px;bottom:12px;z-index:3;padding:5px 11px!important;font-size:11px!important;
+    color:rgba(242,232,213,.45);background:transparent;border:1px solid rgba(231,173,82,.15);border-radius:6px}
+  #btnRolTerug:hover{color:var(--bone);border-color:var(--gold)}
+  #start.hoofdscherm #btnRolTerug{display:block}
   body:not(.designer) .alleenDesigner{display:none!important}
   /* notities van de designer (NOTE): het knopje rechtsboven, het vak en de teller in het hoofdmenu */
   #notknop{position:fixed;top:2px;right:2px;z-index:90;width:24px;height:19px;padding:0!important;min-width:0!important;font-size:12px!important;line-height:17px;
@@ -1724,6 +1729,7 @@
     </div>
     <div class="startart"></div>
     <button id="btnDesigner" type="button">Designer</button>
+    <button id="btnRolTerug" type="button" title="Back to the welcome screen: play as tester or designer">&#8592; Switch player</button>
     <div class="startpanel">
     <h1>Amir<br><small>King of Africa</small></h1>
 
@@ -75870,6 +75876,7 @@ function showMenu(which){
   // op een subscherm staat de titel compacter (zie #start.submenu)
   document.getElementById('start').classList.toggle('submenu', which !== 'menuMain' && which !== 'menuRol');
   document.getElementById('start').classList.toggle('rolscherm', which === 'menuRol');   // alleen hier de Designer-knop (TLOG)
+  document.getElementById('start').classList.toggle('hoofdscherm', which === 'menuMain'); // alleen hier de knop terug naar het rolscherm (rolTerug)
   if (which === 'menuMain'){ noteTelVraag(); mpTerugKnop(); }   // de teller van de open notities (NOTE), Rejoin Co-op (MP_TERUG)
   if (which === 'menuPvp') hsVooruit();   // de highscores alvast ophalen (HS)
 
@@ -76601,7 +76608,15 @@ async function tlogWwKlaar(){
 }
 document.getElementById('rolwwgo').onclick = tlogWwKlaar;
 rolWwEl.addEventListener('keydown', e => { if (e.key === 'Enter') tlogWwKlaar(); });
-document.getElementById('rolwissel').onclick = () => { tlogZet(TLOG.rolKey, null); pzOnst = false; pzOnstToon(); tlogWieToon(); rolEl.classList.remove('naam', 'ww'); showMenu('menuRol'); };
+// een stap terug naar het rolscherm (Settings, Switch, of linksonder in het hoofdmenu): de rol gaat eraf, zodat een ander
+// met zijn naam als tester kan beginnen, of de designer weer als tester speelt. Het naamvak staat al open.
+function rolTerug(){
+  tlogZet(TLOG.rolKey, null); pzOnst = false; pzOnstToon(); tlogWieToon();
+  rolEl.classList.remove('ww'); rolEl.classList.add('naam'); rolFoutEl.textContent = ''; rolNaamEl.value = '';
+  showMenu('menuRol'); rolNaamEl.focus();
+}
+document.getElementById('rolwissel').onclick = rolTerug;
+document.getElementById('btnRolTerug').onclick = rolTerug;
 tlogWieToon();
 if (!tlogRol() || (tlogRol() === 'tester' && !tlogLees(TLOG.naamKey))) showMenu('menuRol');
 tlogLeeg();                                        // wat er de vorige keer is blijven liggen
