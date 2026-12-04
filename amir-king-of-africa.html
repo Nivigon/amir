@@ -63302,19 +63302,31 @@ function jasToeslaan(C, D){
 // set. Vermomd (de groet, "Dates! Sweet dates!") met een rust ertussen voor alle spionnen samen, zodat drie wandelaars niet
 // door elkaar kletsen; de onthulling, de vloek, het verraad en de sterfregel gaan voor. De groeten, de lachen en de vloek
 // gaan uit een dubbele knikkerzak (regel 16)
-const JAS_STEM = { vol: 0.9, rust: 4, vloek: [2, 6] };   // rust: s tussen twee vermomde regels; vloek: zoveel van de zoveel aanvallen
+const JAS_STEM = { vol: 0.9, rust: 4, vloek: [2, 6],     // rust: s tussen twee vermomde regels; vloek: zoveel van de zoveel aanvallen
+  hoor: { vermomd: 4, ver: 8, vol: 2.5, min: 0.35 } };      // in Amir van de eigen Amir: vermomd praat hij alleen binnen vermomd, de rest
+                                                            // tot ver, vol tot vol en daarna zachter tot min; een dichte poort ertussen: niets
+// hoe hard de eigen Amir hem hoort (0 = niet): alleen in de buurt, en niet door de dichte poort van The Raid heen
+function jasHoor(s, goed){
+  const A = CHAR_H * nowScale(), px = playerX(), d = Math.abs(s.x - px) / A, H = JAS_STEM.hoor;
+  if (jasPoortTussen(s.x, px)) return 0;
+  if (d > (goed ? H.vermomd : H.ver)) return 0;
+  if (d <= H.vol) return 1;
+  return Math.max(H.min, 1 - (1 - H.min) * (d - H.vol) / (H.ver - H.vol));
+}
 const jasStemOud = new Map();
 let jasStemVrij = 0, jasZakken = {};
 function jasKnikker(naam, maak){
   if (!jasZakken[naam] || !jasZakken[naam].length){ const z = maak(); for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; } jasZakken[naam] = z; }
   return jasZakken[naam].pop();
 }
-function jasZeg(snd, goed){
+function jasZeg(snd, goed, s){
   if (!snd) return;
+  const hoor = s ? jasHoor(s, goed) : 1;
+  if (!(hoor > 0)) return;                           // te ver weg, of achter de dichte poort (JAS_STEM.hoor)
   const nu = performance.now() / 1000;
   if (goed && nu < jasStemVrij) return;              // vermomd praten wacht op de rust
   jasStemVrij = nu + JAS_STEM.rust;
-  banStemSpeel(snd, JAS_STEM.vol);
+  banStemSpeel(snd, JAS_STEM.vol * hoor);
 }
 function jasLachKijk(s){
   if (!jasStem) return;
@@ -63322,21 +63334,21 @@ function jasLachKijk(s){
   jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo });
   if (s.state === 'onthul' && s.frame >= JAS.lachFrame && !jasLachGehad.has(k)){   // de lach: de lange of de korte (een dubbele zak)
     jasLachGehad.add(k);
-    jasZeg(jasKnikker('lach', () => [0, 0, 1, 1]) ? jasStem.lachKort : jasLachSnd, false);
+    jasZeg(jasKnikker('lach', () => [0, 0, 1, 1]) ? jasStem.lachKort : jasLachSnd, false, s);
     return;
   }
   if (oud.state === undefined && s.state !== 'goed') return;   // net in beeld: nog geen wissel (vermomd telt het begin van het aanbieden wel)
-  if (s.state === 'dood' && oud.state !== 'dood'){ jasZeg(jasStem.sterf, false); return; }   // "Aagh... my dates..."
+  if (s.state === 'dood' && oud.state !== 'dood'){ jasZeg(jasStem.sterf, false, s); return; }   // "Aagh... my dates..."
   if (s.state === 'aanval' && oud.state !== 'aanval'){   // "Ya homar!" bij een deel van zijn aanvallen
     const [raak, van] = JAS_STEM.vloek;
-    if (jasKnikker('vloek', () => Array.from({ length: van }, (_, i) => i < raak))) jasZeg(jasStem.vloek, false);
+    if (jasKnikker('vloek', () => Array.from({ length: van }, (_, i) => i < raak))) jasZeg(jasStem.vloek, false, s);
     return;
   }
-  if (s.state === 'sabo' && s.saboK === 'wal' && oud.sabo !== 'wal'){ jasZeg(jasStem.verraad, false); return; }   // "Ze gate opens from inside!"
+  if (s.state === 'sabo' && s.saboK === 'wal' && oud.sabo !== 'wal'){ jasZeg(jasStem.verraad, false, s); return; }   // "Ze gate opens from inside!"
   if (s.state !== 'goed') return;
-  if (s.set === 'aanbied' && oud.set !== 'aanbied' && s.frame < 12){ jasZeg(jasStem.dadels, true); return; }   // "Dates! Sweet dates!" (aan het begin van het aanbieden)
+  if (s.set === 'aanbied' && oud.set !== 'aanbied' && s.frame < 12){ jasZeg(jasStem.dadels, true, s); return; }   // "Dates! Sweet dates!" (aan het begin van het aanbieden)
   if (s.set === 'groet' && s.frame >= 1 && oud.set === 'groet' && oud.frame === 0)   // een groet begint (niet de stilstand)
-    jasZeg(jasStem.groet[jasKnikker('groet', () => [0, 0, 1, 1, 2, 2])], true);
+    jasZeg(jasStem.groet[jasKnikker('groet', () => [0, 0, 1, 1, 2, 2])], true, s);
 }
 function updateZweepmannen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;

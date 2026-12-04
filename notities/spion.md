@@ -37,7 +37,10 @@ De stem (SPY DATES, ElevenLabs, de bestanden en teksten in `enemies/jasusi/LEESM
 effendi, een dubbele knikkerzak) als een groet begint, "Dates! Sweet dates!" bij het aanbieden, de lange of korte lach
 bij de onthulling (dubbele zak), "Ya homar!" bij 2 op 6 aanvallen, "Ze gate opens from inside!" als hij aan de poort
 begint, en "Aagh... my dates..." als hij sterft. Vermomd praten heeft een rust van 4 s voor alle spionnen samen
-(`JAS_STEM.rust`), de rest gaat voor.
+(`JAS_STEM.rust`), de rest gaat voor. Je hoort hem alleen in de buurt van je eigen Amir (`jasHoor`, `JAS_STEM.hoor`): vermomd
+binnen 4 Amir, de rest (lach, vloek, verraad, sterfregel) binnen 8 Amir, vol tot 2,5 en daarna zachter. Staat de dichte
+poort van The Raid ertussen, dan hoor je niets (`jasPoortTussen`). Vroeger speelde hij bij iedereen die hem binnen een scherm
+extra aan elke kant had, zodat je ze buiten de poort hoorde kletsen.
 
 Maten: de staande figuur is 352 px (`JAS.fig`) en wordt 1,12 Amir hoog getekend (iets kleiner dan de bandiet, 1,22),
 per set met het gemeten voetpunt (`ax`) en de grondlijn (`voet`) uit `jasusi.json`. Zijn eigen kleuren, geen kleurscript.
