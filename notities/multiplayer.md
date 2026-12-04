@@ -1182,7 +1182,9 @@ niet met `STOK_AAN` of in een level met `broekKeuze` of een eigen `skin`).
 - **De zonekaarten** komen uit `tools/mkuki_spel_zones.py`: precies zoals `tools/mkuki_spel_bak.py` het frame bakt (speer,
   maskers, vuist), maar met het lijf in de zonekleuren. Bak je de skin opnieuw (een export uit de Mkuki animeer tool),
   draai dan ook dit script. `--check` kijkt eerst na of de lijven nog kloppen met de frames in de repo.
-- **De zes outfits** (neutrale namen, zodat een naam niet stuurt): 1 Mkuki zelf; 2 donkerbruine broek, zand schort, wit
+- **De zes outfits** (eerst neutrale namen, Outfit 1 tot 6; sinds 04-12-2026 met een naam die de opdrachtgever koos:
+  1 Plainswalker, 2 Bone Tracker, 3 Red Herald, 4 Ember Chief, 5 Sun Seeker, 6 Crown Keeper. Het oude nummer staat als
+  `log` in `MK_OUTFIT.lijst` en gaat zo naar de tester-log (`tlogInfo`), zodat de analyse in de Sheet vergelijkbaar blijft): 1 Mkuki zelf; 2 donkerbruine broek, zand schort, wit
   boven; 3 creme broek, witte schort, rood boven; 4 zwarte broek, oker schort, donkerrood en goud; 5 witte broek, ivoren
   schort, goud; 6 bordeaux met goud. Elk een eigen broekkleur, zodat je elkaar uit elkaar houdt.
 - **De lobby.** `mpBroekLijst`: met de speer de outfits (`MP_OUTFIT`, bewaard in `amir.mpoutfit`, standaard mk1, mk3, mk4
@@ -1331,7 +1333,7 @@ Op verzoek van de opdrachtgever:
 
 Op verzoek: een speler met de stokken kiest in de lobby (Co-op met 2 of 3, Co-op solo en City Survival) niet meer uit de
 oude broekkleuren maar uit de zes outfits van de stoktribe, broek en leeuwenvacht samen (`VACHT.outfits`, zie "De outfits
-van de stoktribe" in `notities/stokken.md`): Homefinder, Ice Warder, Dawnbreaker, Firedancer, Moss Cleaver, Show Stopper.
+van de stoktribe" in `notities/stokken.md`): Homefinder, Ice Warder, Dawnbreaker, Firedancer, Moss Cleaver, Show Stopper, Cinder King.
 Met de speer blijven het de outfits van Mkuki.
 
 - **De lijst.** `MP_VACHT` (in plaats van `MP_BROEK_OUD`), bewaard in `amir.mpvacht`. `MP_BROEK` is `MP_VACHT` plus
