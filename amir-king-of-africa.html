@@ -43046,7 +43046,9 @@ const DUKA = {
   v: 0.5,                   // loopsnelheid, in Amir per s
   // gesnapt achter de toonbank (zie "het geheim"): de wereld bevriest, hij draait zich om, lacht breeduit, klapt een keer,
   // een magisch stofwolkje, en Amir valt aan de voorkant van de toonbank uit de lucht
-  regie: { weg: 0.3, val: 0.75, voor: 90 },   // weg: zo lang is Amir onzichtbaar na de klap; val: de hoogte (Amir) waaruit hij valt
+  // tempo: de hele regie (omkijken, omdraaien, lachen, klap) speelt zoveel keer sneller dan de clips, anders zat je ruim 13 s
+  // vast (Tom, 05-12-2026); bij 1,5 nog zo'n 8,8 s, en de lach (3,9 tot 4,3 s geluid) loopt nog net in de klap door
+  regie: { weg: 0.3, val: 0.75, voor: 90, tempo: 1.5 },   // weg: zo lang is Amir onzichtbaar na de klap; val: de hoogte (Amir) waaruit hij valt
   // zijn stem (ElevenLabs, stem "Duka", Hausa-accent): per moment een of meer versies, getrokken uit een knikkerzak.
   // lach: "HA! Behind MY countah?" bij het betrappen; groet: als je de winkel opent; dag: als je hem sluit; neurie: af en toe
   // in zijn rust; wie: na Kivuli ("Who was DAT? ... Friend? ... gold teeth", beide wolkjes in een); wat: na een koop bij Kivuli
@@ -43157,7 +43159,7 @@ function winkelManStap(dt, w){
   if (dukaRegie) return;                                // gesnapt: de regie speelt zijn animaties (dukaRegieStap)
   if (dukaKovuStap(dt, M)) return;                      // Duka en Kovu: de reeks speelt (zie "Duka en Kovu"); bij een gast trekt dk hem gelijk
   const o = winkelOpbouw(w);
-  M.t += dt;
+  M.t += dt * (M.fase === 'regie' ? DUKA.regie.tempo : 1);   // een gast ziet de regie van de host even snel
   dukaNeurieStap(M, w, dt);                             // ieder hoort zijn eigen neuriën, ook een Co-op gast
   if (dukaGast()){ dukaGastStap(M, o, dt); return; }   // Co-op: de host beslist wat Duka doet (zie "Duka over de lijn")
   // naar achteren: links van het doek, met zijn rug naar de winkel
@@ -43266,7 +43268,7 @@ function dukaLachStart(){
 function dukaRegieStap(rdt){
   const R = dukaRegie; if (!R) return;
   const M = winkelMan, D = DUKA.regie;
-  M.t += rdt;
+  M.t += rdt * D.tempo;
   if (R.stap === 'kijk' && dukaKlaar(M)){ R.stap = 'om'; M.anim = 'terug'; M.t = 0; }
   else if (R.stap === 'om' && dukaKlaar(M)) dukaLachStart();
   else if (R.stap === 'lach' && dukaKlaar(M)){ R.stap = 'klap'; M.anim = 'klap'; M.t = 0; }

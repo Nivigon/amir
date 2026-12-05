@@ -629,6 +629,7 @@ async function geheimProef(R){
         if (dukaRegie || klaar || performance.now() - t0 > 12000){ clearInterval(id); res({ gesnapt: !!dukaRegie, bijDoek: klaar, s: +((performance.now() - t0) / 1000).toFixed(2), nog: Math.round(world - dx), duka: winkelMan.anim + ' ' + dukaNr(winkelMan) }); }
       }, 20); }));
       await r.page.evaluate(() => { keys['ArrowDown'] = false; keys['ArrowLeft'] = false; });
+      if (uit.gesnapt){ const t1 = Date.now(); await tot(r.page, () => !dukaRegie, null, 20000); uit.vast = +((Date.now() - t1) / 1000).toFixed(1); uit.voorToonbank = await r.page.evaluate(() => { const b = binnenBij(world); return !!b && world > b.winkel.x; }); }
       console.log('  ' + r.wie + ': geland na ' + land.toFixed(2) + ' s, maat ' + JSON.stringify(maat) + ', daarna ' + JSON.stringify(uit));
       await r.page.evaluate(() => { winkelGeheim.achter = false; winkelGeheim.betrap = 0; winkelGeheim.sluip = 0; dukaRegie = null; const b = binnenBij(world) || binnenLijst()[0]; world = b.winkel.x + 300; });
       await wacht(1500);

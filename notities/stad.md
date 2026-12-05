@@ -867,7 +867,10 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   de drie `loop2in` en `loop2` met losse armen), staat in rust te tikken met zijn arm (`idle`, gespiegeld naar de klant)
   en doet af en toe iets (`DUKA.acties`, `actieKans`): gapen (twee versies, 16 fps, iets sneller dan de clip: Tom vond
   hem suf), een kalebas pakken en weer neerzetten, iets van het schap pakken (daarbij staat hij even met zijn rug naar
-  je toe, en dan kun je het ook proberen). Naar achteren: lopen, `draai` (om naar de muur), `rug` (krabt aan zijn
+  je toe, en dan kun je het ook proberen; maar het is een val: je landt al voorbij het vrije stuk en hij hoort je meteen,
+  en ook gebukt is het doek in die 3 s niet te halen. Zo gelaten op verzoek van Tom, 05-12-2026; nameten met
+  `node tools/mptest.js --geheim --schap --kaart ishmul`). Het betrappen (omkijken, omdraaien, lachen, klap) speelt op
+  `DUKA.regie.tempo` (1,5): je zit zo'n 9 s vast in plaats van 13. Naar achteren: lopen, `draai` (om naar de muur), `rug` (krabt aan zijn
   hoofd), `terug` (de draai achterstevoren). De clip met de klap klapte twee keer: de tweede klap is eruit geknipt.
   Geluid: zijn stem is de ElevenLabs-stem "Duka" (zwaar Hausa-accent, script in accentspelling). Per moment twee versies
   in `sounds/duka/`, getrokken uit een knikkerzak (`dukaGeluid`, `kivZak`): `lach1/2` ("HA! Behind MY countah?", bij het
