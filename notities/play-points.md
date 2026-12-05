@@ -26,7 +26,7 @@ Namen om op te grepen: `PP`, `pp`, `ppHeeft`, `ppVraag`, `ppKoop`, `ppWinVul`, `
 
 ## De huidtinten (`HUID`, 04-12-2026)
 
-In de Wardrobe onder Skin tone: Mkuki (de huid zoals hij is, gratis), Honey, Copper, Ebony en Albino (40 punten, `huid_<id>`). Een
+In de Wardrobe onder Skin tone: Mkuki (de huid zoals hij is, gratis), Ebony (40 punten, `huid_ebony`). Een
 tint gaat met elke outfit samen en geldt overal waar Amir de Mkuki-skin draagt, ook in single player (`huidEigen`,
 bewaard in `amir.mphuid`). De stokken (het oude tenue met de vacht) hebben nog geen huidzone en blijven zoals ze zijn.
 
@@ -43,10 +43,10 @@ bewaard in `amir.mphuid`). De stokken (het oude tenue met de vacht) hebben nog g
 - **Afstellen (designer)**: onder Skin tone staan voor de designer per tint vier kleurkiezers, van schaduw naar licht
   (`huidAfstelZet`). Amir in de lobby toont het meteen; het blijft op dat apparaat (`amir.huidAfstel`, `huidAfstelLaad`)
   tot het in de code staat. **Copy for the code** geeft de regels voor `HUID.tinten` (`huidAfstelTekst`), Reset zet een tint
-  terug op de code (`HUID_STANDAARD`). Een afgestelde tint krijgt een versie in zijn id (`mk1~honey.3`, `huidVernieuw`), zodat
+  terug op de code (`HUID_STANDAARD`). Een afgestelde tint krijgt een versie in zijn id (`mk1~ebony.3`, `huidVernieuw`), zodat
   geen lapje of memo de oude kleur nog toont. Testers zien alleen de tinten uit de code.
-- **De tinten**: Afrikaanse huid, warmbruin tot diep donker. Honey was te licht en is op 04-12-2026 donkerder gezet, Copper
-  iets mee.
+- **De tinten**: alleen Ebony, diep donker, als extra om te kopen. Honey, Copper en Albino zijn op verzoek weer
+  weggehaald (05-12-2026); een nieuwe tint is een regel in `HUID.tinten` en een prijs `huid_<id>` in `PP.prijs` en `PP_PRIJS`.
 
 Nog open: huidtinten voor de stokken (een huidzone in de maskers van `tools/vacht_bak.js`).
 
@@ -75,7 +75,7 @@ Wardrobe "No connection" en heeft iedereen alleen de basis.
 // ---- Play Points: punten voor testers en de Wardrobe (PP in het spel) ----
 const PP_TAB = 'Play Points';
 const PP_PRIJS = { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
-  huid_honey: 40, huid_copper: 40, huid_ebony: 40, huid_albino: 40 };
+  huid_ebony: 40 };
 const PP_NAAM_PRIJS = 1, PP_WELKOM = 20, PP_DAG = 5, PP_DAG_MAX = 60;
 const PP_WW = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';   // TLOG.ww in het spel
 const PP_KOP = ['naam', 'pin', 'punten', 'verdiend', 'uitgegeven', 'bezit', 'dag', 'vandaag', 'aangemaakt'];
