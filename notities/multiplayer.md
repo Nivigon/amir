@@ -823,7 +823,15 @@ buiten staat (`raidPoortDoel` in `mpcDoel`, het doel `'P'`: de AI denkt met de s
 er wel iemand buiten, dan gaat hij op die af. Maar alleen als hij er kan komen (`raidKanBij`, de toets van `banZelfdeHoogte`
 met `raidVloerBij` erbij): staat de speler buiten op een hoogte die hij niet haalt (het plateau van de spawnrots, een richel),
 dan wacht hij `RAID.poort.onbereik` (2) s onder hem (`o.raidOnb`) en gaat dan naar de poort; komt de speler weer op zijn
-niveau, dan gaat hij meteen weer op hem af. Zo is de rots geen plek waar je de ronde stillegt. Dieren slaan niet op de poort, en de chaser ook niet: die klimt over de wal
+niveau, dan gaat hij meteen weer op hem af. Zo is de rots geen plek waar je de ronde stillegt.
+Ook achter de muur leg je de ronde niet stil (op verzoek, 05-12-2026): staat het hele team binnen, dan heeft elke soort een
+taak bij de poort (`RAID_POORT_SOORTEN`). De kooiman sleept erheen (geen duel en geen zicht op weg naar de poort, en in The Raid
+komt hij ook van ver op je af) en slaat erop in het ritme van de anderen (`RAID.poort.bijKooi`). De kruisboogbandiet schiet erop:
+een bout van een schutter met de poort als doel die in het hout slaat kost een leven (`krbPijlUpdate`). Een hyena krabt eraan,
+een leven per `RAID.poort.perHyena` keer het ritme (`bijHyena`). Een slang of schorpioen aarzelt `RAID.poort.glip` s en glipt
+dan onder de planken door naar binnen (`raidGlipStap`, niet midden in een beet of uitval, `RAID_GLIP_RUST`); die doen de poort
+en de deur van het huis niets (`RAID_POORT_GLIP`) en zoeken de spelers op. Een klap van een dier of de kooiman in de update
+telt niet via `hurtPlayer` (`mpcWissel.dier`), alleen in `raidPoortStap`. De chaser slaat niet op de poort: die klimt over de wal
 naar je toe en springt binnen af (zie "de klimsprong" in `notities/bandiet.md`). Wie voor de poort staat slaat er een leven af,
 per mens een keer per `RAID.poort.per` s (wie voor de poort staat: binnen `bij` Amir, de zweepman binnen `bijZweep`, want hij slaat van verder) en de poort hooguit een keer per `RAID.poort.rust` s (`raidPoortStap`, bij de host
 in `mpcHostStap`): de slag van een bandiet raakt pas in het tekenblok tegen Amir, dus telt hier het staan voor de poort. Een

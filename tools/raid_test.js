@@ -133,6 +133,21 @@ const srv = http.createServer((q, r) => {
   const zhp = await p.evaluate(() => raidWal().hp);
   meld(zhp < 7, 'de zweepman slaat de poort (nog ' + zhp + ' van 7)');
   await p.evaluate(() => { zweepmannen.length = 0; raidPoortZet(RAID.poort.levens); });
+  // het team binnen met de poort dicht: elke soort heeft een taak bij de poort (RAID_POORT_SOORTEN), zodat de ronde niet stilligt.
+  // De kooiman, de schutter en de hyena halen er een leven af; een slang en een schorpioen glippen eronderdoor naar binnen
+  for (const [k, wil] of [['kooiman', 'slaat'], ['kruisboog', 'slaat'], ['hyena', 'slaat'], ['slang', 'binnen'], ['scorp', 'binnen']]){
+    await p.evaluate(([k, px]) => { for (const q of MPC_LIJSTEN) if (!q.los) mpcZet(q, []); raidPoortZet(RAID.poort.levens); world = px - 900; ph = 0; facing = 1;
+      const sp = { k, hard: false }, o = mpcMaak(sp, px + 500, -1, 0); mpcNaMaak(o, sp, null); window.__o = Array.isArray(o) ? o[0] : o; }, [k, wal.px]);
+    let uit = null;
+    for (let i = 0; i < 40 && !uit; i++){
+      await wacht(500);
+      uit = await p.evaluate(([wil, px]) => { world = px - 900; ph = 0;
+        return wil === 'slaat' ? (raidWal().hp < RAID.poort.levens ? 'nog ' + raidWal().hp : null) : (__o.x < px && mpcLeeft(__o) ? 'binnen op ' + Math.round(__o.x) : null); }, [wil, wal.px]);
+    }
+    const hp = await p.evaluate(() => raidWal().hp);
+    meld(!!uit && (wil === 'slaat' || hp === 7), 'het team binnen: de ' + k + (wil === 'slaat' ? ' doet de poort wat' : ' glipt onder de poort door en doet hem niets') + ' (' + (uit || 'niets') + ', poort ' + hp + ')');
+  }
+  await p.evaluate(() => { for (const q of MPC_LIJSTEN) if (!q.los) mpcZet(q, []); raidPoortZet(RAID.poort.levens); });
   // het beest uit een kooi: de ronde wacht tot hij buiten is en dood (mpcLevend telt de kooi die opengaat)
   const kooiOk = await p.evaluate(() => {
     const k = dkLijst.find(k => k.open === 'mpc' && DKOOI.beest.has(k.dier) && k.st && k.st.fase === 'dicht'); if (!k) return false;

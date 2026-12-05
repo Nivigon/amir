@@ -10884,7 +10884,7 @@ const RAID = {
   // wegvalt als er iemand in de gang staat (vaag, 0 tot 1; een vleugje voorkant blijft)
   // per: elke mens voor de poort slaat er hooguit een keer per per s een leven af, bij (Amir) hoe dicht hij erbij moet staan
   // onbereik: zoveel s staat een speler buiten de muur op een hoogte waar een mens niet bij kan voor die mens naar de poort gaat
-  poort: { levens: 7, rust: 0.8, per: 2.4, bij: 1.1, bijZweep: 1.9, vaag: 0.7, vaagV: 4, door: 2.5, onbereik: 2 },   // bijZweep: de zweepman slaat van verder (zijn houd-afstand), anders telde zijn klap nooit
+  poort: { levens: 7, rust: 0.8, per: 2.4, bij: 1.1, bijZweep: 1.9, bijKooi: 2.2, bijHyena: 1.8, perHyena: 3, glip: 0.8, vaag: 0.7, vaagV: 4, door: 2.5, onbereik: 2 },   // bijZweep: de zweepman slaat van verder (zijn houd-afstand), anders telde zijn klap nooit
   // de deur van het huis van het dorpshoofd: dezelfde rust en klap als de poort (RAID.poort), maar levens eigen levens
   // (vijf meer dan de poort, raidMax); valt hij, dan
   // komt na val s het eindscherm van Co-op (raidPoortRaak, mpcDodenStap)
@@ -11581,10 +11581,15 @@ function raidKooiLos(sp, x){
 }
 // Co-op, bij de host: slaat deze mens op de poort? Ja als de poort nog staat, hij buiten staat (op de grond) en er geen
 // levende speler buiten is: dan is de poort zijn doel ('P', mpcDoel). Staat er wel iemand buiten, dan gaat hij op die af
-const RAID_POORT_SOORTEN = new Set(['bandiet', 'chaser', 'schildman', 'zweepman', 'reinier']);
+// Staat het hele team binnen, dan gaan ook de kooiman, de kruisboogbandiet en de dieren naar de poort, anders lag de ronde
+// stil: de kooiman slaat erop, de schutter schiet erop (krbPijlUpdate), een hyena krabt eraan (trager, RAID.poort.perHyena)
+// en een slang of schorpioen glipt eronderdoor naar binnen (raidGlipStap); die doen de poort niets
+const RAID_POORT_SOORTEN = new Set(['bandiet', 'chaser', 'schildman', 'zweepman', 'reinier', 'kooiman', 'kruisboog', 'hyena', 'slang', 'scorp']);
+const RAID_POORT_GLIP = new Set(['slang', 'scorp']);
+const RAID_GLIP_RUST = new Set(['walk', 'wait', 'patrouille', 'rest', 'stance']);   // de standen waarin hij mag glippen
 function raidPoortDoel(o){
   if (!o || !RAID_POORT_SOORTEN.has(o.mpSoort)) return null;
-  const q = raidWal(); if (!q || !(q.hp > 0)) return raidDeurDoel(o);
+  const q = raidWal(); if (!q || !(q.hp > 0)) return RAID_POORT_GLIP.has(o.mpSoort) ? null : raidDeurDoel(o);   // een slang of schorpioen doet de deur niets: hij komt door de gang op je af
   const px = raidWx(q, RAID.stuk.wal, RAID.stuk.wal.poort.x, nowScale()), buiten = x => q.f ? x < px : x > px;
   if (!buiten(o.x) || (o.base || 0) > CHAR_H * 0.5) return null;
   if (o.mpSoort === 'chaser') return null;   // de chaser slaat niet op de poort: hij klimt over de wal naar je toe (BAN_OP) en springt binnen af (BAN_GJ)
@@ -11635,12 +11640,36 @@ function raidIemandHoog(){
 function raidPoortStap(){
   const q = raidDoelStuk(); if (!q) return;
   const px = raidPoortX(q), A = CHAR_H * nowScale(), nu = performance.now() / 1000;
-  for (const L of [bandieten, schildmannen, zweepmannen, reinieren]) for (const o of L){
-    const bij = (L === zweepmannen ? RAID.poort.bijZweep : RAID.poort.bij) * A;
+  const P = RAID.poort;
+  for (const L of [bandieten, schildmannen, zweepmannen, reinieren, kooimannen, hyenas]) for (const o of L){
+    const bij = (L === zweepmannen ? P.bijZweep : L === kooimannen ? P.bijKooi : L === hyenas ? P.bijHyena : P.bij) * A;
     if (o.mpDoel !== 'P' || !mpcLeeft(o) || Math.abs(o.x - px) > bij) continue;
     if (nu < (o.mpPoortT || 0)) continue;
-    if (o.mpPoortT == null){ o.mpPoortT = nu + RAID.poort.per * (0.4 + Math.random() * 0.4); continue; }   // de eerste klap na een korte aanloop
-    if (raidPoortRaak(false, q)) o.mpPoortT = nu + RAID.poort.per;
+    const per = P.per * (L === hyenas ? P.perHyena : 1);   // een hyena krabt: weinig schade, maar wel iets
+    if (o.mpPoortT == null){ o.mpPoortT = nu + per * (0.4 + Math.random() * 0.4); continue; }   // de eerste klap na een korte aanloop
+    if (raidPoortRaak(false, q)) o.mpPoortT = nu + per;
+  }
+  raidGlipStap(nu);
+}
+// een slang of schorpioen die bij de dichte poort komt aarzelt even (RAID.poort.glip s) en glipt dan onder de planken
+// door naar binnen (niet midden in een beet: die zet hem terug); binnen is de poort zijn doel niet meer en gaat hij op de spelers af
+function raidGlipStap(nu){
+  const B = raidPoortBlok(), q = raidWal(); if (!B || !q) return;
+  const buitenR = !q.f, sc = nowScale();             // buiten is rechts van de poort (of links, gespiegeld)
+  const rand = buitenR ? Math.max(B.l, B.r) : Math.min(B.l, B.r);
+  for (const L of [snakes, scorps]) for (const o of L){
+    if (o.mpDoel !== 'P' || !mpcLeeft(o) || !RAID_POORT_GLIP.has(o.mpSoort) || (o.base || 0) > CHAR_H * 0.5){ o.mpGlipT = null; continue; }
+    const d = buitenR ? o.x - rand : rand - o.x;
+    if (d > CHAR_H * sc * 1.4 || d < -Math.abs(B.r - B.l)){ o.mpGlipT = null; continue; }
+    if (o.mpGlipT == null){ o.mpGlipT = nu + RAID.poort.glip; continue; }
+    if (nu < o.mpGlipT || !RAID_GLIP_RUST.has(o.state)) continue;   // niet midden in een beet of uitval: die zet hem daarna terug op zijn beginplek
+    // ver genoeg naar binnen dat zijn lijf de planken niet meer raakt (anders staat hij vast tussen poort en gang)
+    const binnen = buitenR ? Math.min(B.l, B.r) - 140 * sc : Math.max(B.l, B.r) + 140 * sc;
+    puffWorld(o.x, 3);                                 // stof waar hij onder de planken kruipt
+    o.x = binnen; o.base = vloerBij(binnen, 0); o.mpGlipT = null; o.mpDoel = null;
+    if (o.home != null) o.home = binnen;                // de schorpioen patrouilleert voortaan binnen
+    if (o.pThuis != null) o.pThuis = binnen;
+    puffWorld(binnen, 3);                              // een wolkje stof waar hij onder de planken uitkomt
   }
 }
 // de stand van het doel (de poort, of als die kapot is de deur van het huis): net voor de planken, op de grond
@@ -57163,7 +57192,10 @@ function updateKooiman(s, dt, plats, cliff){
   // het duel: hij houdt afstand (scherm-relatief, zodat je hem ziet slepen), volgt alleen als je wegloopt,
   // laat je naderen, en slaat op een vaste cadans (de drumbeat). De slag zelf en het herstel lopen via de
   // gewone smash/recovery hierboven; dit stuurt alleen het standhouden, het volgen en de timing.
-  if (s.duel){
+  // Op weg naar de poort van The Raid (mpDoel 'P') geen duel en geen zicht: hij weet waar de poort is en sleept erheen
+  // In The Raid in Co-op komt hij ook van ver op je af (zoals de anderen), anders bleef hij buiten wachten als het team binnen stond
+  const naarPoort = s.mpDoel === 'P' || !!(s.mpSoort && level && level.raid && level.raid.length);
+  if (s.duel && !naarPoort){
     s.face = naarJe;
     // Amir zijn verplaatsing sinds vorig beeld: alleen als hij echt van de kooiman wegloopt sleept die
     // hem achterna. Los van de kooiman zijn eigen beweging, zodat het volgen niet hapert.
@@ -57225,7 +57257,7 @@ function updateKooiman(s, dt, plats, cliff){
   } else {
     kooiAnim(s, dt);
   }
-  if (dead || (zichtVoor(s) ? !kWaak : gap > KOOI_SEE)) return;   // te ver, niet gezien of je bent dood: hij sleept ter plekke (geen geluid, geen beweging)
+  if (dead || (!naarPoort && (zichtVoor(s) ? !kWaak : gap > KOOI_SEE))) return;   // te ver, niet gezien of je bent dood: hij sleept ter plekke (geen geluid, geen beweging)
   s.grrT -= dt;                                       // af en toe grommen tijdens het slepen (in beeld, ook geblokkeerd)
   if (s.grrT <= 0){ kooiGrom(s.x); s.grrT = kooiGromInterval(); }
   if (!mpRustAan(s) && kooiKanSlaan(s, gap, plats)){                   // point-blank meteen de snelle slag, verder de trage klap
@@ -57893,6 +57925,12 @@ function krbPijlUpdate(dt){
       if (b.vh < 0) b.h = Math.max(vloer - 6, b.h);
       b.st = 'vast'; b.t = 0; puffWorld(b.x, 3, 0, 0.5, vloer);
       krbKlank('inslag', b.x);
+      // The Raid, bij de host: een bout van een schutter met de poort (of de deur van het huis) als doel die daar in het hout
+      // slaat, kost hem een leven (raidPoortStap houdt het ritme niet bij: zijn herladen is het ritme)
+      if (b.van && b.van.mpDoel === 'P' && typeof mpCoopAan === 'function' && mpCoopAan() && pvp.host){
+        const q = raidDoelStuk();
+        if (q && Math.abs(b.x - raidPoortX(q)) < CHAR_H * nowScale() * 1.5) raidPoortRaak(false, q);
+      }
     } else if (b.t > 3 || Math.abs(b.x - world) > W * 2.5) krbPijlen.splice(i, 1);
   }
 }
@@ -89844,7 +89882,7 @@ function mpcUpdateGroepen(orig, k, self, a){
   for (const [p, rij] of groep){
     if (p === 0) continue;
     mpcZet(q, rij);
-    mpcWisselIn(p);
+    mpcWisselIn(p); mpcWissel.dier = k === 'snakes' || k === 'scorps' || k === 'hyenas' || k === 'fosforSlangen' || k === 'kooimannen';   // dier: geen klap op de poort via hurtPlayer (de kooiman telt in raidPoortStap, in het ritme van de anderen)
     try { islotMirOm(p, () => orig.apply(self, a), k); } finally { mpcWisselUit(); }
     samen = samen.concat(q.l());
   }
@@ -89882,7 +89920,7 @@ updateGoudapen = mpcUpdate(updateGoudapen, 'goudapen');
 // die gast het bericht en beslist zijn eigen hurtPlayer (de rol, het schild, onkwetsbaar)
 const mpcHurtOrig = hurtPlayer;
 hurtPlayer = function(fromLeft, schade){
-  if (mpcWissel && mpcWissel.p === 'P'){ raidPoortRaak(); return; }   // een klap op de poort van The Raid
+  if (mpcWissel && mpcWissel.p === 'P'){ if (!mpcWissel.dier) raidPoortRaak(); return; }   // een klap op de poort van The Raid (een dier doet hem niets: raidPoortStap)
   if (mpcWissel){ pvpZendAan(mpcWissel.p, { t: 'au2', l: fromLeft ? 1 : 0, s: schade == null ? 1 : schade, b: tlogOorzaak(), dz: mpcAu2Daz ? 1 : 0, wp: mpcAu2Wap ? 1 : undefined }); return; }   // b: wie het was (TLOG), de host weet het
   const r = mpcHurtOrig.apply(this, arguments);
   tlog.hint = null;                                  // een hint die niet gebruikt is (Amir was onkwetsbaar) geldt niet voor de volgende klap
