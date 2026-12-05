@@ -1370,6 +1370,11 @@ Met de speer blijven het de outfits van Mkuki.
     de rechthoek om die twee; `lijst.json` geeft per frame die rechthoek. Het script roept `broekMaskers` uit het spel zelf
     aan, met `skinZet(null)` (het opstartlevel heeft een skin, en dan ging `src` van een Amir-frame naar die skin).
     `tools/vacht_bak_pak.py` pakt ze daarna in met een palet (exact): 917 maskers, 1,2 MB.
+  - De stokskins (05-12-2026): ook `stokken_ardhi` en de vier Kovu-sets worden gebakken (2404 maskers, 2,4 MB). Het
+    vachtmasker van een skinframe komt van het gewone frame in `stokken/` (`basisVan`), en alleen waar de pixel in beide
+    frames gelijk is: de witte botstok van Lion Claw (en de botklauw van Ardhi) viel anders in het bereik van de vacht en
+    kleurde mee met de outfit, het duidelijkst bij Cinder King (`s: 2.3`, de stokken werden rood). De broek rekent het
+    skinframe zelf.
   - `broekLap` met een masker kleurt alleen nog die rechthoek (`broekKleur`, zonder losse arrays per pixel): 2 tot 5 ms.
     Zonder masker (een nieuw frame) rekent hij het zoals eerst (`broekMaskers`).
   - De lapjes van een outfit staan op de framenaam (`img._skinRel`), niet op het plaatje: het plaatje van een teamgenoot
