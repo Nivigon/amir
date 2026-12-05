@@ -82,6 +82,10 @@ Co-op: stof in de ogen met de speer, de grondklap met de stokken (5 s afkoeling,
 | Starting gold | 0 | 0 tot 200, per 10: ieder begint met zoveel in zijn beurs (`goud0`, in `mpCoopStart`); de designer als host tot 500 (`mpGoudMax`, de host knipt het af in `mpStart`) |
 | Start in the shop | uit | vinkje: voor ronde 1 eerst allemaal naar de winkel; de host zet `fase: 'naarWinkel'` (`winkelEerst`) |
 | Enemies | alles aan | per soort Off/On, of Off/Easy/Hard/Both |
+| Enemies on the map at once | 10 | 4 tot 20, blok Scaling (`tegelijk`): hooguit zoveel vijanden tegelijk op de map (was het vaste `MPC.tegelijk`) |
+| More on the map | None | None, of +1 per 4, 3, 2 of 1 rondes (`groei`, `mpcTegelijk`) |
+| Most on the map | 20 | 10 tot 30 (`plafond`, `MPC_SCHAAL.plafondMax`): verder groeit het niet; onder het startgetal telt het startgetal |
+| Faster spawns | None | None, 3, 6 of 10% per ronde sneller binnendruppelen (`tempo`, `mpcTussen`): `MPC.tussen` keer (1 - p) tot de macht ronde - 1, niet onder `MPC_SCHAAL.tussenMin` (0,35 s) |
 
 De soorten en hun twee versies (`MP_SOORTEN`):
 
@@ -339,7 +343,8 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   verbreekt `PVP.stilte` het potje. `tools/mptest.js` houdt bij de start de laatste gast kunstmatig aan het laden en kijkt
   dat de host wacht.
 - **De rondes** (`mpcHostStap`, alleen de host): dan `wacht` (de pauze, met "Round N in .. s") en `golf`: de rij uit
-  `mpcRonde` druppelt binnen, `MPC.tussen` seconden uit elkaar en hooguit `MPC.tegelijk` tegelijk. Op is de ronde als de rij
+  `mpcRonde` druppelt binnen, `mpcTussen(ronde)` seconden uit elkaar en hooguit `mpcTegelijk(ronde)` tegelijk (het blok Scaling in
+  de lobby, `MPC_SCHAAL`; standaard 1,5 s en 10, zoals het altijd was). De presets raken Scaling niet. Op is de ronde als de rij
   leeg is en er niemand met `mpSoort` meer leeft (`mpcLevend`, `mpcLeeft`).
 - **Waar ze vandaan komen** (`mpcSpawn`): dieren op de rand (rechts `cliffAt().wall - 220`, links `endWall() + 220`), mensen uit
   een deur van `MPC_DEUREN`. De deuren zijn het systeem van `STAD_DEUR`: `stadDeurenAlle` en `stadDeurenBoven` zijn omwikkeld
