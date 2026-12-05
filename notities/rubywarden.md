@@ -32,7 +32,7 @@ robijnen en het rode licht zijn het enige felle aan haar. Eigen stem; teksten in
 ### Hoe ze eruitziet
 
 Gekozen ontwerp (05-12-2026, aangepast door de opdrachtgever): een bokshouding, beige hoofddoek met vlechten, donkerblauw
-mouwloos bovenstuk met een hoge kraag, een leren riem schuin over de borst met de grote robijn in het midden, beige
+mouwloos bovenstuk met een hoge kraag, een leren riem schuin over de borst (zonder robijn, 05-12-2026), beige
 broek, omwikkelde laarzen. De twee schilden zijn in het ontwerp fel groen (los te keyen en te vervangen).
 
 ### Hoe ze vecht: een bokser met schilden
@@ -41,16 +41,17 @@ broek, omwikkelde laarzen. De twee schilden zijn in het ontwerp fel groen (los t
 - **Hoek**: brede zwaai met het achterste schild, slaat je opzij; bukken of rollen.
 - **Klap**: beide schilden tegen elkaar voor haar borst, een schokgolf over de grond; springen. Tell: armen wijd.
 - **Dekking**: van voren blokt ze alles. Wie te vaak in haar dekking slaat, wordt gevangen en weggeduwd (counter).
-- **De robijn op haar borst is de zwakke plek**: een treffer erop (alleen van voren, als haar dekking open is) telt
+- **De robijnen zitten in haar schilden**, een in elk; die gloeien, flitsen als tell en dragen de spreuk.
+- **Haar borst is de zwakke plek**: een treffer erop (alleen van voren, als haar dekking open is) telt
   dubbel. Je moet dus voor haar staan, waar ze het gevaarlijkst is.
 
 ### De brul
 
-- Tell: ze zet zich schrap, haalt diep adem, de robijn flitst. Dan moet je weg.
+- Tell: ze zet zich schrap, haalt diep adem, de robijnen in haar schilden flitsen. Dan moet je weg.
 - Raakt de brul je: je verliest even de controle en loopt van haar weg (bestuurd, zo'n 1,2 s, geen aanval). Ze maakt
   een korte dash en slaat je in je rug: je krijgt dus ook schade.
 - Twee manieren om hem te ontwijken: veilig buiten bereik lopen, of de gok, een perfect getimede rol door de brul heen
-  (je staat dan meteen voor haar). Na de brul staat ze even open, en raak je de robijn.
+  (je staat dan meteen voor haar). Na de brul staat ze even open, en raak je haar borst.
 - Co-op: de brul raakt wie voor haar staat; de dash gaat naar een van hen.
 
 ### Niet te voorspellen (knikkerzakken, regel 16, zoals bij de veteraan)
@@ -73,18 +74,18 @@ Bhubesi gaat de confrontatie aan, Mkuki speelt met afstand. Bhubesi is iets makk
 moeilijker met de grootste beloning.
 
 - **Bhubesi (stokken), in haar gezicht**: jab en hoek blokken met C, net op tijd de counter, en de stun zet haar dekking
-  open voor een reeks op de robijn. Over de klap springen en met een grondklap op haar landen. Door de brul rollen en
-  meteen een reeks op de robijn.
+  open voor een reeks op haar borst. Over de klap springen en met een grondklap op haar landen. Door de brul rollen en
+  meteen een reeks op haar borst.
 - **Mkuki (speer), op afstand**: zijn steek reikt verder dan haar jab, dus prikken op de rand van haar bereik en
-  terugstappen voor de hoek. Bij de brul weglopen, omdraaien en de speer op de robijn gooien terwijl ze open staat: een
-  worp op de robijn telt het zwaarst van alles. Daarna ligt zijn speer bij haar voeten (ophalen of verder met een
+  terugstappen voor de hoek. Bij de brul weglopen, omdraaien en de speer op haar borst gooien terwijl ze open staat: een
+  worp op haar borst telt het zwaarst van alles. Daarna ligt zijn speer bij haar voeten (ophalen of verder met een
   reserve van zijn rug). Stof in de ogen laat haar dekking zakken. De rol door de brul kan ook, maar zijn steek erna is
   trager dan een stokreeks.
 - **Co-op**: de stokspeler houdt haar dicht bezig en lokt de brul uit, de speerspeler gooit op het open moment.
 
 ### Vanaf 50%
 
-- Rode gloed, sterker en sneller; de robijn telt dan driedubbel.
+- Rode gloed, sterker en sneller; haar borst telt dan driedubbel.
 - Af en toe een korte spreuk: een gebaar naar een andere vijand in de buurt, en die krijgt een rood bonusleven (een
   rood vakje op zijn balk) en een kleine boost. Een tegelijk. Het gebaar is een tell: raak je haar erin, dan breekt het af.
 
@@ -92,12 +93,12 @@ moeilijker met de grootste beloning.
 
 - Ze zakt laag en schraapt een schild over de grond terwijl ze op Amir af glijdt. Hoe langer ze schraapt, hoe meer stof
   ze opwerpt (met een maximum), hetzelfde stof als dat van Amir (`STOF`).
-- In de stofwolk zie je haar slecht: alleen een vaag silhouet, en de robijn die rood door het stof heen gloeit. Dat is
+- In de stofwolk zie je haar slecht: alleen een vaag silhouet, en de twee robijnen in haar schilden die rood door het stof heen gloeien. Dat is
   haar zwakte: wie op het rode licht let, ziet waar ze is.
-- Vanuit het stof valt ze aan met een aanval uit haar zak; de robijn flitst net ervoor (de tell, het enige wat je ziet).
+- Vanuit het stof valt ze aan met een aanval uit haar zak; de robijn van het schild waarmee ze slaat flitst net ervoor (de tell, het enige wat je ziet: ook welke kant).
 - Hebberigheid kost: wie in de wolk blijft staan om haar te raken, krijgt het van alle kanten. Uit het stof rollen of
   springen is veilig.
-- Mkuki: van buiten de wolk de speer op het rode licht gooien. Bhubesi: in de wolk blokken op de flits van de robijn.
+- Mkuki: van buiten de wolk de speer op het rode licht gooien. Bhubesi: in de wolk blokken op de flits.
 - Co-op: de wolk hangt over een stuk van het veld, voor iedereen erin. De host beslist, de wolk gaat mee in de stand.
 - Afgevallen idee: een schild gooien als de schilden rood worden, en dan meteen een snelle charge. Kan later nog.
 
@@ -108,12 +109,12 @@ Eerst plantte ze robijnen in de grond. Dat valt weg; het bonusleven geeft ze nu 
 ### Open momenten (regel 19, ze beweegt altijd)
 
 - Na de hoek en de klap: armen wijd, schouders losschudden.
-- Na de brul: hijgend, de robijn dooft even.
+- Na de brul: hijgend, de robijnen doven even.
 - Na de spreuk: voorover, zwaar ademend.
 
 ### De drop
 
-De laatste en grootste robijn.
+Een robijn uit haar schild.
 
 ## Van de robijn naar Damu
 
