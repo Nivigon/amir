@@ -4325,6 +4325,23 @@ function laadMist(src){
 let laadWacht = false, laadT = 0, laadLeeg = 0, laadVan = 0;
 let laadJsonOpen = 0;                             // zoveel JSON-bestanden (bv. lagen.json van de schildbandiet) zijn nog onderweg: de poort wacht erop
 let warmRij = null, warmTotaal = 0;               // de wachtrij met bak-taken, of null: niets te warmen (zie warmBouw)
+// Wat achter het laadscherm te laat binnen was (de poort wachtte niet langer, LAAD.max) viel vroeger af en werd pas gebakken
+// als het in beeld kwam: in The Raid de val van Mkuki (NEER) in een outfit of huidtint, 46 frames van 4 tot 12 ms midden in
+// het spel, net als iemand neerging. Nu maakt het spel die taken af, hooguit `budget` ms per beeld, tot `max` s na de start.
+const NA_WARM = { budget: 2, max: 60, rij: [], t: 0 };
+function naWarmStap(dt){
+  const R = NA_WARM.rij;
+  if (!R.length) return;
+  NA_WARM.t += dt;
+  if (NA_WARM.t > NA_WARM.max){ R.length = 0; return; }
+  const grens = performance.now() + NA_WARM.budget;
+  let wacht = 0;
+  while (R.length && performance.now() < grens && wacht < R.length){
+    const taak = R.shift(); let r;
+    try { r = taak(); } catch (e) {}
+    if (r === false){ R.push(taak); wacht++; } else wacht = 0;
+  }
+}
 const WARM_BUDGET = 8;                            // hoogstens zoveel ms per beeld warmen, zodat het laadscherm leeft
 function laadPoort(){
   laadWacht = true; laadT = 0; laadLeeg = 0; laadVan = laadGedaan; warmRij = null; laadMisLaatst = '';
@@ -4375,7 +4392,7 @@ function laadStap(echt){
     // geeft (de voorgrond, het ravijngras, de fosforslang, de plafondband, de baviaan; zie warmBouw).
     // In stukjes achter het laadscherm, zodat het scherm blijft leven; pas verder als de rij leeg is.
     // In het menu warmen we niet (daar is geen level om voor te bakken).
-    if (inSpel && warmRij === null){ try { warmRij = warmBouw(); } catch (e) { warmRij = []; } warmTotaal = warmRij.length; }
+    if (inSpel && warmRij === null){ NA_WARM.rij = []; NA_WARM.t = 0; try { warmRij = warmBouw(); } catch (e) { warmRij = []; } warmTotaal = warmRij.length; }
     if (warmRij && warmRij.length){
       const grens = performance.now() + WARM_BUDGET;
       // Een taak die false teruggeeft is nog niet klaar (zijn plaatje is nog onderweg): die gaat achteraan
@@ -4389,7 +4406,8 @@ function laadStap(echt){
       while (warmRij.length && performance.now() < grens && wacht < warmRij.length){
         const taak = warmRij.shift(); let r;
         try { r = taak(); } catch (e) {}
-        if (r === false && bakWacht){ warmRij.push(taak); wacht++; } else wacht = 0;
+        if (r === false && bakWacht){ warmRij.push(taak); wacht++; }
+        else { if (r === false) NA_WARM.rij.push(taak); wacht = 0; }   // te laat: in het spel afmaken (NA_WARM)
       }
       if (laadT > LAAD.toon || laadMin){
         const af = Math.max(0, warmTotaal - warmRij.length), pct = Math.max(0, Math.min(100, af / Math.max(1, warmTotaal) * 100));
@@ -32363,7 +32381,9 @@ function broekKleurVan(id){
   if (typeof id === 'string' && id.indexOf('~') > 0){                               // met een huidtint (HUID)
     const i = id.indexOf('~'), b = id.slice(0, i);
     // Homefinder heeft zonder tint geen lapje (null); met een tint wel, voor alleen de huid (vachtKl: geen broek, geen vacht)
-    return huidKl(broekKleurVan(b) || (b === VACHT.outfits[0].id ? vachtKl(b) : null), id.slice(i + 1));
+    // zonder de versie (huidVernieuw): het id van een kleur na het afstellen is <outfit>~<tint>.<v>, en wie dat id terug
+    // vraagt (het vooraf kleuren, mkKleurOutfits) kreeg anders de outfit zonder tint, zodat er niets vooraf gekleurd werd
+    return huidKl(broekKleurVan(b) || (b === VACHT.outfits[0].id ? vachtKl(b) : null), id.slice(i + 1).replace(/\.\d+$/, ''));
   }
   if (VACHT.outfits.some(k => k.id === id)) return id === VACHT.outfits[0].id ? null : vachtKl(id);
   return BROEK.kleuren.find(k => k.id === id) || MK_OUTFIT.lijst.find(k => k.id === id) || null;
@@ -71285,6 +71305,7 @@ function loop(now){
   if (ctxDiepte === 0) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // de basisschaal elk beeld opnieuw, ook na een herstel van het tekenvlak
   persBakTeller = 0; zonEllipsZ = null;   // het bakbudget voor schaduwen en lichtranden begint elk beeld opnieuw (PERS_BAK)
   const wacht = laadStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // nog aan het laden: stilstaan
+  if (!wacht && running) naWarmStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // wat te laat was alsnog kleuren (NA_WARM)
   const realDt = Math.max(0, Math.min((now - last) / 1000, 0.1));   // echte verstreken tijd, ook tijdens een freeze
   let dt = (paused || won || wacht) ? 0 : Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
   dt *= gameTempo;                // het tempo uit de instellingen
@@ -89110,6 +89131,11 @@ function pvpRugTeken(g, sx, voet, scale){
 }
 function pvpBeeld(src){
   let im = pvp.beelden[src];
+  if (!im && neerIs(src)){                            // de val van de ander (NEER): hetzelfde plaatje als de eigen val, zodat
+    let vol = src; try { vol = new URL(src, document.baseURI).href; } catch (e){}   // wat vooraf gekleurd is (mkNeerTaak)
+    for (const set in neerBank) for (const b of neerBank[set] || []) if (b && b.src === vol){ im = b; break; }   // ook in het spel klopt
+    if (im) pvp.beelden[src] = im;
+  }
   if (!im){ im = new Image(); im.src = src; pvp.beelden[src] = im; }
   return im.complete && im.naturalWidth ? im : null;
 }

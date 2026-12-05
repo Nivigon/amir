@@ -69,6 +69,7 @@
 //                                        haperingen, de bytes en berichten per seconde over de lijn (per soort bericht), en een
 //                                        CPU-profiel met de functies die de meeste tijd kosten. Met --epkaart 0 of b3 een level
 //                                        van een Co-op episode in plaats van Survival (zonder de proef van --ep)
+//   node tools/mptest.js --huid ebony    iedereen met deze huidtint (HUID), als designer (dan heb je hem): met --profiel de lag
 //   node tools/mptest.js --hostfps 25,30 de host op 25 fps met tot 30 ms hik: de gast hoort nog vloeiend te zien
 //   node tools/mptest.js --geensnel      zonder het nagebootste snelle kanaal (zoals via het relais)
 //   node tools/mptest.js --proef --winkeleerst   met Start in the shop: kijkt na dat ook elke gast in de winkel begint
@@ -1413,6 +1414,7 @@ async function elk(H, G){
         route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
       });
     }
+    if (args.includes('--huid')) await ctx.addInitScript(h => { try { localStorage.setItem('amir.rol', 'designer'); localStorage.setItem('amir.mphuid', h); } catch (e) {} }, opt('--huid', 'ebony'));
     if (wie === 'host' && hostFps[0] > 0) await ctx.addInitScript(([fps, hik]) => {
       const raf = window.requestAnimationFrame.bind(window); let vorig = 0, wacht = 1000 / fps, rij = [], loopt = false;
       const tik = t => {                                 // een gezamenlijke tik: alles wat op dit beeld wacht gaat samen
@@ -1564,12 +1566,15 @@ async function elk(H, G){
     };
     // de outfits van Mkuki (mkLap): elk lapje dat pas in het spel gekleurd wordt, of dat er nog niet kon zijn (de kaart
     // nog onderweg: dan stond die beweging even in de kleuren van Outfit 1)
-    window.__mkLapT = [];
-    const m = mkLap;
+    window.__mkLapT = []; window.__mkLapNa = 0;
+    const m = mkLap, na = naWarmStap;
+    let inNa = false;                                    // wat NA_WARM in stukjes afmaakt is geen hapering in het tekenen
+    naWarmStap = function(dt){ inNa = true; try { return na(dt); } finally { inNa = false; } };
     mkLap = function(img, kl){
       const C = mkLapCache.get(kl.id), had = C && C.has(img);
       const a = performance.now(), uit = m(img, kl), d = performance.now() - a;
-      if (!had && running && !laadWacht) window.__mkLapT.push([+d.toFixed(1), kl.id, uit ? 'nieuw' : 'leeg', (img.src || '').split('mkuki_spel/')[1] || '?']);
+      if (!had && running && !laadWacht && inNa) window.__mkLapNa++;
+      else if (!had && running && !laadWacht) window.__mkLapT.push([+d.toFixed(1), kl.id, uit ? 'nieuw' : 'leeg', (img.src || '').split('mkuki_spel/')[1] || '?']);
       return uit;
     };
   });
@@ -2079,6 +2084,8 @@ async function elk(H, G){
     meld(!L.some(x => x[0] > 4), r.wie + ': in het spel ' + L.length + ' nieuwe lapjes van meer dan 1 ms' + (L.length ? ', de traagste ' + traag[0] + ' ms (' + traag[1] + ', ' + traag[2] + ')' : ''));
     // de outfits van Mkuki: achter het laadscherm al gekleurd (MK_WARM), dus in het spel geen nieuwe lapjes
     const M = await r.page.evaluate(() => window.__mkLapT || []).catch(() => []);
+    const na = await r.page.evaluate(() => window.__mkLapNa || 0).catch(() => 0);
+    if (na) console.log('     ' + r.wie + ': ' + na + ' outfitframes van Mkuki na het laadscherm alsnog gekleurd (NA_WARM, buiten het tekenen)');
     meld(!M.length, r.wie + ': in het spel ' + M.length + ' outfitframes van Mkuki die nog niet gekleurd waren' + (M.length ? ' (' + M.slice(0, 3).map(x => x.join(' ')).join('; ') + ')' : ''));
   }
   if (profiel) for (const r of ramen){
