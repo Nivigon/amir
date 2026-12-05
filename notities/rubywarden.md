@@ -49,9 +49,24 @@ broek, omwikkelde laarzen. De twee schilden zijn in het ontwerp fel groen (los t
 - Tell: ze zet zich schrap, haalt diep adem, de robijn flitst. Dan moet je weg.
 - Raakt de brul je: je verliest even de controle en loopt van haar weg (bestuurd, zo'n 1,2 s, geen aanval). Ze maakt
   een korte dash en slaat je in je rug: je krijgt dus ook schade.
-- Ontwijk je hem (buiten bereik, of open: een rol door de brul heen), dan staat ze na de brul even open, en raak je de
-  robijn.
+- Twee manieren om hem te ontwijken: veilig buiten bereik lopen, of de gok, een perfect getimede rol door de brul heen
+  (je staat dan meteen voor haar). Na de brul staat ze even open, en raak je de robijn.
 - Co-op: de brul raakt wie voor haar staat; de dash gaat naar een van hen.
+
+### Speer of stokken
+
+Bhubesi gaat de confrontatie aan, Mkuki speelt met afstand. Bhubesi is iets makkelijker (dichtbij is haar spel), Mkuki
+moeilijker met de grootste beloning.
+
+- **Bhubesi (stokken), in haar gezicht**: jab en hoek blokken met C, net op tijd de counter, en de stun zet haar dekking
+  open voor een reeks op de robijn. Over de klap springen en met een grondklap op haar landen. Door de brul rollen en
+  meteen een reeks op de robijn.
+- **Mkuki (speer), op afstand**: zijn steek reikt verder dan haar jab, dus prikken op de rand van haar bereik en
+  terugstappen voor de hoek. Bij de brul weglopen, omdraaien en de speer op de robijn gooien terwijl ze open staat: een
+  worp op de robijn telt het zwaarst van alles. Daarna ligt zijn speer bij haar voeten (ophalen of verder met een
+  reserve van zijn rug). Stof in de ogen laat haar dekking zakken. De rol door de brul kan ook, maar zijn steek erna is
+  trager dan een stokreeks.
+- **Co-op**: de stokspeler houdt haar dicht bezig en lokt de brul uit, de speerspeler gooit op het open moment.
 
 ### Vanaf 50%
 
