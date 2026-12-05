@@ -32348,16 +32348,22 @@ function broekOpruim(houd){ for (const id of [...broekLapCache.keys()]) if (!hou
 // een broekkleur (BROEK, Test 73), een outfit van Mkuki (MK_OUTFIT) of een outfit van de stoktribe (VACHT; Homefinder is het
 // tenue zoals het is, dus geen lapje)
 function broekKleurVan(id){
-  if (typeof id === 'string' && id.indexOf('~') > 0){ const i = id.indexOf('~'); return huidKl(broekKleurVan(id.slice(0, i)), id.slice(i + 1)); }   // met een huidtint (HUID)
+  if (typeof id === 'string' && id.indexOf('~') > 0){                               // met een huidtint (HUID)
+    const i = id.indexOf('~'), b = id.slice(0, i);
+    // Homefinder heeft zonder tint geen lapje (null); met een tint wel, voor alleen de huid (vachtKl: geen broek, geen vacht)
+    return huidKl(broekKleurVan(b) || (b === VACHT.outfits[0].id ? vachtKl(b) : null), id.slice(i + 1));
+  }
   if (VACHT.outfits.some(k => k.id === id)) return id === VACHT.outfits[0].id ? null : vachtKl(id);
   return BROEK.kleuren.find(k => k.id === id) || MK_OUTFIT.lijst.find(k => k.id === id) || null;
 }
-// ---- huidtinten van Mkuki (HUID): de huid in een andere tint, te koop in de Wardrobe (PP) ----
+// ---- huidtinten (HUID): de huid in een andere tint, te koop in de Wardrobe (PP), voor Mkuki en de stokken ----
 // De zonekaarten hebben de huid als zevende zone (magenta, tools/mkuki_huid_zone.py). Een tint is een kleurverloop over de
 // helderheid (luminantie) van de huid, van schaduw naar licht, zodat de tekening blijft; de kleding blijft van de outfit.
 // Een outfit met tint is een eigen "broekkleur" met id <outfit>~<tint> (huidKl), zodat de caches per combinatie werken.
-// Alleen de Mkuki-skin (de speer); de stokken (het oude tenue met de vacht) hebben nog geen huidzone.
+// Met de speer de Mkuki-skin; met de stokken (het oude tenue met de vacht) de huid uit het blauwe kanaal van de gebakken
+// maskers (VACHT_BAK, tools/vacht_bak.js), ingekleurd in broekKleur met dezelfde tabel (huidLut).
 const HUID = { lo: 14, hi: 108,                          // de luminantie van de huid in de frames: schaduw en licht
+  eiland: 0.03,                                          // de stokken: een los stukje huid kleiner dan dit deel van het grootste telt niet
   tinten: [
     { id: 'ebony',  naam: 'Ebony',  stops: [[0, '#0e0806'], [0.35, '#2a1a14'], [0.7, '#4a3026'], [1, '#7a5646']] } ],   // alleen Ebony, een extra om te kopen (05-12-2026)
   afstelKey: 'amir.huidAfstel' };
@@ -32377,6 +32383,7 @@ function huidVernieuw(t){
   t.lut = null; t.v = (t.v || 0) + 1;
   for (const k of [...huidKlCache.keys()]) if (k.indexOf('~' + t.id) > 0) huidKlCache.delete(k);
   for (const k of [...mkLapCache.keys()]) if (k.indexOf('~' + t.id) > 0) mkLapCache.delete(k);
+  for (const k of [...broekLapCache.keys()]) if (k.indexOf('~' + t.id) > 0) broekLapCache.delete(k);   // de stokken
 }
 function huidAfstelZet(id, j, kleur){
   const t = HUID.tinten.find(x => x.id === id);
@@ -32415,7 +32422,8 @@ function huidLut(t){
 const huidKlCache = new Map();
 function huidKl(kl, h){
   const t = HUID.tinten.find(x => x.id === h);
-  if (!kl || !t || kl.skin !== 'mkuki') return kl;
+  // de Mkuki-skin, of een outfit van de stoktribe (vachtKl, ook Homefinder: dan alleen de huid)
+  if (!kl || !t || !(kl.skin === 'mkuki' || (kl.basis && VACHT.outfits.some(o => o.id === kl.basis)))) return kl;
   const id = kl.id + '~' + h + (t.v > 1 ? '.' + t.v : '');   // de versie na het afstellen (huidVernieuw)
   let o = huidKlCache.get(id);
   if (!o){ o = Object.assign({}, kl, { id, huid: t }); huidKlCache.set(id, o); }
@@ -32426,12 +32434,13 @@ function mkKleurt(kl){ return !!(kl && (kl.zones || kl.huid)); }   // kleurt dez
 function huidEigen(){ let h = null; try { h = localStorage.getItem('amir.mphuid'); } catch (e){} return h && HUID.tinten.some(t => t.id === h) && ppHeeft('huid_' + h) ? h : null; }
 // de outfit van speler p met zijn tint, als id voor broekKleurVan
 function mpBroekId(p){ const b = pvp && pvp.broek ? pvp.broek[p] : null; const h = pvp && pvp.huid ? pvp.huid[p] : null; return b && h ? b + '~' + h : b; }
-// Amir met de speer is Mkuki, in Outfit 1 (MK_OUTFIT); met de stokken het oude tenue (geen lapje). In Multiplayer de keuze
+// Amir met de speer is Mkuki, in Outfit 1 (MK_OUTFIT); met de stokken het oude tenue (Homefinder, met je tint). In Multiplayer de keuze
 // uit de lobby, in een level met broekKeuze (Test 73) de broek uit dat scherm. Je huidtint (HUID) gaat overal mee.
 function broekNu(){
   if (pvp && pvp.broek && !sandbox) return broekKleurVan(mpBroekId(pvp.mij));   // Multiplayer: de kleur uit de lobby (mpBroek)
   if (level && level.broekKeuze && !sandbox) return broekKeuzeKl(duoKeuze.broek);
-  return STOK_AAN ? null : huidKl(MK_OUTFIT.lijst[0], huidEigen());
+  const h = huidEigen();
+  return STOK_AAN ? (h ? broekKleurVan(VACHT.outfits[0].id + '~' + h) : null) : huidKl(MK_OUTFIT.lijst[0], h);
 }
 
 // ---- de outfits van Mkuki: Amir met de speer in de Mkuki-skin, zes kleurstellingen (MK_OUTFIT) ----
@@ -32935,7 +32944,7 @@ function mkVoorWarm(){
 // precies deze functie aanroept), zodat het spel dit zware werk (tientallen ms per frame) niet meer zelf doet.
 function broekMaskers(p, w, h, kl){
   const [t0, t1] = BROEK.tint, n = w * h;
-  const vacht = kl.vacht ? vachtMasker(p, w, h) : null;   // de leeuwenvacht (VACHT), van het originele plaatje
+  const vacht = kl.vacht || kl.huid ? vachtMasker(p, w, h) : null;   // de leeuwenvacht (VACHT), van het originele plaatje; met een huidtint ook, om hem van de huid te scheiden
   const mk = new Float32Array(n), tv = new Float32Array(n);
   for (let j = 0, i = 0; j < n; j++, i += 4){
     if (!p[i + 3]) continue;
@@ -32982,11 +32991,45 @@ function broekMaskers(p, w, h, kl){
   const grootste = maten.length ? Math.max(...maten) : 0;
   const eiland = kl.vacht ? VACHT.eiland : BROEK.eiland;   // met de stokken: het achterbeen achter een stok is een los stuk, en geen vuist
   for (let j = 0; j < n; j++) if (mk[j] > 0 && maten[stukVan[j]] < grootste * eiland) mk[j] = 0;
-  return { mk, vm: vacht ? vacht.m : null };
+  return { mk, vm: vacht ? vacht.m : null, hm: kl.huid ? huidMasker(p, w, h, mk, vacht ? vacht.m : null) : null };
+}
+// de huid van het oude tenue (HUID met de stokken): warm, wat verzadigd, niet zwart, geen broek en geen vacht, en alleen het
+// grote stuk lijf (losse streepjes weg). De kleurregel is die van tools/mkuki_huid_zone.py. Het houten van een stok valt er ook
+// onder: daarom bakt tools/vacht_bak.js de huid vooraf, met de stoksets naast elkaar (waar ze gelijk zijn is het lijf). Dit is
+// de terugval voor een frame zonder gebakken masker. ref: een tweede frame met hetzelfde lijf (alleen het bakscript).
+function huidMasker(p, w, h, mk, vm, ref){
+  const n = w * h, m = new Uint8Array(n);
+  for (let j = 0, i = 0; j < n; j++, i += 4){
+    if (!p[i + 3] || mk[j] > 0 || (vm && vm[j])) continue;
+    const r = p[i], g = p[i + 1], b = p[i + 2];
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), s = mx > 0 ? (mx - mn) / mx : 0;
+    if (r >= g - 2 && g >= b - 6 && s > 0.12 && mx > 15 && (!ref || ref[j])) m[j] = 1;
+  }
+  const stukVan = new Int32Array(n).fill(-1), maten = [], stapel = [];
+  for (let j0 = 0; j0 < n; j0++){
+    if (!m[j0] || stukVan[j0] >= 0) continue;
+    const id = maten.length; let tal = 0;
+    stukVan[j0] = id; stapel.push(j0);
+    while (stapel.length){
+      const j = stapel.pop(); tal++;
+      const x = j % w, y = (j - x) / w;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+        const q = yy * w + xx;
+        if (m[q] && stukVan[q] < 0){ stukVan[q] = id; stapel.push(q); }
+      }
+    }
+    maten.push(tal);
+  }
+  const grootste = maten.length ? Math.max(...maten) : 0;
+  if (grootste < 40) return null;
+  for (let j = 0; j < n; j++) if (m[j] && maten[stukVan[j]] < grootste * HUID.eiland) m[j] = 0;
+  return m;
 }
 // de kleur op de maskers: de broek in de kleur van kl (eerst naar de idle getrokken), de vacht met de tint verschoven (de
 // donkere contour en de vlekjes blijven). Schrijft in p; geeft de rechthoek om wat er gekleurd is, of null.
-function broekKleur(p, w, h, kl, mk, vm){
+function broekKleur(p, w, h, kl, mk, vm, hm){
   // alles in de lus zelf, zonder losse arrays of hulpfuncties per pixel: dat kostte het meeste (een frame in een paar ms)
   const n = w * h;
   // de mediaan van de broek in deze frame (verzadiging en helderheid), om naar die van de idle te trekken (BROEK.ref)
@@ -33002,11 +33045,19 @@ function broekKleur(p, w, h, kl, mk, vm){
   const mediaan = hist => { let k = 0; for (let b = 0; b < 64; b++){ k += hist[b]; if (k * 2 >= tel) return (b + 0.5) / 64; } return 0.5; };
   const fs = tel > 50 ? BROEK.ref.s / mediaan(hs) : 1, fv = tel > 50 ? BROEK.ref.v / mediaan(hv) : 1;
   const Vk = kl.vacht, d0 = VACHT.donker[0], dd = VACHT.donker[1] - VACHT.donker[0];
+  const lut = kl.huid && hm ? huidLut(kl.huid) : null, geenBroek = !!kl.geenBroek;   // de huidtint (HUID); Homefinder: geen broek
   const bh = (kl.h || 0) / 60, bk = Math.floor(bh) % 6, bf = bh - Math.floor(bh);   // de broektint ligt vast
   let x0 = w, y0 = h, x1 = -1, y1 = -1;
   for (let j = 0, i = 0; j < n; j++, i += 4){
-    const a = p[i + 3], m = mk[j];
-    const vacht = a && m <= 0 && vm && vm[j];
+    const a = p[i + 3], m = geenBroek ? 0 : mk[j];
+    const vacht = Vk && a && m <= 0 && vm && vm[j];
+    if (lut && a && m <= 0 && !vacht && hm[j]){       // de huid: het kleurverloop van de tint over de luminantie
+      const v = Math.round(0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) * 3;
+      p[i] = lut[v]; p[i + 1] = lut[v + 1]; p[i + 2] = lut[v + 2];
+      const x = j % w, y = (j - x) / w;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      continue;
+    }
     if (!vacht && (!a || m <= 0)){ if (a) p[i + 3] = 0; continue; }
     const r = p[i] / 255, gr = p[i + 1] / 255, b = p[i + 2] / 255;
     const mx = r > gr ? (r > b ? r : b) : (gr > b ? gr : b), mn = r < gr ? (r < b ? r : b) : (gr < b ? gr : b), df = mx - mn;
@@ -33036,7 +33087,7 @@ function broekKleur(p, w, h, kl, mk, vm){
 }
 // ---- de gebakken maskers van de outfits van de stoktribe (VACHT_BAK) ----
 // Per frame van Amir een plaatje met dezelfde naam in karakters/amir_vacht/ (tools/vacht_bak.js): rood is de broek (0 tot
-// 255), groen de vacht; zwart en ondoorzichtig, zodat de kanalen exact blijven. Alleen de rechthoek om broek en vacht:
+// 255), groen de vacht, blauw de huid (HUID); zwart en ondoorzichtig, zodat de kanalen exact blijven. Alleen de rechthoek om broek en vacht:
 // lijst.json geeft per frame [x, y, breedte, hoogte, breedte van het hele frame], en alleen dat stuk wordt gekleurd.
 // Een frame met een masker kost in het spel alleen het kleuren (een paar ms), en warmBouw doet ook dat al achter het
 // laadscherm voor de outfits die meespelen (vachtWarmTaken). Een frame zonder masker rekent het zoals eerst.
@@ -33069,11 +33120,11 @@ function vachtBakBeeld(rel){
 // (gebukt en kruipend heeft de stokspeler eigen sets, stokken/bukken en stokken/sluipen: de speerloze van beweging/ niet)
 const VACHT_WARM_NIET = /speer|idle_sp|rol\/(met|worp|monnik)|sneakaanval|speerstrike|combo|stofsweep|beweging\/(sluipen|bukken)/;
 function vachtWarmTaken(rij){
-  const alle = outfitsNu(), kls = alle.filter(kl => kl.vacht);
+  const alle = outfitsNu(), kls = alle.filter(kl => kl.vacht || (kl.huid && !kl.skin));   // ook Homefinder met een huidtint
   // een broekkleur zonder vacht en zonder skin (BROEK.kleuren, Test 73): geen gebakken maskers, het lapje staat per plaatje
   // (broekLap rekent het zelf, tientallen ms per frame), dus elk plaatje van Amir dat er is een keer
   // Alleen buiten Multiplayer: daar draagt niemand zo'n broek (MP_OUTFIT, MP_VACHT).
-  const kale = pvp ? [] : alle.filter(kl => !kl.vacht && !kl.skin && kl.id);
+  const kale = pvp ? [] : alle.filter(kl => !kl.vacht && !kl.skin && !kl.huid && kl.id);
   const rest = [];
   for (const kl of kale) for (const im of [...SKIN.imgs]) rest.push(() => {
     if (!im.complete) return false;
@@ -33113,11 +33164,13 @@ function vachtLobbyStap(){
     const draag = (pvp.spelers || []).map(p => broekKleurVan(mpBroekId(p))).filter(kl => kl).map(kl => kl.id);
     for (const id of [...mkLapCache.keys()]) if (id.indexOf('~') > 0 && !draag.includes(id)) mkLapCache.delete(id);   // outfits met een tint (HUID)
     for (const o of VACHT.outfits) if (!draag.includes(o.id + '_vacht')) broekLapCache.delete(o.id + '_vacht');
+    for (const id of [...broekLapCache.keys()]) if (id.indexOf('~') > 0 && !draag.includes(id)) broekLapCache.delete(id);   // de stokken met een tint (HUID)
     for (const o of MK_OUTFIT.lijst) if (!draag.includes(o.id)) mkLapCache.delete(o.id);
     // het voorbeeld met de stokken (stokBank.staan[0], mpBroekStart) in alle outfits van de stoktribe
     const vb = [];
     const st = stokBank && stokBank.staan && stokBank.staan[0];
-    if (st) for (const o of VACHT.outfits){ const kl = broekKleurVan(o.id); if (kl && kl.vacht) vb.push(() => {
+    const hm = pvp.huid && pvp.huid[pvp.mij];         // met mijn huidtint (HUID), zoals het voorbeeld hem toont
+    if (st) for (const o of VACHT.outfits){ const kl = broekKleurVan(hm ? o.id + '~' + hm : o.id); if (kl && (kl.vacht || kl.huid)) vb.push(() => {
       if (!imgReady(st) || !VACHT_BAK.klaar) return false;
       if (VACHT_BAK.lijst.size && !VACHT_BAK.lijst.has(st._skinRel)) return;
       broekLap(st, kl); const C = broekLapCache.get(kl.id);
@@ -33137,7 +33190,7 @@ function broekLap(img, kl){
   let C = broekLapCache.get(kl.id);
   if (!C){ C = { w: new WeakMap(), n: new Map() }; broekLapCache.set(kl.id, C); }
   // een outfit: op de framenaam (VACHT_BAK), behalve als een skin dit frame vervangt (SKIN: dan is het plaatje een ander)
-  const rel = kl.vacht && img._skinRel && !skinPad(img._skinOrig, img._skinRel) ? img._skinRel : null;
+  const rel = (kl.vacht || kl.huid) && img._skinRel && !skinPad(img._skinOrig, img._skinRel) ? img._skinRel : null;
   let lap = rel ? C.n.get(rel) : C.w.get(img);
   if (lap !== undefined) return lap;
   let mi = null, vak = null;
@@ -33161,19 +33214,19 @@ function broekLap(img, kl){
     }
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d', { willReadFrequently: true });
-    let mk, vm;
-    if (mi){                                         // gebakken: de maskers lezen
+    let mk, vm, hm;
+    if (mi){                                         // gebakken: de maskers lezen (blauw: de huid, HUID)
       const k = W / vak[4];
       g.drawImage(mi, vak[0] * k - ox, vak[1] * k - oy, vak[2] * k, vak[3] * k);
       const z = g.getImageData(0, 0, w, h).data;
-      mk = new Float32Array(w * h); vm = new Uint8Array(w * h);
-      for (let j = 0, i = 0; j < w * h; j++, i += 4){ mk[j] = z[i] / 255; vm[j] = z[i + 1] > 127 ? 1 : 0; }
+      mk = new Float32Array(w * h); vm = new Uint8Array(w * h); hm = new Uint8Array(w * h);
+      for (let j = 0, i = 0; j < w * h; j++, i += 4){ mk[j] = z[i] / 255; vm[j] = z[i + 1] > 127 ? 1 : 0; hm[j] = z[i + 2] > 127 ? 1 : 0; }
       g.clearRect(0, 0, w, h);
     }
     g.drawImage(img, ox, oy, w, h, 0, 0, w, h);
     const d = g.getImageData(0, 0, w, h), p = d.data;
-    if (!mi) ({ mk, vm } = broekMaskers(p, w, h, kl));
-    const r = broekKleur(p, w, h, kl, mk, vm);
+    if (!mi) ({ mk, vm, hm } = broekMaskers(p, w, h, kl));
+    const r = broekKleur(p, w, h, kl, mk, vm, hm);
     if (r){
       g.putImageData(d, 0, 0);
       const cv = document.createElement('canvas'); cv.width = r.x1 - r.x0 + 1; cv.height = r.y1 - r.y0 + 1;
@@ -87828,11 +87881,11 @@ function ppWinVul(){
     h += '<div class="ppkaart' + (heeft ? '' : ' dicht') + '" data-kijk="' + b.id + '"><i style="background:' + ppKleur(b.id) + '"></i><span>' + esc(b.naam) + (heeft ? '' : ' 🔒') + '</span>' + knop + '</div>';
   }
   h += '</div><small class="pptekst">Switch weapon to see the ' + (stok ? 'spear' : 'sticks') + ' outfits.</small>';
-  // de huidtinten (HUID): alleen met de speer (Mkuki)
-  if (!stok){
+  // de huidtinten (HUID): met de speer (Mkuki) en met de stokken (Bhubesi)
+  {
     const mijn = pvp.huid[pvp.mij] || 'basis';
     h += '<p class="mpkop">Skin tone</p><div class="ppkaarten">';
-    for (const t of [{ id: 'basis', naam: 'Mkuki' }].concat(HUID.tinten)){
+    for (const t of [{ id: 'basis', naam: stok ? 'Bhubesi' : 'Mkuki' }].concat(HUID.tinten)){
       const item = 'huid_' + t.id, heeft = t.id === 'basis' || ppHeeft(item), prijs = PP.prijs[item];
       const kleur = t.stops ? huidVerloop(t) : '#5a3424';
       const knop = t.id === mijn ? '<em>Wearing</em>' : heeft ? '<button type="button" data-huid="' + t.id + '">Wear</button>'
@@ -87879,14 +87932,13 @@ function mpHuidZet(h){
   mpTeamToon(); mpHuidToon();
 }
 // de huidtint in de lobby zelf, onder de outfit: een rondje per tint, klik en Amir hiernaast draagt hem meteen.
-// Een tint die je nog niet hebt staat er met een slotje; klik opent de Wardrobe om hem te kopen (PP). Alleen met de speer.
+// Een tint die je nog niet hebt staat er met een slotje; klik opent de Wardrobe om hem te kopen (PP). Met de speer en de stokken.
 function mpHuidToon(){
   const el = pvpEl('mphuid');
   if (!el || !pvp || pvp.mij == null) return;
-  if (mpStokken()){ el.innerHTML = ''; return; }
   const mijn = pvp.huid[pvp.mij] || 'basis';
   let h = '<span>Skin</span>';
-  for (const t of [{ id: 'basis', naam: 'Mkuki' }].concat(HUID.tinten)){
+  for (const t of [{ id: 'basis', naam: mpStokken() ? 'Bhubesi' : 'Mkuki' }].concat(HUID.tinten)){
     const heeft = t.id === 'basis' || ppHeeft('huid_' + t.id);
     const kleur = t.stops ? huidVerloop(t) : 'linear-gradient(90deg,#2e1a10,#5a3424 50%,#8a5a3e)';
     h += '<button type="button" data-huid="' + t.id + '" class="' + (t.id === mijn ? 'on' : '') + (heeft ? '' : ' dicht')

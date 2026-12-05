@@ -33,10 +33,11 @@ Namen om op te grepen: `PP`, `pp`, `ppHeeft`, `ppVraag`, `ppKoop`, `ppWinVul`, `
 ## De huidtinten (`HUID`, 04-12-2026)
 
 In de lobby staat onder de outfit een rij rondjes, een per tint (**Skin**, `mpHuidToon`, 05-12-2026): klik en Amir ernaast
-draagt hem meteen; een tint die je nog niet hebt heeft een slotje en opent de Wardrobe. Alleen met de speer.
+draagt hem meteen; een tint die je nog niet hebt heeft een slotje en opent de Wardrobe. Met de speer en met de stokken
+(05-12-2026, op verzoek: in elke lobby, ook City Survival, met elk wapen).
 In de Wardrobe onder Skin tone: Mkuki (de huid zoals hij is, gratis), Ebony (40 punten, `huid_ebony`). Een
 tint gaat met elke outfit samen en geldt overal waar Amir de Mkuki-skin draagt, ook in single player (`huidEigen`,
-bewaard in `amir.mphuid`). De stokken (het oude tenue met de vacht) hebben nog geen huidzone en blijven zoals ze zijn.
+bewaard in `amir.mphuid`), en ook op het oude tenue van de stokken, bij elke outfit van de stoktribe (zie hieronder).
 
 - **De zone**: `tools/mkuki_huid_zone.py` zet de huid als zevende zone (magenta) in elke zonekaart van de Mkuki-skin, ook
   de val en de kleine set. Een vol frame neemt de huid over van zijn `_lijf.png` (zonder speer), zodat de houten speer niet
@@ -56,7 +57,15 @@ bewaard in `amir.mphuid`). De stokken (het oude tenue met de vacht) hebben nog g
 - **De tinten**: alleen Ebony, diep donker, als extra om te kopen. Honey, Copper en Albino zijn op verzoek weer
   weggehaald (05-12-2026); een nieuwe tint is een regel in `HUID.tinten` en een prijs `huid_<id>` in `PP.prijs` en `PP_PRIJS`.
 
-Nog open: huidtinten voor de stokken (een huidzone in de maskers van `tools/vacht_bak.js`).
+- **De stokken** (05-12-2026): de gebakken maskers van de stoktribe (`karakters/amir_vacht/`, `VACHT_BAK`) hebben de huid
+  in het blauwe kanaal, naast de broek (rood) en de vacht (groen). `tools/vacht_bak.js` vindt hem met `huidMasker` (de
+  kleurregel van `mkuki_huid_zone.py`, zonder broek en vacht, alleen het grote stuk lijf). Het hout van een stok heeft de
+  kleur van de huid, dus een frame uit een stokset ligt naast hetzelfde frame uit de vier gewone stoksets (`BASIS`): alleen
+  wat daar overal gelijk is, en in dit frame gelijk aan de gewone stokken, kan huid zijn. Zo blijft ook Kovu buiten de huid;
+  de ardhi- en kovu-sets zijn daarom nu ook gebakken. `broekKleur` legt de tabel (`huidLut`) op de huid. Homefinder heeft
+  zonder tint geen lapje; met een tint wel, voor alleen de huid (`broekKleurVan`, `vachtKl` met `geenBroek`). In single
+  player met de stokken draag je Homefinder met je tint (`broekNu`). Een frame zonder gebakken masker rekent de huid zelf
+  (`broekMaskers`), dan zonder de vergelijking, en kan een houten stok meekleuren.
 
 ## Het stuk Apps Script
 
