@@ -45429,7 +45429,7 @@ function kivTempelStart(kv){
     h: kivTempelBijPoort() ? terrainH(x) : Math.round(TEMPEL.plateau.stap * 4 * TEMPEL_KY()), dir: 1, rustT: 0, stilT: 0, syncT: 0 });
   kiv.gezegd.binnen = true;                            // geen "Duka's out" bij de tempel
   kivZet('kapStil'); kivKlokToon();
-  if (typeof pvpBanner === 'function') pvpBanner(KIV.tempel.melding, 3.5);   // ieder zelf (de gasten starten hem ook): het team hoort dat hij er is, niet waar
+  if (typeof pvpBanner === 'function') pvpBanner(KIV.tempel.melding, 3.5, true);   // ieder zelf (de gasten starten hem ook): het team hoort dat hij er is, niet waar
 }
 // staat er iemand bij hem (ik of een teamgenoot, levend, op zijn hoogte)? Dan blijft hij staan, zodat je hem kunt aanspreken
 function kivTempelIemandBij(){
@@ -64863,7 +64863,7 @@ const JAS_MELD = {
 function jasMeldIs(t){ return [JAS_MELD.begin, JAS_MELD.raak].some(o => Object.values(o).includes(t)); }
 function jasSaboMeld(t, dur){
   if (!t) return;
-  if (mpCoopAanJas()) mpcBanner(t, dur); else flashHint(t, dur * 1000);
+  if (mpCoopAanJas()) mpcBanner(t, dur, true); else flashHint(t, dur * 1000);
   jasAlarm();
 }
 function jasOntsnapt(s){
@@ -65048,7 +65048,7 @@ function jasToeslaan(C, D){
     if (kalebas && jasZakTrek(C, 'kalebas', () => [true, false, false])) s.doelK = 'kalebas';
     jasOnthul(s);
   }
-  mpcBanner(JAS_ALARM.tekst, JAS_ALARM.duur);   // pas als een spion actief wordt, niet bij de start
+  mpcBanner(JAS_ALARM.tekst, JAS_ALARM.duur, true);   // pas als een spion actief wordt, niet bij de start
   jasAlarm();                                    // hier bij de host; de gast hoort hem bij de melding ('cb')
 }
 // het alarm bij de melding dat de spionnen toeslaan: drie slagen op een lage trom (doem, doem-doem) en een korte, lage
@@ -88525,7 +88525,13 @@ function pvpZendAan(p, o){
   if (pvp.host) pvpStuur(pvp.peers[p], o);
   else pvpStuur(pvp.peers[0], p === 0 ? o : Object.assign(o, { naar: p }));
 }
-function pvpBanner(t, dur){ pvp.banner = t; pvp.bannerT = dur || 0; pvpHud(); }
+// een melding met voorrang (prio: Kivuli in het dorp, het alarm en de sabotage van de spionnen) blijft zijn tijd staan; een gewone
+// melding die dan komt ("Round 3 in 25 s", "Double Kill") wacht erachter en komt daarna (pvp.bannerNa). Leeg ('') wist alles
+// (Tom, 05-12-2026: de melding van Kivuli werd meteen overschreven door het aftellen van de pauze)
+function pvpBanner(t, dur, prio){
+  if (t && !prio && pvp.bannerPrio && pvp.bannerT > 0){ pvp.bannerNa = [t, dur || 0]; return; }
+  pvp.banner = t; pvp.bannerT = dur || 0; pvp.bannerPrio = !!(t && prio && dur); if (!t || prio) pvp.bannerNa = null; pvpHud();
+}
 // ---- multiplayer: samen beginnen ----
 // Een potje (Co-op, de Co-op episode, het Duel) begint pas als elke laptop geladen is: tot dan blijft bij iedereen
 // het laadscherm staan, met "Waiting for ..." (laadStap vraagt mpLaadVast). Een gast die klaar is stuurt 'geladen',
@@ -88886,7 +88892,7 @@ function pvpStap(rdt){
     if (pvp.host) pvpGastWeg(+k, 'Lost the connection to the other player.'); else pvpWeg('Lost the connection to the host.');
     if (!pvp) return;
   }
-  if (pvp.bannerT > 0){ pvp.bannerT -= rdt; if (pvp.bannerT <= 0){ pvp.banner = ''; pvpHud(); } }
+  if (pvp.bannerT > 0){ pvp.bannerT -= rdt; if (pvp.bannerT <= 0){ const na = pvp.bannerNa; pvp.bannerPrio = false; pvp.bannerNa = null; if (na) pvpBanner(na[0], na[1]); else { pvp.banner = ''; pvpHud(); } } }
   if (!pvp.coop) duelStap(rdt);                     // het Duel: de winkel na het laden, de blindheid en de golf van de grondklap
   if (atkFrame >= 0 && (pvp.laatsteAtk < 0 || atkFrame < pvp.laatsteAtk || atkStok !== pvp.laatsteStok)) pvp.sn++;
   pvp.laatsteStok = atkStok;
@@ -90440,7 +90446,7 @@ function mpcKillKijk(){
   }
   for (const o of C.gezien.keys()) if (!nu.has(o)) C.gezien.delete(o);
 }
-function mpcBanner(t, dur){ pvpBanner(t, dur); if (pvp.host) pvpZend({ t: 'cb', b: t, d: dur || 0 }); }
+function mpcBanner(t, dur, prio){ pvpBanner(t, dur, prio); if (pvp.host) pvpZend({ t: 'cb', b: t, d: dur || 0, pr: prio ? 1 : 0 }); }
 // elk beeld bij de host: de rondes, de tonnen, de revive en het einde
 function mpcHostStap(dt){
   const C = pvp.coop, R = pvp.regels.coop;
@@ -90895,7 +90901,7 @@ function mpCoopOntvang(m){
     if (m.voor === pvp.mij && dead) mpcOpstaan(m.x, m.h);
     return true;
   }
-  if (m.t === 'cb'){ pvpBanner(m.b, m.d); if (m.b === JAS_ALARM.tekst || jasMeldIs(m.b)) jasAlarm(); return true; }   // het alarm van de spionnen ook bij de gast, ook bij de sabotage
+  if (m.t === 'cb'){ pvpBanner(m.b, m.d, !!m.pr); if (m.b === JAS_ALARM.tekst || jasMeldIs(m.b)) jasAlarm(); return true; }   // het alarm van de spionnen ook bij de gast, ook bij de sabotage
   if (m.t === 'cs'){ if (!pvp.host){ C.ronde = m.r; C.score = m.s; C.kills = m.k; if (m.f !== 'uit') C.fase = m.f; if (m.ri) pvp.run = m.ri;
                                       if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); if (m.rd) raidNetIn(m.rd); } return true; }
   if (m.t === 'cv'){ if (!pvp.host) mpcVersieZet(m.v); return true; }
