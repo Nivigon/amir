@@ -32,6 +32,8 @@ Namen om op te grepen: `PP`, `pp`, `ppHeeft`, `ppVraag`, `ppKoop`, `ppWinVul`, `
 
 ## De huidtinten (`HUID`, 04-12-2026)
 
+In de lobby staat onder de outfit een rij rondjes, een per tint (**Skin**, `mpHuidToon`, 05-12-2026): klik en Amir ernaast
+draagt hem meteen; een tint die je nog niet hebt heeft een slotje en opent de Wardrobe. Alleen met de speer.
 In de Wardrobe onder Skin tone: Mkuki (de huid zoals hij is, gratis), Ebony (40 punten, `huid_ebony`). Een
 tint gaat met elke outfit samen en geldt overal waar Amir de Mkuki-skin draagt, ook in single player (`huidEigen`,
 bewaard in `amir.mphuid`). De stokken (het oude tenue met de vacht) hebben nog geen huidzone en blijven zoals ze zijn.
