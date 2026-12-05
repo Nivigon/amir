@@ -6,11 +6,13 @@ zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op
 
 - **Basis**: Mkuki Outfit 1 en Homefinder (`PP.basis`). De andere outfits kosten punten (`PP.prijs`, dezelfde tabel als
   `PP_PRIJS` in het script: Outfit 2 en 3, Ice Warder, Moss Cleaver 50; Outfit 4, Firedancer 75; Outfit 5 en 6, Dawnbreaker,
-  Show Stopper 100). Iets zonder prijs is van iedereen. De pijltjes in de lobby slaan wat je niet hebt over (`mpBroekVrij`),
+  Show Stopper 100); de huidtinten 40). Iets zonder prijs is van iedereen. De pijltjes in de lobby slaan wat je niet hebt over (`mpBroekVrij`),
   en wie alleen de basis heeft mag dezelfde outfit dragen als een teamgenoot (de naambordjes houden ze uit elkaar).
-- **Verdienen** (alleen het script rekent, `ppVerdien`, een keer per regel op `rid`): een level uitgespeeld (`uit`) +3, een
-  potje Co-op (`eind`) +2 en +1 per ronde tot 10, feedback +2, hooguit 60 per dag, en de eerste regel van de dag +5. Een
-  nieuwe naam begint met 20 (`PP_WELKOM`), ook de testers die er al waren. De designer verdient niets en bezit alles.
+- **Verdienen** (alleen het script rekent, `ppVerdien`, een keer per regel op `rid`): alleen nog met spelen van Co-op, op
+  verzoek van de opdrachtgever (05-12-2026). Een potje Survival (`eind` zonder episode) geeft 1 per gehaalde ronde
+  (`ronde - 1`: wie in ronde 1 sterft krijgt niets), een uitgespeelde episode of campaign (`eind` met `epAlles`, ook The Clay
+  City solo) geeft `PP_EPISODE` (10). Een gewoon level, feedback en de eerste regel van de dag geven niets meer, en er is
+  geen daglimiet. Een nieuwe naam begint met 20 (`PP_WELKOM`), ook de testers die er al waren. De designer verdient niets en bezit alles.
 - **Grappige namen**: in de Wardrobe voor 1 punt een willekeurige naam uit `PP.namen` als naambordje (`ppNaamRol`); een
   gekochte naam blijft in je bezit (`naam:<naam>`) en zet je met een klik weer op. De dobbelsteen naast het naamveld blijft gratis.
 - **Pincode**: de eerste keer dat het spel voor een naam het saldo vraagt (`?actie=pp`), maakt het script een pin van vier
@@ -24,8 +26,31 @@ Het wachtwoord van de designer gaat als hash mee (`TLOG.ww`); dat is een lichte 
 
 Namen om op te grepen: `PP`, `pp`, `ppHeeft`, `ppVraag`, `ppKoop`, `ppWinVul`, `ppTesters`.
 
-Nog open: de huidtinten van Amir (een eigen huidzone in de zonekaarten, `tools/mkuki_spel_zones.py` en de maskers van de
-stokken) en daarna als items in de Wardrobe.
+## De huidtinten (`HUID`, 04-12-2026)
+
+In de Wardrobe onder Skin tone: Mkuki (de huid zoals hij is, gratis), Ebony (40 punten, `huid_ebony`). Een
+tint gaat met elke outfit samen en geldt overal waar Amir de Mkuki-skin draagt, ook in single player (`huidEigen`,
+bewaard in `amir.mphuid`). De stokken (het oude tenue met de vacht) hebben nog geen huidzone en blijven zoals ze zijn.
+
+- **De zone**: `tools/mkuki_huid_zone.py` zet de huid als zevende zone (magenta) in elke zonekaart van de Mkuki-skin, ook
+  de val en de kleine set. Een vol frame neemt de huid over van zijn `_lijf.png` (zonder speer), zodat de houten speer niet
+  meekleurt. Draai het opnieuw na `tools/mkuki_spel_zones.py` of `tools/neer_zones.py`.
+- **Het inkleuren**: per tint een kleurverloop in vier stappen over de luminantie van de huid (`HUID.lo` tot `HUID.hi`,
+  een tabel per tint, `huidLut`), zodat de tekening blijft. In `mkZonen` krijgt de huid de luminantie in plaats van de
+  helderste kleur, in `mkLap` de kleur uit de tabel. Zonder tint blijft de huid zoals hij is.
+- **Als outfit**: een outfit met tint heet `<outfit>~<tint>` (`huidKl`, via `broekKleurVan`), zodat elke combinatie zijn
+  eigen lapjes heeft. In Multiplayer staat de tint per speler in `pvp.huid` en gaat hij als `{t: 'huid', id}` naar de
+  anderen (in `MP_DOOR`, bij een nieuwe gast en bij terugkomen); tekenen gaat met `mpBroekId(p)`.
+- **Passen**: hover in de Wardrobe over een tint of outfit en de Amir in de lobby draagt de combinatie (`ppKijkId`).
+- **Afstellen (designer)**: onder Skin tone staan voor de designer per tint vier kleurkiezers, van schaduw naar licht
+  (`huidAfstelZet`). Amir in de lobby toont het meteen; het blijft op dat apparaat (`amir.huidAfstel`, `huidAfstelLaad`)
+  tot het in de code staat. **Copy for the code** geeft de regels voor `HUID.tinten` (`huidAfstelTekst`), Reset zet een tint
+  terug op de code (`HUID_STANDAARD`). Een afgestelde tint krijgt een versie in zijn id (`mk1~ebony.3`, `huidVernieuw`), zodat
+  geen lapje of memo de oude kleur nog toont. Testers zien alleen de tinten uit de code.
+- **De tinten**: alleen Ebony, diep donker, als extra om te kopen. Honey, Copper en Albino zijn op verzoek weer
+  weggehaald (05-12-2026); een nieuwe tint is een regel in `HUID.tinten` en een prijs `huid_<id>` in `PP.prijs` en `PP_PRIJS`.
+
+Nog open: huidtinten voor de stokken (een huidzone in de maskers van `tools/vacht_bak.js`).
 
 ## Het stuk Apps Script
 
@@ -51,8 +76,9 @@ Wardrobe "No connection" en heeft iedereen alleen de basis.
 ```js
 // ---- Play Points: punten voor testers en de Wardrobe (PP in het spel) ----
 const PP_TAB = 'Play Points';
-const PP_PRIJS = { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100 };
-const PP_NAAM_PRIJS = 1, PP_WELKOM = 20, PP_DAG = 5, PP_DAG_MAX = 60;
+const PP_PRIJS = { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
+  huid_ebony: 40 };
+const PP_NAAM_PRIJS = 1, PP_WELKOM = 20, PP_EPISODE = 10;
 const PP_WW = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';   // TLOG.ww in het spel
 const PP_KOP = ['naam', 'pin', 'punten', 'verdiend', 'uitgegeven', 'bezit', 'dag', 'vandaag', 'aangemaakt'];
 function ppTab(){
@@ -97,16 +123,13 @@ function ppVerdien(h){
   const naam = ppNorm(h.tester);
   if (!naam || naam === 'designer') return;
   if (h.rid){ const c = CacheService.getScriptCache(); if (c.get('pp' + h.rid)) return; c.put('pp' + h.rid, '1', 21600); }
-  let erbij = 0;
-  if (h.soort === 'uit') erbij = 3;                                        // een level uitgespeeld
-  if (h.soort === 'eind') erbij = 2 + Math.min(10, Number(h.ronde) || 0);  // een potje Co-op, plus een per ronde
-  if (h.soort === 'feedback') erbij = 2;
+  if (h.soort !== 'eind') return;                                          // alleen het eind van een potje Co-op telt
+  const ep = h.epAlles === true || h.epAlles === 'true';
+  if (h.epLevel && !ep) return;                                            // game over in een episode: niets
+  const erbij = ep ? PP_EPISODE : Math.max(0, (Number(h.ronde) || 0) - 1); // episode uit, of een per gehaalde ronde Survival
+  if (!erbij) return;
   ppMetLock(() => {
-    const sh = ppTab(), r = ppHaal(sh, naam), o = ppLees(sh, r), dag = ppDag();
-    let bonus = 0;
-    if (o.dag !== dag){ o.dag = dag; o.vandaag = 0; bonus = PP_DAG; }      // de eerste regel van de dag
-    erbij = Math.max(0, Math.min(erbij, PP_DAG_MAX - o.vandaag));
-    o.vandaag += erbij; erbij += bonus;
+    const sh = ppTab(), r = ppHaal(sh, naam), o = ppLees(sh, r);
     o.punten += erbij; o.verdiend += erbij;
     ppSchrijf(sh, r, o);
   });
