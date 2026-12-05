@@ -110,6 +110,15 @@ De opdrachtgever had na het aanzetten nog lag met Kovu. Gevonden en aangepast:
   (`GLL.uploadMax`, `GLL.houdingNieuw` lager zetten, of de houdingen uit een pool halen in plaats van per stuk een texture
   en framebuffer aanmaken).
 
+### Flikkeren bij een framewissel (05-12-2026)
+
+De opdrachtgever zag de gloed op vijanden onder Kovu soms glitchen. Oorzaak: bij een nieuw animatieframe (nog geen stuk)
+zou de vijand een beeld zijn vorige stuk houden, maar `glKovuTeken` vergeleek `glStukken.get(vorig.k) === vorig`, en elke
+beurt maakt een nieuw vraag-object: die vergelijking faalde altijd, dus viel de aura en de rand bij elke framewissel weg,
+en zolang het budget (`GLL.houdingNieuw`) het nieuwe frame liet wachten nog langer. Gemeten met acht gloeiende bandieten
+(WebGL gedwongen): 708 van de 872 plaatjes zonder gloed. Nu zoekt hij op de sleutel en vraagt hij de oude sleutel opnieuw
+aan tot het nieuwe stuk klaar is: 0 van de 808.
+
 ### De kovu-meting in de tester-logging (KLOG, 04-12-2026)
 
 Op verzoek zonder F9: heeft de speler Kovu in de hand, dan meet het spel per poging vanzelf mee en stuurt het als veld
