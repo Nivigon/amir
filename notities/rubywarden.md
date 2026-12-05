@@ -29,30 +29,45 @@ Een algemeen type, zoals de bijlveteraan (Reinier), geen personage. Een vrouw ui
 worstelaar, niet gespierd en niet dik. Bandietpalet (hoofddoek of tulband, leer, lappen stof in de clankleuren); de
 robijnen en het rode licht zijn het enige felle aan haar. Eigen stem; teksten in het spel zeggen "she".
 
-### Haar wapen: twee kleine schilden
+### Hoe ze eruitziet
 
-- Een aan elke onderarm, in een eigen mooie vorm (geen kopie van iets bestaands), gedeukt brons of zwart ijzer met
-  leren riemen en rode ingelegde lijnen. Los te animeren.
-- Ze blokt ermee, slaat ermee en kan er een gooien.
-- Genoeg treffers en een schild barst. Ze herstelt het met rood licht uit een robijn, maar die robijn dooft dan: haar
-  schild terug of haar robijn houden.
-- Zonder schilden is ze open (regel 19: ze kijkt naar haar lege onderarm en ademt zwaar).
+Gekozen ontwerp (05-12-2026, aangepast door de opdrachtgever): een bokshouding, beige hoofddoek met vlechten, donkerblauw
+mouwloos bovenstuk met een hoge kraag, een leren riem schuin over de borst met de grote robijn in het midden, beige
+broek, omwikkelde laarzen. De twee schilden zijn in het ontwerp fel groen (los te keyen en te vervangen).
 
-### De robijnen
+### Hoe ze vecht: een bokser met schilden
 
-- Ze drukt robijnen in de grond, verspreid over het veld (een tell met haar vuist omhoog).
-- Een brandende robijn kapot: een flink stuk van haar leven eraf. Een gedoofde (na een poosje): maar een beetje.
-- Hoe lager haar leven, hoe feller ze gloeien en hoe krachtiger zij wordt: kapot slaan levert meer op, maar ze
-  verdedigt ze woester (high risk, high reward, het gevoel van Damu).
-- Een robijn die lang genoeg ongestoord brandt, geeft haar leven terug, met een grens per gevecht.
+- **Jab**: snelle korte stoot met het voorste schild, 1 leven, kleinste tell (schouder iets op).
+- **Hoek**: brede zwaai met het achterste schild, slaat je opzij; bukken of rollen.
+- **Klap**: beide schilden tegen elkaar voor haar borst, een schokgolf over de grond; springen. Tell: armen wijd.
+- **Dekking**: van voren blokt ze alles. Wie te vaak in haar dekking slaat, wordt gevangen en weggeduwd (counter).
+- **De robijn op haar borst is de zwakke plek**: een treffer erop (alleen van voren, als haar dekking open is) telt
+  dubbel. Je moet dus voor haar staan, waar ze het gevaarlijkst is.
 
-### Co-op en Survival
+### De brul
 
-- Aggro zoals de veteraan (`REI.aggro`).
-- Een speler houdt haar bezig, de ander gaat naar de robijnen; ze gooit een schild naar wie bij een robijn staat.
-- Survival: een elite per keer, nooit samen met de veteraan; welke elite uit een knikkerzak; vanaf dezelfde ronde,
-  in de lobby apart aan of uit.
-- Netwerk volgens de afspraak van Co-op: de host beslist, de stand (robijnen, schilden, gloed) gaat naar iedereen.
+- Tell: ze zet zich schrap, haalt diep adem, de robijn flitst. Dan moet je weg.
+- Raakt de brul je: je verliest even de controle en loopt van haar weg (bestuurd, zo'n 1,2 s, geen aanval). Ze maakt
+  een korte dash en slaat je in je rug: je krijgt dus ook schade.
+- Ontwijk je hem (buiten bereik, of open: een rol door de brul heen), dan staat ze na de brul even open, en raak je de
+  robijn.
+- Co-op: de brul raakt wie voor haar staat; de dash gaat naar een van hen.
+
+### Vanaf 50%
+
+- Rode gloed, sterker en sneller; de robijn telt dan driedubbel.
+- Af en toe een korte spreuk: een gebaar naar een andere vijand in de buurt, en die krijgt een rood bonusleven (een
+  rood vakje op zijn balk) en een kleine boost. Een tegelijk. Het gebaar is een tell: raak je haar erin, dan breekt het af.
+
+### De robijnen in de grond (geschrapt)
+
+Eerst plantte ze robijnen in de grond. Dat valt weg; het bonusleven geeft ze nu met de spreuk.
+
+### Open momenten (regel 19, ze beweegt altijd)
+
+- Na de hoek en de klap: armen wijd, schouders losschudden.
+- Na de brul: hijgend, de robijn dooft even.
+- Na de spreuk: voorover, zwaar ademend.
 
 ### De drop
 
