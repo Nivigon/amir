@@ -11589,9 +11589,14 @@ const RAID_POORT_GLIP = new Set(['slang', 'scorp']);
 const RAID_GLIP_RUST = new Set(['walk', 'wait', 'patrouille', 'rest', 'stance']);   // de standen waarin hij mag glippen
 function raidPoortDoel(o){
   if (!o || !RAID_POORT_SOORTEN.has(o.mpSoort)) return null;
-  const q = raidWal(); if (!q || !(q.hp > 0)) return RAID_POORT_GLIP.has(o.mpSoort) ? null : raidDeurDoel(o);   // een slang of schorpioen doet de deur niets: hij komt door de gang op je af
+  const q = raidWal(); if (!q) return null;
+  // een slang of schorpioen doet de deur niets: is de poort kapot, dan gaat hij naar de gang ('G', alleen het doel, geen
+  // klap) en zoekt vandaar de spelers op; zo blijft hij niet ver buiten rondkruipen terwijl het team binnen staat
+  const glip = RAID_POORT_GLIP.has(o.mpSoort), kapot = !(q.hp > 0);
+  if (kapot && !glip) return raidDeurDoel(o);
   const px = raidWx(q, RAID.stuk.wal, RAID.stuk.wal.poort.x, nowScale()), buiten = x => q.f ? x < px : x > px;
   if (!buiten(o.x) || (o.base || 0) > CHAR_H * 0.5) return null;
+  if (kapot && Math.abs(o.x - px) < CHAR_H * nowScale() * 1.2) return null;   // bij de gang: vanaf hier de spelers
   if (o.mpSoort === 'chaser') return null;   // de chaser slaat niet op de poort: hij klimt over de wal naar je toe (BAN_OP) en springt binnen af (BAN_GJ)
   // wie buiten staat houdt hem van de poort, maar alleen als hij er kan komen: een speler buiten op een hoogte die hij
   // niet haalt (het plateau van de spawnrots, een richel) telt na RAID.poort.onbereik s niet meer mee, dan gaat hij
@@ -11600,10 +11605,11 @@ function raidPoortDoel(o){
   const kijk = (x, h) => { if (!buiten(x)) return; if (raidKanBij(o, x, h)) bij = true; else weg = true; };
   if (!dead) kijk(world, ph);
   for (const p of pvp.spelers) if (p !== 0 && mpcGastDoel(p)){ const g = pvpAnderNu(p); kijk(g.x, g.h || 0); }
-  if (!weg || bij){ o.raidOnb = null; if (bij) return null; return 'P'; }
+  const doel = kapot ? 'G' : 'P';
+  if (!weg || bij){ o.raidOnb = null; if (bij) return null; return doel; }
   const nu = performance.now() / 1000;
   if (o.raidOnb == null) o.raidOnb = nu;
-  return nu - o.raidOnb < RAID.poort.onbereik ? null : 'P';
+  return nu - o.raidOnb < RAID.poort.onbereik ? null : doel;
 }
 // kan deze mens bij een speler op x, h? Zijn vloer en die onder de speler schelen niet meer dan BAN_HOOGTE (de toets van
 // banZelfdeHoogte), met de platen van The Raid erbij (raidVloerBij)
@@ -11673,8 +11679,8 @@ function raidGlipStap(nu){
   }
 }
 // de stand van het doel (de poort, of als die kapot is de deur van het huis): net voor de planken, op de grond
-function raidPoortStandIn(){
-  const q = raidDoelStuk(), px = q ? raidPoortX(q) : world;
+function raidPoortStandIn(q){
+  q = q || raidDoelStuk(); const px = q ? raidPoortX(q) : world;
   return [px + (q && q.f ? -1 : 1) * 20, 0, false, 0, 3, q && q.f ? 1 : -1, 0, 1, null, 0];
 }
 // ---- rotsen met richels: een kopje, een tafelrots of een gespleten rots met richels erop (level.kopjes, KOPJE) ----
@@ -89787,12 +89793,13 @@ function mpcLees(){ return [world, ph, dead, invuln, lives, facing, duckT, duckS
 function mpcSchrijf(v){ [world, ph, dead, invuln, lives, facing, duckT, duckShare, camSwap, knock] = v; }
 function mpcGastStand(p){
   if (p === 'P') return raidPoortStandIn();          // de poort van The Raid als doel
+  if (p === 'G') return raidPoortStandIn(raidWal());  // de gang van de kapotte poort (een slang of schorpioen, raidPoortDoel)
   const g = pvpAnderNu(p);
   return [g.x, g.h, !!g.d, g.iv || 0, g.l || 0, g.f || -1, g.du || 0, g.ds || 1, null, 0];
 }
 function mpcWisselIn(p){ mpcWissel = { p, oud: mpcLees() }; mpcSchrijf(mpcGastStand(p)); }
 function mpcWisselUit(){
-  if (mpcWissel.p === 'P'){ mpcSchrijf(mpcWissel.oud); mpcWissel = null; return; }   // de poort: niets te melden
+  if (mpcWissel.p === 'P' || mpcWissel.p === 'G'){ mpcSchrijf(mpcWissel.oud); mpcWissel = null; return; }   // de poort: niets te melden
   const p = mpcWissel.p, voor = pvpAnderNu(p).l || 0, na = lives;   // de fosfor schrijft levens rechtstreeks: dat verschil gaat naar die gast
   const duw = knock;                                                 // een terugstoot voor de gast: die gaat naar hem, niet naar de host
   mpcSchrijf(mpcWissel.oud); mpcWissel = null;
@@ -89920,7 +89927,7 @@ updateGoudapen = mpcUpdate(updateGoudapen, 'goudapen');
 // die gast het bericht en beslist zijn eigen hurtPlayer (de rol, het schild, onkwetsbaar)
 const mpcHurtOrig = hurtPlayer;
 hurtPlayer = function(fromLeft, schade){
-  if (mpcWissel && mpcWissel.p === 'P'){ if (!mpcWissel.dier) raidPoortRaak(); return; }   // een klap op de poort van The Raid (een dier doet hem niets: raidPoortStap)
+  if (mpcWissel && (mpcWissel.p === 'P' || mpcWissel.p === 'G')){ if (mpcWissel.p === 'P' && !mpcWissel.dier) raidPoortRaak(); return; }   // een klap op de poort van The Raid (een dier doet hem niets: raidPoortStap)
   if (mpcWissel){ pvpZendAan(mpcWissel.p, { t: 'au2', l: fromLeft ? 1 : 0, s: schade == null ? 1 : schade, b: tlogOorzaak(), dz: mpcAu2Daz ? 1 : 0, wp: mpcAu2Wap ? 1 : undefined }); return; }   // b: wie het was (TLOG), de host weet het
   const r = mpcHurtOrig.apply(this, arguments);
   tlog.hint = null;                                  // een hint die niet gebruikt is (Amir was onkwetsbaar) geldt niet voor de volgende klap
