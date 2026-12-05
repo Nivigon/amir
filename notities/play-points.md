@@ -8,9 +8,11 @@ zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op
   `PP_PRIJS` in het script: Outfit 2 en 3, Ice Warder, Moss Cleaver 50; Outfit 4, Firedancer 75; Outfit 5 en 6, Dawnbreaker,
   Show Stopper 100); de huidtinten 40). Iets zonder prijs is van iedereen. De pijltjes in de lobby slaan wat je niet hebt over (`mpBroekVrij`),
   en wie alleen de basis heeft mag dezelfde outfit dragen als een teamgenoot (de naambordjes houden ze uit elkaar).
-- **Verdienen** (alleen het script rekent, `ppVerdien`, een keer per regel op `rid`): een level uitgespeeld (`uit`) +3, een
-  potje Co-op (`eind`) +2 en +1 per ronde tot 10, feedback +2, hooguit 60 per dag, en de eerste regel van de dag +5. Een
-  nieuwe naam begint met 20 (`PP_WELKOM`), ook de testers die er al waren. De designer verdient niets en bezit alles.
+- **Verdienen** (alleen het script rekent, `ppVerdien`, een keer per regel op `rid`): alleen nog met spelen van Co-op, op
+  verzoek van de opdrachtgever (05-12-2026). Een potje Survival (`eind` zonder episode) geeft 1 per gehaalde ronde
+  (`ronde - 1`: wie in ronde 1 sterft krijgt niets), een uitgespeelde episode of campaign (`eind` met `epAlles`, ook The Clay
+  City solo) geeft `PP_EPISODE` (10). Een gewoon level, feedback en de eerste regel van de dag geven niets meer, en er is
+  geen daglimiet. Een nieuwe naam begint met 20 (`PP_WELKOM`), ook de testers die er al waren. De designer verdient niets en bezit alles.
 - **Grappige namen**: in de Wardrobe voor 1 punt een willekeurige naam uit `PP.namen` als naambordje (`ppNaamRol`); een
   gekochte naam blijft in je bezit (`naam:<naam>`) en zet je met een klik weer op. De dobbelsteen naast het naamveld blijft gratis.
 - **Pincode**: de eerste keer dat het spel voor een naam het saldo vraagt (`?actie=pp`), maakt het script een pin van vier
@@ -76,7 +78,7 @@ Wardrobe "No connection" en heeft iedereen alleen de basis.
 const PP_TAB = 'Play Points';
 const PP_PRIJS = { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
   huid_ebony: 40 };
-const PP_NAAM_PRIJS = 1, PP_WELKOM = 20, PP_DAG = 5, PP_DAG_MAX = 60;
+const PP_NAAM_PRIJS = 1, PP_WELKOM = 20, PP_EPISODE = 10;
 const PP_WW = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';   // TLOG.ww in het spel
 const PP_KOP = ['naam', 'pin', 'punten', 'verdiend', 'uitgegeven', 'bezit', 'dag', 'vandaag', 'aangemaakt'];
 function ppTab(){
@@ -121,16 +123,13 @@ function ppVerdien(h){
   const naam = ppNorm(h.tester);
   if (!naam || naam === 'designer') return;
   if (h.rid){ const c = CacheService.getScriptCache(); if (c.get('pp' + h.rid)) return; c.put('pp' + h.rid, '1', 21600); }
-  let erbij = 0;
-  if (h.soort === 'uit') erbij = 3;                                        // een level uitgespeeld
-  if (h.soort === 'eind') erbij = 2 + Math.min(10, Number(h.ronde) || 0);  // een potje Co-op, plus een per ronde
-  if (h.soort === 'feedback') erbij = 2;
+  if (h.soort !== 'eind') return;                                          // alleen het eind van een potje Co-op telt
+  const ep = h.epAlles === true || h.epAlles === 'true';
+  if (h.epLevel && !ep) return;                                            // game over in een episode: niets
+  const erbij = ep ? PP_EPISODE : Math.max(0, (Number(h.ronde) || 0) - 1); // episode uit, of een per gehaalde ronde Survival
+  if (!erbij) return;
   ppMetLock(() => {
-    const sh = ppTab(), r = ppHaal(sh, naam), o = ppLees(sh, r), dag = ppDag();
-    let bonus = 0;
-    if (o.dag !== dag){ o.dag = dag; o.vandaag = 0; bonus = PP_DAG; }      // de eerste regel van de dag
-    erbij = Math.max(0, Math.min(erbij, PP_DAG_MAX - o.vandaag));
-    o.vandaag += erbij; erbij += bonus;
+    const sh = ppTab(), r = ppHaal(sh, naam), o = ppLees(sh, r);
     o.punten += erbij; o.verdiend += erbij;
     ppSchrijf(sh, r, o);
   });
