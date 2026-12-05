@@ -31091,7 +31091,14 @@ function glKovuTeken(s, img, sx, sy, sw, sh, dx, dy, dw, dh, a0, op, puls){
     if (s.glF !== glBeeldN){ s.glF = glBeeldN; s.glI = 0; if (!s.glVorig) s.glVorig = []; }   // een vijand tekent soms meer plaatjes per beeld
     const i = s.glI++, vorig = s.glVorig[i];
     if (st) s.glVorig[i] = st;                       // het stuk van dit plaatje
-    else if (vorig && glStukken.get(vorig.k) === vorig) st = vorig;   // nieuw plaatje (animatieframe): een beeld het vorige stuk
+    else if (vorig){
+      // nieuw plaatje (animatieframe) zonder stuk: het vorige plaatje houden tot het nieuwe klaar is. Elke beurt maakt een nieuw
+      // vraag-object, dus op de sleutel zoeken (een vergelijking met vorig zelf faalde altijd: de gloed viel weg bij elke
+      // framewissel, de flikkering), en de oude sleutel opnieuw aanvragen, zodat hij er ook de beurt erna nog is als het
+      // budget van nieuwe houdingen (GLL.houdingNieuw) het nieuwe plaatje laat wachten
+      const nu = glStukken.get(vorig.k);
+      if (nu){ st = nu; s.glVorig[i] = nu; glVraag('kovu', nu.hk, { hk: nu.hk, img: nu.img, sx: nu.sx, sy: nu.sy, sw: nu.sw, sh: nu.sh, aw: nu.aw, ah: nu.ah, A: nu.A }); }
+    }
     if (!st) return true;                            // nog niets: dit beeld zonder gloed (de gloed komt toch op, KOVU.op)
     const [vv, rv] = st.vak, M = st.H.M, fx = Math.abs(dw), fy = dh, x0 = Math.min(dx, dx + dw);
     // op het spelcanvas, op de plek van dit plaatje; een negatieve breedte spiegelt
