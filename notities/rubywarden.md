@@ -88,6 +88,19 @@ moeilijker met de grootste beloning.
 - Af en toe een korte spreuk: een gebaar naar een andere vijand in de buurt, en die krijgt een rood bonusleven (een
   rood vakje op zijn balk) en een kleine boost. Een tegelijk. Het gebaar is een tell: raak je haar erin, dan breekt het af.
 
+### Vanaf 25%: de stofschraap
+
+- Ze zakt laag en schraapt een schild over de grond terwijl ze op Amir af glijdt. Hoe langer ze schraapt, hoe meer stof
+  ze opwerpt (met een maximum), hetzelfde stof als dat van Amir (`STOF`).
+- In de stofwolk zie je haar slecht: alleen een vaag silhouet, en de robijn die rood door het stof heen gloeit. Dat is
+  haar zwakte: wie op het rode licht let, ziet waar ze is.
+- Vanuit het stof valt ze aan met een aanval uit haar zak; de robijn flitst net ervoor (de tell, het enige wat je ziet).
+- Hebberigheid kost: wie in de wolk blijft staan om haar te raken, krijgt het van alle kanten. Uit het stof rollen of
+  springen is veilig.
+- Mkuki: van buiten de wolk de speer op het rode licht gooien. Bhubesi: in de wolk blokken op de flits van de robijn.
+- Co-op: de wolk hangt over een stuk van het veld, voor iedereen erin. De host beslist, de wolk gaat mee in de stand.
+- Afgevallen idee: een schild gooien als de schilden rood worden, en dan meteen een snelle charge. Kan later nog.
+
 ### De robijnen in de grond (geschrapt)
 
 Eerst plantte ze robijnen in de grond. Dat valt weg; het bonusleven geeft ze nu met de spreuk.
