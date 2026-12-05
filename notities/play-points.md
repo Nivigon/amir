@@ -11,6 +11,10 @@ zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op
 - **Verdienen** (alleen het script rekent, `ppVerdien`, een keer per regel op `rid`): een level uitgespeeld (`uit`) +3, een
   potje Co-op (`eind`) +2 en +1 per ronde tot 10, feedback +2, hooguit 60 per dag, en de eerste regel van de dag +5. Een
   nieuwe naam begint met 20 (`PP_WELKOM`), ook de testers die er al waren. De designer verdient niets en bezit alles.
+- **De designer bezit alles, ook wat er later bijkomt** (op verzoek van de opdrachtgever, 05-12-2026): elke outfit, elke
+  grappige naam (de hele lijst `PP.namen` staat in zijn Wardrobe, en de dobbelsteen kost hem niets) en elk toekomstig item in
+  de Wardrobe. Een nieuw item vraagt daarom zijn bezit altijd via `ppHeeft(id)`, of voor een soort met een voorvoegsel via
+  `ppBezitLijst(voor, alles)`, nooit via `pp.bezit` zelf; zo krijgt de designer het zonder extra werk.
 - **Grappige namen**: in de Wardrobe voor 1 punt een willekeurige naam uit `PP.namen` als naambordje (`ppNaamRol`); een
   gekochte naam blijft in je bezit (`naam:<naam>`) en zet je met een klik weer op. De dobbelsteen naast het naamveld blijft gratis.
 - **Pincode**: de eerste keer dat het spel voor een naam het saldo vraagt (`?actie=pp`), maakt het script een pin van vier
