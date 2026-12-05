@@ -315,6 +315,13 @@
   #mpbroek button{font-size:22px;padding:8px 12px}
   #mpbrcv{width:160px;height:200px}
   #mpbrnaam{color:var(--gold);font-weight:700;font-size:17px}
+  /* de huidtint meteen in de lobby: een rondje per tint onder de outfit (mpHuidToon) */
+  #mphuid{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(242,232,213,.75)}
+  #mphuid:empty{display:none}
+  #mphuid button{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid rgba(242,232,213,.35);position:relative;cursor:pointer}
+  #mphuid button.on{border-color:var(--gold);box-shadow:0 0 8px rgba(231,173,82,.7)}
+  #mphuid button.dicht{opacity:.5}
+  #mphuid button.dicht::after{content:'\1F512';position:absolute;right:-6px;bottom:-6px;font-size:11px}
   #mpbrander{color:rgba(242,232,213,.65);font-size:12px;text-align:center;max-width:14em;min-height:1.2em}
   #mpikstatus{align-self:stretch;text-align:center;font-style:normal;font-weight:800;font-size:11px;letter-spacing:2px;text-transform:uppercase;
     padding:5px 0;margin-top:4px;border-radius:6px;background:rgba(0,0,0,.5);color:rgba(242,232,213,.7)}
@@ -1831,6 +1838,7 @@
           <p class="mpkop">Your trousers</p>
           <div id="mpbroek"><button id="mpbrlinks" type="button" aria-label="Previous colour">&#9664;</button><canvas id="mpbrcv" width="200" height="250"></canvas><button id="mpbrrechts" type="button" aria-label="Next colour">&#9654;</button></div>
           <span id="mpbrnaam"></span>
+          <div id="mphuid" aria-label="Skin tone"></div>
           <small id="mpbrander"></small>
           <div id="pprij"><span id="ppsaldo"></span><button id="ppknop" type="button">Wardrobe</button></div>
           <div id="ppwin"></div>
@@ -87570,6 +87578,7 @@ function mpBroekToon(){
   pvpEl('mpbrander').textContent = !a.length ? 'Waiting for the other players'
     : (a.length === 1 ? 'The other player wears ' : 'The others wear ') + a.join(' and ');
   if (pvp.fase === 'lobby') pvpEl('mpspelers').textContent = mpSpelersTekst();
+  mpHuidToon();
   if (pp.open) ppWinVul();                           // de Wardrobe volgt je outfit en je wapen (PP)
 }
 let mpBroekLoopt = false;
@@ -87733,6 +87742,7 @@ function ppKoop(item){
 function ppToon(){
   const s = pvpEl('ppsaldo');
   if (s) s.textContent = ppDesigner() ? 'Designer: all unlocked' : !ppNaam() ? '' : pp.punten == null ? '◆ ...' : '◆ ' + pp.punten + ' Play Points';
+  mpHuidToon();                                      // wat je bezit kan net binnen zijn: de slotjes bij de tinten
   if (pp.open) ppWinVul();
 }
 // wat ik bezit van een soort met een voorvoegsel (zoals 'naam:'): de designer alles uit de lijst `alles`, een tester wat hij kocht
@@ -87808,8 +87818,32 @@ function mpHuidZet(h){
   if (!pvp || pvp.mij == null) return;
   pvp.huid[pvp.mij] = h;
   pvpZend({ t: 'huid', id: h });
-  mpTeamToon();
+  mpTeamToon(); mpHuidToon();
 }
+// de huidtint in de lobby zelf, onder de outfit: een rondje per tint, klik en Amir hiernaast draagt hem meteen.
+// Een tint die je nog niet hebt staat er met een slotje; klik opent de Wardrobe om hem te kopen (PP). Alleen met de speer.
+function mpHuidToon(){
+  const el = pvpEl('mphuid');
+  if (!el || !pvp || pvp.mij == null) return;
+  if (mpStokken()){ el.innerHTML = ''; return; }
+  const mijn = pvp.huid[pvp.mij] || 'basis';
+  let h = '<span>Skin</span>';
+  for (const t of [{ id: 'basis', naam: 'Mkuki' }].concat(HUID.tinten)){
+    const heeft = t.id === 'basis' || ppHeeft('huid_' + t.id);
+    const kleur = t.stops ? huidVerloop(t) : 'linear-gradient(90deg,#2e1a10,#5a3424 50%,#8a5a3e)';
+    h += '<button type="button" data-huid="' + t.id + '" class="' + (t.id === mijn ? 'on' : '') + (heeft ? '' : ' dicht')
+      + '" title="' + t.naam + (heeft ? '' : ' (Wardrobe)') + '" aria-label="' + t.naam + '" style="background:' + kleur + '"></button>';
+  }
+  el.innerHTML = h;
+}
+pvpEl('mphuid').addEventListener('click', e => {
+  const b = e.target.closest('button[data-huid]');
+  if (!b || !pvp || pvp.fase !== 'lobby') return;
+  const id = b.dataset.huid;
+  if (id !== 'basis' && !ppHeeft('huid_' + id)){ if (!pp.open) ppWinOpen(); return; }
+  mpHuidZet(id);
+  if (pp.open) ppWinVul();
+});
 function ppWinOpen(){
   if (!pvp || pvp.mij == null) return;
   pp.open = true; pp.melding = ''; pvpEl('ppwin').classList.add('on');
@@ -88216,6 +88250,7 @@ function mpWapenToon(){
   pvpEl('mpwpspeer').classList.toggle('on', w === 'speer');
   pvpEl('mpwpstok').classList.toggle('on', w === 'stok');
   pvpEl('mpwpuitleg').textContent = w === 'stok' ? 'F strikes, C blocks, crouch and strike for a low strike forward.' : 'F throws, tap to stab.';
+  mpHuidToon();
   if (pvp.fase === 'lobby') mpTeamToon();
 }
 // speel ik met de stokken? (de keuze uit de lobby)
