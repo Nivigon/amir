@@ -1,10 +1,16 @@
 #!/usr/bin/env node
 'use strict';
 // Bakt de maskers voor de outfits van de stoktribe (VACHT, VACHT_BAK): per frame van Amir dat een stokspeler kan tonen een
-// plaatje met dezelfde naam in karakters/amir_vacht/, rood de broek (0 tot 255) en groen de vacht, zwart en ondoorzichtig.
+// plaatje met dezelfde naam in karakters/amir_vacht/, rood de broek (0 tot 255), groen de vacht en blauw de huid (voor de
+// huidtinten, HUID), zwart en ondoorzichtig.
 // Het rekenwerk is precies dat van het spel: het script laadt de HTML in Chromium en roept broekMaskers aan (met een outfit
 // met broek en vacht; de maskers hangen niet van de outfit af). Een masker is alleen de rechthoek om broek en vacht;
 // lijst.json geeft per frame waar die zit: [x, y, breedte, hoogte, de breedte van het hele frame].
+//
+// De huid (huidMasker in het spel): het houten van een stok heeft de kleur van de huid. Een frame uit een stokset wordt
+// daarom naast hetzelfde frame uit de vier gewone stoksets gelegd (BASIS): het lijf is daar overal gelijk en de stok niet,
+// dus alleen wat in alle vier gelijk is, en in dit frame gelijk aan de gewone stokken, kan huid zijn. Een frame zonder stok
+// (beweging, idle, de lage zwaai) gebruikt alleen de kleurregel.
 //
 //   node tools/vacht_bak.js                 alle mappen (zie MAPPEN)
 //   node tools/vacht_bak.js --alleen rol    alleen de frames waarvan het pad dit bevat (de lijst blijft compleet)
@@ -32,6 +38,13 @@ const DOEL = path.join(ROOT, 'karakters/amir_vacht');
 // vachtmasker komt van het gewone frame (zie basisVan), anders telt een witte botstok als vacht en kleurt hij mee.
 const MAPPEN = ['stokken', 'stokken_goud', 'stokken_klauw', 'stokken_ardhi', 'stokken_kovu1', 'stokken_kovu_klauw',
   'stokken_kovu_goud', 'stokken_kovu_ardhi', 'aanval/lowsweep', 'beweging', 'idle'];
+const BASIS = ['stokken', 'stokken_goud', 'stokken_klauw', 'stokken_ardhi'];   // hetzelfde lijf, een andere stok (de huid)
+// dezelfde frame in de vier gewone stoksets, of [] (geen stokframe, of hij ontbreekt in een van de vier)
+const huidBasisVan = rel => {
+  const m = rel.match(/^stokken[^/]*\/(.+)$/);
+  const b = m ? BASIS.map(x => x + '/' + m[1]) : [];
+  return b.every(x => fs.existsSync(path.join(BRON, x))) ? b : [];
+};
 // het gewone frame onder een stokskin (stokken_klauw/blok/blok_00.png -> stokken/blok/blok_00.png), of null
 const basisVan = rel => {
   const m = rel.match(/^stokken_[^/]+\/(.+)$/);
@@ -75,7 +88,7 @@ function server(){
   const page = await browser.newPage();
   page.on('pageerror', e => console.log('fout in de pagina: ' + e.message));
   await page.goto('http://127.0.0.1:' + s.address().port + '/amir-king-of-africa.html');
-  await page.waitForFunction(() => typeof broekMaskers === 'function' && typeof vachtKl === 'function');
+  await page.waitForFunction(() => typeof broekMaskers === 'function' && typeof vachtKl === 'function' && typeof huidMasker === 'function');
   // het opstartlevel kan een skin hebben (SKIN): dan zou src van een Amir-frame naar die skin gaan, en bakten we het verkeerde frame
   await page.evaluate(() => skinZet(null));
   const oud = fs.existsSync(path.join(DOEL, 'lijst.json')) ? JSON.parse(fs.readFileSync(path.join(DOEL, 'lijst.json'), 'utf8')) : {};
@@ -85,7 +98,7 @@ function server(){
   const geschreven = [];
   for (const rel of lijst){
     if (alleen && !rel.includes(alleen)) continue;
-    const uitk = await page.evaluate(async ([src, basis]) => {
+    const uitk = await page.evaluate(async ([src, basis, huidBasis]) => {
       const pix = async s => {
         const im = new Image(); im.src = s;
         await im.decode();
@@ -110,20 +123,37 @@ function server(){
           }
         }
       }
+      // de huid: alleen wat in de vier gewone stoksets gelijk is en in dit frame gelijk aan de gewone stokken (BASIS)
+      let ref = null;
+      if (huidBasis.length === 4){
+        const B = [];
+        for (const b of huidBasis){ const x = await pix(b); if (x.w !== w || x.h !== h){ B.length = 0; break; } B.push(x.p); }
+        if (B.length === 4){
+          ref = new Uint8Array(w * h);
+          for (let j = 0, i = 0; j < w * h; j++, i += 4){
+            let ok = 1;
+            for (let k = 0; k < 4 && ok; k++){ const o = k ? B[k] : p, a = B[0];
+              for (let ch = 0; ch < 4; ch++) if (Math.abs(o[i + ch] - a[i + ch]) > 8){ ok = 0; break; } }
+            ref[j] = ok;
+          }
+        }
+      }
+      const hm = huidMasker(p, w, h, mk, vm, ref);
       const d = g.createImageData(w, h), q = d.data;
       let x0 = w, y0 = h, x1 = -1, y1 = -1;
       for (let j = 0, i = 0; j < w * h; j++, i += 4){
         const r = Math.round(mk[j] * 255), gr = vm && vm[j] ? 255 : 0;
-        q[i] = r; q[i + 1] = gr; q[i + 2] = 0; q[i + 3] = 255;
-        if (r || gr){ const x = j % w, y = (j - x) / w; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        const bl = hm && hm[j] ? 255 : 0;
+        q[i] = r; q[i + 1] = gr; q[i + 2] = bl; q[i + 3] = 255;
+        if (r || gr || bl){ const x = j % w, y = (j - x) / w; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       }
       if (x1 < 0) return null;
-      // alleen de rechthoek om broek en vacht: kleiner, en het spel kleurt dan ook alleen dat stuk
+      // alleen de rechthoek om broek, vacht en huid: kleiner, en het spel kleurt dan ook alleen dat stuk
       g.putImageData(d, 0, 0);
       const k = document.createElement('canvas'); k.width = x1 - x0 + 1; k.height = y1 - y0 + 1;
       k.getContext('2d').drawImage(c, x0, y0, k.width, k.height, 0, 0, k.width, k.height);
       return { url: k.toDataURL('image/png'), vak: [x0, y0, k.width, k.height, w] };
-    }, ['karakters/amir/' + rel, basisVan(rel) && 'karakters/amir/' + basisVan(rel)]);
+    }, ['karakters/amir/' + rel, basisVan(rel) && 'karakters/amir/' + basisVan(rel), huidBasisVan(rel).map(b => 'karakters/amir/' + b)]);
     const uit = path.join(DOEL, rel);
     if (!uitk){ leeg++; if (fs.existsSync(uit)) fs.unlinkSync(uit); continue; }
     const buf = Buffer.from(uitk.url.split(',')[1], 'base64');
