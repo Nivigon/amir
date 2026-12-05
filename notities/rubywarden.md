@@ -53,6 +53,20 @@ broek, omwikkelde laarzen. De twee schilden zijn in het ontwerp fel groen (los t
   (je staat dan meteen voor haar). Na de brul staat ze even open, en raak je de robijn.
 - Co-op: de brul raakt wie voor haar staat; de dash gaat naar een van hen.
 
+### Niet te voorspellen (knikkerzakken, regel 16, zoals bij de veteraan)
+
+- **Welke aanval**: uit een zak, jab, jab, jab, hoek, hoek, klap. Zonder terugleggen, dus geen lange reeks van hetzelfde.
+- **Hoe lang de tell**: uit een zak, kort, midden of lang (zoals `REI` 0,12, 0,28 of 0,5 s).
+- **Doorpakken**: na een aanval soms meteen een tweede (een combinatie, jab jab hoek), uit een zak: 2 op 6.
+- **De brul**: niet op een vaste klok. Na elke aanval trekt ze uit een zak of het nu de brul is, en de zak vult zich
+  pas weer als hij geweest is, dus er komt er altijd een, maar je weet niet wanneer.
+- **De schijnbrul**: soms (een zak, 1 op 4 brullen) zet ze zich schrap en haalt ze adem, maar slaat ze een jab in
+  plaats van te brullen. Wie te vroeg wegrent of rolt, staat dan naast haar. Ze laat het merken (een korte grijns, een
+  andere houding van haar schouders), zodat een goed oog het leert lezen.
+- **Haar antwoord op een treffer**: zoals de gok van de veteraan, uit een zak snel, midden of traag. Raak je haar en sla
+  je nog eens, dan raakt haar snelle antwoord je.
+- **De spreuk** (vanaf 50%): uit een eigen zak, zodat je niet kunt tellen wanneer de volgende komt.
+
 ### Speer of stokken
 
 Bhubesi gaat de confrontatie aan, Mkuki speelt met afstand. Bhubesi is iets makkelijker (dichtbij is haar spel), Mkuki
