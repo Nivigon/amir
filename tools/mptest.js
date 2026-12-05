@@ -1136,18 +1136,20 @@ async function proef(R, L){
     await H.page.evaluate(() => { raidPoortZet(RAID.poort.levens); raidPoortZet(RAID.huis.levens, raidHuis()); });
     meld(await elk(() => raidWal().hp === RAID.poort.levens && raidHuis().hp === RAID.huis.levens, null, 8000) === null, 'en weer heel via de stand van de host (cs)');
   }
-  meld(await tot(G.page, () => MPC_LIJSTEN.some(q => !q.los && q.l().some(o => o.mpId != null && mpcLeeft(o))), null, 40000), 'er is een vijand bij de gast');
+  meld(await tot(G.page, () => MPC_LIJSTEN.some(q => !q.los && q.l().some(o => o.mpId != null && mpcLeeft(o) && !(q.k === 'jasusis' && o.state === 'goed'))), null, 40000), 'er is een vijand bij de gast');
   const kills = await H.page.evaluate(() => pvp.coop.kills);
   const geraakt = new Set();
   for (let i = 0; i < 24; i++){                     // een taaie vijand (het duel, de elite-garde) vraagt meer treffers
     geraakt.add(await G.page.evaluate(() => {
-      const q = MPC_LIJSTEN.find(q => !q.los && q.l().some(o => o.mpId != null && mpcLeeft(o)));
+      // een vermomde spion (The Raid) is niet te raken: een andere vijand
+      const raakbaar = (q, o) => o.mpId != null && mpcLeeft(o) && !(q.k === 'jasusis' && o.state === 'goed');
+      const q = MPC_LIJSTEN.find(q => !q.los && q.l().some(o => raakbaar(q, o)));
       if (!q) return '-';
-      const o = q.l().find(o => o.mpId != null && mpcLeeft(o));
+      const o = q.l().find(o => raakbaar(q, o));
       if (q.k === 'snakes' || q.k === 'scorps') enemyTakeHit(o);
       else if (q.k === 'bandieten') hitBandiet(o); else if (q.k === 'hyenas') hitHyena(o); else if (q.k === 'kooimannen') hitKooiman(o);
       else if (q.k === 'zweepmannen') hitZweepman(o); else if (q.k === 'kruisbogen') hitKruisboog(o, 'steek');
-      else if (q.k === 'schildmannen') hitSchildman(o, 'steek'); else if (q.k === 'fosforSlangen') fosforRaak(o); else if (q.k === 'goudapen') gaapDood(o, false);
+      else if (q.k === 'jasusis') hitJasusi(o); else if (q.k === 'schildmannen') hitSchildman(o, 'steek'); else if (q.k === 'fosforSlangen') fosforRaak(o); else if (q.k === 'goudapen') gaapDood(o, false);
       else enemyTakeHit(o);
       return q.k + ' ' + o.mpId;
     }));
