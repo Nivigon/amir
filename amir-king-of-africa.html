@@ -613,6 +613,12 @@
   #ppwin .ppkaart span{flex:1}
   #ppwin .ppkaart em{font-size:12px;color:var(--gold)}
   #ppwin .ppnamen{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+  #ppwin .pphuidaf{margin:6px 0;padding:6px;border:1px dashed rgba(255,215,140,.35);border-radius:6px}
+  #ppwin .pphuidrij{display:flex;align-items:center;gap:5px;margin:4px 0}
+  #ppwin .pphuidrij span{width:58px;font-size:.85em}
+  #ppwin .pphuidrij input[type=color]{width:34px;height:24px;padding:0;border:none;background:none;cursor:pointer}
+  #ppwin #pphuidtekst{display:none;width:100%;font:11px monospace;margin-top:5px}
+  #ppwin #pphuidtekst.on{display:block}
   #ppwin .pptekst{display:block;font-size:12px;opacity:.8;margin:6px 0}
   #ppwin .ppmeld{color:#ffb070;font-size:13px;margin:6px 0}
   #ppwin .pppinrij{display:flex;gap:6px}
@@ -32291,15 +32297,90 @@ function broekOpruim(houd){ for (const id of [...broekLapCache.keys()]) if (!hou
 // een broekkleur (BROEK, Test 73), een outfit van Mkuki (MK_OUTFIT) of een outfit van de stoktribe (VACHT; Homefinder is het
 // tenue zoals het is, dus geen lapje)
 function broekKleurVan(id){
+  if (typeof id === 'string' && id.indexOf('~') > 0){ const i = id.indexOf('~'); return huidKl(broekKleurVan(id.slice(0, i)), id.slice(i + 1)); }   // met een huidtint (HUID)
   if (VACHT.outfits.some(k => k.id === id)) return id === VACHT.outfits[0].id ? null : vachtKl(id);
   return BROEK.kleuren.find(k => k.id === id) || MK_OUTFIT.lijst.find(k => k.id === id) || null;
 }
+// ---- huidtinten van Mkuki (HUID): de huid in een andere tint, te koop in de Wardrobe (PP) ----
+// De zonekaarten hebben de huid als zevende zone (magenta, tools/mkuki_huid_zone.py). Een tint is een kleurverloop over de
+// helderheid (luminantie) van de huid, van schaduw naar licht, zodat de tekening blijft; de kleding blijft van de outfit.
+// Een outfit met tint is een eigen "broekkleur" met id <outfit>~<tint> (huidKl), zodat de caches per combinatie werken.
+// Alleen de Mkuki-skin (de speer); de stokken (het oude tenue met de vacht) hebben nog geen huidzone.
+const HUID = { lo: 14, hi: 108,                          // de luminantie van de huid in de frames: schaduw en licht
+  tinten: [
+    { id: 'ebony',  naam: 'Ebony',  stops: [[0, '#0e0806'], [0.35, '#2a1a14'], [0.7, '#4a3026'], [1, '#7a5646']] } ],   // alleen Ebony, een extra om te kopen (05-12-2026)
+  afstelKey: 'amir.huidAfstel' };
+// de designer stelt de tinten zelf af in de Wardrobe (vier kleuren per tint, van schaduw naar licht); dat staat op zijn
+// apparaat (afstelKey) tot het met Copy in de code komt. HUID_STANDAARD houdt de stops uit de code voor Reset.
+const HUID_STANDAARD = HUID.tinten.map(t => t.stops.map(s => s[1]));
+function huidAfstelLaad(){
+  let o = null; try { o = JSON.parse(localStorage.getItem(HUID.afstelKey) || 'null'); } catch (e){}
+  HUID.tinten.forEach((t, i) => {
+    const k = o && Array.isArray(o[t.id]) && o[t.id].length === 4 && o[t.id].every(c => /^#[0-9a-f]{6}$/i.test(c)) ? o[t.id] : HUID_STANDAARD[i];
+    k.forEach((c, j) => { t.stops[j][1] = c.toLowerCase(); });
+    huidVernieuw(t);
+  });
+}
+// een tint is veranderd: nieuwe tabel, en een nieuwe versie in het id, zodat geen lapje of memo de oude kleur nog toont
+function huidVernieuw(t){
+  t.lut = null; t.v = (t.v || 0) + 1;
+  for (const k of [...huidKlCache.keys()]) if (k.indexOf('~' + t.id) > 0) huidKlCache.delete(k);
+  for (const k of [...mkLapCache.keys()]) if (k.indexOf('~' + t.id) > 0) mkLapCache.delete(k);
+}
+function huidAfstelZet(id, j, kleur){
+  const t = HUID.tinten.find(x => x.id === id);
+  if (!t || !/^#[0-9a-f]{6}$/i.test(kleur)) return;
+  t.stops[j][1] = kleur.toLowerCase(); huidVernieuw(t); huidAfstelBewaar();
+}
+function huidAfstelBewaar(){
+  const o = {}; let eigen = false;
+  HUID.tinten.forEach((t, i) => { o[t.id] = t.stops.map(s => s[1]); if (o[t.id].join() !== HUID_STANDAARD[i].join()) eigen = true; });
+  try { eigen ? localStorage.setItem(HUID.afstelKey, JSON.stringify(o)) : localStorage.removeItem(HUID.afstelKey); } catch (e){}
+}
+function huidAfstelReset(id){
+  const i = HUID.tinten.findIndex(x => x.id === id);
+  if (i < 0) return;
+  HUID_STANDAARD[i].forEach((c, j) => { HUID.tinten[i].stops[j][1] = c; });
+  huidVernieuw(HUID.tinten[i]); huidAfstelBewaar();
+}
+// de tinten als regels voor HUID.tinten, om in de code te zetten
+function huidAfstelTekst(){
+  return HUID.tinten.map(t => "    { id: '" + t.id + "', " + ' '.repeat(Math.max(0, 6 - t.id.length)) + "naam: '" + t.naam + "', " + ' '.repeat(Math.max(0, 6 - t.naam.length))
+    + 'stops: [' + t.stops.map(s => '[' + s[0] + ", '" + s[1] + "']").join(', ') + '] }').join(',\n');
+}
+function huidVerloop(t){ return 'linear-gradient(90deg,' + t.stops.map(s => s[1] + ' ' + Math.round(s[0] * 100) + '%').join(',') + ')'; }
+// per tint een tabel van 256 kleuren voor de luminantie 0..255
+function huidLut(t){
+  if (t.lut) return t.lut;
+  const L = new Uint8ClampedArray(256 * 3), S = t.stops.map(([x, h]) => [x, [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))]);
+  for (let v = 0; v < 256; v++){
+    const x = Math.max(0, Math.min(1, (v - HUID.lo) / (HUID.hi - HUID.lo)));
+    let j = 1; while (j < S.length - 1 && S[j][0] < x) j++;
+    const [x0, c0] = S[j - 1], [x1, c1] = S[j], f = x1 > x0 ? Math.max(0, Math.min(1, (x - x0) / (x1 - x0))) : 0;
+    for (let c = 0; c < 3; c++) L[v * 3 + c] = c0[c] + (c1[c] - c0[c]) * f;
+  }
+  return (t.lut = L);
+}
+const huidKlCache = new Map();
+function huidKl(kl, h){
+  const t = HUID.tinten.find(x => x.id === h);
+  if (!kl || !t || kl.skin !== 'mkuki') return kl;
+  const id = kl.id + '~' + h + (t.v > 1 ? '.' + t.v : '');   // de versie na het afstellen (huidVernieuw)
+  let o = huidKlCache.get(id);
+  if (!o){ o = Object.assign({}, kl, { id, huid: t }); huidKlCache.set(id, o); }
+  return o;
+}
+function mkKleurt(kl){ return !!(kl && (kl.zones || kl.huid)); }   // kleurt deze outfit iets om (Outfit 1 zonder tint niet)
+// mijn tint: bewaard op dit apparaat, alleen als ik hem heb (Play Points)
+function huidEigen(){ let h = null; try { h = localStorage.getItem('amir.mphuid'); } catch (e){} return h && HUID.tinten.some(t => t.id === h) && ppHeeft('huid_' + h) ? h : null; }
+// de outfit van speler p met zijn tint, als id voor broekKleurVan
+function mpBroekId(p){ const b = pvp && pvp.broek ? pvp.broek[p] : null; const h = pvp && pvp.huid ? pvp.huid[p] : null; return b && h ? b + '~' + h : b; }
 // Amir met de speer is Mkuki, in Outfit 1 (MK_OUTFIT); met de stokken het oude tenue (geen lapje). In Multiplayer de keuze
-// uit de lobby, in een level met broekKeuze (Test 73) de broek uit dat scherm.
+// uit de lobby, in een level met broekKeuze (Test 73) de broek uit dat scherm. Je huidtint (HUID) gaat overal mee.
 function broekNu(){
-  if (pvp && pvp.broek && !sandbox) return broekKleurVan(pvp.broek[pvp.mij]);   // Multiplayer: de kleur uit de lobby (mpBroek)
+  if (pvp && pvp.broek && !sandbox) return broekKleurVan(mpBroekId(pvp.mij));   // Multiplayer: de kleur uit de lobby (mpBroek)
   if (level && level.broekKeuze && !sandbox) return broekKeuzeKl(duoKeuze.broek);
-  return STOK_AAN ? null : MK_OUTFIT.lijst[0];
+  return STOK_AAN ? null : huidKl(MK_OUTFIT.lijst[0], huidEigen());
 }
 
 // ---- de outfits van Mkuki: Amir met de speer in de Mkuki-skin, zes kleurstellingen (MK_OUTFIT) ----
@@ -32312,7 +32393,7 @@ function broekNu(){
 // De namen koos de opdrachtgever (04-12-2026); `log` houdt het oude nummer (Outfit 1 tot 6) voor de tester-log en de analyse.
 const MK_OUTFIT = {
   // zones 1 tot 6 in de kaart: broek, schort, riem, schuine band, kralen, armbanden
-  kaart: [[0, 0, 255], [255, 255, 0], [255, 0, 0], [0, 255, 0], [0, 255, 255], [255, 128, 0]],
+  kaart: [[0, 0, 255], [255, 255, 0], [255, 0, 0], [0, 255, 0], [0, 255, 255], [255, 128, 0], [255, 0, 255]],   // de zevende: de huid (HUID)
   vref: [60, 185, 88, 78, 138, 200].map(v => v / 255),   // de helderheid van de Mkuki-kleur per zone (zo is de skin gebakken)
   lijst: [
     { id: 'mk1', naam: 'Plainswalker', log: 'Outfit 1', skin: 'mkuki', stip: '#b98c62', zones: null },
@@ -32329,6 +32410,7 @@ const MK_OUTFIT = {
 };
 const mkSkinBeeld = new Map();                            // pad in de skin -> Image
 const mkLapCache = new Map();                             // outfit-id -> WeakMap(skinframe -> {cv, x, y} of null)
+huidAfstelLaad();                                          // de tinten van de designer (HUID), nu de caches er zijn
 function skinLijstLaad(soort){
   if (SKIN.lijst[soort]) return SKIN.lijst[soort];
   SKIN.lijst[soort] = new Set();                          // eerst leeg, tot lijst.json binnen is
@@ -32563,7 +32645,7 @@ function mkLosBeeld(mk, rel, kl, speer, cv, dEigen){   // dEigen: een eigen stan
   const g = cv.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   g.clearRect(0, 0, W, H);
-  const lap = (im, x) => { if (!kl.zones) return; const l = mkLap(im, kl); if (l) g.drawImage(l.cv, l.x, l.y); else heel = false; };
+  const lap = (im, x) => { if (!mkKleurt(kl)) return; const l = mkLap(im, kl); if (l) g.drawImage(l.cv, l.x, l.y); else heel = false; };
   let voor = null;                                       // wat van de speer na het lijf komt
   if (d.s){
     if (sm){                                             // met maskers: eerst op een eigen doek, weg eraf, dan splitsen
@@ -32617,11 +32699,12 @@ function mkZonen(img){
     for (let j = 0, i = 0; j < w * h; j++, i += 4){
       if (!(z[i + 3] > 128 && p[i + 3])) continue;
       let k = -1;
-      for (let q = 0; q < 6; q++){
+      for (let q = 0; q < 7; q++){
         if (Math.abs(z[i] - K[q][0]) < 40 && Math.abs(z[i + 1] - K[q][1]) < 40 && Math.abs(z[i + 2] - K[q][2]) < 40){ k = q; break; }
       }
       if (k < 0) continue;
-      idx.push(j); ks.push(k); vs.push(Math.max(p[i], p[i + 1], p[i + 2])); as.push(p[i + 3]);
+      // de kleding: de helderste kleur; de huid: de luminantie (het kleurverloop van HUID)
+      idx.push(j); ks.push(k); vs.push(k === 6 ? Math.round(0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) : Math.max(p[i], p[i + 1], p[i + 2])); as.push(p[i + 3]);
       const x = j % w, y = (j - x) / w;
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
@@ -32645,8 +32728,16 @@ function mkLap(img, kl){
   if (Z) try {
     const cv = document.createElement('canvas'); cv.width = Z.w; cv.height = Z.h;
     const g = cv.getContext('2d'), d = g.createImageData(Z.w, Z.h), p = d.data, V = MK_OUTFIT.vref;
+    const lut = kl.huid ? huidLut(kl.huid) : null;
     for (let n = 0; n < Z.i.length; n++){
-      const k = Z.k[n], f = Math.min(1.45, Math.max(0.15, Z.v[n] / 255 / V[k])), c2 = kl.zones[k], i = Z.i[n] * 4;
+      const k = Z.k[n], i = Z.i[n] * 4;
+      if (k === 6){                                      // de huid: alleen met een tint, anders blijft hij zoals hij is
+        if (!lut) continue;
+        const v = Z.v[n] * 3; p[i] = lut[v]; p[i + 1] = lut[v + 1]; p[i + 2] = lut[v + 2]; p[i + 3] = Z.a[n];
+        continue;
+      }
+      if (!kl.zones) continue;                           // Outfit 1 met een tint: alleen de huid
+      const f = Math.min(1.45, Math.max(0.15, Z.v[n] / 255 / V[k])), c2 = kl.zones[k];
       p[i] = Math.min(255, c2[0] * f); p[i + 1] = Math.min(255, c2[1] * f); p[i + 2] = Math.min(255, c2[2] * f); p[i + 3] = Z.a[n];
     }
     g.putImageData(d, 0, 0);
@@ -32695,7 +32786,7 @@ function mkWarmRij(kls, pre, rels){
 const MK_WARM_VB = Array.from({ length: 20 }, (_, i) => 'idle/idle_sp/idle_sp_' + (i < 10 ? '0' : '') + i + '.png');   // het voorbeeld in de lobby (broekVbLaad)
 function mkKleurOutfits(ids){
   const kls = [];
-  for (const id of ids){ const kl = broekKleurVan(id); if (kl && kl.skin && kl.zones && !kls.includes(kl)) kls.push(kl); }
+  for (const id of ids){ const kl = broekKleurVan(id); if (kl && kl.skin && mkKleurt(kl) && !kls.includes(kl)) kls.push(kl); }
   return kls;
 }
 // het voorbeeld in de lobby, in alle outfits van Mkuki (de grote set, zoals broekVbBeelden)
@@ -32712,7 +32803,7 @@ function mkSpelTaken(ids){
 // ook een teamgenoot), anders wat broekNu geeft (Outfit 1 van Mkuki, of de keuze in een level met broekKeuze).
 function outfitsNu(){
   const uit = [];
-  if (pvp && pvp.broek){ for (const p of pvp.spelers || []){ const kl = broekKleurVan(pvp.broek[p]); if (kl && !uit.includes(kl)) uit.push(kl); } }
+  if (pvp && pvp.broek){ for (const p of pvp.spelers || []){ const kl = broekKleurVan(mpBroekId(p)); if (kl && !uit.includes(kl)) uit.push(kl); } }
   else if (!sandbox){ const kl = broekNu(); if (kl) uit.push(kl); }
   return uit;
 }
@@ -32965,10 +33056,11 @@ const VACHT_LOBBY = { budget: 4, sleutel: '', rij: [] };
 function vachtLobbyStap(){
   if (!pvp || !pvp.broek) return;
   mkSkinVoorladen();
-  const sleutel = (pvp.spelers || []).map(p => pvp.broek[p]).join() + '|' + mkWarmKlaar() + '|' + !!(stokBank && stokBank.staan);
+  const sleutel = (pvp.spelers || []).map(p => mpBroekId(p)).join() + '|' + mkWarmKlaar() + '|' + !!(stokBank && stokBank.staan);
   if (sleutel !== VACHT_LOBBY.sleutel){
     VACHT_LOBBY.sleutel = sleutel;
-    const draag = (pvp.spelers || []).map(p => broekKleurVan(pvp.broek[p])).filter(kl => kl).map(kl => kl.id);
+    const draag = (pvp.spelers || []).map(p => broekKleurVan(mpBroekId(p))).filter(kl => kl).map(kl => kl.id);
+    for (const id of [...mkLapCache.keys()]) if (id.indexOf('~') > 0 && !draag.includes(id)) mkLapCache.delete(id);   // outfits met een tint (HUID)
     for (const o of VACHT.outfits) if (!draag.includes(o.id + '_vacht')) broekLapCache.delete(o.id + '_vacht');
     for (const o of MK_OUTFIT.lijst) if (!draag.includes(o.id)) mkLapCache.delete(o.id);
     // het voorbeeld met de stokken (stokBank.staan[0], mpBroekStart) in alle outfits van de stoktribe
@@ -33062,7 +33154,7 @@ function amirBasis(img){ return amirSpeerOudNodig(img) ? vaanBlauw(img) : img; }
 function broekBeeld(basis, img, kl = broekNu(), cv = null, speer = null){
   if (!kl || !img || !(img instanceof HTMLImageElement)) return basis;
   if (kl.skin && neerMk(img)){                          // de val van Mkuki (NEER): zijn eigen frame, geen skin ervoor
-    if (!kl.zones) return basis;                        // Outfit 1 is Mkuki zelf
+    if (!mkKleurt(kl)) return basis;                    // Outfit 1 is Mkuki zelf
   } else if (kl.skin){                                  // een outfit van Mkuki (MK_OUTFIT): het frame uit de skin
     const mk = mkSkinVan(img, kl.skin);
     if (!mk) return basis;                              // niet in de skin (of nog niet geladen): het oude tenue
@@ -33071,7 +33163,7 @@ function broekBeeld(basis, img, kl = broekNu(), cv = null, speer = null){
     if (los) return los;
     basis = vaanBlauw(mk);                              // nog aan het laden: het gebakken frame, het lint in de kleur van de soort
     img = mk;
-    if (!kl.zones) return basis;
+    if (!mkKleurt(kl)) return basis;
   }
   if (!imgReady(img)) return basis;
   const lap = kl.skin ? mkLap(img, kl) : broekLap(img, kl);
@@ -45337,7 +45429,7 @@ function kivTempelStart(kv){
     h: kivTempelBijPoort() ? terrainH(x) : Math.round(TEMPEL.plateau.stap * 4 * TEMPEL_KY()), dir: 1, rustT: 0, stilT: 0, syncT: 0 });
   kiv.gezegd.binnen = true;                            // geen "Duka's out" bij de tempel
   kivZet('kapStil'); kivKlokToon();
-  if (typeof pvpBanner === 'function') pvpBanner(KIV.tempel.melding, 3.5);   // ieder zelf (de gasten starten hem ook): het team hoort dat hij er is, niet waar
+  if (typeof pvpBanner === 'function') pvpBanner(KIV.tempel.melding, 3.5, true);   // ieder zelf (de gasten starten hem ook): het team hoort dat hij er is, niet waar
 }
 // staat er iemand bij hem (ik of een teamgenoot, levend, op zijn hoogte)? Dan blijft hij staan, zodat je hem kunt aanspreken
 function kivTempelIemandBij(){
@@ -64771,7 +64863,7 @@ const JAS_MELD = {
 function jasMeldIs(t){ return [JAS_MELD.begin, JAS_MELD.raak].some(o => Object.values(o).includes(t)); }
 function jasSaboMeld(t, dur){
   if (!t) return;
-  if (mpCoopAanJas()) mpcBanner(t, dur); else flashHint(t, dur * 1000);
+  if (mpCoopAanJas()) mpcBanner(t, dur, true); else flashHint(t, dur * 1000);
   jasAlarm();
 }
 function jasOntsnapt(s){
@@ -64956,7 +65048,7 @@ function jasToeslaan(C, D){
     if (kalebas && jasZakTrek(C, 'kalebas', () => [true, false, false])) s.doelK = 'kalebas';
     jasOnthul(s);
   }
-  mpcBanner(JAS_ALARM.tekst, JAS_ALARM.duur);   // pas als een spion actief wordt, niet bij de start
+  mpcBanner(JAS_ALARM.tekst, JAS_ALARM.duur, true);   // pas als een spion actief wordt, niet bij de start
   jasAlarm();                                    // hier bij de host; de gast hoort hem bij de melding ('cb')
 }
 // het alarm bij de melding dat de spionnen toeslaan: drie slagen op een lage trom (doem, doem-doem) en een korte, lage
@@ -75831,7 +75923,7 @@ function kleiCoopStart(i, reeks){
   pvp = { host: true, solo: true, klei: reeks === 'c', rei: reeks === 'r', mij: 0, peers: {}, nets: {}, anders: {}, spelers: [0], sc: [0, 0, 0], ronde: 1, fase: 'lobby',
           t: 0, zendT: 0, sn: 0, wn: 0, jn: 0, qs: 0, qv: 0, laatsteAtk: -1, laatsteSw: -1, laatsteJav: null, mijn: null,
           raakSteek: -1, raakZwaai: -1, raakSpeer: -1, jVorig: null, bannerT: 0, rematch: [false, false, false], beelden: {}, weg: false,
-          inst: st, klaar: false, klaarVan: {}, regels: null, broek: [null, null, null], broekVan: null, broekT0: 0,
+          inst: st, klaar: false, klaarVan: {}, regels: null, broek: [null, null, null], huid: [null, null, null], broekVan: null, broekT0: 0,
           wapen: [wapen, null, null], naam: [null, null, null] };
   if (wapen === 'stok') stokLaad();
   const L = mpBroekLijst(wapen);                   // geen outfitkeuze: de standaard van slot 0
@@ -77767,18 +77859,21 @@ function hsOverzichtVul(el, lijst, bijwerken, geenVerbinding){
 // lobby oversloeg (Random map, Rejoin): het laadscherm van Co-op duurt altijd minstens LAAD.coopMin s. In het spel staat
 // onder de score het doel en de beste ronde van het team (#mpdoel). De top 3 komt uit de Sheet (HS.perMap, het tabblad "Highscores per map"): per aantal
 // spelers, op ronde en bij gelijke ronde op score, want het doel is zo lang mogelijk overleven. Zie notities/highscores.md.
-const RAIDKAART = { top: 3, map: 'raid' };
+const RAIDKAART = { top: 3, map: 'raid', perTeam: 3 };   // perTeam: zoveel potjes per team bewaart het script (hsMapRegel)
 function raidKaartLobby(){ return !!(pvp && pvp.inst && pvp.inst.modus === 'coop' && pvp.inst.kaart === RAIDKAART.map); }
 function raidKaartSpel(){ return !!(mpCoopAan() && !pvp.coop.ep && pvp.regels && pvp.regels.kaart === RAIDKAART.map); }
 function raidBeter(a, b){ return (+a.ronde || 0) - (+b.ronde || 0) || (+a.score || 0) - (+b.score || 0); }   // > 0: a is beter
 function raidAantal(team){ return String(team || '').split(' + ').length; }
-// de lijst van The Raid met n spelers, de beste eerst; met e het potje dat net klaar is erbij (als het beter is)
+// de lijst van The Raid met n spelers, de beste eerst; met e het potje dat net klaar is erbij. Elk potje telt apart (het
+// script bewaart per team de beste RAIDKAART.perTeam), dus hetzelfde team mag drie keer in de top 3 staan; het record van
+// een team is zijn eerste regel in deze lijst
 function raidLijst(perMap, n, e){
   const l = (perMap || []).filter(x => x.map === RAIDKAART.map && raidAantal(x.team) === n).map(x => Object.assign({}, x));
-  const team = hsTeam(), k = hsSleutel(team);
+  const team = hsTeam();
   if (e && team){
-    const m = l.find(x => hsSleutel(x.team) === k), nu = { team, ronde: e.ronde, score: e.score, wapen: hsWapens(), nieuw: true };
-    if (!m) l.push(nu); else if (raidBeter(nu, m) > 0) Object.assign(m, nu);
+    // staat dit potje al in de Sheet (de lijst is na het potje opnieuw opgehaald), dan niet twee keer
+    const k = hsSleutel(team), al = l.find(x => hsSleutel(x.team) === k && +x.ronde === +e.ronde && +x.score === +e.score);
+    if (al) al.nieuw = true; else l.push({ team, ronde: e.ronde, score: e.score, wapen: hsWapens(), nieuw: true });
   }
   return l.sort((a, b) => raidBeter(b, a));
 }
@@ -77799,6 +77894,7 @@ function raidTopVul(el, n, lijst, kop){
   w.textContent = i < 0 ? 'none yet' : 'Round ' + (+lijst[i].ronde || 0);
   rk.append(l, w);
   if (i >= 0){ const pl = document.createElement('small'); pl.textContent = '#' + (i + 1) + ' of ' + lijst.length; rk.append(pl); }
+  // het record staat er altijd, ook als de top 3 vol staat met anderen of er voor dit aantal spelers nog niets is
   el.append(rk);
   p(kop || 'Top 3 ' + raidSpelersNaam(n), 'rt');
   if (!lijst.length){ p(n === 1 ? 'No solo raids yet. Be the first.' : 'No raids yet with ' + n + ' players. Be the first.', 'rl'); return; }
@@ -86874,7 +86970,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'wapen', 'naam', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -87401,6 +87497,7 @@ function mpLobbyOpen(){
   if (!pvp.wapen[pvp.mij]) pvp.wapen[pvp.mij] = mpWapenEigen();
   mpBroekPas();                                     // met de speer een outfit van Mkuki, met de stokken een broek
   pvpZend({ t: 'broek', id: pvp.broek[pvp.mij] });
+  pvp.huid[pvp.mij] = huidEigen(); pvpZend({ t: 'huid', id: pvp.huid[pvp.mij] });
   pvpZend({ t: 'wapen', w: pvp.wapen[pvp.mij] });
   pvp.naam[pvp.mij] = mpNaamEigen(); pvpZend({ t: 'naam', n: pvp.naam[pvp.mij] });
   mpNaamVeld(); mpBroekToon(); mpWapenToon(); mpBroekStart();
@@ -87493,8 +87590,8 @@ function mpBroekStart(){
     if (imgReady(img)){
       const teken = (id, doek, a) => mpAmirTeken(g, cv, img, stok, id, a, false);
       const f = pvp.broekVan ? Math.min(1, (now - pvp.broekT0) / 1000 / BROEK_VB.over) : 1;
-      if (f < 1) teken(pvp.broekVan, mpBroekA, 1);
-      teken(pp.open && pp.kijk ? pp.kijk : pvp.broek[pvp.mij], mpBroekB, pp.open && pp.kijk ? 1 : f);   // in de Wardrobe: passen (PP)
+      if (f < 1) teken(pvp.broekVan + (pvp.huid[pvp.mij] ? '~' + pvp.huid[pvp.mij] : ''), mpBroekA, 1);
+      teken(pp.open && pp.kijk ? ppKijkId() : mpBroekId(pvp.mij), mpBroekB, pp.open && pp.kijk ? 1 : f);   // in de Wardrobe: passen (PP)
       if (f >= 1) pvp.broekVan = null;
     }
     mpTeamTeken(now);
@@ -87571,7 +87668,8 @@ pvpEl('mpnaamrol').onclick = mpNaamRol;
 // Multiplayer, Testers iedereen met pin, saldo en bezit, en kan punten bijgeven.
 const PP = {
   basis: ['mk1', 'homefinder'],
-  prijs: { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100 },
+  prijs: { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
+    huid_ebony: 40 },   // de huidtinten van Mkuki (HUID)
   naamPrijs: 1, key: 'amir.pp', pinKey: 'amir.pppin',
   namen: [ 'Sleepy Warthog', 'Captain Dust', 'Brave Gourd', 'Grumpy Gnu', 'Lord Dikdik', 'Muddy Hippo', 'Snack Hyena',
     'Wobbly Ostrich', 'Baron Baobab', 'Dusty Toes', 'Spear Wiggler', 'Chief Snorer', 'Lazy Lion', 'Tiny Tusk', 'Count Termite',
@@ -87662,6 +87760,29 @@ function ppWinVul(){
     h += '<div class="ppkaart' + (heeft ? '' : ' dicht') + '" data-kijk="' + b.id + '"><i style="background:' + ppKleur(b.id) + '"></i><span>' + esc(b.naam) + (heeft ? '' : ' 🔒') + '</span>' + knop + '</div>';
   }
   h += '</div><small class="pptekst">Switch weapon to see the ' + (stok ? 'spear' : 'sticks') + ' outfits.</small>';
+  // de huidtinten (HUID): alleen met de speer (Mkuki)
+  if (!stok){
+    const mijn = pvp.huid[pvp.mij] || 'basis';
+    h += '<p class="mpkop">Skin tone</p><div class="ppkaarten">';
+    for (const t of [{ id: 'basis', naam: 'Mkuki' }].concat(HUID.tinten)){
+      const item = 'huid_' + t.id, heeft = t.id === 'basis' || ppHeeft(item), prijs = PP.prijs[item];
+      const kleur = t.stops ? huidVerloop(t) : '#5a3424';
+      const knop = t.id === mijn ? '<em>Wearing</em>' : heeft ? '<button type="button" data-huid="' + t.id + '">Wear</button>'
+        : '<button type="button" data-koophuid="' + t.id + '"' + (pp.punten != null && pp.punten >= prijs && !pp.fout ? '' : ' disabled') + '>\u25C6 ' + prijs + '</button>';
+      h += '<div class="ppkaart' + (heeft ? '' : ' dicht') + '" data-kijk="huid:' + t.id + '"><i data-verloop="' + t.id + '" style="background:' + kleur + '"></i><span>' + esc(t.naam) + (heeft ? '' : ' \uD83D\uDD12') + '</span>' + knop + '</div>';
+    }
+    h += '</div>';
+    // de designer stelt de tinten af: vier kleuren van schaduw naar licht, meteen op Amir hiernaast (HUID, huidAfstelZet)
+    if (des){
+      h += '<div class="pphuidaf"><small class="pptekst">Tune the tones (designer): shadow to light. Hover a tone card to see it on Amir.</small>';
+      for (const t of HUID.tinten){
+        h += '<div class="pphuidrij" data-kijk="huid:' + t.id + '"><span>' + esc(t.naam) + '</span>';
+        t.stops.forEach((st, j) => { h += '<input type="color" data-afstel="' + t.id + ':' + j + '" value="' + st[1] + '">'; });
+        h += '<button type="button" data-huidreset="' + t.id + '">Reset</button></div>';
+      }
+      h += '<button type="button" id="pphuidkopie">Copy for the code</button><textarea id="pphuidtekst" readonly rows="3"></textarea></div>';
+    }
+  }
   const namen = ppBezitLijst('naam:', PP.namen);
   h += '<p class="mpkop">Funny names</p><div class="ppnamen"><button type="button" id="ppnaamrol"' + (des || (pp.punten >= PP.naamPrijs && !pp.fout) ? '' : ' disabled') + '>Roll a funny name' + (des ? '' : ' ◆ ' + PP.naamPrijs) + '</button>';
   for (const n of namen) h += '<button type="button" class="ppnaam" data-naam="' + esc(n) + '">' + esc(n) + '</button>';
@@ -87670,9 +87791,24 @@ function ppWinVul(){
   if (!des){
     h += pp.fout === 'net' ? '<small class="pptekst">No connection: your Play Points could not be loaded.</small>'
       : pp.pin && !pp.fout ? '<small class="pptekst">Your PIN: <b>' + esc(pp.pin) + '</b>. You need it to play with your name on another device.</small>' : '';
-    h += '<small class="pptekst">Earn Play Points by playing: a level finished +3, a Co-op game +2 and +1 per round (up to 10), feedback +2, the first game of the day +5.</small>';
+    h += '<small class="pptekst">Earn Play Points by playing: +1 for every round you clear in Survival, +10 for a finished episode or campaign.</small>';
   }
   w.innerHTML = h;
+}
+// wat de Amir in de lobby draagt terwijl je in de Wardrobe over iets hovert: een outfit met je tint, of je outfit met een tint
+function ppKijkId(){
+  const k = pp.kijk, b = pvp.broek[pvp.mij], h = pvp.huid[pvp.mij];
+  if (k.indexOf('huid:') === 0){ const t = k.slice(5); return t === 'basis' ? b : b + '~' + t; }
+  return h ? k + '~' + h : k;
+}
+// mijn huidtint kiezen (null of 'basis': Mkuki zelf); bewaard en naar de anderen
+function mpHuidZet(h){
+  if (h === 'basis') h = null;
+  try { if (h) localStorage.setItem('amir.mphuid', h); else localStorage.removeItem('amir.mphuid'); } catch (e){}
+  if (!pvp || pvp.mij == null) return;
+  pvp.huid[pvp.mij] = h;
+  pvpZend({ t: 'huid', id: h });
+  mpTeamToon();
 }
 function ppWinOpen(){
   if (!pvp || pvp.mij == null) return;
@@ -87697,10 +87833,28 @@ function ppNaamRol(){
     if (t.dataset.draag){ mpBroekZet(t.dataset.draag); pp.kijk = null; return ppWinVul(); }
     if (t.dataset.koop){ const id = t.dataset.koop; return ppKoop(id).then(a => { if (a && a.ok){ mpBroekZet(id); pp.kijk = null; ppWinVul(); } }); }
     if (t.id === 'ppnaamrol') return ppNaamRol();
+    if (t.dataset.huid){ mpHuidZet(t.dataset.huid); pp.kijk = null; return ppWinVul(); }
+    if (t.dataset.koophuid){ const id = t.dataset.koophuid; return ppKoop('huid_' + id).then(a => { if (a && a.ok){ mpHuidZet(id); pp.kijk = null; ppWinVul(); } }); }
     if (t.dataset.naam){ pvpEl('mpnaam').value = t.dataset.naam; mpNaamZet(t.dataset.naam); return; }
+    if (t.dataset.huidreset){ huidAfstelReset(t.dataset.huidreset); pp.kijk = 'huid:' + t.dataset.huidreset; return ppWinVul(); }
+    if (t.id === 'pphuidkopie'){
+      const ta = pvpEl('pphuidtekst'); ta.value = huidAfstelTekst(); ta.classList.add('on'); ta.select();
+      try { navigator.clipboard.writeText(ta.value).catch(() => {}); } catch (x){}
+      return;
+    }
     if (t.id === 'pppingo'){ pp.pin = (pvpEl('pppin').value || '').trim(); tlogZet(PP.pinKey + '.' + ppNaam(), pp.pin); ppVraag(true); }
   });
   w.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pppin') pvpEl('pppingo').click(); e.stopPropagation(); });
+  // een kleur afstellen: niet opnieuw opbouwen (dan valt de kleurkiezer dicht), alleen het staaltje en Amir
+  w.addEventListener('input', e => {
+    const a = e.target.dataset && e.target.dataset.afstel;
+    if (!a) return;
+    const [id, j] = a.split(':');
+    huidAfstelZet(id, +j, e.target.value);
+    pp.kijk = 'huid:' + id;
+    const t = HUID.tinten.find(x => x.id === id), sw = w.querySelector('[data-verloop="' + id + '"]');
+    if (t && sw) sw.style.background = huidVerloop(t);
+  });
   // een outfit die je nog niet hebt: even passen in de lobby, zonder dat de anderen het zien
   w.addEventListener('mouseover', e => { const k = e.target.closest('[data-kijk]'); pp.kijk = k ? k.dataset.kijk : null; });
   w.addEventListener('mouseleave', () => { pp.kijk = null; });
@@ -87794,7 +87948,7 @@ function mpTeamTeken(now){
     if (f < 1){ const [im, st] = beeld(oud.wapen); if (imgReady(im)) mpAmirTeken(g, cv, im, st, oud.broek, 1, fl); }   // de oude vol, de nieuwe komt erover
     else if (oud) pvp.teamOud[p] = null;
     const [im, st] = beeld(pvp.wapen[p]);
-    if (imgReady(im)) mpAmirTeken(g, cv, im, st, pvp.broek[p], f, fl);
+    if (imgReady(im)) mpAmirTeken(g, cv, im, st, mpBroekId(p), f, fl);
   }
 }
 // een ander wisselt: onthoud wat hij had (voor het overvloeien) en laat zijn kaart oplichten
@@ -88021,7 +88175,7 @@ function mpTkPortret(cv, p, broek){
   if (!imgReady(img)) return false;
   const [vx, vy, vw, vh] = mpAmirVak(img, stok), kop = stok ? MP_TK.kopStok : MP_TK.kop;
   const w = vw * kop[2], x = vx + vw * kop[0], y = vy + vh * 0.02 + vw * kop[1];
-  const bron = broekBeeld(img, img, broekKleurVan(broek), mpTkKaart[p].bb || (mpTkKaart[p].bb = document.createElement('canvas')));
+  const bron = broekBeeld(img, img, broekKleurVan(mpBroekId(p) || broek), mpTkKaart[p].bb || (mpTkKaart[p].bb = document.createElement('canvas')));
   const g = cv.getContext('2d');
   g.clearRect(0, 0, cv.width, cv.height);
   g.save();
@@ -88081,7 +88235,7 @@ function pvpVerbonden(conn, host){
   pvp = { host, mij: host ? 0 : null, peers: {}, nets: {}, anders: {}, spelers: host ? [0] : [], sc: [0, 0, 0], ronde: 1, fase: host ? 'lobby' : 'welkom',
           t: 0, zendT: 0, sn: 0, wn: 0, jn: 0, laatsteAtk: -1, laatsteSw: -1, laatsteJav: null, mijn: null,
           raakSteek: -1, raakZwaai: -1, raakSpeer: -1, jVorig: null, bannerT: 0, rematch: [false, false, false], beelden: {}, weg: false,
-          inst: host ? mpLaadInst() : mpStandaard(), klaar: false, klaarVan: {}, regels: null, broek: [null, null, null], broekVan: null, broekT0: 0, wapen: [null, null, null], naam: [null, null, null] };
+          inst: host ? mpLaadInst() : mpStandaard(), klaar: false, klaarVan: {}, regels: null, broek: [null, null, null], huid: [null, null, null], broekVan: null, broekT0: 0, wapen: [null, null, null], naam: [null, null, null] };
   pvpNetStart();                                    // de ping en de speelbuffer (zie "de netcode"); het snelle kanaal per peer
   if (host){ pvp.broek[0] = mpBroekEigen(0); pvpGastErbij(conn); mpLobbyOpen(); }
   else { pvpPeerNieuw(conn, 0); pvpStatus('Connected, joining the lobby...'); }
@@ -88108,7 +88262,7 @@ function pvpGastErbij(conn){
   const tok = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
   (pvp.tokens || (pvp.tokens = {}))[p] = tok;       // waarmee hij na een refresh terugkomt (MP_TERUG)
   pvpStuur(pvp.peers[p], { t: 'welkom', mij: p, p: 0, tok, code: pvpHostCode });
-  for (const q of pvp.spelers) if (q !== p && pvp.broek[q]) pvpStuur(pvp.peers[p], { t: 'broek', id: pvp.broek[q], p: q });
+  for (const q of pvp.spelers) if (q !== p && pvp.broek[q]){ pvpStuur(pvp.peers[p], { t: 'broek', id: pvp.broek[q], p: q }); pvpStuur(pvp.peers[p], { t: 'huid', id: pvp.huid[q] || null, p: q }); }
   for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pvp.peers[p], { t: 'wapen', w: pvp.wapen[q], p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.naam[q]) pvpStuur(pvp.peers[p], { t: 'naam', n: pvp.naam[q], p: q });
   if (pvp.fase === 'lobby' && pvp.spelers.length > 2){ pvpZend({ t: 'lobby', inst: pvp.inst, spelers: pvp.spelers }); mpLobbyToon(); mpBroekToon(); }
@@ -88118,7 +88272,7 @@ function pvpGastWeg(p, t){
   if (!pvp || !pvp.host || !pvp.peers[p]) return;
   const pe = pvp.peers[p], naam = mpSpelerNoem(p) || 'A player';
   if (pvp.coop && pvp.fase === 'coop' && pvp.tokens && pvp.tokens[p])   // Co-op: zijn plek blijft vrij tot hij terugkomt (MP_TERUG)
-    (pvp.terugPlek || (pvp.terugPlek = {}))[pvp.tokens[p]] = { broek: pvp.broek[p], naam: pvp.naam[p], wapen: pvp.wapen[p] };
+    (pvp.terugPlek || (pvp.terugPlek = {}))[pvp.tokens[p]] = { broek: pvp.broek[p], huid: pvp.huid[p], naam: pvp.naam[p], wapen: pvp.wapen[p] };
   delete pvp.peers[p]; delete pvp.anders[p]; delete pvp.nets[p]; delete pvp.klaarVan[p];
   if (pe.snelDc) try { pe.snelDc.close(); } catch (e){}
   try { pe.conn.close(); } catch (e){}
@@ -88205,7 +88359,7 @@ function mpTerugAan(conn, tok){
   const plek = pvp.terugPlek && pvp.terugPlek[tok];
   let oud;
   if (pvp.peers[p]){                                 // de refresh is nog niet gemerkt: de oude lijn stil weg
-    oud = { broek: pvp.broek[p], naam: pvp.naam[p], wapen: pvp.wapen[p] };
+    oud = { broek: pvp.broek[p], huid: pvp.huid[p], naam: pvp.naam[p], wapen: pvp.wapen[p] };
     const pe = pvp.peers[p];
     delete pvp.peers[p]; delete pvp.anders[p]; delete pvp.nets[p];
     if (pe.snelDc) try { pe.snelDc.close(); } catch (e){}
@@ -88215,9 +88369,9 @@ function mpTerugAan(conn, tok){
   if (pvp.terugPlek) delete pvp.terugPlek[tok];
   const pe = pvpPeerNieuw(conn, p);
   if (!pvp.spelers.includes(p)) pvp.spelers = pvp.spelers.concat(p).sort((a, b) => a - b);
-  pvp.broek[p] = oud.broek; pvp.naam[p] = oud.naam; if (oud.wapen) pvp.wapen[p] = oud.wapen; pvp.rematch[p] = false; pvp.klaarVan[p] = false;
+  pvp.broek[p] = oud.broek; pvp.huid[p] = oud.huid || null; pvp.naam[p] = oud.naam; if (oud.wapen) pvp.wapen[p] = oud.wapen; pvp.rematch[p] = false; pvp.klaarVan[p] = false;
   pvpStuur(pe, { t: 'welkom', mij: p, p: 0, tok, code: pvpHostCode, terug: 1 });
-  for (const q of pvp.spelers) if (q !== p && pvp.broek[q]) pvpStuur(pe, { t: 'broek', id: pvp.broek[q], p: q });
+  for (const q of pvp.spelers) if (q !== p && pvp.broek[q]){ pvpStuur(pe, { t: 'broek', id: pvp.broek[q], p: q }); pvpStuur(pe, { t: 'huid', id: pvp.huid[q] || null, p: q }); }
   for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pe, { t: 'wapen', w: pvp.wapen[q], p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.naam[q]) pvpStuur(pe, { t: 'naam', n: pvp.naam[q], p: q });
   for (const q of pvpGasten()) if (q !== p) pvpStuur(pvp.peers[q], { t: 'terugIn', wie: p, spelers: pvp.spelers, broek: oud.broek, wapen: oud.wapen, naam: oud.naam, p: 0 });
@@ -88381,7 +88535,13 @@ function pvpZendAan(p, o){
   if (pvp.host) pvpStuur(pvp.peers[p], o);
   else pvpStuur(pvp.peers[0], p === 0 ? o : Object.assign(o, { naar: p }));
 }
-function pvpBanner(t, dur){ pvp.banner = t; pvp.bannerT = dur || 0; pvpHud(); }
+// een melding met voorrang (prio: Kivuli in het dorp, het alarm en de sabotage van de spionnen) blijft zijn tijd staan; een gewone
+// melding die dan komt ("Round 3 in 25 s", "Double Kill") wacht erachter en komt daarna (pvp.bannerNa). Leeg ('') wist alles
+// (Tom, 05-12-2026: de melding van Kivuli werd meteen overschreven door het aftellen van de pauze)
+function pvpBanner(t, dur, prio){
+  if (t && !prio && pvp.bannerPrio && pvp.bannerT > 0){ pvp.bannerNa = [t, dur || 0]; return; }
+  pvp.banner = t; pvp.bannerT = dur || 0; pvp.bannerPrio = !!(t && prio && dur); if (!t || prio) pvp.bannerNa = null; pvpHud();
+}
 // ---- multiplayer: samen beginnen ----
 // Een potje (Co-op, de Co-op episode, het Duel) begint pas als elke laptop geladen is: tot dan blijft bij iedereen
 // het laadscherm staan, met "Waiting for ..." (laadStap vraagt mpLaadVast). Een gast die klaar is stuurt 'geladen',
@@ -88417,7 +88577,7 @@ function pvpOntvang(m){
   if (pvpPingIn(m)) return;                         // de ping (zie "de netcode")
   if (m.t === 'welkom'){                            // de host geeft mij mijn slot: nu pas de lobby
     if (pvp.host || pvp.mij != null) return;
-    pvp.mij = m.mij; pvp.broek[pvp.mij] = mpBroekEigen(pvp.mij);
+    pvp.mij = m.mij; pvp.broek[pvp.mij] = mpBroekEigen(pvp.mij); pvp.huid[pvp.mij] = huidEigen();
     if (typeof m.tok === 'string'){ pvp.terugTok = m.tok; pvp.terugCode = m.code || pvpEl('pvpcode').value.trim().toUpperCase(); }   // MP_TERUG
     pvpTerugTok = null;
     if (m.terug){ pvpStatus('Rejoining the game...'); return; }   // terug na een refresh: geen lobby, 'herin' komt zo
@@ -88466,6 +88626,8 @@ function pvpOntvang(m){
     if (pvp.fase === 'lobby'){ mpLobbyToon(); mpBroekToon(); }
   } else if (m.t === 'broek'){
     mpBroekAnder(m.p, m.id);
+  } else if (m.t === 'huid'){                          // de huidtint van een ander (HUID)
+    if (pvp.huid && m.p != null && m.p !== pvp.mij){ pvp.huid[m.p] = HUID.tinten.some(t => t.id === m.id) ? m.id : null; mpTeamToon(); }
   } else if (m.t === 'wapen'){
     mpWapenAnder(m.p, m.w);
   } else if (m.t === 'klaar'){
@@ -88740,7 +88902,7 @@ function pvpStap(rdt){
     if (pvp.host) pvpGastWeg(+k, 'Lost the connection to the other player.'); else pvpWeg('Lost the connection to the host.');
     if (!pvp) return;
   }
-  if (pvp.bannerT > 0){ pvp.bannerT -= rdt; if (pvp.bannerT <= 0){ pvp.banner = ''; pvpHud(); } }
+  if (pvp.bannerT > 0){ pvp.bannerT -= rdt; if (pvp.bannerT <= 0){ const na = pvp.bannerNa; pvp.bannerPrio = false; pvp.bannerNa = null; if (na) pvpBanner(na[0], na[1]); else { pvp.banner = ''; pvpHud(); } } }
   if (!pvp.coop) duelStap(rdt);                     // het Duel: de winkel na het laden, de blindheid en de golf van de grondklap
   if (atkFrame >= 0 && (pvp.laatsteAtk < 0 || atkFrame < pvp.laatsteAtk || atkStok !== pvp.laatsteStok)) pvp.sn++;
   pvp.laatsteStok = atkStok;
@@ -88863,7 +89025,7 @@ function pvpSchaduwen(groundY, scale, cx){
     if (drukAmirSober() || !im){
       drukEllips(sx, shY, CHAR_H * scale * DRUKTE.amirHalf, DRUKTE.amirAlfa * Math.max(0, 1 - hoog / AMIR_SCHADUW.weg));
     } else {
-      const kl = broekKleurVan(pvp.broek[p]);
+      const kl = broekKleurVan(mpBroekId(p));
       const vorm = (kl && kl.skin && mkSkinVan(im, kl.skin)) || im;
       const w = g.dw * scale, hh = g.dh * scale, x = sx + g.dx * scale, y = voet + g.dy * scale;
       const fc = fakkelCast(g.x, vloer);
@@ -88878,7 +89040,7 @@ const pvpBroekCv = {};                              // per slot een eigen doek v
 // tenue (of als er iets nog laadt) het gewone worpframe in zijn kleur
 function pvpRigBeeld(p, rigS, speer){
   const cv = pvpBroekCv[p] || (pvpBroekCv[p] = document.createElement('canvas'));
-  const kl = broekKleurVan(pvp.broek[p]), fase = rigS[1], i = +rigS[2] || 0, h = +rigS[3] || 0;
+  const kl = broekKleurVan(mpBroekId(p)), fase = rigS[1], i = +rigS[2] || 0, h = +rigS[3] || 0;
   if (rigMkBeeld(fase, i, h, kl, speer, cv)) return cv;
   const oud = thrImgs[fase === 'pose' ? THR_WIND : Math.min(THR_N - 1, i + 7)];
   return imgReady(oud) ? broekBeeld(oud, oud, kl, cv, speer) : null;
@@ -88906,7 +89068,7 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
     // zijn speersoort, het vaantje en zijn gif (MK_LOS); mkGifPunt is de druppel van mijn eigen speer, die blijft van mij
     const gifPunt = mkGifPunt;
     let kb;
-    try { kb = rigS ? im : broekBeeld(im, im, broekKleurVan(pvp.broek[p]), pvpBroekCv[p] || (pvpBroekCv[p] = document.createElement('canvas')),
+    try { kb = rigS ? im : broekBeeld(im, im, broekKleurVan(mpBroekId(p)), pvpBroekCv[p] || (pvpBroekCv[p] = document.createElement('canvas')),
                          { s: typeof g.sp === 'string' && SPEER_SOORTEN[g.sp] ? g.sp : null, w: +g.vw || 0, g: g.gi > 0 ? 1 : 0, ab: g.ab > 0 ? 1 : 0 }); }
     finally { mkGifPunt = gifPunt; }
     islotMirTeken(p, g.hu > 0 ? amirRood(kb, Math.min(0.75, g.hu * 2)) : kb, w, h);
@@ -90294,7 +90456,7 @@ function mpcKillKijk(){
   }
   for (const o of C.gezien.keys()) if (!nu.has(o)) C.gezien.delete(o);
 }
-function mpcBanner(t, dur){ pvpBanner(t, dur); if (pvp.host) pvpZend({ t: 'cb', b: t, d: dur || 0 }); }
+function mpcBanner(t, dur, prio){ pvpBanner(t, dur, prio); if (pvp.host) pvpZend({ t: 'cb', b: t, d: dur || 0, pr: prio ? 1 : 0 }); }
 // elk beeld bij de host: de rondes, de tonnen, de revive en het einde
 function mpcHostStap(dt){
   const C = pvp.coop, R = pvp.regels.coop;
@@ -90749,7 +90911,7 @@ function mpCoopOntvang(m){
     if (m.voor === pvp.mij && dead) mpcOpstaan(m.x, m.h);
     return true;
   }
-  if (m.t === 'cb'){ pvpBanner(m.b, m.d); if (m.b === JAS_ALARM.tekst || jasMeldIs(m.b)) jasAlarm(); return true; }   // het alarm van de spionnen ook bij de gast, ook bij de sabotage
+  if (m.t === 'cb'){ pvpBanner(m.b, m.d, !!m.pr); if (m.b === JAS_ALARM.tekst || jasMeldIs(m.b)) jasAlarm(); return true; }   // het alarm van de spionnen ook bij de gast, ook bij de sabotage
   if (m.t === 'cs'){ if (!pvp.host){ C.ronde = m.r; C.score = m.s; C.kills = m.k; if (m.f !== 'uit') C.fase = m.f; if (m.ri) pvp.run = m.ri;
                                       if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); if (m.rd) raidNetIn(m.rd); } return true; }
   if (m.t === 'cv'){ if (!pvp.host) mpcVersieZet(m.v); return true; }
@@ -90894,7 +91056,7 @@ function mpSoloOpen(){
   pvp = { host: true, solo: true, mij: 0, peers: {}, nets: {}, anders: {}, spelers: [0], sc: [0, 0, 0], ronde: 1, fase: 'lobby',
           t: 0, zendT: 0, sn: 0, wn: 0, jn: 0, qs: 0, qv: 0, laatsteAtk: -1, laatsteSw: -1, laatsteJav: null, mijn: null,
           raakSteek: -1, raakZwaai: -1, raakSpeer: -1, jVorig: null, bannerT: 0, rematch: [false, false, false], beelden: {}, weg: false,
-          inst, klaar: false, klaarVan: {}, regels: null, broek: [null, null, null], broekVan: null, broekT0: 0, wapen: [null, null, null], naam: [null, null, null] };
+          inst, klaar: false, klaarVan: {}, regels: null, broek: [null, null, null], huid: [null, null, null], broekVan: null, broekT0: 0, wapen: [null, null, null], naam: [null, null, null] };
   pvp.broek[0] = mpBroekEigen(0);
   pvpStatus('');
   showMenu('menuPvp');
