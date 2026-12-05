@@ -831,7 +831,8 @@ een bout van een schutter met de poort als doel die in het hout slaat kost een l
 een leven per `RAID.poort.perHyena` keer het ritme (`bijHyena`). Een slang of schorpioen aarzelt `RAID.poort.glip` s en glipt
 dan onder de planken door naar binnen (`raidGlipStap`, niet midden in een beet of uitval, `RAID_GLIP_RUST`); die doen de poort
 en de deur van het huis niets (`RAID_POORT_GLIP`) en zoeken de spelers op. Is de poort kapot, dan gaan zij naar de gang
-(het doel `'G'` in `raidPoortDoel`, de stand van de wal, zonder klap) en vandaar naar de spelers. Een klap van een dier of de kooiman in de update
+(het doel `'G'` in `raidPoortDoel`, de stand van de wal, zonder klap) en vandaar naar de spelers. Een schorpioen ver van de poort
+schuift zijn patrouille mee naar de poort (`raidScorpLok`), want hij valt pas aan als hij iets ziet. Een klap van een dier of de kooiman in de update
 telt niet via `hurtPlayer` (`mpcWissel.dier`), alleen in `raidPoortStap`. De chaser slaat niet op de poort: die klimt over de wal
 naar je toe en springt binnen af (zie "de klimsprong" in `notities/bandiet.md`). Wie voor de poort staat slaat er een leven af,
 per mens een keer per `RAID.poort.per` s (wie voor de poort staat: binnen `bij` Amir, de zweepman binnen `bijZweep`, want hij slaat van verder) en de poort hooguit een keer per `RAID.poort.rust` s (`raidPoortStap`, bij de host
