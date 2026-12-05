@@ -36,9 +36,9 @@ const srv = http.createServer((q, r) => {
   meld(xs.size > 2 || acts.size > 2, 'hij wandelt (' + [...acts].join(', ') + ')');
   meld(await p.evaluate(() => drp.x <= DRP.pad.r + 5 && drp.x >= DRP.pad.l - 5), 'binnen het pad van het dorp');
   // de zak neer en weer op
-  await p.evaluate(() => { drp.x = -8000; drpDoe('neer'); });
+  await p.evaluate(() => { drp.x = -8000; drp.zak = null; drp.mode = 'rust'; drp.naKijk = false; drpDoe('neer'); });   // een zak die al lag eerst weg
   await wacht(2600); await foto('neer');
-  await p.waitForFunction(() => drp.zak, null, { timeout: 10000 });
+  await p.waitForFunction(() => drp.zak && drp.act !== 'neer', null, { timeout: 10000 });
   meld(true, 'de zak ligt op de grond');
   await wacht(1500); await foto('weg_van_zak');
   meld(await p.evaluate(() => drp.act === 'loop' && drp.anim.startsWith('loopz')), 'hij loopt weg zonder zak');
