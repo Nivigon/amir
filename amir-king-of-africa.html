@@ -88045,7 +88045,7 @@ function mpTkStap(){
   const nu = performance.now(), bak = mpTkBakNu(nu);
   for (const p of ps){
     const K = mpTkKaart[p], g = pvpAnderNu(p) || {};
-    const d = !!g.d, l = Math.max(0, g.l | 0), max = Math.max(pvp.levens || 3, l);
+    const d = !!g.d, l = Math.max(0, g.l | 0), max = Math.max(g.lm || pvp.levens || 3, l);   // lm: zijn eigen maximum (een gekocht Extra life)
     const broek = pvp.broek[p] || 'homefinder', naam = mpSpelerNoem(p) || 'Player ' + (p + 1);
     const sl = [d, d && g.rz ? 1 : 0, l, max, g.zc | 0, g.bc | 0, broek, naam].join('|');
     if (sl !== K.sl){
@@ -88923,7 +88923,7 @@ function pvpStap(rdt){
     pvpZendSnel(Object.assign({ t: 's', q: ++pvp.qs, tm: +pvpNu().toFixed(3), ak: pvp.coop && !pvp.host && pvp.nets[0] ? pvp.nets[0].v.q : undefined, x: Math.round(playerX()), h: Math.round(ph), f: facing, hu: +hurt.toFixed(2),
       sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
       iv: invuln > 0 ? 1 : 0, bk: pvp.coop && stokBlokOp() ? 1 : undefined, du: +duckT.toFixed(2), ds: +duckShare.toFixed(2), ...mkSpeerZend(),
-      bl: pvpBlindT > 0 ? 1 : undefined, lm: pvp.dw ? pvp.levens : undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof, en mijn hartjes (Extra life)   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
+      bl: pvpBlindT > 0 ? 1 : undefined, lm: pvp.levens || undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof; lm: mijn maximum aan levens (Extra life uit de winkel), ook in Co-op, anders tekent de ander mij met zijn eigen maximum   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
   }
   if (pvp.coop) mpcVriesWacht(rdt);                 // Co-op: een freeze die niet afloopt laat Amir niet voorgoed staan
   if (pvp.coop) mpcSlagWacht(rdt);                  // Co-op: een slag die op een frame blijft staan gaat los, en de stand gaat naar de tester-logging
@@ -89080,7 +89080,7 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
   ctx.fillStyle = pvp.coop ? '#4fc36b' : '#e0412b'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;   // een teamgenoot groen
   ctx.beginPath(); ctx.moveTo(sx - r * 1.6, kop - r * 2.6); ctx.lineTo(sx + r * 1.6, kop - r * 2.6); ctx.lineTo(sx, kop - r * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
-  const nl = g.lm || pvp.levens || 3;                // het Duel: zijn eigen aantal (Extra life uit de winkel)
+  const nl = Math.max(g.lm || pvp.levens || 3, g.l || 0);   // zijn eigen maximum (Extra life uit de winkel), in het Duel en in Co-op
   spelerBalk(sx, kop - r * 4.4 - hpBalkHoog(CHAR_H * scale) / 2, g.l || 0, nl, scale);   // zijn levens in blokjes, net als die van jezelf
   mpNaamTeken(p, sx, kop - r * 8, scale, g.d ? 0.55 : 1);   // zijn naam erboven (mpNamenZien)
   reiAgStreepTeken(p, sx, kop - r * (mpNamenZien() ? 11.5 : 7.5), scale);   // Reinier koos hem net (REI.aggro): het rode streepje boven zijn naambordje
