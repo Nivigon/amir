@@ -13,6 +13,10 @@ zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op
   (`ronde - 1`: wie in ronde 1 sterft krijgt niets), een uitgespeelde episode of campaign (`eind` met `epAlles`, ook The Clay
   City solo) geeft `PP_EPISODE` (10). Een gewoon level, feedback en de eerste regel van de dag geven niets meer, en er is
   geen daglimiet. Een nieuwe naam begint met 20 (`PP_WELKOM`), ook de testers die er al waren. De designer verdient niets en bezit alles.
+- **De designer bezit alles, ook wat er later bijkomt** (op verzoek van de opdrachtgever, 05-12-2026): elke outfit, elke huidtint, elke
+  grappige naam (de hele lijst `PP.namen` staat in zijn Wardrobe, en de dobbelsteen kost hem niets) en elk toekomstig item in
+  de Wardrobe. Een nieuw item vraagt daarom zijn bezit altijd via `ppHeeft(id)`, of voor een soort met een voorvoegsel via
+  `ppBezitLijst(voor, alles)`, nooit via `pp.bezit` zelf; zo krijgt de designer het zonder extra werk.
 - **Grappige namen**: in de Wardrobe voor 1 punt een willekeurige naam uit `PP.namen` als naambordje (`ppNaamRol`); een
   gekochte naam blijft in je bezit (`naam:<naam>`) en zet je met een klik weer op. De dobbelsteen naast het naamveld blijft gratis.
 - **Pincode**: de eerste keer dat het spel voor een naam het saldo vraagt (`?actie=pp`), maakt het script een pin van vier
