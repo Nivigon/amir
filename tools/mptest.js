@@ -36,6 +36,9 @@
 //                                        zijn, de host (speer) opent, de bijl blijft liggen, dicht bij een nieuwe ronde, de winkel
 //                                        wacht, de gast (stokken) pakt de bijl, leeg en weg
 //   node tools/mptest.js --slagvast --spelers 2 --stokken gast   het vangnet voor een slag die op een frame blijft staan (mpcSlagWacht)
+//   node tools/mptest.js --geheim --kaart ishmul   het geheim van de winkel bij elke speler: Duka draait zich om en ieder
+//                                        springt over de toonbank (met --kiv eerst Kivuli, tot Duka terug is; met --schap
+//                                        springt hij als Duka bij het schap staat en sluipt hij gebukt naar het doek)
 //   node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast   Duka en Kovu: de gast en de host geven Duka de bijl,
 //                                        iedereen ziet de reeks, Kovu op het beeld waar de balk zijn hand verlaat
 //   node tools/mptest.js --zilverhart --stokken host   Silver Pride: de gast valt, de host legt het hart neer, de gast komt eruit
@@ -588,6 +591,69 @@ async function kovuRaakProef(R){
 // van de gast, Kovu vliegt bij allebei naar de gast en de gast krijgt hem als hij landt. Dan de host; een derde keer: Ready
 // van iedereen tijdens de reeks, het aftellen wacht op Duka en de winkel gaat pas na de overhandiging dicht; en een vierde
 // keer met DKOVU.wachtMax 0: de winkel gaat dan wel meteen dicht en Kovu komt er toch. De reeks op drievoudige snelheid.
+// --geheim: het geheim van de winkel bij elke speler. Iedereen in de winkel (Ishmul of The Raid), de host laat Duka zich
+// omdraaien (achterin, rug), en elke speler springt tegen de toonbank aan naar links: komt hij erachter?
+// node tools/mptest.js --geheim --kaart ishmul
+async function geheimProef(R){
+  const H = R[0];
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  const metKiv = args.includes('--kiv');
+  await H.page.evaluate(k => { Object.assign(pvp.regels.coop, k ? { kivuli: 1, kivVaak: 1, kivDuka: 1 } : { kivuli: 0 }); const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); }, metKiv);
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel && !stadTrapFade && !!binnenBij(world), null, 15000), r.wie + ': in de winkel');
+  await wacht(800);
+  if (metKiv){
+    for (const r of R) console.log('  ' + r.wie + ' kiv: ' + JSON.stringify(await r.page.evaluate(() => ({ aan: kiv.aan, v: kiv.v, duka: kiv.duka, fase: kiv.fase, dicht: kivToonbankDicht() }))));
+    meld(await tot(H.page, () => kivKanPraat(), null, 15000) && await H.page.evaluate(() => kivPraat()), 'de host praat met Kivuli');
+    await wacht(1500);
+    for (const r of R) console.log('  ' + r.wie + ' klok: ' + await r.page.evaluate(() => kiv.klok == null ? 'geen' : kiv.klok.toFixed(1)));
+    for (const r of R) await r.page.evaluate(() => { if (kiv.klok != null) kiv.klok = 0.1; });   // de klok om: hij vertrekt, Duka komt terug
+    for (const r of R) meld(await tot(r.page, () => !kivToonbankDicht(), null, 30000), r.wie + ': Duka is terug, de toonbank is open (' + JSON.stringify(await r.page.evaluate(() => ({ fase: kiv.fase, df: kiv.dukaFase, x: Math.round(kiv.x || 0), duka: winkelMan.fase + '/' + winkelMan.anim }))) + ')');
+  }
+  const stand = () => { const b = binnenBij(world), w = b && b.winkel; return { aan: winkelGeheim.aan, achter: winkelGeheim.achter, kivDicht: kivToonbankDicht(), anim: winkelMan.anim, fase: winkelMan.fase, rug: dukaRug(winkelMan), om: winkelGeheimOm(), world: Math.round(world), wx: w ? w.x : null, ph: Math.round(ph), scale: +nowScale().toFixed(3), geheim: !!(w && w.geheim), dukaGast: dukaGast() }; };
+  for (const r of R) console.log('  ' + r.wie + ' voor: ' + JSON.stringify(await r.page.evaluate(stand)));
+  if (args.includes('--schap')){
+    // de schap-actie: Duka staat even met zijn rug naar de winkel (DUKA.anims.schap.om). Haal je zo het doek, gebukt?
+    for (const r of [...R.slice(1), R[0]]){
+      await H.page.evaluate(() => { dukaRegie = null; const M = winkelMan; M.fase = 'actie'; dukaZet(M, 'schap'); M.t = 0; });
+      await r.page.evaluate(() => { const b = binnenBij(world); world = b.winkel.x + PLAYER_HALF_W * CHAR_H * nowScale() + 2; ph = 0; onGround = true; jump = null; facing = -1; winkelGeheim.achter = false; });
+      meld(await tot(r.page, () => winkelGeheimOm(), null, 5000), r.wie + ': Duka bij het schap, met zijn rug naar de winkel');
+      const t0 = Date.now();
+      await r.page.evaluate(() => { keys['ArrowLeft'] = true; startJump(); });
+      await tot(r.page, () => winkelGeheim.achter && onGround && ph < 2, null, 3000);
+      const land = (Date.now() - t0) / 1000;
+      const maat = await r.page.evaluate(() => { const b = binnenBij(world), w = b.winkel; return { tot: Math.round(world - winkelGeheimDeurX(w, nowScale())), kruip: Math.round(330 * walkK() * CRAWL_SPEED), lopen: Math.round(330 * walkK()), vrij: Math.round(WINKEL.geheim.vrij * (w.x - winkelGeheimDeurX(w, nowScale()))) }; });
+      await r.page.evaluate(() => { keys['ArrowDown'] = true; keys['ArrowLeft'] = true; });
+      const uit = await r.page.evaluate(() => new Promise(res => { const t0 = performance.now(); const id = setInterval(() => {
+        const b = binnenBij(world), dx = b && b.winkel ? winkelGeheimDeurX(b.winkel, nowScale()) : NaN;
+        const klaar = Math.abs(world - dx) < 60 || world < dx;
+        if (dukaRegie || klaar || performance.now() - t0 > 12000){ clearInterval(id); res({ gesnapt: !!dukaRegie, bijDoek: klaar, s: +((performance.now() - t0) / 1000).toFixed(2), nog: Math.round(world - dx), duka: winkelMan.anim + ' ' + dukaNr(winkelMan) }); }
+      }, 20); }));
+      await r.page.evaluate(() => { keys['ArrowDown'] = false; keys['ArrowLeft'] = false; });
+      if (uit.gesnapt){ const t1 = Date.now(); await tot(r.page, () => !dukaRegie, null, 20000); uit.vast = +((Date.now() - t1) / 1000).toFixed(1); uit.voorToonbank = await r.page.evaluate(() => { const b = binnenBij(world); return !!b && world > b.winkel.x; }); }
+      console.log('  ' + r.wie + ': geland na ' + land.toFixed(2) + ' s, maat ' + JSON.stringify(maat) + ', daarna ' + JSON.stringify(uit));
+      await r.page.evaluate(() => { winkelGeheim.achter = false; winkelGeheim.betrap = 0; winkelGeheim.sluip = 0; dukaRegie = null; const b = binnenBij(world) || binnenLijst()[0]; world = b.winkel.x + 300; });
+      await wacht(1500);
+    }
+    return;
+  }
+  for (let ronde = 0; ronde < 2; ronde++){
+    for (const r of [...R.slice(1), R[0]]){   // de gasten eerst: wordt de host gesnapt, dan draait Duka zich bij iedereen om
+      await H.page.evaluate(() => { dukaRegie = null; const M = winkelMan, o = winkelOpbouw(M.w); M.pos = M.doel = Math.min(0.97, (o.tbB - o.deurX + WINKEL.geheim.achterNaast) / o.tbB); M.fase = 'achterin'; M.flip = false; dukaZet(M, 'rug'); M.klok = 60; });
+      await wacht(1200);
+      await r.page.evaluate(() => { const b = binnenBij(world); world = b.winkel.x + PLAYER_HALF_W * CHAR_H * nowScale() + 2; ph = 0; onGround = true; jump = null; facing = -1; keys['ArrowLeft'] = true; });
+      await wacht(300);
+      const voor = await r.page.evaluate(stand);
+      await r.page.evaluate(() => { keys['ArrowLeft'] = true; startJump(); window.__phMax = 0; window.__phT = setInterval(() => { window.__phMax = Math.max(window.__phMax, ph); }, 10); });
+      await wacht(700);
+      await r.page.evaluate(() => { keys['ArrowLeft'] = false; });
+      await wacht(900);
+      const na = await r.page.evaluate(stand); na.phMax = await r.page.evaluate(() => { clearInterval(window.__phT); return Math.round(window.__phMax); });
+      meld(na.achter && na.world < na.wx, r.wie + ' (ronde ' + (ronde + 1) + '): over de toonbank. voor ' + JSON.stringify(voor) + ' na ' + JSON.stringify(na));
+      // weer terug voor de toonbank, en het geheim niet laten afgaan
+      await r.page.evaluate(() => { winkelGeheim.achter = false; winkelGeheim.betrap = 0; winkelGeheim.sluip = 0; dukaRegie = null; const b = binnenBij(world) || binnenLijst()[0]; world = b.winkel.x + 300; });
+    }
+  }
+}
 // node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast
 async function kovuDukaProef(R){
   const [H, G] = R;
@@ -1895,6 +1961,7 @@ async function elk(H, G){
   if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--slagvast')){ await slagVastProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuraak')){ await kovuRaakProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--geheim')){ await geheimProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--baaskist')){ await buitProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ontwapen')){ await ontwProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
