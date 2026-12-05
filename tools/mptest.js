@@ -69,6 +69,7 @@
 //                                        haperingen, de bytes en berichten per seconde over de lijn (per soort bericht), en een
 //                                        CPU-profiel met de functies die de meeste tijd kosten. Met --epkaart 0 of b3 een level
 //                                        van een Co-op episode in plaats van Survival (zonder de proef van --ep)
+//   node tools/mptest.js --huid ebony    iedereen met deze huidtint (HUID), als designer (dan heb je hem): met --profiel de lag
 //   node tools/mptest.js --hostfps 25,30 de host op 25 fps met tot 30 ms hik: de gast hoort nog vloeiend te zien
 //   node tools/mptest.js --geensnel      zonder het nagebootste snelle kanaal (zoals via het relais)
 //   node tools/mptest.js --proef --winkeleerst   met Start in the shop: kijkt na dat ook elke gast in de winkel begint
@@ -1413,6 +1414,7 @@ async function elk(H, G){
         route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
       });
     }
+    if (args.includes('--huid')) await ctx.addInitScript(h => { try { localStorage.setItem('amir.rol', 'designer'); localStorage.setItem('amir.mphuid', h); } catch (e) {} }, opt('--huid', 'ebony'));
     if (wie === 'host' && hostFps[0] > 0) await ctx.addInitScript(([fps, hik]) => {
       const raf = window.requestAnimationFrame.bind(window); let vorig = 0, wacht = 1000 / fps, rij = [], loopt = false;
       const tik = t => {                                 // een gezamenlijke tik: alles wat op dit beeld wacht gaat samen
