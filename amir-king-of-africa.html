@@ -77767,18 +77767,21 @@ function hsOverzichtVul(el, lijst, bijwerken, geenVerbinding){
 // lobby oversloeg (Random map, Rejoin): het laadscherm van Co-op duurt altijd minstens LAAD.coopMin s. In het spel staat
 // onder de score het doel en de beste ronde van het team (#mpdoel). De top 3 komt uit de Sheet (HS.perMap, het tabblad "Highscores per map"): per aantal
 // spelers, op ronde en bij gelijke ronde op score, want het doel is zo lang mogelijk overleven. Zie notities/highscores.md.
-const RAIDKAART = { top: 3, map: 'raid' };
+const RAIDKAART = { top: 3, map: 'raid', perTeam: 3 };   // perTeam: zoveel potjes per team bewaart het script (hsMapRegel)
 function raidKaartLobby(){ return !!(pvp && pvp.inst && pvp.inst.modus === 'coop' && pvp.inst.kaart === RAIDKAART.map); }
 function raidKaartSpel(){ return !!(mpCoopAan() && !pvp.coop.ep && pvp.regels && pvp.regels.kaart === RAIDKAART.map); }
 function raidBeter(a, b){ return (+a.ronde || 0) - (+b.ronde || 0) || (+a.score || 0) - (+b.score || 0); }   // > 0: a is beter
 function raidAantal(team){ return String(team || '').split(' + ').length; }
-// de lijst van The Raid met n spelers, de beste eerst; met e het potje dat net klaar is erbij (als het beter is)
+// de lijst van The Raid met n spelers, de beste eerst; met e het potje dat net klaar is erbij. Elk potje telt apart (het
+// script bewaart per team de beste RAIDKAART.perTeam), dus hetzelfde team mag drie keer in de top 3 staan; het record van
+// een team is zijn eerste regel in deze lijst
 function raidLijst(perMap, n, e){
   const l = (perMap || []).filter(x => x.map === RAIDKAART.map && raidAantal(x.team) === n).map(x => Object.assign({}, x));
-  const team = hsTeam(), k = hsSleutel(team);
+  const team = hsTeam();
   if (e && team){
-    const m = l.find(x => hsSleutel(x.team) === k), nu = { team, ronde: e.ronde, score: e.score, wapen: hsWapens(), nieuw: true };
-    if (!m) l.push(nu); else if (raidBeter(nu, m) > 0) Object.assign(m, nu);
+    // staat dit potje al in de Sheet (de lijst is na het potje opnieuw opgehaald), dan niet twee keer
+    const k = hsSleutel(team), al = l.find(x => hsSleutel(x.team) === k && +x.ronde === +e.ronde && +x.score === +e.score);
+    if (al) al.nieuw = true; else l.push({ team, ronde: e.ronde, score: e.score, wapen: hsWapens(), nieuw: true });
   }
   return l.sort((a, b) => raidBeter(b, a));
 }
@@ -77799,6 +77802,7 @@ function raidTopVul(el, n, lijst, kop){
   w.textContent = i < 0 ? 'none yet' : 'Round ' + (+lijst[i].ronde || 0);
   rk.append(l, w);
   if (i >= 0){ const pl = document.createElement('small'); pl.textContent = '#' + (i + 1) + ' of ' + lijst.length; rk.append(pl); }
+  // het record staat er altijd, ook als de top 3 vol staat met anderen of er voor dit aantal spelers nog niets is
   el.append(rk);
   p(kop || 'Top 3 ' + raidSpelersNaam(n), 'rt');
   if (!lijst.length){ p(n === 1 ? 'No solo raids yet. Be the first.' : 'No raids yet with ' + n + ' players. Be the first.', 'rl'); return; }

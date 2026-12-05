@@ -183,3 +183,48 @@ Gevraagd: bij de solo scores zien of het Mkuki (de speer) of Bhubesi (de stokken
 3. In `hsLijst` en in `hsMapLijst` de `getRange(2, 1, n, 10)` wordt `getRange(2, 1, n, 11)`, en in de `map` erbij:
    `wapen: String(r[10] || '').replace(/^'/, '')`.
 4. Opslaan en **Implementeren, Implementaties beheren**, potloodje, **Versie: Nieuwe versie**, Implementeren.
+
+## The Raid: elk potje telt apart in de top 3 (05-12-2026)
+
+Gevraagd: de top 3 van The Raid is van alle potjes, niet van alle teams. Speelt hetzelfde team drie keer het best, dan
+staat het er drie keer in. Het eigen record ("Your record", "Our record") staat er altijd boven, ook als de top 3 van
+anderen is of er voor dit aantal spelers nog niets is, zodat je ziet waar je naartoe werkt.
+
+- In het spel (`raidLijst`): geen samenvoegen per team meer. Het potje dat net klaar is komt er als eigen regel bij (niet
+  twee keer als de Sheet hem al heeft: zelfde team, ronde en score). Het record van een team is zijn beste regel, en de
+  plek ("#2 of 7") telt nu potjes.
+- Het script bewaart per team en map de beste `RAIDKAART.perTeam` (3) potjes, niet een. Meer hoeft niet: meer dan drie van
+  een team komen nooit in een top 3. Speel je met twee apparaten, dan sturen allebei de uitslag; een potje met dezelfde
+  ronde, score en kills van hetzelfde team komt er maar een keer in.
+- Potjes van voor deze stap zijn weg: het tabblad hield er per team maar een. Vanaf nu komen ze er los in.
+
+**Het Apps Script**: vervang de functie `hsMapRegel` door deze (de rest blijft):
+
+```js
+const HS_MAP_PER = 3;   // zoveel potjes per team en map (RAIDKAART.perTeam in het spel)
+function hsMapRegel(d){
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const sh = hsMapTab(), team = String(d.team).slice(0, 120), map = String(d.map || 'dye').slice(0, 20);
+    const k = team.toLowerCase().replace(/\s+/g, ' ').trim() + '|' + map;
+    const ronde = Number(d.ronde) || 0, score = Number(d.score) || 0, kills = Number(d.kills) || 0, n = sh.getLastRow() - 1;
+    const rij = [k, notitieVeilig(team), team.split(' + ').length, notitieVeilig(map), ronde, score, kills,
+      Number(d.duur_s) || 0, notitieVeilig(d.gespeeld), notitieVeilig(d.tester), notitieVeilig(d.wapens || '')];
+    const alle = n > 0 ? sh.getRange(2, 1, n, 7).getValues() : [];
+    const van = [];   // de regels van dit team: [rijnummer, ronde, score]
+    for (let i = 0; i < alle.length; i++){
+      const r = alle[i];
+      if (String(r[0]) !== k) continue;
+      if (Number(r[4]) === ronde && Number(r[5]) === score && Number(r[6]) === kills) return;   // hetzelfde potje van het andere apparaat
+      van.push([i + 2, Number(r[4]) || 0, Number(r[5]) || 0]);
+    }
+    if (van.length < HS_MAP_PER){ sh.appendRow(rij); return; }
+    van.sort((a, b) => a[1] - b[1] || a[2] - b[2]);   // de slechtste eerst
+    const z = van[0];
+    if (ronde > z[1] || (ronde === z[1] && score > z[2])) sh.getRange(z[0], 1, 1, rij.length).setValues([rij]);
+  } finally { lock.releaseLock(); }
+}
+```
+
+Daarna **Implementeren, Implementaties beheren**, potloodje, **Versie: Nieuwe versie**, Implementeren. `hsMapLijst` hoeft
+niet anders: die geeft al elke regel terug.
