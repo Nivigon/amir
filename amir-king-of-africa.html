@@ -10884,7 +10884,7 @@ const RAID = {
   // wegvalt als er iemand in de gang staat (vaag, 0 tot 1; een vleugje voorkant blijft)
   // per: elke mens voor de poort slaat er hooguit een keer per per s een leven af, bij (Amir) hoe dicht hij erbij moet staan
   // onbereik: zoveel s staat een speler buiten de muur op een hoogte waar een mens niet bij kan voor die mens naar de poort gaat
-  poort: { levens: 7, rust: 0.8, per: 2.4, bij: 1.1, vaag: 0.7, vaagV: 4, door: 2.5, onbereik: 2 },
+  poort: { levens: 7, rust: 0.8, per: 2.4, bij: 1.1, bijZweep: 1.9, vaag: 0.7, vaagV: 4, door: 2.5, onbereik: 2 },   // bijZweep: de zweepman slaat van verder (zijn houd-afstand), anders telde zijn klap nooit
   // de deur van het huis van het dorpshoofd: dezelfde rust en klap als de poort (RAID.poort), maar levens eigen levens
   // (vijf meer dan de poort, raidMax); valt hij, dan
   // komt na val s het eindscherm van Co-op (raidPoortRaak, mpcDodenStap)
@@ -11636,7 +11636,8 @@ function raidPoortStap(){
   const q = raidDoelStuk(); if (!q) return;
   const px = raidPoortX(q), A = CHAR_H * nowScale(), nu = performance.now() / 1000;
   for (const L of [bandieten, schildmannen, zweepmannen, reinieren]) for (const o of L){
-    if (o.mpDoel !== 'P' || !mpcLeeft(o) || Math.abs(o.x - px) > RAID.poort.bij * A) continue;
+    const bij = (L === zweepmannen ? RAID.poort.bijZweep : RAID.poort.bij) * A;
+    if (o.mpDoel !== 'P' || !mpcLeeft(o) || Math.abs(o.x - px) > bij) continue;
     if (nu < (o.mpPoortT || 0)) continue;
     if (o.mpPoortT == null){ o.mpPoortT = nu + RAID.poort.per * (0.4 + Math.random() * 0.4); continue; }   // de eerste klap na een korte aanloop
     if (raidPoortRaak(false, q)) o.mpPoortT = nu + RAID.poort.per;
@@ -43143,7 +43144,7 @@ const DUKA = {
   // lach: "HA! Behind MY countah?" bij het betrappen; groet: als je de winkel opent; dag: als je hem sluit; neurie: af en toe
   // in zijn rust; wie: na Kivuli ("Who was DAT? ... Friend? ... gold teeth", beide wolkjes in een); wat: na een koop bij Kivuli
   geluid: {
-    lach: ['sounds/duka/lach1.mp3', 'sounds/duka/lach2.mp3'], klap: ['sounds/duka/klap.mp3'], gaap: ['sounds/duka/gaap.mp3'],
+    lach: ['sounds/duka/lach1.mp3', 'sounds/duka/lach2.mp3'], klap: [], gaap: [],   // klap en gaap: nog geen opname (anders elke keer een 404)
     groet: ['sounds/duka/groet1.mp3', 'sounds/duka/groet2.mp3'], dag: ['sounds/duka/dag1.mp3', 'sounds/duka/dag2.mp3'],
     neurie: ['sounds/duka/neurie1.mp3', 'sounds/duka/neurie2.mp3'],
     wie: ['sounds/duka/wie1.mp3', 'sounds/duka/wie2.mp3'], wat: ['sounds/duka/wat1.mp3', 'sounds/duka/wat2.mp3'],
@@ -54246,7 +54247,8 @@ function updateSnakes(dt, plats, halfWNow, cliff){
     const s = snakes[i];
     updateSnake(s, dt * kovuTraagK(s), plats, cliff);   // Kovu: in zijn buurt trager (KOVU)
     // a snake you outran keeps chasing forever and blocks a slot: let it go (in een stadje met straten wacht hij in zijn straat)
-    if (Math.abs(s.x - world) > W * 2 + 1600 && !straatAan()) s.state = 'gone';
+    // (een vijand van Co-op niet: die hoort bij de ronde, en de host kan ver van hem staan terwijl een gast of een kooi van The Raid bij hem is)
+    if (Math.abs(s.x - world) > W * 2 + 1600 && !straatAan() && !s.mpSoort) s.state = 'gone';
     if (s.state === 'gone') snakes.splice(i, 1);
   }
   if (snakes.length > 1)
@@ -54520,7 +54522,7 @@ function updateScorps(dt, plats, cliff){
   for (let i = scorps.length - 1; i >= 0; i--){
     const s = scorps[i];
     updateScorp(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
-    if (Math.abs(s.x - world) > W * 2 + 1600) s.state = 'gone';
+    if (Math.abs(s.x - world) > W * 2 + 1600 && !s.mpSoort) s.state = 'gone';   // een vijand van Co-op blijft (zie de slangen)
     if (s.state === 'gone') scorps.splice(i, 1);
   }
 }
@@ -56079,7 +56081,7 @@ function updateHyenas(dt, plats, cliff){
   for (let i = hyenas.length - 1; i >= 0; i--){
     const s = hyenas[i];
     updateHyena(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
-    if (Math.abs(s.x - world) > W * 2 + 1600) s.state = 'gone';
+    if (Math.abs(s.x - world) > W * 2 + 1600 && !s.mpSoort) s.state = 'gone';   // een vijand van Co-op blijft (zie de slangen)
     if (s.state === 'gone') hyenas.splice(i, 1);
   }
   scheidMobs(hyenas, HY_SCHEID * CHAR_H * amirSchaal(), hyMove, dt, plats, cliff, hyScheidHouding);
@@ -57671,7 +57673,10 @@ function krbHoornStap(s, dt, plats, cliff){
       if (speel(H.hoornFps, KRB.n.rol_hoorn - 1)){
         s.stootT = 0;
         krbKlank('hoorn', s.x);
+        const voor = hyenas.length;
         spawnHyenaPack(H.hyenas, 0, null);     // van twee kanten het beeld in
+        // in Co-op (bij de host) zijn het vijanden van Co-op: ze tellen mee voor het eind van de ronde en geven goud
+        if (typeof mpCoopAan === 'function' && mpCoopAan() && pvp.host && s.mpSoort) mpcNaMaak(hyenas.slice(voor), { k: 'hyena', hard: s.mpHard }, null);
       }
     } else if ((s.stootT += dt) >= H.stoot){ s.state = 'pak'; s.set = 'opbergen'; s.frame = KRB.n.opbergen - 1; s.acc = 0; }
     return true;
@@ -88271,6 +88276,7 @@ function pvpGastWeg(p, t){
   if (pe.snelDc) try { pe.snelDc.close(); } catch (e){}
   try { pe.conn.close(); } catch (e){}
   pvp.spelers = pvp.spelers.filter(q => q !== p); pvp.broek[p] = null; pvp.naam[p] = null; pvp.rematch[p] = false;
+  delete DSV.net[p];                                  // een designer-gast die weggaat: de volgende op zijn slot erft de onsterfelijke poort niet
   if (!pvpGasten().length && !(pvp.coop && pvp.fase === 'coop')){ pvpWeg(t || 'The other player left.'); return; }   // Co-op: de host speelt door, de ander kan terugkomen
   pvpZend({ t: 'weg', wie: p });
   mpSpelerWeg(p, naam);
@@ -90217,6 +90223,9 @@ function mpcLevend(){
     if (q.los) continue;
     for (const o of q.l()) if (o.mpSoort && mpcLeeft(o)){ n++; if ((o.base || 0) > 200) boven++; if (o.mpBalkon) balkon++; }
   }
+  // The Raid: een beest dat nog uit zijn kooi stapt (raidKooiOpen, dkLos na ruim een seconde) telt al mee, anders is de
+  // ronde om voor hij buiten is en loopt hij de pauze of de winkel in
+  if (typeof dkLijst !== 'undefined') for (const k of dkLijst) if (k.open === 'mpc' && k.st && k.st.fase === 'open' && k.st.sp) n++;
   return { n, boven, balkon };
 }
 const MPC_DIER = new Set(['slang', 'scorp', 'hyena', 'goudaap']);
@@ -90277,9 +90286,10 @@ function mpcMaak(sp, x, side, base){
   if (sp.k === 'scorp'){ const s = makeScorp(x, side); s.base = base; scorps.push(s); return s; }
   if (sp.k === 'reinier'){ const m = makeReinier(x, side); m.base = base; m.st = 'loop'; m.nader = true; reinieren.push(m); return m; }   // hij loopt op je af, en pas als hij je ziet (REI.zicht) rent hij (nader)
   if (sp.k === 'hyena'){
-    const voor = hyenas.length; spawnHyenaPack(1, side);
-    const nieuw = hyenas.slice(voor); for (const o of nieuw){ o.x = x; o.base = base; o.wacht = 0; }
-    return nieuw;
+    // meteen op x (niet via spawnHyenaPack: die zoekt een plek net buiten beeld en maakt niets als daar alleen ravijn is,
+    // zoals bij een kooi van The Raid terwijl de speler ver weg staat: dan was de vijand stil weg)
+    hyLoad(); const o = makeHyena(x, side, { laughed: false, lachT: Infinity }); o.base = base; o.wacht = 0;
+    hyenas.push(o); return [o];
   }
   if (sp.k === 'goudaap'){ const m = gaapSpawn(x, side); return m; }
   if (sp.k === 'bandiet'){
@@ -90878,7 +90888,7 @@ function mpCoopOntvang(m){
   if (m.t === 'hlvrij'){ if (!pvp.host) hinderVrijLokaal(m.i); return true; }
   if (m.t === 'ton'){ if (!tonnen.some(t => t.mpId === m.d.id)) mpcTonZet(m.d, true); return true; }
   if (m.t === 'tkal'){ if (!pvp.host) tempelKalebasZet(m.i); return true; }      // de host legde een kalebas op het altaar (TEMPEL)
-  if (m.t === 'dzo'){ if (pvp.host) DSV.net[m.p] = !!m.a; return true; }     // een designer-gast: de poort en het huis onsterfelijk (DSV)
+  if (m.t === 'dzo'){ if (pvp.host){ DSV.net[m.p] = !!m.a; if (m.a) DSV.ooit = true; } return true; }     // een designer-gast: de poort en het huis onsterfelijk (DSV); dan telt het potje ook bij de host niet voor de highscores
   if (m.t === 'rpoort'){ if (!pvp.host) raidPoortZet(m.n, m.k === 'huis' ? raidHuis() : raidWal()); return true; }    // een klap op de poort of de deur van het huis van The Raid (RAID)
   if (m.t === 'rkei'){ if (!pvp.host) raidKeiRol(true); return true; }       // de kei rolt weg
   if (m.t === 'rtent'){ if (!pvp.host) raidTentOpen(m.i, true); return true; }   // er komt iemand uit een tent
@@ -90966,6 +90976,7 @@ function mpCoopStart(epI){
   if (pvp.host && !(oud && oud.ep && oud.ep.door)) pvp.run = Math.random().toString(36).slice(2, 10);   // welk potje: de stand van MP_TERUG hoort erbij
   if (!ep) hsVoorVraag();                            // de high scores van voor dit potje (HS)
   if (pvp.host) DSV.net = {};                        // de designer (DSV): een gast stuurt het hieronder opnieuw
+  rdoelLijst = '';                                   // de borden van The Raid (RDOEL) vers: geen wissel of flits uit het vorige potje
   DSV.ooit = tlogRol() === 'designer' && (pzOnst || DSV.poort);
   Object.assign(pvp, { sc: [0, 0, 0], ronde: 1, zendT: 0, anders: {}, sn: 0, wn: 0, jn: 0, laatsteAtk: -1, laatsteSw: -1,
                        laatsteJav: null, mijn: null, jVorig: null, rematch: [false, false, false], levens: 3, banner: '', bannerT: 0 });

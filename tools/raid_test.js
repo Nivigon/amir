@@ -126,6 +126,23 @@ const srv = http.createServer((q, r) => {
   const d3 = await p.evaluate(() => bandieten.map(o => mpcDoel(o)));
   meld(d3.every(d => d === 0), 'Amir weer op de grond buiten: meteen weer het doel (' + d3.join(',') + ')');
   await p.evaluate(() => { bandieten.length = 0; });
+  // de zweepman slaat van verder dan de bandiet: ook zijn klappen tellen op de poort (RAID.poort.bijZweep)
+  await p.evaluate(px => { raidPoortZet(RAID.poort.levens); world = px - 900; ph = 0; facing = 1; zwmLaad();
+    const sp = { k: 'zweepman', hard: false }, o = mpcMaak(sp, px + 700, -1, 0); mpcNaMaak(o, sp, null); }, wal.px);
+  await wacht(14000);
+  const zhp = await p.evaluate(() => raidWal().hp);
+  meld(zhp < 7, 'de zweepman slaat de poort (nog ' + zhp + ' van 7)');
+  await p.evaluate(() => { zweepmannen.length = 0; raidPoortZet(RAID.poort.levens); });
+  // het beest uit een kooi: de ronde wacht tot hij buiten is en dood (mpcLevend telt de kooi die opengaat)
+  const kooiOk = await p.evaluate(() => {
+    const k = dkLijst.find(k => k.open === 'mpc' && DKOOI.beest.has(k.dier) && k.st && k.st.fase === 'dicht'); if (!k) return false;
+    const C = pvp.coop; C.fase = 'golf'; C.rij = []; C.spawnKlok = 0; window.__k = k;
+    raidKooiOpen(k, { k: k.dier === 'slang' ? 'slang' : k.dier, hard: false }); return true;
+  });
+  const kf = [];
+  for (let i = 0; i < 10; i++){ await wacht(200); kf.push(await p.evaluate(() => pvp.coop.fase + '/' + __k.dier + '/' + __k.st.fase + '/' + mpcLevend().n )); }
+  meld(kooiOk && kf.every(f => f.startsWith('golf/')) && await p.evaluate(() => __k.st.fase === 'leeg' && mpcLevend().n === 1), 'de ronde wacht op het beest uit de kooi (' + kf.join(',') + ')');
+  await p.evaluate(() => { for (const q of MPC_LIJSTEN) if (!q.los) mpcZet(q, []); pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; });
   // het huis van het dorpshoofd: de deur in elke stand, van buiten (rechts)
   const deur = await p.evaluate(() => { const q = raidHuis(); return q ? raidPoortX(q) : null; });
   meld(deur != null, 'het huis van het dorpshoofd staat links van de tempel');

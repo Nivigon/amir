@@ -806,7 +806,9 @@ zijn er niet, `deuren: []`). Een ronde is nog steeds de vaste pot uit `mpcRonde`
   vijanden die geen kruisboog zijn (`raidBovenMens`), een kruisboog mag er altijd bij.
 - **Dieren** uit de rechteropening (een grot) of uit een kooi met dat dier (`open: 'mpc'` op de kooi, `raidKooiOpen`: het
   deurtje, het beest stapt eruit en bij de host maakt `dkLos` er een vijand van Co-op van, `raidKooiLos`; in Co-op geen
-  freeze). Alleen beesten komen uit een kooi, nooit een mens (`DKOOI.beest`). Een lege kooi is aan het begin van de volgende ronde weer vol
+  freeze). Zolang het deurtje open is en het beest er nog uit stapt telt de kooi al als levende vijand (`mpcLevend`), anders was de
+  ronde om voor hij buiten stond. Een vijand van Co-op (`mpSoort`) verdwijnt niet als hij ver van de host staat (slang, schorpioen,
+  hyena), want een kooi of een gast kan ver weg zijn. Alleen beesten komen uit een kooi, nooit een mens (`DKOOI.beest`). Een lege kooi is aan het begin van de volgende ronde weer vol
   (`raidKooienVol`, `rvol`).
 - **De kei** rolt in ronde 4 weg (`RAID.kei.ronde`, `raidKeiRol`: hij rolt opzij langs de rots, draait, komt omhoog uit de
   grond, het gerommel van de rotswand, en het gruis blijft liggen). Vanaf dan komen mensen en dieren ook uit de linkeropening,
@@ -823,7 +825,7 @@ met `raidVloerBij` erbij): staat de speler buiten op een hoogte die hij niet haa
 dan wacht hij `RAID.poort.onbereik` (2) s onder hem (`o.raidOnb`) en gaat dan naar de poort; komt de speler weer op zijn
 niveau, dan gaat hij meteen weer op hem af. Zo is de rots geen plek waar je de ronde stillegt. Dieren slaan niet op de poort, en de chaser ook niet: die klimt over de wal
 naar je toe en springt binnen af (zie "de klimsprong" in `notities/bandiet.md`). Wie voor de poort staat slaat er een leven af,
-per mens een keer per `RAID.poort.per` s en de poort hooguit een keer per `RAID.poort.rust` s (`raidPoortStap`, bij de host
+per mens een keer per `RAID.poort.per` s (wie voor de poort staat: binnen `bij` Amir, de zweepman binnen `bijZweep`, want hij slaat van verder) en de poort hooguit een keer per `RAID.poort.rust` s (`raidPoortStap`, bij de host
 in `mpcHostStap`): de slag van een bandiet raakt pas in het tekenblok tegen Amir, dus telt hier het staan voor de poort. Een
 klap in de update (Reinier) gaat via `hurtPlayer` ook naar de poort. Kapot is kapot, de rest van het potje: het blok van de
 wal wordt een zwevende laag boven de gang (`raidLeg`), achter de personages tekent `wal_gang.png` en ervoor de voorkant van
