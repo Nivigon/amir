@@ -34,9 +34,22 @@ const BRON = path.join(ROOT, 'karakters/amir');
 const DOEL = path.join(ROOT, 'karakters/amir_vacht');
 // wat een speler met de stokken kan tonen: zijn stokken (ook de stokken uit de winkel), de lage zwaai, de
 // bewegingen (springen, rollen, bukken, sluipen, rennen, de trap) en de idle. De speeraanvallen en de skins niet.
-const MAPPEN = ['stokken', 'stokken_goud', 'stokken_klauw', 'stokken_ardhi', 'stokken_kovu1', 'stokken_kovu_goud', 'stokken_kovu_klauw',
-  'stokken_kovu_ardhi', 'aanval/lowsweep', 'beweging', 'idle'];
-const BASIS = ['stokken', 'stokken_goud', 'stokken_klauw', 'stokken_ardhi'];   // hetzelfde lijf, een andere stok
+// De stokskins (STOK.skins: de winkelstokken, Ardhi en Kovu) zijn de frames van stokken/ met een andere stok erin; hun
+// vachtmasker komt van het gewone frame (zie basisVan), anders telt een witte botstok als vacht en kleurt hij mee.
+const MAPPEN = ['stokken', 'stokken_goud', 'stokken_klauw', 'stokken_ardhi', 'stokken_kovu1', 'stokken_kovu_klauw',
+  'stokken_kovu_goud', 'stokken_kovu_ardhi', 'aanval/lowsweep', 'beweging', 'idle'];
+const BASIS = ['stokken', 'stokken_goud', 'stokken_klauw', 'stokken_ardhi'];   // hetzelfde lijf, een andere stok (de huid)
+// dezelfde frame in de vier gewone stoksets, of [] (geen stokframe, of hij ontbreekt in een van de vier)
+const huidBasisVan = rel => {
+  const m = rel.match(/^stokken[^/]*\/(.+)$/);
+  const b = m ? BASIS.map(x => x + '/' + m[1]) : [];
+  return b.every(x => fs.existsSync(path.join(BRON, x))) ? b : [];
+};
+// het gewone frame onder een stokskin (stokken_klauw/blok/blok_00.png -> stokken/blok/blok_00.png), of null
+const basisVan = rel => {
+  const m = rel.match(/^stokken_[^/]+\/(.+)$/);
+  return m && fs.existsSync(path.join(BRON, 'stokken', m[1])) ? 'stokken/' + m[1] : null;
+};
 const args = process.argv.slice(2);
 const alleen = (() => { const i = args.indexOf('--alleen'); return i >= 0 ? args[i + 1] : null; })();
 
@@ -85,30 +98,41 @@ function server(){
   const geschreven = [];
   for (const rel of lijst){
     if (alleen && !rel.includes(alleen)) continue;
-    const m = rel.match(/^(stokken[^/]*)\/(.+)$/);
-    const basis = m ? BASIS.map(b => b + '/' + m[2]).filter(b => fs.existsSync(path.join(BRON, b))) : [];
-    const uitk = await page.evaluate(async ({ src, basis }) => {
-      const lees = async s => {
+    const uitk = await page.evaluate(async ([src, basis, huidBasis]) => {
+      const pix = async s => {
         const im = new Image(); im.src = s;
         await im.decode();
         const w = im.naturalWidth, h = im.naturalHeight;
         const c = document.createElement('canvas'); c.width = w; c.height = h;
         const g = c.getContext('2d', { willReadFrequently: true });
         g.drawImage(im, 0, 0);
-        return { w, h, c, g, p: g.getImageData(0, 0, w, h).data };
+        return { c, g, w, h, p: g.getImageData(0, 0, w, h).data };
       };
-      const { w, h, c, g, p } = await lees(src);
-      const { mk, vm } = broekMaskers(p, w, h, vachtKl('firedancer'));
-      // het lijf: gelijk in de vier gewone stoksets en in dit frame gelijk aan de gewone stokken (BASIS)
+      const { c, g, w, h, p } = await pix(src);
+      const kl = vachtKl('firedancer');
+      let { mk, vm } = broekMaskers(p, w, h, kl);
+      // een stokskin: de vacht is die van het gewone frame, en alleen waar het lijf hetzelfde is (niet waar de andere stok ligt)
+      if (basis){
+        const B = await pix(basis);
+        if (B.w === w && B.h === h){
+          const bv = broekMaskers(B.p, w, h, kl).vm;
+          vm = bv ? new Uint8Array(w * h) : null;
+          if (bv) for (let j = 0, i = 0; j < w * h; j++, i += 4){
+            if (bv[j] && Math.abs(p[i] - B.p[i]) <= 24 && Math.abs(p[i + 1] - B.p[i + 1]) <= 24 &&
+              Math.abs(p[i + 2] - B.p[i + 2]) <= 24 && p[i + 3] >= 128) vm[j] = 1;
+          }
+        }
+      }
+      // de huid: alleen wat in de vier gewone stoksets gelijk is en in dit frame gelijk aan de gewone stokken (BASIS)
       let ref = null;
-      if (basis.length === 4){
+      if (huidBasis.length === 4){
         const B = [];
-        for (const b of basis){ const x = await lees(b); if (x.w !== w || x.h !== h) { B.length = 0; break; } B.push(x.p); }
+        for (const b of huidBasis){ const x = await pix(b); if (x.w !== w || x.h !== h){ B.length = 0; break; } B.push(x.p); }
         if (B.length === 4){
           ref = new Uint8Array(w * h);
           for (let j = 0, i = 0; j < w * h; j++, i += 4){
             let ok = 1;
-            for (let k = 0; k < 4 && ok; k++){ const o = k ? B[k] : p; const a = B[0];
+            for (let k = 0; k < 4 && ok; k++){ const o = k ? B[k] : p, a = B[0];
               for (let ch = 0; ch < 4; ch++) if (Math.abs(o[i + ch] - a[i + ch]) > 8){ ok = 0; break; } }
             ref[j] = ok;
           }
@@ -118,7 +142,8 @@ function server(){
       const d = g.createImageData(w, h), q = d.data;
       let x0 = w, y0 = h, x1 = -1, y1 = -1;
       for (let j = 0, i = 0; j < w * h; j++, i += 4){
-        const r = Math.round(mk[j] * 255), gr = vm && vm[j] ? 255 : 0, bl = hm && hm[j] ? 255 : 0;
+        const r = Math.round(mk[j] * 255), gr = vm && vm[j] ? 255 : 0;
+        const bl = hm && hm[j] ? 255 : 0;
         q[i] = r; q[i + 1] = gr; q[i + 2] = bl; q[i + 3] = 255;
         if (r || gr || bl){ const x = j % w, y = (j - x) / w; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       }
@@ -128,7 +153,7 @@ function server(){
       const k = document.createElement('canvas'); k.width = x1 - x0 + 1; k.height = y1 - y0 + 1;
       k.getContext('2d').drawImage(c, x0, y0, k.width, k.height, 0, 0, k.width, k.height);
       return { url: k.toDataURL('image/png'), vak: [x0, y0, k.width, k.height, w] };
-    }, { src: 'karakters/amir/' + rel, basis: basis.map(b => 'karakters/amir/' + b) });
+    }, ['karakters/amir/' + rel, basisVan(rel) && 'karakters/amir/' + basisVan(rel), huidBasisVan(rel).map(b => 'karakters/amir/' + b)]);
     const uit = path.join(DOEL, rel);
     if (!uitk){ leeg++; if (fs.existsSync(uit)) fs.unlinkSync(uit); continue; }
     const buf = Buffer.from(uitk.url.split(',')[1], 'base64');

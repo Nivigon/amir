@@ -831,7 +831,8 @@ een bout van een schutter met de poort als doel die in het hout slaat kost een l
 een leven per `RAID.poort.perHyena` keer het ritme (`bijHyena`). Een slang of schorpioen aarzelt `RAID.poort.glip` s en glipt
 dan onder de planken door naar binnen (`raidGlipStap`, niet midden in een beet of uitval, `RAID_GLIP_RUST`); die doen de poort
 en de deur van het huis niets (`RAID_POORT_GLIP`) en zoeken de spelers op. Is de poort kapot, dan gaan zij naar de gang
-(het doel `'G'` in `raidPoortDoel`, de stand van de wal, zonder klap) en vandaar naar de spelers. Een klap van een dier of de kooiman in de update
+(het doel `'G'` in `raidPoortDoel`, de stand van de wal, zonder klap) en vandaar naar de spelers. Een schorpioen ver van de poort
+schuift zijn patrouille mee naar de poort (`raidScorpLok`), want hij valt pas aan als hij iets ziet. Een klap van een dier of de kooiman in de update
 telt niet via `hurtPlayer` (`mpcWissel.dier`), alleen in `raidPoortStap`. De chaser slaat niet op de poort: die klimt over de wal
 naar je toe en springt binnen af (zie "de klimsprong" in `notities/bandiet.md`). Wie voor de poort staat slaat er een leven af,
 per mens een keer per `RAID.poort.per` s (wie voor de poort staat: binnen `bij` Amir, de zweepman binnen `bijZweep`, want hij slaat van verder) en de poort hooguit een keer per `RAID.poort.rust` s (`raidPoortStap`, bij de host
@@ -1370,6 +1371,11 @@ Met de speer blijven het de outfits van Mkuki.
     de rechthoek om die twee; `lijst.json` geeft per frame die rechthoek. Het script roept `broekMaskers` uit het spel zelf
     aan, met `skinZet(null)` (het opstartlevel heeft een skin, en dan ging `src` van een Amir-frame naar die skin).
     `tools/vacht_bak_pak.py` pakt ze daarna in met een palet (exact): 917 maskers, 1,2 MB.
+  - De stokskins (05-12-2026): ook `stokken_ardhi` en de vier Kovu-sets worden gebakken (2404 maskers, 2,4 MB). Het
+    vachtmasker van een skinframe komt van het gewone frame in `stokken/` (`basisVan`), en alleen waar de pixel in beide
+    frames gelijk is: de witte botstok van Lion Claw (en de botklauw van Ardhi) viel anders in het bereik van de vacht en
+    kleurde mee met de outfit, het duidelijkst bij Cinder King (`s: 2.3`, de stokken werden rood). De broek rekent het
+    skinframe zelf.
   - `broekLap` met een masker kleurt alleen nog die rechthoek (`broekKleur`, zonder losse arrays per pixel): 2 tot 5 ms.
     Zonder masker (een nieuw frame) rekent hij het zoals eerst (`broekMaskers`).
   - De lapjes van een outfit staan op de framenaam (`img._skinRel`), niet op het plaatje: het plaatje van een teamgenoot
