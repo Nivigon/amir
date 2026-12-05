@@ -37,7 +37,8 @@
 //                                        wacht, de gast (stokken) pakt de bijl, leeg en weg
 //   node tools/mptest.js --slagvast --spelers 2 --stokken gast   het vangnet voor een slag die op een frame blijft staan (mpcSlagWacht)
 //   node tools/mptest.js --geheim --kaart ishmul   het geheim van de winkel bij elke speler: Duka draait zich om en ieder
-//                                        springt over de toonbank (met --kiv eerst Kivuli, tot Duka terug is)
+//                                        springt over de toonbank (met --kiv eerst Kivuli, tot Duka terug is; met --schap
+//                                        springt hij als Duka bij het schap staat en sluipt hij gebukt naar het doek)
 //   node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast   Duka en Kovu: de gast en de host geven Duka de bijl,
 //                                        iedereen ziet de reeks, Kovu op het beeld waar de balk zijn hand verlaat
 //   node tools/mptest.js --zilverhart --stokken host   Silver Pride: de gast valt, de host legt het hart neer, de gast komt eruit
@@ -610,6 +611,30 @@ async function geheimProef(R){
   }
   const stand = () => { const b = binnenBij(world), w = b && b.winkel; return { aan: winkelGeheim.aan, achter: winkelGeheim.achter, kivDicht: kivToonbankDicht(), anim: winkelMan.anim, fase: winkelMan.fase, rug: dukaRug(winkelMan), om: winkelGeheimOm(), world: Math.round(world), wx: w ? w.x : null, ph: Math.round(ph), scale: +nowScale().toFixed(3), geheim: !!(w && w.geheim), dukaGast: dukaGast() }; };
   for (const r of R) console.log('  ' + r.wie + ' voor: ' + JSON.stringify(await r.page.evaluate(stand)));
+  if (args.includes('--schap')){
+    // de schap-actie: Duka staat even met zijn rug naar de winkel (DUKA.anims.schap.om). Haal je zo het doek, gebukt?
+    for (const r of [...R.slice(1), R[0]]){
+      await H.page.evaluate(() => { dukaRegie = null; const M = winkelMan; M.fase = 'actie'; dukaZet(M, 'schap'); M.t = 0; });
+      await r.page.evaluate(() => { const b = binnenBij(world); world = b.winkel.x + PLAYER_HALF_W * CHAR_H * nowScale() + 2; ph = 0; onGround = true; jump = null; facing = -1; winkelGeheim.achter = false; });
+      meld(await tot(r.page, () => winkelGeheimOm(), null, 5000), r.wie + ': Duka bij het schap, met zijn rug naar de winkel');
+      const t0 = Date.now();
+      await r.page.evaluate(() => { keys['ArrowLeft'] = true; startJump(); });
+      await tot(r.page, () => winkelGeheim.achter && onGround && ph < 2, null, 3000);
+      const land = (Date.now() - t0) / 1000;
+      const maat = await r.page.evaluate(() => { const b = binnenBij(world), w = b.winkel; return { tot: Math.round(world - winkelGeheimDeurX(w, nowScale())), kruip: Math.round(330 * walkK() * CRAWL_SPEED), lopen: Math.round(330 * walkK()), vrij: Math.round(WINKEL.geheim.vrij * (w.x - winkelGeheimDeurX(w, nowScale()))) }; });
+      await r.page.evaluate(() => { keys['ArrowDown'] = true; keys['ArrowLeft'] = true; });
+      const uit = await r.page.evaluate(() => new Promise(res => { const t0 = performance.now(); const id = setInterval(() => {
+        const b = binnenBij(world), dx = b && b.winkel ? winkelGeheimDeurX(b.winkel, nowScale()) : NaN;
+        const klaar = Math.abs(world - dx) < 60 || world < dx;
+        if (dukaRegie || klaar || performance.now() - t0 > 12000){ clearInterval(id); res({ gesnapt: !!dukaRegie, bijDoek: klaar, s: +((performance.now() - t0) / 1000).toFixed(2), nog: Math.round(world - dx), duka: winkelMan.anim + ' ' + dukaNr(winkelMan) }); }
+      }, 20); }));
+      await r.page.evaluate(() => { keys['ArrowDown'] = false; keys['ArrowLeft'] = false; });
+      console.log('  ' + r.wie + ': geland na ' + land.toFixed(2) + ' s, maat ' + JSON.stringify(maat) + ', daarna ' + JSON.stringify(uit));
+      await r.page.evaluate(() => { winkelGeheim.achter = false; winkelGeheim.betrap = 0; winkelGeheim.sluip = 0; dukaRegie = null; const b = binnenBij(world) || binnenLijst()[0]; world = b.winkel.x + 300; });
+      await wacht(1500);
+    }
+    return;
+  }
   for (let ronde = 0; ronde < 2; ronde++){
     for (const r of [...R.slice(1), R[0]]){   // de gasten eerst: wordt de host gesnapt, dan draait Duka zich bij iedereen om
       await H.page.evaluate(() => { dukaRegie = null; const M = winkelMan, o = winkelOpbouw(M.w); M.pos = M.doel = Math.min(0.97, (o.tbB - o.deurX + WINKEL.geheim.achterNaast) / o.tbB); M.fase = 'achterin'; M.flip = false; dukaZet(M, 'rug'); M.klok = 60; });
