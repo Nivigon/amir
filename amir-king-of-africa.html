@@ -87115,12 +87115,18 @@ const MP_SOORTEN = [
   { k: 'kruisboog', naam: 'Crossbow bandit', var: ['without horn', 'with horn'] },
   { k: 'reinier',   naam: 'Reinier (axe veteran)', uit: true }   // de elite (MPC.reinier): standaard uit, een optie
 ];
+const MPC_SCHAAL = {
+  tegelijk: 10,       // standaard tegelijk op de map (was MPC.tegelijk)
+  plafond: 20,        // standaard het meeste dat de groei haalt
+  plafondMax: 30,     // hoger gaat het schuifje niet: meer kost te veel beelden per seconde
+  tussenMin: 0.35     // sneller dan zoveel seconden tussen twee vijanden gaat het tempo niet
+};
 function mpStandaard(){
   const vij = {};
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye',
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard) } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, vij, licht: Object.assign({}, MPC_VERSIE.standaard) } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -87132,7 +87138,7 @@ function mpLaadInst(sleutel){
       st.kaart = MP_KAARTEN[st.modus].some(k => k.id === w.kaart) ? w.kaart : MP_KAARTEN[st.modus][0].id;   // de Co-op episode: het startlevel
       Object.assign(st.duel, w.duel || {});
       const c = w.coop || {};
-      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'spionnen']) if (typeof c[k] === 'number') st.coop[k] = c[k];
+      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'spionnen', 'tegelijk', 'groei', 'plafond', 'tempo']) if (typeof c[k] === 'number') st.coop[k] = c[k];
       if (typeof c.winkelEerst === 'boolean') st.coop.winkelEerst = c.winkelEerst;
       if (typeof c.beginner === 'boolean') st.coop.beginner = c.beginner;
       if (typeof c.bijlZeker === 'boolean') st.coop.bijlZeker = c.bijlZeker;
@@ -87168,7 +87174,12 @@ const MP_COOP_RIJEN = [
   // Kivuli in de winkel (kivBesluit): hoe vaak, welke versie, en of Duka daarna komt
   { k: 'kivVaak', naam: 'Kivuli comes', keus: [[0, '1 in 3 shops'], [1, 'Every shop'], [2, 'First shop only']] },
   { k: 'kivuli', naam: 'Kivuli in the shop', keus: [[4, 'Random'], [1, 'At the counter'], [2, 'Walks in'], [3, 'Flips a coin'], [0, 'Off']] },
-  { k: 'kivDuka', naam: 'Duka after Kivuli', keus: [[0, 'Sometimes'], [1, 'Always'], [2, 'Never']] }
+  { k: 'kivDuka', naam: 'Duka after Kivuli', keus: [[0, 'Sometimes'], [1, 'Always'], [2, 'Never']] },
+  // het schalen van Survival (MPC_SCHAAL, mpcTegelijk, mpcTussen): hoeveel er tegelijk op de map staan en hoe snel ze binnenkomen
+  { k: 'tegelijk', naam: 'Enemies on the map at once', min: 4, max: 20, stap: 1 },
+  { k: 'groei', naam: 'More on the map', keus: [[0, 'None'], [4, '+1 every 4 rounds'], [3, '+1 every 3 rounds'], [2, '+1 every 2 rounds'], [1, '+1 every round']] },
+  { k: 'plafond', naam: 'Most on the map', min: 10, max: () => MPC_SCHAAL.plafondMax, stap: 1 },
+  { k: 'tempo', naam: 'Faster spawns', keus: [[0, 'None'], [3, 'Slow (3% per round)'], [6, 'Normal (6% per round)'], [10, 'Fast (10% per round)']] }
 ];
 // het startgoud: meer dan 200 kan alleen de designer (als host), en die tot het plafond van de modus (Co-op 500, Duel 300)
 const MP_GOUD_GEWOON = 200;
@@ -87234,6 +87245,11 @@ const MP_BLOKKEN = [
     sam: c => 'Every ' + c.winkelNa + ' rounds  ·  ' + Math.min(c.goud0, mpGoudMax(500)) + ' starting gold' + (c.winkelEerst ? '  ·  starts in the shop' : '')
               + '  ·  Kivuli: ' + (c.kivuli === 0 ? 'off' : (MP_COOP_RIJEN.find(r => r.k === 'kivVaak').keus.find(x => x[0] === c.kivVaak) || [0, ''])[1].toLowerCase()),
     rijen: ['winkelNa', 'goud0', 'winkelEerst', 'kivVaak', 'kivuli', 'kivDuka'] },
+  { id: 'schaal', naam: 'Scaling',
+    sam: c => (c.tegelijk ?? MPC_SCHAAL.tegelijk) + ' on the map'
+              + (c.groei ? ', +1 every ' + (c.groei === 1 ? 'round' : c.groei + ' rounds') + ' up to ' + Math.max(c.plafond ?? MPC_SCHAAL.plafond, c.tegelijk ?? MPC_SCHAAL.tegelijk) : '')
+              + '  ·  ' + (c.tempo ? 'spawns ' + c.tempo + '% faster per round' : 'steady spawn tempo'),
+    rijen: ['tegelijk', 'groei', 'plafond', 'tempo'] },
   { id: 'vijanden', naam: 'Enemies', vij: true },
   { id: 'licht', naam: 'Time of day', licht: true,
     sam: c => MPC_VERSIE.soorten.filter(v => c.licht[v]).map(v => MPC_VERSIE.namen[v]).join(', ') + '  ·  a new one every ' + MPC_VERSIE.elke + ' rounds' }
@@ -89993,6 +90009,20 @@ function mpCoopNieuw(){
            wkKlaar: {}, mijnKlaar: false };   // Ready in de winkel per slot: de host telt iedereen, ieder weet wie al klaar is
 }
 // wat er in een ronde komt: willekeurig uit de soorten die aan staan, bij Both de helft van de keren de moeilijke
+// ---- het schalen van Survival ----
+// De host kiest in de lobby (blok Scaling) hoeveel vijanden er tegelijk op de map staan, of dat met de rondes groeit
+// (+1 per zoveel rondes, tot het plafond) en of ze per ronde sneller binnendruppelen. Standaard alles zoals het was:
+// 10 tegelijk, geen groei, 1,5 s tussen twee vijanden. Alleen de host spawnt, dus de gasten hoeven niets te weten.
+function mpcTegelijk(n){
+  const C = (pvp.regels && pvp.regels.coop) || {}, basis = C.tegelijk ?? MPC.tegelijk;
+  if (!C.groei) return basis;
+  const plaf = Math.min(MPC_SCHAAL.plafondMax, Math.max(basis, C.plafond ?? MPC_SCHAAL.plafond));
+  return Math.min(plaf, basis + Math.floor((n - 1) / C.groei));
+}
+function mpcTussen(n){
+  const C = (pvp.regels && pvp.regels.coop) || {}, p = (C.tempo || 0) / 100;
+  return Math.max(Math.min(MPC.tussen, MPC_SCHAAL.tussenMin), MPC.tussen * Math.pow(1 - p, n - 1));
+}
 function mpcRonde(n){
   const C = pvp.regels.coop, aan = MP_SOORTEN.filter(q => q.k !== 'reinier' && C.vij[q.k] && C.vij[q.k] !== 'uit');
   const rij = [];
@@ -90304,7 +90334,7 @@ function mpcHostStap(dt){
   C.spawnKlok -= dt;
   const lev = mpcLevend();
   if (C.rij.length){
-    if (C.spawnKlok <= 0 && lev.n < MPC.tegelijk){ mpcSpawn(C.rij.shift()); C.spawnKlok = MPC.tussen * (0.7 + Math.random() * 0.6); }
+    if (C.spawnKlok <= 0 && lev.n < mpcTegelijk(C.ronde)){ mpcSpawn(C.rij.shift()); C.spawnKlok = mpcTussen(C.ronde) * (0.7 + Math.random() * 0.6); }
   } else if (!lev.n && !jasHoudtRonde(C)){   // een actieve spion moet eerst dood (jasHoudtRonde)
     mpcGoudIedereen(MPC.rondeGoud, 'round survived');  // de ronde is overleefd: ieder rondeGoud
     if (C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor de winkel, na een korte adem
