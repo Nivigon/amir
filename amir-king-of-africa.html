@@ -64774,12 +64774,21 @@ const JAS = {
     aanval:  { n: 214, c: 480, voet: 407, ax: 270, sprong: { 28: 39, 131: 171, 191: 204 } },
     dood:    { n: 100, c: 464, voet: 401, ax: 239, fps: 30 },
     onthul:  { n: 70,  c: 464, voet: 415, ax: 238, fps: 24 },
-    groet:   { n: 76,  c: 464, voet: 415, ax: 238, fps: 24 },
+    groet:   { n: 76,  c: 464, voet: 415, ax: 238, fps: 24, tempo: [[30, 24], [42, 48], [76, 24]], adem: [[30, 41]] },   // de stilstand onderin de buiging sneller
     // aanbied: hij staat eerst zoals de groet (voeten op 413) en doet dan een stapje naar de camera (tot 426); met een vaste
     // voet 427 zweefde hij het eerste stuk boven zijn schaduw, dus de voetlijn per beeld (voetF: [vanaf frame, voet], gemeten)
-    aanbied: { n: 90,  c: 464, voet: 427, ax: 209, fps: 24, voetF: [[0, 414], [32, 419], [34, 424], [35, 426], [44, 427]] },
-    loop:    { n: 24,  c: 464, voet: 414, ax: 226, fps: 24, lus: true },   // vermomd: hij wandelt met de mand (op zijn plek getekend)
-    kijk:    { n: 69,  c: 464, voet: 415, ax: 261, fps: 24 }               // vermomd: schichtig over zijn schouder
+    // Verder (06-12-2026): ax 235 zodat het begin aansluit op de rust (was 209: 26 px sprong), en na afloop schuift hij naStap
+    // px naar voren, want zo ver stapte hij in de clip opzij (anders 19 px terug). krimp: zijn stapje naar de camera maakte
+    // hem 7 procent groter, en terug in de rust kromp hij in een keer; nu krimpt hij evenveel mee van frame 31 tot 44, dus
+    // hij blijft even groot. De bevroren uitgestoken mand (43 tot 62) gaat op 40 fps en ademt (tempo, adem)
+    aanbied: { n: 90,  c: 464, voet: 427, ax: 235, fps: 24, voetF: [[0, 414], [32, 419], [34, 424], [35, 426], [44, 427]],
+               naStap: 19, krimp: { van: 31, tot: 44, k: 0.07 }, tempo: [[43, 24], [63, 40], [90, 24]], adem: [[43, 62]] },
+    // vermomd: hij wandelt met de mand (op zijn plek getekend); 16 fps met JAS.goed.loopPx 147, een rustige slenter
+    loop:    { n: 24,  c: 464, voet: 414, ax: 226, fps: 16, lus: true },
+    // vermomd: schichtig over zijn schouder. ax 238 zoals de groet (was 261: de hele clip 23 px verschoven, een sprong aan het
+    // eind); de stilstaande stukken (16 tot 29, 40 tot 47, het eind) gaan sneller voorbij en ademen
+    kijk:    { n: 69,  c: 464, voet: 415, ax: 238, fps: 24, tempo: [[16, 24], [30, 56], [40, 24], [48, 48], [63, 24], [69, 48]],
+               adem: [[16, 29], [40, 47]] }
   },
   goedSets: ['groet', 'aanbied', 'onthul', 'loop', 'kijk'],   // laden pas als er een vermomde spion is
   // de aanval in stukken (bron/aanval_reeks.json) met een eigen tempo, [tot frame, fps]; de stilstand slaat sets.aanval.sprong
@@ -64802,7 +64811,8 @@ const JAS = {
   lachFrame: 13,                   // de lach (sounds/jasusi_lach.mp3) begint op dit frame van de onthulling
   dolkVanaf: 40,                   // vanaf dit frame van de onthulling heeft hij zijn dolk: dan is hij te raken
   goed: { rust: [5, 11], bij: 2.4, biedKoel: 9, onthul: 1.3,
-          loopPx: 220,              // px/s van de loopset: zijn voet zet per beeld zo'n 9 px, op 24 fps; zo glijdt hij niet
+          loopPx: 147,              // px/s van de loopset: zijn voet zet per beeld zo'n 9 px, op 16 fps; zo glijdt hij niet (was 220
+                                    // op 24 fps: hij slenterde sneller dan hij sluipt, rond 100 wereld-px/s nu)
           loop: [3, 7], stil: [1.5, 4], groetKans: 0.3,   // zo lang wandelen, zo lang stilstaan, en de kans op een groet in de pauze
           kijk: [8, 15],            // om de zoveel s wandelen kijkt hij schichtig om (LEESMIJ)
           gebied: 2.5 },            // buiten The Raid wandelt hij zoveel Amir heen en weer om zijn plek   // vermomd: om de zoveel s een groet; binnen bij (Amir) biedt hij dadels aan
@@ -64877,6 +64887,7 @@ for (const k in JAS.sets){
 }
 function jasFps(s){
   const D = JAS.sets[s.set].duur; if (D && D[s.frame] != null) return 1 / D[s.frame];
+  const T = JAS.sets[s.set].tempo; if (T) for (const [tot, f] of T) if (s.frame < tot) return f;   // per stuk een eigen tempo
   if (s.set === 'aanval'){ for (const [tot, f] of JAS.aanvalFps) if (s.frame < tot) return f; return 40; }
   return JAS.sets[s.set].fps;
 }
@@ -65059,7 +65070,13 @@ function jasRust(s){ s.set = 'groet'; s.frame = 0; s.acc = 0; }   // de stilstan
 function jasGoedStap(s, dt, plats, cliff, A, gs, dx, dist){
   const G = JAS.goed, tussen = a => a[0] + Math.random() * (a[1] - a[0]);
   if (s.kijkT == null){ s.kijkT = tussen(G.kijk); s.loopt = Math.random() < 0.6; s.goedT = tussen(s.loopt ? G.loop : G.stil); }
-  if (s.set === 'aanbied' || s.set === 'kijk' || (s.set === 'groet' && (s.frame > 0 || s.acc > 0))){ if (jasAnim(s, dt)) jasRust(s); return; }
+  if (s.set === 'aanbied' || s.set === 'kijk' || (s.set === 'groet' && (s.frame > 0 || s.acc > 0))){
+    if (jasAnim(s, dt)){
+      if (s.set === 'aanbied') jasMove(s, s.face * JAS.sets.aanbied.naStap * gs, plats, cliff);   // waar hij in de clip naartoe stapte
+      jasRust(s);
+    }
+    return;
+  }
   const bij = !dead && dist < G.bij * A;
   if (bij){
     s.face = dx < 0 ? -1 : 1;
@@ -65135,13 +65152,25 @@ function jasVoet(s){
   if (S.voetF) for (const [f, v] of S.voetF) if (s.frame >= f) voet = v;
   return voet;
 }
+// de maat van het beeld: het aanbieden krimpt mee met zijn stapje naar de camera (sets.aanbied.krimp)
+function jasMaat(s){
+  const K = JAS.sets[s.set].krimp; if (!K) return 1;
+  return 1 - K.k * Math.max(0, Math.min(1, (s.frame - K.van) / (K.tot - K.van)));
+}
+// ademt hij in dit frame? De stilstand (frame 0 van de groet) en de stilstaande stukken van de vermomde sets (adem)
+function jasAdemt(s){
+  if (s.state !== 'goed') return false;
+  if (s.set === 'groet' && s.frame === 0) return true;
+  const A = JAS.sets[s.set].adem; return !!(A && A.some(([a, b]) => s.frame >= a && s.frame <= b));
+}
 function jasTeken(s, bodyX, voeten, gs, alpha){
   const S = JAS.sets[s.set], img = jasFrameImg(s), face = s.state === 'dood' ? s.deadFace : s.face;
   if (!img || !imgReady(img)) return;
+  gs *= jasMaat(s);
   ctx.save(); ctx.globalAlpha = alpha * (s.inv > 0 && Math.floor(s.inv * 14) % 2 === 0 ? 0.45 : 1);
   ctx.translate(bodyX, voeten);
   if (face === 1) ctx.scale(-1, 1);
-  if (s.state === 'goed' && s.set === 'groet' && s.frame === 0) ctx.scale(1, 1 + 0.008 * Math.sin(s.t * 2.4));   // vermomd stil: hij ademt
+  if (jasAdemt(s)) ctx.scale(1, 1 + 0.008 * Math.sin(s.t * 2.4));   // vermomd stil: hij ademt
   const voet = jasVoet(s);
   ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img, -S.ax * gs, -voet * gs, S.c * gs, S.c * gs);
   ctx.restore();
@@ -73670,9 +73699,9 @@ function loop(now){
         jasTeken(s, bodyX, voeten, gs, alpha);
         jasSpatTeken(s, bodyX, voeten, scale, alpha);
         if (s.state !== 'dood' && !drukSober(s.x)){     // het licht op hem (zie "licht op personages"), zoals bij de bandiet
-          const img = jasFrameImg(s), S = JAS.sets[s.set], face = s.face, w = S.c * gs;
+          const img = jasFrameImg(s), S = JAS.sets[s.set], face = s.face, g2 = gs * jasMaat(s), w = S.c * g2;
           if (img && imgReady(img))
-            persLicht(img, face === 1 ? bodyX - (w - S.ax * gs) : bodyX - S.ax * gs, voeten - jasVoet(s) * gs, w, w,
+            persLicht(img, face === 1 ? bodyX - (w - S.ax * g2) : bodyX - S.ax * g2, voeten - jasVoet(s) * g2, w, w,
                       face === 1, s.x, s.base || 0, JAS.fig * gs, groundY, scale, cx, alpha);
         }
         if (s.state === 'dood'){ jasZegTeken(s, bodyX, voeten - JAS.fig * gs * 0.45, scale); continue; }   // de sterfregel boven het lijk

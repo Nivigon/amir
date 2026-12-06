@@ -50,6 +50,12 @@ dan erboven.
   steunvoet met horten over de grond ging. Nu speelt hij de 28 unieke houdingen (`sets.sluip.reeks`) elk zo lang als zijn
   steunvoet nodig heeft tot de volgende (gemeten), waar hij van voet wisselt zo lang als in de clip; 2,4 s per lus. Een set
   met `reeks` krijgt vanzelf zijn `sprong` en `duur` per frame (in `jasFps`).
+- **Vermomd** (06-12-2026): hij slentert op 16 fps met `JAS.goed.loopPx` 147 (was 24 fps en 220: hij slenterde sneller dan
+  hij sluipt). Het omkijken staat op hetzelfde ankerpunt als de groet (`kijk.ax` 238, was 261: 23 px sprong aan het eind).
+  Het aanbieden begint op zijn rustplek (`ax` 235), schuift na afloop `naStap` (19 px) mee naar waar hij in de clip
+  naartoe stapte, en krimpt mee met zijn stapje naar de camera (`krimp`, 7 procent van frame 31 tot 44, `jasMaat`), zodat
+  hij niet in een keer kleiner wordt als hij terug in de rust staat. De stilstaande stukken (de mand vooruit, onderin de
+  buiging, over zijn schouder) gaan sneller voorbij (`tempo` per set) en ademen (`adem`, `jasAdemt`).
 - **Geluid en bloed** (`JAS_FX`, 06-12-2026): als de dolk naar voren schiet (frame 96) een korte zwiep (`bijl_zwaai.mp3`,
   op 1,3 keer de snelheid, zodat het licht klinkt), en bij de treffer een vlezige klap (`brutus_speerraak.mp3`) en een klein
   spatje bloed uit zijn borst, vooral bij de treffer vandaan, dat op de grond valt en vervaagt (`jasSpatStart`,
