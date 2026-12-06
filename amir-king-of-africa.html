@@ -603,6 +603,9 @@
   #mphs th,#mphs td{padding:3px 6px;text-align:left;border-bottom:1px solid rgba(138,106,58,.35)}
   #mphs tr.ik td{color:#ffe28a}
   #mphs .mphsk{font-weight:700;margin:0 0 6px}
+  #mphs .mphstabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+  #mphs .mphstabs button{font-size:13px;padding:3px 10px;opacity:.65}
+  #mphs .mphstabs button.on{opacity:1;outline:1px solid #ffe28a}
   #mphs .mphsper{font-size:13px;opacity:.85;margin:8px 0 0}
   /* Play Points: de regel onder de outfit, de Wardrobe en het overzicht Testers (PP) */
   #pprij{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gold)}
@@ -78358,6 +78361,25 @@ function hsVraag(cb, nu){
     .catch(() => { HS.bezig = null; if (HS.perMap === undefined) HS.perMap = null; return HS.lijst; });
   HS.bezig.then(cb);
 }
+// Elke map heeft zijn eigen lijst (op verzoek, 06-12-2026): een score op Ishmul staat niet in de lijst van The Dye Yard of
+// The Raid. De lijst van een map komt uit allebei de tabbladen: het oude (de beste van een team, met de map waarop hij viel)
+// en "Highscores per map" (de beste potjes per team en map). Per team de beste, op score; The Raid op ronde (raidBeter)
+const HS_MAPS = [{ id: 'dye', naam: 'The Dye Yard' }, { id: 'ishmul', naam: 'Ishmul' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }];
+function hsKaart(){ return (pvp && pvp.regels && pvp.regels.kaart) || 'dye'; }
+function hsOpMap(lijst, perMap, map){
+  if (!lijst && !Array.isArray(perMap)) return null;
+  const best = {}, beter = map === RAIDKAART.map ? raidBeter : (a, b) => (+a.score || 0) - (+b.score || 0);
+  const neem = x => {
+    if ((x.map || 'dye') !== map) return;
+    const k = hsSleutel(x.team); if (!k) return;
+    if (!best[k] || beter(x, best[k]) > 0) best[k] = x;
+  };
+  (lijst || []).forEach(neem); (Array.isArray(perMap) ? perMap : []).forEach(neem);
+  return Object.values(best).map(x => Object.assign({}, x)).sort((a, b) => beter(b, a));
+}
+// zonder het potje dat net klaar is (zelfde team, score en ronde, en kills als de regel ze heeft): een lijst die na het
+// potje opgehaald is, telt het dan niet als oude score
+function hsZonder(l, e, k){ return l && l.filter(x => !(hsSleutel(x.team) === k && +x.score === e.score && +x.ronde === e.ronde && (x.kills == null || +x.kills === e.kills))); }
 // het potje dat net klaar is erbij, ook als de Sheet het nog niet heeft (de regel kan nog in de wachtrij staan)
 function hsMetEigen(lijst, e){
   const l = (lijst || []).map(x => Object.assign({}, x)), team = hsTeam(), k = hsSleutel(team);
@@ -78377,19 +78399,20 @@ function hsEindToon(e, lokaal, hoog, rec){
   const regel = (t, k) => { hoog.textContent = t; hoog.className = k; };
   const opApparaat = () => { mpcHighRegel(regel, e.score, lokaal, 'High score on this device'); if (e.score <= lokaal) hoog.textContent += ' (this device)'; rec.remove(); };
   if (!tlogAan()){ opApparaat(); return; }
-  const team = hsTeam();
-  const toon = lijst => {
+  const team = hsTeam(), map = hsKaart();
+  const toon = (lijst, perMap) => {
+    lijst = hsOpMap(lijst, perMap, map);
     if (!lijst){ opApparaat(); return; }
     const m = lijst.find(x => hsSleutel(x.team) === hsSleutel(team));
     mpcHighRegel(regel, e.score, m ? +m.score || 0 : 0, pvp.solo ? 'Your high score' : 'High score of ' + team);
     const l = hsMetEigen(lijst, e), top = l[0];
     if (!top || e.score <= 0 && !(+top.score > 0)) { rec.remove(); return; }
-    rec.textContent = hsSleutel(top.team) === hsSleutel(team) ? 'That is the record of all players!' : 'Record of all players: ' + top.score + ' by ' + top.team;
+    rec.textContent = hsSleutel(top.team) === hsSleutel(team) ? 'That is the record on this map!' : 'Record on this map: ' + top.score + ' by ' + top.team;
   };
-  if (HS.voor){ toon(HS.voor); return; }
+  if (HS.voor){ toon(HS.voor, HS.perMapVoor); return; }
   hoog.textContent = 'High score: ...'; hoog.className = 'best';
   // geen lijst van voor het potje: nu vragen, en staat dit potje er al in (zelfde score, ronde en kills), dan telt hij niet als oude
-  hsVraag(lijst => toon(lijst && lijst.filter(x => !(hsSleutel(x.team) === hsSleutel(team) && +x.score === e.score && +x.ronde === e.ronde && +x.kills === e.kills))), true);
+  hsVraag(lijst => toon(hsZonder(lijst, e, hsSleutel(team)), hsZonder(HS.perMap, e, hsSleutel(team))), true);
 }
 // op het eindscherm van Co-op Survival (niet The Raid, die heeft zijn eigen top 3): de top 3 van alle teams met evenveel
 // spelers, op score, solo met het wapen erbij. Telt dit potje (iemand logt), dan staat het erin en licht het op
@@ -78397,8 +78420,9 @@ function hsEindTop(e, el){
   const n = pvp.spelers.length, team = hsTeam(), k = hsSleutel(team), telt = tlogAan() && !!team && !DSV.ooit;
   const blok = document.createElement('div'); blok.className = 'raidk raideind'; el.insertBefore(blok, el.lastElementChild);
   const p = (t, c) => { const q = document.createElement('p'); q.className = c; q.textContent = t; blok.append(q); };
-  const kop = 'Top 3 ' + (n === 1 ? 'solo' : 'with ' + n + ' players');
-  const toon = lijst => {
+  const kop = 'Top 3 ' + (n === 1 ? 'solo' : 'with ' + n + ' players') + ' on this map', map = hsKaart();
+  const toon = (lijst, perMap) => {
+    lijst = hsOpMap(lijst, perMap, map);
     blok.innerHTML = ''; p(kop, 'rt');
     if (!lijst){ p('No connection to the scoreboard.', 'rl'); return; }
     const l = (telt ? hsMetEigen(lijst, e) : lijst.slice()).filter(x => raidAantal(x.team) === n).sort((a, b) => (+b.score || 0) - (+a.score || 0));
@@ -78411,10 +78435,10 @@ function hsEindTop(e, el){
     });
     blok.append(tab);
   };
-  if (HS.voor){ toon(HS.voor); return; }
+  if (HS.voor){ toon(HS.voor, HS.perMapVoor); return; }
   p(kop, 'rt'); p('Loading...', 'rl');
   // zonder lijst van voor het potje: staat dit potje er al in (zelfde score, ronde en kills), dan telt hij als het potje van nu
-  hsVraag(lijst => toon(lijst && lijst.filter(x => !(hsSleutel(x.team) === k && +x.score === e.score && +x.ronde === e.ronde && +x.kills === e.kills))));
+  hsVraag(lijst => toon(hsZonder(lijst, e, k), hsZonder(HS.perMap, e, k)));
 }
 // het scherm Multiplayer gaat open: de lijst alvast ophalen, zodat hij er al is als je op High scores drukt
 function hsVooruit(){ if (!HS) return; hsBewaard(); if (!HS.bezig && Date.now() - HS.t > 15000) hsVraag(() => {}); }
@@ -78430,27 +78454,37 @@ function hsOverzicht(){
   if (vers) return;
   hsVraag(lijst => { if (el.classList.contains('on')) hsOverzichtVul(el, lijst || HS.lijst, false, !lijst); }, true);
 }
+// per map een eigen lijst, met bovenaan een knop per map (HS.tab, eerst de map van de lobby)
 function hsOverzichtVul(el, lijst, bijwerken, geenVerbinding){
+    if (!HS.tab) HS.tab = (pvp && pvp.inst && HS_MAPS.some(m => m.id === pvp.inst.kaart)) ? pvp.inst.kaart : 'dye';
     el.innerHTML = '<p class="mphsk">High scores, Co-op Survival' + (bijwerken ? ' <small style="opacity:.6;font-weight:400">(updating...)</small>' : '') + '</p>';
+    const tabs = document.createElement('div'); tabs.className = 'mphstabs';
+    for (const m of HS_MAPS){
+      const k = document.createElement('button'); k.type = 'button'; k.textContent = m.naam; if (m.id === HS.tab) k.className = 'on';
+      k.onclick = () => { HS.tab = m.id; hsOverzichtVul(el, lijst, bijwerken, geenVerbinding); };
+      tabs.append(k);
+    }
+    el.append(tabs);
     if (geenVerbinding && lijst) el.insertAdjacentHTML('beforeend', '<p style="opacity:.7">No connection, these are the last scores loaded.</p>');
     if (!lijst){ el.insertAdjacentHTML('beforeend', '<p>No connection to the scoreboard.</p>'); return; }
-    if (!lijst.length){ el.insertAdjacentHTML('beforeend', '<p>No scores yet.</p>'); return; }
+    const l = hsOpMap(lijst, HS.perMap, HS.tab) || [], raid = HS.tab === RAIDKAART.map;
+    if (!l.length){ el.insertAdjacentHTML('beforeend', '<p>No scores yet on this map.</p>'); return; }
     const ik = hsSleutel(mpNaamEigen()), tab = document.createElement('table');
-    tab.innerHTML = '<tr><th>#</th><th>Team</th><th>Players</th><th>Score</th><th>Round</th><th>Map</th></tr>';
-    lijst.slice(0, HS.max).forEach((x, i) => {
+    tab.innerHTML = raid ? '<tr><th>#</th><th>Team</th><th>Players</th><th>Round</th><th>Score</th></tr>' : '<tr><th>#</th><th>Team</th><th>Players</th><th>Score</th><th>Round</th></tr>';
+    l.slice(0, HS.max).forEach((x, i) => {
       const tr = document.createElement('tr');
       const leden = String(x.team || '').split(' + ');
       if (ik && leden.some(n => hsSleutel(n) === ik)) tr.className = 'ik';
-      for (const v of [i + 1, hsNaam(x), leden.length, x.score, x.ronde || '', x.map === 'ishmul' ? 'Ishmul' : x.map === 'raid' ? 'The Raid on Ndarakwe' : x.map ? 'The Dye Yard' : '']){
+      for (const v of raid ? [i + 1, hsNaam(x), leden.length, x.ronde || '', x.score] : [i + 1, hsNaam(x), leden.length, x.score, x.ronde || '']){
         const td = document.createElement('td'); td.textContent = v; tr.append(td);
       }
       tab.append(tr);
     });
     el.append(tab);
-    // per aantal spelers het beste team
-    const per = {}; for (const x of lijst){ const n = String(x.team || '').split(' + ').length; if (!per[n]) per[n] = x; }
+    // per aantal spelers het beste team op deze map
+    const per = {}; for (const x of l){ const n = String(x.team || '').split(' + ').length; if (!per[n]) per[n] = x; }
     const s = document.createElement('p'); s.className = 'mphsper';
-    s.textContent = Object.keys(per).sort().map(n => (n === '1' ? 'Solo' : n + ' players') + ': ' + per[n].score + ' (' + hsNaam(per[n]) + ')').join('   ');
+    s.textContent = Object.keys(per).sort().map(n => (n === '1' ? 'Solo' : n + ' players') + ': ' + (raid ? 'round ' + per[n].ronde : per[n].score) + ' (' + hsNaam(per[n]) + ')').join('   ');
     el.append(s);
 }
 // ---- The Raid: de kaart met de uitleg en de top 3 (RAIDKAART) ----
