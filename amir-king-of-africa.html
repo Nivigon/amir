@@ -345,6 +345,8 @@
   #start #mpnaamrol.rol{animation:mprol .35s ease-out}
   @keyframes mprol{0%{transform:rotate(0) scale(1)}50%{transform:rotate(200deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}
   #mpnaam::placeholder{color:rgba(231,173,82,.45);font-weight:500}
+  #mptitelik{font-size:12px;font-style:italic;color:rgba(231,205,150,.8);min-height:0;margin-top:-4px}
+  #mptitelik:empty{display:none}
   #mpnamenlab{display:flex;align-items:center;gap:6px;color:rgba(242,232,213,.8);font-size:12px;cursor:pointer}
   #start.mpsolo #mpnamenlab{display:none}
   /* het team in de lobby: per speler een heldenkaart met zijn Amir in een gloed van zijn broekkleur (--kl), naam, broek,
@@ -388,6 +390,7 @@
   /* vier spelers: drie kaartjes naast je eigen Amir, dan wat smaller zodat de rij in de linkerhelft past */
   #mpteam:has(.mpkaart:nth-child(3)){gap:6px} #mpteam:has(.mpkaart:nth-child(3)) .mpkaart{width:96px} #mpteam:has(.mpkaart:nth-child(3)) .mpkaart canvas{width:80px;height:100px}
   .mpkaart b{font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#f6ead0;text-shadow:0 2px 4px #000;max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mpkaart small.mptitel{font-size:11px;font-style:italic;color:rgba(231,205,150,.8);margin:-2px 0 2px;min-height:1em;max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mpkaart span{font-size:11px;color:rgba(242,232,213,.75);display:flex;align-items:center;gap:4px;margin-bottom:6px}
   .mpkaart i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid rgba(0,0,0,.6);background:var(--kl)}
   .mpkaart em{align-self:stretch;text-align:center;font-style:normal;font-weight:800;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:4px 0;background:rgba(0,0,0,.5);color:rgba(242,232,213,.7)}
@@ -623,6 +626,8 @@
   #ppwin .ppkaart span{flex:1}
   #ppwin .ppkaart em{font-size:12px;color:var(--gold)}
   #ppwin .ppnamen{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+  #ppwin .ppnamen button.ppnaam{font-style:italic}
+  #ppwin .ppnamen button.ppnaam.on{border-color:var(--gold);color:var(--gold)}
   #ppwin .pphuidaf{margin:6px 0;padding:6px;border:1px dashed rgba(255,215,140,.35);border-radius:6px}
   #ppwin .pphuidrij{display:flex;align-items:center;gap:5px;margin:4px 0}
   #ppwin .pphuidrij span{width:58px;font-size:.85em}
@@ -1846,6 +1851,7 @@
     <div id="mpamir">
           <p class="mpkop">Your name</p>
           <div id="mpnaamrij"><input id="mpnaam" maxlength="14" placeholder="Type or roll a name" autocomplete="off" spellcheck="false"><button id="mpnaamrol" type="button" title="Random warrior name" aria-label="Random warrior name">&#9860;</button></div>
+          <small id="mptitelik"></small>
           <label id="mpnamenlab"><input type="checkbox" id="mpnamen"> Show names above heads</label>
           <p class="mpkop">Your look</p>
           <div id="mpbroek"><button id="mpbrlinks" type="button" aria-label="Previous colour">&#9664;</button><canvas id="mpbrcv" width="200" height="250"></canvas><button id="mpbrrechts" type="button" aria-label="Next colour">&#9654;</button></div>
@@ -76577,7 +76583,7 @@ function kleiCoopStart(i, reeks){
           t: 0, zendT: 0, sn: 0, wn: 0, jn: 0, qs: 0, qv: 0, laatsteAtk: -1, laatsteSw: -1, laatsteJav: null, mijn: null,
           raakSteek: -1, raakZwaai: -1, raakSpeer: -1, jVorig: null, bannerT: 0, rematch: [false, false, false], beelden: {}, weg: false,
           inst: st, klaar: false, klaarVan: {}, regels: null, broek: [null, null, null], huid: [null, null, null], broekVan: null, broekT0: 0,
-          wapen: [wapen, null, null], naam: [null, null, null] };
+          wapen: [wapen, null, null], naam: [null, null, null], titel: [null, null, null] };
   if (wapen === 'stok') stokLaad();
   const L = mpBroekLijst(wapen);                   // geen outfitkeuze: de standaard van slot 0
   pvp.broek[0] = (L === MP_OUTFIT ? MP_OUTFIT_STANDAARD : MP_VACHT_STANDAARD)[0] || L[0].id;
@@ -87662,7 +87668,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -88193,6 +88199,7 @@ function mpLobbyOpen(){
   pvp.huid[pvp.mij] = huidEigen(); pvpZend({ t: 'huid', id: pvp.huid[pvp.mij] });
   pvpZend({ t: 'wapen', w: pvp.wapen[pvp.mij] });
   pvp.naam[pvp.mij] = mpNaamEigen(); pvpZend({ t: 'naam', n: pvp.naam[pvp.mij] });
+  pvp.titel[pvp.mij] = mpTitelEigen(); pvpZend({ t: 'titel', n: pvp.titel[pvp.mij] || '' }); mpTitelIkToon();
   mpNaamVeld(); mpBroekToon(); mpWapenToon(); mpBroekStart();
 }
 function mpLobbyDicht(){ pvpEl('menuPvp').classList.remove('lobby'); pvpEl('start').classList.remove('mplobby', 'mpsolo'); pvpEl('menuPvp').querySelector('.epititle').textContent = 'Multiplayer'; }
@@ -88326,6 +88333,29 @@ function mpSpelerNoem(p, klein){
   const b = mpBroekNaam(pvp.broek[p]);
   return klein ? b.toLowerCase() : b;
 }
+// de titel: een grappige ondertitel onder je naam ("Destroyer of Ducks"), voor 1 Play Point uit de Wardrobe (PP.titels).
+// Bewaard op dit apparaat (amir.mptitel), alleen als je hem bezit, en {t: 'titel', n} naar de anderen
+function mpTitelSchoon(n){ return String(n == null ? '' : n).replace(/[\u0000-\u001f\u007f-\u009f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, PP.titelMax); }
+function mpTitelEigen(){
+  let n = ''; try { n = localStorage.getItem('amir.mptitel') || ''; } catch (e){}
+  n = mpTitelSchoon(n);
+  return n && ppBezitLijst('titel:', PP.titels).includes(n) ? n : null;
+}
+function mpTitelZet(n){
+  if (!pvp || pvp.mij == null) return;
+  n = mpTitelSchoon(n) || null;
+  try { if (n) localStorage.setItem('amir.mptitel', n); else localStorage.removeItem('amir.mptitel'); } catch (e){}
+  if (n === (pvp.titel[pvp.mij] || null)) return;
+  pvp.titel[pvp.mij] = n;
+  pvpZend({ t: 'titel', n: n || '' });
+  mpTeamToon(); mpTitelIkToon();
+}
+function mpTitelIkToon(){ const el = pvpEl('mptitelik'); if (el) el.textContent = pvp && pvp.mij != null && pvp.titel[pvp.mij] || ''; }
+function mpTitelAnder(p, n){
+  if (!pvp || !pvp.titel || p == null || p === pvp.mij) return;
+  pvp.titel[p] = mpTitelSchoon(n) || null;
+  if (pvp.fase === 'lobby') mpTeamToon();
+}
 // de dobbelsteen naast het naamveld: een stoere naam uit Afrika, van koningen, krijgers en koninginnen (Shaka, Sundiata,
 // Nzinga, Menelik) en van woorden voor kracht en roofdieren (Jabari, dapper; Simba, leeuw; Jomo, brandende speer; Gamba,
 // krijger; Hondo, oorlog; Chui, luipaard). Nooit de naam die je al hebt of die een ander in de lobby draagt
@@ -88357,18 +88387,21 @@ pvpEl('mpnaamrol').onclick = mpNaamRol;
 // apparaat, zodat het op elk apparaat met dezelfde testernaam (tlogWie) hetzelfde is. Het Apps Script rekent ze uit de
 // regels van de tester-log (een keer per regel, rid) en houdt bij wat je bezit; het stuk script staat in notities/play-points.md.
 // Basis is Mkuki Outfit 1 en Homefinder, de andere outfits kosten punten (PP.prijs, dezelfde tabel als PP_PRIJS in het
-// script). Voor 1 punt een grappige naam (PP.namen) als naambordje. De eerste keer dat een naam het saldo vraagt maakt het
+// script). Voor 1 punt een grappige titel (PP.titels) onder je naam. De eerste keer dat een naam het saldo vraagt maakt het
 // script een pincode; een ander apparaat met dezelfde naam moet die intikken. De designer bezit alles en ziet onder
 // Multiplayer, Testers iedereen met pin, saldo en bezit, en kan punten bijgeven.
 const PP = {
   basis: ['mk1', 'homefinder'],
   prijs: { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
     huid_ebony: 40, huid_onyx: 40 },   // de huidtinten (HUID)
-  naamPrijs: 1, key: 'amir.pp', pinKey: 'amir.pppin',
-  namen: [ 'Sleepy Warthog', 'Captain Dust', 'Brave Gourd', 'Grumpy Gnu', 'Lord Dikdik', 'Muddy Hippo', 'Snack Hyena',
-    'Wobbly Ostrich', 'Baron Baobab', 'Dusty Toes', 'Spear Wiggler', 'Chief Snorer', 'Lazy Lion', 'Tiny Tusk', 'Count Termite',
-    'Hairy Meerkat', 'Bongo Boss', 'Mister Mango', 'Clumsy Kudu', 'Sneaky Snack', 'Rhino Dancer', 'Giggle Gazelle',
-    'Duke of Dust', 'Snail Sprinter', 'Termite Taster', 'Pebble Prince', 'Gourd Guardian', 'Sir Hops-a-Lot' ],
+  titelPrijs: 1, titelMax: 32, key: 'amir.pp', pinKey: 'amir.pppin',
+  // de titels: een ondertitel onder je naam, geen naam (mpTitelZet); 'Lord of Mango's' en 'Is niet wijsie' op verzoek
+  titels: [ 'Destroyer of Ducks', "Lord of Mango's", 'Is niet wijsie', 'Terror of Termites', 'Slayer of Snacks', 'Bane of Beetles',
+    'Keeper of the Gourd', 'Tamer of Tortoises', 'Scourge of Sandals', 'Champion of Naps', 'Whisperer of Warthogs',
+    'Breaker of Pots', 'Friend of Flies', 'Herald of Hiccups', 'Enemy of Mornings', 'Duke of Dust', 'Baron of Baobabs',
+    'Conqueror of Puddles', 'Chaser of Chickens', 'Hunter of Lost Socks', 'Master of the Wobble', 'Feared by Ants',
+    'Defender of the Last Mango', 'Wrangler of Goats', 'Thief of Shade', 'Sworn Foe of Mosquitoes', 'The Slightly Brave',
+    'Collector of Pebbles', 'Loser of Spears', 'Tickler of Hyenas' ],
 };
 // punten null: nog niet bekend; fout: '' of 'pin' (deze naam heeft een pin die dit apparaat niet weet) of 'net' (geen verbinding)
 const pp = { punten: null, bezit: [], pin: '', fout: '', t: 0, bezig: null, kijk: null, open: false, melding: '' };
@@ -88428,6 +88461,7 @@ function ppToon(){
   const s = pvpEl('ppsaldo');
   if (s) s.textContent = ppDesigner() ? 'Designer: all unlocked' : !ppNaam() ? '' : pp.punten == null ? '◆ ...' : '◆ ' + pp.punten + ' Play Points';
   mpHuidToon();                                      // wat je bezit kan net binnen zijn: de slotjes bij de tinten
+  if (pvp && pvp.mij != null && pvp.titel && !pvp.titel[pvp.mij] && mpTitelEigen()) mpTitelZet(mpTitelEigen());   // en je bewaarde titel
   if (pp.open) ppWinVul();
 }
 // wat ik bezit van een soort met een voorvoegsel (zoals 'naam:'): de designer alles uit de lijst `alles`, een tester wat hij kocht
@@ -88478,9 +88512,11 @@ function ppWinVul(){
       h += '<button type="button" id="pphuidkopie">Copy for the code</button><textarea id="pphuidtekst" readonly rows="3"></textarea></div>';
     }
   }
-  const namen = ppBezitLijst('naam:', PP.namen);
-  h += '<p class="mpkop">Funny names</p><div class="ppnamen"><button type="button" id="ppnaamrol"' + (des || (pp.punten >= PP.naamPrijs && !pp.fout) ? '' : ' disabled') + '>Roll a funny name' + (des ? '' : ' ◆ ' + PP.naamPrijs) + '</button>';
-  for (const n of namen) h += '<button type="button" class="ppnaam" data-naam="' + esc(n) + '">' + esc(n) + '</button>';
+  const titels = ppBezitLijst('titel:', PP.titels), mijnT = pvp.titel[pvp.mij] || '';
+  h += '<p class="mpkop">Titles</p><small class="pptekst">A title stands under your name, above your Amir.</small><div class="ppnamen"><button type="button" id="ppnaamrol"'
+    + (des || (pp.punten >= PP.titelPrijs && !pp.fout) ? '' : ' disabled') + '>Roll a title' + (des ? '' : ' ◆ ' + PP.titelPrijs) + '</button>';
+  if (titels.length) h += '<button type="button" class="ppnaam' + (mijnT ? '' : ' on') + '" data-titel="">No title</button>';
+  for (const n of titels) h += '<button type="button" class="ppnaam' + (n === mijnT ? ' on' : '') + '" data-titel="' + esc(n) + '">' + esc(n) + '</button>';
   h += '</div>';
   if (pp.melding) h += '<p class="ppmeld">' + esc(pp.melding) + '</p>';
   if (!des){
@@ -88534,11 +88570,14 @@ function ppWinOpen(){
   ppWinVul(); ppVraag(true);
 }
 function ppWinDicht(){ pp.open = false; pp.kijk = null; const w = pvpEl('ppwin'); if (w) w.classList.remove('on'); }
-function ppNaamRol(){
-  const n = PP.namen[Math.floor(Math.random() * PP.namen.length)];   // voor de grap, geen kans in het spel: geen knikkerzak nodig
-  const zet = () => { pvpEl('mpnaam').value = n; mpNaamZet(n); ppWinVul(); };
+// een titel rollen: nooit een die je al hebt (zolang er een over is)
+function ppTitelRol(){
+  const heb = ppDesigner() ? [pvp.titel[pvp.mij]] : ppBezitLijst('titel:', PP.titels);
+  const vrij = PP.titels.filter(t => !heb.includes(t)), L = vrij.length ? vrij : PP.titels;
+  const n = L[Math.floor(Math.random() * L.length)];   // voor de grap, geen kans in het spel: geen knikkerzak nodig
+  const zet = () => { mpTitelZet(n); ppWinVul(); };
   if (ppDesigner()){ zet(); return; }
-  ppKoop('naam:' + n).then(a => { if (a && a.ok) zet(); });
+  ppKoop('titel:' + n).then(a => { if (a && a.ok) zet(); });
 }
 (function ppKoppel(){
   const w = pvpEl('ppwin');
@@ -88550,10 +88589,10 @@ function ppNaamRol(){
     if (t.classList.contains('ppdicht')) return ppWinDicht();
     if (t.dataset.draag){ mpBroekZet(t.dataset.draag); pp.kijk = null; return ppWinVul(); }
     if (t.dataset.koop){ const id = t.dataset.koop; return ppKoop(id).then(a => { if (a && a.ok){ mpBroekZet(id); pp.kijk = null; ppWinVul(); } }); }
-    if (t.id === 'ppnaamrol') return ppNaamRol();
+    if (t.id === 'ppnaamrol') return ppTitelRol();
     if (t.dataset.huid){ mpHuidZet(t.dataset.huid); pp.kijk = null; return ppWinVul(); }
     if (t.dataset.koophuid){ const id = t.dataset.koophuid; return ppKoop('huid_' + id).then(a => { if (a && a.ok){ mpHuidZet(id); pp.kijk = null; ppWinVul(); } }); }
-    if (t.dataset.naam){ pvpEl('mpnaam').value = t.dataset.naam; mpNaamZet(t.dataset.naam); return; }
+    if (t.dataset.titel != null){ mpTitelZet(t.dataset.titel); return ppWinVul(); }
     if (t.dataset.huidreset){ huidAfstelReset(t.dataset.huidreset); pp.kijk = 'huid:' + t.dataset.huidreset; return ppWinVul(); }
     if (t.id === 'pphuidkopie'){
       const ta = pvpEl('pphuidtekst'); ta.value = huidAfstelTekst(); ta.classList.add('on'); ta.select();
@@ -88588,7 +88627,7 @@ function ppTesters(){
       if (!a || !a.ok || !Array.isArray(a.testers)){ el.innerHTML = '<p class="mphsk">Testers: no connection</p>'; return; }
       let h = '<p class="mphsk">Testers</p><table><tr><th>Name</th><th>PIN</th><th>Points</th><th>Earned</th><th>Owns</th><th></th></tr>';
       for (const t of a.testers.sort((x, y) => String(x.naam).localeCompare(String(y.naam)))){
-        const bezit = (t.bezit || []).map(x => x.indexOf('naam:') === 0 ? '"' + x.slice(5) + '"' : mpBroekNaam(x) || x).join(', ');
+        const bezit = (t.bezit || []).map(x => x.indexOf('titel:') === 0 ? '"' + x.slice(6) + '"' : x.indexOf('naam:') === 0 ? '"' + x.slice(5) + '"' : mpBroekNaam(x) || x).join(', ');
         h += '<tr><td>' + esc(t.naam) + '</td><td>' + esc(t.pin || '-') + '</td><td>' + (+t.punten || 0) + '</td><td>' + (+t.verdiend || 0) + '</td><td>' + esc(bezit || '-')
           + '</td><td><button type="button" data-geef="10" data-wie="' + esc(t.naam) + '">+10</button> <button type="button" data-geef="50" data-wie="' + esc(t.naam) + '">+50</button></td></tr>';
       }
@@ -88613,7 +88652,7 @@ let mpTeamSleutel = '';
 function mpTeamToon(){
   if (!pvp || pvp.mij == null) return;
   const doos = pvpEl('mpteam');
-  const rij = pvp.spelers.map(p => ({ p, ik: p === pvp.mij, naam: pvp.naam[p] || '', broek: pvp.broek[p] || 'homefinder', wapen: pvp.wapen[p] || 'speer',
+  const rij = pvp.spelers.map(p => ({ p, ik: p === pvp.mij, naam: pvp.naam[p] || '', titel: pvp.titel[p] || '', broek: pvp.broek[p] || 'homefinder', wapen: pvp.wapen[p] || 'speer',
                                       host: p === 0, klaar: p !== 0 && !!pvp.klaarVan[p] }));
   // je eigen kaart is het grote vak links (mpamir), met onderaan Host, Ready of Not ready; hier alleen de anderen,
   // en zolang er plek is een lege kaart met de code
@@ -88636,11 +88675,12 @@ function mpTeamToon(){
     k.style.setProperty('--kl', MP_NAAM.kleur[r.broek] || MP_NAAM.kleur.homefinder);
     const cv = document.createElement('canvas'); cv.width = 184; cv.height = 232; cv.dataset.p = r.p;
     const nm = document.createElement('b'); nm.textContent = (r.naam || mpBroekNaam(r.broek) || 'Player ' + (r.p + 1)) + (r.ik ? ' (you)' : '');
+    const ti = document.createElement('small'); ti.className = 'mptitel'; ti.textContent = r.titel;
     const br = document.createElement('span'), stip = document.createElement('i');
     br.append(stip, mpBroekNaam(r.broek) + ' \u00b7 ' + (r.wapen === 'stok' ? 'Sticks' : 'Spear'));
     const st = document.createElement('em');
     st.textContent = r.host ? 'Host' : r.klaar ? 'Ready' : 'Not ready';
-    k.append(cv, nm, br, st); doos.append(k);
+    k.append(cv, nm, ti, br, st); doos.append(k);
   }
   for (let i = 0; i < open; i++){
     const k = document.createElement('div'); k.className = 'mpkaart leeg';
@@ -88698,40 +88738,52 @@ function mpAmirTeken(g, cv, img, stok, id, a, spiegel){
 // Het bordje wordt een keer gebakken op een eigen doekje (per naam, maat, kleur en DPR) en daarna alleen nog geplakt:
 // tekst met een omlijning elk beeld opnieuw zetten kost meer dan je zou denken (mpNaamBak).
 const mpNaamBakken = new Map();
-function mpNaamBak(naam, fs, kl){
-  const sleutel = naam + '|' + fs + '|' + kl + '|' + DPR + '|' + (document.fonts ? document.fonts.status : '');   // na het laden van Archivo opnieuw
+// met `titel` (PP.titels) staat er een tweede regel onder de naam: kleiner, schuin en gedempt, in hetzelfde bordje
+function mpNaamBak(naam, fs, kl, titel){
+  const sleutel = naam + '|' + (titel || '') + '|' + fs + '|' + kl + '|' + DPR + '|' + (document.fonts ? document.fonts.status : '');   // na het laden van Archivo opnieuw
   let b = mpNaamBakken.get(sleutel);
   if (b) return b;
   if (mpNaamBakken.size > 24) mpNaamBakken.clear();   // een paar spelers, een paar maten: meer hoort er niet te zijn
   const c = document.createElement('canvas'), g = c.getContext('2d');
   const font = '800 ' + fs + 'px Archivo, "Helvetica Neue", Arial, sans-serif', ls = Math.round(fs * 0.06) + 'px';
   g.font = font; if ('letterSpacing' in g) g.letterSpacing = ls;
-  const w = g.measureText(naam).width, h = fs * 1.5, pad = fs * 0.7, bw = w + pad * 2;
+  const tfs = Math.max(9, Math.round(fs * 0.62)), tfont = 'italic 600 ' + tfs + 'px Archivo, "Helvetica Neue", Arial, sans-serif';
+  const w0 = g.measureText(naam).width, h0 = fs * 1.5, pad = fs * 0.7;
+  let tw = 0; if (titel){ g.font = tfont; if ('letterSpacing' in g) g.letterSpacing = '0px'; tw = g.measureText(titel).width; }
+  const w = Math.max(w0, tw), th = titel ? tfs * 1.25 : 0, h = h0 + th, bw = w + pad * 2;
   c.width = Math.ceil(bw * DPR) + 2; c.height = Math.ceil(h * DPR) + 2;
   g.setTransform(DPR, 0, 0, DPR, 1, 1);
   g.font = font; if ('letterSpacing' in g) g.letterSpacing = ls;   // een nieuwe maat wist de stand van het doekje
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillStyle = 'rgba(14,8,3,0.62)';
-  g.beginPath(); if (g.roundRect) g.roundRect(0, 0, bw, h, h / 2); else g.rect(0, 0, bw, h); g.fill();
+  g.beginPath(); if (g.roundRect) g.roundRect(0, 0, bw, h, h0 / 2); else g.rect(0, 0, bw, h); g.fill();
   g.fillStyle = kl;                                  // een streepje in zijn broekkleur onder de naam
   g.fillRect(pad, h - Math.max(2, fs * 0.14) - 1, w, Math.max(2, fs * 0.14));
   g.lineJoin = 'round'; g.lineWidth = Math.max(2, fs * 0.2); g.strokeStyle = 'rgba(0,0,0,0.85)';
-  g.strokeText(naam, bw / 2, h / 2 - fs * 0.05);
-  g.fillStyle = '#f6ead0'; g.fillText(naam, bw / 2, h / 2 - fs * 0.05);
-  b = { c, bw, h };
+  g.strokeText(naam, bw / 2, h0 / 2 - fs * 0.05);
+  g.fillStyle = '#f6ead0'; g.fillText(naam, bw / 2, h0 / 2 - fs * 0.05);
+  if (titel){                                        // de titel: klein en gedempt, net onder de naam
+    g.font = tfont; if ('letterSpacing' in g) g.letterSpacing = '0px';
+    const ty = h0 - fs * 0.18 + th / 2 - tfs * 0.1;
+    g.lineWidth = Math.max(1.5, tfs * 0.18); g.strokeText(titel, bw / 2, ty);
+    g.fillStyle = 'rgba(231,205,150,0.82)'; g.fillText(titel, bw / 2, ty);
+  }
+  b = { c, bw, h, h0 };
   mpNaamBakken.set(sleutel, b);
   return b;
 }
+// geeft terug hoeveel hoger het bordje is dan een bordje zonder titel (de onderkant blijft waar hij was, boven de levens)
 function mpNaamTeken(p, sx, y, scale, a){
-  if (!mpNamenZien()) return;
+  if (!mpNamenZien()) return 0;
   const naam = mpSpelerNoem(p);
-  if (!naam) return;
+  if (!naam) return 0;
   const fs = Math.max(12, Math.round(17 * scale / 0.7)), kl = MP_NAAM.kleur[pvp.broek[p]] || MP_NAAM.kleur.homefinder;
-  const b = mpNaamBak(naam, fs, kl);
+  const b = mpNaamBak(naam, fs, kl, pvp.titel && pvp.titel[p] || '');
   ctx.save();
   ctx.globalAlpha = a;
-  ctx.drawImage(b.c, sx - b.bw / 2 - 1 / DPR, y - b.h / 2 - 1 / DPR, b.c.width / DPR, b.c.height / DPR);
+  ctx.drawImage(b.c, sx - b.bw / 2 - 1 / DPR, y + b.h0 / 2 - b.h - 1 / DPR, b.c.width / DPR, b.c.height / DPR);
   ctx.restore();
+  return b.h - b.h0;
 }
 // ---- de teamgenoten linksboven (Co-op): portret, levens, levend of dood, en de veren of Silver Pride ----
 // Per teamgenoot een kaartje in #mptk (in #pvphud, dus weg in de winkel en boven het laadscherm): zijn hoofd uit de idle
@@ -88954,7 +89006,7 @@ function pvpVerbonden(conn, host){
   pvp = { host, mij: host ? 0 : null, peers: {}, nets: {}, anders: {}, spelers: host ? [0] : [], sc: [0, 0, 0], ronde: 1, fase: host ? 'lobby' : 'welkom',
           t: 0, zendT: 0, sn: 0, wn: 0, jn: 0, laatsteAtk: -1, laatsteSw: -1, laatsteJav: null, mijn: null,
           raakSteek: -1, raakZwaai: -1, raakSpeer: -1, jVorig: null, bannerT: 0, rematch: [false, false, false], beelden: {}, weg: false,
-          inst: host ? mpLaadInst() : mpStandaard(), klaar: false, klaarVan: {}, regels: null, broek: [null, null, null], huid: [null, null, null], broekVan: null, broekT0: 0, wapen: [null, null, null], naam: [null, null, null] };
+          inst: host ? mpLaadInst() : mpStandaard(), klaar: false, klaarVan: {}, regels: null, broek: [null, null, null], huid: [null, null, null], broekVan: null, broekT0: 0, wapen: [null, null, null], naam: [null, null, null], titel: [null, null, null] };
   pvpNetStart();                                    // de ping en de speelbuffer (zie "de netcode"); het snelle kanaal per peer
   if (host){ pvp.broek[0] = mpBroekEigen(0); pvpGastErbij(conn); mpLobbyOpen(); }
   else { pvpPeerNieuw(conn, 0); pvpStatus('Connected, joining the lobby...'); }
@@ -88984,6 +89036,7 @@ function pvpGastErbij(conn){
   for (const q of pvp.spelers) if (q !== p && pvp.broek[q]){ pvpStuur(pvp.peers[p], { t: 'broek', id: pvp.broek[q], p: q }); pvpStuur(pvp.peers[p], { t: 'huid', id: pvp.huid[q] || null, p: q }); }
   for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pvp.peers[p], { t: 'wapen', w: pvp.wapen[q], p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.naam[q]) pvpStuur(pvp.peers[p], { t: 'naam', n: pvp.naam[q], p: q });
+  for (const q of pvp.spelers) if (q !== p && pvp.titel[q]) pvpStuur(pvp.peers[p], { t: 'titel', n: pvp.titel[q], p: q });
   if (pvp.fase === 'lobby' && pvp.spelers.length > 2){ pvpZend({ t: 'lobby', inst: pvp.inst, spelers: pvp.spelers }); mpLobbyToon(); mpBroekToon(); }
 }
 // de host: een gast is weg. Is er niemand meer, dan zoals eerst; anders speelt de rest door (of blijft in de lobby)
@@ -88991,7 +89044,7 @@ function pvpGastWeg(p, t){
   if (!pvp || !pvp.host || !pvp.peers[p]) return;
   const pe = pvp.peers[p], naam = mpSpelerNoem(p) || 'A player';
   if (pvp.coop && pvp.fase === 'coop' && pvp.tokens && pvp.tokens[p])   // Co-op: zijn plek blijft vrij tot hij terugkomt (MP_TERUG)
-    (pvp.terugPlek || (pvp.terugPlek = {}))[pvp.tokens[p]] = { broek: pvp.broek[p], huid: pvp.huid[p], naam: pvp.naam[p], wapen: pvp.wapen[p] };
+    (pvp.terugPlek || (pvp.terugPlek = {}))[pvp.tokens[p]] = { broek: pvp.broek[p], huid: pvp.huid[p], naam: pvp.naam[p], titel: pvp.titel[p], wapen: pvp.wapen[p] };
   delete pvp.peers[p]; delete pvp.anders[p]; delete pvp.nets[p]; delete pvp.klaarVan[p];
   if (pe.snelDc) try { pe.snelDc.close(); } catch (e){}
   try { pe.conn.close(); } catch (e){}
@@ -89079,7 +89132,7 @@ function mpTerugAan(conn, tok){
   const plek = pvp.terugPlek && pvp.terugPlek[tok];
   let oud;
   if (pvp.peers[p]){                                 // de refresh is nog niet gemerkt: de oude lijn stil weg
-    oud = { broek: pvp.broek[p], huid: pvp.huid[p], naam: pvp.naam[p], wapen: pvp.wapen[p] };
+    oud = { broek: pvp.broek[p], huid: pvp.huid[p], naam: pvp.naam[p], titel: pvp.titel[p], wapen: pvp.wapen[p] };
     const pe = pvp.peers[p];
     delete pvp.peers[p]; delete pvp.anders[p]; delete pvp.nets[p];
     if (pe.snelDc) try { pe.snelDc.close(); } catch (e){}
@@ -89089,12 +89142,13 @@ function mpTerugAan(conn, tok){
   if (pvp.terugPlek) delete pvp.terugPlek[tok];
   const pe = pvpPeerNieuw(conn, p);
   if (!pvp.spelers.includes(p)) pvp.spelers = pvp.spelers.concat(p).sort((a, b) => a - b);
-  pvp.broek[p] = oud.broek; pvp.huid[p] = oud.huid || null; pvp.naam[p] = oud.naam; if (oud.wapen) pvp.wapen[p] = oud.wapen; pvp.rematch[p] = false; pvp.klaarVan[p] = false;
+  pvp.broek[p] = oud.broek; pvp.huid[p] = oud.huid || null; pvp.naam[p] = oud.naam; pvp.titel[p] = oud.titel || null; if (oud.wapen) pvp.wapen[p] = oud.wapen; pvp.rematch[p] = false; pvp.klaarVan[p] = false;
   pvpStuur(pe, { t: 'welkom', mij: p, p: 0, tok, code: pvpHostCode, terug: 1 });
   for (const q of pvp.spelers) if (q !== p && pvp.broek[q]){ pvpStuur(pe, { t: 'broek', id: pvp.broek[q], p: q }); pvpStuur(pe, { t: 'huid', id: pvp.huid[q] || null, p: q }); }
   for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pe, { t: 'wapen', w: pvp.wapen[q], p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.naam[q]) pvpStuur(pe, { t: 'naam', n: pvp.naam[q], p: q });
-  for (const q of pvpGasten()) if (q !== p) pvpStuur(pvp.peers[q], { t: 'terugIn', wie: p, spelers: pvp.spelers, broek: oud.broek, wapen: oud.wapen, naam: oud.naam, p: 0 });
+  for (const q of pvp.spelers) if (q !== p && pvp.titel[q]) pvpStuur(pe, { t: 'titel', n: pvp.titel[q], p: q });
+  for (const q of pvpGasten()) if (q !== p) pvpStuur(pvp.peers[q], { t: 'terugIn', wie: p, spelers: pvp.spelers, broek: oud.broek, wapen: oud.wapen, naam: oud.naam, titel: oud.titel || '', p: 0 });
   const C = pvp.coop;
   pvpStuur(pe, { t: 'herin', p: 0, regels: pvp.regels, spelers: pvp.spelers, run: pvp.run || null, i: C.ep ? C.ep.i : undefined,
                  r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, kvEp: C.kivEp || null,
@@ -89110,6 +89164,7 @@ function mpTerugIn(m){
   if (m.broek) mpBroekAnder(m.wie, m.broek);
   if (m.wapen) mpWapenAnder(m.wie, m.wapen);
   if (m.naam) mpNaamAnder(m.wie, m.naam);
+  mpTitelAnder(m.wie, m.titel);
   if (pvp.coop) flashHint((mpSpelerNoem(m.wie) || 'Your teammate') + ' is back', 3000);
 }
 // de gast die terugkomt: het potje laden zoals het nu staat; de spullen pas als het geladen is (mpTerugNaLos)
@@ -89360,6 +89415,8 @@ function pvpOntvang(m){
     if (pvp.fase === 'lobby') mpTeamToon();
   } else if (m.t === 'naam'){
     mpNaamAnder(m.p, m.n);
+  } else if (m.t === 'titel'){                         // de titel onder zijn naam (PP.titels)
+    mpTitelAnder(m.p, m.n);
   } else if (m.t === 'start'){
     if (pvp.host || pvp.fase !== 'lobby') return;
     if (m.spelers) pvp.spelers = m.spelers.slice();
@@ -89807,8 +89864,8 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
   ctx.restore();
   const nl = Math.max(g.lm || pvp.levens || 3, g.l || 0);   // zijn eigen maximum (Extra life uit de winkel), in het Duel en in Co-op
   spelerBalk(sx, kop - r * 4.4 - hpBalkHoog(CHAR_H * scale) / 2, g.l || 0, nl, scale);   // zijn levens in blokjes, net als die van jezelf
-  mpNaamTeken(p, sx, kop - r * 8, scale, g.d ? 0.55 : 1);   // zijn naam erboven (mpNamenZien)
-  reiAgStreepTeken(p, sx, kop - r * (mpNamenZien() ? 11.5 : 7.5), scale);   // Reinier koos hem net (REI.aggro): het rode streepje boven zijn naambordje
+  const titelH = mpNaamTeken(p, sx, kop - r * 8, scale, g.d ? 0.55 : 1);   // zijn naam erboven (mpNamenZien), met zijn titel eronder
+  reiAgStreepTeken(p, sx, kop - r * (mpNamenZien() ? 11.5 : 7.5) - titelH, scale);   // Reinier koos hem net (REI.aggro): het rode streepje boven zijn naambordje
   if (g.bl) stofTeken(sx, voet - CHAR_H * scale * 0.95, {}, scale);   // het Duel: blind van mijn stof, de zandsterretjes om zijn hoofd
   // zijn speer, in de vlucht of in de grond (javSchacht tekent de globale jav: even wisselen); in Co-op alleen als
   // hij neerkwam (in de grond, een wand of een bos), want in de vlucht zie je alleen je eigen speren
@@ -91791,7 +91848,7 @@ function mpSoloOpen(){
   pvp = { host: true, solo: true, mij: 0, peers: {}, nets: {}, anders: {}, spelers: [0], sc: [0, 0, 0], ronde: 1, fase: 'lobby',
           t: 0, zendT: 0, sn: 0, wn: 0, jn: 0, qs: 0, qv: 0, laatsteAtk: -1, laatsteSw: -1, laatsteJav: null, mijn: null,
           raakSteek: -1, raakZwaai: -1, raakSpeer: -1, jVorig: null, bannerT: 0, rematch: [false, false, false], beelden: {}, weg: false,
-          inst, klaar: false, klaarVan: {}, regels: null, broek: [null, null, null], huid: [null, null, null], broekVan: null, broekT0: 0, wapen: [null, null, null], naam: [null, null, null] };
+          inst, klaar: false, klaarVan: {}, regels: null, broek: [null, null, null], huid: [null, null, null], broekVan: null, broekT0: 0, wapen: [null, null, null], naam: [null, null, null], titel: [null, null, null] };
   pvp.broek[0] = mpBroekEigen(0);
   pvpStatus('');
   showMenu('menuPvp');
