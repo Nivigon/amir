@@ -7,8 +7,49 @@ claude/rubywarden_naar_repo.md).
 
 ## Stand (06-12-2026)
 
-Alleen de frames staan in de repo; er is nog geen code. Wat nog moet: Reina als elite-vijand (zoals Reinier),
-lui laden, knoppen in de sandbox (regel 2), en pas met toestemming een testlevel (regel 3).
+Eerste proef in code: **Reina: Test 1** (Test Lab, Elite tests, Reina; met toestemming van de opdrachtgever), een rij
+**Reina** in de sandbox onder Vijanden, en `tools/reina_test.js`. Het volledige gevechtsontwerp (dekking, counter, spreuk,
+stofschraap, de Robijnspeer) staat in `notities/rubywarden.md` op de branch `claude/festive-johnson-5jg9nx`; dit is het
+eerste stuk ervan, om te voelen hoe ze speelt.
+
+## In het spel (REINA)
+
+Ze zit als variant in `reinieren` (`s.reina`, zoals Reinier v2 `s.v2`): de treffers, Kovu en de vijandlijsten nemen haar
+zo vanzelf mee. Eigen code: `REINA`, `makeReina`, `updateReina`, `hitReina`, `reinaTeken`, lui geladen met `reinaLaad`
+(`reinaLaadLevel` in `laadLevel`, `reinaVrij` in `laadVrij`). Spawn: `{x, k: 'reina'}`. Geen tribe: Play kiest wapen en
+levens (de reeks telt als testreeks, `testReeks`).
+
+- **Rust, op gang, ren, rem**: binnen `zicht` (6 Amir) komt ze op gang (`start`, de eerste 8 beelden overgeslagen), rent
+  (`run`, `renV` 1,15 maal Amir), en remt binnen `remAf` (`stop`, ze schuift nog door). Dichtbij (binnen `renAf`) rent ze
+  meteen. In rust af en toe de `loer`.
+- **Jab en dunk om en om** (`s.volgende`). De tell (het eerste stuk) uit een knikkerzak per aanval: `jabTell`,
+  `dunkTell` (beelden per s). De jab raakt op beeld 40 tot `jab.reik` voor haar anker, niet als Amir hoger springt dan
+  `jab.hoog` (1 leven). De dunk hopt `dunkStap` naar voren en raakt op beeld 62 (2 levens; springen helpt niet).
+- **De brul**: na elke aanval trekt ze uit `brulZak` (a, a, b) of hij komt; vlak na een brul nooit meteen weer een
+  (`naBrul`). Tell tot beeld 26 met de robijnflits (`reinaGlansVan`: de felrode pixels van de schilden, per beeld
+  uitgeknipt, met een gloed eroverheen, `reinaGlansSterk`). Op beeld 28 raakt hij wie binnen `brulAf` (2,3 Amir) voor haar
+  staat en niet rolt: `reinaBangStart`. Amir draait zich om en loopt bang weg op `bangV` (0,38) van zijn tempo, zonder
+  besturing ("Shaken" boven zijn hoofd, `reinaBangNu` in `amirVast`, `reinaBang.dir` in de invoer). Vanaf beeld 50 de
+  **dash**: ze rent hem achterna (`dashV` 2,6, de ren-beelden 18 tot 33 herhalen tot hij in bereik is, hooguit 2,4 s), de
+  slag op beeld 54 raakt zijn rug (1 leven, de terugslag maal 1,8), en dan is hij weer vrij.
+- **Mis**: buiten bereik of een rol door de brul, dan staat ze `openT` (1,5 s) hijgend open (`st: 'open'`, ademen in code,
+  regel 19), daarna verder.
+- **Open** (`reinaOpen`): de dunk van beeld 63 tot 92, de dash vanaf 56, en de gemiste brul. Een treffer telt dan `borst`
+  (2), een worp `borstWorp` (3), met de crit-flits, en ze wankelt (`zwaar`). Anders telt hij 1; in rust, klaarstand of ren
+  deinst ze (`licht`) en slaat ze terug na een wachttijd uit `gok` (zoals de gok van Reinier). Een aanval loopt door als je
+  haar raakt.
+- **Dood**: `dood` op 30 fps, dan `doodLig` s liggen en vervagen. Geen buitkist: haar drop wordt de robijn.
+- **Leven**: `hp` 16 (een voorstel), met de health-balk. Grootte `hShare` 0,95 Amir in haar bokshouding.
+- **Geluid**: nog geleend (zoef `kop_zoef`, de jab op Amir `houtraak`, de dunk `bijl_grond`, de brul `rei_brul`, geraakt
+  `brutus_speerraak`). Een eigen stem (een oude vrouw, krijsend) moet nog.
+- **Het anker**: `rok` per animatie in `reina.json` (`tools/reina_anker.py`): het midden van haar rok, rustiger dan `voetx`.
+  Een animatie tekent `rok[0]` op `s.x`; aan het eind (of bij een onderbreking) schuift `reinaEind` het anker naar waar
+  haar lijf nu staat. Het lijf voor de treffers is `reinaLijfX`.
+
+Nog niet: de dekking en de counter, de spreuk, de stofschraap, haar antwoord bij Co-op (aggro, de dash naar een van
+de spelers), de robijn als drop, de kleuren naar de bandietkant, en `hoek` uit de bestanden (die laadt ze al niet).
+
+Na een nieuwe bak (`bak.py`): `python3 tools/reina_anker.py`, dan `gen-offline-manifest.py`.
 
 ## Bestanden
 
