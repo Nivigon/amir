@@ -22,7 +22,8 @@ zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op
   op je kaartje in de lobby. Per speler `pvp.titel`, bewaard als `amir.mptitel` (alleen als je hem bezit, `mpTitelEigen`) en als
   `{t: 'titel', n}` naar de anderen (`mpTitelZet`, `mpTitelAnder`). Een gekochte titel blijft in je bezit (`titel:<titel>`, hooguit
   32 tekens) en zet je met een klik weer op, of **No title**. Op verzoek van de opdrachtgever (06-12-2026) vervingen de titels de
-  grappige namen (`naam:<naam>`); die oude items staan nog in de Sheet maar doen niets meer. De dobbelsteen naast het naamveld blijft gratis.
+  grappige namen (`naam:<naam>`), en koos zij de lijst, ook uit de oude namen. Wie zo'n oude naam al kocht,
+  heeft hem als titel (`ppTitels`); de andere oude items staan nog in de Sheet maar doen niets meer. De dobbelsteen naast het naamveld blijft gratis.
 - **Pincode**: de eerste keer dat het spel voor een naam het saldo vraagt (`?actie=pp`), maakt het script een pin van vier
   cijfers; die staat onderin de Wardrobe. Een ander apparaat met dezelfde naam krijgt `fout: 'pin'` en vraagt hem in de
   Wardrobe. Bewaard per naam (`amir.pppin.<naam>`).

@@ -88339,7 +88339,7 @@ function mpTitelSchoon(n){ return String(n == null ? '' : n).replace(/[\u0000-\u
 function mpTitelEigen(){
   let n = ''; try { n = localStorage.getItem('amir.mptitel') || ''; } catch (e){}
   n = mpTitelSchoon(n);
-  return n && ppBezitLijst('titel:', PP.titels).includes(n) ? n : null;
+  return n && ppTitels().includes(n) ? n : null;
 }
 function mpTitelZet(n){
   if (!pvp || pvp.mij == null) return;
@@ -88395,13 +88395,12 @@ const PP = {
   prijs: { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
     huid_ebony: 40, huid_onyx: 40 },   // de huidtinten (HUID)
   titelPrijs: 1, titelMax: 32, key: 'amir.pp', pinKey: 'amir.pppin',
-  // de titels: een ondertitel onder je naam, geen naam (mpTitelZet); 'Lord of Mango's' en 'Is niet wijsie' op verzoek
-  titels: [ 'Destroyer of Ducks', "Lord of Mango's", 'Is niet wijsie', 'Terror of Termites', 'Slayer of Snacks', 'Bane of Beetles',
-    'Keeper of the Gourd', 'Tamer of Tortoises', 'Scourge of Sandals', 'Champion of Naps', 'Whisperer of Warthogs',
-    'Breaker of Pots', 'Friend of Flies', 'Herald of Hiccups', 'Enemy of Mornings', 'Duke of Dust', 'Baron of Baobabs',
-    'Conqueror of Puddles', 'Chaser of Chickens', 'Hunter of Lost Socks', 'Master of the Wobble', 'Feared by Ants',
-    'Defender of the Last Mango', 'Wrangler of Goats', 'Thief of Shade', 'Sworn Foe of Mosquitoes', 'The Slightly Brave',
-    'Collector of Pebbles', 'Loser of Spears', 'Tickler of Hyenas' ],
+  // de titels: een ondertitel onder je naam, geen naam (mpTitelZet); de lijst koos de opdrachtgever (06-12-2026), ook uit de oude
+  // grappige namen: wie zo'n naam al kocht (naam:<naam>) heeft hem als titel (ppTitels)
+  titels: [ "Lord of Mango's", 'Is niet wijsie', 'Brother of Sinterklaas', 'Destroyer of Ducks', 'Duke of Dust', 'Chaser of Chickens',
+    'Hunter of Lost Socks', 'Feared by Ants', 'Defender of the Last Mango', 'Thief of Shade', 'Sworn Foe of Mosquitoes',
+    'The Slightly Brave', 'Loser of Spears', 'Captain Dust', 'Grumpy Gnu', 'Lord Dikdik', 'Muddy Hippo', 'Snack Hyena',
+    'Baron Baobab', 'Dusty Toes', 'Lazy Lion', 'Count Termite', 'Bongo Boss' ],
 };
 // punten null: nog niet bekend; fout: '' of 'pin' (deze naam heeft een pin die dit apparaat niet weet) of 'net' (geen verbinding)
 const pp = { punten: null, bezit: [], pin: '', fout: '', t: 0, bezig: null, kijk: null, open: false, melding: '' };
@@ -88464,6 +88463,11 @@ function ppToon(){
   if (pvp && pvp.mij != null && pvp.titel && !pvp.titel[pvp.mij] && mpTitelEigen()) mpTitelZet(mpTitelEigen());   // en je bewaarde titel
   if (pp.open) ppWinVul();
 }
+// mijn titels: wat ik als titel kocht, plus een oude grappige naam (naam:<naam>) die nu ook een titel is
+function ppTitels(){
+  const oud = pp.bezit.filter(x => x.indexOf('naam:') === 0).map(x => x.slice(5)).filter(n => PP.titels.includes(n));
+  return [...new Set(ppBezitLijst('titel:', PP.titels).concat(oud))];
+}
 // wat ik bezit van een soort met een voorvoegsel (zoals 'naam:'): de designer alles uit de lijst `alles`, een tester wat hij kocht
 function ppBezitLijst(voor, alles){
   const eigen = pp.bezit.filter(x => x.indexOf(voor) === 0).map(x => x.slice(voor.length));
@@ -88512,7 +88516,7 @@ function ppWinVul(){
       h += '<button type="button" id="pphuidkopie">Copy for the code</button><textarea id="pphuidtekst" readonly rows="3"></textarea></div>';
     }
   }
-  const titels = ppBezitLijst('titel:', PP.titels), mijnT = pvp.titel[pvp.mij] || '';
+  const titels = ppTitels(), mijnT = pvp.titel[pvp.mij] || '';
   h += '<p class="mpkop">Titles</p><small class="pptekst">A title stands under your name, above your Amir.</small><div class="ppnamen"><button type="button" id="ppnaamrol"'
     + (des || (pp.punten >= PP.titelPrijs && !pp.fout) ? '' : ' disabled') + '>Roll a title' + (des ? '' : ' ◆ ' + PP.titelPrijs) + '</button>';
   if (titels.length) h += '<button type="button" class="ppnaam' + (mijnT ? '' : ' on') + '" data-titel="">No title</button>';
@@ -88572,7 +88576,7 @@ function ppWinOpen(){
 function ppWinDicht(){ pp.open = false; pp.kijk = null; const w = pvpEl('ppwin'); if (w) w.classList.remove('on'); }
 // een titel rollen: nooit een die je al hebt (zolang er een over is)
 function ppTitelRol(){
-  const heb = ppDesigner() ? [pvp.titel[pvp.mij]] : ppBezitLijst('titel:', PP.titels);
+  const heb = ppDesigner() ? [pvp.titel[pvp.mij]] : ppTitels();
   const vrij = PP.titels.filter(t => !heb.includes(t)), L = vrij.length ? vrij : PP.titels;
   const n = L[Math.floor(Math.random() * L.length)];   // voor de grap, geen kans in het spel: geen knikkerzak nodig
   const zet = () => { mpTitelZet(n); ppWinVul(); };
