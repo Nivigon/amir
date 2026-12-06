@@ -170,8 +170,14 @@ terugloopt (standaard 3 keer `w`), `achter` waar de goot op het bovenvlak ligt (
 het gordijn van de waterval, gespiegeld (de oude `val` valt van een rechterrand), en komt neer in water met `op` eronder
 (achteraan erin, met schuim) of anders achteraan op het terras eronder. Hij heeft geen kom van zichzelf en is niet om in te
 lopen: zet een poel met `op` onder de val en een aan het begin van de goot. Getekend in `waterTerrasTeken`, na de kommen en
-voor de brug. In Stad 17: de goot begint bij de bak van de leeuwenfontein bovenaan, een trap valt in het bekken op het middelste
-terras, en een trap in de vijver.
+voor de brug.
+
+**De watertrap** (Stad 17, 06-12-2026): de twee hoge treden van de Waterhof zijn trappen van vijf opstapjes (28 per tree,
+zodat je er zonder sprong op en af loopt), en over elke trede loopt het water: per trede een `trap` met `w: 40` en `lang: 60`
+(de breedte van de trede), de goot over de achterkant van de trede en het valletje op de trede eronder, de onderste in een poel
+met `op` aan de voet van de trap. Amir loopt over de voorkant van de treden, het water loopt erachter langs. De oude opzet, een
+hoge val van 140 in een bekken aan de muurvoet met een bruggetje over de vijver, is weg: de goot bovenop las als een bak met
+het water ernaast, en het bruggetje ging nergens heen.
 
 De diepte telt mee in `waterDepthAt`, dus de spetters, het watergeluid, het wegzakken en de speer die in het water verloren
 gaat werken voor elke vorm zoals bij de oude poel.
