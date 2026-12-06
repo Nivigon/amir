@@ -14,11 +14,16 @@ zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op
   City solo) geeft `PP_EPISODE` (10). Een gewoon level, feedback en de eerste regel van de dag geven niets meer, en er is
   geen daglimiet. Een nieuwe naam begint met 20 (`PP_WELKOM`), ook de testers die er al waren. De designer verdient niets en bezit alles.
 - **De designer bezit alles, ook wat er later bijkomt** (op verzoek van de opdrachtgever, 05-12-2026): elke outfit, elke huidtint, elke
-  grappige naam (de hele lijst `PP.namen` staat in zijn Wardrobe, en de dobbelsteen kost hem niets) en elk toekomstig item in
+  titel (de hele lijst `PP.titels` staat in zijn Wardrobe, en rollen kost hem niets) en elk toekomstig item in
   de Wardrobe. Een nieuw item vraagt daarom zijn bezit altijd via `ppHeeft(id)`, of voor een soort met een voorvoegsel via
   `ppBezitLijst(voor, alles)`, nooit via `pp.bezit` zelf; zo krijgt de designer het zonder extra werk.
-- **Grappige namen**: in de Wardrobe voor 1 punt een willekeurige naam uit `PP.namen` als naambordje (`ppNaamRol`); een
-  gekochte naam blijft in je bezit (`naam:<naam>`) en zet je met een klik weer op. De dobbelsteen naast het naamveld blijft gratis.
+- **Titels**: in de Wardrobe voor 1 punt een willekeurige titel uit `PP.titels` (`ppTitelRol`, nooit een die je al hebt). Een titel
+  is geen naam maar een ondertitel: klein, schuin en gedempt onder je naam in hetzelfde naambordje (`mpNaamBak` met `titel`), en
+  op je kaartje in de lobby. Per speler `pvp.titel`, bewaard als `amir.mptitel` (alleen als je hem bezit, `mpTitelEigen`) en als
+  `{t: 'titel', n}` naar de anderen (`mpTitelZet`, `mpTitelAnder`). Een gekochte titel blijft in je bezit (`titel:<titel>`, hooguit
+  32 tekens) en zet je met een klik weer op, of **No title**. Op verzoek van de opdrachtgever (06-12-2026) vervingen de titels de
+  grappige namen (`naam:<naam>`), en koos zij de lijst, ook uit de oude namen. Wie zo'n oude naam al kocht,
+  heeft hem als titel (`ppTitels`); de andere oude items staan nog in de Sheet maar doen niets meer. De dobbelsteen naast het naamveld blijft gratis.
 - **Pincode**: de eerste keer dat het spel voor een naam het saldo vraagt (`?actie=pp`), maakt het script een pin van vier
   cijfers; die staat onderin de Wardrobe. Een ander apparaat met dezelfde naam krijgt `fout: 'pin'` en vraagt hem in de
   Wardrobe. Bewaard per naam (`amir.pppin.<naam>`).
@@ -101,7 +106,7 @@ Wardrobe "No connection" en heeft iedereen alleen de basis.
 const PP_TAB = 'Play Points';
 const PP_PRIJS = { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
   huid_ebony: 40, huid_onyx: 40 };
-const PP_NAAM_PRIJS = 1, PP_WELKOM = 20, PP_EPISODE = 10;
+const PP_TITEL_PRIJS = 1, PP_WELKOM = 20, PP_EPISODE = 10;
 const PP_WW = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';   // TLOG.ww in het spel
 const PP_KOP = ['naam', 'pin', 'punten', 'verdiend', 'uitgegeven', 'bezit', 'dag', 'vandaag', 'aangemaakt'];
 function ppTab(){
@@ -189,8 +194,8 @@ function ppPost(h){
   }
   if (h.soort !== 'pp_koop') return { ok: false };
   const naam = ppNorm(h.naam), item = String(h.item || '');
-  const isNaam = item.indexOf('naam:') === 0 && item.length > 5 && item.length <= 19 && item.indexOf('|') < 0;
-  const prijs = isNaam ? PP_NAAM_PRIJS : PP_PRIJS[item];
+  const isTitel = item.indexOf('titel:') === 0 && item.length > 6 && item.length <= 38 && item.indexOf('|') < 0;
+  const prijs = isTitel ? PP_TITEL_PRIJS : PP_PRIJS[item];
   if (!naam || !prijs) return { ok: false };
   return ppMetLock(() => {
     const sh = ppTab(), r = ppZoek(sh, naam);
