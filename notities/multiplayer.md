@@ -1565,6 +1565,35 @@ Op verzoek van Tom: zolang de poort heel is loopt er een dorpeling (de man met d
 - **Netwerk.** De host zendt bij elke nieuwe handeling `{t:'drp'}` (handeling, plek, doel, zak, stand) en elke 2 s zijn plek;
   de gasten spelen het na (`drpVan`) en beslissen zelf niets.
 
+## De waterdraagster in The Raid (06-12-2026)
+
+`WD`, `wd`, `wdStap`, `wdDoe`, `wdVan`, `wdDeuren`, `wdVluchtDeur`, `wdUitDeur`, `wdTeken`, `wdScherf`; zelfde levelveld als de dorpeling
+(`raidVolk: true`); frames in `karakters/waterdraagster/raid/` uit `tools/waterdraagster_knip.py`; test `tools/waterdraagster_test.js`.
+
+Op verzoek van Tom: een tweede dorpeling, een vrouw met een kruik op haar heup, voorin het dorp (`WD.pad`, achter de poort).
+- **De clips.** Vijf Grok-clips in `karakters/waterdraagster/raid/bron/` (Grok-ID in de naam, plus het ontwerp 373e1fc2 en de
+  renpose f5ed6c7f): idle 4575cac7 (1280x720, Grok zette het 3:2-startbeeld op 16:9: het knipscript zoekt de schaal en
+  verschuiving op de grootste overlap met de loop), loop fb6fd826, schrik 1ee4105b (de kruik valt en breekt), overgang b3372f18
+  (start op het laatste schrikbeeld met de scherven weggeknipt, springt weg in een ren) en ren c5b4cb74. Een doek van 394x377,
+  grond 368, voeten op x 175, figuur 360 hoog; `tall` 1,24 Amir (de dorpeling 1,32: zij is iets kleiner). De ren staat op de
+  grondlijn en het zwaartepunt van het renstuk van de overgang. De paarse schaduw van Grok onder haar voeten gaat weg op de
+  magentaverhouding van het bronbeeld (niet van de uitkomst van key2, die de rand al donker maakt).
+- **Lussen** (afstandsmatrix): idle 24fps-beeld 6 tot 56 om de twee, loop 44 tot 66, ren 41 tot 57. De overgang gaat bij beeld
+  66 de renlus in op lusbeeld 4 (`WD.sets.over.naar`). Sets die niet pixel voor pixel aansluiten (staan en lopen, de overgang en
+  de ren) wisselen met een crossfade van `WD.xf` (0,14 s).
+- **Snelheid**, gemeten aan de voet die op de grond staat: lopen 140 en rennen 1030 doek-px per s (0,48 en 3,5 Amir/s); in de
+  overgang staat ze tot beeld 10 stil en zit ze op beeld 22 op rensnelheid (`WD.over`).
+- **Gedrag.** Ze komt uit een deur (bij de start ook), wandelt en staat (`wdVolgende`). Gevaar is wat de dorpeling ook ziet
+  (`drpGevaar(x)`: een vijand binnen `DRP.zie` Amir in het dorp of op de wal, of de poort kapot): ze schrikt (altijd naar links kijkend: de schrik komt van
+  achter haar), de kruik breekt, de scherven blijven liggen (`wdScherf`, `scherven.png`), en ze rent de dichtstbijzijnde deur
+  aan de dorpskant in (`wdVluchtDeur`: een hut met deur uit `level.props`, het deurmidden per plaat in `WD.deur`, of het huis
+  van het dorpshoofd op `RAID.stuk.huis.poort.mid`). In de deur vervaagt ze met een stapje de diepte in (`WD.inDuur`). Is het
+  `WD.terugNa` (5) s rustig (`drpGevaar(null)` leeg: geen vijand in het dorp of op de wal), dan komt ze uit een hutdeur in haar pad weer naar buiten, met een nieuwe kruik. Is de poort kapot,
+  dan blijft ze binnen.
+- **Laag**: ze wordt getekend direct na de dorpeling (`wdTeken` na `drpTeken`): voor de hutten, achter de personages.
+- **Netwerk.** De host zendt bij elke handeling `{t:'wd'}` (handeling, plek, doel, scherven) en elke 2 s haar plek; de gasten
+  spelen het na (`wdVan`).
+
 ## Kivuli bij de tempel van The Raid (02-12-2026)
 
 Gevraagd: op The Raid komt Kivuli niet meer in de winkel maar staat hij soms tijdens een ronde achter bij de tempel, met
