@@ -72,10 +72,12 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => { window._bx = drp.x + (DRP.zie + 2) * CHAR_H * nowScale(); window._bh = 0; if (window._bx > _wl.l) window._bx = _wl.l - 20; });
   await wacht(1200); let s = await d();
   meld(s.mode === 'rust', 'een vijand verder weg in het dorp: hij blijft (' + s.mode + ', ' + Math.round(await p.evaluate(() => (_bx - drp.x) / CHAR_H / nowScale())) + ' Amir)');
-  // dichtbij: schrikken, met zak
+  // dichtbij: schrikken, met zak (en zijn gasp)
+  await p.evaluate(() => { window._gasp = 0; const oud = drpGasp; drpGasp = () => { _gasp++; oud(); }; });
   await p.evaluate(() => { window._bx = drp.x + 3 * CHAR_H * nowScale(); });
   await wacht(400); s = await d();
   meld(s.act === 'schrik' && s.anim === 'schrik' && s.mode === 'vlucht', 'dichtbij: hij schrikt, met zak (' + s.act + ', ' + s.anim + ')');
+  meld(await p.evaluate(() => _gasp === 1 && drpGaspSnd && !drpGaspSnd._weg && drpGaspSnd.readyState >= 2), 'zijn gasp speelt, een keer (' + await p.evaluate(() => _gasp) + ')');
   await wacht(500); await foto('schrik_zak');
   await p.waitForFunction(() => drp.anim === 'ren', null, { timeout: 15000 }).catch(() => {});
   await wacht(300); await foto('ren_zak');

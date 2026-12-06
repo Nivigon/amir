@@ -1554,6 +1554,9 @@ Op verzoek van Tom: zolang de poort heel is loopt er een dorpeling (de man met d
   dan de sprint van Amir) en de clip speelt op 0,6 van 24 fps: de voeten schuiven dan zo'n 1,4 keer, zoals bij de ren van Amir.
   Of hij in de lus echt om en om met het nabije been voor rent, is op deze clips niet zeker te meten (Grok tekent beide benen
   bijna even licht); het oog zag geen wissel.
+- **De gasp** (Tom, 06-12-2026, `DRP.gasp`, `drpGasp`, `sounds/dorpeling_gasp.mp3`): bij het eerste beeld van de schrik, de gasp
+  zit op 0,07 tot 0,34 s van het bestand en de schok in de clip op ~0,12 s. Ieder speelt hem zelf (de schrik komt bij de gasten
+  via `drpVan` ook door `drpDoe`), op 0,75 en zachter met de afstand tot zijn eigen Amir, stil vanaf 16 Amir.
 - **Naar buiten** (`drpDeuren`, `drpTrekDeur`): is het dorp `DRP.rust` (8) s rustig (de poort heel, niemand in het dorp of op de
   wal), dan komt hij in `DRP.uit` s uit een deur: die van het dorpshoofd of van een hut aan de voorkant (`DRP.deuren`: het
   midden van de deur als deel van de plaat, uit `tools/hut_achter.py`; `p.x` van een prop is het midden), uit een knikkerzak
