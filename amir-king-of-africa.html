@@ -64757,9 +64757,21 @@ const JAS = {
   half: 62,                        // halve lijfbreedte in px, voor de botsing en de nbox
   sets: {
     idle:    { n: 47,  c: 464, voet: 400, ax: 241, fps: 24, lus: true },
-    ren:     { n: 24,  c: 464, voet: 389, ax: 153, fps: 26, lus: true },
-    sluip:   { n: 68,  c: 464, voet: 381, ax: 234, fps: 30, lus: true },
-    aanval:  { n: 214, c: 480, voet: 407, ax: 270 },
+    // ren: ax op het midden van zijn lijf zoals in de andere sets (was 153: dan sprong hij 46 px bij elke wissel met de idle
+    // en ruim 90 px als hij omdraaide), voet op zijn zolen in de contactframes (was 389: dan zakte hij 30 px in de grond),
+    // en de zweefframes die bijna gelijk zijn eruit (1, 2 en 13 tot 15: hij bleef in de lucht hangen). sprong: na dit frame verder op
+    ren:     { n: 24,  c: 464, voet: 421, ax: 219, fps: 26, lus: true, sprong: { 1: 3, 13: 16 } },
+    // sluip: de clip zet elke houding 1 tot 4 keer neer, onregelmatig (soms 15 px voetstap in 2 frames, dan 15 px in 4),
+    // dus zijn steunvoet ging met horten over de grond. reeks: de 28 unieke houdingen met hun duur in s, naar hoe ver zijn
+    // steunvoet tot de volgende schuift (op JAS.sluipPx); waar hij van voet wisselt de duur uit de clip. Samen 2,4 s per lus
+    sluip:   { n: 68,  c: 464, voet: 381, ax: 234, fps: 30, lus: true,
+               reeks: [[0, .135], [3, .095], [5, .122], [8, .095], [11, .088], [14, .101], [16, .101], [20, .061], [22, .061],
+                       [24, .061], [26, .122], [29, .067], [31, .133], [35, .067], [37, .041], [39, .034], [40, .074], [42, .081],
+                       [44, .068], [46, .088], [49, .088], [51, .088], [54, .122], [57, .061], [59, .115], [61, .115], [64, .067],
+                       [66, .067]] },
+    // aanval: de stilstaande hurk (28 tot 38), de bevroren gestrekte arm (131 tot 170) en de knik door de knieen op de
+    // terugweg (191 tot 203) eruit
+    aanval:  { n: 214, c: 480, voet: 407, ax: 270, sprong: { 28: 39, 131: 171, 191: 204 } },
     dood:    { n: 100, c: 464, voet: 401, ax: 239, fps: 30 },
     onthul:  { n: 70,  c: 464, voet: 415, ax: 238, fps: 24 },
     groet:   { n: 76,  c: 464, voet: 415, ax: 238, fps: 24 },
@@ -64770,14 +64782,19 @@ const JAS = {
     kijk:    { n: 69,  c: 464, voet: 415, ax: 261, fps: 24 }               // vermomd: schichtig over zijn schouder
   },
   goedSets: ['groet', 'aanbied', 'onthul', 'loop', 'kijk'],   // laden pas als er een vermomde spion is
-  // de aanval in stukken (bron/aanval_reeks.json) met een eigen tempo. De clip is 8,9 s en zit vol stilstand: 18 tot 72
-  // is bijna een stilstaande hurk, 108 tot 170 de uitgestoken arm. Die stukken gaan op hoge fps voorbij (er blijft
-  // beweging over, geen stilstaand beeld, regel 19), de tell blijft leesbaar. Samen zo'n 2,8 s, de dolk raakt na 1,1 s
-  // (was 5 s en 2,1 s; de opdrachtgever vond hem veel te traag)
-  aanvalFps: [[28, 50], [72, 150], [100, 90], [125, 60], [171, 90], [214, 60]],
+  // de aanval in stukken (bron/aanval_reeks.json) met een eigen tempo, [tot frame, fps]; de stilstand slaat sets.aanval.sprong
+  // over. De tell (0 tot 27) blijft een halve seconde leesbaar, het opveren en de dolk naar voren halen gaan vlot, en de steek
+  // zelf (96 tot 124) is een snelle stoot van 0,19 s. Samen zo'n 1,7 s, de dolk raakt na 0,96 s (06-12-2026, was 2,8 s en
+  // 1,16 s met een steek van 0,73 s: de opdrachtgever vond de steek mega traag)
+  aanvalFps: [[28, 55], [72, 150], [96, 120], [125, 150], [214, 60]],
+  saboFps: 40, sabo: [90, 124],    // saboteren: de steek heen en weer tussen deze frames (hakken aan de grendel), zonder naad
   raak: [100, 124],                // in deze frames van de aanval raakt de dolk
   dolk: { van: 40, tot: 215, laag: 110, hoog: 320 },   // het dolkvak in px voor zijn voetpunt (naar voren) en boven de grond
-  renV: 210, sluipV: 130,          // wereld-px/s
+  renPx: 440,                      // de ren in canvas-px/s, maal jasScale(): zo ver zet zijn voet per seconde op 26 fps, zo glijdt hij
+                                   // niet, op elk scherm (was vast 210 wereld-px/s: de halve snelheid van zijn sprint). Rond 300
+                                   // wereld-px/s op een laptop: onder de bandiet (480) en je sprint (495)
+  sluipPx: 148,                    // het sluipen in canvas-px/s, maal jasScale(): zo snel schuift zijn steunvoet (gemeten), zo glijdt
+                                   // hij niet (was vast 130 wereld-px/s: zo'n 30 procent te snel op een laptop). Rond 100 wereld-px/s
   aanvalAfst: 175,                 // px voor zijn voetpunt: binnen deze afstand begint hij zijn aanval
   cool: 0.8,                       // s stil na een aanval
   ver: 1100,                       // zo ver ziet hij je in een gewoon level (zichtBereik)
@@ -64809,7 +64826,14 @@ const RAID_JAS = {
   meer: [],                        // vanaf die ronde zoveel tegelijk (uit: er loopt er maar een)
   vlucht: 1.4                      // de dief met de kalebas: zoveel s buiten beeld en hij is weg
 };
-let jasBank = {}, jasLachSnd = null, jasStem = null;
+let jasBank = {}, jasLachSnd = null, jasStem = null, jasFx = null;
+// de geluiden en het bloed van zijn steek en zijn dood: een korte zwiep als de dolk naar voren schiet (bijl_zwaai.mp3, hoger
+// afgespeeld zodat het licht klinkt, een dolk en geen bijl), en bij een treffer een vlezige klap (brutus_speerraak.mp3) en een
+// klein spatje bloed uit zijn borst, vooral bij de treffer vandaan. Via het tekenblok (jasLachKijk), dus bij iedereen in Co-op
+const JAS_FX = {
+  zwiepFrame: 96, zwiep: { vol: 0.7, rate: 1.3 }, raak: { vol: 0.75 },
+  spat: { n: 11, weg: 0.7, h: 0.5, vx: [60, 240], vh: [80, 300], r: [1.8, 3.8], val: 1500, lig: 2.5, kleur: '#7a0c0c' }
+};
 const jasusis = [];
 function jasLaadSet(k){
   laadNodig('jas:' + k);
@@ -64826,6 +64850,10 @@ function jasLaad(goed){
     jasStem = { dadels: st('dadels'), groet: [st('groet_ahlan'), st('groet_salaam'), st('groet_effendi')], lachKort: st('lach_kort'),
                 vloek: st('vloek'), sterf: st('sterf'), verraad: st('verraad') };
   }
+  if (!jasFx){
+    jasFx = { zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), raak: banStemmen('sounds/brutus_speerraak.mp3', 2) };
+    for (const a of jasFx.zwiep.pool){ a.preservesPitch = false; a.playbackRate = JAS_FX.zwiep.rate; }
+  }
 }
 function jasLaadLevel(lv){
   const sp = ((lv && lv.spawns) || []).filter(s => s.kind === 'jasusi');
@@ -64841,7 +64869,14 @@ function makeJasusi(x, side, goed){
            sabo: 0, saboMax: 0, saboK: null, buit: false, ligT: 0 };
 }
 function jasSet(s, set){ if (s.set === set) return; s.set = set; s.frame = 0; s.acc = 0; }
+// een set met een reeks (unieke frames met een eigen duur): de overslag (sprong) en de duur per frame klaarzetten
+for (const k in JAS.sets){
+  const S = JAS.sets[k]; if (!S.reeks) continue;
+  S.sprong = {}; S.duur = {};
+  S.reeks.forEach(([f, d], i) => { const nx = i + 1 < S.reeks.length ? S.reeks[i + 1][0] : S.n; S.duur[f] = d; if (f + 1 !== nx) S.sprong[f + 1] = nx; });
+}
 function jasFps(s){
+  const D = JAS.sets[s.set].duur; if (D && D[s.frame] != null) return 1 / D[s.frame];
   if (s.set === 'aanval'){ for (const [tot, f] of JAS.aanvalFps) if (s.frame < tot) return f; return 40; }
   return JAS.sets[s.set].fps;
 }
@@ -64853,9 +64888,20 @@ function jasAnim(s, dt){
     const per = 1 / jasFps(s);
     if (s.acc < per) break;
     s.acc -= per; s.frame++;
+    if (S.sprong && S.sprong[s.frame] != null) s.frame = S.sprong[s.frame];   // stilstand en hangframes overslaan
     if (s.frame >= S.n){ if (S.lus) s.frame = 0; else { s.frame = S.n - 1; klaar = true; s.acc = 0; break; } }
   }
   return klaar;
+}
+// saboteren: de steek heen en weer tussen JAS.sabo[0] en [1], zonder de sprong terug naar het begin
+function jasSaboAnim(s, dt){
+  const [a, b] = JAS.sabo, per = 1 / JAS.saboFps;
+  if (s.frame < a || s.frame > b){ s.frame = a; s.saboRicht = 1; }
+  s.acc += dt;
+  while (s.acc >= per){
+    s.acc -= per; s.frame += s.saboRicht || 1;
+    if (s.frame >= b){ s.frame = b; s.saboRicht = -1; } else if (s.frame <= a){ s.frame = a; s.saboRicht = 1; }
+  }
 }
 function jasMove(s, stap, plats, cliff){
   const nx = s.x + stap;
@@ -64963,7 +65009,7 @@ function updateJasusi(s, dt, plats, cliff){
     return;
   }
   if (s.state === 'sabo'){
-    jasAnim(s, dt); if (s.frame >= 171 || s.frame < 46) s.frame = 46;   // de steek en het herstel als lus: hij hakt aan de grendel
+    jasSaboAnim(s, dt);                              // de steek heen en weer: hij hakt aan de grendel
     const D = jasRaidDoel(s), kanVechten = jasKanVechten(s, dist, A);
     if (!D || D.k !== s.saboK || Math.abs(D.x - s.x) > A * 1.2 || kanVechten){ s.state = 'idle'; jasSet(s, 'idle'); s.sabo = 0; return; }
     if (jasPauze()) return;
@@ -64983,26 +65029,26 @@ function updateJasusi(s, dt, plats, cliff){
       else jasSet(s, 'idle');
       return;
     }
-    jasSet(s, 'ren'); jasMove(s, s.face * JAS.renV * dt, plats, cliff);
+    jasSet(s, 'ren'); jasMove(s, s.face * JAS.renPx * gs * dt, plats, cliff);
     return;
   }
   if (D){
     const ddx = D.x - s.x;
     if (D.k === 'vlucht'){
       s.face = ddx < 0 ? -1 : 1; jasSet(s, 'ren');
-      if (!jasMove(s, s.face * JAS.renV * dt, plats, cliff) || Math.abs(ddx) < 60 || jasUitBeeld(s)){ s.vluchtT = (s.vluchtT || 0) + dt; if (s.vluchtT > RAID_JAS.vlucht || Math.abs(ddx) < 60) jasOntsnapt(s); }
+      if (!jasMove(s, s.face * JAS.renPx * gs * dt, plats, cliff) || Math.abs(ddx) < 60 || jasUitBeeld(s)){ s.vluchtT = (s.vluchtT || 0) + dt; if (s.vluchtT > RAID_JAS.vlucht || Math.abs(ddx) < 60) jasOntsnapt(s); }
       return;
     }
     if (Math.abs(ddx) > RAID_JAS.bij * A * 0.4){
       s.face = ddx < 0 ? -1 : 1; jasSet(s, 'sluip');
-      const ging = jasMove(s, s.face * JAS.sluipV * dt, plats, cliff);
+      const ging = jasMove(s, s.face * JAS.sluipPx * gs * dt, plats, cliff);
       if (ging || Math.abs(ddx) > A) { if (!ging) jasSet(s, 'idle'); return; }   // vlak bij zijn doel tegen iets aan: dan is hij er
     }
     // aangekomen: saboteren (of stelen). Hij kijkt naar het doel
     const naar = D.k === 'wal' ? (D.q.f ? -1 : 1) : D.k === 'huis' ? (D.q.f ? 1 : -1) : D.k === 'kooi' ? -D.kant : s.face;
     s.face = naar; s.state = 'sabo'; s.saboK = D.k; s.sabo = 0; s.saboMax = RAID_JAS.sabo[D.k] || 8;
     if (s.saboMeld !== D.k){ s.saboMeld = D.k; jasSaboMeld(JAS_MELD.begin[D.k], 3); }   // een keer per doel, niet na elk vechtje
-    jasSet(s, 'aanval'); s.frame = 46;                 // de steek als lus: hij hakt aan de grendel
+    jasSet(s, 'aanval'); s.frame = JAS.sabo[0]; s.saboRicht = 1;   // de steek heen en weer: hij hakt aan de grendel
     return;
   }
   jasSet(s, 'idle');
@@ -65343,10 +65389,37 @@ function jasZeg(snd, goed, s, regel){
   banStemSpeel(snd, JAS_STEM.vol * hoor);
   if (s && regel) jasZegMap.set(jasKey(s), { txt: regel[0], tot: nu + Math.max(2.2, regel[1] + 0.6), goed });   // en de tekstwolk erbij
 }
+// het spatje bloed: een keer gestart, daarna uitgerekend op de klok (geen stap nodig, dus ook bij een gast)
+function jasSpatStart(s){
+  const P = JAS_FX.spat, weg = -(s.deadFace || s.face || -1), rnd = a => a[0] + Math.random() * (a[1] - a[0]);
+  s.spat = { t0: performance.now() / 1000, d: Array.from({ length: P.n }, () => ({
+    dx: (Math.random() - 0.5) * 10, vx: (Math.random() < P.weg ? weg : -weg) * rnd(P.vx), vh: rnd(P.vh), r: rnd(P.r) })) };
+}
+function jasSpatTeken(s, bodyX, voeten, scale, alpha){
+  const S = s.spat; if (!S) return;
+  const P = JAS_FX.spat, t = performance.now() / 1000 - S.t0, h0 = CHAR_H * JAS.hShare * P.h, g = P.val / 2;
+  if (t > 3 + P.lig){ s.spat = null; return; }
+  ctx.save(); ctx.fillStyle = P.kleur;
+  for (const d of S.d){
+    const tl = (d.vh + Math.sqrt(d.vh * d.vh + 4 * g * h0)) / (2 * g), tt = Math.min(t, tl);
+    const x = bodyX + d.dx + d.vx * tt, h = Math.max(0, h0 + d.vh * tt - g * tt * tt), y = voeten - h * scale, rr = d.r * scale * 1.4;
+    const lig = t - tl;
+    ctx.globalAlpha = alpha * (lig > 0 ? Math.max(0, 1 - lig / P.lig) : 1);
+    ctx.beginPath(); if (lig > 0) ctx.ellipse(x, y, rr * 1.8, rr * 0.5, 0, 0, 6.29); else ctx.arc(x, y, rr, 0, 6.29); ctx.fill();
+  }
+  ctx.restore();
+}
 function jasLachKijk(s){
   if (!jasStem) return;
   const k = jasKey(s), oud = jasStemOud.get(k) || {};
   jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo });
+  if (jasFx && s.state === 'aanval' && oud.state === 'aanval' && oud.frame < JAS_FX.zwiepFrame && s.frame >= JAS_FX.zwiepFrame){   // de zwiep van de steek
+    const v = jasHoor(s, false); if (v > 0) banStemSpeel(jasFx.zwiep, JAS_FX.zwiep.vol * v);
+  }
+  if (s.state === 'dood' && oud.state !== undefined && oud.state !== 'dood'){   // geraakt: de klap en het spatje bloed
+    jasSpatStart(s);
+    const v = jasHoor(s, false); if (jasFx && v > 0) banStemSpeel(jasFx.raak, JAS_FX.raak.vol * v);
+  }
   if (s.state === 'onthul' && s.frame >= JAS.lachFrame && !jasLachGehad.has(k)){   // de lach: de lange of de korte (een dubbele zak)
     jasLachGehad.add(k);
     const kort = jasKnikker('lach', () => [0, 0, 1, 1]);
@@ -73595,6 +73668,7 @@ function loop(now){
           drukEllips(bodyX - (s.deadFace || -1) * 60 * gs, voeten, 170 * gs, 0.9 * alpha, 0.12);
         else drukEllips(bodyX, voeten, JAS.half * gs * 1.3, alpha);
         jasTeken(s, bodyX, voeten, gs, alpha);
+        jasSpatTeken(s, bodyX, voeten, scale, alpha);
         if (s.state !== 'dood' && !drukSober(s.x)){     // het licht op hem (zie "licht op personages"), zoals bij de bandiet
           const img = jasFrameImg(s), S = JAS.sets[s.set], face = s.face, w = S.c * gs;
           if (img && imgReady(img))

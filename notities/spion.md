@@ -30,12 +30,31 @@ dan erboven.
   Daarna meteen idle, sluipen of rennen (de hurk sluit niet aan op de idle, zie de LEESMIJ).
 - **Actief**: in een gewoon level ziet hij je met het zicht (`zichtWaak`, 1100) en rent hij op je af (`ren`). Binnen
   `JAS.aanvalAfst` (175 px voor zijn voetpunt) begint de aanval.
-- **De aanval** (214 frames, `JAS.aanvalFps`): de clip zit vol stilstand (18 tot 72 een bijna stilstaande hurk, 108 tot
-  170 de uitgestoken arm), die stukken gaan op 150 en 90 fps voorbij; de tell op 50, de steek op 90, de raakframes op 60
-  en terug naar de idle op 60. Samen zo'n 2,8 s, de dolk raakt na 1,1 s (04-12-2026, was 5 s en 2,1 s: de opdrachtgever
-  vond hem veel te traag). De dolk raakt in frame 100 tot 124 (`JAS.raak`, het vak `JAS.dolk`); het blok van de stokken
-  kaatst hem terug. De uitgestoken arm en het herstel zijn zijn open moment, en dat beweegt (regel 19).
+- **De aanval** (214 frames, `JAS.aanvalFps`, met `sets.aanval.sprong`): de stilstaande hurk (28 tot 38), de bevroren
+  gestrekte arm (131 tot 170) en de knik door de knieen op de terugweg (191 tot 203) slaat hij over. De tell (0 tot 27) op 55
+  fps, een halve seconde leesbaar; opveren op 150, de dolk naar voren halen op 120 en de steek zelf (96 tot 124) op 150, een
+  stoot van 0,19 s; terug naar de idle op 60. Samen zo'n 1,7 s, de dolk raakt na 0,97 s (06-12-2026, was 2,8 s en 1,16 s
+  met een steek van 0,73 s: de opdrachtgever vond de steek mega traag). De dolk raakt in frame 100 tot 124 (`JAS.raak`, het
+  vak `JAS.dolk`); het blok van de stokken kaatst hem terug. De arm terug en het overeind komen zijn zijn open moment, en dat
+  beweegt (regel 19). Bij het saboteren speelt de steek heen en weer tussen frame 90 en 124 op 40 fps (`JAS.sabo`,
+  `jasSaboAnim`), zonder de sprong van de gestrekte arm terug naar de hurk.
+- **De ren** (`JAS.renPx`, 440 canvas-px/s maal `jasScale()`): zo ver zet zijn voet per seconde op 26 fps, dus hij glijdt
+  op geen enkel scherm (was vast 210 wereld-px/s, de halve snelheid van zijn sprint). Rond 1,5 Amir/s, onder de bandiet en
+  je sprint. De zweefframes die bijna gelijk zijn (1, 2 en 13 tot 15) slaat hij over (`sets.ren.sprong`), anders bleef hij
+  in de lucht hangen. Het ankerpunt `ax` staat op het midden van zijn lijf (219, was 153: hij sprong 46 px bij elke wissel
+  met de idle en ruim 90 px als hij omdraaide) en `voet` op zijn zolen in de contactframes (421, was 389: hij zakte 30 px
+  in de grond).
 - **Dood** (`dood`, 100 frames op 30 fps): het lijk ligt 6 s en vervaagt in 1 s. Er is geen geraakt-animatie.
+- **Het sluipen** (`JAS.sluipPx`, 148 canvas-px/s maal `jasScale()`, rond 100 wereld-px/s op een laptop; was vast 130,
+  zo'n 30 procent te snel voor zijn voeten): de clip zette elke houding 1 tot 4 keer neer, onregelmatig, zodat zijn
+  steunvoet met horten over de grond ging. Nu speelt hij de 28 unieke houdingen (`sets.sluip.reeks`) elk zo lang als zijn
+  steunvoet nodig heeft tot de volgende (gemeten), waar hij van voet wisselt zo lang als in de clip; 2,4 s per lus. Een set
+  met `reeks` krijgt vanzelf zijn `sprong` en `duur` per frame (in `jasFps`).
+- **Geluid en bloed** (`JAS_FX`, 06-12-2026): als de dolk naar voren schiet (frame 96) een korte zwiep (`bijl_zwaai.mp3`,
+  op 1,3 keer de snelheid, zodat het licht klinkt), en bij de treffer een vlezige klap (`brutus_speerraak.mp3`) en een klein
+  spatje bloed uit zijn borst, vooral bij de treffer vandaan, dat op de grond valt en vervaagt (`jasSpatStart`,
+  `jasSpatTeken`; uitgerekend op de klok, zonder stap). Allebei via het tekenblok (`jasLachKijk`), dus bij iedereen in
+  Co-op, en zo hard als `jasHoor` zegt.
 
 De stem (SPY DATES, ElevenLabs, de bestanden en teksten in `enemies/jasusi/LEESMIJ.md`) speelt het tekenblok
 (`jasLachKijk`), bij iedereen die hem in beeld heeft, op een wissel van zijn stand of set: een groet (ahlan, salaam of
