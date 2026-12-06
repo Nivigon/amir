@@ -2470,7 +2470,8 @@
         <button data-spawn="jasusi_goed">Disguised</button>
         <button id="sbjasonthul">Reveal</button>
         <button id="sbjasraid">Saboteur</button>
-        <span class="hint">een klap dood. Disguised: de dadelverkoper, niet te raken, E laat hem iets zeggen. Reveal: de lach en de dolk. Saboteur: een spion met een doel in The Raid (zet eerst Raid wall onder Savannedorp neer): hij sluipt naar de binnenkant van de poort en saboteert met de gele balk</span>
+        <button id="sbjaskooi">Spy cage</button>
+        <span class="hint">een klap dood. Disguised: de dadelverkoper, niet te raken, E laat hem iets zeggen. Reveal: de lach en de dolk. Saboteur: een spion met een doel in The Raid (zet eerst Raid wall onder Savannedorp neer): hij sluipt naar de binnenkant van de poort en saboteert met de gele balk. Spy cage: een kleine kooi met een hyena voor je uit en een spion die hem openmaakt; het beest loopt dan rond de kooi en valt alleen aan binnen 12 Amir</span>
       </div>
       <div class="row">
         <label>Murghtaan (baas)</label>
@@ -11540,7 +11541,7 @@ function raidRonde(n){
 }
 function raidKooienVol(){
   let n = 0;
-  for (const k of dkLijst) if (k.open === 'mpc' && k.st && k.st.fase === 'leeg'){ k.st = { fase: 'dicht', t: 0 }; n++; }
+  for (const k of dkLijst) if ((k.open === 'mpc' || k.open === 'spion') && k.st && k.st.fase === 'leeg'){ k.st = { fase: 'dicht', t: 0 }; n++; }
   return n;
 }
 // waar een vijand binnenkomt (MPC_KAARTEN.raid.spawn, vanuit mpcSpawn): mensen uit een tent of een opening van de rots
@@ -11601,9 +11602,31 @@ function raidKooiOpen(k, sp, gast){
   if (k.st) k.st.sp = sp || null;
   if (!gast && typeof mpCoopAan === 'function' && mpCoopAan() && pvp.host) pvpZend({ t: 'rkooi', i: dkLijst.indexOf(k) });
 }
-function raidKooiLos(sp, x){
+function raidKooiLos(sp, x, k){
   const o = mpcMaak(sp, x, x > world ? 1 : -1, terrainH(x));
   if (o) mpcNaMaak(o, sp, null);
+  if (o && k && k.open === 'spion') for (const e of (Array.isArray(o) ? o : [o])) raidTerrein(e, k);
+}
+// het beest uit de kooi van een spion loopt rond zijn kooi (RAID_JAS.kooi.rond Amir heen en weer) en valt alleen aan wie
+// binnen RAID_JAS.kooi.bereik Amir komt (op verzoek, 06-12-2026: anders liep hij binnen tegen de dichte poort aan te wachten)
+function raidTerrein(o, k){ o.terrein = { c: k.x }; }
+// in updateHyena: true als hij rondloopt in plaats van op zijn doel af te gaan
+function raidTerreinStap(s, dt, plats, cliff){
+  const T = s.terrein; if (!T) return false;
+  const A = CHAR_H * nowScale(), K = RAID_JAS.kooi;
+  if (!dead && Math.abs(world - s.x) < K.bereik * A && !jasPoortTussen(s.x, world)) return false;   // binnen bereik: gewoon aanvallen
+  if (s.state !== 'komen') hySet(s, 'komen');
+  if (T.doel == null || T.rust > 0){
+    if (T.doel == null) T.doel = T.c + (Math.random() * 2 - 1) * K.rond * A;
+    T.rust = Math.max(0, (T.rust || 0) - dt);
+    s.show = 'dreigen'; hyAnim(s, dt, HY.fps.dreigen, HY.n.dreigen, false);
+    return true;
+  }
+  const d = T.doel - s.x; s.face = d < 0 ? -1 : 1; s.show = 'loop';
+  const ging = hyMove(s, s.face * HY_WALK_SPD * 0.55 * dt, plats, cliff, false);
+  hyAnim(s, dt, HY.fps.loop * 0.6, HY.n.loop, false);
+  if (Math.abs(d) < 30 || !ging){ T.doel = null; T.rust = K.rust[0] + Math.random() * (K.rust[1] - K.rust[0]); }
+  return true;
 }
 // Co-op, bij de host: slaat deze mens op de poort? Ja als de poort nog staat, hij buiten staat (op de grond) en er geen
 // levende speler buiten is: dan is de poort zijn doel ('P', mpcDoel). Staat er wel iemand buiten, dan gaat hij op die af
@@ -36909,9 +36932,10 @@ function dkLos(k, A){
   const kant = dkKant(k), x = k.x + kant * (dkBinnen(k, A).w / 2 + (DKOOI.open.buiten[k.dier] || 0.4) * A);
   k.st.fase = 'leeg';
   // een kooi van The Raid in Co-op (open: 'mpc'): de host maakt er een vijand van Co-op van, de gast krijgt hem met de stand
-  if (k.open === 'mpc' && typeof mpCoopAan === 'function' && mpCoopAan()){ if (pvp.host && k.st.sp) raidKooiLos(k.st.sp, x); return; }
+  // de kooi van een spion (open: 'spion') net zo, en het beest blijft rond zijn kooi (raidTerrein)
+  if ((k.open === 'mpc' || k.open === 'spion') && typeof mpCoopAan === 'function' && mpCoopAan()){ if (pvp.host && k.st.sp) raidKooiLos(k.st.sp, x, k); return; }
   const side = x > world ? 1 : -1, base = terrainH(x);
-  if (k.dier === 'hyena'){ const h = makeHyena(x, side, { laughed: false, lachT: Infinity }); h.base = base; zichtZet(h, null); hyenas.push(h); }
+  if (k.dier === 'hyena'){ const h = makeHyena(x, side, { laughed: false, lachT: Infinity }); h.base = base; zichtZet(h, null); if (k.open === 'spion') raidTerrein(h, k); hyenas.push(h); }
   else if (k.dier === 'slang'){ const s = makeSnake('groen'); s.x = x; s.side = side; s.base = base; zichtZet(s, null); snakes.push(s); }
   else if (k.dier === 'bandiet'){
     const b = makeBandiet(x, side, false, false, undefined, false, false, null, false);
@@ -56294,6 +56318,7 @@ function updateHyena(s, dt, plats, cliff){
     s.forceT -= dt;
     if (s.forceT <= 0 && !mpRustAan(s)){ s.forceT = -1; hyTelegraph(s); return; }
   }
+  if (s.terrein && s.forceT < 0 && raidTerreinStap(s, dt, plats, cliff)) return;   // The Raid: het beest uit de kooi van een spion
   // met het zicht: ziet de roedel je ZICHT.vergeet seconden niet, dan druipt hij af, het beeld uit; ziet hij
   // je onderweg weer, dan komt hij terug (zie "zicht")
   const hyZiet = zichtVoor(s) && zichtZiet(s, W / viewZoom() + HY_ENTER, s.face, 'hyena');
@@ -64754,9 +64779,14 @@ const JAS = {
 // The Raid: wanneer en hoeveel (RAID_JAS). aggro: binnen zoveel Amir valt hij een bereikbare speler aan in plaats van zijn
 // doel; sabo: seconden tot de balk vol is (de deur van het huis is ver lopen voor het team: daar langer); steel: de kalebas
 const RAID_JAS = {
-  aggro: 2.4, sabo: { wal: 8, huis: 12, kalebas: 4 }, bij: 0.7,
-  goed: 1,                         // hooguit zoveel dadelverkopers tegelijk (op verzoek een: meer werkt niet); een nieuwe pas als er geen vermomde meer is
-  toeslaan: { 1: [2, 6], 2: [4, 6] },   // per stand van de lobbyregel: zoveel knikkers raak van de zoveel (dubbele zak, regel 16)
+  aggro: 2.4, sabo: { wal: 8, huis: 12, kalebas: 4, kooi: 5 }, bij: 0.7,
+  goed: 1,                         // zoveel dadelverkopers tegelijk, en zoveel slaan er samen toe: de lobbyregel Spies per strike (jasRaidAantal,
+                                   // 1 tot 3; standaard 1, want meer tegelijk werkte eerder niet goed); een nieuwe pas als er geen vermomde meer is
+  toeslaan: { 1: [2, 6], 2: [4, 6], 3: [6, 6] },   // per stand van de lobbyregel: zoveel knikkers raak van de zoveel (dubbele zak, regel 16); 3 elke ronde
+  // de kooi van het dorpshoofd (dierkooien met open: 'spion'): zoveel knikkers raak van de zoveel dat een spion hem openmaakt
+  // in plaats van de poort; het beest loopt dan rond Amir om de kooi heen en valt alleen aan binnen bereik Amir, en wacht
+  // tussen twee rondjes zoveel s (raidTerreinStap)
+  kooi: { zak: [2, 6], rond: 3, bereik: 12, rust: [1.5, 4] },
   wacht: [6, 16],                  // zoveel s na het begin van de ronde slaan ze toe
   vanaf: 2,                        // niet in ronde 1
   meer: [],                        // vanaf die ronde zoveel tegelijk (uit: er loopt er maar een)
@@ -64837,6 +64867,11 @@ function jasPoortTussen(a, b){
 }
 // de dichtstbijzijnde stand van zijn doel in The Raid (alleen bij de host): {x, k, q}
 function jasRaidDoel(s){
+  if (s.doelK === 'kooi' && level){                // de kooi van het dorpshoofd: hij staat aan de kant van het deurtje
+    const k = jasKooi();
+    if (k){ const kant = dkKant(k), A = CHAR_H * nowScale(); return { x: k.x + kant * (dkBinnen(k, A).w / 2 + 0.3 * A), k: 'kooi', kooi: k, kant }; }
+    s.doelK = null;
+  }
   if (!level || !level.raid || !level.raid.length) return null;
   if (s.buit) return { x: jasVluchtX(), k: 'vlucht' };
   if (s.doelK === 'kalebas'){
@@ -64850,6 +64885,8 @@ function jasRaidDoel(s){
   if (h && h.hp > 0){ const px = raidPoortX(h); return { x: px + (h.f ? -1 : 1) * RAID_JAS.bij * CHAR_H * nowScale() * 0.5, k: 'huis', q: h }; }
   return null;
 }
+// de kooi die een spion kan openmaken (open: 'spion'), als hij dicht is
+function jasKooi(){ return typeof dkLijst !== 'undefined' && dkLijst.find(k => k.open === 'spion' && k.st && k.st.fase === 'dicht' && DKOOI.beest.has(k.dier)); }
 // de binnenkant van de dichte poort: de wal is dan een blok (een terras met rd) van de planken tot de dorpskant
 function jasPoortBinnen(w){
   const px = raidPoortX(w), t = level.terraces.find(t => t.rd && t.h > 300 && t.l <= px + 5 && t.r >= px - 5);
@@ -64945,7 +64982,7 @@ function updateJasusi(s, dt, plats, cliff){
       if (ging || Math.abs(ddx) > A) { if (!ging) jasSet(s, 'idle'); return; }   // vlak bij zijn doel tegen iets aan: dan is hij er
     }
     // aangekomen: saboteren (of stelen). Hij kijkt naar het doel
-    const naar = D.k === 'wal' ? (D.q.f ? -1 : 1) : D.k === 'huis' ? (D.q.f ? 1 : -1) : s.face;
+    const naar = D.k === 'wal' ? (D.q.f ? -1 : 1) : D.k === 'huis' ? (D.q.f ? 1 : -1) : D.k === 'kooi' ? -D.kant : s.face;
     s.face = naar; s.state = 'sabo'; s.saboK = D.k; s.sabo = 0; s.saboMax = RAID_JAS.sabo[D.k] || 8;
     if (s.saboMeld !== D.k){ s.saboMeld = D.k; jasSaboMeld(JAS_MELD.begin[D.k], 3); }   // een keer per doel, niet na elk vechtje
     jasSet(s, 'aanval'); s.frame = 46;                 // de steek als lus: hij hakt aan de grendel
@@ -65001,6 +65038,12 @@ function jasSaboKlaar(s, D){
     if (mpCoopAanJas()) mpcBanner('A spy stole the gourd from the altar!', 2.4); else flashHint('A spy stole the gourd from the altar!', 2400);
     return;
   }
+  if (D.k === 'kooi'){                               // de grendel is los: het beest stapt eruit, en hij gaat door naar de poort
+    raidKooiOpen(D.kooi, { k: D.kooi.dier });
+    s.doelK = null; s.state = 'idle'; jasSet(s, 'idle');
+    jasSaboMeld(JAS_MELD.raak.kooi, 2.4);
+    return;
+  }
   const q = D.q; q.inv = 0;                          // de rust van de poort telt voor de bandieten, niet voor zijn balk
   raidPoortRaak(false, q);
   jasSaboMeld(JAS_MELD.raak[q.k], 2.4);
@@ -65008,8 +65051,8 @@ function jasSaboKlaar(s, D){
 // de meldingen van de sabotage (op verzoek: de opdrachtgever zag pas aan de poort dat er een leven af was): voor iedereen,
 // met de trom van het alarm erbij, zodat je het ook midden in een gevecht buiten de muur hoort
 const JAS_MELD = {
-  begin: { wal: 'A spy is sabotaging the gate from inside!', huis: "A spy is sabotaging the chief's house!" },
-  raak: { wal: 'The spy damaged the gate!', huis: "The spy damaged the chief's house!" }
+  begin: { wal: 'A spy is sabotaging the gate from inside!', huis: "A spy is sabotaging the chief's house!", kooi: "A spy is opening the chief's cage!" },
+  raak: { wal: 'The spy damaged the gate!', huis: "The spy damaged the chief's house!", kooi: 'The spy set the beast loose!' }
 };
 function jasMeldIs(t){ return [JAS_MELD.begin, JAS_MELD.raak].some(o => Object.values(o).includes(t)); }
 function jasSaboMeld(t, dur){
@@ -65049,7 +65092,7 @@ function jasBalkTeken(s, x, top, scale){
   ctx.fillStyle = 'rgba(20,14,8,0.75)'; ctx.fillRect(x - w / 2 - 2, y - 2, w + 4, h + 4);
   ctx.fillStyle = '#f2c230'; ctx.fillRect(x - w / 2, y, w * k, h);
   ctx.font = '700 ' + Math.round(Math.max(13, A * 0.1)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)'; const t = s.saboK === 'kalebas' ? 'Stealing' : 'Sabotaging';
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)'; const t = s.saboK === 'kalebas' ? 'Stealing' : s.saboK === 'kooi' ? 'Unlocking' : 'Sabotaging';
   ctx.strokeText(t, x, y - 3); ctx.fillStyle = '#f6d45a'; ctx.fillText(t, x, y - 3);
   ctx.restore();
 }
@@ -65139,6 +65182,8 @@ function jasZakTrek(C, naam, maak){
   return Z[naam].pop();
 }
 function jasRaidStand(){ const R = pvp && pvp.regels && pvp.regels.coop; return R && typeof R.spionnen === 'number' ? R.spionnen : 1; }
+// hoeveel spionnen er vermomd rondlopen en samen toeslaan (de lobbyregel Spies per strike), 1 tot 3
+function jasRaidAantal(){ const R = pvp && pvp.regels && pvp.regels.coop, n = R && Number(R.spionAantal); return n >= 1 && n <= 3 ? Math.round(n) : RAID_JAS.goed; }
 function jasDorp(){
   const w = raidWal(), h = raidHuis(); if (!w || !h) return null;
   const a = raidPoortX(w), b = raidPoortX(h), A = CHAR_H * nowScale();
@@ -65166,7 +65211,7 @@ function jasVijandInDorp(D){
   return false;
 }
 function jasVul(C, D){
-  const n = RAID_JAS.goed, nu = jasusis.filter(s => s.state === 'goed').length;
+  const n = jasRaidAantal(), nu = jasusis.filter(s => s.state === 'goed').length;
   for (let i = nu; i < n; i++){
     const x = D.l + (D.r - D.l) * ((i + 0.5 + (Math.random() - 0.5) * 0.6) / n);
     const s = makeJasusi(x, Math.random() < 0.5 ? -1 : 1, true); s.base = vloerBij(x, 0); s.raid = true;
@@ -65186,7 +65231,7 @@ function jasRaidRonde(n){
   C.jasKlok = RAID_JAS.wacht[0] + Math.random() * (RAID_JAS.wacht[1] - RAID_JAS.wacht[0]); C.jasRonde = n;
 }
 function jasToeslaan(C, D){
-  let n = 1; for (const [r, k] of RAID_JAS.meer) if ((C.jasRonde || 0) >= r) n = k;
+  let n = jasRaidAantal(); for (const [r, k] of RAID_JAS.meer) if ((C.jasRonde || 0) >= r) n = k;
   const w = raidWal(), naarHuis = !(w && w.hp > 0), h = raidHuis();
   // voor de deur van het huis: wie het verst van het huis staat (het team heeft tijd om terug te lopen)
   const verVan = naarHuis && h ? raidPoortX(h) : raidPoortX(w);
@@ -65194,9 +65239,12 @@ function jasToeslaan(C, D){
   const kies = naarHuis ? goed.slice(0, n) : goed.sort(() => Math.random() - 0.5).slice(0, n);
   if (!kies.length) return;
   const kalebas = (level.tempels || []).some((q, i) => hppotions.some(p => p.tempel === i));
+  let kooi = !!jasKooi();
   for (const s of kies){
     s.raid = true;
     if (kalebas && jasZakTrek(C, 'kalebas', () => [true, false, false])) s.doelK = 'kalebas';
+    // de kooi van het dorpshoofd: een spion tegelijk (een dubbele zak, regel 16), en niet als de poort al kapot is
+    else if (kooi && !naarHuis && jasZakTrek(C, 'kooi', () => Array.from({ length: RAID_JAS.kooi.zak[1] }, (_, i) => i < RAID_JAS.kooi.zak[0]))){ s.doelK = 'kooi'; kooi = false; }
     jasOnthul(s);
   }
   mpcBanner(JAS_ALARM.tekst, JAS_ALARM.duur, true);   // pas als een spion actief wordt, niet bij de start
@@ -75531,7 +75579,7 @@ function readLevel(txt){
                                              flip: !!q.f, y: Number(q.y) || 0 })),
            hangstammen: (o.hangstammen || []).map(q => ({ x: Number(q.x), ...(q.h != null ? { h: Number(q.h) } : {}), ...(q.breed != null ? { breed: Number(q.breed) } : {}), ...(q.tweede !== undefined ? { tweede: q.tweede === false ? false : Number(q.tweede) } : {}) })),   // de hangende stam (HSTAM)
            tonnen: (o.tonnen || []).map(q => ({ x: Number(q.x), y: Number(q.y) || 0, kalebas: !!q.kalebas, f: !!q.f, put: q.put != null ? Number(q.put) : undefined, kraam: q.kraam != null ? Number(q.kraam) : undefined, luifel: q.luifel != null ? Number(q.luifel) : undefined, a: q.a != null ? Number(q.a) : undefined })),   // houten tonnen die breken
-           dierkooien: (o.dierkooien || []).map(q => ({ x: Number(q.x), maat: DKOOI.maten[q.maat] ? q.maat : 'hoog', doek: DKOOI.doeken[q.doek] ? q.doek : null, dier: DKOOI.dieren[q.dier] ? q.dier : null, open: (q.open === 'bij' || q.open === 'zegel' || q.open === 'mpc') ? q.open : undefined, id: q.id != null ? String(q.id) : undefined, deur: (q.deur === 'l' || q.deur === 'r') ? q.deur : undefined, nietOp: q.nietOp ? true : undefined, f: !!q.f, achter: !!q.achter, vg: !!q.vg, s: q.s != null ? Number(q.s) : undefined, dekking: q.dekking != null ? Number(q.dekking) : undefined, kleur: Array.isArray(q.kleur) ? q.kleur.map(Number) : undefined })),   // dierenkooien (DKOOI)
+           dierkooien: (o.dierkooien || []).map(q => ({ x: Number(q.x), maat: DKOOI.maten[q.maat] ? q.maat : 'hoog', doek: DKOOI.doeken[q.doek] ? q.doek : null, dier: DKOOI.dieren[q.dier] ? q.dier : null, open: (q.open === 'bij' || q.open === 'zegel' || q.open === 'mpc' || q.open === 'spion') ? q.open : undefined, id: q.id != null ? String(q.id) : undefined, deur: (q.deur === 'l' || q.deur === 'r') ? q.deur : undefined, nietOp: q.nietOp ? true : undefined, f: !!q.f, achter: !!q.achter, vg: !!q.vg, s: q.s != null ? Number(q.s) : undefined, dekking: q.dekking != null ? Number(q.dekking) : undefined, kleur: Array.isArray(q.kleur) ? q.kleur.map(Number) : undefined })),   // dierenkooien (DKOOI)
            kistjes: (o.kistjes || []).map(q => ({ x: Number(q.x), f: !!q.f, achter: !!q.achter, vg: !!q.vg, s: q.s != null ? Number(q.s) : undefined })),   // het kistje onder het doek (DKOOI)
            wapenrekken: (o.wapenrekken || []).map(q => ({ x: Number(q.x), f: !!q.f, n: q.n != null ? Number(q.n) : undefined, put: q.put != null ? Number(q.put) : undefined, kraam: q.kraam != null ? Number(q.kraam) : undefined, luifel: q.luifel != null ? Number(q.luifel) : undefined, a: q.a != null ? Number(q.a) : undefined })),   // wapenrekken met speren (zie "wapenrek"); eerst nam readLevel ze niet over, nu staan ze in The Roofs of Kumbasa
            thickets: (o.thickets || []).map(q => ({ x: Number(q.x),
@@ -86384,6 +86432,14 @@ document.getElementById('sbjasraid').onclick = () => {
   const A = CHAR_H * nowScale(), px = raidPoortX(q), x = px + (q.f ? 1 : -1) * A * 4;   // in het dorp, binnen de poort
   const m = makeJasusi(x, x > world ? 1 : -1, false); m.base = vloerBij(x, 0); m.raid = true; jasusis.push(m);
 };
+// de kooi van het dorpshoofd van The Raid (open: 'spion'): een kooi voor je uit, en een spion die naar het deurtje sluipt
+document.getElementById('sbjaskooi').onclick = () => {
+  const A = CHAR_H * nowScale(), x = world + facing * A * 5;
+  dkLaad(); hyLoad(); jasLaad(false);
+  const k = dkNieuw({ x, maat: 'laag', doek: 'half', dier: 'hyena', open: 'spion', deur: facing < 0 ? 'r' : 'l' }); dkLijst.push(k);
+  const sx = x + facing * A * 3, m = makeJasusi(sx, sx > world ? 1 : -1, false); m.base = vloerBij(sx, 0); m.raid = true; m.doelK = 'kooi'; jasusis.push(m);
+  cv.focus();
+};
 document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
 document.getElementById('sbmurkever').onclick = () => { if (murg && murMeta){ murg.bz = true; murg.actief = true; murSet(murg, 'roep', 'brul'); } cv.focus(); };
 document.getElementById('sbback').onclick = stopSandbox;
@@ -87374,7 +87430,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye',
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, vij, licht: Object.assign({}, MPC_VERSIE.standaard) } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, vij, licht: Object.assign({}, MPC_VERSIE.standaard) } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -87386,7 +87442,7 @@ function mpLaadInst(sleutel){
       st.kaart = MP_KAARTEN[st.modus].some(k => k.id === w.kaart) ? w.kaart : MP_KAARTEN[st.modus][0].id;   // de Co-op episode: het startlevel
       Object.assign(st.duel, w.duel || {});
       const c = w.coop || {};
-      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'spionnen', 'tegelijk', 'groei', 'plafond', 'tempo']) if (typeof c[k] === 'number') st.coop[k] = c[k];
+      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'spionnen', 'spionAantal', 'tegelijk', 'groei', 'plafond', 'tempo']) if (typeof c[k] === 'number') st.coop[k] = c[k];
       if (typeof c.winkelEerst === 'boolean') st.coop.winkelEerst = c.winkelEerst;
       if (typeof c.beginner === 'boolean') st.coop.beginner = c.beginner;
       if (typeof c.bijlZeker === 'boolean') st.coop.bijlZeker = c.bijlZeker;
@@ -87416,7 +87472,8 @@ const MP_COOP_RIJEN = [
   { k: 'pauze', naam: 'Time between rounds', min: 5, max: 30, stap: 1, een: ' s' },
   { k: 'rek', naam: 'Spears in the rack', min: 0, max: 4, stap: 1 },
   { k: 'kalebas', naam: 'Gourd chance in a barrel', min: 0, max: 100, stap: 10, een: '%' },
-  { k: 'spionnen', naam: 'Spies (The Raid)', keus: [[1, 'Sometimes'], [2, 'Often'], [0, 'Off']] },   // Jasusi in het dorp (RAID_JAS)
+  { k: 'spionnen', naam: 'Spies (The Raid)', keus: [[1, 'Sometimes'], [2, 'Often'], [3, 'Every round'], [0, 'Off']] },   // Jasusi in het dorp (RAID_JAS)
+  { k: 'spionAantal', naam: 'Spies per strike', keus: [[1, '1'], [2, '2'], [3, '3']] },   // zoveel vermomd en samen toeslaan (jasRaidAantal)
   { k: 'goud0', naam: 'Starting gold', min: 0, max: () => mpGoudMax(500), stap: 10 },   // ieder begint met zoveel in zijn beurs (mpCoopStart); boven 200 alleen de designer
   { k: 'winkelEerst', naam: 'Start in the shop', vink: true },                // voor ronde 1 eerst allemaal naar de winkel
   // Kivuli in de winkel (kivBesluit): hoe vaak, welke versie, en of Duka daarna komt
@@ -87487,8 +87544,8 @@ const MP_BLOKKEN = [
   { id: 'rondes', naam: 'Rounds',
     sam: c => c.start + (c.start === 1 ? ' enemy' : ' enemies') + ' in round 1, +' + c.erbij + ' per round  ·  ' + c.pauze + ' s between rounds  ·  '
               + c.rek + ' spears in the rack  ·  gourds ' + c.kalebas + '%'
-              + (pvp.regels && pvp.regels.kaart === 'raid' ? '  ·  spies: ' + (c.spionnen === 0 ? 'off' : c.spionnen === 2 ? 'often' : 'sometimes') : ''),
-    rijen: ['start', 'erbij', 'pauze', 'rek', 'kalebas', 'spionnen'] },
+              + (pvp.regels && pvp.regels.kaart === 'raid' ? '  ·  spies: ' + (c.spionnen === 0 ? 'off' : (c.spionnen === 3 ? 'every round' : c.spionnen === 2 ? 'often' : 'sometimes') + ((c.spionAantal || 1) > 1 ? ' x' + c.spionAantal : '')) : ''),
+    rijen: ['start', 'erbij', 'pauze', 'rek', 'kalebas', 'spionnen', 'spionAantal'] },
   { id: 'winkel', naam: 'Shop',
     sam: c => 'Every ' + c.winkelNa + ' rounds  ·  ' + Math.min(c.goud0, mpGoudMax(500)) + ' starting gold' + (c.winkelEerst ? '  ·  starts in the shop' : '')
               + '  ·  Kivuli: ' + (c.kivuli === 0 ? 'off' : (MP_COOP_RIJEN.find(r => r.k === 'kivVaak').keus.find(x => x[0] === c.kivVaak) || [0, ''])[1].toLowerCase()),
@@ -89745,7 +89802,10 @@ const MP_RAID_LEVEL = (() => {
     tempels: [ {x: -10350} ],
     // de kooien gaan open als er een vijand van die soort uit moet (open: 'mpc'), met het deurtje naar de vlakte
     dierkooien: [ {x: -1130, maat: 'hoog', doek: 'over', dier: 'hyena', f: 1, open: 'mpc', deur: 'l'},   // tussen de tenten, half achter de voorgrondtent, gespiegeld; via het kistje op te staan tot de grens
-                  {x: -2450, maat: 'laag', doek: 'half', dier: 'hyena', f: 1, open: 'mpc', deur: 'l'} ],
+                  {x: -2450, maat: 'laag', doek: 'half', dier: 'hyena', f: 1, open: 'mpc', deur: 'l'},
+                  // de kooi van het dorpshoofd bij de baobab: blijft dicht, alleen een spion maakt hem open (open: 'spion',
+                  // RAID_JAS.kooi); de kleine kooi, het beest richt zich buiten op tot zijn volle maat (DKOOI.open.groei)
+                  {x: -11560, maat: 'laag', doek: 'half', dier: 'hyena', open: 'spion', deur: 'r'} ],
     kistjes: [ {x: -1270} ],                          // het kistje voor de kooi, als opstap                          // het kistje gaat mee met de kooi, gespiegeld naar de andere kant
     tonnen: [],
     wapenrekken: [ {x: -7640, n: 4} ],               // in het dorp, achter de muur
@@ -90410,7 +90470,7 @@ function mpcLevend(){
   }
   // The Raid: een beest dat nog uit zijn kooi stapt (raidKooiOpen, dkLos na ruim een seconde) telt al mee, anders is de
   // ronde om voor hij buiten is en loopt hij de pauze of de winkel in
-  if (typeof dkLijst !== 'undefined') for (const k of dkLijst) if (k.open === 'mpc' && k.st && k.st.fase === 'open' && k.st.sp) n++;
+  if (typeof dkLijst !== 'undefined') for (const k of dkLijst) if ((k.open === 'mpc' || k.open === 'spion') && k.st && k.st.fase === 'open' && k.st.sp) n++;
   return { n, boven, balkon };
 }
 const MPC_DIER = new Set(['slang', 'scorp', 'hyena', 'goudaap']);
