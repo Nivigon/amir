@@ -612,6 +612,10 @@
   #start #ppknop{min-width:0;padding:4px 10px;font-size:13px}
   #ppwin{display:none;position:fixed;right:3vw;top:12vh;width:min(400px,44vw);max-height:84vh;overflow:auto;z-index:60;background:rgba(20,12,6,.94);border:1px solid #8a6a3a;border-radius:10px;padding:10px 14px;text-align:left;color:#f2e8d5}
   #ppwin.on{display:block}
+  #ppcadeau{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(360px,80vw);background:rgba(20,12,6,.96);border:2px solid var(--gold);border-radius:12px;padding:18px 20px;text-align:center;color:#f2e8d5;box-shadow:0 8px 40px rgba(0,0,0,.6)}
+  #ppcadeau b{font-size:22px;color:var(--gold)}
+  #ppcadeau p{margin:10px 0;font-size:15px}
+  #ppcadeau .ppgroet{font-style:italic}
   #ppwin .ppkop{display:flex;align-items:center;gap:10px}
   #ppwin .ppkop b{font-size:18px;color:var(--gold)}
   #ppwin .ppkop span{flex:1;font-size:13px}
@@ -88272,7 +88276,7 @@ function mpBroekStart(){
   broekVbLaad();
   mkVoorWarm();                                     // de outfits van Mkuki alvast laden en kleuren (MK_WARM)
   vachtBakLijst();                                  // welke frames een gebakken masker hebben (VACHT_BAK), alvast voor de outfits van de stoktribe
-  ppVraag(); ppToon();                              // het saldo van de Play Points (PP)
+  ppVraag().then(ppCadeau); ppToon();               // het saldo van de Play Points (PP), en het eenmalige cadeau
   if (mpBroekLoopt) return;
   mpBroekLoopt = true;
   const cv = pvpEl('mpbrcv'), g = cv.getContext('2d');
@@ -88411,6 +88415,56 @@ function ppPost(velden){
   return fetch(TLOG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
     body: JSON.stringify(Object.assign({ sleutel: TLOG.sleutel }, velden)) }).then(a => a.json()).catch(() => ({ ok: false, fout: 'net' }));
 }
+// het eenmalige cadeau van Tom (06-12-2026): de eerste keer dat een tester de lobby van Co-op of Survival opent, krijgt hij
+// genoeg punten voor een outfit van 50, en een pop-up. Zonder iets nieuws in het Apps Script: het spel koopt eerst voor 1 punt
+// een verborgen "naam" als merkje (pp_koop), zodat het bezit in de Sheet onthoudt dat deze naam het cadeau had, ook op een
+// ander apparaat, en geeft daarna met pp_geef (de knop van de designer) die 1 punt plus de 50. Wie 0 punten heeft krijgt eerst
+// 1 punt om het merkje te kunnen kopen. Lukt het geven niet na het merkje, dan onthoudt dit apparaat dat (schuld) en probeert
+// het de volgende keer opnieuw, met hetzelfde bedrag. Het merkje begint met ~ en staat niet in de Wardrobe (ppBezitLijst). Een nieuw cadeau is een nieuw merkje.
+const PP_CADEAU = { merk: 'naam:~tomcadeau1', punten: 50, schuldKey: 'amir.ppcadeau' };
+function ppCadeau(){
+  const naam = ppNaam();
+  if (!naam || ppDesigner() || pp.fout || pp.punten == null || pp.cadeauBezig) return;
+  if (!pvp || (pvp.inst && pvp.inst.modus === 'duel')) return;           // alleen Co-op en Survival, niet het Duel
+  const schuldKey = PP_CADEAU.schuldKey + '.' + naam;
+  if (pp.bezit.includes(PP_CADEAU.merk) && !(+tlogLees(schuldKey) > 0)) return;   // al gehad
+  pp.cadeauBezig = true;
+  const geef = n => ppPost({ soort: 'pp_geef', ww: TLOG.ww, naam, punten: n });
+  const klaar = () => { pp.cadeauBezig = false; };
+  let terug = 0;                                                           // het punt van het merkje, terug bij het cadeau
+  ppVraag(true).then(() => {                                               // eerst vers uit de Sheet: misschien had een ander apparaat het al
+    const schuld = +tlogLees(schuldKey) || 0;                             // wat we nog schuldig zijn, als het geven eerder misliep
+    if (pp.fout || pp.punten == null) return null;
+    if (schuld > 0){ terug = schuld - PP_CADEAU.punten; return { ok: true }; }
+    if (pp.bezit.includes(PP_CADEAU.merk)) return null;                    // al gehad
+    const voor = pp.punten < 1 ? geef(1) : Promise.resolve({ ok: true, punten: pp.punten, bezit: pp.bezit });   // een punt om het merkje te kopen
+    if (pp.punten >= 1) terug = 1;
+    return voor.then(a => a && a.ok && !(a.bezit || []).includes(PP_CADEAU.merk)
+        ? ppPost({ soort: 'pp_koop', naam, pin: pp.pin, item: PP_CADEAU.merk }) : null)
+      .then(a => {
+        if (!a || !a.ok || !(a.bezit || []).includes(PP_CADEAU.merk)) return null;
+        tlogZet(schuldKey, String(PP_CADEAU.punten + terug));              // merkje staat erin: vanaf hier zijn we het cadeau schuldig
+        return a;
+      });
+  }).then(a => {
+    if (!a){ klaar(); return; }
+    return geef(PP_CADEAU.punten + terug).then(b => {
+      klaar();
+      if (!b || !b.ok) return;                                             // de schuld blijft staan: volgende keer opnieuw
+      tlogZet(schuldKey, '');
+      ppAntwoord(b); ppToon();
+      ppCadeauToon(PP_CADEAU.punten);
+    });
+  }).catch(klaar);
+}
+function ppCadeauToon(n){
+  const d = document.createElement('div');
+  d.id = 'ppcadeau';
+  d.innerHTML = '<b>Free points for you</b><p>◆ ' + n + ' Play Points, enough for a new outfit in the Wardrobe.</p>'
+    + '<p class="ppgroet">Kind regards,<br>Tom</p><button>Thanks!</button>';
+  d.querySelector('button').onclick = () => d.remove();
+  document.body.appendChild(d);
+}
 function ppKoop(item){
   if (pp.bezig || ppDesigner()) return Promise.resolve(null);
   pp.melding = '';
@@ -88432,7 +88486,7 @@ function ppToon(){
 }
 // wat ik bezit van een soort met een voorvoegsel (zoals 'naam:'): de designer alles uit de lijst `alles`, een tester wat hij kocht
 function ppBezitLijst(voor, alles){
-  const eigen = pp.bezit.filter(x => x.indexOf(voor) === 0).map(x => x.slice(voor.length));
+  const eigen = pp.bezit.filter(x => x.indexOf(voor) === 0).map(x => x.slice(voor.length)).filter(x => x[0] !== '~');   // ~: een verborgen merkje (PP_CADEAU)
   return ppDesigner() ? [...new Set(alles.concat(eigen))] : eigen;
 }
 function ppKleur(id){ return MP_NAAM.kleur[id] || '#b98c62'; }
