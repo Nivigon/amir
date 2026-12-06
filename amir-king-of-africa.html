@@ -45420,14 +45420,19 @@ const DRP = {
   zie: 6,                                            // Amir: een vijand zo dichtbij (in het dorp of op de wal) en hij rent
   rust: 8, start: 2,                                 // s rustig voor hij weer naar buiten komt; bij de start na start s
   uit: 0.7, inDeur: 0.6,                             // s om uit een deur te komen, en Amir waarin hij in de deur vervaagt
+  // zijn gasp als hij schrikt (Tom, 06-12-2026): op het eerste beeld van de schrik (de gasp zit op 0,07 tot 0,34 s, de
+  // schok in de clip op ~0,12 s); vol, en zachter met de afstand tot Amir, tot stil op `ver` Amir
+  gasp: { src: 'sounds/dorpeling_gasp.mp3', vol: 0.75, ver: 16 },
   // de deur van een hut aan de voorkant: het midden als deel van de plaatbreedte (uit tools/hut_achter.py), en breed/hoog
   deuren: { hut_rond: [0.502, 772 / 673], hut_koepel_groot: [0.459, 804 / 640], hut_koepel_hoog: [0.483, 698 / 762] }
 };
 const drpImgs = {};
 let drp = null;
 function drpAan(){ return !!(level && level.raidVolk && level.raid && level.raid.some(q => q.k === 'wal')); }
+let drpGaspSnd = null;
 function drpLaad(){
   if (drpImgs.zak) return;
+  drpGaspSnd = geluidAan(new Audio()); drpGaspSnd.preload = 'auto'; drpGaspSnd.onerror = () => { drpGaspSnd._weg = true; }; drpGaspSnd.src = DRP.gasp.src;
   drpImgs.zak = loadAny([DRP.dir + 'zak.png']);
   for (const k in DRP.sets) drpImgs[k] = Array.from({ length: DRP.sets[k].n }, (_, i) => loadAny([DRP.dir + k + '/' + k + '_' + pad2(i) + '.png']));
 }
@@ -45435,6 +45440,12 @@ function drpLaadLevel(lv){ if (lv && lv.raidVolk) drpLaad(); }
 function drpBaas(){ return !(typeof pvp !== 'undefined' && pvp && pvp.coop) || pvp.host; }
 function drpZak(){ return drp && drp.zak; }
 const drpMs = (s, i) => { const m = DRP.sets[s].ms; return (m[i] != null ? m[i] : m[m.length - 1]) / 1000; };
+// de gasp: ieder speelt hem zelf (de host en de gasten krijgen allebei de schrik via drpDoe), naar zijn eigen Amir
+function drpGasp(){
+  const a = drpGaspSnd; if (!a || a._weg || !drp) return;
+  const k = 1 - Math.abs(drp.x - world) / (DRP.gasp.ver * CHAR_H * nowScale()); if (k <= 0.02) return;
+  try { a.currentTime = 0; a.volume = DRP.gasp.vol * Math.min(1, k); const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
 function drpDuur(s){ let t = 0; for (let i = 0; i < DRP.sets[s].n; i++) t += drpMs(s, i); return t; }
 function drpReset(){
   drp = null;
@@ -45503,7 +45514,7 @@ function drpDoe(act, o){
   else if (act === 'neer') drpAnim('neer');
   else if (act === 'op') drpAnim('neer', true);
   else if (act === 'draai') drpAnim('draai');
-  else if (act === 'schrik'){ drp.flip = drp.doel > drp.x; drp.vt = 0; drp.a = 1; drpAnim(drp.zak ? 'schrikz' : 'schrik'); }
+  else if (act === 'schrik'){ drp.flip = drp.doel > drp.x; drp.vt = 0; drp.a = 1; drpAnim(drp.zak ? 'schrikz' : 'schrik'); drpGasp(); }
   else if (act === 'binnen'){ drp.a = 0; drp.mode = 'binnen'; drp.rustT = 0; }
   else if (act === 'uit'){                             // uit een deur, met zijn gezicht naar het dorp
     drp.a = 0; drp.uitT = 0; drp.mode = 'uit'; drp.flip = (DRP.pad.l + DRP.pad.r) / 2 > drp.x; drpAnim(drpStilSet());
