@@ -517,8 +517,13 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   `kovuVijandGloed` (vanuit `kovuStap`) zet per vijand `s.kovuG`, op met `KOVU.op`, weg met drie keer `KOVU.af`. De rand is die
   van de Pathfinder-prooi (`prooiRandBak` met `groen`, de `ctx.drawImage`-wrapper met `prooiGloedS`), dus gebakken en niet elk
   beeld opnieuw; een prooi houdt zijn rode rand. In de tekenlussen van slang, schorpioen, fosforslang, hyena, bandiet,
-  schildbandiet, kooiman, kruisboogbandiet, zweepman en Reinier. In Co-op ziet ieder alleen de rand van zijn eigen Kovu, want
-  de vertraging zelf rekent de host nog alleen met zijn eigen Kovu.
+  schildbandiet, kooiman, kruisboogbandiet, zweepman en Reinier.
+- Twee Kovu's in Co-op (06-12-2026, op verzoek): ieder stuurt in zijn stand `s` mee of zijn Kovu wakker is (`kw`) en op welke
+  vloer hij staat (`kv`); `kovuAnderenStap` (in `kovuStap`) verzamelt de wakkere Kovu's van de teamgenoten in `kovuAnderen`, en
+  `kovuTraagK` kijkt naar de eigen Kovu en daarna naar die lijst. Zo vertraagt de Kovu van een gast ook op de host (die de
+  vijanden beweegt), en ziet iedereen dezelfde randen. Het stapelt niet: binnen een of twee wakkere Kovu's is een vijand een keer
+  `KOVU.traag` trager. Wat per speler blijft: zijn eigen ontwaken, zijn eigen taaiheid (`kovuTaaiK`) en zijn eigen knikkerzak voor
+  de speciale treffer. Proef: `node tools/mptest.js --kovuraak --spelers 2 --stokken host,gast` (de laatste vier regels).
 - De vlammenaura (02-12-2026, in plaats van de losse vlammetjes, die de opdrachtgever druppels vond): onder de groene rand
   brandt een aura van groen vuur om het hele lijf, met tongen die naar beneden lopen. In de drawImage-wrapper (`prooiGloedS`)
   komt onder elk plaatje van de vijand de aura (`kovuAuraBak`), dan de rand, dan het plaatje, en met `voor` nog een deel van de
