@@ -29773,14 +29773,17 @@ let DPR_MAX = 2;
 // (zie perfTick) met een scherpe ondergrens, 'soepel' tekent op 1x. Zo blijft een sterke machine
 // vol scherp en wordt een zwakke soepel in plaats van schokkerig. Standaard 'auto' (uit loadGameCfg).
 let beeldModus = 'auto';
+// Automatisch kan als laatste stap zelf naar Soepel gaan (perfTick), zonder dat de keuze van de speler verandert:
+// de stand blijft 'automatisch' en wordt bij een nieuwe keuze of het laden van de instellingen weer scherp.
+let autoSoepel = false;
 function dprCap(){
   const dpr = window.devicePixelRatio || 1;
-  if (beeldModus === 'soepel') return Math.min(dpr, 1);
+  if (beeldModus === 'soepel' || autoSoepel) return Math.min(dpr, 1);
   return Math.min(dpr, DPR_MAX, touchOn() ? 1.5 : 2);
 }
 // In de stand Soepel rendert het spel ook lichter dan alleen een lagere resolutie: een goedkoper
 // schaalfilter voor elke sprite en minder weerdeeltjes. Scherp en Automatisch blijven exact gelijk.
-const beeldSoepel = () => beeldModus === 'soepel';
+const beeldSoepel = () => beeldModus === 'soepel' || autoSoepel;
 function resize(){
   DPR = dprCap();
   const r = cv.parentElement.getBoundingClientRect();
@@ -29814,23 +29817,36 @@ if (window.ResizeObserver) new ResizeObserver(() => resizeIfNeeded()).observe(cv
 // Prestatiemeting: haalt het toestel de frames niet, dan zakt het resolutieplafond
 // een stap. Alleen omlaag, nooit terug omhoog: anders gaat hij zitten wippen.
 // Frames vlak na een resize of een lange onderbreking tellen niet mee.
-const PERF = { venster: 90, traag: 21, reeks: 2 };   // 90 frames, gemiddeld boven 21 ms, twee keer op rij
-let perfSom = 0, perfN = 0, perfTraag = 0, perfPrev = 0;
+// Traag is: gemiddeld boven `traag` ms, of meer dan `haperDeel` van de beelden boven `hapering` ms. Alleen het
+// gemiddelde zag Safari op een Mac niet: die liep rond 50 fps met losse beelden van 40 tot 60 ms, schokkerig, maar
+// gemiddeld onder 21 ms. Na de laatste stap (1,25x op een laptop, 1x op een aanraakscherm) gaat Automatisch als het
+// nog hapert naar de volle Soepel-stand (`autoSoepel`: 1x, het goedkope schaalfilter, minder weerdeeltjes); vroeger
+// bleef hij op 1,25x staan en kwam hij nooit bij Soepel uit.
+const PERF = { venster: 90, traag: 21, hapering: 25, haperDeel: 1 / 6, reeks: 2 };
+let perfSom = 0, perfN = 0, perfHaper = 0, perfTraag = 0, perfPrev = 0;
+function perfReset(){                            // plafond terug omhoog en opnieuw gaan meten
+  DPR_MAX = 2; autoSoepel = false; perfTraag = 0; perfSom = 0; perfN = 0; perfHaper = 0;
+}
 function perfTick(now){
   const d = now - perfPrev; perfPrev = now;
-  // alleen in de stand Automatisch. Op een laptop met een scherpe ondergrens (1,25x: nog duidelijk
-  // scherp, maar een stuk minder pixels dan 2x), op een aanraakscherm tot 1x zoals voorheen.
-  if (!(d > 0) || d > 200 || !running || paused || laadWacht || beeldModus !== 'auto') return;
+  if (!(d > 0) || d > 200 || !running || paused || laadWacht || beeldModus !== 'auto' || autoSoepel) return;
   const vloer = touchOn() ? 1 : 1.25;
-  if (DPR <= vloer) return;
   perfSom += d; perfN++;
+  if (d > PERF.hapering) perfHaper++;
   if (perfN < PERF.venster) return;
-  const gem = perfSom / perfN; perfSom = 0; perfN = 0;
-  perfTraag = gem > PERF.traag ? perfTraag + 1 : 0;
+  const gem = perfSom / perfN, haper = perfHaper / perfN;
+  perfSom = 0; perfN = 0; perfHaper = 0;
+  perfTraag = (gem > PERF.traag || haper > PERF.haperDeel) ? perfTraag + 1 : 0;
   if (perfTraag < PERF.reeks) return;
   perfTraag = 0;
-  DPR_MAX = Math.max(vloer, Math.round((DPR - 0.5) * 2) / 2);
-  console.log('traag (' + gem.toFixed(1) + ' ms per frame): resolutie omlaag naar ' + DPR_MAX + 'x');
+  const waarom = gem.toFixed(1) + ' ms per frame, ' + Math.round(haper * 100) + '% haperingen';
+  if (DPR <= vloer){
+    autoSoepel = true;
+    console.log('traag (' + waarom + '): Automatisch gaat naar Soepel');
+  } else {
+    DPR_MAX = Math.max(vloer, Math.round((DPR - 0.5) * 2) / 2);
+    console.log('traag (' + waarom + '): resolutie omlaag naar ' + DPR_MAX + 'x');
+  }
   resize();
 }
 
@@ -75183,7 +75199,7 @@ function loadGameCfg(){
     sizeEl.oninput();
   }
   beeldModus = (o && (o.beeld === 'scherp' || o.beeld === 'auto' || o.beeld === 'soepel')) ? o.beeld : 'auto';
-  DPR_MAX = 2; resize();                          // het plafond weer omhoog; de bewaarde stand toepassen
+  perfReset(); resize();                          // het plafond weer omhoog; de bewaarde stand toepassen
   toonBeeld();
 }
 function saveGameCfg(){
@@ -75193,10 +75209,10 @@ function saveGameCfg(){
   } catch (err) {}
 }
 const BEELD_NAAM = { scherp: 'scherp', auto: 'automatisch', soepel: 'soepel' };
-function toonBeeld(){ const b = document.getElementById('pzbeeld'); if (b) b.textContent = 'Beeld: ' + BEELD_NAAM[beeldModus]; }
+function toonBeeld(){ const b = document.getElementById('pzbeeld'); if (b) b.textContent = 'Beeld: ' + BEELD_NAAM[beeldModus] + (autoSoepel ? ' (soepel)' : ''); }
 function zetBeeld(m){
   beeldModus = m;
-  DPR_MAX = 2; perfTraag = 0; perfSom = 0; perfN = 0;   // plafond terug omhoog, opnieuw gaan meten
+  perfReset();                                      // plafond terug omhoog, opnieuw gaan meten
   resize(); toonBeeld(); saveGameCfg();
 }
 function showGameCfg(){
@@ -75246,7 +75262,7 @@ document.getElementById('pzdspoort').onclick = () => { DSV.poort = !DSV.poort; d
 document.getElementById('pzcfgreset').onclick = () => {
   gameTempo = tempoAdvies(); walkTempo = 1;
   sizeEl.value = 25; sizeEl.oninput();
-  beeldModus = 'auto'; DPR_MAX = 2; perfTraag = 0; perfSom = 0; perfN = 0; resize();
+  beeldModus = 'auto'; perfReset(); resize();
   showGameCfg(); saveGameCfg();
 };
 // ---- het mes afstellen, midden in het spel (pauze, Instellingen, Mes: reacties) ----
