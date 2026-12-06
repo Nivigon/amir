@@ -35,7 +35,7 @@ Namen om op te grepen: `PP`, `pp`, `ppHeeft`, `ppVraag`, `ppKoop`, `ppWinVul`, `
 In de lobby staat onder de outfit een rij rondjes, een per tint (**Skin**, `mpHuidToon`, 05-12-2026): klik en Amir ernaast
 draagt hem meteen; een tint die je nog niet hebt heeft een slotje en opent de Wardrobe. Met de speer en met de stokken
 (05-12-2026, op verzoek: in elke lobby, ook City Survival, met elk wapen).
-In de Wardrobe onder Skin tone: Mkuki (de huid zoals hij is, gratis), Ebony (40 punten, `huid_ebony`). Een
+In de Wardrobe onder Skin tone: Mkuki (de huid zoals hij is, gratis), Ebony (40 punten, `huid_ebony`), Onyx (40 punten, `huid_onyx`, nog donkerder, 06-12-2026). Een
 tint gaat met elke outfit samen en geldt overal waar Amir de Mkuki-skin draagt, ook in single player (`huidEigen`,
 bewaard in `amir.mphuid`), en ook op het oude tenue van de stokken, bij elke outfit van de stoktribe (zie hieronder).
 
@@ -54,7 +54,7 @@ bewaard in `amir.mphuid`), en ook op het oude tenue van de stokken, bij elke out
   tot het in de code staat. **Copy for the code** geeft de regels voor `HUID.tinten` (`huidAfstelTekst`), Reset zet een tint
   terug op de code (`HUID_STANDAARD`). Een afgestelde tint krijgt een versie in zijn id (`mk1~ebony.3`, `huidVernieuw`), zodat
   geen lapje of memo de oude kleur nog toont. Testers zien alleen de tinten uit de code.
-- **De tinten**: alleen Ebony, diep donker, als extra om te kopen. Honey, Copper en Albino zijn op verzoek weer
+- **De tinten**: Ebony, diep donker, en Onyx, nog donkerder (06-12-2026, de vormen blijven leesbaar; Obsidian en Midnight waren te zwart), als extra om te kopen. Honey, Copper en Albino zijn op verzoek weer
   weggehaald (05-12-2026); een nieuwe tint is een regel in `HUID.tinten` en een prijs `huid_<id>` in `PP.prijs` en `PP_PRIJS`.
 
 - **De stokken** (05-12-2026): de gebakken maskers van de stoktribe (`karakters/amir_vacht/`, `VACHT_BAK`) hebben de huid
@@ -92,7 +92,7 @@ Wardrobe "No connection" en heeft iedereen alleen de basis.
 // ---- Play Points: punten voor testers en de Wardrobe (PP in het spel) ----
 const PP_TAB = 'Play Points';
 const PP_PRIJS = { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
-  huid_ebony: 40 };
+  huid_ebony: 40, huid_onyx: 40 };
 const PP_NAAM_PRIJS = 1, PP_WELKOM = 20, PP_EPISODE = 10;
 const PP_WW = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';   // TLOG.ww in het spel
 const PP_KOP = ['naam', 'pin', 'punten', 'verdiend', 'uitgegeven', 'bezit', 'dag', 'vandaag', 'aangemaakt'];
