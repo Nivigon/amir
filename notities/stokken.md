@@ -562,6 +562,8 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   heen en weer springen). Trager zijn ze allemaal. Wie gloeit maar geen rand krijgt, wordt ook niet voorgebakken. Gemeten met
   `node tools/kovu_webgl_meet.js --aantal 20` (en `--geenplafond` om te vergelijken), headless, ms per beeld na het ontwaken:
   Canvas 2D van 69 (p95 119) naar 57 (p95 76), WebGL in software van 132 naar 101; zonder gloed 41 tot 45.
+  Met drie spelers of meer in Co-op (`KOVU_SNEL.vuurSpelers`, ik plus `pvpAnderen()`) is er helemaal geen vuur, alleen de
+  rand (tot `randMaxN`) en het tekentje (06-12-2026, op verzoek).
 - Hij krijgt `KOVU.taai` (80%) van de schade (`hurtPlayer`).
 - 1 op 4 treffers (knikkerzak `kovuZak`, `KOVU.zak`) is een speciale treffer: `KOVU.extra` (1,5) keer de stokschade, een
   groene flits op de vijand (`kovuTeken`, `kovuFlitsen`) en `sounds/kovu/raak.mp3`. Sinds 01-12-2026 op elke vijand: de bandiet
