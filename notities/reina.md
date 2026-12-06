@@ -39,7 +39,7 @@ levens (de reeks telt als testreeks, `testReeks`).
   deinst ze (`licht`) en slaat ze terug na een wachttijd uit `gok` (zoals de gok van Reinier). Een aanval loopt door als je
   haar raakt.
 - **Dood**: `dood` op 30 fps, dan `doodLig` s liggen en vervagen. Geen buitkist: haar drop wordt de robijn.
-- **Leven**: `hp` 16 (een voorstel), met de health-balk. Grootte `hShare` 1,1: zo groot als Amir (zijn figuur is 276 van `CHAR_H` 251), in haar bokshouding (Tom, 06-12-2026).
+- **Leven**: `hp` 16 (een voorstel), met de health-balk. Grootte `hShare` 1,3, in haar bokshouding: eerst 1,1 (zo groot als Amir, zijn figuur is 276 van `CHAR_H` 251), maar dan voelde ze iel; nu duidelijk groter dan Amir en Reinier (Tom, 06-12-2026). `aanvalAf` groeide mee naar 0,9.
 - **Geluid**: nog geleend (zoef `kop_zoef`, de jab op Amir `houtraak`, de dunk `bijl_grond`, de brul `rei_brul`, geraakt
   `brutus_speerraak`). Een eigen stem (een oude vrouw, krijsend) moet nog. Zie ook "De dunk en de geluiden" hieronder.
 - **Het anker**: `rok` per animatie in `reina.json` (`tools/reina_anker.py`): het midden van haar rok, rustiger dan `voetx`.
