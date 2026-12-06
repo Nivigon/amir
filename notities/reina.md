@@ -20,7 +20,7 @@ zo vanzelf mee. Eigen code: `REINA`, `makeReina`, `updateReina`, `hitReina`, `re
 levens (de reeks telt als testreeks, `testReeks`).
 
 - **Rust, op gang, ren, rem**: binnen `zicht` (6 Amir) komt ze op gang (`start`, de eerste 8 beelden overgeslagen), rent
-  (`run`, `renV` 1,15 maal Amir), en remt binnen `remAf` (`stop`, ze schuift nog door). Dichtbij (binnen `renAf`) rent ze
+  (`run`, `renV` 1,15 maal Amir), en jabt meteen als ze bij hem is, uit de ren, zonder te remmen (Tom: als ze bij je is, jab!). De `stop` speelt alleen als hij buiten zicht raakt. Dichtbij (binnen `renAf`) rent ze
   meteen. In rust af en toe de `loer`.
 - **Jab en dunk om en om** (`s.volgende`). De tell (het eerste stuk) uit een knikkerzak per aanval: `jabTell`,
   `dunkTell` (beelden per s). De jab raakt op beeld 40 tot `jab.reik` voor haar anker, niet als Amir hoger springt dan
@@ -39,7 +39,7 @@ levens (de reeks telt als testreeks, `testReeks`).
   deinst ze (`licht`) en slaat ze terug na een wachttijd uit `gok` (zoals de gok van Reinier). Een aanval loopt door als je
   haar raakt.
 - **Dood**: `dood` op 30 fps, dan `doodLig` s liggen en vervagen. Geen buitkist: haar drop wordt de robijn.
-- **Leven**: `hp` 16 (een voorstel), met de health-balk. Grootte `hShare` 0,95 Amir in haar bokshouding.
+- **Leven**: `hp` 16 (een voorstel), met de health-balk. Grootte `hShare` 1,1: zo groot als Amir (zijn figuur is 276 van `CHAR_H` 251), in haar bokshouding (Tom, 06-12-2026).
 - **Geluid**: nog geleend (zoef `kop_zoef`, de jab op Amir `houtraak`, de dunk `bijl_grond`, de brul `rei_brul`, geraakt
   `brutus_speerraak`). Een eigen stem (een oude vrouw, krijsend) moet nog.
 - **Het anker**: `rok` per animatie in `reina.json` (`tools/reina_anker.py`): het midden van haar rok, rustiger dan `voetx`.
@@ -108,3 +108,10 @@ grijzig groen, minstens 60 pixels) en kleurt de rest donkerbruin. Er is geen kle
 - Dunk, rond beeld 20: een paar paarsige plekjes aan vuist en voet (restjes van het magenta).
 - Start (rond beeld 30): de onderbenen zijn half doorzichtig (van het wegkleuren van het groen).
 - Kleuren: nog de Grok-kleuren; omkleuren naar de Reinier-kant komt later.
+
+## Bijgesteld (06-12-2026)
+
+- **De jab** begint op beeld `jabVan` (16), de trage coil ervoor slaat ze over, en de tell is 72, 60 of 50 beelden per s: de stoot zit nu na zo'n 0,3 tot 0,4 s.
+- **De dunk vliegt naar Amir**: bij de afzet (beeld 18) meet ze hoe ver ze moet om met Amir op `dunkLand` (110 spritepixels) voor zich neer te komen, minstens `dunkStap` en hooguit `dunkSprong` (1,9 Amir). In de vechthouding mag de dunk al vanaf `dunkAf` (1,8 Amir) beginnen.
+- **Geen hop meer bij het op gang komen**: in `start` schuift ze in de beelden 40 pixels naar voren en dan in een keer 48 terug. `start` en `stop` (`REINA_VAST`) tekent het spel daarom met het gladde midden van haar rok (`rokGlad`, een lopend gemiddelde van 9 beelden) op `s.x`; de code doet de beweging.
+- **Geluid** (bestaand): `banditslag` bij de jab, `banditafzet` bij de afzet van de dunk, `kooihitground` als ze bij haar dood neerslaat (beeld 104). Een eigen stem voor een oude vrouw (pijn, dood) is er nog niet.

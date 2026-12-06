@@ -64758,17 +64758,21 @@ function reiTeken2(s, bodyX, voeten, alpha, pcx, groundY, scale){
 const REINA_ROOT = 'enemies/reina/';
 const REINA = {
   hp: 16,
-  hShare: 0.95, fig: 290,          // in de bokshouding 290 spritepixels van haar kruin tot haar voeten, en zo hoog als 0,95 Amir
+  hShare: 1.1, fig: 290,           // in de bokshouding 290 spritepixels van haar kruin tot haar voeten, en zo groot als Amir
+                                   // (zijn figuur is 276 van CHAR_H 251, dus 1,1; Tom, 06-12-2026: de grootte van Amir)
   lijfHalf: 70,                    // halve lijfbreedte in spritepixels, rond het midden van de rok
   // afstanden in Amir (een Amirlengte op de grond), vanaf het midden van haar lijf
   zicht: 6,                        // zo ver ziet ze je
   aanvalAf: 0.78,                  // binnen deze afstand slaat ze
   renAf: 1.6,                      // verder dan dit komt ze eerst op gang (start); dichterbij rent ze meteen
-  remAf: 1.15,                     // rennend: binnen deze afstand remt ze (stop); ze schuift nog een stuk door
   brulAf: 2.3,                     // de brul raakt tot zo ver voor haar (en een halve Amir achter haar)
   // snelheden, maal de loopsnelheid van Amir
   renV: 1.15, dashV: 2.6, bangV: 0.38,
-  dunkStap: 0.3,                   // de hop van de dunk brengt haar zoveel Amir naar voren
+  dunkStap: 0.3,                   // de hop van de dunk brengt haar minstens zoveel Amir naar voren
+  dunkSprong: 1.9,                 // en vliegt hooguit zoveel Amir op Amir af (bij de afzet gemeten), zodat ze voor hem neerkomt
+  dunkLand: 110,                   // waar Amir na de sprong voor haar staat, in spritepixels vanaf het anker (de dunk reikt tot 160)
+  dunkAf: 1.8,                     // in de vechthouding mag de dunk (de sprong) al van zo ver beginnen
+  jabVan: 16,                      // de jab begint op dit beeld: de aanloop ervoor (een trage coil) slaat ze over
   // de aanvallen: tot waar het schild reikt op het raakbeeld, in spritepixels vanaf het anker (rok van beeld 0) naar voren
   jab:  { raak: 40, reik: 216, achter: 70, hoog: 0.62, schade: 1 },   // hoog: springen over de stoot (Amir-lengtes)
   dunk: { raak: 62, reik: 160, achter: 80, hoog: 9, schade: 2 },      // bovenop je hoofd: springen helpt niet, wegstappen wel
@@ -64776,7 +64780,7 @@ const REINA = {
   brulRaak: 28,                    // het beeld waarop de brul je raakt (de mond open, de armen wijd)
   brulDash: 50,                    // na een raak: vanaf dit beeld de dash
   // de tell van de jab en de dunk: een knikkerzak met kort, midden en lang (beelden per s in het eerste stuk)
-  jabTell: [60, 42, 30], dunkTell: [48, 36, 28],
+  jabTell: [72, 60, 50], dunkTell: [48, 36, 28],   // de jab kort (Tom: als ze bij je is, jab!), van jabVan tot beeld 33
   wacht: [0.35, 0.55, 0.8],        // de adempauze tussen twee aanvallen (een zak)
   doorpak: 0.08,                   // doorpakken (2 op 6): meteen de volgende aanval
   gok: [0.06, 0.25, 0.5],          // geraakt (licht): zo snel slaat ze terug (een zak, zoals de gok van Reinier)
@@ -64784,14 +64788,19 @@ const REINA = {
   openT: 1.5,                      // een gemiste brul: zo lang staat ze hijgend open
   bang: { max: 3.2 },              // Amir loopt hooguit zo lang bang weg (de slag van de dash maakt er eerder een eind aan)
   doodLig: 2.2,                    // na de dood zo lang liggen, dan vervagen
-  vol: { zoef: 0.8, hout: 0.9, grond: 0.9, brul: 1, raak: 0.8 }
+  vol: { zoef: 0.8, hout: 0.9, grond: 0.9, brul: 1, raak: 0.8, slag: 0.7, afzet: 0.8, val: 0.9 }
 };
 let REINA_DATA = null, reinaBezig = false, reinaGeluid = null, reinaBang = null;
+// start en stop zitten vast aan haar lijf: in de beelden schuift ze eerst 40 pixels naar voren en dan in een keer 48 terug
+// (de rare hop als ze op gang komt), en in de stop een stuk achteruit. De code beweegt haar al; daarom tekent het spel deze
+// twee met het midden van haar rok (glad) op s.x, en schuift het anker aan het eind niet op.
+const REINA_VAST = ['start', 'stop'];
 const reinaBank = {};
 function reinaLaad(){
   laadNodig('reina');
   if (!reinaGeluid) reinaGeluid = { zoef: banStemmen('sounds/kop_zoef.mp3', 2), hout: banStemmen('sounds/houtraak.mp3', 2),
-    grond: banStemmen('sounds/bijl_grond.mp3', 1), brul: banStemmen('sounds/rei_brul.mp3', 1), raak: banStemmen('sounds/brutus_speerraak.mp3', 3) };
+    grond: banStemmen('sounds/bijl_grond.mp3', 1), brul: banStemmen('sounds/rei_brul.mp3', 1), raak: banStemmen('sounds/brutus_speerraak.mp3', 3),
+    slag: banStemmen('sounds/banditslag.mp3', 2), afzet: banStemmen('sounds/banditafzet.mp3', 1), val: banStemmen('sounds/kooihitground.mp3', 1) };
   if (REINA_DATA || reinaBezig) return;
   reinaBezig = true; laadJsonOpen++;
   fetch(REINA_ROOT + 'reina.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
@@ -64799,6 +64808,10 @@ function reinaLaad(){
       if (a === 'hoek') continue;                  // de oude tweede aanval: vervangen door de dunk
       const n = m.anims[a].n, L = reinaBank[a] = [];
       for (let i = 0; i < n; i++) L.push(loadQuiet([REINA_ROOT + a + '/' + a + '_' + String(i).padStart(3, '0') + '.png']));
+    }
+    for (const a of REINA_VAST){                   // start en stop: het midden van de rok, glad (een lopend gemiddelde van 9 beelden)
+      const R = m.anims[a] && m.anims[a].rok; if (!R) continue;
+      m.anims[a].rokGlad = R.map((_, i) => { let t = 0, k = 0; for (let j = i - 4; j <= i + 4; j++) if (R[j] != null){ t += R[j]; k++; } return t / k; });
     }
     REINA_DATA = m;
   }).catch(e => { reinaBezig = false; meldFout('reinaData', 'reina: reina.json niet geladen', e); })
@@ -64815,7 +64828,9 @@ function reinaAmirV(){ return 330 * walkK(); }                                //
 function reinaAn(s){ return REINA_DATA.anims[s.anim]; }
 function reinaRok(s, i){ const R = REINA_DATA && reinaAn(s).rok; return R ? R[Math.max(0, Math.min(R.length - 1, i == null ? Math.floor(s.fi) : i))] : 279; }
 // waar haar lijf nu staat (wereld-x): het anker plus hoe ver de rok in deze animatie al is opgeschoven
-function reinaLijfX(s){ return REINA_DATA ? s.x - s.face * (reinaRok(s) - reinaRok(s, 0)) * reinaG() : s.x; }
+function reinaVast(s){ return REINA_VAST.includes(s.anim); }
+function reinaRokGlad(s){ const R = reinaAn(s).rokGlad; return R ? R[Math.max(0, Math.min(R.length - 1, Math.floor(s.fi)))] : reinaRok(s, 0); }
+function reinaLijfX(s){ return REINA_DATA && !reinaVast(s) ? s.x - s.face * (reinaRok(s) - reinaRok(s, 0)) * reinaG() : s.x; }
 function reinaVoor(s){ return (playerX() - reinaLijfX(s)) * s.face; }        // hoe ver Amir voor haar staat (negatief: achter haar)
 function reinaTrek(s, zak, vul){ if (!s[zak] || !s[zak].length) s[zak] = vul().sort(() => Math.random() - 0.5); return s[zak].pop(); }
 function reinaMove(s, stap){
@@ -64849,7 +64864,7 @@ function reinaFps(s){
     case 'start': return 40;
     case 'run': return 32;
     case 'stop': return 40;
-    case 'jab': return i < 33 ? s.tell : 30;
+    case 'jab': return i < 33 ? s.tell : i < 44 ? 40 : 34;
     case 'dunk': return i < 18 ? s.tell : i < 62 ? 36 : i < 92 ? 26 : 32;
     case 'brul': return i < 26 ? 22 : i < 70 ? 24 : 30;
     case 'dash': return i < 58 ? 30 : 24;
@@ -64867,6 +64882,7 @@ function reinaAanvalStart(s){
   if (s.brulKlaar && ver < REINA.brulAf * 0.85){ s.brulKlaar = false; s.naBrul = true; reinaZet(s, 'brul'); s.brulRaak = false; return; }
   const k = s.volgende; s.volgende = k === 'jab' ? 'dunk' : 'jab';             // de jab en de dunk om en om
   reinaZet(s, k); s.tell = reinaTrek(s, k + 'TellZak', () => REINA[k + 'Tell'].slice());
+  if (k === 'jab') s.fi = REINA.jabVan;
 }
 // na een aanval: trek of de brul eraan komt (de zak vult pas weer als hij geweest is), en of ze doorpakt
 function reinaNaAanval(s){
@@ -64896,6 +64912,7 @@ function updateReina(s, dt, plats, cliff){
   const n = reinaAn(s).n;
   if (s.st === 'dood'){                                          // de dood speelt uit, dan ligt ze even en vervaagt ze
     if (s.fi < n - 1) s.fi = Math.min(n - 1, s.fi + dt * reinaFps(s));
+    if (!s.valGehad && s.fi >= 104){ s.valGehad = true; reinaZeg('val'); shake = Math.max(shake, 0.1); }   // ze slaat neer
     else { s.dood += dt; s.alpha = Math.max(0, 1 - Math.max(0, s.dood - REINA.doodLig) / 1.0); if (s.alpha <= 0) s.st = 'weg'; }
     return;
   }
@@ -64920,14 +64937,14 @@ function updateReina(s, dt, plats, cliff){
       if (s.fi < 8) s.fi = 8;
       reinaMove(s, s.face * REINA.renV * V * Math.min(1, Math.max(0, (s.fi - 14) / 30)) * dt);
       if (i >= n){ reinaEind(s); reinaZet(s, 'run', 'ren'); s.renT = 0.6; }
-      else if (ver < REINA.aanvalAf + 0.15){ reinaKlaar(s, 0.05); }
+      else if (ver < REINA.aanvalAf + 0.15){ reinaEind(s); s.volgende = 'jab'; reinaAanvalStart(s); }   // bij hem: meteen de jab
       return;
     }
     case 'ren': {
       s.fi %= n; s.face = naar; s.renT += dt;
       reinaMove(s, s.face * REINA.renV * V * dt);
-      if (ver < REINA.remAf){ if (s.renT > 0.5) reinaZet(s, 'stop'); else reinaKlaar(s, 0.05); }
-      else if (ver > REINA.zicht * 1.3) reinaKlaar(s, 0.3);
+      if (ver < REINA.aanvalAf + 0.1){ s.volgende = 'jab'; reinaAanvalStart(s); }   // bij hem: meteen de jab, uit de ren (Tom)
+      else if (ver > REINA.zicht * 1.3) reinaZet(s, 'stop');   // hij is weg: remmen
       return;
     }
     case 'stop': {                                               // remmen: ze schuift nog even door
@@ -64939,20 +64956,25 @@ function updateReina(s, dt, plats, cliff){
       s.fi %= n; s.face = naar;
       if (s.t < (s.wacht || 0) || dead) return;
       if (ver > REINA.zicht * 1.3){ reinaZet(s, 'idle', 'rust'); return; }
-      if (ver < REINA.aanvalAf || (s.brulKlaar && ver < REINA.brulAf * 0.85)){ reinaAanvalStart(s); return; }
+      if (ver < REINA.aanvalAf || (s.brulKlaar && ver < REINA.brulAf * 0.85) || (s.volgende === 'dunk' && ver < REINA.dunkAf)){ reinaAanvalStart(s); return; }
       if (ver > REINA.renAf) reinaZet(s, 'start'); else { reinaZet(s, 'run', 'ren'); s.renT = 0; }
       return;
     }
     case 'jab': {
-      if (!s.zoefGehad && i >= 35){ s.zoefGehad = true; reinaZeg('zoef'); }
+      if (!s.zoefGehad && i >= 34){ s.zoefGehad = true; reinaZeg('zoef'); reinaZeg('slag'); }
       if (!s.raakGehad && i >= REINA.jab.raak){ s.raakGehad = true; if (reinaRaak(s, REINA.jab)){ reinaZeg('hout'); shake = Math.max(shake, 0.12); } }
       if (i >= n){ reinaEind(s); reinaNaAanval(s); }
       return;
     }
     case 'dunk': {
       // de hop: tussen beeld 18 en 60 schuift ze naar voren
+      if (fiVorig < 18 && s.fi >= 18){                           // de afzet: meet hoe ver ze moet vliegen om voor hem neer te komen
+        s.face = naar; reinaZeg('afzet');
+        const nodig = (playerX() - s.x) * s.face - REINA.dunkLand * reinaG();
+        s.sprong = Math.max(REINA.dunkStap * A, Math.min(REINA.dunkSprong * A, nodig));
+      }
       const hop = Math.min(60, s.fi) - Math.max(18, fiVorig);
-      if (hop > 0) reinaMove(s, s.face * REINA.dunkStap * A * hop / 42);
+      if (hop > 0) reinaMove(s, s.face * (s.sprong || REINA.dunkStap * A) * hop / 42);
       if (!s.zoefGehad && i >= 56){ s.zoefGehad = true; reinaZeg('zoef'); }
       if (!s.raakGehad && i >= REINA.dunk.raak){
         s.raakGehad = true; reinaZeg('grond'); shake = Math.max(shake, 0.22);
@@ -65053,7 +65075,7 @@ function hitReina(s, soort){
   hitstop = Math.max(hitstop, open ? 0.09 : 0.05); shake = Math.max(shake, open ? 0.2 : 0.1);
   if (open) critFx(reinaLijfX(s), (s.base || 0) + CHAR_H * 0.55);
   if (s.hp <= 0){
-    reinaEind(s); reinaZet(s, 'dood'); s.dood = 0; s.flash = 0.15; s.face = playerX() >= s.x ? 1 : -1;
+    reinaEind(s); reinaZet(s, 'dood'); s.dood = 0; s.valGehad = false; s.flash = 0.15; s.face = playerX() >= s.x ? 1 : -1;
     vijandDood(false, s);                         // geen buitkist: haar drop wordt de robijn (zie notities/reina.md)
     if (reinaBang && reinaBang.s === s) reinaBang = null;
     return true;
@@ -65095,9 +65117,9 @@ function reinaTeken(s, bodyX, voeten, alpha){
   const an = reinaAn(s), L = reinaBank[s.anim]; if (!L) return;
   const i = Math.max(0, Math.min(an.n - 1, Math.floor(s.fi))), im = L[i];
   if (!im || !imgReady(im)) return;
-  const g = reinaG(), ax = reinaRok(s, 0);
+  const g = reinaG(), ax = reinaVast(s) ? reinaRokGlad(s) : reinaRok(s, 0);
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(bodyX, voeten);
-  const lx = -s.face * (reinaRok(s) - ax) * g;                   // het midden van haar lijf t.o.v. het anker
+  const lx = reinaVast(s) ? 0 : -s.face * (reinaRok(s) - ax) * g;                   // het midden van haar lijf t.o.v. het anker
   if (s.schok > 0){ const k = s.schok / 0.2; ctx.translate(s.schokRicht * 8 * k, 0); }
   if (s.st === 'open'){                                          // open: ze hijgt, haar schouders gaan zwaar op en neer (regel 19)
     const a = Math.sin(s.adem * Math.PI * 2 / 0.8);
