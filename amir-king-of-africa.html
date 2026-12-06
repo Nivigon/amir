@@ -2707,9 +2707,12 @@
       </div>
       <div class="row">
         <label>Kivuli items</label>
-        <button class="sbisl" data-isl="bones" title="Een Sack o' Bones in je tas (ISLOT). Zet hem met I in slot R of T">Bones</button>
-        <button class="sbisl" data-isl="fangs" title="Een Sack o' Fangs in je tas">Fangs</button>
+        <button class="sbisl" data-isl="bones" title="Een Sack o' Bones in je tas (ISLOT), 2 charges. Zet hem met I in slot R of T">Bones</button>
+        <button class="sbisl" data-isl="bonesXL" title="Een Larger Sack o' Bones in je tas, 5 charges">Bones XL</button>
+        <button class="sbisl" data-isl="fangs" title="Een Sack o' Fangs in je tas: twee slangen met 2 beten">Fangs</button>
+        <button class="sbisl" data-isl="fangsXL" title="Een Larger Sack o' Fangs in je tas: drie slangen met 3 beten">Fangs XL</button>
         <button class="sbisl" data-isl="ants" title="Een Jar o' Fire Ants in je tas">Ants</button>
+        <button class="sbisl" data-isl="antsXL" title="Een Larger Jar o' Fire Ants in je tas, 2 charges">Ants XL</button>
         <button class="sbisl" data-isl="mirrors" title="Een Oil of Mirrors in je tas">Mirrors</button>
         <button class="sbisl" data-isl="klei" title="Een Ketemba Clay in je tas">Clay</button>
         <span class="hint">I zet ze in slot R of T</span>
@@ -44869,7 +44872,7 @@ const WKK = {
   cats: [ { k: 'spears', naam: 'Spears', stok: 'Sticks', stand: 'rek' }, { k: 'supplies', naam: 'Supplies', stand: 'plank' },
           { k: 'charms', naam: 'Charms', stand: 'plank' }, { k: 'team', naam: 'Team', stand: 'plank' } ],
   waar: { speer: 'spears', pathfinder: 'spears', piercer: 'spears', ardhireach: 'spears', hout: 'spears', klauw: 'spears', goud: 'spears', ardhi: 'spears',
-          kalebas: 'supplies', gif: 'supplies', slot: 'supplies', tas: 'supplies', bones: 'supplies', fangs: 'supplies', ants: 'supplies', mirrors: 'supplies', klei: 'supplies',
+          kalebas: 'supplies', gif: 'supplies', slot: 'supplies', tas: 'supplies', bones: 'supplies', bonesXL: 'supplies', fangs: 'supplies', fangsXL: 'supplies', ants: 'supplies', antsXL: 'supplies', mirrors: 'supplies', klei: 'supplies',
           leven: 'charms', amulet: 'charms', fc: 'charms', gk: 'charms',
           zilverhart: 'team', bennu: 'team', geef: 'team' },
   speerBeeld: { speer: null, pathfinder: 'design/speer/pathfinder/jav.png', piercer: 'design/speer/piercer/jav.png', ardhireach: 'design/speer/ardhi/jav.png' }
@@ -47111,24 +47114,36 @@ function invLijst(){ return Array(hppotionCarry).fill('kalebas').concat(Array(gi
 // ieder speelt het beeld af, en wie de vijanden rekent (de host, of het spel zonder Co-op) doet de rest (islotGezag).
 // Zie notities/multiplayer.md, kop "De spullen van Kivuli en de itemslots".
 const ISLOT = {
-  dingen: ['bones', 'fangs', 'ants', 'mirrors', 'klei'],
+  dingen: ['bones', 'bonesXL', 'fangs', 'fangsXL', 'ants', 'antsXL', 'mirrors', 'klei'],
   info: {
     bones:   { naam: "Sack o' Bones",    img: 'items/kivuli/sack_o_bones.png' },
+    bonesXL: { naam: "Larger Sack o' Bones",    img: 'items/kivuli/sack_o_bones_xl.png' },
     fangs:   { naam: "Sack o' Fangs",    img: 'items/kivuli/sack_o_fangs.png' },
+    fangsXL: { naam: "Larger Sack o' Fangs",    img: 'items/kivuli/sack_o_fangs_xl.png' },
     ants:    { naam: "Jar o' Fire Ants", img: 'items/kivuli/jar_o_fire_ants.png' },
+    antsXL:  { naam: "Larger Jar o' Fire Ants", img: 'items/kivuli/jar_o_fire_ants_xl.png' },
     mirrors: { naam: 'Oil of Mirrors',   img: 'items/kivuli/oil_of_mirrors.png' },
     klei:    { naam: 'Ketemba Clay',     img: 'items/kivuli/ketemba_clay.png' }
   },
+  // charges: zoveel keer gebruik je een gekocht ding voor het op is (standaard 1). Een ding met charges neemt een vak in de
+  // tas in, wat er ook nog in zit (islotLijst). De grote spullen (XL) zijn het gewone ding in een andere kleur, met het
+  // effect van basis (en voor de slangen hun eigen getallen in fangsXL). Op verzoek (06-12-2026)
+  lading: { bones: 2, bonesXL: 5, antsXL: 2 },
+  basis: { bonesXL: 'bones', fangsXL: 'fangs', antsXL: 'ants' },
   // de wolk: blijft liggen waar je hem gooit; breed en hoog in Amir. Hij verblindt geen vijanden meer.
   // Een speler in de wolk (Amir of een teamgenoot) is voor schutters niet goed te zien: elk projectiel mist hem (islotInWolk).
   // De wolk is anderhalf keer zo groot als eerst (1,15 en 1,1), met meer en grotere plukken (deelR) zodat hij net zo dicht oogt
-  bones: { duur: 6, breed: 1.725, hoog: 1.65, wolkPerS: 14, burst: 18, deelR: 1.25, kleur: [250, 249, 245], rand: [205, 203, 198], a: 0.4 },
+  // Op verzoek (06-12-2026) een seconde langer en dichter (was 6 s, 14 per s, 18 in de plof)
+  bones: { duur: 7, breed: 1.725, hoog: 1.65, wolkPerS: 18, burst: 24, deelR: 1.25, kleur: [250, 249, 245], rand: [205, 203, 198], a: 0.4 },
   // de slangen: n slangen per zak (de tweede glipt tussen s later de andere kant op), elk zoveel beten of maxT s en dan weg;
   // snelheid in Amir per s, het bereik van een beet en hoe lang een beet duurt. Een slag van een vijand die hem raakt
   // kost hem een leven (leven, en daarna doof s niets: een slag duurt een paar frames), de laatste doodt hem
 // (islotSlangGeraakt). gloed: de ring in de kleur van de eigenaar eronder, zodat je ziet bij wie hij hoort.
   // Op verzoek (30-11-2026) van een slang met 5 beten naar twee met 6 beten of 12 s: gemiddeld 2 tot 3 kills voor 30 goud
-  fangs: { n: 2, tussen: 0.35, beten: 6, leven: 2, doof: 0.7, v: 1.25, reik: 0.55, beetT: 0.62, beetFrame: 5, zoek: 6, maxT: 12, zak: 0.32,
+  // Op verzoek (06-12-2026): de gewone zak twee slangen met elk 2 beten en iets kleiner (maat), de grote zak (fangsXL)
+  // drie slangen met elk 3 beten op de oude maat
+  fangsXL: { n: 3, beten: 3, maat: 1 },
+  fangs: { n: 2, tussen: 0.35, beten: 2, maat: 0.88, leven: 2, doof: 0.7, v: 1.25, reik: 0.55, beetT: 0.62, beetFrame: 5, zoek: 6, maxT: 12, zak: 0.32,
            gloed: { breed: 0.42, hoog: 0.09, a: 0.55 } },
   // de mieren: een muur van zoveel Amir aan elke kant van de kalebas; vijanden gaan er niet overheen, wie erin staat deinst terug
   ants: { duur: 5, breed: 1, voor: 0.9, n: 330, deins: 9 },
@@ -47143,9 +47158,12 @@ const ISLOT = {
 };
 // de teksten in de winkel en de inventory (de uitleg en het citaat koos de opdrachtgever)
 const MPC_WINKEL_KIV = {
-  bones:   { uitleg: 'Throw it down. A cloud of stinking bone dust surrounds you. Nothing enemies throw or shoot can find you or your teammates inside.', sfeer: 'Crushed bones from... oh boy.' },
-  fangs:   { uitleg: 'Set the sack down. Two snakes slither out and fight for you, each for six bites or twelve seconds. Two blows from an enemy kill a snake.', sfeer: "Don't open it near your feet." },
+  bones:   { uitleg: 'Throw it down. A cloud of stinking bone dust surrounds you. Nothing enemies throw or shoot can find you or your teammates inside. Two uses.', sfeer: 'Crushed bones from... oh boy.' },
+  bonesXL: { uitleg: 'Throw it down. A cloud of stinking bone dust surrounds you. Nothing enemies throw or shoot can find you or your teammates inside. Five uses.', sfeer: 'A whole graveyard in one sack.' },
+  fangs:   { uitleg: 'Set the sack down. Two snakes slither out and fight for you, each for two bites or twelve seconds. Two blows from an enemy kill a snake.', sfeer: "Don't open it near your feet." },
+  fangsXL: { uitleg: 'Set the sack down. Three snakes slither out and fight for you, each for three bites or twelve seconds. Two blows from an enemy kill a snake.', sfeer: 'More sack, more snakes. Same advice.' },
   ants:    { uitleg: "Set the jar down. Fire ants swarm the ground. Enemies won't cross them, and those caught inside fall back. Arrows and spears fly over.", sfeer: 'An ant bites. A fire ant burns.' },
+  antsXL:  { uitleg: "Set the jar down. Fire ants swarm the ground. Enemies won't cross them, and those caught inside fall back. Arrows and spears fly over. Two uses.", sfeer: 'Twice the queen, twice the burn.' },
   mirrors: { uitleg: "Drink it and vanish from your enemies' eyes. They roam around searching for you and do not strike. Attacking breaks the spell.", sfeer: 'Liquid glass from the Temple of Kemara.' },
   klei:    { uitleg: "Smear it under your feet. You can't jump, but every blow lands twice as hard.", sfeer: 'Feet of stone. Fists of thunder.' }
 };
@@ -47195,7 +47213,10 @@ function islotReset(){
   for (const p in islotKleiAnder) delete islotKleiAnder[p];
   islotKleiT = 0; islotDubbelT = 0; islotGastX2 = false;
 }
-function islotLijst(){ const r = []; for (const k of ISLOT.dingen) for (let i = 0; i < (islotTas[k] || 0); i++) r.push('isl_' + k); return r; }
+function islotLijst(){ const r = []; for (const k of ISLOT.dingen) for (let i = 0; i < islotVakken(k); i++) r.push('isl_' + k); return r; }
+// charges (ISLOT.lading): islotTas telt de charges, de tas een vak per gekocht ding dat nog iets heeft
+function islotLading(k){ return ISLOT.lading[k] || 1; }
+function islotVakken(k){ return Math.ceil((islotTas[k] || 0) / islotLading(k)); }
 // in de inventory: een ding in slot R (0) of T (1) zetten; staat het al in het andere slot, dan wisselen ze
 // het gif kan ook in een slot (op verzoek, 03-12-2026): R of T smeert het op de speren, en is het gif op de speren op,
 // dan smeert het spel vanzelf een nieuw uit je tas (gifSlotNa). Het slot blijft staan als de tas leeg is, voor het volgende gif.
@@ -47246,13 +47267,14 @@ function islotToets(i){
 function islotStart(m, zelf){
   islotLaad();
   const p = zelf ? islotMij() : m.p, A = islotA(), f = m.f === 1 ? 1 : -1;
-  if (m.k === 'bones'){
+  const soort = ISLOT.basis[m.k] || m.k;            // een groot ding (XL) doet wat het gewone doet
+  if (soort === 'bones'){
     islotFx.push({ k: 'bones', x: m.x, h: m.h, t: 0, geraakt: new Set(), deel: [], acc: 0 });
     islotGeluid('veeg', 0.7);
-  } else if (m.k === 'fangs'){
+  } else if (soort === 'fangs'){
     // de zak ligt op de vloer onder Amir, niet op zijn hoogte midden in een sprong (anders zweefden de slangen);
     // valt het plekje voor hem buiten die vloer (een rand, een kei, een ravijn), dan legt hij hem aan zijn voeten
-    const F = ISLOT.fangs, h0 = islotVloerOnder(m.x, m.h);
+    const F = { ...ISLOT.fangs, ...(ISLOT[m.k] !== ISLOT.fangs && ISLOT[m.k] || {}) }, h0 = islotVloerOnder(m.x, m.h), zakK = m.k;
     let x = m.x + f * F.zak * A * 1.4, h = islotSlangVloer(x, h0);
     if (h == null){ x = m.x; h = h0; }
     m = { ...m, h };
@@ -47260,8 +47282,8 @@ function islotStart(m, zelf){
     // alleen de eerste tekent de zak, de volgende blijven er wat langer in en glippen de andere kant op
     for (let i = 0; i < F.n; i++)
       islotFx.push({ k: 'fangs', id: p + ':' + (m.n || 0) + ':' + i, p, x, zx: x, h: m.h, t: -i * F.tussen, dir: i % 2 ? -f : f, staat: 'zak',
-                     geenZak: i > 0, zakWeg: i > 0, beten: 0, frame: 0, acc: 0, doel: null, a: 1, wolk: [] });
-  } else if (m.k === 'ants'){
+                     geenZak: i > 0, zakWeg: i > 0, beten: 0, nb: F.beten, maat: F.maat, zakK, frame: 0, acc: 0, doel: null, a: 1, wolk: [] });
+  } else if (soort === 'ants'){
     const x = m.x + f * ISLOT.ants.voor * A, B = ISLOT.ants.breed * A, mier = [];
     for (let i = 0; i < ISLOT.ants.n; i++){
       let u = Math.random(); const c = 1 - Math.abs(u - 0.5) * 2;
@@ -47440,7 +47462,7 @@ function islotSlangStap(e, dt, A, gezag){
   if (e.staat === 'zak'){ if (e.t > 0.7){ e.staat = 'uit'; e.uitT = e.t; } return true; }
   if (e.staat === 'uit' && e.t - e.uitT > 0.5 && !e.zakWeg){ e.zakWeg = true; puf(e.zx, 12); }
   if (e.staat === 'weg' || e.staat === 'dood'){ e.a -= dt * (e.staat === 'dood' ? 3 : 2); if (e.a <= 0 && !e.wolk.length) return false; return true; }
-  if (e.t > F.maxT || e.beten >= F.beten){ if (e.staat !== 'weg'){ e.staat = 'weg'; puf(e.x, 14); } return true; }
+  if (e.t > F.maxT || e.beten >= (e.nb || F.beten)){ if (e.staat !== 'weg'){ e.staat = 'weg'; puf(e.x, 14); } return true; }
   if (e.doof > 0) e.doof -= dt;
   if (e.flits > 0) e.flits -= dt;
   if (gezag && e.staat !== 'uit' && !(e.doof > 0) && islotSlangGeraakt(e, A)){ islotSlangDood(e); if (pvp && pvp.coop) pvpZend({ t: 'isls', id: e.id }); return true; }
@@ -47624,7 +47646,7 @@ function islotTeken(groundY, scale, cx){
       for (const w of e.wolk){ const q = w.t / w.leven; ctx.globalAlpha = Math.sin(Math.PI * q) * 0.6; const x = islotScherm(w.x, cx), y = gy - w.hh * scale, r = w.r * (1 + q * 0.6) * scale / 0.6;
         const kl = w.rood ? '150,24,20' : '206,170,120';
         const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(' + kl + ',1)'); g.addColorStop(1, 'rgba(' + kl + ',0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
-      const zak = islotImg(ISLOT.info.fangs.img);
+      const zak = islotImg(ISLOT.info[e.zakK || 'fangs'].img);
       if (!e.zakWeg && zak.complete && zak.naturalWidth){
         const hh = ISLOT.fangs.zak * CHAR_H * scale, ww = hh * zak.naturalWidth / zak.naturalHeight;
         const wig = e.staat === 'zak' ? Math.sin(e.t * 40) * 0.12 * Math.min(1, e.t * 2) : 0;
@@ -47636,7 +47658,7 @@ function islotTeken(groundY, scale, cx){
         const k = e.staat === 'beet' ? Math.min(7, Math.floor((e.t - e.beetT0) / ISLOT.fangs.beetT * 8)) : e.frame % 8;
         const im = set[k];
         if (im && im.complete && im.naturalWidth){
-          const sc = (CHAR_H * scale * 0.62) / SNK_H, sw = SNK_W * sc, sh = SNK_H * sc;   // zo groot als de slangen van het spel
+          const sc = (CHAR_H * scale * 0.62 * (e.maat || 1)) / SNK_H, sw = SNK_W * sc, sh = SNK_H * sc;   // zo groot als de slangen van het spel
           const groei = e.staat === 'uit' ? Math.min(1, 0.35 + (e.t - e.uitT) * 1.4) : 1;
           // de gloed in de kleur van de eigenaar: een platte ring op de grond die zacht ademt (zonder Multiplayer goud)
           const G = ISLOT.fangs.gloed, kl = islotSlangKleur(e.p), gx = islotScherm(e.x, cx), grx = G.breed * CHAR_H * scale * groei;
@@ -47651,7 +47673,7 @@ function islotTeken(groundY, scale, cx){
           if (e.flits > 0) ctx.filter = 'sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.3)';   // geraakt: even rood
           ctx.drawImage(im, -sw / 2, -SNK_GROUND * sc, sw, sh); ctx.restore();
           if (e.staat !== 'weg' && e.staat !== 'dood'){              // de beten die hij nog heeft: bolletjes in de kleur van de eigenaar
-            const nb = ISLOT.fangs.beten, kl = islotSlangKleur(e.p);
+            const nb = e.nb || ISLOT.fangs.beten, kl = islotSlangKleur(e.p);
             for (let j = 0; j < nb; j++){ ctx.globalAlpha = 0.9; ctx.fillStyle = j < nb - e.beten ? kl : 'rgba(255,255,255,0.18)';
               ctx.beginPath(); ctx.arc(islotScherm(e.x, cx) + (j - (nb - 1) / 2) * 10 * scale / 0.6, gy - sh * 0.95, 3.6 * scale / 0.6, 0, 7); ctx.fill(); }
           }
@@ -47775,7 +47797,8 @@ function invDingWeg(soort){
   else if (soort === 'gif') gifCarry = Math.max(0, gifCarry - 1);
   else if (INV_DING[soort] && INV_DING[soort].islot){
     const k = INV_DING[soort].islot;
-    islotTas[k] = Math.max(0, (islotTas[k] || 0) - 1);
+    const n = islotTas[k] || 0, rest = n % islotLading(k);   // weggooien of verkopen: het aangebroken ding eerst, anders een vol
+    islotTas[k] = Math.max(0, n - (rest || islotLading(k)));
     if (!islotTas[k]){ delete islotTas[k]; for (let i = 0; i < 2; i++) if (islot[i] === k) islot[i] = null; }
     balkHud();
   }
@@ -48377,7 +48400,7 @@ function buitTrek(naam, knikkers){
 }
 function buitKans(naam, [raak, van]){ return buitTrek(naam, Array.from({ length: van }, (_, i) => i < raak)); }
 function buitRol(){
-  return { goud: BUIT.goud, item: buitTrek('item', ISLOT.dingen), kalebas: buitTrek('kalebas', BUIT.kalebas),
+  return { goud: BUIT.goud, item: buitTrek('item', ISLOT.dingen.filter(k => !ISLOT.basis[k])), kalebas: buitTrek('kalebas', BUIT.kalebas),
            bijl: buitBijlKans(), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0 };
 }
 // zit de bijl in deze kist? Met het vinkje van de host (pvp.regels.coop.bijlZeker, Co-op en Survival solo) zeker, maar
@@ -48449,7 +48472,7 @@ function buitMag(x, p){ return !x.weg && (x.s !== 'bijl' || (mpCoopAan() ? pvp.w
 function buitPlek(x){ return x.s === 'item' ? 1 : 0; }
 // een vak is van mij: in de tas (buitPak keek al of het past); k de kist, voor waar een kalebas valt die niet past
 function buitGeef(x, k){
-  if (x.s === 'item'){ islotTas[x.k] = (islotTas[x.k] || 0) + 1; balkHud(); }
+  if (x.s === 'item'){ islotTas[x.k] = (islotTas[x.k] || 0) + islotLading(x.k); balkHud(); }
   else if (x.s === 'kalebas'){
     const past = Math.min(x.n, Math.max(0, invMax() - invGebruikt()));
     hppotionCarry += past; hppotionHud(); hppotionHudAnim('pulse');
@@ -86717,7 +86740,7 @@ function stofKnopToon(){
 }
 // de spullen van Kivuli in de sandbox: een in je tas, zelf in een slot zetten met I (ISLOT)
 for (const b of document.querySelectorAll('.sbisl')) b.onclick = () => {
-  const k = b.dataset.isl; islotLaad(); islotTas[k] = (islotTas[k] || 0) + 1; balkHud && balkHud();
+  const k = b.dataset.isl; islotLaad(); islotTas[k] = (islotTas[k] || 0) + islotLading(k); balkHud && balkHud();
   flashHint(ISLOT.info[k].naam + ' in your bag. Press I and put it in slot R or T.'); cv.focus();
 };
 document.getElementById('sbstof').onclick = () => { STOF.aan = !STOF.aan; if (STOF.aan) stofLaad(); stofKnopToon(); cv.focus(); };
@@ -90561,8 +90584,11 @@ const MPC_WINKEL = [
     sfeer: 'The Bennu burns and rises from its own ashes. Its feathers remember how.' },   // Feathers of the Bennu (BN): de speer, de tegenhanger van Silver Pride
   // de spullen van Kivuli (ISLOT): alleen bij hem te koop, een per speler per bezoek, in je tas; R en T gebruiken ze
   { k: 'bones',   cat: 'voorraad', kivuli: true, naam: "Sack o' Bones",    prijs: 25, ...MPC_WINKEL_KIV.bones },
+  { k: 'bonesXL', cat: 'voorraad', kivuli: true, naam: "Larger Sack o' Bones",    prijs: 50, ...MPC_WINKEL_KIV.bonesXL },   // dubbele prijs, 5 charges
   { k: 'fangs',   cat: 'voorraad', kivuli: true, naam: "Sack o' Fangs",    prijs: 30, ...MPC_WINKEL_KIV.fangs },
+  { k: 'fangsXL', cat: 'voorraad', kivuli: true, naam: "Larger Sack o' Fangs",    prijs: 75, ...MPC_WINKEL_KIV.fangsXL },   // 2,5 keer de prijs
   { k: 'ants',    cat: 'voorraad', kivuli: true, naam: "Jar o' Fire Ants", prijs: 25, ...MPC_WINKEL_KIV.ants },
+  { k: 'antsXL',  cat: 'voorraad', kivuli: true, naam: "Larger Jar o' Fire Ants", prijs: 42, ...MPC_WINKEL_KIV.antsXL },   // 1,7 keer de prijs, 2 charges
   { k: 'mirrors', cat: 'voorraad', kivuli: true, naam: 'Oil of Mirrors',   prijs: 35, ...MPC_WINKEL_KIV.mirrors },
   { k: 'klei',    cat: 'voorraad', kivuli: true, naam: 'Ketemba Clay',     prijs: 30, ...MPC_WINKEL_KIV.klei },
   { k: 'geef', cat: 'team',     naam: 'Give 5 gold',              prijs: 5,  uitleg: 'To your teammate' }   // met twee teamgenoten een knop per teamgenoot (mpcWinkelToon)
@@ -93060,7 +93086,7 @@ function mpcWinkelKoop(q, aan, vast){
   let tekst = (vast != null ? 'Bought back: ' : 'Bought: ') + q.naam + '.';
   if (q.k === 'kalebas' && (pvp.dw || vast != null)){ hppotionCarry++; hppotionHud(); tekst = 'A gourd in your bag. Press Q in a fight for one life back.'; }   // het Duel: tussen de rondes zijn je levens toch vol
   else if (q.k === 'kalebas'){ lives++; drawLives(); }
-  else if (q.kivuli){ islotTas[q.k] = (islotTas[q.k] || 0) + 1; islotKivKoop = true; islotLaad(); balkHud && balkHud();
+  else if (q.kivuli){ islotTas[q.k] = (islotTas[q.k] || 0) + islotLading(q.k); islotKivKoop = true; islotLaad(); balkHud && balkHud();
     tekst = q.naam + ' in your bag. Press I and put it in slot R or T.'; }   // ISLOT: zelf klaarzetten
   else if (q.k === 'speer'){ rugErbij(false); if (!spear && !spearFound && rugTrekT <= 0) rugTrekKlaar(); setSpearLabel(); }
   else if (q.k === 'gif'){ gifCarry++; invHud(); tekst = 'Poison in your bag. Press I to smear it on your spears.'; }

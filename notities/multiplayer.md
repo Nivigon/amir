@@ -1675,7 +1675,7 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 
 ## De spullen van Kivuli en de itemslots (25-11-2026)
 
-Kivuli verkoopt vijf eigen spullen (`MPC_WINKEL` met `kivuli: true`, alleen te zien bij hem: `wkkZichtbaar`), naast de
+Kivuli verkoopt acht eigen spullen (vijf gewone en drie grote) (`MPC_WINKEL` met `kivuli: true`, alleen te zien bij hem: `wkkZichtbaar`), naast de
 kalebas. `kivBesluit` kiest er 2 of 3. Ieder koopt er hooguit een per bezoek (`islotKivKoop`, "Kivuli sells you only one
 thing."). Een gekocht ding gaat in je tas (`islotTas`, in de inventory onder I); daar zet je het zelf in **slot R** of
 **slot T** (`islotZet`, de knoppen Slot R en Slot T). R en T gebruiken het (`islotToets`), herstarten is nu **Shift+O**
@@ -1685,9 +1685,18 @@ gezet hebt (`islotStaat`), en verdwijnt weer als het laatste op is.
 
 | ding | prijs | wat |
 | --- | --- | --- |
-| Sack o' Bones | 25 | een witte stofwolk van 6 s (1,725 Amir breed, 1,65 hoog), hij verblindt niemand; wie erin staat (ook een teamgenoot) wordt door geen projectiel geraakt: bout, dolk, gif en vogel vliegen erdoor (`islotInWolk`) |
-| Sack o' Fangs | 30 | de zak valt op de looplijn, twee zwarte slangen met gouden banden komen eruit (de tweede iets later, de andere kant op), elk met een ring en bolletjes in de kleur van de eigenaar (`islotSlangKleur`, de naamkleur uit `MP_NAAM.kleur`). Ze glippen langs de vijand en bijten van achteren (liefst elk een andere vijand), 6 beten of 12 s per slang. Vijanden jagen er niet op, maar een slag die een slang raakt kost hem een leven: hij heeft er 2 (`ISLOT.fangs.leven`), de eerste klap kleurt hem even rood. Het raakmoment per soort staat in `ISLOT_SLANG_RAAK` (dezelfde vensters als de treffer op Amir); een vijand die van achteren gebeten wordt draait zich vaak om en slaat. De host beslist en meldt het met `isls`. Op verzoek (30-11-2026) van een slang met 5 beten naar dit: gemiddeld 2 tot 3 kills, als Amir meevecht |
+| Sack o' Bones | 25 | 2 charges (`ISLOT.lading`). Een witte stofwolk van 7 s (1,725 Amir breed, 1,65 hoog, 18 plukken per s en 24 in de plof; op verzoek van 06-12-2026 een seconde langer en dichter), hij verblindt niemand; wie erin staat (ook een teamgenoot) wordt door geen projectiel geraakt: bout, dolk, gif en vogel vliegen erdoor (`islotInWolk`) |
+| Sack o' Fangs | 30 | de zak valt op de looplijn, twee zwarte slangen met gouden banden komen eruit (de tweede iets later, de andere kant op), elk met een ring en bolletjes in de kleur van de eigenaar (`islotSlangKleur`, de naamkleur uit `MP_NAAM.kleur`). Ze glippen langs de vijand en bijten van achteren (liefst elk een andere vijand), 2 beten of 12 s per slang, en iets kleiner getekend (`maat` 0,88; op verzoek van 06-12-2026, was 6 beten op ware grootte). Vijanden jagen er niet op, maar een slag die een slang raakt kost hem een leven: hij heeft er 2 (`ISLOT.fangs.leven`), de eerste klap kleurt hem even rood. Het raakmoment per soort staat in `ISLOT_SLANG_RAAK` (dezelfde vensters als de treffer op Amir); een vijand die van achteren gebeten wordt draait zich vaak om en slaat. De host beslist en meldt het met `isls`. Op verzoek (30-11-2026) van een slang met 5 beten naar dit: gemiddeld 2 tot 3 kills, als Amir meevecht |
 | Jar o' Fire Ants | 25 | een muur van mieren, 5 s, een Amir breed, voor je; vijanden komen er niet door en wie erin staat deinst terug, projectielen vliegen eroverheen |
+| Larger Sack o' Bones | 50 | de wolk van Sack o' Bones, met 5 charges; het plaatje is het gewone, omgekleurd (`sack_o_bones_xl.png`) |
+| Larger Sack o' Fangs | 75 | drie slangen met elk 3 beten, op de oude maat (`ISLOT.fangsXL`, de slang draagt zijn `nb`, `maat` en `zakK` mee) |
+| Larger Jar o' Fire Ants | 42 | de mierenmuur, met 2 charges |
+
+De grote spullen (XL, 06-12-2026) zijn het gewone ding met het effect van `ISLOT.basis` (`islotStart` kijkt naar `soort`).
+Charges: `islotTas` telt de charges, `ISLOT.lading` zegt hoeveel er bij een koop (of een buit, of de sandbox) bij komen
+(`islotLading`), en de tas toont een vak per gekocht ding dat nog iets heeft (`islotVakken`, `islotLijst`), zodat een zak met
+5 charges een vak inneemt. Weggooien of verkopen haalt het aangebroken ding eerst weg (`invDingWeg`). De buit van Reinier trekt
+alleen uit de gewone spullen. De XL-plaatjes zijn voorlopige omkleuringen; de keuze van de opdrachtgever staat nog open.
 | Oil of Mirrors | 35 | 5 s onzichtbaar voor vijanden (jij en je team zien je op 40% met een glasrand); ze vallen niet aan maar rennen zoekend rond; aanvallen maakt je zichtbaar |
 | Ketemba Clay | 30 | 8 s klei onder je voeten: niet springen, 15% trager, dubbele schade (bovenop de bonus van je wapen); plakstappen, een hardere klap en kleiklonten van je voeten |
 
