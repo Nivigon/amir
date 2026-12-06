@@ -25,6 +25,11 @@ zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op
 - **Testers** (alleen de designer): onder Multiplayer de knop Testers (`ppTesters`, `?actie=pp_alle`) met iedereen, zijn pin,
   saldo, verdiend en bezit, en +10 en +50 (`pp_geef`). Punten afhalen of een pin wissen doe je in de Sheet zelf.
 - **Passen**: hover in de Wardrobe over een outfit en de Amir in de lobby draagt hem even (`pp.kijk`), alleen bij jou.
+- **Het cadeau van Tom** (op verzoek van de opdrachtgever, 06-12-2026): de eerste keer dat een tester de lobby van Co-op of
+  Survival opent (niet het Duel), vraagt het spel `pp_cadeau` met het id `cadeau:tom1` (`PP_CADEAU`, `ppCadeau`). Het script
+  geeft 50 punten (genoeg voor een outfit van 50) en zet het id in zijn bezit, zodat het per naam maar een keer kan, ook op
+  een ander apparaat; daarna de pop-up "Free points for you ... Kind regards, Tom" (`ppCadeauToon`). De designer krijgt niets.
+  Een volgend cadeau is een nieuw id in `PP_CADEAU`, in het spel en in het script.
 
 Het wachtwoord van de designer gaat als hash mee (`TLOG.ww`); dat is een lichte drempel, geen beveiliging, net als het rolscherm.
 
@@ -94,6 +99,7 @@ const PP_TAB = 'Play Points';
 const PP_PRIJS = { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
   huid_ebony: 40, huid_onyx: 40 };
 const PP_NAAM_PRIJS = 1, PP_WELKOM = 20, PP_EPISODE = 10;
+const PP_CADEAU = { 'cadeau:tom1': 50 };   // eenmalige cadeaus, een keer per naam (PP_CADEAU in het spel)
 const PP_WW = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';   // TLOG.ww in het spel
 const PP_KOP = ['naam', 'pin', 'punten', 'verdiend', 'uitgegeven', 'bezit', 'dag', 'vandaag', 'aangemaakt'];
 function ppTab(){
@@ -177,6 +183,19 @@ function ppPost(h){
       const sh = ppTab(), r = ppHaal(sh, naam), o = ppLees(sh, r);
       o.punten = Math.max(0, o.punten + d); if (d > 0) o.verdiend += d;
       ppSchrijf(sh, r, o); return ppUit(o);
+    });
+  }
+  if (h.soort === 'pp_cadeau'){
+    const naam = ppNorm(h.naam), item = String(h.item || ''), n = PP_CADEAU[item];
+    if (!naam || !n) return { ok: false };
+    return ppMetLock(() => {
+      const sh = ppTab(), r = ppZoek(sh, naam);
+      if (r < 0) return { ok: false, fout: 'pin' };
+      const o = ppLees(sh, r);
+      if (!o.pin || String(h.pin || '') !== o.pin) return { ok: false, fout: 'pin' };
+      if (o.bezit.indexOf(item) >= 0) return ppUit(o, { cadeau: 0 });     // al gehad
+      o.punten += n; o.verdiend += n; o.bezit.push(item);
+      ppSchrijf(sh, r, o); return ppUit(o, { cadeau: n });
     });
   }
   if (h.soort !== 'pp_koop') return { ok: false };

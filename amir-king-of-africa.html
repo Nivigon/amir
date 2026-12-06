@@ -612,6 +612,10 @@
   #start #ppknop{min-width:0;padding:4px 10px;font-size:13px}
   #ppwin{display:none;position:fixed;right:3vw;top:12vh;width:min(400px,44vw);max-height:84vh;overflow:auto;z-index:60;background:rgba(20,12,6,.94);border:1px solid #8a6a3a;border-radius:10px;padding:10px 14px;text-align:left;color:#f2e8d5}
   #ppwin.on{display:block}
+  #ppcadeau{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(360px,80vw);background:rgba(20,12,6,.96);border:2px solid var(--gold);border-radius:12px;padding:18px 20px;text-align:center;color:#f2e8d5;box-shadow:0 8px 40px rgba(0,0,0,.6)}
+  #ppcadeau b{font-size:22px;color:var(--gold)}
+  #ppcadeau p{margin:10px 0;font-size:15px}
+  #ppcadeau .ppgroet{font-style:italic}
   #ppwin .ppkop{display:flex;align-items:center;gap:10px}
   #ppwin .ppkop b{font-size:18px;color:var(--gold)}
   #ppwin .ppkop span{flex:1;font-size:13px}
@@ -88261,7 +88265,7 @@ function mpBroekStart(){
   broekVbLaad();
   mkVoorWarm();                                     // de outfits van Mkuki alvast laden en kleuren (MK_WARM)
   vachtBakLijst();                                  // welke frames een gebakken masker hebben (VACHT_BAK), alvast voor de outfits van de stoktribe
-  ppVraag(); ppToon();                              // het saldo van de Play Points (PP)
+  ppVraag().then(ppCadeau); ppToon();               // het saldo van de Play Points (PP), en het eenmalige cadeau
   if (mpBroekLoopt) return;
   mpBroekLoopt = true;
   const cv = pvpEl('mpbrcv'), g = cv.getContext('2d');
@@ -88399,6 +88403,28 @@ function ppVraag(nu){
 function ppPost(velden){
   return fetch(TLOG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
     body: JSON.stringify(Object.assign({ sleutel: TLOG.sleutel }, velden)) }).then(a => a.json()).catch(() => ({ ok: false, fout: 'net' }));
+}
+// het eenmalige cadeau van Tom (06-12-2026): de eerste keer dat een tester de lobby van Co-op of Survival opent, krijgt hij
+// genoeg punten voor een outfit van 50. Het script geeft het een keer per naam (het id komt in zijn bezit), dus ook maar een
+// keer over alle apparaten; daarna een pop-up. Een nieuw cadeau is een nieuw id hier en in PP_CADEAU van het script.
+const PP_CADEAU = { id: 'cadeau:tom1', punten: 50 };
+function ppCadeau(){
+  if (!ppNaam() || ppDesigner() || pp.fout || pp.punten == null || pp.cadeauGevraagd || pp.bezit.includes(PP_CADEAU.id)) return;
+  if (!pvp || (pvp.inst && pvp.inst.modus === 'duel')) return;           // alleen Co-op en Survival, niet het Duel
+  pp.cadeauGevraagd = true;
+  ppPost({ soort: 'pp_cadeau', naam: ppNaam(), pin: pp.pin, item: PP_CADEAU.id }).then(a => {
+    if (!a || !a.ok){ if (a && a.fout === 'net') pp.cadeauGevraagd = false; return; }
+    ppAntwoord(a); ppToon();
+    if (+a.cadeau > 0) ppCadeauToon(+a.cadeau);
+  });
+}
+function ppCadeauToon(n){
+  const d = document.createElement('div');
+  d.id = 'ppcadeau';
+  d.innerHTML = '<b>Free points for you</b><p>◆ ' + n + ' Play Points, enough for a new outfit in the Wardrobe.</p>'
+    + '<p class="ppgroet">Kind regards,<br>Tom</p><button>Thanks!</button>';
+  d.querySelector('button').onclick = () => d.remove();
+  document.body.appendChild(d);
 }
 function ppKoop(item){
   if (pp.bezig || ppDesigner()) return Promise.resolve(null);
