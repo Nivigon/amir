@@ -100,6 +100,30 @@ Plaat: `design/stad/waterhof/leeuwfontein.png`, geknipt met `tools/waterhof_knip
   de tint van het level (Ishmul: wit) hem ook omkleurt.
 - **Sandbox**: onder De stad **Lion fountain** (het plein met de leeuwenfontein) en **Aqueduct** (met het aquaduct erachter).
 
+### De castellum (`vorm: 'castellum'`)
+
+De watertoren van de Waterhof, sinds 06-12-2026 de bron van Stad 17 in plaats van de leeuwenfontein (die blijft als vorm
+bestaan, en in de sandbox). De plaat is `design/stad/waterhof/castellum_a.png`, uit Grok (het origineel met de Grok-ID in
+`bron/`): een hoge leemtoren met kantelen (3,6 Amir, `amir: 465`), een leeuwenkop bovenin, een open boog (je kijkt erdoor
+naar de verte) en drie trapbekkens aan de voet, met het water erin geschilderd. Het spel tekent alleen wat beweegt
+(`waterCastelTeken`, gekozen op `castel: true`): de straal uit de bek door de boog naar het bovenste bekken (`schaal`), met
+schuim waar hij neerkomt, en over elke zijtrap een halfdoorzichtige sliert (`over`, van de schaal tot `trapOnder`) bovenop
+de geschilderde cascade. `schaal` en `bassin` zijn ook de vakken voor een plons en de druppels (`waterFonteinVakken`,
+`waterStap`), `rand` (1560) de bovenkant van het onderste bekken: een trede om op te springen. De plaat staat buiten de
+tint (`tintNiet`: `fontein_castellum`), zodat de toren zijn oker houdt tegen het witte Ishmul, net als het aquaduct.
+
+### Het groen van de Waterhof (`wh_*` in `PROPS`)
+
+Uit dezelfde Grok-reeks (design/stad/waterhof/, originelen in `bron/`): drie dadelpalmen (`wh_palm_a` tot `c`, 2,5 tot 3,3
+Amir), drie schaduwbomen (`wh_boom_a` tot `c`, 2,7 Amir, de maatstaf-acacia in stadsvorm), vijf plantenpotten (`wh_pot_a`
+tot `e`), vier bougainvillea's (`wh_bougain_a` tot `d`, met `hang: true`: `y` in een prop is de bovenkant, zodat hij over een
+terrasrand of van een balkon hangt) en vier stenen bekkens (`wh_bekken_a` tot `d`, nog nergens: het water van een poel ligt
+op de vloer en komt niet in de opening van het bekken; de binnenkant van `bekken_a` is alvast uitgeknipt). Het wit is
+weggeknipt (zacht voor de planten, strikt met een krimp voor het steen) en de franje weggehaald met `veg_ontwit` en
+`rand_ontwit`. Gewone props, dus achter Amir en op de terrashoogte van hun midden; ze gaan niet door de tint. In Stad 17:
+palmen en potten om de castellum op het hoge plein, een citroenboom in een pot bij Duka, bougainvillea over de twee
+terrasranden en onder het balkon, schaduwbomen op de terrassen eronder en op het plein.
+
 ### Het aquaduct (`stad.aquaduct`)
 
 Een rij bogen achter de huizen, in de nevel zoals de pleinwand: `{x, n, h, f}`, `x` de bek van de leeuw op de laatste
