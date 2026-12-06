@@ -31,8 +31,8 @@ ijzeren pin onderaan.
 - Ontwerp 1 (klauw): https://grok.com/imagine/post/371b5f5f-6db1-4f1d-a21f-921b3c012e62
 - Ontwerp 3 (hartkooi): https://grok.com/imagine/post/845d40e2-ef94-4cf6-a842-bbf599775e9e
 
-De uitsneden in `bron/` komen uit de browser. Het origineel van de schone plaat (`plaat_grok_4b2a56d7.jpg`) mag er nog
-naast (regel 18); het heeft dezelfde pixels voor de speer, dus de zonekaart blijft kloppen.
+Het origineel van de schone plaat staat in `bron/plaat_grok_4b2a56d7.jpg` (1984 x 992, zoals Grok hem levert). De
+uitsneden in `bron/` komen uit de browser; de speer heeft daarin dezelfde pixels, dus de zonekaart klopt op allebei.
 
 ## Nog te doen
 
