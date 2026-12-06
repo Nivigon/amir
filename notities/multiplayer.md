@@ -1535,10 +1535,24 @@ Op verzoek van Tom: zolang de poort heel is loopt er een dorpeling (de man met d
 - **Kijkplekken.** Tom: niet naar een gebouw staan kijken. In het dorp zelf staat overal een hut, de put of het wapenrek achter
   hem (nagekeken met schermafdrukken langs het hele dorp), dus de kijkplekken liggen na de tempel, tussen de baobab en het huis
   van het dorpshoofd (`DRP.kijk`), waar alleen savanne achter hem ligt.
-- **Gevaar** (`drpGevaar`): een levende vijand op de wal (binnen de wal-plaat, hoger dan `DRP.wal` Amir) en hij loopt sneller
-  weg naar `DRP.veilig` (bij de baobab) en wacht; een vijand binnen de muur (links van de wal-plaat) of de poort kapot, en hij
-  loopt door tot `DRP.eind` en vervaagt. Is het weer rustig en staat de poort, dan komt hij terug. De vermomde Jasusi telt niet.
-  Een zak die op de grond lag blijft liggen tot hij hem ophaalt.
+- **Gevaar** (Tom, 06-12-2026, `drpGevaar`, `drpVlucht`, `drpVluchtStap`): staat er een levende vijand in het dorp (links
+  van de wal-plaat) of op de wal (hoger dan `DRP.wal` Amir) binnen `DRP.zie` (6) Amir van hem, of is de poort kapot, dan
+  schrikt hij en rent hij naar de deur van het huis van het dorpshoofd (`drpHuisDeur`, `raidPoortX`; is die kapot, de
+  dichtstbijzijnde deur), het laatste `DRP.inDeur` Amir vervaagt hij en hij is binnen (`mode: 'binnen'`). Een vijand buiten
+  de muur ziet hij niet. De vermomde Jasusi telt niet. Een zak die op de grond lag blijft liggen tot hij hem ophaalt.
+- **Schrikken en rennen** (06-12-2026): twee Grok-clips van een startbeeld op 2400x1600 (figuur 1150 hoog), met zak (310dd6c1)
+  en zonder (013e3f34; de zak eraf met image-to-image, Grok 7f822da8). Sets `schrik`/`schrikz` (de schrik tot de lus, vanaf
+  beeld `ren` komt hij van zijn plek) en `ren`/`renz` (lus op de plek, 10 en 16 beelden), op een eigen doek (`DRP_REN_DOEK`,
+  `c` per set: zelfde figuurhoogte 360, ankers op dezelfde rugkant als `stil`, zodat de schrik zonder sprong aansluit; Grok
+  tilde de ren met zak 16 bronpixels op, het script zet hem terug op de grond). Rennen gaat 2 Amir/s (`DRP.ren`, iets trager
+  dan de sprint van Amir) en de clip speelt op 0,6 van 24 fps: de voeten schuiven dan zo'n 1,4 keer, zoals bij de ren van Amir.
+  Of hij in de lus echt om en om met het nabije been voor rent, is op deze clips niet zeker te meten (Grok tekent beide benen
+  bijna even licht); het oog zag geen wissel.
+- **Naar buiten** (`drpDeuren`, `drpTrekDeur`): is het dorp `DRP.rust` (8) s rustig (de poort heel, niemand in het dorp of op de
+  wal), dan komt hij in `DRP.uit` s uit een deur: die van het dorpshoofd of van een hut aan de voorkant (`DRP.deuren`: het
+  midden van de deur als deel van de plaat, uit `tools/hut_achter.py`; `p.x` van een prop is het midden), uit een knikkerzak
+  met elke deur twee keer. Ook de start is uit een deur komen (`DRP.start` s na het begin). Uit het huis van het dorpshoofd
+  loopt hij eerst terug het dorp in (`drp.naarDorp`).
 - **Netwerk.** De host zendt bij elke nieuwe handeling `{t:'drp'}` (handeling, plek, doel, zak, stand) en elke 2 s zijn plek;
   de gasten spelen het na (`drpVan`) en beslissen zelf niets.
 

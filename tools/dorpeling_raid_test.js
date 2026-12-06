@@ -1,6 +1,7 @@
-// De dorpeling met de zak in The Raid (DRP): wandelen, de zak neerzetten en ophalen, de verte in kijken op de kijkplekken,
-// weglopen als er een vijand op de wal staat, doorlopen tot het eind als er een binnen is, terugkomen als het weer rustig
-// is, en weg als de poort kapot is. Maakt schermafdrukken en meldt OK of FOUT.
+// De dorpeling met de zak in The Raid (DRP): uit een deur komen bij de start, wandelen, de zak neerzetten en ophalen, de
+// verte in kijken op de kijkplekken; schrikken en naar de deur van het dorpshoofd rennen als er een vijand dichtbij is (met
+// en zonder zak), binnen blijven zolang er een in het dorp is, weer uit een deur komen als het rustig is, en binnen blijven
+// als de poort kapot is. Maakt schermafdrukken en meldt OK of FOUT.
 // node tools/dorpeling_raid_test.js [uitmap]          (standaard /tmp/drp)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -28,13 +29,17 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; godMode = true; const h = document.getElementById('hint'); if (h) h.style.display = 'none'; });
   // Amir volgt hem, zodat hij in beeld is
   await p.evaluate(() => { setInterval(() => { if (drp && !window._vast){ world = drp.x + 260; ph = terrainH(world); } }, 30); });
+  meld(await p.evaluate(() => !!drp), 'de dorpeling is er');
+  await p.waitForFunction(() => drp && drp.mode !== 'binnen', null, { timeout: 20000 }).catch(() => {});
+  meld(await p.evaluate(() => drp.mode === 'uit' || drp.mode === 'rust'), 'hij komt uit een deur (' + (await d()).x + ')');
   await wacht(1500);
   meld(await p.evaluate(() => !!drp && DRP.sets && Object.keys(DRP.sets).every(k => drpImgs[k].every(imgReady)) && imgReady(drpImgs.zak)), 'de dorpeling staat in The Raid, alle frames geladen');
   // wandelen
   const xs = new Set(), acts = new Set();
   for (let i = 0; i < 20; i++){ const s = await d(); xs.add(Math.round(s.x / 100)); acts.add(s.act); if (i === 6) await foto('wandel'); await wacht(1000); }
   meld(xs.size > 2 || acts.size > 2, 'hij wandelt (' + [...acts].join(', ') + ')');
-  meld(await p.evaluate(() => drp.x <= DRP.pad.r + 5 && drp.x >= DRP.pad.l - 5), 'binnen het pad van het dorp');
+  meld(await p.evaluate(() => (drp.x <= DRP.pad.r + 5 && drp.x >= DRP.pad.l - 5) || (drp.act === 'loop' && drp.doel <= DRP.pad.r && drp.doel >= DRP.pad.l)),
+       'binnen het pad van het dorp, of op weg erheen (' + (await d()).x + ')');
   // de zak neer en weer op
   await p.evaluate(() => { drp.x = -8000; drp.zak = null; drp.mode = 'rust'; drp.naKijk = false; drpDoe('neer'); });   // een zak die al lag eerst weg
   await wacht(2600); await foto('neer');
@@ -54,37 +59,54 @@ const srv = http.createServer((q, r) => {
     meld(await p.evaluate(() => drp.anim === 'draai'), 'kijkplek ' + x + ': hij tuurt de verte in');
   }
   await p.evaluate(() => { window._vast = false; });
-  // gevaar: een bandiet op de wal
-  await p.evaluate(() => { drp.x = -7600; drpDoe('stil', { wacht: 3 }); });
+  // gevaar: een bandiet in het dorp, dichtbij (de vijand staat vast, hij volgt de bandiet niet)
+  await p.evaluate(() => { drp.x = -8400; drp.zak = null; drp.mode = 'rust'; drpDoe('stil', { wacht: 30 }); });
   await p.evaluate(() => {
     const oud = raidKnikker; raidKnikker = pl => pl[0];
     try { mpcSpawn({ k: 'chaser' }); } finally { raidKnikker = oud; }
     const o = bandieten[bandieten.length - 1], w = raidWal(), S = RAID.stuk.wal, lr = raidLR(w, S, 0, S.w, nowScale());
-    window._b = o; window._wl = lr; o.x = (lr.l + lr.r) / 2; o.base = CHAR_H * 1.6; o.frozen = true;
+    window._b = o; window._wl = lr; o.frozen = true;
   });
   const vast = setInterval(() => p.evaluate(() => { if (window._b && window._bx != null){ window._b.x = window._bx; window._b.base = window._bh; } }).catch(() => {}), 50);
-  await p.evaluate(() => { window._bx = _b.x; window._bh = _b.base; });
-  await wacht(1500);
-  let s = await d(); meld(s.mode === 'wijk' && s.act === 'loop', 'een vijand op de wal: hij loopt weg (' + s.mode + ', ' + s.act + ')');
-  await p.waitForFunction(() => drp.act === 'stil' && Math.abs(drp.x - DRP.veilig) < 10, null, { timeout: 60000 }).catch(() => {});
-  s = await d(); meld(s.act === 'stil' && s.mode === 'wijk', 'hij wacht bij veilig (' + s.x + ')');
-  // binnen de muur
-  await p.evaluate(() => { window._bx = _wl.l - 300; window._bh = 0; });
-  await wacht(1000); s = await d();
-  meld(s.mode === 'vlucht', 'een vijand binnen: hij loopt door tot het eind (' + s.mode + ')');
-  await p.waitForFunction(() => drp.mode === 'weg', null, { timeout: 80000 }).catch(() => {});
-  meld((await d()).mode === 'weg', 'aan het eind is hij weg');
-  // weer rustig: de vijand weg
+  // eerst ver weg in het dorp (buiten DRP.zie): hij blijft
+  await p.evaluate(() => { window._bx = drp.x + (DRP.zie + 2) * CHAR_H * nowScale(); window._bh = 0; if (window._bx > _wl.l) window._bx = _wl.l - 20; });
+  await wacht(1200); let s = await d();
+  meld(s.mode === 'rust', 'een vijand verder weg in het dorp: hij blijft (' + s.mode + ', ' + Math.round(await p.evaluate(() => (_bx - drp.x) / CHAR_H / nowScale())) + ' Amir)');
+  // dichtbij: schrikken, met zak
+  await p.evaluate(() => { window._bx = drp.x + 3 * CHAR_H * nowScale(); });
+  await wacht(400); s = await d();
+  meld(s.act === 'schrik' && s.anim === 'schrik' && s.mode === 'vlucht', 'dichtbij: hij schrikt, met zak (' + s.act + ', ' + s.anim + ')');
+  await wacht(500); await foto('schrik_zak');
+  await p.waitForFunction(() => drp.anim === 'ren', null, { timeout: 15000 }).catch(() => {});
+  await wacht(300); await foto('ren_zak');
+  meld((await d()).anim === 'ren', 'hij rent met zijn zak');
+  await p.waitForFunction(() => drp.mode === 'binnen', null, { timeout: 60000 }).catch(() => {});
+  s = await d();
+  meld(s.mode === 'binnen' && Math.abs(s.x - await p.evaluate(() => drpHuisDeur())) < 3, 'hij is naar binnen bij de deur van het dorpshoofd (' + s.x + ')');
+  // zolang er een in het dorp is blijft hij binnen
+  await wacht(1000 * 10);
+  meld((await d()).mode === 'binnen', 'een vijand in het dorp: hij blijft binnen');
+  // rustig: de vijand weg, na DRP.rust s uit een deur
   await p.evaluate(() => { window._bx = null; const i = bandieten.indexOf(_b); if (i >= 0) bandieten.splice(i, 1); window._b = null; });
-  await wacht(1500); s = await d();
-  meld(s.mode === 'terug' && s.a >= 0, 'niemand meer: hij komt terug (' + s.mode + ')');
-  await p.waitForFunction(() => drp.mode === 'rust', null, { timeout: 80000 }).catch(() => {});
-  meld((await d()).mode === 'rust', 'terug in het dorp');
-  // de poort kapot: weg, en hij blijft weg
+  await p.waitForFunction(() => drp.mode !== 'binnen', null, { timeout: 20000 }).catch(() => {});
+  s = await d();
+  const deuren = await p.evaluate(() => drpDeuren().map(Math.round));
+  meld(s.mode !== 'binnen' && deuren.some(x => Math.abs(x - s.x) < 3), 'rustig: hij komt uit een deur (' + s.x + ', deuren ' + deuren.join(' ') + ')');
+  await wacht(300); await foto('uit_deur');
+  // zonder zak: de zak ligt, hij schrikt zonder zak en de zak blijft liggen
+  await p.evaluate(() => { drp.x = -8600; drp.zak = { x: -8500, flip: false }; drp.zakWeg = 3; drp.mode = 'rust'; drpDoe('stil', { wacht: 30 });
+    mpcSpawn({ k: 'chaser' }); const o = bandieten[bandieten.length - 1]; window._b = o; o.frozen = true; window._bh = 0; window._bx = drp.x - 3 * CHAR_H * nowScale(); });
+  await wacht(400); s = await d();
+  meld(s.anim === 'schrikz', 'zonder zak: hij schrikt zonder zak (' + s.anim + ')');
+  await p.waitForFunction(() => drp.anim === 'renz', null, { timeout: 15000 }).catch(() => {});
+  await wacht(300); await foto('ren_zonder_zak');
+  meld((await d()).anim === 'renz' && (await d()).zak === -8500, 'hij rent zonder zak, de zak blijft liggen');
+  await p.evaluate(() => { window._bx = null; const i = bandieten.indexOf(_b); if (i >= 0) bandieten.splice(i, 1); window._b = null; });
+  await p.waitForFunction(() => drp.mode === 'binnen', null, { timeout: 60000 }).catch(() => {});
+  // de poort kapot: hij blijft binnen
   await p.evaluate(() => raidPoortZet(0));
-  await p.waitForFunction(() => drp.mode === 'weg', null, { timeout: 80000 }).catch(() => {});
-  await wacht(2000);
-  meld((await d()).mode === 'weg', 'de poort kapot: hij is weg en blijft weg');
+  await wacht(1000 * 12);
+  meld((await d()).mode === 'binnen', 'de poort kapot: hij blijft binnen');
   clearInterval(vast);
   console.log(fouten ? fouten + ' FOUT' : 'alles OK');
   await b.close(); srv.close(); process.exit(fouten ? 1 : 0);
