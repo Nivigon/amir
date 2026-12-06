@@ -1,6 +1,6 @@
 # Play Points (`PP`)
 
-Testers verdienen punten met spelen en geven ze uit aan cosmetica in de **Wardrobe** in de lobby (Co-op, Duel en Co-op
+Testers verdienen punten met spelen en geven ze uit aan cosmetica in de **Wardrobe** in de lobby (de knop en het venster heten in het spel **Play Points Shop**, 06-12-2026) (Co-op, Duel en Co-op
 solo). Het saldo staat in de Sheet "Amir testers log", tabblad **Play Points**, op de testernaam (`tlogWie`, kleine letters
 zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op verzoek van de opdrachtgever (04-12-2026).
 
@@ -23,7 +23,7 @@ zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op
   op je kaartje in de lobby. Per speler `pvp.titel`, bewaard als `amir.mptitel` (alleen als je hem bezit, `mpTitelEigen`) en als
   `{t: 'titel', n}` naar de anderen (`mpTitelZet`, `mpTitelAnder`). Een gekochte titel blijft in je bezit (`titel:<titel>`, hooguit
   32 tekens). Kiezen doe je in de lobby onder je naamveld met pijltjes door je titels en No title (`mpTitelStap`,
-  `mpTitelIkToon`, `#mptitelrij`); zonder titel staat daar **+ Get a title**, dat de Wardrobe opent. In de Wardrobe kan het ook met een klik. Op verzoek van de opdrachtgever (06-12-2026) vervingen de titels de
+  `mpTitelIkToon`, `#mptitelrij`); zonder titel staat daar **Title: none** met de knop **Buy in shop**, die de shop opent (altijd zichtbaar, zodat je weet dat titels bestaan). In de Wardrobe kan het ook met een klik. Op verzoek van de opdrachtgever (06-12-2026) vervingen de titels de
   grappige namen (`naam:<naam>`), en koos zij de lijst, ook uit de oude namen. Wie zo'n oude naam al kocht,
   heeft hem als titel (`ppTitels`); de andere oude items staan nog in de Sheet maar doen niets meer. De dobbelsteen naast het naamveld blijft gratis.
 - **Pincode**: de eerste keer dat het spel voor een naam het saldo vraagt (`?actie=pp`), maakt het script een pin van vier

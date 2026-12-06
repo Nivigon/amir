@@ -355,7 +355,8 @@
   #mptitelik.wissel{animation:mptitwis .25s ease-out}
   @keyframes mptitwis{0%{opacity:.2;transform:translateY(3px)}100%{opacity:1;transform:none}}
   #start #mptitelrij button#mptitelkrijg{width:auto;padding:3px 12px;font-size:12px;font-style:italic;border-radius:12px;opacity:.7}
-  #mptitelrij.leeg #mptitlinks, #mptitelrij.leeg #mptitrechts, #mptitelrij.leeg #mptitelik{display:none}
+  #mptitelrij.leeg #mptitlinks, #mptitelrij.leeg #mptitrechts{display:none}
+  #mptitelrij.leeg #mptitelik{width:auto}
   #mptitelrij:not(.leeg) #mptitelkrijg{display:none}
   #start.mpsolo #mptitelrij{display:none}
   #mpnamenlab{display:flex;align-items:center;gap:6px;color:rgba(242,232,213,.8);font-size:12px;cursor:pointer}
@@ -623,7 +624,7 @@
   #mphs .mphsper{font-size:13px;opacity:.85;margin:8px 0 0}
   /* Play Points: de regel onder de outfit, de Wardrobe en het overzicht Testers (PP) */
   #pprij{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gold)}
-  #start #ppknop{min-width:0;padding:4px 10px;font-size:13px}
+  #start #ppknop{min-width:0;padding:4px 12px;font-size:13px;font-weight:700;color:var(--gold);border-color:var(--gold)}
   #ppwin{display:none;position:fixed;right:3vw;top:12vh;width:min(400px,44vw);max-height:84vh;overflow:auto;z-index:60;background:rgba(20,12,6,.94);border:1px solid #8a6a3a;border-radius:10px;padding:10px 14px;text-align:left;color:#f2e8d5}
   #ppwin.on{display:block}
   #ppcadeau{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(360px,80vw);background:rgba(20,12,6,.96);border:2px solid var(--gold);border-radius:12px;padding:18px 20px;text-align:center;color:#f2e8d5;box-shadow:0 8px 40px rgba(0,0,0,.6)}
@@ -1866,14 +1867,14 @@
     <div id="mpamir">
           <p class="mpkop">Your name</p>
           <div id="mpnaamrij"><input id="mpnaam" maxlength="14" placeholder="Type or roll a name" autocomplete="off" spellcheck="false"><button id="mpnaamrol" type="button" title="Random warrior name" aria-label="Random warrior name">&#9860;</button></div>
-          <div id="mptitelrij"><button id="mptitlinks" type="button" aria-label="Previous title">&#9664;</button><span id="mptitelik"></span><button id="mptitrechts" type="button" aria-label="Next title">&#9654;</button><button id="mptitelkrijg" type="button">+ Get a title</button></div>
+          <div id="mptitelrij"><button id="mptitlinks" type="button" aria-label="Previous title">&#9664;</button><span id="mptitelik"></span><button id="mptitrechts" type="button" aria-label="Next title">&#9654;</button><button id="mptitelkrijg" type="button">Buy in shop</button></div>
           <label id="mpnamenlab"><input type="checkbox" id="mpnamen"> Show names above heads</label>
           <p class="mpkop">Your look</p>
           <div id="mpbroek"><button id="mpbrlinks" type="button" aria-label="Previous colour">&#9664;</button><canvas id="mpbrcv" width="200" height="250"></canvas><button id="mpbrrechts" type="button" aria-label="Next colour">&#9654;</button></div>
           <span id="mpbrnaam"></span>
           <div id="mphuid" aria-label="Skin tone"></div>
           <small id="mpbrander"></small>
-          <div id="pprij"><span id="ppsaldo"></span><button id="ppknop" type="button">Wardrobe</button></div>
+          <div id="pprij"><span id="ppsaldo"></span><button id="ppknop" type="button">Play Points Shop</button></div>
           <div id="ppwin"></div>
           <p class="mpkop">Your weapon</p>
           <div id="mpwapen"><button id="mpwpspeer" type="button">Spear</button><button id="mpwpstok" type="button">Sticks</button></div>
@@ -88365,13 +88366,13 @@ function mpTitelZet(n){
   pvpZend({ t: 'titel', n: n || '' });
   mpTeamToon(); mpTitelIkToon();
 }
-// in de lobby onder je naam: pijltjes door je titels (en No title); heb je er nog geen, dan een knop naar de Wardrobe
+// in de lobby onder je naam: pijltjes door je titels (en Title: none); heb je er nog geen, dan Title: none met een knop naar de shop
 function mpTitelIkToon(wissel){
   const el = pvpEl('mptitelik'), rij = pvpEl('mptitelrij');
   if (!el || !rij) return;
   const t = pvp && pvp.mij != null && pvp.titel[pvp.mij] || '';
   rij.classList.toggle('leeg', !ppTitels().length);
-  el.textContent = t || 'No title'; el.classList.toggle('geen', !t);
+  el.textContent = t || 'Title: none'; el.classList.toggle('geen', !t);
   el.title = t ? 'Your title' : 'No title';
   if (wissel){ el.classList.remove('wissel'); void el.offsetWidth; el.classList.add('wissel'); }
 }
@@ -88564,8 +88565,9 @@ function ppWinVul(){
   const w = pvpEl('ppwin'), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   if (!w || !pvp || pvp.mij == null) return;
   const L = mpBroekLijst(), stok = L === MP_VACHT, draag = pvp.broek[pvp.mij], des = ppDesigner();
-  let h = '<div class="ppkop"><b>Wardrobe</b><span>' + (des ? 'Designer: all unlocked' : '◆ ' + (pp.punten == null ? '...' : pp.punten) + ' Play Points')
-    + '</span><button type="button" class="ppdicht" aria-label="Close">✕</button></div>';
+  let h = '<div class="ppkop"><b>Play Points Shop</b><span>' + (des ? 'Designer: all unlocked' : '◆ ' + (pp.punten == null ? '...' : pp.punten) + ' Play Points')
+    + '</span><button type="button" class="ppdicht" aria-label="Close">✕</button></div>'
+    + '<small class="pptekst">For sale: outfits, skin tones and titles. Hover an outfit or tone to try it on your Amir.</small>';
   if (pp.fout === 'pin' && !des){
     h += '<p class="pptekst">The name <b>' + esc(ppNaam()) + '</b> already has a PIN. Type it to use your Play Points on this device. Forgot it? Ask the designer.</p>'
       + '<div class="pppinrij"><input id="pppin" maxlength="4" inputmode="numeric" placeholder="PIN" autocomplete="off"><button type="button" id="pppingo">OK</button></div>';
@@ -88641,7 +88643,7 @@ function mpHuidToon(){
     const heeft = t.id === 'basis' || ppHeeft('huid_' + t.id);
     const kleur = t.stops ? huidVerloop(t) : 'linear-gradient(90deg,#2e1a10,#5a3424 50%,#8a5a3e)';
     h += '<button type="button" data-huid="' + t.id + '" class="' + (t.id === mijn ? 'on' : '') + (heeft ? '' : ' dicht')
-      + '" title="' + t.naam + (heeft ? '' : ' (Wardrobe)') + '" aria-label="' + t.naam + '" style="background:' + kleur + '"></button>';
+      + '" title="' + t.naam + (heeft ? '' : ' (Play Points Shop)') + '" aria-label="' + t.naam + '" style="background:' + kleur + '"></button>';
   }
   el.innerHTML = h;
 }
