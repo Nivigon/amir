@@ -8,6 +8,9 @@
 # neer (de zak neerzetten; oppakken is hem achterstevoren), draai (wegdraaien, in de verte turen, terugdraaien, met zak),
 # stil (de oude idle met zak, 12 beelden, op dit doek gezet), stilz (staan zonder zak: het eerste beeld van loopz),
 # en zak.png: de zak op de grond, uit het laatste beeld van neer, met waar hij ligt (zak in raid.json).
+# Erbij (06-12-2026): schrikken en wegrennen, met zak (310dd6c1) en zonder (013e3f34): schrik/schrikz (van de schrik tot de
+# lus, met `ren` het beeld waar hij gaat rennen) en ren/renz (de lus op de plek). Andere startbeelden (1152x768, figuur van
+# rij 128 tot 683), dus een eigen doek (`c` in raid.json): even groot als de andere sets, maar breder voor de pas.
 import numpy as np, os, sys, glob, json, subprocess, tempfile
 from PIL import Image
 from scipy import ndimage
@@ -22,7 +25,17 @@ W, H = round(CW * S), round(CH * S)
 GROND = round((692 - CY0) * S)
 AX = round((563 - CX0) * S)    # het midden tussen zijn voeten als hij stilstaat
 DUBBEL = 1.0                   # gemiddeld verschil (0..255) waaronder een beeld een herhaling is
-CLIPS = {'loop': 'walkcycle', 'loopz': 'walkcycle_zonder_zak', 'neer': 'tasneercycle', 'draai': 'draaimetzak'}
+CLIPS = {'loop': 'walkcycle', 'loopz': 'walkcycle_zonder_zak', 'neer': 'tasneercycle', 'draai': 'draaimetzak',
+         'schrik': 'schrikren_met_zak', 'schrikz': 'schrikren_zonder_zak'}
+# schrikken en rennen: een eigen doek (bron 340..880 x 100..700, figuur 555 hoog) en per clip de beelden (bron, 24 fps):
+# van (de schrik begint), ren (hij rent, zijaanzicht), lus (begin, lengte: de naad scoort lager dan twee buurbeelden),
+# zak (zoveel bronpixels zweeft hij in de ren boven de grond: Grok tilde hem op, het laatste stuk van de schrik loopt mee)
+R_X0, R_Y0, R_W, R_H, R_FIG = 340, 100, 540, 600, 555
+RS = 360 / R_FIG
+RW, RH, RGROND = round(R_W * RS), round(R_H * RS), round((683 - R_Y0) * RS)
+SCHRIK = {'schrik': {'van': 46, 'ren': 72, 'lus': (141, 10), 'zak': 16, 'naar': 'ren'},
+          'schrikz': {'van': 42, 'ren': 76, 'lus': (122, 16), 'zak': 4, 'naar': 'renz'}}
+REN_TEMPO = 0.6                # de ren speelt op 0,6 van 24 fps: anders zes passen per seconde, een sprint van een stripfiguur
 # de lussen, gemeten met een afstandsmatrix (bronbeelden op 24 fps): de naad scoort lager dan twee buurbeelden
 LUS = {'loop': (82, 130), 'loopz': (107, 131)}
 NEER_TOT = 124                 # daarna staat hij stil naast de zak
@@ -52,6 +65,20 @@ def frame(im):
     a[..., 3] *= np.clip((0.42 - mag) / 0.14, 0, 1)
     k = Image.fromarray(a.astype('uint8'), 'RGBA').crop((CX0, CY0, CX0 + CW, CY0 + CH)).resize((W, H), Image.LANCZOS)
     return k
+def rframe(im, dy=0):
+    # een beeld van de schrik- of renclip op zijn eigen doek, dy bronpixels omlaag (de zwevende ren op de grond)
+    a = key2(im).astype(float)
+    mag = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) / np.maximum(1, a[..., :3].max(-1))
+    a[..., 3] *= np.clip((0.42 - mag) / 0.14, 0, 1)
+    k = Image.fromarray(a.astype('uint8'), 'RGBA').crop((R_X0, R_Y0 - dy, R_X0 + R_W, R_Y0 - dy + R_H))
+    return k.resize((RW, RH), Image.LANCZOS)
+def rax(im):
+    # het anker op het doek van de ren: zijn rugkant (links, waar geen zak zit) staat even ver van het anker als in stil_00,
+    # zodat de schrik zonder sprong aansluit op het staan en lopen (het midden tussen de voeten lag 28 px anders)
+    ref = np.asarray(Image.open(os.path.join(UIT, 'stil', 'stil_00.png')).convert('RGBA'))[..., 3] > 128
+    links = np.where(ref.any(0))[0].min() - AX
+    al = np.asarray(rframe(im))[..., 3] > 128
+    return int(np.where(al.any(0))[0].min() - links)
 def bewaar(set_, ims, duur):
     d = os.path.join(UIT, set_); os.makedirs(d, exist_ok=True)
     for f in glob.glob(d + '/*.png'): os.remove(f)
@@ -107,14 +134,32 @@ if __name__ == '__main__':
         c = Image.new('RGBA', (W, H)); c.alpha_composite(o, (int(rl - ox.min()), int(rb - oy.max()))); ims.append(c)
     meta['sets']['stil'] = bewaar('stil', ims, [3] * len(ims)); meta['sets']['stil']['lus'] = True
     meta['sets']['stilz'] = bewaar('stilz', [frame(bs['loopz'][0])], [24])
+    for k, c in SCHRIK.items():
+        if k not in bs: continue
+        b = bs[k]; a, P = c['lus']; ax = rax(b[0])
+        doek = {'w': RW, 'h': RH, 'ground': RGROND, 'ax': ax}
+        # de schrik: van..a, de stilstand zonder herhalingen; de pas in de ren op REN_TEMPO
+        keep, duur = uniek(b, c['van'], a)
+        dy = lambda i: round(c['zak'] * min(1, max(0, (i - c['ren'] + 8) / 16)))
+        ims = [rframe(b[i], dy(i)) for i in keep]
+        m = bewaar(k, ims, [d / (REN_TEMPO if i >= c['ren'] else 1) for i, d in zip(keep, duur)])
+        m['c'] = doek; m['ren'] = sum(1 for i in keep if i < c['ren']); meta['sets'][k] = m
+        r = c['naar']; ims = [rframe(b[i], c['zak']) for i in range(a, a + P)]
+        m = bewaar(r, ims, [1 / REN_TEMPO] * P); m['c'] = doek; m['lus'] = True; meta['sets'][r] = m
+        print(k, 'schrik', len(keep), 'beelden, rennen vanaf', meta['sets'][k]['ren'], '| lus', r, P, 'beelden, ax', ax)
     for k, v in meta['sets'].items(): print(k, v['n'], 'beelden', round(sum(v['ms']) / 1000, 2), 's')
     json.dump(meta, open(os.path.join(UIT, 'raid.json'), 'w'), indent=1)
     if blad:
         rij = []
-        for k in ['stil', 'loopIn', 'loop', 'neer', 'stilz', 'loopzIn', 'loopz', 'draai']:
-            fs = sorted(glob.glob(os.path.join(UIT, k, '*.png'))); sel = fs[::max(1, len(fs) // 10)][:10]
+        for k in ['stil', 'loopIn', 'loop', 'neer', 'stilz', 'loopzIn', 'loopz', 'draai', 'schrik', 'ren', 'schrikz', 'renz']:
+            fs = sorted(glob.glob(os.path.join(UIT, k, '*.png')))
+            if not fs: continue
+            sel = fs[::max(1, len(fs) // 10)][:10]
             r = Image.new('RGBA', (W * 10, H), (110, 90, 70, 255))
-            for i, f in enumerate(sel): r.alpha_composite(Image.open(f).convert('RGBA'), (i * W, 0))
+            for i, f in enumerate(sel):
+                im = Image.open(f).convert('RGBA'); c = meta['sets'][k].get('c')
+                if c: im = im.crop((c['ax'] - AX, c['ground'] - GROND, c['ax'] - AX + W, c['ground'] - GROND + H))
+                r.alpha_composite(im, (i * W, 0))
             rij.append(r)
         z = Image.open(os.path.join(UIT, 'zak.png')); r = Image.new('RGBA', (W * 10, H), (110, 90, 70, 255))
         r.alpha_composite(Image.open(sorted(glob.glob(os.path.join(UIT, 'stilz', '*.png')))[0]).convert('RGBA'), (0, 0))

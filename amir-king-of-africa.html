@@ -45342,29 +45342,43 @@ function kivTeken(groundY, scale, cx){
 // en weer, blijft staan, zet zijn zak neer en loopt weg, haalt hem later weer op, en draait zich soms om om met zijn hand
 // boven zijn ogen de verte in te turen, alleen op een kijkplek waar geen hut achter hem staat (DRP.kijk). De frames komen uit
 // vier Grok-clips (karakters/dorpeling1/raid/, tools/dorpeling_raid_knip.py); oppakken is neerzetten achterstevoren.
-// Gevaar: staat er een levende vijand op de wal, dan loopt hij weg naar DRP.veilig en wacht daar; staat er een vijand
-// binnen de muur, of is de poort kapot, dan loopt hij door tot DRP.eind en is hij weg. Is er niemand meer op de wal of
-// binnen (en staat de poort nog), dan komt hij terug. Een zak die op de grond lag blijft liggen tot hij hem weer ophaalt.
+// Gevaar (Tom, 06-12-2026): ziet hij een vijand binnen DRP.zie Amir (in het dorp of op de wal), of is de poort kapot, dan
+// schrikt hij (de schrik-clip, met of zonder zak) en rent hij naar de deur van het huis van het dorpshoofd en verdwijnt
+// naar binnen. Is het dorp DRP.rust s rustig (de poort heel, niemand binnen de muur of op de wal), dan komt hij weer naar
+// buiten, altijd uit een deur: die van het dorpshoofd of van een hut aan de voorkant (een knikkerzak, regel 16); ook bij
+// de start. Een zak die op de grond lag blijft liggen tot hij hem weer ophaalt.
 // De host (en solo) beslist; bij elke nieuwe handeling stuurt hij {t:'drp'} en de gasten spelen die na (drpVan).
+// schrikken en rennen komen uit andere clips, op een eigen doek (zelfde maat als de andere sets, breder voor de pas)
+const DRP_REN_DOEK = { w: 350, h: 389, ground: 378, ax: 176 };
 const DRP = {
   dir: 'karakters/dorpeling1/raid/', w: 283, h: 382, ground: 370, ax: 137, fig: 360, tall: 1.32,
   zak: { x: 185, y: 255, w: 89, h: 120 },            // de zak op de grond, in px van het doek (zak.png)
-  v: 0.4, vlucht: 1.4,                               // loopsnelheid in Amir per s (gemeten aan de voeten in de clips), en sneller als hij wegloopt
+  v: 0.4,                                            // loopsnelheid in Amir per s (gemeten aan de voeten in de clips)
+  // rennen: 2 Amir per s (iets trager dan de sprint van Amir); de clip speelt op 0,6 van 24 fps, zodat zijn voeten
+  // zo'n 1,4 keer schuiven, zoals bij de ren van Amir (REN_NIEUW.tempo); aanloop: s tot volle snelheid
+  ren: 2, aanloop: 0.45,
   sets: {
     stil: { n: 12, lus: true, ms: [125] }, stilz: { n: 1, lus: true, ms: [1000] },
     loop: { n: 24, lus: true, ms: [83] }, loopIn: { n: 16, ms: [167, 83] },
     loopz: { n: 16, lus: true, ms: [83, 42, 42, 42, 42, 83, 83, 83, 83, 42, 42, 42, 42, 83, 83, 83] }, loopzIn: { n: 8, ms: [250, 125, 125, 125, 83, 83, 83, 42], naar: 10 },
     neer: { n: 41, ms: [167, 125] },
+    // de schrik loopt vanaf beeld `ren` over in rennen (dan pas komt hij van zijn plek), en gaat over in de lus ren(z)
+    schrik: { n: 79, ms: [125, 83, 83, 83, 42, 83, 83, 83, 83, 125, 83, 83, 83, 69, 139, 69, 139, 69], ren: 13, c: DRP_REN_DOEK },
+    schrikz: { n: 61, ms: [83, 125, 83, 42, 83, 83, 42, 83, 83, 125, 125, 125, 125, 83, 83, 83, 69], ren: 16, c: DRP_REN_DOEK },
+    ren: { n: 10, lus: true, ms: [69], c: DRP_REN_DOEK }, renz: { n: 16, lus: true, ms: [69], c: DRP_REN_DOEK },
     draai: { n: 65, ms: [125,83,125,125,125,125,125,125,42,83,42,125,125,125,125,167,125,125,125,125,125,125,125,125,125,125,125,583,125,125,125,125,83,125,125,250,1042,125,125,125,125,125,125,750,167,125,125,167,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,83] }
   },
   // het dorp (wereld-x): hij wandelt tussen pad.r en pad.l; kijk: plekken waar hij de verte in tuurt met alleen savanne
   // achter zich, na de tempel tussen de baobab en het huis van het dorpshoofd (Tom: niet naar een gebouw staan kijken; in
   // het dorp zelf staat overal een hut, de put of het wapenrek achter hem, nagekeken met schermafdrukken op 4-12-2026);
-  // veilig: waar hij wacht als er een vijand op de wal staat (bij de baobab, niet achter de voorgrondhut); eind: daar is
-  // hij weg (achter het huis van het dorpshoofd)
-  pad: { r: -7350, l: -9650 }, kijk: [-11950, -12150], veilig: -11700, eind: -13700,
+  pad: { r: -7350, l: -9650 }, kijk: [-11950, -12150],
   stil: [3, 6], stilz: [2, 4], weg: [500, 1000],      // s staan, s staan zonder zak, hoe ver hij van zijn zak wegloopt (wereld)
-  sync: 2, wal: 1.2                                  // de host meldt elke sync s waar hij is; op de wal: hoger dan wal Amir
+  sync: 2, wal: 1.2,                                 // de host meldt elke sync s waar hij is; op de wal: hoger dan wal Amir
+  zie: 6,                                            // Amir: een vijand zo dichtbij (in het dorp of op de wal) en hij rent
+  rust: 8, start: 2,                                 // s rustig voor hij weer naar buiten komt; bij de start na start s
+  uit: 0.7, inDeur: 0.6,                             // s om uit een deur te komen, en Amir waarin hij in de deur vervaagt
+  // de deur van een hut aan de voorkant: het midden als deel van de plaatbreedte (uit tools/hut_achter.py), en breed/hoog
+  deuren: { hut_rond: [0.502, 772 / 673], hut_koepel_groot: [0.459, 804 / 640], hut_koepel_hoog: [0.483, 698 / 762] }
 };
 const drpImgs = {};
 let drp = null;
@@ -45383,8 +45397,31 @@ function drpReset(){
   drp = null;
   if (!drpAan()) return;
   drpLaad();
-  drp = { x: DRP.pad.r - 150, h: 0, flip: false, anim: 'stil', fr: 0, t: 0, terug: false, rate: 1, a: 1,
-          act: 'stil', wacht: 2, doel: null, zak: null, mode: 'rust', syncT: 0, zakWeg: 0, naKijk: false, stopX: null };
+  // hij begint binnen, en komt na DRP.start s uit een deur (ook de start is uit een huis komen)
+  drp = { x: DRP.pad.r - 150, h: 0, flip: false, anim: 'stil', fr: 0, t: 0, terug: false, rate: 1, a: 0,
+          act: 'binnen', wacht: 0, doel: null, zak: null, mode: 'binnen', syncT: 0, zakWeg: 0, naKijk: false, stopX: null,
+          rustT: DRP.rust - DRP.start, uitT: 0, vt: 0 };
+}
+// de deuren waar hij in en uit gaat: die van het huis van het dorpshoofd (zolang hij staat) en van de hutten aan de voorkant
+function drpHuisDeur(){ const q = raidHuis(); return q && q.hp > 0 ? raidPoortX(q) : null; }
+function drpDeuren(){
+  const uit = [], hx = drpHuisDeur(); if (hx != null) uit.push(hx);
+  const A = CHAR_H * nowScale();
+  for (const p of (level && level.props) || []){
+    const D = DRP.deuren[p.kind]; if (!D || p.far) continue;
+    const w = D[1] * A * PROPS[p.kind].h * (p.scale || 1);
+    uit.push(p.x + (p.flip ? 0.5 - D[0] : D[0] - 0.5) * w);    // p.x is het midden van de plaat
+  }
+  return uit;
+}
+// uit welke deur hij komt: een knikkerzak met elke deur twee keer (regel 16)
+let drpDeurZak = [];
+function drpTrekDeur(n){
+  if (!drpDeurZak.length || drpDeurZak.some(i => i >= n)){
+    drpDeurZak = []; for (let i = 0; i < n; i++) drpDeurZak.push(i, i);
+    for (let i = drpDeurZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [drpDeurZak[i], drpDeurZak[j]] = [drpDeurZak[j], drpDeurZak[i]]; }
+  }
+  return drpDeurZak.pop();
 }
 // welke handeling nu, uit een knikkerzak (regel 16): lopen, staan, de zak neer, de verte in kijken
 const drpZakActs = ['loop', 'loop', 'loop', 'stil', 'stil', 'neer', 'neer', 'kijk'];
@@ -45408,6 +45445,7 @@ function drpAnimStap(dt){
 // met of zonder zak in de hand
 const drpLoopSet = () => drp.zak ? 'loopz' : 'loop';
 const drpStilSet = () => drp.zak ? 'stilz' : 'stil';
+const drpRenSet = () => drp.zak ? 'renz' : 'ren';
 // de afstand van zijn voeten tot het midden van de zak op de grond (wereld), en waar hij moet staan om hem op te pakken
 function drpZakDx(){ const k = CHAR_H * nowScale() * DRP.tall / DRP.fig; return (DRP.zak.x + DRP.zak.w / 2 - DRP.ax) * k; }
 function drpOpPlek(){ const z = drp.zak; return z.x - (z.flip ? -1 : 1) * drpZakDx(); }
@@ -45422,7 +45460,11 @@ function drpDoe(act, o){
   else if (act === 'neer') drpAnim('neer');
   else if (act === 'op') drpAnim('neer', true);
   else if (act === 'draai') drpAnim('draai');
-  else if (act === 'weg') drp.a = 0;
+  else if (act === 'schrik'){ drp.flip = drp.doel > drp.x; drp.vt = 0; drp.a = 1; drpAnim(drp.zak ? 'schrikz' : 'schrik'); }
+  else if (act === 'binnen'){ drp.a = 0; drp.mode = 'binnen'; drp.rustT = 0; }
+  else if (act === 'uit'){                             // uit een deur, met zijn gezicht naar het dorp
+    drp.a = 0; drp.uitT = 0; drp.mode = 'uit'; drp.flip = (DRP.pad.l + DRP.pad.r) / 2 > drp.x; drpAnim(drpStilSet());
+  }
   if (drpBaas() && typeof pvp !== 'undefined' && pvp && pvp.coop && !pvp.solo)
     pvpZend({ t: 'drp', act, x: Math.round(drp.x), doel: drp.doel == null ? null : Math.round(drp.doel), f: drp.flip ? 1 : 0, r: drp.rate,
               w: drp.wacht, z: drp.zak ? [Math.round(drp.zak.x), drp.zak.flip ? 1 : 0] : null, m: drp.mode });
@@ -45432,7 +45474,7 @@ function drpVan(m){
   if (!drp) drpReset(); if (!drp) return;
   drp.x = m.x; drp.mode = m.m; drp.zak = m.z ? { x: m.z[0], flip: !!m.z[1] } : null;
   if (m.act === 'pos'){ return; }
-  drp.flip = !!m.f; drp.a = m.act === 'weg' ? 0 : 1;
+  drp.flip = !!m.f; drp.a = m.act === 'binnen' ? 0 : 1;
   drpDoe(m.act, { doel: m.doel, rate: m.r || 1, wacht: m.w || 0 });
 }
 // lopen naar drp.doel: eerst op gang komen (loopIn), dan de lus, en het laatste stuk afremmen (loopIn achterstevoren)
@@ -45456,43 +45498,58 @@ function drpLoopStap(dt){
   drp.x += dir * snel * dt;
   return false;
 }
-// zijn levens gevaar: een levende vijand op de wal, of binnen de muur (links van de wal)
-function drpGevaar(){
+// gevaar: 'binnen' als de poort kapot is; 'zie' als een levende vijand in het dorp (links van de wal) of op de wal binnen
+// DRP.zie Amir van x staat; 'dorp' als er wel een in het dorp of op de wal is maar verder weg (dan is het niet rustig)
+function drpGevaar(x){
   const w = raidWal(); if (!w || !(w.hp > 0)) return 'binnen';
-  const S = RAID.stuk.wal, { l, r } = raidLR(w, S, 0, S.w, nowScale()), hoog = DRP.wal * CHAR_H;
-  let op = false;
   if (typeof MPC_LIJSTEN === 'undefined') return null;
+  const S = RAID.stuk.wal, { l, r } = raidLR(w, S, 0, S.w, nowScale()), hoog = DRP.wal * CHAR_H, R = DRP.zie * CHAR_H * nowScale();
+  let dorp = false;
   for (const L of MPC_LIJSTEN) if (!L.los) for (const o of L.l()){
     if (!o || !(typeof mpcLeeft === 'function' ? mpcLeeft(o) : sbLeeft(o)) || o.x == null || o.state === 'goed') continue;   // de vermomde spion is voor hem gewoon een dadelverkoper
-    if (o.x < l) return 'binnen';
-    if (o.x <= r && (o.base || 0) + (o.air || 0) > hoog) op = true;
+    if (!(o.x < l || (o.x <= r && (o.base || 0) + (o.air || 0) > hoog))) continue;   // buiten de muur ziet hij ze niet
+    if (x != null && Math.abs(o.x - x) < R) return 'zie';
+    dorp = true;
   }
-  return op ? 'wal' : null;
+  return dorp ? 'dorp' : null;
 }
-// de host: wat hij nu gaat doen
-function drpBesluit(){
-  const g = drpGevaar();
-  if (g === 'binnen'){                                 // door tot het eind, en dan is hij weg
-    if (drp.mode !== 'vlucht' && drp.mode !== 'weg'){ drp.mode = 'vlucht'; drpDoe('loop', { doel: DRP.eind, rate: DRP.vlucht }); }
+// de host: schrikken en naar de deur van het dorpshoofd rennen (is die er niet meer, de dichtstbijzijnde deur)
+function drpVlucht(){
+  let deur = drpHuisDeur();
+  if (deur == null){ const d = drpDeuren(); if (!d.length) return; deur = d.reduce((a, b) => Math.abs(b - drp.x) < Math.abs(a - drp.x) ? b : a); }
+  drp.mode = 'vlucht'; drpDoe('schrik', { doel: deur });
+}
+// de host: binnen wachten tot het dorp DRP.rust s rustig is en dan uit een deur komen; buiten bij gevaar wegrennen
+function drpBesluit(dt){
+  if (drp.mode === 'binnen'){
+    drp.rustT = drpGevaar(null) ? 0 : drp.rustT + dt;
+    if (drp.rustT >= DRP.rust){ const d = drpDeuren(); if (d.length) drpDoe('uit', { x: d[drpTrekDeur(d.length)] }); }
     return;
   }
-  if (g === 'wal'){                                    // weg van de wal, wachten bij veilig
-    if (drp.mode === 'rust' || drp.mode === 'terug'){ drp.mode = 'wijk'; if (!/^(neer|op)$/.test(drp.act)) drpDoe('loop', { doel: DRP.veilig, rate: DRP.vlucht }); }
-    return;
-  }
-  // geen gevaar meer: terug het dorp in
-  if (drp.mode === 'weg'){ drp.mode = 'terug'; drp.x = DRP.eind; drpDoe('loop', { doel: DRP.pad.l + 300 }); return; }
-  if (drp.mode === 'vlucht' || drp.mode === 'wijk'){ drp.mode = 'terug'; drpDoe('loop', { doel: DRP.pad.l + 300 }); return; }
+  if (drp.mode === 'vlucht') return;
+  const g = drpGevaar(drp.x);
+  if (g === 'zie' || g === 'binnen') drpVlucht();
+}
+// rennen naar de deur: de schrik (van zijn plek pas vanaf beeld `ren`), dan de lus; het laatste stuk vervaagt hij in de deur
+function drpVluchtStap(dt){
+  drpAnimStap(dt);
+  const S = DRP.sets[drp.anim], A = CHAR_H * nowScale();
+  if (S.ren != null){ if (drp.fr >= S.ren) drp.vt = Math.min(1, drp.vt + dt / DRP.aanloop); if (drpKlaar()) drpAnim(drpRenSet()); }
+  else drp.vt = Math.min(1, drp.vt + dt / DRP.aanloop);
+  const dir = drp.doel > drp.x ? 1 : -1;
+  drp.x += dir * DRP.ren * A * drp.vt * dt;
+  if ((drp.doel - drp.x) * dir <= 0){ drp.x = drp.doel; return true; }
+  if (drp.vt > 0) drp.a = Math.min(1, Math.abs(drp.doel - drp.x) / (DRP.inDeur * A));
+  return false;
 }
 // de host: de volgende handeling in het dorp, als de vorige klaar is
 function drpVolgende(){
   const P = DRP.pad;
-  if (drp.mode === 'terug') drp.mode = 'rust';
-  if (drp.mode === 'wijk'){                            // wachten bij veilig tot de wal weer leeg is
-    if (Math.abs(drp.x - DRP.veilig) > 4) drpDoe('loop', { doel: DRP.veilig, rate: DRP.vlucht }); else drpDoe('stil', { wacht: 1 });
-    return;
-  }
   if (drp.mode !== 'rust') return;
+  if (drp.naarDorp){                                   // net uit een deur buiten het dorp (het dorpshoofd): eerst terug het dorp in
+    drp.naarDorp = false;
+    if (drp.x < P.l || drp.x > P.r){ drpDoe('loop', { doel: drp.x < P.l ? P.l + 100 + Math.random() * 600 : P.r - 100 - Math.random() * 600 }); return; }
+  }
   if (drp.zak){                                        // zijn zak ligt ergens: eerst nog even weg, dan ophalen
     const op = drpOpPlek(), voor = drp.zak.flip ? -1 : 1;   // hij moet met dezelfde kant naar de zak staan als toen hij hem neerzette
     if (drp.zakWeg > 0){ drp.zakWeg--; drpDoe('stil', { wacht: drpRnd(DRP.stilz) }); return; }
@@ -45519,14 +45576,21 @@ function drpStap(dt){
   if (!drpAan()){ drp = null; return; }
   if (!drp) drpReset(); if (!drp || dt <= 0) return;
   const baas = drpBaas();
-  if (baas) drpBesluit();
-  if (drp.mode === 'weg'){ drp.a = 0; return; }
-  let klaar = false;
-  if (drp.act === 'loop') klaar = drpLoopStap(dt);
-  else { drpAnimStap(dt); if (drp.act === 'stil'){ drp.wacht -= dt; klaar = drp.wacht <= 0; } else klaar = drpKlaar(); }
-  // aan het eind van het dorp vervaagt hij (weg, en weer terug)
-  drp.a = /^(vlucht|terug)$/.test(drp.mode) ? Math.max(0, Math.min(1, (drp.x - DRP.eind) / 400)) : 1;
+  if (baas) drpBesluit(dt);
+  if (drp.mode === 'binnen'){ drp.a = 0; return; }
   drp.h += (terrainH(drp.x) - drp.h) * Math.min(1, dt * 12);   // de treden van de tempel op en af
+  if (drp.act === 'schrik'){                           // aan de deur: naar binnen (een gast doet het zelf, de host meldt het ook)
+    if (drpVluchtStap(dt)){ drp.act = 'binnen'; drp.mode = 'binnen'; drp.a = 0; drp.rustT = 0; if (baas) drpDoe('binnen'); }
+    return;
+  }
+  let klaar = false;
+  if (drp.act === 'uit'){                              // uit de deur: hij komt in DRP.uit s uit het donker
+    drpAnimStap(dt); drp.uitT += dt; drp.a = Math.min(1, drp.uitT / DRP.uit);
+    klaar = drp.uitT >= DRP.uit; if (klaar) drp.mode = 'rust';
+  }
+  else if (drp.act === 'loop') klaar = drpLoopStap(dt);
+  else { drpAnimStap(dt); if (drp.act === 'stil'){ drp.wacht -= dt; klaar = drp.wacht <= 0; } else klaar = drpKlaar(); }
+  if (drp.act !== 'uit') drp.a = 1;
   if (!klaar) return;
   if (drp.act === 'neer'){                              // de zak ligt: waar hij lag in het laatste beeld
     drp.zak = { x: drp.x + (drp.flip ? -1 : 1) * drpZakDx(), flip: drp.flip }; drpAnim('stilz');
@@ -45536,11 +45600,11 @@ function drpStap(dt){
   }
   if (drp.act === 'op'){ drp.zak = null; drpAnim('stil'); }
   if (drp.act === 'loop'){
-    if (drp.mode === 'vlucht'){ drp.mode = 'weg'; drp.a = 0; if (baas) drpDoe('weg'); return; }
     drpAnim(drpStilSet());
     if (drp.naKijk && baas && drp.mode === 'rust'){ drp.naKijk = false; drpDoe('draai'); return; }
   }
   if (drp.act === 'draai') drpAnim('stil');
+  if (drp.act === 'uit'){ drpAnim(drpStilSet()); drp.naarDorp = true; }
   if (!baas){ drp.act = 'wacht'; if (drp.anim !== drpStilSet()) drpAnim(drpStilSet()); return; }
   drpVolgende();
 }
@@ -45567,7 +45631,8 @@ function drpTeken(groundY, scale, cx){
   ctx.save(); ctx.globalAlpha *= drp.a;
   ctx.fillStyle = 'rgba(15,8,3,0.32)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.24 * A, 0.028 * A, 0, 0, Math.PI * 2); ctx.fill();
   ctx.translate(nx, voet); if (drp.flip) ctx.scale(-1, 1);
-  ctx.drawImage(fr, -DRP.ax * k, -DRP.ground * k, DRP.w * k, DRP.h * k);
+  const C = DRP.sets[drp.anim].c || DRP;             // schrikken en rennen staan op hun eigen doek
+  ctx.drawImage(fr, -C.ax * k, -C.ground * k, C.w * k, C.h * k);
   ctx.restore();
 }
 // ---- Kivuli bij de tempel van The Raid (Tom, 02-12-2026) ----
