@@ -228,3 +228,18 @@ function hsMapRegel(d){
 
 Daarna **Implementeren, Implementaties beheren**, potloodje, **Versie: Nieuwe versie**, Implementeren. `hsMapLijst` hoeft
 niet anders: die geeft al elke regel terug.
+
+## Elke map een eigen lijst (06-12-2026)
+
+Gevraagd: een score op Ishmul staat in een andere lijst dan een op The Raid of The Dye Yard. Overal waar een highscore
+staat, is het nu die van de map (`hsOpMap`, `HS_MAPS`, `hsKaart`):
+
+- De lijst van een map komt uit allebei de tabbladen: het oude **Highscores** (de beste van een team, met de map waarop die
+  viel) en **Highscores per map**. Per team de beste op die map, op score; The Raid op ronde (`raidBeter`). Zo telt ook een
+  score van voor 03-12 nog mee op zijn eigen map.
+- **Eindscherm**: de high score van het team, het record ("Record on this map") en de top 3 ("Top 3 solo on this map") zijn
+  van de map van het potje. Een lijst die na het potje opgehaald is, laat het potje van nu weg (`hsZonder`).
+- **Overzicht High scores**: bovenaan een knop per map (`HS.tab`, eerst de map van de lobby), daaronder de lijst en de
+  beste per aantal spelers van die map. Bij The Raid staat Round voor Score.
+
+Het Apps Script hoeft hiervoor niet anders.
