@@ -52,6 +52,7 @@ Na een nieuwe plaatsing in de schildentool (artifact 49e08cd2, knop Kopieer JSON
 cd enemies/reina/bron
 python3 bak.py schilden.json /tmp/reina_uit          # alle animaties, of: ... /tmp/reina_uit jab dunk
 python3 ontgroen.py /tmp/reina_uit                   # groene restjes van het placeholderschild weg
+python3 ontoker.py /tmp/reina_uit dunk               # de fel oker onderarmen onder de schilden naar huid
 ```
 
 Kopieer daarna `/tmp/reina_uit/<anim>/` en `reina.json` naar `enemies/reina/` en draai
@@ -61,8 +62,8 @@ grijzig groen, minstens 60 pixels) en kleurt de rest donkerbruin. Er is geen kle
 
 ## Bekende punten in de frames
 
-- Dunk, in de lucht (rond beeld 40): naast het voorste schild steekt een oker strook van de onderarm uit.
-- Dunk, de klap (rond beeld 65): de schilden staan bijna op hun kant (as 70), je ziet vooral de onderarmen.
-  Beter in de schildentool bijstellen en opnieuw bakken.
+- Dunk: op beeld 61 komen de schilden met de voorkant neer, vanaf 62 liggen ze plat op hoofdhoogte (van opzij
+  een dunne plank). Dat is de bedoeling. De fel oker onderarmen eronder zijn met `ontoker.py` naar huid gekleurd.
+- Dunk, rond beeld 20: een paar paarsige plekjes aan vuist en voet (restjes van het magenta).
 - Start (rond beeld 30): de onderbenen zijn half doorzichtig (van het wegkleuren van het groen).
 - Kleuren: nog de Grok-kleuren; omkleuren naar de Reinier-kant komt later.
