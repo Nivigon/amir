@@ -41,7 +41,7 @@ levens (de reeks telt als testreeks, `testReeks`).
 - **Dood**: `dood` op 30 fps, dan `doodLig` s liggen en vervagen. Geen buitkist: haar drop wordt de robijn.
 - **Leven**: `hp` 16 (een voorstel), met de health-balk. Grootte `hShare` 1,1: zo groot als Amir (zijn figuur is 276 van `CHAR_H` 251), in haar bokshouding (Tom, 06-12-2026).
 - **Geluid**: nog geleend (zoef `kop_zoef`, de jab op Amir `houtraak`, de dunk `bijl_grond`, de brul `rei_brul`, geraakt
-  `brutus_speerraak`). Een eigen stem (een oude vrouw, krijsend) moet nog.
+  `brutus_speerraak`). Een eigen stem (een oude vrouw, krijsend) moet nog. Zie ook "De dunk en de geluiden" hieronder.
 - **Het anker**: `rok` per animatie in `reina.json` (`tools/reina_anker.py`): het midden van haar rok, rustiger dan `voetx`.
   Een animatie tekent `rok[0]` op `s.x`; aan het eind (of bij een onderbreking) schuift `reinaEind` het anker naar waar
   haar lijf nu staat. Het lijf voor de treffers is `reinaLijfX`.
@@ -115,3 +115,22 @@ grijzig groen, minstens 60 pixels) en kleurt de rest donkerbruin. Er is geen kle
 - **De dunk vliegt naar Amir**: bij de afzet (beeld 18) meet ze hoe ver ze moet om met Amir op `dunkLand` (110 spritepixels) voor zich neer te komen, minstens `dunkStap` en hooguit `dunkSprong` (1,9 Amir). In de vechthouding mag de dunk al vanaf `dunkAf` (1,8 Amir) beginnen.
 - **Geen hop meer bij het op gang komen**: in `start` schuift ze in de beelden 40 pixels naar voren en dan in een keer 48 terug. `start` en `stop` (`REINA_VAST`) tekent het spel daarom met het gladde midden van haar rok (`rokGlad`, een lopend gemiddelde van 9 beelden) op `s.x`; de code doet de beweging.
 - **Geluid** (bestaand): `banditslag` bij de jab, `banditafzet` bij de afzet van de dunk, `kooihitground` als ze bij haar dood neerslaat (beeld 104). Een eigen stem voor een oude vrouw (pijn, dood) is er nog niet.
+
+## De dunk en de geluiden (06-12-2026)
+
+Tom: de dunk is een snelle, felle sprong op redelijke afstand, niet mega. Ze blijft een elite-vijand, maar moet wat meer als een
+baas voelen.
+
+- **De dunk**: de tell `dunkTell` is 80, 64 of 52 beelden per s (0,22 tot 0,35 s), met een korte glinster op de robijnen
+  als waarschuwing (een boog, zachter dan het kloppen van de brul, zodat je ze uit elkaar houdt) (`reinaGlansSterk`). In de lucht speelt ze op `dunkFps`: snel omhoog (`op`), het zweven bovenin haast
+  overgeslagen (`hang`) en de klap omlaag (`slag`), samen zo'n 0,4 s (`reinaDunkLucht`). De sprong loopt in de tijd, niet per beeld:
+  ze schiet weg en remt pas vlak voor de landing (`1 - (1 - p)^1,7`). Afstand: `dunkAf` 2,2 en `dunkSprong` 2,3 Amir, minstens
+  `dunkStap` 0,6. Bij de landing hitstop 0,06 (0,1 als hij raakt), meer schudden en stof naar twee kanten. Daarna open op
+  `dunkFps.open` (34), zo'n 0,9 s. Gemeten met de klaarstand op 1,6 en 2,1 Amir: de klap na 0,7 s (was 1,6 tot 1,9 s).
+- **Geluiden**, tijdelijk geleend: geraakt `brutus_hit1` tot `6` uit een zak om de beurt (naast `brutus_speerraak`), open
+  `bijl_raak` erbij; haar pijnkreet `zweepgeraakt` 1,3 keer hoger (`reinaHoog`), 1 op 2 uit een dubbele zak; licht geraakt
+  zonder kreet `schildgrom` hoger. De dunk: `kop_zoef` bij de afzet en de klap, de landing `bijl_grond` met `bavland`, raakt hij
+  Amir dan `brutus_inslag` met `houtraak`. De ren: `murc_stap` zacht op beeld 7 en 19; remmen `murc_slip`; de dash `murc_aanzet`.
+
+Nog te doen (Tom: na deze merge): het tempo (op gang komen, de ren), de keuze op afstand in plaats van de vaste wissel, weerstand
+(niet elke treffer zet haar in `licht`, of de schilden vangen van voren), en een tweede fase onder de helft van haar levens.
