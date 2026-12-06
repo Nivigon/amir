@@ -45,6 +45,11 @@ dan erboven.
   met de idle en ruim 90 px als hij omdraaide) en `voet` op zijn zolen in de contactframes (421, was 389: hij zakte 30 px
   in de grond).
 - **Dood** (`dood`, 100 frames op 30 fps): het lijk ligt 6 s en vervaagt in 1 s. Er is geen geraakt-animatie.
+- **Het sluipen** (`JAS.sluipPx`, 148 canvas-px/s maal `jasScale()`, rond 100 wereld-px/s op een laptop; was vast 130,
+  zo'n 30 procent te snel voor zijn voeten): de clip zette elke houding 1 tot 4 keer neer, onregelmatig, zodat zijn
+  steunvoet met horten over de grond ging. Nu speelt hij de 28 unieke houdingen (`sets.sluip.reeks`) elk zo lang als zijn
+  steunvoet nodig heeft tot de volgende (gemeten), waar hij van voet wisselt zo lang als in de clip; 2,4 s per lus. Een set
+  met `reeks` krijgt vanzelf zijn `sprong` en `duur` per frame (in `jasFps`).
 - **Geluid en bloed** (`JAS_FX`, 06-12-2026): als de dolk naar voren schiet (frame 96) een korte zwiep (`bijl_zwaai.mp3`,
   op 1,3 keer de snelheid, zodat het licht klinkt), en bij de treffer een vlezige klap (`brutus_speerraak.mp3`) en een klein
   spatje bloed uit zijn borst, vooral bij de treffer vandaan, dat op de grond valt en vervaagt (`jasSpatStart`,

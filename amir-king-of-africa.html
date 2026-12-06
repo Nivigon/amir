@@ -64719,7 +64719,14 @@ const JAS = {
     // en ruim 90 px als hij omdraaide), voet op zijn zolen in de contactframes (was 389: dan zakte hij 30 px in de grond),
     // en de zweefframes die bijna gelijk zijn eruit (1, 2 en 13 tot 15: hij bleef in de lucht hangen). sprong: na dit frame verder op
     ren:     { n: 24,  c: 464, voet: 421, ax: 219, fps: 26, lus: true, sprong: { 1: 3, 13: 16 } },
-    sluip:   { n: 68,  c: 464, voet: 381, ax: 234, fps: 30, lus: true },
+    // sluip: de clip zet elke houding 1 tot 4 keer neer, onregelmatig (soms 15 px voetstap in 2 frames, dan 15 px in 4),
+    // dus zijn steunvoet ging met horten over de grond. reeks: de 28 unieke houdingen met hun duur in s, naar hoe ver zijn
+    // steunvoet tot de volgende schuift (op JAS.sluipPx); waar hij van voet wisselt de duur uit de clip. Samen 2,4 s per lus
+    sluip:   { n: 68,  c: 464, voet: 381, ax: 234, fps: 30, lus: true,
+               reeks: [[0, .135], [3, .095], [5, .122], [8, .095], [11, .088], [14, .101], [16, .101], [20, .061], [22, .061],
+                       [24, .061], [26, .122], [29, .067], [31, .133], [35, .067], [37, .041], [39, .034], [40, .074], [42, .081],
+                       [44, .068], [46, .088], [49, .088], [51, .088], [54, .122], [57, .061], [59, .115], [61, .115], [64, .067],
+                       [66, .067]] },
     // aanval: de stilstaande hurk (28 tot 38), de bevroren gestrekte arm (131 tot 170) en de knik door de knieen op de
     // terugweg (191 tot 203) eruit
     aanval:  { n: 214, c: 480, voet: 407, ax: 270, sprong: { 28: 39, 131: 171, 191: 204 } },
@@ -64744,7 +64751,8 @@ const JAS = {
   renPx: 440,                      // de ren in canvas-px/s, maal jasScale(): zo ver zet zijn voet per seconde op 26 fps, zo glijdt hij
                                    // niet, op elk scherm (was vast 210 wereld-px/s: de halve snelheid van zijn sprint). Rond 300
                                    // wereld-px/s op een laptop: onder de bandiet (480) en je sprint (495)
-  sluipV: 130,                     // wereld-px/s
+  sluipPx: 148,                    // het sluipen in canvas-px/s, maal jasScale(): zo snel schuift zijn steunvoet (gemeten), zo glijdt
+                                   // hij niet (was vast 130 wereld-px/s: zo'n 30 procent te snel op een laptop). Rond 100 wereld-px/s
   aanvalAfst: 175,                 // px voor zijn voetpunt: binnen deze afstand begint hij zijn aanval
   cool: 0.8,                       // s stil na een aanval
   ver: 1100,                       // zo ver ziet hij je in een gewoon level (zichtBereik)
@@ -64814,7 +64822,14 @@ function makeJasusi(x, side, goed){
            sabo: 0, saboMax: 0, saboK: null, buit: false, ligT: 0 };
 }
 function jasSet(s, set){ if (s.set === set) return; s.set = set; s.frame = 0; s.acc = 0; }
+// een set met een reeks (unieke frames met een eigen duur): de overslag (sprong) en de duur per frame klaarzetten
+for (const k in JAS.sets){
+  const S = JAS.sets[k]; if (!S.reeks) continue;
+  S.sprong = {}; S.duur = {};
+  S.reeks.forEach(([f, d], i) => { const nx = i + 1 < S.reeks.length ? S.reeks[i + 1][0] : S.n; S.duur[f] = d; if (f + 1 !== nx) S.sprong[f + 1] = nx; });
+}
 function jasFps(s){
+  const D = JAS.sets[s.set].duur; if (D && D[s.frame] != null) return 1 / D[s.frame];
   if (s.set === 'aanval'){ for (const [tot, f] of JAS.aanvalFps) if (s.frame < tot) return f; return 40; }
   return JAS.sets[s.set].fps;
 }
@@ -64972,7 +64987,7 @@ function updateJasusi(s, dt, plats, cliff){
     }
     if (Math.abs(ddx) > RAID_JAS.bij * A * 0.4){
       s.face = ddx < 0 ? -1 : 1; jasSet(s, 'sluip');
-      const ging = jasMove(s, s.face * JAS.sluipV * dt, plats, cliff);
+      const ging = jasMove(s, s.face * JAS.sluipPx * gs * dt, plats, cliff);
       if (ging || Math.abs(ddx) > A) { if (!ging) jasSet(s, 'idle'); return; }   // vlak bij zijn doel tegen iets aan: dan is hij er
     }
     // aangekomen: saboteren (of stelen). Hij kijkt naar het doel
