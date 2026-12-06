@@ -64771,7 +64771,14 @@ const RAID_JAS = {
   meer: [],                        // vanaf die ronde zoveel tegelijk (uit: er loopt er maar een)
   vlucht: 1.4                      // de dief met de kalebas: zoveel s buiten beeld en hij is weg
 };
-let jasBank = {}, jasLachSnd = null, jasStem = null;
+let jasBank = {}, jasLachSnd = null, jasStem = null, jasFx = null;
+// de geluiden en het bloed van zijn steek en zijn dood: een korte zwiep als de dolk naar voren schiet (bijl_zwaai.mp3, hoger
+// afgespeeld zodat het licht klinkt, een dolk en geen bijl), en bij een treffer een vlezige klap (brutus_speerraak.mp3) en een
+// klein spatje bloed uit zijn borst, vooral bij de treffer vandaan. Via het tekenblok (jasLachKijk), dus bij iedereen in Co-op
+const JAS_FX = {
+  zwiepFrame: 96, zwiep: { vol: 0.7, rate: 1.3 }, raak: { vol: 0.75 },
+  spat: { n: 11, weg: 0.7, h: 0.5, vx: [60, 240], vh: [80, 300], r: [1.8, 3.8], val: 1500, lig: 2.5, kleur: '#7a0c0c' }
+};
 const jasusis = [];
 function jasLaadSet(k){
   laadNodig('jas:' + k);
@@ -64787,6 +64794,10 @@ function jasLaad(goed){
     const st = n => praatStem(banStemmen('sounds/jasusi_' + n + '.mp3', 2));
     jasStem = { dadels: st('dadels'), groet: [st('groet_ahlan'), st('groet_salaam'), st('groet_effendi')], lachKort: st('lach_kort'),
                 vloek: st('vloek'), sterf: st('sterf'), verraad: st('verraad') };
+  }
+  if (!jasFx){
+    jasFx = { zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), raak: banStemmen('sounds/brutus_speerraak.mp3', 2) };
+    for (const a of jasFx.zwiep.pool){ a.preservesPitch = false; a.playbackRate = JAS_FX.zwiep.rate; }
   }
 }
 function jasLaadLevel(lv){
@@ -65298,10 +65309,37 @@ function jasZeg(snd, goed, s, regel){
   banStemSpeel(snd, JAS_STEM.vol * hoor);
   if (s && regel) jasZegMap.set(jasKey(s), { txt: regel[0], tot: nu + Math.max(2.2, regel[1] + 0.6), goed });   // en de tekstwolk erbij
 }
+// het spatje bloed: een keer gestart, daarna uitgerekend op de klok (geen stap nodig, dus ook bij een gast)
+function jasSpatStart(s){
+  const P = JAS_FX.spat, weg = -(s.deadFace || s.face || -1), rnd = a => a[0] + Math.random() * (a[1] - a[0]);
+  s.spat = { t0: performance.now() / 1000, d: Array.from({ length: P.n }, () => ({
+    dx: (Math.random() - 0.5) * 10, vx: (Math.random() < P.weg ? weg : -weg) * rnd(P.vx), vh: rnd(P.vh), r: rnd(P.r) })) };
+}
+function jasSpatTeken(s, bodyX, voeten, scale, alpha){
+  const S = s.spat; if (!S) return;
+  const P = JAS_FX.spat, t = performance.now() / 1000 - S.t0, h0 = CHAR_H * JAS.hShare * P.h, g = P.val / 2;
+  if (t > 3 + P.lig){ s.spat = null; return; }
+  ctx.save(); ctx.fillStyle = P.kleur;
+  for (const d of S.d){
+    const tl = (d.vh + Math.sqrt(d.vh * d.vh + 4 * g * h0)) / (2 * g), tt = Math.min(t, tl);
+    const x = bodyX + d.dx + d.vx * tt, h = Math.max(0, h0 + d.vh * tt - g * tt * tt), y = voeten - h * scale, rr = d.r * scale * 1.4;
+    const lig = t - tl;
+    ctx.globalAlpha = alpha * (lig > 0 ? Math.max(0, 1 - lig / P.lig) : 1);
+    ctx.beginPath(); if (lig > 0) ctx.ellipse(x, y, rr * 1.8, rr * 0.5, 0, 0, 6.29); else ctx.arc(x, y, rr, 0, 6.29); ctx.fill();
+  }
+  ctx.restore();
+}
 function jasLachKijk(s){
   if (!jasStem) return;
   const k = jasKey(s), oud = jasStemOud.get(k) || {};
   jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo });
+  if (jasFx && s.state === 'aanval' && oud.state === 'aanval' && oud.frame < JAS_FX.zwiepFrame && s.frame >= JAS_FX.zwiepFrame){   // de zwiep van de steek
+    const v = jasHoor(s, false); if (v > 0) banStemSpeel(jasFx.zwiep, JAS_FX.zwiep.vol * v);
+  }
+  if (s.state === 'dood' && oud.state !== undefined && oud.state !== 'dood'){   // geraakt: de klap en het spatje bloed
+    jasSpatStart(s);
+    const v = jasHoor(s, false); if (jasFx && v > 0) banStemSpeel(jasFx.raak, JAS_FX.raak.vol * v);
+  }
   if (s.state === 'onthul' && s.frame >= JAS.lachFrame && !jasLachGehad.has(k)){   // de lach: de lange of de korte (een dubbele zak)
     jasLachGehad.add(k);
     const kort = jasKnikker('lach', () => [0, 0, 1, 1]);
@@ -73550,6 +73588,7 @@ function loop(now){
           drukEllips(bodyX - (s.deadFace || -1) * 60 * gs, voeten, 170 * gs, 0.9 * alpha, 0.12);
         else drukEllips(bodyX, voeten, JAS.half * gs * 1.3, alpha);
         jasTeken(s, bodyX, voeten, gs, alpha);
+        jasSpatTeken(s, bodyX, voeten, scale, alpha);
         if (s.state !== 'dood' && !drukSober(s.x)){     // het licht op hem (zie "licht op personages"), zoals bij de bandiet
           const img = jasFrameImg(s), S = JAS.sets[s.set], face = s.face, w = S.c * gs;
           if (img && imgReady(img))
