@@ -551,6 +551,17 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   In de pauze (Instellingen, **Kovu aura: tune**, alleen voor de designer zoals alle afstelpanelen, in Test 104 en in de sandbox
   met Kovu) staan de drie bepalende: Fire strength (`sterkte`), Flame length (`lengte`) en Green rim (`rand`); de browser
   onthoudt ze (`KOVU_AURA_SLEUTEL`), Default zet de waarden uit de code terug (`kovuAuraKnopToon`, `kovuAuraPauzeToon`).
+- Alleen wie hem kan raken (06-12-2026, op verzoek): tellen voor het ontwaken, trager worden en gloeien doet alleen een
+  vijand die levend binnen `KOVU.bereik` staat en op zijn niveau: de vloer onder Amir (`kovuVloer`, een keer per beeld in
+  `kovuStap`, dus een sprong zet niets aan of uit) tegen de vloer van de vijand, tot 0,8 Amir verschil. Een vijand op een dak
+  of galerij boven of onder hem doet niet mee. De kruisboogbandiet wel, want die schiet ook van een ander niveau. Een
+  functie voor alles: `kovuRaakt` (in `kovuTel` en `kovuTraagK`).
+- Het plafond bij drukte (06-12-2026, lag in een stresstest met twintig vijanden): gloeien er meer dan `KOVU_SNEL.vuurMax`
+  (6), dan krijgen alleen de dichtstbijzijnden het vuur, tot `randMaxN` (10) de groene rand, en de rest alleen het tekentje bij
+  de health-balk (`s.kovuStand` 2, 1 of 0, in `kovuVijandGloed`; wie al vuur had telt iets dichterbij, `vastHoud`, tegen
+  heen en weer springen). Trager zijn ze allemaal. Wie gloeit maar geen rand krijgt, wordt ook niet voorgebakken. Gemeten met
+  `node tools/kovu_webgl_meet.js --aantal 20` (en `--geenplafond` om te vergelijken), headless, ms per beeld na het ontwaken:
+  Canvas 2D van 69 (p95 119) naar 57 (p95 76), WebGL in software van 132 naar 101; zonder gloed 41 tot 45.
 - Hij krijgt `KOVU.taai` (80%) van de schade (`hurtPlayer`).
 - 1 op 4 treffers (knikkerzak `kovuZak`, `KOVU.zak`) is een speciale treffer: `KOVU.extra` (1,5) keer de stokschade, een
   groene flits op de vijand (`kovuTeken`, `kovuFlitsen`) en `sounds/kovu/raak.mp3`. Sinds 01-12-2026 op elke vijand: de bandiet
