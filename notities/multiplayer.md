@@ -1696,7 +1696,9 @@ De grote spullen (XL, 06-12-2026) zijn het gewone ding met het effect van `ISLOT
 Charges: `islotTas` telt de charges, `ISLOT.lading` zegt hoeveel er bij een koop (of een buit, of de sandbox) bij komen
 (`islotLading`), en de tas toont een vak per gekocht ding dat nog iets heeft (`islotVakken`, `islotLijst`), zodat een zak met
 5 charges een vak inneemt. Weggooien of verkopen haalt het aangebroken ding eerst weg (`invDingWeg`). De buit van Reinier trekt
-alleen uit de gewone spullen. De XL-plaatjes zijn voorlopige omkleuringen; de keuze van de opdrachtgever staat nog open.
+alleen uit de gewone spullen. Een groot ding staat 25% groter op de plank van de winkelkamer, aan de mantel van Kivuli en (de zak van Fangs) op de grond
+(`ISLOT.groot`). De XL-plaatjes zijn in twee kleuren: een deel in de oude kleur (de hals van Bones, de slang op Fangs, de hals en
+het doodshoofd op Ants), de rest nieuw. Nu staan er voorlopige keuzes in; de keuze van de opdrachtgever staat nog open.
 | Oil of Mirrors | 35 | 5 s onzichtbaar voor vijanden (jij en je team zien je op 40% met een glasrand); ze vallen niet aan maar rennen zoekend rond; aanvallen maakt je zichtbaar |
 | Ketemba Clay | 30 | 8 s klei onder je voeten: niet springen, 15% trager, dubbele schade (bovenop de bonus van je wapen); plakstappen, een hardere klap en kleiklonten van je voeten |
 

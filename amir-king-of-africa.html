@@ -1110,9 +1110,9 @@
   .km-plak{position:relative;width:100%;aspect-ratio:838/646;container-type:inline-size;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
   .km-bg{position:absolute;inset:0;width:100%;height:100%;display:block}
   .km-haak{position:absolute;width:12.5%;height:17%;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
-  .km-haak img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));transition:transform .15s,filter .15s}
-  .km-haak:hover img{transform:scale(1.05)}
-  .km-haak.aan img{transform:scale(1.1);filter:drop-shadow(0 0 4px #ffd36a) drop-shadow(0 0 12px rgba(255,190,80,.75))}
+  .km-haak img{width:100%;height:100%;object-fit:contain;display:block;transform:scale(var(--g,1));filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));transition:transform .15s,filter .15s}
+  .km-haak:hover img{transform:scale(calc(var(--g,1) * 1.05))}
+  .km-haak.aan img{transform:scale(calc(var(--g,1) * 1.1));filter:drop-shadow(0 0 4px #ffd36a) drop-shadow(0 0 12px rgba(255,190,80,.75))}
   .km-pr{position:absolute;left:50%;bottom:-5%;transform:translateX(-50%);padding:0 .7em;border-radius:99px;border:1px solid #a8743e;background:rgba(28,16,8,.88);color:#f7e6c0;font:3.2cqw/1.45 'Bree Serif',Georgia,serif;white-space:nowrap;pointer-events:none}
   .km-pr.niet{color:#e0a48c}
   .km-pr.heb{color:#b8d99a}
@@ -45092,7 +45092,7 @@ function wkkTeken(b, groundY, scale, cx, A){
       const x = mx - pw * 0.4 + vak * (i + 0.5), gekozen = i === wkk.i && !wkk.upg, im = wkkImg(wkkBeeldSrc(e.q));
       let r;
       if (im.complete && im.naturalWidth){
-        const h = WKK.plank.icoon * A * (e.q.k === 'kalebas' ? 1.15 : 1), w = Math.min(vak * 0.9, h * im.naturalWidth / im.naturalHeight), hh = w * im.naturalHeight / im.naturalWidth;
+        const h = WKK.plank.icoon * A * (e.q.k === 'kalebas' ? 1.15 : ISLOT.basis[e.q.k] ? ISLOT.groot : 1), w = Math.min(vak * 0.9, h * im.naturalWidth / im.naturalHeight), hh = w * im.naturalHeight / im.naturalWidth;
         const t = () => ctx.drawImage(im, x - w / 2, staan - hh, w, hh);
         if (gekozen) wkk.na.push(() => wkkGloed(t, A, x, staan - hh / 2, 0.5 * A)); else { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 0.03 * A; ctx.shadowOffsetY = 0.01 * A; t(); ctx.restore(); }
         r = wkkScherm(x - w / 2, staan - hh, w, hh);
@@ -46240,7 +46240,7 @@ function kivMantelToon(){
       const q = k && MPC_WINKEL.find(w => w.k === k); if (!q) return;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'km-haak'; b.dataset.i = i;
       b.style.left = KM.pos[i][0] + '%'; b.style.top = KM.pos[i][1] + '%';
-      b.innerHTML = '<img src="' + wkkBeeldSrc(q) + '" alt=""><span class="km-pr"></span>';
+      b.innerHTML = '<img src="' + wkkBeeldSrc(q) + '" alt=""' + (ISLOT.basis[q.k] ? ' style="--g:' + ISLOT.groot + '"' : '') + '><span class="km-pr"></span>';
       b.onmouseenter = () => kivSel(i);
       b.onclick = () => { const dubbel = mpcDubbelKlik('kiv' + i); kivSel(i); if (dubbel) wkkKoop(); };   // een klik kiest, dubbelklik of Buy koopt
       haken.append(b);
@@ -47130,6 +47130,7 @@ const ISLOT = {
   // effect van basis (en voor de slangen hun eigen getallen in fangsXL). Op verzoek (06-12-2026)
   lading: { bones: 2, bonesXL: 5, antsXL: 2 },
   basis: { bonesXL: 'bones', fangsXL: 'fangs', antsXL: 'ants' },
+  groot: 1.25,                                      // een groot ding staat zoveel groter op de plank, aan de mantel en (de zak) op de grond
   // de wolk: blijft liggen waar je hem gooit; breed en hoog in Amir. Hij verblindt geen vijanden meer.
   // Een speler in de wolk (Amir of een teamgenoot) is voor schutters niet goed te zien: elk projectiel mist hem (islotInWolk).
   // De wolk is anderhalf keer zo groot als eerst (1,15 en 1,1), met meer en grotere plukken (deelR) zodat hij net zo dicht oogt
@@ -47648,7 +47649,7 @@ function islotTeken(groundY, scale, cx){
         const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(' + kl + ',1)'); g.addColorStop(1, 'rgba(' + kl + ',0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
       const zak = islotImg(ISLOT.info[e.zakK || 'fangs'].img);
       if (!e.zakWeg && zak.complete && zak.naturalWidth){
-        const hh = ISLOT.fangs.zak * CHAR_H * scale, ww = hh * zak.naturalWidth / zak.naturalHeight;
+        const hh = ISLOT.fangs.zak * CHAR_H * scale * (ISLOT.basis[e.zakK] ? ISLOT.groot : 1), ww = hh * zak.naturalWidth / zak.naturalHeight;
         const wig = e.staat === 'zak' ? Math.sin(e.t * 40) * 0.12 * Math.min(1, e.t * 2) : 0;
         ctx.globalAlpha = 1; ctx.save(); ctx.translate(islotScherm(e.zx, cx), gy); ctx.rotate(wig); ctx.drawImage(zak, -ww / 2, -hh, ww, hh); ctx.restore();
       }
