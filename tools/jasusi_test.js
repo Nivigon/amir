@@ -88,7 +88,8 @@ const srv = http.createServer((q, r) => {
     await wacht(2500); await foto('raid_vermomd');
     // toeslaan: de speler ver buiten, de balk kort
     await p.evaluate(px => { RAID_JAS.sabo.wal = 2; RAID_JAS.sabo.huis = 2; world = px + 900; ph = 0; facing = -1;
-                             pvp.coop.jasRonde = 3; jasToeslaan(pvp.coop, jasDorp()); }, w.px);
+                             pvp.coop.jasRonde = 3; pvp.coop.jasZak = Object.assign(pvp.coop.jasZak || {}, { kooi: [false, false, false, false, false, false] });   // de poort, niet de kooi
+                             jasToeslaan(pvp.coop, jasDorp()); }, w.px);
     await wacht(300);
     meld(await p.evaluate(() => pvp.banner === 'Spies have been spotted in the village!'), 'de melding Spies have been spotted in the village!');
     await p.evaluate(px => { world = px + 900; }, w.px);
@@ -120,6 +121,21 @@ const srv = http.createServer((q, r) => {
     for (let i = 0; i < 260 && !huis; i++){ await wacht(250); huis = await p.evaluate(() => jasusis.some(s => s.state === 'sabo' && s.saboK === 'huis')); }
     meld(huis, 'de poort kapot: hij saboteert de deur van het dorpshoofd');
     if (huis){ await p.evaluate(() => { const s = jasusis.find(s => s.saboK === 'huis'); world = s.x + 500; }); await wacht(600); await foto('raid_huis'); }
+    // de kooi van het dorpshoofd: een spion maakt hem open, het beest loopt rond de kooi en valt alleen aan wie dichtbij komt
+    const kooi = await p.evaluate(() => { const k = dkLijst.find(k => k.open === 'spion'); return k && { x: k.x, fase: k.st.fase }; });
+    meld(kooi && kooi.fase === 'dicht', 'de kooi bij de baobab staat dicht (' + JSON.stringify(kooi) + ')');
+    if (kooi){
+      await p.evaluate(x => { jasusis.length = 0; const s = makeJasusi(x + 900, -1, false); s.base = 0; s.raid = true; s.doelK = 'kooi'; jasusis.push(s);
+                              RAID_JAS.sabo.kooi = 1.5; world = x + 3800; ph = 0; }, kooi.x);
+      let open = false;
+      for (let i = 0; i < 80 && !open; i++){ await wacht(250); open = await p.evaluate(() => hyenas.some(h => h.terrein)); }
+      meld(open, 'de spion maakt de kooi open en het beest stapt eruit');
+      await wacht(5000);
+      const ver = await p.evaluate(x => hyenas.filter(h => h.terrein).map(h => Math.abs(h.x - x) / (CHAR_H * nowScale())), kooi.x);
+      meld(ver.length && ver.every(d => d < 4.5), 'speler ver weg: het beest blijft rond de kooi (' + ver.map(d => d.toFixed(1)) + ' Amir)');
+      await p.evaluate(x => { world = x + 600; }, kooi.x); await wacht(2500); await foto('raid_kooi');
+      meld(await p.evaluate(() => hyenas.some(h => h.terrein && (h.state === 'storm' || h.state === 'dreigen' || (h.state === 'komen' && h.show === 'loop')))), 'speler dichtbij: het beest valt aan');
+    }
     meld(fout.length === 0, 'geen fouten in de console (' + fout.length + ')');
   } catch (e){ console.log('FOUT', e.message); fouten++; }
   await b.close(); srv.close();

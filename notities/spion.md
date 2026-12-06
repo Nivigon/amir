@@ -91,12 +91,24 @@ tweede keer legt er nog een laagje onder, dus alleen op vers geknipte frames). E
 
 ## The Raid (`RAID_JAS`, alleen bij de host; Co-op solo ook)
 
-- Er loopt hooguit een dadelverkoper tegelijk rond, tussen de poort en het huis van het dorpshoofd (`RAID_JAS.goed`, op
-  verzoek van de opdrachtgever: meer tegelijk werkte niet). Is hij onthuld of dood, dan komt er aan het begin van de
-  volgende ronde een nieuwe (`jasRaidRonde`, `jasVul`).
-- Vanaf ronde 2 trekt de host per ronde uit een dubbele zak (regel 16) of ze toeslaan: Sometimes 2 op 6, Often 4 op 6
-  (de lobbyregel **Spies (The Raid)** onder Rounds, `spionnen`: 1, 2 of 0 voor Off). Dan 6 tot 16 s in de ronde de
-  melding **Spies have been spotted in the village!** (3,5 s, pas dan: bij de start meldt het spel niets) en de onthulling. Er is er maar een.
+- Er lopen zoveel dadelverkopers tegelijk rond als de lobbyregel **Spies per strike** zegt (`spionAantal`, 1 tot 3,
+  `jasRaidAantal`; standaard 1, `RAID_JAS.goed`: eerder liepen er meer en dat werkte niet goed, dus meer is een keuze in
+  de lobby), elk in een eigen stuk dorp tussen de poort en het huis van het dorpshoofd. Is er een onthuld of dood, dan
+  vult `jasVul` aan het begin van de volgende ronde aan (`jasRaidRonde`).
+- Vanaf ronde 2 trekt de host per ronde uit een dubbele zak (regel 16) of ze toeslaan: Sometimes 2 op 6, Often 4 op 6,
+  Every round 6 op 6 (de lobbyregel **Spies (The Raid)** onder Rounds, `spionnen`: 1, 2, 3 of 0 voor Off). Dan 6 tot 16 s
+  in de ronde de melding **Spies have been spotted in the village!** (3,5 s, pas dan: bij de start meldt het spel niets)
+  en de onthulling, van zoveel spionnen als Spies per strike zegt.
+- De kooi van het dorpshoofd (06-12-2026): een kleine kooi met een hyena bij de baobab (`dierkooien` met `open: 'spion'`,
+  x -11560, deurtje naar het dorp). Hij blijft dicht; een spion die toeslaat kiest hem uit een dubbele zak (2 op 6,
+  `RAID_JAS.kooi.zak`, een spion per keer, niet als de poort al kapot is of hij de kalebas steelt) in plaats van de poort.
+  Hij hakt dan 5 s aan de grendel (**Unlocking**, melding *A spy is opening the chief's cage!*), het deurtje zwaait open,
+  het beest stapt eruit en richt zich op tot zijn volle maat (*The spy set the beast loose!*), en de spion gaat door naar de
+  poort. Het beest is een vijand van Co-op (`raidKooiLos`, telt mee voor de ronde) met `terrein` (`raidTerrein`,
+  `raidTerreinStap` in `updateHyena`): staat zijn doelspeler verder dan 12 Amir (`RAID_JAS.kooi.bereik`) of achter de dichte
+  poort, dan wandelt hij binnen 3 Amir rond de kooi (op verzoek: simpel rondlopen, anders stond hij binnen tegen de poort te
+  wachten). Aan het begin van een ronde zit er weer een hyena in (`raidKooienVol`). De kleine kooi op verzoek: het beest groeit
+  bij het uitstappen vanzelf (`DKOOI.open.groei`). De dorpeling wacht vlakbij (`DRP.veilig`, -11700).
 - Zijn doel (`jasRaidDoel`): de binnenkant van de poort, in de gang tegen de planken (het dorpseind van het blok van de poort, `jasPoortBinnen`;
   vanaf dan is de gang voor iedereen zichtbaar, `gangGezien`), en als de poort
   kapot is de deur van het huis. Voor het huis nemen we de spionnen die het verst van het huis staan, en de balk loopt
@@ -128,7 +140,8 @@ doelspeler) en `hitJasusi` met `mpcHitDoor`. De dolk raakt in het tekenblok, dus
 ## Sandbox
 
 Onder Vijanden, de rij **Jasusi (spy)**: **Spy** (meteen actief), **Disguised** (vermomd; E laat hem praten), **Reveal**
-(alle vermomde onthullen) en **Saboteur** (een spion met een doel in The Raid: zet eerst Raid wall neer onder Savannedorp).
+(alle vermomde onthullen), **Saboteur** (een spion met een doel in The Raid: zet eerst Raid wall neer onder Savannedorp) en **Spy cage** (een kleine kooi
+voor je uit en een spion die hem openmaakt).
 
 ## Nog open
 
