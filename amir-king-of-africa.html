@@ -26495,10 +26495,23 @@ function kovuLevend(v){ return v && !v.dead && !(v.hp <= 0) && !/^(dying|dood|de
 // zodat een sprong niets aan- of uitzet; een vijand op een dak of galerij boven of onder hem telt niet, wordt niet trager en
 // gloeit niet. Een schutter (de kruisboogbandiet) raakt hem ook van een ander niveau, die telt wel.
 let kovuVloer = 0;
-function kovuRaakt(v){
-  if (!kovuLevend(v) || !Number.isFinite(v.x) || Math.abs(v.x - playerX()) > KOVU.bereik * kovuA()) return false;
+function kovuRaakt(v, px = playerX(), vloer = kovuVloer){
+  if (!kovuLevend(v) || !Number.isFinite(v.x) || Math.abs(v.x - px) > KOVU.bereik * kovuA()) return false;
   if (v.base == null || kruisbogen.indexOf(v) >= 0) return true;
-  return Math.abs(v.base - kovuVloer) <= kovuA() * 0.8;
+  return Math.abs(v.base - vloer) <= kovuA() * 0.8;
+}
+// de wakkere Kovu's van de teamgenoten (06-12-2026, op verzoek): ieder stuurt in zijn stand 's' mee of zijn Kovu wakker is
+// (kw) en op welke vloer hij staat (kv); een keer per beeld verzameld in kovuStap. Zo vertraagt de Kovu van een gast ook
+// op de host, die de vijanden beweegt, en ziet iedereen dezelfde groene randen. Het stapelt niet: wie binnen een of meer
+// wakkere Kovu's staat is KOVU.traag trager, een keer.
+const kovuAnderen = [];
+function kovuAnderenStap(){
+  kovuAnderen.length = 0;
+  if (!pvp || !pvp.coop) return;
+  for (const p of pvpAnderen()){
+    const A = pvp.anders[p], m = A && (A.nu || A.g);
+    if (m && m.kw && !m.d && Number.isFinite(m.x)) kovuAnderen.push({ x: m.x, vloer: Number.isFinite(m.kv) ? m.kv : 0 });
+  }
 }
 // hoeveel vijanden er nu om hem heen staan die hem kunnen raken (kovuRaakt)
 function kovuTel(){
@@ -26508,6 +26521,7 @@ function kovuTel(){
 }
 function kovuStap(dt){
   for (let i = kovuFlitsen.length - 1; i >= 0; i--) if ((kovuFlitsen[i].t += dt) > KOVU.flitsDuur) kovuFlitsen.splice(i, 1);   // ook zonder Kovu: de flits van een teamgenoot
+  kovuAnderenStap();                                 // de wakkere Kovu's van de teamgenoten (kovuTraagK)
   kovuVoorbakAan = kovuAan();
   if (!kovuVoorbakAan){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); kovuVijandGloed(dt); return; }
   kovuLaad(); stokSkinLaad(kovuSkin()); if (kovuNaast() === 'ardhi') ardhiLaad();   // de druppel van Ardhi's Grip
@@ -26774,7 +26788,10 @@ function kovuAuraPaneel(){
 function kovuAuraPaneelUit(){ const d = document.getElementById('kovuaurapaneel'); if (d) d.style.display = 'none'; }
 // de vertraging van een vijand in zijn buurt: zijn dt maal dit (updateBandieten, updateSchildmannen)
 function kovuTraagK(s){
-  return kovuWakker && s && kovuRaakt(s) ? 1 - KOVU.traag : 1;
+  if (!s) return 1;
+  if (kovuWakker && kovuRaakt(s)) return 1 - KOVU.traag;
+  for (const k of kovuAnderen) if (kovuRaakt(s, k.x, k.vloer)) return 1 - KOVU.traag;   // de Kovu van een teamgenoot, niet gestapeld
+  return 1;
 }
 // de taaiheid: een klap kost hem zoveel (hurtPlayer)
 function kovuTaaiK(){ return kovuWakker ? KOVU.taai : 1; }
@@ -57252,7 +57269,7 @@ function stunLabelTeken(sx, topY, s, scale){
 // (het litteken, War Veteran's Scar); het komt en gaat met zijn gloed (s.kovuG, de golf), dus mee met het groen
 function kovuIcoTeken(sx, topY, s, scale){
   if (!s || !(s.kovuG > 0.02) || s.hp <= 0 || s.state === 'dood') return;
-  if (kovuWakker && kovuTraagK(s) >= 1) return;              // wakker maar buiten bereik: niet trager, geen teken
+  if ((kovuWakker || kovuAnderen.length) && kovuTraagK(s) >= 1) return;   // wakker maar buiten bereik: niet trager, geen teken
   const ah = CHAR_H * scale, h = hpBalkHoog(ah), w = ah * HP_BALK_MAAT.breed;
   const r = Math.max(5, ah * 0.034), x = sx - w / 2 + r, y = topY - ah * 0.1 + r + Math.max(1.5, ah * 0.008);
   ctx.save();
@@ -90253,7 +90270,7 @@ function pvpStap(rdt){
     pvpZendSnel(Object.assign({ t: 's', q: ++pvp.qs, tm: +pvpNu().toFixed(3), ak: pvp.coop && !pvp.host && pvp.nets[0] ? pvp.nets[0].v.q : undefined, x: Math.round(playerX()), h: Math.round(ph), f: facing, hu: +hurt.toFixed(2),
       sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
       iv: invuln > 0 ? 1 : 0, bk: pvp.coop && stokBlokOp() ? 1 : undefined, du: +duckT.toFixed(2), ds: +duckShare.toFixed(2), ...mkSpeerZend(),
-      bl: pvpBlindT > 0 ? 1 : undefined, lm: pvp.levens || undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof; lm: mijn maximum aan levens (Extra life uit de winkel), ook in Co-op, anders tekent de ander mij met zijn eigen maximum   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
+      bl: pvpBlindT > 0 ? 1 : undefined, kw: pvp.coop && kovuWakker ? 1 : undefined, kv: pvp.coop && kovuWakker ? Math.round(kovuVloer) : undefined, lm: pvp.levens || undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof; lm: mijn maximum aan levens (Extra life uit de winkel), ook in Co-op, anders tekent de ander mij met zijn eigen maximum   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
   }
   if (pvp.coop) mpcVriesWacht(rdt);                 // Co-op: een freeze die niet afloopt laat Amir niet voorgoed staan
   if (pvp.coop) mpcSlagWacht(rdt);                  // Co-op: een slag die op een frame blijft staan gaat los, en de stand gaat naar de tester-logging

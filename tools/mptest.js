@@ -585,6 +585,17 @@ async function kovuRaakProef(R){
   await G.page.evaluate(() => { kovuFlitsen.length = 0; });
   await H.page.evaluate(s => { kovuZak = [true]; atkStok = s; atkFrame = STOK.actief[s][0]; const b = bandieten.find(q => q.mpId != null); if (b){ b.hp = 9; b.inv = 0; hitBandiet(b); } atkStok = null; atkFrame = -1; }, await H.page.evaluate(slag));
   meld(await tot(G.page, () => kovuFlitsen.length === 1 && kovuFlitsen[0].ander, null, 3000), 'de gast ziet de speciale treffer van de host');
+  // de vertraging van de gast (06-12-2026): alleen de Kovu van de gast wakker, de host ver weg. De host beweegt de vijanden,
+  // dus de bandiet bij de gast moet op de host trager zijn; allebei wakker is nog steeds een keer KOVU.traag, niet gestapeld
+  await H.page.evaluate(() => { kovuTel = () => 0; kovuWakker = false; kovuNaT = 0; });
+  const gx = await G.page.evaluate(() => Math.round(playerX()));
+  await H.page.evaluate(x => { const b = bandieten.find(q => q.mpId != null); if (b){ b.hp = 99; b.x = x - 40; } }, gx);
+  meld(await tot(H.page, () => { const b = bandieten.find(q => q.mpId != null); return !kovuWakker && b && Math.abs(kovuTraagK(b) - (1 - KOVU.traag)) < 1e-9; }, null, 4000), 'alleen de gast wakker: de host vertraagt de bandiet bij de gast');
+  meld(await tot(H.page, () => { const b = bandieten.find(q => q.mpId != null); return b && b.kovuG > 0.5; }, null, 4000), 'de host ziet de groene rand van de Kovu van de gast');
+  await H.page.evaluate(x => { world = x; kovuTel = () => 5; }, gx);
+  meld(await tot(H.page, () => { const b = bandieten.find(q => q.mpId != null); return kovuWakker && b && kovuAnderen.length === 1 && Math.abs(kovuTraagK(b) - (1 - KOVU.traag)) < 1e-9; }, null, 4000), 'allebei wakker: een keer trager, niet gestapeld');
+  await G.page.evaluate(() => { kovuTel = () => 0; kovuWakker = false; kovuNaT = 0; });
+  meld(await tot(H.page, () => kovuAnderen.length === 0, null, 4000), 'de gast slaapt weer: de host rekent niet meer met hem');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --kovuduka: Duka en Kovu in Co-op. Beiden met de stokken en de bijl, in de winkel. De gast geeft Duka de bijl (E bij de
