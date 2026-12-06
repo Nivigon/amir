@@ -1033,6 +1033,9 @@
   .wkk-ups button:hover{border-color:#a8743e}
   .wkk-ups button.aan{border-color:#f2c75a;box-shadow:inset 0 0 0 1px #a8743e,0 0 0 2px rgba(242,199,90,.35)}
   .wkk-doek.metups .wkk-sfeer,.wkk-doek.metups .wkk-bron{display:none}   /* met upgrades geen ruimte voor het citaat */
+  /* de upgrades staan vast onderaan, boven de prijs: een andere uitleg laat ze niet verspringen, zodat een dubbelklik op een regel raak blijft */
+  .wkk-doek.metups .wkk-ups{margin-top:auto;padding-top:8px}
+  .wkk-doek.metups .wkk-prijs{margin-top:0;height:42px;box-sizing:border-box}
   .wkk-prijs{margin-top:auto;padding-top:4px;flex-shrink:0;font-size:30px;display:flex;align-items:center;gap:6px;color:#2e1a0c}
   .wkk-prijs i{width:28px;height:28px;background:url(design/winkel_ui/munt.png) center/contain no-repeat}
   .wkk-prijs.niet{color:#8a3a22}
@@ -1046,6 +1049,12 @@
   .wkk-koop.vk.uit{filter:sepia(.4) saturate(1.2) hue-rotate(-18deg) brightness(.6) drop-shadow(0 4px 3px rgba(0,0,0,.5))}
   .wkk-verkoop.weg{display:none}
   .wkk-verkoop.duur{opacity:.5}
+  /* de vraag na een dubbelklik op het upgradeknopje boven een ding (wkkVraag): de volgende upgrade kopen, OK of No */
+  .wkk-vraag{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:300px;padding:18px 20px 16px;background:#3b2616;border:3px solid #1c1008;border-radius:6px;box-shadow:inset 0 0 0 2px #a8743e,0 10px 24px rgba(0,0,0,.6);color:#f3dfb4;text-align:center;font:15px/1.3 Georgia,serif;z-index:5}
+  .wkk-vraag b{display:block;font:400 21px/1.15 'Bree Serif',Georgia,serif;color:#ffe6a6;margin-bottom:6px}
+  .wkk-vraag p{margin:0 0 14px}
+  .wkk-vraag .rij{display:flex;justify-content:center;gap:14px}
+  .wkk-vraag .wkk-knop{position:static;width:110px;height:56px;font-size:20px}
   #winkelui.kivm .wkk-verkoop{display:none!important}
   #wkinfoverkoop{align-self:stretch;margin-top:6px;font-size:14px;font-weight:800;padding:7px 12px;border-radius:3px;border:3px solid #26262a;color:#ffd2a0;background:#7a3a12;font-family:Georgia,'Times New Roman',serif;cursor:pointer}
   #wkinfoverkoop.weg{display:none}
@@ -3508,6 +3517,7 @@
       <button type="button" class="wkk-knop wkk-klein" id="wkkklaar">Ready</button>
       <div class="wkk-draag" id="wkkdraag"></div>
       <div class="wkk-tip weg" id="wkktip"></div>
+      <div class="wkk-vraag weg" id="wkkvraag"><b id="wkkvraagnaam"></b><p id="wkkvraagtekst"></p><div class="rij"><button type="button" class="wkk-knop" id="wkkvraagja">OK</button><button type="button" class="wkk-knop" id="wkkvraagnee">No</button></div></div>
     </div>
     <div class="wkdoos">
       <i class="wktand l"></i><i class="wktand r"></i>
@@ -44731,7 +44741,7 @@ const WKK = {
           zilverhart: 'team', bennu: 'team', geef: 'team' },
   speerBeeld: { speer: null, pathfinder: 'design/speer/pathfinder/jav.png', piercer: 'design/speer/piercer/jav.png', ardhireach: 'design/speer/ardhi/jav.png' }
 };
-const wkk = { aan: false, verkoop: false, cat: 0, i: 0, upg: null, rects: [], borden: [], schud: null, imgs: {}, plank: null, na: [] };
+const wkk = { aan: false, verkoop: false, cat: 0, i: 0, upg: null, rects: [], borden: [], upKnop: [], schud: null, imgs: {}, plank: null, na: [] };
 // na het schemer van de kamer (binnenNa): wat leesbaar en helder moet blijven, in wkkTeken klaargezet
 function wkkNaTeken(){ const L = wkk.na; wkk.na = []; if (!wkkAan()) return; for (const f of L) f(); }
 function wkkImg(src){ return wkk.imgs[src] || (wkk.imgs[src] = loadQuiet([src])); }
@@ -44837,6 +44847,13 @@ function wkkUpStand(q){
   const open = ups.filter(u => !mpcWinkelHeb(u));
   return { n: ups.length, open: open.length, klaar: mpcWinkelHeb(q) && open.some(u => !mpcWinkelNiet(u)) };
 }
+// het knopje raakbaar maken: in de tekenbeurt zelf (zoals wkk.rects), want na het tekenen staat de transform anders;
+// een dubbelklik erop vraagt of je de volgende upgrade koopt (wkkVraag)
+function wkkUpRaak(e, x, y, A, i){
+  const st = wkkUpStand(e.q); if (!st || !st.open) return;
+  const r = 0.105 * A, bx = x + WKK.label.B * A * 0.55, by = y + 0.05 * A;
+  wkk.upKnop.push({ i, r: wkkScherm(bx - r * 1.3, by - r * 1.3, r * 2.6, r * 2.6) });
+}
 function wkkUpTeken(e, x, y, A){
   const st = wkkUpStand(e.q); if (!st) return;
   const r = 0.105 * A, bx = x + WKK.label.B * A * 0.55, by = y + 0.05 * A, t = performance.now() / 1000;
@@ -44873,7 +44890,7 @@ function wkkDoekRand(){
 }
 // tekenen, achter de personages (winkelAchter): de bordjes, de uitstalplek, de dingen en hun labels
 function wkkTeken(b, groundY, scale, cx, A){
-  wkk.rects = []; wkk.borden = []; wkk.na = [];
+  wkk.rects = []; wkk.borden = []; wkk.upKnop = []; wkk.na = [];
   if (kivMantel()) return;                           // bij Kivuli geen bordjes en uitstalplek: zijn mantel (DOM) is het scherm
   const n = wkkNu();
   if (!n) return;
@@ -44927,7 +44944,7 @@ function wkkTeken(b, groundY, scale, cx, A){
             r = wkkScherm(x - w / 2, y, w, h);
           }
         }
-        const ly = ry + rh * 0.74; wkk.na.push(() => { wkkLabel(e, x, ly, A, gekozen); wkkUpTeken(e, x, ly, A); });
+        const ly = ry + rh * 0.74; wkk.na.push(() => { wkkLabel(e, x, ly, A, gekozen); wkkUpTeken(e, x, ly, A); }); wkkUpRaak(e, x, ly, A, i);
         if (r) wkk.rects.push({ i, r });
       });
     }
@@ -44944,7 +44961,7 @@ function wkkTeken(b, groundY, scale, cx, A){
         if (gekozen) wkk.na.push(() => wkkGloed(t, A, x, staan - hh / 2, 0.5 * A)); else { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 0.03 * A; ctx.shadowOffsetY = 0.01 * A; t(); ctx.restore(); }
         r = wkkScherm(x - w / 2, staan - hh, w, hh);
       }
-      wkk.na.push(() => { wkkLabel(e, x, staan + 0.2 * A, A, gekozen); wkkUpTeken(e, x, staan + 0.2 * A, A); });
+      wkk.na.push(() => { wkkLabel(e, x, staan + 0.2 * A, A, gekozen); wkkUpTeken(e, x, staan + 0.2 * A, A); }); wkkUpRaak(e, x, staan + 0.2 * A, A, i);
       if (r) wkk.rects.push({ i, r });
     });
   }
@@ -46135,7 +46152,7 @@ function winkelUIOpen(){
   paused = !(typeof mpCoopAan === 'function' && mpCoopAan() && pvp.coop.ep); winkelUIAan = true; winkelTerug = null; wkKeus = null;
   // de winkel als kamer (WKK): het spel loopt door, zodat de marktman en de teamgenoten bewegen; de toetsen kiezen
   wkk.aan = wkkKan(); winkelUIEl.classList.toggle('kamer', wkk.aan);
-  if (wkk.aan){ paused = false; wkk.upg = null; wkk.i = 0; wkk.verkoop = false; }
+  if (wkk.aan){ paused = false; wkk.upg = null; wkk.i = 0; wkk.verkoop = false; wkkVraagDicht(); }
   winkelUIEl.classList.toggle('kivm', !!(wkk.aan && kiv.aan && kiv.mijnUI));   // Kivuli: zijn mantel in plaats van het doek
   for (const k in keys) keys[k] = false;          // geen toets blijft 'ingedrukt' hangen
   atkKeyHeld = false;
@@ -92183,6 +92200,12 @@ function wkkKoop(){
 }
 function wkkToets(e){
   if (kivMantel()) return kivMantelToets(e);
+  if (wkk.vraag){                                    // de vraag staat open: Enter of spatie is OK, Escape of N is No, de rest wacht
+    const k = e.key; e.preventDefault();
+    if (k === 'Enter' || k === ' ') wkkVraagJa();
+    else if (k === 'Escape' || k === 'n' || k === 'N' || k === 'Backspace') wkkVraagDicht();
+    return true;
+  }
   const n = wkkNu(); if (!n){ if (wkk.verkoop) wkkVerkoopZet(false); return false; }
   const k = e.key;
   if (k === 'ArrowLeft' || k === 'ArrowRight'){
@@ -92209,6 +92232,7 @@ function wkkToets(e){
 }
 function wkkRaak(x, y){
   const in_ = r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+  for (const u of wkk.upKnop) if (in_(u.r)) return { up: u.i };   // het upgradeknopje ligt over het ding heen
   for (const b of wkk.borden) if (in_(b.r)) return { bord: b.i };
   for (const d of wkk.rects) if (in_(d.r)) return { ding: d.i };
   return null;
@@ -92224,13 +92248,43 @@ addEventListener('pointermove', e => {
 addEventListener('pointerdown', e => {
   if (!wkkAan()) return;
   if (e.target.closest && e.target.closest('#wkkamer')) return;   // het doek en de knoppen hebben hun eigen klik
+  if (wkk.vraag){ e.preventDefault(); e.stopPropagation(); wkkVraagDicht(); return; }   // een klik naast de vraag is No
   const h = wkkRaak(e.clientX, e.clientY); if (!h) return;
   e.preventDefault(); e.stopPropagation();
+  if (h.up != null){                                 // het upgradeknopje: een klik kiest het ding, een dubbelklik vraagt of je de volgende upgrade koopt
+    if (mpcDubbelKlik('wkkup' + wkk.cat + '_' + h.up)) wkkVraagOpen(h.up); else wkkKies(null, h.up);
+    return;
+  }
   if (h.bord != null){ mpcDubbel = { id: null, t: 0 }; wkkKies(h.bord, 0); return; }
   const dubbel = mpcDubbelKlik('wkk' + wkk.cat + '_' + h.ding);
   if (dubbel && h.ding === wkk.i && !wkk.upg) wkkKoop(); else wkkKies(null, h.ding);
 }, true);
 document.getElementById('wkkkoop').onclick = () => wkkKoop();
+// de vraag na een dubbelklik op het upgradeknopje: de volgende upgrade die je kunt kopen (in de volgorde van het doek),
+// OK koopt hem zoals Buy (goud, Undo, de marktman), No sluit de vraag
+function wkkVolgendeUp(q){
+  const open = wkkUpgrades(q).filter(u => !mpcWinkelHeb(u));
+  return open.find(u => !mpcWinkelNiet(u)) || open[0] || null;
+}
+function wkkVraagOpen(i){
+  const n = wkkNu(), e = n && n.lijst[i]; if (!e || wkk.verkoop) return;
+  const u = wkkVolgendeUp(e.q);
+  if (!u){ wkkKies(null, i); return; }
+  const niet = mpcWinkelNiet(u);
+  wkkKies(null, i, u);                               // het doek toont de upgrade, zodat je ziet wat het is
+  if (niet){ winkelSchud('wkkkoop', niet); return; }  // niet te koop (te weinig goud, eerst het ding zelf): geen vraag, wel waarom
+  wkk.vraag = { i, u };
+  document.getElementById('wkkvraagnaam').textContent = u.naam;
+  document.getElementById('wkkvraagtekst').textContent = 'Buy the next upgrade for ' + mpcWinkelPrijs(u) + ' gold?';
+  document.getElementById('wkkvraag').classList.remove('weg');
+}
+function wkkVraagDicht(){ wkk.vraag = null; const v = document.getElementById('wkkvraag'); if (v) v.classList.add('weg'); }
+function wkkVraagJa(){
+  const v = wkk.vraag; wkkVraagDicht(); if (!v) return;
+  wkkKies(null, v.i, v.u); wkkKoop();
+}
+document.getElementById('wkkvraagja').onclick = () => wkkVraagJa();
+document.getElementById('wkkvraagnee').onclick = () => wkkVraagDicht();
 document.getElementById('wkkverkoop').onclick = () => wkkVerkoopZet(!wkk.verkoop);
 document.getElementById('wkkundo').onclick = () => mpcUndo();
 document.getElementById('wkkdicht').onclick = () => winkelUIDicht();
@@ -92273,7 +92327,7 @@ function wkkToon(){
   const lijstUps = basis ? wkkUpgrades(basis) : [];
   if (lijstUps.length){
     const kop = document.createElement('span'); kop.className = 'wkk-upkop'; kop.textContent = 'Upgrades'; ups.append(kop);
-    const hint = document.createElement('small'); hint.className = 'wkk-uphint'; hint.textContent = 'Click one or use the arrow keys'; ups.append(hint);
+    const hint = document.createElement('small'); hint.className = 'wkk-uphint'; hint.textContent = 'Click to pick, double-click to buy'; ups.append(hint);
     const regel = (u, isBasis) => {
       const b = document.createElement('button'), uHeb = mpcWinkelHeb(u), uNiet = !uHeb && mpcWinkelNiet(u);
       const aan = isBasis ? !wkk.upg : wkk.upg === u;
@@ -92286,7 +92340,12 @@ function wkkToon(){
       else if (uNiet && !isBasis && !mpcWinkelHeb(basis)) { em.className = 'slot'; em.title = uNiet; }
       else { em.textContent = mpcWinkelPrijs(u); em.className = 'munt'; }
       if (!isBasis){ b.onmouseenter = () => wkkTip(b, u); b.onmouseleave = () => wkkTip(null); }
-      b.onclick = () => { wkkTip(null); wkkKies(null, null, isBasis || wkk.upg === u ? null : u); };
+      b.onclick = () => {                            // een klik kiest, een dubbelklik koopt (zoals Buy)
+        wkkTip(null);
+        const id = 'wkkregel_' + u.k, al = isBasis ? !wkk.upg : wkk.upg === u;
+        if (mpcDubbelKlik(id) && al){ wkkKoop(); return; }
+        wkkKies(null, null, isBasis || wkk.upg === u ? null : u);
+      };
       ups.append(b);
     };
     regel(basis, true);
