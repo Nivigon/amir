@@ -1688,17 +1688,20 @@ gezet hebt (`islotStaat`), en verdwijnt weer als het laatste op is.
 | Sack o' Bones | 25 | 2 charges (`ISLOT.lading`). Een witte stofwolk van 7 s (1,725 Amir breed, 1,65 hoog, 18 plukken per s en 24 in de plof; op verzoek van 06-12-2026 een seconde langer en dichter), hij verblindt niemand; wie erin staat (ook een teamgenoot) wordt door geen projectiel geraakt: bout, dolk, gif en vogel vliegen erdoor (`islotInWolk`) |
 | Sack o' Fangs | 30 | de zak valt op de looplijn, twee zwarte slangen met gouden banden komen eruit (de tweede iets later, de andere kant op), elk met een ring en bolletjes in de kleur van de eigenaar (`islotSlangKleur`, de naamkleur uit `MP_NAAM.kleur`). Ze glippen langs de vijand en bijten van achteren (liefst elk een andere vijand), 2 beten of 12 s per slang, en iets kleiner getekend (`maat` 0,88; op verzoek van 06-12-2026, was 6 beten op ware grootte). Vijanden jagen er niet op, maar een slag die een slang raakt kost hem een leven: hij heeft er 2 (`ISLOT.fangs.leven`), de eerste klap kleurt hem even rood. Het raakmoment per soort staat in `ISLOT_SLANG_RAAK` (dezelfde vensters als de treffer op Amir); een vijand die van achteren gebeten wordt draait zich vaak om en slaat. De host beslist en meldt het met `isls`. Op verzoek (30-11-2026) van een slang met 5 beten naar dit: gemiddeld 2 tot 3 kills, als Amir meevecht |
 | Jar o' Fire Ants | 25 | een muur van mieren, 5 s, een Amir breed, voor je; vijanden komen er niet door en wie erin staat deinst terug, projectielen vliegen eroverheen |
-| Larger Sack o' Bones | 50 | de wolk van Sack o' Bones, met 5 charges; het plaatje is het gewone, omgekleurd (`sack_o_bones_xl.png`) |
+| Larger Sack o' Bones | 50 | de wolk van Sack o' Bones, met 5 charges; het plaatje is de rechtse zak uit het Grok-vel (`sack_o_bones_xl.png`) |
 | Larger Sack o' Fangs | 75 | drie slangen met elk 3 beten, op de oude maat (`ISLOT.fangsXL`, de slang draagt zijn `nb`, `maat` en `zakK` mee) |
 | Larger Jar o' Fire Ants | 42 | de mierenmuur, met 2 charges |
 
 De grote spullen (XL, 06-12-2026) zijn het gewone ding met het effect van `ISLOT.basis` (`islotStart` kijkt naar `soort`).
 Charges: `islotTas` telt de charges, `ISLOT.lading` zegt hoeveel er bij een koop (of een buit, of de sandbox) bij komen
 (`islotLading`), en de tas toont een vak per gekocht ding dat nog iets heeft (`islotVakken`, `islotLijst`), zodat een zak met
-5 charges een vak inneemt. Weggooien of verkopen haalt het aangebroken ding eerst weg (`invDingWeg`). De buit van Reinier trekt
-alleen uit de gewone spullen. Een groot ding staat 25% groter op de plank van de winkelkamer, aan de mantel van Kivuli en (de zak van Fangs) op de grond
-(`ISLOT.groot`). De XL-plaatjes zijn in twee kleuren: een deel in de oude kleur (de hals van Bones, de slang op Fangs, de hals en
-het doodshoofd op Ants), de rest nieuw. Nu staan er voorlopige keuzes in; de keuze van de opdrachtgever staat nog open.
+5 charges een vak inneemt. Weggooien of verkopen haalt het aangebroken ding eerst weg (`invDingWeg`). Waar ze vandaan komen: de gewone voorraad van Kivuli
+heeft ze niet (de pool in `kivBesluit` laat `ISLOT.basis` weg); bij een bezoek heeft hij er 2 op 6 een bij (een dubbele zak,
+`KIV.groot`, welke uit de zak `grootSoort`). De kist van Reinier (en later van andere elites) geeft 1 op 4 een groot ding in
+plaats van het gewone (`BUIT.groot`, de zakken `groot` en `itemGroot`, per run zoals de rest van de buit). Een groot ding staat 25% groter op de plank van de winkelkamer, aan de mantel van Kivuli en (de zak van Fangs) op de grond
+(`ISLOT.groot`). De XL-plaatjes zijn de rechtse uit drie Grok-vellen van de opdrachtgever
+(`items/kivuli/bron/*_vel.jpg`), uitgeknipt en licht omgekleurd met `tools/kivuli_xl_knip.py` (Fangs dieper wijnrood, het jute
+van Bones koeler en de rook blauwer groen, de kruik van Ants roder); de schone uitsnede staat in `bron/*_schoon.png`.
 | Oil of Mirrors | 35 | 5 s onzichtbaar voor vijanden (jij en je team zien je op 40% met een glasrand); ze vallen niet aan maar rennen zoekend rond; aanvallen maakt je zichtbaar |
 | Ketemba Clay | 30 | 8 s klei onder je voeten: niet springen, 15% trager, dubbele schade (bovenop de bonus van je wapen); plakstappen, een hardere klap en kleiklonten van je voeten |
 

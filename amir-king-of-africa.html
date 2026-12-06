@@ -45114,6 +45114,7 @@ function wkkTeken(b, groundY, scale, cx, A){
 // rechts. Dan komt Duka soms uit de achterkamer ("Who was THAT?") en gaat de winkel gewoon verder, en soms niet: even
 // stil, een windvlaag, "Duka didn't come." en het team gaat vanzelf de straat weer op.
 const KIV = {
+  groot: [true, true, false, false, false, false],   // zoveel bezoeken van zoveel heeft hij een groot ding bij zich (dubbele zak, 2 op 6)
   dir: 'karakters/kivuli/', w: 333, h: 394, ground: 386, fig: 350, ax: 187, tall: 1.3,
   v: 0.55, vWeg: 0.8,       // lopen en weglopen, in Amir per s
   draaiStap: 7,              // in de draai-clip zet hij vanaf dit frame zijn eerste stap: vanaf dan schuift hij mee (anders loopt hij op zijn plek)
@@ -45202,9 +45203,12 @@ function kivBesluit(ep, tempel){
   const versie = keus === 4 ? kivZak('versie', [1, 2, 3]) : keus;
   const dk = R.kivDuka || 0, duka = dk === 1 ? true : dk === 2 ? false : kivZak('duka', [true, false]);
   // zijn voorraad: de kalebas, en 2 of 3 dingen zonder eis (geen upgrades, geen Give gold); zijn eigen spullen komen later
-  const pool = MPC_WINKEL.filter(q => q.kivuli).map(q => q.k);   // zijn eigen spullen (ISLOT): de kalebas en 2 of 3 daarvan
+  // de grote spullen (ISLOT.basis) zitten niet in de gewone pool: bij een bezoek uit een dubbele knikkerzak (KIV.groot, 2 op 6)
+  // heeft hij er een bij, welke uit een eigen zak; ze vallen verder uit de kist van een elite (BUIT.groot)
+  const pool = MPC_WINKEL.filter(q => q.kivuli && !ISLOT.basis[q.k]).map(q => q.k);   // zijn eigen spullen (ISLOT): de kalebas en 2 of 3 daarvan
   for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  return { v: versie, duka, voorraad: ['kalebas', ...pool.slice(0, 2 + kivZak('aantal', [0, 1]))] };
+  const groot = kivZak('groot', KIV.groot) ? [kivZak('grootSoort', ISLOT.dingen.filter(k => ISLOT.basis[k]))] : [];
+  return { v: versie, duka, voorraad: ['kalebas', ...pool.slice(0, 2 + kivZak('aantal', [0, 1])), ...groot] };
 }
 function kivLaad(){
   if (KIV.frames) return;
@@ -48379,6 +48383,7 @@ const BUIT = {
   goud: 30,                     // het goud voor het gevecht
   kalebas: [1, 1, 2],           // zoveel kalebassen: de knikkers in de zak
   bijl: [2, 10],                // Veteran's Axe: zoveel raak van zoveel (gemiddeld 1 op 5)
+  groot: [1, 4],                // een groot ding van Kivuli (ISLOT.basis) in plaats van het gewone: zoveel raak van zoveel (1 op 4)
   brief: [2, 4],                // het briefje: zoveel raak van zoveel (gemiddeld 1 op 2); welk briefje komt uit een eigen zak, dus je ziet ze eerst allemaal
   wacht: 1.4,                   // zoveel s na zijn dood komt de kist tevoorschijn
   bijlTekst: { sfeer: 'Old, worn, slightly glowing.', nee: 'Not for you.', stok: 'Bring to Duka. He might know more.' },   // het vak van de bijl
@@ -48401,7 +48406,7 @@ function buitTrek(naam, knikkers){
 }
 function buitKans(naam, [raak, van]){ return buitTrek(naam, Array.from({ length: van }, (_, i) => i < raak)); }
 function buitRol(){
-  return { goud: BUIT.goud, item: buitTrek('item', ISLOT.dingen.filter(k => !ISLOT.basis[k])), kalebas: buitTrek('kalebas', BUIT.kalebas),
+  return { goud: BUIT.goud, item: buitKans('groot', BUIT.groot) ? buitTrek('itemGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])) : buitTrek('item', ISLOT.dingen.filter(k => !ISLOT.basis[k])), kalebas: buitTrek('kalebas', BUIT.kalebas),
            bijl: buitBijlKans(), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0 };
 }
 // zit de bijl in deze kist? Met het vinkje van de host (pvp.regels.coop.bijlZeker, Co-op en Survival solo) zeker, maar
