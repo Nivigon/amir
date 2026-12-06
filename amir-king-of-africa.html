@@ -44230,11 +44230,13 @@ function winkelGeheimStap(dt, kruipt, loopt){
   } else G.betrap = 0;
 }
 // ---- de slangen bij de kist in de achterkamer (ACHTER_SLANG) ----
-// Op verzoek (06-12-2026): komt een speler in de achterkamer van de winkel (het geheim, achter het doek), dan staan er
-// zeven knockslangen bij de kist op hem te wachten. Een keer per bezoek: winkelGeheimZet zet het weer klaar (in Co-op bij
-// elk winkelbezoek, in een gewoon level bij het begin en na een dood). In Co-op beslist de host, ook als een gast als
-// eerste binnenkomt, en bij het verlaten van de winkel gaan ze weg (mpcWinkelUit), zodat ze de ronde niet in lopen
-const ACHTER_SLANG = { n: 7, soort: 'knock', tussen: 120, rand: 90 };
+// Op verzoek (06-12-2026): komt de speler met de speler-id vanjonge (zijn testernaam, tlogWie) in de achterkamer van de
+// winkel (het geheim, achter het doek), dan staan er zeven knockslangen bij de kist op hem te wachten; voor ieder ander
+// niet. Een keer per bezoek: winkelGeheimZet zet het weer klaar (in Co-op bij elk winkelbezoek, in een gewoon level bij
+// het begin en na een dood). Elke laptop kijkt naar zijn eigen speler; in Co-op zet de host ze neer (een gast vraagt het
+// met 'achterSlang'), en bij het verlaten van de winkel gaan ze weg (mpcWinkelUit), zodat ze de ronde niet in lopen
+const ACHTER_SLANG = { n: 7, soort: 'knock', tussen: 120, rand: 90, wie: 'vanjonge' };
+function achterSlangVoorMij(){ return tlogNaamNorm(tlogWie()) === ACHTER_SLANG.wie; }
 let achterSlangGedaan = false;
 // de kamer op x als dat de achterkamer van een winkel met een geheim is, anders null
 function achterKamerVan(x){
@@ -44254,13 +44256,17 @@ function achterSlangZet(b){
 }
 function achterSlangStap(){
   if (achterSlangGedaan || !winkelGeheim.aan || (stadTrapFade && !stadTrapFade.gewisseld)) return;
-  const co = mpCoopAan();
-  if (co && !pvp.host) return;                         // Co-op: de host zet ze neer, de gasten krijgen ze met de stand mee
-  let b = dead ? null : achterKamerVan(world);
-  if (!b && co) for (const p of pvp.spelers){ if (p === pvp.mij) continue; const g = pvpAnderNu(p); if (g && (b = achterKamerVan(g.x))) break; }
-  if (!b) return;
+  if (dead || !achterSlangVoorMij()) return;
+  const b = achterKamerVan(world); if (!b) return;
   achterSlangGedaan = true;
+  if (mpCoopAan() && !pvp.host){ pvpZendAan(0, { t: 'achterSlang', x: world }); return; }   // de host zet ze neer, ik krijg ze met de stand mee
   achterSlangZet(b);
+}
+// de host: een gast met die speler-id staat in de achterkamer
+function achterSlangVraag(x){
+  if (achterSlangGedaan || !winkelGeheim.aan) return;
+  const b = achterKamerVan(x); if (!b) return;
+  achterSlangGedaan = true; achterSlangZet(b);
 }
 // weg met de slangen van de achterkamer (Co-op, bij het verlaten van de winkel)
 function achterSlangWeg(){ for (let i = snakes.length - 1; i >= 0; i--) if (snakes[i].achterKist) snakes.splice(i, 1); }
@@ -91392,6 +91398,7 @@ function mpCoopOntvang(m){
   if (m.t === 'epklaar'){ if (!pvp.host) mpEpKlaarLokaal(); return true; }
   if (m.t === 'epnaar'){ if (!pvp.host){ if (C.ep) C.ep.door = true; mpCoopStart(m.i); } return true; }
   if (m.t === 'cg'){ mpcGoudErbij(m.n, m.w); return true; }
+  if (m.t === 'achterSlang'){ if (pvp.host) achterSlangVraag(+m.x); return true; }   // ACHTER_SLANG
   if (m.t === 'kistVraag'){ if (pvp.host) mpcKistNeem(m.i, m.p, !!m.f); return true; }
   if (m.t === 'kistOpen'){ if (!pvp.host) mpcKistOpen(m.i, m.p); return true; }
   if (m.t === 'kistPak'){ if (pvp.host) mpcKistPak(m.i, m.j, m.p); return true; }      // een vak uit de baaskist (BUIT)
