@@ -9,9 +9,10 @@ zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op
   Show Stopper 100); de huidtinten 40). Iets zonder prijs is van iedereen. De pijltjes in de lobby slaan wat je niet hebt over (`mpBroekVrij`),
   en wie alleen de basis heeft mag dezelfde outfit dragen als een teamgenoot (de naambordjes houden ze uit elkaar).
 - **Verdienen** (alleen het script rekent, `ppVerdien`, een keer per regel op `rid`): alleen nog met spelen van Co-op, op
-  verzoek van de opdrachtgever (05-12-2026). Een potje Survival (`eind` zonder episode) geeft 1 per gehaalde ronde
-  (`ronde - 1`: wie in ronde 1 sterft krijgt niets), een uitgespeelde episode of campaign (`eind` met `epAlles`, ook The Clay
-  City solo) geeft `PP_EPISODE` (10). Een gewoon level, feedback en de eerste regel van de dag geven niets meer, en er is
+  verzoek van de opdrachtgever (05-12-2026). Een potje Survival (`eind` zonder episode) geeft 1 per drie gehaalde rondes
+  (`PP_RONDES`, (`ronde - 1`) / 3 naar beneden: wie in ronde 3 sterft krijgt niets, in ronde 4 een; op verzoek van de opdrachtgever
+  (06-12-2026), eerst was het 1 per ronde), een uitgespeelde episode of campaign (`eind` met `epAlles`, ook The Clay
+  City solo) geeft `PP_EPISODE` (5, eerst 10). Een gewoon level, feedback en de eerste regel van de dag geven niets meer, en er is
   geen daglimiet. Een nieuwe naam begint met 20 (`PP_WELKOM`), ook de testers die er al waren. De designer verdient niets en bezit alles.
 - **De designer bezit alles, ook wat er later bijkomt** (op verzoek van de opdrachtgever, 05-12-2026): elke outfit, elke huidtint, elke
   titel (de hele lijst `PP.titels` staat in zijn Wardrobe, en rollen kost hem niets) en elk toekomstig item in
@@ -106,7 +107,7 @@ Wardrobe "No connection" en heeft iedereen alleen de basis.
 const PP_TAB = 'Play Points';
 const PP_PRIJS = { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
   huid_ebony: 40, huid_onyx: 40 };
-const PP_TITEL_PRIJS = 1, PP_WELKOM = 20, PP_EPISODE = 10;
+const PP_TITEL_PRIJS = 1, PP_WELKOM = 20, PP_EPISODE = 5, PP_RONDES = 3;
 const PP_WW = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';   // TLOG.ww in het spel
 const PP_KOP = ['naam', 'pin', 'punten', 'verdiend', 'uitgegeven', 'bezit', 'dag', 'vandaag', 'aangemaakt'];
 function ppTab(){
@@ -154,7 +155,7 @@ function ppVerdien(h){
   if (h.soort !== 'eind') return;                                          // alleen het eind van een potje Co-op telt
   const ep = h.epAlles === true || h.epAlles === 'true';
   if (h.epLevel && !ep) return;                                            // game over in een episode: niets
-  const erbij = ep ? PP_EPISODE : Math.max(0, (Number(h.ronde) || 0) - 1); // episode uit, of een per gehaalde ronde Survival
+  const erbij = ep ? PP_EPISODE : Math.floor(Math.max(0, (Number(h.ronde) || 0) - 1) / PP_RONDES); // episode uit, of een per drie gehaalde rondes Survival
   if (!erbij) return;
   ppMetLock(() => {
     const sh = ppTab(), r = ppHaal(sh, naam), o = ppLees(sh, r);
