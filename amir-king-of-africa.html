@@ -26504,7 +26504,8 @@ let kovuKlok = 0;                                 // de klok van het vuur: spelt
 //   health-balk (kovuIcoTeken); trager zijn ze allemaal. s.kovuStand: 2 vuur en rand, 1 alleen de rand, 0 alleen het
 //   tekentje. Wie al vuur had staat iets dichterbij in de rij (vastHoud), zodat het vuur niet heen en weer springt
 const KOVU_SNEL = { golf: 0.15, randMax: 2, randHard: 8, randA: 100, randRef: 160, voorbak: 1, voorbakFps: 15, voorbakVer: 2.5, drukN: 6, drukFps: 12,
-  vuurMax: 6, randMaxN: 10, vastHoud: 0.8 };
+  vuurMax: 6, randMaxN: 10, vastHoud: 0.8,
+  vuurSpelers: 3 };   // vanaf zoveel spelers in Co-op geen vuur, alleen de rand en het tekentje (06-12-2026, op verzoek)
 let kovuGloeiN = 0, kovuVoorbakAan = false;
 const kovuRij = [];
 function kovuVijandGloed(dt){
@@ -26524,12 +26525,14 @@ function kovuVijandGloed(dt){
       if (s.kovuG > 0.02){ n++; kovuRij.push(s); }
     }
   kovuGloeiN = n;
-  // het plafond (KOVU_SNEL.vuurMax, randMaxN): de dichtstbijzijnden het vuur en de rand, de rest minder
-  if (n > KOVU_SNEL.vuurMax){
+  // het plafond (KOVU_SNEL.vuurMax, randMaxN): de dichtstbijzijnden het vuur en de rand, de rest minder; met
+  // KOVU_SNEL.vuurSpelers of meer spelers (ik en de teamgenoten die een stand sturen, pvpAnderen) helemaal geen vuur
+  const vuurMax = pvp && pvpAnderen().length + 1 >= KOVU_SNEL.vuurSpelers ? 0 : KOVU_SNEL.vuurMax;
+  if (n > vuurMax){
     for (const s of kovuRij) s.kovuD = Math.abs(s.x - px) * (s.kovuStand === 2 ? KOVU_SNEL.vastHoud : 1);
     kovuRij.sort((a, b) => a.kovuD - b.kovuD);
   }
-  for (let i = 0; i < kovuRij.length; i++) kovuRij[i].kovuStand = i < KOVU_SNEL.vuurMax ? 2 : i < KOVU_SNEL.randMaxN ? 1 : 0;
+  for (let i = 0; i < kovuRij.length; i++) kovuRij[i].kovuStand = i < vuurMax ? 2 : i < KOVU_SNEL.randMaxN ? 1 : 0;
   kovuRij.length = 0;
 }
 // voor de tekenlussen: wie de drawImage-wrapper moet zien (prooiGloedS): wie gloeit, en met Kovu in de hand ook de rest,
