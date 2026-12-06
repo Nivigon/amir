@@ -11125,6 +11125,7 @@ function raidReset(){
   if (level && level.raid && level.raid.length) raidLaad(level);
   raidLeg();
   if (typeof drpReset === 'function') drpReset();   // de dorpeling begint weer vooraan in het dorp (DRP)
+  if (typeof wdReset === 'function') wdReset();     // de waterdraagster komt weer uit een deur (WD)
 }
 function raidStap(){
   if (!level || !level.raid || !level.raid.length) return;
@@ -45635,6 +45636,217 @@ function drpTeken(groundY, scale, cx){
   ctx.drawImage(fr, -C.ax * k, -C.ground * k, C.w * k, C.h * k);
   ctx.restore();
 }
+// ---- de waterdraagster van The Raid: een vrouw met een kruik die voorin het dorp loopt (Tom, 06-12-2026) ----
+// Net als de dorpeling met de zak (DRP) loopt ze voorin het dorp heen en weer en blijft ze staan, met haar kruik op de heup.
+// Ziet ze een vijand (net als de dorpeling: binnen DRP.zie Amir in het dorp of op de wal, of de poort is kapot: drpGevaar), dan schrikt ze, laat
+// ze de kruik vallen (hij breekt, de scherven blijven liggen), komt op gang en rent een huis in: de dichtstbijzijnde hut met
+// een deur aan de dorpskant van haar, of anders het huis van het dorpshoofd (wdDeuren). Daar is ze weg. Is het WD.terugNa s
+// rustig (geen vijand meer in het dorp of op de wal, en de poort staat), dan komt ze uit een deur weer naar buiten, met een nieuwe kruik. Bij het begin komt ze ook uit
+// een deur. Ze loopt op de laag van de dorpeling: getekend met de dorpsfiguren, achter de personages, voor de hutten.
+// De frames komen uit vijf Grok-clips (karakters/waterdraagster/raid/, tools/waterdraagster_knip.py), op een doek met de
+// voeten op ax en de grond op ground, even groot als de dorpeling (tall: haar lengte in Amir). Een wissel tussen twee sets
+// (staan, lopen, de schrik, de renlus) gaat met een korte crossfade (WD.xf), want de clips sluiten niet pixel voor pixel aan.
+// De host (en solo) beslist; bij elke nieuwe handeling stuurt hij {t:'wd'} en de gasten spelen die na (wdVan).
+const WD = {
+  dir: 'karakters/waterdraagster/raid/', w: 394, h: 377, ground: 368, ax: 175, fig: 360, tall: 1.24,
+  scherven: { x: 252, y: 312, w: 139, h: 64 },        // de scherven op de grond, in px van het doek (scherven.png)
+  sets: {
+    idle: { n: 25, lus: true, ms: [83] },
+    loop: { n: 22, lus: true, ms: [42] },
+    ren: { n: 16, lus: true, ms: [42] },
+    schrik: { n: 35, ms: [167,83,83,83,83,83,83,83,83,83,83,83,83,83,83,125,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,250,583,250] },
+    over: { n: 63, ms: [42,42,42,42,42,83,83,42,42,83,42], naar: 4 }   // de overgang: na het laatste beeld de renlus in op beeld 'naar'
+  },
+  // snelheden in doek-px per s, gemeten aan de voet die op de grond staat: lopen, rennen, en in de overgang staat ze tot
+  // beeld over[0] stil en zit ze op beeld over[1] op rensnelheid
+  v: 140, ren: 1030, over: [10, 22],
+  pad: { r: -7300, l: -9500 },                       // voorin het dorp, achter de poort (Tom: voor in het dorp)
+  stil: [2.5, 6],                                    // s staan
+  terugNa: 5, inDuur: 0.55, xf: 0.14, sync: 2,
+  // het midden van de deur in een hutplaat, als deel van de breedte (gemeten in de platen), en de deur van het huis van
+  // het dorpshoofd in px van zijn plaat (RAID.stuk.huis.poort.mid)
+  deur: { hut_rond: 0.5, hut_koepel_groot: 0.46, hut_koepel_hoog: 0.486 }
+};
+const wdImgs = {};
+let wd = null, wdScherf = null;
+function wdLaad(){
+  if (wdImgs.scherven) return;
+  wdImgs.scherven = loadAny([WD.dir + 'scherven.png']);
+  for (const k in WD.sets) wdImgs[k] = Array.from({ length: WD.sets[k].n }, (_, i) => loadAny([WD.dir + k + '/' + k + '_' + pad2(i) + '.png']));
+}
+function wdLaadLevel(lv){ if (lv && lv.raidVolk) wdLaad(); }
+const wdMs = (s, i) => { const m = WD.sets[s].ms; return (m[i] != null ? m[i] : m[m.length - 1]) / 1000; };
+const wdK = () => CHAR_H * nowScale() * WD.tall / WD.fig;          // wereld per doek-px
+// de deuren waar ze in kan: de hutten van het dorp (level.props) en het huis van het dorpshoofd, wereld-x van het deurmidden
+function wdDeuren(){
+  const uit = [];
+  for (const p of (level && level.props) || []){
+    const fr = WD.deur[p.kind || p.k]; if (fr == null || p.far || p.v) continue;
+    const def = PROPS[p.kind || p.k], im = propImg[p.kind || p.k];
+    if (!im || !im.naturalWidth) continue;
+    const ph = CHAR_H * nowScale() * def.h * (p.scale || p.s || 1), pw = im.naturalWidth * ph / im.naturalHeight;
+    uit.push({ x: p.x + ((p.flip || p.f) ? 0.5 - fr : fr - 0.5) * pw, huis: false });
+  }
+  const h = typeof raidHuis === 'function' ? raidHuis() : null;
+  if (h && h.hp > 0){ const S = RAID.stuk.huis; uit.push({ x: raidWx(h, S, S.poort.mid, nowScale()), huis: true }); }
+  return uit;
+}
+// waar ze naartoe vlucht: de dichtstbijzijnde deur aan de dorpskant (links van haar, weg van de wal), anders de dichtstbijzijnde
+function wdVluchtDeur(){
+  const D = wdDeuren(); if (!D.length) return null;
+  const links = D.filter(d => d.x < wd.x - 0.3 * CHAR_H * nowScale()).sort((a, b) => b.x - a.x);
+  if (links.length) return links[0];
+  return D.sort((a, b) => Math.abs(a.x - wd.x) - Math.abs(b.x - wd.x))[0];
+}
+// waar ze weer naar buiten komt: een hutdeur in haar pad (willekeurig), anders de dichtstbijzijnde
+function wdUitDeur(){
+  const D = wdDeuren(); if (!D.length) return null;
+  const P = WD.pad, in_ = D.filter(d => !d.huis && d.x <= P.r && d.x >= P.l);
+  if (in_.length) return in_[Math.floor(Math.random() * in_.length)];
+  return D.sort((a, b) => Math.abs(a.x - (P.r + P.l) / 2) - Math.abs(b.x - (P.r + P.l) / 2))[0];
+}
+function wdReset(){
+  wd = null; wdScherf = null;
+  if (!drpAan()) return;
+  wdLaad();
+  wd = { x: (WD.pad.r + WD.pad.l) / 2, h: 0, flip: false, anim: 'idle', fr: 0, t: 0, act: 'binnen', mode: 'binnen', wacht: 1.5,
+         doel: null, rustT: 0, syncT: 0, a: 0, inT: 0, xfImg: null, xfT: 0, vx: 0 };
+}
+function wdAnim(s, fr){
+  if (wd.anim !== s){ const oud = (wdImgs[wd.anim] || [])[wd.fr]; if (wd.a > 0.5 && imgReady(oud)){ wd.xfImg = oud; wd.xfFlip = wd.flip; wd.xfT = WD.xf; } }
+  wd.anim = s; wd.fr = fr || 0; wd.t = 0;
+}
+function wdKlaar(){ const S = WD.sets[wd.anim]; return !S.lus && wd.fr >= S.n - 1 && wd.t >= wdMs(wd.anim, wd.fr); }
+function wdAnimStap(dt){
+  const S = WD.sets[wd.anim]; wd.t += dt;
+  while (wd.t >= wdMs(wd.anim, wd.fr)){
+    if (!S.lus && wd.fr >= S.n - 1) break;
+    wd.t -= wdMs(wd.anim, wd.fr); wd.fr = (wd.fr + 1) % S.n;
+  }
+}
+// een nieuwe handeling (de host zendt hem, de gasten krijgen hem via wdVan)
+function wdDoe(act, o){
+  Object.assign(wd, { act, wacht: 0 }, o || {});
+  if (act === 'loop'){ wd.flip = wd.doel > wd.x; wdAnim('loop'); }
+  else if (act === 'stil') wdAnim('idle');
+  else if (act === 'schrik'){ wd.flip = false; wdAnim('schrik'); wd.xfImg = null; }   // de clip kijkt naar links: de schrik komt van achter haar
+  else if (act === 'vlucht'){ wd.flip = wd.doel > wd.x; wdAnim('over'); wd.xfImg = null; }
+  else if (act === 'in') wd.inT = 0;
+  else if (act === 'uit'){ wd.inT = 0; wd.a = 0; wd.flip = Math.random() < 0.5; wdAnim('idle'); wd.xfImg = null; }
+  if (wdBaas()) wdZend();
+}
+const wdBaas = () => drpBaas();
+function wdZend(pos){
+  if (!(typeof pvp !== 'undefined' && pvp && pvp.coop && !pvp.solo)) return;
+  pvpZend({ t: 'wd', act: pos ? 'pos' : wd.act, x: Math.round(wd.x), doel: wd.doel == null ? null : Math.round(wd.doel), f: wd.flip ? 1 : 0,
+            w: wd.wacht, m: wd.mode, s: wdScherf ? Math.round(wdScherf.x) : null });
+}
+// een gast: de host begon een nieuwe handeling, of meldt waar ze is
+function wdVan(m){
+  if (!wd) wdReset(); if (!wd) return;
+  wd.x = m.x; wd.mode = m.m; wdScherf = m.s == null ? null : { x: m.s };
+  if (m.act === 'pos') return;
+  if (m.act === 'binnen'){ wd.act = 'binnen'; wd.a = 0; return; }
+  wdDoe(m.act, { doel: m.doel, wacht: m.w || 0 });
+  if (m.act !== 'schrik' && m.act !== 'vlucht' && m.act !== 'uit') wd.flip = !!m.f;
+}
+// lopen of rennen naar wd.doel, met de snelheid van de voet in de clip; true als ze er is
+function wdBeweeg(dt, vpx){
+  const v = vpx * wdK(), dir = wd.doel > wd.x ? 1 : -1, stap = v * dt;
+  if (Math.abs(wd.doel - wd.x) <= stap){ wd.x = wd.doel; return true; }
+  wd.x += dir * stap; return false;
+}
+// de host: de volgende handeling als ze rustig in het dorp is
+function wdVolgende(){
+  const P = WD.pad;
+  if (Math.random() < 0.45 && wd.act !== 'stil'){ wdDoe('stil', { wacht: WD.stil[0] + Math.random() * (WD.stil[1] - WD.stil[0]) }); return; }
+  let doel = P.l + Math.random() * (P.r - P.l);
+  if (Math.abs(doel - wd.x) < 400) doel = wd.x - P.l > P.r - wd.x ? P.l + Math.random() * 500 : P.r - Math.random() * 500;
+  wdDoe('loop', { doel });
+}
+function wdStap(dt){
+  if (!drpAan()){ wd = null; return; }
+  if (!wd) wdReset(); if (!wd || dt <= 0) return;
+  const baas = wdBaas(), g = drpGevaar(wd.x), schrik = g === 'zie' || g === 'binnen', rustig = !drpGevaar(null);
+  if (wd.xfT > 0) wd.xfT = Math.max(0, wd.xfT - dt);
+  wd.h += (terrainH(wd.x) - wd.h) * Math.min(1, dt * 12);
+  // gevaar: schrikken (met de kruik) en vluchten; binnen blijft ze binnen
+  if (baas && schrik && wd.mode === 'rust'){
+    wd.mode = 'vlucht';
+    const d = wdVluchtDeur();
+    if (d){ wdScherf = { x: wd.x }; wdDoe('schrik', { doel: d.x }); } else { wd.mode = 'binnen'; wdDoe('binnen'); wd.a = 0; }
+  }
+  if (wd.act === 'binnen'){
+    wd.a = 0;
+    if (!baas) return;
+    wd.rustT = rustig ? wd.rustT + dt : 0;
+    if (wd.rustT >= WD.terugNa || (wd.wacht > 0 && (wd.wacht -= dt) <= 0 && rustig)){
+      const d = wdUitDeur(); if (!d) return;
+      wd.x = d.x; wd.rustT = 0; wd.mode = 'rust'; wdDoe('uit');
+    }
+    return;
+  }
+  if (wd.act === 'uit'){                              // uit de deur: vervaagt erin en stapt naar voren
+    wd.inT += dt; wd.a = Math.min(1, wd.inT / WD.inDuur); wdAnimStap(dt);
+    if (wd.inT >= WD.inDuur && baas) wdVolgende();
+    return;
+  }
+  if (wd.act === 'in'){                               // de deur in: vervaagt en stapt naar achteren
+    wd.inT += dt; wd.a = Math.max(0, 1 - wd.inT / WD.inDuur); wdAnimStap(dt);
+    if (wd.inT >= WD.inDuur){ wd.a = 0; wd.mode = 'binnen'; if (baas) wdDoe('binnen', { wacht: 0 }); else wd.act = 'binnen'; }
+    return;
+  }
+  wd.a = 1;
+  if (wd.act === 'schrik'){
+    wdAnimStap(dt);
+    if (wdKlaar()){ if (baas) wdDoe('vlucht', { doel: wd.doel }); else wdAnim('over'); }
+    return;
+  }
+  if (wd.act === 'vlucht'){
+    wdAnimStap(dt);
+    let vpx = WD.ren;
+    if (wd.anim === 'over'){
+      const [a, b] = WD.over; vpx = WD.ren * Math.max(0, Math.min(1, (wd.fr - a) / (b - a)));
+      if (wdKlaar()) wdAnim('ren', WD.sets.over.naar);
+    }
+    if (wdBeweeg(dt, vpx)) wdDoe('in');
+    return;
+  }
+  if (wd.act === 'loop'){
+    wdAnimStap(dt);
+    if (wdBeweeg(dt, WD.v) && baas) wdVolgende();
+    return;
+  }
+  // stil
+  wdAnimStap(dt);
+  if (baas && (wd.wacht -= dt) <= 0) wdVolgende();
+}
+function wdSyncStap(dt){
+  if (!wd || !wdBaas() || !(typeof pvp !== 'undefined' && pvp && pvp.coop && !pvp.solo)) return;
+  if ((wd.syncT -= dt) > 0) return; wd.syncT = WD.sync; wdZend(true);
+}
+// tekenen: met de dorpsfiguren (na de dorpeling met de zak), achter de personages; eerst de scherven op de grond
+function wdTeken(groundY, scale, cx){
+  if (!wd) return;
+  const k = CHAR_H * scale * WD.tall / WD.fig, A = CHAR_H * scale;
+  if (wdScherf && imgReady(wdImgs.scherven) && !(wd.act === 'schrik')){
+    const Z = WD.scherven, nx = cx + (wdScherf.x - world), voet = groundY - terrainH(wdScherf.x) * scale + 0.02 * A;
+    ctx.drawImage(wdImgs.scherven, nx + (Z.x - WD.ax) * k, voet + (Z.y - WD.ground) * k, Z.w * k, Z.h * k);
+  }
+  if (wd.a <= 0.01) return;
+  const fr = (wdImgs[wd.anim] || [])[wd.fr]; if (!imgReady(fr)) return;
+  // de deur in of uit: een stapje de diepte in (hoger en iets kleiner)
+  const diep = wd.act === 'in' ? Math.min(1, wd.inT / WD.inDuur) : wd.act === 'uit' ? 1 - Math.min(1, wd.inT / WD.inDuur) : 0;
+  const nx = cx + (wd.x - world), voet = groundY - wd.h * scale + 0.02 * A - diep * 0.07 * A, ks = k * (1 - 0.06 * diep);
+  if (nx < -W || nx > W / viewZoom() + W) return;
+  ctx.save(); ctx.globalAlpha *= wd.a;
+  ctx.fillStyle = 'rgba(15,8,3,0.32)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.22 * A * (1 - 0.06 * diep), 0.026 * A, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.translate(nx, voet);
+  const teken = (im, f, al) => { ctx.save(); if (f) ctx.scale(-1, 1); ctx.globalAlpha *= al; ctx.drawImage(im, -WD.ax * ks, -WD.ground * ks, WD.w * ks, WD.h * ks); ctx.restore(); };
+  teken(fr, wd.flip, 1);
+  if (wd.xfT > 0 && wd.xfImg) teken(wd.xfImg, wd.xfFlip, wd.xfT / WD.xf);   // de crossfade van de vorige set
+  ctx.restore();
+}
 // ---- Kivuli bij de tempel van The Raid (Tom, 02-12-2026) ----
 // Op The Raid komt Kivuli niet in de winkel (kivBesluit geeft daar null), maar staat hij soms tijdens een ronde achteraan
 // op het plateau van de tempel, voor de linkerkant van het heiligdom. Even vaak als in de winkel: aan het begin van een
@@ -71611,6 +71823,7 @@ function loop(now){
   tempelStap();                                   // de treden van de tempel schalen mee met het beeld (TEMPEL)
   if (dt > 0) kivTempelStap(dt);                  // Kivuli bij de tempel van The Raid
   if (dt > 0){ drpStap(dt); drpSyncStap(dt); }      // de dorpeling met de zak in het dorp van The Raid (DRP)
+  if (dt > 0){ wdStap(dt); wdSyncStap(dt); }        // de waterdraagster voorin het dorp (WD)
   raidStap();                                     // en de botsing van de stukken van The Raid (RAID)
   if (dt > 0) raidAnimStap(dt);                   // de poort, de kei en de tentflap van The Raid
   if (dt > 0) holstamUpdate(dt);                  // de holle stam: de voorkant vervaagt als Amir erin staat, en de vuurvliegjes (HOLSTAM)
@@ -72485,6 +72698,7 @@ function loop(now){
     }
     winkelVoor(groundY, scale, cx); kivTeken(groundY, scale, cx); dukaZegTeken(groundY, scale, cx);   // binnen: de marktman en de toonbank, voor de personages en achter Amir (zie "de winkel")
     drpTeken(groundY, scale, cx);                  // de dorpeling met de zak (The Raid, DRP): met de dorpsfiguren, achter de personages
+    wdTeken(groundY, scale, cx);                   // de waterdraagster (The Raid, WD): op dezelfde laag
     kivTempelTeken(groundY, scale, cx);            // Kivuli bij de tempel (The Raid): na de tempel, de hutten, het dorpsdecor en de wal, want hij wandelt door het dorp; achter de personages
 
     // de speer die in de grond staat, met een E erboven als je dichtbij bent
@@ -76134,6 +76348,7 @@ function laadLevel(lv){
   tempelLaadLevel(lv);                             // de tempel (level.tempels)
   raidLaadLevel(lv);                               // de stukken van The Raid (level.raid)
   drpLaadLevel(lv);                                // de dorpeling met de zak van The Raid (level.raidVolk)
+  wdLaadLevel(lv);                                 // en de waterdraagster (WD)
   voetDecorLaadLevel(lv);                          // gras en kiezels langs de voet van hutten en stukken van The Raid (VOETDECOR)
   if (lv.savGrond) sgBodem();                      // de kleigrond van de savanne (SG)
   vegwLaadLevel(lv);                               // de windsheets van de planten (VEGW)
@@ -91341,6 +91556,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kivin'){ if (!pvp.host) kivBinnen(); return true; }     // Kivuli komt binnen (versie 2)
   if (m.t === 'kivtempel'){ if (!pvp.host) kivTempelStart(m.kv); return true; }
   if (m.t === 'drp'){ if (!pvp.host) drpVan(m); return true; }   // de dorpeling van The Raid: wat hij nu doet (DRP)
+  if (m.t === 'wd'){ if (!pvp.host) wdVan(m); return true; }     // de waterdraagster van The Raid (WD)
   if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
