@@ -43384,6 +43384,7 @@ function dukaRug(M){ const A = DUKA.anims[M.anim]; if (!A.om) return false; cons
 function winkelGeheimZet(aan, kans, houd){
   const G = winkelGeheim;
   G.aan = !!aan; G.achter = false; G.betrap = 0; G.uitzet = false; G.kans = kans != null ? kans : WINKEL.geheim.achterKans;
+  achterSlangGedaan = false;                           // een nieuw bezoek: de slangen bij de kist wachten weer (ACHTER_SLANG)
   if (!houd || dukaRegie) winkelMan.w = null;          // de marktman begint opnieuw op zijn plek
   dukaRegie = null;
 }
@@ -44228,6 +44229,41 @@ function winkelGeheimStap(dt, kruipt, loopt){
     if (G.betrap > K.betrap){ G.betrap = 0; dukaBetrap(b, false); }
   } else G.betrap = 0;
 }
+// ---- de slangen bij de kist in de achterkamer (ACHTER_SLANG) ----
+// Op verzoek (06-12-2026): komt een speler in de achterkamer van de winkel (het geheim, achter het doek), dan staan er
+// zeven knockslangen bij de kist op hem te wachten. Een keer per bezoek: winkelGeheimZet zet het weer klaar (in Co-op bij
+// elk winkelbezoek, in een gewoon level bij het begin en na een dood). In Co-op beslist de host, ook als een gast als
+// eerste binnenkomt, en bij het verlaten van de winkel gaan ze weg (mpcWinkelUit), zodat ze de ronde niet in lopen
+const ACHTER_SLANG = { n: 7, soort: 'knock', tussen: 120, rand: 90 };
+let achterSlangGedaan = false;
+// de kamer op x als dat de achterkamer van een winkel met een geheim is, anders null
+function achterKamerVan(x){
+  const b = Number.isFinite(x) && binnenBij(x); if (!b) return null;
+  return binnenLijst().some(w => w.winkel && w.winkel.geheim && Number.isFinite(w.winkel.geheim.naar) && binnenBij(w.winkel.geheim.naar) === b) ? b : null;
+}
+function achterSlangZet(b){
+  const A = ACHTER_SLANG, k = kisten.find(q => q.x <= b.r && q.x >= b.l), cx = k ? k.x : (b.l + b.r) / 2;
+  for (let i = 0; i < A.n; i++){
+    const x = Math.max(b.l + A.rand, Math.min(b.r - A.rand, cx + (i - (A.n - 1) / 2) * A.tussen));
+    const s = makeSnake(A.soort);
+    s.x = x; s.side = -1; s.base = binnenVloer(x, 0); s.achterKist = true;   // side -1: de kop naar de boog, waar je binnenkomt
+    zichtZet(s, null);
+    if (mpCoopAan()) mpcNaMaak(s, { k: 'slang', hard: true }, null);
+    snakes.push(s);
+  }
+}
+function achterSlangStap(){
+  if (achterSlangGedaan || !winkelGeheim.aan || (stadTrapFade && !stadTrapFade.gewisseld)) return;
+  const co = mpCoopAan();
+  if (co && !pvp.host) return;                         // Co-op: de host zet ze neer, de gasten krijgen ze met de stand mee
+  let b = dead ? null : achterKamerVan(world);
+  if (!b && co) for (const p of pvp.spelers){ if (p === pvp.mij) continue; const g = pvpAnderNu(p); if (g && (b = achterKamerVan(g.x))) break; }
+  if (!b) return;
+  achterSlangGedaan = true;
+  achterSlangZet(b);
+}
+// weg met de slangen van de achterkamer (Co-op, bij het verlaten van de winkel)
+function achterSlangWeg(){ for (let i = snakes.length - 1; i >= 0; i--) if (snakes[i].achterKist) snakes.splice(i, 1); }
 // de doorgang naar de achterkamer (alleen achter de toonbank): waar het doek hangt, in wereld-x
 function winkelGeheimDeurX(w, sc){ const o = winkelOpbouw(w); return w.x - (o.tbB - o.deurX) * CHAR_H * sc; }
 // de linkergrens van wat je in een huis kunt belopen: de muur, of het eind van de toonbank van een winkel (zie "de winkel")
@@ -71770,7 +71806,8 @@ function loop(now){
       if (world - halfWNow < endWall()) world = endWall() + halfWNow;    // en ook niet voorbij je eigen klif
     }
     binnenVijandKlem();
-    winkelGeheimStap(dt, crawling, dir !== 0);    // de marktman loopt rond, en het geheim van de winkel: sluipen achter de toonbank (zie "de winkel")
+    winkelGeheimStap(dt, crawling, dir !== 0);    // de marktman
+    achterSlangStap();                             // de knockslangen bij de kist in de achterkamer (ACHTER_SLANG) loopt rond, en het geheim van de winkel: sluipen achter de toonbank (zie "de winkel")
     if (straatAan()){ straatKlem(halfWNow); straatVijandKlem(); }      // in een stadje van straten: binnen je eigen straat
   }
   bruKlem(halfWNow);                               // Brutus: tussen de wanden van het plein zolang hij leeft
@@ -92040,6 +92077,7 @@ function mpcWinkelUit(){
   dukaKovuAf();                                       // Duka en Kovu: wie de bijl gaf heeft Kovu, ook als de reeks nog liep
   const dukaWeg = kivDukaWeg();                       // kwam Duka niet terug, dan ook niet in de fade naar buiten (tot het volgende bezoek)
   winkelUIDicht(); mpcOntdooi(); winkelGeheimZet(false, undefined, true); kivStart(null);
+  if (pvp.host) achterSlangWeg();                     // de slangen van de achterkamer lopen de ronde niet in (ACHTER_SLANG)
   if (dukaWeg) kiv.dukaVerstopt = true;
   // de versie die bij het naar binnen gaan al vastlag (mpcVersieNaWinkel): binnen zie je de lucht niet, dus buiten is
   // het meteen dag of nacht, en hij wisselt niet meer terwijl iedereen op straat staat
