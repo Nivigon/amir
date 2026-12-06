@@ -1428,6 +1428,12 @@ de marktman en de teamgenoten bewegen.
   Duka verspringt niet meer bij het in- en uitgaan: `mpcWinkelIn` en `mpcWinkelUit` roepen `winkelGeheimZet` met `houd`, zodat
   hij staat waar hij stond (alleen na een betrapping begint hij opnieuw op zijn plek). De muis: hover en klik kiezen, een dubbelklik koopt (`mpcDubbelKlik`, een enkele klik nooit), een
   klik op een bordje wisselt (`pointermove`/`pointerdown` met capture).
+  Het ronde upgradeknopje boven een ding (`wkkUpTeken`, raakbaar via `wkkUpRaak` en `wkk.upKnop`): een klik kiest het ding,
+  een dubbelklik opent de vraag `wkkVraag` ("Buy the next upgrade for N gold?", OK of No): de eerste upgrade die je kunt kopen
+  (`wkkVolgendeUp`); kan het niet (te weinig goud, eerst het ding zelf), dan geen vraag maar het doek op die upgrade en de
+  reden. OK koopt hem zoals Buy (`wkkVraagJa`), No, Escape, N of een klik ernaast sluit (`wkkVraagDicht`), Enter is OK.
+  In het doek koopt een dubbelklik op een upgraderegel (of het ding zelf bovenaan) hem ook; daarom staat de upgradelijst
+  vast onderaan boven een prijs met een vaste hoogte (`.metups`), zodat de regel niet verspringt tussen de twee klikken.
 - **Het doek** (`#wkkamer`, `wkkToon`): naam, upgrade-label, uitleg, citaat, de upgradelijst met een hover-kaartje (`wkkTip`),
   de prijs, en de knoppen Buy, Leave, Ready en Undo. De regel bovenin (`.wkk-bericht`) spiegelt `#wkuitleg` en `#wkvertrek` van de
   oude winkel. Kopen, Undo en Ready zijn ongewijzigd (`mpcWinkelKoop`, `mpcUndo`, `mpcKlaarDruk`); `mpcWinkelToon` vult het oude
