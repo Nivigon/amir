@@ -345,8 +345,19 @@
   #start #mpnaamrol.rol{animation:mprol .35s ease-out}
   @keyframes mprol{0%{transform:rotate(0) scale(1)}50%{transform:rotate(200deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}
   #mpnaam::placeholder{color:rgba(231,173,82,.45);font-weight:500}
-  #mptitelik{font-size:12px;font-style:italic;color:rgba(231,205,150,.8);min-height:0;margin-top:-4px}
-  #mptitelik:empty{display:none}
+  /* de titel onder je naam (PP.titels): pijltjes door je titels, of een knop naar de Wardrobe als je er nog geen hebt */
+  #mptitelrij{display:flex;align-items:center;gap:6px;margin-top:-3px;min-height:26px}
+  #start #mptitelrij button{min-width:0;padding:0;width:26px;height:24px;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;opacity:.75}
+  #start #mptitelrij button:hover{opacity:1}
+  #mptitelik{width:13.5em;text-align:center;font-size:13px;font-style:italic;color:rgba(231,205,150,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    padding:3px 6px;border-radius:12px;background:rgba(14,8,3,.45);border:1px solid rgba(138,106,58,.45)}
+  #mptitelik.geen{color:rgba(242,232,213,.45)}
+  #mptitelik.wissel{animation:mptitwis .25s ease-out}
+  @keyframes mptitwis{0%{opacity:.2;transform:translateY(3px)}100%{opacity:1;transform:none}}
+  #start #mptitelrij button#mptitelkrijg{width:auto;padding:3px 12px;font-size:12px;font-style:italic;border-radius:12px;opacity:.7}
+  #mptitelrij.leeg #mptitlinks, #mptitelrij.leeg #mptitrechts, #mptitelrij.leeg #mptitelik{display:none}
+  #mptitelrij:not(.leeg) #mptitelkrijg{display:none}
+  #start.mpsolo #mptitelrij{display:none}
   #mpnamenlab{display:flex;align-items:center;gap:6px;color:rgba(242,232,213,.8);font-size:12px;cursor:pointer}
   #start.mpsolo #mpnamenlab{display:none}
   /* het team in de lobby: per speler een heldenkaart met zijn Amir in een gloed van zijn broekkleur (--kl), naam, broek,
@@ -1855,7 +1866,7 @@
     <div id="mpamir">
           <p class="mpkop">Your name</p>
           <div id="mpnaamrij"><input id="mpnaam" maxlength="14" placeholder="Type or roll a name" autocomplete="off" spellcheck="false"><button id="mpnaamrol" type="button" title="Random warrior name" aria-label="Random warrior name">&#9860;</button></div>
-          <small id="mptitelik"></small>
+          <div id="mptitelrij"><button id="mptitlinks" type="button" aria-label="Previous title">&#9664;</button><span id="mptitelik"></span><button id="mptitrechts" type="button" aria-label="Next title">&#9654;</button><button id="mptitelkrijg" type="button">+ Get a title</button></div>
           <label id="mpnamenlab"><input type="checkbox" id="mpnamen"> Show names above heads</label>
           <p class="mpkop">Your look</p>
           <div id="mpbroek"><button id="mpbrlinks" type="button" aria-label="Previous colour">&#9664;</button><canvas id="mpbrcv" width="200" height="250"></canvas><button id="mpbrrechts" type="button" aria-label="Next colour">&#9654;</button></div>
@@ -88354,7 +88365,26 @@ function mpTitelZet(n){
   pvpZend({ t: 'titel', n: n || '' });
   mpTeamToon(); mpTitelIkToon();
 }
-function mpTitelIkToon(){ const el = pvpEl('mptitelik'); if (el) el.textContent = pvp && pvp.mij != null && pvp.titel[pvp.mij] || ''; }
+// in de lobby onder je naam: pijltjes door je titels (en No title); heb je er nog geen, dan een knop naar de Wardrobe
+function mpTitelIkToon(wissel){
+  const el = pvpEl('mptitelik'), rij = pvpEl('mptitelrij');
+  if (!el || !rij) return;
+  const t = pvp && pvp.mij != null && pvp.titel[pvp.mij] || '';
+  rij.classList.toggle('leeg', !ppTitels().length);
+  el.textContent = t || 'No title'; el.classList.toggle('geen', !t);
+  el.title = t ? 'Your title' : 'No title';
+  if (wissel){ el.classList.remove('wissel'); void el.offsetWidth; el.classList.add('wissel'); }
+}
+function mpTitelStap(d){
+  if (!pvp || pvp.mij == null) return;
+  const L = [''].concat(ppTitels()), i = Math.max(0, L.indexOf(pvp.titel[pvp.mij] || ''));
+  mpTitelZet(L[(i + d + L.length) % L.length]);
+  mpTitelIkToon(true);
+  if (pp.open) ppWinVul();
+}
+pvpEl('mptitlinks').onclick = () => mpTitelStap(-1);
+pvpEl('mptitrechts').onclick = () => mpTitelStap(1);
+pvpEl('mptitelkrijg').onclick = () => { if (!pp.open) ppWinOpen(); };
 function mpTitelAnder(p, n){
   if (!pvp || !pvp.titel || p == null || p === pvp.mij) return;
   pvp.titel[p] = mpTitelSchoon(n) || null;
@@ -88515,6 +88545,7 @@ function ppToon(){
   if (s) s.textContent = ppDesigner() ? 'Designer: all unlocked' : !ppNaam() ? '' : pp.punten == null ? '◆ ...' : '◆ ' + pp.punten + ' Play Points';
   mpHuidToon();                                      // wat je bezit kan net binnen zijn: de slotjes bij de tinten
   if (pvp && pvp.mij != null && pvp.titel && !pvp.titel[pvp.mij] && mpTitelEigen()) mpTitelZet(mpTitelEigen());   // en je bewaarde titel
+  mpTitelIkToon();
   if (pp.open) ppWinVul();
 }
 // mijn titels: wat ik als titel kocht, plus een oude grappige naam (naam:<naam>) die nu ook een titel is
@@ -88633,7 +88664,7 @@ function ppTitelRol(){
   const heb = ppDesigner() ? [pvp.titel[pvp.mij]] : ppTitels();
   const vrij = PP.titels.filter(t => !heb.includes(t)), L = vrij.length ? vrij : PP.titels;
   const n = L[Math.floor(Math.random() * L.length)];   // voor de grap, geen kans in het spel: geen knikkerzak nodig
-  const zet = () => { mpTitelZet(n); ppWinVul(); };
+  const zet = () => { mpTitelZet(n); mpTitelIkToon(true); ppWinVul(); };
   if (ppDesigner()){ zet(); return; }
   ppKoop('titel:' + n).then(a => { if (a && a.ok) zet(); });
 }
