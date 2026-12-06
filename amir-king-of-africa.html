@@ -26421,15 +26421,20 @@ function kovuLaad(){
 function kovuReset(){ kovuN = 0; kovuWakker = false; kovuNaT = 0; kovuGloedK = 0; kovuOntwaakT = 0; kovuFlitsen.length = 0; }   // kovuZak loopt door over de levels (zakkenRunReset)
 function kovuA(){ return CHAR_H * nowScale(); }
 function kovuLevend(v){ return v && !v.dead && !(v.hp <= 0) && !/^(dying|dood|dead|gone|weg)$/.test(v.state || ''); }
-// hoeveel vijanden er nu om hem heen staan (op zijn hoogte, binnen KOVU.bereik Amir)
+// Kovu werkt alleen op wie Amir ook kan raken (06-12-2026, op verzoek): levend, binnen KOVU.bereik Amir, en op zijn niveau.
+// De vloer onder Amir (kovuVloer, een keer per beeld in kovuStap) tegen de vloer van de vijand, niet de hoogte van Amir zelf,
+// zodat een sprong niets aan- of uitzet; een vijand op een dak of galerij boven of onder hem telt niet, wordt niet trager en
+// gloeit niet. Een schutter (de kruisboogbandiet) raakt hem ook van een ander niveau, die telt wel.
+let kovuVloer = 0;
+function kovuRaakt(v){
+  if (!kovuLevend(v) || !Number.isFinite(v.x) || Math.abs(v.x - playerX()) > KOVU.bereik * kovuA()) return false;
+  if (v.base == null || kruisbogen.indexOf(v) >= 0) return true;
+  return Math.abs(v.base - kovuVloer) <= kovuA() * 0.8;
+}
+// hoeveel vijanden er nu om hem heen staan die hem kunnen raken (kovuRaakt)
 function kovuTel(){
-  const R = KOVU.bereik * kovuA(), x = playerX();
   let n = 0;
-  for (const L of [...straatVijanden(), reinieren]) for (const v of L){
-    if (!kovuLevend(v) || !Number.isFinite(v.x) || Math.abs(v.x - x) > R) continue;
-    if (v.base != null && Math.abs(v.base - ph) > kovuA() * 0.8) continue;   // een vijand op een dak boven hem telt niet
-    n++;
-  }
+  for (const L of [...straatVijanden(), reinieren]) for (const v of L) if (kovuRaakt(v)) n++;
   return n;
 }
 function kovuStap(dt){
@@ -26438,6 +26443,7 @@ function kovuStap(dt){
   if (!kovuVoorbakAan){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); kovuVijandGloed(dt); return; }
   kovuLaad(); stokSkinLaad(kovuSkin()); if (kovuNaast() === 'ardhi') ardhiLaad();   // de druppel van Ardhi's Grip
   if (!kovuUitlegGezien && running && !paused && !laadWacht && !dead) kovuUitleg();   // de eerste keer in je hand: het venster
+  kovuVloer = vloerBij(playerX(), ph);
   kovuN = kovuTel();
   if (kovuN >= KOVU.vanaf){
     if (!kovuWakker){ kovuWakker = true; kovuOntwaakT = KOVU.ontwaakDuur; kovuOntwaakSpeel(); }
@@ -26493,8 +26499,14 @@ let kovuKlok = 0;                                 // de klok van het vuur: spelt
 //   (binnen voorbakVer keer het bereik), in hooguit voorbakFps beelden per seconde, ook als hij nog slaapt;
 // drukN, drukFps: gloeien er meer dan drukN vijanden, dan ververst het vuur drukFps keer per seconde in plaats van
 //   KOVU_AURA_BAK.fps (het vuur stroomt traag, dat zie je niet)
-const KOVU_SNEL = { golf: 0.15, randMax: 2, randHard: 8, randA: 100, randRef: 160, voorbak: 1, voorbakFps: 15, voorbakVer: 2.5, drukN: 6, drukFps: 12 };
+// vuurMax, randMaxN (06-12-2026, lag in een stresstest met twintig vijanden): gloeien er meer, dan krijgen alleen de
+//   vuurMax dichtstbijzijnden het vuur, de randMaxN dichtstbijzijnden de rand, en de rest alleen het tekentje bij zijn
+//   health-balk (kovuIcoTeken); trager zijn ze allemaal. s.kovuStand: 2 vuur en rand, 1 alleen de rand, 0 alleen het
+//   tekentje. Wie al vuur had staat iets dichterbij in de rij (vastHoud), zodat het vuur niet heen en weer springt
+const KOVU_SNEL = { golf: 0.15, randMax: 2, randHard: 8, randA: 100, randRef: 160, voorbak: 1, voorbakFps: 15, voorbakVer: 2.5, drukN: 6, drukFps: 12,
+  vuurMax: 6, randMaxN: 10, vastHoud: 0.8 };
 let kovuGloeiN = 0, kovuVoorbakAan = false;
+const kovuRij = [];
 function kovuVijandGloed(dt){
   kovuKlok += dt;
   const voorbeeld = sandbox && KOVU_AURA.voorbeeld, R = KOVU.bereik * kovuA(), px = playerX();
@@ -26509,9 +26521,16 @@ function kovuVijandGloed(dt){
         if ((s.kovuW -= dt) > 0) continue;
       }
       s.kovuG = doel ? Math.min(1, (s.kovuG || 0) + dt * KOVU.op) : Math.max(0, (s.kovuG || 0) - dt * KOVU.af * 3);
-      if (s.kovuG > 0.02) n++;
+      if (s.kovuG > 0.02){ n++; kovuRij.push(s); }
     }
   kovuGloeiN = n;
+  // het plafond (KOVU_SNEL.vuurMax, randMaxN): de dichtstbijzijnden het vuur en de rand, de rest minder
+  if (n > KOVU_SNEL.vuurMax){
+    for (const s of kovuRij) s.kovuD = Math.abs(s.x - px) * (s.kovuStand === 2 ? KOVU_SNEL.vastHoud : 1);
+    kovuRij.sort((a, b) => a.kovuD - b.kovuD);
+  }
+  for (let i = 0; i < kovuRij.length; i++) kovuRij[i].kovuStand = i < KOVU_SNEL.vuurMax ? 2 : i < KOVU_SNEL.randMaxN ? 1 : 0;
+  kovuRij.length = 0;
 }
 // voor de tekenlussen: wie de drawImage-wrapper moet zien (prooiGloedS): wie gloeit, en met Kovu in de hand ook de rest,
 // zodat zijn randen en brandstof alvast gebakken worden (KOVU_SNEL.voorbak)
@@ -26683,7 +26702,7 @@ function kovuAuraPaneel(){
 function kovuAuraPaneelUit(){ const d = document.getElementById('kovuaurapaneel'); if (d) d.style.display = 'none'; }
 // de vertraging van een vijand in zijn buurt: zijn dt maal dit (updateBandieten, updateSchildmannen)
 function kovuTraagK(s){
-  return kovuWakker && s && Number.isFinite(s.x) && Math.abs(s.x - playerX()) <= KOVU.bereik * kovuA() ? 1 - KOVU.traag : 1;
+  return kovuWakker && s && kovuRaakt(s) ? 1 - KOVU.traag : 1;
 }
 // de taaiheid: een klap kost hem zoveel (hurtPlayer)
 function kovuTaaiK(){ return kovuWakker ? KOVU.taai : 1; }
@@ -31214,7 +31233,7 @@ function glKovuTeken(s, img, sx, sy, sw, sh, dx, dy, dw, dh, a0, op, puls){
       const ww = (hi[0] - lo[0]) * fx, hh = (hi[1] - lo[1]) * fy, y = dy + lo[1] * fy;
       if (dw < 0) glNaar(ctx, v, x0 + fx * (1 - lo[0]), y, -ww, hh); else glNaar(ctx, v, x0 + lo[0] * fx, y, ww, hh);
     };
-    const sterk = s.kovuG * V.sterkte;
+    const sterk = s.kovuStand === 1 ? 0 : s.kovuG * V.sterkte;   // kovuStand 1: alleen de rand (KOVU_SNEL.vuurMax)
     if (vv && sterk > 0){                            // het vuur: licht erbij ('lighter'), zoals auTeken
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = a0 * Math.min(1, sterk); naar(vv, M.vuur.lo, M.vuur.hi);
@@ -31669,9 +31688,9 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   // drawImage gooit daar een fout op en dan staat het spel stil; de laadpoort meldt het ontbrekende bestand al (laadMist)
   if (img instanceof HTMLImageElement && img.complete && img.naturalWidth === 0) return;
   const s = prooiGloedS;
-  const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02) && (KOVU_AURA.rand > 0 || KOVU_AURA.sterkte > 0);   // de prooi gaat voor op Kovu
+  const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02 && s.kovuStand !== 0) && (KOVU_AURA.rand > 0 || KOVU_AURA.sterkte > 0);   // de prooi gaat voor op Kovu; kovuStand 0: alleen het tekentje (KOVU_SNEL.randMaxN)
   if (!(rood || groen) || ctx.globalAlpha < 0.85){   // doorzichtig: zijn schaduw op de grond, geen rand
-    if (s && !rood && !groen && kovuVoorbakAan && ctx.globalAlpha >= 0.85 && arguments.length >= 5 && !(img instanceof HTMLImageElement && !img.complete)){   // Kovu in de hand: alvast bakken
+    if (s && !rood && !groen && kovuVoorbakAan && !(s.kovuG > 0.02) && ctx.globalAlpha >= 0.85 && arguments.length >= 5 && !(img instanceof HTMLImageElement && !img.complete)){   // Kovu in de hand: alvast bakken
       if (glKovuAan()){                             // via WebGL: de houding alvast op de kaart
         if (arguments.length >= 9) glKovuVoorbak(s, img, a, b, c, d, g, h);
         else glKovuVoorbak(s, img, 0, 0, img.naturalWidth || img.width, img.naturalHeight || img.height, c, d);
@@ -31698,7 +31717,7 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   if (groen && dh > 0 && glKovuAan() && glKovuTeken(s, img, sx, sy, sw, sh, dx, dy, dw, dh, a0, op, puls)) return prooiDrawImage.apply(null, arguments);
   // Kovu: de vlammenaura achter hem (KOVU_AURA), en daarna een deel ervan over hem heen; afgeknipt aan de onderkant van zijn plaatje
   const ap = CHAR_H * nowScale();
-  const au = groen && KOVU_AURA.sterkte > 0 && dh > 0 ? kovuAuraBak(s, img, sx, sy, sw, sh, Math.abs(dw) / ap, dh / ap, ap * sk) : null;
+  const au = groen && s.kovuStand !== 1 && KOVU_AURA.sterkte > 0 && dh > 0 ? kovuAuraBak(s, img, sx, sy, sw, sh, Math.abs(dw) / ap, dh / ap, ap * sk) : null;
   const auTeken = sterk => {
     const fx = Math.abs(dw) / au.iw, fy = dh / au.ih, px = au.pad * fx, py = au.pad * fy, w = au.cw * fx, hh = au.ch * fy;
     ctx.save(); ctx.beginPath(); ctx.rect(Math.min(dx, dx + dw) - px * 2, dy - py * 2 - dh, Math.abs(dw) + px * 4, dh * 2 + py * 2); ctx.clip();

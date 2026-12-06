@@ -8,12 +8,15 @@
 // het op een laptop met --zichtbaar, dan opent een echt Chromium-venster met de grafische kaart (de renderer staat in de
 // uitvoer: SwiftShader betekent geen kaart).
 // node tools/kovu_webgl_meet.js [--zichtbaar] [--rondes 3] [--duur 4] [--breed 1280 --hoog 720] [--shots map] [--verlies]
+//   --aantal 20: zoveel vijanden in plaats van tien (de stresstest); --geenplafond: zonder het plafond op vuur en rand
+//   (KOVU_SNEL.vuurMax en randMaxN op 99), om te vergelijken
 //   --verlies: test ook de terugval: de WebGL-context gaat verloren (WEBGL_lose_context), het spel moet de oude weg nemen
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const RONDES = +arg('--rondes', 3), DUUR = +arg('--duur', 4), BREED = +arg('--breed', 1280), HOOG = +arg('--hoog', 720);
+const AANTAL = +arg('--aantal', 10), GEENPLAFOND = process.argv.includes('--geenplafond');
 const shots = arg('--shots', null), VERLIES = process.argv.includes('--verlies'), ZICHTBAAR = process.argv.includes('--zichtbaar');
 const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
@@ -30,9 +33,11 @@ const srv = http.createServer((q, r) => {
   const ok = (naam, waar, info) => { console.log((waar ? 'OK   ' : 'FOUT ') + naam + (info !== undefined ? '  ' + JSON.stringify(info) : '')); if (!waar) fout++; };
   await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
   await page.waitForFunction(() => typeof startSandbox === 'function' && typeof GLL !== 'undefined');
+  if (GEENPLAFOND) await page.evaluate(() => { window.__geenPlafond = true; });
   await page.waitForTimeout(1500);
   await page.evaluate(() => {
     startSandbox(false); godMode = true; kovuUitlegGezien = true;
+    if (window.__geenPlafond){ KOVU_SNEL.vuurMax = 99; KOVU_SNEL.randMaxN = 99; }
     document.getElementById('sbstokken').click(); document.getElementById('sbkovu').click();
     banLaad(); kooiLaad(); hyLoad();
     // de lus meten: de tijd in loop, met een flush van het doek (een pixel lezen wacht tot alles getekend is)
@@ -75,16 +80,16 @@ const srv = http.createServer((q, r) => {
     if (gl){ for (const t of glTex.values()) gl.deleteTexture(t.tex); for (const H of glHoudingen.values()){ glDoelWeg(H.brand); glDoelWeg(H.rand); } }
     glTex = new Map(); glHoudingen = new Map();
   });
-  const spawn = () => page.evaluate(() => {
+  const spawn = () => page.evaluate(N => {
     const px = playerX();
-    for (let i = 0; i < 10; i++){
+    for (let i = 0; i < N; i++){
       const side = i % 2 ? 1 : -1, x = px + side * (120 + (i >> 1) * 45), soort = (i >> 1) % 4;
       if (soort === 1){ const s = makeSchildman(x, side, 'normaal'); s.hp = s.maxHp = 9999; s.base = 0; schildmannen.push(s); }
       else if (soort === 2){ const k = makeKooiman(x, side, false, false); k.hp = k.maxHp = 9999; k.base = 0; kooimannen.push(k); }
       else if (soort === 3){ const h = makeHyena(x, side, { laughed: false, lachT: Infinity }); h.hp = h.maxHp = 9999; h.base = 0; hyenas.push(h); }
       else { const b = makeBandiet(x, side, false); b.hp = b.maxHp = 9999; b.base = 0; bandieten.push(b); }
     }
-  });
+  }, AANTAL);
   const poging = async m => {
     await modus(m); await leeg();
     await page.waitForFunction(() => !kovuWakker && kovuGloeiN === 0, null, { timeout: 20000 });
@@ -107,7 +112,7 @@ const srv = http.createServer((q, r) => {
     const w = rij.findIndex(x => x[1]), t0 = w >= 0 ? rij[w][2] : rij[0][2];
     for (const [ms, , t, f, sy] of rij) if (t >= t0){ const i = t - t0 < 1000 ? 0 : 1; uit[m][i].push(ms); fx[m][i].push(f - sy); sync[m][i].push(sy); }
   }
-  console.log('ms per beeld (tijd in de lus, met flush), ' + RONDES + ' rondes, ' + BREED + 'x' + HOOG);
+  console.log('ms per beeld (tijd in de lus, met flush), ' + RONDES + ' rondes, ' + BREED + 'x' + HOOG + ', ' + AANTAL + ' vijanden' + (GEENPLAFOND ? ', zonder plafond' : ''));
   for (const m of ['oud', 'gl', 'geen']){
     const a = stat(uit[m][0]), b = stat(uit[m][1]);
     console.log({ oud: 'Canvas 2D', gl: 'WebGL    ', geen: 'geen gloed' }[m] + '  eerste seconde: gem ' + a.gem + ', p95 ' + a.p95 + ', max ' + a.max
