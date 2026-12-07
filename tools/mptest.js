@@ -646,6 +646,17 @@ async function wcProef(R){
   await wacht(400);
   meld(await H.page.evaluate(() => { eDruk(); const i = wachtRol('poort'); return i >= 0 && wachtLijst[i].anim === 'praat' && performance.now() < wachtPoortZeg; }), 'de wacht bij de stadspoort praat op E');
   if (shots){ await wacht(500); await H.page.screenshot({ path: path.join(shots, 'wc_poortwacht.png') }); }
+  // de galerij van de Water Court: twee deuren naar de kamer boven (gevel 4 en de verdieping boven Duka, zoals in Stad 18)
+  for (const g of [4, 5]){
+    const ok = await H.page.evaluate(g => {
+      const sc = nowScale(), d = { gevel: g, verdieping: 1 }, dm = stadDeurMaat(d, sc), v = stadDeurVloer(d, sc);
+      if (!dm || v === null) return false;
+      world = dm.cx; ph = v; onGround = true; jump = null; facing = 1;
+      const e = binnenEBij(world); return !!(e && e.soort === 'in' && e.doel.x < WC.boven.r && e.doel.x > WC.boven.l);
+    }, g);
+    meld(ok, 'de deur van gevel ' + g + ' op de galerij gaat naar de kamer boven');
+    if (shots && g === 4){ await wacht(500); await H.page.screenshot({ path: path.join(shots, 'wc_galerij.png') }); }
+  }
   for (const r of R) await r.page.evaluate(() => { world = WC.grens + 40; ph = terrainH(world); });
   meld(await H.page.evaluate(() => { mpcKlaarDruk(); return !pvp.coop.mijnKlaar; }), 'Ready buiten de guard (het winkelscherm, R) telt niet');
   for (const r of R) await r.page.evaluate(() => { keys['ArrowLeft'] = true; });

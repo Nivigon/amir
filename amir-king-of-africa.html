@@ -91743,7 +91743,8 @@ function stijlproefPlaats(){
 // Ready zei (E, net als de deur van de winkel); dan loopt iedereen terug, en is iedereen links van terugX, dan gaat hij
 // dicht en loopt de pauze naar de volgende ronde. Duka staat in zijn winkel (de deur van gevel 5); Kivuli's klok loopt
 // vanaf de eerste speler die de winkel binnenkomt. Wie dood was staat op op de brug van Ishmul (brug)
-const WC = { dorpX: 270, poortX: 5250, grens: 340, terugX: 140, rechts: 5470, zicht: 780, brug: -2070, praat: 0.9, vraag: 3 };
+const WC = { dorpX: 270, poortX: 5250, grens: 340, terugX: 140, rechts: 5470, zicht: 780, brug: -2070, praat: 0.9, vraag: 3,
+             boven: { r: -25000, l: -26600 } };   // boven: de kamer achter de twee deuren aan de galerij, ver van de straat
 // De tweede map van Co-op Survival: de rand van de stad aan een brede rivier met een houten brug. Rechts (bij de start)
 // een plein op opstapjes (OPSTAP) met een fontein en een luifel; daar begint de stad en daar komen ook mensen van de
 // kant binnen, die de opstapjes af lopen. Dan het huis aan de rivier met een galerij en een deur boven: de galerij haal je
@@ -91844,9 +91845,15 @@ const MP_ISHMUL_LEVEL = (() => {
                    palen: [ { x: AK.r - 1550, h: 0 } ],
                    bogen: [ { x: AK.r - 140, naar: MPC_WINKEL_KAMER.toonbank + 150 } ],
                    planken: [ { x: AK.r - 700, h: 360, soort: 'kaal', seed: 913 }, { x: AK.r - 1350, h: 380, soort: 'touw', seed: 914 } ] });
-  lv.zwevers = (lv.zwevers || []).concat([{ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' }]);
+  // boven: de kamer achter de twee deuren aan de galerij van de Water Court (gevel 4 en de verdieping boven Duka, gevel 5),
+  // zoals in Stad 18; daar lag hij op de plek van de achterkamer, hier verder weg (WC.boven)
+  const WB = WC.boven;
+  lv.binnen.push({ gevel: 4, r: WB.r, l: WB.l, deur: WB.r - 150, verdieping: 1, deurH: 900,
+                   deuren: [ { gevel: 5, verdieping: 1, deur: WB.l + 150, deurH: 900 } ], ramen: [ { x: WB.r - 600, h: 420 } ] });
   lv.kisten = [ { x: AK.kist, goud: AK.goud } ];
-  lv.zwevers = JSON.parse(JSON.stringify(MP_COOP_LEVEL.zwevers));
+  // de houten vloeren: de winkel, de achterkamer en de kamer boven
+  lv.zwevers = JSON.parse(JSON.stringify(MP_COOP_LEVEL.zwevers))
+    .concat([{ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' }, { r: WB.r, l: WB.l, h: 900, onder: 750, look: 'hout' }]);
   return lv;
 })();
 // The Raid, de derde map van Co-op Survival (op verzoek, 2-12-2026): de savanne bij avond, met de opbouw van Test 105. Van
@@ -94011,12 +94018,13 @@ function wcKaart(){
   return !!(pvp && pvp.coop && !pvp.coop.ep && !pvp.dw && pvp.regels && pvp.regels.kaart === 'ishmul' && level && level.name === MP_ISHMUL_LEVEL.name);
 }
 function wcNu(){ return wcKaart() && pvp.coop.wc ? pvp.coop.wc : null; }
-// open: de grens schuift naar de stadspoort van de Water Court en de camera klimt mee (zoals in Stad 18). Wie dood was
-// staat op op de brug van Ishmul (mpcWinkelIn zette hem al levend)
+// open: de grens schuift naar de stadspoort van de Water Court. De camera blijft die van Ishmul (geen camKlem zoals in
+// Stad 18): op het hof sta je even hoog in beeld als op het plein, met de straat en de onderlaag onder je voeten. Wie dood
+// was staat op op de brug van Ishmul (mpcWinkelIn zette hem al levend)
 function wcOpen(wasDood){
   const C = pvp.coop;
   C.wc = { fase: 'open', in: false };
-  level.rechtsWall = WC.rechts; level.randZicht = WC.zicht; level.camKlem = true;
+  level.rechtsWall = WC.rechts; level.randZicht = WC.zicht;
   for (const r of wapenrekken.slice(1)) if (r){ r.n = 3; r.uit = null; }   // het rek in de Water Court
   if (wasDood){ const x = WC.brug; stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: terrainH(x), face: 1 }, T: MPC_WINKEL_WEG.fade }; }
   wcZeg = null; wcVraag = 0; wcBordSleutel = '';
@@ -94024,7 +94032,7 @@ function wcOpen(wasDood){
 // dicht: de rand weer vlak achter de start, zoals Ishmul altijd was
 function wcDicht(){
   if (pvp && pvp.coop) pvp.coop.wc = null;
-  if (level){ delete level.rechtsWall; delete level.randZicht; delete level.camKlem; }
+  if (level){ delete level.rechtsWall; delete level.randZicht; }
   wcZeg = null; wcVraag = 0;
 }
 // staat speler p op de straat van Ishmul (links van terugX), niet in de Water Court of in een huis daar
