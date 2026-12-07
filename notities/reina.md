@@ -193,9 +193,14 @@ met een pas naar voren over de grond: stof over een stuk van het level, waar ze 
 Het stof, de wolk en waar ze uitkomt zijn code.
 
 - `overgang` (24 beelden): van de vechtidle (idle beeld 0) naar de beginpose. Rond beeld 18 staat ze stil; de clip
-  herhaalt elke pose zo'n 3 beelden, dus hij is wat schokkerig (een kandidaat voor op 1,5x).
-- `scrape` (66 beelden): de aanloop dubbel versneld, het schrapen zelf (rond beeld 39 tot 57) op echte snelheid,
-  ongeveer even snel als de stofsweep van Amir. Eindigt met de rug naar de camera; terug naar de vechtidle is er nog niet.
+  herhaalt elke pose zo'n 3 beelden. Speel hem op 1,5x: 36 beelden per s in `reinaFps` (zoals de idle), dat maskeert
+  de herhaling en hij duurt dan zo'n 0,7 s.
+- `scrape` (66 beelden): op 24 beelden per s (het tempo zit al in de framekeuze: de aanloop dubbel versneld, het
+  schrapen zelf rond beeld 39 tot 57 op echte snelheid, ongeveer even snel als de stofsweep van Amir).
+- Na de scrape: geen animatie terug naar de vechtidle nodig. Ze eindigt met de rug naar de camera en loopt de wolk in;
+  de wolk dekt de wissel naar de ren (of ze verdwijnt erin), en waar ze uitkomt begint ze met de ren of meteen een
+  aanval (jab, dunk), nooit met de eindpose. Wordt de zet afgebroken voor het schrapen (geraakt tijdens de overgang),
+  dan kan de `overgang` achterstevoren terug naar de idle; de `scrape` zelf achterstevoren afspelen ziet er niet uit.
 - Bron: `bron/clip_grok_fbbe73a8.mp4` (overgang) en `bron/clip_grok_0f30e467.mp4` (scrape), de versies die de
   opdrachtgever bewerkte; Grok-posts a90831ce (beginpose) en 1805cd85 (eindpose). Alternatieve clip c124e0ed.
 - Schilden geplaatst in de schildentool (bijgesteld door de opdrachtgever), gebakken zoals onder "Opnieuw bakken",
