@@ -73510,7 +73510,7 @@ function loop(now){
   pleinKlem();                                     // en daarna niet verder dan onder de poort
   aanvKlem();                                      // niet langs het dichte hek van een eindpoort (zie "de aanvoerder")
   stadLuifelKlem(dir, dt);                         // de doeken: met allebei je voeten in de kuil, aan de muurkant loop je er niet af
-  if (pvp && pvp.coop){ hinderKlem(); leibandKlem(); wcKlem(halfWNow); }   // Co-op: niet langs een hinderlaag voor het hele team er is, en niet te ver van elkaar
+  if (pvp && pvp.coop){ hinderKlem(); leibandKlem(); wcKlem(halfWNow); wcRandStap(dt); }   // Co-op: niet langs een hinderlaag voor het hele team er is, en niet te ver van elkaar
   updateArena();
   checkTips();
   updateTut(dt);
@@ -91748,6 +91748,7 @@ function stijlproefPlaats(){
 // dicht en loopt de pauze naar de volgende ronde. Duka staat in zijn winkel (de deur van gevel 5); Kivuli's klok loopt
 // vanaf de eerste speler die de winkel binnenkomt. Wie dood was staat op op de brug van Ishmul (brug)
 const WC = { dorpX: 270, poortX: 5250, grens: 340, terugX: 140, rechts: 5470, zicht: 780, brug: -2070, praat: 0.9, vraag: 3,
+             zak: 1.5,     // zak: hoe snel de camera na het dichtgaan terugschuift achter de rand (wcRandStap), per seconde
              boven: { r: -25000, l: -26600 } };   // boven: de kamer achter de twee deuren aan de galerij, ver van de straat
 // De tweede map van Co-op Survival: de rand van de stad aan een brede rivier met een houten brug. Rechts (bij de start)
 // een plein op opstapjes (OPSTAP) met een fontein en een luifel; daar begint de stad en daar komen ook mensen van de
@@ -94028,16 +94029,35 @@ function wcNu(){ return wcKaart() && pvp.coop.wc ? pvp.coop.wc : null; }
 function wcOpen(wasDood){
   const C = pvp.coop;
   C.wc = { fase: 'open', in: false };
+  wcRandZak = false;
   level.rechtsWall = WC.rechts; level.randZicht = WC.zicht;
   for (const r of wapenrekken.slice(1)) if (r){ r.n = 3; r.uit = null; }   // het rek in de Water Court
   if (wasDood){ const x = WC.brug; stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: terrainH(x), face: 1 }, T: MPC_WINKEL_WEG.fade }; }
   wcZeg = null; wcVraag = 0; wcBordSleutel = '';
 }
 // dicht: de rand weer vlak achter de start, zoals Ishmul altijd was
+// De grens om te lopen staat meteen weer dicht (zo zit de Water Court op slot), maar de camera mag eerst nog zien wat hij
+// zag: randZicht begint op wat er nu voorbij de grens in beeld is en zakt zacht naar nul (wcRandStap). Zonder dat sprong
+// de camera in een beeld zo'n 660 px naar links, want wie op 140 staat, staat dan vlak voor de rand
+let wcRandZak = false;
 function wcDicht(){
   if (pvp && pvp.coop) pvp.coop.wc = null;
-  if (level){ delete level.rechtsWall; delete level.randZicht; }
+  if (level){
+    const open = level.rechtsWall != null;
+    delete level.rechtsWall; delete level.randZicht;
+    wcRandZak = false;
+    if (open && randAan()){
+      const over = (camEase != null ? camEase : world + camVoor) + (W / 2) / viewZoom() - cliffAt().wall;
+      if (over > 1){ level.randZicht = over; wcRandZak = true; }
+    }
+  }
   wcZeg = null; wcVraag = 0;
+}
+function wcRandStap(dt){
+  if (!wcRandZak) return;
+  if (!level || wcNu() || !(level.randZicht > 0)){ wcRandZak = false; return; }
+  level.randZicht -= level.randZicht * Math.min(1, dt * WC.zak);
+  if (level.randZicht < 1){ delete level.randZicht; wcRandZak = false; }
 }
 // staat speler p op de straat van Ishmul (links van terugX), niet in de Water Court of in een huis daar
 function wcInIshmul(x){ return x < WC.terugX && x > -15000; }
