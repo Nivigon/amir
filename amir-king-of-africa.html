@@ -65799,6 +65799,14 @@ const JAS = {
 // doel; sabo: seconden tot de balk vol is (de deur van het huis is ver lopen voor het team: daar langer); steel: de kalebas
 const RAID_JAS = {
   aggro: 2.4, sabo: { wal: 8, huis: 12, kalebas: 4, kooi: 5 }, bij: 0.7,
+  // eerlijker in Co-op (07-12-2026): het eerste leven van een doel kost hem langer dan de weg van buiten de muur naar
+  // binnen (een sprint van 495 px/s van het midden van het veld naar de gang is zo'n 5 s, plus de kar, de wal, de val
+  // en het losmaken uit een gevecht: rond 9 s; van de verste tent rond 13 s), zodat wie meteen gaat het haalt. Daarna
+  // weer de gewone tijd uit `sabo`
+  eerst: { wal: 15, huis: 18 },
+  // en per aanslag pakt een spion hooguit zoveel levens van een doel; dan glipt hij het dorp uit (jasRaidDoel, vlucht), zodat
+  // een spion een prijs is en geen verloren potje: wat je kiest bepaalt of je er 0, 1 of 2 kwijt bent
+  max: { wal: 2, huis: 1 },
   goed: 1,                         // zoveel dadelverkopers tegelijk, en zoveel slaan er samen toe: de lobbyregel Spies per strike (jasRaidAantal,
                                    // 1 tot 3; standaard 1, want meer tegelijk werkte eerder niet goed); een nieuwe pas als er geen vermomde meer is
   toeslaan: { 1: [2, 6], 2: [4, 6], 3: [6, 6] },   // per stand van de lobbyregel: zoveel knikkers raak van de zoveel (dubbele zak, regel 16); 3 elke ronde
@@ -65922,7 +65930,7 @@ function jasRaidDoel(s){
     s.doelK = null;
   }
   if (!level || !level.raid || !level.raid.length) return null;
-  if (s.buit) return { x: jasVluchtX(), k: 'vlucht' };
+  if (s.buit || s.klaar) return { x: jasVluchtX(), k: 'vlucht' };   // met de kalebas, of zijn levens van deze aanslag gehaald
   if (s.doelK === 'kalebas'){
     const T = level.tempels || [];
     for (let i = 0; i < T.length; i++) if (hppotions.some(p => p.tempel === i)) return { x: tempelAltaar(T[i]).x, k: 'kalebas', i };
@@ -66032,7 +66040,9 @@ function updateJasusi(s, dt, plats, cliff){
     }
     // aangekomen: saboteren (of stelen). Hij kijkt naar het doel
     const naar = D.k === 'wal' ? (D.q.f ? -1 : 1) : D.k === 'huis' ? (D.q.f ? 1 : -1) : D.k === 'kooi' ? -D.kant : s.face;
-    s.face = naar; s.state = 'sabo'; s.saboK = D.k; s.sabo = 0; s.saboMax = RAID_JAS.sabo[D.k] || 8;
+    s.face = naar; s.state = 'sabo'; s.saboK = D.k; s.sabo = 0;
+    const tel = (s.saboTel || {})[D.k] || 0;         // het eerste leven van dit doel duurt langer (RAID_JAS.eerst)
+    s.saboMax = (tel === 0 && RAID_JAS.eerst[D.k]) || RAID_JAS.sabo[D.k] || 8;
     if (s.saboMeld !== D.k){ s.saboMeld = D.k; jasSaboMeld(JAS_MELD.begin[D.k], 3); }   // een keer per doel, niet na elk vechtje
     jasSet(s, 'aanval'); s.frame = JAS.sabo[0]; s.saboRicht = 1;   // de steek heen en weer: hij hakt aan de grendel
     return;
@@ -66102,6 +66112,10 @@ function jasSaboKlaar(s, D){
   const q = D.q; q.inv = 0;                          // de rust van de poort telt voor de bandieten, niet voor zijn balk
   raidPoortRaak(false, q);
   jasSaboMeld(JAS_MELD.raak[q.k], 2.4);
+  s.saboTel = s.saboTel || {}; s.saboTel[q.k] = (s.saboTel[q.k] || 0) + 1;
+  if (s.saboTel[q.k] >= (RAID_JAS.max[q.k] || Infinity)){   // genoeg voor deze aanslag: hij glipt het dorp uit
+    s.klaar = true; s.state = 'idle'; jasSet(s, 'ren');
+  }
 }
 // de meldingen van de sabotage (op verzoek: de opdrachtgever zag pas aan de poort dat er een leven af was): voor iedereen,
 // met de trom van het alarm erbij, zodat je het ook midden in een gevecht buiten de muur hoort
@@ -66116,8 +66130,9 @@ function jasSaboMeld(t, dur){
   jasAlarm();
 }
 function jasOntsnapt(s){
-  s.state = 'weg'; s.buit = false;
-  if (mpCoopAanJas()) mpcBanner('The spies escaped with your valuables!', 2.6); else flashHint('The spies escaped with your valuables!', 2600);
+  const buit = s.buit; s.state = 'weg'; s.buit = false;
+  const t = buit ? 'The spies escaped with your valuables!' : 'The spy slipped away.';   // zonder buit: zijn levens gehaald (RAID_JAS.max)
+  if (mpCoopAanJas()) mpcBanner(t, 2.6); else flashHint(t, 2600);
 }
 // tekenen in de lus: het frame, de schaduw, de balk en de tekstwolk; de botsing staat in het tekenblok
 function jasFrameImg(s){ const b = jasBank[s.set]; return b && b[Math.min(s.frame, b.length - 1)]; }

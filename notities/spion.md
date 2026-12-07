@@ -123,6 +123,17 @@ tweede keer legt er nog een laagje onder, dus alleen op vers geknipte frames). E
   (**The spies escaped with your valuables!**), raak je hem, dan valt de kalebas als losse kalebas (`LOS_KAL`).
 - Bij zijn doel saboteert hij: de steek als lus en de gele balk **Sabotaging** boven zijn hoofd (`jasBalkTeken`). Vol is een
   leven van de poort of de deur (`raidPoortRaak`), en hij begint opnieuw. In de winkel staat alles stil.
+- Eerlijker in Co-op (07-12-2026, op verzoek; wie buiten de muur vecht werd dubbel gestraft: terug naar binnen laat de
+  poort buiten open voor de rovers). Twee dingen, zodat het een keuze is met een prijs en geen verloren potje:
+  - **De eerste balk duurt langer** (`RAID_JAS.eerst`: poort 15 s, deur 18 s, daarna weer `sabo`, 8 en 12 s), per spion
+    en per doel (`s.saboTel`). Geschat, niet met de robot gemeten: een sprint is 495 px/s, van het midden van het veld naar
+    de gang zo'n 5 s, met de kar, de wal, de val en het losmaken uit een gevecht rond 9 s, van de verste tent rond 13 s.
+    Wie meteen gaat haalt het; wie twijfelt is een leven kwijt.
+  - **Een plafond per aanslag** (`RAID_JAS.max`: poort 2, deur 1). Heeft een spion zoveel levens van een doel gepakt, dan
+    zet hij `s.klaar` en rent hij net als de dief met de kalebas het dorp uit (`jasRaidDoel` geeft `vlucht`); een speler
+    dichtbij valt hij nog wel aan. Ontsnapt hij, dan meldt het spel **The spy slipped away.** (`jasOntsnapt`, zonder buit), en
+    telt hij niet meer mee voor de ronde. Raak je hem onderweg, dan is hij gewoon dood.
+  - `tools/jasusi_test.js` kijkt beide na (met korte tijden).
 - Zodat je het merkt als je buiten de muur vecht (op verzoek: de opdrachtgever zag pas aan de poort dat er een leven af
   was), voor iedereen: de melding **A spy is sabotaging the gate from inside!** (of *the chief's house*) zodra hij begint,
   een keer per doel (`s.saboMeld`), en **The spy damaged the gate!** bij elk leven, allebei met de trom van het alarm
