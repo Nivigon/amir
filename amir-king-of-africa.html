@@ -3373,6 +3373,7 @@
         <button data-muziek="markt">Stad</button>
         <button data-muziek="stad">Tense Grounding</button>
         <button data-muziek="stadgeluid">Stadgeluid</button>
+        <button data-muziek="watercourt">Water Court</button>
         <button id="sbraak">Kreet bij een klap</button>
       </div>
       <div class="row">
@@ -13664,6 +13665,7 @@ zetBron(muurImg, MUUR.src, () => console.warn('ontbreekt: ' + MUUR.src));
 //     de rest van het potje niet meer, terwijl de gewone geluiden wel blijven klinken. Dat is wat
 //     er misging. Dus: alles wat niet `running` is proberen we te hervatten, bij elke tik en als
 //     het scherm terugkomt.
+let acEcht = null;                                  // de echte speakers, voor muziek via de AudioContext (wcMuz): die gaat buiten volMaster om
 let acRuimte = null;                                 // de gedeelde context, of false als het niet lukt
 function geluidAc(maak){
   if (acRuimte !== null) return acRuimte || null;
@@ -13672,7 +13674,7 @@ function geluidAc(maak){
     const AC = window.AudioContext || window.webkitAudioContext;
     acRuimte = new AC();
     // alles wat naar ac.destination gaat loopt voortaan door de volumegain (VOLUME, bovenaan)
-    const echt = acRuimte.destination;
+    const echt = acRuimte.destination; acEcht = echt;
     volMaster = acRuimte.createGain(); volMaster.connect(echt); volMasterZet();
     Object.defineProperty(acRuimte, 'destination', { value: volMaster, configurable: true });
   } catch (e){ acRuimte = false; }
@@ -13762,6 +13764,7 @@ function muzDoelVol(){
   let f = 1;
   if (typeof kivSfeer !== 'undefined' && kivSfeer.m) f = Math.min(f, 1 - (1 - KIV.sfeer.muz.dempt) * kivSm(kivSfeer.m));
   if (window.dukaKovuM) f = Math.min(f, 1 - (1 - 0.1) * kivSm(window.dukaKovuM));   // Duka en Kovu (DKOVU.sfeer.muz.dempt)
+  if (typeof wcMuz !== 'undefined' && wcMuz.m) f = Math.min(f, 1 - kivSm(wcMuz.m));   // de Water Court: de gewone muziek zakt helemaal weg (wcMuz)
   return M.vol * f;
 }
 // De aardbeving van een ravijn dat openscheurt: hetzelfde gerommel als de rotswand, maar vanaf
@@ -76332,7 +76335,8 @@ const MUZIEK = {
   markt:      { src: 'music/marketshadows.mp3', vol: 0.30 },   // Market Shadows: de muziek onder elk stadlevel
   stad:       { src: 'music/tensegrounding.mp3', vol: 0.30 },  // Tense Grounding: de eerdere stadmuziek, een level kiest het met muziek: 'stad'
   stadgeluid: { src: 'music/citysounds.mp3', vol: 0.30 },    // de geluiden van de stad, zonder muziek; een level kiest het met muziek: 'stadgeluid'
-  stil:       { src: '', vol: 0, stil: true }                 // geen muziek: een level kiest het met muziek: 'stil' (Stad 6, het gevecht met Nyundo)
+  stil:       { src: '', vol: 0, stil: true },                // geen muziek: een level kiest het met muziek: 'stil' (Stad 6, het gevecht met Nyundo)
+  watercourt: { src: '', vol: 0, stil: true, wc: true }      // de muziek van de Water Court: speelt via de AudioContext met een naadloze lus (wcMuz), bg blijft stil
 };
 const MUZIEK_BASIS = 'darkafrica';
 const MUZIEK_STAD = 'markt';                      // een level met stad en zonder eigen muziek krijgt dit
@@ -94055,6 +94059,77 @@ function wcKlem(halfW){
   if (world >= WC.grens && !w.in){ w.in = true; wcZeg = { tekst: 'Welcome to the Water Court of Ishmul.', tot: performance.now() + 3000 }; wachtZeg('wc', 'welkom'); }
   if (w.in && w.fase === 'open') world = Math.max(WC.grens, world);
 }
+// ---- de muziek van de Water Court (wcMuz) ----
+// Op verzoek (07-12-2026): wie de Water Court in loopt hoort Ishmul Water Court (music/watercourt.mp3), wie terug naar
+// het speelveld van Ishmul gaat hoort de gewone muziek weer. Per speler, niet voor het hele team: de host beslist hier niets.
+// Binnen: voorbij de guard (WC.dorpX); buiten: weer op de straat van Ishmul (links van WC.terugX). In een huis (Duka's winkel)
+// blijft het zoals het was. Het nummer begint met 0,85 s stilte en een aanzwellen tot de eerste klap op 2,552 s, en eindigt na
+// 27,813 s met een slotklap en een uitsterven. De lus is tien maten (95 bpm, 25,261 s) van de eerste klap tot de slotklap:
+// bij binnenkomst speelt het van 0,85 s (het aanzwellen als intro), daarna loopt alleen de lus, zonder stilte en zonder slot.
+// Een audio-element met loop geeft bij elke ronde een gaatje en kan geen lusstart, dus het gaat via de AudioContext: de lus
+// is een eigen buffer waarvan de eerste 25 ms in het staartje van het slot overvloeien (lusBouw), zodat er bij de naad geen
+// tik zit. De gewone muziek (bg) loopt stil door en komt bij het naar buiten gaan weer op (muzDoelVol). Kivuli's muziek
+// laat ook deze zakken. In de sandbox: Muziek, Water Court (een level kan het ook vragen met muziek: 'watercourt').
+const WC_MUZ = { src: 'music/watercourt.mp3', vol: 0.32, start: 0.85, lus: [2.552, 27.813], xf: 0.025, in: 1.2, uit: 1.8 };
+const wcMuz = { m: 0, binnen: false, buf: null, lus: null, laadt: false, weg: false, gain: null, bronnen: [] };
+function wcMuzLaad(){
+  if (wcMuz.laadt) return; wcMuz.laadt = true;
+  const ac = geluidAc(true); if (!ac){ wcMuz.weg = true; return; }
+  fetch(WC_MUZ.src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(ab => new Promise((ok, nee) => { const p = ac.decodeAudioData(ab, ok, nee); if (p && p.catch) p.catch(nee); }))
+    .then(buf => { wcMuz.buf = buf; wcMuz.lus = wcMuzLusBouw(ac, buf); })
+    .catch(() => { wcMuz.weg = true; console.warn('ontbreekt: ' + WC_MUZ.src); });
+}
+// de lus als eigen buffer: van lus[0] tot lus[1], de eerste xf seconden lopen over uit wat er na lus[1] klonk
+function wcMuzLusBouw(ac, buf){
+  const sr = buf.sampleRate, a = Math.round(WC_MUZ.lus[0] * sr), b = Math.round(WC_MUZ.lus[1] * sr), n = Math.round(WC_MUZ.xf * sr);
+  const L = ac.createBuffer(buf.numberOfChannels, b - a, sr);
+  for (let c = 0; c < buf.numberOfChannels; c++){
+    const bron = buf.getChannelData(c), uit = L.getChannelData(c);
+    uit.set(bron.subarray(a, b));
+    for (let i = 0; i < n && b + i < bron.length; i++){ const t = i / n * Math.PI / 2; uit[i] = bron[a + i] * Math.sin(t) + bron[b + i] * Math.cos(t); }
+  }
+  return L;
+}
+function wcMuzStart(ac){
+  wcMuzStop();
+  if (!wcMuz.gain){ wcMuz.gain = ac.createGain(); wcMuz.gain.gain.value = 0; wcMuz.gain.connect(acEcht || ac.destination); }
+  const t0 = ac.currentTime + 0.03, eerst = WC_MUZ.lus[1] - WC_MUZ.start;
+  const s1 = ac.createBufferSource(); s1.buffer = wcMuz.buf; s1.connect(wcMuz.gain); s1.start(t0, WC_MUZ.start, eerst);
+  const s2 = ac.createBufferSource(); s2.buffer = wcMuz.lus; s2.loop = true; s2.connect(wcMuz.gain); s2.start(t0 + eerst);
+  wcMuz.bronnen = [s1, s2];
+}
+function wcMuzStop(){
+  for (const s of wcMuz.bronnen){ try { s.stop(); } catch (e) {} try { s.disconnect(); } catch (e) {} }
+  wcMuz.bronnen = [];
+}
+// staat deze speler in de Water Court (met de grens als marge: erin bij de guard, eruit op de straat van Ishmul)
+function wcMuzBinnen(){
+  if (!wcNu() || !running){ wcMuz.binnen = false; return false; }
+  if (!binnenBij(world)){
+    if (world >= WC.dorpX) wcMuz.binnen = true;
+    else if (wcInIshmul(world)) wcMuz.binnen = false;
+  }
+  return wcMuz.binnen;
+}
+function wcMuzStap(){
+  const W = WC_MUZ, k = muziekSleutel();
+  const wil = (wcMuzBinnen() || (MUZIEK[k] && MUZIEK[k].wc)) && wantSound && started;
+  if (!wil && !wcMuz.m && !wcMuz.bronnen.length) return;
+  if (wil && !wcMuz.buf){ if (!wcMuz.weg) wcMuzLaad(); return; }   // pas als hij binnen is komt het nummer erbij (zonder: de gewone muziek blijft)
+  const ac = wil ? acWek() : geluidAc(); if (!ac) return;
+  wcMuz.m = wil ? Math.min(1, wcMuz.m + 0.05 / W.in) : wantSound ? Math.max(0, wcMuz.m - 0.05 / W.uit) : 0;   // muziek uit: meteen stil
+  if (wcMuz.m > 0 && !wcMuz.bronnen.length) wcMuzStart(ac);   // elke keer binnen begint het opnieuw, met het aanzwellen
+  let f = 1;
+  if (typeof kivSfeer !== 'undefined' && kivSfeer.m) f = 1 - (1 - KIV.sfeer.muz.dempt) * kivSm(kivSfeer.m);   // Kivuli's muziek gaat voor
+  if (wcMuz.gain) wcMuz.gain.gain.setTargetAtTime(W.vol * VOLUME.totaal * VOLUME.muziek * f * kivSm(wcMuz.m), ac.currentTime, 0.04);
+  if (!wcMuz.m) wcMuzStop();
+  // de gewone muziek zakt en komt terug (niet tijdens een deurdemp of een lopende fade, die gaan zelf naar muzDoelVol)
+  if (!bg.dempT && !bg.fadeT && MUZIEK[muziekNu] && !MUZIEK[muziekNu].stil){
+    const v = muzDoelVol(); if (Math.abs(bg.volume - v) > 0.002 || (v === 0 && bg.volume)) bg.volume = Math.max(0, Math.min(1, v));
+  }
+}
+setInterval(wcMuzStap, 50);
 // de stadswacht op de grens (in het spel: the guard): E vraagt "Are you ready for the next round?", een tweede E zegt Ready (mpcKlaarDruk, net als
 // de deur van de winkel), en ben je al Ready dan is E Not ready. Wat hij zegt staat in een wolkje boven hem (wcZeg)
 let wcZeg = null, wcVraag = 0;
