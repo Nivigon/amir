@@ -801,18 +801,24 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
   `wcKlem` je daar tot de fase `terug` is (in een huis gelden de muren van het huis).
 - **Ready**: E bij de dorpeling (`wcE`): de eerste vraagt "Are you ready for the next round? (E)", een tweede binnen 3 s is Ready
   (`mpcKlaarDruk`), en Ready is E weer Not ready. Zijn wolkje (`wcTeken`) zegt daarna hoeveel er Ready zijn of dat iedereen klaar is.
-  Ready in het winkelscherm telt ook. De deur in de winkel is in de Water Court een gewone deur naar buiten (geen `klaar`).
+  Ready kan alleen bij de guard (op verzoek, 07-12-2026): het winkelscherm heeft hier geen Ready-knop en R doet niets
+  (`mpcKlaarDruk(vanGuard)`, zonder `true` een hint naar de guard). Zolang je in de Water Court bent en nog niet Ready, staat dat
+  in wit op het bord (`hint`, met een pijl naar hem als je meer dan twee Amir voorbij hem staat; niet bij hem, daar zegt hij het
+  zelf, en niet met het winkelscherm open). De deur in de winkel is in de Water Court een gewone deur naar buiten (geen `klaar`).
 - **Terug**: is iedereen Ready, dan zet de host de fase op `terug` (`wcterug`), zonder aftellen. Staan alle spelers op de straat
   van Ishmul (`wcInIshmul`: links van `WC.terugX`, 140, niet in een huis), dan `winkelUit`: `wcDicht` zet de rand terug en de host
   begint de pauze (`mpcVolgendeRonde`).
 - **Duka en Kivuli**: de winkelkamer heeft hier de deur van gevel 5 (`binnen[0].gevel`), dezelfde kamer als altijd. Kivuli's klok
-  loopt vanaf de eerste speler in de winkelkamer (`wcHostStap`, `kivpraat`), niet pas bij het praten. Komt Duka niet terug, dan
+  loopt vanaf de eerste speler in de winkelkamer (`wcHostStap`, `kivpraat`), niet pas bij het praten; in versie 2 stapt hij dan
+  ook meteen binnen (`kivin`), anders kon hij vertrekken zonder ooit binnen te zijn geweest en kwam Duka nooit terug. Kivuli loopt
+  bij iedereen door, ook bij wie buiten staat (`kivStap` in `winkelGeheimStap`), zodat zijn klok voor iedereen gelijk loopt. Komt Duka niet terug, dan
   blijft de Water Court open (geen `winkelUit`) en blijft de toonbank dicht.
 - **De versie** (dag of Clear night): de Water Court ligt onder dezelfde lucht, dus bij de winkel wisselt er niets; om de 3 rondes
   wisselt het aan het begin van een ronde, zoals zonder winkel.
 - Niet meegenomen uit Stad 18: de kamer boven (gevel 4, die zat op de plek van de achterkamer), de lopers en de dadelverkoper.
 
-**Testen:** `node tools/mptest.js --wc --spelers 2` (met `--shots map`: het bord, de dorpeling, en de rand van Ishmul dicht).
+**Testen:** `node tools/mptest.js --wc --spelers 2` (met `--shots map`: het bord, de hint, de guard, en de rand van Ishmul dicht; met
+`--kivv 2` Kivuli in die versie).
 
 ## The Raid (gebouwd, 2-12-2026)
 

@@ -613,6 +613,9 @@
   #wcbord span{display:block;font-size:28px;color:#f3dfb4;margin-top:4px}
   #wcbord i{display:block;font-style:normal;font-size:70px;line-height:1;margin-top:6px;animation:wcPijl 1s ease-in-out infinite}
   #wcbord.links i{animation-name:wcPijlL}
+  #wcbord.hint{top:150px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.6)}
+  #wcbord.hint span{color:#fff;font-size:26px}
+  #wcbord.hint i{font-size:40px;margin-top:2px}
   @keyframes wcPijl{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
   @keyframes wcPijlL{0%,100%{transform:translateX(14px)}50%{transform:translateX(-14px)}}
   /* de klok van Kivuli (kivKlokToon): bovenin, voor iedereen dezelfde 45 s */
@@ -44526,6 +44529,8 @@ function winkelGeheimStap(dt, kruipt, loopt){
       const w = binnenLijst().map(x => x.winkel).find(Boolean);
       if (w) winkelManStap(dt, w);
     }
+    // de Water Court (WC): wie buiten staat, ziet Kivuli's klok toch lopen (hij loopt bij iedereen door, niet alleen binnen)
+    if (mpCoopAan() && pvp.coop.inWinkel && wcNu() && !(b && b.winkel)){ const k = binnenLijst().find(x => x.winkel); if (k) kivStap(dt, k); }
     return;
   }
   winkelManStap(dt, b.winkel);
@@ -93588,7 +93593,10 @@ function wcHostStap(){
   const C = pvp.coop, w = wcNu(); if (!w || !C.inWinkel) return;
   const xs = pvp.spelers.map(p => p === pvp.mij ? world : (pvpAnderNu(p) ? pvpAnderNu(p).x : 0));
   const K = MPC_WINKEL_KAMER;
-  if (kiv.aan && !kiv.praat && !kiv.tempel && xs.some(x => x <= K.r && x >= K.l)){ kivKlokStart(); pvpZend({ t: 'kivpraat' }); }
+  if (kiv.aan && !kiv.praat && !kiv.tempel && kiv.w && xs.some(x => x <= K.r && x >= K.l)){
+    if (kiv.fase === 'leeg'){ pvpZend({ t: 'kivin' }); kivBinnen(); }   // versie 2: hij stapt binnen met de eerste speler, niet pas bij de toonbank
+    kivKlokStart(); pvpZend({ t: 'kivpraat' });
+  }
   if (w.fase === 'terug' && xs.every(wcInIshmul)){ pvpZend({ t: 'winkelUit' }); mpcWinkelUit(); }
 }
 // voorbij de dorpeling kom je niet terug tot iedereen Ready is (in een huis gelden de muren van het huis)
@@ -93597,7 +93605,7 @@ function wcKlem(halfW){
   if (world >= WC.grens) w.in = true;
   if (w.in && w.fase === 'open') world = Math.max(WC.grens, world);
 }
-// de dorpeling op de grens: E vraagt "Are you ready for the next round?", een tweede E zegt Ready (mpcKlaarDruk, net als
+// de dorpeling op de grens (in het spel: the guard): E vraagt "Are you ready for the next round?", een tweede E zegt Ready (mpcKlaarDruk, net als
 // de deur van de winkel), en ben je al Ready dan is E Not ready. Wat hij zegt staat in een wolkje boven hem (wcZeg)
 let wcZeg = null, wcVraag = 0;
 function wcBijDorp(){ return Math.abs(world - WC.dorpX) < WC.praat * CHAR_H * nowScale() && !binnenBij(world) && !dead; }
@@ -93605,8 +93613,8 @@ function wcE(){
   const w = wcNu(); if (!w || !wcBijDorp()) return false;
   const C = pvp.coop, nu = performance.now();
   if (w.fase === 'terug'){ wcZeg = { soort: 'terug', tot: nu + 3500 }; return true; }
-  if (C.mijnKlaar){ wcVraag = 0; mpcKlaarDruk(); wcZeg = { tekst: 'Not ready? Take your time.', tot: nu + 3000 }; return true; }
-  if (nu < wcVraag){ wcVraag = 0; mpcKlaarDruk(); wcZeg = { soort: 'wacht', tot: nu + 4000 }; return true; }
+  if (C.mijnKlaar){ wcVraag = 0; mpcKlaarDruk(true); wcZeg = { tekst: 'Not ready? Take your time.', tot: nu + 3000 }; return true; }
+  if (nu < wcVraag){ wcVraag = 0; mpcKlaarDruk(true); wcZeg = { soort: 'wacht', tot: nu + 4000 }; return true; }
   wcVraag = nu + WC.vraag * 1000;
   wcZeg = { tekst: 'Are you ready for the next round? (E)', tot: wcVraag };
   return true;
@@ -93662,7 +93670,7 @@ function wcBanner(){
     pvpBanner(!wcInIshmul(world) ? '' : weg.length ? 'Waiting for ' + weg.join(' and ') + ' to come back...' : ''); return;
   }
   if (C.mijnKlaar){ pvpBanner('Ready. Waiting for ' + wie + '...'); return; }
-  pvpBanner(w.in || binnenBij(world) ? "Shop at Duka's, then tell the man in green you're ready" : '');
+  pvpBanner('');                                     // wat je moet doen staat in wit op het bord (wcBordToon: de hint)
 }
 // het grote bord (#wcbord): voor wie nog niet in de Water Court is "The water court is open", een pijl naar rechts; na de
 // Ready voor wie er nog is "Head back to Ishmul", een pijl naar links. Elk beeld vanuit pvpStap, de DOM alleen bij een wissel
@@ -93678,15 +93686,23 @@ function wcBordToon(){
   if (w && !dead){
     const inCourt = w.in || world >= WC.grens || (binnenBij(world) && world < -15000);
     if (w.fase === 'open' && !inCourt) k = 'open';
+    // in de Water Court en nog niet Ready: in wit bovenin dat Ready bij de guard is, met een pijl naar hem (niet in de winkel)
+    else if (w.fase === 'open' && !pvp.coop.mijnKlaar && !winkelUIAan && !wcBijDorp()) k = !binnenBij(world) && world > WC.dorpX + 2 * CHAR_H * nowScale() ? 'hintL' : 'hint';   // bij de guard zegt hij het zelf
     else if (w.fase === 'terug' && !wcInIshmul(world)) k = 'terug';
   }
   if (k === wcBordSleutel) return;
   wcBordSleutel = k;
   let el = document.getElementById('wcbord');
   if (!el){ if (!k) return; el = document.createElement('div'); el.id = 'wcbord'; document.body.appendChild(el); }
-  el.classList.toggle('on', !!k); el.classList.toggle('links', k === 'terug');
+  el.classList.toggle('on', !!k); el.classList.toggle('links', k === 'terug' || k === 'hintL'); el.classList.toggle('hint', k === 'hint' || k === 'hintL');
   el.textContent = '';
   if (!k) return;
+  if (k === 'hint' || k === 'hintL'){
+    const sp = document.createElement('span'), i = document.createElement('i');
+    sp.textContent = 'Ready? Talk to the guard at the entrance';
+    i.textContent = k === 'hintL' ? '\u2190' : '';
+    el.append(sp, i); return;
+  }
   const b = document.createElement('b'), sp = document.createElement('span'), i = document.createElement('i');
   b.textContent = k === 'open' ? 'The water court is open' : 'Everyone is ready';
   sp.textContent = k === 'open' ? 'You must go' : 'Head back to Ishmul';
@@ -93694,8 +93710,9 @@ function wcBordToon(){
   el.append(b, sp, i);
 }
 // Ready in het winkelscherm (nog een keer: toch niet). De anderen horen het altijd (een gast via de host), de host telt
-function mpcKlaarDruk(){
+function mpcKlaarDruk(vanGuard){
   const C = mpcWs(); if (!C || !C.inWinkel) return;
+  if (C === pvp.coop && wcNu() && !vanGuard){ flashHint('Ready? Talk to the guard at the entrance of the Water Court', 2500); return; }   // alleen bij de guard (wcE)
   if (C === pvp.coop && C.wc && C.wc.fase === 'terug') return;   // de Water Court: iedereen is al Ready, op weg terug
   C.mijnKlaar = !C.mijnKlaar; C.wkKlaar[pvp.mij] = C.mijnKlaar;
   pvpZend({ t: 'wkklaar', aan: C.mijnKlaar });
@@ -94244,7 +94261,7 @@ function wkkToon(){
   if (mpcLaatste) undo.textContent = mpcLaatste.verkocht ? 'Buy back: ' + mpcLaatste.q.naam + ' -' + mpcLaatste.prijs : 'Undo: ' + mpcLaatste.q.naam + ' +' + mpcLaatste.prijs;
   const klaar = document.getElementById('wkkklaar');
   klaar.textContent = C.mijnKlaar ? 'Not ready' : 'Ready'; klaar.classList.toggle('niet', !!C.mijnKlaar);
-  klaar.classList.toggle('weg', !!C.ep);
+  klaar.classList.toggle('weg', !!C.ep || !!wcNu());   // de Water Court: Ready alleen bij de guard (wcE)
   document.getElementById('wkkdicht').textContent = C.ep ? 'Close' : 'Leave';
   // de regel onder het doek: wat de oude winkel meldt (gekocht, te weinig goud, aftellen, wie er klaar is)
   const tekst = [document.getElementById('wkuitleg').textContent, document.getElementById('wkvertrek').textContent].filter(Boolean).join(' ');
@@ -94266,7 +94283,7 @@ function wkkVerkoopToon(q, zet){
   if (mpcLaatste) undo.textContent = mpcLaatste.verkocht ? 'Buy back: ' + mpcLaatste.q.naam + ' -' + mpcLaatste.prijs : 'Undo: ' + mpcLaatste.q.naam + ' +' + mpcLaatste.prijs;
   const C = mpcWs(), klaar = document.getElementById('wkkklaar');
   klaar.textContent = C.mijnKlaar ? 'Not ready' : 'Ready'; klaar.classList.toggle('niet', !!C.mijnKlaar);
-  klaar.classList.toggle('weg', !!C.ep);
+  klaar.classList.toggle('weg', !!C.ep || !!wcNu());   // de Water Court: Ready alleen bij de guard (wcE)
   document.getElementById('wkkdicht').textContent = C.ep ? 'Close' : 'Leave';
   const tekst = [document.getElementById('wkuitleg').textContent, document.getElementById('wkvertrek').textContent].filter(Boolean).join(' ');
   zet('wkkbericht', tekst || 'Selling: Duka pays ' + Math.round(MPC_VERKOOP * 100) + '% of what you paid.');
@@ -94470,7 +94487,7 @@ function mpcWinkelToon(){
   const klaar = document.getElementById('wkklaar');
   klaar.textContent = C.mijnKlaar ? 'Not ready' : 'Ready';
   klaar.classList.toggle('niet', !!C.mijnKlaar);
-  klaar.style.display = C.ep ? 'none' : '';   // de episode: geen Ready, Close is genoeg
+  klaar.style.display = C.ep || wcNu() ? 'none' : '';   // de episode: geen Ready, Close is genoeg (de Water Court: Ready bij de guard)
   mpcVertrekToon();
   if (wkkAan()) wkkToon();                          // de winkel als kamer: het doek (WKK)
 }
