@@ -114,8 +114,9 @@ tint (`tintNiet`: `fontein_castellum`), zodat de toren zijn oker houdt tegen het
 
 ### Het groen van de Waterhof (`wh_*` in `PROPS`)
 
-**De bomen op een aardeplek** (`wh_perk_a/b/c`, 07-12-2026): dezelfde schaduwbomen op een platte ronde plek aarde gelijk
-met de straat, als een boomspiegel, met een dun lichtstenen randje en een donker schaduwlijntje aan de binnenkant,
+**De bomen op een aardeplek** (`wh_perk_a/b/c`, 07-12-2026): dezelfde schaduwbomen op een kleine platte plek aarde op het
+bovenvlak van de straat, helemaal boven de stamvoet (niet over de rand van de grondlaag heen), als een boomspiegel, met
+een dun lichtstenen randje en een donker schaduwlijntje aan de binnenkant,
 samengesteld uit de segmenten van de opdrachtgever (`bron/boomperk/`: boom en aarde; de opstaande bakrand uit de zip is
 geprobeerd en weggehaald, hij las als een kuip waar Amir in stond). De plek ligt achter de voeten: Amir loopt ervoor
 langs. Stad 17 gebruikt ze op het middenterras (klein, naast de kraam), op het onderste terras en op het plein.
