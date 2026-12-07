@@ -74,6 +74,8 @@ Na een nieuwe bak (`bak.py`): `python3 tools/reina_anker.py`, dan `gen-offline-m
 | licht | licht geraakt | 24 |
 | zwaar | zwaar geraakt, wankelt, klauwt terug | 51 |
 | dood | dood (koppig, laatste stoot, voorover) | 162 |
+| overgang | vechtidle naar de beginpose van de sand scrape (hand naar de grond, kijkt over haar schouder) | 24 |
+| scrape | sand scrape: schild over de grond naar voren, een pas, eindigt met de rug naar de camera in een rechtop dekking (het stof komt in code) | 66 |
 | hoek | oude aanval 2, vervangen door dunk: na het testen weghalen (ook uit de offline-download) | 47 |
 
 Niet in de frames, dus in code: de robijnflits, stof en geluid.
@@ -183,3 +185,18 @@ twee regels niet over elkaar heen praten. Een treffer, de brul en de dood gaan m
 
 **Sandscrape** (de veeg van Reina, de animatie wordt nu gemaakt): gebruik het geluid van Amirs stofveeg, `sounds/stofveeg.mp3`
 (`STOFA.snd`, piekt van 0,15 tot 0,45 s), via `banStemmen` in `reinaGeluid` en `reinaZeg` op het beeld waar haar schild de grond raakt.
+
+## Sand scrape (07-12-2026)
+
+Nieuwe zet, frames klaar, nog niet in code. Ze zet een schild op de grond, grijnst over haar schouder, en schraapt het
+met een pas naar voren over de grond: stof over een stuk van het level, waar ze in loopt en ergens uit kan komen.
+Het stof, de wolk en waar ze uitkomt zijn code.
+
+- `overgang` (24 beelden): van de vechtidle (idle beeld 0) naar de beginpose. Rond beeld 18 staat ze stil; de clip
+  herhaalt elke pose zo'n 3 beelden, dus hij is wat schokkerig (een kandidaat voor op 1,5x).
+- `scrape` (66 beelden): de aanloop dubbel versneld, het schrapen zelf (rond beeld 39 tot 57) op echte snelheid,
+  ongeveer even snel als de stofsweep van Amir. Eindigt met de rug naar de camera; terug naar de vechtidle is er nog niet.
+- Bron: `bron/clip_grok_fbbe73a8.mp4` (overgang) en `bron/clip_grok_0f30e467.mp4` (scrape), de versies die de
+  opdrachtgever bewerkte; Grok-posts a90831ce (beginpose) en 1805cd85 (eindpose). Alternatieve clip c124e0ed.
+- Schilden geplaatst in de schildentool (bijgesteld door de opdrachtgever), gebakken zoals onder "Opnieuw bakken",
+  ook in Indigo. Het glazen oog is in deze twee sets niet nagewerkt.
