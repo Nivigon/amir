@@ -1,8 +1,8 @@
 # Het kind met de vlinder (KIND)
 
 Op verzoek van de opdrachtgever (07-12-2026): een dorpsjongen van een jaar of acht die lachend achter een vlinder aan rent.
-De vlinder zit niet in de frames: die animeren we later in het spel (de jongen kijkt steeds naar linksboven, net boven zijn
-uitgestoken hand, dus daar hoort hij te fladderen). Nog in geen level: hij staat klaar tot de opdrachtgever zegt waar.
+De vlinder zit niet in de frames: het spel tekent hem in code (`VLINDER`, `vlinderTeken`, `kindVlStap`), net voor zijn
+uitgestoken hand linksboven, waar de jongen steeds naar kijkt. Zie "De vlinder" hieronder. Nog in geen level: hij staat klaar tot de opdrachtgever zegt waar.
 
 ## Gedrag
 
@@ -19,6 +19,21 @@ De snelheid komt van de voet die op de grond staat (`ren_v`, 665 doek-px per s, 
 afgebouwd van beeld 24 tot 42 (`rem`) en in de start opgebouwd van 38 tot 43 (`gas`), zodat zijn voeten niet glijden.
 Wissels tussen sets zonder aansluitbeeld (stop naar kijk, kijk naar start) gaan met een crossfade van 0,14 s.
 In Co-op beslist de host en de gasten spelen het na (`{t:'kind', act, x, d, l}`, elke 2 s een positie).
+
+## De vlinder
+
+Een vlindertje in code, zonder plaatjes (`VLINDER`: monarch, citroentje, blauwtje en witje, gedempte kleuren; de proef met
+alle vier staat in `notities/proeven/vlinders.html`). Elk nieuw kind krijgt de volgende soort. Bij het kind is hij 1,4 keer
+zo groot als een losse vlinder (`KIND.vl.schaal`), anders zie je hem op spelmaat niet. Hij volgt de stand van het kind,
+dus ieder rekent hem zelf, ook een gast in Co-op (geen bericht):
+
+- **ren**: hij fladdert voor de hand (`KIND.vl.hand`, in doek-px vanaf de voet), met wat voorsprong zodat hij er niet
+  achteraan hangt, en wiegt eromheen (`wieg`).
+- **stop en kijk**: hij vliegt door, sneller dan het kind en omhoog, en vervaagt (`KIND.vl.weg`).
+- **start**: vanaf beeld 4 komt hij ver voor het kind uit en hoog terug (`KIND.vl.terug`), en daalt naar de hand terwijl
+  het kind opkijkt en lacht; vanaf beeld 17 zit hij weer voor de hand.
+
+Een opname staat in `notities/proeven/kind_vlinder.mp4`.
 
 ## In een level
 

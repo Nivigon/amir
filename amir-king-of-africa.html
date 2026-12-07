@@ -3295,7 +3295,7 @@
       </div>
       <div class="row">
         <label>Kind</label>
-        <button id="sbkind" title="Het kind met de vlinder (KIND): een jongetje rent lachend achter een vlinder aan (de vlinder komt later), stopt, kijkt rond, ziet hem weer en rent verder, heen en weer om Amir heen">Child: off</button>
+        <button id="sbkind" title="Het kind met de vlinder (KIND): een jongetje rent lachend achter een vlinder aan (een vlindertje in code voor zijn hand), stopt, kijkt rond, ziet hem weer en rent verder, heen en weer om Amir heen">Child: off</button>
       </div>
       <div class="row">
         <label>Sneeuwdek</label>
@@ -46204,11 +46204,67 @@ function wdTeken(groundY, scale, cx){
   if (wd.xfT > 0 && wd.xfImg) teken(wd.xfImg, wd.xfFlip, wd.xfT / WD.xf);   // de crossfade van de vorige set
   ctx.restore();
 }
+// ---- vlinders: kleine vlindertjes helemaal in code, zonder plaatjes (Tom, 07-12-2026) ----
+// Vier soorten in gedempte kleuren (VLINDER.soorten), 11 tot 16 px breed op een Amir van 251. We kijken er schuin van boven
+// op (VLINDER.kijk): de vleugel aan de kant van de camera zakt onder het lijf als hij openklapt, de verre (donkerder) blijft
+// erboven. Een vleugel is een plat vlak (u langs de spanwijdte, w langs de koorde, w negatief naar de kop) dat om de lengteas
+// van het lijf draait. Nu alleen de vlinder van het kind (KIND, kindVlStap); de proef staat in notities/proeven/vlinders.html.
+const VLINDER = {
+  kijk: 0.45,
+  soorten: {
+    monarch: { voor: '#d98a3a', achter: '#e09a48', rand: '#3a2a1e', vlek: '#f3e6cf', ader: 'rgba(60,35,20,.45)', span: 16 },
+    citroen: { voor: '#e8d77a', achter: '#efe2a0', rand: '#b59a3e', vlek: null, ader: 'rgba(150,120,40,.25)', span: 14 },
+    blauw: { voor: '#7f9fc2', achter: '#94b0cc', rand: '#3b4656', vlek: '#e8eef2', ader: 'rgba(40,50,70,.3)', span: 11 },
+    wit: { voor: '#f1ece0', achter: '#e9e2d0', rand: '#2e2a26', vlek: '#2e2a26', ader: 'rgba(60,55,45,.25)', span: 15 }
+  }
+};
+function vlinderVleugel(c, s, voor){
+  c.beginPath();
+  if (voor){ c.moveTo(0, 0); c.bezierCurveTo(0.25, -0.55, 0.75, -0.75, 1, -0.62); c.bezierCurveTo(1.05, -0.4, 0.85, -0.1, 0.55, 0.02); c.bezierCurveTo(0.35, 0.08, 0.15, 0.05, 0, 0); }
+  else { c.moveTo(0, 0.02); c.bezierCurveTo(0.35, 0, 0.72, 0.12, 0.7, 0.42); c.bezierCurveTo(0.66, 0.62, 0.35, 0.62, 0.18, 0.42); c.bezierCurveTo(0.08, 0.3, 0.02, 0.15, 0, 0.02); }
+  c.closePath(); c.fillStyle = voor ? s.voor : s.achter; c.fill();
+  c.save(); c.clip(); c.fillStyle = s.rand;
+  if (voor){ c.beginPath(); c.ellipse(1, -0.6, 0.27, 0.17, -0.4, 0, Math.PI * 2); c.fill(); }
+  else { c.globalAlpha *= 0.55; c.beginPath(); c.ellipse(0.55, 0.55, 0.32, 0.12, -0.3, 0, Math.PI * 2); c.fill(); }
+  c.strokeStyle = s.ader; c.lineWidth = 0.035; c.beginPath();
+  if (voor){ c.moveTo(0, 0); c.lineTo(0.85, -0.5); c.moveTo(0, 0); c.lineTo(0.6, -0.15); }
+  else { c.moveTo(0, 0.02); c.lineTo(0.5, 0.45); c.moveTo(0, 0.02); c.lineTo(0.62, 0.2); }
+  c.stroke();
+  if (s.vlek && voor){ c.fillStyle = s.vlek; for (const [x, y, r] of [[0.93, -0.6, 0.035], [0.86, -0.52, 0.028]]){ c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); } }
+  c.restore();
+}
+// v: {soort, open (0 dicht boven het lijf, 1 open), kant (1 kop naar rechts), kanteling}; op schermplek x, y en schaal (1 = een Amir van 251)
+function vlinderTeken(c, v, x, y, schaal){
+  const s = VLINDER.soorten[v.soort] || VLINDER.soorten.monarch, half = s.span * schaal / 2, th = 0.12 + v.open * 1.45;
+  c.save(); c.translate(x, y); c.rotate(v.kanteling || 0); c.scale(v.kant || 1, 1);
+  const wiek = (fy, donker) => {
+    c.save(); c.transform(0, -fy * half, -half * 1.1, 0, -half * 0.05, -half * 0.08);
+    if (donker) c.filter = 'brightness(0.72)';
+    vlinderVleugel(c, s, false); vlinderVleugel(c, s, true); c.restore();
+  };
+  wiek(Math.cos(th - VLINDER.kijk), true);            // de verre vleugel
+  c.fillStyle = '#2b241e';
+  c.beginPath(); c.ellipse(-half * 0.05, 0, half * 0.4, Math.max(0.7, half * 0.065), 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(half * 0.36, -half * 0.02, Math.max(0.8, half * 0.1), 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#2b241e'; c.lineWidth = Math.max(0.5, half * 0.035); c.beginPath();
+  c.moveTo(half * 0.4, -half * 0.08); c.quadraticCurveTo(half * 0.6, -half * 0.4, half * 0.72, -half * 0.5);
+  c.moveTo(half * 0.38, -half * 0.08); c.quadraticCurveTo(half * 0.5, -half * 0.45, half * 0.55, -half * 0.58);
+  c.stroke();
+  wiek(Math.cos(th + VLINDER.kijk), false);           // de vleugel bij de camera
+  c.restore();
+}
+// de vleugelslag: snel fladderen, of af en toe even zweven met de vleugels open
+function vlinderSlag(v, dt){
+  v.t += dt; const glij = Math.sin(v.t * 0.9 + v.zaad * 3) > 0.75;
+  v.slag += dt * (glij ? 2.5 : 14 + 3 * Math.sin(v.zaad * 5));
+  v.open = glij ? 0.85 + 0.1 * Math.sin(v.slag) : 0.5 + 0.5 * Math.sin(v.slag);
+  return glij;
+}
 // ---- het kind met de vlinder: een jongetje dat lachend achter een vlinder aan rent (Tom, 07-12-2026) ----
 // Een dorpsjongen van een jaar of acht (ontwerp Grok ce82d0a4, renpose d06fe895) rent lachend achter een vlinder aan, met
 // zijn hand omhoog. Na een tijdje is de vlinder weg: hij remt af en blijft staan (stop), kijkt rond (kijk: linksboven, over
 // zijn schouder naar rechts, omlaag), ziet hem weer (start: hij kijkt op, lacht, steekt zijn hand uit) en rent verder. De
-// vlinder zelf zit niet in de frames: die komt later in het spel (hij kijkt steeds naar linksboven, voor zijn hand).
+// vlinder zelf zit niet in de frames: die tekent het spel (VLINDER, kindVlStap), net voor zijn hand linksboven, waar hij kijkt.
 // De frames komen uit vier Grok-clips (karakters/kind1/, tools/kind_knip.py), op een doek met de voeten op ax en de grond
 // op ground. De renlus is 16 beelden (0,67 s, twee passen); de stop begint op lusbeeld KIND.sets.stop.uit (daar valt hij
 // het best op de lus), en na de start gaat hij de lus in op beeld KIND.sets.start.naar. De andere wissels gaan met een korte
@@ -46233,10 +46289,16 @@ const KIND = {
   lach: { src: 'sounds/kind_lach.mp3', beeld: 14, vol: 0.7, ver: 14, zak: [4, 6] },   // op startbeeld 14 (hij ziet hem rond 17)
   om: [2, 6],                                        // de andere kant op na het rondkijken: 2 op 6
   pad: 1400,                                         // de sandbox: zoveel wereld-px links en rechts van zijn start
-  xf: 0.14, sync: 2
+  xf: 0.14, sync: 2,
+  // de vlinder (VLINDER), schaal 1,4 keer een losse vlinder zodat je hem bij het kind ziet; in doek-px van het kind: hand de plek voor zijn uitgestoken hand (vanaf de voet, naar voren en omhoog),
+  // wieg hoe ver hij daaromheen fladdert, volg hoe snel hij erheen trekt; weg: bij de stop vliegt hij door (v keer de
+  // rensnelheid, op omhoog per s) en vervaagt na vaag[0] s over vaag[1] s; terug: in de start verschijnt hij op beeld
+  // `beeld`, ver voor hem uit en hoger (dx, dy), en is hij vanaf `ziet` (daar kijkt het kind op) weer bij de hand
+  vl: { soorten: ['monarch', 'citroen', 'blauw', 'wit'], schaal: 1.4, hand: [185, 385], wieg: [45, 30], volg: 6,
+        weg: { v: 1.3, op: 260, vaag: [0.8, 1.0] }, terug: { beeld: 4, ziet: 17, dx: 900, dy: 620, volg: 2.2 } }
 };
 const kindImgs = {};
-let kind = null, kindSb = false, kindLachSnd = null, kindLachZak = [], kindOmZak = [];
+let kind = null, kindVlN = 0, kindSb = false, kindLachSnd = null, kindLachZak = [], kindOmZak = [];
 function kindLaad(){
   if (kindImgs.ren) return;
   kindLachSnd = geluidAan(new Audio()); kindLachSnd.preload = 'auto'; kindLachSnd.onerror = () => { kindLachSnd._weg = true; }; kindLachSnd.src = KIND.lach.src;
@@ -46267,7 +46329,7 @@ function kindReset(){
   const P = level && level.kind && level.kind.pad ? level.kind.pad : sbPad;
   const x = level && level.kind && level.kind.x != null ? level.kind.x : (sandbox ? world + 0.6 * KIND.pad : (P.r + P.l) / 2);
   kind = { x, h: terrainH(x), dir: -1, anim: 'ren', fr: 0, t: 0, act: 'ren', renT: kindTus(KIND.rennen), wacht: 0, sbPad,
-           xfImg: null, xfFlip: false, xfT: 0, syncT: 0, lachDit: false, gelachen: false };
+           xfImg: null, xfFlip: false, xfT: 0, syncT: 0, lachDit: false, gelachen: false, vl: null };
 }
 const kindTus = a => a[0] + Math.random() * (a[1] - a[0]);
 function kindAnim(s, fr, xf){
@@ -46328,6 +46390,7 @@ function kindStap(dt){
   if (kind.xfT > 0) kind.xfT = Math.max(0, kind.xfT - dt);
   kind.h += (terrainH(kind.x) - kind.h) * Math.min(1, dt * 12);
   const langs = kindAnimStap(dt);
+  kindVlStap(dt);
   // bewegen met de voet: rensnelheid keer hoeveel vaart hij heeft
   const v = KIND.ren_v * kindK() * kindVaart();
   if (v > 0){ const P = kindPad(); kind.x = Math.max(P.l, Math.min(P.r, kind.x + kind.dir * v * dt)); }
@@ -46373,6 +46436,47 @@ function kindTeken(groundY, scale, cx){
   teken(fr, kind.dir > 0, 1);
   if (kind.xfT > 0 && kind.xfImg) teken(kind.xfImg, kind.xfFlip, kind.xfT / KIND.xf);   // de crossfade van de vorige set
   ctx.restore();
+  const v = kind.vl;                                  // de vlinder, voor zijn hand
+  if (v && v.a > 0.01){ ctx.save(); ctx.globalAlpha = v.a; vlinderTeken(ctx, v, cx + (v.x - world), voet - v.dy * ks, scale * KIND.vl.schaal); ctx.restore(); }
+}
+// De vlinder van het kind: ieder rekent hem zelf uit de stand van het kind (ook een gast in Co-op), dus geen bericht.
+// ren en de start vanaf `ziet`: voor zijn hand; stop en kijk: hij vliegt door en omhoog en vervaagt; de start: hij komt
+// ver voor hem uit en hoog terug en daalt naar de hand terwijl het kind opkijkt en lacht.
+function kindVlStap(dt){
+  const C = KIND.vl, k = kindK();
+  let v = kind.vl;
+  if (!v){
+    v = kind.vl = { soort: C.soorten[kindVlN++ % C.soorten.length], x: kind.x + kind.dir * C.hand[0] * k, dy: C.hand[1],
+                    t: 0, slag: 0, zaad: Math.random() * 6, open: 1, kant: kind.dir, kanteling: 0, a: 1, fase: 'voor', ft: 0, wegDir: kind.dir };
+  }
+  const glij = vlinderSlag(v, dt), oudX = v.x, oudY = v.dy;
+  const a = kind.anim, fr = kind.fr;
+  let fase = a === 'stop' || a === 'kijk' ? 'weg' : a === 'start' ? (fr >= C.terug.ziet ? 'voor' : fr >= C.terug.beeld ? 'terug' : 'uit') : 'voor';
+  if (fase === 'uit' && v.fase === 'weg' && v.a > 0) fase = 'weg';        // nog niet helemaal weg: eerst uitvliegen
+  if (fase !== v.fase){
+    if (fase === 'weg'){ v.wegDir = kind.dir; v.ft = 0; }
+    if (fase === 'terug' || (fase === 'voor' && v.fase === 'uit')){ v.x = kind.x + kind.dir * C.terug.dx * k; v.dy = C.hand[1] + C.terug.dy; v.a = 0; }
+    v.fase = fase;
+  }
+  const wx = Math.sin(v.t * 1.3 + v.zaad) * C.wieg[0] + Math.sin(v.t * 3.1 + v.zaad * 2) * C.wieg[0] * 0.27;
+  const wy = Math.sin(v.t * 2.2 + v.zaad * 4) * C.wieg[1] + Math.sin(v.t * 5.3) * C.wieg[1] * 0.27 + (glij ? 0 : Math.sin(v.slag) * 6);
+  if (fase === 'weg'){
+    v.ft += dt;
+    v.x += v.wegDir * C.weg.v * KIND.ren_v * k * dt + (Math.sin(v.t * 1.3 + v.zaad) - Math.sin((v.t - dt) * 1.3 + v.zaad)) * C.wieg[0] * k;
+    v.dy += C.weg.op * dt + (Math.sin(v.t * 2.2 + v.zaad * 4) - Math.sin((v.t - dt) * 2.2 + v.zaad * 4)) * C.wieg[1];
+    v.a = Math.max(0, Math.min(v.a, 1 - (v.ft - C.weg.vaag[0]) / C.weg.vaag[1]));
+  } else if (fase === 'uit'){ v.a = 0; }
+  else {
+    // voor de hand, met wat voorsprong zodat hij er niet achteraan hangt als het kind rent
+    const voor = kindVaart() * KIND.ren_v / C.volg;
+    const tx = kind.x + kind.dir * (C.hand[0] + voor + wx) * k, ty = C.hand[1] + wy;
+    const r = Math.min(1, dt * (fase === 'terug' ? C.terug.volg : C.volg));
+    v.x += (tx - v.x) * r; v.dy += (ty - v.dy) * r;
+    v.a = Math.min(1, v.a + dt * 2);
+  }
+  const dx = v.x - oudX;
+  if (Math.abs(dx) > 0.2 * dt * 60) v.kant = dx > 0 ? 1 : -1;
+  v.kanteling = Math.max(-0.35, Math.min(0.35, -(v.dy - oudY) * 0.08 * v.kant));   // neus omhoog als hij stijgt
 }
 // ---- Kivuli bij de tempel van The Raid (Tom, 02-12-2026) ----
 // Op The Raid komt Kivuli niet in de winkel (kivBesluit geeft daar null), maar staat hij soms tijdens een ronde achteraan
