@@ -172,12 +172,12 @@ het gordijn van de waterval, gespiegeld (de oude `val` valt van een rechterrand)
 lopen: zet een poel met `op` onder de val en een aan het begin van de goot. Getekend in `waterTerrasTeken`, na de kommen en
 voor de brug.
 
-**De watertrap** (Stad 17, 06-12-2026): de twee hoge treden van de Waterhof zijn trappen van vijf opstapjes (28 per tree,
-zodat je er zonder sprong op en af loopt), en over elke trede loopt het water: per trede een `trap` met `w: 40` en `lang: 60`
-(de breedte van de trede), de goot over de achterkant van de trede en het valletje op de trede eronder, de onderste in een poel
-met `op` aan de voet van de trap. Amir loopt over de voorkant van de treden, het water loopt erachter langs. De oude opzet, een
-hoge val van 140 in een bekken aan de muurvoet met een bruggetje over de vijver, is weg: de goot bovenop las als een bak met
-het water ernaast, en het bruggetje ging nergens heen.
+**Geen watertrap** (Stad 17, 07-12-2026): de twee hoge treden van de Waterhof zijn trappen van vijf opstapjes (28 per
+trede), met een poel met `op` aan de voet van elke trap. Een `trap` per trede (goot over de achterkant, valletje op de trede
+eronder) is geprobeerd en weer weggehaald: op speelformaat las het als losse blauwe rechthoekjes op de treden, niet als
+water. De oude opzet, een hoge val van 140 in een bekken aan de muurvoet met een bruggetje over de vijver, is ook weg: de
+goot bovenop las als een bak met het water ernaast, en het bruggetje ging nergens heen. De trap van de Waterhof is dus
+kaal, en het water zit in de castellum en de vijvers.
 
 De diepte telt mee in `waterDepthAt`, dus de spetters, het watergeluid, het wegzakken en de speer die in het water verloren
 gaat werken voor elke vorm zoals bij de oude poel.
