@@ -9515,7 +9515,7 @@ const STAD_17 = {
   start: 4300, startOp: true,                     // Amir begint bovenop de Waterhof (op het bovenste terras, 448)
   lagen: 'stad_waterhof',
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
-  vredig: true, combo: true, dakRand: true, goud: true,
+  vredig: true, combo: true, dakRand: true, goud: true, camKlem: true,
   stad: {
     paleis: -600, seed: 1907, onder: true, gordijnen: true,
     achterTot: -3300, verteKlim: 0.25,               // van de Waterhof kijk je over de daken
@@ -9611,7 +9611,7 @@ const STAD_18 = {
   start: -2070,                                     // op de brug van Ishmul
   lagen: 'stad_waterhof',
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
-  vredig: true, geenEinde: true, combo: true, dakRand: true, goud: true,
+  vredig: true, geenEinde: true, combo: true, dakRand: true, goud: true, camKlem: true,
   rechtsWall: 5800,                                 // de grens voor de dichte stadspoort
   stad: {
     paleis: -600, seed: 1907, onder: true, gordijnen: true, verteRamen: true,
@@ -12335,7 +12335,8 @@ function updateCamera(dt, scale){
   // op een klimlevel kijkt de camera iets omhoog (je ziet de diepte onder je); met hoogUitzicht
   // klemt hij juist tegen de laag waar je op staat, net als tegen de gewone grond, zodat een hoge
   // laag er net zo uitziet als de basis (geen zwarte diepte eronder in beeld)
-  const klimLift = (level && level.hoogUitzicht) ? 0 : H * 0.10;
+  // met camKlem (Stad 17 en 18) ook: op een hoog terras zie je niet steeds meer vloer onder je
+  const klimLift = (level && (level.hoogUitzicht || level.camKlem)) ? 0 : H * 0.10;
   const vz = viewZoom();   // de wereldlaag (en Amir) wordt met viewZoom getekend, dus de verticale tilt moet dat ook, anders zakt Amir op een uitgezoomd level (view < 1) weg naarmate hij hoger komt
   const klimt = hasClimb() || stadAan();             // in de stad klim je op galerijen en daken: de camera klimt mee
   let vloer = camFloor;
@@ -66843,6 +66844,7 @@ function jasZegTeken(s, x, top, scale){
 // E bij een vermomde spion: hij zegt iets (een knikkerzak met de regels, regel 16) en groet of biedt dadels aan
 let jasZegZak = [];
 function jasE(){
+  if (stadTrapBij() || binnenEBij()) return false;   // staat Amir bij een trap of deur, dan gaat die voor (Stad 18: de dadelverkoper bij de trapvoet)
   const A = CHAR_H * nowScale();
   let best = null, bd = 1.7 * A;
   for (const s of jasusis) if (s.state === 'goed'){ const d = Math.abs(s.x - world); if (d < bd && Math.abs((s.base || 0) - ph) < A * 0.5){ bd = d; best = s; } }
@@ -77529,7 +77531,8 @@ function readLevel(txt){
            rechtsWall: o.rechtsWall != null ? Number(o.rechtsWall) : undefined,   // de rechtergrens (de onzichtbare wand achter je); zonder dit veld de vaste CLIFF.wall. De Maker zet hem uit de tekening, zodat een eind rechts van de start bereikbaar is (zie cliffAt)
            schild: !!o.schild,                          // Amir heeft een schild: C houdt het op (AMIR_SCHILD); Test 56, 58 en 59
            speerInHand: !!o.speerInHand,                // met de speer al in de hand beginnen in plaats van hem uit de grond te pakken; de Maker zet dit (nieuwe levels), de echte episodes niet (rule 1)
-           hoogUitzicht: !!o.hoogUitzicht,              // gestapelde grondlagen: de camera klemt tegen de laag (geen zwarte diepte) en de achtergrond blijft staan, zodat een hoge laag er net zo uitziet als de basis
+           hoogUitzicht: !!o.hoogUitzicht,
+           camKlem: !!o.camKlem,                        // de camera klimt mee zonder iets omhoog te kijken: Amir staat op elke hoogte even hoog in beeld (Stad 17 en 18)              // gestapelde grondlagen: de camera klemt tegen de laag (geen zwarte diepte) en de achtergrond blijft staan, zodat een hoge laag er net zo uitziet als de basis
            golf: o.golf ? (typeof o.golf === 'object' ? o.golf : true) : undefined,   // golvende rand: terreinmassa's met een organische omtrek (opt-in, zie "golvende rand")
            overloop: !!o.overloop,                      // savanne steekt met de bovenste laag over elke hogere wand waar hij tegenaan stapt (opt-in, zie "overloopje")
            view: o.view ? Math.max(0.5, Math.min(1, Number(o.view))) : undefined,   // uitgezoomd spelen: kleiner dan 1 laat meer wereld vooruit zien (zie viewZoom)
