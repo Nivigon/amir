@@ -162,6 +162,10 @@ voor je uit en een spion die hem openmaakt).
 
 ## Nog open
 
+- De aanval heeft geen echte terugweg: frame 171 tot 213 is de steekclip en de tell achterstevoren, en vanuit de ren
+  springt hij rechtop in frame 0 voor hij doorzakt in de tell. Twee nieuwe Grok-clips staan klaar om te maken (herstel van
+  frame 124 naar idle 0, inzet van de ren naar frame 27): de opdracht en de begin- en eindbeelden in
+  `enemies/jasusi/bron/grok_nieuw/` (07-12-2026).
 - Hij staat niet in `MP_SOORTEN`: in andere maps van Co-op Survival komt hij (nog) niet uit de deuren. Een spawn
   `{x, k: 'jasusi'}` (met `goed: true` vermomd) werkt wel in elk level.
 
