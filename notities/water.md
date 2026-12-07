@@ -114,11 +114,11 @@ tint (`tintNiet`: `fontein_castellum`), zodat de toren zijn oker houdt tegen het
 
 ### Het groen van de Waterhof (`wh_*` in `PROPS`)
 
-**De bomen in een plantenbak** (`wh_perk_a/b/c`, 07-12-2026): dezelfde schaduwbomen in een lage ronde lemen bak met aarde,
-samengesteld uit de segmenten van de opdrachtgever (`bron/boomperk/`: boom, bak, aarde; de bak op 62% van de boom, de
-gaten in de achterrand en de aarde dichtgevuld in de randkleur en de aardekleur, de voorrand weer over de stam). Hij staat
-als prop op de straat, laag, achter de voeten: Amir loopt ervoor langs en staat er niet in. Stad 17 gebruikt ze op het
-middenterras (klein, naast de kraam, niet in de vijver), op het onderste terras en op het plein.
+**De bomen op een aardeplek** (`wh_perk_a/b/c`, 07-12-2026): dezelfde schaduwbomen op een platte ronde plek aarde gelijk
+met de straat, als een boomspiegel, met een dun lichtstenen randje en een donker schaduwlijntje aan de binnenkant,
+samengesteld uit de segmenten van de opdrachtgever (`bron/boomperk/`: boom en aarde; de opstaande bakrand uit de zip is
+geprobeerd en weggehaald, hij las als een kuip waar Amir in stond). De plek ligt achter de voeten: Amir loopt ervoor
+langs. Stad 17 gebruikt ze op het middenterras (klein, naast de kraam), op het onderste terras en op het plein.
 
 Uit dezelfde Grok-reeks (design/stad/waterhof/, originelen in `bron/`): drie dadelpalmen (`wh_palm_a` tot `c`, 2,5 tot 3,3
 Amir), drie schaduwbomen (`wh_boom_a` tot `c`, 2,7 Amir, de maatstaf-acacia in stadsvorm), vijf plantenpotten (`wh_pot_a`
