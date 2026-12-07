@@ -36,6 +36,7 @@
 //                                        zijn, de host (speer) opent, de bijl blijft liggen, dicht bij een nieuwe ronde, de winkel
 //                                        wacht, de gast (stokken) pakt de bijl, leeg en weg
 //   node tools/mptest.js --slagvast --spelers 2 --stokken gast   het vangnet voor een slag die op een frame blijft staan (mpcSlagWacht)
+//   node tools/mptest.js --licht maan     alleen die versie van de map (dag, avond, nacht, donker, maan)
 //   node tools/mptest.js --wc --spelers 2  de Water Court van Ishmul: open na de winkelronde, de grens, Ready bij de dorpeling
 //   node tools/mptest.js --geheim --kaart ishmul   het geheim van de winkel bij elke speler: Duka draait zich om en ieder
 //                                        springt over de toonbank (met --kiv eerst Kivuli, tot Duka terug is; met --schap
@@ -1437,7 +1438,7 @@ async function proef(R, L){
   }
   // iedereen dood: game over en het eindscherm
   for (const r of R) await r.page.evaluate(() => { if (dead) return; godMode = false; invuln = 0; lives = 1; hurtPlayer(true); });
-  meld(await tot(H.page, () => pvp.coop.fase === 'uit' && pvpEl('mpeind').classList.contains('on'), null, 5000), 'iedereen dood: game over, het eindscherm bij de host');
+  meld(await tot(H.page, () => pvp.coop.fase === 'uit' && pvpEl('mpeind').classList.contains('on'), null, 5000), 'iedereen dood: game over, het eindscherm bij de host (' + JSON.stringify(await H.page.evaluate(() => ({ fase: pvp.coop.fase, eindOm: pvp.coop.eindOm, t: +pvp.coop.t.toFixed(1), dood: pvp.spelers.map(mpcDood), komt: mpcReviveKomt(), zelf: reviveZelfKan(), rz: pvpAnderen().map(p => pvpAnderNu(p) && pvpAnderNu(p).rz), h: { running, invuln: +invuln.toFixed(2), dead, godMode, hv: hinderVast(), woede: woedeAan(), exeVries: !!exeVries, bru: !!bruVries, snk: !!sneakRegie, pantser: comboPantser(), lives, grisgris: !!(pvp.coop.koop && pvp.coop.koop.amulet), stok: stokAan() } }))) + ')');
   meld(await elk(() => pvp.coop.fase === 'uit' && pvpEl('mpeind').classList.contains('on'), null, 5000) === null, 'en bij de gasten');
   console.log('     ' + await G.page.evaluate(() => pvpEl('mpeind').innerText.replace(/\n+/g, ' | ')));
   for (const r of R.slice(0, -1)) await r.page.evaluate(() => opnieuw());
@@ -1711,7 +1712,8 @@ async function elk(H, G){
   // samen beginnen: de laatste gast laadt kunstmatig lang (mpLaadVast blijft waar), dan moet de host op het laadscherm wachten
   const traag = ramen[ramen.length - 1];
   await traag.page.evaluate(() => { window.__houd = true; const o = mpLaadVast; mpLaadVast = () => window.__houd || o(); });
-  if (args.includes('--winkeleerst')) await H.page.evaluate(() => { pvp.inst.coop.winkelEerst = true; });   // Start in the shop
+  if (args.includes('--winkeleerst')) await H.page.evaluate(() => { pvp.inst.coop.winkelEerst = true; });
+  if (opt('--licht', null)) await H.page.evaluate(v => { pvp.inst.coop.licht = Object.fromEntries(MPC_VERSIE.soorten.map(q => [q, q === v])); }, opt('--licht', null));   // --licht maan: alleen die versie van de map   // Start in the shop
   if (args.includes('--duelwinkel')) await H.page.evaluate(() => mpWijzig(() => { Object.assign(pvp.inst.duel, { winkel: true, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 }); }));
   if (args.includes('--duelwinkel')) await wacht(600);
   if (args.includes('--duelwinkel')) for (const r of ramen.slice(1)) await r.page.evaluate(() => { if (!pvp.klaar) pvpEl('mpready').click(); });
