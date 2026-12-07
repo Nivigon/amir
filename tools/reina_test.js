@@ -1,6 +1,6 @@
 // Proefrit voor Reina (de Rubywarden, Elite tests): laadt Reina: Test 1, laat Amir stilstaan en volgt haar toestanden
 // (op gang komen, rennen, remmen, jab, dunk), dwingt dan de brul af en volgt Amir terwijl hij bang wegloopt tot de dash,
-// en raakt haar daarna tot ze dood is. Meldt de toestanden, de levens van Amir en fouten in de console.
+// dwingt de sand scrape drie keer af (stilstaan, de wolk in, een worp op het rode licht), en raakt haar daarna tot ze dood is. Meldt de toestanden, de levens van Amir en fouten in de console.
 //   node tools/reina_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -49,6 +49,23 @@ const srv = http.createServer((q, r) => {
   }
   const bt = []; for (const l of blog) if (!bt.length || bt[bt.length - 1].s !== l.s || bt[bt.length - 1].bang !== l.bang) bt.push(l);
   console.log('brul:', bt.map(l => l.s + (l.bang ? ' BANG' : '') + '@' + l.x + ' (Amir ' + l.amir + ', levens ' + l.lv + ')').join('  '));
+  // 2b. de sand scrape (REINA_WOLK): dwing hem drie keer af, Amir staat stil, loopt de wolk in, of gooit op het rode licht
+  const wst = () => page.evaluate(() => { const s = reinieren[0], W = reinaWolk; return s ? { s: s.st + '/' + s.anim + (s.tellK ? ':' + s.tellK : '') + (s.plan && s.st === 'stof' ? '(' + s.plan + ')' : ''),
+    fi: Math.floor(s.fi), lv: lives, wolk: W ? W.puffs.length + '/' + reinaWolkVorm().toFixed(2) : '-', dek: W ? reinaWolkDek(reinaLijfX(s), s.base).toFixed(2) : '-', hp: s.hp } : null; });
+  for (const proef of ['stil', 'erin', 'worp']){
+    await page.evaluate(() => { const s = reinieren[0]; lives = 99; reinaWolk = null; reinaBang = null; s.st = 'klaar'; s.anim = 'idle'; s.fi = 0;
+      world = reinaLijfX(s) - s.face * reinaA() * 2.6; s.face = playerX() >= reinaLijfX(s) ? 1 : -1; s.scrapeKlaar = true; reinaKlaar(s, 0); });
+    const wl = [];
+    for (let i = 0; i < 70; i++){
+      await page.waitForTimeout(100);
+      const st = await wst(); if (st) wl.push(st);
+      if (proef === 'erin' && st && st.s.startsWith('stof') && !wl.erin){ wl.erin = true; await page.evaluate(() => { world = reinaWolk.c; }); }
+      if (proef === 'worp' && st && st.s.startsWith('stof') && !wl.worp && i > 25){ wl.worp = true; await page.evaluate(() => { const s = reinieren[0]; s.inv = 0; hitReinier(s, 'worp'); }); }
+      if (shots && i % 3 === 0) await foto('scrape_' + proef + '_' + (st ? st.s.replace(/[/:()]/g, '-') + '_' + st.fi : 'x'));
+    }
+    const wt = []; for (const l of wl) if (!wt.length || wt[wt.length - 1].s !== l.s) wt.push(l);
+    console.log('scrape ' + proef + ':', wt.map(l => l.s + ' (wolk ' + l.wolk + ', dek ' + l.dek + ', levens ' + l.lv + ', hp ' + l.hp + ')').join('  '));
+  }
   // 3. raak haar tot ze dood is
   for (let k = 0; k < 24; k++){ await page.evaluate(() => { const s = reinieren[0]; if (s){ s.inv = 0; hitReinier(s, 'steek'); } }); await page.waitForTimeout(60); }
   await page.waitForTimeout(1500); await foto('dood');
