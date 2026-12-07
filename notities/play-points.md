@@ -22,7 +22,7 @@ zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op
   is geen naam maar een ondertitel: klein, schuin en gedempt onder je naam in hetzelfde naambordje (`mpNaamBak` met `titel`), en
   op je kaartje in de lobby. Per speler `pvp.titel`, bewaard als `amir.mptitel` (alleen als je hem bezit, `mpTitelEigen`) en als
   `{t: 'titel', n}` naar de anderen (`mpTitelZet`, `mpTitelAnder`). Een gekochte titel blijft in je bezit (`titel:<titel>`, hooguit
-  32 tekens). Kiezen doe je in de lobby onder je naamveld met pijltjes door je titels en No title (`mpTitelStap`,
+  32 tekens). Kiezen doe je in de lobby (ook in de lobby van Co-op solo, op verzoek 07-12-2026) onder je naamveld met pijltjes door je titels en No title (`mpTitelStap`,
   `mpTitelIkToon`, `#mptitelrij`); zonder titel staat daar **Title: none** met de knop **Buy in shop**, die de shop opent (altijd zichtbaar, zodat je weet dat titels bestaan). In de Wardrobe kan het ook met een klik. Op verzoek van de opdrachtgever (06-12-2026) vervingen de titels de
   grappige namen (`naam:<naam>`), en koos zij de lijst, ook uit de oude namen. Wie zo'n oude naam al kocht,
   heeft hem als titel (`ppTitels`); de andere oude items staan nog in de Sheet maar doen niets meer. De dobbelsteen naast het naamveld blijft gratis.
