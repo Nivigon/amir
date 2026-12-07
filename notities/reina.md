@@ -46,7 +46,7 @@ levens (de reeks telt als testreeks, `testReeks`).
   Een animatie tekent `rok[0]` op `s.x`; aan het eind (of bij een onderbreking) schuift `reinaEind` het anker naar waar
   haar lijf nu staat. Het lijf voor de treffers is `reinaLijfX`.
 
-Nog niet: de dekking en de counter, de spreuk, de stofschraap, haar antwoord bij Co-op (aggro, de dash naar een van
+Nog niet: de dekking en de counter, de spreuk, haar antwoord bij Co-op (aggro, de dash naar een van
 de spelers), de robijn als drop, en `hoek` uit de bestanden (die laadt ze al niet).
 
 Na een nieuwe bak (`bak.py`): `python3 tools/reina_anker.py`, dan `gen-offline-manifest.py`.
@@ -188,15 +188,51 @@ twee regels niet over elkaar heen praten. Een treffer, de brul en de dood gaan m
 
 ## Sand scrape (07-12-2026)
 
-Nieuwe zet, frames klaar, nog niet in code. Ze zet een schild op de grond, grijnst over haar schouder, en schraapt het
+Frames klaar, en in code (zie "De sand scrape in het spel" hieronder). Ze zet een schild op de grond, grijnst over haar schouder, en schraapt het
 met een pas naar voren over de grond: stof over een stuk van het level, waar ze in loopt en ergens uit kan komen.
 Het stof, de wolk en waar ze uitkomt zijn code.
 
 - `overgang` (24 beelden): van de vechtidle (idle beeld 0) naar de beginpose. Rond beeld 18 staat ze stil; de clip
-  herhaalt elke pose zo'n 3 beelden, dus hij is wat schokkerig (een kandidaat voor op 1,5x).
-- `scrape` (66 beelden): de aanloop dubbel versneld, het schrapen zelf (rond beeld 39 tot 57) op echte snelheid,
-  ongeveer even snel als de stofsweep van Amir. Eindigt met de rug naar de camera; terug naar de vechtidle is er nog niet.
+  herhaalt elke pose zo'n 3 beelden. Speel hem op 1,5x: 36 beelden per s in `reinaFps` (zoals de idle), dat maskeert
+  de herhaling en hij duurt dan zo'n 0,7 s.
+- `scrape` (66 beelden): op 24 beelden per s (het tempo zit al in de framekeuze: de aanloop dubbel versneld, het
+  schrapen zelf rond beeld 39 tot 57 op echte snelheid, ongeveer even snel als de stofsweep van Amir).
+- Na de scrape: geen animatie terug naar de vechtidle nodig. Ze eindigt met de rug naar de camera en loopt de wolk in;
+  de wolk dekt de wissel naar de ren (of ze verdwijnt erin), en waar ze uitkomt begint ze met de ren of meteen een
+  aanval (jab, dunk), nooit met de eindpose. Wordt de zet afgebroken voor het schrapen (geraakt tijdens de overgang),
+  dan kan de `overgang` achterstevoren terug naar de idle; de `scrape` zelf achterstevoren afspelen ziet er niet uit.
 - Bron: `bron/clip_grok_fbbe73a8.mp4` (overgang) en `bron/clip_grok_0f30e467.mp4` (scrape), de versies die de
   opdrachtgever bewerkte; Grok-posts a90831ce (beginpose) en 1805cd85 (eindpose). Alternatieve clip c124e0ed.
 - Schilden geplaatst in de schildentool (bijgesteld door de opdrachtgever), gebakken zoals onder "Opnieuw bakken",
   ook in Indigo. Het glazen oog is in deze twee sets niet nagewerkt.
+
+## De sand scrape in het spel (07-12-2026)
+
+Gebouwd op verzoek ("maak wat het hoogste belevingscijfer geeft"), met de keuzes hieronder. Code: `REINA_WOLK` (alle getallen),
+`reinaWolk` (de wolk, een tegelijk), `reinaWolkStap`, `reinaWolkTeken`, de staten `scrape` en `stof` in `updateReina`,
+`reinaStofTell`, `reinaStofUit`, `reinaFlare`. Sandbox: de knop **Sand scrape** in de rij Reina. Test: `tools/reina_test.js`
+(stilstaan, de wolk in, een worp op het rode licht).
+
+- **Wanneer**: na een aanval uit een knikkerzak (2 op 6, `scrapeZak`, niet als de brul al klaarstaat), en altijd als een worp
+  haar raakt terwijl ze niet open is: zo antwoordt ze op wie haar op afstand houdt. Alleen vanuit de vechthouding en als Amir
+  1,3 tot 4,5 Amir weg staat. Geraakt tijdens de `overgang` breekt ze af (licht); de `scrape` zelf maakt ze altijd af.
+- **De richting**: in de frames haalt ze het schild van voor naar achter, dus het zand stuift **achter haar** op (van Amir af),
+  en ze draait de wolk in. De wolk loopt van 0,6 Amir voor haar tot 3,1 achter haar, 1,75 Amir hoog, 44 pluimen die vanaf de
+  punt van het schild (beeld 34 tot 54) de wolk in waaien. Het geluid is de stofveeg van Amir (`veeg`, beeld 33).
+- **In de wolk** (`st: 'stof'`): haar lijf vervaagt met de dichtheid van de wolk (`reinaWolkDek`), net als haar schaduw en haar
+  health-balk (die zou verraden waar ze zit). De robijnen worden na de wolk getekend (`reinaTeken(..., true)`): dof kloppend
+  met een rode halo. Ze loopt eerst diep de wolk in, dan naar de rand aan jouw kant.
+- **Het plan** (een zak, `plan`): `uitval` 3 op 6, `jab` 2 op 6, `wacht` 1 op 6, met een wachttijd uit `planT`.
+  - **uitval**: beide robijnen flitsen met een ster (`reinaFlare`) en een dubbele glasklank (`reinaTing`, in code), 0,5 s, dan
+    springt ze eruit met de dunk vanaf de afzet, tot 3,4 Amir ver (`sprong`; gewoon 2,3). Stap terug of rol.
+  - **jab**: alleen de robijn van het voorste schild flitst (`reinaGlansDeel`, de robijnen voor de rok), een enkele ting,
+    0,38 s, en ze sprint eruit (`snel`, 1,9 maal haar ren) met een jab met een korte coil. Spring eroverheen.
+  - **wacht**: ze blijft staan. Dunt de wolk uit (of is hij weg), dan komt ze hijgend en uitgeblazen naar buiten: 2 s open.
+- **Wie de wolk inloopt** ziet een armlengte (`zie`, `zieTot`: het stof rond Amir wordt dun, ook over haar), het beeld wordt
+  zandkleurig aan de randen, en zij jabt meteen na een korte flits (`tell.kort`, 0,22 s). Hebberigheid kost.
+- **Tegen de wolk**: een rol slaat een gat dat weer dichtloopt (`reinaWolkStoot`), lopen duwt het stof zacht opzij, de
+  grondklap van de stokken blaast de hele wolk weg (`reinaWolkKlap`, in `gkInslag`) en zet haar open. Een treffer op haar in
+  de wolk telt als open (`reinaOpen`: dubbel, een worp driedubbel), de wolk scheurt open en ze wankelt eruit.
+- **Na het uitspringen** staat de wolk nog 1,1 s (`naUit`) en dunt dan in 1,4 s uit; zonder uitspringen staat hij 5,2 s.
+- Nog niet: de wolk in Co-op (de host zou hem moeten zenden; Reina staat nu alleen in de testlevels en de sandbox), en
+  een eigen geluid voor de flits (nu een glasklank in code).
