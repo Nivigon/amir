@@ -172,11 +172,12 @@ het gordijn van de waterval, gespiegeld (de oude `val` valt van een rechterrand)
 lopen: zet een poel met `op` onder de val en een aan het begin van de goot. Getekend in `waterTerrasTeken`, na de kommen en
 voor de brug.
 
-**De glijgoot** (`naar`, Stad 17, 07-12-2026): een `trap` met `naar` valt niet recht naar beneden maar glijdt als een
-rechte schuine waterlijn van de bovenrand (`x`) naar `naar`, de plek op het terras eronder waar hij neerkomt, en spat daar
-met schuim in de poel met `op`. In `waterTrapTeken` is het een scheefgetrokken `waterValGordijn` (`ctx.transform`), met
-`w` de breedte in wereld (44 in Stad 17) en `lang` de goot bovenop. Zo loopt het water in een lijn langs de achterkant van
-een trap van opstapjes, zonder bakken op de treden. Geprobeerd en weggehaald: een `trap` per trede (losse blauwe
+**De kronkelgoot** (`naar`, Stad 17, 07-12-2026): een `trap` met `naar` valt niet recht naar beneden maar slingert als
+een smal beekje van de bovenrand (`x`) naar `naar`, de plek op het terras eronder waar hij neerkomt, en spat daar met
+schuim in de poel met `op`. In `waterTrapTeken` is het een lint langs een slingerlijn (`bochten`, standaard 2, en
+`slinger` voor de uitslag; aan beide uiteinden recht), met een donkere groef eromheen zodat het als een rill in de
+achterkant van de treden gehakt leest; `w` geeft de breedte (het lint is 0,22 ervan) en `lang` de goot bovenop. Een
+rechte schuine lijn was eerst geprobeerd en las raar: te strak over de treden. Geprobeerd en weggehaald: een `trap` per trede (losse blauwe
 rechthoekjes op de treden) en een hoge val van 140 in een bekken aan de muurvoet met een bruggetje over de vijver (de
 goot bovenop las als een bak met het water ernaast, en het bruggetje ging nergens heen). De twee hoge treden van de
 Waterhof zijn trappen van vijf opstapjes (28 per trede), elk met een glijgoot aan de achterkant en een poel aan de voet.

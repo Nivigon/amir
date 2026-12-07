@@ -37598,13 +37598,30 @@ function waterTrapTeken(o, i, groundY, scale, cx, s){
   }
   if (y1 <= yM) return;
   if (glij){
-    // de schuine goot: het gordijn van de val, scheefgetrokken van de goot bovenaan naar het landingspunt
-    const x1 = cx + (o.naar - world), y0 = yM - hw0 * 0.5, k = (x1 - x) / (y1 - y0), hw = w * 0.5;
-    ctx.save(); ctx.globalAlpha = 0.9;
-    ctx.transform(1, 0, k, 1, -k * y0, 0);
-    waterValGordijn(x - hw, x + hw, y0, y1, T.v * 0.8, i, false, 0);
+    // de kronkelgoot: een smal beekje dat als een rill in de achterkant van de treden gehakt is, slingerend van de goot
+    // bovenaan naar het landingspunt (de watertrap van de Waterhof); een donkere groef eromheen, het water erin
+    const x1 = cx + (o.naar - world), y0 = yM, hw = Math.max(5, w * 0.22), n = 40;
+    const dx = x1 - x, dy = y1 - y0, amp = Math.min(Math.abs(dx) * 0.11, 26) * (o.slinger || 1), bocht = o.bochten || 2;
+    const mid = [];
+    for (let j = 0; j <= n; j++){
+      const k = j / n, zw = Math.sin(k * Math.PI * bocht) * amp * Math.sin(k * Math.PI);   // aan beide uiteinden recht
+      mid.push([x + dx * k + zw, y0 + dy * k]);
+    }
+    const L = [], R = [];
+    for (let j = 0; j <= n; j++){
+      const a = mid[Math.max(0, j - 1)], b = mid[Math.min(n, j + 1)], tx = b[0] - a[0], ty = b[1] - a[1], len = Math.hypot(tx, ty) || 1;
+      const nx = -ty / len, ny = tx / len, q = mid[j];
+      L.push([q[0] + nx * hw, q[1] + ny * hw]); R.push([q[0] - nx * hw, q[1] - ny * hw]);
+    }
+    const pad = waterPadVan(L.concat(R.reverse()));
+    ctx.save();
+    ctx.strokeStyle = 'rgba(60,40,22,0.45)'; ctx.lineWidth = hw * 2 + 5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath(); mid.forEach((q, j) => j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke();   // de groef
+    waterVul(pad, y0, y1, Math.min(x, x1) - amp, Math.max(x, x1) + amp, { v: 0, seed: i * 71 });
+    waterLaag(pad, waterTextuur().licht, 0.5, x - waterKlok * 60, y0 - waterKlok * 40, 0.7);   // het stroomt omlaag
+    waterRand(pad, 1);
     ctx.restore();
-    waterKomSchuim(x1, y1, hw * 2.6, schuimRy, i + 31);
+    waterKomSchuim(x1, y1, hw * 3, schuimRy, i + 31);
     return;
   }
   ctx.save(); ctx.globalAlpha = 0.9;
