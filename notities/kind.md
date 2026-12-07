@@ -10,6 +10,9 @@ uitgestoken hand linksboven, waar de jongen steeds naar kijkt. Zie "De vlinder" 
 - **stop**: de vlinder is weg (de tijd is om, of het pad houdt op binnen zijn remweg, `kindRemweg`). Hij gaat de stop in
   op lusbeeld 2 (`KIND.sets.stop.uit`), want daar valt het eerste stopbeeld op de lus; geen crossfade nodig.
 - **kijk**: rondkijken (linksboven, over zijn schouder naar rechts, omlaag, terug), stilstaand.
+- **spring** (in plaats van kijk, 2 op 6 uit een knikkerzak, `KIND.spring`): de vlinder zit vlak boven hem. Hij hurkt,
+  springt twee keer en klapt boven zijn hoofd, en kijkt daarna lachend in zijn lege handen. Dan gaat hij de start in, net als
+  na het rondkijken.
 - **start**: hij ziet hem weer, kijkt op, lacht, steekt zijn hand uit en rent; na het laatste beeld de lus in op beeld 2.
   De lach (`sounds/kind_lach.mp3`, verbazing en lach uit ElevenLabs) op startbeeld 14, 4 op 6 uit een knikkerzak, zachter
   met de afstand tot Amir (stil op 14 Amir). Of hij de andere kant op gaat: 2 op 6 uit een eigen zak, en altijd als het pad
@@ -30,6 +33,10 @@ dus ieder rekent hem zelf, ook een gast in Co-op (geen bericht):
 - **ren**: hij fladdert voor de hand (`KIND.vl.hand`, in doek-px vanaf de voet), met wat voorsprong zodat hij er niet
   achteraan hangt, en wiegt eromheen (`wieg`).
 - **stop en kijk**: hij vliegt door, sneller dan het kind en omhoog, en vervaagt (`KIND.vl.weg`).
+- **spring**: hij komt meteen terug, van voor en boven, en fladdert vlak boven het kind, net boven zijn handen
+  (`KIND.vl.spring.top`: per springbeeld de hoogste pixel, gemeten, plus `marge`). Bij elke sprong schiet hij opzij, hoe
+  hoger de handen hoe verder (`ontwijk`: de eerste sprong naar voren, de tweede terug), zodat de klap net mis is. Vanaf
+  beeld 78, als het kind in zijn lege handen kijkt, vliegt hij weg zoals bij de stop.
 - **start**: vanaf beeld 4 komt hij ver voor het kind uit en hoog terug (`KIND.vl.terug`), en daalt naar de hand terwijl
   het kind opkijkt en lacht; vanaf beeld 17 zit hij weer voor de hand.
 
@@ -45,8 +52,8 @@ frames voor. In een level met vijanden zet je hem dus voorlopig waar het rustig 
 ## De frames
 
 Vier Grok-clips in `karakters/kind1/bron/` (`clip_grok_<id>.mp4`): renlus 9fa665fb, stoppen 3eb91776, rondkijken 2cf1d02e,
-weer rennen 24f02e04 (ontwerp ce82d0a4, renpose d06fe895). `tools/kind_knip.py` keyt ze, zet ze op een maat (elke clip een
+weer rennen 24f02e04, springen 071f742e (ontwerp ce82d0a4, renpose d06fe895). `tools/kind_knip.py` keyt ze, zet ze op een maat (elke clip een
 eigen schaal en verschuiving, Grok kadreerde ze alle vier anders) en een grondlijn (`DY`), en herstelt de olijfgroene huid en
 de regenboogvingers die Grok in de eerste seconde van de 16:9-clips tekende (`huid_herstel`: de huidtint naar die van de
-renlus, groene en roze vlekjes aan de rand naar huid). Doek 331x387, grond 373, anker 165, lengte staand 360 doek-px
-(`KIND.tall` 0,85 Amir). Nakijken: `node tools/kind_test.js` (de hele reeks, de lach, het pad, de lengte, gespiegeld).
+renlus, groene en roze vlekjes aan de rand naar huid). De springclip is kleiner gekaderd (ruimte boven zijn handen): het doek is daarom bovenaan hoger (`BOVEN`), een wit landingsringetje van Grok gaat eruit (`RINGBAND`) en twee verwrongen afzetbeelden ook (`SPRING_WEG`, het vorige beeld blijft dan langer staan). Doek 331x566, grond 538, anker 165, lengte staand 360 doek-px
+(`KIND.tall` 0,85 Amir). Nakijken: `node tools/kind_test.js` (de hele reeks, de sprong, de lach, het pad, de lengte, gespiegeld).

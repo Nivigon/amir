@@ -782,6 +782,54 @@ krijgen; elke Start loot opnieuw, een herstart met Shift+O speelt dezelfde map. 
 **Testen:** `node tools/mptest.js --kaart ishmul --proef` loopt de hele proef op Ishmul. De controle op de fakkels verwachtte
 8 bij nacht, maar sinds de fakkels in de rots zijn het er 10 (op main gaf hij al FOUT); nu telt elk aantal boven 0.
 
+## De Water Court van Ishmul (gebouwd, 07-12-2026)
+
+`WC`, `wcKaart`, `wcNu`, `wcOpen`, `wcDicht`, `wcHostStap`, `wcKlem`, `wcE`, `wcTeken`, `wcBanner`, `wcBordToon`; bericht `wcterug`
+
+Op verzoek van de opdrachtgever: op Ishmul is de winkel geen kamer met een fade meer, maar de Water Court (de opbouw van Stad 18,
+"the Shop Court") die rechts naast de straat opengaat. Hij zit altijd in `MP_ISHMUL_LEVEL` (gevels 3 tot 5, de geul met de stenen
+brug, het aquaduct, de castellum, de poort dicht op 5450), maar achter de rand (grens 200, de camera kijkt er niet voorbij). Ishmul
+zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonplekken) zijn dezelfde, alleen eindigt het plein nu op
+140 in plaats van 600, met daarachter de opstapjes van de Water Court.
+
+- **Open** (`mpcWinkelIn` op Ishmul): `wcOpen` zet `rechtsWall` op `WC.rechts` (5470) en `randZicht` op 780. Geen `camKlem` zoals in Stad 18 (op verzoek, 07-12-2026): de camera blijft die van Ishmul, zodat je op het hof even hoog in beeld staat als op het plein, met de straat en de onderlaag onder je voeten. Geen
+  fade: wie leeft blijft staan, wie dood was staat op op de brug (`WC.brug`, met een fade). De voorwaarden zijn die van de winkel
+  (`naarWinkel`, de baaskist eerst leeg met "Empty the veteran's chest first").
+- **Het bord** (`#wcbord`, `wcBordToon` uit `pvpStap`): "The water court is open", "You must go" en een pijl naar rechts, zolang je
+  er nog niet bent; na de Ready "Everyone is ready", "Head back to Ishmul" en een pijl naar links, zolang je nog niet terug bent.
+- **De grens**: de stadswacht (`WACHT`, rol `wc` in `stadswachten`) op `WC.dorpX` (270), op de looplijn zoals Amir en de vijanden.
+  Tot 07-12-2026 stond daar een dorpeling in `smaragd`. Ben je voorbij `WC.grens` (340), dan houdt
+  `wcKlem` je daar tot de fase `terug` is (in een huis gelden de muren van het huis).
+- **Ready**: E bij de stadswacht (`wcE`, hij praat met de clip `praat`): de eerste vraagt "Are you ready for the next round? (E)", een tweede binnen 3 s is Ready
+  (`mpcKlaarDruk`), en Ready is E weer Not ready. Zijn wolkje (`wcTeken`, `wachtWolkTeken`) zegt daarna hoeveel er Ready zijn of dat iedereen klaar is.
+  Zijn stem (`sounds/stadswacht/`, `wachtGeluid`): de groet in het Bambara bij de eerste E (`groet` of `groet_ochtend`, bij Clear night
+  `groet_avond`), `welkom` als je de Water Court binnenkomt, `nietklaar` bij Ready als het team nog niet klaar is, `watching` als
+  iedereen klaar is of je alleen speelt.
+- **De poortwacht**: een tweede stadswacht (rol `poort`) op `WC.poortX` (5250), voor de dichte stadspoort aan het eind. E
+  (`wachtPoortE`): hij praat, zegt `spionnen`, `watching` of de groet (knikkerzak), en zijn wolkje zegt "At this moment you can't
+  go further into Ishmul" (`wachtPoortTeken`).
+  Ready kan alleen bij de guard (op verzoek, 07-12-2026): het winkelscherm heeft hier geen Ready-knop en R doet niets
+  (`mpcKlaarDruk(vanGuard)`, zonder `true` een hint naar de guard). Zolang je in de Water Court bent en nog niet Ready, staat dat
+  in wit op het bord (`hint`, met een pijl naar hem als je meer dan twee Amir voorbij hem staat; niet bij hem, daar zegt hij het
+  zelf, en niet met het winkelscherm open). De deur in de winkel is in de Water Court een gewone deur naar buiten (geen `klaar`).
+- **Terug**: is iedereen Ready, dan zet de host de fase op `terug` (`wcterug`), zonder aftellen. Staan alle spelers op de straat
+  van Ishmul (`wcInIshmul`: links van `WC.terugX`, 140, niet in een huis), dan `winkelUit`: `wcDicht` zet de rand terug en de host
+  begint de pauze (`mpcVolgendeRonde`).
+- **Duka en Kivuli**: de winkelkamer heeft hier de deur van gevel 5 (`binnen[0].gevel`), dezelfde kamer als altijd. Kivuli's klok
+  loopt vanaf de eerste speler in de winkelkamer (`wcHostStap`, `kivpraat`), niet pas bij het praten; in versie 2 stapt hij dan
+  ook meteen binnen (`kivin`), anders kon hij vertrekken zonder ooit binnen te zijn geweest en kwam Duka nooit terug. Kivuli loopt
+  bij iedereen door, ook bij wie buiten staat (`kivStap` in `winkelGeheimStap`), zodat zijn klok voor iedereen gelijk loopt. Komt Duka niet terug, dan
+  blijft de Water Court open (geen `winkelUit`) en blijft de toonbank dicht.
+- **De versie** (dag of Clear night): de Water Court ligt onder dezelfde lucht, dus bij de winkel wisselt er niets; om de 3 rondes
+  wisselt het aan het begin van een ronde, zoals zonder winkel.
+- **De kamer boven** (op verzoek, 07-12-2026): de twee deuren aan de galerij (gevel 4 en de verdieping boven Duka, gevel 5) gaan
+  naar een kamer, zoals in Stad 18. In Stad 18 lag die op de plek van de achterkamer, hier op `WC.boven` (-25000 tot -26600),
+  met een eigen houten vloer. `mptest.js --wc` kijkt na dat E bij elke deur daarheen gaat.
+- Niet meegenomen uit Stad 18: de lopers en de dadelverkoper.
+
+**Testen:** `node tools/mptest.js --wc --spelers 2` (met `--shots map`: het bord, de hint, de guard, en de rand van Ishmul dicht; met
+`--kivv 2` Kivuli in die versie).
+
 ## The Raid (gebouwd, 2-12-2026)
 
 `MP_RAID_LEVEL`, `MPC_KAARTEN.raid`, `raidSpawnPlek`, `raidPoortRaak`, `raidPoortStap`, `raidPoortDoel`, `raidKeiRol`,

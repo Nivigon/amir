@@ -6,6 +6,8 @@
 #   stop  3eb91776  van de ren naar stilstaan (1280x720, begin renpose, eind de staande jongen ce82d0a4)
 #   kijk  2cf1d02e  rondkijken (1280x720, staan naar staan)
 #   start 24f02e04  hij ziet hem weer en rent (1280x720, staan naar de renpose)
+#   spring 071f742e  hij springt twee keer en klapt boven zijn hoofd, kijkt in zijn lege handen (1280x720, staan naar
+#                    staan, kleiner gekaderd voor de ruimte erboven; 07-12-2026)
 # Grok kadreerde elke clip anders (de staande jongen is in kijk 584 en in start 538 bronpx hoog), dus elke clip krijgt een
 # eigen schaal en verschuiving naar het doek van de renclip ('basis'), gezocht op de grootste overlap: stop op het eerste
 # renbeeld (zelfde startbeeld, hoofd en romp vallen over elkaar), kijk en start op het laatste beeld van stop (staan).
@@ -18,18 +20,22 @@ from duka_knip import key2
 HIER = os.path.dirname(os.path.abspath(__file__))
 MAP = os.path.join(HIER, '..', 'karakters', 'kind1')
 BRON = os.path.join(MAP, 'bron')
-CLIPS = {'ren': '9fa665fb', 'stop': '3eb91776', 'kijk': '2cf1d02e', 'start': '24f02e04'}
+CLIPS = {'ren': '9fa665fb', 'stop': '3eb91776', 'kijk': '2cf1d02e', 'start': '24f02e04', 'spring': '071f742e'}
 FIG = 360                      # zijn lengte op het doek (kruin tot zool, staand), zoals de andere dorpsfiguren; in het spel KIND.tall
 DUBBEL = 0.25                  # gemiddeld verschil (0..255) waaronder een beeld een herhaling is
 # de stukken (bronbeelden op 24 fps), gemeten met een afstandsmatrix en de overlap (07-12-2026):
 LUS = (111, 127)               # renlus: periode precies 16 beelden (0,67 s, twee passen), naad 0,72 bij een buurstap van 17,9
 STOP = (7, 66)                 # stopbeeld 7 valt het best op lusbeeld 2 (113): daar gaat hij de stop in; rond 64 staat hij stil
 KIJK = (55, 145)               # kijk: de eerste 2,2 s kijkt hij de camera in (weg); vanaf 55 linksboven, rechts, omlaag, terug
+SPRING = (22, 134)             # spring: vanaf 0,9 s (nog staand, net voor de hurk) tot hij weer staat (132 valt het best op staan)
+SPRING_WEG = (33, 81)          # Grok-fouten in de twee afzetten (verwrongen gezicht, regenboog in het haar): eruit, het vorige beeld blijft staan
+RINGBAND = 26                  # spring: de witte landingsring van Grok weg, in de onderste zoveel doek-px (licht en grijs)
+BOVEN = 320                    # basis-px extra boven het doek: de handen van de sprong komen boven de renclip uit
 START = (14, 93)               # start: tot ~1,2 s staat hij (kort gehouden), ziet hem rond 31, rent; beeld 92 valt op lusbeeld 2
 # Grok zette de grond per clip anders (07-12-2026, doek-px na de schaal): de renlus raakt de grond op 364, de stop staat
 # op 372 maar rent op 364, kijk staat op 376, start op 367. Alles naar 372 (de staande stop): DY per set, in de stop
 # loopt hij mee van +8 (rennen) naar 0 (staan) over het afremmen.
-DY = {'ren': 8, 'kijk': -4, 'start': 5}
+DY = {'ren': 8, 'kijk': -4, 'start': 5, 'spring': 2}
 NAAR = 2                       # na start de renlus in op dit lusbeeld (113)
 STOP_RAMP = (29, 42)           # in de stop: tot uitvoerbeeld 29 rent hij nog op volle snelheid, vanaf 42 staat hij
 STOP_UIT = 2                   # en de stop begint vanuit dit lusbeeld
@@ -52,9 +58,9 @@ def huid_herstel(o):
     if h.sum() < 500: return o
     w = np.clip((105 - y) / 20, 0, 1) * h
     cb = cb + (HUID[0] - np.median(cb[h])) * w; cr = cr + (HUID[1] - np.median(cr[h])) * w
-    # rood en roze alleen vlak bij de rand (vingertoppen, tenen), niet de mond of de tong binnenin
+    # rood en roze alleen vlak bij de rand (vingertoppen, tenen; in de sprong de hele handen), niet de mond of de tong binnenin
     rand = np.asarray(Image.fromarray(((~fig) * 255).astype('uint8')).filter(ImageFilter.MaxFilter(13))) > 0
-    vreemd = fig & (y < 170) & (((g > r + 4) & (g > b + 4)) | (rand & (r > g + 35) & (b > g + 8)))
+    vreemd = fig & (y < 170) & (((g > r + 4) & (g > b + 4)) | (rand & (((r > g + 35) & (b > g + 8)) | (r > g + 60))))
     cb = np.where(vreemd, HUID[0], cb); cr = np.where(vreemd, HUID[1], cr); y = np.where(vreemd, np.clip(y, 25, 95), y)
     return np.dstack([y + 1.402 * (cr - 128), y - 0.344136 * (cb - 128) - 0.714136 * (cr - 128), y + 1.772 * (cb - 128)]).clip(0, 255)
 def sleutel(im):
@@ -99,9 +105,10 @@ def plaats(im, s, dx, dy, W, H):
 def uniek(bs, idx):
     keep, duur, last = [], [], None
     for n, i in enumerate(idx):
+        stap = idx[n + 1] - i if n + 1 < len(idx) else 1     # een weggelaten beeld telt mee bij het vorige
         k = np.asarray(bs[i].resize((288, 192))).astype(float)
-        if last is not None and np.abs(k - last).mean() < DUBBEL: duur[-1] += 1; continue
-        keep.append(i); duur.append(1); last = k
+        if last is not None and np.abs(k - last).mean() < DUBBEL: duur[-1] += stap; continue
+        keep.append(i); duur.append(stap); last = k
     return keep, duur
 def voetsnelheid(ms):
     # per beeldpaar de verschuiving van de voet die op de grond staat (doek-px per beeld), of None als hij in de lucht is:
@@ -128,8 +135,12 @@ if __name__ == '__main__':
     staan = zetm(masker(bs['stop'][-1]), s, dx, dy, shape)
     for k in ('kijk', 'start'):
         v, s2, dx2, dy2 = pas(masker(bs[k][0]), staan, 0.75, 1.05); T[k] = (s2, dx2, dy2); print(k, round(s2, 3), dx2, dy2, round(v, 3))
+    v, s2, dx2, dy2 = pas(masker(bs['spring'][0]), staan, 1.3, 1.8); T['spring'] = (s2, dx2, dy2); print('spring', round(s2, 3), dx2, dy2, round(v, 3))
+    # het doek hoger maken (BOVEN erbij), zodat de sprong er helemaal in past; alles schuift even ver omlaag
+    BH += BOVEN; shape = (BH, BW); T = {k: (a, b, c + BOVEN) for k, (a, b, c) in T.items()}
+    staan = np.vstack([np.zeros((BOVEN, BW), bool), staan])
     def basis(k, i): s, dx, dy = T[k]; return plaats(sleutel(bs[k][i]), s, dx, dy, BW, BH)
-    sets = {'ren': list(range(*LUS)), 'stop': list(range(*STOP)), 'kijk': list(range(*KIJK)), 'start': list(range(*START))}
+    sets = {'ren': list(range(*LUS)), 'stop': list(range(*STOP)), 'kijk': list(range(*KIJK)), 'start': list(range(*START)), 'spring': [i for i in range(*SPRING) if i not in SPRING_WEG]}
     beeld = {}; box = None
     for k, idx in sets.items():
         keep, duur = uniek(bs[k], idx)
@@ -150,6 +161,10 @@ if __name__ == '__main__':
             dy = DY.get(naam, 0)
             if naam == 'stop': dy = round(8 * min(1, max(0, (STOP_RAMP[1] - i) / (STOP_RAMP[1] - STOP_RAMP[0]))))
             c = Image.new('RGBA', (W, H)); c.paste(im.crop(box).resize((W, H), Image.LANCZOS), (0, dy))
+            if naam == 'spring':                    # de witte landingsring: licht en grijs, vlak boven en onder de grond
+                g0 = round((grond - box[1]) * k); a = np.asarray(c).copy(); band = a[g0 - RINGBAND:]
+                licht = (band[..., :3].min(-1) > 140) & (band[..., :3].max(-1) - band[..., :3].min(-1) < 70)
+                band[..., 3] = np.where(licht, 0, band[..., 3]); c = Image.fromarray(a, 'RGBA')
             c.quantize(256, method=Image.FASTOCTREE, dither=Image.Dither.NONE).save(os.path.join(d, f'{naam}_{i:02d}.png'), optimize=True)
         meta['sets'][naam] = {'n': len(ims), 'ms': [round(x * 1000 / 24) for x in duur]}
     meta['sets']['ren']['lus'] = True
@@ -167,7 +182,7 @@ if __name__ == '__main__':
     json.dump(meta, open(os.path.join(MAP, 'kind.json'), 'w'), indent=1)
     if blad:
         rij = []
-        for naam in ['ren', 'stop', 'kijk', 'start']:
+        for naam in ['ren', 'stop', 'kijk', 'start', 'spring']:
             fs = sorted(glob.glob(os.path.join(MAP, naam, '*.png'))); sel = fs[::max(1, len(fs) // 10)][:10]
             r = Image.new('RGBA', (W * 10, H), (110, 90, 70, 255))
             for i, f in enumerate(sel):
