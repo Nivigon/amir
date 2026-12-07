@@ -33,11 +33,34 @@ dan erboven.
 - **De aanval** (214 frames, `JAS.aanvalFps`, met `sets.aanval.sprong`): de stilstaande hurk (28 tot 38), de bevroren
   gestrekte arm (131 tot 170) en de knik door de knieen op de terugweg (191 tot 203) slaat hij over. De tell (0 tot 27) op 55
   fps, een halve seconde leesbaar; opveren op 150, de dolk naar voren halen op 120 en de steek zelf (96 tot 124) op 150, een
-  stoot van 0,19 s; terug naar de idle op 60. Samen zo'n 1,7 s, de dolk raakt na 0,97 s (06-12-2026, was 2,8 s en 1,16 s
+  stoot van 0,19 s; daarna het herstel (hieronder). De dolk raakt na 0,97 s (06-12-2026, was 2,8 s en 1,16 s
   met een steek van 0,73 s: de opdrachtgever vond de steek mega traag). De dolk raakt in frame 100 tot 124 (`JAS.raak`, het
   vak `JAS.dolk`); het blok van de stokken kaatst hem terug. De arm terug en het overeind komen zijn zijn open moment, en dat
   beweegt (regel 19). Bij het saboteren speelt de steek heen en weer tussen frame 90 en 124 op 40 fps (`JAS.sabo`,
   `jasSaboAnim`), zonder de sprong van de gestrekte arm terug naar de hurk.
+- **De inzet en het herstel** (07-12-2026, twee Grok-clips, opdracht en beelden in `enemies/jasusi/bron/grok_nieuw/`). Was:
+  de terugweg (aanval 125 tot 213) was de steek en de tell achterstevoren, en uit de ren sprong hij rechtop in aanval 0 voor
+  hij doorzakte. Nu:
+  - **inzet** (`sets.inzet`, 22 frames, canvas 640): uit de ren een renpas, planten en doorzakken in de hurk, 0,77 s, en dan
+    de aanval in op frame 12 (`naar`; daar is de tell even diep, daarna zakt hij verder door). Hij reist 64 canvas-px naar
+    voren (`reis`, `reisF` per frame, gemeten aan zijn romp): `jasAx` houdt het beeld op zijn plek terwijl s.x meeschuift. Hij
+    begint als hij binnen `aanvalAfst + reis` is, tot `renMarge` (30) eerder als het renframe de dolk in de achterste hand heeft
+    (`renOk`, 20 tot 5), zodat de dolk niet van hand wisselt; anders vangt de overvloeier (0,1 s) het op. Uit de idle (na de
+    afkoeling) begint de aanval gewoon op frame 0.
+  - **herstel** (`sets.herstel`, 74 frames): na de steek (aanval 124, `sprong: {125: 214}`) valt zijn arm door, gaat de dolk voor
+    zijn borst over naar de andere hand (in de aanval zit hij in de verre hand, in de idle in de nabije) en naar zijn heup, 1,2 s.
+    Dat is zijn open moment, en het beweegt (regel 19). Het gefriemel met beide handen bij de buik (clipframe 47 tot 67) is
+    eruit. Hij eindigt iets lager dan idle 0: een overvloeier van 0,16 s (`vloei`, `jasSet(s, set, vloei)`). `JAS.cool` is nu
+    0,25 (was 0,8), want hij staat na de steek al in zijn herstel.
+  - Knippen met `tools/jasusi_herstel_inzet.py`: keyen op de gemeten achtergrond (de herstelclip is #D407C2, niet #FF00FF),
+    de maat en plek van het herstel op aanval 124 (IoU 0,93), van de inzet op ren 22 (de breedte van zijn kapje is in de hele
+    clip gelijk, dus Grok zoomt niet). Grok liet de geplante voet van de inzet tussen frame 7 en 13 ruim 60 px terugglijden:
+    die staat vast, en waar de voeten in 14 en 15 kruisen loopt de correctie gelijkmatig uit, zodat de romp niet springt. De
+    inzet was donkerder en had een groene zweem op handen en sloffen (in de clip zelf): een vaste versterking en groen naar
+    bruin; de blauwe zweem in de omlijning (van de key) neutraal. Daarna dolk, kaftan en rand met `--sets herstel,inzet`.
+  - Nakijken: `node tools/jasusi_naad_test.js` (in het spel: uit de ren de inzet, aanval vanaf 12, de reis, het herstel tot
+    het eind, geen achterstevoren terugweg meer), en Test 108 (Spy strike): drie spionnen na elkaar.
+  - Nog te zien: in inzet 6 en 18 lopen huid en sloffen even in elkaar over (Grok), elk een dertigste seconde in beeld.
 - **De ren** (`JAS.renPx`, 440 canvas-px/s maal `jasScale()`): zo ver zet zijn voet per seconde op 26 fps, dus hij glijdt
   op geen enkel scherm (was vast 210 wereld-px/s, de halve snelheid van zijn sprint). Rond 1,5 Amir/s, onder de bandiet en
   je sprint. De zweefframes die bijna gelijk zijn (1, 2 en 13 tot 15) slaat hij over (`sets.ren.sprong`), anders bleef hij
@@ -162,10 +185,6 @@ voor je uit en een spion die hem openmaakt).
 
 ## Nog open
 
-- De aanval heeft geen echte terugweg: frame 171 tot 213 is de steekclip en de tell achterstevoren, en vanuit de ren
-  springt hij rechtop in frame 0 voor hij doorzakt in de tell. Twee nieuwe Grok-clips staan klaar om te maken (herstel van
-  frame 124 naar idle 0, inzet van de ren naar frame 27): de opdracht en de begin- en eindbeelden in
-  `enemies/jasusi/bron/grok_nieuw/` (07-12-2026).
 - Hij staat niet in `MP_SOORTEN`: in andere maps van Co-op Survival komt hij (nog) niet uit de deuren. Een spawn
   `{x, k: 'jasusi'}` (met `goed: true` vermomd) werkt wel in elk level.
 
