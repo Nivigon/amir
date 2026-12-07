@@ -611,6 +611,14 @@
   #kivklok.on{display:flex}
   #kivklok i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px #3a2414}
   #kivklok.kort span{color:#ffb08a}
+  /* wie in de winkel al Ready is (wkTeamToon): een rij kaartjes bovenin zodra je zelf Ready drukte */
+  #wkteam{position:fixed;left:50%;top:232px;transform:translateX(-50%);z-index:60;display:none;gap:8px;pointer-events:none;font:17px 'Bree Serif',Georgia,serif}
+  #wkteam.on{display:flex}
+  #wkteam div{display:flex;align-items:center;gap:6px;padding:3px 11px 3px 6px;border-radius:14px;background:rgba(28,16,8,.68);color:#cdbb98;box-shadow:0 2px 6px rgba(0,0,0,.4);border:1px solid #5a3a1c}
+  #wkteam div.ja{color:#d8f0b8;border-color:#8fc06a;background:rgba(40,70,24,.72)}
+  #wkteam b{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:rgba(0,0,0,.35);font-size:13px}
+  #wkteam div.ja b{background:#6fa64a;color:#10200a}
+  #wkteam em{font-style:normal;font-size:13px;opacity:.85}
   #mpkijk{font-size:18px;font-weight:600;opacity:.9}
   #mphs{display:none;max-width:640px;margin:8px auto 0;background:rgba(20,12,6,.7);border:1px solid #8a6a3a;border-radius:10px;padding:10px 14px;max-height:46vh;overflow:auto}
   #mphs.on{display:block}
@@ -26498,10 +26506,23 @@ function kovuLevend(v){ return v && !v.dead && !(v.hp <= 0) && !/^(dying|dood|de
 // zodat een sprong niets aan- of uitzet; een vijand op een dak of galerij boven of onder hem telt niet, wordt niet trager en
 // gloeit niet. Een schutter (de kruisboogbandiet) raakt hem ook van een ander niveau, die telt wel.
 let kovuVloer = 0;
-function kovuRaakt(v){
-  if (!kovuLevend(v) || !Number.isFinite(v.x) || Math.abs(v.x - playerX()) > KOVU.bereik * kovuA()) return false;
+function kovuRaakt(v, px = playerX(), vloer = kovuVloer){
+  if (!kovuLevend(v) || !Number.isFinite(v.x) || Math.abs(v.x - px) > KOVU.bereik * kovuA()) return false;
   if (v.base == null || kruisbogen.indexOf(v) >= 0) return true;
-  return Math.abs(v.base - kovuVloer) <= kovuA() * 0.8;
+  return Math.abs(v.base - vloer) <= kovuA() * 0.8;
+}
+// de wakkere Kovu's van de teamgenoten (06-12-2026, op verzoek): ieder stuurt in zijn stand 's' mee of zijn Kovu wakker is
+// (kw) en op welke vloer hij staat (kv); een keer per beeld verzameld in kovuStap. Zo vertraagt de Kovu van een gast ook
+// op de host, die de vijanden beweegt, en ziet iedereen dezelfde groene randen. Het stapelt niet: wie binnen een of meer
+// wakkere Kovu's staat is KOVU.traag trager, een keer.
+const kovuAnderen = [];
+function kovuAnderenStap(){
+  kovuAnderen.length = 0;
+  if (!pvp || !pvp.coop) return;
+  for (const p of pvpAnderen()){
+    const A = pvp.anders[p], m = A && (A.nu || A.g);
+    if (m && m.kw && !m.d && Number.isFinite(m.x)) kovuAnderen.push({ x: m.x, vloer: Number.isFinite(m.kv) ? m.kv : 0 });
+  }
 }
 // hoeveel vijanden er nu om hem heen staan die hem kunnen raken (kovuRaakt)
 function kovuTel(){
@@ -26511,6 +26532,7 @@ function kovuTel(){
 }
 function kovuStap(dt){
   for (let i = kovuFlitsen.length - 1; i >= 0; i--) if ((kovuFlitsen[i].t += dt) > KOVU.flitsDuur) kovuFlitsen.splice(i, 1);   // ook zonder Kovu: de flits van een teamgenoot
+  kovuAnderenStap();                                 // de wakkere Kovu's van de teamgenoten (kovuTraagK)
   kovuVoorbakAan = kovuAan();
   if (!kovuVoorbakAan){ kovuWakker = false; kovuN = 0; kovuGloedK = Math.max(0, kovuGloedK - dt * KOVU.af); kovuVijandGloed(dt); return; }
   kovuLaad(); stokSkinLaad(kovuSkin()); if (kovuNaast() === 'ardhi') ardhiLaad();   // de druppel van Ardhi's Grip
@@ -26777,7 +26799,10 @@ function kovuAuraPaneel(){
 function kovuAuraPaneelUit(){ const d = document.getElementById('kovuaurapaneel'); if (d) d.style.display = 'none'; }
 // de vertraging van een vijand in zijn buurt: zijn dt maal dit (updateBandieten, updateSchildmannen)
 function kovuTraagK(s){
-  return kovuWakker && s && kovuRaakt(s) ? 1 - KOVU.traag : 1;
+  if (!s) return 1;
+  if (kovuWakker && kovuRaakt(s)) return 1 - KOVU.traag;
+  for (const k of kovuAnderen) if (kovuRaakt(s, k.x, k.vloer)) return 1 - KOVU.traag;   // de Kovu van een teamgenoot, niet gestapeld
+  return 1;
 }
 // de taaiheid: een klap kost hem zoveel (hurtPlayer)
 function kovuTaaiK(){ return kovuWakker ? KOVU.taai : 1; }
@@ -57281,7 +57306,7 @@ function stunLabelTeken(sx, topY, s, scale){
 // (het litteken, War Veteran's Scar); het komt en gaat met zijn gloed (s.kovuG, de golf), dus mee met het groen
 function kovuIcoTeken(sx, topY, s, scale){
   if (!s || !(s.kovuG > 0.02) || s.hp <= 0 || s.state === 'dood') return;
-  if (kovuWakker && kovuTraagK(s) >= 1) return;              // wakker maar buiten bereik: niet trager, geen teken
+  if ((kovuWakker || kovuAnderen.length) && kovuTraagK(s) >= 1) return;   // wakker maar buiten bereik: niet trager, geen teken
   const ah = CHAR_H * scale, h = hpBalkHoog(ah), w = ah * HP_BALK_MAAT.breed;
   const r = Math.max(5, ah * 0.034), x = sx - w / 2 + r, y = topY - ah * 0.1 + r + Math.max(1.5, ah * 0.008);
   ctx.save();
@@ -64787,17 +64812,24 @@ function reiTeken2(s, bodyX, voeten, alpha, pcx, groundY, scale){
 const REINA_ROOT = 'enemies/reina/';
 const REINA = {
   hp: 16,
-  hShare: 0.95, fig: 290,          // in de bokshouding 290 spritepixels van haar kruin tot haar voeten, en zo hoog als 0,95 Amir
+  hShare: 1.3, fig: 290,           // in de bokshouding 290 spritepixels van haar kruin tot haar voeten; zo groot als Amir was 1,1
+                                   // (zijn figuur is 276 van CHAR_H 251), maar dan voelde ze iel: nu duidelijk groter (Tom, 06-12-2026)
   lijfHalf: 70,                    // halve lijfbreedte in spritepixels, rond het midden van de rok
   // afstanden in Amir (een Amirlengte op de grond), vanaf het midden van haar lijf
   zicht: 6,                        // zo ver ziet ze je
-  aanvalAf: 0.78,                  // binnen deze afstand slaat ze
+  aanvalAf: 0.9,                   // binnen deze afstand slaat ze (meegegroeid met haar grootte: de jab reikt nu bijna een Amir)
   renAf: 1.6,                      // verder dan dit komt ze eerst op gang (start); dichterbij rent ze meteen
-  remAf: 1.15,                     // rennend: binnen deze afstand remt ze (stop); ze schuift nog een stuk door
   brulAf: 2.3,                     // de brul raakt tot zo ver voor haar (en een halve Amir achter haar)
   // snelheden, maal de loopsnelheid van Amir
   renV: 1.15, dashV: 2.6, bangV: 0.38,
-  dunkStap: 0.3,                   // de hop van de dunk brengt haar zoveel Amir naar voren
+  dunkStap: 0.6,                   // de hop van de dunk brengt haar minstens zoveel Amir naar voren
+  dunkSprong: 2.3,                 // en vliegt hooguit zoveel Amir op Amir af (bij de afzet gemeten), zodat ze voor hem neerkomt
+  dunkLand: 110,                   // waar Amir na de sprong voor haar staat, in spritepixels vanaf het anker (de dunk reikt tot 160)
+  dunkAf: 2.2,                     // in de vechthouding mag de dunk (de sprong) al van zo ver beginnen
+  // de dunk is snel en fel (Tom, 06-12-2026): beelden per s in de lucht, snel omhoog (op, 18 tot 30), het zweven bovenin
+  // haast overgeslagen (hang, 30 tot 48) en de klap omlaag (slag, 48 tot 62), samen zo'n 0,45 s; daarna open (62 tot 92)
+  dunkFps: { op: 90, hang: 150, slag: 75, open: 34 },
+  jabVan: 16,                      // de jab begint op dit beeld: de aanloop ervoor (een trage coil) slaat ze over
   // de aanvallen: tot waar het schild reikt op het raakbeeld, in spritepixels vanaf het anker (rok van beeld 0) naar voren
   jab:  { raak: 40, reik: 216, achter: 70, hoog: 0.62, schade: 1 },   // hoog: springen over de stoot (Amir-lengtes)
   dunk: { raak: 62, reik: 160, achter: 80, hoog: 9, schade: 2 },      // bovenop je hoofd: springen helpt niet, wegstappen wel
@@ -64805,7 +64837,7 @@ const REINA = {
   brulRaak: 28,                    // het beeld waarop de brul je raakt (de mond open, de armen wijd)
   brulDash: 50,                    // na een raak: vanaf dit beeld de dash
   // de tell van de jab en de dunk: een knikkerzak met kort, midden en lang (beelden per s in het eerste stuk)
-  jabTell: [60, 42, 30], dunkTell: [48, 36, 28],
+  jabTell: [72, 60, 50], dunkTell: [80, 64, 52],   // de jab kort (Tom: als ze bij je is, jab!), van jabVan tot beeld 33
   wacht: [0.35, 0.55, 0.8],        // de adempauze tussen twee aanvallen (een zak)
   doorpak: 0.08,                   // doorpakken (2 op 6): meteen de volgende aanval
   gok: [0.06, 0.25, 0.5],          // geraakt (licht): zo snel slaat ze terug (een zak, zoals de gok van Reinier)
@@ -64813,14 +64845,25 @@ const REINA = {
   openT: 1.5,                      // een gemiste brul: zo lang staat ze hijgend open
   bang: { max: 3.2 },              // Amir loopt hooguit zo lang bang weg (de slag van de dash maakt er eerder een eind aan)
   doodLig: 2.2,                    // na de dood zo lang liggen, dan vervagen
-  vol: { zoef: 0.8, hout: 0.9, grond: 0.9, brul: 1, raak: 0.8 }
+  vol: { zoef: 0.8, hout: 0.9, grond: 0.9, brul: 1, raak: 0.8, slag: 0.7, afzet: 0.8, val: 0.9,
+         hit: 0.75, crit: 0.85, pijn: 0.8, inslag: 0.95, land: 0.85, stap: 0.35, aanzet: 0.8, slip: 0.6, grom: 0.7 }
 };
 let REINA_DATA = null, reinaBezig = false, reinaGeluid = null, reinaBang = null;
+// start en stop zitten vast aan haar lijf: in de beelden schuift ze eerst 40 pixels naar voren en dan in een keer 48 terug
+// (de rare hop als ze op gang komt), en in de stop een stuk achteruit. De code beweegt haar al; daarom tekent het spel deze
+// twee met het midden van haar rok (glad) op s.x, en schuift het anker aan het eind niet op.
+const REINA_VAST = ['start', 'stop'];
 const reinaBank = {};
 function reinaLaad(){
   laadNodig('reina');
   if (!reinaGeluid) reinaGeluid = { zoef: banStemmen('sounds/kop_zoef.mp3', 2), hout: banStemmen('sounds/houtraak.mp3', 2),
-    grond: banStemmen('sounds/bijl_grond.mp3', 1), brul: banStemmen('sounds/rei_brul.mp3', 1), raak: banStemmen('sounds/brutus_speerraak.mp3', 3) };
+    grond: banStemmen('sounds/bijl_grond.mp3', 1), brul: banStemmen('sounds/rei_brul.mp3', 1), raak: banStemmen('sounds/brutus_speerraak.mp3', 3),
+    slag: banStemmen('sounds/banditslag.mp3', 2), afzet: banStemmen('sounds/banditafzet.mp3', 1), val: banStemmen('sounds/kooihitground.mp3', 1),
+    // tijdelijk geleend tot ze een eigen stem heeft: de treffers om de beurt, de pijn hoger afgespeeld (een oude vrouw)
+    hit: [1, 2, 3, 4, 5, 6].map(k => banStemmen('sounds/brutus_hit' + k + '.mp3', 1)), crit: banStemmen('sounds/bijl_raak.mp3', 2),
+    pijn: reinaHoog(banStemmen('sounds/zweepgeraakt.mp3', 2), 1.3), inslag: banStemmen('sounds/brutus_inslag.mp3', 1),
+    land: banStemmen('sounds/bavland.mp3', 1), stap: banStemmen('sounds/murc_stap.mp3', 3), aanzet: banStemmen('sounds/murc_aanzet.mp3', 1),
+    slip: banStemmen('sounds/murc_slip.mp3', 1), grom: reinaHoog(banStemmen('sounds/schildgrom.mp3', 1), 1.2) };
   if (REINA_DATA || reinaBezig) return;
   reinaBezig = true; laadJsonOpen++;
   fetch(REINA_ROOT + 'reina.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
@@ -64828,6 +64871,10 @@ function reinaLaad(){
       if (a === 'hoek') continue;                  // de oude tweede aanval: vervangen door de dunk
       const n = m.anims[a].n, L = reinaBank[a] = [];
       for (let i = 0; i < n; i++) L.push(loadQuiet([REINA_ROOT + a + '/' + a + '_' + String(i).padStart(3, '0') + '.png']));
+    }
+    for (const a of REINA_VAST){                   // start en stop: het midden van de rok, glad (een lopend gemiddelde van 9 beelden)
+      const R = m.anims[a] && m.anims[a].rok; if (!R) continue;
+      m.anims[a].rokGlad = R.map((_, i) => { let t = 0, k = 0; for (let j = i - 4; j <= i + 4; j++) if (R[j] != null){ t += R[j]; k++; } return t / k; });
     }
     REINA_DATA = m;
   }).catch(e => { reinaBezig = false; meldFout('reinaData', 'reina: reina.json niet geladen', e); })
@@ -64837,14 +64884,25 @@ function reinaLaadLevel(lv){ if (((lv && lv.spawns) || []).some(s => s && s.kind
 function reinaVrij(){
   if (REINA_DATA && !nodig('reina')){ for (const k in reinaBank) delete reinaBank[k]; REINA_DATA = null; reinaBezig = false; reinaGlans.clear(); }
 }
-function reinaZeg(k){ if (reinaGeluid && reinaGeluid[k]) banStemSpeel(reinaGeluid[k], REINA.vol[k]); }
+function reinaZeg(k, i){
+  const g = reinaGeluid && reinaGeluid[k]; if (!g) return;
+  banStemSpeel(Array.isArray(g) ? g[i || 0] : g, REINA.vol[k]);
+}
+function reinaHoog(st, rate){                    // een stem hoger afspelen (zonder de toon vast te houden)
+  for (const a of st.pool){ a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = false; a.playbackRate = rate; a.defaultPlaybackRate = rate; }
+  return st;
+}
+// de lucht van de dunk (beeld 18 tot 62) in s, en hoe ver ze daarin is (0 tot 1)
+function reinaDunkLucht(){ const F = REINA.dunkFps; return 12 / F.op + 18 / F.hang + 14 / F.slag; }
 function reinaA(){ return schaalH() * (Number(sizeEl.value) / 100); }          // een Amirlengte in wereld (horizontaal) en schermpixels
 function reinaG(){ return reinaA() * REINA.hShare / REINA.fig; }               // schermpixels per spritepixel
 function reinaAmirV(){ return 330 * walkK(); }                                // de loopsnelheid van Amir (wereld per s)
 function reinaAn(s){ return REINA_DATA.anims[s.anim]; }
 function reinaRok(s, i){ const R = REINA_DATA && reinaAn(s).rok; return R ? R[Math.max(0, Math.min(R.length - 1, i == null ? Math.floor(s.fi) : i))] : 279; }
 // waar haar lijf nu staat (wereld-x): het anker plus hoe ver de rok in deze animatie al is opgeschoven
-function reinaLijfX(s){ return REINA_DATA ? s.x - s.face * (reinaRok(s) - reinaRok(s, 0)) * reinaG() : s.x; }
+function reinaVast(s){ return REINA_VAST.includes(s.anim); }
+function reinaRokGlad(s){ const R = reinaAn(s).rokGlad; return R ? R[Math.max(0, Math.min(R.length - 1, Math.floor(s.fi)))] : reinaRok(s, 0); }
+function reinaLijfX(s){ return REINA_DATA && !reinaVast(s) ? s.x - s.face * (reinaRok(s) - reinaRok(s, 0)) * reinaG() : s.x; }
 function reinaVoor(s){ return (playerX() - reinaLijfX(s)) * s.face; }        // hoe ver Amir voor haar staat (negatief: achter haar)
 function reinaTrek(s, zak, vul){ if (!s[zak] || !s[zak].length) s[zak] = vul().sort(() => Math.random() - 0.5); return s[zak].pop(); }
 function reinaMove(s, stap){
@@ -64878,8 +64936,8 @@ function reinaFps(s){
     case 'start': return 40;
     case 'run': return 32;
     case 'stop': return 40;
-    case 'jab': return i < 33 ? s.tell : 30;
-    case 'dunk': return i < 18 ? s.tell : i < 62 ? 36 : i < 92 ? 26 : 32;
+    case 'jab': return i < 33 ? s.tell : i < 44 ? 40 : 34;
+    case 'dunk': { const F = REINA.dunkFps; return i < 18 ? s.tell : i < 30 ? F.op : i < 48 ? F.hang : i < 62 ? F.slag : i < 92 ? F.open : 32; }
     case 'brul': return i < 26 ? 22 : i < 70 ? 24 : 30;
     case 'dash': return i < 58 ? 30 : 24;
     case 'licht': return 30;
@@ -64896,6 +64954,7 @@ function reinaAanvalStart(s){
   if (s.brulKlaar && ver < REINA.brulAf * 0.85){ s.brulKlaar = false; s.naBrul = true; reinaZet(s, 'brul'); s.brulRaak = false; return; }
   const k = s.volgende; s.volgende = k === 'jab' ? 'dunk' : 'jab';             // de jab en de dunk om en om
   reinaZet(s, k); s.tell = reinaTrek(s, k + 'TellZak', () => REINA[k + 'Tell'].slice());
+  if (k === 'jab') s.fi = REINA.jabVan;
 }
 // na een aanval: trek of de brul eraan komt (de zak vult pas weer als hij geweest is), en of ze doorpakt
 function reinaNaAanval(s){
@@ -64925,6 +64984,7 @@ function updateReina(s, dt, plats, cliff){
   const n = reinaAn(s).n;
   if (s.st === 'dood'){                                          // de dood speelt uit, dan ligt ze even en vervaagt ze
     if (s.fi < n - 1) s.fi = Math.min(n - 1, s.fi + dt * reinaFps(s));
+    if (!s.valGehad && s.fi >= 104){ s.valGehad = true; reinaZeg('val'); shake = Math.max(shake, 0.1); }   // ze slaat neer
     else { s.dood += dt; s.alpha = Math.max(0, 1 - Math.max(0, s.dood - REINA.doodLig) / 1.0); if (s.alpha <= 0) s.st = 'weg'; }
     return;
   }
@@ -64949,14 +65009,15 @@ function updateReina(s, dt, plats, cliff){
       if (s.fi < 8) s.fi = 8;
       reinaMove(s, s.face * REINA.renV * V * Math.min(1, Math.max(0, (s.fi - 14) / 30)) * dt);
       if (i >= n){ reinaEind(s); reinaZet(s, 'run', 'ren'); s.renT = 0.6; }
-      else if (ver < REINA.aanvalAf + 0.15){ reinaKlaar(s, 0.05); }
+      else if (ver < REINA.aanvalAf + 0.15){ reinaEind(s); s.volgende = 'jab'; reinaAanvalStart(s); }   // bij hem: meteen de jab
       return;
     }
     case 'ren': {
       s.fi %= n; s.face = naar; s.renT += dt;
+      { const a = Math.floor(fiVorig) % n, b = Math.floor(s.fi); if (a !== b && (b === 7 || b === 19)) reinaZeg('stap'); }   // haar voeten neer
       reinaMove(s, s.face * REINA.renV * V * dt);
-      if (ver < REINA.remAf){ if (s.renT > 0.5) reinaZet(s, 'stop'); else reinaKlaar(s, 0.05); }
-      else if (ver > REINA.zicht * 1.3) reinaKlaar(s, 0.3);
+      if (ver < REINA.aanvalAf + 0.1){ s.volgende = 'jab'; reinaAanvalStart(s); }   // bij hem: meteen de jab, uit de ren (Tom)
+      else if (ver > REINA.zicht * 1.3){ reinaZet(s, 'stop'); reinaZeg('slip'); }   // hij is weg: remmen
       return;
     }
     case 'stop': {                                               // remmen: ze schuift nog even door
@@ -64968,26 +65029,39 @@ function updateReina(s, dt, plats, cliff){
       s.fi %= n; s.face = naar;
       if (s.t < (s.wacht || 0) || dead) return;
       if (ver > REINA.zicht * 1.3){ reinaZet(s, 'idle', 'rust'); return; }
-      if (ver < REINA.aanvalAf || (s.brulKlaar && ver < REINA.brulAf * 0.85)){ reinaAanvalStart(s); return; }
+      if (ver < REINA.aanvalAf || (s.brulKlaar && ver < REINA.brulAf * 0.85) || (s.volgende === 'dunk' && ver < REINA.dunkAf)){ reinaAanvalStart(s); return; }
       if (ver > REINA.renAf) reinaZet(s, 'start'); else { reinaZet(s, 'run', 'ren'); s.renT = 0; }
       return;
     }
     case 'jab': {
-      if (!s.zoefGehad && i >= 35){ s.zoefGehad = true; reinaZeg('zoef'); }
+      if (!s.zoefGehad && i >= 34){ s.zoefGehad = true; reinaZeg('zoef'); reinaZeg('slag'); }
       if (!s.raakGehad && i >= REINA.jab.raak){ s.raakGehad = true; if (reinaRaak(s, REINA.jab)){ reinaZeg('hout'); shake = Math.max(shake, 0.12); } }
       if (i >= n){ reinaEind(s); reinaNaAanval(s); }
       return;
     }
     case 'dunk': {
       // de hop: tussen beeld 18 en 60 schuift ze naar voren
-      const hop = Math.min(60, s.fi) - Math.max(18, fiVorig);
-      if (hop > 0) reinaMove(s, s.face * REINA.dunkStap * A * hop / 42);
-      if (!s.zoefGehad && i >= 56){ s.zoefGehad = true; reinaZeg('zoef'); }
+      if (fiVorig < 18 && s.fi >= 18){                           // de afzet: meet hoe ver ze moet vliegen om voor hem neer te komen
+        s.face = naar; reinaZeg('afzet');
+        const nodig = (playerX() - s.x) * s.face - REINA.dunkLand * reinaG();
+        s.sprong = Math.max(REINA.dunkStap * A, Math.min(REINA.dunkSprong * A, nodig));
+        s.lucht = 0; s.luchtGedaan = 0; reinaZeg('zoef');
+      }
+      // de sprong in de tijd, niet per beeld: ze schiet weg en remt pas vlak voor de landing (een felle uitval)
+      if (s.lucht != null && s.fi >= 18){
+        s.lucht += dt;
+        const p = Math.min(1, s.lucht / reinaDunkLucht()), doel = (s.sprong || REINA.dunkStap * A) * (1 - Math.pow(1 - p, 1.7));
+        if (reinaMove(s, s.face * (doel - s.luchtGedaan)) !== false) s.luchtGedaan = doel;
+        if (p >= 1) s.lucht = null;
+      }
+      if (!s.zoefGehad && i >= 50){ s.zoefGehad = true; reinaZeg('zoef'); }
       if (!s.raakGehad && i >= REINA.dunk.raak){
-        s.raakGehad = true; reinaZeg('grond'); shake = Math.max(shake, 0.22);
-        const vx = s.x + s.face * REINA.dunk.reik * reinaG() * 0.7;
-        for (let k = 0; k < 5; k++) stofWolk(vx + (Math.random() - 0.5) * 60, 2, s.base || 0, (Math.random() - 0.5) * 160, 14 + Math.random() * 12, 0.6, 0.5);
-        reinaRaak(s, REINA.dunk);
+        s.raakGehad = true; s.lucht = null; reinaZeg('grond'); reinaZeg('land');
+        shake = Math.max(shake, 0.32); hitstop = Math.max(hitstop, 0.06);
+        const vx = s.x + s.face * REINA.dunk.reik * reinaG() * 0.6;
+        for (let k = 0; k < 9; k++){ const z = k % 2 ? 1 : -1;           // stof naar twee kanten
+          stofWolk(vx + z * Math.random() * 50, 2, s.base || 0, z * (80 + Math.random() * 200), 14 + Math.random() * 14, 0.6, 0.5); }
+        if (reinaRaak(s, REINA.dunk)){ reinaZeg('inslag'); reinaZeg('hout'); hitstop = Math.max(hitstop, 0.1); }
       }
       if (i >= n){ reinaEind(s); reinaNaAanval(s); }
       return;
@@ -64999,7 +65073,7 @@ function updateReina(s, dt, plats, cliff){
         const voor = reinaVoor(s);
         if (!dead && !rol && voor > -0.5 * A && voor < REINA.brulAf * A && Math.abs(ph - (s.base || 0)) < CHAR_H){ s.brulRaak = true; reinaBangStart(s); }
       }
-      if (s.brulRaak && i >= REINA.brulDash){ reinaZet(s, 'dash'); s.face = naar; return; }
+      if (s.brulRaak && i >= REINA.brulDash){ reinaZet(s, 'dash'); s.face = naar; reinaZeg('aanzet'); return; }
       if (i >= n){ reinaEind(s); reinaZet(s, 'idle', 'open'); }   // gemist: ze staat open en hijgt
       return;
     }
@@ -65078,11 +65152,14 @@ function hitReina(s, soort){
   s.hp -= schade * kovuStokK(s);                 // Kovu: de speciale treffer met de stokken (KOVU)
   if (s.hp > 0 && critPak()) s.hp--;
   s.flash = 0.1; s.inv = 0.12; s.schok = 0.2; s.schokRicht = playerX() < s.x ? 1 : -1;
-  reinaBloed(s, open); reinaZeg('raak');
+  reinaBloed(s, open); reinaZeg('raak'); reinaZeg('hit', reinaTrek(s, 'hitZak', () => [0, 1, 2, 3, 4, 5]));
+  if (open) reinaZeg('crit');
+  const pijn = s.hp > 0 && reinaTrek(s, 'pijnZak', () => [1, 1, 0, 0]);   // haar pijnkreet, 1 op 2 (een dubbele zak)
+  if (pijn) reinaZeg('pijn');
   hitstop = Math.max(hitstop, open ? 0.09 : 0.05); shake = Math.max(shake, open ? 0.2 : 0.1);
   if (open) critFx(reinaLijfX(s), (s.base || 0) + CHAR_H * 0.55);
   if (s.hp <= 0){
-    reinaEind(s); reinaZet(s, 'dood'); s.dood = 0; s.flash = 0.15; s.face = playerX() >= s.x ? 1 : -1;
+    reinaEind(s); reinaZet(s, 'dood'); s.dood = 0; s.valGehad = false; s.flash = 0.15; s.face = playerX() >= s.x ? 1 : -1;
     vijandDood(false, s);                         // geen buitkist: haar drop wordt de robijn (zie notities/reina.md)
     if (reinaBang && reinaBang.s === s) reinaBang = null;
     return true;
@@ -65090,7 +65167,7 @@ function hitReina(s, soort){
   // haar reactie: open wankelt ze (zwaar); in een aanval loopt die door; anders deinst ze even (licht)
   const rustig = s.st === 'rust' || s.st === 'klaar' || s.st === 'ren' || s.st === 'start' || s.st === 'stop';
   if (open && s.st !== 'zwaar'){ reinaEind(s); s.face = playerX() >= reinaLijfX(s) ? 1 : -1; reinaZet(s, 'zwaar'); }
-  else if (rustig){ reinaEind(s); s.face = playerX() >= reinaLijfX(s) ? 1 : -1; reinaZet(s, 'licht'); }
+  else if (rustig){ reinaEind(s); s.face = playerX() >= reinaLijfX(s) ? 1 : -1; reinaZet(s, 'licht'); if (!pijn) reinaZeg('grom'); }
   return true;
 }
 // de robijnen: de felrode pixels van de schilden, per beeld een keer uitgeknipt (reinaGlansVan), als gloed eroverheen
@@ -65117,6 +65194,7 @@ function reinaGlansSterk(s){
   if (s.anim === 'brul' && i >= 6 && i < 30) return 0.55 + 0.45 * Math.abs(Math.sin(s.t * (6 + i * 0.5)));
   if (s.anim === 'brul' && i >= 30 && i < 66) return 0.5;
   if (s.anim === 'dash' && i >= REINA.dash.raak - 10 && i < REINA.dash.raak + 2) return 1;
+  if (s.anim === 'dunk' && i < 18) return 0.6 * Math.sin(Math.PI * i / 18);    // de tell van de dunk: een korte glinster, zachter dan het kloppen van de brul
   return 0;
 }
 function reinaTeken(s, bodyX, voeten, alpha){
@@ -65124,9 +65202,9 @@ function reinaTeken(s, bodyX, voeten, alpha){
   const an = reinaAn(s), L = reinaBank[s.anim]; if (!L) return;
   const i = Math.max(0, Math.min(an.n - 1, Math.floor(s.fi))), im = L[i];
   if (!im || !imgReady(im)) return;
-  const g = reinaG(), ax = reinaRok(s, 0);
+  const g = reinaG(), ax = reinaVast(s) ? reinaRokGlad(s) : reinaRok(s, 0);
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(bodyX, voeten);
-  const lx = -s.face * (reinaRok(s) - ax) * g;                   // het midden van haar lijf t.o.v. het anker
+  const lx = reinaVast(s) ? 0 : -s.face * (reinaRok(s) - ax) * g;                   // het midden van haar lijf t.o.v. het anker
   if (s.schok > 0){ const k = s.schok / 0.2; ctx.translate(s.schokRicht * 8 * k, 0); }
   if (s.st === 'open'){                                          // open: ze hijgt, haar schouders gaan zwaar op en neer (regel 19)
     const a = Math.sin(s.adem * Math.PI * 2 / 0.8);
@@ -90210,6 +90288,7 @@ function pvpStop(){
   mpCoopStop(); duelWinkelStop();
   pvp = null; godMode = false; pvpTerug = true;
   pvpEl('pvphud').classList.remove('on');
+  wkTeamToon();                                      // het lijstje van Ready weg
   mpTkStap();                                        // de portretjes weg
   mpLobbyDicht();
 }
@@ -90232,6 +90311,7 @@ function pvpVang(img, x, y, w, h, fl, pcx, voet, scale){
 function pvpStap(rdt){
   if (!pvp) return;
   mpcVertrekStap();                                  // het aftellen na Ready in de winkel, ook terwijl het winkelscherm open is
+  wkTeamToon();                                      // wie al Ready is, zodra je zelf Ready drukte
   if (pvp.solo && paused) return;                    // Co-op solo: in de pauze staat alles stil, ook de rondes en de deuren (die lopen op echte tijd)
   pvp.t += rdt;
   for (const k in pvp.peers){                        // al een tijd niets van hem gehoord: die lijn is weg
@@ -90260,7 +90340,7 @@ function pvpStap(rdt){
     pvpZendSnel(Object.assign({ t: 's', q: ++pvp.qs, tm: +pvpNu().toFixed(3), ak: pvp.coop && !pvp.host && pvp.nets[0] ? pvp.nets[0].v.q : undefined, x: Math.round(playerX()), h: Math.round(ph), f: facing, hu: +hurt.toFixed(2),
       sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
       iv: invuln > 0 ? 1 : 0, bk: pvp.coop && stokBlokOp() ? 1 : undefined, du: +duckT.toFixed(2), ds: +duckShare.toFixed(2), ...mkSpeerZend(),
-      bl: pvpBlindT > 0 ? 1 : undefined, lm: pvp.levens || undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof; lm: mijn maximum aan levens (Extra life uit de winkel), ook in Co-op, anders tekent de ander mij met zijn eigen maximum   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
+      bl: pvpBlindT > 0 ? 1 : undefined, kw: pvp.coop && kovuWakker ? 1 : undefined, kv: pvp.coop && kovuWakker ? Math.round(kovuVloer) : undefined, lm: pvp.levens || undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof; lm: mijn maximum aan levens (Extra life uit de winkel), ook in Co-op, anders tekent de ander mij met zijn eigen maximum   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
   }
   if (pvp.coop) mpcVriesWacht(rdt);                 // Co-op: een freeze die niet afloopt laat Amir niet voorgoed staan
   if (pvp.coop) mpcSlagWacht(rdt);                  // Co-op: een slag die op een frame blijft staan gaat los, en de stand gaat naar de tester-logging
@@ -92975,7 +93055,10 @@ function mpcWinkelBanner(){
   if (pvp.coop && pvp.coop.ep && !pvp.dw){          // de episode: geen Ready, alleen Kivuli die je aanspreekt
     pvpBanner(kiv.aan && kiv.w && !kiv.weg && !kiv.praat && kiv.fase !== 'leeg' ? 'A stranger in the shop: press E to talk to him' : ''); return;
   }
-  const C = mpcWs(), wie = pvp.dw ? 'your opponent' : pvp.spelers.length > 2 ? 'your teammates' : 'your teammate', ander = mpcWinkelAnderKlaar();
+  const C = mpcWs(), ander = mpcWinkelAnderKlaar();
+  // op wie je wacht, bij naam (wie nog niet Ready is); zonder namen de oude woorden
+  const nog = pvp.spelers.filter(p => p !== pvp.mij && !C.wkKlaar[p]).map(p => mpSpelerNoem(p));
+  const wie = nog.length && !pvp.dw ? nog.join(' and ') : pvp.dw ? 'your opponent' : pvp.spelers.length > 2 ? 'your teammates' : 'your teammate';
   if (C.vertrek && mpcVertrekTekst){ pvpBanner(mpcVertrekTekst + (C.mijnKlaar ? ' Press E at the door or the counter for Not ready.' : '')); return; }
   if (!pvp.dw && kivToonbankDicht()){ pvpBanner(C.mijnKlaar ? 'Ready. Waiting for ' + wie + '...' : kiv.weg ? '' : kiv.praat ? 'He stays only a moment. Talk to him (E), then Ready' : 'A stranger in the shop: press E to talk to him'); return; }
   pvpBanner(C.mijnKlaar ? 'Ready. Waiting for ' + wie + '...'
@@ -93028,6 +93111,32 @@ function mpcVertrekStap(){
     if (performance.now() < C.kovuWachtTot){ C.vertrek = performance.now() + DKOVU.naVertrek * 1000; return; }
   }
   if (pvp.host && performance.now() >= C.vertrek){ pvpZend({ t: 'winkelUit' }); if (pvp.dw) duelWinkelUit(); else mpcWinkelUit(); }
+}
+// wie in de winkel al Ready is: heb je zelf Ready gedrukt, dan staat bovenin per speler een kaartje, groen met een vinkje
+// als hij Ready is, anders Not ready, zodat je ziet op wie je wacht (Tom, 07-12-2026). Niet in Co-op solo en niet in de
+// episode (daar is geen Ready). Elk beeld vanuit pvpStap, maar de DOM verandert alleen als de stand verandert (wkTeamSleutel)
+let wkTeamSleutel = '';
+function wkTeamToon(){
+  const C = pvp && mpcWs();
+  const aan = !!(C && C.inWinkel && C.mijnKlaar && !pvp.solo && !(pvp.coop && pvp.coop.ep && !pvp.dw) && pvp.spelers.length > 1);
+  let el = document.getElementById('wkteam');
+  if (!el){
+    if (!aan) return;
+    el = document.createElement('div'); el.id = 'wkteam'; document.body.appendChild(el);
+  }
+  const lijst = aan ? pvp.spelers.map(p => [p === pvp.mij ? 'You' : mpSpelerNoem(p), !!C.wkKlaar[p]]) : [];
+  const sleutel = JSON.stringify(lijst);
+  if (sleutel === wkTeamSleutel) return;
+  wkTeamSleutel = sleutel;
+  el.classList.toggle('on', aan);
+  el.textContent = '';
+  for (const [naam, klaar] of lijst){
+    const d = document.createElement('div'); d.className = klaar ? 'ja' : 'nee';
+    const b = document.createElement('b'); b.textContent = klaar ? '\u2713' : '\u2026';
+    const n = document.createElement('span'); n.textContent = naam;
+    const e = document.createElement('em'); e.textContent = klaar ? 'Ready' : 'Not ready';
+    d.append(b, n, e); el.appendChild(d);
+  }
 }
 let mpcVertrekTekst = '';
 function mpcVertrekToon(){
