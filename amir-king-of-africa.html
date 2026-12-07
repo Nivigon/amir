@@ -65211,6 +65211,8 @@ let REINA_DATA = null, reinaBezig = false, reinaGeluid = null, reinaBang = null;
 // (de rare hop als ze op gang komt), en in de stop een stuk achteruit. De code beweegt haar al; daarom tekent het spel deze
 // twee met het midden van haar rok (glad) op s.x, en schuift het anker aan het eind niet op.
 const REINA_VAST = ['start', 'stop'];
+// de animaties die de code van Reina gebruikt; staat er een niet in reina.json, dan is die json oud (zie reinaLaad)
+const REINA_NODIG = ['idle', 'run', 'loer', 'licht', 'zwaar', 'dood', 'brul', 'dash', 'start', 'stop', 'jab', 'dunk', 'overgang', 'scrape'];
 const reinaBank = {};
 function reinaLaad(){
   laadNodig('reina');
@@ -65229,11 +65231,23 @@ function reinaLaad(){
     slip: banStemmen('sounds/murc_slip.mp3', 1), veeg: banStemmen('sounds/stofveeg.mp3', 1) };
   if (REINA_DATA || reinaBezig) return;
   reinaBezig = true; laadJsonOpen++;
-  fetch(REINA_ROOT + 'reina.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
+  // Een oude reina.json uit de cache (de HTML is al nieuw, de assets nog niet bijgewerkt) mist animaties die de code
+  // vraagt, en dan liep updateReina vast op reinaAn(s).n. Mist er een, dan halen we de json en de frames nog een keer
+  // langs de cache heen (een vraagteken erachter), zodat ook de oude kleuren van de frames niet blijven hangen.
+  const haal = vers => fetch(REINA_ROOT + 'reina.json' + vers, { cache: vers ? 'reload' : 'default' })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status));
+  haal('').then(m => {
+    const mist = REINA_NODIG.filter(a => !m.anims || !m.anims[a]);
+    if (!mist.length) return [m, ''];
+    console.warn('[reina] reina.json uit de cache is oud (mist ' + mist.join(', ') + '), opnieuw van het net');
+    const vers = '?v=' + Date.now();
+    return haal(vers).then(m2 => [m2, vers]);
+  }).then(([m, vers]) => {
+    for (const a of REINA_NODIG) if (!m.anims[a]) console.warn('[reina] animatie ontbreekt in reina.json: ' + a);
     for (const a in m.anims){
       if (a === 'hoek') continue;                  // de oude tweede aanval: vervangen door de dunk
       const n = m.anims[a].n, L = reinaBank[a] = [];
-      for (let i = 0; i < n; i++) L.push(loadQuiet([REINA_ROOT + a + '/' + a + '_' + String(i).padStart(3, '0') + '.png']));
+      for (let i = 0; i < n; i++) L.push(loadQuiet([REINA_ROOT + a + '/' + a + '_' + String(i).padStart(3, '0') + '.png' + vers]));
     }
     for (const a of REINA_VAST){                   // start en stop: het midden van de rok, glad (een lopend gemiddelde van 9 beelden)
       const R = m.anims[a] && m.anims[a].rok; if (!R) continue;
@@ -65276,7 +65290,7 @@ function reinaDunkLucht(){ const F = REINA.dunkFps; return 12 / F.op + 18 / F.ha
 function reinaA(){ return schaalH() * (Number(sizeEl.value) / 100); }          // een Amirlengte in wereld (horizontaal) en schermpixels
 function reinaG(){ return reinaA() * REINA.hShare / REINA.fig; }               // schermpixels per spritepixel
 function reinaAmirV(){ return 330 * walkK(); }                                // de loopsnelheid van Amir (wereld per s)
-function reinaAn(s){ return REINA_DATA.anims[s.anim]; }
+function reinaAn(s){ return REINA_DATA.anims[s.anim] || REINA_DATA.anims.idle; }   // een animatie die er niet is: idle, in plaats van vastlopen
 function reinaRok(s, i){ const R = REINA_DATA && reinaAn(s).rok; return R ? R[Math.max(0, Math.min(R.length - 1, i == null ? Math.floor(s.fi) : i))] : 279; }
 // waar haar lijf nu staat (wereld-x): het anker plus hoe ver de rok in deze animatie al is opgeschoven
 function reinaVast(s){ return REINA_VAST.includes(s.anim); }
