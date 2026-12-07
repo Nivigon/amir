@@ -23097,7 +23097,7 @@ function arenaStart(midLevel){
 // seconden, dan stoppen de apen en speel je het level uit (zie arenaTick). De aanloop-vijanden ruimen we
 // op, en Amir teleporteert naar het midden van de arena.
 function arenaBinnen(sec){
-  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; ticketReset();
+  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; ticketReset();
   arenaStart(true);
   if (arenaAap) arenaAap.overleef = Math.max(1, sec || 60);
   world = Math.round(arenaMidden());
@@ -53443,7 +53443,7 @@ function restart(){
   }
   camY = 0; camFloor = 0;
   drawLives(); deadEl.classList.remove('on');
-  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); kovuReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
+  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); kovuReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
   if (sbArena){ sbArenaVeld(); sbArenaReset(); }   // de arena-modus van de sandbox: eerst het veld (de wanden, de camera vast in het midden, Amir midden op de vloer), dan de klok en de afteller
   if (level && level.apenArena && !sandbox) arenaStart();   // de goudaap-arena: muren, camera in het midden, de spawner
   if (level && level.bandArena && !sandbox) bandArenaStart();   // de bandiet-arena: de garde van de valse koning
@@ -65066,8 +65066,11 @@ const REINA = {
          hit: 0.8, crit: 0.85, pijn: 0.85, inslag: 0.95, land: 0.85, stap: 0.35, aanzet: 0.8, slip: 0.6,
          // haar eigen stem (ElevenLabs, stem Reina v2, 07-12-2026; zie "De stem" in notities/reina.md)
          vloek: 0.85, jab: 0.8, kracht: 0.85, dood: 0.9, aankondig: 0.95, staydown: 0.9, knieen: 0.9, karfi: 0.9,
-         veeg: 1 },                     // de sand scrape: de stofveeg van Amir (STOFA.snd, al 18 dB opgehaald)
+         veeg: 1, beving: 0.9 },        // beving: de dreun van Reinier, lager afgespeeld, onder de brul; de sand scrape: de stofveeg van Amir (STOFA.snd, al 18 dB opgehaald)
   // hoe lang elke stemregel duurt (s): zolang zegt ze niets anders, behalve een treffer of de dood (reinaStem)
+  // de beving onder de brul: het beeld rommelt mee zolang ze krijst (zwelt aan tot de klap, ebt dan weg), en op de klap
+  // rolt een stofring over de grond naar voren tot waar de brul reikt (brulAf), zodat je het bereik ziet
+  beving: { aan: 0.35, top: 0.22, af: 2.0, rust: 0.05, rate: 0.8, ringDuur: 0.32 },
   stemDuur: { hit: 0.5, pijn: 0.65, vloek: 2.8, jab: 0.7, kracht: 1.2, dood: 3, aankondig: 2.3, staydown: 2.3, knieen: 2.9, karfi: 2.3, brul: 2.5 }
 };
 let REINA_DATA = null, reinaBezig = false, reinaGeluid = null, reinaBang = null;
@@ -65092,7 +65095,8 @@ function reinaLaad(){
     staydown: banStemmen('sounds/reina_staydown.mp3', 1), knieen: [1, 2].map(k => banStemmen('sounds/reina_knieen' + k + '.mp3', 1)),
     karfi: [1, 2].map(k => banStemmen('sounds/reina_karfi' + k + '.mp3', 1)), inslag: banStemmen('sounds/brutus_inslag.mp3', 1),
     land: banStemmen('sounds/bavland.mp3', 1), stap: banStemmen('sounds/murc_stap.mp3', 3), aanzet: banStemmen('sounds/murc_aanzet.mp3', 1),
-    slip: banStemmen('sounds/murc_slip.mp3', 1), veeg: banStemmen('sounds/stofveeg.mp3', 1) };
+    slip: banStemmen('sounds/murc_slip.mp3', 1), veeg: banStemmen('sounds/stofveeg.mp3', 1),
+    beving: reinaHoog(banStemmen('sounds/rei_dreun.mp3', 1), REINA.beving.rate) };
   if (REINA_DATA || reinaBezig) return;
   reinaBezig = true; laadJsonOpen++;
   // Een oude reina.json uit de cache (de HTML is al nieuw, de assets nog niet bijgewerkt) mist animaties die de code
@@ -65333,9 +65337,9 @@ function updateReina(s, dt, plats, cliff){
       return;
     }
     case 'brul': {                                               // de tell (de robijnen flitsen), dan de krijs
-      if (!s.zoefGehad && i >= 25){ s.zoefGehad = true; reinaStem(s, 'brul', true); }
+      if (!s.zoefGehad && i >= 25){ s.zoefGehad = true; reinaStem(s, 'brul', true); reinaZeg('beving'); reinaBevingStart(s); }
       if (!s.raakGehad && i >= REINA.brulRaak){
-        s.raakGehad = true; shake = Math.max(shake, 0.18);
+        s.raakGehad = true; shake = Math.max(shake, 0.18); reinaRingStart(s);
         const voor = reinaVoor(s);
         if (!dead && !rol && voor > -0.5 * A && voor < REINA.brulAf * A && Math.abs(ph - (s.base || 0)) < CHAR_H){ s.brulRaak = true; reinaBangStart(s); }
       }
@@ -65618,7 +65622,34 @@ const REINA_WOLK = {
   scrapeZak: [0, 0, 1, 0, 1, 0],   // na een aanval: komt de scrape (2 op 6)
   kleur: '198,156,106', sneeuw: '232,238,246', regenwoud: '92,78,52'
 };
-let reinaWolk = null, reinaWolkBlob = null;
+let reinaWolk = null, reinaWolkBlob = null, reinaBeving = null, reinaRing = null;
+// de beving onder de brul (REINA.beving): een omhullende over de shake, en de stofring die naar voren rolt
+function reinaBevingStart(s){ reinaBeving = { t: 0 }; }
+function reinaRingStart(s){
+  const A = reinaA(), x0 = reinaLijfX(s);
+  reinaRing = { t: 0, x0, x1: x0 + s.face * REINA.brulAf * A, base: s.base || 0, gehad: 0, face: s.face };
+}
+function reinaBevingStap(dt){
+  const B = REINA.beving;
+  if (reinaBeving){
+    const t = (reinaBeving.t += dt);
+    const k = t < B.aan ? t / B.aan : Math.max(0, 1 - (t - B.aan) / B.af);
+    if (k <= 0) reinaBeving = null;
+    else shake = Math.max(shake, B.rust + (B.top - B.rust) * k * k);
+  }
+  const R = reinaRing; if (!R) return;
+  R.t += dt;
+  const n = 9, tot = Math.min(n, Math.floor(R.t / B.ringDuur * n) + 1);
+  for (; R.gehad < tot; R.gehad++){                 // de stofwolk van de baviaan (stofWolk) per stap, met grind dat opspringt;
+    const f = (R.gehad + 1) / n, x = R.x0 + (R.x1 - R.x0) * f, eind = R.gehad === n - 1;   // aan de rand van het bereik een wal
+    if (inGap(x)) continue;
+    for (let k = 0; k < (eind ? 4 : 2); k++)
+      stofWolk(x + stofRnd(-30, 30), stofRnd(6, eind ? 50 : 26), R.base, R.face * stofRnd(eind ? 30 : 90, eind ? 90 : 200),
+               stofRnd(eind ? 26 : 16, eind ? 40 : 26), stofRnd(0.7, eind ? 1.3 : 0.9), eind ? 0.75 : 0.6);
+    for (let k = 0; k < 3; k++) stofKorrel(x + stofRnd(-20, 20), R.base, R.face * stofRnd(40, 160), stofRnd(120, 260));
+  }
+  if (R.gehad >= n) reinaRing = null;
+}
 function reinaWolkKleur(wx){ return stofSneeuw(wx) ? REINA_WOLK.sneeuw : regenwoudStof(wx) ? REINA_WOLK.regenwoud : REINA_WOLK.kleur; }
 // een pluim met volume: onder donker (schaduw), linksboven licht (de zon), een keer gebakken per kleur
 function reinaWolkBlobVan(kleur){
@@ -73158,7 +73189,7 @@ function loop(now){
   reviveZelfStap(dt);                               // Co-op: dood met een hart of de veren in de tas, die brengen je terug
   dazedStap(dt);                                    // versuft na een zware klap (DAZED)
   reinaBangStap(dt);                                // bang voor de brul van Reina (REINA)
-  reinaWolkStap(dt);                                // de zandwolk van haar sand scrape (REINA_WOLK)
+  reinaWolkStap(dt); reinaBevingStap(dt);           // de beving onder de brul (REINA.beving); de zandwolk van haar sand scrape (REINA_WOLK)
   neerStap(dt);                                     // de val van Amir: neer (Co-op) of sterven (NEER)
   if (atkFrame >= 0 && atkStok) stokStap(dt);                       // de stokken lopen op hun eigen ms per beeld (STOK)
   else if (atkFrame >= 0 && atkCombo) comboStap(dt);               // de derde slag loopt op zijn eigen ticks
@@ -84367,7 +84398,7 @@ function stopSandbox(){
   document.getElementById('lives').style.display = '';
   sandboxEl.classList.remove('on');
   level = savedLevel; savedLevel = null;
-  scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; fosforSlangen.length = 0; fosforGroepen.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; ticketReset(); brutus = null; murg = null; murKevers.length = 0; murRook.length = 0;
+  scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; fosforSlangen.length = 0; fosforGroepen.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; ticketReset(); brutus = null; murg = null; murKevers.length = 0; murRook.length = 0;
   arenaReset(); arena = null;                           // het veld van de arena-modus (of een arena uit de knoppen) weg, anders bleef de camera vast staan
   deadEl.classList.remove('on'); restart();
   startEl.classList.remove('off');
@@ -88098,7 +88129,7 @@ document.getElementById('sbjaskooi').onclick = () => {
   const sx = x + facing * A * 3, m = makeJasusi(sx, sx > world ? 1 : -1, false); m.base = vloerBij(sx, 0); m.raid = true; m.doelK = 'kooi'; jasusis.push(m);
   cv.focus();
 };
-document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
+document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
 document.getElementById('sbmurkever').onclick = () => { if (murg && murMeta){ murg.bz = true; murg.actief = true; murSet(murg, 'roep', 'brul'); } cv.focus(); };
 document.getElementById('sbback').onclick = stopSandbox;
 // het pijltje onderin het beeld: de testbalk met schuifjes uit- en inklappen (in de sandbox standaard ingeklapt)
