@@ -41,14 +41,14 @@ dan erboven.
 - **De inzet en het herstel** (07-12-2026, twee Grok-clips, opdracht en beelden in `enemies/jasusi/bron/grok_nieuw/`). Was:
   de terugweg (aanval 125 tot 213) was de steek en de tell achterstevoren, en uit de ren sprong hij rechtop in aanval 0 voor
   hij doorzakte. Nu:
-  - **inzet** (`sets.inzet`, 22 frames, canvas 640): uit de ren een renpas, planten en doorzakken in de hurk, 0,77 s, en dan
+  - **inzet** (`sets.inzet`, 22 frames, canvas 640): uit de ren een renpas, planten en doorzakken in de hurk, 0,44 s, en dan
     de aanval in op frame 12 (`naar`; daar is de tell even diep, daarna zakt hij verder door). Hij reist 64 canvas-px naar
     voren (`reis`, `reisF` per frame, gemeten aan zijn romp): `jasAx` houdt het beeld op zijn plek terwijl s.x meeschuift. Hij
     begint als hij binnen `aanvalAfst + reis` is, tot `renMarge` (30) eerder als het renframe de dolk in de achterste hand heeft
     (`renOk`, 20 tot 5), zodat de dolk niet van hand wisselt; anders vangt de overvloeier (0,1 s) het op. Uit de idle (na de
     afkoeling) begint de aanval gewoon op frame 0.
   - **herstel** (`sets.herstel`, 74 frames): na de steek (aanval 124, `sprong: {125: 214}`) valt zijn arm door, gaat de dolk voor
-    zijn borst over naar de andere hand (in de aanval zit hij in de verre hand, in de idle in de nabije) en naar zijn heup, 1,2 s.
+    zijn borst over naar de andere hand (in de aanval zit hij in de verre hand, in de idle in de nabije) en naar zijn heup, 1 s.
     Dat is zijn open moment, en het beweegt (regel 19). Het gefriemel met beide handen bij de buik (clipframe 47 tot 67) is
     eruit. Hij eindigt iets lager dan idle 0: een overvloeier van 0,16 s (`vloei`, `jasSet(s, set, vloei)`). `JAS.cool` is nu
     0,25 (was 0,8), want hij staat na de steek al in zijn herstel.
@@ -113,10 +113,15 @@ De dolk: in de Grok-frames was de hele dolk een vlak felgroen (een hulpkleur). `
 stalen lemmet met een donkerleren greep van; in de vermomde sets (en de onthulling tot frame 40) is de dolk weggehaald
 en is groen een restje in zijn hand, dat wordt huid.
 
-Rand en licht: de Grok-frames hadden bijna geen omlijning, zodat zijn gele kaftan wegliep tegen de savannegrond.
-`tools/jasusi_rand.py` legt er een keer de zachte donkere rand van `tools/stok_rand.py` onder (groot en klein; een
-tweede keer legt er nog een laagje onder, dus alleen op vers geknipte frames). En hij krijgt het licht op personages
-(`persLicht`, zoals de bandiet), behalve als lijk of in de drukte.
+Lijnen en licht: `tools/jasusi_rand.py` legde er eerst een zachte donkere rand onder (die van `tools/stok_rand.py`), maar
+daarmee oogde hij hard en uitgeknipt naast de bandiet, die bijna geen omlijning heeft. Op verzoek van de opdrachtgever
+(07-12-2026) is die rand eraf: de frames zijn opnieuw gemaakt uit de Grok-originelen (de gele versie in de geschiedenis)
+met `jasusi_dolk.py` en `jasusi_kaftan.py`, zonder rand. Draai `jasusi_rand.py` dus niet meer. De herstel- en inzetclip
+hadden van Grok zelf een dikkere lijn: `dunner` in `tools/jasusi_herstel_inzet.py` maakt die 1,6 px dunner, zo dun als in
+de oude aanval. En hij krijgt het licht op personages (`persLicht`, zoals de bandiet), behalve als lijk of in de drukte.
+
+Tempo (07-12-2026, de aanval voelde te traag): van de ren tot de treffer 0,9 s (was 1,5), uit stilstand 0,6 s
+(`JAS.aanvalFps`, `sets.inzet.tempo`), en het herstel 1 s (was 1,2).
 
 ## The Raid (`RAID_JAS`, alleen bij de host; Co-op solo ook)
 

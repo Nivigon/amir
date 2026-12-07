@@ -15,8 +15,9 @@ een vaste versterking per clip (naar de gemiddelde kleur van de aansluitframes) 
 
 Keyen op de gemeten achtergrond (de herstelclip is donkerder magenta dan #FF00FF), losse eilandjes weg. Een schaal per
 clip, gelijk aan de aanvalsset: we zoeken de schaal en verschuiving die het aansluitframe (aanval 124 of aanval 27) het
-best bedekken. Het canvas is dat van de aanval (480, ax 270, voet 407). Daarna jasusi_dolk.py, jasusi_kaftan.py en
-jasusi_rand.py met --sets herstel,inzet, en gen-offline-manifest.py.
+best bedekken. Het canvas is dat van de aanval (480, ax 270, voet 407). De omlijning van Grok wordt
+1,6 px dunner (dunner). Daarna jasusi_dolk.py en jasusi_kaftan.py met --sets herstel,inzet, en gen-offline-manifest.py
+(niet meer jasusi_rand.py: die rand is eraf, 07-12-2026).
 
 Gebruik:  python3 tools/jasusi_herstel_inzet.py              schrijft de sets, groot en klein, en print de maten
           python3 tools/jasusi_herstel_inzet.py --blad map   ook een contactsheet met de aansluitframes in map
@@ -158,6 +159,19 @@ def ontrood(rgba):
     return a.clip(0, 255).astype(np.uint8)
 
 
+def dunner(im, px=1.6):
+    """De omlijning uit Grok is dikker en harder dan in de andere sets (en dan bij de bandiet): de donkere buitenste
+    pixels (tot px van de rand) gaan doorzichtig, zodat de lijn zo dun wordt als in de oude aanval. Alleen donker:
+    de lichte kaftan en de dolk aan de rand blijven staan (07-12-2026)"""
+    a = np.asarray(im.convert('RGBA')).astype(float); al = a[..., 3] / 255
+    L = 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
+    d = ndi.distance_transform_edt(al > 0.5)
+    donker = np.clip((110 - L) / 50, 0, 1)
+    k = np.clip(d - px + 0.5, 0, 1)
+    a[..., 3] = al * (1 - donker * (1 - k)) * 255
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
 def gemiddeld(rgba):
     m = rgba[..., 3] > 250
     return rgba[..., :3][m].astype(np.float64).mean(0)
@@ -255,7 +269,7 @@ def main():
             os.makedirs(d, exist_ok=True)
             for f in glob.glob(d + '/*.png'): os.remove(f)
         for i, b in enumerate(beelden):
-            im = Image.fromarray(b); n = im.width
+            im = dunner(Image.fromarray(b)); n = im.width
             im.save(os.path.join(uit, f'{naam}_{i:03d}.png'))
             im.resize((n // 2, n // 2), Image.LANCZOS).save(os.path.join(kuit, f'{naam}_{i:03d}.png'))
         print(f'  {len(beelden)} frames naar enemies/jasusi/{naam}/ (clipframes {S["houd"]})')

@@ -105,5 +105,5 @@ en zet de les in de skill (dat is de afspraak in de skill zelf).
 - Per clip een korte notitie: vanaf welk frame de beweging begint, waar hij stil gaat staan, en wat opviel.
 
 Het knippen, keyen, uitlijnen en inbouwen gebeurt daarna in een Claude Code-sessie (de kaftan, de dolk en de
-rand gaan door `tools/jasusi_kaftan.py`, `tools/jasusi_dolk.py` en `tools/jasusi_rand.py`, en de terugweg in
+rand gaan door `tools/jasusi_kaftan.py` en `tools/jasusi_dolk.py` (de rand van `jasusi_rand.py` is er sinds 07-12-2026 af), en de terugweg in
 `JAS.sets.aanval` gaat dan naar de herstelclip; de ren gaat via de inzet de aanval in vanaf frame 28).

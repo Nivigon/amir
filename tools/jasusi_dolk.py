@@ -5,7 +5,7 @@ In de Grok-frames is de hele dolk (lemmet, pareerstang, greep) een vlak felgroen
 pixel om op zijn helderheid: het grootste groene stuk (het lemmet met de stang) wordt staal, de kleinere stukken die
 achter de hand uitsteken (greep en knop) donker leer. In de vermomde sets (en de onthulling voor hij zijn dolk trekt) is
 de dolk weggehaald en is groen een restje in zijn hand: dat wordt huid. Half groene randpixels mengen naar verhouding mee, dus de
-omlijning en de donkere rand van tools/jasusi_rand.py blijven staan. Een tweede keer doet niets meer (geen groen).
+omlijning blijft staan. Een tweede keer doet niets meer (geen groen).
 
 Gebruik:  python3 tools/jasusi_dolk.py            alle sets, groot en klein
           python3 tools/jasusi_dolk.py --sets a,b   alleen die sets (nieuw geknipte frames)
