@@ -2568,6 +2568,7 @@
       <div class="row">
         <label>Reina (elite)</label>
         <button data-spawn="reina" title="Reina, the Rubywarden: she runs at you and alternates the jab (jump or step back) and the dunk (step back). When her rubies flash the screech comes: stand in front of her and you walk away shaken, and she dashes after you and hits your back. Out of reach or rolling through it, she stands open: a hit on her chest counts double. AI off (under Reinier) also stops her">Reina</button>
+        <button id="sbreinascrape" title="Sand scrape: Reina turns, scrapes a shield over the ground and vanishes into a thick wall of sand behind her. Only her rubies glow through it. Both rubies flash: she leaps out with the dunk (step back or roll). One ruby: she sprints out with a jab (jump). Walk in and she jabs at once. A roll punches a hole in the sand, a ground slam blows it all away, and a hit on her inside (a throw at the red light) counts as open">Sand scrape</button>
         <span class="hint">de Rubywarden (elite): jab en dunk om en om, de brul met de dash in je rug. Open (na de dunk, de dash en een gemiste brul) telt dubbel. AI uit staat bij Reinier</span>
       </div>
       <div class="row">
@@ -23070,7 +23071,7 @@ function arenaStart(midLevel){
 // seconden, dan stoppen de apen en speel je het level uit (zie arenaTick). De aanloop-vijanden ruimen we
 // op, en Amir teleporteert naar het midden van de arena.
 function arenaBinnen(sec){
-  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; ticketReset();
+  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; ticketReset();
   arenaStart(true);
   if (arenaAap) arenaAap.overleef = Math.max(1, sec || 60);
   world = Math.round(arenaMidden());
@@ -24712,6 +24713,7 @@ function gkInslag(){
   gkSchaal = sc;
   hitstop = Math.max(hitstop, GK.stop); shake = Math.max(shake, GK.schok);
   mistStoot(tip, 0.85, 45, dir * -520);                      // de klap duwt de mist weg, en het gat rolt met de golf mee naar voren
+  if (reinaWolk) reinaWolkKlap(tip);                        // en de zandwolk van Reina vliegt weg (REINA_WOLK)
   gkId++; sweepId++;                                        // een nieuwe zwaai: elke vijand een keer
   let ber = (GK.bereik[straalBurst() ? 'lang' : (typeof duoKeuze !== 'undefined' && duoKeuze.gkBereik) || 'middel'] || 2) * CHAR_H * sc;   // ontketend (STRAAL): het lange bereik
   gkRaak = { vloer, x0: px - dir * 0.08 * CHAR_H * sc, tip, front: tip, staart: px - dir * 0.08 * CHAR_H * sc, dir, ver: tip + dir * ber, t: 0,
@@ -53316,7 +53318,7 @@ function restart(){
   }
   camY = 0; camFloor = 0;
   drawLives(); deadEl.classList.remove('on');
-  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); kovuReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
+  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); kovuReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
   if (sbArena){ sbArenaVeld(); sbArenaReset(); }   // de arena-modus van de sandbox: eerst het veld (de wanden, de camera vast in het midden, Amir midden op de vloer), dan de klok en de afteller
   if (level && level.apenArena && !sandbox) arenaStart();   // de goudaap-arena: muren, camera in het midden, de spawner
   if (level && level.bandArena && !sandbox) bandArenaStart();   // de bandiet-arena: de garde van de valse koning
@@ -64934,7 +64936,8 @@ const REINA = {
   vol: { zoef: 0.8, hout: 0.9, grond: 0.9, brul: 1, raak: 0.8, slag: 0.7, afzet: 0.8, val: 0.9,
          hit: 0.8, crit: 0.85, pijn: 0.85, inslag: 0.95, land: 0.85, stap: 0.35, aanzet: 0.8, slip: 0.6,
          // haar eigen stem (ElevenLabs, stem Reina v2, 07-12-2026; zie "De stem" in notities/reina.md)
-         vloek: 0.85, jab: 0.8, kracht: 0.85, dood: 0.9, aankondig: 0.95, staydown: 0.9, knieen: 0.9, karfi: 0.9 },
+         vloek: 0.85, jab: 0.8, kracht: 0.85, dood: 0.9, aankondig: 0.95, staydown: 0.9, knieen: 0.9, karfi: 0.9,
+         veeg: 1 },                     // de sand scrape: de stofveeg van Amir (STOFA.snd, al 18 dB opgehaald)
   // hoe lang elke stemregel duurt (s): zolang zegt ze niets anders, behalve een treffer of de dood (reinaStem)
   stemDuur: { hit: 0.5, pijn: 0.65, vloek: 2.8, jab: 0.7, kracht: 1.2, dood: 3, aankondig: 2.3, staydown: 2.3, knieen: 2.9, karfi: 2.3, brul: 2.5 }
 };
@@ -64958,7 +64961,7 @@ function reinaLaad(){
     staydown: banStemmen('sounds/reina_staydown.mp3', 1), knieen: [1, 2].map(k => banStemmen('sounds/reina_knieen' + k + '.mp3', 1)),
     karfi: [1, 2].map(k => banStemmen('sounds/reina_karfi' + k + '.mp3', 1)), inslag: banStemmen('sounds/brutus_inslag.mp3', 1),
     land: banStemmen('sounds/bavland.mp3', 1), stap: banStemmen('sounds/murc_stap.mp3', 3), aanzet: banStemmen('sounds/murc_aanzet.mp3', 1),
-    slip: banStemmen('sounds/murc_slip.mp3', 1) };
+    slip: banStemmen('sounds/murc_slip.mp3', 1), veeg: banStemmen('sounds/stofveeg.mp3', 1) };
   if (REINA_DATA || reinaBezig) return;
   reinaBezig = true; laadJsonOpen++;
   fetch(REINA_ROOT + 'reina.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
@@ -64977,7 +64980,7 @@ function reinaLaad(){
 }
 function reinaLaadLevel(lv){ if (((lv && lv.spawns) || []).some(s => s && s.kind === 'reina')) reinaLaad(); }
 function reinaVrij(){
-  if (REINA_DATA && !nodig('reina')){ for (const k in reinaBank) delete reinaBank[k]; REINA_DATA = null; reinaBezig = false; reinaGlans.clear(); }
+  if (REINA_DATA && !nodig('reina')){ for (const k in reinaBank) delete reinaBank[k]; REINA_DATA = null; reinaBezig = false; reinaGlans.clear(); reinaGlansV.clear(); reinaPunten.clear(); }
 }
 function reinaZeg(k, i){
   const g = reinaGeluid && reinaGeluid[k]; if (!g) return;
@@ -65036,7 +65039,7 @@ function makeReina(x, side){
 function reinaOpen(s){
   if (!REINA_DATA || s.st === 'dood' || s.st === 'weg') return false;
   const i = Math.floor(s.fi);
-  return s.st === 'open' || (s.anim === 'dunk' && i >= 63 && i < 92) || (s.anim === 'dash' && i >= 56);
+  return s.st === 'open' || s.st === 'stof' || (s.anim === 'dunk' && i >= 63 && i < 92) || (s.anim === 'dash' && i >= 56);   // stof: gevonden in de wolk (REINA_WOLK)
 }
 // de beelden per s van het stuk waar ze nu in zit
 function reinaFps(s){
@@ -65054,6 +65057,8 @@ function reinaFps(s){
     case 'licht': return 30;
     case 'zwaar': return 30;
     case 'dood': return 30;
+    case 'overgang': return 36;                  // op 1,5x: dat maskeert de herhaalde poses (notities/reina.md)
+    case 'scrape': return 24;
   }
   return 24;
 }
@@ -65062,15 +65067,17 @@ function reinaKlaar(s, wacht){ reinaZet(s, 'idle', 'klaar'); s.wacht = wacht; }
 function reinaAanvalStart(s){
   const A = reinaA(), ver = Math.abs(playerX() - reinaLijfX(s)) / A;
   s.face = playerX() >= reinaLijfX(s) ? 1 : -1;
-  if (s.brulKlaar && ver < REINA.brulAf * 0.85){ s.brulKlaar = false; s.naBrul = true; reinaZet(s, 'brul'); s.brulRaak = false; return; }
+  if (!s.snel && s.brulKlaar && ver < REINA.brulAf * 0.85){ s.brulKlaar = false; s.naBrul = true; reinaZet(s, 'brul'); s.brulRaak = false; return; }
   const k = s.volgende; s.volgende = k === 'jab' ? 'dunk' : 'jab';             // de jab en de dunk om en om
   reinaZet(s, k); s.tell = reinaTrek(s, k + 'TellZak', () => REINA[k + 'Tell'].slice());
   if (k === 'jab') s.fi = REINA.jabVan;
+  if (s.snel){ s.snel = false; s.tell = 96; }     // de jab uit het stof: de flits was de tell, de coil is kort
 }
 // na een aanval: trek of de brul eraan komt (de zak vult pas weer als hij geweest is), en of ze doorpakt
 function reinaNaAanval(s){
   if (s.naBrul) s.naBrul = false;                // vlak na een brul nooit meteen weer een
   else if (!s.brulKlaar) s.brulKlaar = reinaTrek(s, 'brulZak', () => ['a', 'a', 'b']) === 'b';
+  if (!s.brulKlaar && !s.scrapeKlaar && !reinaWolk) s.scrapeKlaar = reinaTrek(s, 'scrapeZak', () => REINA_WOLK.scrapeZak.slice()) === 1;
   const door = reinaTrek(s, 'doorZak', () => [1, 1, 0, 0, 0, 0]);
   reinaKlaar(s, door ? REINA.doorpak : reinaTrek(s, 'wachtZak', () => REINA.wacht.slice()));
 }
@@ -65091,6 +65098,7 @@ function updateReina(s, dt, plats, cliff){
   if (s.schok > 0) s.schok = Math.max(0, s.schok - dt);
   s.adem += dt;
   if (s.stemT > 0) s.stemT -= dt;
+  if (s.uitT > 0) s.uitT -= dt;
   if (s.tauntK && (s.tauntT -= dt) <= 0){ if (!dead && s.st !== 'dood' && s.st !== 'weg') reinaStem(s, s.tauntK); s.tauntK = null; }
   reiFxStap(s, dt);
   const D = REINA_DATA; if (!D) return;
@@ -65129,7 +65137,7 @@ function updateReina(s, dt, plats, cliff){
     case 'ren': {
       s.fi %= n; s.face = naar; s.renT += dt;
       { const a = Math.floor(fiVorig) % n, b = Math.floor(s.fi); if (a !== b && (b === 7 || b === 19)) reinaZeg('stap'); }   // haar voeten neer
-      reinaMove(s, s.face * REINA.renV * V * dt);
+      reinaMove(s, s.face * REINA.renV * (s.snel ? REINA_WOLK.snel : 1) * V * dt);   // snel: de sprint uit het stof
       if (ver < REINA.aanvalAf + 0.1){ s.volgende = 'jab'; reinaAanvalStart(s); }   // bij hem: meteen de jab, uit de ren (Tom)
       else if (ver > REINA.zicht * 1.3){ reinaZet(s, 'stop'); reinaZeg('slip'); }   // hij is weg: remmen
       return;
@@ -65143,6 +65151,7 @@ function updateReina(s, dt, plats, cliff){
       s.fi %= n; s.face = naar;
       if (s.t < (s.wacht || 0) || dead) return;
       if (ver > REINA.zicht * 1.3){ reinaZet(s, 'idle', 'rust'); return; }
+      if (s.scrapeKlaar && !reinaWolk && (s.scrapeNu || (ver > REINA_WOLK.van && ver < REINA_WOLK.tot))){ reinaScrapeStart(s); return; }   // de sand scrape (REINA_WOLK)
       if (ver < REINA.aanvalAf || (s.brulKlaar && ver < REINA.brulAf * 0.85) || (s.volgende === 'dunk' && ver < REINA.dunkAf)){ reinaAanvalStart(s); return; }
       if (ver > REINA.renAf) reinaZet(s, 'start'); else { reinaZet(s, 'run', 'ren'); s.renT = 0; }
       return;
@@ -65158,7 +65167,7 @@ function updateReina(s, dt, plats, cliff){
       if (fiVorig < 18 && s.fi >= 18){                           // de afzet: meet hoe ver ze moet vliegen om voor hem neer te komen
         s.face = naar; reinaZeg('afzet'); reinaStem(s, 'kracht');
         const nodig = (playerX() - s.x) * s.face - REINA.dunkLand * reinaG();
-        s.sprong = Math.max(REINA.dunkStap * A, Math.min(REINA.dunkSprong * A, nodig));
+        s.sprong = Math.max(REINA.dunkStap * A, Math.min((s.sprongMax || REINA.dunkSprong) * A, nodig)); s.sprongMax = 0;   // de uitval uit het stof vliegt verder
         s.lucht = 0; s.luchtGedaan = 0; reinaZeg('zoef');
       }
       // de sprong in de tijd, niet per beeld: ze schiet weg en remt pas vlak voor de landing (een felle uitval)
@@ -65216,6 +65225,51 @@ function updateReina(s, dt, plats, cliff){
       if (i >= n){ reinaEind(s); reinaNaAanval(s); }
       return;
     }
+    case 'scrape': {                                             // de overgang, dan het schild over de grond: de wolk achter haar
+      if (s.anim === 'overgang'){ if (i >= n){ reinaEind(s); reinaZet(s, 'scrape', 'scrape'); } return; }
+      if (!s.zoefGehad && i >= 33){ s.zoefGehad = true; reinaZeg('veeg'); }
+      if (i >= 34 && !reinaWolk) reinaWolkMaak(s);
+      if (reinaWolk && reinaWolk.s === s && i >= 34 && i <= 54){
+        const g = reinaG(), ax = reinaRok(s, 0), p = 280 + (Math.min(i, 50) - 34) / 16 * 170;   // de punt van het schild schuift van 280 naar 450 (spritepixels)
+        const tip = s.x - s.face * (p - ax) * g, a = Math.floor(fiVorig), nieuw = Math.max(0, i - Math.max(33, a));
+        for (let k = 0; k < nieuw * 2 + (Math.random() < 0.3 ? 1 : 0) && reinaWolk.puffs.length < REINA_WOLK.n; k++) reinaWolkPluim(tip, s.face);
+        for (let k = 0; k < nieuw; k++){
+          stofKorrel(tip, s.base || 0, -s.face * (120 + Math.random() * 380), 60 + Math.random() * 240);
+          stofWolk(tip + (Math.random() - 0.5) * 30, Math.random() * 10, s.base || 0, -s.face * (80 + Math.random() * 260), 12 + Math.random() * 10, 0.7, 0.7);
+        }
+      }
+      if (i >= n){                                               // ze loopt de wolk in: de wolk dekt de wissel naar de ren
+        reinaEind(s); reinaZet(s, 'run', 'stof'); s.face = -s.face;
+        s.stofT = 0; s.tellT = 0; s.scrapeNu = false;
+        s.plan = reinaTrek(s, 'planZak', () => REINA_WOLK.plan.slice());
+        s.planT = reinaTrek(s, 'planTZak', () => REINA_WOLK.planT.slice());
+        if (reinaWolk && reinaWolk.s === s) reinaWolk.life = reinaWolk.t + REINA_WOLK.heel;
+      }
+      return;
+    }
+    case 'stof': {                                               // in de wolk: onzichtbaar, alleen de robijnen
+      const W = reinaWolk && reinaWolk.s === s ? reinaWolk : null;
+      s.stofT += dt; s.fi %= n;
+      if (s.tellT > 0){                                          // de flits: ze staat stil, de robijnen branden
+        if (s.anim !== 'idle'){ reinaEind(s); s.anim = 'idle'; s.fi = 0; }
+        s.face = naar;
+        if ((s.tellT -= dt) <= 0) reinaStofUit(s);
+        return;
+      }
+      if (!W || reinaWolkVorm() < 0.6 || W.t > W.life){            // de wolk dunt uit: ze komt er hoestend uit en hijgt (open)
+        reinaEind(s); s.face = naar; reinaZet(s, 'idle', 'open'); s.t = -0.5; reinaStem(s, 'hit', true); return;
+      }
+      if (!dead && reinaWolkBinnen(playerX(), ph)){ reinaStofTell(s, 'jab', REINA_WOLK.tell.kort); return; }   // wie binnenloopt: meteen de jab
+      const A2 = reinaA(), kant = playerX() >= W.c ? 1 : -1;
+      const doel = s.plan === 'wacht' || s.stofT < 0.5 ? W.c - kant * W.hw * 0.25 : W.c + kant * (W.hw - 0.7 * A2);   // eerst diep erin, dan naar de rand aan jouw kant
+      const d = doel - lijf;
+      if (Math.abs(d) > 14){
+        if (s.anim !== 'run'){ reinaEind(s); s.anim = 'run'; s.fi = 0; }
+        s.face = d > 0 ? 1 : -1; reinaMove(s, s.face * Math.min(Math.abs(d), REINA_WOLK.kruip * REINA.renV * V * dt));
+      } else { if (s.anim !== 'idle'){ reinaEind(s); s.anim = 'idle'; s.fi = 0; } s.face = naar; }
+      if (s.plan !== 'wacht' && s.stofT >= 0.5 + s.planT && Math.abs(d) <= 0.6 * A2 && !dead) reinaStofTell(s, s.plan, REINA_WOLK.tell[s.plan]);
+      return;
+    }
     case 'licht': {
       if (i >= n){ reinaEind(s); reinaKlaar(s, reinaTrek(s, 'gokZak', () => REINA.gok.slice())); }
       return;
@@ -65263,6 +65317,8 @@ function hitReina(s, soort){
   hits++; hitsEl.textContent = hits;
   const open = reinaOpen(s);
   const schade = open ? (soort === 'worp' ? REINA.borstWorp : REINA.borst) : 1;
+  if (s.st === 'stof'){ s.tellT = 0; s.tellK = null; reinaStofGevonden(s); }      // gevonden in de wolk: hij scheurt open en ze wankelt eruit
+  else if (soort === 'worp' && !open && !reinaWolk) s.scrapeKlaar = true;   // een worp van afstand: haar antwoord is de sand scrape
   s.hp -= schade * kovuStokK(s);                 // Kovu: de speciale treffer met de stokken (KOVU)
   if (s.hp > 0 && critPak()) s.hp--;
   s.flash = 0.1; s.inv = 0.12; s.schok = 0.2; s.schokRicht = playerX() < s.x ? 1 : -1;
@@ -65286,6 +65342,7 @@ function hitReina(s, soort){
   // haar reactie: open wankelt ze (zwaar); in een aanval loopt die door; anders deinst ze even (licht)
   const rustig = s.st === 'rust' || s.st === 'klaar' || s.st === 'ren' || s.st === 'start' || s.st === 'stop';
   if (open && s.st !== 'zwaar'){ reinaEind(s); s.face = playerX() >= reinaLijfX(s) ? 1 : -1; reinaZet(s, 'zwaar'); }
+  else if (s.anim === 'overgang'){ reinaEind(s); s.face = playerX() >= reinaLijfX(s) ? 1 : -1; reinaZet(s, 'licht'); }   // de scrape afgebroken voor het schrapen
   else if (rustig){ reinaEind(s); s.face = playerX() >= reinaLijfX(s) ? 1 : -1; reinaZet(s, 'licht'); }
   return true;
 }
@@ -65310,14 +65367,21 @@ function reinaGlansVan(im){
 // hoe fel de robijnen nu gloeien: de tell van de brul (sneller kloppend), en vlak voor de slag van de dash
 function reinaGlansSterk(s){
   const i = s.fi;
+  if (s.st === 'stof'){                                          // in de wolk: dof kloppend, en fel in de flits (REINA_WOLK)
+    if (s.tellT > 0) return 0.75 + 0.25 * Math.abs(Math.sin(s.t * 38));
+    return 0.32 + 0.12 * Math.sin(s.adem * 2.4);
+  }
+  if (s.uitT > 0) return Math.min(1, s.uitT / 0.25);              // net uit het stof gesprongen: de flits dooft
   if (s.anim === 'brul' && i >= 6 && i < 30) return 0.55 + 0.45 * Math.abs(Math.sin(s.t * (6 + i * 0.5)));
   if (s.anim === 'brul' && i >= 30 && i < 66) return 0.5;
   if (s.anim === 'dash' && i >= REINA.dash.raak - 10 && i < REINA.dash.raak + 2) return 1;
   if (s.anim === 'dunk' && i < 18) return 0.6 * Math.sin(Math.PI * i / 18);    // de tell van de dunk: een korte glinster, zachter dan het kloppen van de brul
   return 0;
 }
-function reinaTeken(s, bodyX, voeten, alpha){
+// alleenGlans: alleen de robijnen, na de wolk getekend (reinaWolkTeken), zodat ze door het stof heen gloeien
+function reinaTeken(s, bodyX, voeten, alpha, alleenGlans){
   const D = REINA_DATA; if (!D) return;
+  if (!alleenGlans && reinaWolk && s.st !== 'scrape') alpha *= 1 - 0.92 * reinaWolkDek(reinaLijfX(s), s.base);   // in de wolk zie je haar niet (tijdens het schrapen nog wel)
   const an = reinaAn(s), L = reinaBank[s.anim]; if (!L) return;
   const i = Math.max(0, Math.min(an.n - 1, Math.floor(s.fi))), im = L[i];
   if (!im || !imgReady(im)) return;
@@ -65331,18 +65395,256 @@ function reinaTeken(s, bodyX, voeten, alpha){
   }
   if (s.face === 1) ctx.scale(-1, 1);
   const x0 = -ax * g, y0 = -an.voet * g, w = an.w * g, h = an.h * g;
-  ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, x0, y0, w, h);
+  if (!alleenGlans) ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, x0, y0, w, h);
   const gs = reinaGlansSterk(s);
-  if (gs > 0){
-    const gl = reinaGlansVan(im);
+  if (alleenGlans && !(s.st === 'stof' || s.uitT > 0)){ ctx.restore(); return; }
+  if (gs > 0 && (alleenGlans || !(reinaWolk && s.st === 'stof'))){
+    const gl = s.st === 'stof' && s.tellT > 0 && s.tellK === 'jab' ? reinaGlansDeel(im, ax) : reinaGlansVan(im);   // de jab: alleen het voorste schild
     if (gl){
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = alpha * gs; ctx.filter = 'blur(' + Math.max(2, 10 * g).toFixed(1) + 'px)';
       ctx.drawImage(gl, x0, y0, w, h); ctx.drawImage(gl, x0, y0, w, h);
       ctx.filter = 'none'; ctx.globalAlpha = alpha * gs * 0.8; ctx.drawImage(gl, x0, y0, w, h);
     }
+    if (alleenGlans) reinaFlare(s, im, x0, y0, g, ax, alpha * gs);   // door het stof: een halo, en in de flits een ster
   }
   ctx.restore();
+}
+// het midden van de robijnen per beeld (voor en achter de rok), een keer uitgerekend
+const reinaPunten = new Map();
+function reinaRobijnPunten(im, kol){
+  let P = reinaPunten.get(im); if (P) return P;
+  const gl = reinaGlansVan(im); P = [];
+  if (gl){
+    const d = gl.getContext('2d').getImageData(0, 0, gl.width, gl.height).data, z = [[0, 0, 0], [0, 0, 0]];
+    for (let y = 0; y < gl.height; y += 2) for (let x = 0; x < gl.width; x += 2) if (d[(y * gl.width + x) * 4 + 3]){ const k = x < kol ? 0 : 1; z[k][0] += x; z[k][1] += y; z[k][2]++; }
+    for (const k of [0, 1]) if (z[k][2] > 3) P.push({ x: z[k][0] / z[k][2], y: z[k][1] / z[k][2], voor: k === 0 });
+  }
+  reinaPunten.set(im, P); return P;
+}
+function reinaFlare(s, im, x0, y0, g, kol, a){
+  const tell = s.st === 'stof' && s.tellT > 0, alleenVoor = tell && s.tellK === 'jab';
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of reinaRobijnPunten(im, kol)){
+    if (alleenVoor && !p.voor) continue;
+    const px = x0 + p.x * g, py = y0 + p.y * g, R = (tell ? 70 : 34) * g;
+    const h = ctx.createRadialGradient(px, py, 0, px, py, R);
+    h.addColorStop(0, 'rgba(255,90,60,' + (0.9 * a).toFixed(3) + ')'); h.addColorStop(0.35, 'rgba(230,30,30,' + (0.45 * a).toFixed(3) + ')'); h.addColorStop(1, 'rgba(200,0,0,0)');
+    ctx.globalAlpha = 1; ctx.fillStyle = h; ctx.fillRect(px - R, py - R, R * 2, R * 2);
+    if (tell){                                                     // de ster: een lange streep en een korte, het licht van de robijn
+      const L = 150 * g * (0.8 + 0.2 * Math.sin(s.t * 40));
+      for (const [lx, ly, dik] of [[L, 0, 5], [0, L * 0.45, 3.5]]){
+        const st = ctx.createLinearGradient(px - lx, py - ly, px + lx, py + ly);
+        st.addColorStop(0, 'rgba(255,60,40,0)'); st.addColorStop(0.5, 'rgba(255,220,200,' + (0.95 * a).toFixed(3) + ')'); st.addColorStop(1, 'rgba(255,60,40,0)');
+        ctx.strokeStyle = st; ctx.lineWidth = dik * g * 3; ctx.beginPath(); ctx.moveTo(px - lx, py - ly); ctx.lineTo(px + lx, py + ly); ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+// ---- de sand scrape van Reina: de zandmuur, zij erin, de robijnen en de uitval (REINA_WOLK) ----
+// Ze draait zich half om, zet een schild op de grond en schraapt het naar achteren: een dikke wolk zand stuift achter haar
+// op, en ze loopt erin. In de wolk zie je haar niet; alleen haar twee robijnen gloeien dof door het stof. Dan uit een
+// knikkerzak (regel 16) wat ze doet:
+// - uitval: ze sluipt naar de rand aan jouw kant, BEIDE robijnen flitsen (een dubbele ting) en ze springt eruit met de dunk
+//   (2 levens, verder dan gewoon): stap terug of rol.
+// - jab: een robijn flitst (het voorste schild, een enkele ting) en ze sprint eruit met een snelle jab: spring eroverheen.
+// - wacht: ze blijft liggen. Wie de wolk inloopt krijgt meteen een jab (een korte flits); dunt de wolk uit, dan komt ze
+//   er hoestend en hijgend uit en staat ze open.
+// Tegen de wolk: wie erin staat ziet hooguit een armlengte (een gat rond Amir). Een rol slaat een gat in het stof, de
+// grondklap blaast de hele wolk weg (ze staat dan open). Een treffer op haar in de wolk (een worp op het rode licht) telt
+// als open: dubbel, ze wankelt eruit en de wolk scheurt open. Ze doet de scrape na een aanval (2 op 6), en altijd als je
+// haar van afstand met een worp raakt terwijl ze niet open is: zo antwoordt ze op wie haar op afstand houdt.
+const REINA_WOLK = {
+  van: 1.3, tot: 4.5,              // de scrape alleen als Amir zo ver weg staat (Amir-lengtes)
+  voor: 0.6, achter: 3.1,          // de wolk loopt van zoveel Amir voor haar (jouw kant) tot zoveel achter haar
+  hoog: 1.75,                      // tot zo hoog (Amir)
+  n: 44,                           // aantal pluimen
+  heel: 5.2, uit: 1.4,             // zo lang staat hij dicht na de scrape (s), en zo lang dunt hij uit
+  naUit: 1.1,                      // is zij eruit, dan staat hij nog zo lang
+  zie: 0.32, zieTot: 0.8,          // Amir ziet in de wolk tot zoveel Amir helder, en tot zoveel half
+  kruip: 0.55,                     // haar sluiptempo in de wolk (maal renV)
+  plan: ['uitval', 'jab', 'uitval', 'jab', 'wacht', 'uitval'],   // de zak van haar plannen
+  planT: [0.6, 1.0, 1.5],          // zo lang voor de flits (een zak)
+  tell: { uitval: 0.5, jab: 0.38, kort: 0.22 },                    // de flits voor de uitval, de jab, en de jab op wie binnenloopt
+  sprong: 3.4,                     // de uitval vliegt tot zoveel Amir (de gewone dunk 2,3)
+  snel: 1.9,                       // de sprint van de jab uit het stof (maal renV)
+  scrapeZak: [0, 0, 1, 0, 1, 0],   // na een aanval: komt de scrape (2 op 6)
+  kleur: '198,156,106', sneeuw: '232,238,246', regenwoud: '92,78,52'
+};
+let reinaWolk = null, reinaWolkBlob = null;
+function reinaWolkKleur(wx){ return stofSneeuw(wx) ? REINA_WOLK.sneeuw : regenwoudStof(wx) ? REINA_WOLK.regenwoud : REINA_WOLK.kleur; }
+// een pluim met volume: onder donker (schaduw), linksboven licht (de zon), een keer gebakken per kleur
+function reinaWolkBlobVan(kleur){
+  if (reinaWolkBlob && reinaWolkBlob.k === kleur) return reinaWolkBlob.c;
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'), rgb = kleur.split(',').map(Number), mix = (k, f) => rgb.map(v => Math.round(Math.min(255, v * f + k))).join(',');
+  const g = x.createRadialGradient(64, 70, 0, 64, 70, 62);
+  g.addColorStop(0, 'rgba(' + mix(0, 0.78) + ',1)'); g.addColorStop(0.5, 'rgba(' + mix(0, 0.82) + ',0.85)'); g.addColorStop(0.8, 'rgba(' + mix(0, 0.85) + ',0.35)'); g.addColorStop(1, 'rgba(' + kleur + ',0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  const l = x.createRadialGradient(52, 48, 0, 52, 48, 44);
+  l.addColorStop(0, 'rgba(' + mix(40, 1.05) + ',0.9)'); l.addColorStop(0.6, 'rgba(' + mix(20, 1) + ',0.4)'); l.addColorStop(1, 'rgba(' + kleur + ',0)');
+  x.fillStyle = l; x.fillRect(0, 0, 128, 128);
+  reinaWolkBlob = { k: kleur, c }; return c;
+}
+// de wolk begint als ze het schild over de grond haalt: van voor haar tot ver achter haar
+function reinaWolkMaak(s){
+  const A = reinaA(), lijf = reinaLijfX(s), a = lijf + s.face * REINA_WOLK.voor * A, b = lijf - s.face * REINA_WOLK.achter * A;
+  reinaWolk = { s, c: (a + b) / 2, hw: Math.abs(a - b) / 2, base: s.base || 0, t: 0, life: 99, uitT: 0, puffs: [], gaten: [],
+                kleur: reinaWolkKleur(lijf), ax: playerX() };
+}
+// een pluim stuift van de punt van het schild de wolk in
+function reinaWolkPluim(wx, kant){
+  const W = reinaWolk; if (!W) return;
+  const A = reinaA(), i = W.puffs.length, k = i / REINA_WOLK.n;
+  const tx = W.c - kant * W.hw * (0.95 - 1.75 * Math.min(1, k * 1.1 + (Math.random() - 0.5) * 0.35));   // eerst dichtbij, dan steeds verder
+  W.puffs.push({ x: wx, h: 8 + Math.random() * 14, r0: 0.18 * A, tx: Math.max(W.c - W.hw * 0.95, Math.min(W.c + W.hw * 0.95, tx)),
+                 th: (0.1 + Math.pow(Math.random(), 0.8) * (REINA_WOLK.hoog - 0.55)) * CHAR_H, r: (0.42 + Math.random() * 0.36) * A,
+                 ox: 0, oh: 0, vox: 0, voh: 0, ph: Math.random() * 6.28, rot: Math.random() * 6.28, a: 0.78 + Math.random() * 0.22, t: 0 });
+}
+// hoe dicht de wolk is (0 tot 1): de vorm, het uitdunnen en het zicht rond Amir
+function reinaWolkVorm(){ const W = reinaWolk; if (!W) return 0;
+  const groei = Math.min(1, W.puffs.length / (REINA_WOLK.n * 0.7)), uit = W.uitT > 0 ? Math.max(0, 1 - W.uitT / REINA_WOLK.uit) : 1;
+  return groei * uit; }
+function reinaWolkDek(wx, h){
+  const W = reinaWolk; if (!W) return 0;
+  const A = reinaA(), rand = Math.max(0, Math.min(1, (W.hw - Math.abs(wx - W.c)) / (0.55 * A)));
+  if (h != null && h - W.base > REINA_WOLK.hoog * CHAR_H) return 0;
+  let d = rand * reinaWolkVorm();
+  for (const g of W.gaten){ const k = 1 - Math.abs(wx - g.x) / g.r; if (k > 0) d *= 1 - Math.min(1, k * 1.4) * g.k; }
+  if (reinaWolkBinnen(playerX(), ph)) d *= reinaWolkZicht(wx);
+  return d;
+}
+function reinaWolkZicht(wx){                       // Amir in de wolk ziet een armlengte om zich heen
+  const A = reinaA(), d = Math.abs(wx - playerX()) / A;
+  return Math.max(0.25, Math.min(1, (d - REINA_WOLK.zie) / (REINA_WOLK.zieTot - REINA_WOLK.zie)));
+}
+function reinaWolkBinnen(wx, h){
+  const W = reinaWolk; if (!W || reinaWolkVorm() < 0.35) return false;
+  return Math.abs(wx - W.c) < W.hw - 0.25 * reinaA() && Math.abs((h || 0) - W.base) < CHAR_H * 1.2;
+}
+// een stoot in het stof: de pluimen wijken uit en er valt een gat dat weer dichtloopt
+function reinaWolkStoot(wx, kracht, kant){
+  const W = reinaWolk; if (!W) return;
+  const A = reinaA(), r = (0.7 + 0.5 * kracht) * A;
+  for (const p of W.puffs){
+    const dx = p.x + p.ox - wx, d = Math.abs(dx); if (d > r * 1.3) continue;
+    const k = (1 - d / (r * 1.3)) * kracht, z = kant || (dx >= 0 ? 1 : -1);
+    p.vox += z * k * 900; p.voh += k * (120 + Math.random() * 160);
+  }
+  W.gaten.push({ x: wx, r, k: Math.min(1, 0.55 + 0.35 * kracht), t: 0, duur: 0.8 + 0.5 * kracht });
+}
+// de grondklap: de hele wolk vliegt weg, en zit zij erin, dan staat ze open
+function reinaWolkKlap(wx){
+  const W = reinaWolk; if (!W || Math.abs(wx - W.c) > W.hw + 1.6 * reinaA()) return;
+  for (const p of W.puffs){ const z = p.x >= wx ? 1 : -1; p.vox += z * (700 + Math.random() * 700); p.voh += 200 + Math.random() * 300; }
+  W.life = Math.min(W.life, W.t); W.uitT = Math.max(W.uitT, REINA_WOLK.uit * 0.55);
+  const s = W.s;
+  if (s && s.st === 'stof'){ reinaEind(s); s.tellT = 0; s.face = playerX() >= reinaLijfX(s) ? 1 : -1; reinaZet(s, 'idle', 'open'); reinaStem(s, 'pijn', true); }
+}
+function reinaWolkStap(dt){
+  const W = reinaWolk; if (!W) return;
+  W.t += dt;
+  if (W.s && (W.s.st === 'dood' || W.s.st === 'weg' || !reinieren.includes(W.s)) && W.life > W.t + 0.6) W.life = W.t + 0.6;
+  if (W.t > W.life) W.uitT += dt;
+  if (W.uitT >= REINA_WOLK.uit){ reinaWolk = null; return; }
+  const A = reinaA(), px = playerX(), binnen = reinaWolkBinnen(px, ph), stap = px - W.ax; W.ax = px;
+  if (binnen && rol) reinaWolkStoot(px, 0.55, rol.kant ? -rol.kant : 0);   // een rol slaat een gat in het stof
+  else if (binnen && Math.abs(stap) > 0.5) for (const p of W.puffs){      // lopen duwt het stof zacht opzij
+    const dx = p.x + p.ox - px; if (Math.abs(dx) < 0.6 * A) p.vox += (dx >= 0 ? 1 : -1) * Math.abs(stap) * 9; }
+  for (let i = W.gaten.length - 1; i >= 0; i--){ const g = W.gaten[i]; g.t += dt; g.k *= Math.pow(0.25, dt / g.duur); if (g.t > g.duur * 2) W.gaten.splice(i, 1); }
+  const uit = W.uitT / REINA_WOLK.uit;
+  for (const p of W.puffs){
+    p.t += dt;
+    const e = 1 - Math.exp(-dt * (p.t < 0.8 ? 3.2 : 1.2));
+    p.x += (p.tx - p.x) * e; p.h += (p.th - p.h) * e;
+    p.vox += -p.ox * 6 * dt; p.voh += -p.oh * 6 * dt;               // het gat loopt weer dicht
+    p.vox *= Math.pow(0.06, dt); p.voh *= Math.pow(0.06, dt);
+    p.ox += p.vox * dt; p.oh += p.voh * dt;
+    if (uit > 0){ p.th += 40 * dt; p.tx += (p.tx >= W.c ? 1 : -1) * 30 * dt; }   // uitdunnen: het stof zakt open en stijgt op
+  }
+}
+// de wolk, na Amir en de vijanden (hij dekt hen allebei), en de robijnen van Reina erdoorheen
+function reinaWolkTeken(cx, groundY, scale){
+  const W = reinaWolk; if (!W) return;
+  const blob = reinaWolkBlobVan(W.kleur), vorm = reinaWolkVorm(), binnen = reinaWolkBinnen(playerX(), ph);
+  const uit = W.uitT > 0 ? Math.max(0, 1 - W.uitT / REINA_WOLK.uit) : 1;
+  const A = reinaA();
+  ctx.save();
+  for (const p of W.puffs){
+    const wx = p.x + p.ox, rr = (p.r0 + (p.r - p.r0) * Math.min(1, p.t / 0.7)) * (1 + 0.25 * (1 - uit));
+    const sx = cx + (wx - world) + Math.sin(W.t * 0.7 + p.ph) * 9 * scale, sy = groundY - (W.base + p.h + p.oh + Math.sin(W.t * 0.9 + p.ph) * 7) * scale;
+    let a = p.a * Math.min(1, p.t / 0.25) * uit;
+    for (const g of W.gaten){ const k = 1 - Math.abs(wx - g.x) / g.r; if (k > 0) a *= 1 - Math.min(1, k * 1.2) * g.k; }
+    if (binnen) a *= reinaWolkZicht(wx);
+    if (a <= 0.01) continue;
+    const r = rr;
+    ctx.globalAlpha = a; ctx.drawImage(blob, sx - r, sy - r, r * 2, r * 2);
+    const pimg = puffPic(wx);
+    if (imgReady(pimg)){
+      ctx.globalAlpha = a * 0.55; const pw = r * 2.3, phh = pw * pimg.naturalHeight / pimg.naturalWidth;
+      ctx.save(); ctx.translate(sx, sy); ctx.rotate(p.rot + W.t * 0.25 * (p.ph > 3.14 ? 1 : -1)); ctx.drawImage(pimg, -pw / 2, -phh / 2, pw, phh); ctx.restore();
+    }
+  }
+  ctx.restore();
+  // de robijnen door het stof: alleen zolang zij erin zit of eruit komt
+  const s = W.s;
+  if (s && s.st !== 'dood' && s.st !== 'weg' && reinaWolkDek(reinaLijfX(s), s.base) > 0.2){
+    const bodyX = cx + (s.x - world), voeten = groundY - (s.base || 0) * scale;
+    reinaTeken(s, bodyX, voeten, 1, true);
+  }
+  // Amir in de wolk: het beeld zandkleurig en dicht aan de randen
+  if (binnen){
+    const d = vorm * 0.85;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const w = ctx.canvas.width, h = ctx.canvas.height, g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.7);
+    g.addColorStop(0, 'rgba(' + W.kleur + ',' + (0.12 * d).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + W.kleur + ',' + (0.62 * d).toFixed(3) + ')');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.restore();
+  }
+}
+// de ting van de robijn: een heldere glasklank, een keer voor de jab, twee keer voor de uitval
+function reinaTing(n){
+  if (!wantSound) return;
+  const ac = acLoopt(); if (!ac) return;
+  for (let k = 0; k < n; k++){
+    const t0 = ac.currentTime + 0.01 + k * 0.11;
+    for (const [f, d, a] of [[1975, 0.55, 0.11], [2960, 0.4, 0.06], [3950, 0.25, 0.035], [988, 0.3, 0.05]]){
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f * (k ? 1.06 : 1);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(a, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+      o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + d + 0.02);
+    }
+  }
+}
+// de staat in de wolk: de flits, en eruit
+function reinaStofTell(s, k, duur){
+  s.tellK = k; s.tellT = duur; s.t = 0;
+  reinaTing(k === 'uitval' ? 2 : 1);
+}
+function reinaStofUit(s){
+  const W = reinaWolk;
+  reinaEind(s); s.face = playerX() >= reinaLijfX(s) ? 1 : -1; s.uitT = 0.35;
+  if (W && W.s === s){ reinaWolkStoot(reinaLijfX(s), 0.9, s.face); W.life = Math.min(W.life, W.t + REINA_WOLK.naUit); }
+  if (s.tellK === 'uitval'){ reinaZet(s, 'dunk'); s.fi = 17.9; s.tell = 60; s.sprongMax = REINA_WOLK.sprong; }
+  else { reinaZet(s, 'run', 'ren'); s.snel = true; s.renT = 0; s.volgende = 'jab'; reinaZeg('aanzet'); }
+  s.tellK = null;
+}
+function reinaStofGevonden(s){
+  const W = reinaWolk;
+  if (W && W.s === s){ reinaWolkStoot(reinaLijfX(s), 1.5); W.life = Math.min(W.life, W.t + 0.5); }
+}
+function reinaScrapeStart(s){
+  s.scrapeKlaar = false; s.face = playerX() >= reinaLijfX(s) ? 1 : -1;
+  reinaZet(s, 'overgang', 'scrape');
+}
+// het voorste schild alleen: de robijnen voor de rok (het schild aan de kant waar ze naar kijkt)
+const reinaGlansV = new Map();
+function reinaGlansDeel(im, kol){
+  let c = reinaGlansV.get(im); if (c !== undefined) return c;
+  const gl = reinaGlansVan(im); c = null;
+  if (gl){ c = document.createElement('canvas'); c.width = gl.width; c.height = gl.height;
+    const x = c.getContext('2d'); x.drawImage(gl, 0, 0); x.clearRect(Math.round(kol), 0, c.width, c.height); }
+  reinaGlansV.set(im, c); return c;
 }
 
 const ZWM = {
@@ -72655,6 +72957,7 @@ function loop(now){
   reviveZelfStap(dt);                               // Co-op: dood met een hart of de veren in de tas, die brengen je terug
   dazedStap(dt);                                    // versuft na een zware klap (DAZED)
   reinaBangStap(dt);                                // bang voor de brul van Reina (REINA)
+  reinaWolkStap(dt);                                // de zandwolk van haar sand scrape (REINA_WOLK)
   neerStap(dt);                                     // de val van Amir: neer (Co-op) of sterven (NEER)
   if (atkFrame >= 0 && atkStok) stokStap(dt);                       // de stokken lopen op hun eigen ms per beeld (STOK)
   else if (atkFrame >= 0 && atkCombo) comboStap(dt);               // de derde slag loopt op zijn eigen ticks
@@ -74781,7 +75084,8 @@ function loop(now){
         const rn = !!s.reina, gr = reinaG();            // Reina, de Rubywarden (REINA): eigen frames, het lijf rond de rok
         const lx = rn ? bodyX + (reinaLijfX(s) - s.x) : v2 ? bodyX + (s.off || 0) - s.face * rei2Voet(s) * g2 : bodyX - s.face * (((REI_DATA ? REI_DATA.body[0] + REI_DATA.body[1] : 105) / 2) + reiLijfDX(s)) * g;
         const lh = rn ? REINA.lijfHalf * gr : v2 ? REI2.lijfHalf * scale : REI.lijfHalf * P;
-        zonEllips(lx, voeten, lh * 1.6, lh * 0.25, alpha, CHAR_H * scale * 1.1, s.x, s.base || 0);   // ZON_ELLIPS
+        const wolkDek = rn && reinaWolk ? reinaWolkDek(reinaLijfX(s), s.base) : 0;   // Reina in haar zandwolk (REINA_WOLK)
+        zonEllips(lx, voeten, lh * 1.6, lh * 0.25, alpha * (1 - wolkDek), CHAR_H * scale * 1.1, s.x, s.base || 0);   // ZON_ELLIPS
         prooiGloedS = kovuGloedS(s);           // Kovu: een groene rand om zijn lijf (kovuVijandGloed)
         if (rn) reinaTeken(s, bodyX, voeten, alpha); else if (v2) reiTeken2(s, bodyX, voeten, alpha, pcx, groundY, scale); else reiTeken(s, bodyX, voeten, g, alpha);
         prooiGloedS = null;
@@ -74791,7 +75095,7 @@ function loop(now){
         if (s.st === 'dood' || s.st === 'weg') continue;
         const lhalf = lh;
         const nbox = { l: lx - lhalf, r: lx + lhalf, t: voeten - (rn ? REINA.fig * gr : v2 ? (REI2_DATA ? REI2_DATA.fig : 400) * g2 : (REI_DATA ? REI_DATA.fig : 389) * g), b: voeten, schacht: v2 || rn };   // v2: de schacht van de speer telt mee, anders steek je er van dichtbij langs
-        vijandHpBalk(lx, nbox.t, s, scale);
+        if (wolkDek < 0.5) vijandHpBalk(lx, nbox.t, s, scale);   // haar balk zou verraden waar ze in de wolk zit
         if (v2) rei2MoeTeken(lx, nbox.t, s, scale); else if (!rn) reiSpeerHud(s, lx, nbox.t, scale);   // de E voor de speer in zijn rug, en de roep   // moe: TIRED boven de balk en het herstelbalkje eronder
         if (showBoxes){ ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.strokeStyle = (rn ? reinaOpen(s) : v2 ? REI2_DATA && rei2Open(s) : reiOpen(s)) ? '#ffd25a' : '#c9a06b'; ctx.strokeRect(nbox.l, nbox.t, nbox.r - nbox.l, nbox.b - nbox.t); ctx.restore(); }
         if (s.inv > 0){ if (dubbelVliegt() && javRaakt(nbox, s)){ javHitEnemy(); hitReinier(s, 'worp', jav && jav.blauw); } continue; }
@@ -74952,6 +75256,7 @@ function loop(now){
     // ---- de fosforslang ----------------------------------------------------
     drawFosforSlangen({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, attacking, hitBy });
     amirTekenNu();                                  // Amir, na alle vijanden: hij staat altijd voor hen (ook voor een lijk op een galerij)
+    if (reinaWolk) reinaWolkTeken(cx, groundY, scale);   // de zandwolk van Reina over hen allebei, met haar robijnen erdoorheen (REINA_WOLK)
     gkStofTeken(cx, scale, groundY);                // de grondklap: stof en steentjes, voor Amir en de vijanden langs (GK)
     tonVoorTeken(groundY, scale, cx);              // de stukken ton die naar de camera vliegen
     holstamVoor(groundY, scale, cx);               // de holle stam: de schil voor Amir en de vijanden (na de vijanden, zodat een bandiet in de stam erachter staat), en de vuurvliegjes
@@ -83910,7 +84215,7 @@ function stopSandbox(){
   document.getElementById('lives').style.display = '';
   sandboxEl.classList.remove('on');
   level = savedLevel; savedLevel = null;
-  scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; fosforSlangen.length = 0; fosforGroepen.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; ticketReset(); brutus = null; murg = null; murKevers.length = 0; murRook.length = 0;
+  scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; fosforSlangen.length = 0; fosforGroepen.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; ticketReset(); brutus = null; murg = null; murKevers.length = 0; murRook.length = 0;
   arenaReset(); arena = null;                           // het veld van de arena-modus (of een arena uit de knoppen) weg, anders bleef de camera vast staan
   deadEl.classList.remove('on'); restart();
   startEl.classList.remove('off');
@@ -85059,6 +85364,15 @@ const sbReiGokBtn = document.getElementById('sbreigok');   // de gok aan of uit 
 const sbReiDazedBtn = document.getElementById('sbreidazed');   // Dazed aan of uit (DAZED.aan): uit is de oude kleine terugslag
 const sbReiOntwBtn = document.getElementById('sbreiontw');   // ontwapenen aan of uit (ONTW.aan)
 sbReiOntwBtn.onclick = () => { ONTW.aan = !ONTW.aan; if (!ONTW.aan) ontwReset(); sbReiOntwBtn.textContent = 'Disarm: ' + (ONTW.aan ? 'on' : 'off'); sbReiOntwBtn.classList.toggle('on', ONTW.aan); cv.focus(); };
+// de sand scrape van Reina nu (REINA_WOLK): staat er geen Reina, dan zet de knop er eerst een neer
+document.getElementById('sbreinascrape').onclick = () => {
+  if (!reinieren.some(s => s.reina && s.st !== 'dood' && s.st !== 'weg')) document.querySelector('#sandbox [data-spawn="reina"]').click();
+  for (const s of reinieren) if (s.reina && s.st !== 'dood' && s.st !== 'weg'){
+    s.scrapeKlaar = s.scrapeNu = true;
+    if (s.st === 'rust' || s.st === 'klaar'){ s.gezien = true; reinaKlaar(s, 0); }
+  }
+  cv.focus();
+};
 const sbReiAggroBtn = document.getElementById('sbreiaggro');   // de aggro in Co-op aan of uit (REI.aggro.aan)
 sbReiAggroBtn.onclick = () => { REI.aggro.aan = !REI.aggro.aan; sbReiAggroBtn.textContent = 'Aggro: ' + (REI.aggro.aan ? 'on' : 'off'); sbReiAggroBtn.classList.toggle('on', REI.aggro.aan); cv.focus(); };
 sbReiDazedBtn.onclick = () => { DAZED.aan = !DAZED.aan; sbReiDazedBtn.textContent = 'Dazed: ' + (DAZED.aan ? 'on' : 'off'); sbReiDazedBtn.classList.toggle('on', DAZED.aan); cv.focus(); };
@@ -87628,7 +87942,7 @@ document.getElementById('sbjaskooi').onclick = () => {
   const sx = x + facing * A * 3, m = makeJasusi(sx, sx > world ? 1 : -1, false); m.base = vloerBij(sx, 0); m.raid = true; m.doelK = 'kooi'; jasusis.push(m);
   cv.focus();
 };
-document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
+document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
 document.getElementById('sbmurkever').onclick = () => { if (murg && murMeta){ murg.bz = true; murg.actief = true; murSet(murg, 'roep', 'brul'); } cv.focus(); };
 document.getElementById('sbback').onclick = stopSandbox;
 // het pijltje onderin het beeld: de testbalk met schuifjes uit- en inklappen (in de sandbox standaard ingeklapt)
