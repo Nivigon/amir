@@ -735,18 +735,20 @@ De tweede map van Co-op Survival, uitgewerkt in een mockup met de opdrachtgever 
   het huis aan de straat, en stond het huis in de verte dat die muur doorsneed er half en doorzichtig achter: een half
   spookhuis boven het dak (daarvoor sprong de rand bij elke muur een heel huis op, en nog eerder zag je op de brug lucht
   tussen de huizen). Welk huis het eerste is, rekent het spel een keer per level en schermmaat uit, met twee eisen:
-  1. staat de linkermuur van het meest linkse huis aan de straat links op het scherm, dan begint elke rij daar al, zodat je
-     rechts ervan nooit lucht tussen de huizen ziet. Verder naar rechts geldt het vanzelf, want het huis aan de straat
-     schuift sneller dan de verte. Gerekend met zoom `STAD_RAND.zoom` (0,85), iets boven de meekijkende camera. Let op:
-     de verte staat buiten `viewZoom`, de huizen aan de straat erin. `achterTot` is daarbij alleen een extra grens.
-  2. bij de rots (`cliffs`) loopt de middelste rij minstens zo ver door als de verste (de daken), zodat onder de daken
-     altijd een huis staat en je de nevel daar niet als een plat blauw vak ziet. De voorste rij is vrij: zijn muren lopen
-     door tot de grond.
-  Met de camera bij de savanne staat de stad in de verte dus een stuk voorbij het huis aan de straat, en houdt hij op met
-  hele huizen, als een trap: de voorste rij het verst. Het paleis vaagt weg voor de rand van de verste rij, het achterbeeld
-  houdt daar op (`grensRand`).
+  1. staat de eerste opening tussen de huizen aan de straat (de steeg rechts van het hoge huis) links op het scherm, dan
+     begint de voorste rij daar al, zodat je rechts ervan nooit lucht tussen de huizen ziet. Verder naar rechts geldt het
+     vanzelf, want het huis aan de straat schuift sneller dan de verte. Gerekend met zoom `STAD_RAND.zoom` (0,85), iets
+     boven de meekijkende camera. Let op: de verte staat buiten `viewZoom`, de huizen aan de straat erin. Dit geldt alleen
+     voor de voorste rij, die een steeg tot de grond vult; de rijen erachter houden op bij `achterTot`.
+  2. bij de rots (`cliffs`) begint de verste rij (de daken) rechts van de middelste, zodat onder de daken altijd een huis
+     staat en je de nevel daar niet als een plat blauw vak ziet. Daarvoor schuiven de daken naar rechts, niet de middelste
+     rij naar links. De voorste rij is vrij: zijn muren lopen door tot de grond.
+  Met de camera bij de savanne houdt de stad in de verte dus op als een trap van hele huizen, de voorste rij het verst
+  (achter het hoge huis), en links daarvan staan de rotsreuzen in de lucht. Het paleis vaagt weg voor de rand van de
+  verste rij, het achterbeeld houdt daar op (`grensRand`). Van 27-11 tot 07-12-2026 gold eis 1 voor elke rij en liep de
+  middelste rij door tot de rots: toen stonden de huizen in de verte over de rotsreuzen heen.
   `tools/stadlucht.js` loopt de camera over de straat op vier schermen en meldt FOUT op elke plek waar tussen de huizen
-  lucht te zien is (`stadAchterRand`) en waar een huis in de verte verspringt (`stadAchterRijen`).
+  lucht te zien is (de rand van de voorste rij, `stadAchterRijen`) en waar een huis in de verte verspringt (`stadAchterRijen`).
 - **De lucht** (`lucht: {wolken, vogels, gloed}` in `stad`, `STAD_LUCHT`, `stadLucht`, `luchtWolken`, `stadReigers`): wolken
   uit Grok in de stijl van de rotsen (`design/stad/verte/wolk_1..8.png`, gefacetteerd, middaglicht), witte reigers in een
   losse V in plaats van de gieren (met een dun grijs randje, zodat ze ook voor een wolk te zien zijn), en een warme gloed

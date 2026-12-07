@@ -7,8 +7,8 @@ Waar je elk nieuw omgevingsasset naast de stad en Amir zet voordat het het spel 
 - `TEST_97`: de rand van Ishmul (wit zand, daglicht) op dezelfde wereld-x als de linkeroever van Ishmul: een huis van twee,
   het hoge huis van drie, dan savanne met de goedgekeurde hutten (`hut_rond`, `hut_koepel_groot`, `hut_koepel_hoog`) en
   de rots. Amir begint bij -2900, vredig.
-- De rijen huizen in de verte lopen hier door tot boven de hutten (in Ishmul niet); nog niet uitgezocht waarom
-  (`stadAchterRanden`, met andere achterTot en een derde gevel bleef het zo). Voor de proef niet erg.
+- De rijen huizen in de verte houden hier op als in Ishmul: een trap, de voorste rij achter het hoge huis (`stadAchterRanden`,
+  zie "De rotsreuzen" in `notities/multiplayer.md`). Eerder liepen ze door tot boven de hutten.
 
 ## Het paneel (STIJLPROEF)
 Alleen in een level met `stijlproef: true` (via `readLevel`). `stijlproefZet` uit `setLevel`.

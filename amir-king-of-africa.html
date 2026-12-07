@@ -42267,16 +42267,20 @@ function stadAchterBeeld(AB, V, rechts, groundY){
 // Elke rij houdt op bij een vast huis van zichzelf: het eerste huis is huis k (k * stap op de rij), en dat schuift met
 // zijn rij mee. Er springt dus nooit een huis weg of erbij, en er staat nooit een half huis, ook niet doorzichtig (dat
 // zag je eerder achter het huis aan de straat). k komt een keer per level en schermmaat uit twee eisen:
-// 1. staat de linkermuur van het meest linkse huis aan de straat aan de linkerkant van het scherm, dan begint elke rij
-//    daar al: rechts ervan zie je dus nooit lucht tussen de huizen (de klacht bij de brug van Ishmul). Verder naar
+// 1. staat de eerste opening tussen de huizen aan de straat (rechts van de huizen die muur tegen muur vanaf het meest
+//    linkse huis staan, in Ishmul de steeg naast het hoge huis) aan de linkerkant van het scherm, dan begint de voorste
+//    rij daar al: rechts ervan zie je dus nooit lucht tussen de huizen (de klacht bij de brug van Ishmul). Verder naar
 //    rechts schuift het huis aan de straat sneller weg dan de verte, dus dan geldt het ook. Gerekend met zoom
-//    STAD_RAND.zoom: de meekijkende camera zit op 0,75 tot 0,8, wat lager is geeft speling
-// 2. aan de linkerkant van het level (bij de rots, cliffs) loopt de middelste rij verder door dan de verste: zo staat
-//    onder de verste rij altijd een huis, en zie je de nevel eronder nooit als een plat blauw vak. Naar rechts schuift de
-//    middelste rij sneller, dus daar geldt het ook
-// Met de camera links staat de stad in de verte dus een stuk voorbij het huis aan de straat, boven de savanne, en houdt
-// hij op met een heel huis. achterTot is daarbij een extra grens: verder naar rechts dan die wereld-x (op de parallax
-// van de rij) begint geen rij
+//    STAD_RAND.zoom: de meekijkende camera zit op 0,75 tot 0,8, wat lager is geeft speling. Alleen de voorste rij: die
+//    vult een steeg tot de grond. Gold het voor elke rij, dan liepen de lage rijen (trage parallax) tot de rots door en
+//    verdwenen de rotsreuzen van Ishmul achter de huizen (27-11 tot 07-12-2026)
+// 2. aan de linkerkant van het level (bij de rots, cliffs) begint de verste rij (de daken) rechts van de middelste: zo
+//    staat onder de daken altijd een huis, en zie je de nevel eronder nooit als een plat blauw vak. Naar rechts schuift
+//    de middelste rij sneller, dus daar geldt het ook. De daken schuiven daarvoor naar rechts, niet de middelste rij naar
+//    links
+// Verder houdt elke rij op bij achterTot: verder naar links dan die wereld-x (op de parallax van de rij) begint geen rij.
+// Met de camera links houdt de stad in de verte dus op als een trap van hele huizen, de voorste rij het verst, en
+// daarlinks staat het achterbeeld in de lucht
 const STAD_RAND = { zoom: 0.85 };
 let stadRandCache = null;
 function stadAchterRandMaat(R, rij, f0){
@@ -42289,24 +42293,32 @@ function stadAchterRanden(S, f0, seed){
   const sleutel = level.name + '|' + W + '|' + H + '|' + seed;
   if (!stadRandCache || stadRandCache.sleutel !== sleutel){
     const sc = nowScale(), m = 0.02 * W;
-    let L = Infinity;
-    for (const g of (S.gevels || [])) L = Math.min(L, stadGevelMaat(g, sc).left);
-    const w0 = L + W / (2 * STAD_RAND.zoom);                 // eis 1: de camera waar die muur links op het scherm staat
+    // de eerste opening aan de straat: de rechterkant van de huizen die muur tegen muur vanaf het meest linkse huis staan
+    // (bij Ishmul de steeg rechts van het hoge huis). Links daarvan dekt het huis aan de straat de verte zelf af
+    const huizen = (S.gevels || []).map(g => stadGevelMaat(g, sc)).sort((a, b) => a.left - b.left);
+    let G = huizen.length ? huizen[0].left : Infinity;
+    if (huizen.length){ G = huizen[0].right; for (const h of huizen) if (h.left <= G + 2) G = Math.max(G, h.right); }
+    const w0 = G + W / (2 * STAD_RAND.zoom);                 // eis 1: de camera waar die opening links op het scherm staat
     const kl = (level.cliffs || []).map(c => c.x);
     const wMin = kl.length ? Math.min(...kl) : (Number.isFinite(w0) ? w0 : S.achterTot) - 2 * W;   // eis 2: de camera bij de rots
     // de rand op het scherm van plek k: k * stap - W / 4 - wereld * par (+ voor de daken het overhangende stuk)
+    // elke rij houdt op bij achterTot; alleen de voorste rij loopt verder door als eis 1 dat vraagt: die is hoog genoeg om
+    // een steeg tot de grond te vullen, en de rijen erachter staan er hoger boven. Zo blijft links van de stad lucht met
+    // het achterbeeld (de rotsreuzen van Ishmul), en houdt de verte op als een trap: de voorste rij het verst
+    const voor = STAD.rijen.length - 1;
     const k = STAD.rijen.map((R, rij) => {
       const { stap } = stadAchterRandMaat(R, rij, f0);
       let kk = Math.floor((W * 0.75 + S.achterTot * R.par) / stap);           // niet rechts van achterTot
-      if (Number.isFinite(w0)) kk = Math.min(kk, Math.floor((W / 4 - m + w0 * R.par) / stap));
+      if (rij === voor && Number.isFinite(w0)) kk = Math.min(kk, Math.floor((W / 4 - m + w0 * R.par) / stap));
       return kk;
     });
-    // eis 2: de rij voor de verste (met de nevel eronder) bij de rots minstens m links van de verste. De voorste rij hoeft
+    // eis 2: de rij voor de verste (met de nevel eronder) bij de rots minstens m links van de verste. Dat haalt de verste
+    // rij naar rechts in, niet de rij ervoor naar links (die liep anders over het achterbeeld heen). De voorste rij hoeft
     // niet: de muren van een rij huizen lopen door tot de grond, daar is geen nevel onder te zien
     for (let rij = 1; rij < Math.min(2, STAD.rijen.length); rij++){
       const R = STAD.rijen[rij], A = STAD.rijen[rij - 1], sa = stadAchterRandMaat(A, rij - 1, f0).stap, st = stadAchterRandMaat(R, rij, f0).stap;
-      const achter = k[rij - 1] * sa - W / 4 - wMin * A.par;
-      k[rij] = Math.min(k[rij], Math.floor((achter - m + W / 4 + wMin * R.par) / st));
+      const ervoor = k[rij] * st - W / 4 - wMin * R.par;
+      k[rij - 1] = Math.max(k[rij - 1], Math.ceil((ervoor + m + W / 4 + wMin * A.par) / sa));
     }
     stadRandCache = { sleutel, k };
   }

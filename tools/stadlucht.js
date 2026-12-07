@@ -2,7 +2,7 @@
 // stadlucht.js: lucht tussen de huizen van de stad nameten.
 //
 // Met achterTot houden de rijen huizen in de verte op een grens op, en links daarvan is lucht boven de savanne
-// (Ishmul). Die rand mag op het scherm nooit rechts van de linkermuur van het meest linkse huis aan de straat liggen:
+// (Ishmul). De rand van de voorste rij (die vult een steeg tot de grond) mag op het scherm nooit rechts van de linkermuur van het meest linkse huis aan de straat liggen:
 // dan zie je boven een laag huis blauwe lucht waar de stad hoort (zo stond het in Ishmul, op de brug). Dit script laadt
 // elk level met stad.achterTot (en de Co-op maps) in Chromium, loopt de camera over de hele straat en meldt FOUT op elke
 // plek waar de verte te vroeg ophoudt. En FOUT als een huis in de verte in een keer verdwijnt of verschijnt: de rand van
@@ -101,7 +101,8 @@ function server(){
           // de huizen aan de straat op het scherm, met de camera van dat beeld (niet Amir: de camera kijkt vooruit) en de zoom:
           // de verte staat buiten de zoom, de huizen aan de straat erin
           const sc = nowScale(), huizen = (level.stad.gevels || []).map(g => { const m = stadGevelMaat(g, sc); const z = stadAchterZoom; return [W / 2 + (m.left - stadAchterCam) * z, W / 2 + (m.right - stadAchterCam) * z]; });
-          const links = Math.min(...huizen.map(h => h[0])), rand = stadAchterRand;
+          // de voorste rij vult een opening tussen de huizen tot de grond; de rijen erachter mogen eerder ophouden (een trap)
+          const links = Math.min(...huizen.map(h => h[0])), voorste = stadAchterRijen[stadAchterRijen.length - 1], rand = voorste ? voorste.gx : stadAchterRand;
           // tussen de linkermuur van de stad en de rand van de verte: elk stuk in beeld dat geen huis aan de straat dekt is lucht
           let lucht = 0;
           if (rand != null) for (let px = Math.max(0, Math.ceil(links)); px < Math.min(W, rand - 1); px++)
