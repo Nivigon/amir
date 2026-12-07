@@ -249,6 +249,17 @@ Met `treden: true` op een castellum spring je op elk bekken: de voorrand van elk
 de tint van het level: zijn plaat heet dan `fontein_castellum_tint` (`fonteinSleutel`), die `tintNiet` niet uitzondert. In
 Stad 17 houdt hij zijn oker (zonder `tint`).
 
+De treden liggen op de voorrand van elk bekken (de bovenkant van de stenen ring), niet op het water erachter: anders
+stond Amir met zijn voeten in het bovenste bekken.
+
+Het geschilderde water in de plaat beweegt (`fonteinMasker`, `S.vallen`, `S.komVan`): het spel leest een keer het blauw uit
+de bronplaat als masker en legt daar ons water overheen, rimpels en glinsters op de bekkens en een vallend gordijn
+(`waterValGordijn`) op de straal uit de leeuwenbek en de zes stroompjes over de bekkens. De twee lange slierten van vroeger
+(`over`) tekent de castellum dan niet meer.
+
+Met `diep` (0 tot 1) op een fontein staat hij verder naar achteren op het plein: kleiner en zijn voet iets hoger
+(`FONTEIN_DIEP`, `m.voet`, `m.u`); de rand, de treden en de plons gaan mee. Geen level gebruikt het nog.
+
 ## Wat er beweegt
 
 - `waterStap(dt)`: de klok (speltijd, stil in de pauze), de druppels (`waterDruppels`, als streepjes in hun vliegrichting),
