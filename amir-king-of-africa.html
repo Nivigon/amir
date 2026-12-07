@@ -24735,7 +24735,6 @@ function gkInslag(){
   gkSchaal = sc;
   hitstop = Math.max(hitstop, GK.stop); shake = Math.max(shake, GK.schok);
   mistStoot(tip, 0.85, 45, dir * -520);                      // de klap duwt de mist weg, en het gat rolt met de golf mee naar voren
-  if (reinaWolk) reinaWolkKlap(tip);                        // en de zandwolk van Reina vliegt weg (REINA_WOLK)
   gkId++; sweepId++;                                        // een nieuwe zwaai: elke vijand een keer
   let ber = (GK.bereik[straalBurst() ? 'lang' : (typeof duoKeuze !== 'undefined' && duoKeuze.gkBereik) || 'middel'] || 2) * CHAR_H * sc;   // ontketend (STRAAL): het lange bereik
   gkRaak = { vloer, x0: px - dir * 0.08 * CHAR_H * sc, tip, front: tip, staart: px - dir * 0.08 * CHAR_H * sc, dir, ver: tip + dir * ber, t: 0,
@@ -24748,6 +24747,7 @@ function gkInslag(){
              traagK: stokTalentWaarde('stok_slam2', 'traagK', 1) };   // Crushing Slam: de vijand loopt daarna trager
   const rand = gkRandVoor(px, tip, dir, vloer);             // een ravijn vlak voor hem: de golf komt er niet overheen
   if (rand != null){ gkRaak.tip = gkRaak.front = gkRaak.ver = gkRaak.onderTot = rand; ber = 0; }
+  if (reinaWolk) reinaWolkKlap(rand ?? tip, dir, ber);              // en een gat in de zandwolk van Reina, zo ver als de golf (REINA_WOLK)
   const groei = gkGroeiNu();
   gkKlapBeeld(rand ?? tip, tip2, dir, sc, ber, vloer, groei);
   if (pvp) pvpZend({ t: 'gk', x: Math.round(rand ?? tip), x2: Math.round(tip2), d: dir, b: Math.round(ber / sc), v: Math.round(vloer),   // de anderen zien de klap ook
@@ -65283,7 +65283,7 @@ function reinaBloed(s, veel){                                   // een spat bloe
 function hitReina(s, soort){
   if (s.st === 'dood' || s.st === 'weg' || s.inv > 0 || !REINA_DATA) return false;
   hits++; hitsEl.textContent = hits;
-  const open = reinaOpen(s);
+  const open = reinaOpen(s) && !reinaGkKlap(s);   // de grondklap die haar uit de wolk blies telt gewoon (REINA_WOLK.klap)
   const schade = open ? (soort === 'worp' ? REINA.borstWorp : REINA.borst) : 1;
   if (s.st === 'stof'){ s.tellT = 0; s.tellK = null; reinaStofGevonden(s); }      // gevonden in de wolk: hij scheurt open en ze wankelt eruit
   else if (soort === 'worp' && !open && !reinaWolk) s.scrapeKlaar = true;   // een worp van afstand: haar antwoord is de sand scrape
@@ -65426,7 +65426,9 @@ function reinaFlare(s, im, x0, y0, g, kol, a){
 // haar van afstand met een worp raakt terwijl ze niet open is: zo antwoordt ze op wie haar op afstand houdt.
 const REINA_WOLK = {
   van: 1.3, tot: 4.5,              // de scrape alleen als Amir zo ver weg staat (Amir-lengtes)
-  voor: 0.6, achter: 3.1,          // de wolk loopt van zoveel Amir voor haar (jouw kant) tot zoveel achter haar
+  voor: 0.6, achter: 3.1,          // de wolk loopt van zoveel Amir voor haar tot zoveel achter haar (ze staat met haar rug naar Amir: achter is jouw kant)
+  voorAmir: 0.6, minNaar: 1.2,     // naar Amir toe houdt hij zoveel Amir voor hem op, maar loopt minstens zo ver
+  klap: { gat: 1.6, rand: 0.5 },   // de grondklap blaast alleen een gat waar de golf komt (s dat het open blijft, en zoveel Amir erbuiten)
   hoog: 1.75,                      // tot zo hoog (Amir)
   n: 44,                           // aantal pluimen
   heel: 5.2, uit: 1.4,             // zo lang staat hij dicht na de scrape (s), en zo lang dunt hij uit
@@ -65458,7 +65460,10 @@ function reinaWolkBlobVan(kleur){
 }
 // de wolk begint als ze het schild over de grond haalt: van voor haar tot ver achter haar
 function reinaWolkMaak(s){
-  const A = reinaA(), lijf = reinaLijfX(s), a = lijf + s.face * REINA_WOLK.voor * A, b = lijf - s.face * REINA_WOLK.achter * A;
+  // de wolk rolt naar Amir toe en houdt even voor hem op (REINA_WOLK.voorAmir), zodat hij er niet meteen in staat
+  const A = reinaA(), lijf = reinaLijfX(s), ver = Math.abs(playerX() - lijf) / A;
+  const naar = Math.max(REINA_WOLK.minNaar, Math.min(REINA_WOLK.achter, ver - REINA_WOLK.voorAmir));
+  const a = lijf + s.face * REINA_WOLK.voor * A, b = lijf - s.face * naar * A;
   reinaWolk = { s, c: (a + b) / 2, hw: Math.abs(a - b) / 2, base: s.base || 0, t: 0, life: 99, uitT: 0, puffs: [], gaten: [],
                 kleur: reinaWolkKleur(lijf), ax: playerX() };
 }
@@ -65503,14 +65508,26 @@ function reinaWolkStoot(wx, kracht, kant){
   }
   W.gaten.push({ x: wx, r, k: Math.min(1, 0.55 + 0.35 * kracht), t: 0, duur: 0.8 + 0.5 * kracht });
 }
-// de grondklap: de hele wolk vliegt weg, en zit zij erin, dan staat ze open
-function reinaWolkKlap(wx){
-  const W = reinaWolk; if (!W || Math.abs(wx - W.c) > W.hw + 1.6 * reinaA()) return;
-  for (const p of W.puffs){ const z = p.x >= wx ? 1 : -1; p.vox += z * (700 + Math.random() * 700); p.voh += 200 + Math.random() * 300; }
-  W.life = Math.min(W.life, W.t); W.uitT = Math.max(W.uitT, REINA_WOLK.uit * 0.55);
-  const s = W.s;
-  if (s && s.st === 'stof'){ reinaEind(s); s.tellT = 0; s.face = playerX() >= reinaLijfX(s) ? 1 : -1; reinaZet(s, 'idle', 'open'); reinaStem(s, 'pijn', true); }
+// de grondklap: alleen waar de golf komt vliegt het stof weg, een gat dat in REINA_WOLK.klap.gat dichtloopt.
+// Zit zij in dat gat, dan is ze gevonden: de golf raakt haar gewoon (niet dubbel, reinaGkKlap) en ze wankelt open de wolk uit.
+// Mis je haar, dan weet ze waar je staat en springt ze er meteen uit (de korte flits).
+function reinaWolkKlap(wx, dir, ber){
+  const W = reinaWolk; if (!W) return;
+  const A = reinaA(), m = REINA_WOLK.klap.rand * A;
+  const lo = Math.min(wx - dir * m, wx + dir * ber) - m, hi = Math.max(wx - dir * m, wx + dir * ber) + m;
+  if (hi < W.c - W.hw || lo > W.c + W.hw) return;
+  for (const p of W.puffs){ const x = p.x + p.ox; if (x < lo || x > hi) continue;
+    p.vox += dir * (500 + Math.random() * 600); p.voh += 160 + Math.random() * 260; }
+  W.gaten.push({ x: (lo + hi) / 2, r: (hi - lo) / 2, k: 1, t: 0, duur: REINA_WOLK.klap.gat });
+  const s = W.s; if (!s || s.st !== 'stof') return;
+  const lx = reinaLijfX(s);
+  if (lx >= lo && lx <= hi){
+    s.gkKlapId = gkId;
+    reinaEind(s); s.tellT = 0; s.tellK = null; s.face = playerX() >= lx ? 1 : -1; reinaZet(s, 'idle', 'open'); reinaStem(s, 'pijn', true);
+    W.life = Math.min(W.life, W.t + REINA_WOLK.naUit);
+  } else if (!(s.tellT > 0) && !dead) reinaStofTell(s, 'uitval', REINA_WOLK.tell.kort);
 }
+function reinaGkKlap(s){ return !!gkRaak && s.gkKlapId === gkId; }   // de golf die haar uit de wolk blies: geen open treffer
 function reinaWolkStap(dt){
   const W = reinaWolk; if (!W) return;
   W.t += dt;
@@ -65601,8 +65618,8 @@ function reinaStofGevonden(s){
   const W = reinaWolk;
   if (W && W.s === s){ reinaWolkStoot(reinaLijfX(s), 1.5); W.life = Math.min(W.life, W.t + 0.5); }
 }
-function reinaScrapeStart(s){
-  s.scrapeKlaar = false; s.face = playerX() >= reinaLijfX(s) ? 1 : -1;
+function reinaScrapeStart(s){                   // met haar rug naar Amir: ze grijnst over haar schouder en schraapt het zand naar hem toe
+  s.scrapeKlaar = false; s.face = playerX() >= reinaLijfX(s) ? -1 : 1;
   reinaZet(s, 'overgang', 'scrape');
 }
 // het voorste schild alleen: de robijnen voor de rok (het schild aan de kant waar ze naar kijkt)
