@@ -1168,6 +1168,10 @@ layouts" (rechts een paneel, links blijft de winkelkamer met de marktman zichtba
   `C.vertrek` en stuurt `wkvertrek`; iedereen toont "Leaving in 3..." (`mpcVertrekToon`, ook in de banner). Not ready stopt het
   (de host stuurt `wkvertrek` met `aan: false`). Bij nul stuurt de host `winkelUit` (`mpcVertrekStap`, vanuit `pvpStap`, ook
   in de pauze van Co-op solo).
+- **Wie al Ready is** (07-12-2026, op verzoek): heb je zelf Ready gedrukt, dan staat bovenin per speler een kaartje (`#wkteam`,
+  `wkTeamToon`, elk beeld vanuit `pvpStap`, de DOM alleen als de stand verandert): groen met een vinkje en Ready, of Not ready.
+  De banner noemt op wie je wacht bij naam ("Ready. Waiting for Sam..."). Niet in Co-op solo en niet in de episode (geen Ready);
+  wel in het Duel.
 
 
 ## De outfits van Mkuki (22-11-2026)
