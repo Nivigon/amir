@@ -1,7 +1,7 @@
 # Stem van de stadswacht van Ishmul
 
 ElevenLabs, stem "Stadswacht Ishmul" (Voice Design v3, Malinees/Bambara-accent, droog en zakelijk), Eleven v4.
-Getrimd en genormaliseerd (loudnorm I=-16, mono, 96 kbps). Nog nergens in het spel aangesloten.
+Getrimd en genormaliseerd (loudnorm I=-16, mono, 96 kbps). In het spel: de stadswacht van de Water Court in Ishmul (`WACHT.geluid`, `wachtGeluid`).
 
 | bestand | tekst |
 | --- | --- |

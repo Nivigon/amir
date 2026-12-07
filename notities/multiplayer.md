@@ -797,10 +797,17 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
   (`naarWinkel`, de baaskist eerst leeg met "Empty the veteran's chest first").
 - **Het bord** (`#wcbord`, `wcBordToon` uit `pvpStap`): "The water court is open", "You must go" en een pijl naar rechts, zolang je
   er nog niet bent; na de Ready "Everyone is ready", "Head back to Ishmul" en een pijl naar links, zolang je nog niet terug bent.
-- **De grens**: de dorpeling in `smaragd` op `WC.dorpX` (270, een `volk` van de stad). Ben je voorbij `WC.grens` (340), dan houdt
+- **De grens**: de stadswacht (`WACHT`, rol `wc` in `stadswachten`) op `WC.dorpX` (270), op de looplijn zoals Amir en de vijanden.
+  Tot 07-12-2026 stond daar een dorpeling in `smaragd`. Ben je voorbij `WC.grens` (340), dan houdt
   `wcKlem` je daar tot de fase `terug` is (in een huis gelden de muren van het huis).
-- **Ready**: E bij de dorpeling (`wcE`): de eerste vraagt "Are you ready for the next round? (E)", een tweede binnen 3 s is Ready
-  (`mpcKlaarDruk`), en Ready is E weer Not ready. Zijn wolkje (`wcTeken`) zegt daarna hoeveel er Ready zijn of dat iedereen klaar is.
+- **Ready**: E bij de stadswacht (`wcE`, hij praat met de clip `praat`): de eerste vraagt "Are you ready for the next round? (E)", een tweede binnen 3 s is Ready
+  (`mpcKlaarDruk`), en Ready is E weer Not ready. Zijn wolkje (`wcTeken`, `wachtWolkTeken`) zegt daarna hoeveel er Ready zijn of dat iedereen klaar is.
+  Zijn stem (`sounds/stadswacht/`, `wachtGeluid`): de groet in het Bambara bij de eerste E (`groet` of `groet_ochtend`, bij Clear night
+  `groet_avond`), `welkom` als je de Water Court binnenkomt, `nietklaar` bij Ready als het team nog niet klaar is, `watching` als
+  iedereen klaar is of je alleen speelt.
+- **De poortwacht**: een tweede stadswacht (rol `poort`) op `WC.poortX` (5250), voor de dichte stadspoort aan het eind. E
+  (`wachtPoortE`): hij praat, zegt `spionnen`, `watching` of de groet (knikkerzak), en zijn wolkje zegt "At this moment you can't
+  go further into Ishmul" (`wachtPoortTeken`).
   Ready kan alleen bij de guard (op verzoek, 07-12-2026): het winkelscherm heeft hier geen Ready-knop en R doet niets
   (`mpcKlaarDruk(vanGuard)`, zonder `true` een hint naar de guard). Zolang je in de Water Court bent en nog niet Ready, staat dat
   in wit op het bord (`hint`, met een pijl naar hem als je meer dan twee Amir voorbij hem staat; niet bij hem, daar zegt hij het
