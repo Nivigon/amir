@@ -128,7 +128,7 @@ baas voelen.
   ze schiet weg en remt pas vlak voor de landing (`1 - (1 - p)^1,7`). Afstand: `dunkAf` 2,2 en `dunkSprong` 2,3 Amir, minstens
   `dunkStap` 0,6. Bij de landing hitstop 0,06 (0,1 als hij raakt), meer schudden en stof naar twee kanten. Daarna open op
   `dunkFps.open` (34), zo'n 0,9 s. Gemeten met de klaarstand op 1,6 en 2,1 Amir: de klap na 0,7 s (was 1,6 tot 1,9 s).
-- **Geluiden**, tijdelijk geleend: geraakt `brutus_hit1` tot `6` uit een zak om de beurt (naast `brutus_speerraak`), open
+- **Geluiden** (de stem is inmiddels haar eigen, zie "De stem" hieronder), eerst geleend: geraakt `brutus_hit1` tot `6` uit een zak om de beurt (naast `brutus_speerraak`), open
   `bijl_raak` erbij; haar pijnkreet `zweepgeraakt` 1,3 keer hoger (`reinaHoog`), 1 op 2 uit een dubbele zak; licht geraakt
   zonder kreet `schildgrom` hoger. De dunk: `kop_zoef` bij de afzet en de klap, de landing `bijl_grond` met `bavland`, raakt hij
   Amir dan `brutus_inslag` met `houtraak`. De ren: `murc_stap` zacht op beeld 7 en 19; remmen `murc_slip`; de dash `murc_aanzet`.
@@ -154,3 +154,32 @@ een contactblad (oud boven, nieuw onder).
 
 Bekend: de punten van de gerafelde zoom blijven hier en daar bruin (leest als een stoffige zoom), en in de dood (plat) zitten
 een paar bruine vlekken in de rok. Het randlicht van de zon (`persLicht`) krijgt ze nog niet, net als Reinier.
+
+## De stem (07-12-2026)
+
+Haar eigen stem uit ElevenLabs: de stem **Reina v2** (Voice Design v3, een oude Hausa-matriarch, koel en beheerst, als krijger
+geremixt: kort en strak). De teksten zijn Engels met accentspelling ("Hardah", "dey", "shakin'"), zodat het accent blijft. De
+effort-geluiden komen uit Text to Speech met Eleven v3 op Stability Creative (Sound Effects kan de stem niet). Getrimd en op
+-16 LUFS gezet met de ffmpeg-regel uit de skill `elevenlabs-stemmen`. Alles in `sounds/`:
+
+| bestand | wat | wanneer (code) |
+| --- | --- | --- |
+| `reina_aankondig.mp3` | "I bury fathers." | een keer, als ze Amir voor het eerst ziet (`s.gezien`, in `rust`) |
+| `reina_jab.mp3` | "Hah!" | de jab, bij de zoef (beeld 34) |
+| `reina_kracht1/2.mp3` | krachtkreet | de afzet van de dunk en de slag van de dash (zak) |
+| `reina_brul.mp3` | de krijs (Screech) | de brul, beeld 25 (was `rei_brul`) |
+| `reina_hit1` tot `4.mp3` | korte kreun, uitademing | licht geraakt, 1 op 2 (zak `pijnZak`) |
+| `reina_pijn.mp3` | pijnkreet | licht geraakt (de andere helft), en zwaar geraakt |
+| `reina_vloek.mp3` | "Hah! SHEGE!" | zwaar geraakt (open), 3 op 6 (zak `zwaarZak`, met de pijnkreet) |
+| `reina_dood.mp3` | doodskreet | haar dood, in `hitReina` |
+| `reina_staydown.mp3` | "Stay down." | na een dunk of dash die raakt, 2 op 6 (`stayZak`), 0,45 s na de klap |
+| `reina_knieen1/2.mp3` | "Your knees are shakin'" met een vals lachje | na elke slag die raakt als Amir op zijn laatste leven staat, 2 op 4 (`knieZak`) |
+| `reina_karfi1/2.mp3` | "Karfi. Hardah skin." | **nog niet gekoppeld**: voor een buff die er nog niet is (levende vijanden om haar heen krijgen een extra leven). Geladen in `reinaGeluid.karfi`; zeg hem met `reinaStem(s, 'karfi')` als de buff afgaat |
+
+Zo werkt het: `reinaStem(s, soort, voor)` zegt een regel en houdt haar mond zolang hij duurt (`REINA.stemDuur`, `s.stemT`), zodat
+twee regels niet over elkaar heen praten. Een treffer, de brul en de dood gaan met `voor` altijd door. Een soort met meer bestanden
+(kracht, knieen, karfi, hit) trekt uit een knikkerzak per soort. Het volume per soort staat in `REINA.vol`. De taunts lopen via
+`reinaTaunt` (een tel na de klap, niet als Amir dood is of zij al dood is).
+
+**Sandscrape** (de veeg van Reina, de animatie wordt nu gemaakt): gebruik het geluid van Amirs stofveeg, `sounds/stofveeg.mp3`
+(`STOFA.snd`, piekt van 0,15 tot 0,45 s), via `banStemmen` in `reinaGeluid` en `reinaZeg` op het beeld waar haar schild de grond raakt.

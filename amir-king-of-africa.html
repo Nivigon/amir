@@ -64932,7 +64932,11 @@ const REINA = {
   bang: { max: 3.2 },              // Amir loopt hooguit zo lang bang weg (de slag van de dash maakt er eerder een eind aan)
   doodLig: 2.2,                    // na de dood zo lang liggen, dan vervagen
   vol: { zoef: 0.8, hout: 0.9, grond: 0.9, brul: 1, raak: 0.8, slag: 0.7, afzet: 0.8, val: 0.9,
-         hit: 0.75, crit: 0.85, pijn: 0.8, inslag: 0.95, land: 0.85, stap: 0.35, aanzet: 0.8, slip: 0.6, grom: 0.7 }
+         hit: 0.8, crit: 0.85, pijn: 0.85, inslag: 0.95, land: 0.85, stap: 0.35, aanzet: 0.8, slip: 0.6,
+         // haar eigen stem (ElevenLabs, stem Reina v2, 07-12-2026; zie "De stem" in notities/reina.md)
+         vloek: 0.85, jab: 0.8, kracht: 0.85, dood: 0.9, aankondig: 0.95, staydown: 0.9, knieen: 0.9, karfi: 0.9 },
+  // hoe lang elke stemregel duurt (s): zolang zegt ze niets anders, behalve een treffer of de dood (reinaStem)
+  stemDuur: { hit: 0.5, pijn: 0.65, vloek: 2.8, jab: 0.7, kracht: 1.2, dood: 3, aankondig: 2.3, staydown: 2.3, knieen: 2.9, karfi: 2.3, brul: 2.5 }
 };
 let REINA_DATA = null, reinaBezig = false, reinaGeluid = null, reinaBang = null;
 // start en stop zitten vast aan haar lijf: in de beelden schuift ze eerst 40 pixels naar voren en dan in een keer 48 terug
@@ -64943,13 +64947,18 @@ const reinaBank = {};
 function reinaLaad(){
   laadNodig('reina');
   if (!reinaGeluid) reinaGeluid = { zoef: banStemmen('sounds/kop_zoef.mp3', 2), hout: banStemmen('sounds/houtraak.mp3', 2),
-    grond: banStemmen('sounds/bijl_grond.mp3', 1), brul: banStemmen('sounds/rei_brul.mp3', 1), raak: banStemmen('sounds/brutus_speerraak.mp3', 3),
+    grond: banStemmen('sounds/bijl_grond.mp3', 1), brul: banStemmen('sounds/reina_brul.mp3', 1), raak: banStemmen('sounds/brutus_speerraak.mp3', 3),
     slag: banStemmen('sounds/banditslag.mp3', 2), afzet: banStemmen('sounds/banditafzet.mp3', 1), val: banStemmen('sounds/kooihitground.mp3', 1),
-    // tijdelijk geleend tot ze een eigen stem heeft: de treffers om de beurt, de pijn hoger afgespeeld (een oude vrouw)
-    hit: [1, 2, 3, 4, 5, 6].map(k => banStemmen('sounds/brutus_hit' + k + '.mp3', 1)), crit: banStemmen('sounds/bijl_raak.mp3', 2),
-    pijn: reinaHoog(banStemmen('sounds/zweepgeraakt.mp3', 2), 1.3), inslag: banStemmen('sounds/brutus_inslag.mp3', 1),
+    // haar eigen stem: de treffers om de beurt (een zak), de pijnkreet, de vloek op een harde treffer, de kreten bij haar
+    // aanvallen, de aankondiging, de taunts en de dood; karfi is voor de buff die er nog niet is
+    hit: [1, 2, 3, 4].map(k => banStemmen('sounds/reina_hit' + k + '.mp3', 1)), crit: banStemmen('sounds/bijl_raak.mp3', 2),
+    pijn: banStemmen('sounds/reina_pijn.mp3', 1), vloek: banStemmen('sounds/reina_vloek.mp3', 1),
+    jab: banStemmen('sounds/reina_jab.mp3', 1), kracht: [1, 2].map(k => banStemmen('sounds/reina_kracht' + k + '.mp3', 1)),
+    dood: banStemmen('sounds/reina_dood.mp3', 1), aankondig: banStemmen('sounds/reina_aankondig.mp3', 1),
+    staydown: banStemmen('sounds/reina_staydown.mp3', 1), knieen: [1, 2].map(k => banStemmen('sounds/reina_knieen' + k + '.mp3', 1)),
+    karfi: [1, 2].map(k => banStemmen('sounds/reina_karfi' + k + '.mp3', 1)), inslag: banStemmen('sounds/brutus_inslag.mp3', 1),
     land: banStemmen('sounds/bavland.mp3', 1), stap: banStemmen('sounds/murc_stap.mp3', 3), aanzet: banStemmen('sounds/murc_aanzet.mp3', 1),
-    slip: banStemmen('sounds/murc_slip.mp3', 1), grom: reinaHoog(banStemmen('sounds/schildgrom.mp3', 1), 1.2) };
+    slip: banStemmen('sounds/murc_slip.mp3', 1) };
   if (REINA_DATA || reinaBezig) return;
   reinaBezig = true; laadJsonOpen++;
   fetch(REINA_ROOT + 'reina.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
@@ -64973,6 +64982,22 @@ function reinaVrij(){
 function reinaZeg(k, i){
   const g = reinaGeluid && reinaGeluid[k]; if (!g) return;
   banStemSpeel(Array.isArray(g) ? g[i || 0] : g, REINA.vol[k]);
+}
+// haar stem: een regel tegelijk. Zolang ze praat (s.stemT) slaat ze een nieuwe regel over, behalve met `voor`
+// (een treffer, de dood): die gaat altijd door. Een pool (kracht, knieen, karfi) trekt uit een knikkerzak.
+function reinaStem(s, k, voor){
+  if (!voor && s.stemT > 0) return false;
+  const g = reinaGeluid && reinaGeluid[k]; if (!g) return false;
+  const i = Array.isArray(g) ? reinaTrek(s, k + 'StemZak', () => g.map((_, j) => j)) : 0;
+  reinaZeg(k, i); s.stemT = REINA.stemDuur[k] || 0.6;
+  return true;
+}
+// een taunt als haar slag raakt, een tel later (na de klap): staat Amir op zijn laatste leven "Your knees are shaking",
+// anders na een zware slag (dunk, dash) "Stay down". Sfeer, dus een dubbele zak (rule 16): knieen 2 op 4, staydown 2 op 6
+function reinaTaunt(s, zwaar){
+  if (dead) return;
+  if (lives <= 1){ if (reinaTrek(s, 'knieZak', () => [1, 1, 0, 0])){ s.tauntK = 'knieen'; s.tauntT = 0.45; } }
+  else if (zwaar && reinaTrek(s, 'stayZak', () => [1, 1, 0, 0, 0, 0])){ s.tauntK = 'staydown'; s.tauntT = 0.45; }
 }
 function reinaHoog(st, rate){                    // een stem hoger afspelen (zonder de toon vast te houden)
   for (const a of st.pool){ a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = false; a.playbackRate = rate; a.defaultPlaybackRate = rate; }
@@ -65065,6 +65090,8 @@ function updateReina(s, dt, plats, cliff){
   if (s.inv > 0) s.inv = Math.max(0, s.inv - dt);
   if (s.schok > 0) s.schok = Math.max(0, s.schok - dt);
   s.adem += dt;
+  if (s.stemT > 0) s.stemT -= dt;
+  if (s.tauntK && (s.tauntT -= dt) <= 0){ if (!dead && s.st !== 'dood' && s.st !== 'weg') reinaStem(s, s.tauntK); s.tauntK = null; }
   reiFxStap(s, dt);
   const D = REINA_DATA; if (!D) return;
   const n = reinaAn(s).n;
@@ -65087,6 +65114,7 @@ function updateReina(s, dt, plats, cliff){
       else if (s.anim === 'idle'){ s.fi %= n; s.loerT -= dt; if (s.loerT <= 0) reinaZet(s, 'loer', 'rust'); }
       if (ver < REINA.zicht && !dead){
         s.face = naar;
+        if (!s.gezien){ s.gezien = true; reinaStem(s, 'aankondig'); }   // "I bury fathers": een keer, als ze hem voor het eerst ziet
         if (ver > REINA.renAf) reinaZet(s, 'start'); else reinaKlaar(s, 0.2);
       }
       return;
@@ -65120,15 +65148,15 @@ function updateReina(s, dt, plats, cliff){
       return;
     }
     case 'jab': {
-      if (!s.zoefGehad && i >= 34){ s.zoefGehad = true; reinaZeg('zoef'); reinaZeg('slag'); }
-      if (!s.raakGehad && i >= REINA.jab.raak){ s.raakGehad = true; if (reinaRaak(s, REINA.jab)){ reinaZeg('hout'); shake = Math.max(shake, 0.12); } }
+      if (!s.zoefGehad && i >= 34){ s.zoefGehad = true; reinaZeg('zoef'); reinaZeg('slag'); reinaStem(s, 'jab'); }
+      if (!s.raakGehad && i >= REINA.jab.raak){ s.raakGehad = true; if (reinaRaak(s, REINA.jab)){ reinaZeg('hout'); shake = Math.max(shake, 0.12); reinaTaunt(s); } }
       if (i >= n){ reinaEind(s); reinaNaAanval(s); }
       return;
     }
     case 'dunk': {
       // de hop: tussen beeld 18 en 60 schuift ze naar voren
       if (fiVorig < 18 && s.fi >= 18){                           // de afzet: meet hoe ver ze moet vliegen om voor hem neer te komen
-        s.face = naar; reinaZeg('afzet');
+        s.face = naar; reinaZeg('afzet'); reinaStem(s, 'kracht');
         const nodig = (playerX() - s.x) * s.face - REINA.dunkLand * reinaG();
         s.sprong = Math.max(REINA.dunkStap * A, Math.min(REINA.dunkSprong * A, nodig));
         s.lucht = 0; s.luchtGedaan = 0; reinaZeg('zoef');
@@ -65147,13 +65175,13 @@ function updateReina(s, dt, plats, cliff){
         const vx = s.x + s.face * REINA.dunk.reik * reinaG() * 0.6;
         for (let k = 0; k < 9; k++){ const z = k % 2 ? 1 : -1;           // stof naar twee kanten
           stofWolk(vx + z * Math.random() * 50, 2, s.base || 0, z * (80 + Math.random() * 200), 14 + Math.random() * 14, 0.6, 0.5); }
-        if (reinaRaak(s, REINA.dunk)){ reinaZeg('inslag'); reinaZeg('hout'); hitstop = Math.max(hitstop, 0.1); }
+        if (reinaRaak(s, REINA.dunk)){ reinaZeg('inslag'); reinaZeg('hout'); hitstop = Math.max(hitstop, 0.1); reinaTaunt(s, true); }
       }
       if (i >= n){ reinaEind(s); reinaNaAanval(s); }
       return;
     }
     case 'brul': {                                               // de tell (de robijnen flitsen), dan de krijs
-      if (!s.zoefGehad && i >= 25){ s.zoefGehad = true; reinaZeg('brul'); }
+      if (!s.zoefGehad && i >= 25){ s.zoefGehad = true; reinaStem(s, 'brul', true); }
       if (!s.raakGehad && i >= REINA.brulRaak){
         s.raakGehad = true; shake = Math.max(shake, 0.18);
         const voor = reinaVoor(s);
@@ -65178,12 +65206,12 @@ function updateReina(s, dt, plats, cliff){
         const nodig = voor - doel;                                 // bijblijven tot de slag
         if (nodig > 0) reinaMove(s, s.face * Math.min(nodig, REINA.dashV * V * dt));
       }
-      if (!s.zoefGehad && i >= sl.raak - 4){ s.zoefGehad = true; reinaZeg('zoef'); }
+      if (!s.zoefGehad && i >= sl.raak - 4){ s.zoefGehad = true; reinaZeg('zoef'); reinaStem(s, 'kracht'); }
       if (!s.raakGehad && i >= sl.raak){
         s.raakGehad = true;
         const raak = reinaRaak(s, sl);
         if (reinaBang && reinaBang.s === s) reinaBang = null;
-        if (raak){ reinaZeg('hout'); shake = Math.max(shake, 0.3); hitstop = Math.max(hitstop, 0.08); knock *= 1.8; }
+        if (raak){ reinaZeg('hout'); shake = Math.max(shake, 0.3); hitstop = Math.max(hitstop, 0.08); knock *= 1.8; reinaTaunt(s, true); }
       }
       if (i >= n){ reinaEind(s); reinaNaAanval(s); }
       return;
@@ -65238,14 +65266,19 @@ function hitReina(s, soort){
   s.hp -= schade * kovuStokK(s);                 // Kovu: de speciale treffer met de stokken (KOVU)
   if (s.hp > 0 && critPak()) s.hp--;
   s.flash = 0.1; s.inv = 0.12; s.schok = 0.2; s.schokRicht = playerX() < s.x ? 1 : -1;
-  reinaBloed(s, open); reinaZeg('raak'); reinaZeg('hit', reinaTrek(s, 'hitZak', () => [0, 1, 2, 3, 4, 5]));
+  reinaBloed(s, open); reinaZeg('raak');
   if (open) reinaZeg('crit');
-  const pijn = s.hp > 0 && reinaTrek(s, 'pijnZak', () => [1, 1, 0, 0]);   // haar pijnkreet, 1 op 2 (een dubbele zak)
-  if (pijn) reinaZeg('pijn');
+  // haar stem: open geraakt (zwaar) de vloek "Hah! Shege!" of de pijnkreet, anders een korte kreun uit de zak;
+  // de dood heeft zijn eigen kreet (hieronder)
+  if (s.hp > 0){
+    if (open) reinaStem(s, reinaTrek(s, 'zwaarZak', () => ['vloek', 'pijn', 'vloek', 'pijn', 'pijn', 'vloek']), true);
+    else reinaStem(s, reinaTrek(s, 'pijnZak', () => [1, 1, 0, 0]) ? 'pijn' : 'hit', true);
+  }
   hitstop = Math.max(hitstop, open ? 0.09 : 0.05); shake = Math.max(shake, open ? 0.2 : 0.1);
   if (open) critFx(reinaLijfX(s), (s.base || 0) + CHAR_H * 0.55);
   if (s.hp <= 0){
     reinaEind(s); reinaZet(s, 'dood'); s.dood = 0; s.valGehad = false; s.flash = 0.15; s.face = playerX() >= s.x ? 1 : -1;
+    reinaStem(s, 'dood', true);
     vijandDood(false, s);                         // geen buitkist: haar drop wordt de robijn (zie notities/reina.md)
     if (reinaBang && reinaBang.s === s) reinaBang = null;
     return true;
@@ -65253,7 +65286,7 @@ function hitReina(s, soort){
   // haar reactie: open wankelt ze (zwaar); in een aanval loopt die door; anders deinst ze even (licht)
   const rustig = s.st === 'rust' || s.st === 'klaar' || s.st === 'ren' || s.st === 'start' || s.st === 'stop';
   if (open && s.st !== 'zwaar'){ reinaEind(s); s.face = playerX() >= reinaLijfX(s) ? 1 : -1; reinaZet(s, 'zwaar'); }
-  else if (rustig){ reinaEind(s); s.face = playerX() >= reinaLijfX(s) ? 1 : -1; reinaZet(s, 'licht'); if (!pijn) reinaZeg('grom'); }
+  else if (rustig){ reinaEind(s); s.face = playerX() >= reinaLijfX(s) ? 1 : -1; reinaZet(s, 'licht'); }
   return true;
 }
 // de robijnen: de felrode pixels van de schilden, per beeld een keer uitgeknipt (reinaGlansVan), als gloed eroverheen
