@@ -169,7 +169,7 @@ effort-geluiden komen uit Text to Speech met Eleven v3 op Stability Creative (So
 | `reina_aankondig.mp3` | "I bury fathers." | een keer, als ze Amir voor het eerst ziet (`s.gezien`, in `rust`) |
 | `reina_jab.mp3` | "Hah!" | de jab, bij de zoef (beeld 34) |
 | `reina_kracht1/2.mp3` | krachtkreet | de afzet van de dunk en de slag van de dash (zak) |
-| `reina_brul.mp3` | de krijs (Screech) | de brul, beeld 25 (was `rei_brul`) |
+| `reina_brul.mp3` | de krijs (Screech), 6 dB opgehaald met een limiter (07-12-2026; de zachte staat in `sounds/bron/reina_brul_zacht.mp3`) | de brul, beeld 25 (was `rei_brul`) |
 | `reina_hit1` tot `4.mp3` | korte kreun, uitademing | licht geraakt, 1 op 2 (zak `pijnZak`) |
 | `reina_pijn.mp3` | pijnkreet | licht geraakt (de andere helft), en zwaar geraakt |
 | `reina_vloek.mp3` | "Hah! SHEGE!" | zwaar geraakt (open), 3 op 6 (zak `zwaarZak`, met de pijnkreet) |
@@ -236,3 +236,18 @@ Gebouwd op verzoek ("maak wat het hoogste belevingscijfer geeft"), met de keuzes
 - **Na het uitspringen** staat de wolk nog 1,1 s (`naUit`) en dunt dan in 1,4 s uit; zonder uitspringen staat hij 5,2 s.
 - Nog niet: de wolk in Co-op (de host zou hem moeten zenden; Reina staat nu alleen in de testlevels en de sandbox), en
   een eigen geluid voor de flits (nu een glasklank in code).
+
+## De beving onder de brul (07-12-2026)
+
+Op verzoek van Tom: de brul voelt nu als een aardbeving.
+
+- **Harder**: `reina_brul.mp3` stond al op volume 1 (`REINA.vol.brul`) maar was gemiddeld -17 dB, zachter dan de dreun van Reinier.
+  Het bestand is 6 dB opgehaald met een limiter (piek -1,3 dB, gemiddeld -11,7). Het origineel staat in `sounds/bron/reina_brul_zacht.mp3`.
+- **Het geluid**: onder de krijs speelt `rei_dreun.mp3` (de dreun van Reinier) op 0,8 van het tempo, dus dieper (`reinaGeluid.beving`,
+  `REINA.beving.rate`, `REINA.vol.beving`). Geleend; een eigen beving uit ElevenLabs Sound Effects ("deep earth rumble, ground tremor,
+  low sub bass, 2.5 seconds") kan hem later vervangen.
+- **De schok**: vanaf beeld 25 trilt het beeld mee zolang ze krijst (`reinaBeving`, `reinaBevingStap`): aanzwellen in `aan` (0,35 s) tot
+  `top`, dan in `af` (2 s) wegebben naar niets. De tik van beeld 28 (shake 0,18) blijft erbovenop.
+- **De stofring**: op beeld 28 rolt in `ringDuur` (0,32 s) een golf stof over de grond van haar lijf naar voren tot `brulAf`, het bereik
+  van de brul (`reinaRing`, `reinaRingStart`): per stap de stofwolk van de baviaan (`stofWolk`) en grind (`stofKorrel`), aan het eind
+  een dikkere wal. Zo zie je hoe ver de brul reikt. Boven een ravijn niets (`inGap`).
