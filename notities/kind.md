@@ -1,0 +1,37 @@
+# Het kind met de vlinder (KIND)
+
+Op verzoek van de opdrachtgever (07-12-2026): een dorpsjongen van een jaar of acht die lachend achter een vlinder aan rent.
+De vlinder zit niet in de frames: die animeren we later in het spel (de jongen kijkt steeds naar linksboven, net boven zijn
+uitgestoken hand, dus daar hoort hij te fladderen). Nog in geen level: hij staat klaar tot de opdrachtgever zegt waar.
+
+## Gedrag
+
+- **ren**: rent op zijn pad, 3 tot 7 s (`KIND.rennen`), met de hand omhoog.
+- **stop**: de vlinder is weg (de tijd is om, of het pad houdt op binnen zijn remweg, `kindRemweg`). Hij gaat de stop in
+  op lusbeeld 2 (`KIND.sets.stop.uit`), want daar valt het eerste stopbeeld op de lus; geen crossfade nodig.
+- **kijk**: rondkijken (linksboven, over zijn schouder naar rechts, omlaag, terug), stilstaand.
+- **start**: hij ziet hem weer, kijkt op, lacht, steekt zijn hand uit en rent; na het laatste beeld de lus in op beeld 2.
+  De lach (`sounds/kind_lach.mp3`, verbazing en lach uit ElevenLabs) op startbeeld 14, 4 op 6 uit een knikkerzak, zachter
+  met de afstand tot Amir (stil op 14 Amir). Of hij de andere kant op gaat: 2 op 6 uit een eigen zak, en altijd als het pad
+  aan zijn kant op is (minder dan 4 Amir).
+
+De snelheid komt van de voet die op de grond staat (`ren_v`, 665 doek-px per s, ongeveer 1,6 Amir per s), in de stop
+afgebouwd van beeld 24 tot 42 (`rem`) en in de start opgebouwd van 38 tot 43 (`gas`), zodat zijn voeten niet glijden.
+Wissels tussen sets zonder aansluitbeeld (stop naar kijk, kijk naar start) gaan met een crossfade van 0,14 s.
+In Co-op beslist de host en de gasten spelen het na (`{t:'kind', act, x, d, l}`, elke 2 s een positie).
+
+## In een level
+
+`kind: {pad: {r, l}, x}`: hij rent tussen `pad.r` en `pad.l` heen en weer en begint op `x`. In de sandbox de knop
+**Child** (rij Kind, onder Beeld en geluid): hij rent om Amir heen, 1400 links en rechts van waar Amir stond.
+Hij heeft geen gevaar-gedrag (wegrennen bij een vijand zoals de dorpeling en de waterdraagster): daar zijn nog geen
+frames voor. In een level met vijanden zet je hem dus voorlopig waar het rustig is.
+
+## De frames
+
+Vier Grok-clips in `karakters/kind1/bron/` (`clip_grok_<id>.mp4`): renlus 9fa665fb, stoppen 3eb91776, rondkijken 2cf1d02e,
+weer rennen 24f02e04 (ontwerp ce82d0a4, renpose d06fe895). `tools/kind_knip.py` keyt ze, zet ze op een maat (elke clip een
+eigen schaal en verschuiving, Grok kadreerde ze alle vier anders) en een grondlijn (`DY`), en herstelt de olijfgroene huid en
+de regenboogvingers die Grok in de eerste seconde van de 16:9-clips tekende (`huid_herstel`: de huidtint naar die van de
+renlus, groene en roze vlekjes aan de rand naar huid). Doek 331x387, grond 373, anker 165, lengte staand 360 doek-px
+(`KIND.tall` 0,85 Amir). Nakijken: `node tools/kind_test.js` (de hele reeks, de lach, het pad, de lengte, gespiegeld).
