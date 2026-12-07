@@ -42,18 +42,27 @@ const srv = http.createServer((q, r) => {
     gezien.add(s.act);
     const sleutel = s.act + (s.act === 'kijk' ? (s.fr > 40 ? '2' : '1') : '');
     if (!fotos[sleutel] && (s.act !== 'start' || s.fr > 20)){ fotos[sleutel] = 1; await foto('kind_' + sleutel); }
-    if (gezien.size === 4 && (await p.evaluate(() => window._acts.filter(a => a.startsWith('ren')).length)) >= 2 && Object.keys(fotos).length >= 5) break;
+    if (gezien.size >= 4 && (await p.evaluate(() => window._acts.filter(a => a.startsWith('ren')).length)) >= 2 && Object.keys(fotos).length >= 5) break;
     await wacht(300);
   }
   const acts = await p.evaluate(() => window._acts);
   console.log('reeks:', acts.join(' > '));
-  meld(['ren', 'stop', 'kijk', 'start'].every(a => gezien.has(a)), 'hij rent, stopt, kijkt rond en rent weer (' + [...gezien].join(', ') + ')');
+  meld(['ren', 'stop', 'start'].every(a => gezien.has(a)) && (gezien.has('kijk') || gezien.has('spring')), 'hij rent, stopt, kijkt rond of springt, en rent weer (' + [...gezien].join(', ') + ')');
   meld(await p.evaluate(() => window._lach) >= 1, 'hij lacht als hij de vlinder weer ziet');
   meld(await p.evaluate(() => { const P = kindPad(); return kind.x <= P.r + 1 && kind.x >= P.l - 1; }), 'binnen zijn pad');
+  // springen om hem te vangen: na een stop, en daarna weer de start in
+  await p.evaluate(() => { kindSpringZak.length = 0; KIND.spring = [1, 1]; window._acts = []; kind.dir = -1; kind.x = kindPad().r - 200; kindDoe('ren', { renT: 0.5 }); });
+  await p.waitForFunction(() => kind.act === 'spring', null, { timeout: 20000 }).catch(() => {});
+  meld(await p.evaluate(() => kind.act === 'spring'), 'na de stop springt hij om de vlinder te vangen');
+  await p.waitForFunction(() => kind.act === 'spring' && kind.fr > 15, null, { timeout: 10000 }).catch(() => {}); await foto('kind_spring');
+  const sx = await p.evaluate(() => kind.x);
+  await p.waitForFunction(() => kind.act === 'start', null, { timeout: 15000 }).catch(() => {});
+  meld(await p.evaluate(sx0 => kind.act === 'start' && Math.abs(kind.x - sx0) < 1, sx), 'na het springen ziet hij hem weer, zonder te schuiven');
+  await p.evaluate(() => { KIND.spring = [2, 6]; kindSpringZak.length = 0; });
   // stilstaan in de kijk: geen beweging; rennen: wel
-  const st = await p.evaluate(() => { const L = window._log; const k = L.filter(q => q[0] === 'kijk'), r = L.filter(q => q[0] === 'ren');
+  const st = await p.evaluate(() => { const L = window._log; const k = L.filter(q => q[0] === 'kijk' || q[0] === 'spring'), r = L.filter(q => q[0] === 'ren');
     const sp = a => a.length > 1 ? Math.abs(a[a.length - 1][2] - a[0][2]) : 0; return { kijk: sp(k.slice(0, 40)), ren: sp(r.slice(0, 40)) }; });
-  meld(st.kijk < 1 && st.ren > 50, 'stil bij het rondkijken (' + st.kijk.toFixed(1) + '), in beweging bij het rennen (' + st.ren.toFixed(0) + ')');
+  meld(st.kijk < 1 && st.ren > 50, 'stil bij het rondkijken of springen (' + st.kijk.toFixed(1) + '), in beweging bij het rennen (' + st.ren.toFixed(0) + ')');
   // lengte naast Amir: het staande beeld, in Amir
   const len = await p.evaluate(() => {
     const im = kindImgs.kijk[0], c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
