@@ -815,6 +815,10 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
 - **Terug**: is iedereen Ready, dan zet de host de fase op `terug` (`wcterug`), zonder aftellen. Staan alle spelers op de straat
   van Ishmul (`wcInIshmul`: links van `WC.terugX`, 140, niet in een huis), dan `winkelUit`: `wcDicht` zet de rand terug en de host
   begint de pauze (`mpcVolgendeRonde`).
+  De grens om te lopen staat dan meteen weer op 200 (de Water Court zit op slot), maar de camera niet: `wcDicht` zet
+  `randZicht` op wat er op dat moment voorbij de grens in beeld is, en `wcRandStap` laat dat zacht naar nul zakken (`WC.zak`,
+  1,5 per seconde). Tot 07-12-2026 sprong de camera daar in een beeld zo'n 660 px naar links, want wie op 140 staat, staat vlak
+  voor de rand.
 - **Duka en Kivuli**: de winkelkamer heeft hier de deur van gevel 5 (`binnen[0].gevel`), dezelfde kamer als altijd. Kivuli's klok
   loopt vanaf de eerste speler in de winkelkamer (`wcHostStap`, `kivpraat`), niet pas bij het praten; in versie 2 stapt hij dan
   ook meteen binnen (`kivin`), anders kon hij vertrekken zonder ooit binnen te zijn geweest en kwam Duka nooit terug. Kivuli loopt
