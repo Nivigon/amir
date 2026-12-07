@@ -47,7 +47,7 @@ levens (de reeks telt als testreeks, `testReeks`).
   haar lijf nu staat. Het lijf voor de treffers is `reinaLijfX`.
 
 Nog niet: de dekking en de counter, de spreuk, de stofschraap, haar antwoord bij Co-op (aggro, de dash naar een van
-de spelers), de robijn als drop, de kleuren naar de bandietkant, en `hoek` uit de bestanden (die laadt ze al niet).
+de spelers), de robijn als drop, en `hoek` uit de bestanden (die laadt ze al niet).
 
 Na een nieuwe bak (`bak.py`): `python3 tools/reina_anker.py`, dan `gen-offline-manifest.py`.
 
@@ -94,6 +94,7 @@ cd enemies/reina/bron
 python3 bak.py schilden.json /tmp/reina_uit          # alle animaties, of: ... /tmp/reina_uit jab dunk
 python3 ontgroen.py /tmp/reina_uit                   # groene restjes van het placeholderschild weg
 python3 ontoker.py /tmp/reina_uit dunk               # de fel oker onderarmen onder de schilden naar huid
+python3 ../../../tools/reina_kleur.py /tmp/reina_uit # het palet Indigo (zie "Kleuren")
 ```
 
 Kopieer daarna `/tmp/reina_uit/<anim>/` en `reina.json` naar `enemies/reina/` en draai
@@ -107,7 +108,7 @@ grijzig groen, minstens 60 pixels) en kleurt de rest donkerbruin. Er is geen kle
   een dunne plank). Dat is de bedoeling. De fel oker onderarmen eronder zijn met `ontoker.py` naar huid gekleurd.
 - Dunk, rond beeld 20: een paar paarsige plekjes aan vuist en voet (restjes van het magenta).
 - Start (rond beeld 30): de onderbenen zijn half doorzichtig (van het wegkleuren van het groen).
-- Kleuren: nog de Grok-kleuren; omkleuren naar de Reinier-kant komt later.
+- Kleuren: het palet Indigo (zie "Kleuren" hieronder).
 
 ## Bijgesteld (06-12-2026)
 
@@ -134,3 +135,22 @@ baas voelen.
 
 Nog te doen (Tom: na deze merge): het tempo (op gang komen, de ren), de keuze op afstand in plaats van de vaste wissel, weerstand
 (niet elke treffer zet haar in `licht`, of de schilden vangen van voren), en een tweede fase onder de helft van haar levens.
+
+## Kleuren: Indigo (07-12-2026)
+
+Tom koos uit drie paletten (Indigo, Bandietclan, Oker) Indigo: een beenwitte hoofddoek, een verwassen indigo shirt, een
+diep indigo rok, roestkleurige lappen, en haar huid lichter en warmer, zodat haar gezicht niet meer wegvalt in de donkere
+kraag. Ze is een donkerblauw blok met een lichte kop, en de robijnen zijn het enige rood. Het blauw sluit aan op de jas van
+de bandieten. Het oude ontwerp (beige hoofddoek, donkerblauw bovenstuk, beige broek, in `notities/rubywarden.md` op de
+branch `claude/festive-johnson-5jg9nx`) kwam niet meer overeen met de animaties (een rok, blote voeten).
+
+`tools/reina_kleur.py` doet het, als laatste stap na een bak (voor `reina_anker.py`): per beeld haar lijf uit de vellen in
+`bron/` (zonder schilden) en de schilden die ervoor liggen (zoals `bak.py`), dan per pixel een zacht gewicht voor hoofddoek,
+shirt, rok, lappen en huid, en per klas een verloop (donker, midden, licht) op de lichtheid van het oude pixel. De rok en
+haar huid zijn in de Grok-kleuren bijna hetzelfde bruin: de rok is geler (groen boven blauw), lichter, en vooral breed (per
+rij een stuk lijf breder dan `BREED`, 45 px); een been of voet is smal, roder en donkerder. De schilden en robijnen blijven
+zoals ze zijn. `reina.json` krijgt `"kleur": "indigo"`, en een map die al indigo is slaat het over. `--blad bestand` maakt
+een contactblad (oud boven, nieuw onder).
+
+Bekend: de punten van de gerafelde zoom blijven hier en daar bruin (leest als een stoffige zoom), en in de dood (plat) zitten
+een paar bruine vlekken in de rok. Het randlicht van de zon (`persLicht`) krijgt ze nog niet, net als Reinier.
