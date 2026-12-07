@@ -1442,7 +1442,8 @@ de marktman en de teamgenoten bewegen.
   de prijs, en de knoppen Buy, Leave, Ready en Undo. De regel bovenin (`.wkk-bericht`) spiegelt `#wkuitleg` en `#wkvertrek` van de
   oude winkel. Kopen, Undo en Ready zijn ongewijzigd (`mpcWinkelKoop`, `mpcUndo`, `mpcKlaarDruk`); `mpcWinkelToon` vult het oude
   paneel nog (verborgen) en roept daarna `wkkToon`.
-- **Zonder winkelkamer** (het Duel, `pvp.dw`) blijft het oude scherm met tabs en kaarten.
+- **Zonder winkelkamer** (het Duel, `pvp.dw`) blijft het scherm met tabs en kaarten.
+- **Buiten Co-op** is het dezelfde kamer, met een winkelstaat voor een speler (`wkSolo`, zie "buiten Co-op" in `notities/stad.md`).
 - **Onderdelen**: `design/winkel_ui/` (doek, label, knop, munt uit Grok, bronvel in `bron/`), lettertype Bree Serif
   (`design/fonts/bree-serif.woff2`, OFL). `tools/winkel_mockup.js` tekent de oude mockup na.
 - **Open**: de stipjes van teamgenoten boven wat zij bekijken (nog geen netwerkbericht), de marktman die naar het rek loopt, eigen

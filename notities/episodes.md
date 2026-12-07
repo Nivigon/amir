@@ -230,17 +230,12 @@ zonder goud blijft de winkel gratis. `winLevel` onthoudt goud en gedragen kaleba
 bank (`goudVerder`), en `restart` zet alles terug op de bank (`goudReset`, na `resetHppotions`): wie sterft is het goud van dat
 level kwijt, en Opnieuw na een gewonnen level geeft geen dubbel goud.
 
-Verkopen (`winkelVerkoop`, `GOUD.verkoop`: kalebas 2, speer 6, gif 16, zo'n 40% van de koopprijs): ruim onder de koopprijs,
-zodat kopen en terugverkopen nooit winst geeft. Een kalebas en een gif uit de inventory, een speer alleen als hij gekocht is
-en op de rug zit, niet die in de hand en niet het gif dat al op de speren zit (`gifHits`). Een gekochte speer heeft een geel
-vaantje (`SPEER_SOORTEN.geel`, de vlag `blauw: 'geel'` op de speer, `speerSoortId`); de verkoop haalt de laatste gele van
-de rug. Je eigen speren (rood) en de skeletspeer (blauw) zijn nooit te koop, ook niet een rode uit een rek: elk level begint met
-een volle rug, dus anders was de reservespeer elk level 6 gratis goud. Gevonden kalebassen mogen wel, want tonnen en kalebassen
-in een level zijn per level op. Geen bevestigingsvraag: **Terugkopen** (`winkelTerug`,
-`winkelTerugkoop`) haalt het laatst verkochte terug voor dezelfde prijs, zolang het scherm open is. Koop je met een volle tas,
-dan zegt de uitleg "Je tas is vol. Verkoop eerst iets." en lichten de verkoopknoppen op (`winkelVolTekst`). Bij dood telt
-het verkopen in dat level niet, want `goudReset` zet goud, kalebassen en gif terug op de bank. Een gekochte speer geldt
-maar voor dat level, net als vroeger.
+Verkopen gaat sinds 07-12-2026 in de winkelkamer, met Sell naast Buy (`mpcVerkoop`, 40% van de koopprijs: kalebas 2, speer 6,
+gif 16), zodat kopen en terugverkopen nooit winst geeft. Een speer alleen als hij gekocht is (geel vaantje,
+`SPEER_SOORTEN.geel`) en op de rug zit; je eigen speren (rood) en de skeletspeer (blauw) zijn nooit te koop, anders was de
+reservespeer elk level 6 gratis goud. Spijt: Undo (Buy back) haalt het laatst verkochte terug, zolang de winkel open is. Bij
+dood telt het verkopen in dat level niet, want `goudReset` zet goud, kalebassen en gif terug op de bank. Zie "buiten Co-op"
+in `notities/stad.md`.
 Onderzoek bij het ontwerp: spelers willen terugkopen boven een bevestiging, een andere kleur voor verkopen op een telefoon, en
 geen spul dat alleen te verkopen is; 25 tot 50% van de koopprijs is gangbaar.
 

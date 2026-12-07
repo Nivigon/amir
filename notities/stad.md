@@ -850,14 +850,16 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   (wit weggeknipt, lichte randpixels weg). `spul_kruik.png` is de kruik uit `voetdecor.png`. Net als de rest van `binnen/`
   hebben ze geen halve versie in `klein/`.
 - **Het winkelscherm** (`winkelUIOpen`, `winkelUIDicht`, `#winkelui`): E vlak voor het eind van de toonbank (`WINKEL.eBij`)
-  opent een simpel scherm en het spel staat stil (`paused`). Er is nog geen geld: elke klik op de kalebas geeft er een, zo vaak
-  als je wilt, ook voorbij de 3 die Amir normaal draagt (`HPPOTION_MAX` geldt alleen voor oppakken). Escape, E of Verder
-  sluit het, en de pauzeknop op de telefoon ook. Niet in een gevecht, net als de deur. In een level met `goud: true` (De Gouden
-  Poort) kost een kalebas 5 goud en draag je er hooguit 3 (zie "goud" in `notities/episodes.md`).
-- **Verkopen en je spullen** (`winkelVerkoop`, `winkelTerugkoop`, `winkelTasToon`, `GOUD.verkoop`): rechts in het scherm staat
-  je tas (`.wktas`: de vijf plekken, hand en rug, het gif op je speren), op een smal scherm eronder. Met goud staat onder elk
-  ding een verkoopknop (`.wkverkoop`, goudkleurig, de opbrengst erop); zonder goud zijn ze weg (`#winkelui.gratis`). Zie
-  "verkopen" in `notities/episodes.md`.
+  opent de winkelkamer (zie "de winkel als kamer" in `notities/multiplayer.md`), ook buiten Co-op. Niet in een gevecht, net
+  als de deur. Het oude scherm met drie knoppen (kalebas, speer, gif), de tas ernaast en Terugkopen is weg (07-12-2026):
+  er is maar een winkel.
+- **Buiten Co-op** (een level met een winkel, zoals Stad 15, 17 en 18, en de sandbox): de winkelkamer met een eigen winkelstaat
+  voor een speler (`wkSolo`, die `mpcWs` geeft zolang de winkel open is). Te koop zijn alleen de kalebas, de speer en het gif
+  (`WK_SOLO_WAAR`) voor de prijzen uit `GOUD` (5, 15, 40), met het goud van het level; zonder goud (`goudAan`, de sandbox)
+  gratis. De kalebas gaat in je tas (`mpcKalebasTas`, net als in het Duel). Een gekochte speer heeft een geel vaantje, en
+  alleen die is te verkopen (anders was je reservespeer elk level gratis goud). Verkopen en Undo zijn die van Co-op (40%,
+  `MPC_VERKOOP`), Ready is er niet. Undo geldt alleen zolang de winkel open is. Getest met `tools/winkel_solo_test.js`.
+
 
 - **De marktman is Duka (24-11-2026)** (`DUKA`, `winkelMan`, `winkelManStap`, `dukaLaad`, `dukaFrame`, `dukaRug`,
   `karakters/duka/`, `tools/duka_knip.py`): de winkelier met de paarse tulband, opgebouwd vanuit de meelman (zie
@@ -1002,8 +1004,8 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   (`winkelGeheimLevel`, in `goudReset`). Let op: `readLevel` bouwt de winkel opnieuw op, en zonder de regel voor `geheim`
   viel het daar weg (ook in Ishmul, dat via `readLevel` laadt).
 
-In de sandbox onder De stad: **Winkel**, **Geheime winkel** en **Kamer ingericht**. (De knop Winkel had dezelfde id als de
-knop Winkel bij Gif en deed daardoor niets; hij heet nu `sbwinkelkamer`.) De Gouden Poort heeft drie winkels (Goud 3, 6 en 9).
+In de sandbox onder De stad: **Winkel** (`sbwinkelkamer`), **Geheime winkel** en **Kamer ingericht**. (De knop Winkel bij Gif,
+die het oude scherm opende, is weg.) De Gouden Poort heeft drie winkels (Goud 3, 6 en 9).
 
 ## Straten en knooppunten (Sandville)
 
