@@ -47902,16 +47902,21 @@ function invWeg(){
   invKeus = -1; invUIToon();
   document.getElementById('invuitleg').textContent = 'Dropped: ' + naam + '.';
 }
+// een ding van Kivuli uit de tas: het aangebroken ding eerst, anders een vol; geeft de charges die weg gingen
+function islotEenRest(k){ const n = islotTas[k] || 0, rest = n % islotLading(k); return Math.min(n, rest || islotLading(k)); }
+function islotEenWeg(k){
+  const weg = islotEenRest(k);
+  islotTas[k] = Math.max(0, (islotTas[k] || 0) - weg);
+  if (!islotTas[k]){ delete islotTas[k]; for (let i = 0; i < 2; i++) if (islot[i] === k) islot[i] = null; }
+  balkHud();
+  return weg;
+}
 // haal een ding van deze soort uit de tas (weggooien of verkopen)
 function invDingWeg(soort){
   if (soort === 'kalebas'){ hppotionCarry = Math.max(0, hppotionCarry - 1); hppotionHud(); }
   else if (soort === 'gif') gifCarry = Math.max(0, gifCarry - 1);
   else if (INV_DING[soort] && INV_DING[soort].islot){
-    const k = INV_DING[soort].islot;
-    const n = islotTas[k] || 0, rest = n % islotLading(k);   // weggooien of verkopen: het aangebroken ding eerst, anders een vol
-    islotTas[k] = Math.max(0, n - (rest || islotLading(k)));
-    if (!islotTas[k]){ delete islotTas[k]; for (let i = 0; i < 2; i++) if (islot[i] === k) islot[i] = null; }
-    balkHud();
+    islotEenWeg(INV_DING[soort].islot);
   }
   else if (soort === 'bijl' || soort === 'brief') buitZet(soort, false);
   invHud();
@@ -93259,7 +93264,7 @@ function mpcWinkelNiet(q, vast){
                              : Array.isArray(q.prijs) ? 'Sold out: you bought all three.' : 'You already have this.';
   else if (q.eis && !mpcHeeft(q.eis)) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.eis).naam + ' first.';
   else if (q.sluit && [].concat(q.sluit).some(k => K[k])) r = 'You chose ' + MPC_WINKEL.find(w => w.k === [].concat(q.sluit).find(k => K[k])).naam + '.';   // een keuze: het een of het ander (of een lijst)
-  else if (q.kivuli && islotKivKoop) r = 'Kivuli sells you only one thing.';   // ISLOT
+  else if (q.kivuli && islotKivKoop && vast == null) r = 'Kivuli sells you only one thing.';   // terugkopen bij Duka mag wel   // ISLOT
   else if (q.kivuli && invVol()) r = 'Your bag is full.';
   else if (q.k === 'kalebas' && (pvp.dw || vast != null) && invVol()) r = 'Your bag is full.';   // het Duel (en terugkopen): de kalebas gaat in je tas
   else if (q.k === 'kalebas' && !pvp.dw && vast == null && lives >= levensStart()) r = 'Your lives are full.';
@@ -93273,7 +93278,7 @@ function mpcWinkelNiet(q, vast){
   if (!r && C.goud < P) r = 'Not enough gold: you have ' + C.goud + ', this costs ' + P + '.';
   return r;
 }
-function mpcWinkelKoop(q, aan, vast){
+function mpcWinkelKoop(q, aan, vast, lading){
   const C = mpcWs(), K = C.koop, reden = mpcWinkelNiet(q, vast);
   if (reden && /^Not enough gold/.test(reden)) mpcZeg('arm');
   if (reden){ winkelSchud(vast != null ? (wkkAan() ? 'wkkundo' : 'wkundo') : mpcKeus && mpcKeus.q === q && document.activeElement && document.activeElement.id === 'wkinfokoop' ? 'wkinfokoop' : 'wkc_' + q.k + (aan != null ? '_' + aan : ''), reden); return; }
@@ -93283,7 +93288,7 @@ function mpcWinkelKoop(q, aan, vast){
   let tekst = (vast != null ? 'Bought back: ' : 'Bought: ') + q.naam + '.';
   if (q.k === 'kalebas' && (pvp.dw || vast != null)){ hppotionCarry++; hppotionHud(); tekst = 'A gourd in your bag. Press Q in a fight for one life back.'; }   // het Duel: tussen de rondes zijn je levens toch vol
   else if (q.k === 'kalebas'){ lives++; drawLives(); }
-  else if (q.kivuli){ islotTas[q.k] = (islotTas[q.k] || 0) + islotLading(q.k); islotKivKoop = true; islotLaad(); balkHud && balkHud();
+  else if (q.kivuli){ islotTas[q.k] = (islotTas[q.k] || 0) + (lading || islotLading(q.k)); if (vast == null) islotKivKoop = true; islotLaad(); balkHud && balkHud();
     tekst = q.naam + ' in your bag. Press I and put it in slot R or T.'; }   // ISLOT: zelf klaarzetten
   else if (q.k === 'speer'){ rugErbij(false); if (!spear && !spearFound && rugTrekT <= 0) rugTrekKlaar(); setSpearLabel(); }
   else if (q.k === 'gif'){ gifCarry++; invHud(); tekst = 'Poison in your bag. Press I to smear it on your spears.'; }
@@ -93371,6 +93376,7 @@ function mpcAfgeef(q, gewoon){
     if (r) r.blauw = false; else if (speerBlauw === 'piercer') speerBlauw = false;
     speerOrdeVuil = true; speerSorteer(); setSpearLabel();
   }
+  else if (q.kivuli) islotEenWeg(k);                 // een ding van Kivuli (gekocht of uit de baaskist): het aangebroken eerst
   else if (k === 'slot'){ K.slot = false; RUG_MAX--; while (rugSperen.length > RUG_MAX) rugSperen.pop(); setSpearLabel(); }
   else K[k] = false;
 }
@@ -93379,7 +93385,7 @@ function mpcUndo(){
   if (!C || !L) return;
   if (!mpcUndoKan()){ winkelSchud('wkundo', 'You already used it, so the trader will not take it back.'); return; }
   const K = C.koop, k = L.q.k;
-  if (L.verkocht){ mpcLaatste = null; mpcWinkelKoop(L.q, null, L.prijs); return; }   // na een verkoop: terugkopen voor wat je kreeg
+  if (L.verkocht){ mpcLaatste = null; mpcWinkelKoop(L.q, null, L.prijs, L.lading); return; }   // na een verkoop: terugkopen voor wat je kreeg
   tlogKoop(k, L.prijs != null ? L.prijs : '', true);   // de tester-logging: teruggebracht (TLOG)
   if (k === 'kalebas' && (pvp.dw || L.tas)){ hppotionCarry--; hppotionHud(); }
   else if (k === 'kalebas'){ lives--; drawLives(); }
@@ -93395,7 +93401,8 @@ document.getElementById('wkundo').onclick = () => mpcUndo();
 // Alles wat je kocht en nog hebt kun je terugverkopen, ook wat blijft (een extra leven, Full Circle, de stokken): je krijgt
 // 40% van wat je ervoor betaalde (MPC_VERKOOP), dus met kopen en verkopen win je nooit goud. Een upgrade gaat pas als wat
 // erop bouwt weg is, een speerslot als het leeg is. Na een verkoop is Undo terugkopen, voor wat je ervoor kreeg. Kivuli
-// koopt niets. Je goud is van jezelf (C.goud), dus er gaat niets over het netwerk.
+// koopt niets, maar Duka koopt zijn spullen wel (ook die uit de baaskist van Reinier), behalve de bijl en Kovu, die
+// niet in de winkel staan. Een aangebroken ding (charges) levert naar wat er nog in zit. Je goud is van jezelf (C.goud), dus er gaat niets over het netwerk.
 const MPC_VERKOOP = 0.4;
 // wat je betaalde voor de laatste die je hebt (een ding met trappen: de prijs van de hoogste trap)
 function mpcBetaald(q){
@@ -93403,14 +93410,18 @@ function mpcBetaald(q){
   if (!Array.isArray(P)) return P;
   const n = (mpcWs().koop[q.k] || 0); return P[Math.max(0, Math.min(n, P.length) - 1)];
 }
-function mpcVerkoopPrijs(q){ return Math.max(1, Math.floor(mpcBetaald(q) * MPC_VERKOOP)); }
+function mpcVerkoopPrijs(q){
+  const deel = q.kivuli ? islotEenRest(q.k) / islotLading(q.k) : 1;   // een ding van Kivuli: naar de charges die er nog in zitten
+  return Math.max(1, Math.floor(mpcBetaald(q) * MPC_VERKOOP * deel));
+}
 // hoeveel je ervan hebt om te verkopen (0: niets, dan is er geen verkoopknop)
 // vaardigheden die je geleerd hebt (en Extra life) blijven van jou: niet te verkopen, niet in de verkoopstand
 const MPC_VERKOOP_NOOIT = ['fc', 'kracht', 'rond', 'opp', 'slot', 'tas', 'gk', 'slam', 'wijd', 'schok', 'ardhiroots', 'ardhibloom', 'leven', 'geef'];
-function mpcVerkoopbaar(q){ return !q.kivuli && !MPC_VERKOOP_NOOIT.includes(q.k); }
+function mpcVerkoopbaar(q){ return !MPC_VERKOOP_NOOIT.includes(q.k); }
 function mpcVerkoopHeb(q){
   const K = mpcWs().koop;
-  if (q.k === 'geef' || q.kivuli) return 0;
+  if (q.k === 'geef') return 0;
+  if (q.kivuli) return islotVakken(q.k);            // de spullen van Kivuli: een per ding in de tas (ISLOT)
   if (!mpcWinkelVoorMij(q)) return 0;
   if (q.k === 'kalebas') return hppotionCarry;      // de kalebassen in je tas (gekocht wordt een kalebas meteen een leven)
   if (q.k === 'speer') return rugSperen.length;
@@ -93444,9 +93455,10 @@ function mpcVerkoop(q){
   if (reden){ winkelSchud(knop, reden); return; }
   const prijs = mpcVerkoopPrijs(q);
   tlogKoop(q.k, prijs, false, true);                  // de tester-logging: verkocht (TLOG)
+  const lading = q.kivuli ? islotEenRest(q.k) : 0;   // een ding van Kivuli: zoveel charges gaan terug bij Undo
   if (q.k === 'kalebas'){ hppotionCarry--; hppotionHud(); } else mpcAfgeef(q, true);
   C.goud += prijs;
-  mpcLaatste = { q, prijs, verkocht: true };          // Undo: terugkopen voor dezelfde prijs
+  mpcLaatste = { q, prijs, verkocht: true, lading };          // Undo: terugkopen voor dezelfde prijs
   playHppotionPickupSound(); mpcZeg('terug');
   pvpHud(); mpcWinkelToon();
   document.getElementById('wkuitleg').textContent = 'Sold: ' + q.naam + ' (+' + prijs + ' gold).';
