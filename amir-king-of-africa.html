@@ -2917,6 +2917,15 @@
         <button id="sbraidweg">Weg</button>
       </div>
       <div class="row">
+        <label title="de stadswacht van Ishmul: decor dat leeft, een wacht op zijn post (WACHT, level.stadswachten)">City guard</label>
+        <button data-wacht="wacht" title="de wachthouding: het zwaard in de schede rechtop voor hem, handen op de knop; komt Amir dichtbij, dan praat hij even">Guard</button>
+        <button data-wacht="saluut" title="de paleiswacht in de houding, het getrokken zwaard rechtop voor zijn gezicht">Guard: salute</button>
+        <button data-wacht="schouder" title="de paleiswacht in de houding, het zwaard tegen zijn schouder">Guard: shoulder</button>
+        <button id="sbwachtpraat" title="elke wacht in de wachthouding praat nu (de clip praten)">Guard talks</button>
+        <button id="sbwachtdraai" title="de laatst geplaatste wacht kijkt de andere kant op">Guard flip</button>
+        <button id="sbwachtweg">Weg</button>
+      </div>
+      <div class="row">
         <label title="rotsen met richels: de rots is achtergrond, de richels zijn beloopbaar en zo diep als de galerij (KOPJE)">Rotsen met richels</label>
         <button data-kopje="kopje" title="een kopje met een kort treetje en een brede richel">Kopje</button>
         <button data-kopje="tafel" title="een tafelrots: een richel naar de platte top, en op de top kun je staan">Tafelrots</button>
@@ -46388,6 +46397,101 @@ function kindTeken(groundY, scale, cx){
   if (kind.xfT > 0 && kind.xfImg) teken(kind.xfImg, kind.xfFlip, kind.xfT / KIND.xf);   // de crossfade van de vorige set
   ctx.restore();
 }
+// ---- de stadswacht van Ishmul (Tom, 07-12-2026) ----
+// Een wacht van een rijke Sahelstad: maliënkolder, karmozijnrode tuniek, stalen helm met rode pluim, korte indigo cape.
+// Decor dat leeft, geen vijand: hij staat op zijn post en doet niets terug. Een level zet hem neer met
+// stadswachten: [{x, houding, f, y, praat}], de sandbox met de knoppen onder City guard.
+//   houding 'wacht'    (standaard) het zwaard in de schede rechtop voor hem, beide handen op de knop, ademt;
+//                      komt Amir dichtbij, dan praat hij even met een gebaar naar links (praat: false zet dat uit)
+//   houding 'saluut'   de paleiswacht in de houding, het getrokken zwaard rechtop voor zijn gezicht, ademt en knippert
+//   houding 'schouder' de paleiswacht in de houding, het zwaard tegen zijn schouder; de clip staat bijna stil, dus hij
+//                      ademt in code (WACHT.adem)
+// f spiegelt (standaard kijkt hij naar links), y zet hem hoger (wereld, bovenop de grond onder hem, bijvoorbeeld op een
+// galerij). De frames komen uit tools/stadswacht_knip.py (de clips in karakters/stadswacht/bron/); de lengte telt van
+// de zool tot de bovenkant van de helm (fig), de pluim komt erbovenop. Wissels tussen sets met een crossfade (xf).
+const WACHT = {
+  dir: 'karakters/stadswacht/', w: 227, h: 398, ground: 388, ax: 145, fig: 360, tall: 1.22,
+  sets: {
+    wacht: { n: 30, lus: true, ms: [83] },
+    praat: { n: 57, ms: [83] },
+    saluut: { n: 30, lus: true, ms: [83] },
+    schouder: { n: 30, lus: true, ms: [83] }
+  },
+  praatBij: 1.6,        // Amir binnen zoveel Amir (horizontaal) en op zijn hoogte: hij praat
+  praatPauze: 9,        // s voor hij weer praat
+  adem: { schouder: [0.006, 3.4] },   // ademen in code: [hoeveel van zijn lengte, periode in s]
+  xf: 0.14
+};
+const wachtImgs = {};
+let wachtLijst = [], wachtVan = null;
+function wachtLaad(set){
+  const sets = set === 'wacht' ? ['wacht', 'praat'] : [set];
+  for (const k of sets){
+    if (wachtImgs[k] || !WACHT.sets[k]) continue;
+    wachtImgs[k] = Array.from({ length: WACHT.sets[k].n }, (_, i) => loadAny([WACHT.dir + k + '/' + k + '_' + pad2(i) + '.png']));
+  }
+}
+function wachtLaadLevel(lv){ for (const q of (lv && lv.stadswachten) || []) wachtLaad(WACHT.sets[q.houding] ? q.houding : 'wacht'); }
+const wachtMs = (s, i) => { const m = WACHT.sets[s].ms; return (m[i] != null ? m[i] : m[m.length - 1]) / 1000; };
+// de staat per wacht, opnieuw opgebouwd als het level of de lijst verandert (ook na de sandbox)
+function wachtBouw(){
+  const L = (level && level.stadswachten) || [];
+  wachtVan = { lv: level, n: L.length };
+  wachtLijst = L.map((q, i) => {
+    const set = WACHT.sets[q.houding] ? q.houding : 'wacht';
+    wachtLaad(set);
+    // elke wacht op een ander punt van zijn lus, zodat twee naast elkaar niet gelijk ademen
+    return { q, set, anim: set, fr: (i * 11) % WACHT.sets[set].n, t: 0, praatT: 1.5, xfImg: null, xfT: 0, tijd: i * 1.3 };
+  });
+}
+function wachtAnim(w, s){
+  const oud = (wachtImgs[w.anim] || [])[w.fr];
+  if (imgReady(oud)){ w.xfImg = oud; w.xfT = WACHT.xf; }
+  w.anim = s; w.fr = 0; w.t = 0;
+}
+// laat een wacht praten (ook vanuit een level of regie): i is zijn plek in level.stadswachten
+function wachtPraat(i){ const w = wachtLijst[i]; if (w && w.set === 'wacht' && w.anim !== 'praat') wachtAnim(w, 'praat'); }
+function wachtStap(dt){
+  if (!level || !level.stadswachten || !level.stadswachten.length){ if (wachtLijst.length) wachtLijst = []; return; }
+  if (!wachtVan || wachtVan.lv !== level || wachtVan.n !== level.stadswachten.length) wachtBouw();
+  const A = CHAR_H * nowScale();
+  for (const w of wachtLijst){
+    w.tijd += dt; if (w.xfT > 0) w.xfT = Math.max(0, w.xfT - dt);
+    const S = WACHT.sets[w.anim];
+    w.t += dt;
+    while (w.t >= wachtMs(w.anim, w.fr)){
+      w.t -= wachtMs(w.anim, w.fr);
+      if (w.fr + 1 < S.n) w.fr++;
+      else if (S.lus) w.fr = 0;
+      else { wachtAnim(w, w.set); w.praatT = WACHT.praatPauze; break; }    // klaar met praten: terug op zijn post
+    }
+    // praten als Amir dichtbij komt (alleen in de wachthouding, en niet midden in een gevecht)
+    if (w.set === 'wacht' && w.q.praat !== false && w.anim === w.set){
+      w.praatT = Math.max(0, w.praatT - dt);
+      const hoog = (w.q.y || 0) + terrainH(w.q.x);
+      const bij = Math.abs(playerX() - w.q.x) < WACHT.praatBij * A && Math.abs(ph - hoog) < 0.5 * A;
+      if (bij && w.praatT <= 0 && !(typeof stadInGevecht === 'function' && stadInGevecht())) wachtAnim(w, 'praat');
+    }
+  }
+}
+function wachtTeken(groundY, scale, cx){
+  if (!wachtLijst.length || !level || !level.stadswachten) return;
+  const A = CHAR_H * scale, k = A * WACHT.tall / WACHT.fig;
+  for (const w of wachtLijst){
+    const fr = (wachtImgs[w.anim] || [])[w.fr]; if (!imgReady(fr)) continue;
+    const q = w.q, nx = cx + (q.x - world);
+    if (nx < -W || nx > W / viewZoom() + W) continue;
+    const voet = groundY - ((q.y || 0) + terrainH(q.x)) * scale + 0.02 * A;
+    const ad = WACHT.adem[w.anim], sy = ad ? 1 + ad[0] * Math.sin(w.tijd * Math.PI * 2 / ad[1]) : 1;
+    ctx.save();
+    ctx.fillStyle = 'rgba(15,8,3,0.32)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.22 * A, 0.026 * A, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(nx, voet); if (q.f) ctx.scale(-1, 1);
+    const teken = (im, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.drawImage(im, -WACHT.ax * k, -WACHT.ground * k * sy, WACHT.w * k, WACHT.h * k * sy); ctx.restore(); };
+    teken(fr, 1);
+    if (w.xfT > 0 && w.xfImg) teken(w.xfImg, w.xfT / WACHT.xf);      // de crossfade van de vorige set
+    ctx.restore();
+  }
+}
 // ---- Kivuli bij de tempel van The Raid (Tom, 02-12-2026) ----
 // Op The Raid komt Kivuli niet in de winkel (kivBesluit geeft daar null), maar staat hij soms tijdens een ronde achteraan
 // op het plateau van de tempel, voor de linkerkant van het heiligdom. Even vaak als in de winkel: aan het begin van een
@@ -73148,6 +73252,7 @@ function loop(now){
   if (dt > 0){ drpStap(dt); drpSyncStap(dt); }      // de dorpeling met de zak in het dorp van The Raid (DRP)
   if (dt > 0){ wdStap(dt); wdSyncStap(dt); }        // de waterdraagster voorin het dorp (WD)
   if (dt > 0){ kindStap(dt); kindSyncStap(dt); }    // het kind met de vlinder (KIND)
+  if (dt > 0) wachtStap(dt);                      // de stadswacht van Ishmul (WACHT)
   raidStap();                                     // en de botsing van de stukken van The Raid (RAID)
   if (dt > 0) raidAnimStap(dt);                   // de poort, de kei en de tentflap van The Raid
   if (dt > 0) holstamUpdate(dt);                  // de holle stam: de voorkant vervaagt als Amir erin staat, en de vuurvliegjes (HOLSTAM)
@@ -74027,6 +74132,7 @@ function loop(now){
     drpTeken(groundY, scale, cx);                  // de dorpeling met de zak (The Raid, DRP): met de dorpsfiguren, achter de personages
     wdTeken(groundY, scale, cx);                   // de waterdraagster (The Raid, WD): op dezelfde laag
     kindTeken(groundY, scale, cx);                 // het kind met de vlinder (KIND): op dezelfde laag
+    wachtTeken(groundY, scale, cx);                // de stadswacht (level.stadswachten, WACHT): op dezelfde laag
     kivTempelTeken(groundY, scale, cx);            // Kivuli bij de tempel (The Raid): na de tempel, de hutten, het dorpsdecor en de wal, want hij wandelt door het dorp; achter de personages
 
     // de speer die in de grond staat, met een E erboven als je dichtbij bent
@@ -77673,6 +77779,7 @@ function laadLevel(lv){
   drpLaadLevel(lv);                                // de dorpeling met de zak van The Raid (level.raidVolk)
   wdLaadLevel(lv);                                 // en de waterdraagster (WD)
   kindLaadLevel(lv);                               // het kind met de vlinder (level.kind, KIND)
+  wachtLaadLevel(lv);                              // de stadswacht van Ishmul (level.stadswachten, WACHT)
   voetDecorLaadLevel(lv);                          // gras en kiezels langs de voet van hutten en stukken van The Raid (VOETDECOR)
   if (lv.savGrond) sgBodem();                      // de kleigrond van de savanne (SG)
   vegwLaadLevel(lv);                               // de windsheets van de planten (VEGW)
@@ -87127,6 +87234,19 @@ function sbRaid(k){
   cv.focus();
 }
 document.querySelectorAll('[data-raid]').forEach(b => b.onclick = () => sbRaid(b.dataset.raid));
+// Een stadswacht voor je uit (WACHT): een per klik, links van Amir, op de vloer waar hij staat
+function sbWacht(houding){
+  if (!level.stadswachten) level.stadswachten = [];
+  const A = CHAR_H * nowScale();
+  const verst = level.stadswachten.reduce((m, q) => Math.min(m, q.x), playerX());
+  level.stadswachten.push({ x: Math.round(verst - 1.6 * A), houding, f: false });
+  wachtLaadLevel(level); wachtBouw();
+  cv.focus();
+}
+document.querySelectorAll('[data-wacht]').forEach(b => b.onclick = () => sbWacht(b.dataset.wacht));
+document.getElementById('sbwachtpraat').onclick = () => { wachtLijst.forEach((w, i) => wachtPraat(i)); cv.focus(); };
+document.getElementById('sbwachtdraai').onclick = () => { const L = level.stadswachten; if (L && L.length) L[L.length - 1].f = !L[L.length - 1].f; cv.focus(); };
+document.getElementById('sbwachtweg').onclick = () => { if (level.stadswachten) level.stadswachten.length = 0; wachtLijst = []; cv.focus(); };
 // de poort, de kei en de tent van The Raid (de wal, rots of tent komt erbij als hij er nog niet staat)
 function sbRaidStuk(k){ if (!raidStukken(k).length) sbRaid(k); return raidStukken(k)[0]; }
 document.getElementById('sbpoortklap').onclick = () => { sbRaidStuk('wal'); raidPoortRaak(true); cv.focus(); };

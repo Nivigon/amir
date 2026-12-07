@@ -1558,3 +1558,36 @@ een winkelhof. Amir begint op de brug van Ishmul (`start: -2070`). Geen einde (`
   E laat hem praten.
 - De stenen boogbrug, de rivier op het terras en de castellum met treden: zie `notities/water.md`.
 
+
+## De stadswacht (`WACHT`)
+
+Op verzoek van de opdrachtgever (07-12-2026): een wacht van Ishmul, een rijke en gezonde stad. Maliënkolder met koperen
+ringen, karmozijnrode tuniek met een gouden zoom, stalen helm met een rode pluim en een indigo doek, korte indigo
+schoudercape met een koperen speld, indigo sjerp met gouden franje, crème broek, rode laarzen; een man van rond de 45 met
+grijs in zijn baard en drie littekenstreepjes op elke wang. Ontwerp en clips: Grok, zie `claude/stadswacht_ishmul.md` in
+het project.
+
+Hij is levend decor, geen vijand (regel 12 gaat over tegenstanders): hij staat op zijn post en doet niets terug. Nog in
+geen enkel level; een level zet hem neer met `stadswachten: [{x, houding, f, y, praat}]`:
+
+- `houding: 'wacht'` (standaard): het zwaard in de schede rechtop voor hem, beide handen op de knop, ademt (lus van 2,5 s).
+  Komt Amir binnen `WACHT.praatBij` (1,6 Amir) en op zijn hoogte, en wordt er niet gevochten (`stadInGevecht`), dan praat
+  hij even: de mond, een gebaar met de open hand naar links, de hand terug op de knop (4,75 s), daarna `WACHT.praatPauze`
+  (9 s) niet. `praat: false` zet dat uit; `wachtPraat(i)` laat hem praten vanuit een regie.
+- `houding: 'saluut'`: de paleiswacht in de houding, het getrokken zwaard rechtop voor zijn gezicht, ademt en knippert.
+- `houding: 'schouder'`: de paleiswacht in de houding, het zwaard tegen zijn schouder. De Grok-clip staat bijna stil, dus
+  hij ademt in code (`WACHT.adem`: 0,6% van zijn lengte, 3,4 s).
+- `f` spiegelt (standaard kijkt hij naar links), `y` zet hem hoger dan de grond onder hem (wereld), bijvoorbeeld op een galerij.
+
+Lengte: 1,22 Amir van de zool tot de bovenkant van de helm (`WACHT.tall`, de koepel; de pluim komt erbovenop), zoals een
+volwassene. Getekend op de laag van de dorpeling en de waterdraagster (`wachtTeken`), met een schaduwellips; wissels tussen
+sets met een crossfade (`WACHT.xf`). Elke wacht begint op een ander punt van zijn lus, zodat twee naast elkaar niet gelijk
+ademen. Laadt lui (`wachtLaadLevel`, alleen de sets die het level gebruikt).
+
+Sandbox, onder Decor: City guard (Guard, Guard: salute, Guard: shoulder, Guard talks, Guard flip, Weg). Test:
+`node tools/stadswacht_test.js`.
+
+De frames komen uit `tools/stadswacht_knip.py` (de clips in `karakters/stadswacht/bron/`). Elke clip kwam op een eigen schaal
+uit Grok, dus de maat gaat op de zool tot de helmkoepel, die in elke houding hetzelfde is; het anker is het midden van de
+voeten. In de clip van de wachthouding zoomde Grok langzaam in (6%): het script trekt een rechte lijn door de lengte en zet
+elk beeld terug op de maat van beeld 0 (het ademen blijft). De lussen zijn gezocht op de laagste naad (12 fps).
