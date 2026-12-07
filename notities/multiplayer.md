@@ -792,7 +792,7 @@ brug, het aquaduct, de castellum, de poort dicht op 5450), maar achter de rand (
 zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonplekken) zijn dezelfde, alleen eindigt het plein nu op
 140 in plaats van 600, met daarachter de opstapjes van de Water Court.
 
-- **Open** (`mpcWinkelIn` op Ishmul): `wcOpen` zet `rechtsWall` op `WC.rechts` (5470), `randZicht` op 780 en `camKlem` aan. Geen
+- **Open** (`mpcWinkelIn` op Ishmul): `wcOpen` zet `rechtsWall` op `WC.rechts` (5470) en `randZicht` op 780. Geen `camKlem` zoals in Stad 18 (op verzoek, 07-12-2026): de camera blijft die van Ishmul, zodat je op het hof even hoog in beeld staat als op het plein, met de straat en de onderlaag onder je voeten. Geen
   fade: wie leeft blijft staan, wie dood was staat op op de brug (`WC.brug`, met een fade). De voorwaarden zijn die van de winkel
   (`naarWinkel`, de baaskist eerst leeg met "Empty the veteran's chest first").
 - **Het bord** (`#wcbord`, `wcBordToon` uit `pvpStap`): "The water court is open", "You must go" en een pijl naar rechts, zolang je
@@ -826,10 +826,21 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
   blijft de Water Court open (geen `winkelUit`) en blijft de toonbank dicht.
 - **De versie** (dag of Clear night): de Water Court ligt onder dezelfde lucht, dus bij de winkel wisselt er niets; om de 3 rondes
   wisselt het aan het begin van een ronde, zoals zonder winkel.
-- Niet meegenomen uit Stad 18: de kamer boven (gevel 4, die zat op de plek van de achterkamer), de lopers en de dadelverkoper.
+- **De kamer boven** (op verzoek, 07-12-2026): de twee deuren aan de galerij (gevel 4 en de verdieping boven Duka, gevel 5) gaan
+  naar een kamer, zoals in Stad 18. In Stad 18 lag die op de plek van de achterkamer, hier op `WC.boven` (-25000 tot -26600),
+  met een eigen houten vloer. `mptest.js --wc` kijkt na dat E bij elke deur daarheen gaat.
+- Niet meegenomen uit Stad 18: de lopers en de dadelverkoper.
+- **De muziek** (`WC_MUZ`, `wcMuz`, `wcMuzStap`, `wcMuzBinnen`; op verzoek, 07-12-2026): wie de Water Court in loopt (voorbij de
+  guard, `WC.dorpX`) hoort Ishmul Water Court (`music/watercourt.mp3`), wie terug is op de straat van Ishmul (`wcInIshmul`) weer de
+  gewone muziek; per speler, in een huis blijft het zoals het was. Het nummer heeft 0,85 s stilte en een aanzwellen tot de eerste
+  klap (2,552 s) en eindigt na 27,813 s met een slotklap en uitsterven: bij binnenkomst speelt het vanaf 0,85 s, daarna alleen de lus
+  van tien maten (95 bpm, 25,261 s). Het loopt via de AudioContext (een `<audio loop>` geeft een gaatje en kent geen lusstart): de
+  lus is een eigen buffer met 25 ms overvloei in het staartje (`wcMuzLusBouw`), naar de echte speakers (`acEcht`) met de schuifjes
+  Volume en Music. De gewone muziek loopt stil door (`muzDoelVol`) en komt bij het naar buiten gaan in 1,8 s terug; Kivuli's muziek
+  laat ook deze zakken. Sandbox: Muziek, **Water Court**; een level kan het vragen met `muziek: 'watercourt'`.
 
 **Testen:** `node tools/mptest.js --wc --spelers 2` (met `--shots map`: het bord, de hint, de guard, en de rand van Ishmul dicht; met
-`--kivv 2` Kivuli in die versie).
+`--kivv 2` Kivuli in die versie; ook de muziek). In een venster: `node tools/wcmuz_test.js` (de sandboxknop, de naad, de grens).
 
 ## The Raid (gebouwd, 2-12-2026)
 

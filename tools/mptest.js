@@ -612,7 +612,7 @@ async function kovuRaakProef(R){
 // terug, en pas als iedereen in Ishmul is gaat hij dicht en loopt de pauze. node tools/mptest.js --wc --spelers 2
 async function wcProef(R){
   const H = R[0], G = R[1];
-  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; wantSound = true; started = false; tryPlay(); });   // geluid aan: de muziek van de Water Court (wcMuz)
   if (shots){ await H.page.evaluate(() => { world = 120; ph = terrainH(world); }); await wacht(900); await H.page.screenshot({ path: path.join(shots, 'wc_dicht.png') }); }
   await G.page.evaluate(() => { dead = true; lives = 0; });   // de gast ligt dood: hij hoort op de brug op te staan
   if (opt('--kivv', null)) await H.page.evaluate(v => { const oud = kivBesluit; kivBesluit = (...a) => { const kv = oud(...a); if (kv) kv.v = v; return kv; }; }, Number(opt('--kivv', null)));   // --kivv 2: Kivuli in die versie
@@ -634,6 +634,16 @@ async function wcProef(R){
   meld(await tot(H.page, () => kiv.dukaFase === 'buiten', null, 40000), 'Kivuli is weg en Duka kwam niet (' + JSON.stringify(await H.page.evaluate(() => ({ v: kiv.v, fase: kiv.fase, anim: kiv.anim, df: kiv.dukaFase, weg: kiv.weg, klok: kiv.klok, x: Math.round(kiv.x), sier: (kiv.b && kiv.b.sierDeuren || []).map(d => d.x), r: kiv.b && kiv.b.r, t: +kiv.t.toFixed(1), world: Math.round(world) }))) + ')');
   await wacht(800);
   for (const r of R) meld(await r.page.evaluate(() => pvp.coop.inWinkel && pvp.coop.wc && pvp.coop.wc.fase === 'open'), r.wie + ': de Water Court blijft open');
+  // de muziek: op de straat van Ishmul de gewone, voorbij de guard die van de Water Court (wcMuz)
+  await G.page.evaluate(() => { world = WC.terugX - 60; ph = terrainH(world); });
+  await wacht(2200);
+  meld(await G.page.evaluate(() => !wcMuz.binnen && !wcMuz.m && !wcMuz.bronnen.length && bg.volume > 0.2), 'gast op de straat van Ishmul: de gewone muziek, geen Water Court (' + await G.page.evaluate(() => wcMuz.m.toFixed(2) + ', bg ' + bg.volume.toFixed(2)) + ')');
+  await G.page.evaluate(() => { world = WC.dorpX + 30; ph = terrainH(world); });
+  meld(await tot(G.page, () => wcMuz.binnen && wcMuz.m === 1 && wcMuz.bronnen.length === 2 && bg.volume < 0.01 && wcMuz.lus && acRuimte && acRuimte.state === 'running', null, 8000), 'gast voorbij de guard: de muziek van de Water Court, de gewone stil (' + await G.page.evaluate(() => JSON.stringify({ m: wcMuz.m, b: wcMuz.bronnen.length, bg: +bg.volume.toFixed(3), lus: wcMuz.lus && +wcMuz.lus.duration.toFixed(3), ac: acRuimte && acRuimte.state, weg: wcMuz.weg })) + ')');
+  meld(await G.page.evaluate(() => Math.abs(wcMuz.lus.duration - (WC_MUZ.lus[1] - WC_MUZ.lus[0])) < 0.002), 'de lus is tien maten (' + await G.page.evaluate(() => wcMuz.lus.duration.toFixed(3)) + ' s)');
+  await G.page.evaluate(() => { world = WC.terugX + 40; ph = terrainH(world); });   // tussen guard en straat: blijft binnen
+  await wacht(600);
+  meld(await G.page.evaluate(() => wcMuz.binnen && wcMuz.m === 1), 'tussen de guard en de straat blijft de muziek van de Water Court');
   // naar de dorpeling: voorbij de grens kom je niet terug
   for (const r of R) await r.page.evaluate(() => { world = WC.grens + 40; ph = terrainH(world); onGround = true; jump = null; facing = -1; });
   await wacht(300);
@@ -646,6 +656,17 @@ async function wcProef(R){
   await wacht(400);
   meld(await H.page.evaluate(() => { eDruk(); const i = wachtRol('poort'); return i >= 0 && wachtLijst[i].anim === 'praat' && performance.now() < wachtPoortZeg; }), 'de wacht bij de stadspoort praat op E');
   if (shots){ await wacht(500); await H.page.screenshot({ path: path.join(shots, 'wc_poortwacht.png') }); }
+  // de galerij van de Water Court: twee deuren naar de kamer boven (gevel 4 en de verdieping boven Duka, zoals in Stad 18)
+  for (const g of [4, 5]){
+    const ok = await H.page.evaluate(g => {
+      const sc = nowScale(), d = { gevel: g, verdieping: 1 }, dm = stadDeurMaat(d, sc), v = stadDeurVloer(d, sc);
+      if (!dm || v === null) return false;
+      world = dm.cx; ph = v; onGround = true; jump = null; facing = 1;
+      const e = binnenEBij(world); return !!(e && e.soort === 'in' && e.doel.x < WC.boven.r && e.doel.x > WC.boven.l);
+    }, g);
+    meld(ok, 'de deur van gevel ' + g + ' op de galerij gaat naar de kamer boven');
+    if (shots && g === 4){ await wacht(500); await H.page.screenshot({ path: path.join(shots, 'wc_galerij.png') }); }
+  }
   for (const r of R) await r.page.evaluate(() => { world = WC.grens + 40; ph = terrainH(world); });
   meld(await H.page.evaluate(() => { mpcKlaarDruk(); return !pvp.coop.mijnKlaar; }), 'Ready buiten de guard (het winkelscherm, R) telt niet');
   for (const r of R) await r.page.evaluate(() => { keys['ArrowLeft'] = true; });
@@ -667,6 +688,7 @@ async function wcProef(R){
   console.log('  banner host: ' + await H.page.evaluate(() => pvp.banner));
   await G.page.evaluate(() => { world = -1300; ph = terrainH(world); });
   for (const r of R) meld(await tot(r.page, () => !pvp.coop.wc && !pvp.coop.inWinkel && level.rechtsWall == null, null, 5000), r.wie + ': iedereen in Ishmul: de Water Court is dicht');
+  for (const r of R) meld(await tot(r.page, () => !wcMuz.m && !wcMuz.bronnen.length && Math.abs(bg.volume - muzDoelVol()) < 0.01 && bg.volume > 0.2, null, 4000), r.wie + ': terug in Ishmul: de gewone muziek weer (bg ' + await r.page.evaluate(() => bg.volume.toFixed(2)) + ')');
   meld(await tot(H.page, () => pvp.coop.fase === 'wacht' || pvp.coop.fase === 'golf', null, 3000), 'de pauze naar de volgende ronde loopt (' + await H.page.evaluate(() => pvp.coop.fase) + ')');
   if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'wc_' + r.wie + '.png') });
 }
@@ -1490,7 +1512,7 @@ async function elk(H, G){
 (async () => {
   const srv = await server();
   const url = 'http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html';
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });   // muziek mag zonder tik (de muziek van de Water Court, --wc)
   const ramen = [];
   for (const wie of ['host', 'gast', 'gast2'].slice(0, N_SPELERS)){
     const ctx = await browser.newContext({ viewport: { width: +opt('--breed', 1280), height: +opt('--hoog', 720) } });

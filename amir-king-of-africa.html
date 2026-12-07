@@ -3373,6 +3373,7 @@
         <button data-muziek="markt">Stad</button>
         <button data-muziek="stad">Tense Grounding</button>
         <button data-muziek="stadgeluid">Stadgeluid</button>
+        <button data-muziek="watercourt">Water Court</button>
         <button id="sbraak">Kreet bij een klap</button>
       </div>
       <div class="row">
@@ -13664,6 +13665,7 @@ zetBron(muurImg, MUUR.src, () => console.warn('ontbreekt: ' + MUUR.src));
 //     de rest van het potje niet meer, terwijl de gewone geluiden wel blijven klinken. Dat is wat
 //     er misging. Dus: alles wat niet `running` is proberen we te hervatten, bij elke tik en als
 //     het scherm terugkomt.
+let acEcht = null;                                  // de echte speakers, voor muziek via de AudioContext (wcMuz): die gaat buiten volMaster om
 let acRuimte = null;                                 // de gedeelde context, of false als het niet lukt
 function geluidAc(maak){
   if (acRuimte !== null) return acRuimte || null;
@@ -13672,7 +13674,7 @@ function geluidAc(maak){
     const AC = window.AudioContext || window.webkitAudioContext;
     acRuimte = new AC();
     // alles wat naar ac.destination gaat loopt voortaan door de volumegain (VOLUME, bovenaan)
-    const echt = acRuimte.destination;
+    const echt = acRuimte.destination; acEcht = echt;
     volMaster = acRuimte.createGain(); volMaster.connect(echt); volMasterZet();
     Object.defineProperty(acRuimte, 'destination', { value: volMaster, configurable: true });
   } catch (e){ acRuimte = false; }
@@ -13762,6 +13764,7 @@ function muzDoelVol(){
   let f = 1;
   if (typeof kivSfeer !== 'undefined' && kivSfeer.m) f = Math.min(f, 1 - (1 - KIV.sfeer.muz.dempt) * kivSm(kivSfeer.m));
   if (window.dukaKovuM) f = Math.min(f, 1 - (1 - 0.1) * kivSm(window.dukaKovuM));   // Duka en Kovu (DKOVU.sfeer.muz.dempt)
+  if (typeof wcMuz !== 'undefined' && wcMuz.m) f = Math.min(f, 1 - kivSm(wcMuz.m));   // de Water Court: de gewone muziek zakt helemaal weg (wcMuz)
   return M.vol * f;
 }
 // De aardbeving van een ravijn dat openscheurt: hetzelfde gerommel als de rotswand, maar vanaf
@@ -46230,7 +46233,9 @@ function wdTeken(groundY, scale, cx){
 // ---- het kind met de vlinder: een jongetje dat lachend achter een vlinder aan rent (Tom, 07-12-2026) ----
 // Een dorpsjongen van een jaar of acht (ontwerp Grok ce82d0a4, renpose d06fe895) rent lachend achter een vlinder aan, met
 // zijn hand omhoog. Na een tijdje is de vlinder weg: hij remt af en blijft staan (stop), kijkt rond (kijk: linksboven, over
-// zijn schouder naar rechts, omlaag), ziet hem weer (start: hij kijkt op, lacht, steekt zijn hand uit) en rent verder. De
+// zijn schouder naar rechts, omlaag), ziet hem weer (start: hij kijkt op, lacht, steekt zijn hand uit) en rent verder. Soms
+// (KIND.spring, 2 op 6) zit de vlinder na de stop vlak boven hem: dan springt hij twee keer en klapt hem bijna (spring, kijkt
+// daarna in zijn lege handen), en ziet hem dan weer, in plaats van rond te kijken. De
 // vlinder zelf zit niet in de frames: die komt later in het spel (hij kijkt steeds naar linksboven, voor zijn hand).
 // De frames komen uit vier Grok-clips (karakters/kind1/, tools/kind_knip.py), op een doek met de voeten op ax en de grond
 // op ground. De renlus is 16 beelden (0,67 s, twee passen); de stop begint op lusbeeld KIND.sets.stop.uit (daar valt hij
@@ -46243,23 +46248,25 @@ function wdTeken(groundY, scale, cx){
 // weer), en de sandbox heeft de knop Child (onder Beeld). Getekend met de dorpsfiguren, na de waterdraagster, achter de
 // personages. In Co-op beslist de host en de gasten spelen het na ({t:'kind'}), zoals bij de waterdraagster.
 const KIND = {
-  dir: 'karakters/kind1/', w: 331, h: 387, ground: 373, ax: 165, fig: 360, tall: 0.85,   // tall: zijn lengte in Amir
+  dir: 'karakters/kind1/', w: 331, h: 566, ground: 538, ax: 165, fig: 360, tall: 0.85,   // tall: zijn lengte in Amir
   sets: {
     ren: { n: 16, lus: true, ms: [42] },
-    stop: { n: 59, ms: [42], uit: 2, rem: [24, 42] },   // rem: tot beeld 24 volle snelheid, vanaf 42 staat hij
+    stop: { n: 59, ms: [42], uit: 2, rem: [24, 43] },   // rem: tot beeld 24 volle snelheid, vanaf 43 staat hij
     kijk: { n: 90, ms: [42] },
-    start: { n: 79, ms: [42], naar: 2, gas: [38, 43] }   // gas: tot 38 staat hij, vanaf 43 rent hij
+    start: { n: 79, ms: [42], naar: 2, gas: [38, 43] },  // gas: tot 38 staat hij, vanaf 43 rent hij
+    spring: { n: 110, ms: [42,42,42,42,42,42,42,42,42,42,83,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,83,42] }   // twee sprongen met een klap, dan in zijn lege handen kijken
   },
-  ren_v: 665,                                        // doek-px per s, gemeten aan de voet die op de grond staat
+  ren_v: 671,                                        // doek-px per s, gemeten aan de voet die op de grond staat
   rennen: [3, 7],                                    // s rennen voor de vlinder weg is
   wachtNa: [0, 1.2],                                 // s nog even staan na het rondkijken
   lach: { src: 'sounds/kind_lach.mp3', beeld: 14, vol: 0.7, ver: 14, zak: [4, 6] },   // op startbeeld 14 (hij ziet hem rond 17)
   om: [2, 6],                                        // de andere kant op na het rondkijken: 2 op 6
+  spring: [2, 6],                                    // na de stop eerst springen om hem te vangen (hij zit vlak boven hem) in plaats van rondkijken: 2 op 6
   pad: 1400,                                         // de sandbox: zoveel wereld-px links en rechts van zijn start
   xf: 0.14, sync: 2
 };
 const kindImgs = {};
-let kind = null, kindSb = false, kindLachSnd = null, kindLachZak = [], kindOmZak = [];
+let kind = null, kindSb = false, kindLachSnd = null, kindLachZak = [], kindOmZak = [], kindSpringZak = [];
 function kindLaad(){
   if (kindImgs.ren) return;
   kindLachSnd = geluidAan(new Audio()); kindLachSnd.preload = 'auto'; kindLachSnd.onerror = () => { kindLachSnd._weg = true; }; kindLachSnd.src = KIND.lach.src;
@@ -46326,6 +46333,7 @@ function kindDoe(act, o){
   if (act === 'ren') kindAnim('ren', KIND.sets.start.naar, false);
   else if (act === 'stop') kindAnim('stop', 0, false);       // de stop begint op het lusbeeld waar hij op aansluit
   else if (act === 'kijk') kindAnim('kijk');
+  else if (act === 'spring') kindAnim('spring');
   else if (act === 'start'){ kindAnim('start'); kind.gelachen = false; }
   if (kindBaas()) kindZend();
 }
@@ -46362,8 +46370,8 @@ function kindStap(dt){
     if ((kind.renT <= 0 || rest < kindRemweg()) && langs.includes(KIND.sets.stop.uit)) kindDoe('stop');
     return;
   }
-  if (kind.act === 'stop'){ if (baas && kindKlaar()) kindDoe('kijk'); return; }
-  if (kind.act === 'kijk'){
+  if (kind.act === 'stop'){ if (baas && kindKlaar()) kindDoe(kindKnikker(kindSpringZak, KIND.spring) ? 'spring' : 'kijk'); return; }
+  if (kind.act === 'kijk' || kind.act === 'spring'){
     if (!baas || !kindKlaar()) return;
     if (kind.wacht <= 0) kind.wacht = 0.001 + kindTus(KIND.wachtNa);
     if ((kind.wacht -= dt) > 0) return;
@@ -76327,7 +76335,8 @@ const MUZIEK = {
   markt:      { src: 'music/marketshadows.mp3', vol: 0.30 },   // Market Shadows: de muziek onder elk stadlevel
   stad:       { src: 'music/tensegrounding.mp3', vol: 0.30 },  // Tense Grounding: de eerdere stadmuziek, een level kiest het met muziek: 'stad'
   stadgeluid: { src: 'music/citysounds.mp3', vol: 0.30 },    // de geluiden van de stad, zonder muziek; een level kiest het met muziek: 'stadgeluid'
-  stil:       { src: '', vol: 0, stil: true }                 // geen muziek: een level kiest het met muziek: 'stil' (Stad 6, het gevecht met Nyundo)
+  stil:       { src: '', vol: 0, stil: true },                // geen muziek: een level kiest het met muziek: 'stil' (Stad 6, het gevecht met Nyundo)
+  watercourt: { src: '', vol: 0, stil: true, wc: true }      // de muziek van de Water Court: speelt via de AudioContext met een naadloze lus (wcMuz), bg blijft stil
 };
 const MUZIEK_BASIS = 'darkafrica';
 const MUZIEK_STAD = 'markt';                      // een level met stad en zonder eigen muziek krijgt dit
@@ -91739,7 +91748,8 @@ function stijlproefPlaats(){
 // dicht en loopt de pauze naar de volgende ronde. Duka staat in zijn winkel (de deur van gevel 5); Kivuli's klok loopt
 // vanaf de eerste speler die de winkel binnenkomt. Wie dood was staat op op de brug van Ishmul (brug)
 const WC = { dorpX: 270, poortX: 5250, grens: 340, terugX: 140, rechts: 5470, zicht: 780, brug: -2070, praat: 0.9, vraag: 3,
-             zak: 1.5 };   // zak: hoe snel de camera na het dichtgaan terugschuift achter de rand (wcRandStap), per seconde
+             zak: 1.5,     // zak: hoe snel de camera na het dichtgaan terugschuift achter de rand (wcRandStap), per seconde
+             boven: { r: -25000, l: -26600 } };   // boven: de kamer achter de twee deuren aan de galerij, ver van de straat
 // De tweede map van Co-op Survival: de rand van de stad aan een brede rivier met een houten brug. Rechts (bij de start)
 // een plein op opstapjes (OPSTAP) met een fontein en een luifel; daar begint de stad en daar komen ook mensen van de
 // kant binnen, die de opstapjes af lopen. Dan het huis aan de rivier met een galerij en een deur boven: de galerij haal je
@@ -91840,9 +91850,15 @@ const MP_ISHMUL_LEVEL = (() => {
                    palen: [ { x: AK.r - 1550, h: 0 } ],
                    bogen: [ { x: AK.r - 140, naar: MPC_WINKEL_KAMER.toonbank + 150 } ],
                    planken: [ { x: AK.r - 700, h: 360, soort: 'kaal', seed: 913 }, { x: AK.r - 1350, h: 380, soort: 'touw', seed: 914 } ] });
-  lv.zwevers = (lv.zwevers || []).concat([{ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' }]);
+  // boven: de kamer achter de twee deuren aan de galerij van de Water Court (gevel 4 en de verdieping boven Duka, gevel 5),
+  // zoals in Stad 18; daar lag hij op de plek van de achterkamer, hier verder weg (WC.boven)
+  const WB = WC.boven;
+  lv.binnen.push({ gevel: 4, r: WB.r, l: WB.l, deur: WB.r - 150, verdieping: 1, deurH: 900,
+                   deuren: [ { gevel: 5, verdieping: 1, deur: WB.l + 150, deurH: 900 } ], ramen: [ { x: WB.r - 600, h: 420 } ] });
   lv.kisten = [ { x: AK.kist, goud: AK.goud } ];
-  lv.zwevers = JSON.parse(JSON.stringify(MP_COOP_LEVEL.zwevers));
+  // de houten vloeren: de winkel, de achterkamer en de kamer boven
+  lv.zwevers = JSON.parse(JSON.stringify(MP_COOP_LEVEL.zwevers))
+    .concat([{ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' }, { r: WB.r, l: WB.l, h: 900, onder: 750, look: 'hout' }]);
   return lv;
 })();
 // The Raid, de derde map van Co-op Survival (op verzoek, 2-12-2026): de savanne bij avond, met de opbouw van Test 105. Van
@@ -94007,13 +94023,14 @@ function wcKaart(){
   return !!(pvp && pvp.coop && !pvp.coop.ep && !pvp.dw && pvp.regels && pvp.regels.kaart === 'ishmul' && level && level.name === MP_ISHMUL_LEVEL.name);
 }
 function wcNu(){ return wcKaart() && pvp.coop.wc ? pvp.coop.wc : null; }
-// open: de grens schuift naar de stadspoort van de Water Court en de camera klimt mee (zoals in Stad 18). Wie dood was
-// staat op op de brug van Ishmul (mpcWinkelIn zette hem al levend)
+// open: de grens schuift naar de stadspoort van de Water Court. De camera blijft die van Ishmul (geen camKlem zoals in
+// Stad 18): op het hof sta je even hoog in beeld als op het plein, met de straat en de onderlaag onder je voeten. Wie dood
+// was staat op op de brug van Ishmul (mpcWinkelIn zette hem al levend)
 function wcOpen(wasDood){
   const C = pvp.coop;
   C.wc = { fase: 'open', in: false };
   wcRandZak = false;
-  level.rechtsWall = WC.rechts; level.randZicht = WC.zicht; level.camKlem = true;
+  level.rechtsWall = WC.rechts; level.randZicht = WC.zicht;
   for (const r of wapenrekken.slice(1)) if (r){ r.n = 3; r.uit = null; }   // het rek in de Water Court
   if (wasDood){ const x = WC.brug; stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: terrainH(x), face: 1 }, T: MPC_WINKEL_WEG.fade }; }
   wcZeg = null; wcVraag = 0; wcBordSleutel = '';
@@ -94027,7 +94044,7 @@ function wcDicht(){
   if (pvp && pvp.coop) pvp.coop.wc = null;
   if (level){
     const open = level.rechtsWall != null;
-    delete level.rechtsWall; delete level.randZicht; delete level.camKlem;
+    delete level.rechtsWall; delete level.randZicht;
     wcRandZak = false;
     if (open && randAan()){
       const over = (camEase != null ? camEase : world + camVoor) + (W / 2) / viewZoom() - cliffAt().wall;
@@ -94062,6 +94079,77 @@ function wcKlem(halfW){
   if (world >= WC.grens && !w.in){ w.in = true; wcZeg = { tekst: 'Welcome to the Water Court of Ishmul.', tot: performance.now() + 3000 }; wachtZeg('wc', 'welkom'); }
   if (w.in && w.fase === 'open') world = Math.max(WC.grens, world);
 }
+// ---- de muziek van de Water Court (wcMuz) ----
+// Op verzoek (07-12-2026): wie de Water Court in loopt hoort Ishmul Water Court (music/watercourt.mp3), wie terug naar
+// het speelveld van Ishmul gaat hoort de gewone muziek weer. Per speler, niet voor het hele team: de host beslist hier niets.
+// Binnen: voorbij de guard (WC.dorpX); buiten: weer op de straat van Ishmul (links van WC.terugX). In een huis (Duka's winkel)
+// blijft het zoals het was. Het nummer begint met 0,85 s stilte en een aanzwellen tot de eerste klap op 2,552 s, en eindigt na
+// 27,813 s met een slotklap en een uitsterven. De lus is tien maten (95 bpm, 25,261 s) van de eerste klap tot de slotklap:
+// bij binnenkomst speelt het van 0,85 s (het aanzwellen als intro), daarna loopt alleen de lus, zonder stilte en zonder slot.
+// Een audio-element met loop geeft bij elke ronde een gaatje en kan geen lusstart, dus het gaat via de AudioContext: de lus
+// is een eigen buffer waarvan de eerste 25 ms in het staartje van het slot overvloeien (lusBouw), zodat er bij de naad geen
+// tik zit. De gewone muziek (bg) loopt stil door en komt bij het naar buiten gaan weer op (muzDoelVol). Kivuli's muziek
+// laat ook deze zakken. In de sandbox: Muziek, Water Court (een level kan het ook vragen met muziek: 'watercourt').
+const WC_MUZ = { src: 'music/watercourt.mp3', vol: 0.32, start: 0.85, lus: [2.552, 27.813], xf: 0.025, in: 1.2, uit: 1.8 };
+const wcMuz = { m: 0, binnen: false, buf: null, lus: null, laadt: false, weg: false, gain: null, bronnen: [] };
+function wcMuzLaad(){
+  if (wcMuz.laadt) return; wcMuz.laadt = true;
+  const ac = geluidAc(true); if (!ac){ wcMuz.weg = true; return; }
+  fetch(WC_MUZ.src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(ab => new Promise((ok, nee) => { const p = ac.decodeAudioData(ab, ok, nee); if (p && p.catch) p.catch(nee); }))
+    .then(buf => { wcMuz.buf = buf; wcMuz.lus = wcMuzLusBouw(ac, buf); })
+    .catch(() => { wcMuz.weg = true; console.warn('ontbreekt: ' + WC_MUZ.src); });
+}
+// de lus als eigen buffer: van lus[0] tot lus[1], de eerste xf seconden lopen over uit wat er na lus[1] klonk
+function wcMuzLusBouw(ac, buf){
+  const sr = buf.sampleRate, a = Math.round(WC_MUZ.lus[0] * sr), b = Math.round(WC_MUZ.lus[1] * sr), n = Math.round(WC_MUZ.xf * sr);
+  const L = ac.createBuffer(buf.numberOfChannels, b - a, sr);
+  for (let c = 0; c < buf.numberOfChannels; c++){
+    const bron = buf.getChannelData(c), uit = L.getChannelData(c);
+    uit.set(bron.subarray(a, b));
+    for (let i = 0; i < n && b + i < bron.length; i++){ const t = i / n * Math.PI / 2; uit[i] = bron[a + i] * Math.sin(t) + bron[b + i] * Math.cos(t); }
+  }
+  return L;
+}
+function wcMuzStart(ac){
+  wcMuzStop();
+  if (!wcMuz.gain){ wcMuz.gain = ac.createGain(); wcMuz.gain.gain.value = 0; wcMuz.gain.connect(acEcht || ac.destination); }
+  const t0 = ac.currentTime + 0.03, eerst = WC_MUZ.lus[1] - WC_MUZ.start;
+  const s1 = ac.createBufferSource(); s1.buffer = wcMuz.buf; s1.connect(wcMuz.gain); s1.start(t0, WC_MUZ.start, eerst);
+  const s2 = ac.createBufferSource(); s2.buffer = wcMuz.lus; s2.loop = true; s2.connect(wcMuz.gain); s2.start(t0 + eerst);
+  wcMuz.bronnen = [s1, s2];
+}
+function wcMuzStop(){
+  for (const s of wcMuz.bronnen){ try { s.stop(); } catch (e) {} try { s.disconnect(); } catch (e) {} }
+  wcMuz.bronnen = [];
+}
+// staat deze speler in de Water Court (met de grens als marge: erin bij de guard, eruit op de straat van Ishmul)
+function wcMuzBinnen(){
+  if (!wcNu() || !running){ wcMuz.binnen = false; return false; }
+  if (!binnenBij(world)){
+    if (world >= WC.dorpX) wcMuz.binnen = true;
+    else if (wcInIshmul(world)) wcMuz.binnen = false;
+  }
+  return wcMuz.binnen;
+}
+function wcMuzStap(){
+  const W = WC_MUZ, k = muziekSleutel();
+  const wil = (wcMuzBinnen() || (MUZIEK[k] && MUZIEK[k].wc)) && wantSound && started;
+  if (!wil && !wcMuz.m && !wcMuz.bronnen.length) return;
+  if (wil && !wcMuz.buf){ if (!wcMuz.weg) wcMuzLaad(); return; }   // pas als hij binnen is komt het nummer erbij (zonder: de gewone muziek blijft)
+  const ac = wil ? acWek() : geluidAc(); if (!ac) return;
+  wcMuz.m = wil ? Math.min(1, wcMuz.m + 0.05 / W.in) : wantSound ? Math.max(0, wcMuz.m - 0.05 / W.uit) : 0;   // muziek uit: meteen stil
+  if (wcMuz.m > 0 && !wcMuz.bronnen.length) wcMuzStart(ac);   // elke keer binnen begint het opnieuw, met het aanzwellen
+  let f = 1;
+  if (typeof kivSfeer !== 'undefined' && kivSfeer.m) f = 1 - (1 - KIV.sfeer.muz.dempt) * kivSm(kivSfeer.m);   // Kivuli's muziek gaat voor
+  if (wcMuz.gain) wcMuz.gain.gain.setTargetAtTime(W.vol * VOLUME.totaal * VOLUME.muziek * f * kivSm(wcMuz.m), ac.currentTime, 0.04);
+  if (!wcMuz.m) wcMuzStop();
+  // de gewone muziek zakt en komt terug (niet tijdens een deurdemp of een lopende fade, die gaan zelf naar muzDoelVol)
+  if (!bg.dempT && !bg.fadeT && MUZIEK[muziekNu] && !MUZIEK[muziekNu].stil){
+    const v = muzDoelVol(); if (Math.abs(bg.volume - v) > 0.002 || (v === 0 && bg.volume)) bg.volume = Math.max(0, Math.min(1, v));
+  }
+}
+setInterval(wcMuzStap, 50);
 // de stadswacht op de grens (in het spel: the guard): E vraagt "Are you ready for the next round?", een tweede E zegt Ready (mpcKlaarDruk, net als
 // de deur van de winkel), en ben je al Ready dan is E Not ready. Wat hij zegt staat in een wolkje boven hem (wcZeg)
 let wcZeg = null, wcVraag = 0;
