@@ -4,19 +4,11 @@ Kop in de HTML: `// ---- het gif: ...` en `// ---- inventory: ...` (direct na he
 
 ## De winkel
 
-Het winkelscherm (`winkelUIToon`) heeft drie knoppen: kalebas (`#wkkalebas`), speer (`#wkspeer`) en gif (`#wkgif`).
-De prijzen staan in `GOUD`: `kalebas` 5, `speer` 15, `gif` 40. Zonder goud (`goudAan`) is alles gratis, maar er moet
-wel plek zijn. `winkelBetaal` doet het betalen en het schudden.
-
-- **Speer.** `winkelSpeerNiet` zegt waarom het niet kan: geen rug (`rugAan`), of hand en rug vol. Kan het, dan gaat er een
-  speer op de rug (`rugErbij`), en is je hand leeg, dan meteen in je hand (`rugTrekKlaar`). De speer geldt alleen voor
-  dit level: `restart` begint toch met een volle rug. Een speer die ergens op de grond ligt, telt niet als vol.
-- **Gif.** Een plek in de inventory (`gifCarry`).
-
-**Het zijpaneel (22-11-2026):** een klik op de kalebas, de speer of het gif kiest het (gouden rand) en toont in
-`#wkinfo` de naam, de sfeertekst met de bron schuin eronder (alleen het gif heeft er een, uit `INV_DING.gif`), de uitleg
-(`WK_INFO`) en **Kopen**; een dubbelklik koopt meteen (`wkKoop`, `wkKeus`, `wkInfoToon`). Hetzelfde paneel als in Co-op
-(`mpcInfoToon`).
+Het gif en de speer koop je in de winkelkamer, ook buiten Co-op (zie "buiten Co-op" in `notities/stad.md`). De prijzen
+staan daar in `GOUD`: `kalebas` 5, `speer` 15, `gif` 40; zonder goud (`goudAan`) is alles gratis, maar er moet wel plek zijn
+(`mpcWinkelNiet`). Een speer gaat op de rug (`rugErbij`), en is je hand leeg, dan meteen in je hand (`rugTrekKlaar`); hij
+geldt alleen voor dit level. Het gif neemt een plek in de inventory (`gifCarry`). Het oude scherm met drie knoppen en zijn
+zijpaneel (`wkKoop`, `WK_INFO`) is weg; de tekening van het flesje staat nu in `GIF_SVG`.
 
 ## De inventory
 
@@ -102,7 +94,7 @@ Wat er in de inventory zit en hoeveel gif de speren nog hebben, gaat mee naar he
 ## Sandbox
 
 Onder Speer en spullen, de rij **Gif**: **Gif in inventory**, **Gif op speren**, **Speren schoon** (ook niemand meer
-vergiftigd) en **Winkel** (opent het winkelscherm, gratis). Zet de health-balk aan (Vijanden) om de balk te zien aflopen.
+vergiftigd). De winkel zelf staat onder De stad (**Winkel**). Zet de health-balk aan (Vijanden) om de balk te zien aflopen.
 
 ### Bij de anderen in Multiplayer (23-11-2026)
 
