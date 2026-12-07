@@ -1,6 +1,6 @@
 # Straten: een stadje van losse straten met knooppunten (Oaktown)
 
-`STRATEN`, `straatAan`, `straatHier`, `straatPoorten`, `straatPoortBij`, `straatE`, `straatWissel`, `straatAanvul`,
+`STRATEN`, `straatAan`, `straatHier`, `straatPoortBij`, `straatE`, `straatAanvul`,
 `straatKill`, `straatKlem`, `straatCamKlem`, `straatVijandKlem`, `straatPoortTeken`, `straatHudTeken`,
 `straatReset`, `stadKalebasPlek`, `straatRaster`, `OAK_STRATEN`, `OAK_LEVELS`
 
@@ -29,14 +29,13 @@ straten: { raster: true, start: 'kasuwa', doel: 50, aanvul: 30, muur: 300,
   `aanvul` hoeveel seconden een straat leeg moet zijn geweest voor hij zich aanvult (standaard 30).
 - Een level met `straten` heeft geen `ends` nodig; levelcheck slaat de regel `einde` dan over.
 
-## De hoekpoort gaat eruit
+## De hoekpoort is weg
 
-Eerst had een straat zonder `raster` aan elk uiteinde een hoekpoort (`poort_hoek.png`, een vleugel in 3/4 die je
-inliep, voor rechtdoor) en op een splitsing de rechte poort ernaast (`straatPoorten`, `straatPoortVoor`, `straatEind`,
-`straatFade`). Een poort rechtdoor bleek in zijaanzicht niet goed te maken, en op een kruising is hij ook niet nodig:
-rechtdoor is gewoon de straat die doorloopt. Sinds 08-11-2026 werken alle straten met knooppunten; Oaktown is omgezet,
-en sinds 09-11-2026 ook De Kroonwijk (`GP_5_STRATEN`, nu een raster van drie bij drie in plaats van een kroon met schuine
-straten). Geen level gebruikt de hoekpoort nog; de code die alleen voor hem bestond kan eruit. Zet hem in geen nieuw level.
+Eerst had een straat zonder `raster` aan elk uiteinde een hoekpoort (een vleugel in 3/4 die je inliep, voor rechtdoor)
+en op een splitsing de rechte poort ernaast, met een zwarte fade ertussen. Een poort rechtdoor bleek in zijaanzicht niet
+goed te maken, en op een kruising is hij ook niet nodig: rechtdoor is gewoon de straat die doorloopt. Sinds 08-11-2026
+werken alle straten met knooppunten, en op 07-12-2026 is de hoekpoort met zijn plaat en zijn code eruit gehaald. Een
+stadje met straten is nu altijd een raster (`straatRaster()` is gelijk aan `straatAan()`).
 
 ## Vijanden, aanvullen en het einde
 
@@ -129,5 +128,5 @@ dat daar even hoog is. Voor de bestaande stadlevels verandert er niets (daar lig
 
 ## Sandbox
 
-Onder De stad, **Knooppunten** (zie `notities/stad.md`). De oude knop **Straten**, **Drie straten** (met de hoekpoort)
+Onder De stad, **Knooppunten** (zie `notities/stad.md`). De oude knop **Straten**, **Drie straten**
 is weg: **Kruising** doet hetzelfde op de manier van nu.

@@ -1,8 +1,4 @@
-# De episodes en het verhaal
-
-## het verhaal bij een episode
-
-`VERHAAL` en `SLOT`, `verhaalToon()`: tekst op een zwart scherm voor elk level en na het laatste, alleen als je bij het eerste level begint. Op de naam van het level, dus een nieuwe episode hoeft alleen tekst toe te voegen en `verhaalAan` te zetten in zijn speelknop
+# De episodes
 
 ## Episode The Clay City
 

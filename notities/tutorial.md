@@ -234,18 +234,12 @@ mentor: { spoor, finish, prijs: {x, h}, win, verlies, vallen: [grappen], station
 
 `readLevel` neemt het veld over. In de sandbox doet de mentor niets.
 
-## De kruipstam (`kruipstammen`)
+## De kruipstam (weg)
 
-**Vervangen (26-11-2026):** The First Hunt heeft nu op beide plekken (-3175 en -7730) een korte holle stam van droog
-savannehout met een boma erop (`holstamSoort: 'savanne'`, `holstammen: [{x, s: 0.45, n: 0.5, boma: true}]`, zie "de
-holle stam" in `notities/wegwijzers.md`). De kruipstam hieronder zit nog in de code, maar geen level gebruikt hem.
-
-Geen zwevende rots meer (de opdrachtgever wil niets dat nergens aan vastzit): een omgevallen dode stam op twee keien, een
-Grok-plaat (`design/tutorial/stam_keien.png`, gemaakt met de stijl van `design/tree.png` en `design/boulder.png`, wit
-weggeknipt). `kruipstammen: [{x, s}]`, `x` het midden. readLevel zet er een onzichtbare zwevende laag onder
-(`look: 'geen'`, `kruipstamDak`) met de onderkant van de stam als `onder` (163): staand loop je ertegenaan, kruipend kom
-je eronder door. De keien staan net achter het pad. levelcheck telt zo'n kruipdak niet mee in de sprongen tussen zwevende
-lagen.
+Eerst stond er een omgevallen stam op twee keien om onderdoor te kruipen (`kruipstammen`). Sinds 26-11-2026 heeft The
+First Hunt op beide plekken (-3175 en -7730) een korte holle stam van droog savannehout met een boma erop
+(`holstamSoort: 'savanne'`, `holstammen: [{x, s: 0.45, n: 0.5, boma: true}]`, zie "de holle stam" in
+`notities/wegwijzers.md`). De kruipstam is op 07-12-2026 met zijn plaat en zijn code eruit gehaald.
 
 ## De wolk
 

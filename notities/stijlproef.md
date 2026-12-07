@@ -49,10 +49,10 @@ knippen verlengd (een strook herhaald), zodat de balk boven Amirs hoofd uitkomt.
 
 - Level: `loopPutten: [{x, s, f, soort}]`, `x` het midden, `s` de grootte, `f` spiegelen, `soort` `'stad'` of niets
   (savanne). Bij `s` 1 ligt de looplijn 160 boven de grond (de sprong haalt 208); per soort staan de maten in `LOOPPUT`.
-- Botsing zoals bij de kruipstam: readLevel zet er een onzichtbare zwevende laag op (`loopputDak`, look `geen`, `onder: 0`).
+- Botsing: readLevel zet er een onzichtbare zwevende laag op (`loopputDak`, look `geen`, `onder: 0`).
   Amir loopt er tegenaan, springt erop en loopt er aan beide kanten af. Vijanden houdt hij tegen als een kei (regel 7): een
   slang bleef aan de linkerkant staan, een hyena aan de rechterkant.
-- Getekend in `drawClimb` na de kruipstam, dus achter de personages (`loopputTeken`).
+- Getekend in `drawClimb`, dus achter de personages (`loopputTeken`).
 - Nagekeken met Playwright: tegen de muur, de sprong, staan, de steek en de worp bovenop, eraf lopen.
 - **Een put waar je langs loopt staat hoger dan de looplijn** (op verzoek, 3-12-2026, voor elk level en elk bouwstuk
   voortaan): zet je de put als decor neer waar Amir en de vijanden ervoor langs lopen (zoals in The Raid, `put_bruin.png`

@@ -17,7 +17,6 @@ Keyen op de gemeten achtergrond (de herstelclip is donkerder magenta dan #FF00FF
 clip, gelijk aan de aanvalsset: we zoeken de schaal en verschuiving die het aansluitframe (aanval 124 of aanval 27) het
 best bedekken. Het canvas is dat van de aanval (480, ax 270, voet 407). De omlijning van Grok wordt
 1,6 px dunner (dunner). Daarna jasusi_dolk.py en jasusi_kaftan.py met --sets herstel,inzet, en gen-offline-manifest.py
-(niet meer jasusi_rand.py: die rand is eraf, 07-12-2026).
 
 Gebruik:  python3 tools/jasusi_herstel_inzet.py              schrijft de sets, groot en klein, en print de maten
           python3 tools/jasusi_herstel_inzet.py --blad map   ook een contactsheet met de aansluitframes in map

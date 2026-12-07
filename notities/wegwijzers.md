@@ -281,11 +281,11 @@ lessen en alle afgekeurde versies staan in de projectnotitie `claude/holle_stam_
   wilde geen houten vloer: die las niet vanaf de zijkant.
 - **Grootte**: `HOLSTAM.hoog` (2,25 Amir) maal `s`. Bij s 1 ligt het plafond binnen op 357 en de bovenkant op 373
   (sprite-eenheden), dus bovenop kom je alleen vanaf iets hogers (de sprong haalt ruim 200). Bij s 0,45 is het plafond
-  160: alleen gebukt erdoor, net als de kruipstam.
+  160: alleen gebukt erdoor.
 - **Ligging**: de looplijn binnen (`bron.vloer`) valt op de grond, en de plaat wordt vlak eronder (`bron.knip`, 14
   bronpixels) grillig afgeknipt, met een zachte schaduw op de snede: hij ligt op de grondlaag, niet ervoor (Tom: eerst
   lag hij te ver naar voren). Bovenop loop je op `bron.top` 118, in het mos, zodat je voeten nergens zweven.
-- **Botsing**: `holstamDak` geeft een onzichtbare zwevende laag (look 'geen', zoals `kruipstamDak`). readLevel zet hem
+- **Botsing**: `holstamDak` geeft een onzichtbare zwevende laag (look 'geen'). readLevel zet hem
   erbij, de sandbox zelf (met `holstam: true`, zodat Weg hem weer vindt). Vijanden blijven op de grond (vloerBij kijkt pas
   naar een zwever vanaf 140 onder de bovenkant).
 - **Breedte**: in wereld-px, en die schaalt met het beeld (`nowScale`), net als een kei: zo valt de botsing precies op de
@@ -316,8 +316,7 @@ zijn liggen ze precies op de regenwoudplaten (98% overlap), dus alle `bron`-knip
 geen voet (wortels/varens), eigen licht (`holstamSoortZet` zet de waarden per level terug of om). Met `boma: true` op een
 stam ligt er een wal van doorntakken bovenop (`design/savanne/holstam/boma.png`, Grok 08282799, getekend in
 `holstamBomaTeken` achter de schil, met een donkere laag erachter) en wordt het dak `(1 - zak) * h` Amir hoger: ruim boven
-de sprong (208), dus alleen kruipend kom je erdoor. The First Hunt gebruikt dit in plaats van de kruipstam op keien
-(`{x, s: 0.45, n: 0.5, boma: true}`). Projectnotitie: `claude/savanne_holstam_opnieuw.md`.
+de sprong (208), dus alleen kruipend kom je erdoor. The First Hunt gebruikt dit (`{x, s: 0.45, n: 0.5, boma: true}`). Projectnotitie: `claude/savanne_holstam_opnieuw.md`.
 
 ### Gaten in de schors (`HOLSTAM.gat`)
 

@@ -211,10 +211,10 @@ function robot([lopen, taai, wachten, vredig, richtForce]){
       else if (op && !verder && vl !== null && ph > vl + 1 && !wacht) startJump();
     }
     // een stadje met straten (zie "straten" in het spel): onder een poort naar een straat die hij nog niet zag E,
-    // en aan het eind (de hoekpoort) altijd; na de fade loopt hij de nieuwe straat in, weg van de poort
+    // en aan het eind altijd; na de fade loopt hij de nieuwe straat in, weg van de poort
     if (typeof straatAan === 'function' && straatAan()){
       // een raster (Sandville) wisselt via de fade van de stadstrap (stadTrapFade met straat), zie "knooppunten"
-      if (straatFade || (typeof stadTrapFade !== 'undefined' && stadTrapFade && stadTrapFade.straat)) B.inFade = true;
+      if ((typeof stadTrapFade !== 'undefined' && stadTrapFade && stadTrapFade.straat)) B.inFade = true;
       else if (B.inFade){
         B.inFade = false; const s = straatHier();
         dir = world < (s.l + s.r) / 2 ? 1 : -1; vastX = null; draais = 0; stuckT = 0;
@@ -227,7 +227,7 @@ function robot([lopen, taai, wachten, vredig, richtForce]){
         if (s && dir < 0 && world < s.l + mu + 90){ dir = 1; vastX = null; }
         else if (s && dir > 0 && world > s.r - mu - 90){ dir = -1; vastX = null; }
       }
-      const pt = !straatFade && !stadTrapFade && onGround && !wacht ? straatPoortBij() : null;
+      const pt = !stadTrapFade && onGround && !wacht ? straatPoortBij() : null;
       if (pt && !stadInGevecht()){
         const nieuw = !(straatStand[pt.naar] && straatStand[pt.naar].bezocht);
         if (nieuw || pt.soort === 'hoek') eDruk();
