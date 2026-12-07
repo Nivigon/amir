@@ -3294,6 +3294,10 @@
         <button id="sbvlm" title="Een vleermuis die zigzaggend over de straat schiet, zoals bij nacht in Ishmul (VLM). Uit: alleen bij nacht in Ishmul. Bag: hier ook, en 2 op 6 draait hij halverwege om en vliegt weg. Fly away: altijd wegvliegen">Bat: off</button>
       </div>
       <div class="row">
+        <label>Kind</label>
+        <button id="sbkind" title="Het kind met de vlinder (KIND): een jongetje rent lachend achter een vlinder aan (de vlinder komt later), stopt, kijkt rond, ziet hem weer en rent verder, heen en weer om Amir heen">Child: off</button>
+      </div>
+      <div class="row">
         <label>Sneeuwdek</label>
         <button data-bodem="" class="on">Geen</button>
         <button data-bodem="savanne">Savanne</button>
@@ -46200,6 +46204,176 @@ function wdTeken(groundY, scale, cx){
   if (wd.xfT > 0 && wd.xfImg) teken(wd.xfImg, wd.xfFlip, wd.xfT / WD.xf);   // de crossfade van de vorige set
   ctx.restore();
 }
+// ---- het kind met de vlinder: een jongetje dat lachend achter een vlinder aan rent (Tom, 07-12-2026) ----
+// Een dorpsjongen van een jaar of acht (ontwerp Grok ce82d0a4, renpose d06fe895) rent lachend achter een vlinder aan, met
+// zijn hand omhoog. Na een tijdje is de vlinder weg: hij remt af en blijft staan (stop), kijkt rond (kijk: linksboven, over
+// zijn schouder naar rechts, omlaag), ziet hem weer (start: hij kijkt op, lacht, steekt zijn hand uit) en rent verder. De
+// vlinder zelf zit niet in de frames: die komt later in het spel (hij kijkt steeds naar linksboven, voor zijn hand).
+// De frames komen uit vier Grok-clips (karakters/kind1/, tools/kind_knip.py), op een doek met de voeten op ax en de grond
+// op ground. De renlus is 16 beelden (0,67 s, twee passen); de stop begint op lusbeeld KIND.sets.stop.uit (daar valt hij
+// het best op de lus), en na de start gaat hij de lus in op beeld KIND.sets.start.naar. De andere wissels gaan met een korte
+// crossfade (KIND.xf), zoals bij de waterdraagster. Hij beweegt met de snelheid van de voet die op de grond staat (ren_v,
+// doek-px per s), in de stop en de start afgebouwd en opgebouwd over de beelden rem en gas, zodat zijn voeten niet glijden.
+// Bij het zien van de vlinder lacht hij (sounds/kind_lach.mp3, verbazing en lach uit ElevenLabs), 4 op 6 uit een knikkerzak
+// (regel 16: sfeer, een dubbele zak), en of hij de andere kant op gaat ook (2 op 6, en altijd als het pad op is).
+// Nog nergens in een level: een level zet hem neer met `kind: {pad: {r, l}, x}` (hij rent tussen pad.r en pad.l heen en
+// weer), en de sandbox heeft de knop Child (onder Beeld). Getekend met de dorpsfiguren, na de waterdraagster, achter de
+// personages. In Co-op beslist de host en de gasten spelen het na ({t:'kind'}), zoals bij de waterdraagster.
+const KIND = {
+  dir: 'karakters/kind1/', w: 331, h: 387, ground: 373, ax: 165, fig: 360, tall: 0.85,   // tall: zijn lengte in Amir
+  sets: {
+    ren: { n: 16, lus: true, ms: [42] },
+    stop: { n: 59, ms: [42], uit: 2, rem: [24, 42] },   // rem: tot beeld 24 volle snelheid, vanaf 42 staat hij
+    kijk: { n: 90, ms: [42] },
+    start: { n: 79, ms: [42], naar: 2, gas: [38, 43] }   // gas: tot 38 staat hij, vanaf 43 rent hij
+  },
+  ren_v: 665,                                        // doek-px per s, gemeten aan de voet die op de grond staat
+  rennen: [3, 7],                                    // s rennen voor de vlinder weg is
+  wachtNa: [0, 1.2],                                 // s nog even staan na het rondkijken
+  lach: { src: 'sounds/kind_lach.mp3', beeld: 14, vol: 0.7, ver: 14, zak: [4, 6] },   // op startbeeld 14 (hij ziet hem rond 17)
+  om: [2, 6],                                        // de andere kant op na het rondkijken: 2 op 6
+  pad: 1400,                                         // de sandbox: zoveel wereld-px links en rechts van zijn start
+  xf: 0.14, sync: 2
+};
+const kindImgs = {};
+let kind = null, kindSb = false, kindLachSnd = null, kindLachZak = [], kindOmZak = [];
+function kindLaad(){
+  if (kindImgs.ren) return;
+  kindLachSnd = geluidAan(new Audio()); kindLachSnd.preload = 'auto'; kindLachSnd.onerror = () => { kindLachSnd._weg = true; }; kindLachSnd.src = KIND.lach.src;
+  for (const k in KIND.sets) kindImgs[k] = Array.from({ length: KIND.sets[k].n }, (_, i) => loadAny([KIND.dir + k + '/' + k + '_' + pad2(i) + '.png']));
+}
+function kindLaadLevel(lv){ if (lv && lv.kind) kindLaad(); }
+function kindAan(){ return !!((level && level.kind) || (sandbox && kindSb)); }
+const kindBaas = () => drpBaas();
+const kindMs = (s, i) => { const m = KIND.sets[s].ms; return (m[i] != null ? m[i] : m[m.length - 1]) / 1000; };
+const kindK = () => CHAR_H * nowScale() * KIND.tall / KIND.fig;   // wereld per doek-px
+// een knikkerzak: raak van n, zonder terugleggen (regel 16)
+function kindKnikker(zak, [raak, n]){
+  if (!zak.length){
+    for (let i = 0; i < n; i++) zak.push(i < raak);
+    for (let i = zak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [zak[i], zak[j]] = [zak[j], zak[i]]; }
+  }
+  return zak.pop();
+}
+function kindPad(){
+  if (level && level.kind && level.kind.pad) return level.kind.pad;
+  return kind ? kind.sbPad : { r: world + KIND.pad, l: world - KIND.pad };
+}
+function kindReset(){
+  kind = null;
+  if (!kindAan()) return;
+  kindLaad();
+  const sbPad = { r: world + KIND.pad, l: world - KIND.pad };
+  const P = level && level.kind && level.kind.pad ? level.kind.pad : sbPad;
+  const x = level && level.kind && level.kind.x != null ? level.kind.x : (sandbox ? world + 0.6 * KIND.pad : (P.r + P.l) / 2);
+  kind = { x, h: terrainH(x), dir: -1, anim: 'ren', fr: 0, t: 0, act: 'ren', renT: kindTus(KIND.rennen), wacht: 0, sbPad,
+           xfImg: null, xfFlip: false, xfT: 0, syncT: 0, lachDit: false, gelachen: false };
+}
+const kindTus = a => a[0] + Math.random() * (a[1] - a[0]);
+function kindAnim(s, fr, xf){
+  if (xf !== false && kind.anim !== s){ const oud = (kindImgs[kind.anim] || [])[kind.fr]; if (imgReady(oud)){ kind.xfImg = oud; kind.xfFlip = kind.dir > 0; kind.xfT = KIND.xf; } }
+  kind.anim = s; kind.fr = fr || 0; kind.t = 0;
+}
+function kindKlaar(){ const S = KIND.sets[kind.anim]; return !S.lus && kind.fr >= S.n - 1 && kind.t >= kindMs(kind.anim, kind.fr); }
+// een stap in de set; geeft de beelden terug waar hij langs kwam (voor de lach en de lus-wissel)
+function kindAnimStap(dt){
+  const S = KIND.sets[kind.anim], langs = []; kind.t += dt;
+  while (kind.t >= kindMs(kind.anim, kind.fr)){
+    if (!S.lus && kind.fr >= S.n - 1) break;
+    kind.t -= kindMs(kind.anim, kind.fr); kind.fr = (kind.fr + 1) % S.n; langs.push(kind.fr);
+  }
+  return langs;
+}
+// hoeveel van de rensnelheid hij heeft: vol in de ren, afgebouwd in de stop, opgebouwd in de start
+function kindVaart(){
+  const a = kind.anim, f = kind.fr + Math.min(1, kind.t / kindMs(a, kind.fr));
+  if (a === 'ren') return 1;
+  if (a === 'stop'){ const [p, q] = KIND.sets.stop.rem; return Math.max(0, Math.min(1, (q - f) / (q - p))); }
+  if (a === 'start'){ const [p, q] = KIND.sets.start.gas; return Math.max(0, Math.min(1, (f - p) / (q - p))); }
+  return 0;
+}
+// hoe ver hij nog doorloopt als hij nu de stop inzet (de rest van de lus tot het stopbeeld, en de stop zelf)
+function kindRemweg(){
+  const v = KIND.ren_v * kindK(), [p, q] = KIND.sets.stop.rem;
+  return v * (0.67 + (p + (q - p) / 2) * 0.042);
+}
+// een nieuwe handeling (de host zendt hem, de gasten krijgen hem via kindVan)
+function kindDoe(act, o){
+  Object.assign(kind, { act }, o || {});
+  if (act === 'ren') kindAnim('ren', KIND.sets.start.naar, false);
+  else if (act === 'stop') kindAnim('stop', 0, false);       // de stop begint op het lusbeeld waar hij op aansluit
+  else if (act === 'kijk') kindAnim('kijk');
+  else if (act === 'start'){ kindAnim('start'); kind.gelachen = false; }
+  if (kindBaas()) kindZend();
+}
+function kindZend(pos){
+  if (!(typeof pvp !== 'undefined' && pvp && pvp.coop && !pvp.solo)) return;
+  pvpZend({ t: 'kind', act: pos ? 'pos' : kind.act, x: Math.round(kind.x), d: kind.dir, l: kind.lachDit ? 1 : 0 });
+}
+function kindVan(m){
+  if (!kind) kindReset(); if (!kind) return;
+  kind.x = m.x; kind.dir = m.d;
+  if (m.act === 'pos') return;
+  kindDoe(m.act, { lachDit: !!m.l });
+}
+function kindLach(){
+  const a = kindLachSnd; if (!a || a._weg || !kind) return;
+  const k = 1 - Math.abs(kind.x - world) / (KIND.lach.ver * CHAR_H * nowScale()); if (k <= 0.02) return;
+  try { a.currentTime = 0; a.volume = KIND.lach.vol * Math.min(1, k); const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+function kindStap(dt){
+  if (!kindAan()){ kind = null; return; }
+  if (!kind) kindReset(); if (!kind || dt <= 0) return;
+  const baas = kindBaas();
+  if (kind.xfT > 0) kind.xfT = Math.max(0, kind.xfT - dt);
+  kind.h += (terrainH(kind.x) - kind.h) * Math.min(1, dt * 12);
+  const langs = kindAnimStap(dt);
+  // bewegen met de voet: rensnelheid keer hoeveel vaart hij heeft
+  const v = KIND.ren_v * kindK() * kindVaart();
+  if (v > 0){ const P = kindPad(); kind.x = Math.max(P.l, Math.min(P.r, kind.x + kind.dir * v * dt)); }
+  if (kind.act === 'ren'){
+    if (!baas) return;
+    kind.renT -= dt;
+    const P = kindPad(), rest = kind.dir < 0 ? kind.x - P.l : P.r - kind.x;
+    // de vlinder is weg (de tijd is om, of het pad houdt op): de stop in zodra de lus op het stopbeeld komt
+    if ((kind.renT <= 0 || rest < kindRemweg()) && langs.includes(KIND.sets.stop.uit)) kindDoe('stop');
+    return;
+  }
+  if (kind.act === 'stop'){ if (baas && kindKlaar()) kindDoe('kijk'); return; }
+  if (kind.act === 'kijk'){
+    if (!baas || !kindKlaar()) return;
+    if (kind.wacht <= 0) kind.wacht = 0.001 + kindTus(KIND.wachtNa);
+    if ((kind.wacht -= dt) > 0) return;
+    // hij ziet hem weer: welke kant op (het pad op, of de zak), en of hij lacht (de zak)
+    const P = kindPad(), A = CHAR_H * nowScale(), rest = kind.dir < 0 ? kind.x - P.l : P.r - kind.x;
+    const om = rest < 4 * A || kindKnikker(kindOmZak, KIND.om);
+    kindDoe('start', { dir: om ? -kind.dir : kind.dir, wacht: 0, lachDit: kindKnikker(kindLachZak, KIND.lach.zak) });
+    return;
+  }
+  if (kind.act === 'start'){
+    if (kind.lachDit && !kind.gelachen && kind.fr >= KIND.lach.beeld){ kind.gelachen = true; kindLach(); }
+    if (kindKlaar()){ if (baas) kindDoe('ren', { renT: kindTus(KIND.rennen) }); else kindAnim('ren', KIND.sets.start.naar, false); }
+  }
+}
+function kindSyncStap(dt){
+  if (!kind || !kindBaas() || !(typeof pvp !== 'undefined' && pvp && pvp.coop && !pvp.solo)) return;
+  if ((kind.syncT -= dt) > 0) return; kind.syncT = KIND.sync; kindZend(true);
+}
+// tekenen: met de dorpsfiguren (na de waterdraagster), achter de personages. De clips kijken naar links: naar rechts gespiegeld.
+function kindTeken(groundY, scale, cx){
+  if (!kind) return;
+  const fr = (kindImgs[kind.anim] || [])[kind.fr]; if (!imgReady(fr)) return;
+  const A = CHAR_H * scale, ks = CHAR_H * scale * KIND.tall / KIND.fig;
+  const nx = cx + (kind.x - world), voet = groundY - kind.h * scale + 0.02 * A;
+  if (nx < -W || nx > W / viewZoom() + W) return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(15,8,3,0.30)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.16 * A, 0.022 * A, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.translate(nx, voet);
+  const teken = (im, f, al) => { ctx.save(); if (f) ctx.scale(-1, 1); ctx.globalAlpha *= al; ctx.drawImage(im, -KIND.ax * ks, -KIND.ground * ks, KIND.w * ks, KIND.h * ks); ctx.restore(); };
+  teken(fr, kind.dir > 0, 1);
+  if (kind.xfT > 0 && kind.xfImg) teken(kind.xfImg, kind.xfFlip, kind.xfT / KIND.xf);   // de crossfade van de vorige set
+  ctx.restore();
+}
 // ---- Kivuli bij de tempel van The Raid (Tom, 02-12-2026) ----
 // Op The Raid komt Kivuli niet in de winkel (kivBesluit geeft daar null), maar staat hij soms tijdens een ronde achteraan
 // op het plateau van de tempel, voor de linkerkant van het heiligdom. Even vaak als in de winkel: aan het begin van een
@@ -53208,6 +53382,7 @@ function restart(){
   kzaalReset();                                      // en de kelderzaal: de trap, de deuren en de kooien
   tempelReset();                                     // en de tempel: de treden en een verse knikkerzak (TEMPEL)
   raidReset();                                       // en de stukken van The Raid: de wal, de trap en de richels (RAID)
+  kindReset();                                       // het kind met de vlinder weer aan het rennen (KIND)
   fakkelReset();                                     // de vonken weg en het vuurgeluid uit
   speervalReset();                                  // de speervallen weer in de wand
   losseSperen.length = 0;                           // geen losse speren meer op de grond
@@ -72909,6 +73084,7 @@ function loop(now){
   if (dt > 0) kivTempelStap(dt);                  // Kivuli bij de tempel van The Raid
   if (dt > 0){ drpStap(dt); drpSyncStap(dt); }      // de dorpeling met de zak in het dorp van The Raid (DRP)
   if (dt > 0){ wdStap(dt); wdSyncStap(dt); }        // de waterdraagster voorin het dorp (WD)
+  if (dt > 0){ kindStap(dt); kindSyncStap(dt); }    // het kind met de vlinder (KIND)
   raidStap();                                     // en de botsing van de stukken van The Raid (RAID)
   if (dt > 0) raidAnimStap(dt);                   // de poort, de kei en de tentflap van The Raid
   if (dt > 0) holstamUpdate(dt);                  // de holle stam: de voorkant vervaagt als Amir erin staat, en de vuurvliegjes (HOLSTAM)
@@ -73787,6 +73963,7 @@ function loop(now){
     winkelVoor(groundY, scale, cx); kivTeken(groundY, scale, cx); dukaZegTeken(groundY, scale, cx);   // binnen: de marktman en de toonbank, voor de personages en achter Amir (zie "de winkel")
     drpTeken(groundY, scale, cx);                  // de dorpeling met de zak (The Raid, DRP): met de dorpsfiguren, achter de personages
     wdTeken(groundY, scale, cx);                   // de waterdraagster (The Raid, WD): op dezelfde laag
+    kindTeken(groundY, scale, cx);                 // het kind met de vlinder (KIND): op dezelfde laag
     kivTempelTeken(groundY, scale, cx);            // Kivuli bij de tempel (The Raid): na de tempel, de hutten, het dorpsdecor en de wal, want hij wandelt door het dorp; achter de personages
 
     // de speer die in de grond staat, met een E erboven als je dichtbij bent
@@ -77432,6 +77609,7 @@ function laadLevel(lv){
   raidLaadLevel(lv);                               // de stukken van The Raid (level.raid)
   drpLaadLevel(lv);                                // de dorpeling met de zak van The Raid (level.raidVolk)
   wdLaadLevel(lv);                                 // en de waterdraagster (WD)
+  kindLaadLevel(lv);                               // het kind met de vlinder (level.kind, KIND)
   voetDecorLaadLevel(lv);                          // gras en kiezels langs de voet van hutten en stukken van The Raid (VOETDECOR)
   if (lv.savGrond) sgBodem();                      // de kleigrond van de savanne (SG)
   vegwLaadLevel(lv);                               // de windsheets van de planten (VEGW)
@@ -87374,6 +87552,11 @@ document.getElementById('sbgrondklap').onclick = e => {
 };
 document.getElementById('sbneermk').onclick = () => { neerSandbox('mk'); cv.focus(); };
 document.getElementById('sbneerstok').onclick = () => { neerSandbox('stok'); cv.focus(); };
+document.getElementById('sbkind').onclick = e => {
+  kindSb = !kindSb; if (kindSb) kindLaad(); kindReset();
+  e.currentTarget.textContent = 'Child: ' + (kindSb ? 'on' : 'off');
+  e.currentTarget.classList.toggle('on', kindSb); cv.focus();
+};
 document.getElementById('sbvlm').onclick = e => {
   vlmSb = (vlmSb + 1) % 3; vlmWacht = 0.4; vlmDicht = null; if (vlmSb) vlmLaad();
   e.currentTarget.textContent = 'Bat: ' + ['off', 'bag', 'fly away'][vlmSb];
@@ -92783,6 +92966,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kivtempel'){ if (!pvp.host) kivTempelStart(m.kv); return true; }
   if (m.t === 'drp'){ if (!pvp.host) drpVan(m); return true; }   // de dorpeling van The Raid: wat hij nu doet (DRP)
   if (m.t === 'wd'){ if (!pvp.host) wdVan(m); return true; }     // de waterdraagster van The Raid (WD)
+  if (m.t === 'kind'){ if (!pvp.host) kindVan(m); return true; }   // het kind met de vlinder (KIND)
   if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
