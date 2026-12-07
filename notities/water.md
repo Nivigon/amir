@@ -225,6 +225,30 @@ Met `brug: true` ligt er een houten bruggetje over, de planken van de galerij (`
 hoogte van het terras links van de kom (of `brugH`). Dat is alleen beeld: de botsing is een zwevende laag met `look: 'hout'`
 die over de kom loopt. Zo in Stad 17: het terras van 168 met een trede van 140 ertussen, de poel op 140, de zwever op 168.
 
+## Een rivier op een terras en de stenen boogbrug (`op`, `h`, `boog`, Stad 18)
+
+Op verzoek (07-12-2026), voor het winkelhof van Stad 18. Een rivier met `op: true` en `h` ligt op die hoogte: in een geul
+tussen twee oevers (de terrassen houden op aan elke kant, de grond in de geul is 0) is `terrainH` onder zijn midden 0, dus
+de hoogte staat er zelf bij (`waterOpH` neemt `o.h` voor `terrainH`). Hij tekent na de terrassen (`waterTerrasTeken`), en
+vooraan valt hij gewoon over de lip langs de voorkant van het terras naar de straat.
+
+Met `boog: true` krijgt hij een stenen boogbrug in plaats van de houten (`BOOG`, `boogTeken`, `boogPlats`): de Grok-plaat
+`design/stad/waterhof/brug_boog.png` (geknipt met `tools/brug_boog_knip.py`), omgekleurd met een eigen matrix (`BOOG.tint`)
+naar het wit van Ishmul. De opening onderaan (`gat`, 880 px van de plaat) spant precies over de rivier; `lift` tilt het eind
+van de deklijst zoveel boven de oever. Hij tekent na Amir (in `waterVoorTeken`): de zijwand staat voor zijn voeten, want de
+looplijn ligt onder de deklijst (`BOOG.zak`), zodat het lijkt alsof het dek lager ligt dan de rand. Onder de oever zakken
+de landhoofden weg: een masker laat daar alleen de rivier en de pijlers zien, met een zachte rand, plus een zachte
+contactschaduw. De looplijn zijn blokjes van 50 px van de plaat langs de deklijst (`BOOG.dek`), elk een opstapje met `stap`,
+dus je loopt er zonder sprong over (`opstapBij` kent de brug). `keienTeken` slaat ze over (`p.boog`), anders tekende hij er
+keien van. Over de brug loop je droog (`waterenDiep`).
+
+## De castellum: treden en de kleur van het level (`treden`, `tint`)
+
+Met `treden: true` op een castellum spring je op elk bekken: de voorrand van elk niveau staat in `treden` van de vorm
+(y, en van x tot x in de plaat), en `waterPlats` maakt er dunne platforms van, net als de rand. Met `tint: true` krijgt hij
+de tint van het level: zijn plaat heet dan `fontein_castellum_tint` (`fonteinSleutel`), die `tintNiet` niet uitzondert. In
+Stad 17 houdt hij zijn oker (zonder `tint`).
+
 ## Wat er beweegt
 
 - `waterStap(dt)`: de klok (speltijd, stil in de pauze), de druppels (`waterDruppels`, als streepjes in hun vliegrichting),

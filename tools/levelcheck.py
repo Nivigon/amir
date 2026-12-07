@@ -1323,8 +1323,9 @@ def deuren(lv, sp):
         if v >= hoog:
             yield fout(b.get('deur'), "de deur naar binnen op verdieping %d van gevel %d, maar dat huis is %d hoog" % (v, gi, hoog))
             continue
+        th = lv.terrein(float(g.get('x') or 0))           # een huis op een terras (Stad 18): de galerij ligt zoveel hoger
         gal = [q for q in stad.get('galerijen') or []
-               if abs((q.get('h') if q.get('h') is not None else 730) - verd(v)) < 30
+               if abs((q.get('h') if q.get('h') is not None else 730) - verd(v) - th) < 30
                and min(q.get('van', 0), q.get('tot', q.get('van', 0))) <= gi <= max(q.get('van', 0), q.get('tot', q.get('van', 0)))]
         balkon = g.get('balkon') and int(g.get('balkonV') or hoog - 1) == v
         if not gal and not balkon:

@@ -1531,3 +1531,29 @@ Elk frame in zijn kleur bakt vooraf op het laadscherm (`warmBouw`): `volkBeeld` 
 - **Sandbox**: onder Terrein, De stad, de knop **Stadsvolk**: vijf figuren in vijf kleuren op de stoep voor je uit (zet eerst de stad
   neer als die er niet is). Zet er een vijand bij om ze te zien verdwijnen.
 - **Maker nieuwstijl**: onder Decor, Straat, **Stadsvolk**, met soort en kleur (zie "Tonnen en stadsvolk" in `notities/maker.md`).
+
+## Stad 18: het winkelhof van Ishmul
+
+Op verzoek (07-12-2026) een testlevel: Ishmul zoals het is, en rechts van het plein twee opstapjes omhoog (112, 140) naar
+een winkelhof. Amir begint op de brug van Ishmul (`start: -2070`). Geen einde (`geenEinde`, `ends: []`) en geen vijanden
+(`vredig`); de rechtergrens ligt voor de dichte stadspoort (`rechtsWall`). Wat het nodig had:
+
+- **Een verdieping boven de winkel** (`bovenHuis: true` op een `winkel_deur`): de middelste banden komen van het gewone huis
+  (`gevel.png`) in plaats van de winkelband met twee ramen, het raam is weggeplakt met kale muur (`STAD_BOVENHUIS`,
+  `stadBovenHuisTeken`), en de posten van de deur boven komen ook uit `gevel.png` (uit de winkelplaat gesneden zaten er de
+  luifel en het luik van de toonbank in).
+- **Dichte deuren boven** (`dicht: true` op een gevel): de deurplaten op een verdieping staan dicht; E werkt gewoon.
+- **Een vast zijluik** (`zijluik: 'l'` of `'r'`): op die muur, eerste verdieping, altijd een zijluik naast de kans.
+- **De trap op een terras** (`op: true` in een trap): voet en top tellen vanaf het terras aan de voet van de trap, en met
+  `naar: gevel` kom je boven aan de andere kant van dat huis uit (het paar winkel en huis is een blok); de galerij moet daar
+  doorlopen (`meer`).
+- **Ramen in de verte** (`stad.verteRamen`): een deel van de huizen in de verte krijgt op een verdieping luiken, een doek,
+  een pot, tralies of een spitsboog (`STAD_VERTE_RAMEN`, in `stadRijHuis`), vast per huis.
+- **Lopers** (`stadLopers`): de dorpeling met de zak en de waterdraagster van The Raid op een straat van de stad
+  (`volkStad`, `drpPad`, `wdPad`, `volkStadDeuren`): een pad, kijkplekken en de straatdeuren van een paar gevels. Ze
+  volgen de hoogte van de grond (opstapjes op en af); een pad gaat niet over een geul. In een vredig level schrikken ze nooit
+  (`drpGevaar` geeft dan niets).
+- **De dadelverkoper** (`vrede: true` op een vermomde Jasusi): hij onthult nooit (`jasOnthul` en `goedLevel` slaan hem over),
+  E laat hem praten.
+- De stenen boogbrug, de rivier op het terras en de castellum met treden: zie `notities/water.md`.
+
