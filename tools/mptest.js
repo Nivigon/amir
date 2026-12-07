@@ -36,6 +36,7 @@
 //                                        zijn, de host (speer) opent, de bijl blijft liggen, dicht bij een nieuwe ronde, de winkel
 //                                        wacht, de gast (stokken) pakt de bijl, leeg en weg
 //   node tools/mptest.js --slagvast --spelers 2 --stokken gast   het vangnet voor een slag die op een frame blijft staan (mpcSlagWacht)
+//   node tools/mptest.js --wc --spelers 2  de Water Court van Ishmul: open na de winkelronde, de grens, Ready bij de dorpeling
 //   node tools/mptest.js --geheim --kaart ishmul   het geheim van de winkel bij elke speler: Duka draait zich om en ieder
 //                                        springt over de toonbank (met --kiv eerst Kivuli, tot Duka terug is; met --schap
 //                                        springt hij als Duka bij het schap staat en sluipt hij gebukt naar het doek)
@@ -145,6 +146,7 @@ function laadPlaywright(){
 const { chromium } = laadPlaywright();
 const ROOT = path.dirname(__dirname);
 const args = process.argv.slice(2);
+if (args.includes('--wc') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // de Water Court hoort bij Ishmul
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const duur = Number(opt('--duur', 90)), shots = opt('--shots', null), stil = args.includes('--stil');
 const soorten = opt('--soorten', null);
@@ -603,6 +605,55 @@ async function kovuRaakProef(R){
 // van de gast, Kovu vliegt bij allebei naar de gast en de gast krijgt hem als hij landt. Dan de host; een derde keer: Ready
 // van iedereen tijdens de reeks, het aftellen wacht op Duka en de winkel gaat pas na de overhandiging dicht; en een vierde
 // keer met DKOVU.wachtMax 0: de winkel gaat dan wel meteen dicht en Kovu komt er toch. De reeks op drievoudige snelheid.
+// --wc: de Water Court van Ishmul (WC). Na de winkelronde geen fade maar de grens schuift open, het bord staat bij iedereen,
+// de dode gast staat op op de brug, de deur van Duka in gevel 5 werkt, Kivuli's klok loopt vanaf de eerste in de winkel en
+// zonder Duka blijft de Water Court open; voorbij de dorpeling kom je niet terug, Ready bij hem (twee keer E), dan het bord
+// terug, en pas als iedereen in Ishmul is gaat hij dicht en loopt de pauze. node tools/mptest.js --wc --spelers 2
+async function wcProef(R){
+  const H = R[0], G = R[1];
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  await G.page.evaluate(() => { dead = true; lives = 0; });   // de gast ligt dood: hij hoort op de brug op te staan
+  await H.page.evaluate(() => { Object.assign(pvp.regels.coop, { kivuli: 1, kivVaak: 1, kivDuka: 0 }); const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open' && level.rechtsWall === WC.rechts, null, 15000), r.wie + ': de Water Court is open (grens ' + await r.page.evaluate(() => level.rechtsWall) + ')');
+  for (const r of R) meld(await tot(r.page, () => document.getElementById('wcbord') && document.getElementById('wcbord').classList.contains('on'), null, 3000), r.wie + ': het bord staat in beeld');
+  meld(await tot(G.page, () => !dead && !stadTrapFade && Math.abs(world - WC.brug) < 40, null, 5000), 'de dode gast staat op de brug (' + await G.page.evaluate(() => Math.round(world) + ', levens ' + lives) + ')');
+  meld(await H.page.evaluate(() => !binnenBij(world)), 'de host staat nog op straat (geen fade naar de winkel)');
+  // de host door de deur van Duka (gevel 5): binnen, en de klok van Kivuli loopt bij iedereen
+  await H.page.evaluate(() => { const d = { gevel: 5, verdieping: 0 }, sc = nowScale(), m = stadDeurMaat(d, sc); world = m.cx; ph = stadDeurVloer(d, sc) ?? m.vloer; onGround = true; jump = null; });
+  await wacht(300);
+  meld(await H.page.evaluate(() => { const a = binnenEBij(); return a && a.soort; }) === 'in' && await H.page.evaluate(() => binnenE()), 'E bij de deur van Duka');
+  meld(await tot(H.page, () => !stadTrapFade && !!binnenBij(world), null, 5000), 'de host staat in de winkel');
+  for (const r of R) meld(await tot(r.page, () => kiv.aan && kiv.klok != null, null, 4000), r.wie + ': Kivuli\'s klok loopt (' + await r.page.evaluate(() => kiv.klok == null ? 'geen' : kiv.klok.toFixed(1)) + ')');
+  meld(await H.page.evaluate(() => { const a = binnenEBij(); world = MPC_WINKEL_KAMER.deur; return true; }) && await H.page.evaluate(() => { const a = binnenEBij(); return a ? a.soort : null; }) === 'uit', 'E bij de deur binnen is naar buiten, niet Ready');
+  for (const r of R) await r.page.evaluate(() => { if (kiv.klok != null) kiv.klok = 0.1; });   // Kivuli gaat, en Duka komt niet
+  meld(await tot(H.page, () => kiv.dukaFase === 'buiten', null, 40000), 'Kivuli is weg en Duka kwam niet');
+  await wacht(800);
+  for (const r of R) meld(await r.page.evaluate(() => pvp.coop.inWinkel && pvp.coop.wc && pvp.coop.wc.fase === 'open'), r.wie + ': de Water Court blijft open');
+  // naar de dorpeling: voorbij de grens kom je niet terug
+  for (const r of R) await r.page.evaluate(() => { world = WC.grens + 40; ph = terrainH(world); onGround = true; jump = null; facing = -1; });
+  await wacht(300);
+  for (const r of R) meld(await r.page.evaluate(() => !document.getElementById('wcbord').classList.contains('on')), r.wie + ': in de Water Court is het bord weg');
+  for (const r of R) await r.page.evaluate(() => { keys['ArrowLeft'] = true; });
+  await wacht(1200);
+  for (const r of R){ const x = await r.page.evaluate(() => { keys['ArrowLeft'] = false; return Math.round(world); }); meld(x >= 340, r.wie + ': niet terug voorbij de dorpeling (' + x + ')'); }
+  for (const r of R){
+    meld(await r.page.evaluate(() => { eDruk(); return wcZegTekst(); }) === 'Are you ready for the next round? (E)', r.wie + ': de dorpeling vraagt of je ready bent');
+    await r.page.evaluate(() => eDruk());
+    await wacht(500);
+    console.log('  ' + r.wie + ' zegt: ' + await r.page.evaluate(() => wcZegTekst()));
+  }
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'terug', null, 4000), r.wie + ': iedereen Ready, terug naar Ishmul');
+  for (const r of R) meld(await tot(r.page, () => document.getElementById('wcbord').classList.contains('links'), null, 2000), r.wie + ': het bord wijst terug');
+  // de host terug, de gast nog niet: nog dicht niet
+  await H.page.evaluate(() => { world = -1000; ph = terrainH(world); });
+  await wacht(1500);
+  meld(await H.page.evaluate(() => !!pvp.coop.wc), 'de host is terug, de gast nog niet: nog open');
+  console.log('  banner host: ' + await H.page.evaluate(() => pvp.banner));
+  await G.page.evaluate(() => { world = -1300; ph = terrainH(world); });
+  for (const r of R) meld(await tot(r.page, () => !pvp.coop.wc && !pvp.coop.inWinkel && level.rechtsWall == null, null, 5000), r.wie + ': iedereen in Ishmul: de Water Court is dicht');
+  meld(await tot(H.page, () => pvp.coop.fase === 'wacht' || pvp.coop.fase === 'golf', null, 3000), 'de pauze naar de volgende ronde loopt (' + await H.page.evaluate(() => pvp.coop.fase) + ')');
+  if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'wc_' + r.wie + '.png') });
+}
 // --geheim: het geheim van de winkel bij elke speler. Iedereen in de winkel (Ishmul of The Raid), de host laat Duka zich
 // omdraaien (achterin, rug), en elke speler springt tegen de toonbank aan naar links: komt hij erachter?
 // node tools/mptest.js --geheim --kaart ishmul
@@ -1977,6 +2028,7 @@ async function elk(H, G){
   if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--slagvast')){ await slagVastProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuraak')){ await kovuRaakProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--wc')){ await wcProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--geheim')){ await geheimProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--baaskist')){ await buitProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

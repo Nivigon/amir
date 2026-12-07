@@ -606,6 +606,15 @@
   #pvphud.on.wk{display:none}                       /* het winkelscherm heeft zijn eigen goud en uitleg */
   #pvpscore{font-size:20px;background:rgba(0,0,0,.45);padding:4px 14px;border-radius:8px}
   #pvpbanner{font-size:34px;font-weight:700;min-height:1em}
+  /* de Water Court (WC): groot in beeld voor wie er nog niet is, met een pijl de goede kant op */
+  #wcbord{position:fixed;left:50%;top:26%;transform:translateX(-50%);z-index:58;display:none;text-align:center;pointer-events:none;color:#ffe7b0;font-family:'Bree Serif',Georgia,serif;text-shadow:0 3px 0 #3a2210,0 0 18px rgba(0,0,0,.7)}
+  #wcbord.on{display:block}
+  #wcbord b{display:block;font-size:54px;letter-spacing:1px}
+  #wcbord span{display:block;font-size:28px;color:#f3dfb4;margin-top:4px}
+  #wcbord i{display:block;font-style:normal;font-size:70px;line-height:1;margin-top:6px;animation:wcPijl 1s ease-in-out infinite}
+  #wcbord.links i{animation-name:wcPijlL}
+  @keyframes wcPijl{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
+  @keyframes wcPijlL{0%,100%{transform:translateX(14px)}50%{transform:translateX(-14px)}}
   /* de klok van Kivuli (kivKlokToon): bovenin, voor iedereen dezelfde 45 s */
   #kivklok{position:fixed;left:50%;top:188px;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:8px;padding:4px 12px 4px 5px;border-radius:20px;background:rgba(28,16,8,.62);color:#f3dfb4;font:20px 'Bree Serif',Georgia,serif;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4)}
   #kivklok.on{display:flex}
@@ -33830,7 +33839,7 @@ spearBtn.onclick = () => { toggleSpear(); cv.focus(); };
 // E, van het toetsenbord en van de knop op de telefoon: eerst de deur uit, anders de speer
 // (en daarin gaat een skelet met een speer weer voor). Zo doen ze altijd hetzelfde.
 function eDruk(){ if (dead) return;   // wie dood ligt (Co-op, wachtend op de revive) pakt niets op: geen speer, geen rek, geen kist
-  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || holstamGatE() || kivTempelE() || jasE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
+  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || holstamGatE() || kivTempelE() || jasE() || wcE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
 // ligt er iets voor E dat voor de stadstrap gaat: een executie, een skelet, een losse speer of de eerste speer in de grond
 function eSpeerIets(){ return !!exeBij() || !!skeletBij() || !!gaapSpeerBij() || !!losBij() || spearNear(); }
 // Is er iets om E voor te gebruiken? Dan staat de E-knop op de telefoon erbij.
@@ -43526,7 +43535,7 @@ function binnenEBij(px = world){
   if (hier.winkel && !(hier.winkel === kiv.w && kivToonbankDicht()) && world - hier.winkel.x < WINKEL.eBij && Math.abs(ph - binnenVloer(world, 0)) < 12)   // voor de toonbank: de winkel (zie "de winkel"); zolang Kivuli er is niet
     return { soort: 'winkel', x: hier.winkel.x + 40, h: 0 };
   const wC = hier.winkel && !(pvp && pvp.dw) && mpcWs();         // de winkel van Co-op: E bij de deur naar de straat is Ready (WK_DEUR)
-  if (wC && wC.inWinkel) for (const d of (hier.sierDeuren || []))
+  if (wC && wC.inWinkel && !wcNu()) for (const d of (hier.sierDeuren || []))
     if (Math.abs(world - d.x) < V && Math.abs(ph - binnenVloer(world, 0)) < 12) return { soort: 'klaar', x: d.x, h: 0 };
   for (const q of binnenDeuren(hier)){
     if (!(Math.abs(world - q.deur) < V && Math.abs(ph - binnenDeurH(q)) < 12)) continue;
@@ -45619,7 +45628,7 @@ function kivDukaStap(dt, b){
     pvpBanner(KIV_ZEG.geenDuka);
   } else if (kiv.dukaFase === 'niet' && kiv.dukaT > KIV.geenDukaT){
     kiv.dukaFase = 'buiten';
-    if (pvp.host && pvp.coop.inWinkel){ pvpZend({ t: 'winkelUit' }); mpcWinkelUit(); }
+    if (pvp.host && pvp.coop.inWinkel && !wcNu()){ pvpZend({ t: 'winkelUit' }); mpcWinkelUit(); }   // de Water Court blijft open: Ready zeg je bij de dorpeling
   }
 }
 // de klok bovenin: een ring die leegloopt en de seconden, voor iedereen dezelfde
@@ -49217,6 +49226,7 @@ function stadVoorTeken(groundY, scale, cx, hoog){
   if (!hoog){
     stadSlagStraat(groundY, scale, cx);          // slagschaduwen op de straat: de huizen en de kramen
     volkTeken(groundY, scale, cx);               // het stadsvolk op de stoep: achter de kramen en de straat (zie "stadsvolk")
+    if (pvp && pvp.coop) wcTeken(groundY, scale, cx);   // de Water Court: wat de dorpeling op de grens zegt (WC)
   }
   // kramen: iets rustiger voorgebakken; de doek buigt mee als je erop landt
   (S.kramen || []).forEach((k, i) => {
@@ -73079,7 +73089,7 @@ function loop(now){
   pleinKlem();                                     // en daarna niet verder dan onder de poort
   aanvKlem();                                      // niet langs het dichte hek van een eindpoort (zie "de aanvoerder")
   stadLuifelKlem(dir, dt);                         // de doeken: met allebei je voeten in de kuil, aan de muurkant loop je er niet af
-  if (pvp && pvp.coop){ hinderKlem(); leibandKlem(); }   // Co-op: niet langs een hinderlaag voor het hele team er is, en niet te ver van elkaar
+  if (pvp && pvp.coop){ hinderKlem(); leibandKlem(); wcKlem(halfWNow); }   // Co-op: niet langs een hinderlaag voor het hele team er is, en niet te ver van elkaar
   updateArena();
   checkTips();
   updateTut(dt);
@@ -90694,6 +90704,7 @@ function pvpStop(){
   pvp = null; godMode = false; pvpTerug = true;
   pvpEl('pvphud').classList.remove('on');
   wkTeamToon();                                      // het lijstje van Ready weg
+  wcBordToon();                                      // en het bord van de Water Court
   mpTkStap();                                        // de portretjes weg
   mpLobbyDicht();
 }
@@ -90717,6 +90728,7 @@ function pvpStap(rdt){
   if (!pvp) return;
   mpcVertrekStap();                                  // het aftellen na Ready in de winkel, ook terwijl het winkelscherm open is
   wkTeamToon();                                      // wie al Ready is, zodra je zelf Ready drukte
+  wcBordToon();                                      // de Water Court: groot in beeld voor wie er nog niet is (WC)
   if (pvp.solo && paused) return;                    // Co-op solo: in de pauze staat alles stil, ook de rondes en de deuren (die lopen op echte tijd)
   pvp.t += rdt;
   for (const k in pvp.peers){                        // al een tijd niets van hem gehoord: die lijn is weg
@@ -91281,6 +91293,14 @@ function stijlproefPlaats(){
   level.props.push({ x: S.x, kind: 'proef', scale: 1, flip: S.flip, far: false, y: 0 });
 }
 // ---- Co-op: Ishmul, de voorstad ----
+// De Water Court (op verzoek, 07-12-2026): in plaats van de winkelkamer gaat rechts van Ishmul de Water Court open, de
+// opbouw van Stad 18, zonder laden: de rechtergrens schuift op. Hij staat er altijd (huizen 3 tot 5, de geul, de castellum),
+// maar achter de grens van de rand. Na de winkelronde, als alles dood is en de baaskist leeg: groot "The water court is open"
+// met een pijl, voor wie er nog niet is. Voorbij de groene dorpeling (dorpX) kom je niet terug (grens) tot iedereen bij hem
+// Ready zei (E, net als de deur van de winkel); dan loopt iedereen terug, en is iedereen links van terugX, dan gaat hij
+// dicht en loopt de pauze naar de volgende ronde. Duka staat in zijn winkel (de deur van gevel 5); Kivuli's klok loopt
+// vanaf de eerste speler die de winkel binnenkomt. Wie dood was staat op op de brug van Ishmul (brug)
+const WC = { dorpX: 270, grens: 340, terugX: 140, rechts: 5470, zicht: 780, brug: -2070, praat: 0.9, vraag: 3 };
 // De tweede map van Co-op Survival: de rand van de stad aan een brede rivier met een houten brug. Rechts (bij de start)
 // een plein op opstapjes (OPSTAP) met een fontein en een luifel; daar begint de stad en daar komen ook mensen van de
 // kant binnen, die de opstapjes af lopen. Dan het huis aan de rivier met een galerij en een deur boven: de galerij haal je
@@ -91304,41 +91324,72 @@ const MP_ISHMUL_LEVEL = (() => {
       lucht: { wolken: true, vogels: 'wit', gloed: true },   // wolken, witte reigers en een warme gloed (STAD_LUCHT)
       gevels: [ {x: -1425, hoog: 2},                 // 0: het huis aan de rivier, rechts (x is de linkerkant op de laptop)
                 {x: -3240, hoog: 2},                 // 1: de linkeroever, aan de rivier
-                {x: -4000, hoog: 3, aan: 1.0} ],     // 2: het hoge huis, met een steeg ernaast
+                {x: -4000, hoog: 3, aan: 1.0},       // 2: het hoge huis, met een steeg ernaast
+                // de Water Court (WC, de opbouw van Stad 18), rechts achter de grens: alleen open als de winkel komt
+                {x: 420, hoog: 2, soort: 'relief', gordijn: 'indigo_streep', takel: 'r', zijluik: 'l'},   // 3: het losse huis
+                {x: 3120, hoog: 2, gordijn: 'terracotta', dicht: true},                                  // 4: met de trap
+                {x: 2500, hoog: 2, soort: 'winkel_deur', gordijn: false, aan: true, bovenHuis: true, dicht: true} ],   // 5: Duka
       // de galerij van het huis aan de rivier loopt een plank uit boven de rivier (3,1 Amir in plaats van 2,8): staat de
       // schildman voor je, dan rol je net langs hem en sta je achter hem nog op de galerij
-      galerijen: [ {van: 0, tot: 0, h: 401, meer: [0.3, 0]}, {van: 1, tot: 2, h: 401} ],
-      kramen: [ {x: -2860, soort: 'riet'} ],         // de opstap naar de galerij van de linkeroever
+      galerijen: [ {van: 0, tot: 0, h: 401, meer: [0.3, 0]}, {van: 1, tot: 2, h: 401}, {van: 4, tot: 5, h: 541, meer: [0.75, 0]} ],
+      trappen: [ {gevel: 4, kant: 'r', niveau: 0, balkon: 0, op: true, naar: 5} ],
+      kramen: [ {x: -2860, soort: 'riet'}, {x: 1100, soort: 'doek', f: 1} ],   // de opstap naar de galerij van de linkeroever
       // de weg naar de galerij van het huis aan de rivier: de strakke luifel (Stad 10) boven het raam van de begane grond
       // aan de rechtermuur, een trampoline (ritme): erop springen, op tijd mee-springen, en naar links de galerij op
       // (zie "de strakke luifel" in notities/stad.md)
       // vanaf de rand van de fontein spring je erin met een sprong en een tik naar
       // links in landt; vanuit de luifel haal je de galerij met een sprong naar links (fontein, luifel, galerij). h: het raam eronder
       // (iets kleiner, raamHoog) begint op de hoogte van de bovenkant van de deur
-      luifels: [ {gevel: 0, wand: 'r', h: 300, raam: true, raamHoog: 0.56, maat: 0.45, stijl: 'strak', ritme: true} ],
+      luifels: [ {gevel: 0, wand: 'r', h: 300, raam: true, raamHoog: 0.56, maat: 0.45, stijl: 'strak', ritme: true},
+                 {gevel: 4, wand: 'r', luifel: 'r', raam: 1, maat: 0.55, stijl: 'strak'} ],   // de Water Court: de luifel boven de trap
 
       voet: [ {x: -1330, stuk: 'kruik'}, {x: -3390, stuk: 'stenen'} ],
-      pleinwanden: [ {x: -300} ]                     // de lage wand met bogen achter het plein
+      pleinwanden: [ {x: -300} ],                    // de lage wand met bogen achter het plein
+      pleinpoorten: [ {x: 5450, hek: 'dicht'} ],     // de Water Court: aan het eind een stadspoort, dicht
+      aquaduct: { x: 1560, n: 4, f: 1, verte: true },   // achter de stenen brug van de Water Court
+      // de Water Court: wat volk, en de dorpeling op de grens (WC.dorpX) in groen, met wie je Ready zegt
+      volk: [ {x: WC.dorpX, k: 'dorpeling', kleur: 'groen', f: 1},
+              {x: 1120, k: 'dorpelinge', kleur: 'rood', f: 1}, {x: 2820, k: 'dorpeling', kleur: 'blauw'},
+              {x: 600, k: 'dorpelinge', kleur: 'blauw'}, {x: 3780, k: 'dorpeling', kleur: 'rood', f: 1} ]
     },
-    // het plein: drie opstapjes van 28 omhoog naar 84, tot voorbij de rechtergrens
+    // het plein: drie opstapjes van 28 omhoog naar 84; dan (de Water Court, achter de grens) twee opstapjes (112, 140)
+    // naar het hof, de geul van de rivier (1576 tot 2104) en aan de overkant een stapel straattreden tot het hof
     // elke trede 80 breed: een vijand kijkt zo'n 60 vooruit, en op een smallere trede zag hij al de straat eronder (56
     // lager, geen opstapje meer) en bleef hij boven staan
-    terraces: [ {r: 600, l: -905, h: 28, look: 'straat', opstap: true},
-                {r: 600, l: -825, h: 56, look: 'straat', opstap: true},
-                {r: 600, l: -745, h: 84, look: 'straat', opstap: true, vloer: 'plein'} ],
-    wateren: [ {k: 'rivier', x: -2070, w: 1280, brug: true, achter: 0.9}, {k: 'fontein', x: -520} ],
+    terraces: [ {r: 140, l: -905, h: 28, look: 'straat', opstap: true},
+                {r: 140, l: -825, h: 56, look: 'straat', opstap: true},
+                {r: 140, l: -745, h: 84, look: 'straat', opstap: true, vloer: 'plein'},
+                {r: 1576, l: 140, h: 112, look: 'straat', opstap: true},
+                {r: 1576, l: 220, h: 140, look: 'straat', opstap: true, vloer: 'plein'},
+                {r: 7000, l: 2104, h: 28, look: 'straat'}, {r: 7000, l: 2104, h: 56, look: 'straat'},
+                {r: 7000, l: 2104, h: 84, look: 'straat'}, {r: 7000, l: 2104, h: 112, look: 'straat'},
+                {r: 7000, l: 2104, h: 140, look: 'straat', opstap: true, vloer: 'plein'} ],
+    wateren: [ {k: 'rivier', x: -2070, w: 1280, brug: true, achter: 0.9}, {k: 'fontein', x: -520},
+               {k: 'rivier', x: 1840, w: 528, op: true, h: 140, boog: true, achter: 0.4, lift: 40},   // de geul met de stenen brug
+               {k: 'fontein', x: 4430, vorm: 'castellum', tint: true, treden: true} ],
     // na de opstapjes begint de stad: de geplaveide vloer van het plein van Nyundo (Stad 6), en links de savanne
-    grondSoort: [ {van: 700, tot: -745, soort: 'plein'}, {van: -4040, tot: -6500, soort: 'savanne'} ],
+    grondSoort: [ {van: 7000, tot: -745, soort: 'plein'}, {van: -4040, tot: -6500, soort: 'savanne'} ],
     voorgrond: false,
-    wapenrekken: [ {x: -1340, n: 4} ],
+    wapenrekken: [ {x: -1340, n: 4}, {x: 3060, n: 3} ],
     tonnen: [],
     spawns: [], rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [],
     props: [ {x: -4120, k: 'gras_c', s: 1.1, f: 0, v: 0}, {x: -4300, k: 'acacia_jong', s: 1.1, f: 1, v: 0},
-             {x: -4440, k: 'struik_c', s: 1.0, f: 0, v: 0}, {x: -4220, k: 'gras_a', s: 0.9, f: 1, v: 0} ],
+             {x: -4440, k: 'struik_c', s: 1.0, f: 0, v: 0}, {x: -4220, k: 'gras_a', s: 0.9, f: 1, v: 0},
+             // de Water Court (Stad 18): palmen, potten, bougainvillea en perken
+             {x: 1450, k: 'wh_palm_b', s: 1.0, f: 0, v: 0}, {x: 2470, k: 'wh_pot_c', s: 0.9, f: 0, v: 0},
+             {x: 2560, k: 'wh_pot_a', s: 0.95, f: 0, v: 0}, {x: 2640, k: 'wh_pot_e', s: 0.9, f: 1, v: 0},
+             {x: 900, k: 'wh_bougain_a', s: 0.8, f: 0, v: 0, y: 887},
+             {x: 2900, k: 'wh_bougain_d', s: 0.42, f: 1, v: 0, y: 662}, {x: 3160, k: 'wh_bougain_a', s: 0.4, f: 0, v: 0, y: 662},
+             {x: 3680, k: 'wh_bougain_d', s: 0.38, f: 0, v: 0, y: 662},
+             {x: 560, k: 'wh_perk_a', s: 0.9, f: 1, v: 0},
+             {x: 4060, k: 'wh_palm_a', s: 1.0, f: 1, v: 0}, {x: 4150, k: 'wh_pot_b', s: 1.0, f: 1, v: 0},
+             {x: 4690, k: 'wh_pot_a', s: 1.0, f: 0, v: 0}, {x: 3960, k: 'wh_pot_d', s: 0.9, f: 0, v: 0} ],
     cliffs: [ {x: -4590, s: 1.6} ],
     ends: [], tips: []
   };
   lv.binnen = JSON.parse(JSON.stringify(MP_COOP_LEVEL.binnen));   // dezelfde winkel, ver van de straat
+  // de winkel heeft hier een echte deur: die van Duka in de Water Court (gevel 5), net als in Stad 18 (zie WC)
+  lv.binnen[0].gevel = 5; lv.binnen[0].deur = MPC_WINKEL_KAMER.deur;
   // het geheim (WINKEL.geheim): af en toe draait de marktman zich om, en achter het doek is een achterkamer met een kist
   // met goud. Een kamer zonder deur naar buiten, met een boog terug naar de winkel, voor de toonbank
   const AK = MPC_ACHTERKAMER;
@@ -92312,6 +92363,7 @@ function mpcHostStap(dt){
   jasRaidStap(dt, C);                                 // The Raid: de spionnen in het dorp (RAID_JAS)
   mpcKillKijk();
   mpcLijkStap(dt);
+  wcHostStap();                                       // de Water Court (Ishmul): Kivuli's klok, en terug als iedereen er is
   if (C.fase === 'winkel') return;                    // in de winkel: wachten op Ready van allebei (mpcWinkelKlaar)
   mpcDodenStap();
   if (C.fase === 'uit') return;                       // iedereen dood: game over
@@ -92324,7 +92376,8 @@ function mpcHostStap(dt){
     if (C.klok <= 0){
       C.kistWacht = false; const g = mpcWinkelGeheimKans(), kv = kivBesluit(); C.winkelGeheim = g; C.winkelKiv = kv;
       // de versie na de winkel ligt nu al vast: wie de winkel uit komt staat meteen in de nieuwe dag of nacht (mpcWinkelUit)
-      const v = mpcVersieNaWinkel(); C.winkelVersie = v;
+      // de Water Court ligt naast de straat, onder dezelfde lucht: daar blijft het dezelfde versie (wisselen doet het dan aan het begin van een ronde)
+      const v = wcKaart() ? mpcVersieNu : mpcVersieNaWinkel(); C.winkelVersie = v;
       pvpZend({ t: 'winkel', g, kv, v }); mpcWinkelIn(g, kv);
     }
     return;
@@ -92341,7 +92394,7 @@ function mpcHostStap(dt){
       raidRonde(C.ronde);                             // The Raid: de kei rolt weg in ronde 4, de kooien zijn weer vol (RAID)
       // om de 3 rondes een andere map; met een winkel gebeurt dat bij het verlaten van de winkel (mpcVersieNaWinkel),
       // alleen zonder winkel nog hier, aan het begin van de ronde
-      if (!R.winkelNa && C.ronde > 1 && (C.ronde - 1) % MPC_VERSIE.elke === 0) mpcVersieWissel();
+      if ((!R.winkelNa || wcKaart()) && C.ronde > 1 && (C.ronde - 1) % MPC_VERSIE.elke === 0) mpcVersieWissel();
     }
     return;
   }
@@ -92788,6 +92841,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
   if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
   if (m.t === 'winkelUit'){ if (!pvp.host) mpcWinkelUit(); return true; }
+  if (m.t === 'wcterug'){ if (!pvp.host && C.wc) C.wc.fase = 'terug'; mpcWinkelBanner(); return true; }   // de Water Court: iedereen Ready, terug naar Ishmul
   if (m.t === 'dkovuLaad'){ if (pvp.host) dukaKovuLaad(); return true; }   // een gast heeft de bijl: alvast laden
   if (m.t === 'dkovuSkip'){ if (pvp.host) dukaKovuSkipHost(m.p); return true; }   // de ontvanger slaat de reeks over
   if (m.t === 'dkovuKlaar'){ if (pvp.host) dukaKovuGeverKlaar[m.p] = true; return true; }   // de gever heeft alles binnen
@@ -93444,6 +93498,7 @@ function mpcWinkelIn(geheim, kv){
   for (const p of pvp.spelers) C.reviveRust[p] = C.t + 3;
   for (const t of tonnen) if (t.revive) t.weg = true;
   C.reviveTon = {};
+  const wasDood = dead;
   if (dead){                                          // wie dood was staat hier gratis op
     tlog.terugHoe = 'winkel';
     dead = false; lives = 1; hurt = 0; deadEl.classList.remove('on');
@@ -93451,8 +93506,11 @@ function mpcWinkelIn(geheim, kv){
   }
   invuln = Math.max(invuln, 1.5);
   mpcSperenTerug();
-  const x = MPC_WINKEL_KAMER.plek[pvp.mij];
-  stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: binnenVloer(x, 0), face: -1 }, T: MPC_WINKEL_WEG.fade, binnen: true };
+  if (wcKaart()) wcOpen(wasDood);                     // Ishmul: geen fade, de Water Court gaat open naast de straat (WC)
+  else {
+    const x = MPC_WINKEL_KAMER.plek[pvp.mij];
+    stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: binnenVloer(x, 0), face: -1 }, T: MPC_WINKEL_WEG.fade, binnen: true };
+  }
   kivStart(kv);                                       // Kivuli (de host besliste het: kivBesluit)
   mpcWinkelBanner();
 }
@@ -93469,6 +93527,7 @@ function mpcWinkelBanner(){
     pvpBanner(kiv.aan && kiv.w && !kiv.weg && !kiv.praat && kiv.fase !== 'leeg' ? 'A stranger in the shop: press E to talk to him' : ''); return;
   }
   const C = mpcWs(), ander = mpcWinkelAnderKlaar();
+  if (C === pvp.coop && wcNu()){ wcBanner(); return; }   // de Water Court: zijn eigen regels
   // op wie je wacht, bij naam (wie nog niet Ready is); zonder namen de oude woorden
   const nog = pvp.spelers.filter(p => p !== pvp.mij && !C.wkKlaar[p]).map(p => mpSpelerNoem(p));
   const wie = nog.length && !pvp.dw ? nog.join(' and ') : pvp.dw ? 'your opponent' : pvp.spelers.length > 2 ? 'your teammates' : 'your teammate';
@@ -93491,14 +93550,152 @@ function mpcWinkelUit(){
   if (!C.ep && C.winkelVersie && C.winkelVersie !== mpcVersieNu) mpcVersieZet(C.winkelVersie);
   C.winkelVersie = null;
   const r = wapenrekken[0]; if (r){ r.n = pvp.regels.coop.rek; r.uit = null; }
-  const x = mpStarts()[pvpStartSlot()];
-  stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: terrainH(x), face: pvpStartSlot() === 1 ? 1 : -1 }, T: MPC_WINKEL_WEG.fade, binnen: true };
+  if (wcKaart()) wcDicht();                           // Ishmul: iedereen staat al op straat, de Water Court gaat dicht (WC)
+  else {
+    const x = mpStarts()[pvpStartSlot()];
+    stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: terrainH(x), face: pvpStartSlot() === 1 ? 1 : -1 }, T: MPC_WINKEL_WEG.fade, binnen: true };
+  }
   pvpBanner('');
   if (pvp.host) mpcVolgendeRonde();
+}
+// ---- de Water Court: de winkel van Ishmul als stuk van de map (WC) ----
+// speelt deze Co-op de Water Court: Survival op Ishmul (niet de episode, niet het Duel)
+function wcKaart(){
+  return !!(pvp && pvp.coop && !pvp.coop.ep && !pvp.dw && pvp.regels && pvp.regels.kaart === 'ishmul' && level && level.name === MP_ISHMUL_LEVEL.name);
+}
+function wcNu(){ return wcKaart() && pvp.coop.wc ? pvp.coop.wc : null; }
+// open: de grens schuift naar de stadspoort van de Water Court en de camera klimt mee (zoals in Stad 18). Wie dood was
+// staat op op de brug van Ishmul (mpcWinkelIn zette hem al levend)
+function wcOpen(wasDood){
+  const C = pvp.coop;
+  C.wc = { fase: 'open', in: false };
+  level.rechtsWall = WC.rechts; level.randZicht = WC.zicht; level.camKlem = true;
+  for (const r of wapenrekken.slice(1)) if (r){ r.n = 3; r.uit = null; }   // het rek in de Water Court
+  if (wasDood){ const x = WC.brug; stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: terrainH(x), face: 1 }, T: MPC_WINKEL_WEG.fade }; }
+  wcZeg = null; wcVraag = 0; wcBordSleutel = '';
+}
+// dicht: de rand weer vlak achter de start, zoals Ishmul altijd was
+function wcDicht(){
+  if (pvp && pvp.coop) pvp.coop.wc = null;
+  if (level){ delete level.rechtsWall; delete level.randZicht; delete level.camKlem; }
+  wcZeg = null; wcVraag = 0;
+}
+// staat speler p op de straat van Ishmul (links van terugX), niet in de Water Court of in een huis daar
+function wcInIshmul(x){ return x < WC.terugX && x > -15000; }
+// de host, elk beeld met de Water Court open: Kivuli's klok loopt vanaf de eerste in de winkel, en is iedereen na de
+// Ready weer in Ishmul, dan gaat hij dicht en begint de pauze (mpcWinkelUit)
+function wcHostStap(){
+  const C = pvp.coop, w = wcNu(); if (!w || !C.inWinkel) return;
+  const xs = pvp.spelers.map(p => p === pvp.mij ? world : (pvpAnderNu(p) ? pvpAnderNu(p).x : 0));
+  const K = MPC_WINKEL_KAMER;
+  if (kiv.aan && !kiv.praat && !kiv.tempel && xs.some(x => x <= K.r && x >= K.l)){ kivKlokStart(); pvpZend({ t: 'kivpraat' }); }
+  if (w.fase === 'terug' && xs.every(wcInIshmul)){ pvpZend({ t: 'winkelUit' }); mpcWinkelUit(); }
+}
+// voorbij de dorpeling kom je niet terug tot iedereen Ready is (in een huis gelden de muren van het huis)
+function wcKlem(halfW){
+  const w = wcNu(); if (!w || binnenBij(world)) return;
+  if (world >= WC.grens) w.in = true;
+  if (w.in && w.fase === 'open') world = Math.max(WC.grens, world);
+}
+// de dorpeling op de grens: E vraagt "Are you ready for the next round?", een tweede E zegt Ready (mpcKlaarDruk, net als
+// de deur van de winkel), en ben je al Ready dan is E Not ready. Wat hij zegt staat in een wolkje boven hem (wcZeg)
+let wcZeg = null, wcVraag = 0;
+function wcBijDorp(){ return Math.abs(world - WC.dorpX) < WC.praat * CHAR_H * nowScale() && !binnenBij(world) && !dead; }
+function wcE(){
+  const w = wcNu(); if (!w || !wcBijDorp()) return false;
+  const C = pvp.coop, nu = performance.now();
+  if (w.fase === 'terug'){ wcZeg = { soort: 'terug', tot: nu + 3500 }; return true; }
+  if (C.mijnKlaar){ wcVraag = 0; mpcKlaarDruk(); wcZeg = { tekst: 'Not ready? Take your time.', tot: nu + 3000 }; return true; }
+  if (nu < wcVraag){ wcVraag = 0; mpcKlaarDruk(); wcZeg = { soort: 'wacht', tot: nu + 4000 }; return true; }
+  wcVraag = nu + WC.vraag * 1000;
+  wcZeg = { tekst: 'Are you ready for the next round? (E)', tot: wcVraag };
+  return true;
+}
+function wcZegTekst(){
+  const C = pvp.coop, z = wcZeg;
+  if (z && performance.now() < z.tot){
+    if (z.soort === 'terug' || (z.soort === 'wacht' && C.wc && C.wc.fase === 'terug')) return 'Everyone is ready. Back to Ishmul!';
+    if (z.soort === 'wacht'){
+      const n = pvp.spelers.filter(p => C.wkKlaar[p]).length;
+      return pvp.spelers.length > 1 ? 'Not all players are ready yet (' + n + '/' + pvp.spelers.length + ')' : 'Good. Off you go!';
+    }
+    return z.tekst;
+  }
+  if (wcBijDorp() && C.wc.fase === 'open' && !C.mijnKlaar) return 'Ready for the next round? Press E';
+  return '';
+}
+// in de wereld, na het stadsvolk: het wolkje boven de dorpeling, en zolang je nog niet Ready bent een gouden ! boven hem
+function wcTeken(groundY, scale, cx){
+  const w = wcNu(); if (!w || !NPCS.dorpeling) return;
+  const d = NPCS.dorpeling, fh = CHAR_H * scale * d.tall * STAD_VOLK.maat;
+  const x = cx + (WC.dorpX - world), kop = groundY - terrainH(WC.dorpX) * scale - fh;
+  if (x < -W || x > W / viewZoom() + W) return;
+  const A = CHAR_H * scale, t = wcZegTekst();
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (!pvp.coop.mijnKlaar && w.fase === 'open' && !t){
+    const y = kop - 0.16 * A + Math.sin(performance.now() / 260) * 0.03 * A;
+    ctx.font = 'bold ' + Math.round(0.2 * A) + 'px "Bree Serif", Georgia, serif';
+    ctx.lineWidth = Math.max(2, 0.025 * A); ctx.strokeStyle = '#3a2210'; ctx.strokeText('!', x, y);
+    ctx.fillStyle = '#ffd25a'; ctx.fillText('!', x, y);
+  }
+  if (t){
+    ctx.font = Math.round(0.085 * A) + 'px "Bree Serif", Georgia, serif';
+    const bw = ctx.measureText(t).width + 0.16 * A, bh = 0.16 * A, by = kop - 0.22 * A;
+    ctx.fillStyle = 'rgba(250,240,215,0.94)'; ctx.strokeStyle = 'rgba(58,34,16,0.85)'; ctx.lineWidth = Math.max(1.5, 0.012 * A);
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - bw / 2, by - bh / 2, bw, bh, bh * 0.35); else ctx.rect(x - bw / 2, by - bh / 2, bw, bh);
+    ctx.moveTo(x - 0.03 * A, by + bh / 2); ctx.lineTo(x, by + bh / 2 + 0.05 * A); ctx.lineTo(x + 0.03 * A, by + bh / 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3a2210'; ctx.fillText(t, x, by);
+  }
+  ctx.restore();
+}
+// de banner met de Water Court open: wat je nu moet doen (Kivuli gaat voor in de winkel)
+function wcBanner(){
+  const C = pvp.coop, w = C.wc;
+  const nog = pvp.spelers.filter(p => p !== pvp.mij && !C.wkKlaar[p]).map(p => mpSpelerNoem(p));
+  const wie = nog.length ? nog.join(' and ') : pvp.spelers.length > 2 ? 'your teammates' : 'your teammate';
+  if (binnenBij(world) && kivToonbankDicht() && w.fase === 'open'){ pvpBanner(kiv.weg ? '' : kiv.praat ? 'He stays only a moment. Talk to him (E)' : 'A stranger in the shop: press E to talk to him'); return; }
+  if (w.fase === 'terug'){
+    const weg = pvp.spelers.filter(p => p !== pvp.mij && !wcInIshmul(pvpAnderNu(p) ? pvpAnderNu(p).x : 0)).map(p => mpSpelerNoem(p));
+    pvpBanner(!wcInIshmul(world) ? '' : weg.length ? 'Waiting for ' + weg.join(' and ') + ' to come back...' : ''); return;
+  }
+  if (C.mijnKlaar){ pvpBanner('Ready. Waiting for ' + wie + '...'); return; }
+  pvpBanner(w.in || binnenBij(world) ? "The Water Court: shop at Duka's, then tell the villager in green you are ready (E)" : '');
+}
+// het grote bord (#wcbord): voor wie nog niet in de Water Court is "The water court is open", een pijl naar rechts; na de
+// Ready voor wie er nog is "Head back to Ishmul", een pijl naar links. Elk beeld vanuit pvpStap, de DOM alleen bij een wissel
+let wcBordSleutel = '', wcBanSleutel = '';
+function wcBordToon(){
+  const w = pvp ? wcNu() : null;
+  if (w){                                            // de banner volgt de stand (wie Ready is, wie al terug is, of ik in de winkel ben)
+    const C = pvp.coop, bk = [w.fase, w.in, C.mijnKlaar, !!binnenBij(world), wcInIshmul(world), kiv.praat, kiv.weg, kivToonbankDicht(),
+      pvp.spelers.map(p => (C.wkKlaar[p] ? 1 : 0) + (wcInIshmul(p === pvp.mij ? world : pvpAnderNu(p) ? pvpAnderNu(p).x : 0) ? 2 : 0)).join('')].join('|');
+    if (bk !== wcBanSleutel){ wcBanSleutel = bk; wcBanner(); }
+  } else wcBanSleutel = '';
+  let k = '';
+  if (w && !dead){
+    const inCourt = w.in || world >= WC.grens || (binnenBij(world) && world < -15000);
+    if (w.fase === 'open' && !inCourt) k = 'open';
+    else if (w.fase === 'terug' && !wcInIshmul(world)) k = 'terug';
+  }
+  if (k === wcBordSleutel) return;
+  wcBordSleutel = k;
+  let el = document.getElementById('wcbord');
+  if (!el){ if (!k) return; el = document.createElement('div'); el.id = 'wcbord'; document.body.appendChild(el); }
+  el.classList.toggle('on', !!k); el.classList.toggle('links', k === 'terug');
+  el.textContent = '';
+  if (!k) return;
+  const b = document.createElement('b'), sp = document.createElement('span'), i = document.createElement('i');
+  b.textContent = k === 'open' ? 'The water court is open' : 'Everyone is ready';
+  sp.textContent = k === 'open' ? 'You must go' : 'Head back to Ishmul';
+  i.textContent = k === 'open' ? '\u2192' : '\u2190';
+  el.append(b, sp, i);
 }
 // Ready in het winkelscherm (nog een keer: toch niet). De anderen horen het altijd (een gast via de host), de host telt
 function mpcKlaarDruk(){
   const C = mpcWs(); if (!C || !C.inWinkel) return;
+  if (C === pvp.coop && C.wc && C.wc.fase === 'terug') return;   // de Water Court: iedereen is al Ready, op weg terug
   C.mijnKlaar = !C.mijnKlaar; C.wkKlaar[pvp.mij] = C.mijnKlaar;
   pvpZend({ t: 'wkklaar', aan: C.mijnKlaar });
   if (C.mijnKlaar) mpcZeg('klaar');
@@ -93511,6 +93708,10 @@ function mpcKlaarDruk(){
 function mpcWinkelKlaar(){
   const C = mpcWs(); if (!C.inWinkel) return;
   const allemaal = pvp.spelers.every(p => C.wkKlaar[p]);
+  if (C === pvp.coop && wcNu()){                      // de Water Court: geen aftellen, iedereen loopt terug naar Ishmul (wcHostStap)
+    if (allemaal && C.wc.fase === 'open'){ C.wc.fase = 'terug'; pvpZend({ t: 'wcterug' }); mpcWinkelBanner(); }
+    return;
+  }
   if (allemaal && !C.vertrek){ C.kovuWachtTot = null; C.vertrek = performance.now() + MPC_WINKEL_WEG.aftel * 1000; pvpZend({ t: 'wkvertrek', aan: true }); }
   else if (!allemaal && C.vertrek){ C.vertrek = null; pvpZend({ t: 'wkvertrek', aan: false }); }
   mpcVertrekToon();
