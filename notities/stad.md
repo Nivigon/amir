@@ -1013,8 +1013,7 @@ knop Winkel bij Gif en deed daardoor niets; hij heet nu `sbwinkelkamer`.) De Gou
 Een veld `straten` met `raster: true` (zie ook `notities/oaktown.md`): elke straat een eigen strook ver uit de buurt
 (`straatKlem`, `straatCamKlem`, `straatVijandKlem`, het aanvullen, de spawns per straat), met knooppunten: een poort de
 diepte in en een pad naar voren. Rechtdoor is gewoon de straat die doorloopt. Zo werken alle straten: Sandville, Oaktown
-(sinds 08-11-2026) en elk nieuw level met straten. De oude hoekpoort (`poort_hoek`) gaat eruit; sinds De Kroonwijk is
-omgezet (09-11-2026) gebruikt geen level hem nog. Twee straten in elkaars verlengde op dezelfde knoop (zoals in Oaktown en De
+(sinds 08-11-2026) en elk nieuw level met straten. De oude hoekpoort is op 07-12-2026 uit de code gehaald. Twee straten in elkaars verlengde op dezelfde knoop (zoals in Oaktown en De
 Kroonwijk) blijven aparte straten, maar hebben een **doorgang**: aan dat uiteinde staat geen leemmuur, en wie tegen de rand
 van de straat aan loopt staat na de wissel aan de rand van de volgende straat (`straatUitgangen` geeft een uitgang met
 `soort: 'door'` en `kant` -1 of 1, `straatDoorDruk` vanuit `straatKlem`, de maten in `STRATEN.door`). Er staat een bordje

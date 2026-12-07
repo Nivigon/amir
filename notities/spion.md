@@ -113,10 +113,10 @@ De dolk: in de Grok-frames was de hele dolk een vlak felgroen (een hulpkleur). `
 stalen lemmet met een donkerleren greep van; in de vermomde sets (en de onthulling tot frame 40) is de dolk weggehaald
 en is groen een restje in zijn hand, dat wordt huid.
 
-Lijnen en licht: `tools/jasusi_rand.py` legde er eerst een zachte donkere rand onder (die van `tools/stok_rand.py`), maar
+Lijnen en licht: een script legde er eerst een zachte donkere rand onder (die van `tools/stok_rand.py`), maar
 daarmee oogde hij hard en uitgeknipt naast de bandiet, die bijna geen omlijning heeft. Op verzoek van de opdrachtgever
 (07-12-2026) is die rand eraf: de frames zijn opnieuw gemaakt uit de Grok-originelen (de gele versie in de geschiedenis)
-met `jasusi_dolk.py` en `jasusi_kaftan.py`, zonder rand. Draai `jasusi_rand.py` dus niet meer. De herstel- en inzetclip
+met `jasusi_dolk.py` en `jasusi_kaftan.py`, zonder rand. Het randscript (`jasusi_rand.py`) is op 07-12-2026 weggehaald. De herstel- en inzetclip
 hadden van Grok zelf een dikkere lijn: `dunner` in `tools/jasusi_herstel_inzet.py` maakt die 1,6 px dunner, zo dun als in
 de oude aanval. En hij krijgt het licht op personages (`persLicht`, zoals de bandiet), behalve als lijk of in de drukte.
 

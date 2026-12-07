@@ -962,13 +962,6 @@
   #dead{position:absolute;inset:0;z-index:7;display:none;flex-direction:column;align-items:center;
     justify-content:center;gap:10px;background:rgba(20,14,26,.72);text-align:center}
   #dead.on{display:flex}
-  #verhaal{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;
-    justify-content:center;gap:22px;background:#000;padding:24px 16px;text-align:center;overflow:auto}
-  #verhaal.on{display:flex}
-  #vhtitel{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#a8c98a}
-  #vhtekst{max-width:620px;font-size:clamp(17px,2.4vw,22px);line-height:1.6;color:#eee6d6}
-  #vhtekst p{margin:0 0 .9em}
-  #vhstart{min-width:200px}
   /* talentKeuze (Test 14): een kolom per tribe, elk talent een knop die aan of uit staat */
   #talentkeuze{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;
     justify-content:center;gap:18px;background:rgba(8,6,12,.97);padding:20px 16px;text-align:center;overflow:auto}
@@ -1001,7 +994,7 @@
   #dkbrcv{width:200px;height:250px;background:radial-gradient(ellipse at 50% 70%,rgba(240,178,90,.18),transparent 70%);border-radius:12px}
   #dkbrnaam{font-size:20px;letter-spacing:.04em}
   #dkstart{min-width:200px}
-  /* de laatste updates: zelfde zwarte scherm als het verhaal */
+  /* de laatste updates: een zwart scherm */
   #updates{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;
     justify-content:center;gap:18px;background:#000;padding:24px 16px;text-align:center;overflow:auto}
   #updates.on{display:flex}
@@ -3909,7 +3902,6 @@
     <div class="dkrij">Show tickets<small>A diamond above every enemy with a ticket: gold in front or behind, blue for the dagger throw, red when he attacks without one (no safe spot)</small><div id="dktktoon"></div></div>
     <div class="dkrij">Extra hyenas<small>Normal hyenas that join the fight and attack too. While he has you pinned they hold back and laugh</small><div id="dkmurchy"></div></div>
     <button id="dkstart" type="button">Start level</button></div>
-  <div id="verhaal"><div id="vhtitel"></div><div id="vhtekst"></div><button id="vhstart" type="button">Start level</button></div>
   <div id="updates"><div id="updtitel">Updates</div><div id="updstand"></div><ul id="updlijst"></ul><button id="updsluit" type="button">Terug</button></div>
   <div id="pvphud"><div id="mptk"></div><div id="mpdoelst"></div><div id="pvpscore"></div><div id="mpdoel"></div><div id="pvpbanner"></div><div id="mpkijk"></div><div id="mpeind"></div></div>
   <div id="dead"><strong>Je bent dood</strong><span>Druk op R om opnieuw te beginnen</span><button id="dvagain" type="button">Opnieuw</button></div>
@@ -4675,7 +4667,6 @@ const KLEIN_FAM = [
   'design/stad/galerij.png',
   'design/stad/voetdecor.png',
   'design/stad/trap.png',
-  'design/stad/poort_hoek.png',
   'design/stad/poort_recht.png'
 ];
 const heeftKlein = p => KLEIN_FAM.some(f => p.indexOf(f) === 0);
@@ -8098,7 +8089,7 @@ const TUT_1 = {
               {r: -9850, l: -11350, h: 320, grond: true} ],
   ledges: [ {x: -1800, h: 265, s: 0.6, look: 'savanne'} ],
   // twee korte holle stammen van droog savannehout met een boma (een wal van doorntakken) erop: eroverheen springen kan
-  // niet, alleen kruipend kom je erdoor (HOLSTAM, soort savanne). Eerst waren het stammen op keien (KRUIPSTAM).
+  // niet, alleen kruipend kom je erdoor (HOLSTAM, soort savanne).
   holstamSoort: 'savanne',
   holstammen: [ {x: -3175, s: 0.45, n: 0.5, boma: true}, {x: -8530, s: 0.45, n: 0.5, boma: true} ],   // kort: een half middenstuk
   // een smal gat (gewoon springen), een breed ravijn (alleen met een sprintsprong) en het gat in de race
@@ -10878,38 +10869,6 @@ function rotsLaag(z, groundY, scale, cx, st){
 // gespiegeld om o.x (vlakke kant rechts, punt naar links), zodat hij tegen de rechterwand van een
 // schacht past. De gespiegelde versie is precies de spiegeling van de gewone om de lijn x = o.x,
 // dus de botsing in terracePlats klopt ermee (left/right wisselen om o.x).
-// ---- de kruipstam: een omgevallen stam op twee keien, kruipend eronderdoor (level.kruipstammen, Test 89) ----
-// Een Grok-plaat (design/tutorial/stam_keien.png, wit weggeknipt). De keien staan net achter het pad, dus Amir loopt
-// ervoor langs; de stam is het dak: readLevel zet er een onzichtbare zwevende laag onder (look 'geen') met de
-// onderkant van de stam als `onder`, zodat je er alleen kruipend onderdoor komt. Maten in pixels van de plaat.
-const KRUIPSTAM = {
-  src: 'design/tutorial/stam_keien.png', w: 797, h: 317,
-  grond: 308,                 // de rij van de grondlijn (de voet van de keien)
-  stamOnder: 125,             // de onderkant van de stam in het midden: daaronder kruip je door
-  stamBoven: 40,              // de bovenkant van de stam
-  links: 90, rechts: 77,      // zoveel px van de randen begint en eindigt het dak
-  k: 0.889                    // wereld-px per pixel van de plaat: de opening onder de stam wordt zo 163 hoog
-};
-let kruipstamImg = null;
-function kruipstamPic(){ if (!kruipstamImg){ kruipstamImg = new Image(); kruipstamImg.src = KRUIPSTAM.src; } return kruipstamImg; }
-// het dak bij een stam (in readLevel): r is de rechterkant (minder negatief), l de linker
-function kruipstamDak(q){
-  const K = KRUIPSTAM, k = K.k * (Number(q.s) || 1), x = Number(q.x), kx = k * nowScale();   // de breedte schaalt mee met het beeld, net als in kruipstamTeken
-  return { r: x + (K.w / 2 - K.rechts) * kx, l: x - (K.w / 2 - K.links) * kx,
-           h: (K.grond - K.stamBoven) * k, onder: (K.grond - K.stamOnder) * k, look: 'geen', kp: x };   // kp: het dak van de kruipstam op die x (loopputDakStap)
-}
-function kruipstamTeken(groundY, scale, cx){
-  const L = level && level.kruipstammen;
-  if (!L || !L.length) return;
-  const im = kruipstamPic(); if (!imgReady(im)) return;
-  const K = KRUIPSTAM;
-  for (const q of L){
-    const k = K.k * (q.s || 1) * scale, w = K.w * k, h = K.h * k;
-    const sx = cx + (q.x - world) - w / 2;
-    if (sx > W / viewZoom() + W || sx + w < -W) continue;
-    ctx.drawImage(im, sx, groundY - K.grond * k, w, h);
-  }
-}
 // ---- de loopput: een lage put om op te staan en overheen te springen (level.loopPutten) ----
 // Grok-platen in design/savanne/putten/, wit weggeknipt. Het bovenvlak is van schuin boven te zien, zoals de galerij, zodat
 // Amir erin staat en niet op een streep. Het frame (twee palen, de balk met het touw) staat op de achterrand en de emmer of
@@ -10917,7 +10876,7 @@ function kruipstamTeken(groundY, scale, cx){
 // De palen zijn bij het knippen verlengd, zodat de balk boven Amirs hoofd uitkomt. Twee soorten (regel 9 van de stijlsheet,
 // elk landschap een eigen gezicht): savanne (de standaard, Grok d77b641d) is de steenput van het savannedorp (put_steen) breed
 // en laag gemaakt, met gevorkte takken en een kruik, net zo rustig geschilderd als de rest; stad (Grok fee91518) is de gepleisterde
-// leemput met een houten deksel en een kuipemmer, voor Ishmul. Botsing zoals bij de kruipstam: readLevel zet er een
+// leemput met een houten deksel en een kuipemmer, voor Ishmul. Botsing: readLevel zet er een
 // onzichtbare zwevende laag (look 'geen') op, van de grond tot het bovenvlak. Die houdt vijanden tegen als een kei (regel 7:
 // geen slang, schorpioen of panter komt erover), Amir springt erop. Maten in pixels van de plaat; k maakt de looplijn 160.
 const LOOPPUT = {
@@ -10936,14 +10895,13 @@ function loopputDak(q){
   const l = q.f ? K.rechts : K.links, r = q.f ? K.links : K.rechts;   // gespiegeld wisselen de randen
   return { r: x + (K.w / 2 - r) * kx, l: x - (K.w / 2 - l) * kx, h: (K.grond - K.top) * k, onder: 0, look: 'geen', pas: true, lp: x };   // pas: Amir staat er alleen op met zijn midden (terracePlats); lp: dit is het loopvlak van de put op die x (loopputDakStap)
 }
-// Per beeld: het loopvlak volgt de getekende put (en de kruipstam) als het beeld van maat verandert (zoals de holle stam,
+// Per beeld: het loopvlak volgt de getekende put als het beeld van maat verandert (zoals de holle stam,
 // holstamUpdate). Zonder dit stond Amir op een klein scherm naast de put in de lucht: het loopvlak was breder dan de plaat.
 function loopputDakStap(){
-  const L = (level && level.loopPutten) || [], S = (level && level.kruipstammen) || [];
-  if (!L.length && !S.length) return;
+  const L = (level && level.loopPutten) || [];
+  if (!L.length) return;
   for (const z of level.zwevers || []){
     if (z.lp != null){ const q = L.find(o => Number(o.x) === z.lp); if (q){ const d = loopputDak(q); z.l = d.l; z.r = d.r; } }
-    else if (z.kp != null){ const q = S.find(o => Number(o.x) === z.kp); if (q){ const d = kruipstamDak(q); z.l = d.l; z.r = d.r; } }
   }
 }
 function loopputTeken(groundY, scale, cx){
@@ -12116,7 +12074,6 @@ function drawClimb(groundY, scale, cx, onder){
       ctx.restore();
     }
   }
-  if (!onder) kruipstamTeken(groundY, scale, cx);   // de kruipstam: een omgevallen stam op twee keien (KRUIPSTAM)
   if (!onder) kopjesTeken(groundY, scale, cx);    // rotsen met richels (KOPJE)
   if (!onder) tempelTeken(groundY, scale, cx);     // de tempel: het plateau en het heiligdom (TEMPEL)
   if (!onder) raidTeken(groundY, scale, cx, 'midden');   // The Raid: de wal met de kar, de tent en de spawnrots (RAID)
@@ -17877,7 +17834,7 @@ function hstamVakken(s, groundY, scale, cx){
 // erin zit (0 tot 3, ook een halve), de naden lopen over `ov` bronpixels in elkaar over. Grootte: `s` schaalt alles.
 // Hij ligt half naar voren: de looplijn binnen (bron.vloer) valt op de grond, de onderkant zakt over de voorkant van het
 // mos (geknipt op bron.knip, met een zachte schaduw op de snede). Botsing: readLevel zet er een onzichtbare zwevende laag
-// (look 'geen') onder, zoals bij de kruipstam: bovenop loop je (bron.top), binnen houdt bron.plafond je hoofd tegen. Bij
+// (look 'geen') onder: bovenop loop je (bron.top), binnen houdt bron.plafond je hoofd tegen. Bij
 // s 1 is dat net boven Amir, bij een kleine stam (s rond 0,58) kruip je er alleen gebukt doorheen.
 // Lagen: de binnenkant altijd achter de personages; de schil ervoor, behalve als Amir bovenop staat. Loopt Amir erin,
 // dan wordt de voorkant doorzichtig (tot vaag), alleen de rand boven en onder blijft dicht.
@@ -20543,7 +20500,7 @@ function tkOpSchacht(sp, s, sk, alle){
 // het doek: de knoop recht op de schacht, de slippen eronder scheef in de wind
 function tkDoek(sp, s, w, i){
   // s.klok komt uit tekenUpdate; wordt er getekend voor die een keer liep (het eerste beeld na een
-  // levelwissel, of achter het verhaal), dan is hij er nog niet en begint het doek op beeld 0
+  // levelwissel), dan is hij er nog niet en begint het doek op beeld 0
   const n = TEKEN.doek.n, f = ((Math.floor(s.klok || 0) + i * 7) % n + n) % n;
   const beelden = tkImg && tkImg.doek[sp.lint.kleur], im = beelden && beelden[f];
   if (!imgReady(im)) return;
@@ -33918,7 +33875,7 @@ spearBtn.onclick = () => { toggleSpear(); cv.focus(); };
 // E, van het toetsenbord en van de knop op de telefoon: eerst de deur uit, anders de speer
 // (en daarin gaat een skelet met een speer weer voor). Zo doen ze altijd hetzelfde.
 function eDruk(){ if (dead) return;   // wie dood ligt (Co-op, wachtend op de revive) pakt niets op: geen speer, geen rek, geen kist
-  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade || straatFade) return; if (muntE() || kistE() || holstamGatE() || kivTempelE() || jasE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
+  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || holstamGatE() || kivTempelE() || jasE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
 // ligt er iets voor E dat voor de stadstrap gaat: een executie, een skelet, een losse speer of de eerste speer in de grond
 function eSpeerIets(){ return !!exeBij() || !!skeletBij() || !!gaapSpeerBij() || !!losBij() || spearNear(); }
 // Is er iets om E voor te gebruiken? Dan staat de E-knop op de telefoon erbij.
@@ -40180,7 +40137,7 @@ function stadLaad(){
   zet('trap', STAD_TRAP.src); zet('leemTegel', LEEM.tegel); zet('leemRand', LEEM.rand);
   zet('hout', 'binnen/vloer_hout.png');                                        // de houten vloer van een huis (zie "de houten vloer")
   zet('straatOnder', 'straat_onder.png');                                     // de onderlaag van de straat (zie "de verhoogde straat")
-  zet('poortHoek', STRATEN.hoek.src); zet('poortRecht', STRATEN.recht.src);   // de poorten tussen de straten (zie "straten")
+  zet('poortRecht', STRATEN.recht.src);                                       // de poorten tussen de straten (zie "straten")
   zet('kruisVoor', STRATEN.pad.src);                                          // het pad naar voren bij een knooppunt
   zet('pleinwand', STAD.plein.wand.src); zet('put', STAD.plein.put.src); zet('plein', STAD.plein.vloer);   // het plein
   zet('luifel', STAD.plein.luifel.src);                                       // de luifel bij de put
@@ -43023,35 +42980,21 @@ function stadTrapVoor(groundY, scale, cx){
 // `straten: {start, doel, aanvul, knopen, lijst: [{id, naam, r, l, knoop: [rechts, links]}]}`. Elke straat is een eigen
 // strook van de wereld (van r naar l, Amir loopt naar links); de stroken liggen ver uit elkaar en Amir en de camera
 // blijven in de strook van de straat waar hij is. De knopen zijn de kruispunten (met een plek op de minimap, 0 tot 1):
-// een straat begint (rechts) bij knoop[0] en eindigt (links) bij de laatste. Alle straten werken met `raster: true`
-// (de knooppunten hieronder, Sandville en Oaktown). Zonder raster staat aan elk uiteinde een poort per straat die daar
-// ook uitkomt: de eerste is de hoek (poort_hoek, rechtdoor), een tweede de rechte poort ernaast (poort_recht, rechts af),
-// aan het rechteruiteinde gespiegeld. Die hoekpoort gaat eruit: geen level gebruikt hem nog.
-// E onder een poort, buiten gevecht, en een zwarte fade zet
-// Amir in de andere straat bij de poort die terug leidt. Vijanden gaan nooit door een poort. Een straat die je verlaten
+// een straat begint (rechts) bij knoop[0] en eindigt (links) bij de laatste. Een stadje met straten is altijd een raster
+// van knooppunten (zie "knooppunten" hieronder, Sandville). Vijanden gaan nooit door een poort. Een straat die je verlaten
 // hebt vult zich aan tot zijn startaantal als je er minstens `aanvul` seconden weg was; `doel` kills en het level is uit.
 const STRATEN = {
   // de doorgang naar een straat in het verlengde (in Amir): het bordje zo ver van de rand en zo hoog, en aankomen zo ver
   // van de rand van de nieuwe straat
   door: { bord: 1.2, hoog: 1.6, aankomst: 1.0 },
   // bronmaten uit design/stad/metadata.json; amir: hoeveel bronpx Amir hoog is
-  hoek:  { src: 'poort_hoek.png',  w: 1319, h: 965, amir: 179, zak: 34, boog: [790, 1065], boogTop: 480,
-           gang: 560,                 // zo ver loopt Amir de gang in (achter de voorkant langs)
-           vraag: 830,                // halverwege: vanaf hier de vraag en werkt E
-           doorzicht: [1040, 860],    // de voorkant gaat van heel naar half doorzichtig tussen deze twee
-           alfa: 0.5, ver: 1290 },    // ver: waar het verre eind van de zijkant ophoudt (achter de toren van de rechte poort)
-  recht: { src: 'poort_recht.png', w: 1230, h: 964, amir: 213, boog: [470, 765], boogTop: 520, toren: 235,
-           onder: 0.45 },             // E werkt binnen dit deel van de boogbreedte
-  fade: { uit: 0.3, zwart: 0.15, in: 0.35 },
+  recht: { src: 'poort_recht.png', w: 1230, h: 964, amir: 213, boog: [470, 765], boogTop: 520, toren: 235 },
   aanvul: 30, doel: 50,
-  vijandRand: 260,                    // zo ver blijft een vijand van de rand van zijn straat (en voor de boog van een hoekpoort)
+  vijandRand: 260,                    // zo ver blijft een vijand van de rand van zijn straat
   winWacht: 1.2,                      // na de laatste kill nog even, dan het einde
   ontwerpA: 180,                      // zo hoog is Amir (px) op het formaat waarvoor de straten ontworpen zijn (720 hoog, Formaat 25)
-  groei: { links: 0.8, rechts: 2.8 },  // zoveel Amir groeit de straat naar dat uiteinde mee per Amir dat hij groter is: een gevel
-                                      // staat met zijn linkerkant op x en wordt naar rechts breder (2,76 Amir breed), een kraam
-                                      // staat met zijn midden op x (0,79 Amir per kant)
   kaart: { b: 84, h: 104, marge: 18, rand: 12 },
-  // de knooppunten van een raster (straten.raster, Sandville, zie "knooppunten" in notities/stad.md)
+  // de knooppunten van een raster (Sandville, zie "knooppunten" in notities/stad.md)
   pad: { src: 'kruis_voor.png', w: 1100, h: 292, amir: 95, midden: 550, boven: [395, 705], zak: 8,
          vang: 0.75 },                // E of pijl omlaag binnen dit deel van de padbreedte
   poortVang: 0.8,                     // E of pijl omhoog binnen dit deel van de boogbreedte
@@ -43059,7 +43002,7 @@ const STRATEN = {
   padZak: 0.9, padZie: 2.6,           // bij een pad zakt de camera tot zoveel Amir, vanaf zoveel Amir afstand
   gevelLucht: 0                       // zoveel px tussen een poort en het huis ernaast
 };
-let straatNu = null, straatKills = 0, straatKlok = 0, straatFade = null, straatStand = {}, straatWinT = null;
+let straatNu = null, straatKills = 0, straatKlok = 0, straatStand = {}, straatWinT = null;
 function straatAan(){ return !!(level && level.straten && level.straten.lijst && level.straten.lijst.length); }
 function straatLijst(){ return straatAan() ? level.straten.lijst : []; }
 function straatVan(id){ return straatLijst().find(s => s.id === id) || null; }
@@ -43073,61 +43016,13 @@ function straatBij(x){
   return best;
 }
 function straatIn(s, x){ if (!s) return false; const [l, r] = straatEind(s, nowScale()); return x <= r && x >= l; }
-// welke straten aan een uiteinde uitkomen: de andere straten op dezelfde knoop, in de volgorde van de lijst
-function straatUit(s, kant){
-  const k = s.knoop && s.knoop[kant === 'links' ? 1 : 0];
-  if (!k) return [];
-  return straatLijst().filter(t => t !== s && t.knoop && t.knoop.indexOf(k) >= 0).map(t => t.id).slice(0, 2);
-}
-// hoe diep de poorten aan een uiteinde de straat in steken, bij Amir A px hoog: de hoek, of tot de binnenkant van de rechte poort
-function straatPoortDiepte(s, kant, A){
-  const n = straatUit(s, kant).length; if (!n) return 0;
-  const H = STRATEN.hoek, R = STRATEN.recht;
-  let d = H.w / H.amir * A;
-  if (n > 1) d = Math.max(d, H.ver / H.amir * A + (R.w - R.toren) / R.amir * A);
-  return d;
-}
-// de uiteinden van een straat op deze schaal: [l, r]. De poorten schalen mee met het scherm maar de huizen en kramen
-// staan op een vaste x; is Amir groter dan op het ontwerpformaat, dan schuift elk uiteinde met poorten zoveel naar
-// buiten als de poort breder werd, plus wat de huizen en kramen naar die kant mee groeien, zodat de poort niet over het
-// eerste huis of de eerste kraam valt (op 1920x1080 en groter)
-function straatEind(s, scale){
-  if (straatRaster()) return [s.l, s.r];          // een raster: de straat houdt op bij de leemmuur, de poorten schalen naar binnen
-  const A = CHAR_H * scale, A0 = STRATEN.ontwerpA, G = STRATEN.groei;
-  if (A <= A0) return [s.l, s.r];
-  const rek = kant => {
-    const d = straatPoortDiepte(s, kant, A); if (!d) return 0;
-    return d - straatPoortDiepte(s, kant, A0) + G[kant] * (A - A0);
-  };
-  return [s.l - rek('links'), s.r + rek('rechts')];
-}
+// de uiteinden van een straat: [l, r]; de straat houdt op bij de leemmuur, de poorten schalen naar binnen
+function straatEind(s, scale){ return [s.l, s.r]; }
 function straatVijanden(){ return [snakes, scorps, panthers, hyenas, bandieten, schildmannen, kooimannen, kruisbogen, fosforSlangen, zweepmannen]; }
-// de poorten van een straat op deze schaal (de breedtes schalen mee met het scherm, net als de gevels)
-function straatPoorten(s, scale){
-  if (straatRaster()) return [];                  // een raster heeft knooppunten (straatUitgangen), geen hoekpoorten
-  const uit = [], A = CHAR_H * scale, H = STRATEN.hoek, R = STRATEN.recht;
-  const fh = A / H.amir, fr = A / R.amir, [el, er] = straatEind(s, scale);
-  for (const kant of ['links', 'rechts']){
-    const naar = straatUit(s, kant); if (!naar.length) continue;
-    const sp = kant === 'rechts';                                        // rechts: gespiegeld
-    const hx = b => sp ? er - b * fh : el + b * fh;                      // bron-x van de hoek naar wereld-x
-    uit.push({ soort: 'hoek', kant, naar: naar[0], f: sp, x0: sp ? er - H.w * fh : el, w: H.w * fh, h: H.h * fh, fs: fh,
-               boogA: hx(H.boog[0]), boogB: hx(H.boog[1]), midden: hx((H.boog[0] + H.boog[1]) / 2), gang: hx(H.gang),
-               vraag: hx(H.vraag), zichtA: hx(H.doorzicht[0]), zichtB: hx(H.doorzicht[1]), top: (H.h - H.zak - H.boogTop) * fh });
-    if (naar[1]){
-      const w = R.w * fr, x0 = sp ? hx(H.ver) + R.toren * fr - w : hx(H.ver) - R.toren * fr;
-      const bm = (R.boog[0] + R.boog[1]) / 2;
-      uit.push({ soort: 'recht', kant, naar: naar[1], f: sp, x0, w, h: R.h * fr, fs: fr,
-                 midden: x0 + (sp ? R.w - bm : bm) * fr, half: (R.boog[1] - R.boog[0]) / 2 * fr, top: (R.h - R.boogTop) * fr });
-    }
-  }
-  return uit;
-}
-// tot waar Amir in zijn straat kan: aan een uiteinde met een hoek tot in de gang, anders tot de rand
+// tot waar Amir in zijn straat kan: tot de rand
 function straatGrens(s, scale, halfW){
   const [el, er] = straatEind(s, scale);
   let lo = el + halfW, hi = er - halfW;
-  for (const p of straatPoorten(s, scale)) if (p.soort === 'hoek'){ if (p.f) hi = p.gang; else lo = p.gang; }
   return [lo, hi];
 }
 function straatKlem(halfW){
@@ -43141,7 +43036,7 @@ function straatKlem(halfW){
 // wissel in die straat (straatKnoopGa). In een gevecht niet; de melding dan hooguit eens per seconde
 let straatDoorMeld = 0;
 function straatDoorDruk(s, kant){
-  if (!straatRaster() || stadTrapFade || straatFade || dead || !onGround || jump) return;
+  if (!straatRaster() || stadTrapFade || dead || !onGround || jump) return;
   const u = straatUitgangen(s, nowScale()).find(q => q.soort === 'door' && q.kant === kant); if (!u) return;
   if (stadInGevecht()){
     const nu = performance.now(); if (nu - straatDoorMeld > 1000){ straatDoorMeld = nu; flashHint('Not now: an enemy is close'); }
@@ -43156,16 +43051,14 @@ function straatCamKlem(c){
   if (er - el <= half * 2) return (el + er) / 2;
   return Math.max(el + half, Math.min(er - half, c));
 }
-// een vijand blijft in zijn eigen straat (de straat waar hij het dichtst bij is), en voor de boog van een hoekpoort:
-// hij loopt de gang niet in
+// een vijand blijft in zijn eigen straat (de straat waar hij het dichtst bij is)
 function straatVijandKlem(){
   if (!straatAan()) return;
-  const m = STRATEN.vijandRand, scale = nowScale(), A = CHAR_H * scale, grens = new Map();
+  const m = STRATEN.vijandRand, scale = nowScale(), grens = new Map();
   const van = s => {
     if (grens.has(s)) return grens.get(s);
     const [el, er] = straatEind(s, scale);
     let lo = el + m, hi = er - m;
-    for (const p of straatPoorten(s, scale)) if (p.soort === 'hoek'){ if (p.f) hi = Math.min(hi, p.boogB - 0.3 * A); else lo = Math.max(lo, p.boogB + 0.3 * A); }
     const g = [lo, hi]; grens.set(s, g); return g;
   };
   for (const L of straatVijanden()) for (const v of L){
@@ -43177,24 +43070,14 @@ function straatVijandKlem(){
 }
 // onder welke poort staat Amir (op de straat, op de grond)
 function straatPoortBij(){
-  const s = straatHier(); if (!s || dead || straatFade || stadTrapFade || !onGround || jump) return null;
+  const s = straatHier(); if (!s || dead || stadTrapFade || !onGround || jump) return null;
   const x = playerX();
   if (ph > terrainH(x) + 20) return null;
-  if (straatRaster()) return straatUitgangBij()[0] || null;   // een knooppunt: de poort gaat voor het pad
-  for (const p of straatPoorten(s, nowScale())){
-    if (p.soort === 'recht' && Math.abs(x - p.midden) < p.half * STRATEN.recht.onder) return p;
-    if (p.soort === 'hoek' && (p.f ? x >= p.vraag : x <= p.vraag)) return p;
-  }
-  return null;
+  return straatUitgangBij()[0] || null;           // een knooppunt: de poort gaat voor het pad
 }
 function straatE(){
   const p = straatPoortBij(); if (!p) return false;
-  if (straatRaster()) return straatKnoopGa(p);
-  if (stadInGevecht()){ flashHint('Not now: an enemy is close'); return true; }
-  if (geenWapen()){ flashHint('Grab your spear first'); return true; }
-  if (!straatVan(p.naar)) return true;
-  straatFade = { t: 0, gewisseld: false, van: straatNu, naar: p.naar };
-  return true;
+  return straatKnoopGa(p);
 }
 // de wissel zelf, midden in de fade: de oude straat onthoudt wanneer je wegging, de nieuwe vult zich zo nodig aan
 function straatWisselBoek(van, naar){
@@ -43207,18 +43090,6 @@ function straatWisselBoek(van, naar){
     straatAanvul(s);
   st.bezocht = true;
   return s;
-}
-function straatWissel(van, naar){
-  const s = straatVan(naar); if (!s) return;
-  const scale = nowScale(), A = CHAR_H * scale;
-  const p = straatPoorten(s, scale).find(q => q.naar === van) || straatPoorten(s, scale)[0];
-  let x = (s.l + s.r) / 2, face = -1;
-  if (p && p.soort === 'hoek'){ const dir = p.f ? -1 : 1; x = p.boogB + dir * 0.55 * A; face = dir; }
-  else if (p){ x = p.midden; face = p.kant === 'links' ? 1 : -1; }
-  world = x; ph = terrainH(x); valVan = ph; pvh = 0; onGround = true; jump = null; fell = false; amirPlat = null;
-  facing = face; camVorig = null; knock = 0; glij = 0;
-  camEase = null; camVast = false;                // de camera springt mee (straatCamKlem houdt hem in de straat)
-  straatWisselBoek(van, naar);
 }
 // terug tot het startaantal: zoveel opgebruikte spawns weer scherp als er vijanden ontbreken (de verste eerst,
 // spawnPoint zet ze dan buiten beeld), en de kalebassen die je hier opgepakt hebt komen terug
@@ -43235,21 +43106,6 @@ function straatAanvul(s){
     const p = q ? spawnHppotion(q.x, q.h) : spawnHppotion(d.x, d.y);
     p.straatBron = i;
   });
-}
-function straatFadeStap(realDt){
-  const F = straatFade; if (!F) return;
-  const T = STRATEN.fade;
-  F.t += realDt;
-  if (!F.gewisseld && F.t >= T.uit){ straatWissel(F.van, F.naar); F.gewisseld = true; }
-  if (F.t >= T.uit + T.zwart + T.in) straatFade = null;
-}
-function straatFadeTeken(){
-  const F = straatFade; if (!F) return;
-  const T = STRATEN.fade;
-  const a = F.t < T.uit ? F.t / T.uit : F.t < T.uit + T.zwart ? 1 : Math.max(0, 1 - (F.t - T.uit - T.zwart) / T.in);
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = 'rgba(0,0,0,' + a + ')'; ctx.fillRect(0, 0, cv.width, cv.height);
-  ctx.restore();
 }
 // elke kill telt (vijandDood); bij het doel even wachten en dan het einde, net als het einde van een gewoon level
 function straatKill(){
@@ -43271,7 +43127,7 @@ function straatStartX(){
   return level.start != null ? level.start : Math.round((s.l + s.r) / 2);
 }
 function straatReset(){
-  straatFade = null; straatKills = 0; straatKlok = 0; straatWinT = null; straatStand = {};
+  straatKills = 0; straatKlok = 0; straatWinT = null; straatStand = {};
   if (!straatAan()){ straatNu = null; return; }
   const s = straatBij(world);
   straatNu = s.id; straatStand[s.id] = { bezocht: true, weg: null };
@@ -43280,19 +43136,7 @@ function straatReset(){
 // de poorten, achter Amir (na de gevels), met de naam van de straat erboven
 function straatPoortTeken(groundY, scale, cx){
   const s = straatHier(); if (!s || !stadImgs) return;
-  if (straatRaster()) return straatKnoopPoortTeken(s, groundY, scale, cx);
-  const ps = straatPoorten(s, scale);
-  for (const soort of ['hoek', 'recht']) for (const p of ps){
-    if (p.soort !== soort) continue;
-    const im = stadImgs[soort === 'hoek' ? 'poortHoek' : 'poortRecht'];
-    if (!im || !imgReady(im)) continue;
-    const sx = cx + (p.x0 - world), y = groundY - p.h + (soort === 'hoek' ? STRATEN.hoek.zak * p.fs : 0);
-    if (sx > W / viewZoom() + W || sx + p.w < -W) continue;
-    ctx.save();
-    if (p.f){ ctx.translate(sx + p.w, 0); ctx.scale(-1, 1); } else ctx.translate(sx, 0);
-    ctx.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, 0, y, p.w, p.h);
-    ctx.restore();
-  }
+  straatKnoopPoortTeken(s, groundY, scale, cx);
 }
 function straatBordje(x, y, tekst, aan, A){
   ctx.save();
@@ -43306,64 +43150,21 @@ function straatBordje(x, y, tekst, aan, A){
   ctx.fillText(tekst, x, y + 1);
   ctx.restore();
 }
-// de voorkant van de hoek over Amir heen, half doorzichtig zolang hij in de boog staat
+// de voorkant van een knooppunt over Amir heen (het pad naar voren en de bordjes)
 function straatPoortVoor(groundY, scale, cx){
-  const s = straatHier(); if (!s || !stadImgs || straatFade) return;
-  if (straatRaster()) return straatKnoopVoor(s, groundY, scale, cx);
-  const im = stadImgs.poortHoek, x = playerX();
-  for (const p of straatPoorten(s, scale)){
-    if (p.soort !== 'hoek' || !im || !imgReady(im)) continue;
-    const t = Math.max(0, Math.min(1, (x - p.zichtA) / (p.zichtB - p.zichtA)));
-    if (t <= 0) continue;
-    const sx = cx + (p.x0 - world), y = groundY - p.h + STRATEN.hoek.zak * p.fs;
-    ctx.save();
-    ctx.globalAlpha = STRATEN.hoek.alfa * t;
-    if (p.f){ ctx.translate(sx + p.w, 0); ctx.scale(-1, 1); } else ctx.translate(sx, 0);
-    ctx.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, 0, y, p.w, p.h);
-    ctx.restore();
-  }
-  // het bordje boven elke boog: waar hij heen gaat; onder de boog met de vraag en de E
-  const A = CHAR_H * scale, bij = straatPoortBij();
-  for (const p of straatPoorten(s, scale)){
-    const t = straatVan(p.naar); if (!t) continue;
-    const aan = !!bij && bij.soort === p.soort && bij.kant === p.kant;
-    straatBordje(cx + (p.midden - world), groundY - p.top - A * 0.18, aan ? 'Naar de ' + t.naam + '?  E' : t.naam, aan, A);
-  }
+  const s = straatHier(); if (!s || !stadImgs) return;
+  straatKnoopVoor(s, groundY, scale, cx);
 }
 // de teller en, op een laptop, de minimap rechtsonder: de straten als lijnen tussen hun knopen
 function straatHudTeken(){
   if (!straatAan() || !running) return;
   if (!sandbox && straatDoel()) hudPil('kills: ' + Math.min(straatKills, straatDoel()) + ' / ' + straatDoel());
   if (camTelefoon()) return;
-  if (straatRaster()) return straatRasterKaart();
-  const K = STRATEN.kaart, kn = level.straten.knopen || {};
-  const x0 = W - K.marge - K.b, y0 = H - K.marge - K.h, r = K.rand;
-  const pt = k => kn[k] ? [x0 + r + kn[k][0] * (K.b - 2 * r), y0 + r + kn[k][1] * (K.h - 2 * r)] : null;
-  ctx.save();
-  ctx.globalAlpha = 0.5; ctx.fillStyle = '#1c150c';
-  if (ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x0, y0, K.b, K.h, 10); ctx.fill(); } else ctx.fillRect(x0, y0, K.b, K.h);
-  ctx.globalAlpha = 1; ctx.lineCap = 'round';
-  for (const s of straatLijst()){
-    const a = pt(s.knoop[0]), b = pt(s.knoop[1]); if (!a || !b) continue;
-    const nu = s.id === straatNu, ooit = straatStand[s.id] && straatStand[s.id].bezocht;
-    ctx.strokeStyle = nu ? '#ffd166' : ooit ? 'rgba(243,230,196,0.75)' : 'rgba(243,230,196,0.15)';
-    ctx.lineWidth = nu ? 4 : 3;
-    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-  }
-  const s = straatHier();
-  if (s){
-    const a = pt(s.knoop[0]), b = pt(s.knoop[1]);
-    if (a && b){
-      const t = Math.max(0, Math.min(1, (s.r - playerX()) / (s.r - s.l)));
-      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1c150c'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
-  }
-  ctx.restore();
+  straatRasterKaart();
 }
 
 // ---- knooppunten: een raster van straten met een poort de diepte in en een pad naar voren (Sandville) ----
-// `straten.raster: true`: elke straat heeft twee of meer knopen (knoop[0] rechts, het begin; de laatste links, het eind;
+// Elke straat heeft twee of meer knopen (knoop[0] rechts, het begin; de laatste links, het eind;
 // daartussen op `m`, of gelijk verdeeld), en de knopen hebben een plek op de kaart (x naar rechts, y naar beneden). Amir
 // loopt naar links, dus de diepte in (een poort) is rechts af van de looprichting en naar de camera (een pad) links af:
 // een rij die naar het westen loopt heeft zijn poorten naar het noorden en zijn paden naar het zuiden. Per knoop komt
@@ -43372,7 +43173,7 @@ function straatHudTeken(){
 // de straat, voor alles. Aan een uiteinde staat de poort tegen de leemmuur (`straten.muur` breed), het pad eronder.
 // Pijl omhoog of E onder de poort, pijl omlaag of E bij het pad: de wissel van de stadstrap (stadTrapFade met `straat`),
 // donkerder, en Amir staat bij dezelfde knoop in de andere straat. Niet in een gevecht (stadInGevecht).
-function straatRaster(){ return straatAan() && !!level.straten.raster; }
+function straatRaster(){ return straatAan(); }   // een stadje met straten is altijd een raster
 function straatKnoopPos(k){ const p = level.straten.knopen && level.straten.knopen[k]; return p || null; }
 // de looprichting van een straat op de kaart: van zijn eerste naar zijn laatste knoop
 function straatRichting(s){
@@ -43448,7 +43249,7 @@ function straatKnoopGa(u){
 // pijl omhoog (een poort) of omlaag (een pad): true als de toets daarmee op is. In een gevecht "Niet nu", en dan
 // springt of bukt Amir gewoon
 function straatKnoopToets(richting){
-  if (!straatRaster() || !running || paused || stadTrapFade || straatFade || dead || !onGround || jump) return false;
+  if (!straatRaster() || !running || paused || stadTrapFade || dead || !onGround || jump) return false;
   const u = straatUitgangBij().find(q => q.soort === (richting === 'op' ? 'poort' : 'pad')); if (!u) return false;
   if (stadInGevecht()){ flashHint('Not now: an enemy is close'); return false; }
   return straatKnoopGa(u);
@@ -49735,10 +49536,10 @@ function stadStoep(groundY, scale, cx){
     if (!terrainH(m.x)) vakken.push([m.left, m.right]);
   }
   const sh = straatAan() ? straatHier() : null;
-  if (sh && straatRaster()){
+  if (sh){
     const P = straatRechtMaat(scale);
     for (const u of straatUitgangen(sh, scale)) if (u.soort === 'poort') vakken.push([u.x - P.bm, u.x - P.bm + P.w]);
-  } else if (sh) for (const p of straatPoorten(sh, scale)) vakken.push([p.x0, p.x0 + p.w]);
+  }
   for (const p of (level.stad && level.stad.pleinpoorten) || []){ const m = stadPleinPoortMaat(p, scale); vakken.push([m.left, m.right]); }
   const Sch = STAD.schaduw, A = CHAR_H * scale;
   const gr = ctx.createLinearGradient(0, yb, 0, yb + Sch.straat * A);
@@ -73130,9 +72931,7 @@ function winLevel(){
   if (levelList === TUT_LEVELS){ nb.textContent = hasNext ? 'Next: ' + levelList[levelIdx + 1].name : 'Tutorial complete'; tutGehaald(levelIdx); }   // het vinkje op de knop van deze tutorial
   document.getElementById('win').classList.add('on');
   if (typeof tlogFbToon === 'function') tlogFbToon('Level complete');   // de tester-logging: hoe was het (TLOG)
-  tribeNaLevel(() => {                            // eerst de nieuwe ability van je tribe
-    if (!hasNext) verhaalToon(() => {}, true);    // dan het slot van het verhaal, over het winscherm heen
-  });
+  tribeNaLevel(() => {});                         // de nieuwe ability van je tribe
 }
 document.getElementById('wnreplay').onclick = () => { restart(); cv.focus(); };
 document.getElementById('wnmenu').onclick = () => { won = false; document.getElementById('win').classList.remove('on'); toMenu(); };
@@ -73188,8 +72987,6 @@ function loop(now){
   if (stadTrapFade){ dt = 0; if (running && !paused && !won) stadTrapStap(realDt); }
   // gesnapt achter de toonbank van Duka: de wereld staat stil, alleen hij lacht en klapt (zie "het geheim")
   if (dukaRegie){ dt = 0; if (running && !paused && !won) dukaRegieStap(realDt); }
-  // een poort tussen twee straten: hetzelfde, maar het beeld wordt helemaal zwart (zie "straten")
-  if (straatFade){ dt = 0; if (running && !paused && !won) straatFadeStap(realDt); }
   straatStap(dt);                                  // de klok voor het aanvullen en het einde na de laatste kill
   mkillStap(dt);                                   // de klok van de multikill-reeks en de speeltijd voor het rapport
   tlogStap();                                      // de tester-logging: een poging begint of sluit (TLOG)
@@ -73239,7 +73036,7 @@ function loop(now){
   const halfWNow = PLAYER_HALF_W * CHAR_H * scaleNow;
   if (dt > 0) takelUpdate(dt);                    // het takelwiel: het rad draait naar zijn doel, het plateau zakt en veert
   if (dt > 0) hstamUpdate(dt);                    // de hangende stam: slingert, valt een kant op, dan plat (HSTAM)
-  loopputDakStap();                               // het loopvlak van de loopput en de kruipstam schaalt mee met het beeld (LOOPPUT)
+  loopputDakStap();                               // het loopvlak van de loopput schaalt mee met het beeld (LOOPPUT)
   tempelStap();                                   // de treden van de tempel schalen mee met het beeld (TEMPEL)
   if (dt > 0) kivTempelStap(dt);                  // Kivuli bij de tempel van The Raid
   if (dt > 0){ drpStap(dt); drpSyncStap(dt); }      // de dorpeling met de zak in het dorp van The Raid (DRP)
@@ -75834,7 +75631,7 @@ function loop(now){
     if (pvp && pvp.coop && pvp.mij != null) reiAgStreepTeken(pvp.mij, pcx, pbox.t - CHAR_H * scale * 0.2, scale);   // Reinier koos mij net (REI.aggro)   // "Dazed" boven zijn hoofd (DAZED)   // Amir zijn levens boven zijn hoofd (met hpBalk), na de vijanden zodat niets eroverheen tekent
     if (stadAan()){ stadTrapUitLaag(groundY, scale, cx); eindDeurTeken(groundY, scale, cx); }   // de stadstrap: waar je uitkomt, boven de personages
     kelderVoorTeken(groundY, scale, cx);          // de pijltjes en de E boven de open kelder
-    straatPoortVoor(groundY, scale, cx);          // de voorkant van een hoekpoort, half doorzichtig over Amir in de boog
+    straatPoortVoor(groundY, scale, cx);          // de voorkant van een knooppunt (zie "knooppunten")
     waterVoorTeken(groundY, scale, cx);           // het gordijn van een waterval, de straal van een bron en de druppels: voor Amir langs
     }
     maskerTeken(groundY, scaleNow, W / 2);           // het masker over alles heen (ook Amir en de vijanden), binnen de zoom
@@ -75885,7 +75682,6 @@ function loop(now){
     stadTrapFadeTeken();                            // de fade van de stadstrap
     mpcKijkFadeTeken();                             // Co-op: de fade van de meekijkcamera naar een teamgenoot ver weg
     straatHudTeken();                               // de kills en de minimap van een stadje met straten
-    straatFadeTeken();                              // en de zwarte fade door een poort
     exeVignetTeken();                               // de rode waas op het splijten van de executie
     mentorWolkTeken();                              // de tekstwolk van de mentor (tutorial), en de fade na een val
     jasWijsTeken();                                 // de pijl aan de schermrand naar een spion die saboteert of steelt (The Raid)
@@ -76512,7 +76308,7 @@ document.getElementById('pzskip').onclick = () => {
   resumeGame();
   deadEl.classList.remove('on');
   setLevel(levelIdx + 1);                         // volgende level uit dezelfde episode, zelfde modus
-  verhaalToon(() => talentKeuzeToon(() => { restart(); hudToon(); flashHint('Overgeslagen naar ' + level.name, 2600); cv.focus(); }));
+  talentKeuzeToon(() => { restart(); hudToon(); flashHint('Overgeslagen naar ' + level.name, 2600); cv.focus(); });
 };
 document.getElementById('pzmenu').onclick = () => { resumeGame(); toMenu(); };
 document.getElementById('pztalents').onclick = () => tribeBoomToon(null);   // alleen kijken, de pauze blijft
@@ -76982,7 +76778,6 @@ document.getElementById('pzbrubtn').onclick = () => { document.getElementById('p
 document.getElementById('pzbrustd').onclick = () => { Object.assign(BRU_TEST, { tell: 1, slag: 1, raam: 1, adem: 1, onst: false }); bruTestToon(); bruTestBewaar(); };
 function toMenu(){
   tlogAf('menu');                                  // de tester-logging: deze poging dicht (TLOG)
-  verhaalAan = false;
   if (pvp && pvp.fase !== 'lobby' && !pvp.weg){ mpNaarLobby(true); return; }   // Multiplayer: allebei terug naar de lobby, de verbinding blijft
   if (pvp && pvp.weg) pvpStop();                 // de verbinding is weg: dicht, en terug naar Host en Join
   luifelPaneelUit();                             // het paneel van Stad 11 en de sandboxknop Trampoline
@@ -77009,20 +76804,12 @@ function toMenu(){
 // personagelaag getekend wordt zit al in dezelfde zoom-transform (zie het tekenblok rond
 // `zoom !== 1`), dus kleiner tekenen laat je meer wereld vooruit zien. De sandbox zet hetzelfde
 // met `sbView`. De voorgrond staat in schermruimte en zetten die levels daarom uit (voorgrond: false).
-// de uitzoom tijdens het spelen. Een level met zichtBreed geeft een doel-wereldbreedte op (hoeveel wereld je
-// vooruit wil zien); het spel rekent de view daaruit per scherm uit (W / zichtBreed), zodat een telefoon
-// evenveel vooruit ziet als een laptop. Geklemd zodat Amir op een klein scherm niet onleesbaar klein wordt
-// (ondergrens) en een groot scherm niet voorbij native inzoomt (bovengrens). Een vast `view` blijft werken.
-const ZICHT_MIN = 0.7, ZICHT_MAX = 1.0;
-function zichtView(breed){ return Math.max(ZICHT_MIN, Math.min(ZICHT_MAX, W / breed)); }
+// de uitzoom tijdens het spelen
 function viewZoom(){ return binnenZoom(viewBasis()) * exeZoomNu; }   // de executie zoomt even in (exeZoomNu, 1 buiten de executie)
 function viewBasis(){
   if (camZoomNu && camCfg()) return camZoomNu;     // de meekijkende camera kiest zijn eigen zoom (zie "camera")
   if (sandbox) return sbView || 1;
-  if (level){
-    if (level.zichtBreed) return zichtView(level.zichtBreed);
-    if (level.view) return level.view;
-  }
+  if (level && level.view) return level.view;
   return 1;
 }
 
@@ -77527,11 +77314,10 @@ function readLevel(txt){
              aanvul: o.straten.aanvul != null ? Math.max(0, Number(o.straten.aanvul) || 0) : undefined,
              knopen: o.straten.knopen || {},
              // een raster (Sandville): knooppunten met een poort en een pad, een knoop in het midden, een leemmuur aan elk eind
-             raster: o.straten.raster ? true : undefined,
              muur: o.straten.muur != null ? Math.max(0, Number(o.straten.muur) || 0) : undefined,
              lijst: o.straten.lijst.map(q => ({ id: String(q.id), naam: String(q.naam || q.id), r: Number(q.r), l: Number(q.l),
                                                m: q.m != null ? Number(q.m) : undefined,
-                                               knoop: Array.isArray(q.knoop) ? q.knoop.slice(0, o.straten.raster ? q.knoop.length : 2) : [null, null] })) } : undefined,
+                                               knoop: Array.isArray(q.knoop) ? q.knoop.slice() : [null, null] })) } : undefined,
            hppotions: (o.hppotions || []).map(q => ({ x: Number(q.x),
                                                       y: (q.y === null || q.y === undefined) ? null : Number(q.y) })),
            // de plafondlijn: punten met een x en een y, zie "plafond: de rots boven je"
@@ -77551,7 +77337,6 @@ function readLevel(txt){
                                                     vloer: q.vloer === 'plein' ? 'plein' : undefined,   // de pleinvloer op een trede van de verhoogde straat (Ishmul)
                                                     zwart: (q.zwart === 'savanne' || q.zwart === 'vulling') ? q.zwart : undefined })),   // zwarte terrein-variant, zie de tekenlagen
            // zwevende savannelagen: een dik savanneblok in de lucht, zie "zwevende savannelaag"
-           kruipstammen: Array.isArray(o.kruipstammen) ? o.kruipstammen.map(q => ({ x: Number(q.x), s: Number(q.s) || 1 })) : undefined,
            kopjes: Array.isArray(o.kopjes) ? o.kopjes.map(q => ({ x: Number(q.x), s: Number(q.s) || 1, f: !!q.f, soort: Object.prototype.hasOwnProperty.call(KOPJE.soort, q.soort) ? q.soort : 'kopje',
                                                        richels: Array.isArray(q.richels) ? q.richels.map(r => ({ dx: Number(r.dx) || 0, h: Number(r.h) || 200, breed: Number(r.breed) || 600 })) : [] })) : undefined,   // rotsen met richels (KOPJE)
            loopPutten: Array.isArray(o.loopPutten) ? o.loopPutten.map(q => ({ x: Number(q.x), s: Number(q.s) || 1, f: !!q.f, soort: q.soort === 'stad' ? 'stad' : undefined })) : undefined,   // de loopput (LOOPPUT)
@@ -77564,14 +77349,14 @@ function readLevel(txt){
            holstammen: Array.isArray(o.holstammen) ? o.holstammen.map(q => ({ x: Number(q.x), s: Number(q.s) || 1, n: q.n != null ? Number(q.n) : undefined, vlieg: q.vlieg === true, anker: q.anker === 'r' ? 'r' : undefined, boma: q.boma === true || undefined,
                                                                        hol: q.hol ? { dx: Number(q.hol.dx) || 0, inhoud: ['goud', 'ruimte', 'uitzicht', 'ingang'].includes(q.hol.inhoud) ? q.hol.inhoud : 'kalebas', vondst: q.hol.vondst === 'kist' ? 'kist' : 'kalebas', goud: q.hol.goud != null ? Number(q.hol.goud) : undefined, f: !!q.hol.f, kruis: q.hol.kruis === true, h: q.hol.h != null ? Number(q.hol.h) : undefined } : undefined })) : undefined,   // de holle stam (HOLSTAM)
            holstamSoort: o.holstamSoort ? String(o.holstamSoort) : undefined,   // het hout van de holle stam (HOLSTAM_SOORT): savanne
-           zwevers: (o.zwevers || []).concat((o.kruipstammen || []).map(kruipstamDak)).concat((o.loopPutten || []).map(q => loopputDak({ x: q.x, s: q.s, f: !!q.f, soort: q.soort }))).concat(...(o.kopjes || []).map(q => kopjeDaken({ x: Number(q.x), s: Number(q.s) || 1, f: !!q.f, soort: q.soort, richels: q.richels || [] }))).concat((o.schachtbomen || []).map(q => schachtMuur({ x: Number(q.x), s: Number(q.s) || 1 }))).concat((o.holstammen || []).map(q => holstamDak({ x: Number(q.x), s: Number(q.s) || 1, n: q.n, anker: q.anker, boma: q.boma }))).map(q => {
+           zwevers: (o.zwevers || []).concat((o.loopPutten || []).map(q => loopputDak({ x: q.x, s: q.s, f: !!q.f, soort: q.soort }))).concat(...(o.kopjes || []).map(q => kopjeDaken({ x: Number(q.x), s: Number(q.s) || 1, f: !!q.f, soort: q.soort, richels: q.richels || [] }))).concat((o.schachtbomen || []).map(q => schachtMuur({ x: Number(q.x), s: Number(q.s) || 1 }))).concat((o.holstammen || []).map(q => holstamDak({ x: Number(q.x), s: Number(q.s) || 1, n: q.n, anker: q.anker, boma: q.boma }))).map(q => {
              const h = Number(q.h) || 0;
              let onder = q.onder != null ? Number(q.onder) : h - ZWEEF.dik;
              if (onder >= h) onder = h - ZWEEF.dik;          // de onderkant ligt altijd onder de looplijn
              return { r: Number(q.r), l: Number(q.l), h, onder, look: (q.look === 'rots' || q.look === 'hout' || q.look === 'geen') ? q.look : undefined,
                       zwart: (q.zwart === 'plafond' || q.zwart === 'vulling' || q.zwart === 'savanne') ? q.zwart : undefined,   // 'rots' = een rotsoverhang i.p.v. savanne; zwart: een zwevend zwart blok (savanne-vloer, muur, of plafond met tandjes)
                       tot0: q.tot0 === true,   // een zwart blok direct onder het oppervlak: teken door tot de grondlijn (dekt de aardrand af)
-                      drape: q.drape === true, drapeVan: Number(q.drapeVan) || 0, hq: q.hq, lp: q.lp, kp: q.kp, pas: q.pas === true };   // hq: dit is het dak van de holle stam op die x (holstamDakStap)   // de savanne-aarde loopt van drapeVan door tot dit blok (zie zwartDrapeTeken)
+                      drape: q.drape === true, drapeVan: Number(q.drapeVan) || 0, hq: q.hq, lp: q.lp, pas: q.pas === true };   // hq: dit is het dak van de holle stam op die x (holstamDakStap)   // de savanne-aarde loopt van drapeVan door tot dit blok (zie zwartDrapeTeken)
            }),
            // gangen onder de grond: zie "holte onder de grond"
            holtes: (o.holtes || []).map(q => ({ r: Number(q.r), l: Number(q.l),
@@ -77613,7 +77398,6 @@ function readLevel(txt){
            overloop: !!o.overloop,                      // savanne steekt met de bovenste laag over elke hogere wand waar hij tegenaan stapt (opt-in, zie "overloopje")
            view: o.view ? Math.max(0.5, Math.min(1, Number(o.view))) : undefined,   // uitgezoomd spelen: kleiner dan 1 laat meer wereld vooruit zien (zie viewZoom)
            camera: o.camera ? (typeof o.camera === 'object' ? o.camera : true) : undefined,   // de meekijkende camera: vooruitkijken en de gevechtszoom (opt-in, zie "camera")
-           zichtBreed: o.zichtBreed ? Math.max(600, Number(o.zichtBreed)) : undefined,   // doel-wereldbreedte in beeld: het spel rekent de view per scherm uit (zie viewZoom), zodat elk scherm evenveel vooruit ziet
            apenArena: !!o.apenArena,                     // de arena van goudaapjes (Baboon 4): twee muren, oneindig meer apen
            bandArena: !!o.bandArena,                     // de arena van de elite-garde (Valse Koning 8): twee muren, golven rovers
            // de duo-arena (Test 55): per golf een kruisboogbandiet en een schildbandiet, van links of rechts, op een vaste camera
@@ -77783,7 +77567,6 @@ function laadLevel(lv){
   voetDecorLaadLevel(lv);                          // gras en kiezels langs de voet van hutten en stukken van The Raid (VOETDECOR)
   if (lv.savGrond) sgBodem();                      // de kleigrond van de savanne (SG)
   vegwLaadLevel(lv);                               // de windsheets van de planten (VEGW)
-  if (lv.kruipstammen && lv.kruipstammen.length) kruipstamPic();   // de kruipstam (KRUIPSTAM)
   if (lv.loopPutten) lv.loopPutten.forEach(q => loopputPic(loopputSoort(q)));   // de loopput (LOOPPUT)
   if (lv.kopjes) lv.kopjes.forEach(kopjeLaad);       // rotsen met richels (KOPJE)
   comboLaadLevel(lv);                              // de derde slag (level.combo)
@@ -77956,49 +77739,6 @@ function setLevel(i, list, licht){
   zetMuziek();                                     // elk level brengt zijn eigen deuntje mee
   markCards();
 }
-// ---- het verhaal bij een episode ----
-// Begin je een episode bij level 1, dan staat voor elk level een stukje tekst op een zwart
-// scherm, met een knop eronder. Op de naam van het level, net als SUBS. Alleen bij de eerste
-// start van een level: na doodgaan of opnieuw beginnen niet nog eens. Een nieuwe episode zet
-// hier zijn tekst neer en verhaalAan in zijn speelknop; nu heeft geen episode een verhaal.
-const VERHAAL = {
-};
-// Het slot: na het laatste level van een episode, als je het verhaal vanaf het begin volgde.
-// Op de naam van dat laatste level; daarna het gewone winscherm.
-const SLOT = {
-};
-let verhaalAan = false;                           // de episode is bij het eerste level begonnen
-let verhaalVerder = null;                         // wat de knop doet
-const verhaalEl = document.getElementById('verhaal');
-function verhaalOpen(){ return verhaalEl.classList.contains('on'); }
-// Het stukje van dit level laten zien, en pas op de knop echt beginnen. Zonder tekst meteen door.
-function verhaalToon(verder, slot){
-  const t = verhaalAan && level && (slot ? SLOT : VERHAAL)[level.name];
-  if (!t){ verder(); return; }
-  document.getElementById('vhtitel').textContent = slot ? 'Einde' : level.name;
-  document.getElementById('vhstart').textContent = slot ? 'Verder' : 'Start level';
-  const tekst = document.getElementById('vhtekst');
-  tekst.textContent = '';
-  for (const r of t){ const el = document.createElement('p'); el.textContent = r; tekst.appendChild(el); }
-  verhaalVerder = verder;
-  paused = true;                                  // achter het zwarte scherm gebeurt niets
-  verhaalEl.classList.add('on');
-  document.getElementById('vhstart').focus();
-}
-function verhaalStart(){
-  if (!verhaalOpen()) return;
-  verhaalEl.classList.remove('on');
-  paused = false;
-  const f = verhaalVerder; verhaalVerder = null;
-  if (f) f();
-}
-document.getElementById('vhstart').onclick = verhaalStart;
-// het spel luistert ook naar spatie en enter; zolang het verhaal openstaat zijn die van de knop
-window.addEventListener('keydown', e => {
-  if (!verhaalOpen()) return;
-  e.stopImmediatePropagation();
-  if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); verhaalStart(); }
-}, true);
 // ---- talentKeuze: zelf kiezen welke talents er gelden (Test 14) ----
 // Een level met talentKeuze: true laat voor het begint alle talents zien, van alle tribes, ook die
 // nog op slot staan. Wat je aanvinkt staat in testTalents en geldt via tribeLijst; het blijft staan
@@ -80270,7 +80010,7 @@ for (const b of document.querySelectorAll('.menulab')) b.onclick = () => showMen
 document.getElementById('wnnext').onclick = () => {
   goudVerder();                                    // het goud en de kalebassen van dit level gaan mee (zie "goud")
   setLevel(levelIdx + 1);
-  verhaalToon(() => talentKeuzeToon(() => { restart(); hudToon(); cv.focus(); }));
+  talentKeuzeToon(() => { restart(); hudToon(); cv.focus(); });
 };
 // Start op de nieuwste test: die staat op het eerste blad, zodat het archief dicht begint. setLevel laadt wat
 // een level nodig heeft (laadLevel), dus een zwaar level hier zou het menu zijn vijanden laten binnenhalen;
