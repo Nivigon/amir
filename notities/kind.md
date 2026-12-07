@@ -2,7 +2,7 @@
 
 Op verzoek van de opdrachtgever (07-12-2026): een dorpsjongen van een jaar of acht die lachend achter een vlinder aan rent.
 De vlinder zit niet in de frames: het spel tekent hem in code (`VLINDER`, `vlinderTeken`, `kindVlStap`), net voor zijn
-uitgestoken hand linksboven, waar de jongen steeds naar kijkt. Zie "De vlinder" hieronder. Nog in geen level: hij staat klaar tot de opdrachtgever zegt waar.
+uitgestoken hand linksboven, waar de jongen steeds naar kijkt. Zie "De vlinder" hieronder. Hij rent in de Water Court van Ishmul (zie "In een level").
 
 ## Gedrag
 
@@ -43,6 +43,12 @@ dus ieder rekent hem zelf, ook een gast in Co-op (geen bericht):
 Een opname staat in `notities/proeven/kind_vlinder.mp4`.
 
 ## In een level
+
+In Ishmul, de map van Co-op Survival (`MP_ISHMUL_LEVEL`, op verzoek, 07-12-2026): in de Water Court rent hij op het hof
+voorbij de stenen brug heen en weer, langs de winkel van Duka en het huis met de trap tot voor de castellum
+(`kind: {pad: {r: 4250, l: 2250}, x: 3300}`, de vloer daar is vlak op 140). Hij rent ook als de Water Court dicht is,
+achter de rand, zodat hij er al is als het hof opengaat. `readLevel` neemt het veld `kind` over.
+
 
 `kind: {pad: {r, l}, x}`: hij rent tussen `pad.r` en `pad.l` heen en weer en begint op `x`. In de sandbox de knop
 **Child** (rij Kind, onder Beeld en geluid): hij rent om Amir heen, 1400 links en rechts van waar Amir stond.
