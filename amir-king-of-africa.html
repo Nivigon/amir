@@ -46230,7 +46230,9 @@ function wdTeken(groundY, scale, cx){
 // ---- het kind met de vlinder: een jongetje dat lachend achter een vlinder aan rent (Tom, 07-12-2026) ----
 // Een dorpsjongen van een jaar of acht (ontwerp Grok ce82d0a4, renpose d06fe895) rent lachend achter een vlinder aan, met
 // zijn hand omhoog. Na een tijdje is de vlinder weg: hij remt af en blijft staan (stop), kijkt rond (kijk: linksboven, over
-// zijn schouder naar rechts, omlaag), ziet hem weer (start: hij kijkt op, lacht, steekt zijn hand uit) en rent verder. De
+// zijn schouder naar rechts, omlaag), ziet hem weer (start: hij kijkt op, lacht, steekt zijn hand uit) en rent verder. Soms
+// (KIND.spring, 2 op 6) zit de vlinder na de stop vlak boven hem: dan springt hij twee keer en klapt hem bijna (spring, kijkt
+// daarna in zijn lege handen), en ziet hem dan weer, in plaats van rond te kijken. De
 // vlinder zelf zit niet in de frames: die komt later in het spel (hij kijkt steeds naar linksboven, voor zijn hand).
 // De frames komen uit vier Grok-clips (karakters/kind1/, tools/kind_knip.py), op een doek met de voeten op ax en de grond
 // op ground. De renlus is 16 beelden (0,67 s, twee passen); de stop begint op lusbeeld KIND.sets.stop.uit (daar valt hij
@@ -46243,23 +46245,25 @@ function wdTeken(groundY, scale, cx){
 // weer), en de sandbox heeft de knop Child (onder Beeld). Getekend met de dorpsfiguren, na de waterdraagster, achter de
 // personages. In Co-op beslist de host en de gasten spelen het na ({t:'kind'}), zoals bij de waterdraagster.
 const KIND = {
-  dir: 'karakters/kind1/', w: 331, h: 387, ground: 373, ax: 165, fig: 360, tall: 0.85,   // tall: zijn lengte in Amir
+  dir: 'karakters/kind1/', w: 331, h: 566, ground: 538, ax: 165, fig: 360, tall: 0.85,   // tall: zijn lengte in Amir
   sets: {
     ren: { n: 16, lus: true, ms: [42] },
-    stop: { n: 59, ms: [42], uit: 2, rem: [24, 42] },   // rem: tot beeld 24 volle snelheid, vanaf 42 staat hij
+    stop: { n: 59, ms: [42], uit: 2, rem: [24, 43] },   // rem: tot beeld 24 volle snelheid, vanaf 43 staat hij
     kijk: { n: 90, ms: [42] },
-    start: { n: 79, ms: [42], naar: 2, gas: [38, 43] }   // gas: tot 38 staat hij, vanaf 43 rent hij
+    start: { n: 79, ms: [42], naar: 2, gas: [38, 43] },  // gas: tot 38 staat hij, vanaf 43 rent hij
+    spring: { n: 110, ms: [42,42,42,42,42,42,42,42,42,42,83,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,83,42] }   // twee sprongen met een klap, dan in zijn lege handen kijken
   },
-  ren_v: 665,                                        // doek-px per s, gemeten aan de voet die op de grond staat
+  ren_v: 671,                                        // doek-px per s, gemeten aan de voet die op de grond staat
   rennen: [3, 7],                                    // s rennen voor de vlinder weg is
   wachtNa: [0, 1.2],                                 // s nog even staan na het rondkijken
   lach: { src: 'sounds/kind_lach.mp3', beeld: 14, vol: 0.7, ver: 14, zak: [4, 6] },   // op startbeeld 14 (hij ziet hem rond 17)
   om: [2, 6],                                        // de andere kant op na het rondkijken: 2 op 6
+  spring: [2, 6],                                    // na de stop eerst springen om hem te vangen (hij zit vlak boven hem) in plaats van rondkijken: 2 op 6
   pad: 1400,                                         // de sandbox: zoveel wereld-px links en rechts van zijn start
   xf: 0.14, sync: 2
 };
 const kindImgs = {};
-let kind = null, kindSb = false, kindLachSnd = null, kindLachZak = [], kindOmZak = [];
+let kind = null, kindSb = false, kindLachSnd = null, kindLachZak = [], kindOmZak = [], kindSpringZak = [];
 function kindLaad(){
   if (kindImgs.ren) return;
   kindLachSnd = geluidAan(new Audio()); kindLachSnd.preload = 'auto'; kindLachSnd.onerror = () => { kindLachSnd._weg = true; }; kindLachSnd.src = KIND.lach.src;
@@ -46326,6 +46330,7 @@ function kindDoe(act, o){
   if (act === 'ren') kindAnim('ren', KIND.sets.start.naar, false);
   else if (act === 'stop') kindAnim('stop', 0, false);       // de stop begint op het lusbeeld waar hij op aansluit
   else if (act === 'kijk') kindAnim('kijk');
+  else if (act === 'spring') kindAnim('spring');
   else if (act === 'start'){ kindAnim('start'); kind.gelachen = false; }
   if (kindBaas()) kindZend();
 }
@@ -46362,8 +46367,8 @@ function kindStap(dt){
     if ((kind.renT <= 0 || rest < kindRemweg()) && langs.includes(KIND.sets.stop.uit)) kindDoe('stop');
     return;
   }
-  if (kind.act === 'stop'){ if (baas && kindKlaar()) kindDoe('kijk'); return; }
-  if (kind.act === 'kijk'){
+  if (kind.act === 'stop'){ if (baas && kindKlaar()) kindDoe(kindKnikker(kindSpringZak, KIND.spring) ? 'spring' : 'kijk'); return; }
+  if (kind.act === 'kijk' || kind.act === 'spring'){
     if (!baas || !kindKlaar()) return;
     if (kind.wacht <= 0) kind.wacht = 0.001 + kindTus(KIND.wachtNa);
     if ((kind.wacht -= dt) > 0) return;
