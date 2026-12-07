@@ -838,6 +838,14 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
   lus is een eigen buffer met 25 ms overvloei in het staartje (`wcMuzLusBouw`), naar de echte speakers (`acEcht`) met de schuifjes
   Volume en Music. De gewone muziek loopt stil door (`muzDoelVol`) en komt bij het naar buiten gaan in 1,8 s terug; Kivuli's muziek
   laat ook deze zakken. Sandbox: Muziek, **Water Court**; een level kan het vragen met `muziek: 'watercourt'`.
+- **Het volk** (op verzoek, 07-12-2026): elke dorpeling hooguit een keer. Op het hof lopen de dorpeling met de zak en de
+  waterdraagster van The Raid (`stadLopers` zoals in Stad 18: hij voorbij de brug uit en in gevel 4 en 5, zij voor de brug
+  uit en in gevel 3, haar pad rechts van de guard), het kind met de vlinder, en de dadelverkoper (`dadelVerkoper: {x, gebied}`,
+  `jasVredeStap` in `mpcHostStap`: een vermomde Jasusi met `vrede` die over het hof wandelt, zonder `mpSoort`, dus hij telt
+  niet mee voor het eind van een ronde; de gasten krijgen hem met de stand). Van het stilstaande volk blijft alleen de
+  dorpelinge (1280, achter de kraam op 1100 viel ze weg), op ware grootte (`s: 1` op een figuur, in plaats van
+  `STAD_VOLK.maat`). Volk op een terras wordt nu na de terrassen getekend (`volkTeken(.., hoog)`), anders viel de pleinvloer
+  over hun voeten. De diepte (ze staan tegen de muurvoet) blijft voorlopig zoals hij is; de opdrachtgever komt erop terug.
 
 **Testen:** `node tools/mptest.js --wc --spelers 2` (met `--shots map`: het bord, de hint, de guard, en de rand van Ishmul dicht; met
 `--kivv 2` Kivuli in die versie; ook de muziek). In een venster: `node tools/wcmuz_test.js` (de sandboxknop, de naad, de grens).
