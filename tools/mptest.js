@@ -37,7 +37,7 @@
 //                                        wacht, de gast (stokken) pakt de bijl, leeg en weg
 //   node tools/mptest.js --slagvast --spelers 2 --stokken gast   het vangnet voor een slag die op een frame blijft staan (mpcSlagWacht)
 //   node tools/mptest.js --licht maan     alleen die versie van de map (dag, avond, nacht, donker, maan)
-//   node tools/mptest.js --wc --spelers 2  de Water Court van Ishmul: open na de winkelronde, de grens, Ready bij de dorpeling
+//   node tools/mptest.js --wc --spelers 2  de Water Court van Ishmul: open na de winkelronde, de grens, Ready bij de stadswacht
 //   node tools/mptest.js --geheim --kaart ishmul   het geheim van de winkel bij elke speler: Duka draait zich om en ieder
 //                                        springt over de toonbank (met --kiv eerst Kivuli, tot Duka terug is; met --schap
 //                                        springt hij als Duka bij het schap staat en sluipt hij gebukt naar het doek)
@@ -641,6 +641,11 @@ async function wcProef(R){
   await wacht(300);
   for (const r of R) meld(await r.page.evaluate(() => { const b = document.getElementById('wcbord'); return b.classList.contains('on') && b.classList.contains('hint') && b.classList.contains('links') && /guard/.test(b.textContent); }), r.wie + ': in de Water Court staat in wit dat Ready bij de guard is, met een pijl naar hem');
   if (shots) await H.page.screenshot({ path: path.join(shots, 'wc_hint.png') });
+  // de stadswacht bij de dichte stadspoort aan het eind (WACHT, rol 'poort'): E en hij zegt dat je niet verder mag
+  await H.page.evaluate(() => { world = WC.poortX - 60; ph = terrainH(world); onGround = true; jump = null; facing = 1; });
+  await wacht(400);
+  meld(await H.page.evaluate(() => { eDruk(); const i = wachtRol('poort'); return i >= 0 && wachtLijst[i].anim === 'praat' && performance.now() < wachtPoortZeg; }), 'de wacht bij de stadspoort praat op E');
+  if (shots){ await wacht(500); await H.page.screenshot({ path: path.join(shots, 'wc_poortwacht.png') }); }
   for (const r of R) await r.page.evaluate(() => { world = WC.grens + 40; ph = terrainH(world); });
   meld(await H.page.evaluate(() => { mpcKlaarDruk(); return !pvp.coop.mijnKlaar; }), 'Ready buiten de guard (het winkelscherm, R) telt niet');
   for (const r of R) await r.page.evaluate(() => { keys['ArrowLeft'] = true; });
@@ -648,7 +653,7 @@ async function wcProef(R){
   for (const r of R){ const x = await r.page.evaluate(() => { keys['ArrowLeft'] = false; return Math.round(world); }); meld(x >= 340, r.wie + ': niet terug voorbij de dorpeling (' + x + ')'); }
   for (const r of R){
     meld(await r.page.evaluate(() => { eDruk(); return wcZegTekst(); }) === 'Are you ready for the next round? (E)', r.wie + ': de dorpeling vraagt of je ready bent');
-    if (shots && r === H){ await wacht(300); await H.page.screenshot({ path: path.join(shots, 'wc_dorpeling.png') }); }
+    if (shots && r === H){ await wacht(300); await H.page.screenshot({ path: path.join(shots, 'wc_dorpeling.png') }); meld(await H.page.evaluate(() => wachtLijst[wachtRol('wc')].anim === 'praat'), 'de stadswacht op de grens praat op E'); }
     await r.page.evaluate(() => eDruk());
     await wacht(500);
     console.log('  ' + r.wie + ' zegt: ' + await r.page.evaluate(() => wcZegTekst()));

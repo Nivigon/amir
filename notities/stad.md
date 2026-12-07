@@ -1567,8 +1567,9 @@ schoudercape met een koperen speld, indigo sjerp met gouden franje, crème broek
 grijs in zijn baard en drie littekenstreepjes op elke wang. Ontwerp en clips: Grok, zie `claude/stadswacht_ishmul.md` in
 het project.
 
-Hij is levend decor, geen vijand (regel 12 gaat over tegenstanders): hij staat op zijn post en doet niets terug. Nog in
-geen enkel level; een level zet hem neer met `stadswachten: [{x, houding, f, y, praat}]`:
+Hij is levend decor, geen vijand (regel 12 gaat over tegenstanders): hij staat op zijn post en doet niets terug. Hij staat in Co-op: Ishmul (de
+Water Court, zie `notities/multiplayer.md`); een level zet hem neer met `stadswachten: [{x, houding, f, y, praat, rol}]`
+(`rol` `wc` of `poort`: de wachten van Ishmul met een eigen E, `wcE` en `wachtPoortE`, en een stem, `WACHT.geluid`):
 
 - `houding: 'wacht'` (standaard): het zwaard in de schede rechtop voor hem, beide handen op de knop, ademt (lus van 2,5 s).
   Komt Amir binnen `WACHT.praatBij` (1,6 Amir) en op zijn hoogte, en wordt er niet gevochten (`stadInGevecht`), dan praat
