@@ -114,6 +114,12 @@ tint (`tintNiet`: `fontein_castellum`), zodat de toren zijn oker houdt tegen het
 
 ### Het groen van de Waterhof (`wh_*` in `PROPS`)
 
+**De bomen in een plantenbak** (`wh_perk_a/b/c`, 07-12-2026): dezelfde schaduwbomen in een lage ronde lemen bak met aarde,
+samengesteld uit de segmenten van de opdrachtgever (`bron/boomperk/`: boom, bak, aarde; de bak op 62% van de boom, de
+gaten in de achterrand en de aarde dichtgevuld in de randkleur en de aardekleur, de voorrand weer over de stam). Hij staat
+als prop op de straat, laag, achter de voeten: Amir loopt ervoor langs en staat er niet in. Stad 17 gebruikt ze op het
+middenterras (klein, naast de kraam, niet in de vijver), op het onderste terras en op het plein.
+
 Uit dezelfde Grok-reeks (design/stad/waterhof/, originelen in `bron/`): drie dadelpalmen (`wh_palm_a` tot `c`, 2,5 tot 3,3
 Amir), drie schaduwbomen (`wh_boom_a` tot `c`, 2,7 Amir, de maatstaf-acacia in stadsvorm), vijf plantenpotten (`wh_pot_a`
 tot `e`), vier bougainvillea's (`wh_bougain_a` tot `d`, met `hang: true`: `y` in een prop is de bovenkant, zodat hij over een
@@ -172,15 +178,14 @@ het gordijn van de waterval, gespiegeld (de oude `val` valt van een rechterrand)
 lopen: zet een poel met `op` onder de val en een aan het begin van de goot. Getekend in `waterTerrasTeken`, na de kommen en
 voor de brug.
 
-**De kronkelgoot** (`naar`, Stad 17, 07-12-2026): een `trap` met `naar` valt niet recht naar beneden maar slingert als
-een smal beekje van de bovenrand (`x`) naar `naar`, de plek op het terras eronder waar hij neerkomt, en spat daar met
-schuim in de poel met `op`. In `waterTrapTeken` is het een lint langs een slingerlijn (`bochten`, standaard 2, en
-`slinger` voor de uitslag; aan beide uiteinden recht), met een donkere groef eromheen zodat het als een rill in de
-achterkant van de treden gehakt leest; `w` geeft de breedte (het lint is 0,22 ervan) en `lang` de goot bovenop. Een
-rechte schuine lijn was eerst geprobeerd en las raar: te strak over de treden. Geprobeerd en weggehaald: een `trap` per trede (losse blauwe
-rechthoekjes op de treden) en een hoge val van 140 in een bekken aan de muurvoet met een bruggetje over de vijver (de
-goot bovenop las als een bak met het water ernaast, en het bruggetje ging nergens heen). De twee hoge treden van de
-Waterhof zijn trappen van vijf opstapjes (28 per trede), elk met een glijgoot aan de achterkant en een poel aan de voet.
+**De hoge val naast de trap** (`naar` en `wanden`, Stad 17, 07-12-2026): een `trap` met `naar` valt niet aan de rand van
+het terras maar verderop: de goot loopt bovenop door tot `naar` en daar valt hij als de gewone hoge val (het gordijn
+van `waterValGordijn`) recht omlaag in de poel met `op` eronder. Dat kan omdat het level met `wanden: [{r, l, h, vloer}]`
+een stuk verhoogde straat als decor achter de trap zet (zonder botsing, `straatTredeTeken` in `drawClimb`, voor de
+treden): het terras lijkt achter de trap door te lopen tot `naar`, en het water valt van die wand, naast de trap van
+opstapjes. In Stad 17 twee keer: van 2000 naar 1700 en van 1300 naar 1000, met de poelen op 1620 en 900 eronder. Eerder
+geprobeerd en weggehaald: een `trap` per trede (losse blauwe rechthoekjes), een rechte schuine lijn over de treden (te
+strak) en een kronkelend beekje over de treden (de opdrachtgever wilde de hoge val terug).
 
 De diepte telt mee in `waterDepthAt`, dus de spetters, het watergeluid, het wegzakken en de speer die in het water verloren
 gaat werken voor elke vorm zoals bij de oude poel.
