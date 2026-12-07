@@ -100,6 +100,37 @@ Plaat: `design/stad/waterhof/leeuwfontein.png`, geknipt met `tools/waterhof_knip
   de tint van het level (Ishmul: wit) hem ook omkleurt.
 - **Sandbox**: onder De stad **Lion fountain** (het plein met de leeuwenfontein) en **Aqueduct** (met het aquaduct erachter).
 
+### De castellum (`vorm: 'castellum'`)
+
+De watertoren van de Waterhof, sinds 06-12-2026 de bron van Stad 17 in plaats van de leeuwenfontein (die blijft als vorm
+bestaan, en in de sandbox). De plaat is `design/stad/waterhof/castellum_a.png`, uit Grok (het origineel met de Grok-ID in
+`bron/`): een hoge leemtoren met kantelen (3,6 Amir, `amir: 465`), een leeuwenkop bovenin, een open boog (je kijkt erdoor
+naar de verte) en drie trapbekkens aan de voet, met het water erin geschilderd. Het spel tekent alleen wat beweegt
+(`waterCastelTeken`, gekozen op `castel: true`): de straal uit de bek door de boog naar het bovenste bekken (`schaal`), met
+schuim waar hij neerkomt, en over elke zijtrap een halfdoorzichtige sliert (`over`, van de schaal tot `trapOnder`) bovenop
+de geschilderde cascade. `schaal` en `bassin` zijn ook de vakken voor een plons en de druppels (`waterFonteinVakken`,
+`waterStap`), `rand` (1560) de bovenkant van het onderste bekken: een trede om op te springen. De plaat staat buiten de
+tint (`tintNiet`: `fontein_castellum`), zodat de toren zijn oker houdt tegen het witte Ishmul, net als het aquaduct.
+
+### Het groen van de Waterhof (`wh_*` in `PROPS`)
+
+**De bomen op een aardeplek** (`wh_perk_a/b/c`, 07-12-2026): dezelfde schaduwbomen op een kleine platte plek aarde op het
+bovenvlak van de straat, helemaal boven de stamvoet (niet over de rand van de grondlaag heen), als een boomspiegel, met
+een dun lichtstenen randje en een donker schaduwlijntje aan de binnenkant,
+samengesteld uit de segmenten van de opdrachtgever (`bron/boomperk/`: boom en aarde; de opstaande bakrand uit de zip is
+geprobeerd en weggehaald, hij las als een kuip waar Amir in stond). De plek ligt achter de voeten: Amir loopt ervoor
+langs. Stad 17 gebruikt ze op het middenterras (klein, naast de kraam), op het onderste terras en op het plein.
+
+Uit dezelfde Grok-reeks (design/stad/waterhof/, originelen in `bron/`): drie dadelpalmen (`wh_palm_a` tot `c`, 2,5 tot 3,3
+Amir), drie schaduwbomen (`wh_boom_a` tot `c`, 2,7 Amir, de maatstaf-acacia in stadsvorm), vijf plantenpotten (`wh_pot_a`
+tot `e`), vier bougainvillea's (`wh_bougain_a` tot `d`, met `hang: true`: `y` in een prop is de bovenkant, zodat hij over een
+terrasrand of van een balkon hangt) en vier stenen bekkens (`wh_bekken_a` tot `d`, nog nergens: het water van een poel ligt
+op de vloer en komt niet in de opening van het bekken; de binnenkant van `bekken_a` is alvast uitgeknipt). Het wit is
+weggeknipt (zacht voor de planten, strikt met een krimp voor het steen) en de franje weggehaald met `veg_ontwit` en
+`rand_ontwit`. Gewone props, dus achter Amir en op de terrashoogte van hun midden; ze gaan niet door de tint. In Stad 17:
+palmen en potten om de castellum op het hoge plein, een citroenboom in een pot bij Duka, bougainvillea over de twee
+terrasranden en onder het balkon, schaduwbomen op de terrassen eronder en op het plein.
+
 ### Het aquaduct (`stad.aquaduct`)
 
 Een rij bogen achter de huizen, in de nevel zoals de pleinwand: `{x, n, h, f}`, `x` de bek van de leeuw op de laatste
@@ -146,8 +177,16 @@ terugloopt (standaard 3 keer `w`), `achter` waar de goot op het bovenvlak ligt (
 het gordijn van de waterval, gespiegeld (de oude `val` valt van een rechterrand), en komt neer in water met `op` eronder
 (achteraan erin, met schuim) of anders achteraan op het terras eronder. Hij heeft geen kom van zichzelf en is niet om in te
 lopen: zet een poel met `op` onder de val en een aan het begin van de goot. Getekend in `waterTerrasTeken`, na de kommen en
-voor de brug. In Stad 17: de goot begint bij de bak van de leeuwenfontein bovenaan, een trap valt in het bekken op het middelste
-terras, en een trap in de vijver.
+voor de brug.
+
+**De hoge val naast de trap** (`naar` en `wanden`, Stad 17, 07-12-2026): een `trap` met `naar` valt niet aan de rand van
+het terras maar verderop: de goot loopt bovenop door tot `naar` en daar valt hij als de gewone hoge val (het gordijn
+van `waterValGordijn`) recht omlaag in de poel met `op` eronder. Dat kan omdat het level met `wanden: [{r, l, h, vloer}]`
+een stuk verhoogde straat als decor achter de trap zet (zonder botsing, `straatTredeTeken` in `drawClimb`, voor de
+treden): het terras lijkt achter de trap door te lopen tot `naar`, en het water valt van die wand, naast de trap van
+opstapjes. In Stad 17 twee keer: van 2000 naar 1700 en van 1300 naar 1000, met de poelen op 1620 en 900 eronder. Eerder
+geprobeerd en weggehaald: een `trap` per trede (losse blauwe rechthoekjes), een rechte schuine lijn over de treden (te
+strak) en een kronkelend beekje over de treden (de opdrachtgever wilde de hoge val terug).
 
 De diepte telt mee in `waterDepthAt`, dus de spetters, het watergeluid, het wegzakken en de speer die in het water verloren
 gaat werken voor elke vorm zoals bij de oude poel.
