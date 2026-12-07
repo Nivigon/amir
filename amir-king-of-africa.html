@@ -9425,7 +9425,10 @@ const STAD_17 = {
              {k: 'poel', x: 900, w: 260, op: true, achter: 10},        // de vijver op het onderste terras, aan de voet van de trap
              {k: 'poel', x: 1620, w: 220, op: true, achter: 8},        // het bekken op het middelste terras, aan de voet van de trap
              // bovenaan de bron: voorlopig de leeuwenfontein (straks het castellum); uit zijn bak loopt de goot naar de rand
-             {k: 'fontein', x: 2560, vorm: 'castellum'} ],
+             {k: 'fontein', x: 2560, vorm: 'castellum'},
+             // de watertrap: een schuine goot in een rechte lijn langs de achterkant van elke trap, van boven tot in de vijver
+             {k: 'trap', x: 2000, w: 44, lang: 110, naar: 1700},
+             {k: 'trap', x: 1300, w: 44, lang: 110, naar: 1000} ],
   grondSoort: [ {van: 5200, tot: -745, soort: 'plein'}, {van: -4040, tot: -6500, soort: 'savanne'} ],
   voorgrond: false,
   wapenrekken: [ {x: -1340, n: 4} ],
@@ -37582,8 +37585,10 @@ function waterTrapTeken(o, i, groundY, scale, cx, s){
   waterLaag(pad, waterTextuur().licht, 0.45, x - waterKlok * 90, yM - hw0, 0.8);   // het stroomt naar de rand, naar links
   waterRand(pad, 1.2);
   ctx.restore();
-  // waar het neerkomt: in het water eronder (achteraan erin), anders achteraan op het terras eronder
-  const xl = o.x - w * 0.45, hOnder = terrainH(xl);
+  // waar het neerkomt: in het water eronder (achteraan erin), anders achteraan op het terras eronder; met `naar` (een x
+  // lager op de trap) is het geen val maar een schuine goot die in een rechte lijn langs de achterkant van de treden naar
+  // dat punt loopt (de watertrap van de Waterhof), en landt hij daar
+  const glij = o.naar != null, xl = glij ? o.naar : o.x - w * 0.45, hOnder = terrainH(xl);
   let y1 = groundY - hOnder * scale - d * 0.4, schuimRy = Math.max(3, d * 0.08);
   for (const q of waterenLijst()){
     if (!q.op || q.k === 'rivier' || q.k === 'fontein' || q.k === 'trap') continue;
@@ -37592,6 +37597,16 @@ function waterTrapTeken(o, i, groundY, scale, cx, s){
     y1 = V.cy - V.ry * 0.45; schuimRy = Math.max(3, V.ry * 0.25); break;
   }
   if (y1 <= yM) return;
+  if (glij){
+    // de schuine goot: het gordijn van de val, scheefgetrokken van de goot bovenaan naar het landingspunt
+    const x1 = cx + (o.naar - world), y0 = yM - hw0 * 0.5, k = (x1 - x) / (y1 - y0), hw = w * 0.5;
+    ctx.save(); ctx.globalAlpha = 0.9;
+    ctx.transform(1, 0, k, 1, -k * y0, 0);
+    waterValGordijn(x - hw, x + hw, y0, y1, T.v * 0.8, i, false, 0);
+    ctx.restore();
+    waterKomSchuim(x1, y1, hw * 2.6, schuimRy, i + 31);
+    return;
+  }
   ctx.save(); ctx.globalAlpha = 0.9;
   ctx.translate(2 * x, 0); ctx.scale(-1, 1);                    // gespiegeld: de val valt van een rechterrand naar rechts
   waterValGordijn(x - 2, x + w * 0.3, yM - hw0, y1, T.v, i, false, w * 0.4);
