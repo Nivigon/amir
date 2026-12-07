@@ -33,6 +33,8 @@ Alle sets komen uit hetzelfde personage op ongeveer dezelfde schaal.
 | `aanbied` | 90 | eenmalig | goedzak: stapje naar voren, houdt de mand met dadels uit naar links, trekt hem terug |
 | `loop` | 24 | lus | goedzak: loopt vriendelijk met de mand op zijn plek (1 s, twee stappen); verplaats hem in code |
 | `kijk` | 69 | eenmalig | goedzak: staat stil, ogen schieten opzij, kijkt snel over zijn schouder en daarna weer onschuldig naar voren; af en toe tussen het lopen, bijvoorbeeld eens per 8 tot 15 s |
+| `herstel` | 74 | eenmalig | na de steek (aanval 124): de arm valt door, de dolk gaat voor zijn borst over naar de andere hand en naar zijn heup, terug naar de idle (Grok-clip, `tools/jasusi_herstel_inzet.py`) |
+| `inzet` | 22 | eenmalig | uit de ren (ren 22) afremmen en doorzakken in de hurk, reist 64 px naar voren; de aanval gaat verder op frame 12 (Grok-clip, canvas 640) |
 
 In de goedzak-sets en in de onthulling tot het moment dat hij de dolk pakt is de dolk achter zijn rug weggehaald.
 

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Een donkere buitenrand om de frames van Jasusi, de spion.
+"""Een donkere buitenrand om de frames van Jasusi, de spion. NIET MEER GEBRUIKEN (07-12-2026).
+
+Op verzoek van de opdrachtgever is de rand eraf: met de rand oogde hij te hard naast de bandiet. De frames zijn opnieuw
+gemaakt uit de Grok-originelen zonder rand (zie notities/spion.md). Het script blijft staan voor als het ooit terug moet.
+
 
 De Grok-frames van de spion hebben bijna geen omlijning: zijn mosterdgele kaftan loopt tegen de warme savannegrond en
 de avondlucht weg, en naast Amir en de bandiet (die wel een donkere rand hebben) oogt hij vlak en uitgeknipt. Dit legt

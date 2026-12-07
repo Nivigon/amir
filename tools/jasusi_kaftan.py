@@ -12,6 +12,7 @@ geel (een donkere plooi, een oranje vlekje) gaan mee. De helderheid van het geel
 Draai het een keer, na tools/jasusi_dolk.py: een tweede keer pakt de half omgekleurde randpixels nog eens.
 
 Gebruik:  python3 tools/jasusi_kaftan.py            alle sets, groot en klein
+          python3 tools/jasusi_kaftan.py --sets a,b   alleen die sets (nieuw geknipte frames)
           python3 tools/jasusi_kaftan.py --blad map  niets schrijven, een voor/na-blad in map
 Daarna:   python3 tools/gen-offline-manifest.py
 """
@@ -78,7 +79,9 @@ def kleur(im, goed):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--blad', default='')
+    ap.add_argument('--sets', default='')        # alleen deze sets (komma's), voor nieuw geknipte frames
     arg = ap.parse_args()
+    sets = set(filter(None, arg.sets.split(',')))
     if arg.blad:
         os.makedirs(arg.blad, exist_ok=True)
         for s, i in [('idle', 0), ('aanval', 118), ('ren', 5), ('sluip', 20), ('dood', 60), ('onthul', 20), ('groet', 0), ('aanbied', 50)]:
@@ -93,7 +96,7 @@ def main():
     for m in MAPPEN:
         for d in sorted(glob.glob(os.path.join(ROOT, m, '*/'))):
             s = os.path.basename(d.rstrip('/'))
-            if s == 'bron':
+            if s == 'bron' or (sets and s not in sets):
                 continue
             for f in sorted(glob.glob(os.path.join(d, '*.png'))):
                 na, n = kleur(Image.open(f), s in GOED)

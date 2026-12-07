@@ -5,9 +5,10 @@ In de Grok-frames is de hele dolk (lemmet, pareerstang, greep) een vlak felgroen
 pixel om op zijn helderheid: het grootste groene stuk (het lemmet met de stang) wordt staal, de kleinere stukken die
 achter de hand uitsteken (greep en knop) donker leer. In de vermomde sets (en de onthulling voor hij zijn dolk trekt) is
 de dolk weggehaald en is groen een restje in zijn hand: dat wordt huid. Half groene randpixels mengen naar verhouding mee, dus de
-omlijning en de donkere rand van tools/jasusi_rand.py blijven staan. Een tweede keer doet niets meer (geen groen).
+omlijning blijft staan. Een tweede keer doet niets meer (geen groen).
 
 Gebruik:  python3 tools/jasusi_dolk.py            alle sets, groot en klein
+          python3 tools/jasusi_dolk.py --sets a,b   alleen die sets (nieuw geknipte frames)
           python3 tools/jasusi_dolk.py --blad map  niets schrijven, een voor/na-blad in map
 Daarna:   python3 tools/gen-offline-manifest.py
 """
@@ -74,7 +75,9 @@ def kleur(im, rest=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--blad', default='')
+    ap.add_argument('--sets', default='')        # alleen deze sets (komma's), voor nieuw geknipte frames
     arg = ap.parse_args()
+    sets = set(filter(None, arg.sets.split(',')))
     if arg.blad:
         os.makedirs(arg.blad, exist_ok=True)
         for s, i in [('idle', 0), ('aanval', 100), ('aanval', 118), ('ren', 5), ('onthul', 50), ('dood', 20)]:
@@ -90,7 +93,7 @@ def main():
     for m in MAPPEN:
         for d in sorted(glob.glob(os.path.join(ROOT, m, '*/'))):
             s = os.path.basename(d.rstrip('/'))
-            if s == 'bron':
+            if s == 'bron' or (sets and s not in sets):
                 continue
             for f in sorted(glob.glob(os.path.join(d, '*.png'))):
                 nr = int(os.path.basename(f).split('_')[-1].split('.')[0])

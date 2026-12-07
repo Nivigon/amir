@@ -8697,7 +8697,26 @@ const TEST_107 = {
   ends: [ {x: -6100} ],
   tips: [ { x: -80, t: 'Test level: sprite sheets. These bandits are drawn from one image per animation instead of one image per frame. Bottom left shows how many sheets loaded and how fast' } ]
 };
-const TEST_LEVELS = [TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13, TEST_14, TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26, TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38, TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51, TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63, TEST_64, TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79, TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99, TEST_100, TEST_101, TEST_102, TEST_103, TEST_105, TEST_106, TEST_107];
+// Test 108 (op verzoek, 07-12-2026): de spion met de nieuwe inzet en het herstel. Drie spionnen na elkaar op een vlakke
+// savanne: twee die je zien en op je af rennen (uit de ren afremmen in de hurk, de steek, de arm die doorvalt en de dolk
+// die van hand wisselt), en een vermomde dadelverkoper die zijn masker laat vallen als je dichtbij komt. Ruimte genoeg
+// tussen hen, zodat je elke aanval los ziet, en blijf je staan dan steekt hij nog een keer.
+const TEST_108 = {
+  name: 'Test 108: Spy strike',
+  lagen: 'middag',
+  savGrond: true,
+  view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true,
+  rand: true, speerInHand: true,
+  spawns: [ {x: -1400, k: 'jasusi'},
+            {x: -2900, k: 'jasusi'},
+            {x: -4300, k: 'jasusi', goed: true} ],
+  gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], hppotions: [ {x: -3600, y: null} ],
+  props: [ {x: -700, k: 'gras_a'}, {x: -2100, k: 'struik_b', f: 1}, {x: -3400, k: 'gras_c'}, {x: -4900, k: 'acacia', v: 1},
+           {x: -5300, k: 'gras_b', f: 1} ],
+  ends: [ {x: -5800} ],
+  tips: [ { x: -80, t: 'Test level: the spy. Watch him brake out of his run into a low crouch, strike, and recover with his dagger. Stand still to let him strike again' } ]
+};
+const TEST_LEVELS = [TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13, TEST_14, TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26, TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38, TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51, TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63, TEST_64, TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79, TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99, TEST_100, TEST_101, TEST_102, TEST_103, TEST_105, TEST_106, TEST_107, TEST_108];
 // de tutorial: een reeks van een, gestart met de knop The First Hunt onder Single Player (zie btnTutorial)
 const TUT_LEVELS = [TUT_1, TUT_2];
 // ---- Test levels sticks: alle proefstukken met de stokken, in een eigen reeks (zoals Baboon tests, zonder tribekeuze) ----
@@ -66359,9 +66378,19 @@ const JAS = {
                        [24, .061], [26, .122], [29, .067], [31, .133], [35, .067], [37, .041], [39, .034], [40, .074], [42, .081],
                        [44, .068], [46, .088], [49, .088], [51, .088], [54, .122], [57, .061], [59, .115], [61, .115], [64, .067],
                        [66, .067]] },
-    // aanval: de stilstaande hurk (28 tot 38), de bevroren gestrekte arm (131 tot 170) en de knik door de knieen op de
-    // terugweg (191 tot 203) eruit
-    aanval:  { n: 214, c: 480, voet: 407, ax: 270, sprong: { 28: 39, 131: 171, 191: 204 } },
+    // aanval: de stilstaande hurk (28 tot 38) eruit, en na de steek (124) gaat hij door in herstel: het stuk erna (125 tot 213)
+    // was de steek en de tell achterstevoren afgespeeld, dat speelt niet meer (07-12-2026)
+    aanval:  { n: 214, c: 480, voet: 407, ax: 270, sprong: { 28: 39, 125: 214 } },
+    // herstel (07-12-2026): van de gestrekte arm (aanval 124) terug naar de idle, een eigen Grok-clip (tools/jasusi_herstel_inzet.py):
+    // de arm valt door, de dolk gaat voor zijn borst over naar de andere hand en dan naar zijn heup, de vrije hand komt naar
+    // voren. Dat is zijn open moment, en het beweegt (regel 19). Hij eindigt iets lager dan idle 0: vloei, een korte overvloeier
+    herstel: { n: 74, c: 480, voet: 407, ax: 270, tempo: [[31, 90], [74, 66]], vloei: 0.16 },   // 1 s open (was 1,2)
+    // inzet (07-12-2026): vanuit de ren afremmen en doorzakken in de hurk, een eigen Grok-clip, in plaats van rechtop in aanval 0
+    // te springen. Begint op de maat en plek van ren 22, en gaat de aanval in op frame naar (12: even diep, daarna zakt hij verder
+    // door in de tell). reis: zo ver (canvas-px) komt hij naar voren, reisF hoe ver per frame (zijn romp gemeten); ax is de plek
+    // aan het eind, jasAx rekent het per frame terug. renOk: in deze renframes zit de dolk in zijn achterste hand, zoals in de inzet
+    inzet:   { n: 22, c: 640, voet: 487, ax: 286, reis: 64, reisF: [0, 20, 38, 55], tempo: [[8, 44], [21, 58], [22, 30]], vloei: 0.1,
+               naar: 12, renOk: [20, 5], renMarge: 30 },
     dood:    { n: 100, c: 464, voet: 401, ax: 239, fps: 30 },
     onthul:  { n: 70,  c: 464, voet: 415, ax: 238, fps: 24 },
     groet:   { n: 76,  c: 464, voet: 415, ax: 238, fps: 24, tempo: [[30, 24], [42, 48], [76, 24]], adem: [[30, 41]] },   // de stilstand onderin de buiging sneller
@@ -66385,7 +66414,7 @@ const JAS = {
   // over. De tell (0 tot 27) blijft een halve seconde leesbaar, het opveren en de dolk naar voren halen gaan vlot, en de steek
   // zelf (96 tot 124) is een snelle stoot van 0,19 s. Samen zo'n 1,7 s, de dolk raakt na 0,96 s (06-12-2026, was 2,8 s en
   // 1,16 s met een steek van 0,73 s: de opdrachtgever vond de steek mega traag)
-  aanvalFps: [[28, 55], [72, 150], [96, 120], [125, 150], [214, 60]],
+  aanvalFps: [[28, 110], [72, 200], [96, 160], [125, 170], [214, 60]],   // sneller (07-12-2026): van de ren tot de treffer 0,9 s in plaats van 1,5
   saboFps: 40, sabo: [90, 124],    // saboteren: de steek heen en weer tussen deze frames (hakken aan de grendel), zonder naad
   raak: [100, 124],                // in deze frames van de aanval raakt de dolk
   dolk: { van: 40, tot: 215, laag: 110, hoog: 320 },   // het dolkvak in px voor zijn voetpunt (naar voren) en boven de grond
@@ -66395,7 +66424,7 @@ const JAS = {
   sluipPx: 148,                    // het sluipen in canvas-px/s, maal jasScale(): zo snel schuift zijn steunvoet (gemeten), zo glijdt
                                    // hij niet (was vast 130 wereld-px/s: zo'n 30 procent te snel op een laptop). Rond 100 wereld-px/s
   aanvalAfst: 175,                 // px voor zijn voetpunt: binnen deze afstand begint hij zijn aanval
-  cool: 0.8,                       // s stil na een aanval
+  cool: 0.25,                      // s stil na een aanval (was 0,8; nu staat hij na de steek al ruim 1,2 s in zijn herstel)
   ver: 1100,                       // zo ver ziet hij je in een gewoon level (zichtBereik)
   lig: 6, vervaag: 1,              // zo lang ligt het lijk, en zo lang vervaagt het
   lachFrame: 13,                   // de lach (sounds/jasusi_lach.mp3) begint op dit frame van de onthulling
@@ -66476,7 +66505,17 @@ function makeJasusi(x, side, goed){
            sweptId: -1, goed: !!goed, goedT: JAS.goed.rust[0] + Math.random() * 2, biedT: 0, hitUsed: false,
            sabo: 0, saboMax: 0, saboK: null, buit: false, ligT: 0 };
 }
-function jasSet(s, set){ if (s.set === set) return; s.set = set; s.frame = 0; s.acc = 0; }
+// vloei: zoveel s vloeit het vorige beeld nog over het nieuwe heen (herstel naar idle, ren naar inzet), zodat een pose die net
+// niet aansluit niet springt
+function jasSet(s, set, vloei){
+  if (s.set === set) return;
+  if (vloei && s.set){ s.oudSet = s.set; s.oudFrame = s.frame; s.oudAx = jasAx(s); s.oudVoet = jasVoet(s); s.vloei = s.vloeiMax = vloei; }
+  s.set = set; s.frame = 0; s.acc = 0;
+}
+// de root motion van de inzet: hoe ver hij in dit frame al naar voren is (canvas-px), en het ankerpunt dat daarbij hoort,
+// zodat het beeld (waarin hij reist) op dezelfde plek blijft terwijl s.x meeschuift
+function jasReisM(s){ const S = JAS.sets[s.set]; if (!S.reis) return 0; return s.frame < S.reisF.length ? S.reisF[s.frame] : S.reis; }
+function jasAx(s){ const S = JAS.sets[s.set]; return S.ax + (S.reis ? S.reis - jasReisM(s) : 0); }
 // een set met een reeks (unieke frames met een eigen duur): de overslag (sprong) en de duur per frame klaarzetten
 for (const k in JAS.sets){
   const S = JAS.sets[k]; if (!S.reeks) continue;
@@ -66598,6 +66637,7 @@ function mpCoopAanJas(){ return typeof mpCoopAan === 'function' && mpCoopAan(); 
 function updateJasusi(s, dt, plats, cliff){
   s.t += dt;
   if (s.inv > 0) s.inv -= dt; if (s.flash > 0) s.flash -= dt * 2;
+  if (s.vloei > 0) s.vloei -= dt;
   if (s.state === 'dood'){
     jasAnim(s, dt);
     if (s.frame >= JAS.sets.dood.n - 1){ s.ligT += dt; if (s.ligT > JAS.lig){ s.alpha = 1 - (s.ligT - JAS.lig) / JAS.vervaag; if (s.alpha <= 0) s.state = 'weg'; } }
@@ -66614,7 +66654,17 @@ function updateJasusi(s, dt, plats, cliff){
     return;
   }
   if (s.state === 'aanval'){
-    if (jasAnim(s, dt)){ s.state = 'idle'; jasSet(s, 'idle'); s.cool = JAS.cool; }
+    if (jasAnim(s, dt)){ s.state = 'herstel'; jasSet(s, 'herstel'); }   // na de steek: de arm valt door, terug naar de idle
+    return;
+  }
+  if (s.state === 'herstel'){
+    if (jasAnim(s, dt)){ s.state = 'idle'; jasSet(s, 'idle', JAS.sets.herstel.vloei); s.cool = JAS.cool; }
+    return;
+  }
+  if (s.state === 'inzet'){                          // afremmen uit de ren: s.x schuift mee met de reis in het beeld
+    const I = JAS.sets.inzet, voor = jasReisM(s), klaar = jasAnim(s, dt), na = klaar ? I.reis : jasReisM(s);
+    if (na > voor) jasMove(s, s.face * (na - voor) * gs, plats, cliff);
+    if (klaar){ s.state = 'aanval'; jasSet(s, 'aanval'); s.frame = I.naar; s.hitUsed = false; }
     return;
   }
   if (s.state === 'sabo'){
@@ -66633,6 +66683,13 @@ function updateJasusi(s, dt, plats, cliff){
   const vecht = D ? jasKanVechten(s, dist, A) : (!dead && jasZelfdeHoogte(s) && !jasPoortTussen(s.x, px) && zichtWaak(s, dt, zichtBereik(JAS.ver), dx < 0 ? -1 : 1, 'mens'));
   if (vecht){
     s.face = dx < 0 ? -1 : 1;
+    // uit de ren: afremmen in de inzet, zodat hij in de aanval komt zonder eerst rechtop te staan. Liefst in een renframe met
+    // de dolk in zijn achterste hand (renOk): dan mag het tot renMarge eerder (na de inzet staat hij dan nog binnen het bereik
+    // van zijn dolk, JAS.dolk.tot); anders pas op de gewone afstand, en de overvloeier vangt de wissel van hand op
+    const I = JAS.sets.inzet, renOk = s.frame >= I.renOk[0] || s.frame <= I.renOk[1];
+    if (s.set === 'ren' && s.cool <= 0 && !mpRustAan(s) && dist < (JAS.aanvalAfst + I.reis + (renOk ? I.renMarge : 0)) * gs){
+      s.state = 'inzet'; jasSet(s, 'inzet', I.vloei); return;
+    }
     if (dist < JAS.aanvalAfst * gs){
       if (s.cool <= 0 && !mpRustAan(s)){ s.state = 'aanval'; jasSet(s, 'aanval'); s.hitUsed = false; }
       else jasSet(s, 'idle');
@@ -66777,7 +66834,12 @@ function jasTeken(s, bodyX, voeten, gs, alpha){
   if (face === 1) ctx.scale(-1, 1);
   if (jasAdemt(s)) ctx.scale(1, 1 + 0.008 * Math.sin(s.t * 2.4));   // vermomd stil: hij ademt
   const voet = jasVoet(s);
-  ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img, -S.ax * gs, -voet * gs, S.c * gs, S.c * gs);
+  ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img, -jasAx(s) * gs, -voet * gs, S.c * gs, S.c * gs);
+  const O = s.vloei > 0 && s.oudSet && JAS.sets[s.oudSet], oud = O && jasBank[s.oudSet] && jasBank[s.oudSet][Math.min(s.oudFrame, O.n - 1)];
+  if (oud && imgReady(oud)){                          // het vorige beeld vloeit nog even over het nieuwe heen (jasSet, vloei)
+    ctx.globalAlpha *= Math.max(0, Math.min(1, s.vloei / s.vloeiMax));
+    ctx.drawImage(oud, -s.oudAx * gs, -s.oudVoet * gs, O.c * gs, O.c * gs);
+  }
   ctx.restore();
 }
 // de gele balk Sabotaging (of Stealing) boven zijn hoofd
@@ -75312,7 +75374,7 @@ function loop(now){
         if (s.state !== 'dood' && !drukSober(s.x)){     // het licht op hem (zie "licht op personages"), zoals bij de bandiet
           const img = jasFrameImg(s), S = JAS.sets[s.set], face = s.face, g2 = gs * jasMaat(s), w = S.c * g2;
           if (img && imgReady(img))
-            persLicht(img, face === 1 ? bodyX - (w - S.ax * g2) : bodyX - S.ax * g2, voeten - jasVoet(s) * g2, w, w,
+            persLicht(img, face === 1 ? bodyX - (w - jasAx(s) * g2) : bodyX - jasAx(s) * g2, voeten - jasVoet(s) * g2, w, w,
                       face === 1, s.x, s.base || 0, JAS.fig * gs, groundY, scale, cx, alpha);
         }
         if (s.state === 'dood'){ jasZegTeken(s, bodyX, voeten - JAS.fig * gs * 0.45, scale); continue; }   // de sterfregel boven het lijk
@@ -79119,6 +79181,7 @@ const SUBS = {
   'Test 105: The Raid': 'The savanna map for Co-op: the bandit camp, the spawn rock, the village wall and the temple',
   'Test 106: Village Depth': 'The village of The Raid at three depths, with village light and a hut in front of the camera',
   'Test 107: Sprite Sheets': 'Four bandits drawn from sprite sheets instead of one image per frame',
+  'Test 108: Spy strike': 'Three spies: the run into a crouch, the strike and the recovery',
   'Test 96: Attack tickets': 'Only an enemy with a ticket attacks: one in front, one behind, the rest wait their turn',
   'Test 88: Mkuki': 'Amir in the Mkuki outfit of the spear tribe, every animation in one short walk',
   'Test 85: Roll outfit': 'V rolls in the normal outfit, C in the monk outfit, and he keeps what he rolled in',
