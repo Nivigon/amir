@@ -611,6 +611,14 @@
   #kivklok.on{display:flex}
   #kivklok i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px #3a2414}
   #kivklok.kort span{color:#ffb08a}
+  /* wie in de winkel al Ready is (wkTeamToon): een rij kaartjes bovenin zodra je zelf Ready drukte */
+  #wkteam{position:fixed;left:50%;top:232px;transform:translateX(-50%);z-index:60;display:none;gap:8px;pointer-events:none;font:17px 'Bree Serif',Georgia,serif}
+  #wkteam.on{display:flex}
+  #wkteam div{display:flex;align-items:center;gap:6px;padding:3px 11px 3px 6px;border-radius:14px;background:rgba(28,16,8,.68);color:#cdbb98;box-shadow:0 2px 6px rgba(0,0,0,.4);border:1px solid #5a3a1c}
+  #wkteam div.ja{color:#d8f0b8;border-color:#8fc06a;background:rgba(40,70,24,.72)}
+  #wkteam b{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:rgba(0,0,0,.35);font-size:13px}
+  #wkteam div.ja b{background:#6fa64a;color:#10200a}
+  #wkteam em{font-style:normal;font-size:13px;opacity:.85}
   #mpkijk{font-size:18px;font-weight:600;opacity:.9}
   #mphs{display:none;max-width:640px;margin:8px auto 0;background:rgba(20,12,6,.7);border:1px solid #8a6a3a;border-radius:10px;padding:10px 14px;max-height:46vh;overflow:auto}
   #mphs.on{display:block}
@@ -90251,6 +90259,7 @@ function pvpStop(){
   mpCoopStop(); duelWinkelStop();
   pvp = null; godMode = false; pvpTerug = true;
   pvpEl('pvphud').classList.remove('on');
+  wkTeamToon();                                      // het lijstje van Ready weg
   mpTkStap();                                        // de portretjes weg
   mpLobbyDicht();
 }
@@ -90273,6 +90282,7 @@ function pvpVang(img, x, y, w, h, fl, pcx, voet, scale){
 function pvpStap(rdt){
   if (!pvp) return;
   mpcVertrekStap();                                  // het aftellen na Ready in de winkel, ook terwijl het winkelscherm open is
+  wkTeamToon();                                      // wie al Ready is, zodra je zelf Ready drukte
   if (pvp.solo && paused) return;                    // Co-op solo: in de pauze staat alles stil, ook de rondes en de deuren (die lopen op echte tijd)
   pvp.t += rdt;
   for (const k in pvp.peers){                        // al een tijd niets van hem gehoord: die lijn is weg
@@ -93013,7 +93023,10 @@ function mpcWinkelBanner(){
   if (pvp.coop && pvp.coop.ep && !pvp.dw){          // de episode: geen Ready, alleen Kivuli die je aanspreekt
     pvpBanner(kiv.aan && kiv.w && !kiv.weg && !kiv.praat && kiv.fase !== 'leeg' ? 'A stranger in the shop: press E to talk to him' : ''); return;
   }
-  const C = mpcWs(), wie = pvp.dw ? 'your opponent' : pvp.spelers.length > 2 ? 'your teammates' : 'your teammate', ander = mpcWinkelAnderKlaar();
+  const C = mpcWs(), ander = mpcWinkelAnderKlaar();
+  // op wie je wacht, bij naam (wie nog niet Ready is); zonder namen de oude woorden
+  const nog = pvp.spelers.filter(p => p !== pvp.mij && !C.wkKlaar[p]).map(p => mpSpelerNoem(p));
+  const wie = nog.length && !pvp.dw ? nog.join(' and ') : pvp.dw ? 'your opponent' : pvp.spelers.length > 2 ? 'your teammates' : 'your teammate';
   if (C.vertrek && mpcVertrekTekst){ pvpBanner(mpcVertrekTekst + (C.mijnKlaar ? ' Press E at the door or the counter for Not ready.' : '')); return; }
   if (!pvp.dw && kivToonbankDicht()){ pvpBanner(C.mijnKlaar ? 'Ready. Waiting for ' + wie + '...' : kiv.weg ? '' : kiv.praat ? 'He stays only a moment. Talk to him (E), then Ready' : 'A stranger in the shop: press E to talk to him'); return; }
   pvpBanner(C.mijnKlaar ? 'Ready. Waiting for ' + wie + '...'
@@ -93066,6 +93079,32 @@ function mpcVertrekStap(){
     if (performance.now() < C.kovuWachtTot){ C.vertrek = performance.now() + DKOVU.naVertrek * 1000; return; }
   }
   if (pvp.host && performance.now() >= C.vertrek){ pvpZend({ t: 'winkelUit' }); if (pvp.dw) duelWinkelUit(); else mpcWinkelUit(); }
+}
+// wie in de winkel al Ready is: heb je zelf Ready gedrukt, dan staat bovenin per speler een kaartje, groen met een vinkje
+// als hij Ready is, anders Not ready, zodat je ziet op wie je wacht (Tom, 07-12-2026). Niet in Co-op solo en niet in de
+// episode (daar is geen Ready). Elk beeld vanuit pvpStap, maar de DOM verandert alleen als de stand verandert (wkTeamSleutel)
+let wkTeamSleutel = '';
+function wkTeamToon(){
+  const C = pvp && mpcWs();
+  const aan = !!(C && C.inWinkel && C.mijnKlaar && !pvp.solo && !(pvp.coop && pvp.coop.ep && !pvp.dw) && pvp.spelers.length > 1);
+  let el = document.getElementById('wkteam');
+  if (!el){
+    if (!aan) return;
+    el = document.createElement('div'); el.id = 'wkteam'; document.body.appendChild(el);
+  }
+  const lijst = aan ? pvp.spelers.map(p => [p === pvp.mij ? 'You' : mpSpelerNoem(p), !!C.wkKlaar[p]]) : [];
+  const sleutel = JSON.stringify(lijst);
+  if (sleutel === wkTeamSleutel) return;
+  wkTeamSleutel = sleutel;
+  el.classList.toggle('on', aan);
+  el.textContent = '';
+  for (const [naam, klaar] of lijst){
+    const d = document.createElement('div'); d.className = klaar ? 'ja' : 'nee';
+    const b = document.createElement('b'); b.textContent = klaar ? '\u2713' : '\u2026';
+    const n = document.createElement('span'); n.textContent = naam;
+    const e = document.createElement('em'); e.textContent = klaar ? 'Ready' : 'Not ready';
+    d.append(b, n, e); el.appendChild(d);
+  }
 }
 let mpcVertrekTekst = '';
 function mpcVertrekToon(){
