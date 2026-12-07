@@ -612,10 +612,12 @@ async function kovuRaakProef(R){
 async function wcProef(R){
   const H = R[0], G = R[1];
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  if (shots){ await H.page.evaluate(() => { world = 120; ph = terrainH(world); }); await wacht(900); await H.page.screenshot({ path: path.join(shots, 'wc_dicht.png') }); }
   await G.page.evaluate(() => { dead = true; lives = 0; });   // de gast ligt dood: hij hoort op de brug op te staan
   await H.page.evaluate(() => { Object.assign(pvp.regels.coop, { kivuli: 1, kivVaak: 1, kivDuka: 0 }); const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
   for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open' && level.rechtsWall === WC.rechts, null, 15000), r.wie + ': de Water Court is open (grens ' + await r.page.evaluate(() => level.rechtsWall) + ')');
   for (const r of R) meld(await tot(r.page, () => document.getElementById('wcbord') && document.getElementById('wcbord').classList.contains('on'), null, 3000), r.wie + ': het bord staat in beeld');
+  if (shots){ await wacht(600); await H.page.screenshot({ path: path.join(shots, 'wc_bord.png') }); }
   meld(await tot(G.page, () => !dead && !stadTrapFade && Math.abs(world - WC.brug) < 40, null, 5000), 'de dode gast staat op de brug (' + await G.page.evaluate(() => Math.round(world) + ', levens ' + lives) + ')');
   meld(await H.page.evaluate(() => !binnenBij(world)), 'de host staat nog op straat (geen fade naar de winkel)');
   // de host door de deur van Duka (gevel 5): binnen, en de klok van Kivuli loopt bij iedereen
@@ -638,6 +640,7 @@ async function wcProef(R){
   for (const r of R){ const x = await r.page.evaluate(() => { keys['ArrowLeft'] = false; return Math.round(world); }); meld(x >= 340, r.wie + ': niet terug voorbij de dorpeling (' + x + ')'); }
   for (const r of R){
     meld(await r.page.evaluate(() => { eDruk(); return wcZegTekst(); }) === 'Are you ready for the next round? (E)', r.wie + ': de dorpeling vraagt of je ready bent');
+    if (shots && r === H){ await wacht(300); await H.page.screenshot({ path: path.join(shots, 'wc_dorpeling.png') }); }
     await r.page.evaluate(() => eDruk());
     await wacht(500);
     console.log('  ' + r.wie + ' zegt: ' + await r.page.evaluate(() => wcZegTekst()));
@@ -1323,6 +1326,12 @@ async function proef(R, L){
   // de winkel (stuk 3): de ronde is op na winkelNa rondes, iedereen naar de winkelkamer, kopen, Ready en terug
   const goudVoor = await Promise.all(R.map(r => r.page.evaluate(() => pvp.coop.goud)));
   await H.page.evaluate(() => { const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; C.jasKlok = 0; for (const q of MPC_LIJSTEN) mpcZet(q, []); });   // jasKlok: op The Raid houdt een spion die nog toeslaat de ronde open
+  // Ishmul heeft geen fade maar de Water Court (WC): wacht tot hij open is en zet iedereen in de winkel van Duka, alsof hij erheen liep
+  const wcMap = await H.page.evaluate(() => wcKaart());
+  if (wcMap){
+    meld(await elk(() => !!(pvp.coop.wc && pvp.coop.inWinkel), null, 12000) === null, 'Ishmul: de Water Court gaat open in plaats van de fade');
+    for (const r of R) await r.page.evaluate(() => { stadTrapFade = null; dead = false; world = MPC_WINKEL_KAMER.plek[pvp.mij]; ph = binnenVloer(world, 0); onGround = true; jump = null; });
+  }
   meld(await elk(() => pvp.coop.inWinkel && !stadTrapFade && !!binnenBij(world), null, 12000) === null, 'na winkelNa rondes: iedereen in de winkelkamer');
   if (drie) meld(new Set(await Promise.all(R.map(r => r.page.evaluate(() => Math.round(world))))).size === 3, 'ieder op zijn eigen plek in de kamer');
   const goudNa = await Promise.all(R.map(r => r.page.evaluate(() => pvp.coop.goud)));
@@ -1369,12 +1378,16 @@ async function proef(R, L){
   await G.page.evaluate(() => mpcKlaarDruk());
   meld(await G.page.evaluate(() => pvp.coop.mijnKlaar), 'Ready bij de gast (het scherm blijft open: Not ready kan nog)');
   meld(await tot(H.page, () => pvp.coop.wkKlaar[1] && pvp.coop.inWinkel, null, 3000), 'de host hoort het, en wacht nog');
-  if (drie) meld(await tot(G2.page, () => pvp.coop.wkKlaar[1] && /1 of 2 teammates ready/.test(pvpEl('pvpbanner').textContent), null, 3000), 'de tweede gast ziet het ook (1 of 2 teammates ready)');
+  if (drie && !wcMap) meld(await tot(G2.page, () => pvp.coop.wkKlaar[1] && /1 of 2 teammates ready/.test(pvpEl('pvpbanner').textContent), null, 3000), 'de tweede gast ziet het ook (1 of 2 teammates ready)');
   await H.page.evaluate(() => mpcKlaarDruk());
   if (drie){
     await wacht(800);
     meld(await H.page.evaluate(() => pvp.coop.inWinkel), 'de host en een gast Ready: nog in de winkel, de tweede gast is er nog niet');
     await G2.page.evaluate(() => mpcKlaarDruk());
+  }
+  if (wcMap){                                        // de Water Court: iedereen Ready, dan loopt iedereen terug naar Ishmul
+    meld(await elk(() => !!(pvp.coop.wc && pvp.coop.wc.fase === 'terug'), null, 4000) === null, 'Ishmul: iedereen Ready, terug naar Ishmul');
+    for (const r of R) await r.page.evaluate(() => { world = mpStarts()[pvpStartSlot()]; ph = terrainH(world); onGround = true; jump = null; });
   }
   meld(await tot(H.page, () => !pvp.coop.inWinkel && !stadTrapFade && !binnenBij(world) && pvp.coop.fase === 'wacht' && wapenrekken[0].n === pvp.regels.coop.rek, null, 12000), 'iedereen Ready: de host weer op straat, het rek vol, de pauze loopt');   // 3 s aftellen en de fade
   meld(await elk(() => !pvp.coop.inWinkel && !stadTrapFade && !binnenBij(world), null, 6000) === null, 'en de gasten ook');

@@ -49288,7 +49288,7 @@ const STAD_VOLK = {
   stoep: 0.6, maat: 0.72, licht: 0.8, waas: 0.12, waasKleur: [205, 170, 120],
   weg: 1100, vervaag: 0.7, terug: 6,
   // per kleur: tint (graden) van het blauw, verzadiging en helderheid erbij; wit maakt het blauw licht en kleurloos
-  kleuren: { blauw: null, rood: { h: 6, s: 0.95, v: 1.05 }, groen: { h: 95, s: 0.7, v: 0.85 },
+  kleuren: { blauw: null, rood: { h: 6, s: 0.95, v: 1.05 }, groen: { h: 95, s: 0.7, v: 0.85 }, smaragd: { h: 135, s: 1.6, v: 1.1 },   // smaragd: de dorpeling van de Water Court (WC), die moet opvallen
              indigo: { h: 238, s: 1, v: 0.6 }, oker: { h: 36, s: 0.8, v: 1 }, wit: { wit: true } }
 };
 const volkStaat = new WeakMap();                     // per figuur: de animatie en hoe zichtbaar hij is
@@ -91348,7 +91348,7 @@ const MP_ISHMUL_LEVEL = (() => {
       pleinpoorten: [ {x: 5450, hek: 'dicht'} ],     // de Water Court: aan het eind een stadspoort, dicht
       aquaduct: { x: 1560, n: 4, f: 1, verte: true },   // achter de stenen brug van de Water Court
       // de Water Court: wat volk, en de dorpeling op de grens (WC.dorpX) in groen, met wie je Ready zegt
-      volk: [ {x: WC.dorpX, k: 'dorpeling', kleur: 'groen', f: 1},
+      volk: [ {x: WC.dorpX, k: 'dorpeling', kleur: 'smaragd', f: 1},
               {x: 1120, k: 'dorpelinge', kleur: 'rood', f: 1}, {x: 2820, k: 'dorpeling', kleur: 'blauw'},
               {x: 600, k: 'dorpelinge', kleur: 'blauw'}, {x: 3780, k: 'dorpeling', kleur: 'rood', f: 1} ]
     },
@@ -93634,19 +93634,20 @@ function wcTeken(groundY, scale, cx){
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   if (!pvp.coop.mijnKlaar && w.fase === 'open' && !t){
-    const y = kop - 0.16 * A + Math.sin(performance.now() / 260) * 0.03 * A;
+    const y = kop - 0.2 * A + Math.sin(performance.now() / 260) * 0.03 * A;
     ctx.font = 'bold ' + Math.round(0.2 * A) + 'px "Bree Serif", Georgia, serif';
     ctx.lineWidth = Math.max(2, 0.025 * A); ctx.strokeStyle = '#3a2210'; ctx.strokeText('!', x, y);
     ctx.fillStyle = '#ffd25a'; ctx.fillText('!', x, y);
   }
   if (t){
-    ctx.font = Math.round(0.085 * A) + 'px "Bree Serif", Georgia, serif';
-    const bw = ctx.measureText(t).width + 0.16 * A, bh = 0.16 * A, by = kop - 0.22 * A;
+    ctx.font = Math.round(0.1 * A) + 'px "Bree Serif", Georgia, serif';
+    // naar links, van de grens af: daar staat wie met hem praat, met zijn naambordje
+    const bw = ctx.measureText(t).width + 0.18 * A, bh = 0.18 * A, by = kop - 0.22 * A, bx = x + 0.12 * A - bw / 2;
     ctx.fillStyle = 'rgba(250,240,215,0.94)'; ctx.strokeStyle = 'rgba(58,34,16,0.85)'; ctx.lineWidth = Math.max(1.5, 0.012 * A);
-    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - bw / 2, by - bh / 2, bw, bh, bh * 0.35); else ctx.rect(x - bw / 2, by - bh / 2, bw, bh);
-    ctx.moveTo(x - 0.03 * A, by + bh / 2); ctx.lineTo(x, by + bh / 2 + 0.05 * A); ctx.lineTo(x + 0.03 * A, by + bh / 2);
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx - bw / 2, by - bh / 2, bw, bh, bh * 0.35); else ctx.rect(bx - bw / 2, by - bh / 2, bw, bh);
+    ctx.moveTo(x - 0.03 * A, by + bh / 2); ctx.lineTo(x, kop - 0.04 * A); ctx.lineTo(x + 0.04 * A, by + bh / 2);   // het staartje wijst naar zijn hoofd
     ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#3a2210'; ctx.fillText(t, x, by);
+    ctx.fillStyle = '#3a2210'; ctx.fillText(t, bx, by);
   }
   ctx.restore();
 }
@@ -93661,7 +93662,7 @@ function wcBanner(){
     pvpBanner(!wcInIshmul(world) ? '' : weg.length ? 'Waiting for ' + weg.join(' and ') + ' to come back...' : ''); return;
   }
   if (C.mijnKlaar){ pvpBanner('Ready. Waiting for ' + wie + '...'); return; }
-  pvpBanner(w.in || binnenBij(world) ? "The Water Court: shop at Duka's, then tell the villager in green you are ready (E)" : '');
+  pvpBanner(w.in || binnenBij(world) ? "Shop at Duka's, then tell the man in green you're ready" : '');
 }
 // het grote bord (#wcbord): voor wie nog niet in de Water Court is "The water court is open", een pijl naar rechts; na de
 // Ready voor wie er nog is "Head back to Ishmul", een pijl naar links. Elk beeld vanuit pvpStap, de DOM alleen bij een wissel
