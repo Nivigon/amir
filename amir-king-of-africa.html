@@ -19714,7 +19714,7 @@ function skSpeerPunt(hoek, d){
 const losseSperen = [];
 const LOS_LEN = 1556 * 0.65 * 0.8;                 // hoe ver van de punt je hem kunt pakken, in bronpixels
 function losBij(){
-  if (tribeStok() && STOK_AAN) return null;      // de stoktribe vecht met de stokken: geen speren om te pakken
+  if (stokGeenSperen()) return null;             // met de stokken (stoktribe of Multiplayer): geen speren om te pakken
   const scale = nowScale(), reik = javReach() * 1.3;
   let best = null, bestD = Infinity;
   for (const sp of losseSperen){
@@ -19899,7 +19899,7 @@ function rekReset(){
 }
 // het rek waar Amir bij staat en waar nog een speer in zit
 function rekBij(){
-  if (tribeStok() && STOK_AAN) return null;      // de stoktribe vecht met de stokken: geen speren om te pakken
+  if (stokGeenSperen()) return null;             // met de stokken (stoktribe of Multiplayer): geen speren om te pakken
   if (!wapenrekken.length) return null;
   // je eigen speer binnen bereik gaat voor: dat kan een speciale speer zijn, en het rek blijft dan vol voor later
   if (spearNear()) return null;
@@ -19985,7 +19985,7 @@ function rekETeken(groundY, scale, cx){
 // staat: 'speer' (zit, met de speer erin), 'trek' (je houdt E vast: het schudt en de speer schuift
 // eruit), 'val' (stort in), 'lig' (een hoopje botten). Los daarvan kan de schedel al los zijn (s.kop).
 function skeletBij(){
-  if (tribeStok() && STOK_AAN) return null;      // de stoktribe vecht met de stokken: geen speren om te pakken
+  if (stokGeenSperen()) return null;             // met de stokken (stoktribe of Multiplayer): geen speren om te pakken
   if (!level || !level.skeletten) return null;
   const scale = nowScale(), reik = javReach();
   let best = null, bestD = Infinity;
@@ -24561,6 +24561,9 @@ function stokReset(){ stokBuf = false; atkStok = null; stokBlok.f = -1; stokBlok
 // Een run met een tribe met stokken (TRIBE_CONFIG, bhubesi_stok) speelt elk level van de episode met de stokken: de
 // speer gaat eruit, de grondklap erin (stokTribeLevel, vanuit restart, zoals mpWapenLevel in Multiplayer). Niet in de
 // sandbox, Multiplayer, de Test van de Maker of de Test levels (die houden hun eigen instellingen).
+// geen speren oppakken (rek, skelet, losse speer): de stoktribe, en wie in Multiplayer de stokken koos (mpWapenLevel).
+// Zonder dit pakte een stokspeler in Co-op een speer van het rek, en had hij daarna de speer in plaats van de stokken.
+function stokGeenSperen(){ return STOK_AAN && (tribeStok() || !!pvp); }
 function tribeStok(){
   if (sandbox || pvp || mkTestActief || !RUN.tribeId || testReeks(levelList)) return false;
   const t = tribeVan(RUN.tribeId); return !!(t && t.stokken);
