@@ -97,6 +97,7 @@ python3 bak.py schilden.json /tmp/reina_uit          # alle animaties, of: ... /
 python3 ontgroen.py /tmp/reina_uit                   # groene restjes van het placeholderschild weg
 python3 ontoker.py /tmp/reina_uit dunk               # de fel oker onderarmen onder de schilden naar huid
 python3 ../../../tools/reina_kleur.py /tmp/reina_uit # het palet Indigo (zie "Kleuren")
+python3 ../../../tools/reina_rand.py /tmp/reina_uit  # de dunne donkere rand (zie "De rand"), altijd als laatste
 ```
 
 Kopieer daarna `/tmp/reina_uit/<anim>/` en `reina.json` naar `enemies/reina/` en draai
@@ -153,6 +154,16 @@ haar huid zijn in de Grok-kleuren bijna hetzelfde bruin: de rok is geler (groen 
 rij een stuk lijf breder dan `BREED`, 45 px); een been of voet is smal, roder en donkerder. De schilden en robijnen blijven
 zoals ze zijn. `reina.json` krijgt `"kleur": "indigo"`, en een map die al indigo is slaat het over. `--blad bestand` maakt
 een contactblad (oud boven, nieuw onder).
+
+### De rand
+
+Gekozen door de opdrachtgever (08-12-2026): Reina had geen getekende omtrek, en haar huid liep zo over in de achtergrond
+(arm, gezicht, voeten). De bandiet, de kooiman, Reinier, Jasusi en Amir hebben die lijn wel. `tools/reina_rand.py` zet om
+elk beeld een rand van 1 px, donkerbruin (28, 18, 12), iets zacht; een dikke rand van 2 px werd te trapjesachtig. Alleen
+de buitenkant krijgt een lijn, binnenlijnen (arm voor de hoofddoek) niet. Losse vlekjes onder 25 px (druppels, stof)
+krijgen geen rand, anders worden het zwarte stippen. Draai het als allerlaatste stap, na `reina_kleur.py`; `reina.json`
+krijgt `"rand": 1`, en een map die al een rand heeft slaat het over. Het anker (`rok`) verandert er niet door: de rand
+groeit aan beide kanten even ver.
 
 Bekend: de punten van de gerafelde zoom blijven hier en daar bruin (leest als een stoffige zoom), en in de dood (plat) zitten
 een paar bruine vlekken in de rok. Het randlicht van de zon (`persLicht`) krijgt ze nog niet, net als Reinier.
