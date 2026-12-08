@@ -40275,7 +40275,7 @@ function stadLeesBasis(o){
                  ...(q.recht ? { recht: true } : {}), ...(q.kozijn ? { kozijn: true } : {}), ...(q.stijl === 'strak' ? { stijl: 'strak' } : {}) }
              : { x: n(q.x), luifel: q.kant }),
            // het stadsvolk op de stoep (zie "stadsvolk"): k een dorpeling uit NPCS, kleur uit STAD_VOLK.kleuren
-           volk: (o.volk || []).filter(q => NPCS[q.k]).map(q => ({ x: n(q.x), k: q.k, kleur: STAD_VOLK.kleuren[q.kleur] !== undefined ? q.kleur : 'blauw', f: q.f ? 1 : 0 })),
+           volk: (o.volk || []).filter(q => NPCS[q.k]).map(q => ({ x: n(q.x), k: q.k, kleur: STAD_VOLK.kleuren[q.kleur] !== undefined ? q.kleur : 'blauw', f: q.f ? 1 : 0, ...(q.s > 0 ? { s: n(q.s) } : {}) })),
            pleinpoorten: (o.pleinpoorten || []).map(q => ({ x: n(q.x), f: q.f ? 1 : 0, hek: q.hek === 'open' || q.hek === 'dicht' ? q.hek : null, ...(q.uit ? { uit: true } : {}), ...(q.einde ? { einde: true } : {}) })) };
 }
 function stadLaadLevel(lv){ if (lv && lv.stad) volkLaad(lv.stad);
@@ -49711,9 +49711,9 @@ function stadVoorTeken(groundY, scale, cx, hoog){
   const S = level.stad;
   const zicht = (sx, w) => !(sx > W / viewZoom() + W || sx + w < -W);
   const hier = x => (terrainH(x) > 0) === !!hoog;  // hoort dit stuk bij deze beurt
+  if (!hoog) stadSlagStraat(groundY, scale, cx);   // slagschaduwen op de straat: de huizen en de kramen
+  volkTeken(groundY, scale, cx, hoog);           // het stadsvolk op de stoep: achter de kramen en de straat, op een terras na de terrassen (zie "stadsvolk")
   if (!hoog){
-    stadSlagStraat(groundY, scale, cx);          // slagschaduwen op de straat: de huizen en de kramen
-    volkTeken(groundY, scale, cx);               // het stadsvolk op de stoep: achter de kramen en de straat (zie "stadsvolk")
     if (pvp && pvp.coop) wcTeken(groundY, scale, cx);   // de Water Court: wat de stadswacht op de grens zegt (WC)
     wachtPoortTeken(groundY, scale, cx);              // en de stadswacht bij de dichte stadspoort aan het eind (WACHT)
   }
@@ -49831,11 +49831,15 @@ function volkUpdate(dt){
     else { st.rust += dt; if (st.rust >= V.terug || st.a >= 1) st.a = Math.min(1, st.a + dt / V.vervaag); }
   }
 }
-function volkTeken(groundY, scale, cx){
+// Twee beurten, net als stadVoorTeken: wie op de straat staat voor de terrassen, wie op een hoger stuk staat (de Water Court
+// van Ishmul) met `hoog` erna, anders viel de vloer van dat terras over zijn voeten. `s` op een figuur: een eigen maat in
+// plaats van STAD_VOLK.maat (Ishmul: 1, ware grootte; de diepte blijft voorlopig zoals hij is)
+function volkTeken(groundY, scale, cx, hoog){
   const V = STAD_VOLK, D = stadStoepH(scale), now = performance.now() / 1000;
   for (const q of volkLijst()){
+    if ((terrainH(q.x) > 0) !== !!hoog) continue;
     const d = NPCS[q.k], st = volkStaat.get(q); if (!d || !st || st.a <= 0.01) continue;
-    const ns = npcSize(q.k, scale, V.maat), nx = cx + (q.x - world) - ns.w / 2;
+    const ns = npcSize(q.k, scale, q.s || V.maat), nx = cx + (q.x - world) - ns.w / 2;
     if (nx > W / viewZoom() + W || nx + ns.w < -W) continue;
     const fr = d.cycli ? npcFrame(d, st) : d.frames[Math.floor(now * d.fps + Math.abs(q.x) * 0.013) % d.frames.length];
     if (!fr || !fr.complete || !fr.naturalWidth) continue;
@@ -66713,6 +66717,17 @@ function jasLaadLevel(lv){
   const sp = ((lv && lv.spawns) || []).filter(s => s.kind === 'jasusi');
   if (sp.length) jasLaad(sp.some(s => s.goed));
   if (lv && lv.raid && lv.raid.length) jasLaad(true);   // The Raid: de spionnen in het dorp
+  if (lv && lv.dadelVerkoper) jasLaad(true);           // Ishmul: de dadelverkoper in de Water Court (jasVredeStap)
+}
+// de dadelverkoper van Co-op (level.dadelVerkoper, Ishmul): een vermomde Jasusi met vrede, die nooit onthult en rondloopt in
+// zijn gebied. Geen spawn van een ronde (geen mpSoort), dus hij telt niet mee voor het eind ervan; de host zet hem neer
+// (ook na een herstart of als hij er om wat voor reden niet meer is), de gasten krijgen hem met de stand zoals in The Raid
+function jasVredeStap(){
+  const D = level && level.dadelVerkoper; if (!D) return;
+  if (jasusis.some(s => s.vrede && jasLeeft(s))) return;
+  const s = makeJasusi(D.x, -1, true); s.base = vloerBij(D.x, 0); s.vrede = true;
+  if (D.gebied) s.gebied = { l: D.gebied.l, r: D.gebied.r };
+  jasusis.push(s);
 }
 function jasScale(){ const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * JAS.hShare) / JAS.fig; }
 function makeJasusi(x, side, goed){
@@ -77574,6 +77589,8 @@ function readLevel(txt){
                      ...(q.y != null ? { y: Number(q.y) } : {}), ...(q.praat === false ? { praat: false } : {}), ...(q.rol ? { rol: String(q.rol) } : {}) })) : undefined,
            // de dorpeling met de zak en de waterdraagster op een straat van de stad (Stad 18, zie volkStad)
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
+           // de dadelverkoper die rondloopt in Co-op (Ishmul, jasVredeStap): {x, gebied: {l, r}}
+           dadelVerkoper: o.dadelVerkoper ? { x: Number(o.dadelVerkoper.x), ...(o.dadelVerkoper.gebied ? { gebied: { l: Number(o.dadelVerkoper.gebied.l), r: Number(o.dadelVerkoper.gebied.r) } } : {}) } : undefined,
            // het kind met de vlinder (KIND): {pad: {r, l}, x}
            kind: o.kind && o.kind.pad ? { pad: { r: Number(o.kind.pad.r), l: Number(o.kind.pad.l) }, ...(o.kind.x != null ? { x: Number(o.kind.x) } : {}) } : undefined,
            // dorpsdecor: id uit het VILLAGE-register, x in de wereld, flip en depth (0..1)
@@ -91917,9 +91934,10 @@ const MP_ISHMUL_LEVEL = (() => {
       pleinwanden: [ {x: -300} ],                    // de lage wand met bogen achter het plein
       pleinpoorten: [ {x: 5450, hek: 'dicht'} ],     // de Water Court: aan het eind een stadspoort, dicht
       aquaduct: { x: 1560, n: 4, f: 1, verte: true },   // achter de stenen brug van de Water Court
-      // de Water Court: wat volk (de stadswacht op de grens, met wie je Ready zegt, staat in lv.stadswachten)
-      volk: [ {x: 1120, k: 'dorpelinge', kleur: 'rood', f: 1}, {x: 2820, k: 'dorpeling', kleur: 'blauw'},
-              {x: 600, k: 'dorpelinge', kleur: 'blauw'}, {x: 3780, k: 'dorpeling', kleur: 'rood', f: 1} ]
+      // de Water Court: wat volk (de stadswacht op de grens, met wie je Ready zegt, staat in lv.stadswachten). Op verzoek
+      // (07-12-2026) elke dorpeling hooguit een keer: de man met de zak en de waterdraagster lopen rond (lv.stadLopers), het
+      // kind (lv.kind) en de dadelverkoper (lv.dadelVerkoper) ook, dus hier alleen nog de dorpelinge, op ware grootte (s)
+      volk: [ {x: 1280, k: 'dorpelinge', kleur: 'rood', f: 1, s: 1} ]
     },
     // het plein: drie opstapjes van 28 omhoog naar 84; dan (de Water Court, achter de grens) twee opstapjes (112, 140)
     // naar het hof, de geul van de rivier (1576 tot 2104) en aan de overkant een stapel straattreden tot het hof
@@ -91961,7 +91979,14 @@ const MP_ISHMUL_LEVEL = (() => {
                     {x: WC.poortX, houding: 'wacht', praat: false, rol: 'poort'} ],
     // het kind met de vlinder (KIND, op verzoek, 07-12-2026): rent in de Water Court heen en weer op het hof voorbij de
     // stenen brug, langs de winkel van Duka en het huis met de trap, tot voor de castellum (vlakke vloer op 140)
-    kind: { pad: { r: 4250, l: 2250 }, x: 3300 }
+    kind: { pad: { r: 4250, l: 2250 }, x: 3300 },
+    // de dorpeling met de zak en de waterdraagster van The Raid (op verzoek, 07-12-2026), zoals in Stad 18: hij op het hof
+    // voorbij de brug, uit en in de deuren van het huis met de trap en van Duka; zij voor de brug, uit en in het losse huis.
+    // Haar pad blijft rechts van de guard (WC.dorpX), zodat ze niet over de grens Ishmul in loopt. De host beslist (drp, wd)
+    stadLopers: { drp: { pad: { r: 4250, l: 2260 }, kijk: [2300], deuren: [4, 5] },
+                  wd: { pad: { r: 1450, l: 360 }, deuren: [3] } },
+    // de dadelverkoper (Jasusi, vermomd, vrede: hij onthult nooit) wandelt over het hof tot voor de stadspoort (jasVredeStap)
+    dadelVerkoper: { x: 3900, gebied: { l: 2300, r: 5050 } }
   };
   lv.binnen = JSON.parse(JSON.stringify(MP_COOP_LEVEL.binnen));   // dezelfde winkel, ver van de straat
   // de winkel heeft hier een echte deur: die van Duka in de Water Court (gevel 5), net als in Stad 18 (zie WC)
@@ -92943,6 +92968,7 @@ function mpcHostStap(dt){
   if (C.ep){ mpEpHostStap(dt); return; }              // de Co-op episode: geen rondes, wel de revive en het eind
   raidPoortStap();                                    // The Raid: wie voor de poort staat slaat erop (RAID)
   jasRaidStap(dt, C);                                 // The Raid: de spionnen in het dorp (RAID_JAS)
+  jasVredeStap();                                     // Ishmul: de dadelverkoper in de Water Court (level.dadelVerkoper)
   mpcKillKijk();
   mpcLijkStap(dt);
   wcHostStap();                                       // de Water Court (Ishmul): Kivuli's klok, en terug als iedereen er is
