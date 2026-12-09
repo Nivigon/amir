@@ -34491,17 +34491,28 @@ const typing = e => e.target && (e.target.tagName === 'TEXTAREA' || e.target.tag
 // Num Lock laat Amir vanzelf doorlopen de kant op waar hij kijkt (facing), tot je nog eens Num Lock drukt,
 // zelf links of rechts drukt, of hij geraakt wordt (hurt), sterft, of het level stopt. Het werkt als een
 // ingedrukte pijl (keys['ArrowLeft'] of keys['ArrowRight']), zodat alles wat de pijlen leest (sprint met
-// Shift, Multiplayer) gewoon meedoet.
+// Shift, Multiplayer) gewoon meedoet. Shift+Num Lock is hetzelfde, maar dan sprintend: keys.Shift blijft vast staan,
+// ook als je Shift loslaat, en stopt op dezelfde momenten.
 let autoRen = 0;                                   // -1 links, 1 rechts, 0 uit
+let autoSprint = false;                            // Shift+Num Lock: sprintend
 function autoRenToets(){ return autoRen < 0 ? 'ArrowLeft' : 'ArrowRight'; }
-function autoRenUit(){ if (!autoRen) return; keys[autoRenToets()] = false; autoRen = 0; }
-function autoRenDruk(){
+function autoRenUit(){
+  if (!autoRen) return;
+  keys[autoRenToets()] = false;
+  if (autoSprint) keys['Shift'] = false;
+  autoRen = 0; autoSprint = false;
+}
+function autoRenDruk(sprint){
   if (autoRen){ autoRenUit(); return; }
   if (!running || dead || hurt > 0) return;
-  autoRen = facing < 0 ? -1 : 1;
+  autoRen = facing < 0 ? -1 : 1; autoSprint = !!sprint;
   keys[autoRenToets()] = true;
+  if (autoSprint) keys['Shift'] = true;
 }
-function autoRenStap(){ if (autoRen && (!running || dead || hurt > 0)) autoRenUit(); }   // een treffer of de dood breekt het af
+function autoRenStap(){
+  if (autoRen && (!running || dead || hurt > 0)) autoRenUit();
+  if (autoSprint) keys['Shift'] = true;            // Shift losgelaten: de auto-sprint houdt hem vast
+}   // een treffer of de dood breekt het af
 addEventListener('keydown', e => {
   if (makerOpen) return;                          // de Level Maker heeft zijn eigen scherm; het spel reageert dan niet op toetsen
   if (e.key === 'Enter' && !e.repeat && !typing(e) && !paused && dukaKovuSkipMag()){ e.preventDefault(); dukaKovuSkip(); return; }   // Duka en Kovu overslaan
@@ -34578,7 +34589,7 @@ addEventListener('keydown', e => {
     thrPress();                                  // vasthouden = spannen, een tik = de oude stoot
     return;
   }
-  if (e.key === 'NumLock'){ if (!e.repeat && !typing(e)) autoRenDruk(); return; }   // auto-run aan of uit (AUTOREN)
+  if (e.key === 'NumLock'){ if (!e.repeat && !typing(e)) autoRenDruk(e.shiftKey); return; }   // auto-run aan of uit, met Shift sprintend (AUTOREN)
   if (e.key === 'e' || e.key === 'E'){ if (!e.repeat) eDruk(); return; }   // vasthouden trekt aan een skelet, zie skeletTrek
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && straatKnoopToets('neer')){ e.preventDefault(); return; }   // bij een pad: het pad af
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && doorvalTik()){ keys[e.key] = true; e.preventDefault(); return; }   // twee keer omlaag: door het hout (DOORVAL)
@@ -34601,7 +34612,7 @@ addEventListener('keyup', e => {
 // Amir gebukt of sluipend hangen
 addEventListener('blur', () => {
   for (const k in keys) keys[k] = false;
-  autoRen = 0;                                     // de auto-run ook los (AUTOREN)
+  autoRen = 0; autoSprint = false;                 // de auto-run ook los (AUTOREN)
   if (atkKeyHeld){ atkKeyHeld = false; thrRelease(true); }   // nog in de aanzet: afbreken in plaats van werpen
   skeletTrekLos();
 });
