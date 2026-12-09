@@ -94479,6 +94479,14 @@ function mpcHeeft(k){ const q = MPC_WINKEL.find(w => w.k === k); return !!(q && 
 function mpcUitleg(q, trap){ const U = pvp && pvp.solo && q.uitlegSolo || mpcKalebasTas() && q.uitlegDuel || q.uitleg; return Array.isArray(U) ? U[Math.min(trap, U.length - 1)] : U; }
 // Silver Pride: met een teamgenoot, of in Co-op solo (dan voor jezelf)
 function mpcZhZien(){ return !pvp.dw && (pvp.solo || pvp.spelers.some(p => p !== pvp.mij)); }   // het Duel: geen teamgenoot
+// een speciale speer komt op een gewone speer die je draagt (pfStap, spStap, ardhiStap). Kocht je het Extra spear slot,
+// dan was die plek leeg (het slot geeft geen speer mee) en bleef de derde speciale speer onzichtbaar: Z hing op twee.
+// Is er geen gewone speer om op te komen maar wel een lege plek op je rug, dan komt er een gewone speer in die plek.
+function mpcSpeerPlek(){
+  if (stokAan() || !rugAan()) return;
+  const vrij = rugSperen.some(r => !r.blauw) || (spearFound && !speerBlauw);
+  if (!vrij && rugSperen.length < RUG_MAX){ rugSperen.push({ blauw: false }); setSpearLabel(); }
+}
 function mpcWinkelHeb(q){
   if (q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach') return pfAantal() + spAantal() + ardhiAantal() >= 1 + RUG_MAX;   // samen een per speerplek (de hand en de rug), meer mag
   if (q.basis) return true;                         // de basis van de kit: altijd Owned
@@ -94528,15 +94536,15 @@ function mpcWinkelKoop(q, aan, vast, lading){
   else if (q.k === 'tas'){ K.tas = (K.tas || 0) + 1; invHud(); tekst = 'Bought: ' + q.naam + '. Your bag now has ' + invMax() + ' slots.'; }
   else if (q.k === 'amulet'){ K.amulet++; tekst = 'Bought: ' + q.naam + '. ' + Math.round(grisGrisKans() * 100) + '% chance a hit costs you no life.'; }
   else if (q.k === 'pathfinder'){   // een Pathfinder erbij: hij komt op een gewone speer die je draagt (pfStap)
-    K.pathfinder = pfAantal() + 1; pfLaad(); pfStap(0); speerSorteer();   // het spel staat stil: meteen de beste in de hand
+    mpcSpeerPlek(); K.pathfinder = pfAantal() + 1; pfLaad(); pfStap(0); speerSorteer();   // het spel staat stil: meteen de beste in de hand
     tekst = 'Bought: Pathfinder Spear (' + K.pathfinder + '). It replaces one of your plain spears. Press I to choose which spear you hold first, Z to swap.';
   }
   else if (q.k === 'ardhireach'){   // net als de Pathfinder: hij komt op een gewone speer die je draagt (ardhiStap)
-    K.ardhireach = ardhiAantal() + 1; ardhiLaad(); ardhiStap(0); speerSorteer();
+    mpcSpeerPlek(); K.ardhireach = ardhiAantal() + 1; ardhiLaad(); ardhiStap(0); speerSorteer();
     tekst = "Bought: Ardhi's Reach (" + K.ardhireach + '). It replaces one of your plain spears. Press I to choose which spear you hold first, Z to swap.';
   }
   else if (q.k === 'piercer'){   // een Shield Piercer erbij: hij komt op een gewone speer die je draagt (spStap)
-    K.piercer = spAantal() + 1; spLaad(); spStap(); speerSorteer();
+    mpcSpeerPlek(); K.piercer = spAantal() + 1; spLaad(); spStap(); speerSorteer();
     tekst = 'Bought: Shield Piercer (' + K.piercer + '). It replaces one of your plain spears. Press Z to swap it into your hand against a shield bandit.';
   }
   else if (q.k === 'geef'){ pvpZendAan(aan, { t: 'geef', n: MPC.geef }); tekst = 'You gave ' + (pvp.spelers.length > 2 ? mpSpelerNoem(aan, true) : 'your teammate') + ' ' + MPC.geef + ' gold.'; }
