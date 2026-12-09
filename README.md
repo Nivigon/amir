@@ -449,6 +449,7 @@ De lijst heeft per bestand een korte hash van de inhoud, en de versie verandert 
 | | laptop | telefoon |
 |---|---|---|
 | lopen, rennen | pijltjes, Shift sprint | joystick (duim links) |
+| vanzelf doorlopen (auto-run) | Num Lock, nog eens of links/rechts stopt het, een treffer ook | |
 | springen | pijl omhoog | ▲, of joystick omhoog |
 | bukken | pijl omlaag | joystick omlaag |
 | kruipen | gebukt een pijltje links of rechts; onder een lage laag waar hij niet rechtop past is links of rechts genoeg | joystick omlaag en opzij; onder een lage laag alleen opzij |
