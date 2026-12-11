@@ -45,6 +45,21 @@ Het wachtwoord van de designer gaat als hash mee (`TLOG.ww`); dat is een lichte 
 
 Namen om op te grepen: `PP`, `pp`, `ppHeeft`, `ppVraag`, `ppKoop`, `ppWinVul`, `ppTesters`.
 
+## De Rosa Jihad Bomber (`BOMMER`, 11-12-2026)
+
+Op verzoek van de opdrachtgever: een grapje voor 1 punt (`PP.prijs.bommer`, en `bommer: 1` in `PP_PRIJS` van het script, anders weigert
+het script de koop), in de shop onder **Fun**. Een zwart bommetje met een roze strik, uit Grok (`items/bommer/bron/`, plaat cb6f5329,
+met de tas van Kivuli als stijlreferentie, van wit geknipt); de vonk op het lontje flikkert in code (`BOMMER.vonk`).
+
+- **Aan of uit**: wie hem heeft, zet hem aan met de knop in de shop of het vinkje onder de naam in de lobby (`#mpbom`, alleen
+  zichtbaar als je hem hebt, `bomVinkToon`), bewaard op dit apparaat (`amir.bommer`, `bomAan`, `bomZet`).
+- **Lobby**: aan staat hij deinend boven je Amir (en op je kaartje bij de anderen, `{t: 'bom', aan}`, ook naar een nieuwe gast en een
+  terugkomer); Amir staat dan iets kleiner (`BOMMER.krimp`) zodat hij erboven past. Het hoofd wordt per plaatje gemeten (`bomKop`:
+  de bovenste brede strook, niet de speerpunt).
+- **In het spel**: Y geeft hem 3 s boven je hoofd (`bomY`, `BOMMER.duur`), met een pop erin en wegpoffen aan het eind; met de
+  stokken samen met de flex (`stokFlex`), met de speer alleen het bommetje (Mkuki heeft nog geen flex). Boven je levensbalk
+  (`bomAmirTeken`); bij een teamgenoot boven zijn naambordje (`{t: 'bomy'}`, `bomAnderTeken`). Uit of niet gekocht: Y doet wat het deed.
+
 ## De huidtinten (`HUID`, 04-12-2026)
 
 In de lobby staat onder de outfit een rij rondjes, een per tint (**Skin**, `mpHuidToon`, 05-12-2026): klik en Amir ernaast
@@ -107,7 +122,7 @@ Wardrobe "No connection" en heeft iedereen alleen de basis.
 // ---- Play Points: punten voor testers en de Wardrobe (PP in het spel) ----
 const PP_TAB = 'Play Points';
 const PP_PRIJS = { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
-  huid_ebony: 40, huid_onyx: 40 };
+  huid_ebony: 40, huid_onyx: 40, bommer: 1 };
 const PP_TITEL_PRIJS = 1, PP_WELKOM = 20, PP_EPISODE = 5, PP_RONDES = 3;
 const PP_WW = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';   // TLOG.ww in het spel
 const PP_KOP = ['naam', 'pin', 'punten', 'verdiend', 'uitgegeven', 'bezit', 'dag', 'vandaag', 'aangemaakt'];
