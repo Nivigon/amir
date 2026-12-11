@@ -44,6 +44,23 @@ const srv = http.createServer((q, r) => {
   ok('Ctrl+E pakt hem toch, meteen', u.n === 1 && u.rug === 1, u);
   await zet(false, null, true, true); await page.waitForTimeout(500); u = await pak();
   ok('daarna weer gewoon de bescherming', u.n === 2 && u.rug === 0, u);
+  // de toets instelbaar: 3 in plaats van Ctrl+E
+  await zet(false, null, true, true); await page.evaluate(() => speerDwingToetsZet('3')); await page.waitForTimeout(500);
+  await page.keyboard.down('Control'); await page.keyboard.press('e'); await page.keyboard.up('Control');
+  u = await page.evaluate(() => ({ n: losseSperen.length, rug: rugSperen.length }));
+  ok('met 3 ingesteld doet Ctrl+E het niet', u.n === 2 && u.rug === 0, u);
+  await page.waitForTimeout(500); await page.keyboard.press('Digit3');
+  u = await page.evaluate(() => ({ n: losseSperen.length, rug: rugSperen.length }));
+  ok('3 pakt hem toch, meteen', u.n === 1 && u.rug === 1, u);
+  await page.evaluate(() => speerDwingToetsZet('ctrl'));
+  // de speer altijd in de hand: E berg hem niet op
+  u = await page.evaluate(() => {
+    losseSperen.length = 0; rugSperen.length = 0; spearFound = true; spear = true;
+    speerAltijdZet(false); toggleSpear(); const uit = spear;
+    speerAltijdZet(true); const terug = spear; toggleSpear(); const aan = spear; speerAltijdZet(false);
+    return { uitZonder: uit, terugBijAan: terug, blijftMet: aan };
+  });
+  ok('altijd in de hand: E berg hem niet op, aanzetten pakt hem terug', u.uitZonder === false && u.terugBijAan === true && u.blijftMet === true, u);
   await zet(false, null, true, false);
   u = await pak();
   ok('uit: hij gaat op je rug', u.n === 1 && u.rug === 1, u);
@@ -61,6 +78,7 @@ const srv = http.createServer((q, r) => {
   });
   ok('de Pathfinder zelf raap je altijd op', u.n === 0, u);
   // een geworpen Pathfinder in de lucht telt ook
+  await page.waitForTimeout(500);
   u = await page.evaluate(() => {
     RUG_MAX = 1; rugSperen.length = 0; spearFound = true; speerBlauw = false; losseSperen.length = 0;
     losseSperen.push({ x: world, h: terrainH(world), zij: 1, soort: 'eigen', blauw: false, wiebel: 0 });
@@ -72,9 +90,13 @@ const srv = http.createServer((q, r) => {
   u = await page.evaluate(() => {
     speerRuimteZet(false); invUIOpen(); const b = document.getElementById('invruimte');
     const voor = { zie: !b.classList.contains('weg'), t: b.textContent }; b.dispatchEvent(new MouseEvent('mouseenter')); const hover = /Ctrl\+E/.test(document.getElementById('invuitleg').textContent) && /Ctrl\+E/.test(b.title); b.click(); voor.hover = hover;
-    return { voor, na: b.textContent, aan: speerRuimte, opslag: localStorage.getItem('amir_speerRuimte') };
+    const d = document.getElementById('invdwing'), a = document.getElementById('invaltijd');
+    const dz = !d.classList.contains('weg') && /Ctrl\+E/.test(d.textContent); d.click(); const d3 = /3/.test(d.textContent) && speerDwingToets === '3'; d.click();
+    const az = !a.classList.contains('weg') && /Off/.test(a.textContent); a.dispatchEvent(new MouseEvent('mouseenter'));
+    const ah = /never puts your spear away/.test(document.getElementById('invuitleg').textContent);
+    return { voor, na: b.textContent, aan: speerRuimte, opslag: localStorage.getItem('amir_speerRuimte'), dwing: dz && d3, altijd: az && ah };
   });
-  ok('de schakelaar in de inventory', u.voor.zie && u.voor.hover && /Off/.test(u.voor.t) && /On/.test(u.na) && u.aan && u.opslag === '1', u);
+  ok('de schakelaar in de inventory', u.voor.zie && u.voor.hover && /Off/.test(u.voor.t) && /On/.test(u.na) && u.aan && u.opslag === '1' && u.dwing && u.altijd, u);
   if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, 'inventory.png') }); }
   for (const f of fouten) { console.log('FOUT ' + f); fout++; }
   console.log(fout ? fout + ' fout(en)' : 'alles OK');

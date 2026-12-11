@@ -56,9 +56,15 @@ Kop in de HTML: `// ---- de speervolgorde: ...`, direct na `rugUpdate`.
   Piercer, Ardhi's Reach (niet de gekochte gele speer of de skeletspeer). Elders telt: los op de grond, `jav` en `jav2` (in de
   lucht, de grond, een wand, een lijk) en met een lege hand `spearX` of een speer in een ravijn. De speer wiebelt met "Keeping
   room for your ..."; staat je eigen geworpen speer er ook, dan valt E door naar `eigenSpeerPak`. Een speciale speer zelf raap
-  je altijd op. In geval van nood (op verzoek): **Ctrl+E** (of Cmd+E) pakt hem toch, meteen (`speerDwingT`, `speerDwing`, geldt
-  `SPEER_DWING_MS` zodat de sprintgreep hem meeneemt; de keydown doet `preventDefault`, zodat de browser niets met Ctrl+E doet).
-  Eerst was het een tweede E binnen 1,5 s, maar in het spel moet het snel, en rammen op E hief zo de bescherming op. Mouse-over op de
+  je altijd op. In geval van nood (op verzoek): de toets **Take anyway** pakt hem toch, meteen, instelbaar met een knop ernaast
+  (`speerDwingToets`, `amir_speerDwingToets`): **Ctrl+E** (of Cmd+E, `preventDefault`) of **3** (`e.code` Digit3, dus ook op
+  AZERTY; 3 doet verder wat E doet). `speerDwingT` geldt `SPEER_DWING_MS`, zodat de sprintgreep hem meeneemt. Onderzocht en
+  afgevallen: een tweede E (rammen hief de bescherming op), omlaag+E (bukken stopt de ren en de sprintgreep, en raar bij een rek),
+  Shift+E (rennend houd je Shift al vast), Alt+E (opent het menu van Chrome op Windows), E vasthouden (te traag rennend). Ctrl+E
+  heeft het risico dat Ctrl+W met WASD het tabblad sluit, dat kan een pagina niet tegenhouden; daarom ook 3.
+- **Always hold spear** (11-12-2026, op verzoek; `speerAltijd`, `speerAltijdZet`, `amir_speerAltijd`): de derde knop in die rij.
+  Aan berg E de speer niet meer op (`toggleSpear`), en een opgeborgen speer komt meteen terug in de hand. Standaard uit. De drie
+  knoppen staan in `SPEER_OPT` (naam, aan, klik, uitleg; `invRuimteToon`, `invOptUitleg`). Mouse-over op de
   knop zet de korte uitleg in het paneel en als `title` (`SPEER_RUIMTE_UITLEG`, `invRuimteUitleg`). Bedoeling: niet per ongeluk een gewone speer oprapen en dan je Pathfinder niet meer kwijt kunnen.
   Test: `node tools/speer_ruimte_test.js`. Terloops: de knop Drop had geen verbergregel en stond er altijd (`#invweg.weg`).
 - **De Pathfinder als bezit**: `koop.pathfinder` telt hoeveel je er kocht (een per speerplek, `pfAantal`). `pfStap` maakt

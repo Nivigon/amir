@@ -1362,8 +1362,10 @@
   #invuitleg{font-size:14px;color:rgba(242,232,213,.8)}
   #invsfeer{text-align:center;max-width:320px}
   #invgebruik.weg,#invslotr.weg,#invslott.weg,#invprio.weg,#invruimte.weg,#invweg.weg{display:none}
-  #invruimte{font-size:12px;padding:4px 10px;opacity:.85}
-  #invruimte.aan{border-color:#f2c75a;color:#f2c75a;opacity:1}
+  #invspeeropt{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  #invdwing.weg,#invaltijd.weg{display:none}
+  #invruimte,#invdwing,#invaltijd{font-size:12px;padding:4px 10px;opacity:.85}
+  #invruimte.aan,#invaltijd.aan{border-color:#f2c75a;color:#f2c75a;opacity:1}
   /* de stokken in de inventory (STOK_INFO) */
   .invspeer.stok{height:78px}
   .invspeer.stok img{max-height:44px;width:auto;max-width:130px}
@@ -3578,7 +3580,7 @@
     <div class="invdoos">
       <strong>Inventory</strong>
       <div id="invsperen"></div>
-      <button id="invruimte" class="weg"></button>
+      <div id="invspeeropt"><button id="invruimte" class="weg"></button><button id="invdwing" class="weg"></button><button id="invaltijd" class="weg"></button></div>
       <div id="invvakken"></div>
       <div id="invinfo">
         <span id="invnaam">Kies een vak</span>
@@ -28403,11 +28405,31 @@ function speerPlekVrij(){
   return 1 + (rugAan() ? RUG_MAX : 0) - (spearFound ? 1 : 0) - (rugAan() ? rugSperen.length : 0);
 }
 // mag deze speer (zijn soort) nu niet opgeraapt worden? Dan de naam van de speciale speer die de plek krijgt, anders null.
-// In geval van nood (op verzoek, 11-12-2026): Ctrl+E (op een Mac ook Cmd+E) pakt hem toch, meteen, zonder wachten. De
-// keydown zet speerDwingT; hij geldt SPEER_DWING_MS, zodat ook de sprintgreep (die E even onthoudt) hem meeneemt.
-// Eerst was het nog een keer E binnen 1,5 s, maar wie in paniek op E ramt zou zo de bescherming zelf opheffen.
+// In geval van nood (op verzoek, 11-12-2026): de toets "toch pakken" pakt hem toch, meteen, zonder wachten. Die is
+// instelbaar in de inventory (speerDwingToets): 'ctrl' is Ctrl+E (op een Mac ook Cmd+E), '3' is de toets 3 boven E (op de
+// plek, e.code Digit3, zodat het op AZERTY ook werkt; 3 doet verder wat E doet). 3 werkt rennend en heeft geen
+// browsersneltoets; bij Ctrl+E kan een greep naast W (Ctrl+W) het tabblad sluiten. De keydown zet speerDwingT; hij geldt
+// SPEER_DWING_MS, zodat ook de sprintgreep (die E even onthoudt) hem meeneemt. Eerst was het nog een keer E binnen 1,5 s,
+// maar wie in paniek op E ramt zou zo de bescherming zelf opheffen.
 const SPEER_DWING_MS = 400;
 let speerDwingT = -1e9;
+let speerDwingToets = 'ctrl';
+try { if (localStorage.getItem('amir_speerDwingToets') === '3') speerDwingToets = '3'; } catch (e) {}
+function speerDwingToetsZet(t){
+  speerDwingToets = t === '3' ? '3' : 'ctrl';
+  try { localStorage.setItem('amir_speerDwingToets', speerDwingToets); } catch (e) {}
+}
+function speerDwingNaam(){ return speerDwingToets === '3' ? '3' : 'Ctrl+E'; }
+// ---- de speer altijd in de hand (speerAltijd, op verzoek 11-12-2026) ----
+// Aan berg je de speer niet meer op met E (toggleSpear): wie op E drukt bij niets om op te rapen houdt hem gewoon vast.
+// Een speer die opgeborgen was komt meteen weer in de hand. Standaard uit, bewaard in localStorage.
+let speerAltijd = false;
+try { speerAltijd = localStorage.getItem('amir_speerAltijd') === '1'; } catch (e) {}
+function speerAltijdZet(aan){
+  speerAltijd = !!aan;
+  try { localStorage.setItem('amir_speerAltijd', speerAltijd ? '1' : '0'); } catch (e) {}
+  if (speerAltijd && spearFound && !spear && !STOK_AAN){ spear = true; if (typeof mes !== 'undefined') mes = false; setSpearLabel(); }
+}
 function speerDwing(){ return performance.now() - speerDwingT < SPEER_DWING_MS; }
 function speerRuimteWeiger(blauw){
   if (!speerRuimte || STOK_AAN || speerSpeciaal(blauw) || speerDwing()) return null;
@@ -28416,7 +28438,7 @@ function speerRuimteWeiger(blauw){
 }
 // staat je eigen geworpen speer binnen bereik, zodat E die oppakt in plaats van te weigeren (eigenSpeerPak)
 function speerRuimteEigen(){ return spearNear() && (!spearFound || !!(jav && jav.rug)); }
-function speerRuimteHint(naam){ flashHint('Keeping room for your ' + naam + '. Ctrl+E to take it anyway'); }
+function speerRuimteHint(naam){ flashHint('Keeping room for your ' + naam + '. ' + speerDwingNaam() + ' to take it anyway'); }
 
 // ---- de tweede speer: vlak na een worp meteen een tweede (Second Spear en Tumbling Spear, Mkuki) ----
 // Druk F nog eens binnen DUBBEL.venster na het loslaten en Amir grijpt over zijn schouder een speer van zijn rug en
@@ -33874,6 +33896,7 @@ function toggleSpear(){
     setSpearLabel();
     return;
   }
+  if (speerAltijd && spear) return;                 // de speer altijd in de hand: E berg hem niet op (speerAltijd)
   spear = !spear; setSpearLabel();
 }
 // je eigen speer oprapen (uit de grond, een wand of een lijk); true als E daarmee op is
@@ -34708,8 +34731,10 @@ addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'NumLock'){ if (!e.repeat && !typing(e)) autoRenDruk(e.shiftKey); return; }   // auto-run aan of uit, met Shift sprintend (AUTOREN)
+  if (e.code === 'Digit3' && speerDwingToets === '3' && !e.ctrlKey && !e.metaKey && !e.altKey){   // 3: toch oprapen (speerRuimte)
+    e.preventDefault(); if (!e.repeat){ speerDwingT = performance.now(); eDruk(); } return; }
   if (e.key === 'e' || e.key === 'E'){
-    if (e.ctrlKey || e.metaKey){ e.preventDefault(); if (!e.repeat) speerDwingT = performance.now(); }   // Ctrl+E: toch oprapen (speerRuimte)
+    if ((e.ctrlKey || e.metaKey) && speerDwingToets === 'ctrl'){ e.preventDefault(); if (!e.repeat) speerDwingT = performance.now(); }   // Ctrl+E: toch oprapen
     if (!e.repeat) eDruk(); return; }   // vasthouden trekt aan een skelet, zie skeletTrek
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && straatKnoopToets('neer')){ e.preventDefault(); return; }   // bij een pad: het pad af
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && doorvalTik()){ keys[e.key] = true; e.preventDefault(); return; }   // twee keer omlaag: door het hout (DOORVAL)
@@ -48446,23 +48471,38 @@ for (const k of ISLOT.dingen) INV_DING['isl_' + k] = { naam: ISLOT.info[k].naam,
 
 function invHud(){ invKnopEl.classList.toggle('gif', gifHits > 0); if (invUIAan) invUIToon(); }
 // de schakelaar onder de speren: ruimte houden voor je speciale speren (speerRuimte), alleen voor wie met de speer speelt
-const SPEER_RUIMTE_UITLEG = 'While your Pathfinder Spear, Shield Piercer or Ardhi\'s Reach lies somewhere else, you do not pick up '
-  + 'another spear if it would take the spot you need to carry yours back. Need it anyway? Ctrl+E picks it up.';
-function invRuimteUitleg(){
-  document.getElementById('invnaam').textContent = 'Keep room for special spears: ' + (speerRuimte ? 'On' : 'Off');
+// de drie speeropties onder de speren (alleen met de speer): ruimte houden, de toets om toch te pakken, de speer altijd in de hand.
+// Mouse-over of een klik zet de uitleg in het paneel, en elke knop heeft hem ook als tooltip.
+const SPEER_OPT = {
+  ruimte: { knop: 'invruimte', naam: () => 'Keep room for special spears: ' + (speerRuimte ? 'On' : 'Off'), aan: () => speerRuimte,
+    klik: () => speerRuimteZet(!speerRuimte),
+    uitleg: () => 'While your Pathfinder Spear, Shield Piercer or Ardhi\'s Reach lies somewhere else, you do not pick up another spear '
+      + 'if it would take the spot you need to carry yours back. Need it anyway? ' + speerDwingNaam() + ' picks it up.' },
+  dwing: { knop: 'invdwing', naam: () => 'Take anyway: ' + speerDwingNaam(), aan: () => false, zie: () => speerRuimte,
+    klik: () => speerDwingToetsZet(speerDwingToets === '3' ? 'ctrl' : '3'),
+    uitleg: () => 'The key that picks up a spear anyway when Keep room holds it back. Click to switch between Ctrl+E and 3. '
+      + '3 (above E) works while sprinting and has no browser shortcut; with Ctrl+E, hitting W by accident closes the tab (Ctrl+W).' },
+  altijd: { knop: 'invaltijd', naam: () => 'Always hold spear: ' + (speerAltijd ? 'On' : 'Off'), aan: () => speerAltijd,
+    klik: () => speerAltijdZet(!speerAltijd),
+    uitleg: () => 'On: E never puts your spear away, so you always have it ready. E still picks up spears, opens doors and the rest.' }
+};
+function invOptUitleg(o){
+  document.getElementById('invnaam').textContent = o.naam();
   document.getElementById('invsfeer').textContent = ''; document.getElementById('invbron').textContent = '';
-  document.getElementById('invuitleg').textContent = SPEER_RUIMTE_UITLEG;
+  document.getElementById('invuitleg').textContent = o.uitleg();
 }
 function invRuimteToon(){
-  const b = document.getElementById('invruimte');
-  if (!b.onclick){
-    b.onclick = () => { speerRuimteZet(!speerRuimte); invUIToon(); invRuimteUitleg(); };
-    b.onmouseenter = invRuimteUitleg;                 // mouse-over: de uitleg in het paneel, zoals bij de stokken
-    b.title = SPEER_RUIMTE_UITLEG;
+  const geen = STOK_AAN || !!(level && level.geenSpeer);
+  for (const k in SPEER_OPT){
+    const o = SPEER_OPT[k], b = document.getElementById(o.knop);
+    if (!b.onclick){
+      b.onclick = () => { o.klik(); invUIToon(); invOptUitleg(o); };
+      b.onmouseenter = () => { b.title = o.uitleg(); invOptUitleg(o); };   // mouse-over: de uitleg in het paneel, zoals bij de stokken
+    }
+    b.classList.toggle('weg', !!(geen || (o.zie && !o.zie())));
+    b.classList.toggle('aan', o.aan());
+    b.textContent = o.naam(); b.title = o.uitleg();
   }
-  b.classList.toggle('weg', STOK_AAN || !!(level && level.geenSpeer));
-  b.classList.toggle('aan', speerRuimte);
-  b.textContent = 'Keep room for special spears: ' + (speerRuimte ? 'On' : 'Off');
 }
 function invUIToon(){
   const sperenL = invSperenToon();
