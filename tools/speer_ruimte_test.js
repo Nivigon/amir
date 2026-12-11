@@ -37,6 +37,11 @@ const srv = http.createServer((q, r) => {
   await zet(false, null, true, true);
   let u = await pak();
   ok('aan, gewone speer in de hand, rug leeg, Pathfinder elders: weigert', u.n === 2 && u.rug === 0, u);
+  u = await pak();
+  ok('in geval van nood: nog een keer E pakt hem toch', u.n === 1 && u.rug === 1, u);
+  await zet(false, null, true, true);
+  await pak(); await page.waitForTimeout(1700); u = await pak();
+  ok('E pas na 1,5 s: weer geweigerd', u.n === 2 && u.rug === 0, u);
   await zet(false, null, true, false);
   u = await pak();
   ok('uit: hij gaat op je rug', u.n === 1 && u.rug === 1, u);
@@ -64,10 +69,10 @@ const srv = http.createServer((q, r) => {
   // de knop in de inventory
   u = await page.evaluate(() => {
     speerRuimteZet(false); invUIOpen(); const b = document.getElementById('invruimte');
-    const voor = { zie: !b.classList.contains('weg'), t: b.textContent }; b.click();
+    const voor = { zie: !b.classList.contains('weg'), t: b.textContent }; b.dispatchEvent(new MouseEvent('mouseenter')); const hover = /emergency/.test(document.getElementById('invuitleg').textContent) && /emergency/.test(b.title); b.click(); voor.hover = hover;
     return { voor, na: b.textContent, aan: speerRuimte, opslag: localStorage.getItem('amir_speerRuimte') };
   });
-  ok('de schakelaar in de inventory', u.voor.zie && /Off/.test(u.voor.t) && /On/.test(u.na) && u.aan && u.opslag === '1', u);
+  ok('de schakelaar in de inventory', u.voor.zie && u.voor.hover && /Off/.test(u.voor.t) && /On/.test(u.na) && u.aan && u.opslag === '1', u);
   if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, 'inventory.png') }); }
   for (const f of fouten) { console.log('FOUT ' + f); fout++; }
   console.log(fout ? fout + ' fout(en)' : 'alles OK');

@@ -56,7 +56,9 @@ Kop in de HTML: `// ---- de speervolgorde: ...`, direct na `rugUpdate`.
   Piercer, Ardhi's Reach (niet de gekochte gele speer of de skeletspeer). Elders telt: los op de grond, `jav` en `jav2` (in de
   lucht, de grond, een wand, een lijk) en met een lege hand `spearX` of een speer in een ravijn. De speer wiebelt met "Keeping
   room for your ..."; staat je eigen geworpen speer er ook, dan valt E door naar `eigenSpeerPak`. Een speciale speer zelf raap
-  je altijd op. Bedoeling: niet per ongeluk een gewone speer oprapen en dan je Pathfinder niet meer kwijt kunnen.
+  je altijd op. In geval van nood (op verzoek): nog een keer E bij dezelfde speer, hetzelfde rek of skelet binnen
+  `SPEER_NOOD_MS` (1,5 s) pakt hem toch (`speerNood`); niet Ctrl+E, want dat is in de browser een sneltoets. Mouse-over op de
+  knop zet de korte uitleg in het paneel en als `title` (`SPEER_RUIMTE_UITLEG`, `invRuimteUitleg`). Bedoeling: niet per ongeluk een gewone speer oprapen en dan je Pathfinder niet meer kwijt kunnen.
   Test: `node tools/speer_ruimte_test.js`. Terloops: de knop Drop had geen verbergregel en stond er altijd (`#invweg.weg`).
 - **De Pathfinder als bezit**: `koop.pathfinder` telt hoeveel je er kocht (een per speerplek, `pfAantal`). `pfStap` maakt
   zoveel van de gewone speren die je draagt Pathfinder-speren als je er bezit min wat er al is (`pfTel`: hand, rug, in de
