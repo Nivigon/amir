@@ -38,10 +38,12 @@ const srv = http.createServer((q, r) => {
   let u = await pak();
   ok('aan, gewone speer in de hand, rug leeg, Pathfinder elders: weigert', u.n === 2 && u.rug === 0, u);
   u = await pak();
-  ok('in geval van nood: nog een keer E pakt hem toch', u.n === 1 && u.rug === 1, u);
-  await zet(false, null, true, true);
-  await pak(); await page.waitForTimeout(1700); u = await pak();
-  ok('E pas na 1,5 s: weer geweigerd', u.n === 2 && u.rug === 0, u);
+  ok('nog een keer E: nog steeds geweigerd', u.n === 2 && u.rug === 0, u);
+  await page.keyboard.down('Control'); await page.keyboard.press('e'); await page.keyboard.up('Control');
+  u = await page.evaluate(() => ({ n: losseSperen.length, rug: rugSperen.length }));
+  ok('Ctrl+E pakt hem toch, meteen', u.n === 1 && u.rug === 1, u);
+  await zet(false, null, true, true); await page.waitForTimeout(500); u = await pak();
+  ok('daarna weer gewoon de bescherming', u.n === 2 && u.rug === 0, u);
   await zet(false, null, true, false);
   u = await pak();
   ok('uit: hij gaat op je rug', u.n === 1 && u.rug === 1, u);
@@ -69,7 +71,7 @@ const srv = http.createServer((q, r) => {
   // de knop in de inventory
   u = await page.evaluate(() => {
     speerRuimteZet(false); invUIOpen(); const b = document.getElementById('invruimte');
-    const voor = { zie: !b.classList.contains('weg'), t: b.textContent }; b.dispatchEvent(new MouseEvent('mouseenter')); const hover = /emergency/.test(document.getElementById('invuitleg').textContent) && /emergency/.test(b.title); b.click(); voor.hover = hover;
+    const voor = { zie: !b.classList.contains('weg'), t: b.textContent }; b.dispatchEvent(new MouseEvent('mouseenter')); const hover = /Ctrl\+E/.test(document.getElementById('invuitleg').textContent) && /Ctrl\+E/.test(b.title); b.click(); voor.hover = hover;
     return { voor, na: b.textContent, aan: speerRuimte, opslag: localStorage.getItem('amir_speerRuimte') };
   });
   ok('de schakelaar in de inventory', u.voor.zie && u.voor.hover && /Off/.test(u.voor.t) && /On/.test(u.na) && u.aan && u.opslag === '1', u);
