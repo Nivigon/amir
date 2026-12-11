@@ -24514,7 +24514,39 @@ function stokLaad(){
 // de andere stokken (STOK.skins): pas geladen als je ze koopt (mpcWinkelKoop). stokUitBank geeft het beeld uit de bank
 // van de stok die je hebt; is dat frame er nog niet, dan het gewone, zodat hij nooit even zonder stok staat
 const stokSkinBank = {};
-function stokSkinLaad(naam){ if (!stokSkinBank[naam]) stokSkinBank[naam] = stokBankMaak(STOK.skins[naam].dir); }
+function stokSkinLaad(naam){
+  if (stokSkinBank[naam]) return;
+  stokSkinBank[naam] = stokBankMaak(STOK.skins[naam].dir);
+  stokSkinWarm();
+}
+// Een stok die er midden in het spel bij komt (gekocht in de winkel, Kovu van Duka of Reinier, die van een teamgenoot)
+// had alleen zijn frames: de outfit van de stoktribe kwam er pas op als het masker van elk frame binnen was, dus liep
+// Amir even in het oude tenue rond. Nu gaan die frames meteen in de rij die het spel na het laden afmaakt (NA_WARM),
+// voor elke outfit die meespeelt (vachtWarmTaken neemt elke bank uit stokSkinBank mee); al gekleurde frames kosten niets.
+// Tot een frame gekleurd is toont stokUitBank (en voor een teamgenoot stokAnderBeeld) het gewone stokframe, dat al op
+// kleur is (warmBouw), zodat je nooit een frame zonder outfit ziet.
+function stokSkinWarm(){
+  if (!running) return;                             // in het menu en de lobby: dat doet vachtLobbyStap, achter het laadscherm warmBouw
+  try { const t = vachtWarmTaken(); if (t.length){ NA_WARM.rij.push(...t); NA_WARM.t = 0; } } catch (e){}
+}
+// is het lapje van deze outfit voor dit stokframe nog niet klaar (het masker komt nog)? broekLap rekent het meteen als
+// het kan; true betekent: toon nog even het gewone frame
+function stokLapWacht(img, kl){
+  if (!kl || kl.skin || !(kl.vacht || kl.huid) || !img || !img._skinRel) return false;
+  broekLap(img, kl);
+  const C = broekLapCache.get(kl.id);
+  return !(C && (C.n.has(img._skinRel) || C.w.has(img)));
+}
+// een teamgenoot met een andere stok: zolang zijn frame niet in zijn outfit gekleurd kan worden, het gewone stokframe
+function stokAnderBeeld(p, src, im){
+  const m = typeof src === 'string' && /stokken_([a-z0-9_]+)\//.exec(src);
+  if (!m || !STOK.skins[m[1]]) return im;
+  const kl = broekKleurVan(mpBroekId(p));
+  if (!kl || kl.skin || !(kl.vacht || kl.huid)) return im;
+  stokSkinLaad(m[1]);                               // zijn bank ook hier, zodat de frames meteen gekleurd worden
+  if (!stokLapWacht(im, kl)) return im;
+  return pvpBeeld(src.replace(m[0], 'stokken/')) || im;
+}
 function stokSkinNu(){
   const K = mpKoop();
   if (kovuAan()){ const n = kovuSkin(); stokSkinLaad(n); return n; }        // Kovu naast een andere stok (KOVU)
@@ -24536,7 +24568,7 @@ function stokUitBank(set, f){
   const im = stokBank[set][f], naam = stokSkinNu();
   if (!naam) return im;
   const k = stokSkinBank[naam][set] && stokSkinBank[naam][set][f];
-  return k && imgReady(k) ? k : im;
+  return k && imgReady(k) && !stokLapWacht(k, broekNu()) ? k : im;   // nog niet in de outfit: het gewone frame (stokSkinWarm)
 }
 // de slip die erbij hoort, en zijn maat
 function stokSlipNu(){
@@ -91550,7 +91582,8 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
   const sx = cx + (g.x - world), voet = groundY - g.h * scale;
   const rigS = typeof g.im === 'string' && g.im.startsWith('rig|') ? g.im.split('|') : null;   // hij mikt met de rig (rigMkBeeld)
   const rigSp = rigS ? { s: typeof g.sp === 'string' && SPEER_SOORTEN[g.sp] ? g.sp : null, w: +g.vw || 0, g: g.gi > 0 ? 1 : 0 } : null;
-  const im = rigS ? pvpRigBeeld(p, rigS, rigSp) : g.im && pvpBeeld(g.im);
+  let im = rigS ? pvpRigBeeld(p, rigS, rigSp) : g.im && pvpBeeld(g.im);
+  if (im && !rigS) im = stokAnderBeeld(p, g.im, im);   // zijn gekochte stok nog niet in zijn outfit: het gewone stokframe
   const zhWacht = pvp.coop && g.d && zhLijst.some(z => z.voor === p && z.op);   // Silver Pride: al uit het hart, zijn stand komt nog
   if (im && !zhWacht && !bnTekentAnder(p)) pvpRugTeken(g, sx, voet, scale);   // zijn reserve-speren, achter zijn lijf
   if (im && !zhWacht && !bnTekentAnder(p)){          // Feathers of the Bennu: zijn ritueel tekent hem (bnTekenAmir)
