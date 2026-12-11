@@ -49,7 +49,7 @@ Namen om op te grepen: `PP`, `pp`, `ppHeeft`, `ppVraag`, `ppKoop`, `ppWinVul`, `
 
 Op verzoek van de opdrachtgever: een grapje voor 1 punt (`PP.prijs.bommer`, en `bommer: 1` in `PP_PRIJS` van het script, anders weigert
 het script de koop), in de shop onder **Fun**. Een zwart bommetje met een roze strik, uit Grok (`items/bommer/bron/`, plaat cb6f5329,
-met de tas van Kivuli als stijlreferentie, van wit geknipt); de vonk op het lontje flikkert in code (`BOMMER.vonk`).
+met de tas van Kivuli als stijlreferentie, van wit geknipt); het lontje brandt in code: de vonk flikkert (`BOMMER.vonk`), een warme gloed en vonkjes die wegspatten (`BOMMER.vonkjes`), in de lobby en in het spel. Hij gaat nooit af.
 
 - **Aan of uit**: wie hem heeft, zet hem aan met de knop in de shop of het vinkje onder de naam in de lobby (`#mpbom`, alleen
   zichtbaar als je hem hebt, `bomVinkToon`), bewaard op dit apparaat (`amir.bommer`, `bomAan`, `bomZet`).
