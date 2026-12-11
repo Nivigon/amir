@@ -91750,8 +91750,22 @@ function pvpBeeld(src){
     for (const set in neerBank) for (const b of neerBank[set] || []) if (b && b.src === vol){ im = b; break; }   // ook in het spel klopt
     if (im) pvp.beelden[src] = im;
   }
-  if (!im){ im = new Image(); im.src = src; pvp.beelden[src] = im; }
+  if (!im){ im = new Image(); im.src = src; pvp.beelden[src] = im; pvpStokIdleWarm(src); }
   return im.complete && im.naturalWidth ? im : null;
+}
+// De flex (Y) en de idle op de schouders van een teamgenoot met de stokken: zijn frames kwamen pas binnen als de eerste
+// stand ernaar wees, zodat de draai (3,6 s) bij de anderen voorbij was voor de plaatjes er waren en hij zolang onzichtbaar
+// bleef. Zien we voor het eerst een stokframe uit een map, dan laden we meteen alle idle-frames van die map vooruit.
+const pvpStokWarmGedaan = new Set();
+function pvpStokIdleWarm(src){
+  const m = typeof src === 'string' && /^(.*\/stokken(?!_kovu)[^/]*\/)[a-z_]+\/[a-z_]+_\d+\.png$/.exec(src);
+  if (!m || pvpStokWarmGedaan.has(m[1])) return;
+  pvpStokWarmGedaan.add(m[1]);
+  for (const [set, n] of [['idle', STOK.idle.n], ['idle_in', STOK.idle.inN], ['idle_draai', STOK.idle.draaiN]])
+    for (let i = 0; i < n; i++){
+      const f = m[1] + set + '/' + set + '_' + (i < 10 ? '0' : '') + i + '.png';
+      if (!pvp.beelden[f]){ const im = new Image(); im.src = f; pvp.beelden[f] = im; }
+    }
 }
 // ---- multiplayer: de losse speren van de ander ----
 // Mijn speren die los op de grond liggen (losseSperen, soort 'eigen': een die ik liet liggen voor een andere, een van het
