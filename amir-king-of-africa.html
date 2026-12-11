@@ -1362,10 +1362,22 @@
   #invuitleg{font-size:14px;color:rgba(242,232,213,.8)}
   #invsfeer{text-align:center;max-width:320px}
   #invgebruik.weg,#invslotr.weg,#invslott.weg,#invprio.weg,#invruimte.weg,#invweg.weg{display:none}
-  #invspeeropt{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-  #invdwing.weg,#invaltijd.weg{display:none}
-  #invruimte,#invdwing,#invaltijd{font-size:12px;padding:4px 10px;opacity:.85}
-  #invruimte.aan,#invaltijd.aan{border-color:#f2c75a;color:#f2c75a;opacity:1}
+  #invruimte{font-size:12px;padding:4px 10px;opacity:.85}
+  /* Spear settings: een paneel met de speeropties, te openen uit de inventory, Settings en de pauze (SPEER_OPT) */
+  #speeropt{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,12,6,.62);z-index:80;color:#f2e8d5}
+  #speeropt.on{display:flex}
+  #speeropt .sodoos{display:flex;flex-direction:column;gap:12px;padding:20px 26px;border-radius:14px;max-width:min(560px,92vw);max-height:90vh;overflow:auto;
+    background:rgba(52,34,20,.97);border:2px solid #8a6a44;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  #speeropt strong{font-size:26px;font-weight:800;text-align:center}
+  #speeropt .sorij{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:8px;background:rgba(0,0,0,.22);border:1px solid #6b5034}
+  #speeropt .sorij.uit{opacity:.5}
+  #speeropt .sokop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  #speeropt .sokop b{font-size:15px}
+  #speeropt .soseg{display:flex;gap:4px}
+  #speeropt .soseg button{font-size:12px;padding:4px 12px;opacity:.75}
+  #speeropt .soseg button.on{border-color:#f2c75a;color:#f2c75a;opacity:1}
+  #speeropt .sorij span{font-size:13px;color:rgba(242,232,213,.8)}
+  #speeropt #sodicht{align-self:center}
   /* de stokken in de inventory (STOK_INFO) */
   .invspeer.stok{height:78px}
   .invspeer.stok img{max-height:44px;width:auto;max-width:130px}
@@ -1959,6 +1971,11 @@
           <button type="button" data-fsruim="2">Widest</button>
         </span>
         <span class="read">Amir stays as big as in the window; Wider and Widest show more world</span>
+      </div>
+      <div class="row" id="speermode">
+        <label>Spear</label>
+        <span class="seg"><button type="button" id="btnspeeropt">Spear settings</button></span>
+        <span class="read">picking up spears, the key to take one anyway, always holding your spear</span>
       </div>
       <div class="row" id="vmode">
         <span class="field"><label for="vtot">Volume</label><input id="vtot" type="range" min="0" max="100" step="5" value="100"><span class="read" id="vtotv">100</span></span>
@@ -3580,7 +3597,7 @@
     <div class="invdoos">
       <strong>Inventory</strong>
       <div id="invsperen"></div>
-      <div id="invspeeropt"><button id="invruimte" class="weg"></button><button id="invdwing" class="weg"></button><button id="invaltijd" class="weg"></button></div>
+      <button id="invruimte" class="weg">Spear settings</button>
       <div id="invvakken"></div>
       <div id="invinfo">
         <span id="invnaam">Kies een vak</span>
@@ -3591,6 +3608,7 @@
       <button id="invdicht">Verder</button>
     </div>
   </div>
+  <div id="speeropt"><div class="sodoos"><strong>Spear settings</strong><div id="sorijen"></div><button id="sodicht">Back</button></div></div>
   <div id="pause">
     <strong>Pauze</strong>
     <button id="pzresume">Verder</button>
@@ -3620,6 +3638,7 @@
         een trage machine.</span>
       <button id="pzsound">Muziek aan</button>
       <button id="pzonst">Immortal: off</button>
+      <button id="pzspeeropt">Spear settings</button>
       <span class="hint">Immortal: hits still land, but you lose no lives. Fall into a ravine and you are back on the edge.</span>
       <button id="pzcfgreset">Terug naar standaard</button>
       <button id="pzmesbtn">Mes: reacties</button>
@@ -48470,39 +48489,64 @@ for (const k of ISLOT.dingen) INV_DING['isl_' + k] = { naam: ISLOT.info[k].naam,
   uitleg: () => (MPC_WINKEL_KIV[k] || {}).uitleg + ' ' + (islot[0] === k ? 'It is in slot R.' : islot[1] === k ? 'It is in slot T.' : 'Put it in slot R or T to use it with that key.') };
 
 function invHud(){ invKnopEl.classList.toggle('gif', gifHits > 0); if (invUIAan) invUIToon(); }
-// de schakelaar onder de speren: ruimte houden voor je speciale speren (speerRuimte), alleen voor wie met de speer speelt
-// de drie speeropties onder de speren (alleen met de speer): ruimte houden, de toets om toch te pakken, de speer altijd in de hand.
-// Mouse-over of een klik zet de uitleg in het paneel, en elke knop heeft hem ook als tooltip.
-const SPEER_OPT = {
-  ruimte: { knop: 'invruimte', naam: () => 'Keep room for special spears: ' + (speerRuimte ? 'On' : 'Off'), aan: () => speerRuimte,
-    klik: () => speerRuimteZet(!speerRuimte),
+// ---- Spear settings: de speeropties op een plek (SPEER_OPT, zie notities/speer-inventory.md) ----
+// Op verzoek (11-12-2026): de opties staan niet meer als losse knoppen in de inventory maar in een eigen paneel, met de
+// uitleg bij elke optie. Drie ingangen naar hetzelfde paneel: de knop Spear settings in de inventory (alleen met de speer),
+// de rij Spear in Settings in het hoofdmenu, en Spear settings in Instellingen in de pauze. Back of Escape sluit het en je
+// staat weer waar je was. Een nieuwe speeroptie krijgt hier een regel: naam, de keuzes, de stand en de uitleg.
+const SPEER_OPT = [
+  { naam: 'Keep room for special spears', keuzes: [['Off', false], ['On', true]], stand: () => speerRuimte, zet: v => speerRuimteZet(v),
     uitleg: () => 'While your Pathfinder Spear, Shield Piercer or Ardhi\'s Reach lies somewhere else, you do not pick up another spear '
-      + 'if it would take the spot you need to carry yours back. Need it anyway? ' + speerDwingNaam() + ' picks it up.' },
-  dwing: { knop: 'invdwing', naam: () => 'Take anyway: ' + speerDwingNaam(), aan: () => false, zie: () => speerRuimte,
-    klik: () => speerDwingToetsZet(speerDwingToets === '3' ? 'ctrl' : '3'),
-    uitleg: () => 'The key that picks up a spear anyway when Keep room holds it back. Click to switch between Ctrl+E and 3. '
-      + '3 (above E) works while sprinting and has no browser shortcut; with Ctrl+E, hitting W by accident closes the tab (Ctrl+W).' },
-  altijd: { knop: 'invaltijd', naam: () => 'Always hold spear: ' + (speerAltijd ? 'On' : 'Off'), aan: () => speerAltijd,
-    klik: () => speerAltijdZet(!speerAltijd),
+      + '(from the ground, a rack or a skeleton) if it would take the spot you need to carry yours back. With an empty hand you can '
+      + 'still take one as long as a spot stays free, and a special spear itself you always pick up.' },
+  { naam: 'Take anyway', keuzes: [['Ctrl+E', 'ctrl'], ['3', '3']], stand: () => speerDwingToets, zet: v => speerDwingToetsZet(v), aan: () => speerRuimte,
+    uitleg: () => 'The key that picks up a spear anyway when Keep room holds it back, right away. 3 (above E) works while sprinting and '
+      + 'has no browser shortcut; with Ctrl+E, hitting W by accident closes the tab (Ctrl+W).' },
+  { naam: 'Always hold spear', keuzes: [['Off', false], ['On', true]], stand: () => speerAltijd, zet: v => speerAltijdZet(v),
     uitleg: () => 'On: E never puts your spear away, so you always have it ready. E still picks up spears, opens doors and the rest.' }
-};
-function invOptUitleg(o){
-  document.getElementById('invnaam').textContent = o.naam();
-  document.getElementById('invsfeer').textContent = ''; document.getElementById('invbron').textContent = '';
-  document.getElementById('invuitleg').textContent = o.uitleg();
-}
-function invRuimteToon(){
-  const geen = STOK_AAN || !!(level && level.geenSpeer);
-  for (const k in SPEER_OPT){
-    const o = SPEER_OPT[k], b = document.getElementById(o.knop);
-    if (!b.onclick){
-      b.onclick = () => { o.klik(); invUIToon(); invOptUitleg(o); };
-      b.onmouseenter = () => { b.title = o.uitleg(); invOptUitleg(o); };   // mouse-over: de uitleg in het paneel, zoals bij de stokken
+];
+let speerOptAan = false;
+function speerOptToon(){
+  const el = document.getElementById('sorijen');
+  el.innerHTML = '';
+  for (const o of SPEER_OPT){
+    const rij = document.createElement('div'), uit = o.aan && !o.aan();
+    rij.className = 'sorij' + (uit ? ' uit' : '');
+    const kop = document.createElement('div'); kop.className = 'sokop';
+    const b = document.createElement('b'); b.textContent = o.naam; kop.appendChild(b);
+    const seg = document.createElement('span'); seg.className = 'soseg';
+    for (const [tekst, v] of o.keuzes){
+      const k = document.createElement('button'); k.type = 'button'; k.textContent = tekst;
+      if (o.stand() === v) k.className = 'on';
+      k.onclick = () => { o.zet(v); speerOptToon(); if (invUIAan) invUIToon(); };
+      seg.appendChild(k);
     }
-    b.classList.toggle('weg', !!(geen || (o.zie && !o.zie())));
-    b.classList.toggle('aan', o.aan());
-    b.textContent = o.naam(); b.title = o.uitleg();
+    kop.appendChild(seg); rij.appendChild(kop);
+    const u = document.createElement('span'); u.textContent = o.uitleg() + (uit ? ' (Only with Keep room for special spears on.)' : '');
+    rij.appendChild(u);
+    el.appendChild(rij);
   }
+}
+function speerOptOpen(){ speerOptAan = true; speerOptToon(); document.getElementById('speeropt').classList.add('on'); }
+function speerOptDicht(){
+  if (!speerOptAan) return;
+  speerOptAan = false; document.getElementById('speeropt').classList.remove('on');
+  if (invUIAan) invUIToon();
+}
+document.getElementById('sodicht').onclick = speerOptDicht;
+document.getElementById('btnspeeropt').onclick = speerOptOpen;
+document.getElementById('pzspeeropt').onclick = speerOptOpen;
+// zolang het paneel open is gaan de toetsen niet naar het spel of de inventory; Escape sluit het
+addEventListener('keydown', e => {
+  if (!speerOptAan) return;
+  e.stopImmediatePropagation();
+  if (e.key === 'Escape'){ e.preventDefault(); speerOptDicht(); }
+}, true);
+// de knop Spear settings in de inventory, alleen voor wie met de speer speelt
+function invRuimteToon(){
+  const b = document.getElementById('invruimte');
+  if (!b.onclick){ b.onclick = speerOptOpen; b.title = 'Keep room for special spears, the key to take one anyway, always hold your spear'; }
+  b.classList.toggle('weg', !!(STOK_AAN || (level && level.geenSpeer)));
 }
 function invUIToon(){
   const sperenL = invSperenToon();
