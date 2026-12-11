@@ -56,9 +56,13 @@ met de tas van Kivuli als stijlreferentie, van wit geknipt); het lontje brandt i
 - **Lobby**: aan staat hij deinend boven je Amir (en op je kaartje bij de anderen, `{t: 'bom', aan}`, ook naar een nieuwe gast en een
   terugkomer); Amir staat dan iets kleiner (`BOMMER.krimp`) zodat hij erboven past. Het hoofd wordt per plaatje gemeten (`bomKop`:
   de bovenste brede strook, niet de speerpunt).
-- **In het spel**: Y geeft hem 3 s boven je hoofd (`bomY`, `BOMMER.duur`), met een pop erin en wegpoffen aan het eind; met de
-  stokken samen met de flex (`stokFlex`), met de speer alleen het bommetje (Mkuki heeft nog geen flex). Boven je levensbalk
-  (`bomAmirTeken`); bij een teamgenoot boven zijn naambordje (`{t: 'bomy'}`, `bomAnderTeken`). Uit of niet gekocht: Y doet wat het deed.
+- **In het spel**: emote 2 van het emote-menu (`EMOTE`, Y en dan 2, of klikken): 3 s boven je hoofd (`bomY`, `BOMMER.duur`), als je
+  hem hebt gekocht (het vinkje is alleen voor de lobby), met een pop erin en wegpoffen aan het eind. Boven je levensbalk
+  (`bomAmirTeken`); bij een teamgenoot boven zijn naambordje (`{t: 'bomy'}`, `bomAnderTeken`).
+- **Het emote-menu** (`EMOTE`, 11-12-2026): Y opent een balkje met vijf vakjes, 1 tot 5 kiest (`e.code` Digit, dus ook AZERTY),
+  of klikken; het sluit na 3 s, na een keuze of met nog eens Y. 1 is de flex (de emoji als icoontje, alleen met de stokken,
+  `stokFlex`; Mkuki heeft nog geen flex), 2 de Rosa Jihad Bomber, 3 tot 5 nog leeg. In de sandbox met de speer en in
+  Test 60 blijft Y het oefendoel.
 
 ## De huidtinten (`HUID`, 04-12-2026)
 
