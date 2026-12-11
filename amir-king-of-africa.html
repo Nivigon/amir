@@ -90352,7 +90352,8 @@ function ppKleur(id){ return MP_NAAM.kleur[id] || '#b98c62'; }
 // (stokFlex), met de speer alleen het bommetje; de anderen zien hem ook ({t: 'bomy'}). De plaat komt uit Grok (cb6f5329),
 // geknipt van wit; het lontje vonkt in code (BOMMER.vonk: waar de vonk zit, als deel van de plaat).
 const BOMMER = { id: 'bommer', naam: 'Rosa Jihad Bomber', src: 'items/bommer/bommer.png', key: 'amir.bommer',
-  duur: 3, hoog: 0.3, lobby: 0.2, krimp: 0.8, vonk: [0.66, 0.05], pop: 0.22, weg: 0.25 };
+  duur: 3, hoog: 0.3, lobby: 0.2, krimp: 0.8, vonk: [0.66, 0.05], pop: 0.22, weg: 0.25,
+  vonkjes: { n: 8, duur: 0.7, ver: 0.4, maat: 0.03 } };   // de vonkjes van het brandende lontje: hoeveel, hoe lang elk leeft (s), hoe ver (deel van de hoogte)
 let bomImg = null, bomT = -1;
 function bomLaad(){ if (!bomImg){ bomImg = new Image(); bomImg.src = BOMMER.src; } return bomImg; }
 function bomAan(){ let v = null; try { v = localStorage.getItem(BOMMER.key); } catch (e){} return v === '1' && ppHeeft(BOMMER.id); }
@@ -90402,6 +90403,18 @@ function bomTeken(g, cx, onder, hoog, t, nu){
   gr.addColorStop(0, 'rgba(255,250,215,0.95)'); gr.addColorStop(0.4, 'rgba(255,200,90,0.55)'); gr.addColorStop(1, 'rgba(255,140,40,0)');
   g.globalCompositeOperation = 'lighter'; g.fillStyle = gr;
   g.beginPath(); g.arc(vx, vy, r, 0, Math.PI * 2); g.fill();
+  // het lontje brandt: een warme gloed op de bovenkant van de bol en kleine vonkjes die wegspatten en uitdoven
+  // (BOMMER.vonkjes, vaste banen per vonkje, dus geen kans nodig); hij gaat nooit af
+  const gl = g.createRadialGradient(vx, vy, 0, vx, vy, h * 0.5);
+  gl.addColorStop(0, 'rgba(255,170,70,' + (0.16 * fl).toFixed(3) + ')'); gl.addColorStop(1, 'rgba(255,120,40,0)');
+  g.fillStyle = gl; g.beginPath(); g.arc(vx, vy, h * 0.5, 0, Math.PI * 2); g.fill();
+  const V = BOMMER.vonkjes;
+  for (let i = 0; i < V.n; i++){
+    const f = (sec / V.duur + i / V.n) % 1, hoek = -Math.PI / 2 + Math.sin(i * 2.399) * 1.25;
+    const afst = h * V.ver * f, x = vx + Math.cos(hoek) * afst, y = vy + Math.sin(hoek) * afst + h * 0.25 * f * f;
+    g.fillStyle = 'rgba(255,' + (230 - 110 * f | 0) + ',' + (140 - 120 * f | 0) + ',' + (1 - f).toFixed(3) + ')';
+    g.beginPath(); g.arc(x, y, Math.max(0.8, h * V.maat * (1 - f)), 0, Math.PI * 2); g.fill();
+  }
   g.restore();
 }
 // mijn Amir in het spel: boven zijn levensbalk (amirHpBalk) of anders net boven zijn hoofd
