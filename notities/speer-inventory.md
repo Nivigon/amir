@@ -48,6 +48,16 @@ Kop in de HTML: `// ---- de speervolgorde: ...`, direct na `rugUpdate`.
   en anders achteraan op je rug, en na een worp komt de voorste van je rug. Hold first zet hem weer aan, met die soort als
   priority. Z werkt in allebei. Standaard aan, voor de hele sessie. Terloops: de knop Slot T had geen verbergregel en stond
   er altijd; nu verdwijnt hij net als de andere knoppen (`#invslott.weg`).
+- **Ruimte houden voor speciale speren** (11-12-2026, op verzoek; `speerRuimte`, `speerRuimteWeiger`, `speerSpeciaalElders`,
+  `speerPlekVrij`, `invRuimteToon`): in de inventory onder de speren de schakelaar **Keep room for special spears** (alleen met
+  de speer, niet in een level met `geenSpeer`), standaard uit, bewaard in `localStorage` (`amir_speerRuimte`). Aan weigert E
+  een andere speer (los, van een rek, uit een skelet: `losTrek`, `rekTrek`, `skeletTrek`) als je daarna minder plekken over
+  hebt (hand plus rug) dan er speciale speren van jou ergens anders liggen. Speciaal is `SPEER_SPECIAAL`: Pathfinder, Shield
+  Piercer, Ardhi's Reach (niet de gekochte gele speer of de skeletspeer). Elders telt: los op de grond, `jav` en `jav2` (in de
+  lucht, de grond, een wand, een lijk) en met een lege hand `spearX` of een speer in een ravijn. De speer wiebelt met "Keeping
+  room for your ..."; staat je eigen geworpen speer er ook, dan valt E door naar `eigenSpeerPak`. Een speciale speer zelf raap
+  je altijd op. Bedoeling: niet per ongeluk een gewone speer oprapen en dan je Pathfinder niet meer kwijt kunnen.
+  Test: `node tools/speer_ruimte_test.js`. Terloops: de knop Drop had geen verbergregel en stond er altijd (`#invweg.weg`).
 - **De Pathfinder als bezit**: `koop.pathfinder` telt hoeveel je er kocht (een per speerplek, `pfAantal`). `pfStap` maakt
   zoveel van de gewone speren die je draagt Pathfinder-speren als je er bezit min wat er al is (`pfTel`: hand, rug, in de
   lucht, los op de grond). Zo ben je hem nooit echt kwijt: weg in een rivier of na een revive komt hij terug op de

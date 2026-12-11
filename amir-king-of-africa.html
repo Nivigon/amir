@@ -1361,7 +1361,9 @@
   #invnaam{font-size:18px;font-weight:800}
   #invuitleg{font-size:14px;color:rgba(242,232,213,.8)}
   #invsfeer{text-align:center;max-width:320px}
-  #invgebruik.weg,#invslotr.weg,#invslott.weg,#invprio.weg{display:none}
+  #invgebruik.weg,#invslotr.weg,#invslott.weg,#invprio.weg,#invruimte.weg,#invweg.weg{display:none}
+  #invruimte{font-size:12px;padding:4px 10px;opacity:.85}
+  #invruimte.aan{border-color:#f2c75a;color:#f2c75a;opacity:1}
   /* de stokken in de inventory (STOK_INFO) */
   .invspeer.stok{height:78px}
   .invspeer.stok img{max-height:44px;width:auto;max-width:130px}
@@ -3576,6 +3578,7 @@
     <div class="invdoos">
       <strong>Inventory</strong>
       <div id="invsperen"></div>
+      <button id="invruimte" class="weg"></button>
       <div id="invvakken"></div>
       <div id="invinfo">
         <span id="invnaam">Kies een vak</span>
@@ -19740,6 +19743,11 @@ function eigenSpeerNeer(){
 function losTrek(){
   const sp = losBij();
   if (!sp) return false;
+  const ruimte = speerRuimteWeiger(sp.blauw);         // ruimte houden voor je speciale speren (speerRuimte)
+  if (ruimte){
+    if (speerRuimteEigen()) return false;             // je eigen speer ligt er ook: E pakt die (eigenSpeerPak)
+    sp.wiebel = 0.5; playNee(); speerRuimteHint(ruimte); return true;
+  }
   if (spearFound){                                    // hand is vol: op de rug, als daar nog plek is
     if (rugErbij(sp.blauw)){
       losseSperen.splice(losseSperen.indexOf(sp), 1);
@@ -19918,6 +19926,11 @@ function rekBij(){
 function rekTrek(){
   const r = rekBij();
   if (!r) return false;
+  const ruimte = speerRuimteWeiger(false);            // ruimte houden voor je speciale speren (speerRuimte)
+  if (ruimte){
+    if (speerRuimteEigen()) return false;
+    r.wiebel = WAPENREK.wiebel; playNee(); speerRuimteHint(ruimte); return true;
+  }
   if (spearFound){
     if (rugErbij(false)){
       r.n--; r.uit = { i: r.n, t: WAPENREK.uit };
@@ -20007,6 +20020,8 @@ function skeletTrek(){
   const s = skeletBij();
   if (!s) return false;
   if (s.staat === 'trek') return true;
+  const ruimte = speerRuimteWeiger(true);             // ruimte houden voor je speciale speren (speerRuimte)
+  if (ruimte){ s.wiebel = 0.5; playNee(); speerRuimteHint(ruimte); return true; }
   if (spearFound && !(rugAan() && !rugVol())){ s.wiebel = 0.5; playNee(); flashHint(rugAan() ? 'Je hand en je rug zijn vol' : 'Je hebt al een speer'); return true; }
   s.staat = 'trek'; s.t = 0; skTrek = s;
   flashHint('Houd E vast om de speer eruit te trekken');
@@ -28360,6 +28375,42 @@ function speerVoorop(blauw){
 }
 // in de inventory: de voorkeur uit (het spel wisselt niets meer vanzelf)
 function speerPrioUit(){ speerPrio = false; speerOrdeVuil = false; }
+// ---- ruimte houden voor je speciale speren (speerRuimte, zie notities/speer-inventory.md) ----
+// Op verzoek (11-12-2026): in de inventory zet een speerspeler "Keep room for special spears" aan. Ligt een van zijn
+// speciale speren (Pathfinder, Shield Piercer, Ardhi's Reach) ergens anders (in de lucht, in de grond, in een wand of
+// lijk, los op de grond, in een ravijn), dan raapt hij geen andere speer op (los, van een rek of uit een skelet) als hij
+// daarna geen plek meer heeft voor die speciale speren. Een lege hand mag dus nog een gewone speer pakken zolang er een
+// plek overblijft. Een speciale speer zelf raap je altijd op. Standaard uit; de keuze blijft bewaard (localStorage).
+const SPEER_SPECIAAL = ['pathfinder', 'piercer', 'ardhi'];
+let speerRuimte = false;
+try { speerRuimte = localStorage.getItem('amir_speerRuimte') === '1'; } catch (e) {}
+function speerRuimteZet(aan){
+  speerRuimte = !!aan;
+  try { localStorage.setItem('amir_speerRuimte', speerRuimte ? '1' : '0'); } catch (e) {}
+}
+function speerSpeciaal(blauw){ return SPEER_SPECIAAL.indexOf(speerSoortId(blauw)) >= 0; }
+// je speciale speren die niet in je hand of op je rug zitten, als lijst van soorten
+function speerSpeciaalElders(){
+  const l = [];
+  for (const sp of losseSperen) if (sp.soort === 'eigen' && speerSpeciaal(sp.blauw)) l.push(sp.blauw);
+  if (jav){ if (speerSpeciaal(jav.blauw)) l.push(jav.blauw); }
+  else if (!spearFound && (spearX !== null || javLost > 0) && speerSpeciaal(speerBlauw)) l.push(speerBlauw);
+  if (jav2 && speerSpeciaal(jav2.blauw)) l.push(jav2.blauw);
+  return l;
+}
+// hoeveel speren je nog kunt dragen: de hand plus de rug
+function speerPlekVrij(){
+  return 1 + (rugAan() ? RUG_MAX : 0) - (spearFound ? 1 : 0) - (rugAan() ? rugSperen.length : 0);
+}
+// mag deze speer (zijn soort) nu niet opgeraapt worden? Dan de naam van de speciale speer die de plek krijgt, anders null
+function speerRuimteWeiger(blauw){
+  if (!speerRuimte || STOK_AAN || speerSpeciaal(blauw)) return null;
+  const el = speerSpeciaalElders();
+  return el.length && speerPlekVrij() - 1 < el.length ? speerNaam(el[0]) : null;
+}
+// staat je eigen geworpen speer binnen bereik, zodat E die oppakt in plaats van te weigeren (eigenSpeerPak)
+function speerRuimteEigen(){ return spearNear() && (!spearFound || !!(jav && jav.rug)); }
+function speerRuimteHint(naam){ flashHint('Keeping room for your ' + naam); }
 
 // ---- de tweede speer: vlak na een worp meteen een tweede (Second Spear en Tumbling Spear, Mkuki) ----
 // Druk F nog eens binnen DUBBEL.venster na het loslaten en Amir grijpt over zijn schouder een speer van zijn rug en
@@ -48386,8 +48437,25 @@ for (const k of ISLOT.dingen) INV_DING['isl_' + k] = { naam: ISLOT.info[k].naam,
   uitleg: () => (MPC_WINKEL_KIV[k] || {}).uitleg + ' ' + (islot[0] === k ? 'It is in slot R.' : islot[1] === k ? 'It is in slot T.' : 'Put it in slot R or T to use it with that key.') };
 
 function invHud(){ invKnopEl.classList.toggle('gif', gifHits > 0); if (invUIAan) invUIToon(); }
+// de schakelaar onder de speren: ruimte houden voor je speciale speren (speerRuimte), alleen voor wie met de speer speelt
+function invRuimteToon(){
+  const b = document.getElementById('invruimte');
+  if (!b.onclick) b.onclick = () => {
+    speerRuimteZet(!speerRuimte); invUIToon();
+    document.getElementById('invnaam').textContent = 'Keep room for special spears';
+    document.getElementById('invsfeer').textContent = ''; document.getElementById('invbron').textContent = '';
+    document.getElementById('invuitleg').textContent = speerRuimte
+      ? 'On: while your Pathfinder Spear, Shield Piercer or Ardhi\'s Reach lies somewhere else, you do not pick up other spears '
+        + '(from the ground, a rack or a skeleton) if that would leave no room to carry it back.'
+      : 'Off: you pick up any spear while you have room, even if a special spear of yours still lies somewhere else.';
+  };
+  b.classList.toggle('weg', STOK_AAN || !!(level && level.geenSpeer));
+  b.classList.toggle('aan', speerRuimte);
+  b.textContent = 'Keep room for special spears: ' + (speerRuimte ? 'On' : 'Off');
+}
 function invUIToon(){
   const sperenL = invSperenToon();
+  invRuimteToon();
   const lijst = invLijst(), vak = document.getElementById('invvakken');
   if (invKeus >= lijst.length) invKeus = -1;
   vak.innerHTML = '';
