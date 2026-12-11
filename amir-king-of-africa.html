@@ -362,6 +362,15 @@
   #start.mpsolo #mpnamenlab{display:none}
   #mpbomlab{display:none;align-items:center;gap:6px;color:rgba(242,232,213,.8);font-size:12px;cursor:pointer}   /* de Rosa Jihad Bomber (BOMMER), alleen als je hem hebt */
   #mpbomlab.on{display:flex}
+  #emotebar{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);display:none;gap:8px;z-index:60;pointer-events:auto}   /* het emote-menu (EMOTE) */
+  #emotebar.on{display:flex}
+  #emotebar .emv{position:relative;width:66px;height:74px;box-sizing:border-box;background:rgba(32,22,14,.86);border:2px solid #b98c62;border-radius:10px;color:#f2e8d5;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-family:inherit}
+  #emotebar .emv b{position:absolute;top:2px;left:6px;font-size:12px;color:#e9c46a}
+  #emotebar .emv i{font-style:normal;font-size:30px;line-height:38px;height:38px;display:flex;align-items:center}
+  #emotebar .emv img{height:36px}
+  #emotebar .emv span{font-size:9px;line-height:1.1;text-align:center;max-width:62px}
+  #emotebar .emv.dicht{opacity:.45;filter:grayscale(.7)}
+  #emotebar .emv.leeg{opacity:.3;cursor:default}
   #mpbomlab img{height:18px}
   /* het team in de lobby: per speler een heldenkaart met zijn Amir in een gloed van zijn broekkleur (--kl), naam, broek,
      wapen en onderaan een strook met Host, Ready of Not ready (mpTeamToon). Wisselt hij iets, dan licht de kaart op (.wissel) */
@@ -34711,8 +34720,8 @@ addEventListener('keydown', e => {
   if ((e.key === 'z' || e.key === 'Z') && !STOK_AAN){ if (!e.repeat) speerWissel(); return; }   // de wisselknop: de volgende speer van je rug in je hand (zie "de speervolgorde")
   if ((e.key === 'c' || e.key === 'C') && level && level.rolTenue && !sandbox){ if (!e.repeat) rolStart(level.rolTenue); return; }   // de rol in het tenue (Test 85)
   if ((e.key === 'x' || e.key === 'X') && duwAan()){ if (!e.repeat) duwStart(); return; }   // de duw: de draaislag als ability (DUW)
-  if ((e.key === 'y' || e.key === 'Y') && !e.repeat) bomY();   // de Rosa Jihad Bomber 3 s boven je hoofd, als je hem hebt en aan hebt staan (BOMMER)
-  if ((e.key === 'y' || e.key === 'Y') && stokAan() && !(level && level.rolWorpProef)){ if (!e.repeat) stokFlex(); return; }   // Y met de stokken: de draai (flexen)
+  if (emoteOpen() && /^Digit[1-5]$/.test(e.code)){ e.preventDefault(); if (!e.repeat) emoteKies(+e.code.slice(5)); return; }   // het emote-menu staat open: 1 tot 5 kiest (EMOTE)
+  if ((e.key === 'y' || e.key === 'Y') && !(level && level.rolWorpProef) && !(sandbox && !stokAan())){ if (!e.repeat) emoteWissel(); return; }   // Y: het emote-menu (1 de flex, 2 de Rosa Jihad Bomber)
   if ((e.key === 'y' || e.key === 'Y') && (sandbox || (level && level.rolWorpProef))){ if (!e.repeat) rolDoelZet(); return; }   // een oefendoel neerzetten (Y: T is itemslot 2)
   if (sandbox && (e.key === 'j' || e.key === 'J')){ if (!e.repeat) bavAfzetWissel(); return; }   // de afzet van de baviaan
   if (sandbox && (e.key === 'k' || e.key === 'K')){ if (!e.repeat) bavSchudNu(); return; }   // het hoofdschudden meteen
@@ -90373,9 +90382,9 @@ function bomVinkToon(){
   v.checked = bomAan();
   if (bomAan()) bomLaad();
 }
-// Y: 3 s het bommetje (alleen als je hem hebt en aan hebt staan); de anderen in Multiplayer zien hem ook
+// emote 2 (Y, dan 2): 3 s het bommetje, als je hem hebt gekocht (het vinkje is voor de lobby); de anderen in Multiplayer zien hem ook
 function bomY(){
-  if (!bomAan() || dead) return false;
+  if (!ppHeeft(BOMMER.id) || dead) return false;
   bomLaad(); bomT = performance.now();
   if (pvp && pvp.mij != null && pvp.fase !== 'lobby') pvpZend({ t: 'bomy' });
   return true;
@@ -90432,6 +90441,45 @@ function bomAnderTeken(p, sx, onder, scale){
   const nu = performance.now(), t = (nu - t0) / 1000;
   if (t > BOMMER.duur){ delete bomYLijst()[p]; return; }
   bomTeken(ctx, sx, onder, CHAR_H * scale * BOMMER.hoog, t, nu);
+}
+// ---- emotes: Y opent een balkje met vijf vakjes, 1 tot 5 kiest (EMOTE) ----
+// Op verzoek van de opdrachtgever (11-12-2026). Vakje 1 is de flex (het icoontje is de emoji, geen plaatje), alleen met de
+// stokken (stokFlex; Mkuki heeft nog geen flex), vakje 2 de Rosa Jihad Bomber als je hem hebt (bomY), 3 tot 5 zijn nog leeg.
+// Het balkje sluit na EMOTE.open seconden, na een keuze, of met nog eens Y. Ook met de muis aan te klikken. In de sandbox
+// met de speer en in Test 60 blijft Y het oefendoel (rolDoelZet).
+const EMOTE = { open: 3, vakken: [
+  { naam: 'Flex', icoon: '💪', kan: () => stokAan(), doe: () => stokFlex(), nog: 'Sticks only' },
+  { naam: 'Rosa Jihad Bomber', img: BOMMER.src, kan: () => ppHeeft(BOMMER.id), doe: () => bomY(), nog: 'Play Points Shop' },
+  null, null, null ] };
+let emoteEl = null, emoteKlok = null;
+function emoteOpen(){ return !!emoteEl && emoteEl.classList.contains('on'); }
+function emoteBouw(){
+  if (emoteEl) return;
+  emoteEl = document.createElement('div'); emoteEl.id = 'emotebar';
+  EMOTE.vakken.forEach((v, i) => {
+    const d = document.createElement('div'); d.className = 'emv' + (v ? '' : ' leeg');
+    d.innerHTML = '<b>' + (i + 1) + '</b><i>' + (v ? (v.img ? '<img src="' + v.img + '" alt="">' : v.icoon) : '') + '</i><span>' + (v ? v.naam : '') + '</span>';
+    d.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); emoteKies(i + 1); });
+    emoteEl.appendChild(d);
+  });
+  document.body.appendChild(emoteEl);
+}
+function emoteToon(){
+  emoteBouw();
+  [...emoteEl.children].forEach((d, i) => {
+    const v = EMOTE.vakken[i]; if (!v) return;
+    const kan = v.kan(); d.classList.toggle('dicht', !kan);
+    d.title = kan ? v.naam : v.nog;
+  });
+  emoteEl.classList.add('on');
+  clearTimeout(emoteKlok); emoteKlok = setTimeout(emoteSluit, EMOTE.open * 1000);
+}
+function emoteSluit(){ clearTimeout(emoteKlok); if (emoteEl) emoteEl.classList.remove('on'); }
+function emoteWissel(){ if (emoteOpen()) emoteSluit(); else if (!dead) emoteToon(); }
+function emoteKies(n){
+  const v = EMOTE.vakken[n - 1];
+  emoteSluit();
+  if (v && v.kan()) v.doe();
 }
 // in de lobby: boven het hoofd van de Amir op een kaartje. Het hoofd is de bovenste rij met een brede strook inhoud in zijn
 // vak (de punt van de speer is smal en steekt hoger uit), een keer gemeten per plaatje: [x, y] als deel van het vak
@@ -90510,7 +90558,7 @@ function ppWinVul(){
     const heeft = ppHeeft(BOMMER.id), prijs = PP.prijs[BOMMER.id], aan = bomAan();
     const knop = heeft ? '<button type="button" data-bomvink="1">' + (aan ? 'On \u2713' : 'Off') + '</button>'
       : '<button type="button" data-koopbom="1"' + (pp.punten != null && pp.punten >= prijs && !pp.fout ? '' : ' disabled') + '>\u25C6 ' + prijs + '</button>';
-    h += '<p class="mpkop">Fun</p><small class="pptekst">Above your head in the lobby, and for 3 seconds when you press Y in the game.</small><div class="ppkaarten">'
+    h += '<p class="mpkop">Fun</p><small class="pptekst">Switch it on to wear it above your head in the lobby. In the game it is emote 2: press Y, then 2.</small><div class="ppkaarten">'
       + '<div class="ppkaart' + (heeft ? '' : ' dicht') + '"><i style="background:url(' + BOMMER.src + ') center/contain no-repeat"></i><span>' + esc(BOMMER.naam) + (heeft ? '' : ' \uD83D\uDD12') + '</span>' + knop + '</div></div>';
   }
   const titels = ppTitels(), mijnT = pvp.titel[pvp.mij] || '';
