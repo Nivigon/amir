@@ -28854,6 +28854,11 @@ function javGapNear(x){                      // het ravijn waar hij in verdween
   return null;
 }
 let javLostBlauw = false;                    // het vaantje van de speer die weg is (de hand kan intussen een andere hebben)
+// de speer die na kwijt terugkomt ligt op spearX zonder jav, met zijn soort in speerBlauw: hij telt mee bij ardhiTel, pfTel
+// en spTel (anders gaven die zijn soort aan een andere speer, en had je er na het oprapen twee). Alleen deze plek: een
+// andere spearX zonder jav (de arenavloer) heeft een oude speerBlauw
+let spearXTerug = null;
+function speerTerugLigt(){ return spearX != null && !jav && !spearFound && spearX === spearXTerug; }
 function javLose(g){                         // water, ravijn of buiten de wereld
   javOver = g ? { g, dir: jav ? jav.dir : (facing === 1 ? 1 : -1) } : null;
   javLostBlauw = jav ? (jav.breek ? 'kapot' : (jav.blauw || false)) : speerBlauw;   // kapot: een oude speer die op was
@@ -29130,8 +29135,8 @@ function javUpdate(dt, plats, scale){
                        : 'Je speer is terug op vaste grond: E zet hem op je rug');
         return;
       }
-      spearFound = false; spearX = x; spearH = null;
-      if (oudSoort(javLostBlauw)) speerBlauw = javLostBlauw;   // de oude speer komt terug met zijn stand
+      spearFound = false; spearX = x; spearH = null; spearXTerug = x;
+      speerBlauw = javLostBlauw || false;             // hij komt terug met zijn soort (de oude speer met zijn stand)
       flashHint(over ? 'Je speer ligt aan de overkant van het ravijn'
                      : 'Je speer is terug op vaste grond');
     }
@@ -29188,6 +29193,17 @@ function javUpdate(dt, plats, scale){
   for (let k = 0; k < stap; k++){
     if (jav.state === 'vlucht') jav.sa = javAngle(scale);
     const fOud = javFloor(jav.x, plats, jav.h);
+    // De speer begint al in een blok: Amir staat tegen een hoge wand (het huis van het dorpshoofd van The Raid, een
+    // poortwand) en de punt ontstaat 1,15 Amir voor hem, in het blok. De wandtest hieronder ziet dan geen rand en de
+    // speer vloog onzichtbaar door het huis tot hij verloren was (Tom, 11-12-2026). Nu valt hij voor de wand neer
+    if (jav.state === 'vlucht' && fOud > jav.h + 1){
+      const p = plats.find(q => !q.thin && !q.dun && !(q.zweef && q.floatBot != null && jav.h <= q.floatBot)
+                              && jav.x > q.left && jav.x < q.right && q.topH > jav.h);
+      if (p){
+        jav.x = jav.dir === 1 ? p.left - 4 : p.right + 4;   // aan de kant waar hij vandaan kwam
+        jav.state = 'val'; jav.hit = true; jav.vx = 0; jav.vh = 0; spearX = null; spearH = null; return;
+      }
+    }
     const nx = jav.x + jav.vx * sdt;
     if (nx > muurR || nx < muurL){                                   // de rotswand aan de rand
       jav.x = Math.min(muurR, Math.max(muurL, nx));
@@ -31534,6 +31550,13 @@ function pfNu(){ return pfAantal() > 0; }
 // van Reinier (REI.speer), weggeslagen door zijn draaizwaai (ontwVlucht) en kwijt op weg terug (javLost). pfTel, spTel en
 // ardhiTel tellen ze mee; zonder dat gaf pfStap/spStap/ardhiStap de soort aan een andere speer (twee Ardhi's Reach en
 // geen Shield Piercer meer, nadat de piercer in Reinier zat)
+// meer speren van een soort dan je kocht (een speer die zijn soort hield terwijl hij even niet meetelde, verkocht,
+// ongedaan gemaakt, terugkomen na een refresh): terug naar gewoon, de rug eerst, dan de hand. ardhiStap, pfStap, spStap
+function speerSoortTrim(soort, teVeel){
+  for (let i = rugSperen.length - 1; i >= 0 && teVeel > 0; i--) if (rugSperen[i].blauw === soort){ rugSperen[i].blauw = false; teVeel--; speerOrdeVuil = true; }
+  if (teVeel > 0 && spearFound && speerBlauw === soort){ speerBlauw = false; teVeel--; speerOrdeVuil = true; }
+  for (const l of losseSperen) if (teVeel > 0 && l.soort === 'eigen' && l.blauw === soort){ l.blauw = false; teVeel--; }
+}
 function speerEldersTel(is){
   let n = 0;
   if (typeof reinieren !== 'undefined') for (const s of reinieren){
@@ -31548,7 +31571,7 @@ function speerEldersTel(is){
 // hoeveel Pathfinder-speren er nu zijn: in je hand, op je rug, in de lucht en als losse speer op de grond
 function pfTel(){
   const is = b => b === 'pathfinder';
-  let n = (spearFound && is(speerBlauw)) ? 1 : 0;
+  let n = ((spearFound || speerTerugLigt()) && is(speerBlauw)) ? 1 : 0;   // ook je speer die na kwijt terug op de grond ligt
   for (const r of rugSperen) if (is(r.blauw)) n++;
   if (jav && is(jav.blauw)) n++;
   if (jav2 && is(jav2.blauw)) n++;
@@ -31627,6 +31650,7 @@ function pfStap(dt){
     let heb = pfTel();
     for (const r of rugSperen) if (heb < pfN && !r.blauw){ r.blauw = 'pathfinder'; heb++; speerOrdeVuil = true; }
     if (heb < pfN && spearFound && !speerBlauw){ speerBlauw = 'pathfinder'; heb++; speerOrdeVuil = true; }
+    speerSoortTrim('pathfinder', heb - pfN);
   } else if (speerBlauw === 'pathfinder' || rugSperen.some(r => r.blauw === 'pathfinder')){
     if (speerBlauw === 'pathfinder') speerBlauw = false;
     for (const r of rugSperen) if (r.blauw === 'pathfinder') r.blauw = false;
@@ -31676,7 +31700,7 @@ function spAantal(){
 }
 function spTel(){
   const is = b => b === 'piercer';
-  let n = (spearFound && is(speerBlauw)) ? 1 : 0;
+  let n = ((spearFound || speerTerugLigt()) && is(speerBlauw)) ? 1 : 0;   // ook je speer die na kwijt terug op de grond ligt
   for (const r of rugSperen) if (is(r.blauw)) n++;
   if (jav && is(jav.blauw)) n++;
   if (jav2 && is(jav2.blauw)) n++;
@@ -31690,6 +31714,7 @@ function spStap(){
     let heb = spTel();
     for (const r of rugSperen) if (heb < n && !r.blauw){ r.blauw = 'piercer'; heb++; speerOrdeVuil = true; }
     if (heb < n && spearFound && !speerBlauw){ speerBlauw = 'piercer'; heb++; speerOrdeVuil = true; }
+    speerSoortTrim('piercer', heb - n);
   } else if (speerBlauw === 'piercer' || rugSperen.some(r => r.blauw === 'piercer')){
     if (speerBlauw === 'piercer') speerBlauw = false;
     for (const r of rugSperen) if (r.blauw === 'piercer') r.blauw = false;
@@ -32191,7 +32216,7 @@ let ardhiBloomVan = null;                         // tijdens het tekenen van de 
 function ardhiBloomTeken(){ return ardhiBloomVan != null ? ardhiBloomVan : ardhiBloom(); }
 function ardhiTel(){
   const is = b => b === 'ardhi';
-  let n = (spearFound && is(speerBlauw)) ? 1 : 0;
+  let n = ((spearFound || speerTerugLigt()) && is(speerBlauw)) ? 1 : 0;   // ook je speer die na kwijt terug op de grond ligt
   for (const r of rugSperen) if (is(r.blauw)) n++;
   if (jav && is(jav.blauw)) n++;
   if (jav2 && is(jav2.blauw)) n++;
@@ -32310,6 +32335,7 @@ function ardhiStap(dt){
     let heb = ardhiTel();
     for (const r of rugSperen) if (heb < n && !r.blauw){ r.blauw = 'ardhi'; heb++; speerOrdeVuil = true; }
     if (heb < n && spearFound && !speerBlauw){ speerBlauw = 'ardhi'; heb++; speerOrdeVuil = true; }
+    speerSoortTrim('ardhi', heb - n);
   } else if (speerBlauw === 'ardhi' || rugSperen.some(r => r.blauw === 'ardhi')){
     if (speerBlauw === 'ardhi') speerBlauw = false;
     for (const r of rugSperen) if (r.blauw === 'ardhi') r.blauw = false;
@@ -33774,7 +33800,10 @@ function eigenSpeerPak(){
   }
   if (!spearFound){
     if (spearNear()){
-      if (jav && oudSoort(jav.blauw)) speerBlauw = jav.blauw;   // een oude speer houdt zijn stand (zie "de oude speer")
+      // de geworpen speer houdt zijn eigen soort (Ardhi, Pathfinder, Piercer, de stand van een oude speer). Eerst gold dat
+      // alleen voor de oude speer, en kreeg een opgeraapte speer de soort die nog in speerBlauw stond: zo werden het twee
+      // Ardhi's Reach (Tom, 11-12-2026)
+      if (jav) speerBlauw = jav.blauw || false;
       spearFound = true; spear = true; setSpearLabel();
       flashHint(oudHint(speerBlauw, 'gepakt') || 'Speer gepakt! Spatie om te stoten');
       jav = null; javLost = 0; spearX = null; spearH = null;   // ook een geworpen speer
@@ -43576,6 +43605,7 @@ function binnenEBij(px = world){
     return null;
   }
   if (hier.winkel && hier.winkel.geheim && winkelGeheim.achter && winkelImgs && winkelKlaar()){   // achter de toonbank: het doek naar de achterkamer
+    if (winkelMan.anim === 'schap' || winkelGeheim.betrap > 0) return null;   // bij het schap, of terwijl hij je al ziet, haal je het doek nooit (winkelGeheimStap: hij kijkt net op tijd om)
     const dx = winkelGeheimDeurX(hier.winkel, sc), naar = hier.winkel.geheim.naar, ander = Number.isFinite(naar) && binnenBij(naar);
     if (ander && Math.abs(world - dx) < V && Math.abs(ph) < 12) return { soort: 'boog', x: dx, h: 0, doel: { x: naar, h: binnenVloer(naar, 0), face: 1 } };
     return null;
@@ -44598,9 +44628,17 @@ function winkelGeheimStap(dt, kruipt, loopt){
   // gebukt. Voorbij die grens telt elke pixel die je niet gebukt aflegt (lopen, springen, rollen), zonder dat het wegebt:
   // stilstaan tussen de stappen, hoppen of een rol bracht je anders rechtop bij het doek. K.marge vangt een landing op
   const sx = world;
+  // bij het schap (Tom, 11-12-2026): staat hij daar met zijn rug naar je toe, dan mag je het proberen, maar je haalt het nooit.
+  // De landing en het sluipen hoort hij niet meteen; vlak voor het doek, net voor E kan, hoort hij je toch en kijkt hij om
+  // (K.schapBij van de weg naar het doek, plus BINNEN.vang). Rechtop lopen hoort hij wel, zoals overal (G.lawaai hierboven)
+  const schap = winkelMan.anim === 'schap';
+  if (G.achter && schap && !stadTrapFade){
+    const dX = winkelGeheimDeurX(b.winkel, nowScale());
+    if (world - dX < BINNEN.vang + K.schapBij * (b.winkel.x - dX)){ G.sluip = 0; G.sluipX = NaN; dukaBetrap(b, true); return; }
+  }
   if (G.achter && !stadTrapFade){
     const grens = b.winkel.x - K.vrij * (b.winkel.x - winkelGeheimDeurX(b.winkel, nowScale()));
-    if (Number.isFinite(G.sluipX) && world < grens && !kruipt) G.sluip = (G.sluip || 0) + Math.abs(world - G.sluipX);
+    if (Number.isFinite(G.sluipX) && world < grens && !kruipt && !schap) G.sluip = (G.sluip || 0) + Math.abs(world - G.sluipX);
     if (G.sluip > K.marge && winkelGeheimOm()){ G.sluip = 0; G.sluipX = NaN; dukaBetrap(b, true); return; }
   } else G.sluip = 0;
   G.sluipX = G.achter ? sx : NaN;
@@ -44913,7 +44951,8 @@ const WINKEL = {
   // sluip (gebukt) naar het doek: E brengt je naar de achterkamer met een kist met goud. Loop je rechtop achter de toonbank,
   // dan hoort hij je; kijkt hij en sta je erachter, dan zet hij je terug. Voorbij vrij (deel van de weg naar het doek) moet je
   // gebukt: meer dan marge pixels rechtop (lopen, springen, rollen) en hij hoort je (winkelGeheimStap)
-  geheim: { kans: 1, achterKans: 0.1, achterKansSandbox: 0.35, achterin: [4, 5.5], achterNaast: 0.45, betrap: 0.35, hoor: 0.6, vrij: 0.35, marge: 30, sprong: 0.55, doorzicht: 0.55 },
+  geheim: { kans: 1, achterKans: 0.1, achterKansSandbox: 0.35, achterin: [4, 5.5], achterNaast: 0.45, betrap: 0.35, hoor: 0.6, vrij: 0.35, marge: 30, sprong: 0.55, doorzicht: 0.55,
+    schapBij: 0.15 },   // bij het schap kijkt hij om als Amir zo dicht bij het doek is (deel van de weg, plus BINNEN.vang): net voor E kan
   P: 320                   // pixels per Amir in de opgebouwde beelden
 };
 let winkelImgs = null;
@@ -93472,7 +93511,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kistPakt'){ if (!pvp.host) mpcKistPakt(m.i, m.j, m.p); return true; }
   if (m.t === 'kistPakNee'){ const k = kisten[m.i], x = k && k.inhoud && k.inhoud[m.j]; if (buitUI === k) buitUISchud(m.j, x && x.weg ? 'Taken' : BUIT.bijlTekst.nee); return true; }
   if (m.t === 'kistDicht'){ if (!pvp.host) buitKistenDicht(); return true; }   // een nieuwe ronde: open baaskisten dicht (BUIT)
-  if (m.t === 'kistVast'){ const k = kisten[m.i]; if (k) k.mpWacht = false; flashHint('Defeat the enemies first', 1800); return true; }
+  if (m.t === 'kistVast'){ const k = kisten[m.i]; if (k){ k.mpWacht = false; if (k.loot && !k.open && !dead && kistBij() === k){ kistWrikStart(k); return true; } } flashHint('Defeat the enemies first', 1800); return true; }   // de host telt nog vijanden: dan wrikt de gast hem open zoals de host (zijn eigen telling liep achter)
   if (m.t === 'kistNieuw'){ if (!pvp.host) buitKistZet({ x: m.x, h: m.h, loot: m.l }, false); return true; }   // de baaskist (BUIT)
   if (m.t === 'kistNee'){ const k = kisten[m.i]; if (k){ k.mpWacht = false; if (!k.open) kistOpenBeeld(k); } flashHint('Too late: the chest is already open', 2500); return true; }
   if (m.t === 'geef'){ mpcGoudErbij(m.n, pvp.spelers.length > 2 ? 'from ' + mpSpelerNoem(m.p, true) : 'from your teammate'); return true; }
@@ -95119,7 +95158,11 @@ function mpcDraagToon(){
   let h = '<span>YOU CARRY</span>';
   if (l.length){
     h += '<div class="wkdraagrij">';
-    for (const sp of l) h += '<div class="wkdraagspeer' + (sp.hand ? ' hand' : '') + '"><img src="' + invSpeerImg(sp.blauw) + '" alt="">'
+    // met de stokken geeft invSperenLijst de stokken in je handen (stokInfoLijst: {stok, plek}); die toonde hier eerst een
+    // speer met 'Back', met Kovu twee, wat las als twee keer Ardhi's Grip (Tom, 11-12-2026)
+    for (const sp of l) h += sp.stok
+      ? '<div class="wkdraagspeer hand"><img src="' + STOK_INFO[sp.stok].img + '" alt=""><small>' + sp.plek + '</small></div>'
+      : '<div class="wkdraagspeer' + (sp.hand ? ' hand' : '') + '"><img src="' + invSpeerImg(sp.blauw) + '" alt="">'
       + '<small>' + (sp.hand ? 'Hand' : 'Back') + '</small></div>';
     h += '</div>';
   } else if (stokAan()) h += '<small>Your two sticks.</small>';
