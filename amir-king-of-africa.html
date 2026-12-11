@@ -360,6 +360,9 @@
   #mptitelrij:not(.leeg) #mptitelkrijg{display:none}
   #mpnamenlab{display:flex;align-items:center;gap:6px;color:rgba(242,232,213,.8);font-size:12px;cursor:pointer}
   #start.mpsolo #mpnamenlab{display:none}
+  #mpbomlab{display:none;align-items:center;gap:6px;color:rgba(242,232,213,.8);font-size:12px;cursor:pointer}   /* de Rosa Jihad Bomber (BOMMER), alleen als je hem hebt */
+  #mpbomlab.on{display:flex}
+  #mpbomlab img{height:18px}
   /* het team in de lobby: per speler een heldenkaart met zijn Amir in een gloed van zijn broekkleur (--kl), naam, broek,
      wapen en onderaan een strook met Host, Ready of Not ready (mpTeamToon). Wisselt hij iets, dan licht de kaart op (.wissel) */
   #mpteam{display:flex;align-items:flex-end;justify-content:center;gap:12px}
@@ -1853,6 +1856,7 @@
           <div id="mpnaamrij"><input id="mpnaam" maxlength="14" placeholder="Type or roll a name" autocomplete="off" spellcheck="false"><button id="mpnaamrol" type="button" title="Random warrior name" aria-label="Random warrior name">&#9860;</button></div>
           <div id="mptitelrij"><button id="mptitlinks" type="button" aria-label="Previous title">&#9664;</button><span id="mptitelik"></span><button id="mptitrechts" type="button" aria-label="Next title">&#9654;</button><button id="mptitelkrijg" type="button">Buy in shop</button></div>
           <label id="mpnamenlab"><input type="checkbox" id="mpnamen"> Show names above heads</label>
+          <label id="mpbomlab"><input type="checkbox" id="mpbom"> <img src="items/bommer/bommer.png" alt=""> Rosa Jihad Bomber above my head</label>
           <p class="mpkop">Your look</p>
           <div id="mpbroek"><button id="mpbrlinks" type="button" aria-label="Previous colour">&#9664;</button><canvas id="mpbrcv" width="200" height="250"></canvas><button id="mpbrrechts" type="button" aria-label="Next colour">&#9654;</button></div>
           <span id="mpbrnaam"></span>
@@ -34707,6 +34711,7 @@ addEventListener('keydown', e => {
   if ((e.key === 'z' || e.key === 'Z') && !STOK_AAN){ if (!e.repeat) speerWissel(); return; }   // de wisselknop: de volgende speer van je rug in je hand (zie "de speervolgorde")
   if ((e.key === 'c' || e.key === 'C') && level && level.rolTenue && !sandbox){ if (!e.repeat) rolStart(level.rolTenue); return; }   // de rol in het tenue (Test 85)
   if ((e.key === 'x' || e.key === 'X') && duwAan()){ if (!e.repeat) duwStart(); return; }   // de duw: de draaislag als ability (DUW)
+  if ((e.key === 'y' || e.key === 'Y') && !e.repeat) bomY();   // de Rosa Jihad Bomber 3 s boven je hoofd, als je hem hebt en aan hebt staan (BOMMER)
   if ((e.key === 'y' || e.key === 'Y') && stokAan() && !(level && level.rolWorpProef)){ if (!e.repeat) stokFlex(); return; }   // Y met de stokken: de draai (flexen)
   if ((e.key === 'y' || e.key === 'Y') && (sandbox || (level && level.rolWorpProef))){ if (!e.repeat) rolDoelZet(); return; }   // een oefendoel neerzetten (Y: T is itemslot 2)
   if (sandbox && (e.key === 'j' || e.key === 'J')){ if (!e.repeat) bavAfzetWissel(); return; }   // de afzet van de baviaan
@@ -76287,6 +76292,7 @@ function loop(now){
       ardhiHeelTeken(cx + (g.x - world), groundY - (g.h + CHAR_H) * scale, scale, groundY, cx, ardhiHeelAnder[k]);
     }
     if (!exeAmirWeg() && stadTrapAlfa() > 0.5) amirHpBalk(pcx, pbox.t, scale);
+    if (!exeAmirWeg()) bomAmirTeken(pcx, pbox.t, scale);   // Y: de Rosa Jihad Bomber 3 s boven zijn hoofd (BOMMER)
     if (!exeAmirWeg()){ dazedTeken(pcx, pbox.t, scale); reinaBangTeken(pcx, pbox.t, scale); ontwTekstTeken(pcx, pbox.t, scale); }
     if (pvp && pvp.coop && pvp.mij != null) reiAgStreepTeken(pvp.mij, pcx, pbox.t - CHAR_H * scale * 0.2, scale);   // Reinier koos mij net (REI.aggro)   // "Dazed" boven zijn hoofd (DAZED)   // Amir zijn levens boven zijn hoofd (met hpBalk), na de vijanden zodat niets eroverheen tekent
     if (stadAan()){ stadTrapUitLaag(groundY, scale, cx); eindDeurTeken(groundY, scale, cx); }   // de stadstrap: waar je uitkomt, boven de personages
@@ -89458,7 +89464,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -89990,6 +89996,7 @@ function mpLobbyOpen(){
   pvpZend({ t: 'wapen', w: pvp.wapen[pvp.mij] });
   pvp.naam[pvp.mij] = mpNaamEigen(); pvpZend({ t: 'naam', n: pvp.naam[pvp.mij] });
   pvp.titel[pvp.mij] = mpTitelEigen(); pvpZend({ t: 'titel', n: pvp.titel[pvp.mij] || '' }); mpTitelIkToon();
+  bomLijst()[pvp.mij] = bomAan(); pvpZend({ t: 'bom', aan: bomAan() ? 1 : 0 }); bomVinkToon();
   mpNaamVeld(); mpBroekToon(); mpWapenToon(); mpBroekStart();
 }
 function mpLobbyDicht(){ pvpEl('menuPvp').classList.remove('lobby'); pvpEl('start').classList.remove('mplobby', 'mpsolo'); pvpEl('menuPvp').querySelector('.epititle').textContent = 'Multiplayer'; }
@@ -90079,11 +90086,13 @@ function mpBroekStart(){
     const img = stok ? stokBank.staan[0] : broekVbBeelden[Math.floor(now / 1000 * BROEK_VB.fps) % broekVbBeelden.length];
     g.clearRect(0, 0, cv.width, cv.height);
     if (imgReady(img)){
-      const teken = (id, doek, a) => mpAmirTeken(g, cv, img, stok, id, a, false);
+      const kr = bomAan() ? BOMMER.krimp : 1;        // plek boven zijn hoofd voor de Rosa Jihad Bomber (BOMMER)
+      const teken = (id, doek, a) => mpAmirTeken(g, cv, img, stok, id, a, false, kr);
       const f = pvp.broekVan ? Math.min(1, (now - pvp.broekT0) / 1000 / BROEK_VB.over) : 1;
       if (f < 1) teken(pvp.broekVan + (pvp.huid[pvp.mij] ? '~' + pvp.huid[pvp.mij] : ''), mpBroekA, 1);
       teken(pp.open && pp.kijk ? ppKijkId() : mpBroekId(pvp.mij), mpBroekB, pp.open && pp.kijk ? 1 : f);   // in de Wardrobe: passen (PP)
       if (f >= 1) pvp.broekVan = null;
+      if (bomAan()) bomLobbyTeken(g, cv, img, stok, now, kr);   // de Rosa Jihad Bomber boven zijn hoofd (BOMMER)
     }
     mpTeamTeken(now);
     vachtLobbyStap();                                // de outfits van de stoktribe alvast kleuren (VACHT_LOBBY)
@@ -90202,7 +90211,8 @@ pvpEl('mpnaamrol').onclick = mpNaamRol;
 const PP = {
   basis: ['mk1', 'homefinder'],
   prijs: { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
-    huid_ebony: 40, huid_onyx: 40 },   // de huidtinten (HUID)
+    huid_ebony: 40, huid_onyx: 40,      // de huidtinten (HUID)
+    bommer: 1 },                        // de Rosa Jihad Bomber (BOMMER)
   titelPrijs: 1, titelMax: 32, key: 'amir.pp', pinKey: 'amir.pppin',
   // de titels: een ondertitel onder je naam, geen naam (mpTitelZet); de lijst koos de opdrachtgever (06-12-2026), ook uit de oude
   // grappige namen: wie zo'n naam al kocht (naam:<naam>) heeft hem als titel (ppTitels)
@@ -90321,6 +90331,7 @@ function ppToon(){
   mpHuidToon();                                      // wat je bezit kan net binnen zijn: de slotjes bij de tinten
   if (pvp && pvp.mij != null && pvp.titel && !pvp.titel[pvp.mij] && mpTitelEigen()) mpTitelZet(mpTitelEigen());   // en je bewaarde titel
   mpTitelIkToon();
+  bomVinkToon();                                     // de Rosa Jihad Bomber: het vinkje alleen als je hem hebt (BOMMER)
   if (pp.open) ppWinVul();
 }
 // mijn titels: wat ik als titel kocht, plus een oude grappige naam (naam:<naam>) die nu ook een titel is
@@ -90334,6 +90345,110 @@ function ppBezitLijst(voor, alles){
   return ppDesigner() ? [...new Set(alles.concat(eigen))] : eigen;
 }
 function ppKleur(id){ return MP_NAAM.kleur[id] || '#b98c62'; }
+// ---- de Rosa Jihad Bomber: een zwart bommetje met een roze strik boven je hoofd (BOMMER) ----
+// Een grapje uit de Play Points Shop, voor 1 punt (PP.prijs.bommer, ook in PP_PRIJS van het script). Heb je hem, dan zet je hem
+// aan of uit met het vinkje in de lobby of in de shop (amir.bommer, op dit apparaat). Aan: in de lobby staat hij boven je Amir,
+// ook bij de anderen ({t: 'bom', aan}); in het spel geeft Y hem 3 s boven je hoofd, met de stokken samen met de flex
+// (stokFlex), met de speer alleen het bommetje; de anderen zien hem ook ({t: 'bomy'}). De plaat komt uit Grok (cb6f5329),
+// geknipt van wit; het lontje vonkt in code (BOMMER.vonk: waar de vonk zit, als deel van de plaat).
+const BOMMER = { id: 'bommer', naam: 'Rosa Jihad Bomber', src: 'items/bommer/bommer.png', key: 'amir.bommer',
+  duur: 3, hoog: 0.3, lobby: 0.2, krimp: 0.8, vonk: [0.66, 0.05], pop: 0.22, weg: 0.25 };
+let bomImg = null, bomT = -1;
+function bomLaad(){ if (!bomImg){ bomImg = new Image(); bomImg.src = BOMMER.src; } return bomImg; }
+function bomAan(){ let v = null; try { v = localStorage.getItem(BOMMER.key); } catch (e){} return v === '1' && ppHeeft(BOMMER.id); }
+function bomLijst(){ return pvp ? (pvp.bom || (pvp.bom = {})) : {}; }
+function bomYLijst(){ return pvp ? (pvp.bomY || (pvp.bomY = {})) : {}; }
+function bomZet(aan){
+  try { localStorage.setItem(BOMMER.key, aan ? '1' : '0'); } catch (e){}
+  if (aan) bomLaad();
+  if (pvp && pvp.mij != null){ bomLijst()[pvp.mij] = bomAan(); pvpZend({ t: 'bom', aan: bomAan() ? 1 : 0 }); }
+  bomVinkToon();
+}
+// het vinkje in de lobby: alleen als je hem hebt
+function bomVinkToon(){
+  const lab = pvpEl('mpbomlab'), v = pvpEl('mpbom');
+  if (!lab || !v) return;
+  lab.classList.toggle('on', ppHeeft(BOMMER.id));
+  v.checked = bomAan();
+  if (bomAan()) bomLaad();
+}
+// Y: 3 s het bommetje (alleen als je hem hebt en aan hebt staan); de anderen in Multiplayer zien hem ook
+function bomY(){
+  if (!bomAan() || dead) return false;
+  bomLaad(); bomT = performance.now();
+  if (pvp && pvp.mij != null && pvp.fase !== 'lobby') pvpZend({ t: 'bomy' });
+  return true;
+}
+// teken het bommetje met de onderkant op (cx, onder), `hoog` px hoog. t: seconden sinds Y (een pop erin, wegpoffen aan
+// het eind), of null in de lobby (altijd er). Hij deint zacht en de vonk op het lontje flikkert.
+function bomTeken(g, cx, onder, hoog, t, nu){
+  const im = bomLaad();
+  if (!imgReady(im)) return;
+  let s = 1, a = 1;
+  if (t != null){
+    if (t < BOMMER.pop){ const f = t / BOMMER.pop; s = f < 0.7 ? f / 0.7 * 1.15 : 1.15 - (f - 0.7) / 0.3 * 0.15; }
+    else if (t > BOMMER.duur - BOMMER.weg){ s = a = Math.max(0, (BOMMER.duur - t) / BOMMER.weg); }
+  }
+  if (s <= 0) return;
+  const h = hoog * s, w = h * im.naturalWidth / im.naturalHeight, sec = nu / 1000;
+  g.save();
+  g.globalAlpha *= a;
+  g.translate(cx, onder + Math.sin(sec * 4) * hoog * 0.04);
+  g.rotate(Math.sin(sec * 2.3) * 0.06);
+  g.drawImage(im, -w / 2, -h, w, h);
+  const fl = 0.55 + 0.45 * Math.abs(Math.sin(sec * 23) * Math.sin(sec * 7.1));   // de vonk flikkert
+  const vx = -w / 2 + w * BOMMER.vonk[0], vy = -h + h * BOMMER.vonk[1], r = h * 0.12 * fl;
+  const gr = g.createRadialGradient(vx, vy, 0, vx, vy, r);
+  gr.addColorStop(0, 'rgba(255,250,215,0.95)'); gr.addColorStop(0.4, 'rgba(255,200,90,0.55)'); gr.addColorStop(1, 'rgba(255,140,40,0)');
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = gr;
+  g.beginPath(); g.arc(vx, vy, r, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+// mijn Amir in het spel: boven zijn levensbalk (amirHpBalk) of anders net boven zijn hoofd
+function bomAmirTeken(sx, topY, scale){
+  if (bomT < 0) return;
+  const nu = performance.now(), t = (nu - bomT) / 1000;
+  if (t > BOMMER.duur){ bomT = -1; return; }
+  const ah = CHAR_H * scale, balk = !sandbox && HP_BALK && !dead && lives > 0;
+  bomTeken(ctx, sx, topY - (balk ? hpBalkHoog(ah) + ah * 0.16 : ah * 0.04), ah * BOMMER.hoog, t, nu);
+}
+// de andere Amir (Multiplayer): boven zijn naambordje
+function bomAnderTeken(p, sx, onder, scale){
+  const t0 = bomYLijst()[p];
+  if (t0 == null) return;
+  const nu = performance.now(), t = (nu - t0) / 1000;
+  if (t > BOMMER.duur){ delete bomYLijst()[p]; return; }
+  bomTeken(ctx, sx, onder, CHAR_H * scale * BOMMER.hoog, t, nu);
+}
+// in de lobby: boven het hoofd van de Amir op een kaartje. Het hoofd is de bovenste rij met een brede strook inhoud in zijn
+// vak (de punt van de speer is smal en steekt hoger uit), een keer gemeten per plaatje: [x, y] als deel van het vak
+const bomKopMaat = new WeakMap();
+function bomKop(img, stok){
+  let f = bomKopMaat.get(img);
+  if (f) return f;
+  const [sx, sy, sw, sh] = mpAmirVak(img, stok), c = document.createElement('canvas'), W = 96, H = 120;
+  c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+  let d; try { d = g.getImageData(0, 0, W, H).data; } catch (e){ return [0.5, 0]; }
+  f = [0.5, 0];
+  zoek: for (let y = 0; y < H; y++){
+    let x0 = -1;
+    for (let x = 0; x <= W; x++){
+      const vol = x < W && d[(y * W + x) * 4 + 3] > 60;
+      if (vol && x0 < 0) x0 = x;
+      else if (!vol && x0 >= 0){ if (x - x0 >= W * 0.09){ f = [(x0 + x) / 2 / W, Math.max(0, y - H * 0.015) / H]; break zoek; } x0 = -1; }
+    }
+  }
+  bomKopMaat.set(img, f);
+  return f;
+}
+function bomLobbyTeken(g, cv, img, stok, nu, krimp = 1, spiegel = false){
+  const [, , sw, sh] = mpAmirVak(img, stok), k = Math.min(cv.width / sw, cv.height / sh) * krimp, dw = sw * k, dh = sh * k;
+  const [fx, fy] = bomKop(img, stok), hoog = cv.height * BOMMER.lobby;
+  let x = (cv.width - dw) / 2 + dw * fx;
+  if (spiegel) x = cv.width - x;
+  bomTeken(g, x, Math.max(hoog + 2, cv.height - dh + dh * fy - cv.height * 0.01), hoog, null, nu);
+}
 // de Wardrobe: de outfits voor je wapen van nu, de grappige namen en je pin
 function ppWinVul(){
   const w = pvpEl('ppwin'), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -90376,6 +90491,14 @@ function ppWinVul(){
       }
       h += '<button type="button" id="pphuidkopie">Copy for the code</button><textarea id="pphuidtekst" readonly rows="3"></textarea></div>';
     }
+  }
+  // de Rosa Jihad Bomber (BOMMER): kopen, en dan aan of uit
+  {
+    const heeft = ppHeeft(BOMMER.id), prijs = PP.prijs[BOMMER.id], aan = bomAan();
+    const knop = heeft ? '<button type="button" data-bomvink="1">' + (aan ? 'On \u2713' : 'Off') + '</button>'
+      : '<button type="button" data-koopbom="1"' + (pp.punten != null && pp.punten >= prijs && !pp.fout ? '' : ' disabled') + '>\u25C6 ' + prijs + '</button>';
+    h += '<p class="mpkop">Fun</p><small class="pptekst">Above your head in the lobby, and for 3 seconds when you press Y in the game.</small><div class="ppkaarten">'
+      + '<div class="ppkaart' + (heeft ? '' : ' dicht') + '"><i style="background:url(' + BOMMER.src + ') center/contain no-repeat"></i><span>' + esc(BOMMER.naam) + (heeft ? '' : ' \uD83D\uDD12') + '</span>' + knop + '</div></div>';
   }
   const titels = ppTitels(), mijnT = pvp.titel[pvp.mij] || '';
   h += '<p class="mpkop">Titles</p><small class="pptekst">A title stands under your name, above your Amir.</small><div class="ppnamen"><button type="button" id="ppnaamrol"'
@@ -90458,6 +90581,8 @@ function ppTitelRol(){
     if (t.dataset.huid){ mpHuidZet(t.dataset.huid); pp.kijk = null; return ppWinVul(); }
     if (t.dataset.koophuid){ const id = t.dataset.koophuid; return ppKoop('huid_' + id).then(a => { if (a && a.ok){ mpHuidZet(id); pp.kijk = null; ppWinVul(); } }); }
     if (t.dataset.titel != null){ mpTitelZet(t.dataset.titel); return ppWinVul(); }
+    if (t.dataset.bomvink){ bomZet(!bomAan()); return ppWinVul(); }
+    if (t.dataset.koopbom) return ppKoop(BOMMER.id).then(a => { if (a && a.ok){ bomZet(true); ppWinVul(); } });
     if (t.dataset.huidreset){ huidAfstelReset(t.dataset.huidreset); pp.kijk = 'huid:' + t.dataset.huidreset; return ppWinVul(); }
     if (t.id === 'pphuidkopie'){
       const ta = pvpEl('pphuidtekst'); ta.value = huidAfstelTekst(); ta.classList.add('on'); ta.select();
@@ -90511,6 +90636,7 @@ pvpEl('pptestersknop').onclick = ppTesters;
 pvpEl('mpnaam').addEventListener('change', e => { mpNaamZet(e.target.value); e.target.value = mpNaamSchoon(e.target.value); });
 pvpEl('mpnaam').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); });   // typen is geen spelknop
 pvpEl('mpnamen').addEventListener('change', e => { try { localStorage.setItem('amir.mpnamen', e.target.checked ? '1' : '0'); } catch (x){} });
+pvpEl('mpbom').addEventListener('change', e => { bomZet(e.target.checked); if (pp.open) ppWinVul(); });
 // het team in de lobby: per speler een kaartje met zijn Amir in zijn broek (en met de stokken het stokframe), zijn naam,
 // zijn broek, zijn wapen en of hij host, Ready of nog niet klaar is. De Ready van een gast hoort iedereen (klaarStand).
 let mpTeamSleutel = '';
@@ -90568,10 +90694,11 @@ function mpTeamTeken(now){
     const fl = p > pvp.mij;                            // wie rechts van jou staat kijkt naar links, naar het team toe
     const oud = pvp.teamOud && pvp.teamOud[p], f = oud ? Math.min(1, (now - oud.t0) / 1000 / BROEK_VB.over) : 1;
     g.clearRect(0, 0, cv.width, cv.height);
-    if (f < 1){ const [im, st] = beeld(oud.wapen); if (imgReady(im)) mpAmirTeken(g, cv, im, st, oud.broek, 1, fl); }   // de oude vol, de nieuwe komt erover
+    const kr = bomLijst()[p] ? BOMMER.krimp : 1;   // plek boven zijn hoofd voor de Rosa Jihad Bomber (BOMMER)
+    if (f < 1){ const [im, st] = beeld(oud.wapen); if (imgReady(im)) mpAmirTeken(g, cv, im, st, oud.broek, 1, fl, kr); }   // de oude vol, de nieuwe komt erover
     else if (oud) pvp.teamOud[p] = null;
     const [im, st] = beeld(pvp.wapen[p]);
-    if (imgReady(im)) mpAmirTeken(g, cv, im, st, mpBroekId(p), f, fl);
+    if (imgReady(im)){ mpAmirTeken(g, cv, im, st, mpBroekId(p), f, fl, kr); if (bomLijst()[p]) bomLobbyTeken(g, cv, im, st, now + p * 700, kr, fl); }
   }
 }
 // een ander wisselt: onthoud wat hij had (voor het overvloeien) en laat zijn kaart oplichten
@@ -90591,9 +90718,10 @@ function mpAmirVak(img, stok){
   return [Math.max(0, STOK.ANKER * k - sw / 2), ih - sh, sw, sh];
 }
 // teken Amir in het voorbeeld (idle-frame img, of het stokframe), in broekkleur id, onderaan gecentreerd
-function mpAmirTeken(g, cv, img, stok, id, a, spiegel){
+// krimp: kleiner, onderaan, zodat er boven zijn hoofd plek is voor de Rosa Jihad Bomber (BOMMER.krimp)
+function mpAmirTeken(g, cv, img, stok, id, a, spiegel, krimp = 1){
   const [sx, sy, sw, sh] = mpAmirVak(img, stok);
-  const k = Math.min(cv.width / sw, cv.height / sh), dw = sw * k, dh = sh * k;
+  const k = Math.min(cv.width / sw, cv.height / sh) * krimp, dw = sw * k, dh = sh * k;
   g.save(); g.globalAlpha = a;
   if (spiegel){ g.translate(cv.width, 0); g.scale(-1, 1); }
   g.drawImage(broekBeeld(img, img, broekKleurVan(id)), sx, sy, sw, sh, (cv.width - dw) / 2, cv.height - dh, dw, dh);
@@ -90902,6 +91030,7 @@ function pvpGastErbij(conn){
   for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pvp.peers[p], { t: 'wapen', w: pvp.wapen[q], p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.naam[q]) pvpStuur(pvp.peers[p], { t: 'naam', n: pvp.naam[q], p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.titel[q]) pvpStuur(pvp.peers[p], { t: 'titel', n: pvp.titel[q], p: q });
+  for (const q of pvp.spelers) if (q !== p && bomLijst()[q]) pvpStuur(pvp.peers[p], { t: 'bom', aan: 1, p: q });
   if (pvp.fase === 'lobby' && pvp.spelers.length > 2){ pvpZend({ t: 'lobby', inst: pvp.inst, spelers: pvp.spelers }); mpLobbyToon(); mpBroekToon(); }
 }
 // de host: een gast is weg. Is er niemand meer, dan zoals eerst; anders speelt de rest door (of blijft in de lobby)
@@ -91013,6 +91142,7 @@ function mpTerugAan(conn, tok){
   for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pe, { t: 'wapen', w: pvp.wapen[q], p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.naam[q]) pvpStuur(pe, { t: 'naam', n: pvp.naam[q], p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.titel[q]) pvpStuur(pe, { t: 'titel', n: pvp.titel[q], p: q });
+  for (const q of pvp.spelers) if (q !== p && bomLijst()[q]) pvpStuur(pe, { t: 'bom', aan: 1, p: q });
   for (const q of pvpGasten()) if (q !== p) pvpStuur(pvp.peers[q], { t: 'terugIn', wie: p, spelers: pvp.spelers, broek: oud.broek, wapen: oud.wapen, naam: oud.naam, titel: oud.titel || '', p: 0 });
   const C = pvp.coop;
   pvpStuur(pe, { t: 'herin', p: 0, regels: pvp.regels, spelers: pvp.spelers, run: pvp.run || null, i: C.ep ? C.ep.i : undefined,
@@ -91282,6 +91412,10 @@ function pvpOntvang(m){
     mpNaamAnder(m.p, m.n);
   } else if (m.t === 'titel'){                         // de titel onder zijn naam (PP.titels)
     mpTitelAnder(m.p, m.n);
+  } else if (m.t === 'bom'){                           // de Rosa Jihad Bomber boven zijn hoofd in de lobby (BOMMER)
+    if (m.p != null && m.p !== pvp.mij) bomLijst()[m.p] = !!m.aan;
+  } else if (m.t === 'bomy'){                          // hij drukte Y: 3 s het bommetje boven zijn hoofd in het spel
+    if (m.p != null && m.p !== pvp.mij) bomYLijst()[m.p] = performance.now();
   } else if (m.t === 'start'){
     if (pvp.host || pvp.fase !== 'lobby') return;
     if (m.spelers) pvp.spelers = m.spelers.slice();
@@ -91735,7 +91869,8 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
   const nl = Math.max(g.lm || pvp.levens || 3, g.l || 0);   // zijn eigen maximum (Extra life uit de winkel), in het Duel en in Co-op
   spelerBalk(sx, kop - r * 4.4 - hpBalkHoog(CHAR_H * scale) / 2, g.l || 0, nl, scale);   // zijn levens in blokjes, net als die van jezelf
   const titelH = mpNaamTeken(p, sx, kop - r * 8, scale, g.d ? 0.55 : 1);   // zijn naam erboven (mpNamenZien), met zijn titel eronder
-  reiAgStreepTeken(p, sx, kop - r * (mpNamenZien() ? 11.5 : 7.5) - titelH, scale);   // Reinier koos hem net (REI.aggro): het rode streepje boven zijn naambordje
+  reiAgStreepTeken(p, sx, kop - r * (mpNamenZien() ? 11.5 : 7.5) - titelH, scale);
+  bomAnderTeken(p, sx, kop - r * (mpNamenZien() && mpSpelerNoem(p) ? 12 : 6) - titelH, scale);   // hij drukte Y: zijn Rosa Jihad Bomber (BOMMER)   // Reinier koos hem net (REI.aggro): het rode streepje boven zijn naambordje
   if (g.bl) stofTeken(sx, voet - CHAR_H * scale * 0.95, {}, scale);   // het Duel: blind van mijn stof, de zandsterretjes om zijn hoofd
   // zijn speer, in de vlucht of in de grond (javSchacht tekent de globale jav: even wisselen); in Co-op alleen als
   // hij neerkwam (in de grond, een wand of een bos), want in de vlucht zie je alleen je eigen speren
