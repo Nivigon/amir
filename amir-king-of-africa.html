@@ -29188,6 +29188,17 @@ function javUpdate(dt, plats, scale){
   for (let k = 0; k < stap; k++){
     if (jav.state === 'vlucht') jav.sa = javAngle(scale);
     const fOud = javFloor(jav.x, plats, jav.h);
+    // De speer begint al in een blok: Amir staat tegen een hoge wand (het huis van het dorpshoofd van The Raid, een
+    // poortwand) en de punt ontstaat 1,15 Amir voor hem, in het blok. De wandtest hieronder ziet dan geen rand en de
+    // speer vloog onzichtbaar door het huis tot hij verloren was (Tom, 11-12-2026). Nu valt hij voor de wand neer
+    if (jav.state === 'vlucht' && fOud > jav.h + 1){
+      const p = plats.find(q => !q.thin && !q.dun && !(q.zweef && q.floatBot != null && jav.h <= q.floatBot)
+                              && jav.x > q.left && jav.x < q.right && q.topH > jav.h);
+      if (p){
+        jav.x = jav.dir === 1 ? p.left - 4 : p.right + 4;   // aan de kant waar hij vandaan kwam
+        jav.state = 'val'; jav.hit = true; jav.vx = 0; jav.vh = 0; spearX = null; spearH = null; return;
+      }
+    }
     const nx = jav.x + jav.vx * sdt;
     if (nx > muurR || nx < muurL){                                   // de rotswand aan de rand
       jav.x = Math.min(muurR, Math.max(muurL, nx));
@@ -43576,6 +43587,7 @@ function binnenEBij(px = world){
     return null;
   }
   if (hier.winkel && hier.winkel.geheim && winkelGeheim.achter && winkelImgs && winkelKlaar()){   // achter de toonbank: het doek naar de achterkamer
+    if (winkelMan.anim === 'schap' || winkelGeheim.betrap > 0) return null;   // bij het schap, of terwijl hij je al ziet, haal je het doek nooit (winkelGeheimStap: hij kijkt net op tijd om)
     const dx = winkelGeheimDeurX(hier.winkel, sc), naar = hier.winkel.geheim.naar, ander = Number.isFinite(naar) && binnenBij(naar);
     if (ander && Math.abs(world - dx) < V && Math.abs(ph) < 12) return { soort: 'boog', x: dx, h: 0, doel: { x: naar, h: binnenVloer(naar, 0), face: 1 } };
     return null;
@@ -44598,9 +44610,17 @@ function winkelGeheimStap(dt, kruipt, loopt){
   // gebukt. Voorbij die grens telt elke pixel die je niet gebukt aflegt (lopen, springen, rollen), zonder dat het wegebt:
   // stilstaan tussen de stappen, hoppen of een rol bracht je anders rechtop bij het doek. K.marge vangt een landing op
   const sx = world;
+  // bij het schap (Tom, 11-12-2026): staat hij daar met zijn rug naar je toe, dan mag je het proberen, maar je haalt het nooit.
+  // De landing en het sluipen hoort hij niet meteen; vlak voor het doek, net voor E kan, hoort hij je toch en kijkt hij om
+  // (K.schapBij van de weg naar het doek, plus BINNEN.vang). Rechtop lopen hoort hij wel, zoals overal (G.lawaai hierboven)
+  const schap = winkelMan.anim === 'schap';
+  if (G.achter && schap && !stadTrapFade){
+    const dX = winkelGeheimDeurX(b.winkel, nowScale());
+    if (world - dX < BINNEN.vang + K.schapBij * (b.winkel.x - dX)){ G.sluip = 0; G.sluipX = NaN; dukaBetrap(b, true); return; }
+  }
   if (G.achter && !stadTrapFade){
     const grens = b.winkel.x - K.vrij * (b.winkel.x - winkelGeheimDeurX(b.winkel, nowScale()));
-    if (Number.isFinite(G.sluipX) && world < grens && !kruipt) G.sluip = (G.sluip || 0) + Math.abs(world - G.sluipX);
+    if (Number.isFinite(G.sluipX) && world < grens && !kruipt && !schap) G.sluip = (G.sluip || 0) + Math.abs(world - G.sluipX);
     if (G.sluip > K.marge && winkelGeheimOm()){ G.sluip = 0; G.sluipX = NaN; dukaBetrap(b, true); return; }
   } else G.sluip = 0;
   G.sluipX = G.achter ? sx : NaN;
@@ -44913,7 +44933,8 @@ const WINKEL = {
   // sluip (gebukt) naar het doek: E brengt je naar de achterkamer met een kist met goud. Loop je rechtop achter de toonbank,
   // dan hoort hij je; kijkt hij en sta je erachter, dan zet hij je terug. Voorbij vrij (deel van de weg naar het doek) moet je
   // gebukt: meer dan marge pixels rechtop (lopen, springen, rollen) en hij hoort je (winkelGeheimStap)
-  geheim: { kans: 1, achterKans: 0.1, achterKansSandbox: 0.35, achterin: [4, 5.5], achterNaast: 0.45, betrap: 0.35, hoor: 0.6, vrij: 0.35, marge: 30, sprong: 0.55, doorzicht: 0.55 },
+  geheim: { kans: 1, achterKans: 0.1, achterKansSandbox: 0.35, achterin: [4, 5.5], achterNaast: 0.45, betrap: 0.35, hoor: 0.6, vrij: 0.35, marge: 30, sprong: 0.55, doorzicht: 0.55,
+    schapBij: 0.15 },   // bij het schap kijkt hij om als Amir zo dicht bij het doek is (deel van de weg, plus BINNEN.vang): net voor E kan
   P: 320                   // pixels per Amir in de opgebouwde beelden
 };
 let winkelImgs = null;
@@ -95119,7 +95140,11 @@ function mpcDraagToon(){
   let h = '<span>YOU CARRY</span>';
   if (l.length){
     h += '<div class="wkdraagrij">';
-    for (const sp of l) h += '<div class="wkdraagspeer' + (sp.hand ? ' hand' : '') + '"><img src="' + invSpeerImg(sp.blauw) + '" alt="">'
+    // met de stokken geeft invSperenLijst de stokken in je handen (stokInfoLijst: {stok, plek}); die toonde hier eerst een
+    // speer met 'Back', met Kovu twee, wat las als twee keer Ardhi's Grip (Tom, 11-12-2026)
+    for (const sp of l) h += sp.stok
+      ? '<div class="wkdraagspeer hand"><img src="' + STOK_INFO[sp.stok].img + '" alt=""><small>' + sp.plek + '</small></div>'
+      : '<div class="wkdraagspeer' + (sp.hand ? ' hand' : '') + '"><img src="' + invSpeerImg(sp.blauw) + '" alt="">'
       + '<small>' + (sp.hand ? 'Hand' : 'Back') + '</small></div>';
     h += '</div>';
   } else if (stokAan()) h += '<small>Your two sticks.</small>';
