@@ -35,8 +35,12 @@ SETS = {
     'lach':      ('lachen', 0, 60),
     'spreekIn':  ('toespraak', 0, 32),
     'spreek':    ('lus', 'toespraak', 32, 145, 36, 90),
+    'loopIn':    ('weglopen', 0, 52, 4),   # de draai naar rechts op dubbel tempo: het stukje recht naar de camera is zo kort
     'loop':      ('lus', 'weglopen', 50, 145, 20, 60),
 }
+# de omdraai-clip staat na het schalen 14 doekpixels rechts van de andere clips (gemeten op de naad idle -> praatIn,
+# tools: de beste schuif van het silhouet): zijn anker schuift zoveel mee, zodat de wissel tussen de clips niet verspringt
+AX_EXTRA = {'omdraaien': 14}
 LUS = {'rug', 'idle', 'praat', 'spreek', 'loop'}
 def beelden(k):
     f = glob.glob(os.path.join(BRON, 'clip_grok_' + CLIPS[k] + '*.mp4'))[0]
@@ -93,7 +97,7 @@ if __name__ == '__main__':
             idx[s] = (d[1], list(range(a, b, STAP)))
             print(s, 'lus', a, 'tot', b, round((b - a) / 24, 2), 's, naad', round(afst(kl[d[1]][a], kl[d[1]][b]), 2))
         elif d[0] != 'terug':
-            idx[s] = (d[0], list(range(d[1], d[2], STAP)))
+            idx[s] = (d[0], list(range(d[1], d[2], d[3] if len(d) > 3 else STAP)))
     for s, d in SETS.items():
         if d[0] == 'terug': idx[s] = (idx[d[1]][0], idx[d[1]][1][::-1])
     meta = {'fig': FIG, 'sets': {}}
@@ -107,7 +111,7 @@ if __name__ == '__main__':
         for f in glob.glob(d + '/*.png'): os.remove(f)
         for j, i in enumerate(lijst):
             doek[k][i].crop(box).quantize(256, method=Image.FASTOCTREE, dither=Image.Dither.NONE).save(os.path.join(d, f'{s}_{j:02d}.png'), optimize=True)
-        meta['sets'][s] = {'n': len(lijst), 'ms': [round(STAP * 1000 / 24)], 'w': box[2] - box[0], 'h': box[3] - box[1], 'ax': AX0 - box[0], 'g': G0 - box[1]}
+        meta['sets'][s] = {'n': len(lijst), 'ms': [round(STAP * 1000 / 24)], 'w': box[2] - box[0], 'h': box[3] - box[1], 'ax': AX0 - box[0] + AX_EXTRA.get(k, 0), 'g': G0 - box[1]}
         if s in LUS: meta['sets'][s]['lus'] = True
         print(s, len(lijst), 'beelden, doek', box[2] - box[0], box[3] - box[1])
     json.dump(meta, open(os.path.join(MAP, 'am.json'), 'w'), indent=1)
