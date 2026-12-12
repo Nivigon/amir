@@ -1,5 +1,7 @@
 # De arenameester (AM), Stad 19
 
+Zijn naam is **Mfalme Mchanga** (Swahili: koning van het zand), met eronder klein "Arena Master" (`AM.naam`).
+
 Een oude kampioen (Grok 4cd421f8: witte baard, kaal, litteken, rood mouwloos gewaad over een crème hemd, gouden
 kampioensband met bronzen gesp, luipaardvel over de schouder). Ontworpen en geanimeerd in Grok Imagine op 12-12-2026,
 zijn stem is "Amir - Arena Master" in ElevenLabs (Swahili-accent).
@@ -16,6 +18,10 @@ zijn stem is "Amir - Arena Master" in ElevenLabs (Swahili-accent).
   staat erbij), succes, win, verlies. Het publiek (ElevenLabs Sound Effects, 12-12-2026): `publiek_loop.mp3` (geroezemoes,
   10 s, als naadloze lus via de AudioContext onder het hele level, `amPub`) en `publiek_juich.mp3` (na de aankondiging en
   bij een gewonnen ronde, `amJuich`). Getrimd en genormaliseerd zoals in de skill elevenlabs-stemmen.
+
+Het hoofd is in het knipscript 12% vergroot (`KOP`, `kop_groter`: de kruin boven het midden van de romp, het hoofd met
+baard vergroot om de hals), net als bij de stadswacht: anders was het naar verhouding kleiner dan bij Amir en de cast.
+Onder zijn voeten een zachte contactschaduw (`AM.schaduw`) plus de ellips die van de zon af schuift (`zonEllips`).
 
 ## Sets
 
@@ -48,4 +54,3 @@ Testen: `node tools/arenameester_test.js [uitmap]` speelt het hele verloop en ma
 ## Open
 
 - Hij spreekt het publiek toe naar de kant van Amir; een tweede ronde is dezelfde uitdaging (nog geen oplopende rondes).
-- Hij heeft nog geen eigen naam (nu "Arena Master" op zijn bordje).

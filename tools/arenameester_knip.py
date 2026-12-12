@@ -65,6 +65,31 @@ def plaats(im, s, fx, fy):
     k = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
     c = Image.new('RGBA', GROOT); c.paste(k, (round(AX0 - fx * s), round(G0 - fy * s)), k)
     return c
+# Het hoofd 12% groter (Tom, 12-12-2026: zijn hoofd was naar verhouding kleiner dan bij Amir en de cast; bij de
+# stadswacht bleek +12% goed). Per beeld: de kruin boven het midden van de romp, het hoofd met baard als een kader
+# van KOP_H van zijn lengte, vergroot om het midden van de onderrand (de hals) en met een zachte onderrand eroverheen.
+KOP, KOP_H, KOP_ZOEK = 1.12, 0.21, 70
+def kop_groter(im):
+    a = np.asarray(im); al = a[..., 3] > 40
+    ys, xs = np.where(al)
+    if not len(ys): return im
+    zool = G0; top0 = ys.min(); fig = zool - top0
+    romp = (ys > top0 + 0.3 * fig) & (ys < top0 + 0.5 * fig); cx = int(np.median(xs[romp])) if romp.any() else int(xs.mean())
+    kol = al[:, max(0, cx - KOP_ZOEK):cx + KOP_ZOEK]
+    rij = np.where(kol.any(1))[0]
+    if not len(rij): return im
+    kruin = rij.min(); hh = int(FIG * KOP_H); onder = kruin + hh
+    bx = np.where(al[kruin:kruin + int(hh * 0.6), max(0, cx - KOP_ZOEK):cx + KOP_ZOEK].any(0))[0]
+    x0 = max(0, cx - KOP_ZOEK) + bx.min() - 6; x1 = max(0, cx - KOP_ZOEK) + bx.max() + 6
+    stuk = im.crop((x0, kruin - 4, x1, onder))
+    w, h = stuk.size; nw, nh = round(w * KOP), round(h * KOP)
+    groot = stuk.resize((nw, nh), Image.LANCZOS)
+    m = np.ones((nh, nw)); zacht = max(6, nh // 5)
+    m[-zacht:] = np.linspace(1, 0, zacht)[:, None]                 # de hals: zacht in het lijf
+    g = np.asarray(groot).astype(float); g[..., 3] *= m
+    groot = Image.fromarray(g.clip(0, 255).astype('uint8'), 'RGBA')
+    uit = im.copy(); uit.alpha_composite(groot, (round((x0 + x1) / 2 - nw / 2), onder - nh))
+    return uit
 def klein(im): return np.asarray(im.resize((GROOT[0] // 6, GROOT[1] // 6))).astype(float)
 def afst(a, b): return np.abs(a - b).mean()
 def lus(kl, a, b, mn, mx):
@@ -106,11 +131,11 @@ if __name__ == '__main__':
         for i in lijst:
             b = doek[k][i].getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox()
             box = b if box is None else (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
-        box = (box[0] - 4, box[1] - 4, box[2] + 4, G0 + 8)
+        box = (box[0] - 10, box[1] - 4 - int(FIG * KOP_H * (KOP - 1)) - 6, box[2] + 10, G0 + 8)
         d = os.path.join(MAP, s); os.makedirs(d, exist_ok=True)
         for f in glob.glob(d + '/*.png'): os.remove(f)
         for j, i in enumerate(lijst):
-            doek[k][i].crop(box).quantize(256, method=Image.FASTOCTREE, dither=Image.Dither.NONE).save(os.path.join(d, f'{s}_{j:02d}.png'), optimize=True)
+            kop_groter(doek[k][i]).crop(box).quantize(256, method=Image.FASTOCTREE, dither=Image.Dither.NONE).save(os.path.join(d, f'{s}_{j:02d}.png'), optimize=True)
         meta['sets'][s] = {'n': len(lijst), 'ms': [round(STAP * 1000 / 24)], 'w': box[2] - box[0], 'h': box[3] - box[1], 'ax': AX0 - box[0] + AX_EXTRA.get(k, 0), 'g': G0 - box[1]}
         if s in LUS: meta['sets'][s]['lus'] = True
         print(s, len(lijst), 'beelden, doek', box[2] - box[0], box[3] - box[1])
