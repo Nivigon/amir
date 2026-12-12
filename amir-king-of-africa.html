@@ -30153,6 +30153,39 @@ function amirTrapPose(scale, flip, x0){
   }
   return null;
 }
+// ---- de flex van Mkuki: Y, vakje 1 van het emote-menu met de speer (MK_FLEX) ----
+// Op verzoek van de opdrachtgever (12-12-2026): de stokken hadden al een flex (stokFlex), nu Mkuki ook. Hij ramt zijn speer
+// rechtop in de grond, kijkt de vijand hard aan en wenkt met zijn vrije hand: kom maar. Uit Grok (bad6e43d, begin- en
+// eindbeeld, de speer als groene stok), geknipt met tools/mkuki_flex_bouw.py: 45 frames op 10 fps in idle/flex/, op het
+// canvas van de idle met 260 lucht erboven (de opgeheven speer), de voeten op dezelfde plek. De speer zit er los op
+// (MK_LOS, los.json), achter het lijf, zodat elke speersoort in zijn hand past. Na het wenken speelt hij terug naar de
+// beginpose (terugFps), die op de idle aansluit. Bewegen, springen, aanvallen of de speer kwijt breekt hem af.
+const MK_FLEX = { n: 45, pad: 'idle/flex/flex_', W: 594, H: 561, GROUND: 557, fps: 10, terugFps: 16 };
+let mkFlexT = -1, mkFlexImgs = null;              // mkFlexT: seconden in de flex, -1 = geen flex
+function mkFlexLaad(){
+  if (mkFlexImgs) return;
+  mkFlexImgs = Array.from({ length: MK_FLEX.n }, (_, i) => {
+    const p = MK_FLEX.pad + (i < 10 ? '0' : '') + i + '.png';
+    return loadAny([AMIR + p, AMIR_GROOT + p]);
+  });
+}
+function mkFlexKan(){ return spear && !stokAan() && !mesInHand() && !dead && onGround && atkFrame < 0 && !thr && duckT <= 0; }
+function mkFlex(){
+  if (!mkFlexKan() || mkFlexT >= 0) return;
+  for (const k of MOVE) if (keys[k]) return;
+  mkFlexLaad(); mkFlexT = 0;
+}
+// het frame van de flex nu, of null (dan de idle); dt schuift hem op
+function mkFlexBeeld(dt, mag){
+  if (mkFlexT < 0) return null;
+  if (!mag || !mkFlexKan()){ mkFlexT = -1; return null; }
+  const heen = MK_FLEX.n / MK_FLEX.fps, terug = (MK_FLEX.n - 1) / MK_FLEX.terugFps;
+  const t = mkFlexT; mkFlexT += dt;
+  if (t >= heen + terug){ mkFlexT = -1; return null; }
+  const f = t < heen ? Math.floor(t * MK_FLEX.fps) : MK_FLEX.n - 2 - Math.floor((t - heen) * MK_FLEX.terugFps);
+  const im = mkFlexImgs[Math.max(0, Math.min(MK_FLEX.n - 1, f))];
+  return imgReady(im) ? im : null;
+}
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 function hoofdCtx(){ return ctx; }   // het speelveld, voor een tekenfunctie die ook op een eigen doek kan (javTeken met g)
 // Hoe diep de save-stapel van ctx nu is. Dat is niet uit te lezen, en na een fout in de lus moet
@@ -74464,6 +74497,9 @@ function loop(now){
     const trapNu = (!moving && !attacking && onGround && set === sets.sp && !mesInHand() && amirSteen <= 0 && !dead)
       ? amirTrapPose(scaleNow, autoFlip && facing === 1, pWorld) : null;
     const neerImg = neerBeeld(), useNeer = !!neerImg;   // neer (Co-op) of gestorven: de val en de neer-pose (NEER)
+    // de flex van Mkuki (Y): alleen stil op de grond met de speer, zonder een andere pose; anders breekt hij af (MK_FLEX)
+    const flexImg = mkFlexBeeld(dt, !moving && !attacking && set === sets.sp && !trapNu && !useNeer && !useSneak && !useStof
+      && !useShove && !useRolW && !useRol && !useThrow && !useJump && !useSweep && !useStok && !useCrawl && !useDuck && !useCombo);
     const img = useNeer ? neerImg : useSneak ? snkImg : useStof ? stofImg : useShove ? shoveImg : useRolW ? rwImg : useRol ? rolImg
               : useThrow ? thrImg
               : useJump ? (useStok ? stokImg : jimg)   // met de stokken: de sprong met de stokken erin (stokSprong)
@@ -74473,7 +74509,7 @@ function loop(now){
               : useDuck ? dimg
               : useCombo ? comboImg
               : (attacking ? (atkMes ? sets.ns.idle : atkImgs[atkFrame])   // het mes: stilstaand, het mes doet de steek
-                           : (moving ? set.run[frame] : (trapNu ? trapNu.img : idleTenue(set))));
+                           : (moving ? set.run[frame] : (trapNu ? trapNu.img : flexImg || idleTenue(set))));
     // het mes in zijn hand: bij een steek, stilstaand of lopend (in een sprong, gebukt of kruipend zit het weg)
     const mesHand = !mesInHand() || amirSteen > 0 || useStok || useNeer ? null
                   : attacking && atkMes ? mesSteekHand(Math.min(atkFrame, MES.steek.length - 1))
@@ -74561,6 +74597,10 @@ function loop(now){
       const js = JMP_S * scale;
       w = (dSp ? DUCKS_W : DUCK_W) * js; h = DUCK_H * js;
       x = pcx - w / 2; y = groundY - (DUCK_GROUND - duckDrop()) * js + lift;
+    } else if (flexImg && img === flexImg){
+      // de flex van Mkuki: het canvas van de idle met lucht erboven, de voeten op dezelfde plek (MK_FLEX)
+      w = MK_FLEX.W * scale; h = MK_FLEX.H * scale;
+      x = pcx - w / 2; y = groundY - MK_FLEX.GROUND * scale + lift;
     } else {
       w = SPR_W * scale; h = SPR_H * scale;
       x = pcx - w / 2; y = groundY - SPR_GROUND * scale + lift;
@@ -90740,12 +90780,12 @@ function bomAnderTeken(p, sx, onder, scale){
   bomTeken(ctx, sx, onder, CHAR_H * scale * BOMMER.hoog, t, nu);
 }
 // ---- emotes: Y opent een balkje met vijf vakjes, 1 tot 5 kiest (EMOTE) ----
-// Op verzoek van de opdrachtgever (11-12-2026). Vakje 1 is de flex (het icoontje is de emoji, geen plaatje), alleen met de
-// stokken (stokFlex; Mkuki heeft nog geen flex), vakje 2 de Rosa Jihad Bomber als je hem hebt (bomY), 3 tot 5 zijn nog leeg.
+// Op verzoek van de opdrachtgever (11-12-2026). Vakje 1 is de flex (het icoontje is de emoji, geen plaatje): met de
+// stokken de draai (stokFlex), met de speer de kom-maar van Mkuki (mkFlex, MK_FLEX, 12-12-2026), vakje 2 de Rosa Jihad Bomber als je hem hebt (bomY), 3 tot 5 zijn nog leeg.
 // Het balkje sluit na EMOTE.open seconden, na een keuze, of met nog eens Y. Ook met de muis aan te klikken. In de sandbox
 // met de speer en in Test 60 blijft Y het oefendoel (rolDoelZet).
 const EMOTE = { open: 3, vakken: [
-  { naam: 'Flex', icoon: '💪', kan: () => stokAan(), doe: () => stokFlex(), nog: 'Sticks only' },
+  { naam: 'Flex', icoon: '💪', kan: () => stokAan() || mkFlexKan(), doe: () => stokAan() ? stokFlex() : mkFlex(), nog: 'Stand still with a weapon' },
   { naam: 'Rosa Jihad Bomber', img: BOMMER.src, kan: () => ppHeeft(BOMMER.id), doe: () => bomY(), nog: 'Play Points Shop' },
   null, null, null ] };
 let emoteEl = null, emoteKlok = null;
