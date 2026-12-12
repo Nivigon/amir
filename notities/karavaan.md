@@ -1,0 +1,52 @@
+# De karavaan (KV)
+
+Op verzoek van de opdrachtgever (13-12-2026): een kar met hyena's en een escort die Ishmul in rijdt en op de brug stopt,
+stap 1 van de overval op het konvooi. Het hele plan (de cutscene in de savanne, de opstapjes naar de daken, laag liggen,
+de camera die naar beneden kijkt) staat in het project in `claude/kar_overval.md`; hier staat wat er gebouwd is.
+
+## Wat er is
+
+- **De kar**: `design/karavaan/kar.png`, de kar met de lange dissel uit Grok (`be79e5a0`, verkleind tot 1600 breed),
+  1,3 Amir hoog (`KV.hoog`). Getekend in `kvTeken` op de plek van de wapenrekken (achter de vijanden), met een schaduw,
+  een klein hobbeltje en twee wielen die meedraaien (de plaat zelf, geklipt op een cirkel en gedraaid om het wielmidden).
+- **Het rijden**: `level.karavaan: {stop, rit}`. `KV.wacht` (2 s) na de start vertrekt hij `rit` wereld-px links van
+  `stop` en rijdt met `KV.v` (170, het loopje van de hyena) naar rechts; hij remt eenparig af (`KV.rem`) tot zijn midden op
+  `stop` staat. `kvReset` in de herstart, `kvUpdate` per beeld, `kvGeluid` het wielgeluid.
+- **De leden**: gewone spawns in het level met `kv` (hun plek in Amir voor (+) of achter (-) het midden van de kar). De
+  spawnlus slaat ze over, de laders zien ze wel (hun frames komen achter de laadpoort binnen). `kvStart` zet ze neer
+  (hyena, bandiet, kruisboogbandiet, schildman) met `kvPlek`. In de rust van het zicht roept hun eigen update `kvLid`:
+  meelopen in hun loopset (het tempo van de benen geschaald op `KV.natuur`), of stilstaan bij de stop (bandiet idle,
+  schutter in de mikhouding, schildman in zijn wacht, hyena in een trage dreig-idle). Elke hyena begint op een eigen frame.
+  `scheidMobs` en het opruimen van een verre hyena slaan een lid over.
+- **Verre kant**: `kvAchter: true` in de spawn. Hij staat iets hoger (`KV.diep`) en `kvVoorTeken` tekent na de vijanden de
+  kar nog eens in een strook om hem heen (`KV.achterHalf`), zodat hij achter de bak loopt.
+- **Alarm**: ziet een lid Amir (het zicht maakt hem wakker), of wordt er een geraakt of gedood, dan `kvAlarm`: de kar remt
+  twee keer zo snel, alle leden zijn wakker en gewone vijanden, "The caravan guards spotted you!".
+- **Paren hyena's**: de verre hyena van een paar (`kvVer: true`, eerst in de spawns, dus erachter getekend) loopt schuin
+  achter zijn maat, iets hoger en donkerder (`KV.ver`, `kvDiepZet`); bij alarm schuift hij in een halve seconde naar voren.
+- **Sack o' Fangs** (op verzoek, 13-12-2026): twee zakken achterop de kar achter de kist (`KV.zak`). Bij alarm vallen ze
+  eraf, naar achteren tollend, en uit elke zak kruipt een slang die de spelers aanvalt; de soort komt uit een knikkerzak
+  van groen, zwart en knock (regel 16, `kvSlangTrek`), dus nooit twee dezelfde. De lege zak ligt nog even op zijn kant.
+- **Geluid**: `sounds/takelen.mp3` herhaald zolang de kar rijdt, zachter op afstand (`KV.hoor`) en uitgedoofd met het remmen.
+
+## Stap 2: naar de daken
+
+`KV.melding.na` na de start: "Quick, a caravan is coming. Hide on the roofs!" (`flashHint`), en de tijdelijke opstapjes
+verschijnen: gewone `opblokken` met `kv: true` (`kvTrapAlfa`, inaden en uitfaden). Een opstapje kan nu ook op een galerij of
+dak staan (`op`: de hoogte van die vloer). Per huis aan de brug (gevel 0 rechts, gevel 1 links) een trap van vier: op straat
+laag (151) en midden (301) tot onder de galerij (401), op de galerij laag (552) en midden (702) tot onder het dak (771); een
+sprong is 208 (0,83 Amir) en de galerij en het dak zijn dun, je springt er van onderaf doorheen (getest: van elk midden kom
+je op de galerij en op het dak). `KV.trap.weg` na de stop van de kar (en meteen bij alarm) faden ze weg.
+
+## Testlevel
+
+Stad 20: The Caravan (`STAD_20`, City tests). Ishmul zoals Stad 18, zonder burgers (geen volk, lopers of dadelverkoper), maar de savanne loopt verder naar links (de rotswand op
+-9300), zodat de karavaan van buiten beeld komt. Je begint rechts van de brug: blijf je op straat staan, dan zien de
+schildmannen je vlak voor de brug en is het alarm. Proef met Playwright: `world` ver naar rechts en de camera op de brug
+(`stadTrapCamX`), dan rijdt hij door tot de stop.
+
+## Open (later)
+
+- Het tuig om de hyena's (proef in de Animeer tool "Hyena tuig"); voorlopig lopen ze los voor de kar.
+- De kar als iets om op te staan of achter te schuilen, en wat er in de kist zit.
+- Stap 3 tot 5 van het plan: laag liggen (met het pijltje omlaag en de wachttekst), de camera naar beneden, de cutscene in de savanne.
