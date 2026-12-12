@@ -68,6 +68,12 @@ const srv = http.createServer((q, r) => {
   meld(await tot(() => wachtLijst[wachtRol('wc')].anim === 'slag', 8000), 'Co-op: terug naar Ishmul, de speerslag');
   await wacht(2200); await foto('9_coop_slag');
   await p.evaluate(() => clearInterval(window._houd));
+  // het licht op hem (PLICHT) en zijn schaduw (ZON_ELLIPS) in de andere versies: Clear night en de diepe nacht met fakkels
+  for (const v of ['maan', 'donker']){
+    await p.evaluate(v => { mpcVersieZet(v); const q = level.stadswachten[wachtRol('poort')]; window._houd = setInterval(() => { world = q.x - 480; ph = terrainH(world); }, 20); }, v);
+    await wacht(1800); await foto('10_coop_' + v);
+    await p.evaluate(() => clearInterval(window._houd));
+  }
   console.log(fouten ? fouten + ' FOUT' : 'alles OK');
   await b.close(); srv.close(); process.exit(fouten ? 1 : 0);
 });

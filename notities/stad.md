@@ -1593,7 +1593,7 @@ Water Court, zie `notities/multiplayer.md`); een level zet hem neer met `stadswa
 - `f` spiegelt (standaard kijkt hij naar links), `y` zet hem hoger dan de grond onder hem (wereld).
 
 Lengte: 1,3 Amir van de zool tot de bovenkant van de tulband (`WACHT.tall`, `WACHT.fig`); de speer steekt erboven uit.
-Getekend op de laag van de dorpeling en de waterdraagster (`wachtTeken`), met een schaduwellips. Elke wacht begint op een
+Getekend op de laag van de dorpeling en de waterdraagster (`wachtTeken`), met de zonnige ellips als schaduw (`zonEllips`, schuift mee van de zon of de maan af) en het licht op personages (`persLicht`: zon, maan, fakkel en raam leggen een lichtrand op hem). Elke wacht begint op een
 ander punt van zijn lus.
 
 Sandbox, onder Decor: City guard (Guard, Guard: idle variation, Guard: turn, Guard: spear stamp, Guard flip, Weg). Test:

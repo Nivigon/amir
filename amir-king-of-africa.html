@@ -47195,14 +47195,17 @@ function wachtTeken(groundY, scale, cx){
     const fr = (wachtImgs[w.anim] || [])[w.fr]; if (!imgReady(fr)) continue;
     const q = w.q, nx = cx + (q.x - world);
     if (nx < -W || nx > W / viewZoom() + W) continue;
-    const voet = groundY - ((q.y || 0) + terrainH(q.x)) * scale + 0.02 * A;
+    const vloer = (q.y || 0) + terrainH(q.x), voet = groundY - vloer * scale + 0.02 * A;
+    zonEllips(nx, voet, 0.22 * A, 0.026 * A, 1, WACHT.tall * A, q.x, vloer);   // ZON_ELLIPS: schuift mee van de zon (of de maan) af
     ctx.save();
-    ctx.fillStyle = 'rgba(15,8,3,0.32)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.22 * A, 0.026 * A, 0, 0, Math.PI * 2); ctx.fill();
     ctx.translate(nx, voet); if (q.f) ctx.scale(-1, 1);
     const teken = (im, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.drawImage(im, -WACHT.ax * k, -WACHT.ground * k, WACHT.w * k, WACHT.h * k); ctx.restore(); };
     teken(fr, 1);
     if (w.xfT > 0 && w.xfImg) teken(w.xfImg, w.xfT / WACHT.xf);      // de crossfade van de vorige set
     ctx.restore();
+    // het licht op hem (PLICHT): de zon of de maan, een fakkel of een raam legt een lichtrand op zijn kant
+    const lw = WACHT.w * k, lx = q.f ? nx + WACHT.ax * k - lw : nx - WACHT.ax * k;
+    persLicht(fr, lx, voet - WACHT.ground * k, lw, WACHT.h * k, !!q.f, q.x, vloer, WACHT.tall * A, groundY, scale, cx);
   }
 }
 // ---- Kivuli bij de tempel van The Raid (Tom, 02-12-2026) ----
