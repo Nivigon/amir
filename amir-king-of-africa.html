@@ -9872,8 +9872,9 @@ const STAD_20 = {
   // de karavaan (kv: de plek in Amir voor het midden van de kar): de schildmannen voorop, de hyena's los langs de
   // dissel, de zwarte bandieten naast de bak en de schutters achteraan
   spawns: [ {x: -4000, k: 'schildman', kv: 5.3, niveau: 'moeilijk'}, {x: -4200, k: 'schildman', kv: 4.4, niveau: 'moeilijk'},
-            {x: -4400, k: 'hyenas', n: 1, kv: 3.3}, {x: -4500, k: 'hyenas', n: 1, kv: 2.45},
-            {x: -4600, k: 'hyenas', n: 1, kv: 1.6}, {x: -4700, k: 'hyenas', n: 1, kv: 0.75},
+            // de hyena's in twee paren: de verre (kvVer, eerst, dus erachter getekend) schuin achter zijn maat
+            {x: -4400, k: 'hyenas', n: 1, kv: 3.05, kvVer: true}, {x: -4500, k: 'hyenas', n: 1, kv: 1.45, kvVer: true},
+            {x: -4600, k: 'hyenas', n: 1, kv: 2.7}, {x: -4700, k: 'hyenas', n: 1, kv: 1.1},
             {x: -4900, k: 'bandiet', elite: true, vault: false, kv: -0.4}, {x: -5200, k: 'bandiet', elite: true, vault: false, kv: -2.75, kvAchter: true},
             {x: -5500, k: 'kruisboogbandiet', kv: -3.7}, {x: -5700, k: 'kruisboogbandiet', kv: -4.5} ],
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], hppotions: [],
@@ -20114,13 +20115,26 @@ const KV = {
   geluid: 0.7,                 // het wielgeluid vlakbij
   hoor: 1.4,                   // tot zoveel schermbreedtes ver hoor je de wielen nog
   diep: 0.035,                 // zoveel Amir hoger staat een lid aan de verre kant (kvAchter)
-  achterHalf: 0.42             // zo breed (in Amir, aan elke kant) gaat de bak nog eens over een lid aan de verre kant
+  ver: { op: 0.05, donker: 0.26, naar: 0.5 },   // de verre hyena van een paar (kvVer): zoveel Amir hoger, zoveel donkerder, en in zoveel s komt hij bij alarm naar voren
+  achterHalf: 0.42,            // zo breed (in Amir, aan elke kant) gaat de bak nog eens over een lid aan de verre kant
+  // twee Sack o' Fangs achterop de kar, achter de kist (op verzoek, 13-12-2026): bij alarm vallen ze eraf, en uit elke
+  // zak kruipt een slang die de spelers aanvalt. Welke slang: getrokken uit een knikkerzak zonder terugleggen (regel 16),
+  // dus nooit twee dezelfde. zakken: plek als deel van de breedte van de plaat (x) en hoogte van de laadvloer (y)
+  zak: { src: 'items/kivuli/sack_o_fangs.png', w: 207, h: 256, hoog: 0.36,
+         plekken: [{ x: 0.055, y: 0.63, ver: true }, { x: 0.115, y: 0.64 }],
+         soorten: ['groen', 'zwart', 'knock'],
+         vy: -0.9, vx: 0.9, g: 5.5,       // de val in Amir per s (omhoog, naar achteren) en de zwaartekracht in Amir per s kwadraat
+         na: 0.25, weg: 4 }              // zo lang na het alarm vallen ze, zo lang ligt de lege zak nog na
 };
-let kv = null, kvImg = null;
+let kv = null, kvImg = null, kvZakImg = null;
 const kvSnd = geluidAan(new Audio('sounds/takelen.mp3'));
 kvSnd.loop = true; kvSnd.preload = 'auto';
 let kvSndAan = false;
-function kvLaad(){ if (!kvImg) kvImg = zetBron(new Image(), KV.src, () => console.warn('ontbreekt: ' + KV.src)); }
+function kvLaad(){
+  if (!kvImg) kvImg = zetBron(new Image(), KV.src, () => console.warn('ontbreekt: ' + KV.src));
+  if (!kvZakImg) kvZakImg = zetBron(new Image(), KV.zak.src, () => console.warn('ontbreekt: ' + KV.zak.src));
+  for (const k of KV.zak.soorten) slangLaad(k);    // de slangen uit de zakken: alle soorten, want de zak trekt pas bij het alarm
+}
 function kvLaadLevel(lv){ if (lv && lv.karavaan) kvLaad(); }
 function kvAw(){ return CHAR_H * amirSchaal(); }   // een Amir in wereld-px
 function kvReset(){
@@ -20128,7 +20142,8 @@ function kvReset(){
   kv = null;
   if (sandbox || !level || !level.karavaan) return;
   const K = level.karavaan, rit = K.rit || 2600;
-  kv = { stop: K.stop, dir: rit >= 0 ? 1 : -1, x: K.stop - rit, v: 0, t: 0, afst: 0, fase: 'wacht', alarm: false, leden: [] };
+  kv = { stop: K.stop, dir: rit >= 0 ? 1 : -1, x: K.stop - rit, v: 0, t: 0, afst: 0, fase: 'wacht', alarm: false, leden: [],
+        zakken: KV.zak.plekken.map(p => ({ p, st: 'op', t: 0, x: 0, h: 0, vx: 0, vh: 0, rot: 0 })) };
   kvLaad();
 }
 // de leden neerzetten, op hun plek naast de kar (en dus nog buiten beeld)
@@ -20147,7 +20162,7 @@ function kvStart(){
     if (!m) continue;
     m.base = vloerBij(x, 0); m.face = d;
     zichtZet(m, sp); m.face = d;
-    m.kvPlek = sp.kv; m.kvAchter = !!sp.kvAchter;
+    m.kvPlek = sp.kv; m.kvAchter = !!sp.kvAchter; m.kvDiep = sp.kvVer ? 1 : 0;
     kv.leden.push(m);
   }
 }
@@ -20162,6 +20177,44 @@ function kvAlarm(){
     if (m.zicht){ m.zWacht = false; m.zMis = 0; m.sArg = 0; m.sKijk = 0; m.sWakkerT = nu; }
   }
   flashHint('The caravan guards spotted you!', 2200);
+  for (const z of kv.zakken) if (z.st === 'op'){ z.st = 'wacht'; z.t = KV.zak.na * (z.p.ver ? 1.6 : 1); }
+}
+// de knikkerzak van de slangsoorten: leeg, dan weer vol en geschud (regel 16)
+let kvSlangZak = [];
+function kvSlangTrek(){
+  if (!kvSlangZak.length){ kvSlangZak = KV.zak.soorten.slice(); for (let i = kvSlangZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [kvSlangZak[i], kvSlangZak[j]] = [kvSlangZak[j], kvSlangZak[i]]; } }
+  return kvSlangZak.pop();
+}
+// waar een zak op de kar ligt, in wereld-px (x) en Amir-eenheden boven de vloer (h, zoals base)
+function kvZakPlek(z){
+  const Aw = kvAw(), B = KV.hoog * KV.w / KV.h * Aw;
+  const x = kv.x + kv.dir * (z.p.x - 0.5) * B;
+  return { x, h: vloerBij(kv.x, 0) + (1 - z.p.y) * KV.hoog * CHAR_H };
+}
+// de zakken: wachten, van de kar vallen (naar achteren, tollend), neerploffen, en dan kruipt er een slang uit
+function kvZakStap(dt){
+  const Z = KV.zak;
+  for (const z of kv.zakken){
+    if (z.st === 'wacht'){
+      if ((z.t -= dt) > 0) continue;
+      const p = kvZakPlek(z);
+      z.st = 'val'; z.x = p.x; z.h = p.h;
+      z.vx = -kv.dir * Z.vx * kvAw() * (z.p.ver ? 0.7 : 1); z.vh = -Z.vy * CHAR_H;
+    } else if (z.st === 'val'){
+      z.vh -= Z.g * CHAR_H * dt;
+      z.x += z.vx * dt; z.h += z.vh * dt; z.rot += -kv.dir * 5 * dt;
+      const vl = vloerBij(z.x, 0);
+      if (z.h <= vl){
+        z.h = vl; z.st = 'leeg'; z.t = Z.weg; z.rot = -kv.dir * 1.35;   // op zijn kant
+        puffWorld(z.x, 6, 0, 1.1, vl);
+        const sl = makeSnake(kvSlangTrek());
+        sl.x = z.x - kv.dir * kvAw() * 0.25; sl.side = sl.x > world ? 1 : -1; sl.base = vl;
+        snakes.push(sl);
+      }
+    } else if (z.st === 'leeg'){
+      if ((z.t -= dt) <= 0) z.st = 'weg';
+    }
+  }
 }
 function kvUpdate(dt){
   if (!kv || !running) { kvGeluid(0); return; }
@@ -20175,6 +20228,8 @@ function kvUpdate(dt){
     const weg = m.state === 'dood' || m.state === 'gone' || m.state === 'weg';
     if (weg || (m.flash || 0) > 0 || m.zWacht === false){ kvAlarm(); break; }
   }
+  if (kv.alarm) kvZakStap(dt);
+  if (kv.alarm) for (const m of kv.leden) if (m.kvDiep > 0) m.kvDiep = Math.max(0, m.kvDiep - dt / KV.ver.naar);   // de verre hyena's komen naar voren
   if (kv.fase === 'rij'){
     const rest = Math.max(0, (kv.stop - kv.x) * kv.dir), a = KV.v / KV.rem;
     if (kv.alarm) kv.v = Math.max(0, kv.v - 2 * a * dt);
@@ -20219,6 +20274,13 @@ function kvLid(s, dt, soort){
   }
   return true;
 }
+// de verre hyena van een paar: iets hoger en donkerder, zodat hij schuin achter zijn maat loopt; bij alarm schuift
+// hij naar de voorste rij (kvDiep van 1 naar 0)
+function kvDiepZet(s, hS){
+  const d = s.kvDiep, A = HY.fig * hS / HY_H_SHARE;
+  ctx.translate(0, -KV.ver.op * A * d);
+  ctx.filter = 'brightness(' + (1 - KV.ver.donker * d).toFixed(3) + ')';
+}
 // de kar zelf: achter de vijanden, met een schaduw, een klein hobbeltje en wielen die meedraaien
 function kvTeken(groundY, scale, cx){
   if (!kv || kv.fase === 'wacht' || !imgReady(kvImg)) return;
@@ -20232,6 +20294,30 @@ function kvTeken(groundY, scale, cx){
   ctx.ellipse(x0 + B * 0.27, gy, B * 0.3, A * 0.05, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
   kvKar(mx, x0, y0, B, H);
   ctx.restore();
+  kvZakTeken(groundY, scale, cx, x0, y0, B, H);
+}
+// de zakken: op de laadvloer achter de kist (de verre iets donkerder en hoger), of vallend en leeg op de grond
+function kvZakTeken(groundY, scale, cx, x0, y0, B, H){
+  if (!imgReady(kvZakImg)) return;
+  const Z = KV.zak, A = CHAR_H * scale, zh = Z.hoog * A, zw = zh * Z.w / Z.h;
+  for (const z of kv.zakken){
+    if (z.st === 'weg') continue;
+    let sx, sy, rot = 0, alfa = 1;
+    if (z.st === 'op' || z.st === 'wacht'){
+      const fx = kv.dir < 0 ? 1 - z.p.x : z.p.x;
+      sx = x0 + fx * B; sy = y0 + z.p.y * H;
+    } else {
+      sx = cx + (z.x - world); sy = groundY - z.h * scale; rot = z.rot;
+      if (z.st === 'leeg') alfa = Math.min(1, z.t / 0.5);
+    }
+    ctx.save();
+    ctx.globalAlpha = alfa;
+    if (z.p.ver && (z.st === 'op' || z.st === 'wacht')) ctx.filter = 'brightness(0.8)';
+    ctx.translate(sx, sy); ctx.rotate(rot);
+    if (kv.dir > 0) ctx.scale(-1, 1);
+    ctx.drawImage(kvZakImg, -zw / 2, -zh, zw, zh);
+    ctx.restore();
+  }
 }
 function kvKar(mx, x0, y0, B, H){
   if (kv.dir < 0){ ctx.translate(mx, 0); ctx.scale(-1, 1); ctx.translate(-mx, 0); }   // de plaat rijdt naar rechts
@@ -76486,6 +76572,7 @@ function loop(now){
         const hBlink = s.inv > 0 && s.state !== 'dood' && Math.floor(s.inv * 14) % 2 === 0;
         ctx.globalAlpha = Math.max(0, s.alpha) * (hBlink ? 0.4 : 1);
         ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
+        if (s.kvDiep > 0) kvDiepZet(s, hS);             // de karavaan: de verre hyena van een paar staat schuin erachter (KV)
         if (s.state === 'dood'){
           // dreigen_00 dat omvalt: een kwartslag naar zijn rugkant, om zijn poten heen.
           // Hij komt daarbij wat omhoog, anders zakt zijn achterkant door de grond.
@@ -78936,7 +79023,8 @@ function readLevel(txt){
                                                 goed: s.goed === true,     // Jasusi vermomd als dadelverkoper, tot je dichtbij komt
                                                 ...(s.vrede === true ? { vrede: true } : {}),   // Jasusi: blijft dadelverkoper, onthult nooit (Stad 18)
                                                 ...(Number.isFinite(Number(s.kv)) && s.kv !== null && s.kv !== '' ? { kv: Number(s.kv) } : {}),   // een lid van de karavaan: zijn plek in Amir naast de kar (KV)
-                                                ...(s.kvAchter === true ? { kvAchter: true } : {}),   // aan de verre kant van de kar: de bak staat voor hem (KV)
+                                                ...(s.kvAchter === true ? { kvAchter: true } : {}),
+                                                ...(s.kvVer === true ? { kvVer: true } : {}),   // de verre hyena van een paar: schuin erachter, donkerder (KV)   // aan de verre kant van de kar: de bak staat voor hem (KV)
                                                 // boven: op een zwevende savannelaag in plaats van op de grond (Honingjacht 3)
                                                 boven: s.boven === true,
                                                 // vloer: op deze hoogte (een verdieping in een huis, zie "binnen")

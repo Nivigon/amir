@@ -22,6 +22,11 @@ de camera die naar beneden kijkt) staat in het project in `claude/kar_overval.md
   kar nog eens in een strook om hem heen (`KV.achterHalf`), zodat hij achter de bak loopt.
 - **Alarm**: ziet een lid Amir (het zicht maakt hem wakker), of wordt er een geraakt of gedood, dan `kvAlarm`: de kar remt
   twee keer zo snel, alle leden zijn wakker en gewone vijanden, "The caravan guards spotted you!".
+- **Paren hyena's**: de verre hyena van een paar (`kvVer: true`, eerst in de spawns, dus erachter getekend) loopt schuin
+  achter zijn maat, iets hoger en donkerder (`KV.ver`, `kvDiepZet`); bij alarm schuift hij in een halve seconde naar voren.
+- **Sack o' Fangs** (op verzoek, 13-12-2026): twee zakken achterop de kar achter de kist (`KV.zak`). Bij alarm vallen ze
+  eraf, naar achteren tollend, en uit elke zak kruipt een slang die de spelers aanvalt; de soort komt uit een knikkerzak
+  van groen, zwart en knock (regel 16, `kvSlangTrek`), dus nooit twee dezelfde. De lege zak ligt nog even op zijn kant.
 - **Geluid**: `sounds/takelen.mp3` herhaald zolang de kar rijdt, zachter op afstand (`KV.hoor`) en uitgedoofd met het remmen.
 
 ## Testlevel
