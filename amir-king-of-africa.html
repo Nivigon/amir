@@ -46342,7 +46342,11 @@ const KIND = {
   // licht: het vuurvliegje als lichtbron op personages (PLICHT): bereik in Amir, rand de breedte, op de sterkte
   vuur: { nacht: 0.6, kleur: [200, 255, 110], licht: { bereik: 1.1, rand: 0.02, op: 0.9 }, kern: '#f4ffd0', r: 0.075, per: [1.4, 2.6], flits: 0.55, rust: 0.18, minHand: 0.55,
           vang: [3, 6], klap: [60, 68], inKlap: 25, kom: 76, hand: [42, 212], los: 104, op: 110, voor: 50,
-          rond: 6, rondH: [40, 330], rondVer: 900, rondV: 25 }
+          rond: 6, rondH: [40, 330], rondVer: 900, rondV: 25,
+          // het trio (Tom, 12-12-2026): drie vuurvliegjes die om elkaar heen dansen rond het punt van de vlinder; R de straal
+          // in doek-px (ademt met adem), w de draaisnelheid, op hoe ver ze ook op en neer gaan; vangt hij er een, dan dansen
+          // de andere twee boven zijn handen (boven, kleiner: handR) tot hij het loslaat, en volg hoe snel ze naar hun plek gaan
+          trio: { n: 3, R: 70, adem: 0.4, w: 2.1, op: 0.6, boven: 150, handR: 0.6, volg: 4 } }
 };
 const kindImgs = {};
 let kind = null, kindVuurLicht = [], kindVlN = 0, kindSb = 0, kindVangZak = [], kindGloedImg = null, kindLachSnd = null, kindLachZak = [], kindOmZak = [], kindSpringZak = [];
@@ -46503,10 +46507,10 @@ function kindTeken(groundY, scale, cx){
   const v = kind.vl;                                  // de vlinder (of 's nachts het vuurvliegje), voor zijn hand
   if (v && v.vuur){
     if (kind.rond) for (const r of kind.rond) vuurTeken(cx + (r.x - world), groundY - r.h * scale - r.dy * ks, scale, r.g, 0.8);
-    if (v.a > 0.01){
-      const vx = cx + (v.x - world), vy = voet - v.dy * ks;
-      if (v.fase === 'hand' || v.fase === 'klap') vuurTeken(vx, vy, scale, v.g * v.a, 2.6, true);   // de gloed door zijn vingers, op zijn gezicht
-      else vuurTeken(vx, vy, scale, v.g * v.a, 1);
+    if (v.a > 0.01 && v.trio) for (const o of v.trio){   // het trio, om elkaar heen
+      const vx = cx + (v.x - world) + kind.dir * o.ox * ks, vy = voet - (v.dy + o.oy) * ks;
+      if (o.i === 0 && (v.fase === 'hand' || v.fase === 'klap')) vuurTeken(vx, vy, scale, o.g * v.a, 2.6, true);   // de gloed door zijn vingers, op zijn gezicht
+      else vuurTeken(vx, vy, scale, o.g * v.a, 1);
     }
   } else if (v && v.a > 0.01){ ctx.save(); ctx.globalAlpha = v.a; vlinderTeken(ctx, v, cx + (v.x - world), voet - v.dy * ks, scale * KIND.vl.schaal); ctx.restore(); }
 }
@@ -46571,6 +46575,7 @@ function kindVlStap(dt){
   const a = kind.anim, fr = kind.fr, V = KIND.vuur;
   v.vuur = kindVuur();
   if (v.vuur){ v.g = vuurKnip(v, dt); kindRondStap(dt); } else kind.rond = null;
+  if (v.vuur && !v.trio) v.trio = Array.from({ length: V.trio.n }, (_, i) => ({ i, ox: 0, oy: 0, kt: i * 0.7, g: 0 }));
   const vangt = v.vuur && kind.vang;                  // het vuurvliegje gevangen (KIND.vuur.vang)
   let fase = a === 'stop' || a === 'kijk' ? 'weg'
            : a === 'spring' ? (vangt && fr >= C.spring.tweede ? (fr >= V.los ? 'los' : fr >= V.kom ? 'hand' : fr >= V.klap[0] ? 'klap' : 'boven') : fr >= C.spring.weg ? 'weg' : 'boven')
@@ -46626,7 +46631,21 @@ function kindVlStap(dt){
     v.a = Math.min(1, v.a + dt * 2);
   }
   // het vuurvliegje als lichtbron voor wie er vlak bij staat (plichtBronnen): het kind zelf, Amir, een teamgenoot
-  if (v.vuur && v.a > 0.05) kindVuurLicht.push({ x: v.x, h: kind.h + v.dy * k, sterk: v.g * v.a * (v.fase === 'hand' ? 1.3 : v.fase === 'klap' ? 0.5 : 1) });
+  if (v.vuur){
+    // het trio: elk draait op zijn eigen baan om het punt (een gestrekte ellips die ademt en kantelt, zodat ze om elkaar
+    // heen wisselen); in de klap en het kommetje zit de eerste in zijn handen en dansen de andere twee erboven
+    const T = V.trio, vast = v.fase === 'klap' || v.fase === 'hand';
+    for (const o of v.trio){
+      const ph = v.t * T.w + o.i * 2 * Math.PI / T.n, R = T.R * (1 + T.adem * Math.sin(v.t * 0.9 + o.i * 2.1)) * (vast && o.i ? T.handR : 1);
+      let tx = Math.cos(ph) * R * (1 + 0.35 * Math.sin(v.t * 0.5 + o.i)), ty = Math.sin(ph * 1.3 + o.i) * R * T.op;
+      if (vast){ if (o.i === 0){ tx = 0; ty = 0; } else ty += T.boven; }
+      const r = Math.min(1, dt * (vast && o.i === 0 ? 14 : T.volg));
+      o.ox += (tx - o.ox) * r; o.oy += (ty - o.oy) * r;
+      o.g = vast && o.i === 0 ? v.g : Math.max(vuurKnip(o, dt), v.fase === 'weg' || v.fase === 'uit' ? 0 : V.minHand * 0.7);
+      if (v.a > 0.05) kindVuurLicht.push({ x: v.x + kind.dir * o.ox * k, h: kind.h + (v.dy + o.oy) * k,
+        sterk: o.g * v.a * (vast && o.i === 0 ? (v.fase === 'hand' ? 1.3 : 0.5) : 0.8) });
+    }
+  }
   const dx = v.x - oudX;
   if (Math.abs(dx) > 0.2 * dt * 60) v.kant = dx > 0 ? 1 : -1;
   v.kanteling = Math.max(-0.35, Math.min(0.35, -(v.dy - oudY) * 0.08 * v.kant));   // neus omhoog als hij stijgt

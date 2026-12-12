@@ -47,7 +47,10 @@ Een opname staat in `notities/proeven/kind_vlinder.mp4`.
 Op verzoek van de opdrachtgever (08-12-2026): bij nacht (`stadNacht` vanaf `KIND.vuur.nacht`, 0,6: in Ishmul is dat Clear
 night) jaagt hij op een vuurvliegje in plaats van de vlinder (`kindVuur`). Hetzelfde pad als de vlinder, maar een stipje met
 een gebakken gloed (`kindGloed`, `vuurTeken`, met 'lighter') dat oplicht en dooft (`vuurKnip`; bij zijn hand nooit onder
-`minHand`). Om hem heen zweven er nog zes die alleen sfeer zijn (`kindRondStap`, ieder rekent ze zelf).
+`minHand`). Het zijn er drie die om elkaar heen dansen (`KIND.vuur.trio`, 12-12-2026): elk op een eigen baan om
+het punt waar de vlinder zou zitten, een ellips die ademt en kantelt zodat ze om elkaar heen wisselen, en elk knippert op zijn
+eigen ritme. Vangt hij er een, dan dansen de andere twee kleiner boven zijn handen (`boven`, `handR`) en sluit de losgelaten
+daarna weer aan. Elk van de drie is een lichtbron. Om hem heen zweven er nog zes die alleen sfeer zijn (`kindRondStap`, ieder rekent ze zelf).
 
 - **Vangen**: springt hij, dan vangt hij het 3 op 6 (`KIND.vuur.vang`, een dubbele zak: sfeer, regel 16). Bij de tweede
   sprong wijkt het niet uit maar gaat het in de klap boven zijn hoofd (beeld 60 tot 68, `klap`), schijnt het door zijn
