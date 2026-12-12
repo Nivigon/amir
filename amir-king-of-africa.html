@@ -9791,8 +9791,8 @@ const STAD_19 = {
   doorval: true,                                    // twee keer omlaag: door de looprand naar de arenavloer (DOORVAL)
   arenaPlaat: { x: -2600 },                         // het midden van de plaat (ARN)
   stad: { paleis: 40000, seed: 1912, gevels: [], lucht: { wolken: true, vogels: 'wit', gloed: true } },   // het paleis ver buiten beeld: de tribune is de achtergrond
-  grondSoort: [ {van: 2000, tot: -8000, soort: 'savanne'} ],
-  opblokken: [ {arena: 2570, k: 'hoog'}, {arena: 2400, k: 'laag'} ],   // tegen de muur tussen de middelste en de rechter beestenpoort: laag, hoog, looprand (OPBLOK)
+  grondSoort: [ {van: 2000, tot: -8000, soort: 'plein'} ],   // de pleinvloer van Nyundo (Stad 6)
+  opblokken: [ {arena: 2590, k: 'hoog'}, {arena: 2340, k: 'laag'} ],   // tegen de muur tussen de middelste en de rechter beestenpoort: laag, hoog, looprand (OPBLOK)
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
   voorgrond: false, spawns: [],
   cliffs: [ {x: -100000} ], ends: [], tips: []
@@ -50749,7 +50749,8 @@ function aquaductStraal(q, groundY, scale, cx, y1, opt = {}){
 // De looprand is een dunne vloer (stad 'arena'): onderdoor lopen, erop springen van een kistje, twee keer omlaag erdoor.
 // Alle maten staan in plaatpixels (210 per Amir, arena.json), het level geeft alleen arenaPlaat.x: waar het midden van de plaat ligt.
 // Bij het laden loopt Amir net de rechter boog uit en kruipt het hek achter hem traag dicht (Tom, 12-12-2026).
-const ARN = { dir: 'design/arena/', zak: 12, dicht: { van: 0.8, wacht: 0.9, duur: 2.7, macht: 2.6, uit: 0.9 } };
+const ARN = { dir: 'design/arena/', zak: 12, voor: 0.2,   // voor: de zijpoort staat zoveel Amir naar voren, de voet op de voorrand van de vloer
+  dicht: { van: 0.8, wacht: 0.9, duur: 2.7, macht: 2.6, uit: 0.9 } };
 let arnMeta = null, arnImgs = null, arnT0 = 0;
 function arnLaad(){
   if (arnImgs) return;
@@ -50810,31 +50811,44 @@ function arnTeken(groundY, scale, cx){
     const a = Math.max(0, (vl - sx0) / k), b = Math.min(M.w, (vr - sx0) / k);
     if (b > a) ctx.drawImage(I.achter, a, 0, b - a, M.h, sx0 + a * k, top, (b - a) * k, M.h * k);
   }
-  for (const kant of ['l', 'r']){
-    const P = M.poorten[kant], s = k * M.amir / M.poortAmir, x = sx0 + P.x * k, y = groundY + 6 * k - P.h * s;
-    const sch = I[kant + 'schaduw'], hek = I[kant + 'hek'], gev = I[kant + 'gevel'];
-    if (imgReady(sch)) ctx.drawImage(sch, x, y, P.w * s, P.h * s);
+  for (const kant of ['l', 'r']){                      // achter Amir: de schaduw onder de boog en het hek
+    const P = M.poorten[kant], g = arnPoortMaat(P, m, groundY, sx0);
+    const sch = I[kant + 'schaduw'], hek = I[kant + 'hek'];
+    if (imgReady(sch)) ctx.drawImage(sch, g.x, g.y, P.w * g.s, P.h * g.s);
     if (imgReady(hek)){                                  // het hek: omhoog getakeld, afgeknipt op de strook van de boog
-      const dy = arnLift(kant) * P.reis * s;
-      ctx.save(); ctx.beginPath(); ctx.rect(x + P.strook[0] * s, y - P.h * s, P.strook[1] * s, P.h * s * 2); ctx.clip();
-      ctx.drawImage(hek, x, y - dy, P.w * s, P.h * s);
+      const dy = arnLift(kant) * P.reis * g.s;
+      ctx.save(); ctx.beginPath(); ctx.rect(g.x + P.strook[0] * g.s, g.y - P.h * g.s, P.strook[1] * g.s, P.h * g.s * 2); ctx.clip();
+      ctx.drawImage(hek, g.x, g.y - dy, P.w * g.s, P.h * g.s);
       ctx.restore();
     }
-    if (imgReady(gev)) ctx.drawImage(gev, x, y, P.w * s, P.h * s);
+  }
+}
+// de zijpoort staat in de voorgrond (Tom, 12-12-2026): de voet op de voorrand van de vloer, de gevel na Amir en de vijanden,
+// zodat je niet voor de toren langs lijkt te kunnen lopen; door het gat in de boog zie je wie eronder staat
+function arnPoortMaat(P, m, groundY, sx0){
+  const s = m.k * m.M.amir / m.M.poortAmir;
+  return { s, x: sx0 + P.x * m.k, y: groundY + 6 * m.k + ARN.voor * CHAR_H * nowScale() - P.h * s };
+}
+function arnVoorTeken(groundY, scale, cx){
+  if (!arnAan()) return;
+  const m = arnMaat(scale), sx0 = cx + (m.L - world);
+  for (const kant of ['l', 'r']){
+    const P = m.M.poorten[kant], gev = arnImgs[kant + 'gevel'], g = arnPoortMaat(P, m, groundY, sx0);
+    if (imgReady(gev)) ctx.drawImage(gev, g.x, g.y, P.w * g.s, P.h * g.s);
   }
 }
 
 // ---- opblokken: losse opstapjes tegen een muur om op te springen (OPBLOK) ----
-// Twee blokken van leem met een dikke plank erop (Grok 5e25266c, design/opblok/): laag (looplijn 0,6 Amir, vanaf de grond
-// te halen) en hoog (1,16 Amir, vanaf het lage blok). Je loopt er op de grond voorlangs, springt erop en staat op de plank;
+// Twee blokken van leem met een dikke plank erop (Grok 5e25266c, design/opblok/): laag (looplijn 0,75 Amir, vanaf de grond
+// te halen) en hoog (1,5 Amir, vanaf het lage blok). Je loopt er op de grond voorlangs, springt erop en staat op de plank;
 // de plank is een dunne vloer (stad 'opblok'), twee keer omlaag zakt erdoor als het level doorval heeft. Vijanden negeren
 // ze (regel 7: ze stappen niet op). Level: opblokken: [{x, k, f, arena}], k laag of hoog, met arena: een x in plaatpixels
 // van de arena (ARN) in plaats van x, zodat het blok bij de muur blijft staan (op verzoek, 12-12-2026; Stad 19).
 const OPBLOK = {
   dir: 'design/opblok/',
   soorten: {
-    laag: { w: 1.15, h: 0.646, walk: 0.60, loopL: 0.06, loopR: 0.94 },
-    hoog: { w: 1.17, h: 1.211, walk: 1.16, loopL: 0.13, loopR: 0.89 }
+    laag: { w: 1.44, h: 0.808, walk: 0.75, loopL: 0.06, loopR: 0.94 },    // 0,75 en 1,5 Amir: bij de looprand van 2,2 Amir (Tom, 12-12)
+    hoog: { w: 1.51, h: 1.566, walk: 1.50, loopL: 0.13, loopR: 0.89 }
   },
   zak: 0.02,                 // de voet iets in de grond (Amir)
   schaduw: 0.5               // de contactschaduw onder de voet
@@ -76707,6 +76721,7 @@ function loop(now){
     poortVoorTeken(groundY, scale, cx);              // wie net uit een poort stapt, staat nog even in het donker van de opening
     stadDeurVoorTeken(groundY, scale, cx);           // en wie uit een deur van de stad stapt
     stadKanteelVoor(groundY, scale, cx);             // wie op een dak staat, staat achter de kartels
+    arnVoorTeken(groundY, scale, cx);                // de zijpoorten van de arena staan voor Amir (ARN)
     winkelKruikVoor(groundY, scale, cx);             // binnen: Amir loopt achter de kruik met speren langs (zie "de winkel")
     javDraw(groundY, scale, cx);                     // de geworpen speer, voor de dieren langs
     jav2Draw(groundY, scale, cx);                    // en de tweede (DUBBEL)
