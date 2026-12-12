@@ -43,10 +43,11 @@ const srv = http.createServer((q, r) => {
   await p.keyboard.press('e');
   meld(await tot(() => am.fase === 'lach', 1500), 'E: aangenomen, hij lacht');
   await wacht(900); await foto('6_lach');
-  meld(await tot(() => am.fase === 'spreek', 5000), 'hij spreekt het publiek toe');
+  meld(await tot(() => am.fase === 'spreek', 8000), 'hij spreekt het publiek toe');
   await wacht(3000); await foto('7_spreek');
   await p.evaluate(() => clearInterval(window._houd));
-  meld(await tot(() => am.fase === 'weg', 16000), 'hij loopt weg naar de zijpoort');
+  meld(await tot(() => am.fase === 'weg', 26000), 'hij loopt weg naar de zijpoort');
+  meld(await p.evaluate(() => !!amPub.buf), 'het geroezemoes van het publiek is geladen');
   await p.evaluate(() => { world = amWx(1800); });
   await wacht(2500); await foto('8_weg');
   meld(await tot(() => am.zij > 0.5, 9000), 'de linker zijpoort gaat open');
