@@ -43,7 +43,8 @@ op (`kvBlokDraagt`).
 
 De kar wacht tot iedereen laag op een dak ligt (`KV.dak`): op een dak (`kvOpDak`, de daken van `stadPlats`) staand komt
 "Stay low to not be spotted" met een pijl omlaag boven Amir (`kvPijlTeken`), laag (`amirSluipt`) "Wait for all team mates
-to have their spots". Ligt iedereen `KV.dak.klaar` s laag, dan vertrekt de kar; na `KV.dak.max` s toch. Nu telt alleen
+to have their spots". Ligt iedereen `KV.dak.klaar` s laag, dan vertrekt de kar, hoe lang het ook duurt (op verzoek: geen tijdslimiet). De witte
+tekst blijft in beeld tot de kar vertrekt en zegt steeds wat er nu moet. Nu telt alleen
 Amir; in Co-op tellen straks de teamgenoten mee. Laag op een dak ziet de karavaan je niet (`kv.verstopt` in `vijandZiet`);
 sta je rechtop op een dak binnen `KV.dak.zie` Amir van de kar, langer dan `KV.dak.gratie`, dan is het alarm.
 Met `dak: false` in `level.karavaan` vertrekt de kar gewoon na `KV.wacht`.
