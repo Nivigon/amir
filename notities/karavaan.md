@@ -36,7 +36,17 @@ verschijnen: gewone `opblokken` met `kv: true` (`kvTrapAlfa`, inaden en uitfaden
 dak staan (`op`: de hoogte van die vloer). Per huis aan de brug (gevel 0 rechts, gevel 1 links) een trap van vier: op straat
 laag (151) en midden (301) tot onder de galerij (401), op de galerij laag (552) en midden (702) tot onder het dak (771); een
 sprong is 208 (0,83 Amir) en de galerij en het dak zijn dun, je springt er van onderaf doorheen (getest: van elk midden kom
-je op de galerij en op het dak). `KV.trap.weg` na de stop van de kar (en meteen bij alarm) faden ze weg.
+je op de galerij en op het dak). Zodra de kar vertrekt (en bij alarm) faden ze weg: wie er nog op staat kan eraf, niet meer
+op (`kvBlokDraagt`).
+
+## Stap 3: laag liggen
+
+De kar wacht tot iedereen laag op een dak ligt (`KV.dak`): op een dak (`kvOpDak`, de daken van `stadPlats`) staand komt
+"Stay low to not be spotted" met een pijl omlaag boven Amir (`kvPijlTeken`), laag (`amirSluipt`) "Wait for all team mates
+to have their spots". Ligt iedereen `KV.dak.klaar` s laag, dan vertrekt de kar; na `KV.dak.max` s toch. Nu telt alleen
+Amir; in Co-op tellen straks de teamgenoten mee. Laag op een dak ziet de karavaan je niet (`kv.verstopt` in `vijandZiet`);
+sta je rechtop op een dak binnen `KV.dak.zie` Amir van de kar, langer dan `KV.dak.gratie`, dan is het alarm.
+Met `dak: false` in `level.karavaan` vertrekt de kar gewoon na `KV.wacht`.
 
 ## Testlevel
 
@@ -49,4 +59,4 @@ schildmannen je vlak voor de brug en is het alarm. Proef met Playwright: `world`
 
 - Het tuig om de hyena's (proef in de Animeer tool "Hyena tuig"); voorlopig lopen ze los voor de kar.
 - De kar als iets om op te staan of achter te schuilen, en wat er in de kist zit.
-- Stap 3 tot 5 van het plan: laag liggen (met het pijltje omlaag en de wachttekst), de camera naar beneden, de cutscene in de savanne.
+- Stap 4 en 5 van het plan: de camera naar beneden zolang je laag ligt, de cutscene in de savanne; de teamgenoten in de wachtklok.
