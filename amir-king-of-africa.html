@@ -50792,16 +50792,16 @@ function aquaductStraal(q, groundY, scale, cx, y1, opt = {}){
 // De looprand is een dunne vloer (stad 'arena'): onderdoor lopen, erop springen van een kistje, twee keer omlaag erdoor.
 // Alle maten staan in plaatpixels (210 per Amir, arena.json), het level geeft alleen arenaPlaat.x: waar het midden van de plaat ligt.
 // Bij het laden loopt Amir net de rechter boog uit en kruipt het hek achter hem traag dicht (Tom, 12-12-2026).
-const ARN = { dir: 'design/arena/', zak: 12, binnen: 0.25, voor: 0.05,  // voor: de zijpoort staat zoveel Amir naar voren, met een dun strookje vloer ervoor (Tom, 12-12)
+const ARN = { dir: 'design/arena/', zak: 12, binnen: 0.25, voor: 0.0, toren: 0.06,   // toren: zoveel Amir staat de toren nog voor de gevel
+   // voor: de zijpoort staat zoveel Amir naar voren, met een dun strookje vloer ervoor (Tom, 12-12)
   dicht: { van: 0.8, wacht: 0.9, duur: 2.7, macht: 2.6, uit: 0.9 } };
 // de maten uit design/arena/arena.json (arena_export.py), hier overgenomen: een fetch kon een oude json uit de cache geven
-const ARN_META = {"w":4000,"h":1144,"grond":1140,"amir":210,"poortAmir":213,"looprand":481,"poorten":{"l":{"x":-55,"w":607,"h":964,"strook":[409,132],"gatTop":552,"reis":296.6,"binnen":525.7,"deur":413.3},"r":{"x":3456.5,"w":607,"h":964,"strook":[66,132],"gatTop":552,"reis":296.6,"binnen":3474.3,"deur":3586.7}}};
+const ARN_META = {"w":4000,"h":1144,"grond":1140,"amir":210,"poortAmir":213,"looprand":481,"poorten":{"l":{"x":-55,"w":607,"h":964,"strook":[255,132],"gatTop":552,"reis":296.6,"binnen":325.6,"deur":261.5},"r":{"x":3456.5,"w":607,"h":964,"strook":[220,132],"gatTop":552,"reis":296.6,"binnen":3674.4,"deur":3738.5}}};
 let arnMeta = null, arnImgs = null, arnT0 = 0;
 function arnLaad(){
   if (arnImgs) return;
-  arnImgs = { achter: loadAny([ARN.dir + 'achter2.webp']) };   // een nieuwe naam bij elke nieuwe plaat: nooit een oude plaat met nieuwe maten
-  for (const k of ['l', 'r']) for (const n of ['gevel', 'hek']) arnImgs[k + n] = loadAny([ARN.dir + 'poort_' + k + '_' + n + (n === 'gevel' ? '2' : '') + '.webp']);   // gevel2: de balken draaien mee met de ronding
-  for (const k of ['l', 'r']) arnImgs[k + 'schaduw'] = loadAny([ARN.dir + 'poort_' + k + '_schaduw.png']);
+  arnImgs = { achter: loadAny([ARN.dir + 'achter3.webp']) };   // een nieuwe naam bij elke nieuwe plaat: nooit een oude plaat met nieuwe maten
+  for (const k of ['l', 'r']) for (const n of ['gevel', 'hek', 'toren', 'schaduw']) arnImgs[k + n] = loadAny([ARN.dir + 'poort_' + k + '_' + n + '5.webp']);   // versie 5: zon van rechts, de boog vlak naast de toren, de toren los, ronde buitenrand, een luik open
   arnMeta = ARN_META;                              // de maten staan in de code, zodat plaat en maten altijd samen live gaan
 }
 function arnLaadLevel(lv){ if (lv && lv.arenaPlaat) arnLaad(); amLaadLevel(lv); }   // en de arenameester (AM)
@@ -50886,8 +50886,16 @@ function arnVoorTeken(groundY, scale, cx){
   if (!arnAan()) return;
   const m = arnMaat(scale), sx0 = cx + (m.L - world);
   for (const kant of ['l', 'r']){
-    const P = m.M.poorten[kant], gev = arnImgs[kant + 'gevel'], g = arnPoortMaat(P, m, groundY, sx0);
+    const P = m.M.poorten[kant], gev = arnImgs[kant + 'gevel'], tor = arnImgs[kant + 'toren'], g = arnPoortMaat(P, m, groundY, sx0);
     if (imgReady(gev)) ctx.drawImage(gev, g.x, g.y, P.w * g.s, P.h * g.s);
+    if (imgReady(tor)){                                  // de toren een stukje naar voren: verschil in diepte met de gevel
+      const A = CHAR_H * nowScale(), dy = ARN.toren * A, voet = g.y + P.h * g.s + dy, tx = kant === 'l' ? g.x + 120 * g.s : g.x + (P.w - 120) * g.s;
+      const sg = ctx.createRadialGradient(tx, voet, 0, tx, voet, 150 * g.s);
+      sg.addColorStop(0, 'rgba(35,22,10,0.45)'); sg.addColorStop(1, 'rgba(35,22,10,0)');
+      ctx.save(); ctx.translate(tx, voet); ctx.scale(1, 0.14); ctx.translate(-tx, -voet); ctx.fillStyle = sg;
+      ctx.fillRect(tx - 160 * g.s, voet - 160 * g.s, 320 * g.s, 320 * g.s); ctx.restore();
+      ctx.drawImage(tor, g.x, g.y + dy, P.w * g.s, P.h * g.s);
+    }
   }
 }
 
@@ -50902,15 +50910,19 @@ function arnVoorTeken(groundY, scale, cx){
 // een volgende ronde. Sterft Amir, dan lacht hij je uit. Level: arenaMeester: {arena} (de x in plaatpixels van de arena, ARN).
 // Zijn frames kijken naar links (de kampioen in driekwart); naar rechts gespiegeld (flip). Lengte: zool tot kruin (fig).
 const AM = {
-  dir: 'karakters/arenameester/', fig: 420, tall: 1.16, ms: 83, xf: 0.22,
+  dir: 'karakters/arenameester/', fig: 420, tall: 1.26, ms: 83, xf: 0.22,
   sets: {
-    rug: { n: 5, w: 188, h: 427, ax: 131, g: 419, lus: true }, draai: { n: 38, w: 205, h: 436, ax: 135, g: 428 },
-    idle: { n: 24, w: 190, h: 432, ax: 125, g: 424, lus: true }, praatIn: { n: 10, w: 274, h: 433, ax: 176, g: 425 },
+    rug: { n: 5, w: 188, h: 427, ax: 145, g: 419, lus: true }, draai: { n: 38, w: 205, h: 436, ax: 149, g: 428 },
+    idle: { n: 24, w: 190, h: 432, ax: 139, g: 424, lus: true }, praatIn: { n: 10, w: 274, h: 433, ax: 176, g: 425 },
     praat: { n: 40, w: 269, h: 433, ax: 171, g: 425, lus: true }, lach: { n: 30, w: 228, h: 432, ax: 163, g: 424 },
     spreekIn: { n: 16, w: 478, h: 433, ax: 262, g: 425 }, spreek: { n: 45, w: 459, h: 436, ax: 251, g: 428, lus: true },
-    loop: { n: 25, w: 273, h: 433, ax: 173, g: 425, lus: true }
+    loopIn: { n: 13, w: 262, h: 432, ax: 183, g: 424 }, loop: { n: 25, w: 273, h: 433, ax: 173, g: 425, lus: true }
   },
   uit: { praatUit: 'praatIn', spreekUit: 'spreekIn' },   // de weg terug: de inzet achterstevoren
+  // de lus van praten en spreken begint in de pose waar de inzet eindigt: de weg terug wacht tot de lus rond is (amNaLus),
+  // zodat er niets verspringt. Alle sets staan op een anker (tools/arenameester_knip.py, AX_EXTRA voor de omdraai-clip).
+  lachPing: [8, 29],    // de lange lach: de lachbeelden heen en weer zolang zijn stem nog lacht
+  publiek: { vol: 0.22, juich: 0.75, xf: 0.4 },   // het publiek: het geroezemoes als lus (AudioContext, naadloos), het juichen los
   v: 0.62,              // loopsnelheid, Amir per s (op de voeten van de loopclip)
   draaiNa: 1.0,         // zoveel s nadat het level speelt (en zodra hij in beeld is) draait hij zich om
   bij: 1.8,             // Amir binnen zoveel Amir: E praat met hem
@@ -50924,7 +50936,7 @@ const AM = {
   // wanneer elke poort opengaat na het begin van zijn wandeling (s); de linker pas als hij erlangs is
   poortNa: [null, 3.0, 1.6], poortLangs: 0.9,
   terugNa: 5.5,         // zoveel s na de laatste kill komt hij terug
-  geluid: { groet1: 'groet1', groet2: 'groet2', kort: ['kort1', 'kort2'], lach: 'lach_kort', aankondiging: 'aankondiging',
+  geluid: { groet1: 'groet1', groet2: 'groet2', kort: ['kort1', 'kort2'], lach: 'lach_lang', juich: 'publiek_juich', aankondiging: 'aankondiging',
             succes: 'succes', win: 'win', verlies: 'verlies', vol: 1 },
   tekst: {
     groet1: 'Ahh, a new face in my arena! Welcome, welcome!',
@@ -50948,9 +50960,41 @@ function amLaad(){
   for (const k in AM.geluid){ const g = AM.geluid[k]; if (k !== 'vol') amSnd[k] = Array.isArray(g) ? g.map(maak) : maak(g); }
   amSnd.hek = geluidAan(new Audio('sounds/takelen.mp3'));
 }
-function amLaadLevel(lv){ if (lv && lv.arenaMeester){ amLaad(); hyLoad(); } }
+function amLaadLevel(lv){ if (lv && lv.arenaMeester){ amLaad(); hyLoad(); amPubLaad(); } }
 function amAan(){ return !!(arnAan() && level.arenaMeester && amImgs && !sandbox); }
 function amReset(){ if (amStem) try { amStem.pause(); } catch (e) {} am = null; }
+// het publiek op de tribune: het juichen (na de aankondiging en bij een gewonnen ronde)
+function amJuich(){ const a = amSnd && amSnd.juich; if (!a || a._weg) return; try { a.currentTime = 0; a.volume = AM.publiek.juich; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+// en het geroezemoes als lus onder het hele level: een buffer via de AudioContext, het eind loopt over in het begin
+const amPub = { buf: null, laadt: false, bron: null, gain: null };
+function amPubLaad(){
+  if (amPub.laadt) return; amPub.laadt = true;
+  const ac = geluidAc(true); if (!ac) return;
+  fetch('sounds/arenameester/publiek_loop.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(ab => new Promise((ok, nee) => { const p = ac.decodeAudioData(ab, ok, nee); if (p && p.catch) p.catch(nee); }))
+    .then(buf => {
+      const sr = buf.sampleRate, n = Math.round(AM.publiek.xf * sr), a = Math.round(0.05 * sr), b = buf.length - n;
+      const L = ac.createBuffer(buf.numberOfChannels, b - a, sr);
+      for (let c = 0; c < buf.numberOfChannels; c++){
+        const bron = buf.getChannelData(c), uit = L.getChannelData(c);
+        uit.set(bron.subarray(a, b));
+        for (let i = 0; i < n; i++){ const t = i / n * Math.PI / 2; uit[i] = bron[a + i] * Math.sin(t) + bron[b + i] * Math.cos(t); }
+      }
+      amPub.buf = L;
+    }).catch(() => console.warn('ontbreekt: publiek_loop.mp3'));
+}
+function amPubStap(aan){
+  const ac = amPub.buf ? geluidAc(false) : null;
+  if (aan && ac && !amPub.bron){
+    if (!amPub.gain){ amPub.gain = ac.createGain(); amPub.gain.connect(ac.destination); }   // door de volumegain (VOLUME)
+    amPub.gain.gain.cancelScheduledValues(ac.currentTime); amPub.gain.gain.setValueAtTime(0, ac.currentTime);
+    amPub.gain.gain.linearRampToValueAtTime(AM.publiek.vol, ac.currentTime + 1.5);
+    const s = ac.createBufferSource(); s.buffer = amPub.buf; s.loop = true; s.connect(amPub.gain); s.start(); amPub.bron = s;
+  } else if (!aan && amPub.bron){
+    try { amPub.bron.stop(); amPub.bron.disconnect(); } catch (e) {}
+    amPub.bron = null;
+  }
+}
 // een regel van zijn stem (nooit door zichzelf heen), met de tekst in zijn wolk; geeft de lengte in s
 function amZeg(k, tekstK){
   let a = amSnd && amSnd[k];
@@ -50974,8 +51018,10 @@ function amAnim(nm, na){
   if (!am) return;
   const oud = amBeeld();
   if (oud){ am.xfImg = oud.im; am.xfSet = oud.S; am.xfFlip = am.flip; am.xfT = AM.xf; }
-  am.anim = nm; am.fr = 0; am.t = 0; am.na = na || null;
+  am.anim = nm; am.fr = 0; am.t = 0; am.na = na || null; am.naLus = null;
 }
+// wissel naar een set zodra de lus van nu rond is (de lus begint in de pose van de inzet)
+function amNaLus(nm){ if (am && AM.sets[am.anim] && AM.sets[am.anim].lus && !AM.uit[am.anim]) am.naLus = nm; else amAnim(nm); }
 // het beeld van nu en de maten van zijn set (een uit-set is zijn inzet achterstevoren)
 function amBeeld(){
   if (!am || !amImgs) return null;
@@ -51005,7 +51051,7 @@ function amE(){
     return true;
   }
   if (am.fase === 'vraag' || am.fase === 'groet'){
-    amFase('lach'); amAnim('lach'); amZeg('lach', 'none'); am.zeg = '';
+    amFase('lach'); amAnim('lach'); am.lachTot = amZeg('lach', 'none') - 0.3; am.zeg = '';
     return true;
   }
   return false;
@@ -51013,8 +51059,9 @@ function amE(){
 // het hek van de linker zijpoort voor ARN (arnLift): 0 dicht
 function amZij(){ return am && am.lv === level ? am.zij : 0; }
 function amStap(dt){
-  if (!level || !level.arenaMeester || sandbox){ if (am) am = null; return; }
+  if (!level || !level.arenaMeester || sandbox){ if (am) am = null; amPubStap(false); return; }
   if (!amAan()) return;
+  amPubStap(running && !laadWacht);                // het publiek: zolang het level speelt
   if (!am || am.lv !== level) amBouw();
   const A = CHAR_H * nowScale(), M = arnMeta, P = M.poorten, vPx = AM.v * M.amir;
   am.tijd += dt; am.faseT += dt;
@@ -51028,7 +51075,11 @@ function amStap(dt){
   while (S && am.t >= AM.ms / 1000){
     am.t -= AM.ms / 1000;
     if (am.fr + 1 < S.n) am.fr++;
-    else if (S.lus && !AM.uit[am.anim]) am.fr = 0;
+    else if (S.lus && !AM.uit[am.anim]){
+      if (am.naLus){ const n = am.naLus; am.naLus = null; amAnim(n); break; }   // de lus is rond: nu de weg terug
+      am.fr = 0;
+    }
+    else if (am.anim === 'lach' && am.faseT < am.lachTot){ am.fr = AM.lachPing[0]; am.lachTerug = !am.lachTerug; }   // hij lacht nog
     else { const klaar = am.anim, na = am.na; amAnim(na || 'idle'); amKlaar(klaar); break; }
   }
   // de hekken: de zijpoort en de beestenpoorten lopen naar hun doel
@@ -51039,11 +51090,11 @@ function amStap(dt){
   // hij draait zich om zodra hij in beeld is en het level even speelt (Amir komt net de poort uit)
   if (f === 'wacht' && am.speelT >= AM.draaiNa && Math.abs(amWx(am.px) - arnCamKlem(kijkMidden())) < 0.42 * W / viewZoom()){ amFase('draai'); amAnim('draai'); }
   if (f === 'vraag' && Math.abs(playerX() - amWx(am.px)) > AM.weg * A){ amFase('idle'); am.zeg = ''; }
-  if (f === 'groet' && am.faseT >= (am.zegDuur || 3)){ amFase('vraag'); amAnim('praatUit'); am.zeg = AM.tekst.vraag; am.zegT = 1e9; }
-  if (f === 'spreek' && am.faseT >= (am.zegDuur || 11) + 0.2 && am.anim === 'spreek'){ amAnim('spreekUit'); }
+  if (f === 'groet' && am.faseT >= (am.zegDuur || 3)){ amFase('vraag'); amNaLus('praatUit'); am.zeg = AM.tekst.vraag; am.zegT = 1e9; }
+  if (f === 'spreek' && am.faseT >= (am.zegDuur || 11) + 0.2 && am.anim === 'spreek' && !am.naLus){ amNaLus('spreekUit'); amJuich(); }
   if (f === 'weg' || f === 'terug'){
     const terug = f === 'terug';
-    am.px += (terug ? 1 : -1) * vPx * dt;
+    if (am.anim === 'loop') am.px += (terug ? 1 : -1) * vPx * dt;   // de draai naar de zijpoort (loopIn) gebeurt op de plek
     if (!terug){
       if (am.px < P.l.binnen + 40) am.zijDoel = AM.zij.open;
       am.alpha = Math.max(0, Math.min(1, (am.px - (P.l.deur - 90)) / (P.l.binnen - P.l.deur + 40)));
@@ -51062,7 +51113,7 @@ function amStap(dt){
     if (dead && !am.verloren){ am.verloren = true; amZeg('verlies'); }
   }
   if (am.fase === 'gewonnen'){
-    if (am.faseT >= 0.9 && !am.winGezegd){ am.winGezegd = true; am.ronde++; amZeg('win'); am.banner = 'Round won!'; am.bannerT = 3.6; am.poortDoel = [0, 0, 0]; amHek(); }
+    if (am.faseT >= 0.9 && !am.winGezegd){ am.winGezegd = true; amJuich(); am.ronde++; amZeg('win'); am.banner = 'Round won!'; am.bannerT = 3.6; am.poortDoel = [0, 0, 0]; amHek(); }
     if (am.faseT >= AM.terugNa){
       am.winGezegd = false; am.poortT = [null, null, null]; am.verloren = false; am.enc = null;
       am.px = P.l.deur - 90; am.alpha = 0; am.flip = false; amFase('terug'); amAnim('loop'); am.zijDoel = AM.zij.open; amHek();
@@ -51076,7 +51127,7 @@ function amKlaar(nm){
   if (nm === 'draai'){ amFase('idle'); amZeg('kort'); }
   else if (nm === 'lach'){ amFase('spreek'); amAnim('spreekIn', 'spreek'); amZeg('aankondiging'); }
   else if (nm === 'spreekUit'){                                     // het publiek weet het: op weg naar de zijpoort
-    amFase('weg'); am.flip = true; amAnim('loop'); amZeg('succes'); am.zijDoel = AM.zij.open; amHek();
+    amFase('weg'); am.flip = true; amAnim('loopIn', 'loop'); amZeg('succes'); am.zijDoel = AM.zij.open; amHek();
   }
 }
 // de beestenpoorten tijdens zijn wandeling: optakelen, en uit elke open poort een hyena
