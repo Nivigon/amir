@@ -2968,6 +2968,7 @@
         <button id="sbwachtpraat" title="elke wacht doet nu een variatie (sjerp, straat of speer, uit de knikkerzak)">Guard: idle variation</button>
         <button id="sbwachtom" title="elke wacht draait zich om (naar rechts, of weer terug)">Guard: turn</button>
         <button id="sbwachtslag" title="elke wacht doet de speerslag: twee keer met de speer op de grond">Guard: spear stamp</button>
+        <button id="sbwachtslaap" title="elke wacht valt in slaap tegen de muur (of wordt weer wakker), zoals de wacht op de galerij van de Water Court bij nacht">Guard: asleep</button>
         <button id="sbwachtdraai" title="de laatst geplaatste wacht kijkt de andere kant op">Guard flip</button>
         <button id="sbwachtweg">Weg</button>
       </div>
@@ -43869,7 +43870,7 @@ function binnenEBij(px = world){
       const vloer = stadDeurVloer({ gevel: d.gevel, verdieping: v }, sc); if (vloer === null) continue;   // geen galerij voor de deur
       if (Math.abs(world - dm.cx) < V && Math.abs(ph - vloer) < 12){
         const h = binnenDeurH(d);
-        return { soort: 'in', x: dm.cx, h: vloer, doel: { x: d.deur - 70, h: binnenVloer(d.deur - 70, h), face: -1 } };
+        return { soort: 'in', x: dm.cx, h: vloer, gevel: d.gevel, doel: { x: d.deur - 70, h: binnenVloer(d.deur - 70, h), face: -1 } };
       }
     }
     return null;
@@ -43921,6 +43922,7 @@ function wkDeurE(){
 function binnenE(){
   const a = binnenEBij(); if (!a) return false;
   if (a.soort === 'klaar'){ wkDeurE(); return true; }
+  if (a.soort === 'in' && wachtDeurDicht(a.gevel)){ wachtDeurWeiger(a.gevel); return true; }   // de wacht op de galerij (WACHT.galerij)
   if (stadInGevecht()){ flashHint('Not now: an enemy is close'); return true; }
   if (a.soort === 'winkel'){ winkelUIOpen(); return true; }
   if (a.soort === 'bijl'){ dukaKovuGeef(); return true; }
@@ -47006,7 +47008,7 @@ function kindVlStap(dt){
 // karakters/stadswacht/bron/), alle sets op hetzelfde doek en vast op de voeten van adem; de lengte telt van de zool tot de
 // bovenkant van de tulband (fig), de speer steekt erboven uit. Wissels tussen sets met een korte crossfade (xf).
 const WACHT = {
-  dir: 'karakters/stadswacht/', w: 245, h: 640, ground: 633, ax: 107, fig: 420, tall: 1.3,
+  dir: 'karakters/stadswacht/', w: 247, h: 640, ground: 633, ax: 107, fig: 420, tall: 1.3,
   sets: {
     adem:   { n: 72, lus: true, ms: [83] },      // het laatste beeld van de clip is het eerste: weggelaten in de lus
     adem_r: { n: 72, lus: true, ms: [83] },
@@ -47015,8 +47017,17 @@ const WACHT = {
     speer:  { n: 73, ms: [83] },
     // de draai: de eerste 8 beelden rustig, de draai zelf anderhalf keer zo snel als Grok hem deed, dan rustig uit
     draai:  { n: 41, ms: [83, 83, 83, 83, 83, 83, 83, 83, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 70, 70, 70, 83] },
-    slag:   { n: 68, ms: [83] }
+    slag:   { n: 68, ms: [83] },
+    // slapen (de wacht op de galerij bij nacht): een diepe ademhaling, heen en terug afgespeeld (heen), dus zonder naad
+    slaap:  { n: 25, heen: true, ms: [100] }
   },
+  // de wacht op de galerij van de Water Court (Tom, 12-12-2026): naast de achterste deur (gevel 5, de verdieping boven
+  // Duka). Overdag en 's avonds houdt hij beide deuren aan de galerij dicht en kijkt hij even naar wie langsloopt; bij nacht
+  // (de diepe nacht en Clear night) slaapt hij tegen de muur, en wie gebukt langs hem sluipt kan door de achterste deur de
+  // kamer in, waar een kist met 35 goud staat. Wie rechtop langs hem loopt, hoort hij: dan kom je er die keer niet in
+  // (later: hij betrapt je en slaat, ook bij een teamgenoot in Co-op).
+  galerij: { deur: { gevel: 5, verdieping: 1 }, dx: 0.9, dicht: [4, 5], achter: 5, slaap: ['donker', 'maan'],
+             zone: 0.6, gebukt: 0.8, kijk: 1.6, kijkWeg: 2.2, kijkDuur: 2.5, goud: 35 },
   variaties: ['sjerp', 'straat', 'speer'],
   lussen: [2, 4],       // zoveel ademlussen (willekeurig, van tot) voor een variatie
   // waar een set uit de ademlus stapt en waar hij er weer in komt (het dichtste beeld, uit tools/stadswacht_dorne.py)
@@ -47098,6 +47109,8 @@ function wachtWolkTeken(wx, tekst, uitroep, groundY, scale, cx){
 }
 // na de personages-laag: het wolkje van de wacht bij de stadspoort
 function wachtPoortTeken(groundY, scale, cx){
+  const gq = wachtGalQ();
+  if (gq && performance.now() < wachtGal.zeg && !wachtSlaapt(gq)) wachtWolkTeken(gq.x, 'No one goes in there.', false, groundY, scale, cx);
   const i = wachtRol('poort'); if (i < 0) return;
   const q = level.stadswachten[i];
   const t = performance.now() < wachtPoortZeg ? "At this moment you can't go further into Ishmul" : wachtPoortBij() ? 'Press E to talk' : '';
@@ -47121,7 +47134,7 @@ function wachtBouw(){
   wachtLaad(); if (!wachtPlof) wachtPlof = banStemmen('sounds/bijl_grond.mp3', 2);
   // elke wacht op een ander punt van zijn lus, zodat twee naast elkaar niet gelijk ademen
   wachtLijst = L.map((q, i) => ({ q, anim: 'adem', fr: (i * 29) % WACHT.sets.adem.n, t: 0, terug: false, rechts: false,
-    lus: 0, lussen: wachtLussen() + i, wil: [], xfImg: null, xfT: 0 }));
+    lus: 0, lussen: wachtLussen() + i, wil: [], xfImg: null, xfT: 0, kijkT: 0, kijkKlaar: false }));
 }
 function wachtAnim(w, s, fr, terug){
   const oud = (wachtImgs[w.anim] || [])[w.fr];
@@ -47157,6 +47170,7 @@ function wachtStap(dt){
   if (!wachtVan || wachtVan.lv !== level || wachtVan.n !== level.stadswachten.length) wachtBouw();
   for (const w of wachtLijst){
     if (w.xfT > 0) w.xfT = Math.max(0, w.xfT - dt);
+    if (w.q.rol === 'galerij' || w.q.slaap || w.anim === 'slaap') if (wachtGalStap(w, dt)) continue;
     if ((w.anim === 'adem' || w.anim === 'adem_r') && w.wil.length && wachtVolgende(w)) continue;
     // een draai of de speerslag wacht niet op een hele variatie: in het rustige begin of eind ervan stapt hij er meteen uit
     if (WACHT.variaties.includes(w.anim) && w.wil.some(x => x !== 'variatie') && (w.fr < 12 || w.fr > WACHT.sets[w.anim].n - 13) && wachtVolgende(w)) continue;
@@ -47185,6 +47199,76 @@ function wachtStap(dt){
       break;
     }
   }
+}
+// ---- de wacht op de galerij (rol 'galerij', WACHT.galerij) ----
+// Zijn plek volgt de achterste deur (de galerij schuift mee met de schermmaat): q.x en q.y elk beeld uit stadDeurMaat.
+// Slaapt hij (wachtSlaapt), dan speelt de set slaap heen en terug en doet hij verder niets. Wakker kijkt hij even naar je
+// om als je vlak langs hem loopt. wachtGal houdt bij of jij (deze speler) gebukt langs hem bent geslopen.
+let wachtGal = { langs: false, gezien: false, zeg: 0 }, wachtSlaapSb = false;
+function wachtGalQ(){ const i = wachtRol('galerij'); return i < 0 ? null : level.stadswachten[i]; }
+function wachtSlaapt(q){
+  if (!q) return false;
+  if (q.slaap) return true;
+  if (q.rol !== 'galerij') return false;
+  if (wachtSlaapSb) return true;
+  return typeof pvp !== 'undefined' && !!(pvp && pvp.coop) && WACHT.galerij.slaap.includes(mpcVersieNu);
+}
+function wachtGalPlek(q){
+  const G = WACHT.galerij, sc = nowScale(), dm = stadDeurMaat(G.deur, sc); if (!dm) return null;
+  const vloer = stadDeurVloer(G.deur, sc); if (vloer === null) return null;
+  q.x = dm.cx + G.dx * CHAR_H * sc;
+  q.y = vloer - terrainH(q.x);
+  return vloer;
+}
+// true: deze wacht is afgehandeld (hij slaapt)
+function wachtGalStap(w, dt){
+  const q = w.q, G = WACHT.galerij, A = CHAR_H * nowScale();
+  const vloer = q.rol === 'galerij' ? wachtGalPlek(q) : (q.y || 0) + terrainH(q.x);
+  if (wachtSlaapt(q)){
+    if (w.anim !== 'slaap'){ w.wil = []; w.rechts = false; wachtAnim(w, 'slaap', 0); }
+    w.t += dt;
+    while (w.t >= wachtMs('slaap', w.fr)){                // heen en terug: een ademhaling zonder naad
+      w.t -= wachtMs('slaap', w.fr);
+      if (!w.terug){ if (w.fr + 1 < WACHT.sets.slaap.n) w.fr++; else { w.terug = true; w.fr--; } }
+      else { if (w.fr > 0) w.fr--; else { w.terug = false; w.fr++; } }
+    }
+    if (q.rol === 'galerij' && vloer !== null) wachtSluipStap(q, vloer, A);
+    return true;
+  }
+  if (w.anim === 'slaap'){ w.terug = false; wachtAnim(w, 'adem', 0); w.lus = 0; }
+  if (q.rol !== 'galerij') return false;
+  wachtGal.langs = false;
+  if (vloer === null || dead) return false;
+  // wakker: kijkt even naar wie vlak langs hem loopt (naar rechts, waar je vandaan komt), en dan weer voor zich uit
+  const i = wachtLijst.indexOf(w), d = playerX() - q.x, op = Math.abs(ph - vloer) < 12, bij = op && Math.abs(d) < G.kijk * A;
+  if (bij && d > 0 && !w.kijkKlaar && !w.rechts && !w.wil.includes('rechts')){ wachtDoe(i, 'rechts'); w.kijkT = G.kijkDuur; }
+  if (w.rechts && w.kijkT > 0 && (w.kijkT -= dt) <= 0){ w.kijkKlaar = true; wachtDoe(i, 'links'); }
+  if (!op || Math.abs(d) > G.kijkWeg * A){ w.kijkKlaar = false; if (w.rechts && !w.wil.includes('links')) wachtDoe(i, 'links'); }
+  return false;
+}
+// sluipen: wie gebukt (duckT) voorbij hem naar de achterste deur komt, mag erin; wie rechtop vlak langs hem loopt, hoort hij
+function wachtSluipStap(q, vloer, A){
+  const G = WACHT.galerij, d = playerX() - q.x, op = !dead && Math.abs(ph - vloer) < 12 && Math.abs(d) < 8 * A;
+  if (!op){ wachtGal.langs = false; wachtGal.gezien = false; return; }
+  if (Math.abs(d) < G.zone * A && duckT < G.gebukt && !wachtGal.gezien){   // rechtop vlak bij hem: hij hoort je
+    wachtGal.gezien = true;
+    flashHint('The guard stirs in his sleep. He heard you! Come back later.', 3500);
+  }
+  wachtGal.langs = d < 0 && !wachtGal.gezien;              // voorbij hem, aan de kant van de achterste deur (de deur ligt buiten zijn zone)
+}
+// mag deze speler door de deur van gevel g? (binnenE)
+function wachtDeurDicht(g){
+  const q = wachtGalQ(), G = WACHT.galerij; if (!q || !G.dicht.includes(g)) return false;
+  return !(g === G.achter && wachtSlaapt(q) && wachtGal.langs);
+}
+function wachtDeurWeiger(g){
+  const q = wachtGalQ();
+  if (wachtSlaapt(q)){
+    flashHint(g !== WACHT.galerij.achter ? 'This door is barred from the inside.'
+      : wachtGal.gezien ? 'He heard you. Come back later.' : 'The guard sleeps by this door. Sneak past him (crouch) to get in.', 3500);
+    return;
+  }
+  wachtGal.zeg = performance.now() + 3500; wachtGeluid('weg');
 }
 // hoe goed je de plof van zijn speer hoort: vol vlakbij, weg op een scherm afstand
 function wachtHoorbaar(w){ const d = Math.abs(playerX() - w.q.x), A = CHAR_H * nowScale(); return Math.max(0, Math.min(1, 1.4 - d / (8 * A))); }
@@ -88653,6 +88737,7 @@ document.querySelectorAll('[data-wacht]').forEach(b => b.onclick = () => sbWacht
 document.getElementById('sbwachtpraat').onclick = () => { wachtLijst.forEach((w, i) => wachtDoe(i, 'variatie')); cv.focus(); };
 document.getElementById('sbwachtom').onclick = () => { wachtLijst.forEach((w, i) => wachtDoe(i, w.rechts ? 'links' : 'rechts')); cv.focus(); };
 document.getElementById('sbwachtslag').onclick = () => { wachtLijst.forEach((w, i) => wachtDoe(i, 'slag')); cv.focus(); };
+document.getElementById('sbwachtslaap').onclick = () => { const aan = !wachtLijst.some(w => w.q.slaap); wachtLijst.forEach(w => { w.q.slaap = aan; }); cv.focus(); };
 document.getElementById('sbwachtdraai').onclick = () => { const L = level.stadswachten; if (L && L.length) L[L.length - 1].f = !L[L.length - 1].f; cv.focus(); };
 document.getElementById('sbwachtweg').onclick = () => { if (level.stadswachten) level.stadswachten.length = 0; wachtLijst = []; cv.focus(); };
 // de poort, de kei en de tent van The Raid (de wal, rots of tent komt erbij als hij er nog niet staat)
@@ -93352,7 +93437,9 @@ const MP_ISHMUL_LEVEL = (() => {
     // de stadswacht (WACHT): op de grens van de Water Court (WC.dorpX, E zegt Ready, wcE) en bij de dichte stadspoort aan
     // het eind (WC.poortX, E: verder de stad in mag je nog niet, wachtPoortE). Alleen de wachthouding en praten, op E
     stadswachten: [ {x: WC.dorpX, houding: 'wacht', praat: false, rol: 'wc'},
-                    {x: WC.poortX, houding: 'wacht', praat: false, rol: 'poort'} ],
+                    {x: WC.poortX, houding: 'wacht', praat: false, rol: 'poort'},
+                    // op de galerij naast de achterste deur (WACHT.galerij): x en y volgen de deur (wachtGalPlek)
+                    {x: 3000, y: 401, rol: 'galerij'} ],
     // het kind met de vlinder (KIND, op verzoek, 07-12-2026): rent in de Water Court heen en weer op het hof voorbij de
     // stenen brug, langs de winkel van Duka en het huis met de trap, tot voor de castellum (vlakke vloer op 140)
     kind: { pad: { r: 4250, l: 2250 }, x: 3300 },
@@ -93380,7 +93467,8 @@ const MP_ISHMUL_LEVEL = (() => {
   const WB = WC.boven;
   lv.binnen.push({ gevel: 4, r: WB.r, l: WB.l, deur: WB.r - 150, verdieping: 1, deurH: 900,
                    deuren: [ { gevel: 5, verdieping: 1, deur: WB.l + 150, deurH: 900 } ], ramen: [ { x: WB.r - 600, h: 420 } ] });
-  lv.kisten = [ { x: AK.kist, goud: AK.goud } ];
+  // de kist met 35 goud in de kamer boven: alleen bij nacht te halen, langs de slapende wacht (WACHT.galerij)
+  lv.kisten = [ { x: AK.kist, goud: AK.goud }, { x: WB.l + 650, goud: WACHT.galerij.goud } ];
   // de houten vloeren: de winkel, de achterkamer en de kamer boven
   lv.zwevers = JSON.parse(JSON.stringify(MP_COOP_LEVEL.zwevers))
     .concat([{ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' }, { r: WB.r, l: WB.l, h: 900, onder: 750, look: 'hout' }]);

@@ -74,6 +74,36 @@ const srv = http.createServer((q, r) => {
     await wacht(1800); await foto('10_coop_' + v);
     await p.evaluate(() => clearInterval(window._houd));
   }
+  // de wacht op de galerij (WACHT.galerij): overdag beide deuren dicht en hij kijkt om; bij nacht slaapt hij, rechtop langs
+  // hem hoort hij je, gebukt erlangs mag je de achterste deur in (en daar staat de kist met 35 goud)
+  const gal = (dx, gebukt) => p.evaluate(({ dx, gebukt }) => {
+    clearInterval(window._houd);
+    const q = level.stadswachten[wachtRol('galerij')], v = stadDeurVloer(WACHT.galerij.deur, nowScale()), A = CHAR_H * nowScale();
+    window._houd = setInterval(() => { world = q.x + dx * A; ph = v; vy = 0; onGround = true; jump = false; keys['ArrowDown'] = gebukt; duckT = gebukt ? 1 : 0; }, 10);
+  }, { dx, gebukt });
+  const deurE = g => p.evaluate(g => { const a = binnenEBij(); return a ? (a.soort + ':' + a.gevel + ':' + (wachtDeurDicht(a.gevel) ? 'dicht' : 'open')) : 'geen'; }, g);
+  const deurX = g => p.evaluate(g => (stadDeurMaat({ gevel: g, verdieping: 1 }, nowScale()).cx - level.stadswachten[wachtRol('galerij')].x) / (CHAR_H * nowScale()), g);
+  await p.evaluate(() => { wcOpen(false); mpcVersieZet('dag'); }); await wacht(400);
+  const d5 = await deurX(5), d4 = await deurX(4);
+  await gal(1.2, false); await wacht(1500);
+  meld(await tot(() => wachtLijst[wachtRol('galerij')].rechts, 6000), 'galerij: wakker kijkt hij naar wie langsloopt');
+  await foto('11_galerij_dag');
+  await gal(d5, false); await wacht(300);
+  meld(/dicht/.test(await deurE(5)), 'galerij overdag: de achterste deur is dicht (' + await deurE(5) + ')');
+  await gal(d4, false); await wacht(300);
+  meld(/dicht/.test(await deurE(4)), 'galerij overdag: de voorste deur is dicht (' + await deurE(4) + ')');
+  await p.evaluate(() => mpcVersieZet('maan'));
+  await gal(2, false); await wacht(800);
+  meld(await p.evaluate(() => wachtLijst[wachtRol('galerij')].anim === 'slaap'), 'galerij bij nacht: hij slaapt');
+  await foto('12_galerij_nacht');
+  await gal(2, false); await wacht(200); await gal(0, false); await wacht(200); await gal(d5, false); await wacht(300);
+  meld(/dicht/.test(await deurE(5)) && await p.evaluate(() => wachtGal.gezien), 'galerij bij nacht: rechtop erlangs hoort hij je');
+  await gal(4, true); await wacht(200); await p.evaluate(() => { wachtGal.gezien = false; }); await gal(9, true); await wacht(200);
+  await gal(2, true); await wacht(200); await gal(0, true); await wacht(200); await gal(d5, true); await wacht(300);
+  meld(/open/.test(await deurE(5)), 'galerij bij nacht: gebukt erlangs gaat de achterste deur open (' + await deurE(5) + ')');
+  meld(/dicht/.test(await (async () => { await gal(d4, true); await wacht(300); return deurE(4); })()), 'galerij bij nacht: de voorste deur blijft dicht');
+  meld(await p.evaluate(() => level.kisten.some(k => k.goud === 35)), 'de kist met 35 goud staat in de kamer');
+  await p.evaluate(() => clearInterval(window._houd));
   console.log(fouten ? fouten + ' FOUT' : 'alles OK');
   await b.close(); srv.close(); process.exit(fouten ? 1 : 0);
 });

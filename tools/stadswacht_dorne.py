@@ -9,6 +9,8 @@
 #                        gespiegeld, dus hij sluit naadloos aan op adem en op adem_r
 #   slag      (7daeaef5) de speerslag: met twee handen, twee keer met de onderkant van de speer op de grond (Grok tikte drie
 #                        keer, de derde is eruit geknipt)
+#   slaap     (0e2687f4) de wacht op de galerij bij nacht: in slaap tegen de muur, een diepe ademhaling (begin = eind = de
+#                        slaappose 29e90dd4); alleen de inademing (beeld 0 tot 24), de code speelt hem heen en terug
 #   adem_r    het ademen naar rechts: de ademframes gespiegeld, op de plek waar de draai eindigt
 # Grok tekende de wapens als een groene stok; hier gaat de haakspeer erin (bron/speer_haak_petrol.png), in de draai en de
 # slag recht omhoog door de vuist. Alle sets staan op hetzelfde doek, op dezelfde maat (de zool tot de bovenkant van de
@@ -19,7 +21,7 @@ from scipy import ndimage
 HIER = os.path.dirname(os.path.abspath(__file__))
 MAP = os.path.join(HIER, '..', 'karakters', 'stadswacht')
 BRON = os.path.join(MAP, 'bron')
-CLIPS = {'adem': '3566f0c5', 'sjerp': 'd154e6f3', 'straat': '41d736a8', 'speer': '5cc51a69', 'draai': '1852e955', 'slag': '7daeaef5'}
+CLIPS = {'adem': '3566f0c5', 'sjerp': 'd154e6f3', 'straat': '41d736a8', 'speer': '5cc51a69', 'draai': '1852e955', 'slag': '7daeaef5', 'slaap': '0e2687f4'}
 X0, X1 = 465, 905              # de uitsnede uit de 1280x720 clip
 S0 = 546 / 440                 # werkmaat
 FIG = 420                      # zool tot bovenkant tulband op het doek
@@ -111,11 +113,14 @@ def main():
     K = {}
     for k, L in raw.items():
         if k == 'draai': s, fx, fy = 1.0, TX, TY            # zelfde kadrering als adem (het begin is adem beeld 0)
+        elif k == 'slaap':                                  # zelfde maat als adem (de slaappose kwam uit hetzelfde ontwerp), op de voeten
+            mm = np.array([maat(a) for a in L[:6]]).mean(0); s, fx, fy = 1.0, mm[0], mm[1]
         else:
             mm = np.array([maat(a) for a in L[:6]]).mean(0); fx, fy, h = mm; s = TH / h
         K[k] = [zet(a, s, fx, fy, TX, TY) for a in L]
     K['slag'] = K['slag'][:36] + K['slag'][40:72]          # de derde tik eruit (2,92 s tot 3,33 s)
     K['draai'] = K['draai'][16:57]
+    K['slaap'] = K['slaap'][:25]                           # de inademing; heen en terug in de code
     # adem_r: gespiegeld, op de plek waar de draai eindigt
     eind = np.array([maat(a) for a in K['draai'][-6:]]).mean(0)
     sp = [np.ascontiguousarray(a[:, ::-1]) for a in K['adem']]

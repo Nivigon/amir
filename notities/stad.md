@@ -1604,3 +1604,21 @@ een groene stok; het script haalt die weg en zet de haakspeer erachter (`bron/sp
 recht omhoog door de vuist. Elke clip kwam op een eigen schaal uit Grok: de maat gaat op de zool tot de tulband en de voeten,
 vast op die van adem; de draai heeft de kadrering van adem al. In de clip van de slag tikte Grok drie keer: de derde is eruit
 geknipt (2,92 tot 3,33 s).
+
+### De wacht op de galerij (`WACHT.galerij`)
+
+Op verzoek (12-12-2026): in de Water Court van Ishmul (Co-op) staat een derde wacht (rol `galerij`) op de galerij boven Duka,
+naast de achterste deur (gevel 5; de voorste is gevel 4, bij de trap). Zijn plek volgt die deur (`wachtGalPlek`, `dx` 0,9
+Amir rechts ervan), want de galerij schuift mee met de schermmaat. Beide deuren aan de galerij gaan voor de speler niet meer
+open (`wachtDeurDicht`, in `binnenE`; `binnenEBij` geeft daarvoor de gevel mee): overdag zegt hij "No one goes in there."
+met zijn stem, en hij kijkt even naar je om als je vlak langs hem loopt (`kijk`, `kijkDuur`).
+
+Bij nacht (`slaap`: de diepe nacht en Clear night, `mpcVersieNu`; de avond telt niet) slaapt hij leunend tegen de muur: de set
+`slaap` (25 beelden uit Grok 0e2687f4, de inademing, die de code heen en terug speelt, dus zonder naad; de pose is Grok
+29e90dd4). Wie gebukt (`duckT`) langs hem sluipt, mag door de achterste deur (`wachtGal.langs`); wie rechtop binnen `zone`
+(0,6 Amir) van hem komt, hoort hij (`wachtGal.gezien`): dan kom je er niet in tot je de galerij af bent geweest. De voorste
+deur blijft altijd dicht. In de kamer (`WC.boven`) staat een kist met 35 goud (`goud`, wie hem opent krijgt het, `mpcKistE`).
+Dit is per speler: elke speler sluipt voor zichzelf.
+
+Nog te doen (Tom): betrapt worden wordt een animatie (hij bevriest je en doet een stoere slag voor 1 schade, dan weer de
+wacht), en in Co-op ook voor een teamgenoot die rechtop langs hem loopt. Sandbox: **Guard: asleep** (`sbwachtslaap`).
