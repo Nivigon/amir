@@ -93601,7 +93601,9 @@ function tintMatrix(t){
 function tintBak(im, M){
   const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas');
   c.width = w; c.height = h;
-  const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  // willReadFrequently: een doek in het werkgeheugen in plaats van op de grafische kaart, dat de browser bij geheugennood
+  // niet leegmaakt (een doek op de kaart kon stukken van de gevel kwijtraken: huizen met gaten, zwevende stukken)
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
   const d = x.getImageData(0, 0, w, h), p = d.data;
   for (let i = 0; i < p.length; i += 4){
     if (!p[i + 3]) continue;
@@ -93613,6 +93615,22 @@ function tintBak(im, M){
   x.putImageData(d, 0, 0);
   c.complete = true; c.naturalWidth = w; c.naturalHeight = h; c.tint = true;   // zodat imgReady en de maten werken zoals bij een plaat
   return c;
+}
+// de omgekleurde doek daarna als gewone plaat (een Image uit een blob): een plaat kan de browser altijd opnieuw uitpakken,
+// een doek niet. zet(im) legt hem op zijn plek, alleen als daar nog dezelfde doek ligt en het level dezelfde tint heeft
+function tintAlsPlaat(c, nog, zet){
+  if (!c || !c.toBlob) return;
+  const t = tintNu;
+  c.toBlob(b => {
+    if (!b) return;
+    const im = new Image(), url = URL.createObjectURL(b);
+    im.onload = () => {
+      if (tintNu !== t || !nog(c)){ URL.revokeObjectURL(url); return; }
+      im.tint = true; zet(im); tintWis();
+    };
+    im.onerror = () => URL.revokeObjectURL(url);
+    im.src = url;
+  }, 'image/png');
 }
 // wat op de oude platen voorgebakken is opnieuw laten bakken
 function tintWis(){
@@ -93632,16 +93650,26 @@ function tintStap(){
   }
   if (!t) return;
   const M = tintMatrix(TINT[t]);
-  if (!tintSavanne && TINT[t].savanne && imgReady(edgeImg)) tintSavanne = tintBak(edgeImg, tintMatrix(TINT[t].savanne));
-  if (!tintStof && TINT[t].stof && imgReady(dustPuff)) tintStof = tintBak(dustPuff, tintMatrix(TINT[t].stof));
+  if (!tintSavanne && TINT[t].savanne && imgReady(edgeImg)){
+    tintSavanne = tintBak(edgeImg, tintMatrix(TINT[t].savanne));
+    tintAlsPlaat(tintSavanne, c => tintSavanne === c, im => { tintSavanne = im; });
+  }
+  if (!tintStof && TINT[t].stof && imgReady(dustPuff)){
+    tintStof = tintBak(dustPuff, tintMatrix(TINT[t].stof));
+    tintAlsPlaat(tintStof, c => tintStof === c, im => { tintStof = im; });
+  }
   let nieuw = false;
-  if (stadImgs && !stadImgs.voetTint && stadKlaar('voet')){ stadImgs.voetTint = tintBak(stadImgs.voet, M); nieuw = true; }
+  const stadPlaat = k => tintAlsPlaat(stadImgs[k], c => stadImgs && stadImgs[k] === c, im => { stadImgs[k] = im; });
+  if (stadImgs && !stadImgs.voetTint && stadKlaar('voet')){ stadImgs.voetTint = tintBak(stadImgs.voet, M); stadPlaat('voetTint'); nieuw = true; }
   if (stadImgs) for (const k in stadImgs){
     const im = stadImgs[k];
     if (!im || im.tint || tintOrig.has(k) || tintNiet(k) || !imgReady(im)) continue;
-    tintOrig.set(k, im); stadImgs[k] = tintBak(im, M); nieuw = true;
+    tintOrig.set(k, im); stadImgs[k] = tintBak(im, M); stadPlaat(k); nieuw = true;
   }
-  if (fonteinImg && !fonteinImg.tint && imgReady(fonteinImg)){ tintFontein = fonteinImg; fonteinImg = tintBak(fonteinImg, M); nieuw = true; }
+  if (fonteinImg && !fonteinImg.tint && imgReady(fonteinImg)){
+    tintFontein = fonteinImg; fonteinImg = tintBak(fonteinImg, M); nieuw = true;
+    tintAlsPlaat(fonteinImg, c => fonteinImg === c, im => { fonteinImg = im; });
+  }
   if (nieuw) tintWis();
 }
 // ---- STIJLPROEF: een nieuw asset naast de stad en Amir zetten (Test 97) ----
