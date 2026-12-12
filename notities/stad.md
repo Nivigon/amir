@@ -692,6 +692,9 @@ luiken, de kruiken en de kramen houden hun eigen kleur (`tintNiet`), en de savan
   per pixel om zodra hij geladen is (`tintBak`, een canvas met `naturalWidth` en `complete`, zodat de rest hem als plaat
   ziet), en gooit wat erop voorgebakken was weg (`tintWis`: `stadBakken`, de stroken, de doorgangen). Bij een level zonder
   tint komen de echte platen terug. Per beeld kost het niets; werkt ook in Safari.
+- **Daarna een gewone plaat** (`tintAlsPlaat`): het omkleuren gebeurt in een doek in het werkgeheugen (`willReadFrequently`) en
+  de uitkomst wordt via een blob een `Image`. Een doek op de grafische kaart kon de browser bij geheugennood leegmaken (Stad 20
+  laadt ruim 2600 bestanden): dan hadden de gevels en de verte gaten, met zwevende kartels en deuren. Niet terugzetten.
 - **Eerst was het `ctx.filter`** om de tekenfuncties heen: dat kostte in een browser zonder grafische kaart 1124 ms per beeld
   in plaats van 34. Niet terugzetten.
 - **De getallen** zijn sepia, verzadiging en helderheid zoals de CSS-filters (`tintMatrix`), variant 3 uit de beelden die de
