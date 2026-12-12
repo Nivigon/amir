@@ -4305,7 +4305,9 @@ const laadOpen = new Set();
 let laadGedaan = 0;                               // plaatjes die binnen zijn sinds het begin
 const laadMis = new Set();                        // plaatjes die definitief niet laadden (een 404), op naam
 let laadMisLaatst = '';                           // de laatste daarvan sinds laadPoort, voor het laadscherm
-const LAAD_OPNIEUW = { wacht: [1.5, 4, 10] };      // een kapot plaatje nog zo vaak opnieuw vragen, na zoveel seconden (samen ruim onder LAAD.max)
+const LAAD_OPNIEUW = { wacht: [1.5, 4, 10],       // een kapot plaatje nog zo vaak opnieuw vragen, na zoveel seconden (samen ruim onder LAAD.max)
+  hang: 12, hangMax: 3,                           // een plaatje dat na zoveel seconden nog niet binnen is (geen fout, geen antwoord) opnieuw vragen, hooguit zo vaak
+  kapotElke: 20, kapotMax: 6 };                   // en wat na alle herkansingen kapot bleef in het spel nog eens, elke zoveel seconden, hooguit zo vaak
 const laadKapot = new Set();                      // plaatjes die na alle herkansingen kapot bleven: laadPoort vraagt ze nog eens
 // Een plaatje dat niet laadt houdt het spel bewust niet tegen (het telt als binnen), maar stil mag het
 // niet meer: een keer in de console met de naam, en het eerste ook in beeld. Pas na de andere handlers
@@ -4360,13 +4362,41 @@ function laadMist(src){
     configurable: true, enumerable: d.enumerable, get: d.get,
     set(v){
       d.set.call(this, v);
-      if (!this._laadHerhaal) this._laadPoging = 0;   // een nieuw pad begint weer met alle herkansingen
+      if (!this._laadHerhaal){ this._laadPoging = 0; this._hangPoging = 0; this._kapotRonde = 0; }   // een nieuw pad begint weer met alle herkansingen
+      this._laadSinds = performance.now();        // voor de waakhond (laadWaak): hoe lang staat dit verzoek al open
       this._laadHerhaal = false;
       if (!this._laadVolg){ this._laadVolg = true; this.addEventListener('load', klaar); this.addEventListener('error', klaar); this.addEventListener('error', mis); }
       if (!this.complete) laadOpen.add(this);
     }
   });
 })();
+// De waakhond: een plaatje kan ook blijven hangen zonder fout (een verzoek dat nooit antwoordt, bij een haperende
+// verbinding of een drukke service worker). Dan kwam er geen onerror, dus ook geen herkansing, en tekende het spel
+// het hele potje zonder: losse stukken gevel in de lucht in Ishmul, of de oude winkel omdat winkelKlaar nooit waar
+// werd. Nu vraagt de waakhond zo'n plaatje na LAAD_OPNIEUW.hang seconden opnieuw (een nieuwe src breekt het oude
+// verzoek af), en wat na alle herkansingen kapot bleef vraagt hij in het spel ook nog een paar keer, niet pas bij
+// het volgende level. Komt het plaatje alsnog binnen, dan tekent het spel het gewoon (een getinte stad bakt opnieuw,
+// zie tintStap, en de winkel gaat alsnog over op de winkelkamer, zie wkkLaatStap).
+// Hetzelfde adres opnieuw zetten helpt bij een hangend verzoek niet: de browser hangt het nieuwe aan het verzoek dat al
+// openstaat. Daarom een herhaling met ?herh=n erachter; de service worker haalt dat er weer af (dezelfde cache).
+function laadHerhaalSrc(src, n){ const u = new URL(src, location.href); u.searchParams.set('herh', n); return u.href; }
+function laadWaak(){
+  const nu = performance.now(), O = LAAD_OPNIEUW;
+  for (const img of [...laadOpen]){
+    if (img.complete || !img.src || img._laadSinds == null) continue;
+    if (nu - img._laadSinds < O.hang * 1000 || (img._hangPoging || 0) >= O.hangMax) continue;
+    img._hangPoging = (img._hangPoging || 0) + 1;
+    img._laadHerhaal = true; img.src = laadHerhaalSrc(img.src, img._hangPoging);
+  }
+  if (laadWacht) return;                          // achter het laadscherm doet laadPoort dat zelf
+  for (const img of [...laadKapot]){
+    if (img.naturalWidth !== 0 || !img.src){ laadKapot.delete(img); continue; }
+    if (nu - (img._laadSinds || 0) < O.kapotElke * 1000 || (img._kapotRonde || 0) >= O.kapotMax) continue;
+    laadKapot.delete(img); img._kapotRonde = (img._kapotRonde || 0) + 1;
+    const src = img.src; img._laadPoging = 0; img._laadHerhaal = true; img.src = src;
+  }
+}
+setInterval(laadWaak, 2000);
 let laadWacht = false, laadT = 0, laadLeeg = 0, laadVan = 0;
 let laadJsonOpen = 0;                             // zoveel JSON-bestanden (bv. lagen.json van de schildbandiet) zijn nog onderweg: de poort wacht erop
 let warmRij = null, warmTotaal = 0;               // de wachtrij met bak-taken, of null: niets te warmen (zie warmBouw)
@@ -4656,7 +4686,10 @@ const KLEIN_FAM = [
   'design/stad/trap.png',
   'design/stad/poort_recht.png'
 ];
-const heeftKlein = p => KLEIN_FAM.some(f => p.indexOf(f) === 0);
+// mappen binnen een familie van KLEIN_FAM die geen kleine versie hebben: niet eerst in klein/ zoeken (dat gaf
+// een rij 404's in de console voor de dorpeling van The Raid, die daarna toch de grote nam)
+const KLEIN_ZONDER = ['karakters/dorpeling1/raid/'];
+const heeftKlein = p => KLEIN_FAM.some(f => p.indexOf(f) === 0) && !KLEIN_ZONDER.some(f => p.indexOf(f) === 0);
 // Hoeveel keer kleiner de kleine versie is, per familie die niet op de helft staat. Alles uit KLEIN_FAM
 // dat hier niet bij staat is de helft (2). Hoort gelijk te lopen met de factoren in DOELEN in
 // tools/gen-klein.py; dat script print ook deze lijst. Het goudaapje staat op een kwart: op de helft
@@ -47401,6 +47434,17 @@ function winkelUIOpen(){
   goudEl.classList.toggle('wkweg', !!wkk.aan);           // de winkelkamer toont het goud zelf (wkkgoud)
   if (dukaHier()) dukaGeluid('groet');             // Duka begroet je (niet bij Kivuli, en niet als Duka er niet is)
 }
+// De winkel ging open voor de plaatjes van de winkelkamer binnen waren (een trage of haperende verbinding): dan kreeg
+// je het oude scherm met tabs en kaarten, het hele bezoek lang. Nu kijkt het spel elk beeld of de kamer alsnog kan
+// (wkkKan) en gaat het dan over, zoals winkelUIOpen het zou doen. Niet in het Duel: dat heeft geen winkelkamer.
+function wkkLaatStap(){
+  if (!winkelUIAan || wkk.aan || (typeof pvp !== 'undefined' && pvp && pvp.dw) || !wkkKan()) return;
+  wkk.aan = true; winkelUIEl.classList.add('kamer');
+  paused = false; wkk.upg = null; wkk.i = 0; wkk.verkoop = false; wkkVraagDicht();
+  winkelUIEl.classList.toggle('kivm', !!(kiv.aan && kiv.mijnUI));
+  goudEl.classList.add('wkweg');
+  winkelUIToon();
+}
 // staat Duka in de winkel waar jij bent (en praat jij niet met Kivuli)?
 function dukaHier(){
   const b = binnenBij(world), w = b && b.winkel;
@@ -73604,6 +73648,7 @@ function loop(now){
   let dt = (paused || won || wacht) ? 0 : Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
   dt *= gameTempo;                // het tempo uit de instellingen
   balkHud();                      // de actiebalk onderaan (laptop)
+  wkkLaatStap();                  // de oude winkel alsnog de winkelkamer als de plaatjes nu binnen zijn
   if (bruGeluid && (paused || won || !brutus || !running)) bruAdemSpeel(false);   // Brutus' ademhaling stil buiten het gevecht
   if (bruGeluid) bruSpraakStap();
   if (waterRuis && (paused || won || !running || !waterenLijst().length)) waterGeluid(0);   // het geruis van stromend water stil buiten het spel
@@ -78942,7 +78987,7 @@ addEventListener('error', e => {
   if (!m) return;                                  // (het logo en het tegeltje vallen hier niet onder, dus dit loopt niet rond)
   console.warn('ontbreekt: ' + im.src);
   let a = null;
-  for (const t of TRIBE_CONFIG.bomen) for (const x of t.abilities) if (x.icoon && im.src.endsWith(x.icoon)) a = x;
+  for (const t of TRIBE_CONFIG.bomen) for (const x of t.abilities) if (x.icoon && im.src.split('?')[0].endsWith(x.icoon)) a = x;   // split: een herhaald plaatje heeft ?herh=n (laadWaak)
   im.src = a && typeof TB_TEKEN !== 'undefined' && TB_TEKEN[a.id] ? tbTekenBeeld(a.id) : 'design/tribes/' + m[1] + '/logo.png';
 }, true);
 function tribeOpen(){ return tribeKiesEl.classList.contains('on') || tribeUnlockEl.classList.contains('on'); }
@@ -91747,7 +91792,7 @@ function pvpBeeld(src){
   let im = pvp.beelden[src];
   if (!im && neerIs(src)){                            // de val van de ander (NEER): hetzelfde plaatje als de eigen val, zodat
     let vol = src; try { vol = new URL(src, document.baseURI).href; } catch (e){}   // wat vooraf gekleurd is (mkNeerTaak)
-    for (const set in neerBank) for (const b of neerBank[set] || []) if (b && b.src === vol){ im = b; break; }   // ook in het spel klopt
+    for (const set in neerBank) for (const b of neerBank[set] || []) if (b && b.src.split('?')[0] === vol){ im = b; break; }   // ook in het spel klopt
     if (im) pvp.beelden[src] = im;
   }
   if (!im){ im = new Image(); im.src = src; pvp.beelden[src] = im; }

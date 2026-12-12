@@ -151,18 +151,37 @@ self.addEventListener('fetch', (event) => {
 
 // Een bestand van het net, en een keer opnieuw als dat mislukt (een verbinding die even hapert, een
 // 5xx van de server midden in een uitrol). Een tweede poging scheelt een laadfout in het spel.
+// Een verzoek dat helemaal niet antwoordt telt ook als mislukt: na NET_GEDULD breken we het af. Zonder die grens
+// bleef zo'n verzoek eeuwig open, kreeg het spel geen fout en dus ook geen herkansing, en ontbrak het plaatje
+// het hele potje (losse stukken gevel in Ishmul, de oude winkel). maak(signal) geeft het signaal aan fetch.
+const NET_GEDULD = 15000;
+async function metGeduld(maak) {
+  const ab = new AbortController();
+  const klok = setTimeout(() => ab.abort(), NET_GEDULD);
+  try { return await maak(ab.signal); } finally { clearTimeout(klok); }
+}
 async function haalMetHerkansing(maak) {
   try {
-    const res = await maak();
+    const res = await metGeduld(maak);
     if (res && (res.ok || res.type === 'opaque' || res.status < 500)) return res;
   } catch (err) {
     // hieronder nog een keer
   }
   await new Promise((klaar) => setTimeout(klaar, 400));
-  return maak();
+  return metGeduld(maak);
+}
+
+// Het spel vraagt een plaatje dat bleef hangen opnieuw op met ?herh=n erachter (laadWaak in de HTML), zodat de browser
+// het niet aan het oude verzoek hangt. Voor de cache en het net is het hetzelfde bestand: zonder herh.
+function zonderHerh(req) {
+  const u = new URL(req.url);
+  if (!u.searchParams.has('herh')) return req;
+  u.searchParams.delete('herh');
+  return new Request(u.href);
 }
 
 async function cacheFirst(req, cacheName, opts = {}) {
+  req = zonderHerh(req);
   // Loopt de assetcache net bij (een nieuwe versie), dan daar even op wachten, zodat we geen oude
   // sprite uitserveren die zo meteen weggegooid wordt. Nooit langer dan NET_WACHT.
   if (cacheName === ASSET_CACHE && syncBezig) {
@@ -176,8 +195,8 @@ async function cacheFirst(req, cacheName, opts = {}) {
     // Eigen bestanden met no-cache: de browser mag zijn HTTP-cache alleen gebruiken als de server zegt
     // dat het bestand niet veranderd is (een 304). Anders kon na een update de oude sprite uit de
     // HTTP-cache (GitHub Pages bewaart tien minuten) alsnog in onze cache belanden.
-    const res = await haalMetHerkansing(() =>
-      fetch(opts.crossOrigin ? new Request(req.url, { mode: 'no-cors' }) : new Request(req.url, { cache: 'no-cache' })),
+    const res = await haalMetHerkansing((signal) =>
+      fetch(opts.crossOrigin ? new Request(req.url, { mode: 'no-cors', signal }) : new Request(req.url, { cache: 'no-cache', signal })),
     );
     // Een opaak antwoord (status 0) bewaren we ook; de browser kan het
     // uitserveren, alleen wij kunnen er niet in kijken.
@@ -215,7 +234,7 @@ async function rangeBuffer(req) {
 
   if (!hit) {
     // Nog niet in de cache: het hele bestand halen en bewaren, dan snijden.
-    const res = await haalMetHerkansing(() => fetch(new Request(req.url, { cache: 'no-cache' })));
+    const res = await haalMetHerkansing((signal) => fetch(new Request(req.url, { cache: 'no-cache', signal })));
     if (!res.ok) return null;
     // past het niet in de cache (opslag vol), dan toch afspelen: alleen niet bewaren
     try { await cache.put(plain, res.clone()); } catch (err) { runtimeFout(err); }

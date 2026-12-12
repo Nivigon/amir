@@ -112,3 +112,26 @@ laadscherm de outfits die in dit potje meespelen (`outfitsNu`): in Multiplayer d
 
 Niet vooraf, want het geeft geen verkeerde kleur maar hooguit een haper: het vaantje per speersoort op de Mkuki-speer
 (`speerKleur`), het gif (`mkGifBeeld`), de stad-tint (`tintStap`) en de platen van The Raid (`raidKleur`).
+
+## plaatjes die blijven hangen (12-12-2026)
+
+Testers zagen soms in Ishmul losse stukken gevel in de lucht en een zwevende deur, en een andere speler kreeg de oude
+winkel (tabs en kaarten) in plaats van de winkelkamer, ook op de laatste versie. De console gaf "laadpoort: verder
+zonder 10 plaatjes" voor bestanden die gewoon op de site staan. Oorzaak: een verzoek dat nooit antwoordt (een
+haperende verbinding, een drukke service worker) geeft geen fout, dus ook geen herkansing (`LAAD_OPNIEUW` ging alleen
+af op onerror). Het plaatje bleef het hele potje weg; de winkel kiest de kamer alleen als alles van `winkelKlaar` er is.
+
+Nu:
+- **De waakhond** (`laadWaak`, elke 2 s): een plaatje dat na `LAAD_OPNIEUW.hang` (12 s) nog open staat, vraagt hij
+  opnieuw, hooguit `hangMax` keer. Met hetzelfde adres hangt de browser het aan het oude verzoek, daarom met
+  `?herh=n` erachter (`laadHerhaalSrc`); wat op een plaatjesadres let, vergelijkt zonder `?`.
+  Wat na alle herkansingen kapot bleef (`laadKapot`), vraagt hij in het spel ook nog, elke `kapotElke` s, hooguit
+  `kapotMax` keer, in plaats van pas bij het volgende level.
+- **De service worker** breekt een verzoek na `NET_GEDULD` (15 s zonder antwoord) af en probeert het nog een keer
+  (`metGeduld` in `haalMetHerkansing`), en haalt `herh` van het adres voor de cache en het net (`zonderHerh`).
+- **De winkel**: ging hij open als het oude scherm omdat de plaatjes nog niet binnen waren, dan gaat hij over op de
+  winkelkamer zodra dat kan (`wkkLaatStap`, elk beeld).
+- Een getinte stad (Ishmul) bakt vanzelf opnieuw als een plaatje laat binnenkomt (`tintStap`), dus de huizen komen
+  terug zodra het plaatje er is.
+- De dorpeling van The Raid heeft geen kleine versie: `KLEIN_ZONDER` laat het spel daar niet eerst in `klein/`
+  zoeken (een rij 404's in de console).
