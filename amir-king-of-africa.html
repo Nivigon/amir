@@ -9779,8 +9779,8 @@ const STAD_18 = {
 };
 // Stad 19: The Arena. Het testlevel van de co-op arena achter de Water Court (concept: claude/arena_concept.md in het
 // project, de plaat en de zijpoorten in design/arena/, zie ARN). Om doorheen te lopen: je komt uit de rechter zijpoort, het
-// hek kruipt achter je dicht, beneden de arenavloer met drie beestenpoorten, boven de looprand met publiek. Tijdelijk een
-// kistje halverwege (op verzoek, 12-12-2026) om op de looprand te springen; eraf met twee keer omlaag. Geen vijanden.
+// hek kruipt achter je dicht, beneden de arenavloer met drie beestenpoorten, boven de looprand met publiek. Twee opstapjes
+// (OPBLOK) tegen de muur (op verzoek, 12-12-2026) om op de looprand te springen; eraf met twee keer omlaag. Geen vijanden.
 const STAD_19 = {
   name: 'Stad 19: The Arena',
   tint: 'wit',
@@ -9792,7 +9792,7 @@ const STAD_19 = {
   arenaPlaat: { x: -2600 },                         // het midden van de plaat (ARN)
   stad: { paleis: 40000, seed: 1912, gevels: [], lucht: { wolken: true, vogels: 'wit', gloed: true } },   // het paleis ver buiten beeld: de tribune is de achtergrond
   grondSoort: [ {van: 2000, tot: -8000, soort: 'savanne'} ],
-  kistjes: [ {x: -2380, s: 2} ],                    // tijdelijk: van hier spring je op de looprand (0,8 Amir hoog, de looprand 1,53)
+  opblokken: [ {arena: 2570, k: 'hoog'}, {arena: 2400, k: 'laag'} ],   // tegen de muur tussen de middelste en de rechter beestenpoort: laag, hoog, looprand (OPBLOK)
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
   voorgrond: false, spawns: [],
   cliffs: [ {x: -100000} ], ends: [], tips: []
@@ -12445,6 +12445,7 @@ function platsNear(scale, bereik = 2600){
   for (const p of stadPlats(scale)) out.push(p);      // en in de stad: daken, galerijen, tafels en de kramen
   for (const p of dkPlats(scale)) out.push(p);      // en de bovenkant van de dierenkooien en kistjes (DKOOI)
   for (const p of arnPlats(scale)) out.push(p);   // en de looprand van de arena (ARN)
+  for (const p of opblokPlats(scale)) out.push(p);   // en de opstapjes tegen een muur (OPBLOK)
   for (const p of raidPlats(scale)) out.push(p);    // en de treden van de spawnrots en de kar bij de wal (RAID)
   for (const p of waterPlats(scale)) out.push(p);     // en de rand en de schaal van een fontein
   const jp = javPlat(scale);                  // een speer die in een muur steekt draagt ook
@@ -34965,7 +34966,7 @@ const DOORVAL = {
   duur: 0.3,                               // zo lang (s) telt die vloer niet als landingsplek: dan is hij er al voorbij
   zak: 0.1,                                // door een doek: zo lang (s) gaat hij eerst even door de knieen, dan valt hij erdoor
   tik: 0.3,                                // twee keer omlaag binnen zoveel seconden is doorzakken (omlaag + omhoog is op een laptop onhandig)
-  soorten: { galerij: 1, balkon: 1, putbalk: 1, tafel: 1, riet: 1, kooi: 1, arena: 1 },
+  soorten: { galerij: 1, balkon: 1, putbalk: 1, tafel: 1, riet: 1, kooi: 1, arena: 1, opblok: 1 },
   sb: false                                // de sandboxknop
 };
 let doorvalT = 0, doorvalH = null, doorvalTikT = -1;
@@ -50820,6 +50821,59 @@ function arnTeken(groundY, scale, cx){
       ctx.restore();
     }
     if (imgReady(gev)) ctx.drawImage(gev, x, y, P.w * s, P.h * s);
+  }
+}
+
+// ---- opblokken: losse opstapjes tegen een muur om op te springen (OPBLOK) ----
+// Twee blokken van leem met een dikke plank erop (Grok 5e25266c, design/opblok/): laag (looplijn 0,6 Amir, vanaf de grond
+// te halen) en hoog (1,16 Amir, vanaf het lage blok). Je loopt er op de grond voorlangs, springt erop en staat op de plank;
+// de plank is een dunne vloer (stad 'opblok'), twee keer omlaag zakt erdoor als het level doorval heeft. Vijanden negeren
+// ze (regel 7: ze stappen niet op). Level: opblokken: [{x, k, f, arena}], k laag of hoog, met arena: een x in plaatpixels
+// van de arena (ARN) in plaats van x, zodat het blok bij de muur blijft staan (op verzoek, 12-12-2026; Stad 19).
+const OPBLOK = {
+  dir: 'design/opblok/',
+  soorten: {
+    laag: { w: 1.15, h: 0.646, walk: 0.60, loopL: 0.06, loopR: 0.94 },
+    hoog: { w: 1.17, h: 1.211, walk: 1.16, loopL: 0.13, loopR: 0.89 }
+  },
+  zak: 0.02,                 // de voet iets in de grond (Amir)
+  schaduw: 0.5               // de contactschaduw onder de voet
+};
+let opblokImgs = null;
+function opblokLaad(){ if (opblokImgs) return; opblokImgs = {}; for (const k in OPBLOK.soorten) opblokImgs[k] = loadAny([OPBLOK.dir + k + '.webp']); }
+function opblokLaadLevel(lv){ if (lv && lv.opblokken && lv.opblokken.length) opblokLaad(); }
+function opblokX(b, scale){
+  if (b.arena != null && level && level.arenaPlaat && arnMeta) return arnMaat(scale).wx(b.arena);
+  return b.x;
+}
+function opblokMaat(b, scale){
+  const S = OPBLOK.soorten[b.k] || OPBLOK.soorten.laag, A = CHAR_H * scale, x = opblokX(b, scale), w = S.w * A;
+  const l = x - w / 2, L = b.f ? 1 - S.loopR : S.loopL, R = b.f ? 1 - S.loopL : S.loopR;
+  return { S, x, w, h: S.h * A, th: terrainH(x), top: terrainH(x) + S.walk * CHAR_H, loopL: l + w * L, loopR: l + w * R };
+}
+function opblokPlats(scale){
+  const out = [];
+  if (!level || !level.opblokken) return out;
+  for (const b of level.opblokken){
+    const m = opblokMaat(b, scale);
+    if (Math.abs(m.x - world) > 2600) continue;
+    out.push({ x: m.x, left: m.loopL, right: m.loopR, topH: m.top, base: m.top, wPx: m.loopR - m.loopL, hPx: 0, thin: true, stad: 'opblok' });
+  }
+  return out;
+}
+function opblokTeken(groundY, scale, cx){
+  if (!level || !level.opblokken || !opblokImgs) return;
+  for (const b of level.opblokken){
+    const im = opblokImgs[b.k] || opblokImgs.laag; if (!imgReady(im)) continue;
+    const m = opblokMaat(b, scale), sx = cx + (m.x - world), A = CHAR_H * scale;
+    if (sx < -m.w * 2 || sx > W / viewZoom() + m.w * 2) continue;
+    const voet = groundY - m.th * scale + OPBLOK.zak * A;
+    const g = ctx.createRadialGradient(sx, voet, 0, sx, voet, m.w * 0.62);    // contactschaduw
+    g.addColorStop(0, 'rgba(30,18,8,' + OPBLOK.schaduw + ')'); g.addColorStop(1, 'rgba(30,18,8,0)');
+    ctx.save(); ctx.translate(sx, voet); ctx.scale(1, 0.12); ctx.translate(-sx, -voet);
+    ctx.fillStyle = g; ctx.fillRect(sx - m.w, voet - m.w, m.w * 2, m.w * 2); ctx.restore();
+    ctx.save(); ctx.translate(sx, 0); if (b.f) ctx.scale(-1, 1);
+    ctx.drawImage(im, -m.w / 2, voet - m.h, m.w, m.h); ctx.restore();
   }
 }
 
@@ -74867,6 +74921,7 @@ function loop(now){
 
     stadTeken(groundY, scale, cx);                // de stad: gevels, galerijen, kramen en voetdecor, achter Amir
     arnTeken(groundY, scale, cx);               // de arena (Stad 19): de plaat met tribune en muur, en de zijpoorten (ARN)
+    opblokTeken(groundY, scale, cx);            // de opstapjes tegen de muur (OPBLOK)
     binnenAchter(groundY, scale, cx);             // de binnenkant van een huis (zie "binnen")
     kzaalAchter(groundY, scale, cx);              // de kelderzaal: de muur, de palen en de traliedeuren (zie KZAAL)
     straatPoortTeken(groundY, scale, cx);         // de poorten naar de andere straten (zie "straten")
@@ -78270,6 +78325,7 @@ function readLevel(txt){
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x) } : undefined,
+           opblokken: Array.isArray(o.opblokken) ? o.opblokken.map(b => ({ x: Number(b.x) || 0, k: b.k === 'hoog' ? 'hoog' : 'laag', f: b.f ? 1 : 0, arena: b.arena != null ? Number(b.arena) : undefined })) : undefined,
            // de dadelverkoper die rondloopt in Co-op (Ishmul, jasVredeStap): {x, gebied: {l, r}}
            dadelVerkoper: o.dadelVerkoper ? { x: Number(o.dadelVerkoper.x), ...(o.dadelVerkoper.gebied ? { gebied: { l: Number(o.dadelVerkoper.gebied.l), r: Number(o.dadelVerkoper.gebied.r) } } : {}) } : undefined,
            // het kind met de vlinder (KIND): {pad: {r, l}, x}
@@ -78691,6 +78747,7 @@ function laadLevel(lv){
   kindLaadLevel(lv);                               // het kind met de vlinder (level.kind, KIND)
   wachtLaadLevel(lv);                              // de stadswacht van Ishmul (level.stadswachten, WACHT)
   arnLaadLevel(lv);                                // de arena van Co-op (level.arenaPlaat, ARN)
+  opblokLaadLevel(lv);                             // de opstapjes (level.opblokken, OPBLOK)
   voetDecorLaadLevel(lv);                          // gras en kiezels langs de voet van hutten en stukken van The Raid (VOETDECOR)
   if (lv.savGrond) sgBodem();                      // de kleigrond van de savanne (SG)
   vegwLaadLevel(lv);                               // de windsheets van de planten (VEGW)
