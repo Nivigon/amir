@@ -63,8 +63,14 @@ Kop in de HTML: `// ---- de speervolgorde: ...`, direct na `rugUpdate`.
   Shift+E (rennend houd je Shift al vast), Alt+E (opent het menu van Chrome op Windows), E vasthouden (te traag rennend). Ctrl+E
   heeft het risico dat Ctrl+W met WASD het tabblad sluit, dat kan een pagina niet tegenhouden; daarom ook 3.
 - **Always hold spear** (11-12-2026, op verzoek; `speerAltijd`, `speerAltijdZet`, `amir_speerAltijd`): de derde knop in die rij.
-  Aan berg E de speer niet meer op (`toggleSpear`), en een opgeborgen speer komt meteen terug in de hand. Standaard uit. De drie
-  knoppen staan in `SPEER_OPT` (naam, aan, klik, uitleg; `invRuimteToon`, `invOptUitleg`). Mouse-over op de
+  Aan berg E de speer niet meer op (`toggleSpear`), en een opgeborgen speer komt meteen terug in de hand. Standaard uit. 
+- **Spear settings** (11-12-2026, op verzoek; `SPEER_OPT`, `speerOptOpen`, `speerOptToon`, `#speeropt`): de drie opties staan niet
+  meer als losse knoppen in de inventory maar in een eigen paneel, elk met zijn keuzes en de uitleg eronder (Take anyway grijs
+  zolang Keep room uit staat). Drie ingangen naar hetzelfde paneel: de knop Spear settings onder de speren in de inventory
+  (`invRuimteToon`, alleen met de speer), de rij Spear in Settings in het hoofdmenu (`btnspeeropt`) en Spear settings in
+  Instellingen in de pauze (`pzspeeropt`); een paneel, omdat Settings in het hoofdmenu midden in een level niet te openen is.
+  Back of Escape sluit het (een keydown in de capture-fase houdt de toetsen bij het spel weg). Een nieuwe speeroptie is een
+  regel in `SPEER_OPT`: naam, keuzes, stand, zet, uitleg en eventueel aan. Mouse-over op de
   knop zet de korte uitleg in het paneel en als `title` (`SPEER_RUIMTE_UITLEG`, `invRuimteUitleg`). Bedoeling: niet per ongeluk een gewone speer oprapen en dan je Pathfinder niet meer kwijt kunnen.
   Test: `node tools/speer_ruimte_test.js`. Terloops: de knop Drop had geen verbergregel en stond er altijd (`#invweg.weg`).
 - **De Pathfinder als bezit**: `koop.pathfinder` telt hoeveel je er kocht (een per speerplek, `pfAantal`). `pfStap` maakt
