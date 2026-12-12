@@ -50870,17 +50870,18 @@ function arnVoorTeken(groundY, scale, cx){
 const AM = {
   dir: 'karakters/arenameester/', fig: 420, tall: 1.26, ms: 83, xf: 0.22,
   sets: {
-    rug: { n: 5, w: 188, h: 427, ax: 145, g: 419, lus: true }, draai: { n: 38, w: 205, h: 436, ax: 149, g: 428 },
-    idle: { n: 24, w: 190, h: 432, ax: 139, g: 424, lus: true }, praatIn: { n: 10, w: 274, h: 433, ax: 176, g: 425 },
-    praat: { n: 40, w: 269, h: 433, ax: 171, g: 425, lus: true }, lach: { n: 30, w: 228, h: 432, ax: 163, g: 424 },
-    spreekIn: { n: 16, w: 478, h: 433, ax: 262, g: 425 }, spreek: { n: 45, w: 459, h: 436, ax: 251, g: 428, lus: true },
-    loopIn: { n: 13, w: 262, h: 432, ax: 183, g: 424 }, loop: { n: 25, w: 273, h: 433, ax: 173, g: 425, lus: true }
+    rug: { n: 5, w: 200, h: 443, ax: 151, g: 435, lus: true }, draai: { n: 38, w: 217, h: 452, ax: 155, g: 444 },
+    idle: { n: 24, w: 202, h: 448, ax: 145, g: 440, lus: true }, praatIn: { n: 10, w: 286, h: 449, ax: 182, g: 441 },
+    praat: { n: 40, w: 281, h: 449, ax: 177, g: 441, lus: true }, lach: { n: 30, w: 240, h: 448, ax: 169, g: 440 },
+    spreekIn: { n: 16, w: 490, h: 449, ax: 268, g: 441 }, spreek: { n: 45, w: 471, h: 452, ax: 257, g: 444, lus: true },
+    loopIn: { n: 13, w: 274, h: 448, ax: 189, g: 440 }, loop: { n: 25, w: 285, h: 449, ax: 179, g: 441, lus: true }
   },
   uit: { praatUit: 'praatIn', spreekUit: 'spreekIn' },   // de weg terug: de inzet achterstevoren
   // de lus van praten en spreken begint in de pose waar de inzet eindigt: de weg terug wacht tot de lus rond is (amNaLus),
   // zodat er niets verspringt. Alle sets staan op een anker (tools/arenameester_knip.py, AX_EXTRA voor de omdraai-clip).
   lachPing: [8, 29],    // de lange lach: de lachbeelden heen en weer zolang zijn stem nog lacht
   publiek: { vol: 0.22, juich: 0.75, xf: 0.4 },   // het publiek: het geroezemoes als lus (AudioContext, naadloos), het juichen los
+  schaduw: 0.8,         // de contactschaduw onder zijn voeten
   v: 0.62,              // loopsnelheid, Amir per s (op de voeten van de loopclip)
   draaiNa: 1.0,         // zoveel s nadat het level speelt (en zodra hij in beeld is) draait hij zich om
   bij: 1.8,             // Amir binnen zoveel Amir: E praat met hem
@@ -50906,7 +50907,7 @@ const AM = {
     win: 'The sand drinks! Ishmul, cheer for this one!',
     verlies: 'Ha! Next time, eat more ugali.'
   },
-  naam: { tekst: 'Arena Master', kleur: '#e0b04a' }
+  naam: { tekst: 'Mfalme Mchanga', titel: 'Arena Master', kleur: '#e0b04a' }   // Swahili: koning van het zand (Tom, 12-12-2026)
 };
 let amImgs = null, amSnd = null, amStem = null, am = null;
 function amLaad(){
@@ -51111,7 +51112,14 @@ function amTeken(groundY, scale, cx){
   const b = amBeeld(); if (!b) return;
   const A = CHAR_H * scale, k = A * AM.tall / AM.fig, x = amWx(am.px), nx = cx + (x - world), voet = groundY + 0.02 * A;
   if (nx < -W || nx > W / viewZoom() + W) return;
-  zonEllips(nx, voet, 0.28 * A, 0.032 * A, am.alpha, AM.tall * A, x, 0);   // ZON_ELLIPS: schuift mee van de zon af
+  // de schaduw op de grond: een zachte contactschaduw recht onder zijn voeten (die is er altijd, ook als de zon hoog staat)
+  // en de zonnige ellips die van de zon af schuift (ZON_ELLIPS)
+  ctx.save(); ctx.globalAlpha *= am.alpha * AM.schaduw;
+  const sg = ctx.createRadialGradient(nx, voet, 0, nx, voet, 0.36 * A);
+  sg.addColorStop(0, 'rgba(25,14,6,0.75)'); sg.addColorStop(0.55, 'rgba(25,14,6,0.4)'); sg.addColorStop(1, 'rgba(25,14,6,0)');
+  ctx.fillStyle = sg; ctx.translate(nx, voet); ctx.scale(1, 0.13); ctx.translate(-nx, -voet);
+  ctx.beginPath(); ctx.arc(nx, voet, 0.36 * A, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  zonEllips(nx, voet, 0.3 * A, 0.035 * A, am.alpha, AM.tall * A, x, 0);
   const sy = AM.uit[am.anim] || am.anim !== 'rug' ? 1 : 1 + AM.adem[0] * Math.sin(am.tijd * Math.PI * 2 / AM.adem[1]);
   const teken = (im, S, fl, al) => {
     ctx.save(); ctx.translate(nx, voet); if (fl) ctx.scale(-1, 1); ctx.globalAlpha *= al;
@@ -51149,7 +51157,7 @@ function amNaTeken(groundY, scale, cx){
   if (am.alpha > 0.3){
     let nh = 0;
     if (typeof mpNaamBak === 'function' && (amBij() || (am.fase !== 'idle' && am.fase !== 'wacht'))){
-      const fs = Math.max(12, Math.round(17 * scale / 0.7)), b = mpNaamBak(AM.naam.tekst, fs, AM.naam.kleur);
+      const fs = Math.max(12, Math.round(17 * scale / 0.7)), b = mpNaamBak(AM.naam.tekst, fs, AM.naam.kleur, AM.naam.titel);
       ctx.save(); ctx.globalAlpha *= am.alpha;
       ctx.drawImage(b.c, nx - b.bw / 2 - 1 / DPR, kop - b.h * 0.85 - b.h / 2 - 1 / DPR, b.c.width / DPR, b.c.height / DPR);
       ctx.restore(); nh = b.h * 1.4;

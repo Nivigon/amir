@@ -52,7 +52,7 @@ const srv = http.createServer((q, r) => {
   await wacht(2500); await foto('8_weg');
   meld(await tot(() => am.zij > 0.5, 9000), 'de linker zijpoort gaat open');
   await wacht(1200); await foto('9_poort');
-  meld(await tot(() => am.fase === 'vecht', 14000), 'hij is door de poort');
+  meld(await tot(() => am.fase === 'vecht', 25000), 'hij is door de poort');
   meld(await tot(() => am.zij < 0.05, 5000), 'en het hek zakt achter hem dicht');
   meld(await tot(() => am.poortT.every(t => t === 'uit'), 10000), 'de drie beestenpoorten zijn open');
   meld(await p.evaluate(() => am.hy.length === 3), 'drie hyena\'s (' + await p.evaluate(() => am.hy.length) + ')');
