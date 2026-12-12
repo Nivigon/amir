@@ -112,9 +112,9 @@
   body.touch #menuMain > p{display:none}             /* de toetsenbord-uitleg heeft op een telefoon geen zin */
   body.touch .cards{max-height:40vh}
   #start #tmode button,#start #bmode button,#start #tcfg button{padding:6px 12px;font-size:13px}
-  #start #dmode button{padding:6px 12px;font-size:13px}
-  #start #dmode button.on{border-color:var(--sun);color:var(--sun)}
-  #dmode .seg{display:flex;gap:6px}
+  #start #dmode button,#start #cbmode button{padding:6px 12px;font-size:13px}
+  #start #dmode button.on,#start #cbmode button.on{border-color:var(--sun);color:var(--sun)}
+  #dmode .seg,#cbmode .seg{display:flex;gap:6px}
   #fsmode .seg,#fsruim .seg{display:flex;gap:6px;align-items:center}
   #start #fsmode button,#start #fsruim button{padding:6px 12px;font-size:13px}
   #start #fsmode button.on,#start #fsruim button.on{border-color:var(--sun);color:var(--sun)}
@@ -135,7 +135,7 @@
   #fsvraag button{padding:7px 18px;font-size:14px}
   #fsvraag button.prim{border-color:var(--gold);color:var(--gold)}
   #fsvraag label{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.75;cursor:pointer}
-  #dmode .read{font-size:12px;opacity:.7}
+  #dmode .read,#cbmode .read{font-size:12px;opacity:.7}
   #start #tmode button.on,#start #bmode button.on{border-color:var(--sun);color:var(--sun)}
   #tmode .seg,#bmode .seg{display:flex;gap:6px}
   #bmode .read{font-size:12px;opacity:.7}
@@ -266,6 +266,10 @@
   #rolww{font:inherit;font-size:16px;width:11em;padding:8px 12px;border-radius:8px;border:1px solid #8a6a3a;background:#1d140b;color:#f3e2bf}
   #rolnaam{font:inherit;font-size:18px;width:11em;padding:9px 12px;border-radius:8px;border:1px solid #8a6a3a;background:#1d140b;color:#f3e2bf}
   #rolfout{color:#e9a07a;font-size:12px;min-height:1.2em}
+  /* het vinkje van het Chromebook-profiel (CB) */
+  #rolcb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:15px;color:#f3e2bf;cursor:pointer}
+  #rolcb input{width:18px;height:18px;accent-color:#e7ad52;cursor:pointer}
+  #rolcb small{flex-basis:100%;text-align:center;font-size:11px;color:rgba(242,232,213,.55)}
   #btnDesigner{display:none;position:absolute;left:14px;bottom:12px;z-index:3;padding:5px 11px!important;font-size:11px!important;
     color:rgba(242,232,213,.45);background:transparent;border:1px solid rgba(231,173,82,.15);border-radius:6px}
   #btnDesigner:hover{color:var(--bone);border-color:var(--gold)}
@@ -1912,6 +1916,7 @@
         <input id="rolww" type="password" maxlength="30" placeholder="Designer password" autocomplete="off">
         <button id="rolwwgo" type="button">Enter</button>
       </div>
+      <label id="rolcb"><input type="checkbox" id="rolcbvink"> I'm playing on a Chromebook<small>Lighter graphics, so the game runs smoothly</small></label>
       <small id="rolfout"></small>
       <p id="rolnote">We save your name and what you play, to improve the game.</p>
     </div>
@@ -1956,6 +1961,14 @@
           <button type="button" data-b="klein">Licht</button>
         </span>
         <span class="read" id="bmodev"></span>
+      </div>
+      <div class="row" id="cbmode">
+        <label>Chromebook</label>
+        <span class="seg">
+          <button type="button" data-cb="1">On</button>
+          <button type="button" data-cb="0">Off</button>
+        </span>
+        <span class="read">lighter graphics, reloads the game</span>
       </div>
       <div class="row" id="dmode">
         <label>Crowd</label>
@@ -4611,6 +4624,23 @@ const zonScherm = { x: 0, y: 0, kleur: null, geldig: false };
 // dezelfde code. De keuze valt hier, voor het eerste plaatje geladen wordt;
 // wisselen in het startmenu herlaadt daarom de pagina.
 const BKEY = 'amir.beeld';
+// ---- het Chromebook-profiel: een licht profiel voor een zwak toestel (CB) ----
+// Een vinkje op het welkomstscherm (en onder Settings): "I'm playing on a Chromebook". Zonder eigen keuze staat het aan
+// als Chrome zegt dat het ChromeOS is (CrOS in de user agent). Aan betekent: de kleine spriteset, altijd Soepel (1x,
+// het goedkope schaalfilter, minder weerdeeltjes), planten stil in plaats van met de windsheets (die houden honderden MB
+// vast), de drukte-stand eerder en minder lijken in beeld. De spriteset wordt bij het openen gekozen, dus een andere keuze
+// herlaadt de pagina (cbZet). In de tester-log staat per regel of het aan stond (chromebook).
+const CB = { sleutel: 'amir.chromebook', drukVanaf: 7, lijkMax: 5 };
+function cbKeuze(){                 // true | false | null (nog niet gekozen)
+  try { const v = localStorage.getItem(CB.sleutel); if (v === '1') return true; if (v === '0') return false; } catch (e) {}
+  return null;
+}
+const cbCros = () => /\bCrOS\b/.test(navigator.userAgent || '');
+const CB_AAN = cbKeuze() ?? cbCros();          // wat er nu geladen is
+function cbZet(aan){                                 // de keuze bewaren; true als de pagina daarvoor moet herladen
+  try { localStorage.setItem(CB.sleutel, aan ? '1' : '0'); } catch (e) {}
+  return !!aan !== CB_AAN;
+}
 function beeldKeuze(){                 // 'auto' | 'groot' | 'klein', zoals opgeslagen
   try { const v = localStorage.getItem(BKEY); if (v === 'groot' || v === 'klein') return v; } catch (e) {}
   return 'auto';
@@ -4630,7 +4660,7 @@ function beeldAuto(){
   const gb = navigator.deviceMemory;
   return (grof && kort) || (gb && gb <= BEELD_WEINIG_GB) ? 'klein' : 'groot';
 }
-const BEELD = beeldKeuze() === 'auto' ? beeldAuto() : beeldKeuze();   // wat er nu geladen wordt
+const BEELD = CB_AAN ? 'klein' : beeldKeuze() === 'auto' ? beeldAuto() : beeldKeuze();   // wat er nu geladen wordt (het Chromebook-profiel altijd klein)
 const KLEIN = BEELD === 'klein' ? 'klein/' : '';                       // voorvoegsel voor de families met een kleine set
 const uniq = a => a.filter((p, i) => a.indexOf(p) === i);            // zelfde pad niet twee keer proberen
 
@@ -30138,12 +30168,12 @@ let beeldModus = 'auto';
 let autoSoepel = false;
 function dprCap(){
   const dpr = window.devicePixelRatio || 1;
-  if (beeldModus === 'soepel' || autoSoepel) return Math.min(dpr, 1);
+  if (beeldModus === 'soepel' || autoSoepel || CB_AAN) return Math.min(dpr, 1);
   return Math.min(dpr, DPR_MAX, touchOn() ? 1.5 : 2);
 }
 // In de stand Soepel rendert het spel ook lichter dan alleen een lagere resolutie: een goedkoper
 // schaalfilter voor elke sprite en minder weerdeeltjes. Scherp en Automatisch blijven exact gelijk.
-const beeldSoepel = () => beeldModus === 'soepel' || autoSoepel;
+const beeldSoepel = () => beeldModus === 'soepel' || autoSoepel || CB_AAN;   // het Chromebook-profiel is altijd Soepel
 function resize(){
   DPR = dprCap();
   const r = cv.parentElement.getBoundingClientRect();
@@ -36092,7 +36122,7 @@ function vegwStap(soort, o, flip, wx){
 // tekent een plant met wind met de voet op (bx, by), h de hoogte van het frame; still: het stille plaatje (ook de verre kopie)
 function vegwTeken(soort, still, bx, by, h, flip, o, wx, far, g2 = ctx){
   let src = still, sx = 0, sy = 0, sw = still.naturalWidth || still.width, sh = still.naturalHeight || still.height;
-  if (!far && o){
+  if (!far && o && !CB_AAN){                      // het Chromebook-profiel: het stille plaatje, geen windsheets
     vegwStap(soort, o, flip, wx);
     const sheet = vegwSheet(soort, o._vw);
     if (imgReady(sheet)){
@@ -36159,6 +36189,7 @@ function vegwLevelPaden(lv){
   return uit;
 }
 function vegwLaadLevel(lv){
+  if (CB_AAN) return;                             // het Chromebook-profiel: de planten staan stil
   for (const [soort, r] of vegwLevelPaden(lv)){
     laadNodig('vegw:' + VEGW.dir + VEGW.soorten[soort].pre + r + '.png');
     vegwSheet(soort, r);
@@ -36327,7 +36358,7 @@ function voetDecorLaadLevel(lv){
   if (!lv || !((lv.raid && lv.raid.length) || (lv.props || []).some(p => voetDecorProp(p.kind || p.k)))) return;
   for (const q of VOETDECOR.hoek.concat(VOETDECOR.strooi.zak)) if (q.k && q.k !== 'kei') propLaad(q.k);
   for (const k of voetDecorKeien()) propLaad(k);
-  for (const k of ['gras_a', 'gras_b', 'gras_c']){ const wnd = PROPS[k] && PROPS[k].wind; if (!wnd) continue;
+  if (!CB_AAN) for (const k of ['gras_a', 'gras_b', 'gras_c']){ const wnd = PROPS[k] && PROPS[k].wind; if (!wnd) continue;   // het Chromebook-profiel: stil gras
     for (const r of ['kalm_l', 'kalm_r']){ laadNodig('vegw:' + VEGW.dir + VEGW.soorten[wnd].pre + r + '.png'); vegwSheet(wnd, r); } }
 }
 
@@ -53946,7 +53977,7 @@ function warmBouw(){
   // zodat de eerste keer in beeld niet midden in het spel bakt
   const vegwHoog = {};
   for (const p of level.props || []){ const d = PROPS[p.kind || p.k]; if (d && d.wind && !p.v && !p.far) vegwHoog[d.wind] = Math.max(vegwHoog[d.wind] || 0, CHAR_H * nowScale() * d.h * (p.scale || p.s || 1)); }
-  for (const [soort, r] of vegwLevelPaden(level)){
+  if (!CB_AAN) for (const [soort, r] of vegwLevelPaden(level)){   // het Chromebook-profiel: geen windsheets
     const img = vegwSheet(soort, r), S = VEGW.soorten[soort];
     rij.push(() => {
       if (!img.complete) return false;
@@ -76664,8 +76695,9 @@ function drukteStap(cx, scale, dt){
     if (drukLeeft(o)) drukTel++; else drukLijkTel++;
   }
   for (const b of [level && level.baviaan, brutus, murg]) if (b && b.x != null && drukLeeft(b) && drukInBeeld(b.x, cx, T)) drukTel++;
-  if (drukTel >= DRUKTE.vanaf){ drukNu = true; drukUitT = DRUKTE.naloopT; }
-  else if (drukNu && drukTel < DRUKTE.vanaf - DRUKTE.naloop){ drukUitT -= dt; if (drukUitT <= 0) drukNu = false; }
+  const vanaf = CB_AAN ? CB.drukVanaf : DRUKTE.vanaf;   // het Chromebook-profiel: eerder druk
+  if (drukTel >= vanaf){ drukNu = true; drukUitT = DRUKTE.naloopT; }
+  else if (drukNu && drukTel < vanaf - DRUKTE.naloop){ drukUitT -= dt; if (drukUitT <= 0) drukNu = false; }
   else if (drukNu) drukUitT = DRUKTE.naloopT;
 }
 // Amir zelf sober: alleen als het druk is (of drukteModus 'altijd'), niet op afstand zoals een vijand. Geen licht, en de
@@ -76719,9 +76751,10 @@ function lijkPlafondStap(cx, T){
       lijken.push({ q, o });
     }
   }
-  if (lijken.length <= LIJK_PLAFOND.max) return;
+  const max = CB_AAN ? Math.min(CB.lijkMax, LIJK_PLAFOND.max) : LIJK_PLAFOND.max;   // het Chromebook-profiel: minder lijken
+  if (lijken.length <= max) return;
   lijken.sort((a, b) => a.o.lijkSinds - b.o.lijkSinds);
-  for (let i = 0; i < lijken.length - LIJK_PLAFOND.max; i++) lijkWeg(lijken[i].q, lijken[i].o);
+  for (let i = 0; i < lijken.length - max; i++) lijkWeg(lijken[i].q, lijken[i].o);
 }
 // ---- de zonnige ellips: de schaduw van wie geen silhouet heeft ----
 // Slang, schorpioen, hyena, panter, kooiman, kruisboog, zweepman, schildbandiet, Reinier, Nyundo, Murghtaan, Duka,
@@ -80023,7 +80056,8 @@ function tlogStuur(velden, beacon){
   const gespeeld = nu.getFullYear() + '-' + twee(nu.getMonth() + 1) + '-' + twee(nu.getDate()) + ' ' + twee(nu.getHours()) + ':' + twee(nu.getMinutes()) + ':' + twee(nu.getSeconds());
   const rij = Object.assign({ sleutel: TLOG.sleutel, tester, nieuw, apparaat: tlogApparaat(), sessie: tlog.sessie,
     rid: tlog.sessie + '-' + (++tlog.nr), gespeeld,
-    scherm: innerWidth + 'x' + innerHeight, aanraak: matchMedia('(pointer: coarse)').matches }, velden);
+    scherm: innerWidth + 'x' + innerHeight, aanraak: matchMedia('(pointer: coarse)').matches,
+    chromebook: CB_AAN, geheugen: navigator.deviceMemory || '', kernen: navigator.hardwareConcurrency || '' }, velden);
   const r = tlogRij(); r.push(rij); tlogRijZet(r);
   tlogLeeg(beacon);
 }
@@ -80702,6 +80736,9 @@ function tlogFbToon(wat){
 function tlogFbDicht(){ if (tlogFbEl){ tlogFbEl.classList.remove('on'); const v = tlogFbEl.querySelector('textarea'); if (document.activeElement === v) v.blur(); } }
 // het rolscherm
 const rolEl = document.getElementById('menuRol'), rolNaamEl = document.getElementById('rolnaam'), rolFoutEl = document.getElementById('rolfout');
+// het vinkje van het Chromebook-profiel (CB): staat zoals het nu geladen is; de keuze telt bij Start of Enter (dan herlaadt hij als het anders is)
+const rolCbEl = document.getElementById('rolcbvink');
+rolCbEl.checked = CB_AAN;
 // wat alleen de designer ziet (body.designer): het Test Lab, en in de pauze Talents kiezen, Arena instellen,
 // Immortal en alle afstelpanelen onder de knop Terug naar standaard. Testers houden tempo, formaat, beeld en muziek.
 function tlogSlot(){
@@ -80722,7 +80759,8 @@ function tlogNaamKlaar(){
   if (n.length < 2){ rolFoutEl.textContent = 'Please type your name'; rolNaamEl.focus(); return; }
   rolFoutEl.textContent = '';
   tlogZet(TLOG.naamKey, n); tlogZet(TLOG.rolKey, 'tester');
-  tlogStuur({ soort: 'aanmelding', level: '', modus: '' });
+  tlogStuur({ soort: 'aanmelding', level: '', modus: '', chromebook: rolCbEl.checked });   // de keuze van nu, ook als hij nog moet herladen
+  if (cbZet(rolCbEl.checked)){ tlogLeeg(true); location.reload(); return; }   // het Chromebook-profiel: andere spriteset, verse start
   tlogWieToon(); showMenu('menuMain');
 }
 document.getElementById('btnTester').onclick = () => {
@@ -80747,7 +80785,9 @@ async function tlogWwKlaar(){
   } catch (e) {}
   if (!goed){ rolFoutEl.textContent = 'Wrong password'; rolWwEl.select(); return; }
   rolFoutEl.textContent = ''; rolEl.classList.remove('ww');
-  tlogZet(TLOG.rolKey, 'designer'); tlogWieToon(); showMenu('menuMain'); noteTelVraag(true);
+  tlogZet(TLOG.rolKey, 'designer');
+  if (cbZet(rolCbEl.checked)){ location.reload(); return; }   // het Chromebook-profiel: andere spriteset, verse start
+  tlogWieToon(); showMenu('menuMain'); noteTelVraag(true);
 }
 document.getElementById('rolwwgo').onclick = tlogWwKlaar;
 rolWwEl.addEventListener('keydown', e => { if (e.key === 'Enter') tlogWwKlaar(); });
@@ -96362,6 +96402,12 @@ for (const b of bmodeBtns) b.onclick = () => {
   if (straks !== BEELD) location.reload();
 };
 showBeeld();
+// --- het Chromebook-profiel onder Settings (CB): aan of uit, en dan een verse start -------------
+const cbBtns = Array.prototype.slice.call(document.querySelectorAll('#cbmode button'));
+for (const b of cbBtns){
+  b.classList.toggle('on', (b.dataset.cb === '1') === CB_AAN);
+  b.onclick = () => { if (cbZet(b.dataset.cb === '1')) location.reload(); };
+}
 // --- drukte: de knoppen in Settings en in de sandbox (DRUKTE) -------------
 for (const b of document.querySelectorAll('[data-drukte]')) b.onclick = () => { drukteZet(b.dataset.drukte); if (sandbox) cv.focus(); };
 drukteKnoppen();
