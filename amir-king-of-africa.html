@@ -9809,6 +9809,18 @@ const STAD_20 = {
   tint: 'wit',
   start: -1150,                                     // rechts van de brug, voor het huis aan de rivier
   karavaan: { stop: -2070, rit: 2600 },             // het midden van de kar komt op het midden van de brug (KV)
+  // stap 2: met de melding "Hide on the roofs!" komen er tijdelijke opstapjes (kv: true) naar de daken van de twee huizen
+  // aan de brug: van de straat naar de galerij (401) en op de galerij naar het dak (771). Een sprong is 0,83 Amir (208):
+  // straat, laag (151), midden (301), galerij (401); galerij, laag (552), midden (702), dak (771). Het dak en de galerij
+  // zijn dun: je springt er van onderaf doorheen. Ze gaan weg als de kar op de brug staat (KV.trap)
+  opblokken: [ // het huis rechts van de brug (gevel 0): op straat onder de galerij omhoog naar links, op de galerij weer
+               // omhoog naar links tegen de muur (de laag rechts, de midden links)
+               {x: -1080, k: 'laag', kv: true, f: 1}, {x: -1310, k: 'midden', kv: true, f: 1},
+               {x: -1050, k: 'laag', kv: true, op: 401, f: 1}, {x: -1300, k: 'midden', kv: true, op: 401, f: 1},
+               // het huis links van de brug (gevel 1): op straat aan het eind van de brug omhoog naar links tot onder de
+               // galerij, op de galerij omhoog naar links tot onder het dak
+               {x: -2460, k: 'laag', kv: true, f: 1}, {x: -2700, k: 'midden', kv: true, f: 1},
+               {x: -2800, k: 'laag', kv: true, op: 401, f: 1}, {x: -3050, k: 'midden', kv: true, op: 401, f: 1} ],
   lagen: 'stad_waterhof',
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
   vredig: true, geenEinde: true, combo: true, dakRand: true, goud: true, camKlem: true,
@@ -9835,14 +9847,8 @@ const STAD_20 = {
     pleinwanden: [ {x: -300} ],
     pleinpoorten: [ {x: 5450, hek: 'dicht'} ],        // aan het eind een stadspoort, dicht
     aquaduct: { x: 1560, n: 4, f: 1, verte: true },   // achter de brug
-    volk: [ {x: 1120, k: 'dorpelinge', kleur: 'rood', f: 1}, {x: 2820, k: 'dorpeling', kleur: 'blauw'},
-            {x: 600, k: 'dorpelinge', kleur: 'blauw'}, {x: 3780, k: 'dorpeling', kleur: 'rood', f: 1},
-            {x: -2650, k: 'dorpelinge', kleur: 'blauw', f: 1} ]
+    volk: []                                        // geen burgers: de straat is leeg voor de karavaan
   },
-  // de dorpeling met de zak wandelt over het hof achter de brug en kijkt bij de brug naar het aquaduct; de waterdraagster
-  // loopt voor het losse huis, tussen het plein en de geul (een pad gaat nooit over de geul)
-  stadLopers: { drp: { pad: {r: 4250, l: 2260}, kijk: [2300], deuren: [4, 5] },
-                wd: { pad: {r: 1450, l: 170}, deuren: [3] } },
   // het plein van Ishmul (84), dan twee opstapjes (112, 140) naar het hof; de geul van de rivier (1576 tot 2104) snijdt door
   // de terrassen, aan de overkant een stapel straattreden tot het hof
   terraces: [ {r: 140, l: -905, h: 28, look: 'straat', opstap: true},
@@ -20115,6 +20121,10 @@ const KV = {
   geluid: 0.7,                 // het wielgeluid vlakbij
   hoor: 1.4,                   // tot zoveel schermbreedtes ver hoor je de wielen nog
   diep: 0.035,                 // zoveel Amir hoger staat een lid aan de verre kant (kvAchter)
+  // stap 2: de melding en de tijdelijke opstapjes naar de daken (opblokken met kv: true): ze komen met de melding, en
+  // gaan weg zodra de kar op de brug staat (of bij alarm)
+  melding: { na: 0.8, t: 'Quick, a caravan is coming. Hide on the roofs!', duur: 5000 },
+  trap: { in: 0.6, uit: 1.2, weg: 2.5 },   // infaden, uitfaden, en zo lang na de stop staan ze er nog
   ver: { op: 0.05, donker: 0.26, naar: 0.5 },   // de verre hyena van een paar (kvVer): zoveel Amir hoger, zoveel donkerder, en in zoveel s komt hij bij alarm naar voren
   achterHalf: 0.42,            // zo breed (in Amir, aan elke kant) gaat de bak nog eens over een lid aan de verre kant
   // twee Sack o' Fangs achterop de kar, achter de kist (op verzoek, 13-12-2026): bij alarm vallen ze eraf, en uit elke
@@ -20143,6 +20153,7 @@ function kvReset(){
   if (sandbox || !level || !level.karavaan) return;
   const K = level.karavaan, rit = K.rit || 2600;
   kv = { stop: K.stop, dir: rit >= 0 ? 1 : -1, x: K.stop - rit, v: 0, t: 0, afst: 0, fase: 'wacht', alarm: false, leden: [],
+        tt: 0, gemeld: false, trapUitT: null,
         zakken: KV.zak.plekken.map(p => ({ p, st: 'op', t: 0, x: 0, h: 0, vx: 0, vh: 0, rot: 0 })) };
   kvLaad();
 }
@@ -20218,6 +20229,9 @@ function kvZakStap(dt){
 }
 function kvUpdate(dt){
   if (!kv || !running) { kvGeluid(0); return; }
+  kv.tt += dt;
+  if (!kv.gemeld && kv.tt >= KV.melding.na){ kv.gemeld = true; kv.meldT = kv.tt; flashHint(KV.melding.t, KV.melding.duur); }
+  if (kv.trapUitT == null && (kv.fase === 'staat' || kv.alarm)) kv.trapUitT = kv.tt + (kv.alarm ? 0 : KV.trap.weg);
   if (kv.fase === 'wacht'){
     kv.t += dt;
     if (kv.t >= KV.wacht){ kv.fase = 'rij'; kv.v = KV.v; kvStart(); }
@@ -20241,6 +20255,13 @@ function kvUpdate(dt){
   // het wielgeluid: zolang hij rijdt, zachter als hij verder weg is (en uitgedoofd met het remmen)
   const ver = Math.abs(kv.x - world) / (W / Math.max(0.01, viewZoom()) * KV.hoor);
   kvGeluid(kv.v > 1 ? KV.geluid * Math.max(0, 1 - ver) * Math.min(1, kv.v / (KV.v * 0.35)) : 0);
+}
+// hoe zichtbaar de tijdelijke opstapjes naar de daken zijn: 0 tot de melding, faadt in, en na de stop weer uit
+function kvTrapAlfa(){
+  if (!kv || !kv.gemeld) return 0;
+  const T = KV.trap, aan = Math.min(1, (kv.tt - kv.meldT) / T.in);
+  if (kv.trapUitT == null || kv.tt < kv.trapUitT) return aan;
+  return Math.max(0, aan * (1 - (kv.tt - kv.trapUitT) / T.uit));
 }
 function kvGeluid(vol){
   if (vol > 0.01 && wantSound && !paused){
@@ -51708,12 +51729,14 @@ function opblokX(b, scale){
 function opblokMaat(b, scale){
   const S = OPBLOK.soorten[b.k] || OPBLOK.soorten.laag, A = CHAR_H * scale, x = opblokX(b, scale), w = S.w * A;
   const l = x - w / 2, L = b.f ? 1 - S.loopR : S.loopL, R = b.f ? 1 - S.loopL : S.loopR;
-  return { S, x, w, h: S.h * A, th: terrainH(x), top: terrainH(x) + S.walk * CHAR_H, loopL: l + w * L, loopR: l + w * R };
+  const th = b.op != null ? b.op : terrainH(x);    // op: hij staat op een galerij of dak van die hoogte (de karavaan, KV)
+  return { S, x, w, h: S.h * A, th, top: th + S.walk * CHAR_H, loopL: l + w * L, loopR: l + w * R };
 }
 function opblokPlats(scale){
   const out = [];
   if (!level || !level.opblokken) return out;
   for (const b of level.opblokken){
+    if (b.kv && kvTrapAlfa() < 0.5) continue;        // een tijdelijk opstapje van de karavaan: alleen als het er staat (KV)
     const m = opblokMaat(b, scale);
     if (Math.abs(m.x - world) > 2600) continue;
     out.push({ x: m.x, left: m.loopL, right: m.loopR, topH: m.top, base: m.top, wPx: m.loopR - m.loopL, hPx: 0, thin: true, stad: 'opblok' });
@@ -51724,8 +51747,11 @@ function opblokTeken(groundY, scale, cx){
   if (!level || !level.opblokken || !opblokImgs) return;
   for (const b of level.opblokken){
     const im = opblokImgs[b.k] || opblokImgs.laag; if (!imgReady(im)) continue;
+    const alfa = b.kv ? kvTrapAlfa() : 1;             // een tijdelijk opstapje van de karavaan faadt in en uit (KV)
+    if (alfa <= 0) continue;
     const m = opblokMaat(b, scale), sx = cx + (m.x - world), A = CHAR_H * scale;
     if (sx < -m.w * 2 || sx > W / viewZoom() + m.w * 2) continue;
+    ctx.save(); ctx.globalAlpha *= alfa;
     const voet = groundY - m.th * scale + OPBLOK.zak * A;
     const g = ctx.createRadialGradient(sx, voet, 0, sx, voet, m.w * 0.62);    // contactschaduw
     g.addColorStop(0, 'rgba(30,18,8,' + OPBLOK.schaduw + ')'); g.addColorStop(1, 'rgba(30,18,8,0)');
@@ -51735,6 +51761,7 @@ function opblokTeken(groundY, scale, cx){
     ctx.save(); ctx.globalAlpha = OPBLOK.slag; ctx.filter = 'brightness(0) blur(' + Math.round(A * 0.03) + 'px)';   // slagschaduw op de muur, de zon van links
     ctx.drawImage(im, -m.w / 2 + (b.f ? -1 : 1) * A * 0.09, voet - m.h - A * 0.03, m.w, m.h); ctx.restore();
     ctx.drawImage(im, -m.w / 2, voet - m.h, m.w, m.h); ctx.restore();
+    ctx.restore();
   }
 }
 
@@ -79211,7 +79238,7 @@ function readLevel(txt){
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x) } : undefined,
            arenaMeester: o.arenaMeester ? { arena: Number(o.arenaMeester.arena) || 1500 } : undefined,
-           opblokken: Array.isArray(o.opblokken) ? o.opblokken.map(b => ({ x: Number(b.x) || 0, k: OPBLOK.soorten[b.k] ? String(b.k) : 'laag', f: b.f ? 1 : 0, arena: b.arena != null ? Number(b.arena) : undefined })) : undefined,
+           opblokken: Array.isArray(o.opblokken) ? o.opblokken.map(b => ({ x: Number(b.x) || 0, k: OPBLOK.soorten[b.k] ? String(b.k) : 'laag', f: b.f ? 1 : 0, arena: b.arena != null ? Number(b.arena) : undefined, op: Number.isFinite(Number(b.op)) && b.op !== null ? Number(b.op) : undefined, kv: b.kv === true ? true : undefined })) : undefined,
            // de dadelverkoper die rondloopt in Co-op (Ishmul, jasVredeStap): {x, gebied: {l, r}}
            dadelVerkoper: o.dadelVerkoper ? { x: Number(o.dadelVerkoper.x), ...(o.dadelVerkoper.gebied ? { gebied: { l: Number(o.dadelVerkoper.gebied.l), r: Number(o.dadelVerkoper.gebied.r) } } : {}) } : undefined,
            // het kind met de vlinder (KIND): {pad: {r, l}, x}

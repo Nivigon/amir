@@ -29,9 +29,18 @@ de camera die naar beneden kijkt) staat in het project in `claude/kar_overval.md
   van groen, zwart en knock (regel 16, `kvSlangTrek`), dus nooit twee dezelfde. De lege zak ligt nog even op zijn kant.
 - **Geluid**: `sounds/takelen.mp3` herhaald zolang de kar rijdt, zachter op afstand (`KV.hoor`) en uitgedoofd met het remmen.
 
+## Stap 2: naar de daken
+
+`KV.melding.na` na de start: "Quick, a caravan is coming. Hide on the roofs!" (`flashHint`), en de tijdelijke opstapjes
+verschijnen: gewone `opblokken` met `kv: true` (`kvTrapAlfa`, inaden en uitfaden). Een opstapje kan nu ook op een galerij of
+dak staan (`op`: de hoogte van die vloer). Per huis aan de brug (gevel 0 rechts, gevel 1 links) een trap van vier: op straat
+laag (151) en midden (301) tot onder de galerij (401), op de galerij laag (552) en midden (702) tot onder het dak (771); een
+sprong is 208 (0,83 Amir) en de galerij en het dak zijn dun, je springt er van onderaf doorheen (getest: van elk midden kom
+je op de galerij en op het dak). `KV.trap.weg` na de stop van de kar (en meteen bij alarm) faden ze weg.
+
 ## Testlevel
 
-Stad 20: The Caravan (`STAD_20`, City tests). Ishmul zoals Stad 18, maar de savanne loopt verder naar links (de rotswand op
+Stad 20: The Caravan (`STAD_20`, City tests). Ishmul zoals Stad 18, zonder burgers (geen volk, lopers of dadelverkoper), maar de savanne loopt verder naar links (de rotswand op
 -9300), zodat de karavaan van buiten beeld komt. Je begint rechts van de brug: blijf je op straat staan, dan zien de
 schildmannen je vlak voor de brug en is het alarm. Proef met Playwright: `world` ver naar rechts en de camera op de brug
 (`stadTrapCamX`), dan rijdt hij door tot de stop.
@@ -40,4 +49,4 @@ schildmannen je vlak voor de brug en is het alarm. Proef met Playwright: `world`
 
 - Het tuig om de hyena's (proef in de Animeer tool "Hyena tuig"); voorlopig lopen ze los voor de kar.
 - De kar als iets om op te staan of achter te schuilen, en wat er in de kist zit.
-- Stap 2 tot 5 van het plan: de opstapjes naar de daken, laag liggen, de camera naar beneden, de cutscene in de savanne.
+- Stap 3 tot 5 van het plan: laag liggen (met het pijltje omlaag en de wachttekst), de camera naar beneden, de cutscene in de savanne.
