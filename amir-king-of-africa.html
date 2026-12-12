@@ -93704,6 +93704,9 @@ function tintBak(im, M){
   }
   x.putImageData(d, 0, 0);
   c.complete = true; c.naturalWidth = w; c.naturalHeight = h; c.tint = true;   // zodat imgReady en de maten werken zoals bij een plaat
+  // _bron mee: met de kleine spriteset is de plaat de helft en rekent de stad dat om (stadQ, bronW). Zonder _bron las hij
+  // de maten van de grote plaat uit de kleine, en alles buiten de rand bleef leeg: gevels met gaten, zwevende kartels
+  c._bron = im._bron || 1;
   return c;
 }
 // de omgekleurde doek daarna als gewone plaat (een Image uit een blob): een plaat kan de browser altijd opnieuw uitpakken,
@@ -93716,7 +93719,7 @@ function tintAlsPlaat(c, nog, zet){
     const im = new Image(), url = URL.createObjectURL(b);
     im.onload = () => {
       if (tintNu !== t || !nog(c)){ URL.revokeObjectURL(url); return; }
-      im.tint = true; zet(im); tintWis();
+      im.tint = true; im._bron = c._bron || 1; zet(im); tintWis();
     };
     im.onerror = () => URL.revokeObjectURL(url);
     im.src = url;
