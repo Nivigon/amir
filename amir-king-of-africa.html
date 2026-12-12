@@ -2964,10 +2964,10 @@
       </div>
       <div class="row">
         <label title="de stadswacht van Ishmul: decor dat leeft, een wacht op zijn post (WACHT, level.stadswachten)">City guard</label>
-        <button data-wacht="wacht" title="de wachthouding: het zwaard in de schede rechtop voor hem, handen op de knop; komt Amir dichtbij, dan praat hij even">Guard</button>
-        <button data-wacht="saluut" title="de paleiswacht in de houding, het getrokken zwaard rechtop voor zijn gezicht">Guard: salute</button>
-        <button data-wacht="schouder" title="de paleiswacht in de houding, het zwaard tegen zijn schouder">Guard: shoulder</button>
-        <button id="sbwachtpraat" title="elke wacht in de wachthouding praat nu (de clip praten)">Guard talks</button>
+        <button data-wacht="wacht" title="de Dornische wacht: ademt op zijn post, af en toe een variatie">Guard</button>
+        <button id="sbwachtpraat" title="elke wacht doet nu een variatie (sjerp, straat of speer, uit de knikkerzak)">Guard: idle variation</button>
+        <button id="sbwachtom" title="elke wacht draait zich om (naar rechts, of weer terug)">Guard: turn</button>
+        <button id="sbwachtslag" title="elke wacht doet de speerslag: twee keer met de speer op de grond">Guard: spear stamp</button>
         <button id="sbwachtdraai" title="de laatst geplaatste wacht kijkt de andere kant op">Guard flip</button>
         <button id="sbwachtweg">Weg</button>
       </div>
@@ -46993,29 +46993,36 @@ function kindVlStap(dt){
   if (Math.abs(dx) > 0.2 * dt * 60) v.kant = dx > 0 ? 1 : -1;
   v.kanteling = Math.max(-0.35, Math.min(0.35, -(v.dy - oudY) * 0.08 * v.kant));   // neus omhoog als hij stijgt
 }
-// ---- de stadswacht van Ishmul (Tom, 07-12-2026) ----
-// Een wacht van een rijke Sahelstad: maliënkolder, karmozijnrode tuniek, stalen helm met rode pluim, korte indigo cape.
-// Decor dat leeft, geen vijand: hij staat op zijn post en doet niets terug. Een level zet hem neer met
-// stadswachten: [{x, houding, f, y, praat}], de sandbox met de knoppen onder City guard.
-//   houding 'wacht'    (standaard) het zwaard in de schede rechtop voor hem, beide handen op de knop, ademt;
-//                      komt Amir dichtbij, dan praat hij even met een gebaar naar links (praat: false zet dat uit)
-//   houding 'saluut'   de paleiswacht in de houding, het getrokken zwaard rechtop voor zijn gezicht, ademt en knippert
-//   houding 'schouder' de paleiswacht in de houding, het zwaard tegen zijn schouder; de clip staat bijna stil, dus hij
-//                      ademt in code (WACHT.adem)
-// f spiegelt (standaard kijkt hij naar links), y zet hem hoger (wereld, bovenop de grond onder hem, bijvoorbeeld op een
-// galerij). De frames komen uit tools/stadswacht_knip.py (de clips in karakters/stadswacht/bron/); de lengte telt van
-// de zool tot de bovenkant van de helm (fig), de pluim komt erbovenop. Wissels tussen sets met een crossfade (xf).
+// ---- de stadswacht van Ishmul (Tom, 07-12-2026; de Dornische wacht 12-12-2026) ----
+// Een trotse, licht arrogante wacht van een rijke handelsstad: zwarte overjas, ivoren tuniek en tulband, petrolblauwe
+// sjaal en sjerp, gouden schubpantser, een haakspeer. Decor dat leeft, geen vijand: hij staat op zijn post. Een level
+// zet hem neer met stadswachten: [{x, f, y, rol}], de sandbox met de knoppen onder City guard.
+// Hij ademt rustig (adem) en doet na een paar lussen een variatie (sjerp, straat, speer, uit een knikkerzak); hij kan
+// zich omdraaien naar rechts (draai, daarna adem_r) en weer terug (draai achterstevoren), en de speerslag doen: twee
+// keer met de onderkant van zijn speer op de grond (slag, met de plof van sounds/bijl_grond.mp3). In Ishmul (rol 'wc')
+// draait hij zich om naar wie de Water Court in loopt, en laat hij iedereen terug naar het vechtgedeelte met de
+// speerslag (wcterug). De arena (komt nog) roept wachtDoe(rol, 'slag') aan als de doorgang opengaat.
+// f spiegelt (standaard kijkt hij naar links), y zet hem hoger. De frames komen uit tools/stadswacht_dorne.py (de clips in
+// karakters/stadswacht/bron/), alle sets op hetzelfde doek en vast op de voeten van adem; de lengte telt van de zool tot de
+// bovenkant van de tulband (fig), de speer steekt erboven uit. Wissels tussen sets met een korte crossfade (xf).
 const WACHT = {
-  dir: 'karakters/stadswacht/', w: 227, h: 398, ground: 388, ax: 145, fig: 360, tall: 1.22,
+  dir: 'karakters/stadswacht/', w: 245, h: 640, ground: 633, ax: 107, fig: 420, tall: 1.3,
   sets: {
-    wacht: { n: 30, lus: true, ms: [83] },
-    praat: { n: 57, ms: [83] },
-    saluut: { n: 30, lus: true, ms: [83] },
-    schouder: { n: 30, lus: true, ms: [83] }
+    adem:   { n: 72, lus: true, ms: [83] },      // het laatste beeld van de clip is het eerste: weggelaten in de lus
+    adem_r: { n: 72, lus: true, ms: [83] },
+    sjerp:  { n: 73, ms: [83] },
+    straat: { n: 73, ms: [83] },
+    speer:  { n: 73, ms: [83] },
+    // de draai: de eerste 8 beelden rustig, de draai zelf anderhalf keer zo snel als Grok hem deed, dan rustig uit
+    draai:  { n: 41, ms: [83, 83, 83, 83, 83, 83, 83, 83, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 55, 70, 70, 70, 83] },
+    slag:   { n: 68, ms: [83] }
   },
-  praatBij: 1.6,        // Amir binnen zoveel Amir (horizontaal) en op zijn hoogte: hij praat
-  praatPauze: 9,        // s voor hij weer praat
-  adem: { schouder: [0.006, 3.4] },   // ademen in code: [hoeveel van zijn lengte, periode in s]
+  variaties: ['sjerp', 'straat', 'speer'],
+  lussen: [2, 4],       // zoveel ademlussen (willekeurig, van tot) voor een variatie
+  // waar een set uit de ademlus stapt en waar hij er weer in komt (het dichtste beeld, uit tools/stadswacht_dorne.py)
+  naad: { sjerp: [0, 0], straat: [0, 0], speer: [67, 67], slag: [0, 64], draai: [0, 0] },
+  slagTik: [27, 33],    // de beelden waarop de speer de grond raakt
+  slagVol: 0.55,
   xf: 0.14,
   // zijn stem (ElevenLabs, stem "Stadswacht Ishmul", sounds/stadswacht/README.md): per moment een of meer regels, uit een
   // knikkerzak. groet: E bij de grens van de Water Court (overdag, en groetAvond bij Clear night); welkom: als je de Water
@@ -47097,57 +47104,90 @@ function wachtPoortTeken(groundY, scale, cx){
   if (t) wachtWolkTeken(q.x, t, false, groundY, scale, cx);
 }
 const wachtImgs = {};
-let wachtLijst = [], wachtVan = null;
-function wachtLaad(set){
-  const sets = set === 'wacht' ? ['wacht', 'praat'] : [set];
-  for (const k of sets){
-    if (wachtImgs[k] || !WACHT.sets[k]) continue;
+let wachtLijst = [], wachtVan = null, wachtPlof = null;
+function wachtLaad(){
+  for (const k in WACHT.sets){
+    if (wachtImgs[k]) continue;
     wachtImgs[k] = Array.from({ length: WACHT.sets[k].n }, (_, i) => loadAny([WACHT.dir + k + '/' + k + '_' + pad2(i) + '.png']));
   }
 }
-function wachtLaadLevel(lv){ const L = (lv && lv.stadswachten) || []; for (const q of L) wachtLaad(WACHT.sets[q.houding] ? q.houding : 'wacht'); if (L.some(q => q.rol)) wachtSndLaad(); }
+function wachtLaadLevel(lv){ const L = (lv && lv.stadswachten) || []; if (L.length){ wachtLaad(); wachtSndLaad(); if (!wachtPlof) wachtPlof = banStemmen('sounds/bijl_grond.mp3', 2); } }
 const wachtMs = (s, i) => { const m = WACHT.sets[s].ms; return (m[i] != null ? m[i] : m[m.length - 1]) / 1000; };
+const wachtLussen = () => WACHT.lussen[0] + Math.floor(Math.random() * (WACHT.lussen[1] - WACHT.lussen[0] + 1));
 // de staat per wacht, opnieuw opgebouwd als het level of de lijst verandert (ook na de sandbox)
 function wachtBouw(){
   const L = (level && level.stadswachten) || [];
   wachtVan = { lv: level, n: L.length };
-  wachtLijst = L.map((q, i) => {
-    const set = WACHT.sets[q.houding] ? q.houding : 'wacht';
-    wachtLaad(set);
-    // elke wacht op een ander punt van zijn lus, zodat twee naast elkaar niet gelijk ademen
-    return { q, set, anim: set, fr: (i * 11) % WACHT.sets[set].n, t: 0, praatT: 1.5, xfImg: null, xfT: 0, tijd: i * 1.3 };
-  });
+  wachtLaad(); if (!wachtPlof) wachtPlof = banStemmen('sounds/bijl_grond.mp3', 2);
+  // elke wacht op een ander punt van zijn lus, zodat twee naast elkaar niet gelijk ademen
+  wachtLijst = L.map((q, i) => ({ q, anim: 'adem', fr: (i * 29) % WACHT.sets.adem.n, t: 0, terug: false, rechts: false,
+    lus: 0, lussen: wachtLussen() + i, wil: [], xfImg: null, xfT: 0 }));
 }
-function wachtAnim(w, s){
+function wachtAnim(w, s, fr, terug){
   const oud = (wachtImgs[w.anim] || [])[w.fr];
   if (imgReady(oud)){ w.xfImg = oud; w.xfT = WACHT.xf; }
-  w.anim = s; w.fr = 0; w.t = 0;
+  w.anim = s; w.fr = fr || 0; w.t = 0; w.terug = !!terug;
 }
-// laat een wacht praten (ook vanuit een level of regie): i is zijn plek in level.stadswachten
-function wachtPraat(i){ const w = wachtLijst[i]; if (w && w.set === 'wacht' && w.anim !== 'praat') wachtAnim(w, 'praat'); }
+// een opdracht voor de wacht met deze rol (of plek i): 'rechts' (omdraaien naar rechts), 'links' (terug), 'slag' (de
+// speerslag; staat hij naar rechts, dan draait hij eerst terug), 'variatie'. Hij doet het zodra hij weer ademt.
+function wachtDoe(rol, wat){
+  const i = typeof rol === 'number' ? rol : wachtRol(rol); const w = wachtLijst[i]; if (!w) return;
+  if (w.wil[w.wil.length - 1] !== wat) w.wil.push(wat);
+}
+// laat een wacht "praten" (ook vanuit een level of regie): de Dornische wacht heeft geen praatclip, hij doet een variatie
+function wachtPraat(i){ const w = wachtLijst[i]; if (w && w.q.rol !== 'wc' && !w.rechts && w.anim === 'adem' && !w.wil.length) w.wil.push('variatie'); }
+// de volgende opdracht, als hij in een ademlus staat
+function wachtVolgende(w){
+  while (w.wil.length){
+    const wat = w.wil[0];
+    if (wat === 'rechts' && w.rechts){ w.wil.shift(); continue; }
+    if (wat === 'links' && !w.rechts){ w.wil.shift(); continue; }
+    if (wat === 'variatie' && w.rechts){ w.wil.shift(); continue; }
+    if (wat === 'slag' && w.rechts){ wachtAnim(w, 'draai', WACHT.sets.draai.n - 1, true); return true; }   // eerst terug naar links
+    w.wil.shift();
+    if (wat === 'rechts'){ wachtAnim(w, 'draai', 0); return true; }
+    if (wat === 'links'){ wachtAnim(w, 'draai', WACHT.sets.draai.n - 1, true); return true; }
+    if (wat === 'slag'){ wachtAnim(w, 'slag', 0); return true; }
+    if (wat === 'variatie'){ wachtAnim(w, kivZak('wacht_variatie', WACHT.variaties), 0); return true; }
+  }
+  return false;
+}
 function wachtStap(dt){
   if (!level || !level.stadswachten || !level.stadswachten.length){ if (wachtLijst.length) wachtLijst = []; return; }
   if (!wachtVan || wachtVan.lv !== level || wachtVan.n !== level.stadswachten.length) wachtBouw();
-  const A = CHAR_H * nowScale();
   for (const w of wachtLijst){
-    w.tijd += dt; if (w.xfT > 0) w.xfT = Math.max(0, w.xfT - dt);
+    if (w.xfT > 0) w.xfT = Math.max(0, w.xfT - dt);
+    if ((w.anim === 'adem' || w.anim === 'adem_r') && w.wil.length && wachtVolgende(w)) continue;
+    // een draai of de speerslag wacht niet op een hele variatie: in het rustige begin of eind ervan stapt hij er meteen uit
+    if (WACHT.variaties.includes(w.anim) && w.wil.some(x => x !== 'variatie') && (w.fr < 12 || w.fr > WACHT.sets[w.anim].n - 13) && wachtVolgende(w)) continue;
     const S = WACHT.sets[w.anim];
     w.t += dt;
     while (w.t >= wachtMs(w.anim, w.fr)){
       w.t -= wachtMs(w.anim, w.fr);
-      if (w.fr + 1 < S.n) w.fr++;
-      else if (S.lus) w.fr = 0;
-      else { wachtAnim(w, w.set); w.praatT = WACHT.praatPauze; break; }    // klaar met praten: terug op zijn post
-    }
-    // praten als Amir dichtbij komt (alleen in de wachthouding, en niet midden in een gevecht)
-    if (w.set === 'wacht' && w.q.praat !== false && w.anim === w.set){
-      w.praatT = Math.max(0, w.praatT - dt);
-      const hoog = (w.q.y || 0) + terrainH(w.q.x);
-      const bij = Math.abs(playerX() - w.q.x) < WACHT.praatBij * A && Math.abs(ph - hoog) < 0.5 * A;
-      if (bij && w.praatT <= 0 && !(typeof stadInGevecht === 'function' && stadInGevecht())) wachtAnim(w, 'praat');
+      if (w.terug){                                        // de draai achterstevoren: terug naar links
+        if (w.fr > 0){ w.fr--; continue; }
+        w.rechts = false; wachtAnim(w, 'adem', WACHT.naad.draai[0]); w.lus = 0; break;
+      }
+      if (w.anim === 'slag' && WACHT.slagTik.includes(w.fr + 1) && wantSound && wachtPlof && wachtHoorbaar(w)) banStemSpeel(wachtPlof, WACHT.slagVol * wachtHoorbaar(w));
+      if (w.fr + 1 < S.n){ w.fr++; continue; }
+      if (S.lus){
+        w.fr = 0;
+        if (w.anim === 'adem'){                            // een lus rond: na een paar lussen een variatie
+          if (++w.lus >= w.lussen && !w.wil.length && w.q.variatie !== false){ w.lus = 0; w.lussen = wachtLussen(); w.wil.push('variatie'); }
+          if (w.wil.length) wachtVolgende(w);
+        } else if (w.wil.length) wachtVolgende(w);
+        break;
+      }
+      // een set is klaar: terug in de ademlus (naar rechts na de draai)
+      if (w.anim === 'draai'){ w.rechts = true; wachtAnim(w, 'adem_r', WACHT.naad.draai[1]); }
+      else { const nd = WACHT.naad[w.anim]; wachtAnim(w, 'adem', nd ? nd[1] % WACHT.sets.adem.n : 0); }
+      w.lus = 0;
+      break;
     }
   }
 }
+// hoe goed je de plof van zijn speer hoort: vol vlakbij, weg op een scherm afstand
+function wachtHoorbaar(w){ const d = Math.abs(playerX() - w.q.x), A = CHAR_H * nowScale(); return Math.max(0, Math.min(1, 1.4 - d / (8 * A))); }
 function wachtTeken(groundY, scale, cx){
   if (!wachtLijst.length || !level || !level.stadswachten) return;
   const A = CHAR_H * scale, k = A * WACHT.tall / WACHT.fig;
@@ -47156,11 +47196,10 @@ function wachtTeken(groundY, scale, cx){
     const q = w.q, nx = cx + (q.x - world);
     if (nx < -W || nx > W / viewZoom() + W) continue;
     const voet = groundY - ((q.y || 0) + terrainH(q.x)) * scale + 0.02 * A;
-    const ad = WACHT.adem[w.anim], sy = ad ? 1 + ad[0] * Math.sin(w.tijd * Math.PI * 2 / ad[1]) : 1;
     ctx.save();
     ctx.fillStyle = 'rgba(15,8,3,0.32)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.22 * A, 0.026 * A, 0, 0, Math.PI * 2); ctx.fill();
     ctx.translate(nx, voet); if (q.f) ctx.scale(-1, 1);
-    const teken = (im, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.drawImage(im, -WACHT.ax * k, -WACHT.ground * k * sy, WACHT.w * k, WACHT.h * k * sy); ctx.restore(); };
+    const teken = (im, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.drawImage(im, -WACHT.ax * k, -WACHT.ground * k, WACHT.w * k, WACHT.h * k); ctx.restore(); };
     teken(fr, 1);
     if (w.xfT > 0 && w.xfImg) teken(w.xfImg, w.xfT / WACHT.xf);      // de crossfade van de vorige set
     ctx.restore();
@@ -88549,7 +88588,9 @@ function sbWacht(houding){
   cv.focus();
 }
 document.querySelectorAll('[data-wacht]').forEach(b => b.onclick = () => sbWacht(b.dataset.wacht));
-document.getElementById('sbwachtpraat').onclick = () => { wachtLijst.forEach((w, i) => wachtPraat(i)); cv.focus(); };
+document.getElementById('sbwachtpraat').onclick = () => { wachtLijst.forEach((w, i) => wachtDoe(i, 'variatie')); cv.focus(); };
+document.getElementById('sbwachtom').onclick = () => { wachtLijst.forEach((w, i) => wachtDoe(i, w.rechts ? 'links' : 'rechts')); cv.focus(); };
+document.getElementById('sbwachtslag').onclick = () => { wachtLijst.forEach((w, i) => wachtDoe(i, 'slag')); cv.focus(); };
 document.getElementById('sbwachtdraai').onclick = () => { const L = level.stadswachten; if (L && L.length) L[L.length - 1].f = !L[L.length - 1].f; cv.focus(); };
 document.getElementById('sbwachtweg').onclick = () => { if (level.stadswachten) level.stadswachten.length = 0; wachtLijst = []; cv.focus(); };
 // de poort, de kei en de tent van The Raid (de wal, rots of tent komt erbij als hij er nog niet staat)
@@ -94725,7 +94766,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
   if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
   if (m.t === 'winkelUit'){ if (!pvp.host) mpcWinkelUit(); return true; }
-  if (m.t === 'wcterug'){ if (!pvp.host && C.wc) C.wc.fase = 'terug'; mpcWinkelBanner(); return true; }   // de Water Court: iedereen Ready, terug naar Ishmul
+  if (m.t === 'wcterug'){ if (!pvp.host && C.wc) C.wc.fase = 'terug'; wachtDoe('wc', 'slag'); mpcWinkelBanner(); return true; }   // de Water Court: iedereen Ready, terug naar Ishmul
   if (m.t === 'dkovuLaad'){ if (pvp.host) dukaKovuLaad(); return true; }   // een gast heeft de bijl: alvast laden
   if (m.t === 'dkovuSkip'){ if (pvp.host) dukaKovuSkipHost(m.p); return true; }   // de ontvanger slaat de reeks over
   if (m.t === 'dkovuKlaar'){ if (pvp.host) dukaKovuGeverKlaar[m.p] = true; return true; }   // de gever heeft alles binnen
@@ -95467,6 +95508,7 @@ function wcOpen(wasDood){
 let wcRandZak = false;
 function wcDicht(){
   if (pvp && pvp.coop) pvp.coop.wc = null;
+  wachtDoe('wc', 'links');                            // de stadswacht kijkt weer de straat in (na de speerslag deed hij dat al)
   if (level){
     const open = level.rechtsWall != null;
     delete level.rechtsWall; delete level.randZicht;
@@ -95501,7 +95543,7 @@ function wcHostStap(){
 // voorbij de stadswacht kom je niet terug tot iedereen Ready is (in een huis gelden de muren van het huis)
 function wcKlem(halfW){
   const w = wcNu(); if (!w || binnenBij(world)) return;
-  if (world >= WC.grens && !w.in){ w.in = true; wcZeg = { tekst: 'Welcome to the Water Court of Ishmul.', tot: performance.now() + 3000 }; wachtZeg('wc', 'welkom'); }
+  if (world >= WC.grens && !w.in){ w.in = true; wcZeg = { tekst: 'Welcome to the Water Court of Ishmul.', tot: performance.now() + 3000 }; wachtDoe('wc', 'rechts'); wachtZeg('wc', 'welkom'); }
   if (w.in && w.fase === 'open') world = Math.max(WC.grens, world);
 }
 // ---- de muziek van de Water Court (wcMuz) ----
@@ -95682,7 +95724,7 @@ function mpcWinkelKlaar(){
   const C = mpcWs(); if (!C.inWinkel) return;
   const allemaal = pvp.spelers.every(p => C.wkKlaar[p]);
   if (C === pvp.coop && wcNu()){                      // de Water Court: geen aftellen, iedereen loopt terug naar Ishmul (wcHostStap)
-    if (allemaal && C.wc.fase === 'open'){ C.wc.fase = 'terug'; pvpZend({ t: 'wcterug' }); mpcWinkelBanner(); }
+    if (allemaal && C.wc.fase === 'open'){ C.wc.fase = 'terug'; pvpZend({ t: 'wcterug' }); wachtDoe('wc', 'slag'); mpcWinkelBanner(); }
     return;
   }
   if (allemaal && !C.vertrek){ C.kovuWachtTot = null; C.vertrek = performance.now() + MPC_WINKEL_WEG.aftel * 1000; pvpZend({ t: 'wkvertrek', aan: true }); }

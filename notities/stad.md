@@ -1563,34 +1563,44 @@ een winkelhof. Amir begint op de brug van Ishmul (`start: -2070`). Geen einde (`
 
 ## De stadswacht (`WACHT`)
 
-Op verzoek van de opdrachtgever (07-12-2026): een wacht van Ishmul, een rijke en gezonde stad. Maliënkolder met koperen
-ringen, karmozijnrode tuniek met een gouden zoom, stalen helm met een rode pluim en een indigo doek, korte indigo
-schoudercape met een koperen speld, indigo sjerp met gouden franje, crème broek, rode laarzen; een man van rond de 45 met
-grijs in zijn baard en drie littekenstreepjes op elke wang. Ontwerp en clips: Grok, zie `claude/stadswacht_ishmul.md` in
-het project.
+Op verzoek van de opdrachtgever (07-12-2026, de Dornische wacht 12-12-2026): een wacht van Ishmul, een rijke handelsstad,
+trots en licht arrogant. In de stijl van de wachten van Dorne, zonder embleem: zwarte overjas, ivoren tuniek, broek en
+tulband met een gouden band, petrolblauwe sjaal en sjerp (bewust geen indigo, zodat hij niet op de bandieten lijkt), gouden
+schubpantser, een bronzen schouderstuk, laarzen met kruisbanden, een vuist op de heup. Zijn wapen is de haakspeer (een smal
+blad met twee haakjes, een doek in petrol en goud, een koperen knop). Ontwerp en clips: Grok, zie `claude/stadswacht_overdracht.md`
+in het project; het ontwerp staat in `karakters/stadswacht/bron/dorne_basis_3c76f90d_hoofd15.png` (het hoofd 15% groter, zelf
+vergroot, met de groene stok).
 
 Hij is levend decor, geen vijand (regel 12 gaat over tegenstanders): hij staat op zijn post en doet niets terug. Hij staat in Co-op: Ishmul (de
-Water Court, zie `notities/multiplayer.md`); een level zet hem neer met `stadswachten: [{x, houding, f, y, praat, rol}]`
-(`rol` `wc` of `poort`: de wachten van Ishmul met een eigen E, `wcE` en `wachtPoortE`, en een stem, `WACHT.geluid`):
+Water Court, zie `notities/multiplayer.md`); een level zet hem neer met `stadswachten: [{x, f, y, rol, variatie}]`
+(`rol` `wc` of `poort`: de wachten van Ishmul met een eigen E, `wcE` en `wachtPoortE`, en een stem, `WACHT.geluid`).
 
-- `houding: 'wacht'` (standaard): het zwaard in de schede rechtop voor hem, beide handen op de knop, ademt (lus van 2,5 s).
-  Komt Amir binnen `WACHT.praatBij` (1,6 Amir) en op zijn hoogte, en wordt er niet gevochten (`stadInGevecht`), dan praat
-  hij even: de mond, een gebaar met de open hand naar links, de hand terug op de knop (4,75 s), daarna `WACHT.praatPauze`
-  (9 s) niet. `praat: false` zet dat uit; `wachtPraat(i)` laat hem praten vanuit een regie.
-- `houding: 'saluut'`: de paleiswacht in de houding, het getrokken zwaard rechtop voor zijn gezicht, ademt en knippert.
-- `houding: 'schouder'`: de paleiswacht in de houding, het zwaard tegen zijn schouder. De Grok-clip staat bijna stil, dus
-  hij ademt in code (`WACHT.adem`: 0,6% van zijn lengte, 3,4 s).
-- `f` spiegelt (standaard kijkt hij naar links), `y` zet hem hoger dan de grond onder hem (wereld), bijvoorbeeld op een galerij.
+- `adem`: de basis, hij ademt rustig en knippert (lus van 6 s). Na `WACHT.lussen` (2 tot 4) lussen doet hij een variatie uit
+  een knikkerzak (`WACHT.variaties`): `sjerp` (een rukje aan de sjerp, kin omhoog), `straat` (even over zijn schouder de straat
+  in), `speer` (de speer opnieuw neerzetten). `variatie: false` laat hem alleen ademen. Elke set stapt in en uit de ademlus op
+  het dichtste beeld (`WACHT.naad`), met een crossfade (`WACHT.xf`).
+- `draai`: hij draait zich via de voorkant om naar rechts (twee stapjes, de speer wisselt voor zijn borst van hand), daarna
+  `adem_r`; terug is dezelfde draai achterstevoren. De draai begint op beeld 0 van de ademclip en eindigt op dat beeld
+  gespiegeld (zo gevraagd aan Grok), dus hij sluit zonder sprong aan. Het middenstuk loopt anderhalf keer zo snel als Grok hem
+  deed (`WACHT.sets.draai.ms`).
+- `slag`: de speerslag, met twee handen, twee keer met de onderkant van de speer op de grond, met de plof van
+  `sounds/bijl_grond.mp3` op `WACHT.slagTik` (zachter op afstand, `wachtHoorbaar`). Staat hij naar rechts, dan draait hij eerst terug.
+- Opdrachten gaan via `wachtDoe(rol of i, 'rechts' | 'links' | 'slag' | 'variatie')`: hij doet ze zodra hij weer ademt, of
+  meteen in het rustige begin of eind van een variatie. In Ishmul: wie de Water Court in loopt (de welkom), ziet de wacht op de
+  grens zich naar hem omdraaien; is iedereen Ready (`wcterug`), dan doet hij de speerslag (en draait daarvoor terug naar de
+  straat). Als de arena er komt, roept de opening `wachtDoe(rol, 'slag')`. `wachtPraat` (E bij de poortwacht) geeft een variatie;
+  de wacht van de Water Court praat alleen met zijn stem.
+- `f` spiegelt (standaard kijkt hij naar links), `y` zet hem hoger dan de grond onder hem (wereld).
 
-Lengte: 1,22 Amir van de zool tot de bovenkant van de helm (`WACHT.tall`, de koepel; de pluim komt erbovenop), zoals een
-volwassene. Getekend op de laag van de dorpeling en de waterdraagster (`wachtTeken`), met een schaduwellips; wissels tussen
-sets met een crossfade (`WACHT.xf`). Elke wacht begint op een ander punt van zijn lus, zodat twee naast elkaar niet gelijk
-ademen. Laadt lui (`wachtLaadLevel`, alleen de sets die het level gebruikt).
+Lengte: 1,3 Amir van de zool tot de bovenkant van de tulband (`WACHT.tall`, `WACHT.fig`); de speer steekt erboven uit.
+Getekend op de laag van de dorpeling en de waterdraagster (`wachtTeken`), met een schaduwellips. Elke wacht begint op een
+ander punt van zijn lus.
 
-Sandbox, onder Decor: City guard (Guard, Guard: salute, Guard: shoulder, Guard talks, Guard flip, Weg). Test:
-`node tools/stadswacht_test.js`.
+Sandbox, onder Decor: City guard (Guard, Guard: idle variation, Guard: turn, Guard: spear stamp, Guard flip, Weg). Test:
+`node tools/stadswacht_test.js` (sandbox en de Co-op op Ishmul, met schermafdrukken).
 
-De frames komen uit `tools/stadswacht_knip.py` (de clips in `karakters/stadswacht/bron/`). Elke clip kwam op een eigen schaal
-uit Grok, dus de maat gaat op de zool tot de helmkoepel, die in elke houding hetzelfde is; het anker is het midden van de
-voeten. In de clip van de wachthouding zoomde Grok langzaam in (6%): het script trekt een rechte lijn door de lengte en zet
-elk beeld terug op de maat van beeld 0 (het ademen blijft). De lussen zijn gezocht op de laagste naad (12 fps).
+De frames komen uit `tools/stadswacht_dorne.py` (de clips in `karakters/stadswacht/bron/`, 12 fps). Grok tekende de speer als
+een groene stok; het script haalt die weg en zet de haakspeer erachter (`bron/speer_haak_petrol.png`), in de draai en de slag
+recht omhoog door de vuist. Elke clip kwam op een eigen schaal uit Grok: de maat gaat op de zool tot de tulband en de voeten,
+vast op die van adem; de draai heeft de kadrering van adem al. In de clip van de slag tikte Grok drie keer: de derde is eruit
+geknipt (2,92 tot 3,33 s).
