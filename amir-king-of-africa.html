@@ -5788,7 +5788,7 @@ const TEST_3 = {
   terraces: [], ledges: [],
   hppotions: [],
   fg: { from: -80, to: -700 },
-  village: [], npcs: [], gaps: [], water: [], thickets: [], cliffs: [ {x: -4700} ], ends: []        // de klif achter de rots, zodat Amir niet eindeloos doorloopt,
+  village: [], npcs: [], gaps: [], water: [], thickets: [], cliffs: [ {x: -4700} ], ends: [],       // de klif achter de rots, zodat Amir niet eindeloos doorloopt
   tips: [ { x: -60, t: 'Testlevel. Verderop staat een rots met een rune. Pak eerst je speer op' },
           { x: -2400, t: 'Houd de werpknop vast tot hij de speer helemaal uittrekt: dan gaat hij in een boog' },
           { x: -3400, t: 'Raak de schijf op de rots. Staat de grot open, ga ervoor staan en druk op E' } ]
@@ -51193,8 +51193,88 @@ function amPoortTeken(I, m, top, sx0){
   }
 }
 // na de zijpoorten: zijn naambordje, het wolkje met wat hij zegt, het ! als hij wacht, en de melding van de ronde
+// ---- het gesprek met de arenameester: een dialoogvenster onderin ----
+// Op verzoek van de opdrachtgever (voorstel A): staat Amir bij hem en praten ze (groet en de vraag), dan geen wolk boven zijn
+// hoofd maar een houten venster onderin met zijn portret (het beeld van nu, dus hij praat mee), zijn naam, de tekst en bij de
+// vraag de keuzes. Accepteren is E; nee zeggen is weglopen (Q is de kalebas, die blijft van de kalebas). De wereld wordt iets
+// donkerder en de actiebalk gaat zolang weg.
+const AM_PANEEL = { dim: 0.22, breed: 0.66, hoog: 0.165, onder: 0.02, por: 0.11, fs: 0.027 };
+const amKopX = new WeakMap();                            // per beeld: waar zijn hoofd zit (midden van de bovenste rijen)
+function amKopVan(im){
+  let x = amKopX.get(im); if (x !== undefined) return x;
+  try {
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = 90; const g = c.getContext('2d');
+    g.drawImage(im, 0, 0); const d = g.getImageData(0, 20, c.width, 50).data; let s = 0, n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 128){ s += ((i - 3) / 4) % c.width; n++; }
+    x = n ? s / n : im.naturalWidth / 2;
+  } catch (e){ x = im.naturalWidth / 2; }
+  amKopX.set(im, x); return x;
+}
+let amBalkWeg = false;
+function amBalkVerberg(weg){
+  if (weg === amBalkWeg) return; amBalkWeg = weg;
+  const el = document.getElementById('actiebalk'); if (el) el.style.visibility = weg ? 'hidden' : '';
+}
+function amTekstRegels(t, maxW){
+  const r = []; let l = '';
+  for (const w of t.split(' ')){ const p = l ? l + ' ' + w : w; if (ctx.measureText(p).width > maxW && l){ r.push(l); l = w; } else l = p; }
+  if (l) r.push(l); return r;
+}
+function amPaneel(tekst, keuze){
+  const P = AM_PANEEL, CW = cv.width, CH = cv.height, H = Math.min(CH, CW * 0.6);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = 'rgba(10,6,2,' + P.dim + ')'; ctx.fillRect(0, 0, CW, CH);
+  const w = Math.min(CW * 0.94, Math.max(CW * P.breed, H * 1.5)), h = H * P.hoog, x = (CW - w) / 2, y = CH - h - H * P.onder, r = h * 0.09;
+  const rr = (X, Y, Wd, Hg, R) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(X, Y, Wd, Hg, R); else ctx.rect(X, Y, Wd, Hg); };
+  ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = h * 0.18; ctx.shadowOffsetY = h * 0.05;
+  const hg = ctx.createLinearGradient(0, y, 0, y + h); hg.addColorStop(0, '#5b3c22'); hg.addColorStop(1, '#3f2814');
+  rr(x, y, w, h, r); ctx.fillStyle = hg; ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.lineWidth = Math.max(2, h * 0.02); ctx.strokeStyle = '#2a1a0b'; ctx.stroke();
+  rr(x + h * 0.03, y + h * 0.03, w - h * 0.06, h - h * 0.06, r * 0.7); ctx.lineWidth = Math.max(1, h * 0.01); ctx.strokeStyle = 'rgba(176,138,74,0.7)'; ctx.stroke();
+  // het portret: een cirkel links die boven het venster uitsteekt, met zijn hoofd en schouders van dit moment
+  const R = H * P.por, pcx = x + R * 0.82, pcy = y + h * 0.32;
+  ctx.save(); ctx.beginPath(); ctx.arc(pcx, pcy, R, 0, Math.PI * 2); ctx.fillStyle = '#2b1a0e'; ctx.fill(); ctx.clip();
+  const b = amBeeld();
+  if (b){
+    const kx = amKopVan(b.im), zij = AM.fig * 0.58, sc = 2 * R / zij, fl = am.flip;
+    ctx.translate(pcx, pcy - R); ctx.scale(fl ? -sc : sc, sc);
+    ctx.drawImage(b.im, -kx, -b.S.g + AM.fig * 1.04);
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(pcx, pcy, R, 0, Math.PI * 2); ctx.lineWidth = R * 0.06; ctx.strokeStyle = '#c9a24f'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(pcx, pcy, R * 1.04, 0, Math.PI * 2); ctx.lineWidth = R * 0.025; ctx.strokeStyle = '#3a2210'; ctx.stroke();
+  const fs = Math.round(H * P.fs), tx = pcx + R * 1.18;
+  // het naambordje
+  ctx.font = 'bold ' + Math.round(fs * 0.85) + 'px "Bree Serif", Georgia, serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  const naam = AM.naam.tekst.toUpperCase(), nw = ctx.measureText(naam).width + fs * 1.4, nh = fs * 1.55, ny = y - nh * 0.45;
+  const ng = ctx.createLinearGradient(0, ny, 0, ny + nh); ng.addColorStop(0, '#e3b955'); ng.addColorStop(1, '#b98b2c');
+  rr(tx, ny, nw, nh, nh * 0.18); ctx.fillStyle = ng; ctx.fill(); ctx.lineWidth = Math.max(1.5, fs * 0.08); ctx.strokeStyle = '#3a2210'; ctx.stroke();
+  ctx.fillStyle = '#3a2210'; ctx.fillText(naam, tx + fs * 0.7, ny + nh / 2 + 1);
+  // de keuzes rechts
+  const kw = keuze ? Math.min(w * 0.3, fs * 10.5) : 0, kx0 = x + w - kw - h * 0.12;
+  ctx.font = fs + 'px "Bree Serif", Georgia, serif';
+  const regels = amTekstRegels(tekst, (keuze ? kx0 - h * 0.12 : x + w - h * 0.14) - tx);
+  ctx.fillStyle = '#f6e8c8'; regels.slice(0, 4).forEach((l, i) => ctx.fillText(l, tx, y + h * 0.3 + i * fs * 1.38));
+  if (keuze){
+    const kh = h * 0.3, pul = 0.5 + 0.5 * Math.sin(performance.now() / 300);
+    const knop = (Y, toets, t, aan) => {
+      rr(kx0, Y, kw, kh, kh * 0.18); ctx.fillStyle = aan ? '#3d2711' : '#2a1a0b'; ctx.fill();
+      ctx.lineWidth = Math.max(1.5, kh * 0.06); ctx.strokeStyle = aan ? 'rgba(255,210,90,' + (0.7 + 0.3 * pul) + ')' : '#8a6a36'; ctx.stroke();
+      const ks = kh * 0.62, kxx = kx0 + kh * 0.2, ky = Y + (kh - ks) / 2;
+      ctx.font = 'bold ' + Math.round(fs * 0.85) + 'px "Bree Serif", Georgia, serif'; ctx.textAlign = 'center';
+      const tw = Math.max(ks, ctx.measureText(toets).width + ks * 0.4);
+      rr(kxx, ky, tw, ks, ks * 0.2); ctx.fillStyle = aan ? '#ecd8a8' : '#8c7b63'; ctx.fill();
+      ctx.fillStyle = aan ? '#3a2210' : '#f2e6cc'; ctx.fillText(toets, kxx + tw / 2, ky + ks / 2 + 1);
+      ctx.textAlign = 'left'; ctx.font = Math.round(fs * 0.92) + 'px "Bree Serif", Georgia, serif'; ctx.fillStyle = '#f6e8c8';
+      ctx.fillText(t, kxx + tw + kh * 0.3, Y + kh / 2 + 1);
+    };
+    knop(y + h * 0.13, 'E', 'I accept!', true);
+    knop(y + h * 0.13 + kh + h * 0.1, '\u2190\u2192', 'Walk away', false);
+  }
+  ctx.restore();
+}
 function amNaTeken(groundY, scale, cx){
-  if (!amAan() || !am) return;
+  if (!amAan() || !am){ amBalkVerberg(false); return; }
   const A = CHAR_H * scale, x = amWx(am.px), nx = cx + (x - world), kop = groundY - A * AM.tall;
   if (am.alpha > 0.3){
     let nh = 0;
@@ -51205,10 +51285,12 @@ function amNaTeken(groundY, scale, cx){
       ctx.restore(); nh = b.h * 1.4;
     }
     let tekst = am.zegT > 0 ? am.zeg : '';
-    if (am.fase === 'vraag' && amBij()) tekst = AM.tekst.vraag + '  (E)';
+    const gesprek = amBij() && (am.fase === 'groet' || am.fase === 'vraag');   // het gesprek met Amir: het dialoogvenster onderin (AM_PANEEL)
+    amBalkVerberg(gesprek);
+    if (gesprek){ amPaneel(am.fase === 'vraag' ? AM.tekst.vraag : (tekst || AM.tekst.vraag), am.fase === 'vraag'); tekst = ''; }
     else if (am.fase === 'idle' && amBij() && !tekst) tekst = 'Press E to talk';
     if (tekst) kivWolk(nx, kop - 10 - nh, tekst, 1);
-    else if (am.fase === 'idle'){                                  // een gouden ! zolang hij op je wacht
+    else if (am.fase === 'idle' && !gesprek){                      // een gouden ! zolang hij op je wacht
       const y = kop - 0.3 * A - nh + Math.sin(performance.now() / 260) * 0.03 * A;
       ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = 'bold ' + Math.round(0.2 * A) + 'px "Bree Serif", Georgia, serif';
