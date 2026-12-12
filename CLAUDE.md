@@ -866,6 +866,19 @@ Loopt de camera over de straat van elk level met `stad.achterTot` (Ishmul) en me
 te vroeg ophouden, zodat je tussen de huizen lucht ziet, of waar een huis in de verte in een keer verdwijnt. Draai hem na een wijziging aan `stadAchter`, de achterrijen of
 een level met `achterTot`.
 
+### De rooktest: `tools/rooktest.js`
+
+Laadt het spel een keer in Chromium en speelt elk level uit de testreeksen een paar seconden (naar links, sprintend,
+levens komen terug). Meldt per level FOUT bij een pageerror, een fout in de console of een 404, en anders OK. Zo zie
+je na een grote wijziging in een kwartier of er ergens een level stuk is gegaan. Geen netwerk of geluid: die meldingen
+filtert hij weg (`RUIS`).
+
+```
+node tools/rooktest.js                 alle testreeksen
+node tools/rooktest.js "Stad"          alleen de levels waarvan de naam dit bevat
+node tools/rooktest.js --duur 12       zoveel seconden per level (standaard 8)
+```
+
 ### De makertest: `tools/makertest.js`
 
 Laadt de Maker nieuwstijl in Chromium met een proefgrid waar alles op staat en kijkt de round-trip,
