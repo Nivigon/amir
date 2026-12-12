@@ -12537,6 +12537,8 @@ function updateCamera(dt, scale){
   if (trapY !== null){ camY = trapY; return; }
   const hlY = hinderCamY(scale, vz, klimLift);        // de hinderlaag: de camera kijkt mee omhoog naar een dak
   if (hlY !== null){ camY += (hlY - camY) * Math.min(1, dt * 2.5); return; }
+  const kvY = kvCamY(scale, vz, target);              // de karavaan: verstopt op een dak kijkt de camera omlaag naar de straat
+  if (kvY !== null){ camY += (kvY - camY) * Math.min(1, dt * KV.cam.v); return; }
   camY += (target - camY) * Math.min(1, dt * 3.2);
   if (Math.abs(target - camY) < 0.3) camY = target;
 }
@@ -20125,12 +20127,13 @@ const KV = {
   // gaan weg zodra de kar op de brug staat (of bij alarm)
   melding: { na: 0.8, t: 'Quick, a caravan is coming. Hide on the roofs!', duur: 5000 },
   trap: { in: 0.6, uit: 0.8 },   // infaden en uitfaden; ze gaan weg zodra de kar vertrekt (wie er nog op staat kan eraf, niet meer op)
-  // stap 3: op het dak laag liggen. Staat Amir op een dak, dan "Stay low" met een pijl omlaag boven zijn hoofd; ligt hij
-  // laag, dan "Wait for all team mates" en vertrekt de kar pas zodra iedereen (nu: Amir) zo laag ligt (klaar s lang); de
-  // witte tekst blijft in beeld tot de kar komt. Met dak: false in level.karavaan vertrekt hij na KV.wacht, zonder op de daken te wachten
-  dak: { laag: 'Stay low to not be spotted', wacht: 'Wait for all team mates to have their spots', klaar: 1.2,
-         pijl: { hoog: 0.32, op: 0.24, tempo: 3.2 },
-         zie: 9, gratie: 0.6 },   // staat hij op een dak rechtop binnen zie Amir van de kar, langer dan gratie s, dan zien ze hem: alarm
+  // stap 3: op het dak verstopt (op verzoek, 13-12-2026: bukken hoeft niet). Op een dak staat de witte tekst "Stay on the
+  // roof ... Wait for all team mates ..."; de kar vertrekt pas zodra iedereen (nu: Amir) klaar s op een dak staat, zonder
+  // tijdslimiet, en de tekst blijft in beeld tot hij komt. Met dak: false in level.karavaan vertrekt hij na KV.wacht
+  // stap 4: verstopt op een dak, en de kar onderweg of stil, dan kijkt de camera omlaag naar de straat (Amir blijft met zijn
+  // hoofd boven in beeld) en schuift hij naar de kar toe (zo ver dat Amir in beeld blijft); bij alarm glijdt hij terug
+  cam: { v: 1.4, kop: 0.08, naar: 0.55, rand: 0.36 },
+  dak: { laag: 'Stay on the roof, up here they can\'t see you', wacht: 'Wait for all team mates to have their spots', klaar: 1.2 },
   ver: { op: 0.05, donker: 0.26, naar: 0.5 },   // de verre hyena van een paar (kvVer): zoveel Amir hoger, zoveel donkerder, en in zoveel s komt hij bij alarm naar voren
   achterHalf: 0.42,            // zo breed (in Amir, aan elke kant) gaat de bak nog eens over een lid aan de verre kant
   // twee Sack o' Fangs achterop de kar, achter de kist (op verzoek, 13-12-2026): bij alarm vallen ze eraf, en uit elke
@@ -20241,11 +20244,7 @@ function kvUpdate(dt){
   if (kv.trapUitT == null && (kv.fase !== 'wacht' || kv.alarm)) kv.trapUitT = kv.tt;   // de kar komt: de opstapjes weg
   kvDakStap(dt);
   const opDak = kvOpDak();
-  kv.verstopt = opDak && amirSluipt();             // laag op een dak: de karavaan ziet hem niet (vijandZiet)
-  // rechtop op een dak terwijl de kar dichtbij is: dan zien ze hem toch (laag blijven is de opdracht)
-  const dichtbij = kv.fase !== 'wacht' && Math.abs(world - kv.x) < KV.dak.zie * kvAw();
-  kv.staT = opDak && !kv.verstopt && dichtbij && !kv.alarm ? (kv.staT || 0) + dt : 0;
-  if (kv.staT > KV.dak.gratie) kvAlarm();
+  kv.verstopt = opDak;                             // op een dak: de karavaan ziet hem niet (vijandZiet); eraf en ze kunnen hem zien
   if (kv.fase === 'wacht'){
     kv.t += dt;
     const vertrek = kv.opDak ? kv.klaarT >= KV.dak.klaar : kv.t >= KV.wacht;   // pas als iedereen laag op een dak ligt, hoe lang het ook duurt
@@ -20271,6 +20270,18 @@ function kvUpdate(dt){
   const ver = Math.abs(kv.x - world) / (W / Math.max(0.01, viewZoom()) * KV.hoor);
   kvGeluid(kv.v > 1 ? KV.geluid * Math.max(0, 1 - ver) * Math.min(1, kv.v / (KV.v * 0.35)) : 0);
 }
+// de camera van stap 4: alleen zolang Amir verstopt op een dak ligt, de kar er is en er geen alarm is
+function kvCamAan(){ return !!(kv && kv.verstopt && kv.fase !== 'wacht' && !kv.alarm && !sandbox); }
+function kvCamY(scale, vz, gewoon){
+  if (!kvCamAan()) return null;
+  const C = KV.cam, kop = (ph + CHAR_H) * scale * vz - H * (0.82 - C.kop);   // zo laag mag hij, met Amirs hoofd nog in beeld
+  return Math.max(0, Math.min(gewoon, kop));
+}
+function kvCamX(pWorld){
+  if (!kvCamAan()) return null;
+  const C = KV.cam, half = W / 2 / viewZoom(), doel = pWorld + (kv.x - pWorld) * C.naar;
+  return Math.max(pWorld - half * C.rand * 2, Math.min(pWorld + half * C.rand * 2, doel));   // Amir blijft in beeld
+}
 // staat Amir op een dak van de stad (niet een galerij of opstapje)?
 function kvOpDak(){
   if (!stadAan() || dead) return false;
@@ -20283,28 +20294,12 @@ function kvDakStap(dt){
     if (kv.fase !== 'wacht') kv.dakStand = null;
     return;
   }
-  const op = kvOpDak(), laag = op && amirSluipt();
-  kv.dakStand = !op ? null : laag ? 'laag' : 'op';
+  const op = kvOpDak(), laag = op;                // op verzoek: op het dak ben je verstopt, bukken hoeft niet
+  kv.dakStand = !op ? null : 'laag';
   // de witte tekst blijft in beeld zolang er gewacht wordt, en zegt steeds wat er nu moet (KV.dak, op verzoek)
-  const tekst = kv.dakStand === 'op' ? KV.dak.laag : kv.dakStand === 'laag' ? KV.dak.wacht : KV.melding.t;
+  const tekst = kv.dakStand === 'laag' ? KV.dak.laag + '. ' + KV.dak.wacht : KV.melding.t;
   if (tekst !== kv.tekst || hintEl.textContent !== tekst || hintEl.classList.contains('gone')){ kv.tekst = tekst; flashHint(tekst, 3600000); }
   kv.klaarT = laag ? kv.klaarT + dt : 0;          // iedereen laag op een dak: nu alleen Amir (Co-op telt straks de teamgenoten)
-}
-// de pijl omlaag boven Amir zolang hij op een dak staat en niet laag ligt
-function kvPijlTeken(groundY, scale, cx){
-  if (!kv || kv.dakStand !== 'op') return;
-  const P = KV.dak.pijl, A = CHAR_H * scale, t = performance.now() / 1000;
-  const x = cx, y = groundY - ph * scale - A * (1 + P.op) - Math.abs(Math.sin(t * P.tempo)) * A * 0.06;
-  const h = P.hoog * A, w = h * 0.7;
-  ctx.save();
-  ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, A * 0.018);
-  ctx.beginPath();
-  ctx.moveTo(x - w * 0.22, y - h); ctx.lineTo(x + w * 0.22, y - h); ctx.lineTo(x + w * 0.22, y - h * 0.45);
-  ctx.lineTo(x + w * 0.5, y - h * 0.45); ctx.lineTo(x, y); ctx.lineTo(x - w * 0.5, y - h * 0.45); ctx.lineTo(x - w * 0.22, y - h * 0.45);
-  ctx.closePath();
-  ctx.fillStyle = '#f2e8d5'; ctx.strokeStyle = 'rgba(20,14,26,0.85)';
-  ctx.fill(); ctx.stroke();
-  ctx.restore();
 }
 // een weggegaan opstapje draagt nog wie er al op stond: eraf kan, erop niet meer
 function kvBlokDraagt(b, scale){
@@ -75513,8 +75508,12 @@ function loop(now){
   const bruFocus = bruIntroCam(pWorld) ?? murcIntroCam(pWorld);   // de opening van het plein: de camera schuift naar Nyundo (en in Murghtaan 3 naar Murghtaan)
   const mpCam = pvp ? mpCoopCam() : null;         // Co-op: wie dood is kijkt mee met de ander
   const hlCam = pvp ? hinderCamX() : null;        // Co-op: de regie van een hinderlaag toont waar de vijanden binnenkomen
-  if (arena || bavFocus !== null || bruFocus !== null || exeCamDoel() !== null || stadTrapCamX() !== null || mpCam !== null || hlCam !== null) camVast = false;   // een andere camera neemt het over: daarna zacht terug
-  if (hlCam !== null){
+  const kvCam = kvCamX(pWorld);                   // de karavaan: verstopt op een dak schuift de camera naar de kar toe
+  if (arena || bavFocus !== null || bruFocus !== null || exeCamDoel() !== null || stadTrapCamX() !== null || mpCam !== null || hlCam !== null || kvCam !== null) camVast = false;   // een andere camera neemt het over: daarna zacht terug
+  if (kvCam !== null){
+    if (camEase === null) camEase = pWorld;
+    camEase += (kvCam - camEase) * Math.min(1, dt * KV.cam.v);
+  } else if (hlCam !== null){
     if (camEase === null) camEase = pWorld;
     camEase += (hlCam - camEase) * Math.min(1, realDt * MPC_HL.camV);
   } else if (mpCam !== null){                           // Co-op, dood: zacht naar de teamgenoot. Deze gaat voor de meekijkende camera, anders zette
@@ -76106,7 +76105,6 @@ function loop(now){
     tonTeken(groundY, scale, cx);                  // de houten tonnen, achter Amir
     rekTeken(groundY, scale, cx);                  // wapenrekken met speren om te pakken
     kvTeken(groundY, scale, cx);                   // de kar van de karavaan, achter zijn hyena's en escort (KV)
-    kvPijlTeken(groundY, scale, cx);               // de pijl omlaag boven Amir op een dak: laag blijven (KV)
     poortTeken(groundY, scale, cx);               // stenen poorten (achter de zegels en de vijanden)
     zegelTeken(groundY, scale, cx);               // de zegels plat in de grond
     pijlTeken(groundY, scale, cx);                // rode pijlen in de lucht (testlevels)
