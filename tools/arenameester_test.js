@@ -28,7 +28,7 @@ const srv = http.createServer((q, r) => {
   meld(await p.evaluate(() => Object.keys(AM.sets).every(k => amImgs[k].every(imgReady))), 'alle frames geladen');
   await wacht(2000);
   meld(await p.evaluate(() => am.fase === 'wacht'), 'buiten beeld blijft hij met zijn rug naar ons staan');
-  await p.evaluate(() => { world = amWx(am.px) + 5 * CHAR_H * nowScale(); }); await wacht(150); await foto('1_rug');
+  await p.evaluate(() => { world = amWx(am.px) + 3.5 * CHAR_H * nowScale(); }); await wacht(150); await foto('1_rug');
   meld(await tot(() => am.fase === 'draai', 4000), 'hij draait zich om zodra hij in beeld is');
   await wacht(1500); await foto('2_draai');
   meld(await tot(() => am.fase === 'idle', 6000), 'na het omdraaien wacht hij (idle)');

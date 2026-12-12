@@ -50750,15 +50750,17 @@ function aquaductStraal(q, groundY, scale, cx, y1, opt = {}){
 // De looprand is een dunne vloer (stad 'arena'): onderdoor lopen, erop springen van een kistje, twee keer omlaag erdoor.
 // Alle maten staan in plaatpixels (210 per Amir, arena.json), het level geeft alleen arenaPlaat.x: waar het midden van de plaat ligt.
 // Bij het laden loopt Amir net de rechter boog uit en kruipt het hek achter hem traag dicht (Tom, 12-12-2026).
-const ARN = { dir: 'design/arena/', zak: 12, voor: 0.2,   // voor: de zijpoort staat zoveel Amir naar voren, de voet op de voorrand van de vloer
+const ARN = { dir: 'design/arena/', zak: 12, binnen: 0.25, voor: 0.05,  // voor: de zijpoort staat zoveel Amir naar voren, met een dun strookje vloer ervoor (Tom, 12-12)
   dicht: { van: 0.8, wacht: 0.9, duur: 2.7, macht: 2.6, uit: 0.9 } };
+// de maten uit design/arena/arena.json (arena_export.py), hier overgenomen: een fetch kon een oude json uit de cache geven
+const ARN_META = {"w":4000,"h":1144,"grond":1140,"amir":210,"poortAmir":213,"looprand":481,"poorten":{"l":{"x":-55,"w":607,"h":964,"strook":[409,132],"gatTop":552,"reis":296.6,"binnen":525.7,"deur":413.3},"r":{"x":3456.5,"w":607,"h":964,"strook":[66,132],"gatTop":552,"reis":296.6,"binnen":3474.3,"deur":3586.7}}};
 let arnMeta = null, arnImgs = null, arnT0 = 0;
 function arnLaad(){
   if (arnImgs) return;
-  arnImgs = { achter: loadAny([ARN.dir + 'achter.webp']) };
-  for (const k of ['l', 'r']) for (const n of ['gevel', 'hek']) arnImgs[k + n] = loadAny([ARN.dir + 'poort_' + k + '_' + n + '.webp']);
+  arnImgs = { achter: loadAny([ARN.dir + 'achter2.webp']) };   // een nieuwe naam bij elke nieuwe plaat: nooit een oude plaat met nieuwe maten
+  for (const k of ['l', 'r']) for (const n of ['gevel', 'hek']) arnImgs[k + n] = loadAny([ARN.dir + 'poort_' + k + '_' + n + (n === 'gevel' ? '2' : '') + '.webp']);   // gevel2: de balken draaien mee met de ronding
   for (const k of ['l', 'r']) arnImgs[k + 'schaduw'] = loadAny([ARN.dir + 'poort_' + k + '_schaduw.png']);
-  fetch(ARN.dir + 'arena.json').then(r => r.json()).then(j => { arnMeta = j; }).catch(e => console.warn('ontbreekt: arena.json', e));
+  arnMeta = ARN_META;                              // de maten staan in de code, zodat plaat en maten altijd samen live gaan
 }
 function arnLaadLevel(lv){ if (lv && lv.arenaPlaat) arnLaad(); amLaadLevel(lv); }   // en de arenameester (AM)
 function arnAan(){ return !!(level && level.arenaPlaat && arnMeta && arnImgs); }
@@ -50796,7 +50798,8 @@ function arnKlem(){
   if (arnStartLv !== level && running && !laadWacht){   // de start: net buiten de rechter boog, hij is er net uitgelopen
     arnStartLv = level; world = m.wx(P.r.deur) - ARN.dicht.uit * CHAR_H * nowScale();
   }
-  world = Math.max(m.wx(P.l.deur), Math.min(m.wx(P.r.deur), world));     // niet verder dan onder de boog
+  const marge = ARN.binnen * CHAR_H * nowScale();
+  world = Math.max(m.wx(P.l.binnen) + marge, Math.min(m.wx(P.r.binnen) - marge, world));   // niet de poort in: tot net voor de gevel (Tom, 12-12)
 }
 function arnCamKlem(c){
   if (!arnAan()) return c;
@@ -50813,23 +50816,29 @@ function arnTeken(groundY, scale, cx){
     if (b > a) ctx.drawImage(I.achter, a, 0, b - a, M.h, sx0 + a * k, top, (b - a) * k, M.h * k);
   }
   amPoortTeken(I, m, top, sx0);                          // de beestenpoorten die de arenameester opent (AM)
-  for (const kant of ['l', 'r']){                      // achter Amir: de schaduw onder de boog en het hek
-    const P = M.poorten[kant], g = arnPoortMaat(P, m, groundY, sx0);
-    const sch = I[kant + 'schaduw'], hek = I[kant + 'hek'];
-    if (imgReady(sch)) ctx.drawImage(sch, g.x, g.y, P.w * g.s, P.h * g.s);
-    if (imgReady(hek)){                                  // het hek: omhoog getakeld, afgeknipt op de strook van de boog
-      const dy = arnLift(kant) * P.reis * g.s;
-      ctx.save(); ctx.beginPath(); ctx.rect(g.x + P.strook[0] * g.s, g.y - P.h * g.s, P.strook[1] * g.s, P.h * g.s * 2); ctx.clip();
-      ctx.drawImage(hek, g.x, g.y - dy, P.w * g.s, P.h * g.s);
-      ctx.restore();
-    }
-  }
 }
-// de zijpoort staat in de voorgrond (Tom, 12-12-2026): de voet op de voorrand van de vloer, de gevel na Amir en de vijanden,
+// de zijpoort staat in de voorgrond (Tom, 12-12-2026): de voet net achter de voorrand van de vloer, alle drie de lagen na Amir en de vijanden,
 // zodat je niet voor de toren langs lijkt te kunnen lopen; door het gat in de boog zie je wie eronder staat
 function arnPoortMaat(P, m, groundY, sx0){
   const s = m.k * m.M.amir / m.M.poortAmir;
   return { s, x: sx0 + P.x * m.k, y: groundY + 6 * m.k + ARN.voor * CHAR_H * nowScale() - P.h * s };
+}
+// de schaduw onder de boog en het hek: na de vloer (stadStoep), voor Amir en de vijanden, en afgeknipt op de voet van de poort
+function arnPoortAchterTeken(groundY, scale, cx){
+  if (!arnAan()) return;
+  const m = arnMaat(scale), sx0 = cx + (m.L - world), I = arnImgs;
+  for (const kant of ['l', 'r']){
+    const P = m.M.poorten[kant], g = arnPoortMaat(P, m, groundY, sx0), voet = g.y + P.h * g.s;
+    const sch = I[kant + 'schaduw'], hek = I[kant + 'hek'];
+    ctx.save(); ctx.beginPath(); ctx.rect(g.x, g.y - P.h * g.s, P.w * g.s, voet - (g.y - P.h * g.s)); ctx.clip();
+    if (imgReady(sch)) ctx.drawImage(sch, g.x, g.y, P.w * g.s, P.h * g.s);
+    if (imgReady(hek)){                                  // het hek: omhoog getakeld, afgeknipt op de strook van de boog
+      const dy = arnLift(kant) * P.reis * g.s;
+      ctx.beginPath(); ctx.rect(g.x + P.strook[0] * g.s, g.y - P.h * g.s, P.strook[1] * g.s, voet - (g.y - P.h * g.s)); ctx.clip();
+      ctx.drawImage(hek, g.x, g.y - dy, P.w * g.s, P.h * g.s);
+    }
+    ctx.restore();
+  }
 }
 function arnVoorTeken(groundY, scale, cx){
   if (!arnAan()) return;
@@ -75240,6 +75249,7 @@ function loop(now){
     kzaalAchter(groundY, scale, cx);              // de kelderzaal: de muur, de palen en de traliedeuren (zie KZAAL)
     straatPoortTeken(groundY, scale, cx);         // de poorten naar de andere straten (zie "straten")
     stadStoep(groundY, scale, cx);                // een strook straat over de voet van huizen en poorten (zie "de stoep")
+    arnPoortAchterTeken(groundY, scale, cx);      // de arena: schaduw en hek van de zijpoorten, op de vloer en achter Amir (ARN)
     brugTeken(groundY, scale, cx);                // een houten brug over een rivier (zie "de brug" in notities/water.md)
     bloedRandTeken(groundY, scale, cx);           // bloed op hout dat van de plankrand druppelt (zie BLOED_RAND), na de galerij en de brug, voor de vijanden
     if (brutus) bruSchadeTeken(brutus, cx, groundY - (brutus.base || 0) * scale);   // de gebarsten vloer en het puin van Nyundo: op de straat, onder de put, de tonnen en Amir
