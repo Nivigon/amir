@@ -60,7 +60,8 @@ daarna weer aan. Elk van de drie is een lichtbron. Om hem heen zweven er nog zes
 - **Licht**: het vuurvliegje is een lichtbron in `plichtBronnen` (`kindVuurLicht`, `KIND.vuur.licht`, groen, 1,1 Amir): het
   legt een rand op het kind zelf en op Amir of een teamgenoot vlak erbij, het sterkst als het in zijn handen zit.
 - **Op bed**: in de diepe nacht (`stad_diepnacht`) is er geen kind (`kindBed`). Staat hij in beeld als het zo laat wordt, dan
-  gaat hij pas weg als hij uit beeld is. Ishmul kent alleen overdag en Clear night, dus daar komt dit niet voor.
+  gaat hij pas weg als hij uit beeld is. Ishmul heeft sinds de vier tijden (overdag, avond, diepe nacht, Clear night) ook
+  de diepe nacht: dan is de Water Court zonder kind. Bij avond rent hij nog achter de vlinder aan (`stadNacht` 0,45).
 
 ## Schaduw en licht
 
