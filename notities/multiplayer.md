@@ -808,7 +808,10 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
 - **De grens**: de stadswacht (`WACHT`, rol `wc` in `stadswachten`) op `WC.dorpX` (270), op de looplijn zoals Amir en de vijanden.
   Tot 07-12-2026 stond daar een dorpeling in `smaragd`. Ben je voorbij `WC.grens` (340), dan houdt
   `wcKlem` je daar tot de fase `terug` is (in een huis gelden de muren van het huis).
-- **Ready**: E bij de stadswacht (`wcE`, hij praat met de clip `praat`): de eerste vraagt "Are you ready for the next round? (E)", een tweede binnen 3 s is Ready
+  Wie de Water Court in loopt (de welkom) ziet de wacht zich naar hem omdraaien (`wachtDoe('wc', 'rechts')`); is iedereen Ready
+  (`wcterug`, bij de host en de gasten), dan draait hij terug naar de straat en doet hij de speerslag (`wachtDoe('wc', 'slag')`,
+  zie "de stadswacht" in `notities/stad.md`).
+- **Ready**: E bij de stadswacht (`wcE`, hij antwoordt met zijn stem): de eerste vraagt "Are you ready for the next round? (E)", een tweede binnen 3 s is Ready
   (`mpcKlaarDruk`), en Ready is E weer Not ready. Zijn wolkje (`wcTeken`, `wachtWolkTeken`) zegt daarna hoeveel er Ready zijn of dat iedereen klaar is.
   Zijn stem (`sounds/stadswacht/`, `wachtGeluid`): de groet in het Bambara bij de eerste E (`groet` of `groet_ochtend`, bij Clear night
   `groet_avond`), `welkom` als je de Water Court binnenkomt, `nietklaar` bij Ready als het team nog niet klaar is, `watching` als
