@@ -228,7 +228,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | hppotion | de drinkkalebas |  |
 | renstoot: sprinten en dan stoten | `RENSTOOT`, `glijStart`, `glijUpdate` | notities/speer.md |
 | de ren van Amir: de nieuwe ren is de standaard, de oude zit er nog in (`nieuweRen: false`), met de open punten om op terug te komen | `REN_NIEUW`, `renNieuwZet`, `renSprintZet` | notities/ren.md |
-| auto-run: Num Lock laat Amir de kant op lopen waar hij kijkt (een ingedrukte pijl), Shift+Num Lock sprintend (`autoSprint`, keys.Shift blijft vast), nog eens Num Lock, zelf links of rechts, een treffer of de dood stopt het | `autoRen`, `autoRenDruk`, `autoRenStap`, `autoRenUit` |  |
+| auto-run: Num Lock of N (ook Clear op een Mac) laat Amir de kant op lopen waar hij kijkt (een ingedrukte pijl), Shift+Num Lock sprintend (`autoSprint`, keys.Shift blijft vast), nog eens Num Lock, zelf links of rechts, een treffer of de dood stopt het | `autoRen`, `autoRenDruk`, `autoRenStap`, `autoRenUit` |  |
 | de rol: V of de rolknop, induiken en doorrollen, even onkwetsbaar en een korte afkoeling | `ROL`, `rolStart`, `rolUpdate` | notities/rol.md |
 | de rol-worp: F tijdens de rol, hij gooit uit de landing; Test 60 met oefendoelen en afstellen | `ROL_WORP`, `rolWorpDruk`, `rolWorpLos`, `rolDoelen` | notities/rol.md |
 | het schild van Amir: C vasthouden, vangen en de parade | `AMIR_SCHILD`, `schildVang`, `schildTeken` | notities/schild.md |
