@@ -692,9 +692,13 @@ luiken, de kruiken en de kramen houden hun eigen kleur (`tintNiet`), en de savan
   per pixel om zodra hij geladen is (`tintBak`, een canvas met `naturalWidth` en `complete`, zodat de rest hem als plaat
   ziet), en gooit wat erop voorgebakken was weg (`tintWis`: `stadBakken`, de stroken, de doorgangen). Bij een level zonder
   tint komen de echte platen terug. Per beeld kost het niets; werkt ook in Safari.
-- **Daarna een gewone plaat** (`tintAlsPlaat`): het omkleuren gebeurt in een doek in het werkgeheugen (`willReadFrequently`) en
-  de uitkomst wordt via een blob een `Image`. Een doek op de grafische kaart kon de browser bij geheugennood leegmaken (Stad 20
-  laadt ruim 2600 bestanden): dan hadden de gevels en de verte gaten, met zwevende kartels en deuren. Niet terugzetten.
+- **`_bron` gaat mee** (`tintBak`, `tintAlsPlaat`): met de kleine spriteset (Settings, of vanzelf bij 4 GB of minder en het
+  Chromebook-profiel) is een stadsplaat de helft en rekent de stad dat om met `_bron` (`stadQ`). Een omgekleurde plaat zonder
+  `_bron` telde als groot, dus las de stad de maten van de grote plaat uit de kleine: alles buiten de rand bleef leeg, en de
+  gevels en de verte kregen gaten met zwevende kartels en deuren (Ishmul en Stad 20). Een nieuwe kopie van een plaat neemt
+  `_bron` altijd mee.
+- **Daarna een gewone plaat**: het omkleuren gebeurt in een doek in het werkgeheugen (`willReadFrequently`) en de uitkomst
+  wordt via een blob een `Image`, die de browser bij geheugennood opnieuw kan uitpakken.
 - **Eerst was het `ctx.filter`** om de tekenfuncties heen: dat kostte in een browser zonder grafische kaart 1124 ms per beeld
   in plaats van 34. Niet terugzetten.
 - **De getallen** zijn sepia, verzadiging en helderheid zoals de CSS-filters (`tintMatrix`), variant 3 uit de beelden die de
