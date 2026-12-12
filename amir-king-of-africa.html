@@ -71719,10 +71719,15 @@ const DORP = {
   rand: { kleur: 'rgb(255,130,40)', breed: 0.024, alfa: 1 }   // de lichtrand van de lage zon op de kant van een hut die naar de zon kijkt (breed: deel van de breedte)
 };
 const dorpLichtAan = () => !!(level && level.dorpLicht);
+// het dorpslicht per tijd van de dag (SCENES.raid_*: `dorp`); zonder veld de avond zoals hij was
+const dorpTijd = () => sceneCfg().dorp || {};
 function dorpRaamTeken(p, w, h){
   if (!dorpLichtAan()) return;
   const R = DORP.ramen[p.kind]; if (!R) return;
+  const T = dorpTijd(); if (T.ramen === false) return;      // overdag brandt er niets
   const kx = w / R.maat[0], ky = h / R.maat[1], unit = h / (PROPS[p.kind].h * p.scale);
+  if (T.gloed) for (const [x0, y0, x1, y1] of R.vak)        // 's nachts: een gloed om het raam, en een gat in de diepe nacht
+    stadNachtGloed.push({ T: ctx.getTransform(), x: (x0 + x1) / 2 * kx, y: (y0 + y1) / 2 * ky, r: unit * 0.9, a: 0.3 });
   ctx.save();
   ctx.fillStyle = DORP.raam.kleur;
   ctx.shadowColor = DORP.raam.gloed; ctx.shadowBlur = unit * DORP.raam.blur;
@@ -71735,7 +71740,8 @@ function dorpRaamTeken(p, w, h){
 function dorpGrondTeken(groundY, scale, cx, propTerug){
   if (!dorpLichtAan()) return;
   const unit = CHAR_H * scale, S = DORP.schaduw, links = -W, rechts = W / viewZoom() + W;
-  for (const p of VOETSCH.aan ? [] : level.props || []){   // de slagschaduw als trapezium; met de contactschaduw (VOETSCH) niet
+  const sAlfa = dorpTijd().schaduw != null ? dorpTijd().schaduw : S.alfa;
+  for (const p of VOETSCH.aan || !sAlfa ? [] : level.props || []){   // de slagschaduw als trapezium; met de contactschaduw (VOETSCH) niet
     if (p.far || p.kind.indexOf('hut_') !== 0) continue;
     const def = PROPS[p.kind], im = propImg[p.kind];
     if (!def || !im || !im.naturalWidth) continue;
@@ -71744,7 +71750,7 @@ function dorpGrondTeken(groundY, scale, cx, propTerug){
     if (x + w < links || x - w > rechts) continue;
     const bw = w * S.breed / 2, dx = S.dx * unit, dy = S.diep * unit;
     const g = ctx.createLinearGradient(0, y, 0, y + dy);
-    g.addColorStop(0, 'rgba(30,10,22,' + S.alfa + ')'); g.addColorStop(1, 'rgba(30,10,22,0)');
+    g.addColorStop(0, 'rgba(30,10,22,' + sAlfa + ')'); g.addColorStop(1, 'rgba(30,10,22,0)');
     ctx.save(); ctx.fillStyle = g;
     ctx.beginPath(); ctx.moveTo(x - bw, y); ctx.lineTo(x + bw, y); ctx.lineTo(x + bw + dx, y + dy); ctx.lineTo(x - bw + dx, y + dy);
     ctx.closePath(); ctx.fill(); ctx.restore();
@@ -71767,16 +71773,16 @@ function dorpGrondTeken(groundY, scale, cx, propTerug){
 // en kant een keer gebakken: de vorm min zichzelf een stukje opgeschoven is de rand, dan ingekleurd, vervaagd en weer
 // binnen de vorm geknipt
 const dorpRandCache = {};
-function dorpRandBeeld(im, h, rechts){
+function dorpRandBeeld(im, h, rechts, kleur){
   const hh = Math.max(8, Math.round(h / 8) * 8), ww = Math.round(im.naturalWidth * hh / im.naturalHeight);
-  const sleutel = im.src + '|' + hh + '|' + (rechts ? 1 : 0);
+  const sleutel = im.src + '|' + hh + '|' + (rechts ? 1 : 0) + '|' + (kleur || '');
   if (dorpRandCache[sleutel]) return dorpRandCache[sleutel];
   const R = DORP.rand, d = Math.max(2, Math.round(ww * R.breed)), pad = d * 2;
   const a = document.createElement('canvas'); a.width = ww + pad * 2; a.height = hh + pad * 2;
   const g = a.getContext('2d');
   g.drawImage(im, pad, pad, ww, hh);
   g.globalCompositeOperation = 'destination-out'; g.drawImage(im, pad + (rechts ? -d : d), pad, ww, hh);
-  g.globalCompositeOperation = 'source-in'; g.fillStyle = R.kleur; g.fillRect(0, 0, a.width, a.height);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = kleur || R.kleur; g.fillRect(0, 0, a.width, a.height);
   const c = document.createElement('canvas'); c.width = a.width; c.height = a.height;
   const gc = c.getContext('2d'); gc.filter = 'blur(' + (d * 0.6) + 'px)'; gc.drawImage(a, 0, 0); gc.filter = 'none';
   gc.globalCompositeOperation = 'destination-in'; gc.drawImage(im, pad, pad, ww, hh);
@@ -71786,9 +71792,11 @@ function dorpRandBeeld(im, h, rechts){
 // in de transform van de prop (links boven, gespiegeld als p.flip); mid is het midden van de hut in de zoomruimte
 function dorpRandTeken(p, im, w, h, mid){
   if (!dorpLichtAan() || p.kind.indexOf('hut_') !== 0 || !zonScherm.geldig) return;
+  const T = dorpTijd(), alfa = T.rand != null ? T.rand : DORP.rand.alfa;
+  if (!alfa) return;
   const sx = W / 2 + (mid - W / 2) * viewZoom(), rechts = (zonScherm.x > sx) !== !!p.flip;
-  const b = dorpRandBeeld(im, h, rechts), k = w / b.ww;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= DORP.rand.alfa;
+  const b = dorpRandBeeld(im, h, rechts, T.randKleur), k = w / b.ww;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= alfa;
   ctx.drawImage(b.c, -b.pad * k, -b.pad * k, b.c.width * k, b.c.height * k);
   ctx.restore();
 }
@@ -72317,6 +72325,30 @@ SCENES.stad_maan = Object.assign({}, SCENES.stad_nacht, {
   stadVerte: { nevel: [30, 42, 76], straat: 'rgb(40, 48, 72)', donker: 0.26 }, slag: { kleur: '6,10,34', alfa: 0.7 },
   nacht: 0.8, raamGloed: true,
   licht: { schaduwKleur: [118,136,192], lichtKleur: [214,226,255], gloedSterkte: 0.22, gloedStraal: 0.6, bodemDonker: 0.16 }
+});
+// The Raid (MPC_VERSIE): dezelfde savanne als `avond` (de panelen), in vier tijden. Overdag met een hoge zon en blauwe
+// lucht; de diepe nacht zoals de stad, met gaten van licht rond de fakkels en de ramen (donkerGatenNa); en Clear night,
+// de maannacht van Ishmul op de savanne. `dorp` stelt het dorpslicht (DORP) per tijd bij: de lichtrand van de lage zon,
+// de slagschaduw van de hutten en of de ramen branden
+SCENES.raid_dag = Object.assign({}, SCENES.avond, {
+  mist: 0.8, mistColor: '226,206,184', sky: ['#3c78b8', '#86b2d8', '#efe2c8'], land: '#8a6552', dim: null,
+  waas: 0.38, sun: [0.80, 0.55, 0.06, '#fff4d6'],
+  licht: { schaduwKleur: [228,226,236], lichtKleur: [255,253,246], gloedSterkte: 0.12, bodemDonker: 0.06 },
+  dorp: { rand: 0, schaduw: 0.35, ramen: false }
+});
+SCENES.raid_donker = Object.assign({}, SCENES.avond, {
+  mist: 1.3, mistColor: '52,56,88', sky: ['#020309', '#0a0d22', '#1d2240'], land: '#101120',
+  dim: ['4,5,16', 0.42], sun: [0.30, 0.09, 0.03, '#aeb6d8'],
+  licht: { schaduwKleur: [76,82,124], lichtKleur: [128,136,178], gloedSterkte: 0.07, gloedStraal: 0.40, bodemDonker: 0.34 },
+  gaten: { kleur: '66,70,108', schaal: 0.25, fakkelR: 2.4, raamR: 1.0, raamA: 0.6,
+           warm: '255,150,70', warmA: 0.18, warmR: 1.2 },
+  dorp: { rand: 0, schaduw: 0, ramen: true, gloed: true }
+});
+SCENES.raid_maan = Object.assign({}, SCENES.avond, {
+  mist: 1.2, sky: ['#040a1e', '#0f2350', '#2c4a7e'], sun: [0.84, 0.5, 0.045, '#f4f7ff'], maan: true, randZon: 0.3,   // de maan rechts van de HUD
+  mistColor: '58,76,118', land: '#26314a', dim: ['8,14,40', 0.2],
+  licht: { schaduwKleur: [118,136,192], lichtKleur: [214,226,255], gloedSterkte: 0.22, gloedStraal: 0.6, bodemDonker: 0.18 },
+  dorp: { rand: 0.45, randKleur: 'rgb(170,196,255)', schaduw: 0.4, ramen: true, gloed: true }
 });
 // de kelder (zie KZAAL): de diepe nacht, maar warm en bruin in plaats van blauw, met grotere gaten rond de fakkels
 SCENES.kelder = Object.assign({}, SCENES.stad_diepnacht, {
@@ -92570,16 +92602,16 @@ const MP_RAID_LEVEL = (() => {
 })();
 // ---- Co-op: drie versies van de map ----
 // De map is de avond (zoals hij was), de nacht met fakkels, of de diepe nacht waar alleen de fakkels en de ramen
-// licht geven (stad_diepnacht, donkerGatenNa). Ishmul heeft overdag en Clear night, de heldere maannacht (stad_maan,
-// alleen daar: MPC_VERSIE.alleen). De host kiest bij de start een willekeurige en om de `elke` rondes
+// licht geven (stad_diepnacht, donkerGatenNa). Ishmul en The Raid hebben overdag, avond, diepe nacht en Clear night, de heldere
+// maannacht (stad_maan, raid_maan; alleen daar: MPC_VERSIE.alleen). De host kiest bij de start een willekeurige en om de `elke` rondes
 // een andere, en stuurt hem met 'cv' (en in elke 'cs') naar de gasten. De fakkels hangen aan de muren van de drie
 // huizen: per gevel [deel van de muur, van links naar rechts; hoogte van de voet in Amir], naast de deuren, op de
 // galerij naast de ramen en bij het balkon van het middenhuis, niet in de stegen
 const MPC_VERSIE = {
   soorten: ['dag', 'avond', 'nacht', 'donker', 'maan'],
   lagen: { dag: 'stad_dag', avond: 'stad_avond', nacht: 'stad_nacht', donker: 'stad_diepnacht', maan: 'stad_maan' },
-  namen: { dag: 'Day (sun)', avond: 'Evening', nacht: 'Night with torches', donker: 'Deep night', maan: 'Clear night (Ishmul)' },   // in de lobby
-  alleen: { maan: ['ishmul'] },                       // deze versies alleen op deze maps (Clear night is gemaakt voor het witte zand)
+  namen: { dag: 'Day (sun)', avond: 'Evening', nacht: 'Night with torches', donker: 'Deep night', maan: 'Clear night (Ishmul, The Raid)' },   // in de lobby
+  alleen: { maan: ['ishmul', 'raid'] },               // deze versies alleen op deze maps (Clear night is gemaakt voor het witte zand, en op verzoek ook The Raid)
   fakkel: ['nacht', 'donker'],                        // alleen in deze versies branden de fakkels aan de muren
   standaard: { dag: true, avond: true, nacht: true, donker: false, maan: true },   // de diepe nacht is zwaar, dus standaard uit
   elke: 3,
@@ -92675,14 +92707,16 @@ const MPC_KAARTEN = {
                        [[0.06, 0.55], [0.94, 0.55], [0.18, 3.35]] ],
             // geen fakkels in de rots: die kwamen hier in de lucht uit
             rots: [], dierKant: -1, mensKant: 1, mensKans: 0.35,
-            versies: ['dag', 'maan'] },        // overdag en Clear night: wit zand bij de gewone nacht werd grauw
+            versies: ['dag', 'avond', 'donker', 'maan'] },   // vier tijden (op verzoek 8-12-2026); de gewone nacht niet: wit zand werd daar grauw
   // The Raid: geen deuren maar tenten, de rots en kooien (spawn); het team begint op de vlakte tussen de rots en de tenten.
-  // Alleen de avond, met het uitzicht van de savanne (lagen) en de fakkels van het level tegen de muren (fakkelsLevel)
+  // Overdag, avond, diepe nacht en Clear night, elk met een eigen uitzicht van de savanne (lagen), en de fakkels van het
+  // level tegen de muren in elke versie (fakkelsLevel)
   raid: { level: () => MP_RAID_LEVEL, deuren: [], spawn: (sp, lev) => raidSpawnPlek(sp, lev),
           tonplek: [ { x: -2700 }, { x: -3150 }, { x: -5000 }, { x: -5450 }, { x: -7720 }, { x: -8400 }, { x: -9700 } ],
           starts: [-2800, -2950, -3100], midden: -5000, balkon: null,
           fakkels: [], rots: [], fakkelsLevel: true, dierKant: 1, mensKant: 1,
-          versies: ['avond'], lagen: { avond: 'avond' } }
+          versies: ['dag', 'avond', 'donker', 'maan'],   // vier tijden (op verzoek 8-12-2026), elk een eigen uitzicht van de savanne
+          lagen: { dag: 'raid_dag', avond: 'avond', donker: 'raid_donker', maan: 'raid_maan' } }
 };
 function mpcKaart(){
   if (typeof pvp === 'undefined' || !pvp || (pvp.coop && pvp.coop.ep)) return MPC_KAARTEN.dye;
@@ -94801,7 +94835,7 @@ function wcE(){
   }
   wcVraag = nu + WC.vraag * 1000;
   wcZeg = { tekst: 'Are you ready for the next round? (E)', tot: wcVraag };
-  wachtZeg('wc', mpcVersieNu === 'maan' ? 'groetAvond' : 'groet');   // de groet in het Bambara: overdag of bij nacht
+  wachtZeg('wc', mpcVersieNu === 'dag' ? 'groet' : 'groetAvond');   // de groet in het Bambara: overdag, of bij avond en nacht
   return true;
 }
 function wcZegTekst(){
