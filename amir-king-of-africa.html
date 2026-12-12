@@ -47021,12 +47021,14 @@ const WACHT = {
     // slapen (de wacht op de galerij bij nacht): een diepe ademhaling, heen en terug afgespeeld (heen), dus zonder naad
     slaap:  { n: 25, heen: true, ms: [100] }
   },
-  // de wacht op de galerij van de Water Court (Tom, 12-12-2026): naast de achterste deur (gevel 5, de verdieping boven
-  // Duka). Overdag en 's avonds houdt hij beide deuren aan de galerij dicht en kijkt hij even naar wie langsloopt; bij nacht
-  // (de diepe nacht en Clear night) slaapt hij tegen de muur, en wie gebukt langs hem sluipt kan door de achterste deur de
+  // de wacht op de galerij van de Water Court (Tom, 12-12-2026): pal links naast de rechterdeur (gevel 4, de deur waar je
+  // in moet: achter), tegen de muur, met zijn gezicht naar rechts (f). De trap zet Amir aan de linkerkant van de galerij
+  // neer, dus je komt van links op hem af; de linkerdeur (gevel 5, boven Duka) blijft altijd dicht. Overdag en 's avonds
+  // houdt hij beide deuren aan de galerij dicht en kijkt hij even om naar wie aankomt; bij nacht (de diepe nacht en Clear
+  // night) slaapt hij tegen de muur, en wie gebukt langs hem sluipt kan door de rechterdeur de
   // kamer in, waar een kist met 35 goud staat. Wie rechtop langs hem loopt, hoort hij: dan kom je er die keer niet in
   // (later: hij betrapt je en slaat, ook bij een teamgenoot in Co-op).
-  galerij: { deur: { gevel: 5, verdieping: 1 }, dx: 0.9, dicht: [4, 5], achter: 5, slaap: ['donker', 'maan'],
+  galerij: { deur: { gevel: 4, verdieping: 1 }, dx: -0.6, dicht: [4, 5], achter: 4, slaap: ['donker', 'maan'],
              zone: 0.6, gebukt: 0.8, kijk: 1.6, kijkWeg: 2.2, kijkDuur: 2.5, goud: 35 },
   variaties: ['sjerp', 'straat', 'speer'],
   lussen: [2, 4],       // zoveel ademlussen (willekeurig, van tot) voor een variatie
@@ -47201,7 +47203,7 @@ function wachtStap(dt){
   }
 }
 // ---- de wacht op de galerij (rol 'galerij', WACHT.galerij) ----
-// Zijn plek volgt de achterste deur (de galerij schuift mee met de schermmaat): q.x en q.y elk beeld uit stadDeurMaat.
+// Zijn plek volgt de rechterdeur (de galerij schuift mee met de schermmaat): q.x en q.y elk beeld uit stadDeurMaat.
 // Slaapt hij (wachtSlaapt), dan speelt de set slaap heen en terug en doet hij verder niets. Wakker kijkt hij even naar je
 // om als je vlak langs hem loopt. wachtGal houdt bij of jij (deze speler) gebukt langs hem bent geslopen.
 let wachtGal = { langs: false, gezien: false, zeg: 0 }, wachtSlaapSb = false;
@@ -47239,9 +47241,10 @@ function wachtGalStap(w, dt){
   if (q.rol !== 'galerij') return false;
   wachtGal.langs = false;
   if (vloer === null || dead) return false;
-  // wakker: kijkt even naar wie vlak langs hem loopt (naar rechts, waar je vandaan komt), en dan weer voor zich uit
+  // wakker: kijkt even om naar wie vlak langs hem loopt, en dan weer voor zich uit
   const i = wachtLijst.indexOf(w), d = playerX() - q.x, op = Math.abs(ph - vloer) < 12, bij = op && Math.abs(d) < G.kijk * A;
-  if (bij && d > 0 && !w.kijkKlaar && !w.rechts && !w.wil.includes('rechts')){ wachtDoe(i, 'rechts'); w.kijkT = G.kijkDuur; }
+  // naar de kant waar je bent: 'rechts' is bij een gespiegelde wacht (f) naar links
+  if (bij && d * (q.f ? -1 : 1) > 0 && !w.kijkKlaar && !w.rechts && !w.wil.includes('rechts')){ wachtDoe(i, 'rechts'); w.kijkT = G.kijkDuur; }
   if (w.rechts && w.kijkT > 0 && (w.kijkT -= dt) <= 0){ w.kijkKlaar = true; wachtDoe(i, 'links'); }
   if (!op || Math.abs(d) > G.kijkWeg * A){ w.kijkKlaar = false; if (w.rechts && !w.wil.includes('links')) wachtDoe(i, 'links'); }
   return false;
@@ -47254,7 +47257,9 @@ function wachtSluipStap(q, vloer, A){
     wachtGal.gezien = true;
     flashHint('The guard stirs in his sleep. He heard you! Come back later.', 3500);
   }
-  wachtGal.langs = d < 0 && !wachtGal.gezien;              // voorbij hem, aan de kant van de achterste deur (de deur ligt buiten zijn zone)
+  const dm = stadDeurMaat({ gevel: G.achter, verdieping: G.deur.verdieping }, nowScale());
+  const kant = dm && dm.cx < q.x ? -1 : 1;                 // aan welke kant van hem de achterste deur ligt
+  wachtGal.langs = d * kant > 0 && !wachtGal.gezien;       // voorbij hem, aan de kant van de achterste deur
 }
 // mag deze speler door de deur van gevel g? (binnenE)
 function wachtDeurDicht(g){
@@ -93438,8 +93443,8 @@ const MP_ISHMUL_LEVEL = (() => {
     // het eind (WC.poortX, E: verder de stad in mag je nog niet, wachtPoortE). Alleen de wachthouding en praten, op E
     stadswachten: [ {x: WC.dorpX, houding: 'wacht', praat: false, rol: 'wc'},
                     {x: WC.poortX, houding: 'wacht', praat: false, rol: 'poort'},
-                    // op de galerij naast de achterste deur (WACHT.galerij): x en y volgen de deur (wachtGalPlek)
-                    {x: 3000, y: 401, rol: 'galerij'} ],
+                    // op de galerij links naast de rechterdeur (WACHT.galerij): x en y volgen de deur (wachtGalPlek)
+                    {x: 3000, y: 401, f: true, rol: 'galerij'} ],
     // het kind met de vlinder (KIND, op verzoek, 07-12-2026): rent in de Water Court heen en weer op het hof voorbij de
     // stenen brug, langs de winkel van Duka en het huis met de trap, tot voor de castellum (vlakke vloer op 140)
     kind: { pad: { r: 4250, l: 2250 }, x: 3300 },
