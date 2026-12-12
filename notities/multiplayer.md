@@ -441,11 +441,19 @@ nog heeft, met zijn speer in de grond en een tweede los verderop, dan nadat de h
 
 ### De versies van de map (dag, avond, nacht, diepe nacht, Clear night)
 
-Ishmul heeft er twee (`MPC_KAARTEN.ishmul.versies`): de **dag** en **Clear night** (`maan`, `stad_maan`), de heldere maannacht
-(zie "de stad bij nacht" in `notities/stad.md`). De gewone nacht werd op het witte zand grauw, daarom alleen deze. Clear night
-staat in de lobby als **Clear night (Ishmul)**, standaard aan, en hoort alleen bij Ishmul (`MPC_VERSIE.alleen`): op The Dye
-Yard doet hij niet mee, ook niet als hij aangevinkt staat. Van de vaste versies van een map telt wat er aan staat; staat geen
-van beide aan, dan de eerste (de dag). Clear night heeft geen fakkels aan de muren (niet in `MPC_VERSIE.fakkel`).
+Ishmul en The Raid hebben er elk vier (op verzoek, 08-12-2026, `MPC_KAARTEN.<map>.versies`): **overdag**, de **avond**, de
+**diepe nacht** en **Clear night** (`maan`), de heldere maannacht (zie "de stad bij nacht" in `notities/stad.md`). De gewone
+nacht met fakkels (`nacht`) niet: die werd op het witte zand van Ishmul grauw. Ishmul gebruikt de uitzichten van de stad
+(`stad_dag`, `stad_avond`, `stad_diepnacht`, `stad_maan`), met in de diepe nacht de fakkels van `MPC_KAARTEN.ishmul.fakkels`.
+The Raid heeft een eigen uitzicht per tijd (`lagen` in `MPC_KAARTEN.raid`): `raid_dag`, `avond`, `raid_donker` en `raid_maan`,
+alle vier de savanne van `avond` (de panelen) in een andere lucht en ander licht; `raid_donker` heeft `gaten` zoals de diepe
+nacht van de stad. Het dorpslicht (`DORP`) volgt de tijd met `dorp` in het uitzicht (`dorpTijd`): overdag geen ramen en geen
+lichtrand, 's nachts geen slagschaduw en een gloed om de ramen (die ook een gat in de diepe nacht slaat), en bij Clear night
+een koele lichtrand van de maan (`randKleur`). Clear night staat in de lobby als **Clear night (Ishmul, The Raid)** en hoort
+alleen bij die twee (`MPC_VERSIE.alleen`): op The Dye Yard doet hij niet mee, ook niet als hij aangevinkt staat. Van de vaste
+versies van een map telt wat er in de lobby aan staat (de diepe nacht staat standaard uit); staat er geen aan, dan de eerste
+(overdag). Clear night heeft in Ishmul geen fakkels aan de muren (niet in `MPC_VERSIE.fakkel`); The Raid heeft de fakkels van
+het level in elke versie. De stadswacht groet overdag met `groet`, anders met `groet_avond`.
 
 The Dye Yard heeft in Co-op vier versies (`MPC_VERSIE`): de **dag** (`stad_dag`, blauwe lucht en zon, geen fakkels), de **avond** zoals hij altijd was (`stad_avond`, geen fakkels),
 de **nacht** (`stad_nacht`) met acht fakkels, en de **diepe nacht** (`stad_diepnacht`) met dezelfde fakkels, waar het
@@ -792,7 +800,7 @@ brug, het aquaduct, de castellum, de poort dicht op 5450), maar achter de rand (
 zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonplekken) zijn dezelfde, alleen eindigt het plein nu op
 140 in plaats van 600, met daarachter de opstapjes van de Water Court.
 
-- **Open** (`mpcWinkelIn` op Ishmul): `wcOpen` zet `rechtsWall` op `WC.rechts` (5470) en `randZicht` op 780. Geen `camKlem` zoals in Stad 18 (op verzoek, 07-12-2026): de camera blijft die van Ishmul, zodat je op het hof even hoog in beeld staat als op het plein, met de straat en de onderlaag onder je voeten. Geen
+- **Open** (`mpcWinkelIn` op Ishmul): `wcOpen` zet `rechtsWall` op `WC.rechts` (5470) en `randZicht` op 780. De camera blijft die van Ishmul, en Ishmul heeft `camKlem` (op verzoek, 07-12-2026, net als Stad 18): Amir staat in de outskirts, op het plein en op het hof even hoog in beeld, met overal evenveel lucht. Zonder `camKlem` stond hij op het plein en het hof (h 84 en 140) hoger in beeld dan in de outskirts (h 0), omdat de camera pas boven `klimLift` meeklimt. Geen
   fade: wie leeft blijft staan, wie dood was staat op op de brug (`WC.brug`, met een fade). De voorwaarden zijn die van de winkel
   (`naarWinkel`, de baaskist eerst leeg met "Empty the veteran's chest first").
 - **Het bord** (`#wcbord`, `wcBordToon` uit `pvpStap`): "The water court is open", "You must go" en een pijl naar rechts, zolang je
@@ -824,7 +832,7 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
   ook meteen binnen (`kivin`), anders kon hij vertrekken zonder ooit binnen te zijn geweest en kwam Duka nooit terug. Kivuli loopt
   bij iedereen door, ook bij wie buiten staat (`kivStap` in `winkelGeheimStap`), zodat zijn klok voor iedereen gelijk loopt. Komt Duka niet terug, dan
   blijft de Water Court open (geen `winkelUit`) en blijft de toonbank dicht.
-- **De versie** (dag of Clear night): de Water Court ligt onder dezelfde lucht, dus bij de winkel wisselt er niets; om de 3 rondes
+- **De versie** (overdag, avond, diepe nacht of Clear night): de Water Court ligt onder dezelfde lucht, dus bij de winkel wisselt er niets; om de 3 rondes
   wisselt het aan het begin van een ronde, zoals zonder winkel.
 - **De kamer boven** (op verzoek, 07-12-2026): de twee deuren aan de galerij (gevel 4 en de verdieping boven Duka, gevel 5) gaan
   naar een kamer, zoals in Stad 18. In Stad 18 lag die op de plek van de achterkamer, hier op `WC.boven` (-25000 tot -26600),
@@ -838,6 +846,14 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
   lus is een eigen buffer met 25 ms overvloei in het staartje (`wcMuzLusBouw`), naar de echte speakers (`acEcht`) met de schuifjes
   Volume en Music. De gewone muziek loopt stil door (`muzDoelVol`) en komt bij het naar buiten gaan in 1,8 s terug; Kivuli's muziek
   laat ook deze zakken. Sandbox: Muziek, **Water Court**; een level kan het vragen met `muziek: 'watercourt'`.
+- **Het volk** (op verzoek, 07-12-2026): elke dorpeling hooguit een keer. Op het hof lopen de dorpeling met de zak en de
+  waterdraagster van The Raid (`stadLopers` zoals in Stad 18: hij voorbij de brug uit en in gevel 4 en 5, zij voor de brug
+  uit en in gevel 3, haar pad rechts van de guard), het kind met de vlinder, en de dadelverkoper (`dadelVerkoper: {x, gebied}`,
+  `jasVredeStap` in `mpcHostStap`: een vermomde Jasusi met `vrede` die over het hof wandelt, zonder `mpSoort`, dus hij telt
+  niet mee voor het eind van een ronde; de gasten krijgen hem met de stand). Van het stilstaande volk blijft alleen de
+  dorpelinge (1280, achter de kraam op 1100 viel ze weg), op ware grootte (`s: 1` op een figuur, in plaats van
+  `STAD_VOLK.maat`). Volk op een terras wordt nu na de terrassen getekend (`volkTeken(.., hoog)`), anders viel de pleinvloer
+  over hun voeten. De diepte (ze staan tegen de muurvoet) blijft voorlopig zoals hij is; de opdrachtgever komt erop terug.
 
 **Testen:** `node tools/mptest.js --wc --spelers 2` (met `--shots map`: het bord, de hint, de guard, en de rand van Ishmul dicht; met
 `--kivv 2` Kivuli in die versie; ook de muziek). In een venster: `node tools/wcmuz_test.js` (de sandboxknop, de naad, de grens).
@@ -948,10 +964,10 @@ de deur. Het doel `'P'` is nu het stuk waar ze op slaan (`raidDoelStuk`): de poo
   dak in beeld; alleen de hoorns op de top en de graanschuur vallen eraf als je bij de deur staat. Dat leest goed: je ziet
   meteen welke deur het is. Geen eigen view voor The Raid.
 
-**De versie**: alleen de avond, met het uitzicht van de savanne (`versies: ['avond']`, `lagen: { avond: 'avond' }`: de lagen
-van `MPC_VERSIE` zijn die van de stad). De fakkels zijn die van het level (`fakkelsLevel`): tegen de achtermuur naast de wal
+**De versie**: overdag, avond, diepe nacht of Clear night (op verzoek, 08-12-2026), elk met een eigen uitzicht van de savanne
+(`lagen: { dag: 'raid_dag', avond: 'avond', donker: 'raid_donker', maan: 'raid_maan' }`: de lagen van `MPC_VERSIE` zijn die van
+de stad; zie "De versies van de map"). De fakkels zijn die van het level (`fakkelsLevel`): tegen de achtermuur naast de wal
 en tegen de hutmuren, in elke versie. Op de wal zelf hing er een in de gang als de poort kapot is; die staat nu op de achtermuur.
-Nacht met fakkels is niet geprobeerd: er is geen savannenacht in `MPC_VERSIE`.
 
 **De winkel** is de winkelkamer van Co-op, ver van de map (`lv.binnen` uit `MP_COOP_LEVEL`, met de achterkamer van het
 geheim zoals bij Ishmul): op tijd voor de winkel gaat het team er met een fade heen, zoals op de andere maps. Zo heeft de

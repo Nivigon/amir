@@ -869,9 +869,11 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   de drie `loop2in` en `loop2` met losse armen), staat in rust te tikken met zijn arm (`idle`, gespiegeld naar de klant)
   en doet af en toe iets (`DUKA.acties`, `actieKans`): gapen (twee versies, 16 fps, iets sneller dan de clip: Tom vond
   hem suf), een kalebas pakken en weer neerzetten, iets van het schap pakken (daarbij staat hij even met zijn rug naar
-  je toe, en dan kun je het ook proberen; maar het is een val: je landt al voorbij het vrije stuk en hij hoort je meteen,
-  en ook gebukt is het doek in die 3 s niet te halen. Zo gelaten op verzoek van Tom, 05-12-2026; nameten met
-  `node tools/mptest.js --geheim --schap --kaart ishmul`). Het betrappen (omkijken, omdraaien, lachen, klap) speelt op
+  je toe, en dan kun je het ook proberen, maar je haalt het nooit (Tom, 11-12-2026): de landing en het sluipen hoort hij
+  daar niet meteen, maar vlak voor het doek (`WINKEL.geheim.schapBij` van de weg, plus `BINNEN.vang`) kijkt hij toch om,
+  net voor E kan; E op het doek werkt niet zolang hij bij het schap staat of je al ziet (`winkelGeheim.betrap`). Rechtop
+  lopen hoort hij zoals overal. `node tools/mptest.js --geheim --schap --kaart ishmul` komt niet meer in de winkel (Ishmul
+  heeft nu de Water Court) en hoort bijgewerkt te worden). Het betrappen (omkijken, omdraaien, lachen, klap) speelt op
   `DUKA.regie.tempo` (1,5): je zit zo'n 9 s vast in plaats van 13. Naar achteren: lopen, `draai` (om naar de muur), `rug` (krabt aan zijn
   hoofd), `terug` (de draai achterstevoren). De clip met de klap klapte twee keer: de tweede klap is eruit geknipt.
   Geluid: zijn stem is de ElevenLabs-stem "Duka" (zwaar Hausa-accent, script in accentspelling). Per moment twee versies

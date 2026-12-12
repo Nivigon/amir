@@ -1639,27 +1639,39 @@ async function elk(H, G){
   }
   for (const r of ramen) if (stokken.includes(r.wie)) await r.page.evaluate(() => pvpEl('mpwpstok').click());
   if (stokken.length){
-    await H.page.waitForTimeout(300);
-    const wapens = await Promise.all(ramen.map(r => r.page.evaluate(() => pvp.wapen.slice(0, 3).join())));
+    // een keuze van een gast gaat via de host naar de andere gasten (MP_DOOR): met drie vensters op een machine duurt dat
+    // soms een paar seconden, dus wachten tot iedereen het weet in plaats van een vaste tijd
     const zou = ramen.map(r => stokken.includes(r.wie) ? 'stok' : 'speer').join();
-    meld(wapens.every(w => w.startsWith(zou)), 'het wapen uit de lobby, bij iedereen hetzelfde (' + wapens[0] + ')');
+    for (const r of ramen) await tot(r.page, z => pvp.spelers.map(p => pvp.wapen[p] || 'speer').join() === z, zou, 8000);
+    const wapens = await Promise.all(ramen.map(r => r.page.evaluate(() => pvp.spelers.map(p => pvp.wapen[p] || 'speer').join())));
+    meld(wapens.every(w => w === zou), 'het wapen uit de lobby, bij iedereen hetzelfde (' + wapens.join(' / ') + ')');
+    // en de outfits: ook die gaan via de host, en een stokspeler kreeg bij zijn keuze een andere (mpBroekPas)
+    const bVan = r => r.page.evaluate(() => pvp.spelers.map(p => pvp.broek[p]).join());
+    const b0 = await bVan(H);
+    for (const r of ramen) await tot(r.page, b => pvp.spelers.map(p => pvp.broek[p]).join() === b, b0, 8000);
     // de outfits van de stoktribe (VACHT): een stokspeler kiest uit de zes, per slot een andere standaard, en iedereen ziet
     // ze, ook op de kaartjes van het team
     const ob = await Promise.all(ramen.map(r => r.page.evaluate(() => ({ b: pvp.spelers.map(p => pvp.broek[p]),
       vacht: VACHT.outfits.map(k => k.id), std: MP_VACHT_STANDAARD, namen: pvp.spelers.map(p => mpBroekNaam(pvp.broek[p])),
-      kaart: [...pvpEl('mpteam').querySelectorAll('.mpkaart span')].map(s => s.textContent) }))));
+      // je eigen kaart staat niet in #mpteam (die is het grote vak links): per slot de kaart van die speler, en de open plekken
+      kaart: pvp.spelers.map(p => { if (p === pvp.mij) return null; const cv = pvpEl('mpteam').querySelector('.mpkaart canvas[data-p="' + p + '"]');
+        const sp = cv && cv.parentNode.querySelector('span'); return sp ? sp.textContent : '?'; }),
+      open: pvpEl('mpteam').querySelectorAll('.mpkaart.leeg').length, max: PVP.max }))));
     const o0 = ob[0], stokSlots = ramen.map((r, i) => stokken.includes(r.wie) ? i : -1).filter(i => i >= 0);
     meld(ob.every(o => o.b.join() === o0.b.join()), 'de outfits zijn bij iedereen dezelfde (' + o0.b.join(', ') + ')');
     meld(stokSlots.every(i => o0.b[i] === o0.std[i]), 'met de stokken de standaard outfit van zijn slot (' + stokSlots.map(i => o0.namen[i]).join(', ') + ')');
     meld(new Set(o0.b).size === o0.b.length, 'iedereen een andere outfit');
-    meld(ob.every(o => stokSlots.every(i => o.kaart[i] && o.kaart[i].startsWith(o0.namen[i] + ' \u00b7 Sticks'))), 'de outfit op het kaartje van het team, bij iedereen (' + ob[ob.length - 1].kaart.join(' | ') + ')');
+    meld(ob.every((o, w) => stokSlots.every(i => i === w || (o.kaart[i] && o.kaart[i].startsWith(o0.namen[i] + ' \u00b7 Sticks')))), 'de outfit op het kaartje van het team, bij iedereen (' + ob.map(o => o.kaart.filter(k => k != null).join(' | ')).join(' / ') + ')');
+    meld(ob.every(o => o.open === o.max - ramen.length), 'een open plek per vrij slot op het team, bij iedereen (' + ob.map(o => o.open).join(', ') + ' van ' + (o0.max - ramen.length) + ')');
     // in een venster een outfit kiezen: de anderen zien hem meteen, met de naam in Title Case
     const ki = stokSlots[stokSlots.length - 1];
     if (ki != null){
       await ramen[ki].page.evaluate(() => { mpBroekZet('showstopper'); });
       for (const r of ramen) await tot(r.page, i => pvp.broek[i] === 'showstopper', ki, 5000);
       await wacht(300);
-      const ziet = await Promise.all(ramen.map(r => r.page.evaluate(i => pvp.broek[i] + '|' + [...pvpEl('mpteam').querySelectorAll('.mpkaart span')][i].textContent, ki)));
+      // wie hem koos heeft geen kaart van zichzelf in #mpteam: alleen de anderen kijken op zijn kaart
+      const ziet = await Promise.all(ramen.filter((r, w) => w !== ki).map(r => r.page.evaluate(i => { const cv = pvpEl('mpteam').querySelector('.mpkaart canvas[data-p="' + i + '"]');
+        const sp = cv && cv.parentNode.querySelector('span'); return pvp.broek[i] + '|' + (sp ? sp.textContent : '?'); }, ki)));
       meld(ziet.every(z => z === 'showstopper|Show Stopper \u00b7 Sticks'), 'een andere outfit kiezen komt bij iedereen aan (' + ziet.join(', ') + ')');
       await ramen[ki].page.evaluate(i => { mpBroekZet(MP_VACHT_STANDAARD[i]); }, ki);
       for (const r of ramen) await tot(r.page, i => pvp.broek[i] === MP_VACHT_STANDAARD[i], ki, 5000);
@@ -1868,6 +1880,10 @@ async function elk(H, G){
     // staat en bij de broek hoort: binnen 3 px van de omgekleurde broek (een lijn langs de rand) of een los stuk van minstens
     // 150 px binnen de rechthoek om de broek (het achterbeen achter een stok), als deel van het paars van de broek. Niet: de
     // key-rand (tint 300 en hoger), de lila vegende stok in een slag, en de dunne paarse zweem langs een arm of vuist.
+    // Dit duurt lang en de host staat al die tijd stil (hij stuurt niets): zonder meer gooien de gasten na PVP.stilte
+    // de verbinding weg en is de rest van de proef zonder pvp. Daarom PVP.stilte zolang ruim, in alle vensters.
+    const stilteOud = await H.page.evaluate(() => PVP.stilte);
+    for (const r of ramen) await r.page.evaluate(() => { PVP.stilte = 1e6; });
     const paars = await H.page.evaluate(async () => {
       window.__lapStil = true;                         // dit kleuren is de proef zelf, geen lapje uit het spel
       const ids = VACHT.outfits.slice(1).map(k => k.id), kls = ids.map(id => broekKleurVan(id));
@@ -1947,10 +1963,17 @@ async function elk(H, G){
     });
     for (const id in paars.slechtst) meld(paars.slechtst[id].f <= 0.03, 'na het kleuren geen paars in de broek, ' + id + ' over ' + paars.frames + ' frames: hooguit ' +
       (paars.slechtst[id].f * 100).toFixed(1) + '% over (' + paars.slechtst[id].rel + ')');
+    // de stilte pas terug als de gasten de host weer horen (pvp.peers[0].gehoord bij), anders haken ze alsnog af
+    await wacht(1500);
+    for (const r of ramen) await r.page.evaluate(s => { PVP.stilte = s; }, stilteOud);
     // een stokslag van een gast bij de host: een halve treffer, met Hardwood sticks 0,75, en de counter een hele
     const gi = ramen.findIndex(r => r !== H && stokken.includes(r.wie));
     // de grondklap in Co-op: aan bij de stokspelers, 5 s afkoeling, en de golf van de gast doet bij de host zijn schade
     for (const r of ramen) if (stokken.includes(r.wie)){
+      // zonder pvp (de verbinding weg) valt de afkoeling terug op die van de levels: dat apart melden
+      const inPotje = await r.page.evaluate(() => !!pvp);
+      meld(inPotje, r.wie + ': nog in het potje bij de grondklap');
+      if (!inPotje) continue;
       const g = await r.page.evaluate(() => ({ aan: gkAan(), koel: (() => { const k = gkKoelT; gkKoelT = 0; gkFase = 'land';
         atkStok = 'grondklap'; atkFrame = STOK.ms.grondklap.length - 1; atkAcc = 0; dead = false; hurt = 0; gkStokStap(1);
         const uit = gkKoelT; gkKoelT = k; return uit; })() }));

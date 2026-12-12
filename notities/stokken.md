@@ -499,6 +499,12 @@ outfits, het voorbeeld is het staande stokframe. Sinds 23-11-2026 ook in Co-op, 
 van de stoktribe in Co-op en Survival" in `notities/multiplayer.md`. Een wijziging aan `vachtMasker`, `BROEK` of `VACHT`
 vraagt dus opnieuw bakken.
 
+**Een stok die er in het spel bij komt (11-12-2026).** Een gekochte stok (Lion Claw, Gold King, Ardhi's Grip) of Kovu
+heeft eigen frames, en die waren niet vooraf in de outfit gekleurd: tot het masker van elk frame binnen was, liep Amir in
+het oude tenue rond (gemeten: 94 beelden zonder outfit na een aankoop). Nu zet `stokSkinLaad` de nieuwe bank meteen in de
+rij die het spel na het laden afmaakt (`stokSkinWarm`, `NA_WARM`), en tot een frame gekleurd is toont `stokUitBank` het
+gewone stokframe, dat al op kleur is (`stokLapWacht`); voor een teamgenoot doet `stokAnderBeeld` hetzelfde.
+
 ## Kovu, War Veteran's Scar (01-12-2026)
 
 De drop van Reinier (het ontwerp, de drop en de breek-animatie staan in het project: `claude/reinier_drop_bijl.md`). Je
