@@ -36,6 +36,6 @@ hij nog moet herladen. Of de Sheet nieuwe velden als kolom opneemt, hangt af van
 
 ## Open
 
-- Num Lock (auto-run) bestaat niet op een Chromebook; een tweede toets is nog niet gekozen.
+- Num Lock bestaat niet op een Chromebook, maar auto-run zit ook op N (Shift+N sprintend), dus dat werkt.
 - In tabletstand meldt de x360 een grove aanwijzer en krijgt hij de aanraakindeling.
 - Of dit genoeg is, zien we pas aan de fps en het geheugen in de Sheet.
