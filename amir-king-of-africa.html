@@ -9792,7 +9792,7 @@ const STAD_19 = {
   arenaPlaat: { x: -2600 },                         // het midden van de plaat (ARN)
   stad: { paleis: 40000, seed: 1912, gevels: [], lucht: { wolken: true, vogels: 'wit', gloed: true } },   // het paleis ver buiten beeld: de tribune is de achtergrond
   grondSoort: [ {van: 2000, tot: -8000, soort: 'plein'} ],   // de pleinvloer van Nyundo (Stad 6)
-  opblokken: [ {arena: 2590, k: 'hoog'}, {arena: 2340, k: 'laag'} ],   // tegen de muur tussen de middelste en de rechter beestenpoort: laag, hoog, looprand (OPBLOK)
+  opblokken: [ {arena: 2620, k: 'hoog'}, {arena: 2450, k: 'midden'}, {arena: 2280, k: 'laag'} ],   // tegen de muur tussen de middelste en de rechter beestenpoort: een trap naar de looprand (OPBLOK)
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
   voorgrond: false, spawns: [],
   cliffs: [ {x: -100000} ], ends: [], tips: []
@@ -50839,19 +50839,22 @@ function arnVoorTeken(groundY, scale, cx){
 }
 
 // ---- opblokken: losse opstapjes tegen een muur om op te springen (OPBLOK) ----
-// Twee blokken van leem met een dikke plank erop (Grok 5e25266c, design/opblok/): laag (looplijn 0,75 Amir, vanaf de grond
-// te halen) en hoog (1,5 Amir, vanaf het lage blok). Je loopt er op de grond voorlangs, springt erop en staat op de plank;
+// Twee blokken met rechte kanten, gebakken uit de arenamuur zelf (wall4) met de Grok-plank erop (5e25266c, design/opblok/,
+// muurblok.py buiten de repo): laag, midden en hoog (looplijn 0,6, 1,2 en
+// 1,8 Amir): een trap van drie treden, elk ruim met een sprong te halen. Je loopt er op de grond voorlangs, springt erop en staat op de plank;
 // de plank is een dunne vloer (stad 'opblok'), twee keer omlaag zakt erdoor als het level doorval heeft. Vijanden negeren
-// ze (regel 7: ze stappen niet op). Level: opblokken: [{x, k, f, arena}], k laag of hoog, met arena: een x in plaatpixels
+// ze (regel 7: ze stappen niet op). Level: opblokken: [{x, k, f, arena}], k laag, midden of hoog, met arena: een x in plaatpixels
 // van de arena (ARN) in plaats van x, zodat het blok bij de muur blijft staan (op verzoek, 12-12-2026; Stad 19).
 const OPBLOK = {
   dir: 'design/opblok/',
   soorten: {
-    laag: { w: 1.44, h: 0.808, walk: 0.75, loopL: 0.06, loopR: 0.94 },    // 0,75 en 1,5 Amir: bij de looprand van 2,2 Amir (Tom, 12-12)
-    hoog: { w: 1.51, h: 1.566, walk: 1.50, loopL: 0.13, loopR: 0.89 }
+    laag:   { w: 1.20, h: 0.627, walk: 0.60, loopL: 0.08, loopR: 0.92 },   // drie treden van 0,6 Amir: elke sprong ruim te halen,
+    midden: { w: 1.12, h: 1.227, walk: 1.20, loopL: 0.08, loopR: 0.92 },   // en van hoog (1,8) naar de looprand van 2,2 Amir
+    hoog:   { w: 1.08, h: 1.827, walk: 1.80, loopL: 0.08, loopR: 0.92 }
   },
   zak: 0.02,                 // de voet iets in de grond (Amir)
-  schaduw: 0.5               // de contactschaduw onder de voet
+  schaduw: 0.5,              // de contactschaduw onder de voet
+  slag: 0.28                 // de slagschaduw op de muur erachter
 };
 let opblokImgs = null;
 function opblokLaad(){ if (opblokImgs) return; opblokImgs = {}; for (const k in OPBLOK.soorten) opblokImgs[k] = loadAny([OPBLOK.dir + k + '.webp']); }
@@ -50887,6 +50890,8 @@ function opblokTeken(groundY, scale, cx){
     ctx.save(); ctx.translate(sx, voet); ctx.scale(1, 0.12); ctx.translate(-sx, -voet);
     ctx.fillStyle = g; ctx.fillRect(sx - m.w, voet - m.w, m.w * 2, m.w * 2); ctx.restore();
     ctx.save(); ctx.translate(sx, 0); if (b.f) ctx.scale(-1, 1);
+    ctx.save(); ctx.globalAlpha = OPBLOK.slag; ctx.filter = 'brightness(0) blur(' + Math.round(A * 0.03) + 'px)';   // slagschaduw op de muur, de zon van links
+    ctx.drawImage(im, -m.w / 2 + (b.f ? -1 : 1) * A * 0.09, voet - m.h - A * 0.03, m.w, m.h); ctx.restore();
     ctx.drawImage(im, -m.w / 2, voet - m.h, m.w, m.h); ctx.restore();
   }
 }
@@ -78340,7 +78345,7 @@ function readLevel(txt){
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x) } : undefined,
-           opblokken: Array.isArray(o.opblokken) ? o.opblokken.map(b => ({ x: Number(b.x) || 0, k: b.k === 'hoog' ? 'hoog' : 'laag', f: b.f ? 1 : 0, arena: b.arena != null ? Number(b.arena) : undefined })) : undefined,
+           opblokken: Array.isArray(o.opblokken) ? o.opblokken.map(b => ({ x: Number(b.x) || 0, k: OPBLOK.soorten[b.k] ? String(b.k) : 'laag', f: b.f ? 1 : 0, arena: b.arena != null ? Number(b.arena) : undefined })) : undefined,
            // de dadelverkoper die rondloopt in Co-op (Ishmul, jasVredeStap): {x, gebied: {l, r}}
            dadelVerkoper: o.dadelVerkoper ? { x: Number(o.dadelVerkoper.x), ...(o.dadelVerkoper.gebied ? { gebied: { l: Number(o.dadelVerkoper.gebied.l), r: Number(o.dadelVerkoper.gebied.r) } } : {}) } : undefined,
            // het kind met de vlinder (KIND): {pad: {r, l}, x}
