@@ -42,6 +42,35 @@ dus ieder rekent hem zelf, ook een gast in Co-op (geen bericht):
 
 Een opname staat in `notities/proeven/kind_vlinder.mp4`.
 
+## 's Nachts: het vuurvliegje
+
+Op verzoek van de opdrachtgever (08-12-2026): bij nacht (`stadNacht` vanaf `KIND.vuur.nacht`, 0,6: in Ishmul is dat Clear
+night) jaagt hij op een vuurvliegje in plaats van de vlinder (`kindVuur`). Hetzelfde pad als de vlinder, maar een stipje met
+een gebakken gloed (`kindGloed`, `vuurTeken`, met 'lighter') dat oplicht en dooft (`vuurKnip`; bij zijn hand nooit onder
+`minHand`). Het zijn er drie die om elkaar heen dansen (`KIND.vuur.trio`, 12-12-2026): elk op een eigen baan om
+het punt waar de vlinder zou zitten, een ellips die ademt en kantelt zodat ze om elkaar heen wisselen, en elk knippert op zijn
+eigen ritme. Vangt hij er een, dan dansen de andere twee kleiner boven zijn handen (`boven`, `handR`) en sluit de losgelaten
+daarna weer aan. Elk van de drie is een lichtbron. Om hem heen zweven er nog zes die alleen sfeer zijn (`kindRondStap`, ieder rekent ze zelf).
+
+- **Vangen**: springt hij, dan vangt hij het 3 op 6 (`KIND.vuur.vang`, een dubbele zak: sfeer, regel 16). Bij de tweede
+  sprong wijkt het niet uit maar gaat het in de klap boven zijn hoofd (beeld 60 tot 68, `klap`), schijnt het door zijn
+  vingers als hij in zijn kommetje kijkt (vanaf beeld 76, `kom`, `hand`) en laat hij het vanaf beeld 104 (`los`) gaan: het
+  stijgt traag op en komt in de start weer voor zijn hand, zonder van ver terug te vliegen (`v.vrij`). In Co-op beslist de
+  host en gaat het mee in het bericht (`g`).
+- **Licht**: het vuurvliegje is een lichtbron in `plichtBronnen` (`kindVuurLicht`, `KIND.vuur.licht`, groen, 1,1 Amir): het
+  legt een rand op het kind zelf en op Amir of een teamgenoot vlak erbij, het sterkst als het in zijn handen zit.
+- **Op bed**: in de diepe nacht (`stad_diepnacht`) is er geen kind (`kindBed`). Staat hij in beeld als het zo laat wordt, dan
+  gaat hij pas weg als hij uit beeld is. Ishmul heeft sinds de vier tijden (overdag, avond, diepe nacht, Clear night) ook
+  de diepe nacht: dan is de Water Court zonder kind. Bij avond rent hij nog achter de vlinder aan (`stadNacht` 0,45).
+
+## Schaduw en licht
+
+Zijn schaduw is de zonnige ellips (`zonEllips`), die van de zon of de maan af schuift, en hij krijgt het licht op personages
+(`persLicht`): de rand van de zon of de maan, een fakkel of lamp, en zijn eigen vuurvliegje.
+
+In de sandbox wisselt de knop **Child** tussen off, on en fireflies (`kindSb` 0, 1, 2). Nakijken:
+`node tools/kind_vuur_test.js` (vuurvliegje, de vangst, de vlinder weer, de diepe nacht).
+
 ## In een level
 
 In Ishmul, de map van Co-op Survival (`MP_ISHMUL_LEVEL`, op verzoek, 07-12-2026): in de Water Court rent hij op het hof
