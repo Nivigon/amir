@@ -9777,7 +9777,27 @@ const STAD_18 = {
   ends: [],
   tips: [ { x: -2000, t: 'Test level: the Shop Court of Ishmul. Walk right, past the fountain and up the steps. Leave through the menu' } ]
 };
-const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18];
+// Stad 19: The Arena. Het testlevel van de co-op arena achter de Water Court (concept: claude/arena_concept.md in het
+// project, de plaat en de zijpoorten in design/arena/, zie ARN). Om doorheen te lopen: je komt uit de rechter zijpoort, het
+// hek kruipt achter je dicht, beneden de arenavloer met drie beestenpoorten, boven de looprand met publiek. Tijdelijk een
+// kistje halverwege (op verzoek, 12-12-2026) om op de looprand te springen; eraf met twee keer omlaag. Geen vijanden.
+const STAD_19 = {
+  name: 'Stad 19: The Arena',
+  tint: 'wit',
+  lagen: 'stad_dag',
+  start: -300,                                      // wordt onder de boog van de rechter zijpoort geklemd (arnKlem)
+  view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
+  vredig: true, geenEinde: true, dakRand: true,
+  doorval: true,                                    // twee keer omlaag: door de looprand naar de arenavloer (DOORVAL)
+  arenaPlaat: { x: -2600 },                         // het midden van de plaat (ARN)
+  stad: { paleis: 40000, seed: 1912, gevels: [], lucht: { wolken: true, vogels: 'wit', gloed: true } },   // het paleis ver buiten beeld: de tribune is de achtergrond
+  grondSoort: [ {van: 2000, tot: -8000, soort: 'savanne'} ],
+  kistjes: [ {x: -2380, s: 2} ],                    // tijdelijk: van hier spring je op de looprand (0,8 Amir hoog, de looprand 1,53)
+  rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
+  voorgrond: false, spawns: [],
+  cliffs: [ {x: -100000} ], ends: [], tips: []
+};
+const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19];
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
 // Proefstukken voor de baviaan, los van de echte episodes (regel 1 geldt niet). Het is een episode, dus met de
 // tribekeuze voor het begin, net als De Poorten. Ze stonden eerst tussen de Test levels; de baviaan hoort bij elkaar.
@@ -12424,6 +12444,7 @@ function platsNear(scale, bereik = 2600){
   for (const p of hstamPlats(scale)) out.push(p);    // en de hangende stam van het regenwoud (HSTAM)
   for (const p of stadPlats(scale)) out.push(p);      // en in de stad: daken, galerijen, tafels en de kramen
   for (const p of dkPlats(scale)) out.push(p);      // en de bovenkant van de dierenkooien en kistjes (DKOOI)
+  for (const p of arnPlats(scale)) out.push(p);   // en de looprand van de arena (ARN)
   for (const p of raidPlats(scale)) out.push(p);    // en de treden van de spawnrots en de kar bij de wal (RAID)
   for (const p of waterPlats(scale)) out.push(p);     // en de rand en de schaal van een fontein
   const jp = javPlat(scale);                  // een speer die in een muur steekt draagt ook
@@ -34944,7 +34965,7 @@ const DOORVAL = {
   duur: 0.3,                               // zo lang (s) telt die vloer niet als landingsplek: dan is hij er al voorbij
   zak: 0.1,                                // door een doek: zo lang (s) gaat hij eerst even door de knieen, dan valt hij erdoor
   tik: 0.3,                                // twee keer omlaag binnen zoveel seconden is doorzakken (omlaag + omhoog is op een laptop onhandig)
-  soorten: { galerij: 1, balkon: 1, putbalk: 1, tafel: 1, riet: 1, kooi: 1 },
+  soorten: { galerij: 1, balkon: 1, putbalk: 1, tafel: 1, riet: 1, kooi: 1, arena: 1 },
   sb: false                                // de sandboxknop
 };
 let doorvalT = 0, doorvalH = null, doorvalTikT = -1;
@@ -50719,6 +50740,89 @@ function aquaductStraal(q, groundY, scale, cx, y1, opt = {}){
   ctx.restore();
   waterKomSchuim(bx, ky, bw * 3.2, ry * 0.45, 23);
 }
+// ---- de arena van Co-op, Stad 19 (ARN) ----
+// De co-op arena achter de Water Court (concept: claude/arena_concept.md in het project). Een plaat als achtergrond
+// (design/arena/achter.webp: tribune, publiek, de arenamuur met de looprand, drie beestenpoorten, doeken en fakkels,
+// gebakken uit de Grok-bouwdoos), aan beide randen de zijpoort (toren tegen de schermrand) in drie lagen: de schaduw
+// onder de boog (doorzichtig, je ziet de arena erachter), het valhek met dikte en de gevel met een gat in de boog.
+// De looprand is een dunne vloer (stad 'arena'): onderdoor lopen, erop springen van een kistje, twee keer omlaag erdoor.
+// Alle maten staan in plaatpixels (210 per Amir, arena.json), het level geeft alleen arenaPlaat.x: waar het midden van de plaat ligt.
+// Bij het laden loopt Amir net de rechter boog uit en kruipt het hek achter hem traag dicht (Tom, 12-12-2026).
+const ARN = { dir: 'design/arena/', zak: 12, dicht: { van: 0.8, wacht: 0.9, duur: 2.7, macht: 2.6, uit: 0.9 } };
+let arnMeta = null, arnImgs = null, arnT0 = 0;
+function arnLaad(){
+  if (arnImgs) return;
+  arnImgs = { achter: loadAny([ARN.dir + 'achter.webp']) };
+  for (const k of ['l', 'r']) for (const n of ['gevel', 'hek']) arnImgs[k + n] = loadAny([ARN.dir + 'poort_' + k + '_' + n + '.webp']);
+  for (const k of ['l', 'r']) arnImgs[k + 'schaduw'] = loadAny([ARN.dir + 'poort_' + k + '_schaduw.png']);
+  fetch(ARN.dir + 'arena.json').then(r => r.json()).then(j => { arnMeta = j; }).catch(e => console.warn('ontbreekt: arena.json', e));
+}
+function arnLaadLevel(lv){ if (lv && lv.arenaPlaat) arnLaad(); }
+function arnAan(){ return !!(level && level.arenaPlaat && arnMeta && arnImgs); }
+function arnReset(){ arnT0 = 0; arnStartLv = null; }
+// plaatpixels naar wereld: k wereld-px per plaatpixel, L de wereld-x van de linkerrand van de plaat
+function arnMaat(scale){
+  const M = arnMeta, k = CHAR_H * scale / M.amir;
+  return { M, k, L: level.arenaPlaat.x - M.w / 2 * k, wx: px => level.arenaPlaat.x + (px - M.w / 2) * k };
+}
+// het hek van de zijpoort: 0 dicht, 1 open (OPEN uit de bouw: 0,72 van de opening)
+let arnLv = null;
+function arnLift(kant){
+  if (kant !== 'r') return 0;
+  const D = ARN.dicht;
+  if (arnLv !== level){ arnLv = level; arnT0 = 0; }                   // een nieuw level: het hek begint weer open
+  if (!arnT0){
+    if (laadWacht || !running) return D.van;
+    arnT0 = performance.now();                       // de klok loopt pas als het level speelt
+  }
+  const t = (performance.now() - arnT0) / 1000 - D.wacht;
+  if (t <= 0) return D.van;
+  const u = Math.min(1, t / D.duur);
+  return D.van * Math.pow(1 - u, D.macht);
+}
+function arnPlats(scale){
+  if (!arnAan()) return [];
+  const m = arnMaat(scale), P = m.M.poorten, l = m.wx(P.l.binnen), r = m.wx(P.r.binnen);
+  const h = (m.M.looprand - ARN.zak) * CHAR_H / m.M.amir;   // in sprite-eenheden, net als de galerij; de voeten iets in de diepte van de looprand
+  return [{ x: (l + r) / 2, left: l, right: r, topH: h, base: h, wPx: r - l, hPx: 0, thin: true, stad: 'arena' }];
+}
+let arnStartLv = null;
+function arnKlem(){
+  if (!arnAan() || sandbox) return;
+  const m = arnMaat(nowScale()), P = m.M.poorten;
+  if (arnStartLv !== level && running && !laadWacht){   // de start: net buiten de rechter boog, hij is er net uitgelopen
+    arnStartLv = level; world = m.wx(P.r.deur) - ARN.dicht.uit * CHAR_H * nowScale();
+  }
+  world = Math.max(m.wx(P.l.deur), Math.min(m.wx(P.r.deur), world));     // niet verder dan onder de boog
+}
+function arnCamKlem(c){
+  if (!arnAan()) return c;
+  const m = arnMaat(nowScale()), half = (W / 2) / viewZoom(), L = m.L, R = m.wx(m.M.w);
+  return R - L < half * 2 ? (L + R) / 2 : Math.max(L + half, Math.min(R - half, c));
+}
+function arnTeken(groundY, scale, cx){
+  if (!arnAan()) return;
+  const m = arnMaat(scale), M = m.M, I = arnImgs, k = m.k;
+  const top = groundY - M.grond * k, sx0 = cx + (m.L - world);
+  if (imgReady(I.achter)){                               // alleen het stuk dat in beeld is
+    const vl = -W, vr = W / viewZoom() + W;
+    const a = Math.max(0, (vl - sx0) / k), b = Math.min(M.w, (vr - sx0) / k);
+    if (b > a) ctx.drawImage(I.achter, a, 0, b - a, M.h, sx0 + a * k, top, (b - a) * k, M.h * k);
+  }
+  for (const kant of ['l', 'r']){
+    const P = M.poorten[kant], s = k * M.amir / M.poortAmir, x = sx0 + P.x * k, y = groundY + 6 * k - P.h * s;
+    const sch = I[kant + 'schaduw'], hek = I[kant + 'hek'], gev = I[kant + 'gevel'];
+    if (imgReady(sch)) ctx.drawImage(sch, x, y, P.w * s, P.h * s);
+    if (imgReady(hek)){                                  // het hek: omhoog getakeld, afgeknipt op de strook van de boog
+      const dy = arnLift(kant) * P.reis * s;
+      ctx.save(); ctx.beginPath(); ctx.rect(x + P.strook[0] * s, y - P.h * s, P.strook[1] * s, P.h * s * 2); ctx.clip();
+      ctx.drawImage(hek, x, y - dy, P.w * s, P.h * s);
+      ctx.restore();
+    }
+    if (imgReady(gev)) ctx.drawImage(gev, x, y, P.w * s, P.h * s);
+  }
+}
+
 function stadPleinPoortTeken(groundY, scale, cx, zicht){
   const S = level.stad; if (!(S.pleinpoorten || []).length || !stadKlaar('poortRecht')) return;
   const im = stadImgs.poortRecht, hk = stadImgs.hek, PH = STAD.plein.hek;
@@ -54312,6 +54416,7 @@ function restart(){
   thickets.length = 0; chips.length = 0;            // struwelen weer heel, brokstukken weg
   tonReset();                                       // de tonnen weer heel, behalve wat Nyundo brak (tonKapot)
   dkReset();                                      // de dierenkooien en kistjes uit het level
+  arnReset();                                   // het hek van de zijpoort kruipt opnieuw dicht (ARN)
   rekReset();                                       // de wapenrekken weer vol
   if (level && level.thickets) for (const d of level.thickets) addThicket(d.x, d.n, d.seed).src = d;
   if (level && level.tips) for (const t of level.tips) t.used = false;   // uitleg opnieuw laten zien
@@ -74202,6 +74307,7 @@ function loop(now){
   bruKlem(halfWNow);                               // Brutus: tussen de wanden van het plein zolang hij leeft
   murKlem(halfWNow);                               // Murghtaan: in zijn arena zolang hij leeft
   pleinKlem();                                     // en daarna niet verder dan onder de poort
+  arnKlem();                                     // de arena: niet verder dan onder de boog van een zijpoort (ARN)
   aanvKlem();                                      // niet langs het dichte hek van een eindpoort (zie "de aanvoerder")
   stadLuifelKlem(dir, dt);                         // de doeken: met allebei je voeten in de kuil, aan de muurkant loop je er niet af
   if (pvp && pvp.coop){ hinderKlem(); leibandKlem(); wcKlem(halfWNow); wcRandStap(dt); }   // Co-op: niet langs een hinderlaag voor het hele team er is, en niet te ver van elkaar
@@ -74426,6 +74532,7 @@ function loop(now){
     if (Math.abs(pWorld - camEase) < 1) camEase = null;
   }
   if (straatHier()){ if (camEase === null) camEase = pWorld; camEase = straatCamKlem(camEase); }   // de camera blijft in de straat
+  if (arnAan()){ if (camEase === null) camEase = pWorld; camEase = arnCamKlem(camEase); }       // en in de arena tussen de torens
   if (mpCam === null) mpcKijkFade = null;
   const huisC = binnenBij(mpCam !== null && camEase !== null ? camEase : pWorld);   // wie meekijkt: het huis waar de camera staat
   if (huisC){
@@ -74759,6 +74866,7 @@ function loop(now){
     }
 
     stadTeken(groundY, scale, cx);                // de stad: gevels, galerijen, kramen en voetdecor, achter Amir
+    arnTeken(groundY, scale, cx);               // de arena (Stad 19): de plaat met tribune en muur, en de zijpoorten (ARN)
     binnenAchter(groundY, scale, cx);             // de binnenkant van een huis (zie "binnen")
     kzaalAchter(groundY, scale, cx);              // de kelderzaal: de muur, de palen en de traliedeuren (zie KZAAL)
     straatPoortTeken(groundY, scale, cx);         // de poorten naar de andere straten (zie "straten")
@@ -78160,6 +78268,8 @@ function readLevel(txt){
                      ...(q.y != null ? { y: Number(q.y) } : {}), ...(q.praat === false ? { praat: false } : {}), ...(q.rol ? { rol: String(q.rol) } : {}) })) : undefined,
            // de dorpeling met de zak en de waterdraagster op een straat van de stad (Stad 18, zie volkStad)
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
+           // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
+           arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x) } : undefined,
            // de dadelverkoper die rondloopt in Co-op (Ishmul, jasVredeStap): {x, gebied: {l, r}}
            dadelVerkoper: o.dadelVerkoper ? { x: Number(o.dadelVerkoper.x), ...(o.dadelVerkoper.gebied ? { gebied: { l: Number(o.dadelVerkoper.gebied.l), r: Number(o.dadelVerkoper.gebied.r) } } : {}) } : undefined,
            // het kind met de vlinder (KIND): {pad: {r, l}, x}
@@ -78580,6 +78690,7 @@ function laadLevel(lv){
   wdLaadLevel(lv);                                 // en de waterdraagster (WD)
   kindLaadLevel(lv);                               // het kind met de vlinder (level.kind, KIND)
   wachtLaadLevel(lv);                              // de stadswacht van Ishmul (level.stadswachten, WACHT)
+  arnLaadLevel(lv);                                // de arena van Co-op (level.arenaPlaat, ARN)
   voetDecorLaadLevel(lv);                          // gras en kiezels langs de voet van hutten en stukken van The Raid (VOETDECOR)
   if (lv.savGrond) sgBodem();                      // de kleigrond van de savanne (SG)
   vegwLaadLevel(lv);                               // de windsheets van de planten (VEGW)
@@ -79900,6 +80011,7 @@ const SUBS = {
   'Stad 16: The cage market': 'Animal cages to walk past and climb, with a crate as the step',
   'Stad 17: Ishmul, the Water Court': 'The whole of Ishmul, with a higher water court behind the square',
   'Stad 18: Ishmul, the Shop Court': 'Ishmul, and up two steps a shop court with a stone bridge. No end: leave through the menu',
+  'Stad 19: The Arena': 'The arena behind the Water Court: walk through, jump from the crate onto the walkway. No end: leave through the menu',
   'Sandville': 'Een stadje op een raster: poorten, paden, kruispunten en een kaart',
   'Stad 1: De stad': 'Een drukke straat in een Sahelstad: kramen, galerijen en daken, en het paleis in de verte',
   'Test 58: De zweepman': 'Een kale sadist met een lange zweep: hij sluipt laag op je af en slaat laag (springen) of hoog (bukken)',
