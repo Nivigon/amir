@@ -1,7 +1,7 @@
 # De legendes van de wereld van Amir
 
-Overgenomen uit het claude.ai-project (`lore/legendes.md`, 20-10-2026). Vanaf nu is dit de bron; het projectdocument
-verwijst hierheen.
+Overgenomen uit het claude.ai-project (`lore/legendes.md`, 20-10-2026). Vanaf nu is dit de bron. Het projectdocument
+staat er voorlopig nog naast; vraag Tom of het een verwijzing hierheen mag worden.
 
 Werkdocument voor de verhaalwereld. Opzet: per legende eerst wat echt gebeurde,
 daaronder de versies zoals ze verteld worden, met per versie de verteller en de
