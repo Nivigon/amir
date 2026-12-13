@@ -22,6 +22,9 @@ de camera die naar beneden kijkt) staat in het project in `claude/kar_overval.md
   kar nog eens in een strook om hem heen (`KV.achterHalf`), zodat hij achter de bak loopt.
 - **Alarm**: ziet een lid Amir (het zicht maakt hem wakker), of wordt er een geraakt of gedood, dan `kvAlarm`: de kar remt
   twee keer zo snel, alle leden zijn wakker en gewone vijanden, "The caravan guards spotted you!".
+  Na het alarm blijven ze op jacht (`kvJacht`, op verzoek 13-12-2026): ze gaan niet terug in rust als ze je even niet
+  zien (`zichtWaakMet`), dus een schutter die je kwijt is loopt je in zijn gewone tempo achterna in plaats van stil te
+  blijven staan. Proef: `node tools/karavaan_schutter_test.js`.
 - **Paren hyena's**: de verre hyena van een paar (`kvVer: true`, eerst in de spawns, dus erachter getekend) loopt schuin
   achter zijn maat, iets hoger en donkerder (`KV.ver`, `kvDiepZet`); bij alarm schuift hij in een halve seconde naar voren.
 - **Sack o' Fangs** (op verzoek, 13-12-2026): twee zakken achterop de kar achter de kist (`KV.zak`). Bij alarm vallen ze
