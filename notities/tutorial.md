@@ -2,7 +2,7 @@
 
 Kop in de HTML: `// ---- tutorial: de mentor en zijn tekstwolk (level.mentor, zie notities/tutorial.md) ----`, direct na
 `checkTips`. Grep: `MENTOR`, `mentorReset`, `mentorUpdate`, `mentorTeken`, `mentorWolkTeken`, `mentorVal`, `mentorKleur`,
-`mentorOpname`. Het level is `TUT_1` (The First Hunt, vroeger Test 89), in de reeks `TUT_LEVELS` en te spelen met de knop The First Hunt onder Single Player (`btnTutorial`; zolang hij nooit uitgespeeld is staat er "Start here" op, daarna een vinkje, `TUT_SLEUTEL`), de opname `tools/mentor_opname.js`, het spoor
+`mentorOpname`. Het level is `TUT_1` (The First Hunt, vroeger Test 89), in de reeks `TUT_LEVELS` en te spelen met de knop The First Hunt onder Rites of the Hunt (Single Player, `btnRites`, `menuRites`; `btnTutorial`; zolang hij nooit uitgespeeld is staat er "Start here" op, daarna een vinkje, `TUT_SLEUTEL`), de opname `tools/mentor_opname.js`, het spoor
 `design/tutorial/mentor_spoor.json`.
 
 ## Wat het is
@@ -256,3 +256,19 @@ op als de tekst wisselt. De grootte schaalt met de hoogte van het scherm. De bal
 - Het level staat nu in Test levels; als het af is, krijgt het een eigen plek in Campaign.
 - De klim: een laag savanneterras, dan een plateau van rots (een hoge savannelaag wordt onderin zwart) met een richel aan
   de wand.
+
+## Rites of the Hunt: de drie tutorials onder een knop (13-12-2026)
+
+Op verzoek van Tom staan de tutorials niet meer los onder Single Player maar achter een knop, **Rites of the Hunt**
+(`btnRites`, het scherm `menuRites`, Back gaat terug naar Single Player). De naam koos ik uit vier voorstellen (Tom liet
+het open): een inwijding past bij een jonge Amir die jager wordt. `tutKnopToon` zet de merkjes: op elke les "Start here"
+(de eerste die open is) of het vinkje, op de knop zelf "Start here" zolang er geen gehaald is, daarna `n/3`, en met alle
+drie het vinkje. Terug uit een tutorial (het menu) komt in `menuRites`. De vinkjes: `TUT_SLEUTELS` (`amir.tutGehaald`,
+`amir.tut2Gehaald`, `amir.tut3Gehaald`).
+
+## Tutorial 3: The Snake Pit (TUT_3, 13-12-2026)
+
+Vechten leren tegen de slangen, in de lege arena van Ishmul met de arenameester als leraar. Het level is gewoon de arena
+van Stad 19 (`arenaPlaat` met `leeg: true`, `arenaMeester` met `les: 'slangen'`); het verloop staat in `AM_LES`, zie
+"De les" in `notities/arenameester.md`. Het trucje van de Stoneglow werkt, zoals overal, alleen als Amir ze aankijkt (`fosforKijkt`).
+Test: `node tools/slangles_test.js [uitmap]`.

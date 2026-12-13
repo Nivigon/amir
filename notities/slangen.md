@@ -1,5 +1,12 @@
 # Slangen
 
+Namen voor de speler (Tom, 13-12-2026, uit The Snake Pit): de zwarte slang is de **Nightfang**, de knockslang de
+**Moonwind Viper** (uit het Rwenzara-gebergte, de Mountains of the Moon) en de fosforslang de **Stoneglow**. De zandslang
+heet gewoon sand snake. In de code blijven de codenamen (`zwart`, `knock`, `fosfor`).
+
+**Aankijken** (Tom, 13-12-2026, overal): het trucje van de fosforslang (gebukt stilzitten terwijl ze aanvallen) werkt
+alleen als Amir de dichtstbijzijnde aankijkt (`fosforKijkt`, in `fosforGroepStap`). Met je rug naar ze toe bijten ze gewoon.
+
 ## slangen: kleur, zicht en patrouille
 
 `SNAKE_DIRS`, `slangZiet`, `startPatrouille`, `slangSchuif`. De zwarte slang (`k: 'zwart'`) en de knockslang (`k: 'knock'`) zijn spuwers: ze bijten niet maar spuwen gif (`spit`, `updateVenom`), blijven op afstand, draaien om bij een ravijn en volgen je ook buiten beeld. Of een slang een spuwer is beslist `spuwer(s)` (gebruik die, niet `=== 'zwart'`, voor nieuw spuwer-gedrag). De knockslang is jade/violet (`enemies/slang1_knock/`, een recolour van slang1) en zijn goo (`enemies/slang1_knock/venom.png`, `venomKnockImg`, `v.knock` op elke druppel) doet geen schade maar duwt Amir `KNOCK_CELLEN` level-maker cellen terug (`knockVenomRaak`, zet de bestaande `knock`-snelheid); die terugstoot duwt gewoon door, ook een ravijn in of een platform af. Test 43 is het proefstuk

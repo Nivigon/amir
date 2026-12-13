@@ -254,8 +254,8 @@
   #start .menuback,#start .menuepisodes,#start .menumain,#start .menulab,#start .menuelite{background:rgba(40,25,13,.4);
     border:1px solid rgba(231,173,82,.28);border-radius:10px}
   #start .menuback:hover,#start .menuepisodes:hover,#start .menumain:hover,#start .menulab:hover,#start .menuelite:hover{border-color:var(--gold)}
-  #menuMain,#menuChoose,#menuEpisodes,#menuInstellingen,#menuSurvival,#menuLab,#menuTest,#menuStok,#menuRw,#menuBab,#menuMur,#menuElite,#menuRei,#menuReina,#menuStad,#menuKlei,#menuPvp{display:none;flex-direction:column;align-items:center;gap:18px}
-  #menuMain.on,#menuChoose.on,#menuEpisodes.on,#menuInstellingen.on,#menuSurvival.on,#menuLab.on,#menuTest.on,#menuStok.on,#menuRw.on,#menuBab.on,#menuMur.on,#menuElite.on,#menuRei.on,#menuReina.on,#menuStad.on,#menuKlei.on,#menuPvp.on{display:flex}
+  #menuMain,#menuChoose,#menuRites,#menuEpisodes,#menuInstellingen,#menuSurvival,#menuLab,#menuTest,#menuStok,#menuRw,#menuBab,#menuMur,#menuElite,#menuRei,#menuReina,#menuStad,#menuKlei,#menuPvp{display:none;flex-direction:column;align-items:center;gap:18px}
+  #menuMain.on,#menuChoose.on,#menuRites.on,#menuEpisodes.on,#menuInstellingen.on,#menuSurvival.on,#menuLab.on,#menuTest.on,#menuStok.on,#menuRw.on,#menuBab.on,#menuMur.on,#menuElite.on,#menuRei.on,#menuReina.on,#menuStad.on,#menuKlei.on,#menuPvp.on{display:flex}
   /* het rolscherm (TLOG): Tester met naam, Designer klein linksonder over de foto */
   #menuRol{display:none;flex-direction:column;align-items:center;gap:16px}
   #menuRol.on{display:flex}
@@ -721,7 +721,7 @@
     letter-spacing:.04em;text-transform:none;background:var(--gold);color:#2a1706;display:none}
   .tutmerk.nieuw,.tutmerk.klaar{display:block}
   .tutmerk.klaar{background:#5f9b4a;color:#f3ead8}
-  #btnTutorial.nieuw{border-color:var(--gold);box-shadow:0 0 14px rgba(231,173,82,.45)}
+  #btnRites.nieuw,#btnTutorial.nieuw,#btnTutorial2.nieuw,#btnTutorial3.nieuw{border-color:var(--gold);box-shadow:0 0 14px rgba(231,173,82,.45)}
   .epititle{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin:0;text-align:center}
   .epihead{font-size:24px;font-weight:800;margin:3px 0 0;text-align:center;line-height:1.2}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:11px;
@@ -2046,12 +2046,22 @@
     <div id="menuChoose">
       <p class="epititle">Single Player</p>
       <div class="row">
-        <button id="btnTutorial" class="bigbtn">The First Hunt<small>Learn to move with an older hunter</small><span class="tutmerk" id="tutmerk"></span></button>
-        <button id="btnTutorial2" class="bigbtn">The Spear<small>Learn to fight with your first spear</small><span class="tutmerk" id="tutmerk2"></span></button>
+        <button id="btnRites" class="bigbtn">Rites of the Hunt<small>Three lessons before you are a hunter</small><span class="tutmerk" id="ritesmerk"></span></button>
         <button id="btnEpisodes" class="bigbtn">Campaign<small>The Clay City: seven streets, from Young Whelp to Hunter XL</small></button>
         <button id="btnSurvival" class="bigbtn">Survival<small>Waves of enemies, as long as you can last</small></button>
       </div>
       <div class="row"><button class="menumain">Back</button></div>
+    </div>
+
+    <!-- de tutorials onder een knop (Rites of the Hunt, Tom, 13-12-2026): de drie lessen, elk met "Start here" of een vinkje (tutKnopToon) -->
+    <div id="menuRites">
+      <p class="epititle">Rites of the Hunt</p>
+      <div class="row">
+        <button id="btnTutorial" class="bigbtn">The First Hunt<small>Learn to move with an older hunter</small><span class="tutmerk" id="tutmerk"></span></button>
+        <button id="btnTutorial2" class="bigbtn">The Spear<small>Learn to fight with your first spear</small><span class="tutmerk" id="tutmerk2"></span></button>
+        <button id="btnTutorial3" class="bigbtn">The Snake Pit<small>Mfalme Mchanga teaches you his snakes</small><span class="tutmerk" id="tutmerk3"></span></button>
+      </div>
+      <div class="row"><button class="menuback">Back</button></div>
     </div>
 
     <div id="menuSurvival">
@@ -8326,6 +8336,27 @@ const TUT_2 = {
   },
   tips: []
 };
+// Tutorial 3, The Snake Pit (TUT_3, op verzoek van Tom, 13-12-2026): vechten leren in de lege arena van Ishmul. Mfalme
+// Mchanga staat boven op de looprand, helemaal links; Amir begint rechts, net uit de zijpoort. Hij legt per ronde een slang
+// uit en vraagt Ready? (Not yet of Fight!); uit een beestenpoort komt dan de slang van die ronde: Nightfang (de zwarte
+// spuwer), twee Moonwind Vipers (de knockslang, uit het Rwenzara-gebergte) en drie Stoneglow (de fosforslang). Ga je dood,
+// dan "Don't worry, try again!" en dezelfde ronde opnieuw; na een gewonnen ronde kies je de volgende of een ronde die je al
+// deed. De les staat in AM_LES (arenaMeester.les), de lege plaat komt uit tools/arena_leeg.py.
+const TUT_3 = {
+  name: 'The Snake Pit',
+  tint: 'wit',
+  lagen: 'stad_dag',
+  start: -300,                                      // wordt onder de boog van de rechter zijpoort geklemd (arnKlem)
+  view: 0.8, hpBalk: true, zicht: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true,
+  vredig: true, geenEinde: true, dakRand: true,
+  arenaPlaat: { x: -2600, leeg: true },             // de lege arena: geen publiek, niemand op de looprand (achter4_leeg.webp)
+  arenaMeester: { arena: 700, les: 'slangen' },     // boven op de looprand, helemaal links (AM_LES)
+  stad: { paleis: 40000, seed: 1912, gevels: [], lucht: { wolken: true, vogels: 'wit', gloed: true } },
+  grondSoort: [ {van: 2000, tot: -8000, soort: 'plein'} ],
+  rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [], hppotions: [],
+  voorgrond: false, spawns: [],
+  cliffs: [ {x: -100000} ], ends: [], tips: []
+};
 // Test 90: Tau 1, de jonge leeuw (SKIN, `skin: 'tau1'`): de stokken-Amir met de leeuwenkap met tanden en twee klauwkrassen
 // op de dij. Op verzoek, zelf ontworpen: een kort stuk savanne met de stokken. Staan, rennen, springen (een kei) en rollen
 // hebben de kap; de rest (slaan, blokken, bukken) is nog het gewone tenue. De frames: tools/tau1_spel_bak.py uit claude/tau1
@@ -8829,7 +8860,7 @@ const TEST_108 = {
 };
 const TEST_LEVELS = [TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13, TEST_14, TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26, TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38, TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51, TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63, TEST_64, TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79, TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99, TEST_100, TEST_101, TEST_102, TEST_103, TEST_105, TEST_106, TEST_107, TEST_108];
 // de tutorial: een reeks van een, gestart met de knop The First Hunt onder Single Player (zie btnTutorial)
-const TUT_LEVELS = [TUT_1, TUT_2];
+const TUT_LEVELS = [TUT_1, TUT_2, TUT_3];
 // ---- Test levels sticks: alle proefstukken met de stokken, in een eigen reeks (zoals Baboon tests, zonder tribekeuze) ----
 // Test 92 (op verzoek, regel 3): de leeuwenvacht per broekkleur voor de stoktribe. Kort en vlak, zoals Test 73: bij elke
 // start en na R kies je een van de zeven outfits (broek en vacht samen) en vecht je tegen drie soorten tegenstanders,
@@ -28279,6 +28310,7 @@ function slangLaadLevel(lv){
   for (const s of sp){ const k = s.kind || s.k; slangLaad(k === 'fosfor' ? 'groen' : k); }
   // zonder spawns-lijst stuurt het spel zelf groene en zwarte slangen (nextKind), behalve in een bandietgolf-level of de duo-arena
   if (!sp.length && !lv.bandietGolf && !lv.duoArena){ slangLaad('groen'); slangLaad('zwart'); }
+  if (lv.arenaMeester && lv.arenaMeester.les){ slangLaad('zwart'); slangLaad('knock'); slangLaad('groen'); }   // de les: Nightfang, Moonwind en Stoneglow (AM_LES)
 }
 
 // ---------- schorpioen ----------
@@ -51802,13 +51834,18 @@ const ARN = { dir: 'design/arena/', zak: 12, binnen: 0.25, voor: 0.0, toren: 0.0
 // de maten uit design/arena/arena.json (arena_export.py), hier overgenomen: een fetch kon een oude json uit de cache geven
 const ARN_META = {"w":4000,"h":1144,"grond":1140,"amir":210,"poortAmir":213,"looprand":481,"poorten":{"l":{"x":-55,"w":607,"h":964,"strook":[255,132],"gatTop":552,"reis":296.6,"binnen":325.6,"deur":261.5},"r":{"x":3456.5,"w":607,"h":964,"strook":[220,132],"gatTop":552,"reis":296.6,"binnen":3674.4,"deur":3738.5}}};
 let arnMeta = null, arnImgs = null, arnT0 = 0;
-function arnLaad(){
-  if (arnImgs) return;
+function arnLaad(lv){
+  const leeg = !!(lv && lv.arenaPlaat && lv.arenaPlaat.leeg);   // de lege arena (TUT_3, tools/arena_leeg.py)
+  if (arnImgs){ if (leeg && !arnImgs.leeg) arnImgs.leeg = loadAny([ARN.dir + 'achter4_leeg.webp']); return; }
   arnImgs = { achter: loadAny([ARN.dir + 'achter4.webp']) };   // een nieuwe naam bij elke nieuwe plaat: nooit een oude plaat met nieuwe maten
   for (const k of ['l', 'r']) for (const n of ['gevel', 'hek', 'toren', 'schaduw']) arnImgs[k + n] = loadAny([ARN.dir + 'poort_' + k + '_' + n + (k === 'l' && n === 'gevel' ? '6' : '5') + '.webp']);   // links versie 6: het raam is een gat (AM.raam)   // versie 5: zon van rechts, de boog vlak naast de toren, de toren los, ronde buitenrand, een luik open
+  if (leeg) arnImgs.leeg = loadAny([ARN.dir + 'achter4_leeg.webp']);
   arnMeta = ARN_META;                              // de maten staan in de code, zodat plaat en maten altijd samen live gaan
 }
-function arnLaadLevel(lv){ if (lv && lv.arenaPlaat) arnLaad(); amLaadLevel(lv); }   // en de arenameester (AM)
+// de plaat van dit level: de lege arena (arenaPlaat.leeg: geen publiek, niemand op de looprand) of de volle
+function arnAchter(){ const I = arnImgs; return I && level && level.arenaPlaat && level.arenaPlaat.leeg && I.leeg ? I.leeg : I && I.achter; }
+function arnLeeg(){ return !!(level && level.arenaPlaat && level.arenaPlaat.leeg); }
+function arnLaadLevel(lv){ if (lv && lv.arenaPlaat) arnLaad(lv); amLaadLevel(lv); }   // en de arenameester (AM)
 function arnAan(){ return !!(level && level.arenaPlaat && arnMeta && arnImgs && arnStrookIn(world)); }
 // de arena als strook van een groter level (Co-op op Ishmul, ARN_COOP): ver van de straat, en alleen daar geldt hij
 // (de klem, de camera, het publiek, de arenameester). In Stad 19 is het hele level de arena
@@ -51864,10 +51901,10 @@ function arnVloerDun(x, h){
 }
 // Co-op (de strook): geen vijand door een zijpoort naar buiten, ook niet een slang, een chaser of een groep fosfor
 function arnVijandKlem(){
-  if (!arnStrook() || !arnAan() || sandbox) return;
+  if (!(arnStrook() || amLesLv()) || !arnAan() || sandbox) return;   // ook in de les van de arenameester (AM_LES)
   const m = arnMaat(nowScale()), P = m.M.poorten, l = m.wx(P.l.binnen) + 60, r = m.wx(P.r.binnen) - 60;
   for (const L of [snakes, scorps, hyenas, bandieten, schildmannen, fosforSlangen, zweepmannen, kooimannen, kruisbogen])
-    for (const v of L) if (v && arnStrookIn(v.x)) v.x = Math.max(l, Math.min(r, v.x));
+    for (const v of L) if (v && arnStrookIn(v.x)){ const x = Math.max(l, Math.min(r, v.x)); if (x !== v.x && L === snakes && !spuwer(v)) v.side = -v.side; v.x = x; }
   for (const g of fosforGroepen) if (g && g.c != null && arnStrookIn(g.c)) g.c = Math.max(l, Math.min(r, g.c));
 }
 function arnCamKlem(c){
@@ -51879,10 +51916,11 @@ function arnTeken(groundY, scale, cx){
   if (!arnAan()) return;
   const m = arnMaat(scale), M = m.M, I = arnImgs, k = m.k;
   const top = groundY - M.grond * k, sx0 = cx + (m.L - world);
-  if (imgReady(I.achter)){                               // alleen het stuk dat in beeld is
+  const ach = arnAchter();
+  if (imgReady(ach)){                                    // alleen het stuk dat in beeld is
     const vl = -W, vr = W / viewZoom() + W;
     const a = Math.max(0, (vl - sx0) / k), b = Math.min(M.w, (vr - sx0) / k);
-    if (b > a) ctx.drawImage(I.achter, a, 0, b - a, M.h, sx0 + a * k, top, (b - a) * k, M.h * k);
+    if (b > a) ctx.drawImage(ach, a, 0, b - a, M.h, sx0 + a * k, top, (b - a) * k, M.h * k);
   }
   amPoortTeken(I, m, top, sx0);                          // de beestenpoorten die de arenameester opent (AM)
 }
@@ -51998,11 +52036,11 @@ function amLaad(){
   for (const k in AM.geluid){ const g = AM.geluid[k]; if (k !== 'vol') amSnd[k] = Array.isArray(g) ? g.map(maak) : maak(g); }
   amSnd.hek = geluidAan(new Audio('sounds/takelen.mp3'));
 }
-function amLaadLevel(lv){ if (lv && lv.arenaMeester){ amLaad(); hyLoad(); amPubLaad(); } }
+function amLaadLevel(lv){ if (lv && lv.arenaMeester){ amLaad(); if (!lv.arenaMeester.les) hyLoad(); if (!(lv.arenaPlaat && lv.arenaPlaat.leeg)) amPubLaad(); } }
 function amAan(){ return !!(arnAan() && level.arenaMeester && amImgs && !sandbox); }
 function amReset(){ if (amStem) try { amStem.pause(); } catch (e) {} am = null; }
 // het publiek op de tribune: het juichen (na de aankondiging en bij een gewonnen ronde)
-function amJuich(){ const a = amSnd && amSnd.juich; if (!a || a._weg) return; try { a.currentTime = 0; a.volume = AM.publiek.juich; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+function amJuich(){ const a = amSnd && amSnd.juich; if (!a || a._weg || arnLeeg()) return; try { a.currentTime = 0; a.volume = AM.publiek.juich; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 // en het geroezemoes als lus onder het hele level: een buffer via de AudioContext, het eind loopt over in het begin
 const amPub = { buf: null, laadt: false, bron: null, gain: null };
 function amPubLaad(){
@@ -52098,11 +52136,13 @@ function amBouw(){
   am = { lv: level, px: D.arena, thuis: D.arena, flip: true, alpha: 1, fase: 'wacht', anim: 'rug', fr: 0, t: 0, na: null,
          xfImg: null, xfT: 0, tijd: 0, speelT: 0, faseT: 0, zeg: '', zegT: 0, gesproken: 0, ronde: 0,
          zij: 0, zijDoel: 0, poort: [0, 0, 0], poortDoel: [0, 0, 0], poortT: [null, null, null], hy: [], verloren: false, banner: '', bannerT: 0 };
+  if (amLesLv()) amLesBouw();                       // de les (TUT_3): hij staat op de looprand en kijkt al naar de arena (AM_LES)
 }
 function amFase(f){ am.fase = f; am.faseT = 0; }
 function amNaarAmir(){ am.flip = playerX() > amWx(am.px); }   // zijn frames kijken naar links: gespiegeld als Amir rechts staat
 function amBij(){
   if (!am || dead) return false;
+  if (amLes() && am.fase === 'vraag') return true;   // de les: hij praat van boven, waar je ook staat (AM_LES)
   const A = CHAR_H * nowScale();
   return Math.abs(playerX() - amWx(am.px)) < AM.bij * A && ph < 0.5 * A;
 }
@@ -52113,14 +52153,15 @@ function amBij(){
 // Amir niet; tijdens de tekst kan hij weglopen.
 const AM_KEUZE = { blok: 0.4, neeRust: 1.2 };   // neeRust: zo lang na Not yet begint E geen nieuw gesprek
 function amGesprek(){ return amAan() && am && amBij() && (am.fase === 'groet' || am.fase === 'vraag'); }
-function amPaginas(){ return amCoop() ? AM.tekst.vraagCoop : AM.tekst.vraag; }
+function amPaginas(){ return amLes() ? amLesS.pag : amCoop() ? AM.tekst.vraagCoop : AM.tekst.vraag; }
 function amCoopKlaar(){ return amCoop() && pvp.coop.arena && pvp.coop.arena.klaar[pvp.mij]; }
 function amMenuOpen(){ return !!am && am.fase === 'vraag' && am.pag >= amPaginas().length - 1 && amTkKlaar(); }
-function amOpties(){ return [amCoopKlaar() ? 'Not ready' : 'Not yet', amCoop() ? 'Ready!' : 'Fight!']; }
+function amOpties(){ if (amLes()) return amLesS.opties; return [amCoopKlaar() ? 'Not ready' : 'Not yet', amCoop() ? 'Ready!' : 'Fight!']; }
 function amVraag(pag){ amFase('vraag'); am.pag = pag; am.zeg = ''; amTkZet(amPaginas()[pag], 0); }
 // E: praten, doorklikken en kiezen
 function amE(){
   if (!amAan() || !am || !amBij()) return false;
+  if (amLes()) return amLesE();                        // de les van de slangen (AM_LES)
   if (am.fase === 'vraag' || am.fase === 'groet'){ amVerder(); return true; }
   if (amCoop() && !(pvp.coop.arena && pvp.coop.arena.fase === 'wacht')) return false;   // de rondes lopen al
   if (am.fase === 'idle'){
@@ -52138,6 +52179,7 @@ function amVerder(){
   if (am.fase === 'groet'){ amStil(); amNaLus('praatUit'); amVraag(0); return; }
   if (am.pag < amPaginas().length - 1){ amVraag(am.pag + 1); return; }
   if (am.menuT < AM_KEUZE.blok) return;                 // het menu staat er net: nog niets
+  if (amLes()){ amLesKies(am.cur); return; }            // de les: elke rij heeft zijn eigen keuze (AM_LES)
   if (am.cur === 1) amJa(); else amNee();
 }
 function amJa(){
@@ -52147,6 +52189,7 @@ function amJa(){
 // Not yet (ook Esc): hij lacht je uit en wacht weer
 function amNee(){
   amStil();
+  if (amLes()){ amLesNee(); return; }
   if (amCoopKlaar()) arnKlaarDruk();                     // weer niet Ready
   if (am.fase === 'groet') amNaLus('praatUit');
   amFase('idle'); am.zeg = AM.tekst.nee; am.zegT = 3.2; amTkZet(am.zeg, 0);
@@ -52158,7 +52201,10 @@ function amToets(e){
   if (k === 'Escape'){ e.preventDefault(); if (!e.repeat) amNee(); return true; }
   if (k === 'e' || k === 'E' || k === 'Enter' || k === ' '){ e.preventDefault(); if (!e.repeat) amVerder(); return true; }
   if (!menu) return false;                               // tijdens de tekst: lopen (weglopen) en de rest gewoon
-  if (['ArrowUp', 'ArrowDown', 'w', 'W', 's', 'S'].includes(k)){ e.preventDefault(); am.cur = k === 'ArrowUp' || k === 'w' || k === 'W' ? 0 : 1; return true; }
+  if (['ArrowUp', 'ArrowDown', 'w', 'W', 's', 'S'].includes(k)){   // een rij omhoog of omlaag (de les heeft er meer dan twee)
+    e.preventDefault(); const n = amOpties().length, op = k === 'ArrowUp' || k === 'w' || k === 'W';
+    am.cur = Math.max(0, Math.min(n - 1, (am.cur || 0) + (op ? -1 : 1))); return true;
+  }
   if (MOVE.has(k)){ e.preventDefault(); return true; }   // in het menu loopt Amir niet
   return false;
 }
@@ -52166,6 +52212,7 @@ function amToets(e){
 function amKies(i){
   if (!am) return;
   if (am.fase === 'idle') amE();
+  if (amLes() && am.fase !== 'vraag') return;
   if (am.fase === 'groet' || am.fase === 'vraag'){ amVraag(amPaginas().length - 1); amTkAf(); am.menuT = AM_KEUZE.blok; am.cur = i; amVerder(); }
 }
 // het hek van de linker zijpoort voor ARN (arnLift): 0 dicht
@@ -52173,7 +52220,7 @@ function amZij(){ return am && am.lv === level ? am.zij : 0; }
 function amStap(dt){
   if (!level || !level.arenaMeester || sandbox){ if (am) am = null; amPubStap(false); return; }
   if (!amAan()){ amPubStap(false); return; }        // Co-op: het team is (nog) niet in de arena (ARN_COOP)
-  amPubStap(running && !laadWacht);                // het publiek: zolang het level speelt
+  amPubStap(running && !laadWacht && !arnLeeg());  // het publiek: zolang het level speelt (de lege arena heeft er geen)
   if (!am || am.lv !== level) amBouw();
   const A = CHAR_H * nowScale(), M = arnMeta, P = M.poorten, vPx = AM.v * M.amir;
   am.tijd += dt; am.faseT += dt;
@@ -52206,7 +52253,8 @@ function amStap(dt){
   const f = am.fase;
   // hij draait zich om zodra hij in beeld is en het level even speelt (Amir komt net de poort uit)
   if (f === 'wacht' && am.speelT >= AM.draaiNa && Math.abs(amWx(am.px) - arnCamKlem(kijkMidden())) < 0.42 * W / viewZoom()){ amFase('draai'); amAnim('draai'); }
-  if ((f === 'vraag' || f === 'groet') && Math.abs(playerX() - amWx(am.px)) > AM.weg * A){ if (f === 'groet') amNaLus('praatUit'); amFase('idle'); am.zeg = ''; }
+  if (amLes()){ amLesStap(dt); if (!am) return; }   // de les: zijn eigen rondes en poorten (AM_LES); na een restart is am weg
+  if (!amLes() && (f === 'vraag' || f === 'groet') && Math.abs(playerX() - amWx(am.px)) > AM.weg * A){ if (f === 'groet') amNaLus('praatUit'); amFase('idle'); am.zeg = ''; }
   if (f === 'groet' && am.faseT >= (am.zegDuur || 3) && am.anim === 'praat' && !am.naLus) amNaLus('praatUit');   // uitgesproken: hij wacht op E
   if (f === 'spreek' && am.faseT >= (am.zegDuur || 11) + 0.2 && am.anim === 'spreek' && !am.naLus){ amNaLus('spreekUit'); amJuich(); }
   if (f === 'weg' || f === 'terug'){
@@ -52222,16 +52270,16 @@ function amStap(dt){
       if (am.px >= am.thuis){ am.px = am.thuis; am.alpha = 1; amFase('idle'); amNaarAmir(); amAnim('idle'); }
     }
   }
-  if (f === 'weg' || f === 'vecht') amPoortStap(dt);
-  { const R = AM.raam, daar = (am.fase === 'vecht' && am.faseT >= R.na) || am.fase === 'gewonnen';   // in het raam, of weer weg
+  if ((f === 'weg' || f === 'vecht') && !amLes()) amPoortStap(dt);
+  { const R = AM.raam, daar = !amLes() && ((am.fase === 'vecht' && am.faseT >= R.na) || am.fase === 'gewonnen');   // in het raam, of weer weg
     am.raamA = Math.max(0, Math.min(1, (am.raamA || 0) + (daar ? dt / R.in : -dt / R.uit))); }
   // de ronde: alle drie dood (in Co-op beslist de host, arnHostStap)
-  if ((f === 'vecht' || f === 'weg') && !amCoop()){
+  if ((f === 'vecht' || f === 'weg') && !amCoop() && !amLes()){
     am.hy = am.hy.filter(h => h.state !== 'gone' && hyenas.indexOf(h) >= 0 && h.state !== 'dood');
     if (f === 'vecht' && am.poortT.every(t => t === 'uit') && !am.hy.length && !dead) amFase('gewonnen');
     if (dead && !am.verloren){ am.verloren = true; amZeg('verlies'); }
   }
-  if (am.fase === 'gewonnen'){
+  if (am.fase === 'gewonnen' && !amLes()){
     if (am.faseT >= 0.9 && !am.winGezegd){
       am.winGezegd = true; amJuich(); am.ronde++; amZeg('win'); am.banner = 'Round won!'; am.bannerT = 3.6; am.poortDoel = [0, 0, 0]; amHek();
       if (amCoop()){                                 // Co-op: de stand van de drie rondes (ARN_COOP)
@@ -52303,7 +52351,7 @@ function amPoortStap(dt){
 function amTeken(groundY, scale, cx){
   if (!amAan() || !am || am.alpha <= 0.01) return;
   const b = amBeeld(); if (!b) return;
-  const A = CHAR_H * scale, k = A * AM.tall / AM.fig, x = amWx(am.px), nx = cx + (x - world), voet = groundY + 0.02 * A;
+  const A = CHAR_H * scale, k = A * AM.tall / AM.fig, x = amWx(am.px), nx = cx + (x - world), voet = groundY + 0.02 * A - amHoog(scale);
   if (nx < -W || nx > W / viewZoom() + W) return;
   // de schaduw op de grond: een zachte contactschaduw recht onder zijn voeten (die is er altijd, ook als de zon hoog staat)
   // en de zonnige ellips die van de zon af schuift (ZON_ELLIPS)
@@ -52325,7 +52373,8 @@ function amTeken(groundY, scale, cx){
 }
 // de beestenpoorten open: het donker achter de boog en het hek dat optakelt (in arnTeken, na de plaat, achter de personages)
 function amPoortTeken(I, m, top, sx0){
-  if (!amAan() || !am || !imgReady(I.achter)) return;
+  const ach = arnAchter();
+  if (!amAan() || !am || !imgReady(ach)) return;
   const k = m.k, Q = AM.poort;
   for (let i = 0; i < 3; i++){
     const u = am.poort[i]; if (u <= 0.001) continue;
@@ -52339,7 +52388,7 @@ function amPoortTeken(I, m, top, sx0){
     g.addColorStop(0, '#060403'); g.addColorStop(0.7, '#120c08'); g.addColorStop(1, '#2a1d12');   // de gang erachter, onderin wat licht van de arena
     ctx.fillStyle = g; ctx.fillRect(X(c - Q.half - 2), Y(Q.voet - Q.boog - 2), (Q.half * 2 + 4) * k, (Q.onder - Q.voet + Q.boog + 4) * k);
     const sy0 = Q.voet - Q.boog - 6, h = Q.onder - sy0, dy = u * u * (3 - 2 * u) * Q.reis;   // het hek uit de plaat, omhoog
-    ctx.drawImage(I.achter, c - Q.half - 3, sy0, Q.half * 2 + 6, h, X(c - Q.half - 3), Y(sy0 - dy), (Q.half * 2 + 6) * k, h * k);
+    ctx.drawImage(ach, c - Q.half - 3, sy0, Q.half * 2 + 6, h, X(c - Q.half - 3), Y(sy0 - dy), (Q.half * 2 + 6) * k, h * k);
     ctx.restore();
   }
 }
@@ -52375,7 +52424,8 @@ function amPaneel(tekst, n, keuze, verder){
   const P = AM_PANEEL, CW = cv.width, CH = cv.height, H = Math.min(CH, CW * 0.6);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = 'rgba(10,6,2,' + P.dim + ')'; ctx.fillRect(0, 0, CW, CH);
-  const w = Math.min(CW * 0.94, Math.max(CW * P.breed, H * 1.5)), h = H * P.hoog, x = (CW - w) / 2, y = CH - h - H * P.onder, r = h * 0.09;
+  const nk = keuze ? keuze.opties.length : 0, h0 = H * P.hoog;   // meer dan twee keuzes (de les, AM_LES): het venster wordt hoger
+  const w = Math.min(CW * 0.94, Math.max(CW * P.breed, H * 1.5)), h = Math.max(h0, nk * 0.4 * h0 + 0.16 * h0), x = (CW - w) / 2, y = CH - h - H * P.onder, r = h0 * 0.09;
   const rr = (X, Y, Wd, Hg, R) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(X, Y, Wd, Hg, R); else ctx.rect(X, Y, Wd, Hg); };
   ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = h * 0.18; ctx.shadowOffsetY = h * 0.05;
   const hg = ctx.createLinearGradient(0, y, 0, y + h); hg.addColorStop(0, '#5b3c22'); hg.addColorStop(1, '#3f2814');
@@ -52383,7 +52433,7 @@ function amPaneel(tekst, n, keuze, verder){
   ctx.lineWidth = Math.max(2, h * 0.02); ctx.strokeStyle = '#2a1a0b'; ctx.stroke();
   rr(x + h * 0.03, y + h * 0.03, w - h * 0.06, h - h * 0.06, r * 0.7); ctx.lineWidth = Math.max(1, h * 0.01); ctx.strokeStyle = 'rgba(176,138,74,0.7)'; ctx.stroke();
   // het portret: een cirkel links die boven het venster uitsteekt, met zijn hoofd en schouders van dit moment
-  const R = H * P.por, pcx = x + R * 0.82, pcy = y + h * 0.32;
+  const R = H * P.por, pcx = x + R * 0.82, pcy = y + h0 * 0.32;
   ctx.save(); ctx.beginPath(); ctx.arc(pcx, pcy, R, 0, Math.PI * 2); ctx.fillStyle = '#2b1a0e'; ctx.fill(); ctx.clip();
   const b = amBeeld();
   if (b){
@@ -52402,10 +52452,10 @@ function amPaneel(tekst, n, keuze, verder){
   rr(tx, ny, nw, nh, nh * 0.18); ctx.fillStyle = ng; ctx.fill(); ctx.lineWidth = Math.max(1.5, fs * 0.08); ctx.strokeStyle = '#3a2210'; ctx.stroke();
   ctx.fillStyle = '#3a2210'; ctx.fillText(naam, tx + fs * 0.7, ny + nh / 2 + 1);
   // de keuzes rechts: twee rijen, de gekozen rij licht op en draagt de E; tijdens het blok komen ze op (keuze.klaar)
-  const kw = keuze ? Math.min(w * 0.3, fs * 10.5) : 0, kx0 = x + w - kw - h * 0.12;
+  const kw = keuze ? Math.min(w * 0.32, fs * (nk > 2 ? 12.5 : 10.5)) : 0, kx0 = x + w - kw - h * 0.12;
   ctx.font = fs + 'px "Bree Serif", Georgia, serif';
   const regels = amTekstRegels(tekst, (keuze ? kx0 - h * 0.12 : x + w - h * 0.14) - tx).slice(0, 4);
-  ctx.fillStyle = '#f6e8c8'; amTkDeel(regels, n).forEach((l, i) => { if (l) ctx.fillText(l, tx, y + h * 0.3 + i * fs * 1.38); });
+  ctx.fillStyle = '#f6e8c8'; amTkDeel(regels, n).forEach((l, i) => { if (l) ctx.fillText(l, tx, y + h0 * 0.3 + i * fs * 1.38); });
   const pul = 0.5 + 0.5 * Math.sin(performance.now() / 300);
   if (verder){                                         // E kan verder: een knipperend driehoekje rechtsonder
     const d = fs * 0.42, vx = x + w - h * 0.16, vy = y + h * 0.8 + pul * fs * 0.12;
@@ -52413,10 +52463,10 @@ function amPaneel(tekst, n, keuze, verder){
     ctx.fillStyle = 'rgba(255,210,90,' + (0.55 + 0.45 * pul) + ')'; ctx.fill();
   }
   if (keuze){
-    const kh = h * 0.3, kl = keuze.klaar, mag = kl >= 1;
+    const kh = h0 * 0.3, kl = keuze.klaar, mag = kl >= 1;
     ctx.save(); ctx.globalAlpha *= kl;
     keuze.opties.forEach((t, i) => {
-      const Y = y + h * 0.13 + i * (kh + h * 0.1), aan = i === keuze.cur;
+      const Y = y + h0 * 0.13 + i * (kh + h0 * 0.1), aan = i === keuze.cur;
       rr(kx0, Y, kw, kh, kh * 0.18); ctx.fillStyle = aan ? '#3d2711' : '#2a1a0b'; ctx.fill();
       ctx.lineWidth = Math.max(1.5, kh * 0.06); ctx.strokeStyle = aan ? 'rgba(255,210,90,' + (mag ? 0.7 + 0.3 * pul : 0.5) + ')' : '#8a6a36'; ctx.stroke();
       const ks = kh * 0.62, kxx = kx0 + kh * 0.2, ky = Y + (kh - ks) / 2;
@@ -52435,9 +52485,19 @@ function amPaneel(tekst, n, keuze, verder){
   }
   ctx.restore();
 }
+// wat hij zegt als ondertitel onder in beeld (van de tribune, of in de les als hij buiten beeld staat)
+function amOndertitel(zeg){
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const fs = Math.round(cv.height * 0.03); ctx.font = fs + 'px "Bree Serif", Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const kop = AM.naam.tekst + ': ', t = kop + zeg, w = ctx.measureText(t).width + fs * 1.6, y = cv.height * 0.86;
+  ctx.globalAlpha = Math.min(1, am.zegT / 0.4);
+  ctx.fillStyle = 'rgba(20,12,6,0.72)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cv.width / 2 - w / 2, y - fs, w, fs * 2, fs * 0.5); else ctx.rect(cv.width / 2 - w / 2, y - fs, w, fs * 2); ctx.fill();
+  ctx.fillStyle = '#f6e8c8'; ctx.textAlign = 'left'; ctx.fillText(kop + zeg.slice(0, amTkN(zeg)), cv.width / 2 - w / 2 + fs * 0.8, y);   // de tekst bouwt op (AM_TK)
+  ctx.restore();
+}
 function amNaTeken(groundY, scale, cx){
   if (!amAan() || !am){ amBalkVerberg(false); return; }
-  const A = CHAR_H * scale, x = amWx(am.px), nx = cx + (x - world), kop = groundY - A * AM.tall;
+  const A = CHAR_H * scale, x = amWx(am.px), nx = cx + (x - world), kop = groundY - A * AM.tall - amHoog(scale);
   if (am.alpha > 0.3){
     let nh = 0;
     if (typeof mpNaamBak === 'function' && (amBij() || (am.fase !== 'idle' && am.fase !== 'wacht'))){
@@ -52447,7 +52507,7 @@ function amNaTeken(groundY, scale, cx){
       ctx.restore(); nh = b.h * 1.4;
     }
     let tekst = am.zegT > 0 ? am.zeg : '';
-    const gesprek = amBij() && (am.fase === 'groet' || am.fase === 'vraag');   // het gesprek met Amir: het dialoogvenster onderin (AM_PANEEL)
+    const gesprek = amBij() && (am.fase === 'groet' || am.fase === 'vraag');   // het gesprek met Amir: het dialoogvenster onderin (AM_PANEEL); in de les van overal (amBij)
     amBalkVerberg(gesprek);
     if (gesprek){                                     // de tekst bouwt op (AM_TK); in Co-op met de stand van Ready (arnVraagTekst)
       const menu = amMenuOpen(), kt = am.tk ? am.tk.tekst : '';
@@ -52456,7 +52516,8 @@ function amNaTeken(groundY, scale, cx){
       tekst = '';
     }
     else if (am.fase === 'idle' && amBij() && !tekst) tekst = 'Press E to talk';
-    if (tekst) kivWolk(nx, kop - 10 - nh, tekst, 1, amTkN(tekst));
+    if (tekst && amLes() && (nx < 0 || nx > W / viewZoom())) amOndertitel(tekst);   // de les: staat hij buiten beeld, dan onderin
+    else if (tekst) kivWolk(nx, kop - 10 - nh, tekst, 1, amTkN(tekst));
     else if (am.fase === 'idle' && !gesprek){                      // een gouden ! zolang hij op je wacht
       const y = kop - 0.3 * A - nh + Math.sin(performance.now() / 260) * 0.03 * A;
       ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -52464,15 +52525,7 @@ function amNaTeken(groundY, scale, cx){
       ctx.lineWidth = Math.max(2, 0.025 * A); ctx.strokeStyle = '#3a2210'; ctx.strokeText('!', nx, y);
       ctx.fillStyle = '#ffd25a'; ctx.fillText('!', nx, y); ctx.restore();
     }
-  } else if (am.zegT > 0 && am.zeg){                               // van de tribune: onder in beeld, als ondertitel
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const fs = Math.round(cv.height * 0.03); ctx.font = fs + 'px "Bree Serif", Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const kop = AM.naam.tekst + ': ', t = kop + am.zeg, w = ctx.measureText(t).width + fs * 1.6, y = cv.height * 0.86;
-    ctx.globalAlpha = Math.min(1, am.zegT / 0.4);
-    ctx.fillStyle = 'rgba(20,12,6,0.72)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cv.width / 2 - w / 2, y - fs, w, fs * 2, fs * 0.5); else ctx.rect(cv.width / 2 - w / 2, y - fs, w, fs * 2); ctx.fill();
-    ctx.fillStyle = '#f6e8c8'; ctx.textAlign = 'left'; ctx.fillText(kop + am.zeg.slice(0, amTkN(am.zeg)), cv.width / 2 - w / 2 + fs * 0.8, y);   // de tekst bouwt op (AM_TK)
-    ctx.restore();
-  }
+  } else if (am.zegT > 0 && am.zeg) amOndertitel(am.zeg);          // van de tribune: onder in beeld, als ondertitel
   if (am.bannerT > 0 && am.banner){                                // de melding van de ronde, groot bovenin
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     const fs = Math.round(cv.height * 0.075), y = cv.height * (amCoop() ? 0.3 : 0.2);   // in Co-op onder de balk met de ronde en het goud
@@ -52481,10 +52534,155 @@ function amNaTeken(groundY, scale, cx){
     ctx.lineWidth = fs * 0.12; ctx.strokeStyle = '#3a2210'; ctx.strokeText(am.banner, cv.width / 2, y);
     ctx.fillStyle = '#ffd25a'; ctx.fillText(am.banner, cv.width / 2, y);
     ctx.font = Math.round(fs * 0.36) + 'px "Bree Serif", Georgia, serif'; ctx.lineWidth = fs * 0.05;
-    const sub = am.bannerSub != null ? am.bannerSub : 'Round ' + am.ronde + '  |  talk to the Arena Master for the next one';
+    const sub = am.bannerSub != null ? am.bannerSub : 'Round ' + am.ronde + '  |  talk to the Arena Master for the next one';   // de les zet zijn eigen bannerSub (AM_LES)
     ctx.strokeText(sub, cv.width / 2, y + fs * 0.75); ctx.fillStyle = '#f6e8c8'; ctx.fillText(sub, cv.width / 2, y + fs * 0.75);
     ctx.restore();
   }
+}
+
+// ---- de les van de arenameester: The Snake Pit (AM_LES, TUT_3, Tom, 13-12-2026) ----
+// De derde tutorial (Rites of the Hunt): de lege arena, Mfalme Mchanga boven op de looprand helemaal links, Amir rechts. Een
+// ronde per slang: hij legt hem uit in pagina's (het gesprek van AM, van overal te lezen) en vraagt Ready? (Not yet of
+// Fight!). Dan gaat een beestenpoort open en komt de slang eruit (uit het donker, amIn). Alles dood: Round won!, en hij
+// vraagt wat je wilt: een ronde opnieuw of de volgende (de keuzelijst groeit met wat je gedaan hebt, onthouden in
+// AM_LES.sleutel). Ga je dood, dan geen doodscherm: na de val begint het level opnieuw (restart) en zegt hij "Don't worry,
+// try again!" bij dezelfde ronde. Not yet of Esc: hij wacht; loop naar hem toe en E praat weer. De slangen zijn de gewone
+// (zwart, knock, fosfor), alleen met een naam van de arenameester: Nightfang, Moonwind Viper (uit het fictieve
+// Rwenzara-gebergte) en Stoneglow.
+const AM_LES = {
+  sleutel: 'amir.slangLes',     // hoeveel rondes ooit gewonnen (0 tot 3): die mag je opnieuw kiezen
+  begin: 1.2,                   // zoveel s nadat het level speelt begint hij te praten
+  dicht: 1.8,                   // zoveel s nadat de slang eruit is zakt het hek weer dicht
+  wonNa: 2.4,                   // zoveel s na de laatste kill vraagt hij wat je wilt
+  doodNa: 1.0,                  // zoveel s nadat Amir ligt begint de ronde opnieuw (geen doodscherm)
+  // de rondes: welke slang, uit welke poort (0 links, 1 midden, 2 rechts) en wanneer na Fight!
+  rondes: [
+    { naam: 'Nightfang', slang: 'zwart', uit: [ {poort: 1, na: 0.8} ],
+      pag: ['First, the one that kills. The Nightfang. Many wives in Ishmul wear black because of this one.',
+            'It does not need to bite you, little one. It spits, and its venom burns like fire through dry grass.',
+            'Keep your feet moving and the venom finds only sand. Or roll, at the right moment. Not like a drunk goat.',
+            'To kill it, throw your spear. Or walk up close and look it in the eye. Brave or stupid, we will see.'],
+      win: 'The Nightfang is dead, and no widow today! Not bad, little one.' },
+    { naam: 'Moonwind Vipers', slang: 'knock', uit: [ {poort: 1, na: 0.8}, {poort: 0, na: 2.2} ],
+      pag: ['Now, something very rare. The Moonwind Viper, from the Rwenzara, the Mountains of the Moon. Few men climb there. Fewer come back with one of these.',
+            'Its venom does not hurt you. Not one drop. But there is a silent strength in it...',
+            'It shoots you away! Hahaha! Like the wind that falls from the mountains of the moon.',
+            'And because I like you, I give you two of them. Bahati njema!'],
+      win: 'Ha! You flew, but you came back down. The Moonwind Vipers are done.' },
+    { naam: 'Stoneglow', slang: 'fosfor', uit: [ {poort: 1, na: 0.8} ],
+      pag: ['And last, my favourites. The Stoneglow. When it bites, you turn to stone. And so does it, for a little while.',
+            'They bite softer than the Nightfang spits, only half a life. But they never come alone. Always three.',
+            'Your throwing spear? Useless. It bounces off like rain off a rock.',
+            'One more secret, only for you. When they come for you, get low. Press down and sit still, like you are a stone already.',
+            'Their own venom wakes up and turns them to stone. But look at them, little one! Turn your back and nothing happens.'],
+      win: 'You have met all my snakes and you still walk. Remember this name, sand: Amir!' }
+  ],
+  tekst: {
+    intro: ['So, the little hunter wants to learn. Good. The sand is a patient teacher... I am not.',
+            'The sand snake you already know. It bites, it dies. Boring!',
+            'But in my cages I keep three more. You will meet them, one each round.'],
+    klaar: 'Ready?',
+    terug: 'You again! Good. Which snake do you want to meet today?',
+    weer: 'Back already? Good. Which snake?',
+    verder: 'What now? The same snake again, or the next one?',
+    alles: 'Want to dance with one of them again?',
+    dood: "Ha! It got you. Don't worry, little one. Try again!",
+    nee: 'Take your time. Come to me when you are ready.',
+    open: 'Open the gate!'
+  }
+};
+let amLesS = null;                                     // de stand van de les; blijft over een restart heen (na de dood)
+function amLesLv(){ return !!(level && level.arenaMeester && level.arenaMeester.les && !sandbox); }
+function amLes(){ return amLesLv() && !!am && !!amLesS && amLesS.lv === level; }
+// hoe hoog hij staat: op de looprand (in de les), in schermpixels
+function amHoog(scale){ return amLesLv() && arnMeta ? (arnMeta.looprand - ARN.zak) * CHAR_H * scale / arnMeta.amir : 0; }
+function amLesGedaan(){ try { return Math.max(0, Math.min(AM_LES.rondes.length, parseInt(localStorage.getItem(AM_LES.sleutel) || '0', 10) || 0)); } catch (e) { return 0; } }
+function amLesGedaanZet(n){ if (n > amLesGedaan()) try { localStorage.setItem(AM_LES.sleutel, String(n)); } catch (e) {} }
+function amLesBouw(){
+  const oud = amLesS && amLesS.lv === level ? amLesS : null;   // na de dood: dezelfde ronde, en hij zegt "try again"
+  amLesS = { lv: level, r: oud ? oud.r : 0, na: oud ? oud.na : null, begon: false, pag: [], opties: [], keuzes: [], uit: [], lijst: [], doodT: 0 };
+  am.fase = 'idle'; am.anim = 'idle'; am.flip = true;
+}
+// de keuzelijst: Not yet en elke ronde tot de eerste die je nog niet won
+function amLesRondes(){
+  const g = amLesGedaan(), k = [{ t: 'Not yet', f: 'nee' }];
+  AM_LES.rondes.forEach((R, i) => { if (i <= g) k.push({ t: R.naam + (i >= g ? '  (new)' : ''), f: 'ronde', r: i }); });
+  return k;
+}
+function amLesVecht(){ return [{ t: 'Not yet', f: 'nee' }, { t: 'Fight!', f: 'vecht' }]; }
+function amLesPraat(pag, keuzes){
+  const L = amLesS; L.pag = pag; L.keuzes = keuzes; L.opties = keuzes.map(k => k.t);
+  amNaarAmir(); am.cur = 0; am.zeg = ''; am.zegT = 0;
+  if (am.anim !== 'praat' && am.anim !== 'praatIn') amAnim('praatIn', 'praat');
+  amVraag(0);
+}
+function amLesOpen(soort){
+  const L = amLesS, g = amLesGedaan(), T = AM_LES.tekst, R = AM_LES.rondes[L.r];
+  if (soort === 'dood') return amLesPraat([T.dood, T.klaar], amLesVecht());
+  if (soort === 'gewonnen') return amLesPraat([R.win, L.r === AM_LES.rondes.length - 1 ? T.alles : T.verder], amLesRondes());
+  if (!g){ L.r = 0; return amLesPraat((soort === 'start' ? T.intro : []).concat(AM_LES.rondes[0].pag, [T.klaar]), amLesVecht()); }
+  amLesPraat([soort === 'start' ? T.terug : T.weer], amLesRondes());
+}
+// E bij hem (in de les alleen als je onder hem staat, of tijdens het gesprek)
+function amLesE(){
+  if (am.fase === 'vraag'){ amVerder(); return true; }
+  if (am.fase !== 'idle') return false;                // tijdens het gevecht: E is voor je speer
+  if (am.zeg === AM_LES.tekst.nee && am.zegT > 0 && am.faseT < AM_KEUZE.neeRust) return true;
+  amLesOpen('terug'); return true;
+}
+function amLesKies(i){
+  const k = amLesS.keuzes[i]; if (!k) return;
+  if (k.f === 'nee') return amNee();
+  if (k.f === 'ronde'){ amLesS.r = k.r; amTkAf(); return amLesPraat(AM_LES.rondes[k.r].pag.concat([AM_LES.tekst.klaar]), amLesVecht()); }
+  // Fight!: hij roept de poort open, de banner zegt welke slang
+  const R = AM_LES.rondes[amLesS.r];
+  amStil(); amNaLus('praatUit'); amFase('vecht');
+  am.zeg = AM_LES.tekst.open; am.zegT = 2.4; amTkZet(am.zeg, 0);
+  am.banner = R.naam; am.bannerSub = 'Round ' + (amLesS.r + 1) + ' of ' + AM_LES.rondes.length; am.bannerT = 3.6;
+  amLesS.uit = R.uit.map(u => ({ poort: u.poort, na: u.na, st: null, t: 0 })); amLesS.lijst = [];
+}
+function amLesNee(){
+  if (am.anim === 'praat' || am.anim === 'praatIn') amNaLus('praatUit');
+  amFase('idle'); am.zeg = AM_LES.tekst.nee; am.zegT = 3.2; amTkZet(am.zeg, 0);
+}
+// een slang uit poort i, zoals in Co-op (arnSpawnPoort): hij komt uit het donker (amIn)
+function amLesSpawn(i, k){
+  const x = amWx(AM.poorten[i]), side = x > world ? 1 : -1;
+  let o;
+  if (k === 'fosfor') o = fosforGroep(x, side, 0, false).leden;
+  else { const sl = makeSnake(k); sl.x = x; sl.side = side; sl.base = 0; snakes.push(sl); o = [sl]; }
+  for (const e of o){ e.alpha = 0; e.amIn = 0; amLesS.lijst.push(e); }
+}
+function amLesLeeft(e){ return sbLeeft(e) && (snakes.indexOf(e) >= 0 || fosforSlangen.indexOf(e) >= 0); }
+function amLesStap(dt){
+  const L = amLesS, f = am.fase;
+  if (!L) return;
+  if (f === 'idle' && am.anim === 'idle') amNaarAmir();   // hij houdt Amir in het oog
+  // het begin: hij praat vanzelf (na de dood: try again, bij dezelfde ronde)
+  if (!L.begon && f === 'idle' && am.speelT >= AM_LES.begin && !dead){ L.begon = true; amLesOpen(L.na === 'dood' ? 'dood' : 'start'); L.na = null; }
+  // dood: geen doodscherm, na de val begint het opnieuw (restart, amLesBouw houdt de ronde vast)
+  if (dead){
+    L.doodT += dt;
+    const lig = neer ? neerDuur(neer.set) + AM_LES.doodNa : 2.5;
+    if (L.doodT >= lig){ L.na = f === 'vecht' ? 'dood' : null; restart(); }
+    return;
+  }
+  if (f === 'vecht'){
+    const R = AM_LES.rondes[L.r];
+    for (const u of L.uit){
+      if (u.st === null && am.faseT >= u.na){ u.st = 'op'; am.poortDoel[u.poort] = 1; amHek(); }
+      else if (u.st === 'op' && am.poort[u.poort] >= 0.85){ u.st = 'uit'; u.t = 0; amLesSpawn(u.poort, R.slang); }
+      else if (u.st === 'uit' && (u.t += dt) >= AM_LES.dicht){ u.st = 'dicht'; am.poortDoel[u.poort] = 0; amHek(); }
+    }
+    if (L.uit.every(u => u.st === 'uit' || u.st === 'dicht') && !L.lijst.some(amLesLeeft)){
+      amFase('gewonnen'); amLesGedaanZet(L.r + 1);
+      const laatst = L.r === AM_LES.rondes.length - 1;
+      if (laatst) tutGehaald(2);                    // het vinkje op The Snake Pit (Rites of the Hunt)
+      am.banner = laatst ? 'Snake Pit conquered!' : 'Round won!'; am.bannerSub = R.naam; am.bannerT = 3.6;
+      for (const u of L.uit) if (u.st !== 'dicht'){ u.st = 'dicht'; am.poortDoel[u.poort] = 0; }
+    }
+  }
+  if (f === 'gewonnen' && am.faseT >= AM_LES.wonNa) amLesOpen('gewonnen');
 }
 
 // ---- de arena in Co-op: Ishmul, via de Water Court naar Mfalme Mchanga (ARN_COOP, Tom, 13-12-2026) ----
@@ -54066,6 +54264,7 @@ function amirSterf(lig){
   const B = neerBank[set];
   neer = B && imgReady(B[0]) && imgReady(B[B.length - 1]) ? { set, t: lig ? neerDuur(set) : 0, i: lig ? NEER.sets[set].n - 1 : 0, scherm: false } : null;
   if (pvp) return;                                   // Co-op en Duel: geen doodscherm (pvpStap)
+  if (amLesLv()) return;                             // de les van de arenameester: na de val dezelfde ronde opnieuw (AM_LES)
   if (!neer || lig){ deadEl.classList.add('on'); if (neer) neer.scherm = true; }
 }
 function neerStap(dt){
@@ -54074,7 +54273,7 @@ function neerStap(dt){
   neer.t += dt;
   neer.i = neerFrame(neer.set, neer.t);
   if (neer.sb && neer.t >= neerDuur(neer.set) + NEER.sbLig){ dead = false; neer = null; return; }   // de sandbox: weer opstaan
-  if (!pvp && !neer.scherm && neer.t >= neerDuur(neer.set) + NEER.scherm){ neer.scherm = true; deadEl.classList.add('on'); }
+  if (!pvp && !amLesLv() && !neer.scherm && neer.t >= neerDuur(neer.set) + NEER.scherm){ neer.scherm = true; deadEl.classList.add('on'); }
 }
 // de sandboxknoppen: de val met een gekozen set, zonder doodscherm, en daarna weer opstaan
 function neerSandbox(set){
@@ -72944,7 +73143,7 @@ document.getElementById('dkbrrechts').onclick = () => broekWissel(1);
 // 2. zie: zodra je in beeld komt stoppen ze ineens en kijken ze je aan, even maar;
 // 3. aanval: dan komen ze op je af, snel, en ze bijten kort na elkaar.
 //
-// Het trucje is bukken zodra ze gaan bewegen. Zit je gebukt stil terwijl ze op je af komen,
+// Het trucje is bukken zodra ze gaan bewegen, en ze aankijken (fosforKijkt). Zit je gebukt stil terwijl ze op je af komen,
 // dan zien ze je niet meer en verstenen ze allemaal. Dat duurt kort (FOSFOR.steen): genoeg om
 // er een te raken, niet om ze allemaal te halen. Daarna neem je afstand en begint het opnieuw.
 // Zat je al gebukt voor ze vertrokken, dan werkt het niet: ze weten dan waar je zit.
@@ -73112,6 +73311,12 @@ function makeFosfor(x, side){
 // Een groep van drie rond plek x. Ze beginnen te kronkelen, elk in een andere fase, en
 // wachten tot je langskomt.
 const fosforGroepen = [];
+// het trucje werkt alleen als Amir de dichtstbijzijnde aankijkt, overal (Tom, 13-12-2026)
+function fosforKijkt(leden){
+  if (!leden.length) return true;
+  let d = null; for (const s of leden) if (d === null || Math.abs(s.x - world) < Math.abs(d.x - world)) d = s;
+  return Math.abs(d.x - world) < 20 || Math.sign(d.x - world) === facing;
+}
 function fosforGroep(x, side, base, klim){
   const g = { c: x, fase: 'rond', t: 0, zag: true, leden: [] };
   for (let i = 0; i < FOSFOR.groep; i++){
@@ -73221,7 +73426,7 @@ function fosforGroepStap(g, dt){
   }
   if (g.fase === 'aanval'){
     if (!amirStil()) g.zag = true;
-    if (g.zag && fosforStilT >= FOSFOR.stil){         // het trucje: ze zien je niet meer
+    if (g.zag && fosforStilT >= FOSFOR.stil && fosforKijkt(leden)){   // het trucje: ze zien je niet meer
       for (const s of leden) if (s.state === 'aanval' || s.state === 'dreig') fosforVersteen(s, FOSFOR.steen);
     }
   }
@@ -79982,7 +80187,7 @@ function toMenu(){
   barEl.classList.add('hide');
   startEl.classList.remove('off');
   if (pvpTerug){ pvpTerug = false; showMenu('menuPvp'); hudToon(); return; }
-  if (levelList === TUT_LEVELS){ showMenu('menuChoose'); hudToon(); return; }   // de tutorial komt uit Single Player
+  if (levelList === TUT_LEVELS){ tutKnopToon(); showMenu('menuRites'); hudToon(); return; }   // de tutorial komt uit Rites of the Hunt (Single Player)
   showMenu(levelList === KLEI_LEVELS ? 'menuKlei' : levelList === BAB_LEVELS ? 'menuBab' : levelList === MUR_LEVELS ? 'menuMur' : levelList === REI_LEVELS ? 'menuRei' : levelList === REINA_LEVELS ? 'menuReina' : levelList === STAD_LEVELS ? 'menuStad' : levelList === STOK_LEVELS ? 'menuStok' : levelList === RW_LEVELS ? 'menuRw' : 'menuTest');
   hudToon();
 }
@@ -80345,8 +80550,8 @@ function readLevel(txt){
            // de dorpeling met de zak en de waterdraagster op een straat van de stad (Stad 18, zie volkStad)
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
-           arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}) } : undefined,
-           arenaMeester: o.arenaMeester ? { arena: Number(o.arenaMeester.arena) || 1500 } : undefined,
+           arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
+           arenaMeester: o.arenaMeester ? { arena: Number(o.arenaMeester.arena) || 1500, ...(o.arenaMeester.les ? { les: String(o.arenaMeester.les) } : {}) } : undefined,   // les: The Snake Pit (AM_LES)
            opblokken: Array.isArray(o.opblokken) ? o.opblokken.map(b => ({ x: Number(b.x) || 0, k: OPBLOK.soorten[b.k] ? String(b.k) : 'laag', f: b.f ? 1 : 0, arena: b.arena != null ? Number(b.arena) : undefined, op: Number.isFinite(Number(b.op)) && b.op !== null ? Number(b.op) : undefined, kv: b.kv === true ? true : undefined })) : undefined,
            // de dadelverkoper die rondloopt in Co-op (Ishmul, jasVredeStap): {x, gebied: {l, r}}
            dadelVerkoper: o.dadelVerkoper ? { x: Number(o.dadelVerkoper.x), ...(o.dadelVerkoper.gebied ? { gebied: { l: Number(o.dadelVerkoper.gebied.l), r: Number(o.dadelVerkoper.gebied.r) } } : {}) } : undefined,
@@ -82251,7 +82456,7 @@ function testToon(){
   if (b){ b.textContent = open ? 'Verberg oude tests' : 'Oude tests'; b.style.display = grens > 0 ? '' : 'none'; }
 }
 function showMenu(which){
-  for (const id of ['menuRol','menuMain','menuChoose','menuEpisodes','menuInstellingen','menuSurvival','menuLab','menuTest','menuStok','menuRw','menuBab','menuMur','menuElite','menuRei','menuReina','menuStad','menuKlei','menuPvp'])
+  for (const id of ['menuRol','menuMain','menuChoose','menuRites','menuEpisodes','menuInstellingen','menuSurvival','menuLab','menuTest','menuStok','menuRw','menuBab','menuMur','menuElite','menuRei','menuReina','menuStad','menuKlei','menuPvp'])
     document.getElementById(id).classList.toggle('on', id === which);
   // op een subscherm staat de titel compacter (zie #start.submenu)
   document.getElementById('start').classList.toggle('submenu', which !== 'menuMain' && which !== 'menuRol');
@@ -82273,13 +82478,15 @@ buildCards(document.getElementById('cardsReina'), REINA_LEVELS);
 document.getElementById('btnLevels').onclick = () => { tutKnopToon(); showMenu('menuChoose'); };
 // ---- de tutorial onder Single Player: The First Hunt (TUT_LEVELS), meteen spelen zonder kaartjes of tribekeuze ----
 // Is hij nog nooit uitgespeeld, dan licht de knop op met "Start here"; daarna staat er een vinkje (TUT_SLEUTEL).
-// Tutorial 2 (The Spear, TUT_2) heeft een eigen knop en een eigen vinkje; "Start here" staat op de eerste die nog niet gehaald is.
-const TUT_SLEUTEL = 'amir.tutGehaald', TUT_SLEUTELS = [TUT_SLEUTEL, 'amir.tut2Gehaald'];
+// Tutorial 2 (The Spear, TUT_2) en 3 (The Snake Pit, TUT_3) hebben elk een knop en een vinkje; "Start here" staat op de eerste
+// die nog niet gehaald is. Alle drie staan achter een knop onder Single Player: Rites of the Hunt (menuRites, Tom, 13-12-2026),
+// die "Start here" draagt zolang er een les open staat, en "3/3" als alles gehaald is.
+const TUT_SLEUTEL = 'amir.tutGehaald', TUT_SLEUTELS = [TUT_SLEUTEL, 'amir.tut2Gehaald', 'amir.tut3Gehaald'];
 function tutIsGehaald(i){ try { return localStorage.getItem(TUT_SLEUTELS[i || 0]) === '1'; } catch (e) { return false; } }
 function tutGehaald(i){ try { localStorage.setItem(TUT_SLEUTELS[i || 0], '1'); } catch (e) {} tutKnopToon(); }
 function tutKnopToon(){
   let start = false;                                 // "Start here" alleen op de eerste die nog open staat
-  [['btnTutorial', 'tutmerk'], ['btnTutorial2', 'tutmerk2']].forEach(([bid, mid], i) => {
+  [['btnTutorial', 'tutmerk'], ['btnTutorial2', 'tutmerk2'], ['btnTutorial3', 'tutmerk3']].forEach(([bid, mid], i) => {
     const b = document.getElementById(bid), m = document.getElementById(mid);
     if (!b || !m) return;
     const klaar = tutIsGehaald(i), nieuw = !klaar && !start;
@@ -82288,10 +82495,19 @@ function tutKnopToon(){
     m.className = 'tutmerk ' + (klaar ? 'klaar' : nieuw ? 'nieuw' : '');
     m.textContent = klaar ? '\u2713 Done' : nieuw ? 'Start here' : '';
   });
+  const rb = document.getElementById('btnRites'), rm = document.getElementById('ritesmerk');   // de knop onder Single Player
+  if (rb && rm){
+    const n = TUT_SLEUTELS.filter((_, i) => tutIsGehaald(i)).length, alles = n === TUT_SLEUTELS.length;
+    rb.classList.toggle('nieuw', !n);
+    rm.className = 'tutmerk ' + (alles ? 'klaar' : n ? 'nieuw' : 'nieuw');
+    rm.textContent = alles ? '\u2713 Done' : n ? n + '/' + TUT_SLEUTELS.length : 'Start here';
+  }
 }
 tutKnopToon();
 document.getElementById('btnTutorial').onclick = () => { setLevel(0, TUT_LEVELS); runReset(); talentKeuzeToon(() => beginPlay('normal')); };
 document.getElementById('btnTutorial2').onclick = () => { setLevel(1, TUT_LEVELS); runReset(); talentKeuzeToon(() => beginPlay('normal')); };
+document.getElementById('btnTutorial3').onclick = () => { setLevel(2, TUT_LEVELS); runReset(); talentKeuzeToon(() => beginPlay('normal')); };
+document.getElementById('btnRites').onclick = () => { tutKnopToon(); showMenu('menuRites'); };
 
 // ---- tester-logging: wie speelt wat (TLOG) ----
 // Bij de eerste start kiest de speler op het rolscherm (menuRol) Tester (met zijn naam) of, klein linksonder, Designer.
