@@ -4616,7 +4616,7 @@ document.getElementById('btnupdates').onclick = toonUpdates;
 // (met een HEAD, zonder cache) of het bestand op de server nieuwer is dan wat je speelt, en zet dan
 // bovenin een knopje. Een klik is een gewone herlaad: de service worker haalt de nieuwe HTML op
 // (zonder HTTP-cache, zie networkFirst in sw.js) en gooit alleen de sprites weg die veranderd zijn.
-const NIEUWE_VERSIE = { elke: 60000 };
+const NIEUWE_VERSIE = { elke: 60000, eerst: 5000 };
 async function nieuweVersieKijk(){
   if (!versieTijd || document.hidden || navigator.onLine === false) return;
   try {
@@ -4627,6 +4627,9 @@ async function nieuweVersieKijk(){
 }
 document.getElementById('nieuweversie').onclick = () => location.reload();
 setInterval(nieuweVersieKijk, NIEUWE_VERSIE.elke);
+// ook een keer kort na het openen: kwam de pagina toch uit de cache (trage lijn, of de server was net aan het
+// uitrollen), dan staat het knopje er meteen en niet pas na een minuut
+setTimeout(nieuweVersieKijk, NIEUWE_VERSIE.eerst);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) nieuweVersieKijk(); });
 document.getElementById('updsluit').onclick = () => document.getElementById('updates').classList.remove('on');
 
@@ -4683,6 +4686,23 @@ function cbKeuze(){                 // true | false | null (nog niet gekozen)
 }
 const cbCros = () => /\bCrOS\b/.test(navigator.userAgent || '');
 const CB_AAN = cbKeuze() ?? cbCros();          // wat er nu geladen is
+// ---- doeken in het werkgeheugen: wat eenmalig gebakken is overleeft een herstart van de grafische chip ----
+// Op een Chromebook met 4 GB loopt het geheugen van de videochip vol, en dan start Chrome zijn grafische kant opnieuw.
+// Het speelveld (#c) tekent elk beeld opnieuw en merkt daar niets van, en een plaatje van schijf pakt de browser zelf
+// opnieuw uit, maar een doek dat het spel een keer gebakken heeft (de deuren, Duka, de mensen op straat, de kar, de
+// slangen in hun kleur, stadBak) staat op de chip en komt leeg terug: weg tot de pagina herlaadt. Nagebootst met
+// tools/gpu_crash_test.js. Daarom krijgt met het profiel aan, of bij 4 GB of minder, elk los 2D-doek
+// willReadFrequently: Chrome houdt het dan in het werkgeheugen, en dat raakt een herstart van de chip niet. Het
+// speelveld zelf en de doeken in de pagina (de knoppen, de winkel) blijven op de chip (isConnected).
+const DOEK_CPU = CB_AAN || !!(navigator.deviceMemory && navigator.deviceMemory <= 4);
+(function(){
+  if (!DOEK_CPU || typeof HTMLCanvasElement === 'undefined') return;
+  const gc = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function(soort, opt){
+    if (soort === '2d' && !this.isConnected) opt = Object.assign({}, opt, { willReadFrequently: true });
+    return gc.call(this, soort, opt);
+  };
+})();
 function cbSchaal(){                 // 1 buiten het profiel, of als de speler 100% koos
   if (!CB_AAN) return 1;
   try { if (localStorage.getItem(CB.schaalSleutel) === '1') return 1; } catch (e) {}
@@ -45997,6 +46017,21 @@ function winkelLaad(){
   if (stadImgs && !stadImgs['gordijn_' + n]) stadImgs['gordijn_' + n] = im(STAD_DIR + GORDIJN.dir + n + '.png');
   binnenLaad();
   dukaLaad();                                    // de marktman, Duka (zie "de marktman")
+  wkkVoorLaad();
+}
+// De plaatjes van de winkelkamer zelf (de bordjes, labels, knoppen, het wapenrek, het plaatje van elk artikel en de
+// CSS-achtergronden van het doek en de knoppen) kwamen pas binnen als de winkel openging (wkkImg bij het tekenen). Op
+// trage wifi (de Chromebook in Co-op, 13-12-2026) stond de winkel dan vol lege plekken en meldde hij "Er ontbreekt een
+// plaatje". Nu vraagt winkelLaad ze bij het laden van het level, zodat de laadpoort erop wacht.
+function wkkVoorLaad(){
+  try {                                          // bij het opstarten kan MPC_WINKEL nog niet bestaan: dan bij het volgende level
+    for (const n of ['doek', 'hout', 'leer', 'munt', 'knop', 'label']) wkkImg('design/winkel_ui/' + n + '.png');
+    wkkImg('design/stad/wapenrek/wapenrek.png');
+    for (const q of MPC_WINKEL){
+      if (q.k === 'speer') continue;             // de speer van Amir is er al (javImg)
+      const src = wkkBeeldSrc(q); if (src) wkkImg(src);
+    }
+  } catch (e) {}
 }
 function winkelNodig(lv){ return !!(lv && Array.isArray(lv.binnen) && lv.binnen.some(b => b.winkel || (b.planken && b.planken.length))); }
 function winkelKlaar(){
@@ -51657,8 +51692,8 @@ const ARN_META = {"w":4000,"h":1144,"grond":1140,"amir":210,"poortAmir":213,"loo
 let arnMeta = null, arnImgs = null, arnT0 = 0;
 function arnLaad(){
   if (arnImgs) return;
-  arnImgs = { achter: loadAny([ARN.dir + 'achter3.webp']) };   // een nieuwe naam bij elke nieuwe plaat: nooit een oude plaat met nieuwe maten
-  for (const k of ['l', 'r']) for (const n of ['gevel', 'hek', 'toren', 'schaduw']) arnImgs[k + n] = loadAny([ARN.dir + 'poort_' + k + '_' + n + '5.webp']);   // versie 5: zon van rechts, de boog vlak naast de toren, de toren los, ronde buitenrand, een luik open
+  arnImgs = { achter: loadAny([ARN.dir + 'achter4.webp']) };   // een nieuwe naam bij elke nieuwe plaat: nooit een oude plaat met nieuwe maten
+  for (const k of ['l', 'r']) for (const n of ['gevel', 'hek', 'toren', 'schaduw']) arnImgs[k + n] = loadAny([ARN.dir + 'poort_' + k + '_' + n + (k === 'l' && n === 'gevel' ? '6' : '5') + '.webp']);   // links versie 6: het raam is een gat (AM.raam)   // versie 5: zon van rechts, de boog vlak naast de toren, de toren los, ronde buitenrand, een luik open
   arnMeta = ARN_META;                              // de maten staan in de code, zodat plaat en maten altijd samen live gaan
 }
 function arnLaadLevel(lv){ if (lv && lv.arenaPlaat) arnLaad(); amLaadLevel(lv); }   // en de arenameester (AM)
@@ -51767,6 +51802,7 @@ function arnVoorTeken(groundY, scale, cx){
   const m = arnMaat(scale), sx0 = cx + (m.L - world);
   for (const kant of ['l', 'r']){
     const P = m.M.poorten[kant], gev = arnImgs[kant + 'gevel'], tor = arnImgs[kant + 'toren'], g = arnPoortMaat(P, m, groundY, sx0);
+    if (kant === 'l') amRaamTeken(g);                  // achter het raam van de linker gevel: de kamer en de arenameester
     if (imgReady(gev)) ctx.drawImage(gev, g.x, g.y, P.w * g.s, P.h * g.s);
     if (imgReady(tor)){                                  // de toren een stukje naar voren: verschil in diepte met de gevel
       const A = CHAR_H * nowScale(), dy = ARN.toren * A, voet = g.y + P.h * g.s + dy, tx = kant === 'l' ? g.x + 120 * g.s : g.x + (P.w - 120) * g.s;
@@ -51801,6 +51837,12 @@ const AM = {
   uit: { praatUit: 'praatIn', spreekUit: 'spreekIn' },   // de weg terug: de inzet achterstevoren
   // de lus van praten en spreken begint in de pose waar de inzet eindigt: de weg terug wacht tot de lus rond is (amNaLus),
   // zodat er niets verspringt. Alle sets staan op een anker (tools/arenameester_knip.py, AX_EXTRA voor de omdraai-clip).
+  // het raam van de linker zijpoort (Tom, 13-12-2026): is hij door de zijpoort weg, dan komt hij even later in het raam
+  // zitten en kijkt hij het gevecht, en bij een gewonnen ronde praat hij daar; gaat hij terug de arena in, dan verdwijnt hij
+  // uit het raam. De gevel (poort_l_gevel6) heeft daar een gat; de kamer, hij en de schaduw van de latei worden ervoor
+  // getekend, het kozijn en de dagkant van de gevel liggen eroverheen. Alles in pixels van de gevel (607 x 964). Zijn plek
+  // komt uit het tooltje Zijpoort raam plaatsen: het anker (de voet) op x, y, schaal k, gespiegeld, iets donkerder.
+  raam: { x: 323, y: 266, w: 39, h: 143, kamer: '#1b120b', ax: 303.5, voet: 533.4, k: 0.535, flip: true, licht: 0.86, in: 1.3, uit: 0.9, na: 1.4 },
   lachPing: [8, 29],    // de lange lach: de lachbeelden heen en weer zolang zijn stem nog lacht
   publiek: { vol: 0.22, juich: 0.75, xf: 0.4 },   // het publiek: het geroezemoes als lus (AudioContext, naadloos), het juichen los
   schaduw: 0.8,         // de contactschaduw onder zijn voeten
@@ -52069,6 +52111,8 @@ function amStap(dt){
     }
   }
   if (f === 'weg' || f === 'vecht') amPoortStap(dt);
+  { const R = AM.raam, daar = (am.fase === 'vecht' && am.faseT >= R.na) || am.fase === 'gewonnen';   // in het raam, of weer weg
+    am.raamA = Math.max(0, Math.min(1, (am.raamA || 0) + (daar ? dt / R.in : -dt / R.uit))); }
   // de ronde: alle drie dood (in Co-op beslist de host, arnHostStap)
   if ((f === 'vecht' || f === 'weg') && !amCoop()){
     am.hy = am.hy.filter(h => h.state !== 'gone' && hyenas.indexOf(h) >= 0 && h.state !== 'dood');
@@ -52092,6 +52136,29 @@ function amStap(dt){
   // de hyena's komen uit het donker van hun poort (in Co-op ook de slangen, en de chasers uit het publiek)
   for (const L of [hyenas, snakes, fosforSlangen, bandieten])
     for (const h of L) if (h.amIn != null && h.amIn < 1 && h.state !== 'dood' && h.state !== 'dying'){ h.amIn = Math.min(1, h.amIn + dt / (L === bandieten ? ARN_COOP.chaserIn : 0.7)); h.alpha = h.amIn; }
+}
+// het raam: de kamer, de meester (idle; bij een gewonnen ronde praat hij) en de schaduw van de latei
+function amRaamTeken(g){
+  const R = AM.raam;
+  const x = g.x + R.x * g.s, y = g.y + R.y * g.s, w = R.w * g.s, h = R.h * g.s;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = R.kamer; ctx.fillRect(x, y, w, h);
+  const a = am && am.raamA || 0;
+  if (a > 0.01 && amImgs){
+    const nm = am.fase === 'gewonnen' && am.faseT < 4 ? 'praat' : 'idle', S = AM.sets[nm], L = amImgs[nm];
+    const im = L && L[Math.floor(am.tijd * 1000 / AM.ms) % S.n];
+    if (imgReady(im)){
+      const k = R.k * g.s, ax = g.x + R.ax * g.s, vy = g.y + R.voet * g.s;
+      ctx.globalAlpha = a; ctx.translate(ax, vy); ctx.scale(R.flip ? -1 : 1, 1);
+      ctx.drawImage(im, -S.ax * k, -S.g * k, S.w * k, S.h * k);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(12,8,5,' + (1 - R.licht).toFixed(2) + ')'; ctx.fillRect(x, y, w, h);   // binnen: iets donkerder
+    }
+  }
+  const lg = ctx.createLinearGradient(0, y, 0, y + 10 * g.s);       // de latei werpt schaduw naar binnen
+  lg.addColorStop(0, 'rgba(18,11,6,0.6)'); lg.addColorStop(1, 'rgba(18,11,6,0)');
+  ctx.fillStyle = lg; ctx.fillRect(x, y, w, 10 * g.s);
+  ctx.restore();
 }
 // een set is klaar (zonder lus): de volgende stap van zijn reeks
 function amKlaar(nm){
@@ -59480,7 +59547,12 @@ const HY = {
   // verticale verschuiving van de kop per lijfframe, in canvaspixels, plus is omlaag
   kopOff: [12, 12, 12, 14, 6, 8, 0, 0, -4, -17, -24, -30],
   // kopframes waarop de bek dichtklapt; daar valt telkens een hap te horen
-  hapFrames: [9, 16, 26]
+  hapFrames: [9, 16, 26],
+  // de dood van de gewone hyena: hij smakt uit de ren op de grond, schuift door en blijft liggen
+  // (enemies/hyena/dood/, uit de Grok-clip in dood/bron/, tools/hyena_dood_knip.py). Het laatste beeld blijft
+  // als lijk liggen, zonder te vervagen (de animatie-richtlijnen; LIJK_PLAFOND ruimt op als het er te veel worden).
+  // De tuig-skin heeft een eigen doodset met het tuig om; een skin zonder (wit) valt om en vervaagt zoals vroeger (HY_FALL_T).
+  dood: { n: 17, fps: 16 }
 };
 // Het haptempo: de fps van de koplaag tijdens de aanvalsren. Bijstellen doe je in
 // metadata.json (sets.ren_kop.fps); lukt lezen daarvan niet, dan geldt HY.fps.ren_kop.
@@ -59536,6 +59608,8 @@ function hyLoad(){
   if (hyGeladen) return;
   hyGeladen = true;
   hyLoadInto(hyImg, HY_DIRS);
+  hyImg.dood = Array.from({ length: HY.dood.n }, (_, i) =>   // alleen de gewone hyena heeft een doodset
+    loadQuiet(HY_DIRS.map(d => d + 'dood/dood_' + pad2(i) + '.png')));
   for (const s in hySkins) if (s !== 'zwart') hyLoadInto(hySkins[s], HY_SKIN_DIRS[s]);
 }
 function hyLoadSkin(s){                                    // pas laden als een level erom vraagt
@@ -59544,10 +59618,14 @@ function hyLoadSkin(s){                                    // pas laden als een 
   hySkins[s] = {};
   hyLoadInto(hySkins[s], HY_SKIN_DIRS[s]);
   // het tuig ligt bij de storm ook over de kop: een eigen laag per lijfframe, getekend na de kop
+  if (s === 'tuig') hySkins[s].dood = Array.from({ length: HY.dood.n }, (_, i) =>   // de dood met het tuig om (tools/hyena_tuig/dood_tuig.py)
+    loadQuiet(HY_SKIN_DIRS[s].map(d => d + 'dood/dood_' + pad2(i) + '.png')));
   if (s === 'tuig') hySkins[s].ren_tuig = Array.from({ length: HY.n.ren_lijf }, (_, i) =>
     loadQuiet(['enemies/hyena_tuig/ren_tuig/ren_tuig_' + pad2(i) + '.png']));
 }
 function hyBank(s){ return (s.skin && hySkins[s.skin]) || hyImg; }
+// de doodset van deze hyena, of null: dan valt hij om zoals vroeger (een skin zonder set, of nog niet geladen)
+function hyDoodSet(s){ const D = hyBank(s).dood; return D && D.length && imgReady(D[0]) ? D : null; }
 function hyLaadLevel(lv){
   if (!lv || !(lv.spawns || []).some(s => (s.kind || s.k) === 'hyenas')) return;
   hyLoad();
@@ -59587,6 +59665,8 @@ fetch(HY_META).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
 const HY_BITE_CLIP = { from: 15.35, to: 16.0 };
 const SFX_HYENA_BITE  = { src: 'sounds/hyena_bite.mp3',  from: HY_BITE_CLIP.from, to: HY_BITE_CLIP.to, vol: 0.95 };
 const SFX_HYENA_LAUGH = { src: 'sounds/hyena_laugh.mp3', from: 0,    to: 0,    vol: 0.8 };
+// zijn dood: een korte jank die wegzakt (ElevenLabs, getrimd en genormaliseerd), zacht, bij het begin van zijn dood
+const SFX_HYENA_DOOD  = { src: 'sounds/hyena_dood.mp3',  from: 0,    to: 0,    vol: 0.4 };
 function hyVoices(sfx, n){
   return Array.from({ length: n }, (_, i) => {
     const a = geluidAan(new Audio());
@@ -59596,8 +59676,9 @@ function hyVoices(sfx, n){
   });
 }
 const hySnd = new Map([[SFX_HYENA_BITE,  hyVoices(SFX_HYENA_BITE, 4)],
-                       [SFX_HYENA_LAUGH, hyVoices(SFX_HYENA_LAUGH, 2)]]);
-const hyTurn = new Map([[SFX_HYENA_BITE, 0], [SFX_HYENA_LAUGH, 0]]);
+                       [SFX_HYENA_LAUGH, hyVoices(SFX_HYENA_LAUGH, 2)],
+                       [SFX_HYENA_DOOD,  hyVoices(SFX_HYENA_DOOD, 3)]]);
+const hyTurn = new Map([[SFX_HYENA_BITE, 0], [SFX_HYENA_LAUGH, 0], [SFX_HYENA_DOOD, 0]]);
 function hyPlay(sfx){
   if (!wantSound) return;
   const pool = hySnd.get(sfx);
@@ -59740,6 +59821,15 @@ function updateHyena(s, dt, plats, cliff){
   s.t += dt;
 
   if (s.state === 'dood'){                          // omvallen en uitfaden, verder niets
+    if (s.doodNieuw === undefined){                 // een keer, bij het begin van zijn dood (ook bij een gast in Co-op)
+      s.doodNieuw = !!hyDoodSet(s);                 // de nieuwe dood, of omvallen zoals vroeger
+      hyPlay(SFX_HYENA_DOOD);                       // de jank valt op de klap; de smak op de grond volgt in beeld 3 tot 5
+    }
+    if (s.doodNieuw){                               // de nieuwe dood: smak, doorschuiven, en het lijk blijft liggen
+      s.doodT = (s.doodT || 0) + dt;
+      s.alpha = 1;
+      return;
+    }
     s.fall = Math.min(1, s.fall + dt / HY_FALL_T);
     s.alpha = 1 - s.fall;
     if (s.fall >= 1) s.state = 'gone';
@@ -59866,6 +59956,8 @@ function updateHyena(s, dt, plats, cliff){
 }
 function hyFrameImg(s){
   const B = hyBank(s);
+  if (s.state === 'dood' && s.doodNieuw && B.dood)          // de nieuwe dood: beeld voor beeld, het laatste blijft liggen
+    return B.dood[Math.min(HY.dood.n - 1, Math.floor((s.doodT || 0) * HY.dood.fps))];
   if (s.state === 'dood') return B.dreigen[0];              // hij valt om op dreigen_00
   if (s.state === 'telegraaf' || s.show === 'dreigen') return B.dreigen[s.dreig];
   return B.loop[s.frame];
@@ -59877,7 +59969,7 @@ function hitHyena(s){
   if (laagDood(s)) s.hp = 0;                       // de lage slag met de stokken: een hyena is in een klap dood
   hits++; hitsEl.textContent = hits; gifRaak(s, 'hyena');
   if (s.hp > 0){ s.inv = HY_INV_T; s.flash = 0.3; return true; }
-  s.flash = 0.25; s.fall = 0;
+  s.flash = 0.25; s.fall = 0; s.doodT = 0; s.doodNieuw = undefined;
   s.state = 'dood';                                 // ook midden in de storm: die stopt meteen
   vijandDood(false, s);
   return true;
@@ -77578,7 +77670,7 @@ function loop(now){
         ctx.globalAlpha = Math.max(0, s.alpha) * (hBlink ? 0.4 : 1);
         ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
         if (s.kvDiep > 0) kvDiepZet(s, hS);             // de karavaan: de verre hyena van een paar staat schuin erachter (KV)
-        if (s.state === 'dood'){
+        if (s.state === 'dood' && !s.doodNieuw){
           // dreigen_00 dat omvalt: een kwartslag naar zijn rugkant, om zijn poten heen.
           // Hij komt daarbij wat omhoog, anders zakt zijn achterkant door de grond.
           const p = Math.min(1, s.fall / 0.7);
@@ -82408,7 +82500,7 @@ function tlogVast(velden){
     if (P.fps.t > 1) velden.fps = { gem: Math.round(P.fps.n / P.fps.t), min: P.fps.min < Infinity ? Math.round(P.fps.min) : Math.round(P.fps.n / P.fps.t) };
     if (P.stil && P.stil.n) velden.stil = { n: P.stil.n, max: Math.round(P.stil.max * 1000), l: P.stil.l.sort((a, b) => a.t - b.t) };   // vastlopers: hoe vaak, en de langste in ms
     if (P.fps.t > 1 && filterTraagTot > P.filter0) velden.filterTraag = Math.round((filterTraagTot - P.filter0) / P.fps.t);   // tekenbeurten per seconde met een filter dat niet te bakken was (filterbak)
-    if (P.ping && P.ping.n) velden.ping = { gem: Math.round(P.ping.t / P.ping.n), max: Math.round(P.ping.max) };   // de ping in ms (Multiplayer)
+    if (P.ping && P.ping.n) velden.ping = { gem: Math.round(P.ping.t / P.ping.n), max: Math.round(P.ping.max), ...(P.ping.l ? { l: P.ping.l } : {}) };   // de ping in ms (Multiplayer)
     const rt = tlogRoute(); if (rt) velden.route = rt;             // welke weg de lijn nam
     if (P.terug) velden.terug = P.terug;
     if (Object.keys(P.raak).length) velden.raakMet = P.raak;       // treffers per wapen en aanval
@@ -91885,7 +91977,7 @@ function pvpSnelOpen(pe){
     dc.onopen = () => { if (pvp && pvp.peers[pe.p] === pe) pe.snel = dc; };
     dc.onclose = () => { if (pe.snel === dc) pe.snel = null; };
     dc.onerror = () => {};
-    dc.onmessage = e => { let m = null; try { m = JSON.parse(e.data); } catch (f){} if (m) pvpVanPeer(pe, m); };
+    dc.onmessage = e => { let m = null; try { m = JSON.parse(e.data); } catch (f){} if (m){ Object.defineProperty(m, '_snel', { value: 1 }); pvpVanPeer(pe, m); } };   // _snel: kwam over het snelle kanaal (de pingpieken, pvpPiekNoteer); niet opsombaar, dus een doorgestuurd bericht neemt hem niet mee
     pe.snelDc = dc;
     if (dc.readyState === 'open') pe.snel = dc;
   } catch (e){}
@@ -92000,17 +92092,31 @@ function pvpAnderNu(p){ const A = pvp && pvp.anders[p]; return (A && (A.nu || A.
 function pvpDuelAnder(){ return pvp.spelers.find(p => p !== pvp.mij); }
 // de ping: 'pi' terugsturen als 'po' (alleen naar wie hem stuurde), en bij 'po' de reistijd heen en terug
 function pvpPingIn(m){
-  if (m.t === 'pi'){ const pe = pvp.peers[pvp.host ? m.p : 0]; if (pe) pvpStuurSnel(pe, { t: 'po', c: m.c, p: pvp.mij }); return true; }
+  if (m.t === 'pi'){ const pe = pvp.peers[pvp.host ? m.p : 0]; if (pe) pvpStuurSnel(pe, { t: 'po', c: m.c, p: pvp.mij, ks: m._snel ? 1 : 0 }); return true; }
   if (m.t === 'po'){
     const N = pvpNetVan(pvp.host ? m.p : 0), r = Math.max(0, pvpNu() - m.c) * 1000;
     N.ping = N.ping == null ? r : N.ping * 0.7 + r * 0.3;
     const P = tlog.potje;                          // voor de tester-log: de ping van deze poging (tlogVast)
-    if (P){ const q = P.ping || (P.ping = { n: 0, t: 0, max: 0 }); q.n++; q.t += r; if (r > q.max) q.max = r; }
+    if (P){ const q = P.ping || (P.ping = { n: 0, t: 0, max: 0 }); q.n++; q.t += r; if (r > q.max) q.max = r; if (r >= PVP_PIEK) pvpPiekNoteer(q, r, m); }
     N.pingT = pvpNu();
     pvpPingToon();
     return true;
   }
   return false;
+}
+// Een pingpiek voor de tester-log (ping.l, hooguit 6, de langste blijven): wanneer (t, de seconde in de poging), in welke
+// fase (f, tlogFase), over welk kanaal heen en terug (k: s is het snelle kanaal, b het betrouwbare van PeerJS) en wat er op
+// dat moment in het betrouwbare kanaal klaarstond: bb de kilobytes in het datakanaal zelf, bq de berichten in de wachtrij van
+// PeerJS. Een volle rij met een piek over het snelle kanaal wijst naar de verbinding die zich ophoopt, een lege naar de wifi.
+const PVP_PIEK = 1000;   // vanaf zoveel ms telt een ping als piek
+function pvpPiekNoteer(q, r, m){
+  const pe = pvp.peers[pvp.host ? m.p : 0], c = pe && pe.conn;
+  let bb = null, bq = null;
+  try { if (c && c.dataChannel) bb = Math.round(c.dataChannel.bufferedAmount / 1024); } catch (e){}
+  try { if (c && typeof c.bufferSize === 'number') bq = c.bufferSize; } catch (e){}
+  const l = q.l || (q.l = []);
+  l.push({ t: Math.round(tlog.potje.tijd), ms: Math.round(r), f: tlogFase(), k: (m.ks ? 's' : 'b') + (m._snel ? 's' : 'b'), bb, bq });
+  if (l.length > 6){ l.sort((a, b) => b.ms - a.ms); l.length = 6; }
 }
 // de ping van mijn lijnen: een gast naar de host, de host naar elke gast
 function pvpPings(){ return pvp ? (pvp.host ? pvpGasten() : [0]).map(p => pvp.nets[p] && pvp.nets[p].ping).filter(v => v != null).map(Math.round) : []; }

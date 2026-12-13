@@ -67,6 +67,9 @@ regel, lees dan die regel daar.
 16. **Kansen gaan met een knikkerzak** (marble bag), nooit met `Math.random() < kans`.
 17. **De telefoon ligt stil** (sinds 28-11-2026): niets voor bouwen, voorstellen of testen.
 18. **Goedgekeurde Grok-beelden staan in `bron/`**, met de Grok-ID in de naam; Tom downloadt ze zelf, jij stuurt de link naar de Grok-pagina.
+    **Een Grok-ID schrijf je altijd voluit** (36 tekens, zoals `be79e5a0-4d81-4ddc-aacf-fee22078caa2`), in notities, README's,
+    commits en de chat: met alleen de eerste 8 tekens vindt Grok de post niet terug. Een korte ID terugvinden: Geschiedenis in
+    Grok Imagine doorzoeken op de eerste 8 tekens.
 19. **Een kwetsbaar moment van een vijand beweegt**, nooit een stilstaand beeld.
 20. **De documentatie houd je zelf bij, elke taak, zonder dat Tom erom vraagt** (zie "Bijhouden").
 
