@@ -19,14 +19,20 @@ de camera die naar beneden kijkt) staat in het project in `claude/kar_overval.md
   meelopen in hun loopset (het tempo van de benen geschaald op `KV.natuur`), of stilstaan bij de stop (bandiet idle,
   schutter in de mikhouding, schildman in zijn wacht, hyena in een trage dreig-idle). Elke hyena begint op een eigen frame.
   `scheidMobs` en het opruimen van een verre hyena slaan een lid over.
-- **Verre kant**: `kvAchter: true` in de spawn. Hij staat iets hoger (`KV.diep`) en `kvVoorTeken` tekent na de vijanden de
-  kar nog eens in een strook om hem heen (`KV.achterHalf`), zodat hij achter de bak loopt.
+- **Verre kant**: `kvAchter: true` in de spawn. Hij staat iets hoger (`KV.diep`) en wordt in de verre laag getekend; daarna
+  tekent `kvTussenTeken` de kar nog eens in een strook om hem heen (`KV.achterHalf`), zodat hij achter de bak loopt.
+- **De lagen** (`kvLagen`, 13-12-2026): de vijandblokken in de tekenlus (hyena's tot en met zweepmannen) lopen met een
+  karavaan twee keer, met `kvLaagLijst`: eerst wie aan de verre kant loopt (`kvVerLid`: `kvAchter` in formatie, of een
+  hyena met `kvDiep` boven 0,5), dan `kvTussenTeken` (de dissel over de verre trekkers, de bak over de `kvAchter`-leden),
+  dan de rest. Elke vijand komt per beeld een keer aan de beurt; de bouten van de kruisboog alleen in de laatste laag.
+  Daarvoor lag de strook van de bak ook over een nabije hyena naast een verre schutter, en stond een verre mens voor een
+  nabije hyena omdat de mensen na de hyena's getekend worden.
 - **Alarm**: ziet een lid Amir (het zicht maakt hem wakker), of wordt er een geraakt of gedood, dan `kvAlarm`: de kar remt
   twee keer zo snel, alle leden zijn wakker en gewone vijanden, "The caravan guards spotted you!".
   Na het alarm blijven ze op jacht (`kvJacht`, op verzoek 13-12-2026): ze gaan niet terug in rust als ze je even niet
   zien (`zichtWaakMet`), dus een schutter die je kwijt is loopt je in zijn gewone tempo achterna in plaats van stil te
   blijven staan. Proef: `node tools/karavaan_schutter_test.js`.
-- **Paren hyena's**: de verre hyena van een paar (`kvVer: true`, eerst in de spawns, dus erachter getekend) loopt schuin
+- **Paren hyena's**: de verre hyena van een paar (`kvVer: true`, in de verre laag getekend) loopt schuin
   achter zijn maat, iets hoger en donkerder (`KV.ver`, `kvDiepZet`); bij alarm schuift hij in een halve seconde naar voren.
 - **Sack o' Fangs** (op verzoek, 13-12-2026): twee zakken achterop de kar achter de kist (`KV.zak`). Bij alarm vallen ze
   eraf, naar achteren tollend, en uit elke zak kruipt een slang die de spelers aanvalt; de soort komt uit een knikkerzak
@@ -168,10 +174,14 @@ paren, en een lange stok voorbij het voorste paar). Nu:
 - **De trekkers** krijgen een vaste plek aan de dissel (`kar.trek`, nabij en ver om en om, gesorteerd op hun plek in de
   spawn): de kont tegen het platform, het tweede paar tegen de koppen van het eerste. De rest van de escort schuift mee met
   de voor- of achterkant van de kar (`kvPlekVan`, `kar.voor`/`kar.achter` tegen `KV.oud`): voor de hyena's 0,53 Amir naar
-  achteren bij de grote, 1,83 bij de kleine; achter de kar 1,0 Amir naar voren bij de kleine. Zo hoeven de levels en de
+  achteren bij de grote, 1,83 bij de kleine; achter de kar 1,0 Amir naar voren bij de kleine.
+- **Elke hyena naast de kar trekt** (13-12-2026): `KV.trekZone` begint op -0,5 in plaats van 0,45. Veel puzzels van The
+  Heist zetten een hyena tussen -0,5 en 0,45; die viel buiten de trekkers en buiten het meeschuiven en liep onder de kar
+  door, op de wielen. Zijn er meer trekkers dan plekken aan de dissel, dan komt er een paar bij, een paarlengte (`kvPaar`)
+  verder naar voren, en schuift wie voor de hyena's loopt evenveel mee (`kvExtraParen`). Zo hoeven de levels en de
   puzzels van The Heist niet aangepast; de puzzels zijn met de oude plekken gemeten, de verschillen zijn klein.
-- **De verre trekker** (`kvDiep`, `kvTrek`) loopt aan de andere kant van de dissel: de hyena-tekenlus loopt via
-  `kvHyLijst` (eerst de verre trekkers, dan `KV_DISSEL`, waar `kvDisselTeken` de dissel nog eens tekent, dan de rest). Bij
+- **De verre trekker** (`kvDiep`, `kvTrek`) loopt aan de andere kant van de dissel: hij zit in de verre laag (`kvLagen`), en
+  `kvTussenTeken` tekent daarna met `kvDisselTeken` de dissel nog eens, voor de nabije laag. Bij
   alarm komen ze per paar naar voren (`m.kvLaag`, `KV.laag` s na elkaar) en lopen ze voor de dissel zodra `kvDiep` onder 0,5 is.
 - **De dissel** is het stuk van de plaat voorbij het platform (`kar.dissel.x`), getekend door `kvDisselLeg` en gedraaid om
   het eind van het platform. Bij alarm (`kvDisselLos`, ook bij een gast, `kvDisselStap` voor de gastcheck in `kvUpdate`)

@@ -20153,7 +20153,8 @@ const KV = {
              trek: [0.83, 1.18], voor: 1.67, achter: -1.62 }
   },
   oud: { voor: 3.5, achter: -2.63 },   // de plekken in de levels en puzzels gingen uit van de lange kar met deze voor- en achterkant
-  trekZone: [0.45, 3.3],       // een hyena met een plek hiertussen trekt de kar (aan de dissel); de kleine kar bij twee of minder
+  trekZone: [-0.5, 3.3],       // een hyena met een plek hiertussen trekt de kar (aan de dissel); de kleine kar bij twee of minder.
+                               // Vanaf -0,5: een hyena naast de bak liep anders onder de kar door (The Heist, 13-12-2026)
   val: { duur: 0.38, stuit: 0.22, geluid: 0.5, na: 0.1 },   // de dissel bij alarm: zo lang valt hij, zo hoog stuit hij terug, zo hard de plof, zo laat na het alarm
   laag: 0.3,                   // de verre hyena's komen bij alarm per paar naar voren, zoveel s na elkaar
   v: 170,                      // rijsnelheid (wereld-px/s): het loopje van de hyena (HY_WALK_SPD)
@@ -20210,11 +20211,19 @@ function kvKarKies(K){
 function kvKarImg(){ return kv && kvImgs[kv.karSoort]; }
 // de plek van een lid naast deze kar: de trekkers op de vaste plekken aan de dissel (nabij en ver om en om), de rest
 // schuift mee met de voor- of achterkant van de kar (de plekken gingen uit van de lange kar, KV.oud)
-function kvPlekVan(sp, trekI){
+// Zijn er meer trekkers dan plekken aan de dissel, dan komt er een paar bij, een paarlengte verder naar voren
+// (kvPaar), en schuift wie voor de hyena's loopt evenveel mee
+function kvPaar(C){ return C.trek.length >= 4 ? C.trek[2] - C.trek[0] : 1.36; }
+function kvExtraParen(C, nTrek){ return Math.max(0, Math.ceil((nTrek - C.trek.length) / 2)); }
+function kvPlekVan(sp, trekI, nTrek){
   const C = kv.kar;
-  if (trekI != null && trekI < C.trek.length) return { plek: C.trek[trekI], ver: trekI % 2 === 1 };
+  if (trekI != null){
+    const i = trekI < C.trek.length ? trekI : C.trek.length - 2 + trekI % 2;   // het voorste paar, en verder naar voren
+    const erbij = trekI < C.trek.length ? 0 : Math.floor((trekI - C.trek.length) / 2) + 1;
+    return { plek: C.trek[i] + erbij * kvPaar(C), ver: trekI % 2 === 1 };
+  }
   let p = sp.kv;
-  if (p > KV.trekZone[1]) p += C.voor - KV.oud.voor;
+  if (p > KV.trekZone[1]) p += C.voor - KV.oud.voor + kvExtraParen(C, nTrek || 0) * kvPaar(C);
   else if (p < -0.5) p += C.achter - KV.oud.achter;
   return { plek: p, ver: !!sp.kvVer };
 }
@@ -20240,7 +20249,7 @@ function kvStart(){
   const trekkers = (level.spawns || []).filter(sp => sp.kv != null && kvTrekt(sp)).sort((a, b) => a.kv - b.kv);
   for (const sp of (level.spawns || [])){
     if (sp.kv == null) continue;
-    const ti = trekkers.indexOf(sp), pl = kvPlekVan(sp, ti >= 0 ? ti : null);
+    const ti = trekkers.indexOf(sp), pl = kvPlekVan(sp, ti >= 0 ? ti : null, trekkers.length);
     const x = kv.x + d * pl.plek * Aw, k = sp.kind || sp.k, side = -d;   // side: de frames kijken naar links, face = -side
     let m = null;
     if (k === 'hyenas'){                          // elk een eigen stap in de loop en de dreig-idle, geen klonen
@@ -20258,7 +20267,7 @@ function kvStart(){
     m.base = vloerBij(x, 0); m.face = d;
     zichtZet(m, sp); m.face = d;
     m.kvPlek = pl.plek; m.kvAchter = !!sp.kvAchter; m.kvDiep = pl.ver ? 1 : 0;
-    if (ti >= 0){ m.kvTrek = true; m.kvLaag = Math.floor(ti / 2); }   // trekt de kar: achter de dissel zolang hij ver is (kvHyLijst)
+    if (ti >= 0){ m.kvTrek = true; m.kvLaag = Math.floor(ti / 2); }   // trekt de kar: achter de dissel zolang hij ver is (kvLagen)
     kv.leden.push(m);
   }
 }
@@ -20595,7 +20604,7 @@ function kvDisselLeg(img, x0, y0, B, H){
   ctx.drawImage(img, cut, 0, C.w - cut, C.h, px, y0, (C.w - cut) * f, H);
   ctx.restore();
 }
-// de dissel nog eens, tussen de verre en de nabije hyena's in (kvHyLijst): zo lopen de verre aan de andere kant
+// de dissel nog eens, tussen de verre en de nabije laag in (kvTussenTeken): zo lopen de verre aan de andere kant
 function kvDisselTeken(groundY, scale, cx){
   const img = kvKarImg();
   if (!kv || kv.fase === 'wacht' || !imgReady(img)) return;
@@ -20608,24 +20617,34 @@ function kvDisselTeken(groundY, scale, cx){
   kvDisselLeg(img, x0, y0, B, H);
   ctx.restore();
 }
-// de volgorde van de hyena's om te tekenen: de verre trekkers eerst, dan de dissel (KV_DISSEL), dan de rest. Een verre
-// hyena komt bij alarm per paar naar voren (kvDiep zakt, KV.laag) en loopt dan voor de dissel
-const KV_DISSEL = { kvDissel: true };
-function kvHyAchter(s){ return !!(s.kvTrek && s.kvDiep > 0.5 && s.state !== 'dood'); }
-function kvHyLijst(lijst){
-  if (!kv || kv.fase === 'wacht' || !lijst.some(kvHyAchter)) return lijst;
-  return lijst.filter(kvHyAchter).concat([KV_DISSEL], lijst.filter(s => !kvHyAchter(s)));
+// de lagen van de vijanden (de vijandblokken in de tekenlus): zonder karavaan een laag. Met de karavaan eerst wie aan de
+// verre kant loopt (kvVerLid), dan de kar en de dissel nog eens over hen heen (kvTussenTeken), dan de rest. Zo staat elk
+// lid aan de nabije kant voor de kar en voor de verre leden, welke soort ook eerder getekend wordt (op verzoek,
+// 13-12-2026: de bak in een strook over een verre schutter lag ook over de hyena naast hem)
+const KV_LAGEN_ALLES = ['alles'], KV_LAGEN = ['ver', 'tussen', 'rest'];
+function kvLagen(){ return kv && kv.fase !== 'wacht' ? KV_LAGEN : KV_LAGEN_ALLES; }
+// aan de verre kant: een lid met kvAchter zolang hij in formatie loopt, en een hyena die nog ver is (kvDiep: de verre
+// van een paar, en de verre trekker die bij alarm per paar naar voren komt)
+function kvVerLid(s){
+  if (s.state === 'dood') return false;
+  return (s.kvDiep > 0.5) || !!(s.kvAchter && s.kvPlek != null && !kv.alarm);
 }
-// na de vijanden: de bak nog eens over een lid aan de verre kant (kvAchter), in een strook om hem heen, zodat hij
-// achter de kar loopt; een lid aan de nabije kant (getekend als gewone vijand) blijft ervoor
-function kvVoorTeken(groundY, scale, cx){
-  if (!kv || kv.fase === 'wacht' || kv.alarm || !imgReady(kvKarImg())) return;
+function kvLaagLijst(lijst, laag){
+  if (laag === 'alles') return lijst;
+  return laag === 'ver' ? lijst.filter(kvVerLid) : lijst.filter(s => !kvVerLid(s));
+}
+// tussen de lagen: de bak nog eens over elk lid met kvAchter, in een strook om hem heen, zodat hij achter de kar loopt,
+// en de dissel nog eens over de verre trekkers
+function kvTussenTeken(groundY, scale, cx){
+  if (!kv || kv.fase === 'wacht' || !imgReady(kvKarImg())) return;
+  if (hyenas.some(s => s.kvTrek && kvVerLid(s))) kvDisselTeken(groundY, scale, cx);
+  if (kv.alarm) return;
   const A = CHAR_H * scale, H = KV.hoog * A, B = H * kv.kar.w / kv.kar.h;
   const mx = cx + (kv.x - world), gy = groundY - vloerBij(kv.x, 0) * scale;
   const hobbel = kv.v > 1 ? Math.sin(kv.afst / 9) * A * 0.004 : 0;
   const x0 = mx - B / 2, y0 = gy - H + hobbel;
   for (const m of kv.leden){
-    if (!m.kvAchter || m.kvPlek == null) continue;
+    if (!m.kvAchter || m.kvPlek == null || m.state === 'dood') continue;
     const sx = cx + (m.x - world), half = KV.achterHalf * A;
     ctx.save();
     ctx.beginPath(); ctx.rect(sx - half, y0 - A, half * 2, H + A * 2); ctx.clip();
@@ -77486,12 +77505,15 @@ function loop(now){
       }
     }
 
+    // de karavaan in lagen (KV, kvLagen): eerst wie aan de verre kant van de kar loopt, dan de kar en de dissel nog eens
+    // over hen heen (kvTussenTeken), dan de rest. Zonder karavaan een laag; elke vijand komt per beeld een keer aan de beurt
+    for (const kvLaag of kvLagen()){
+    if (kvLaag === 'tussen'){ kvTussenTeken(groundY, scale, cx); continue; }
     // ---- de hyena's -----------------------------------------------------
     {
       const hS = hyScale();
       const hw = HY.w * hS, hh = HY.h * hS;
-      for (const s of kvHyLijst(hyenas)){
-        if (s === KV_DISSEL){ kvDisselTeken(groundY, scale, cx); continue; }   // de karavaan: de dissel tussen de verre en de nabije hyena's
+      for (const s of kvLaagLijst(hyenas, kvLaag)){
         prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         if (s.wacht > 0) continue;                  // staat nog achter de rand te wachten
@@ -77577,7 +77599,7 @@ function loop(now){
     // ---- de kooimannen --------------------------------------------------
     {
       const kS = kooiScale();
-      for (const s of kooimannen){
+      for (const s of kvLaagLijst(kooimannen, kvLaag)){
         prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         const g = kooiGeo(s.state);                     // de worstel heeft een eigen, breder canvas en grondlijn
@@ -77691,7 +77713,7 @@ function loop(now){
     // ---- de kruisboogbandieten -------------------------------------------
     {
       const boutLen = KRB_PIJL.len * CHAR_H * scale;
-      for (const s of kruisbogen){
+      for (const s of kvLaagLijst(kruisbogen, kvLaag)){
         prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const k = krbDrawScale();
@@ -77755,7 +77777,7 @@ function loop(now){
     }
 
     // ---- de bouten van de kruisboog --------------------------------------
-    if (krbPijlen.length){
+    if (kvLaag !== 'ver' && krbPijlen.length){
       const len = KRB_PIJL.len * CHAR_H * scale, r = KRB_PIJL.r * CHAR_H * scale;
       for (let i = krbPijlen.length - 1; i >= 0; i--){
         const b = krbPijlen[i];
@@ -77794,7 +77816,7 @@ function loop(now){
     // ---- de bandieten ---------------------------------------------------
     {
       const bS = banScale();
-      for (const s of bandieten){
+      for (const s of kvLaagLijst(bandieten, kvLaag)){
         prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
         const bodyX = cx + (s.x - world);
@@ -77939,7 +77961,7 @@ function loop(now){
     // ---- de schildbandieten ---------------------------------------------
     {
       const gs = (CHAR_H * scale * SCHB.hShare) / SCHB.fig;
-      for (const s of schildmannen){
+      for (const s of kvLaagLijst(schildmannen, kvLaag)){
         prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const bodyX = cx + (s.x - world);
@@ -78004,7 +78026,7 @@ function loop(now){
     // ---- de zweepmannen ---------------------------------------------------
     {
       const gs = zwmScale();
-      for (const s of zweepmannen){
+      for (const s of kvLaagLijst(zweepmannen, kvLaag)){
         prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const bodyX = cx + (s.x - world);
@@ -78045,6 +78067,7 @@ function loop(now){
       }
       prooiGloedS = null;
     }
+    }   // de lagen van de karavaan (kvLagen)
 
     // ---- Jasusi, de spion -------------------------------------------------
     jasWijsLijst.length = 0;
@@ -78291,7 +78314,6 @@ function loop(now){
 
     // ---- de fosforslang ----------------------------------------------------
     drawFosforSlangen({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, attacking, hitBy });
-    kvVoorTeken(groundY, scale, cx);                // de kar over wie aan zijn verre kant loopt (KV)
     amirTekenNu();                                  // Amir, na alle vijanden: hij staat altijd voor hen (ook voor een lijk op een galerij)
     if (reinaWolk) reinaWolkTeken(cx, groundY, scale);   // de zandwolk van Reina over hen allebei, met haar robijnen erdoorheen (REINA_WOLK)
     gkStofTeken(cx, scale, groundY);                // de grondklap: stof en steentjes, voor Amir en de vijanden langs (GK)
