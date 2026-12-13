@@ -11,7 +11,7 @@ const UIT = process.argv[2] || '.';
   await page.evaluate(()=>{ mpSoloOpen(); mpWijzig(()=>{ pvp.inst.modus='coop'; pvp.inst.kaart='heist'; Object.assign(pvp.inst.coop,{start:2,erbij:1,pauze:5}); }); });
   await page.waitForTimeout(500); await page.evaluate(()=>mpStart());
   for(let i=0;i<60;i++){ if(await page.evaluate(()=>running&&!laadWacht))break; await page.waitForTimeout(500);}
-  await page.evaluate(()=>{ godMode=true; heistTrek=()=>HEIST.puzzels.find(p=>p.id==='9c'); pvp.coop.klok=0.2; });
+  await page.evaluate(()=>{ godMode=true; heistTrek=()=>HEIST.puzzels.find(p=>p.id==='8f'); pvp.coop.klok=0.2; });
   for(let i=0;i<60;i++){ if(await page.evaluate(()=>pvp.coop.ronde>=1&&kv&&!kv.pauze))break; await page.waitForTimeout(500);}
   await page.evaluate(()=>{ kv.opDak=false; kv.t=1e4; });
   for(let i=0;i<120;i++){ if(await page.evaluate(()=>kv.fase==='staat'))break; await page.waitForTimeout(250);}
