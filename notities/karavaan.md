@@ -180,3 +180,14 @@ paren, en een lange stok voorbij het voorste paar). Nu:
   stuit een keer terug. Wat onder de grond zou komen wordt afgeknipt.
 - **Testen**: `node tools/karavaan_kar_test.js [map]` (beide karren in rust en na het alarm, met screenshots), en de
   Co-op tests `--karavaan` en `--heist` van `tools/mptest.js`.
+
+## De Grok-bronnen voluit (13-12-2026)
+
+| wat | Grok-post |
+| --- | --- |
+| schatkar, keuze C (de kist) | 0b15d167-88ba-49ca-8048-3f7afaa727af |
+| de kar met de lange dissel, de bron van `kar.png` | be79e5a0-4d81-4ddc-aacf-fee22078caa2 |
+| de lege kar, de bron van het onderstel van `kar_klein.png` | 0e5a5fda-8c5c-456a-8a64-c8cecba8302e |
+
+`kar_klein.png` is het onderstel van 0e5a5fda (ingekort) met de kist uit `kar.png` (be79e5a0) erop. De originelen komen
+als `plaat_grok_<id>.jpg` in `design/karavaan/bron/` (regel 18).
