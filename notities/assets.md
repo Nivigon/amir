@@ -117,7 +117,14 @@ op een Chromebook bleef de balk steeds rond 7930 van de 20885 bestanden staan. C
 als een opdracht langer dan ongeveer vijf minuten duurt, en dan kwam er nooit een klaarbericht. Verder: een bestand
 mag met het bewaren hooguit `BESTAND_GEDULD` (60 s) duren, en twee rondes tegelijk kan niet (`precacheBezig`). In het spel
 houdt een waakhond (`WAAK_STIL`, 90 s) de download in de gaten: hoort hij zo lang niets, dan stuurt hij de opdracht
-opnieuw. Bij een volle opslag komt er geen volgende ronde maar meteen het klaarbericht met de melding.
+opnieuw. Bij een volle opslag komt er geen volgende ronde maar meteen het klaarbericht met de melding. Bij de klik zet het spel de balk
+meteen op wat er al staat (niet op nul), en elke ronde meldt meteen een eerste stand; de bestandslijst (3 MB) onthoudt
+de service worker `LIJST_VERS` (5 min, `lijstKlad`), zodat niet elke ronde hem opnieuw ophaalt en inleest. Zonder dat
+leek de download op een Chromebook na F5 een tijd niet te beginnen. Wat in een ronde mislukt (ook afgebroken na `BESTAND_GEDULD`)
+onthoudt de service worker in `mislukt`, en de volgende rondes van dezelfde download (het spel stuurt `vervolg: true`
+na een pauze en vanuit de waakhond) slaan het over: eerst begon elke ronde weer met dezelfde trage bestanden en bleef de
+balk rond 20100 van de 20885 staan. Zijn de andere bestanden gedaan, dan volgt het klaarbericht met wat ontbreekt; een
+nieuwe klik (Probeer opnieuw) begint met een lege `mislukt` en probeert die bestanden weer.
 
 ## De arena-set van de offline-download
 
