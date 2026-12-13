@@ -42,7 +42,7 @@ def check_basis():
     # em-dashes (regel 5)
     for p, t in alle.items():
         for n, regel in enumerate(t.split('\n'), 1):
-            if '—' in regel:
+            if '\u2014' in regel:
                 fout.append(f'{p}:{n}: em-dash, gebruik een komma of haakjes')
 
     # verwijzingen naar notities die niet bestaan
