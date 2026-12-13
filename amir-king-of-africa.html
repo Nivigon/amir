@@ -51884,6 +51884,19 @@ function opblokPlats(scale){
   }
   return out;
 }
+// De slagschaduw van een opstapje: een keer gebakken per soort en maat (een filter met blur per beeld kostte in de arena
+// van Stad 19 zo'n 40 ms per beeld), met een rand voor de blur eromheen
+const opblokSlagBak = new Map();
+function opblokSlag(k, im, w, h, blur){
+  const W2 = Math.round(w), H2 = Math.round(h), sleutel = k + '|' + W2 + '|' + H2 + '|' + blur;
+  let c = opblokSlagBak.get(sleutel);
+  if (c) return c;
+  if (opblokSlagBak.size > 24) opblokSlagBak.clear();   // een andere schaal (resize, zoom): de oude weg
+  const p = blur * 3 + 2, cv2 = document.createElement('canvas');
+  cv2.width = W2 + p * 2; cv2.height = H2 + p * 2;
+  const g = cv2.getContext('2d'); g.filter = 'brightness(0) blur(' + blur + 'px)'; g.drawImage(im, p, p, W2, H2);
+  c = { c: cv2, p }; opblokSlagBak.set(sleutel, c); return c;
+}
 function opblokTeken(groundY, scale, cx){
   if (!level || !level.opblokken || !opblokImgs) return;
   for (const b of level.opblokken){
@@ -51899,8 +51912,8 @@ function opblokTeken(groundY, scale, cx){
     ctx.save(); ctx.translate(sx, voet); ctx.scale(1, 0.12); ctx.translate(-sx, -voet);
     ctx.fillStyle = g; ctx.fillRect(sx - m.w, voet - m.w, m.w * 2, m.w * 2); ctx.restore();
     ctx.save(); ctx.translate(sx, 0); if (b.f) ctx.scale(-1, 1);
-    ctx.save(); ctx.globalAlpha = OPBLOK.slag; ctx.filter = 'brightness(0) blur(' + Math.round(A * 0.03) + 'px)';   // slagschaduw op de muur, de zon van links
-    ctx.drawImage(im, -m.w / 2 + (b.f ? -1 : 1) * A * 0.09, voet - m.h - A * 0.03, m.w, m.h); ctx.restore();
+    const sl = opblokSlag(b.k, im, m.w, m.h, Math.round(A * 0.03));   // slagschaduw op de muur, de zon van links (gebakken)
+    if (sl){ ctx.save(); ctx.globalAlpha *= OPBLOK.slag; ctx.drawImage(sl.c, -m.w / 2 + (b.f ? -1 : 1) * A * 0.09 - sl.p, voet - m.h - A * 0.03 - sl.p); ctx.restore(); }
     ctx.drawImage(im, -m.w / 2, voet - m.h, m.w, m.h); ctx.restore();
     ctx.restore();
   }
