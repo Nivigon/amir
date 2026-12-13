@@ -20174,6 +20174,7 @@ function kvLaad(){
   if (!kvImg) kvImg = zetBron(new Image(), KV.src, () => console.warn('ontbreekt: ' + KV.src));
   if (!kvZakImg) kvZakImg = zetBron(new Image(), KV.zak.src, () => console.warn('ontbreekt: ' + KV.zak.src));
   for (const k of KV.zak.soorten) slangLaad(k);    // de slangen uit de zakken: alle soorten, want de zak trekt pas bij het alarm
+  hyLoadSkin('tuig');                              // de hyena's van de karavaan dragen een trektuig (ook na het alarm)
 }
 function kvLaadLevel(lv){ if (lv && lv.karavaan) kvLaad(); }
 function kvAw(){ return CHAR_H * amirSchaal(); }   // een Amir in wereld-px
@@ -20199,7 +20200,7 @@ function kvStart(){
     const x = kv.x + d * sp.kv * Aw, k = sp.kind || sp.k, side = -d;   // side: de frames kijken naar links, face = -side
     let m = null;
     if (k === 'hyenas'){                          // elk een eigen stap in de loop en de dreig-idle, geen klonen
-      m = makeHyena(x, side, enc); m.frame = (kv.leden.length * 7) % HY.n.loop; m.dreig = (kv.leden.length * 5) % HY.n.dreigen; hyenas.push(m);
+      m = makeHyena(x, side, enc); m.skin = 'tuig'; m.frame = (kv.leden.length * 7) % HY.n.loop; m.dreig = (kv.leden.length * 5) % HY.n.dreigen; hyenas.push(m);
     }
     else if (k === 'bandiet'){
       m = makeBandiet(x, side, !!sp.elite, false, sp.vault, false, false, null, banVariant(sp)); banLaadIdle(banVariant(sp)); bandieten.push(m);
@@ -59300,7 +59301,8 @@ const HY_BITE = { from: 60, to: 100, low: 150, high: 250 };
 
 const hyImg = {};
 // vachten: de gewone hyena en de witte van Winter World (enemies/hyena_wit, zelfde frames)
-const HY_SKIN_DIRS = { wit: uniq([KLEIN + 'enemies/hyena_wit/', 'enemies/hyena_wit/']) };   // gekozen set eerst, dan groot
+const HY_SKIN_DIRS = { wit: uniq([KLEIN + 'enemies/hyena_wit/', 'enemies/hyena_wit/']),
+                      tuig: ['enemies/hyena_tuig/'] };   // het trektuig van de karavaan (KV): zelfde frames, het tuig erop getekend   // gekozen set eerst, dan groot
 const hySkins = { zwart: hyImg };
 function hyLoadInto(bank, dirs){
   for (const k in HY.n){
@@ -59322,6 +59324,9 @@ function hyLoadSkin(s){                                    // pas laden als een 
   if (hySkins[s] || !HY_SKIN_DIRS[s]) return;
   hySkins[s] = {};
   hyLoadInto(hySkins[s], HY_SKIN_DIRS[s]);
+  // het tuig ligt bij de storm ook over de kop: een eigen laag per lijfframe, getekend na de kop
+  if (s === 'tuig') hySkins[s].ren_tuig = Array.from({ length: HY.n.ren_lijf }, (_, i) =>
+    loadQuiet(['enemies/hyena_tuig/ren_tuig/ren_tuig_' + pad2(i) + '.png']));
 }
 function hyBank(s){ return (s.skin && hySkins[s.skin]) || hyImg; }
 function hyLaadLevel(lv){
@@ -77372,6 +77377,9 @@ function loop(now){
             ctx.drawImage(s.flash > 0 ? whiteCopy(lijf, s.flash * 4) : lijf, -hw / 2, -HY.ground * hS, hw, hh);
           if (imgReady(kop))
             ctx.drawImage(s.flash > 0 ? whiteCopy(kop, s.flash * 4) : kop, -hw / 2, -HY.ground * hS + off, hw, hh);
+          const tg = B.ren_tuig && B.ren_tuig[s.frame];     // het trektuig (skin tuig): over lijf en kop heen
+          if (imgReady(tg))
+            ctx.drawImage(s.flash > 0 ? whiteCopy(tg, s.flash * 4) : tg, -hw / 2, -HY.ground * hS, hw, hh);
         } else {
           const img = hyFrameImg(s);
           if (imgReady(img))
