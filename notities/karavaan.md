@@ -133,6 +133,13 @@ in het spel: alles is vooraf in de frames gezet.
   Het tuig zelf is een keer door Grok getekend (post a941aecb, op loop_00) en uitgeknipt: `enemies/hyena_tuig/bron/`.
   De verbindende band is een recht stuk uit de buikband (`strip.npy`), schuin gelegd tussen vaste punten op de banden.
 - Vergelijken: de Animeer tool Hyena tuig (artifact), origineel en met tuig naast elkaar of wisselen.
+- `dood/` (17): de dood van de hyena (smak uit de ren, `HY.dood`) met het tuig om, gemaakt met
+  `tools/hyena_tuig/dood_tuig.py`. Geen stroming zoals bij de lussen (de dood is geen lus en de houding verschilt te veel),
+  maar zoals een tekenaar: waar elke band de rug kruist per sleutelbeeld met de hand (`BAND_X`: de halsband vlak voor de
+  wond, de buikband vlak achter de nabije voorpoot); de hoek draait mee met de rug van de borst (een rechte lijn door de
+  bovenrand van de romp tussen de banden), vanaf een vaste hoek op het liggende lijf (`LIG`). Van de top van de manen
+  (de ring) loopt hij door tot hij achter de poot verdwijnt (`VOORPOOT`, de bovenrand van de poot per sleutelbeeld; de
+  manen en de poot liggen voor het tuig), nooit los erboven. `--blad bestand --lijnen` tekent de hulplijnen.
 
 ## Open (later)
 
