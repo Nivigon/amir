@@ -53,6 +53,19 @@ VIJ = {
     'krb':       dict(lv=1, lvK=1, v=95,  bereik=1300, ritme=0.13, afst=True, blok=0.8,  kS=0.5, kK=0.5, naam='kruisboog', wijkt=True),
     # zweepman: 3 levens, hoog of laag, reikt ver
     'zweep':     dict(lv=3, lvK=6, v=100, bereik=320, ritme=0.15, afst=False, blok=0.65, kS=1.0, kK=0.45, naam='zweepman'),
+    # kooiman, zoals Tom hem gaat nerfen (13-12-2026): dood na een treffer, maar alleen kwetsbaar vlak nadat hij geslagen
+    # heeft; daarvoor weert de kooi alles (dus wachten op zijn slag: kS en kK). Je kunt niet door hem heen (muur: wie langs
+    # hem moet, moet hem eerst hebben; over hem heen via een galerij kent het model niet). Een trage zware slag tot 293 px.
+    # De duel loopt sneller (220), slaat sneller en kaatst een geworpen speer terug (geenWorp). KOOI_*, KOOI_DUEL
+    'kooi':      dict(lv=1, lvK=1, v=120, bereik=293, ritme=0.10, afst=False, blok=0.6,  kS=2.0, kK=1.9, naam='kooiman', muur=True),
+    'kooi_d':    dict(lv=1, lvK=1, v=220, bereik=322, ritme=0.15, afst=False, blok=0.55, kS=1.7, kK=1.6, naam='kooiman (duel)', geenWorp=True, muur=True),
+    # Reinier (REI, Co-op): 14 levens, maar de eerste treffer in zijn open moment (de bijl vast, het hijgen) telt dubbel en
+    # in de rug ook: gemiddeld een treffer of negen. De kap kost 2 levens, de draai 1 (schade 1,5 gemiddeld); hij loopt 134,
+    # rent 621 als je ver weg bent, valt aan tot 388 px. Elke treffer laat hem wankelen en terugslaan (geen dekking)
+    'reinier':   dict(lv=9, lvK=9, v=380, bereik=390, ritme=0.13, afst=False, blok=0.5,  kS=0.95, kK=0.75, naam='Reinier', schade=1.5, geenWorp=True),
+    # schorpioen uit een kooitje op de kar: valt meteen op de grond en is actief. Een treffer; de charge (760 px/s tot
+    # 339 px) na 1,4 s waarschuwen, dan 3,4 s rust en afkoeling; een keer raak per charge
+    'scorp':     dict(lv=1, lvK=1, v=200, bereik=339, ritme=0.09, afst=False, blok=0.3,  kS=0.8, kK=0.7, naam='schorpioen'),
 }
 
 SPELER = dict(
@@ -87,6 +100,9 @@ def bouw(puzzel):
         uit.append(Vijand(soort, stop + plek * AMIR))
     for soort in puzzel.get('zakken', []):          # Sack o' Fangs: vlak achter de kar, na het alarm
         z = Vijand(soort, stop - 2.4 * AMIR); z.zak = True; uit.append(z)
+    for i, n in enumerate(puzzel.get('kooitjes', [])):   # schorpioenen uit een kooitje op de kar, een beetje uit elkaar
+        for j in range(n):
+            z = Vijand('scorp', stop + (0.6 - 1.1 * i - 0.5 * j) * AMIR); z.zak = True; uit.append(z)
     return uit
 
 
@@ -114,7 +130,7 @@ def potje(puzzel, wapens, opening, rnd):
                     if v.lv <= 0:
                         v.dood = True
         while p['worpen'] > 0:
-            doelen = [v for v in vij if not v.dood and v.d['lv'] == 1 and not v.zak and abs(v.x - p['x']) < 6.5 * AMIR]
+            doelen = [v for v in vij if not v.dood and v.d['lv'] == 1 and not v.zak and not v.d.get('geenWorp') and abs(v.x - p['x']) < 6.5 * AMIR]
             if not doelen:
                 break
             doelen.sort(key=lambda v: (prio(v), abs(v.x - p['x'])))
@@ -165,7 +181,8 @@ def potje(puzzel, wapens, opening, rnd):
                 if v.d.get('dolk') and t < 3:
                     r *= 1.6
                 if rnd.random() < r * mult * DT:
-                    p['lv'] -= 1; p['inv'] = 1.3
+                    s_ = v.d.get('schade', 1)
+                    p['lv'] -= int(s_) + (1 if rnd.random() < s_ - int(s_) else 0); p['inv'] = 1.3
                     if p['lv'] <= 0:
                         p['dood'] = True; p['doodT'] = t
                     break
@@ -188,6 +205,11 @@ def potje(puzzel, wapens, opening, rnd):
                 p['doel'] = min(actief, key=kost)
                 p['voortgang'] = 0.0
             v = p['doel']
+            if not v.d.get('muur'):                     # een kooiman ertussen: niet door hem heen, eerst hem
+                lo, hi = sorted((p['x'], v.x))
+                muur = [m for m in actief if m.d.get('muur') and lo < m.x < hi]
+                if muur:
+                    v = p['doel'] = min(muur, key=lambda m: abs(m.x - p['x'])); p['voortgang'] = 0.0
             reik = SPELER['reik'][p['w']]
             afst = abs(v.x - p['x'])
             if afst > reik:
@@ -248,8 +270,8 @@ def cijfer(win):
 # gevel 1 en 2, onder het dak van gevel 1. Ver west -2950: de hele kar onder gevel 1, de kop net op de brug.
 # leden: (soort, plek in Amir voor (+) of achter (-) het midden van de kar), zoals `kv` in een spawn.
 P = []
-def puzzel(id, niveau, naam, stop, leden, zakken=()):
-    P.append(dict(id=id, niveau=niveau, naam=naam, stop=stop, leden=leden, zakken=list(zakken)))
+def puzzel(id, niveau, naam, stop, leden, zakken=(), kooitjes=()):
+    P.append(dict(id=id, niveau=niveau, naam=naam, stop=stop, leden=leden, zakken=list(zakken), kooitjes=list(kooitjes)))
 
 # Gekozen uit een pool van 420 gegenereerde samenstellingen, drie per niveau: een die de speer beter ligt, een die
 # de stokken beter ligt en een die voor iedereen gelijk is, met verschillende stops (zie notities/karavaan-puzzels.md).
@@ -329,12 +351,12 @@ def heist_puzzels(pad=None):
     blok = blok[blok.find('puzzels: ['):blok.find('\n  ],')]
     uit = []
     for l in blok.split('\n'):
-        m = re.search(r"\{ id: '(\w+)', n: (\d+), naam: '([^']*)', stop: (-?\d+), leden: (\[.*?\]\]), zakken: (\[[^\]]*\]) \}", l)
+        m = re.search(r"\{ id: '(\w+)', n: (\d+), naam: '([^']*)', stop: (-?\d+), leden: (\[.*?\]\]), zakken: (\[[^\]]*\])(?:, kooitjes: (\[[^\]]*\]))? \}", l)
         if not m:
             continue
         leden = [tuple(x) for x in json.loads(m[5].replace("'", '"'))]
         uit.append(dict(id=m[1], niveau=int(m[2]), naam=m[3], stop=int(m[4]), leden=spel_plekken(leden),
-                        zakken=json.loads(m[6].replace("'", '"'))))
+                        zakken=json.loads(m[6].replace("'", '"')), kooitjes=json.loads(m[7]) if m[7] else []))
     return uit
 
 

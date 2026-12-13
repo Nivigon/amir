@@ -113,7 +113,7 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
   met `{t:'hkE'}`). Is alles dood en de kist nog dicht, dan wacht de ronde er `HEIST.kist.wacht` (15 s) op; daarna blijft
   hij open tot de volgende kar. Alleen overdag (`versies: ['dag']`), geen arena.
 
-- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Elk konvooi heeft een mens en minstens twee hyena's: die trekken de kar (op verzoek, 13-12-2026). Wie er minder had kreeg hyena's bij de dissel (plek 1,0 en 1,6); dat maakte hem zwaarder, dus alles is opnieuw gemeten (300 potjes) en per cijfer opnieuw over de niveaus verdeeld. Niveau 1 en 3 zijn aangevuld met nieuw samengestelde konvooien en de andere tekorten uit de pool; waar een niveau te vol werd vielen de konvooien die het verst van het midden van de band lagen af. Op 13-12-2026 (na de trekkers naast de kar) zijn alle zeventig opnieuw gemeten op de plekken waar het spel ze echt neerzet (`karavaan_puzzel_sim.py --heist`, 600 potjes) en op hun cijfer opnieuw verdeeld, zeven per niveau; de ids volgen het nieuwe niveau. De eerdere metingen gingen uit van de plekken in de lijst, zonder de korte kar en de dissel. Het cijfer staat als commentaar achter elk konvooi (`id`, niveau `n`, `naam`, `stop`, `leden` als
+- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Op 13-12-2026 kwamen er 33 bij (`h` en verder) met de kooiman, Reinier (vanaf niveau 6) en kooitjes met schorpioenen, gemaakt en gemeten met `tools/heist_nieuw.py` (600 potjes, elk binnen de band van zijn niveau): 103 samen, tien of elf per niveau. De kooiman is gemeten zoals Tom hem nerft (een treffer, alleen na zijn slag, niet door hem heen). Reinier zit er twee keer in op niveau 6 tot 8 en een keer op 9 en 10: de generator vond daar geen tweede binnen de band. Elk konvooi heeft een mens en minstens twee hyena's: die trekken de kar (op verzoek, 13-12-2026). Wie er minder had kreeg hyena's bij de dissel (plek 1,0 en 1,6); dat maakte hem zwaarder, dus alles is opnieuw gemeten (300 potjes) en per cijfer opnieuw over de niveaus verdeeld. Niveau 1 en 3 zijn aangevuld met nieuw samengestelde konvooien en de andere tekorten uit de pool; waar een niveau te vol werd vielen de konvooien die het verst van het midden van de band lagen af. Op 13-12-2026 (na de trekkers naast de kar) zijn alle zeventig opnieuw gemeten op de plekken waar het spel ze echt neerzet (`karavaan_puzzel_sim.py --heist`, 600 potjes) en op hun cijfer opnieuw verdeeld, zeven per niveau; de ids volgen het nieuwe niveau. De eerdere metingen gingen uit van de plekken in de lijst, zonder de korte kar en de dissel. Het cijfer staat als commentaar achter elk konvooi (`id`, niveau `n`, `naam`, `stop`, `leden` als
   `[soort, plek in Amir]`, `zakken` als lijst slangsoorten). `HEIST.soort` zet een soort uit de simulatie om in een spawn
   met `kv` (elite: `elite: true`, vijf levens zoals `MPC.elite`; chaser: `chaser: true`; schb_m/schb_g: `niveau`
   moeilijk/makkelijk, de makkelijke in het bruine kleed via `schildKleur`) en geeft `mpSoort` mee, zodat een kill punten en
@@ -128,9 +128,21 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
   en de kist op de kar geplunderd is of zijn wachttijd voorbij is.
   Dan rondegoud, en na `winkelNa` rondes de Water Court met Duka (de gewone `naarWinkel`), anders de pauze.
 - **De zweepman** loopt nu ook mee in formatie (`kvLid` met `'zwm'`, `KV.natuur.zwm`), alleen in The Heist.
+- **De kooiman en Reinier** (13-12-2026, op verzoek): `HEIST.soort` kent `kooi`, `kooi_d` (de duel, `duel: true`, zonder
+  de vogel-intro: `vogelGedaan`) en `reinier`. Ze lopen mee in formatie (`kvLid` met `'kooi'`: de sleep-set `drag`, stil
+  beeld 0; met `'rei'`: `st` loop of rust, `KV.natuur.kooi` en `.rei`). Bij alarm gaat Reinier op je af (`nader`, zoals in
+  Co-op). Reinier zit alleen in vooraf gemeten konvooien vanaf niveau 6; met de chip uit trekt `heistTrek` die niet.
+  Zijn baaskist valt zoals in Survival (`buitNaDood`), met het vinkje Veteran's Axe (`bijlZeker`) ook in The Heist.
+- **Kooitjes met schorpioenen** (`kooitjes` in een puzzel: per kooitje het aantal; `KV.kooitje`, `kv.kooitjes`): de kooi
+  laag van de stad (`design/stad/kooi/voor_laag.png`) heel klein op het deksel van de kist. Bij alarm rammelt hij, dan
+  valt er een schorpioen na de ander uit, een beetje uit elkaar, recht naar de grond (`kvKooiStap`), groeit in de val
+  naar zijn echte maat (`kvKooiTeken`) en is bij de landing een gewone schorpioen met `mpSoort: 'scorp'`. De stand gaat
+  met `kvs` mee naar de gasten (`k`). De chip Scorpions uit: geen kooitjes. De slangenzakken blijven zoals ze waren.
+- **De moeilijkheid** van de nieuwe soorten komt uit `tools/karavaan_puzzel_sim.py` (`kooi`, `kooi_d`, `reinier`,
+  `scorp` in `VIJ`, `kooitjes` in een puzzel); de nieuwe konvooien maakt en meet `tools/heist_nieuw.py`.
 - **De kaart** in de lobby, op het laadscherm en op het eindscherm is die van The Raid (`RAIDKAART.teksten.heist`), en de
   highscores tellen op ronde (`HS_MAPS`, `raidBeter`).
-- **Testen**: `node tools/mptest.js --heist --cb --spelers 2` (de instellingen, ronde 1 met een proefpuzzel, alarm, zakken, de kist met E van de gast, de ronde voorbij,
+- **Testen**: `node tools/mptest.js --heist --cb --spelers 2` (de instellingen, ronde 1 met een proefpuzzel, alarm, zakken, de kist met E van de gast, de ronde voorbij, ronde 2 met twee kooimannen, Reinier en twee kooitjes (formatie, alarm, drie schorpioenen, ook bij de gast),
   ronde 3 met de winkel erna, terug, ronde 4).
 
 Open: een gast die na een refresh terugkomt (Rejoin) midden in een ronde heeft nog geen karavaan tot de volgende ronde;
