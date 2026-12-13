@@ -34,6 +34,18 @@ Elke regel van de tester-log krijgt `chromebook` (stond het profiel aan), `geheu
 afgerond, hooguit 8) en `kernen` (`navigator.hardwareConcurrency`). De aanmelding krijgt de keuze van dat moment, ook als
 hij nog moet herladen. Of de Sheet nieuwe velden als kolom opneemt, hangt af van het Apps Script.
 
+Sinds 13-12-2026 krijgt elke poging ook (in de kolom extra, alleen als er iets te melden is):
+
+- `stil`: vastlopers, een gat van een halve seconde of meer tussen twee beelden terwijl het tabblad in beeld bleef
+  (`n` hoe vaak, `max` de langste in ms). De fps telt zulke gaten niet mee, dus een tab die seconden hing zag je daar niet.
+- `ping`: in Multiplayer de ping van deze poging in ms (`gem`, `max`), ruw per meting (`pvpPingIn`).
+- `route`: de weg naar elke andere speler (`lan`, `net`, `turn` of `relay`, met `-traag` als het snelle kanaal dicht is).
+
+Aanleiding: Rosa speelde op 13-12 als gast op haar Chromebook (profiel aan) Co-op op Ishmul met een ping van 6000 tot
+10.000 ms. De log gaf fps 31 gemiddeld en 8 op zijn slechtst, maar niet of de ping van een hangende tab kwam of van het
+netwerk. Met deze drie velden is dat de volgende keer te zien: een hoge `ping` met een lange `stil` is het apparaat, een
+hoge `ping` met `turn`, `relay` of `-traag` en zonder `stil` is de lijn.
+
 ## Open
 
 - Num Lock bestaat niet op een Chromebook, maar auto-run zit ook op N (Shift+N sprintend), dus dat werkt.
