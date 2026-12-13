@@ -112,9 +112,9 @@
   body.touch #menuMain > p{display:none}             /* de toetsenbord-uitleg heeft op een telefoon geen zin */
   body.touch .cards{max-height:40vh}
   #start #tmode button,#start #bmode button,#start #tcfg button{padding:6px 12px;font-size:13px}
-  #start #dmode button,#start #cbmode button{padding:6px 12px;font-size:13px}
-  #start #dmode button.on,#start #cbmode button.on{border-color:var(--sun);color:var(--sun)}
-  #dmode .seg,#cbmode .seg{display:flex;gap:6px}
+  #start #dmode button,#start #cbmode button,#start #cbres button{padding:6px 12px;font-size:13px}
+  #start #dmode button.on,#start #cbmode button.on,#start #cbres button.on{border-color:var(--sun);color:var(--sun)}
+  #dmode .seg,#cbmode .seg,#cbres .seg{display:flex;gap:6px}
   #fsmode .seg,#fsruim .seg{display:flex;gap:6px;align-items:center}
   #start #fsmode button,#start #fsruim button{padding:6px 12px;font-size:13px}
   #start #fsmode button.on,#start #fsruim button.on{border-color:var(--sun);color:var(--sun)}
@@ -135,7 +135,7 @@
   #fsvraag button{padding:7px 18px;font-size:14px}
   #fsvraag button.prim{border-color:var(--gold);color:var(--gold)}
   #fsvraag label{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.75;cursor:pointer}
-  #dmode .read,#cbmode .read{font-size:12px;opacity:.7}
+  #dmode .read,#cbmode .read,#cbres .read{font-size:12px;opacity:.7}
   #start #tmode button.on,#start #bmode button.on{border-color:var(--sun);color:var(--sun)}
   #tmode .seg,#bmode .seg{display:flex;gap:6px}
   #bmode .read{font-size:12px;opacity:.7}
@@ -1969,6 +1969,14 @@
           <button type="button" data-cb="0">Off</button>
         </span>
         <span class="read">lighter graphics, reloads the game</span>
+      </div>
+      <div class="row" id="cbres">
+        <label>Chromebook resolution</label>
+        <span class="seg">
+          <button type="button" data-cbres="0.75">75%</button>
+          <button type="button" data-cbres="1">100%</button>
+        </span>
+        <span class="read">75% is smoother, a little softer</span>
       </div>
       <div class="row" id="dmode">
         <label>Crowd</label>
@@ -4661,13 +4669,22 @@ const BKEY = 'amir.beeld';
 // het goedkope schaalfilter, minder weerdeeltjes), planten stil in plaats van met de windsheets (die houden honderden MB
 // vast), de drukte-stand eerder en minder lijken in beeld. De spriteset wordt bij het openen gekozen, dus een andere keuze
 // herlaadt de pagina (cbZet). In de tester-log staat per regel of het aan stond (chromebook).
-const CB = { sleutel: 'amir.chromebook', drukVanaf: 7, lijkMax: 5 };
+const CB = { sleutel: 'amir.chromebook', drukVanaf: 7, lijkMax: 5,
+  // de resolutie van het profiel: het doek op zoveel van de schermmaat, de browser rekt het uit tot het hele scherm.
+  // 0,75 is ruim 40% minder pixels per beeld (gemeten met tools/drukte_meet.js op 1536x695: 21 tot 25 ms per beeld
+  // werd 13 tot 17 ms, zonder grafische kaart; op een echte chip minder). Onder Settings de rij Chromebook resolution.
+  schaal: 0.75, schaalSleutel: 'amir.cbSchaal' };
 function cbKeuze(){                 // true | false | null (nog niet gekozen)
   try { const v = localStorage.getItem(CB.sleutel); if (v === '1') return true; if (v === '0') return false; } catch (e) {}
   return null;
 }
 const cbCros = () => /\bCrOS\b/.test(navigator.userAgent || '');
 const CB_AAN = cbKeuze() ?? cbCros();          // wat er nu geladen is
+function cbSchaal(){                 // 1 buiten het profiel, of als de speler 100% koos
+  if (!CB_AAN) return 1;
+  try { if (localStorage.getItem(CB.schaalSleutel) === '1') return 1; } catch (e) {}
+  return CB.schaal;
+}
 function cbZet(aan){                                 // de keuze bewaren; true als de pagina daarvoor moet herladen
   try { localStorage.setItem(CB.sleutel, aan ? '1' : '0'); } catch (e) {}
   return !!aan !== CB_AAN;
@@ -30775,7 +30792,8 @@ let beeldModus = 'auto';
 let autoSoepel = false;
 function dprCap(){
   const dpr = window.devicePixelRatio || 1;
-  if (beeldModus === 'soepel' || autoSoepel || CB_AAN) return Math.min(dpr, 1);
+  if (CB_AAN) return Math.min(dpr, 1) * cbSchaal();   // het Chromebook-profiel: 1x, en standaard op 75% (CB.schaal)
+  if (beeldModus === 'soepel' || autoSoepel) return Math.min(dpr, 1);
   return Math.min(dpr, DPR_MAX, touchOn() ? 1.5 : 2);
 }
 // In de stand Soepel rendert het spel ook lichter dan alleen een lagere resolutie: een goedkoper
@@ -81774,7 +81792,7 @@ function tlogStuur(velden, beacon){
   const rij = Object.assign({ sleutel: TLOG.sleutel, tester, nieuw, apparaat: tlogApparaat(), sessie: tlog.sessie,
     rid: tlog.sessie + '-' + (++tlog.nr), gespeeld,
     scherm: innerWidth + 'x' + innerHeight, aanraak: matchMedia('(pointer: coarse)').matches,
-    chromebook: CB_AAN, geheugen: navigator.deviceMemory || '', kernen: navigator.hardwareConcurrency || '' }, velden);
+    chromebook: CB_AAN, resolutie: CB_AAN ? cbSchaal() : undefined, geheugen: navigator.deviceMemory || '', kernen: navigator.hardwareConcurrency || '' }, velden);
   const r = tlogRij(); r.push(rij); tlogRijZet(r);
   tlogLeeg(beacon);
 }
@@ -98387,6 +98405,17 @@ const cbBtns = Array.prototype.slice.call(document.querySelectorAll('#cbmode but
 for (const b of cbBtns){
   b.classList.toggle('on', (b.dataset.cb === '1') === CB_AAN);
   b.onclick = () => { if (cbZet(b.dataset.cb === '1')) location.reload(); };
+}
+// de resolutie van het Chromebook-profiel: alleen te zien als het profiel aan staat, en meteen zonder herladen
+const cbResEl = document.getElementById('cbres');
+if (cbResEl){
+  if (!CB_AAN) cbResEl.style.display = 'none';
+  const resKnoppen = () => { for (const b of cbResEl.querySelectorAll('button')) b.classList.toggle('on', +b.dataset.cbres === cbSchaal()); };
+  for (const b of cbResEl.querySelectorAll('button')) b.onclick = () => {
+    try { localStorage.setItem(CB.schaalSleutel, b.dataset.cbres === '1' ? '1' : '0.75'); } catch (e) {}
+    resKnoppen(); resize();
+  };
+  resKnoppen();
 }
 // --- drukte: de knoppen in Settings en in de sandbox (DRUKTE) -------------
 for (const b of document.querySelectorAll('[data-drukte]')) b.onclick = () => { drukteZet(b.dataset.drukte); if (sandbox) cv.focus(); };
