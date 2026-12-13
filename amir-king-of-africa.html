@@ -94304,6 +94304,8 @@ const MP_COOP_LEVEL = (() => {
 // level.tint (een sleutel uit TINT) kleurt de platen van de stad om: de huizen, de verte en het paleis, de straat, de stoep,
 // de pleinvloer, de treden, de galerij en de brug, de kramen en de fontein. Niet de luifels en de gordijnen (die houden hun
 // doek), niet de savanne, Amir of de vijanden. Ishmul heeft 'wit': wit zand, zoals de steden verder naar de kust.
+// De witte platen zijn vooraf gebakken (tools/tint_bak.py, tint_<soort>/ naast het origineel): tintStap haalt ze op
+// (tintHaal), en alleen een plaat die er niet bij zit kleurt hij nog zelf om, zoals hieronder.
 // Elke plaat wordt een keer omgekleurd zodra hij geladen is (tintStap, per pixel, dus ook in Safari) en daarna tekent het
 // spel gewoon die plaat: per beeld kost het niets. Eerst was het ctx.filter om het tekenen heen; dat kostte in een
 // browser zonder grafische kaart dertig keer zoveel tijd per beeld. Bij een level zonder tint komen de echte platen terug.
@@ -94374,39 +94376,74 @@ function tintWis(){
   stadStroken = []; stadStrookLevel = null; stadDoorgangCache.clear();
 }
 const tintNiet = k => /luifel|gordijn|raam_luiken|^voet$|^riet$|^doek$|^achterBeeld_/i.test(k) || /^aq[A-Z]/.test(k) || k === 'fontein_castellum';   // voet: de kruiken en de stenen; riet en doek: de kramen met hun potten; achterBeeld: het landschap achter de stad (eigen kleuren); aq: het aquaduct houdt zijn oker
+// de vooraf gebakken plaat (tools/tint_bak.py): naast het origineel in een map tint_<soort>/, voor de grote en de
+// kleine set. Op een Chromebook met 4 GB viel de stad soms helemaal weg als het spel elke plaat zelf omkleurde (een doek
+// per plaat en dan nog een plaat uit een blob): geen huizen, geen straat, de opstapjes van de karavaan in de lucht.
+// Nu haalt het spel de witte plaat van schijf; alleen als die er niet is kleurt het nog zelf om (terug).
+const TINT_BASIS = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+function tintPad(im, soort){
+  const src = im && im.src; if (!src || src.indexOf(TINT_BASIS) !== 0) return null;   // een blob of een ander domein: zelf kleuren
+  const rel = src.slice(TINT_BASIS.length).replace(/[?#].*$/, ''), i = rel.lastIndexOf('/');
+  return rel.slice(0, i + 1) + 'tint_' + soort + '/' + rel.slice(i + 1);
+}
+// haal de witte plaat van im; zet(g) als hij er is (en het level nog dezelfde tint heeft), anders terug() (zelf kleuren)
+function tintHaal(im, soort, zet, terug){
+  const pad = tintPad(im, soort), t = tintNu;
+  if (!pad){ terug(); return; }
+  const g = new Image();
+  g.onload = () => { if (tintNu !== t) return; g.tint = true; g._bron = im._bron || 1; zet(g); tintWis(); };
+  g.onerror = () => { if (tintNu === t) terug(); };
+  g.src = pad;
+}
+const tintGestart = new Set();                       // wat al opgehaald wordt, zodat het niet elk beeld opnieuw gaat
 // elk beeld, voor het tekenen (scene): goedkoop als er niets nieuws te kleuren is
 function tintStap(){
   const t = level && level.tint && TINT[level.tint] ? level.tint : null;
   if (t !== tintNu){
     if (stadImgs) for (const [k, im] of tintOrig) stadImgs[k] = im;
     if (tintFontein){ fonteinImg = tintFontein; tintFontein = null; }
-    tintOrig.clear(); tintNu = t; tintWis();
+    tintOrig.clear(); tintGestart.clear(); tintNu = t; tintWis();
     tintSavanne = tintStof = null;
     if (stadImgs) delete stadImgs.voetTint;
   }
   if (!t) return;
   const M = tintMatrix(TINT[t]);
-  if (!tintSavanne && TINT[t].savanne && imgReady(edgeImg)){
-    tintSavanne = tintBak(edgeImg, tintMatrix(TINT[t].savanne));
-    tintAlsPlaat(tintSavanne, c => tintSavanne === c, im => { tintSavanne = im; });
+  if (!tintGestart.has('savanne') && TINT[t].savanne && imgReady(edgeImg)){
+    tintGestart.add('savanne');
+    tintHaal(edgeImg, t + '_savanne', im => { tintSavanne = im; }, () => {
+      tintSavanne = tintBak(edgeImg, tintMatrix(TINT[t].savanne));
+      tintAlsPlaat(tintSavanne, c => tintSavanne === c, im => { tintSavanne = im; });
+    });
   }
-  if (!tintStof && TINT[t].stof && imgReady(dustPuff)){
-    tintStof = tintBak(dustPuff, tintMatrix(TINT[t].stof));
-    tintAlsPlaat(tintStof, c => tintStof === c, im => { tintStof = im; });
+  if (!tintGestart.has('stof') && TINT[t].stof && imgReady(dustPuff)){
+    tintGestart.add('stof');
+    tintHaal(dustPuff, t + '_stof', im => { tintStof = im; }, () => {
+      tintStof = tintBak(dustPuff, tintMatrix(TINT[t].stof));
+      tintAlsPlaat(tintStof, c => tintStof === c, im => { tintStof = im; });
+    });
   }
-  let nieuw = false;
   const stadPlaat = k => tintAlsPlaat(stadImgs[k], c => stadImgs && stadImgs[k] === c, im => { stadImgs[k] = im; });
-  if (stadImgs && !stadImgs.voetTint && stadKlaar('voet')){ stadImgs.voetTint = tintBak(stadImgs.voet, M); stadPlaat('voetTint'); nieuw = true; }
+  if (stadImgs && !tintGestart.has('voetTint') && stadKlaar('voet')){
+    tintGestart.add('voetTint'); const v = stadImgs.voet;
+    tintHaal(v, t, im => { if (stadImgs) stadImgs.voetTint = im; },
+             () => { if (!stadImgs) return; stadImgs.voetTint = tintBak(v, M); stadPlaat('voetTint'); tintWis(); });
+  }
+  // tot de witte plaat er is tekent het spel het origineel (een paar beelden, uit de cache van de service worker)
   if (stadImgs) for (const k in stadImgs){
     const im = stadImgs[k];
     if (!im || im.tint || tintOrig.has(k) || tintNiet(k) || !imgReady(im)) continue;
-    tintOrig.set(k, im); stadImgs[k] = tintBak(im, M); stadPlaat(k); nieuw = true;
+    tintOrig.set(k, im);
+    tintHaal(im, t, g => { if (stadImgs && stadImgs[k] === im) stadImgs[k] = g; },
+             () => { if (!stadImgs || stadImgs[k] !== im) return; stadImgs[k] = tintBak(im, M); stadPlaat(k); tintWis(); });
   }
-  if (fonteinImg && !fonteinImg.tint && imgReady(fonteinImg)){
-    tintFontein = fonteinImg; fonteinImg = tintBak(fonteinImg, M); nieuw = true;
-    tintAlsPlaat(fonteinImg, c => fonteinImg === c, im => { fonteinImg = im; });
+  if (fonteinImg && !tintGestart.has('fontein') && !fonteinImg.tint && imgReady(fonteinImg)){
+    tintGestart.add('fontein'); const f = fonteinImg; tintFontein = f;
+    tintHaal(f, t, g => { if (fonteinImg === f) fonteinImg = g; }, () => {
+      if (fonteinImg !== f) return;
+      fonteinImg = tintBak(f, M); tintWis();
+      tintAlsPlaat(fonteinImg, c => fonteinImg === c, im => { fonteinImg = im; });
+    });
   }
-  if (nieuw) tintWis();
 }
 // ---- STIJLPROEF: een nieuw asset naast de stad en Amir zetten (Test 97) ----
 // Een paneel linksboven, alleen in een level met stijlproef: true. Laad een PNG (transparant, recht van voren): hij komt als

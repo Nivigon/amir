@@ -339,7 +339,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | de verhoogde straat: een terras met de look van de straat, treden en een hoge wijk, de onderlaag eronder (`stad.onder`) | `STRAAT_TREDE`, `straatTredeTeken`, `look: 'straat'` | notities/stad.md |
 | opstapjes: lage treden (`opstap: true`, tot 32) die Amir en de lopende vijanden oplopen in plaats van opspringen; slangen en schorpioenen niet (Test 78) | `OPSTAP`, `opstapBij`, `opstapVolg` | notities/stad.md |
 | savanne-opstapjes: een opstapje met `grond: true` tekent als een lage trede van savanne, met een naadloze wand en een afgebrokkeld eind (Test 80) | `SAV_OPSTAP`, `savOpTeken`, `savOpLaad` | notities/stad.md |
-| de tint van een level: de stad een keer omgekleurd, bijvoorbeeld wit zand (`tint: 'wit'`, Ishmul) | `TINT`, `tintStap`, `tintBak` | notities/stad.md |
+| de tint van een level: de stad een keer omgekleurd, bijvoorbeeld wit zand (`tint: 'wit'`, Ishmul); de witte platen vooraf gebakken (`tools/tint_bak.py`) | `TINT`, `tintStap`, `tintHaal`, `tintBak` | notities/stad.md |
 | de houten vloer: de vloer van een huis met verdiepingen, een zwever met look hout | `look: 'hout'`, `savanneLaag`, `vloer_hout` | notities/stad.md |
 | binnen: de binnenkant van een huis, E bij het deurgat, een ladder, licht en stof (in de Maker: kamers van Binnen-cellen); met `verdieping` de deur boven, vanaf een galerij, en met `deuren` meer deuren naar buiten (beneden erin, boven eruit) | `BINNEN`, `binnenE`, `binnenAchter`, `binnenNa`, `mkBinnenKamers` | notities/stad.md |
 | de winkel en de inrichting: een toonbank waar Amir tegenaan loopt, een schap, speren, planken met spullen; elke seed anders | `WINKEL`, `winkelOpbouw`, `winkelVoor`, `binnenLinks`; het winkelscherm (E bij de toonbank, altijd de winkelkamer, ook buiten Co-op met de winkelstaat `wkSolo`): `winkelUIOpen` | notities/stad.md |
@@ -784,6 +784,7 @@ Welk script draai je na welke wijziging (de volledige uitleg staat in `notities/
 - **Portretjes van de vijanden in de lobby** (`design/vijanden/`, uit de sprites; ook voor een nieuwe soort in `MP_SOORTEN`) → `tools/vijand_iconen.py` (`--blad bestand` om na te kijken), daarna `gen-offline-manifest.py`
 - **Frames van de gewone bandiet** (`enemies/bandiet/<set>/`) → `tools/sheet_bak.py` (de vellen voor de proef met sprite sheets, groot en klein), daarna `gen-offline-manifest.py`
 - **De grote spullen van Kivuli** (`items/kivuli/*_xl.png`, uit de Grok-vellen in `items/kivuli/bron/`, het rechtse ding) → `tools/kivuli_xl_knip.py` (`--blad bestand` om na te kijken), daarna `gen-offline-manifest.py`
+- **De witte stad** (een stadsplaat die een level met `tint` omkleurt, en na een wijziging aan `TINT`) → `tools/tint_bak.py` (de witte versies in `tint_wit/` naast het origineel, groot en klein; een nieuwe plaat in de lijst van het script), daarna `gen-offline-manifest.py`
 - **Tribe-logo's** → `tools/tribe_logos.py`
 - **Winterversies** → `tools/sneeuw.py`, `sneeuw_bg.py`, `sneeuw_dorp.py`, `winter_art.py`
 

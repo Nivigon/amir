@@ -682,13 +682,22 @@ op 401, 580 en 760 met een bandiet boven en een schildbandiet beneden, en een ma
 
 ## De tint van een level
 
-`TINT`, `tintStap`, `tintBak`, `tintMatrix`, `tintWis`; `level.tint`
+`TINT`, `tintStap`, `tintHaal`, `tintPad`, `tintBak`, `tintMatrix`, `tintWis`; `level.tint`; `tools/tint_bak.py`
 
 Een level met `tint: 'wit'` (een sleutel uit `TINT`) krijgt de stad in een andere kleur: de huizen, de verte en het paleis, de
 straat, de stoep, de pleinvloer, de treden, de galerij en de brug, de kramen en de fontein. De luifels, de gordijnen, de
 luiken, de kruiken en de kramen houden hun eigen kleur (`tintNiet`), en de savanne, Amir en de vijanden blijven zoals ze zijn. Ishmul heeft 'wit'.
 
-- **Een keer omgekleurd**: `tintStap` (aan het begin van `scene`) kleurt elke plaat uit `stadImgs` en de fonteinplaat een keer
+- **Vooraf gebakken (13-12-2026)**: de witte platen staan op schijf, naast het origineel in `tint_wit/` (de savanne in
+  `tint_wit_savanne/`, het stofwolkje in `tint_wit_stof/`), groot en klein, gemaakt door `tools/tint_bak.py`. `tintStap`
+  haalt ze op (`tintHaal`, `tintPad`, `tintGestart`); tot ze er zijn (een paar beelden) tekent het het origineel, en alleen
+  een plaat zonder gebakken versie (een 404) kleurt hij nog zelf om zoals hieronder. Aanleiding: Rosa zag op haar Chromebook
+  (4 GB) in The Caravan geen stad meer: geen huizen, geen straat, savannegrond, en de opstapjes van de karavaan in de lucht.
+  Het zelf omkleuren kost per plaat een doek en een blob erbij; op schijf kost het niets. Gebakken versus zelf omgekleurd is
+  pixel voor pixel gelijk (huizen 0, straat hooguit 1). Ruim 57 MB erbij in de download. Verander je `TINT`, of een plaat
+  die omgekleurd wordt, draai dan `tools/tint_bak.py` en `gen-offline-manifest.py`; een nieuwe plaat in een level met tint
+  zet je in de lijst van het script.
+- **Zelf omgekleurd (terug)**: `tintStap` (aan het begin van `scene`) kleurt elke plaat uit `stadImgs` en de fonteinplaat een keer
   per pixel om zodra hij geladen is (`tintBak`, een canvas met `naturalWidth` en `complete`, zodat de rest hem als plaat
   ziet), en gooit wat erop voorgebakken was weg (`tintWis`: `stadBakken`, de stroken, de doorgangen). Bij een level zonder
   tint komen de echte platen terug. Per beeld kost het niets; werkt ook in Safari.
