@@ -26,6 +26,7 @@ als de user agent `CrOS` zegt. De spriteset wordt bij het openen gekozen (`BEELD
 | planten stil, zonder windsheets (die houden 25 tot 75 MB per sheet vast); niet laden, niet warm bakken | `vegwTeken`, `vegwLaadLevel`, `voetDecorLaadLevel`, het warmbakken bij de laadpoort |
 | eerder druk: vanaf 7 vijanden in beeld in plaats van 12 | `CB.drukVanaf`, `drukteStap` |
 | hooguit 5 lijken in beeld in plaats van 8 | `CB.lijkMax`, `lijkPlafondStap` |
+| het water lichter: hooguit 12 glinsters per vlak, een natte zoom in plaats van drie, geen golfslag langs de oever (een lijn per stukje oever), geen lichtpuntje op de steentjes, geen derde rimpellaag op een rivier; het stroomt en rimpelt verder net zo (Ishmul: rivier, fontein, Water Court) | `WATER_CB`, `waterVul`, `waterRand`, `waterOeverOnder` |
 
 In Test 102 laadt het spel met het profiel aan alleen de stille plaatjes (6), zonder profiel 14 windsheets.
 
