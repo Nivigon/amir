@@ -42,6 +42,9 @@ Sinds 13-12-2026 krijgt elke poging ook (in de kolom extra, alleen als er iets t
 
 - `stil`: vastlopers, een gat van een halve seconde of meer tussen twee beelden terwijl het tabblad in beeld bleef
   (`n` hoe vaak, `max` de langste in ms). De fps telt zulke gaten niet mee, dus een tab die seconden hing zag je daar niet.
+  `l` geeft per vastloper (hooguit 6, de langste) `t` de seconde in de poging, `ms` de duur, `f` de fase (`tlogFase`:
+  `wc` in de Water Court, `kv-<fase>` of `alarm` bij de karavaan, `winkel`, `r<ronde>` in Co-op, anders `straat`) en `v`
+  het aantal levende vijanden.
 - `ping`: in Multiplayer de ping van deze poging in ms (`gem`, `max`), ruw per meting (`pvpPingIn`).
 - `route`: de weg naar elke andere speler (`lan`, `net`, `turn` of `relay`, met `-traag` als het snelle kanaal dicht is).
 
@@ -69,3 +72,10 @@ nog vastlopers laat zien.
 - Num Lock bestaat niet op een Chromebook, maar auto-run zit ook op N (Shift+N sprintend), dus dat werkt.
 - In tabletstand meldt de x360 een grove aanwijzer en krijgt hij de aanraakindeling.
 - Of dit genoeg is, zien we pas aan de fps en het geheugen in de Sheet.
+
+Vervolg (13-12, middag): op The Caravan liep de gast (Rosa, 75%) niet vast, de host (de designer, grote spriteset, 4 GB)
+twee keer per potje tot een seconde, en de pingpieken van allebei vielen daarmee samen. Nagespeeld op de server kwam er
+geen vastloper boven 0,5 s, wel eenmalige pieken: het eerste beeld van het aquaduct in de verte (drie platen per pixel
+omgekleurd, nu vooraf in `warmBouw` via `aquaductVerteBak`), de silhouetschaduwen bij het eerste alarm (`amirSilhouet`,
+`PERS_BAK.perBeeld`) en de outfit van een teamgenoot (`mkLap`). Een tweede vermoeden is geheugen: de host gebruikt met
+de grote set zo'n 2,9 GB, de Chromebook 1,6 GB. De fase in `stil.l` moet uitwijzen welke het is.

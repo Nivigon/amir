@@ -51491,10 +51491,7 @@ function aquaductVerteTeken(V, voeten, groundY){
   for (const q of [].concat(S.aquaduct)){
     if (!q.verte) continue;
     const Q = Object.assign({}, AQUADUCT_VERTE, q.verte === true ? {} : q.verte);
-    const N = V.nevel, k = V.donker, nv = Q.nevel;
-    const bak = d => stadGebakken(d.k + '_ver_' + V.sleutel + '_' + nv, () => { const im = stadImgs[d.k];
-      return stadBak(im, im.naturalWidth, im.naturalHeight,
-        (r, g, b) => [r * k + (N[0] - r * k) * nv, g * k + (N[1] - g * k) * nv, b * k + (N[2] - b * k) * nv]); });
+    const nv = Q.nevel, bak = d => aquaductVerteBak(V, d, nv);
     const hh = Q.hoog * H, f = hh / A.h, n = Math.max(0, Math.round(q.n || 0));
     const pn = A.toren.pijler + n * A.midden.w, T = pn - A.eind.pijler + A.eind.w, u = v => q.f ? T - v : v;
     const bek = pn - A.eind.pijler + A.eind.bek[0];
@@ -51524,6 +51521,14 @@ function aquaductVerteTeken(V, voeten, groundY){
     waterValGordijn(bx - bw, bx + bw, by, voeten[1] + H * 0.05, WATER.soort.fontein.v * 0.5, 17, false, 0);
     ctx.restore();
   }
+}
+// een stuk aquaduct in de nevel van de verte, een keer per uitzicht en nevel gebakken (stadBak, per pixel); warmBouw
+// doet dit al achter het laadscherm, anders kostte het eerste beeld van de Water Court op een trage laptop een halve seconde
+function aquaductVerteBak(V, d, nv){
+  const N = V.nevel, k = V.donker;
+  return stadGebakken(d.k + '_ver_' + V.sleutel + '_' + nv, () => { const im = stadImgs[d.k];
+    return stadBak(im, im.naturalWidth, im.naturalHeight,
+      (r, g, b) => [r * k + (N[0] - r * k) * nv, g * k + (N[1] - g * k) * nv, b * k + (N[2] - b * k) * nv]); });
 }
 function aquaductLaadLevel(lv){
   if (!lv || !lv.stad || !lv.stad.aquaduct) return;
@@ -55952,6 +55957,15 @@ function warmBouw(){
         const im = soort === 'moskee' ? stadVerteImgs.moskee : stadVerteImgs[soort][i];
         if (im && !im.complete) return false;
         stadVerteStuk(soort, i, nevel);
+      });
+    }
+    // het aquaduct in de verte (de Water Court van Ishmul en The Caravan): drie platen in de nevel van dit uitzicht
+    for (const q of [].concat(S.aquaduct || [])){
+      if (!q || !q.verte) continue;
+      const nv = Object.assign({}, AQUADUCT_VERTE, q.verte === true ? {} : q.verte).nevel;
+      for (const d of [AQUADUCT.eind, AQUADUCT.midden, AQUADUCT.toren]) rij.push(() => {
+        if (wacht(d.k)) return false;
+        if (stadKlaar(d.k)) aquaductVerteBak(stadVerte(), d, nv);
       });
     }
   }
@@ -82132,6 +82146,16 @@ function tlogRoute(){
     return (pe.route || '?') + (pvpSnelOpenBij(pe) ? '' : '-traag');
   }).join('/');
 }
+// de fase van het spel bij een vastloper (stil): Water Court, de karavaan (rijdt, alarm), de winkel en de ronde van Co-op
+function tlogFase(){
+  const f = [];
+  try {
+    if (typeof wcNu === 'function' && wcNu() && !wcInIshmul(playerX())) f.push('wc');
+    if (kv) f.push(kv.alarm ? 'alarm' : 'kv' + (kv.fase != null ? '-' + kv.fase : ''));
+    if (mpCoopAan() && pvp.coop){ if (pvp.coop.inWinkel) f.push('winkel'); if (pvp.coop.ronde != null) f.push('r' + pvp.coop.ronde); }
+  } catch (e) {}
+  return f.join(' ') || 'straat';
+}
 // elk beeld: een nieuwe poging begint zodra er gespeeld wordt, en sluit bij doodgaan of uitspelen
 function tlogStap(){
   const nu = performance.now(), ruw = Math.max(0, (nu - (tlog.t || nu)) / 1000), stap = Math.min(0.25, ruw);   // geen sprong na een pauze
@@ -82145,7 +82169,12 @@ function tlogStap(){
     // de beeldsnelheid: het gemiddelde en de slechtste seconde van deze poging (niets versturen, alleen tellen)
     // vastlopers: een gat van een halve seconde of meer tussen twee beelden, terwijl het tabblad in beeld bleef (de pagina
     // hing, bijvoorbeeld een Chromebook die geheugen vrijmaakt); de fps hierboven telt alleen gaten onder de seconde
-    if (ruw >= 0.5 && !(tlogZicht > nu - ruw * 1000)){ P.stil.n++; if (ruw > P.stil.max) P.stil.max = ruw; }
+    if (ruw >= 0.5 && !(tlogZicht > nu - ruw * 1000)){
+      P.stil.n++; if (ruw > P.stil.max) P.stil.max = ruw;
+      // wanneer en waar: de tijd in de poging, de fase en het aantal vijanden (hooguit 6, de langste blijven)
+      P.stil.l.push({ t: Math.round(P.tijd), ms: Math.round(ruw * 1000), f: tlogFase(), v: meterVijanden() });
+      if (P.stil.l.length > 6){ P.stil.l.sort((a, b) => b.ms - a.ms); P.stil.l.length = 6; }
+    }
     if (ruw > 0 && ruw < 1){
       P.fps.n++; P.fps.t += ruw; P.fps.sn++; P.fps.st += ruw;
       if (P.fps.st >= 1){ P.fps.min = Math.min(P.fps.min, P.fps.sn / P.fps.st); P.fps.sn = 0; P.fps.st = 0; }
@@ -82159,7 +82188,7 @@ function tlogStap(){
     tlog.poging++;
     tlog.potje = { t0: performance.now(), level: naam, tijd: 0, ronde: pvp ? pvp.ronde : 0,   // ronde: die van het Duel bij de start (bij het herstarten telt hij al door)
                    moves: {}, geraakt: {}, raak: {}, kills: {}, effect: {}, fps: { n: 0, t: 0, sn: 0, st: 0, min: Infinity }, filter0: filterTraagTot,
-                   stil: { n: 0, max: 0 } };
+                   stil: { n: 0, max: 0, l: [] } };
     // Co-op: weer op na een dood is een revive; hoe lang hij lag en waardoor hij terugkwam gaat mee in de regel van deze poging
     if (tlog.doodT0 && mpCoopAan()) tlog.potje.terug = { na: Math.round((nu - tlog.doodT0) / 1000), hoe: tlog.terugHoe || '?' };
     tlog.doodT0 = 0; tlog.terugHoe = null;
@@ -82280,7 +82309,7 @@ function tlogVast(velden){
     if (Object.keys(P.moves).length) velden.moves = P.moves;
     if (Object.keys(P.geraakt).length) velden.geraakt = P.geraakt;
     if (P.fps.t > 1) velden.fps = { gem: Math.round(P.fps.n / P.fps.t), min: P.fps.min < Infinity ? Math.round(P.fps.min) : Math.round(P.fps.n / P.fps.t) };
-    if (P.stil && P.stil.n) velden.stil = { n: P.stil.n, max: Math.round(P.stil.max * 1000) };   // vastlopers: hoe vaak, en de langste in ms
+    if (P.stil && P.stil.n) velden.stil = { n: P.stil.n, max: Math.round(P.stil.max * 1000), l: P.stil.l.sort((a, b) => a.t - b.t) };   // vastlopers: hoe vaak, en de langste in ms
     if (P.fps.t > 1 && filterTraagTot > P.filter0) velden.filterTraag = Math.round((filterTraagTot - P.filter0) / P.fps.t);   // tekenbeurten per seconde met een filter dat niet te bakken was (filterbak)
     if (P.ping && P.ping.n) velden.ping = { gem: Math.round(P.ping.t / P.ping.n), max: Math.round(P.ping.max) };   // de ping in ms (Multiplayer)
     const rt = tlogRoute(); if (rt) velden.route = rt;             // welke weg de lijn nam
