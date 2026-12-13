@@ -81,6 +81,38 @@ Stad 20: The Caravan (`STAD_20`, City tests). Ishmul zoals Stad 18, zonder burge
 schildmannen je vlak voor de brug en is het alarm. Proef met Playwright: `world` ver naar rechts en de camera op de brug
 (`stadTrapCamX`), dan rijdt hij door tot de stop.
 
+## Puzzels (plan)
+
+De lijst met 30 konvooien en een cijfer per wapencombinatie staat in `notities/karavaan-puzzels.md`, gemeten met
+`tools/karavaan_puzzel_sim.py`. Ze spelen in **The Heist** (`HEIST`, gebouwd 13-12-2026), zie hieronder.
+
+## The Heist (gebouwd, 13-12-2026)
+
+Een Co-op Survival map (ook Co-op solo): Ishmul met rondes, en elke ronde een karavaan in plaats van vijanden uit de deuren.
+In de lobby `heist` in `MP_KAARTEN.coop`, niet in Random; de blokken Rounds, Scaling, Enemies en Time of day staan er niet
+(`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Alleen overdag (`versies: ['dag']`), geen arena.
+
+- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie (`id`, niveau `n`, `naam`, `stop`, `leden` als
+  `[soort, plek in Amir]`, `zakken` als lijst slangsoorten). `HEIST.soort` zet een soort uit de simulatie om in een spawn
+  met `kv` (elite: `elite: true`, vijf levens zoals `MPC.elite`; chaser: `chaser: true`; schb_m/schb_g: `niveau`
+  moeilijk/makkelijk, de makkelijke in het bruine kleed via `schildKleur`) en geeft `mpSoort` mee, zodat een kill punten en
+  goud geeft (`mpcKillKijk`). Staat een lid dichter dan `HEIST.samen` bij een lid ervoor, dan loopt hij aan de verre kant
+  (`kvAchter`, een hyena `kvVer`).
+- **De rondes** (`heistHostStap`, vanuit `mpcHostStap`): ronde n trekt een puzzel van niveau min(n, 10) uit een
+  knikkerzak per niveau (`heistTrek`, regel 16); na ronde 10 komt er per ronde een lid achteraan bij (`HEIST.extra`).
+  `heistStart` zet `level.karavaan` (stop, zakken, `heist: true`) en `level.spawns` en roept `kvReset`; de host zet hem
+  meteen los, de gast krijgt `{t:'kvn', id, x}` en wacht op de stand (`kvVan`). De ronde is om als er alarm was, alle
+  leden dood zijn, de zakken leeg zijn en `mpcLevend().n` nul is (de slangen uit de zakken krijgen `mpSoort: 'slang'`).
+  Dan rondegoud, en na `winkelNa` rondes de Water Court met Duka (de gewone `naarWinkel`), anders de pauze.
+- **De zweepman** loopt nu ook mee in formatie (`kvLid` met `'zwm'`, `KV.natuur.zwm`), alleen in The Heist.
+- **De kaart** in de lobby, op het laadscherm en op het eindscherm is die van The Raid (`RAIDKAART.teksten.heist`), en de
+  highscores tellen op ronde (`HS_MAPS`, `raidBeter`).
+- **Testen**: `node tools/mptest.js --heist --cb --spelers 2` (ronde 1 met puzzel 3b, alarm, zakken, de ronde voorbij,
+  ronde 3 met de winkel erna, terug, ronde 4).
+
+Open: een gast die na een refresh terugkomt (Rejoin) midden in een ronde heeft nog geen karavaan tot de volgende ronde;
+de puzzels zijn gemeten voor twee spelers, solo en met drie zijn ze zwaarder of lichter dan hun cijfer.
+
 ## Open (later)
 
 - Het tuig om de hyena's (proef in de Animeer tool "Hyena tuig"); voorlopig lopen ze los voor de kar.

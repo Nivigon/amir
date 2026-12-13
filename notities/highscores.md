@@ -89,6 +89,10 @@ er geen verbinding, dan de lokale high score van dit apparaat (`mpcEindSleutel`)
 
 ## The Raid: de top 3 per aantal spelers, op ronde (`RAIDKAART`, 03-12-2026)
 
+The Heist (13-12-2026) heeft dezelfde kaart en dezelfde lijst op ronde, met zijn eigen uitleg en doel: elke map in
+`RAIDKAART.teksten` doet mee (`raidMapNu` zegt welke nu geldt), en `heist` staat in `HS_MAPS`. Het script hoeft er niets
+voor te weten: het bewaart per team en map.
+
 Gevraagd: op The Raid is het doel zo lang mogelijk overleven, dus de lijst staat op **ronde** en bij een gelijke ronde op
 score (`raidBeter`). Eerst altijd het record van jullie team ("Our record", solo "Your record": de ronde en de plek, bijvoorbeeld "Round 7 #2 of 5";
 "none yet" als jullie er nog niet op staan), dan de top 3 van alle teams met evenveel spelers (solo, 2, 3, 4; `raidLijst`,
