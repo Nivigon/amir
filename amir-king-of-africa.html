@@ -38699,9 +38699,10 @@ function waterVul(pad, yT, yB, x0, x1, opts){
   const ax = opts.ax != null ? opts.ax : x0, ay = yT;
   waterLaag(pad, T.donker, R.b, ax - t * R.vb[0], ay + t * (R.vb[1] + vy * 0.8), 1);
   waterLaag(pad, T.licht, R.a, ax + t * R.v[0], ay + t * (R.v[1] + vy), 1);
-  if (vy) waterLaag(pad, T.licht, R.a * 0.6, ax + t * R.v[0] * -0.5 + 40, ay + t * vy * 1.35 + 30, 0.8);
+  // het Chromebook-profiel slaat de derde rimpellaag van een rivier over en houdt het bij een handvol glinsters (WATER_CB)
+  if (vy && !CB_AAN) waterLaag(pad, T.licht, R.a * 0.6, ax + t * R.v[0] * -0.5 + 40, ay + t * vy * 1.35 + 30, 0.8);
   // glinsters: vaste plekken die op en neer flonkeren
-  const n = Math.min(60, Math.round((x1 - x0) * (yB - yT) * WATER.glinster.dicht));
+  const n = Math.min(CB_AAN ? WATER_CB.glinsters : 60, Math.round((x1 - x0) * (yB - yT) * WATER.glinster.dicht));
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < n; i++){
     const z = (opts.seed || 0) + i;
@@ -38724,12 +38725,17 @@ function waterVul(pad, yT, yB, x0, x1, opts){
 function waterOeverOnder(pad){
   const P = WATER.palet, Rd = WATER.rand, m = waterMaat();
   ctx.save(); ctx.lineJoin = 'round';
-  for (const [w, a] of [[Rd.natW * 2.6, 0.10], [Rd.natW * 1.6, 0.14], [Rd.natW * 0.9, 0.2]]){
+  // Chromebook: een zoom in plaats van drie (WATER_CB)
+  for (const [w, a] of (CB_AAN ? [[Rd.natW * 1.6, 0.3]] : [[Rd.natW * 2.6, 0.10], [Rd.natW * 1.6, 0.14], [Rd.natW * 0.9, 0.2]])){
     ctx.strokeStyle = waterRgb(P.nat, a * Rd.nat / 0.38); ctx.lineWidth = w * m; ctx.stroke(pad);
   }
   ctx.restore();
 }
 function waterMaat(){ return Math.max(0.7, H / 720); }
+// het Chromebook-profiel (CB_AAN) tekent het water lichter: hooguit zoveel glinsters per vlak, een natte zoom in plaats van
+// drie, geen golfslag langs de oever (een lijn per stukje oever), geen lichtpuntje op de steentjes en geen derde rimpellaag
+// op een rivier. Het water stroomt en rimpelt verder net zo; alleen de details gaan eruit (zie notities/chromebook.md)
+const WATER_CB = { glinsters: 12 };
 // de waterlijn: een dun donker randje waar het water het zand raakt, een lichtrand die met de golfslag
 // aanspoelt en wegtrekt (geen streepjes, maar een glans die langs de oever ademt), schuimvlokjes en
 // steentjes op het natte zand. Alles op vaste plekken langs de oever, zodat het niet flikkert.
@@ -38739,8 +38745,9 @@ function waterRand(pad, schuimDik){
   const pt = waterOeverPunten(pad), n = pt.length, seed = pad.pts.length + Math.round(pt[0].x * 0.01);
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.strokeStyle = waterRgb(P.nat, 0.42); ctx.lineWidth = 1.3 * m; ctx.stroke(pad);   // de waterlijn
-  // de golfslag: een lichtrand net binnen de oever, die langs de oever aan- en wegtrekt
-  for (let i = 0; i < n; i++){
+  // de golfslag: een lichtrand net binnen de oever, die langs de oever aan- en wegtrekt; een lijn per stukje oever,
+  // dus het Chromebook-profiel slaat hem over (WATER_CB)
+  for (let i = 0; i < (CB_AAN ? 0 : n); i++){
     const a = pt[i], b = pt[(i + 1) % n];
     const golf = Math.sin(a.u * 0.045 - t * 1.4 + seed) * 0.6 + Math.sin(a.u * 0.11 + t * 0.9) * 0.4;
     const k = Math.max(0, golf);
@@ -38767,6 +38774,7 @@ function waterRand(pad, schuimDik){
     const x = a.x + a.nx * d, y = a.y + a.ny * d * 0.6, r = (0.9 + waterHash(z, 8) * 1.9) * m;
     ctx.fillStyle = waterRgb(waterMeng(P.nat, zand, 0.15 + waterHash(z, 9) * 0.6), 0.9);
     ctx.beginPath(); ctx.ellipse(x, y, r * 1.3, r * 0.75, 0, 0, Math.PI * 2); ctx.fill();
+    if (CB_AAN) continue;              // Chromebook: geen lichtpuntje op elk steentje (WATER_CB)
     ctx.fillStyle = waterRgb(zand, 0.55);
     ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.35, r * 0.5, r * 0.25, 0, 0, Math.PI * 2); ctx.fill();
   }
