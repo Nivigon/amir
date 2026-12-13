@@ -113,9 +113,28 @@ In de lobby `heist` in `MP_KAARTEN.coop`, niet in Random; de blokken Rounds, Sca
 Open: een gast die na een refresh terugkomt (Rejoin) midden in een ronde heeft nog geen karavaan tot de volgende ronde;
 de puzzels zijn gemeten voor twee spelers, solo en met drie zijn ze zwaarder of lichter dan hun cijfer.
 
+## Het trektuig van de hyena's (13-12-2026)
+
+De hyena's van de karavaan dragen een trektuig: halsband met ijzeren ring op de schouder, buikband achter de voorpoten
+en een schuine verbindende band. Ze houden het om, ook na het alarm (het touw naar de kar schiet los, dat zie je niet).
+Het is een skin van de gewone hyena (`hyBank`, `HY_SKIN_DIRS.tuig`, net als `hyena_wit`): `kvStart` zet `m.skin = 'tuig'`
+en `kvLaad` laadt de set (`hyLoadSkin('tuig')`). In Co-op gaat het veld `skin` vanzelf mee naar de gasten. Geen rekenwerk
+in het spel: alles is vooraf in de frames gezet.
+
+- `enemies/hyena_tuig/loop/`, `dreigen/`: alle originele frames (20 en 22) met het tuig erop.
+- `ren_lijf/` met het tuig niet erop, `ren_kop/` gelijk aan de gewone, en `ren_tuig/` (12): het tuig als eigen laag,
+  getekend na de kop, zodat de halsband over de nek ligt (de stormtak in de hyena-tekening).
+- De kale plek op de flank is in deze set vastgezet (een vaste plek uit loop_00 die met de vacht meebeweegt), omdat Grok
+  hem per frame anders tekende; anders lag de verbindende band steeds op een andere plek van de plek.
+- Gemaakt met `tools/hyena_tuig/`: `stroming.py` (de vacht onder elke band volgen, optische stroming), `vlekfix.py`
+  (de kale plek), `tuig2.py` (de banden per frame: as volgen, glad over de cyclus, afknippen op rug en buik, manen
+  erover, ring op de rug), `laagpoot.py` (de nabije poten voor het tuig, alleen waar een echte omtrek de snede maakt).
+  Het tuig zelf is een keer door Grok getekend (post a941aecb, op loop_00) en uitgeknipt: `enemies/hyena_tuig/bron/`.
+  De verbindende band is een recht stuk uit de buikband (`strip.npy`), schuin gelegd tussen vaste punten op de banden.
+- Vergelijken: de Animeer tool Hyena tuig (artifact), origineel en met tuig naast elkaar of wisselen.
+
 ## Open (later)
 
-- Het tuig om de hyena's (proef in de Animeer tool "Hyena tuig"); voorlopig lopen ze los voor de kar.
 - De kar als iets om op te staan of achter te schuilen, en wat er in de kist zit.
 - De cutscene in de savanne; wat er in de kist zit (nu: gewonnen is het eindscherm).
 
