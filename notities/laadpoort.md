@@ -131,6 +131,10 @@ Nu:
   (`metGeduld` in `haalMetHerkansing`), en haalt `herh` van het adres voor de cache en het net (`zonderHerh`).
 - **De winkel**: ging hij open als het oude scherm omdat de plaatjes nog niet binnen waren, dan gaat hij over op de
   winkelkamer zodra dat kan (`wkkLaatStap`, elk beeld).
+- **De winkelkamer zelf** (de bordjes, labels, knoppen, het wapenrek, het plaatje van elk artikel uit `MPC_WINKEL` en de
+  CSS-achtergronden van `design/winkel_ui/`) laadt mee met het level (`wkkVoorLaad` in `winkelLaad`), zodat de poort erop
+  wacht. Eerst kwamen ze pas bij het openen van de winkel (`wkkImg` bij het tekenen): op trage wifi een winkel vol lege
+  plekken en "Er ontbreekt een plaatje" (de Chromebook in Co-op, 13-12-2026).
 - Een getinte stad (Ishmul) bakt vanzelf opnieuw als een plaatje laat binnenkomt (`tintStap`), dus de huizen komen
   terug zodra het plaatje er is.
 - De dorpeling van The Raid heeft geen kleine versie: `KLEIN_ZONDER` laat het spel daar niet eerst in `klein/`

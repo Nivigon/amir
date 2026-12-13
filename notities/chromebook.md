@@ -111,3 +111,7 @@ hangende tab en ook niet van de route, maar van de lijn als geheel. Vermoeden: h
 snelle kanaal wacht erachter, of de wifi van de Chromebook hapert. Daarom kreeg `ping` de pieken met kanaal en wachtrij
 (`ping.l`, zie boven). De vastlopers bij de host vielen in de fase `winkel`: het laden van de winkelkamer, en zolang die
 plaatjes niet binnen zijn krijgt de speler het oude winkelscherm (`wkkKan`, `wkkLaatStap`).
+
+Vervolg (13-12, laat): het oude winkelscherm was weg, maar in de winkelkamer ontbraken plaatjes ("Er ontbreekt een
+plaatje"). De plaatjes van de kamer zelf (bordjes, labels, knoppen, de artikelen) kwamen pas bij het openen; nu laden ze
+mee met het level (`wkkVoorLaad`, zie `notities/laadpoort.md`).

@@ -46013,6 +46013,21 @@ function winkelLaad(){
   if (stadImgs && !stadImgs['gordijn_' + n]) stadImgs['gordijn_' + n] = im(STAD_DIR + GORDIJN.dir + n + '.png');
   binnenLaad();
   dukaLaad();                                    // de marktman, Duka (zie "de marktman")
+  wkkVoorLaad();
+}
+// De plaatjes van de winkelkamer zelf (de bordjes, labels, knoppen, het wapenrek, het plaatje van elk artikel en de
+// CSS-achtergronden van het doek en de knoppen) kwamen pas binnen als de winkel openging (wkkImg bij het tekenen). Op
+// trage wifi (de Chromebook in Co-op, 13-12-2026) stond de winkel dan vol lege plekken en meldde hij "Er ontbreekt een
+// plaatje". Nu vraagt winkelLaad ze bij het laden van het level, zodat de laadpoort erop wacht.
+function wkkVoorLaad(){
+  try {                                          // bij het opstarten kan MPC_WINKEL nog niet bestaan: dan bij het volgende level
+    for (const n of ['doek', 'hout', 'leer', 'munt', 'knop', 'label']) wkkImg('design/winkel_ui/' + n + '.png');
+    wkkImg('design/stad/wapenrek/wapenrek.png');
+    for (const q of MPC_WINKEL){
+      if (q.k === 'speer') continue;             // de speer van Amir is er al (javImg)
+      const src = wkkBeeldSrc(q); if (src) wkkImg(src);
+    }
+  } catch (e) {}
 }
 function winkelNodig(lv){ return !!(lv && Array.isArray(lv.binnen) && lv.binnen.some(b => b.winkel || (b.planken && b.planken.length))); }
 function winkelKlaar(){
