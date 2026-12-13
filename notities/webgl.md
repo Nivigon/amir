@@ -129,9 +129,18 @@ beeld), `js` (eigen JS-tijd), `max`, `hik` (beelden boven 50 ms); `gl` telt uplo
 Lees bij lag eerst `weg`: c2d-software is de oude weg omdat de browser de kaart niet gebruikt. Is `gem` veel hoger dan `js`,
 dan zit de tijd in de browser of de kaart, niet in onze code.
 
+**De vergelijking in de Sheet (`KLOG.ab`, 13-12-2026).** Op verzoek van de opdrachtgever meet het spel nu zelf beide
+wegen, zodat er geen sandboxmeting op de laptop nodig is. Draait WebGL op een echte kaart (niet in software), dan trekt
+elke poging met Kovu uit een knikkerzak (`klogAbTrek`, twee keer `webgl` en twee keer `c2d`, regel 16) welke weg de gloed
+deze poging neemt; `klogC2d` zet `glKovuAan` dan voor die poging uit, en een nieuwe poging begint weer op WebGL. Het veld
+`ab` in `kovu` zegt welke getrokken is. Schakelt iemand met de hand (`glKovuSchakel`), dan wordt `ab` `mix` en telt de
+poging niet mee; met `GLL.dwing` doet hij niet mee. F9 toont dan `Canvas 2D (comparison, this attempt)`. Lezen: zet per
+`kaart` de regels met `ab: webgl` naast die met `ab: c2d` en vergelijk `wakker.gem`, `piek.gem`, `max` en `hik`. Wint
+WebGL duidelijk, dan stap 2; daarna kan `KLOG.ab` op false (dan is alles weer WebGL).
+
 ## Stap 2: de andere effecten naar dezelfde laag (nog niet gebouwd)
 
-Pas beginnen als de meting op de laptop zegt dat WebGL wint. Volgorde die ik aanraad:
+Pas beginnen als de meting op de laptop zegt dat WebGL wint (de vergelijking in de Sheet, `KLOG.ab`, hierboven). Volgorde die ik aanraad:
 
 1. **De rode prooirand (Pathfinder, `prooiRandBak` met rood).** Het kleinste stuk: `GL_RAND_FS` is al algemeen
    (kleuren en breedtes zijn uniforms). Een effect `prooi` in `GL_EFFECTEN` met de rode kleuren (255,40,28 en 255,50,30 met 0,7),

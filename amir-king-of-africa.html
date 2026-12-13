@@ -32393,7 +32393,9 @@ in vec2 vUV; out vec4 uit;
 uniform sampler2D uBron;
 void main(){ uit = texture(uBron, vec2(vUV.x, 1.0 - vUV.y)); }`;
 // overal waar Kovu komt, als de laag werkt en niet in software draait (dan de oude weg)
-function glKovuAan(){ return GLL.kovu && (glKlaar() || (!glWeg && glStart())) && (!GLL.soft || GLL.dwing); }
+// klogC2d: deze poging is in de vergelijking (KLOG.ab) op Canvas 2D getrokken
+let klogC2d = false;
+function glKovuAan(){ return !klogC2d && GLL.kovu && (glKlaar() || (!glWeg && glStart())) && (!GLL.soft || GLL.dwing); }
 // de ruis en het kleurverloop van het vuur als texture (dezelfde als die van kovuAuraBak)
 function glKovuData(){
   if (!kovuRuisVeld) kovuRuisMaak();
@@ -78985,6 +78987,7 @@ function meterKovu(){
   const kort = glRenderer.replace(/^ANGLE \(|\)$/g, '').replace(/Direct3D.*|OpenGL.*|Metal.*|vs_\d.*/i, '').replace(/,\s*$/, '').trim().slice(0, 34);
   const t = glTel; glTel = { up: 0, houd: 0, maat: 0 };
   if (!GLL.kovu) return 'Canvas 2D (switched off)';
+  if (klogC2d) return 'Canvas 2D (comparison, this attempt)';
   if (glMis) return 'Canvas 2D (' + glMis.slice(0, 30) + ')';
   if (!gl) return 'not started';
   if (GLL.soft && !GLL.dwing) return 'Canvas 2D (software: ' + kort + ')';
@@ -79826,6 +79829,9 @@ function kovuAuraPauzeToon(){
 function glKovuSchakel(){
   const aan = glKovuAan();                           // wat je nu ziet: in software staat hij uit, ook met GLL.kovu
   GLL.kovu = !aan; GLL.dwing = !aan;
+  if (klogC2d || (tlog.potje && tlog.potje.kovu && tlog.potje.kovu.ab)){   // met de hand geschakeld: deze poging telt niet meer als vergelijking
+    klogC2d = false; if (tlog.potje && tlog.potje.kovu) tlog.potje.kovu.ab = 'mix';
+  }
   if (GLL.kovu && !glStart()){ GLL.kovu = false; flashHint('WebGL is not available here (' + (glMis || 'no context') + '): Kovu stays on Canvas 2D'); return false; }
   const sb = document.getElementById('sbkovugl'); if (sb) sb.textContent = 'Kovu: WebGL ' + (glKovuAan() ? 'on' : 'off');
   kovuAuraPauzeToon();
@@ -82542,16 +82548,25 @@ function tlogVast(velden){
 // gemiddelde beeldtijd en eigen JS-tijd, het slechtste beeld en de haperingen (boven KLOG.hik ms). Daarbij hoe vaak hij
 // ontwaakte, het meeste aantal gloeiende vijanden, waar de gloed op rekende (webgl of c2d, met de kaart) en wat de
 // WebGL-laag nieuw deed (glTot). Het gaat als veld kovu mee in de regel van de poging (tlogVast), in de kolom extra.
-const KLOG = { piek: 2, hik: 50 };
-let klogVorig = 0, klogWaakNu = 0, klogWasWakker = false;
+// De vergelijking (KLOG.ab): draait WebGL op een echte kaart, dan trekt elke poging met Kovu uit een knikkerzak of de
+// gloed deze poging via WebGL of via Canvas 2D gaat (klogC2d); het veld ab zegt welke. Zo meet het spel op hetzelfde
+// apparaat beide wegen, zonder dat iemand een knop omzet. Wie zelf schakelde (GLL.dwing, of GLL.kovu uit) doet niet mee.
+const KLOG = { piek: 2, hik: 50, ab: true };
+let klogVorig = 0, klogWaakNu = 0, klogWasWakker = false, klogAbZak = [];
+function klogAbTrek(){
+  if (!klogAbZak.length){ klogAbZak = ['webgl', 'c2d', 'webgl', 'c2d']; for (let i = klogAbZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [klogAbZak[i], klogAbZak[j]] = [klogAbZak[j], klogAbZak[i]]; } }
+  return klogAbZak.pop();
+}
 function klogBak(){ return { n: 0, ms: 0, js: 0, max: 0, hik: 0 }; }
 function klogStap(now, jsMs){
   const dt = klogVorig ? now - klogVorig : 0; klogVorig = now;
   const P = tlog.potje;
+  if (!P || !P.kovu) klogC2d = false;                // een nieuwe poging begint weer op de gewone weg
   if (!P || paused || !running || !(dt > 0 && dt < 1000) || !kovuAan()) { klogWasWakker = kovuWakker; return; }
   if (!P.kovu){
     P.kovu = { wek: 0, rust: klogBak(), wakker: klogBak(), piek: klogBak(), gloeiMax: 0,
-      gl0: { ...glTot }, weg: '', kaart: '' };
+      gl0: { ...glTot }, weg: '', kaart: '', ab: '' };
+    if (KLOG.ab && !GLL.dwing && glKovuAan()){ P.kovu.ab = klogAbTrek(); klogC2d = P.kovu.ab === 'c2d'; }
   }
   const K = P.kovu;
   if (kovuWakker && !klogWasWakker){ K.wek++; klogWaakNu = now; }
@@ -82570,7 +82585,7 @@ function klogStap(now, jsMs){
 function klogVeld(){
   const K = tlog.potje && tlog.potje.kovu; if (!K) return null;
   const sam = b => b.n ? { beelden: b.n, gem: +(b.ms / b.n).toFixed(1), js: +(b.js / b.n).toFixed(1), max: Math.round(b.max), hik: b.hik } : null;
-  return { weg: K.weg, kaart: K.kaart, wek: K.wek, gloeiMax: K.gloeiMax,
+  return { weg: K.weg, kaart: K.kaart, ...(K.ab ? { ab: K.ab } : {}), wek: K.wek, gloeiMax: K.gloeiMax,
     rust: sam(K.rust), wakker: sam(K.wakker), piek: sam(K.piek),
     gl: { up: glTot.up - K.gl0.up, nieuw: glTot.houd - K.gl0.houd, resize: glTot.maat - K.gl0.maat } };
 }
