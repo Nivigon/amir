@@ -128,6 +128,18 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
   en de kist op de kar geplunderd is of zijn wachttijd voorbij is.
   Dan rondegoud, en na `winkelNa` rondes de Water Court met Duka (de gewone `naarWinkel`), anders de pauze.
 - **De zweepman** loopt nu ook mee in formatie (`kvLid` met `'zwm'`, `KV.natuur.zwm`), alleen in The Heist.
+- **De kooiman en Reinier** (13-12-2026, op verzoek): `HEIST.soort` kent `kooi`, `kooi_d` (de duel, `duel: true`, zonder
+  de vogel-intro: `vogelGedaan`) en `reinier`. Ze lopen mee in formatie (`kvLid` met `'kooi'`: de sleep-set `drag`, stil
+  beeld 0; met `'rei'`: `st` loop of rust, `KV.natuur.kooi` en `.rei`). Bij alarm gaat Reinier op je af (`nader`, zoals in
+  Co-op). Reinier zit alleen in vooraf gemeten konvooien vanaf niveau 6; met de chip uit trekt `heistTrek` die niet.
+  Zijn baaskist valt zoals in Survival (`buitNaDood`), met het vinkje Veteran's Axe (`bijlZeker`) ook in The Heist.
+- **Kooitjes met schorpioenen** (`kooitjes` in een puzzel: per kooitje het aantal; `KV.kooitje`, `kv.kooitjes`): de kooi
+  laag van de stad (`design/stad/kooi/voor_laag.png`) heel klein op het deksel van de kist. Bij alarm rammelt hij, dan
+  valt er een schorpioen na de ander uit, een beetje uit elkaar, recht naar de grond (`kvKooiStap`), groeit in de val
+  naar zijn echte maat (`kvKooiTeken`) en is bij de landing een gewone schorpioen met `mpSoort: 'scorp'`. De stand gaat
+  met `kvs` mee naar de gasten (`k`). De chip Scorpions uit: geen kooitjes. De slangenzakken blijven zoals ze waren.
+- **De moeilijkheid** van de nieuwe soorten komt uit `tools/karavaan_puzzel_sim.py` (`kooi`, `kooi_d`, `reinier`,
+  `scorp` in `VIJ`, `kooitjes` in een puzzel); de nieuwe konvooien maakt en meet `tools/heist_nieuw.py`.
 - **De kaart** in de lobby, op het laadscherm en op het eindscherm is die van The Raid (`RAIDKAART.teksten.heist`), en de
   highscores tellen op ronde (`HS_MAPS`, `raidBeter`).
 - **Testen**: `node tools/mptest.js --heist --cb --spelers 2` (de instellingen, ronde 1 met een proefpuzzel, alarm, zakken, de kist met E van de gast, de ronde voorbij,

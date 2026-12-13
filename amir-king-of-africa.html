@@ -20181,7 +20181,7 @@ const KV = {
   v: 170,                      // rijsnelheid (wereld-px/s): het loopje van de hyena (HY_WALK_SPD)
   rem: 1.3,                    // zo lang remt hij af tot de stop (s); bij alarm twee keer zo snel
   wacht: 2,                    // zo lang na de start van het level vertrekt hij (s)
-  natuur: { ban: 216, krb: 115, schb: 300, hy: 170, zwm: 100 },   // de eigen snelheid van elke loopset (wereld-px/s), voor het tempo van de benen
+  natuur: { ban: 216, krb: 115, schb: 300, hy: 170, zwm: 100, kooi: 120, rei: 134 },   // de eigen snelheid van elke loopset (wereld-px/s), voor het tempo van de benen
   dreig: 0.5,                  // het tempo van de dreig-idle van een hyena als de kar stilstaat
   geluid: 0.7,                 // het wielgeluid vlakbij
   hoor: 1.4,                   // tot zoveel schermbreedtes ver hoor je de wielen nog
@@ -20205,9 +20205,15 @@ const KV = {
   zak: { src: 'items/kivuli/sack_o_fangs.png', w: 207, h: 256, hoog: 0.36,
          soorten: ['groen', 'zwart', 'knock'],
          vy: -0.9, vx: 0.9, g: 5.5,       // de val in Amir per s (omhoog, naar achteren) en de zwaartekracht in Amir per s kwadraat
-         na: 0.25, weg: 4 }              // zo lang na het alarm vallen ze, zo lang ligt de lege zak nog na
+         na: 0.25, weg: 4 },             // zo lang na het alarm vallen ze, zo lang ligt de lege zak nog na
+  // The Heist: kooitjes met schorpioenen op het deksel van de kist (op verzoek, 13-12-2026). De kooi van de stad
+  // (design/stad/kooi, maat laag) heel klein; bij alarm rammelt hij even, dan valt er een schorpioen na de ander uit,
+  // een beetje uit elkaar, recht naar de grond, en wie landt is meteen actief. plek: x als deel van de breedte, y de
+  // onderkant als deel van de hoogte van de plaat, per kar (het deksel); maat: deel van de kooi laag
+  kooitje: { maat: 0.42, plek: { groot: [{ x: 0.175, y: 0.065 }, { x: 0.305, y: 0.065 }], klein: [{ x: 0.215, y: 0.15 }, { x: 0.4, y: 0.15 }] },
+             na: 0.35, tussen: 0.4, schud: 0.35, uit: 0.45, g: 7, groei: 0.25, binnen: 0.62 }
 };
-let kv = null, kvZakImg = null;
+let kv = null, kvZakImg = null, kvKooiImg = null;
 const kvImgs = {};                                 // per kar (KV.karren) een plaat
 const kvDisselSnd = geluidAan(new Audio('sounds/houtraak.mp3'));   // de dissel valt op de grond
 kvDisselSnd.preload = 'auto';
@@ -20219,6 +20225,10 @@ function kvLaad(){
   if (!kvZakImg) kvZakImg = zetBron(new Image(), KV.zak.src, () => console.warn('ontbreekt: ' + KV.zak.src));
   for (const k of KV.zak.soorten) slangLaad(k);    // de slangen uit de zakken: alle soorten, want de zak trekt pas bij het alarm
   hyLoadSkin('tuig');                              // de hyena's van de karavaan dragen een trektuig (ook na het alarm)
+  if (level && level.karavaan && level.karavaan.heist){   // The Heist: elke ronde kan een kooiman, Reinier of een kooitje brengen
+    kooiLaad(); reiLaad(); scpLaad();
+    if (!kvKooiImg) kvKooiImg = zetBron(new Image(), DKOOI.dir + 'voor_laag.png', () => console.warn('ontbreekt: ' + DKOOI.dir + 'voor_laag.png'));
+  }
 }
 function kvLaadLevel(lv){ if (lv && lv.karavaan) kvLaad(); }
 function kvAw(){ return CHAR_H * amirSchaal(); }   // een Amir in wereld-px
@@ -20259,7 +20269,9 @@ function kvReset(){
         tt: 0, gemeld: false, trapUitT: null, dakStand: null, klaarT: 0, opDak: K.dak !== false,
         pauze: !!pvp, zendT: 0,   // Co-op (The Caravan): de host zet hem los na de Water Court (kvCoopHostStap)
         zakken: (K.zakken ? KV.karren[karSoort].zak.slice(0, K.zakken.length) : KV.karren[karSoort].zak)   // The Heist: per puzzel hoeveel en welke slang
-          .map((p, i) => ({ p, st: 'op', t: 0, x: 0, h: 0, vx: 0, vh: 0, rot: 0, soort: K.zakken ? K.zakken[i] : null })) };
+          .map((p, i) => ({ p, st: 'op', t: 0, x: 0, h: 0, vx: 0, vh: 0, rot: 0, soort: K.zakken ? K.zakken[i] : null })),
+        kooitjes: (K.kooitjes || []).slice(0, KV.kooitje.plek[karSoort].length)   // The Heist: per kooitje zoveel schorpioenen
+          .map((n, i) => ({ p: KV.kooitje.plek[karSoort][i], n, st: 'op', t: 0, val: [] })) };
   for (const b of (level.opblokken || [])) if (b.kv) b.kvDraagt = undefined;   // de opstapjes weer heel
   kvLaad();
 }
@@ -20283,6 +20295,8 @@ function kvStart(){
     else if (k === 'kruisboogbandiet'){ m = makeKruisboog(x, side); kruisbogen.push(m); }
     else if (k === 'schildman'){ m = makeSchildman(x, side, sp.niveau); m.tint = sp.tint || (level.schildKleur && sp.niveau === 'makkelijk' ? SCHB_TINT.makkelijk : null); schildmannen.push(m); }
     else if (k === 'zweepman'){ m = makeZweepman(x, side, false); zweepmannen.push(m); }   // The Heist
+    else if (k === 'kooiman'){ m = makeKooiman(x, side, false, !!sp.duel); m.vogelGedaan = true; kooimannen.push(m); }   // The Heist: zonder de vogel-intro, zoals in Co-op
+    else if (k === 'reinier'){ m = makeReinier(x, side); reinieren.push(m); }   // The Heist, vanaf niveau 6
     if (!m) continue;
     if (sp.mpSoort){ m.mpSoort = sp.mpSoort; m.mpHard = !!sp.mpHard; }   // The Heist: een kill telt voor goud en punten (mpcKillKijk)
     m.base = vloerBij(x, 0); m.face = d;
@@ -20302,7 +20316,9 @@ function kvAlarm(){
     m.kvPlek = null;
     m.kvJacht = true;                              // na het alarm blijft hij op jacht: hij vergeet je niet meer (zichtWaakMet)
     if (m.zicht){ m.zWacht = false; m.zMis = 0; m.sArg = 0; m.sKijk = 0; m.sWakkerT = nu; }
+    if (m.st === 'rust' || m.st === 'loop'){ m.st = 'loop'; m.t = 0; m.nader = true; }   // Reinier: op je af, zoals in Co-op (nader)
   }
+  for (const [i, k] of kv.kooitjes.entries()) if (k.st === 'op'){ k.st = 'wacht'; k.t = KV.kooitje.na + i * 0.25; }
   flashHint('The caravan guards spotted you!', 2200);
   kvDisselLos();
   for (const z of kv.zakken) if (z.st === 'op'){ z.st = 'wacht'; z.t = KV.zak.na * (z.p.ver ? 1.6 : 1); }
@@ -20370,6 +20386,72 @@ function kvZakStap(dt){
     }
   }
 }
+// de kooitjes (The Heist): rammelen (wacht), dan een schorpioen na de ander eruit (open), recht omlaag en een beetje uit
+// elkaar (val), en wie de grond raakt is een echte schorpioen die meteen meedoet
+function kvKooiPlek(k){
+  const Aw = kvAw(), B = KV.hoog * kv.kar.w / kv.kar.h * Aw;
+  return { x: kv.x + kv.dir * (k.p.x - 0.5) * B, h: vloerBij(kv.x, 0) + (1 - k.p.y) * KV.hoog * CHAR_H };
+}
+function kvKooiStap(dt){
+  const Z = KV.kooitje;
+  for (const k of kv.kooitjes){
+    if (k.st === 'wacht'){ if ((k.t -= dt) <= 0){ k.st = 'open'; k.t = Z.schud; k.i = 0; } continue; }
+    if (k.st !== 'open') continue;
+    if (k.n > 0 && (k.t -= dt) <= 0){
+      const p = kvKooiPlek(k), w = Z.maat * DKOOI.maten.laag.breed * kvAw();
+      const spr = [0, 0.55, -0.55, 0.3][k.i % 4];   // een beetje uit elkaar: de eerste uit het midden, dan links en rechts
+      k.val.push({ x: p.x + spr * w, h: p.h, vh: 0, t: 0 }); k.n--; k.i++; k.t = Z.tussen;
+    }
+    for (let i = k.val.length - 1; i >= 0; i--){
+      const v = k.val[i];
+      v.t += dt; v.vh -= Z.g * CHAR_H * dt; v.h += v.vh * dt;
+      const vl = vloerBij(v.x, 0);
+      if (v.h > vl) continue;
+      k.val.splice(i, 1);
+      puffWorld(v.x, 5, 0, 0.9, vl);
+      const sc = makeScorp(v.x, v.x > playerX() ? 1 : -1); sc.base = vl; sc.cool = 0.4;
+      if (level.karavaan.heist) sc.mpSoort = 'scorp';   // telt mee in de ronde, voor punten en goud (mpcLevend, mpcKill)
+      scorps.push(sc);
+    }
+    if (k.n <= 0 && !k.val.length) k.st = 'leeg';
+  }
+}
+// het tekenen, bij host en gast: de kooi op het deksel (rammelend als hij opengaat), het donker en de schorpioenen
+// erin als silhouet, en wie valt groeit in een kort moment van kooimaat naar zijn echte maat
+function kvKooiTeken(groundY, scale, cx, x0, y0, B, H){
+  if (!kv.kooitjes.length) return;
+  const Z = KV.kooitje, M = DKOOI.maten.laag, A = CHAR_H * scale, voor = kvKooiImg;
+  const walk = scp.walk[0], sH = SCP_H_SHARE * A;
+  for (const k of kv.kooitjes){
+    const fx = kv.dir < 0 ? 1 - k.p.x : k.p.x, cw = Z.maat * M.breed * A, ch = Z.maat * M.hoog * A;
+    let sx = x0 + fx * B, sy = y0 + k.p.y * H;
+    if (k.st === 'wacht' || (k.st === 'open' && k.n > 0)) sx += Math.sin(performance.now() / 28) * A * 0.012;   // rammelen
+    const bl = sx - cw / 2 + M.binnen[0] * cw, bt = sy - ch + M.binnen[1] * ch, bw = (M.binnen[2] - M.binnen[0]) * cw, bh = (M.binnen[3] - M.binnen[1]) * ch;
+    ctx.save();
+    ctx.fillStyle = 'rgba(24,15,9,0.62)'; ctx.fillRect(bl, bt, bw, bh);
+    if (imgReady(walk) && k.n > 0){              // de schorpioenen die er nog in zitten, donker
+      const h = bh * Z.binnen, w = h * SCP_WALK.w / SCP_WALK.h;   // het hele beeld zo hoog als de kooi binnen toelaat
+      ctx.filter = 'brightness(0.3)';
+      for (let j = 0; j < Math.min(k.n, 2); j++){
+        const ox = (j - (Math.min(k.n, 2) - 1) / 2) * w * 0.45 + Math.sin(performance.now() / 700 + j * 2) * bw * 0.06;
+        ctx.save(); ctx.translate(bl + bw / 2 + ox, bt + bh); if ((j % 2 === 0) === (kv.dir > 0)) ctx.scale(-1, 1);
+        ctx.drawImage(walk, -w / 2, -h, w, h); ctx.restore();
+      }
+      ctx.filter = 'none';
+    }
+    if (voor && imgReady(voor)) ctx.drawImage(voor, sx - cw / 2, sy - ch, cw, ch);
+    ctx.restore();
+    if (!imgReady(walk)) continue;
+    for (const v of k.val){                       // vallend: van kooimaat naar echte maat
+      // de schorpioen zelf (de box van het beeld) groeit naar SCP_H_SHARE, met zijn voeten op v.h
+      const Bx = SCP_WALK.box, eind = sH / (Bx.b - Bx.t), begin = bh * Z.binnen / SCP_WALK.h;
+      const g = Math.min(1, v.t / Z.groei), f = begin * (1 - g) + eind * g, w = SCP_WALK.w * f, h = SCP_WALK.h * f;
+      const vx = cx + (v.x - world), vy = groundY - v.h * scale;
+      ctx.save(); ctx.translate(vx, vy); if (v.x > world) ctx.scale(-1, 1);   // naar de spelers toe (de frames kijken naar rechts)
+      ctx.drawImage(walk, -w / 2, -Bx.b * f, w, h); ctx.restore();
+    }
+  }
+}
 function kvUpdate(dt){
   if (!kv || !running) { kvGeluid(0); return; }
   if (kv.alarm) kvDisselStap(dt);                  // ook bij een gast: de dissel valt met het alarm
@@ -20397,7 +20479,7 @@ function kvUpdate(dt){
     const weg = m.state === 'dood' || m.state === 'gone' || m.state === 'weg';
     if (weg || (m.flash || 0) > 0 || m.zWacht === false){ kvAlarm(); break; }
   }
-  if (kv.alarm) kvZakStap(dt);
+  if (kv.alarm){ kvZakStap(dt); kvKooiStap(dt); }
   if (kv.alarm) for (const m of kv.leden){        // de verre hyena's komen naar voren, per paar na elkaar (KV.laag)
     if (!(m.kvDiep > 0)) continue;
     if (m.kvTrek && kv.dissel.t < KV.laag * (m.kvLaag || 0)) continue;
@@ -20472,7 +20554,8 @@ function kvZend(dt){
   const r = v => Math.round(v * 10) / 10;
   pvpZendSnel({ t: 'kvs', x: r(kv.x), v: r(kv.v), a: r(kv.afst), f: kv.fase, al: kv.alarm ? 1 : 0, g: kv.gemeld ? 1 : 0,
                 mt: kv.meldT != null ? r(kv.meldT) : null, tt: r(kv.tt), tu: kv.trapUitT != null ? r(kv.trapUitT) : null,
-                z: kv.zakken.map(z => [z.st, r(z.x), r(z.h), r(z.rot), r(z.t)]) });
+                z: kv.zakken.map(z => [z.st, r(z.x), r(z.h), r(z.rot), r(z.t)]),
+                k: kv.kooitjes.map(k => [k.st, k.n, r(k.t), k.val.map(v => [r(v.x), r(v.h), r(v.t)])]) });
 }
 // bij een gast: neem de stand van de host over
 function kvVan(m){
@@ -20481,6 +20564,7 @@ function kvVan(m){
   kv.x = m.x; kv.v = m.v; kv.afst = m.a; kv.fase = m.f; kv.alarm = !!m.al; kv.gemeld = !!m.g; kv.meldT = m.mt; kv.tt = m.tt;
   kv.trapUitT = m.tu; kv.pauze = false;
   (m.z || []).forEach((q, i) => { const z = kv.zakken[i]; if (z){ z.st = q[0]; z.x = q[1]; z.h = q[2]; z.rot = q[3]; z.t = q[4]; } });
+  (m.k || []).forEach((q, i) => { const k = kv.kooitjes[i]; if (k){ k.st = q[0]; k.n = q[1]; k.t = q[2]; k.val = q[3].map(v => ({ x: v[0], h: v[1], t: v[2] })); } });
   if (kv.alarm && !wasAlarm) flashHint('The caravan guards spotted you!', 2200);
 }
 // een gast: de eigen tekst, de eigen camera (verstopt op een dak) en het wielgeluid; rijden en alarm komen van de host
@@ -20547,6 +20631,12 @@ function kvLid(s, dt, soort){
     if (s.state !== st) zwmSet(s, st);
     const N = zwmData.bewegingen[st].frames.length, spf = 1 / (rijdt ? ZWM.loopFps * k : ZWM.idleFps);
     s.acc += dt; while (s.acc >= spf){ s.acc -= spf; s.frame = (s.frame + 1) % N; }
+  } else if (soort === 'kooi'){                  // de kooiman sleept zijn kooi mee; stil houdt hij het eerste beeld
+    if (s.state !== 'drag') kooiSet(s, 'drag');
+    if (rijdt) kooiAnim(s, dt * k); else { s.frame = 0; s.acc = 0; }
+  } else if (soort === 'rei'){                   // Reinier: de loop (s.t liep al met dt op in updateReinier), stil de rust
+    if (rijdt){ if (s.st !== 'loop'){ s.st = 'loop'; s.t = 0; } s.t += dt * (k - 1); }
+    else if (s.st !== 'rust'){ s.st = 'rust'; s.t = 0; }
   } else if (soort === 'hy'){
     if (rijdt){ s.show = 'loop'; hyAnim(s, dt * k, HY.fps.loop, HY.n.loop, false); }
     else {
@@ -20577,6 +20667,7 @@ function kvTeken(groundY, scale, cx){
   kvKar(mx, x0, y0, B, H);
   ctx.restore();
   kvZakTeken(groundY, scale, cx, x0, y0, B, H);
+  kvKooiTeken(groundY, scale, cx, x0, y0, B, H);
 }
 // de zakken: op de laadvloer achter de kist (de verre iets donkerder en hoger), of vallend en leeg op de grond
 function kvZakTeken(groundY, scale, cx, x0, y0, B, H){
@@ -60813,6 +60904,7 @@ function updateKooiman(s, dt, plats, cliff){
     if (stofKeer(s, s.face, stap) || !kooiMove(s, stap, plats, cliff)) s.face = -s.face;
     return;
   }
+  if (s.zWacht && s.kvPlek != null && kvLid(s, dt, 'kooi')) return;   // een lid van de karavaan: mee in formatie (KV, The Heist)
   const dx = playerX() - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
 
   // zijn stem, een keer, zodra hij in beeld komt (binnen een halve schermbreedte, de uitzoom mee).
@@ -67147,6 +67239,7 @@ function updateReinier(s, dt, plats, cliff){
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);
   const P = reiP(), px = playerX(), dx = px - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
   if (s.vrij) return;
+  if (s.kvPlek != null && kvLid(s, dt, 'rei')) return;     // een lid van de karavaan: mee in formatie (KV, The Heist)
   if (s.raz > 0 && s.st !== 'aanval' && s.st !== 'wankel' && gap < REI.aanvalAf * REI.speer.razAf * P && reiAmirHoog(s) < REI.kapHoog * P){
     s.face = naarJe; reiStart(s, 'woede'); return;           // razend (een speer in zijn rug): wie dichtbij komt krijgt meteen de draaizwaai
   }
@@ -95227,7 +95320,10 @@ const HEIST = {
   soort: { hyena: { k: 'hyenas', mp: 'hyena' }, bandiet: { k: 'bandiet', mp: 'bandiet' },
            elite: { k: 'bandiet', elite: true, mp: 'bandiet', hard: true }, chaser: { k: 'bandiet', chaser: true, mp: 'chaser' },
            krb: { k: 'kruisboogbandiet', mp: 'kruisboog' }, zweep: { k: 'zweepman', mp: 'zweepman' },
-           schb_m: { k: 'schildman', niveau: 'moeilijk', mp: 'schildman', hard: true }, schb_g: { k: 'schildman', niveau: 'makkelijk', mp: 'schildman' } },
+           schb_m: { k: 'schildman', niveau: 'moeilijk', mp: 'schildman', hard: true }, schb_g: { k: 'schildman', niveau: 'makkelijk', mp: 'schildman' },
+           // 13-12-2026: de kooiman (gewoon en duel, zonder vogel) en Reinier (vanaf niveau 6, in vooraf gemeten konvooien)
+           kooi: { k: 'kooiman', mp: 'kooiman' }, kooi_d: { k: 'kooiman', duel: true, mp: 'kooiman', hard: true },
+           reinier: { k: 'reinier', mp: 'reinier', hard: true } },
   extra: ['chaser', 'krb', 'schb_m', 'elite', 'zweep', 'hyena'],   // na ronde 10 elke ronde een lid erbij, achteraan, in deze volgorde
   extraPlek: -5.6, extraStap: 0.55,   // waar de extra leden lopen (Amir achter het midden van de kar)
   samen: 0.45,                 // dichter dan dit (Amir) bij een lid ervoor: hij loopt aan de verre kant (kvAchter, een hyena kvVer)
@@ -95251,7 +95347,7 @@ function heistTrek(n, R){
 }
 // de soort die in het konvooi komt: een soort die de host in de lobby uitzette wordt de vervanger (HEIST_VIJ)
 function heistSoortNu(s, R){
-  if (!R || !R.heistUit || !R.heistUit[s] || s === 'hyena' || s === 'reinier') return s;   // Reinier uit gaat via heistTrek
+  if (!R || !R.heistUit || !R.heistUit[s === 'kooi_d' ? 'kooi' : s] || s === 'hyena' || s === 'reinier') return s;   // de chip Cage man geldt voor beide   // Reinier uit gaat via heistTrek
   return R.heistVervang === 'chaser' && !R.heistUit.chaser ? 'chaser' : !R.heistUit.bandiet ? 'bandiet' : 'chaser';
 }
 // de leden van een puzzel als spawns met kv, met extra leden achteraan; R: de regels van de lobby (uitgezette soorten)
@@ -95262,7 +95358,7 @@ function heistSpawns(leden, extra, R){
   for (const [s0, plek] of leden){
     const s = heistSoortNu(s0, R), S = HEIST.soort[s]; if (!S) continue;
     const sp = { k: S.k, kv: plek, vault: false, mpSoort: S.mp };
-    if (S.elite) sp.elite = true; if (S.chaser) sp.chaser = true; if (S.niveau) sp.niveau = S.niveau; if (S.hard) sp.mpHard = true;
+    if (S.elite) sp.elite = true; if (S.chaser) sp.chaser = true; if (S.duel) sp.duel = true; if (S.niveau) sp.niveau = S.niveau; if (S.hard) sp.mpHard = true;
     if (voor.some(q => Math.abs(q - plek) < HEIST.samen)){ if (s === 'hyena') sp.kvVer = true; else sp.kvAchter = true; }
     else voor.push(plek);
     uit.push(sp);
@@ -95309,7 +95405,8 @@ function heistStart(id, extra){
   const p = HEIST.puzzels.find(q => q.id === id);
   if (!p || !level) return null;
   const R = pvp && pvp.regels && pvp.regels.coop;   // host en gast: dezelfde regels sinds Start
-  level.karavaan = { stop: p.stop, rit: HEIST.rit, zakken: R && R.heistUit && R.heistUit.slang ? [] : p.zakken.slice(), heist: true };
+  level.karavaan = { stop: p.stop, rit: HEIST.rit, zakken: R && R.heistUit && R.heistUit.slang ? [] : p.zakken.slice(), heist: true,
+                     kooitjes: R && R.heistUit && R.heistUit.scorp ? [] : (p.kooitjes || []).slice() };
   level.spawns = heistSpawns(p.leden, extra, R);
   heistKist = { st: 'dicht', goud: 0, wacht: null };
   kvReset();

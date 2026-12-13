@@ -667,7 +667,8 @@ async function heistProef(R){
   // twee vaste proefkonvooien (niet uit de lijst, die verandert), met elke soort erin
   for (const r of R) await r.page.evaluate(() => HEIST.puzzels.push(
     { id: 'proefW', n: 0, naam: 'Whip Point', stop: -2500, leden: [['schb_m', 4.5], ['hyena', 3.7], ['zweep', 3.3], ['krb', -0.8]], zakken: ['zwart', 'knock'] },
-    { id: 'proefL', n: 0, naam: 'Lone Rider', stop: -2070, leden: [['bandiet', -3.7]], zakken: ['knock'] }));
+    { id: 'proefL', n: 0, naam: 'Lone Rider', stop: -2070, leden: [['bandiet', -3.7]], zakken: ['knock'] },
+    { id: 'proefK', n: 0, naam: 'Cage and Axe', stop: -2070, leden: [['kooi', 4.4], ['hyena', 1.6], ['hyena', 1.0], ['kooi_d', -1.5], ['reinier', -3.0]], zakken: [], kooitjes: [2, 1] }));
   await H.page.evaluate(() => { heistTrek = () => HEIST.puzzels.find(p => p.id === 'proefW'); pvp.coop.klok = 0.2; });
   for (const r of R) meld(await tot(r.page, () => kv && level.karavaan.heist && level.karavaan.stop === -2500 && kv.zakken.length === 2, null, 6000), r.wie + ': ronde 1, de karavaan van Whip Point (stop ' + await r.page.evaluate(() => kv && kv.stop) + ')');
   meld(await tot(H.page, () => pvp.coop.ronde === 1 && pvp.coop.fase === 'golf' && !kv.pauze && kv.gemeld, null, 4000), 'host: ronde 1 loopt, de melding');
@@ -696,6 +697,25 @@ async function heistProef(R){
   for (const [i, r] of R.entries()) meld(await tot(r.page, v => heistKist.st === 'leeg' && pvp.coop.goud > v, goudVoor[i], 3000), r.wie + ': de kist is leeg, bonusgoud (' + goudVoor[i] + ' naar ' + await r.page.evaluate(() => pvp.coop.goud) + ')');
   await H.page.evaluate(() => mpcZet(mpcLijst('snakes'), []));
   meld(await tot(H.page, () => pvp.coop.fase === 'wacht' && pvp.coop.kills >= 4, null, 4000), 'alles dood: ronde 1 overleefd (kills ' + await H.page.evaluate(() => pvp.coop.kills + ' fase ' + pvp.coop.fase + ' levend ' + JSON.stringify(mpcLevend()) + ' ' + MPC_LIJSTEN.filter(q => !q.los).map(q => q.k + ':' + q.l().filter(o => o.mpSoort && mpcLeeft(o)).map(o => o.mpSoort + '/' + o.state).join('|')).filter(t => !/:$/.test(t)).join(' ') + ' zak ' + kv.zakken.map(z => z.st).join(',')) + ', score ' + await H.page.evaluate(() => pvp.coop.score) + ')');
+  // ronde 2: de kooiman (gewoon en duel) en Reinier lopen mee in formatie, twee kooitjes met drie schorpioenen op de kar
+  await H.page.evaluate(() => { pvp.coop.klok = 0.2; heistTrek = () => HEIST.puzzels.find(p => p.id === 'proefK'); });
+  for (const r of R) meld(await tot(r.page, () => kv && !kv.alarm && kv.kooitjes.length === 2 && level.karavaan.stop === -2070, null, 6000), r.wie + ': ronde 2, Cage and Axe met twee kooitjes');
+  await H.page.evaluate(() => { world = -1100; ph = 771; });
+  await G.page.evaluate(() => { world = -2900; ph = 771; });
+  meld(await tot(H.page, () => kv.fase === 'rij' && kooimannen.length === 2 && reinieren.length === 1, null, 8000), 'host: de kar rijdt, twee kooimannen en Reinier');
+  meld(await tot(H.page, () => kooimannen.every(k => k.kvPlek != null && k.state === 'drag') && reinieren[0].kvPlek != null && reinieren[0].st === 'loop' && kooimannen.some(k => k.duel), null, 3000),
+    'host: ze lopen mee in formatie (' + await H.page.evaluate(() => kooimannen.map(k => k.state + (k.duel ? '/duel' : '')).join(',') + ' rei ' + (reinieren[0] && reinieren[0].st)) + ')');
+  meld(await tot(G.page, () => kooimannen.length === 2 && reinieren.length === 1, null, 8000), 'gast ziet de kooimannen en Reinier');
+  meld(await tot(H.page, () => kv.fase === 'staat', null, 30000), 'de kar staat (' + await H.page.evaluate(() => Math.round(kv.x)) + ')');
+  meld(await H.page.evaluate(() => reinieren[0].st === 'rust' && kooimannen.every(k => k.frame === 0)), 'host: stil staan ze in rust');
+  if (shots){ await wacht(500); await H.page.screenshot({ path: path.join(shots, 'heist_kooi_staat.png') }); await G.page.screenshot({ path: path.join(shots, 'heist_kooi_gast.png') }); }
+  await H.page.evaluate(() => { kvAlarm(); });
+  meld(await tot(H.page, () => reinieren[0].st !== 'rust' && reinieren[0].kvPlek == null, null, 3000), 'alarm: Reinier gaat op je af (' + await H.page.evaluate(() => reinieren[0].st) + ')');
+  if (shots){ await wacht(900); await G.page.screenshot({ path: path.join(shots, 'heist_kooi_val.png') }); }
+  meld(await tot(H.page, () => scorps.filter(q => q.mpSoort === 'scorp').length === 3 && kv.kooitjes.every(k => k.st === 'leeg'), null, 6000), 'drie schorpioenen uit de kooitjes, ze tellen mee (' + await H.page.evaluate(() => scorps.length + ' ' + kv.kooitjes.map(k => k.st + k.n).join(',')) + ')');
+  meld(await tot(G.page, () => scorps.length === 3, null, 4000), 'gast ziet de drie schorpioenen');
+  await H.page.evaluate(() => { HEIST.kist.wacht = 1; for (const m of kv.leden){ m.hp = 0; if (m.st) m.st = 'dood'; else m.state = 'dood'; } mpcZet(mpcLijst('scorps'), []); });
+  meld(await tot(H.page, () => pvp.coop.fase === 'wacht' && pvp.coop.ronde === 2, null, 8000), 'alles dood: ronde 2 overleefd (' + await H.page.evaluate(() => pvp.coop.fase + ' ' + JSON.stringify(mpcLevend())) + ')');
   // ronde 3, met de winkel erna (winkelNa 3)
   await H.page.evaluate(() => { pvp.regels.coop.winkelNa = 3; pvp.coop.ronde = 2; pvp.coop.klok = 0.2; heistTrek = () => HEIST.puzzels.find(p => p.id === 'proefL'); });
   for (const r of R) meld(await tot(r.page, () => kv && !kv.alarm && level.karavaan.stop === -2070, null, 6000), r.wie + ': ronde 3, een nieuwe kar (Lone Rider)');
