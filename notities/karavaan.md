@@ -6,7 +6,8 @@ de camera die naar beneden kijkt) staat in het project in `claude/kar_overval.md
 
 ## Wat er is
 
-- **De kar**: `design/karavaan/kar.png`, de kar met de lange dissel uit Grok (`be79e5a0`, verkleind tot 1600 breed),
+- **De kar**: twee karren in `KV.karren` (zie "De grote en de kleine kar" hieronder). De grote is `design/karavaan/kar.png`
+  uit Grok (`be79e5a0`, verkleind tot 1600 breed, de dissel 120 px korter dan de bron `bron/kar_lange_dissel.png`),
   1,3 Amir hoog (`KV.hoog`). Getekend in `kvTeken` op de plek van de wapenrekken (achter de vijanden), met een schaduw,
   een klein hobbeltje en twee wielen die meedraaien (de plaat zelf, geklipt op een cirkel en gedraaid om het wielmidden).
 - **Het rijden**: `level.karavaan: {stop, rit}`. `KV.wacht` (2 s) na de start vertrekt hij `rit` wereld-px links van
@@ -147,3 +148,28 @@ opende eerst de Water Court bij de start en dan kon je ver doorlopen; nu gaat de
 De laadpoort gaf het wachten op plaatjes op na `LAAD.max` (40 s), en op een trage verbinding startte The Heist dan met een
 half geladen stad. Nu wacht hij voorbij die 40 s zolang er nog plaatjes binnenkomen (de laatste binnen `LAAD.stil`, 10 s),
 tot `LAAD.hard` (240 s).
+
+## De grote en de kleine kar (13-12-2026)
+
+Op verzoek: de karavaan was te breed (0,37 Amir lege dissel tussen het platform en het eerste paar hyena's, 0,28 tussen de
+paren, en een lange stok voorbij het voorste paar). Nu:
+
+- **Twee karren** (`KV.karren`): `groot` (`kar.png`) en `klein` (`kar_klein.png`, 986 breed: dezelfde kar en kist, het
+  onderstel in code ingekort met `tools/kar_kort_knip.py`, een strook uit het platform en een uit de dissel; zie de
+  varianten op branch `claude/kar-varianten`). `kvKarKies`: `level.karavaan.kar` zegt welke, anders telt het aantal
+  hyena's dat trekt (een plek tussen `KV.trekZone`, 0,45 en 3,3): twee of minder is de kleine.
+- **De trekkers** krijgen een vaste plek aan de dissel (`kar.trek`, nabij en ver om en om, gesorteerd op hun plek in de
+  spawn): de kont tegen het platform, het tweede paar tegen de koppen van het eerste. De rest van de escort schuift mee met
+  de voor- of achterkant van de kar (`kvPlekVan`, `kar.voor`/`kar.achter` tegen `KV.oud`): voor de hyena's 0,53 Amir naar
+  achteren bij de grote, 1,83 bij de kleine; achter de kar 1,0 Amir naar voren bij de kleine. Zo hoeven de levels en de
+  puzzels van The Heist niet aangepast; de puzzels zijn met de oude plekken gemeten, de verschillen zijn klein.
+- **De verre trekker** (`kvDiep`, `kvTrek`) loopt aan de andere kant van de dissel: de hyena-tekenlus loopt via
+  `kvHyLijst` (eerst de verre trekkers, dan `KV_DISSEL`, waar `kvDisselTeken` de dissel nog eens tekent, dan de rest). Bij
+  alarm komen ze per paar naar voren (`m.kvLaag`, `KV.laag` s na elkaar) en lopen ze voor de dissel zodra `kvDiep` onder 0,5 is.
+- **De dissel** is het stuk van de plaat voorbij het platform (`kar.dissel.x`), getekend door `kvDisselLeg` en gedraaid om
+  het eind van het platform. Bij alarm (`kvDisselLos`, ook bij een gast, `kvDisselStap` voor de gastcheck in `kvUpdate`)
+  valt de punt in `KV.val.duur` op de grond (`kar.dissel.hoek`, gemeten met `tools/kar_dissel_meet.py` op de balk, de
+  hangende riemen niet), met `sounds/houtraak.mp3` zachter op afstand en een stofwolkje (`puffWorld`) bij de punt, en
+  stuit een keer terug. Wat onder de grond zou komen wordt afgeknipt.
+- **Testen**: `node tools/karavaan_kar_test.js [map]` (beide karren in rust en na het alarm, met screenshots), en de
+  Co-op tests `--karavaan` en `--heist` van `tools/mptest.js`.
