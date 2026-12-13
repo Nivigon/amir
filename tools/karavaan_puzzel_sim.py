@@ -56,8 +56,9 @@ SPELER = dict(
     levens=3,
     v=430,               # gemiddeld tempo naar een doel (lopen en sprinten door elkaar)
     reik={'speer': 250, 'stok': 200},
-    worpen={'speer': 2, 'stok': 0},  # speer in de hand en een op de rug
-    worpRaak=0.7,        # kans dat een worp van het dak raak is (vijand staat stil in de rust)
+    worpen={'speer': 1, 'stok': 0},  # pas na de landing (omlaag gooien kan niet in Co-op): een worp, de tweede speer blijft om te steken
+    worpRaak=0.5,        # kans dat die worp raak is: het alarm is al gegeven, het doel beweegt
+    worpTijd=0.8,        # spannen en gooien: zo lang doet de speler verder niets
     sprongKlap=1,        # stokken: de grondklap bij de landing raakt alles binnen 260 px voor 1 slag
     omsingel=0.3,        # elke extra aanvaller op dezelfde speler maakt alles 30% gevaarlijker (van achteren)
     blokMax=2,           # met meer dan zoveel aanvallers vangt het blok nog maar de helft
@@ -95,30 +96,29 @@ def potje(puzzel, wapens, opening, rnd):
         sp.append(dict(w=w, x=(a + b) / 2, lv=SPELER['levens'], dood=False, doodT=0.0, inv=0.0,
                        doel=None, voortgang=0.0, worpen=SPELER['worpen'][w], dak=True,
                        vorm=math.exp(rnd.gauss(0, SPELER['vorm']))))
-    # opening: worpen van het dak op de dunste schutters (kruisboog en zwarte slang eerst, dan wat in 1 klap valt)
+    # Opening. Omlaag gooien kan niet in Co-op (worpOmlaag zit alleen in Test 71), dus niemand raakt iets vanaf het dak.
+    # Na de landing: de stokspeler doet de grondklap op wat onder hem staat, de speerspeler gooit een keer op een
+    # schutter of iets dat in een klap valt binnen een vlakke worp (6,5 Amir) en is zo lang bezig.
     def prio(v):
-        d = v.d
-        return (0 if v.s == 'krb' else 1 if v.s == 'zwart' else 2 if d['lv'] == 1 else 3, abs(v.x))
-    for p in sp:
-        while p['worpen'] > 0:
-            doelen = [v for v in vij if not v.dood and v.s in ('krb', 'zwart', 'hyena', 'groen') and abs(v.x - p['x']) < 1600
-                      and not v.zak]
-            if not doelen:
-                break
-            doelen.sort(key=lambda v: (prio(v)[0], abs(v.x - p['x'])))
-            p['worpen'] -= 1
-            if rnd.random() < SPELER['worpRaak']:
-                doelen[0].dood = True
-    # de zakken: hun slangen zijn er pas na het alarm, de worp gaat eerst (bouw zet ze allemaal neer)
-    # landing: de stokspeler doet de grondklap op wat onder hem staat
+        return 0 if v.s == 'krb' else 1 if v.s == 'zwart' else 2
     for p in sp:
         p['dak'] = False
+        p['bezig'] = 0.0
         if p['w'] == 'stok':
             for v in vij:
                 if not v.dood and abs(v.x - p['x']) < 260:
                     v.lv = (v.lv if v.lv is not None else v.d['lvK']) - 2 * SPELER['sprongKlap']
                     if v.lv <= 0:
                         v.dood = True
+        while p['worpen'] > 0:
+            doelen = [v for v in vij if not v.dood and v.d['lv'] == 1 and not v.zak and abs(v.x - p['x']) < 6.5 * AMIR]
+            if not doelen:
+                break
+            doelen.sort(key=lambda v: (prio(v), abs(v.x - p['x'])))
+            p['worpen'] -= 1
+            p['bezig'] += SPELER['worpTijd']
+            if rnd.random() < SPELER['worpRaak']:
+                doelen[0].dood = True
     t = 0.0
     while t < TIJD_MAX:
         t += DT
@@ -169,6 +169,9 @@ def potje(puzzel, wapens, opening, rnd):
         # spelers: doel kiezen (schutters dichtbij eerst, anders wat het dichtst bij is), erheen, raken
         for p in levend:
             if p['dood']:
+                continue
+            if p['bezig'] > 0:
+                p['bezig'] -= DT
                 continue
             actief = [v for v in vij if not v.dood]
             if not actief:
@@ -247,36 +250,36 @@ def puzzel(id, niveau, naam, stop, leden, zakken=()):
 
 # Gekozen uit een pool van 420 gegenereerde samenstellingen, drie per niveau: een die de speer beter ligt, een die
 # de stokken beter ligt en een die voor iedereen gelijk is, met verschillende stops (zie notities/karavaan-puzzels.md).
-puzzel('1a', 1, 'Tail Watch', -2500, [('krb', -4.1), ('schb_g', -4.2), ('krb', -5.2)], zakken=['zwart'])
+puzzel('1a', 1, 'Stray Dog', -2950, [('hyena', 0.8)], zakken=['knock'])
 puzzel('1b', 1, 'Lone Rider', -2070, [('bandiet', -3.7)], zakken=['knock'])
-puzzel('1c', 1, 'Stray Dog', -2950, [('hyena', 0.8)], zakken=['knock'])
-puzzel('2a', 2, 'West Bank', -2950, [('hyena', 0.1), ('krb', -3.0), ('hyena', -3.8), ('schb_m', -3.9)], zakken=['groen'])
+puzzel('1c', 1, 'Tail Watch', -2500, [('krb', -4.1), ('schb_g', -4.2), ('krb', -5.2)], zakken=['zwart'])
+puzzel('2a', 2, 'Pack Leader', -2500, [('hyena', 2.1), ('hyena', 1.2), ('bandiet', 0.9), ('hyena', 0.6)], zakken=[])
 puzzel('2b', 2, 'Shield Line', -2070, [('schb_g', 4.8), ('schb_g', 4.4), ('schb_g', 2.6), ('hyena', -0.4)], zakken=[])
-puzzel('2c', 2, 'Pack Leader', -2500, [('hyena', 2.1), ('hyena', 1.2), ('bandiet', 0.9), ('hyena', 0.6)], zakken=[])
-puzzel('3a', 3, 'Plaza Gate', -1750, [('schb_m', 1.6), ('hyena', 0.3), ('hyena', 0.1), ('hyena', 0.1), ('chaser', -2.7)], zakken=[])
-puzzel('3b', 3, 'Two Chasers', -2070, [('schb_g', 3.1), ('chaser', -0.6), ('chaser', -5.1)], zakken=['knock'])
-puzzel('3c', 3, 'Whip Point', -2500, [('schb_m', 4.5), ('hyena', 3.7), ('zweep', 3.3), ('krb', -0.8)], zakken=['zwart', 'knock'])
-puzzel('4a', 4, 'Elite Scout', -2950, [('elite', 2.0), ('hyena', 1.8), ('hyena', -3.5)], zakken=['zwart', 'groen'])
-puzzel('4b', 4, 'Iron Escort', -2070, [('schb_m', 4.3), ('elite', 2.8), ('chaser', -3.7)], zakken=['knock', 'groen'])
-puzzel('4c', 4, 'Shield Parade', -1750, [('schb_g', 5.4), ('schb_g', 5.3), ('schb_g', 2.7), ('hyena', 1.7), ('hyena', -0.7)], zakken=['knock', 'groen'])
-puzzel('5a', 5, 'Market Run', -1750, [('zweep', 4.7), ('bandiet', 3.2), ('hyena', 0.6), ('hyena', -0.0), ('hyena', -0.1), ('krb', -2.7), ('krb', -4.0)], zakken=['zwart'])
-puzzel('5b', 5, 'Hammer and Anvil', -2070, [('schb_m', 5.3), ('elite', 3.9), ('schb_m', 3.1)], zakken=['knock'])
-puzzel('5c', 5, 'Long Whips', -2950, [('elite', 4.2), ('zweep', 2.8), ('hyena', -0.6), ('zweep', -5.0), ('krb', -5.1)], zakken=[])
-puzzel('6a', 6, 'Full House', -1750, [('schb_m', 4.5), ('zweep', 2.5), ('hyena', 0.5), ('hyena', 0.3), ('hyena', -0.2), ('krb', -2.7), ('bandiet', -3.0), ('krb', -3.0)], zakken=[])
-puzzel('6b', 6, 'Shield Sandwich', -2070, [('schb_g', 5.2), ('schb_m', 3.5), ('schb_m', -2.9), ('bandiet', -3.0), ('bandiet', -3.1)], zakken=['zwart'])
-puzzel('6c', 6, 'Steeg Ambush', -2500, [('schb_g', 3.0), ('hyena', 0.7), ('hyena', 0.4), ('hyena', 0.3), ('krb', -3.7), ('elite', -4.2)], zakken=['knock', 'groen'])
-puzzel('7a', 7, 'Bandit Ring', -1750, [('bandiet', 5.1), ('hyena', 0.8), ('hyena', -0.5), ('bandiet', -0.6), ('elite', -3.2)], zakken=['groen', 'zwart'])
-puzzel('7b', 7, 'Steel Front', -2070, [('zweep', 5.0), ('schb_m', 4.4), ('elite', 4.0), ('schb_m', 3.6), ('schb_g', 2.6)], zakken=['knock'])
-puzzel('7c', 7, 'Whip Alley', -2950, [('bandiet', 4.0), ('zweep', 3.8), ('zweep', 3.2), ('hyena', 1.3), ('hyena', -3.4), ('krb', -5.0), ('krb', -5.0), ('hyena', -5.1)], zakken=['knock'])
-puzzel('8a', 8, 'Archer Nest', -2950, [('schb_g', 5.3), ('hyena', 1.2), ('bandiet', 1.0), ('krb', -3.2), ('bandiet', -4.1), ('krb', -4.5), ('krb', -5.1)], zakken=['groen', 'zwart'])
+puzzel('2c', 2, 'West Bank', -2950, [('hyena', 0.1), ('krb', -3.0), ('hyena', -3.8), ('schb_m', -3.9)], zakken=['groen'])
+puzzel('3a', 3, 'Two Chasers', -2070, [('schb_g', 3.1), ('chaser', -0.6), ('chaser', -5.1)], zakken=['knock'])
+puzzel('3b', 3, 'Whip Point', -2500, [('schb_m', 4.5), ('hyena', 3.7), ('zweep', 3.3), ('krb', -0.8)], zakken=['zwart', 'knock'])
+puzzel('3c', 3, 'Plaza Gate', -1750, [('schb_m', 1.6), ('hyena', 0.3), ('hyena', 0.1), ('hyena', 0.1), ('chaser', -2.7)], zakken=[])
+puzzel('4a', 4, 'Iron Escort', -2070, [('schb_m', 4.3), ('elite', 2.8), ('chaser', -3.7)], zakken=['knock', 'groen'])
+puzzel('4b', 4, 'Shield Parade', -1750, [('schb_g', 5.4), ('schb_g', 5.3), ('schb_g', 2.7), ('hyena', 1.7), ('hyena', -0.7)], zakken=['knock', 'groen'])
+puzzel('4c', 4, 'Long Whips', -2950, [('elite', 4.2), ('zweep', 2.8), ('hyena', -0.6), ('zweep', -5.0), ('krb', -5.1)], zakken=[])
+puzzel('5a', 5, 'Hammer and Anvil', -2070, [('schb_m', 5.3), ('elite', 3.9), ('schb_m', 3.1)], zakken=['knock'])
+puzzel('5b', 5, 'Elite Scout', -2950, [('elite', 2.0), ('hyena', 1.8), ('hyena', -3.5)], zakken=['zwart', 'groen'])
+puzzel('5c', 5, 'Shield Sandwich', -2070, [('schb_g', 5.2), ('schb_m', 3.5), ('schb_m', -2.9), ('bandiet', -3.0), ('bandiet', -3.1)], zakken=['zwart'])
+puzzel('6a', 6, 'Market Run', -1750, [('zweep', 4.7), ('bandiet', 3.2), ('hyena', 0.6), ('hyena', -0.0), ('hyena', -0.1), ('krb', -2.7), ('krb', -4.0)], zakken=['zwart'])
+puzzel('6b', 6, 'Steeg Ambush', -2500, [('schb_g', 3.0), ('hyena', 0.7), ('hyena', 0.4), ('hyena', 0.3), ('krb', -3.7), ('elite', -4.2)], zakken=['knock', 'groen'])
+puzzel('6c', 6, 'Steel Front', -2070, [('zweep', 5.0), ('schb_m', 4.4), ('elite', 4.0), ('schb_m', 3.6), ('schb_g', 2.6)], zakken=['knock'])
+puzzel('7a', 7, 'Whip Alley', -2950, [('bandiet', 4.0), ('zweep', 3.8), ('zweep', 3.2), ('hyena', 1.3), ('hyena', -3.4), ('krb', -5.0), ('krb', -5.0), ('hyena', -5.1)], zakken=['knock'])
+puzzel('7b', 7, 'Archer Nest', -2950, [('schb_g', 5.3), ('hyena', 1.2), ('bandiet', 1.0), ('krb', -3.2), ('bandiet', -4.1), ('krb', -4.5), ('krb', -5.1)], zakken=['groen', 'zwart'])
+puzzel('7c', 7, 'Bandit Ring', -1750, [('bandiet', 5.1), ('hyena', 0.8), ('hyena', -0.5), ('bandiet', -0.6), ('elite', -3.2)], zakken=['groen', 'zwart'])
+puzzel('8a', 8, 'Full House', -1750, [('schb_m', 4.5), ('zweep', 2.5), ('hyena', 0.5), ('hyena', 0.3), ('hyena', -0.2), ('krb', -2.7), ('bandiet', -3.0), ('krb', -3.0)], zakken=[])
 puzzel('8b', 8, 'The Wall', -2070, [('schb_m', 4.7), ('schb_m', 4.6), ('zweep', 3.0), ('zweep', -0.1), ('bandiet', -0.5), ('elite', -3.8)], zakken=['groen'])
 puzzel('8c', 8, 'Swarm', -1750, [('zweep', 3.4), ('zweep', 3.0), ('chaser', 2.9), ('hyena', 2.1), ('hyena', 0.6), ('bandiet', 0.5), ('hyena', -0.2), ('krb', -2.5), ('hyena', -2.6), ('krb', -3.2)], zakken=[])
 puzzel('9a', 9, 'Iron Column', -2950, [('hyena', 5.2), ('krb', 4.6), ('schb_m', 4.5), ('schb_g', 4.0), ('schb_g', 2.9), ('krb', -2.9), ('krb', -4.2), ('chaser', -4.7)], zakken=['knock'])
 puzzel('9b', 9, 'Gauntlet', -2070, [('schb_g', 4.7), ('zweep', 4.0), ('zweep', 3.1), ('schb_g', 2.5), ('bandiet', 1.1), ('hyena', -0.9), ('bandiet', -3.2), ('bandiet', -4.0), ('chaser', -4.1), ('krb', -4.3)], zakken=['zwart'])
-puzzel('9c', 9, 'Long Escort', -2500, [('zweep', 4.7), ('schb_g', 4.4), ('bandiet', 4.4), ('hyena', 1.3), ('hyena', 1.0), ('hyena', 0.9), ('elite', 0.6), ('hyena', 0.4), ('zweep', -3.2), ('krb', -3.3)], zakken=[])
-puzzel('10a', 10, 'Arrow Storm', -2500, [('elite', 5.3), ('schb_g', 4.1), ('schb_g', 3.8), ('zweep', 3.0), ('hyena', 0.3), ('krb', -0.1), ('hyena', -0.3), ('bandiet', -3.3), ('krb', -3.4), ('krb', -4.5), ('krb', -4.6)], zakken=[])
-puzzel('10b', 10, 'War Caravan', -2070, [('schb_m', 5.0), ('chaser', 4.0), ('schb_g', 3.6), ('schb_m', 3.3), ('bandiet', 2.7), ('elite', 1.6), ('hyena', 0.3), ('hyena', 0.2), ('hyena', -0.1), ('krb', -3.7), ('krb', -4.7)], zakken=['zwart', 'groen'])
-puzzel('10c', 10, 'No Mercy', -2950, [('schb_m', 5.2), ('bandiet', 4.9), ('chaser', 4.0), ('bandiet', 3.9), ('zweep', 3.7), ('schb_g', 3.7), ('chaser', 2.0), ('hyena', 0.0), ('elite', -0.4), ('bandiet', -3.2)], zakken=[])
+puzzel('9c', 9, 'War Caravan', -2070, [('schb_m', 5.0), ('chaser', 4.0), ('schb_g', 3.6), ('schb_m', 3.3), ('bandiet', 2.7), ('elite', 1.6), ('hyena', 0.3), ('hyena', 0.2), ('hyena', -0.1), ('krb', -3.7), ('krb', -4.7)], zakken=['zwart', 'groen'])
+puzzel('10a', 10, 'Long Escort', -2500, [('zweep', 4.7), ('schb_g', 4.4), ('bandiet', 4.4), ('hyena', 1.3), ('hyena', 1.0), ('hyena', 0.9), ('elite', 0.6), ('hyena', 0.4), ('zweep', -3.2), ('krb', -3.3)], zakken=[])
+puzzel('10b', 10, 'No Mercy', -2950, [('schb_m', 5.2), ('bandiet', 4.9), ('chaser', 4.0), ('bandiet', 3.9), ('zweep', 3.7), ('schb_g', 3.7), ('chaser', 2.0), ('hyena', 0.0), ('elite', -0.4), ('bandiet', -3.2)], zakken=[])
+puzzel('10c', 10, 'Arrow Storm', -2500, [('elite', 5.3), ('schb_g', 4.1), ('schb_g', 3.8), ('zweep', 3.0), ('hyena', 0.3), ('krb', -0.1), ('hyena', -0.3), ('bandiet', -3.3), ('krb', -3.4), ('krb', -4.5), ('krb', -4.6)], zakken=[])
 # ter vergelijking: het konvooi zoals het nu in het spel staat (STAD_20, MP_KARAVAAN_LEVEL)
 puzzel('nu', 0, 'Huidige karavaan', -2070, [('schb_m', 5.3), ('schb_m', 4.4), ('hyena', 3.05), ('hyena', 1.45), ('hyena', 2.7), ('hyena', 1.1),
         ('bandiet', -0.4), ('bandiet', -2.75), ('krb', -3.7), ('krb', -4.5)], zakken=['groen', 'zwart'])
