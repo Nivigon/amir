@@ -42,7 +42,8 @@ op (`kvBlokDraagt`).
 ## Stap 3: verstopt op het dak
 
 Op verzoek (13-12-2026) hoeft Amir niet te bukken: op een dak (`kvOpDak`, de daken van `stadPlats`) is hij verstopt, en dat
-staat in de witte tekst: "Stay on the roof, up here they can't see you. Wait for all team mates to have their spots"
+staat in de witte tekst: "When you leave the roof they will attack you. Wait for all team mates to have their spots" (van het dak af is pas als je
+er horizontaal af gaat: springen op het dak mag)
 (`KV.dak`). Die tekst blijft in beeld tot de kar vertrekt (`kvDakStap` zet hem steeds terug). De kar vertrekt pas als
 iedereen `KV.dak.klaar` s op een dak staat, zonder tijdslimiet; nu telt alleen Amir, in Co-op tellen straks de
 teamgenoten mee. Op een dak ziet de karavaan je niet (`kv.verstopt` in `vijandZiet`); spring je eraf, dan wel.
