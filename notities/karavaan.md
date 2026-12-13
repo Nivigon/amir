@@ -156,7 +156,7 @@ paren, en een lange stok voorbij het voorste paar). Nu:
 
 - **Twee karren** (`KV.karren`): `groot` (`kar.png`) en `klein` (`kar_klein.png`, 986 breed: dezelfde kar en kist, het
   onderstel in code ingekort met `tools/kar_kort_knip.py`, een strook uit het platform en een uit de dissel; zie de
-  varianten op branch `claude/kar-varianten`). `kvKarKies`: `level.karavaan.kar` zegt welke, anders telt het aantal
+  varianten in `design/karavaan/bron/varianten/`, met hun README). `kvKarKies`: `level.karavaan.kar` zegt welke, anders telt het aantal
   hyena's dat trekt (een plek tussen `KV.trekZone`, 0,45 en 3,3): twee of minder is de kleine.
 - **De trekkers** krijgen een vaste plek aan de dissel (`kar.trek`, nabij en ver om en om, gesorteerd op hun plek in de
   spawn): de kont tegen het platform, het tweede paar tegen de koppen van het eerste. De rest van de escort schuift mee met
