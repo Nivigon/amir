@@ -1,0 +1,62 @@
+# Art-stijl en art-werkwijze
+
+De vaste afspraken voor sprites, animaties en decor. Bronnen: `amir-art-workflow.md` (25-09-2026) en
+`claude/animatie_richtlijnen.md` (24-10-2026) in het claude.ai-project, en de werkafspraken van Tom.
+Waar die elkaar tegenspreken, geldt de nieuwste afspraak; wat verouderd is staat onderaan.
+
+## De stijl
+
+- Clean 2D cartoon: dikke zwarte outlines, platte kleuren, harde cel shading. De hyena zette de stijl voor vijanden.
+- Stadsart heeft geen outline (02-11-2026: met outline vond Tom het lelijk).
+- **De stijlsheet** (in het claude.ai-project) is de vaste referentie, met **Ishmul als maatstaf**. Elke biome houdt iets eigens,
+  maar voelt als dezelfde wereld. De savanne is armer en verweerder dan de stad.
+- Personages staan in driekwartaanzicht opzij en kijken in principe niet naar de speler.
+- Een 3D-gevoel in 2D mag en is gewenst: een gedraaide rug naar de camera, bewegingen de diepte in.
+- Nieuwe savannelevels: alleen de kleigrond (`savGrond`) en de nieuwe vegetatie (zie stap 1 in notities/levels.md).
+
+## Grok Imagine
+
+- De prompts zijn Engels. De details staan in de skills `grok-imagine-prompts` (personages, op magenta),
+  `grok-environment-asset` (decor, op wit; achtergrondpanelen op magenta) en `amir-skin-aankleden` (een skin per frame).
+  Die skills staan in het claude.ai-project, niet in de repo.
+- Een nieuw personage gaat altijd met Amir en de bandiet als stijlreferentie mee. Ontwerp eenvoudig, met wat detail, niet overdreven.
+- Wapens van elk personage worden vlak groen #00FF00 getekend, zodat het wapen in code te kiezen is. Controleer de hoofdmaat.
+- Speeranimaties altijd in de Mkuki-skin (zie notities/personages.md). Controleer de outfit voor elke generatie.
+- Claude maakt Grok-voorstellen zelf in Toms Chrome; Tom de prompt geven is alleen de terugvaloptie.
+- Goedgekeurde beelden: stuur Tom de link naar de Grok-pagina; hij downloadt het origineel naar `bron/` (regel 18).
+- Grote ontwerpresultaten één beeld per bestand tonen, niet verkleind op een contactblad.
+
+## Animaties
+
+- Amir is een timing-combat game, geen hack-and-slash: een tell, ontwijken, dan slaan.
+- Eerst de duur, dan de fps (12 tot 24, nooit hoger), dan het aantal frames. Timing met vasthouden, niet met extra frames.
+- Richtgetallen: idle 12 tot 16 frames, lopen 8 tot 12, slag 10 tot 20, geraakt 6 tot 10, gewone dood rond 24.
+- Elke set van één figuur op hetzelfde canvas met dezelfde grondlijn.
+- De doodclip is schoon; snee, speer en bloed op het lijk komen uit de engine.
+- Een open moment van een vijand beweegt altijd (regel 19).
+- Een draai op de plek draait met echte stappen en lijfbeweging, nooit stijf als op een draaischijf.
+- Kwaliteit: elk zichtbaar foutje (schokken, een outfit die verspringt) is niet goed genoeg. Beoordeel frame voor frame,
+  op een echte screenshot van het spel en op spelschaal.
+- Een tool om animaties te bekijken of af te stellen is altijd een kloon van de bestaande Animeer tool.
+
+## Nieuwe personages
+
+- Vanaf het eerste startbeeld felle, duidelijk verschillende vlakke kleuren per zone, zodat een script
+  (`tools/<naam>_kleur.py`) ze later omkleurt. Nooit magenta in het personage.
+- Canvas met marge voor extra stukken (hoofddeksel, wapen, speer in het lijk), en uitbreidbare metadata per frame.
+- Een variant is een map naast de basis (zoals `hyena_wit` naast `hyena`).
+
+## Technisch
+
+- Chroma: magenta #FF00FF voor personages, wit voor decor, groen #00FF00 alleen voor losse items en wapens.
+- Kansen in animaties en effecten gaan met een knikkerzak (regel 16).
+- Welk script na welke asset: `notities/assets.md`.
+
+## Verouderd in amir-art-workflow.md (project)
+
+- "Amir-sprites blijven in `amir runc/amir_sprites/design/amir/`": de frames staan nu in `karakters/amir/`.
+- "Strikt zijaanzicht": personages zijn nu driekwart opzij.
+- "Tom genereert in Grok": Claude doet dat nu zelf in Chrome.
+- De canvasmaten van panter, schorpioen en Amir in dat document zijn mogelijk niet meer actueel.
+
+Vraag aan Tom: zal ik `amir-art-workflow.md` in het project bijwerken of vervangen door een verwijzing naar deze notitie?
