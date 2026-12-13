@@ -889,7 +889,7 @@ roept af en toe de arena van Stad 19 (zie `notities/arenameester.md` en ARN).
   `ARN_COOP.vries` s stilstaan terwijl het hek van de stadspoort aan het eind (`ARN_COOP.wcPoort`, `hekOpen`) traag optakelt, dan de
   fade. Bij de wissel (`F.na`, `arnBinnen`) gaat de Water Court dicht en komt het team naast elkaar de rechter zijpoort uit; het hek
   kruipt achter hen dicht (`arnBinnenT` in `arnLift`). De host speelt de fase `arena`.
-- **Ready bij Mfalme Mchanga** (`arnKlaarDruk`, `arnKlaar` naar de host, `arnK` naar iedereen): pas als iedereen Ready is begint ronde 1.
+- **Ready bij Mfalme Mchanga**, in zijn keuzemenu (`amJa`, zie `notities/arenameester.md`, "Het gesprek"; `arnKlaarDruk`, `arnKlaar` naar de host, `arnK` naar iedereen): pas als iedereen Ready is begint ronde 1.
 - **De rondes** (`arnHostStap`, `arnRondeZend`, `arnPlan`): 1) drie hyena's; 2) drie slangen uit de knikkerzak (`arnSlangKnikker`,
   zandslang, zwart, knock en een groep fosfor, elk twee keer, over het hele potje), een groep fosfor telt als een; 3) een slang en
   twee hyena's (welke poort de slang krijgt is geschud), en als de drie poorten leeg zijn springen er een voor een drie chasers van

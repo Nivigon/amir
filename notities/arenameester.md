@@ -38,12 +38,34 @@ links; `flip` spiegelt hem naar rechts. De lengte telt van zool tot kruin (`AM.f
 ## Het verloop (`am.fase`)
 
 `wacht` (rug) -> `draai` zodra hij in beeld is en het level 1 s speelt, met een korte groet -> `idle` met een gouden !
--> E: `groet` (groet1 de eerste keer, daarna groet2) -> `vraag` (de uitdaging in zijn wolk) -> E: `lach` -> `spreek`
+-> E: `groet` (groet1 de eerste keer, daarna groet2) -> E: `vraag` (de uitdaging in pagina's, dan het keuzemenu, zie
+hieronder) -> Fight!: `lach` -> `spreek`
 (de aankondiging, armen wijd) -> `weg`: hij loopt naar de linker zijpoort (`AM.zij`, het hek gaat open en achter hem
 dicht, via `arnLift('l')`) en wenst succes; de beestenpoorten takelen op (`AM.poortNa`, de linker pas als hij erlangs
 is) en uit elke poort komt een hyena die uit het donker vervaagt (`amIn`) -> `vecht` -> alle drie dood: `gewonnen`
 (de win-regel als ondertitel, "Round won!", de poorten zakken dicht) -> na `AM.terugNa` s `terug` door de zijpoort ->
 `idle`. Sterft Amir in het gevecht, dan de verlies-regel. `arnReset` (R, opnieuw) zet alles terug.
+
+## Het gesprek (13-12-2026)
+
+Staat Amir bij hem in `groet` of `vraag`, dan praat hij in het venster onderin (`amPaneel`, `AM_PANEEL`: zijn portret, zijn
+naam, de tekst); de actiebalk gaat zolang weg. Hoe games dat doen en wat Tom koos:
+
+- **De tekst bouwt op** (`AM_TK`, `amTkZet`, `amTkN`): letter voor letter, `cps` per seconde, met een stilte na een komma of
+  een punt. Een regel met stem loopt gelijk met de stem (de laatste letter op `stem` van de duur). Dat geldt voor alles wat
+  hij zegt: in het venster, in zijn wolk (`kivWolk` met een vijfde argument) en in de ondertitel van de tribune. De ballon en
+  de ondertitel hebben meteen hun volle maat, de tekst schuift niet.
+- **E maakt af, dan verder** (`amVerder`): de eerste E zet de hele regel neer, de volgende gaat door. Na de groet wacht hij
+  op E (een knipperend driehoekje rechtsonder); verder gaan kapt zijn stem af (`amStil`).
+- **De uitdaging in pagina's** (`AM.tekst.vraag`, in Co-op `vraagCoop`, alleen tekst). Hij verraadt niet wat er komt (Tom).
+- **Het keuzemenu** (`AM_KEUZE`, `amOpties`, `amToets` in de keydown, voor het pauzemenu): pas als de laatste pagina er
+  helemaal staat. Not yet boven, Fight! (Co-op: Ready!) onder, de cursor begint op Not yet, dus E spammen zegt nee.
+  Pijltjes of W/S kiezen, E, Enter of spatie bevestigt, maar pas na `blok` s (het menu komt in die tijd op). Esc is altijd
+  Not yet (`amNee`: `AM.tekst.nee` in zijn wolk, terug naar `idle`). Zolang het menu staat loopt Amir niet; tijdens de
+  tekst kan hij weglopen (verder dan `AM.weg`: terug naar `idle`).
+- In Co-op is Ready een keuze, geen wissel: nog eens E op Ready doet niets, Not ready (dan bovenaan) zet je terug en
+  sluit het gesprek. Ben je al Ready, dan opent E meteen het menu met de stand (`arnVraagTekst`).
+- Voor de tests: `amKies(1)` kiest meteen Fight! of Ready, `amKies(0)` Not yet.
 
 De beestenpoorten zitten in de plaat zelf; `amPoortTeken` (in `arnTeken`) knipt de boog uit (een halve ellips op een
 rechthoek, `AM.poort`), vult hem met het donker van de gang en tekent het hek uit de plaat erover, omhoog geschoven.
@@ -57,8 +79,7 @@ looprand zijn uit Stad 19 (13-12-2026): iedereen staat op de arenavloer, de loop
 Dezelfde arena en dezelfde Mfalme Mchanga zitten als strook in Co-op op Ishmul; de uitleg van de reeks (de Water Court, het
 ritme, de rondes, de berichten) staat in `notities/multiplayer.md`, "De arena van Ishmul". Wat er aan hem anders is (`amCoop()`):
 
-- E bij hem: de eerste E groet en geeft de uitdaging (`AM.tekst.vraagCoop`, alleen tekst), de tweede is Ready (`arnKlaarDruk`),
-  nog een E is weer niet. Pas als iedereen Ready is (de host telt, `arnK`) begint ronde 1 met de lach, de toespraak en zijn
+- E bij hem: het gesprek zoals hierboven, met Ready! in het menu (`arnKlaarDruk`). Pas als iedereen Ready is (de host telt, `arnK`) begint ronde 1 met de lach, de toespraak en zijn
   wandeling, bij iedereen tegelijk (`arnR`). Zijn wolk zegt hoeveel er Ready zijn (`arnVraagTekst`).
 - Hij beslist niets meer zelf: geen eigen win-telling, geen verlies-regel, en uit een beestenpoort komt wat de host in het plan
   heeft (`amPoortStap` roept `arnSpawnPoort`; bij een gast alleen het hek). Ronde 2 en 3 opent hij vanaf de tribune: de banner,

@@ -4686,6 +4686,23 @@ function cbKeuze(){                 // true | false | null (nog niet gekozen)
 }
 const cbCros = () => /\bCrOS\b/.test(navigator.userAgent || '');
 const CB_AAN = cbKeuze() ?? cbCros();          // wat er nu geladen is
+// ---- doeken in het werkgeheugen: wat eenmalig gebakken is overleeft een herstart van de grafische chip ----
+// Op een Chromebook met 4 GB loopt het geheugen van de videochip vol, en dan start Chrome zijn grafische kant opnieuw.
+// Het speelveld (#c) tekent elk beeld opnieuw en merkt daar niets van, en een plaatje van schijf pakt de browser zelf
+// opnieuw uit, maar een doek dat het spel een keer gebakken heeft (de deuren, Duka, de mensen op straat, de kar, de
+// slangen in hun kleur, stadBak) staat op de chip en komt leeg terug: weg tot de pagina herlaadt. Nagebootst met
+// tools/gpu_crash_test.js. Daarom krijgt met het profiel aan, of bij 4 GB of minder, elk los 2D-doek
+// willReadFrequently: Chrome houdt het dan in het werkgeheugen, en dat raakt een herstart van de chip niet. Het
+// speelveld zelf en de doeken in de pagina (de knoppen, de winkel) blijven op de chip (isConnected).
+const DOEK_CPU = CB_AAN || !!(navigator.deviceMemory && navigator.deviceMemory <= 4);
+(function(){
+  if (!DOEK_CPU || typeof HTMLCanvasElement === 'undefined') return;
+  const gc = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function(soort, opt){
+    if (soort === '2d' && !this.isConnected) opt = Object.assign({}, opt, { willReadFrequently: true });
+    return gc.call(this, soort, opt);
+  };
+})();
 function cbSchaal(){                 // 1 buiten het profiel, of als de speler 100% koos
   if (!CB_AAN) return 1;
   try { if (localStorage.getItem(CB.schaalSleutel) === '1') return 1; } catch (e) {}
@@ -35578,6 +35595,7 @@ addEventListener('keydown', e => {
     if (e.key === 'Escape' || e.key === 'i' || e.key === 'I'){ e.preventDefault(); invUIDicht(); }
     return;
   }
+  if (!paused && !laadWacht && !typing(e) && amToets(e)) return;   // het gesprek met de arenameester: doorklikken, kiezen, Esc is Not yet (AM_KEUZE)
   if (e.key === 'Escape'){                       // pauzemenu aan of uit
     if (typing(e)){ e.target.blur(); return; }
     e.preventDefault();
@@ -45999,6 +46017,21 @@ function winkelLaad(){
   if (stadImgs && !stadImgs['gordijn_' + n]) stadImgs['gordijn_' + n] = im(STAD_DIR + GORDIJN.dir + n + '.png');
   binnenLaad();
   dukaLaad();                                    // de marktman, Duka (zie "de marktman")
+  wkkVoorLaad();
+}
+// De plaatjes van de winkelkamer zelf (de bordjes, labels, knoppen, het wapenrek, het plaatje van elk artikel en de
+// CSS-achtergronden van het doek en de knoppen) kwamen pas binnen als de winkel openging (wkkImg bij het tekenen). Op
+// trage wifi (de Chromebook in Co-op, 13-12-2026) stond de winkel dan vol lege plekken en meldde hij "Er ontbreekt een
+// plaatje". Nu vraagt winkelLaad ze bij het laden van het level, zodat de laadpoort erop wacht.
+function wkkVoorLaad(){
+  try {                                          // bij het opstarten kan MPC_WINKEL nog niet bestaan: dan bij het volgende level
+    for (const n of ['doek', 'hout', 'leer', 'munt', 'knop', 'label']) wkkImg('design/winkel_ui/' + n + '.png');
+    wkkImg('design/stad/wapenrek/wapenrek.png');
+    for (const q of MPC_WINKEL){
+      if (q.k === 'speer') continue;             // de speer van Amir is er al (javImg)
+      const src = wkkBeeldSrc(q); if (src) wkkImg(src);
+    }
+  } catch (e) {}
 }
 function winkelNodig(lv){ return !!(lv && Array.isArray(lv.binnen) && lv.binnen.some(b => b.winkel || (b.planken && b.planken.length))); }
 function winkelKlaar(){
@@ -48219,7 +48252,7 @@ function dukaZegTeken(groundY, scale, cx){
   kivWolk(cx + (dukaX(w) - world), groundY + 0.04 * A - A * DUKA.tall - 10, dukaZeg.tekst, t);
 }
 // een tekstwolkje boven een hoofd, met een puntje naar beneden
-function kivWolk(x, y, tekst, t){
+function kivWolk(x, y, tekst, t, n){   // n: alleen de eerste n letters (de tekst bouwt op, AM_TK); de ballon heeft meteen zijn volle maat
   ctx.save();
   ctx.globalAlpha = Math.min(1, t / 0.3);
   ctx.font = '19px "Bree Serif", Georgia, serif';
@@ -48241,7 +48274,11 @@ function kivWolk(x, y, tekst, t){
   ctx.fill(); ctx.stroke();
   ctx.fillStyle = 'rgba(246,232,200,1)'; ctx.fillRect(px - 8, y0 + H - 3, 16, 4);
   ctx.fillStyle = '#2e1a0c'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  regels.forEach((s, i) => ctx.fillText(s, mx, y0 + 8 + i * lh));
+  if (n == null || n >= tekst.length) regels.forEach((s, i) => ctx.fillText(s, mx, y0 + 8 + i * lh));
+  else {                                               // links vanaf waar de volle regel begint, zodat niets verschuift
+    ctx.textAlign = 'left';
+    amTkDeel(regels, n).forEach((s, i) => { if (s) ctx.fillText(s, mx - ctx.measureText(regels[i]).width / 2, y0 + 8 + i * lh); });
+  }
   ctx.restore();
 }
 // ---- Kivuli: de sfeer (Tom, 25-11-2026) ----
@@ -51828,8 +51865,10 @@ const AM = {
     groet1: 'Ahh, a new face in my arena! Welcome, welcome!',
     groet2: 'You again? Good! The sand remembers you.',
     kort1: 'Jambo, fighter!', kort2: 'Hah! Look who comes!',
-    vraag: 'Three gates, three hungry hyenas. Kill them all and Ishmul will chant your name. Do you accept?',
-    vraagCoop: 'Three rounds, three gates. Survive them all and Ishmul will chant your names. Are you ready?',   // Co-op (ARN_COOP), alleen tekst
+    // de uitdaging, alleen tekst, per pagina; hij verraadt niet wat er komt (Tom, 13-12-2026)
+    vraag: ['Many have stood where you stand. Few walked out.', 'The crowd wants blood. Will you give them a show?'],
+    vraagCoop: ['So, you come as a pack. The sand likes a pack.', 'Stand together, fall together. Are you ready?'],   // Co-op (ARN_COOP)
+    nee: 'Hah! Come back when your knees stop shaking.',   // Not yet, alleen tekst
     aankondiging: 'People of Ishmul! A new fighter steps onto the sand! Who will fall today? Let the fight... BEGIN!',
     succes: 'Bahati njema, little one... you will need it.',
     win: 'The sand drinks! Ishmul, cheer for this one!',
@@ -51895,9 +51934,35 @@ function amZeg(k, tekstK){
       if (a.duration > 0) duur = a.duration;
     } catch (e) {}
   }
-  if (am){ am.zegT = duur + 0.6; am.zegDuur = duur; }
+  if (am){ am.zegT = duur + 0.6; am.zegDuur = duur; amTkZet(am.zeg, a && !a._weg && a.duration > 0 ? duur : 0); }
   return duur;
 }
+// ---- de tekst bouwt op (AM_TK, Tom, 13-12-2026) ----
+// Letter voor letter, met een korte stilte na een komma of een punt. Bij een stemregel loopt de tekst gelijk met de stem: de
+// laatste letter staat er net voor de stem klaar is (stem). E maakt een regel meteen af (amVerder).
+const AM_TK = { cps: 42, komma: 0.12, punt: 0.3, stem: 0.9 };
+function amTkZet(t, stemDuur){
+  if (!am) return;
+  const r = []; let s = 0;
+  for (let i = 0; i < t.length; i++){
+    s += 1 / AM_TK.cps; r.push(s);
+    const c = t[i], nx = t[i + 1];
+    if (nx === ' ' || nx === undefined){ if (c === ',' || c === ';' || c === ':') s += AM_TK.komma; else if (c === '.' || c === '!' || c === '?') s += AM_TK.punt; }
+  }
+  if (stemDuur > 0 && s > 0){ const f = stemDuur * AM_TK.stem / s; for (let i = 0; i < r.length; i++) r[i] *= f; }
+  am.tk = { tekst: t, tijden: r, t: 0 };
+}
+// hoeveel letters van deze tekst er nu staan (een andere tekst staat er helemaal)
+function amTkN(t){
+  const k = am && am.tk; if (!k || k.tekst !== t) return t.length;
+  let n = 0; while (n < k.tijden.length && k.tijden[n] <= k.t) n++;
+  return n;
+}
+function amTkKlaar(){ const k = am && am.tk; return !k || !k.tijden.length || k.t >= k.tijden[k.tijden.length - 1]; }
+function amTkAf(){ const k = am && am.tk; if (k && k.tijden.length) k.t = k.tijden[k.tijden.length - 1]; }
+// de regels van een tekst met alleen de eerste n letters (de spaties tussen de regels tellen mee)
+function amTkDeel(regels, n){ return regels.map(l => { const s = l.slice(0, Math.max(0, n)); n -= l.length + 1; return s; }); }
+function amStil(){ if (amStem){ try { amStem.pause(); } catch (e) {} } }
 function amHek(){ const a = amSnd && amSnd.hek; if (!a) return; try { a.currentTime = 0; a.volume = 0.55; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 // plaatpixels naar wereld, en een Amir in plaatpixels
 function amWx(px){ return arnMaat(nowScale()).wx(px); }
@@ -51929,21 +51994,67 @@ function amBij(){
   const A = CHAR_H * nowScale();
   return Math.abs(playerX() - amWx(am.px)) < AM.bij * A && ph < 0.5 * A;
 }
-// E: praten, en de uitdaging aannemen
+// ---- het gesprek: doorklikken en kiezen (AM_KEUZE, Tom, 13-12-2026) ----
+// E begint het gesprek (de groet, met stem). E maakt een regel af, de volgende E gaat verder: na de groet de uitdaging in
+// pagina's (AM.tekst.vraag). Staat de laatste pagina er helemaal, dan het keuzemenu met de cursor op Not yet (spammen zegt nee).
+// Pijltjes of W/S kiezen, E, Enter of spatie bevestigt (pas na blok s), Esc is altijd Not yet. Zolang het menu staat, loopt
+// Amir niet; tijdens de tekst kan hij weglopen.
+const AM_KEUZE = { blok: 0.4, neeRust: 1.2 };   // neeRust: zo lang na Not yet begint E geen nieuw gesprek
+function amGesprek(){ return amAan() && am && amBij() && (am.fase === 'groet' || am.fase === 'vraag'); }
+function amPaginas(){ return amCoop() ? AM.tekst.vraagCoop : AM.tekst.vraag; }
+function amCoopKlaar(){ return amCoop() && pvp.coop.arena && pvp.coop.arena.klaar[pvp.mij]; }
+function amMenuOpen(){ return !!am && am.fase === 'vraag' && am.pag >= amPaginas().length - 1 && amTkKlaar(); }
+function amOpties(){ return [amCoopKlaar() ? 'Not ready' : 'Not yet', amCoop() ? 'Ready!' : 'Fight!']; }
+function amVraag(pag){ amFase('vraag'); am.pag = pag; am.zeg = ''; amTkZet(amPaginas()[pag], 0); }
+// E: praten, doorklikken en kiezen
 function amE(){
   if (!amAan() || !am || !amBij()) return false;
-  if (amCoop() && (am.fase === 'vraag' || am.fase === 'groet')){ arnKlaarDruk(); return true; }   // Co-op: E is Ready (of weer niet), iedereen moet (ARN_COOP)
+  if (am.fase === 'vraag' || am.fase === 'groet'){ amVerder(); return true; }
   if (amCoop() && !(pvp.coop.arena && pvp.coop.arena.fase === 'wacht')) return false;   // de rondes lopen al
   if (am.fase === 'idle'){
-    amNaarAmir(); amFase('groet'); amAnim('praatIn', 'praat');
+    if (am.zeg === AM.tekst.nee && am.zegT > 0 && am.faseT < AM_KEUZE.neeRust) return true;   // net Not yet: even niets, ook niet als je blijft drukken
+    amNaarAmir(); am.cur = 0;
+    if (amCoopKlaar()){ amVraag(amPaginas().length - 1); amTkAf(); am.cur = 1; return true; }   // al Ready: meteen de stand en het menu
+    amFase('groet'); amAnim('praatIn', 'praat');
     amZeg(am.gesproken++ ? 'groet2' : 'groet1');
     return true;
   }
-  if (am.fase === 'vraag' || am.fase === 'groet'){
-    amFase('lach'); amAnim('lach'); am.lachTot = amZeg('lach', 'none') - 0.3; am.zeg = '';
-    return true;
-  }
   return false;
+}
+function amVerder(){
+  if (!amTkKlaar()){ amTkAf(); return; }                 // eerst de regel af
+  if (am.fase === 'groet'){ amStil(); amNaLus('praatUit'); amVraag(0); return; }
+  if (am.pag < amPaginas().length - 1){ amVraag(am.pag + 1); return; }
+  if (am.menuT < AM_KEUZE.blok) return;                 // het menu staat er net: nog niets
+  if (am.cur === 1) amJa(); else amNee();
+}
+function amJa(){
+  if (amCoop()){ if (!amCoopKlaar()) arnKlaarDruk(); return; }   // Co-op: Ready; pas als iedereen Ready is begint ronde 1 (arnHostStap)
+  amFase('lach'); amAnim('lach'); am.lachTot = amZeg('lach', 'none') - 0.3; am.zeg = '';
+}
+// Not yet (ook Esc): hij lacht je uit en wacht weer
+function amNee(){
+  amStil();
+  if (amCoopKlaar()) arnKlaarDruk();                     // weer niet Ready
+  if (am.fase === 'groet') amNaLus('praatUit');
+  amFase('idle'); am.zeg = AM.tekst.nee; am.zegT = 3.2; amTkZet(am.zeg, 0);
+}
+// de toetsen tijdens het gesprek (vanuit de keydown, voor het pauzemenu): true als de toets van het gesprek was
+function amToets(e){
+  if (!amGesprek()) return false;
+  const k = e.key, menu = amMenuOpen();
+  if (k === 'Escape'){ e.preventDefault(); if (!e.repeat) amNee(); return true; }
+  if (k === 'e' || k === 'E' || k === 'Enter' || k === ' '){ e.preventDefault(); if (!e.repeat) amVerder(); return true; }
+  if (!menu) return false;                               // tijdens de tekst: lopen (weglopen) en de rest gewoon
+  if (['ArrowUp', 'ArrowDown', 'w', 'W', 's', 'S'].includes(k)){ e.preventDefault(); am.cur = k === 'ArrowUp' || k === 'w' || k === 'W' ? 0 : 1; return true; }
+  if (MOVE.has(k)){ e.preventDefault(); return true; }   // in het menu loopt Amir niet
+  return false;
+}
+// voor de tests: meteen kiezen, zonder tekst en zonder blok (1 Fight of Ready, 0 Not yet)
+function amKies(i){
+  if (!am) return;
+  if (am.fase === 'idle') amE();
+  if (am.fase === 'groet' || am.fase === 'vraag'){ amVraag(amPaginas().length - 1); amTkAf(); am.menuT = AM_KEUZE.blok; am.cur = i; amVerder(); }
 }
 // het hek van de linker zijpoort voor ARN (arnLift): 0 dicht
 function amZij(){ return am && am.lv === level ? am.zij : 0; }
@@ -51958,6 +52069,11 @@ function amStap(dt){
   if (am.xfT > 0) am.xfT = Math.max(0, am.xfT - dt);
   if (am.zegT > 0) am.zegT = Math.max(0, am.zegT - dt);
   if (am.bannerT > 0) am.bannerT = Math.max(0, am.bannerT - dt);
+  if (am.tk) am.tk.t += dt;
+  if (amMenuOpen() && amBij()){
+    if (!am.menuT){ for (const k of MOVE) keys[k] = false; if (autoRen) autoRenUit(); }   // het menu gaat open: Amir blijft staan
+    am.menuT = (am.menuT || 0) + dt;
+  } else am.menuT = 0;
   // de animatie
   const nm = AM.uit[am.anim] || am.anim, S = AM.sets[nm];
   am.t += dt;
@@ -51978,8 +52094,8 @@ function amStap(dt){
   const f = am.fase;
   // hij draait zich om zodra hij in beeld is en het level even speelt (Amir komt net de poort uit)
   if (f === 'wacht' && am.speelT >= AM.draaiNa && Math.abs(amWx(am.px) - arnCamKlem(kijkMidden())) < 0.42 * W / viewZoom()){ amFase('draai'); amAnim('draai'); }
-  if (f === 'vraag' && Math.abs(playerX() - amWx(am.px)) > AM.weg * A){ amFase('idle'); am.zeg = ''; }
-  if (f === 'groet' && am.faseT >= (am.zegDuur || 3)){ amFase('vraag'); amNaLus('praatUit'); am.zeg = AM.tekst.vraag; am.zegT = 1e9; }
+  if ((f === 'vraag' || f === 'groet') && Math.abs(playerX() - amWx(am.px)) > AM.weg * A){ if (f === 'groet') amNaLus('praatUit'); amFase('idle'); am.zeg = ''; }
+  if (f === 'groet' && am.faseT >= (am.zegDuur || 3) && am.anim === 'praat' && !am.naLus) amNaLus('praatUit');   // uitgesproken: hij wacht op E
   if (f === 'spreek' && am.faseT >= (am.zegDuur || 11) + 0.2 && am.anim === 'spreek' && !am.naLus){ amNaLus('spreekUit'); amJuich(); }
   if (f === 'weg' || f === 'terug'){
     const terug = f === 'terug';
@@ -52119,8 +52235,8 @@ function amPoortTeken(I, m, top, sx0){
 // ---- het gesprek met de arenameester: een dialoogvenster onderin ----
 // Op verzoek van de opdrachtgever (voorstel A): staat Amir bij hem en praten ze (groet en de vraag), dan geen wolk boven zijn
 // hoofd maar een houten venster onderin met zijn portret (het beeld van nu, dus hij praat mee), zijn naam, de tekst en bij de
-// vraag de keuzes. Accepteren is E; nee zeggen is weglopen (Q is de kalebas, die blijft van de kalebas). De wereld wordt iets
-// donkerder en de actiebalk gaat zolang weg.
+// vraag het keuzemenu (AM_KEUZE). De tekst bouwt op (AM_TK); een driehoekje rechtsonder zegt dat E verder kan. De wereld wordt
+// iets donkerder en de actiebalk gaat zolang weg.
 const AM_PANEEL = { dim: 0.22, breed: 0.66, hoog: 0.165, onder: 0.02, por: 0.11, fs: 0.027 };
 const amKopX = new WeakMap();                            // per beeld: waar zijn hoofd zit (midden van de bovenste rijen)
 function amKopVan(im){
@@ -52143,7 +52259,7 @@ function amTekstRegels(t, maxW){
   for (const w of t.split(' ')){ const p = l ? l + ' ' + w : w; if (ctx.measureText(p).width > maxW && l){ r.push(l); l = w; } else l = p; }
   if (l) r.push(l); return r;
 }
-function amPaneel(tekst, keuze){
+function amPaneel(tekst, n, keuze, verder){
   const P = AM_PANEEL, CW = cv.width, CH = cv.height, H = Math.min(CH, CW * 0.6);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = 'rgba(10,6,2,' + P.dim + ')'; ctx.fillRect(0, 0, CW, CH);
@@ -52173,26 +52289,37 @@ function amPaneel(tekst, keuze){
   const ng = ctx.createLinearGradient(0, ny, 0, ny + nh); ng.addColorStop(0, '#e3b955'); ng.addColorStop(1, '#b98b2c');
   rr(tx, ny, nw, nh, nh * 0.18); ctx.fillStyle = ng; ctx.fill(); ctx.lineWidth = Math.max(1.5, fs * 0.08); ctx.strokeStyle = '#3a2210'; ctx.stroke();
   ctx.fillStyle = '#3a2210'; ctx.fillText(naam, tx + fs * 0.7, ny + nh / 2 + 1);
-  // de keuzes rechts
+  // de keuzes rechts: twee rijen, de gekozen rij licht op en draagt de E; tijdens het blok komen ze op (keuze.klaar)
   const kw = keuze ? Math.min(w * 0.3, fs * 10.5) : 0, kx0 = x + w - kw - h * 0.12;
   ctx.font = fs + 'px "Bree Serif", Georgia, serif';
-  const regels = amTekstRegels(tekst, (keuze ? kx0 - h * 0.12 : x + w - h * 0.14) - tx);
-  ctx.fillStyle = '#f6e8c8'; regels.slice(0, 4).forEach((l, i) => ctx.fillText(l, tx, y + h * 0.3 + i * fs * 1.38));
+  const regels = amTekstRegels(tekst, (keuze ? kx0 - h * 0.12 : x + w - h * 0.14) - tx).slice(0, 4);
+  ctx.fillStyle = '#f6e8c8'; amTkDeel(regels, n).forEach((l, i) => { if (l) ctx.fillText(l, tx, y + h * 0.3 + i * fs * 1.38); });
+  const pul = 0.5 + 0.5 * Math.sin(performance.now() / 300);
+  if (verder){                                         // E kan verder: een knipperend driehoekje rechtsonder
+    const d = fs * 0.42, vx = x + w - h * 0.16, vy = y + h * 0.8 + pul * fs * 0.12;
+    ctx.beginPath(); ctx.moveTo(vx - d, vy - d * 0.6); ctx.lineTo(vx + d, vy - d * 0.6); ctx.lineTo(vx, vy + d * 0.6); ctx.closePath();
+    ctx.fillStyle = 'rgba(255,210,90,' + (0.55 + 0.45 * pul) + ')'; ctx.fill();
+  }
   if (keuze){
-    const kh = h * 0.3, pul = 0.5 + 0.5 * Math.sin(performance.now() / 300);
-    const knop = (Y, toets, t, aan) => {
+    const kh = h * 0.3, kl = keuze.klaar, mag = kl >= 1;
+    ctx.save(); ctx.globalAlpha *= kl;
+    keuze.opties.forEach((t, i) => {
+      const Y = y + h * 0.13 + i * (kh + h * 0.1), aan = i === keuze.cur;
       rr(kx0, Y, kw, kh, kh * 0.18); ctx.fillStyle = aan ? '#3d2711' : '#2a1a0b'; ctx.fill();
-      ctx.lineWidth = Math.max(1.5, kh * 0.06); ctx.strokeStyle = aan ? 'rgba(255,210,90,' + (0.7 + 0.3 * pul) + ')' : '#8a6a36'; ctx.stroke();
+      ctx.lineWidth = Math.max(1.5, kh * 0.06); ctx.strokeStyle = aan ? 'rgba(255,210,90,' + (mag ? 0.7 + 0.3 * pul : 0.5) + ')' : '#8a6a36'; ctx.stroke();
       const ks = kh * 0.62, kxx = kx0 + kh * 0.2, ky = Y + (kh - ks) / 2;
-      ctx.font = 'bold ' + Math.round(fs * 0.85) + 'px "Bree Serif", Georgia, serif'; ctx.textAlign = 'center';
-      const tw = Math.max(ks, ctx.measureText(toets).width + ks * 0.4);
-      rr(kxx, ky, tw, ks, ks * 0.2); ctx.fillStyle = aan ? '#ecd8a8' : '#8c7b63'; ctx.fill();
-      ctx.fillStyle = aan ? '#3a2210' : '#f2e6cc'; ctx.fillText(toets, kxx + tw / 2, ky + ks / 2 + 1);
-      ctx.textAlign = 'left'; ctx.font = Math.round(fs * 0.92) + 'px "Bree Serif", Georgia, serif'; ctx.fillStyle = '#f6e8c8';
-      ctx.fillText(t, kxx + tw + kh * 0.3, Y + kh / 2 + 1);
-    };
-    knop(y + h * 0.13, 'E', 'I accept!', true);
-    knop(y + h * 0.13 + kh + h * 0.1, '\u2190\u2192', 'Walk away', false);
+      if (aan){                                        // de E staat op de gekozen rij
+        ctx.font = 'bold ' + Math.round(fs * 0.85) + 'px "Bree Serif", Georgia, serif'; ctx.textAlign = 'center';
+        rr(kxx, ky, ks, ks, ks * 0.2); ctx.fillStyle = '#ecd8a8'; ctx.fill();
+        ctx.fillStyle = '#3a2210'; ctx.fillText('E', kxx + ks / 2, ky + ks / 2 + 1);
+      }
+      ctx.textAlign = 'left'; ctx.font = Math.round(fs * 0.92) + 'px "Bree Serif", Georgia, serif'; ctx.fillStyle = aan ? '#f6e8c8' : '#b8a07a';
+      ctx.fillText(t, kxx + ks + kh * 0.3, Y + kh / 2 + 1);
+    });
+    // de toetsen, klein boven het venster rechts
+    ctx.font = Math.round(fs * 0.62) + 'px "Bree Serif", Georgia, serif'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(246,232,200,0.85)';
+    ctx.fillText('\u2191\u2193 choose    E confirm    Esc leave', x + w - h * 0.12, y - fs * 0.55);
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -52210,12 +52337,14 @@ function amNaTeken(groundY, scale, cx){
     let tekst = am.zegT > 0 ? am.zeg : '';
     const gesprek = amBij() && (am.fase === 'groet' || am.fase === 'vraag');   // het gesprek met Amir: het dialoogvenster onderin (AM_PANEEL)
     amBalkVerberg(gesprek);
-    if (gesprek){                                     // in Co-op vraagt hij of iedereen Ready is, met de stand (arnVraagTekst)
-      const vr = amCoop() ? arnVraagTekst() : AM.tekst.vraag;
-      amPaneel(am.fase === 'vraag' ? vr : (tekst || vr), am.fase === 'vraag'); tekst = '';
+    if (gesprek){                                     // de tekst bouwt op (AM_TK); in Co-op met de stand van Ready (arnVraagTekst)
+      const menu = amMenuOpen(), kt = am.tk ? am.tk.tekst : '';
+      const t = menu && amCoop() ? arnVraagTekst(kt) : kt;
+      amPaneel(t, t === kt ? amTkN(kt) : t.length, menu ? { opties: amOpties(), cur: am.cur, klaar: Math.min(1, (am.menuT || 0) / AM_KEUZE.blok) } : null, !menu && amTkKlaar());
+      tekst = '';
     }
     else if (am.fase === 'idle' && amBij() && !tekst) tekst = 'Press E to talk';
-    if (tekst) kivWolk(nx, kop - 10 - nh, tekst, 1);
+    if (tekst) kivWolk(nx, kop - 10 - nh, tekst, 1, amTkN(tekst));
     else if (am.fase === 'idle' && !gesprek){                      // een gouden ! zolang hij op je wacht
       const y = kop - 0.3 * A - nh + Math.sin(performance.now() / 260) * 0.03 * A;
       ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -52226,10 +52355,10 @@ function amNaTeken(groundY, scale, cx){
   } else if (am.zegT > 0 && am.zeg){                               // van de tribune: onder in beeld, als ondertitel
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     const fs = Math.round(cv.height * 0.03); ctx.font = fs + 'px "Bree Serif", Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const t = AM.naam.tekst + ': ' + am.zeg, w = ctx.measureText(t).width + fs * 1.6, y = cv.height * 0.86;
+    const kop = AM.naam.tekst + ': ', t = kop + am.zeg, w = ctx.measureText(t).width + fs * 1.6, y = cv.height * 0.86;
     ctx.globalAlpha = Math.min(1, am.zegT / 0.4);
     ctx.fillStyle = 'rgba(20,12,6,0.72)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cv.width / 2 - w / 2, y - fs, w, fs * 2, fs * 0.5); else ctx.rect(cv.width / 2 - w / 2, y - fs, w, fs * 2); ctx.fill();
-    ctx.fillStyle = '#f6e8c8'; ctx.fillText(t, cv.width / 2, y);
+    ctx.fillStyle = '#f6e8c8'; ctx.textAlign = 'left'; ctx.fillText(kop + am.zeg.slice(0, amTkN(am.zeg)), cv.width / 2 - w / 2 + fs * 0.8, y);   // de tekst bouwt op (AM_TK)
     ctx.restore();
   }
   if (am.bannerT > 0 && am.banner){                                // de melding van de ronde, groot bovenin
@@ -52332,11 +52461,11 @@ function arnKlaarZet(p, aan){
   const A = pvp.coop.arena; if (!A || A.fase !== 'wacht') return;
   A.klaar[p] = !!aan; pvpZend({ t: 'arnK', k: A.klaar });
 }
-// wat hij in zijn wolk zegt als je bij hem staat en hij de uitdaging gaf
-function arnVraagTekst(){
+// wat er in zijn venster staat als het keuzemenu open is (amPaneel): de laatste pagina van de uitdaging met de stand van Ready
+function arnVraagTekst(vraag){
   const A = pvp.coop.arena, n = pvp.spelers.filter(p => A && A.klaar[p]).length, N = pvp.spelers.length;
-  if (A && A.klaar[pvp.mij]) return N > 1 ? 'Ready! Waiting for your team (' + n + '/' + N + ')  (E: not ready)' : 'Ready!';
-  return AM.tekst.vraagCoop + (N > 1 && n ? '  (' + n + '/' + N + ' ready)' : '');   // E staat op de knop van het venster (amPaneel)
+  if (A && A.klaar[pvp.mij]) return N > 1 ? 'Ready! Waiting for your team (' + n + '/' + N + ')' : 'Ready!';
+  return vraag + (N > 1 && n ? '  (' + n + '/' + N + ' ready)' : '');
 }
 // de host, elk beeld met de fase 'arena' (vanuit mpcHostStap, na de doden): Ready, de rondes en het eind
 function arnHostStap(dt){
