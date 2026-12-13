@@ -108,6 +108,17 @@ gelijk, dan laadt een telefoon stilletjes de grote versie. Het tweede werkt de l
 bij die de downloadknop afwerkt; sla je dat over, dan mist de offline-download
 bestanden.
 
+## De offline-download in rondes
+
+`precacheAll` in `sw.js` haalt de lijst niet in een keer binnen maar in rondes van `PRECACHE_RONDE` (60 s): daarna
+pakt hij geen nieuwe bestanden meer en meldt `precache-pauze`, en het spel stuurt meteen een nieuwe opdracht. Een ronde
+slaat over wat er al in de cache staat (een keer `cache.keys()`, geen `cache.match` per bestand). Aanleiding (13-12-2026):
+op een Chromebook bleef de balk steeds rond 7930 van de 20885 bestanden staan. Chrome zet een service worker stil
+als een opdracht langer dan ongeveer vijf minuten duurt, en dan kwam er nooit een klaarbericht. Verder: een bestand
+mag met het bewaren hooguit `BESTAND_GEDULD` (60 s) duren, en twee rondes tegelijk kan niet (`precacheBezig`). In het spel
+houdt een waakhond (`WAAK_STIL`, 90 s) de download in de gaten: hoort hij zo lang niets, dan stuurt hij de opdracht
+opnieuw. Bij een volle opslag komt er geen volgende ronde maar meteen het klaarbericht met de melding.
+
 ## De arena-set van de offline-download
 
 `offline-assets.json` heeft naast de hele lijst (`assets`) een deel `delen.arena` en een lijst
