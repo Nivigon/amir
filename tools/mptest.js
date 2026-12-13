@@ -148,6 +148,7 @@ const { chromium } = laadPlaywright();
 const ROOT = path.dirname(__dirname);
 const args = process.argv.slice(2);
 if (args.includes('--wc') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // de Water Court hoort bij Ishmul
+if (args.includes('--karavaan') && !args.includes('--kaart')) args.push('--kaart', 'karavaan');   // The Caravan (KV)
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const duur = Number(opt('--duur', 90)), shots = opt('--shots', null), stil = args.includes('--stil');
 const soorten = opt('--soorten', null);
@@ -610,6 +611,42 @@ async function kovuRaakProef(R){
 // de dode gast staat op op de brug, de deur van Duka in gevel 5 werkt, Kivuli's klok loopt vanaf de eerste in de winkel en
 // zonder Duka blijft de Water Court open; voorbij de dorpeling kom je niet terug, Ready bij hem (twee keer E), dan het bord
 // terug, en pas als iedereen in Ishmul is gaat hij dicht en loopt de pauze. node tools/mptest.js --wc --spelers 2
+// The Caravan (KV): de Water Court open bij de start, Ready, terug, dan de karavaan; iedereen op een dak, de kar rijdt en
+// stopt op de brug (ook bij de gast), de gast van het dak is alarm, het konvooi dood is gewonnen
+async function karavaanProef(R){
+  const H = R[0], G = R[1];
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open', null, 15000), r.wie + ': de Water Court is open bij de start');
+  meld(await H.page.evaluate(() => kv && kv.pauze && !kv.gemeld), 'de karavaan wacht nog (pauze)');
+  for (const r of R) await r.page.evaluate(() => { world = WC.grens + 40; ph = terrainH(world); onGround = true; jump = null; facing = -1; });
+  await wacht(400);
+  for (const r of R){ await r.page.evaluate(() => eDruk()); await wacht(300); await r.page.evaluate(() => eDruk()); await wacht(400); }
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'terug', null, 5000), r.wie + ': iedereen Ready');
+  await H.page.evaluate(() => { world = -1000; ph = terrainH(world); });
+  await G.page.evaluate(() => { world = -1300; ph = terrainH(world); });
+  for (const r of R) meld(await tot(r.page, () => !pvp.coop.wc && !pvp.coop.inWinkel, null, 6000), r.wie + ': terug in Ishmul, de Water Court dicht');
+  meld(await tot(H.page, () => kv && !kv.pauze && kv.gemeld, null, 5000), 'host: de karavaan is los, de melding');
+  for (const r of R) meld(await tot(r.page, () => /caravan is approaching/.test(hintEl.textContent) && !hintEl.classList.contains('gone'), null, 4000), r.wie + ': de witte tekst "' + await r.page.evaluate(() => hintEl.textContent) + '"');
+  for (const r of R) meld(await tot(r.page, () => kvTrapAlfa() > 0.9, null, 4000), r.wie + ': de opstapjes staan er');
+  await H.page.evaluate(() => { world = -1100; ph = 771; });
+  await wacht(2500);
+  meld(await H.page.evaluate(() => kv.fase === 'wacht'), 'alleen de host op een dak: de kar wacht (' + await H.page.evaluate(() => kv.fase) + ')');
+  for (const r of R) meld(await r.page.evaluate(() => /When you leave the roof/.test(hintEl.textContent)) === (r === H), r.wie + ': tekst "' + await r.page.evaluate(() => hintEl.textContent) + '"');
+  await G.page.evaluate(() => { world = -2900; ph = 771; });
+  meld(await tot(H.page, () => kv.fase !== 'wacht', null, 6000), 'iedereen op een dak: de kar vertrekt');
+  meld(await tot(G.page, () => kv.fase !== 'wacht' && kvTrapAlfa() < 0.5, null, 4000), 'gast: de kar rijdt, de opstapjes weg');
+  for (const r of R) meld(await tot(r.page, () => hintEl.classList.contains('gone'), null, 3000), r.wie + ': de tekst is weg');
+  meld(await tot(G.page, () => kv.x > -4000 && bandieten.length === 2 && hyenas.length === 4 && schildmannen.length === 2 && kruisbogen.length === 2, null, 15000), 'gast ziet de kar en het konvooi (' + await G.page.evaluate(() => JSON.stringify({ x: Math.round(kv.x), b: bandieten.length, h: hyenas.length, s: schildmannen.length, k: kruisbogen.length })) + ')');
+  meld(await tot(H.page, () => kv.fase === 'staat', null, 30000), 'de kar staat op de brug (' + await H.page.evaluate(() => Math.round(kv.x)) + ', alarm ' + await H.page.evaluate(() => kv.alarm) + ')');
+  for (const r of R) meld(await r.page.evaluate(() => kvCamAan()), r.wie + ': de camera kijkt omlaag (camY ' + await r.page.evaluate(() => Math.round(camY)) + ')');
+  if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'kv_' + r.wie + '.png') });
+  await G.page.evaluate(() => { world = -2500; ph = 0; });   // de gast springt horizontaal van het dak, de straat op
+  meld(await tot(H.page, () => kv.alarm, null, 4000), 'de gast van het dak: alarm');
+  meld(await tot(G.page, () => kv.alarm && /spotted/.test(hintEl.textContent), null, 3000), 'gast: alarm en de melding');
+  await H.page.evaluate(() => { for (const m of kv.leden){ m.hp = 0; m.state = 'dood'; } });
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.fase === 'uit' && pvp.coop.eind && pvp.coop.eind.kar === 1 && /caravan is yours/.test(document.getElementById('mpeind').textContent), null, 8000), r.wie + ': gewonnen, "The caravan is yours!"');
+  if (shots) await H.page.screenshot({ path: path.join(shots, 'kv_eind.png') });
+}
 async function wcProef(R){
   const H = R[0], G = R[1];
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; wantSound = true; started = false; tryPlay(); });   // geluid aan: de muziek van de Water Court (wcMuz)
@@ -1524,6 +1561,7 @@ async function elk(H, G){
         route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
       });
     }
+    if (args.includes('--cb')) await ctx.addInitScript(() => { try { localStorage.setItem('amir.chromebook', '1'); } catch (e) {} });   // de kleine spriteset: minder geheugen voor twee vensters
     if (args.includes('--huid')) await ctx.addInitScript(h => { try { localStorage.setItem('amir.rol', 'designer'); localStorage.setItem('amir.mphuid', h); } catch (e) {} }, opt('--huid', 'ebony'));
     if (wie === 'host' && hostFps[0] > 0) await ctx.addInitScript(([fps, hik]) => {
       const raf = window.requestAnimationFrame.bind(window); let vorig = 0, wacht = 1000 / fps, rij = [], loopt = false;
@@ -2101,6 +2139,7 @@ async function elk(H, G){
   if (args.includes('--slagvast')){ await slagVastProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuraak')){ await kovuRaakProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wc')){ await wcProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--karavaan')){ await karavaanProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--geheim')){ await geheimProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--baaskist')){ await buitProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
