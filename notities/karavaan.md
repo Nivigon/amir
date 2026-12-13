@@ -96,9 +96,22 @@ De lijst met 30 konvooien en een cijfer per wapencombinatie staat in `notities/k
 ## The Heist (gebouwd, 13-12-2026)
 
 Een Co-op Survival map (ook Co-op solo): Ishmul met rondes, en elke ronde een karavaan in plaats van vijanden uit de deuren.
-In de lobby `heist` in `MP_KAARTEN.coop`, niet in Random; de blokken Scaling, Enemies en Time of day staan er niet
-(`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Van Rounds staat alleen de pauze tussen de rondes er (`kaartRijen.heist`
-in het blok, vanaf 1 s in plaats van 5; op verzoek, 13-12-2026): `heistHostStap` gaat via `mpcVolgendeRonde`, dus `R.pauze` geldt al. Alleen overdag (`versies: ['dag']`), geen arena.
+In de lobby `heist` in `MP_KAARTEN.coop`, niet in Random; de blokken Scaling, Enemies en Time of day van Survival staan er
+niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heeft The Heist eigen instellingen:
+
+- **Rounds** (`kaartRijen.heist` in het blok): de pauze tussen de rondes (vanaf 1 s in plaats van 5; `heistHostStap` gaat
+  via `mpcVolgendeRonde`, dus `R.pauze`), het beginniveau (`heistBegin`, 1 tot 10) en hoeveel leden er na niveau 10 per
+  ronde bij komen (`heistErbij`, 1 tot 3). `heistNiveau(r, R)` geeft het niveau `d` (ronde plus beginniveau min 1), de
+  puzzel `n = min(d, 10)` en de extra leden.
+- **Enemies** (blok `heistvij`, `HEIST_VIJ`, `heistUit`): elke soort uit de konvooien aan of uit. Een uitgezette soort wordt
+  op dezelfde plek een bandiet of een chaser (`heistVervang`, `heistSoortNu` in `heistSpawns`), ook bij de extra leden.
+  De hyena's trekken de kar en staan vast aan. Van bandiet en chaser blijft er een aan, en de vervanger staat altijd aan
+  (`heistVijKlopt`). Snakes uit: geen zakken op de kar.
+- **De kist op de kar** (`heistKist`, `HEIST.kist`): is het hele konvooi dood, dan gaat de kist open (een gouden ! boven
+  de kar, een wolkje als je ernaast staat). E bij de kar (`heistKistE`) geeft ieder `4 + 2 x d` goud (niveau 1: 6, niveau
+  10: 24, daarna verder omhoog); een ronde overleven is 5, een kill 1 tot 3. De host beslist (`{t:'hk'}`, een gast vraagt
+  met `{t:'hkE'}`). Is alles dood en de kist nog dicht, dan wacht de ronde er `HEIST.kist.wacht` (15 s) op; daarna blijft
+  hij open tot de volgende kar. Alleen overdag (`versies: ['dag']`), geen arena.
 
 - **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Elk konvooi heeft een mens en minstens twee hyena's: die trekken de kar (op verzoek, 13-12-2026). Wie er minder had kreeg hyena's bij de dissel (plek 1,0 en 1,6); dat maakte hem zwaarder, dus alles is opnieuw gemeten (300 potjes) en per cijfer opnieuw over de niveaus verdeeld. Niveau 1 en 3 zijn aangevuld met nieuw samengestelde konvooien en de andere tekorten uit de pool; waar een niveau te vol werd vielen de konvooien die het verst van het midden van de band lagen af. Op 13-12-2026 (na de trekkers naast de kar) zijn alle zeventig opnieuw gemeten op de plekken waar het spel ze echt neerzet (`karavaan_puzzel_sim.py --heist`, 600 potjes) en op hun cijfer opnieuw verdeeld, zeven per niveau; de ids volgen het nieuwe niveau. De eerdere metingen gingen uit van de plekken in de lijst, zonder de korte kar en de dissel. Het cijfer staat als commentaar achter elk konvooi (`id`, niveau `n`, `naam`, `stop`, `leden` als
   `[soort, plek in Amir]`, `zakken` als lijst slangsoorten). `HEIST.soort` zet een soort uit de simulatie om in een spawn
@@ -107,15 +120,17 @@ in het blok, vanaf 1 s in plaats van 5; op verzoek, 13-12-2026): `heistHostStap`
   goud geeft (`mpcKillKijk`). Staat een lid dichter dan `HEIST.samen` bij een lid ervoor, dan loopt hij aan de verre kant
   (`kvAchter`, een hyena `kvVer`).
 - **De rondes** (`heistHostStap`, vanuit `mpcHostStap`): ronde n trekt een puzzel van niveau min(n, 10) uit een
-  knikkerzak per niveau (`heistTrek`, regel 16); na ronde 10 komt er per ronde een lid achteraan bij (`HEIST.extra`).
+  knikkerzak per niveau (`heistTrek`, regel 16); na niveau 10 komen er per ronde leden achteraan bij (`HEIST.extra`,
+  `heistErbij`); het beginniveau schuift alles op (`heistNiveau`).
   `heistStart` zet `level.karavaan` (stop, zakken, `heist: true`) en `level.spawns` en roept `kvReset`; de host zet hem
   meteen los, de gast krijgt `{t:'kvn', id, x}` en wacht op de stand (`kvVan`). De ronde is om als er alarm was, alle
-  leden dood zijn, de zakken leeg zijn en `mpcLevend().n` nul is (de slangen uit de zakken krijgen `mpSoort: 'slang'`).
+  leden dood zijn, de zakken leeg zijn en `mpcLevend().n` nul is (de slangen uit de zakken krijgen `mpSoort: 'slang'`),
+  en de kist op de kar geplunderd is of zijn wachttijd voorbij is.
   Dan rondegoud, en na `winkelNa` rondes de Water Court met Duka (de gewone `naarWinkel`), anders de pauze.
 - **De zweepman** loopt nu ook mee in formatie (`kvLid` met `'zwm'`, `KV.natuur.zwm`), alleen in The Heist.
 - **De kaart** in de lobby, op het laadscherm en op het eindscherm is die van The Raid (`RAIDKAART.teksten.heist`), en de
   highscores tellen op ronde (`HS_MAPS`, `raidBeter`).
-- **Testen**: `node tools/mptest.js --heist --cb --spelers 2` (ronde 1 met puzzel 3b, alarm, zakken, de ronde voorbij,
+- **Testen**: `node tools/mptest.js --heist --cb --spelers 2` (de instellingen, ronde 1 met een proefpuzzel, alarm, zakken, de kist met E van de gast, de ronde voorbij,
   ronde 3 met de winkel erna, terug, ronde 4).
 
 Open: een gast die na een refresh terugkomt (Rejoin) midden in een ronde heeft nog geen karavaan tot de volgende ronde;
