@@ -103,3 +103,33 @@ de meester (gespiegeld, iets donkerder) en de schaduw van de latei achter, en de
 erover. De plek komt uit het tooltje Zijpoort raam plaatsen (artifact in claude.ai): anker `ax`, `voet`, schaal `k`, alles
 in pixels van de gevel (607 x 964). De gevel bak je in `/home/claude/pano/luik/` (basis_l.png met het lege raam uit Grok
 ec7bd41b), niet in de repo.
+
+## De les: The Snake Pit (AM_LES, 13-12-2026)
+
+Op verzoek van Tom (regel 3: toestemming gegeven, de opzet en de teksten met hem afgestemd). `AM_LES`, `amLesS`, `amLesLv`,
+`amLes`, `amHoog`, `amLesBouw`, `amLesOpen`, `amLesPraat`, `amLesKies`, `amLesE`, `amLesNee`, `amLesSpawn`, `amLesStap`.
+Het level: `arenaMeester: {arena, les: 'slangen'}` (TUT_3, onder Rites of the Hunt).
+
+- **Waar hij staat**: boven op de looprand, helemaal links (`arena: 700`), getekend op de hoogte van de looprand (`amHoog`).
+  Geen rug en geen omdraai: hij begint in `idle` en houdt Amir in het oog. Geen raam, geen wandeling, geen publiek.
+- **De lege arena**: `arenaPlaat.leeg` tekent `design/arena/achter4_leeg.webp` (`arnAchter`), zonder publiek en zonder de
+  mensen op de looprand, uit `tools/arena_leeg.py` (weggerekend, geen Grok: per rij de steenkleur, op de looprand de keien
+  ernaast; de kraampjes en bogen blijven). In de lege arena geen geroezemoes en geen gejuich (`arnLeeg`).
+- **Het gesprek**: hetzelfde venster en hetzelfde keuzemenu als hierboven (AM_KEUZE, cursor op Not yet), maar van overal:
+  zolang hij vraagt geldt `amBij` overal. De pagina's en de keuzes komen uit `amLesS.pag` en `amLesS.keuzes`
+  (`amPaginas`, `amOpties`); het menu kan meer dan twee rijen hebben, dan wordt het venster hoger en kiezen de pijltjes
+  een rij omhoog of omlaag. Na `AM_LES.begin` s begint hij vanzelf: de eerste keer de intro en de Nightfang, met gewonnen
+  rondes de keuzelijst (`amLesRondes`: Not yet en elke ronde tot de eerste die je nog niet won, met "(new)").
+- **Een ronde**: Fight! roept "Open the gate!" (als ondertitel als hij buiten beeld staat, `amOndertitel`), de banner noemt
+  de slang, en de poorten uit `AM_LES.rondes[r].uit` takelen op; uit elke poort komt de slang (`amLesSpawn`, zoals
+  `arnSpawnPoort`, uit het donker met `amIn`) en het hek zakt na `AM_LES.dicht` s weer dicht. Ronde 1 een Nightfang (`zwart`)
+  uit het midden, ronde 2 twee Moonwind Vipers (`knock`) uit het midden en links, ronde 3 een groep van drie Stoneglow
+  (`fosfor`) uit het midden. Slangen blijven tussen de zijpoorten (`arnVijandKlem`, ook in de les).
+- **Gewonnen**: alles dood is Round won! (de laatste: Snake Pit conquered!, en het vinkje met `tutGehaald(2)`), de ronde telt
+  in `AM_LES.sleutel` (localStorage), en na `wonNa` s de winregel en de keuzelijst: dezelfde slang, de volgende, of een eerdere.
+- **Dood**: geen doodscherm (`amirSterf` en `neerStap` slaan het over). Na de val (`doodNa` s) een `restart`; `amLesBouw` houdt
+  de ronde vast en hij zegt "Don't worry, little one. Try again!" met meteen Ready?.
+- **Not yet of Esc**: hij wacht; onder hem (binnen `AM.bij`) praat E weer (`amLesE`). Tijdens een ronde is E voor je speer.
+- De teksten staan in `AM_LES.tekst` en per ronde in `AM_LES.rondes` (Engels, in zijn stijl). Hier verraadt hij wel wat er
+  komt: het is een les (de regel "verraadt niets" geldt voor de uitdaging van Stad 19).
+- Testen: `node tools/slangles_test.js [uitmap]` (het menu, het verloop, de dood en de keuzes, met schermafdrukken).
