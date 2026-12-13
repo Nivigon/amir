@@ -4,8 +4,8 @@ Namen voor de speler (Tom, 13-12-2026, uit The Snake Pit): de zwarte slang is de
 **Moonwind Viper** (uit het Rwenzara-gebergte, de Mountains of the Moon) en de fosforslang de **Stoneglow**. De zandslang
 heet gewoon sand snake. In de code blijven de codenamen (`zwart`, `knock`, `fosfor`).
 
-**fosforKijk** (level-veld, alleen The Snake Pit): het trucje van de fosforslang (gebukt stilzitten terwijl ze aanvallen)
-werkt alleen als Amir de dichtstbijzijnde aankijkt (`fosforKijkt`, in `fosforGroepStap`).
+**Aankijken** (Tom, 13-12-2026, overal): het trucje van de fosforslang (gebukt stilzitten terwijl ze aanvallen) werkt
+alleen als Amir de dichtstbijzijnde aankijkt (`fosforKijkt`, in `fosforGroepStap`). Met je rug naar ze toe bijten ze gewoon.
 
 ## slangen: kleur, zicht en patrouille
 

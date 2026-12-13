@@ -270,5 +270,5 @@ drie het vinkje. Terug uit een tutorial (het menu) komt in `menuRites`. De vinkj
 
 Vechten leren tegen de slangen, in de lege arena van Ishmul met de arenameester als leraar. Het level is gewoon de arena
 van Stad 19 (`arenaPlaat` met `leeg: true`, `arenaMeester` met `les: 'slangen'`); het verloop staat in `AM_LES`, zie
-"De les" in `notities/arenameester.md`. `fosforKijk: true` maakt het trucje van de Stoneglow alleen geldig als Amir
-ze aankijkt. Test: `node tools/slangles_test.js [uitmap]`.
+"De les" in `notities/arenameester.md`. Het trucje van de Stoneglow werkt, zoals overal, alleen als Amir ze aankijkt (`fosforKijkt`).
+Test: `node tools/slangles_test.js [uitmap]`.
