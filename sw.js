@@ -573,10 +573,19 @@ async function precacheAll(set, deel, soorten) {
   try { await precacheRonde(set, deel, soorten); } finally { precacheBezig = false; }
 }
 
+// De bestandslijst is 3 MB: niet elke ronde opnieuw ophalen en inlezen (op een Chromebook seconden), maar een paar
+// minuten onthouden. Een nieuwe versie in die tijd komt bij de volgende download of navigatie alsnog binnen.
+const LIJST_VERS = 300000;
+let lijstKlad = null;   // { manifest, t }
+
 async function precacheRonde(set, deel, soorten) {
   let manifest;
   try {
-    manifest = await loadManifest();
+    if (lijstKlad && Date.now() - lijstKlad.t < LIJST_VERS) manifest = lijstKlad.manifest;
+    else {
+      manifest = await loadManifest();
+      lijstKlad = { manifest, t: Date.now() };
+    }
   } catch (err) {
     await post({ type: 'precache-error', deel, message: String(err.message || err) });
     return;
@@ -599,6 +608,8 @@ async function precacheRonde(set, deel, soorten) {
   const mist = [];        // de eerste paar bestanden die niet lukten, voor de console van het spel
   const eind = Date.now() + PRECACHE_RONDE;
   let pauze = false;
+  // meteen een eerste stand, zodat de balk niet wacht tot er vijf nieuwe bestanden binnen zijn
+  await post({ type: 'precache-progress', deel, done, total, failed: 0 });
 
   function noteer(rel, waarom) {
     failed++;
