@@ -81,6 +81,11 @@ Stad 20: The Caravan (`STAD_20`, City tests). Ishmul zoals Stad 18, zonder burge
 schildmannen je vlak voor de brug en is het alarm. Proef met Playwright: `world` ver naar rechts en de camera op de brug
 (`stadTrapCamX`), dan rijdt hij door tot de stop.
 
+## Puzzels (plan)
+
+The Caravan wordt een puzzel met een ander konvooi en een andere stop per potje. De lijst met 30 konvooien en een cijfer
+per wapencombinatie staat in `notities/karavaan-puzzels.md`, gemeten met `tools/karavaan_puzzel_sim.py`. Nog niet gebouwd.
+
 ## Open (later)
 
 - Het tuig om de hyena's (proef in de Animeer tool "Hyena tuig"); voorlopig lopen ze los voor de kar.
