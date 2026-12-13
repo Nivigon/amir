@@ -1,0 +1,49 @@
+# De kooi breekt: de kooiman zonder kooi (KOOI_BANG)
+
+Sinds 14-12-2026, Test 109. Code: de kop "de kooi breekt" bij de kooiman in `amir-king-of-africa.html`
+(`KOOI_BANG`, `kooiKapotZet`, `kooiBreek`, `kooiBangStap`, `kooiSetNaam`, `kooiWrakTeken`, `brekerNu`).
+
+## Het verloop
+
+1. Een kooiman met `kapot: true` in de spawn is het duel zonder de stamp en de vogel: hij duwt zijn kooi voor zich uit
+   (`duw`), komt op je af en slaat (de nadering van het duel). Springen of erdoor lopen kan niet, dan raakt de slag je.
+2. Raak je hem in zijn herstel na de slag, dan kost dat hem zijn **kooi**, niet zijn leven (`kooiBreek`). Met een
+   **schildbreker** breekt een treffer op de kooi hem ook als hij gedekt is (stoot, lage zwaai of worp).
+3. Het wrak (`kooi/kooi_kapot.png`) valt waar de kooi stond, een laag naar achteren (in de decorlaag, achter de
+   personages): het wipt even op, kantelt van Amir af om zijn onderhoek, blijft liggen en vervaagt (`KOOI_BANG.wrak`).
+4. Hij loopt bang achteruit (`bang`) tot hij op `KOOI_BANG.afstand` van Amir staat (in beeld, aan de rand), of met zijn
+   rug tegen een rand staat. Daar staat hij paraat (`bidle`). Kom je dichter dan `terug` maal die afstand, dan loopt hij
+   weer achteruit.
+5. Na `eersteRoep` en daarna elke `roepElke` seconden fluit hij op zijn vingers (`fluit`), wijst naar je en roept
+   "Get him!" (`wijs`): op `roepFrame` komt er een bandiet uit de rand van het beeld achter hem. Hooguit `maxBan` van
+   zijn bandieten tegelijk in leven.
+6. Zonder kooi is hij altijd te raken en in een klap dood (met de health-balk zet `kooiBreek` zijn leven op 1 van 1).
+   De dood speelt `dood_bang`: de dood vanaf de knieen, zonder kooi. In de staat heet hij gewoon `dood` (`kooiSetNaam`
+   kiest de set), zodat de rest van het spel hem als dood ziet.
+
+## De schildbreker (`brekerKeuze`)
+
+Een level met `brekerKeuze: true` laat op het keuzescherm kiezen: met of zonder schildbreker (`duoKeuze.breker`).
+Met de speer is dat de Shield Piercer (`spAantal` geeft er een), met de stokken tellen de stokken zelf als schildbreker.
+`brekerNu(j)` beslist per treffer (de geworpen speer `j`). In de sandbox is elk wapen een schildbreker.
+
+## Sandbox
+
+Onder Kooiman de knop **Kooi breekt** (`data-spawn="kooiman_kapot"`): een kooiman met `kapot`, elk wapen breekt zijn kooi.
+
+## De art
+
+- `bang`, `bidle`, `fluit`, `wijs`, `dood_bang` in `enemies/kooiman/`, met de ticks, het canvas (560 x 400, grondlijn
+  382, anker 360) en `roep_frame` in `sprites.json`. Gemaakt met `tools/kooiman_bang.py` uit de Grok-clips in
+  `enemies/kooiman/bron/bang/` (zie de kop van dat script voor de clips en frames). In het bandietpalet
+  (`kooiman_kleur.py`), net als slepen, slaan, herstellen en de dood.
+- Het wrak: `tools/kooi_kapot.py` uit Grok-post `9cc21f92-4d35-4420-a35a-576f39b9d4e2`.
+- Ze laden alleen in een level met een `kapot`-kooiman (`kooiBangLaad`), niet bij elke kooiman.
+
+## Nog open
+
+- De duw-set (`duw`) heeft nog de oude bronkleuren (teal en blauw), de rest het bandietpalet. Breekt de kooi tijdens
+  het duwen (de schildbreker), dan zie je de kleur wisselen. Omkleuren met `kooiman_kleur.py` kan, maar raakt elke
+  duel-kooiman: eerst aan Tom vragen.
+- Geen fluitgeluid (er is nog geen bestand); de overgang van duwen naar weglopen is een harde wissel met een flits.
+- Ideeen voor later (Tom, 13-12): hij smeekt op de grond als je dichtbij komt, laat je hem leven dan staat hij weer op.
