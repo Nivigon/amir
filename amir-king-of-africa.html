@@ -82336,7 +82336,7 @@ function tlogVast(velden){
     if (P.fps.t > 1) velden.fps = { gem: Math.round(P.fps.n / P.fps.t), min: P.fps.min < Infinity ? Math.round(P.fps.min) : Math.round(P.fps.n / P.fps.t) };
     if (P.stil && P.stil.n) velden.stil = { n: P.stil.n, max: Math.round(P.stil.max * 1000), l: P.stil.l.sort((a, b) => a.t - b.t) };   // vastlopers: hoe vaak, en de langste in ms
     if (P.fps.t > 1 && filterTraagTot > P.filter0) velden.filterTraag = Math.round((filterTraagTot - P.filter0) / P.fps.t);   // tekenbeurten per seconde met een filter dat niet te bakken was (filterbak)
-    if (P.ping && P.ping.n) velden.ping = { gem: Math.round(P.ping.t / P.ping.n), max: Math.round(P.ping.max) };   // de ping in ms (Multiplayer)
+    if (P.ping && P.ping.n) velden.ping = { gem: Math.round(P.ping.t / P.ping.n), max: Math.round(P.ping.max), ...(P.ping.l ? { l: P.ping.l } : {}) };   // de ping in ms (Multiplayer)
     const rt = tlogRoute(); if (rt) velden.route = rt;             // welke weg de lijn nam
     if (P.terug) velden.terug = P.terug;
     if (Object.keys(P.raak).length) velden.raakMet = P.raak;       // treffers per wapen en aanval
@@ -91813,7 +91813,7 @@ function pvpSnelOpen(pe){
     dc.onopen = () => { if (pvp && pvp.peers[pe.p] === pe) pe.snel = dc; };
     dc.onclose = () => { if (pe.snel === dc) pe.snel = null; };
     dc.onerror = () => {};
-    dc.onmessage = e => { let m = null; try { m = JSON.parse(e.data); } catch (f){} if (m) pvpVanPeer(pe, m); };
+    dc.onmessage = e => { let m = null; try { m = JSON.parse(e.data); } catch (f){} if (m){ Object.defineProperty(m, '_snel', { value: 1 }); pvpVanPeer(pe, m); } };   // _snel: kwam over het snelle kanaal (de pingpieken, pvpPiekNoteer); niet opsombaar, dus een doorgestuurd bericht neemt hem niet mee
     pe.snelDc = dc;
     if (dc.readyState === 'open') pe.snel = dc;
   } catch (e){}
@@ -91928,17 +91928,31 @@ function pvpAnderNu(p){ const A = pvp && pvp.anders[p]; return (A && (A.nu || A.
 function pvpDuelAnder(){ return pvp.spelers.find(p => p !== pvp.mij); }
 // de ping: 'pi' terugsturen als 'po' (alleen naar wie hem stuurde), en bij 'po' de reistijd heen en terug
 function pvpPingIn(m){
-  if (m.t === 'pi'){ const pe = pvp.peers[pvp.host ? m.p : 0]; if (pe) pvpStuurSnel(pe, { t: 'po', c: m.c, p: pvp.mij }); return true; }
+  if (m.t === 'pi'){ const pe = pvp.peers[pvp.host ? m.p : 0]; if (pe) pvpStuurSnel(pe, { t: 'po', c: m.c, p: pvp.mij, ks: m._snel ? 1 : 0 }); return true; }
   if (m.t === 'po'){
     const N = pvpNetVan(pvp.host ? m.p : 0), r = Math.max(0, pvpNu() - m.c) * 1000;
     N.ping = N.ping == null ? r : N.ping * 0.7 + r * 0.3;
     const P = tlog.potje;                          // voor de tester-log: de ping van deze poging (tlogVast)
-    if (P){ const q = P.ping || (P.ping = { n: 0, t: 0, max: 0 }); q.n++; q.t += r; if (r > q.max) q.max = r; }
+    if (P){ const q = P.ping || (P.ping = { n: 0, t: 0, max: 0 }); q.n++; q.t += r; if (r > q.max) q.max = r; if (r >= PVP_PIEK) pvpPiekNoteer(q, r, m); }
     N.pingT = pvpNu();
     pvpPingToon();
     return true;
   }
   return false;
+}
+// Een pingpiek voor de tester-log (ping.l, hooguit 6, de langste blijven): wanneer (t, de seconde in de poging), in welke
+// fase (f, tlogFase), over welk kanaal heen en terug (k: s is het snelle kanaal, b het betrouwbare van PeerJS) en wat er op
+// dat moment in het betrouwbare kanaal klaarstond: bb de kilobytes in het datakanaal zelf, bq de berichten in de wachtrij van
+// PeerJS. Een volle rij met een piek over het snelle kanaal wijst naar de verbinding die zich ophoopt, een lege naar de wifi.
+const PVP_PIEK = 1000;   // vanaf zoveel ms telt een ping als piek
+function pvpPiekNoteer(q, r, m){
+  const pe = pvp.peers[pvp.host ? m.p : 0], c = pe && pe.conn;
+  let bb = null, bq = null;
+  try { if (c && c.dataChannel) bb = Math.round(c.dataChannel.bufferedAmount / 1024); } catch (e){}
+  try { if (c && typeof c.bufferSize === 'number') bq = c.bufferSize; } catch (e){}
+  const l = q.l || (q.l = []);
+  l.push({ t: Math.round(tlog.potje.tijd), ms: Math.round(r), f: tlogFase(), k: (m.ks ? 's' : 'b') + (m._snel ? 's' : 'b'), bb, bq });
+  if (l.length > 6){ l.sort((a, b) => b.ms - a.ms); l.length = 6; }
 }
 // de ping van mijn lijnen: een gast naar de host, de host naar elke gast
 function pvpPings(){ return pvp ? (pvp.host ? pvpGasten() : [0]).map(p => pvp.nets[p] && pvp.nets[p].ping).filter(v => v != null).map(Math.round) : []; }

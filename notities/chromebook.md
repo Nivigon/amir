@@ -46,6 +46,12 @@ Sinds 13-12-2026 krijgt elke poging ook (in de kolom extra, alleen als er iets t
   `wc` in de Water Court, `kv-<fase>` of `alarm` bij de karavaan, `winkel`, `r<ronde>` in Co-op, anders `straat`) en `v`
   het aantal levende vijanden.
 - `ping`: in Multiplayer de ping van deze poging in ms (`gem`, `max`), ruw per meting (`pvpPingIn`).
+  Sinds de avond van 13-12 ook `l`: de pieken van een seconde of meer (`PVP_PIEK`, hooguit 6, de langste blijven, `pvpPiekNoteer`),
+  elk met `t` (de seconde in de poging), `ms`, `f` (de fase, zoals bij `stil`), `k` (het kanaal heen en terug: `s` het
+  snelle, `b` het betrouwbare van PeerJS, dus `ss` is allebei snel), `bb` (de kilobytes die op dat moment in het
+  betrouwbare datakanaal klaarstonden) en `bq` (de berichten in de wachtrij van PeerJS). Een piek met een volle `bb` of
+  `bq` is de verbinding die zich ophoopt (het snelle kanaal deelt hem met het betrouwbare), een piek met lege rijen en
+  zonder `stil` is de lijn zelf, bijvoorbeeld de wifi.
 - `route`: de weg naar elke andere speler (`lan`, `net`, `turn` of `relay`, met `-traag` als het snelle kanaal dicht is).
 
 Aanleiding: Rosa speelde op 13-12 als gast op haar Chromebook (profiel aan) Co-op op Ishmul met een ping van 6000 tot
@@ -79,3 +85,10 @@ geen vastloper boven 0,5 s, wel eenmalige pieken: het eerste beeld van het aquad
 omgekleurd, nu vooraf in `warmBouw` via `aquaductVerteBak`), de silhouetschaduwen bij het eerste alarm (`amirSilhouet`,
 `PERS_BAK.perBeeld`) en de outfit van een teamgenoot (`mkLap`). Een tweede vermoeden is geheugen: de host gebruikt met
 de grote set zo'n 2,9 GB, de Chromebook 1,6 GB. De fase in `stil.l` moet uitwijzen welke het is.
+
+Vervolg (13-12, avond): The Heist, Rosa als gast, route `lan`. De ping was bij allebei gemiddeld zo'n 1200 ms, met pieken
+van 15 s (Rosa) en 11 s (host), terwijl geen enkele vastloper langer dan 0,8 s duurde. De pieken komen dus niet van een
+hangende tab en ook niet van de route, maar van de lijn als geheel. Vermoeden: het betrouwbare kanaal hoopt zich op en het
+snelle kanaal wacht erachter, of de wifi van de Chromebook hapert. Daarom kreeg `ping` de pieken met kanaal en wachtrij
+(`ping.l`, zie boven). De vastlopers bij de host vielen in de fase `winkel`: het laden van de winkelkamer, en zolang die
+plaatjes niet binnen zijn krijgt de speler het oude winkelscherm (`wkkKan`, `wkkLaatStap`).
