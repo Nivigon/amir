@@ -478,6 +478,7 @@
   #start .mpvchip{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px 0;border:1px solid rgba(231,173,82,.35);border-radius:9px;
     background:radial-gradient(ellipse at 50% 45%,rgba(231,173,82,.18),transparent 70%),rgba(22,13,6,.6);overflow:hidden;font-size:11px;font-weight:600}
   .mpvchip img{width:36px;height:36px;object-fit:contain}
+  #start .mpvchip:disabled{cursor:default;opacity:1}   /* The Heist: de hyena staat vast aan (HEIST_VIJ) */
   .mpvchip u{text-decoration:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
   .mpvchip em{align-self:stretch;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:2px 0;background:rgba(231,173,82,.22);color:var(--gold)}
   .mpvchip[data-v="moeilijk"] em{background:rgba(224,98,58,.28);color:#ffb08f}
@@ -34933,7 +34934,7 @@ spearBtn.onclick = () => { toggleSpear(); cv.focus(); };
 // E, van het toetsenbord en van de knop op de telefoon: eerst de deur uit, anders de speer
 // (en daarin gaat een skelet met een speer weer voor). Zo doen ze altijd hetzelfde.
 function eDruk(){ if (dead) return;   // wie dood ligt (Co-op, wachtend op de revive) pakt niets op: geen speer, geen rek, geen kist
-  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || holstamGatE() || kivTempelE() || jasE() || wcE() || wachtPoortE() || amE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
+  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || holstamGatE() || kivTempelE() || jasE() || heistKistE() || wcE() || wachtPoortE() || amE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
 // ligt er iets voor E dat voor de stadstrap gaat: een executie, een skelet, een losse speer of de eerste speer in de grond
 function eSpeerIets(){ return !!exeBij() || !!skeletBij() || !!gaapSpeerBij() || !!losBij() || spearNear(); }
 // Is er iets om E voor te gebruiken? Dan staat de E-knop op de telefoon erbij.
@@ -51212,6 +51213,7 @@ function stadVoorTeken(groundY, scale, cx, hoog){
   volkTeken(groundY, scale, cx, hoog);           // het stadsvolk op de stoep: achter de kramen en de straat, op een terras na de terrassen (zie "stadsvolk")
   if (!hoog){
     if (pvp && pvp.coop) wcTeken(groundY, scale, cx);   // de Water Court: wat de stadswacht op de grens zegt (WC)
+    if (pvp && pvp.coop) heistKistTeken(groundY, scale, cx);   // The Heist: de kist op de kar (heistKist)
     wachtPoortTeken(groundY, scale, cx);              // en de stadswacht bij de dichte stadspoort aan het eind (WACHT)
   }
   // kramen: iets rustiger voorgebakken; de doek buigt mee als je erop landt
@@ -92233,7 +92235,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye',
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, vij, licht: Object.assign({}, MPC_VERSIE.standaard) } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1 } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -92245,7 +92247,7 @@ function mpLaadInst(sleutel){
       st.kaart = MP_KAARTEN[st.modus].some(k => k.id === w.kaart) ? w.kaart : MP_KAARTEN[st.modus][0].id;   // de Co-op episode: het startlevel
       Object.assign(st.duel, w.duel || {});
       const c = w.coop || {};
-      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'spionnen', 'spionAantal', 'tegelijk', 'groei', 'plafond', 'tempo', 'arenaRitme']) if (typeof c[k] === 'number') st.coop[k] = c[k];
+      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'spionnen', 'spionAantal', 'tegelijk', 'groei', 'plafond', 'tempo', 'arenaRitme', 'heistBegin', 'heistErbij']) if (typeof c[k] === 'number') st.coop[k] = c[k];
       if (typeof c.winkelEerst === 'boolean') st.coop.winkelEerst = c.winkelEerst;
       if (typeof c.arena === 'boolean') st.coop.arena = c.arena;
       if (typeof c.arenaEerst === 'boolean') st.coop.arenaEerst = c.arenaEerst;
@@ -92253,6 +92255,9 @@ function mpLaadInst(sleutel){
       if (typeof c.bijlZeker === 'boolean') st.coop.bijlZeker = c.bijlZeker;
       for (const q of MP_SOORTEN) if (c.vij && typeof c.vij[q.k] === 'string') st.coop.vij[q.k] = c.vij[q.k];
       for (const v of MPC_VERSIE.soorten) if (c.licht && typeof c.licht[v] === 'boolean') st.coop.licht[v] = c.licht[v];
+      for (const q of HEIST_VIJ) if (!q.vast && c.heistUit && c.heistUit[q.s] === true) st.coop.heistUit[q.s] = true;   // The Heist: wie uit staat
+      if (c.heistVervang === 'chaser') st.coop.heistVervang = 'chaser';
+      heistVijKlopt(st.coop);
       if (!MPC_VERSIE.soorten.some(v => st.coop.licht[v])) st.coop.licht = Object.assign({}, MPC_VERSIE.standaard);
     }
   } catch (e){}
@@ -92293,7 +92298,10 @@ const MP_COOP_RIJEN = [
   // de arena van Ishmul (ARN_COOP): aan of uit, of hij na het eerste bezoek aan de Water Court al komt, en het ritme
   { k: 'arena', naam: 'The arena (Ishmul)', vink: true },
   { k: 'arenaEerst', naam: 'Arena after the first shop', vink: true },
-  { k: 'arenaRitme', naam: 'After the Water Court', keus: ARN_COOP.ritme }
+  { k: 'arenaRitme', naam: 'After the Water Court', keus: ARN_COOP.ritme },
+  // The Heist (HEIST): op welk niveau ronde 1 begint, en hoeveel leden er na niveau 10 per ronde bij komen
+  { k: 'heistBegin', naam: 'Round 1 starts at', keus: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => [n, 'Level ' + n + (n === 1 ? ' (easiest)' : n === 10 ? ' (hardest)' : '')]) },
+  { k: 'heistErbij', naam: 'After level 10, per round', keus: [[1, '+1 guard'], [2, '+2 guards'], [3, '+3 guards']] }
 ];
 // het startgoud: meer dan 200 kan alleen de designer (als host), en die tot het plafond van de modus (Co-op 500, Duel 300)
 const MP_GOUD_GEWOON = 200;
@@ -92351,8 +92359,10 @@ function mpVijVolgende(q, v){
 let mpBlokOpen = null;                               // welk blok de host open heeft (alleen op dit apparaat)
 const MP_BLOKKEN = [
   { id: 'rondes', naam: 'Rounds',
-    // The Heist: alleen de pauze tussen de rondes (heistHostStap gaat via mpcVolgendeRonde), en die mag korter, vanaf 1 s
-    kaartRijen: { heist: { rijen: ['pauze'], min: { pauze: 1 }, sam: c => c.pauze + ' s between rounds' } },
+    // The Heist: de pauze tussen de rondes (heistHostStap gaat via mpcVolgendeRonde, en die mag korter, vanaf 1 s), het
+    // beginniveau en de extra leden na niveau 10 (heistNiveau)
+    kaartRijen: { heist: { rijen: ['pauze', 'heistBegin', 'heistErbij'], min: { pauze: 1 },
+      sam: c => 'Starts at level ' + (c.heistBegin || 1) + '  ·  ' + c.pauze + ' s between rounds  ·  +' + (c.heistErbij || 1) + ' after level 10' } },
     sam: c => c.start + (c.start === 1 ? ' enemy' : ' enemies') + ' in round 1, +' + c.erbij + ' per round  ·  ' + c.pauze + ' s between rounds  ·  '
               + c.rek + ' spears in the rack  ·  gourds ' + c.kalebas + '%'
               + (pvp.regels && pvp.regels.kaart === 'raid' ? '  ·  spies: ' + (c.spionnen === 0 ? 'off' : (c.spionnen === 3 ? 'every round' : c.spionnen === 2 ? 'often' : 'sometimes') + ((c.spionAantal || 1) > 1 ? ' x' + c.spionAantal : '')) : ''),
@@ -92370,6 +92380,7 @@ const MP_BLOKKEN = [
     sam: c => !c.arena ? 'Off' : (ARN_COOP.ritme.find(x => x[0] === (c.arenaRitme || 2)) || [0, ''])[1] + (c.arenaEerst ? '  ·  first after the first shop' : '') + '  ·  3 rounds with the Arena Master',
     rijen: ['arena', 'arenaEerst', 'arenaRitme'] },
   { id: 'vijanden', naam: 'Enemies', vij: true, niet: ['heist'] },   // The Heist: de vijanden zijn die van de karavaan (HEIST)
+  { id: 'heistvij', naam: 'Enemies', heistVij: true, kaart: ['heist'] },   // The Heist: soorten uit de konvooien uitzetten (HEIST_VIJ)
   { id: 'licht', naam: 'Time of day', licht: true, niet: ['heist'],
     sam: c => MPC_VERSIE.soorten.filter(v => c.licht[v]).map(v => MPC_VERSIE.namen[v]).join(', ') + '  ·  a new one every ' + MPC_VERSIE.elke + ' rounds' }
 ];
@@ -92394,7 +92405,7 @@ function mpCoopBlokken(coop, I){
     const nm = document.createElement('b'); nm.textContent = B.naam;
     const sam = document.createElement('span'); sam.className = 'sam';
     const KR = B.kaartRijen && B.kaartRijen[I.kaart];   // op deze map een deel van de rijen (The Heist: de pauze)
-    if (B.vij) mpVijSamenvat(sam, c); else sam.textContent = (KR ? KR.sam : B.sam)(c);
+    if (B.vij) mpVijSamenvat(sam, c); else if (B.heistVij) heistVijSamenvat(sam, c); else sam.textContent = (KR ? KR.sam : B.sam)(c);
     const pijl = document.createElement('i'); pijl.textContent = '▸';
     knop.append(nm, sam, pijl);
     knop.onclick = () => { mpBlokOpen = mpBlokOpen === B.id ? null : B.id; mpLobbyToon(); };
@@ -92408,6 +92419,7 @@ function mpCoopBlokken(coop, I){
       mpRijen(doos, rijen, c, (k, v) => mpWijzig(() => { c[k] = v; }));
       bin.append(doos);
     } else if (B.vij) mpVijRaster(bin, c);
+    else if (B.heistVij) heistVijRaster(bin, c);
     else if (B.licht){
       const ras = document.createElement('div'); ras.className = 'twee';
       for (const v of MPC_VERSIE.soorten){
@@ -92456,6 +92468,61 @@ function mpVijRaster(bin, c){
     bv.onchange = () => mpWijzig(() => { c.bijlZeker = bv.checked; });
     bl.append(bv); bin.append(bl);
   }
+}
+// The Heist: de soorten uit de konvooien (HEIST.soort) aan of uit. Wie uit staat wordt in elk konvooi een bandiet of een
+// chaser (c.heistVervang), op dezelfde plek; de hyena's trekken de kar en blijven altijd (op verzoek, 13-12-2026).
+// Van bandiet en chaser blijft er minstens een aan, en de vervanger is altijd een die aan staat (heistVijKlopt)
+const HEIST_VIJ = [
+  { s: 'bandiet', naam: 'Bandit',        ic: 'bandiet' },
+  { s: 'elite',   naam: 'Elite guard',   ic: 'bandiet', zwaar: true },
+  { s: 'chaser',  naam: 'Chaser',        ic: 'chaser' },
+  { s: 'krb',     naam: 'Crossbow',      ic: 'kruisboog' },
+  { s: 'zweep',   naam: 'Whip man',      ic: 'zweepman' },
+  { s: 'schb_g',  naam: 'Shield, easy',  ic: 'schildman' },
+  { s: 'schb_m',  naam: 'Shield, hard',  ic: 'schildman', zwaar: true },
+  { s: 'slang',   naam: 'Snakes',        ic: 'slang', geenVervanger: true },   // uit: geen zakken op de kar, dus geen slangen
+  { s: 'hyena',   naam: 'Hyena',         ic: 'hyena', vast: true }
+];
+const HEIST_VERVANG = [['bandiet', 'Bandit'], ['chaser', 'Chaser']];
+function heistVijKlopt(c){
+  if (!c.heistUit) c.heistUit = {};
+  if (c.heistUit.bandiet && c.heistUit.chaser) delete c.heistUit.chaser;
+  if (c.heistVervang !== 'chaser') c.heistVervang = 'bandiet';
+  if (c.heistUit[c.heistVervang]) c.heistVervang = c.heistVervang === 'bandiet' ? 'chaser' : 'bandiet';
+}
+function heistVijSamenvat(sam, c){
+  const uit = HEIST_VIJ.filter(q => c.heistUit && c.heistUit[q.s]);
+  if (!uit.length){ sam.textContent = 'All on'; return; }
+  sam.textContent = uit.map(q => q.naam).join(', ') + ' off' + (!uit.some(q => !q.geenVervanger) ? '' : '  ·  replaced by ' + (HEIST_VERVANG.find(v => v[0] === c.heistVervang) || HEIST_VERVANG[0])[1].toLowerCase());
+}
+function heistVijRaster(bin, c){
+  heistVijKlopt(c);
+  const ras = document.createElement('div'); ras.className = 'mpvijk';
+  for (const q of HEIST_VIJ){
+    const aan = !c.heistUit[q.s];
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mpvchip'; b.dataset.v = q.vast ? 'aan' : aan ? (q.zwaar ? 'moeilijk' : 'aan') : 'uit';
+    b.title = q.vast ? 'The hyenas pull the cart: they always come' : q.geenVervanger ? 'Click to switch on or off. Off: no sacks on the cart, so no snakes.' : 'Click to switch on or off. Off: replaced by a bandit or a chaser.';
+    const im = document.createElement('img'); im.src = MP_VIJ_ICOON(q.ic); im.alt = '';
+    const nm = document.createElement('u'); nm.textContent = q.naam;
+    const st = document.createElement('em'); st.textContent = q.vast ? 'Always' : aan ? 'On' : 'Off';
+    b.append(im, nm, st);
+    if (q.vast) b.disabled = true;
+    else b.onclick = () => {
+      const ander = q.s === 'bandiet' ? 'chaser' : q.s === 'chaser' ? 'bandiet' : null;
+      if (aan && ander && c.heistUit[ander]) return;   // een van de twee blijft aan: er moet een vervanger zijn
+      mpWijzig(() => { if (aan) c.heistUit[q.s] = true; else delete c.heistUit[q.s]; heistVijKlopt(c); });
+    };
+    ras.append(b);
+  }
+  bin.append(ras);
+  const lab = document.createElement('label'); lab.className = 'mprij'; lab.append('Switched-off enemies become');
+  const kz = document.createElement('select');
+  for (const [v, t] of HEIST_VERVANG){
+    const o = document.createElement('option'); o.value = v; o.textContent = t; o.disabled = !!c.heistUit[v]; kz.append(o);
+  }
+  kz.value = c.heistVervang;
+  kz.onchange = () => mpWijzig(() => { c.heistVervang = kz.value; heistVijKlopt(c); });
+  lab.append(kz); bin.append(lab);
 }
 // de lobby opnieuw opbouwen uit pvp.inst (bij de host na elke wijziging, bij de gast na elk lobbybericht)
 function mpLobbyToon(){
@@ -95153,7 +95220,11 @@ const HEIST = {
   extraPlek: -5.6, extraStap: 0.55,   // waar de extra leden lopen (Amir achter het midden van de kar)
   samen: 0.45,                 // dichter dan dit (Amir) bij een lid ervoor: hij loopt aan de verre kant (kvAchter, een hyena kvVer)
   rit: 2600,
-  max: 10                      // het hoogste niveau
+  max: 10,                     // het hoogste niveau
+  // de kist op de kar (heistKist): is het konvooi dood, dan geeft E bij de kar ieder bonusgoud, meer naarmate het niveau
+  // (d: ronde plus beginniveau min 1, ook voorbij 10) hoger is. Ter vergelijking: een ronde overleven is 5 (MPC.rondeGoud),
+  // een kill 1 tot 3. Wacht de rest van de ronde op niemand, dan wacht de pauze nog zo lang op de kist
+  kist: { goud: d => 4 + 2 * d, wacht: 15, bij: 0.6 }
 };
 let heistZak = {};
 function heistTrek(n){
@@ -95164,13 +95235,18 @@ function heistTrek(n){
   }
   return z.pop();
 }
-// de leden van een puzzel als spawns met kv, met extra leden achteraan
-function heistSpawns(leden, extra){
+// de soort die in het konvooi komt: een soort die de host in de lobby uitzette wordt de vervanger (HEIST_VIJ)
+function heistSoortNu(s, R){
+  if (!R || !R.heistUit || !R.heistUit[s] || s === 'hyena') return s;
+  return R.heistVervang === 'chaser' && !R.heistUit.chaser ? 'chaser' : !R.heistUit.bandiet ? 'bandiet' : 'chaser';
+}
+// de leden van een puzzel als spawns met kv, met extra leden achteraan; R: de regels van de lobby (uitgezette soorten)
+function heistSpawns(leden, extra, R){
   leden = leden.slice();
   for (let i = 0; i < (extra || 0); i++) leden.push([HEIST.extra[i % HEIST.extra.length], HEIST.extraPlek - i * HEIST.extraStap]);
   const uit = [], voor = [];
-  for (const [s, plek] of leden){
-    const S = HEIST.soort[s]; if (!S) continue;
+  for (const [s0, plek] of leden){
+    const s = heistSoortNu(s0, R), S = HEIST.soort[s]; if (!S) continue;
     const sp = { k: S.k, kv: plek, vault: false, mpSoort: S.mp };
     if (S.elite) sp.elite = true; if (S.chaser) sp.chaser = true; if (S.niveau) sp.niveau = S.niveau; if (S.hard) sp.mpHard = true;
     if (voor.some(q => Math.abs(q - plek) < HEIST.samen)){ if (s === 'hyena') sp.kvVer = true; else sp.kvAchter = true; }
@@ -95179,13 +95255,49 @@ function heistSpawns(leden, extra){
   }
   return uit;
 }
+// het niveau van ronde r: het beginniveau uit de lobby telt mee. Tot 10 een puzzel van dat niveau, daarna de puzzels van
+// niveau 10 met per ronde heistErbij leden extra
+function heistNiveau(r, R){
+  const d = r + Math.max(0, ((R && R.heistBegin) || 1) - 1);
+  return { d, n: Math.min(d, HEIST.max), extra: Math.max(0, d - HEIST.max) * ((R && R.heistErbij) || 1) };
+}
+// de kist op de kar: dicht tot het konvooi dood is, dan open (E: ieder bonusgoud), dan leeg. De host beslist en meldt het
+// ({t:'hk'}); een gast vraagt met {t:'hkE'}
+let heistKist = { st: 'dicht', goud: 0 };
+function heistKistBij(){
+  if (!kv || !kv.kar || dead) return false;
+  const B = KV.hoog * kv.kar.w / kv.kar.h * kvAw();
+  return Math.abs(world - kv.x) < B * HEIST.kist.bij;
+}
+function heistKistE(){
+  if (!pvp || !pvp.coop || !level || !level.karavaan || !level.karavaan.heist || heistKist.st !== 'open' || !heistKistBij()) return false;
+  if (pvp.host) heistKistLeeg(pvp.mij); else pvpZend({ t: 'hkE' });
+  return true;
+}
+function heistKistLeeg(wie){
+  if (heistKist.st !== 'open') return;
+  heistKist.st = 'leeg';
+  pvpZend({ t: 'hk', s: 'leeg', n: heistKist.goud });
+  mpcGoudIedereen(heistKist.goud, 'the chest on the cart');
+}
+function heistKistVan(m){
+  if (m.s === 'open'){ heistKist = { st: 'open', goud: m.n }; flashHint('The chest on the cart is open: press E at the cart (+' + m.n + ' gold each)', 3500); }
+  else if (m.s === 'leeg') heistKist.st = 'leeg';
+}
+// het wolkje boven de kar: open een gouden !, dichtbij de uitnodiging
+function heistKistTeken(groundY, scale, cx){
+  if (!kv || !level || !level.karavaan || !level.karavaan.heist || heistKist.st !== 'open') return;
+  wachtWolkTeken(kv.x, heistKistBij() ? 'Loot the chest: press E (+' + heistKist.goud + ' gold)' : '', true, groundY, scale, cx);
+}
 // een ronde klaarzetten, bij de host en bij elke gast: de stop, de zakken en de leden in het level, en een nieuwe kar.
 // De host zet hem meteen los; een gast wacht op de stand van de host (kvVan)
 function heistStart(id, extra){
   const p = HEIST.puzzels.find(q => q.id === id);
   if (!p || !level) return null;
-  level.karavaan = { stop: p.stop, rit: HEIST.rit, zakken: p.zakken.slice(), heist: true };
-  level.spawns = heistSpawns(p.leden, extra);
+  const R = pvp && pvp.regels && pvp.regels.coop;   // host en gast: dezelfde regels sinds Start
+  level.karavaan = { stop: p.stop, rit: HEIST.rit, zakken: R && R.heistUit && R.heistUit.slang ? [] : p.zakken.slice(), heist: true };
+  level.spawns = heistSpawns(p.leden, extra, R);
+  heistKist = { st: 'dicht', goud: 0, wacht: null };
   kvReset();
   if (kv) kv.pauze = !(pvp && pvp.host);
   return p;
@@ -95195,7 +95307,7 @@ function heistHostStap(dt, C, R){
   if (C.fase === 'wacht'){
     if ((C.klok -= dt) > 0) return;
     C.ronde++; C.fase = 'golf'; C.rij = [];
-    const extra = Math.max(0, C.ronde - HEIST.max), p = heistTrek(Math.min(C.ronde, HEIST.max));
+    const N = heistNiveau(C.ronde, R), extra = N.extra, p = heistTrek(N.n);
     heistStart(p.id, extra);
     C.heist = { id: p.id, extra };
     pvpZend({ t: 'kvn', id: p.id, x: extra });
@@ -95206,7 +95318,15 @@ function heistHostStap(dt, C, R){
   if (C.fase !== 'golf' || !kv) return;
   const weg = m => m.state === 'dood' || m.state === 'gone' || m.state === 'weg' || m.hp <= 0;
   if (!kv.alarm || !kv.leden.length || !kv.leden.every(weg)) return;
+  if (heistKist.st === 'dicht'){   // het konvooi is dood: de kist gaat open
+    heistKist = { st: 'open', goud: HEIST.kist.goud(heistNiveau(C.ronde, R).d), wacht: null };
+    heistKistVan({ s: 'open', n: heistKist.goud }); heistKist.wacht = null; pvpZend({ t: 'hk', s: 'open', n: heistKist.goud });
+  }
   if (kv.zakken.some(z => z.st === 'op' || z.st === 'wacht' || z.st === 'val') || mpcLevend().n) return;   // er komt nog een slang, of er leeft er nog een
+  if (heistKist.st === 'open'){    // nog niemand bij de kist: even wachten, daarna blijft hij open tot de volgende ronde
+    if (heistKist.wacht == null) heistKist.wacht = HEIST.kist.wacht;
+    if ((heistKist.wacht -= dt) > 0) return;
+  }
   mpcGoudIedereen(MPC.rondeGoud, 'round survived');
   if (R.winkelNa && C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor Duka
   mpcVolgendeRonde();
@@ -96679,6 +96799,8 @@ function mpCoopOntvang(m){
   if (m.t === 'wd'){ if (!pvp.host) wdVan(m); return true; }     // de waterdraagster van The Raid (WD)
   if (m.t === 'kind'){ if (!pvp.host) kindVan(m); return true; }
   if (m.t === 'kvn'){ if (!pvp.host) heistStart(m.id, m.x || 0); return true; }   // The Heist: een nieuwe karavaan (HEIST)
+  if (m.t === 'hk'){ if (!pvp.host) heistKistVan(m); return true; }               // The Heist: de kist op de kar open of leeg (heistKist)
+  if (m.t === 'hkE'){ if (pvp.host) heistKistLeeg(); return true; }               // een gast drukt E bij de kar
   if (m.t === 'kvs'){ if (!pvp.host) kvVan(m); return true; }   // de karavaan van The Caravan (KV)   // het kind met de vlinder (KIND)
   if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt

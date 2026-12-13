@@ -648,7 +648,8 @@ async function karavaanProef(R){
 }
 // --heist: The Heist (HEIST). De kaart in de lobby, ronde 1 met een vaste proefpuzzel (proefW: zweepman, zware schildbandiet,
 // hyena, kruisboog, twee zakken), iedereen op een dak, de kar rijdt en stopt (de gast ziet de leden, ook de zweepman), de
-// gast van het dak is alarm, de zakken vallen en geven slangen die meetellen, alles dood is de ronde; dan ronde 3 met de
+// gast van het dak is alarm, de zakken vallen en geven slangen die meetellen, het konvooi dood opent de kist op de kar (de
+// gast drukt E: ieder bonusgoud), alles dood is de ronde; dan ronde 3 met de
 // winkel erna: de Water Court open, Ready, terug, en de pauze naar ronde 4. node tools/mptest.js --heist --spelers 2
 async function heistProef(R){
   const H = R[0], G = R[1];
@@ -656,6 +657,12 @@ async function heistProef(R){
   const kaart = await H.page.evaluate(() => { const el = document.createElement('div'); raidKaartVul(el, 2); return el.textContent; });
   meld(/The Heist/.test(kaart) && /hide on the roofs/.test(kaart), 'de kaart van The Heist: "' + kaart.slice(0, 90) + '..."');
   meld(await H.page.evaluate(() => heistSpawns(HEIST.puzzels[29].leden, 2).length === HEIST.puzzels[29].leden.length + 2), 'na ronde 10: extra leden achteraan');
+  // de lobby-instellingen: uitgezette soorten worden de vervanger (de hyena blijft), het beginniveau en de extra leden
+  meld(await H.page.evaluate(() => { const R = { heistUit: { krb: true, zweep: true, hyena: true }, heistVervang: 'chaser' };
+    const sp = heistSpawns([['krb', 1], ['zweep', 2], ['hyena', 3], ['bandiet', 4]], 0, R);
+    return sp[0].chaser && sp[1].chaser && sp[2].k === 'hyenas' && sp[3].k === 'bandiet' && !sp[3].chaser; }), 'uitgezette soorten worden een chaser, de hyena blijft');
+  meld(await H.page.evaluate(() => { const a = heistNiveau(1, { heistBegin: 4 }), b = heistNiveau(9, { heistBegin: 4, heistErbij: 2 });
+    return a.n === 4 && a.extra === 0 && b.n === 10 && b.extra === 4 && HEIST.kist.goud(b.d) > HEIST.kist.goud(a.d); }), 'beginniveau 4: ronde 1 is niveau 4, ronde 9 niveau 10 met vier extra (twee per ronde)');
   meld(await H.page.evaluate(() => HEIST.puzzels.length === 70 && [1,2,3,4,5,6,7,8,9,10].every(n => HEIST.puzzels.filter(p => p.n === n).length === 7) && HEIST.puzzels.every(p => p.leden.some(l => l[0] !== 'hyena') && p.leden.filter(l => l[0] === 'hyena').length >= 2)), 'zeventig puzzels, zeven per niveau, overal een mens en twee hyena\'s voor de kar');
   // twee vaste proefkonvooien (niet uit de lijst, die verandert), met elke soort erin
   for (const r of R) await r.page.evaluate(() => HEIST.puzzels.push(
@@ -679,6 +686,14 @@ async function heistProef(R){
   await H.page.evaluate(() => { for (const m of kv.leden){ m.hp = 0; if (schildmannen.includes(m)) schbSterf(m); else m.state = 'dood'; } });
   await wacht(500);
   meld(await H.page.evaluate(() => pvp.coop.fase === 'golf'), 'de slangen leven nog: de ronde loopt door');
+  // de kist op de kar: het konvooi is dood, dus open bij iedereen; de gast drukt E bij de kar en ieder krijgt het bonusgoud
+  for (const r of R) meld(await tot(r.page, () => heistKist.st === 'open' && heistKist.goud === HEIST.kist.goud(1), null, 3000), r.wie + ': de kist op de kar is open (' + await r.page.evaluate(() => heistKist.st + ', ' + heistKist.goud + ' goud') + ')');
+  const goudVoor = await Promise.all(R.map(r => r.page.evaluate(() => pvp.coop.goud)));
+  await G.page.evaluate(() => { world = kv.x; ph = terrainH(world); onGround = true; jump = null; });
+  await wacht(200);
+  if (shots){ await wacht(400); await G.page.screenshot({ path: path.join(shots, 'heist_kist.png') }); }
+  meld(await G.page.evaluate(() => heistKistBij() && (eDruk(), true)), 'de gast staat bij de kar en drukt E');
+  for (const [i, r] of R.entries()) meld(await tot(r.page, v => heistKist.st === 'leeg' && pvp.coop.goud > v, goudVoor[i], 3000), r.wie + ': de kist is leeg, bonusgoud (' + goudVoor[i] + ' naar ' + await r.page.evaluate(() => pvp.coop.goud) + ')');
   await H.page.evaluate(() => mpcZet(mpcLijst('snakes'), []));
   meld(await tot(H.page, () => pvp.coop.fase === 'wacht' && pvp.coop.kills >= 4, null, 4000), 'alles dood: ronde 1 overleefd (kills ' + await H.page.evaluate(() => pvp.coop.kills + ' fase ' + pvp.coop.fase + ' levend ' + JSON.stringify(mpcLevend()) + ' ' + MPC_LIJSTEN.filter(q => !q.los).map(q => q.k + ':' + q.l().filter(o => o.mpSoort && mpcLeeft(o)).map(o => o.mpSoort + '/' + o.state).join('|')).filter(t => !/:$/.test(t)).join(' ') + ' zak ' + kv.zakken.map(z => z.st).join(',')) + ', score ' + await H.page.evaluate(() => pvp.coop.score) + ')');
   // ronde 3, met de winkel erna (winkelNa 3)
@@ -690,6 +705,7 @@ async function heistProef(R){
   await H.page.evaluate(() => { kvAlarm(); });
   await wacht(300);
   await H.page.evaluate(() => { for (const m of kv.leden){ m.hp = 0; if (schildmannen.includes(m)) schbSterf(m); else m.state = 'dood'; } });
+  await H.page.evaluate(() => { HEIST.kist.wacht = 1; });   // niemand gaat naar de kist: de ronde wacht er even op, dan door
   await tot(H.page, () => snakes.some(q => q.mpSoort === 'slang'), null, 4000);
   await H.page.evaluate(() => mpcZet(mpcLijst('snakes'), []));
   for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open', null, 15000), r.wie + ': na ronde 3 de Water Court open');
