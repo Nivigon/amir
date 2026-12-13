@@ -333,7 +333,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | de vleermuizen van Ishmul: bij nacht en Clear night in plaats van de witte reigers, kleintjes ver weg en af en toe een die zigzaggend vlak boven Amir over de straat schiet (2 op 6 draait hij om en vliegt weg); sandbox Bat onder Beeld | `VLM`, `vlmDichtTeken`, `stadVleermuizenVer`, `vlmKnikker`, `tools/vleermuis_knip.py` | notities/stad.md |
 | de lopers in de stad: de dorpeling met de zak en de waterdraagster van The Raid op een straat (`stadLopers`: pad, kijkplekken, straatdeuren), en de dadelverkoper die nooit onthult (`vrede` op een vermomde Jasusi); Stad 18 | `volkStad`, `drpPad`, `wdPad`, `volkStadDeuren` | notities/stad.md |
 | stadsvolk: dorpelingen op de stoep, omgekleurd, weg als er gevochten wordt | `STAD_VOLK`, `volkTeken`, `volkRustig` | notities/stad.md |
-| de stadswacht van Ishmul: levend decor, de Dornische wacht met de haakspeer: ademt op zijn post met af en toe een variatie (sjerp, straat, speer), draait zich om (naar rechts en terug), en de speerslag met de plof van `bijl_grond.mp3` (in Ishmul: omdraaien als je de Water Court in loopt, de speerslag als iedereen terug mag; de arena roept straks `wachtDoe(rol, 'slag')`); `stadswachten` in een level, in Ishmul de guard van de Water Court en de poortwacht (E, met zijn stem uit `sounds/stadswacht/`; roept de arena, dan zeg je bij hem Ready, `arnPoortE`), sandbox City guard, `tools/stadswacht_test.js` | `WACHT`, `wachtStap`, `wachtTeken`, `wachtDoe`, `wachtVolgende`, `wachtPraat`, `wachtLaadLevel`, `wachtZeg`, `wachtGeluid`, `wachtPoortE` | notities/stad.md |
+| de stadswacht van Ishmul: levend decor, de Dornische wacht met de haakspeer: ademt op zijn post met af en toe een variatie (sjerp, straat, speer), draait zich om (naar rechts en terug), en de speerslag met de plof van `bijl_grond.mp3` (in Ishmul: omdraaien als je de Water Court in loopt, de speerslag als iedereen terug mag; de arena roept straks `wachtDoe(rol, 'slag')`); `stadswachten` in een level, in Ishmul de guard van de Water Court en de poortwacht (E, met zijn stem uit `sounds/stadswacht/`; roept de arena, dan zeg je bij hem Ready, `arnPoortE`), en de wacht op de galerij (rol `galerij`, `WACHT.galerij`: houdt de twee deuren aan de galerij dicht, kijkt om; bij nacht slaapt hij en wie gebukt langs sluipt kan door de rechterdeur naar een kist met 35 goud), sandbox City guard, `tools/stadswacht_test.js` | `WACHT`, `wachtDeurDicht`, `wachtSluipStap`, `wachtGalStap`, `wachtStap`, `wachtTeken`, `wachtDoe`, `wachtVolgende`, `wachtPraat`, `wachtLaadLevel`, `wachtZeg`, `wachtGeluid`, `wachtPoortE` | notities/stad.md |
 | de leemmuur: een terras met de look van de stad | `LEEM`, `leemMuurTeken`, `look: 'leem'` | notities/stad.md |
 | de verhoogde straat: een terras met de look van de straat, treden en een hoge wijk, de onderlaag eronder (`stad.onder`) | `STRAAT_TREDE`, `straatTredeTeken`, `look: 'straat'` | notities/stad.md |
 | opstapjes: lage treden (`opstap: true`, tot 32) die Amir en de lopende vijanden oplopen in plaats van opspringen; slangen en schorpioenen niet (Test 78) | `OPSTAP`, `opstapBij`, `opstapVolg` | notities/stad.md |
@@ -397,6 +397,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | tonnen: houten tonnen die breken (drie treffers, Nyundo in een keer, een kalebas erin), ook op een dak of zwevende laag | `TON`, `tonRaak`, `tonBruut`, `tonPlekX`, `tonOp` | notities/tonnen.md |
 | dierenkooien: houten kooien met een hyena, slang of bandiet, half of slordig onder een zanddoek, op te springen en eroverheen te lopen; een lijk valt eraf; het kistje als opstap en sfeer; decor op de stoep in muurkleur en een stuk kooi voor de camera; met `open` zwaait het deurtje open (dichtbij of op een zegel), een korte freeze, en het beest stapt gebukt naar buiten en richt zich op tot een echte vijand (Stad 16, Test 86) | `DKOOI`, `dkBouw`, `dkPlats`, `dkLijkVal`, `dkPlaat`, `dkStap`, `dkOpen`, `dkBeest`, `dkLos` | notities/kooien.md |
 | wapenrek: een houten rek in de stad met speren; E pakt er een, in de hand of op de rug | `WAPENREK`, `wapenrekken`, `rekTrek` | notities/wapenrek.md |
+| de karavaan: een kar met hyena's en een escort die Ishmul in rijdt en op de brug stopt; de leden lopen in formatie (`kv` in de spawn) tot iemand Amir ziet of geraakt wordt, dan alarm (Stad 20) | `KV`, `kvReset`, `kvUpdate`, `kvLid`, `kvAlarm`, `kvTeken`, `kvVoorTeken`, `STAD_20` | notities/karavaan.md |
 | hangers aan savannegebouwen: kalebasrammelaars en windvangers aan de zijkant van elke savannehut (los decor, dorpsplaten, de starthut, de verre hutjes), per gebouw een knikkerzak (niets, een of twee, welke), zacht zwaaiend; ophangpunten per plaat in `HANGER.haken`; sandboxknop Hangers (bag, always, off) onder Savannedorp | `HANGER`, `hangersTeken`, `hangerVoor`, `hangerLaad`, `hangerModus` | claude/hut_hangers.md (in het project) |
 | rotsdecor: losse rotsstukken als props, lui geladen, in de Maker onder Decor | `ROTS_FAM`, `rotsSoorten`, `propLaad`, `mkVulRots` | notities/decor.md |
 | slangen: kleur, zicht en patrouille | `SNAKE_DIRS`, `slangZiet`, `startPatrouille` | notities/slangen.md |
@@ -536,6 +537,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `tonnen` | houten tonnen die breken: `{x, y, f, kalebas}`, of `put`/`luifel`/`kraam` met `a` (Amir van die put, losse luifel of kraam) in plaats van `x`; hoger op met `dak` (een dak of galerij van de stad, met `a` vanaf het midden van dat dak) of `zwever: true` (zie `notities/tonnen.md`) |
 | `dierkooien` | dierenkooien: `{x, maat, doek, dier, f, achter, vg, s, dekking, kleur, open, id, deur}`, `maat` hoog/laag/slang, `doek` half/over, `dier` hyena/slang/bandiet, `open` `'bij'` of `'zegel'` (een zegel met `kooi: id`) laat het beest eruit als echte vijand, `nietOp: true` geen dak om op te staan, zonder `open` decor, `achter` decor op de stoep, `vg` voor de camera; `kistjes: [{x, f, achter, vg, s}]` het kistje onder het doek, opstap en sfeer; een spawn met `dak: 'kooi'` staat op een kooi (Stad 16, zie `notities/kooien.md`) |
 | `wapenrekken` | houten rekken met speren: `{x, f, n}`, `n` speren (standaard en hooguit 4, een per touwlus), of `put`/`luifel`/`kraam` met `a` zoals bij `tonnen`; E pakt er een (zie `notities/wapenrek.md`) |
+| `karavaan` | de karavaan (KV): `{stop, rit}`, de kar vertrekt `rit` links van `stop` en stopt met zijn midden op `stop`; de leden zijn spawns met `kv` (plek in Amir naast de kar) en eventueel `kvAchter: true` of `kvVer: true`; `opblokken` met `kv: true` zijn de tijdelijke opstapjes naar de daken, met `op` de hoogte van de galerij waar ze op staan (zie `notities/karavaan.md`) |
 | `spawns` | vijanden: `{x, k}`, `k` is groen/zwart/knock/scorp/hyenas/panter/fosfor/bandiet/kooiman/schildman/kruisboogbandiet/jasusi (met `goed: true` vermomd), met vlaggen per soort (zie `notities/velden.md`) |
 | `goud` | `true`: een goudstuk per kill, een kalebas kost 5 goud in de winkel, goud en kalebassen gaan mee naar het volgende level (De Gouden Poort, zie "goud" in `notities/episodes.md`) |
 | `multikill` | kills binnen 3 s na elkaar zijn een reeks, met het snoer kralen, het woord, de stinger en vanaf de tweede kill 1 goud extra (in een level met goud). Standaard aan in elk level, `multikill: false` zet hem uit (zie `notities/multikill.md`) |
@@ -875,6 +877,19 @@ speelt langer, `--toon` toont alles wat er opgevraagd is.
 Loopt de camera over de straat van elk level met `stad.achterTot` (Ishmul) en meldt FOUT waar de huizen in de verte
 te vroeg ophouden, zodat je tussen de huizen lucht ziet, of waar een huis in de verte in een keer verdwijnt. Draai hem na een wijziging aan `stadAchter`, de achterrijen of
 een level met `achterTot`.
+
+### De rooktest: `tools/rooktest.js`
+
+Laadt het spel een keer in Chromium en speelt elk level uit de testreeksen een paar seconden (naar links, sprintend,
+levens komen terug). Meldt per level FOUT bij een pageerror, een fout in de console of een 404, en anders OK. Zo zie
+je na een grote wijziging in een kwartier of er ergens een level stuk is gegaan. Geen netwerk of geluid: die meldingen
+filtert hij weg (`RUIS`).
+
+```
+node tools/rooktest.js                 alle testreeksen
+node tools/rooktest.js "Stad"          alleen de levels waarvan de naam dit bevat
+node tools/rooktest.js --duur 12       zoveel seconden per level (standaard 8)
+```
 
 ### De makertest: `tools/makertest.js`
 

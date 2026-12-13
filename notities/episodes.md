@@ -43,6 +43,8 @@ De Valse Koning; een knop in het Test Lab (`menuLab`, `btnStad`, City tests), he
 met de lange galerij en het gevecht erop; het stond eerst als Test 59 tussen de Test levels. Eronder loopt de stadmuziek, Market Shadows
 (`MUZIEK_STAD`, `music/marketshadows.mp3`, in elk stadlevel), en net als overal heeft Amir 1 reserve-speer op de rug (`RUG_STANDAARD`).
 
+Stad 20: The Caravan (`STAD_20`): de karavaan rijdt Ishmul in en stopt op de brug, stap 1 van de overval (zie `notities/karavaan.md`).
+
 ## Episode Baboon tests
 
 `BAB_1` tot en met `BAB_4` en `BAB_LEVELS`: proefstukken voor de baviaan, met de tribekeuze (`runStart`) zoals De Valse Koning; menu `menuBab`, `cardsBab`. Baboon 1 is de wand en de kooi, Baboon 2 dezelfde vlakte met de speerbeet in plaats daarvan, Baboon 3 de speerval, Baboon 4 de goudaap-arena (`apenArena`, zie hieronder). De eerste en de derde stonden eerst tussen de Test levels
