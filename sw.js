@@ -316,8 +316,12 @@ async function networkFirst(event, cacheName) {
   // Zonder de HTTP-cache van de browser (no-cache: alleen een 304 als er niets veranderd is), zodat een
   // gewone F5 de nieuwste versie geeft. Ctrl+Shift+R is dan niet meer nodig, en die is juist duur: een
   // harde herlaad gaat langs de service worker heen en haalt elk bestand opnieuw van het net.
+  // net is klaar zodra de server antwoordt (de headers), niet pas als de hele HTML binnen is: het bewaren in de
+  // cache loopt op de achtergrond door. Eerst wachtte de race hieronder op het bewaren van het hele bestand (ruim
+  // 2 MB ingepakt), en op een trage lijn won de oude versie uit de cache het dan van NET_WACHT, ook als de server
+  // allang een nieuwere had gestuurd. Dat was de oude datum linksboven na een gewone herlaad.
   const net = fetch(req.mode === 'navigate' ? new Request(req.url, { cache: 'no-cache' }) : req).then((res) => {
-    if (res && res.ok) return cache.put(req, res.clone()).catch(runtimeFout).then(() => res);
+    if (res && res.ok) event.waitUntil(cache.put(req, res.clone()).catch(runtimeFout));
     return res;
   });
   // De fetch mag na de grens doorlopen: de service worker blijft wakker tot hij binnen is.
