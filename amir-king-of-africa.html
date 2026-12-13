@@ -99261,7 +99261,7 @@ lusVraag();
   setInterval(() => {
     if ((busy === 'alles' || busy === 'arena') && Date.now() - laatst > WAAK_STIL) {
       laatst = Date.now();
-      send('precache', busy);
+      send('precache', busy, true);
     }
   }, 10000);
 
@@ -99293,15 +99293,15 @@ lusVraag();
   // Instellingen opnieuw tellen
   document.getElementById('btninstellingen').addEventListener('click', () => { if (!busy) navigator.serviceWorker.ready.then(ask); });
 
-  function bericht(type, deel) {
-    const m = { type: type, set: BEELD, deel: deel === 'arena' ? deel : null };
+  function bericht(type, deel, vervolg) {
+    const m = { type: type, set: BEELD, deel: deel === 'arena' ? deel : null, vervolg: !!vervolg };
     if (deel === 'arena') m.soorten = arenaSoorten().keys;
     return m;
   }
-  function send(type, deel) {
+  function send(type, deel, vervolg) {
     navigator.serviceWorker.ready.then((reg) => {
       const sw = (reg && reg.active) || navigator.serviceWorker.controller;
-      if (sw) sw.postMessage(bericht(type, deel));
+      if (sw) sw.postMessage(bericht(type, deel, vervolg));
     });
   }
 
@@ -99364,7 +99364,7 @@ lusVraag();
     // de service worker downloadt in rondes van een minuut (zie PRECACHE_RONDE in sw.js): meteen de volgende
     if (d.type === 'precache-pauze') {
       progress(d.done, d.total);
-      if (busy === deel) send('precache', deel);
+      if (busy === deel) send('precache', deel, true);   // vervolg: wat al mislukte slaat hij over
       return;
     }
 
@@ -99379,7 +99379,7 @@ lusVraag();
         if (d.mist && d.mist.length) console.warn('[offline] niet opgeslagen:', d.mist.join(', ') + (d.failed > d.mist.length ? ' en nog ' + (d.failed - d.mist.length) : ''));
         const ontbreekt = d.failed + ' van de ' + d.total + ' bestanden van ' + naam + ' ontbreken nog. ';
         if (d.vol) say(ontbreekt + 'De opslag op je toestel is vol: maak ruimte vrij en probeer het dan nog eens, dan haalt hij alleen die ' + d.failed + ' op.', 'warn');
-        else say(ontbreekt + 'Die lukten niet (geen verbinding of niet gevonden). Probeer het nog eens, dan haalt hij alleen die ' + d.failed + ' op.', 'warn');
+        else say(ontbreekt + 'Die lukten niet (geen verbinding, te traag of niet gevonden; de console zegt welke). Probeer het nog eens, dan haalt hij alleen die ' + d.failed + ' op.', 'warn');
         return;
       }
       progress(d.total, d.total);

@@ -363,7 +363,7 @@ self.addEventListener('message', (event) => {
   const deel = typeof data.deel === 'string' && data.deel ? data.deel : null;
   // bij de arena: welke soorten uit manifest.soorten erbij horen (de vijanden die in de arena aan staan)
   const soorten = Array.isArray(data.soorten) ? data.soorten.filter((k) => typeof k === 'string') : [];
-  if (data.type === 'precache') event.waitUntil(precacheAll(set, deel, soorten));
+  if (data.type === 'precache') event.waitUntil(precacheAll(set, deel, soorten, data.vervolg === true));
   else if (data.type === 'status') event.waitUntil(reportStatus(set, deel, soorten));
   else if (data.type === 'clear') event.waitUntil(clearAssets(set, deel, soorten));
 });
@@ -566,9 +566,15 @@ async function clearAssets(set, deel, soorten) {
 const PRECACHE_RONDE = 60000;
 const BESTAND_GEDULD = 60000;
 let precacheBezig = false;   // nooit twee rondes tegelijk (het spel stuurt opnieuw als het niets meer hoort)
+// Wat in een ronde van deze download mislukte (pad -> waarom). Een volgende ronde slaat het over: anders begon elke
+// ronde weer met dezelfde bestanden die een minuut duurden en afbraken, en kwam de download niet verder (op een
+// Chromebook bleef hij rond 20100 van de 20885 staan, 13-12-2026). Pas als de rest gedaan is komt het klaarbericht met
+// wat ontbreekt; een nieuwe klik (geen vervolg) begint met een lege lijst en probeert ze opnieuw.
+const mislukt = new Map();
 
-async function precacheAll(set, deel, soorten) {
+async function precacheAll(set, deel, soorten, vervolg) {
   if (precacheBezig) return;
+  if (!vervolg) mislukt.clear();
   precacheBezig = true;
   try { await precacheRonde(set, deel, soorten); } finally { precacheBezig = false; }
 }
@@ -599,21 +605,18 @@ async function precacheRonde(set, deel, soorten) {
   // Wat er al staat in een keer uit de cache (via de URL-parser, zie reportStatus), zodat een volgende ronde niet
   // duizenden keren cache.match hoeft te doen voor bestanden die er al zijn.
   const have = new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
-  const queue = assets.filter((rel) => !have.has(new URL(rel, self.location).pathname));
+  const queue = assets.filter((rel) => !have.has(new URL(rel, self.location).pathname) && !mislukt.has(rel));
 
   const total = assets.length;
-  let done = total - queue.length;
-  let failed = 0;
+  let done = total - queue.length;   // ook wat in een eerdere ronde mislukte telt als gedaan
   let vol = 0;            // waarvan omdat de opslag vol is (QuotaExceededError)
-  const mist = [];        // de eerste paar bestanden die niet lukten, voor de console van het spel
   const eind = Date.now() + PRECACHE_RONDE;
   let pauze = false;
   // meteen een eerste stand, zodat de balk niet wacht tot er vijf nieuwe bestanden binnen zijn
-  await post({ type: 'precache-progress', deel, done, total, failed: 0 });
+  await post({ type: 'precache-progress', deel, done, total, failed: mislukt.size });
 
   function noteer(rel, waarom) {
-    failed++;
-    if (mist.length < 5) mist.push(rel + ' (' + waarom + ')');
+    mislukt.set(rel, waarom);
   }
 
   async function haal(rel) {
@@ -644,7 +647,7 @@ async function precacheRonde(set, deel, soorten) {
       // Niet bij elk bestand een bericht: dat zou honderden keren per seconde
       // de hoofdthread onderbreken terwijl de balk toch maar een pixel opschuift.
       if (done % 5 === 0 || done === total) {
-        await post({ type: 'precache-progress', deel, done, total, failed });
+        await post({ type: 'precache-progress', deel, done, total, failed: mislukt.size });
       }
     }
   }
@@ -654,7 +657,7 @@ async function precacheRonde(set, deel, soorten) {
   // Tijd op en nog niet alles geprobeerd: het spel stuurt meteen een volgende ronde (bij een volle opslag niet,
   // dat wordt in de volgende ronde niet beter).
   if (pauze && !vol) {
-    await post({ type: 'precache-pauze', deel, done, total, failed });
+    await post({ type: 'precache-pauze', deel, done, total, failed: mislukt.size });
     return;
   }
 
@@ -663,15 +666,19 @@ async function precacheRonde(set, deel, soorten) {
   // wel staan, en reportStatus telt per bestand, dus de knop blijft op "Download voor offline" en een
   // volgende poging haalt alleen het ontbrekende op. Ook bij een volle opslag mag deze
   // laatste put het klaarbericht niet tegenhouden: zonder dat bleef de knop voorgoed op "Bezig" staan.
-  if (pauze) failed += queue.length;
+  let failed = mislukt.size + (pauze ? queue.length : 0);
   if (failed === 0) {
     try {
       await cache.put(VERSION_KEY, new Response(manifest.version));
     } catch (err) {
       noteer('versie', isVol(err) ? 'opslag vol' : String((err && err.message) || err));
       if (isVol(err)) vol++;
+      failed++;
     }
   }
+  // de eerste paar die niet lukten, voor de console van het spel
+  const mist = [];
+  for (const [rel, waarom] of mislukt) { if (mist.length >= 5) break; mist.push(rel + ' (' + waarom + ')'); }
   // Geen reportStatus erachteraan: die zou de klaarmelding meteen weer
   // overschrijven met een telling. Het spel weet uit dit bericht genoeg.
   await post({ type: 'precache-done', deel, total, failed, vol, mist, bytes: bytesVoor(manifest, set, assets) });
