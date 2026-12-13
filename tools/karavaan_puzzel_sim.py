@@ -53,11 +53,12 @@ VIJ = {
     'krb':       dict(lv=1, lvK=1, v=95,  bereik=1300, ritme=0.13, afst=True, blok=0.8,  kS=0.5, kK=0.5, naam='kruisboog', wijkt=True),
     # zweepman: 3 levens, hoog of laag, reikt ver
     'zweep':     dict(lv=3, lvK=6, v=100, bereik=320, ritme=0.15, afst=False, blok=0.65, kS=1.0, kK=0.45, naam='zweepman'),
-    # kooiman (Co-op: 3 levens, speer en stok 1 per treffer), alleen raak in zijn open moment (~1,4 s per slag van ~3 s),
-    # de kooi dekt hem verder; een trage zware slag tot 293 px. De duel loopt sneller (220), slaat sneller en kaatst een
-    # geworpen speer terug (geenWorp). Getallen uit KOOI_*, KOOI_DUEL (13-12-2026)
-    'kooi':      dict(lv=3, lvK=3, v=120, bereik=293, ritme=0.10, afst=False, blok=0.6,  kS=1.6, kK=1.5, naam='kooiman'),
-    'kooi_d':    dict(lv=3, lvK=3, v=220, bereik=322, ritme=0.15, afst=False, blok=0.55, kS=1.8, kK=1.6, naam='kooiman (duel)', geenWorp=True),
+    # kooiman, zoals Tom hem gaat nerfen (13-12-2026): dood na een treffer, maar alleen kwetsbaar vlak nadat hij geslagen
+    # heeft; daarvoor weert de kooi alles (dus wachten op zijn slag: kS en kK). Je kunt niet door hem heen (muur: wie langs
+    # hem moet, moet hem eerst hebben; over hem heen via een galerij kent het model niet). Een trage zware slag tot 293 px.
+    # De duel loopt sneller (220), slaat sneller en kaatst een geworpen speer terug (geenWorp). KOOI_*, KOOI_DUEL
+    'kooi':      dict(lv=1, lvK=1, v=120, bereik=293, ritme=0.10, afst=False, blok=0.6,  kS=2.0, kK=1.9, naam='kooiman', muur=True),
+    'kooi_d':    dict(lv=1, lvK=1, v=220, bereik=322, ritme=0.15, afst=False, blok=0.55, kS=1.7, kK=1.6, naam='kooiman (duel)', geenWorp=True, muur=True),
     # Reinier (REI, Co-op): 14 levens, maar de eerste treffer in zijn open moment (de bijl vast, het hijgen) telt dubbel en
     # in de rug ook: gemiddeld een treffer of negen. De kap kost 2 levens, de draai 1 (schade 1,5 gemiddeld); hij loopt 134,
     # rent 621 als je ver weg bent, valt aan tot 388 px. Elke treffer laat hem wankelen en terugslaan (geen dekking)
@@ -204,6 +205,11 @@ def potje(puzzel, wapens, opening, rnd):
                 p['doel'] = min(actief, key=kost)
                 p['voortgang'] = 0.0
             v = p['doel']
+            if not v.d.get('muur'):                     # een kooiman ertussen: niet door hem heen, eerst hem
+                lo, hi = sorted((p['x'], v.x))
+                muur = [m for m in actief if m.d.get('muur') and lo < m.x < hi]
+                if muur:
+                    v = p['doel'] = min(muur, key=lambda m: abs(m.x - p['x'])); p['voortgang'] = 0.0
             reik = SPELER['reik'][p['w']]
             afst = abs(v.x - p['x'])
             if afst > reik:

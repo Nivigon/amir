@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 13-12-2026 | In The Heist komen ook de kooiman (gewoon en duel), Reinier (vanaf niveau 6, alleen in vooraf gemeten konvooien die de knikkerzak soms trekt) en kooitjes met schorpioenen op de kar; geen goudaapje. Het vinkje Veteran's Axe drops for sure geldt ook hier | Tom wilde Kovu in The Heist kunnen krijgen en de konvooien gevarieerder, met elke optie vooraf getest op ongeveer hetzelfde gewicht | notities/karavaan.md, notities/karavaan-puzzels.md |
 | 13-12-2026 | The Heist krijgt eigen instellingen: soorten uitzetten (vervangen door bandiet of chaser, hyena's altijd aan, slangen uit = geen zakken), beginniveau, extra leden na niveau 10; en de kist op de kar geeft met E ieder bonusgoud, 4 + 2 x niveau | Tom wilde The Heist naar smaak instellen en een beloning bij de kar die meegroeit met de moeilijkheid; de hyena's trekken de kar, dus die kunnen nooit uit | notities/karavaan.md |
 | 13-12-2026 | In The Heist is de tijd tussen de rondes instelbaar in de lobby (blok Rounds, alleen dat schuifje, 1 tot 30 s) | Tom wilde zelf kiezen hoe snel de volgende karavaan komt | notities/karavaan.md |
 | 13-12-2026 | De zeventig puzzels van The Heist opnieuw gemeten op hun echte plekken in het spel en op cijfer opnieuw verdeeld, zeven per niveau | Tom vroeg erom na de trekkers naast de kar; de oude metingen kenden de korte kar en de dissel niet, waardoor bijvoorbeeld een 8,2 op niveau 6 stond | notities/karavaan.md |

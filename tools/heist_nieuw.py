@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Nieuwe konvooien voor The Heist met de kooiman, Reinier en schorpioenkooitjes (13-12-2026).
+"""Nieuwe konvooien voor The Heist met de kooiman, Reinier en schorpioenkooitjes (13-12-2026). De kooiman is gemeten zoals
+Tom hem nerft: dood na een treffer, alleen kwetsbaar na zijn slag, en niet door hem heen (muur in de simulatie).
 
 Maakt per soort veel willekeurige konvooien zoals de bestaande (een mens, twee hyena's aan de dissel, de rest voor of
 achter de kar, nul tot twee zakken), meet ze snel met tools/karavaan_puzzel_sim.py, kiest per niveau de konvooien die
