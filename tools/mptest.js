@@ -616,20 +616,14 @@ async function kovuRaakProef(R){
 // de dode gast staat op op de brug, de deur van Duka in gevel 5 werkt, Kivuli's klok loopt vanaf de eerste in de winkel en
 // zonder Duka blijft de Water Court open; voorbij de dorpeling kom je niet terug, Ready bij hem (twee keer E), dan het bord
 // terug, en pas als iedereen in Ishmul is gaat hij dicht en loopt de pauze. node tools/mptest.js --wc --spelers 2
-// The Caravan (KV): de Water Court open bij de start, Ready, terug, dan de karavaan; iedereen op een dak, de kar rijdt en
+// The Caravan (KV): de Water Court blijft dicht (de map houdt op bij de wacht), dan de karavaan; iedereen op een dak, de kar rijdt en
 // stopt op de brug (ook bij de gast), de gast van het dak is alarm, het konvooi dood is gewonnen
 async function karavaanProef(R){
   const H = R[0], G = R[1];
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
-  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open', null, 15000), r.wie + ': de Water Court is open bij de start');
-  meld(await H.page.evaluate(() => kv && kv.pauze && !kv.gemeld), 'de karavaan wacht nog (pauze)');
-  for (const r of R) await r.page.evaluate(() => { world = WC.grens + 40; ph = terrainH(world); onGround = true; jump = null; facing = -1; });
-  await wacht(400);
-  for (const r of R){ await r.page.evaluate(() => eDruk()); await wacht(300); await r.page.evaluate(() => eDruk()); await wacht(400); }
-  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'terug', null, 5000), r.wie + ': iedereen Ready');
   await H.page.evaluate(() => { world = -1000; ph = terrainH(world); });
   await G.page.evaluate(() => { world = -1300; ph = terrainH(world); });
-  for (const r of R) meld(await tot(r.page, () => !pvp.coop.wc && !pvp.coop.inWinkel, null, 6000), r.wie + ': terug in Ishmul, de Water Court dicht');
+  for (const r of R) meld(await r.page.evaluate(() => !pvp.coop.wc && !level.rechtsWall && cliffAt().wall < WC.dorpX), r.wie + ': geen Water Court, de map houdt op bij de wacht (' + await r.page.evaluate(() => cliffAt().wall) + ')');
   meld(await tot(H.page, () => kv && !kv.pauze && kv.gemeld, null, 5000), 'host: de karavaan is los, de melding');
   for (const r of R) meld(await tot(r.page, () => /caravan is approaching/.test(hintEl.textContent) && !hintEl.classList.contains('gone'), null, 4000), r.wie + ': de witte tekst "' + await r.page.evaluate(() => hintEl.textContent) + '"');
   for (const r of R) meld(await tot(r.page, () => kvTrapAlfa() > 0.9, null, 4000), r.wie + ': de opstapjes staan er');
@@ -662,7 +656,7 @@ async function heistProef(R){
   const kaart = await H.page.evaluate(() => { const el = document.createElement('div'); raidKaartVul(el, 2); return el.textContent; });
   meld(/The Heist/.test(kaart) && /hide on the roofs/.test(kaart), 'de kaart van The Heist: "' + kaart.slice(0, 90) + '..."');
   meld(await H.page.evaluate(() => heistSpawns(HEIST.puzzels[29].leden, 2).length === HEIST.puzzels[29].leden.length + 2), 'na ronde 10: extra leden achteraan');
-  meld(await H.page.evaluate(() => HEIST.puzzels.length === 30 && [1,2,3,4,5,6,7,8,9,10].every(n => HEIST.puzzels.filter(p => p.n === n).length === 3)), 'dertig puzzels, drie per niveau');
+  meld(await H.page.evaluate(() => HEIST.puzzels.length === 70 && [1,2,3,4,5,6,7,8,9,10].every(n => HEIST.puzzels.filter(p => p.n === n).length === 7) && HEIST.puzzels.every(p => p.leden.some(l => l[0] !== 'hyena'))), 'zeventig puzzels, zeven per niveau, overal een mens');
   await H.page.evaluate(() => { heistTrek = () => HEIST.puzzels.find(p => p.id === '3b'); pvp.coop.klok = 0.2; });
   for (const r of R) meld(await tot(r.page, () => kv && level.karavaan.heist && level.karavaan.stop === -2500 && kv.zakken.length === 2, null, 6000), r.wie + ': ronde 1, de karavaan van Whip Point (stop ' + await r.page.evaluate(() => kv && kv.stop) + ')');
   meld(await tot(H.page, () => pvp.coop.ronde === 1 && pvp.coop.fase === 'golf' && !kv.pauze && kv.gemeld, null, 4000), 'host: ronde 1 loopt, de melding');

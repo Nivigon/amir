@@ -176,5 +176,5 @@ Een cijfer per combinatie, met het winstpercentage erachter.
 ## Volgende stap
 
 De puzzels spelen in The Heist (`HEIST`, zie "The Heist" in `notities/karavaan.md`): ronde n is niveau min(n, 10), een
-van de drie uit een knikkerzak. Verandert de lijst, zet hem dan ook in `HEIST.puzzels` (dezelfde velden). Opnieuw meten:
+van de zeven uit een knikkerzak (de dertig hierboven plus vier extra per niveau uit de pool, met hun cijfer als commentaar in `HEIST.puzzels`). Verandert de lijst, zet hem dan ook in `HEIST.puzzels` (dezelfde velden). Opnieuw meten:
 `python3 tools/karavaan_puzzel_sim.py --n 400` (een paar minuten).
