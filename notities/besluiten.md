@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 13-12-2026 | De gewone hyena sterft met de smak uit de ren (17 beelden op 16 fps) en blijft als lijk liggen; zijn doodsjank zacht (vol 0,4) | Omvallen leek op gaan liggen; niet meer beelden dan nodig (animatie-richtlijnen); Tom wil het geluid subtiel | notities/vijanden.md |
 | 13-12-2026 | Documentatie bijhouden is vast werk van Claude, elke taak (regel 20), met docscheck, een Stop-hook en een GitHub-check als vangnet | Tom wil er niet aan hoeven denken | notities/regels.md |
 | 13-12-2026 | De lore staat in de repo (`notities/lore.md`), het projectdocument verwijst hierheen | Een bron, ook voor sessies die alleen de repo zien | notities/lore.md |
 | 13-12-2026 | De art-afspraken staan in de repo (`notities/art-stijl.md`), `amir-art-workflow.md` in het project verwijst hierheen | Een bron in plaats van twee die uit elkaar lopen | notities/art-stijl.md |
