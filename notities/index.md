@@ -10,6 +10,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 
 | kop | grep | notitie |
 | --- | --- | --- |
+| de kooi breekt: een kooiman met `kapot` verliest zijn kooi bij de eerste treffer (of door een schildbreker), het wrak valt achter de personages en vervaagt, hij loopt bang achteruit, staat paraat en fluit een bandiet erbij ("Get him!"); de dood zonder kooi; keuzescherm met of zonder schildbreker (Test 109, sandbox Kooi breekt) | `KOOI_BANG`, `kooiKapotZet`, `kooiBreek`, `kooiBangStap`, `kooiSetNaam`, `kooiWrakTeken`, `brekerNu`, `brekerKeuze` | notities/kooiman-bang.md |
 | laadpoort: een level loopt pas als alles binnen is | `LAAD`, `laadOpen`, `laadPoort` | notities/laadpoort.md |
 | lui laden per level: wat niet elk level gebruikt komt pas binnen als het nodig is | `laadLevel`, `slangLaadLevel`, `hyLaadLevel`, `dorpLaadLevel` | notities/laadpoort.md |
 | geheugen vrijgeven bij een levelwissel: wat het nieuwe level niet gebruikt gaat weer weg | `laadNodig`, `laadNieuw`, `laadVrij` | notities/laadpoort.md |
