@@ -177,4 +177,4 @@ Een cijfer per combinatie, met het winstpercentage erachter.
 
 De puzzels spelen in The Heist (`HEIST`, zie "The Heist" in `notities/karavaan.md`): ronde n is niveau min(n, 10), een
 van de zeven uit een knikkerzak (de dertig hierboven plus vier extra per niveau uit de pool, met hun cijfer als commentaar in `HEIST.puzzels`). Verandert de lijst, zet hem dan ook in `HEIST.puzzels` (dezelfde velden). Opnieuw meten:
-`python3 tools/karavaan_puzzel_sim.py --n 400` (een paar minuten).
+`python3 tools/karavaan_puzzel_sim.py --n 400` (een paar minuten). De zeventig van The Heist zelf, op de plekken waar het spel ze neerzet (de trekkers aan de dissel, de korte kar): `PYTHONHASHSEED=0 python3 tools/karavaan_puzzel_sim.py --heist --n 600` (`heist_puzzels`, `spel_plekken`; houd `KAR` en `TREK_ZONE` daar gelijk aan `KV.karren` en `KV.trekZone`). Zonder `PYTHONHASHSEED=0` geeft elke run net andere cijfers.

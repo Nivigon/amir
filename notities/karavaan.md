@@ -19,14 +19,20 @@ de camera die naar beneden kijkt) staat in het project in `claude/kar_overval.md
   meelopen in hun loopset (het tempo van de benen geschaald op `KV.natuur`), of stilstaan bij de stop (bandiet idle,
   schutter in de mikhouding, schildman in zijn wacht, hyena in een trage dreig-idle). Elke hyena begint op een eigen frame.
   `scheidMobs` en het opruimen van een verre hyena slaan een lid over.
-- **Verre kant**: `kvAchter: true` in de spawn. Hij staat iets hoger (`KV.diep`) en `kvVoorTeken` tekent na de vijanden de
-  kar nog eens in een strook om hem heen (`KV.achterHalf`), zodat hij achter de bak loopt.
+- **Verre kant**: `kvAchter: true` in de spawn. Hij staat iets hoger (`KV.diep`) en wordt in de verre laag getekend; daarna
+  tekent `kvTussenTeken` de kar nog eens in een strook om hem heen (`KV.achterHalf`), zodat hij achter de bak loopt.
+- **De lagen** (`kvLagen`, 13-12-2026): de vijandblokken in de tekenlus (hyena's tot en met zweepmannen) lopen met een
+  karavaan twee keer, met `kvLaagLijst`: eerst wie aan de verre kant loopt (`kvVerLid`: `kvAchter` in formatie, of een
+  hyena met `kvDiep` boven 0,5), dan `kvTussenTeken` (de dissel over de verre trekkers, de bak over de `kvAchter`-leden),
+  dan de rest. Elke vijand komt per beeld een keer aan de beurt; de bouten van de kruisboog alleen in de laatste laag.
+  Daarvoor lag de strook van de bak ook over een nabije hyena naast een verre schutter, en stond een verre mens voor een
+  nabije hyena omdat de mensen na de hyena's getekend worden.
 - **Alarm**: ziet een lid Amir (het zicht maakt hem wakker), of wordt er een geraakt of gedood, dan `kvAlarm`: de kar remt
   twee keer zo snel, alle leden zijn wakker en gewone vijanden, "The caravan guards spotted you!".
   Na het alarm blijven ze op jacht (`kvJacht`, op verzoek 13-12-2026): ze gaan niet terug in rust als ze je even niet
   zien (`zichtWaakMet`), dus een schutter die je kwijt is loopt je in zijn gewone tempo achterna in plaats van stil te
   blijven staan. Proef: `node tools/karavaan_schutter_test.js`.
-- **Paren hyena's**: de verre hyena van een paar (`kvVer: true`, eerst in de spawns, dus erachter getekend) loopt schuin
+- **Paren hyena's**: de verre hyena van een paar (`kvVer: true`, in de verre laag getekend) loopt schuin
   achter zijn maat, iets hoger en donkerder (`KV.ver`, `kvDiepZet`); bij alarm schuift hij in een halve seconde naar voren.
 - **Sack o' Fangs** (op verzoek, 13-12-2026): twee zakken achterop de kar achter de kist (`KV.zak`). Bij alarm vallen ze
   eraf, naar achteren tollend, en uit elke zak kruipt een slang die de spelers aanvalt; de soort komt uit een knikkerzak
@@ -93,7 +99,7 @@ Een Co-op Survival map (ook Co-op solo): Ishmul met rondes, en elke ronde een ka
 In de lobby `heist` in `MP_KAARTEN.coop`, niet in Random; de blokken Rounds, Scaling, Enemies en Time of day staan er niet
 (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Alleen overdag (`versies: ['dag']`), geen arena.
 
-- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Elk konvooi heeft een mens en minstens twee hyena's: die trekken de kar (op verzoek, 13-12-2026). Wie er minder had kreeg hyena's bij de dissel (plek 1,0 en 1,6); dat maakte hem zwaarder, dus alles is opnieuw gemeten (300 potjes) en per cijfer opnieuw over de niveaus verdeeld. Niveau 1 en 3 zijn aangevuld met nieuw samengestelde konvooien en de andere tekorten uit de pool; waar een niveau te vol werd vielen de konvooien die het verst van het midden van de band lagen af. Het cijfer staat als commentaar achter een gemeten konvooi (`id`, niveau `n`, `naam`, `stop`, `leden` als
+- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Elk konvooi heeft een mens en minstens twee hyena's: die trekken de kar (op verzoek, 13-12-2026). Wie er minder had kreeg hyena's bij de dissel (plek 1,0 en 1,6); dat maakte hem zwaarder, dus alles is opnieuw gemeten (300 potjes) en per cijfer opnieuw over de niveaus verdeeld. Niveau 1 en 3 zijn aangevuld met nieuw samengestelde konvooien en de andere tekorten uit de pool; waar een niveau te vol werd vielen de konvooien die het verst van het midden van de band lagen af. Op 13-12-2026 (na de trekkers naast de kar) zijn alle zeventig opnieuw gemeten op de plekken waar het spel ze echt neerzet (`karavaan_puzzel_sim.py --heist`, 600 potjes) en op hun cijfer opnieuw verdeeld, zeven per niveau; de ids volgen het nieuwe niveau. De eerdere metingen gingen uit van de plekken in de lijst, zonder de korte kar en de dissel. Het cijfer staat als commentaar achter elk konvooi (`id`, niveau `n`, `naam`, `stop`, `leden` als
   `[soort, plek in Amir]`, `zakken` als lijst slangsoorten). `HEIST.soort` zet een soort uit de simulatie om in een spawn
   met `kv` (elite: `elite: true`, vijf levens zoals `MPC.elite`; chaser: `chaser: true`; schb_m/schb_g: `niveau`
   moeilijk/makkelijk, de makkelijke in het bruine kleed via `schildKleur`) en geeft `mpSoort` mee, zodat een kill punten en
@@ -168,10 +174,14 @@ paren, en een lange stok voorbij het voorste paar). Nu:
 - **De trekkers** krijgen een vaste plek aan de dissel (`kar.trek`, nabij en ver om en om, gesorteerd op hun plek in de
   spawn): de kont tegen het platform, het tweede paar tegen de koppen van het eerste. De rest van de escort schuift mee met
   de voor- of achterkant van de kar (`kvPlekVan`, `kar.voor`/`kar.achter` tegen `KV.oud`): voor de hyena's 0,53 Amir naar
-  achteren bij de grote, 1,83 bij de kleine; achter de kar 1,0 Amir naar voren bij de kleine. Zo hoeven de levels en de
+  achteren bij de grote, 1,83 bij de kleine; achter de kar 1,0 Amir naar voren bij de kleine.
+- **Elke hyena naast de kar trekt** (13-12-2026): `KV.trekZone` begint op -0,5 in plaats van 0,45. Veel puzzels van The
+  Heist zetten een hyena tussen -0,5 en 0,45; die viel buiten de trekkers en buiten het meeschuiven en liep onder de kar
+  door, op de wielen. Zijn er meer trekkers dan plekken aan de dissel, dan komt er een paar bij, een paarlengte (`kvPaar`)
+  verder naar voren, en schuift wie voor de hyena's loopt evenveel mee (`kvExtraParen`). Zo hoeven de levels en de
   puzzels van The Heist niet aangepast; de puzzels zijn met de oude plekken gemeten, de verschillen zijn klein.
-- **De verre trekker** (`kvDiep`, `kvTrek`) loopt aan de andere kant van de dissel: de hyena-tekenlus loopt via
-  `kvHyLijst` (eerst de verre trekkers, dan `KV_DISSEL`, waar `kvDisselTeken` de dissel nog eens tekent, dan de rest). Bij
+- **De verre trekker** (`kvDiep`, `kvTrek`) loopt aan de andere kant van de dissel: hij zit in de verre laag (`kvLagen`), en
+  `kvTussenTeken` tekent daarna met `kvDisselTeken` de dissel nog eens, voor de nabije laag. Bij
   alarm komen ze per paar naar voren (`m.kvLaag`, `KV.laag` s na elkaar) en lopen ze voor de dissel zodra `kvDiep` onder 0,5 is.
 - **De dissel** is het stuk van de plaat voorbij het platform (`kar.dissel.x`), getekend door `kvDisselLeg` en gedraaid om
   het eind van het platform. Bij alarm (`kvDisselLos`, ook bij een gast, `kvDisselStap` voor de gastcheck in `kvUpdate`)

@@ -16,6 +16,9 @@ exacte gevoel. Stel de waarden in VIJ en SPELER bij als het spel iets anders laa
     python3 tools/karavaan_puzzel_sim.py            alle puzzels, tabel
     python3 tools/karavaan_puzzel_sim.py --n 600     meer potjes per meting
     python3 tools/karavaan_puzzel_sim.py --md uit.md schrijf de tabel als markdown
+    PYTHONHASHSEED=0 python3 tools/karavaan_puzzel_sim.py --heist --n 600
+                                                     de zeventig van The Heist uit het spel (HEIST.puzzels), op de plekken
+                                                     waar het spel ze neerzet (de trekkers aan de dissel, kvPlekVan)
 """
 import argparse, math, random
 
@@ -284,13 +287,67 @@ puzzel('10c', 10, 'No Mercy', -2950, [('schb_m', 5.2), ('bandiet', 4.9), ('chase
 puzzel('nu', 0, 'Huidige karavaan', -2070, [('schb_m', 5.3), ('schb_m', 4.4), ('hyena', 3.05), ('hyena', 1.45), ('hyena', 2.7), ('hyena', 1.1),
         ('bandiet', -0.4), ('bandiet', -2.75), ('krb', -3.7), ('krb', -4.5)], zakken=['groen', 'zwart'])
 
+# ---- The Heist: de puzzels uit het spel, op hun echte plekken ----
+# Zoals kvStart en kvPlekVan in het spel: elke hyena met een plek in KV.trekZone trekt aan de dissel (gesorteerd op plek,
+# op de vaste plekken van de kar, een paar erbij als het er meer zijn), twee of minder is de kleine kar, en de rest schuift
+# mee met de voor- of achterkant. Houd KAR en TREK_ZONE gelijk aan KV.karren en KV.trekZone.
+KAR = {'groot': dict(trek=[0.81, 1.16, 2.17, 2.52], voor=2.97, achter=-2.63),
+       'klein': dict(trek=[0.83, 1.18], voor=1.67, achter=-1.62)}
+OUD = dict(voor=3.5, achter=-2.63)
+TREK_ZONE = (-0.5, 3.3)
+
+
+def spel_plekken(leden):
+    tr = sorted([i for i, (s, p) in enumerate(leden) if s == 'hyena' and TREK_ZONE[0] <= p <= TREK_ZONE[1]],
+                key=lambda i: leden[i][1])
+    C = KAR['klein' if len(tr) <= 2 else 'groot']
+    paar = C['trek'][2] - C['trek'][0] if len(C['trek']) >= 4 else 1.36
+    erbij = max(0, math.ceil((len(tr) - len(C['trek'])) / 2))
+    uit = []
+    for i, (s, p) in enumerate(leden):
+        if i in tr:
+            t = tr.index(i)
+            if t < len(C['trek']):
+                q = C['trek'][t]
+            else:
+                q = C['trek'][len(C['trek']) - 2 + t % 2] + ((t - len(C['trek'])) // 2 + 1) * paar
+        elif p > TREK_ZONE[1]:
+            q = p + C['voor'] - OUD['voor'] + erbij * paar
+        elif p < -0.5:
+            q = p + C['achter'] - OUD['achter']
+        else:
+            q = p
+        uit.append((s, q))
+    return uit
+
+
+def heist_puzzels(pad=None):
+    import json, os, re
+    pad = pad or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'amir-king-of-africa.html')
+    html = open(pad, encoding='utf-8').read()
+    blok = html[html.find('const HEIST = {'):]
+    blok = blok[blok.find('puzzels: ['):blok.find('\n  ],')]
+    uit = []
+    for l in blok.split('\n'):
+        m = re.search(r"\{ id: '(\w+)', n: (\d+), naam: '([^']*)', stop: (-?\d+), leden: (\[.*?\]\]), zakken: (\[[^\]]*\]) \}", l)
+        if not m:
+            continue
+        leden = [tuple(x) for x in json.loads(m[5].replace("'", '"'))]
+        uit.append(dict(id=m[1], niveau=int(m[2]), naam=m[3], stop=int(m[4]), leden=spel_plekken(leden),
+                        zakken=json.loads(m[6].replace("'", '"'))))
+    return uit
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--n', type=int, default=300)
     ap.add_argument('--md')
     ap.add_argument('--alleen')
     ap.add_argument('--ijk', help='ritmeF,tijdF,blokF')
+    ap.add_argument('--heist', action='store_true', help='de puzzels van The Heist uit het spel, op hun echte plekken')
     a = ap.parse_args()
+    if a.heist:
+        P[:] = heist_puzzels()
     if a.ijk:
         SPELER['ritmeF'], SPELER['tijdF'], SPELER['blokF'] = map(float, a.ijk.split(','))
     rijen = []

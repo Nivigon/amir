@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 13-12-2026 | De zeventig puzzels van The Heist opnieuw gemeten op hun echte plekken in het spel en op cijfer opnieuw verdeeld, zeven per niveau | Tom vroeg erom na de trekkers naast de kar; de oude metingen kenden de korte kar en de dissel niet, waardoor bijvoorbeeld een 8,2 op niveau 6 stond | notities/karavaan.md |
+| 13-12-2026 | Elke hyena naast de kar trekt (`KV.trekZone` vanaf -0,5), en de karavaan tekent in lagen: eerst de verre kant, dan de kar, dan de rest (`kvLagen`) | Hyena's uit de puzzels van The Heist liepen onder de kar, en de bak lag over nabije hyena's naast een verre schutter | notities/karavaan.md |
 | 13-12-2026 | Gesprekken met een keuze: tekst bouwt op (gelijk met de stem), E maakt af en gaat verder, de keuze in een menu met de cursor op het veilige antwoord, Esc is nee | E spammen nam de uitdaging aan zonder dat je hem las, en nee zeggen kon alleen door weg te lopen | notities/arenameester.md |
 | 13-12-2026 | De arenameester verraadt in zijn uitdaging niet wat er komt | Wat uit de poorten komt is de verrassing | notities/arenameester.md |
 | 13-12-2026 | De arenameester kijkt tijdens het gevecht mee vanuit het raam van de linker zijpoort (gespiegeld, plek uit Toms tooltje) en is weg zodra hij terugkomt; de twee wachters op de looprand van de arena zijn weg (`achter4.webp`). | Tom wilde de meester tijdens het gevecht zien zonder dat hij in de weg staat; de wachters op de looprand stonden er raar. | notities/arenameester.md |
