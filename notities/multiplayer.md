@@ -861,6 +861,57 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
 **Testen:** `node tools/mptest.js --wc --spelers 2` (met `--shots map`: het bord, de hint, de guard, en de rand van Ishmul dicht; met
 `--kivv 2` Kivuli in die versie; ook de muziek). In een venster: `node tools/wcmuz_test.js` (de sandboxknop, de naad, de grens).
 
+## De arena van Ishmul (gebouwd, 13-12-2026)
+
+`ARN_COOP`, `arnCoopRegel`, `arnCoopKomt`, `arnGa`, `arnBinnen`, `arnKlaarDruk`, `arnHostStap`, `arnRonde`, `arnPlan`, `arnSpawnPoort`,
+`arnChaserSpawn`, `arnWin`, `arnUit`, `arnTerug`, `arnPoortE`, `arnOntvang`; berichten `arnGa`, `arnKlaar`, `arnK`, `arnR`, `arnW`, `arnUit`
+
+Op verzoek (overdracht `claude/arena_coop_overdracht.md` in het project): in Co-op Survival en Survival (Co-op solo) op Ishmul
+roept af en toe de arena van Stad 19 (zie `notities/arenameester.md` en ARN).
+
+- **Een strook, geen levelwissel.** Staat de arena aan in de regels, dan krijgt de kopie van `MP_ISHMUL_LEVEL` in `mpCoopStart` een
+  `arenaPlaat: {x: ARN_COOP.x, strook: true}` (-40000: ver van de straat, de winkel en de kamers boven), `arenaMeester` en de
+  pleinvloer. Zo blijft alles van het potje staan (goud, spullen, de ronde). Alles van de arena geldt alleen binnen `ARN_COOP.zone`
+  van het midden (`arnStrookIn`, `arnAan` kijkt naar `world`): de klem, de camera, het publiek, de arenameester. Daar is
+  `endWall` -Infinity (de zijpoorten zijn de muren), `arnVijandKlem` houdt elke vijand (ook een groep fosfor) tussen de
+  zijpoorten en de revive-ton staat er ook tussen. De looprand draagt alleen de chaser (`arnVloerDun` in `vloerBij` met
+  `vloerDun`, zoals de platen van The Raid). `mpCoopLaad` laadt de hyena, de drie slangen en de chaser, ook als ze in de lobby
+  uit staan. Zonder de arena in de regels krijgt het level niets en laadt er niets extra.
+- **Wanneer** (`arnCoopKomt`, de host, bij elk gewoon bezoek aan de Water Court): `arenaRitme` keer terug naar Ishmul, dan een keer de
+  arena; met `arenaEerst` begint het met de arena. Het bezoek na de arena telt niet. De host stuurt het mee in `winkel` (`ar`), en
+  `wcOpen` zet `wc.arena`.
+- **In de Water Court**: het bord (`wcBordToon`, `k = 'arena'`) zegt "The arena is calling" met "Ready? Talk to the guard at the arena gate"
+  en een pijl naar rechts, tot je bij die wacht staat. De guard aan de straatkant zegt dat de arena roept en neemt geen Ready aan; zijn
+  gouden ! staat dan niet boven hem. Ready zeg je bij de poortwacht (rol `poort`, `arnPoortE` vanuit `wachtPoortE`), net als bij
+  `wcE`: E vraagt het, E nog eens is Ready, Ready is E weer Not ready; zijn wolk (`arnPoortTekst`) telt wie Ready is.
+- **Naar binnen** (`arnGa`, bij de host vanuit `mpcWinkelKlaar`, bij een gast op `arnGa`): `mpcWinkelUit(true)` (Kivuli weg, het rek
+  vol, maar de Water Court blijft tot de wissel open en er komt geen pauze), dan een `stadTrapFade` met `vries`: eerst
+  `ARN_COOP.vries` s stilstaan terwijl het hek van de stadspoort aan het eind (`ARN_COOP.wcPoort`, `hekOpen`) traag optakelt, dan de
+  fade. Bij de wissel (`F.na`, `arnBinnen`) gaat de Water Court dicht en komt het team naast elkaar de rechter zijpoort uit; het hek
+  kruipt achter hen dicht (`arnBinnenT` in `arnLift`). De host speelt de fase `arena`.
+- **Ready bij Mfalme Mchanga** (`arnKlaarDruk`, `arnKlaar` naar de host, `arnK` naar iedereen): pas als iedereen Ready is begint ronde 1.
+- **De rondes** (`arnHostStap`, `arnRondeZend`, `arnPlan`): 1) drie hyena's; 2) drie slangen uit de knikkerzak (`arnSlangKnikker`,
+  zandslang, zwart, knock en een groep fosfor, elk twee keer, over het hele potje), een groep fosfor telt als een; 3) een slang en
+  twee hyena's (welke poort de slang krijgt is geschud), en als de drie poorten leeg zijn springen er een voor een drie chasers van
+  de looprand (`arnChaserSpawn`: ze vervagen uit het publiek terwijl ze al hurken, en springen naar de dichtstbijzijnde levende
+  speler toe met `banGjStart`). Op is een ronde als alles uit het plan er is en niets ervan meer leeft (`A.lijst`, `mpcLeeft`);
+  dan krijgt iedereen `MPC.rondeGoud` en gaat `arnW` rond. Na `ARN_COOP.pauze` s de volgende ronde (`arnR`); na de derde na
+  `ARN_COOP.uitNa` s `arnUit`, met wat de host voor de winkel besliste (Kivuli, het geheim).
+- **Terug** (`arnUit`, `arnTerug`): fade naar de Water Court voor de arenapoort (`ARN_COOP.terug`), wie neer lag staat op, en
+  `mpcWinkelIn` opent de Water Court met de winkel van Duka (zonder arena). Daarna gaat het zoals altijd: Ready bij de guard,
+  terug naar Ishmul, de pauze.
+- **Neer en revive** zoals altijd in Co-op; iedereen neer is game over. De arenaronden tellen niet als ronde van Ishmul (de HUD blijft
+  op de ronde van Ishmul staan).
+- **De lobby**: het blok Arena (`MP_BLOKKEN`, alleen bij Ishmul en Random): `arena` (vinkje, standaard aan), `arenaEerst` (standaard uit)
+  en `arenaRitme` (1 tot 4 keer Ishmul per arena, standaard 2).
+- De opstapjes (`opblokken`) zijn uit Stad 19 en zitten niet in de strook: de looprand is voor de spelers niet te halen.
+
+Niet gedaan: een gast die midden in de arena ververst (MP_TERUG) komt terug op zijn startplek in Ishmul, niet in de arena.
+
+**Testen:** `node tools/mptest.js --arena --spelers 2 --cb` (met `--shots map` schermafdrukken van het bord, de wacht, de poort, de
+rondes, de sprong van de chasers en de terugkeer). `--cb` is het Chromebook-profiel: zonder liepen twee vensters op een machine
+met 8 GB vast tijdens het laden (het venster van de host ging over de 3 GB).
+
 ## The Raid (gebouwd, 2-12-2026)
 
 `MP_RAID_LEVEL`, `MPC_KAARTEN.raid`, `raidSpawnPlek`, `raidPoortRaak`, `raidPoortStap`, `raidPoortDoel`, `raidKeiRol`,

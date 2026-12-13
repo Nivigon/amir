@@ -38,6 +38,9 @@
 //   node tools/mptest.js --slagvast --spelers 2 --stokken gast   het vangnet voor een slag die op een frame blijft staan (mpcSlagWacht)
 //   node tools/mptest.js --licht maan     alleen die versie van de map (dag, avond, nacht, donker, maan)
 //   node tools/mptest.js --wc --spelers 2  de Water Court van Ishmul: open na de winkelronde, de grens, Ready bij de stadswacht
+//   node tools/mptest.js --arena --spelers 2   de arena van Ishmul (ARN_COOP): via de arenapoort van de Water Court, Ready bij
+//                                        Mfalme Mchanga, de drie rondes, en terug naar de Water Court en Ishmul (--shots map)
+//   node tools/mptest.js ... --cb        met het Chromebook-profiel (de kleine spriteset): op een machine met weinig geheugen
 //   node tools/mptest.js --geheim --kaart ishmul   het geheim van de winkel bij elke speler: Duka draait zich om en ieder
 //                                        springt over de toonbank (met --kiv eerst Kivuli, tot Duka terug is; met --schap
 //                                        springt hij als Duka bij het schap staat en sluipt hij gebukt naar het doek)
@@ -148,6 +151,7 @@ const { chromium } = laadPlaywright();
 const ROOT = path.dirname(__dirname);
 const args = process.argv.slice(2);
 if (args.includes('--wc') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // de Water Court hoort bij Ishmul
+if (args.includes('--arena') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // de arena ook (ARN_COOP)
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const duur = Number(opt('--duur', 90)), shots = opt('--shots', null), stil = args.includes('--stil');
 const soorten = opt('--soorten', null);
@@ -691,6 +695,100 @@ async function wcProef(R){
   for (const r of R) meld(await tot(r.page, () => !wcMuz.m && !wcMuz.bronnen.length && Math.abs(bg.volume - muzDoelVol()) < 0.01 && bg.volume > 0.2, null, 4000), r.wie + ': terug in Ishmul: de gewone muziek weer (bg ' + await r.page.evaluate(() => bg.volume.toFixed(2)) + ')');
   meld(await tot(H.page, () => pvp.coop.fase === 'wacht' || pvp.coop.fase === 'golf', null, 3000), 'de pauze naar de volgende ronde loopt (' + await H.page.evaluate(() => pvp.coop.fase) + ')');
   if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'wc_' + r.wie + '.png') });
+}
+// --arena: de arena van Co-op op Ishmul (ARN_COOP). Met de arena na het eerste bezoek aan de Water Court: het bord "The arena
+// is calling", de guard aan de straatkant zegt Ready niet, Ready bij de wacht van de arenapoort, de freeze met de poort die
+// optakelt, de fade, iedereen in de arena; Ready bij Mfalme Mchanga van iedereen, de drie rondes (hyena's, slangen, en de
+// chasers van de looprand), het goud, terug naar de Water Court om te winkelen, en dan zoals altijd terug naar Ishmul.
+// node tools/mptest.js --arena --spelers 2 [--shots map]
+async function arenaProef(R){
+  const H = R[0], G = R[1];
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  meld(await H.page.evaluate(() => !!(level.arenaPlaat && level.arenaPlaat.strook && arnStrook())), 'de arena zit als strook in Ishmul');
+  await H.page.evaluate(() => { const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open' && pvp.coop.wc.arena, null, 15000), r.wie + ': de Water Court is open en de arena is aan de beurt');
+  for (const r of R) await r.page.evaluate(() => { world = 1500; ph = terrainH(world); onGround = true; jump = null; });
+  await wacht(600);
+  for (const r of R) meld(await r.page.evaluate(() => { const b = document.getElementById('wcbord'); return !!b && b.classList.contains('on') && /arena is calling/.test(b.textContent) && !b.classList.contains('links'); }), r.wie + ': het bord zegt The arena is calling, met een pijl naar rechts');
+  if (shots) await H.page.screenshot({ path: path.join(shots, 'arena_bord.png') });
+  // de guard aan de straatkant zegt hier geen Ready
+  await H.page.evaluate(() => { world = WC.dorpX + 20; ph = terrainH(world); });
+  await wacht(200);
+  meld(await H.page.evaluate(() => { eDruk(); eDruk(); return !pvp.coop.mijnKlaar && /arena/.test(wcZegTekst()); }), 'de guard aan de straatkant stuurt je naar de arenapoort (' + await H.page.evaluate(() => wcZegTekst()) + ')');
+  // Ready bij de wacht van de arenapoort
+  for (const r of R){
+    await r.page.evaluate(() => { world = WC.poortX - 60; ph = terrainH(world); onGround = true; jump = null; facing = 1; });
+    await wacht(250);
+    meld(await r.page.evaluate(() => { eDruk(); return /arena is calling/i.test(arnPoortTekst()); }), r.wie + ': de wacht van de arenapoort vraagt of je ready bent');
+    if (shots && r === H){ await wacht(300); await H.page.screenshot({ path: path.join(shots, 'arena_wacht.png') }); }
+    await r.page.evaluate(() => eDruk());
+    await wacht(400);
+  }
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'arena' && stadTrapFade && stadTrapFade.vries > 0, null, 4000), r.wie + ': iedereen Ready: alles staat stil');
+  await wacht(1300);
+  meld(await H.page.evaluate(() => { const p = arnWcPoort(); return p && p.hekOpen > 0.2 && p.hekOpen < 1; }), 'de arenapoort takelt op (' + await H.page.evaluate(() => { const p = arnWcPoort(); return p ? p.hekOpen.toFixed(2) : '-'; }) + ')');
+  if (shots) await H.page.screenshot({ path: path.join(shots, 'arena_poort.png') });
+  for (const r of R) meld(await tot(r.page, () => !stadTrapFade && arnAan() && !pvp.coop.wc && pvp.coop.arena && pvp.coop.arena.fase === 'wacht', null, 8000), r.wie + ': in de arena (' + await r.page.evaluate(() => Math.round(world)) + ')');
+  meld(await H.page.evaluate(() => pvp.coop.fase === 'arena'), 'de host speelt de fase arena');
+  await wacht(1500);
+  if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'arena_in_' + r.wie + '.png') });
+  for (const r of R){ const x = await r.page.evaluate(() => { keys['ArrowRight'] = true; return 0; }); }
+  await wacht(1500);
+  for (const r of R){ const ok = await r.page.evaluate(() => { keys['ArrowRight'] = false; const m = arnMaat(nowScale()); return world <= m.wx(m.M.poorten.r.binnen); }); meld(ok, r.wie + ': niet terug door de zijpoort'); }
+  // Ready bij Mfalme Mchanga: de eerste E groet, de tweede is Ready; pas als iedereen Ready is begint ronde 1
+  for (const r of R) await r.page.evaluate(() => { world = amWx(level.arenaMeester.arena) + 0.9 * CHAR_H * nowScale(); ph = 0; onGround = true; jump = null; facing = -1; });
+  meld(await tot(H.page, () => am && am.fase === 'idle', null, 12000), 'Mfalme Mchanga draait zich om als hij in beeld komt, en wacht (' + await H.page.evaluate(() => am && am.fase) + ')');
+  for (const r of R){ await tot(r.page, () => am && am.fase === 'idle', null, 8000); await r.page.evaluate(() => eDruk()); }
+  await wacht(800);
+  await H.page.evaluate(() => eDruk());
+  await wacht(600);
+  meld(await H.page.evaluate(() => pvp.coop.arena.klaar[0] && pvp.coop.arena.fase === 'wacht'), 'de host is Ready, de ronde wacht op de gast');
+  if (shots){ await wacht(200); await H.page.screenshot({ path: path.join(shots, 'arena_klaar.png') }); }
+  for (const r of R.slice(1)) await r.page.evaluate(() => eDruk());
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.arena && pvp.coop.arena.r === 1 && am && (am.fase === 'lach' || am.fase === 'spreek'), null, 6000), r.wie + ': iedereen Ready: ronde 1, hij lacht');
+  const ronde = async (r, wat) => {
+    meld(await tot(H.page, rr => pvp.coop.arena.r === rr && pvp.coop.arena.poortenUit >= 3, r, 45000), 'ronde ' + r + ': uit alle drie de poorten kwam iets (' + await H.page.evaluate(() => JSON.stringify(pvp.coop.arena.plan)) + ')');
+    if (r === 3){
+      // elke chaser: zijn hoogste punt boven de arenavloer en of hij in de lucht was (bijgehouden in het venster van de host)
+      await H.page.evaluate(() => { window.__chs = new Map(); window.__chT = setInterval(() => { for (const b of bandieten) if (b.chaser){ const o = window.__chs.get(b) || { max: 0, lucht: false }; o.max = Math.max(o.max, (b.base || 0) + (b.air || 0)); if (b.air > 0) o.lucht = true; window.__chs.set(b, o); } }, 30); });
+      meld(await tot(H.page, () => pvp.coop.arena.chasers >= 3, null, 12000), 'ronde 3: drie chasers van de looprand');
+      meld(await tot(H.page, () => window.__chs.size >= 3 && [...window.__chs.values()].every(o => o.lucht), null, 6000), 'de chasers springen van de looprand naar beneden (' + await H.page.evaluate(() => JSON.stringify([...window.__chs.values()].map(o => Math.round(o.max)))) + ')');
+      if (shots) await H.page.screenshot({ path: path.join(shots, 'arena_chaser.png') });
+      meld(await tot(H.page, () => { const l = bandieten.filter(b => b.chaser && mpcLeeft(b)); return l.length >= 3 && l.every(b => !(b.air > 0) && (b.base || 0) < 1); }, null, 8000), 'de chasers staan op de arenavloer');
+      await H.page.evaluate(() => clearInterval(window.__chT));
+    }
+    await wacht(1200);
+    const nHost = await H.page.evaluate(() => pvp.coop.arena.lijst.filter(mpcLeeft).length);
+    for (const g of R.slice(1)) meld(await tot(g.page, n => MPC_LIJSTEN.filter(q => !q.los).reduce((s, q) => s + q.l().filter(o => mpcLeeft(o)).length, 0) >= n, nHost, 5000), g.wie + ': ziet de vijanden van ronde ' + r + ' (' + nHost + ')');
+    if (shots) await H.page.screenshot({ path: path.join(shots, 'arena_ronde' + r + '.png') });
+    meld(await H.page.evaluate(() => { const m = arnMaat(nowScale()), P = m.M.poorten; return pvp.coop.arena.lijst.every(o => o.x >= m.wx(P.l.binnen) && o.x <= m.wx(P.r.binnen)); }), 'ronde ' + r + ': iedereen blijft tussen de zijpoorten');
+    const goud0 = await H.page.evaluate(() => pvp.coop.goud);
+    await H.page.evaluate(() => { for (const o of pvp.coop.arena.lijst){ o.state = o.state && bandieten.includes(o) ? 'dood' : 'dood'; o.dead = true; o.hp = 0; } for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+    for (const r2 of R) meld(await tot(r2.page, rr => pvp.coop.arena && pvp.coop.arena.fase === 'gewonnen' && pvp.coop.arena.r === rr, r, 5000), r2.wie + ': ronde ' + r + ' gewonnen');
+    await wacht(1500);
+    meld(await H.page.evaluate(g => pvp.coop.goud > g, goud0), 'goud voor de ronde (' + goud0 + ' naar ' + await H.page.evaluate(() => pvp.coop.goud) + ')');
+    if (shots) await H.page.screenshot({ path: path.join(shots, 'arena_gewonnen' + r + '.png') });
+  };
+  await ronde(1);
+  // de gast valt: de revive-ton komt bij de host, binnen de zijpoorten; de gast blijft liggen tot de arena uit is
+  await G.page.evaluate(() => { godMode = false; invuln = 0; lives = 1; hurtPlayer(true); });
+  await H.page.evaluate(() => { MPC.reviveNa = 0.5; });
+  meld(await tot(H.page, () => { const m = arnMaat(nowScale()), P = m.M.poorten; return Object.values(pvp.coop.reviveTon).some(t => t && !t.weg && t.x > m.wx(P.l.binnen) && t.x < m.wx(P.r.binnen)); }, null, 8000), 'de gast ligt neer: de revive-ton staat in de arena');
+  await H.page.evaluate(() => { MPC.reviveNa = 999; });
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.arena && pvp.coop.arena.r === 2 && am && am.bannerT > 0 && /Round 2/.test(am.banner), null, 9000), r.wie + ': de banner Round 2, vanaf de tribune');
+  await ronde(2);
+  await ronde(3);
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open' && !pvp.coop.wc.arena && pvp.coop.inWinkel && !stadTrapFade && Math.abs(world - 4700) < 600, null, 15000), r.wie + ': terug in de Water Court om te winkelen (' + await r.page.evaluate(() => Math.round(world)) + ')');
+  meld(await H.page.evaluate(() => pvp.coop.fase === 'winkel'), 'de host is in de fase winkel');
+  meld(await G.page.evaluate(() => !dead && lives >= 1), 'de gast die in de arena neer lag staat weer');
+  if (shots) await H.page.screenshot({ path: path.join(shots, 'arena_terug.png') });
+  // en dan zoals altijd: Ready bij de guard aan de straatkant, terug naar Ishmul
+  for (const r of R){ await r.page.evaluate(() => { world = WC.grens + 40; ph = terrainH(world); onGround = true; jump = null; facing = -1; }); await wacht(200); await r.page.evaluate(() => { eDruk(); eDruk(); }); await wacht(300); }
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'terug', null, 4000), r.wie + ': Ready bij de guard, terug naar Ishmul');
+  for (const r of R) await r.page.evaluate(() => { world = -1000; ph = terrainH(world); });
+  meld(await tot(H.page, () => !pvp.coop.wc && (pvp.coop.fase === 'wacht' || pvp.coop.fase === 'golf'), null, 6000), 'terug in Ishmul: de pauze naar de volgende ronde (' + await H.page.evaluate(() => pvp.coop.fase) + ')');
+  meld(await H.page.evaluate(() => !amPub.bron), 'het publiek is stil buiten de arena');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --geheim: het geheim van de winkel bij elke speler. Iedereen in de winkel (Ishmul of The Raid), de host laat Duka zich
 // omdraaien (achterin, rug), en elke speler springt tegen de toonbank aan naar links: komt hij erachter?
@@ -1524,6 +1622,8 @@ async function elk(H, G){
         route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
       });
     }
+    // --cb: het Chromebook-profiel (CB, de kleine spriteset): zuiniger met geheugen, voor een machine waar twee vensters anders vastlopen
+    if (args.includes('--cb')) await ctx.addInitScript(() => { try { localStorage.setItem('amir.chromebook', '1'); } catch (e) {} });
     if (args.includes('--huid')) await ctx.addInitScript(h => { try { localStorage.setItem('amir.rol', 'designer'); localStorage.setItem('amir.mphuid', h); } catch (e) {} }, opt('--huid', 'ebony'));
     if (wie === 'host' && hostFps[0] > 0) await ctx.addInitScript(([fps, hik]) => {
       const raf = window.requestAnimationFrame.bind(window); let vorig = 0, wacht = 1000 / fps, rij = [], loopt = false;
@@ -1704,6 +1804,7 @@ async function elk(H, G){
   if (args.includes('--ep') || args.includes('--hl') || args.includes('--winkel'))
     await H.page.evaluate(k => { window.__ep = true; window.__epKaart = k; }, args.includes('--hl') ? 'b0' : args.includes('--winkel') ? 'b2' : '0');
   if (opt('--kaart', null)) await H.page.evaluate(k => { window.__kaart = k; }, opt('--kaart', null));
+  if (args.includes('--arena')) await H.page.evaluate(() => { window.__arena = true; });
   if (opt('--epkaart', null)) await H.page.evaluate(k => { window.__ep = true; window.__epKaart = k; }, opt('--epkaart', null));
   await H.page.evaluate(soorten => {
     mpWijzig(() => {
@@ -1711,6 +1812,7 @@ async function elk(H, G){
       if (window.__ep) pvp.inst.kaart = window.__epKaart;
       else if (window.__kaart && pvp.inst.modus === 'coop') pvp.inst.kaart = window.__kaart;
       Object.assign(pvp.inst.coop, { start: 2, erbij: 1, pauze: 5 });
+      if (window.__arena) Object.assign(pvp.inst.coop, { arena: true, arenaEerst: true, arenaRitme: 2 });   // --arena: na het eerste bezoek aan de Water Court
       for (const q of MP_SOORTEN) pvp.inst.coop.vij[q.k] = soorten ? (soorten.includes(q.k) ? (q.var ? 'beide' : 'aan') : 'uit') : (q.var ? 'beide' : 'aan');
     });
   }, soorten ? soorten.split(',') : null);
@@ -2100,6 +2202,7 @@ async function elk(H, G){
   if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--slagvast')){ await slagVastProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuraak')){ await kovuRaakProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--arena')){ await arenaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wc')){ await wcProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--geheim')){ await geheimProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
