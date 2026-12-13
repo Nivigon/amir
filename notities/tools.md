@@ -228,3 +228,40 @@ node tools/stadlucht.js Ishmul             alleen de levels waarvan de naam dit 
 node tools/stadlucht.js level.json         een level uit de Maker (Spel-JSON)
 node tools/stadlucht.js --schermen 1280x720
 ```
+
+## De rooktest: tools/rooktest.js
+
+Laadt het spel een keer in Chromium en speelt elk level uit de testreeksen een paar seconden (naar links, sprintend,
+levens komen terug). Meldt per level FOUT bij een pageerror, een fout in de console of een 404, en anders OK. Zo zie
+je na een grote wijziging in een kwartier of er ergens een level stuk is gegaan. Geen netwerk of geluid: die meldingen
+filtert hij weg (`RUIS`).
+
+```
+node tools/rooktest.js                 alle testreeksen
+node tools/rooktest.js "Stad"          alleen de levels waarvan de naam dit bevat
+node tools/rooktest.js --duur 12       zoveel seconden per level (standaard 8)
+```
+
+## Nakijken zonder testsuite
+
+Een filter op een plaatje mag gewoon (`ctx.filter`): een kleurfilter bakt het spel zelf een keer (zie "de filterbak"). Zet
+alleen nooit elk beeld een blur of drop-shadow op een sprite; bak die zelf een keer, en kijk in de meter (F9) of `slow`
+bij de regel filters op nul blijft.
+
+Beweegt iets op een eigen klok die trager is dan het tekenen (een opgenomen spoor, een animatie op 30 fps die ook
+de positie bepaalt), dan interpoleer je de positie tussen twee beelden, anders staat het om het beeld stil en springt
+het dan (de gids van The First Hunt schokte zo naast Amir). Meet het na: de verschuiving per getekend beeld hoort
+gelijkmatig te zijn, net als bij Amir.
+
+## De documentatie nakijken: tools/docscheck.py
+
+```
+python3 tools/docscheck.py                       alles nakijken
+python3 tools/docscheck.py --tegen origin/main   ook: ging de documentatie mee met de code op deze branch
+```
+
+FOUT: een verwijzing naar een notitie die niet bestaat (een notitie op een andere branch noemen mag, met het woord
+branch op dezelfde regel), een em-dash, of een CLAUDE.md van meer dan 130 regels. LET OP: een codenaam uit de index die
+niet meer in de code staat, een notitie waar geen overzicht naar verwijst, of code die veranderde zonder CLAUDE.md,
+README.md of notities/. Dezelfde check draait als Stop-hook van Claude Code (`--hook`) en bij elke pull request op GitHub.
+

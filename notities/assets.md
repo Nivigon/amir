@@ -1,5 +1,98 @@
 # Assets
 
+## Welk script na welke wijziging
+
+Welk script draai je na welke wijziging:
+
+- **Sprites toegevoegd, vervangen of weggehaald** → `python3 tools/gen-klein.py` en daarna
+  `python3 tools/gen-offline-manifest.py` (in die volgorde). Het eerste print de lijst voor
+  `KLEIN_FAM`, het tweede werkt de offline-download bij, inclusief de arena-set (`ARENA_MAPPEN` en
+  `ARENA_SOORTEN`, de knop **Alleen de Arena modus**: de basis plus de vijanden die in de arena aan staan).
+  Een nieuwe soort in `SB_ARENA_SOORTEN` krijgt een regel in `ARENA_SOORTEN` (en, laadt hij niet in zijn
+  make-functie, een in `SB_ARENA_LAAD`); raakt de wijziging de arena, draai dan ook `node tools/arena-assets.js`.
+- **Bodem of sneeuwdek** (`grondrand_rots.png`, `sneeuwlaag_25..100.png`) → `tools/sneeuwdek.py`
+- **Run van de baviaan** → `tools/baviaan_run_fix.py`
+- **`design/grot/rots_vulling.png`** → `tools/rots_vulling.py`
+- **Speerteken** → `tools/speerteken.py`
+- **Slangen** (zand, roet, knock) → `tools/slang_kleur.py`
+- **Elite-garde** → `tools/bandiet_elite_kleur.js`, daarna `gen-klein.py` en `gen-offline-manifest.py`
+- **Kooi-plaat van de kooiman** → `tools/kooi_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`
+- **Schildbandiet** → `tools/schildman_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`. Het bandietpalet is zijn standaard: elke nieuwe export (lijf, schild, executie) zet je in de speelmap en haal je meteen door dit script, ook als er niemand om de kleuren vraagt. Het zet frames in de oude kleuren eerst in `enemies/schildbandiet/bron/` (de oude kleuren blijven bewaard), kleurt ze om en meldt FOUT als er nog een in de oude kleuren staat
+- **Reinier 1** (`enemies/reinier/`, een frame erbij of vervangen: zet het in `enemies/reinier/bron/bijl_oud/` met de oude bijl, of in `bron/` als hij al de nieuwe heeft) → `tools/rei_bijl_wissel.py` (de nieuwe bijl, de tandenknots, in plaats van de oude; met `--blad map` om na te kijken), dan `tools/rei_opfris.py` (crème kleed, lichten, scherpte, de bijl blijft), dan `tools/rei_speer_anker.py` (waar een speer in zijn lijf zit, `speer` in `reinier.json`; met `--blad` een contactblad om na te kijken), daarna `gen-offline-manifest.py`
+- **Het hijgen van Reinier 1** (set `hijg`, uit de Grok-lus in `enemies/reinier/bron/hijg/hijg_lus/`) → `tools/rei_hijg.py` (`--blad map` om na te kijken), dan `rei_opfris.py`, `rei_speer_anker.py`, `rei_gloed.py` en `gen-offline-manifest.py`
+- **De gloed op de bijl van Reinier 1** (`enemies/reinier/gloed/`, ook na elke nieuwe export van Reinier 1 en na `rei_opfris.py`) → `tools/rei_gloed.py` (met `--blad map` een contactblad om na te kijken), daarna `gen-offline-manifest.py`
+- **Reinier v2** (`enemies/reinier2/`, een nieuwe export uit `tools/rei2_export.py`) → `tools/rei2_kleur.py` (de kleuren van de oude Reinier, uit `bron/`) en `tools/rei2_kleur.py --midden`, daarna `gen-offline-manifest.py`
+- **Reina** (`enemies/reina/`, een nieuwe plaatsing uit de schildentool) → `enemies/reina/bron/bak.py schilden.json uitmap` `enemies/reina/bron/ontgroen.py uitmap` en `enemies/reina/bron/ontoker.py uitmap dunk` en `tools/reina_kleur.py uitmap` (het palet Indigo) en `tools/reina_rand.py uitmap` (de dunne rand, altijd als laatste), de frames en `reina.json` naar `enemies/reina/`, dan `tools/reina_anker.py` (het anker per beeld, `rok`), daarna `gen-offline-manifest.py` (zie `notities/reina.md`)
+- **Jasusi, de spion** (`enemies/jasusi/`, een nieuwe of opnieuw geknipte set) → `tools/jasusi_dolk.py` (de groene dolk naar staal, de restjes in zijn hand naar huid), `tools/jasusi_kaftan.py` (het mosterdgeel naar ongebleekt katoen), daarna `gen-offline-manifest.py`. Een nieuw geknipte set alleen: met `--sets naam` bij allebei
+- **Het herstel en de inzet van Jasusi** (`enemies/jasusi/herstel/`, `inzet/`, uit de Grok-clips `aanval_herstel_clip_grok_*` en `aanval_inzet_clip_grok_*` in `bron/`) → `tools/jasusi_herstel_inzet.py` (keyen, maat en plek op de aansluitframes, de voet van de inzet vast; de maten die het print gaan in `JAS.sets.herstel` en `inzet`), (maakt ook de Grok-lijn dunner), dan `jasusi_dolk.py` en `jasusi_kaftan.py` met `--sets herstel,inzet`, daarna `gen-offline-manifest.py`; nakijken met `node tools/jasusi_naad_test.js`
+- **Goudaapje** → `tools/goudaapje_kleur.js`
+- **Zweepman** → `tools/zweepman_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`. Net als bij de schildbandiet is het bandietpalet zijn standaard: een nieuwe export zet je in `enemies/zweepman/lagen/` en haal je door dit script; de oude kleuren gaan naar `bron/`
+- **Kruisboogbandiet** → `tools/kruisboog_kleur.py`, daarna `gen-offline-manifest.py`. De export uit de Animeer tool (felle kleuren, schouderstuk erop) staat in `enemies/kruisboog/bron/`; het script schrijft de speelversie in het bandietpalet naar `enemies/kruisboog/<set>/`
+- **Stenen bogen** (`design/boog/`, uit de platen in `bron/`, met hun sneeuw- en savanneversie en het masker van de opening, `_gat.png`) → `tools/boog_vulling.py` (alleen de maskers: `--gat`), daarna `gen-offline-manifest.py`
+- **Schade in de pleinvloer van Nyundo** (`design/stad/plein_schade_*.png`, `plein_brokken.png`, uit de Grok-platen in `design/stad/bron/`) → `tools/plein_schade.py`, daarna `gen-offline-manifest.py`; nieuwe brokken geven nieuwe rechthoeken voor `BRU_SCHADE.brokken`
+- **Nyundo** (`enemies/brutus/frames/`, ook na `tools/brutus_donker.py`) → `tools/brutus_spleet.py` (de spleet tussen steel en bal van de knots) en `tools/brutus_rand.py` (de stippelrand om de donkere set), daarna `gen-klein.py` en `gen-offline-manifest.py`
+- **Het bloed onder Nyundo als hij in zijn knots valt** (`design/bloed/nyundo_stroom.png`, uit het lijk van de schildman) → `tools/nyundo_bloed.py`, daarna `gen-offline-manifest.py`
+- **Kelderluik** (`design/stad/kelder/wig.png` en `luik.png`, uit de Grok-platen in `bron/` en de textuur van `gevel.png`) → `tools/kelder_knip.py`, daarna `gen-offline-manifest.py`; een ander canvas vraagt nieuwe maten in `KELDER`
+- **De Waterhof** (`design/stad/waterhof/`: de leeuwenfontein en de drie stukken aquaduct, uit de Grok-platen in `bron/`) → `tools/waterhof_knip.py` (de maten die het print in `AQUADUCT` en `WATER.soort.fontein.vormen.leeuw`), daarna `gen-offline-manifest.py`
+- **De stenen boogbrug** (`design/stad/waterhof/brug_boog.png`, uit `bron/brug_boog_uitsnede.jpg`) → `tools/brug_boog_knip.py`, daarna `gen-offline-manifest.py`; een andere plaat vraagt nieuwe maten in `BOOG`
+- **Fontein** (`design/stad/fontein.png`, uit de Grok-plaat in `design/stad/bron/fontein.webp`) → `tools/fontein_knip.py`, daarna `gen-offline-manifest.py`; een nieuwe plaat vraagt nieuwe maten in `WATER.soort.fontein`
+- **Winkelspullen, het derde vel** (`design/stad/binnen/spul_*.png`, uit `bron/spullen_vel3.png`) → `tools/spul_knip.py`, daarna `gen-offline-manifest.py`
+- **Winkelinrichting** (`design/stad/binnen/toonbank_leem.png`, `plank_pin.png`, `wand_*.png`, `kruik_groot.png`, `zak_*.png`, `manden.png`, uit `bron/winkel_b.jpg`) → `tools/winkel_b_knip.py`, daarna `gen-offline-manifest.py`
+- **Duka en Kovu** (`karakters/duka/kovu1` tot `kovu5` en `kovu.json`, uit de clips in `karakters/duka/kovu_bron/`) → `tools/duka_kovu_knip.py` (met `--blad map` een contactblad met het anker en de as), daarna `gen-offline-manifest.py`
+- **De arenameester** (`karakters/arenameester/`, uit de Grok-clips in `bron/`) → `tools/arenameester_knip.py` (`--blad bestand` om na te kijken; de maten in `am.json` gaan in `AM.sets`), daarna `gen-offline-manifest.py`
+- **De dode bijl van Duka** (`design/kovu/bijl_dof.png` en `design/kovu/breek/dof/`, uit `bijl.png` en de breekanimatie, ook na `tools/kovu_breek.py`) → `tools/kovu_dof.py` (`--blad bestand` om na te kijken), daarna `gen-offline-manifest.py`
+- **Kivuli** (`karakters/kivuli/`, uit de Grok-clips van Tom) → `tools/kivuli_knip.py <map met de mp4's>` (frames komen half getemperd uit `DIM`; de lantaarn: `tools/kivuli_lantaarn.py`), daarna `gen-offline-manifest.py`
+- **De slangenkop** (`enemies/slang_kop/<kleur>/`, uit de Grok-koppen in `bron/`) → `tools/slang_kop.py`, daarna `gen-offline-manifest.py`
+- **De slang van Sack o' Fangs** (`enemies/slang_kivuli/`, zwart met gouden banden, uit `enemies/slang2/`) → `tools/slang_kivuli.py`, daarna `gen-offline-manifest.py`
+- **Vleermuizen van Ishmul** (`design/stad/vleermuis/`, uit de Grok-clips in `bron/`) → `tools/vleermuis_knip.py`, daarna `gen-offline-manifest.py` (de map staat niet in de lijst van `gen-klein.py`, dus het spel laadt de grote versie)
+- **Wapenrek** (`design/stad/wapenrek/`, uit de Grok-plaat in `bron/`) → `tools/wapenrek_knip.py`, daarna `gen-offline-manifest.py`
+- **Deurgordijnen** (`design/stad/gordijn/`, uit de Grok-platen in `bron/`) → `tools/gordijn_knip.py`, daarna `gen-klein.py` en `gen-offline-manifest.py` (de gordijnmap staat niet in de lijst van `gen-klein.py`, dus het spel laadt de grote versie, net als bij de tonnen)
+- **Dierenkooien** (`design/stad/kooi/`, uit de Grok-segmenten in `bron/` en het blad van `galerij.png`) → `tools/kooi_bak.py`, en het deurtje (`deur.png`) `tools/kooi_deur.py`, daarna `gen-offline-manifest.py`
+- **Tonnen** (`design/stad/ton/`, uit de Grok-platen in `bron/`) → `tools/ton_kleur.py`, daarna `gen-offline-manifest.py`
+- **Savanne-opstapjes** (`design/opstap/savanne_onder.png` uit de grondrand, `savanne_eind.png` uit de Grok-plaat in `bron/`) → `tools/savanne_opstap.py`, daarna `gen-offline-manifest.py`
+- **De achterkant van het savannedorp** (`design/savanne/hutten/hut_rond_achter.png`, `hut_koepel_achter.png`, `design/savanne/wal/erfmuur.png`, uit de hutten en de achtermuur van The Raid) → `tools/hut_achter.py`, daarna `gen-offline-manifest.py`; een andere hutplaat vraagt nieuwe deurvakken in het script
+- **Hangers aan de savannegebouwen** (`design/savanne/hangers/hanger_*.png`, verkleind uit de uitgeknipte Grok-platen in `bron/`, 518 px per Amir-hoogte) → `gen-offline-manifest.py`; een nieuw gebouw krijgt hangers met een regel in `HANGER.haken` (de plaat en twee ophangpunten)
+- **Hutten en putten van het savannedorp** (`design/savanne/hutten/`, `design/savanne/putten/`, ook na een nieuwe Grok-plaat op wit) → `tools/rand_ontwit.py` (haalt de witte franje en het ingesloten wit weg), daarna `gen-offline-manifest.py`
+- **Savanne vegetatie** (`design/savanne/vegetatie/`, ook na een nieuwe Grok-plaat of windsheet op wit) → `tools/veg_ontwit.py` (de witte franje weg, en bij de dode bomen de gaten die het knippen in de lichte bast sloeg), daarna `gen-offline-manifest.py`. Witte randjes horen er nooit in, ook niet bij andere vegetatie
+- **Kleigrond van de savanne** (`design/savanne/grond/`, uit de Ishmul-straat en de Grok-rand in `bron/rand.png`) → `tools/savanne_grond.py`, daarna `gen-offline-manifest.py`
+- **Eindstukken van een terras van kleigrond** (`design/savanne/grond/kop/kop_B.png`, `kop_C.png`, uit de Grok-edits in `bron/`) → `tools/savanne_kopkant.py` (de maten die het print in `SG_KOP.maat`, de kruin plus 11), daarna `gen-offline-manifest.py`
+- **De kap van de achtermuren van The Raid** (`design/savanne/wal/achtermuur_kap.png`, en de rechter muur in de nevel `achtermuur_ver.png`, uit de kap op `wal_heel.png`) → `tools/raid_kap.py`, daarna `gen-offline-manifest.py`
+- **De dorpeling met de zak van The Raid** (`karakters/dorpeling1/raid/`, uit de Grok-clips in `bron/`) → `tools/dorpeling_raid_knip.py karakters/dorpeling1/raid/bron` (`--blad bestand` om na te kijken; een andere clip vraagt nieuwe `LUS`- en `ms`-waarden in `DRP.sets`), daarna `gen-offline-manifest.py`
+- **De stadswacht** (`karakters/stadswacht/`, de Dornische wacht, uit de Grok-clips `clip_grok_<id>_<naam>.mp4` in `bron/`) → `tools/stadswacht_dorne.py` (`--blad bestand` om na te kijken; het print de maten en naden voor `WACHT`, en schrijft `sw.json`), daarna `gen-offline-manifest.py`; testen met `node tools/stadswacht_test.js`
+- **De waterdraagster van The Raid** (`karakters/waterdraagster/raid/`, uit de Grok-clips in `bron/`) → `tools/waterdraagster_knip.py` (`--blad bestand` om na te kijken; een andere clip vraagt nieuwe `LUS`-waarden en een nieuwe `WD.sets`), daarna `gen-offline-manifest.py`
+- **Het kind met de vlinder** (`karakters/kind1/`, uit de Grok-clips in `bron/`) → `tools/kind_knip.py` (`--blad bestand` om na te kijken; een andere clip vraagt nieuwe `LUS`, `STOP`, `KIJK`, `START`, `SPRING`, `SPRING_WEG` en `DY`, en de maten die het print in `KIND`), daarna `gen-offline-manifest.py`
+- **Het huis van het dorpshoofd van The Raid** (`design/savanne/hoofdhuis/hoofdhuis_<stand>.png` en `deurstuk_<stand>.png`, uit het huis in `bron/huis_knip.png` en de dubbele deur in `deur/deur_<stand>.png`) → `tools/hoofdhuis_bak.py`, daarna `gen-offline-manifest.py`
+- **De put van The Raid** (`design/savanne/wal/put_bruin.png`, de loopput iets bruiner; de springdoek is de strakke luifel van Ishmul zelf, in het spel omgekleurd) → `tools/raid_doek.py`, daarna `gen-offline-manifest.py`
+- **Rotsdecor** (`design/rotsdecor/`, losse rotsstukken uit de platen in `bron/`) → `tools/rotsdecor_knip.py`, daarna `gen-offline-manifest.py`
+- **Stadsvoorgrond** (`design/stad/voorgrond/`, geknipt uit `design/stad/voetdecor.png`) → `tools/stad_voorgrond.py`, daarna `gen-offline-manifest.py`
+- **De val van Mkuki** (`karakters/amir/mkuki_spel/beweging/neer/`) → `tools/neer_zones.py` (de zonekaarten, ook in `klein/`), daarna `gen-offline-manifest.py`; nakijken met `tools/outfittest.js --frames mkuki_spel/beweging/neer/neer_45.png`
+- **Zonekaarten van Mkuki** (na `tools/mkuki_spel_zones.py` of `tools/neer_zones.py`, die de huid weer weghalen) → `tools/mkuki_huid_zone.py` (de huid als zevende zone, magenta, voor de huidtinten `HUID`), daarna `gen-offline-manifest.py`
+- **Frames van Amir** die een stokspeler kan tonen (de stokken, de lage zwaai, `beweging/`, `idle/`): daarna `node tools/vacht_bak.js` (de maskers voor de outfits van de stoktribe in `karakters/amir_vacht/`), dan `gen-offline-manifest.py`
+- **De stokken van Amir** (`karakters/amir/stokken/`, uit `bron/lijf/` en `bron/stok_grok.jpg`) → `tools/stok_bak.py` (zet de regels die het print in `STOK`: de canvasmaat en `slip`), daarna `gen-klein.py` en `gen-offline-manifest.py`; `gen-klein.py` schrijft ook andere kleine plaatjes opnieuw, zet die terug
+- **Een donkere buitenrand om de stokframes** (na elke nieuwe of opnieuw gebakken stokset, ook de winkelstokken en Kovu) → `tools/stok_rand.py` (een zachte rand, alleen waar de rand licht is; een keer, op vers gebakken frames; een nieuwe set met een zachte rand gaat in `STANDAARD`), daarna `node tools/vacht_bak.js` en `gen-offline-manifest.py`
+- **Tau, de leeuwenkop van de zonnestraal** (`karakters/amir/tau/`, uit de Grok-clip in `bron/`) → `tools/tau_leeuw.py`, daarna `gen-offline-manifest.py`; een ander aantal frames of een andere maat gaat in `TAU`
+- **Oude speer** (`design/speer/oud/`, uit de gewone speer) → `tools/oude_speer.py`, daarna `gen-offline-manifest.py`
+- **Ardhi-wapens** (`design/ardhi/`, `design/speer/ardhi/`, `bron/ar_<hoek>.png`, de winkelplaatjes) → `tools/ardhi_bak.py`, de stokken `tools/stok_variant.py --plaat design/ardhi/bron/stok_schoon.png --uit stokken_ardhi --rij 0` (kopieer de map naar `klein/karakters/amir/`), daarna `gen-offline-manifest.py`
+- **De breek-animatie van de bijl naar Kovu** (`design/kovu/breek/`, voor later: Duka breekt de bijl op de toonbank; uit de Grok-clip `design/kovu/bron/breek_4a03acf7.mp4`) → `tools/kovu_breek.py` (de beelden, `breek.json` met de reeks op 24 fps, en de bronplaten `bijl_nieuw.png` en `kovu_lang.png`; `--preview` een mp4 op zand), daarna `gen-offline-manifest.py` als het spel hem laadt
+- **De losse stokken bij het ontwapenen** (`design/stokken/los_<klauw|goud|ardhi|kovu>.png`, na een nieuwe winkelstok of een nieuwe Kovu-plaat) → `tools/stok_los.py`, daarna `gen-offline-manifest.py`; een nieuwe stokskin krijgt een regel in `SKINS` van `tools/stok_kovu_mix.py`
+- **Kovu naast een andere stok** (`karakters/amir/stokken_kovu1/` en `stokken_kovu_<klauw|goud|ardhi>/`, de tandenknots kort2 uit `design/kovu/bron/kovu_kort2_plaat.png`, die `tools/kovu_plaat.py` maakt uit `kovu_lang_grok.png`; de oude plaat staat in `design/kovu/bron/oud/`) → `tools/kovu_frames.py` (alle vier de mappen, groot en klein, gelijkmatig geschaald zodat de schacht even dik is als de andere stokken; per set een maat die in het canvas past; `--sets`, `--alleen`, `--blad map`), daarna `gen-offline-manifest.py`
+- **Rotsen met richels** (`design/savanne/rotsen/`, uit de Grok-platen in `bron/`) → `tools/rotsrichel_knip.py`, daarna `gen-offline-manifest.py`
+- **Holle stam: kit en bastrand** (`design/regenwoud/holstam/kit/`, `rand.png`, uit de Grok-platen in `bron/`) → `tools/holstam_kit_knip.py`, daarna `gen-offline-manifest.py`
+- **Pathfinder Spear** (`design/speer/pathfinder/`, uit de Grok-platen in `bron/`) → `tools/pathfinder_speer.py` (zet de regel die het print in `PATHFINDER`), daarna de Pathfinder in Amirs hand (`karakters/amir/mkuki_spel/bron/pf_<hoek>.png`) met `pathfinder()` uit `tools/mkuki_spel_los.py`, en `gen-offline-manifest.py`
+- **Shield Piercer** (`design/speer/piercer/jav.png` en de speer in Amirs hand, `karakters/amir/mkuki_spel/bron/sp_<hoek>.png`, uit `bron/speer.png`) → `tools/piercer_speer.py`, daarna `gen-offline-manifest.py`
+- **De gids van The First Hunt** (`design/tutorial/gids/`, uit de Grok-clips in `bron/`, ook na een nieuwe opname van het spoor) → `tools/gids_bouw.py`, dan `tools/gids_glad.py` (anker op het zwaartepunt, de sprong gelijkmatig), daarna `gen-offline-manifest.py`
+- **Portretjes van de vijanden in de lobby** (`design/vijanden/`, uit de sprites; ook voor een nieuwe soort in `MP_SOORTEN`) → `tools/vijand_iconen.py` (`--blad bestand` om na te kijken), daarna `gen-offline-manifest.py`
+- **Frames van de gewone bandiet** (`enemies/bandiet/<set>/`) → `tools/sheet_bak.py` (de vellen voor de proef met sprite sheets, groot en klein), daarna `gen-offline-manifest.py`
+- **De grote spullen van Kivuli** (`items/kivuli/*_xl.png`, uit de Grok-vellen in `items/kivuli/bron/`, het rechtse ding) → `tools/kivuli_xl_knip.py` (`--blad bestand` om na te kijken), daarna `gen-offline-manifest.py`
+- **De witte stad** (een stadsplaat die een level met `tint` omkleurt, en na een wijziging aan `TINT`) → `tools/tint_bak.py` (de witte versies in `tint_wit/` naast het origineel, groot en klein; een nieuwe plaat in de lijst van het script), daarna `gen-offline-manifest.py`
+- **Tribe-logo's** → `tools/tribe_logos.py`
+- **Winterversies** → `tools/sneeuw.py`, `sneeuw_bg.py`, `sneeuw_dorp.py`, `winter_art.py`
+
+Geluid staat in `music/` (achtergrondnummers, aangemeld in `MUZIEK`) en `sounds/` (korte
+geluiden); beide zitten in de offline-download, dus draai na een nieuw bestand
+`tools/gen-offline-manifest.py` opnieuw.
+
+
 ## Assets
 
 Sprites toegevoegd, vervangen of weggehaald? Draai daarna, in deze volgorde:
