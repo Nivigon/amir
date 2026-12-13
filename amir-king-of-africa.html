@@ -4481,7 +4481,7 @@ function laadPoort(){
   document.getElementById('laad').classList.toggle('coop2', coopN === 2);
   document.getElementById('laad').classList.toggle('coop3', coopN >= 3);
   // Ishmul: een eigen beeld voor elk aantal spelers (Mkuki op de brug); gaat boven de co-op beelden
-  const ishmul = !!(level && typeof MP_ISHMUL_LEVEL !== 'undefined' && level.name === MP_ISHMUL_LEVEL.name);
+  const ishmul = !!(level && typeof MP_ISHMUL_LEVEL !== 'undefined' && (level.name === MP_ISHMUL_LEVEL.name || level.name === MP_KARAVAAN_LEVEL.name));
   document.getElementById('laad').classList.toggle('ishmul', ishmul);
   // The Raid: een eigen beeld voor elk aantal spelers (Mkuki op de dorpsmuur); gaat boven de co-op beelden
   const raid = !!(level && typeof MP_RAID_LEVEL !== 'undefined' && level.name === MP_RAID_LEVEL.name);
@@ -20164,12 +20164,14 @@ function kvReset(){
   const K = level.karavaan, rit = K.rit || 2600;
   kv = { stop: K.stop, dir: rit >= 0 ? 1 : -1, x: K.stop - rit, v: 0, t: 0, afst: 0, fase: 'wacht', alarm: false, leden: [],
         tt: 0, gemeld: false, trapUitT: null, dakStand: null, klaarT: 0, opDak: K.dak !== false,
+        pauze: !!pvp, zendT: 0,   // Co-op (The Caravan): de host zet hem los na de Water Court (kvCoopHostStap)
         zakken: KV.zak.plekken.map(p => ({ p, st: 'op', t: 0, x: 0, h: 0, vx: 0, vh: 0, rot: 0 })) };
   for (const b of (level.opblokken || [])) if (b.kv) b.kvDraagt = undefined;   // de opstapjes weer heel
   kvLaad();
 }
 // de leden neerzetten, op hun plek naast de kar (en dus nog buiten beeld)
 function kvStart(){
+  if (pvp && !pvp.host) return;                    // in Co-op zet de host ze neer; de gasten krijgen ze met de stand mee
   const Aw = kvAw(), d = kv.dir, enc = { laughed: false, lachT: Infinity };   // een roedel: de lach klinkt een keer
   for (const sp of (level.spawns || [])){
     if (sp.kv == null) continue;
@@ -20240,12 +20242,19 @@ function kvZakStap(dt){
 }
 function kvUpdate(dt){
   if (!kv || !running) { kvGeluid(0); return; }
+  if (pvp && !pvp.host){ kvGastStap(dt); return; }   // een gast doet de karavaan na van de host (kvVan)
+  if (kv.pauze){ kvGeluid(0); return; }            // Co-op: nog in de Water Court
   kv.tt += dt;
   if (!kv.gemeld && kv.tt >= KV.melding.na){ kv.gemeld = true; kv.meldT = kv.tt; flashHint(KV.melding.t, KV.melding.duur); }
   if (kv.trapUitT == null && (kv.fase !== 'wacht' || kv.alarm)) kv.trapUitT = kv.tt;   // de kar komt: de opstapjes weg
   kvDakStap(dt);
-  const opDak = kvOpDak();
-  kv.verstopt = opDak;                             // op een dak: de karavaan ziet hem niet (vijandZiet); eraf en ze kunnen hem zien
+  kv.verstopt = kvOpDak();                         // op een dak: de karavaan ziet hem niet (vijandZiet), en de camera kijkt omlaag
+  // iedereen (die leeft) op een dak? Dan telt de klok tot vertrek; gaat er na het vertrek een horizontaal van het dak af,
+  // dan is het alarm (de tekst zegt het: "When you leave the roof they will attack you")
+  const allen = kvAllenOpDak();
+  if (kv.fase === 'wacht') kv.klaarT = allen ? kv.klaarT + dt : 0;
+  else if (kv.opDak && !kv.alarm && !allen) kvAlarm();
+  kvZend(dt);
   if (kv.fase === 'wacht'){
     kv.t += dt;
     const vertrek = kv.opDak ? kv.klaarT >= KV.dak.klaar : kv.t >= KV.wacht;   // pas als iedereen laag op een dak ligt, hoe lang het ook duurt
@@ -20286,8 +20295,69 @@ function kvCamX(pWorld){
 // is Amir op een dak van de stad (niet een galerij of opstapje)? Ook in een sprong boven het dak: van het dak af is pas
 // als hij er horizontaal af gaat (op verzoek, 13-12-2026: springen op het dak liet ze hem zien)
 function kvOpDak(){
-  if (!stadAan() || dead) return false;
-  return stadPlats(nowScale()).some(p => p.stad === 'dak' && world >= p.left && world <= p.right && ph >= p.topH - 3);
+  if (dead) return false;
+  return kvOpDakVan(world, ph);
+}
+function kvOpDakVan(x, h){
+  if (!stadAan()) return false;
+  return stadPlats(nowScale()).some(p => p.stad === 'dak' && x >= p.left && x <= p.right && h >= p.topH - 3);
+}
+// staat iedereen die leeft op een dak? Solo alleen Amir; in Co-op elke speler (de host kent hun plek, mpcPlek)
+function kvAllenOpDak(){
+  if (!(pvp && pvp.coop)) return kvOpDak();
+  const lev = pvp.spelers.filter(p => !mpcDood(p));
+  return lev.length > 0 && lev.every(p => { const q = mpcPlek(p); return q && kvOpDakVan(q.x, q.h); });
+}
+// The Caravan, bij de host: eerst de Water Court open (winkelen, Ready bij de wacht, terug naar Ishmul), dan de karavaan
+// los; het konvooi dood (na het alarm) is gewonnen, iedereen dood is verloren (mpcDodenStap)
+function kvCoopHostStap(dt, C){
+  if (!C.kvc) C.kvc = { fase: 'start', klok: 1.2 };
+  const K = C.kvc;
+  if (K.fase === 'start'){
+    if ((K.klok -= dt) > 0) return;
+    K.fase = 'winkel'; C.winkelGeheim = false; C.winkelKiv = null; C.winkelVersie = null;
+    pvpZend({ t: 'winkel', g: false, kv: null, v: mpcVersieNu }); mpcWinkelIn(false, null);
+    return;
+  }
+  if (K.fase === 'winkel'){
+    if (C.inWinkel) return;                         // nog in de Water Court: wachten tot iedereen Ready zei en terug is
+    K.fase = 'karavaan'; C.fase = 'karavaan'; if (kv) kv.pauze = false;
+    return;
+  }
+  mpcDodenStap();
+  if (C.fase === 'uit' || !kv) return;
+  if (kv.alarm && !K.gewonnen && kv.leden.length && kv.leden.every(m => m.state === 'dood' || m.state === 'gone' || m.state === 'weg' || m.hp <= 0)){
+    K.gewonnen = true; K.eindOm = C.t + 2.5;        // nog even de laatste zien vallen
+  }
+  if (K.gewonnen && C.t >= K.eindOm) mpcEinde();
+}
+// de stand van de karavaan naar de gasten, een paar keer per seconde (de leden zelf gaan met de gewone stand mee)
+function kvZend(dt){
+  if (!(pvp && pvp.host && pvp.coop)) return;
+  if ((kv.zendT -= dt) > 0) return;
+  kv.zendT = 0.1;
+  const r = v => Math.round(v * 10) / 10;
+  pvpZendSnel({ t: 'kvs', x: r(kv.x), v: r(kv.v), a: r(kv.afst), f: kv.fase, al: kv.alarm ? 1 : 0, g: kv.gemeld ? 1 : 0,
+                mt: kv.meldT != null ? r(kv.meldT) : null, tt: r(kv.tt), tu: kv.trapUitT != null ? r(kv.trapUitT) : null,
+                z: kv.zakken.map(z => [z.st, r(z.x), r(z.h), r(z.rot), r(z.t)]) });
+}
+// bij een gast: neem de stand van de host over
+function kvVan(m){
+  if (!kv) return;
+  const wasAlarm = kv.alarm;
+  kv.x = m.x; kv.v = m.v; kv.afst = m.a; kv.fase = m.f; kv.alarm = !!m.al; kv.gemeld = !!m.g; kv.meldT = m.mt; kv.tt = m.tt;
+  kv.trapUitT = m.tu; kv.pauze = false;
+  (m.z || []).forEach((q, i) => { const z = kv.zakken[i]; if (z){ z.st = q[0]; z.x = q[1]; z.h = q[2]; z.rot = q[3]; z.t = q[4]; } });
+  if (kv.alarm && !wasAlarm) flashHint('The caravan guards spotted you!', 2200);
+}
+// een gast: de eigen tekst, de eigen camera (verstopt op een dak) en het wielgeluid; rijden en alarm komen van de host
+function kvGastStap(dt){
+  if (kv.pauze) { kvGeluid(0); return; }
+  kv.tt += dt;
+  kvDakStap(dt);
+  kv.verstopt = kvOpDak();
+  const ver = Math.abs(kv.x - world) / (W / Math.max(0.01, viewZoom()) * KV.hoor);
+  kvGeluid(kv.v > 1 ? KV.geluid * Math.max(0, 1 - ver) * Math.min(1, kv.v / (KV.v * 0.35)) : 0);
 }
 // stap 3: de meldingen op het dak en de klok tot iedereen laag ligt (alleen zolang de kar nog niet vertrokken is)
 function kvDakStap(dt){
@@ -20296,12 +20366,11 @@ function kvDakStap(dt){
     if (kv.fase !== 'wacht') kv.dakStand = null;
     return;
   }
-  const op = kvOpDak(), laag = op;                // op verzoek: op het dak ben je verstopt, bukken hoeft niet
+  const op = kvOpDak();                           // op verzoek: op het dak ben je verstopt, bukken hoeft niet
   kv.dakStand = !op ? null : 'laag';
   // de witte tekst blijft in beeld zolang er gewacht wordt, en zegt steeds wat er nu moet (KV.dak, op verzoek)
   const tekst = kv.dakStand === 'laag' ? KV.dak.laag + '. ' + KV.dak.wacht : KV.melding.t;
   if (tekst !== kv.tekst || hintEl.textContent !== tekst || hintEl.classList.contains('gone')){ kv.tekst = tekst; flashHint(tekst, 3600000); }
-  kv.klaarT = laag ? kv.klaarT + dt : 0;          // iedereen laag op een dak: nu alleen Amir (Co-op telt straks de teamgenoten)
 }
 // een weggegaan opstapje draagt nog wie er al op stond: eraf kan, erop niet meer
 function kvBlokDraagt(b, scale){
@@ -56436,7 +56505,7 @@ function zichtLijnVrij(x0, h0, x1, h1){
 }
 // Ziet s Amir? kijk is zijn kijkrichting in wereld-x (1 = naar rechts), oog een sleutel uit ZICHT.oog.
 function vijandZiet(s, bereik, kijk, oog){
-  if (s.kvPlek != null && kv && kv.verstopt) return (s.zZag = false);   // de karavaan: wie laag op een dak ligt, zien ze van de straat niet (KV)
+  if (s.kvPlek != null && kv && kvOpDak()) return (s.zZag = false);   // de karavaan: wie op een dak is, zien ze van de straat niet (KV); in Co-op staat world op het doel (mpcWisselIn)
   const px = playerX(), dx = px - s.x;
   s.zKijk = kijk; s.zBereik = bereik; s.zOog = oog;         // voor de tekening in de sandbox
   const sneak = oog === 'mens' && sneakAan() && zichtVoor(s);   // de sluipaanval: een mens-vijand hoort je in plaats van je achter zich te zien
@@ -91576,7 +91645,7 @@ function pvpRaakLokaal(o){
 // Co-op is voor twee of drie spelers, het Duel voor twee. Zolang de lobby open is kan er nog iemand bij met de code.
 // Escape in een potje brengt iedereen terug naar de lobby, zonder de verbinding te verbreken; Leave the lobby verbreekt hem.
 // Zie notities/multiplayer.md.
-const MP_KAARTEN = { duel: [{ id: 'dye', naam: 'The Dye Yard' }], coop: [{ id: 'dye', naam: 'The Dye Yard (co-op)' }, { id: 'ishmul', naam: 'Ishmul, the outskirts' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }, { id: 'random', naam: 'Random map' }],
+const MP_KAARTEN = { duel: [{ id: 'dye', naam: 'The Dye Yard' }], coop: [{ id: 'dye', naam: 'The Dye Yard (co-op)' }, { id: 'ishmul', naam: 'Ishmul, the outskirts' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }, { id: 'karavaan', naam: 'The Caravan (one run)' }, { id: 'random', naam: 'Random map' }],
                      ep: [{ id: '0', naam: '1. The Long Grass (easy)', groep: 'The Long Grass (3 levels)' }, { id: '1', naam: '2. Broken Ground (medium)', groep: 'The Long Grass (3 levels)' },
                           { id: '2', naam: '3. The Last Ridge (hard)', groep: 'The Long Grass (3 levels)' },
                           { id: 'b0', naam: '1. The Caravan Trail (easy)', groep: "The Smugglers' Cellar (7 levels)" },
@@ -93183,7 +93252,7 @@ function mpStart(){
   regels.coop.goud0 = Math.min(regels.coop.goud0 || 0, mpGoudMax(500));   // de host beslist: boven 200 alleen als designer
   regels.duel.goud0 = Math.min(regels.duel.goud0 || 0, mpGoudMax(300));
   // Random map: de host loot hier een echte map, zodat de gasten dezelfde krijgen (elke Start opnieuw)
-  if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random'); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }
+  if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan'); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
   pvpZend({ t: 'start', regels, spelers: pvp.spelers });
   mpSpelStart(regels);
 }
@@ -94379,6 +94448,25 @@ const MP_ISHMUL_LEVEL = (() => {
     .concat([{ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' }, { r: WB.r, l: WB.l, h: 900, onder: 750, look: 'hout' }]);
   return lv;
 })();
+// The Caravan (op verzoek, 13-12-2026): een Co-op map om een keer uit te spelen, de karavaan van Stad 20 (KV) in Ishmul.
+// Eerst gaat de Water Court open (winkelen, Ready bij de wacht, terug), dan komt de karavaan: iedereen het dak op, en
+// als iedereen boven is rijdt hij de stad in en stopt op de brug. Wie van het dak gaat maakt het alarm; het konvooi dood
+// is gewonnen (kvCoopHostStap). Ishmul zonder burgers en met de savanne verder naar links, zoals Stad 20
+const MP_KARAVAAN_LEVEL = (() => {
+  const lv = JSON.parse(JSON.stringify(MP_ISHMUL_LEVEL));
+  lv.name = 'Co-op: The Caravan';
+  delete lv.kind; delete lv.stadLopers; delete lv.dadelVerkoper;
+  lv.stad.volk = [];
+  lv.karavaan = { stop: -2070, rit: 2600 };
+  lv.grondSoort = (lv.grondSoort || []).map(g => g.soort === 'savanne' ? Object.assign({}, g, { tot: -9800 }) : g);
+  lv.cliffs = [ { x: -9300, s: 1.6 } ];
+  lv.props = lv.props.concat([ {x: -5200, k: 'acacia_hoog'}, {x: -5900, k: 'gras_b', s: 1.0, f: 1, v: 0},
+                               {x: -6600, k: 'struik_a', s: 1.0, f: 0, v: 0}, {x: -7400, k: 'acacia_jong', s: 1.1, f: 1, v: 0},
+                               {x: -8100, k: 'gras_a', s: 1.1, f: 0, v: 0} ]);
+  lv.spawns = JSON.parse(JSON.stringify(STAD_20.spawns));
+  lv.opblokken = JSON.parse(JSON.stringify(STAD_20.opblokken));
+  return lv;
+})();
 // The Raid, de derde map van Co-op Survival (op verzoek, 2-12-2026): de savanne bij avond, met de opbouw van Test 105. Van
 // rechts naar links het bandietenkamp (twee tenten, drie kooien met een hyena, een bandiet en een slang), de vlakte waar het
 // team begint, de spawnrots met de kei voor de linkeropening, de dorpsmuur met de poort (zeven levens, de kar ervoor om op de
@@ -94572,6 +94660,8 @@ const MPC_KAARTEN = {
           versies: ['dag', 'avond', 'donker', 'maan'],   // vier tijden (op verzoek 8-12-2026), elk een eigen uitzicht van de savanne
           lagen: { dag: 'raid_dag', avond: 'avond', donker: 'raid_donker', maan: 'raid_maan' } }
 };
+// The Caravan: de instellingen van Ishmul, maar alleen overdag en zonder rondes (de karavaan, KV)
+MPC_KAARTEN.karavaan = Object.assign({}, MPC_KAARTEN.ishmul, { level: () => MP_KARAVAAN_LEVEL, versies: ['dag'], karavaan: true });
 function mpcKaart(){
   if (typeof pvp === 'undefined' || !pvp || (pvp.coop && pvp.coop.ep)) return MPC_KAARTEN.dye;
   return MPC_KAARTEN[pvp.regels && pvp.regels.kaart] || MPC_KAARTEN.dye;
@@ -95343,6 +95433,7 @@ function mpcHostStap(dt){
   mpcKillKijk();
   mpcLijkStap(dt);
   wcHostStap();                                       // de Water Court (Ishmul): Kivuli's klok, en terug als iedereen er is
+  if (mpcKaart().karavaan){ kvCoopHostStap(dt, C); return; }   // The Caravan: geen rondes, de winkel en dan de karavaan (KV)
   if (C.fase === 'winkel') return;                    // in de winkel: wachten op Ready van allebei (mpcWinkelKlaar)
   mpcDodenStap();
   if (C.fase === 'uit') return;                       // iedereen dood: game over
@@ -95459,7 +95550,8 @@ function mpcEinde(){
   const C = pvp.coop;
   if (C.fase === 'uit') return;
   C.eindOm = null;
-  const e = { score: C.score, ronde: C.ronde, tijd: Math.round(C.t), kills: C.kills, ep: C.ep ? { i: C.ep.i, alles: !!C.ep.alles } : undefined, huis: C.huisOm != null ? 1 : undefined };
+  const e = { score: C.score, ronde: C.ronde, tijd: Math.round(C.t), kills: C.kills, ep: C.ep ? { i: C.ep.i, alles: !!C.ep.alles } : undefined, huis: C.huisOm != null ? 1 : undefined,
+             kar: mpcKaart().karavaan ? (C.kvc && C.kvc.gewonnen ? 1 : 0) : undefined };
   pvpZend({ t: 'ceind', e });
   mpcEindToon(e);
 }
@@ -95480,6 +95572,12 @@ function mpcEindToon(e){
   const el = pvpEl('mpeind');
   el.innerHTML = '';
   const regel = (t, k) => { const p = document.createElement('p'); p.textContent = t; if (k) p.className = k; el.append(p); return p; };
+  if (e.kar != null){                                // The Caravan: overvallen of verloren, en hoe lang het duurde (KV)
+    regel(e.kar ? 'The caravan is yours!' : 'Game over', 'kop');
+    regel((e.kar ? 'Robbed in ' : 'Fell after ') + m + ':' + s + ' (' + e.kills + ' kills)');
+    regel('Shift+O: play again' + mpcIedereen() + '   Esc: back to the lobby', 'klein');
+    el.classList.add('on'); pvpBanner(''); return;
+  }
   regel(e.huis ? "The chief's house has fallen" : 'Game over', 'kop');   // The Raid: verloren omdat de deur van het huis viel
   regel((pvp.solo ? 'Score: ' : 'Team score: ') + e.score, 'score');
   regel('Survived until round ' + e.ronde + ', in ' + m + ':' + s + ' (' + e.kills + ' kills)');
@@ -95822,7 +95920,8 @@ function mpCoopOntvang(m){
   if (m.t === 'kivtempel'){ if (!pvp.host) kivTempelStart(m.kv); return true; }
   if (m.t === 'drp'){ if (!pvp.host) drpVan(m); return true; }   // de dorpeling van The Raid: wat hij nu doet (DRP)
   if (m.t === 'wd'){ if (!pvp.host) wdVan(m); return true; }     // de waterdraagster van The Raid (WD)
-  if (m.t === 'kind'){ if (!pvp.host) kindVan(m); return true; }   // het kind met de vlinder (KIND)
+  if (m.t === 'kind'){ if (!pvp.host) kindVan(m); return true; }
+  if (m.t === 'kvs'){ if (!pvp.host) kvVan(m); return true; }   // de karavaan van The Caravan (KV)   // het kind met de vlinder (KIND)
   if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
@@ -96551,12 +96650,13 @@ function mpcWinkelUit(naarArena){                   // naarArena: de Water Court
     stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: terrainH(x), face: pvpStartSlot() === 1 ? 1 : -1 }, T: MPC_WINKEL_WEG.fade, binnen: true };
   }
   pvpBanner('');
-  if (pvp.host && !naarArena) mpcVolgendeRonde();
+  if (pvp.host && !naarArena && !mpcKaart().karavaan) mpcVolgendeRonde();   // The Caravan heeft geen rondes (KV)
 }
 // ---- de Water Court: de winkel van Ishmul als stuk van de map (WC) ----
 // speelt deze Co-op de Water Court: Survival op Ishmul (niet de episode, niet het Duel)
 function wcKaart(){
-  return !!(pvp && pvp.coop && !pvp.coop.ep && !pvp.dw && pvp.regels && pvp.regels.kaart === 'ishmul' && level && level.name === MP_ISHMUL_LEVEL.name);
+  return !!(pvp && pvp.coop && !pvp.coop.ep && !pvp.dw && pvp.regels && level && ((pvp.regels.kaart === 'ishmul' && level.name === MP_ISHMUL_LEVEL.name)
+           || (pvp.regels.kaart === 'karavaan' && level.name === MP_KARAVAAN_LEVEL.name)));   // The Caravan heeft dezelfde Water Court (KV)
 }
 function wcNu(){ return wcKaart() && pvp.coop.wc ? pvp.coop.wc : null; }
 // open: de grens schuift naar de stadspoort van de Water Court. De camera blijft die van Ishmul (camKlem, net als in

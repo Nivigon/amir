@@ -56,6 +56,21 @@ hoofd blijft bovenin beeld, `KV.cam.kop`) en schuift hij naar de kar toe (`KV.ca
 Amir in beeld blijft): `kvCamY` in `updateCamera`, `kvCamX` bij de horizontale camera. Bij alarm (of als hij van het dak
 gaat) glijdt de camera terug naar gewoon (`KV.cam.v`).
 
+## Co-op: The Caravan (een keer uitspelen)
+
+Op verzoek (13-12-2026) een Co-op map: `MP_KARAVAAN_LEVEL` (Ishmul uit `MP_ISHMUL_LEVEL`, zonder burgers, met de savanne
+naar links, de leden en opstapjes van Stad 20), in de lobby `karavaan` ("The Caravan (one run)", niet in Random map),
+`MPC_KAARTEN.karavaan` (de instellingen van Ishmul, alleen overdag, `karavaan: true`). Geen rondes: `mpcHostStap` geeft het
+door aan `kvCoopHostStap`. Daar: eerst de Water Court open (`mpcWinkelIn`, `wcKaart` geldt ook voor deze map), winkelen,
+Ready bij de wacht, terug naar Ishmul; dan pas laat de host de karavaan los (`kv.pauze`). Iedereen die leeft op een dak
+(`kvAllenOpDak`, de plekken van `mpcPlek`) laat de kar vertrekken; gaat er daarna een horizontaal van het dak af, dan is
+het alarm voor iedereen. Het konvooi dood na het alarm is gewonnen (`mpcEinde` met `kar: 1`, "The caravan is yours!"),
+iedereen dood is verloren. De host stuurt de stand van de kar tien keer per seconde (`kvZend`, bericht `kvs`); een gast
+neemt hem over (`kvVan`) en doet zelf de tekst, de camera en het geluid (`kvGastStap`). De leden gaan met de gewone stand
+van Co-op mee. Op het dak ziet een lid je niet, per doel (`vijandZiet`, bij de host staat world dan op dat doel).
+Testen: `node tools/mptest.js --karavaan --cb --spelers 2 --breed 960 --hoog 540` (`--cb` de kleine spriteset, anders past
+het geheugen voor twee vensters niet).
+
 ## Testlevel
 
 Stad 20: The Caravan (`STAD_20`, City tests). Ishmul zoals Stad 18, zonder burgers (geen volk, lopers of dadelverkoper), maar de savanne loopt verder naar links (de rotswand op
@@ -67,4 +82,4 @@ schildmannen je vlak voor de brug en is het alarm. Proef met Playwright: `world`
 
 - Het tuig om de hyena's (proef in de Animeer tool "Hyena tuig"); voorlopig lopen ze los voor de kar.
 - De kar als iets om op te staan of achter te schuilen, en wat er in de kist zit.
-- Stap 5 van het plan: de cutscene in de savanne; de teamgenoten in de wachtklok (Co-op).
+- De cutscene in de savanne; wat er in de kist zit (nu: gewonnen is het eindscherm).
