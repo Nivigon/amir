@@ -3,7 +3,7 @@
 Op verzoek van de opdrachtgever (13-12-2026): The Caravan op Ishmul wordt een puzzel. Twee spelers liggen verdeeld over
 de twee daken bij de brug (gevel 0 rechts, gevel 1 links), de kar stopt ergens op begaanbare straat, en per puzzel is
 het konvooi anders: andere leden, aantallen en plekken. Eerst deze lijst, pas daarna bouwen. Geen goudaapje en geen
-kooiman; bazen alleen na toestemming (regel 12).
+kooiman; bazen alleen na toestemming (regel 12). (Sinds 13-12-2026 mogen de kooiman en Reinier wel, in The Heist: zie het einde.)
 
 ## Hoe de cijfers gemaakt zijn
 
@@ -176,5 +176,22 @@ Een cijfer per combinatie, met het winstpercentage erachter.
 ## Volgende stap
 
 De puzzels spelen in The Heist (`HEIST`, zie "The Heist" in `notities/karavaan.md`): ronde n is niveau min(n, 10), een
-van de zeven uit een knikkerzak (de dertig hierboven plus vier extra per niveau uit de pool, met hun cijfer als commentaar in `HEIST.puzzels`). Verandert de lijst, zet hem dan ook in `HEIST.puzzels` (dezelfde velden). Opnieuw meten:
-`python3 tools/karavaan_puzzel_sim.py --n 400` (een paar minuten). De zeventig van The Heist zelf, op de plekken waar het spel ze neerzet (de trekkers aan de dissel, de korte kar): `PYTHONHASHSEED=0 python3 tools/karavaan_puzzel_sim.py --heist --n 600` (`heist_puzzels`, `spel_plekken`; houd `KAR` en `TREK_ZONE` daar gelijk aan `KV.karren` en `KV.trekZone`). Zonder `PYTHONHASHSEED=0` geeft elke run net andere cijfers.
+uit een knikkerzak (de dertig hierboven plus vier extra per niveau uit de pool, met hun cijfer als commentaar in `HEIST.puzzels`, en sinds 13-12-2026 per niveau drie of vier met de kooiman, Reinier of kooitjes met schorpioenen uit `tools/heist_nieuw.py`). Verandert de lijst, zet hem dan ook in `HEIST.puzzels` (dezelfde velden). Opnieuw meten:
+`python3 tools/karavaan_puzzel_sim.py --n 400` (een paar minuten). Alle konvooien van The Heist zelf, op de plekken waar het spel ze neerzet (de trekkers aan de dissel, de korte kar): `PYTHONHASHSEED=0 python3 tools/karavaan_puzzel_sim.py --heist --n 600` (`heist_puzzels`, `spel_plekken`; houd `KAR` en `TREK_ZONE` daar gelijk aan `KV.karren` en `KV.trekZone`). Zonder `PYTHONHASHSEED=0` geeft elke run net andere cijfers.
+
+## Kooiman, Reinier en schorpioenen (13-12-2026)
+
+Op verzoek mogen de kooiman (gewoon en duel), Reinier (vanaf niveau 6, als een van de opties van een niveau) en
+schorpioenen uit kooitjes op de kar mee; het goudaapje niet. De simulatie kent ze (`VIJ`: `kooi`, `kooi_d`, `reinier`,
+`scorp`; `kooitjes` in een puzzel, de schorpioenen vallen naast de kar). De kooiman is gemeten zoals Tom hem
+gaat nerfen (13-12-2026): dood na een treffer, maar alleen kwetsbaar vlak nadat hij geslagen heeft, en je kunt niet
+door hem heen (`muur`: wie langs hem moet, moet hem eerst hebben; over hem heen via een galerij kent het model niet);
+de duel sneller en hij kaatst een worp terug. Verandert de kooiman nog flink, meet dan opnieuw. Verder uit het spel: Reinier 14 levens met dubbele
+treffers in zijn open momenten (als 9 gerekend) en een kap van 2 levens; de schorpioen een treffer en een charge.
+
+`PYTHONHASHSEED=0 python3 tools/heist_nieuw.py` maakt per soort 260 konvooien zoals de bestaande, meet ze snel (40
+potjes), kiest per niveau de konvooien die het dichtst bij het midden van de band liggen, meet die met 600 potjes en
+houdt wat binnen de band blijft. De band van een niveau loopt van het laagste cijfer van dat niveau tot het laagste van
+het volgende (de zeventig). De uitvoer zijn regels voor `HEIST.puzzels`, met het cijfer erachter. Het duurde zo'n
+twintig minuten op vier kernen.
+
