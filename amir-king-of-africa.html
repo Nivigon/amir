@@ -4686,6 +4686,23 @@ function cbKeuze(){                 // true | false | null (nog niet gekozen)
 }
 const cbCros = () => /\bCrOS\b/.test(navigator.userAgent || '');
 const CB_AAN = cbKeuze() ?? cbCros();          // wat er nu geladen is
+// ---- doeken in het werkgeheugen: wat eenmalig gebakken is overleeft een herstart van de grafische chip ----
+// Op een Chromebook met 4 GB loopt het geheugen van de videochip vol, en dan start Chrome zijn grafische kant opnieuw.
+// Het speelveld (#c) tekent elk beeld opnieuw en merkt daar niets van, en een plaatje van schijf pakt de browser zelf
+// opnieuw uit, maar een doek dat het spel een keer gebakken heeft (de deuren, Duka, de mensen op straat, de kar, de
+// slangen in hun kleur, stadBak) staat op de chip en komt leeg terug: weg tot de pagina herlaadt. Nagebootst met
+// tools/gpu_crash_test.js. Daarom krijgt met het profiel aan, of bij 4 GB of minder, elk los 2D-doek
+// willReadFrequently: Chrome houdt het dan in het werkgeheugen, en dat raakt een herstart van de chip niet. Het
+// speelveld zelf en de doeken in de pagina (de knoppen, de winkel) blijven op de chip (isConnected).
+const DOEK_CPU = CB_AAN || !!(navigator.deviceMemory && navigator.deviceMemory <= 4);
+(function(){
+  if (!DOEK_CPU || typeof HTMLCanvasElement === 'undefined') return;
+  const gc = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function(soort, opt){
+    if (soort === '2d' && !this.isConnected) opt = Object.assign({}, opt, { willReadFrequently: true });
+    return gc.call(this, soort, opt);
+  };
+})();
 function cbSchaal(){                 // 1 buiten het profiel, of als de speler 100% koos
   if (!CB_AAN) return 1;
   try { if (localStorage.getItem(CB.schaalSleutel) === '1') return 1; } catch (e) {}
@@ -45999,6 +46016,21 @@ function winkelLaad(){
   if (stadImgs && !stadImgs['gordijn_' + n]) stadImgs['gordijn_' + n] = im(STAD_DIR + GORDIJN.dir + n + '.png');
   binnenLaad();
   dukaLaad();                                    // de marktman, Duka (zie "de marktman")
+  wkkVoorLaad();
+}
+// De plaatjes van de winkelkamer zelf (de bordjes, labels, knoppen, het wapenrek, het plaatje van elk artikel en de
+// CSS-achtergronden van het doek en de knoppen) kwamen pas binnen als de winkel openging (wkkImg bij het tekenen). Op
+// trage wifi (de Chromebook in Co-op, 13-12-2026) stond de winkel dan vol lege plekken en meldde hij "Er ontbreekt een
+// plaatje". Nu vraagt winkelLaad ze bij het laden van het level, zodat de laadpoort erop wacht.
+function wkkVoorLaad(){
+  try {                                          // bij het opstarten kan MPC_WINKEL nog niet bestaan: dan bij het volgende level
+    for (const n of ['doek', 'hout', 'leer', 'munt', 'knop', 'label']) wkkImg('design/winkel_ui/' + n + '.png');
+    wkkImg('design/stad/wapenrek/wapenrek.png');
+    for (const q of MPC_WINKEL){
+      if (q.k === 'speer') continue;             // de speer van Amir is er al (javImg)
+      const src = wkkBeeldSrc(q); if (src) wkkImg(src);
+    }
+  } catch (e) {}
 }
 function winkelNodig(lv){ return !!(lv && Array.isArray(lv.binnen) && lv.binnen.some(b => b.winkel || (b.planken && b.planken.length))); }
 function winkelKlaar(){

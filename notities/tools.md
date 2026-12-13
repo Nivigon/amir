@@ -242,6 +242,18 @@ node tools/rooktest.js "Stad"          alleen de levels waarvan de naam dit beva
 node tools/rooktest.js --duur 12       zoveel seconden per level (standaard 8)
 ```
 
+## De GPU-crashtest: tools/gpu_crash_test.js
+
+Bootst na wat een Chromebook met 4 GB overkomt als het geheugen van de videochip volloopt: laadt een level, laat de
+grafische kant van Chromium crashen (`Browser.crashGpuProcess`) en maakt een schermafdruk ervoor en erna. Wat na de
+crash ontbreekt stond in een doek op de chip (zie "Weg na een herstart van de chip" in `notities/chromebook.md`). Heeft
+een venster nodig, dus via xvfb.
+
+```
+xvfb-run -a node tools/gpu_crash_test.js                 Ishmul, Chromebook-profiel aan
+xvfb-run -a node tools/gpu_crash_test.js STAD_20 --uit   een ander level, profiel uit
+```
+
 ## Nakijken zonder testsuite
 
 Een filter op een plaatje mag gewoon (`ctx.filter`): een kleurfilter bakt het spel zelf een keer (zie "de filterbak"). Zet

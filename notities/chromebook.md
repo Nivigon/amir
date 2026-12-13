@@ -27,8 +27,8 @@ als de user agent `CrOS` zegt. De spriteset wordt bij het openen gekozen (`BEELD
 | eerder druk: vanaf 7 vijanden in beeld in plaats van 12 | `CB.drukVanaf`, `drukteStap` |
 | hooguit 5 lijken in beeld in plaats van 8 | `CB.lijkMax`, `lijkPlafondStap` |
 | het water lichter: hooguit 12 glinsters per vlak, een natte zoom in plaats van drie, geen golfslag langs de oever (een lijn per stukje oever), geen lichtpuntje op de steentjes, geen derde rimpellaag op een rivier; het stroomt en rimpelt verder net zo (Ishmul: rivier, fontein, Water Court) | `WATER_CB`, `waterVul`, `waterRand`, `waterOeverOnder` |
-
 | de witte stad (Ishmul, The Caravan, The Heist, Stad 17 tot 20) niet meer zelf omkleuren maar van schijf halen; dat geldt voor iedereen, maar was nodig voor de Chromebook (zie "De tint van een level" in `notities/stad.md`) | `tintHaal`, `tools/tint_bak.py` |
+| elk los 2D-doek (wat het spel een keer bakt) in het werkgeheugen in plaats van op de videochip, ook zonder profiel bij 4 GB of minder; zie "Weg na een herstart van de chip" hieronder | `DOEK_CPU`, `tools/gpu_crash_test.js` |
 
 In Test 102 laadt het spel met het profiel aan alleen de stille plaatjes (6), zonder profiel 14 windsheets.
 
@@ -73,6 +73,25 @@ De schaduwen van de vijanden helemaal uit (Crowd op Always) leverde daarbovenop 
 geen vijanden niets: het profiel zet ze vanaf 7 vijanden al uit. Daarom niet gedaan; kan alsnog als de log na de 75%
 nog vastlopers laat zien.
 
+## Weg na een herstart van de chip (`DOEK_CPU`)
+
+Aanleiding (13-12-2026): nadat de witte stad van schijf kwam zag de Chromebook-speler de huizen weer, maar de deuren,
+Duka, de bar, de slangen en de kar niet. Oorzaak: loopt het geheugen van de videochip vol, dan start Chrome zijn grafische
+kant opnieuw. Het speelveld (`#c`) krijgt dan `contextlost` en `contextrestored` en tekent gewoon verder, en een plaatje
+van schijf pakt de browser zelf opnieuw uit, maar elk doek dat het spel een keer gebakken heeft (`stadBak`,
+`stadDeurWarm`, de silhouetten, de kleuren van de vijanden, de filterkopieen) stond op de chip en komt leeg terug. Het spel
+tekent het nooit opnieuw, dus het blijft weg tot de pagina herlaadt. Daarom hielp het vooraf bakken van de witte stad:
+die platen zijn sindsdien gewone plaatjes.
+
+Nagebootst met `xvfb-run -a node tools/gpu_crash_test.js` (laat de grafische kant crashen met
+`Browser.crashGpuProcess`): zonder de maatregel zijn in Ishmul na de crash de huizen, deuren en mensen weg, alleen de
+palmen, de potten en Amir staan er nog. Met de maatregel is het beeld na de crash gelijk aan ervoor.
+
+De maatregel: met het profiel aan, of bij `navigator.deviceMemory` van 4 of minder, krijgt elk 2D-doek dat niet in de
+pagina staat `willReadFrequently: true` (een omhulsel om `getContext`, vlak na `CB_AAN`). Chrome houdt zo'n doek in het
+werkgeheugen, en dat raakt een herstart van de chip niet. Het spaart bovendien geheugen op de chip, dus de herstart komt
+minder vaak. Het speelveld en de doeken in de pagina (knoppen, winkel) blijven op de chip.
+
 ## Open
 
 - Num Lock bestaat niet op een Chromebook, maar auto-run zit ook op N (Shift+N sprintend), dus dat werkt.
@@ -92,3 +111,7 @@ hangende tab en ook niet van de route, maar van de lijn als geheel. Vermoeden: h
 snelle kanaal wacht erachter, of de wifi van de Chromebook hapert. Daarom kreeg `ping` de pieken met kanaal en wachtrij
 (`ping.l`, zie boven). De vastlopers bij de host vielen in de fase `winkel`: het laden van de winkelkamer, en zolang die
 plaatjes niet binnen zijn krijgt de speler het oude winkelscherm (`wkkKan`, `wkkLaatStap`).
+
+Vervolg (13-12, laat): het oude winkelscherm was weg, maar in de winkelkamer ontbraken plaatjes ("Er ontbreekt een
+plaatje"). De plaatjes van de kamer zelf (bordjes, labels, knoppen, de artikelen) kwamen pas bij het openen; nu laden ze
+mee met het level (`wkkVoorLaad`, zie `notities/laadpoort.md`).
