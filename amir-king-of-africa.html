@@ -92351,10 +92351,12 @@ function mpVijVolgende(q, v){
 let mpBlokOpen = null;                               // welk blok de host open heeft (alleen op dit apparaat)
 const MP_BLOKKEN = [
   { id: 'rondes', naam: 'Rounds',
+    // The Heist: alleen de pauze tussen de rondes (heistHostStap gaat via mpcVolgendeRonde), en die mag korter, vanaf 1 s
+    kaartRijen: { heist: { rijen: ['pauze'], min: { pauze: 1 }, sam: c => c.pauze + ' s between rounds' } },
     sam: c => c.start + (c.start === 1 ? ' enemy' : ' enemies') + ' in round 1, +' + c.erbij + ' per round  ·  ' + c.pauze + ' s between rounds  ·  '
               + c.rek + ' spears in the rack  ·  gourds ' + c.kalebas + '%'
               + (pvp.regels && pvp.regels.kaart === 'raid' ? '  ·  spies: ' + (c.spionnen === 0 ? 'off' : (c.spionnen === 3 ? 'every round' : c.spionnen === 2 ? 'often' : 'sometimes') + ((c.spionAantal || 1) > 1 ? ' x' + c.spionAantal : '')) : ''),
-    rijen: ['start', 'erbij', 'pauze', 'rek', 'kalebas', 'spionnen', 'spionAantal'], niet: ['heist'] },
+    rijen: ['start', 'erbij', 'pauze', 'rek', 'kalebas', 'spionnen', 'spionAantal'] },
   { id: 'winkel', naam: 'Shop',
     sam: c => 'Every ' + c.winkelNa + ' rounds  ·  ' + Math.min(c.goud0, mpGoudMax(500)) + ' starting gold' + (c.winkelEerst ? '  ·  starts in the shop' : '')
               + '  ·  Kivuli: ' + (c.kivuli === 0 ? 'off' : (MP_COOP_RIJEN.find(r => r.k === 'kivVaak').keus.find(x => x[0] === c.kivVaak) || [0, ''])[1].toLowerCase()),
@@ -92391,7 +92393,8 @@ function mpCoopBlokken(coop, I){
     const knop = document.createElement('button'); knop.type = 'button'; knop.className = 'mpblokkop';
     const nm = document.createElement('b'); nm.textContent = B.naam;
     const sam = document.createElement('span'); sam.className = 'sam';
-    if (B.vij) mpVijSamenvat(sam, c); else sam.textContent = B.sam(c);
+    const KR = B.kaartRijen && B.kaartRijen[I.kaart];   // op deze map een deel van de rijen (The Heist: de pauze)
+    if (B.vij) mpVijSamenvat(sam, c); else sam.textContent = (KR ? KR.sam : B.sam)(c);
     const pijl = document.createElement('i'); pijl.textContent = '▸';
     knop.append(nm, sam, pijl);
     knop.onclick = () => { mpBlokOpen = mpBlokOpen === B.id ? null : B.id; mpLobbyToon(); };
@@ -92400,7 +92403,9 @@ function mpCoopBlokken(coop, I){
     if (!blok.classList.contains('open')) continue;   // dicht: de inhoud bouwen we niet eens
     if (B.rijen){
       const doos = document.createElement('div'); doos.className = 'een';
-      mpRijen(doos, MP_COOP_RIJEN.filter(r => B.rijen.includes(r.k)), c, (k, v) => mpWijzig(() => { c[k] = v; }));
+      const rijen = MP_COOP_RIJEN.filter(r => (KR ? KR.rijen : B.rijen).includes(r.k))
+        .map(r => KR && KR.min && r.k in KR.min ? Object.assign({}, r, { min: KR.min[r.k] }) : r);
+      mpRijen(doos, rijen, c, (k, v) => mpWijzig(() => { c[k] = v; }));
       bin.append(doos);
     } else if (B.vij) mpVijRaster(bin, c);
     else if (B.licht){

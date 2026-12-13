@@ -96,8 +96,9 @@ De lijst met 30 konvooien en een cijfer per wapencombinatie staat in `notities/k
 ## The Heist (gebouwd, 13-12-2026)
 
 Een Co-op Survival map (ook Co-op solo): Ishmul met rondes, en elke ronde een karavaan in plaats van vijanden uit de deuren.
-In de lobby `heist` in `MP_KAARTEN.coop`, niet in Random; de blokken Rounds, Scaling, Enemies en Time of day staan er niet
-(`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Alleen overdag (`versies: ['dag']`), geen arena.
+In de lobby `heist` in `MP_KAARTEN.coop`, niet in Random; de blokken Scaling, Enemies en Time of day staan er niet
+(`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Van Rounds staat alleen de pauze tussen de rondes er (`kaartRijen.heist`
+in het blok, vanaf 1 s in plaats van 5; op verzoek, 13-12-2026): `heistHostStap` gaat via `mpcVolgendeRonde`, dus `R.pauze` geldt al. Alleen overdag (`versies: ['dag']`), geen arena.
 
 - **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Elk konvooi heeft een mens en minstens twee hyena's: die trekken de kar (op verzoek, 13-12-2026). Wie er minder had kreeg hyena's bij de dissel (plek 1,0 en 1,6); dat maakte hem zwaarder, dus alles is opnieuw gemeten (300 potjes) en per cijfer opnieuw over de niveaus verdeeld. Niveau 1 en 3 zijn aangevuld met nieuw samengestelde konvooien en de andere tekorten uit de pool; waar een niveau te vol werd vielen de konvooien die het verst van het midden van de band lagen af. Op 13-12-2026 (na de trekkers naast de kar) zijn alle zeventig opnieuw gemeten op de plekken waar het spel ze echt neerzet (`karavaan_puzzel_sim.py --heist`, 600 potjes) en op hun cijfer opnieuw verdeeld, zeven per niveau; de ids volgen het nieuwe niveau. De eerdere metingen gingen uit van de plekken in de lijst, zonder de korte kar en de dissel. Het cijfer staat als commentaar achter elk konvooi (`id`, niveau `n`, `naam`, `stop`, `leden` als
   `[soort, plek in Amir]`, `zakken` als lijst slangsoorten). `HEIST.soort` zet een soort uit de simulatie om in een spawn
