@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 13-12-2026 | Gesprekken met een keuze: tekst bouwt op (gelijk met de stem), E maakt af en gaat verder, de keuze in een menu met de cursor op het veilige antwoord, Esc is nee | E spammen nam de uitdaging aan zonder dat je hem las, en nee zeggen kon alleen door weg te lopen | notities/arenameester.md |
+| 13-12-2026 | De arenameester verraadt in zijn uitdaging niet wat er komt | Wat uit de poorten komt is de verrassing | notities/arenameester.md |
 | 13-12-2026 | Documentatie bijhouden is vast werk van Claude, elke taak (regel 20), met docscheck, een Stop-hook en een GitHub-check als vangnet | Tom wil er niet aan hoeven denken | notities/regels.md |
 | 13-12-2026 | De lore staat in de repo (`notities/lore.md`), het projectdocument verwijst hierheen | Een bron, ook voor sessies die alleen de repo zien | notities/lore.md |
 | 13-12-2026 | De art-afspraken staan in de repo (`notities/art-stijl.md`), `amir-art-workflow.md` in het project verwijst hierheen | Een bron in plaats van twee die uit elkaar lopen | notities/art-stijl.md |

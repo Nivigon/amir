@@ -827,16 +827,16 @@ async function arenaProef(R){
   for (const r of R){ const x = await r.page.evaluate(() => { keys['ArrowRight'] = true; return 0; }); }
   await wacht(1500);
   for (const r of R){ const ok = await r.page.evaluate(() => { keys['ArrowRight'] = false; const m = arnMaat(nowScale()); return world <= m.wx(m.M.poorten.r.binnen); }); meld(ok, r.wie + ': niet terug door de zijpoort'); }
-  // Ready bij Mfalme Mchanga: de eerste E groet, de tweede is Ready; pas als iedereen Ready is begint ronde 1
+  // Ready bij Mfalme Mchanga: E groet, dan kiest iedereen Ready in het menu (amKies); pas als iedereen Ready is begint ronde 1
   for (const r of R) await r.page.evaluate(() => { world = amWx(level.arenaMeester.arena) + 0.9 * CHAR_H * nowScale(); ph = 0; onGround = true; jump = null; facing = -1; });
   meld(await tot(H.page, () => am && am.fase === 'idle', null, 12000), 'Mfalme Mchanga draait zich om als hij in beeld komt, en wacht (' + await H.page.evaluate(() => am && am.fase) + ')');
   for (const r of R){ await tot(r.page, () => am && am.fase === 'idle', null, 8000); await r.page.evaluate(() => eDruk()); }
   await wacht(800);
-  await H.page.evaluate(() => eDruk());
+  await H.page.evaluate(() => amKies(1));
   await wacht(600);
   meld(await H.page.evaluate(() => pvp.coop.arena.klaar[0] && pvp.coop.arena.fase === 'wacht'), 'de host is Ready, de ronde wacht op de gast');
   if (shots){ await wacht(200); await H.page.screenshot({ path: path.join(shots, 'arena_klaar.png') }); }
-  for (const r of R.slice(1)) await r.page.evaluate(() => eDruk());
+  for (const r of R.slice(1)) await r.page.evaluate(() => amKies(1));
   for (const r of R) meld(await tot(r.page, () => pvp.coop.arena && pvp.coop.arena.r === 1 && am && (am.fase === 'lach' || am.fase === 'spreek'), null, 6000), r.wie + ': iedereen Ready: ronde 1, hij lacht');
   const ronde = async (r, wat) => {
     meld(await tot(H.page, rr => pvp.coop.arena.r === rr && pvp.coop.arena.poortenUit >= 3, r, 45000), 'ronde ' + r + ': uit alle drie de poorten kwam iets (' + await H.page.evaluate(() => JSON.stringify(pvp.coop.arena.plan)) + ')');
