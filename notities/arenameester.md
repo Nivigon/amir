@@ -49,8 +49,25 @@ De beestenpoorten zitten in de plaat zelf; `amPoortTeken` (in `arnTeken`) knipt 
 rechthoek, `AM.poort`), vult hem met het donker van de gang en tekent het hek uit de plaat erover, omhoog geschoven.
 Hyena's kunnen in de arena niet voorbij de zijpoorten (`hyMove`).
 
-Testen: `node tools/arenameester_test.js [uitmap]` speelt het hele verloop en maakt schermafdrukken.
+Testen: `node tools/arenameester_test.js [uitmap]` speelt het hele verloop en maakt schermafdrukken. De opstapjes naar de
+looprand zijn uit Stad 19 (13-12-2026): iedereen staat op de arenavloer, de looprand is niet te halen.
+
+## In Co-op (ARN_COOP, 13-12-2026)
+
+Dezelfde arena en dezelfde Mfalme Mchanga zitten als strook in Co-op op Ishmul; de uitleg van de reeks (de Water Court, het
+ritme, de rondes, de berichten) staat in `notities/multiplayer.md`, "De arena van Ishmul". Wat er aan hem anders is (`amCoop()`):
+
+- E bij hem: de eerste E groet en geeft de uitdaging (`AM.tekst.vraagCoop`, alleen tekst), de tweede is Ready (`arnKlaarDruk`),
+  nog een E is weer niet. Pas als iedereen Ready is (de host telt, `arnK`) begint ronde 1 met de lach, de toespraak en zijn
+  wandeling, bij iedereen tegelijk (`arnR`). Zijn wolk zegt hoeveel er Ready zijn (`arnVraagTekst`).
+- Hij beslist niets meer zelf: geen eigen win-telling, geen verlies-regel, en uit een beestenpoort komt wat de host in het plan
+  heeft (`amPoortStap` roept `arnSpawnPoort`; bij een gast alleen het hek). Ronde 2 en 3 opent hij vanaf de tribune: de banner,
+  het juichen en dan elke poort op zijn tijd (`am.coopNa`, `ARN_COOP.poortNa`). Na een gewonnen ronde komt hij niet terug
+  (`terug` alleen buiten Co-op); de banner zegt "Round won!" met "Round n of 3", na de derde "Arena conquered!".
+- Wat uit een poort komt vervaagt uit het donker (`amIn`), nu ook slangen en fosfor; de chasers vervagen in `ARN_COOP.chaserIn`.
+- De banner staat in Co-op lager (0,3 van het scherm), onder de balk met de ronde en het goud.
 
 ## Open
 
-- Hij spreekt het publiek toe naar de kant van Amir; een tweede ronde is dezelfde uitdaging (nog geen oplopende rondes).
+- Hij spreekt het publiek toe naar de kant van Amir.
+- Tussen de rondes in Co-op roept hij zonder stem (geen nieuwe voice files voorlopig): alleen de banner en het publiek.

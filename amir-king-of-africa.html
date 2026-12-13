@@ -9780,8 +9780,9 @@ const STAD_18 = {
 };
 // Stad 19: The Arena. Het testlevel van de co-op arena achter de Water Court (concept: claude/arena_concept.md in het
 // project, de plaat en de zijpoorten in design/arena/, zie ARN). Om doorheen te lopen: je komt uit de rechter zijpoort, het
-// hek kruipt achter je dicht, beneden de arenavloer met drie beestenpoorten, boven de looprand met publiek. Twee opstapjes
-// (OPBLOK) tegen de muur (op verzoek, 12-12-2026) om op de looprand te springen; eraf met twee keer omlaag. Geen vijanden.
+// hek kruipt achter je dicht, beneden de arenavloer met drie beestenpoorten, boven de looprand met publiek. De opstapjes
+// naar de looprand zijn er weer uit (op verzoek, 13-12-2026): iedereen staat op de arenavloer, de looprand is niet te halen.
+// Geen vijanden behalve die van de arenameester. Dezelfde arena zit in Co-op op Ishmul (ARN_COOP).
 const STAD_19 = {
   name: 'Stad 19: The Arena',
   tint: 'wit',
@@ -9794,7 +9795,6 @@ const STAD_19 = {
   arenaMeester: { arena: 1500 },                    // de arenameester, tussen de linker en de middelste beestenpoort (AM)
   stad: { paleis: 40000, seed: 1912, gevels: [], lucht: { wolken: true, vogels: 'wit', gloed: true } },   // het paleis ver buiten beeld: de tribune is de achtergrond
   grondSoort: [ {van: 2000, tot: -8000, soort: 'plein'} ],   // de pleinvloer van Nyundo (Stad 6)
-  opblokken: [ {arena: 2620, k: 'hoog'}, {arena: 2450, k: 'midden'}, {arena: 2280, k: 'laag'} ],   // tegen de muur tussen de middelste en de rechter beestenpoort: een trap naar de looprand (OPBLOK)
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
   voorgrond: false, spawns: [],
   cliffs: [ {x: -100000} ], ends: [], tips: []
@@ -24249,6 +24249,7 @@ function endWall(){
   if (!level || !level.cliffs || !level.cliffs.length) return -Infinity;
   if (holstamDenBij(world)) return -Infinity;      // in het hol van een holle stam
   if (level.binnen && binnenBij(world)) return -Infinity;   // binnen een huis (zie "binnen"): de muren van het huis, geen klif
+  if (arnStrook() && arnStrookIn(world)) return -Infinity;   // in de arena van Co-op: de zijpoorten, geen klif (ARN_COOP)
   huisMargeStap();
   let m = -Infinity;
   for (const c of level.cliffs){ const x = c.x + (c.voor || 0) * CHAR_H * nowScale(); if (x > m) m = x; }   // voor: de grens ligt voor de wand, tegen het decor
@@ -43554,6 +43555,8 @@ function stadTrapE(){
 function stadTrapStap(realDt){
   const F = stadTrapFade; if (!F) return;
   const T = F.T || STAD_TRAP;                    // F.T: de wissel bij een knooppunt (straatKnoopGa) heeft eigen tijden
+  // F.vries: eerst nog zoveel s stilstaan zonder fade (de arenapoort van de Water Court takelt op, vriesStap, ARN_COOP)
+  if (F.vries > 0){ F.vries = Math.max(0, F.vries - realDt); if (F.vriesStap) F.vriesStap(1 - F.vries / (F.vriesDuur || 1)); return; }
   F.t += realDt;
   if (!F.gewisseld && F.t >= T.uit){
     F.camX0 = camEase !== null ? camEase : world; F.camY0 = camY;   // de glijvlucht begint waar de camera nu staat
@@ -43566,6 +43569,7 @@ function stadTrapStap(realDt){
     if (F.binnen) F.camX0 = camCfg() ? F.doel.x + camVoor : F.doel.x;   // een huis in of uit: de camera springt mee (zie "binnen")
     facing = F.doel.face; camVorig = null; F.gewisseld = true;
     knock = 0; glij = 0;                         // geen terugstoot of glijden dat je van het balkon duwt
+    if (F.na) F.na();                            // wat er bij de wissel nog moet (de arena van Co-op: arnBinnen, arnTerug)
     if (gkFase) gkReset();                       // een grondklap in de lucht landt hier nooit (onGround staat al aan): anders hangt hij voorgoed in het tussenframe
   }
   if (F.t >= T.uit + T.glij + T.in) stadTrapFade = null;
@@ -47583,6 +47587,7 @@ function wachtPoortBij(){
 }
 function wachtPoortE(){
   if (!wachtPoortBij()) return false;
+  if (pvp && pvp.coop && arnPoortE()) return true;  // de arena is aan de beurt: hier zeg je Ready (ARN_COOP)
   wachtPoortZeg = performance.now() + 4000;
   wachtZeg('poort', 'poort');
   return true;
@@ -47619,6 +47624,8 @@ function wachtPoortTeken(groundY, scale, cx){
   if (gq && performance.now() < wachtGal.zeg && !wachtSlaapt(gq)) wachtWolkTeken(gq.x, 'No one goes in there.', false, groundY, scale, cx);
   const i = wachtRol('poort'); if (i < 0) return;
   const q = level.stadswachten[i];
+  const w = pvp && pvp.coop ? wcNu() : null;
+  if (w && w.arena){ wachtWolkTeken(q.x, arnPoortTekst(), !pvp.coop.mijnKlaar && w.fase === 'open', groundY, scale, cx); return; }   // de arenapoort (ARN_COOP)
   const t = performance.now() < wachtPoortZeg ? "At this moment you can't go further into Ishmul" : wachtPoortBij() ? 'Press E to talk' : '';
   if (t) wachtWolkTeken(q.x, t, false, groundY, scale, cx);
 }
@@ -51398,18 +51405,27 @@ function arnLaad(){
   arnMeta = ARN_META;                              // de maten staan in de code, zodat plaat en maten altijd samen live gaan
 }
 function arnLaadLevel(lv){ if (lv && lv.arenaPlaat) arnLaad(); amLaadLevel(lv); }   // en de arenameester (AM)
-function arnAan(){ return !!(level && level.arenaPlaat && arnMeta && arnImgs); }
-function arnReset(){ arnT0 = 0; arnStartLv = null; amReset(); }
+function arnAan(){ return !!(level && level.arenaPlaat && arnMeta && arnImgs && arnStrookIn(world)); }
+// de arena als strook van een groter level (Co-op op Ishmul, ARN_COOP): ver van de straat, en alleen daar geldt hij
+// (de klem, de camera, het publiek, de arenameester). In Stad 19 is het hele level de arena
+function arnStrook(){ return !!(level && level.arenaPlaat && level.arenaPlaat.strook); }
+function arnStrookIn(x){ return !arnStrook() || Math.abs(x - level.arenaPlaat.x) < ARN_COOP.zone; }
+function arnReset(){ arnT0 = 0; arnStartLv = null; arnBinnenT = 0; amReset(); }
 // plaatpixels naar wereld: k wereld-px per plaatpixel, L de wereld-x van de linkerrand van de plaat
 function arnMaat(scale){
   const M = arnMeta, k = CHAR_H * scale / M.amir;
   return { M, k, L: level.arenaPlaat.x - M.w / 2 * k, wx: px => level.arenaPlaat.x + (px - M.w / 2) * k };
 }
 // het hek van de zijpoort: 0 dicht, 1 open (OPEN uit de bouw: 0,72 van de opening)
-let arnLv = null;
+let arnLv = null, arnBinnenT = 0;                  // arnBinnenT: wanneer het team van Co-op de arena in kwam (arnBinnen)
 function arnLift(kant){
   if (kant !== 'r') return amZij();                 // de linker: dicht, behalve als de arenameester erdoor gaat (AM)
   const D = ARN.dicht;
+  if (arnStrook()){                                 // Co-op: dicht tot het team erdoor komt, dan kruipt het achter hen dicht
+    if (!arnBinnenT) return 0;
+    const t = (performance.now() - arnBinnenT) / 1000 - D.wacht;
+    return t <= 0 ? D.van : D.van * Math.pow(1 - Math.min(1, t / D.duur), D.macht);
+  }
   if (arnLv !== level){ arnLv = level; arnT0 = 0; }                   // een nieuw level: het hek begint weer open
   if (!arnT0){
     if (laadWacht || !running) return D.van;
@@ -51430,11 +51446,25 @@ let arnStartLv = null;
 function arnKlem(){
   if (!arnAan() || sandbox) return;
   const m = arnMaat(nowScale()), P = m.M.poorten;
-  if (arnStartLv !== level && running && !laadWacht){   // de start: net buiten de rechter boog, hij is er net uitgelopen
+  if (!arnStrook() && arnStartLv !== level && running && !laadWacht){   // de start: net buiten de rechter boog, hij is er net uitgelopen (Co-op: arnGa zet het team neer)
     arnStartLv = level; world = m.wx(P.r.deur) - ARN.dicht.uit * CHAR_H * nowScale();
   }
   const marge = ARN.binnen * CHAR_H * nowScale();
   world = Math.max(m.wx(P.l.binnen) + marge, Math.min(m.wx(P.r.binnen) - marge, world));   // niet de poort in: tot net voor de gevel (Tom, 12-12)
+}
+// de looprand draagt in Co-op de chaser (vloerDun, zoals de dunne platen van The Raid): hij verschijnt er en springt eraf (ARN_COOP)
+function arnVloerDun(x, h){
+  if (!arnStrook() || !arnAan()) return -Infinity;
+  for (const p of arnPlats(nowScale())) if (x > p.left && x < p.right && h >= p.topH - STAD.vijandMarge) return p.topH;
+  return -Infinity;
+}
+// Co-op (de strook): geen vijand door een zijpoort naar buiten, ook niet een slang, een chaser of een groep fosfor
+function arnVijandKlem(){
+  if (!arnStrook() || !arnAan() || sandbox) return;
+  const m = arnMaat(nowScale()), P = m.M.poorten, l = m.wx(P.l.binnen) + 60, r = m.wx(P.r.binnen) - 60;
+  for (const L of [snakes, scorps, hyenas, bandieten, schildmannen, fosforSlangen, zweepmannen, kooimannen, kruisbogen])
+    for (const v of L) if (v && arnStrookIn(v.x)) v.x = Math.max(l, Math.min(r, v.x));
+  for (const g of fosforGroepen) if (g && g.c != null && arnStrookIn(g.c)) g.c = Math.max(l, Math.min(r, g.c));
 }
 function arnCamKlem(c){
   if (!arnAan()) return c;
@@ -51537,6 +51567,7 @@ const AM = {
     groet2: 'You again? Good! The sand remembers you.',
     kort1: 'Jambo, fighter!', kort2: 'Hah! Look who comes!',
     vraag: 'Three gates, three hungry hyenas. Kill them all and Ishmul will chant your name. Do you accept?',
+    vraagCoop: 'Three rounds, three gates. Survive them all and Ishmul will chant your names. Are you ready?',   // Co-op (ARN_COOP), alleen tekst
     aankondiging: 'People of Ishmul! A new fighter steps onto the sand! Who will fall today? Let the fight... BEGIN!',
     succes: 'Bahati njema, little one... you will need it.',
     win: 'The sand drinks! Ishmul, cheer for this one!',
@@ -51639,6 +51670,8 @@ function amBij(){
 // E: praten, en de uitdaging aannemen
 function amE(){
   if (!amAan() || !am || !amBij()) return false;
+  if (amCoop() && (am.fase === 'vraag' || am.fase === 'groet')){ arnKlaarDruk(); return true; }   // Co-op: E is Ready (of weer niet), iedereen moet (ARN_COOP)
+  if (amCoop() && !(pvp.coop.arena && pvp.coop.arena.fase === 'wacht')) return false;   // de rondes lopen al
   if (am.fase === 'idle'){
     amNaarAmir(); amFase('groet'); amAnim('praatIn', 'praat');
     amZeg(am.gesproken++ ? 'groet2' : 'groet1');
@@ -51654,7 +51687,7 @@ function amE(){
 function amZij(){ return am && am.lv === level ? am.zij : 0; }
 function amStap(dt){
   if (!level || !level.arenaMeester || sandbox){ if (am) am = null; amPubStap(false); return; }
-  if (!amAan()) return;
+  if (!amAan()){ amPubStap(false); return; }        // Co-op: het team is (nog) niet in de arena (ARN_COOP)
   amPubStap(running && !laadWacht);                // het publiek: zolang het level speelt
   if (!am || am.lv !== level) amBouw();
   const A = CHAR_H * nowScale(), M = arnMeta, P = M.poorten, vPx = AM.v * M.amir;
@@ -51700,21 +51733,29 @@ function amStap(dt){
     }
   }
   if (f === 'weg' || f === 'vecht') amPoortStap(dt);
-  // de ronde: alle drie dood
-  if (f === 'vecht' || f === 'weg'){
+  // de ronde: alle drie dood (in Co-op beslist de host, arnHostStap)
+  if ((f === 'vecht' || f === 'weg') && !amCoop()){
     am.hy = am.hy.filter(h => h.state !== 'gone' && hyenas.indexOf(h) >= 0 && h.state !== 'dood');
     if (f === 'vecht' && am.poortT.every(t => t === 'uit') && !am.hy.length && !dead) amFase('gewonnen');
     if (dead && !am.verloren){ am.verloren = true; amZeg('verlies'); }
   }
   if (am.fase === 'gewonnen'){
-    if (am.faseT >= 0.9 && !am.winGezegd){ am.winGezegd = true; amJuich(); am.ronde++; amZeg('win'); am.banner = 'Round won!'; am.bannerT = 3.6; am.poortDoel = [0, 0, 0]; amHek(); }
-    if (am.faseT >= AM.terugNa){
+    if (am.faseT >= 0.9 && !am.winGezegd){
+      am.winGezegd = true; amJuich(); am.ronde++; amZeg('win'); am.banner = 'Round won!'; am.bannerT = 3.6; am.poortDoel = [0, 0, 0]; amHek();
+      if (amCoop()){                                 // Co-op: de stand van de drie rondes (ARN_COOP)
+        const r = am.coopR || am.ronde, laatst = r >= ARN_COOP.rondes;
+        am.banner = laatst ? 'Arena conquered!' : 'Round won!';
+        am.bannerSub = laatst ? 'Back to the Water Court' : 'Round ' + r + ' of ' + ARN_COOP.rondes;
+      }
+    }
+    if (am.faseT >= AM.terugNa && !amCoop()){           // Co-op: hij blijft op de tribune, de host kondigt de volgende ronde aan
       am.winGezegd = false; am.poortT = [null, null, null]; am.verloren = false; am.enc = null;
       am.px = P.l.deur - 90; am.alpha = 0; am.flip = false; amFase('terug'); amAnim('loop'); am.zijDoel = AM.zij.open; amHek();
     }
   }
-  // de hyena's komen uit het donker van hun poort
-  for (const h of hyenas) if (h.amIn != null && h.amIn < 1 && h.state !== 'dood'){ h.amIn = Math.min(1, h.amIn + dt / 0.7); h.alpha = h.amIn; }
+  // de hyena's komen uit het donker van hun poort (in Co-op ook de slangen, en de chasers uit het publiek)
+  for (const L of [hyenas, snakes, fosforSlangen, bandieten])
+    for (const h of L) if (h.amIn != null && h.amIn < 1 && h.state !== 'dood' && h.state !== 'dying'){ h.amIn = Math.min(1, h.amIn + dt / (L === bandieten ? ARN_COOP.chaserIn : 0.7)); h.alpha = h.amIn; }
 }
 // een set is klaar (zonder lus): de volgende stap van zijn reeks
 function amKlaar(nm){
@@ -51726,14 +51767,16 @@ function amKlaar(nm){
 }
 // de beestenpoorten tijdens zijn wandeling: optakelen, en uit elke open poort een hyena
 function amPoortStap(dt){
-  const t = am.fase === 'weg' ? am.faseT : 99;
+  const coopNa = am.coopNa;                         // Co-op, ronde 2 en 3: elke poort op zijn eigen tijd na de banner (ARN_COOP.poortNa)
+  const t = coopNa || am.fase === 'weg' ? am.faseT : 99;
   for (let i = 0; i < 3; i++){
     if (am.poortT[i] === null){
-      const na = AM.poortNa[i];
+      const na = coopNa ? coopNa[i] : AM.poortNa[i];
       const langs = am.px < AM.poorten[i] - AM.poortLangs * arnMeta.amir;
       if ((na !== null && t >= na) || (na === null && (langs || am.fase === 'vecht'))){ am.poortT[i] = 'op'; am.poortDoel[i] = 1; amHek(); }
     } else if (am.poortT[i] === 'op' && am.poort[i] >= 0.85){
       am.poortT[i] = 'uit';
+      if (amCoop()){ if (pvp.host) arnSpawnPoort(i); continue; }   // Co-op: de host zet neer wat er in deze ronde uit deze poort komt
       const x = amWx(AM.poorten[i]);
       const h = makeHyena(x, x > world ? 1 : -1, am.enc || (am.enc = { laughed: false, lachT: Infinity }));
       h.base = vloerBij(x, 0); h.alpha = 0; h.amIn = 0; h.threatT += 0.6 * i;
@@ -51880,7 +51923,10 @@ function amNaTeken(groundY, scale, cx){
     let tekst = am.zegT > 0 ? am.zeg : '';
     const gesprek = amBij() && (am.fase === 'groet' || am.fase === 'vraag');   // het gesprek met Amir: het dialoogvenster onderin (AM_PANEEL)
     amBalkVerberg(gesprek);
-    if (gesprek){ amPaneel(am.fase === 'vraag' ? AM.tekst.vraag : (tekst || AM.tekst.vraag), am.fase === 'vraag'); tekst = ''; }
+    if (gesprek){                                     // in Co-op vraagt hij of iedereen Ready is, met de stand (arnVraagTekst)
+      const vr = amCoop() ? arnVraagTekst() : AM.tekst.vraag;
+      amPaneel(am.fase === 'vraag' ? vr : (tekst || vr), am.fase === 'vraag'); tekst = '';
+    }
     else if (am.fase === 'idle' && amBij() && !tekst) tekst = 'Press E to talk';
     if (tekst) kivWolk(nx, kop - 10 - nh, tekst, 1);
     else if (am.fase === 'idle' && !gesprek){                      // een gouden ! zolang hij op je wacht
@@ -51901,16 +51947,270 @@ function amNaTeken(groundY, scale, cx){
   }
   if (am.bannerT > 0 && am.banner){                                // de melding van de ronde, groot bovenin
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const fs = Math.round(cv.height * 0.075), y = cv.height * 0.2;
+    const fs = Math.round(cv.height * 0.075), y = cv.height * (amCoop() ? 0.3 : 0.2);   // in Co-op onder de balk met de ronde en het goud
     ctx.globalAlpha = Math.min(1, am.bannerT / 0.5, (3.6 - am.bannerT) / 0.25 + 0.01);
     ctx.font = 'bold ' + fs + 'px "Bree Serif", Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = fs * 0.12; ctx.strokeStyle = '#3a2210'; ctx.strokeText(am.banner, cv.width / 2, y);
     ctx.fillStyle = '#ffd25a'; ctx.fillText(am.banner, cv.width / 2, y);
     ctx.font = Math.round(fs * 0.36) + 'px "Bree Serif", Georgia, serif'; ctx.lineWidth = fs * 0.05;
-    const sub = 'Round ' + am.ronde + '  |  talk to the Arena Master for the next one';
+    const sub = am.bannerSub != null ? am.bannerSub : 'Round ' + am.ronde + '  |  talk to the Arena Master for the next one';
     ctx.strokeText(sub, cv.width / 2, y + fs * 0.75); ctx.fillStyle = '#f6e8c8'; ctx.fillText(sub, cv.width / 2, y + fs * 0.75);
     ctx.restore();
   }
+}
+
+// ---- de arena in Co-op: Ishmul, via de Water Court naar Mfalme Mchanga (ARN_COOP, Tom, 13-12-2026) ----
+// In Co-op Survival en Survival (Co-op solo) op Ishmul zit de arena van Stad 19 als strook in het level, ver van de straat
+// (arenaPlaat.strook, zie ARN): zo blijft alles van het potje staan (goud, spullen, de ronde). Of hij komt en wanneer,
+// staat in de lobby (blok Arena: arena, arenaEerst, arenaRitme). Is het na een bezoek aan de Water Court zijn beurt, dan staat
+// op het bord "The arena is calling" met een pijl naar de stadspoort aan het eind van de Water Court; Ready zeg je bij de wacht
+// daar (rol 'poort', arnPoortE), zoals bij de guard aan de andere kant. Is iedereen Ready, dan staat alles stil, takelt die
+// poort traag op, fade naar zwart en het team komt de rechter zijpoort van de arena uit (arnGa, arnBinnen). Daar zegt iedereen
+// Ready bij Mfalme Mchanga (arnKlaarDruk), en dan drie rondes (arnPlan): drie hyena's; drie slangen uit de knikkerzak (een groep
+// fosfor telt als een); een slang en twee hyena's, met drie chasers die van de looprand springen. Tussen de rondes roept hij
+// vanaf de tribune: de banner, het publiek juicht, een korte pauze, de poorten weer open. Na de derde: terug naar de Water Court
+// om te winkelen (arnUit, arnTerug), en daarna zoals altijd Ready bij de guard en terug naar Ishmul.
+// De host beslist (de rondes, Ready, wat eruit komt, de spawns): berichten arnGa, arnK, arnR, arnW, arnUit; een gast stuurt
+// alleen arnKlaar. Neer en revive zoals altijd in Co-op; iedereen neer is game over.
+const ARN_COOP = {
+  x: -40000,              // het midden van de plaat: ver van Ishmul (tot -6500), de winkel (-21700) en de kamers (-26600)
+  zone: 9000,             // zo ver van het midden geldt de arena (arnStrookIn)
+  vries: 2.6,             // zo lang staat alles stil terwijl de arenapoort van de Water Court optakelt (s)
+  fade: { uit: 1.1, glij: 0.25, in: 1.1, dim: 1 },
+  rij: 0.55,              // het team komt naast elkaar de zijpoort uit (en terug in de Water Court), zoveel Amir uit elkaar
+  pauze: 4.5,             // na een gewonnen ronde: zo lang tot de banner van de volgende (s)
+  poortNa: [1.6, 2.4, 3.2],   // ronde 2 en 3: zo lang na de banner gaat elke beestenpoort open (s)
+  chasers: [820, 2000, 3180], // ronde 3: waar de chasers op de looprand uit het publiek komen (plaatpixels)
+  chaserNa: 1.6,          // ronde 3: zo lang nadat de laatste poort leeg is springt de eerste chaser (s)
+  chaserTussen: 0.9,      // en de volgende telkens zoveel later (s)
+  chaserIn: 0.5,          // zo lang vervaagt een chaser uit het publiek tevoorschijn, terwijl hij al hurkt (s)
+  uitNa: 6.5,             // na de derde ronde: zo lang tot de fade terug naar de Water Court (s)
+  wcPoort: 5450,          // de stadspoort aan het eind van de Water Court (pleinpoorten van Ishmul): de poort naar de arena
+  terug: 4900,            // waar het team in de Water Court terugkomt: voor de arenapoort, links van zijn wacht (wereld-x)
+  slangen: ['groen', 'zwart', 'knock', 'fosfor'],   // de slangen van ronde 2 en 3: een dubbele knikkerzak (regel 16), elke soort twee keer
+  rondes: 3,
+  ritme: [[1, '1x Ishmul, 1x arena'], [2, '2x Ishmul, 1x arena'], [3, '3x Ishmul, 1x arena'], [4, '4x Ishmul, 1x arena']]
+};
+// speelt deze Co-op de arena (Survival op Ishmul, met de arena in het level)
+function amCoop(){ return !!(pvp && pvp.coop && !pvp.coop.ep && arnStrook()); }
+// staan de regels de arena toe (Co-op Survival of solo op Ishmul, met de arena aan): dan krijgt het level de strook (mpCoopStart)
+function arnCoopRegel(R){ return !!(R && R.modus === 'coop' && R.kaart === 'ishmul' && R.coop && R.coop.arena); }
+// de host, bij elk gewoon bezoek aan de Water Court: is het nu de beurt van de arena? Het ritme uit de lobby: na arenaRitme keer
+// terug naar Ishmul een keer de arena; met arenaEerst begint het met de arena. Het bezoek na de arena telt niet mee
+function arnCoopKomt(){
+  const C = pvp.coop, R = pvp.regels.coop;
+  if (!amCoop() || !wcKaart()) return false;
+  C.wcBezoek = (C.wcBezoek || 0) + 1;
+  const n = C.wcBezoek, r = Math.max(1, R.arenaRitme || 2);
+  return R.arenaEerst ? (n - 1) % (r + 1) === 0 : n % (r + 1) === 0;
+}
+// de stadspoort aan het eind van de Water Court: de poort naar de arena
+function arnWcPoort(){ return pleinPoorten().find(p => Math.abs(p.x - ARN_COOP.wcPoort) < 50) || null; }
+function arnStaatNieuw(){ return { r: 0, fase: 'wacht', klaar: {}, t: 0, plan: [null, null, null], lijst: [], poortenUit: 0, chasers: 0, chT: 0 }; }
+// iedereen Ready bij de wacht van de arenapoort (bij de host uit mpcWinkelKlaar, bij een gast op arnGa): de winkel is uit,
+// alles staat stil, de poort takelt op, en de fade zet iedereen in de rechter zijpoort van de arena (arnBinnen)
+function arnGa(){
+  const C = pvp.coop, w = C && C.wc; if (!w || w.fase === 'arena') return;
+  w.fase = 'arena';
+  arnPoortZeg = { soort: 'wacht', tot: performance.now() + 4000 };
+  mpcWinkelUit(true);                                // Kivuli weg, het rek vol; de Water Court gaat pas dicht bij de wissel
+  C.arena = arnStaatNieuw();
+  if (pvp.host) C.fase = 'arena';
+  const p = arnWcPoort(), m = arnMaat(nowScale()), A = CHAR_H * nowScale();
+  const x = m.wx(m.M.poorten.r.deur) - (ARN.dicht.uit + 0.3 + pvpStartSlot() * ARN_COOP.rij) * A;
+  if (p) p.hekOpen = 0;
+  amHek();
+  stadTrapFade = { t: 0, gewisseld: false, binnen: true, T: ARN_COOP.fade, vries: ARN_COOP.vries, vriesDuur: ARN_COOP.vries,
+                   vriesStap: u => { if (p) p.hekOpen = u * u * (3 - 2 * u); },   // langzaam los, langzaam boven
+                   doel: { x, h: 0, face: -1 }, na: arnBinnen };
+}
+// de wissel naar de arena (in stadTrapStap): de Water Court dicht, het hek van de zijpoort kruipt achter het team dicht
+function arnBinnen(){
+  wcDicht(); delete level.randZicht; wcRandZak = false;
+  const p = arnWcPoort(); if (p) p.hekOpen = 0;
+  amReset(); am = null;
+  arnBinnenT = performance.now() + ARN_COOP.fade.in * 500;
+  invuln = Math.max(invuln, 2);
+  pvpBanner('Talk to the Arena Master (E)', 5);
+}
+// E bij Mfalme Mchanga als hij de uitdaging gaf: Ready, of weer niet. De host telt (arnKlaarZet), iedereen ziet de stand (arnK)
+function arnKlaarDruk(){
+  const A = pvp.coop.arena; if (!A || A.fase !== 'wacht') return;
+  const aan = !A.klaar[pvp.mij];
+  A.klaar[pvp.mij] = aan;
+  if (pvp.host) arnKlaarZet(pvp.mij, aan); else pvpZend({ t: 'arnKlaar', aan });
+  if (aan) mpcZeg('klaar');
+}
+function arnKlaarZet(p, aan){
+  const A = pvp.coop.arena; if (!A || A.fase !== 'wacht') return;
+  A.klaar[p] = !!aan; pvpZend({ t: 'arnK', k: A.klaar });
+}
+// wat hij in zijn wolk zegt als je bij hem staat en hij de uitdaging gaf
+function arnVraagTekst(){
+  const A = pvp.coop.arena, n = pvp.spelers.filter(p => A && A.klaar[p]).length, N = pvp.spelers.length;
+  if (A && A.klaar[pvp.mij]) return N > 1 ? 'Ready! Waiting for your team (' + n + '/' + N + ')  (E: not ready)' : 'Ready!';
+  return AM.tekst.vraagCoop + (N > 1 && n ? '  (' + n + '/' + N + ' ready)' : '');   // E staat op de knop van het venster (amPaneel)
+}
+// de host, elk beeld met de fase 'arena' (vanuit mpcHostStap, na de doden): Ready, de rondes en het eind
+function arnHostStap(dt){
+  const C = pvp.coop, A = C.arena; if (!A) return;
+  A.t += dt;
+  if (A.fase === 'wacht'){
+    if (!stadTrapFade && arnAan() && pvp.spelers.every(p => A.klaar[p])) arnRondeZend(1);
+    return;
+  }
+  if (A.fase === 'vecht'){
+    if (A.r === 3 && A.poortenUit >= 3 && A.chasers < ARN_COOP.chasers.length){   // ronde 3: de chasers van de looprand
+      A.chT += dt;
+      if (A.chT >= ARN_COOP.chaserNa + A.chasers * ARN_COOP.chaserTussen) arnChaserSpawn(A.chasers++);
+    }
+    const alles = A.poortenUit >= 3 && (A.r !== 3 || A.chasers >= ARN_COOP.chasers.length);
+    if (alles && !A.lijst.some(arnLeeft) && pvp.spelers.some(p => !mpcDood(p))){
+      mpcGoudIedereen(MPC.rondeGoud, 'arena round won');
+      pvpZend({ t: 'arnW', r: A.r }); arnWin(A.r);
+    }
+    return;
+  }
+  if (A.fase === 'gewonnen'){
+    if (A.r < ARN_COOP.rondes && A.t >= ARN_COOP.pauze) arnRondeZend(A.r + 1);
+    else if (A.r >= ARN_COOP.rondes && A.t >= ARN_COOP.uitNa){
+      const g = mpcWinkelGeheimKans(), kv = kivBesluit();
+      pvpZend({ t: 'arnUit', g, kv }); arnUit(g, kv);
+    }
+  }
+}
+// leeft een vijand uit het plan nog (en staat hij nog in zijn lijst: een opgeruimde lijst telt als dood)
+function arnLeeft(o){ return mpcLeeft(o) && [hyenas, snakes, fosforSlangen, bandieten].some(L => L.includes(o)); }
+function arnRondeZend(r){
+  const A = pvp.coop.arena;
+  A.plan = arnPlan(r); A.poortenUit = 0; A.chasers = 0; A.chT = 0; A.lijst = [];
+  pvpZend({ t: 'arnR', r }); arnRonde(r);
+}
+// een ronde begint, bij iedereen: de eerste met de lach, de toespraak en zijn wandeling naar de linker zijpoort (de poorten
+// gaan onderweg open, AM), de volgende vanaf de tribune: de banner, het publiek juicht, en de poorten op hun tijd (coopNa)
+function arnRonde(r){
+  const C = pvp.coop; if (!C) return;
+  const A = C.arena || (C.arena = arnStaatNieuw());
+  A.r = r; A.fase = 'vecht'; A.t = 0;
+  pvpBanner('');
+  if (!level || !level.arenaMeester) return;
+  if (!am || am.lv !== level) amBouw();
+  am.coopR = r; am.coopNa = null; am.poortT = [null, null, null]; am.verloren = false; am.winGezegd = false; am.bannerSub = null;
+  if (r === 1){ amNaarAmir(); amFase('lach'); amAnim('lach'); am.lachTot = amZeg('lach', 'none') - 0.3; am.zeg = ''; return; }
+  am.alpha = 0; am.px = arnMeta.poorten.l.deur - 90;   // hij staat op de tribune
+  am.coopNa = ARN_COOP.poortNa.slice(); amFase('vecht');
+  am.banner = 'Round ' + r; am.bannerSub = r >= ARN_COOP.rondes ? 'The last round!' : 'Round ' + r + ' of ' + ARN_COOP.rondes; am.bannerT = 3.6;
+  amJuich();
+}
+// een ronde gewonnen, bij iedereen: de win-regel, het publiek, de banner en de poorten dicht (in amStap, fase gewonnen)
+function arnWin(r){
+  const A = pvp.coop && pvp.coop.arena; if (A){ A.fase = 'gewonnen'; A.t = 0; A.r = r; }
+  if (!am) return;
+  am.coopR = r; am.coopNa = null; am.winGezegd = false; amFase('gewonnen');
+}
+// wat er per ronde uit de drie beestenpoorten komt (de host)
+function arnPlan(r){
+  if (r === 1) return ['hyena', 'hyena', 'hyena'];
+  if (r === 2) return [arnSlangKnikker(), arnSlangKnikker(), arnSlangKnikker()];
+  const l = [arnSlangKnikker(), 'hyena', 'hyena'];   // welke poort de slang krijgt: geschud (dat is een plek, geen kans)
+  for (let i = l.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+  return l;
+}
+// de knikkerzak van de arenaslangen (regel 16): elke soort twee keer, zonder terugleggen, over het hele potje (pvp.coop)
+function arnSlangKnikker(){
+  const C = pvp.coop;
+  if (!C.arnZak || !C.arnZak.length){
+    C.arnZak = ARN_COOP.slangen.concat(ARN_COOP.slangen);
+    for (let i = C.arnZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [C.arnZak[i], C.arnZak[j]] = [C.arnZak[j], C.arnZak[i]]; }
+  }
+  return C.arnZak.pop();
+}
+// de host: uit beestenpoort i komt wat het plan zegt, vervagend uit het donker (amIn, zoals de hyena's in Stad 19)
+function arnSpawnPoort(i){
+  const A = pvp.coop && pvp.coop.arena; if (!A) return;
+  const k = A.plan[i] || 'hyena', x = amWx(AM.poorten[i]), side = x > world ? 1 : -1;
+  let o;
+  if (k === 'hyena') o = mpcMaak({ k: 'hyena', hard: false }, x, side, 0);
+  else if (k === 'fosfor') o = fosforGroep(x, side, 0, false).leden;
+  else { const s = makeSnake(k); s.x = x; s.side = side; s.base = 0; snakes.push(s); o = s; }
+  if (!o) return;
+  mpcNaMaak(o, { k: k === 'hyena' ? 'hyena' : 'slang', hard: k !== 'hyena' && k !== 'groen' }, null);
+  for (const e of (Array.isArray(o) ? o : [o])){ e.alpha = 0; e.amIn = 0; A.lijst.push(e); }
+  A.poortenUit++;
+}
+// de host: chaser j verschijnt uit het publiek op de looprand, hurkt aan de rand en springt naar beneden (BAN_GJ), naar het
+// team toe. De looprand is voor hem geen vloer: hij staat er alleen in zijn sprong (banGjStap houdt hem tot de afzet)
+function arnChaserSpawn(j){
+  const A = pvp.coop.arena, sc = nowScale(), m = arnMaat(sc), plat = arnPlats(sc)[0]; if (!plat) return;
+  const x = m.wx(ARN_COOP.chasers[j]);
+  let doel = null;
+  for (const p of pvp.spelers) if (!mpcDood(p)){ const q = mpcPlek(p); if (doel === null || Math.abs(q.x - x) < Math.abs(doel - x)) doel = q.x; }
+  const dir = (doel !== null ? doel : level.arenaPlaat.x) >= x ? 1 : -1;
+  const b = mpcMaak({ k: 'chaser', hard: false }, x, x > world ? 1 : -1, plat.topH);
+  if (!b) return;
+  mpcNaMaak(b, { k: 'chaser', hard: false }, null);
+  banGjStart(b, dir); b.alpha = 0; b.amIn = 0;
+  A.lijst.push(b);
+}
+// na de derde ronde, bij iedereen: fade naar de Water Court, voor de arenapoort (arnTerug)
+function arnUit(g, kv){
+  const C = pvp.coop; if (!C) return;
+  if (C.arena) C.arena.fase = 'uit';
+  const A = CHAR_H * nowScale(), x = ARN_COOP.terug - pvpStartSlot() * ARN_COOP.rij * A;
+  stadTrapFade = { t: 0, gewisseld: false, binnen: true, T: ARN_COOP.fade, doel: { x, h: terrainH(x), face: -1 }, na: () => arnTerug(g, kv) };
+}
+// de wissel terug: wie neer lag staat op, en de Water Court gaat open met de winkel van Duka (mpcWinkelIn); daarna terug naar
+// Ishmul zoals altijd, Ready bij de guard
+function arnTerug(g, kv){
+  const C = pvp.coop; if (!C) return;
+  C.arena = null; amReset(); am = null; arnBinnenT = 0; amPubStap(false);
+  if (dead){ dead = false; lives = 1; hurt = 0; deadEl.classList.remove('on'); drawLives(); hudToon(); }
+  C.wcArena = false; C.winkelGeheim = !!g; C.winkelKiv = kv || null;
+  mpcWinkelIn(g, kv);
+  if (C.wc) C.wc.in = true;                          // het team staat al in de Water Court
+}
+// de wacht bij de arenapoort (rol 'poort', vanuit wachtPoortE): met de arena aan de beurt zeg je hier Ready, net als bij de
+// guard aan de andere kant (wcE): de eerste E vraagt het, een tweede binnen WC.vraag s is Ready, en Ready is E weer Not ready
+let arnPoortZeg = null, arnPoortVraag = 0;
+function arnPoortE(){
+  const w = wcNu(); if (!w || !w.arena) return false;
+  const C = pvp.coop, nu = performance.now();
+  if (w.fase !== 'open') return true;
+  if (C.mijnKlaar){ arnPoortVraag = 0; mpcKlaarDruk(true); arnPoortZeg = { tekst: 'Not ready? Take your time.', tot: nu + 3000 }; wachtZeg('poort'); return true; }
+  if (nu < arnPoortVraag){
+    arnPoortVraag = 0; mpcKlaarDruk(true); arnPoortZeg = { soort: 'wacht', tot: nu + 4000 };
+    const allen = pvp.spelers.every(p => C.wkKlaar[p]) || (C.wc && C.wc.fase === 'arena');
+    wachtZeg('poort', allen || pvp.spelers.length < 2 ? 'weg' : 'nietklaar');
+    return true;
+  }
+  arnPoortVraag = nu + WC.vraag * 1000;
+  arnPoortZeg = { tekst: 'The arena is calling. Are you ready? (E)', tot: arnPoortVraag };
+  wachtZeg('poort', mpcVersieNu === 'dag' ? 'groet' : 'groetAvond');
+  return true;
+}
+function arnPoortTekst(){
+  const C = pvp.coop, w = wcNu(), z = arnPoortZeg;
+  if (z && performance.now() < z.tot){
+    if (z.soort === 'wacht'){
+      if (w && w.fase === 'arena') return 'Everyone is ready. Into the arena!';
+      const n = pvp.spelers.filter(p => C.wkKlaar[p]).length;
+      return pvp.spelers.length > 1 ? 'Not all players are ready yet (' + n + '/' + pvp.spelers.length + ')' : 'Good. The arena awaits!';
+    }
+    return z.tekst;
+  }
+  if (w && w.fase === 'open' && !C.mijnKlaar && wachtPoortBij()) return 'The arena is calling. Press E';
+  return '';
+}
+// de berichten van de arena (vanuit mpCoopOntvang)
+function arnOntvang(m){
+  const C = pvp.coop;
+  if (m.t === 'arnGa'){ if (!pvp.host) arnGa(); return true; }
+  if (m.t === 'arnKlaar'){ if (pvp.host) arnKlaarZet(m.p, m.aan); return true; }
+  if (m.t === 'arnK'){ if (!pvp.host && C.arena){ C.arena.klaar = {}; for (const k in m.k) C.arena.klaar[k] = !!m.k[k]; } return true; }
+  if (m.t === 'arnR'){ if (!pvp.host) arnRonde(m.r); return true; }
+  if (m.t === 'arnW'){ if (!pvp.host) arnWin(m.r); return true; }
+  if (m.t === 'arnUit'){ if (!pvp.host) arnUit(m.g, m.kv); return true; }
+  return false;
 }
 
 // ---- opblokken: losse opstapjes tegen een muur om op te springen (OPBLOK) ----
@@ -53745,7 +54045,7 @@ function vloerBij(x, h){
   // de chaser (vloerDun, zie BAN_OP): de dunne platen van The Raid (de kar, de kisten, de kap van de achtermuur, de treden
   // van de spawnrots) dragen hem ook, zodat hij erover naar boven kan springen; andere vijanden lopen er voorlangs
   if (vloerDun){
-    const rv = raidVloerBij(x, h);
+    const rv = Math.max(raidVloerBij(x, h), arnVloerDun(x, h));   // en de looprand van de arena in Co-op (ARN_COOP)
     if (rv > -Infinity){ vloerDun = false; const rest = vloerBij(x, h); vloerDun = true; return Math.max(rv, rest); }
   }
   // staat wie dit vraagt op de hoogte van een zwevende savannelaag, dan is die laag zijn vloer
@@ -75488,6 +75788,7 @@ function loop(now){
   murKlem(halfWNow);                               // Murghtaan: in zijn arena zolang hij leeft
   pleinKlem();                                     // en daarna niet verder dan onder de poort
   arnKlem();                                     // de arena: niet verder dan onder de boog van een zijpoort (ARN)
+  arnVijandKlem();                               // en in Co-op ook de vijanden niet (ARN_COOP)
   aanvKlem();                                      // niet langs het dichte hek van een eindpoort (zie "de aanvoerder")
   stadLuifelKlem(dir, dt);                         // de doeken: met allebei je voeten in de kuil, aan de muurkant loop je er niet af
   if (pvp && pvp.coop){ hinderKlem(); leibandKlem(); wcKlem(halfWNow); wcRandStap(dt); }   // Co-op: niet langs een hinderlaag voor het hele team er is, en niet te ver van elkaar
@@ -79466,7 +79767,7 @@ function readLevel(txt){
            // de dorpeling met de zak en de waterdraagster op een straat van de stad (Stad 18, zie volkStad)
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
-           arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x) } : undefined,
+           arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}) } : undefined,
            arenaMeester: o.arenaMeester ? { arena: Number(o.arenaMeester.arena) || 1500 } : undefined,
            opblokken: Array.isArray(o.opblokken) ? o.opblokken.map(b => ({ x: Number(b.x) || 0, k: OPBLOK.soorten[b.k] ? String(b.k) : 'laag', f: b.f ? 1 : 0, arena: b.arena != null ? Number(b.arena) : undefined, op: Number.isFinite(Number(b.op)) && b.op !== null ? Number(b.op) : undefined, kv: b.kv === true ? true : undefined })) : undefined,
            // de dadelverkoper die rondloopt in Co-op (Ishmul, jasVredeStap): {x, gebied: {l, r}}
@@ -91379,7 +91680,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye',
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, vij, licht: Object.assign({}, MPC_VERSIE.standaard) } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, vij, licht: Object.assign({}, MPC_VERSIE.standaard) } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -91391,8 +91692,10 @@ function mpLaadInst(sleutel){
       st.kaart = MP_KAARTEN[st.modus].some(k => k.id === w.kaart) ? w.kaart : MP_KAARTEN[st.modus][0].id;   // de Co-op episode: het startlevel
       Object.assign(st.duel, w.duel || {});
       const c = w.coop || {};
-      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'spionnen', 'spionAantal', 'tegelijk', 'groei', 'plafond', 'tempo']) if (typeof c[k] === 'number') st.coop[k] = c[k];
+      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'spionnen', 'spionAantal', 'tegelijk', 'groei', 'plafond', 'tempo', 'arenaRitme']) if (typeof c[k] === 'number') st.coop[k] = c[k];
       if (typeof c.winkelEerst === 'boolean') st.coop.winkelEerst = c.winkelEerst;
+      if (typeof c.arena === 'boolean') st.coop.arena = c.arena;
+      if (typeof c.arenaEerst === 'boolean') st.coop.arenaEerst = c.arenaEerst;
       if (typeof c.beginner === 'boolean') st.coop.beginner = c.beginner;
       if (typeof c.bijlZeker === 'boolean') st.coop.bijlZeker = c.bijlZeker;
       for (const q of MP_SOORTEN) if (c.vij && typeof c.vij[q.k] === 'string') st.coop.vij[q.k] = c.vij[q.k];
@@ -91433,7 +91736,11 @@ const MP_COOP_RIJEN = [
   { k: 'tegelijk', naam: 'Enemies on the map at once', min: 4, max: 20, stap: 1 },
   { k: 'groei', naam: 'More on the map', keus: [[0, 'None'], [4, '+1 every 4 rounds'], [3, '+1 every 3 rounds'], [2, '+1 every 2 rounds'], [1, '+1 every round']] },
   { k: 'plafond', naam: 'Most on the map', min: 10, max: () => MPC_SCHAAL.plafondMax, stap: 1 },
-  { k: 'tempo', naam: 'Faster spawns', keus: [[0, 'None'], [3, 'Slow (3% per round)'], [6, 'Normal (6% per round)'], [10, 'Fast (10% per round)']] }
+  { k: 'tempo', naam: 'Faster spawns', keus: [[0, 'None'], [3, 'Slow (3% per round)'], [6, 'Normal (6% per round)'], [10, 'Fast (10% per round)']] },
+  // de arena van Ishmul (ARN_COOP): aan of uit, of hij na het eerste bezoek aan de Water Court al komt, en het ritme
+  { k: 'arena', naam: 'The arena (Ishmul)', vink: true },
+  { k: 'arenaEerst', naam: 'Arena after the first shop', vink: true },
+  { k: 'arenaRitme', naam: 'After the Water Court', keus: ARN_COOP.ritme }
 ];
 // het startgoud: meer dan 200 kan alleen de designer (als host), en die tot het plafond van de modus (Co-op 500, Duel 300)
 const MP_GOUD_GEWOON = 200;
@@ -91504,6 +91811,9 @@ const MP_BLOKKEN = [
               + (c.groei ? ', +1 every ' + (c.groei === 1 ? 'round' : c.groei + ' rounds') + ' up to ' + Math.max(c.plafond ?? MPC_SCHAAL.plafond, c.tegelijk ?? MPC_SCHAAL.tegelijk) : '')
               + '  ·  ' + (c.tempo ? 'spawns ' + c.tempo + '% faster per round' : 'steady spawn tempo'),
     rijen: ['tegelijk', 'groei', 'plafond', 'tempo'] },
+  { id: 'arena', naam: 'Arena', kaart: ['ishmul', 'random'],   // alleen op Ishmul (ARN_COOP); bij Random kan het Ishmul worden
+    sam: c => !c.arena ? 'Off' : (ARN_COOP.ritme.find(x => x[0] === (c.arenaRitme || 2)) || [0, ''])[1] + (c.arenaEerst ? '  ·  first after the first shop' : '') + '  ·  3 rounds with the Arena Master',
+    rijen: ['arena', 'arenaEerst', 'arenaRitme'] },
   { id: 'vijanden', naam: 'Enemies', vij: true },
   { id: 'licht', naam: 'Time of day', licht: true,
     sam: c => MPC_VERSIE.soorten.filter(v => c.licht[v]).map(v => MPC_VERSIE.namen[v]).join(', ') + '  ·  a new one every ' + MPC_VERSIE.elke + ' rounds' }
@@ -91522,6 +91832,7 @@ function mpCoopBlokken(coop, I){
   const eig = document.createElement('em'); eig.className = nu ? '' : 'on'; eig.textContent = 'Custom'; eig.title = 'Your own mix: change anything below';
   pr.append(eig); coop.append(pr);
   for (const B of MP_BLOKKEN){
+    if (B.kaart && !B.kaart.includes(I.kaart)) continue;   // een blok voor een map (de arena: Ishmul)
     const blok = document.createElement('div'); blok.className = 'mpblok' + (mpBlokOpen === B.id && pvp.host ? ' open' : '');
     const knop = document.createElement('button'); knop.type = 'button'; knop.className = 'mpblokkop';
     const nm = document.createElement('b'); nm.textContent = B.naam;
@@ -95126,6 +95437,7 @@ function mpcHostStap(dt){
   if (C.fase === 'winkel') return;                    // in de winkel: wachten op Ready van allebei (mpcWinkelKlaar)
   mpcDodenStap();
   if (C.fase === 'uit') return;                       // iedereen dood: game over
+  if (C.fase === 'arena'){ arnHostStap(dt); return; }   // de arena van Co-op: Ready bij Mfalme Mchanga en de drie rondes (ARN_COOP)
   if (C.fase === 'naarWinkel'){                       // nog even op straat, dan allemaal naar de winkel
     C.klok -= dt;
     if (C.klok <= 0 && buitNietLeeg()){               // eerst de baaskist leeg, dan pas naar Duka (BUIT)
@@ -95137,7 +95449,8 @@ function mpcHostStap(dt){
       // de versie na de winkel ligt nu al vast: wie de winkel uit komt staat meteen in de nieuwe dag of nacht (mpcWinkelUit)
       // de Water Court ligt naast de straat, onder dezelfde lucht: daar blijft het dezelfde versie (wisselen doet het dan aan het begin van een ronde)
       const v = wcKaart() ? mpcVersieNu : mpcVersieNaWinkel(); C.winkelVersie = v;
-      pvpZend({ t: 'winkel', g, kv, v }); mpcWinkelIn(g, kv);
+      C.wcArena = arnCoopKomt();                      // na dit bezoek de arena (het ritme uit de lobby, ARN_COOP)?
+      pvpZend({ t: 'winkel', g, kv, v, ar: C.wcArena ? 1 : 0 }); mpcWinkelIn(g, kv);
     }
     return;
   }
@@ -95205,6 +95518,10 @@ function mpcDodenStap(){
       x = lx + (lx > mpcKaart().midden ? -220 : 220);
       if (Object.values(C.reviveTon).some(t => Math.abs(t.x - x) < 150)) x = lx + (lx > mpcKaart().midden ? 220 : -220);   // niet op een andere revive-ton
       x = Math.max(endWall() + 260, Math.min(cliffAt().wall - 260, x));
+      if (arnStrook() && arnStrookIn(lx)){             // de arena van Co-op: de ton tussen de zijpoorten (ARN_COOP)
+        const m = arnMaat(nowScale()), P = m.M.poorten, A = CHAR_H * nowScale();
+        x = Math.max(m.wx(P.l.binnen) + A, Math.min(m.wx(P.r.binnen) - A, x));
+      }
     }
     C.reviveTon[p] = mpcTonZet({ id: ++C.tonId, x, revive: true, voor: p });
   }
@@ -95508,6 +95825,7 @@ function leibandTeken(groundY, scale, cx){
 // de berichten van Co-op
 function mpCoopOntvang(m){
   const C = pvp.coop; if (!C) return false;
+  if (m.t && m.t.startsWith('arn') && arnOntvang(m)) return true;   // de arena van Co-op (ARN_COOP)
   if (m.t === 'v'){ if (!pvp.host) pvpNetIn(pvpNetVan(0), 'v', m, mpcStandLees); return true; }   // in de speelbuffer (zie "de netcode")
   if (m.t === 'hb') return true;
   if (m.t === 'mh'){ if (pvp.host) mpcTrefferVanGast(m); return true; }
@@ -95596,7 +95914,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kistNieuw'){ if (!pvp.host) buitKistZet({ x: m.x, h: m.h, loot: m.l }, false); return true; }   // de baaskist (BUIT)
   if (m.t === 'kistNee'){ const k = kisten[m.i]; if (k){ k.mpWacht = false; if (!k.open) kistOpenBeeld(k); } flashHint('Too late: the chest is already open', 2500); return true; }
   if (m.t === 'geef'){ mpcGoudErbij(m.n, pvp.spelers.length > 2 ? 'from ' + mpSpelerNoem(m.p, true) : 'from your teammate'); return true; }
-  if (m.t === 'winkel'){ if (!pvp.host){ C.winkelGeheim = !!m.g; C.winkelKiv = m.kv || null; C.winkelVersie = m.v || null; if (laadWacht) C.winkelStraks = true; else mpcWinkelIn(m.g, m.kv); } return true; }
+  if (m.t === 'winkel'){ if (!pvp.host){ C.wcArena = !!m.ar; C.winkelGeheim = !!m.g; C.winkelKiv = m.kv || null; C.winkelVersie = m.v || null; if (laadWacht) C.winkelStraks = true; else mpcWinkelIn(m.g, m.kv); } return true; }
   if (m.t === 'kivep'){ C.kivEp = { i: m.i, kv: m.kv }; return true; }   // Kivuli in een level: wat de host besliste (mpEpKivStart)
   if (m.t === 'kivin'){ if (!pvp.host) kivBinnen(); return true; }     // Kivuli komt binnen (versie 2)
   if (m.t === 'kivtempel'){ if (!pvp.host) kivTempelStart(m.kv); return true; }
@@ -95635,6 +95953,9 @@ function mpCoopLaad(){
   if (aan('kruisboog')){ krbLaad(); if (hard('kruisboog')) hyLoad(); }
   deurLaad(); tonLaad(); rekLaad();
   fakkelLaad();                                     // de nachtversies van de map (MPC_VERSIE): al binnen voor een wissel
+  if (arnCoopRegel(pvp.regels)){                    // de arena (ARN_COOP): hyena's, de slangen uit de zak en de chasers, ook als ze in de lobby uit staan
+    hyLoad(); slangLaad('groen'); slangLaad('zwart'); slangLaad('knock'); banLaadChaser(); if (bloedAan) bloedLaad();
+  }
 }
 function mpCoopStart(epI){
   const ep = pvp.regels.modus === 'ep', oud = pvp.coop;   // de Co-op episode: epI is het level (0, 1 of 2)
@@ -95662,6 +95983,10 @@ function mpCoopStart(epI){
   if (ep){ lv.stof = true; lv.rugMax = 1; lv.multikill = false; lv.rapport = false;   // zoals de map van Survival: stof, 1 speer op de rug, de reeks van het team
     if (pvp.rei) lv.onsterfelijk = duoKeuze.onst === 'onst'; }   // Reinier: Lives of Invulnerable uit het keuzescherm (onsterfelijk)
   else lv.wapenrekken[0].n = pvp.regels.coop.rek;
+  if (!ep && arnCoopRegel(pvp.regels)){               // de arena (ARN_COOP): de plaat van Stad 19 als strook ver links van de straat
+    lv.arenaPlaat = { x: ARN_COOP.x, strook: true }; lv.arenaMeester = { arena: STAD_19.arenaMeester.arena };
+    lv.grondSoort = (lv.grondSoort || []).concat([{ van: ARN_COOP.x + ARN_COOP.zone, tot: ARN_COOP.x - ARN_COOP.zone, soort: 'plein' }]);   // de pleinvloer van Stad 19
+  }
   mpWapenLevel(lv);                                 // met de stokken: een level met stokken (geen speer, geen rug)
   level = readLevel(JSON.stringify(lv));
   laadNieuw(); laadLevel(level);
@@ -96305,7 +96630,7 @@ function mpcWinkelBanner(){
     : (ander ? ander + ' ' : '') + (pvp.dw ? 'Shop: buy what you need, then Ready' : 'Shop: press E at the counter, then Ready (or E at the door)'));
 }
 // weer de straat op, bij iedereen: het rek is weer vol, en bij de host begint de pauze naar de volgende ronde
-function mpcWinkelUit(){
+function mpcWinkelUit(naarArena){                   // naarArena: de Water Court blijft tot de wissel open, geen pauze (arnGa)
   const C = pvp.coop;
   if (!C.inWinkel) return;
   C.inWinkel = false; C.mijnKlaar = false; C.wkKlaar = {}; C.vertrek = null; mpcLaatste = null;   // Undo geldt alleen bij deze marktman
@@ -96318,13 +96643,14 @@ function mpcWinkelUit(){
   if (!C.ep && C.winkelVersie && C.winkelVersie !== mpcVersieNu) mpcVersieZet(C.winkelVersie);
   C.winkelVersie = null;
   const r = wapenrekken[0]; if (r){ r.n = pvp.regels.coop.rek; r.uit = null; }
-  if (wcKaart()) wcDicht();                           // Ishmul: iedereen staat al op straat, de Water Court gaat dicht (WC)
+  if (naarArena){}                                    // de arena van Co-op: arnBinnen doet de Water Court dicht (ARN_COOP)
+  else if (wcKaart()) wcDicht();                      // Ishmul: iedereen staat al op straat, de Water Court gaat dicht (WC)
   else {
     const x = mpStarts()[pvpStartSlot()];
     stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: terrainH(x), face: pvpStartSlot() === 1 ? 1 : -1 }, T: MPC_WINKEL_WEG.fade, binnen: true };
   }
   pvpBanner('');
-  if (pvp.host && !mpcKaart().karavaan) mpcVolgendeRonde();   // The Caravan heeft geen rondes (KV)
+  if (pvp.host && !naarArena && !mpcKaart().karavaan) mpcVolgendeRonde();   // The Caravan heeft geen rondes (KV)
 }
 // ---- de Water Court: de winkel van Ishmul als stuk van de map (WC) ----
 // speelt deze Co-op de Water Court: Survival op Ishmul (niet de episode, niet het Duel)
@@ -96338,7 +96664,8 @@ function wcNu(){ return wcKaart() && pvp.coop.wc ? pvp.coop.wc : null; }
 // was staat op op de brug van Ishmul (mpcWinkelIn zette hem al levend)
 function wcOpen(wasDood){
   const C = pvp.coop;
-  C.wc = { fase: 'open', in: false };
+  C.wc = { fase: 'open', in: false, arena: !!C.wcArena };   // arena: na dit bezoek de arena, Ready bij de wacht van de arenapoort (ARN_COOP)
+  arnPoortZeg = null; arnPoortVraag = 0;
   wcRandZak = false;
   level.rechtsWall = WC.rechts; level.randZicht = WC.zicht;
   for (const r of wapenrekken.slice(1)) if (r){ r.n = 3; r.uit = null; }   // het rek in de Water Court
@@ -96469,6 +96796,7 @@ function wcE(){
   const w = wcNu(); if (!w || !wcBijDorp()) return false;
   const C = pvp.coop, nu = performance.now();
   if (w.fase === 'terug'){ wcZeg = { soort: 'terug', tot: nu + 3500 }; wachtZeg('wc', 'weg'); return true; }
+  if (w.arena){ wcZeg = { tekst: 'The arena is calling! Its gate is at the end of the court.', tot: nu + 3500 }; return true; }   // Ready bij de wacht van de arenapoort (arnPoortE)
   if (C.mijnKlaar){ wcVraag = 0; mpcKlaarDruk(true); wcZeg = { tekst: 'Not ready? Take your time.', tot: nu + 3000 }; wachtZeg('wc'); return true; }
   if (nu < wcVraag){
     wcVraag = 0; mpcKlaarDruk(true); wcZeg = { soort: 'wacht', tot: nu + 4000 };
@@ -96492,13 +96820,13 @@ function wcZegTekst(){
     }
     return z.tekst;
   }
-  if (wcBijDorp() && C.wc.fase === 'open' && !C.mijnKlaar) return 'Ready for the next round? Press E';
+  if (wcBijDorp() && C.wc.fase === 'open' && !C.mijnKlaar) return C.wc.arena ? 'The arena is calling. Its gate is to the right' : 'Ready for the next round? Press E';
   return '';
 }
 // in de wereld, na het stadsvolk: het wolkje boven de stadswacht op de grens, en zolang je nog niet Ready bent een gouden ! boven hem
 function wcTeken(groundY, scale, cx){
   const w = wcNu(); if (!w) return;
-  wachtWolkTeken(WC.dorpX, wcZegTekst(), !pvp.coop.mijnKlaar && w.fase === 'open', groundY, scale, cx);
+  wachtWolkTeken(WC.dorpX, wcZegTekst(), !pvp.coop.mijnKlaar && w.fase === 'open' && !w.arena, groundY, scale, cx);
 }
 // de banner met de Water Court open: wat je nu moet doen (Kivuli gaat voor in de winkel)
 function wcBanner(){
@@ -96519,7 +96847,7 @@ let wcBordSleutel = '', wcBanSleutel = '';
 function wcBordToon(){
   const w = pvp ? wcNu() : null;
   if (w){                                            // de banner volgt de stand (wie Ready is, wie al terug is, of ik in de winkel ben)
-    const C = pvp.coop, bk = [w.fase, w.in, C.mijnKlaar, !!binnenBij(world), wcInIshmul(world), kiv.praat, kiv.weg, kivToonbankDicht(),
+    const C = pvp.coop, bk = [w.fase, w.in, w.arena, C.mijnKlaar, !!binnenBij(world), wcInIshmul(world), kiv.praat, kiv.weg, kivToonbankDicht(),
       pvp.spelers.map(p => (C.wkKlaar[p] ? 1 : 0) + (wcInIshmul(p === pvp.mij ? world : pvpAnderNu(p) ? pvpAnderNu(p).x : 0) ? 2 : 0)).join('')].join('|');
     if (bk !== wcBanSleutel){ wcBanSleutel = bk; wcBanner(); }
   } else wcBanSleutel = '';
@@ -96527,6 +96855,8 @@ function wcBordToon(){
   if (w && !dead){
     const inCourt = w.in || world >= WC.grens || (binnenBij(world) && world < -15000);
     if (w.fase === 'open' && !inCourt) k = 'open';
+    // de arena is aan de beurt (ARN_COOP): "The arena is calling" met een pijl naar de arenapoort, tot je bij zijn wacht staat
+    else if (w.arena){ if (w.fase === 'open' && !pvp.coop.mijnKlaar && !winkelUIAan && !binnenBij(world) && !wachtPoortBij()) k = 'arena'; }
     // in de Water Court en nog niet Ready: in wit bovenin dat Ready bij de guard is, met een pijl naar hem (niet in de winkel)
     else if (w.fase === 'open' && !pvp.coop.mijnKlaar && !winkelUIAan && !wcBijDorp()) k = !binnenBij(world) && world > WC.dorpX + 2 * CHAR_H * nowScale() ? 'hintL' : 'hint';   // bij de guard zegt hij het zelf
     else if (w.fase === 'terug' && !wcInIshmul(world)) k = 'terug';
@@ -96545,16 +96875,16 @@ function wcBordToon(){
     el.append(sp, i); return;
   }
   const b = document.createElement('b'), sp = document.createElement('span'), i = document.createElement('i');
-  b.textContent = k === 'open' ? 'The water court is open' : 'Everyone is ready';
-  sp.textContent = k === 'open' ? 'You must go' : 'Head back to Ishmul';
-  i.textContent = k === 'open' ? '\u2192' : '\u2190';
+  b.textContent = k === 'open' ? 'The water court is open' : k === 'arena' ? 'The arena is calling' : 'Everyone is ready';
+  sp.textContent = k === 'open' ? 'You must go' : k === 'arena' ? 'Ready? Talk to the guard at the arena gate' : 'Head back to Ishmul';
+  i.textContent = k === 'open' || k === 'arena' ? '\u2192' : '\u2190';
   el.append(b, sp, i);
 }
 // Ready in het winkelscherm (nog een keer: toch niet). De anderen horen het altijd (een gast via de host), de host telt
 function mpcKlaarDruk(vanGuard){
   const C = mpcWs(); if (!C || !C.inWinkel) return;
-  if (C === pvp.coop && wcNu() && !vanGuard){ flashHint('Ready? Talk to the guard at the entrance of the Water Court', 2500); return; }   // alleen bij de guard (wcE)
-  if (C === pvp.coop && C.wc && C.wc.fase === 'terug') return;   // de Water Court: iedereen is al Ready, op weg terug
+  if (C === pvp.coop && wcNu() && !vanGuard){ flashHint(wcNu().arena ? 'Ready? Talk to the guard at the arena gate' : 'Ready? Talk to the guard at the entrance of the Water Court', 2500); return; }   // alleen bij de guard (wcE, arnPoortE)
+  if (C === pvp.coop && C.wc && (C.wc.fase === 'terug' || C.wc.fase === 'arena')) return;   // de Water Court: iedereen is al Ready, op weg terug of naar de arena
   C.mijnKlaar = !C.mijnKlaar; C.wkKlaar[pvp.mij] = C.mijnKlaar;
   pvpZend({ t: 'wkklaar', aan: C.mijnKlaar });
   if (C.mijnKlaar) mpcZeg('klaar');
@@ -96568,7 +96898,8 @@ function mpcWinkelKlaar(){
   const C = mpcWs(); if (!C.inWinkel) return;
   const allemaal = pvp.spelers.every(p => C.wkKlaar[p]);
   if (C === pvp.coop && wcNu()){                      // de Water Court: geen aftellen, iedereen loopt terug naar Ishmul (wcHostStap)
-    if (allemaal && C.wc.fase === 'open'){ C.wc.fase = 'terug'; pvpZend({ t: 'wcterug' }); wachtDoe('wc', 'slag'); mpcWinkelBanner(); }
+    if (allemaal && C.wc.fase === 'open' && C.wc.arena){ pvpZend({ t: 'arnGa' }); arnGa(); }   // de arena van Co-op (ARN_COOP)
+    else if (allemaal && C.wc.fase === 'open'){ C.wc.fase = 'terug'; pvpZend({ t: 'wcterug' }); wachtDoe('wc', 'slag'); mpcWinkelBanner(); }
     return;
   }
   if (allemaal && !C.vertrek){ C.kovuWachtTot = null; C.vertrek = performance.now() + MPC_WINKEL_WEG.aftel * 1000; pvpZend({ t: 'wkvertrek', aan: true }); }
