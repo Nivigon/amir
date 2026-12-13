@@ -1619,7 +1619,9 @@ pal links naast de rechterdeur (gevel 4, op verzoek 13-12-2026), met zijn gezich
 linkerkant van de galerij neer, dus je komt van links op hem af; de rechterdeur is de deur waar je in moet (`achter`), de
 linkerdeur (gevel 5, boven Duka) blijft altijd dicht. Zijn plek volgt die deur (`wachtGalPlek`, `dx` -0,6 Amir: links
 ernaast, tegen de muur), want de galerij schuift mee met de schermmaat. Beide deuren aan de galerij gaan voor de speler niet meer
-open (`wachtDeurDicht`, in `binnenE`; `binnenEBij` geeft daarvoor de gevel mee): overdag zegt hij "No one goes in there."
+open (`wachtDeurDicht`, in `binnenE`; `binnenEBij` geeft daarvoor de gevel en de verdieping `v` mee). Alleen de deuren
+boven, op de verdieping van `G.deur`: de winkeldeur van Duka beneden is ook gevel 5, en die is altijd open (op verzoek,
+13-12-2026; eerst sloot de wacht hem per ongeluk mee). Van binnenuit kun je door allebei de deuren boven naar buiten. Overdag zegt hij "No one goes in there."
 met zijn stem, en hij kijkt even naar je om als je vlak langs hem loopt (`kijk`, `kijkDuur`).
 
 Bij nacht (`slaap`: de diepe nacht en Clear night, `mpcVersieNu`; de avond telt niet) slaapt hij leunend tegen de muur: de set

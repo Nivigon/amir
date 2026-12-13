@@ -82,7 +82,7 @@ const srv = http.createServer((q, r) => {
     snakes.length = 0; dead = false; lives = 9;          // de ronde loopt door: de vijanden weg, en hij blijft leven
     window._houd = setInterval(() => { world = q.x + dx * A; ph = v; vy = 0; onGround = true; jump = false; invuln = 1; dead = false; snakes.length = 0; keys['ArrowDown'] = gebukt; duckT = gebukt ? 1 : 0; }, 10);
   }, { dx, gebukt });
-  const deurE = g => p.evaluate(g => { const a = binnenEBij(); return a ? (a.soort + ':' + a.gevel + ':' + (wachtDeurDicht(a.gevel) ? 'dicht' : 'open')) : 'geen'; }, g);
+  const deurE = g => p.evaluate(g => { const a = binnenEBij(); return a ? (a.soort + ':' + a.gevel + ':' + (wachtDeurDicht(a.gevel, a.v) ? 'dicht' : 'open')) : 'geen'; }, g);
   const deurX = g => p.evaluate(g => (stadDeurMaat({ gevel: g, verdieping: 1 }, nowScale()).cx - level.stadswachten[wachtRol('galerij')].x) / (CHAR_H * nowScale()), g);
   await p.evaluate(() => { wcOpen(false); mpcVersieZet('dag'); }); await wacht(400);
   const d5 = await deurX(5), d4 = await deurX(4);   // de linkerdeur (altijd dicht) en de rechterdeur (de deur waar je in moet)
@@ -93,7 +93,17 @@ const srv = http.createServer((q, r) => {
   meld(/dicht/.test(await deurE(4)), 'galerij overdag: de rechterdeur is dicht (' + await deurE(4) + ')');
   await gal(d5, false); await wacht(300);
   meld(/dicht/.test(await deurE(5)), 'galerij overdag: de linkerdeur is dicht (' + await deurE(5) + ')');
+  // de winkeldeur van Duka beneden (ook gevel 5) is altijd open, overdag en bij nacht: de wacht gaat alleen over de deuren boven
+  const duka = () => p.evaluate(() => {
+    clearInterval(window._houd);
+    const dm = stadDeurMaat({ gevel: 5, verdieping: 0 }, nowScale());
+    window._houd = setInterval(() => { world = dm.cx; ph = terrainH(dm.cx); vy = 0; onGround = true; jump = false; invuln = 1; dead = false; snakes.length = 0; keys['ArrowDown'] = false; duckT = 0; }, 10);
+  });
+  await duka(); await wacht(300);
+  meld(/in:5:open/.test(await deurE(5)), 'overdag: de winkeldeur van Duka beneden is open (' + await deurE(5) + ')');
   await p.evaluate(() => mpcVersieZet('maan'));
+  await duka(); await wacht(800);
+  meld(/in:5:open/.test(await deurE(5)), 'bij nacht: de winkeldeur van Duka beneden is open (' + await deurE(5) + ')');
   await gal(-2, false); await wacht(800);
   meld(await p.evaluate(() => wachtLijst[wachtRol('galerij')].anim === 'slaap'), 'galerij bij nacht: hij slaapt');
   await foto('12_galerij_nacht');
