@@ -410,7 +410,7 @@ en nieuwe talents.
 - Het blok: na het loslaten pas na `stokBlokKoel()` weer (`blokKoel` 4 s, min `koelMin` van Quick Guard en Ready Guard),
   `stokBlok.koel`, `stokBlok.vast`; een druk tijdens de afkoeling schudt het vak `schild` in de actiebalk, dat de taartpunt
   en de seconden toont. Elders (Test 74, Co-op, sandbox) is de afkoeling `STOK.blokKoel` (2 s, was 0).
-- Het blok houdt het hooguit `STOK.blokMax` (4 s) vol, overal (2-12-2026, op verzoek): dan zakken de stokken vanzelf, begint
+- Het blok houdt het hooguit `STOK.blokMax` (3 s, tot 13-12-2026 4 s) vol, overal (2-12-2026, op verzoek): dan zakken de stokken vanzelf, begint
   de afkoeling en opent de counter niet. C opnieuw drukken mag pas na loslaten (`stokBlok.duur`, `stokBlok.op`); terwijl
   het blok staat loopt de taart van het vak `schild` leeg.
 - De grondklap: `GK.schade.licht` (0,5) vast, ook als `duoKeuze.gkSchade` anders staat; Heavy Slam `schade` 0,5 erbij en
