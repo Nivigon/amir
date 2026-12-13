@@ -1423,6 +1423,8 @@ en `einddeur`). Alleen Stad 9.
 
 ## Het kelderluik
 
+Een kelderingang recht van voren, tegen een aanbouw, ligt klaar als art (nog niet in het spel): `notities/kelder-voor.md`.
+
 `KELDER`, `kelderUpdate`, `kelderBij`, `kelderUit`, `kelderTeken`, `kelderVoorTeken`
 
 `kelder: {x}` in een level: een schuine kelderingang in zijaanzicht, een wig van leem met de hoge achterkant op `x` tegen een
