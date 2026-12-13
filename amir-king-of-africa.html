@@ -4683,6 +4683,23 @@ function cbKeuze(){                 // true | false | null (nog niet gekozen)
 }
 const cbCros = () => /\bCrOS\b/.test(navigator.userAgent || '');
 const CB_AAN = cbKeuze() ?? cbCros();          // wat er nu geladen is
+// ---- doeken in het werkgeheugen: wat eenmalig gebakken is overleeft een herstart van de grafische chip ----
+// Op een Chromebook met 4 GB loopt het geheugen van de videochip vol, en dan start Chrome zijn grafische kant opnieuw.
+// Het speelveld (#c) tekent elk beeld opnieuw en merkt daar niets van, en een plaatje van schijf pakt de browser zelf
+// opnieuw uit, maar een doek dat het spel een keer gebakken heeft (de deuren, Duka, de mensen op straat, de kar, de
+// slangen in hun kleur, stadBak) staat op de chip en komt leeg terug: weg tot de pagina herlaadt. Nagebootst met
+// tools/gpu_crash_test.js. Daarom krijgt met het profiel aan, of bij 4 GB of minder, elk los 2D-doek
+// willReadFrequently: Chrome houdt het dan in het werkgeheugen, en dat raakt een herstart van de chip niet. Het
+// speelveld zelf en de doeken in de pagina (de knoppen, de winkel) blijven op de chip (isConnected).
+const DOEK_CPU = CB_AAN || !!(navigator.deviceMemory && navigator.deviceMemory <= 4);
+(function(){
+  if (!DOEK_CPU || typeof HTMLCanvasElement === 'undefined') return;
+  const gc = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function(soort, opt){
+    if (soort === '2d' && !this.isConnected) opt = Object.assign({}, opt, { willReadFrequently: true });
+    return gc.call(this, soort, opt);
+  };
+})();
 function cbSchaal(){                 // 1 buiten het profiel, of als de speler 100% koos
   if (!CB_AAN) return 1;
   try { if (localStorage.getItem(CB.schaalSleutel) === '1') return 1; } catch (e) {}
