@@ -92480,7 +92480,10 @@ const HEIST_VIJ = [
   { s: 'zweep',   naam: 'Whip man',      ic: 'zweepman' },
   { s: 'schb_g',  naam: 'Shield, easy',  ic: 'schildman' },
   { s: 'schb_m',  naam: 'Shield, hard',  ic: 'schildman', zwaar: true },
+  { s: 'kooi',    naam: 'Cage man',      ic: 'kooiman' },
+  { s: 'reinier', naam: 'Reinier',       ic: 'reinier', zwaar: true, geenVervanger: true },   // uit: zijn konvooien (vanaf niveau 6) worden niet getrokken (heistTrek)
   { s: 'slang',   naam: 'Snakes',        ic: 'slang', geenVervanger: true },   // uit: geen zakken op de kar, dus geen slangen
+  { s: 'scorp',   naam: 'Scorpions',     ic: 'scorp', geenVervanger: true },   // uit: geen kooitjes op de kar
   { s: 'hyena',   naam: 'Hyena',         ic: 'hyena', vast: true }
 ];
 const HEIST_VERVANG = [['bandiet', 'Bandit'], ['chaser', 'Chaser']];
@@ -92501,7 +92504,10 @@ function heistVijRaster(bin, c){
   for (const q of HEIST_VIJ){
     const aan = !c.heistUit[q.s];
     const b = document.createElement('button'); b.type = 'button'; b.className = 'mpvchip'; b.dataset.v = q.vast ? 'aan' : aan ? (q.zwaar ? 'moeilijk' : 'aan') : 'uit';
-    b.title = q.vast ? 'The hyenas pull the cart: they always come' : q.geenVervanger ? 'Click to switch on or off. Off: no sacks on the cart, so no snakes.' : 'Click to switch on or off. Off: replaced by a bandit or a chaser.';
+    b.title = q.vast ? 'The hyenas pull the cart: they always come'
+      : q.s === 'reinier' ? 'Click to switch on or off. Reinier guards some caravans from level 6; off: those caravans do not come. His chest may hold the Veteran\'s Axe.'
+      : q.s === 'scorp' ? 'Click to switch on or off. Off: no scorpion cages on the cart.'
+      : q.geenVervanger ? 'Click to switch on or off. Off: no sacks on the cart, so no snakes.' : 'Click to switch on or off. Off: replaced by a bandit or a chaser.';
     const im = document.createElement('img'); im.src = MP_VIJ_ICOON(q.ic); im.alt = '';
     const nm = document.createElement('u'); nm.textContent = q.naam;
     const st = document.createElement('em'); st.textContent = q.vast ? 'Always' : aan ? 'On' : 'Off';
@@ -92523,6 +92529,12 @@ function heistVijRaster(bin, c){
   kz.value = c.heistVervang;
   kz.onchange = () => mpWijzig(() => { c.heistVervang = kz.value; heistVijKlopt(c); });
   lab.append(kz); bin.append(lab);
+  if (!c.heistUit.reinier){                         // net als in Survival: de Veteran's Axe zeker uit de eerste baaskist (buitBijlKans)
+    const bl = document.createElement('label'); bl.className = 'mprij'; bl.append("Veteran's Axe drops for sure (once per game)");
+    const bv = document.createElement('input'); bv.type = 'checkbox'; bv.checked = !!c.bijlZeker;
+    bv.onchange = () => mpWijzig(() => { c.bijlZeker = bv.checked; });
+    bl.append(bv); bin.append(bl);
+  }
 }
 // de lobby opnieuw opbouwen uit pvp.inst (bij de host na elke wijziging, bij de gast na elk lobbybericht)
 function mpLobbyToon(){
@@ -95227,17 +95239,19 @@ const HEIST = {
   kist: { goud: d => 4 + 2 * d, wacht: 15, bij: 0.6 }
 };
 let heistZak = {};
-function heistTrek(n){
-  let z = heistZak[n];
+// Reinier uit (heistUit.reinier): de konvooien met Reinier gaan niet in de zak; ze zijn vooraf gemeten, dus vervangen kan niet
+function heistTrek(n, R){
+  const zonder = !!(R && R.heistUit && R.heistUit.reinier), sl = n + (zonder ? 'z' : '');
+  let z = heistZak[sl];
   if (!z || !z.length){
-    z = heistZak[n] = HEIST.puzzels.filter(p => p.n === n);
+    z = heistZak[sl] = HEIST.puzzels.filter(p => p.n === n && !(zonder && p.leden.some(l => l[0] === 'reinier')));
     for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
   }
   return z.pop();
 }
 // de soort die in het konvooi komt: een soort die de host in de lobby uitzette wordt de vervanger (HEIST_VIJ)
 function heistSoortNu(s, R){
-  if (!R || !R.heistUit || !R.heistUit[s] || s === 'hyena') return s;
+  if (!R || !R.heistUit || !R.heistUit[s] || s === 'hyena' || s === 'reinier') return s;   // Reinier uit gaat via heistTrek
   return R.heistVervang === 'chaser' && !R.heistUit.chaser ? 'chaser' : !R.heistUit.bandiet ? 'bandiet' : 'chaser';
 }
 // de leden van een puzzel als spawns met kv, met extra leden achteraan; R: de regels van de lobby (uitgezette soorten)
@@ -95307,7 +95321,7 @@ function heistHostStap(dt, C, R){
   if (C.fase === 'wacht'){
     if ((C.klok -= dt) > 0) return;
     C.ronde++; C.fase = 'golf'; C.rij = [];
-    const N = heistNiveau(C.ronde, R), extra = N.extra, p = heistTrek(N.n);
+    const N = heistNiveau(C.ronde, R), extra = N.extra, p = heistTrek(N.n, R);
     heistStart(p.id, extra);
     C.heist = { id: p.id, extra };
     pvpZend({ t: 'kvn', id: p.id, x: extra });
