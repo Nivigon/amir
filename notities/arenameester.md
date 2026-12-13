@@ -71,3 +71,14 @@ ritme, de rondes, de berichten) staat in `notities/multiplayer.md`, "De arena va
 
 - Hij spreekt het publiek toe naar de kant van Amir.
 - Tussen de rondes in Co-op roept hij zonder stem (geen nieuwe voice files voorlopig): alleen de banner en het publiek.
+
+## Het raam van de linker zijpoort (13-12-2026)
+
+Op verzoek van de opdrachtgever: is de arenameester door de linker zijpoort weg, dan komt hij na `AM.raam.na` seconden
+in het raam van die zijpoort zitten (infaden in `AM.raam.in`) en kijkt hij het gevecht. Bij een gewonnen ronde praat hij
+daar (de set `praat`), en zodra hij terug de arena in loopt (fase `terug`) verdwijnt hij uit het raam (`AM.raam.uit`).
+De gevel `poort_l_gevel6.webp` heeft op die plek een gat; `amRaamTeken` tekent er in `arnVoorTeken` de donkere kamer,
+de meester (gespiegeld, iets donkerder) en de schaduw van de latei achter, en de gevel legt het kozijn en de dagkant
+erover. De plek komt uit het tooltje Zijpoort raam plaatsen (artifact in claude.ai): anker `ax`, `voet`, schaal `k`, alles
+in pixels van de gevel (607 x 964). De gevel bak je in `/home/claude/pano/luik/` (basis_l.png met het lege raam uit Grok
+ec7bd41b), niet in de repo.
