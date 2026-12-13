@@ -213,6 +213,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | prestatiemeter: F9 toont fps, beeldtijd, eigen JS-tijd, vijanden, bakbeurten en het dieptepunt per level | `METER`, `meterStap`, `meterVijanden`, `buitenDoek` |  |
 | drukte: veel vijanden in beeld (of ver van Amir) zonder licht en silhouetschaduw, een platte ellips eronder; lijken nooit, en hooguit 8 lijken in beeld (het oudste weg, behalve een lijk met een functie); Settings en sandbox Crowd, `tools/drukte_test.js`, `tools/drukte_meet.js` | `DRUKTE`, `drukteStap`, `drukSober`, `drukEllips`, `LIJK_PLAFOND`, `lijkPlafondStap`, `lijkHeeftFunctie` | notities/drukte.md |
 | het Chromebook-profiel: een vinkje op het welkomstscherm (vanzelf aan bij CrOS) en een rij onder Settings; aan is de kleine spriteset, altijd Soepel, het doek op 75% (Settings: Chromebook resolution), stille planten zonder windsheets, lichter water, eerder druk en hooguit 5 lijken; de tester-log krijgt `chromebook`, `geheugen` en `kernen` | `CB`, `CB_AAN`, `cbKeuze`, `cbZet`, `cbSchaal`, `WATER_CB`, `rolCbEl`, `cbmode`, `cbres` | notities/chromebook.md |
+| de filterbak: een kleurfilter (`ctx.filter` met brightness, sepia, hue-rotate en zo) op een plaatje bakt de `drawImage` van `ctx` een keer, op de getekende maat, in plaats van elk beeld (de bruine schildbandiet maakte The Heist traag); blur en drop-shadow en een doek dat verandert gaan de gewone weg en tellen als `slow` in de meter (F9, regel filters) en als `filterTraag` in de tester-log; een vast eigen doek meld je aan met `filterVast`; `tools/filterbak_meet.js` | `FILTER_BAK`, `filterKopie`, `filterVast`, `filterTel`, `filterTraagTot` | notities/tekenlagen.md |
 | foutmelding: een fout een keer melden, ook als hij elk beeld terugkomt | `meldFout`, `tekenHerstel`, `ctxDiepte`, `laadMist` |  |
 | versie: welke update er live staat, het knopje bij een nieuwere versie, en de service worker die na een update alleen de veranderde assets opnieuw haalt (hash per bestand) | `versieTijd`, `document.lastModified`, `toonUpdates`, `nieuweVersieKijk`, `syncAssetVersion`, `HASHES_KEY` | notities/wegwijzers.md |
 | niet verder tekenen dan er in beeld komt | `zichtVak(marge)`, `view`, `null` | notities/tekenlagen.md |
@@ -911,6 +912,10 @@ Het spel wil van een webserver komen, anders weigert de browser de sprites:
 ```
 python3 -m http.server
 ```
+
+Een filter op een plaatje mag gewoon (`ctx.filter`): een kleurfilter bakt het spel zelf een keer (zie "de filterbak"). Zet
+alleen nooit elk beeld een blur of drop-shadow op een sprite; bak die zelf een keer, en kijk in de meter (F9) of `slow`
+bij de regel filters op nul blijft.
 
 Beweegt iets op een eigen klok die trager is dan het tekenen (een opgenomen spoor, een animatie op 30 fps die ook
 de positie bepaalt), dan interpoleer je de positie tussen twee beelden, anders staat het om het beeld stil en springt

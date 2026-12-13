@@ -18,3 +18,19 @@ De platen hangen aan alles wat de hoogte bepaalt (`groundY`, de horizon, de heuv
 Het beeld is niet pixel voor pixel gelijk: elk paneel staat op de strook op een hele pixel, dus bergranden kunnen een halve pixel verschuiven (gemeten: 87 tot 92 procent van de pixels gelijk, de rest op de randen, hoogstens enkele tientallen stappen). Nameten: `node tools/beeldgelijk.js --vlag VERTE_PLAAT`.
 
 Gemeten zonder grafische kaart (software, 1280x720): Valse Koning 1 van 37 naar 31 ms per beeld, op 2x van 117 naar 92, Test 13 van 33 naar 26, Baboon 1 van 35 naar 28, Test 24 (veel klimmen) van 33 naar 29. Dat is 18 tot 22 procent; de bovengrens (de verte als een stilstaande foto) was 35.
+
+## de filterbak: een kleurfilter een keer bakken in plaats van elk beeld
+
+Een plaatje tekenen met `ctx.filter` laat de browser het elk beeld opnieuw filteren, en dat is duur. In The Heist (13-12-2026) kostte de bruine makkelijke schildbandiet (`SCHB_TINT`, via `schildKleur`) per stuk bijna de helft van het beeld: drie schildbandieten 89 ms per beeld met de tint en 45 zonder (headless, zonder grafische kaart, dus alleen de verhouding telt). De speler zag het als 43 fps op The Heist tegen 51 tot 55 op Ishmul.
+
+Daarom vangt de `drawImage` van `ctx` dat nu structureel op (`FILTER_BAK`, `filterKopie`, bovenaan de wrapper van de prooi): staat er een kleurfilter (brightness, contrast, grayscale, hue-rotate, invert, opacity, saturate, sepia) en is de bron een geladen plaatje, een ImageBitmap of een doek dat met `filterVast(doek)` als vast is aangemeld, dan tekent hij een kopie die een keer met dat filter gebakken is, zonder filter. Die filters werken per pixel, dus vooraf of achteraf filteren geeft hetzelfde beeld (nagemeten: alleen een paar pixels stof en de vogels verschillen).
+
+- **Wie een filter op een plaatje zet hoeft niets te doen.** De tint van Nyundo, de razernij van de aanvoerder, de verre karavaan, de kist, Dazed op Amir: ze lopen allemaal vanzelf door de bak.
+- **Getallen in stappen** (`FILTER_BAK.stap` 0,02, hue-rotate in stappen van 2 graden), zodat een filter dat verloopt (de hyena's op de verre kar, `KV.ver`) niet elk beeld een nieuwe kopie vraagt.
+- **Op de getekende maat**: staat het plaatje veel kleiner op het scherm dan het is, dan bakt hij de kopie op de helft, een kwart of een achtste (nooit kleiner dan op het scherm). Dat spaart geheugen en tekenwerk.
+- **Grenzen**: hooguit `FILTER_BAK.perBeeld` (8) nieuwe kopieen per beeld, en samen hooguit `maxPx` pixels (16 miljoen, 64 MB, op een apparaat met 4 GB of minder; anders 32 miljoen), daarna gaat de oudste eruit. Een plaatje boven `maxPlaat` gaat de gewone weg.
+- **Wat de gewone weg gaat**: blur en drop-shadow (de maat hangt van de zoom af, dus een kopie klopt niet), en een doek dat verandert (`whiteCopy` gebruikt elk beeld hetzelfde doek voor een andere flits). Een eigen gebakken doek dat niet meer verandert meld je aan met `filterVast(doek)`, dan gaat het wel door de bak.
+
+**Zo zie je een nieuwe dure plek**: de prestatiemeter (F9) heeft een regel `filters` met per seconde de treffers in de bak, de nieuwe kopieen, de `slow` tekenbeurten (een filter dat de gewone weg ging) en het geheugen. In de tester-logging staat `filterTraag`: zoveel tekenbeurten per seconde met een filter dat niet te bakken was, alleen als het er een was. Zie je daar een hoog getal, of loopt `slow` in de meter op, dan tekent er iets elk beeld met blur of drop-shadow op een plaatje: bak het dan zelf een keer (zoals `prooiRandBak` of `whiteCopy`) in plaats van het filter in de tekenlus te laten staan. Zet nooit een eigen blur of drop-shadow per beeld op een sprite.
+
+Meten: `tools/filterbak_meet.js` (The Heist, ronde 9c, met en zonder de bak, en een beeld met en zonder).

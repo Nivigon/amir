@@ -30765,6 +30765,87 @@ function tekenHerstel(){
   ctx.shadowBlur = 0; ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = beeldSoepel() ? 'low' : 'medium';
 }
+// ---- filterbak: een kleurfilter op een plaatje een keer bakken in plaats van elk beeld ----
+// Een plaatje met ctx.filter tekenen laat de browser het elk beeld opnieuw filteren, en dat is duur: de bruine
+// schildbandiet (SCHB_TINT, schildKleur) kostte in The Heist per stuk bijna de helft van het beeld (13-12-2026). Daarom
+// vangt de drawImage van ctx (hieronder, voor de prooi) dat structureel op: staat er een kleurfilter (brightness,
+// contrast, grayscale, hue-rotate, invert, opacity, saturate, sepia; die werken per pixel, dus vooraf of achteraf
+// filteren geeft hetzelfde beeld) en is de bron een geladen plaatje, een ImageBitmap of een doek dat met filterVast
+// als vast is aangemeld, dan tekent hij een kopie die met dat filter een keer gebakken is, zonder filter. Een getal in
+// het filter gaat in stappen (FILTER_BAK.stap), zodat een filter dat langzaam verloopt niet elk beeld een nieuwe kopie
+// vraagt. Blur en drop-shadow (de maat hangt van de zoom af) en een doek dat elk beeld verandert (whiteCopy) gaan de
+// gewone weg; de prestatiemeter (F9) telt die als 'slow' in de regel filters, zodat een nieuwe dure plek opvalt.
+// Wordt het plaatje veel kleiner getekend dan het is, dan bakt hij de kopie op de helft, een kwart of een achtste
+// (nooit kleiner dan hij op het scherm staat): dat spaart geheugen en het tekenen zelf.
+// Wie een filter op een plaatje zet hoeft dus niets te doen; een eigen gebakken doek dat niet meer verandert meld je
+// aan met filterVast(doek).
+const FILTER_BAK = {
+  aan: typeof ctx.filter === 'string',            // zonder canvas-filter (oude Safari) is er niets te bakken
+  maxPx: (navigator.deviceMemory || 8) <= 4 ? 16e6 : 32e6,   // zoveel pixels aan kopieen samen (4 bytes per pixel), daarna gaat de oudste eruit
+  maxPlaat: 4e6,                                  // een plaatje groter dan dit gaat de gewone weg
+  perBeeld: 8,                                    // hooguit zoveel nieuwe kopieen per beeld, zodat er nooit een beeld hapert op het bakken
+  stap: 0.02, stapGraad: 2,                       // (2% helderheid zie je niet; een filter dat verloopt, zoals de verre karavaan, KV.ver, vraagt zo minder kopieen)
+  maxNiveau: 3,                                   // hooguit een achtste van de maat                       // getallen in het filter in stappen van zoveel (graden van hue-rotate apart)
+  kleur: /^\s*(?:(?:brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia)\(\s*[-+0-9.e]+(?:%|deg|turn|rad)?\s*\)\s*)+$/i
+};
+const filterKopieen = new WeakMap();              // bron -> Map(filter -> {c, px, src})
+const filterLru = new Map();                      // alle kopieen, de oudste eerst (een gebruik zet hem achteraan)
+const filterVastSet = new WeakSet();
+const filterSoort = new Map();                    // filterstring -> de gestapte string, of null als hij niet te bakken is
+let filterPx = 0, filterBeeld = -1, filterBakNu = 0;
+let filterTel = { raak: 0, bak: 0, traag: 0 };    // per seconde, voor de prestatiemeter
+let filterTraagTot = 0;                           // opgeteld, voor de tester-logging (veld filterTraag, TLOG)
+function filterVast(c){ if (c) filterVastSet.add(c); return c; }
+function filterStap(f){
+  let s = filterSoort.get(f);
+  if (s !== undefined) return s;
+  s = FILTER_BAK.kleur.test(f)
+    ? f.replace(/(hue-rotate\(\s*)([-+0-9.e]+)/gi, (m, a, n) => a + Math.round(+n / FILTER_BAK.stapGraad) * FILTER_BAK.stapGraad)
+       .replace(/(\(\s*)([-+0-9.e]+)(\s*\))/g, (m, a, n, b) => a + +(Math.round(+n / FILTER_BAK.stap) * FILTER_BAK.stap).toFixed(4) + b)
+    : null;
+  if (filterSoort.size > 500) filterSoort.clear();
+  filterSoort.set(f, s);
+  return s;
+}
+// de gebakken kopie van img met filter f, of null als het de gewone weg moet; schaal: hoe groot het plaatje op het
+// scherm staat ten opzichte van zijn eigen pixels (daaruit het niveau: 1, 1/2, 1/4 of 1/8 van de maat)
+function filterKopie(img, f, schaal){
+  const fs = filterStap(f);
+  if (!fs){ filterTel.traag++; filterTraagTot++; return null; }
+  let w, h, src = '';
+  if (img instanceof HTMLImageElement){
+    if (!img.complete || !img.naturalWidth) return null;
+    w = img.naturalWidth; h = img.naturalHeight; src = img.currentSrc || img.src;   // zetBron kan de bron wisselen (KLEIN_FAM)
+  }
+  else if ((typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) || filterVastSet.has(img)){ w = img.width; h = img.height; }
+  else { filterTel.traag++; filterTraagTot++; return null; }
+  if (!(w > 0 && h > 0) || w * h > FILTER_BAK.maxPlaat){ filterTel.traag++; filterTraagTot++; return null; }
+  const niv = schaal > 0 && schaal < 0.5 ? Math.min(FILTER_BAK.maxNiveau, Math.floor(Math.log2(1 / schaal))) : 0;
+  const cw = Math.max(1, Math.round(w / (1 << niv))), ch = Math.max(1, Math.round(h / (1 << niv)));
+  const sl = niv ? fs + '@' + niv : fs;
+  let per = filterKopieen.get(img);
+  let e = per && per.get(sl);
+  if (e && e.src === src && e.w === w && e.h === h){
+    filterLru.delete(e); filterLru.set(e, true);
+    filterTel.raak++;
+    return e;
+  }
+  if (filterBeeld !== last){ filterBeeld = last; filterBakNu = 0; }
+  if (filterBakNu >= FILTER_BAK.perBeeld){ filterTel.traag++; filterTraagTot++; return null; }   // vol voor dit beeld: het volgende beeld bakt hem
+  filterBakNu++; filterTel.bak++;
+  if (e){ filterLru.delete(e); filterPx -= e.px; }
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.filter = fs; glDraw2D.call(g, img, 0, 0, cw, ch); g.filter = 'none';
+  if (!per){ per = new Map(); filterKopieen.set(img, per); }
+  e = { c, px: cw * ch, src, img, fs: sl, w, h, kx: cw / w, ky: ch / h };
+  per.set(sl, e); filterLru.set(e, true); filterPx += e.px;
+  for (const oud of filterLru.keys()){             // over het budget: de oudste kopieen eruit
+    if (filterPx <= FILTER_BAK.maxPx || oud === e) break;
+    filterLru.delete(oud); filterPx -= oud.px;
+    const p = filterKopieen.get(oud.img); if (p && p.get(oud.fs) === oud) p.delete(oud.fs);
+  }
+  return e;
+}
 let W = 0, H = 0, DPR = 1, lastW = -1, lastH = -1;
 // De wereld schaalt met de hoogte van het speelveld (Formaat is een deel van die hoogte). In fullscreen zou dat alles
 // groter maken en je minder vooruit laten zien dan in het venster, dus rekent de schaal dan met de hoogte die het
@@ -32734,6 +32815,21 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   // een plaatje dat niet laadde (een 404, of nog tussen twee herkansingen van de laadpoort) slaan we over:
   // drawImage gooit daar een fout op en dan staat het spel stil; de laadpoort meldt het ontbrekende bestand al (laadMist)
   if (img instanceof HTMLImageElement && img.complete && img.naturalWidth === 0) return;
+  if (FILTER_BAK.aan){                               // een kleurfilter: de gebakken kopie zonder filter (zie "filterbak")
+    const flt = ctx.filter;
+    if (flt && flt !== 'none'){
+      const n = arguments.length, iw = img.naturalWidth || img.width;
+      const sw = n >= 9 ? c : iw, dw = n >= 9 ? g : n >= 5 ? c : iw, m = ctx.getTransform();
+      const kop = filterKopie(img, flt, sw ? Math.abs(dw) * Math.hypot(m.a, m.b) / Math.abs(sw) : 1);
+      if (kop){
+        const args = Array.prototype.slice.call(arguments); args[0] = kop.c;
+        if (n >= 9){ args[1] = a * kop.kx; args[2] = b * kop.ky; args[3] = c * kop.kx; args[4] = d * kop.ky; }   // de uitsnede op de maat van de kopie
+        else if (n === 3 && (kop.kx !== 1 || kop.ky !== 1)) args.push(iw, img.naturalHeight || img.height);   // zonder maat: de maat van het plaatje zelf
+        ctx.filter = 'none';
+        try { return ctx.drawImage.apply(ctx, args); } finally { ctx.filter = flt; }
+      }
+    }
+  }
   const s = prooiGloedS;
   const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02 && s.kovuStand !== 0) && (KOVU_AURA.rand > 0 || KOVU_AURA.sterkte > 0);   // de prooi gaat voor op Kovu; kovuStand 0: alleen het tekentje (KOVU_SNEL.randMaxN)
   if (!(rood || groen) || ctx.globalAlpha < 0.85){   // doorzichtig: zijn schaduw op de grond, geen rand
@@ -78583,10 +78679,12 @@ function meterStap(now, jsMs){
     'enemies   ' + vij + '\n' +
     'crowd     ' + (drukteModus === 'uit' ? 'off' : (drukNu ? 'ON' : 'calm') + ', ' + drukTel + ' in view, ' + drukSoberTel + ' plain, ' + drukLijkTel + ' dead' + (drukteModus === 'altijd' ? ' (always)' : '')) + '\n' +
     'bakes/s   ' + S.bak + '\n' +
+    'filters   ' + filterTel.raak + ' baked, ' + filterTel.bak + ' new, ' + filterTel.traag + ' slow /s, ' + Math.round(filterPx * 4 / 1048576) + ' MB\n' +
     'kovu      ' + meterKovu() + '\n' +
     'dust      ' + wdust.length + mem + '\n' +
     (meterLaag.fps < Infinity ? 'low       ' + meterLaag.fps.toFixed(0) + ' fps at ' + meterLaag.vij + ' enemies' : 'low       -');
   S.t0 = now; S.n = 0; S.som = 0; S.max = 0; S.js = 0; S.jsMax = 0; S.bak = 0; S.traag = 0;
+  filterTel = { raak: 0, bak: 0, traag: 0 };
 }
 addEventListener('keydown', e => {
   if (e.key !== METER.toets) return;
@@ -81943,7 +82041,7 @@ function tlogStap(){
     if (naam !== tlog.doodLevel){ tlog.doodLevel = naam; tlog.doden = 0; tlog.poging = 0; }
     tlog.poging++;
     tlog.potje = { t0: performance.now(), level: naam, tijd: 0, ronde: pvp ? pvp.ronde : 0,   // ronde: die van het Duel bij de start (bij het herstarten telt hij al door)
-                   moves: {}, geraakt: {}, raak: {}, kills: {}, effect: {}, fps: { n: 0, t: 0, sn: 0, st: 0, min: Infinity },
+                   moves: {}, geraakt: {}, raak: {}, kills: {}, effect: {}, fps: { n: 0, t: 0, sn: 0, st: 0, min: Infinity }, filter0: filterTraagTot,
                    stil: { n: 0, max: 0 } };
     // Co-op: weer op na een dood is een revive; hoe lang hij lag en waardoor hij terugkwam gaat mee in de regel van deze poging
     if (tlog.doodT0 && mpCoopAan()) tlog.potje.terug = { na: Math.round((nu - tlog.doodT0) / 1000), hoe: tlog.terugHoe || '?' };
@@ -82066,6 +82164,7 @@ function tlogVast(velden){
     if (Object.keys(P.geraakt).length) velden.geraakt = P.geraakt;
     if (P.fps.t > 1) velden.fps = { gem: Math.round(P.fps.n / P.fps.t), min: P.fps.min < Infinity ? Math.round(P.fps.min) : Math.round(P.fps.n / P.fps.t) };
     if (P.stil && P.stil.n) velden.stil = { n: P.stil.n, max: Math.round(P.stil.max * 1000) };   // vastlopers: hoe vaak, en de langste in ms
+    if (P.fps.t > 1 && filterTraagTot > P.filter0) velden.filterTraag = Math.round((filterTraagTot - P.filter0) / P.fps.t);   // tekenbeurten per seconde met een filter dat niet te bakken was (filterbak)
     if (P.ping && P.ping.n) velden.ping = { gem: Math.round(P.ping.t / P.ping.n), max: Math.round(P.ping.max) };   // de ping in ms (Multiplayer)
     const rt = tlogRoute(); if (rt) velden.route = rt;             // welke weg de lijn nam
     if (P.terug) velden.terug = P.terug;
