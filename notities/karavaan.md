@@ -133,6 +133,13 @@ in het spel: alles is vooraf in de frames gezet.
   Het tuig zelf is een keer door Grok getekend (post a941aecb, op loop_00) en uitgeknipt: `enemies/hyena_tuig/bron/`.
   De verbindende band is een recht stuk uit de buikband (`strip.npy`), schuin gelegd tussen vaste punten op de banden.
 - Vergelijken: de Animeer tool Hyena tuig (artifact), origineel en met tuig naast elkaar of wisselen.
+- `dood/` (17): de dood van de hyena (smak uit de ren, `HY.dood`) met het tuig om, gemaakt met
+  `tools/hyena_tuig/dood_tuig.py`. Geen stroming zoals bij de lussen (de dood is geen lus en de houding verschilt te veel),
+  maar zoals een tekenaar: waar elke band de rug kruist per sleutelbeeld met de hand (`BAND_X`: de halsband vlak voor de
+  wond, de buikband vlak achter de nabije voorpoot); de hoek draait mee met de rug van de borst (een rechte lijn door de
+  bovenrand van de romp tussen de banden), vanaf een vaste hoek op het liggende lijf (`LIG`). Van de top van de manen
+  (de ring) loopt hij door tot hij achter de poot verdwijnt (`VOORPOOT`, de bovenrand van de poot per sleutelbeeld; de
+  manen en de poot liggen voor het tuig), nooit los erboven. `--blad bestand --lijnen` tekent de hulplijnen.
 
 ## Open (later)
 
@@ -173,3 +180,14 @@ paren, en een lange stok voorbij het voorste paar). Nu:
   stuit een keer terug. Wat onder de grond zou komen wordt afgeknipt.
 - **Testen**: `node tools/karavaan_kar_test.js [map]` (beide karren in rust en na het alarm, met screenshots), en de
   Co-op tests `--karavaan` en `--heist` van `tools/mptest.js`.
+
+## De Grok-bronnen voluit (13-12-2026)
+
+| wat | Grok-post |
+| --- | --- |
+| schatkar, keuze C (de kist) | 0b15d167-88ba-49ca-8048-3f7afaa727af |
+| de kar met de lange dissel, de bron van `kar.png` | be79e5a0-4d81-4ddc-aacf-fee22078caa2 |
+| de lege kar, de bron van het onderstel van `kar_klein.png` | 0e5a5fda-8c5c-456a-8a64-c8cecba8302e |
+
+`kar_klein.png` is het onderstel van 0e5a5fda (ingekort) met de kist uit `kar.png` (be79e5a0) erop. De originelen komen
+als `plaat_grok_<id>.jpg` in `design/karavaan/bron/` (regel 18).
