@@ -5,6 +5,9 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 13-12-2026 | Documentatie bijhouden is vast werk van Claude, elke taak (regel 20), met docscheck, een Stop-hook en een GitHub-check als vangnet | Tom wil er niet aan hoeven denken | notities/regels.md |
+| 13-12-2026 | De lore staat in de repo (`notities/lore.md`), het projectdocument verwijst hierheen | Een bron, ook voor sessies die alleen de repo zien | notities/lore.md |
+| 13-12-2026 | De art-afspraken staan in de repo (`notities/art-stijl.md`), `amir-art-workflow.md` in het project verwijst hierheen | Een bron in plaats van twee die uit elkaar lopen | notities/art-stijl.md |
 | 13-12-2026 | Documentatie opnieuw ingericht: compacte CLAUDE.md, de rest in `notities/`, deze besluitenlijst | De oude CLAUDE.md ging met zo'n 40.000 tokens elke sessie mee | CLAUDE.md |
 | 12-12-2026 | Wapens van personages in Grok vlak groen #00FF00 | Het wapen kiezen of aanpassen in code | notities/art-stijl.md |
 | 12-12-2026 | Een draai op de plek draait met echte stappen, nooit als op een draaischijf | Ging steeds mis en zag er stijf uit | notities/art-stijl.md |
@@ -14,7 +17,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 | 03-12-2026 | Een open moment van een vijand beweegt altijd (regel 19) | De speler moet zien dat hij open is, niet een bevroren sprite | notities/regels.md |
 | 03-12-2026 | Goedgekeurde Grok-beelden in `bron/` met de Grok-ID, Tom downloadt ze (regel 18) | Niemand hoeft later in Grok te zoeken, en Tom heeft ze zelf ook | notities/regels.md |
 | 30-11-2026 | Elk nieuw (test)level op de savanne: `savGrond` en alleen de nieuwe vegetatie | ? | notities/levels.md |
-| 28-11-2026 | De telefoon ligt stil (regel 17) | ? | notities/regels.md |
+| 28-11-2026 | De telefoon ligt stil (regel 17) | Door de vele toevoegingen is het spel op de telefoon eigenlijk niet meer speelbaar; Tom twijfelt of de telefoon terugkomt | notities/regels.md |
 | 27-11-2026 | Zoeken naar een 3D-gevoel in 2D-animaties (gedraaide rug, diepte) | Tom vindt dat vet | notities/art-stijl.md |
 | 27-11-2026 | De savanne ziet er armer en verweerder uit dan de stad | Het zijn kleine, arme dorpen of verlaten plekken | notities/art-stijl.md |
 | 26-11-2026 | Ishmul is de maatstaf van de stijlsheet, ook voor de savanne | Alle biomes moeten als dezelfde wereld voelen | notities/art-stijl.md |
@@ -23,11 +26,11 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 | 24-10-2026 | Het lijk blijft liggen, de wond hangt af van de doodklap | ? | notities/art-stijl.md |
 | ? | Kansen gaan met een knikkerzak (regel 16) | 1 op 10 is echt 1 op 10, zonder lange reeksen pech of geluk | notities/regels.md |
 | ? | Multiplayer alleen voor laptops, geen eigen TURN-server (regel 15) | ? | notities/regels.md |
-| ? | Impungushe ligt stil (regel 14) | ? | notities/regels.md |
+| ? | Impungushe ligt stil (regel 14) | Uitgesteld, niet geschrapt: Tom werkt er misschien later nog aan | notities/regels.md |
 | ? | Geen versienummer in de code (regel 8) | Twee pull requests die tegelijk openstonden botsten altijd op dezelfde regel | notities/regels.md |
 | ? | De oude episodes (De Valse Koning, Oaktown en andere) zijn weggehaald | ? | notities/regels.md |
 
 Vragen aan Tom:
 
-- Waarom ligt de telefoon stil, en waarom Impungushe? Een reden helpt om later te weten wanneer het weer kan.
 - Wanneer en waarom zijn de oude episodes weggehaald?
+- Waarom online spelen alleen voor laptops, en waarom de nieuwe savannegrond en -vegetatie in elk nieuw level?

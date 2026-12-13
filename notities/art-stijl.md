@@ -59,4 +59,4 @@ Waar die elkaar tegenspreken, geldt de nieuwste afspraak; wat verouderd is staat
 - "Tom genereert in Grok": Claude doet dat nu zelf in Chrome.
 - De canvasmaten van panter, schorpioen en Amir in dat document zijn mogelijk niet meer actueel.
 
-Vraag aan Tom: zal ik `amir-art-workflow.md` in het project bijwerken of vervangen door een verwijzing naar deze notitie?
+`amir-art-workflow.md` in het project verwijst sinds 13-12-2026 naar deze notitie; deze notitie is de bron.

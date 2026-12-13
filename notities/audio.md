@@ -27,5 +27,4 @@
 | Jasusi, de spion | SPY DATES |
 | Reina | Reina v2 (de oude "Reina/Rubywarden" bestaat nog) |
 | de stadswacht | Stadswacht Ishmul |
-
-Vraag aan Tom: onder welke naam staat de stem van Reinier in ElevenLabs?
+| Reinier | onbekend (Tom weet het niet meer) |

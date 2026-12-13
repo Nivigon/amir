@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Kijkt de documentatie na (CLAUDE.md, README.md en notities/).
+
+    python3 tools/docscheck.py                       alles nakijken
+    python3 tools/docscheck.py --tegen origin/main   ook: is de documentatie meegegaan met de code
+    python3 tools/docscheck.py --hook                voor de Stop-hook van Claude Code (zie .claude/hooks/)
+
+FOUT     stuk: een verwijzing naar een notitie die niet bestaat, een em-dash, een te lange CLAUDE.md
+LET OP   waarschijnlijk verouderd: een codenaam uit de index die niet meer in de code staat, een
+         notitie waar niets naar verwijst, of code die veranderde zonder dat de documentatie meeging
+
+Het script verandert niets, het meldt alleen. Exitcode 1 bij een FOUT.
+"""
+import os, re, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+
+CLAUDE_MAX = 130                      # regels; daarboven hoort het stuk in een notitie
+DOCS = ('CLAUDE.md', 'README.md', 'notities/')
+CODE = ('amir-king-of-africa.html', 'sw.js', 'tools/')
+OVERZICHT = ['CLAUDE.md', 'notities/index.md', 'notities/levels.md', 'notities/vijanden.md',
+             'notities/personages.md', 'notities/wapens.md', 'notities/audio.md', 'notities/art-stijl.md',
+             'notities/regels.md', 'notities/besluiten.md']
+
+fout, let = [], []
+
+
+def lees(p):
+    with open(p, encoding='utf-8') as f:
+        return f.read()
+
+
+def notities():
+    return sorted('notities/' + f for f in os.listdir('notities') if f.endswith('.md'))
+
+
+def check_basis():
+    docs = ['CLAUDE.md', 'README.md'] + notities()
+    alle = {p: lees(p) for p in docs}
+
+    # em-dashes (regel 5)
+    for p, t in alle.items():
+        for n, regel in enumerate(t.split('\n'), 1):
+            if '—' in regel:
+                fout.append(f'{p}:{n}: em-dash, gebruik een komma of haakjes')
+
+    # verwijzingen naar notities die niet bestaan
+    for p, t in alle.items():
+        regels = t.split('\n')
+        for i, regel in enumerate(regels):
+            if 'branch' in regel + ' '.join(regels[i + 1:i + 2]):   # een notitie op een andere branch, met opzet
+                continue
+            for ref in re.findall(r'notities/[\w\-]+\.md', regel):
+                if not os.path.exists(ref):
+                    fout.append(f'{p}: verwijst naar {ref}, maar die bestaat niet')
+
+    # CLAUDE.md blijft kort
+    n = alle['CLAUDE.md'].count('\n')
+    if n > CLAUDE_MAX:
+        fout.append(f'CLAUDE.md is {n} regels (max {CLAUDE_MAX}): zet de details in een notitie')
+
+    # wezen: notities waar geen overzicht naar verwijst
+    gezien = set()
+    for p in OVERZICHT:
+        if os.path.exists(p):
+            gezien |= set(re.findall(r'notities/[\w\-]+\.md', lees(p)))
+    for p in notities():
+        if p not in gezien:
+            let.append(f'{p}: geen overzicht verwijst ernaar (zet hem in notities/index.md, of verplaats hem naar notities/archief/)')
+
+    # codenamen uit de index die niet meer in de code staan
+    code = lees('amir-king-of-africa.html') + lees('sw.js')
+    for root, _, files in os.walk('tools'):
+        for f in files:
+            if f.endswith(('.py', '.js')):
+                try:
+                    code += lees(os.path.join(root, f))
+                except UnicodeDecodeError:
+                    pass
+    namen = set(re.findall(r'`([A-Za-z_][A-Za-z0-9_]{3,})`', lees('notities/index.md')))
+    for naam in sorted(namen):
+        if naam not in code:
+            let.append(f'notities/index.md: `{naam}` staat niet (meer) in de code')
+
+
+def gewijzigd(tegen):
+    """Bestanden die op deze branch anders zijn dan `tegen`, ook wat nog niet gecommit is."""
+    def git(*a):
+        r = subprocess.run(['git', *a], capture_output=True, text=True)
+        return r.stdout.split() if r.returncode == 0 else None
+    basis = git('merge-base', 'HEAD', tegen)
+    basis = basis[0] if basis else tegen
+    namen = git('diff', '--name-only', basis)
+    if namen is None:
+        return None
+    return set(namen) | set(git('ls-files', '--others', '--exclude-standard') or [])
+
+
+def check_meegegaan(tegen):
+    namen = gewijzigd(tegen)
+    if namen is None:
+        let.append(f'kon niet vergelijken met {tegen} (git fetch origin main?)')
+        return False
+    code = any(n.startswith(CODE) for n in namen)
+    docs = any(n.startswith(DOCS) for n in namen)
+    if code and not docs:
+        let.append('de code is veranderd maar CLAUDE.md, README.md en notities/ niet: '
+                   'werk de notitie van het onderwerp bij, en notities/besluiten.md bij een nieuw besluit')
+        return True
+    return False
+
+
+def main():
+    args = sys.argv[1:]
+    if '--hook' in args:
+        # Alleen de vraag of de documentatie meeging; stil als alles klopt.
+        if check_meegegaan('origin/main'):
+            print('Documentatie bijhouden (CLAUDE.md, "Bijhouden"): ' + let[-1] + '. '
+                  'Draai daarna python3 tools/docscheck.py. Was er echt niets te documenteren, zeg dat dan kort.',
+                  file=sys.stderr)
+            sys.exit(2)
+        sys.exit(0)
+    check_basis()
+    if '--tegen' in args:
+        check_meegegaan(args[args.index('--tegen') + 1])
+    for r in fout:
+        print('FOUT   ', r)
+    for r in let:
+        print('LET OP ', r)
+    if not fout and not let:
+        print('OK: de documentatie klopt')
+    sys.exit(1 if fout else 0)
+
+
+if __name__ == '__main__':
+    main()

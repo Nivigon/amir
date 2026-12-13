@@ -252,3 +252,16 @@ Beweegt iets op een eigen klok die trager is dan het tekenen (een opgenomen spoo
 de positie bepaalt), dan interpoleer je de positie tussen twee beelden, anders staat het om het beeld stil en springt
 het dan (de gids van The First Hunt schokte zo naast Amir). Meet het na: de verschuiving per getekend beeld hoort
 gelijkmatig te zijn, net als bij Amir.
+
+## De documentatie nakijken: tools/docscheck.py
+
+```
+python3 tools/docscheck.py                       alles nakijken
+python3 tools/docscheck.py --tegen origin/main   ook: ging de documentatie mee met de code op deze branch
+```
+
+FOUT: een verwijzing naar een notitie die niet bestaat (een notitie op een andere branch noemen mag, met het woord
+branch op dezelfde regel), een em-dash, of een CLAUDE.md van meer dan 130 regels. LET OP: een codenaam uit de index die
+niet meer in de code staat, een notitie waar geen overzicht naar verwijst, of code die veranderde zonder CLAUDE.md,
+README.md of notities/. Dezelfde check draait als Stop-hook van Claude Code (`--hook`) en bij elke pull request op GitHub.
+

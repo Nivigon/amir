@@ -190,3 +190,11 @@ leunt, zakt in, wankelt of rukt: iets dat zijn lijf zichtbaar beweegt, zodat de 
 leest als een bevroren sprite. Een lange stop in een reeks (zoals de 0,25 s op d32 in de draaizwaai van Reinier) is
 daarom geen venster. Heb je de frames niet, beweeg hem dan eerst in code (ademen, inzakken, zoals `REI.adem` en
 `REI.zak`) en stel nieuwe art voor; bij een nieuwe vijand plan je de beweging van zijn open momenten meteen mee.
+
+**20. De documentatie houd je zelf bij.** Op verzoek van de opdrachtgever (13-12-2026): hij wil er niet aan hoeven
+denken. Aan het eind van elke taak, in dezelfde pull request als de code: de notitie van het onderwerp klopt weer, een
+nieuw onderwerp staat in `notities/index.md`, een nieuw besluit van de opdrachtgever staat in `notities/besluiten.md`
+(datum, wat, waarom; ontbreekt de reden, vraag hem), en wat niet meer klopt is verbeterd of weg. Draai
+`python3 tools/docscheck.py` voor je commit en los elke FOUT op. De Stop-hook (`.claude/hooks/docs-bijhouden.sh`) en de
+GitHub-check (`.github/workflows/documentatie.yml`) zijn het vangnet, niet de manier van werken. Was er echt niets te
+documenteren (een kleine bugfix die niets verandert aan hoe iets werkt), zeg dat dan kort.

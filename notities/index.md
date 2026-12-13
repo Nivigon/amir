@@ -281,6 +281,24 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | sprite sheets (proef): de gewone bandiet uit een vel per animatie in plaats van een PNG per frame, `banSheet: true` (Test 107) of de sandboxknop Sheet | `BAN_SHEET`, `banSheetSet`, `banBankSheet`, `tools/sheet_bak.py` | notities/sprite-sheets.md |
 | sandbox | de vrije testmodus |  |
 
+## Losse notities
+
+Notities die niet bij één kop in de tabel horen.
+
+| onderwerp | notitie |
+| --- | --- |
+| wat werkt en wat niet bij combinaties van vijanden en decor | notities/combinaties.md |
+| een level donker maken | notities/donker.md |
+| een gang onder de grond en hoogteverschil | notities/gang.md |
+| runes op elke rots, op elke hoogte | notities/runes.md |
+| bodem en sneeuwdek | notities/sneeuw.md |
+| wat mag waar: vast, los, plant en ver (de soorten decor) | notities/wat-mag-waar.md |
+| het weer | notities/weer.md |
+| zegeltekens: wat elk teken doet | notities/zegeltekens.md |
+| de lore: legendes, tijdlijn en pantheon | notities/lore.md |
+| plan: de stad in de Maker (stap 7 staat nog open) | notities/plan-stad-maker.md |
+| plan: water en regen per uitzicht | notities/water-plan.md |
+
 Op schijf: `karakters/` (Amir, dorpeling, dorpelinge), `enemies/`, `design/` (decor,
 achtergronden, water, dorp, botten), `klein/` (dezelfde mappen op halve grootte),
 `music/` en `sounds/`, `tools/` (de Python-scripts), `icons/`, `sw.js` en

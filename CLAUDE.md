@@ -27,6 +27,7 @@ python3 -m http.server                 het spel wil van een webserver komen
 python3 tools/levelcheck.py            na elk nieuw of gewijzigd level; geen FOUT voor je commit
 node tools/makertest.js                na een wijziging aan de Maker
 node tools/rooktest.js                 na een grote wijziging: speelt elk testlevel even
+python3 tools/docscheck.py             voor elke commit: klopt de documentatie nog
 ```
 
 Meer tools (speelrobot, runecheck, beeldgelijk, schildduel, poorttest, arena-assets, stadlucht): `notities/tools.md`.
@@ -67,6 +68,7 @@ regel, lees dan die regel daar.
 17. **De telefoon ligt stil** (sinds 28-11-2026): niets voor bouwen, voorstellen of testen.
 18. **Goedgekeurde Grok-beelden staan in `bron/`**, met de Grok-ID in de naam; Tom downloadt ze zelf, jij stuurt de link naar de Grok-pagina.
 19. **Een kwetsbaar moment van een vijand beweegt**, nooit een stilstaand beeld.
+20. **De documentatie houd je zelf bij, elke taak, zonder dat Tom erom vraagt** (zie "Bijhouden").
 
 ## Waar de rest staat
 
@@ -86,10 +88,16 @@ regel, lees dan die regel daar.
 
 In het claude.ai-project staan daarnaast overdrachten per onderdeel (`claude/*_overdracht.md`), de lore en de stijlsheet.
 
-## Bijhouden
+## Bijhouden (regel 20)
+
+Dit doe je zelf aan het eind van elke taak, in dezelfde pull request als de code. Tom hoeft er niet aan te denken.
 
 - Een nieuw besluit van Tom: een regel in `notities/besluiten.md` (datum, wat, waarom).
 - Een nieuw onderwerp in de code: een rij in `notities/index.md` en zo nodig een eigen notitie.
 - Een nieuwe vaste regel: kort hier, volledig in `notities/regels.md`.
 - Klopt iets in een notitie niet meer, verbeter of verwijder het in dezelfde pull request. Verouderde documentatie is erger dan geen.
 - Commit in het Nederlands: één regel die zegt wat er nu anders is, daaronder de uitleg.
+
+Drie vangnetten: `tools/docscheck.py` (draai hem voor je commit), een Stop-hook die je terugstuurt als de code
+veranderde zonder de notities (`.claude/settings.json`), en dezelfde check bij elke pull request op GitHub
+(`.github/workflows/documentatie.yml`).

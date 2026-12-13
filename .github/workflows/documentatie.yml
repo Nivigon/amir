@@ -1,0 +1,19 @@
+name: Documentatie
+# Bij elke pull request: klopt de documentatie nog, en ging hij mee met de code?
+# FOUT laat de check falen; LET OP staat in het log en in de samenvatting.
+on:
+  pull_request:
+jobs:
+  docscheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Documentatie nakijken
+        run: |
+          python3 tools/docscheck.py --tegen origin/${{ github.base_ref }} | tee uitslag.txt
+          status=${PIPESTATUS[0]}
+          { echo '### Documentatie'; echo '```'; cat uitslag.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+        shell: bash

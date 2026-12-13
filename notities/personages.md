@@ -31,6 +31,4 @@ Frames staan in `karakters/<naam>/`, met de goedgekeurde Grok-bronnen in `bron/`
 
 ## Lore
 
-De goden en legendes staan in het claude.ai-project (`lore/legendes.md`), niet in de repo.
-
-Vraag aan Tom: moet de lore ook naar de repo, of blijft die alleen in het project?
+De goden, de legendes en de tijdlijn staan in `notities/lore.md`.
