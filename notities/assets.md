@@ -85,6 +85,7 @@ Welk script draai je na welke wijziging:
 - **Frames van de gewone bandiet** (`enemies/bandiet/<set>/`) → `tools/sheet_bak.py` (de vellen voor de proef met sprite sheets, groot en klein), daarna `gen-offline-manifest.py`
 - **De grote spullen van Kivuli** (`items/kivuli/*_xl.png`, uit de Grok-vellen in `items/kivuli/bron/`, het rechtse ding) → `tools/kivuli_xl_knip.py` (`--blad bestand` om na te kijken), daarna `gen-offline-manifest.py`
 - **De witte stad** (een stadsplaat die een level met `tint` omkleurt, en na een wijziging aan `TINT`) → `tools/tint_bak.py` (de witte versies in `tint_wit/` naast het origineel, groot en klein; een nieuwe plaat in de lijst van het script), daarna `gen-offline-manifest.py`
+- **De dood van de gewone hyena** (`enemies/hyena/dood/`, uit de Grok-clip in `dood/bron/`) → `tools/hyena_dood_knip.py`, de kleine versie met `verwerk` uit `gen-klein.py` (alleen die map, het hele script schrijft andere kleine plaatjes opnieuw), het tuig erop (`enemies/hyena_tuig/dood/`) met `tools/hyena_tuig/dood_tuig.py`, daarna `gen-offline-manifest.py`; nakijken met `node tools/hyena_dood_test.js`
 - **Tribe-logo's** → `tools/tribe_logos.py`
 - **Winterversies** → `tools/sneeuw.py`, `sneeuw_bg.py`, `sneeuw_dorp.py`, `winter_art.py`
 

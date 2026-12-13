@@ -15,7 +15,7 @@ De regels voor wat jij mag neerzetten staan in `notities/regels.md` (regel 7, 12
 | --- | --- | --- |
 | zandslang, zwarte slang, knockslang, fosforslang | `SNAKE_DIRS`, `SLANG_DOOD`, `KOP` | notities/slangen.md |
 | schorpioen | `javTegenDak` (projectiel) | notities/speer.md |
-| hyena | `hyOmkeer`, `HY_OMKEER` | geen eigen notitie (zie `hyOmkeer` in notities/levels.md) |
+| hyena | `hyOmkeer`, `HY_OMKEER`, `HY.dood` | geen eigen notitie (zie `hyOmkeer` in notities/levels.md, en "De dood van de hyena" hieronder) |
 | bandiet, de chaser (Asloper), de elite-garde | `BAN`, `BAN_GJ`, `BAN_OP`, `RAZ` | notities/bandiet.md |
 | schildbandiet | `SCHB`, `SCHB_STAAT`, `EXE` | notities/schildbandiet.md |
 | kooiman | `duel` in de spawn | notities/velden.md, notities/kooiman-baas.md (concept) |
@@ -47,3 +47,15 @@ De regels voor wat jij mag neerzetten staan in `notities/regels.md` (regel 7, 12
 - Een kans gaat met een knikkerzak (regel 16).
 - Mens-vijanden (bandiet, schildbandiet, kooiman, kruisboogbandiet, zweepman) horen je met `sneak` (notities/sneak.md).
 - Een nieuwe vijand toevoegen: "Een vijand of prop toevoegen" in `notities/levels.md`; de art-kant in `notities/art-stijl.md`.
+
+## De dood van de hyena (13-12-2026)
+
+De gewone hyena smakt uit de ren op de grond, schuift door en blijft liggen (`HY.dood`: 17 beelden op 16 fps in
+`enemies/hyena/dood/`, uit de Grok-clip 377fdf98 in `dood/bron/`, geknipt met `tools/hyena_dood_knip.py`: de clip vanaf
+beeld 32, want 26 tot 31 morphen, en de groene en roze tint op achterpoten en staart teruggezet naar het bruin van het
+lijf). Het laatste beeld blijft als lijk liggen, zonder te vervagen (`LIJK_PLAFOND` ruimt op). Bij het begin van zijn dood
+een keer beslist (`doodNieuw`, `hyDoodSet`): heeft zijn bank een doodset, dan de nieuwe dood, anders omvallen en vervagen
+zoals vroeger (`HY_FALL_T`; de witte hyena van de winter). De tuig-skin van de karavaan heeft een eigen doodset met het
+tuig om (zie notities/karavaan.md). De doodsjank (`SFX_HYENA_DOOD`, `sounds/hyena_dood.mp3`, ElevenLabs, getrimd en
+genormaliseerd) klinkt zacht (vol 0,4) bij het begin van zijn dood, ook bij een gast in Co-op, voor elke hyena (ook de
+witte). Nakijken: `node tools/hyena_dood_test.js`.

@@ -59383,7 +59383,12 @@ const HY = {
   // verticale verschuiving van de kop per lijfframe, in canvaspixels, plus is omlaag
   kopOff: [12, 12, 12, 14, 6, 8, 0, 0, -4, -17, -24, -30],
   // kopframes waarop de bek dichtklapt; daar valt telkens een hap te horen
-  hapFrames: [9, 16, 26]
+  hapFrames: [9, 16, 26],
+  // de dood van de gewone hyena: hij smakt uit de ren op de grond, schuift door en blijft liggen
+  // (enemies/hyena/dood/, uit de Grok-clip in dood/bron/, tools/hyena_dood_knip.py). Het laatste beeld blijft
+  // als lijk liggen, zonder te vervagen (de animatie-richtlijnen; LIJK_PLAFOND ruimt op als het er te veel worden).
+  // De tuig-skin heeft een eigen doodset met het tuig om; een skin zonder (wit) valt om en vervaagt zoals vroeger (HY_FALL_T).
+  dood: { n: 17, fps: 16 }
 };
 // Het haptempo: de fps van de koplaag tijdens de aanvalsren. Bijstellen doe je in
 // metadata.json (sets.ren_kop.fps); lukt lezen daarvan niet, dan geldt HY.fps.ren_kop.
@@ -59439,6 +59444,8 @@ function hyLoad(){
   if (hyGeladen) return;
   hyGeladen = true;
   hyLoadInto(hyImg, HY_DIRS);
+  hyImg.dood = Array.from({ length: HY.dood.n }, (_, i) =>   // alleen de gewone hyena heeft een doodset
+    loadQuiet(HY_DIRS.map(d => d + 'dood/dood_' + pad2(i) + '.png')));
   for (const s in hySkins) if (s !== 'zwart') hyLoadInto(hySkins[s], HY_SKIN_DIRS[s]);
 }
 function hyLoadSkin(s){                                    // pas laden als een level erom vraagt
@@ -59447,10 +59454,14 @@ function hyLoadSkin(s){                                    // pas laden als een 
   hySkins[s] = {};
   hyLoadInto(hySkins[s], HY_SKIN_DIRS[s]);
   // het tuig ligt bij de storm ook over de kop: een eigen laag per lijfframe, getekend na de kop
+  if (s === 'tuig') hySkins[s].dood = Array.from({ length: HY.dood.n }, (_, i) =>   // de dood met het tuig om (tools/hyena_tuig/dood_tuig.py)
+    loadQuiet(HY_SKIN_DIRS[s].map(d => d + 'dood/dood_' + pad2(i) + '.png')));
   if (s === 'tuig') hySkins[s].ren_tuig = Array.from({ length: HY.n.ren_lijf }, (_, i) =>
     loadQuiet(['enemies/hyena_tuig/ren_tuig/ren_tuig_' + pad2(i) + '.png']));
 }
 function hyBank(s){ return (s.skin && hySkins[s.skin]) || hyImg; }
+// de doodset van deze hyena, of null: dan valt hij om zoals vroeger (een skin zonder set, of nog niet geladen)
+function hyDoodSet(s){ const D = hyBank(s).dood; return D && D.length && imgReady(D[0]) ? D : null; }
 function hyLaadLevel(lv){
   if (!lv || !(lv.spawns || []).some(s => (s.kind || s.k) === 'hyenas')) return;
   hyLoad();
@@ -59490,6 +59501,8 @@ fetch(HY_META).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
 const HY_BITE_CLIP = { from: 15.35, to: 16.0 };
 const SFX_HYENA_BITE  = { src: 'sounds/hyena_bite.mp3',  from: HY_BITE_CLIP.from, to: HY_BITE_CLIP.to, vol: 0.95 };
 const SFX_HYENA_LAUGH = { src: 'sounds/hyena_laugh.mp3', from: 0,    to: 0,    vol: 0.8 };
+// zijn dood: een korte jank die wegzakt (ElevenLabs, getrimd en genormaliseerd), zacht, bij het begin van zijn dood
+const SFX_HYENA_DOOD  = { src: 'sounds/hyena_dood.mp3',  from: 0,    to: 0,    vol: 0.4 };
 function hyVoices(sfx, n){
   return Array.from({ length: n }, (_, i) => {
     const a = geluidAan(new Audio());
@@ -59499,8 +59512,9 @@ function hyVoices(sfx, n){
   });
 }
 const hySnd = new Map([[SFX_HYENA_BITE,  hyVoices(SFX_HYENA_BITE, 4)],
-                       [SFX_HYENA_LAUGH, hyVoices(SFX_HYENA_LAUGH, 2)]]);
-const hyTurn = new Map([[SFX_HYENA_BITE, 0], [SFX_HYENA_LAUGH, 0]]);
+                       [SFX_HYENA_LAUGH, hyVoices(SFX_HYENA_LAUGH, 2)],
+                       [SFX_HYENA_DOOD,  hyVoices(SFX_HYENA_DOOD, 3)]]);
+const hyTurn = new Map([[SFX_HYENA_BITE, 0], [SFX_HYENA_LAUGH, 0], [SFX_HYENA_DOOD, 0]]);
 function hyPlay(sfx){
   if (!wantSound) return;
   const pool = hySnd.get(sfx);
@@ -59643,6 +59657,15 @@ function updateHyena(s, dt, plats, cliff){
   s.t += dt;
 
   if (s.state === 'dood'){                          // omvallen en uitfaden, verder niets
+    if (s.doodNieuw === undefined){                 // een keer, bij het begin van zijn dood (ook bij een gast in Co-op)
+      s.doodNieuw = !!hyDoodSet(s);                 // de nieuwe dood, of omvallen zoals vroeger
+      hyPlay(SFX_HYENA_DOOD);                       // de jank valt op de klap; de smak op de grond volgt in beeld 3 tot 5
+    }
+    if (s.doodNieuw){                               // de nieuwe dood: smak, doorschuiven, en het lijk blijft liggen
+      s.doodT = (s.doodT || 0) + dt;
+      s.alpha = 1;
+      return;
+    }
     s.fall = Math.min(1, s.fall + dt / HY_FALL_T);
     s.alpha = 1 - s.fall;
     if (s.fall >= 1) s.state = 'gone';
@@ -59769,6 +59792,8 @@ function updateHyena(s, dt, plats, cliff){
 }
 function hyFrameImg(s){
   const B = hyBank(s);
+  if (s.state === 'dood' && s.doodNieuw && B.dood)          // de nieuwe dood: beeld voor beeld, het laatste blijft liggen
+    return B.dood[Math.min(HY.dood.n - 1, Math.floor((s.doodT || 0) * HY.dood.fps))];
   if (s.state === 'dood') return B.dreigen[0];              // hij valt om op dreigen_00
   if (s.state === 'telegraaf' || s.show === 'dreigen') return B.dreigen[s.dreig];
   return B.loop[s.frame];
@@ -59780,7 +59805,7 @@ function hitHyena(s){
   if (laagDood(s)) s.hp = 0;                       // de lage slag met de stokken: een hyena is in een klap dood
   hits++; hitsEl.textContent = hits; gifRaak(s, 'hyena');
   if (s.hp > 0){ s.inv = HY_INV_T; s.flash = 0.3; return true; }
-  s.flash = 0.25; s.fall = 0;
+  s.flash = 0.25; s.fall = 0; s.doodT = 0; s.doodNieuw = undefined;
   s.state = 'dood';                                 // ook midden in de storm: die stopt meteen
   vijandDood(false, s);
   return true;
@@ -77481,7 +77506,7 @@ function loop(now){
         ctx.globalAlpha = Math.max(0, s.alpha) * (hBlink ? 0.4 : 1);
         ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
         if (s.kvDiep > 0) kvDiepZet(s, hS);             // de karavaan: de verre hyena van een paar staat schuin erachter (KV)
-        if (s.state === 'dood'){
+        if (s.state === 'dood' && !s.doodNieuw){
           // dreigen_00 dat omvalt: een kwartslag naar zijn rugkant, om zijn poten heen.
           // Hij komt daarbij wat omhoog, anders zakt zijn achterkant door de grond.
           const p = Math.min(1, s.fall / 0.7);
