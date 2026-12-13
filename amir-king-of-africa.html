@@ -4481,12 +4481,12 @@ function laadPoort(){
   document.getElementById('laad').classList.toggle('coop2', coopN === 2);
   document.getElementById('laad').classList.toggle('coop3', coopN >= 3);
   // Ishmul: een eigen beeld voor elk aantal spelers (Mkuki op de brug); gaat boven de co-op beelden
-  const ishmul = !!(level && typeof MP_ISHMUL_LEVEL !== 'undefined' && (level.name === MP_ISHMUL_LEVEL.name || level.name === MP_KARAVAAN_LEVEL.name));
+  const ishmul = !!(level && typeof MP_ISHMUL_LEVEL !== 'undefined' && (level.name === MP_ISHMUL_LEVEL.name || level.name === MP_KARAVAAN_LEVEL.name || level.name === MP_HEIST_LEVEL.name));
   document.getElementById('laad').classList.toggle('ishmul', ishmul);
   // The Raid: een eigen beeld voor elk aantal spelers (Mkuki op de dorpsmuur); gaat boven de co-op beelden
   const raid = !!(level && typeof MP_RAID_LEVEL !== 'undefined' && level.name === MP_RAID_LEVEL.name);
   document.getElementById('laad').classList.toggle('raid', raid);
-  raidLaadToon(raid && coopN > 0 && !pvp.coop.ep);   // The Raid in Co-op Survival: de uitleg en de top 3 op het laadscherm (RAIDKAART)
+  raidLaadToon((raid || level && level.name === MP_HEIST_LEVEL.name) && coopN > 0 && !pvp.coop.ep);   // ook The Heist   // The Raid in Co-op Survival: de uitleg en de top 3 op het laadscherm (RAIDKAART)
 }
 // De balk en de tekst. echt is 0 tot 100: het binnenhalen telt tot 60, het klaarmaken de rest.
 // Met laadMin loopt hij nooit sneller dan de tijd, zodat hij precies op LAAD.min vol is.
@@ -20119,7 +20119,7 @@ const KV = {
   v: 170,                      // rijsnelheid (wereld-px/s): het loopje van de hyena (HY_WALK_SPD)
   rem: 1.3,                    // zo lang remt hij af tot de stop (s); bij alarm twee keer zo snel
   wacht: 2,                    // zo lang na de start van het level vertrekt hij (s)
-  natuur: { ban: 216, krb: 115, schb: 300, hy: 170 },   // de eigen snelheid van elke loopset (wereld-px/s), voor het tempo van de benen
+  natuur: { ban: 216, krb: 115, schb: 300, hy: 170, zwm: 100 },   // de eigen snelheid van elke loopset (wereld-px/s), voor het tempo van de benen
   dreig: 0.5,                  // het tempo van de dreig-idle van een hyena als de kar stilstaat
   geluid: 0.7,                 // het wielgeluid vlakbij
   hoor: 1.4,                   // tot zoveel schermbreedtes ver hoor je de wielen nog
@@ -20165,7 +20165,8 @@ function kvReset(){
   kv = { stop: K.stop, dir: rit >= 0 ? 1 : -1, x: K.stop - rit, v: 0, t: 0, afst: 0, fase: 'wacht', alarm: false, leden: [],
         tt: 0, gemeld: false, trapUitT: null, dakStand: null, klaarT: 0, opDak: K.dak !== false,
         pauze: !!pvp, zendT: 0,   // Co-op (The Caravan): de host zet hem los na de Water Court (kvCoopHostStap)
-        zakken: KV.zak.plekken.map(p => ({ p, st: 'op', t: 0, x: 0, h: 0, vx: 0, vh: 0, rot: 0 })) };
+        zakken: (K.zakken ? KV.zak.plekken.slice(0, K.zakken.length) : KV.zak.plekken)   // The Heist: per puzzel hoeveel en welke slang
+          .map((p, i) => ({ p, st: 'op', t: 0, x: 0, h: 0, vx: 0, vh: 0, rot: 0, soort: K.zakken ? K.zakken[i] : null })) };
   for (const b of (level.opblokken || [])) if (b.kv) b.kvDraagt = undefined;   // de opstapjes weer heel
   kvLaad();
 }
@@ -20180,10 +20181,15 @@ function kvStart(){
     if (k === 'hyenas'){                          // elk een eigen stap in de loop en de dreig-idle, geen klonen
       m = makeHyena(x, side, enc); m.frame = (kv.leden.length * 7) % HY.n.loop; m.dreig = (kv.leden.length * 5) % HY.n.dreigen; hyenas.push(m);
     }
-    else if (k === 'bandiet'){ m = makeBandiet(x, side, false, false, sp.vault, false, false, null, banVariant(sp)); banLaadIdle(banVariant(sp)); bandieten.push(m); }
+    else if (k === 'bandiet'){
+      m = makeBandiet(x, side, !!sp.elite, false, sp.vault, false, false, null, banVariant(sp)); banLaadIdle(banVariant(sp)); bandieten.push(m);
+      if (sp.elite && pvp && pvp.coop){ m.hp = m.maxHp = MPC.elite.hp; m.hpBalk = true; }   // The Heist: de elite-garde zoals in Co-op (mpcMaak)
+    }
     else if (k === 'kruisboogbandiet'){ m = makeKruisboog(x, side); kruisbogen.push(m); }
-    else if (k === 'schildman'){ m = makeSchildman(x, side, sp.niveau); schildmannen.push(m); }
+    else if (k === 'schildman'){ m = makeSchildman(x, side, sp.niveau); m.tint = sp.tint || (level.schildKleur && sp.niveau === 'makkelijk' ? SCHB_TINT.makkelijk : null); schildmannen.push(m); }
+    else if (k === 'zweepman'){ m = makeZweepman(x, side, false); zweepmannen.push(m); }   // The Heist
     if (!m) continue;
+    if (sp.mpSoort){ m.mpSoort = sp.mpSoort; m.mpHard = !!sp.mpHard; }   // The Heist: een kill telt voor goud en punten (mpcKillKijk)
     m.base = vloerBij(x, 0); m.face = d;
     zichtZet(m, sp); m.face = d;
     m.kvPlek = sp.kv; m.kvAchter = !!sp.kvAchter; m.kvDiep = sp.kvVer ? 1 : 0;
@@ -20232,7 +20238,8 @@ function kvZakStap(dt){
       if (z.h <= vl){
         z.h = vl; z.st = 'leeg'; z.t = Z.weg; z.rot = -kv.dir * 1.35;   // op zijn kant
         puffWorld(z.x, 6, 0, 1.1, vl);
-        const sl = makeSnake(kvSlangTrek());
+        const sl = makeSnake(z.soort || kvSlangTrek());
+        if (level.karavaan.heist) sl.mpSoort = 'slang';   // The Heist: de slang telt mee in de ronde en voor goud (mpcLevend, mpcKill)
         sl.x = z.x - kv.dir * kvAw() * 0.25; sl.side = sl.x > world ? 1 : -1; sl.base = vl;
         snakes.push(sl);
       }
@@ -20410,6 +20417,11 @@ function kvLid(s, dt, soort){
   } else if (soort === 'schb'){
     if (rijdt){ schbSet(s, 'loop'); schbAnim(s, dt * k); }
     else { s.frame = 0; s.acc = 0; }
+  } else if (soort === 'zwm'){
+    const st = rijdt ? 'loop' : 'idle';
+    if (s.state !== st) zwmSet(s, st);
+    const N = zwmData.bewegingen[st].frames.length, spf = 1 / (rijdt ? ZWM.loopFps * k : ZWM.idleFps);
+    s.acc += dt; while (s.acc >= spf){ s.acc -= spf; s.frame = (s.frame + 1) % N; }
   } else if (soort === 'hy'){
     if (rijdt){ s.show = 'loop'; hyAnim(s, dt * k, HY.fps.loop, HY.n.loop, false); }
     else {
@@ -68657,6 +68669,7 @@ function updateZweepman(s, dt, plats, cliff){
   // idle of loop: loerend op Amir af
   const anim = fps => { s.acc += dt; const spf = 1 / fps, N = zwmData.bewegingen[s.state].frames.length; while (s.acc >= spf){ s.acc -= spf; s.frame = (s.frame + 1) % N; } };
   if (s.vrij){ anim(s.state === 'loop' ? ZWM.loopFps : ZWM.idleFps); return; }
+  if (s.zWacht && s.kvPlek != null && kvLid(s, dt, 'zwm')) return;   // een lid van de karavaan: mee in formatie (KV, The Heist)
   const dx = playerX() - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
   if (!zichtWaak(s, dt, zichtBereik(1100) * (s.zWacht ? 1 : 2), s.zWacht ? s.face : naarJe, 'mens')){ zwmSet(s, 'idle'); anim(ZWM.idleFps); return; }
   s.face = naarJe;
@@ -82143,11 +82156,11 @@ function hsVraag(cb, nu){
 // Elke map heeft zijn eigen lijst (op verzoek, 06-12-2026): een score op Ishmul staat niet in de lijst van The Dye Yard of
 // The Raid. De lijst van een map komt uit allebei de tabbladen: het oude (de beste van een team, met de map waarop hij viel)
 // en "Highscores per map" (de beste potjes per team en map). Per team de beste, op score; The Raid op ronde (raidBeter)
-const HS_MAPS = [{ id: 'dye', naam: 'The Dye Yard' }, { id: 'ishmul', naam: 'Ishmul' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }];
+const HS_MAPS = [{ id: 'dye', naam: 'The Dye Yard' }, { id: 'ishmul', naam: 'Ishmul' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }, { id: 'heist', naam: 'The Heist' }];
 function hsKaart(){ return (pvp && pvp.regels && pvp.regels.kaart) || 'dye'; }
 function hsOpMap(lijst, perMap, map){
   if (!lijst && !Array.isArray(perMap)) return null;
-  const best = {}, beter = map === RAIDKAART.map ? raidBeter : (a, b) => (+a.score || 0) - (+b.score || 0);
+  const best = {}, beter = RAIDKAART.teksten[map] ? raidBeter : (a, b) => (+a.score || 0) - (+b.score || 0);
   const neem = x => {
     if ((x.map || 'dye') !== map) return;
     const k = hsSleutel(x.team); if (!k) return;
@@ -82246,7 +82259,7 @@ function hsOverzichtVul(el, lijst, bijwerken, geenVerbinding){
     el.append(tabs);
     if (geenVerbinding && lijst) el.insertAdjacentHTML('beforeend', '<p style="opacity:.7">No connection, these are the last scores loaded.</p>');
     if (!lijst){ el.insertAdjacentHTML('beforeend', '<p>No connection to the scoreboard.</p>'); return; }
-    const l = hsOpMap(lijst, HS.perMap, HS.tab) || [], raid = HS.tab === RAIDKAART.map;
+    const l = hsOpMap(lijst, HS.perMap, HS.tab) || [], raid = !!RAIDKAART.teksten[HS.tab];
     if (!l.length){ el.insertAdjacentHTML('beforeend', '<p>No scores yet on this map.</p>'); return; }
     const ik = hsSleutel(mpNaamEigen()), tab = document.createElement('table');
     tab.innerHTML = raid ? '<tr><th>#</th><th>Team</th><th>Players</th><th>Round</th><th>Score</th></tr>' : '<tr><th>#</th><th>Team</th><th>Players</th><th>Score</th><th>Round</th></tr>';
@@ -82272,16 +82285,36 @@ function hsOverzichtVul(el, lijst, bijwerken, geenVerbinding){
 // lobby oversloeg (Random map, Rejoin): het laadscherm van Co-op duurt altijd minstens LAAD.coopMin s. In het spel staat
 // onder de score het doel en de beste ronde van het team (#mpdoel). De top 3 komt uit de Sheet (HS.perMap, het tabblad "Highscores per map"): per aantal
 // spelers, op ronde en bij gelijke ronde op score, want het doel is zo lang mogelijk overleven. Zie notities/highscores.md.
-const RAIDKAART = { top: 3, map: 'raid', perTeam: 3 };   // perTeam: zoveel potjes per team bewaart het script (hsMapRegel)
-function raidKaartLobby(){ return !!(pvp && pvp.inst && pvp.inst.modus === 'coop' && pvp.inst.kaart === RAIDKAART.map); }
-function raidKaartSpel(){ return !!(mpCoopAan() && !pvp.coop.ep && pvp.regels && pvp.regels.kaart === RAIDKAART.map); }
+// The Heist (HEIST) heeft dezelfde kaart, met zijn eigen uitleg: elke map in RAIDKAART.teksten telt op ronde
+const RAIDKAART = { top: 3, map: 'raid', perTeam: 3,   // perTeam: zoveel potjes per team bewaart het script (hsMapRegel)
+  teksten: {
+    raid: { naam: 'The Raid on Ndarakwe', ondertitel: "The villagers hide in the chief's house. Hold off the raiders for as many rounds as you can.",
+            regels: [['Leave no one outside the wall and the raiders ', 'break the gate', '. Broken is broken.'],
+                     ['Then they go for the ', "chief's door", '. Stand in front of it.'],
+                     ['From round 4 they also come ', 'from behind the wall', '.']],
+            verloren: ["Lost when the chief's door falls, or when you are down for good.", "Lost when the chief's door falls, or when the whole team is down for good."],
+            doel: "Defend the chief's house", ding: 'raids' },
+    heist: { naam: 'The Heist', ondertitel: 'Every round a caravan rolls into Ishmul, each one guarded better than the last. Rob as many as you can.',
+             regels: [['When the caravan is announced, ', 'hide on the roofs', '. It only comes when everyone is up there.'],
+                      ['Split over the two roofs or stay together. ', 'Leave the roof', ' and the guards attack.'],
+                      ['Kill the whole escort and the snakes from the sacks. ', 'Duka', ' opens his shop in between.']],
+             verloren: ['Lost when you are down for good.', 'Lost when the whole team is down for good.'],
+             doel: 'Rob the caravan', ding: 'heists' }
+  } };
+// welke kaart nu: in de lobby de keuze van de host, in het spel de map van het potje
+function raidMapNu(){
+  const k = pvp && (pvp.coop && pvp.regels ? pvp.regels.kaart : pvp.inst ? pvp.inst.kaart : null);
+  return RAIDKAART.teksten[k] ? k : RAIDKAART.map;
+}
+function raidKaartLobby(){ return !!(pvp && pvp.inst && pvp.inst.modus === 'coop' && RAIDKAART.teksten[pvp.inst.kaart]); }
+function raidKaartSpel(){ return !!(mpCoopAan() && !pvp.coop.ep && pvp.regels && RAIDKAART.teksten[pvp.regels.kaart]); }
 function raidBeter(a, b){ return (+a.ronde || 0) - (+b.ronde || 0) || (+a.score || 0) - (+b.score || 0); }   // > 0: a is beter
 function raidAantal(team){ return String(team || '').split(' + ').length; }
 // de lijst van The Raid met n spelers, de beste eerst; met e het potje dat net klaar is erbij. Elk potje telt apart (het
 // script bewaart per team de beste RAIDKAART.perTeam), dus hetzelfde team mag drie keer in de top 3 staan; het record van
 // een team is zijn eerste regel in deze lijst
 function raidLijst(perMap, n, e){
-  const l = (perMap || []).filter(x => x.map === RAIDKAART.map && raidAantal(x.team) === n).map(x => Object.assign({}, x));
+  const map = raidMapNu(), l = (perMap || []).filter(x => x.map === map && raidAantal(x.team) === n).map(x => Object.assign({}, x));
   const team = hsTeam();
   if (e && team){
     // staat dit potje al in de Sheet (de lijst is na het potje opnieuw opgehaald), dan niet twee keer
@@ -82310,7 +82343,8 @@ function raidTopVul(el, n, lijst, kop){
   // het record staat er altijd, ook als de top 3 vol staat met anderen of er voor dit aantal spelers nog niets is
   el.append(rk);
   p(kop || 'Top 3 ' + raidSpelersNaam(n), 'rt');
-  if (!lijst.length){ p(n === 1 ? 'No solo raids yet. Be the first.' : 'No raids yet with ' + n + ' players. Be the first.', 'rl'); return; }
+  const ding = RAIDKAART.teksten[raidMapNu()].ding;
+  if (!lijst.length){ p(n === 1 ? 'No solo ' + ding + ' yet. Be the first.' : 'No ' + ding + ' yet with ' + n + ' players. Be the first.', 'rl'); return; }
   const tab = document.createElement('table');
   lijst.slice(0, RAIDKAART.top).forEach((x, j) => {
     const tr = document.createElement('tr'); if (team && hsSleutel(x.team) === k) tr.className = 'ik';
@@ -82324,19 +82358,16 @@ function raidKaartVul(el, n){
   el.innerHTML = '';
   const k = document.createElement('div'); k.className = 'raidk'; el.append(k);
   const p = (t, c) => { const q = document.createElement('p'); q.className = c; q.textContent = t; k.append(q); return q; };
-  p('The Raid on Ndarakwe', 'rk');
-  p("The villagers hide in the chief's house. Hold off the raiders for as many rounds as you can.", 'ro');
+  const T = RAIDKAART.teksten[raidMapNu()];
+  p(T.naam, 'rk');
+  p(T.ondertitel, 'ro');
   const ul = document.createElement('ul');
-  for (const r of [
-    ['Leave no one outside the wall and the raiders ', 'break the gate', '. Broken is broken.'],
-    ['Then they go for the ', "chief's door", '. Stand in front of it.'],
-    ['From round 4 they also come ', 'from behind the wall', '.']]){
+  for (const r of T.regels){
     const li = document.createElement('li'), b = document.createElement('b'); b.textContent = r[1];
     li.append(r[0], b, r[2]); ul.append(li);
   }
   k.append(ul);
-  p(n === 1 ? "Lost when the chief's door falls, or when you are down for good."
-            : "Lost when the chief's door falls, or when the whole team is down for good.", 'rv');
+  p(T.verloren[n === 1 ? 0 : 1], 'rv');
   const top = document.createElement('div'); k.append(top);
   raidTopVul(top, n, HS.perMap === undefined ? undefined : HS.perMap === null && HS.lijst ? [] : HS.perMap === null ? null : raidLijst(HS.perMap, n));
 }
@@ -82347,7 +82378,7 @@ function raidKaartLobbyToon(){
   const aan = raidKaartLobby();
   el.classList.toggle('on', aan);
   if (!aan){ raidKaartSleutel = ''; el.innerHTML = ''; return; }
-  const n = pvp.spelers.length, sl = n + '|' + hsTeam() + '|' + HS.t + '|' + (HS.perMap === undefined);
+  const n = pvp.spelers.length, sl = raidMapNu() + '|' + n + '|' + hsTeam() + '|' + HS.t + '|' + (HS.perMap === undefined);
   if (sl !== raidKaartSleutel){ raidKaartSleutel = sl; raidKaartVul(el, n); }
   if (HS.perMap === undefined || Date.now() - HS.t > 15000) hsVraag(() => { if (raidKaartLobby()) raidKaartLobbyToon(); });
 }
@@ -82364,7 +82395,7 @@ function raidLaadToon(aan){
 function raidKaartSpelStap(){
   const doel = pvpEl('mpdoel');
   const t = raidKaartSpel() && pvp.coop.fase !== 'uit'
-    ? (e => "Defend the chief's house" + (e ? '   \u00b7   Best: round ' + e.ronde : ''))(raidLijst(HS.perMap, pvp.spelers.length).find(x => hsSleutel(x.team) === hsSleutel(hsTeam()))) : '';
+    ? (e => RAIDKAART.teksten[raidMapNu()].doel + (e ? '   \u00b7   Best: round ' + e.ronde : ''))(raidLijst(HS.perMap, pvp.spelers.length).find(x => hsSleutel(x.team) === hsSleutel(hsTeam()))) : '';
   if (doel.textContent !== t) doel.textContent = t;
 }
 // het eindscherm van The Raid: de beste ronde van dit team en de top 3 met dit potje erin (alleen als het telt: iemand logt)
@@ -82379,7 +82410,8 @@ function raidEindToon(e, el, hoog, rec, best){
     if (telt){
       const nu = { ronde: e.ronde, score: e.score };
       hoog.className = 'best' + (!oud || raidBeter(nu, oud) > 0 ? ' nieuw' : '');
-      hoog.textContent = !oud ? (n === 1 ? 'Your first raid on the board: round ' : 'First raid of this team on the board: round ') + e.ronde
+      const een = RAIDKAART.teksten[raidMapNu()].ding.slice(0, -1);   // 'raid', 'heist'
+      hoog.textContent = !oud ? (n === 1 ? 'Your first ' + een + ' on the board: round ' : 'First ' + een + ' of this team on the board: round ') + e.ronde
         : raidBeter(nu, oud) > 0 ? 'New best for ' + (n === 1 ? 'you' : 'your team') + '! (previous: round ' + oud.ronde + ')'
         : (n === 1 ? 'Your best' : 'Best of your team') + ': round ' + oud.ronde;
       rec.remove();
@@ -82389,7 +82421,7 @@ function raidEindToon(e, el, hoog, rec, best){
   };
   if (HS.perMapVoor && HS.perMap) toon(HS.perMap, HS.perMapVoor);
   else { raidTopVul(blok, n, undefined);
-    hsVraag(() => toon(HS.perMap ? HS.perMap.filter(x => !(hsSleutel(x.team) === hsSleutel(team) && x.map === RAIDKAART.map && +x.ronde === e.ronde && +x.score === e.score)) : HS.perMap), true); }
+    hsVraag(() => toon(HS.perMap ? HS.perMap.filter(x => !(hsSleutel(x.team) === hsSleutel(team) && x.map === raidMapNu() && +x.ronde === e.ronde && +x.score === e.score)) : HS.perMap), true); }
   return true;
 }
 // ---- de vraag na het potje (TLOG): sterren en een zin, alleen voor een tester, na game over in Co-op en na een gewonnen level.
@@ -91646,7 +91678,7 @@ function pvpRaakLokaal(o){
 // Co-op is voor twee of drie spelers, het Duel voor twee. Zolang de lobby open is kan er nog iemand bij met de code.
 // Escape in een potje brengt iedereen terug naar de lobby, zonder de verbinding te verbreken; Leave the lobby verbreekt hem.
 // Zie notities/multiplayer.md.
-const MP_KAARTEN = { duel: [{ id: 'dye', naam: 'The Dye Yard' }], coop: [{ id: 'dye', naam: 'The Dye Yard (co-op)' }, { id: 'ishmul', naam: 'Ishmul, the outskirts' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }, { id: 'karavaan', naam: 'The Caravan (one run)' }, { id: 'random', naam: 'Random map' }],
+const MP_KAARTEN = { duel: [{ id: 'dye', naam: 'The Dye Yard' }], coop: [{ id: 'dye', naam: 'The Dye Yard (co-op)' }, { id: 'ishmul', naam: 'Ishmul, the outskirts' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }, { id: 'karavaan', naam: 'The Caravan (one run)' }, { id: 'heist', naam: 'The Heist' }, { id: 'random', naam: 'Random map' }],
                      ep: [{ id: '0', naam: '1. The Long Grass (easy)', groep: 'The Long Grass (3 levels)' }, { id: '1', naam: '2. Broken Ground (medium)', groep: 'The Long Grass (3 levels)' },
                           { id: '2', naam: '3. The Last Ridge (hard)', groep: 'The Long Grass (3 levels)' },
                           { id: 'b0', naam: '1. The Caravan Trail (easy)', groep: "The Smugglers' Cellar (7 levels)" },
@@ -91802,7 +91834,7 @@ const MP_BLOKKEN = [
     sam: c => c.start + (c.start === 1 ? ' enemy' : ' enemies') + ' in round 1, +' + c.erbij + ' per round  ·  ' + c.pauze + ' s between rounds  ·  '
               + c.rek + ' spears in the rack  ·  gourds ' + c.kalebas + '%'
               + (pvp.regels && pvp.regels.kaart === 'raid' ? '  ·  spies: ' + (c.spionnen === 0 ? 'off' : (c.spionnen === 3 ? 'every round' : c.spionnen === 2 ? 'often' : 'sometimes') + ((c.spionAantal || 1) > 1 ? ' x' + c.spionAantal : '')) : ''),
-    rijen: ['start', 'erbij', 'pauze', 'rek', 'kalebas', 'spionnen', 'spionAantal'] },
+    rijen: ['start', 'erbij', 'pauze', 'rek', 'kalebas', 'spionnen', 'spionAantal'], niet: ['heist'] },
   { id: 'winkel', naam: 'Shop',
     sam: c => 'Every ' + c.winkelNa + ' rounds  ·  ' + Math.min(c.goud0, mpGoudMax(500)) + ' starting gold' + (c.winkelEerst ? '  ·  starts in the shop' : '')
               + '  ·  Kivuli: ' + (c.kivuli === 0 ? 'off' : (MP_COOP_RIJEN.find(r => r.k === 'kivVaak').keus.find(x => x[0] === c.kivVaak) || [0, ''])[1].toLowerCase()),
@@ -91811,12 +91843,12 @@ const MP_BLOKKEN = [
     sam: c => (c.tegelijk ?? MPC_SCHAAL.tegelijk) + ' on the map'
               + (c.groei ? ', +1 every ' + (c.groei === 1 ? 'round' : c.groei + ' rounds') + ' up to ' + Math.max(c.plafond ?? MPC_SCHAAL.plafond, c.tegelijk ?? MPC_SCHAAL.tegelijk) : '')
               + '  ·  ' + (c.tempo ? 'spawns ' + c.tempo + '% faster per round' : 'steady spawn tempo'),
-    rijen: ['tegelijk', 'groei', 'plafond', 'tempo'] },
+    rijen: ['tegelijk', 'groei', 'plafond', 'tempo'], niet: ['heist'] },
   { id: 'arena', naam: 'Arena', kaart: ['ishmul', 'random'],   // alleen op Ishmul (ARN_COOP); bij Random kan het Ishmul worden
     sam: c => !c.arena ? 'Off' : (ARN_COOP.ritme.find(x => x[0] === (c.arenaRitme || 2)) || [0, ''])[1] + (c.arenaEerst ? '  ·  first after the first shop' : '') + '  ·  3 rounds with the Arena Master',
     rijen: ['arena', 'arenaEerst', 'arenaRitme'] },
-  { id: 'vijanden', naam: 'Enemies', vij: true },
-  { id: 'licht', naam: 'Time of day', licht: true,
+  { id: 'vijanden', naam: 'Enemies', vij: true, niet: ['heist'] },   // The Heist: de vijanden zijn die van de karavaan (HEIST)
+  { id: 'licht', naam: 'Time of day', licht: true, niet: ['heist'],
     sam: c => MPC_VERSIE.soorten.filter(v => c.licht[v]).map(v => MPC_VERSIE.namen[v]).join(', ') + '  ·  a new one every ' + MPC_VERSIE.elke + ' rounds' }
 ];
 function mpCoopBlokken(coop, I){
@@ -91834,6 +91866,7 @@ function mpCoopBlokken(coop, I){
   pr.append(eig); coop.append(pr);
   for (const B of MP_BLOKKEN){
     if (B.kaart && !B.kaart.includes(I.kaart)) continue;   // een blok voor een map (de arena: Ishmul)
+    if (B.niet && B.niet.includes(I.kaart)) continue;   // een blok dat op die map niets doet (The Heist)
     const blok = document.createElement('div'); blok.className = 'mpblok' + (mpBlokOpen === B.id && pvp.host ? ' open' : '');
     const knop = document.createElement('button'); knop.type = 'button'; knop.className = 'mpblokkop';
     const nm = document.createElement('b'); nm.textContent = B.naam;
@@ -91939,7 +91972,7 @@ function mpKnoppen(){
   pvpEl('mpready').firstChild.textContent = pvp.klaar ? 'Ready!' : 'Ready';
   pvpEl('mpspelers').textContent = mpSpelersTekst();
   raidKaartLobbyToon();                              // er kwam iemand bij of ging weg: de top 3 voor dat aantal
-  if (I.modus === 'coop' && !vijanden){ start.disabled = true; uitleg.textContent = 'Switch on at least one enemy'; }
+  if (I.modus === 'coop' && !vijanden && I.kaart !== 'heist'){ start.disabled = true; uitleg.textContent = 'Switch on at least one enemy'; }
   else if (pvp.solo){ start.disabled = I.modus === 'duel'; uitleg.textContent = I.modus === 'duel' ? 'A duel is for two players' : 'Solo'; }
   else if (!gasten.length){ start.disabled = true; uitleg.textContent = 'Waiting for another player'; }
   else if (I.modus === 'duel' && gasten.length !== 1){ start.disabled = true; uitleg.textContent = 'A duel is for two players'; }
@@ -93253,7 +93286,7 @@ function mpStart(){
   regels.coop.goud0 = Math.min(regels.coop.goud0 || 0, mpGoudMax(500));   // de host beslist: boven 200 alleen als designer
   regels.duel.goud0 = Math.min(regels.duel.goud0 || 0, mpGoudMax(300));
   // Random map: de host loot hier een echte map, zodat de gasten dezelfde krijgen (elke Start opnieuw)
-  if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan'); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
+  if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan' && k.id !== 'heist'); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
   pvpZend({ t: 'start', regels, spelers: pvp.spelers });
   mpSpelStart(regels);
 }
@@ -94468,6 +94501,124 @@ const MP_KARAVAAN_LEVEL = (() => {
   lv.opblokken = JSON.parse(JSON.stringify(STAD_20.opblokken));
   return lv;
 })();
+// ---- The Heist: Co-op Survival met een karavaan per ronde (HEIST) ----
+// Op verzoek (13-12-2026): Ishmul zoals in Co-op Survival, maar in plaats van vijanden uit de deuren komt elke ronde een
+// karavaan (KV), en elke ronde een zwaardere. Ronde n is een konvooi van niveau min(n, 10), een van de drie van dat niveau
+// uit de dertig puzzels van notities/karavaan-puzzels.md, getrokken uit een knikkerzak per niveau (regel 16); na ronde 10
+// komt er elke ronde een lid achteraan bij (HEIST.extra). Iedereen het dak op, de kar komt en stopt (de brug, oost, west of
+// ver west), en het konvooi plus de slangen uit de zakken dood is de ronde overleefd. Tussendoor, na winkelNa rondes uit de
+// lobby, de Water Court met Duka, zoals op Ishmul. De host kiest de puzzel en stuurt hem naar de gasten ({t:'kvn'}); de
+// leden gaan met de gewone stand mee. Het cijfer per puzzel (1 tot 10) komt uit tools/karavaan_puzzel_sim.py
+const HEIST = {
+  puzzels: [
+  { id: '1a', n: 1, naam: 'Stray Dog', stop: -2950, leden: [['hyena', 0.8]], zakken: ['knock'] },
+  { id: '1b', n: 1, naam: 'Lone Rider', stop: -2070, leden: [['bandiet', -3.7]], zakken: ['knock'] },
+  { id: '1c', n: 1, naam: 'Tail Watch', stop: -2500, leden: [['krb', -4.1], ['schb_g', -4.2], ['krb', -5.2]], zakken: ['zwart'] },
+  { id: '2a', n: 2, naam: 'Pack Leader', stop: -2500, leden: [['hyena', 2.1], ['hyena', 1.2], ['bandiet', 0.9], ['hyena', 0.6]], zakken: [] },
+  { id: '2b', n: 2, naam: 'Shield Line', stop: -2070, leden: [['schb_g', 4.8], ['schb_g', 4.4], ['schb_g', 2.6], ['hyena', -0.4]], zakken: [] },
+  { id: '2c', n: 2, naam: 'Two Chasers', stop: -2070, leden: [['schb_g', 3.1], ['chaser', -0.6], ['chaser', -5.1]], zakken: ['knock'] },
+  { id: '3a', n: 3, naam: 'West Bank', stop: -2950, leden: [['hyena', 0.1], ['krb', -3], ['hyena', -3.8], ['schb_m', -3.9]], zakken: ['groen'] },
+  { id: '3b', n: 3, naam: 'Whip Point', stop: -2500, leden: [['schb_m', 4.5], ['hyena', 3.7], ['zweep', 3.3], ['krb', -0.8]], zakken: ['zwart', 'knock'] },
+  { id: '3c', n: 3, naam: 'Iron Escort', stop: -2070, leden: [['schb_m', 4.3], ['elite', 2.8], ['chaser', -3.7]], zakken: ['knock', 'groen'] },
+  { id: '4a', n: 4, naam: 'Plaza Gate', stop: -1750, leden: [['schb_m', 1.6], ['hyena', 0.3], ['hyena', 0.1], ['hyena', 0.1], ['chaser', -2.7]], zakken: [] },
+  { id: '4b', n: 4, naam: 'Shield Parade', stop: -1750, leden: [['schb_g', 5.4], ['schb_g', 5.3], ['schb_g', 2.7], ['hyena', 1.7], ['hyena', -0.7]], zakken: ['knock', 'groen'] },
+  { id: '4c', n: 4, naam: 'Elite Scout', stop: -2950, leden: [['elite', 2], ['hyena', 1.8], ['hyena', -3.5]], zakken: ['zwart', 'groen'] },
+  { id: '5a', n: 5, naam: 'Hammer and Anvil', stop: -2070, leden: [['schb_m', 5.3], ['elite', 3.9], ['schb_m', 3.1]], zakken: ['knock'] },
+  { id: '5b', n: 5, naam: 'Long Whips', stop: -2950, leden: [['elite', 4.2], ['zweep', 2.8], ['hyena', -0.6], ['zweep', -5], ['krb', -5.1]], zakken: [] },
+  { id: '5c', n: 5, naam: 'Shield Sandwich', stop: -2070, leden: [['schb_g', 5.2], ['schb_m', 3.5], ['schb_m', -2.9], ['bandiet', -3], ['bandiet', -3.1]], zakken: ['zwart'] },
+  { id: '6a', n: 6, naam: 'Market Run', stop: -1750, leden: [['zweep', 4.7], ['bandiet', 3.2], ['hyena', 0.6], ['hyena', -0], ['hyena', -0.1], ['krb', -2.7], ['krb', -4]], zakken: ['zwart'] },
+  { id: '6b', n: 6, naam: 'Steeg Ambush', stop: -2500, leden: [['schb_g', 3], ['hyena', 0.7], ['hyena', 0.4], ['hyena', 0.3], ['krb', -3.7], ['elite', -4.2]], zakken: ['knock', 'groen'] },
+  { id: '6c', n: 6, naam: 'Whip Alley', stop: -2950, leden: [['bandiet', 4], ['zweep', 3.8], ['zweep', 3.2], ['hyena', 1.3], ['hyena', -3.4], ['krb', -5], ['krb', -5], ['hyena', -5.1]], zakken: ['knock'] },
+  { id: '7a', n: 7, naam: 'Steel Front', stop: -2070, leden: [['zweep', 5], ['schb_m', 4.4], ['elite', 4], ['schb_m', 3.6], ['schb_g', 2.6]], zakken: ['knock'] },
+  { id: '7b', n: 7, naam: 'Bandit Ring', stop: -1750, leden: [['bandiet', 5.1], ['hyena', 0.8], ['hyena', -0.5], ['bandiet', -0.6], ['elite', -3.2]], zakken: ['groen', 'zwart'] },
+  { id: '7c', n: 7, naam: 'Archer Nest', stop: -2950, leden: [['schb_g', 5.3], ['hyena', 1.2], ['bandiet', 1], ['krb', -3.2], ['bandiet', -4.1], ['krb', -4.5], ['krb', -5.1]], zakken: ['groen', 'zwart'] },
+  { id: '8a', n: 8, naam: 'The Wall', stop: -2070, leden: [['schb_m', 4.7], ['schb_m', 4.6], ['zweep', 3], ['zweep', -0.1], ['bandiet', -0.5], ['elite', -3.8]], zakken: ['groen'] },
+  { id: '8b', n: 8, naam: 'Full House', stop: -1750, leden: [['schb_m', 4.5], ['zweep', 2.5], ['hyena', 0.5], ['hyena', 0.3], ['hyena', -0.2], ['krb', -2.7], ['bandiet', -3], ['krb', -3]], zakken: [] },
+  { id: '8c', n: 8, naam: 'Swarm', stop: -1750, leden: [['zweep', 3.4], ['zweep', 3], ['chaser', 2.9], ['hyena', 2.1], ['hyena', 0.6], ['bandiet', 0.5], ['hyena', -0.2], ['krb', -2.5], ['hyena', -2.6], ['krb', -3.2]], zakken: [] },
+  { id: '9a', n: 9, naam: 'Iron Column', stop: -2950, leden: [['hyena', 5.2], ['krb', 4.6], ['schb_m', 4.5], ['schb_g', 4], ['schb_g', 2.9], ['krb', -2.9], ['krb', -4.2], ['chaser', -4.7]], zakken: ['knock'] },
+  { id: '9b', n: 9, naam: 'Gauntlet', stop: -2070, leden: [['schb_g', 4.7], ['zweep', 4], ['zweep', 3.1], ['schb_g', 2.5], ['bandiet', 1.1], ['hyena', -0.9], ['bandiet', -3.2], ['bandiet', -4], ['chaser', -4.1], ['krb', -4.3]], zakken: ['zwart'] },
+  { id: '9c', n: 9, naam: 'War Caravan', stop: -2070, leden: [['schb_m', 5], ['chaser', 4], ['schb_g', 3.6], ['schb_m', 3.3], ['bandiet', 2.7], ['elite', 1.6], ['hyena', 0.3], ['hyena', 0.2], ['hyena', -0.1], ['krb', -3.7], ['krb', -4.7]], zakken: ['zwart', 'groen'] },
+  { id: '10a', n: 10, naam: 'Long Escort', stop: -2500, leden: [['zweep', 4.7], ['schb_g', 4.4], ['bandiet', 4.4], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.9], ['elite', 0.6], ['hyena', 0.4], ['zweep', -3.2], ['krb', -3.3]], zakken: [] },
+  { id: '10b', n: 10, naam: 'Arrow Storm', stop: -2500, leden: [['elite', 5.3], ['schb_g', 4.1], ['schb_g', 3.8], ['zweep', 3], ['hyena', 0.3], ['krb', -0.1], ['hyena', -0.3], ['bandiet', -3.3], ['krb', -3.4], ['krb', -4.5], ['krb', -4.6]], zakken: [] },
+  { id: '10c', n: 10, naam: 'No Mercy', stop: -2950, leden: [['schb_m', 5.2], ['bandiet', 4.9], ['chaser', 4], ['bandiet', 3.9], ['zweep', 3.7], ['schb_g', 3.7], ['chaser', 2], ['hyena', 0], ['elite', -0.4], ['bandiet', -3.2]], zakken: [] },
+  ],
+  // soort uit de simulatie naar een spawn van de karavaan, en wat hij in Co-op is (mpSoort: punten en goud)
+  soort: { hyena: { k: 'hyenas', mp: 'hyena' }, bandiet: { k: 'bandiet', mp: 'bandiet' },
+           elite: { k: 'bandiet', elite: true, mp: 'bandiet', hard: true }, chaser: { k: 'bandiet', chaser: true, mp: 'chaser' },
+           krb: { k: 'kruisboogbandiet', mp: 'kruisboog' }, zweep: { k: 'zweepman', mp: 'zweepman' },
+           schb_m: { k: 'schildman', niveau: 'moeilijk', mp: 'schildman', hard: true }, schb_g: { k: 'schildman', niveau: 'makkelijk', mp: 'schildman' } },
+  extra: ['chaser', 'krb', 'schb_m', 'elite', 'zweep', 'hyena'],   // na ronde 10 elke ronde een lid erbij, achteraan, in deze volgorde
+  extraPlek: -5.6, extraStap: 0.55,   // waar de extra leden lopen (Amir achter het midden van de kar)
+  samen: 0.45,                 // dichter dan dit (Amir) bij een lid ervoor: hij loopt aan de verre kant (kvAchter, een hyena kvVer)
+  rit: 2600,
+  max: 10                      // het hoogste niveau
+};
+let heistZak = {};
+function heistTrek(n){
+  let z = heistZak[n];
+  if (!z || !z.length){
+    z = heistZak[n] = HEIST.puzzels.filter(p => p.n === n);
+    for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
+  }
+  return z.pop();
+}
+// de leden van een puzzel als spawns met kv, met extra leden achteraan
+function heistSpawns(leden, extra){
+  leden = leden.slice();
+  for (let i = 0; i < (extra || 0); i++) leden.push([HEIST.extra[i % HEIST.extra.length], HEIST.extraPlek - i * HEIST.extraStap]);
+  const uit = [], voor = [];
+  for (const [s, plek] of leden){
+    const S = HEIST.soort[s]; if (!S) continue;
+    const sp = { k: S.k, kv: plek, vault: false, mpSoort: S.mp };
+    if (S.elite) sp.elite = true; if (S.chaser) sp.chaser = true; if (S.niveau) sp.niveau = S.niveau; if (S.hard) sp.mpHard = true;
+    if (voor.some(q => Math.abs(q - plek) < HEIST.samen)){ if (s === 'hyena') sp.kvVer = true; else sp.kvAchter = true; }
+    else voor.push(plek);
+    uit.push(sp);
+  }
+  return uit;
+}
+// een ronde klaarzetten, bij de host en bij elke gast: de stop, de zakken en de leden in het level, en een nieuwe kar.
+// De host zet hem meteen los; een gast wacht op de stand van de host (kvVan)
+function heistStart(id, extra){
+  const p = HEIST.puzzels.find(q => q.id === id);
+  if (!p || !level) return null;
+  level.karavaan = { stop: p.stop, rit: HEIST.rit, zakken: p.zakken.slice(), heist: true };
+  level.spawns = heistSpawns(p.leden, extra);
+  kvReset();
+  if (kv) kv.pauze = !(pvp && pvp.host);
+  return p;
+}
+// de rondes van The Heist bij de host (vanuit mpcHostStap): de pauze, dan een karavaan; de winkel gaat zoals op Ishmul
+function heistHostStap(dt, C, R){
+  if (C.fase === 'wacht'){
+    if ((C.klok -= dt) > 0) return;
+    C.ronde++; C.fase = 'golf'; C.rij = [];
+    const extra = Math.max(0, C.ronde - HEIST.max), p = heistTrek(Math.min(C.ronde, HEIST.max));
+    heistStart(p.id, extra);
+    C.heist = { id: p.id, extra };
+    pvpZend({ t: 'kvn', id: p.id, x: extra });
+    mpcBanner('Round ' + C.ronde + ': ' + p.naam, 2.4);
+    mpcTonNieuw();
+    return;
+  }
+  if (C.fase !== 'golf' || !kv) return;
+  const weg = m => m.state === 'dood' || m.state === 'gone' || m.state === 'weg' || m.hp <= 0;
+  if (!kv.alarm || !kv.leden.length || !kv.leden.every(weg)) return;
+  if (kv.zakken.some(z => z.st === 'op' || z.st === 'wacht' || z.st === 'val') || mpcLevend().n) return;   // er komt nog een slang, of er leeft er nog een
+  mpcGoudIedereen(MPC.rondeGoud, 'round survived');
+  if (R.winkelNa && C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor Duka
+  mpcVolgendeRonde();
+}
+// het level van The Heist: The Caravan, met in de spawns een van elke soort, zodat alle frames bij het laden binnenkomen
+// (heistStart vervangt ze per ronde)
+const MP_HEIST_LEVEL = (() => {
+  const lv = JSON.parse(JSON.stringify(MP_KARAVAAN_LEVEL));
+  lv.name = 'Co-op: The Heist';
+  lv.karavaan = { stop: -2070, rit: HEIST.rit, zakken: [], heist: true };
+  lv.schildKleur = true;                           // de makkelijke schildbandiet in zijn bruine kleed (SCHB_TINT)
+  lv.spawns = heistSpawns(Object.keys(HEIST.soort).map((s, i) => [s, 5 - i * 1.2]), 0);
+  return lv;
+})();
 // The Raid, de derde map van Co-op Survival (op verzoek, 2-12-2026): de savanne bij avond, met de opbouw van Test 105. Van
 // rechts naar links het bandietenkamp (twee tenten, drie kooien met een hyena, een bandiet en een slang), de vlakte waar het
 // team begint, de spawnrots met de kei voor de linkeropening, de dorpsmuur met de poort (zeven levens, de kar ervoor om op de
@@ -94663,6 +94814,8 @@ const MPC_KAARTEN = {
 };
 // The Caravan: de instellingen van Ishmul, maar alleen overdag en zonder rondes (de karavaan, KV)
 MPC_KAARTEN.karavaan = Object.assign({}, MPC_KAARTEN.ishmul, { level: () => MP_KARAVAAN_LEVEL, versies: ['dag'], karavaan: true });
+// The Heist: Ishmul met rondes, elke ronde een karavaan (HEIST)
+MPC_KAARTEN.heist = Object.assign({}, MPC_KAARTEN.ishmul, { level: () => MP_HEIST_LEVEL, versies: ['dag'], heist: true });
 function mpcKaart(){
   if (typeof pvp === 'undefined' || !pvp || (pvp.coop && pvp.coop.ep)) return MPC_KAARTEN.dye;
   return MPC_KAARTEN[pvp.regels && pvp.regels.kaart] || MPC_KAARTEN.dye;
@@ -95439,6 +95592,7 @@ function mpcHostStap(dt){
   mpcDodenStap();
   if (C.fase === 'uit') return;                       // iedereen dood: game over
   if (C.fase === 'arena'){ arnHostStap(dt); return; }   // de arena van Co-op: Ready bij Mfalme Mchanga en de drie rondes (ARN_COOP)
+  if (mpcKaart().heist && C.fase !== 'naarWinkel'){ heistHostStap(dt, C, R); return; }   // The Heist: een karavaan per ronde (HEIST)
   if (C.fase === 'naarWinkel'){                       // nog even op straat, dan allemaal naar de winkel
     C.klok -= dt;
     if (C.klok <= 0 && buitNietLeeg()){               // eerst de baaskist leeg, dan pas naar Duka (BUIT)
@@ -95922,6 +96076,7 @@ function mpCoopOntvang(m){
   if (m.t === 'drp'){ if (!pvp.host) drpVan(m); return true; }   // de dorpeling van The Raid: wat hij nu doet (DRP)
   if (m.t === 'wd'){ if (!pvp.host) wdVan(m); return true; }     // de waterdraagster van The Raid (WD)
   if (m.t === 'kind'){ if (!pvp.host) kindVan(m); return true; }
+  if (m.t === 'kvn'){ if (!pvp.host) heistStart(m.id, m.x || 0); return true; }   // The Heist: een nieuwe karavaan (HEIST)
   if (m.t === 'kvs'){ if (!pvp.host) kvVan(m); return true; }   // de karavaan van The Caravan (KV)   // het kind met de vlinder (KIND)
   if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
@@ -96657,7 +96812,8 @@ function mpcWinkelUit(naarArena){                   // naarArena: de Water Court
 // speelt deze Co-op de Water Court: Survival op Ishmul (niet de episode, niet het Duel)
 function wcKaart(){
   return !!(pvp && pvp.coop && !pvp.coop.ep && !pvp.dw && pvp.regels && level && ((pvp.regels.kaart === 'ishmul' && level.name === MP_ISHMUL_LEVEL.name)
-           || (pvp.regels.kaart === 'karavaan' && level.name === MP_KARAVAAN_LEVEL.name)));   // The Caravan heeft dezelfde Water Court (KV)
+           || (pvp.regels.kaart === 'karavaan' && level.name === MP_KARAVAAN_LEVEL.name)
+           || (pvp.regels.kaart === 'heist' && level.name === MP_HEIST_LEVEL.name)));   // The Heist ook (HEIST)   // The Caravan heeft dezelfde Water Court (KV)
 }
 function wcNu(){ return wcKaart() && pvp.coop.wc ? pvp.coop.wc : null; }
 // open: de grens schuift naar de stadspoort van de Water Court. De camera blijft die van Ishmul (camKlem, net als in

@@ -175,6 +175,6 @@ Een cijfer per combinatie, met het winstpercentage erachter.
 
 ## Volgende stap
 
-De opdrachtgever kijkt de lijst na en stuurt bij. Daarna: de puzzels in het spel (een keuze in de lobby, of
-willekeurig uit een band van niveaus met een knikkerzak, regel 16), de stop als veld in `level.karavaan`, en per puzzel
-de leden als spawns met `kv`. Opnieuw meten: `python3 tools/karavaan_puzzel_sim.py --n 400` (een paar minuten).
+De puzzels spelen in The Heist (`HEIST`, zie "The Heist" in `notities/karavaan.md`): ronde n is niveau min(n, 10), een
+van de drie uit een knikkerzak. Verandert de lijst, zet hem dan ook in `HEIST.puzzels` (dezelfde velden). Opnieuw meten:
+`python3 tools/karavaan_puzzel_sim.py --n 400` (een paar minuten).
