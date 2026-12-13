@@ -22,6 +22,7 @@ als de user agent `CrOS` zegt. De spriteset wordt bij het openen gekozen (`BEELD
 | --- | --- |
 | de kleine spriteset, ook als Beeld op Scherp staat | `BEELD` |
 | altijd Soepel: 1x, het goedkope schaalfilter, minder weerdeeltjes | `dprCap`, `beeldSoepel` |
+| het doek op 75% van de schermmaat, de browser rekt het uit (de HTML erboven, de actiebalk en de levens, blijft scherp); onder Settings de rij **Chromebook resolution** (75% of 100%, meteen, alleen te zien met het profiel aan, `localStorage` `amir.cbSchaal`) | `CB.schaal`, `cbSchaal`, `dprCap`, `cbres` |
 | planten stil, zonder windsheets (die houden 25 tot 75 MB per sheet vast); niet laden, niet warm bakken | `vegwTeken`, `vegwLaadLevel`, `voetDecorLaadLevel`, het warmbakken bij de laadpoort |
 | eerder druk: vanaf 7 vijanden in beeld in plaats van 12 | `CB.drukVanaf`, `drukteStap` |
 | hooguit 5 lijken in beeld in plaats van 8 | `CB.lijkMax`, `lijkPlafondStap` |
@@ -30,7 +31,7 @@ In Test 102 laadt het spel met het profiel aan alleen de stille plaatjes (6), zo
 
 ## Meten
 
-Elke regel van de tester-log krijgt `chromebook` (stond het profiel aan), `geheugen` (`navigator.deviceMemory`, door Chrome
+Elke regel van de tester-log krijgt `chromebook` (stond het profiel aan), `resolutie` (0,75 of 1, alleen met het profiel aan), `geheugen` (`navigator.deviceMemory`, door Chrome
 afgerond, hooguit 8) en `kernen` (`navigator.hardwareConcurrency`). De aanmelding krijgt de keuze van dat moment, ook als
 hij nog moet herladen. Of de Sheet nieuwe velden als kolom opneemt, hangt af van het Apps Script.
 
@@ -45,6 +46,20 @@ Aanleiding: Rosa speelde op 13-12 als gast op haar Chromebook (profiel aan) Co-o
 10.000 ms. De log gaf fps 31 gemiddeld en 8 op zijn slechtst, maar niet of de ping van een hangende tab kwam of van het
 netwerk. Met deze drie velden is dat de volgende keer te zien: een hoge `ping` met een lange `stil` is het apparaat, een
 hoge `ping` met `turn`, `relay` of `-traag` en zonder `stil` is de lijn.
+
+**De resolutie op 75% (13-12-2026).** Gemeten met `tools/drukte_meet.js` op 1536x695 en 1152x521 (Chromium zonder grafische
+kaart, dus het verschil valt hier groter uit dan op een echte chip), tijd per beeld met de drukte op auto:
+
+| vijanden | 100% | 75% |
+| --- | --- | --- |
+| 0 | 21 ms | 13 ms |
+| 10 | 26 ms | 16 ms |
+| 20 | 23 ms | 14 ms |
+| 40 | 25 ms | 17 ms |
+
+De schaduwen van de vijanden helemaal uit (Crowd op Always) leverde daarbovenop hooguit 3 ms bij een paar vijanden en bij
+geen vijanden niets: het profiel zet ze vanaf 7 vijanden al uit. Daarom niet gedaan; kan alsnog als de log na de 75%
+nog vastlopers laat zien.
 
 ## Open
 

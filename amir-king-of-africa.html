@@ -112,9 +112,9 @@
   body.touch #menuMain > p{display:none}             /* de toetsenbord-uitleg heeft op een telefoon geen zin */
   body.touch .cards{max-height:40vh}
   #start #tmode button,#start #bmode button,#start #tcfg button{padding:6px 12px;font-size:13px}
-  #start #dmode button,#start #cbmode button{padding:6px 12px;font-size:13px}
-  #start #dmode button.on,#start #cbmode button.on{border-color:var(--sun);color:var(--sun)}
-  #dmode .seg,#cbmode .seg{display:flex;gap:6px}
+  #start #dmode button,#start #cbmode button,#start #cbres button{padding:6px 12px;font-size:13px}
+  #start #dmode button.on,#start #cbmode button.on,#start #cbres button.on{border-color:var(--sun);color:var(--sun)}
+  #dmode .seg,#cbmode .seg,#cbres .seg{display:flex;gap:6px}
   #fsmode .seg,#fsruim .seg{display:flex;gap:6px;align-items:center}
   #start #fsmode button,#start #fsruim button{padding:6px 12px;font-size:13px}
   #start #fsmode button.on,#start #fsruim button.on{border-color:var(--sun);color:var(--sun)}
@@ -135,7 +135,7 @@
   #fsvraag button{padding:7px 18px;font-size:14px}
   #fsvraag button.prim{border-color:var(--gold);color:var(--gold)}
   #fsvraag label{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.75;cursor:pointer}
-  #dmode .read,#cbmode .read{font-size:12px;opacity:.7}
+  #dmode .read,#cbmode .read,#cbres .read{font-size:12px;opacity:.7}
   #start #tmode button.on,#start #bmode button.on{border-color:var(--sun);color:var(--sun)}
   #tmode .seg,#bmode .seg{display:flex;gap:6px}
   #bmode .read{font-size:12px;opacity:.7}
@@ -1969,6 +1969,14 @@
           <button type="button" data-cb="0">Off</button>
         </span>
         <span class="read">lighter graphics, reloads the game</span>
+      </div>
+      <div class="row" id="cbres">
+        <label>Chromebook resolution</label>
+        <span class="seg">
+          <button type="button" data-cbres="0.75">75%</button>
+          <button type="button" data-cbres="1">100%</button>
+        </span>
+        <span class="read">75% is smoother, a little softer</span>
       </div>
       <div class="row" id="dmode">
         <label>Crowd</label>
@@ -4341,7 +4349,8 @@ addEventListener('unhandledrejection', e => {
 // meteen en minstens LAAD.min seconden, want de plaat mag gezien worden: is alles eerder binnen, dan
 // loopt de balk kunstmatig op tot het einde (laadToon neemt het laagste van echt en tijd). Opnieuw
 // beginnen in hetzelfde level wacht niet, en toont het scherm pas na LAAD.toon, zoals altijd.
-const LAAD = { toon: 0.25, max: 40, bak: 80, min: 5, coopMin: 10 };   // coopMin: Co-op (Survival en de episode) altijd minstens zo lang, ook opnieuw in dezelfde map, zodat de top 3 en de uitleg gelezen worden   // pas na een kwart seconde in beeld, op plaatjes nooit langer wachten dan 40 s; het bakken mag daarna nog tot 80 s op plaatjes wachten die nog binnenkomen
+const LAAD = { toon: 0.25, max: 40, bak: 80, min: 5, coopMin: 10, stil: 10, hard: 240 };   // stil/hard: voorbij max blijft de poort dicht zolang er nog plaatjes binnenkomen (de laatste binnen stil s), tot hard s; een trage verbinding start anders een half geladen level (The Heist, 13-12-2026)
+   // coopMin: Co-op (Survival en de episode) altijd minstens zo lang, ook opnieuw in dezelfde map, zodat de top 3 en de uitleg gelezen worden   // pas na een kwart seconde in beeld, op plaatjes nooit langer wachten dan 40 s; het bakken mag daarna nog tot 80 s op plaatjes wachten die nog binnenkomen
 let laadMin = false, laadVorig = null, laadMinT = 5;   // dit keer minstens laadMinT s (LAAD.min, in Co-op LAAD.coopMin), en het level dat we het laatst lieten zien
 const laadOpen = new Set();
 let laadGedaan = 0;                               // plaatjes die binnen zijn sinds het begin
@@ -4439,7 +4448,7 @@ function laadWaak(){
   }
 }
 setInterval(laadWaak, 2000);
-let laadWacht = false, laadT = 0, laadLeeg = 0, laadVan = 0;
+let laadWacht = false, laadT = 0, laadLeeg = 0, laadVan = 0, laadVoortT = 0, laadVoortN = 0;   // laadVoort: wanneer er voor het laatst een plaatje binnenkwam
 let laadJsonOpen = 0;                             // zoveel JSON-bestanden (bv. lagen.json van de schildbandiet) zijn nog onderweg: de poort wacht erop
 let warmRij = null, warmTotaal = 0;               // de wachtrij met bak-taken, of null: niets te warmen (zie warmBouw)
 // Wat achter het laadscherm te laat binnen was (de poort wachtte niet langer, LAAD.max) viel vroeger af en werd pas gebakken
@@ -4461,7 +4470,7 @@ function naWarmStap(dt){
 }
 const WARM_BUDGET = 8;                            // hoogstens zoveel ms per beeld warmen, zodat het laadscherm leeft
 function laadPoort(){
-  laadWacht = true; laadT = 0; laadLeeg = 0; laadVan = laadGedaan; warmRij = null; laadMisLaatst = '';
+  laadWacht = true; laadT = 0; laadLeeg = 0; laadVan = laadGedaan; laadVoortT = 0; laadVoortN = laadGedaan; warmRij = null; laadMisLaatst = '';
   // Wat bij een vorig level kapot bleef nog een keer vragen, met verse herkansingen: zo komt een sprite
   // die bij een hapering wegviel bij het volgende potje (een nieuw co-op spel, een herstart) terug.
   for (const img of laadKapot){
@@ -4503,8 +4512,10 @@ function laadStap(echt){
   const el = document.getElementById('laad');
   laadT += echt;
   laadLeeg = (laadOpen.size || laadJsonOpen > 0) ? 0 : laadLeeg + 1;
+  if (laadGedaan !== laadVoortN){ laadVoortN = laadGedaan; laadVoortT = laadT; }
+  const laadOp = laadT > LAAD.max && (laadT - laadVoortT > LAAD.stil || laadT > LAAD.hard);   // het wachten op plaatjes opgeven: er komt niets meer binnen
   const inSpel = startEl.classList.contains('off');   // in het menu niet
-  if (laadLeeg >= 2 || laadT > LAAD.max || !inSpel){
+  if (laadLeeg >= 2 || laadOp || !inSpel){
     // Plaatjes binnen. Voor we verdergaan: vooraf bakken wat anders bij de eerste aanblik een schok
     // geeft (de voorgrond, het ravijngras, de fosforslang, de plafondband, de baviaan; zie warmBouw).
     // In stukjes achter het laadscherm, zodat het scherm blijft leven; pas verder als de rij leeg is.
@@ -4518,7 +4529,7 @@ function laadStap(echt){
       // taak toch blijven wachten zolang er nog plaatjes binnenkomen (laadOpen niet leeg), tot LAAD.bak:
       // anders werd het bakken van alles wat net te laat was weggegooid en gebeurde het midden in het spel.
       // Komt er niets meer binnen of is ook LAAD.bak voorbij, dan valt de taak af, zodat de poort nooit blijft hangen.
-      const bakWacht = laadT <= LAAD.max || (laadOpen.size > 0 && laadT <= LAAD.bak);
+      const bakWacht = !laadOp || (laadOpen.size > 0 && laadT <= Math.max(LAAD.bak, laadVoortT + LAAD.stil));
       let wacht = 0;
       while (warmRij.length && performance.now() < grens && wacht < warmRij.length){
         const taak = warmRij.shift(); let r;
@@ -4661,13 +4672,22 @@ const BKEY = 'amir.beeld';
 // het goedkope schaalfilter, minder weerdeeltjes), planten stil in plaats van met de windsheets (die houden honderden MB
 // vast), de drukte-stand eerder en minder lijken in beeld. De spriteset wordt bij het openen gekozen, dus een andere keuze
 // herlaadt de pagina (cbZet). In de tester-log staat per regel of het aan stond (chromebook).
-const CB = { sleutel: 'amir.chromebook', drukVanaf: 7, lijkMax: 5 };
+const CB = { sleutel: 'amir.chromebook', drukVanaf: 7, lijkMax: 5,
+  // de resolutie van het profiel: het doek op zoveel van de schermmaat, de browser rekt het uit tot het hele scherm.
+  // 0,75 is ruim 40% minder pixels per beeld (gemeten met tools/drukte_meet.js op 1536x695: 21 tot 25 ms per beeld
+  // werd 13 tot 17 ms, zonder grafische kaart; op een echte chip minder). Onder Settings de rij Chromebook resolution.
+  schaal: 0.75, schaalSleutel: 'amir.cbSchaal' };
 function cbKeuze(){                 // true | false | null (nog niet gekozen)
   try { const v = localStorage.getItem(CB.sleutel); if (v === '1') return true; if (v === '0') return false; } catch (e) {}
   return null;
 }
 const cbCros = () => /\bCrOS\b/.test(navigator.userAgent || '');
 const CB_AAN = cbKeuze() ?? cbCros();          // wat er nu geladen is
+function cbSchaal(){                 // 1 buiten het profiel, of als de speler 100% koos
+  if (!CB_AAN) return 1;
+  try { if (localStorage.getItem(CB.schaalSleutel) === '1') return 1; } catch (e) {}
+  return CB.schaal;
+}
 function cbZet(aan){                                 // de keuze bewaren; true als de pagina daarvoor moet herladen
   try { localStorage.setItem(CB.sleutel, aan ? '1' : '0'); } catch (e) {}
   return !!aan !== CB_AAN;
@@ -20316,15 +20336,13 @@ function kvAllenOpDak(){
   const lev = pvp.spelers.filter(p => !mpcDood(p));
   return lev.length > 0 && lev.every(p => { const q = mpcPlek(p); return q && kvOpDakVan(q.x, q.h); });
 }
-// The Caravan, bij de host: eerst de Water Court open (winkelen, Ready bij de wacht, terug naar Ishmul), dan de karavaan
-// los; het konvooi dood (na het alarm) is gewonnen, iedereen dood is verloren (mpcDodenStap)
+// The Caravan, bij de host: na een korte adem de karavaan los (de Water Court blijft dicht, de map houdt op bij de wacht); het konvooi dood (na het alarm) is gewonnen, iedereen dood is verloren (mpcDodenStap)
 function kvCoopHostStap(dt, C){
   if (!C.kvc) C.kvc = { fase: 'start', klok: 1.2 };
   const K = C.kvc;
-  if (K.fase === 'start'){
+  if (K.fase === 'start'){                         // op verzoek (14-12-2026) geen Water Court bij de start: de map houdt op bij de wacht, zoals Ishmul
     if ((K.klok -= dt) > 0) return;
-    K.fase = 'winkel'; C.winkelGeheim = false; C.winkelKiv = null; C.winkelVersie = null;
-    pvpZend({ t: 'winkel', g: false, kv: null, v: mpcVersieNu }); mpcWinkelIn(false, null);
+    K.fase = 'karavaan'; C.fase = 'karavaan'; if (kv) kv.pauze = false;
     return;
   }
   if (K.fase === 'winkel'){
@@ -30856,7 +30874,8 @@ let beeldModus = 'auto';
 let autoSoepel = false;
 function dprCap(){
   const dpr = window.devicePixelRatio || 1;
-  if (beeldModus === 'soepel' || autoSoepel || CB_AAN) return Math.min(dpr, 1);
+  if (CB_AAN) return Math.min(dpr, 1) * cbSchaal();   // het Chromebook-profiel: 1x, en standaard op 75% (CB.schaal)
+  if (beeldModus === 'soepel' || autoSoepel) return Math.min(dpr, 1);
   return Math.min(dpr, DPR_MAX, touchOn() ? 1.5 : 2);
 }
 // In de stand Soepel rendert het spel ook lichter dan alleen een lagere resolutie: een goedkoper
@@ -81872,7 +81891,7 @@ function tlogStuur(velden, beacon){
   const rij = Object.assign({ sleutel: TLOG.sleutel, tester, nieuw, apparaat: tlogApparaat(), sessie: tlog.sessie,
     rid: tlog.sessie + '-' + (++tlog.nr), gespeeld,
     scherm: innerWidth + 'x' + innerHeight, aanraak: matchMedia('(pointer: coarse)').matches,
-    chromebook: CB_AAN, geheugen: navigator.deviceMemory || '', kernen: navigator.hardwareConcurrency || '' }, velden);
+    chromebook: CB_AAN, resolutie: CB_AAN ? cbSchaal() : undefined, geheugen: navigator.deviceMemory || '', kernen: navigator.hardwareConcurrency || '' }, velden);
   const r = tlogRij(); r.push(rij); tlogRijZet(r);
   tlogLeeg(beacon);
 }
@@ -94633,36 +94652,76 @@ const MP_KARAVAAN_LEVEL = (() => {
 // leden gaan met de gewone stand mee. Het cijfer per puzzel (1 tot 10) komt uit tools/karavaan_puzzel_sim.py
 const HEIST = {
   puzzels: [
-  { id: '1a', n: 1, naam: 'Stray Dog', stop: -2950, leden: [['hyena', 0.8]], zakken: ['knock'] },
-  { id: '1b', n: 1, naam: 'Lone Rider', stop: -2070, leden: [['bandiet', -3.7]], zakken: ['knock'] },
-  { id: '1c', n: 1, naam: 'Tail Watch', stop: -2500, leden: [['krb', -4.1], ['schb_g', -4.2], ['krb', -5.2]], zakken: ['zwart'] },
-  { id: '2a', n: 2, naam: 'Pack Leader', stop: -2500, leden: [['hyena', 2.1], ['hyena', 1.2], ['bandiet', 0.9], ['hyena', 0.6]], zakken: [] },
-  { id: '2b', n: 2, naam: 'Shield Line', stop: -2070, leden: [['schb_g', 4.8], ['schb_g', 4.4], ['schb_g', 2.6], ['hyena', -0.4]], zakken: [] },
-  { id: '2c', n: 2, naam: 'Two Chasers', stop: -2070, leden: [['schb_g', 3.1], ['chaser', -0.6], ['chaser', -5.1]], zakken: ['knock'] },
-  { id: '3a', n: 3, naam: 'West Bank', stop: -2950, leden: [['hyena', 0.1], ['krb', -3], ['hyena', -3.8], ['schb_m', -3.9]], zakken: ['groen'] },
-  { id: '3b', n: 3, naam: 'Whip Point', stop: -2500, leden: [['schb_m', 4.5], ['hyena', 3.7], ['zweep', 3.3], ['krb', -0.8]], zakken: ['zwart', 'knock'] },
-  { id: '3c', n: 3, naam: 'Iron Escort', stop: -2070, leden: [['schb_m', 4.3], ['elite', 2.8], ['chaser', -3.7]], zakken: ['knock', 'groen'] },
-  { id: '4a', n: 4, naam: 'Plaza Gate', stop: -1750, leden: [['schb_m', 1.6], ['hyena', 0.3], ['hyena', 0.1], ['hyena', 0.1], ['chaser', -2.7]], zakken: [] },
-  { id: '4b', n: 4, naam: 'Shield Parade', stop: -1750, leden: [['schb_g', 5.4], ['schb_g', 5.3], ['schb_g', 2.7], ['hyena', 1.7], ['hyena', -0.7]], zakken: ['knock', 'groen'] },
-  { id: '4c', n: 4, naam: 'Elite Scout', stop: -2950, leden: [['elite', 2], ['hyena', 1.8], ['hyena', -3.5]], zakken: ['zwart', 'groen'] },
-  { id: '5a', n: 5, naam: 'Hammer and Anvil', stop: -2070, leden: [['schb_m', 5.3], ['elite', 3.9], ['schb_m', 3.1]], zakken: ['knock'] },
-  { id: '5b', n: 5, naam: 'Long Whips', stop: -2950, leden: [['elite', 4.2], ['zweep', 2.8], ['hyena', -0.6], ['zweep', -5], ['krb', -5.1]], zakken: [] },
-  { id: '5c', n: 5, naam: 'Shield Sandwich', stop: -2070, leden: [['schb_g', 5.2], ['schb_m', 3.5], ['schb_m', -2.9], ['bandiet', -3], ['bandiet', -3.1]], zakken: ['zwart'] },
-  { id: '6a', n: 6, naam: 'Market Run', stop: -1750, leden: [['zweep', 4.7], ['bandiet', 3.2], ['hyena', 0.6], ['hyena', -0], ['hyena', -0.1], ['krb', -2.7], ['krb', -4]], zakken: ['zwart'] },
+  { id: '1a', n: 1, naam: 'Bone Cart', stop: -1750, leden: [['hyena', 1.7], ['hyena', 0.9], ['krb', -5.0]], zakken: [] },   // 1.4
+  { id: '1b', n: 1, naam: 'Shield and Hounds', stop: -2950, leden: [['schb_g', 5.5], ['hyena', 2.1], ['hyena', 0]], zakken: ['knock', 'groen'] },
+  { id: '1c', n: 1, naam: 'Hidden Bow', stop: -1750, leden: [['hyena', 0.5], ['hyena', 0.3], ['krb', -3.2]], zakken: ['groen'] },
+  { id: '1d', n: 1, naam: 'Dry Wells', stop: -2070, leden: [['krb', 3.1], ['hyena', 1.4], ['hyena', 0.9]], zakken: ['knock'] },   // 1.6
+  { id: '1e', n: 1, naam: 'Lone Rider', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', -3.7]], zakken: ['knock'] },   // 1.8
+  { id: '1f', n: 1, naam: 'Low Sun', stop: -2500, leden: [['schb_g', 5.0], ['hyena', 1.8], ['hyena', 0.7]], zakken: ['groen'] },   // 1.8
+  { id: '1g', n: 1, naam: 'Lone Whip', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['zweep', -3]], zakken: [] },   // 1.8
+  { id: '2a', n: 2, naam: 'Road Bandit', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', 0.9]], zakken: [] },   // 2.1
+  { id: '2b', n: 2, naam: 'Stray Dog', stop: -2950, leden: [['hyena', 1.0], ['hyena', 0.8], ['bandiet', -3.6]], zakken: ['knock'] },   // 2.3
+  { id: '2c', n: 2, naam: 'Pack Leader', stop: -2500, leden: [['hyena', 2.1], ['hyena', 1.2], ['bandiet', 0.9], ['hyena', 0.6]], zakken: [] },
+  { id: '2d', n: 2, naam: 'Late Chaser', stop: -1750, leden: [['bandiet', 4.9], ['hyena', 1.6], ['hyena', 0.9], ['chaser', -3.6]], zakken: [] },
+  { id: '2e', n: 2, naam: 'Hound Master', stop: -2070, leden: [['bandiet', 1.9], ['hyena', 1.1], ['hyena', -0.4], ['hyena', -0.6]], zakken: ['knock'] },
+  { id: '2f', n: 2, naam: 'Dust Runners', stop: -2500, leden: [['zweep', 3.1], ['hyena', 2.1], ['hyena', 2.1], ['zweep', -4.4]], zakken: ['knock'] },   // 2.7
+  { id: '2g', n: 2, naam: 'Gate Hounds', stop: -2500, leden: [['hyena', 5.3], ['schb_g', 4.5], ['hyena', 0.4], ['hyena', -0.2], ['hyena', -0.2]], zakken: [] },   // 2.8
+  { id: '3a', n: 3, naam: 'Hound Yoke', stop: -2070, leden: [['hyena', 1.9], ['hyena', 1.0], ['elite', -2.8]], zakken: ['groen', 'zwart'] },   // 2.8
+  { id: '3b', n: 3, naam: 'Water Bearers', stop: -2500, leden: [['schb_m', 4.8], ['hyena', 1.4], ['hyena', 1.0], ['hyena', -0.7]], zakken: ['groen', 'zwart'] },   // 2.9
+  { id: '3c', n: 3, naam: 'Red Dust', stop: -1750, leden: [['krb', 5.4], ['hyena', 1.4], ['hyena', 1.1], ['krb', -3.3]], zakken: ['groen', 'zwart'] },   // 3.0
+  { id: '3d', n: 3, naam: 'Spice Road', stop: -1750, leden: [['hyena', 1.7], ['hyena', 0.7], ['hyena', -0.0], ['schb_g', -2.9], ['schb_g', -3.9]], zakken: [] },   // 3.0
+  { id: '3e', n: 3, naam: 'Twin Leash', stop: -2500, leden: [['hyena', 1.8], ['hyena', 0.7], ['krb', -2.7], ['bandiet', -3.6]], zakken: ['groen', 'zwart'] },   // 3.2
+  { id: '3f', n: 3, naam: 'West Bank', stop: -2950, leden: [['hyena', 0.1], ['krb', -3], ['hyena', -3.8], ['schb_m', -3.9]], zakken: ['groen'] },
+  { id: '3g', n: 3, naam: 'Salt Run', stop: -1750, leden: [['hyena', 1.3], ['hyena', 0.8], ['elite', -3.3]], zakken: ['knock'] },   // 3.4
+  { id: '4a', n: 4, naam: 'Twin Whips', stop: -1750, leden: [['zweep', 5.1], ['zweep', 3.6], ['schb_m', 3.6], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['groen'] },   // 3.8
+  { id: '4b', n: 4, naam: 'Rear Guard', stop: -2950, leden: [['hyena', 1.6], ['hyena', 1.0], ['chaser', -4.8], ['bandiet', -5.1]], zakken: ['knock'] },   // 4.1
+  { id: '4c', n: 4, naam: 'Plaza Gate', stop: -1750, leden: [['schb_m', 1.6], ['hyena', 0.3], ['hyena', 0.1], ['hyena', 0.1], ['chaser', -2.7]], zakken: [] },
+  { id: '4d', n: 4, naam: 'Shield Parade', stop: -1750, leden: [['schb_g', 5.4], ['schb_g', 5.3], ['schb_g', 2.7], ['hyena', 1.7], ['hyena', -0.7]], zakken: ['knock', 'groen'] },
+  { id: '4e', n: 4, naam: 'Elite Scout', stop: -2950, leden: [['elite', 2], ['hyena', 1.8], ['hyena', -3.5]], zakken: ['zwart', 'groen'] },
+  { id: '4f', n: 4, naam: 'Crossfire', stop: -2070, leden: [['chaser', 2.6], ['hyena', 1.6], ['hyena', 1.0], ['krb', -2.7], ['bandiet', -4.9]], zakken: ['groen'] },   // 4.2
+  { id: '4g', n: 4, naam: 'Slow March', stop: -2950, leden: [['schb_g', 3.9], ['zweep', 2.9], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', -0.5]], zakken: [] },   // 4.3
+  { id: '5a', n: 5, naam: 'Quiet Road', stop: -1750, leden: [['chaser', 2.8], ['hyena', 1.7], ['hyena', 1.1], ['hyena', -0.6], ['krb', -2.9], ['krb', -3.4], ['krb', -4.0], ['hyena', -4.9]], zakken: [] },   // 4.6
+  { id: '5b', n: 5, naam: 'Two Veterans', stop: -2070, leden: [['elite', 4], ['hyena', 1.0], ['hyena', -0.5], ['elite', -3.4]], zakken: [] },   // 4.9
+  { id: '5c', n: 5, naam: 'Tail Watch', stop: -2500, leden: [['hyena', 1.6], ['hyena', 1.0], ['krb', -4.1], ['schb_g', -4.2], ['krb', -5.2]], zakken: ['zwart'] },   // 5.0
+  { id: '5d', n: 5, naam: 'Two Chasers', stop: -2070, leden: [['schb_g', 3.1], ['hyena', 1.6], ['hyena', 1.0], ['chaser', -0.6], ['chaser', -5.1]], zakken: ['knock'] },   // 5.0
+  { id: '5e', n: 5, naam: 'Snake Cart', stop: -2070, leden: [['schb_g', 5.1], ['hyena', 1.3], ['hyena', 1.0], ['bandiet', 0.4], ['chaser', -5]], zakken: ['zwart', 'knock'] },   // 5.3
+  { id: '5f', n: 5, naam: 'Heavy Rear', stop: -2950, leden: [['schb_m', 5.4], ['zweep', 3], ['hyena', 1.0], ['hyena', 0.8], ['krb', -4.2], ['chaser', -5.2]], zakken: [] },   // 5.3
+  { id: '5g', n: 5, naam: 'Whip and Chaser', stop: -2950, leden: [['zweep', 4], ['chaser', 3.6], ['hyena', 1.6], ['bandiet', 1.3], ['hyena', 1.0]], zakken: ['zwart'] },   // 5.4
+  { id: '6a', n: 6, naam: 'Market Run', stop: -1750, leden: [['zweep', 4.7], ['bandiet', 3.2], ['hyena', 0.6], ['hyena', 0], ['hyena', -0.1], ['krb', -2.7], ['krb', -4]], zakken: ['zwart'] },
   { id: '6b', n: 6, naam: 'Steeg Ambush', stop: -2500, leden: [['schb_g', 3], ['hyena', 0.7], ['hyena', 0.4], ['hyena', 0.3], ['krb', -3.7], ['elite', -4.2]], zakken: ['knock', 'groen'] },
   { id: '6c', n: 6, naam: 'Whip Alley', stop: -2950, leden: [['bandiet', 4], ['zweep', 3.8], ['zweep', 3.2], ['hyena', 1.3], ['hyena', -3.4], ['krb', -5], ['krb', -5], ['hyena', -5.1]], zakken: ['knock'] },
-  { id: '7a', n: 7, naam: 'Steel Front', stop: -2070, leden: [['zweep', 5], ['schb_m', 4.4], ['elite', 4], ['schb_m', 3.6], ['schb_g', 2.6]], zakken: ['knock'] },
-  { id: '7b', n: 7, naam: 'Bandit Ring', stop: -1750, leden: [['bandiet', 5.1], ['hyena', 0.8], ['hyena', -0.5], ['bandiet', -0.6], ['elite', -3.2]], zakken: ['groen', 'zwart'] },
-  { id: '7c', n: 7, naam: 'Archer Nest', stop: -2950, leden: [['schb_g', 5.3], ['hyena', 1.2], ['bandiet', 1], ['krb', -3.2], ['bandiet', -4.1], ['krb', -4.5], ['krb', -5.1]], zakken: ['groen', 'zwart'] },
-  { id: '8a', n: 8, naam: 'The Wall', stop: -2070, leden: [['schb_m', 4.7], ['schb_m', 4.6], ['zweep', 3], ['zweep', -0.1], ['bandiet', -0.5], ['elite', -3.8]], zakken: ['groen'] },
-  { id: '8b', n: 8, naam: 'Full House', stop: -1750, leden: [['schb_m', 4.5], ['zweep', 2.5], ['hyena', 0.5], ['hyena', 0.3], ['hyena', -0.2], ['krb', -2.7], ['bandiet', -3], ['krb', -3]], zakken: [] },
-  { id: '8c', n: 8, naam: 'Swarm', stop: -1750, leden: [['zweep', 3.4], ['zweep', 3], ['chaser', 2.9], ['hyena', 2.1], ['hyena', 0.6], ['bandiet', 0.5], ['hyena', -0.2], ['krb', -2.5], ['hyena', -2.6], ['krb', -3.2]], zakken: [] },
-  { id: '9a', n: 9, naam: 'Iron Column', stop: -2950, leden: [['hyena', 5.2], ['krb', 4.6], ['schb_m', 4.5], ['schb_g', 4], ['schb_g', 2.9], ['krb', -2.9], ['krb', -4.2], ['chaser', -4.7]], zakken: ['knock'] },
-  { id: '9b', n: 9, naam: 'Gauntlet', stop: -2070, leden: [['schb_g', 4.7], ['zweep', 4], ['zweep', 3.1], ['schb_g', 2.5], ['bandiet', 1.1], ['hyena', -0.9], ['bandiet', -3.2], ['bandiet', -4], ['chaser', -4.1], ['krb', -4.3]], zakken: ['zwart'] },
-  { id: '9c', n: 9, naam: 'War Caravan', stop: -2070, leden: [['schb_m', 5], ['chaser', 4], ['schb_g', 3.6], ['schb_m', 3.3], ['bandiet', 2.7], ['elite', 1.6], ['hyena', 0.3], ['hyena', 0.2], ['hyena', -0.1], ['krb', -3.7], ['krb', -4.7]], zakken: ['zwart', 'groen'] },
-  { id: '10a', n: 10, naam: 'Long Escort', stop: -2500, leden: [['zweep', 4.7], ['schb_g', 4.4], ['bandiet', 4.4], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.9], ['elite', 0.6], ['hyena', 0.4], ['zweep', -3.2], ['krb', -3.3]], zakken: [] },
-  { id: '10b', n: 10, naam: 'Arrow Storm', stop: -2500, leden: [['elite', 5.3], ['schb_g', 4.1], ['schb_g', 3.8], ['zweep', 3], ['hyena', 0.3], ['krb', -0.1], ['hyena', -0.3], ['bandiet', -3.3], ['krb', -3.4], ['krb', -4.5], ['krb', -4.6]], zakken: [] },
-  { id: '10c', n: 10, naam: 'No Mercy', stop: -2950, leden: [['schb_m', 5.2], ['bandiet', 4.9], ['chaser', 4], ['bandiet', 3.9], ['zweep', 3.7], ['schb_g', 3.7], ['chaser', 2], ['hyena', 0], ['elite', -0.4], ['bandiet', -3.2]], zakken: [] },
+  { id: '6d', n: 6, naam: 'Hound Pack', stop: -2070, leden: [['hyena', 5.5], ['schb_m', 5.3], ['schb_m', 2.9], ['hyena', 2.1], ['hyena', 1.6]], zakken: ['zwart', 'knock'] },
+  { id: '6e', n: 6, naam: 'Shield Captain', stop: -2950, leden: [['schb_g', 3.5], ['elite', 2.5], ['hyena', 1.0], ['hyena', -0.7]], zakken: ['knock', 'zwart'] },   // 6.2
+  { id: '6f', n: 6, naam: 'River Guard', stop: -2950, leden: [['schb_m', 4.6], ['zweep', 4], ['hyena', 1.8], ['hyena', 1.0], ['bandiet', -0.6]], zakken: ['zwart', 'groen'] },   // 6.2
+  { id: '6g', n: 6, naam: 'Bodyguards', stop: -2500, leden: [['elite', 5.4], ['hyena', 1.6], ['hyena', 1.0], ['elite', -0.4], ['krb', -3.5]], zakken: ['knock', 'zwart'] },   // 6.2
+  { id: '7a', n: 7, naam: 'Hammer and Anvil', stop: -2070, leden: [['schb_m', 5.3], ['elite', 3.9], ['schb_m', 3.1], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['knock'] },   // 6.4
+  { id: '7b', n: 7, naam: 'Two Leashes', stop: -1750, leden: [['schb_m', 5.2], ['zweep', 3.4], ['chaser', 3.0], ['hyena', 1.7], ['chaser', 1.4], ['hyena', 1.4]], zakken: ['groen'] },   // 6.8
+  { id: '7c', n: 7, naam: 'Bandit Ring', stop: -1750, leden: [['bandiet', 5.1], ['hyena', 0.8], ['hyena', -0.5], ['bandiet', -0.6], ['elite', -3.2]], zakken: ['groen', 'zwart'] },
+  { id: '7d', n: 7, naam: 'Toll Collectors', stop: -2070, leden: [['zweep', 4.6], ['bandiet', 2], ['elite', 2], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', -3.7], ['krb', -3.7]], zakken: ['groen'] },   // 7.0
+  { id: '7e', n: 7, naam: 'Shield Sandwich', stop: -2070, leden: [['schb_g', 5.2], ['schb_m', 3.5], ['hyena', 1.6], ['hyena', 1.0], ['schb_m', -2.9], ['bandiet', -3], ['bandiet', -3.1]], zakken: ['zwart'] },   // 7.0
+  { id: '7f', n: 7, naam: 'Sand Hounds', stop: -1750, leden: [['bandiet', 5.2], ['zweep', 5.0], ['zweep', 3.3], ['schb_m', 2.9], ['schb_m', 2.6], ['bandiet', -4.0], ['hyena', -5.1], ['hyena', -5.1]], zakken: [] },   // 7.2
+  { id: '7g', n: 7, naam: 'Chaser Pair', stop: -1750, leden: [['hyena', 1.6], ['hyena', 1.0], ['chaser', 0.4], ['chaser', -0.3], ['bandiet', -4.9], ['krb', -5]], zakken: ['zwart', 'groen'] },   // 7.2
+  { id: '8a', n: 8, naam: 'Bridge Toll', stop: -1750, leden: [['bandiet', 5], ['hyena', 1.6], ['hyena', 1.0], ['zweep', -0.3], ['zweep', -2.5], ['elite', -4], ['krb', -4.3]], zakken: ['groen'] },   // 7.6
+  { id: '8b', n: 8, naam: 'Iron Pair', stop: -2070, leden: [['schb_m', 4], ['bandiet', 3.4], ['hyena', 1.6], ['bandiet', 1.3], ['schb_m', 1.1], ['hyena', 1.0], ['chaser', -4.5]], zakken: [] },   // 7.6
+  { id: '8c', n: 8, naam: 'Beast Tamers', stop: -2950, leden: [['schb_m', 5.4], ['chaser', 4.2], ['zweep', 2.9], ['zweep', 2.6], ['hyena', 1.4], ['hyena', 1.0]], zakken: ['knock'] },   // 7.7
+  { id: '8d', n: 8, naam: 'Full House', stop: -1750, leden: [['schb_m', 4.5], ['zweep', 2.5], ['hyena', 0.5], ['hyena', 0.3], ['hyena', -0.2], ['krb', -2.7], ['bandiet', -3], ['krb', -3]], zakken: [] },
+  { id: '8e', n: 8, naam: 'Swarm', stop: -1750, leden: [['zweep', 3.4], ['zweep', 3], ['chaser', 2.9], ['hyena', 2.1], ['hyena', 0.6], ['bandiet', 0.5], ['hyena', -0.2], ['krb', -2.5], ['hyena', -2.6], ['krb', -3.2]], zakken: [] },
+  { id: '8f', n: 8, naam: 'Archer Nest', stop: -2950, leden: [['schb_g', 5.3], ['hyena', 1.2], ['bandiet', 1], ['hyena', 1.0], ['krb', -3.2], ['bandiet', -4.1], ['krb', -4.5], ['krb', -5.1]], zakken: ['groen', 'zwart'] },   // 7.8
+  { id: '8g', n: 8, naam: 'Steel Front', stop: -2070, leden: [['zweep', 5], ['schb_m', 4.4], ['elite', 4], ['schb_m', 3.6], ['schb_g', 2.6], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['knock'] },   // 7.9
+  { id: '9a', n: 9, naam: 'Night Shift', stop: -2070, leden: [['elite', 4.9], ['schb_m', 3.5], ['bandiet', 1.4], ['hyena', 1.0], ['bandiet', -0.2], ['krb', -2.6], ['krb', -3.5], ['chaser', -3.6], ['hyena', -4.9]], zakken: ['zwart'] },   // 8.5
+  { id: '9b', n: 9, naam: 'War Caravan', stop: -2070, leden: [['schb_m', 5], ['chaser', 4], ['schb_g', 3.6], ['schb_m', 3.3], ['bandiet', 2.7], ['elite', 1.6], ['hyena', 0.3], ['hyena', 0.2], ['hyena', -0.1], ['krb', -3.7], ['krb', -4.7]], zakken: ['zwart', 'groen'] },
+  { id: '9c', n: 9, naam: 'Hound Column', stop: -2950, leden: [['schb_m', 4.2], ['schb_m', 4.2], ['hyena', 2.1], ['hyena', 0.5], ['hyena', 0.4], ['chaser', 0], ['hyena', -0.7], ['elite', -1]], zakken: ['groen'] },
+  { id: '9d', n: 9, naam: 'Beast Parade', stop: -2500, leden: [['hyena', 5.5], ['zweep', 5], ['schb_m', 4.8], ['zweep', 4.1], ['hyena', 2], ['hyena', 1.5], ['hyena', 1.3], ['hyena', 0.5], ['hyena', 0.3], ['elite', -4.7], ['bandiet', -4.9]], zakken: [] },
+  { id: '9e', n: 9, naam: 'Iron Core', stop: -2070, leden: [['schb_g', 4], ['chaser', 3.2], ['bandiet', 1.8], ['hyena', 1], ['elite', 0.9], ['hyena', 0.2], ['schb_m', 0], ['bandiet', -2.9]], zakken: [] },
+  { id: '9f', n: 9, naam: 'The Wall', stop: -2070, leden: [['schb_m', 4.7], ['schb_m', 4.6], ['zweep', 3], ['hyena', 1.6], ['hyena', 1.0], ['zweep', -0.1], ['bandiet', -0.5], ['elite', -3.8]], zakken: ['groen'] },   // 8.7
+  { id: '9g', n: 9, naam: 'Chaser Wing', stop: -2070, leden: [['chaser', 3.5], ['elite', 3.4], ['chaser', 2.5], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', -0.6], ['krb', -3.9], ['schb_g', -4.8]], zakken: ['groen'] },   // 8.8
+  { id: '10a', n: 10, naam: 'Shield Wall', stop: -2950, leden: [['schb_m', 5.3], ['schb_g', 3.6], ['elite', 2.8], ['hyena', 1.6], ['hyena', 1.0], ['elite', -0.5], ['chaser', -0.9]], zakken: ['zwart'] },   // 9.5
+  { id: '10b', n: 10, naam: 'Long Escort', stop: -2500, leden: [['zweep', 4.7], ['schb_g', 4.4], ['bandiet', 4.4], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.9], ['elite', 0.6], ['hyena', 0.4], ['zweep', -3.2], ['krb', -3.3]], zakken: [] },
+  { id: '10c', n: 10, naam: 'Arrow Storm', stop: -2500, leden: [['elite', 5.3], ['schb_g', 4.1], ['schb_g', 3.8], ['zweep', 3], ['hyena', 0.3], ['krb', -0.1], ['hyena', -0.3], ['bandiet', -3.3], ['krb', -3.4], ['krb', -4.5], ['krb', -4.6]], zakken: [] },
+  { id: '10d', n: 10, naam: 'Last Stand', stop: -2500, leden: [['chaser', 5.5], ['schb_m', 4.7], ['zweep', 3.8], ['zweep', 2.9], ['hyena', 1.9], ['elite', 1], ['hyena', 1.0], ['bandiet', 0.1], ['chaser', -4.3]], zakken: ['knock'] },   // 9.7
+  { id: '10e', n: 10, naam: 'Full Escort', stop: -2500, leden: [['schb_m', 5.2], ['zweep', 5.1], ['chaser', 4.7], ['elite', 3.1], ['zweep', 2.5], ['hyena', 1.0], ['bandiet', -0.7], ['hyena', -0.9], ['krb', -4], ['elite', -4.8], ['chaser', -5.2]], zakken: ['groen'] },   // 9.7
+  { id: '10f', n: 10, naam: 'No Mercy', stop: -2950, leden: [['schb_m', 5.2], ['bandiet', 4.9], ['chaser', 4], ['bandiet', 3.9], ['zweep', 3.7], ['schb_g', 3.7], ['chaser', 2], ['hyena', 1.0], ['hyena', 0], ['elite', -0.4], ['bandiet', -3.2]], zakken: [] },   // 10.0
+  { id: '10g', n: 10, naam: 'Market Siege', stop: -1750, leden: [['schb_m', 5.2], ['schb_m', 5], ['bandiet', 4.6], ['elite', 4], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', 0.1], ['chaser', 0.1], ['bandiet', -0.6]], zakken: ['zwart', 'groen'] },   // 10.0
   ],
   // soort uit de simulatie naar een spawn van de karavaan, en wat hij in Co-op is (mpSoort: punten en goud)
   soort: { hyena: { k: 'hyenas', mp: 'hyena' }, bandiet: { k: 'bandiet', mp: 'bandiet' },
@@ -98486,6 +98545,17 @@ const cbBtns = Array.prototype.slice.call(document.querySelectorAll('#cbmode but
 for (const b of cbBtns){
   b.classList.toggle('on', (b.dataset.cb === '1') === CB_AAN);
   b.onclick = () => { if (cbZet(b.dataset.cb === '1')) location.reload(); };
+}
+// de resolutie van het Chromebook-profiel: alleen te zien als het profiel aan staat, en meteen zonder herladen
+const cbResEl = document.getElementById('cbres');
+if (cbResEl){
+  if (!CB_AAN) cbResEl.style.display = 'none';
+  const resKnoppen = () => { for (const b of cbResEl.querySelectorAll('button')) b.classList.toggle('on', +b.dataset.cbres === cbSchaal()); };
+  for (const b of cbResEl.querySelectorAll('button')) b.onclick = () => {
+    try { localStorage.setItem(CB.schaalSleutel, b.dataset.cbres === '1' ? '1' : '0.75'); } catch (e) {}
+    resKnoppen(); resize();
+  };
+  resKnoppen();
 }
 // --- drukte: de knoppen in Settings en in de sandbox (DRUKTE) -------------
 for (const b of document.querySelectorAll('[data-drukte]')) b.onclick = () => { drukteZet(b.dataset.drukte); if (sandbox) cv.focus(); };

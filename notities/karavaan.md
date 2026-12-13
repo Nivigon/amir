@@ -64,8 +64,8 @@ gaat) glijdt de camera terug naar gewoon (`KV.cam.v`).
 Op verzoek (13-12-2026) een Co-op map: `MP_KARAVAAN_LEVEL` (Ishmul uit `MP_ISHMUL_LEVEL`, zonder burgers, met de savanne
 naar links, de leden en opstapjes van Stad 20), in de lobby `karavaan` ("The Caravan (one run)", niet in Random map),
 `MPC_KAARTEN.karavaan` (de instellingen van Ishmul, alleen overdag, `karavaan: true`). Geen rondes: `mpcHostStap` geeft het
-door aan `kvCoopHostStap`. Daar: eerst de Water Court open (`mpcWinkelIn`, `wcKaart` geldt ook voor deze map), winkelen,
-Ready bij de wacht, terug naar Ishmul; dan pas laat de host de karavaan los (`kv.pauze`). Iedereen die leeft op een dak
+door aan `kvCoopHostStap`. Daar laat de host na een korte adem de karavaan los (`kv.pauze`). Tot 14-12-2026 ging eerst de Water Court open
+om te winkelen, maar dan kon je ver voorbij de wacht doorlopen; op verzoek houdt de map nu op bij de wacht, zoals Ishmul. Iedereen die leeft op een dak
 (`kvAllenOpDak`, de plekken van `mpcPlek`) laat de kar vertrekken; gaat er daarna een horizontaal van het dak af, dan is
 het alarm voor iedereen. Het konvooi dood na het alarm is gewonnen (`mpcEinde` met `kar: 1`, "The caravan is yours!"),
 iedereen dood is verloren. De host stuurt de stand van de kar tien keer per seconde (`kvZend`, bericht `kvs`); een gast
@@ -92,7 +92,7 @@ Een Co-op Survival map (ook Co-op solo): Ishmul met rondes, en elke ronde een ka
 In de lobby `heist` in `MP_KAARTEN.coop`, niet in Random; de blokken Rounds, Scaling, Enemies en Time of day staan er niet
 (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Alleen overdag (`versies: ['dag']`), geen arena.
 
-- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie (`id`, niveau `n`, `naam`, `stop`, `leden` als
+- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Elk konvooi heeft een mens en minstens twee hyena's: die trekken de kar (op verzoek, 13-12-2026). Wie er minder had kreeg hyena's bij de dissel (plek 1,0 en 1,6); dat maakte hem zwaarder, dus alles is opnieuw gemeten (300 potjes) en per cijfer opnieuw over de niveaus verdeeld. Niveau 1 en 3 zijn aangevuld met nieuw samengestelde konvooien en de andere tekorten uit de pool; waar een niveau te vol werd vielen de konvooien die het verst van het midden van de band lagen af. Het cijfer staat als commentaar achter een gemeten konvooi (`id`, niveau `n`, `naam`, `stop`, `leden` als
   `[soort, plek in Amir]`, `zakken` als lijst slangsoorten). `HEIST.soort` zet een soort uit de simulatie om in een spawn
   met `kv` (elite: `elite: true`, vijf levens zoals `MPC.elite`; chaser: `chaser: true`; schb_m/schb_g: `niveau`
   moeilijk/makkelijk, de makkelijke in het bruine kleed via `schildKleur`) en geeft `mpSoort` mee, zodat een kill punten en
@@ -118,3 +118,13 @@ de puzzels zijn gemeten voor twee spelers, solo en met drie zijn ze zwaarder of 
 - Het tuig om de hyena's (proef in de Animeer tool "Hyena tuig"); voorlopig lopen ze los voor de kar.
 - De kar als iets om op te staan of achter te schuilen, en wat er in de kist zit.
 - De cutscene in de savanne; wat er in de kist zit (nu: gewonnen is het eindscherm).
+
+## De map houdt op bij de wacht (13-12-2026)
+
+The Caravan en The Heist houden op waar de Water Court begint (de grens van Ishmul, 200, vlak voor de wacht). The Caravan
+opende eerst de Water Court bij de start en dan kon je ver doorlopen; nu gaat de karavaan na een korte adem los
+(`kvCoopHostStap`). In The Heist gaat de Water Court alleen open bij de winkel, zoals op Ishmul.
+
+De laadpoort gaf het wachten op plaatjes op na `LAAD.max` (40 s), en op een trage verbinding startte The Heist dan met een
+half geladen stad. Nu wacht hij voorbij die 40 s zolang er nog plaatjes binnenkomen (de laatste binnen `LAAD.stil`, 10 s),
+tot `LAAD.hard` (240 s).
