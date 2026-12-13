@@ -6,8 +6,9 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
 | 13-12-2026 | Documentatie bijhouden is vast werk van Claude, elke taak (regel 20), met docscheck, een Stop-hook en een GitHub-check als vangnet | Tom wil er niet aan hoeven denken | notities/regels.md |
-| 13-12-2026 | De lore staat in de repo (`notities/lore.md`) | Een bron, ook voor sessies die alleen de repo zien | notities/lore.md |
+| 13-12-2026 | De lore staat in de repo (`notities/lore.md`), het projectdocument verwijst hierheen | Een bron, ook voor sessies die alleen de repo zien | notities/lore.md |
 | 13-12-2026 | De art-afspraken staan in de repo (`notities/art-stijl.md`), `amir-art-workflow.md` in het project verwijst hierheen | Een bron in plaats van twee die uit elkaar lopen | notities/art-stijl.md |
+| 13-12-2026 | Oude ravijn-analyses en -voorbeelden naar `notities/archief/` | Mockups en analyses, geen beschrijving van hoe het nu werkt | notities/archief/ |
 | 13-12-2026 | Documentatie opnieuw ingericht: compacte CLAUDE.md, de rest in `notities/`, deze besluitenlijst | De oude CLAUDE.md ging met zo'n 40.000 tokens elke sessie mee | CLAUDE.md |
 | 12-12-2026 | Wapens van personages in Grok vlak groen #00FF00 | Het wapen kiezen of aanpassen in code | notities/art-stijl.md |
 | 12-12-2026 | Een draai op de plek draait met echte stappen, nooit als op een draaischijf | Ging steeds mis en zag er stijf uit | notities/art-stijl.md |
