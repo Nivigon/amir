@@ -4616,7 +4616,7 @@ document.getElementById('btnupdates').onclick = toonUpdates;
 // (met een HEAD, zonder cache) of het bestand op de server nieuwer is dan wat je speelt, en zet dan
 // bovenin een knopje. Een klik is een gewone herlaad: de service worker haalt de nieuwe HTML op
 // (zonder HTTP-cache, zie networkFirst in sw.js) en gooit alleen de sprites weg die veranderd zijn.
-const NIEUWE_VERSIE = { elke: 60000 };
+const NIEUWE_VERSIE = { elke: 60000, eerst: 5000 };
 async function nieuweVersieKijk(){
   if (!versieTijd || document.hidden || navigator.onLine === false) return;
   try {
@@ -4627,6 +4627,9 @@ async function nieuweVersieKijk(){
 }
 document.getElementById('nieuweversie').onclick = () => location.reload();
 setInterval(nieuweVersieKijk, NIEUWE_VERSIE.elke);
+// ook een keer kort na het openen: kwam de pagina toch uit de cache (trage lijn, of de server was net aan het
+// uitrollen), dan staat het knopje er meteen en niet pas na een minuut
+setTimeout(nieuweVersieKijk, NIEUWE_VERSIE.eerst);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) nieuweVersieKijk(); });
 document.getElementById('updsluit').onclick = () => document.getElementById('updates').classList.remove('on');
 

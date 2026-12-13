@@ -6,7 +6,7 @@ Alle sprites, achtergronden en geluiden staan los op schijf. Het spel verwacht d
 
 Linksboven staat in heel kleine letters van wanneer de versie is die je speelt. Onder **Updates** in het menu staan de
 laatste vijf updates, rechtstreeks van GitHub, met bij elke of hij al in jouw versie zit. Zonder internet zie je alleen de datum.
-Staat er een nieuwere versie live, dan verschijnt bovenin **New version available, click to update**. Een klik (of een gewone F5) haalt de nieuwe versie op, en alleen de plaatjes en geluiden die veranderd zijn komen opnieuw binnen. Gebruik daarvoor geen Ctrl+Shift+R: een harde herlaad slaat de opgeslagen bestanden over en haalt alles opnieuw van internet.
+Staat er een nieuwere versie live, dan verschijnt bovenin **New version available, click to update**. Een klik (of een gewone F5) haalt de nieuwe versie op, en alleen de plaatjes en geluiden die veranderd zijn komen opnieuw binnen. Gebruik daarvoor geen Ctrl+Shift+R: een harde herlaad slaat de opgeslagen bestanden over en haalt alles opnieuw van internet. Het knopje verschijnt al een paar seconden na het openen als je toch een oudere versie kreeg. Zie je vlak na een update nog de oude datum linksboven, wacht dan even: het duurt zo'n tien minuten voor een update echt online staat, en dan helpt ook Ctrl+Shift+R niet eerder.
 
 ## Episodes
 
