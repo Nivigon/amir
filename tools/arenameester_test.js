@@ -1,5 +1,5 @@
-// De arenameester van Stad 19 (AM): hij staat met zijn rug naar ons, draait om als het level speelt, praat met E, geeft
-// de uitdaging, lacht, spreekt het publiek toe, loopt door de linker zijpoort weg (open, daarna dicht), de drie
+// De arenameester van Stad 19 (AM): hij staat met zijn rug naar ons, draait om als het level speelt, praat met E (de tekst
+// bouwt op, E spammen kiest niets, Esc is Not yet), geeft de uitdaging, lacht, spreekt het publiek toe, loopt door de linker zijpoort weg (open, daarna dicht), de drie
 // beestenpoorten gaan open met elk een hyena, alle drie dood is de ronde gewonnen en hij komt terug.
 // Maakt schermafdrukken en meldt OK of FOUT.   node tools/arenameester_test.js [uitmap]   (standaard /tmp/arenameester)
 const { chromium } = require('playwright');
@@ -35,11 +35,34 @@ const srv = http.createServer((q, r) => {
   // Amir naast hem, rechts
   const naar = () => p.evaluate(() => { const A = CHAR_H * nowScale(); window._houd = setInterval(() => { world = amWx(am.px) + 1.2 * A; }, 20); });
   await naar(); await wacht(500); await foto('3_bij');
+  // opnieuw praten en doorklikken tot het menu staat (elke regel meteen af), dan het blok uitwachten
+  const naarMenu = async () => {
+    await p.keyboard.press('e'); await wacht(100);
+    for (let i = 0; i < 8 && !await p.evaluate(() => amMenuOpen()); i++){ await p.evaluate(() => amTkAf()); await p.keyboard.press('e'); await wacht(30); }
+    await wacht(500);
+  };
   await p.keyboard.press('e');
   meld(await tot(() => am.fase === 'groet', 1500), 'E: hij groet (' + await p.evaluate(() => am.zeg) + ')');
-  await wacht(800); await foto('4_groet');
-  meld(await tot(() => am.fase === 'vraag', 9000), 'en geeft de uitdaging');
-  await wacht(900); await foto('5_vraag');
+  await wacht(500); await foto('4_groet');
+  meld(await p.evaluate(() => amTkN(am.tk.tekst) < am.tk.tekst.length), 'de groet bouwt op (' + await p.evaluate(() => amTkN(am.tk.tekst) + '/' + am.tk.tekst.length) + ')');
+  meld(await tot(() => amTkKlaar() && am.fase === 'groet', 9000), 'de groet staat er en hij wacht op E (geen uitdaging vanzelf)');
+  // spammen: vier keer E brengt je bij het menu, met de cursor op Not yet; tijdens het blok kiest E niets
+  for (let i = 0; i < 6; i++){ await p.keyboard.press('e'); await wacht(30); }
+  meld(await p.evaluate(() => am.fase === 'vraag' && amMenuOpen() && am.cur === 0), 'E spammen: het menu staat open op Not yet, niets gekozen (' + await p.evaluate(() => am.fase + ' pagina ' + am.pag + ', cursor ' + am.cur) + ')');
+  await wacht(500); await foto('5_vraag');
+  // blijf je spammen, dan is het Not yet, en begint E niet meteen weer een gesprek
+  for (let i = 0; i < 10; i++){ await p.keyboard.press('e'); await wacht(40); }
+  meld(await p.evaluate(() => am.fase === 'idle' && am.zeg === AM.tekst.nee), 'blijven spammen: Not yet, hij lacht je uit en neemt niets aan (' + await p.evaluate(() => am.fase) + ')');
+  await wacht(1400); await foto('5a_spam_nee');
+  await naarMenu();
+  meld(await p.evaluate(() => !/three|hyena|gate/i.test(AM.tekst.vraag.join(' '))), 'de uitdaging verraadt niet wat er komt');
+  await p.keyboard.press('Escape');
+  meld(await tot(() => am.fase === 'idle', 800) && await p.evaluate(() => !paused), 'Esc: Not yet, hij wacht weer (en geen pauzemenu)');
+  await wacht(400); await foto('5b_nee');
+  await naarMenu();
+  await p.keyboard.press('ArrowDown'); await wacht(100);
+  meld(await p.evaluate(() => am.cur === 1 && amMenuOpen()), 'pijl omlaag: Fight! is gekozen');
+  await foto('5c_fight');
   await p.keyboard.press('e');
   meld(await tot(() => am.fase === 'lach', 1500), 'E: aangenomen, hij lacht');
   await wacht(900); await foto('6_lach');
