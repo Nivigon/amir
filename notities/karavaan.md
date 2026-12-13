@@ -36,7 +36,24 @@ verschijnen: gewone `opblokken` met `kv: true` (`kvTrapAlfa`, inaden en uitfaden
 dak staan (`op`: de hoogte van die vloer). Per huis aan de brug (gevel 0 rechts, gevel 1 links) een trap van vier: op straat
 laag (151) en midden (301) tot onder de galerij (401), op de galerij laag (552) en midden (702) tot onder het dak (771); een
 sprong is 208 (0,83 Amir) en de galerij en het dak zijn dun, je springt er van onderaf doorheen (getest: van elk midden kom
-je op de galerij en op het dak). `KV.trap.weg` na de stop van de kar (en meteen bij alarm) faden ze weg.
+je op de galerij en op het dak). Zodra de kar vertrekt (en bij alarm) faden ze weg: wie er nog op staat kan eraf, niet meer
+op (`kvBlokDraagt`).
+
+## Stap 3: verstopt op het dak
+
+Op verzoek (13-12-2026) hoeft Amir niet te bukken: op een dak (`kvOpDak`, de daken van `stadPlats`) is hij verstopt, en dat
+staat in de witte tekst: "Stay on the roof, up here they can't see you. Wait for all team mates to have their spots"
+(`KV.dak`). Die tekst blijft in beeld tot de kar vertrekt (`kvDakStap` zet hem steeds terug). De kar vertrekt pas als
+iedereen `KV.dak.klaar` s op een dak staat, zonder tijdslimiet; nu telt alleen Amir, in Co-op tellen straks de
+teamgenoten mee. Op een dak ziet de karavaan je niet (`kv.verstopt` in `vijandZiet`); spring je eraf, dan wel.
+Met `dak: false` in `level.karavaan` vertrekt de kar gewoon na `KV.wacht`.
+
+## Stap 4: de camera kijkt omlaag
+
+Zolang Amir verstopt op een dak staat en de kar onderweg is of stilstaat, kijkt de camera omlaag naar de straat (Amirs
+hoofd blijft bovenin beeld, `KV.cam.kop`) en schuift hij naar de kar toe (`KV.cam.naar`, begrensd door `KV.cam.rand` zodat
+Amir in beeld blijft): `kvCamY` in `updateCamera`, `kvCamX` bij de horizontale camera. Bij alarm (of als hij van het dak
+gaat) glijdt de camera terug naar gewoon (`KV.cam.v`).
 
 ## Testlevel
 
@@ -49,4 +66,4 @@ schildmannen je vlak voor de brug en is het alarm. Proef met Playwright: `world`
 
 - Het tuig om de hyena's (proef in de Animeer tool "Hyena tuig"); voorlopig lopen ze los voor de kar.
 - De kar als iets om op te staan of achter te schuilen, en wat er in de kist zit.
-- Stap 3 tot 5 van het plan: laag liggen (met het pijltje omlaag en de wachttekst), de camera naar beneden, de cutscene in de savanne.
+- Stap 5 van het plan: de cutscene in de savanne; de teamgenoten in de wachtklok (Co-op).
