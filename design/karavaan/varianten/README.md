@@ -22,3 +22,24 @@ Opnieuw bakken: `python3 tools/kar_variant_bak.py <namen>` (uit `bron/<naam>_uit
 Grok-plaat van 2256 x 880). Bekijken in Stad 20 op de brug: `node tools/kar_variant_proef.js` (screenshots in `/tmp/kar_proef/`).
 
 Let op bij inbouwen: de plekken van de twee Sack o' Fangs (`KV.zak.plekken`) zijn voor de kist; per variant opnieuw kiezen.
+
+## Kleine karren voor twee hyena's (13-12-2026)
+
+Grok maakt een kar niet korter: "platform 55 percent shorter" (c15a7b10) gaf alleen een kleinere kist en een kortere
+dissel, het onderstel bleef even lang. Daarom is het korte onderstel in code geknipt uit de lege kar (0e5a5fda):
+`tools/kar_kort_knip.py` haalt een verticale strook uit het platform (x 490 tot 880, tussen de wielen) en een uit de
+dissel (x 1350 tot 1760, met het eerste juk), met een zachte naad van 16 px; het hout loopt horizontaal, dus de naad is
+onzichtbaar. Een juk blijft over, voor een paar hyena's.
+
+| naam | wat |
+| --- | --- |
+| kort_kist | de schatkar (C) klein: de kist uit `kar.png` op 97% van zijn maat op het korte onderstel gezet (in code, geen Grok) |
+| kort_kooi | gevangenentransport: Grok-edit van het korte onderstel (168f3164), kooi met donkere achterwand en stro |
+
+`tools/kar_kort_bak.py` bakt ze op de schaal van de grote kar, op de wielstraal (Grok zoomt in een edit van het korte
+onderstel 1,1 keer in en schoof de wielen iets uit elkaar). Maten: `maten_kort.json`. De hyena's staan in de proef op
+`kvPlek` 1,3 en 1,65 (het juk zit op +0,91 Amir).
+
+In de kooi past een zittende dorpeling (binnen ongeveer 0,85 Amir hoog). Een zithouding bestaat nog niet. Tekenen in
+het spel kan zonder losse tralielaag: de dorpeling alleen tekenen waar de donkere achterwand zit, dan staan de spijlen,
+het stro en het slot vanzelf voor hem.
