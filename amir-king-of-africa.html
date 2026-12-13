@@ -44379,7 +44379,7 @@ function binnenEBij(px = world){
       const vloer = stadDeurVloer({ gevel: d.gevel, verdieping: v }, sc); if (vloer === null) continue;   // geen galerij voor de deur
       if (Math.abs(world - dm.cx) < V && Math.abs(ph - vloer) < 12){
         const h = binnenDeurH(d);
-        return { soort: 'in', x: dm.cx, h: vloer, gevel: d.gevel, doel: { x: d.deur - 70, h: binnenVloer(d.deur - 70, h), face: -1 } };
+        return { soort: 'in', x: dm.cx, h: vloer, gevel: d.gevel, v, doel: { x: d.deur - 70, h: binnenVloer(d.deur - 70, h), face: -1 } };
       }
     }
     return null;
@@ -44431,7 +44431,7 @@ function wkDeurE(){
 function binnenE(){
   const a = binnenEBij(); if (!a) return false;
   if (a.soort === 'klaar'){ wkDeurE(); return true; }
-  if (a.soort === 'in' && wachtDeurDicht(a.gevel)){ wachtDeurWeiger(a.gevel); return true; }   // de wacht op de galerij (WACHT.galerij)
+  if (a.soort === 'in' && wachtDeurDicht(a.gevel, a.v)){ wachtDeurWeiger(a.gevel); return true; }   // de wacht op de galerij (WACHT.galerij)
   if (stadInGevecht()){ flashHint('Not now: an enemy is close'); return true; }
   if (a.soort === 'winkel'){ winkelUIOpen(); return true; }
   if (a.soort === 'bijl'){ dukaKovuGeef(); return true; }
@@ -47773,9 +47773,11 @@ function wachtSluipStap(q, vloer, A){
   const kant = dm && dm.cx < q.x ? -1 : 1;                 // aan welke kant van hem de achterste deur ligt
   wachtGal.langs = d * kant > 0 && !wachtGal.gezien;       // voorbij hem, aan de kant van de achterste deur
 }
-// mag deze speler door de deur van gevel g? (binnenE)
-function wachtDeurDicht(g){
+// mag deze speler door de deur van gevel g op verdieping v? (binnenE). Alleen de deuren boven aan de galerij (de
+// verdieping van G.deur): de deur beneden van hetzelfde huis, de winkeldeur van Duka (gevel 5), is altijd open
+function wachtDeurDicht(g, v){
   const q = wachtGalQ(), G = WACHT.galerij; if (!q || !G.dicht.includes(g)) return false;
+  if ((v | 0) !== G.deur.verdieping) return false;                  // niet de deur boven: daar gaat de wacht niet over
   return !(g === G.achter && wachtSlaapt(q) && wachtGal.langs);
 }
 function wachtDeurWeiger(g){
