@@ -557,7 +557,23 @@ async function clearAssets(set, deel, soorten) {
   await reportStatus(set, deel, soorten);
 }
 
+// De download loopt in rondes. Chrome zet een service worker stil als een opdracht langer dan ongeveer vijf minuten
+// duurt (het bericht van de knop is zo'n opdracht), en dan bleef de balk staan: op een Chromebook stopte hij steeds
+// rond 7930 van de 20885 bestanden (13-12-2026). Nu stopt een ronde na PRECACHE_RONDE ms met nieuwe bestanden pakken
+// en meldt 'precache-pauze'; het spel stuurt dan meteen een nieuw bericht, en die ronde slaat over wat er al staat.
+// Een bestand mag samen met het bewaren hooguit BESTAND_GEDULD ms duren; daarna breken we het af (telt als mislukt,
+// een latere ronde of poging probeert het opnieuw). Zonder die grens hield een hangend verzoek een werker voorgoed vast.
+const PRECACHE_RONDE = 60000;
+const BESTAND_GEDULD = 60000;
+let precacheBezig = false;   // nooit twee rondes tegelijk (het spel stuurt opnieuw als het niets meer hoort)
+
 async function precacheAll(set, deel, soorten) {
+  if (precacheBezig) return;
+  precacheBezig = true;
+  try { await precacheRonde(set, deel, soorten); } finally { precacheBezig = false; }
+}
+
+async function precacheRonde(set, deel, soorten) {
   let manifest;
   try {
     manifest = await loadManifest();
@@ -571,33 +587,47 @@ async function precacheAll(set, deel, soorten) {
   // beginnen we schoon opnieuw (gedeeld met de gewone start, zie syncAssetVersion).
   const cache = await syncAssetVersion(manifest);
 
+  // Wat er al staat in een keer uit de cache (via de URL-parser, zie reportStatus), zodat een volgende ronde niet
+  // duizenden keren cache.match hoeft te doen voor bestanden die er al zijn.
+  const have = new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
+  const queue = assets.filter((rel) => !have.has(new URL(rel, self.location).pathname));
+
   const total = assets.length;
-  let done = 0;
+  let done = total - queue.length;
   let failed = 0;
   let vol = 0;            // waarvan omdat de opslag vol is (QuotaExceededError)
   const mist = [];        // de eerste paar bestanden die niet lukten, voor de console van het spel
+  const eind = Date.now() + PRECACHE_RONDE;
+  let pauze = false;
 
   function noteer(rel, waarom) {
     failed++;
     if (mist.length < 5) mist.push(rel + ' (' + waarom + ')');
   }
 
-  const queue = assets.slice();
+  async function haal(rel) {
+    const ab = new AbortController();
+    const klok = setTimeout(() => ab.abort(), BESTAND_GEDULD);
+    try {
+      const req = new Request(rel, { cache: 'no-cache', signal: ab.signal });
+      const res = await fetch(req);
+      if (res.ok) await cache.put(new Request(rel), res);
+      else noteer(rel, 'HTTP ' + res.status);
+    } finally {
+      clearTimeout(klok);
+    }
+  }
 
   async function worker() {
     for (;;) {
+      if (Date.now() > eind) { if (queue.length) pauze = true; return; }
       const rel = queue.shift();
       if (rel === undefined) return;
-      const req = new Request(rel, { cache: 'no-cache' });
       try {
-        if (!(await cache.match(req, { ignoreVary: true }))) {
-          const res = await fetch(req);
-          if (res.ok) await cache.put(req, res.clone());
-          else noteer(rel, 'HTTP ' + res.status);
-        }
+        await haal(rel);
       } catch (err) {
         if (isVol(err)) vol++;
-        noteer(rel, isVol(err) ? 'opslag vol' : String((err && err.message) || err));
+        noteer(rel, isVol(err) ? 'opslag vol' : (err && err.name === 'AbortError') ? 'duurde te lang' : String((err && err.message) || err));
       }
       done++;
       // Niet bij elk bestand een bericht: dat zou honderden keren per seconde
@@ -610,11 +640,19 @@ async function precacheAll(set, deel, soorten) {
 
   await Promise.all(Array.from({ length: PARALLEL }, worker));
 
+  // Tijd op en nog niet alles geprobeerd: het spel stuurt meteen een volgende ronde (bij een volle opslag niet,
+  // dat wordt in de volgende ronde niet beter).
+  if (pauze && !vol) {
+    await post({ type: 'precache-pauze', deel, done, total, failed });
+    return;
+  }
+
   // De versie alleen bevestigen als alles binnen is. Mislukte er iets, dan blijft het bij de stempel
   // die syncAssetVersion aan het begin zette: die zegt alleen van welke versie de bestanden zijn die er
   // wel staan, en reportStatus telt per bestand, dus de knop blijft op "Download voor offline" en een
-  // volgende poging haalt via cache.match alleen het ontbrekende op. Ook bij een volle opslag mag deze
+  // volgende poging haalt alleen het ontbrekende op. Ook bij een volle opslag mag deze
   // laatste put het klaarbericht niet tegenhouden: zonder dat bleef de knop voorgoed op "Bezig" staan.
+  if (pauze) failed += queue.length;
   if (failed === 0) {
     try {
       await cache.put(VERSION_KEY, new Response(manifest.version));

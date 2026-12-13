@@ -99252,6 +99252,18 @@ lusVraag();
   let busy = null;                                   // welk deel er nu binnenkomt ('alles', 'arena' of 'wissen')
   let stil = 0;                                      // zoveel statusberichten laten de tekst staan (na Klaar)
   let total = 0;
+  let laatst = 0;                                    // wanneer de service worker voor het laatst iets van de download meldde
+
+  // Waakhond: zegt de service worker tijdens een download WAAK_STIL ms niets, dan is hij waarschijnlijk stilgezet
+  // (Chrome doet dat met een opdracht die te lang duurt) en sturen we de opdracht opnieuw. Hij gaat verder waar hij
+  // was, want wat er al staat slaat hij over; loopt hij nog, dan negeert hij het tweede bericht (precacheBezig).
+  const WAAK_STIL = 90000;
+  setInterval(() => {
+    if ((busy === 'alles' || busy === 'arena') && Date.now() - laatst > WAAK_STIL) {
+      laatst = Date.now();
+      send('precache', busy);
+    }
+  }, 10000);
 
   function say(text, kind) {
     note.textContent = text;
@@ -99342,9 +99354,17 @@ lusVraag();
       return;
     }
 
+    if (busy === deel) laatst = Date.now();
     if (d.type === 'precache-progress') {
       progress(d.done, d.total);
       say('Bezig met ' + naam + ': ' + d.done + ' van de ' + d.total + ' bestanden.');
+      return;
+    }
+
+    // de service worker downloadt in rondes van een minuut (zie PRECACHE_RONDE in sw.js): meteen de volgende
+    if (d.type === 'precache-pauze') {
+      progress(d.done, d.total);
+      if (busy === deel) send('precache', deel);
       return;
     }
 
@@ -99393,6 +99413,7 @@ lusVraag();
     // vragen of de browser de opslag met rust laat: zonder dit mag hij de cache bij ruimtegebrek weggooien
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     busy = deel;
+    laatst = Date.now();
     btn.disabled = arena.disabled = true;
     wipe.classList.remove('on');
     const s = st[deel];
