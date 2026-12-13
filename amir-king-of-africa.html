@@ -51652,8 +51652,8 @@ const ARN_META = {"w":4000,"h":1144,"grond":1140,"amir":210,"poortAmir":213,"loo
 let arnMeta = null, arnImgs = null, arnT0 = 0;
 function arnLaad(){
   if (arnImgs) return;
-  arnImgs = { achter: loadAny([ARN.dir + 'achter3.webp']) };   // een nieuwe naam bij elke nieuwe plaat: nooit een oude plaat met nieuwe maten
-  for (const k of ['l', 'r']) for (const n of ['gevel', 'hek', 'toren', 'schaduw']) arnImgs[k + n] = loadAny([ARN.dir + 'poort_' + k + '_' + n + '5.webp']);   // versie 5: zon van rechts, de boog vlak naast de toren, de toren los, ronde buitenrand, een luik open
+  arnImgs = { achter: loadAny([ARN.dir + 'achter4.webp']) };   // een nieuwe naam bij elke nieuwe plaat: nooit een oude plaat met nieuwe maten
+  for (const k of ['l', 'r']) for (const n of ['gevel', 'hek', 'toren', 'schaduw']) arnImgs[k + n] = loadAny([ARN.dir + 'poort_' + k + '_' + n + (k === 'l' && n === 'gevel' ? '6' : '5') + '.webp']);   // links versie 6: het raam is een gat (AM.raam)   // versie 5: zon van rechts, de boog vlak naast de toren, de toren los, ronde buitenrand, een luik open
   arnMeta = ARN_META;                              // de maten staan in de code, zodat plaat en maten altijd samen live gaan
 }
 function arnLaadLevel(lv){ if (lv && lv.arenaPlaat) arnLaad(); amLaadLevel(lv); }   // en de arenameester (AM)
@@ -51762,6 +51762,7 @@ function arnVoorTeken(groundY, scale, cx){
   const m = arnMaat(scale), sx0 = cx + (m.L - world);
   for (const kant of ['l', 'r']){
     const P = m.M.poorten[kant], gev = arnImgs[kant + 'gevel'], tor = arnImgs[kant + 'toren'], g = arnPoortMaat(P, m, groundY, sx0);
+    if (kant === 'l') amRaamTeken(g);                  // achter het raam van de linker gevel: de kamer en de arenameester
     if (imgReady(gev)) ctx.drawImage(gev, g.x, g.y, P.w * g.s, P.h * g.s);
     if (imgReady(tor)){                                  // de toren een stukje naar voren: verschil in diepte met de gevel
       const A = CHAR_H * nowScale(), dy = ARN.toren * A, voet = g.y + P.h * g.s + dy, tx = kant === 'l' ? g.x + 120 * g.s : g.x + (P.w - 120) * g.s;
@@ -51796,6 +51797,12 @@ const AM = {
   uit: { praatUit: 'praatIn', spreekUit: 'spreekIn' },   // de weg terug: de inzet achterstevoren
   // de lus van praten en spreken begint in de pose waar de inzet eindigt: de weg terug wacht tot de lus rond is (amNaLus),
   // zodat er niets verspringt. Alle sets staan op een anker (tools/arenameester_knip.py, AX_EXTRA voor de omdraai-clip).
+  // het raam van de linker zijpoort (Tom, 13-12-2026): is hij door de zijpoort weg, dan komt hij even later in het raam
+  // zitten en kijkt hij het gevecht, en bij een gewonnen ronde praat hij daar; gaat hij terug de arena in, dan verdwijnt hij
+  // uit het raam. De gevel (poort_l_gevel6) heeft daar een gat; de kamer, hij en de schaduw van de latei worden ervoor
+  // getekend, het kozijn en de dagkant van de gevel liggen eroverheen. Alles in pixels van de gevel (607 x 964). Zijn plek
+  // komt uit het tooltje Zijpoort raam plaatsen: het anker (de voet) op x, y, schaal k, gespiegeld, iets donkerder.
+  raam: { x: 323, y: 266, w: 39, h: 143, kamer: '#1b120b', ax: 303.5, voet: 533.4, k: 0.535, flip: true, licht: 0.86, in: 1.3, uit: 0.9, na: 1.4 },
   lachPing: [8, 29],    // de lange lach: de lachbeelden heen en weer zolang zijn stem nog lacht
   publiek: { vol: 0.22, juich: 0.75, xf: 0.4 },   // het publiek: het geroezemoes als lus (AudioContext, naadloos), het juichen los
   schaduw: 0.8,         // de contactschaduw onder zijn voeten
@@ -51985,6 +51992,8 @@ function amStap(dt){
     }
   }
   if (f === 'weg' || f === 'vecht') amPoortStap(dt);
+  { const R = AM.raam, daar = (am.fase === 'vecht' && am.faseT >= R.na) || am.fase === 'gewonnen';   // in het raam, of weer weg
+    am.raamA = Math.max(0, Math.min(1, (am.raamA || 0) + (daar ? dt / R.in : -dt / R.uit))); }
   // de ronde: alle drie dood (in Co-op beslist de host, arnHostStap)
   if ((f === 'vecht' || f === 'weg') && !amCoop()){
     am.hy = am.hy.filter(h => h.state !== 'gone' && hyenas.indexOf(h) >= 0 && h.state !== 'dood');
@@ -52008,6 +52017,29 @@ function amStap(dt){
   // de hyena's komen uit het donker van hun poort (in Co-op ook de slangen, en de chasers uit het publiek)
   for (const L of [hyenas, snakes, fosforSlangen, bandieten])
     for (const h of L) if (h.amIn != null && h.amIn < 1 && h.state !== 'dood' && h.state !== 'dying'){ h.amIn = Math.min(1, h.amIn + dt / (L === bandieten ? ARN_COOP.chaserIn : 0.7)); h.alpha = h.amIn; }
+}
+// het raam: de kamer, de meester (idle; bij een gewonnen ronde praat hij) en de schaduw van de latei
+function amRaamTeken(g){
+  const R = AM.raam;
+  const x = g.x + R.x * g.s, y = g.y + R.y * g.s, w = R.w * g.s, h = R.h * g.s;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = R.kamer; ctx.fillRect(x, y, w, h);
+  const a = am && am.raamA || 0;
+  if (a > 0.01 && amImgs){
+    const nm = am.fase === 'gewonnen' && am.faseT < 4 ? 'praat' : 'idle', S = AM.sets[nm], L = amImgs[nm];
+    const im = L && L[Math.floor(am.tijd * 1000 / AM.ms) % S.n];
+    if (imgReady(im)){
+      const k = R.k * g.s, ax = g.x + R.ax * g.s, vy = g.y + R.voet * g.s;
+      ctx.globalAlpha = a; ctx.translate(ax, vy); ctx.scale(R.flip ? -1 : 1, 1);
+      ctx.drawImage(im, -S.ax * k, -S.g * k, S.w * k, S.h * k);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(12,8,5,' + (1 - R.licht).toFixed(2) + ')'; ctx.fillRect(x, y, w, h);   // binnen: iets donkerder
+    }
+  }
+  const lg = ctx.createLinearGradient(0, y, 0, y + 10 * g.s);       // de latei werpt schaduw naar binnen
+  lg.addColorStop(0, 'rgba(18,11,6,0.6)'); lg.addColorStop(1, 'rgba(18,11,6,0)');
+  ctx.fillStyle = lg; ctx.fillRect(x, y, w, 10 * g.s);
+  ctx.restore();
 }
 // een set is klaar (zonder lus): de volgende stap van zijn reeks
 function amKlaar(nm){
