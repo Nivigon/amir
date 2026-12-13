@@ -646,7 +646,7 @@ async function karavaanProef(R){
   for (const r of R) meld(await tot(r.page, () => pvp.coop.fase === 'uit' && pvp.coop.eind && pvp.coop.eind.kar === 1 && /caravan is yours/.test(document.getElementById('mpeind').textContent), null, 8000), r.wie + ': gewonnen, "The caravan is yours!"');
   if (shots) await H.page.screenshot({ path: path.join(shots, 'kv_eind.png') });
 }
-// --heist: The Heist (HEIST). De kaart in de lobby, ronde 1 met een vaste puzzel (3b: zweepman, zware schildbandiet,
+// --heist: The Heist (HEIST). De kaart in de lobby, ronde 1 met een vaste proefpuzzel (proefW: zweepman, zware schildbandiet,
 // hyena, kruisboog, twee zakken), iedereen op een dak, de kar rijdt en stopt (de gast ziet de leden, ook de zweepman), de
 // gast van het dak is alarm, de zakken vallen en geven slangen die meetellen, alles dood is de ronde; dan ronde 3 met de
 // winkel erna: de Water Court open, Ready, terug, en de pauze naar ronde 4. node tools/mptest.js --heist --spelers 2
@@ -702,7 +702,7 @@ async function heistProef(R){
   for (const r of R) meld(await tot(r.page, () => !pvp.coop.wc && !pvp.coop.inWinkel, null, 6000), r.wie + ': terug in Ishmul');
   meld(await tot(H.page, () => pvp.coop.fase === 'wacht' && pvp.coop.ronde === 3, null, 4000), 'de pauze naar ronde 4');
   await H.page.evaluate(() => { pvp.coop.klok = 0.2; heistTrek = n => HEIST.puzzels.find(p => p.n === n); });
-  for (const r of R) meld(await tot(r.page, () => level.karavaan.stop === -1750 && kv && !kv.alarm, null, 6000), r.wie + ': ronde 4 (Plaza Gate)');
+  for (const r of R) meld(await tot(r.page, () => { const p = HEIST.puzzels.find(q => q.n === 4); return level.karavaan.stop === p.stop && kv && !kv.alarm; }, null, 6000), r.wie + ': ronde 4 (de eerste puzzel van niveau 4)');
   if (shots) await H.page.screenshot({ path: path.join(shots, 'heist_r4.png') });
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }

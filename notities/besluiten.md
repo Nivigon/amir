@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 13-12-2026 | De zeventig puzzels van The Heist opnieuw gemeten op hun echte plekken in het spel en op cijfer opnieuw verdeeld, zeven per niveau | Tom vroeg erom na de trekkers naast de kar; de oude metingen kenden de korte kar en de dissel niet, waardoor bijvoorbeeld een 8,2 op niveau 6 stond | notities/karavaan.md |
 | 13-12-2026 | Elke hyena naast de kar trekt (`KV.trekZone` vanaf -0,5), en de karavaan tekent in lagen: eerst de verre kant, dan de kar, dan de rest (`kvLagen`) | Hyena's uit de puzzels van The Heist liepen onder de kar, en de bak lag over nabije hyena's naast een verre schutter | notities/karavaan.md |
 | 13-12-2026 | De gewone hyena sterft met de smak uit de ren (17 beelden op 16 fps) en blijft als lijk liggen; zijn doodsjank zacht (vol 0,4) | Omvallen leek op gaan liggen; niet meer beelden dan nodig (animatie-richtlijnen); Tom wil het geluid subtiel | notities/vijanden.md |
 | 13-12-2026 | Documentatie bijhouden is vast werk van Claude, elke taak (regel 20), met docscheck, een Stop-hook en een GitHub-check als vangnet | Tom wil er niet aan hoeven denken | notities/regels.md |
