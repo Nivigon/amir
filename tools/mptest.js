@@ -656,7 +656,7 @@ async function heistProef(R){
   const kaart = await H.page.evaluate(() => { const el = document.createElement('div'); raidKaartVul(el, 2); return el.textContent; });
   meld(/The Heist/.test(kaart) && /hide on the roofs/.test(kaart), 'de kaart van The Heist: "' + kaart.slice(0, 90) + '..."');
   meld(await H.page.evaluate(() => heistSpawns(HEIST.puzzels[29].leden, 2).length === HEIST.puzzels[29].leden.length + 2), 'na ronde 10: extra leden achteraan');
-  meld(await H.page.evaluate(() => HEIST.puzzels.length === 34 && HEIST.puzzels.filter(p => p.n === 1).length === 7 && [2,3,4,5,6,7,8,9,10].every(n => HEIST.puzzels.filter(p => p.n === n).length === 3) && HEIST.puzzels.every(p => p.leden.some(l => l[0] !== 'hyena'))), 'puzzels: zeven op niveau 1, drie per hoger niveau, overal een mens');
+  meld(await H.page.evaluate(() => HEIST.puzzels.length === 70 && [1,2,3,4,5,6,7,8,9,10].every(n => HEIST.puzzels.filter(p => p.n === n).length === 7) && HEIST.puzzels.every(p => p.leden.some(l => l[0] !== 'hyena'))), 'zeventig puzzels, zeven per niveau, overal een mens');
   await H.page.evaluate(() => { heistTrek = () => HEIST.puzzels.find(p => p.id === '3b'); pvp.coop.klok = 0.2; });
   for (const r of R) meld(await tot(r.page, () => kv && level.karavaan.heist && level.karavaan.stop === -2500 && kv.zakken.length === 2, null, 6000), r.wie + ': ronde 1, de karavaan van Whip Point (stop ' + await r.page.evaluate(() => kv && kv.stop) + ')');
   meld(await tot(H.page, () => pvp.coop.ronde === 1 && pvp.coop.fase === 'golf' && !kv.pauze && kv.gemeld, null, 4000), 'host: ronde 1 loopt, de melding');

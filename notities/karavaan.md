@@ -92,7 +92,7 @@ Een Co-op Survival map (ook Co-op solo): Ishmul met rondes, en elke ronde een ka
 In de lobby `heist` in `MP_KAARTEN.coop`, niet in Random; de blokken Rounds, Scaling, Enemies en Time of day staan er niet
 (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Alleen overdag (`versies: ['dag']`), geen arena.
 
-- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus vier extra voor niveau 1 (`1d` tot `1g`, 13-12-2026: zo is ronde 1 vaker anders, en elk konvooi heeft een mens; `1a` kreeg een bandiet bij de hyena) (`id`, niveau `n`, `naam`, `stop`, `leden` als
+- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Elk konvooi heeft een mens; `1a` kreeg een bandiet bij de hyena (`id`, niveau `n`, `naam`, `stop`, `leden` als
   `[soort, plek in Amir]`, `zakken` als lijst slangsoorten). `HEIST.soort` zet een soort uit de simulatie om in een spawn
   met `kv` (elite: `elite: true`, vijf levens zoals `MPC.elite`; chaser: `chaser: true`; schb_m/schb_g: `niveau`
   moeilijk/makkelijk, de makkelijke in het bruine kleed via `schildKleur`) en geeft `mpSoort` mee, zodat een kill punten en
