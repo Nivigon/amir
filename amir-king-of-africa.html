@@ -4341,7 +4341,8 @@ addEventListener('unhandledrejection', e => {
 // meteen en minstens LAAD.min seconden, want de plaat mag gezien worden: is alles eerder binnen, dan
 // loopt de balk kunstmatig op tot het einde (laadToon neemt het laagste van echt en tijd). Opnieuw
 // beginnen in hetzelfde level wacht niet, en toont het scherm pas na LAAD.toon, zoals altijd.
-const LAAD = { toon: 0.25, max: 40, bak: 80, min: 5, coopMin: 10 };   // coopMin: Co-op (Survival en de episode) altijd minstens zo lang, ook opnieuw in dezelfde map, zodat de top 3 en de uitleg gelezen worden   // pas na een kwart seconde in beeld, op plaatjes nooit langer wachten dan 40 s; het bakken mag daarna nog tot 80 s op plaatjes wachten die nog binnenkomen
+const LAAD = { toon: 0.25, max: 40, bak: 80, min: 5, coopMin: 10, stil: 10, hard: 240 };   // stil/hard: voorbij max blijft de poort dicht zolang er nog plaatjes binnenkomen (de laatste binnen stil s), tot hard s; een trage verbinding start anders een half geladen level (The Heist, 13-12-2026)
+   // coopMin: Co-op (Survival en de episode) altijd minstens zo lang, ook opnieuw in dezelfde map, zodat de top 3 en de uitleg gelezen worden   // pas na een kwart seconde in beeld, op plaatjes nooit langer wachten dan 40 s; het bakken mag daarna nog tot 80 s op plaatjes wachten die nog binnenkomen
 let laadMin = false, laadVorig = null, laadMinT = 5;   // dit keer minstens laadMinT s (LAAD.min, in Co-op LAAD.coopMin), en het level dat we het laatst lieten zien
 const laadOpen = new Set();
 let laadGedaan = 0;                               // plaatjes die binnen zijn sinds het begin
@@ -4439,7 +4440,7 @@ function laadWaak(){
   }
 }
 setInterval(laadWaak, 2000);
-let laadWacht = false, laadT = 0, laadLeeg = 0, laadVan = 0;
+let laadWacht = false, laadT = 0, laadLeeg = 0, laadVan = 0, laadVoortT = 0, laadVoortN = 0;   // laadVoort: wanneer er voor het laatst een plaatje binnenkwam
 let laadJsonOpen = 0;                             // zoveel JSON-bestanden (bv. lagen.json van de schildbandiet) zijn nog onderweg: de poort wacht erop
 let warmRij = null, warmTotaal = 0;               // de wachtrij met bak-taken, of null: niets te warmen (zie warmBouw)
 // Wat achter het laadscherm te laat binnen was (de poort wachtte niet langer, LAAD.max) viel vroeger af en werd pas gebakken
@@ -4461,7 +4462,7 @@ function naWarmStap(dt){
 }
 const WARM_BUDGET = 8;                            // hoogstens zoveel ms per beeld warmen, zodat het laadscherm leeft
 function laadPoort(){
-  laadWacht = true; laadT = 0; laadLeeg = 0; laadVan = laadGedaan; warmRij = null; laadMisLaatst = '';
+  laadWacht = true; laadT = 0; laadLeeg = 0; laadVan = laadGedaan; laadVoortT = 0; laadVoortN = laadGedaan; warmRij = null; laadMisLaatst = '';
   // Wat bij een vorig level kapot bleef nog een keer vragen, met verse herkansingen: zo komt een sprite
   // die bij een hapering wegviel bij het volgende potje (een nieuw co-op spel, een herstart) terug.
   for (const img of laadKapot){
@@ -4503,8 +4504,10 @@ function laadStap(echt){
   const el = document.getElementById('laad');
   laadT += echt;
   laadLeeg = (laadOpen.size || laadJsonOpen > 0) ? 0 : laadLeeg + 1;
+  if (laadGedaan !== laadVoortN){ laadVoortN = laadGedaan; laadVoortT = laadT; }
+  const laadOp = laadT > LAAD.max && (laadT - laadVoortT > LAAD.stil || laadT > LAAD.hard);   // het wachten op plaatjes opgeven: er komt niets meer binnen
   const inSpel = startEl.classList.contains('off');   // in het menu niet
-  if (laadLeeg >= 2 || laadT > LAAD.max || !inSpel){
+  if (laadLeeg >= 2 || laadOp || !inSpel){
     // Plaatjes binnen. Voor we verdergaan: vooraf bakken wat anders bij de eerste aanblik een schok
     // geeft (de voorgrond, het ravijngras, de fosforslang, de plafondband, de baviaan; zie warmBouw).
     // In stukjes achter het laadscherm, zodat het scherm blijft leven; pas verder als de rij leeg is.
@@ -4518,7 +4521,7 @@ function laadStap(echt){
       // taak toch blijven wachten zolang er nog plaatjes binnenkomen (laadOpen niet leeg), tot LAAD.bak:
       // anders werd het bakken van alles wat net te laat was weggegooid en gebeurde het midden in het spel.
       // Komt er niets meer binnen of is ook LAAD.bak voorbij, dan valt de taak af, zodat de poort nooit blijft hangen.
-      const bakWacht = laadT <= LAAD.max || (laadOpen.size > 0 && laadT <= LAAD.bak);
+      const bakWacht = !laadOp || (laadOpen.size > 0 && laadT <= Math.max(LAAD.bak, laadVoortT + LAAD.stil));
       let wacht = 0;
       while (warmRij.length && performance.now() < grens && wacht < warmRij.length){
         const taak = warmRij.shift(); let r;
@@ -20316,15 +20319,13 @@ function kvAllenOpDak(){
   const lev = pvp.spelers.filter(p => !mpcDood(p));
   return lev.length > 0 && lev.every(p => { const q = mpcPlek(p); return q && kvOpDakVan(q.x, q.h); });
 }
-// The Caravan, bij de host: eerst de Water Court open (winkelen, Ready bij de wacht, terug naar Ishmul), dan de karavaan
-// los; het konvooi dood (na het alarm) is gewonnen, iedereen dood is verloren (mpcDodenStap)
+// The Caravan, bij de host: na een korte adem de karavaan los (de Water Court blijft dicht, de map houdt op bij de wacht); het konvooi dood (na het alarm) is gewonnen, iedereen dood is verloren (mpcDodenStap)
 function kvCoopHostStap(dt, C){
   if (!C.kvc) C.kvc = { fase: 'start', klok: 1.2 };
   const K = C.kvc;
-  if (K.fase === 'start'){
+  if (K.fase === 'start'){                         // op verzoek (14-12-2026) geen Water Court bij de start: de map houdt op bij de wacht, zoals Ishmul
     if ((K.klok -= dt) > 0) return;
-    K.fase = 'winkel'; C.winkelGeheim = false; C.winkelKiv = null; C.winkelVersie = null;
-    pvpZend({ t: 'winkel', g: false, kv: null, v: mpcVersieNu }); mpcWinkelIn(false, null);
+    K.fase = 'karavaan'; C.fase = 'karavaan'; if (kv) kv.pauze = false;
     return;
   }
   if (K.fase === 'winkel'){
@@ -94534,7 +94535,11 @@ const MP_KARAVAAN_LEVEL = (() => {
 // leden gaan met de gewone stand mee. Het cijfer per puzzel (1 tot 10) komt uit tools/karavaan_puzzel_sim.py
 const HEIST = {
   puzzels: [
-  { id: '1a', n: 1, naam: 'Stray Dog', stop: -2950, leden: [['hyena', 0.8]], zakken: ['knock'] },
+  { id: '1a', n: 1, naam: 'Stray Dog', stop: -2950, leden: [['hyena', 0.8], ['bandiet', -3.6]], zakken: ['knock'] },   // altijd een mens erbij (op verzoek, 13-12-2026)
+  { id: '1d', n: 1, naam: 'Shield Bearer', stop: -1750, leden: [['schb_g', 2.4]], zakken: ['groen'] },
+  { id: '1e', n: 1, naam: 'The Whip', stop: -2500, leden: [['zweep', -3.4]], zakken: ['zwart'] },
+  { id: '1f', n: 1, naam: 'Lookout', stop: -2950, leden: [['krb', -4.0], ['hyena', 1.0]], zakken: [] },
+  { id: '1g', n: 1, naam: 'Two Riders', stop: -2070, leden: [['bandiet', 3.0], ['bandiet', -3.8]], zakken: [] },
   { id: '1b', n: 1, naam: 'Lone Rider', stop: -2070, leden: [['bandiet', -3.7]], zakken: ['knock'] },
   { id: '1c', n: 1, naam: 'Tail Watch', stop: -2500, leden: [['krb', -4.1], ['schb_g', -4.2], ['krb', -5.2]], zakken: ['zwart'] },
   { id: '2a', n: 2, naam: 'Pack Leader', stop: -2500, leden: [['hyena', 2.1], ['hyena', 1.2], ['bandiet', 0.9], ['hyena', 0.6]], zakken: [] },
