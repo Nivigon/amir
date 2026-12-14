@@ -25638,7 +25638,10 @@ function stokAnderBeeld(p, src, im){
   if (!stokLapWacht(im, kl)) return im;
   return pvpBeeld(src.replace(m[0], 'stokken/')) || im;
 }
+// Test 109 met de schildbreker en de stokken: de Gold King sticks (de stok met de gouden leeuwenkop die schilden breekt)
+function testGoudStok(){ return !!(level && level.brekerKeuze && duoKeuze.breker === 'aan' && !mpKoop()); }
 function stokSkinNu(){
+  if (testGoudStok()){ stokSkinLaad('goud'); return 'goud'; }
   const K = mpKoop();
   if (kovuAan()){ const n = kovuSkin(); stokSkinLaad(n); return n; }        // Kovu naast een andere stok (KOVU)
   if (!K && sandbox && sbArdhi){ stokSkinLaad('ardhi'); return 'ardhi'; }   // de sandboxknop Ardhi (ARDHI)
@@ -27671,6 +27674,7 @@ let stokHoutGast = null;
 function stokHoutNu(){
   if (stokHoutGast != null) return stokHoutGast;
   if (kovuAan()) return KOVU.naast[kovuNaast()].hout;   // Kovu: de stok ernaast slaat zoals hij altijd doet (KOVU)
+  if (testGoudStok()) return 3;                    // Test 109: de Gold King sticks
   const K = mpKoop();
   if (!K && sandbox && sbArdhi) return 4;          // de sandboxknop Ardhi: Ardhi's Grip (ARDHI)
   return !K ? 0 : K.klauw ? 2 : K.goud ? 3 : K.ardhi ? 4 : K.hout ? 1 : 0;   // 4: Ardhi's Grip (slaat als Hardwood, kans op een leven, ARDHI)
@@ -60567,6 +60571,9 @@ const KOOI_WORSTEL_RAAM = 0.875; // hoe lang de worstel-lus (het kwetsbare worp-
 // anders in het beeld dan de sleepset. Het foot-anker (anker_x, grondlijn) valt op dezelfde wereldplek als
 // bij drag, zodat hij niet verspringt bij het wisselen. De meta-loader vult dit aan uit sprites.json.
 const KOOI_SETGEO = { duw: { w: 760, h: 455, ground: 415, anker: 509 }, struggle: { w: 733, h: 499, ground: 416, anker: 428 } };
+// de sets zonder kooi (KOOI_BANG) staan hier ook vast: een sprites.json uit een oude cache kende ze niet, dan tekende
+// het spel ze in het grote kooi-canvas (726 x 648) en werd hij ruim een kwart te groot (Tom, 14-12-2026)
+for (const k of ['bang', 'bidle', 'fluit', 'wijs']) KOOI_SETGEO[k] = { w: 680, h: 500, ground: 482, anker: 440 };
 function kooiGeo(state){ return KOOI_SETGEO[state] || KOOI; }
 // de duw-lus (zijn gevechtsgang nadat de kooi open is): hij duwt de LEGE kooi voor zich uit. De frames zijn
 // ALLEEN de man; de kooi is een losse laag (kooi/kooi.png) die in de tekenlus OVER de man komt, met de
@@ -61072,13 +61079,13 @@ const KOOI_DUEL = {
 const KOOI_BANG = {
   sets: ['bang', 'bidle', 'fluit', 'wijs', 'dood_bang'],
   fps: { bang: 20, bidle: 20, fluit: 30, wijs: 24, dood_bang: 24 },
-  stap: 6.6,           // root motion van de achteruitloop: canvas-px per frame (dan staat zijn voet stil op de grond)
+  stap: 8.0,           // root motion van de achteruitloop: canvas-px per frame (dan staat zijn voet stil op de grond)
   afstand: 0.4,        // zo ver loopt hij weg: zijn afstand tot Amir, als deel van de zichtbare breedte (blijft in beeld)
   terug: 0.75,         // komt Amir dichter dan afstand maal dit, dan loopt hij weer achteruit
   eersteRoep: 1.6,     // seconden paraat voor hij de eerste keer fluit
   roepElke: 7,         // en daarna om de zoveel seconden
   maxBan: 2,           // hooguit zoveel bandieten van hem tegelijk in leven
-  roepFrame: 16,       // het frame van wijs waarop "Get him!" komt en de bandiet (uit sprites.json)
+  roepFrame: 18,       // het frame van wijs waarop zijn roep komt en de bandiet (uit sprites.json)
   tekstT: 1.4,         // zo lang staat "Get him!" boven zijn hoofd
   wrak: { val: 0.45, lig: 2.6, weg: 0.7, kantel: 0.55, wip: 0.35 },   // het wrak: omvallen, blijven liggen, vervagen (s), kantelhoek (rad), opwip (deel kooihoogte)
 };
