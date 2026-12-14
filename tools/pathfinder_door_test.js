@@ -2,6 +2,7 @@
 // bandieten op een rij. Hij gaat door de eerste, met een rake knikker ook door de tweede (drie geraakt), zonder alleen
 // door de eerste (twee geraakt). Daarna Marked Prey (de doorboorde is prooi, de volgende treffer een leven extra) en
 // Open Wound (de doorboorde bloedt, een tik na WOND.tussen, een steek scheurt de rest open). En een schildbandiet houdt hem tegen.
+// Lashproof: zonder slaat de zweepman de worp uit de lucht, met raakt de worp hem.
 // node tools/pathfinder_door_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -105,6 +106,30 @@ const srv = http.createServer((q, r) => {
     const r = await page.evaluate(() => ({ achter: 6 - window._achter.hp, door: !!(jav && jav.pfDoor && jav.pfDoor.geraakt.length) }));
     ok('schild: hij gaat niet door, de bandiet erachter blijft heel', r.achter === 0 && !r.door, r);
   } else console.log('--   geen makeSchildman: schildtest overgeslagen');
+
+  // 6. Lashproof: de zweepman slaat de Pathfinder uit de lucht, behalve met Lashproof
+  const zweep = async (aan) => {
+    await page.evaluate(aan => {
+      sbPfZweep = aan;
+      for (const b of bandieten) b.x += 99999; for (const s of schildmannen) s.x += 99999; for (const z of zweepmannen) z.x += 99999;
+      const z = makeZweepman(world - 760, -1, false); z.base = 0; zweepmannen.push(z); window._z = z;
+    }, aan);
+    await page.waitForFunction(() => zwmData, null, { timeout: 30000 });
+    await page.waitForTimeout(1500);
+    const voor = await page.evaluate(() => {
+      window._z.face = 1; window._z.zWacht = false; window._neer = 0;
+      if (!window._neerOrig){ window._neerOrig = zwmSpeerNeer; zwmSpeerNeer = function(){ window._neer++; return window._neerOrig.apply(this, arguments); }; }
+      return window._z.hp;
+    });
+    await werp();
+    await page.waitForTimeout(1400);
+    return page.evaluate(voor => ({ geraakt: voor - window._z.hp, neer: window._neer }), voor);
+  };
+  const z0 = await zweep(false);
+  ok('zonder Lashproof: de zweepman slaat hem uit de lucht', z0.geraakt === 0 && z0.neer === 1, z0);
+  const z1 = await zweep(true); await schiet('lashproof');
+  ok('met Lashproof: de worp raakt de zweepman', z1.geraakt >= 1 && z1.neer === 0, z1);
+  await page.evaluate(() => { sbPfZweep = false; });
 
   for (const f of fouten) console.log(f);
   console.log(fout || fouten.size ? 'NIET alles OK' : 'alles OK');

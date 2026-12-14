@@ -11,7 +11,7 @@ Per wapen de codenaam en de notitie. Kansen bij wapens gaan altijd met een knikk
 | Full Circle (de draaislag) | `COMBO`, `FC` | notities/combo.md |
 | reserve-speren op de rug, de speervolgorde | `RUG`, `speerVolgorde` | notities/rug-speren.md, notities/speer-inventory.md |
 | de oude speer (breekt na drie keer) | `OUDE_SPEER` | notities/oude-speer.md |
-| Pathfinder Spear (vaantje, doorboren, Marked Prey, Open Wound) | `PATHFINDER`, `pfDoorRaak`, `PROOI`, `WOND` | notities/speer.md |
+| Pathfinder Spear (vaantje, doorboren, Marked Prey, Open Wound, Lashproof) | `PATHFINDER`, `pfDoorRaak`, `PROOI`, `WOND` | notities/speer.md |
 | Shield Piercer (door het schild) | `SPEER_KANS`, `piercerDoor` | notities/speer.md |
 | Ardhi's Reach (kans op een leven terug) | `ARDHI` | notities/speer.md |
 | gif op de speer | `GIF` | notities/gif.md |

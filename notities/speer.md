@@ -183,15 +183,21 @@ alleen buiten de hand: in de hand volgt hij de plaatsing uit de animeer tool.
   Waarom zo en niet gewoon bloeden: het gif tikt al; dit beloont dat je achter je speer aan rent en afmaakt. Alleen bij de
   host en solo; een gast meldt het met `wd`, de spat gaat als `wondDrup` naar de anderen. Tester-logging: `effect.wond` en
   `effect.wondOpen`.
-- **Beide**: ze werken samen. Een doorboorde vijand is prooi en bloedt; de steek erna kost hem de treffer, het leven
+- **Lashproof** (`pfzweep`, Spears, 45, na de Pathfinder, naast de andere twee; `pfZweep`, 14-12-2026, op verzoek): een
+  zweep kan de geworpen Pathfinder niet meer uit de lucht slaan (`pfZweepVrij`: in `zwmMepSpeerKan` begint hij de mep niet,
+  bij de knal in `updateZweepman` en bij zijn lijf in de tekenlus gaat de speer gewoon door en raakt hem). Verder verandert
+  er niets. Waarom: vind je de zweepman lastig, dan geef je er geld aan uit; alleen voor de Pathfinder, niet voor andere
+  speren. Alleen bij mijn eigen worp (de zweepman slaat alleen `jav` van de host of solo weg).
+- **Beide**: Marked Prey en Open Wound werken samen. Een doorboorde vijand is prooi en bloedt; de steek erna kost hem de treffer, het leven
   extra en de rest van de wond.
-- **De winkel**: twee kaarten in het doek van de Pathfinder (`eis: 'pathfinder'`, zoals Roots en Bloom bij Ardhi's Reach),
+- **De winkel**: drie kaarten in het doek van de Pathfinder (`eis: 'pathfinder'`, zoals Roots en Bloom bij Ardhi's Reach),
   niet te verkopen (`MPC_VERKOOP_NOOIT`); Undo van de Pathfinder kan niet als dat je laatste is en je een upgrade hebt. De
-  iconen (`items/winkel/pfmerk.png`, het vaantje aan een stokje, en `pfwond.png`, een bloeddruppel) zijn tijdelijk, uit
+  iconen (`items/winkel/pfmerk.png`, het vaantje aan een stokje, `pfwond.png`, een bloeddruppel, en `pfzweep.png`, een zweep met een rode streep) zijn tijdelijk, uit
   `tools/pf_upgrade_iconen.py`. De uitleg in de inventory noemt de upgrades die je hebt (`speerKrachtTekst`).
 - **Sandbox:** Speer en spullen, Gif, **Pathfinder Spear** (`sbPathfinder`), **Marked Prey** (`sbPfMerk`) en **Open
-  Wound** (`sbPfWond`); een upgrade aan zet de Pathfinder mee aan. Proefrit: `node tools/pathfinder_door_test.js [map]`
-  (een echte worp door drie bandieten, met en zonder rake knikker, Marked Prey, Open Wound en een schildbandiet).
+  Wound** (`sbPfWond`) en **Lashproof** (`sbPfZweep`); een upgrade aan zet de Pathfinder mee aan. Proefrit:
+  `node tools/pathfinder_door_test.js [map]` (een echte worp door drie bandieten, met en zonder rake knikker, Marked Prey,
+  Open Wound, een schildbandiet, en een zweepman met en zonder Lashproof).
 
 
 ## De Ardhi-wapens: Ardhi's Grip, Ardhi's Reach en Ardhi's Roots (`ARDHI`, `ardhiStap`, `ardhiTreffer`, `ardhiWortelRaak`)
