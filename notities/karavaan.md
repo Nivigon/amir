@@ -76,7 +76,8 @@ rij). Nu houdt de kar de golf tegen (`KV.klap`):
 - **De uitleg** bij The Heist (lobby en laadscherm, `RAIDKAART.teksten.heist`): "A sturdy cart blocks shockwaves like
   Ground Slam."
 - **Test 110** (`TEST_110`, gebouwd op Stad 20): de kar staat al op de brug (`karavaan.staat`), Amir begint links ervan
-  achter de rug van de escort, met de wiebelende zak en kooi. Proef: `node tools/karslag_test.js`.
+  achter de rug van de escort, met de wiebelende zak en kooi. `readLevel` laat `kar`, `staat`, `zakken` en `wankel`
+  van `karavaan` (en `gkCoop`) door; eerst viel alles behalve `stop`, `rit` en `dak` weg. Proef: `node tools/karslag_test.js`.
 - De puzzels van The Heist zijn nog met de oude grondklap gemeten (`tools/karavaan_puzzel_sim.py` kent de kar niet).
 
 ## Stap 2: naar de daken

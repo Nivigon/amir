@@ -10013,7 +10013,7 @@ const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STA
 // bij de andere Test levels; achteraan in TEST_LEVELS gezet.
 const TEST_110 = Object.assign(JSON.parse(JSON.stringify(STAD_20)), {
   name: 'Test 110: The cart blocks the slam',
-  start: -3330,                                     // links van de kar, voor het huis links van de brug
+  start: -2950,                                     // links van de kar, vlak achter de schutter (de escort kijkt naar rechts)
   karavaan: { stop: -2070, rit: 2600, kar: 'groot', staat: true, zakken: ['groen'], wankel: { zak: 'zwart', kooi: 2 } },
   opblokken: [],
   gkCoop: true,
@@ -10027,7 +10027,7 @@ const TEST_110 = Object.assign(JSON.parse(JSON.stringify(STAD_20)), {
             {x: -4200, k: 'bandiet', vault: false, kv: 4.2},
             {x: -4000, k: 'schildman', kv: 4.9, niveau: 'makkelijk'} ],
   hppotions: [ {x: -3500, y: null} ],
-  tips: [ { x: -3300, t: 'Test level: the cart blocks the slam. Hit the cart with a Ground Slam: the quake stops at the cart, the dust goes up and the loose sack and cage fall off. Press R to try again' } ]
+  tips: [ { x: -2900, t: 'Test level: the cart blocks the slam. Hit the cart with a Ground Slam: the quake stops at the cart, the dust goes up and the loose sack and cage fall off. Press R to try again' } ]
 });
 TEST_LEVELS.push(TEST_110);
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
@@ -81336,6 +81336,7 @@ function readLevel(txt){
            stokKeuze: !!o.stokKeuze,                    // aan het begin en na R: de counter met de stokken als stun of gewone treffer (Test 74)
            grondklap: !!o.grondklap,                    // de grondklap met de stokken (GK, Test 76)
            gkKeuze: !!o.gkKeuze,                        // aan het begin en na R het bereik en de schade van de grondklap (Test 76)
+           gkCoop: !!o.gkCoop,                          // de afkoeling van de grondklap zoals in Co-op (Test 110)
            onstKeuze: !!o.onstKeuze,                    // aan het begin en na R: levens of onsterfelijk (de stoklevels)
            kovu: !!o.kovu,                              // Kovu naast een andere stok, met de keuze aan het begin (KOVU, Test 104)
            levens: Number(o.levens) > 0 ? Math.round(Number(o.levens)) : null,   // zoveel levens bij de start (levensStart)
@@ -81401,7 +81402,11 @@ function readLevel(txt){
            stijlproef: !!o.stijlproef,                  // het proefpaneel voor nieuwe assets (STIJLPROEF, Test 97)
            slangKop: o.slangKop || 0,                   // de slangenkop eraf bij elke kill met slag 2 (KOP, Test 98)
            vredig: !!o.vredig,                          // geen vijanden, ook geen vrije slangen of kalebassen (Test 67)
-           ...(o.karavaan && Number.isFinite(Number(o.karavaan.stop)) ? { karavaan: { stop: Number(o.karavaan.stop), rit: Number(o.karavaan.rit) || 2600, ...(o.karavaan.dak === false ? { dak: false } : {}) } } : {}),   // de karavaan die de stad in rijdt (KV)
+           ...(o.karavaan && Number.isFinite(Number(o.karavaan.stop)) ? { karavaan: { stop: Number(o.karavaan.stop), rit: Number(o.karavaan.rit) || 2600, ...(o.karavaan.dak === false ? { dak: false } : {}),
+               ...(KV.karren[o.karavaan.kar] ? { kar: o.karavaan.kar } : {}), ...(o.karavaan.staat ? { staat: true } : {}),
+               ...(Array.isArray(o.karavaan.zakken) ? { zakken: o.karavaan.zakken.filter(k => KV.zak.soorten.includes(k)) } : {}),
+               ...(o.karavaan.wankel ? { wankel: { zak: KV.zak.soorten.includes(o.karavaan.wankel.zak) ? o.karavaan.wankel.zak : !!o.karavaan.wankel.zak,
+                                                   kooi: Math.max(0, Math.min(4, Number(o.karavaan.wankel.kooi) || 0)) } } : {}) } } : {}),   // de karavaan die de stad in rijdt (KV); kar, staat, zakken en wankel: Test 110
            inham: leesInham(o.inham),                   // de uitgeholde gang onder een zwever (INHAM)
            luifelAfstel: !!o.luifelAfstel,              // de schuifjes voor de strakke luifel in beeld (Stad 11, sbLuifelPaneel)
            voorgrond: leesVoorgrond(o.voorgrond),       // gras en keien vlak voor de camera, zie "voorgrond"
