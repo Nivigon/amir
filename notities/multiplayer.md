@@ -1576,6 +1576,10 @@ de marktman en de teamgenoten bewegen.
   een dubbelklik opent de vraag `wkkVraag` ("Buy the next upgrade for N gold?", OK of No): de eerste upgrade die je kunt kopen
   (`wkkVolgendeUp`); kan het niet (te weinig goud, eerst het ding zelf), dan geen vraag maar het doek op die upgrade en de
   reden. OK koopt hem zoals Buy (`wkkVraagJa`), No, Escape, N of een klik ernaast sluit (`wkkVraagDicht`), Enter is OK.
+  Zijn er nog twee of meer upgrades open, dan staat eronder **Buy all three** (of **Buy both**) met de som van de prijzen
+  zoals ze na elkaar gekocht worden (`wkkAllesUps`; niet bij een keuze met `sluit`). Te weinig goud: de knop is dof en een
+  klik koopt niets, hij schudt en de vraag zegt "Not enough gold" (`wkkVraagAlles`); anders koopt hij ze na elkaar zoals Buy,
+  en Undo neemt alleen de laatste terug. Gevraagd door Tom op 14-12-2026.
   In het doek koopt een dubbelklik op een upgraderegel (of het ding zelf bovenaan) hem ook; daarom staat de upgradelijst
   vast onderaan boven een prijs met een vaste hoogte (`.metups`), zodat de regel niet verspringt tussen de twee klikken.
 - **Het doek** (`#wkkamer`, `wkkToon`): naam, upgrade-label, uitleg, citaat, de upgradelijst met een hover-kaartje (`wkkTip`),

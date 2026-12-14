@@ -1123,6 +1123,9 @@
   .wkk-vraag p{margin:0 0 14px}
   .wkk-vraag .rij{display:flex;justify-content:center;gap:14px}
   .wkk-vraag .wkk-knop{position:static;width:110px;height:56px;font-size:20px}
+  .wkk-vraag .wkk-knop.wkk-alles{width:234px;font-size:18px;margin-top:10px}   /* Buy all: de upgrades die nog open zijn in een keer (wkkAllesUps) */
+  .wkk-vraag .wkk-alles.uit{opacity:.5;cursor:default}
+  .wkk-vraag .wkk-alles.weg{display:none}
   #winkelui.kivm .wkk-verkoop{display:none!important}
   #wkinfoverkoop{align-self:stretch;margin-top:6px;font-size:14px;font-weight:800;padding:7px 12px;border-radius:3px;border:3px solid #26262a;color:#ffd2a0;background:#7a3a12;font-family:Georgia,'Times New Roman',serif;cursor:pointer}
   #wkinfoverkoop.weg{display:none}
@@ -3641,7 +3644,7 @@
       <button type="button" class="wkk-knop wkk-klein" id="wkkklaar">Ready</button>
       <div class="wkk-draag" id="wkkdraag"></div>
       <div class="wkk-tip weg" id="wkktip"></div>
-      <div class="wkk-vraag weg" id="wkkvraag"><b id="wkkvraagnaam"></b><p id="wkkvraagtekst"></p><div class="rij"><button type="button" class="wkk-knop" id="wkkvraagja">OK</button><button type="button" class="wkk-knop" id="wkkvraagnee">No</button></div></div>
+      <div class="wkk-vraag weg" id="wkkvraag"><b id="wkkvraagnaam"></b><p id="wkkvraagtekst"></p><div class="rij"><button type="button" class="wkk-knop" id="wkkvraagja">OK</button><button type="button" class="wkk-knop" id="wkkvraagnee">No</button></div><div class="rij"><button type="button" class="wkk-knop wkk-alles weg" id="wkkvraagalles"></button></div></div>
     </div>
     <div class="wkdoos">
       <i class="wktand l"></i><i class="wktand r"></i>
@@ -99343,7 +99346,39 @@ function wkkVraagOpen(i){
   wkk.vraag = { i, u };
   document.getElementById('wkkvraagnaam').textContent = u.naam;
   document.getElementById('wkkvraagtekst').textContent = 'Buy the next upgrade for ' + mpcWinkelPrijs(u) + ' gold?';
+  const al = wkkAllesUps(e.q), ak = document.getElementById('wkkvraagalles');
+  ak.classList.toggle('weg', !al);
+  if (al){ ak.textContent = (al.open.length === 2 ? 'Buy both' : al.open.length === 3 ? 'Buy all three' : 'Buy all ' + al.open.length) + ' (' + al.prijs + ')'; ak.classList.toggle('uit', mpcWs().goud < al.prijs); }
   document.getElementById('wkkvraag').classList.remove('weg');
+}
+// Buy all in de vraag: alle upgrades van het ding die nog open zijn, in de volgorde van het doek. De prijs telt op zoals
+// ze na elkaar gekocht worden (een reeks: 40, 50, 60, MPC_KIT_PRIJS). Alleen bij twee of meer, en alleen als niets anders
+// dan het goud in de weg staat (een keuze met sluit, zoals de stokken, nooit)
+function wkkAllesUps(q){
+  const open = wkkUpgrades(q).filter(u => !mpcWinkelHeb(u));
+  if (open.length < 2 || open.some(u => u.sluit)) return null;
+  if (open.some(u => { const r = mpcWinkelNiet(u); return r && !/^Not enough gold/.test(r); })) return null;
+  const K = mpcWs().koop, n = {}; let prijs = 0;
+  for (const u of open){
+    if (!u.reeks){ prijs += mpcWinkelPrijs(u); continue; }
+    if (n[u.reeks] == null) n[u.reeks] = MPC_WINKEL.filter(w => w.reeks === u.reeks && K[w.k]).length;
+    prijs += MPC_KIT_PRIJS[Math.min(n[u.reeks]++, MPC_KIT_PRIJS.length - 1)];
+  }
+  return { open, prijs };
+}
+// te weinig goud: de knop doet niets, hij schudt en zegt het; anders alles na elkaar zoals Buy (Undo neemt de laatste terug)
+function wkkVraagAlles(){
+  const v = wkk.vraag; if (!v) return;
+  const n = wkkNu(), e = n && n.lijst[v.i], al = e && wkkAllesUps(e.q); if (!al) return;
+  const goud = mpcWs().goud;
+  if (goud < al.prijs){
+    const k = document.getElementById('wkkvraagalles'); k.classList.remove('shake'); void k.offsetWidth; k.classList.add('shake');
+    document.getElementById('wkkvraagtekst').textContent = 'Not enough gold: you have ' + goud + ', all of them cost ' + al.prijs + '.';
+    mpcZeg('arm');
+    return;
+  }
+  wkkVraagDicht();
+  for (const u of al.open){ wkkKies(null, v.i, u); wkkKoop(); }
 }
 function wkkVraagDicht(){ wkk.vraag = null; const v = document.getElementById('wkkvraag'); if (v) v.classList.add('weg'); }
 function wkkVraagJa(){
@@ -99352,6 +99387,7 @@ function wkkVraagJa(){
 }
 document.getElementById('wkkvraagja').onclick = () => wkkVraagJa();
 document.getElementById('wkkvraagnee').onclick = () => wkkVraagDicht();
+document.getElementById('wkkvraagalles').onclick = () => wkkVraagAlles();
 document.getElementById('wkkverkoop').onclick = () => wkkVerkoopZet(!wkk.verkoop);
 document.getElementById('wkkundo').onclick = () => mpcUndo();
 document.getElementById('wkkdicht').onclick = () => winkelUIDicht();
