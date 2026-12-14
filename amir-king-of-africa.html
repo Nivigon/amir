@@ -4049,7 +4049,17 @@ Object.defineProperty(HTMLMediaElement.prototype, 'volume', {
   set(v){ this._volLog = Number(v); volToepas(this); volSpelend.add(this); }
 });
 const volPlay = HTMLMediaElement.prototype.play;
-HTMLMediaElement.prototype.play = function(){ volToepas(this); volSpelend.add(this); return volPlay.apply(this, arguments); };
+HTMLMediaElement.prototype.play = function(){ geluidHerstel(this); volToepas(this); volSpelend.add(this); return volPlay.apply(this, arguments); };
+// Een geluid dat op een netwerkfout (code 2) staat, blijft in Chrome de rest van het potje stil: elke play() faalt meteen.
+// Dat gebeurt als de service worker de pagina halverwege overneemt (een nieuwe versie, of het eerste bezoek): een element
+// dat zijn bestand nog van het net had, krijgt zijn volgende stuk van de worker en Chrome keurt die mix af. Dan eerst
+// opnieuw laden; load() zet de snelheid en de plek terug, die zetten we er weer op (zie ook swOvername).
+let geluidHerstelN = 0;
+function geluidHerstel(a){
+  if (!(a.error && a.error.code === 2 && a.src)) return;
+  const snel = a.playbackRate, plek = a.currentTime;
+  try { a.src = a.src.replace(/[?#].*$/, '') + '?herh=' + (++geluidHerstelN); a.playbackRate = snel; if (plek > 0) a.currentTime = plek; } catch (e) {}
+}
 function volMasterZet(){
   if (volMaster) try { volMaster.gain.value = VOLUME.totaal * VOLUME.geluid; } catch (e) {}
 }
@@ -14272,6 +14282,17 @@ function geluidLijst(){
   lijst.delete(bg);
   return lijst;
 }
+// De service worker neemt de pagina over (swOvername): elk geluid dat stilstaat meteen opnieuw laden, nu via de worker,
+// zodat het niet pas bij het afspelen op de netwerkfout loopt en die eerste keer stil blijft (geluidHerstel vangt de rest).
+// Wat nu speelt (de muziek) laten we lopen. Zonder dit hoorde je na een update geen sis, geen treffer en geen Amir meer
+// tot je herlaadde (Tom, 14-12-2026, The Snake Pit).
+function swOvername(){
+  for (const a of [...geluidLijst(), bg]) if (a && a.src && a.paused){
+    const snel = a.playbackRate;
+    try { a.src = a.src.replace(/[?#].*$/, '') + '?herh=sw'; a.playbackRate = snel; } catch (e) {}
+  }
+}
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', swOvername);
 function geluidOntgrendel(){
   if (!wantSound) return;
   acWek();
@@ -59320,9 +59341,10 @@ function updateSnake(s, dt, plats, cliff){
     return;
   }
 
-  if (!s.hissed && s.state === 'walk'){
-    const sx = W / 2 + (s.x - world);
-    if (sx > -40 && sx < W + 40){                // it has entered the screen
+  // de sis: zodra hij in beeld komt, met de zoom van het level erbij (viewZoom). Zonder zoom kwam hij in een uitgezoomd level
+  // (The Snake Pit) pas ver in beeld aan de beurt, en een slang die de speer eerder neerhaalde sistte nooit (Tom, 14-12-2026)
+  if (!s.hissed && (s.state === 'walk' || s.state === 'wait')){
+    if (Math.abs(s.x - world) < W / 2 / viewZoom() + 40){   // it has entered the screen
       s.hissed = true;
       if (wantSound){
         const hs = document.getElementById('hiss');
