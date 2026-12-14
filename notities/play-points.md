@@ -115,6 +115,13 @@ bewaard in `amir.mphuid`), en ook op het oude tenue van de stokken, bij elke out
 Het hangt aan dezelfde Sheet als de notities en de highscores (Extensies, Apps Script). Zolang het er niet in staat, zegt de
 Wardrobe "No connection" en heeft iedereen alleen de basis.
 
+Een item dat het spel wel verkoopt maar het script niet kent (geen prijs in `PP_PRIJS`, of de nieuwe versie is niet
+geimplementeerd) weigert het script zonder foutcode (`{ ok: false }`). Dan zegt de shop **This item is not for sale yet, ask Tom**
+en blijven de knoppen aan (`ppKoop`, 14-12-2026: eerder zei hij "No connection" en werden alle koopknoppen grijs, zodat het
+leek of de klik niets deed). Een nieuw item in de shop is dus altijd ook een regel in `PP_PRIJS` hieronder, en een nieuwe versie
+implementeren (stap 5). Een klik terwijl het saldo nog laadt wacht daarop (vroeger telde hij stil niet); een tweede klik
+terwijl een koop loopt telt niet (`pp.koopt`).
+
 1. Bovenaan in de bestaande `doPost(e)`, boven de regel van de notities:
 
 ```js

@@ -94398,7 +94398,7 @@ const PP = {
   verdiend: [ { naam: 'Snake Stiller', hoe: 'Beat the Snake Pit Challenge on Hard. Single Player, Rites of the Hunt, The Snake Pit. It cannot be bought.' } ],
 };
 // punten null: nog niet bekend; fout: '' of 'pin' (deze naam heeft een pin die dit apparaat niet weet) of 'net' (geen verbinding)
-const pp = { punten: null, bezit: [], pin: '', fout: '', t: 0, bezig: null, kijk: null, open: false, melding: '' };
+const pp = { punten: null, bezit: [], pin: '', fout: '', t: 0, bezig: null, koopt: false, kijk: null, open: false, melding: '' };
 function ppDesigner(){ return tlogRol() === 'designer'; }
 function ppNaam(){ return tlogRol() === 'tester' ? tlogLees(TLOG.naamKey) || '' : ''; }
 // wat dit apparaat de vorige keer wist, voor deze testernaam (een andere naam: opnieuw beginnen)
@@ -94488,11 +94488,16 @@ function ppCadeauToon(n){
   d.querySelector('button').onclick = () => d.remove();
   document.body.appendChild(d);
 }
+// Laadt het saldo nog (ppVraag), dan wacht de koop daarop in plaats van de klik stil te negeren; loopt er al een koop, dan
+// telt de klik niet (geen dubbele aankoop). Weigert het script zonder foutcode, dan kent het het item niet (de prijs staat niet in
+// PP_PRIJS van het Apps Script, of de nieuwe versie is niet geimplementeerd): dat is geen verbindingsfout, dus de knoppen blijven aan.
 function ppKoop(item){
-  if (pp.bezig || ppDesigner()) return Promise.resolve(null);
-  pp.melding = '';
+  if (ppDesigner() || pp.koopt) return Promise.resolve(null);
+  if (pp.bezig) return pp.bezig.then(() => ppKoop(item));
+  pp.melding = ''; pp.koopt = true;
   pp.bezig = ppPost({ soort: 'pp_koop', naam: ppNaam(), pin: pp.pin, item }).then(a => {
-    pp.bezig = null;
+    pp.bezig = null; pp.koopt = false;
+    if (a && !a.ok && !a.fout){ pp.melding = 'This item is not for sale yet, ask Tom'; ppToon(); return a; }
     if (a && !a.ok && a.fout === 'saldo') pp.melding = 'Not enough Play Points';
     else if (a && !a.ok && a.fout !== 'pin') pp.melding = 'No connection, try again';
     ppAntwoord(a); ppToon(); return a;
