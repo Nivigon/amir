@@ -133,3 +133,28 @@ Het level: `arenaMeester: {arena, les: 'slangen'}` (TUT_3, onder Rites of the Hu
 - De teksten staan in `AM_LES.tekst` en per ronde in `AM_LES.rondes` (Engels, in zijn stijl). Hier verraadt hij wel wat er
   komt: het is een les (de regel "verraadt niets" geldt voor de uitdaging van Stad 19).
 - Testen: `node tools/slangles_test.js [uitmap]` (het menu, het verloop, de dood en de keuzes, met schermafdrukken).
+
+## De Challenge van The Snake Pit (14-12-2026)
+
+Op verzoek van Tom. `AM_LES.challenge`, `amChPlan`, `amChKeuzes`, `amLesHoofd`, `amLesRondeStart`, `amLesRondeKlaar`, `amChOpen`.
+
+- **Open** zodra alle drie de lessen gehaald zijn (`amChOpen`; de designer altijd). Dan vraagt hij niet meer welke slang maar
+  "A lesson, or my Challenge?" (`amLesHoofd`): A lesson geeft de lijst van de lessen, The Challenge zijn uitleg (`tekst.ch`) en
+  Easy, Normal en Hard (`amChKeuzes`; Hard met "(title: Snake Stiller)", gehaald met een vinkje). Net na de laatste les zegt hij
+  dat de Challenge open is (`tekst.chOpen`), de banner ook.
+- **Drie rondes**, de slangen uit knikkerzakken (regel 16, `kivZak` met een eigen naam per zak, `amChPlan`):
+  - Easy: een poort, elke ronde een andere soort, uit een zak voor de hele Challenge (zand, zwart, knock, fosfor; drie van de vier).
+  - Normal: twee poorten, per ronde een verse zak van de vier soorten, dus twee verschillende.
+  - Hard: alle drie de poorten met de drie gevaarlijke (zwart, knock, fosfor), en elke ronde loopt een zandslang mee uit een van
+    die poorten (vier slangen; Tom: de zandslang komt niet alleen in Hard, wel met een ander mee).
+  - Een groep Stoneglow telt als een slang en komt hooguit een keer per ronde (elke soort zit een keer in de zak van een ronde).
+- **Tussen de rondes** (`fase 'tussen'`, `AM_LES.tussen` s): Round won! en "Round n of 3 is coming", dan gaan de poorten weer open.
+- **Dood**: terug naar zijn menu (Tom), met `tekst.chDood`. **Gewonnen**: Challenge won!, bewaard (`slangZet('easy')` en zo), zijn
+  regel per moeilijkheid (`tekst.chWin`), en weer zijn menu. Hard de eerste keer: de kaart met de titel (`slangTitelToon`).
+- **Opslaan op je naam** (`SLANG_OPSLAG`, `slangHeeft`, `slangZet`, `slangSync`): de lessen (`les1` tot `les3`) en de Challenge
+  (`easy`, `normal`, `hard`) staan als `slang:<item>` in je bezit in de Sheet (actie `pp_slang`, zie "Het stuk Apps Script" in
+  `notities/play-points.md`) en op het apparaat (`amir.slangGehaald`). Bij het begin van het level en na elke winst stuurt
+  `slangSync` na wat de Sheet nog niet heeft; zonder verbinding of zonder het script blijft het op het apparaat staan en gaat
+  het de volgende keer mee. De titel: zie "Verdiende titels" in `notities/play-points.md`.
+- Testen: `node tools/slangles_test.js` speelt ook de Challenge (Easy helemaal, de plannen van Normal en Hard, dood in Hard, Hard
+  gewonnen met de titelkaart).
