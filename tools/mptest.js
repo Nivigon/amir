@@ -749,8 +749,8 @@ async function heistProef(R){
   if (shots) await H.page.screenshot({ path: path.join(shots, 'heist_r4.png') });
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
-// --kvronde: karavaanrondes op Ishmul (KV_RONDE). Het level met de karavaan, de rekensom (cijfer per ronde, de regels uit
-// de lobby, de keuze, de knikkerzak), dan ronde 1 uit de deuren, ronde 2 (voor de winkel) een karavaan: dak, alarm, de
+// --kvronde: karavaanrondes op Ishmul (KV_RONDE). Het level met de karavaan, de rekensom (cijfer per ronde, de keuze,
+// de knikkerzak), dan ronde 1 uit de deuren, ronde 2 (voor de winkel) een karavaan: dak, alarm, de
 // kist, de ronde voorbij, de Water Court; terug en ronde 3 weer uit de deuren. node tools/mptest.js --kvronde --cb --spelers 2
 async function kvRondeProef(R){
   const H = R[0], G = R[1];
@@ -759,11 +759,10 @@ async function kvRondeProef(R){
   meld(await H.page.evaluate(() => { const R = pvp.regels.coop, a = kvRondeCijfer(1, R), b = kvRondeCijfer(6, R), c = kvRondeCijfer(12, R); return a < b && b < c && c <= 10; }), 'het cijfer groeit met de ronde (' + await H.page.evaluate(() => [1, 6, 12].map(r => kvRondeCijfer(r, pvp.regels.coop).toFixed(1)).join(', ')) + ')');
   meld(await H.page.evaluate(() => { const B = { start: 1, erbij: 1 }, vij = v => Object.fromEntries(MP_SOORTEN.map(q => [q.k, q.k === 'reinier' ? 'uit' : q.var ? v : 'aan']));
     return kvRondeCijfer(6, Object.assign({ vij: vij('makkelijk') }, B)) < kvRondeCijfer(6, Object.assign({ vij: vij('beide') }, B)) && kvRondeCijfer(6, Object.assign({ vij: vij('beide') }, B)) < kvRondeCijfer(6, Object.assign({ vij: vij('moeilijk') }, B)); }), 'Easy, Both, Hard: oplopend');
-  meld(await H.page.evaluate(() => { const vij = Object.fromEntries(MP_SOORTEN.map(q => [q.k, q.var ? 'makkelijk' : 'aan'])); vij.zweepman = 'uit'; vij.reinier = 'uit';
-    const Rk = kvRondeRegels({ vij }); return Rk.kvMap.elite === 'bandiet' && Rk.kvMap.schb_m === 'schb_g' && Rk.kvMap.zwart === 'groen' && Rk.heistUit.zweep && Rk.heistUit.reinier && !Rk.heistUit.bandiet; }), 'de regels: Easy maakt de elite een bandiet, een uitgezette soort gaat uit');
-  meld(await H.page.evaluate(() => { const vij = Object.fromEntries(MP_SOORTEN.map(q => [q.k, q.var ? 'beide' : 'aan'])); vij.zweepman = 'uit'; vij.reinier = 'uit';
-    const R = { start: 2, erbij: 1, vij }, C = {}, uit = []; for (let r = 1; r <= 15; r++) uit.push(kvRondeKies(r, R, C).p);
-    return uit.every(p => !p.leden.some(l => l[0] === 'zweep' || l[0] === 'reinier')) && new Set(uit.map(p => p.id)).size === uit.length; }), 'de keuze: geen zweepman of Reinier als die uit staan, en geen puzzel twee keer');
+  meld(await H.page.evaluate(() => { const vij = Object.fromEntries(MP_SOORTEN.map(q => [q.k, q.var ? 'beide' : 'aan'])); vij.schildman = 'uit'; vij.reinier = 'uit';
+    const R = { start: 2, erbij: 1, vij }, C = {}, uit = []; for (let r = 1; r <= 15; r++) uit.push(kvRondeKies(r, R, C));
+    return uit.every(k => Math.abs(k.p.c - k.doel) < 1.5) && new Set(uit.map(k => k.p.id)).size === uit.length
+      && HEIST.puzzels.some(p => p.leden.some(l => l[0] === 'schb_g')) && heistSpawns([['schb_g', 1]], 0, null)[0].k === 'schildman'; }), 'de keuze: dicht bij het cijfer, geen puzzel twee keer, en een schildman die in de lobby uit staat mag mee in een karavaan');
   meld(await H.page.evaluate(() => { const R = Object.assign({}, pvp.regels.coop, { kvRonde: 1 }), C = {}, oud = pvp.regels.coop.kvRonde; pvp.regels.coop.kvRonde = 1;
     const l = []; for (let r = 2; r <= 9; r++) l.push(kvRondeKomt(r, R, C)); pvp.regels.coop.kvRonde = oud; return l.filter(Boolean).length === 2 && !kvRondeKomt(1, R, {}); }), 'Sometimes: twee op acht rondes uit de knikkerzak, nooit ronde 1');
   // ronde 1: uit de deuren

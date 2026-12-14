@@ -268,24 +268,21 @@ Ishmul), de rij `kvRonde`: 0 Off (standaard), 1 Sometimes, 2 Before every shop.
 - **Welke ronde** (`kvRondeKomt`, bij de host aan het begin van de ronde in `mpcHostStap`): Before every shop is de ronde
   met `ronde % winkelNa === 0`; Sometimes een knikkerzak per potje (`KV_RONDE.soms`: 1 op 4, regel 16), nooit ronde 1.
 - **Welke puzzel** (`kvRondeKies`): het cijfer dat de gewone ronde zou hebben (`kvRondeCijfer`: het aantal uit start en
-  erbij maal het gemiddelde van `KV_RONDE.punten` over de soorten en versies die aan staan, omgezet zoals `schat` in het
-  script; Reinier telt niet mee). De lobby wordt de regels van The Heist (`kvRondeRegels`): een soort die uit staat zet
-  die units uit (`heistUit`, met de gewone vervanger), en met alleen Easy of alleen Hard wordt een unit de andere versie
-  (`kvMap`: elite naar bandiet, het harde schild naar het makkelijke, de duel naar de gewone kooiman, de zwarte en de
-  knockslang naar de zandslang, en omgekeerd). Het cijfer van een puzzel (`c` in `HEIST.puzzels`, sinds 14-12-2026 een
-  veld in plaats van commentaar) wordt daarvoor bijgesteld met 0,18 per punt verschil (`KV_RONDE.konvooi`, de helling
-  over de puzzels: een konvooi weegt per punt zwaarder dan een deurronde). Puzzels met een uitgezette soort vallen af
-  (zolang er genoeg over zijn), een puzzel komt maar een keer per potje (`C.kvGehad`), en uit de vier die het dichtst
-  bij het doel liggen kiest de host er een.
-- **De ronde**: `heistStart` (met `kvRondeRegels` op Ishmul) en `{t:'kvn'}` naar de gasten, de banner "Round N: a
+  erbij maal het gemiddelde van `KV_RONDE.punten` over de soorten en versies die in de lobby aan staan, omgezet zoals
+  `schat` in het script; Reinier telt niet mee). Uit de puzzels (`c` in `HEIST.puzzels`, sinds 14-12-2026 een veld in
+  plaats van commentaar) kiest de host er een van de vier die het dichtst bij dat cijfer liggen; een puzzel komt maar een
+  keer per potje (`C.kvGehad`). De vijanden van de lobby gelden alleen voor de gewone rondes (Tom, 14-12-2026): een
+  karavaan komt zoals de puzzel is, ook met een soort die uit staat of in een andere versie (`heistStart` krijgt op
+  Ishmul geen regels).
+- **De ronde**: `heistStart` en `{t:'kvn'}` naar de gasten, de banner "Round N: a
   caravan! naam". Daarna loopt het als in The Heist (`heistHostStap` vanuit `mpcHostStap` zolang `C.kvRonde`): dak,
   alarm, de kist op de kar (goud naar het niveau van de puzzel, `C.heist.d`), en de ronde is om als alles dood is; dan
   de Water Court of de pauze zoals altijd. De volgende ronde komt weer uit de deuren.
 - **Testen**: `node tools/mptest.js --kvronde --cb --spelers 2` (de rekensom, ronde 1 uit de deuren, ronde 2 een
   karavaan met dak, alarm en kist, de Water Court, ronde 3 weer uit de deuren).
 
-Open: Rejoin midden in een karavaanronde (zoals in The Heist); de tijd van de dag doet niet mee, dus 's nachts komt er
-ook een karavaan.
+De tijd van de dag doet niet mee: ook 's nachts komt er een karavaan (mag, Tom 14-12-2026). Open: Rejoin midden in een
+karavaanronde (zoals in The Heist).
 
 ## Het trektuig van de hyena's (13-12-2026)
 
