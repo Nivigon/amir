@@ -81,8 +81,9 @@ In Test 74 (`stokken: true`), de sandboxknop **Stokken**, en in Multiplayer als 
   tussen de voeten per frame, gemeten op de speelframes) mee. Van staan naar een eerste slag schuift niets. Hoe de Grok-prompts liepen: projectdocument
   `claude/animeer_tool_stokken.md`.
 - Blok: C vasthouden (op een telefoon de schildknop). Vanaf blok-frame `STOK.blokOp` vangt `hurtPlayer` een klap van
-  voren af (houtklap, duwtje). Projectielen met een eigen schade-ingang (bouten, de speer van de schildbandiet) vangt
-  het nog niet.
+  voren af (houtklap, duwtje). Dat geldt voor alles wat via `hurtPlayer` gaat, dus ook de bout van de kruisboog, de dolk
+  van de bandiet en de sprongaanval van de schildbandiet (nagemeten 14-12-2026); van achteren dekt het niet. Een vang zet
+  `stokBlok.gevangen`, dus daarna mag de counter.
 - Een dodelijke slag op een schildbandiet is de stokexecutie: hij knielt zonder speer, Amir rent in en doet de
   draaislag, met een grote bloedspat op de lens (`EXE.stok`, zie "de stokexecutie" in `notities/schildbandiet.md`).
 - De stun-counter klinkt en voelt harder: een stapel lage houtklappen met een naklap en het bloedgeluid
