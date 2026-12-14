@@ -137,6 +137,7 @@ function speler(opties){
         los(); reeks = [[2, 'ArrowLeft', true], [30, 'v', 'tik'], [1, 'f', 'tik'], [1, 'ArrowLeft', false], [70, null]];
         return;
       }
+      if (Math.sign(ban.x - world) !== facing && Math.abs(d) < 400){ los(); reeks = [[3, ban.x < world ? 'ArrowLeft' : 'ArrowRight', true], [1, ban.x < world ? 'ArrowLeft' : 'ArrowRight', false]]; return; }   // eerst naar hem toe kijken
       if (stofKoel <= 0 && d > 80 && d < 380 && ban.face > 0){ B.log.push(['proef: stof', B.t.toFixed(1), Math.round(d)]); stof(); return; }
       los(); return;
     }
