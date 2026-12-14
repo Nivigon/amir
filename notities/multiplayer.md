@@ -181,7 +181,7 @@ de lobby staat dan in het staande stokframe.
   vanzelf, want het beeld gaat als pad over. Een `eis` in de winkel noemt nu de naam van wat eerst moet ("Buy Hardwood sticks first.").
 - **Gold King sticks (19-11-2026):** de keuze naast Lion Claw (`sluit` in `MPC_WINKEL`: heb je de een, dan "You chose ...", ook
   80 goud na Hardwood). Slaat als Hardwood (0,75), en een stokslag op het schild van de schildbandiet haalt een stand extra af uit de
-  knikkerzak `STOK.goudSchild` (13 op 20, `ardhiKnikker('goudSchild')`), en de counter (`atkStok === 'draaislag'`, stun of
+  knikkerzak `STOK.goudSchild` (2 op 3, `ardhiKnikker('goudSchild')`), en de counter (`atkStok === 'draaislag'`, stun of
   gewoon) ramt het hele schild altijd in een klap kapot (`hitSchildman`, met de crit-ster; sinds 14-12-2026, daarvoor 50% kans
   op een stand extra met `Math.random`). `stokHoutNu` geeft 3. De stokken uit
   `STOK.skins.goud` (zwart met het gouden leeuwenkopje), en de kwast van gouden manen hangt als slip aan de knoop.
