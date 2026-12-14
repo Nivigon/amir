@@ -15,7 +15,7 @@ Sinds 14-12-2026, Test 109. Code: de kop "de kooi breekt" bij de kooiman in `ami
    rug tegen een rand staat. Daar staat hij paraat (`bidle`). Kom je dichter dan `terug` maal die afstand, dan loopt hij
    weer achteruit.
 5. Na `eersteRoep` en daarna elke `roepElke` seconden fluit hij op zijn vingers (`fluit`), wijst naar je en roept
-   "Get him!" (`wijs`): op `roepFrame` komt er een bandiet uit de rand van het beeld achter hem. Hooguit `maxBan` van
+   een van zijn zinnen (`wijs`, `KOOI_ROEPLIJN`): op `roepFrame` komt er een bandiet uit de rand van het beeld achter hem. Hooguit `maxBan` van
    zijn bandieten tegelijk in leven.
 6. Zonder kooi is hij altijd te raken en in een klap dood (met de health-balk zet `kooiBreek` zijn leven op 1 van 1).
    De dood speelt `dood_bang`: de dood vanaf de knieen, zonder kooi. In de staat heet hij gewoon `dood` (`kooiSetNaam`
@@ -31,7 +31,11 @@ Met de speer is dat de Shield Piercer (`spAantal` geeft er een), met de stokken 
 
 Alleen bestaande bestanden: bij het breken de klap op het ijzer (`banClang`) plus `sounds/ton_breek.mp3`
 (`kooiBreekSnd`); als het wrak neerkomt de grondklap van de kooi (`kooiGrondGeluid`, kooihitground); als hij wijst
-een grom (`kooiGrom`, kooigrr); zijn doodskreet bij `dood_bang` al op frame 1 (de pijnscheut zit daar vooraan).
+zijn eigen zinnen om de beurt, met dezelfde tekst boven zijn hoofd (`KOOI_ROEPLIJN`: "Dinner time!", "Weak boy!",
+"Down you go, Amir!"); zijn doodskreet bij `dood_bang` al op frame 1 (de pijnscheut zit daar vooraan). Geraakt (ook bij het
+breken van de kooi, en bij elke kooiman die een treffer overleeft) de pijnkreet van de mannen op zijn lagere toon
+(`kooiPijn`, banditpijn op 0,82). In Test 109 roept hij weer zijn binnenkomer als hij op je af komt (`kooiKapotZet`
+zet `geroepen` niet meer vooraf aan).
 
 ## Sandbox
 
@@ -54,5 +58,5 @@ Onder Kooiman de knop **Kooi breekt** (`data-spawn="kooiman_kapot"`): een kooima
 - De duw-set (`duw`) heeft nog de oude bronkleuren (teal en blauw), de rest het bandietpalet. Breekt de kooi tijdens
   het duwen (de schildbreker), dan zie je de kleur wisselen. Omkleuren met `kooiman_kleur.py` kan, maar raakt elke
   duel-kooiman: eerst aan Tom vragen.
-- Geen fluitgeluid en geen stem voor "Get him!" (er zijn nog geen bestanden); de overgang van duwen naar weglopen is een harde wissel met een flits.
+- Geen fluitgeluid (er is nog geen bestand); de overgang van duwen naar weglopen is een harde wissel met een flits.
 - Ideeen voor later (Tom, 13-12): hij smeekt op de grond als je dichtbij komt, laat je hem leven dan staat hij weer op.
