@@ -790,7 +790,7 @@ async function wcProef(R){
   // de stadswacht bij de dichte stadspoort aan het eind (WACHT, rol 'poort'): E en hij zegt dat je niet verder mag
   await H.page.evaluate(() => { world = WC.poortX - 60; ph = terrainH(world); onGround = true; jump = null; facing = 1; });
   await wacht(400);
-  meld(await H.page.evaluate(() => { eDruk(); const i = wachtRol('poort'); return i >= 0 && wachtLijst[i].anim === 'praat' && performance.now() < wachtPoortZeg; }), 'de wacht bij de stadspoort praat op E');
+  meld(await H.page.evaluate(() => { eDruk(); const i = wachtRol('poort'); const w = wachtLijst[i]; return i >= 0 && (w.wil.includes('variatie') || w.anim !== 'adem') && performance.now() < wachtPoortZeg; }), 'de wacht bij de stadspoort praat op E (zijn wolkje en een variatie, wachtPraat)');
   if (shots){ await wacht(500); await H.page.screenshot({ path: path.join(shots, 'wc_poortwacht.png') }); }
   // de galerij van de Water Court: twee deuren naar de kamer boven (gevel 4 en de verdieping boven Duka, zoals in Stad 18)
   for (const g of [4, 5]){

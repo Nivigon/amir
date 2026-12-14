@@ -1423,6 +1423,8 @@ en `einddeur`). Alleen Stad 9.
 
 ## Het kelderluik
 
+Een kelderingang recht van voren, tegen een aanbouw (`KVOOR`), staat in de Water Court van Ishmul: `notities/kelder-voor.md`.
+
 `KELDER`, `kelderUpdate`, `kelderBij`, `kelderUit`, `kelderTeken`, `kelderVoorTeken`
 
 `kelder: {x}` in een level: een schuine kelderingang in zijaanzicht, een wig van leem met de hoge achterkant op `x` tegen een

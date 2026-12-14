@@ -75,7 +75,7 @@ In de sandbox wisselt de knop **Child** tussen off, on en fireflies (`kindSb` 0,
 
 In Ishmul, de map van Co-op Survival (`MP_ISHMUL_LEVEL`, op verzoek, 07-12-2026): in de Water Court rent hij op het hof
 voorbij de stenen brug heen en weer, langs de winkel van Duka en het huis met de trap tot voor de castellum
-(`kind: {pad: {r: 4250, l: 2250}, x: 3300}`, de vloer daar is vlak op 140). Hij rent ook als de Water Court dicht is,
+(`kind: {pad: {r: 4850, l: 2850}, x: 3900}`, sinds 14-12-2026 600 verder door de kelder, de vloer daar is vlak op 140). Hij rent ook als de Water Court dicht is,
 achter de rand, zodat hij er al is als het hof opengaat. `readLevel` neemt het veld `kind` over.
 
 
