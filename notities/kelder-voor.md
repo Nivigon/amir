@@ -4,7 +4,9 @@ Stand 14-12-2026. **In het spel**: aanbouw 2 (driehoekjesband) met de dichte kel
 Ishmul, rechts tegen het losse huis (gevel 3), in een nieuw stuk tussen dat huis en de stenen brug (de Water Court is daarvoor
 600 langer gemaakt, zie `notities/multiplayer.md`). De kelder is dicht. Alleen de designer (de rol in de testers-Sheet,
 `ppDesigner`) ziet er een E en gaat erin, naar een eenvoudige kamer ver van de straat (`WC.kelder`, -27000 tot -29200);
-de deur rechts in die kamer brengt hem met E terug voor de kelder. Voor de anderen is er geen E, en wie in de kamer is
+de deur rechts in die kamer brengt hem met E terug voor de kelder, en de boogdeur ernaast (op verzoek, 14-12-2026) met E
+naar de winkel van Duka, direct voor de toonbank (een gewone `bogen`, zoals de boog van de achterkamer, met `naar`
+`MPC_WINKEL_KAMER.toonbank + 60`: daar opent E de winkel). Voor de anderen is er geen E, en wie in de kamer is
 staat voor hen uit beeld (zoals in de winkel). De open stand zit nog niet in het spel.
 
 ## In de code (`KVOOR`)
@@ -13,7 +15,7 @@ staat voor hen uit beeld (zoals in de winkel). De open stand zit nog niet in het
   schermmaat), een stukje erachter (`KVOOR.achter`) met een zachte schaduw in de binnenhoek; de kelder staat midden voor
   het zichtbare deel. Beide op de muurvoet (de looplijn min `stadStoepH`), getekend na de stoep, achter kramen en
   personages (`kvoorTeken`).
-- De kamer: een `binnen` zonder deur naar de straat (`gevel: null`) met `kelderVoor: true` en een sierdeur. `kvoorEBij`
+- De kamer: een `binnen` zonder deur naar de straat (`gevel: null`) met `kelderVoor: true`, een sierdeur en een boog naar de winkel. `kvoorEBij`
   (buiten, in `binnenEBij`) en `kvoorUitBij` (binnen) geven een gewone `in`/`uit`, dus de fade en de E zijn die van een deur.
   `readLevel` neemt `kelderVoor` over, op het level en op de kamer.
 - De plaatjes: `design/stad/aanbouw/aanbouw_b.png` en `design/stad/kelder_voor/dicht.png` uit `tools/kelder_voor_knip.py`
@@ -78,7 +80,7 @@ twee aanbouwen nog niet.
 ## Nog te doen
 
 - De open stand in het spel (op hetzelfde kader als dicht, zie boven), met particles of licht uit het gat.
-- Wie er later in mag dan de designer, en wat er in de kamer komt (nu een kale kamer met een raam).
+- Wie er later in mag dan de designer, en wat er in de kamer komt (nu een kale kamer met een raam en twee deuren).
 
 ## Lessen voor Grok (voor het logboek van de skill grok-environment-asset)
 
