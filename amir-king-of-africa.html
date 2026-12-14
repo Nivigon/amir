@@ -61423,6 +61423,7 @@ const KOOI_DUEL = {
 const KOOI_BANG = {
   sets: ['bang', 'bidle', 'fluit', 'wijs', 'dood_bang'],
   fps: { bang: 20, bidle: 20, fluit: 30, wijs: 24, dood_bang: 24 },
+  fluitFrame: 34,      // het frame van fluit waarop zijn vingers in zijn mond zitten: dan klinkt het fluitje (sounds/kooifluit.mp3)
   stap: 8.0,           // root motion van de achteruitloop: canvas-px per frame (dan staat zijn voet stil op de grond)
   afstand: 0.4,        // zo ver loopt hij weg: zijn afstand tot Amir, als deel van de zichtbare breedte (blijft in beeld)
   terug: 0.75,         // komt Amir dichter dan afstand maal dit, dan loopt hij weer achteruit
@@ -61488,11 +61489,12 @@ function kooiBangStap(s, dt, plats, cliff){
     kooiAnim(s, dt);
     if (gap < ver * KOOI_BANG.terug && kooiVooruitVrij(s, -naarJe, plats, cliff)){ kooiSet(s, 'bang'); return; }
     s.roepT -= dt;
-    if (s.roepT <= 0 && !dead && s.mijnBan.length < KOOI_BANG.maxBan){ kooiSet(s, 'fluit'); s.geroepen2 = false; }
+    if (s.roepT <= 0 && !dead && s.mijnBan.length < KOOI_BANG.maxBan){ kooiSet(s, 'fluit'); s.geroepen2 = false; s.gefloten = false; }
     return;
   }
   if (s.state === 'fluit'){
     kooiAnim(s, dt);
+    if (!s.gefloten && s.frame >= KOOI_BANG.fluitFrame){ s.gefloten = true; banStemSpeel(kooiFluitSnd, 0.9); }   // de vingers in zijn mond
     if (s.klaar) kooiSet(s, 'wijs');
     return;
   }
@@ -61527,6 +61529,7 @@ function kooiRoepTekst(sx, topY, s, scale){
 // de geluiden zonder kooi (14-12-2026): het breken is de ton die breekt (sounds/ton_breek.mp3), het wrak dat neerkomt
 // de bekende grondklap van de kooi (kooihitground), en als hij een bandiet op je afstuurt gromt hij (kooigrr)
 const kooiBreekSnd = banStemmen('sounds/ton_breek.mp3', 1);
+const kooiFluitSnd = banStemmen('sounds/kooifluit.mp3', 2);   // zijn vingerfluit (ElevenLabs Sound Effects, 14-12-2026)
 // geraakt: de pijnkreet van de mannen (banditpijn, het begin van de doodskreet), op zijn eigen lagere toon (0,82, als
 // bij het stof in zijn ogen)
 let kooiPijnSnd = null;
