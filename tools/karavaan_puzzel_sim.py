@@ -375,12 +375,13 @@ def heist_puzzels(pad=None):
     blok = blok[blok.find('puzzels: ['):blok.find('\n  ],')]
     uit = []
     for l in blok.split('\n'):
-        m = re.search(r"\{ id: '(\w+)', n: (\d+), naam: '([^']*)', stop: (-?\d+), leden: (\[.*?\]\]), zakken: (\[[^\]]*\])(?:, kooitjes: (\[[^\]]*\]))? \}", l)
+        m = re.search(r"\{ id: '(\w+)', n: (\d+), naam: '([^']*)', stop: (-?\d+), leden: (\[.*?\]\]), zakken: (\[[^\]]*\])(?:, kooitjes: (\[[^\]]*\]))?(?:, c: ([\d.]+))? \}", l)
         if not m:
             continue
         leden = [tuple(x) for x in json.loads(m[5].replace("'", '"'))]
         uit.append(dict(id=m[1], niveau=int(m[2]), naam=m[3], stop=int(m[4]), leden=spel_plekken(leden),
-                        zakken=json.loads(m[6].replace("'", '"')), kooitjes=json.loads(m[7]) if m[7] else []))
+                        zakken=json.loads(m[6].replace("'", '"')), kooitjes=json.loads(m[7]) if m[7] else [],
+                        c=float(m[8]) if m[8] else None))
     return uit
 
 

@@ -93791,7 +93791,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye',
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1 } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -93803,7 +93803,7 @@ function mpLaadInst(sleutel){
       st.kaart = MP_KAARTEN[st.modus].some(k => k.id === w.kaart) ? w.kaart : MP_KAARTEN[st.modus][0].id;   // de Co-op episode: het startlevel
       Object.assign(st.duel, w.duel || {});
       const c = w.coop || {};
-      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'spionnen', 'spionAantal', 'tegelijk', 'groei', 'plafond', 'tempo', 'arenaRitme', 'heistBegin', 'heistErbij']) if (typeof c[k] === 'number') st.coop[k] = c[k];
+      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'spionnen', 'spionAantal', 'tegelijk', 'groei', 'plafond', 'tempo', 'arenaRitme', 'heistBegin', 'heistErbij', 'kvRonde']) if (typeof c[k] === 'number') st.coop[k] = c[k];
       if (typeof c.winkelEerst === 'boolean') st.coop.winkelEerst = c.winkelEerst;
       if (typeof c.arena === 'boolean') st.coop.arena = c.arena;
       if (typeof c.arenaEerst === 'boolean') st.coop.arenaEerst = c.arenaEerst;
@@ -93857,7 +93857,9 @@ const MP_COOP_RIJEN = [
   { k: 'arenaRitme', naam: 'After the Water Court', keus: ARN_COOP.ritme },
   // The Heist (HEIST): op welk niveau ronde 1 begint, en hoeveel leden er na niveau 10 per ronde bij komen
   { k: 'heistBegin', naam: 'Round 1 starts at', keus: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => [n, 'Level ' + n + (n === 1 ? ' (easiest)' : n === 10 ? ' (hardest)' : '')]) },
-  { k: 'heistErbij', naam: 'After level 10, per round', keus: [[1, '+1 guard'], [2, '+2 guards'], [3, '+3 guards']] }
+  { k: 'heistErbij', naam: 'After level 10, per round', keus: [[1, '+1 guard'], [2, '+2 guards'], [3, '+3 guards']] },
+  // een karavaan als ronde op Ishmul (KV_RONDE): uit, soms (knikkerzak) of altijd de ronde voor de winkel
+  { k: 'kvRonde', naam: 'Caravan rounds', keus: [[0, 'Off'], [1, 'Sometimes'], [2, 'Before every shop']] }
 ];
 // het startgoud: meer dan 200 kan alleen de designer (als host), en die tot het plafond van de modus (Co-op 500, Duel 300)
 const MP_GOUD_GEWOON = 200;
@@ -93935,6 +93937,9 @@ const MP_BLOKKEN = [
   { id: 'arena', naam: 'Arena', kaart: ['ishmul', 'random'],   // alleen op Ishmul (ARN_COOP); bij Random kan het Ishmul worden
     sam: c => !c.arena ? 'Off' : (ARN_COOP.ritme.find(x => x[0] === (c.arenaRitme || 2)) || [0, ''])[1] + (c.arenaEerst ? '  ·  first after the first shop' : '') + '  ·  3 rounds with the Arena Master',
     rijen: ['arena', 'arenaEerst', 'arenaRitme'] },
+  { id: 'karavanen', naam: 'Caravans', kaart: ['ishmul'],   // een karavaan als ronde op Ishmul (KV_RONDE)
+    sam: c => !c.kvRonde ? 'Off' : c.kvRonde === 1 ? 'Sometimes a round is a caravan' : 'The round before every shop is a caravan',
+    rijen: ['kvRonde'] },
   { id: 'vijanden', naam: 'Enemies', vij: true, niet: ['heist'] },   // The Heist: de vijanden zijn die van de karavaan (HEIST)
   { id: 'heistvij', naam: 'Enemies', heistVij: true, kaart: ['heist'] },   // The Heist: soorten uit de konvooien uitzetten (HEIST_VIJ)
   { id: 'licht', naam: 'Time of day', licht: true, niet: ['heist'],
@@ -96727,114 +96732,114 @@ const MP_KARAVAAN_LEVEL = (() => {
 // komt er elke ronde een lid achteraan bij (HEIST.extra). Iedereen het dak op, de kar komt en stopt (de brug, oost, west of
 // ver west), en het konvooi plus de slangen uit de zakken dood is de ronde overleefd. Tussendoor, na winkelNa rondes uit de
 // lobby, de Water Court met Duka, zoals op Ishmul. De host kiest de puzzel en stuurt hem naar de gasten ({t:'kvn'}); de
-// leden gaan met de gewone stand mee. Het cijfer per puzzel (1 tot 10) komt uit tools/karavaan_puzzel_sim.py
+// leden gaan met de gewone stand mee. Het cijfer per puzzel (c, 1 tot 10) komt uit tools/karavaan_puzzel_sim.py
 const HEIST = {
   puzzels: [
-  { id: '1a', n: 1, naam: 'Bone Cart', stop: -1750, leden: [['hyena', 1.7], ['hyena', 0.9], ['krb', -5.0]], zakken: [] },   // 1.0
-  { id: '1b', n: 1, naam: 'Hidden Bow', stop: -1750, leden: [['hyena', 0.5], ['hyena', 0.3], ['krb', -3.2]], zakken: ['groen'] },   // 1.0
-  { id: '1c', n: 1, naam: 'Dry Wells', stop: -2070, leden: [['krb', 3.1], ['hyena', 1.4], ['hyena', 0.9]], zakken: ['knock'] },   // 1.0
-  { id: '1d', n: 1, naam: 'Low Sun', stop: -2500, leden: [['schb_g', 5.0], ['hyena', 1.8], ['hyena', 0.7]], zakken: ['groen'] },   // 1.0
-  { id: '1e', n: 1, naam: 'Lone Whip', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['zweep', -3]], zakken: [] },   // 1.0
-  { id: '1f', n: 1, naam: 'Road Bandit', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', 0.9]], zakken: [] },   // 1.0
-  { id: '1g', n: 1, naam: 'Stray Dog', stop: -2950, leden: [['hyena', 1.0], ['hyena', 0.8], ['bandiet', -3.6]], zakken: ['knock'] },   // 1.1
-  { id: '2a', n: 2, naam: 'Shield and Hounds', stop: -2950, leden: [['schb_g', 5.5], ['hyena', 2.1], ['hyena', 0]], zakken: ['knock', 'groen'] },   // 1.2
-  { id: '2b', n: 2, naam: 'Lone Rider', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', -3.7]], zakken: ['knock'] },   // 1.2
-  { id: '2c', n: 2, naam: 'Gate Hounds', stop: -2500, leden: [['hyena', 5.3], ['schb_g', 4.5], ['hyena', 0.4], ['hyena', -0.2], ['hyena', -0.2]], zakken: [] },   // 1.5
-  { id: '2d', n: 2, naam: 'Pack Leader', stop: -2500, leden: [['hyena', 2.1], ['hyena', 1.2], ['bandiet', 0.9], ['hyena', 0.6]], zakken: [] },   // 1.8
-  { id: '2e', n: 2, naam: 'Red Dust', stop: -1750, leden: [['krb', 5.4], ['hyena', 1.4], ['hyena', 1.1], ['krb', -3.3]], zakken: ['groen', 'zwart'] },   // 1.9
-  { id: '2f', n: 2, naam: 'Late Chaser', stop: -1750, leden: [['bandiet', 4.9], ['hyena', 1.6], ['hyena', 0.9], ['chaser', -3.6]], zakken: [] },   // 2.0
-  { id: '2g', n: 2, naam: 'Dust Runners', stop: -2500, leden: [['zweep', 3.1], ['hyena', 2.1], ['hyena', 2.1], ['zweep', -4.4]], zakken: ['knock'] },   // 2.0
-  { id: '3a', n: 3, naam: 'Hound Master', stop: -2070, leden: [['bandiet', 1.9], ['hyena', 1.1], ['hyena', -0.4], ['hyena', -0.6]], zakken: ['knock'] },   // 2.1
-  { id: '3b', n: 3, naam: 'Twin Leash', stop: -2500, leden: [['hyena', 1.8], ['hyena', 0.7], ['krb', -2.7], ['bandiet', -3.6]], zakken: ['groen', 'zwart'] },   // 2.1
-  { id: '3c', n: 3, naam: 'Salt Run', stop: -1750, leden: [['hyena', 1.3], ['hyena', 0.8], ['elite', -3.3]], zakken: ['knock'] },   // 2.4
-  { id: '3d', n: 3, naam: 'Spice Road', stop: -1750, leden: [['hyena', 1.7], ['hyena', 0.7], ['hyena', -0.0], ['schb_g', -2.9], ['schb_g', -3.9]], zakken: [] },   // 2.5
-  { id: '3e', n: 3, naam: 'Hound Yoke', stop: -2070, leden: [['hyena', 1.9], ['hyena', 1.0], ['elite', -2.8]], zakken: ['groen', 'zwart'] },   // 2.6
-  { id: '3f', n: 3, naam: 'Water Bearers', stop: -2500, leden: [['schb_m', 4.8], ['hyena', 1.4], ['hyena', 1.0], ['hyena', -0.7]], zakken: ['groen', 'zwart'] },   // 2.6
-  { id: '3g', n: 3, naam: 'West Bank', stop: -2950, leden: [['hyena', 0.1], ['krb', -3], ['hyena', -3.8], ['schb_m', -3.9]], zakken: ['groen'] },   // 2.8
-  { id: '4a', n: 4, naam: 'Slow March', stop: -2950, leden: [['schb_g', 3.9], ['zweep', 2.9], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', -0.5]], zakken: [] },   // 3.0
-  { id: '4b', n: 4, naam: 'Rear Guard', stop: -2950, leden: [['hyena', 1.6], ['hyena', 1.0], ['chaser', -4.8], ['bandiet', -5.1]], zakken: ['knock'] },   // 3.2
-  { id: '4c', n: 4, naam: 'Shield Parade', stop: -1750, leden: [['schb_g', 5.4], ['schb_g', 5.3], ['schb_g', 2.7], ['hyena', 1.7], ['hyena', -0.7]], zakken: ['knock', 'groen'] },   // 3.5
-  { id: '4d', n: 4, naam: 'Plaza Gate', stop: -1750, leden: [['schb_m', 1.6], ['hyena', 0.3], ['hyena', 0.1], ['hyena', 0.1], ['chaser', -2.7]], zakken: [] },   // 3.6
-  { id: '4e', n: 4, naam: 'Elite Scout', stop: -2950, leden: [['elite', 2], ['hyena', 1.8], ['hyena', -3.5]], zakken: ['zwart', 'groen'] },   // 3.8
-  { id: '4f', n: 4, naam: 'Two Chasers', stop: -2070, leden: [['schb_g', 3.1], ['hyena', 1.6], ['hyena', 1.0], ['chaser', -0.6], ['chaser', -5.1]], zakken: ['knock'] },   // 3.9
-  { id: '4g', n: 4, naam: 'Two Veterans', stop: -2070, leden: [['elite', 4], ['hyena', 1.0], ['hyena', -0.5], ['elite', -3.4]], zakken: [] },   // 4.1
-  { id: '5a', n: 5, naam: 'Crossfire', stop: -2070, leden: [['chaser', 2.6], ['hyena', 1.6], ['hyena', 1.0], ['krb', -2.7], ['bandiet', -4.9]], zakken: ['groen'] },   // 4.2
-  { id: '5b', n: 5, naam: 'Whip and Chaser', stop: -2950, leden: [['zweep', 4], ['chaser', 3.6], ['hyena', 1.6], ['bandiet', 1.3], ['hyena', 1.0]], zakken: ['zwart'] },   // 4.3
-  { id: '5c', n: 5, naam: 'Snake Cart', stop: -2070, leden: [['schb_g', 5.1], ['hyena', 1.3], ['hyena', 1.0], ['bandiet', 0.4], ['chaser', -5]], zakken: ['zwart', 'knock'] },   // 4.4
-  { id: '5d', n: 5, naam: 'Tail Watch', stop: -2500, leden: [['hyena', 1.6], ['hyena', 1.0], ['krb', -4.1], ['schb_g', -4.2], ['krb', -5.2]], zakken: ['zwart'] },   // 4.5
-  { id: '5e', n: 5, naam: 'Shield Captain', stop: -2950, leden: [['schb_g', 3.5], ['elite', 2.5], ['hyena', 1.0], ['hyena', -0.7]], zakken: ['knock', 'zwart'] },   // 4.5
-  { id: '5f', n: 5, naam: 'Hammer and Anvil', stop: -2070, leden: [['schb_m', 5.3], ['elite', 3.9], ['schb_m', 3.1], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['knock'] },   // 4.8
-  { id: '5g', n: 5, naam: 'Twin Whips', stop: -1750, leden: [['zweep', 5.1], ['zweep', 3.6], ['schb_m', 3.6], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['groen'] },   // 4.9
-  { id: '6a', n: 6, naam: 'Market Run', stop: -1750, leden: [['zweep', 4.7], ['bandiet', 3.2], ['hyena', 0.6], ['hyena', 0], ['hyena', -0.1], ['krb', -2.7], ['krb', -4]], zakken: ['zwart'] },   // 4.9
-  { id: '6b', n: 6, naam: 'Hound Pack', stop: -2070, leden: [['hyena', 5.5], ['schb_m', 5.3], ['schb_m', 2.9], ['hyena', 2.1], ['hyena', 1.6]], zakken: ['zwart', 'knock'] },   // 4.9
-  { id: '6c', n: 6, naam: 'Heavy Rear', stop: -2950, leden: [['schb_m', 5.4], ['zweep', 3], ['hyena', 1.0], ['hyena', 0.8], ['krb', -4.2], ['chaser', -5.2]], zakken: [] },   // 5.0
-  { id: '6d', n: 6, naam: 'Bodyguards', stop: -2500, leden: [['elite', 5.4], ['hyena', 1.6], ['hyena', 1.0], ['elite', -0.4], ['krb', -3.5]], zakken: ['knock', 'zwart'] },   // 5.2
-  { id: '6e', n: 6, naam: 'River Guard', stop: -2950, leden: [['schb_m', 4.6], ['zweep', 4], ['hyena', 1.8], ['hyena', 1.0], ['bandiet', -0.6]], zakken: ['zwart', 'groen'] },   // 5.5
-  { id: '6f', n: 6, naam: 'Steeg Ambush', stop: -2500, leden: [['schb_g', 3], ['hyena', 0.7], ['hyena', 0.4], ['hyena', 0.3], ['krb', -3.7], ['elite', -4.2]], zakken: ['knock', 'groen'] },   // 5.6
-  { id: '6g', n: 6, naam: 'Two Leashes', stop: -1750, leden: [['schb_m', 5.2], ['zweep', 3.4], ['chaser', 3.0], ['hyena', 1.7], ['chaser', 1.4], ['hyena', 1.4]], zakken: ['groen'] },   // 5.7
-  { id: '7a', n: 7, naam: 'Quiet Road', stop: -1750, leden: [['chaser', 2.8], ['hyena', 1.7], ['hyena', 1.1], ['hyena', -0.6], ['krb', -2.9], ['krb', -3.4], ['krb', -4.0], ['hyena', -4.9]], zakken: [] },   // 5.9
-  { id: '7b', n: 7, naam: 'Sand Hounds', stop: -1750, leden: [['bandiet', 5.2], ['zweep', 5.0], ['zweep', 3.3], ['schb_m', 2.9], ['schb_m', 2.6], ['bandiet', -4.0], ['hyena', -5.1], ['hyena', -5.1]], zakken: [] },   // 6.1
-  { id: '7c', n: 7, naam: 'Bandit Ring', stop: -1750, leden: [['bandiet', 5.1], ['hyena', 0.8], ['hyena', -0.5], ['bandiet', -0.6], ['elite', -3.2]], zakken: ['groen', 'zwart'] },   // 6.2
-  { id: '7d', n: 7, naam: 'Toll Collectors', stop: -2070, leden: [['zweep', 4.6], ['bandiet', 2], ['elite', 2], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', -3.7], ['krb', -3.7]], zakken: ['groen'] },   // 6.3
-  { id: '7e', n: 7, naam: 'Chaser Pair', stop: -1750, leden: [['hyena', 1.6], ['hyena', 1.0], ['chaser', 0.4], ['chaser', -0.3], ['bandiet', -4.9], ['krb', -5]], zakken: ['zwart', 'groen'] },   // 6.3
-  { id: '7f', n: 7, naam: 'Full House', stop: -1750, leden: [['schb_m', 4.5], ['zweep', 2.5], ['hyena', 0.5], ['hyena', 0.3], ['hyena', -0.2], ['krb', -2.7], ['bandiet', -3], ['krb', -3]], zakken: [] },   // 6.4
-  { id: '7g', n: 7, naam: 'Bridge Toll', stop: -1750, leden: [['bandiet', 5], ['hyena', 1.6], ['hyena', 1.0], ['zweep', -0.3], ['zweep', -2.5], ['elite', -4], ['krb', -4.3]], zakken: ['groen'] },   // 6.7
-  { id: '8a', n: 8, naam: 'Beast Tamers', stop: -2950, leden: [['schb_m', 5.4], ['chaser', 4.2], ['zweep', 2.9], ['zweep', 2.6], ['hyena', 1.4], ['hyena', 1.0]], zakken: ['knock'] },   // 7.3
-  { id: '8b', n: 8, naam: 'Swarm', stop: -1750, leden: [['zweep', 3.4], ['zweep', 3], ['chaser', 2.9], ['hyena', 2.1], ['hyena', 0.6], ['bandiet', 0.5], ['hyena', -0.2], ['krb', -2.5], ['hyena', -2.6], ['krb', -3.2]], zakken: [] },   // 7.4
-  { id: '8c', n: 8, naam: 'Archer Nest', stop: -2950, leden: [['schb_g', 5.3], ['hyena', 1.2], ['bandiet', 1], ['hyena', 1.0], ['krb', -3.2], ['bandiet', -4.1], ['krb', -4.5], ['krb', -5.1]], zakken: ['groen', 'zwart'] },   // 7.8
-  { id: '8d', n: 8, naam: 'Iron Pair', stop: -2070, leden: [['schb_m', 4], ['bandiet', 3.4], ['hyena', 1.6], ['bandiet', 1.3], ['schb_m', 1.1], ['hyena', 1.0], ['chaser', -4.5]], zakken: [] },   // 8.0
-  { id: '8e', n: 8, naam: 'Shield Sandwich', stop: -2070, leden: [['schb_g', 5.2], ['schb_m', 3.5], ['hyena', 1.6], ['hyena', 1.0], ['schb_m', -2.9], ['bandiet', -3], ['bandiet', -3.1]], zakken: ['zwart'] },   // 8.1
-  { id: '8f', n: 8, naam: 'Hound Column', stop: -2950, leden: [['schb_m', 4.2], ['schb_m', 4.2], ['hyena', 2.1], ['hyena', 0.5], ['hyena', 0.4], ['chaser', 0], ['hyena', -0.7], ['elite', -1]], zakken: ['groen'] },   // 8.1
-  { id: '8g', n: 8, naam: 'Whip Alley', stop: -2950, leden: [['bandiet', 4], ['zweep', 3.8], ['zweep', 3.2], ['hyena', 1.3], ['hyena', -3.4], ['krb', -5], ['krb', -5], ['hyena', -5.1]], zakken: ['knock'] },   // 8.2
-  { id: '9a', n: 9, naam: 'Beast Parade', stop: -2500, leden: [['hyena', 5.5], ['zweep', 5], ['schb_m', 4.8], ['zweep', 4.1], ['hyena', 2], ['hyena', 1.5], ['hyena', 1.3], ['hyena', 0.5], ['hyena', 0.3], ['elite', -4.7], ['bandiet', -4.9]], zakken: [] },   // 8.3
-  { id: '9b', n: 9, naam: 'Chaser Wing', stop: -2070, leden: [['chaser', 3.5], ['elite', 3.4], ['chaser', 2.5], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', -0.6], ['krb', -3.9], ['schb_g', -4.8]], zakken: ['groen'] },   // 8.3
-  { id: '9c', n: 9, naam: 'Shield Wall', stop: -2950, leden: [['schb_m', 5.3], ['schb_g', 3.6], ['elite', 2.8], ['hyena', 1.6], ['hyena', 1.0], ['elite', -0.5], ['chaser', -0.9]], zakken: ['zwart'] },   // 8.6
-  { id: '9d', n: 9, naam: 'The Wall', stop: -2070, leden: [['schb_m', 4.7], ['schb_m', 4.6], ['zweep', 3], ['hyena', 1.6], ['hyena', 1.0], ['zweep', -0.1], ['bandiet', -0.5], ['elite', -3.8]], zakken: ['groen'] },   // 8.8
-  { id: '9e', n: 9, naam: 'War Caravan', stop: -2070, leden: [['schb_m', 5], ['chaser', 4], ['schb_g', 3.6], ['schb_m', 3.3], ['bandiet', 2.7], ['elite', 1.6], ['hyena', 0.3], ['hyena', 0.2], ['hyena', -0.1], ['krb', -3.7], ['krb', -4.7]], zakken: ['zwart', 'groen'] },   // 8.9
-  { id: '9f', n: 9, naam: 'Night Shift', stop: -2070, leden: [['elite', 4.9], ['schb_m', 3.5], ['bandiet', 1.4], ['hyena', 1.0], ['bandiet', -0.2], ['krb', -2.6], ['krb', -3.5], ['chaser', -3.6], ['hyena', -4.9]], zakken: ['zwart'] },   // 9.0
-  { id: '9g', n: 9, naam: 'Iron Core', stop: -2070, leden: [['schb_g', 4], ['chaser', 3.2], ['bandiet', 1.8], ['hyena', 1], ['elite', 0.9], ['hyena', 0.2], ['schb_m', 0], ['bandiet', -2.9]], zakken: [] },   // 9.1
-  { id: '10a', n: 10, naam: 'Long Escort', stop: -2500, leden: [['zweep', 4.7], ['schb_g', 4.4], ['bandiet', 4.4], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.9], ['elite', 0.6], ['hyena', 0.4], ['zweep', -3.2], ['krb', -3.3]], zakken: [] },   // 9.2
-  { id: '10b', n: 10, naam: 'Market Siege', stop: -1750, leden: [['schb_m', 5.2], ['schb_m', 5], ['bandiet', 4.6], ['elite', 4], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', 0.1], ['chaser', 0.1], ['bandiet', -0.6]], zakken: ['zwart', 'groen'] },   // 9.3
-  { id: '10c', n: 10, naam: 'Arrow Storm', stop: -2500, leden: [['elite', 5.3], ['schb_g', 4.1], ['schb_g', 3.8], ['zweep', 3], ['hyena', 0.3], ['krb', -0.1], ['hyena', -0.3], ['bandiet', -3.3], ['krb', -3.4], ['krb', -4.5], ['krb', -4.6]], zakken: [] },   // 9.4
-  { id: '10d', n: 10, naam: 'Steel Front', stop: -2070, leden: [['zweep', 5], ['schb_m', 4.4], ['elite', 4], ['schb_m', 3.6], ['schb_g', 2.6], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['knock'] },   // 9.5
-  { id: '10e', n: 10, naam: 'Last Stand', stop: -2500, leden: [['chaser', 5.5], ['schb_m', 4.7], ['zweep', 3.8], ['zweep', 2.9], ['hyena', 1.9], ['elite', 1], ['hyena', 1.0], ['bandiet', 0.1], ['chaser', -4.3]], zakken: ['knock'] },   // 9.9
-  { id: '10f', n: 10, naam: 'Full Escort', stop: -2500, leden: [['schb_m', 5.2], ['zweep', 5.1], ['chaser', 4.7], ['elite', 3.1], ['zweep', 2.5], ['hyena', 1.0], ['bandiet', -0.7], ['hyena', -0.9], ['krb', -4], ['elite', -4.8], ['chaser', -5.2]], zakken: ['groen'] },   // 10.0
-  { id: '10g', n: 10, naam: 'No Mercy', stop: -2950, leden: [['schb_m', 5.2], ['bandiet', 4.9], ['chaser', 4], ['bandiet', 3.9], ['zweep', 3.7], ['schb_g', 3.7], ['chaser', 2], ['hyena', 1.0], ['hyena', 0], ['elite', -0.4], ['bandiet', -3.2]], zakken: [] },   // 10.0
+  { id: '1a', n: 1, naam: 'Bone Cart', stop: -1750, leden: [['hyena', 1.7], ['hyena', 0.9], ['krb', -5.0]], zakken: [], c: 1.0 },
+  { id: '1b', n: 1, naam: 'Hidden Bow', stop: -1750, leden: [['hyena', 0.5], ['hyena', 0.3], ['krb', -3.2]], zakken: ['groen'], c: 1.0 },
+  { id: '1c', n: 1, naam: 'Dry Wells', stop: -2070, leden: [['krb', 3.1], ['hyena', 1.4], ['hyena', 0.9]], zakken: ['knock'], c: 1.0 },
+  { id: '1d', n: 1, naam: 'Low Sun', stop: -2500, leden: [['schb_g', 5.0], ['hyena', 1.8], ['hyena', 0.7]], zakken: ['groen'], c: 1.0 },
+  { id: '1e', n: 1, naam: 'Lone Whip', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['zweep', -3]], zakken: [], c: 1.0 },
+  { id: '1f', n: 1, naam: 'Road Bandit', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', 0.9]], zakken: [], c: 1.0 },
+  { id: '1g', n: 1, naam: 'Stray Dog', stop: -2950, leden: [['hyena', 1.0], ['hyena', 0.8], ['bandiet', -3.6]], zakken: ['knock'], c: 1.1 },
+  { id: '2a', n: 2, naam: 'Shield and Hounds', stop: -2950, leden: [['schb_g', 5.5], ['hyena', 2.1], ['hyena', 0]], zakken: ['knock', 'groen'], c: 1.2 },
+  { id: '2b', n: 2, naam: 'Lone Rider', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', -3.7]], zakken: ['knock'], c: 1.2 },
+  { id: '2c', n: 2, naam: 'Gate Hounds', stop: -2500, leden: [['hyena', 5.3], ['schb_g', 4.5], ['hyena', 0.4], ['hyena', -0.2], ['hyena', -0.2]], zakken: [], c: 1.5 },
+  { id: '2d', n: 2, naam: 'Pack Leader', stop: -2500, leden: [['hyena', 2.1], ['hyena', 1.2], ['bandiet', 0.9], ['hyena', 0.6]], zakken: [], c: 1.8 },
+  { id: '2e', n: 2, naam: 'Red Dust', stop: -1750, leden: [['krb', 5.4], ['hyena', 1.4], ['hyena', 1.1], ['krb', -3.3]], zakken: ['groen', 'zwart'], c: 1.9 },
+  { id: '2f', n: 2, naam: 'Late Chaser', stop: -1750, leden: [['bandiet', 4.9], ['hyena', 1.6], ['hyena', 0.9], ['chaser', -3.6]], zakken: [], c: 2.0 },
+  { id: '2g', n: 2, naam: 'Dust Runners', stop: -2500, leden: [['zweep', 3.1], ['hyena', 2.1], ['hyena', 2.1], ['zweep', -4.4]], zakken: ['knock'], c: 2.0 },
+  { id: '3a', n: 3, naam: 'Hound Master', stop: -2070, leden: [['bandiet', 1.9], ['hyena', 1.1], ['hyena', -0.4], ['hyena', -0.6]], zakken: ['knock'], c: 2.1 },
+  { id: '3b', n: 3, naam: 'Twin Leash', stop: -2500, leden: [['hyena', 1.8], ['hyena', 0.7], ['krb', -2.7], ['bandiet', -3.6]], zakken: ['groen', 'zwart'], c: 2.1 },
+  { id: '3c', n: 3, naam: 'Salt Run', stop: -1750, leden: [['hyena', 1.3], ['hyena', 0.8], ['elite', -3.3]], zakken: ['knock'], c: 2.4 },
+  { id: '3d', n: 3, naam: 'Spice Road', stop: -1750, leden: [['hyena', 1.7], ['hyena', 0.7], ['hyena', -0.0], ['schb_g', -2.9], ['schb_g', -3.9]], zakken: [], c: 2.5 },
+  { id: '3e', n: 3, naam: 'Hound Yoke', stop: -2070, leden: [['hyena', 1.9], ['hyena', 1.0], ['elite', -2.8]], zakken: ['groen', 'zwart'], c: 2.6 },
+  { id: '3f', n: 3, naam: 'Water Bearers', stop: -2500, leden: [['schb_m', 4.8], ['hyena', 1.4], ['hyena', 1.0], ['hyena', -0.7]], zakken: ['groen', 'zwart'], c: 2.6 },
+  { id: '3g', n: 3, naam: 'West Bank', stop: -2950, leden: [['hyena', 0.1], ['krb', -3], ['hyena', -3.8], ['schb_m', -3.9]], zakken: ['groen'], c: 2.8 },
+  { id: '4a', n: 4, naam: 'Slow March', stop: -2950, leden: [['schb_g', 3.9], ['zweep', 2.9], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', -0.5]], zakken: [], c: 3.0 },
+  { id: '4b', n: 4, naam: 'Rear Guard', stop: -2950, leden: [['hyena', 1.6], ['hyena', 1.0], ['chaser', -4.8], ['bandiet', -5.1]], zakken: ['knock'], c: 3.2 },
+  { id: '4c', n: 4, naam: 'Shield Parade', stop: -1750, leden: [['schb_g', 5.4], ['schb_g', 5.3], ['schb_g', 2.7], ['hyena', 1.7], ['hyena', -0.7]], zakken: ['knock', 'groen'], c: 3.5 },
+  { id: '4d', n: 4, naam: 'Plaza Gate', stop: -1750, leden: [['schb_m', 1.6], ['hyena', 0.3], ['hyena', 0.1], ['hyena', 0.1], ['chaser', -2.7]], zakken: [], c: 3.6 },
+  { id: '4e', n: 4, naam: 'Elite Scout', stop: -2950, leden: [['elite', 2], ['hyena', 1.8], ['hyena', -3.5]], zakken: ['zwart', 'groen'], c: 3.8 },
+  { id: '4f', n: 4, naam: 'Two Chasers', stop: -2070, leden: [['schb_g', 3.1], ['hyena', 1.6], ['hyena', 1.0], ['chaser', -0.6], ['chaser', -5.1]], zakken: ['knock'], c: 3.9 },
+  { id: '4g', n: 4, naam: 'Two Veterans', stop: -2070, leden: [['elite', 4], ['hyena', 1.0], ['hyena', -0.5], ['elite', -3.4]], zakken: [], c: 4.1 },
+  { id: '5a', n: 5, naam: 'Crossfire', stop: -2070, leden: [['chaser', 2.6], ['hyena', 1.6], ['hyena', 1.0], ['krb', -2.7], ['bandiet', -4.9]], zakken: ['groen'], c: 4.2 },
+  { id: '5b', n: 5, naam: 'Whip and Chaser', stop: -2950, leden: [['zweep', 4], ['chaser', 3.6], ['hyena', 1.6], ['bandiet', 1.3], ['hyena', 1.0]], zakken: ['zwart'], c: 4.3 },
+  { id: '5c', n: 5, naam: 'Snake Cart', stop: -2070, leden: [['schb_g', 5.1], ['hyena', 1.3], ['hyena', 1.0], ['bandiet', 0.4], ['chaser', -5]], zakken: ['zwart', 'knock'], c: 4.4 },
+  { id: '5d', n: 5, naam: 'Tail Watch', stop: -2500, leden: [['hyena', 1.6], ['hyena', 1.0], ['krb', -4.1], ['schb_g', -4.2], ['krb', -5.2]], zakken: ['zwart'], c: 4.5 },
+  { id: '5e', n: 5, naam: 'Shield Captain', stop: -2950, leden: [['schb_g', 3.5], ['elite', 2.5], ['hyena', 1.0], ['hyena', -0.7]], zakken: ['knock', 'zwart'], c: 4.5 },
+  { id: '5f', n: 5, naam: 'Hammer and Anvil', stop: -2070, leden: [['schb_m', 5.3], ['elite', 3.9], ['schb_m', 3.1], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['knock'], c: 4.8 },
+  { id: '5g', n: 5, naam: 'Twin Whips', stop: -1750, leden: [['zweep', 5.1], ['zweep', 3.6], ['schb_m', 3.6], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['groen'], c: 4.9 },
+  { id: '6a', n: 6, naam: 'Market Run', stop: -1750, leden: [['zweep', 4.7], ['bandiet', 3.2], ['hyena', 0.6], ['hyena', 0], ['hyena', -0.1], ['krb', -2.7], ['krb', -4]], zakken: ['zwart'], c: 4.9 },
+  { id: '6b', n: 6, naam: 'Hound Pack', stop: -2070, leden: [['hyena', 5.5], ['schb_m', 5.3], ['schb_m', 2.9], ['hyena', 2.1], ['hyena', 1.6]], zakken: ['zwart', 'knock'], c: 4.9 },
+  { id: '6c', n: 6, naam: 'Heavy Rear', stop: -2950, leden: [['schb_m', 5.4], ['zweep', 3], ['hyena', 1.0], ['hyena', 0.8], ['krb', -4.2], ['chaser', -5.2]], zakken: [], c: 5.0 },
+  { id: '6d', n: 6, naam: 'Bodyguards', stop: -2500, leden: [['elite', 5.4], ['hyena', 1.6], ['hyena', 1.0], ['elite', -0.4], ['krb', -3.5]], zakken: ['knock', 'zwart'], c: 5.2 },
+  { id: '6e', n: 6, naam: 'River Guard', stop: -2950, leden: [['schb_m', 4.6], ['zweep', 4], ['hyena', 1.8], ['hyena', 1.0], ['bandiet', -0.6]], zakken: ['zwart', 'groen'], c: 5.5 },
+  { id: '6f', n: 6, naam: 'Steeg Ambush', stop: -2500, leden: [['schb_g', 3], ['hyena', 0.7], ['hyena', 0.4], ['hyena', 0.3], ['krb', -3.7], ['elite', -4.2]], zakken: ['knock', 'groen'], c: 5.6 },
+  { id: '6g', n: 6, naam: 'Two Leashes', stop: -1750, leden: [['schb_m', 5.2], ['zweep', 3.4], ['chaser', 3.0], ['hyena', 1.7], ['chaser', 1.4], ['hyena', 1.4]], zakken: ['groen'], c: 5.7 },
+  { id: '7a', n: 7, naam: 'Quiet Road', stop: -1750, leden: [['chaser', 2.8], ['hyena', 1.7], ['hyena', 1.1], ['hyena', -0.6], ['krb', -2.9], ['krb', -3.4], ['krb', -4.0], ['hyena', -4.9]], zakken: [], c: 5.9 },
+  { id: '7b', n: 7, naam: 'Sand Hounds', stop: -1750, leden: [['bandiet', 5.2], ['zweep', 5.0], ['zweep', 3.3], ['schb_m', 2.9], ['schb_m', 2.6], ['bandiet', -4.0], ['hyena', -5.1], ['hyena', -5.1]], zakken: [], c: 6.1 },
+  { id: '7c', n: 7, naam: 'Bandit Ring', stop: -1750, leden: [['bandiet', 5.1], ['hyena', 0.8], ['hyena', -0.5], ['bandiet', -0.6], ['elite', -3.2]], zakken: ['groen', 'zwart'], c: 6.2 },
+  { id: '7d', n: 7, naam: 'Toll Collectors', stop: -2070, leden: [['zweep', 4.6], ['bandiet', 2], ['elite', 2], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', -3.7], ['krb', -3.7]], zakken: ['groen'], c: 6.3 },
+  { id: '7e', n: 7, naam: 'Chaser Pair', stop: -1750, leden: [['hyena', 1.6], ['hyena', 1.0], ['chaser', 0.4], ['chaser', -0.3], ['bandiet', -4.9], ['krb', -5]], zakken: ['zwart', 'groen'], c: 6.3 },
+  { id: '7f', n: 7, naam: 'Full House', stop: -1750, leden: [['schb_m', 4.5], ['zweep', 2.5], ['hyena', 0.5], ['hyena', 0.3], ['hyena', -0.2], ['krb', -2.7], ['bandiet', -3], ['krb', -3]], zakken: [], c: 6.4 },
+  { id: '7g', n: 7, naam: 'Bridge Toll', stop: -1750, leden: [['bandiet', 5], ['hyena', 1.6], ['hyena', 1.0], ['zweep', -0.3], ['zweep', -2.5], ['elite', -4], ['krb', -4.3]], zakken: ['groen'], c: 6.7 },
+  { id: '8a', n: 8, naam: 'Beast Tamers', stop: -2950, leden: [['schb_m', 5.4], ['chaser', 4.2], ['zweep', 2.9], ['zweep', 2.6], ['hyena', 1.4], ['hyena', 1.0]], zakken: ['knock'], c: 7.3 },
+  { id: '8b', n: 8, naam: 'Swarm', stop: -1750, leden: [['zweep', 3.4], ['zweep', 3], ['chaser', 2.9], ['hyena', 2.1], ['hyena', 0.6], ['bandiet', 0.5], ['hyena', -0.2], ['krb', -2.5], ['hyena', -2.6], ['krb', -3.2]], zakken: [], c: 7.4 },
+  { id: '8c', n: 8, naam: 'Archer Nest', stop: -2950, leden: [['schb_g', 5.3], ['hyena', 1.2], ['bandiet', 1], ['hyena', 1.0], ['krb', -3.2], ['bandiet', -4.1], ['krb', -4.5], ['krb', -5.1]], zakken: ['groen', 'zwart'], c: 7.8 },
+  { id: '8d', n: 8, naam: 'Iron Pair', stop: -2070, leden: [['schb_m', 4], ['bandiet', 3.4], ['hyena', 1.6], ['bandiet', 1.3], ['schb_m', 1.1], ['hyena', 1.0], ['chaser', -4.5]], zakken: [], c: 8.0 },
+  { id: '8e', n: 8, naam: 'Shield Sandwich', stop: -2070, leden: [['schb_g', 5.2], ['schb_m', 3.5], ['hyena', 1.6], ['hyena', 1.0], ['schb_m', -2.9], ['bandiet', -3], ['bandiet', -3.1]], zakken: ['zwart'], c: 8.1 },
+  { id: '8f', n: 8, naam: 'Hound Column', stop: -2950, leden: [['schb_m', 4.2], ['schb_m', 4.2], ['hyena', 2.1], ['hyena', 0.5], ['hyena', 0.4], ['chaser', 0], ['hyena', -0.7], ['elite', -1]], zakken: ['groen'], c: 8.1 },
+  { id: '8g', n: 8, naam: 'Whip Alley', stop: -2950, leden: [['bandiet', 4], ['zweep', 3.8], ['zweep', 3.2], ['hyena', 1.3], ['hyena', -3.4], ['krb', -5], ['krb', -5], ['hyena', -5.1]], zakken: ['knock'], c: 8.2 },
+  { id: '9a', n: 9, naam: 'Beast Parade', stop: -2500, leden: [['hyena', 5.5], ['zweep', 5], ['schb_m', 4.8], ['zweep', 4.1], ['hyena', 2], ['hyena', 1.5], ['hyena', 1.3], ['hyena', 0.5], ['hyena', 0.3], ['elite', -4.7], ['bandiet', -4.9]], zakken: [], c: 8.3 },
+  { id: '9b', n: 9, naam: 'Chaser Wing', stop: -2070, leden: [['chaser', 3.5], ['elite', 3.4], ['chaser', 2.5], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', -0.6], ['krb', -3.9], ['schb_g', -4.8]], zakken: ['groen'], c: 8.3 },
+  { id: '9c', n: 9, naam: 'Shield Wall', stop: -2950, leden: [['schb_m', 5.3], ['schb_g', 3.6], ['elite', 2.8], ['hyena', 1.6], ['hyena', 1.0], ['elite', -0.5], ['chaser', -0.9]], zakken: ['zwart'], c: 8.6 },
+  { id: '9d', n: 9, naam: 'The Wall', stop: -2070, leden: [['schb_m', 4.7], ['schb_m', 4.6], ['zweep', 3], ['hyena', 1.6], ['hyena', 1.0], ['zweep', -0.1], ['bandiet', -0.5], ['elite', -3.8]], zakken: ['groen'], c: 8.8 },
+  { id: '9e', n: 9, naam: 'War Caravan', stop: -2070, leden: [['schb_m', 5], ['chaser', 4], ['schb_g', 3.6], ['schb_m', 3.3], ['bandiet', 2.7], ['elite', 1.6], ['hyena', 0.3], ['hyena', 0.2], ['hyena', -0.1], ['krb', -3.7], ['krb', -4.7]], zakken: ['zwart', 'groen'], c: 8.9 },
+  { id: '9f', n: 9, naam: 'Night Shift', stop: -2070, leden: [['elite', 4.9], ['schb_m', 3.5], ['bandiet', 1.4], ['hyena', 1.0], ['bandiet', -0.2], ['krb', -2.6], ['krb', -3.5], ['chaser', -3.6], ['hyena', -4.9]], zakken: ['zwart'], c: 9.0 },
+  { id: '9g', n: 9, naam: 'Iron Core', stop: -2070, leden: [['schb_g', 4], ['chaser', 3.2], ['bandiet', 1.8], ['hyena', 1], ['elite', 0.9], ['hyena', 0.2], ['schb_m', 0], ['bandiet', -2.9]], zakken: [], c: 9.1 },
+  { id: '10a', n: 10, naam: 'Long Escort', stop: -2500, leden: [['zweep', 4.7], ['schb_g', 4.4], ['bandiet', 4.4], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.9], ['elite', 0.6], ['hyena', 0.4], ['zweep', -3.2], ['krb', -3.3]], zakken: [], c: 9.2 },
+  { id: '10b', n: 10, naam: 'Market Siege', stop: -1750, leden: [['schb_m', 5.2], ['schb_m', 5], ['bandiet', 4.6], ['elite', 4], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', 0.1], ['chaser', 0.1], ['bandiet', -0.6]], zakken: ['zwart', 'groen'], c: 9.3 },
+  { id: '10c', n: 10, naam: 'Arrow Storm', stop: -2500, leden: [['elite', 5.3], ['schb_g', 4.1], ['schb_g', 3.8], ['zweep', 3], ['hyena', 0.3], ['krb', -0.1], ['hyena', -0.3], ['bandiet', -3.3], ['krb', -3.4], ['krb', -4.5], ['krb', -4.6]], zakken: [], c: 9.4 },
+  { id: '10d', n: 10, naam: 'Steel Front', stop: -2070, leden: [['zweep', 5], ['schb_m', 4.4], ['elite', 4], ['schb_m', 3.6], ['schb_g', 2.6], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['knock'], c: 9.5 },
+  { id: '10e', n: 10, naam: 'Last Stand', stop: -2500, leden: [['chaser', 5.5], ['schb_m', 4.7], ['zweep', 3.8], ['zweep', 2.9], ['hyena', 1.9], ['elite', 1], ['hyena', 1.0], ['bandiet', 0.1], ['chaser', -4.3]], zakken: ['knock'], c: 9.9 },
+  { id: '10f', n: 10, naam: 'Full Escort', stop: -2500, leden: [['schb_m', 5.2], ['zweep', 5.1], ['chaser', 4.7], ['elite', 3.1], ['zweep', 2.5], ['hyena', 1.0], ['bandiet', -0.7], ['hyena', -0.9], ['krb', -4], ['elite', -4.8], ['chaser', -5.2]], zakken: ['groen'], c: 10.0 },
+  { id: '10g', n: 10, naam: 'No Mercy', stop: -2950, leden: [['schb_m', 5.2], ['bandiet', 4.9], ['chaser', 4], ['bandiet', 3.9], ['zweep', 3.7], ['schb_g', 3.7], ['chaser', 2], ['hyena', 1.0], ['hyena', 0], ['elite', -0.4], ['bandiet', -3.2]], zakken: [], c: 10.0 },
   // 13-12-2026: met de kooiman (gewoon en duel), Reinier (vanaf niveau 6) en kooitjes met schorpioenen; gemaakt en
   // gemeten met tools/heist_nieuw.py (600 potjes, de kooiman zoals Tom hem nerft), elk binnen de cijferband van zijn niveau
-  { id: '1h', n: 1, naam: 'Iron Bars', stop: -1750, leden: [['hyena', 1.6], ['hyena', 1.0], ['kooi', -4.7]], zakken: ['zwart'] },   // 1.0
-  { id: '1i', n: 1, naam: 'Stinger Crate', stop: -2950, leden: [['hyena', 1.6], ['hyena', 1.0], ['kooi', -3.5]], zakken: ['groen'], kooitjes: [1] },   // 1.0
-  { id: '1j', n: 1, naam: 'Locked Road', stop: -2950, leden: [['hyena', 1.6], ['hyena', 1.0], ['kooi', -5.0]], zakken: ['zwart'] },   // 1.1
-  { id: '2h', n: 2, naam: 'Rattling Wheels', stop: -2950, leden: [['krb', 5.0], ['hyena', 1.6], ['hyena', 1.0], ['kooi', -3.2], ['schb_g', -3.2]], zakken: [] },   // 1.7
-  { id: '2i', n: 2, naam: 'The Jailer', stop: -2950, leden: [['kooi', 3.8], ['hyena', 1.6], ['hyena', 1.0], ['krb', -2.3]], zakken: ['zwart'] },   // 1.8
-  { id: '2j', n: 2, naam: 'Black Tails', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', -2.9]], zakken: ['knock'], kooitjes: [1] },   // 1.8
-  { id: '3h', n: 3, naam: 'Venom Freight', stop: -2950, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', -1.8]], zakken: ['knock'], kooitjes: [2, 1] },   // 2.4
-  { id: '3i', n: 3, naam: 'Bolted Door', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['elite', -1.2], ['kooi', -3.2]], zakken: ['groen', 'zwart'] },   // 2.5
-  { id: '3j', n: 3, naam: 'Cage Bearer', stop: -2500, leden: [['chaser', 5.3], ['kooi_d', 5.2], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['groen'] },   // 2.7
-  { id: '4h', n: 4, naam: 'Sting in the Tail', stop: -2070, leden: [['elite', 4.1], ['hyena', 1.6], ['hyena', 1.0], ['hyena', -3.9], ['krb', -4.4]], zakken: [], kooitjes: [1] },   // 3.8
-  { id: '4i', n: 4, naam: 'Heavy Chains', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', -1.1], ['kooi_d', -3.7], ['elite', -4.0]], zakken: [] },   // 4.0
-  { id: '4j', n: 4, naam: 'Turnkey', stop: -2500, leden: [['kooi', 3.7], ['hyena', 1.6], ['hyena', 1.0], ['chaser', -4.3], ['schb_g', -4.9]], zakken: ['groen'] },   // 4.1
-  { id: '5h', n: 5, naam: 'Prison Wagon', stop: -2950, leden: [['kooi_d', 4.5], ['bandiet', 4.2], ['hyena', 1.6], ['hyena', 1.0], ['krb', -0.9], ['schb_m', -3.2]], zakken: [] },   // 4.6
-  { id: '5i', n: 5, naam: 'Scorpion Box', stop: -1750, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', -2.8]], zakken: ['zwart', 'knock'], kooitjes: [2] },   // 4.6
-  { id: '5j', n: 5, naam: 'Barred Gate', stop: -2070, leden: [['schb_m', 5.3], ['kooi', 3.5], ['hyena', 1.6], ['hyena', 1.0], ['schb_m', -2.1]], zakken: ['groen'] },   // 4.7
-  { id: '6h', n: 6, naam: 'The Axe Comes', stop: -2950, leden: [['bandiet', 4.6], ['reinier', 4.3], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['groen'] },   // 5.4
-  { id: '6i', n: 6, naam: 'Shackle Run', stop: -2070, leden: [['chaser', 4.5], ['kooi', 4.2], ['schb_m', 3.4], ['hyena', 1.6], ['hyena', 1.0], ['hyena', -3.1]], zakken: ['knock', 'zwart'] },   // 5.5
-  { id: '6j', n: 6, naam: 'Veteran Guard', stop: -2070, leden: [['hyena', 5.1], ['reinier', 4.6], ['kooi', 3.8], ['hyena', 1.6], ['hyena', 1.0]], zakken: [] },   // 5.5
-  { id: '6k', n: 6, naam: 'Sand Crawlers', stop: -2500, leden: [['elite', 5.4], ['hyena', 4.3], ['hyena', 1.6], ['hyena', 1.0], ['krb', -5.0]], zakken: ['knock'], kooitjes: [3] },   // 5.5
-  { id: '7h', n: 7, naam: 'Old Soldier', stop: -2070, leden: [['kooi', 4.4], ['reinier', 4.0], ['hyena', 1.6], ['hyena', 1.0], ['schb_g', -1.6]], zakken: ['groen'] },   // 6.3
-  { id: '7i', n: 7, naam: 'Axe and Escort', stop: -1750, leden: [['hyena', 1.6], ['hyena', 1.0], ['schb_m', -1.9], ['reinier', -5.0]], zakken: ['zwart', 'groen'] },   // 6.3
-  { id: '7j', n: 7, naam: 'Hot Cargo', stop: -2070, leden: [['hyena', 5.4], ['hyena', 4.9], ['elite', 3.8], ['zweep', 3.4], ['hyena', 1.6], ['hyena', 1.0], ['hyena', -4.5]], zakken: ['knock'], kooitjes: [1] },   // 6.5
-  { id: '7k', n: 7, naam: 'Iron Box', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['elite', -1.0], ['schb_m', -1.2], ['kooi', -1.5], ['schb_g', -4.1]], zakken: ['zwart'] },   // 6.8
-  { id: '8h', n: 8, naam: 'Warden March', stop: -1750, leden: [['elite', 3.8], ['hyena', 1.6], ['hyena', 1.0], ['hyena', -1.0], ['bandiet', -1.7], ['zweep', -3.7], ['kooi', -4.8]], zakken: ['zwart', 'knock'] },   // 7.4
-  { id: '8i', n: 8, naam: 'Iron Veteran', stop: -2500, leden: [['hyena', 5.4], ['elite', 5.0], ['bandiet', 4.0], ['reinier', 3.5], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['groen', 'zwart'] },   // 7.5
-  { id: '8j', n: 8, naam: 'Battle Scar', stop: -2950, leden: [['schb_m', 5.5], ['schb_g', 4.7], ['hyena', 1.6], ['hyena', 1.0], ['reinier', -2.5]], zakken: ['knock', 'zwart'] },   // 7.6
-  { id: '8k', n: 8, naam: 'Desert Sting', stop: -1750, leden: [['zweep', 3.4], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', -0.8], ['bandiet', -1.1]], zakken: ['groen', 'knock'], kooitjes: [1, 2] },   // 8.1
-  { id: '9h', n: 9, naam: 'The Lockstep', stop: -1750, leden: [['bandiet', 5.1], ['hyena', 4.9], ['zweep', 4.0], ['hyena', 1.6], ['hyena', 1.0], ['kooi', -1.3], ['zweep', -4.0], ['bandiet', -4.2], ['elite', -4.3]], zakken: ['knock'] },   // 8.3
-  { id: '9i', n: 9, naam: 'The Old Axe', stop: -1750, leden: [['kooi', 4.8], ['elite', 3.6], ['hyena', 1.6], ['hyena', 1.0], ['reinier', -2.7], ['schb_m', -3.3]], zakken: ['groen', 'zwart'] },   // 8.5
-  { id: '9j', n: 9, naam: 'Claw and Tail', stop: -2070, leden: [['hyena', 5.3], ['bandiet', 5.3], ['krb', 3.8], ['krb', 3.4], ['hyena', 1.6], ['hyena', 1.0], ['krb', -1.2], ['krb', -3.1], ['zweep', -3.3], ['hyena', -4.0]], zakken: ['groen'], kooitjes: [2] },   // 8.8
-  { id: '10h', n: 10, naam: 'Cage Parade', stop: -2500, leden: [['bandiet', 4.5], ['zweep', 4.5], ['bandiet', 4.0], ['schb_g', 3.5], ['bandiet', 3.5], ['hyena', 1.6], ['hyena', 1.0], ['krb', -1.1], ['kooi', -3.5]], zakken: ['zwart', 'groen'] },   // 9.2
-  { id: '10i', n: 10, naam: 'Poison Load', stop: -2070, leden: [['chaser', 5.3], ['bandiet', 4.5], ['schb_m', 3.6], ['schb_g', 3.6], ['hyena', 1.6], ['hyena', 1.0], ['schb_m', -2.7]], zakken: ['zwart'], kooitjes: [1, 2] },   // 9.4
-  { id: '10j', n: 10, naam: 'Last Veteran', stop: -1750, leden: [['zweep', 5.2], ['hyena', 1.6], ['hyena', 1.0], ['krb', -1.7], ['kooi', -1.8], ['bandiet', -2.2], ['reinier', -3.9], ['elite', -4.0]], zakken: ['zwart', 'knock'] },   // 10.0
+  { id: '1h', n: 1, naam: 'Iron Bars', stop: -1750, leden: [['hyena', 1.6], ['hyena', 1.0], ['kooi', -4.7]], zakken: ['zwart'], c: 1.0 },
+  { id: '1i', n: 1, naam: 'Stinger Crate', stop: -2950, leden: [['hyena', 1.6], ['hyena', 1.0], ['kooi', -3.5]], zakken: ['groen'], kooitjes: [1], c: 1.0 },
+  { id: '1j', n: 1, naam: 'Locked Road', stop: -2950, leden: [['hyena', 1.6], ['hyena', 1.0], ['kooi', -5.0]], zakken: ['zwart'], c: 1.1 },
+  { id: '2h', n: 2, naam: 'Rattling Wheels', stop: -2950, leden: [['krb', 5.0], ['hyena', 1.6], ['hyena', 1.0], ['kooi', -3.2], ['schb_g', -3.2]], zakken: [], c: 1.7 },
+  { id: '2i', n: 2, naam: 'The Jailer', stop: -2950, leden: [['kooi', 3.8], ['hyena', 1.6], ['hyena', 1.0], ['krb', -2.3]], zakken: ['zwart'], c: 1.8 },
+  { id: '2j', n: 2, naam: 'Black Tails', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', -2.9]], zakken: ['knock'], kooitjes: [1], c: 1.8 },
+  { id: '3h', n: 3, naam: 'Venom Freight', stop: -2950, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', -1.8]], zakken: ['knock'], kooitjes: [2, 1], c: 2.4 },
+  { id: '3i', n: 3, naam: 'Bolted Door', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['elite', -1.2], ['kooi', -3.2]], zakken: ['groen', 'zwart'], c: 2.5 },
+  { id: '3j', n: 3, naam: 'Cage Bearer', stop: -2500, leden: [['chaser', 5.3], ['kooi_d', 5.2], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['groen'], c: 2.7 },
+  { id: '4h', n: 4, naam: 'Sting in the Tail', stop: -2070, leden: [['elite', 4.1], ['hyena', 1.6], ['hyena', 1.0], ['hyena', -3.9], ['krb', -4.4]], zakken: [], kooitjes: [1], c: 3.8 },
+  { id: '4i', n: 4, naam: 'Heavy Chains', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', -1.1], ['kooi_d', -3.7], ['elite', -4.0]], zakken: [], c: 4.0 },
+  { id: '4j', n: 4, naam: 'Turnkey', stop: -2500, leden: [['kooi', 3.7], ['hyena', 1.6], ['hyena', 1.0], ['chaser', -4.3], ['schb_g', -4.9]], zakken: ['groen'], c: 4.1 },
+  { id: '5h', n: 5, naam: 'Prison Wagon', stop: -2950, leden: [['kooi_d', 4.5], ['bandiet', 4.2], ['hyena', 1.6], ['hyena', 1.0], ['krb', -0.9], ['schb_m', -3.2]], zakken: [], c: 4.6 },
+  { id: '5i', n: 5, naam: 'Scorpion Box', stop: -1750, leden: [['hyena', 1.6], ['hyena', 1.0], ['bandiet', -2.8]], zakken: ['zwart', 'knock'], kooitjes: [2], c: 4.6 },
+  { id: '5j', n: 5, naam: 'Barred Gate', stop: -2070, leden: [['schb_m', 5.3], ['kooi', 3.5], ['hyena', 1.6], ['hyena', 1.0], ['schb_m', -2.1]], zakken: ['groen'], c: 4.7 },
+  { id: '6h', n: 6, naam: 'The Axe Comes', stop: -2950, leden: [['bandiet', 4.6], ['reinier', 4.3], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['groen'], c: 5.4 },
+  { id: '6i', n: 6, naam: 'Shackle Run', stop: -2070, leden: [['chaser', 4.5], ['kooi', 4.2], ['schb_m', 3.4], ['hyena', 1.6], ['hyena', 1.0], ['hyena', -3.1]], zakken: ['knock', 'zwart'], c: 5.5 },
+  { id: '6j', n: 6, naam: 'Veteran Guard', stop: -2070, leden: [['hyena', 5.1], ['reinier', 4.6], ['kooi', 3.8], ['hyena', 1.6], ['hyena', 1.0]], zakken: [], c: 5.5 },
+  { id: '6k', n: 6, naam: 'Sand Crawlers', stop: -2500, leden: [['elite', 5.4], ['hyena', 4.3], ['hyena', 1.6], ['hyena', 1.0], ['krb', -5.0]], zakken: ['knock'], kooitjes: [3], c: 5.5 },
+  { id: '7h', n: 7, naam: 'Old Soldier', stop: -2070, leden: [['kooi', 4.4], ['reinier', 4.0], ['hyena', 1.6], ['hyena', 1.0], ['schb_g', -1.6]], zakken: ['groen'], c: 6.3 },
+  { id: '7i', n: 7, naam: 'Axe and Escort', stop: -1750, leden: [['hyena', 1.6], ['hyena', 1.0], ['schb_m', -1.9], ['reinier', -5.0]], zakken: ['zwart', 'groen'], c: 6.3 },
+  { id: '7j', n: 7, naam: 'Hot Cargo', stop: -2070, leden: [['hyena', 5.4], ['hyena', 4.9], ['elite', 3.8], ['zweep', 3.4], ['hyena', 1.6], ['hyena', 1.0], ['hyena', -4.5]], zakken: ['knock'], kooitjes: [1], c: 6.5 },
+  { id: '7k', n: 7, naam: 'Iron Box', stop: -2070, leden: [['hyena', 1.6], ['hyena', 1.0], ['elite', -1.0], ['schb_m', -1.2], ['kooi', -1.5], ['schb_g', -4.1]], zakken: ['zwart'], c: 6.8 },
+  { id: '8h', n: 8, naam: 'Warden March', stop: -1750, leden: [['elite', 3.8], ['hyena', 1.6], ['hyena', 1.0], ['hyena', -1.0], ['bandiet', -1.7], ['zweep', -3.7], ['kooi', -4.8]], zakken: ['zwart', 'knock'], c: 7.4 },
+  { id: '8i', n: 8, naam: 'Iron Veteran', stop: -2500, leden: [['hyena', 5.4], ['elite', 5.0], ['bandiet', 4.0], ['reinier', 3.5], ['hyena', 1.6], ['hyena', 1.0]], zakken: ['groen', 'zwart'], c: 7.5 },
+  { id: '8j', n: 8, naam: 'Battle Scar', stop: -2950, leden: [['schb_m', 5.5], ['schb_g', 4.7], ['hyena', 1.6], ['hyena', 1.0], ['reinier', -2.5]], zakken: ['knock', 'zwart'], c: 7.6 },
+  { id: '8k', n: 8, naam: 'Desert Sting', stop: -1750, leden: [['zweep', 3.4], ['hyena', 1.6], ['hyena', 1.0], ['bandiet', -0.8], ['bandiet', -1.1]], zakken: ['groen', 'knock'], kooitjes: [1, 2], c: 8.1 },
+  { id: '9h', n: 9, naam: 'The Lockstep', stop: -1750, leden: [['bandiet', 5.1], ['hyena', 4.9], ['zweep', 4.0], ['hyena', 1.6], ['hyena', 1.0], ['kooi', -1.3], ['zweep', -4.0], ['bandiet', -4.2], ['elite', -4.3]], zakken: ['knock'], c: 8.3 },
+  { id: '9i', n: 9, naam: 'The Old Axe', stop: -1750, leden: [['kooi', 4.8], ['elite', 3.6], ['hyena', 1.6], ['hyena', 1.0], ['reinier', -2.7], ['schb_m', -3.3]], zakken: ['groen', 'zwart'], c: 8.5 },
+  { id: '9j', n: 9, naam: 'Claw and Tail', stop: -2070, leden: [['hyena', 5.3], ['bandiet', 5.3], ['krb', 3.8], ['krb', 3.4], ['hyena', 1.6], ['hyena', 1.0], ['krb', -1.2], ['krb', -3.1], ['zweep', -3.3], ['hyena', -4.0]], zakken: ['groen'], kooitjes: [2], c: 8.8 },
+  { id: '10h', n: 10, naam: 'Cage Parade', stop: -2500, leden: [['bandiet', 4.5], ['zweep', 4.5], ['bandiet', 4.0], ['schb_g', 3.5], ['bandiet', 3.5], ['hyena', 1.6], ['hyena', 1.0], ['krb', -1.1], ['kooi', -3.5]], zakken: ['zwart', 'groen'], c: 9.2 },
+  { id: '10i', n: 10, naam: 'Poison Load', stop: -2070, leden: [['chaser', 5.3], ['bandiet', 4.5], ['schb_m', 3.6], ['schb_g', 3.6], ['hyena', 1.6], ['hyena', 1.0], ['schb_m', -2.7]], zakken: ['zwart'], kooitjes: [1, 2], c: 9.4 },
+  { id: '10j', n: 10, naam: 'Last Veteran', stop: -1750, leden: [['zweep', 5.2], ['hyena', 1.6], ['hyena', 1.0], ['krb', -1.7], ['kooi', -1.8], ['bandiet', -2.2], ['reinier', -3.9], ['elite', -4.0]], zakken: ['zwart', 'knock'], c: 10.0 },
   ],
   // soort uit de simulatie naar een spawn van de karavaan, en wat hij in Co-op is (mpSoort: punten en goud)
   soort: { hyena: { k: 'hyenas', mp: 'hyena' }, bandiet: { k: 'bandiet', mp: 'bandiet' },
@@ -96876,7 +96881,7 @@ function heistSpawns(leden, extra, R){
   for (let i = 0; i < (extra || 0); i++) leden.push([HEIST.extra[i % HEIST.extra.length], HEIST.extraPlek - i * HEIST.extraStap]);
   const uit = [], voor = [];
   for (const [s0, plek] of leden){
-    const s = heistSoortNu(s0, R), S = HEIST.soort[s]; if (!S) continue;
+    const s = heistSoortNu((R && R.kvMap && R.kvMap[s0]) || s0, R), S = HEIST.soort[s]; if (!S) continue;   // kvMap: KV_RONDE
     const sp = { k: S.k, kv: plek, vault: false, mpSoort: S.mp };
     if (S.elite) sp.elite = true; if (S.chaser) sp.chaser = true; if (S.duel) sp.duel = true; if (S.niveau) sp.niveau = S.niveau; if (S.hard) sp.mpHard = true;
     if (voor.some(q => Math.abs(q - plek) < HEIST.samen)){ if (s === 'hyena') sp.kvVer = true; else sp.kvAchter = true; }
@@ -96924,8 +96929,9 @@ function heistKistTeken(groundY, scale, cx){
 function heistStart(id, extra){
   const p = HEIST.puzzels.find(q => q.id === id);
   if (!p || !level) return null;
-  const R = pvp && pvp.regels && pvp.regels.coop;   // host en gast: dezelfde regels sinds Start
-  level.karavaan = { stop: p.stop, rit: HEIST.rit, zakken: R && R.heistUit && R.heistUit.slang ? [] : p.zakken.slice(), heist: true,
+  const R0 = pvp && pvp.regels && pvp.regels.coop;   // host en gast: dezelfde regels sinds Start
+  const R = R0 && kvRondeAan() ? kvRondeRegels(R0) : R0;   // Ishmul met karavaanrondes: de vijanden uit de lobby (KV_RONDE)
+  level.karavaan = { stop: p.stop, rit: HEIST.rit, zakken: R && R.heistUit && R.heistUit.slang ? [] : p.zakken.map(z => (R && R.kvMap && R.kvMap[z]) || z), heist: true,
                      kooitjes: R && R.heistUit && R.heistUit.scorp ? [] : (p.kooitjes || []).slice() };
   level.spawns = heistSpawns(p.leden, extra, R);
   heistKist = { st: 'dicht', goud: 0, wacht: null };
@@ -96950,7 +96956,7 @@ function heistHostStap(dt, C, R){
   const weg = m => m.state === 'dood' || m.state === 'gone' || m.state === 'weg' || m.hp <= 0;
   if (!kv.alarm || !kv.leden.length || !kv.leden.every(weg)) return;
   if (heistKist.st === 'dicht'){   // het konvooi is dood: de kist gaat open
-    heistKist = { st: 'open', goud: HEIST.kist.goud(heistNiveau(C.ronde, R).d), wacht: null };
+    heistKist = { st: 'open', goud: HEIST.kist.goud((C.heist && C.heist.d) || heistNiveau(C.ronde, R).d), wacht: null };   // d: Ishmul (KV_RONDE)
     heistKistVan({ s: 'open', n: heistKist.goud }); heistKist.wacht = null; pvpZend({ t: 'hk', s: 'open', n: heistKist.goud });
   }
   if (kv.zakken.some(z => (z.st === 'op' && !z.wankel) || z.st === 'wacht' || z.st === 'val') || mpcLevend().n) return;   // een wiebelende zak (KV.wankel) die nooit viel telt niet   // er komt nog een slang, of er leeft er nog een
@@ -96962,6 +96968,99 @@ function heistHostStap(dt, C, R){
   if (R.winkelNa && C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor Duka
   mpcVolgendeRonde();
 }
+// ---- de karavaan als ronde op Ishmul (KV_RONDE) ----
+// Op verzoek (14-12-2026): in Co-op Survival op Ishmul kan een ronde een karavaan van The Heist zijn (lobby Caravans: soms,
+// uit een knikkerzak, of altijd de ronde voor de winkel). Welke puzzel: een met de moeilijkheid die de gewone ronde zou
+// hebben. De punten per unit komen uit tools/ronde_moeilijkheid.py (een punt is een tiende cijfer van een deurronde): de
+// verwachte punten van de ronde met de instellingen van de lobby worden een cijfer, en de puzzels met het dichtstbijzijnde
+// cijfer (c in HEIST.puzzels, bijgesteld voor de units die de lobby verandert) gaan in de trekking. Het level is dan
+// MP_ISHMUL_KV_LEVEL: Ishmul met wat The Heist meer heeft (de karavaan achter de rots, de opstapjes naar de daken die er
+// alleen tijdens de karavaan staan, het bruine kleed van de makkelijke schildman)
+const KV_RONDE = {
+  punten: { hyena: 1.8, groen: 0.3, zwart: 3.1, knock: 0.2, fosfor: 0.5, scorp: 1.6, goudaap: 2.4, bandiet: 6.7, elite: 10.7,
+            chaser: 7.1, schb_g: 5.8, schb_m: 9.0, kooi: 3.4, kooi_d: 4.7, krb: 4.7, krb_h: 10.3, zweep: 4.7, reinier: 15.2 },
+  basis: { punten: 31.3, cijfer: 4.87 },   // de middelzware ronde van het script (BASIS: 3 bandieten, 3 hyena's, een makkelijke schildman)
+  konvooi: 0.18,                           // zoveel cijfer is een punt in een konvooi (alles tegelijk): de helling over de puzzels
+  // per soort van MP_SOORTEN de units van de makkelijke en de moeilijke versie (zoals mpcRonde ze trekt)
+  units: { slang: [['groen'], ['zwart', 'knock', 'fosfor']], scorp: [['scorp'], ['scorp']], hyena: [['hyena'], ['hyena']],
+           goudaap: [['goudaap'], ['goudaap']], bandiet: [['bandiet'], ['elite']], chaser: [['chaser'], ['chaser']],
+           schildman: [['schb_g'], ['schb_m']], kooiman: [['kooi'], ['kooi_d']], zweepman: [['zweep'], ['zweep']],
+           kruisboog: [['krb'], ['krb_h']] },
+  // een unit van een konvooi en zijn soort in de lobby: staat die uit, dan liever een ander konvooi (anders de vervanger)
+  soort: { bandiet: 'bandiet', elite: 'bandiet', chaser: 'chaser', krb: 'kruisboog', zweep: 'zweepman', schb_g: 'schildman',
+           schb_m: 'schildman', kooi: 'kooiman', kooi_d: 'kooiman', reinier: 'reinier' },
+  kies: 4,          // uit de zoveel puzzels met het dichtstbijzijnde cijfer kiest de host er een
+  soms: [1, 4]      // Sometimes: zoveel raak op zoveel knikkers (regel 16), vanaf ronde 2
+};
+function kvRondeAan(){
+  return !!(typeof pvp !== 'undefined' && pvp && pvp.regels && pvp.regels.modus === 'coop' && pvp.regels.kaart === 'ishmul'
+            && pvp.regels.coop && pvp.regels.coop.kvRonde && !(pvp.coop && pvp.coop.ep));
+}
+// het cijfer dat de gewone ronde r met deze instellingen zou hebben: het aantal vijanden maal de gemiddelde punten van de
+// soorten die aan staan (Reinier telt niet: hij is een optie die zelden komt)
+function kvRondeCijfer(r, R){
+  const P = KV_RONDE.punten, gem = l => l.reduce((a, u) => a + P[u], 0) / l.length;
+  let som = 0, n = 0;
+  for (const k in KV_RONDE.units){
+    const v = R.vij && R.vij[k]; if (!v || v === 'uit') continue;
+    const [m, h] = KV_RONDE.units[k];
+    som += v === 'moeilijk' ? gem(h) : v === 'beide' ? (gem(m) + gem(h)) / 2 : gem(m); n++;
+  }
+  if (!n) return 1;
+  const B = KV_RONDE.basis, punten = (R.start + (r - 1) * R.erbij) * som / n;
+  return Math.max(1, Math.min(10, B.cijfer + (punten - B.punten) / 10));
+}
+// de regels van de lobby omgezet naar die van The Heist (heistStart, heistSpawns): een soort die uit staat (heistUit, met
+// de gewone vervanger), en met alleen Easy of alleen Hard de andere versie van een unit (kvMap)
+function kvRondeRegels(R){
+  const vij = (R && R.vij) || {}, st = k => vij[k] || 'uit', uit = {}, map = {};
+  for (const u in KV_RONDE.soort) if (st(KV_RONDE.soort[u]) === 'uit') uit[u === 'kooi_d' ? 'kooi' : u] = true;
+  if (st('slang') === 'uit') uit.slang = true;
+  if (st('scorp') === 'uit') uit.scorp = true;
+  const kan = u => !!HEIST.soort[u] || KV.zak.soorten.includes(u);   // alleen units die een konvooi kan dragen
+  for (const k in KV_RONDE.units){
+    const [m, h] = KV_RONDE.units[k], v = st(k);
+    if (v === 'makkelijk') for (const u of h) if (u !== m[0] && kan(m[0])) map[u] = m[0];
+    if (v === 'moeilijk' && m[0] !== h[0] && kan(h[0])) map[m[0]] = h[0];
+  }
+  return { heistUit: uit, heistVervang: 'bandiet', kvMap: map };
+}
+// het cijfer van een puzzel zoals hij met deze regels komt: c plus wat de veranderde units schelen
+function kvRondeC(p, Rk){
+  const P = KV_RONDE.punten, naar = u => heistSoortNu((Rk.kvMap && Rk.kvMap[u]) || u, Rk);
+  let d = 0;
+  for (const [u] of p.leden) d += P[naar(u)] - P[u];
+  for (const z of p.zakken) d += Rk.heistUit.slang ? -P[z] : P[(Rk.kvMap && Rk.kvMap[z]) || z] - P[z];
+  if (Rk.heistUit.scorp) for (const n of (p.kooitjes || [])) d -= n * P.scorp;
+  return p.c + d * KV_RONDE.konvooi;
+}
+// wordt ronde r een karavaan? Before every shop: de laatste ronde voor de winkel. Sometimes: een knikkerzak per potje
+function kvRondeKomt(r, R, C){
+  if (!kvRondeAan()) return false;
+  if (R.kvRonde === 2) return !!R.winkelNa && r % R.winkelNa === 0;
+  if (r < 2) return false;
+  if (!C.kvZak || !C.kvZak.length){
+    const [raak, n] = KV_RONDE.soms; C.kvZak = [];
+    for (let i = 0; i < n; i++) C.kvZak.push(i < raak);
+    for (let i = C.kvZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [C.kvZak[i], C.kvZak[j]] = [C.kvZak[j], C.kvZak[i]]; }
+  }
+  return C.kvZak.pop();
+}
+// de puzzel voor ronde r: liefst zonder soorten die uit staan, nog niet gehad dit potje, en van de KV_RONDE.kies met het
+// cijfer het dichtst bij dat van de gewone ronde een
+function kvRondeKies(r, R, C){
+  const Rk = kvRondeRegels(R), doel = kvRondeCijfer(r, R);
+  let l = HEIST.puzzels.filter(p => !(Rk.heistUit.reinier && p.leden.some(x => x[0] === 'reinier')));
+  const schoon = l.filter(p => p.leden.every(x => x[0] === 'hyena' || !Rk.heistUit[x[0] === 'kooi_d' ? 'kooi' : x[0]]));
+  if (schoon.length >= KV_RONDE.kies) l = schoon;
+  const gehad = C.kvGehad || (C.kvGehad = []);
+  let vers = l.filter(p => !gehad.includes(p.id));
+  if (vers.length < KV_RONDE.kies){ gehad.length = 0; vers = l; }
+  vers = vers.map(p => ({ p, c: kvRondeC(p, Rk) })).sort((a, b) => Math.abs(a.c - doel) - Math.abs(b.c - doel));
+  const k = vers[Math.floor(Math.random() * Math.min(KV_RONDE.kies, vers.length))];
+  gehad.push(k.p.id);
+  return { p: k.p, c: k.c, doel };
+}
 // het level van The Heist: The Caravan, met in de spawns een van elke soort, zodat alle frames bij het laden binnenkomen
 // (heistStart vervangt ze per ronde)
 const MP_HEIST_LEVEL = (() => {
@@ -96970,6 +97069,12 @@ const MP_HEIST_LEVEL = (() => {
   lv.karavaan = { stop: -2070, rit: HEIST.rit, zakken: [], heist: true };
   lv.schildKleur = true;                           // de makkelijke schildbandiet in zijn bruine kleed (SCHB_TINT)
   lv.spawns = heistSpawns(Object.keys(HEIST.soort).map((s, i) => [s, 5 - i * 1.2]), 0);
+  return lv;
+})();
+// Ishmul met karavaanrondes (KV_RONDE): wat The Heist meer heeft dan Ishmul, de naam blijft die van Ishmul (wcKaart en de rest)
+const MP_ISHMUL_KV_LEVEL = (() => {
+  const lv = JSON.parse(JSON.stringify(MP_ISHMUL_LEVEL));
+  for (const k of ['karavaan', 'spawns', 'opblokken', 'schildKleur']) if (MP_HEIST_LEVEL[k] !== undefined) lv[k] = JSON.parse(JSON.stringify(MP_HEIST_LEVEL[k]));
   return lv;
 })();
 // The Raid, de derde map van Co-op Survival (op verzoek, 2-12-2026): de savanne bij avond, met de opbouw van Test 105. Van
@@ -97142,7 +97247,7 @@ const MPC_TONPLEK = [
 const MPC_KAARTEN = {
   dye: { level: () => MP_COOP_LEVEL, deuren: MPC_DEUREN, tonplek: MPC_TONPLEK, starts: PVP.starts, midden: -1500,
          balkon: { gevel: 1, verdieping: 2 }, fakkels: MPC_VERSIE.fakkels, rots: MPC_VERSIE.rots, dierKant: 0, mensKant: 0 },
-  ishmul: { level: () => MP_ISHMUL_LEVEL,
+  ishmul: { level: () => kvRondeAan() ? MP_ISHMUL_KV_LEVEL : MP_ISHMUL_LEVEL,   // met karavaanrondes: de karavaan erbij (KV_RONDE)
             deuren: [ { gevel: 0, verdieping: 0 }, { gevel: 1, verdieping: 0 }, { gevel: 2, verdieping: 0 },
                       { gevel: 0, verdieping: 1 }, { gevel: 1, verdieping: 1 }, { gevel: 2, verdieping: 1 } ],
             tonplek: [ { x: -80 }, { x: -1000 }, { x: -1200 }, { x: -2070 }, { x: -3090 }, { x: -3690 }, { x: -4240 },
@@ -97973,8 +98078,18 @@ function mpcHostStap(dt){
     if (C.kivPauze && !kiv.aan){ C.kivPauze = false; if (C.klok > KIV.tempel.pauzeNa) C.klok = KIV.tempel.pauzeNa; }   // Kivuli is eerder weg (alles op, of iedereen Done): de extra tijd vervalt
     C.klok -= dt;
     if (C.klok <= 0){
-      C.ronde++; C.rij = mpcRonde(C.ronde); C.fase = 'golf'; C.spawnKlok = 0;
-      mpcBanner('Round ' + C.ronde, 1.6);
+      C.ronde++; C.fase = 'golf'; C.spawnKlok = 0;
+      C.kvRonde = kvRondeKomt(C.ronde, R, C);         // Ishmul: deze ronde een karavaan in plaats van de deuren (KV_RONDE)
+      if (C.kvRonde){
+        const k = kvRondeKies(C.ronde, R, C);
+        C.rij = []; heistStart(k.p.id, 0);
+        C.heist = { id: k.p.id, extra: 0, d: k.p.n };
+        pvpZend({ t: 'kvn', id: k.p.id, x: 0 });
+        mpcBanner('Round ' + C.ronde + ': a caravan! ' + k.p.naam, 2.4);
+      } else {
+        C.rij = mpcRonde(C.ronde);
+        mpcBanner('Round ' + C.ronde, 1.6);
+      }
       if (buitKistenDicht()) pvpZend({ t: 'kistDicht' });   // een baaskist die nog niet leeg is gaat dicht (BUIT)
       mpcTonNieuw();
       tempelRonde();                                  // misschien een kalebas op het altaar van de tempel (TEMPEL)
@@ -97985,6 +98100,7 @@ function mpcHostStap(dt){
     }
     return;
   }
+  if (C.kvRonde){ heistHostStap(dt, C, R); return; }   // een karavaanronde op Ishmul: de kist en het eind zoals in The Heist (KV_RONDE)
   C.spawnKlok -= dt;
   const lev = mpcLevend();
   if (C.rij.length){

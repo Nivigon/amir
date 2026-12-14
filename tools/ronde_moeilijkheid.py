@@ -152,17 +152,12 @@ def ronde_rij(n, start, erbij, versie, rnd):
 
 
 def heist_lijst():
-    """De puzzels van The Heist met hun leden als Survival-rij en het gemeten cijfer (het commentaar achter elke regel)."""
-    import re
-    html = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'amir-king-of-africa.html'), encoding='utf-8').read()
-    blok = html[html.find('const HEIST = {'):]
-    blok = blok[blok.find('puzzels: ['):blok.find('\n  ],')]
+    """De puzzels van The Heist met hun leden als rij eenheden en hun cijfer (het veld c in HEIST.puzzels)."""
     uit = []
     for pz in S.heist_puzzels():
-        m = re.search(r"id: '%s',[^\n]*//\s*([\d.]+)" % pz['id'], blok)
         rij = [('zweep' if s == 'zwm' else s) for s, _ in pz['leden']] + list(pz['zakken'])
         rij += ['scorp'] * sum(pz.get('kooitjes', []))
-        uit.append((pz, rij, float(m[1]) if m else None))
+        uit.append((pz, rij, pz.get('c')))
     return uit
 
 
