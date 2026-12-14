@@ -60979,7 +60979,7 @@ function kooiBreek(s){
   kooiSet(s, 'bang'); s.roepT = KOOI_BANG.eersteRoep; s.mijnBan = s.mijnBan || [];
   if (s.hpBalk){ s.hp = 1; s.maxHp = 1; }                 // zonder kooi een klap dood, ook met de health-balk
   s.inv = 0.35; s.flash = 0.25; s.knock = (s.x < playerX() ? -1 : 1) * KOOI_KNOCK;
-  banClang(s.x); kooiGrondGeluid(s.x, 0.7);
+  banClang(s.x); banStemSpeel(kooiBreekSnd, 0.8);           // de klap op het ijzer en het hout dat kraakt; de dreun komt als het wrak landt (kooiWrakStap)
   shake = Math.max(shake, 0.22); hitstop = Math.max(hitstop, 0.05);
   puffWorld(s.x + s.face * voor * kS, 10, 0, 1.0, s.base || 0);
   hits++; hitsEl.textContent = hits;
@@ -61022,7 +61022,7 @@ function kooiBangStap(s, dt, plats, cliff){
   if (s.state === 'wijs'){
     kooiAnim(s, dt);
     if (!s.geroepen2 && s.frame >= KOOI_BANG.roepFrame){
-      s.geroepen2 = true; s.roepTekstT = KOOI_BANG.tekstT;
+      s.geroepen2 = true; s.roepTekstT = KOOI_BANG.tekstT; kooiGrom(s.x);
       const bx = s.x - naarJe * (W / viewZoom()) * 0.62;  // uit de rand van het beeld achter hem
       const b = makeBandiet(bx, bx > playerX() ? 1 : -1, false, false, false, false, false, null, null);
       b.base = terrainH(bx); bandieten.push(b); s.mijnBan.push(b);
@@ -61041,12 +61041,17 @@ function kooiRoepTekst(sx, topY, s, scale){
   ctx.globalAlpha = Math.min(1, f / 0.25);
   ctx.font = '900 ' + fs.toFixed(0) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   ctx.lineWidth = Math.max(3, fs * 0.22); ctx.strokeStyle = 'rgba(20,12,6,0.9)'; ctx.fillStyle = '#ffe08a';
-  ctx.strokeText('Get him!', sx, topY - ah * 0.08 - op); ctx.fillText('Get him!', sx, topY - ah * 0.08 - op);
+  ctx.strokeText('Get him!', sx, topY - ah * 0.17 - op); ctx.fillText('Get him!', sx, topY - ah * 0.17 - op);   // boven de health-balk
   ctx.restore();
 }
+// de geluiden zonder kooi (14-12-2026): het breken is de ton die breekt (sounds/ton_breek.mp3), het wrak dat neerkomt
+// de bekende grondklap van de kooi (kooihitground), en als hij een bandiet op je afstuurt gromt hij (kooigrr)
+const kooiBreekSnd = banStemmen('sounds/ton_breek.mp3', 1);
 function kooiWrakStap(dt){
   const W_ = KOOI_BANG.wrak;
-  for (let i = kooiWrakken.length - 1; i >= 0; i--){ kooiWrakken[i].t += dt; if (kooiWrakken[i].t > W_.val + W_.lig + W_.weg) kooiWrakken.splice(i, 1); }
+  for (let i = kooiWrakken.length - 1; i >= 0; i--){
+    if (!kooiWrakken[i].plof && kooiWrakken[i].t + dt >= W_.val){ kooiWrakken[i].plof = true; kooiGrondGeluid(kooiWrakken[i].x, 0.75); }
+    kooiWrakken[i].t += dt; if (kooiWrakken[i].t > W_.val + W_.lig + W_.weg) kooiWrakken.splice(i, 1); }
 }
 // het wrak: achter de personages (in de decorlaag), wipt even op, kantelt van Amir af om zijn onderhoek en vervaagt
 function kooiWrakTeken(groundY, scale, cx){
@@ -61269,7 +61274,7 @@ function updateKooiman(s, dt, plats, cliff){
 
   if (s.state === 'dood'){                            // de dood-animatie speelt een keer af (iets sneller); het laatste frame blijft als lijk liggen
     kooiAnim(s, dt * KOOI_DOOD_SPOED);
-    if (!s.doodGeluid && s.frame >= KOOI_DOOD_GELUID){ s.doodGeluid = true; banSterf(); }   // de doodskreet op de pijnscheut (tijdelijk de bandiet)
+    if (!s.doodGeluid && s.frame >= (s.kooiWeg ? 1 : KOOI_DOOD_GELUID)){ s.doodGeluid = true; banSterf(); }   // de doodskreet op de pijnscheut (tijdelijk de bandiet)
     return;
   }
   // in de sandbox mag je zijn AI uitzetten: dan speelt hij alleen de gekozen set, om te bekijken
@@ -73234,6 +73239,7 @@ function duoKeuzeStand(){
   for (const b of duoKeuzeEl.querySelectorAll('#dkonst button')) b.classList.toggle('on', b.dataset.w === duoKeuze.onst);
   for (const b of duoKeuzeEl.querySelectorAll('#dkkovu button')) b.classList.toggle('on', b.dataset.w === duoKeuze.kovuNaast);
   for (const b of duoKeuzeEl.querySelectorAll('#dkwapen button')) b.classList.toggle('on', b.dataset.w === duoKeuze.wapen);
+  for (const b of duoKeuzeEl.querySelectorAll('#dkbreker button')) b.classList.toggle('on', b.dataset.w === duoKeuze.breker);   // Test 109: de schildbreker (KOOI_BANG)
   for (const b of duoKeuzeEl.querySelectorAll('#dkgreep button')) b.classList.toggle('on', b.dataset.w === duoKeuze.greepZone);
   for (const b of duoKeuzeEl.querySelectorAll('#dkgloed button')) b.classList.toggle('on', b.dataset.w === duoKeuze.gloed);
   for (const b of duoKeuzeEl.querySelectorAll('#dkfluister button')) b.classList.toggle('on', b.dataset.w === duoKeuze.fluister);
