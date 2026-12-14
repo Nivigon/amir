@@ -109,8 +109,9 @@ function speler(opties){
       if (m.cb.fase === 'open'){                       // meteen rollen vanaf de plek, zoals een mens het doet
         const d = world - pop.x;                         // eerst een paar stappen terug: de rol neemt je 340 px mee
         if (d < 470){ toets('ArrowLeft', false); toets('ArrowRight', true); return; }
-        if (facing > 0){ los(); tik('ArrowLeft'); wacht = 2; return; }
-        B.log.push(['combo: rol-worp', B.t.toFixed(1), Math.round(world - pop.x)]); rolWorp(); return;
+        // links vasthouden en dan V: de rol gaat naar links, ook als hij nog naar rechts keek
+        B.log.push(['combo: rol-worp', B.t.toFixed(1), Math.round(world - pop.x)]);
+        los(); reeks = [[2, 'ArrowLeft', true], [30, 'v', 'tik'], [1, 'f', 'tik'], [1, 'ArrowLeft', false], [70, null]]; return;
       }
       naar((pop.x0 != null ? pop.x0 : pop.x) + 380); return;
     }
