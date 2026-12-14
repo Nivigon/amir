@@ -32,7 +32,7 @@ Met de speer is dat de Shield Piercer (`spAantal` geeft er een), met de stokken 
 Alleen bestaande bestanden: bij het breken de klap op het ijzer (`banClang`) plus `sounds/ton_breek.mp3`
 (`kooiBreekSnd`); als het wrak neerkomt de grondklap van de kooi (`kooiGrondGeluid`, kooihitground); als hij wijst
 zijn eigen zinnen om de beurt, met dezelfde tekst boven zijn hoofd (`KOOI_ROEPLIJN`: "Dinner time!", "Weak boy!",
-"Down you go!"); zijn doodskreet bij `dood_bang` al op frame 1 (de pijnscheut zit daar vooraan). Geraakt (ook bij het
+"Down you go, Amir!"); zijn doodskreet bij `dood_bang` al op frame 1 (de pijnscheut zit daar vooraan). Geraakt (ook bij het
 breken van de kooi, en bij elke kooiman die een treffer overleeft) de pijnkreet van de mannen op zijn lagere toon
 (`kooiPijn`, banditpijn op 0,82). In Test 109 roept hij weer zijn binnenkomer als hij op je af komt (`kooiKapotZet`
 zet `geroepen` niet meer vooraf aan).
