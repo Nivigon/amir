@@ -72,6 +72,7 @@ const srv = http.createServer((q, r) => {
   r = Object.assign(r, await page.evaluate(() => {
     const s = reinieren[0], g = reiScale(), D = REI_DATA;
     world = s.x - s.face * D.draaiBlade * g * 0.75; facing = s.x < world ? -1 : 1; keys['c'] = true;
+    stokBlok.f = -1; stokBlok.koel = 0;   // het blok hierboven is net losgelaten: zonder dit staat de afkoeling (STOK.blokKoel) en komt het blok niet op
     for (let i = 0; i < 40; i++) stokBlokStap(1 / 60);
     invuln = 0; dazed = null; const l0 = lives, v0 = stokBlok.vang; reiZwaaiRaak(s, false); keys['c'] = false;
     return { l0, l1: lives, dazed: !!dazed, kwijt: stokKwijt, gevangen: stokBlok.vang > v0 };
