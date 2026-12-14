@@ -19457,9 +19457,14 @@ const KVOOR = {
   grond: 420,            // de grondlijn in het canvas: de onderkant van de kelder, op de muurvoet
   hoog: 401,             // de leemrand, van boven tot de grondlijn: KVOOR.kelderAmir Amir
   midden: 376,           // het midden van de deuren in het canvas
-  kelderAmir: 0.65
+  kelderAmir: 0.65,
+  // het teken dat de kelder open is (kvoorOpen): drie witte reigers, 's nachts twee vleermuizen, die om de punt van het
+  // paleis in de verte cirkelen. midden en rx, ry in pixels van paleis.png (de top van de middelste toren), span een deel
+  // van H (iets groter dan de verre reigers, zodat je ze ziet), v radialen per seconde; kans: zoveel van de bezoeken aan
+  // de Water Court (een knikkerzak, regel 16)
+  teken: { midden: [767, 30], rx: 95, ry: 18, span: 0.03, v: 0.8, reigers: 3, vleermuizen: 2, kans: [1, 4] }
 };
-let kvoorImgs = null;
+let kvoorImgs = null, kvoorZak = [];
 function kvoorLevel(){ return (level && level.kelderVoor && level.stad && level.stad.gevels && level.stad.gevels[level.kelderVoor.gevel]) ? level.kelderVoor : null; }
 function kvoorLaad(){
   if (kvoorImgs) return;
@@ -19502,7 +19507,7 @@ function kvoorTeken(groundY, scale, cx){
 function kvoorKamer(){ return binnenLijst().find(b => b.kelderVoor) || null; }
 // buiten, voor de kelder: E alleen voor de designer. { soort: 'in', ... } zoals een deur, of null
 function kvoorEBij(px){
-  const L = kvoorLevel(), K = kvoorKamer(); if (!L || !K || !ppDesigner()) return null;
+  const L = kvoorLevel(), K = kvoorKamer(); if (!L || !K || !(ppDesigner() || kvoorOpen())) return null;   // de designer altijd, de rest als het teken er is
   const M = kvoorMaat(nowScale()), h = terrainH(M.kx);
   if (Math.abs(px - M.kx) >= BINNEN.vang || Math.abs(ph - h) >= 12) return null;
   const x = K.sierDeuren[0].x - 70;
@@ -19515,6 +19520,36 @@ function kvoorUitBij(hier, px){
   if (Math.abs(px - d.x) >= BINNEN.vang || Math.abs(ph - binnenVloer(px, 0)) >= 12) return null;
   const M = kvoorMaat(nowScale());
   return { soort: 'uit', x: d.x, h: 0, doel: { x: M.kx + 40, h: terrainH(M.kx), face: 1 } };
+}
+// het teken: de host trekt bij elk bezoek aan de Water Court of de kelder open is (een knikkerzak, KVOOR.teken.kans) en
+// stuurt het mee met 'winkel' en 'arnUit' (kt); het geldt tot de Water Court dichtgaat (wcDicht)
+function kvoorTrek(){
+  if (!level || !level.kelderVoor) return false;
+  if (!kvoorZak.length){
+    const [raak, n] = KVOOR.teken.kans;
+    for (let i = 0; i < n; i++) kvoorZak.push(i < raak);
+    for (let i = kvoorZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [kvoorZak[i], kvoorZak[j]] = [kvoorZak[j], kvoorZak[i]]; }
+  }
+  return kvoorZak.pop();
+}
+function kvoorOpen(){ const C = typeof pvp !== 'undefined' && pvp && pvp.coop; return !!(kvoorLevel() && C && C.wc && C.kt); }
+// de vogels (of vleermuizen) om de punt van het paleis: achter = de helft van de ring achter de toren (voor het paleis
+// getekend), anders de voorste helft (erna). P: het paleis op het scherm (sx, top, ph, en de hoogte van de plaat)
+function kvoorTekenLucht(P, achter){
+  if (!kvoorOpen()) return;
+  const T = KVOOR.teken, k = P.ph / P.bronH, t = stadNu(), nacht = vlmAan();
+  const cx = P.sx + T.midden[0] * k, cy = P.top + T.midden[1] * k, n = nacht ? T.vleermuizen : T.reigers, span = T.span * H;
+  if (nacht){ vlmLaad(); if (!vlmMeta) return; }
+  else { const R = STAD_LUCHT.reiger; ctx.fillStyle = 'rgb(' + R.kleur.join(',') + ')'; ctx.strokeStyle = R.rand; ctx.lineWidth = Math.max(0.6, H / 900); }
+  for (let b = 0; b < n; b++){
+    const h = t * T.v + b * 2 * Math.PI / n, voor = Math.sin(h) > 0;
+    if (voor === achter) continue;
+    const x = cx + T.rx * k * Math.cos(h), y = cy + T.ry * k * Math.sin(h), d = 0.9 + 0.12 * Math.sin(h);   // achter iets kleiner
+    if (nacht){
+      const im = vlmBeeld('fladder', vlmLusI(t + b * 0.37, 24));
+      if (im) vlmTekenFrame(im, x, y + Math.sin(t * 5 + b) * span * 0.2, span * d, voor, 0, 1);   // voor vliegt hij naar rechts
+    } else { stadGierTeken(x, y, span * d, Math.sin(t * STAD_LUCHT.reiger.slag + b * 1.9) * 0.22); ctx.stroke(); }
+  }
 }
 
 // ---- de kelderzaal: een kelder als eigen level, met fakkels, een houten trap en traliedeuren ----
@@ -43889,7 +43924,10 @@ function stadAchter(sc, horizonY, groundY){
     // met achterTot vaagt het paleis weg voor de rand van de stad (de verste rij) zijn linkerkant bereikt: links van die
     // rand staan geen huizen meer onder zijn voet, en dan zweefde hij boven de savanne (door een gat tussen de huizen te zien)
     const pa = grens == null ? 1 : Math.max(0, Math.min(1, (sx - grensRand) / (pw * 0.5)));
+    const KP = { sx, top: voeten[0] + 0.01 * H - ph, ph, bronH: P.height };
+    kvoorTekenLucht(KP, true);                     // het teken van de kelder van voren (KVOOR): de vogels achter de toren
     if (pa > 0){ ctx.globalAlpha = pa; ctx.drawImage(P, sx, voeten[0] + 0.01 * H - ph, pw, ph); ctx.globalAlpha = 1; }
+    kvoorTekenLucht(KP, false);                    // en ervoor
   }
   if (grens != null && S.achterBeeld) stadAchterBeeld(S.achterBeeld, V, grensRand, groundY);   // links van de stad: een landschap (Ishmul)
   if (S.lucht && S.lucht.vogels === 'wit'){        // witte reigers in plaats van de gieren (Ishmul); 's nachts slapen ze
@@ -53299,7 +53337,7 @@ function arnHostStap(dt){
     if (A.r < ARN_COOP.rondes && A.t >= ARN_COOP.pauze) arnRondeZend(A.r + 1);
     else if (A.r >= ARN_COOP.rondes && A.t >= ARN_COOP.uitNa){
       const g = mpcWinkelGeheimKans(), kv = kivBesluit();
-      pvpZend({ t: 'arnUit', g, kv }); arnUit(g, kv);
+      pvp.coop.kt = kvoorTrek(); pvpZend({ t: 'arnUit', g, kv, kt: pvp.coop.kt ? 1 : 0 }); arnUit(g, kv);   // kt: de kelder (KVOOR)
     }
   }
 }
@@ -53433,7 +53471,7 @@ function arnOntvang(m){
   if (m.t === 'arnK'){ if (!pvp.host && C.arena){ C.arena.klaar = {}; for (const k in m.k) C.arena.klaar[k] = !!m.k[k]; } return true; }
   if (m.t === 'arnR'){ if (!pvp.host) arnRonde(m.r); return true; }
   if (m.t === 'arnW'){ if (!pvp.host) arnWin(m.r); return true; }
-  if (m.t === 'arnUit'){ if (!pvp.host) arnUit(m.g, m.kv); return true; }
+  if (m.t === 'arnUit'){ if (!pvp.host){ pvp.coop.kt = !!m.kt; arnUit(m.g, m.kv); } return true; }
   return false;
 }
 
@@ -97435,7 +97473,8 @@ function mpcHostStap(dt){
       // de Water Court ligt naast de straat, onder dezelfde lucht: daar blijft het dezelfde versie (wisselen doet het dan aan het begin van een ronde)
       const v = wcKaart() ? mpcVersieNu : mpcVersieNaWinkel(); C.winkelVersie = v;
       C.wcArena = arnCoopKomt();                      // na dit bezoek de arena (het ritme uit de lobby, ARN_COOP)?
-      pvpZend({ t: 'winkel', g, kv, v, ar: C.wcArena ? 1 : 0 }); mpcWinkelIn(g, kv);
+      C.kt = kvoorTrek();                             // de kelder van voren open (het teken boven het paleis, KVOOR)?
+      pvpZend({ t: 'winkel', g, kv, v, ar: C.wcArena ? 1 : 0, kt: C.kt ? 1 : 0 }); mpcWinkelIn(g, kv);
     }
     return;
   }
@@ -97899,7 +97938,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kistNieuw'){ if (!pvp.host) buitKistZet({ x: m.x, h: m.h, loot: m.l }, false); return true; }   // de baaskist (BUIT)
   if (m.t === 'kistNee'){ const k = kisten[m.i]; if (k){ k.mpWacht = false; if (!k.open) kistOpenBeeld(k); } flashHint('Too late: the chest is already open', 2500); return true; }
   if (m.t === 'geef'){ mpcGoudErbij(m.n, pvp.spelers.length > 2 ? 'from ' + mpSpelerNoem(m.p, true) : 'from your teammate'); return true; }
-  if (m.t === 'winkel'){ if (!pvp.host){ C.wcArena = !!m.ar; C.winkelGeheim = !!m.g; C.winkelKiv = m.kv || null; C.winkelVersie = m.v || null; if (laadWacht) C.winkelStraks = true; else mpcWinkelIn(m.g, m.kv); } return true; }
+  if (m.t === 'winkel'){ if (!pvp.host){ C.wcArena = !!m.ar; C.kt = !!m.kt; C.winkelGeheim = !!m.g; C.winkelKiv = m.kv || null; C.winkelVersie = m.v || null; if (laadWacht) C.winkelStraks = true; else mpcWinkelIn(m.g, m.kv); } return true; }
   if (m.t === 'kivep'){ C.kivEp = { i: m.i, kv: m.kv }; return true; }   // Kivuli in een level: wat de host besliste (mpEpKivStart)
   if (m.t === 'kivin'){ if (!pvp.host) kivBinnen(); return true; }     // Kivuli komt binnen (versie 2)
   if (m.t === 'kivtempel'){ if (!pvp.host) kivTempelStart(m.kv); return true; }
@@ -98667,7 +98706,7 @@ function wcOpen(wasDood){
 // de camera in een beeld zo'n 660 px naar links, want wie op 140 staat, staat dan vlak voor de rand
 let wcRandZak = false;
 function wcDicht(){
-  if (pvp && pvp.coop) pvp.coop.wc = null;
+  if (pvp && pvp.coop){ pvp.coop.wc = null; pvp.coop.kt = false; }   // kt: de kelder van voren gaat weer dicht (KVOOR)
   wachtDoe('wc', 'links');                            // de stadswacht kijkt weer de straat in (na de speerslag deed hij dat al)
   if (level){
     const open = level.rechtsWall != null;

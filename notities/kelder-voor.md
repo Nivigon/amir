@@ -9,6 +9,18 @@ naar de winkel van Duka, direct voor de toonbank (een gewone `bogen`, zoals de b
 `MPC_WINKEL_KAMER.toonbank + 60`: daar opent E de winkel). Voor de anderen is er geen E, en wie in de kamer is
 staat voor hen uit beeld (zoals in de winkel). De open stand zit nog niet in het spel.
 
+## Het teken: de kelder open voor iedereen
+
+Op verzoek (14-12-2026), een geheim voor de testers. Bij elk bezoek aan de Water Court trekt de host uit een knikkerzak
+(`kvoorTrek`, `KVOOR.teken.kans`, 1 op 4) of de kelder open is, en stuurt het mee met `winkel` en `arnUit` (`kt`, in
+`pvp.coop.kt`). Is hij open (`kvoorOpen`), dan cirkelen er drie witte reigers om de punt van de middelste toren van het
+paleis in de verte, 's nachts (`vlmAan`, waar ook de gewone reigers vleermuizen worden) twee vleermuizen, en heeft iedereen
+bij de kelder een E, tot de Water Court dichtgaat (`wcDicht` zet `kt` terug). De designer kan er altijd in. Het teken
+(`kvoorTekenLucht`, vanuit `stadAchter`) hangt aan het paleis, met zijn parallax: de helft van de ring achter de toren
+komt voor het paleis, de andere helft erna. Je ziet het vanaf het plein van Ishmul en het begin van de Water Court;
+verder op het hof staat het aquaduct ervoor. Bij de diepe nacht is de lucht zwart en zie je paleis noch vleermuizen.
+Niet in de README: het is een geheim.
+
 ## In de code (`KVOOR`)
 
 - `level.kelderVoor = { gevel }`: de aanbouw staat rechts tegen dat huis (`stadGevelMaat(..).right`, dus mee met de
