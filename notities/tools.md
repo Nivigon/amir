@@ -242,6 +242,20 @@ node tools/rooktest.js "Stad"          alleen de levels waarvan de naam dit beva
 node tools/rooktest.js --duur 12       zoveel seconden per level (standaard 8)
 ```
 
+## The Blind Strike uitspelen: tools/blindstrike_test.js
+
+Speelt de tutorial The Blind Strike (TUT_4) uit met een simpele speler in Chromium, op vaste 60 fps: de blind sweep en
+de rol-worp op de oefenpop, het reageren op de roep van de gids, de combo en de proefbandiet, tot onder de toegangspoort
+door. Meldt per station wanneer de gids verder ging en wat hij riep. FOUT als hij ergens 60 s blijft hangen, of bij een
+fout in de console of een 404. Draai hem na een wijziging aan de rol, de rol-worp, de stofveeg of de bandiet.
+
+```
+node tools/blindstrike_test.js               uitspelen
+node tools/blindstrike_test.js --fout        bij de proef eerst een steek en een rol-worp zonder stof (moeten afketsen)
+node tools/blindstrike_test.js --shots map   een schermafdruk bij elk station
+node tools/blindstrike_test.js --debug       elke seconde de stand
+```
+
 ## De GPU-crashtest: tools/gpu_crash_test.js
 
 Bootst na wat een Chromebook met 4 GB overkomt als het geheugen van de videochip volloopt: laadt een level, laat de

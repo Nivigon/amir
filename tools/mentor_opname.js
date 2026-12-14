@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// De opname van de mentor (The First Hunt, TUT_1, en met --level 2 The Spear, TUT_2): speelt het level met Amir en legt per beeld vast welk plaatje
+// De opname van de mentor (The First Hunt, TUT_1, met --level 2 The Spear, TUT_2, en met --level 3 The Blind Strike, TUT_4): speelt het level met Amir en legt per beeld vast welk plaatje
 // waar stond. Daaruit tekent het spel de mentor (zie "tutorial: de mentor" in de HTML en notities/tutorial.md).
 //
 // Per stuk (seg) staat hieronder een rij opdrachten: lopen tot een x, springen, kruipen, rollen, omdraaien en wachten.
@@ -19,8 +19,9 @@ const ROOT = path.dirname(__dirname);
 const args = process.argv.slice(2);
 // --level 2: tutorial 2 (The Spear, TUT_2), met een eigen spoor (mentor_spoor_2.json). Daarna tools/gids_bouw.py --spoor 2
 const LV = args.includes('--level') ? +args[args.indexOf('--level') + 1] : 1;
-const UIT = path.join(ROOT, LV === 2 ? 'design/tutorial/mentor_spoor_2.json' : 'design/tutorial/mentor_spoor.json');
-const NAAM = LV === 2 ? 'The Spear' : 'First Hunt';
+// --level 3: The Blind Strike (TUT_4), met mentor_spoor_3.json. Daarna tools/gids_bouw.py --spoor 3
+const UIT = path.join(ROOT, LV === 1 ? 'design/tutorial/mentor_spoor.json' : 'design/tutorial/mentor_spoor_' + LV + '.json');
+const NAAM = LV === 3 ? 'Blind Strike' : LV === 2 ? 'The Spear' : 'First Hunt';
 
 // de opdrachten. x is de wereld-x (Amir loopt naar links, dus negatief); `tot` loopt tot die x
 const START_1 = [ { tot: -450 }, { draai: 1 }, { idle: 0.6, stil: true }, { lus: 1 }, { idle: 2.6 } ];
@@ -60,7 +61,12 @@ const SEGS_1 = [
     { kruip: true, tot: -8825 }, { sprint: true, tot: -8890 }, { spring: 16, sprint: true, tot: -9290 },
     { spring: 16, sprint: true, tot: -9740 }, { spring: 16, sprint: true, tot: -10200 }, { draai: 1 }, { lus: 1 }, { idle: 3 } ]
 ];
-const START = LV === 2 ? START_2 : START_1, SEGS = LV === 2 ? SEGS_2 : SEGS_1;
+// The Blind Strike: naar de plek naast de oefenpop (-2000), en daarna naar de toegangspoort (de proefbandiet staat op -4250)
+const SEGS_3 = [
+  [ { tot: -1450 }, { draai: 1 }, { lus: 1 }, { idle: 2.6 } ],
+  [ { tot: -3500 }, { draai: 1 }, { lus: 1 }, { idle: 3 } ]
+];
+const START = LV === 3 ? START_1 : LV === 2 ? START_2 : START_1, SEGS = LV === 3 ? SEGS_3 : LV === 2 ? SEGS_2 : SEGS_1;
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png',
                 '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.css': 'text/css' };
@@ -155,6 +161,7 @@ function opname([START, SEGS]){
     const i = TUT_LEVELS.findIndex(l => l.name.includes(naam));
     const def = TUT_LEVELS[i];
     def._mentor = def.mentor; delete def.mentor;            // opnemen zonder mentor in beeld
+    delete def.spawns;                                     // zonder vijanden (The Blind Strike: de proefbandiet)
     delete def.zegels; delete def.speervallen;              // zonder val: hij mag niet geraakt worden (een raakbeeld kent gids_bouw.py niet)
     def.geenSpeer = true;                                  // en zonder speer: de beelden van Amir die gids_bouw.py kent (zoals in The First Hunt)
     setLevel(i, TUT_LEVELS); beginPlay('medium');
