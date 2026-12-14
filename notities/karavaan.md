@@ -37,7 +37,20 @@ de camera die naar beneden kijkt) staat in het project in `claude/kar_overval.md
 - **Sack o' Fangs** (op verzoek, 13-12-2026): twee zakken achterop de kar achter de kist (`KV.zak`). Bij alarm vallen ze
   eraf, naar achteren tollend, en uit elke zak kruipt een slang die de spelers aanvalt; de soort komt uit een knikkerzak
   van groen, zwart en knock (regel 16, `kvSlangTrek`), dus nooit twee dezelfde. De lege zak ligt nog even op zijn kant.
-- **Geluid**: `sounds/takelen.mp3` herhaald zolang de kar rijdt, zachter op afstand (`KV.hoor`) en uitgedoofd met het remmen.
+- **Geluid** (14-12-2026, `KV.wiel`, `kvWielStap`): de bestanden in `sounds/karavaan/` (zie de README daar). De loop
+  `rol_zand.wav` zolang de kar rijdt, naadloos via de AudioContext (`geluidAc`, een `AudioBufferSourceNode` met `loop`,
+  `kvLoopAan`), dus via `volMaster` en de schuif Sounds. Volume en een klein beetje toonhoogte (`KV.wiel.toon`) gaan mee met
+  `kv.v`, zachter op afstand (`KV.hoor`, `kvWielVer`), en bij vertrek komt hij in `KV.wiel.inloop` s op. Op de brug van
+  Ishmul waar hij stopt (`kvOpBrug`: een rivier met `brug: true` plus de oever, of de stenen boogbrug `BOOG`) vloeit hij in `KV.wiel.xf` s over naar `rol_brug.wav` (gelijke kracht) en
+  eraf weer terug; beide loops lopen naast elkaar, de mix kiest. Om de 1,6 tot 4,2 s (`KV.wiel.tussen`, een wisselende
+  tussentijd) een geluid uit een knikkerzak (`kivZak('kv_wiel')`, regel 16): `kraak1` tot `kraak3` elk twee keer, `hobbel`
+  een keer. `start.mp3` bij het vertrek (wacht naar rij), `stop.mp3` bij het begin van het remmen, ook bij het snelle remmen
+  van het alarm; staat hij stil, dan is de loop uit. Per bestand een eigen volume (`KV.wiel.vol`), want ze zijn niet even
+  hard gemixt. Een gast in Co-op doet hetzelfde met de stand van de host (`kvGastStap`, `kvVan`): de overgangen komen uit
+  wat er verandert (`kvW`). Proef: `node tools/karavaan_geluid_test.js` (een gewone rit en een met alarm in Stad 20).
+- **Stof rond de wielen** (`kvWielStof`, `KV.wiel.stof`): kleine wolkjes (`puffWorld`) bij elk wiel, meer naarmate hij
+  harder rijdt, naar achteren geschopt; bij het remmen meer en naar voren (de wielen slepen), op de brug weinig (steen),
+  niets als hij stilstaat. Ook bij een gast.
 
 ## Stap 2: naar de daken
 

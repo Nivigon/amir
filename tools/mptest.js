@@ -636,7 +636,9 @@ async function karavaanProef(R){
   meld(await tot(G.page, () => kv.fase !== 'wacht' && kvTrapAlfa() < 0.5, null, 4000), 'gast: de kar rijdt, de opstapjes weg');
   for (const r of R) meld(await tot(r.page, () => hintEl.classList.contains('gone'), null, 3000), r.wie + ': de tekst is weg');
   meld(await tot(G.page, () => kv.x > -4000 && bandieten.length === 2 && hyenas.length === 4 && schildmannen.length === 2 && kruisbogen.length === 2, null, 15000), 'gast ziet de kar en het konvooi (' + await G.page.evaluate(() => JSON.stringify({ x: Math.round(kv.x), b: bandieten.length, h: hyenas.length, s: schildmannen.length, k: kruisbogen.length })) + ')');
+  meld(await tot(G.page, () => kvW.kv === kv && kvW.fase === 'rij' && !kvW.remGehad && Object.keys(kvW.buf).length === 8, null, 4000), 'gast: het wielgeluid volgt de rit (KV.wiel, ' + await G.page.evaluate(() => Object.keys(kvW.buf).length) + ' buffers)');
   meld(await tot(H.page, () => kv.fase === 'staat', null, 30000), 'de kar staat op de brug (' + await H.page.evaluate(() => Math.round(kv.x)) + ', alarm ' + await H.page.evaluate(() => kv.alarm) + ')');
+  for (const r of R) meld(await tot(r.page, () => kvW.remGehad && !kvW.loop, null, 3000), r.wie + ': geremd (stop.mp3) en geen rolgeluid meer');
   for (const r of R) meld(await r.page.evaluate(() => kvCamAan()), r.wie + ': de camera kijkt omlaag (camY ' + await r.page.evaluate(() => Math.round(camY)) + ')');
   if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'kv_' + r.wie + '.png') });
   await G.page.evaluate(() => { world = -2500; ph = 0; });   // de gast springt horizontaal van het dak, de straat op
