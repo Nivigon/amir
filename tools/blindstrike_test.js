@@ -104,7 +104,7 @@ function speler(opties){
       if (m.rf.fase === 'roep'){ if (naar(pop.x + 400, 30)) { if (m.rf.roep === 'stof') stof(); else rolWorp(); } return; }
       naar(pop.x + 400); return;
     }
-    if (pop && st.combo && m.cb && spear){
+    if (pop && st.combo && m.cb && spear && m.deel >= mentorDelen(st).length - 1){
       if (m.cb.fase === 'wacht' && stofKoel <= 0){ if (naar((pop.x0 != null ? pop.x0 : pop.x) + 380, 25) && (!pop.heen || Math.abs(pop.x - world) < 410)) stof(); return; }
       if (m.cb.fase === 'open'){                       // meteen rollen vanaf de plek, zoals een mens het doet
         const d = world - pop.x;                         // eerst een paar stappen terug: de rol neemt je 340 px mee
