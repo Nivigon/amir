@@ -45,6 +45,15 @@ Het wachtwoord van de designer gaat als hash mee (`TLOG.ww`); dat is een lichte 
 
 Namen om op te grepen: `PP`, `pp`, `ppHeeft`, `ppVraag`, `ppKoop`, `ppWinVul`, `ppTesters`.
 
+## Verdiende titels: Snake Stiller (`PP.verdiend`, 14-12-2026)
+
+Een titel die je niet kunt kopen of rollen maar verdient: **Snake Stiller**, voor de Challenge van The Snake Pit op Hard (zie
+`notities/arenameester.md`, "De Challenge"). In de shop staat onder Titles een blok **Earned titles** met elke verdiende titel:
+op slot met hoe je hem krijgt, of goud met Wear. Gehaald staat hij ook gewoon tussen je titels (goud gerand, `.ppnaam.verdiend`).
+Het script zet `titel:Snake Stiller` in je bezit bij `slang:hard` (actie `pp_slang`, stap 4 hieronder); tot dan telt hij op het
+apparaat waar je hem haalde (`ppTitels` kijkt ook naar `slangHeeft('hard')`). Rollen (`ppTitelRol`) kiest alleen uit `PP.titels`.
+Een nieuwe verdiende titel: een regel in `PP.verdiend` en een plek waar het spel hem geeft (in het script en in het spel).
+
 ## De Rosa Jihad Bomber (`BOMMER`, 11-12-2026)
 
 Op verzoek van de opdrachtgever: een grapje voor 1 punt (`PP.prijs.bommer`, en `bommer: 1` in `PP_PRIJS` van het script, anders weigert
@@ -231,7 +240,37 @@ function ppPost(h){
 }
 ```
 
-4. Opslaan, en dan **Implementeren, Implementaties beheren**, potloodje bij de bestaande implementatie, **Versie: Nieuwe
+4. **The Snake Pit** (14-12-2026, `SLANG_OPSLAG` in het spel): in `ppPost`, direct boven de regel
+   `if (h.soort !== 'pp_koop') return { ok: false };`:
+
+```js
+  if (h.soort === 'pp_slang') return ppSlang(h);
+```
+
+   en onderaan het script:
+
+```js
+// ---- The Snake Pit: wat een tester gehaald heeft (de lessen en de Challenge), gratis in zijn bezit (SLANG_OPSLAG in het spel) ----
+// Hard geeft ook de titel Snake Stiller, die niet te koop is
+const PP_SLANG = ['slang:les1', 'slang:les2', 'slang:les3', 'slang:easy', 'slang:normal', 'slang:hard'];
+function ppSlang(h){
+  const naam = ppNorm(h.naam), item = String(h.item || '');
+  if (!naam || naam === 'designer' || PP_SLANG.indexOf(item) < 0) return { ok: false };
+  return ppMetLock(() => {
+    const sh = ppTab(), r = ppZoek(sh, naam);
+    if (r < 0) return { ok: false, fout: 'pin' };
+    const o = ppLees(sh, r);
+    if (!o.pin || String(h.pin || '') !== o.pin) return { ok: false, fout: 'pin' };
+    const erbij = item === 'slang:hard' ? [item, 'titel:Snake Stiller'] : [item];
+    let nieuw = false;
+    for (const x of erbij) if (o.bezit.indexOf(x) < 0){ o.bezit.push(x); nieuw = true; }
+    if (nieuw) ppSchrijf(sh, r, o);
+    return ppUit(o);
+  });
+}
+```
+
+5. Opslaan, en dan **Implementeren, Implementaties beheren**, potloodje bij de bestaande implementatie, **Versie: Nieuwe
    versie**, Implementeren (zo blijft de URL in `TLOG.url` hetzelfde).
 
 Nagemeten met dit script in een nagebootste Sheet en het spel in Chromium: verdienen (ook een dubbele regel die niet telt),

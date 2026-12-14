@@ -667,6 +667,21 @@
   #ppcadeau b{font-size:22px;color:var(--gold)}
   #ppcadeau p{margin:10px 0;font-size:15px}
   #ppcadeau .ppgroet{font-style:italic}
+  /* de verdiende titel Snake Stiller (SLANG_OPSLAG): de kaart als hij binnen is, en de titels in de shop die je niet kunt kopen */
+  #slangtitel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(400px,84vw);background:radial-gradient(circle at 50% 0,rgba(90,60,20,.97),rgba(20,12,6,.97) 70%);border:2px solid var(--gold);border-radius:14px;padding:20px 22px;text-align:center;color:#f2e8d5;box-shadow:0 0 0 4px rgba(231,173,82,.18),0 8px 40px rgba(0,0,0,.65);animation:slangtitelin .5s ease-out}
+  #slangtitel small{display:block;letter-spacing:.28em;text-transform:uppercase;font-size:11px;color:var(--gold)}
+  #slangtitel b{display:block;font-size:30px;color:#ffd25a;margin:6px 0 4px;text-shadow:0 2px 0 #3a2210}
+  #slangtitel p{margin:10px 0;font-size:15px}
+  #slangtitel .slanghoe{font-size:13px;opacity:.85}
+  #slangtitel button{margin-top:6px}
+  @keyframes slangtitelin{from{transform:translate(-50%,-50%) scale(.7);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+  .ppnaam.verdiend{border-color:var(--gold);color:#ffd25a}
+  .ppverdienrij{display:flex;flex-direction:column;gap:6px}
+  .ppverdien{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px dashed rgba(231,173,82,.5);border-radius:8px;background:rgba(40,25,13,.5)}
+  .ppverdien b{white-space:nowrap}
+  .ppverdien span{flex:1;font-size:12px;opacity:.85}
+  .ppverdien.heeft{border-style:solid;border-color:var(--gold)}
+  .ppverdien.heeft b{color:#ffd25a}
   #ppwin .ppkop{display:flex;align-items:center;gap:10px}
   #ppwin .ppkop b{font-size:18px;color:var(--gold)}
   #ppwin .ppkop span{flex:1;font-size:13px}
@@ -52602,7 +52617,9 @@ function amPaneel(tekst, n, keuze, verder){
   rr(tx, ny, nw, nh, nh * 0.18); ctx.fillStyle = ng; ctx.fill(); ctx.lineWidth = Math.max(1.5, fs * 0.08); ctx.strokeStyle = '#3a2210'; ctx.stroke();
   ctx.fillStyle = '#3a2210'; ctx.fillText(naam, tx + fs * 0.7, ny + nh / 2 + 1);
   // de keuzes rechts: twee rijen, de gekozen rij licht op en draagt de E; tijdens het blok komen ze op (keuze.klaar)
-  const kw = keuze ? Math.min(w * 0.32, fs * (nk > 2 ? 12.5 : 10.5)) : 0, kx0 = x + w - kw - h * 0.12;
+  ctx.font = Math.round(fs * 0.92) + 'px "Bree Serif", Georgia, serif';
+  const kLang = keuze ? Math.max(...keuze.opties.map(t => ctx.measureText(t).width)) : 0;   // de langste keuze past erin (de Challenge)
+  const kw = keuze ? Math.min(w * 0.45, Math.max(fs * 10.5, kLang + h0 * 0.42 + fs * 1.2)) : 0, kx0 = x + w - kw - h * 0.12;
   ctx.font = fs + 'px "Bree Serif", Georgia, serif';
   const regels = amTekstRegels(tekst, (keuze ? kx0 - h * 0.12 : x + w - h * 0.14) - tx).slice(0, 4);
   ctx.fillStyle = '#f6e8c8'; amTkDeel(regels, n).forEach((l, i) => { if (l) ctx.fillText(l, tx, y + h0 * 0.3 + i * fs * 1.38); });
@@ -52694,18 +52711,22 @@ function amNaTeken(groundY, scale, cx){
 // De derde tutorial (Rites of the Hunt): de lege arena, Mfalme Mchanga boven op de looprand helemaal links, Amir rechts. Een
 // ronde per slang: hij legt hem uit in pagina's (het gesprek van AM, van overal te lezen) en vraagt Ready? (Not yet of
 // Fight!). Dan gaat een beestenpoort open en komt de slang eruit (uit het donker, amIn). Alles dood: Round won!, en hij
-// vraagt wat je wilt: een ronde opnieuw of de volgende (de keuzelijst groeit met wat je gedaan hebt, onthouden in
-// AM_LES.sleutel). Ga je dood, dan geen doodscherm: na de val begint het level opnieuw (restart) en zegt hij "Don't worry,
-// try again!" bij dezelfde ronde. Not yet of Esc: hij wacht; loop naar hem toe en E praat weer. De slangen zijn de gewone
-// (zwart, knock, fosfor), alleen met een naam van de arenameester: Nightfang, Moonwind Viper (uit het fictieve
-// Rwenzara-gebergte) en Stoneglow.
+// vraagt wat je wilt: een ronde opnieuw of de volgende. Ga je dood, dan geen doodscherm: na de val begint het level opnieuw
+// (restart) en zegt hij "Don't worry, try again!" bij dezelfde ronde. Not yet of Esc: hij wacht; loop naar hem toe en E
+// praat weer. De slangen zijn de gewone (zwart, knock, fosfor), met een naam van de arenameester: Nightfang, Moonwind Viper
+// (uit het fictieve Rwenzara-gebergte) en Stoneglow.
+// De Challenge (Tom, 14-12-2026): zijn alle drie de lessen gehaald, dan kies je bij hem een les of de Challenge, drie rondes
+// op Easy (elke ronde een andere slang), Normal (twee tegelijk) of Hard (alle drie de poorten, en een zandslang loopt mee). Wie
+// slangen het worden beslist een knikkerzak (regel 16). Dood in de Challenge: terug naar zijn menu. Hard gehaald geeft de
+// titel Snake Stiller (SLANG_OPSLAG). Wat je gehaald hebt staat op je testernaam in de Sheet (pp_slang) en op het apparaat.
 const AM_LES = {
-  sleutel: 'amir.slangLes',     // hoeveel rondes ooit gewonnen (0 tot 3): die mag je opnieuw kiezen
+  sleutel: 'amir.slangLes',     // hoeveel rondes van de les ooit gewonnen (0 tot 3), op dit apparaat (zie ook SLANG_OPSLAG)
   begin: 1.2,                   // zoveel s nadat het level speelt begint hij te praten
-  dicht: 1.8,                   // zoveel s nadat de slang eruit is zakt het hek weer dicht
+  dicht: 1.8,                   // zoveel s nadat de laatste slang uit een poort is zakt het hek weer dicht
   wonNa: 2.4,                   // zoveel s na de laatste kill vraagt hij wat je wilt
-  doodNa: 1.0,                  // zoveel s nadat Amir ligt begint de ronde opnieuw (geen doodscherm)
-  // de rondes: welke slang, uit welke poort (0 links, 1 midden, 2 rechts) en wanneer na Fight!
+  tussen: 3.2,                  // de Challenge: zoveel s tussen twee rondes
+  doodNa: 1.0,                  // zoveel s nadat Amir ligt begint het opnieuw (geen doodscherm)
+  // de rondes van de les: welke slang, uit welke poort (0 links, 1 midden, 2 rechts) en wanneer na Fight!
   rondes: [
     { naam: 'Nightfang', slang: 'zwart', uit: [ {poort: 1, na: 0.8} ],
       pag: ['First, the one that kills. The Nightfang. Many wives in Ishmul wear black because of this one.',
@@ -52727,6 +52748,15 @@ const AM_LES = {
             'Their own venom wakes up and turns them to stone. But look at them, little one! Turn your back and nothing happens.'],
       win: 'You have met all my snakes and you still walk. Remember this name, sand: Amir!' }
   ],
+  // de Challenge: per moeilijkheid hoeveel poorten per ronde en uit welke soorten de knikkerzak trekt (een groep Stoneglow telt
+  // als een slang, en er komt hooguit een groep per ronde: elke soort zit een keer in de zak van een ronde). Hard: de drie
+  // gevaarlijke uit de drie poorten, en de zandslang (groen) loopt elke ronde mee uit een van die poorten (vier slangen).
+  challenge: {
+    rondes: 3,
+    easy:   { naam: 'Easy',   poorten: 1, soorten: ['groen', 'zwart', 'knock', 'fosfor'], perChallenge: true },
+    normal: { naam: 'Normal', poorten: 2, soorten: ['groen', 'zwart', 'knock', 'fosfor'] },
+    hard:   { naam: 'Hard',   poorten: 3, soorten: ['zwart', 'knock', 'fosfor'], zandErbij: true }
+  },
   tekst: {
     intro: ['So, the little hunter wants to learn. Good. The sand is a patient teacher... I am not.',
             'The sand snake you already know. It bites, it dies. Boring!',
@@ -52735,10 +52765,23 @@ const AM_LES = {
     terug: 'You again! Good. Which snake do you want to meet today?',
     weer: 'Back already? Good. Which snake?',
     verder: 'What now? The same snake again, or the next one?',
-    alles: 'Want to dance with one of them again?',
     dood: "Ha! It got you. Don't worry, little one. Try again!",
     nee: 'Take your time. Come to me when you are ready.',
-    open: 'Open the gate!'
+    open: 'Open the gate!',
+    // de Challenge
+    chOpen: 'You know my snakes now. But do they know you? From today I have a Challenge for you. More gates, more snakes.',
+    hoofd: 'What do you want, little one? A lesson, or my Challenge?',
+    hoofdTerug: 'You again! The sand missed you. A lesson, or my Challenge?',
+    lesKies: 'Which snake?',
+    ch: ['My Challenge. Three rounds, and I choose the snakes. You only choose how much you can take.',
+         'Easy: one snake each round, every round a different one. Normal: two at a time. Hard: all three gates, and a sand snake comes along for the dance.',
+         'Win on Hard, and all of Ishmul will call you Snake Stiller. That title you cannot buy, little one. Only Hard gives it.'],
+    chRonde: 'Again! Open the gates!',
+    chDood: 'Ha! The snakes win this time. Get up, and choose again.',
+    chWin: { easy: 'Easy, yes. But you did it! Now, are you ready for Normal?',
+             normal: 'Two at a time, and you still stand! Hard is waiting for you...',
+             hard: 'Hard! All my gates, all my snakes... and you still stand. From today you are the Snake Stiller!' },
+    chNa: 'Again? Or something else?'
   }
 };
 let amLesS = null;                                     // de stand van de les; blijft over een restart heen (na de dood)
@@ -52746,20 +52789,35 @@ function amLesLv(){ return !!(level && level.arenaMeester && level.arenaMeester.
 function amLes(){ return amLesLv() && !!am && !!amLesS && amLesS.lv === level; }
 // hoe hoog hij staat: op de looprand (in de les), in schermpixels
 function amHoog(scale){ return amLesLv() && arnMeta ? (arnMeta.looprand - ARN.zak) * CHAR_H * scale / arnMeta.amir : 0; }
-function amLesGedaan(){ try { return Math.max(0, Math.min(AM_LES.rondes.length, parseInt(localStorage.getItem(AM_LES.sleutel) || '0', 10) || 0)); } catch (e) { return 0; } }
-function amLesGedaanZet(n){ if (n > amLesGedaan()) try { localStorage.setItem(AM_LES.sleutel, String(n)); } catch (e) {} }
+function amLesGedaan(){
+  let n = 0; try { n = parseInt(localStorage.getItem(AM_LES.sleutel) || '0', 10) || 0; } catch (e) {}
+  for (let i = 1; i <= AM_LES.rondes.length; i++) if (slangHeeft('les' + i)) n = Math.max(n, i);   // ook van een ander apparaat (de Sheet)
+  return Math.max(0, Math.min(AM_LES.rondes.length, n));
+}
+function amLesGedaanZet(n){
+  if (n > amLesGedaan()) try { localStorage.setItem(AM_LES.sleutel, String(n)); } catch (e) {}
+  slangZet('les' + n);
+}
+function amChOpen(){ return amLesGedaan() >= AM_LES.rondes.length || ppDesigner(); }   // de Challenge, na alle drie de lessen
 function amLesBouw(){
   const oud = amLesS && amLesS.lv === level ? amLesS : null;   // na de dood: dezelfde ronde, en hij zegt "try again"
-  amLesS = { lv: level, r: oud ? oud.r : 0, na: oud ? oud.na : null, begon: false, pag: [], opties: [], keuzes: [], uit: [], lijst: [], doodT: 0 };
+  amLesS = { lv: level, r: oud ? oud.r : 0, na: oud ? oud.na : null, begon: false, pag: [], opties: [], keuzes: [], uit: [], lijst: [], doodT: 0, ch: null };
   am.fase = 'idle'; am.anim = 'idle'; am.flip = true;
+  if (!oud) slangSync();                               // wat deze testernaam al gehaald heeft, uit de Sheet (SLANG_OPSLAG)
 }
-// de keuzelijst: Not yet en elke ronde tot de eerste die je nog niet won
+// de keuzelijsten
+const AM_NEE = { t: 'Not yet', f: 'nee' };
 function amLesRondes(){
-  const g = amLesGedaan(), k = [{ t: 'Not yet', f: 'nee' }];
+  const g = amLesGedaan(), k = [AM_NEE];
   AM_LES.rondes.forEach((R, i) => { if (i <= g) k.push({ t: R.naam + (i >= g ? '  (new)' : ''), f: 'ronde', r: i }); });
   return k;
 }
-function amLesVecht(){ return [{ t: 'Not yet', f: 'nee' }, { t: 'Fight!', f: 'vecht' }]; }
+function amLesHoofd(){ return [AM_NEE, { t: 'A lesson', f: 'lessen' }, { t: 'The Challenge', f: 'ch' }]; }
+function amChKeuzes(){
+  return [AM_NEE].concat(['easy', 'normal', 'hard'].map(d => ({ f: 'chGa', d,
+    t: AM_LES.challenge[d].naam + (d === 'hard' ? '  (title: Snake Stiller)' : '') + (slangHeeft(d) ? '  ✓' : '') })));
+}
+function amLesVecht(){ return [AM_NEE, { t: 'Fight!', f: 'vecht' }]; }
 function amLesPraat(pag, keuzes){
   const L = amLesS; L.pag = pag; L.keuzes = keuzes; L.opties = keuzes.map(k => k.t);
   amNaarAmir(); am.cur = 0; am.zeg = ''; am.zegT = 0;
@@ -52769,8 +52827,14 @@ function amLesPraat(pag, keuzes){
 function amLesOpen(soort){
   const L = amLesS, g = amLesGedaan(), T = AM_LES.tekst, R = AM_LES.rondes[L.r];
   if (soort === 'dood') return amLesPraat([T.dood, T.klaar], amLesVecht());
-  if (soort === 'gewonnen') return amLesPraat([R.win, L.r === AM_LES.rondes.length - 1 ? T.alles : T.verder], amLesRondes());
-  if (!g){ L.r = 0; return amLesPraat((soort === 'start' ? T.intro : []).concat(AM_LES.rondes[0].pag, [T.klaar]), amLesVecht()); }
+  if (soort === 'chDood') return amLesPraat([T.chDood], amLesHoofd());
+  if (soort === 'chWin') return amLesPraat([T.chWin[L.chKlaar], T.chNa], amLesHoofd());
+  if (soort === 'gewonnen'){
+    if (amChOpen()) return amLesPraat([R.win].concat(L.chNieuw ? [T.chOpen, T.hoofd] : [T.chNa]), amLesHoofd());
+    return amLesPraat([R.win, T.verder], amLesRondes());
+  }
+  if (!g && !ppDesigner()){ L.r = 0; return amLesPraat((soort === 'start' ? T.intro : []).concat(AM_LES.rondes[0].pag, [T.klaar]), amLesVecht()); }
+  if (amChOpen()) return amLesPraat([soort === 'start' ? T.hoofdTerug : T.hoofd], amLesHoofd());
   amLesPraat([soort === 'start' ? T.terug : T.weer], amLesRondes());
 }
 // E bij hem (in de les alleen als je onder hem staat, of tijdens het gesprek)
@@ -52781,15 +52845,41 @@ function amLesE(){
   amLesOpen('terug'); return true;
 }
 function amLesKies(i){
-  const k = amLesS.keuzes[i]; if (!k) return;
+  const k = amLesS.keuzes[i], T = AM_LES.tekst; if (!k) return;
   if (k.f === 'nee') return amNee();
-  if (k.f === 'ronde'){ amLesS.r = k.r; amTkAf(); return amLesPraat(AM_LES.rondes[k.r].pag.concat([AM_LES.tekst.klaar]), amLesVecht()); }
-  // Fight!: hij roept de poort open, de banner zegt welke slang
-  const R = AM_LES.rondes[amLesS.r];
-  amStil(); amNaLus('praatUit'); amFase('vecht');
-  am.zeg = AM_LES.tekst.open; am.zegT = 2.4; amTkZet(am.zeg, 0);
-  am.banner = R.naam; am.bannerSub = 'Round ' + (amLesS.r + 1) + ' of ' + AM_LES.rondes.length; am.bannerT = 3.6;
-  amLesS.uit = R.uit.map(u => ({ poort: u.poort, na: u.na, st: null, t: 0 })); amLesS.lijst = [];
+  if (k.f === 'ronde'){ amLesS.r = k.r; return amLesPraat(AM_LES.rondes[k.r].pag.concat([T.klaar]), amLesVecht()); }
+  if (k.f === 'lessen') return amLesPraat([T.lesKies], amLesRondes());
+  if (k.f === 'ch') return amLesPraat(T.ch, amChKeuzes());
+  if (k.f === 'chGa'){ amLesS.ch = { d: k.d, ronde: 0, plan: amChPlan(k.d) }; return amLesRondeStart(); }
+  amLesS.ch = null; amLesRondeStart();                 // Fight!: een ronde van de les
+}
+// een ronde begint: hij roept de poort open, de banner zegt welke slang (of welke ronde van de Challenge)
+function amLesRondeStart(){
+  const L = amLesS, ch = L.ch;
+  amStil(); if (am.anim === 'praat' || am.anim === 'praatIn') amNaLus('praatUit'); amFase('vecht');
+  am.zeg = ch && ch.ronde ? AM_LES.tekst.chRonde : AM_LES.tekst.open; am.zegT = 2.4; amTkZet(am.zeg, 0);
+  if (ch){
+    am.banner = 'Challenge: ' + AM_LES.challenge[ch.d].naam; am.bannerSub = 'Round ' + (ch.ronde + 1) + ' of ' + AM_LES.challenge.rondes;
+    L.uit = ch.plan[ch.ronde].map(u => Object.assign({ st: null, t: 0 }, u));
+  } else {
+    const R = AM_LES.rondes[L.r];
+    am.banner = R.naam; am.bannerSub = 'Round ' + (L.r + 1) + ' of ' + AM_LES.rondes.length;
+    L.uit = R.uit.map(u => ({ poort: u.poort, na: u.na, k: R.slang, st: null, t: 0 }));
+  }
+  am.bannerT = 3.6; L.lijst = [];
+}
+// het plan van een Challenge: per ronde wie uit welke poort komt, met knikkerzakken (regel 16, kivZak met een eigen naam).
+// Easy trekt de drie soorten van de hele Challenge in een keer (elke ronde een andere); Normal en Hard per ronde.
+function amChPlan(d){
+  const C = AM_LES.challenge, D = C[d], plan = [], zak = (naam, lijst) => { kivZakken['sp_' + naam] = null; return () => kivZak('sp_' + naam, lijst); };
+  const heel = D.perChallenge ? zak(d, D.soorten) : null;
+  for (let r = 0; r < C.rondes; r++){
+    const soort = heel || zak(d + r, D.soorten), poort = zak('poort' + d + r, [0, 1, 2]), uit = [];
+    for (let i = 0; i < D.poorten; i++) uit.push({ poort: poort(), k: soort(), na: 0.8 + 0.7 * i });
+    if (D.zandErbij){ const u = uit[Math.floor(Math.random() * uit.length)]; uit.push({ poort: u.poort, k: 'groen', na: u.na + 0.7 }); }   // de zandslang loopt mee uit een van de poorten
+    plan.push(uit);
+  }
+  return plan;
 }
 function amLesNee(){
   if (am.anim === 'praat' || am.anim === 'praatIn') amNaLus('praatUit');
@@ -52808,31 +52898,82 @@ function amLesStap(dt){
   const L = amLesS, f = am.fase;
   if (!L) return;
   if (f === 'idle' && am.anim === 'idle') amNaarAmir();   // hij houdt Amir in het oog
-  // het begin: hij praat vanzelf (na de dood: try again, bij dezelfde ronde)
-  if (!L.begon && f === 'idle' && am.speelT >= AM_LES.begin && !dead){ L.begon = true; amLesOpen(L.na === 'dood' ? 'dood' : 'start'); L.na = null; }
-  // dood: geen doodscherm, na de val begint het opnieuw (restart, amLesBouw houdt de ronde vast)
+  // het begin: hij praat vanzelf (na de dood: try again, of in de Challenge terug naar zijn menu)
+  if (!L.begon && f === 'idle' && am.speelT >= AM_LES.begin && !dead){ L.begon = true; amLesOpen(L.na || 'start'); L.na = null; }
+  // dood: geen doodscherm, na de val begint het opnieuw (restart, amLesBouw houdt de stand vast)
   if (dead){
     L.doodT += dt;
     const lig = neer ? neerDuur(neer.set) + AM_LES.doodNa : 2.5;
-    if (L.doodT >= lig){ L.na = f === 'vecht' ? 'dood' : null; restart(); }
+    if (L.doodT >= lig){ L.na = f === 'vecht' || f === 'tussen' ? (L.ch ? 'chDood' : 'dood') : null; L.ch = null; restart(); }
     return;
   }
   if (f === 'vecht'){
-    const R = AM_LES.rondes[L.r];
     for (const u of L.uit){
-      if (u.st === null && am.faseT >= u.na){ u.st = 'op'; am.poortDoel[u.poort] = 1; amHek(); }
-      else if (u.st === 'op' && am.poort[u.poort] >= 0.85){ u.st = 'uit'; u.t = 0; amLesSpawn(u.poort, R.slang); }
-      else if (u.st === 'uit' && (u.t += dt) >= AM_LES.dicht){ u.st = 'dicht'; am.poortDoel[u.poort] = 0; amHek(); }
+      if (u.st === null && am.faseT >= u.na){ u.st = 'wacht'; if (am.poortDoel[u.poort] < 1){ am.poortDoel[u.poort] = 1; amHek(); } }
+      else if (u.st === 'wacht' && am.poort[u.poort] >= 0.85){ u.st = 'uit'; u.t = 0; amLesSpawn(u.poort, u.k); }
+      else if (u.st === 'uit') u.t += dt;
     }
-    if (L.uit.every(u => u.st === 'uit' || u.st === 'dicht') && !L.lijst.some(amLesLeeft)){
-      amFase('gewonnen'); amLesGedaanZet(L.r + 1);
-      const laatst = L.r === AM_LES.rondes.length - 1;
-      if (laatst) tutGehaald(2);                    // het vinkje op The Snake Pit (Rites of the Hunt)
-      am.banner = laatst ? 'Snake Pit conquered!' : 'Round won!'; am.bannerSub = R.naam; am.bannerT = 3.6;
-      for (const u of L.uit) if (u.st !== 'dicht'){ u.st = 'dicht'; am.poortDoel[u.poort] = 0; }
+    for (let i = 0; i < 3; i++){                       // een poort zakt dicht als alles eruit is wat eruit moest
+      const U = L.uit.filter(u => u.poort === i);
+      if (U.length && am.poortDoel[i] > 0 && U.every(u => u.st === 'uit' && u.t >= AM_LES.dicht)){ am.poortDoel[i] = 0; amHek(); }
     }
+    if (L.uit.every(u => u.st === 'uit') && !L.lijst.some(amLesLeeft)) amLesRondeKlaar();
   }
-  if (f === 'gewonnen' && am.faseT >= AM_LES.wonNa) amLesOpen('gewonnen');
+  if (f === 'tussen' && am.faseT >= AM_LES.tussen){ L.ch.ronde++; amLesRondeStart(); }
+  if (f === 'gewonnen' && am.faseT >= AM_LES.wonNa) amLesOpen(L.chKlaar ? 'chWin' : 'gewonnen');
+}
+function amLesRondeKlaar(){
+  const L = amLesS, ch = L.ch;
+  am.poortDoel = [0, 0, 0];
+  if (ch){
+    const C = AM_LES.challenge;
+    if (ch.ronde + 1 < C.rondes){ amFase('tussen'); am.banner = 'Round won!'; am.bannerSub = 'Round ' + (ch.ronde + 2) + ' of ' + C.rondes + ' is coming'; am.bannerT = 3.6; return; }
+    amFase('gewonnen'); L.chKlaar = ch.d; L.ch = null;
+    const nieuw = !slangHeeft(ch.d);
+    slangZet(ch.d);
+    am.banner = 'Challenge won!'; am.bannerSub = C[ch.d].naam + (ch.d === 'hard' ? '  |  Title earned: Snake Stiller' : ''); am.bannerT = 3.6;
+    if (ch.d === 'hard' && nieuw) slangTitelToon();
+    return;
+  }
+  const R = AM_LES.rondes[L.r], laatst = L.r === AM_LES.rondes.length - 1, chWas = amChOpen();
+  amFase('gewonnen'); L.chKlaar = null;
+  amLesGedaanZet(L.r + 1);
+  L.chNieuw = !chWas && amChOpen();                     // net de laatste les: de Challenge gaat open
+  if (laatst) tutGehaald(2);                            // het vinkje op The Snake Pit (Rites of the Hunt)
+  am.banner = laatst ? 'Snake Pit conquered!' : 'Round won!'; am.bannerSub = R.naam + (L.chNieuw ? '  |  The Challenge is open' : ''); am.bannerT = 3.6;
+}
+
+// ---- wat je in The Snake Pit gehaald hebt, op je testernaam (SLANG_OPSLAG, Tom, 14-12-2026) ----
+// De lessen (les1 tot les3) en de Challenge (easy, normal, hard) staan als `slang:<item>` in je bezit in de Sheet (het tabblad
+// Play Points, via de actie pp_slang van het Apps Script, zie notities/play-points.md) en daarnaast op dit apparaat. Wat hier
+// staat en nog niet in de Sheet, stuurt slangSync na. Het script zet bij slang:hard ook de titel Snake Stiller in je bezit;
+// tot het zover is telt de titel op dit apparaat al (ppTitels). Wie geen testernaam heeft (de designer) houdt het op het apparaat.
+const SLANG_OPSLAG = { key: 'amir.slangGehaald', titel: 'Snake Stiller' };
+function slangLokaal(){ try { const a = JSON.parse(localStorage.getItem(SLANG_OPSLAG.key) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function slangHeeft(item){ return slangLokaal().includes(item) || (pp.van === ppNaam() && pp.bezit.includes('slang:' + item)); }
+function slangZet(item){
+  const L = slangLokaal(); if (!L.includes(item)){ L.push(item); try { localStorage.setItem(SLANG_OPSLAG.key, JSON.stringify(L)); } catch (e) {} }
+  slangSync();
+}
+let slangSyncBezig = false;
+function slangSync(){
+  const naam = ppNaam();
+  if (!naam || ppDesigner() || slangSyncBezig || typeof TLOG === 'undefined' || !TLOG.url) return;
+  slangSyncBezig = true;
+  ppVraag(true).then(() => {
+    if (pp.fout || !pp.pin) return;
+    const mist = slangLokaal().filter(x => !pp.bezit.includes('slang:' + x));
+    return mist.reduce((p, x) => p.then(() => ppPost({ soort: 'pp_slang', naam, pin: pp.pin, item: 'slang:' + x }).then(a => { if (a && a.ok) ppAntwoord(a); })), Promise.resolve());
+  }).catch(() => {}).then(() => { slangSyncBezig = false; });
+}
+// de titel is binnen: een kaart midden in beeld, zoals het cadeau van Tom (ppCadeauToon)
+function slangTitelToon(){
+  const d = document.createElement('div');
+  d.id = 'slangtitel';
+  d.innerHTML = '<small>Title earned</small><b>Snake Stiller</b><p>You beat the Snake Pit Challenge on Hard. Only the bravest earn this one: it cannot be bought.</p>'
+    + '<p class="slanghoe">Wear it under your name: in the Multiplayer lobby (the arrows under your name) or in the Play Points Shop under Titles.</p><button>Wear it with pride</button>';
+  d.querySelector('button').onclick = () => { d.remove(); cv.focus(); };
+  document.body.appendChild(d);
 }
 
 // ---- de arena in Co-op: Ishmul, via de Water Court naar Mfalme Mchanga (ARN_COOP, Tom, 13-12-2026) ----
@@ -93498,6 +93639,9 @@ const PP = {
     'Hunter of Lost Socks', 'Feared by Ants', 'Defender of the Last Mango', 'Thief of Shade', 'Sworn Foe of Mosquitoes',
     'The Slightly Brave', 'Loser of Spears', 'Captain Dust', 'Grumpy Gnu', 'Lord Dikdik', 'Muddy Hippo', 'Snack Hyena',
     'Baron Baobab', 'Dusty Toes', 'Lazy Lion', 'Count Termite', 'Bongo Boss' ],
+  // titels die je niet kunt kopen of rollen maar verdient in het spel (Tom, 14-12-2026); in de shop onder Earned titles,
+  // met hoe je hem krijgt. Snake Stiller: de Challenge van The Snake Pit op Hard (SLANG_OPSLAG, het script zet hem in je bezit)
+  verdiend: [ { naam: 'Snake Stiller', hoe: 'Beat the Snake Pit Challenge on Hard. Single Player, Rites of the Hunt, The Snake Pit. It cannot be bought.' } ],
 };
 // punten null: nog niet bekend; fout: '' of 'pin' (deze naam heeft een pin die dit apparaat niet weet) of 'net' (geen verbinding)
 const pp = { punten: null, bezit: [], pin: '', fout: '', t: 0, bezig: null, kijk: null, open: false, melding: '' };
@@ -93615,7 +93759,8 @@ function ppToon(){
 // mijn titels: wat ik als titel kocht, plus een oude grappige naam (naam:<naam>) die nu ook een titel is
 function ppTitels(){
   const oud = pp.bezit.filter(x => x.indexOf('naam:') === 0).map(x => x.slice(5)).filter(n => PP.titels.includes(n));
-  return [...new Set(ppBezitLijst('titel:', PP.titels).concat(oud))];
+  const verdiend = slangHeeft('hard') ? [SLANG_OPSLAG.titel] : [];   // al gehaald op dit apparaat, ook als de Sheet het nog niet weet
+  return [...new Set(ppBezitLijst('titel:', PP.titels.concat(PP.verdiend.map(v => v.naam))).concat(oud, verdiend))];
 }
 // wat ik bezit van een soort met een voorvoegsel (zoals 'naam:'): de designer alles uit de lijst `alles`, een tester wat hij kocht
 function ppBezitLijst(voor, alles){
@@ -93834,7 +93979,16 @@ function ppWinVul(){
   h += '<p class="mpkop">Titles</p><small class="pptekst">A title stands under your name, above your Amir.</small><div class="ppnamen"><button type="button" id="ppnaamrol"'
     + (des || (pp.punten >= PP.titelPrijs && !pp.fout) ? '' : ' disabled') + '>Roll a title' + (des ? '' : ' ◆ ' + PP.titelPrijs) + '</button>';
   if (titels.length) h += '<button type="button" class="ppnaam' + (mijnT ? '' : ' on') + '" data-titel="">No title</button>';
-  for (const n of titels) h += '<button type="button" class="ppnaam' + (n === mijnT ? ' on' : '') + '" data-titel="' + esc(n) + '">' + esc(n) + '</button>';
+  const isVerdiend = n => PP.verdiend.some(v => v.naam === n);
+  for (const n of titels) h += '<button type="button" class="ppnaam' + (n === mijnT ? ' on' : '') + (isVerdiend(n) ? ' verdiend' : '') + '" data-titel="' + esc(n) + '">' + esc(n) + '</button>';
+  h += '</div>';
+  // de verdiende titels: niet te koop, met hoe je hem krijgt (PP.verdiend)
+  h += '<p class="mpkop">Earned titles</p><small class="pptekst">These cannot be bought. You earn them in the game.</small><div class="ppverdienrij">';
+  for (const v of PP.verdiend){
+    const heeft = titels.includes(v.naam);
+    h += '<div class="ppverdien' + (heeft ? ' heeft' : '') + '"><b>' + (heeft ? '\u2605 ' : '\uD83D\uDD12 ') + esc(v.naam) + '</b><span>' + (heeft ? 'Earned!' : esc(v.hoe)) + '</span>'
+      + (heeft ? (v.naam === mijnT ? '<em>Wearing</em>' : '<button type="button" data-titel="' + esc(v.naam) + '">Wear</button>') : '') + '</div>';
+  }
   h += '</div>';
   if (pp.melding) h += '<p class="ppmeld">' + esc(pp.melding) + '</p>';
   if (!des){
