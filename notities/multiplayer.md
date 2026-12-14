@@ -569,7 +569,10 @@ Het blok `// ---- multiplayer: de winkel en de economie van Co-op (stuk 3) ----`
   een schatkist, de kist van Reinier, Give) laat een gouden munt met +n opstijgen, met een cha-ching (`mpcMunt`, `MPC_MUNT`,
   het geluid `mpcMuntGeluid`, vanaf `MPC_MUNT.groot` goud een gloed en een loopje munten). De plek gaat mee als derde
   argument (`{x, h}` in de wereld; in `cg` als `x` en `h`): de gevallen vijand, de kar, de kist; zonder plek stijgt hij
-  boven Amir op. Getekend na de lichtlaag (`mpcMuntHud`), de projectie naast `goudVliegProj` (`mpcMuntProjZet`). Zo was
+  boven Amir op. Krijgt iedereen het zonder plek (een overleefde ronde, een gehaald level: `{team: true}`, in `cg` als `a`),
+  dan stijgt er ook een munt op boven elke teamgenoot. Krijgt alleen een teamgenoot goud (een schatkist die hij opent, Give
+  van jou), dan zie je zijn munt ook, met een zachtere cha-ching (`mpcMuntAnder`). Een munt boven een speler volgt hem
+  (`mpcMuntSpeler`, de stand uit `pvp.anders`). Getekend na de lichtlaag (`mpcMuntHud`), de projectie naast `goudVliegProj` (`mpcMuntProjZet`). Zo was
   de munt van de oude Bounty van de Pathfinder.
 - **De upgrades** staan in `pvp.coop.koop` (ieder de zijne). Full Circle: `fcModus` geeft in Co-op `mpcFcModus`, met
   `basis`, `kracht`, `rond` of `kracht_rond`; het level heeft `combo: true`. `fcKracht` (de 1,5 en de grote terugslag) en

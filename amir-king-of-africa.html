@@ -53705,7 +53705,7 @@ function arnHostStap(dt){
     }
     const alles = A.poortenUit >= 3 && (A.r !== 3 || A.chasers >= ARN_COOP.chasers.length);
     if (alles && !A.lijst.some(arnLeeft) && pvp.spelers.some(p => !mpcDood(p))){
-      mpcGoudIedereen(MPC.rondeGoud, 'arena round won');
+      mpcGoudIedereen(MPC.rondeGoud, 'arena round won', { team: true });
       pvpZend({ t: 'arnW', r: A.r }); arnWin(A.r);
     }
     return;
@@ -96899,7 +96899,7 @@ function heistHostStap(dt, C, R){
     if (heistKist.wacht == null) heistKist.wacht = HEIST.kist.wacht;
     if ((heistKist.wacht -= dt) > 0) return;
   }
-  mpcGoudIedereen(MPC.rondeGoud, 'round survived');
+  mpcGoudIedereen(MPC.rondeGoud, 'round survived', { team: true });
   if (R.winkelNa && C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor Duka
   mpcVolgendeRonde();
 }
@@ -97815,7 +97815,10 @@ function mpcKistOpen(i, p){
   if (p === pvp.mij){
     playHppotionPickupSound();
     mpcGoudErbij(k.goud, 'a treasure chest, all yours', Number.isFinite(k.h) ? { x: k.x, h: k.h + CHAR_H * 0.4 } : null);
-  } else if (Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + ' opened the chest', 2500);
+  } else if (Math.abs(world - k.x) < W){
+    flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + ' opened the chest', 2500);
+    mpcMuntAnder(p, k.goud, Number.isFinite(k.h) ? { x: k.x, h: k.h + CHAR_H * 0.4 } : null);   // zijn munt zie je ook
+  }
 }
 // een vak uit de baaskist (BUIT): de host beslist (wie het eerst vraagt, de bijl alleen met de stokken) en iedereen hoort
 // het met kistPakt; wie te laat was hoort kistPakNee
@@ -97928,7 +97931,7 @@ function mpcHostStap(dt){
   if (C.rij.length){
     if (C.spawnKlok <= 0 && lev.n < mpcTegelijk(C.ronde)){ mpcSpawn(C.rij.shift()); C.spawnKlok = mpcTussen(C.ronde) * (0.7 + Math.random() * 0.6); }
   } else if (!lev.n && !jasHoudtRonde(C)){   // een actieve spion moet eerst dood (jasHoudtRonde)
-    mpcGoudIedereen(MPC.rondeGoud, 'round survived');  // de ronde is overleefd: ieder rondeGoud
+    mpcGoudIedereen(MPC.rondeGoud, 'round survived', { team: true });  // de ronde is overleefd: ieder rondeGoud
     if (C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor de winkel, na een korte adem
     mpcVolgendeRonde();
   }
@@ -98356,7 +98359,7 @@ function mpCoopOntvang(m){
   if (m.t === 'cnieuw'){ if (!pvp.host) mpCoopStart(m.i); return true; }
   if (m.t === 'epklaar'){ if (!pvp.host) mpEpKlaarLokaal(); return true; }
   if (m.t === 'epnaar'){ if (!pvp.host){ if (C.ep) C.ep.door = true; mpCoopStart(m.i); } return true; }
-  if (m.t === 'cg'){ mpcGoudErbij(m.n, m.w, Number.isFinite(m.x) ? { x: m.x, h: m.h } : null); return true; }
+  if (m.t === 'cg'){ mpcGoudErbij(m.n, m.w, Number.isFinite(m.x) ? { x: m.x, h: m.h } : m.a ? { team: true } : null); return true; }
   if (m.t === 'kistVraag'){ if (pvp.host) mpcKistNeem(m.i, m.p, !!m.f); return true; }
   if (m.t === 'kistOpen'){ if (!pvp.host) mpcKistOpen(m.i, m.p); return true; }
   if (m.t === 'kistPak'){ if (pvp.host) mpcKistPak(m.i, m.j, m.p); return true; }      // een vak uit de baaskist (BUIT)
@@ -98624,7 +98627,7 @@ function mpEpLevelKlaar(){
   C.fase = 'klaar'; C.ep.wachtT = MPC_EP.na;
   mpcBanner(laatste ? 'Episode complete!' : 'Level complete', MPC_EP.na);
   pvpZend({ t: 'epklaar' });
-  if (mpEpWinkel() && !laatste) mpcGoudIedereen(MPC_EP.levelGoud, 'level complete');
+  if (mpEpWinkel() && !laatste) mpcGoudIedereen(MPC_EP.levelGoud, 'level complete', { team: true });
   mpEpKlaarLokaal();
 }
 // bij iedereen: het level is gehaald, niemand kan nu nog geraakt worden
@@ -98955,7 +98958,8 @@ function mpcGoudErbij(n, waarom, plek){
 function mpcGoudIedereen(n, waarom, plek){
   mpcGoudErbij(n, waarom, plek);
   const m = { t: 'cg', n, w: waarom || '' };
-  if (plek){ m.x = Math.round(plek.x); m.h = Math.round(plek.h); }
+  if (plek && Number.isFinite(plek.x)){ m.x = Math.round(plek.x); m.h = Math.round(plek.h); }
+  else if (plek && plek.team) m.a = 1;
   pvpZend(m);
 }
 
@@ -98963,23 +98967,45 @@ function mpcGoudIedereen(n, waarom, plek){
 // Co-op heeft geen goudteller met vliegende munten (goudVlieg is voor de episodes), dus zonder dit kwam het goud van een
 // kill, de kist op de kar of een overleefde ronde stil binnen (The Heist, The Caravan, Survival). Zoals de oude Bounty
 // van de Pathfinder: een gouden munt die draait en opstijgt, met +n ernaast, uit de gevallen vijand, de kar of boven Amir.
+// plek: {x, h} in de wereld; {team: true} als iedereen het krijgt zonder plek (een overleefde ronde): dan een munt boven
+// Amir en boven elke teamgenoot; zonder plek alleen boven Amir. Krijgt een teamgenoot goud dat jij niet krijgt (een
+// schatkist, Give), dan zie je zijn munt ook (mpcMuntAnder), zachter. Een munt boven een speler volgt hem (p: zijn slot).
 // Op het scherm getekend na de lichtlaag (mpcMuntHud), zodat de nacht hem niet dooft.
 const MPC_MUNT = { duur: 1.25, hoog: 0.75, r: 0.075, groot: 5, rGroot: 0.1, max: 8 };   // groot: vanaf zoveel goud een grotere munt en een loopje
-const mpcMunten = [];                               // {x, h, n, ik, zij, t0}; ik: boven Amir (volgt hem)
+const mpcMunten = [];                               // {x, h, n, p, zij, t0}; p: boven die speler (volgt hem; 'ik' is Amir), anders op x, h
 let mpcMuntProj = null;
 function mpcMunt(n, plek){
   const ok = plek && Number.isFinite(plek.x) && Number.isFinite(plek.h);
+  mpcMuntZet(n, ok ? plek : { p: 'ik' });
+  if (!ok && plek && plek.team) for (const p of pvpAnderen()) mpcMuntZet(n, { p });
+  mpcMuntGeluid(n >= MPC_MUNT.groot, 1);
+}
+// de munt van een teamgenoot: goud dat alleen hij krijgt; plek: waar (de kist), anders boven hem
+function mpcMuntAnder(p, n, plek){
+  if (!(n > 0) || p == null || (pvp && p === pvp.mij)) return;
+  const ok = plek && Number.isFinite(plek.x) && Number.isFinite(plek.h);
+  if (!ok && !(pvp.anders[p] && pvp.anders[p].g)) return;
+  mpcMuntZet(n, ok ? plek : { p });
+  mpcMuntGeluid(n >= MPC_MUNT.groot, 0.45);
+}
+function mpcMuntZet(n, plek){
   if (mpcMunten.length >= MPC_MUNT.max) mpcMunten.shift();
-  const zelfde = mpcMunten.filter(m => performance.now() - m.t0 < 250).length;   // tegelijk binnen: iets uit elkaar
-  mpcMunten.push({ n, ik: !ok, x: ok ? plek.x : 0, h: ok ? plek.h : 0, zij: zelfde * 0.32, t0: performance.now() });
-  mpcMuntGeluid(n >= MPC_MUNT.groot);
+  const nu = performance.now(), zelfde = mpcMunten.filter(m => nu - m.t0 < 250 && m.p === plek.p).length;   // tegelijk op dezelfde plek: iets uit elkaar
+  mpcMunten.push({ n, p: plek.p != null ? plek.p : null, x: plek.x || 0, h: plek.h || 0, zij: zelfde * 0.32, t0: nu });
+}
+// waar een munt boven een speler nu staat (de mijne: Amir; een teamgenoot: zijn gebufferde stand)
+function mpcMuntSpeler(p){
+  if (p === 'ik' || !pvp || p === pvp.mij) return { x: world, h: terrainH(world) + CHAR_H * 1.05 };
+  const g = pvp.anders[p] && pvp.anders[p].g;
+  return g ? { x: g.x, h: (g.h || 0) + CHAR_H * 1.05 } : null;
 }
 // het geluid: een korte cha-ching (twee tinks omhoog), bij veel goud een loopje munten met een glans erover
-function mpcMuntGeluid(groot){
+function mpcMuntGeluid(groot, zacht){
   if (!wantSound) return;
   const ac = acLoopt(); if (!ac) return;
   const t0 = ac.currentTime + 0.01, toon = 1 + (Math.random() - 0.5) * 0.06;
   const tink = (t, f, v, lang) => {
+    v *= zacht == null ? 1 : zacht;
     const g = ac.createGain(); g.connect(ac.destination);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + lang);
     for (const [k, w] of [[1, 1], [1.5, 0.5], [2.76, 0.2]]){
@@ -99016,7 +99042,9 @@ function mpcMuntHud(){
   for (let i = mpcMunten.length - 1; i >= 0; i--){
     const m = mpcMunten[i], k = (nu - m.t0) / 1000 / M.duur;
     if (k >= 1){ mpcMunten.splice(i, 1); continue; }
-    const x = m.ik ? world : m.x, h0 = m.ik ? terrainH(world) + CHAR_H * 1.05 : m.h;
+    const sp = m.p != null ? mpcMuntSpeler(m.p) : null;
+    if (m.p != null && !sp){ mpcMunten.splice(i, 1); continue; }
+    const x = sp ? sp.x : m.x, h0 = sp ? sp.h : m.h;
     const e = 1 - Math.pow(1 - k, 3);
     const p = P.T.transformPoint(new DOMPoint(P.cx + (x - P.world) + m.zij * ah, P.groundY - (h0 + CHAR_H * M.hoog * e) * P.scale));
     const groot = m.n >= M.groot;
@@ -99575,7 +99603,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
     mpcSpeerPlek(); K.piercer = spAantal() + 1; spLaad(); spStap(); speerSorteer();
     tekst = 'Bought: Shield Piercer (' + K.piercer + '). It replaces one of your plain spears. Press Z to swap it into your hand against a shield bandit.';
   }
-  else if (q.k === 'geef'){ pvpZendAan(aan, { t: 'geef', n: MPC.geef }); tekst = 'You gave ' + (pvp.spelers.length > 2 ? mpSpelerNoem(aan, true) : 'your teammate') + ' ' + MPC.geef + ' gold.'; }
+  else if (q.k === 'geef'){ pvpZendAan(aan, { t: 'geef', n: MPC.geef }); mpcMuntAnder(aan, MPC.geef); tekst = 'You gave ' + (pvp.spelers.length > 2 ? mpSpelerNoem(aan, true) : 'your teammate') + ' ' + MPC.geef + ' gold.'; }
   else { K[q.k] = true; if (q.k === 'slot'){ RUG_MAX++; setSpearLabel(); } if (STOK.skins[q.k]) stokSkinLaad(q.k); if (q.k === 'ardhi' || q.k === 'ardhiroots') ardhiLaad(); }
   // Undo: alleen de laatste aankoop, bij deze marktman (weg bij de deur uit, mpcWinkelUit), zolang hij onaangeroerd is
   mpcLaatste = q.k === 'geef' ? null : { q, prijs, na: mpcUndoStand(), tas: q.k === 'kalebas' && (mpcKalebasTas() || vast != null) };   // tas: de kalebas ging in je tas, niet in je levens
