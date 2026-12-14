@@ -25790,7 +25790,7 @@ let STOK_AAN = false, sbStokken = false;
 let stokIdleT = 0;                                 // zo lang staat hij stil (de idle met de stokken, STOK.idle)
 let stokFlexVan = null;                            // Y: de draai op verzoek; null, 'na_in' (na de overgang) of de tijd in de idle waarop hij begint (stokFlex)
 let stokBank = null, atkStok = null, stokSetNu = 'staan', stokFrameNu = 0, stokSlipImg = null;   // stokSetNu: de set van het beeld dat stokBeeld gaf (voor STOK.maat), stokFrameNu het frame daarin (voor STOK.slip.punt)   // atkStok: 'slag', 'draaislag' of 'draaiterug' zolang er een loopt
-const stokBlok = { f: -1, acc: 0, venster: 0, vang: 0, koel: 0, vast: false, cWas: false, duur: 0, op: false };   // duur: s dat dit blok al staat (STOK.blokMax), op: de tijd was om, C eerst loslaten   // koel: s tot het volgende blok (stoktribe, stokBlokKoel), vast: C wordt nu vastgehouden voor dit blok   // vang: telt elke gevangen klap (zie stokBlokGestuit)
+const stokBlok = { f: -1, acc: 0, venster: 0, vang: 0, gevangen: false, koel: 0, vast: false, cWas: false, duur: 0, op: false };   // duur: s dat dit blok al staat (STOK.blokMax), op: de tijd was om, C eerst loslaten   // koel: s tot het volgende blok (stoktribe, stokBlokKoel), vast: C wordt nu vastgehouden voor dit blok   // vang: telt elke gevangen klap (zie stokBlokGestuit)
 let stokStapK = 0;                               // de stap van de lopende slag: 1, STOK.stap.vervolg, of 0 (counter)
 let stokBuf = false;                             // er is gedrukt tijdens de slag: de volgende komt meteen (STOK.buf)   // vang: telt elke gevangen klap (zie stokBlokGestuit)  // f: het blok-frame (-1 = geen blok)
 function stokAan(){ return STOK_AAN && !!stokBank; }
@@ -25892,7 +25892,7 @@ function stokLaadLevel(lv){
     if (sp.some(s => s.kind === 'bandiet' && s.chaser)) banLaadIdle('as');
   }
 }
-function stokReset(){ stokBuf = false; atkStok = null; stokBlok.f = -1; stokBlok.acc = 0; stokBlok.venster = 0; stokBlok.koel = 0; stokBlok.vast = false; stokBlok.duur = 0; stokBlok.op = false; }
+function stokReset(){ stokBuf = false; atkStok = null; stokBlok.f = -1; stokBlok.acc = 0; stokBlok.venster = 0; stokBlok.gevangen = false; stokBlok.koel = 0; stokBlok.vast = false; stokBlok.duur = 0; stokBlok.op = false; }
 // ---- de stoktribe: Bhubesi met de stokken in een episode ----
 // Een run met een tribe met stokken (TRIBE_CONFIG, bhubesi_stok) speelt elk level van de episode met de stokken: de
 // speer gaat eruit, de grondklap erin (stokTribeLevel, vanuit restart, zoals mpWapenLevel in Multiplayer). Niet in de
@@ -25925,7 +25925,7 @@ function stokAanval(){
   if (atkFrame >= 0 && atkStok === 'stapslag' && atkFrame >= STOK.stapslag.buf){ stokBuf = true; return; }
   if (atkFrame >= 0 && atkStok === 'slag2' && atkFrame >= STOK.slag2.buf){ stokBuf = true; return; }
   if (atkFrame >= 0 || atkCooldown > 0) return;
-  stokBegin(stokBlokOp() || stokBlok.venster > 0);
+  stokBegin(stokBlokOp() && stokBlok.gevangen || stokBlok.venster > 0);   // de counter alleen na een blok dat echt een klap ving (stokBlok.gevangen)
 }
 // de lage slag: gebukt (omlaag) plus aanval met de stokken. Een hand blijft met de stok op de grond, de andere slaat
 // van boven naar voren omlaag tot de punt ver voor hem de grond raakt. Een kant op en een vijand (de punt), anders dan de
@@ -27643,13 +27643,13 @@ function stokBlokStap(dt){
   if (houd){
     if (!B.vast) B.duur = 0;                       // een nieuw blok: de klok van blokMax begint
     B.vast = true;
-    if (B.f < 0){ B.f = 0; B.acc = 0; }
+    if (B.f < 0){ B.f = 0; B.acc = 0; B.gevangen = false; }   // een nieuw blok heeft nog niets gevangen
     B.acc += dt * 1000;
     const bt = STOK.tempo.blok * straalBlokK();                 // uitgeput (STRAAL): het blok komt trager op
     while (B.f < n - 1 && B.acc >= STOK.ms.blok[B.f] * bt){ B.acc -= STOK.ms.blok[B.f] * bt; B.f++; }
     if (B.f >= n - 1) B.acc = 0;
   } else if (B.f >= 0){
-    if (B.f >= STOK.blokOp && !B.op) B.venster = STOK.venster;   // net losgelaten: de counter staat nog open (niet als de tijd om was)
+    if (B.f >= STOK.blokOp && !B.op && B.gevangen) B.venster = STOK.venster;   // net losgelaten na een gevangen klap: de counter staat nog open (niet als de tijd om was)
     B.acc += dt * 1000;
     while (B.f >= 0 && B.acc >= STOK.ms.blok[Math.max(0, B.f)] * STOK.tempo.blokNeer){ B.acc -= STOK.ms.blok[Math.max(0, B.f)] * STOK.tempo.blokNeer; B.f--; }
     if (B.f < 0) B.acc = 0;
@@ -27662,7 +27662,7 @@ function stokBlokVang(fromLeft){
   houtRaak(STOK.toon.blok, 1);
   knock = fromLeft ? 140 : -140; invuln = Math.max(invuln, 0.35);
   hitstop = Math.max(hitstop, 0.06); shake = Math.max(shake, 0.12);
-  stokBlok.venster = STOK.venster; stokBlok.vang++;
+  stokBlok.venster = STOK.venster; stokBlok.vang++; stokBlok.gevangen = true;
   if (mpCoopAan()) pvpZend({ t: 'blokK', x: Math.round(playerX()), h: Math.round(ph) });   // Co-op: de anderen horen en zien het blok ook
   return true;
 }
@@ -71891,6 +71891,9 @@ const HOUT = {
   // een stapel stemmen tegelijk (de gewone klap plus twee lagere, zwaardere, samen zo'n 9 dB harder) en
   // `na` seconden erachter een tweede stapel, lager, als de naklap. [toon, volume] per stem.
   breek: { lagen: [[0.9, 1], [0.65, 1], [0.5, 1]], na: 0.07, nalagen: [[0.75, 1], [0.55, 1]] },
+  // de ram van de Gold King sticks (de counter slaat het hele schild in een klap kapot): de breuk met twee lagere lagen
+  // erbij, een langere naklap, de ton die breekt eronder, en meer hitstop, schok en splinters (schbRam)
+  ram: { lagen: [[0.42, 1], [0.34, 1]], na: 0.12, nalagen: [[0.45, 1], [0.38, 0.9]], ton: 0.55, stop: 0.18, schok: 0.35, splinters: 14 },
   kets: { toon: 1.25, vol: 0.6 },        // de speer ketst af op het schild (hij dekt zich)
   wiebel: 0.05,                          // plus of min zoveel in de toon, willekeurig
   duik: 0.3,                             // het volume waar Amirs stoot naartoe duikt op de treffer
@@ -71914,6 +71917,16 @@ function houtRaak(toon = 1, vol = HOUT.vol){
 function houtBreek(){                                        // de breuk: de stapel, en de naklap erachter
   for (const [toon, vol] of HOUT.breek.lagen) houtRaak(toon, vol);
   setTimeout(() => { for (const [toon, vol] of HOUT.breek.nalagen) houtRaak(toon, vol); }, HOUT.breek.na * 1000);
+}
+// de ram van de Gold King sticks bovenop de breuk (HOUT.ram): zwaarder, langer, met het hout dat uit elkaar spat
+const schbRamSnd = banStemmen('sounds/ton_breek.mp3', 1);
+function schbRam(s){
+  const R = HOUT.ram;
+  for (const [toon, vol] of R.lagen) houtRaak(toon, vol);
+  setTimeout(() => { for (const [toon, vol] of R.nalagen) houtRaak(toon, vol); }, R.na * 1000);
+  banStemSpeel(schbRamSnd, R.ton);
+  hitstop = Math.max(hitstop, R.stop); shake = Math.max(shake, R.schok);
+  schbSplinters(s, R.splinters);
 }
 // Amirs stoot duikt weg voor de klap: zo staat de treffer alleen. Elke nieuwe stoot zet zijn volume
 // zelf weer terug (overal waar #thrust speelt staat t.volume erbij), dus dit blijft niet hangen.
@@ -72134,7 +72147,9 @@ function hitSchildman(s, wijze, richting){               // wijze: 'steek', 'wor
   if (s.schild > 0){                                      // het schild vangt de treffer op
     s.schild--; if (s.schild > 0 && critPak()) s.schild--;   // True Flight: het schild een stand extra kapot
     else if (s.schild > 0 && atkStok && stokHoutNu() === 3 && (atkStok === 'draaislag' || ardhiKnikker('goudSchild', ...STOK.goudSchild))){   // Gold King sticks (knikkerzak, regel 16)
-      s.schild = atkStok === 'draaislag' ? 0 : s.schild - 1; critFx(s.x, (s.base || 0) + CHAR_H * 0.6);   // de counter (stun of gewoon) ramt het hele schild kapot, een andere slag een stand extra
+      critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
+      if (atkStok === 'draaislag'){ s.schild = 0; schbRam(s); }   // de counter (alleen na een gevangen klap, stun of gewoon) ramt het hele schild kapot, met een zwaardere breuk
+      else s.schild--;                                    // een andere slag: een stand extra
     }
     if (s.schild > 0 && wijze !== 'pijl' && kovuStokK(s) > 1) s.schild--;   // Kovu: de speciale treffer slaat een stand extra van het schild (KOVU)
     if (s.verblind > 0){ s.verblind = 0; if (s.schild > 0) s.schild--; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof: dubbel
@@ -97828,7 +97843,7 @@ function mpCoopOntvang(m){
     if (o && !(o.mpBlokT > pvpNu() - 0.6) && stokAan()){   // nog niet zelf gevangen: het gevoel van het blok alsnog, en de counter open
       o.mpBlokT = pvpNu(); o.hitUsed = true;
       houtRaak(STOK.toon.blok, 1); hitstop = Math.max(hitstop, 0.06); shake = Math.max(shake, 0.12);
-      stokBlok.venster = STOK.venster; stokBlok.vang++;
+      stokBlok.venster = STOK.venster; stokBlok.vang++; stokBlok.gevangen = true;
       pvpZend({ t: 'blokK', x: Math.round(playerX()), h: Math.round(ph) });
     }
     return true; }

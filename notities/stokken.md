@@ -105,7 +105,9 @@ In Test 74 (`stokken: true`), de sandboxknop **Stokken**, en in Multiplayer als 
   `STOK.blokTerug` terug (`stokBlokGestuit`, herkend aan `stokBlok.vang`, dat `stokBlokVang` ophoogt).
 - De counter slaat ook in `hitBandiet` door zijn dekking (`doorDekking`), en `stokTreffer` (klap, stun) volgt alleen
   op een echte treffer.
-- Counter: slaan tijdens het blok of binnen `STOK.venster` na het loslaten of na een gevangen klap. De draaislag gaat
+- Counter: alleen na een gevangen klap (`stokBlok.gevangen`, gezet door `stokBlokVang` en het bericht `blokH` in Co-op, weer
+  uit bij een nieuw blok): slaan terwijl je nog blokt, of binnen `STOK.venster` na de vang of na het loslaten. Een blok dat
+  niets ving geeft een gewone slag (sinds 14-12-2026; daarvoor was elk blok vanaf frame 8 genoeg). De draaislag gaat
   door de dekking van de bandiet heen (`stokDoor`), daarna speelt `draaiterug`. Met `stokKeuze` kies je
   `duoKeuze.stokCounter`: `stun` (bandiet `rust` 2 s, `knock` terug, `inv` 0 en sterretjes via `stokStun`) of `gewoon`.
   Zolang `stokStun` loopt staat hij in de staande idle (wankelen, niet rennen op zijn plek), ook terwijl hij terugglijdt;
@@ -147,7 +149,6 @@ is hoger dan dat van een gewone slang); een zandslang of zwarte slang blijft voo
   De tweede stok doet niets. (Opgelost voor een tweede slag: de buffer, zie hierboven.)
 - Na een treffer stond de bandiet 1,15 s in dekking (`BAN_INV_T`), dus de tweede slag werd bijna altijd gepareerd:
   raak, clang, raak. (Opgelost met de reeks, zie hierboven.)
-- De counter is gratis: elk blok dat je loslaat (vanaf frame 8) opent het venster, ook zonder gevangen klap.
 - In de draaislag vallen de raakframes (3 tot 6) voor de zichtbare draai (8 tot 14); de draai is uitloop, en met
   draaiterug sta je ruim een seconde vast.
 - Slag-frame 6 had een paarsroze stok (een vlek uit de clip); met de nieuwe stok is die weg. Een paar paarsroze
