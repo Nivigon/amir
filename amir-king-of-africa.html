@@ -19559,9 +19559,10 @@ const KVOOR = {
   kelderAmir: 0.65,
   // het teken dat de kelder open is (kvoorOpen): overdag drie witte reigers die om de punt van het paleis in de verte
   // cirkelen, 's nachts vliegt de dichte vleermuis met z'n tweeën (VLM.duo). midden en rx, ry in pixels van paleis.png (de
-  // top van de middelste toren), span een deel van H (iets groter dan de verre reigers, zodat je ze ziet), v radialen per
-  // seconde; kans: zoveel van de bezoeken aan de Water Court (een knikkerzak, regel 16)
-  teken: { midden: [767, 30], rx: 95, ry: 18, span: 0.03, v: 0.8, reigers: 3, kans: [1, 4] }
+  // top van de middelste toren), span een deel van H (ruim twee keer de verre reigers, zodat het opvalt), v radialen per
+  // seconde (een trage, vaste kring: zo lees je ze niet als de reigers die overtrekken), dik de rand in een deel van H;
+  // kans: zoveel van de bezoeken aan de Water Court (een knikkerzak, regel 16)
+  teken: { midden: [767, 70], rx: 160, ry: 32, span: 0.05, v: 0.6, dik: 1 / 550, reigers: 3, kans: [1, 4] }
 };
 let kvoorImgs = null, kvoorZak = [];
 function kvoorLevel(){ return (level && level.kelderVoor && level.stad && level.stad.gevels && level.stad.gevels[level.kelderVoor.gevel]) ? level.kelderVoor : null; }
@@ -19633,13 +19634,13 @@ function kvoorTrek(){
 }
 function kvoorOpen(){ const C = typeof pvp !== 'undefined' && pvp && pvp.coop; return !!(kvoorLevel() && C && C.wc && C.kt); }
 // de reigers om de punt van het paleis: achter = de helft van de ring achter de toren (voor het paleis getekend), anders
-// de voorste helft (erna). P: het paleis op het scherm (sx, top, ph, en de hoogte van de plaat). 's Nachts niet: dan
+// de voorste helft (erna, en net als het paleis achter het aquaduct in de verte). P: het paleis op het scherm (sx, top, ph, en de hoogte van de plaat). 's Nachts niet: dan
 // vliegt de dichte vleermuis met z'n tweeën (VLM.duo in vlmDichtTeken)
 function kvoorTekenLucht(P, achter){
   if (!kvoorOpen() || vlmAan()) return;
   const T = KVOOR.teken, R = STAD_LUCHT.reiger, k = P.ph / P.bronH, t = stadNu(), span = T.span * H;
   const cx = P.sx + T.midden[0] * k, cy = P.top + T.midden[1] * k;
-  ctx.fillStyle = 'rgb(' + R.kleur.join(',') + ')'; ctx.strokeStyle = R.rand; ctx.lineWidth = Math.max(0.6, H / 900);
+  ctx.fillStyle = 'rgb(' + R.kleur.join(',') + ')'; ctx.strokeStyle = R.rand; ctx.lineWidth = Math.max(1, H * T.dik);
   for (let b = 0; b < T.reigers; b++){
     const h = t * T.v + b * 2 * Math.PI / T.reigers;
     if ((Math.sin(h) > 0) === achter) continue;
@@ -20571,10 +20572,12 @@ function kvLaad(){
 function kvLaadLevel(lv){ if (lv && lv.karavaan) kvLaad(); }
 function kvAw(){ return CHAR_H * amirSchaal(); }   // een Amir in wereld-px
 // hoe zichtbaar iets op wereld-x is (KV.infade): 1 zonder karavaan of rotswand, 0 tot net voorbij de wand, dan oplopend.
-// Op x, niet op het lid: zo werkt het ook bij een gast, en een lid dat na het alarm nog uit de rots komt fadet ook in
+// Op x, niet op het lid: zo werkt het ook bij een gast, en een lid dat na het alarm nog uit de rots komt fadet ook in.
+// Zonder kar (kv) geen infade: in een gewone ronde op Ishmul met karavaanrondes (KV_RONDE) komen dieren en kruisbogen
+// gewoon van links en moeten ze te zien zijn
 function kvAlfa(x){
   const K = level && level.karavaan;
-  if (!K || (K.rit || 2600) < 0 || !level.cliffs || !level.cliffs.length) return 1;
+  if (!K || !kv || (K.rit || 2600) < 0 || !level.cliffs || !level.cliffs.length) return 1;
   let kl = Infinity; for (const c of level.cliffs) if (c.x < kl) kl = c.x;
   const A = kvAw(), I = KV.infade;
   return Math.max(0, Math.min(1, (x - kl - I.van * A) / (I.lang * A)));
@@ -20607,10 +20610,11 @@ function kvPlekVan(sp, trekI, nTrek){
   else if (p < -0.5) p += C.achter - KV.oud.achter;
   return { plek: p, ver: !!sp.kvVer };
 }
-function kvReset(){
+function kvReset(ronde){
   kvGeluid(0);
   kv = null;
   if (sandbox || !level || !level.karavaan) return;
+  if (!ronde && kvRondeAan()) return;             // Ishmul met karavaanrondes: alleen een kar tijdens een karavaanronde (heistStart)
   const K = level.karavaan, rit = K.rit || 2600;
   const karSoort = kvKarKies(K);
   kv = { karSoort, kar: KV.karren[karSoort], dissel: { hoek: 0, w: 0, t: -1, plof: false },
@@ -44357,7 +44361,7 @@ function stadAchter(sc, horizonY, groundY){
     const KP = { sx, top: voeten[0] + 0.01 * H - ph, ph, bronH: P.height };
     kvoorTekenLucht(KP, true);                     // het teken van de kelder van voren (KVOOR): de vogels achter de toren
     if (pa > 0){ ctx.globalAlpha = pa; ctx.drawImage(P, sx, voeten[0] + 0.01 * H - ph, pw, ph); ctx.globalAlpha = 1; }
-    kvoorTekenLucht(KP, false);                    // en ervoor
+    kvoorTekenLucht(KP, false);                    // en ervoor (achter het aquaduct in de verte: verderop op het hof zie je ze niet)
   }
   if (grens != null && S.achterBeeld) stadAchterBeeld(S.achterBeeld, V, grensRand, groundY);   // links van de stad: een landschap (Ishmul)
   if (S.lucht && S.lucht.vogels === 'wit'){        // witte reigers in plaats van de gieren (Ishmul); 's nachts slapen ze
@@ -94463,7 +94467,10 @@ const PP = {
   basis: ['mk1', 'homefinder'],
   prijs: { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
     huid_ebony: 40, huid_onyx: 40,      // de huidtinten (HUID)
-    bommer: 1 },                        // de Rosa Jihad Bomber (BOMMER)
+    bommer: 1 },                        // de Rosa Jihad Bomber (BOMMER); moet gelijk blijven aan titelPrijs, zie merk
+  // een item dat het spel koopt als verborgen titel (titel:~...), want een titel kent het Apps Script al (PP_TITEL_PRIJS, 1 punt):
+  // zo werkt de koop zonder iets nieuws in het script (14-12-2026). ~ houdt hem uit je titels (ppBezitLijst).
+  merk: { bommer: 'titel:~bommer' },
   titelPrijs: 1, titelMax: 32, key: 'amir.pp', pinKey: 'amir.pppin',
   // de titels: een ondertitel onder je naam, geen naam (mpTitelZet); de lijst koos de opdrachtgever (06-12-2026), ook uit de oude
   // grappige namen: wie zo'n naam al kocht (naam:<naam>) heeft hem als titel (ppTitels)
@@ -94476,7 +94483,7 @@ const PP = {
   verdiend: [ { naam: 'Snake Stiller', hoe: 'Beat the Snake Pit Challenge on Hard. Single Player, Rites of the Hunt, The Snake Pit. It cannot be bought.' } ],
 };
 // punten null: nog niet bekend; fout: '' of 'pin' (deze naam heeft een pin die dit apparaat niet weet) of 'net' (geen verbinding)
-const pp = { punten: null, bezit: [], pin: '', fout: '', t: 0, bezig: null, kijk: null, open: false, melding: '' };
+const pp = { punten: null, bezit: [], pin: '', fout: '', t: 0, bezig: null, koopt: false, kijk: null, open: false, melding: '' };
 function ppDesigner(){ return tlogRol() === 'designer'; }
 function ppNaam(){ return tlogRol() === 'tester' ? tlogLees(TLOG.naamKey) || '' : ''; }
 // wat dit apparaat de vorige keer wist, voor deze testernaam (een andere naam: opnieuw beginnen)
@@ -94490,7 +94497,7 @@ ppBewaardLaad();
 function ppBewaar(){ tlogZet(PP.key, JSON.stringify({ naam: ppNaam(), punten: pp.punten, bezit: pp.bezit })); }
 // heb ik dit? Wat geen prijs heeft (de oude broekkleuren) is van iedereen. De designer bezit alles uit de Play Points-winkel,
 // ook alles wat er later bijkomt: een nieuw item vraagt zijn bezit dus altijd via ppHeeft (of ppBezitLijst), nooit via pp.bezit zelf
-function ppHeeft(id){ return ppDesigner() || PP.basis.includes(id) || !(id in PP.prijs) || pp.bezit.includes(id); }
+function ppHeeft(id){ return ppDesigner() || PP.basis.includes(id) || !(id in PP.prijs) || pp.bezit.includes(id) || (id in PP.merk && pp.bezit.includes(PP.merk[id])); }
 function ppAntwoord(a){
   if (a && a.ok){
     pp.fout = ''; pp.punten = +a.punten || 0; pp.bezit = Array.isArray(a.bezit) ? a.bezit : [];
@@ -94566,11 +94573,16 @@ function ppCadeauToon(n){
   d.querySelector('button').onclick = () => d.remove();
   document.body.appendChild(d);
 }
+// Laadt het saldo nog (ppVraag), dan wacht de koop daarop in plaats van de klik stil te negeren; loopt er al een koop, dan
+// telt de klik niet (geen dubbele aankoop). Weigert het script zonder foutcode, dan kent het het item niet (de prijs staat niet in
+// PP_PRIJS van het Apps Script, of de nieuwe versie is niet geimplementeerd): dat is geen verbindingsfout, dus de knoppen blijven aan.
 function ppKoop(item){
-  if (pp.bezig || ppDesigner()) return Promise.resolve(null);
-  pp.melding = '';
+  if (ppDesigner() || pp.koopt) return Promise.resolve(null);
+  if (pp.bezig) return pp.bezig.then(() => ppKoop(item));
+  pp.melding = ''; pp.koopt = true;
   pp.bezig = ppPost({ soort: 'pp_koop', naam: ppNaam(), pin: pp.pin, item }).then(a => {
-    pp.bezig = null;
+    pp.bezig = null; pp.koopt = false;
+    if (a && !a.ok && !a.fout){ pp.melding = 'This item is not for sale yet, ask Tom'; ppToon(); return a; }
     if (a && !a.ok && a.fout === 'saldo') pp.melding = 'Not enough Play Points';
     else if (a && !a.ok && a.fout !== 'pin') pp.melding = 'No connection, try again';
     ppAntwoord(a); ppToon(); return a;
@@ -94898,7 +94910,7 @@ function ppTitelRol(){
     if (t.dataset.koophuid){ const id = t.dataset.koophuid; return ppKoop('huid_' + id).then(a => { if (a && a.ok){ mpHuidZet(id); pp.kijk = null; ppWinVul(); } }); }
     if (t.dataset.titel != null){ mpTitelZet(t.dataset.titel); return ppWinVul(); }
     if (t.dataset.bomvink){ bomZet(!bomAan()); return ppWinVul(); }
-    if (t.dataset.koopbom) return ppKoop(BOMMER.id).then(a => { if (a && a.ok){ bomZet(true); ppWinVul(); } });
+    if (t.dataset.koopbom) return ppKoop(PP.merk[BOMMER.id]).then(a => { if (a && a.ok){ bomZet(true); ppWinVul(); } });
     if (t.dataset.huidreset){ huidAfstelReset(t.dataset.huidreset); pp.kijk = 'huid:' + t.dataset.huidreset; return ppWinVul(); }
     if (t.id === 'pphuidkopie'){
       const ta = pvpEl('pphuidtekst'); ta.value = huidAfstelTekst(); ta.classList.add('on'); ta.select();
@@ -97013,7 +97025,7 @@ function heistStart(id, extra){
                      kooitjes: R && R.heistUit && R.heistUit.scorp ? [] : (p.kooitjes || []).slice() };
   level.spawns = heistSpawns(p.leden, extra, R);
   heistKist = { st: 'dicht', goud: 0, wacht: null };
-  kvReset();
+  kvReset(true);
   if (kv) kv.pauze = !(pvp && pvp.host);
   return p;
 }
@@ -97067,6 +97079,11 @@ const KV_RONDE = {
   kies: 4,          // uit de zoveel puzzels met het dichtstbijzijnde cijfer kiest de host er een
   soms: [1, 4]      // Sometimes: zoveel raak op zoveel knikkers (regel 16), vanaf ronde 2
 };
+// een gewone ronde na een karavaanronde: de kar en de kist weg (host, en bij een gast via {t:'kvw'})
+function kvRondeWeg(){
+  kvGeluid(0); kv = null;
+  heistKist = { st: 'dicht', goud: 0, wacht: null };
+}
 function kvRondeAan(){
   return !!(typeof pvp !== 'undefined' && pvp && pvp.regels && pvp.regels.modus === 'coop' && pvp.regels.kaart === 'ishmul'
             && pvp.regels.coop && pvp.regels.coop.kvRonde && !(pvp.coop && pvp.coop.ep));
@@ -98135,6 +98152,7 @@ function mpcHostStap(dt){
         pvpZend({ t: 'kvn', id: k.p.id, x: 0 });
         mpcBanner('Round ' + C.ronde + ': a caravan! ' + k.p.naam, 2.4);
       } else {
+        if (kv){ kvRondeWeg(); pvpZend({ t: 'kvw' }); }   // de kar van een vorige karavaanronde weg, ook bij de gasten
         C.rij = mpcRonde(C.ronde);
         mpcBanner('Round ' + C.ronde, 1.6);
       }
@@ -98604,7 +98622,8 @@ function mpCoopOntvang(m){
     wachtBetrapVan(m); return true;
   }
   if (m.t === 'kind'){ if (!pvp.host) kindVan(m); return true; }
-  if (m.t === 'kvn'){ if (!pvp.host) heistStart(m.id, m.x || 0); return true; }   // The Heist: een nieuwe karavaan (HEIST)
+  if (m.t === 'kvn'){ if (!pvp.host) heistStart(m.id, m.x || 0); return true; }
+  if (m.t === 'kvw'){ if (!pvp.host) kvRondeWeg(); return true; }   // Ishmul: een gewone ronde, de kar van de karavaanronde weg (KV_RONDE)   // The Heist: een nieuwe karavaan (HEIST)
   if (m.t === 'hk'){ if (!pvp.host) heistKistVan(m); return true; }               // The Heist: de kist op de kar open of leeg (heistKist)
   if (m.t === 'hkE'){ if (pvp.host) heistKistLeeg(); return true; }               // een gast drukt E bij de kar
   if (m.t === 'kvs'){ if (!pvp.host) kvVan(m); return true; }   // de karavaan van The Caravan (KV)   // het kind met de vlinder (KIND)
