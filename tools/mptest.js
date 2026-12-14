@@ -785,6 +785,9 @@ async function kvRondeProef(R){
   if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'kvronde_' + r.wie + '.png') });
   await H.page.evaluate(() => kvAlarm());
   meld(await tot(H.page, () => kv.alarm, null, 3000), 'alarm');
+  // tijdens een karavaan: alleen een lid dat nog nooit te zien was fadet links in; wie Amir achterna loopt blijft te zien
+  for (const r of R) meld(await tot(r.page, () => { const kl = Math.min(...level.cliffs.map(c => c.x)) + 5, m = [...hyenas, ...bandieten].find(o => o.kvLid && o.kvZien);
+    return !!m && kvAlfa(kl, m) === 1 && kvAlfa(kl, {}) === 1 && kvAlfa(kl, { kvLid: true }) === 0; }, null, 3000), r.wie + ': links van de rots: een lid dat te zien was en een andere vijand blijven te zien, een nieuw lid nog niet');
   await wacht(1500);
   await H.page.evaluate(() => { HEIST.kist.wacht = 1; for (const m of kv.leden){ m.hp = 0; if (schildmannen.includes(m)) schbSterf(m); else if (m.st) m.st = 'dood'; else m.state = 'dood'; } });
   for (const r of R) meld(await tot(r.page, () => heistKist.st === 'open', null, 4000), r.wie + ': de kist op de kar is open (' + await r.page.evaluate(() => heistKist.goud) + ' goud)');

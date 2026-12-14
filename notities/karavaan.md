@@ -54,7 +54,10 @@ de camera die naar beneden kijkt) staat in het project in `claude/kar_overval.md
   dat na het alarm nog uit de rots komt), de kar op zijn achterkant, met de zakken, kooitjes, dissel, schaduw en het
   wielstof; de balken boven het hoofd (`vijandHpBalk`, `schildHpBalk`) pas als hij helemaal te zien is. Alleen in een level
   met `karavaan` en een rotswand, en alleen als er een kar is (`kv`): anders waren op Ishmul met karavaanrondes de dieren
-  en kruisbogen van een gewone ronde links onzichtbaar (fix 14-12-2026); de timing van de rit blijft zoals hij was.
+  en kruisbogen van een gewone ronde links onzichtbaar (fix 14-12-2026). En alleen voor een lid van de karavaan
+  (`kvLid`, blijft na het alarm) dat nog nooit helemaal te zien was (`kvZien`): een bandiet die Amir naar de savanne
+  achterna loopt verdween anders achter de rots (fix 14-12-2026). Beide velden gaan met de stand mee naar de gasten. De
+  timing van de rit blijft zoals hij was.
 - **Stof rond de wielen** (`kvWielStof`, `KV.wiel.stof`): kleine wolkjes (`puffWorld`) bij elk wiel, meer naarmate hij
   harder rijdt, naar achteren geschopt; bij het remmen meer en naar voren (de wielen slepen), op de brug weinig (steen),
   niets als hij stilstaat. Ook bij een gast.
