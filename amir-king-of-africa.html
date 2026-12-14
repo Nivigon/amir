@@ -20467,6 +20467,10 @@ const KV = {
   v: 170,                      // rijsnelheid (wereld-px/s): het loopje van de hyena (HY_WALK_SPD)
   rem: 1.3,                    // zo lang remt hij af tot de stop (s); bij alarm twee keer zo snel
   wacht: 2,                    // zo lang na de start van het level vertrekt hij (s)
+  // het infaden voorbij de rotswand (op verzoek, 14-12-2026, kvAlfa): de rit begint vaak links van de rots (The Caravan en
+  // The Heist hebben de korte savanne van Ishmul). Wat links van de wand plus van rijdt is onzichtbaar, daarna fadet het in
+  // over lang (beide in Amir); de kar op zijn achterkant, elke vijand op zijn eigen x
+  infade: { van: 0.6, lang: 2.5 },
   natuur: { ban: 216, krb: 115, schb: 300, hy: 170, zwm: 100, kooi: 120, rei: 134 },   // de eigen snelheid van elke loopset (wereld-px/s), voor het tempo van de benen
   dreig: 0.5,                  // het tempo van de dreig-idle van een hyena als de kar stilstaat
   // het wielgeluid (sounds/karavaan/, zie de README daar; 14-12-2026). De loops rol_zand en rol_brug lopen naadloos via de
@@ -20544,6 +20548,17 @@ function kvLaad(){
 }
 function kvLaadLevel(lv){ if (lv && lv.karavaan) kvLaad(); }
 function kvAw(){ return CHAR_H * amirSchaal(); }   // een Amir in wereld-px
+// hoe zichtbaar iets op wereld-x is (KV.infade): 1 zonder karavaan of rotswand, 0 tot net voorbij de wand, dan oplopend.
+// Op x, niet op het lid: zo werkt het ook bij een gast, en een lid dat na het alarm nog uit de rots komt fadet ook in
+function kvAlfa(x){
+  const K = level && level.karavaan;
+  if (!K || (K.rit || 2600) < 0 || !level.cliffs || !level.cliffs.length) return 1;
+  let kl = Infinity; for (const c of level.cliffs) if (c.x < kl) kl = c.x;
+  const A = kvAw(), I = KV.infade;
+  return Math.max(0, Math.min(1, (x - kl - I.van * A) / (I.lang * A)));
+}
+// de kar fadet in op zijn achterkant: pas als de hele bak voorbij de wand is, is hij helemaal te zien
+function kvKarAlfa(){ return kv ? kvAlfa(kv.x + kv.dir * kv.kar.achter * kvAw()) : 1; }
 // welke kar: level.karavaan.kar zegt het, anders telt het aantal hyena's dat trekt (een plek in KV.trekZone)
 function kvTrekt(sp){ const k = sp.kind || sp.k; return k === 'hyenas' && sp.kv >= KV.trekZone[0] && sp.kv <= KV.trekZone[1]; }
 function kvKarKies(K){
@@ -21093,10 +21108,11 @@ function kvWielStof(dt, remt){
   const kick = (remt ? 0.3 : -0.35) * kv.dir * kv.v;   // rijdend naar achteren, remmend naar voren (de wielen slepen)
   for (const fx of kv.kar.wielen){                 // zoals het loopstof van de bandiet (banLoopStof): laag, en het blijft even hangen
     const wx = kv.x + kv.dir * (fx - 0.5) * B, b = vloerBij(wx, 0);
-    if (inGap(wx) || waterDepthAt(wx, b) > 0.2) continue;
+    const ka = kvAlfa(wx);                          // nog links van de rotswand: geen stof, daarna fadet het mee in (KV.infade)
+    if (ka <= 0 || inGap(wx) || waterDepthAt(wx, b) > 0.2) continue;
     wdust.push({ wx: wx + (Math.random() - 0.5) * 40, y: -4 - Math.random() * 10, base: b, kleur: S.kleur,
                  vx: kick * (0.6 + Math.random() * 0.6), vy: -12 - Math.random() * 26,
-                 r: (9 + Math.random() * 8) * S.maat, a: S.a, zweef: 9,
+                 r: (9 + Math.random() * 8) * S.maat, a: S.a * ka, zweef: 9,
                  life: 0.5 + Math.random() * 0.4, age: 0, rot: Math.random() * 6.28 });
   }
 }
@@ -21156,13 +21172,16 @@ function kvTeken(groundY, scale, cx){
   if (mx + B < -50 || mx - B > W / Math.min(1, viewZoom()) + 50) return;
   const hobbel = kvHobbel(A);
   const x0 = mx - B / 2, y0 = gy - H + hobbel;
+  const ka = kvKarAlfa(); if (ka <= 0) return;     // nog links van de rotswand (KV.infade)
   ctx.save();
-  ctx.globalAlpha = 0.24; ctx.fillStyle = '#1d140f'; ctx.beginPath();            // de schaduw onder de bak
-  ctx.ellipse(x0 + B * 0.27, gy, B * 0.3, A * 0.05, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.24 * ka; ctx.fillStyle = '#1d140f'; ctx.beginPath();       // de schaduw onder de bak
+  ctx.ellipse(x0 + B * 0.27, gy, B * 0.3, A * 0.05, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = ka;
   kvKar(mx, x0, y0, B, H);
   ctx.restore();
+  ctx.save(); ctx.globalAlpha = ka;                // de zakken en kooitjes op de kar faden mee
   kvZakTeken(groundY, scale, cx, x0, y0, B, H);
   kvKooiTeken(groundY, scale, cx, x0, y0, B, H);
+  ctx.restore();
 }
 // de zakken: op de laadvloer achter de kist (de verre iets donkerder en hoger), of vallend en leeg op de grond
 function kvZakTeken(groundY, scale, cx, x0, y0, B, H){
@@ -21180,7 +21199,7 @@ function kvZakTeken(groundY, scale, cx, x0, y0, B, H){
       if (z.st === 'leeg') alfa = Math.min(1, z.t / 0.5);
     }
     ctx.save();
-    ctx.globalAlpha = alfa;
+    ctx.globalAlpha *= alfa;
     if (z.p.ver && (z.st === 'op' || z.st === 'wacht')) ctx.filter = 'brightness(0.8)';
     ctx.translate(sx, sy); ctx.rotate(rot);
     if (kv.dir > 0) ctx.scale(-1, 1);
@@ -21220,7 +21239,8 @@ function kvDisselTeken(groundY, scale, cx){
   const mx = cx + (kv.x - world) + kvSchud(A), gy = groundY - vloerBij(kv.x, 0) * scale;
   const hobbel = kvHobbel(A);
   const x0 = mx - B / 2, y0 = gy - H + hobbel;
-  ctx.save();
+  const ka = kvKarAlfa(); if (ka <= 0) return;     // KV.infade
+  ctx.save(); ctx.globalAlpha = ka;
   if (kv.dir < 0){ ctx.translate(mx, 0); ctx.scale(-1, 1); ctx.translate(-mx, 0); }
   kvDisselLeg(img, x0, y0, B, H);
   ctx.restore();
@@ -21251,10 +21271,11 @@ function kvTussenTeken(groundY, scale, cx){
   const mx = cx + (kv.x - world) + kvSchud(A), gy = groundY - vloerBij(kv.x, 0) * scale;
   const hobbel = kvHobbel(A);
   const x0 = mx - B / 2, y0 = gy - H + hobbel;
+  const ka = kvKarAlfa(); if (ka <= 0) return;     // KV.infade
   for (const m of kv.leden){
     if (!m.kvAchter || m.kvPlek == null || m.state === 'dood') continue;
     const sx = cx + (m.x - world), half = KV.achterHalf * A;
-    ctx.save();
+    ctx.save(); ctx.globalAlpha = ka;
     ctx.beginPath(); ctx.rect(sx - half, y0 - A, half * 2, H + A * 2); ctx.clip();
     kvKar(mx, x0, y0, B, H);
     ctx.restore();
@@ -61676,6 +61697,7 @@ function kovuIcoTeken(sx, topY, s, scale){
   ctx.restore();
 }
 function vijandHpBalk(sx, topY, s, scale){
+  if (s && kvAlfa(s.x) < 1) return;                         // de karavaan die nog infadet (KV.infade): nog niets boven zijn hoofd
   sneakOogTeken(sx, topY, s, scale);                        // de sluipaanval: het oog boven zijn hoofd, ook zonder de balk (zie "sneak")
   gifVijandTeken(sx, topY, s, scale);                       // vergiftigd: de groene zweem en de belletjes (zie "het gif")
   prooiTeken(sx, topY, s, scale);                           // prooi van een Pathfinder-speer: rode gloed en het vaantje (zie "de Pathfinder Spear")
@@ -61725,6 +61747,7 @@ function vijandHpBalk(sx, topY, s, scale){
 // schild nog opvangt (s.schild van SCHB.schild). Elke klap op het schild kost een vakje; is het schild
 // gebroken, dan verdwijnt die balk en is de volgende klap in een keer van vol naar dood.
 function schildHpBalk(sx, topY, s, scale){
+  if (s && kvAlfa(s.x) < 1) return;                         // KV.infade
   if (!s || !s.hpBalk || s.hp <= 0 || s.exe){ sneakOogTeken(sx, topY, s, scale); return; }   // het oog ook zonder de balk (zie "sneak")
   vijandHpBalk(sx, topY, s, scale);
   if (!(s.schild > 0)) return;
@@ -79130,11 +79153,12 @@ function loop(now){
         if (bodyX < -hw - W || bodyX > W / viewZoom() + W + hw) continue;
         const hBase = (s.base || 0) * scale;
         const voeten = groundY - hBase;                 // hier ligt de grondlijn van zijn canvas
-        zonEllips(bodyX, voeten, CHAR_H * scale * 0.34, CHAR_H * scale * 0.03, Math.max(0, s.alpha), CHAR_H * scale * 0.55, s.x, s.base || 0);   // schaduw blijft op de grond (ZON_ELLIPS)
+        const kvA = kvAlfa(s.x); if (kvA <= 0) continue;   // de karavaan, nog links van de rotswand (KV.infade)
+        zonEllips(bodyX, voeten, CHAR_H * scale * 0.34, CHAR_H * scale * 0.03, Math.max(0, s.alpha) * kvA, CHAR_H * scale * 0.55, s.x, s.base || 0);   // schaduw blijft op de grond (ZON_ELLIPS)
 
         ctx.save();
         const hBlink = s.inv > 0 && s.state !== 'dood' && Math.floor(s.inv * 14) % 2 === 0;
-        ctx.globalAlpha = Math.max(0, s.alpha) * (hBlink ? 0.4 : 1);
+        ctx.globalAlpha = Math.max(0, s.alpha) * (hBlink ? 0.4 : 1) * kvA;
         ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
         if (s.kvDiep > 0) kvDiepZet(s, hS);             // de karavaan: de verre hyena van een paar staat schuin erachter (KV)
         if (s.state === 'dood' && !s.doodNieuw){
@@ -79220,11 +79244,12 @@ function loop(now){
         const open = kooiOpen(s);
         const raak = kooiRaakbaar(s) || sneakKan(s);     // raakbaar in zijn herstel (worp, stoot of lage zwaai), of van achteren als hij je niet opmerkte (de sluipaanval, zie "sneak")
         // schaduw op de grond, zijn eigen breedte (schaalt mee), vervaagt bij de dood
-        zonEllips(bodyX, voeten, KOOI_LIJF.half * kS * 1.1, KOOI_LIJF.half * kS * 0.16, Math.max(0, s.alpha), CHAR_H * scale, s.x, s.base || 0);   // ZON_ELLIPS
+        const kvA = kvAlfa(s.x); if (kvA <= 0) continue;   // KV.infade
+        zonEllips(bodyX, voeten, KOOI_LIJF.half * kS * 1.1, KOOI_LIJF.half * kS * 0.16, Math.max(0, s.alpha) * kvA, CHAR_H * scale, s.x, s.base || 0);   // ZON_ELLIPS
 
         ctx.save();
         const kBlink = s.inv > 0 && s.state !== 'dood' && Math.floor(s.inv * 14) % 2 === 0;
-        ctx.globalAlpha = Math.max(0, s.alpha) * (kBlink ? 0.5 : 1);
+        ctx.globalAlpha = Math.max(0, s.alpha) * (kBlink ? 0.5 : 1) * kvA;
         ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
         if (s.face === 1) ctx.scale(-1, 1);             // de frames kijken naar links, dus naar rechts = gespiegeld
         const img = kooiFrameImg(s);
@@ -79238,7 +79263,7 @@ function loop(now){
         if (s.state === 'duw' && kooiKooiImg && imgReady(kooiKooiImg)){
           const kg = KOOI_SETGEO.duw;
           ctx.save();
-          ctx.globalAlpha = Math.max(0, s.alpha) * (kBlink ? 0.5 : 1);
+          ctx.globalAlpha = Math.max(0, s.alpha) * (kBlink ? 0.5 : 1) * kvA;
           ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
           if (s.face === 1) ctx.scale(-1, 1);
           ctx.drawImage(kooiKooiImg,
@@ -79338,8 +79363,9 @@ function loop(now){
         const voeten = groundY - (s.base || 0) * scale;
         const fh = KRB_H_SHARE * CHAR_H * scale;
         const half = fh * 0.24, dood = s.state === 'dood';
-        zonEllips(bodyX, voeten, half * (dood ? 2.4 : 1.4), half * 0.2, 1, dood ? 0 : fh, s.x, s.base || 0);   // ZON_ELLIPS
-        ctx.save();
+        const kvA = kvAlfa(s.x); if (kvA <= 0) continue;   // KV.infade
+        zonEllips(bodyX, voeten, half * (dood ? 2.4 : 1.4), half * 0.2, kvA, dood ? 0 : fh, s.x, s.base || 0);   // ZON_ELLIPS
+        ctx.save(); ctx.globalAlpha = kvA;
         // de terugslag van het schot: even naar achter en de punt omhoog
         const slag = s.slag > 0 ? Math.sin(s.slag * Math.PI / 2) : 0;
         ctx.translate(bodyX - s.face * slag * fh * 0.06, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
@@ -79454,7 +79480,7 @@ function loop(now){
         // een kleine vage ellips die de landing aanwijst; staand en tijdens een vault het silhouet.
         const banSober = s.state === 'dood' || drukSober(s.x);   // een lijk, of druk of ver weg: geen licht en geen silhouet (DRUKTE)
         if (s.state === 'dood' && s.klaar){              // liggend raakt hij de grond over zijn lengte
-          ctx.save(); ctx.fillStyle = '#1d140f'; ctx.globalAlpha = 0.24 * Math.max(0, s.alpha);
+          ctx.save(); ctx.fillStyle = '#1d140f'; ctx.globalAlpha = 0.24 * Math.max(0, s.alpha) * kvAlfa(s.x);
           if (s.dakRand){ ctx.beginPath(); ctx.rect(cx + (s.dakRand.l - world), 0, s.dakRand.r - s.dakRand.l, H * 4); ctx.clip(); }   // op een dak: niet de lucht in
           ctx.beginPath(); ctx.ellipse(bodyX - face * 90 * bS, voeten - 6 * bS, 300 * bS, 22 * bS, 0, 0, Math.PI * 2);
           ctx.fill(); ctx.restore();
@@ -79464,14 +79490,14 @@ function loop(now){
           ctx.beginPath(); ctx.ellipse(bodyX, voeten, BAN_LIJF.half * bS * 1.15 * dropK, BAN_LIJF.half * bS * 0.17 * dropK, 0, 0, Math.PI * 2);
           ctx.fill(); ctx.restore();
         } else if ((s.schA ?? 1) > 0.3){
-          if (banSober) drukEllips(bodyX, voeten, BAN_LIJF.half * bS * 1.15, Math.max(0, s.alpha) * (s.vFade != null ? s.vFade : 1));   // sober: de platte ellips (DRUKTE)
+          if (banSober) drukEllips(bodyX, voeten, BAN_LIJF.half * bS * 1.15, Math.max(0, s.alpha) * (s.vFade != null ? s.vFade : 1) * kvAlfa(s.x));   // sober: de platte ellips (DRUKTE)
           else banSchaduw(s, bodyX, voeten, scale, bS);  // staand: zijn eigen silhouet (als schaduw, RAZ.schaduw, niet)
         }
 
         ctx.save();
         const bBlink = s.inv > 0 && s.state !== 'dood' && !razAan(s) && Math.floor(s.inv * 14) % 2 === 0;   // razend knippert hij niet: dan is hij onraakbaar, niet geraakt
         const schA = s.schA ?? 1;                        // de schaduwslag (RAZ.schaduw): hij vervaagt
-        ctx.globalAlpha = Math.max(0, s.alpha) * (bBlink ? 0.45 : 1) * (s.vFade != null ? s.vFade : 1) * schA;
+        ctx.globalAlpha = Math.max(0, s.alpha) * (bBlink ? 0.45 : 1) * (s.vFade != null ? s.vFade : 1) * schA * kvAlfa(s.x);
         // de vault lijnt per frame uit op zijn laagste punt (BAN_VAULT_GROND) en wordt door de engine
         // verticaal opgetild (de liftcurve maal de obstakelhoogte), zodat zijn hand op het obstakel landt
         const vault = s.state === 'vault';
@@ -79492,7 +79518,7 @@ function loop(now){
           const lx = -geo.anker * gs, fw = geo.w * gs;
           persLicht(img, face === 1 ? bodyX - (lx + fw) : bodyX + lx, voeten - vaultLift - dropLift - grondRij * gs, fw, geo.h * gs,
                     face === 1, s.x, s.base || 0, BAN.fig * bS, groundY, scale, cx,
-                    Math.max(0, s.alpha) * (bBlink ? 0.45 : 1) * (s.vFade != null ? s.vFade : 1) * schA);
+                    Math.max(0, s.alpha) * (bBlink ? 0.45 : 1) * (s.vFade != null ? s.vFade : 1) * schA * kvAlfa(s.x));
         }
         if (s.bloed) bloedTeken(s, bodyX, voeten, bS, face, geo, gs, grondRij, img);   // bloed: de snedes (geclipt) en de death-spuit over de bandiet, ook als lijk
         if (s.state === 'dood'){                         // het lijk blijft liggen; alleen een lage zwaai veegt het weg
@@ -79585,10 +79611,11 @@ function loop(now){
         const grondV = groundY - (s.base || 0) * scale;
         const voeten = grondV - (s.air || 0) * scale;    // van de galerij geslagen (FC_VAL): zo hoog hangt hij nog boven de straat
         const ligt = (s.exe && s.exe.bew === 'val') ? Math.min(1, s.exe.frame / 15) : 0;   // valt hij, dan wordt de schaduw breder
+        const kvA = kvAlfa(s.x); if (kvA <= 0) continue;   // KV.infade
         zonEllips(bodyX, grondV, SCHB_LIJF.half * gs * (1.05 + 1.2 * ligt), SCHB_LIJF.half * gs * 0.16,   // schaduw: een ellips op de grond (ZON_ELLIPS)
-                  Math.max(0, s.alpha != null ? s.alpha : 1), CHAR_H * scale * (1 - ligt), s.x, s.base || 0);
+                  Math.max(0, s.alpha != null ? s.alpha : 1) * kvA, CHAR_H * scale * (1 - ligt), s.x, s.base || 0);
         ctx.save();
-        ctx.globalAlpha = Math.max(0, s.alpha != null ? s.alpha : 1);
+        ctx.globalAlpha = Math.max(0, s.alpha != null ? s.alpha : 1) * kvA;
         ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
         if (s.face === 1) ctx.scale(-1, 1);               // de lagen kijken naar links
         if (s.tint) ctx.filter = s.tint;                  // een eigen kleur (SCHB_TINT); de restore hieronder zet hem terug
@@ -79606,7 +79633,7 @@ function loop(now){
           if (!li || !imgReady(li)) continue;
           const lx = l.dx * gs, lw = l.w * gs;
           persLicht(li, s.face === 1 ? bodyX - (lx + lw) : bodyX + lx, voeten + l.dy * gs, lw, l.h * gs, s.face === 1,
-                    s.x, s.base || 0, SCHB.fig * gs, groundY, scale, cx, Math.max(0, s.alpha != null ? s.alpha : 1));
+                    s.x, s.base || 0, SCHB.fig * gs, groundY, scale, cx, Math.max(0, s.alpha != null ? s.alpha : 1) * kvA);
         }
         if (s.state === 'weg' || s.exe) continue;
         const lhalf = SCHB_LIJF.half * gs;
@@ -79648,7 +79675,7 @@ function loop(now){
         if (bodyX < -900 * gs - W || bodyX > W / viewZoom() + W + 900 * gs) continue;
         if (!s.geroepen && bodyX > 0 && bodyX < W){ s.geroepen = true; zwmZeg('lach'); }   // de lach zodra hij echt in beeld komt
         const voeten = groundY - (s.base || 0) * scale;
-        const alpha = Math.max(0, s.alpha != null ? s.alpha : 1);
+        const alpha = Math.max(0, s.alpha != null ? s.alpha : 1) * kvAlfa(s.x);   // KV.infade
         zonEllips(bodyX, voeten, ZWM.half * gs * 1.4, ZWM.half * gs * 0.2, alpha, CHAR_H * scale * 0.8, s.x, s.base || 0);   // ZON_ELLIPS
         zwmTeken(s, bodyX, voeten, gs, alpha);
         if (s.state === 'dood' || s.state === 'weg') continue;
@@ -79753,7 +79780,7 @@ function loop(now){
         const bodyX = cx + (s.x - world);
         if (bodyX < -900 * g - W || bodyX > W / viewZoom() + W + 900 * g) continue;
         const voeten = groundY - (s.base || 0) * scale;
-        const alpha = Math.max(0, s.alpha != null ? s.alpha : 1);
+        const alpha = Math.max(0, s.alpha != null ? s.alpha : 1) * kvAlfa(s.x);   // KV.infade
         const v2 = !!s.v2, g2 = rei2G();                // de 3/4-Reinier (rei2): eigen frames en maat
         const rn = !!s.reina, gr = reinaG();            // Reina, de Rubywarden (REINA): eigen frames, het lijf rond de rok
         const lx = rn ? bodyX + (reinaLijfX(s) - s.x) : v2 ? bodyX + (s.off || 0) - s.face * rei2Voet(s) * g2 : bodyX - s.face * (((REI_DATA ? REI_DATA.body[0] + REI_DATA.body[1] : 105) / 2) + reiLijfDX(s)) * g;
@@ -96643,18 +96670,15 @@ const MP_ISHMUL_LEVEL = (() => {
 // The Caravan (op verzoek, 13-12-2026): een Co-op map om een keer uit te spelen, de karavaan van Stad 20 (KV) in Ishmul.
 // Eerst gaat de Water Court open (winkelen, Ready bij de wacht, terug), dan komt de karavaan: iedereen het dak op, en
 // als iedereen boven is rijdt hij de stad in en stopt op de brug. Wie van het dak gaat maakt het alarm; het konvooi dood
-// is gewonnen (kvCoopHostStap). Ishmul met de savanne verder naar links, zoals Stad 20. Het volk staat alleen in de Water
+// is gewonnen (kvCoopHostStap). Links precies Ishmul (de rotswand op -4590): de karavaan fadet in voorbij de wand (KV.infade). Het volk staat alleen in de Water
 // Court (de dorpelinge, het kind, de lopers en de dadelverkoper, zoals op Ishmul): daar komt de karavaan nooit, het is een
 // veilige plek (op verzoek, 14-12-2026); op de straat van Ishmul staan geen burgers
 const MP_KARAVAAN_LEVEL = (() => {
   const lv = JSON.parse(JSON.stringify(MP_ISHMUL_LEVEL));
   lv.name = 'Co-op: The Caravan';
+  // de linkerkant is precies die van Ishmul (de rotswand op -4590, dezelfde grond en planten; op verzoek, 14-12-2026).
+  // De rit begint dus achter de rots: de kar en de leden faden in zodra ze voorbij de wand komen (KV.infade, kvAlfa)
   lv.karavaan = { stop: -2070, rit: 2600 };
-  lv.grondSoort = (lv.grondSoort || []).map(g => g.soort === 'savanne' ? Object.assign({}, g, { tot: -9800 }) : g);
-  lv.cliffs = [ { x: -9300, s: 1.6 } ];
-  lv.props = lv.props.concat([ {x: -5200, k: 'acacia_hoog'}, {x: -5900, k: 'gras_b', s: 1.0, f: 1, v: 0},
-                               {x: -6600, k: 'struik_a', s: 1.0, f: 0, v: 0}, {x: -7400, k: 'acacia_jong', s: 1.1, f: 1, v: 0},
-                               {x: -8100, k: 'gras_a', s: 1.1, f: 0, v: 0} ]);
   lv.spawns = JSON.parse(JSON.stringify(STAD_20.spawns));
   lv.opblokken = JSON.parse(JSON.stringify(STAD_20.opblokken));
   return lv;
