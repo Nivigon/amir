@@ -88,7 +88,7 @@ const srv = http.createServer((q, r) => {
   // het trucje alleen als Amir ze aankijkt (fosforKijkt, overal)
   meld(await p.evaluate(() => { const L = fosforSlangen; facing = Math.sign(L[0].x - world); const a = fosforKijkt(L); facing = -facing; const b2 = fosforKijkt(L); return a && !b2; }), 'het trucje werkt alleen als Amir ze aankijkt');
   await p.evaluate(() => { for (const s of fosforSlangen){ s.state = 'dood'; s.t = 0; } });
-  meld(await tot(() => am.fase === 'gewonnen', 3000) && await p.evaluate(() => am.banner === 'Snake Pit conquered!' && tutIsGehaald(2)), 'de laatste ronde: Snake Pit conquered! en het vinkje');
+  meld(await tot(() => am.fase === 'gewonnen', 3000) && await p.evaluate(() => am.banner === 'Snake Pit conquered!' && tutIsGehaald(TUT_LEVELS.indexOf(TUT_3))), 'de laatste ronde: Snake Pit conquered! en het vinkje');
   await wacht(600); await foto('9_klaar');
   meld(await tot(() => am.fase === 'vraag', 6000) && await p.evaluate(() => amLesS.pag.includes(AM_LES.tekst.chOpen) && amOpties().join('|') === 'Not yet|A lesson|The Challenge'),
     'daarna gaat de Challenge open: een les of de Challenge');
