@@ -458,6 +458,9 @@ Overdag en 's avonds trekken boven Ishmul witte reigers over (`stadReigers`). Bi
   helt mee. Uit een knikkerzak (2 op 6, `vlmKnikker`) vliegt hij niet door maar draait hij voorbij het midden om
   (`draai`, op het lusbeeld waar de clip op aansluit) en vliegt hij van je weg de lucht in, kleiner wordend (`weg`: remt,
   stijgt, krimpt en vervaagt). Hij loopt op de tijd van het spel, dus hij staat stil in de pauze en achter het laadscherm.
+- **Met z'n tweeën** (`VLM.duo`): is de kelder van voren open (`kvoorOpen`, het geheim van de Water Court, zie
+  `notities/kelder-voor.md`), dan vliegt er een tweede vlak achter en iets onder de eerste, met een eigen schok, komt het
+  paar om de 8 tot 14 s, en klinkt het fladderen twee keer, gestaffeld (0,3 s).
 - **Frames**: `design/stad/vleermuis/`, uit twee Grok-clips in `bron/` (`tools/vleermuis_knip.py`): `fladder_00..23` (de
   lus, van onderen, kop naar links), `draai_00..47` (wegdraaien) en `rug_00..23` (de lus van achteren). Een slag is 24 frames;
   `VLM.slag` (3) zegt hoeveel slagen per seconde. `vleermuis.json` heeft het kader, het lijfje (`px`, `py`), de spanwijdte van

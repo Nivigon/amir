@@ -19460,9 +19460,14 @@ const KVOOR = {
   grond: 420,            // de grondlijn in het canvas: de onderkant van de kelder, op de muurvoet
   hoog: 401,             // de leemrand, van boven tot de grondlijn: KVOOR.kelderAmir Amir
   midden: 376,           // het midden van de deuren in het canvas
-  kelderAmir: 0.65
+  kelderAmir: 0.65,
+  // het teken dat de kelder open is (kvoorOpen): overdag drie witte reigers die om de punt van het paleis in de verte
+  // cirkelen, 's nachts vliegt de dichte vleermuis met z'n tweeën (VLM.duo). midden en rx, ry in pixels van paleis.png (de
+  // top van de middelste toren), span een deel van H (iets groter dan de verre reigers, zodat je ze ziet), v radialen per
+  // seconde; kans: zoveel van de bezoeken aan de Water Court (een knikkerzak, regel 16)
+  teken: { midden: [767, 30], rx: 95, ry: 18, span: 0.03, v: 0.8, reigers: 3, kans: [1, 4] }
 };
-let kvoorImgs = null;
+let kvoorImgs = null, kvoorZak = [];
 function kvoorLevel(){ return (level && level.kelderVoor && level.stad && level.stad.gevels && level.stad.gevels[level.kelderVoor.gevel]) ? level.kelderVoor : null; }
 function kvoorLaad(){
   if (kvoorImgs) return;
@@ -19505,11 +19510,11 @@ function kvoorTeken(groundY, scale, cx){
 function kvoorKamer(){ return binnenLijst().find(b => b.kelderVoor) || null; }
 // buiten, voor de kelder: E alleen voor de designer. { soort: 'in', ... } zoals een deur, of null
 function kvoorEBij(px){
-  const L = kvoorLevel(), K = kvoorKamer(); if (!L || !K || !ppDesigner()) return null;
+  const L = kvoorLevel(), K = kvoorKamer(); if (!L || !K || !(ppDesigner() || kvoorOpen())) return null;   // de designer altijd, de rest als het teken er is
   const M = kvoorMaat(nowScale()), h = terrainH(M.kx);
   if (Math.abs(px - M.kx) >= BINNEN.vang || Math.abs(ph - h) >= 12) return null;
   const x = K.sierDeuren[0].x - 70;
-  return { soort: 'in', x: M.kx, h, doel: { x, h: binnenVloer(x, 0), face: -1 } };
+  return { soort: 'in', x: M.kx, h, verstopt: !ppDesigner(), doel: { x, h: binnenVloer(x, 0), face: -1 } };   // verstopt: geen E in beeld, alleen de designer ziet hem
 }
 // binnen, bij de deur van de kamer: terug naar de straat, voor de kelder
 function kvoorUitBij(hier, px){
@@ -19518,6 +19523,33 @@ function kvoorUitBij(hier, px){
   if (Math.abs(px - d.x) >= BINNEN.vang || Math.abs(ph - binnenVloer(px, 0)) >= 12) return null;
   const M = kvoorMaat(nowScale());
   return { soort: 'uit', x: d.x, h: 0, doel: { x: M.kx + 40, h: terrainH(M.kx), face: 1 } };
+}
+// het teken: de host trekt bij elk bezoek aan de Water Court of de kelder open is (een knikkerzak, KVOOR.teken.kans) en
+// stuurt het mee met 'winkel' en 'arnUit' (kt); het geldt tot de Water Court dichtgaat (wcDicht)
+function kvoorTrek(){
+  if (!level || !level.kelderVoor) return false;
+  if (!kvoorZak.length){
+    const [raak, n] = KVOOR.teken.kans;
+    for (let i = 0; i < n; i++) kvoorZak.push(i < raak);
+    for (let i = kvoorZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [kvoorZak[i], kvoorZak[j]] = [kvoorZak[j], kvoorZak[i]]; }
+  }
+  return kvoorZak.pop();
+}
+function kvoorOpen(){ const C = typeof pvp !== 'undefined' && pvp && pvp.coop; return !!(kvoorLevel() && C && C.wc && C.kt); }
+// de reigers om de punt van het paleis: achter = de helft van de ring achter de toren (voor het paleis getekend), anders
+// de voorste helft (erna). P: het paleis op het scherm (sx, top, ph, en de hoogte van de plaat). 's Nachts niet: dan
+// vliegt de dichte vleermuis met z'n tweeën (VLM.duo in vlmDichtTeken)
+function kvoorTekenLucht(P, achter){
+  if (!kvoorOpen() || vlmAan()) return;
+  const T = KVOOR.teken, R = STAD_LUCHT.reiger, k = P.ph / P.bronH, t = stadNu(), span = T.span * H;
+  const cx = P.sx + T.midden[0] * k, cy = P.top + T.midden[1] * k;
+  ctx.fillStyle = 'rgb(' + R.kleur.join(',') + ')'; ctx.strokeStyle = R.rand; ctx.lineWidth = Math.max(0.6, H / 900);
+  for (let b = 0; b < T.reigers; b++){
+    const h = t * T.v + b * 2 * Math.PI / T.reigers;
+    if ((Math.sin(h) > 0) === achter) continue;
+    const d = 0.9 + 0.12 * Math.sin(h);                 // achter iets kleiner
+    stadGierTeken(cx + T.rx * k * Math.cos(h), cy + T.ry * k * Math.sin(h), span * d, Math.sin(t * R.slag + b * 1.9) * 0.22); ctx.stroke();
+  }
 }
 
 // ---- de kelderzaal: een kelder als eigen level, met fakkels, een houten trap en traliedeuren ----
@@ -43762,7 +43794,11 @@ const VLM = {
   geluid: { src: 'sounds/vleermuis.mp3', vol: 0.5 },
   // de verre: elke = afstand tussen twee plekken (deel van W), leeg = kans op een lege plek, hoog = boven de verste rij
   // huizen (deel van H), span = de grootte (deel van H), v = hoe snel de rij trekt (px per s)
-  ver: { elke: 0.34, leeg: 0.3, hoog: [0.10, 0.40], span: [0.016, 0.03], v: 16, alfa: 0.85 }
+  ver: { elke: 0.34, leeg: 0.3, hoog: [0.10, 0.40], span: [0.016, 0.03], v: 16, alfa: 0.85 },
+  // het teken van de kelder van voren 's nachts (KVOOR): de dichte vleermuis vliegt met z'n tweeën. achter en onder: de
+  // tweede ten opzichte van de eerste (Amir), zig: zijn eigen schok; geluid: zijn fladderen zoveel s na dat van de eerste;
+  // wacht: zo vaak komen ze dan (s), wat vaker dan een enkele, zodat je ze bij een bezoek aan de Water Court ziet
+  duo: { achter: 0.55, onder: 0.18, zig: 0.07, geluid: 0.3, wacht: [8, 14] }
 };
 let vlmMeta = null, vlmImgs = null, vlmDicht = null, vlmWacht = 4, vlmZak = [], vlmSb = 0, vlmSnd = null;   // vlmSb: de sandboxknop (0 uit, 1 de zak, 2 altijd wegvliegen)
 function vlmLaad(){
@@ -43805,10 +43841,11 @@ function vlmDichtTeken(cx, world, scale, groundY, dtSpel){
   const D = VLM.dicht, A = CHAR_H * scale, half = W / 2 / Math.max(0.3, viewZoom());
   if (!vlmDicht){
     vlmWacht -= dt; if (vlmWacht > 0) return;
-    vlmWacht = vlmTus(D.wacht);
+    const duo = kvoorOpen();                              // de kelder van voren is open (KVOOR): twee vleermuizen, wat vaker
+    vlmWacht = vlmTus(duo ? VLM.duo.wacht : D.wacht);
     const dir = Math.random() < 0.5 ? -1 : 1, h = vlmTus(D.hoog);
     vlmDicht = { x: world - dir * (half + A), dir, h, dy: 0, doel: 0, vy: 0, wissel: 0, v: vlmTus(D.v), t: 0,
-                 weg: vlmSb === 2 || vlmKnikker(), fase: 'vlieg', ft: 0, s: 1, alfa: 1 };
+                 weg: vlmSb === 2 || vlmKnikker(), fase: 'vlieg', ft: 0, s: 1, alfa: 1, duo, tweede: null };
   }
   const B = vlmDicht; B.t += dt; B.ft += dt;
   if (B.fase === 'vlieg'){
@@ -43832,13 +43869,18 @@ function vlmDichtTeken(cx, world, scale, groundY, dtSpel){
   const sx = cx + (B.x - world), sy = groundY - (B.h + B.dy) * A;
   { const m = ctx.getTransform(); B.sx = m.a * sx + m.c * sy + m.e; B.sy = m.b * sx + m.d * sy + m.f; }   // de plek op het doek (voor de proef)
   if ((B.x - world) * B.dir > half + A * 2 || B.alfa <= 0 || B.h > 12){ vlmDicht = null; return; }
-  if (!B.gehoord && Math.abs(B.x - world) < half + A * 0.5){ B.gehoord = true; if (vlmSnd) banStemSpeel(vlmSnd, VLM.geluid.vol); }   // hij komt in beeld: fladderen
+  if (!B.gehoord && Math.abs(B.x - world) < half + A * 0.5){ B.gehoord = true; if (vlmSnd) banStemSpeel(vlmSnd, VLM.geluid.vol); if (B.duo) B.tweede = VLM.duo.geluid; }   // hij komt in beeld: fladderen
+  if (B.tweede != null){ B.tweede -= dt; if (B.tweede <= 0){ B.tweede = null; if (vlmSnd) banStemSpeel(vlmSnd, VLM.geluid.vol); } }   // de tweede, gestaffeld
   let im;
   if (B.fase === 'vlieg') im = vlmBeeld('fladder', vlmLusI(B.t, 24));
   else if (B.fase === 'draai') im = vlmBeeld('draai', Math.min(47, Math.floor(B.ft / VLM.weg.draai * 48)));
   else im = vlmBeeld('rug', vlmLusI(B.ft, 24, vlmMeta.aansluit.draaiNaarRug));
   if (!im) return;
   const hoek = B.fase === 'vlieg' ? Math.max(-0.35, Math.min(0.35, B.vy / (B.v * 2.2))) * B.dir : 0;   // hij helt mee in de zigzag: omhoog is de kop omhoog
+  if (B.duo){                                           // de tweede: vlak achter en iets onder hem, met een eigen schok op en neer
+    const U = VLM.duo, im2 = B.fase === 'vlieg' ? vlmBeeld('fladder', vlmLusI(B.t + 0.17, 24)) : im;
+    if (im2) vlmTekenFrame(im2, sx - B.dir * U.achter * A * B.s, sy + (U.onder + Math.sin(B.t * 7.3) * U.zig) * A * B.s, D.span * A * B.s * 0.92, B.dir > 0, hoek * 0.7, B.alfa);
+  }
   vlmTekenFrame(im, sx, sy, D.span * A * B.s, B.dir > 0, hoek, B.alfa);
 }
 // de verre vleermuizen: een paar kleintjes boven de stad, elk met een eigen fladderende baan (in plaats van stadReigers)
@@ -43892,7 +43934,10 @@ function stadAchter(sc, horizonY, groundY){
     // met achterTot vaagt het paleis weg voor de rand van de stad (de verste rij) zijn linkerkant bereikt: links van die
     // rand staan geen huizen meer onder zijn voet, en dan zweefde hij boven de savanne (door een gat tussen de huizen te zien)
     const pa = grens == null ? 1 : Math.max(0, Math.min(1, (sx - grensRand) / (pw * 0.5)));
+    const KP = { sx, top: voeten[0] + 0.01 * H - ph, ph, bronH: P.height };
+    kvoorTekenLucht(KP, true);                     // het teken van de kelder van voren (KVOOR): de vogels achter de toren
     if (pa > 0){ ctx.globalAlpha = pa; ctx.drawImage(P, sx, voeten[0] + 0.01 * H - ph, pw, ph); ctx.globalAlpha = 1; }
+    kvoorTekenLucht(KP, false);                    // en ervoor
   }
   if (grens != null && S.achterBeeld) stadAchterBeeld(S.achterBeeld, V, grensRand, groundY);   // links van de stad: een landschap (Ishmul)
   if (S.lucht && S.lucht.vogels === 'wit'){        // witte reigers in plaats van de gieren (Ishmul); 's nachts slapen ze
@@ -46389,7 +46434,7 @@ function binnenNa(groundY, scale, cx){
   const I = binnenImgs, A = CHAR_H * scale, nu = performance.now() / 1000, E = binnenEBij(playerX());
   const G = binnenGeo(groundY, scale, cx);
   if (!G){                                             // buiten: alleen de E voor het deurgat
-    if (E && E.soort === 'in') stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.55 * A, false);
+    if (E && E.soort === 'in' && !E.verstopt) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.55 * A, false);
     return;
   }
   const { b, xl, xr, top, onder, ver } = G;
@@ -53212,8 +53257,8 @@ const ARN_COOP = {
   chaserTussen: 0.9,      // en de volgende telkens zoveel later (s)
   chaserIn: 0.5,          // zo lang vervaagt een chaser uit het publiek tevoorschijn, terwijl hij al hurkt (s)
   uitNa: 6.5,             // na de derde ronde: zo lang tot de fade terug naar de Water Court (s)
-  wcPoort: 6050,          // de stadspoort aan het eind van de Water Court (pleinpoorten van Ishmul): de poort naar de arena
-  terug: 5500,            // waar het team in de Water Court terugkomt: voor de arenapoort, links van zijn wacht (wereld-x)
+  wcPoort: 5850,          // de stadspoort aan het eind van de Water Court (pleinpoorten van Ishmul): de poort naar de arena
+  terug: 5300,            // waar het team in de Water Court terugkomt: voor de arenapoort, links van zijn wacht (wereld-x)
   slangen: ['groen', 'zwart', 'knock', 'fosfor'],   // de slangen van ronde 2 en 3: een dubbele knikkerzak (regel 16), elke soort twee keer
   rondes: 3,
   ritme: [[1, '1x Ishmul, 1x arena'], [2, '2x Ishmul, 1x arena'], [3, '3x Ishmul, 1x arena'], [4, '4x Ishmul, 1x arena']]
@@ -53302,7 +53347,7 @@ function arnHostStap(dt){
     if (A.r < ARN_COOP.rondes && A.t >= ARN_COOP.pauze) arnRondeZend(A.r + 1);
     else if (A.r >= ARN_COOP.rondes && A.t >= ARN_COOP.uitNa){
       const g = mpcWinkelGeheimKans(), kv = kivBesluit();
-      pvpZend({ t: 'arnUit', g, kv }); arnUit(g, kv);
+      pvp.coop.kt = kvoorTrek(); pvpZend({ t: 'arnUit', g, kv, kt: pvp.coop.kt ? 1 : 0 }); arnUit(g, kv);   // kt: de kelder (KVOOR)
     }
   }
 }
@@ -53436,7 +53481,7 @@ function arnOntvang(m){
   if (m.t === 'arnK'){ if (!pvp.host && C.arena){ C.arena.klaar = {}; for (const k in m.k) C.arena.klaar[k] = !!m.k[k]; } return true; }
   if (m.t === 'arnR'){ if (!pvp.host) arnRonde(m.r); return true; }
   if (m.t === 'arnW'){ if (!pvp.host) arnWin(m.r); return true; }
-  if (m.t === 'arnUit'){ if (!pvp.host) arnUit(m.g, m.kv); return true; }
+  if (m.t === 'arnUit'){ if (!pvp.host){ pvp.coop.kt = !!m.kt; arnUit(m.g, m.kv); } return true; }
   return false;
 }
 
@@ -96058,7 +96103,7 @@ function stijlproefPlaats(){
 // Ready zei (E, net als de deur van de winkel); dan loopt iedereen terug, en is iedereen links van terugX, dan gaat hij
 // dicht en loopt de pauze naar de volgende ronde. Duka staat in zijn winkel (de deur van gevel 5); Kivuli's klok loopt
 // vanaf de eerste speler die de winkel binnenkomt. Wie dood was staat op op de brug van Ishmul (brug)
-const WC = { dorpX: 270, poortX: 5850, grens: 340, terugX: 140, rechts: 6070, zicht: 780, brug: -2070, praat: 0.9, vraag: 3,
+const WC = { dorpX: 270, poortX: 5650, grens: 340, terugX: 140, rechts: 5870, zicht: 780, brug: -2070, praat: 0.9, vraag: 3,
              zak: 1.5,     // zak: hoe snel de camera na het dichtgaan terugschuift achter de rand (wcRandStap), per seconde
              boven: { r: -25000, l: -26600 },     // boven: de kamer achter de twee deuren aan de galerij, ver van de straat
              kelder: { r: -27000, l: -29200 } };  // kelder: de kamer achter de kelder van voren naast het losse huis (KVOOR)
@@ -96089,13 +96134,13 @@ const MP_ISHMUL_LEVEL = (() => {
                 {x: -4000, hoog: 3, aan: 1.0},       // 2: het hoge huis, met een steeg ernaast
                 // de Water Court (WC, de opbouw van Stad 18), rechts achter de grens: alleen open als de winkel komt
                 {x: 420, hoog: 2, soort: 'relief', gordijn: 'indigo_streep', takel: 'r', zijluik: 'l'},   // 3: het losse huis
-                {x: 3720, hoog: 2, gordijn: 'terracotta', dicht: true},                                  // 4: met de trap
-                {x: 3100, hoog: 2, soort: 'winkel_deur', gordijn: false, aan: true, bovenHuis: true, dicht: true} ],   // 5: Duka
+                {x: 3520, hoog: 2, gordijn: 'terracotta', dicht: true},                                  // 4: met de trap
+                {x: 2900, hoog: 2, soort: 'winkel_deur', gordijn: false, aan: true, bovenHuis: true, dicht: true} ],   // 5: Duka
       // de galerij van het huis aan de rivier loopt een plank uit boven de rivier (3,1 Amir in plaats van 2,8): staat de
       // schildman voor je, dan rol je net langs hem en sta je achter hem nog op de galerij
       galerijen: [ {van: 0, tot: 0, h: 401, meer: [0.3, 0]}, {van: 1, tot: 2, h: 401}, {van: 4, tot: 5, h: 541, meer: [0.75, 0]} ],
       trappen: [ {gevel: 4, kant: 'r', niveau: 0, balkon: 0, op: true, naar: 5} ],
-      kramen: [ {x: -2860, soort: 'riet'}, {x: 1480, soort: 'doek', f: 1} ],   // de opstap naar de galerij van de linkeroever
+      kramen: [ {x: -2860, soort: 'riet'}, {x: 1420, soort: 'doek', f: 1} ],   // de opstap naar de galerij van de linkeroever
       // de weg naar de galerij van het huis aan de rivier: de strakke luifel (Stad 10) boven het raam van de begane grond
       // aan de rechtermuur, een trampoline (ritme): erop springen, op tijd mee-springen, en naar links de galerij op
       // (zie "de strakke luifel" in notities/stad.md)
@@ -96107,45 +96152,45 @@ const MP_ISHMUL_LEVEL = (() => {
 
       voet: [ {x: -1330, stuk: 'kruik'}, {x: -3390, stuk: 'stenen'} ],
       pleinwanden: [ {x: -300} ],                    // de lage wand met bogen achter het plein
-      pleinpoorten: [ {x: 6050, hek: 'dicht'} ],     // de Water Court: aan het eind een stadspoort, dicht
-      aquaduct: { x: 2160, n: 4, f: 1, verte: true },   // achter de stenen brug van de Water Court
+      pleinpoorten: [ {x: 5850, hek: 'dicht'} ],     // de Water Court: aan het eind een stadspoort, dicht
+      aquaduct: { x: 1960, n: 4, f: 1, verte: true },   // achter de stenen brug van de Water Court
       // de Water Court: wat volk (de stadswacht op de grens, met wie je Ready zegt, staat in lv.stadswachten). Op verzoek
       // (07-12-2026) elke dorpeling hooguit een keer: de man met de zak en de waterdraagster lopen rond (lv.stadLopers), het
       // kind (lv.kind) en de dadelverkoper (lv.dadelVerkoper) ook, dus hier alleen nog de dorpelinge, op ware grootte (s)
-      volk: [ {x: 1660, k: 'dorpelinge', kleur: 'rood', f: 1, s: 1} ]
+      volk: [ {x: 1580, k: 'dorpelinge', kleur: 'rood', f: 1, s: 1} ]
     },
     // het plein: drie opstapjes van 28 omhoog naar 84; dan (de Water Court, achter de grens) twee opstapjes (112, 140)
-    // naar het hof, de geul van de rivier (2176 tot 2704) en aan de overkant een stapel straattreden tot het hof
+    // naar het hof, de geul van de rivier (1976 tot 2504) en aan de overkant een stapel straattreden tot het hof
     // elke trede 80 breed: een vijand kijkt zo'n 60 vooruit, en op een smallere trede zag hij al de straat eronder (56
     // lager, geen opstapje meer) en bleef hij boven staan
     terraces: [ {r: 140, l: -905, h: 28, look: 'straat', opstap: true},
                 {r: 140, l: -825, h: 56, look: 'straat', opstap: true},
                 {r: 140, l: -745, h: 84, look: 'straat', opstap: true, vloer: 'plein'},
-                {r: 2176, l: 140, h: 112, look: 'straat', opstap: true},
-                {r: 2176, l: 220, h: 140, look: 'straat', opstap: true, vloer: 'plein'},
-                {r: 7000, l: 2704, h: 28, look: 'straat'}, {r: 7000, l: 2704, h: 56, look: 'straat'},
-                {r: 7000, l: 2704, h: 84, look: 'straat'}, {r: 7000, l: 2704, h: 112, look: 'straat'},
-                {r: 7000, l: 2704, h: 140, look: 'straat', opstap: true, vloer: 'plein'} ],
+                {r: 1976, l: 140, h: 112, look: 'straat', opstap: true},
+                {r: 1976, l: 220, h: 140, look: 'straat', opstap: true, vloer: 'plein'},
+                {r: 7000, l: 2504, h: 28, look: 'straat'}, {r: 7000, l: 2504, h: 56, look: 'straat'},
+                {r: 7000, l: 2504, h: 84, look: 'straat'}, {r: 7000, l: 2504, h: 112, look: 'straat'},
+                {r: 7000, l: 2504, h: 140, look: 'straat', opstap: true, vloer: 'plein'} ],
     wateren: [ {k: 'rivier', x: -2070, w: 1280, brug: true, achter: 0.9}, {k: 'fontein', x: -520},
-               {k: 'rivier', x: 2440, w: 528, op: true, h: 140, boog: true, achter: 0.4, lift: 40},   // de geul met de stenen brug
-               {k: 'fontein', x: 5030, vorm: 'castellum', tint: true, treden: true} ],
+               {k: 'rivier', x: 2240, w: 528, op: true, h: 140, boog: true, achter: 0.4, lift: 40},   // de geul met de stenen brug
+               {k: 'fontein', x: 4830, vorm: 'castellum', tint: true, treden: true} ],
     // na de opstapjes begint de stad: de geplaveide vloer van het plein van Nyundo (Stad 6), en links de savanne
     grondSoort: [ {van: 7000, tot: -745, soort: 'plein'}, {van: -4040, tot: -6500, soort: 'savanne'} ],
     voorgrond: false,
-    wapenrekken: [ {x: -1340, n: 4}, {x: 3660, n: 3} ],
+    wapenrekken: [ {x: -1340, n: 4}, {x: 3460, n: 3} ],
     tonnen: [],
     spawns: [], rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [],
     props: [ {x: -4120, k: 'gras_c', s: 1.1, f: 0, v: 0}, {x: -4300, k: 'acacia_jong', s: 1.1, f: 1, v: 0},
              {x: -4440, k: 'struik_c', s: 1.0, f: 0, v: 0}, {x: -4220, k: 'gras_a', s: 0.9, f: 1, v: 0},
              // de Water Court (Stad 18): palmen, potten, bougainvillea en perken
-             {x: 2050, k: 'wh_palm_b', s: 1.0, f: 0, v: 0}, {x: 3070, k: 'wh_pot_c', s: 0.9, f: 0, v: 0},
-             {x: 3160, k: 'wh_pot_a', s: 0.95, f: 0, v: 0}, {x: 3240, k: 'wh_pot_e', s: 0.9, f: 1, v: 0},
+             {x: 1850, k: 'wh_palm_b', s: 1.0, f: 0, v: 0}, {x: 2870, k: 'wh_pot_c', s: 0.9, f: 0, v: 0},
+             {x: 2960, k: 'wh_pot_a', s: 0.95, f: 0, v: 0}, {x: 3040, k: 'wh_pot_e', s: 0.9, f: 1, v: 0},
              {x: 900, k: 'wh_bougain_a', s: 0.8, f: 0, v: 0, y: 887},
-             {x: 3500, k: 'wh_bougain_d', s: 0.42, f: 1, v: 0, y: 662}, {x: 3760, k: 'wh_bougain_a', s: 0.4, f: 0, v: 0, y: 662},
-             {x: 4280, k: 'wh_bougain_d', s: 0.38, f: 0, v: 0, y: 662},
+             {x: 3300, k: 'wh_bougain_d', s: 0.42, f: 1, v: 0, y: 662}, {x: 3560, k: 'wh_bougain_a', s: 0.4, f: 0, v: 0, y: 662},
+             {x: 4080, k: 'wh_bougain_d', s: 0.38, f: 0, v: 0, y: 662},
              {x: 560, k: 'wh_perk_a', s: 0.9, f: 1, v: 0},
-             {x: 4660, k: 'wh_palm_a', s: 1.0, f: 1, v: 0}, {x: 4750, k: 'wh_pot_b', s: 1.0, f: 1, v: 0},
-             {x: 5290, k: 'wh_pot_a', s: 1.0, f: 0, v: 0}, {x: 4560, k: 'wh_pot_d', s: 0.9, f: 0, v: 0} ],
+             {x: 4460, k: 'wh_palm_a', s: 1.0, f: 1, v: 0}, {x: 4550, k: 'wh_pot_b', s: 1.0, f: 1, v: 0},
+             {x: 5090, k: 'wh_pot_a', s: 1.0, f: 0, v: 0}, {x: 4360, k: 'wh_pot_d', s: 0.9, f: 0, v: 0} ],
     cliffs: [ {x: -4590, s: 1.6} ],
     ends: [], tips: [],
     // de stadswacht (WACHT): op de grens van de Water Court (WC.dorpX, E zegt Ready, wcE) en bij de dichte stadspoort aan
@@ -96153,17 +96198,17 @@ const MP_ISHMUL_LEVEL = (() => {
     stadswachten: [ {x: WC.dorpX, houding: 'wacht', praat: false, rol: 'wc'},
                     {x: WC.poortX, houding: 'wacht', praat: false, rol: 'poort'},
                     // op de galerij links naast de rechterdeur (WACHT.galerij): x en y volgen de deur (wachtGalPlek)
-                    {x: 3600, y: 401, f: true, rol: 'galerij'} ],
+                    {x: 3400, y: 401, f: true, rol: 'galerij'} ],
     // het kind met de vlinder (KIND, op verzoek, 07-12-2026): rent in de Water Court heen en weer op het hof voorbij de
     // stenen brug, langs de winkel van Duka en het huis met de trap, tot voor de castellum (vlakke vloer op 140)
-    kind: { pad: { r: 4850, l: 2850 }, x: 3900 },
+    kind: { pad: { r: 4650, l: 2650 }, x: 3700 },
     // de dorpeling met de zak en de waterdraagster van The Raid (op verzoek, 07-12-2026), zoals in Stad 18: hij op het hof
     // voorbij de brug, uit en in de deuren van het huis met de trap en van Duka; zij voor de brug, uit en in het losse huis.
     // Haar pad blijft rechts van de guard (WC.dorpX), zodat ze niet over de grens Ishmul in loopt. De host beslist (drp, wd)
-    stadLopers: { drp: { pad: { r: 4850, l: 2860 }, kijk: [2900], deuren: [4, 5] },
-                  wd: { pad: { r: 2050, l: 360 }, deuren: [3] } },
+    stadLopers: { drp: { pad: { r: 4650, l: 2660 }, kijk: [2700], deuren: [4, 5] },
+                  wd: { pad: { r: 1850, l: 360 }, deuren: [3] } },
     // de dadelverkoper (Jasusi, vermomd, vrede: hij onthult nooit) wandelt over het hof tot voor de stadspoort (jasVredeStap)
-    dadelVerkoper: { x: 4500, gebied: { l: 2900, r: 5650 } }
+    dadelVerkoper: { x: 4300, gebied: { l: 2700, r: 5450 } }
   };
   lv.binnen = JSON.parse(JSON.stringify(MP_COOP_LEVEL.binnen));   // dezelfde winkel, ver van de straat
   // de winkel heeft hier een echte deur: die van Duka in de Water Court (gevel 5), net als in Stad 18 (zie WC)
@@ -96199,12 +96244,12 @@ const MP_ISHMUL_LEVEL = (() => {
 // The Caravan (op verzoek, 13-12-2026): een Co-op map om een keer uit te spelen, de karavaan van Stad 20 (KV) in Ishmul.
 // Eerst gaat de Water Court open (winkelen, Ready bij de wacht, terug), dan komt de karavaan: iedereen het dak op, en
 // als iedereen boven is rijdt hij de stad in en stopt op de brug. Wie van het dak gaat maakt het alarm; het konvooi dood
-// is gewonnen (kvCoopHostStap). Ishmul zonder burgers en met de savanne verder naar links, zoals Stad 20
+// is gewonnen (kvCoopHostStap). Ishmul met de savanne verder naar links, zoals Stad 20. Het volk staat alleen in de Water
+// Court (de dorpelinge, het kind, de lopers en de dadelverkoper, zoals op Ishmul): daar komt de karavaan nooit, het is een
+// veilige plek (op verzoek, 14-12-2026); op de straat van Ishmul staan geen burgers
 const MP_KARAVAAN_LEVEL = (() => {
   const lv = JSON.parse(JSON.stringify(MP_ISHMUL_LEVEL));
   lv.name = 'Co-op: The Caravan';
-  delete lv.kind; delete lv.stadLopers; delete lv.dadelVerkoper;
-  lv.stad.volk = [];
   lv.karavaan = { stop: -2070, rit: 2600 };
   lv.grondSoort = (lv.grondSoort || []).map(g => g.soort === 'savanne' ? Object.assign({}, g, { tot: -9800 }) : g);
   lv.cliffs = [ { x: -9300, s: 1.6 } ];
@@ -97453,7 +97498,8 @@ function mpcHostStap(dt){
       // de Water Court ligt naast de straat, onder dezelfde lucht: daar blijft het dezelfde versie (wisselen doet het dan aan het begin van een ronde)
       const v = wcKaart() ? mpcVersieNu : mpcVersieNaWinkel(); C.winkelVersie = v;
       C.wcArena = arnCoopKomt();                      // na dit bezoek de arena (het ritme uit de lobby, ARN_COOP)?
-      pvpZend({ t: 'winkel', g, kv, v, ar: C.wcArena ? 1 : 0 }); mpcWinkelIn(g, kv);
+      C.kt = kvoorTrek();                             // de kelder van voren open (het teken boven het paleis, KVOOR)?
+      pvpZend({ t: 'winkel', g, kv, v, ar: C.wcArena ? 1 : 0, kt: C.kt ? 1 : 0 }); mpcWinkelIn(g, kv);
     }
     return;
   }
@@ -97917,7 +97963,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kistNieuw'){ if (!pvp.host) buitKistZet({ x: m.x, h: m.h, loot: m.l }, false); return true; }   // de baaskist (BUIT)
   if (m.t === 'kistNee'){ const k = kisten[m.i]; if (k){ k.mpWacht = false; if (!k.open) kistOpenBeeld(k); } flashHint('Too late: the chest is already open', 2500); return true; }
   if (m.t === 'geef'){ mpcGoudErbij(m.n, pvp.spelers.length > 2 ? 'from ' + mpSpelerNoem(m.p, true) : 'from your teammate'); return true; }
-  if (m.t === 'winkel'){ if (!pvp.host){ C.wcArena = !!m.ar; C.winkelGeheim = !!m.g; C.winkelKiv = m.kv || null; C.winkelVersie = m.v || null; if (laadWacht) C.winkelStraks = true; else mpcWinkelIn(m.g, m.kv); } return true; }
+  if (m.t === 'winkel'){ if (!pvp.host){ C.wcArena = !!m.ar; C.kt = !!m.kt; C.winkelGeheim = !!m.g; C.winkelKiv = m.kv || null; C.winkelVersie = m.v || null; if (laadWacht) C.winkelStraks = true; else mpcWinkelIn(m.g, m.kv); } return true; }
   if (m.t === 'kivep'){ C.kivEp = { i: m.i, kv: m.kv }; return true; }   // Kivuli in een level: wat de host besliste (mpEpKivStart)
   if (m.t === 'kivin'){ if (!pvp.host) kivBinnen(); return true; }     // Kivuli komt binnen (versie 2)
   if (m.t === 'kivtempel'){ if (!pvp.host) kivTempelStart(m.kv); return true; }
@@ -98685,7 +98731,7 @@ function wcOpen(wasDood){
 // de camera in een beeld zo'n 660 px naar links, want wie op 140 staat, staat dan vlak voor de rand
 let wcRandZak = false;
 function wcDicht(){
-  if (pvp && pvp.coop) pvp.coop.wc = null;
+  if (pvp && pvp.coop){ pvp.coop.wc = null; pvp.coop.kt = false; }   // kt: de kelder van voren gaat weer dicht (KVOOR)
   wachtDoe('wc', 'links');                            // de stadswacht kijkt weer de straat in (na de speerslag deed hij dat al)
   if (level){
     const open = level.rechtsWall != null;
