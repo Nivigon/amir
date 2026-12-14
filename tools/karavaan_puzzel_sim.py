@@ -63,6 +63,11 @@ VIJ = {
     # in de rug ook: gemiddeld een treffer of negen. De kap kost 2 levens, de draai 1 (schade 1,5 gemiddeld); hij loopt 134,
     # rent 621 als je ver weg bent, valt aan tot 388 px. Elke treffer laat hem wankelen en terugslaan (geen dekking)
     'reinier':   dict(lv=9, lvK=9, v=380, bereik=390, ritme=0.13, afst=False, blok=0.5,  kS=0.95, kK=0.75, naam='Reinier', schade=1.5, geenWorp=True),
+    # alleen in Survival (tools/ronde_moeilijkheid.py): de fosforslang (bijt in een groepje, aankijken helpt), het goudaapje
+    # (kwiek, springt over je heen) en de kruisboog met hoorn (blaast na een paar seconden twee hyena's erbij, KRB_HOORN)
+    'fosfor':    dict(lv=1, lvK=1, v=150, bereik=110, ritme=0.10, afst=False, blok=0.4,  kS=0.8, kK=0.7, naam='fosforslang'),
+    'goudaap':   dict(lv=2, lvK=3, v=300, bereik=100, ritme=0.09, afst=False, blok=0.5,  kS=0.9, kK=0.6, naam='goudaapje'),
+    'krb_h':     dict(lv=1, lvK=1, v=95,  bereik=1300, ritme=0.13, afst=True, blok=0.8,  kS=0.5, kK=0.5, naam='kruisboog met hoorn', wijkt=True, hoorn=4.0),
     # schorpioen uit een kooitje op de kar: valt meteen op de grond en is actief. Een treffer; de charge (760 px/s tot
     # 339 px) na 1,4 s waarschuwen, dan 3,4 s rust en afkoeling; een keer raak per charge
     'scorp':     dict(lv=1, lvK=1, v=200, bereik=339, ritme=0.09, afst=False, blok=0.3,  kS=0.8, kK=0.7, naam='schorpioen'),
@@ -138,15 +143,34 @@ def potje(puzzel, wapens, opening, rnd):
             p['bezig'] += SPELER['worpTijd']
             if rnd.random() < SPELER['worpRaak']:
                 doelen[0].dood = True
+    return gevecht(vij, sp, rnd)
+
+
+def gevecht(vij, sp, rnd, rij=None, tussen=1.5, tegelijk=10, tijd_max=TIJD_MAX):
+    """De gevechtslus. vij: wie er al staat; sp: de spelers. rij (een Survival-ronde): lijst (soort, x) die een voor een
+    binnendruppelt, `tussen` s uit elkaar en hooguit `tegelijk` levend, zoals mpcHostStap. Geeft (gewonnen, t, levens)."""
+    rij = list(rij or [])
     t = 0.0
-    while t < TIJD_MAX:
+    volgende = 0.0
+    while t < tijd_max:
         t += DT
+        if rij and t >= volgende and sum(1 for v in vij if not v.dood) < tegelijk:
+            soort, x = rij.pop(0)
+            nieuw = Vijand(soort, x); nieuw.t0 = t; vij.append(nieuw)
+            volgende = t + tussen
+        for v in vij:                                   # de kruisboog met hoorn blaast na een tijdje twee hyena's erbij
+            if v.d.get('hoorn') and not v.dood and not getattr(v, 'geblazen', False) and t - getattr(v, 't0', 0.0) > v.d['hoorn']:
+                v.geblazen = True
+                for _ in range(2):
+                    h = Vijand('hyena', v.x); h.t0 = t; vij.append(h)
         levend = [p for p in sp if not p['dood']]
         if not levend:
             return False, t, 0
         actief = [v for v in vij if not v.dood]
-        if not actief:
+        if not actief and not rij:
             return True, t, sum(p['lv'] for p in sp if not p['dood'])
+        if not actief:
+            continue
         # vijanden: naar de dichtstbijzijnde levende speler, slaan als ze bij zijn
         aanvallers = {id(p): [] for p in levend}
         stoor = {id(p): 0.0 for p in levend}

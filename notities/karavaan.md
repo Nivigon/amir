@@ -189,6 +189,62 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
 Open: een gast die na een refresh terugkomt (Rejoin) midden in een ronde heeft nog geen karavaan tot de volgende ronde;
 de puzzels zijn gemeten voor twee spelers, solo en met drie zijn ze zwaarder of lichter dan hun cijfer.
 
+## Hoe zwaar is een Survival-ronde naast een Heist-puzzel (14-12-2026, meetlat, nog niets gebouwd)
+
+Gevraagd: een karavaan ook in de gewone Co-op Survival op Ishmul (aan of uit in de lobby), en een manier om te bepalen
+welke puzzel past bij de instellingen en de fase van het potje. Daarvoor een meetlat: `tools/ronde_moeilijkheid.py`.
+
+- **Hetzelfde model**: het script gebruikt de gevechtslus van `tools/karavaan_puzzel_sim.py` (nu een losse functie,
+  `gevecht`, met een rij die binnendruppelt; de Heist-cijfers zijn daardoor niet veranderd). Een ronde begint op straat
+  op de startplekken van Ishmul, zonder dak en zonder kar; de vijanden komen zoals `mpcSpawn` ze stuurt (om de 1,5 s,
+  hooguit 10 tegelijk, dieren van links, mensen uit een huis of 35% van rechts). Nieuw in `VIJ`: `fosfor`, `goudaap` en
+  `krb_h` (de kruisboog met hoorn, blaast na 4 s twee hyena's erbij).
+- **Het cijfer** is dat van de puzzels (1 tot 10, gemiddeld over speer+stok, 2x stok en 2x speer, twee spelers).
+- **De punten**: per vijand een vast getal (`PUNTEN`), een tiende cijfer per punt. Afgeleid met `--punten`: hoeveel
+  stijgt het cijfer als er een bij een middelzware ronde komt (`BASIS`: 3 bandieten, 3 hyena's, een schildman, cijfer 4,9).
+  Het cijfer is lineair in de log-odds van de winst, dus de punten tellen goed op: over 40 willekeurige rondes
+  (`--toets`) zit `schat(punten)` gemiddeld 0,6 van het gemeten cijfer af (te hoog bij rondes van een of twee vijanden).
+
+| vijand | makkelijk | moeilijk |
+| --- | --- | --- |
+| slang | 1 | 1 |
+| schorpioen | 1 | |
+| hyena | 2 | |
+| goudaapje | 3 | |
+| kooiman | 4 | 5 (duel) |
+| kruisboog | 5 | 10 (hoorn) |
+| schildman | 6 | 9 |
+| zweepman | 6 | |
+| bandiet | 7 | 11 (elite-garde) |
+| chaser | 8 | |
+| Reinier | 15 | |
+
+Vier elite-bandieten zijn dus 44 punten, geschat cijfer 6,0, gemeten 7,2 (`--ronde "4 bandiet hard"`).
+
+**Naast The Heist** (`--heist`, het cijfer uit het commentaar achter elke puzzel):
+
+| niveau | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| punten (gemiddeld) | 10 | 15 | 17 | 23 | 25 | 29 | 35 | 39 | 52 | 58 |
+| cijfer | 1,0 | 1,7 | 2,5 | 3,7 | 4,5 | 5,3 | 6,3 | 7,8 | 8,7 | 9,6 |
+
+Een konvooi is per punt zwaarder dan een deurronde: alles staat er tegelijk, niets druppelt binnen. Vergelijk dus op het
+**cijfer**, niet op de punten. De gewone rondes (`--rondes`, alles aan, Reinier uit, zes trekkingen per ronde):
+
+| ronde | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 | 15 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Easy | 1,0 | 1,0 | 1,3 | 2,6 | 3,8 | 4,6 | 5,6 | 6,1 | 6,9 | 8,0 |
+| Normal | 1,0 | 1,1 | 2,4 | 2,4 | 4,5 | 5,5 | 5,9 | 7,4 | 7,7 | 8,8 |
+| Hard | 1,7 | 3,4 | 5,3 | 6,6 | 8,0 | 8,8 | 9,3 | 9,6 | 9,9 | 10 |
+
+De spreiding binnen een ronde is groot (Normal ronde 3: 1,0 tot 4,7), omdat `mpcRonde` de soorten los trekt.
+
+**Hoe het spel zou kiezen** (voorstel): wordt ronde R een karavaan, dan rekent de host de verwachte punten van die ronde
+uit met de instellingen van de lobby (aantal uit start en erbij, maal het gemiddelde van `PUNTEN` over de soorten en
+versies die aan staan), zet die met `schat` om in een cijfer en trekt een puzzel met het cijfer dat daar het dichtst bij
+ligt (met een uitgezette soort valt een puzzel af). Geen simulatie in het spel, alleen een tabel. Niet gemeten: Scaling
+(het script rekent met 10 tegelijk en 1,5 s), een team van een of drie, en levens die van de vorige ronde doorlopen.
+
 ## Het trektuig van de hyena's (13-12-2026)
 
 De hyena's van de karavaan dragen een trektuig: halsband met ijzeren ring op de schouder, buikband achter de voorpoten
