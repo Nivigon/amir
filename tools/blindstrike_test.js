@@ -107,6 +107,8 @@ function speler(opties){
     if (pop && st.combo && m.cb && spear){
       if (m.cb.fase === 'wacht' && stofKoel <= 0){ if (naar((pop.x0 != null ? pop.x0 : pop.x) + 380, 25) && (!pop.heen || Math.abs(pop.x - world) < 410)) stof(); return; }
       if (m.cb.fase === 'open'){                       // meteen rollen vanaf de plek, zoals een mens het doet
+        const d = world - pop.x;                         // eerst een paar stappen terug: de rol neemt je 340 px mee
+        if (d < 470){ toets('ArrowLeft', false); toets('ArrowRight', true); return; }
         if (facing > 0){ los(); tik('ArrowLeft'); wacht = 2; return; }
         B.log.push(['combo: rol-worp', B.t.toFixed(1), Math.round(world - pop.x)]); rolWorp(); return;
       }

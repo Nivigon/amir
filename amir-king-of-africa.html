@@ -8432,15 +8432,15 @@ const TUT_4 = {
       { zeg: ['Now a game. I count, then I call.', 'When I call, you do it. Quick, before the ring runs out.'], vrij: true, tot: -2300,
         reflex: { n: 3, venster: 2.5 }, eis: 'reflex', ok: 'Quick hands. Good.' },
       // de combo: blind, dan binnen het venster de rol-worp
-      { zeg: ['Now both, one after the other.', 'Blind him. Then, before he sees again, roll and throw.'], vrij: true, tot: -2300,
+      { zeg: ['Now both, one after the other.', 'Blind him. Then take two steps back, the roll carries you far.', 'Then roll and throw, before he sees again.'], vrij: true, tot: -2300,
         combo: { n: 1, venster: 3 }, eis: 'combo', ok: 'That is the blind strike.' },
-      { zeg: ['Once more. This time he moves.', 'Blind him, then roll and throw where he will be.'], vrij: true, tot: -2300,
+      { zeg: ['Once more. This time he moves.', 'Blind him, step back, then roll and throw where he will be.'], vrij: true, tot: -2300,
         doelen: [ {x: -2000, pop: true, heen: 140, v: 90} ], combo: { n: 1, venster: 3 }, eis: 'combo',
         seg: 1, ok: 'Now you are ready. Bring your spear. Come.', okDuur: 2, kijk: false },
       // de proef: de bandiet voor de poort slaapt tot de gids uitgepraat is (PROEF)
       { zeg: ['That is the gate to Ishmul. And that one guards it.', 'His robe is thick. Spear and sword slide off him.', 'Blind him, then the roll throw. Go.'],
         doelen: [], proef: true, vrij: true, eis: 'proef',
-        nuZeg: 'Now! Roll and throw!', zietZeg: 'He can see again. Sand first!',
+        nuZeg: 'Now! Step back, roll and throw!', zietZeg: 'He can see again. Sand first!',
         weerZeg: { blind: 'He sees you! Sand first. [DOWN] and hold [F].', rol: 'Not like that! Roll, then throw. [V] [F]' },
         ok: ['Ha! He never saw it coming.', 'You are ready for more, little spear.', 'Go to Ishmul. Find Mfalme Mchanga, the Arena Master.',
              'He will teach you the next step of your training.'], okDuur: 2.4 },
@@ -32332,8 +32332,10 @@ function popRingTeken(x, y, scale, R){
 // vroeg of te laat, dan zegt de gids het meteen (vroegZeg, laatZeg); een treffer die niet perfect was: goedZeg
 const ROL_LES = { breed: 0.62, hoog: 0.05, boven: 1.32, na: 0.7, glans: 1.9,
   tik: { vol: 0.16, hz: 760 }, tingel: { vol: 0.32, hz: 1480 },
-  vroegZeg: 'Too early! You are still tumbling. Wait for the yellow.', laatZeg: 'Too late! You had already landed. A bit sooner.' };
+  vroegZeg: 'Too early! You are still tumbling. Wait for the yellow.', laatZeg: 'Too late! You had already landed. A bit sooner.',
+  langsZeg: 'Too close! You rolled past him. Step back first, the roll carries you far.' };
 let rolLesUit = null;                  // {f, t}: waar de laatste druk viel, voor het merkje na de rol
+let rolLesVan = null;                  // waar de laatste rol begon (rolLesStap), voor rolLesLos
 function rolLesAan(){ return !!(level && level.rolLes); }
 // F tijdens de rol (rolWorpDruk): te vroeg of te laat zegt de gids meteen, anders onthouden voor het merkje
 function rolLesDruk(f){
@@ -32346,9 +32348,20 @@ function rolLesDruk(f){
 // per beeld in de rol (rolUpdate): het tikje en de tingel, elk een keer per rol
 function rolLesStap(){
   if (!rol || !rol.met) return;
+  if (!rol.lesVan){ rol.lesVan = true; rolLesVan = world; }
   const f = rolFrame();
   if (!rol.lesTik && f >= ROL_WORP.van){ rol.lesTik = true; rolLesToon(ROL_LES.tik, 0.07); }
   if (!rol.lesTing && f >= ROL_WORP.tak - ROL_WORP.perfect){ rol.lesTing = true; rolLesToon(ROL_LES.tingel, 0.45, true); }
+}
+// de speer komt los: lag de pop tussen het begin van de rol en hier, dan rolde hij erlangs en gooit hij de verkeerde
+// kant op. Dat zie je als speler niet goed, dus de gids zegt het (te dichtbij begonnen: eerst een paar stappen terug)
+function rolLesLos(){
+  if (!mentorAan() || rolLesVan == null) return;
+  for (const d of rolDoelen){
+    if (d.pop && Math.sign(d.x - rolLesVan) !== Math.sign(d.x - world)){
+      mentorZeg((mentorStation() || {}).langsZeg || ROL_LES.langsZeg, 2.6); mentor.faalLos = true; return;
+    }
+  }
 }
 function rolLesToon(T, duur, helder){
   if (!wantSound) return;
@@ -36202,6 +36215,7 @@ function rolWorpLos(scale){
           zwaar: rolW.perfect ? ROL_WORP.zwaarPerfect : ROL_WORP.zwaarGewoon, spoor: [],
           rol: true, crit: rolWorpCrit(rolW.perfect), x0: world, vol: !!rolW.perfect };   // een perfecte rol-worp telt als ver (SPEER_KANS)
   javLost = 0;
+  if (rolLesAan()) rolLesLos();                     // The Blind Strike: voorbij de pop gerold? (ROL_LES)
   lawaaiPuls(playerX(), ph, SNEAK.puls.worp);         // het loslaten hoor je alleen vlakbij (zie "sneak")
   hitstop = Math.max(hitstop, rolW.perfect ? ROL_WORP.stopPerfect : ROL_WORP.stopGewoon);   // het loslaten "klikt"
   rolStoot = { t: 0, kant: dir, a: ROL_WORP.stoot * (rolW.perfect ? 1.5 : 1) };             // de camera schiet even mee
