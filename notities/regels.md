@@ -168,7 +168,7 @@ Wat de speler zelf meebrengt (True Flight, de speersoorten, Ardhi, Kovu) en de b
 levels van een run, een Co-op-potje of een episode (`zakkenRunReset`), zodat een zak die een level niet leegraakt eerlijk
 blijft; een kleine kans voor de eigen kracht houd je klein (2 op 3, 1 op 4), zodat een gekocht wapen betrouwbaar voelt.
 Een verrassing van de wereld (een spawn, Kivuli, het altaar, buit) of sfeer (een stem, een lach, de slangenkop) krijgt
-een dubbele zak met dezelfde kans (2 op 6 in plaats van 1 op 3), zodat de speler geen vast ritme kan tellen. Oudere kansen die nog met `Math.random()` gaan (Gris-gris, Gold King) laat je staan tot de opdrachtgever
+een dubbele zak met dezelfde kans (2 op 6 in plaats van 1 op 3), zodat de speler geen vast ritme kan tellen. Oudere kansen die nog met `Math.random()` gaan (Gris-gris) laat je staan tot de opdrachtgever
 erom vraagt; een nieuwe kans gaat altijd met een zak.
 
 **17. De telefoon ligt stil.** Op verzoek van de opdrachtgever (28-11-2026) doen we voorlopig niets met de telefoon: bouw

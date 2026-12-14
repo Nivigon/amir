@@ -25742,7 +25742,7 @@ const STOK = {
   laag: { ver: 170, dicht: 0.5 },
   schadeHout: 0.75,          // met Hardwood sticks (de winkel van Co-op): de slag, de stapslag en slag 2, niet de counter
   schadeKlauw: 1,            // met Lion Claw sticks (na Hardwood sticks): die slagen een heel leven
-  goudSchild: 0.5,           // met Gold King sticks (de keuze naast Lion Claw): zo vaak haalt een slag een stand extra van het schild (hitSchildman)
+  goudSchild: [3, 5],        // met Gold King sticks (de keuze naast Lion Claw): zoveel knikkers van de zak raak; raak ramt het hele schild kapot (hitSchildman)
   // de gewone counter (niet de stun): zo lang wankelt hij daarna, zodat Amir uit de draai en het terugdraaien komt
   // (samen zo'n 0,85 s na de treffer) voor zijn kling landt
   counterRust: 0.6,
@@ -72127,7 +72127,7 @@ function hitSchildman(s, wijze, richting){               // wijze: 'steek', 'wor
   const pantser = s.state === 'strike' && s.frame >= schbN(s, 'pantserVan') && s.frame < SCHB.leapVan;
   if (s.schild > 0){                                      // het schild vangt de treffer op
     s.schild--; if (s.schild > 0 && critPak()) s.schild--;   // True Flight: het schild een stand extra kapot
-    else if (s.schild > 0 && atkStok && stokHoutNu() === 3 && Math.random() < STOK.goudSchild){ s.schild--; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // Gold King sticks
+    else if (s.schild > 0 && atkStok && stokHoutNu() === 3 && ardhiKnikker('goudSchild', ...STOK.goudSchild)){ s.schild = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // Gold King sticks: het hele schild in een klap kapot, welke stand ook (knikkerzak, regel 16)
     if (s.schild > 0 && wijze !== 'pijl' && kovuStokK(s) > 1) s.schild--;   // Kovu: de speciale treffer slaat een stand extra van het schild (KOVU)
     if (s.verblind > 0){ s.verblind = 0; if (s.schild > 0) s.schild--; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof: dubbel
     s.flash = 0.3; s.inv = SCHB.invHit;
@@ -95726,7 +95726,7 @@ const MPC_WINKEL = [
   { k: 'ardhibloom', cat: 'wapen', nieuw: true, naam: "Ardhi's Bloom",   prijs: 45, uitleg: "Living sap runs through your Ardhi's Reach: twice the chance that a stab or a thrown hit gives you a life back. Not for the sticks", eis: 'ardhireach', speer: true },   // ARDHI.bloom
   { k: 'hout', cat: 'wapen',     naam: 'Hardwood sticks',          prijs: 40, uitleg: 'Your strikes hit harder: 0.75 of a life instead of 0.5', stok: true },   // STOK.schadeHout
   { k: 'klauw', cat: 'wapen',    naam: 'Lion Claw sticks',         prijs: 80, uitleg: 'White bone sticks with a lion claw: your strikes tear for a full life', eis: 'hout', sluit: ['goud', 'ardhi'], stok: true },   // STOK.schadeKlauw, STOK.skins.klauw
-  { k: 'goud', cat: 'wapen',     naam: 'Gold King sticks',         prijs: 80, uitleg: 'Black sticks with a golden lion head: half your strikes on a shield break off two pieces', eis: 'hout', sluit: ['klauw', 'ardhi'], stok: true },   // STOK.goudSchild, STOK.skins.goud
+  { k: 'goud', cat: 'wapen',     naam: 'Gold King sticks',         prijs: 80, uitleg: 'Black sticks with a golden lion head: three in five strikes on a shield smash it to pieces at once', eis: 'hout', sluit: ['klauw', 'ardhi'], stok: true },   // STOK.goudSchild, STOK.skins.goud
   { k: 'ardhi', cat: 'wapen', nieuw: true, naam: "Ardhi's Grip",   prijs: 80, uitleg: 'Hardwood wrapped in living vines, with a bone claw. Your strikes hit as Hardwood, and each hit has a small chance to give you a life back', eis: 'hout', sluit: ['klauw', 'goud'], stok: true,
     sfeer: 'Strike the earth and it remembers you. Strike for it, and it gives back.', bron: 'Mama Ardhi, root-keeper of the Bhubesi' },   // ARDHI, STOK.skins.ardhi
   // de grondklap is de basis van de stokken (gratis): een halve treffer op hooguit 2 vijanden. Alles samen is wat hij was
