@@ -25,6 +25,14 @@ Waar die elkaar tegenspreken, geldt de nieuwste afspraak; wat verouderd is staat
 - Claude maakt Grok-voorstellen zelf in Toms Chrome; Tom de prompt geven is alleen de terugvaloptie.
 - Goedgekeurde beelden: stuur Tom de link naar de Grok-pagina; hij downloadt het origineel naar `bron/` (regel 18).
 - Grote ontwerpresultaten één beeld per bestand tonen, niet verkleind op een contactblad.
+- Eerst laten zien, dan pas de repo in (Tom, 14-12-2026): voorstellen (beelden, contactbladen, gifjes) eerst in de chat,
+  en pas na Toms akkoord bronnen uploaden, committen of live zetten.
+- Achteruit lopen lukt Grok niet: hij laat de figuur toch vooruit lopen. Vraag een rustige loop vooruit en speel de lus
+  achterstevoren af (de bange kooiman, Test 109).
+- Een gebaar dat Grok niet kent (fluiten op twee vingers) eerst als stilstaand beeld maken en daarna een clip van de
+  idle naar die pose: in een clip werd het "ssst", een fluitje of twee handen voor de mond.
+- Angst in het lijf, niet in het gezicht: "worried brows, mouth closed" gaf een cartoonesk gezicht. "The fear shows
+  ONLY in his body language, his face stays hard and serious" hield de stijl.
 
 ## Animaties
 
