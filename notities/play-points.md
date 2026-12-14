@@ -56,8 +56,11 @@ Een nieuwe verdiende titel: een regel in `PP.verdiend` en een plek waar het spel
 
 ## De Rosa Jihad Bomber (`BOMMER`, 11-12-2026)
 
-Op verzoek van de opdrachtgever: een grapje voor 1 punt (`PP.prijs.bommer`, en `bommer: 1` in `PP_PRIJS` van het script, anders weigert
-het script de koop), in de shop onder **Fun**. Een zwart bommetje met een roze strik, uit Grok (`items/bommer/bron/`, plaat cb6f5329,
+Op verzoek van de opdrachtgever: een grapje voor 1 punt (`PP.prijs.bommer`), in de shop onder **Fun**. Het spel koopt hem als
+verborgen titel `titel:~bommer` (`PP.merk`, 14-12-2026): een titel kent het script al (`PP_TITEL_PRIJS`, 1 punt), dus het Apps Script
+hoeft er niets voor te kennen. Het script haalt het punt af en zet `titel:~bommer` in het bezit in de Sheet; `ppHeeft('bommer')` kijkt
+naar beide namen, en de `~` houdt hem uit je titels. De prijs blijft daarom 1 (gelijk aan `PP.titelPrijs`). Eerst kocht het spel
+`bommer`, maar dat stond niet in het geplaatste script, zodat de koop werd geweigerd. Een zwart bommetje met een roze strik, uit Grok (`items/bommer/bron/`, plaat cb6f5329,
 met de tas van Kivuli als stijlreferentie, van wit geknipt); het lontje brandt in code: de vonk flikkert (`BOMMER.vonk`), een warme gloed en vonkjes die wegspatten (`BOMMER.vonkjes`), in de lobby en in het spel. Hij gaat nooit af.
 
 - **Aan of uit**: wie hem heeft, zet hem aan met de knop in de shop of het vinkje onder de naam in de lobby (`#mpbom`, alleen
@@ -114,6 +117,13 @@ bewaard in `amir.mphuid`), en ook op het oude tenue van de stokken, bij elke out
 
 Het hangt aan dezelfde Sheet als de notities en de highscores (Extensies, Apps Script). Zolang het er niet in staat, zegt de
 Wardrobe "No connection" en heeft iedereen alleen de basis.
+
+Een item dat het spel wel verkoopt maar het script niet kent (geen prijs in `PP_PRIJS`, of de nieuwe versie is niet
+geimplementeerd) weigert het script zonder foutcode (`{ ok: false }`). Dan zegt de shop **This item is not for sale yet, ask Tom**
+en blijven de knoppen aan (`ppKoop`, 14-12-2026: eerder zei hij "No connection" en werden alle koopknoppen grijs, zodat het
+leek of de klik niets deed). Een nieuw item in de shop is dus een regel in `PP_PRIJS` hieronder plus een nieuwe versie implementeren
+(stap 5), of, kost het 1 punt, een verborgen titel via `PP.merk` (zoals de Rosa Jihad Bomber). Een klik terwijl het saldo nog laadt wacht daarop (vroeger telde hij stil niet); een tweede klik
+terwijl een koop loopt telt niet (`pp.koopt`).
 
 1. Bovenaan in de bestaande `doPost(e)`, boven de regel van de notities:
 
