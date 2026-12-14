@@ -192,7 +192,8 @@ de puzzels zijn gemeten voor twee spelers, solo en met drie zijn ze zwaarder of 
 ## Hoe zwaar is een Survival-ronde naast een Heist-puzzel (14-12-2026, meetlat, nog niets gebouwd)
 
 Gevraagd: een karavaan ook in de gewone Co-op Survival op Ishmul (aan of uit in de lobby), en een manier om te bepalen
-welke puzzel past bij de instellingen en de fase van het potje. Daarvoor een meetlat: `tools/ronde_moeilijkheid.py`.
+welke puzzel past bij de instellingen en de fase van het potje. De berekening moet voor elke unit gelden (Tom). Daarvoor
+een meetlat: `tools/ronde_moeilijkheid.py`.
 
 - **Hetzelfde model**: het script gebruikt de gevechtslus van `tools/karavaan_puzzel_sim.py` (nu een losse functie,
   `gevecht`, met een rij die binnendruppelt; de Heist-cijfers zijn daardoor niet veranderd). Een ronde begint op straat
@@ -200,50 +201,54 @@ welke puzzel past bij de instellingen en de fase van het potje. Daarvoor een mee
   hooguit 10 tegelijk, dieren van links, mensen uit een huis of 35% van rechts). Nieuw in `VIJ`: `fosfor`, `goudaap` en
   `krb_h` (de kruisboog met hoorn, blaast na 4 s twee hyena's erbij).
 - **Het cijfer** is dat van de puzzels (1 tot 10, gemiddeld over speer+stok, 2x stok en 2x speer, twee spelers).
-- **De punten**: per vijand een vast getal (`PUNTEN`), een tiende cijfer per punt. Afgeleid met `--punten`: hoeveel
-  stijgt het cijfer als er een bij een middelzware ronde komt (`BASIS`: 3 bandieten, 3 hyena's, een schildman, cijfer 4,9).
-  Het cijfer is lineair in de log-odds van de winst, dus de punten tellen goed op: over 40 willekeurige rondes
-  (`--toets`) zit `schat(punten)` gemiddeld 0,6 van het gemeten cijfer af (te hoog bij rondes van een of twee vijanden).
+- **De punten**: elke unit van de simulatie (elke eenheid in `VIJ`, dus elke versie apart) heeft een vast getal
+  (`PUNTEN`); een punt is een tiende cijfer. Afgeleid met `--punten`: hoeveel stijgt het cijfer als er vier van die unit
+  bij een middelzware ronde komen (`BASIS`: 3 bandieten, 3 hyena's, een makkelijke schildman, cijfer 4,87), gedeeld door
+  vier; komt het cijfer dan boven 8, dan met twee of een erbij, want tegen de 10 telt het niet meer op. Het cijfer is
+  lineair in de log-odds van de winst, dus de punten tellen goed op: over 40 willekeurige rondes (`--toets`) zit
+  `schat(punten)` gemiddeld 0,6 van het gemeten cijfer af (te hoog bij rondes van een of twee vijanden, waar het cijfer
+  al 1 is). Een nieuwe of gewijzigde unit in `VIJ`: `--punten` opnieuw en de regel `PUNTEN` vervangen.
 
-| vijand | makkelijk | moeilijk |
-| --- | --- | --- |
-| slang | 1 | 1 |
-| schorpioen | 1 | |
-| hyena | 2 | |
-| goudaapje | 3 | |
-| kooiman | 4 | 5 (duel) |
-| kruisboog | 5 | 10 (hoorn) |
-| schildman | 6 | 9 |
-| zweepman | 6 | |
-| bandiet | 7 | 11 (elite-garde) |
-| chaser | 8 | |
-| Reinier | 15 | |
+| unit | punten | | unit | punten |
+| --- | --- | --- | --- | --- |
+| knockslang | 0,2 | | kooiman (duel) | 4,7 |
+| zandslang | 0,3 | | kruisboog | 4,7 |
+| fosforslang | 0,5 | | zweepman | 4,7 |
+| schorpioen | 1,6 | | schildman (makkelijk) | 5,8 |
+| hyena | 1,8 | | bandiet | 6,7 |
+| goudaapje | 2,4 | | chaser | 7,1 |
+| zwarte slang | 3,1 | | schildman (moeilijk) | 9,0 |
+| kooiman | 3,4 | | kruisboog met hoorn | 10,3 |
+| | | | elite-bandiet | 10,7 |
+| | | | Reinier | 15,2 |
 
-Vier elite-bandieten zijn dus 44 punten, geschat cijfer 6,0, gemeten 7,2 (`--ronde "4 bandiet hard"`).
+Voorbeelden (`--ronde`, Survival-soorten met `hard`, of de units zelf): "4 bandiet hard" is 42,8 punten, geschat 6,0,
+gemeten 6,9; "3 hyena, 2 schildman, 1 kruisboog hard" is 27,3, geschat 4,5, gemeten 4,7; "1 reinier, 4 hyena" is 22,4,
+geschat 4,0, gemeten 5,1.
 
 **Naast The Heist** (`--heist`, het cijfer uit het commentaar achter elke puzzel):
 
 | niveau | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| punten (gemiddeld) | 10 | 15 | 17 | 23 | 25 | 29 | 35 | 39 | 52 | 58 |
+| punten (gemiddeld) | 9 | 14 | 17 | 22 | 24 | 28 | 33 | 37 | 49 | 54 |
 | cijfer | 1,0 | 1,7 | 2,5 | 3,7 | 4,5 | 5,3 | 6,3 | 7,8 | 8,7 | 9,6 |
 
 Een konvooi is per punt zwaarder dan een deurronde: alles staat er tegelijk, niets druppelt binnen. Vergelijk dus op het
 **cijfer**, niet op de punten. De gewone rondes (`--rondes`, alles aan, Reinier uit, zes trekkingen per ronde):
 
-| ronde | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 | 15 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Easy | 1,0 | 1,0 | 1,3 | 2,6 | 3,8 | 4,6 | 5,6 | 6,1 | 6,9 | 8,0 |
-| Normal | 1,0 | 1,1 | 2,4 | 2,4 | 4,5 | 5,5 | 5,9 | 7,4 | 7,7 | 8,8 |
-| Hard | 1,7 | 3,4 | 5,3 | 6,6 | 8,0 | 8,8 | 9,3 | 9,6 | 9,9 | 10 |
+| ronde | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 15 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Easy | 1,0 | 1,1 | 1,4 | 2,6 | 3,4 | 4,5 | 4,9 | 6,1 | 7,6 |
+| Normal | 1,0 | 1,6 | 2,3 | 2,8 | 4,2 | 4,7 | 5,4 | 6,8 | 8,4 |
+| Hard | 1,9 | 4,1 | 5,1 | 6,0 | 8,1 | 8,6 | 9,1 | 9,7 | 10 |
 
-De spreiding binnen een ronde is groot (Normal ronde 3: 1,0 tot 4,7), omdat `mpcRonde` de soorten los trekt.
+De spreiding binnen een ronde is groot (Normal ronde 10: 4,6 tot 8,0), omdat `mpcRonde` de soorten los trekt.
 
 **Hoe het spel zou kiezen** (voorstel): wordt ronde R een karavaan, dan rekent de host de verwachte punten van die ronde
-uit met de instellingen van de lobby (aantal uit start en erbij, maal het gemiddelde van `PUNTEN` over de soorten en
-versies die aan staan), zet die met `schat` om in een cijfer en trekt een puzzel met het cijfer dat daar het dichtst bij
-ligt (met een uitgezette soort valt een puzzel af). Geen simulatie in het spel, alleen een tabel. Niet gemeten: Scaling
-(het script rekent met 10 tegelijk en 1,5 s), een team van een of drie, en levens die van de vorige ronde doorlopen.
+uit met de instellingen van de lobby (aantal uit start en erbij, maal het gemiddelde van `PUNTEN` over de units die aan
+staan), zet die met `schat` om in een cijfer en trekt een puzzel met het cijfer dat daar het dichtst bij ligt (met een
+uitgezette soort valt een puzzel af). Geen simulatie in het spel, alleen de tabel. Niet gemeten: Scaling (het script
+rekent met 10 tegelijk en 1,5 s), een team van een of drie, en levens die van de vorige ronde doorlopen.
 
 ## Het trektuig van de hyena's (13-12-2026)
 
