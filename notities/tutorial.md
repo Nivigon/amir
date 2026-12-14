@@ -301,7 +301,7 @@ kunt niet doodgaan (`onsterfelijk`). Kop in de HTML: `// ---- The Blind Strike (
   rood te laat vanaf `tak`, met een streep die meeloopt en een pijltje waar je F drukte); een **tikje** als F gaat tellen en
   een **tingel** als het perfecte venster opengaat (`rolLesStap`, `rolLesToon`, Web Audio); en een **grotere ster**
   (`ROL_LES.glans` maal de gewone, in `rolGlansTeken`). Elke druk krijgt antwoord: te vroeg of te laat zegt de gids meteen
-  (`rolLesDruk`, `vroegZeg`, `laatZeg`), rolde je voorbij de pop dan `langsZeg` (`rolLesLos`), een treffer die niet perfect was `goedZeg`, een perfecte met nog een te gaan `perfectZeg`.
+  (`rolLesDruk`, `vroegZeg`, `laatZeg`), rolde je voorbij de pop of de proefbandiet dan `langsZeg` of `langsProef` (`rolLesLos`; blind dwaalt de bandiet binnen `STOF.dwaalBreed` heen en weer, dus neem ruim afstand), een treffer die niet perfect was `goedZeg`, een perfecte met nog een te gaan `perfectZeg`.
   Het perfecte venster zelf is niet ruimer dan elders (3 frames, 90 ms): wie het hier leert, kan het overal. Wel telt in
   dit level het eerste stukje van de rol-worp vanaf Amir (`javVak`, zoals bij de tweede speer), want de speer komt ver voor
   zijn hand los en vloog anders door een bandiet vlak voor hem heen. Overal zo doen is een kitvoorstel (regel 13b).

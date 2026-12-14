@@ -125,7 +125,8 @@ function speler(opties){
       if (!spear) return;                               // hij ligt ergens: eerst oprapen (hierboven, als de bandiet niet te dichtbij is)
       if (ban.verblind > 0){
         // blind dwaalt hij heen en weer (stofDwaal); komt hij jouw kant op, dan meer afstand, anders rol je erlangs
-        if (d < (ban.face > 0 ? 620 : 470)){ toets('ArrowLeft', false); toets('ArrowRight', true); return; }
+        // (binnen STOF.dwaalBreed rond vbThuis): rol van ver genoeg, anders rol je erlangs
+        if (world - (ban.vbThuis != null ? ban.vbThuis : ban.x) < 600){ toets('ArrowLeft', false); toets('ArrowRight', true); return; }
         B.log.push(['proef: rol-worp', B.t.toFixed(1), Math.round(d)]);
         los(); reeks = [[2, 'ArrowLeft', true], [30, 'v', 'tik'], [1, 'f', 'tik'], [1, 'ArrowLeft', false], [70, null]];
         return;

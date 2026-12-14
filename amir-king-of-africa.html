@@ -8438,7 +8438,7 @@ const TUT_4 = {
         doelen: [ {x: -2000, pop: true, heen: 140, v: 90} ], combo: { n: 1, venster: 3 }, eis: 'combo',
         seg: 1, ok: 'Now you are ready. Bring your spear. Come.', okDuur: 2, kijk: false },
       // de proef: de bandiet voor de poort slaapt tot de gids uitgepraat is (PROEF)
-      { zeg: ['That is the gate to Ishmul. And that one guards it.', 'His robe is thick. Spear and sword slide off him.', 'Blind him, then the roll throw. Go.'],
+      { zeg: ['That is the gate to Ishmul. And that one guards it.', 'His robe is thick. Spear and sword slide off him.', 'Blind him. Blind, he stumbles about, so take good room. Then the roll throw. Go.'],
         doelen: [], proef: true, vrij: true, eis: 'proef',
         nuZeg: 'Now! Step back, roll and throw!', zietZeg: 'He can see again. Sand first!',
         weerZeg: { blind: 'He sees you! Sand first. [DOWN] and hold [F].', rol: 'Not like that! Roll, then throw. [V] [F]' },
@@ -32333,7 +32333,8 @@ function popRingTeken(x, y, scale, R){
 const ROL_LES = { breed: 0.62, hoog: 0.05, boven: 1.32, na: 0.7, glans: 1.9,
   tik: { vol: 0.16, hz: 760 }, tingel: { vol: 0.32, hz: 1480 },
   vroegZeg: 'Too early! You are still tumbling. Wait for the yellow.', laatZeg: 'Too late! You had already landed. A bit sooner.',
-  langsZeg: 'Too close! You rolled past him. Step back first, the roll carries you far.' };
+  langsZeg: 'Too close! You rolled past him. Step back first, the roll carries you far.',
+  langsProef: 'You rolled past him! He stumbles about. Keep more room, then roll.' };
 let rolLesUit = null;                  // {f, t}: waar de laatste druk viel, voor het merkje na de rol
 let rolLesVan = null;                  // waar de laatste rol begon (rolLesStap), voor rolLesLos
 function rolLesAan(){ return !!(level && level.rolLes); }
@@ -32357,9 +32358,10 @@ function rolLesStap(){
 // kant op. Dat zie je als speler niet goed, dus de gids zegt het (te dichtbij begonnen: eerst een paar stappen terug)
 function rolLesLos(){
   if (!mentorAan() || rolLesVan == null) return;
-  for (const d of rolDoelen){
-    if (d.pop && Math.sign(d.x - rolLesVan) !== Math.sign(d.x - world)){
-      mentorZeg((mentorStation() || {}).langsZeg || ROL_LES.langsZeg, 2.6); mentor.faalLos = true; return;
+  const doelen = rolDoelen.filter(d => d.pop).concat(bandieten.filter(b => b.proef && b.state !== 'dood' && b.state !== 'dying'));
+  for (const d of doelen){
+    if (Math.sign(d.x - rolLesVan) !== Math.sign(d.x - world)){
+      mentorZeg(d.pop ? ((mentorStation() || {}).langsZeg || ROL_LES.langsZeg) : ROL_LES.langsProef, 2.6); mentor.faalLos = true; return;
     }
   }
 }
