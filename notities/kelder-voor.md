@@ -20,8 +20,11 @@ designer ziet de E, en hij kan er altijd in.
 Het teken staat niet bij de kelder:
 - **Overdag** cirkelen drie witte reigers om de punt van de middelste toren van het paleis in de verte
   (`kvoorTekenLucht`, vanuit `stadAchter`, met de parallax van het paleis; de helft van de ring achter de toren komt voor
-  het paleis, de andere helft erna). Je ziet het vanaf het plein van Ishmul en het begin van de Water Court; verder op het
-  hof staat het aquaduct ervoor.
+  het paleis, de voorste helft pas na het aquaduct in de verte, zodat je ze op het hele hof ziet, ook waar het aquaduct
+  voor de toren staat). Beter zichtbaar gemaakt op verzoek (14-12-2026, twee testers gingen erin terwijl Tom de reigers
+  niet had gezien): ruim twee keer zo groot als de reigers die overtrekken (`span` 0,05), een wijdere, tragere kring
+  (`rx`, `ry`, `v`) iets lager rond de punt, en een dikkere rand (`dik`). Open of dicht is bij iedereen hetzelfde (de host
+  trekt, `kt`); alleen de stand in de kring loopt op de eigen klok (`stadNu`).
 - **'s Nachts** (`vlmAan`: de nacht, de diepe nacht en Clear night) geen reigers bij het paleis: de vleermuis die af en toe
   over de straat schiet vliegt dan met z'n tweeën, vlak bij elkaar, en vaker, met twee keer het fladdergeluid gestaffeld
   (`VLM.duo`, zie "de vleermuizen" in `notities/stad.md`). In de diepe nacht hoor je ze vooral.
