@@ -2813,6 +2813,7 @@
         <button id="sbpathfinder">Pathfinder Spear: uit</button>
         <button id="sbpfmerk">Marked Prey: uit</button>
         <button id="sbpfwond">Open Wound: uit</button>
+        <button id="sbpfzweep">Lashproof: uit</button>
         <button id="sbpiercer">Shield Piercer: uit</button>
         <button id="sbardhi">Ardhi: uit</button>
         <button id="sbardhibloom">Ardhi's Bloom: uit</button>
@@ -4049,7 +4050,17 @@ Object.defineProperty(HTMLMediaElement.prototype, 'volume', {
   set(v){ this._volLog = Number(v); volToepas(this); volSpelend.add(this); }
 });
 const volPlay = HTMLMediaElement.prototype.play;
-HTMLMediaElement.prototype.play = function(){ volToepas(this); volSpelend.add(this); return volPlay.apply(this, arguments); };
+HTMLMediaElement.prototype.play = function(){ geluidHerstel(this); volToepas(this); volSpelend.add(this); return volPlay.apply(this, arguments); };
+// Een geluid dat op een netwerkfout (code 2) staat, blijft in Chrome de rest van het potje stil: elke play() faalt meteen.
+// Dat gebeurt als de service worker de pagina halverwege overneemt (een nieuwe versie, of het eerste bezoek): een element
+// dat zijn bestand nog van het net had, krijgt zijn volgende stuk van de worker en Chrome keurt die mix af. Dan eerst
+// opnieuw laden; load() zet de snelheid en de plek terug, die zetten we er weer op (zie ook swOvername).
+let geluidHerstelN = 0;
+function geluidHerstel(a){
+  if (!(a.error && a.error.code === 2 && a.src)) return;
+  const snel = a.playbackRate, plek = a.currentTime;
+  try { a.src = a.src.replace(/[?#].*$/, '') + '?herh=' + (++geluidHerstelN); a.playbackRate = snel; if (plek > 0) a.currentTime = plek; } catch (e) {}
+}
 function volMasterZet(){
   if (volMaster) try { volMaster.gain.value = VOLUME.totaal * VOLUME.geluid; } catch (e) {}
 }
@@ -14272,6 +14283,17 @@ function geluidLijst(){
   lijst.delete(bg);
   return lijst;
 }
+// De service worker neemt de pagina over (swOvername): elk geluid dat stilstaat meteen opnieuw laden, nu via de worker,
+// zodat het niet pas bij het afspelen op de netwerkfout loopt en die eerste keer stil blijft (geluidHerstel vangt de rest).
+// Wat nu speelt (de muziek) laten we lopen. Zonder dit hoorde je na een update geen sis, geen treffer en geen Amir meer
+// tot je herlaadde (Tom, 14-12-2026, The Snake Pit).
+function swOvername(){
+  for (const a of [...geluidLijst(), bg]) if (a && a.src && a.paused){
+    const snel = a.playbackRate;
+    try { a.src = a.src.replace(/[?#].*$/, '') + '?herh=sw'; a.playbackRate = snel; } catch (e) {}
+  }
+}
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', swOvername);
 function geluidOntgrendel(){
   if (!wantSound) return;
   acWek();
@@ -20467,6 +20489,10 @@ const KV = {
   v: 170,                      // rijsnelheid (wereld-px/s): het loopje van de hyena (HY_WALK_SPD)
   rem: 1.3,                    // zo lang remt hij af tot de stop (s); bij alarm twee keer zo snel
   wacht: 2,                    // zo lang na de start van het level vertrekt hij (s)
+  // het infaden voorbij de rotswand (op verzoek, 14-12-2026, kvAlfa): de rit begint vaak links van de rots (The Caravan en
+  // The Heist hebben de korte savanne van Ishmul). Wat links van de wand plus van rijdt is onzichtbaar, daarna fadet het in
+  // over lang (beide in Amir); de kar op zijn achterkant, elke vijand op zijn eigen x
+  infade: { van: 0.6, lang: 2.5 },
   natuur: { ban: 216, krb: 115, schb: 300, hy: 170, zwm: 100, kooi: 120, rei: 134 },   // de eigen snelheid van elke loopset (wereld-px/s), voor het tempo van de benen
   dreig: 0.5,                  // het tempo van de dreig-idle van een hyena als de kar stilstaat
   // het wielgeluid (sounds/karavaan/, zie de README daar; 14-12-2026). De loops rol_zand en rol_brug lopen naadloos via de
@@ -20544,6 +20570,17 @@ function kvLaad(){
 }
 function kvLaadLevel(lv){ if (lv && lv.karavaan) kvLaad(); }
 function kvAw(){ return CHAR_H * amirSchaal(); }   // een Amir in wereld-px
+// hoe zichtbaar iets op wereld-x is (KV.infade): 1 zonder karavaan of rotswand, 0 tot net voorbij de wand, dan oplopend.
+// Op x, niet op het lid: zo werkt het ook bij een gast, en een lid dat na het alarm nog uit de rots komt fadet ook in
+function kvAlfa(x){
+  const K = level && level.karavaan;
+  if (!K || (K.rit || 2600) < 0 || !level.cliffs || !level.cliffs.length) return 1;
+  let kl = Infinity; for (const c of level.cliffs) if (c.x < kl) kl = c.x;
+  const A = kvAw(), I = KV.infade;
+  return Math.max(0, Math.min(1, (x - kl - I.van * A) / (I.lang * A)));
+}
+// de kar fadet in op zijn achterkant: pas als de hele bak voorbij de wand is, is hij helemaal te zien
+function kvKarAlfa(){ return kv ? kvAlfa(kv.x + kv.dir * kv.kar.achter * kvAw()) : 1; }
 // welke kar: level.karavaan.kar zegt het, anders telt het aantal hyena's dat trekt (een plek in KV.trekZone)
 function kvTrekt(sp){ const k = sp.kind || sp.k; return k === 'hyenas' && sp.kv >= KV.trekZone[0] && sp.kv <= KV.trekZone[1]; }
 function kvKarKies(K){
@@ -21093,10 +21130,11 @@ function kvWielStof(dt, remt){
   const kick = (remt ? 0.3 : -0.35) * kv.dir * kv.v;   // rijdend naar achteren, remmend naar voren (de wielen slepen)
   for (const fx of kv.kar.wielen){                 // zoals het loopstof van de bandiet (banLoopStof): laag, en het blijft even hangen
     const wx = kv.x + kv.dir * (fx - 0.5) * B, b = vloerBij(wx, 0);
-    if (inGap(wx) || waterDepthAt(wx, b) > 0.2) continue;
+    const ka = kvAlfa(wx);                          // nog links van de rotswand: geen stof, daarna fadet het mee in (KV.infade)
+    if (ka <= 0 || inGap(wx) || waterDepthAt(wx, b) > 0.2) continue;
     wdust.push({ wx: wx + (Math.random() - 0.5) * 40, y: -4 - Math.random() * 10, base: b, kleur: S.kleur,
                  vx: kick * (0.6 + Math.random() * 0.6), vy: -12 - Math.random() * 26,
-                 r: (9 + Math.random() * 8) * S.maat, a: S.a, zweef: 9,
+                 r: (9 + Math.random() * 8) * S.maat, a: S.a * ka, zweef: 9,
                  life: 0.5 + Math.random() * 0.4, age: 0, rot: Math.random() * 6.28 });
   }
 }
@@ -21156,13 +21194,16 @@ function kvTeken(groundY, scale, cx){
   if (mx + B < -50 || mx - B > W / Math.min(1, viewZoom()) + 50) return;
   const hobbel = kvHobbel(A);
   const x0 = mx - B / 2, y0 = gy - H + hobbel;
+  const ka = kvKarAlfa(); if (ka <= 0) return;     // nog links van de rotswand (KV.infade)
   ctx.save();
-  ctx.globalAlpha = 0.24; ctx.fillStyle = '#1d140f'; ctx.beginPath();            // de schaduw onder de bak
-  ctx.ellipse(x0 + B * 0.27, gy, B * 0.3, A * 0.05, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.24 * ka; ctx.fillStyle = '#1d140f'; ctx.beginPath();       // de schaduw onder de bak
+  ctx.ellipse(x0 + B * 0.27, gy, B * 0.3, A * 0.05, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = ka;
   kvKar(mx, x0, y0, B, H);
   ctx.restore();
+  ctx.save(); ctx.globalAlpha = ka;                // de zakken en kooitjes op de kar faden mee
   kvZakTeken(groundY, scale, cx, x0, y0, B, H);
   kvKooiTeken(groundY, scale, cx, x0, y0, B, H);
+  ctx.restore();
 }
 // de zakken: op de laadvloer achter de kist (de verre iets donkerder en hoger), of vallend en leeg op de grond
 function kvZakTeken(groundY, scale, cx, x0, y0, B, H){
@@ -21180,7 +21221,7 @@ function kvZakTeken(groundY, scale, cx, x0, y0, B, H){
       if (z.st === 'leeg') alfa = Math.min(1, z.t / 0.5);
     }
     ctx.save();
-    ctx.globalAlpha = alfa;
+    ctx.globalAlpha *= alfa;
     if (z.p.ver && (z.st === 'op' || z.st === 'wacht')) ctx.filter = 'brightness(0.8)';
     ctx.translate(sx, sy); ctx.rotate(rot);
     if (kv.dir > 0) ctx.scale(-1, 1);
@@ -21220,7 +21261,8 @@ function kvDisselTeken(groundY, scale, cx){
   const mx = cx + (kv.x - world) + kvSchud(A), gy = groundY - vloerBij(kv.x, 0) * scale;
   const hobbel = kvHobbel(A);
   const x0 = mx - B / 2, y0 = gy - H + hobbel;
-  ctx.save();
+  const ka = kvKarAlfa(); if (ka <= 0) return;     // KV.infade
+  ctx.save(); ctx.globalAlpha = ka;
   if (kv.dir < 0){ ctx.translate(mx, 0); ctx.scale(-1, 1); ctx.translate(-mx, 0); }
   kvDisselLeg(img, x0, y0, B, H);
   ctx.restore();
@@ -21251,10 +21293,11 @@ function kvTussenTeken(groundY, scale, cx){
   const mx = cx + (kv.x - world) + kvSchud(A), gy = groundY - vloerBij(kv.x, 0) * scale;
   const hobbel = kvHobbel(A);
   const x0 = mx - B / 2, y0 = gy - H + hobbel;
+  const ka = kvKarAlfa(); if (ka <= 0) return;     // KV.infade
   for (const m of kv.leden){
     if (!m.kvAchter || m.kvPlek == null || m.state === 'dood') continue;
     const sx = cx + (m.x - world), half = KV.achterHalf * A;
-    ctx.save();
+    ctx.save(); ctx.globalAlpha = ka;
     ctx.beginPath(); ctx.rect(sx - half, y0 - A, half * 2, H + A * 2); ctx.clip();
     kvKar(mx, x0, y0, B, H);
     ctx.restore();
@@ -33547,6 +33590,7 @@ function glKovuVoorbak(s, img, sx, sy, sw, sh, dw, dh){
 // - Open Wound ('pfwond', pfWond): wie doorboord is, bloedt (WOND): WOND.tikken keer om de WOND.tussen s een tik, zoals
 //   een tik van het gif. Een melee-treffer op een bloedende vijand scheurt de wond open: alle tikken die over waren in
 //   een keer (wondOpen, in fcHalf), met een grote bloedspat.
+// - Lashproof ('pfzweep', pfZweep): een zweep kan de geworpen Pathfinder niet meer uit de lucht slaan (pfZweepVrij).
 const PATHFINDER = { w: 624, h: 69, tipX: 623, tipY: 34.5, knoop: [509.9, 41.3], vaanK: 2,
   groot: 1.06,   // een fractie groter getekend dan de gewone speer (vanaf de punt), zodat hij net wat meer opvalt
   vaan: [[23.7, 4.3], [31.8, 4.3], [76.6, 4.3], [121.2, 4.3]],   // per stand het knoopje in px van dat plaatje
@@ -33796,9 +33840,13 @@ function piercerFx(s){
 function pfRugWind(){ return Math.min(1, Math.abs(pfV) / PATHFINDER.wind.ren + (onGround ? 0 : PATHFINDER.wind.lucht)); }
 // ---- doorboren: de geworpen Pathfinder vliegt door de vijand heen ----
 // De upgrades: Marked Prey (pfMerk) en Open Wound (pfWond), te koop na de Pathfinder; in de sandbox twee knoppen
-let sbPfMerk = false, sbPfWond = false;
+let sbPfMerk = false, sbPfWond = false, sbPfZweep = false;
 function pfMerk(){ if (sandbox) return sbPfMerk; const K = mpKoop(); return !!(K && K.pfmerk); }
 function pfWond(){ if (sandbox) return sbPfWond; const K = mpKoop(); return !!(K && K.pfwond); }
+function pfZweep(){ if (sandbox) return sbPfZweep; const K = mpKoop(); return !!(K && K.pfzweep); }
+// Lashproof ('pfzweep'): mag de zweepman deze speer uit de lucht slaan? Niet mijn geworpen Pathfinder met Lashproof
+// (zwmMepSpeerKan, de knal in updateZweepman en zijn lijf in de tekenlus); dan raakt de worp hem gewoon (en gaat erdoor)
+function pfZweepVrij(j){ return !!(j && j.blauw === 'pathfinder' && pfZweep()); }
 let wondGast = null;                               // tijdens een treffer van een gast (mpcTrefferVanGast): bloedt zijn doorboring (wd)
 let worpGast = null;                               // idem: was het zijn worp (wp), dan scheurt hij geen wond open
 // mag de speer door deze vijand heen? Niet door een baas of aanvoerder, en niet als hij in een schild komt
@@ -49915,7 +49963,8 @@ function speerKrachtTekst(soort){
     return 'Thrown, it finds a path through the enemy it hits and flies on: always through the first, ' + kans(K.derde)
       + ' times through the second as well. Not through a shield, a cage or a boss.'
       + (pfMerk() ? ' Marked Prey: whoever it goes through is marked for ' + PROOI.duur + ' s, and the next hit on him, also from your team, does a full life extra.' : '')
-      + (pfWond() ? ' Open Wound: whoever it goes through bleeds, ' + WOND.tikken + ' times a life, one every ' + WOND.tussen + ' s; a stab or sweep on a bleeding enemy tears the wound open and does it all at once.' : '');
+      + (pfWond() ? ' Open Wound: whoever it goes through bleeds, ' + WOND.tikken + ' times a life, one every ' + WOND.tussen + ' s; a stab or sweep on a bleeding enemy tears the wound open and does it all at once.' : '')
+      + (pfZweep() ? ' Lashproof: a whip can no longer swat it out of the air.' : '');
   }
   if (soort === 'ardhi'){
     const K = ARDHI.kans;
@@ -51422,7 +51471,7 @@ function buitInhoud(L){
 // de kist gaat voor het eerst open: het goud (in Co-op op elke client voor zichzelf: voor iedereen)
 function buitGoud(k){
   const n = k.loot.goud;
-  if (mpCoopAan()) mpcGoudErbij(n, "the veteran's chest");
+  if (mpCoopAan()) mpcGoudErbij(n, "the veteran's chest", { x: k.x, h: k.h + CHAR_H * 0.4 });
   else if (goudTelt()){ goud += n; goudOnderweg += n; goudVlieg({ x: k.x, base: k.h - CHAR_H * 0.3 }, n); goudHud(); }
 }
 function buitNaam(x){ return x.s === 'item' ? ISLOT.info[x.k].naam : x.s === 'kalebas' ? (x.n > 1 ? x.n + ' Gourds' : 'Gourd') : INV_DING[x.s].naam; }
@@ -53705,7 +53754,7 @@ function arnHostStap(dt){
     }
     const alles = A.poortenUit >= 3 && (A.r !== 3 || A.chasers >= ARN_COOP.chasers.length);
     if (alles && !A.lijst.some(arnLeeft) && pvp.spelers.some(p => !mpcDood(p))){
-      mpcGoudIedereen(MPC.rondeGoud, 'arena round won');
+      mpcGoudIedereen(MPC.rondeGoud, 'arena round won', { team: true });
       pvpZend({ t: 'arnW', r: A.r }); arnWin(A.r);
     }
     return;
@@ -59299,9 +59348,10 @@ function updateSnake(s, dt, plats, cliff){
     return;
   }
 
-  if (!s.hissed && s.state === 'walk'){
-    const sx = W / 2 + (s.x - world);
-    if (sx > -40 && sx < W + 40){                // it has entered the screen
+  // de sis: zodra hij in beeld komt, met de zoom van het level erbij (viewZoom). Zonder zoom kwam hij in een uitgezoomd level
+  // (The Snake Pit) pas ver in beeld aan de beurt, en een slang die de speer eerder neerhaalde sistte nooit (Tom, 14-12-2026)
+  if (!s.hissed && (s.state === 'walk' || s.state === 'wait')){
+    if (Math.abs(s.x - world) < W / 2 / viewZoom() + 40){   // it has entered the screen
       s.hissed = true;
       if (wantSound){
         const hs = document.getElementById('hiss');
@@ -61676,6 +61726,7 @@ function kovuIcoTeken(sx, topY, s, scale){
   ctx.restore();
 }
 function vijandHpBalk(sx, topY, s, scale){
+  if (s && kvAlfa(s.x) < 1) return;                         // de karavaan die nog infadet (KV.infade): nog niets boven zijn hoofd
   sneakOogTeken(sx, topY, s, scale);                        // de sluipaanval: het oog boven zijn hoofd, ook zonder de balk (zie "sneak")
   gifVijandTeken(sx, topY, s, scale);                       // vergiftigd: de groene zweem en de belletjes (zie "het gif")
   prooiTeken(sx, topY, s, scale);                           // prooi van een Pathfinder-speer: rode gloed en het vaantje (zie "de Pathfinder Spear")
@@ -61725,6 +61776,7 @@ function vijandHpBalk(sx, topY, s, scale){
 // schild nog opvangt (s.schild van SCHB.schild). Elke klap op het schild kost een vakje; is het schild
 // gebroken, dan verdwijnt die balk en is de volgende klap in een keer van vol naar dood.
 function schildHpBalk(sx, topY, s, scale){
+  if (s && kvAlfa(s.x) < 1) return;                         // KV.infade
   if (!s || !s.hpBalk || s.hp <= 0 || s.exe){ sneakOogTeken(sx, topY, s, scale); return; }   // het oog ook zonder de balk (zie "sneak")
   vijandHpBalk(sx, topY, s, scale);
   if (!(s.schild > 0)) return;
@@ -70441,6 +70493,7 @@ function zwmSpeerOpHoogte(s){
 }
 function zwmMepSpeerKan(s){
   if (!zwmNieuw() || s.fase !== 1 || !zwmData || !jav || jav.state !== 'vlucht' || jav.hit) return false;
+  if (pfZweepVrij(jav)) return false;                                      // Lashproof: de Pathfinder slaat hij niet weg
   if ((s.x - jav.x) * jav.vx <= 0) return false;                          // hij vliegt niet op hem af
   if (!zwmSpeerOpHoogte(s)) return false;                                  // een speer onder of boven hem (galerij, dak) slaat hij niet weg
   if (ZWM_TEST.worp && (s.state === 'terug' || s.zWacht)) return false;   // worp raakt: alleen wie rustig staat of sluipt en Amir in het oog heeft slaat hem weg
@@ -70515,7 +70568,7 @@ function updateZweepman(s, dt, plats, cliff){
       }
     }
     if (s.mepSpeer && s.knalT >= 0){                    // nieuw: de knal slaat de gegooide speer neer, als hij binnen de zweep is
-      if (jav && jav.state === 'vlucht' && !jav.hit && zwmSpeerOpHoogte(s) && Math.abs(jav.x - s.x) < zwmLengte() * zS * 1.3) zwmSpeerNeer(s);
+      if (jav && jav.state === 'vlucht' && !jav.hit && !pfZweepVrij(jav) && zwmSpeerOpHoogte(s) && Math.abs(jav.x - s.x) < zwmLengte() * zS * 1.3) zwmSpeerNeer(s);
       else s.mepSpeer = false;
     }
     zwmSpoorStap(s, dt);
@@ -78850,6 +78903,7 @@ function loop(now){
                  ? { x: pcx + (facing === 1 ? -1 : 1) * steekDX() * scale, y: y + steekY() * scale, van: pcx } : null,
                javBox, swbox, sweepId);
     goudVliegProj(cx, groundY, scale);               // voor het goud dat vliegt: waar de gevallen vijand in beeld staat
+    mpcMuntProjZet(cx, groundY, scale);              // en voor de Co-op-munt die opstijgt (mpcMuntHud)
     // ---- stof van de schorpioenen ------------------------------------
     if (wdust.length){
       ctx.save();
@@ -79130,11 +79184,12 @@ function loop(now){
         if (bodyX < -hw - W || bodyX > W / viewZoom() + W + hw) continue;
         const hBase = (s.base || 0) * scale;
         const voeten = groundY - hBase;                 // hier ligt de grondlijn van zijn canvas
-        zonEllips(bodyX, voeten, CHAR_H * scale * 0.34, CHAR_H * scale * 0.03, Math.max(0, s.alpha), CHAR_H * scale * 0.55, s.x, s.base || 0);   // schaduw blijft op de grond (ZON_ELLIPS)
+        const kvA = kvAlfa(s.x); if (kvA <= 0) continue;   // de karavaan, nog links van de rotswand (KV.infade)
+        zonEllips(bodyX, voeten, CHAR_H * scale * 0.34, CHAR_H * scale * 0.03, Math.max(0, s.alpha) * kvA, CHAR_H * scale * 0.55, s.x, s.base || 0);   // schaduw blijft op de grond (ZON_ELLIPS)
 
         ctx.save();
         const hBlink = s.inv > 0 && s.state !== 'dood' && Math.floor(s.inv * 14) % 2 === 0;
-        ctx.globalAlpha = Math.max(0, s.alpha) * (hBlink ? 0.4 : 1);
+        ctx.globalAlpha = Math.max(0, s.alpha) * (hBlink ? 0.4 : 1) * kvA;
         ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
         if (s.kvDiep > 0) kvDiepZet(s, hS);             // de karavaan: de verre hyena van een paar staat schuin erachter (KV)
         if (s.state === 'dood' && !s.doodNieuw){
@@ -79220,11 +79275,12 @@ function loop(now){
         const open = kooiOpen(s);
         const raak = kooiRaakbaar(s) || sneakKan(s);     // raakbaar in zijn herstel (worp, stoot of lage zwaai), of van achteren als hij je niet opmerkte (de sluipaanval, zie "sneak")
         // schaduw op de grond, zijn eigen breedte (schaalt mee), vervaagt bij de dood
-        zonEllips(bodyX, voeten, KOOI_LIJF.half * kS * 1.1, KOOI_LIJF.half * kS * 0.16, Math.max(0, s.alpha), CHAR_H * scale, s.x, s.base || 0);   // ZON_ELLIPS
+        const kvA = kvAlfa(s.x); if (kvA <= 0) continue;   // KV.infade
+        zonEllips(bodyX, voeten, KOOI_LIJF.half * kS * 1.1, KOOI_LIJF.half * kS * 0.16, Math.max(0, s.alpha) * kvA, CHAR_H * scale, s.x, s.base || 0);   // ZON_ELLIPS
 
         ctx.save();
         const kBlink = s.inv > 0 && s.state !== 'dood' && Math.floor(s.inv * 14) % 2 === 0;
-        ctx.globalAlpha = Math.max(0, s.alpha) * (kBlink ? 0.5 : 1);
+        ctx.globalAlpha = Math.max(0, s.alpha) * (kBlink ? 0.5 : 1) * kvA;
         ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
         if (s.face === 1) ctx.scale(-1, 1);             // de frames kijken naar links, dus naar rechts = gespiegeld
         const img = kooiFrameImg(s);
@@ -79238,7 +79294,7 @@ function loop(now){
         if (s.state === 'duw' && kooiKooiImg && imgReady(kooiKooiImg)){
           const kg = KOOI_SETGEO.duw;
           ctx.save();
-          ctx.globalAlpha = Math.max(0, s.alpha) * (kBlink ? 0.5 : 1);
+          ctx.globalAlpha = Math.max(0, s.alpha) * (kBlink ? 0.5 : 1) * kvA;
           ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
           if (s.face === 1) ctx.scale(-1, 1);
           ctx.drawImage(kooiKooiImg,
@@ -79338,8 +79394,9 @@ function loop(now){
         const voeten = groundY - (s.base || 0) * scale;
         const fh = KRB_H_SHARE * CHAR_H * scale;
         const half = fh * 0.24, dood = s.state === 'dood';
-        zonEllips(bodyX, voeten, half * (dood ? 2.4 : 1.4), half * 0.2, 1, dood ? 0 : fh, s.x, s.base || 0);   // ZON_ELLIPS
-        ctx.save();
+        const kvA = kvAlfa(s.x); if (kvA <= 0) continue;   // KV.infade
+        zonEllips(bodyX, voeten, half * (dood ? 2.4 : 1.4), half * 0.2, kvA, dood ? 0 : fh, s.x, s.base || 0);   // ZON_ELLIPS
+        ctx.save(); ctx.globalAlpha = kvA;
         // de terugslag van het schot: even naar achter en de punt omhoog
         const slag = s.slag > 0 ? Math.sin(s.slag * Math.PI / 2) : 0;
         ctx.translate(bodyX - s.face * slag * fh * 0.06, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
@@ -79454,7 +79511,7 @@ function loop(now){
         // een kleine vage ellips die de landing aanwijst; staand en tijdens een vault het silhouet.
         const banSober = s.state === 'dood' || drukSober(s.x);   // een lijk, of druk of ver weg: geen licht en geen silhouet (DRUKTE)
         if (s.state === 'dood' && s.klaar){              // liggend raakt hij de grond over zijn lengte
-          ctx.save(); ctx.fillStyle = '#1d140f'; ctx.globalAlpha = 0.24 * Math.max(0, s.alpha);
+          ctx.save(); ctx.fillStyle = '#1d140f'; ctx.globalAlpha = 0.24 * Math.max(0, s.alpha) * kvAlfa(s.x);
           if (s.dakRand){ ctx.beginPath(); ctx.rect(cx + (s.dakRand.l - world), 0, s.dakRand.r - s.dakRand.l, H * 4); ctx.clip(); }   // op een dak: niet de lucht in
           ctx.beginPath(); ctx.ellipse(bodyX - face * 90 * bS, voeten - 6 * bS, 300 * bS, 22 * bS, 0, 0, Math.PI * 2);
           ctx.fill(); ctx.restore();
@@ -79464,14 +79521,14 @@ function loop(now){
           ctx.beginPath(); ctx.ellipse(bodyX, voeten, BAN_LIJF.half * bS * 1.15 * dropK, BAN_LIJF.half * bS * 0.17 * dropK, 0, 0, Math.PI * 2);
           ctx.fill(); ctx.restore();
         } else if ((s.schA ?? 1) > 0.3){
-          if (banSober) drukEllips(bodyX, voeten, BAN_LIJF.half * bS * 1.15, Math.max(0, s.alpha) * (s.vFade != null ? s.vFade : 1));   // sober: de platte ellips (DRUKTE)
+          if (banSober) drukEllips(bodyX, voeten, BAN_LIJF.half * bS * 1.15, Math.max(0, s.alpha) * (s.vFade != null ? s.vFade : 1) * kvAlfa(s.x));   // sober: de platte ellips (DRUKTE)
           else banSchaduw(s, bodyX, voeten, scale, bS);  // staand: zijn eigen silhouet (als schaduw, RAZ.schaduw, niet)
         }
 
         ctx.save();
         const bBlink = s.inv > 0 && s.state !== 'dood' && !razAan(s) && Math.floor(s.inv * 14) % 2 === 0;   // razend knippert hij niet: dan is hij onraakbaar, niet geraakt
         const schA = s.schA ?? 1;                        // de schaduwslag (RAZ.schaduw): hij vervaagt
-        ctx.globalAlpha = Math.max(0, s.alpha) * (bBlink ? 0.45 : 1) * (s.vFade != null ? s.vFade : 1) * schA;
+        ctx.globalAlpha = Math.max(0, s.alpha) * (bBlink ? 0.45 : 1) * (s.vFade != null ? s.vFade : 1) * schA * kvAlfa(s.x);
         // de vault lijnt per frame uit op zijn laagste punt (BAN_VAULT_GROND) en wordt door de engine
         // verticaal opgetild (de liftcurve maal de obstakelhoogte), zodat zijn hand op het obstakel landt
         const vault = s.state === 'vault';
@@ -79492,7 +79549,7 @@ function loop(now){
           const lx = -geo.anker * gs, fw = geo.w * gs;
           persLicht(img, face === 1 ? bodyX - (lx + fw) : bodyX + lx, voeten - vaultLift - dropLift - grondRij * gs, fw, geo.h * gs,
                     face === 1, s.x, s.base || 0, BAN.fig * bS, groundY, scale, cx,
-                    Math.max(0, s.alpha) * (bBlink ? 0.45 : 1) * (s.vFade != null ? s.vFade : 1) * schA);
+                    Math.max(0, s.alpha) * (bBlink ? 0.45 : 1) * (s.vFade != null ? s.vFade : 1) * schA * kvAlfa(s.x));
         }
         if (s.bloed) bloedTeken(s, bodyX, voeten, bS, face, geo, gs, grondRij, img);   // bloed: de snedes (geclipt) en de death-spuit over de bandiet, ook als lijk
         if (s.state === 'dood'){                         // het lijk blijft liggen; alleen een lage zwaai veegt het weg
@@ -79585,10 +79642,11 @@ function loop(now){
         const grondV = groundY - (s.base || 0) * scale;
         const voeten = grondV - (s.air || 0) * scale;    // van de galerij geslagen (FC_VAL): zo hoog hangt hij nog boven de straat
         const ligt = (s.exe && s.exe.bew === 'val') ? Math.min(1, s.exe.frame / 15) : 0;   // valt hij, dan wordt de schaduw breder
+        const kvA = kvAlfa(s.x); if (kvA <= 0) continue;   // KV.infade
         zonEllips(bodyX, grondV, SCHB_LIJF.half * gs * (1.05 + 1.2 * ligt), SCHB_LIJF.half * gs * 0.16,   // schaduw: een ellips op de grond (ZON_ELLIPS)
-                  Math.max(0, s.alpha != null ? s.alpha : 1), CHAR_H * scale * (1 - ligt), s.x, s.base || 0);
+                  Math.max(0, s.alpha != null ? s.alpha : 1) * kvA, CHAR_H * scale * (1 - ligt), s.x, s.base || 0);
         ctx.save();
-        ctx.globalAlpha = Math.max(0, s.alpha != null ? s.alpha : 1);
+        ctx.globalAlpha = Math.max(0, s.alpha != null ? s.alpha : 1) * kvA;
         ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
         if (s.face === 1) ctx.scale(-1, 1);               // de lagen kijken naar links
         if (s.tint) ctx.filter = s.tint;                  // een eigen kleur (SCHB_TINT); de restore hieronder zet hem terug
@@ -79606,7 +79664,7 @@ function loop(now){
           if (!li || !imgReady(li)) continue;
           const lx = l.dx * gs, lw = l.w * gs;
           persLicht(li, s.face === 1 ? bodyX - (lx + lw) : bodyX + lx, voeten + l.dy * gs, lw, l.h * gs, s.face === 1,
-                    s.x, s.base || 0, SCHB.fig * gs, groundY, scale, cx, Math.max(0, s.alpha != null ? s.alpha : 1));
+                    s.x, s.base || 0, SCHB.fig * gs, groundY, scale, cx, Math.max(0, s.alpha != null ? s.alpha : 1) * kvA);
         }
         if (s.state === 'weg' || s.exe) continue;
         const lhalf = SCHB_LIJF.half * gs;
@@ -79648,7 +79706,7 @@ function loop(now){
         if (bodyX < -900 * gs - W || bodyX > W / viewZoom() + W + 900 * gs) continue;
         if (!s.geroepen && bodyX > 0 && bodyX < W){ s.geroepen = true; zwmZeg('lach'); }   // de lach zodra hij echt in beeld komt
         const voeten = groundY - (s.base || 0) * scale;
-        const alpha = Math.max(0, s.alpha != null ? s.alpha : 1);
+        const alpha = Math.max(0, s.alpha != null ? s.alpha : 1) * kvAlfa(s.x);   // KV.infade
         zonEllips(bodyX, voeten, ZWM.half * gs * 1.4, ZWM.half * gs * 0.2, alpha, CHAR_H * scale * 0.8, s.x, s.base || 0);   // ZON_ELLIPS
         zwmTeken(s, bodyX, voeten, gs, alpha);
         if (s.state === 'dood' || s.state === 'weg') continue;
@@ -79667,7 +79725,7 @@ function loop(now){
           if (invuln > 0 && s.state === 'f2' && zwmNieuwer()) hurt = Math.max(hurt, ZWM_NIEUWER.stun);   // nieuwer: korter weg, maar even verdoofd
         }
         if (s.inv > 0){                                  // net geraakt, behalve voor de tweede speer (DUBBEL)
-          if (dubbelVliegt() && javRaakt(nbox, s)){ if (s.mepSpeer) zwmSpeerNeer(s); else { javHitEnemy(); hitZweepman(s); } }
+          if (dubbelVliegt() && javRaakt(nbox, s)){ if (s.mepSpeer && !pfZweepVrij(jav)) zwmSpeerNeer(s); else { javHitEnemy(); hitZweepman(s); } }
           continue;
         }
         if (attacking && !swingUsed && steekLive() && steekRaakt('zweepman')){
@@ -79677,7 +79735,7 @@ function loop(now){
             if (atkMes){ swingUsed = true; s.flash = Math.max(s.flash || 0, 0.2); continue; } if (slagEen(s)) stokRaakKlap(hitZweepman(s)); continue;
           }
         }
-        if (javRaakt(nbox, s)){ if (s.mepSpeer){ zwmSpeerNeer(s); continue; } javHitEnemy(); hitZweepman(s); continue; }
+        if (javRaakt(nbox, s)){ if (s.mepSpeer && !pfZweepVrij(jav)){ zwmSpeerNeer(s); continue; } javHitEnemy(); hitZweepman(s); continue; }   // Lashproof: de Pathfinder gaat door de mep heen
         if (s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'zweepman'), nbox)){ s.sweptId = sweepId; hitZweepman(s); }
       }
       prooiGloedS = null;
@@ -79753,7 +79811,7 @@ function loop(now){
         const bodyX = cx + (s.x - world);
         if (bodyX < -900 * g - W || bodyX > W / viewZoom() + W + 900 * g) continue;
         const voeten = groundY - (s.base || 0) * scale;
-        const alpha = Math.max(0, s.alpha != null ? s.alpha : 1);
+        const alpha = Math.max(0, s.alpha != null ? s.alpha : 1) * kvAlfa(s.x);   // KV.infade
         const v2 = !!s.v2, g2 = rei2G();                // de 3/4-Reinier (rei2): eigen frames en maat
         const rn = !!s.reina, gr = reinaG();            // Reina, de Rubywarden (REINA): eigen frames, het lijf rond de rok
         const lx = rn ? bodyX + (reinaLijfX(s) - s.x) : v2 ? bodyX + (s.off || 0) - s.face * rei2Voet(s) * g2 : bodyX - s.face * (((REI_DATA ? REI_DATA.body[0] + REI_DATA.body[1] : 105) / 2) + reiLijfDX(s)) * g;
@@ -80205,6 +80263,7 @@ function loop(now){
     murcIntroTeken();                               // de opening van Murghtaan 3: balken en de naam
     tonLensTeken();                                 // en de stukken ton die daar tegen de lens vliegen, over de balken heen
     kopLensTeken();                                 // en de slangenkop die langs of door de camera vliegt, met het bloed op de lens (KOP)
+    mpcMuntHud();                                   // Co-op: de munt met +n die opstijgt als je goud krijgt
     holstamLensTeken();                             // en de scherven van de holle stam die langs de camera vliegen
     holstamFadeTeken();                             // en de fade naar het hol van een holle stam en terug
     bruLensTeken();                                 // het bloed op de lens als Nyundo in zijn knots valt
@@ -92322,6 +92381,10 @@ document.getElementById('sbpfmerk').onclick = e => {
   sbPfMerk = !sbPfMerk;
   sbPfUpgrade(e, 'Marked Prey', sbPfMerk, 'Marked Prey: wie je Pathfinder doorboort is prooi, de volgende treffer doet een leven extra');
 };
+document.getElementById('sbpfzweep').onclick = e => {
+  sbPfZweep = !sbPfZweep;
+  sbPfUpgrade(e, 'Lashproof', sbPfZweep, 'Lashproof: de zweepman slaat je geworpen Pathfinder niet meer uit de lucht');
+};
 document.getElementById('sbpfwond').onclick = e => {
   sbPfWond = !sbPfWond;
   sbPfUpgrade(e, 'Open Wound', sbPfWond, 'Open Wound: wie je Pathfinder doorboort bloedt; een steek of zwaai scheurt de wond open');
@@ -96185,6 +96248,7 @@ const MPC_WINKEL = [
     sfeer: 'The Pathfinder Spear is not easily earned. Those who carry it walk first, so the others may walk home.', bron: 'Elder Mwangi of the Mkuki' },   // pfDoorRaak, zie "de Pathfinder Spear"
   { k: 'pfmerk', cat: 'wapen', nieuw: true, naam: 'Marked Prey',     prijs: 45, uitleg: 'Whoever your thrown Pathfinder goes through is marked for 4 s, with the red pennant over his head. The next hit on him, also from your team, does a full life extra', eis: 'pathfinder', speer: true },   // PROOI
   { k: 'pfwond', cat: 'wapen', nieuw: true, naam: 'Open Wound',      prijs: 50, uitleg: 'Whoever your thrown Pathfinder goes through bleeds: he loses a life twice, 1.5 s apart. A stab or sweep on a bleeding enemy tears the wound open and does it all at once', eis: 'pathfinder', speer: true },   // WOND
+  { k: 'pfzweep', cat: 'wapen', nieuw: true, naam: 'Lashproof',       prijs: 45, uitleg: 'A whip can no longer swat your thrown Pathfinder out of the air: it flies on and hits the whip man', eis: 'pathfinder', speer: true },   // pfZweepVrij
   { k: 'piercer', cat: 'wapen', nieuw: true,  naam: 'Shield Piercer',        prijs: 40, uitleg: 'One of your spears becomes a Shield Piercer: it can punch through a shield, and a shield bandit without his shield falls in one blow. A far throw 2 in 3, a short throw 1 in 3, a stab or the low sweep 1 in 8. One per spear slot. Z swaps the spear in your hand', speer: true,
     sfeer: 'A shield is a promise. The Piercer breaks promises.', bron: 'Elder Mwangi of the Mkuki' },   // SPEER_KANS, zie "de Shield Piercer"
   { k: 'ardhireach', cat: 'wapen', nieuw: true, naam: "Ardhi's Reach",   prijs: 40, uitleg: "One of your spears becomes Ardhi's Reach. Every stab has a small chance to give you a life back, a thrown hit a bigger one. One per spear slot", speer: true,
@@ -96643,18 +96707,15 @@ const MP_ISHMUL_LEVEL = (() => {
 // The Caravan (op verzoek, 13-12-2026): een Co-op map om een keer uit te spelen, de karavaan van Stad 20 (KV) in Ishmul.
 // Eerst gaat de Water Court open (winkelen, Ready bij de wacht, terug), dan komt de karavaan: iedereen het dak op, en
 // als iedereen boven is rijdt hij de stad in en stopt op de brug. Wie van het dak gaat maakt het alarm; het konvooi dood
-// is gewonnen (kvCoopHostStap). Ishmul met de savanne verder naar links, zoals Stad 20. Het volk staat alleen in de Water
+// is gewonnen (kvCoopHostStap). Links precies Ishmul (de rotswand op -4590): de karavaan fadet in voorbij de wand (KV.infade). Het volk staat alleen in de Water
 // Court (de dorpelinge, het kind, de lopers en de dadelverkoper, zoals op Ishmul): daar komt de karavaan nooit, het is een
 // veilige plek (op verzoek, 14-12-2026); op de straat van Ishmul staan geen burgers
 const MP_KARAVAAN_LEVEL = (() => {
   const lv = JSON.parse(JSON.stringify(MP_ISHMUL_LEVEL));
   lv.name = 'Co-op: The Caravan';
+  // de linkerkant is precies die van Ishmul (de rotswand op -4590, dezelfde grond en planten; op verzoek, 14-12-2026).
+  // De rit begint dus achter de rots: de kar en de leden faden in zodra ze voorbij de wand komen (KV.infade, kvAlfa)
   lv.karavaan = { stop: -2070, rit: 2600 };
-  lv.grondSoort = (lv.grondSoort || []).map(g => g.soort === 'savanne' ? Object.assign({}, g, { tot: -9800 }) : g);
-  lv.cliffs = [ { x: -9300, s: 1.6 } ];
-  lv.props = lv.props.concat([ {x: -5200, k: 'acacia_hoog'}, {x: -5900, k: 'gras_b', s: 1.0, f: 1, v: 0},
-                               {x: -6600, k: 'struik_a', s: 1.0, f: 0, v: 0}, {x: -7400, k: 'acacia_jong', s: 1.1, f: 1, v: 0},
-                               {x: -8100, k: 'gras_a', s: 1.1, f: 0, v: 0} ]);
   lv.spawns = JSON.parse(JSON.stringify(STAD_20.spawns));
   lv.opblokken = JSON.parse(JSON.stringify(STAD_20.opblokken));
   return lv;
@@ -96847,7 +96908,7 @@ function heistKistLeeg(wie){
   if (heistKist.st !== 'open') return;
   heistKist.st = 'leeg';
   pvpZend({ t: 'hk', s: 'leeg', n: heistKist.goud });
-  mpcGoudIedereen(heistKist.goud, 'the chest on the cart');
+  mpcGoudIedereen(heistKist.goud, 'the chest on the cart', kv ? { x: kv.x, h: terrainH(kv.x) + CHAR_H * 1.1 } : null);
 }
 function heistKistVan(m){
   if (m.s === 'open'){ heistKist = { st: 'open', goud: m.n }; flashHint('The chest on the cart is open: press E at the cart (+' + m.n + ' gold each)', 3500); }
@@ -96897,7 +96958,7 @@ function heistHostStap(dt, C, R){
     if (heistKist.wacht == null) heistKist.wacht = HEIST.kist.wacht;
     if ((heistKist.wacht -= dt) > 0) return;
   }
-  mpcGoudIedereen(MPC.rondeGoud, 'round survived');
+  mpcGoudIedereen(MPC.rondeGoud, 'round survived', { team: true });
   if (R.winkelNa && C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor Duka
   mpcVolgendeRonde();
 }
@@ -97812,8 +97873,11 @@ function mpcKistOpen(i, p){
   }
   if (p === pvp.mij){
     playHppotionPickupSound();
-    mpcGoudErbij(k.goud, 'a treasure chest, all yours');
-  } else if (Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + ' opened the chest', 2500);
+    mpcGoudErbij(k.goud, 'a treasure chest, all yours', Number.isFinite(k.h) ? { x: k.x, h: k.h + CHAR_H * 0.4 } : null);
+  } else if (Math.abs(world - k.x) < W){
+    flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + ' opened the chest', 2500);
+    mpcMuntAnder(p, k.goud, Number.isFinite(k.h) ? { x: k.x, h: k.h + CHAR_H * 0.4 } : null);   // zijn munt zie je ook
+  }
 }
 // een vak uit de baaskist (BUIT): de host beslist (wie het eerst vraagt, de bijl alleen met de stokken) en iedereen hoort
 // het met kistPakt; wie te laat was hoort kistPakNee
@@ -97836,7 +97900,7 @@ function mpcKill(o){
   let p = (MPC.punten[o.mpSoort] || 10) + (o.mpHard ? MPC.moeilijk : 0);
   if (C.t - C.reeks.t <= MPC.reeksT){ C.reeks.n++; p += MPC.reeks * (C.reeks.n === 2 ? 2 : 1); } else C.reeks.n = 1;
   C.reeks.t = C.t; C.kills++; C.score += p;
-  if (!C.ep || mpEpWinkel()) mpcGoudIedereen(mpcKillGoud(o.mpSoort));   // het goud van de kill, gedeeld: ieder evenveel (alleen een episode met winkels)
+  if (!C.ep || mpEpWinkel()) mpcGoudIedereen(mpcKillGoud(o.mpSoort), '', { x: o.x, h: (o.base || 0) + CHAR_H * 0.9 });   // het goud van de kill, gedeeld: ieder evenveel (alleen een episode met winkels)
   if (C.reeks.n >= 2) mpcBanner(C.reeks.n === 2 ? 'Double Kill' : C.reeks.n === 3 ? 'Triple Kill' : 'Multi Kill', 1.2);
 }
 // de lijken: wie dood is, telt af en is na MPC.lijkWeg seconden uit de lijst (bij de gast ook, via de stand)
@@ -97926,7 +97990,7 @@ function mpcHostStap(dt){
   if (C.rij.length){
     if (C.spawnKlok <= 0 && lev.n < mpcTegelijk(C.ronde)){ mpcSpawn(C.rij.shift()); C.spawnKlok = mpcTussen(C.ronde) * (0.7 + Math.random() * 0.6); }
   } else if (!lev.n && !jasHoudtRonde(C)){   // een actieve spion moet eerst dood (jasHoudtRonde)
-    mpcGoudIedereen(MPC.rondeGoud, 'round survived');  // de ronde is overleefd: ieder rondeGoud
+    mpcGoudIedereen(MPC.rondeGoud, 'round survived', { team: true });  // de ronde is overleefd: ieder rondeGoud
     if (C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor de winkel, na een korte adem
     mpcVolgendeRonde();
   }
@@ -98354,7 +98418,7 @@ function mpCoopOntvang(m){
   if (m.t === 'cnieuw'){ if (!pvp.host) mpCoopStart(m.i); return true; }
   if (m.t === 'epklaar'){ if (!pvp.host) mpEpKlaarLokaal(); return true; }
   if (m.t === 'epnaar'){ if (!pvp.host){ if (C.ep) C.ep.door = true; mpCoopStart(m.i); } return true; }
-  if (m.t === 'cg'){ mpcGoudErbij(m.n, m.w); return true; }
+  if (m.t === 'cg'){ mpcGoudErbij(m.n, m.w, Number.isFinite(m.x) ? { x: m.x, h: m.h } : m.a ? { team: true } : null); return true; }
   if (m.t === 'kistVraag'){ if (pvp.host) mpcKistNeem(m.i, m.p, !!m.f); return true; }
   if (m.t === 'kistOpen'){ if (!pvp.host) mpcKistOpen(m.i, m.p); return true; }
   if (m.t === 'kistPak'){ if (pvp.host) mpcKistPak(m.i, m.j, m.p); return true; }      // een vak uit de baaskist (BUIT)
@@ -98622,7 +98686,7 @@ function mpEpLevelKlaar(){
   C.fase = 'klaar'; C.ep.wachtT = MPC_EP.na;
   mpcBanner(laatste ? 'Episode complete!' : 'Level complete', MPC_EP.na);
   pvpZend({ t: 'epklaar' });
-  if (mpEpWinkel() && !laatste) mpcGoudIedereen(MPC_EP.levelGoud, 'level complete');
+  if (mpEpWinkel() && !laatste) mpcGoudIedereen(MPC_EP.levelGoud, 'level complete', { team: true });
   mpEpKlaarLokaal();
 }
 // bij iedereen: het level is gehaald, niemand kan nu nog geraakt worden
@@ -98935,7 +98999,8 @@ function mpcKillGoud(k){
   if (k === 'reinier') return MPC.killGoud.reinier;
   return k === 'schildman' || k === 'kruisboog' ? MPC.killGoud.zwaar : MPC.killGoud.mens;
 }
-function mpcGoudErbij(n, waarom){
+// plek: waar de munt opstijgt ({x, h} in de wereld, zie mpcMunt); zonder plek boven Amir
+function mpcGoudErbij(n, waarom, plek){
   if (!pvp || !pvp.coop || !(n > 0)) return;
   if (pvp.solo){                                    // Co-op solo: 20% meer, de rest achter de komma gespaard
     const r = (pvp.coop.goudRest || 0) + n * MP_SOLO.goudFactor;
@@ -98943,12 +99008,120 @@ function mpcGoudErbij(n, waarom){
     if (n <= 0) return;
   }
   pvp.coop.goud += n;
+  mpcMunt(n, plek);
   if (waarom) flashHint('+' + n + ' gold: ' + waarom);
   mpCoopHud();
   if (winkelUIAan) mpcWinkelToon();
 }
 // de host geeft iedereen evenveel: zichzelf meteen, de gasten met cg
-function mpcGoudIedereen(n, waarom){ mpcGoudErbij(n, waarom); pvpZend({ t: 'cg', n, w: waarom || '' }); }
+function mpcGoudIedereen(n, waarom, plek){
+  mpcGoudErbij(n, waarom, plek);
+  const m = { t: 'cg', n, w: waarom || '' };
+  if (plek && Number.isFinite(plek.x)){ m.x = Math.round(plek.x); m.h = Math.round(plek.h); }
+  else if (plek && plek.team) m.a = 1;
+  pvpZend(m);
+}
+
+// ---- de Co-op-munt: goud dat je krijgt stijgt op als munt met +n, met een cha-ching ----
+// Co-op heeft geen goudteller met vliegende munten (goudVlieg is voor de episodes), dus zonder dit kwam het goud van een
+// kill, de kist op de kar of een overleefde ronde stil binnen (The Heist, The Caravan, Survival). Zoals de oude Bounty
+// van de Pathfinder: een gouden munt die draait en opstijgt, met +n ernaast, uit de gevallen vijand, de kar of boven Amir.
+// plek: {x, h} in de wereld; {team: true} als iedereen het krijgt zonder plek (een overleefde ronde): dan een munt boven
+// Amir en boven elke teamgenoot; zonder plek alleen boven Amir. Krijgt een teamgenoot goud dat jij niet krijgt (een
+// schatkist, Give), dan zie je zijn munt ook (mpcMuntAnder), zachter. Een munt boven een speler volgt hem (p: zijn slot).
+// Op het scherm getekend na de lichtlaag (mpcMuntHud), zodat de nacht hem niet dooft.
+const MPC_MUNT = { duur: 1.25, hoog: 0.75, r: 0.075, groot: 5, rGroot: 0.1, max: 8 };   // groot: vanaf zoveel goud een grotere munt en een loopje
+const mpcMunten = [];                               // {x, h, n, p, zij, t0}; p: boven die speler (volgt hem; 'ik' is Amir), anders op x, h
+let mpcMuntProj = null;
+function mpcMunt(n, plek){
+  const ok = plek && Number.isFinite(plek.x) && Number.isFinite(plek.h);
+  mpcMuntZet(n, ok ? plek : { p: 'ik' });
+  if (!ok && plek && plek.team) for (const p of pvpAnderen()) mpcMuntZet(n, { p });
+  mpcMuntGeluid(n >= MPC_MUNT.groot, 1);
+}
+// de munt van een teamgenoot: goud dat alleen hij krijgt; plek: waar (de kist), anders boven hem
+function mpcMuntAnder(p, n, plek){
+  if (!(n > 0) || p == null || (pvp && p === pvp.mij)) return;
+  const ok = plek && Number.isFinite(plek.x) && Number.isFinite(plek.h);
+  if (!ok && !(pvp.anders[p] && pvp.anders[p].g)) return;
+  mpcMuntZet(n, ok ? plek : { p });
+  mpcMuntGeluid(n >= MPC_MUNT.groot, 0.45);
+}
+function mpcMuntZet(n, plek){
+  if (mpcMunten.length >= MPC_MUNT.max) mpcMunten.shift();
+  const nu = performance.now(), zelfde = mpcMunten.filter(m => nu - m.t0 < 250 && m.p === plek.p).length;   // tegelijk op dezelfde plek: iets uit elkaar
+  mpcMunten.push({ n, p: plek.p != null ? plek.p : null, x: plek.x || 0, h: plek.h || 0, zij: zelfde * 0.32, t0: nu });
+}
+// waar een munt boven een speler nu staat (de mijne: Amir; een teamgenoot: zijn gebufferde stand)
+function mpcMuntSpeler(p){
+  if (p === 'ik' || !pvp || p === pvp.mij) return { x: world, h: terrainH(world) + CHAR_H * 1.05 };
+  const g = pvp.anders[p] && pvp.anders[p].g;
+  return g ? { x: g.x, h: (g.h || 0) + CHAR_H * 1.05 } : null;
+}
+// het geluid: een korte cha-ching (twee tinks omhoog), bij veel goud een loopje munten met een glans erover
+function mpcMuntGeluid(groot, zacht){
+  if (!wantSound) return;
+  const ac = acLoopt(); if (!ac) return;
+  const t0 = ac.currentTime + 0.01, toon = 1 + (Math.random() - 0.5) * 0.06;
+  const tink = (t, f, v, lang) => {
+    v *= zacht == null ? 1 : zacht;
+    const g = ac.createGain(); g.connect(ac.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + lang);
+    for (const [k, w] of [[1, 1], [1.5, 0.5], [2.76, 0.2]]){
+      const o = ac.createOscillator(), og = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * k * toon; og.gain.value = w;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + lang + 0.02);
+    }
+  };
+  if (!groot){ tink(t0, 1760, 0.12, 0.18); tink(t0 + 0.075, 1760 * 1.335, 0.13, 0.32); return; }
+  const loop = [1319, 1568, 1760, 2093, 2637];
+  loop.forEach((f, i) => tink(t0 + i * 0.065, f, 0.11, 0.3));
+  tink(t0 + loop.length * 0.065 + 0.03, 3136, 0.14, 0.7);
+  for (let i = 0; i < 6; i++) tink(t0 + 0.35 + i * 0.045 + Math.random() * 0.02, 2600 + Math.random() * 1600, 0.035, 0.25);   // de glans
+}
+// vanuit de wereldtekening (naast goudVliegProj): genoeg om een wereld-x en een hoogte naar het scherm te rekenen
+function mpcMuntProjZet(cx, groundY, scale){
+  mpcMuntProj = mpcMunten.length ? { T: ctx.getTransform(), cx, groundY, scale, world } : null;
+}
+function mpcMuntTeken(x, y, r, sx){
+  ctx.save(); ctx.translate(x, y); ctx.scale(Math.max(0.15, sx), 1);
+  const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
+  g.addColorStop(0, '#fff4c2'); g.addColorStop(0.45, '#f2c544'); g.addColorStop(1, '#a8740f');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = Math.max(1, r * 0.14); ctx.strokeStyle = '#7a4f08'; ctx.stroke();
+  ctx.lineWidth = Math.max(1, r * 0.08); ctx.strokeStyle = 'rgba(255,236,160,.8)';
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+// in de HUD, na de lichtlaag: de munten die opstijgen
+function mpcMuntHud(){
+  const P = mpcMuntProj; if (!P || !mpcMunten.length) return;
+  const M = MPC_MUNT, ah = CHAR_H * P.scale * Math.abs(P.T.a), nu = performance.now();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = mpcMunten.length - 1; i >= 0; i--){
+    const m = mpcMunten[i], k = (nu - m.t0) / 1000 / M.duur;
+    if (k >= 1){ mpcMunten.splice(i, 1); continue; }
+    const sp = m.p != null ? mpcMuntSpeler(m.p) : null;
+    if (m.p != null && !sp){ mpcMunten.splice(i, 1); continue; }
+    const x = sp ? sp.x : m.x, h0 = sp ? sp.h : m.h;
+    const e = 1 - Math.pow(1 - k, 3);
+    const p = P.T.transformPoint(new DOMPoint(P.cx + (x - P.world) + m.zij * ah, P.groundY - (h0 + CHAR_H * M.hoog * e) * P.scale));
+    const groot = m.n >= M.groot;
+    const r = ah * (groot ? M.rGroot : M.r) * (1 + 0.35 * Math.sin(Math.min(1, k * 5) * Math.PI));
+    ctx.globalAlpha = k > 0.72 ? (1 - k) / 0.28 : 1;
+    if (groot){                                      // veel goud: een gloed achter de munt
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.2);
+      g.addColorStop(0, 'rgba(255,230,140,.55)'); g.addColorStop(1, 'rgba(255,230,140,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    mpcMuntTeken(p.x, p.y, r, Math.abs(Math.cos(k * 11)));
+    const fs = Math.max(11, Math.round(ah * (groot ? 0.12 : 0.1))), tekst = '+' + m.n;
+    ctx.font = 'bold ' + fs + 'px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = Math.max(2, fs * 0.22); ctx.strokeStyle = 'rgba(40,22,4,.85)'; ctx.lineJoin = 'round';
+    ctx.strokeText(tekst, p.x + r * 1.35, p.y); ctx.fillStyle = '#f6d35c'; ctx.fillText(tekst, p.x + r * 1.35, p.y);
+  }
+  ctx.restore();
+}
 // je speren terug: een in de hand en de gewone plek op de rug vol; wat er nog ligt of vliegt is weg
 function mpcSperenTerug(){
   ontwReset();                                      // ontwapend (ONTW): je stokken weer in je hand
@@ -99489,7 +99662,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
     mpcSpeerPlek(); K.piercer = spAantal() + 1; spLaad(); spStap(); speerSorteer();
     tekst = 'Bought: Shield Piercer (' + K.piercer + '). It replaces one of your plain spears. Press Z to swap it into your hand against a shield bandit.';
   }
-  else if (q.k === 'geef'){ pvpZendAan(aan, { t: 'geef', n: MPC.geef }); tekst = 'You gave ' + (pvp.spelers.length > 2 ? mpSpelerNoem(aan, true) : 'your teammate') + ' ' + MPC.geef + ' gold.'; }
+  else if (q.k === 'geef'){ pvpZendAan(aan, { t: 'geef', n: MPC.geef }); mpcMuntAnder(aan, MPC.geef); tekst = 'You gave ' + (pvp.spelers.length > 2 ? mpSpelerNoem(aan, true) : 'your teammate') + ' ' + MPC.geef + ' gold.'; }
   else { K[q.k] = true; if (q.k === 'slot'){ RUG_MAX++; setSpearLabel(); } if (STOK.skins[q.k]) stokSkinLaad(q.k); if (q.k === 'ardhi' || q.k === 'ardhiroots') ardhiLaad(); }
   // Undo: alleen de laatste aankoop, bij deze marktman (weg bij de deur uit, mpcWinkelUit), zolang hij onaangeroerd is
   mpcLaatste = q.k === 'geef' ? null : { q, prijs, na: mpcUndoStand(), tas: q.k === 'kalebas' && (mpcKalebasTas() || vast != null) };   // tas: de kalebas ging in je tas, niet in je levens
@@ -99518,7 +99691,7 @@ function mpcUndoKan(){
   if (k === 'bennu') return bnCarry === na.bn && bnCarry > 0;
   if (k === 'slot') return RUG_MAX === na.rugMax;
   if (k === 'tas') return invGebruikt() < invMax();   // de plek die erbij kwam moet nog leeg zijn
-  if (k === 'pathfinder') return pfAantal() === na.pf && (speerBlauw === 'pathfinder' || rugSperen.some(r => r.blauw === 'pathfinder')) && !((mpKoop().pfmerk || mpKoop().pfwond) && pfAantal() === 1);   // niet je laatste Pathfinder als je er een upgrade op hebt
+  if (k === 'pathfinder') return pfAantal() === na.pf && (speerBlauw === 'pathfinder' || rugSperen.some(r => r.blauw === 'pathfinder')) && !((mpKoop().pfmerk || mpKoop().pfwond || mpKoop().pfzweep) && pfAantal() === 1);   // niet je laatste Pathfinder als je er een upgrade op hebt
   if (k === 'piercer') return spAantal() === na.sp && (speerBlauw === 'piercer' || rugSperen.some(r => r.blauw === 'piercer'));
   if (k === 'ardhireach') return ardhiAantal() === na.ar && (speerBlauw === 'ardhi' || rugSperen.some(r => r.blauw === 'ardhi')) && !((mpKoop().ardhiroots || mpKoop().ardhibloom) && ardhiAantal() === 1);
   return true;
@@ -99597,7 +99770,7 @@ function mpcVerkoopPrijs(q){
 }
 // hoeveel je ervan hebt om te verkopen (0: niets, dan is er geen verkoopknop)
 // vaardigheden die je geleerd hebt (en Extra life) blijven van jou: niet te verkopen, niet in de verkoopstand
-const MPC_VERKOOP_NOOIT = ['fc', 'kracht', 'rond', 'opp', 'slot', 'tas', 'gk', 'slam', 'wijd', 'schok', 'ardhiroots', 'ardhibloom', 'pfmerk', 'pfwond', 'leven', 'geef'];
+const MPC_VERKOOP_NOOIT = ['fc', 'kracht', 'rond', 'opp', 'slot', 'tas', 'gk', 'slam', 'wijd', 'schok', 'ardhiroots', 'ardhibloom', 'pfmerk', 'pfwond', 'pfzweep', 'leven', 'geef'];
 function mpcVerkoopbaar(q){ return !MPC_VERKOOP_NOOIT.includes(q.k); }
 function mpcVerkoopHeb(q){
   const K = mpcWs().koop;
@@ -100017,7 +100190,7 @@ function mpcInfoToon(){
 }
 // het plaatje van een artikel: de speren, de kalebas en Silver Pride uit hun eigen map, de rest uit items/winkel/ (Grok, in de stijl van de winkelspullen; de stokken zijn de echte stokken uit het spel)
 // een naam in plaats van 1: het plaatje van een ander artikel (de nieuwe upgrades van de kit hebben nog geen eigen plaatje)
-const MPC_IKOON_IMG = { tas: 1, fc: 1, kracht: 1, rond: 1, opp: 'fc', slot: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, gk: 'slam', wijd: 'slam', schok: 'slam', ardhi: 1, ardhiroots: 1, ardhibloom: 1, pfmerk: 1, pfwond: 1 };
+const MPC_IKOON_IMG = { tas: 1, fc: 1, kracht: 1, rond: 1, opp: 'fc', slot: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, gk: 'slam', wijd: 'slam', schok: 'slam', ardhi: 1, ardhiroots: 1, ardhibloom: 1, pfmerk: 1, pfwond: 1, pfzweep: 1 };
 // Give 5 gold: de kleuren van een outfit als stipjes achter zijn naam. Mkuki uit zijn zones (broek, schort, riem), Outfit 1
 // is de skin zelf; de stoktribe: broek en leeuwenvacht
 const MPC_SET_KLEUR = { mk1: ['#3c3839', '#bb8e63', '#88231f'],

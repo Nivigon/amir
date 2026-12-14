@@ -251,7 +251,8 @@ De nieuwe versie (de tweede opzet: dezelfde vaste cyclus als oud, maar zonder ve
 - **Fase 1, speren neerslaan** (`zwmMepSpeerKan`, `zwmMepSpeerStart`, `zwmSpeerNeer`): een speer die op hem af vliegt slaat
   hij met een snelle hoge slag (vanaf `slagVan - mepSpeer.voor`) uit de lucht, zodra de knal op tijd komt. De speer valt waar
   de zweep hem raakt, zo'n 100 idle-px voor hem, als losse speer (E). Raakt hij zijn lijf voor de knal, dan slaat hij hem ook
-  neer. Alleen een worp van binnen zijn zone (vlakbij) raakt nog. Zo raak je hem alleen in zijn zone, door eerst een slag te
+  neer. Alleen een worp van binnen zijn zone (vlakbij) raakt nog. Niet de Pathfinder met Lashproof (`pfZweepVrij`, zie "de
+  Pathfinder Spear" in `notities/speer.md`): die slaat hij niet weg. Zo raak je hem alleen in zijn zone, door eerst een slag te
   ontwijken (springen, bukken of je schild, dat de zweep via `hurtPlayer` vangt) en dan in zijn herstel te steken.
 - **Fase 1, alleen in zijn herstel te raken** (`zwmF1Kwetsbaar`): buiten zijn herstel en de terugweg ketst je speer af (de
   houtklap), ook de lage zwaai. Oud kon je in zijn tell op hem af lopen en steken: dat onderbrak zijn slag, en zo hield je hem
