@@ -23440,7 +23440,7 @@ function bavFocusX(p){
 }
 // de entree van de bandiet-arena: Amir staat vast en kijkt toe terwijl de garde hem opmerken, tot het gevecht vrij is
 const arenaIntroVast = () => { const A = arenaAap; return !!(A && A.ban && A.fase === 'intro'); };
-const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast() || dazedVast() || reinaBangNu();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
+const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast() || dazedVast() || reinaBangNu() || wachtGalVast();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
 // het gevecht in de tekenlus, na de andere vijanden: raakt zijn bek Amir, en raakt Amir hem
 function bavGevecht({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, valRaakt, attacking, hitBy }){
   const b = level && level.baviaan, r = b && bavRust.get(b), g = b && bavGeo.get(b);
@@ -48802,10 +48802,16 @@ const WACHT = {
   // neer, dus je komt van links op hem af; de linkerdeur (gevel 5, boven Duka) blijft altijd dicht. Overdag en 's avonds
   // houdt hij beide deuren aan de galerij dicht en kijkt hij even om naar wie aankomt; bij nacht (de diepe nacht en Clear
   // night) slaapt hij tegen de muur, en wie gebukt langs hem sluipt kan door de rechterdeur de
-  // kamer in, waar een kist met 35 goud staat. Wie rechtop langs hem loopt, hoort hij: dan kom je er die keer niet in
-  // (later: hij betrapt je en slaat, ook bij een teamgenoot in Co-op).
+  // kamer in, waar een kist met 35 goud staat. Wakker kom je niet langs hem (blok). Wie rechtop (of springend) langs de
+  // slapende wacht komt, of gebukt terwijl een teamgenoot ook bij hem is (samen), wordt betrapt (wachtBetrap, Tom,
+  // 14-12-2026): je staat vast, hij wordt wakker, draait zich naar je toe en slaat met de speer (1 schade, je vliegt terug
+  // naar de trap), dan slaapt hij weer; die keer kom je er niet meer in
   galerij: { deur: { gevel: 4, verdieping: 1 }, dx: -0.6, dicht: [4, 5], achter: 4, slaap: ['donker', 'maan'],
-             zone: 0.6, gebukt: 0.8, kijk: 1.6, kijkWeg: 2.2, kijkDuur: 2.5, goud: 35 },
+             zone: 0.6, gebukt: 0.8, kijk: 1.6, kijkWeg: 2.2, kijkDuur: 2.5, goud: 35,
+             blok: 0.35,      // wakker: dichter dan dit (Amir) kom je van de trapkant niet bij hem, en dus niet voorbij
+             samen: 1.4,      // bij nacht: staan jij en een teamgenoot allebei zo dicht bij hem, dan word je betrapt
+             wek: 0.45,       // s tussen betrapt worden en de slag (je staat al vast, hij wordt wakker)
+             betrapMax: 5 },  // s: het vangnet, daarna sta je los wat er ook gebeurt
   variaties: ['sjerp', 'straat', 'speer'],
   lussen: [2, 4],       // zoveel ademlussen (willekeurig, van tot) voor een variatie
   // waar een set uit de ademlus stapt en waar hij er weer in komt (het dichtste beeld, uit tools/stadswacht_dorne.py)
@@ -48984,8 +48990,9 @@ function wachtStap(dt){
 // ---- de wacht op de galerij (rol 'galerij', WACHT.galerij) ----
 // Zijn plek volgt de rechterdeur (de galerij schuift mee met de schermmaat): q.x en q.y elk beeld uit stadDeurMaat.
 // Slaapt hij (wachtSlaapt), dan speelt de set slaap heen en terug en doet hij verder niets. Wakker kijkt hij even naar je
-// om als je vlak langs hem loopt. wachtGal houdt bij of jij (deze speler) gebukt langs hem bent geslopen.
-let wachtGal = { langs: false, gezien: false, zeg: 0 }, wachtSlaapSb = false;
+// om als je vlak langs hem loopt, en houdt je tegen (wachtGalKlem). wachtGal houdt bij of jij (deze speler) gebukt langs
+// hem bent geslopen; vast: je bent betrapt en staat stil tot zijn slag (wachtBetrap); voor: je stond wakker voor hem, aan de trapkant.
+let wachtGal = { langs: false, gezien: false, zeg: 0, vast: false, voor: false }, wachtSlaapSb = false;
 function wachtGalQ(){ const i = wachtRol('galerij'); return i < 0 ? null : level.stadswachten[i]; }
 function wachtSlaapt(q){
   if (!q) return false;
@@ -49005,6 +49012,7 @@ function wachtGalPlek(q){
 function wachtGalStap(w, dt){
   const q = w.q, G = WACHT.galerij, A = CHAR_H * nowScale();
   const vloer = q.rol === 'galerij' ? wachtGalPlek(q) : (q.y || 0) + terrainH(q.x);
+  if (w.betrap) return wachtBetrapStap(w, dt);          // betrapt: wakker, de slag, dan weer slapen (de gewone stap speelt de sets)
   if (wachtSlaapt(q)){
     if (w.anim !== 'slaap'){ w.wil = []; w.rechts = false; wachtAnim(w, 'slaap', 0); }
     w.t += dt;
@@ -49019,7 +49027,7 @@ function wachtGalStap(w, dt){
   if (w.anim === 'slaap'){ w.terug = false; wachtAnim(w, 'adem', 0); w.lus = 0; }
   if (q.rol !== 'galerij') return false;
   wachtGal.langs = false;
-  if (vloer === null || dead) return false;
+  if (vloer === null || dead){ wachtGal.voor = false; return false; }
   // wakker: kijkt even om naar wie vlak langs hem loopt, en dan weer voor zich uit
   const i = wachtLijst.indexOf(w), d = playerX() - q.x, op = Math.abs(ph - vloer) < 12, bij = op && Math.abs(d) < G.kijk * A;
   // naar de kant waar je bent: 'rechts' is bij een gespiegelde wacht (f) naar links
@@ -49028,13 +49036,18 @@ function wachtGalStap(w, dt){
   if (!op || Math.abs(d) > G.kijkWeg * A){ w.kijkKlaar = false; if (w.rechts && !w.wil.includes('links')) wachtDoe(i, 'links'); }
   return false;
 }
-// sluipen: wie gebukt (duckT) voorbij hem naar de achterste deur komt, mag erin; wie rechtop vlak langs hem loopt, hoort hij
+// sluipen: wie gebukt (duckT) voorbij hem naar de achterste deur komt, mag erin; wie rechtop vlak langs hem loopt (of
+// over hem heen springt), of gebukt terwijl een teamgenoot ook bij hem staat, betrapt hij (wachtBetrap)
 function wachtSluipStap(q, vloer, A){
-  const G = WACHT.galerij, d = playerX() - q.x, op = !dead && Math.abs(ph - vloer) < 12 && Math.abs(d) < 8 * A;
+  const G = WACHT.galerij, d = playerX() - q.x;
+  // op de galerij: op het dek, of in een sprong erboven (wie over hem heen springt telt ook)
+  const op = !dead && ph > vloer - 12 && ph < vloer + 1.5 * A && Math.abs(d) < 8 * A;
   if (!op){ wachtGal.langs = false; wachtGal.gezien = false; return; }
-  if (Math.abs(d) < G.zone * A && duckT < G.gebukt && !wachtGal.gezien){   // rechtop vlak bij hem: hij hoort je
+  const bij = Math.abs(d) < G.zone * A;
+  const rechtop = duckT < G.gebukt || jump || !onGround;
+  if (bij && !wachtGal.gezien && (rechtop || wachtGalSamen(q, vloer, A))){   // hij hoort je, of jullie zijn met te veel
     wachtGal.gezien = true;
-    flashHint('The guard stirs in his sleep. He heard you! Come back later.', 3500);
+    wachtBetrap(q, !rechtop);
   }
   const dm = stadDeurMaat({ gevel: G.achter, verdieping: G.deur.verdieping }, nowScale());
   const kant = dm && dm.cx < q.x ? -1 : 1;                 // aan welke kant van hem de achterste deur ligt
@@ -49046,6 +49059,69 @@ function wachtDeurDicht(g, v){
   const q = wachtGalQ(), G = WACHT.galerij; if (!q || !G.dicht.includes(g)) return false;
   if ((v | 0) !== G.deur.verdieping) return false;                  // niet de deur boven: daar gaat de wacht niet over
   return !(g === G.achter && wachtSlaapt(q) && wachtGal.langs);
+}
+// Co-op: staat een levende teamgenoot ook vlak bij hem op de galerij (binnen G.samen), dan zijn jullie met te veel
+function wachtGalSamen(q, vloer, A){
+  if (typeof pvp === 'undefined' || !pvp || !pvp.coop) return false;
+  const G = WACHT.galerij;
+  for (const p of pvpAnderen()){
+    const g = pvp.anders[p].g;
+    if (g && !g.d && typeof g.x === 'number' && Math.abs(g.x - q.x) < G.samen * A && Math.abs((g.h || 0) - vloer) < A) return true;
+  }
+  return false;
+}
+// betrapt (Tom, 14-12-2026): je staat vast (amirVast), hij wordt wakker, draait zich naar je toe en slaat met zijn speer;
+// op de plof van de slag 1 schade en je vliegt terug, weg van de deur; dan slaapt hij weer. Mijn eigen betrapping stuur
+// ik naar de anderen ({t:'wgb'}): bij hen speelt de wacht dezelfde slag, zonder schade (ander)
+function wachtBetrap(q, samen, ander){
+  const i = wachtLijst.findIndex(w => w.q === q), w = wachtLijst[i]; if (!w || w.betrap) return;
+  const x = ander ? ander.x : playerX();
+  w.betrap = { t: 0, slag: false, raak: !!ander, ander: !!ander };
+  w.wil = []; w.rechts = false; w.kijkT = 0;
+  w.fNu = x > q.x;                                     // het blad kijkt zonder spiegel naar links: f is naar rechts
+  wachtAnim(w, 'adem', 0); w.xfT = 0;                  // hij schiet wakker: geen gespiegelde slaap die nog nafadet
+  if (ander) return;
+  wachtGal.vast = true;
+  flashHint(samen ? 'Two of you on his gallery? The guard wakes up!' : 'The guard wakes up. He heard you!', 3000);
+  if (typeof pvp !== 'undefined' && pvp && pvp.coop) pvpZend({ t: 'wgb', x: Math.round(x) });
+}
+function wachtBetrapStap(w, dt){
+  const B = w.betrap, G = WACHT.galerij;
+  B.t += dt;
+  if (!B.slag && B.t >= G.wek){ B.slag = true; wachtAnim(w, 'slag', 0); }
+  // de plof: 1 schade, en je vliegt terug naar de trap (weg van de deur)
+  if (B.slag && !B.raak && w.anim === 'slag' && w.fr + 1 >= WACHT.slagTik[0]){
+    B.raak = true; wachtGal.vast = false;
+    if (!dead){
+      const dm = stadDeurMaat({ gevel: G.achter, verdieping: G.deur.verdieping }, nowScale());
+      const vanL = !!(dm && dm.cx < w.q.x);            // fromLeft: de klap komt van de deurkant, je vliegt de andere kant op
+      const voor = lives; hurtPlayer(vanL, 1);
+      if (lives < voor || sandbox) dazedStart(vanL);   // ver terug naar de trap, en even versuft (DAZED)
+    }
+  }
+  // de slag is uit (terug in de ademlus), of het vangnet: hij slaapt weer
+  if ((B.slag && w.anim !== 'slag') || B.t > G.betrapMax){
+    if (!B.ander) wachtGal.vast = false;
+    w.betrap = null; w.fNu = null;
+  }
+  return false;
+}
+function wachtBetrapVan(m){ const q = wachtGalQ(); if (q && wachtSlaapt(q)) wachtBetrap(q, false, { x: m.x }); }
+function wachtGalVast(){ return !!wachtGal.vast && !dead; }
+// wakker houdt hij je tegen: wie van de trapkant komt, komt niet dichter dan G.blok bij hem en dus niet langs hem naar de
+// deuren. Wie al aan de andere kant staat (van binnen naar buiten gekomen), mag langs hem terug naar de trap
+function wachtGalKlem(){
+  const q = wachtGalQ(); if (!q || wachtSlaapt(q) || dead){ wachtGal.voor = false; return; }
+  const G = WACHT.galerij, A = CHAR_H * nowScale(), vloer = stadDeurVloer(G.deur, nowScale());
+  if (vloer === null || binnenBij(world) || !(ph > vloer - 12 && ph < vloer + 1.5 * A)){ wachtGal.voor = false; return; }
+  const dm = stadDeurMaat({ gevel: G.achter, verdieping: G.deur.verdieping }, nowScale()); if (!dm) return;
+  const kant = dm.cx < q.x ? -1 : 1, grens = q.x - kant * G.blok * A;   // de deuren liggen aan kant; de grens aan de trapkant
+  if (Math.abs(world - q.x) > 4 * A){ wachtGal.voor = false; return; }
+  if (!wachtGal.voor && (world - grens) * kant <= 0) wachtGal.voor = true;  // aan de trapkant van de grens
+  if (wachtGal.voor && (world - grens) * kant > 0){
+    world = grens; if (knock * kant > 0) knock = 0;
+    if (performance.now() > wachtGal.zeg){ wachtGal.zeg = performance.now() + 3500; wachtGeluid('weg'); }   // "No one goes in there."
+  }
 }
 function wachtDeurWeiger(g){
   const q = wachtGalQ();
@@ -49068,14 +49144,15 @@ function wachtTeken(groundY, scale, cx){
     const vloer = (q.y || 0) + terrainH(q.x), voet = groundY - vloer * scale + 0.02 * A;
     zonEllips(nx, voet, 0.22 * A, 0.026 * A, 1, WACHT.tall * A, q.x, vloer);   // ZON_ELLIPS: schuift mee van de zon (of de maan) af
     ctx.save();
-    ctx.translate(nx, voet); if (q.f) ctx.scale(-1, 1);
+    const f = w.fNu != null ? w.fNu : !!q.f;          // betrapt: naar wie hij slaat (wachtBetrap)
+    ctx.translate(nx, voet); if (f) ctx.scale(-1, 1);
     const teken = (im, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.drawImage(im, -WACHT.ax * k, -WACHT.ground * k, WACHT.w * k, WACHT.h * k); ctx.restore(); };
     teken(fr, 1);
     if (w.xfT > 0 && w.xfImg) teken(w.xfImg, w.xfT / WACHT.xf);      // de crossfade van de vorige set
     ctx.restore();
     // het licht op hem (PLICHT): de zon of de maan, een fakkel of een raam legt een lichtrand op zijn kant
-    const lw = WACHT.w * k, lx = q.f ? nx + WACHT.ax * k - lw : nx - WACHT.ax * k;
-    persLicht(fr, lx, voet - WACHT.ground * k, lw, WACHT.h * k, !!q.f, q.x, vloer, WACHT.tall * A, groundY, scale, cx);
+    const lw = WACHT.w * k, lx = f ? nx + WACHT.ax * k - lw : nx - WACHT.ax * k;
+    persLicht(fr, lx, voet - WACHT.ground * k, lw, WACHT.h * k, f, q.x, vloer, WACHT.tall * A, groundY, scale, cx);
   }
 }
 // ---- Kivuli bij de tempel van The Raid (Tom, 02-12-2026) ----
@@ -77755,6 +77832,7 @@ function loop(now){
   murKlem(halfWNow);                               // Murghtaan: in zijn arena zolang hij leeft
   pleinKlem();                                     // en daarna niet verder dan onder de poort
   arnKlem();                                     // de arena: niet verder dan onder de boog van een zijpoort (ARN)
+  wachtGalKlem();                                  // de wakkere wacht op de galerij: niet langs hem (WACHT.galerij)
   arnVijandKlem();                               // en in Co-op ook de vijanden niet (ARN_COOP)
   aanvKlem();                                      // niet langs het dichte hek van een eindpoort (zie "de aanvoerder")
   toegangStap(dt);                                 // de toegangspoort: dicht tegenhouden, open onder de boog het level uit (TOEGANG)
@@ -98539,6 +98617,10 @@ function mpCoopOntvang(m){
   if (m.t === 'kivtempel'){ if (!pvp.host) kivTempelStart(m.kv); return true; }
   if (m.t === 'drp'){ if (!pvp.host) drpVan(m); return true; }   // de dorpeling van The Raid: wat hij nu doet (DRP)
   if (m.t === 'wd'){ if (!pvp.host) wdVan(m); return true; }     // de waterdraagster van The Raid (WD)
+  if (m.t === 'wgb'){                                              // iemand is betrapt door de wacht op de galerij (wachtBetrap)
+    if (pvp.host) for (const p of pvp.spelers) if (p !== pvp.mij && p !== m.p) pvpZendAan(p, { t: 'wgb', x: m.x });
+    wachtBetrapVan(m); return true;
+  }
   if (m.t === 'kind'){ if (!pvp.host) kindVan(m); return true; }
   if (m.t === 'kvn'){ if (!pvp.host) heistStart(m.id, m.x || 0); return true; }
   if (m.t === 'kvw'){ if (!pvp.host) kvRondeWeg(); return true; }   // Ishmul: een gewone ronde, de kar van de karavaanronde weg (KV_RONDE)   // The Heist: een nieuwe karavaan (HEIST)
@@ -99242,7 +99324,7 @@ function mpcSperenTerug(){
 function mpcOntdooi(){
   hitstop = 0; deurFreeze = 0; kooiVries = 0; kooiVriesS = null; bruVries = null; murcVries = null;
   if (exeVries){ exeVries = null; exeZoomNu = 1; exeSnijStop(); }
-  sneakRegie = null; rol = null; rolW = null; amirSteen = 0;
+  sneakRegie = null; rol = null; rolW = null; amirSteen = 0; wachtGal.vast = false;
   if (invUIAan) invUIDicht();
   if (paused && pauseEl.classList.contains('on')) resumeGame();
 }

@@ -89,8 +89,7 @@ const srv = http.createServer((q, r) => {
   await gal(-1.2, false); await wacht(1500);
   meld(await tot(() => wachtLijst[wachtRol('galerij')].rechts, 6000), 'galerij: wakker draait hij zich naar wie van links aankomt');
   await foto('11_galerij_dag');
-  await gal(d4, false); await wacht(300);
-  meld(/dicht/.test(await deurE(4)), 'galerij overdag: de rechterdeur is dicht (' + await deurE(4) + ')');
+  meld(await p.evaluate(() => wachtDeurDicht(4, 1)), 'galerij overdag: de rechterdeur is dicht');
   await gal(d5, false); await wacht(300);
   meld(/dicht/.test(await deurE(5)), 'galerij overdag: de linkerdeur is dicht (' + await deurE(5) + ')');
   // de winkeldeur van Duka beneden (ook gevel 5) is altijd open, overdag en bij nacht: de wacht gaat alleen over de deuren boven
@@ -109,11 +108,37 @@ const srv = http.createServer((q, r) => {
   await foto('12_galerij_nacht');
   await gal(-2, false); await wacht(200); await gal(0, false); await wacht(200); await gal(d4, false); await wacht(300);
   meld(/dicht/.test(await deurE(4)) && await p.evaluate(() => wachtGal.gezien), 'galerij bij nacht: rechtop erlangs hoort hij je');
+  await gal(-4, true); await tot(() => wachtLijst[wachtRol('galerij')].anim === 'slaap' && !wachtLijst[wachtRol('galerij')].betrap, 12000);   // de slag eerst uit
   await gal(-4, true); await wacht(200); await p.evaluate(() => { wachtGal.gezien = false; }); await gal(-9, true); await wacht(200);
   await gal(-2, true); await wacht(200); await gal(0, true); await wacht(200); await gal(d4, true); await wacht(300);
   meld(/open/.test(await deurE(4)), 'galerij bij nacht: gebukt erlangs gaat de rechterdeur open (' + await deurE(4) + ')');
   meld(/dicht/.test(await (async () => { await gal(d5, true); await wacht(300); return deurE(5); })()), 'galerij bij nacht: de linkerdeur blijft dicht');
   meld(await p.evaluate(() => level.kisten.some(k => k.goud === 35)), 'de kist met 35 goud staat in de kamer');
+  // betrapt (wachtBetrap): rechtop bij de slapende wacht sta je vast, hij slaat (1 schade) en slaapt daarna weer
+  const vrij = () => p.evaluate(() => { clearInterval(window._houd); keys['ArrowDown'] = false; });
+  await gal(-3, false); await tot(() => wachtLijst[wachtRol('galerij')].anim === 'slaap' && !wachtLijst[wachtRol('galerij')].betrap, 12000); await vrij();
+  await p.evaluate(() => { const q = level.stadswachten[wachtRol('galerij')], A = CHAR_H * nowScale(); wachtGal.gezien = false; invuln = 0; godMode = false; lives = 9; duckT = 0; world = q.x - 0.3 * A; window._lev = lives; });
+  meld(await tot(() => wachtGal.vast, 3000), 'betrapt: rechtop bij hem sta je vast');
+  meld(await tot(() => wachtLijst[wachtRol('galerij')].anim === 'slag', 4000), 'betrapt: hij slaat met de speer');
+  await wacht(250); await foto('13_galerij_betrapt');
+  meld(await tot(() => !wachtGal.vast && lives < window._lev, 20000), 'betrapt: de slag kost een leven en je bent weer los (' + await p.evaluate(() => window._lev + ' -> ' + lives) + ')');
+  meld(await tot(() => wachtLijst[wachtRol('galerij')].anim === 'slaap', 6000), 'betrapt: daarna slaapt hij weer');
+  // samen sluipen: gebukt, maar een teamgenoot staat ook bij hem: betrapt
+  await gal(-3, true); await tot(() => wachtLijst[wachtRol('galerij')].anim === 'slaap' && !wachtLijst[wachtRol('galerij')].betrap, 12000);
+  await p.evaluate(() => {
+    const q = level.stadswachten[wachtRol('galerij')], A = CHAR_H * nowScale(), v = stadDeurVloer(WACHT.galerij.deur, nowScale());
+    wachtGal.gezien = false; pvp.spelers.push(7); pvp.anders[7] = { g: { x: q.x - 0.8 * A, h: v, d: 0 }, nu: null };
+  });
+  await gal(-0.3, true); await wacht(400);
+  meld(await p.evaluate(() => wachtGal.gezien && !!wachtLijst[wachtRol('galerij')].betrap), 'samen sluipen: met een teamgenoot erbij betrapt hij je meteen');
+  await p.evaluate(() => { pvp.spelers = pvp.spelers.filter(x => x !== 7); delete pvp.anders[7]; });
+  await gal(-3, false); await tot(() => wachtLijst[wachtRol('galerij')].anim === 'slaap' && !wachtLijst[wachtRol('galerij')].betrap, 12000);
+  // overdag houdt hij je tegen: van de trapkant kom je niet langs hem
+  await p.evaluate(() => mpcVersieZet('dag')); await gal(-1.5, false); await wacht(500); await vrij();
+  await p.evaluate(D4 => { const q = level.stadswachten[wachtRol('galerij')], A = CHAR_H * nowScale(); world = q.x + 0.2 * A * Math.sign(D4); }, d4);
+  await wacht(200);
+  const rest = await p.evaluate(() => { const q = level.stadswachten[wachtRol('galerij')]; return (world - q.x) / (CHAR_H * nowScale()); });
+  meld(rest * Math.sign(d4) < -0.3, 'overdag: hij houdt je tegen, je komt niet langs hem (' + rest.toFixed(2) + ' Amir)');
   await p.evaluate(() => clearInterval(window._houd));
   console.log(fouten ? fouten + ' FOUT' : 'alles OK');
   await b.close(); srv.close(); process.exit(fouten ? 1 : 0);

@@ -1645,5 +1645,16 @@ Bij nacht (`slaap`: de diepe nacht en Clear night, `mpcVersieNu`; de avond telt 
 blijft altijd dicht. In de kamer (`WC.boven`) staat een kist met 35 goud (`goud`, wie hem opent krijgt het, `mpcKistE`).
 Dit is per speler: elke speler sluipt voor zichzelf.
 
-Nog te doen (Tom): betrapt worden wordt een animatie (hij bevriest je en doet een stoere slag voor 1 schade, dan weer de
-wacht), en in Co-op ook voor een teamgenoot die rechtop langs hem loopt. Sandbox: **Guard: asleep** (`sbwachtslaap`).
+Wakker houdt hij je tegen (`wachtGalKlem`, op verzoek 14-12-2026, na een melding dat spelers overdag toch in de kamer
+kwamen): wie van de trapkant komt, komt niet dichter dan `blok` (0,35 Amir) bij hem, dus niet bij de deuren, en hoort
+"No one goes in there.". Wie al aan de deurkant staat (van binnen naar buiten gekomen) mag langs hem terug
+(`wachtGal.voor` onthoudt aan welke kant je stond).
+
+Betrapt (`wachtBetrap`, 14-12-2026): rechtop binnen `zone`, een sprong over hem heen (`op` telt ook in de lucht boven het
+dek), of gebukt terwijl een levende teamgenoot ook binnen `samen` (1,4 Amir) van hem op de galerij staat
+(`wachtGalSamen`). Dan sta je vast (`wachtGal.vast`, in `amirVast`), schiet hij wakker en draait hij naar je toe (`w.fNu`
+spiegelt hem, zonder crossfade), na `wek` s de speerslag (de set `slag`), op de eerste plof 1 schade (`hurtPlayer`) en
+versuft terug, weg van de deur (`dazedStart`); is de slag uit, dan slaapt hij weer. `wachtGal.gezien` blijft staan: die
+keer kom je er niet meer in. `betrapMax` is het vangnet. Je eigen betrapping gaat als `{t:'wgb', x}` naar de anderen (de
+host stuurt hem door); bij hen speelt de wacht dezelfde slag zonder schade (`wachtBetrapVan`). Sandbox: **Guard: asleep**
+(`sbwachtslaap`). Getest in `tools/stadswacht_test.js`.
