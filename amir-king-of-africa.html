@@ -26053,6 +26053,13 @@ function stokReset(){ stokBuf = false; atkStok = null; stokBlok.f = -1; stokBlok
 // geen speren oppakken (rek, skelet, losse speer): de stoktribe, en wie in Multiplayer de stokken koos (mpWapenLevel).
 // Zonder dit pakte een stokspeler in Co-op een speer van het rek, en had hij daarna de speer in plaats van de stokken.
 function stokGeenSperen(){ return STOK_AAN && (tribeStok() || !!pvp); }
+// STOK_SPEER: wie met de stokken speelt (Multiplayer, de stoktribe) heeft geen speer in zijn hand. Op de grond zie je
+// dan toch de stokken (stokBeeld kijkt niet naar spear), maar de sprong koos de speersprong zodra spear aan stond, dus
+// stond er ineens een speer in zijn hand tot het volgende level. Elk beeld rechtgezet, wat hem ook aanzette.
+function stokSpeerWeg(){
+  if (!stokGeenSperen() || !(spear || spearFound)) return;
+  spear = false; spearFound = false; speerBlauw = false; setSpearLabel();
+}
 function tribeStok(){
   if (sandbox || pvp || mkTestActief || !RUN.tribeId || testReeks(levelList)) return false;
   const t = tribeVan(RUN.tribeId); return !!(t && t.stokken);
@@ -73085,7 +73092,7 @@ function exeAmirLos(s){
   frame = 0; frameAcc = 0; idleFrame = 0; idleAcc = 0;
   if (!spearFound){ spearFound = true; speerBlauw = e.blauw || false; jav = null; javLost = 0; spearX = null; spearH = null; }
   else if (e.wijze === 'worp' && !rugErbij(e.blauw)) eigenSpeerLos(world, facing, e.blauw, ph - JAV.inTile);   // je hand was al weer vol (van de rug): de speer uit hem ligt naast je
-  if (!spear){ spear = true; setSpearLabel(); }
+  if (!spear && !STOK_AAN){ spear = true; setSpearLabel(); }   // met de stokken geen speer in je hand (STOK_SPEER)
   invuln = Math.max(invuln, EXE.t.veilig);          // even onkwetsbaar: de cutscene straft je niet
   invulnStil = invuln;                              // zonder te knipperen: hij is niet geraakt
   exeVries = null;
@@ -77700,6 +77707,7 @@ function loop(now){
   updateThrow(dt);                               // spannen, uithalen, herstellen
   ontwStap(dt);                                   // een wapen dat uit je hand vliegt, en de stokken op de grond (ONTW)
   rugUpdate(dt);                                 // de beat van het van je rug trekken na een worp
+  stokSpeerWeg();                                // met de stokken in Multiplayer of de stoktribe: nooit een speer in je hand (STOK_SPEER)
   oudSteekStap();                                // de oude speer: een steek die raakt is een gebruik
   gifUpdate(dt);                                 // het gif: wie er vergiftigd is tikt af, en de druppels vallen
   pfStap(dt);                                    // de Pathfinder Spear: de soort van je speren, het vaantje en de prooi
@@ -78108,7 +78116,8 @@ function loop(now){
     const useThrow = !!(thrImg && thrImg.complete && thrImg.naturalWidth);
     const gkNu = atkStok === 'grondklap' && atkFrame >= 0;   // de grondklap: zijn eigen frames, ook in de lucht (GK)
     const jf = useThrow || useRol || gkNu ? -1 : jumpFrame();
-    const wantSpear = spear && jf >= 0 && jumpSpearImg[jf].complete && jumpSpearImg[jf].naturalWidth;
+    // met de stokken nooit de sprong met de speer: stond spear toch aan, dan zag je hem alleen in de lucht (STOK_SPEER)
+    const wantSpear = spear && !STOK_AAN && jf >= 0 && jumpSpearImg[jf].complete && jumpSpearImg[jf].naturalWidth;
     const jimg = jf < 0 ? null : (wantSpear ? jumpSpearImg[jf] : jumpImg[jf]);
     const useJump = jimg && jimg.complete && jimg.naturalWidth;
     const swImg = (!useJump && swFrame >= 0) ? sweepImgs[swFrame] : null;
@@ -95474,6 +95483,7 @@ function mpTerugAan(conn, tok){
   for (const q of pvpGasten()) if (q !== p) pvpStuur(pvp.peers[q], { t: 'terugIn', wie: p, spelers: pvp.spelers, broek: oud.broek, wapen: oud.wapen, naam: oud.naam, titel: oud.titel || '', p: 0 });
   const C = pvp.coop;
   pvpStuur(pe, { t: 'herin', p: 0, regels: pvp.regels, spelers: pvp.spelers, run: pvp.run || null, i: C.ep ? C.ep.i : undefined,
+                 w: pvp.wapen[p] || null, br: pvp.broek[p] || null,   // zijn wapen en outfit uit de lobby: zonder speelde een stokspeler na een refresh met de speer
                  r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, kvEp: C.kivEp || null,
                  wk: C.inWinkel ? { g: !!C.winkelGeheim, kv: C.winkelKiv || null } : null });
   flashHint((mpSpelerNoem(p) || 'Your teammate') + ' is back', 3000);
@@ -95495,6 +95505,10 @@ function mpTerugStart(m){
   if (pvp.host || !m.regels) return;
   pvp.spelers = Array.isArray(m.spelers) ? m.spelers.slice() : pvp.spelers;
   pvp.regels = m.regels; pvp.run = m.run || null;
+  // het wapen en de outfit zoals de host ze kent (de keuze uit de lobby): de lobby gaat bij terugkomen niet open, dus
+  // mpLobbyOpen zette ze niet, en mpWapenLevel hieronder (in mpCoopStart) leest het wapen
+  if (m.w === 'stok' || m.w === 'speer'){ pvp.wapen[pvp.mij] = m.w; if (m.w === 'stok') stokLaad(); }
+  if (typeof m.br === 'string' && mpBroekLijst().some(b => b.id === m.br)) pvp.broek[pvp.mij] = m.br;
   mpLobbyDicht();
   pvp.fase = 'coop';
   mpCoopStart(m.i);
@@ -95675,7 +95689,8 @@ function pvpOntvang(m){
   if (pvpPingIn(m)) return;                         // de ping (zie "de netcode")
   if (m.t === 'welkom'){                            // de host geeft mij mijn slot: nu pas de lobby
     if (pvp.host || pvp.mij != null) return;
-    pvp.mij = m.mij; pvp.broek[pvp.mij] = mpBroekEigen(pvp.mij); pvp.huid[pvp.mij] = huidEigen();
+    pvp.mij = m.mij; if (!pvp.wapen[pvp.mij]) pvp.wapen[pvp.mij] = mpWapenEigen();   // eerst het wapen: de broek hangt ervan af (mpBroekLijst), en bij terugkomen opent de lobby niet
+    pvp.broek[pvp.mij] = mpBroekEigen(pvp.mij); pvp.huid[pvp.mij] = huidEigen();
     if (typeof m.tok === 'string'){ pvp.terugTok = m.tok; pvp.terugCode = m.code || pvpEl('pvpcode').value.trim().toUpperCase(); }   // MP_TERUG
     pvpTerugTok = null;
     if (m.terug){ pvpStatus('Rejoining the game...'); return; }   // terug na een refresh: geen lobby, 'herin' komt zo
