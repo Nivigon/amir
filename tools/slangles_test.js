@@ -24,7 +24,7 @@ const srv = http.createServer((q, r) => {
   const tot = (f, ms) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false);
   await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof TUT_LEVELS !== 'undefined', null, { timeout: 120000 }); await wacht(1500);
-  await p.evaluate(() => { localStorage.removeItem(AM_LES.sleutel); localStorage.removeItem(TUT_SLEUTELS[2]); localStorage.removeItem(SLANG_OPSLAG.key); });
+  await p.evaluate(() => { localStorage.removeItem(AM_LES.sleutel); localStorage.removeItem(TUT_SLEUTELS[TUT_LEVELS.indexOf(TUT_3)]); localStorage.removeItem(SLANG_OPSLAG.key); });
   // het menu: een knop onder Single Player met de drie lessen erachter
   await p.evaluate(() => { tutKnopToon(); showMenu('menuChoose'); });
   meld(await p.evaluate(() => !document.getElementById('menuChoose').contains(document.getElementById('btnTutorial'))
@@ -34,7 +34,7 @@ const srv = http.createServer((q, r) => {
     && ['btnTutorial', 'btnTutorial2', 'btnTutorial3'].every(id => document.getElementById('menuRites').contains(document.getElementById(id)))),
     'Rites of the Hunt: The First Hunt, The Spear en The Snake Pit');
   await foto('0_menu');
-  await p.evaluate(() => { setLevel(2, TUT_LEVELS); runReset(); beginPlay('normal'); });
+  await p.evaluate(() => { setLevel(TUT_LEVELS.indexOf(TUT_3), TUT_LEVELS); runReset(); beginPlay('normal'); });
   await p.waitForFunction(() => !laadWacht && running && am, null, { timeout: 120000 });
   await p.evaluate(() => { const h = document.getElementById('hint'); if (h) h.style.display = 'none'; window._taai = setInterval(() => { invuln = 1; }, 50); });
   meld(await p.evaluate(() => imgReady(arnImgs.leeg) && arnAchter() === arnImgs.leeg), 'de lege arena is geladen');

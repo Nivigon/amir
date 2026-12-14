@@ -955,6 +955,8 @@ def einde(lv, sp):
         return                        # het kelderluik: het luik vliegt open en E bij de kelder speelt het level uit (kelderUit, winLevel), geen fakkels
     if lv.d.get('eindDeur') and lv.d.get('stad'):
         return                        # de einddeur: E voor die deur op een verdieping speelt het level uit (eindDeurUit, winLevel), geen fakkels; de regel 'deuren' kijkt of je er kunt staan
+    if lv.d.get('toegang'):
+        return                        # de toegangspoort (The Blind Strike): onder de boog door speelt het level uit (toegangStap, winLevel), geen fakkels
     if any(x.get('aanvoerder') and x.get('k') == 'bandiet' for x in (lv.d.get('spawns') or [])):
         return                        # de aanvoerder: zijn dood speelt het level uit, of opent de eindpoort en E onder de boog (zie "de aanvoerder"), geen fakkels
     if lv.d.get('geenEinde'):

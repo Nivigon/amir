@@ -736,7 +736,7 @@
     letter-spacing:.04em;text-transform:none;background:var(--gold);color:#2a1706;display:none}
   .tutmerk.nieuw,.tutmerk.klaar{display:block}
   .tutmerk.klaar{background:#5f9b4a;color:#f3ead8}
-  #btnRites.nieuw,#btnTutorial.nieuw,#btnTutorial2.nieuw,#btnTutorial3.nieuw{border-color:var(--gold);box-shadow:0 0 14px rgba(231,173,82,.45)}
+  #btnRites.nieuw,#btnTutorial.nieuw,#btnTutorial2.nieuw,#btnTutorial3.nieuw,#btnTutorial4.nieuw{border-color:var(--gold);box-shadow:0 0 14px rgba(231,173,82,.45)}
   .epititle{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin:0;text-align:center}
   .epihead{font-size:24px;font-weight:800;margin:3px 0 0;text-align:center;line-height:1.2}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:11px;
@@ -2068,12 +2068,13 @@
       <div class="row"><button class="menumain">Back</button></div>
     </div>
 
-    <!-- de tutorials onder een knop (Rites of the Hunt, Tom, 13-12-2026): de drie lessen, elk met "Start here" of een vinkje (tutKnopToon) -->
+    <!-- de tutorials onder een knop (Rites of the Hunt, Tom, 13-12-2026): de vier lessen, elk met "Start here" of een vinkje (tutKnopToon) -->
     <div id="menuRites">
       <p class="epititle">Rites of the Hunt</p>
       <div class="row">
         <button id="btnTutorial" class="bigbtn">The First Hunt<small>Learn to move with an older hunter</small><span class="tutmerk" id="tutmerk"></span></button>
         <button id="btnTutorial2" class="bigbtn">The Spear<small>Learn to fight with your first spear</small><span class="tutmerk" id="tutmerk2"></span></button>
+        <button id="btnTutorial4" class="bigbtn">The Blind Strike<small>Sand in the eyes, then the roll throw</small><span class="tutmerk" id="tutmerk4"></span></button>
         <button id="btnTutorial3" class="bigbtn">The Snake Pit<small>Mfalme Mchanga teaches you his snakes</small><span class="tutmerk" id="tutmerk3"></span></button>
       </div>
       <div class="row"><button class="menuback">Back</button></div>
@@ -5419,6 +5420,7 @@ function stofWerp(){
     if (!S.hoogte(s)) continue;
     stofRaak(s, S);
   }
+  popStofWerp(dir);                              // de oefenpop van The Blind Strike (OEFENPOP)
   // het Duel: de ander beslist zelf of het stof hem verblindt (pvpStofIn), zoals elke treffer in PvP
   if (pvp && !pvp.coop) pvpZend({ t: 'stof', x: Math.round(px), ax: Math.round(world), d: dir, v: Math.round(vloerBij(playerX(), ph)) });
 }
@@ -5465,6 +5467,7 @@ function stofRaak(s, S){
   s.vbThuis = s.x + weg * STOF.dwaalBreed * 0.6;
   S.start(s);
   stofRaakBeeld(s, S, weg);
+  if (s.proef) proefBlind(s);                    // de proefbandiet van The Blind Strike: de gids roept "Now!" (PROEF)
 }
 function stofRaakBeeld(s, S, weg){
   stofKreet(S);
@@ -8366,6 +8369,7 @@ const TUT_3 = {
   start: -300,                                      // wordt onder de boog van de rechter zijpoort geklemd (arnKlem)
   view: 0.8, hpBalk: true, zicht: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true,
   vredig: true, geenEinde: true, dakRand: true,
+  stof: true, rolWorp: true,                        // de blind sweep en de rol-worp: geleerd in The Blind Strike (TUT_4)
   arenaPlaat: { x: -2600, leeg: true },             // de lege arena: geen publiek, niemand op de looprand (achter4_leeg.webp)
   arenaMeester: { arena: 700, les: 'slangen' },     // boven op de looprand, helemaal links (AM_LES)
   stad: { paleis: 40000, seed: 1912, gevels: [], lucht: { wolken: true, vogels: 'wit', gloed: true } },
@@ -8373,6 +8377,77 @@ const TUT_3 = {
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [], hppotions: [],
   voorgrond: false, spawns: [],
   cliffs: [ {x: -100000} ], ends: [], tips: []
+};
+// The Blind Strike (TUT_4, op verzoek van Tom, 14-12-2026): de les tussen The Spear en The Snake Pit. Dezelfde gids
+// neemt Amir mee over de savanne naar Ishmul en leert hem onderweg de blind sweep en de rol-worp, eerst op een oefenpop
+// (de kleren van een bandiet op een stok, OEFENPOP), dan reageren op zijn roep en de combo, allebei met een tijdsvenster.
+// Voor de toegangspoort (de zijpoort van de arena, TOEGANG) staat de proefbandiet in een eigen kleur (PROEF): alleen
+// blind en dan de rol-worp doodt hem. Dan gaat het hek open en stuurt de gids je naar Mfalme Mchanga, de arenameester.
+// Je kunt hier niet doodgaan. Het spoor van de gids: node tools/mentor_opname.js --level 3, dan tools/gids_bouw.py --spoor 3.
+const TUT_4 = {
+  name: 'The Blind Strike',
+  lagen: 'ochtend',
+  savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS)
+  tussen: true,                    // de tussenlaag: losse bomen, rotsen en hutjes op vijftig meter (TUSSEN)
+  kruinen: true,                   // af en toe een acaciakruin vlak voor de camera (KRUINEN)
+  view: 0.8, hpBalk: true, zicht: true, camera: true, rand: true, slangEenKlap: true,
+  vredig: true, rugMax: 0, onsterfelijk: true, speerInHand: true,
+  stof: true, rolWorp: true,       // de blind sweep en de rol-worp staan hier aan (in de andere tutorials voor deze niet, tutAan)
+  rolLes: true,                    // de timingbalk, het tikje en de tingel, en de grotere ster bij de rol-worp (ROL_LES)
+  toegang: { x: -4750 },           // de toegangspoort: het einde van het level, open als de proefbandiet dood is (TOEGANG)
+  village: [ {id: 'hut_round_arch', x: 260, depth: 0.55, flip: false} ],
+  rocks: [], gaps: [], ledges: [], npcs: [], water: [], thickets: [], hppotions: [],
+  spawns: [ {x: -4250, k: 'bandiet', proef: true} ],
+  props: [ {x: 30, k: 'gras_a', s: 1.06, f: 0, v: 0}, {x: -640, k: 'acacia_hoog', s: 1.05, f: 1, v: 1}, {x: -890, k: 'gras_b', s: 1.1, f: 1, v: 0},
+           {x: -1180, k: 'baobab_kaal', s: 0.95, f: 0, v: 1}, {x: -1320, k: 'gras_c', s: 1.0, f: 0, v: 0}, {x: -2420, k: 'struik_b', s: 0.95, f: 1, v: 0},
+           {x: -2420, k: 'gras_b', s: 1.15, f: 1, v: 0}, {x: -2760, k: 'acacia', s: 1.0, f: 0, v: 1}, {x: -3060, k: 'gras_a', s: 0.95, f: 1, v: 0},
+           {x: -3380, k: 'acacia_scheef', s: 0.95, f: 0, v: 0}, {x: -3640, k: 'gras_c', s: 1.1, f: 1, v: 0}, {x: -3980, k: 'gras_a', s: 1.0, f: 0, v: 0} ],
+  cliffs: [ {x: -7000} ],
+  ends: [],
+  mentor: {
+    spoor: 'design/tutorial/mentor_spoor_3.json', gids: 'design/tutorial/gids/spoor_3.json',
+    vallen: ['Again, little spear.'],
+    stations: [
+      { zeg: ['Morning, little spear. Today you walk to Ishmul.', 'But first, two tricks every Mkuki must know. Come. [LEFT]'],
+        seg: 0, ok: 'Good. Keep up!', kijk: false },
+      // de oefenpop: vrij, want hij staat voorbij de gids; tot: niet ver voorbij de pop
+      { zeg: ['See him? Straw and an old robe. He does not hit back.', 'Trick one: sand in the eyes. Get close, crouch and hold [F]. [DOWN]'],
+        doelen: [ {x: -2000, pop: true} ], vrij: true, tot: -2300, eis: 'popStof',
+        nog: 'Closer to him. Hold [DOWN], then hold [F].', ok: 'Good. A blind man cannot fight.' },
+      // de rol-worp in drie stappen (ROL_LES, de balk boven Amir): eerst alleen rollen, dan F in de tweede helft van de rol,
+      // dan het perfecte moment vlak voor de landing. Elke druk krijgt meteen antwoord: te vroeg, te laat, goed of perfect
+      { zeg: ['Trick two: the roll throw. First, only the roll.', 'Step back from him and roll toward him. [V]'], vrij: true, tot: -2300,
+        eis: 'rol', ok: 'Good. You dive, you tumble, you come up. Remember that rhythm.', okDuur: 2.6 },
+      { zeg: ['Now throw out of the roll. Watch the bar above you.', 'Dark: you are still tumbling. Yellow: you are coming up. Throw there.',
+              'Roll [V], and press [F] when the line is in the yellow.'], vrij: true, tot: -2300, eis: 'popRol',
+        worpZeg: 'Too late! You had already landed. Press [F] while you roll. [V]', nogSpeer: 'Pick it up. Roll, then [F] in the yellow. [E]',
+        ok: 'Ha! He felt that one.' },
+      { zeg: 'Pick it up. [E]', vrij: true, tot: -2300, eis: 'speer', ok: 'Good.' },
+      { zeg: ['Now the perfect throw. It flies harder and flatter.', 'Just before you land, you hear a ting and a star shines. The light part of the bar.',
+              'Press [F] right on that ting. Do not wait for your feet. Two perfect throws. [V] [F]'], vrij: true, tot: -2300,
+        eis: 'popPerfect', eisN: 2, goedZeg: 'It hit, but a little early. Wait for the ting, then [F].', perfectZeg: 'Perfect! Once more.',
+        worpZeg: 'Too late! You had already landed. Press [F] on the ting, before your feet touch.',
+        nogSpeer: 'Pick it up. Roll, and [F] on the ting. [E]', ok: 'Perfect! Your hands know the moment now.', okDuur: 2.4 },
+      // reageren: hij telt af en roept Sand! of Roll throw! (een knikkerzak), binnen het venster (POP_OEF)
+      { zeg: ['Now a game. I count, then I call.', 'When I call, you do it. Quick, before the ring runs out.'], vrij: true, tot: -2300,
+        reflex: { n: 3, venster: 2.5 }, eis: 'reflex', ok: 'Quick hands. Good.' },
+      // de combo: blind, dan binnen het venster de rol-worp
+      { zeg: ['Now both, one after the other.', 'Blind him. Then, before he sees again, roll and throw.'], vrij: true, tot: -2300,
+        combo: { n: 1, venster: 3 }, eis: 'combo', ok: 'That is the blind strike.' },
+      { zeg: ['Once more. This time he moves.', 'Blind him, then roll and throw where he will be.'], vrij: true, tot: -2300,
+        doelen: [ {x: -2000, pop: true, heen: 140, v: 90} ], combo: { n: 1, venster: 3 }, eis: 'combo',
+        seg: 1, ok: 'Now you are ready. Bring your spear. Come.', okDuur: 2, kijk: false },
+      // de proef: de bandiet voor de poort slaapt tot de gids uitgepraat is (PROEF)
+      { zeg: ['That is the gate to Ishmul. And that one guards it.', 'His robe is thick. Spear and sword slide off him.', 'Blind him, then the roll throw. Go.'],
+        doelen: [], proef: true, vrij: true, eis: 'proef',
+        nuZeg: 'Now! Roll and throw!', zietZeg: 'He can see again. Sand first!',
+        weerZeg: { blind: 'He sees you! Sand first. [DOWN] and hold [F].', rol: 'Not like that! Roll, then throw. [V] [F]' },
+        ok: ['Ha! He never saw it coming.', 'You are ready for more, little spear.', 'Go to Ishmul. Find Mfalme Mchanga, the Arena Master.',
+             'He will teach you the next step of your training.'], okDuur: 2.4 },
+      { zeg: 'The gate is open. Go on, little spear. [LEFT]' }
+    ]
+  },
+  tips: []
 };
 // Test 90: Tau 1, de jonge leeuw (SKIN, `skin: 'tau1'`): de stokken-Amir met de leeuwenkap met tanden en twee klauwkrassen
 // op de dij. Op verzoek, zelf ontworpen: een kort stuk savanne met de stokken. Staan, rennen, springen (een kei) en rollen
@@ -8898,7 +8973,7 @@ const TEST_109 = {
 };
 const TEST_LEVELS = [TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13, TEST_14, TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26, TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38, TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51, TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63, TEST_64, TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79, TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99, TEST_100, TEST_101, TEST_102, TEST_103, TEST_105, TEST_106, TEST_107, TEST_108, TEST_109];
 // de tutorial: een reeks van een, gestart met de knop The First Hunt onder Single Player (zie btnTutorial)
-const TUT_LEVELS = [TUT_1, TUT_2, TUT_3];
+const TUT_LEVELS = [TUT_1, TUT_2, TUT_4, TUT_3];   // The Blind Strike (TUT_4) staat voor The Snake Pit: de gids stuurt je naar de arenameester
 // ---- Test levels sticks: alle proefstukken met de stokken, in een eigen reeks (zoals Baboon tests, zonder tribekeuze) ----
 // Test 92 (op verzoek, regel 3): de leeuwenvacht per broekkleur voor de stoktribe. Kort en vlak, zoals Test 73: bij elke
 // start en na R kies je een van de zeven outfits (broek en vacht samen) en vecht je tegen drie soorten tegenstanders,
@@ -31993,6 +32068,9 @@ function mentorUpdate(dt){
   const uitgepraat = m.deel >= delen.length - 1 && (!stem.length || deelKlaar);
   if (!st.vrij) mentorRem(m, mentorRemLijn(m, st, uitgepraat));
   if (st.golven) mentorGolven(m, st, dt, uitgepraat);      // tutorial 2: slangen in golven (de eis 'golven')
+  if (st.reflex) popReflex(m, st, dt, uitgepraat);         // The Blind Strike: reageren op de roep (de eis 'reflex')
+  if (st.combo) popCombo(m, st, dt, uitgepraat);           // The Blind Strike: blind en dan de rol-worp (de eis 'combo')
+  if (st.proef) proefStap(m, st, dt, uitgepraat);          // The Blind Strike: de proefbandiet (de eis 'proef')
   if (dicht && gedaan && uitgepraat && m.t > 1 && (st.seg != null || st.ok)){
     m.faalT = 0; m.fase = 'ok'; mentorOkDeel(m, st, 0);
   }
@@ -32015,7 +32093,7 @@ function mentorNog(m, st){
 function mentorDoelen(m, st, dt){
   if (st && st.doelen && m.doelI !== m.i && m.fase === 'wacht'){
     m.doelI = m.i;
-    rolDoelen = st.doelen.map(d => ({ x: d.x, x0: d.x, h: (d.h || ROL_DOEL.hoog) * CHAR_H, flits: -9, heen: d.heen || 0, v: d.v || 0, fase: 0 }));
+    rolDoelen = st.doelen.map(d => ({ x: d.x, x0: d.x, h: (d.h || ROL_DOEL.hoog) * CHAR_H, flits: -9, heen: d.heen || 0, v: d.v || 0, fase: 0, pop: !!d.pop }));   // pop: de oefenpop (OEFENPOP)
   }
   for (const d of rolDoelen) if (d.heen){                 // heen en weer, zacht omkeren aan de randen
     d.fase += dt * d.v / Math.max(1, d.heen);
@@ -32110,6 +32188,388 @@ function mentorGolven(m, st, dt, uitgepraat){
   if (pool && pool.length){ m.golfZegI = ((m.golfZegI == null ? -1 : m.golfZegI) + 1); mentorZeg(pool[(dubbel ? m.golfZegI : G.n) % pool.length], 2.2); m.faalLos = true; }   // los: zonder de uitleg erachter
   if (laatste){ G.klaar = true; m.eis.golven = 1; return; }
   G.n++; G.wacht = st.golfPauze || 1.8;
+}
+// ---- The Blind Strike (TUT_4): de oefenpop, reageren, de combo, de proefbandiet en de toegangspoort ----
+// De vierde les van Rites of the Hunt (zie notities/tutorial.md, "The Blind Strike"). De gids leert de blind sweep en de
+// rol-worp op een oefenpop: de kleren van een bandiet op een stok (design/tutorial/oefenpop.png, uit
+// tools/oefenpop_bak.py). Het stof "verblindt" hem (sterretjes), een speer geeft een doffe plof en laat hem wiebelen. Dan
+// twee oefeningen met een tijdsvenster: reageren (de gids telt af en roept Sand! of Roll throw!, uit een knikkerzak) en de
+// combo (verblind hem, dan binnen het venster de rol-worp). Aan het eind de proefbandiet voor de toegangspoort: alleen een
+// rol-worp op hem terwijl hij blind is doodt hem, al het andere ketst af. Valt hij, dan takelt het hek op en speelt de poort
+// het level uit. Het level-veld `toegang: {x}` zet de zijpoort van de arena (ARN) als losse poort op de savanne.
+const OEFENPOP = { src: 'design/tutorial/oefenpop.png', grond: 555, midden: 196, kruin: 163, w: 397, h: 563, hoog: 1.15,
+  box: { half: 0.26, van: 0.25, tot: 1.15 },     // het raakvlak in Amir: halve breedte, van en tot (hoogte boven de grond)
+  wiebel: { a: 0.17, f: 13, uit: 3.2 },          // na een klap: zo ver kantelt hij (rad), zo snel, zo snel dempt het uit
+  blindToon: 1.6,                                // zo lang draaien de sterretjes als hij niet in de combo zit
+  plof: { vol: 0.6, hz: 92 } };                  // de doffe plof (Web Audio: een lage toon en gefilterde ruis, zoals bavPoot)
+let oefenpopImg = null, popRuis = null;
+function oefenpopLaad(){ if (!oefenpopImg) oefenpopImg = loadAny([OEFENPOP.src]); }
+function popPlof(wx){
+  if (!wantSound) return;
+  const ac = acLoopt();
+  if (!ac) return;
+  const P = OEFENPOP.plof, t = ac.currentTime + 0.005, v = P.vol * (0.9 + Math.random() * 0.2), f0 = P.hz * (0.92 + Math.random() * 0.16);
+  const o = ac.createOscillator(), og = ac.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 0.55, t + 0.16);
+  og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(v, t + 0.006); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+  o.connect(og); og.connect(ac.destination); o.start(t); o.stop(t + 0.25);
+  if (!popRuis){
+    popRuis = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.2), ac.sampleRate);
+    const d = popRuis.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const n = ac.createBufferSource(), lp = ac.createBiquadFilter(), ng = ac.createGain();   // het zand in de zak: een korte, gedempte ruis
+  n.buffer = popRuis; lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(180, t + 0.12);
+  ng.gain.setValueAtTime(v * 0.9, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+  n.connect(lp); lp.connect(ng); ng.connect(ac.destination); n.start(t); n.stop(t + 0.17);
+}
+// raakt de speer de pop? Het hele lijf telt (niet alleen een schijf), en de baan van dit beeld ook: een rol-worp van
+// vlakbij vertrekt al voorbij de pop, dus de eerste keer telt het stuk vanaf Amir (jav.x0) mee
+function popRaakt(d, x, h){
+  const B = OEFENPOP.box, half = B.half * CHAR_H * nowScale();
+  if (h < B.van * CHAR_H || h > B.tot * CHAR_H) return false;
+  let a = x, b = x;
+  if (jav){ a = Math.min(a, jav.x); b = Math.max(b, jav.x); if (!jav.popBaan && jav.x0 != null){ a = Math.min(a, jav.x0); b = Math.max(b, jav.x0); } jav.popBaan = true; }
+  return b >= d.x - half && a <= d.x + half;
+}
+// de speer raakt de pop: een plof, hij wiebelt en flitst, en de speer valt voor hem neer (geen speren op de rug)
+function popTreffer(d){
+  const nu = performance.now() / 1000, rolRaak = !!(jav && jav.rol), perfect = rolRaak && !!jav.perfect, dir = jav ? jav.dir : -1;
+  d.flits = nu; d.wiebelT = nu; d.wiebelK = dir;
+  hitstop = Math.max(hitstop, 0.07); shake = Math.max(shake, 0.12);
+  popPlof(d.x);
+  puffWorld(d.x, 3, 0, 0.7, terrainH(d.x));
+  jav = null; javLost = 0; spearX = d.x - dir * 60; spearH = null;
+  popGebeurt(rolRaak ? 'rol' : 'worp', d, perfect);
+}
+// het stof van de blind sweep (stofWerp): een pop voor Amir en binnen STOF.bereik is blind
+function popStofWerp(dir){
+  for (const d of rolDoelen){
+    if (!d.pop) continue;
+    const dx = d.x - world;
+    if (Math.sign(dx) !== dir || Math.abs(dx) > STOF.bereik) continue;
+    d.blindT = performance.now() / 1000;
+    stofWolk(d.x, CHAR_H * 0.95, terrainH(d.x), 0, 18, 1.1, 0.8);
+    popGebeurt('stof', d);
+  }
+}
+// wat er met de pop gebeurde, voor de gids: de eisen popStof en popRol, en de oefeningen (popEv)
+function popGebeurt(soort, d, perfect){
+  if (!mentorAan()) return;
+  const m = mentor, st = mentorStation();
+  if (soort === 'stof') mentorEvent('popStof');
+  if (soort === 'rol') mentorEvent('popRol');
+  if (soort === 'rol' && perfect) mentorEvent('popPerfect');
+  // de perfecte-worp-oefening: een treffer die niet perfect was, of nog een te gaan
+  if (soort === 'rol' && st && st.eis === 'popPerfect'){
+    const n = m.eis.popPerfect || 0;
+    if (!perfect && st.goedZeg){ mentorZeg(st.goedZeg, 2.8); m.faalLos = true; }
+    else if (perfect && n < (st.eisN || 1) && st.perfectZeg){ mentorZeg(st.perfectZeg, 2.4); m.faalLos = true; }
+  }
+  if (soort === 'worp' && st && st.worpZeg && !st.reflex && !st.combo){ mentorZeg(st.worpZeg, 2.6); m.faalLos = true; }
+  m.popEv = m.popEv || {};
+  m.popEv[soort] = (m.popEv[soort] || 0) + 1;
+}
+function popEvPak(m){ const e = m.popEv || {}; m.popEv = {}; return e; }
+function popTeken(d, groundY, scale, cx){
+  oefenpopLaad();
+  const img = oefenpopImg, P = OEFENPOP, nu = performance.now() / 1000;
+  if (!imgReady(img)) return;
+  const k = P.hoog * CHAR_H * scale / (P.grond - P.kruin), px = cx + (d.x - world), voet = groundY - terrainH(d.x) * scale;
+  if (px < -P.w * k || px > W / viewZoom() + P.w * k) return;
+  const wt = nu - (d.wiebelT == null ? -99 : d.wiebelT);
+  const hoek = wt < 3 ? (d.wiebelK || -1) * P.wiebel.a * Math.sin(wt * P.wiebel.f) * Math.exp(-wt * P.wiebel.uit) : 0;
+  const fl = Math.max(0, 1 - (nu - (d.flits || -9)) / 0.25);
+  ctx.save();
+  ctx.globalAlpha = 0.28; ctx.fillStyle = '#1b1208';       // een schaduwtje aan zijn voet
+  ctx.beginPath(); ctx.ellipse(px, voet, CHAR_H * scale * 0.2, CHAR_H * scale * 0.035, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.translate(px, voet); ctx.rotate(hoek);
+  if (world > d.x) ctx.scale(-1, 1);                          // de frames kijken naar links: hij kijkt Amir aan
+  ctx.drawImage(fl > 0 ? whiteCopy(img, fl * 0.8) : img, -P.midden * k, -P.grond * k, P.w * k, P.h * k);
+  ctx.restore();
+  const kop = voet - P.hoog * CHAR_H * scale;
+  const cb = mentorAan() && mentor.cb && mentor.cb.fase === 'open' ? mentor.cb : null;
+  if (cb || nu - (d.blindT == null ? -99 : d.blindT) < P.blindToon) stofTeken(px, kop, {}, scale);   // blind: de zandsterretjes
+  const R = mentorAan() ? popRing(d) : null;                // het venster: een ring die leegloopt, met wat hij roept erin
+  if (R) popRingTeken(px, kop - CHAR_H * scale * 0.32, scale, R);
+}
+// de ring boven de pop: wat de gids roept (reageren) of hoe lang hij nog blind is (de combo), als deel dat nog over is
+function popRing(d){
+  const m = mentor, st = mentorStation();
+  if (!st) return null;
+  if (st.reflex && m.rf && m.rf.i === m.i){
+    if (m.rf.fase === 'aftel') return { deel: 1, tekst: String(m.rf.tel), kleur: '#fbf2df' };
+    if (m.rf.fase === 'roep') return { deel: Math.max(0, 1 - m.rf.t / st.reflex.venster), tekst: m.rf.roep === 'stof' ? 'SAND!' : 'ROLL THROW!', kleur: '#ffd36a' };
+  }
+  if (st.combo && m.cb && m.cb.i === m.i && m.cb.fase === 'open') return { deel: Math.max(0, 1 - m.cb.t / st.combo.venster), tekst: 'NOW!', kleur: '#ffd36a' };
+  return null;
+}
+function popRingTeken(x, y, scale, R){
+  const A = CHAR_H * scale, r = A * 0.13;
+  ctx.save();
+  ctx.lineWidth = Math.max(3, A * 0.025); ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(20,14,8,0.7)'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = R.deel < 0.3 ? '#e2553a' : '#e8b04f';
+  ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * R.deel); ctx.stroke();
+  const fs = Math.round(A * (R.tekst.length > 3 ? 0.075 : 0.11));
+  ctx.font = 'bold ' + fs + 'px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = Math.max(3, fs * 0.18); ctx.strokeStyle = 'rgba(20,14,8,0.85)'; ctx.fillStyle = R.kleur;
+  const ty = R.tekst.length > 3 ? y - r - fs * 0.9 : y;
+  ctx.strokeText(R.tekst, x, ty); ctx.fillText(R.tekst, x, ty);
+  ctx.restore();
+}
+// ---- reageren (station met `reflex: {n, venster}`): aftellen, dan Sand! of Roll throw! uit een knikkerzak ----
+// Je hebt `venster` s voor de goede beweging op de pop; n keer goed is de eis 'reflex'. Fout of te laat: hij zegt het, en
+// na een korte pauze komt er een nieuwe. Voor elke roep is de blind sweep weer klaar (stofKoel), anders hing alles aan
+// de afkoeling van 8 s. Zonder speer in de hand wacht hij tot je hem opgeraapt hebt.
+// de rol-worp leren (level.rolLes, The Blind Strike): de timing is het moeilijke, dus die maken we zichtbaar en hoorbaar.
+// Tijdens een rol met de speer staat er een balk boven Amir met de vier stukken van de rol (te vroeg, goed, perfect, te
+// laat) en een streep die meeloopt; waar je F drukte blijft een merkje staan. Een zacht tikje als F gaat tellen
+// (ROL_WORP.van), een heldere tingel plus een grotere ster (glans) als het perfecte venster opengaat. Drukt de speler te
+// vroeg of te laat, dan zegt de gids het meteen (vroegZeg, laatZeg); een treffer die niet perfect was: goedZeg
+const ROL_LES = { breed: 0.62, hoog: 0.05, boven: 1.32, na: 0.7, glans: 1.9,
+  tik: { vol: 0.16, hz: 760 }, tingel: { vol: 0.32, hz: 1480 },
+  vroegZeg: 'Too early! You are still tumbling. Wait for the yellow.', laatZeg: 'Too late! You had already landed. A bit sooner.' };
+let rolLesUit = null;                  // {f, t}: waar de laatste druk viel, voor het merkje na de rol
+function rolLesAan(){ return !!(level && level.rolLes); }
+// F tijdens de rol (rolWorpDruk): te vroeg of te laat zegt de gids meteen, anders onthouden voor het merkje
+function rolLesDruk(f){
+  rolLesUit = { f: rol.t * 1000 / ROL.ms, t: performance.now() / 1000 };
+  if (!mentorAan() || rol.lesGezegd) return;
+  const st = mentorStation() || {};
+  if (f < ROL_WORP.van){ rol.lesGezegd = true; mentorZeg(st.vroegZeg || ROL_LES.vroegZeg, 2.4); }
+  else if (f >= ROL_WORP.tak){ rol.lesGezegd = true; mentorZeg(st.laatZeg || ROL_LES.laatZeg, 2.4); }
+}
+// per beeld in de rol (rolUpdate): het tikje en de tingel, elk een keer per rol
+function rolLesStap(){
+  if (!rol || !rol.met) return;
+  const f = rolFrame();
+  if (!rol.lesTik && f >= ROL_WORP.van){ rol.lesTik = true; rolLesToon(ROL_LES.tik, 0.07); }
+  if (!rol.lesTing && f >= ROL_WORP.tak - ROL_WORP.perfect){ rol.lesTing = true; rolLesToon(ROL_LES.tingel, 0.45, true); }
+}
+function rolLesToon(T, duur, helder){
+  if (!wantSound) return;
+  const ac = acLoopt();
+  if (!ac) return;
+  const t = ac.currentTime + 0.003;
+  for (const [mul, v] of helder ? [[1, 1], [1.5, 0.45], [2.01, 0.25]] : [[1, 1]]){
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = helder ? 'sine' : 'triangle';
+    o.frequency.setValueAtTime(T.hz * mul, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(T.vol * v, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + duur + 0.02);
+  }
+}
+// de balk boven Amir: tijdens de rol, en daarna nog even (ROL_LES.na) met het merkje van de druk
+function rolLesTeken(pcx, voetY, scale){
+  if (!rolLesAan()) return;
+  const nu = performance.now() / 1000, bezig = rol && rol.met;
+  const naT = rolLesUit ? nu - rolLesUit.t : 99;
+  if (!bezig && naT > ROL_LES.na) return;
+  const B = ROL_LES, w = CHAR_H * scale * B.breed, h = Math.max(4, CHAR_H * scale * B.hoog);
+  const x0 = pcx - w / 2, y = voetY - CHAR_H * scale * B.boven, n = ROL.n - 1;
+  const a = bezig ? 1 : Math.max(0, 1 - naT / B.na);
+  const X = f => x0 + w * Math.max(0, Math.min(1, f / n));
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(20,14,8,0.7)'; ctx.fillRect(x0 - 3, y - 3, w + 6, h + 6);
+  const stuk = (van, tot, kleur) => { ctx.fillStyle = kleur; ctx.fillRect(X(van), y, X(tot) - X(van), h); };
+  stuk(0, ROL_WORP.van, '#5d4a36');                                   // te vroeg: hij tuimelt nog
+  stuk(ROL_WORP.van, ROL_WORP.tak - ROL_WORP.perfect, '#d9a636');      // goed
+  stuk(ROL_WORP.tak - ROL_WORP.perfect, ROL_WORP.tak, '#fff1b8');      // perfect
+  stuk(ROL_WORP.tak, n, '#9c3b2a');                                    // te laat: hij staat al
+  if (bezig){                                                         // de streep die meeloopt
+    const xf = X(rol.t * 1000 / ROL.ms);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(xf - 1.5, y - h * 0.8, 3, h * 2.6);
+  }
+  if (rolLesUit && (bezig ? naT < 1 : true)){                         // waar je F drukte
+    const xm = X(rolLesUit.f);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.moveTo(xm, y - 2); ctx.lineTo(xm - h * 0.9, y - h * 1.5); ctx.lineTo(xm + h * 0.9, y - h * 1.5); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+const POP_OEF = { tel: 0.7, na: 1.5, eerst: 0.8,
+  goed: ['Yes!', 'Good!', 'Fast hands!'], fout: 'Wrong trick!', traag: 'Too slow!', speer: 'Pick up your spear first. [E]' };
+function popReflex(m, st, dt, uitgepraat){
+  const R = st.reflex;
+  if (!m.rf || m.rf.i !== m.i){ m.rf = { i: m.i, n: 0, fase: 'klaar', t: 0, roep: null }; popEvPak(m); }
+  const o = m.rf;
+  if (m.eis.reflex || !uitgepraat) return;
+  o.t += dt;
+  if (o.fase === 'klaar'){
+    popEvPak(m);
+    if (!spear || rol || rolW || stofA){ if (!spear && o.t > 2.5 && m.faalT <= 0){ mentorZeg(POP_OEF.speer, 2.4); m.faalLos = true; } return; }
+    if (o.t < (o.n ? POP_OEF.na * 0.5 : POP_OEF.eerst)) return;
+    o.fase = 'aftel'; o.t = 0; o.tel = 3;
+    return;
+  }
+  if (o.fase === 'aftel'){
+    popEvPak(m);
+    if (o.t >= POP_OEF.tel){ o.t = 0; o.tel--; }
+    if (o.tel > 0) return;
+    o.roep = kivZak('popRoep', ['stof', 'rol']); o.fase = 'roep'; o.t = 0;
+    stofKoel = 0;                                            // de blind sweep is klaar voor deze roep
+    return;
+  }
+  if (o.fase === 'roep'){
+    const e = popEvPak(m), goed = o.roep === 'stof' ? e.stof : e.rol, fout = o.roep === 'stof' ? (e.rol || e.worp) : (e.stof || e.worp);
+    let zeg = null;
+    if (goed){ o.n++; zeg = POP_OEF.goed[(o.n - 1) % POP_OEF.goed.length] + ' ' + o.n + ' of ' + R.n; }
+    else if (fout) zeg = POP_OEF.fout + (o.roep === 'stof' ? ' Sand: [DOWN] and hold [F].' : ' Roll [V], then [F].');
+    else if (o.t > R.venster) zeg = POP_OEF.traag;
+    if (!zeg) return;
+    mentorZeg(zeg, POP_OEF.na + 0.4); m.faalLos = true;
+    o.fase = 'na'; o.t = 0;
+    return;
+  }
+  if (o.fase === 'na' && o.t >= POP_OEF.na){
+    if (o.n >= R.n) m.eis.reflex = 1;
+    else { o.fase = 'klaar'; o.t = 0; }
+  }
+}
+// ---- de combo (station met `combo: {n, venster}`): verblind de pop, dan binnen het venster de rol-worp ----
+function popCombo(m, st, dt, uitgepraat){
+  const C = st.combo;
+  if (!m.cb || m.cb.i !== m.i){ m.cb = { i: m.i, n: 0, fase: 'wacht', t: 0 }; popEvPak(m); }
+  const o = m.cb;
+  if (m.eis.combo || !uitgepraat){ popEvPak(m); return; }
+  o.t += dt;
+  const e = popEvPak(m);
+  if (o.fase === 'wacht'){
+    if (e.stof){ o.fase = 'open'; o.t = 0; return; }
+    if ((e.rol || e.worp) && m.faalT <= 0){ mentorZeg('Blind it first! [DOWN] and hold [F].', 2.4); m.faalLos = true; }
+    return;
+  }
+  if (o.fase === 'open'){
+    if (e.rol){ o.n++; mentorZeg(o.n >= C.n ? 'That is it! Blind, roll, throw.' : 'Yes! Again.', POP_OEF.na + 0.4); m.faalLos = true; o.fase = 'na'; o.t = 0; return; }
+    if (e.worp){ mentorZeg('Not a plain throw. Roll, then throw!', 2.2); m.faalLos = true; }
+    if (o.t > C.venster){ mentorZeg('Too slow. It can see again. Blind it again.', 2.6); m.faalLos = true; o.fase = 'wacht'; o.t = 0; stofKoel = 0; }
+    return;
+  }
+  if (o.fase === 'na' && o.t >= POP_OEF.na){
+    stofKoel = 0;
+    if (o.n >= C.n) m.eis.combo = 1; else { o.fase = 'wacht'; o.t = 0; }
+  }
+}
+// ---- de proefbandiet (een spawn met `proef: true`) ----
+// Een bandiet in een eigen kleur (tint, standaard PROEF.tint) die de poort bewaakt. Hij slaapt (staat in zijn idle naar
+// je te kijken) tot de gids bij het station met `proef` uitgepraat is. Alleen een rol-worp terwijl hij blind is (STOF)
+// doodt hem, in een keer; al het andere ketst af (banClang), en de gids zegt wat er mis ging (`weerZeg.blind` als hij nog
+// ziet, `weerZeg.rol` als hij blind is maar het geen rol-worp was). Valt hij, dan meldt hij 'proef' en gaat de poort open.
+const PROEF = { tint: 'hue-rotate(125deg) saturate(1.5) brightness(1.08)', inv: 0.25, knock: 160 };
+function proefStation(){ return mentorAan() ? mentor.def.stations.findIndex(q => q.proef) : -1; }
+function proefSlaapt(){
+  const i = proefStation();
+  return i >= 0 && (mentor.i < i || (mentor.i === i && !mentor.proefWakker));
+}
+function proefMag(s){ return !!(worpTref && jav && jav.rol && s.verblind > 0); }
+function proefWeer(s){
+  banClang(s.x);
+  s.flash = 0.15; s.inv = PROEF.inv; s.invVan = banWie();
+  s.knock = (s.x < playerX() ? -1 : 1) * PROEF.knock;
+  if (mentorAan()){
+    mentor.proefWakker = true;                                   // wie hem raakt, maakt hem wakker
+    const st = mentorStation();
+    if (st && st.weerZeg){ mentorZeg(s.verblind > 0 ? st.weerZeg.rol : st.weerZeg.blind, 2.4); mentor.faalLos = true; }
+  }
+  return true;
+}
+function proefBlind(s){
+  if (!mentorAan()) return;
+  const st = mentorStation();
+  if (st && st.nuZeg){ mentorZeg(st.nuZeg, 2); mentor.faalLos = true; }
+  mentor.proefBlindWas = true;
+}
+function proefDood(s){ mentorEvent('proef'); toegangOpen(); }
+// elk beeld in het proefstation: wakker worden als hij uitgepraat is, en zeggen als de bandiet weer ziet
+function proefStap(m, st, dt, uitgepraat){
+  if (uitgepraat && !m.proefWakker){ m.proefWakker = true; for (const b of bandieten) if (b.proef) b.zWacht = false; }
+  const b = bandieten.find(q => q.proef && q.state !== 'dood');
+  if (b && m.proefBlindWas && !(b.verblind > 0)){ m.proefBlindWas = false; if (st.zietZeg){ mentorZeg(st.zietZeg, 2.4); m.faalLos = true; } }
+}
+// ---- de toegangspoort (level.toegang: {x}): de linker zijpoort van de arena, los op de savanne ----
+// Dezelfde vier lagen als in de arena (ARN: schaduw en hek achter Amir, gevel en toren ervoor, design/arena/poort_l_*5),
+// met x het midden van de opening. Het hek is dicht tot toegangOpen (de proefbandiet is dood); dan takelt het op, en wie
+// onder de boog door loopt speelt het level uit. Zolang hij dicht is kom je er niet langs, en de vijanden ook niet. De
+// camera kijkt niet verder dan de toren (het plaatje houdt daar op).
+const TOEGANG = { wacht: 1.2, duur: 3.4, open: 0.75, lift: 0.8, marge: 0.15 };
+let toegangImgs = null, toegangSt = { open: 0, t: null }, toegangSnd = null;
+function toegangAan(){ return !!(level && level.toegang && !sandbox); }
+function toegangLaadLevel(lv){
+  if (!lv || !lv.toegang || toegangImgs) return;
+  toegangImgs = {};
+  for (const n of ['gevel', 'hek', 'toren', 'schaduw']) toegangImgs[n] = loadAny([ARN.dir + 'poort_l_' + n + '5.webp']);
+}
+function toegangReset(){ toegangSt = { open: 0, t: null }; toegangGeluid(false); }
+function toegangOpen(){ if (toegangAan() && toegangSt.t == null) toegangSt.t = -TOEGANG.wacht; }
+function toegangGeluid(aan){
+  if (aan && wantSound && !paused){
+    if (!toegangSnd){ toegangSnd = geluidAan(new Audio('sounds/takelen.mp3')); toegangSnd.loop = true; }
+    if (toegangSnd.paused){ try { toegangSnd.currentTime = 0; } catch (e){} toegangSnd.volume = 0.75; const p = toegangSnd.play(); if (p && p.catch) p.catch(() => {}); }
+  } else if (toegangSnd && !toegangSnd.paused){ try { toegangSnd.pause(); } catch (e){} }
+}
+// de maat: s wereld-px per pixel van het plaatje (zoals arnPoortMaat), L de wereld-x van de linkerrand van het plaatje
+function toegangMaat(scale){
+  const P = ARN_META.poorten.l, s = CHAR_H * scale / ARN_META.poortAmir, mid = P.strook[0] + P.strook[1] / 2;
+  const L = level.toegang.x - mid * s;
+  return { P, s, L, hekR: L + (P.strook[0] + P.strook[1]) * s, deur: L + (P.deur - P.x) * s };
+}
+function toegangStap(dt){
+  if (!toegangAan()){ toegangGeluid(false); return; }
+  const T = toegangSt;
+  if (T.t != null && T.open < 1){
+    const was = T.t;
+    T.t += dt;
+    if (was <= 0 && T.t > 0) banStofWolk(level.toegang.x, 0, 5, 0, 0.9);   // de punten komen uit de grond
+    const u = Math.min(1, Math.max(0, T.t) / TOEGANG.duur);
+    T.open = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;        // langzaam los, langzaam boven
+    if (u >= 1){ T.open = 1; shake = Math.max(shake, 0.08); }
+    toegangGeluid(T.t > 0 && u < 1);
+  } else toegangGeluid(false);
+  if (!running || dead || won) return;
+  const m = toegangMaat(nowScale()), A = CHAR_H * nowScale();
+  if (T.open < TOEGANG.open){                                            // dicht: niet langs het hek, ook de vijanden niet
+    world = Math.max(world, m.hekR + TOEGANG.marge * A);
+    for (const b of bandieten) if (b.x < m.hekR + 40) b.x = m.hekR + 40;
+  } else if (world <= m.deur) winLevel();                                // onder de boog door: het level is uit
+}
+function toegangCamKlem(c){
+  if (!toegangAan()) return c;
+  const m = toegangMaat(nowScale()), half = (W / 2) / viewZoom();
+  return Math.max(m.L + half, c);
+}
+function toegangVloerY(groundY, scale, m){ return groundY + 6 * CHAR_H * scale / ARN_META.amir - m.P.h * m.s; }
+function toegangAchterTeken(groundY, scale, cx){
+  if (!toegangAan() || !toegangImgs) return;
+  const m = toegangMaat(scale), P = m.P, I = toegangImgs, x = cx + (m.L - world), y = toegangVloerY(groundY, scale, m), voet = y + P.h * m.s;
+  if (x > W / viewZoom() + W || x + P.w * m.s < -W) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y - P.h * m.s, P.w * m.s, voet - (y - P.h * m.s)); ctx.clip();
+  if (imgReady(I.schaduw)) ctx.drawImage(I.schaduw, x, y, P.w * m.s, P.h * m.s);
+  if (imgReady(I.hek)){
+    const dy = toegangSt.open * TOEGANG.lift * P.reis * m.s;
+    ctx.beginPath(); ctx.rect(x + P.strook[0] * m.s, y - P.h * m.s, P.strook[1] * m.s, voet - (y - P.h * m.s)); ctx.clip();
+    ctx.drawImage(I.hek, x, y - dy, P.w * m.s, P.h * m.s);
+  }
+  ctx.restore();
+}
+function toegangVoorTeken(groundY, scale, cx){
+  if (!toegangAan() || !toegangImgs) return;
+  const m = toegangMaat(scale), P = m.P, I = toegangImgs, x = cx + (m.L - world), y = toegangVloerY(groundY, scale, m);
+  if (x > W / viewZoom() + W || x + P.w * m.s < -W) return;
+  if (imgReady(I.gevel)) ctx.drawImage(I.gevel, x, y, P.w * m.s, P.h * m.s);
+  if (imgReady(I.toren)){                                                // de toren een stukje naar voren, met zijn schaduw (zoals arnVoorTeken)
+    const A = CHAR_H * scale, dy = ARN.toren * A, voet = y + P.h * m.s + dy, tx = x + 120 * m.s;
+    const sg = ctx.createRadialGradient(tx, voet, 0, tx, voet, 150 * m.s);
+    sg.addColorStop(0, 'rgba(35,22,10,0.45)'); sg.addColorStop(1, 'rgba(35,22,10,0)');
+    ctx.save(); ctx.translate(tx, voet); ctx.scale(1, 0.14); ctx.translate(-tx, -voet); ctx.fillStyle = sg;
+    ctx.fillRect(tx - 160 * m.s, voet - 160 * m.s, 320 * m.s, 320 * m.s); ctx.restore();
+    ctx.drawImage(I.toren, x, y + dy, P.w * m.s, P.h * m.s);
+  }
 }
 function mentorRaceUit(win){
   const d = mentor.def;
@@ -35639,6 +36099,7 @@ function rolUpdate(dt, halfW){
   }
   facing = rol.kant;
   rolStofFrame(rolFrame());
+  if (rolLesAan()) rolLesStap();                    // The Blind Strike: het tikje en de tingel (ROL_LES)
   if (rol.worp && rolFrame() >= ROL_WORP.tak){ rolWorpStart(); return; }   // F gedrukt: de rol gaat over in de worp
   if (rol.t >= rolDuur()) rolEind();
 }
@@ -35697,11 +36158,13 @@ function rolWorpFrame(){
   return ROL_WORP.n;               // voorbij het laatste frame: klaar
 }
 // F tijdens de rol: onthouden, en perfect als het vlak voor de landing is
-// in de tutorials niet: de rol-worp (en de contra-worp) leer je in de eerste levels van de campagne (tutAan)
+// in de tutorials niet: de rol-worp (en de contra-worp) leer je in de eerste levels van de campagne (tutAan), behalve in een
+// tutorial met `rolWorp: true` (The Blind Strike leert hem, en The Snake Pit komt daarna)
 function tutAan(){ return !sandbox && typeof TUT_LEVELS !== 'undefined' && levelList === TUT_LEVELS; }
 function rolWorpDruk(){
-  if (!ROL_WORP.aan || tutAan() || !rol || rol.worp || !rol.met) return;
+  if (!ROL_WORP.aan || (tutAan() && !(level && level.rolWorp)) || !rol || rol.worp || !rol.met) return;
   const f = rolFrame();
+  if (rolLesAan()) rolLesDruk(f);                   // The Blind Strike: de gids zegt te vroeg of te laat (ROL_LES)
   if (f < ROL_WORP.van || f >= ROL_WORP.tak) return;
   rol.worp = true;
   rol.perfect = f >= ROL_WORP.tak - ROL_WORP.perfect;
@@ -35896,7 +36359,8 @@ function rolGlansTeken(pcx, voetY, scale){
   const p = (f - (a - 0.5)) / (ROL_WORP.tak - a + 0.5);   // 0 tot 1 over het venster
   const k = Math.sin(Math.PI * Math.min(1, p * 1.3)) * Math.min(1.5, ROL_WORP.glans) * (rol.worp && rol.perfect ? 1.4 : 1);
   if (k <= 0) return;
-  glansSter(pcx + rol.kant * CHAR_H * scale * 0.18, voetY - CHAR_H * scale * 0.42, CHAR_H * scale * 0.3 * (0.7 + 0.3 * k), k, scale);
+  const les = rolLesAan() ? ROL_LES.glans : 1;      // The Blind Strike: een grotere ster (ROL_LES)
+  glansSter(pcx + rol.kant * CHAR_H * scale * 0.18, voetY - CHAR_H * scale * 0.42, CHAR_H * scale * 0.3 * (0.7 + 0.3 * k) * les, k, scale);
 }
 // een gloed met een vierpuntige ster, k van 0 tot 1,5 (de glans van de rol-worp en van de tweede speer)
 function glansSter(x, y, r, k, scale){
@@ -35925,12 +36389,14 @@ function rolDoelZet(){                 // een doel voor Amir uit, op ROL_DOEL.af
 }
 function rolDoelRaak(x, h, scale){
   for (const d of rolDoelen){
+    if (d.pop){ if (popRaakt(d, x, h)) return d; continue; }   // de oefenpop: zijn hele lijf (OEFENPOP)
     const r = ROL_DOEL.r * CHAR_H * scale * 1.3;
     if (Math.hypot(x - d.x, (h - d.h) * scale) < r) return d;
   }
   return null;
 }
 function rolDoelTreffer(d){
+  if (d.pop){ popTreffer(d); return; }                  // de oefenpop van The Blind Strike: een plof en hij wiebelt (OEFENPOP)
   d.flits = performance.now() / 1000;
   if (mentorAan()){                                      // tutorial 2: geen speren op de rug, dus de speer valt voor de paal en E raapt hem op
     hitstop = Math.max(hitstop, 0.08); shake = Math.max(shake, 0.14);
@@ -35977,6 +36443,7 @@ function rolDoelSpeer(px, py, r, sp, age, scale){
 function rolDoelTeken(groundY, scale, cx){
   const nu = performance.now() / 1000;
   for (const d of rolDoelen){
+    if (d.pop){ popTeken(d, groundY, scale, cx); continue; }   // de oefenpop (OEFENPOP)
     const px = cx + (d.x - world), py = groundY - d.h * scale, r = ROL_DOEL.r * CHAR_H * scale;
     if (px < -r * 3 || px > W + r * 3) continue;
     ctx.save();
@@ -53145,7 +53612,7 @@ function amLesRondeKlaar(){
   amFase('gewonnen'); L.chKlaar = null;
   amLesGedaanZet(L.r + 1);
   L.chNieuw = !chWas && amChOpen();                     // net de laatste les: de Challenge gaat open
-  if (laatst) tutGehaald(2);                            // het vinkje op The Snake Pit (Rites of the Hunt)
+  if (laatst) tutGehaald(TUT_LEVELS.indexOf(TUT_3));     // het vinkje op The Snake Pit (Rites of the Hunt)
   am.banner = laatst ? 'Snake Pit conquered!' : 'Round won!'; am.bannerSub = R.naam + (L.chNieuw ? '  |  The Challenge is open' : ''); am.bannerT = 3.6;
 }
 
@@ -57066,7 +57533,7 @@ function restart(){
     SLANG_EEN_KLAP = !!(level && level.slangEenKlap);   // slangen (ook de fosforslang) in een klap dood, ook met de balk aan
   }
   if (!sandbox) ZICHT_AAN = !!(level && level.zicht);   // vijanden zien je alleen als er niets tussen zit (zie "zicht"); de sandbox met een knop
-  if (!sandbox){ STOF.aan = !tutAan() && (!!(level && level.stof) || stofVanTribe()); }   // de blind sweep niet in de tutorials stofA = null; stofKoel = 0; zwaaiHoud = null; shoveA = null; shoveKoel = 0; if (SHOVE.aan) shoveLaad();
+  if (!sandbox){ STOF.aan = (!tutAan() || !!(level && level.stof)) && (!!(level && level.stof) || stofVanTribe()); }   // de blind sweep niet in de tutorials, behalve met stof: true (The Blind Strike, The Snake Pit) stofA = null; stofKoel = 0; zwaaiHoud = null; shoveA = null; shoveKoel = 0; if (SHOVE.aan) shoveLaad();
   if (!sandbox) COMBO.aan = !!(level && level.combo);   // de derde slag (zie COMBO)
   atkCombo = false; comboBuf = false; comboTel = 0; comboSinds = 99; comboX = false; fcSoort = null; duwKoel = 0;
   if (!hintEl.classList.contains('gone')) hintEl.textContent = HINT_START.replace(', Q drinken', STOF.aan ? ', gebukt F vasthouden stof in de ogen, Q drinken' : ', Q drinken');   // stof in de ogen (zie STOF): X, met stof: true in het level of met Mkuki
@@ -57125,6 +57592,7 @@ function restart(){
   goudReset();                                      // goud en gedragen kalebassen terug naar de bank, de munt terug (zie "goud")
   mkillReset();                                     // de multikill-reeks en de telling voor het rapport op nul (zie "multikill")
   aanvReset();                                      // de eindpoort dicht (zie "de aanvoerder")
+  toegangReset();                                   // het hek van de toegangspoort dicht (TOEGANG)
   straatReset();                                    // de straten: terug in de startstraat, de kills op 0
   tutReset(); mentorReset(); venom.length = 0; splat.length = 0; splashes.length = 0; stopWater(); stopHyena(); murcStil(); stopBan(); stopKrb(); stopWind();
   greenSince = 0; blackAfter = 3 + Math.floor(Math.random() * 3); forceBlack = false; setKindLabel();
@@ -58666,6 +59134,7 @@ function updateSnakes(dt, plats, halfWNow, cliff){
           if (sp.razernij){ b.raz = razMaak(sp.razernij); b.schaduw = !!sp.schaduw; b.hpBalk = true; }   // de razernij en de schaduwslag (zie RAZ)
           if (b.naam) flashHint(b.naam + (sp.titel ? ', ' + sp.titel : ''), 2600);
         }
+        if (sp.proef){ b.proef = true; b.tint = sp.tint || PROEF.tint; b.sluipVrij = true; banLaadIdle(banVariant(sp)); }   // de proefbandiet van The Blind Strike (PROEF)
         else if (sp.hp){ b.hp = b.maxHp = sp.hp; b.hpBalk = true; }   // meer levens zonder aanvoerder te zijn (de elite-garde met vijf, zoals in Co-op; Test 74)
         if (sp.neer) banStartDrop(b);           // van boven de arena in
         else if (!sp.hurk){ zichtZet(b, sp); if (zichtVoor(b)) banLaadIdle(banVariant(sp)); }   // de hinderlaag en wie van boven invalt hebben hun eigen opmaat
@@ -64213,6 +64682,10 @@ function updateBandiet(s, dt, plats, cliff){
   if (s.stokStunIdle){ s.stokStunIdle = false; if (s.state === 'idle'){ banSet(s, 'run'); s.face = naarJe; } }
   if (s.raz && razStap(s, dt, plats, cliff, naarJe)) return;   // de razernij van de aanvoerder (zie RAZ)
 
+  if (s.proef && proefSlaapt()){                     // de proefbandiet slaapt tot de gids uitgepraat is: idle, naar je toe (PROEF)
+    if (s.state !== 'idle' && banIdleKlaar(s)) banSet(s, 'idle');
+    s.face = naarJe; s.zWacht = true; banAnim(s, dt); return;
+  }
   // ---- zicht: in rust staan idlen tot hij je ziet, en terug in rust als hij je kwijt is (zie "zicht") ----
   if (zichtVoor(s) && (s.state === 'run' || s.state === 'look' || s.state === 'idle' || s.state === 'walk')){
     // in rust kijkt hij zijn eigen kant op; wakker kijkt hij naar je en houdt hij je langer vast
@@ -64417,6 +64890,8 @@ function hitBandiet(s){
   const doorDekking = (atkCombo || stokDoor()) && atkFrame >= 0 && steekLive();   // de derde slag (COMBO) en de counter met de stokken slaan door zijn dekking heen
   const gjLucht = banGjLucht(s);                   // in de galerijsprong van de chaser: wel te raken (op verzoek van de opdrachtgever)
   if (s.ravijnVal || (s.inv > 0 && !doorDekking) || s.state === 'dood' || s.state === 'vault' || (s.air > 0 && !gjLucht)) return false;   // in de lucht (de vault, van boven neerkomend) is hij niet te raken
+  if (s.proef && !proefMag(s)) return proefWeer(s); // de proefbandiet (PROEF): alleen een rol-worp terwijl hij blind is
+  if (s.proef) s.hp = 1;                             // en die doodt hem in een keer
   if (razAan(s) && !gifTikNu) return false;          // razend (zie RAZ): niets komt erdoor, ook de derde slag en de tweede speer niet
   if (comboX){                                     // de duw (DUW): geen schade, alleen ver terug en even stil
     if (s.duwId === duwId) return false;            // een keer per duw
@@ -64454,6 +64929,7 @@ function banDoodTel(s){
   if (arenaAap && arenaAap.ban) arenaAap.kills++;              // de teller van de bandiet-arena (ook de takel-passagiers)
   vijandDood(false, s);
   if (s.aanvoerder) aanvoerderDood(s);               // de aanvoerder: het level is uit of de eindpoort gaat open
+  if (s.proef) proefDood(s);                         // de proefbandiet: de toegangspoort gaat open (PROEF)
 }
 
 // ---- de razernij van de aanvoerder: een meter die oploopt, dan even razend, dan uitgeput ----
@@ -77257,6 +77733,7 @@ function loop(now){
   arnKlem();                                     // de arena: niet verder dan onder de boog van een zijpoort (ARN)
   arnVijandKlem();                               // en in Co-op ook de vijanden niet (ARN_COOP)
   aanvKlem();                                      // niet langs het dichte hek van een eindpoort (zie "de aanvoerder")
+  toegangStap(dt);                                 // de toegangspoort: dicht tegenhouden, open onder de boog het level uit (TOEGANG)
   stadLuifelKlem(dir, dt);                         // de doeken: met allebei je voeten in de kuil, aan de muurkant loop je er niet af
   if (pvp && pvp.coop){ hinderKlem(); leibandKlem(); wcKlem(halfWNow); wcRandStap(dt); }   // Co-op: niet langs een hinderlaag voor het hele team er is, en niet te ver van elkaar
   updateArena();
@@ -77486,6 +77963,7 @@ function loop(now){
   }
   if (straatHier()){ if (camEase === null) camEase = pWorld; camEase = straatCamKlem(camEase); }   // de camera blijft in de straat
   if (arnAan()){ if (camEase === null) camEase = pWorld; camEase = arnCamKlem(camEase); }       // en in de arena tussen de torens
+  if (toegangAan()){ const c0 = camEase === null ? pWorld : camEase, c1 = toegangCamKlem(c0); if (c1 !== c0) camEase = c1; }   // niet voorbij de toren van de toegangspoort
   if (mpCam === null) mpcKijkFade = null;
   const huisC = binnenBij(mpCam !== null && camEase !== null ? camEase : pWorld);   // wie meekijkt: het huis waar de camera staat
   if (huisC){
@@ -77827,6 +78305,7 @@ function loop(now){
     stadStoep(groundY, scale, cx);                // een strook straat over de voet van huizen en poorten (zie "de stoep")
     kvoorTeken(groundY, scale, cx);               // de aanbouw met de kelder van voren, op de muurvoet (KVOOR)
     arnPoortAchterTeken(groundY, scale, cx);      // de arena: schaduw en hek van de zijpoorten, op de vloer en achter Amir (ARN)
+    toegangAchterTeken(groundY, scale, cx);       // de toegangspoort: schaduw en hek, achter Amir (TOEGANG)
     brugTeken(groundY, scale, cx);                // een houten brug over een rivier (zie "de brug" in notities/water.md)
     bloedRandTeken(groundY, scale, cx);           // bloed op hout dat van de plankrand druppelt (zie BLOED_RAND), na de galerij en de brug, voor de vijanden
     if (brutus) bruSchadeTeken(brutus, cx, groundY - (brutus.base || 0) * scale);   // de gebarsten vloer en het puin van Nyundo: op de straat, onder de put, de tonnen en Amir
@@ -78146,7 +78625,8 @@ function loop(now){
       bnTekenAmir(groundY, scale, cx);                  // Feathers of the Bennu: Amir in de animatie, zijn ogen, de veren en de wind (BN)
       if (!amirWeg && !blink && amirSteen <= 0 && trapAlfa > 0.01 && !bnActief() && !drukAmirSober())   // het licht op hem (druk: niet, DRUKTE): zon, fakkel en het raam binnen (zie "licht op personages")
         persLicht(amirVormBeeld(img), x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), playerX(), ph, CHAR_H * scale, groundY, scale, cx, trapAlfa);   // binnen: het licht van een raam valt op hem
-      rolGlansTeken(pcx, groundY + lift, scale);        // het perfecte venster van de rol-worp: een korte ster
+      rolGlansTeken(pcx, groundY + lift, scale);
+      rolLesTeken(pcx, groundY + lift, scale);          // The Blind Strike: de timingbalk boven Amir (ROL_LES)        // het perfecte venster van de rol-worp: een korte ster
       straalAmirTeken(pcx, groundY + lift, scale);         // de zonnestraal: stofjes naar hem toe en de ring met de tijd (STRAAL)
       kovuTeken(pcx, groundY, lift, scale, cx);         // Kovu: de ring bij het ontwaken en de groene flitsen (KOVU)
       dubbelGlansTeken(pcx, groundY + lift, scale);     // en dat van de tweede speer (DUBBEL)
@@ -79627,6 +80107,7 @@ function loop(now){
     stadDeurVoorTeken(groundY, scale, cx);           // en wie uit een deur van de stad stapt
     stadKanteelVoor(groundY, scale, cx);             // wie op een dak staat, staat achter de kartels
     arnVoorTeken(groundY, scale, cx);                // de zijpoorten van de arena staan voor Amir (ARN)
+    toegangVoorTeken(groundY, scale, cx);            // en de gevel en toren van de toegangspoort (TOEGANG)
     amNaTeken(groundY, scale, cx);                   // en daarvoor wat de arenameester zegt (AM)
     winkelKruikVoor(groundY, scale, cx);             // binnen: Amir loopt achter de kruik met speren langs (zie "de winkel")
     javDraw(groundY, scale, cx);                     // de geworpen speer, voor de dieren langs
@@ -81184,6 +81665,8 @@ function readLevel(txt){
                                                 // de aanvoerder (zie "de aanvoerder"): zijn dood speelt het level uit of opent de eindpoort;
                                                 // hp meer levens, tint een canvas-filter als kleur, naam en titel in beeld, sluip: false geen sluipaanval
                                                 aanvoerder: s.aanvoerder === true ? true : undefined,
+                                                // proef: de proefbandiet van The Blind Strike, alleen te doden met blind en de rol-worp (PROEF)
+                                                proef: s.proef === true ? true : undefined,
                                                 hp: Number(s.hp) > 0 ? Math.round(Number(s.hp)) : undefined,
                                                 tint: typeof s.tint === 'string' ? s.tint : undefined,
                                                 naam: typeof s.naam === 'string' ? s.naam : undefined,
@@ -81552,6 +82035,9 @@ function readLevel(txt){
            eindDeur: o.eindDeur ? { gevel: Math.round(Number(o.eindDeur.gevel)) || 0, verdieping: Math.round(Number(o.eindDeur.verdieping)) || 0 } : undefined,   // de einddeur (zie "de einddeur")
            doorval: !!o.doorval,                        // omlaag + springen zakt door een houten galerij of kraam (zie DOORVAL); Test 79
            stof: !!o.stof,                              // stof in de ogen: gebukt F vasthouden verblindt een bandiet die je aankijkt (zie STOF)
+           rolWorp: !!o.rolWorp,                        // de rol-worp ook in een tutorial (The Blind Strike, The Snake Pit; zie tutAan)
+           rolLes: !!o.rolLes,                          // de timingbalk en de tingel van de rol-worp (ROL_LES, The Blind Strike)
+           toegang: o.toegang && isFinite(o.toegang.x) ? { x: Number(o.toegang.x) } : undefined,   // de toegangspoort (TOEGANG)
            combo: o.combo !== false,                    // de derde slag: drie snelle steken en de derde is een draaislag (zie COMBO); standaard aan, combo: false zet hem uit
            sneak: !!o.sneak,                            // de sluipaanval: een mens-vijand hoort je achter zijn rug in plaats van je te zien, en een treffer van achteren op wie je niet opmerkte is dodelijk (alleen met zicht, zie "sneak")
            executie: !!o.executie,                      // elke steek- en worp-kill op een schildbandiet is de executie (Test 50, zie "de executie")
@@ -81688,6 +82174,7 @@ function laadLevel(lv){
   kindLaadLevel(lv);                               // het kind met de vlinder (level.kind, KIND)
   wachtLaadLevel(lv);                              // de stadswacht van Ishmul (level.stadswachten, WACHT)
   arnLaadLevel(lv);                                // de arena van Co-op (level.arenaPlaat, ARN)
+  toegangLaadLevel(lv);                            // de toegangspoort van The Blind Strike (level.toegang, TOEGANG)
   opblokLaadLevel(lv);                             // de opstapjes (level.opblokken, OPBLOK)
   voetDecorLaadLevel(lv);                          // gras en kiezels langs de voet van hutten en stukken van The Raid (VOETDECOR)
   if (lv.savGrond) sgBodem();                      // de kleigrond van de savanne (SG)
@@ -83191,15 +83678,16 @@ buildCards(document.getElementById('cardsReina'), REINA_LEVELS);
 document.getElementById('btnLevels').onclick = () => { tutKnopToon(); showMenu('menuChoose'); };
 // ---- de tutorial onder Single Player: The First Hunt (TUT_LEVELS), meteen spelen zonder kaartjes of tribekeuze ----
 // Is hij nog nooit uitgespeeld, dan licht de knop op met "Start here"; daarna staat er een vinkje (TUT_SLEUTEL).
-// Tutorial 2 (The Spear, TUT_2) en 3 (The Snake Pit, TUT_3) hebben elk een knop en een vinkje; "Start here" staat op de eerste
-// die nog niet gehaald is. Alle drie staan achter een knop onder Single Player: Rites of the Hunt (menuRites, Tom, 13-12-2026),
-// die "Start here" draagt zolang er een les open staat, en "3/3" als alles gehaald is.
-const TUT_SLEUTEL = 'amir.tutGehaald', TUT_SLEUTELS = [TUT_SLEUTEL, 'amir.tut2Gehaald', 'amir.tut3Gehaald'];
+// Tutorial 2 (The Spear, TUT_2), The Blind Strike (TUT_4) en The Snake Pit (TUT_3) hebben elk een knop en een vinkje; "Start
+// here" staat op de eerste die nog niet gehaald is. Alle vier staan achter een knop onder Single Player: Rites of the Hunt
+// (menuRites, Tom, 13-12-2026), die "Start here" draagt zolang er een les open staat, en "4/4" als alles gehaald is.
+// De sleutels staan in de volgorde van TUT_LEVELS; The Blind Strike kwam later en kreeg tut4 (de oude vinkjes blijven staan).
+const TUT_SLEUTEL = 'amir.tutGehaald', TUT_SLEUTELS = [TUT_SLEUTEL, 'amir.tut2Gehaald', 'amir.tut4Gehaald', 'amir.tut3Gehaald'];
 function tutIsGehaald(i){ try { return localStorage.getItem(TUT_SLEUTELS[i || 0]) === '1'; } catch (e) { return false; } }
 function tutGehaald(i){ try { localStorage.setItem(TUT_SLEUTELS[i || 0], '1'); } catch (e) {} tutKnopToon(); }
 function tutKnopToon(){
   let start = false;                                 // "Start here" alleen op de eerste die nog open staat
-  [['btnTutorial', 'tutmerk'], ['btnTutorial2', 'tutmerk2'], ['btnTutorial3', 'tutmerk3']].forEach(([bid, mid], i) => {
+  [['btnTutorial', 'tutmerk'], ['btnTutorial2', 'tutmerk2'], ['btnTutorial4', 'tutmerk4'], ['btnTutorial3', 'tutmerk3']].forEach(([bid, mid], i) => {
     const b = document.getElementById(bid), m = document.getElementById(mid);
     if (!b || !m) return;
     const klaar = tutIsGehaald(i), nieuw = !klaar && !start;
@@ -83219,7 +83707,8 @@ function tutKnopToon(){
 tutKnopToon();
 document.getElementById('btnTutorial').onclick = () => { setLevel(0, TUT_LEVELS); runReset(); talentKeuzeToon(() => beginPlay('normal')); };
 document.getElementById('btnTutorial2').onclick = () => { setLevel(1, TUT_LEVELS); runReset(); talentKeuzeToon(() => beginPlay('normal')); };
-document.getElementById('btnTutorial3').onclick = () => { setLevel(2, TUT_LEVELS); runReset(); talentKeuzeToon(() => beginPlay('normal')); };
+document.getElementById('btnTutorial4').onclick = () => { setLevel(TUT_LEVELS.indexOf(TUT_4), TUT_LEVELS); runReset(); talentKeuzeToon(() => beginPlay('normal')); };
+document.getElementById('btnTutorial3').onclick = () => { setLevel(TUT_LEVELS.indexOf(TUT_3), TUT_LEVELS); runReset(); talentKeuzeToon(() => beginPlay('normal')); };
 document.getElementById('btnRites').onclick = () => { tutKnopToon(); showMenu('menuRites'); };
 
 // ---- tester-logging: wie speelt wat (TLOG) ----

@@ -40,8 +40,9 @@ een hogere laag te zweven.
 
 ## Niet in de tutorials (28-11-2026)
 
-De rol-worp (en de contra-worp) en de blind sweep (stof in de ogen) staan uit in elk level van `TUT_LEVELS` (`tutAan`,
-in `rolWorpDruk` en waar `STOF.aan` gezet wordt). Die leer je in de eerste levels van de campagne. Besluit van de
+De rol-worp (en de contra-worp) en de blind sweep (stof in de ogen) staan uit in de levels van `TUT_LEVELS` (`tutAan`,
+in `rolWorpDruk` en waar `STOF.aan` gezet wordt), behalve in een tutorial met `rolWorp: true` en `stof: true`. Sinds
+14-12-2026 leert The Blind Strike (TUT_4) ze allebei, en The Snake Pit (TUT_3), die erna komt, heeft ze ook aan (Tom). Besluit van de
 opdrachtgever: twee tutorials (The First Hunt: bewegen; tutorial 2: de speer, de lage zwaai, gooien, ontwijken met de rol,
 besluipen en de panter), de rest leer je onderweg. Ontwerp van tutorial 2: `claude/tutorial_2_ontwerp.md` in het project.
 
@@ -257,14 +258,17 @@ op als de tekst wisselt. De grootte schaalt met de hoogte van het scherm. De bal
 - De klim: een laag savanneterras, dan een plateau van rots (een hoge savannelaag wordt onderin zwart) met een richel aan
   de wand.
 
-## Rites of the Hunt: de drie tutorials onder een knop (13-12-2026)
+## Rites of the Hunt: de tutorials onder een knop (13-12-2026)
 
 Op verzoek van Tom staan de tutorials niet meer los onder Single Player maar achter een knop, **Rites of the Hunt**
 (`btnRites`, het scherm `menuRites`, Back gaat terug naar Single Player). De naam koos ik uit vier voorstellen (Tom liet
 het open): een inwijding past bij een jonge Amir die jager wordt. `tutKnopToon` zet de merkjes: op elke les "Start here"
-(de eerste die open is) of het vinkje, op de knop zelf "Start here" zolang er geen gehaald is, daarna `n/3`, en met alle
-drie het vinkje. Terug uit een tutorial (het menu) komt in `menuRites`. De vinkjes: `TUT_SLEUTELS` (`amir.tutGehaald`,
-`amir.tut2Gehaald`, `amir.tut3Gehaald`).
+(de eerste die open is) of het vinkje, op de knop zelf "Start here" zolang er geen gehaald is, daarna `n/4`, en met alle
+vier het vinkje. Terug uit een tutorial (het menu) komt in `menuRites`. De volgorde is die van `TUT_LEVELS`: The First Hunt,
+The Spear, The Blind Strike (`TUT_4`, `btnTutorial4`), The Snake Pit. De vinkjes staan in dezelfde volgorde in `TUT_SLEUTELS`
+(`amir.tutGehaald`, `amir.tut2Gehaald`, `amir.tut4Gehaald`, `amir.tut3Gehaald`): The Blind Strike kwam later en kreeg tut4,
+zodat een vinkje dat al op The Snake Pit stond blijft staan. Zoek een les op met `TUT_LEVELS.indexOf(TUT_3)`, niet met een
+vast getal.
 
 ## Tutorial 3: The Snake Pit (TUT_3, 13-12-2026)
 
@@ -273,3 +277,48 @@ van Stad 19 (`arenaPlaat` met `leeg: true`, `arenaMeester` met `les: 'slangen'`)
 "De les" in `notities/arenameester.md`. Het trucje van de Stoneglow werkt, zoals overal, alleen als Amir ze aankijkt (`fosforKijkt`). Na de drie lessen gaat de Challenge open (Easy, Normal, Hard; Hard geeft de titel Snake Stiller),
 zie "De Challenge van The Snake Pit" in `notities/arenameester.md`.
 Test: `node tools/slangles_test.js [uitmap]`.
+
+## Tutorial 3: The Blind Strike (TUT_4, 14-12-2026)
+
+Op verzoek van Tom (regel 3), de opzet met hem afgestemd: een les tussen The Spear en The Snake Pit, waarin de gids Amir
+naar Ishmul brengt en hem onderweg de blind sweep en de rol-worp leert. Op de savanne, met de speer in de hand, en je
+kunt niet doodgaan (`onsterfelijk`). Kop in de HTML: `// ---- The Blind Strike (TUT_4): ...`, grep `OEFENPOP`, `popTeken`,
+`popTreffer`, `popStofWerp`, `popGebeurt`, `popReflex`, `popCombo`, `POP_OEF`, `PROEF`, `proefWeer`, `proefStap`,
+`TOEGANG`, `toegangStap`. Het spoor van de gids: `node tools/mentor_opname.js --level 3` (`SEGS_3`), dan
+`python3 tools/gids_bouw.py --spoor 3`. Test: `node tools/blindstrike_test.js` (met `--fout` ook het afketsen).
+
+- **De oefenpop** (`doelen: [{x, pop: true, heen, v}]` op een station): de kleren van een bandiet op een stok, gebakken uit
+  het eerste idle-frame van de bandiet met `tools/oefenpop_bak.py` (alleen het blauwe gewaad, de hoofddoek en de sjerp;
+  een kop van jute met kruisjes als ogen, een paal met een dwarslat, een lap waar de schede zat). Het hele lijf is het
+  raakvlak (`OEFENPOP.box`), en de baan van de speer telt (`popRaakt`), dus een rol-worp van vlakbij raakt ook. Een speer
+  geeft een doffe plof (`popPlof`, Web Audio zoals `bavPoot`, Toms wens), hij wiebelt en flitst, en de speer valt voor hem
+  neer. Het stof van de blind sweep "verblindt" hem (sterretjes, `popStofWerp`), binnen `STOF.bereik` voor Amir.
+- **De eisen** `popStof` en `popRol` (een rol-worp raakt de pop); een gewone worp geeft `worpZeg` van het station.
+- **De rol-worp in drie stappen** (Toms wens: de timing goed uitleggen). Eerst alleen rollen (eis `rol`), dan de rol-worp op
+  de pop (`popRol`), dan twee perfecte (`popPerfect`, `eisN: 2`). Het level-veld `rolLes` (`ROL_LES`) zet daarvoor drie hulpjes
+  aan, alleen in dit level (de rol-worp overal anders laten voelen is een kitverbetering, regel 13b):
+  een **timingbalk** boven Amir tijdens de rol (`rolLesTeken`: donker te vroeg tot `ROL_WORP.van`, geel goed, licht perfect,
+  rood te laat vanaf `tak`, met een streep die meeloopt en een pijltje waar je F drukte); een **tikje** als F gaat tellen en
+  een **tingel** als het perfecte venster opengaat (`rolLesStap`, `rolLesToon`, Web Audio); en een **grotere ster**
+  (`ROL_LES.glans` maal de gewone, in `rolGlansTeken`). Elke druk krijgt antwoord: te vroeg of te laat zegt de gids meteen
+  (`rolLesDruk`, `vroegZeg`, `laatZeg`), een treffer die niet perfect was `goedZeg`, een perfecte met nog een te gaan `perfectZeg`.
+  Het perfecte venster zelf is niet ruimer dan elders (3 frames, 90 ms): wie het hier leert, kan het overal.
+- **Reageren** (`reflex: {n, venster}`, `popReflex`): de gids telt af (3, 2, 1 in een ring boven de pop) en roept dan SAND!
+  of ROLL THROW!, uit een knikkerzak (`kivZak('popRoep')`, regel 16). Binnen `venster` s (2,5) de goede beweging op de pop;
+  `n` (3) keer goed is de eis `reflex`. De ring loopt leeg, fout of te laat zegt hij (`POP_OEF`). Voor elke roep is de
+  blind sweep weer klaar (`stofKoel = 0`), anders hing het aan de afkoeling van 8 s.
+- **De combo** (`combo: {n, venster}`, `popCombo`): verblind de pop, dan binnen `venster` s (3) de rol-worp; de ring
+  (NOW!) laat zien hoe lang hij nog blind is. Te laat is opnieuw verblinden. Twee stations: stil, en heen en weer.
+  Het oefenvenster is krapper dan het echte (de bandiet is 4 s blind, `STOF.duur`): wie het op de pop haalt, haalt het ook bij hem.
+- **De proefbandiet** (spawn `{k: 'bandiet', proef: true}`, met `tint` of `PROEF.tint`, een filter via de filterbak): hij slaapt
+  (idle, naar je toe) tot de gids bij het station met `proef` uitgepraat is (`proefSlaapt`). Alleen een rol-worp terwijl hij
+  blind is (`proefMag`: `worpTref`, `jav.rol`, `verblind`) doodt hem, in een keer; al het andere ketst af met een klang
+  (`proefWeer`, geen lange dekking: anders werd de goede worp daarna ook afgeweerd), en de gids zegt wat er mis ging
+  (`weerZeg.blind` of `weerZeg.rol`). Blind roept hij `nuZeg`, ziet hij weer dan `zietZeg`. Dood: de eis `proef`.
+- **De toegangspoort** (level-veld `toegang: {x}`, `TOEGANG`): de linker zijpoort van de arena (`design/arena/poort_l_*5.webp`,
+  de maten uit `ARN_META`), los op de savanne, x het midden van de opening. Dicht houdt hij Amir en de bandieten tegen;
+  na de proef takelt het hek op (`takelen.mp3`), en onder de boog door is het level uit (`winLevel`, geen fakkels;
+  `levelcheck.py` kent het veld). De camera kijkt niet voorbij de toren (`toegangCamKlem`), want het plaatje houdt daar op.
+- Daarna zegt de gids dat je naar Ishmul gaat, naar Mfalme Mchanga, de arenameester, voor de volgende stap in je training,
+  en het winscherm geeft "Next: The Snake Pit".
+- Nog niet: ingesproken regels (de tekst staat alleen in de wolk).
