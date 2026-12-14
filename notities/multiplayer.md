@@ -191,7 +191,7 @@ de lobby staat dan in het staande stokframe.
   Spear" in `notities/speer.md`. Doorboren beslist de gast zelf (`pfDoorRaak` in `mpcHitDoor`: zijn speer vliegt bij hem
   verder); in `mh` gaan dan `pf` (Marked Prey: `mpcTrefferVanGast` zet `prooiGast`, `prooiRaak` stuurt `{t: 'prooi', a, id}`
   naar de anderen), `wd` (Open Wound: `wondGast`, de host laat hem bloeden en stuurt de spat als `wondDrup`) en `wp` (het
-  was een worp: `worpGast`, die scheurt geen wond open). De upgrades `pfmerk` en `pfwond` (14-12-2026) staan in het doek
+  was een worp: `worpGast`, die scheurt geen wond open). De upgrades `pfmerk`, `pfwond` en `pfzweep` (14-12-2026) staan in het doek
   van de Pathfinder (`eis`).
 - **Het zijpaneel van de winkel (22-11-2026):** een klik op een artikel kiest het (`mpcKeus`, een gouden rand) en het paneel
   `#wkinfo` laat de naam, de sfeertekst (`sfeer`, met de bron `bron` schuin eronder), de uitleg en **Buy** zien

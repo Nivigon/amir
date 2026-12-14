@@ -9,6 +9,22 @@
 - De kreten van Amir en wanneer hij zwijgt: `notities/geluid.md`.
 - De muziek van de Water Court: `WC_MUZ` in `notities/multiplayer.md`.
 
+## Geluid en de service worker (Tom, 14-12-2026)
+
+Neemt de service worker de pagina halverwege over (het eerste bezoek, of een nieuwe `sw.js` na een update: `skipWaiting` en
+`clients.claim`), dan liep in Chrome elk geluid dat zijn bestand nog van het net had op een netwerkfout (`error.code` 2) zodra
+het opnieuw iets moest laden, en bleef de rest van het potje stil: geen sis, geen treffer, geen Amir. Opnieuw laden met
+`load()` hielp niet (Chrome houdt de geladen data per adres vast), een ander adres wel. Daarom:
+
+- `swOvername` (op `controllerchange`): elk geluid dat stilstaat krijgt `?herh=sw` achter zijn adres en laadt zo vers via de
+  worker. Wat speelt (de muziek) blijft lopen.
+- `geluidHerstel` (in de `play`-wrapper bij `VOLUME`): staat een element toch op fout 2, dan een nieuw `?herh=n` en dan pas
+  spelen; snelheid en plek gaan mee.
+- `sw.js` haalt `herh` er in `rangeBuffer` af (`zonderHerh`), zodat het hetzelfde bestand uit de cache blijft, ook offline.
+
+Na een tweede bezoek (de worker vanaf het begin aan) gebeurt dit niet. Testen kan met Playwright: een eerste bezoek met de
+worker aan, en per `play()` kijken of `error` leeg blijft.
+
 ## Hoe geluid gemaakt wordt
 
 - Stemmen en geluidseffecten komen uit ElevenLabs (Voice Design, Text to Speech, Sound Effects).

@@ -28,6 +28,14 @@ De witte flits is de bestaande (`s.flash`). De druppels vliegen van Amir af en b
 
 Hoe de frames gemaakt zijn: een Grok-clip vanaf frame 46 van `enemies/slang1/snakemove.mp4`, gekeyd, het zwevende achterlijf per frame op de grond gezet, geschaald met 0,56 en uitgelijnd op `move_1` (IoU 0,95), daarna omgekleurd zoals `tools/slang_kleur.py` (op de grote clip, dan verkleind, zodat het oog klopt).
 
+## De sis als hij in beeld komt
+
+Een slang sist een keer (`s.hissed`, het element `#hiss` met `music/snakehiss.mp3`) zodra hij in beeld komt, lopend of al
+wachtend (`walk` of `wait`). In beeld rekent met de zoom van het level mee: `|s.x - world| < W / 2 / viewZoom() + 40`, net
+als de fosforslang. Eerst was het `W / 2` zonder zoom; in een uitgezoomd level (The Snake Pit, `view: 0.8`) kwam een slang
+dan pas ver in beeld binnen die grens, en een slang die je met de speer neerhaalde voor hij zo dichtbij was, sistte nooit
+(Tom, 14-12-2026).
+
 ## Het bloedgeluid bij een treffer
 
 Een slang die geraakt wordt met de punt of de kling (steek, worp, lage zwaai met de speer) geeft een bloedgeluid: een

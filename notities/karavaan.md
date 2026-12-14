@@ -48,6 +48,12 @@ de camera die naar beneden kijkt) staat in het project in `claude/kar_overval.md
   van het alarm; staat hij stil, dan is de loop uit. Per bestand een eigen volume (`KV.wiel.vol`), want ze zijn niet even
   hard gemixt. Een gast in Co-op doet hetzelfde met de stand van de host (`kvGastStap`, `kvVan`): de overgangen komen uit
   wat er verandert (`kvW`). Proef: `node tools/karavaan_geluid_test.js` (een gewone rit en een met alarm in Stad 20).
+- **Infaden voorbij de rotswand** (`KV.infade`, `kvAlfa`, `kvKarAlfa`, 14-12-2026): de rit (`rit` links van `stop`) begint
+  in The Caravan en The Heist achter de rotswand van Ishmul. Wat links van de wand plus `van` (0,6 Amir) rijdt is
+  onzichtbaar, daarna fadet het in over `lang` (2,5 Amir). Per vijand op zijn eigen x (dus ook bij een gast, en ook een lid
+  dat na het alarm nog uit de rots komt), de kar op zijn achterkant, met de zakken, kooitjes, dissel, schaduw en het
+  wielstof; de balken boven het hoofd (`vijandHpBalk`, `schildHpBalk`) pas als hij helemaal te zien is. Alleen in een level
+  met `karavaan` en een rotswand; de timing van de rit blijft zoals hij was.
 - **Stof rond de wielen** (`kvWielStof`, `KV.wiel.stof`): kleine wolkjes (`puffWorld`) bij elk wiel, meer naarmate hij
   harder rijdt, naar achteren geschopt; bij het remmen meer en naar voren (de wielen slepen), op de brug weinig (steen),
   niets als hij stilstaat. Ook bij een gast.
@@ -109,8 +115,10 @@ gaat) glijdt de camera terug naar gewoon (`KV.cam.v`).
 
 ## Co-op: The Caravan (een keer uitspelen)
 
-Op verzoek (13-12-2026) een Co-op map: `MP_KARAVAAN_LEVEL` (Ishmul uit `MP_ISHMUL_LEVEL`, zonder burgers op de straat van Ishmul; sinds 14-12-2026 staat het volk van Ishmul wel in de Water Court, een veilige plek waar de karavaan nooit komt; met de savanne
-naar links, de leden en opstapjes van Stad 20), in de lobby `karavaan` ("The Caravan (one run)", niet in Random map),
+Op verzoek (13-12-2026) een Co-op map: `MP_KARAVAAN_LEVEL` (Ishmul uit `MP_ISHMUL_LEVEL`, zonder burgers op de straat van Ishmul; sinds 14-12-2026 staat het volk van Ishmul wel in de Water Court, een veilige plek waar de karavaan nooit komt;
+de leden en opstapjes van Stad 20). Links is de map sinds 14-12-2026 precies Ishmul (de rotswand op -4590, dezelfde grond en
+planten); daarvoor liep de savanne zoals in Stad 20 door tot de wand op -9300, en zag je aan de rand de witte stadsvloer
+onder de rots (de savannegrond hield op bij -9800). The Heist neemt het over, in de lobby `karavaan` ("The Caravan (one run)", niet in Random map),
 `MPC_KAARTEN.karavaan` (de instellingen van Ishmul, alleen overdag, `karavaan: true`). Geen rondes: `mpcHostStap` geeft het
 door aan `kvCoopHostStap`. Daar laat de host na een korte adem de karavaan los (`kv.pauze`). Tot 14-12-2026 ging eerst de Water Court open
 om te winkelen, maar dan kon je ver voorbij de wacht doorlopen; op verzoek houdt de map nu op bij de wacht, zoals Ishmul. Iedereen die leeft op een dak
