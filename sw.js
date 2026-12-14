@@ -220,6 +220,7 @@ async function cacheFirst(req, cacheName, opts = {}) {
 const RANGE_KEEP = 4;
 const rangeBufs = new Map();   // url -> { buf, headers }
 async function rangeBuffer(req) {
+  req = zonderHerh(req);   // een geluid dat het spel opnieuw laadt (?herh=, geluidHerstel) is hetzelfde bestand
   const had = rangeBufs.get(req.url);
   if (had) {
     // opnieuw achteraan zetten: de oudste valt er als eerste uit
