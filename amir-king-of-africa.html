@@ -19458,11 +19458,11 @@ const KVOOR = {
   hoog: 401,             // de leemrand, van boven tot de grondlijn: KVOOR.kelderAmir Amir
   midden: 376,           // het midden van de deuren in het canvas
   kelderAmir: 0.65,
-  // het teken dat de kelder open is (kvoorOpen): drie witte reigers, 's nachts twee vleermuizen, die om de punt van het
-  // paleis in de verte cirkelen. midden en rx, ry in pixels van paleis.png (de top van de middelste toren), span een deel
-  // van H (iets groter dan de verre reigers, zodat je ze ziet), v radialen per seconde; kans: zoveel van de bezoeken aan
-  // de Water Court (een knikkerzak, regel 16)
-  teken: { midden: [767, 30], rx: 95, ry: 18, span: 0.03, v: 0.8, reigers: 3, vleermuizen: 2, kans: [1, 4] }
+  // het teken dat de kelder open is (kvoorOpen): overdag drie witte reigers die om de punt van het paleis in de verte
+  // cirkelen, 's nachts vliegt de dichte vleermuis met z'n tweeën (VLM.duo). midden en rx, ry in pixels van paleis.png (de
+  // top van de middelste toren), span een deel van H (iets groter dan de verre reigers, zodat je ze ziet), v radialen per
+  // seconde; kans: zoveel van de bezoeken aan de Water Court (een knikkerzak, regel 16)
+  teken: { midden: [767, 30], rx: 95, ry: 18, span: 0.03, v: 0.8, reigers: 3, kans: [1, 4] }
 };
 let kvoorImgs = null, kvoorZak = [];
 function kvoorLevel(){ return (level && level.kelderVoor && level.stad && level.stad.gevels && level.stad.gevels[level.kelderVoor.gevel]) ? level.kelderVoor : null; }
@@ -19511,7 +19511,7 @@ function kvoorEBij(px){
   const M = kvoorMaat(nowScale()), h = terrainH(M.kx);
   if (Math.abs(px - M.kx) >= BINNEN.vang || Math.abs(ph - h) >= 12) return null;
   const x = K.sierDeuren[0].x - 70;
-  return { soort: 'in', x: M.kx, h, doel: { x, h: binnenVloer(x, 0), face: -1 } };
+  return { soort: 'in', x: M.kx, h, verstopt: !ppDesigner(), doel: { x, h: binnenVloer(x, 0), face: -1 } };   // verstopt: geen E in beeld, alleen de designer ziet hem
 }
 // binnen, bij de deur van de kamer: terug naar de straat, voor de kelder
 function kvoorUitBij(hier, px){
@@ -19533,22 +19533,19 @@ function kvoorTrek(){
   return kvoorZak.pop();
 }
 function kvoorOpen(){ const C = typeof pvp !== 'undefined' && pvp && pvp.coop; return !!(kvoorLevel() && C && C.wc && C.kt); }
-// de vogels (of vleermuizen) om de punt van het paleis: achter = de helft van de ring achter de toren (voor het paleis
-// getekend), anders de voorste helft (erna). P: het paleis op het scherm (sx, top, ph, en de hoogte van de plaat)
+// de reigers om de punt van het paleis: achter = de helft van de ring achter de toren (voor het paleis getekend), anders
+// de voorste helft (erna). P: het paleis op het scherm (sx, top, ph, en de hoogte van de plaat). 's Nachts niet: dan
+// vliegt de dichte vleermuis met z'n tweeën (VLM.duo in vlmDichtTeken)
 function kvoorTekenLucht(P, achter){
-  if (!kvoorOpen()) return;
-  const T = KVOOR.teken, k = P.ph / P.bronH, t = stadNu(), nacht = vlmAan();
-  const cx = P.sx + T.midden[0] * k, cy = P.top + T.midden[1] * k, n = nacht ? T.vleermuizen : T.reigers, span = T.span * H;
-  if (nacht){ vlmLaad(); if (!vlmMeta) return; }
-  else { const R = STAD_LUCHT.reiger; ctx.fillStyle = 'rgb(' + R.kleur.join(',') + ')'; ctx.strokeStyle = R.rand; ctx.lineWidth = Math.max(0.6, H / 900); }
-  for (let b = 0; b < n; b++){
-    const h = t * T.v + b * 2 * Math.PI / n, voor = Math.sin(h) > 0;
-    if (voor === achter) continue;
-    const x = cx + T.rx * k * Math.cos(h), y = cy + T.ry * k * Math.sin(h), d = 0.9 + 0.12 * Math.sin(h);   // achter iets kleiner
-    if (nacht){
-      const im = vlmBeeld('fladder', vlmLusI(t + b * 0.37, 24));
-      if (im) vlmTekenFrame(im, x, y + Math.sin(t * 5 + b) * span * 0.2, span * d, voor, 0, 1);   // voor vliegt hij naar rechts
-    } else { stadGierTeken(x, y, span * d, Math.sin(t * STAD_LUCHT.reiger.slag + b * 1.9) * 0.22); ctx.stroke(); }
+  if (!kvoorOpen() || vlmAan()) return;
+  const T = KVOOR.teken, R = STAD_LUCHT.reiger, k = P.ph / P.bronH, t = stadNu(), span = T.span * H;
+  const cx = P.sx + T.midden[0] * k, cy = P.top + T.midden[1] * k;
+  ctx.fillStyle = 'rgb(' + R.kleur.join(',') + ')'; ctx.strokeStyle = R.rand; ctx.lineWidth = Math.max(0.6, H / 900);
+  for (let b = 0; b < T.reigers; b++){
+    const h = t * T.v + b * 2 * Math.PI / T.reigers;
+    if ((Math.sin(h) > 0) === achter) continue;
+    const d = 0.9 + 0.12 * Math.sin(h);                 // achter iets kleiner
+    stadGierTeken(cx + T.rx * k * Math.cos(h), cy + T.ry * k * Math.sin(h), span * d, Math.sin(t * R.slag + b * 1.9) * 0.22); ctx.stroke();
   }
 }
 
@@ -43794,7 +43791,11 @@ const VLM = {
   geluid: { src: 'sounds/vleermuis.mp3', vol: 0.5 },
   // de verre: elke = afstand tussen twee plekken (deel van W), leeg = kans op een lege plek, hoog = boven de verste rij
   // huizen (deel van H), span = de grootte (deel van H), v = hoe snel de rij trekt (px per s)
-  ver: { elke: 0.34, leeg: 0.3, hoog: [0.10, 0.40], span: [0.016, 0.03], v: 16, alfa: 0.85 }
+  ver: { elke: 0.34, leeg: 0.3, hoog: [0.10, 0.40], span: [0.016, 0.03], v: 16, alfa: 0.85 },
+  // het teken van de kelder van voren 's nachts (KVOOR): de dichte vleermuis vliegt met z'n tweeën. achter en onder: de
+  // tweede ten opzichte van de eerste (Amir), zig: zijn eigen schok; geluid: zijn fladderen zoveel s na dat van de eerste;
+  // wacht: zo vaak komen ze dan (s), wat vaker dan een enkele, zodat je ze bij een bezoek aan de Water Court ziet
+  duo: { achter: 0.55, onder: 0.18, zig: 0.07, geluid: 0.3, wacht: [8, 14] }
 };
 let vlmMeta = null, vlmImgs = null, vlmDicht = null, vlmWacht = 4, vlmZak = [], vlmSb = 0, vlmSnd = null;   // vlmSb: de sandboxknop (0 uit, 1 de zak, 2 altijd wegvliegen)
 function vlmLaad(){
@@ -43837,10 +43838,11 @@ function vlmDichtTeken(cx, world, scale, groundY, dtSpel){
   const D = VLM.dicht, A = CHAR_H * scale, half = W / 2 / Math.max(0.3, viewZoom());
   if (!vlmDicht){
     vlmWacht -= dt; if (vlmWacht > 0) return;
-    vlmWacht = vlmTus(D.wacht);
+    const duo = kvoorOpen();                              // de kelder van voren is open (KVOOR): twee vleermuizen, wat vaker
+    vlmWacht = vlmTus(duo ? VLM.duo.wacht : D.wacht);
     const dir = Math.random() < 0.5 ? -1 : 1, h = vlmTus(D.hoog);
     vlmDicht = { x: world - dir * (half + A), dir, h, dy: 0, doel: 0, vy: 0, wissel: 0, v: vlmTus(D.v), t: 0,
-                 weg: vlmSb === 2 || vlmKnikker(), fase: 'vlieg', ft: 0, s: 1, alfa: 1 };
+                 weg: vlmSb === 2 || vlmKnikker(), fase: 'vlieg', ft: 0, s: 1, alfa: 1, duo, tweede: null };
   }
   const B = vlmDicht; B.t += dt; B.ft += dt;
   if (B.fase === 'vlieg'){
@@ -43864,13 +43866,18 @@ function vlmDichtTeken(cx, world, scale, groundY, dtSpel){
   const sx = cx + (B.x - world), sy = groundY - (B.h + B.dy) * A;
   { const m = ctx.getTransform(); B.sx = m.a * sx + m.c * sy + m.e; B.sy = m.b * sx + m.d * sy + m.f; }   // de plek op het doek (voor de proef)
   if ((B.x - world) * B.dir > half + A * 2 || B.alfa <= 0 || B.h > 12){ vlmDicht = null; return; }
-  if (!B.gehoord && Math.abs(B.x - world) < half + A * 0.5){ B.gehoord = true; if (vlmSnd) banStemSpeel(vlmSnd, VLM.geluid.vol); }   // hij komt in beeld: fladderen
+  if (!B.gehoord && Math.abs(B.x - world) < half + A * 0.5){ B.gehoord = true; if (vlmSnd) banStemSpeel(vlmSnd, VLM.geluid.vol); if (B.duo) B.tweede = VLM.duo.geluid; }   // hij komt in beeld: fladderen
+  if (B.tweede != null){ B.tweede -= dt; if (B.tweede <= 0){ B.tweede = null; if (vlmSnd) banStemSpeel(vlmSnd, VLM.geluid.vol); } }   // de tweede, gestaffeld
   let im;
   if (B.fase === 'vlieg') im = vlmBeeld('fladder', vlmLusI(B.t, 24));
   else if (B.fase === 'draai') im = vlmBeeld('draai', Math.min(47, Math.floor(B.ft / VLM.weg.draai * 48)));
   else im = vlmBeeld('rug', vlmLusI(B.ft, 24, vlmMeta.aansluit.draaiNaarRug));
   if (!im) return;
   const hoek = B.fase === 'vlieg' ? Math.max(-0.35, Math.min(0.35, B.vy / (B.v * 2.2))) * B.dir : 0;   // hij helt mee in de zigzag: omhoog is de kop omhoog
+  if (B.duo){                                           // de tweede: vlak achter en iets onder hem, met een eigen schok op en neer
+    const U = VLM.duo, im2 = B.fase === 'vlieg' ? vlmBeeld('fladder', vlmLusI(B.t + 0.17, 24)) : im;
+    if (im2) vlmTekenFrame(im2, sx - B.dir * U.achter * A * B.s, sy + (U.onder + Math.sin(B.t * 7.3) * U.zig) * A * B.s, D.span * A * B.s * 0.92, B.dir > 0, hoek * 0.7, B.alfa);
+  }
   vlmTekenFrame(im, sx, sy, D.span * A * B.s, B.dir > 0, hoek, B.alfa);
 }
 // de verre vleermuizen: een paar kleintjes boven de stad, elk met een eigen fladderende baan (in plaats van stadReigers)
@@ -46424,7 +46431,7 @@ function binnenNa(groundY, scale, cx){
   const I = binnenImgs, A = CHAR_H * scale, nu = performance.now() / 1000, E = binnenEBij(playerX());
   const G = binnenGeo(groundY, scale, cx);
   if (!G){                                             // buiten: alleen de E voor het deurgat
-    if (E && E.soort === 'in') stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.55 * A, false);
+    if (E && E.soort === 'in' && !E.verstopt) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.55 * A, false);
     return;
   }
   const { b, xl, xr, top, onder, ver } = G;

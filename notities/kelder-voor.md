@@ -13,12 +13,19 @@ staat voor hen uit beeld (zoals in de winkel). De open stand zit nog niet in het
 
 Op verzoek (14-12-2026), een geheim voor de testers. Bij elk bezoek aan de Water Court trekt de host uit een knikkerzak
 (`kvoorTrek`, `KVOOR.teken.kans`, 1 op 4) of de kelder open is, en stuurt het mee met `winkel` en `arnUit` (`kt`, in
-`pvp.coop.kt`). Is hij open (`kvoorOpen`), dan cirkelen er drie witte reigers om de punt van de middelste toren van het
-paleis in de verte, 's nachts (`vlmAan`, waar ook de gewone reigers vleermuizen worden) twee vleermuizen, en heeft iedereen
-bij de kelder een E, tot de Water Court dichtgaat (`wcDicht` zet `kt` terug). De designer kan er altijd in. Het teken
-(`kvoorTekenLucht`, vanuit `stadAchter`) hangt aan het paleis, met zijn parallax: de helft van de ring achter de toren
-komt voor het paleis, de andere helft erna. Je ziet het vanaf het plein van Ishmul en het begin van de Water Court;
-verder op het hof staat het aquaduct ervoor. Bij de diepe nacht is de lucht zwart en zie je paleis noch vleermuizen.
+`pvp.coop.kt`). Is hij open (`kvoorOpen`), dan kan iedereen erin tot de Water Court dichtgaat (`wcDicht` zet `kt` terug).
+**Er staat geen E in beeld** (`verstopt` in `kvoorEBij`): wie het weet, gaat voor de kelder staan en drukt E. Alleen de
+designer ziet de E, en hij kan er altijd in.
+
+Het teken staat niet bij de kelder:
+- **Overdag** cirkelen drie witte reigers om de punt van de middelste toren van het paleis in de verte
+  (`kvoorTekenLucht`, vanuit `stadAchter`, met de parallax van het paleis; de helft van de ring achter de toren komt voor
+  het paleis, de andere helft erna). Je ziet het vanaf het plein van Ishmul en het begin van de Water Court; verder op het
+  hof staat het aquaduct ervoor.
+- **'s Nachts** (`vlmAan`: de nacht, de diepe nacht en Clear night) geen reigers bij het paleis: de vleermuis die af en toe
+  over de straat schiet vliegt dan met z'n tweeën, vlak bij elkaar, en vaker, met twee keer het fladdergeluid gestaffeld
+  (`VLM.duo`, zie "de vleermuizen" in `notities/stad.md`). In de diepe nacht hoor je ze vooral.
+
 Niet in de README: het is een geheim.
 
 ## In de code (`KVOOR`)
