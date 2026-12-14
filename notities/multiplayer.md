@@ -188,9 +188,11 @@ de lobby staat dan in het staande stokframe.
   op een stand extra met `Math.random`). `stokHoutNu` geeft 3. De stokken uit
   `STOK.skins.goud` (zwart met het gouden leeuwenkopje), en de kwast van gouden manen hangt als slip aan de knoop.
 - **De Pathfinder Spear (22-11-2026):** een speerartikel (`speer: true`, 40 goud, een per speerplek, `koop.pathfinder` telt hoeveel, `mpcWinkelHeb` is uitverkocht bij 1 + `RUG_MAX`), zie "de Pathfinder
-  Spear" in `notities/speer.md`. De host markeert: een treffer van een gast draagt `pf` in `mh` (zijn worp met een
-  Pathfinder-speer), `mpcTrefferVanGast` zet dan `prooiGast`, en `prooiRaak` stuurt `{t: 'prooi', a, id}` naar de anderen.
-  Alleen de host vertraagt (`prooiTraag` doet niets bij een gast: daar komen de plekken van de host).
+  Spear" in `notities/speer.md`. Doorboren beslist de gast zelf (`pfDoorRaak` in `mpcHitDoor`: zijn speer vliegt bij hem
+  verder); in `mh` gaan dan `pf` (Marked Prey: `mpcTrefferVanGast` zet `prooiGast`, `prooiRaak` stuurt `{t: 'prooi', a, id}`
+  naar de anderen), `wd` (Open Wound: `wondGast`, de host laat hem bloeden en stuurt de spat als `wondDrup`) en `wp` (het
+  was een worp: `worpGast`, die scheurt geen wond open). De upgrades `pfmerk` en `pfwond` (14-12-2026) staan in het doek
+  van de Pathfinder (`eis`).
 - **Het zijpaneel van de winkel (22-11-2026):** een klik op een artikel kiest het (`mpcKeus`, een gouden rand) en het paneel
   `#wkinfo` laat de naam, de sfeertekst (`sfeer`, met de bron `bron` schuin eronder), de uitleg en **Buy** zien
   (`mpcInfoToon`); een dubbelklik koopt meteen. Sfeertekst staat nu bij de Pathfinder Spear en het gif; de inventory

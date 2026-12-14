@@ -1,0 +1,112 @@
+// Proefrit voor de Pathfinder (zie "de Pathfinder Spear" in notities/speer.md), in de sandbox: een echte worp op drie
+// bandieten op een rij. Hij gaat door de eerste, met een rake knikker ook door de tweede (drie geraakt), zonder alleen
+// door de eerste (twee geraakt). Daarna Marked Prey (de doorboorde is prooi, de volgende treffer een leven extra) en
+// Open Wound (de doorboorde bloedt, een tik na WOND.tussen, een steek scheurt de rest open). En een schildbandiet houdt hem tegen.
+// node tools/pathfinder_door_test.js [map voor de afdrukken]
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const shots = process.argv[2] || null;
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; }
+    const t = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg' }[path.extname(f)] || 'application/octet-stream';
+    r.writeHead(200, { 'Content-Type': t }); r.end(d); });
+}).listen(0, async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const fouten = new Set(); let fout = 0;
+  page.on('pageerror', e => fouten.add('fout: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/TUNNEL/.test(m.text())) fouten.add('console: ' + m.text()); });
+  page.on('response', r => { if (r.status() === 404) fouten.add('404: ' + r.url()); });
+  const ok = (naam, waar, info) => { console.log((waar ? 'OK   ' : 'FOUT ') + naam + (info !== undefined ? '  ' + JSON.stringify(info) : '')); if (!waar) fout++; };
+  let n = 0;
+  const schiet = async naam => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, String(n++).padStart(2, '0') + '_' + naam + '.png') }); } };
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.waitForFunction(() => typeof startSandbox === 'function');
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => startSandbox());
+  await page.addStyleTag({ content: '#sandbox{display:none!important}' });
+  await page.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 });
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => { sbPathfinder = true; pfStap(0); pfLaad(); });
+
+  // drie bandieten op een rij voor Amir (links), stil, met genoeg leven; dan een vlakke worp met de Pathfinder
+  const zet = () => page.evaluate(() => {
+    for (const b of bandieten) b.x += 99999;
+    const w = world, rij = [];
+    for (const dx of [-420, -560, -700]){ const b = makeBandiet(w + dx, 1); b.state = 'idle'; b.hp = b.maxHp = 6; b.hpBalk = true; b.face = 1; bandieten.push(b); rij.push(b); }
+    window._rij = rij;
+  });
+  const werp = () => page.evaluate(() => {
+    const scale = nowScale(), V = JAV.tiles * JAV.tile * CHAR_H * scale;
+    const x = world - 120;
+    jav = { x, h: ph + (THR_GROUND - THR_TIP.y) * THR_S * 0.75, vx: -V, vh: 0, dir: -1, state: 'vlucht', sa: Math.PI, t: 0,
+            wob: 0, sag: 0, stand: false, hit: false, blauw: 'pathfinder', x0: x, vol: false };
+    javLost = 0; spearFound = false;
+  });
+  const geraakt = () => page.evaluate(() => window._rij.map(b => 6 - b.hp));
+
+  // 1. met een rake knikker: door twee heen, drie geraakt
+  await zet(); await page.waitForTimeout(300);
+  await page.evaluate(() => { speerKansReset(); speerZakken['pathfinder.derde'] = [true]; });
+  await werp(); await page.waitForTimeout(120); await schiet('door');
+  await page.waitForTimeout(1200);
+  let g = await geraakt();
+  ok('rake knikker: alle drie geraakt', g.every(v => v >= 1), g);
+  await schiet('na_drie');
+
+  // 2. zonder: door de eerste, de tweede houdt hem op
+  await zet(); await page.waitForTimeout(300);
+  await page.evaluate(() => { speerZakken['pathfinder.derde'] = [false]; });
+  await werp(); await page.waitForTimeout(1200);
+  g = await geraakt();
+  ok('niet-rake knikker: twee geraakt, de derde niet', g[0] >= 1 && g[1] >= 1 && g[2] === 0, g);
+
+  // 3. Marked Prey: de doorboorde is prooi, de volgende treffer een leven extra en dan is het merkteken weg
+  await page.evaluate(() => { sbPfMerk = true; });
+  await zet(); await page.waitForTimeout(300);
+  await page.evaluate(() => { speerZakken['pathfinder.derde'] = [false]; });
+  await werp(); await page.waitForTimeout(700); await schiet('prooi');
+  const m = await page.evaluate(() => {
+    const [a, b] = window._rij, voor = a.hp, prooi = [!!a.prooi, !!b.prooi];
+    a.inv = 0; hitBandiet(a);
+    return { prooi, verloor: voor - a.hp, na: !!(a.prooi && a.prooi.t > PROOI.flits) };
+  });
+  ok('Marked Prey: de doorboorde is prooi, de laatste niet', m.prooi[0] && !m.prooi[1], m.prooi);
+  ok('Marked Prey: de volgende treffer kost twee levens, dan weg', m.verloor === 2 && !m.na, m);
+  await page.evaluate(() => { sbPfMerk = false; });
+
+  // 4. Open Wound: de doorboorde bloedt, een tik na WOND.tussen, en een steek scheurt de rest open
+  await page.evaluate(() => { sbPfWond = true; });
+  await zet(); await page.waitForTimeout(300);
+  await page.evaluate(() => { speerZakken['pathfinder.derde'] = [false]; });
+  await werp(); await page.waitForTimeout(300);
+  const w0 = await page.evaluate(() => { const a = window._rij[0]; return { wond: !!a.wond, hp: a.hp, laatste: !!window._rij[1].wond }; });
+  ok('Open Wound: de doorboorde bloedt, de laatste niet', w0.wond && !w0.laatste, w0);
+  await page.waitForTimeout(1600); await schiet('wond');
+  const w1 = await page.evaluate(() => { const a = window._rij[0]; return { hp: a.hp, n: a.wond && a.wond.n }; });
+  ok('Open Wound: na ' + 1.5 + ' s een tik', w1.hp === w0.hp - 1 && w1.n === 1, { w0, w1 });
+  const w2 = await page.evaluate(() => { const a = window._rij[0], voor = a.hp; a.inv = 0; worpTref = false; hitBandiet(a); return { verloor: voor - a.hp, n: a.wond ? a.wond.n : 0 }; });
+  ok('Open Wound: een steek scheurt de wond open (een treffer plus de tik die over was)', w2.verloor === 2 && w2.n === 0, w2);
+  await page.evaluate(() => { sbPfWond = false; });
+
+  // 5. een schildbandiet met schild houdt hem tegen
+  const sch = await page.evaluate(() => typeof makeSchildman === 'function');
+  if (sch){
+    await page.evaluate(() => {
+      for (const b of bandieten) b.x += 99999;
+      const w = world, s = makeSchildman(w - 420, 1); schildmannen.push(s);
+      const b = makeBandiet(w - 640, 1); b.state = 'idle'; b.hp = b.maxHp = 6; bandieten.push(b);
+      window._sch = s; window._achter = b;
+    });
+    await page.waitForTimeout(300);
+    await werp(); await page.waitForTimeout(1200);
+    const r = await page.evaluate(() => ({ achter: 6 - window._achter.hp, door: !!(jav && jav.pfDoor && jav.pfDoor.geraakt.length) }));
+    ok('schild: hij gaat niet door, de bandiet erachter blijft heel', r.achter === 0 && !r.door, r);
+  } else console.log('--   geen makeSchildman: schildtest overgeslagen');
+
+  for (const f of fouten) console.log(f);
+  console.log(fout || fouten.size ? 'NIET alles OK' : 'alles OK');
+  await browser.close(); srv.close(); process.exit(fout || fouten.size ? 1 : 0);
+});
