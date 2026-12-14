@@ -63,8 +63,8 @@ rij). Nu houdt de kar de golf tegen (`KV.klap`):
   de rand neer, dan houdt hij meteen op (`gkInslag`, `tegenKar`, in het bericht `gk` als `kk`). Begint de golf naast de
   kar (Amir staat er zelf naast), dan rolt hij gewoon langs. Een klap van een dak telt niet.
 - **Wat je ziet en hoort** (`kvKarKlap`, bij iedereen die de golf ziet): het stof spuit omhoog langs de kar en een beetje
-  terug naar de klap, niet naar voren (`kvKarPluim`; de gewone pluim van de kam blijft weg), de kar wipt even (`kv.wip`,
-  `kvHobbel`), wat schok, stof bij de wielen, en de geluiden van de kar: `hobbel.mp3` en een van de drie kraken (een
+  terug naar de klap, niet naar voren (`kvKarPluim`; de gewone pluim van de kam blijft weg), de kar wipt en trilt even (`kv.wip`,
+  `kvHobbel`, `kvSchud`; geen extra schermschok, die geeft de grondklap zelf al), stof bij de wielen, en de geluiden van de kar: `hobbel.mp3` en een van de drie kraken (een
   knikkerzak, `kivZak('kv_klap')`) via `kvWielSpeel`.
 - **De kar schuift** een klein stukje van de klap weg en rolt uit (`kv.duw`, ongeveer `v / rem` = 0,15 Amir); de wielen
   draaien mee. Alleen bij de host, de plek gaat met `kvs` mee naar de gasten. De gevallen dissel, de zakken en de kooitjes

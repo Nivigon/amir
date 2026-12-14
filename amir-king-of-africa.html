@@ -20407,7 +20407,7 @@ const KV = {
   // van naar voren (kvKarPluim), de kar wipt even (wip, in Amir, wipDuur s), schuift een klein stukje van de klap weg en
   // rolt uit (v in Amir per s, rem: zo snel valt dat weg, samen zo'n v/rem Amir), met de hobbel en een kraak van de wielen
   // (sounds/karavaan/). rand: zoveel van de breedte van de plaat valt aan elke kant van de bak buiten de blokkade
-  klap: { rand: 0.02, v: 0.75, rem: 5, wip: 0.03, wipDuur: 0.4, schok: 0.25,   // schok: s schermschok (zoals GK.schok, 0,6), een korte naschok
+  klap: { rand: 0.02, v: 0.75, rem: 5, wip: 0.03, wipDuur: 0.4, schud: 0.012,   // schud: zo ver (in Amir) trilt de kar heen en weer zolang hij wipt (kvSchud); geen schermschok, die geeft de grondklap zelf al
           vol: { hobbel: 1.1, kraak: 0.9 }, kraak: ['kraak1', 'kraak2', 'kraak3'] },
   // een wiebelend item op de kar (level.karavaan.wankel: {zak: soort of true, kooi: aantal schorpioenen}): het valt niet bij
   // het alarm, alleen als een grondklap de kar raakt, en dan naar de klap toe. De zak voor op het platform, de kooi op
@@ -20558,8 +20558,7 @@ function kvKarKlap(dir, x, vloer){
   if (!kv) return;
   const K = KV.klap, ver = kvWielVer(x);
   kvKarPluim(dir, x, vloer);
-  kv.wip = 1;
-  shake = Math.max(shake, K.schok * ver);
+  kv.wip = 1;                                     // de kar wipt en trilt (kvHobbel, kvSchud); geen schermschok erbij
   kvWielSpeel('hobbel', ver * K.vol.hobbel);
   kvWielSpeel(kivZak('kv_klap', K.kraak), ver * K.vol.kraak);
   const B = KV.hoog * kv.kar.w / kv.kar.h * kvAw();
@@ -21038,11 +21037,13 @@ function kvDiepZet(s, hS){
 }
 // de kar zelf: achter de vijanden, met een schaduw, een klein hobbeltje en wielen die meedraaien
 // het hobbeltje van de rijdende kar, en het wippen na een grondklap (kvKarKlap), in scherm-px (A: een Amir)
+// het trillen van de kar na een grondklap: snel heen en weer, uitstervend met het wippen (kv.wip), in scherm-px
+function kvSchud(A){ return kv.wip > 0 ? Math.sin(performance.now() / 22) * A * KV.klap.schud * kv.wip : 0; }
 function kvHobbel(A){ return (kv.v > 1 ? Math.sin(kv.afst / 9) * A * 0.004 : 0) - Math.sin((kv.wip || 0) * Math.PI) * A * KV.klap.wip; }
 function kvTeken(groundY, scale, cx){
   if (!kv || kv.fase === 'wacht' || !imgReady(kvKarImg())) return;
   const A = CHAR_H * scale, H = KV.hoog * A, B = H * kv.kar.w / kv.kar.h;
-  const mx = cx + (kv.x - world), gy = groundY - vloerBij(kv.x, 0) * scale;
+  const mx = cx + (kv.x - world) + kvSchud(A), gy = groundY - vloerBij(kv.x, 0) * scale;
   if (mx + B < -50 || mx - B > W / Math.min(1, viewZoom()) + 50) return;
   const hobbel = kvHobbel(A);
   const x0 = mx - B / 2, y0 = gy - H + hobbel;
@@ -21107,7 +21108,7 @@ function kvDisselTeken(groundY, scale, cx){
   const img = kvKarImg();
   if (!kv || kv.fase === 'wacht' || !imgReady(img)) return;
   const A = CHAR_H * scale, H = KV.hoog * A, B = H * kv.kar.w / kv.kar.h;
-  const mx = cx + (kv.x - world), gy = groundY - vloerBij(kv.x, 0) * scale;
+  const mx = cx + (kv.x - world) + kvSchud(A), gy = groundY - vloerBij(kv.x, 0) * scale;
   const hobbel = kvHobbel(A);
   const x0 = mx - B / 2, y0 = gy - H + hobbel;
   ctx.save();
@@ -21138,7 +21139,7 @@ function kvTussenTeken(groundY, scale, cx){
   if (hyenas.some(s => s.kvTrek && kvVerLid(s))) kvDisselTeken(groundY, scale, cx);
   if (kv.alarm) return;
   const A = CHAR_H * scale, H = KV.hoog * A, B = H * kv.kar.w / kv.kar.h;
-  const mx = cx + (kv.x - world), gy = groundY - vloerBij(kv.x, 0) * scale;
+  const mx = cx + (kv.x - world) + kvSchud(A), gy = groundY - vloerBij(kv.x, 0) * scale;
   const hobbel = kvHobbel(A);
   const x0 = mx - B / 2, y0 = gy - H + hobbel;
   for (const m of kv.leden){
