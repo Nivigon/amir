@@ -32,6 +32,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 | 13-12-2026 | Documentatie bijhouden is vast werk van Claude, elke taak (regel 20), met docscheck, een Stop-hook en een GitHub-check als vangnet | Tom wil er niet aan hoeven denken | notities/regels.md |
 | 13-12-2026 | De lore staat in de repo (`notities/lore.md`), het projectdocument verwijst hierheen | Een bron, ook voor sessies die alleen de repo zien | notities/lore.md |
 | 14-12-2026 | Aanbouw 2 (driehoekjesband) met de dichte kelder van voren rechts tegen het losse huis van de Water Court; de Water Court 600 langer vanaf de brug, de kraam dichter bij het huis | Tom miste plekken waar iets te doen is; de kelder op de muurvoet, niet op de looplijn | notities/kelder-voor.md |
+| 14-12-2026 | De Water Court 400 langer in plaats van 600, de kraam op 1420 | De ruimte tussen het huis, de kraam en de brug was te leeg | notities/multiplayer.md |
 | 14-12-2026 | In de kelderkamer naast de deur terug een boogdeur die met E naar de winkel van Duka gaat, direct voor de toonbank | Een leuke gimmick voor de designer | notities/kelder-voor.md |
 | 14-12-2026 | De kelder is dicht; voorlopig gaat alleen de designer (testers-Sheet) erin met E, naar een eenvoudige kamer, en is hij voor de rest uit beeld | Eerst zelf proberen wat er in de kelder komt | notities/kelder-voor.md |
 | 13-12-2026 | De art-afspraken staan in de repo (`notities/art-stijl.md`), `amir-art-workflow.md` in het project verwijst hierheen | Een bron in plaats van twee die uit elkaar lopen | notities/art-stijl.md |
