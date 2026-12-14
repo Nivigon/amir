@@ -302,7 +302,9 @@ kunt niet doodgaan (`onsterfelijk`). Kop in de HTML: `// ---- The Blind Strike (
   een **tingel** als het perfecte venster opengaat (`rolLesStap`, `rolLesToon`, Web Audio); en een **grotere ster**
   (`ROL_LES.glans` maal de gewone, in `rolGlansTeken`). Elke druk krijgt antwoord: te vroeg of te laat zegt de gids meteen
   (`rolLesDruk`, `vroegZeg`, `laatZeg`), rolde je voorbij de pop dan `langsZeg` (`rolLesLos`), een treffer die niet perfect was `goedZeg`, een perfecte met nog een te gaan `perfectZeg`.
-  Het perfecte venster zelf is niet ruimer dan elders (3 frames, 90 ms): wie het hier leert, kan het overal.
+  Het perfecte venster zelf is niet ruimer dan elders (3 frames, 90 ms): wie het hier leert, kan het overal. Wel telt in
+  dit level het eerste stukje van de rol-worp vanaf Amir (`javVak`, zoals bij de tweede speer), want de speer komt ver voor
+  zijn hand los en vloog anders door een bandiet vlak voor hem heen. Overal zo doen is een kitvoorstel (regel 13b).
 - **Reageren** (`reflex: {n, venster}`, `popReflex`): de gids telt af (3, 2, 1 in een ring boven de pop) en roept dan SAND!
   of ROLL THROW!, uit een knikkerzak (`kivZak('popRoep')`, regel 16). Binnen `venster` s (2,5) de goede beweging op de pop;
   `n` (3) keer goed is de eis `reflex`. De ring loopt leeg, fout of te laat zegt hij (`POP_OEF`). Voor elke roep is de
