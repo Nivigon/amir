@@ -845,7 +845,7 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
   5850, `WC.rechts` 6070, `ARN_COOP.wcPoort` 6050 en `terug` 5500; het kind, de lopers en de dadelverkoper mee). De kraam kwam
   dichter bij het losse huis (1480), de dorpelinge op 1660. In het nieuwe stuk tussen het losse huis en de brug staat rechts
   tegen gevel 3 een aanbouw met de kelder van voren (`lv.kelderVoor`, `KVOOR`, zie `notities/kelder-voor.md`). De kelder is
-  dicht; alleen de designer gaat erin met E, naar de kamer `WC.kelder` (-27000 tot -29200). Stad 18 (`STAD_18`) heeft de oude maten nog.
+  dicht; alleen de designer gaat erin met E, naar de kamer `WC.kelder` (-27000 tot -29200), met een boogdeur naar de winkel van Duka (voor de toonbank). Stad 18 (`STAD_18`) heeft de oude maten nog.
 - Niet meegenomen uit Stad 18: de lopers en de dadelverkoper.
 - **De muziek** (`WC_MUZ`, `wcMuz`, `wcMuzStap`, `wcMuzBinnen`; op verzoek, 07-12-2026): wie de Water Court in loopt (voorbij de
   guard, `WC.dorpX`) hoort Ishmul Water Court (`music/watercourt.mp3`), wie terug is op de straat van Ishmul (`wcInIshmul`) weer de
