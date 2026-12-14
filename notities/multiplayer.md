@@ -182,7 +182,9 @@ de lobby staat dan in het staande stokframe.
 - **Gold King sticks (19-11-2026):** de keuze naast Lion Claw (`sluit` in `MPC_WINKEL`: heb je de een, dan "You chose ...", ook
   80 goud na Hardwood). Slaat als Hardwood (0,75), en een stokslag op het schild van de schildbandiet haalt een stand extra af uit de
   knikkerzak `STOK.goudSchild` (2 op 3, `ardhiKnikker('goudSchild')`), en de counter (`atkStok === 'draaislag'`, stun of
-  gewoon) ramt het hele schild altijd in een klap kapot (`hitSchildman`, met de crit-ster; sinds 14-12-2026, daarvoor 50% kans
+  gewoon, en die komt alleen na een gevangen klap) ramt het hele schild altijd in een klap kapot (`hitSchildman`, met de
+  crit-ster en de zware breuk `schbRam`: `HOUT.ram`, twee lagere houtklappen, een langere naklap, `ton_breek.mp3`, hitstop
+  0,18, meer schok en splinters; sinds 14-12-2026, daarvoor 50% kans
   op een stand extra met `Math.random`). `stokHoutNu` geeft 3. De stokken uit
   `STOK.skins.goud` (zwart met het gouden leeuwenkopje), en de kwast van gouden manen hangt als slip aan de knoop.
 - **De Pathfinder Spear (22-11-2026):** een speerartikel (`speer: true`, 40 goud, een per speerplek, `koop.pathfinder` telt hoeveel, `mpcWinkelHeb` is uitverkocht bij 1 + `RUG_MAX`), zie "de Pathfinder
@@ -1576,6 +1578,10 @@ de marktman en de teamgenoten bewegen.
   een dubbelklik opent de vraag `wkkVraag` ("Buy the next upgrade for N gold?", OK of No): de eerste upgrade die je kunt kopen
   (`wkkVolgendeUp`); kan het niet (te weinig goud, eerst het ding zelf), dan geen vraag maar het doek op die upgrade en de
   reden. OK koopt hem zoals Buy (`wkkVraagJa`), No, Escape, N of een klik ernaast sluit (`wkkVraagDicht`), Enter is OK.
+  Zijn er nog twee of meer upgrades open, dan staat eronder **Buy all three** (of **Buy both**) met de som van de prijzen
+  zoals ze na elkaar gekocht worden (`wkkAllesUps`; niet bij een keuze met `sluit`). Te weinig goud: de knop is dof en een
+  klik koopt niets, hij schudt en de vraag zegt "Not enough gold" (`wkkVraagAlles`); anders koopt hij ze na elkaar zoals Buy,
+  en Undo neemt alleen de laatste terug. Gevraagd door Tom op 14-12-2026.
   In het doek koopt een dubbelklik op een upgraderegel (of het ding zelf bovenaan) hem ook; daarom staat de upgradelijst
   vast onderaan boven een prijs met een vaste hoogte (`.metups`), zodat de regel niet verspringt tussen de twee klikken.
 - **Het doek** (`#wkkamer`, `wkkToon`): naam, upgrade-label, uitleg, citaat, de upgradelijst met een hover-kaartje (`wkkTip`),
