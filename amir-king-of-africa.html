@@ -94385,7 +94385,10 @@ const PP = {
   basis: ['mk1', 'homefinder'],
   prijs: { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
     huid_ebony: 40, huid_onyx: 40,      // de huidtinten (HUID)
-    bommer: 1 },                        // de Rosa Jihad Bomber (BOMMER)
+    bommer: 1 },                        // de Rosa Jihad Bomber (BOMMER); moet gelijk blijven aan titelPrijs, zie merk
+  // een item dat het spel koopt als verborgen titel (titel:~...), want een titel kent het Apps Script al (PP_TITEL_PRIJS, 1 punt):
+  // zo werkt de koop zonder iets nieuws in het script (14-12-2026). ~ houdt hem uit je titels (ppBezitLijst).
+  merk: { bommer: 'titel:~bommer' },
   titelPrijs: 1, titelMax: 32, key: 'amir.pp', pinKey: 'amir.pppin',
   // de titels: een ondertitel onder je naam, geen naam (mpTitelZet); de lijst koos de opdrachtgever (06-12-2026), ook uit de oude
   // grappige namen: wie zo'n naam al kocht (naam:<naam>) heeft hem als titel (ppTitels)
@@ -94412,7 +94415,7 @@ ppBewaardLaad();
 function ppBewaar(){ tlogZet(PP.key, JSON.stringify({ naam: ppNaam(), punten: pp.punten, bezit: pp.bezit })); }
 // heb ik dit? Wat geen prijs heeft (de oude broekkleuren) is van iedereen. De designer bezit alles uit de Play Points-winkel,
 // ook alles wat er later bijkomt: een nieuw item vraagt zijn bezit dus altijd via ppHeeft (of ppBezitLijst), nooit via pp.bezit zelf
-function ppHeeft(id){ return ppDesigner() || PP.basis.includes(id) || !(id in PP.prijs) || pp.bezit.includes(id); }
+function ppHeeft(id){ return ppDesigner() || PP.basis.includes(id) || !(id in PP.prijs) || pp.bezit.includes(id) || (id in PP.merk && pp.bezit.includes(PP.merk[id])); }
 function ppAntwoord(a){
   if (a && a.ok){
     pp.fout = ''; pp.punten = +a.punten || 0; pp.bezit = Array.isArray(a.bezit) ? a.bezit : [];
@@ -94825,7 +94828,7 @@ function ppTitelRol(){
     if (t.dataset.koophuid){ const id = t.dataset.koophuid; return ppKoop('huid_' + id).then(a => { if (a && a.ok){ mpHuidZet(id); pp.kijk = null; ppWinVul(); } }); }
     if (t.dataset.titel != null){ mpTitelZet(t.dataset.titel); return ppWinVul(); }
     if (t.dataset.bomvink){ bomZet(!bomAan()); return ppWinVul(); }
-    if (t.dataset.koopbom) return ppKoop(BOMMER.id).then(a => { if (a && a.ok){ bomZet(true); ppWinVul(); } });
+    if (t.dataset.koopbom) return ppKoop(PP.merk[BOMMER.id]).then(a => { if (a && a.ok){ bomZet(true); ppWinVul(); } });
     if (t.dataset.huidreset){ huidAfstelReset(t.dataset.huidreset); pp.kijk = 'huid:' + t.dataset.huidreset; return ppWinVul(); }
     if (t.id === 'pphuidkopie'){
       const ta = pvpEl('pphuidtekst'); ta.value = huidAfstelTekst(); ta.classList.add('on'); ta.select();
