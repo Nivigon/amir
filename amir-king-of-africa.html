@@ -19559,9 +19559,10 @@ const KVOOR = {
   kelderAmir: 0.65,
   // het teken dat de kelder open is (kvoorOpen): overdag drie witte reigers die om de punt van het paleis in de verte
   // cirkelen, 's nachts vliegt de dichte vleermuis met z'n tweeën (VLM.duo). midden en rx, ry in pixels van paleis.png (de
-  // top van de middelste toren), span een deel van H (iets groter dan de verre reigers, zodat je ze ziet), v radialen per
-  // seconde; kans: zoveel van de bezoeken aan de Water Court (een knikkerzak, regel 16)
-  teken: { midden: [767, 30], rx: 95, ry: 18, span: 0.03, v: 0.8, reigers: 3, kans: [1, 4] }
+  // top van de middelste toren), span een deel van H (ruim twee keer de verre reigers, zodat het opvalt), v radialen per
+  // seconde (een trage, vaste kring: zo lees je ze niet als de reigers die overtrekken), dik de rand in een deel van H;
+  // kans: zoveel van de bezoeken aan de Water Court (een knikkerzak, regel 16)
+  teken: { midden: [767, 70], rx: 160, ry: 32, span: 0.05, v: 0.6, dik: 1 / 550, reigers: 3, kans: [1, 4] }
 };
 let kvoorImgs = null, kvoorZak = [];
 function kvoorLevel(){ return (level && level.kelderVoor && level.stad && level.stad.gevels && level.stad.gevels[level.kelderVoor.gevel]) ? level.kelderVoor : null; }
@@ -19633,13 +19634,13 @@ function kvoorTrek(){
 }
 function kvoorOpen(){ const C = typeof pvp !== 'undefined' && pvp && pvp.coop; return !!(kvoorLevel() && C && C.wc && C.kt); }
 // de reigers om de punt van het paleis: achter = de helft van de ring achter de toren (voor het paleis getekend), anders
-// de voorste helft (erna). P: het paleis op het scherm (sx, top, ph, en de hoogte van de plaat). 's Nachts niet: dan
+// de voorste helft (erna, en net als het paleis achter het aquaduct in de verte). P: het paleis op het scherm (sx, top, ph, en de hoogte van de plaat). 's Nachts niet: dan
 // vliegt de dichte vleermuis met z'n tweeën (VLM.duo in vlmDichtTeken)
 function kvoorTekenLucht(P, achter){
   if (!kvoorOpen() || vlmAan()) return;
   const T = KVOOR.teken, R = STAD_LUCHT.reiger, k = P.ph / P.bronH, t = stadNu(), span = T.span * H;
   const cx = P.sx + T.midden[0] * k, cy = P.top + T.midden[1] * k;
-  ctx.fillStyle = 'rgb(' + R.kleur.join(',') + ')'; ctx.strokeStyle = R.rand; ctx.lineWidth = Math.max(0.6, H / 900);
+  ctx.fillStyle = 'rgb(' + R.kleur.join(',') + ')'; ctx.strokeStyle = R.rand; ctx.lineWidth = Math.max(1, H * T.dik);
   for (let b = 0; b < T.reigers; b++){
     const h = t * T.v + b * 2 * Math.PI / T.reigers;
     if ((Math.sin(h) > 0) === achter) continue;
@@ -44360,7 +44361,7 @@ function stadAchter(sc, horizonY, groundY){
     const KP = { sx, top: voeten[0] + 0.01 * H - ph, ph, bronH: P.height };
     kvoorTekenLucht(KP, true);                     // het teken van de kelder van voren (KVOOR): de vogels achter de toren
     if (pa > 0){ ctx.globalAlpha = pa; ctx.drawImage(P, sx, voeten[0] + 0.01 * H - ph, pw, ph); ctx.globalAlpha = 1; }
-    kvoorTekenLucht(KP, false);                    // en ervoor
+    kvoorTekenLucht(KP, false);                    // en ervoor (achter het aquaduct in de verte: verderop op het hof zie je ze niet)
   }
   if (grens != null && S.achterBeeld) stadAchterBeeld(S.achterBeeld, V, grensRand, groundY);   // links van de stad: een landschap (Ishmul)
   if (S.lucht && S.lucht.vogels === 'wit'){        // witte reigers in plaats van de gieren (Ishmul); 's nachts slapen ze
