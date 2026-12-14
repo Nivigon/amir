@@ -16,7 +16,7 @@
 # 2,555 keer vergroot was, Grok gaf hem terug op 1,047 keer, en de clips staan op VH/1152 van dat beeld.
 # Keyen: smalle ramp, alleen despill (zoals brutus_sprong.py). Daarna het bandietpalet van kooiman_kleur.py (de jas
 # marineblauw, de broek kaki), net als slepen, slaan, herstellen en de dood: hij moet op de breuk niet van kleur wisselen.
-# Alle sets op een canvas: 560 x 400, grondlijn 382, anker-x 360 (het midden van zijn voeten).
+# Alle sets op een canvas: 680 x 500, grondlijn 482, anker-x 440 (het midden van zijn voeten), met de maat uit GROOT.
 #
 # Gebruik: python3 tools/kooiman_bang.py [map met de vier mp4's]   (daarna gen-klein.py en gen-offline-manifest.py)
 import os, sys, json, glob, subprocess, tempfile
@@ -28,9 +28,13 @@ from kooiman_kleur import maak as bandietpalet   # dezelfde kleuren als slepen, 
 
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.join(HIER, 'enemies/kooiman')
-CANVAS = (560, 400)
-GROND = 382
-ANKER = 360
+CANVAS = (680, 500)
+GROND = 482
+ANKER = 440
+# Zijn maat (14-12-2026, Tom: "kijk kritisch naar zijn formaat"): de clips kwamen ruim 20 procent te klein uit tegen
+# duwen en herstellen, de sets waar hij vandaan komt. Gemeten op de breedte van de tulband (de breedste rij in de
+# bovenste 45 px): duw 101, herstel 103, slepen 113, slaan 118; de clips 79 tot 86. Per set een factor naar ~103.
+GROOT = {'bang': 1.21, 'bidle': 1.20, 'fluit': 1.30, 'wijs': 1.32}
 CLIPS = {
     'bang':  ('kooiman_achteruit_9efb54b1-7b71-46fb-ad75-be15dd0f7d08.mp4', list(range(115, 73, -1)), True),
     'bidle': ('kooiman_idle_259ffb36-acfb-4715-af3c-1043cf1c82e0.mp4', list(range(51, 72)), True),
@@ -104,7 +108,7 @@ def main():
         d = tempfile.mkdtemp()
         subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(bron, mp4), os.path.join(d, '%03d.png')], check=True)
         vh = Image.open(os.path.join(d, '001.png')).height
-        s = 1 / (2.555 * 1.047 * (vh / 1152))
+        s = GROOT[set_] / (2.555 * 1.047 * (vh / 1152))
         sk = [i for i in idx if i not in SMEER.get(set_, set())]
         vx, vy = voeten(lees(d, sk[0])[1])
         drift = 0.0
@@ -132,7 +136,7 @@ def main():
         return np.array(Image.open(L[i]))[..., 3] > 128
     def beste(a, b):
         best = (-1, 0)
-        for dx in range(-90, 91):
+        for dx in range(-110, 111):
             bb = np.roll(b, dx, axis=1)
             iou = (a & bb).sum() / max(1, (a | bb).sum())
             if iou > best[0]: best = (iou, dx)

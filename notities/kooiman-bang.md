@@ -27,17 +27,26 @@ Een level met `brekerKeuze: true` laat op het keuzescherm kiezen: met of zonder 
 Met de speer is dat de Shield Piercer (`spAantal` geeft er een), met de stokken tellen de stokken zelf als schildbreker.
 `brekerNu(j)` beslist per treffer (de geworpen speer `j`). In de sandbox is elk wapen een schildbreker.
 
+## Geluid
+
+Alleen bestaande bestanden: bij het breken de klap op het ijzer (`banClang`) plus `sounds/ton_breek.mp3`
+(`kooiBreekSnd`); als het wrak neerkomt de grondklap van de kooi (`kooiGrondGeluid`, kooihitground); als hij wijst
+een grom (`kooiGrom`, kooigrr); zijn doodskreet bij `dood_bang` al op frame 1 (de pijnscheut zit daar vooraan).
+
 ## Sandbox
 
 Onder Kooiman de knop **Kooi breekt** (`data-spawn="kooiman_kapot"`): een kooiman met `kapot`, elk wapen breekt zijn kooi.
 
 ## De art
 
-- `bang`, `bidle`, `fluit`, `wijs`, `dood_bang` in `enemies/kooiman/`, met de ticks, het canvas (560 x 400, grondlijn
-  382, anker 360) en `roep_frame` in `sprites.json`. Gemaakt met `tools/kooiman_bang.py` uit de Grok-clips in
+- `bang`, `bidle`, `fluit`, `wijs`, `dood_bang` in `enemies/kooiman/`, met de ticks, het canvas (680 x 500, grondlijn
+  482, anker 440) en `roep_frame` in `sprites.json`. Gemaakt met `tools/kooiman_bang.py` uit de Grok-clips in
   `enemies/kooiman/bron/bang/` (zie de kop van dat script voor de clips en frames). In het bandietpalet
   (`kooiman_kleur.py`), net als slepen, slaan, herstellen en de dood.
 - Het wrak: `tools/kooi_kapot.py` uit Grok-post `9cc21f92-4d35-4420-a35a-576f39b9d4e2`.
+- Zijn maat (14-12-2026): de clips kwamen ruim 20 procent te klein uit. Gemeten op de breedte van de tulband (duw
+  101 px, herstel 103, slepen 113, slaan 118; de clips 79 tot 86) en per set rechtgezet met `GROOT` in het script, zodat
+  hij zonder kooi even groot is als met.
 - Ze laden alleen in een level met een `kapot`-kooiman (`kooiBangLaad`), niet bij elke kooiman.
 
 ## Nog open
@@ -45,5 +54,5 @@ Onder Kooiman de knop **Kooi breekt** (`data-spawn="kooiman_kapot"`): een kooima
 - De duw-set (`duw`) heeft nog de oude bronkleuren (teal en blauw), de rest het bandietpalet. Breekt de kooi tijdens
   het duwen (de schildbreker), dan zie je de kleur wisselen. Omkleuren met `kooiman_kleur.py` kan, maar raakt elke
   duel-kooiman: eerst aan Tom vragen.
-- Geen fluitgeluid (er is nog geen bestand); de overgang van duwen naar weglopen is een harde wissel met een flits.
+- Geen fluitgeluid en geen stem voor "Get him!" (er zijn nog geen bestanden); de overgang van duwen naar weglopen is een harde wissel met een flits.
 - Ideeen voor later (Tom, 13-12): hij smeekt op de grond als je dichtbij komt, laat je hem leven dan staat hij weer op.
