@@ -39,6 +39,7 @@ De regels voor wat jij mag neerzetten staan in `notities/regels.md` (regel 7, 12
 | de baviaan (eindbaas in wording) | `BAVIAAN` | notities/baviaan.md |
 | Nyundo (codenaam Brutus), baas van het plein | `BRU` | notities/brutus.md |
 | Murghtaan, de hyenabaas | `MUR`, `MURC` | notities/episodes.md |
+| Baba Ndre, de oude veteraan met schild en knots (ontwerp, nog niet gebouwd) | `NDRE` (voorstel) | notities/baba-ndre.md |
 
 ## Wat voor alle vijanden geldt (kort)
 
