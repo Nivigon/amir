@@ -109,7 +109,7 @@ gaat) glijdt de camera terug naar gewoon (`KV.cam.v`).
 
 ## Co-op: The Caravan (een keer uitspelen)
 
-Op verzoek (13-12-2026) een Co-op map: `MP_KARAVAAN_LEVEL` (Ishmul uit `MP_ISHMUL_LEVEL`, zonder burgers, met de savanne
+Op verzoek (13-12-2026) een Co-op map: `MP_KARAVAAN_LEVEL` (Ishmul uit `MP_ISHMUL_LEVEL`, zonder burgers op de straat van Ishmul; sinds 14-12-2026 staat het volk van Ishmul wel in de Water Court, een veilige plek waar de karavaan nooit komt; met de savanne
 naar links, de leden en opstapjes van Stad 20), in de lobby `karavaan` ("The Caravan (one run)", niet in Random map),
 `MPC_KAARTEN.karavaan` (de instellingen van Ishmul, alleen overdag, `karavaan: true`). Geen rondes: `mpcHostStap` geeft het
 door aan `kvCoopHostStap`. Daar laat de host na een korte adem de karavaan los (`kv.pauze`). Tot 14-12-2026 ging eerst de Water Court open
