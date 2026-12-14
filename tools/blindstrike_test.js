@@ -84,7 +84,13 @@ function speler(opties){
     const st = mentorStation();
     if (!st) return;
     // de speer oprapen
-    if (!spear && spearX != null && !(st.proef && ban && ban.state !== 'dood' && Math.abs(ban.x - world) < 500)){
+    // ligt de speer achter de bandiet en staat hij dichtbij: rol langs hem heen (een rol gaat door hem heen)
+    if (!spear && spearX != null && st.proef && ban && ban.state !== 'dood' && Math.sign(spearX - world) === Math.sign(ban.x - world)
+        && Math.abs(ban.x - world) < 260 && Math.abs(spearX - world) > Math.abs(ban.x - world) && !rol){
+      const k = spearX < world ? 'ArrowLeft' : 'ArrowRight';
+      los(); reeks = [[2, k, true], [40, 'v', 'tik'], [1, k, false]]; return;
+    }
+    if (!spear && spearX != null){
       if (Math.abs(world - spearX) > 20){ toets(world > spearX ? 'ArrowLeft' : 'ArrowRight', true); toets(world > spearX ? 'ArrowRight' : 'ArrowLeft', false); return; }
       los(); tik('e'); wacht = 30; return;
     }
