@@ -7,11 +7,14 @@ Ze vervangen de oude savanneplanten. Hoogtes staan in Amir-hoogtes (`h` in PROPS
 
 ## Bewegende planten (wind, door Grok geanimeerd, niet door de engine gebogen)
 
+Sinds 14-12-2026 staan ze in het spel stil: PROPS zonder `wind`, alleen het stille plaatje (geheugen en lag in The Raid,
+zie `notities/besluiten.md`). De sheets blijven hier voor later.
+
 Per plant vier sheets plus een stilstaand plaatje. Sheets: 8 kolommen, 12 fps, ping-pong lus.
 
 | Soort | Bestanden | Frame (px) | h | sink | Frames kalm_r / kalm_l / sterk_r / sterk_l |
 |---|---|---|---|---|---|
-| Parasol-acacia (staat sinds 14-12-2026 stil: in PROPS zonder `wind`, alleen `acacia_still.png`; de sheets blijven voor later) | `acacia12_{kalm_r,kalm_l,sterk_r,sterk_l}.png`, still `acacia_still.png` | 1000x390 | 3.0 | 0.01 | 46 / 35 / 60 / 55 |
+| Parasol-acacia | `acacia12_{kalm_r,kalm_l,sterk_r,sterk_l}.png`, still `acacia_still.png` | 1000x390 | 3.0 | 0.01 | 46 / 35 / 60 / 55 |
 | Struik A | `struik12_A_*.png`, `struik12_A_still.png` | 480x298 | 1.711 | 0.03 | 48 / 34 / 39 / 48 |
 | Struik B | `struik12_B_*` | 480x298 | 1.779 | 0.03 | 48 / 38 / 39 / 43 |
 | Struik C | `struik12_C_*` | 480x298 | 1.71 | 0.03 | 39 / 45 / 39 / 46 |
