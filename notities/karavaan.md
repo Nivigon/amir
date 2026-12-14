@@ -63,8 +63,8 @@ rij). Nu houdt de kar de golf tegen (`KV.klap`):
   de rand neer, dan houdt hij meteen op (`gkInslag`, `tegenKar`, in het bericht `gk` als `kk`). Begint de golf naast de
   kar (Amir staat er zelf naast), dan rolt hij gewoon langs. Een klap van een dak telt niet.
 - **Wat je ziet en hoort** (`kvKarKlap`, bij iedereen die de golf ziet): het stof spuit omhoog langs de kar en een beetje
-  terug naar de klap, niet naar voren (`kvKarPluim`; de gewone pluim van de kam blijft weg), de kar wipt even (`kv.wip`,
-  `kvHobbel`), wat schok, stof bij de wielen, en de geluiden van de kar: `hobbel.mp3` en een van de drie kraken (een
+  terug naar de klap, niet naar voren (`kvKarPluim`; de gewone pluim van de kam blijft weg), de kar wipt en trilt even (`kv.wip`,
+  `kvHobbel`, `kvSchud`; geen extra schermschok, die geeft de grondklap zelf al), stof bij de wielen, en de geluiden van de kar: `hobbel.mp3` en een van de drie kraken (een
   knikkerzak, `kivZak('kv_klap')`) via `kvWielSpeel`.
 - **De kar schuift** een klein stukje van de klap weg en rolt uit (`kv.duw`, ongeveer `v / rem` = 0,15 Amir); de wielen
   draaien mee. Alleen bij de host, de plek gaat met `kvs` mee naar de gasten. De gevallen dissel, de zakken en de kooitjes
@@ -109,7 +109,7 @@ gaat) glijdt de camera terug naar gewoon (`KV.cam.v`).
 
 ## Co-op: The Caravan (een keer uitspelen)
 
-Op verzoek (13-12-2026) een Co-op map: `MP_KARAVAAN_LEVEL` (Ishmul uit `MP_ISHMUL_LEVEL`, zonder burgers, met de savanne
+Op verzoek (13-12-2026) een Co-op map: `MP_KARAVAAN_LEVEL` (Ishmul uit `MP_ISHMUL_LEVEL`, zonder burgers op de straat van Ishmul; sinds 14-12-2026 staat het volk van Ishmul wel in de Water Court, een veilige plek waar de karavaan nooit komt; met de savanne
 naar links, de leden en opstapjes van Stad 20), in de lobby `karavaan` ("The Caravan (one run)", niet in Random map),
 `MPC_KAARTEN.karavaan` (de instellingen van Ishmul, alleen overdag, `karavaan: true`). Geen rondes: `mpcHostStap` geeft het
 door aan `kvCoopHostStap`. Daar laat de host na een korte adem de karavaan los (`kv.pauze`). Tot 14-12-2026 ging eerst de Water Court open

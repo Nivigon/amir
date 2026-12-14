@@ -2,10 +2,31 @@
 
 Stand 14-12-2026. **In het spel**: aanbouw 2 (driehoekjesband) met de dichte kelder ervoor staat in de Water Court van
 Ishmul, rechts tegen het losse huis (gevel 3), in een nieuw stuk tussen dat huis en de stenen brug (de Water Court is daarvoor
-600 langer gemaakt, zie `notities/multiplayer.md`). De kelder is dicht. Alleen de designer (de rol in de testers-Sheet,
+400 langer gemaakt, zie `notities/multiplayer.md`). De kelder is dicht. Alleen de designer (de rol in de testers-Sheet,
 `ppDesigner`) ziet er een E en gaat erin, naar een eenvoudige kamer ver van de straat (`WC.kelder`, -27000 tot -29200);
-de deur rechts in die kamer brengt hem met E terug voor de kelder. Voor de anderen is er geen E, en wie in de kamer is
+de deur rechts in die kamer brengt hem met E terug voor de kelder, en de boogdeur ernaast (op verzoek, 14-12-2026) met E
+naar de winkel van Duka, direct voor de toonbank (een gewone `bogen`, zoals de boog van de achterkamer, met `naar`
+`MPC_WINKEL_KAMER.toonbank + 60`: daar opent E de winkel). Voor de anderen is er geen E, en wie in de kamer is
 staat voor hen uit beeld (zoals in de winkel). De open stand zit nog niet in het spel.
+
+## Het teken: de kelder open voor iedereen
+
+Op verzoek (14-12-2026), een geheim voor de testers. Bij elk bezoek aan de Water Court trekt de host uit een knikkerzak
+(`kvoorTrek`, `KVOOR.teken.kans`, 1 op 4) of de kelder open is, en stuurt het mee met `winkel` en `arnUit` (`kt`, in
+`pvp.coop.kt`). Is hij open (`kvoorOpen`), dan kan iedereen erin tot de Water Court dichtgaat (`wcDicht` zet `kt` terug).
+**Er staat geen E in beeld** (`verstopt` in `kvoorEBij`): wie het weet, gaat voor de kelder staan en drukt E. Alleen de
+designer ziet de E, en hij kan er altijd in.
+
+Het teken staat niet bij de kelder:
+- **Overdag** cirkelen drie witte reigers om de punt van de middelste toren van het paleis in de verte
+  (`kvoorTekenLucht`, vanuit `stadAchter`, met de parallax van het paleis; de helft van de ring achter de toren komt voor
+  het paleis, de andere helft erna). Je ziet het vanaf het plein van Ishmul en het begin van de Water Court; verder op het
+  hof staat het aquaduct ervoor.
+- **'s Nachts** (`vlmAan`: de nacht, de diepe nacht en Clear night) geen reigers bij het paleis: de vleermuis die af en toe
+  over de straat schiet vliegt dan met z'n tweeën, vlak bij elkaar, en vaker, met twee keer het fladdergeluid gestaffeld
+  (`VLM.duo`, zie "de vleermuizen" in `notities/stad.md`). In de diepe nacht hoor je ze vooral.
+
+Niet in de README: het is een geheim.
 
 ## In de code (`KVOOR`)
 
@@ -13,7 +34,7 @@ staat voor hen uit beeld (zoals in de winkel). De open stand zit nog niet in het
   schermmaat), een stukje erachter (`KVOOR.achter`) met een zachte schaduw in de binnenhoek; de kelder staat midden voor
   het zichtbare deel. Beide op de muurvoet (de looplijn min `stadStoepH`), getekend na de stoep, achter kramen en
   personages (`kvoorTeken`).
-- De kamer: een `binnen` zonder deur naar de straat (`gevel: null`) met `kelderVoor: true` en een sierdeur. `kvoorEBij`
+- De kamer: een `binnen` zonder deur naar de straat (`gevel: null`) met `kelderVoor: true`, een sierdeur en een boog naar de winkel. `kvoorEBij`
   (buiten, in `binnenEBij`) en `kvoorUitBij` (binnen) geven een gewone `in`/`uit`, dus de fade en de E zijn die van een deur.
   `readLevel` neemt `kelderVoor` over, op het level en op de kamer.
 - De plaatjes: `design/stad/aanbouw/aanbouw_b.png` en `design/stad/kelder_voor/dicht.png` uit `tools/kelder_voor_knip.py`
@@ -78,7 +99,7 @@ twee aanbouwen nog niet.
 ## Nog te doen
 
 - De open stand in het spel (op hetzelfde kader als dicht, zie boven), met particles of licht uit het gat.
-- Wie er later in mag dan de designer, en wat er in de kamer komt (nu een kale kamer met een raam).
+- Wie er later in mag dan de designer, en wat er in de kamer komt (nu een kale kamer met een raam en twee deuren).
 
 ## Lessen voor Grok (voor het logboek van de skill grok-environment-asset)
 
