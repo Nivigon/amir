@@ -60979,7 +60979,7 @@ function kooiBreek(s){
   kooiSet(s, 'bang'); s.roepT = KOOI_BANG.eersteRoep; s.mijnBan = s.mijnBan || [];
   if (s.hpBalk){ s.hp = 1; s.maxHp = 1; }                 // zonder kooi een klap dood, ook met de health-balk
   s.inv = 0.35; s.flash = 0.25; s.knock = (s.x < playerX() ? -1 : 1) * KOOI_KNOCK;
-  banClang(s.x); banStemSpeel(kooiBreekSnd, 0.8);           // de klap op het ijzer en het hout dat kraakt; de dreun komt als het wrak landt (kooiWrakStap)
+  banClang(s.x); banStemSpeel(kooiBreekSnd, 0.8); kooiPijn();           // de klap op het ijzer en het hout dat kraakt; de dreun komt als het wrak landt (kooiWrakStap)
   shake = Math.max(shake, 0.22); hitstop = Math.max(hitstop, 0.05);
   puffWorld(s.x + s.face * voor * kS, 10, 0, 1.0, s.base || 0);
   hits++; hitsEl.textContent = hits;
@@ -60988,7 +60988,7 @@ function kooiBreek(s){
 // af en slaat (de nadering van het duel), en zijn kooi kan breken (Test 109, de sandboxknop Kooi breekt)
 function kooiKapotZet(k){
   kooiBangLaad();
-  k.kapot = true; k.duel = true; k.vogel = false; k.vogelGedaan = true; k.slagen = 1; k.geroepen = true;
+  k.kapot = true; k.duel = true; k.vogel = false; k.vogelGedaan = true; k.slagen = 1; k.geroepen = false;
   kooiSet(k, 'duw');
 }
 // welke set hij nu echt speelt: de dood zonder kooi heet in de staat gewoon 'dood' (zodat de rest van het spel hem als
@@ -61022,7 +61022,9 @@ function kooiBangStap(s, dt, plats, cliff){
   if (s.state === 'wijs'){
     kooiAnim(s, dt);
     if (!s.geroepen2 && s.frame >= KOOI_BANG.roepFrame){
-      s.geroepen2 = true; s.roepTekstT = KOOI_BANG.tekstT; kooiGrom(s.x);
+      s.geroepen2 = true; s.roepTekstT = KOOI_BANG.tekstT;
+      const r = KOOI_ROEPLIJN[(s.roepNr || 0) % KOOI_ROEPLIJN.length]; s.roepNr = (s.roepNr || 0) + 1;   // om de beurt, geen toeval
+      s.roepTekst = r.tekst; banStemSpeel(r.snd(), KOOI_ROEP_VOL);
       const bx = s.x - naarJe * (W / viewZoom()) * 0.62;  // uit de rand van het beeld achter hem
       const b = makeBandiet(bx, bx > playerX() ? 1 : -1, false, false, false, false, false, null, null);
       b.base = terrainH(bx); bandieten.push(b); s.mijnBan.push(b);
@@ -61041,12 +61043,29 @@ function kooiRoepTekst(sx, topY, s, scale){
   ctx.globalAlpha = Math.min(1, f / 0.25);
   ctx.font = '900 ' + fs.toFixed(0) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   ctx.lineWidth = Math.max(3, fs * 0.22); ctx.strokeStyle = 'rgba(20,12,6,0.9)'; ctx.fillStyle = '#ffe08a';
-  ctx.strokeText('Get him!', sx, topY - ah * 0.17 - op); ctx.fillText('Get him!', sx, topY - ah * 0.17 - op);   // boven de health-balk
+  const t = s.roepTekst || 'Dinner time!';
+  ctx.strokeText(t, sx, topY - ah * 0.17 - op); ctx.fillText(t, sx, topY - ah * 0.17 - op);   // boven de health-balk
   ctx.restore();
 }
 // de geluiden zonder kooi (14-12-2026): het breken is de ton die breekt (sounds/ton_breek.mp3), het wrak dat neerkomt
 // de bekende grondklap van de kooi (kooihitground), en als hij een bandiet op je afstuurt gromt hij (kooigrr)
 const kooiBreekSnd = banStemmen('sounds/ton_breek.mp3', 1);
+// geraakt: de pijnkreet van de mannen (banditpijn, het begin van de doodskreet), op zijn eigen lagere toon (0,82, als
+// bij het stof in zijn ogen)
+let kooiPijnSnd = null;
+function kooiPijn(){
+  if (!wantSound) return;
+  if (!kooiPijnSnd) kooiPijnSnd = banStemmen('sounds/banditpijn.mp3', 2);
+  const a = kooiPijnSnd.pool[kooiPijnSnd.beurt++ % kooiPijnSnd.pool.length];
+  try { a.currentTime = 0; } catch (e){}
+  a.volume = 0.95; a.preservesPitch = false; a.playbackRate = 0.82; a.play().catch(() => {});
+}
+// als hij een bandiet op je afstuurt: zijn eigen zinnen, om de beurt, met de tekst boven zijn hoofd
+const KOOI_ROEPLIJN = [
+  { tekst: 'Dinner time!', snd: () => kooiDinnerSnd },
+  { tekst: 'Weak boy!',    snd: () => kooiRoepSnd[1] },
+  { tekst: 'Down you go!', snd: () => kooiRoepSnd[0] },
+];
 function kooiWrakStap(dt){
   const W_ = KOOI_BANG.wrak;
   for (let i = kooiWrakken.length - 1; i >= 0; i--){
@@ -61587,7 +61606,7 @@ function hitKooiman(s){
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): dubbel
   hits++; hitsEl.textContent = hits; gifRaak(s, 'kooiman');
   s.knock = (s.x < playerX() ? -1 : 1) * KOOI_KNOCK;   // altijd bij jou vandaan
-  if (s.hp > 0){ s.inv = KOOI_INV_T; s.flash = 0.3; return true; }
+  if (s.hp > 0){ s.inv = KOOI_INV_T; s.flash = 0.3; kooiPijn(); return true; }
   kooiSet(s, 'dood'); s.alpha = 1; s.flash = 0.25; s.knock = 0; s.doodGeluid = false;   // de dood-animatie, met de witte flits op frame 0 (zoals de bandiet); in de plek blijven, niet wegglijden
   puffWorld(s.x, 7, 0, 1.0, s.base || 0);
   vijandDood(false, s);

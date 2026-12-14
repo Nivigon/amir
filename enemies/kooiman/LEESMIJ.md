@@ -157,6 +157,6 @@ uit `deur_dicht.mp4` (frames 1 tot 19), met de scharnieren op dezelfde rail van 
 ## Zonder kooi (2026-12-14, Test 109)
 
 De kooiman die zijn kooi verliest (`kapot` in de spawn): `bang` (achteruit, lus), `bidle` (paraat, lus), `fluit` (op
-zijn vingers), `wijs` ("Get him!", `roep_frame` in sprites.json) en `dood_bang` (de dood zonder kooi), plus het wrak
+zijn vingers), `wijs` (hij roept een van zijn zinnen, `roep_frame` in sprites.json) en `dood_bang` (de dood zonder kooi), plus het wrak
 `kooi/kooi_kapot.png`. Gemaakt met `tools/kooiman_bang.py` en `tools/kooi_kapot.py` uit de Grok-bronnen in
 `bron/bang/`. Zie notities/kooiman-bang.md.
