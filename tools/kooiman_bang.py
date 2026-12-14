@@ -125,8 +125,9 @@ def main():
         if set_ == 'fluit': ticks = {len(beelden) - 1: 14}                        # het fluiten even vasthouden
         if set_ == 'wijs':
             ticks = {sk.index(27): 12}                                            # het wijzen even vasthouden
-            extra = {'roep_frame': sk.index(18), 'note': 'op roep_frame komt "Get him!" en de bandiet'}
-        if set_ == 'bang': extra = {'root_motion_px_per_frame': 6.6, 'note': 'clip achterstevoren: hij stapt naar rechts'}
+            extra = {'roep_frame': sk.index(18), 'note': 'op roep_frame komen zijn roep en de bandiet'}
+        if set_ == 'bang': extra = {'root_motion_px_per_frame': round(6.6 * GROOT['bang'], 1),   # 6,6 gemeten op de oude maat
+                                   'note': 'clip achterstevoren: hij stapt naar rechts'}
         schrijf(meta, set_, beelden, loop, ticks, extra)
     # uitlijnen: de sets schakelen in elkaar over, dus per set een vaste verschuiving zodat het lijf op de overgang
     # stil blijft staan (maximale overlap van het silhouet). bidle is de maat; fluit sluit aan op bidle, wijs op het
