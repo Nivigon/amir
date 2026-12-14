@@ -125,7 +125,7 @@ Het level: `arenaMeester: {arena, les: 'slangen'}` (TUT_3, onder Rites of the Hu
   `arnSpawnPoort`, uit het donker met `amIn`) en het hek zakt na `AM_LES.dicht` s weer dicht. Ronde 1 een Nightfang (`zwart`)
   uit het midden, ronde 2 twee Moonwind Vipers (`knock`) uit het midden en links, ronde 3 een groep van drie Stoneglow
   (`fosfor`) uit het midden. Slangen blijven tussen de zijpoorten (`arnVijandKlem`, ook in de les).
-- **Gewonnen**: alles dood is Round won! (de laatste: Snake Pit conquered!, en het vinkje met `tutGehaald(2)`), de ronde telt
+- **Gewonnen**: alles dood is Round won! (de laatste: Snake Pit conquered!, en het vinkje met `tutGehaald(TUT_LEVELS.indexOf(TUT_3))`), de ronde telt
   in `AM_LES.sleutel` (localStorage), en na `wonNa` s de winregel en de keuzelijst: dezelfde slang, de volgende, of een eerdere.
 - **Dood**: geen doodscherm (`amirSterf` en `neerStap` slaan het over). Na de val (`doodNa` s) een `restart`; `amLesBouw` houdt
   de ronde vast en hij zegt "Don't worry, little one. Try again!" met meteen Ready?.
