@@ -20205,7 +20205,8 @@ function skE(bx, y, scale, voortgang){
 // alarm slaat lopen ze in formatie mee (kvLid, vanuit hun eigen update in de rust van het zicht) en staan ze stil bij
 // de stop. Ziet een lid Amir, of wordt er een geraakt of gedood, dan is het alarm (kvAlarm): de kar remt, iedereen is
 // wakker en het zijn gewone vijanden. De hyena's lopen voorlopig los voor de kar, alsof ze trekken (het tuig komt later).
-// Het wielgeluid is sounds/takelen.mp3, herhaald zolang de kar rijdt, zachter op afstand.
+// Het wielgeluid (KV.wiel, kvWielStap) komt uit sounds/karavaan/: een rollende loop via de AudioContext, op de
+// brug overvloeiend naar een tweede, met kraken en een hobbel erbovenop, en start en stop bij vertrek en remmen.
 const KV = {
   hoog: 1.3,                   // zo hoog is de plaat van een kar, in Amir (beide karren 395 px hoog: dezelfde wielen)
   // twee karren (op verzoek, 13-12-2026): de grote voor drie of vier hyena's, de kleine voor twee of minder (kvKarKies).
@@ -20237,7 +20238,20 @@ const KV = {
   wacht: 2,                    // zo lang na de start van het level vertrekt hij (s)
   natuur: { ban: 216, krb: 115, schb: 300, hy: 170, zwm: 100, kooi: 120, rei: 134 },   // de eigen snelheid van elke loopset (wereld-px/s), voor het tempo van de benen
   dreig: 0.5,                  // het tempo van de dreig-idle van een hyena als de kar stilstaat
-  geluid: 0.7,                 // het wielgeluid vlakbij
+  // het wielgeluid (sounds/karavaan/, zie de README daar; 14-12-2026). De loops rol_zand en rol_brug lopen naadloos via de
+  // AudioContext (een AudioBufferSourceNode met loop), dus via volMaster en de schuif Sounds. Volume en toonhoogte gaan
+  // mee met kv.v, zachter op afstand (KV.hoor). Op de brug van Ishmul (kvOpBrug) vloeit zand over naar brug (in xf s). Om de
+  // tussen[0] tot tussen[1] s een geluid uit een knikkerzak (regel 16): de drie kraken twee keer, de hobbel een keer.
+  // vol: per bestand, want ze zijn niet even hard gemixt; vlak: het geheel vlakbij
+  wiel: { dir: 'sounds/karavaan/', vlak: 1,
+          vol: { rol_zand: 1.1, rol_brug: 1.0, kraak1: 1.0, kraak2: 1.0, kraak3: 1.0, hobbel: 0.85, start: 1.0, stop: 0.9 },
+          toon: [0.94, 1.03],              // de toonhoogte van de loops (playbackRate) bij stilstand en op volle snelheid
+          inloop: 1.2,                     // zo lang komt de loop op bij vertrek (start.mp3 rolt zelf al aan)
+          xf: 0.6, tussen: [1.6, 4.2],
+          zak: ['kraak1', 'kraak2', 'kraak3', 'kraak1', 'kraak2', 'kraak3', 'hobbel'],
+          // het lichte stof rond de wielen: zoveel wolkjes per wiel per s op volle snelheid, de maat, hoe dicht, bij het remmen
+          // zoveel keer meer (de wielen slepen); op de brug (steen) maar een deel
+          stof: { n: 12, maat: 2, a: 0.85, rem: 1.6, brug: 0.3, kleur: 'rgba(184,138,88,' } },   // kleur: de zandkleurige kern (zoals stofWolk)
   hoor: 1.4,                   // tot zoveel schermbreedtes ver hoor je de wielen nog
   diep: 0.035,                 // zoveel Amir hoger staat een lid aan de verre kant (kvAchter)
   // stap 2: de melding en de tijdelijke opstapjes naar de daken (opblokken met kv: true): ze komen met de melding, en
@@ -20271,10 +20285,10 @@ let kv = null, kvZakImg = null, kvKooiImg = null;
 const kvImgs = {};                                 // per kar (KV.karren) een plaat
 const kvDisselSnd = geluidAan(new Audio('sounds/houtraak.mp3'));   // de dissel valt op de grond
 kvDisselSnd.preload = 'auto';
-const kvSnd = geluidAan(new Audio('sounds/takelen.mp3'));
-kvSnd.loop = true; kvSnd.preload = 'auto';
-let kvSndAan = false;
+// het wielgeluid: de buffers (kvWielLaad), de twee loops als ze lopen, en de stand (kvWielStap)
+const kvW = { buf: {}, laadt: false, loop: null, mix: 0, op: 0, wacht: 0, fase: null, v: 0, alarm: false, remGehad: true, stofT: 0 };
 function kvLaad(){
+  kvWielLaad();
   for (const k in KV.karren) if (!kvImgs[k]) kvImgs[k] = zetBron(new Image(), KV.karren[k].src, () => console.warn('ontbreekt: ' + KV.karren[k].src));
   if (!kvZakImg) kvZakImg = zetBron(new Image(), KV.zak.src, () => console.warn('ontbreekt: ' + KV.zak.src));
   for (const k of KV.zak.soorten) slangLaad(k);    // de slangen uit de zakken: alle soorten, want de zak trekt pas bij het alarm
@@ -20526,6 +20540,7 @@ function kvUpdate(dt){
     kv.t += dt;
     const vertrek = kv.opDak ? kv.klaarT >= KV.dak.klaar : kv.t >= KV.wacht;   // pas als iedereen laag op een dak ligt, hoe lang het ook duurt
     if (vertrek){ kv.fase = 'rij'; kv.v = KV.v; kvStart(); }
+    kvWielStap(dt);                                // ziet het vertrek (start.mp3)
     return;
   }
   if (!kv.alarm) for (const m of kv.leden){
@@ -20547,9 +20562,7 @@ function kvUpdate(dt){
     kv.x += kv.dir * stap; kv.afst += stap;
     if ((!kv.alarm && rest - stap < 0.5) || kv.v <= 0){ kv.v = 0; kv.fase = 'staat'; }
   }
-  // het wielgeluid: zolang hij rijdt, zachter als hij verder weg is (en uitgedoofd met het remmen)
-  const ver = Math.abs(kv.x - world) / (W / Math.max(0.01, viewZoom()) * KV.hoor);
-  kvGeluid(kv.v > 1 ? KV.geluid * Math.max(0, 1 - ver) * Math.min(1, kv.v / (KV.v * 0.35)) : 0);
+  kvWielStap(dt);                                  // het wielgeluid en het stof rond de wielen
 }
 // de camera van stap 4: alleen zolang Amir verstopt op een dak ligt, de kar er is en er geen alarm is
 function kvCamAan(){ return !!(kv && kv.verstopt && kv.fase !== 'wacht' && !kv.alarm && !sandbox); }
@@ -20627,8 +20640,7 @@ function kvGastStap(dt){
   kv.tt += dt;
   kvDakStap(dt);
   kv.verstopt = kvOpDak();
-  const ver = Math.abs(kv.x - world) / (W / Math.max(0.01, viewZoom()) * KV.hoor);
-  kvGeluid(kv.v > 1 ? KV.geluid * Math.max(0, 1 - ver) * Math.min(1, kv.v / (KV.v * 0.35)) : 0);
+  kvWielStap(dt);                                  // ook een gast hoort de wielen, met de stand van de host
 }
 // stap 3: de meldingen op het dak en de klok tot iedereen laag ligt (alleen zolang de kar nog niet vertrokken is)
 function kvDakStap(dt){
@@ -20657,11 +20669,125 @@ function kvTrapAlfa(){
   if (kv.trapUitT == null || kv.tt < kv.trapUitT) return aan;   // (wie erop staat valt er niet af: zie opblokPlats)
   return Math.max(0, aan * (1 - (kv.tt - kv.trapUitT) / T.uit));
 }
-function kvGeluid(vol){
-  if (vol > 0.01 && wantSound && !paused){
-    if (!kvSndAan){ kvSndAan = true; try { kvSnd.currentTime = 0; } catch (e){} const p = kvSnd.play(); if (p && p.catch) p.catch(() => {}); }
-    kvSnd.volume = Math.min(1, vol);
-  } else if (kvSndAan){ kvSndAan = false; try { kvSnd.pause(); } catch (e){} }
+// ---- het wielgeluid van de kar (KV.wiel) ----
+// De buffers komen met fetch binnen (ook offline, via de service worker); de loops zijn WAV, want een MP3 heeft aan het
+// begin en eind een stukje stilte van de encoder en dat geeft bij herhalen een gaatje.
+function kvWielLaad(){
+  if (kvW.laadt) return;
+  const ac = geluidAc(true); if (!ac) return;
+  kvW.laadt = true;
+  for (const k in KV.wiel.vol){
+    const src = KV.wiel.dir + k + (k.startsWith('rol_') ? '.wav' : '.mp3');
+    fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, nee) => { const p = ac.decodeAudioData(ab, ok, nee); if (p && p.catch) p.catch(nee); }))
+      .then(buf => { kvW.buf[k] = buf; })
+      .catch(() => console.warn('ontbreekt: ' + src));
+  }
+}
+// staat de kar (zijn midden) op een brug? De brug van Ishmul waar hij stopt (een rivier met brug: true, met de oever
+// erbij, zie BRUG) en de stenen boogbrug (boog: true, over de breedte van de deklijst)
+function kvOpBrug(x){
+  for (const o of waterenLijst()){
+    if (o.k !== 'rivier') continue;
+    let l, r;
+    if (o.brug){ const w = o.w || 240, d = BRUG.oever * kvAw(); l = o.x - w / 2 - d; r = o.x + w / 2 + d; }
+    else if (o.boog){ const k = o.w / BOOG.gat; l = o.x + (BOOG.dek[0][0] - BOOG.mid) * k; r = o.x + (BOOG.dek[BOOG.dek.length - 1][0] - BOOG.mid) * k; }
+    else continue;
+    if (x >= l && x <= r) return true;
+  }
+  return false;
+}
+// hoe hard je hem hoort: vlakbij 1, op KV.hoor schermbreedtes niets meer
+function kvWielVer(x){ return Math.max(0, 1 - Math.abs(x - world) / (W / Math.max(0.01, viewZoom()) * KV.hoor)); }
+// een kort geluid (kraak, hobbel, start, stop) via de AudioContext
+function kvWielSpeel(k, ver){
+  const ac = kvW.buf[k] && wantSound && !paused ? acLoopt() : null;
+  const vol = KV.wiel.vlak * KV.wiel.vol[k] * ver;
+  if (!ac || vol < 0.01) return;
+  const g = ac.createGain(); g.gain.value = vol; g.connect(ac.destination);
+  const s = ac.createBufferSource(); s.buffer = kvW.buf[k]; s.connect(g);
+  s.onended = () => { try { g.disconnect(); } catch (e) {} };
+  s.start();
+}
+// de twee loops (zand en brug) samen aan, elk met een eigen gain; ze lopen naast elkaar, de mix kiest wat je hoort
+function kvLoopAan(ac){
+  const L = { g: {}, s: {} };
+  for (const k of ['rol_zand', 'rol_brug']){
+    const g = ac.createGain(); g.gain.value = 0; g.connect(ac.destination);
+    const s = ac.createBufferSource(); s.buffer = kvW.buf[k]; s.loop = true; s.connect(g);
+    s.start(0, k === 'rol_brug' ? 3.1 : 0);       // de brug op een andere plek in de lus: niet dezelfde tik tegelijk
+    L.g[k] = g; L.s[k] = s;
+  }
+  return L;
+}
+// een glijdende waarde vasthouden waar hij nu is, voor een nieuw doel (anders springt hij terug naar het vorige doel)
+function kvHou(p, t){ if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else p.cancelScheduledValues(t); }
+function kvLoopUit(){
+  const L = kvW.loop; if (!L) return;
+  kvW.loop = null;
+  const ac = geluidAc(), t = ac ? ac.currentTime : 0;
+  for (const k in L.s){
+    try { kvHou(L.g[k].gain, t); L.g[k].gain.setTargetAtTime(0, t, 0.04); L.s[k].stop(t + 0.25); } catch (e) {}
+    L.s[k].onended = () => { try { L.g[k].disconnect(); } catch (e) {} };
+  }
+}
+// alles stil (pauze, herstart, geen karavaan); 0 voor de oude aanroepen
+function kvGeluid(){ kvLoopUit(); }
+// per beeld, bij de host en bij een gast (de stand komt dan uit kvVan): de loop met volume en toonhoogte op kv.v, de
+// overgang naar de brug, start en stop, de kraken en het stof rond de wielen
+function kvWielStap(dt){
+  const Wl = KV.wiel, rijdt = kv.v > 1, ver = kvWielVer(kv.x);
+  // de overgangen: vertrek (wacht naar rij), en het remmen (de snelheid zakt, of het alarm valt terwijl hij rijdt)
+  if (kv !== kvW.kv){ kvW.kv = kv; kvW.fase = kv.fase;  kvW.v = kv.v; kvW.alarm = kv.alarm; kvW.remGehad = kvW.fase !== 'rij'; kvW.op = 0; kvW.mix = kvOpBrug(kv.x) ? 1 : 0; kvW.wacht = Wl.tussen[0]; }
+  if (kvW.fase === 'wacht' && kv.fase === 'rij'){ kvWielSpeel('start', ver); kvW.remGehad = false; kvW.op = 0; }
+  if (!kvW.remGehad && kvW.v > 1 && ((kv.alarm && !kvW.alarm) || kv.v < KV.v * 0.97 && kv.v < kvW.v)){
+    kvW.remGehad = true; kvWielSpeel('stop', ver);
+  }
+  const remt = kvW.remGehad && rijdt;
+  kvW.fase = kv.fase; kvW.v = kv.v; kvW.alarm = kv.alarm;
+  // de overgang naar de stenen brug en terug
+  const naar = kvOpBrug(kv.x) ? 1 : 0;
+  kvW.mix += Math.sign(naar - kvW.mix) * Math.min(Math.abs(naar - kvW.mix), dt / Wl.xf);
+  kvWielStof(dt, remt);
+  // de loop: alleen zolang hij rijdt; na het remmen (ook bij alarm) stil zodra hij staat
+  const k = Math.min(1, kv.v / KV.v);
+  if (rijdt) kvW.op = Math.min(1, kvW.op + dt / Wl.inloop);
+  const vol = rijdt ? Wl.vlak * ver * Math.pow(k, 0.7) * (0.35 + 0.65 * kvW.op) : 0;
+  const ac = vol > 0.005 && wantSound && !paused && kvW.buf.rol_zand && kvW.buf.rol_brug ? acLoopt() : null;
+  if (!ac){ kvLoopUit(); return; }
+  if (!kvW.loop) kvW.loop = kvLoopAan(ac);
+  const t = ac.currentTime, toon = Wl.toon[0] + (Wl.toon[1] - Wl.toon[0]) * k;
+  const m = { rol_zand: Math.cos(kvW.mix * Math.PI / 2), rol_brug: Math.sin(kvW.mix * Math.PI / 2) };   // gelijke kracht
+  for (const n in m){
+    const g = kvW.loop.g[n].gain, r = kvW.loop.s[n].playbackRate;
+    kvHou(g, t); g.setTargetAtTime(vol * Wl.vol[n] * m[n], t, 0.05);
+    kvHou(r, t); r.setTargetAtTime(toon, t, 0.1);
+  }
+  // de kraken en af en toe een hobbel, met een wisselende tussentijd (geen metronoom)
+  if ((kvW.wacht -= dt) <= 0){
+    kvW.wacht = Wl.tussen[0] + Math.random() * (Wl.tussen[1] - Wl.tussen[0]);
+    kvWielSpeel(kivZak('kv_wiel', Wl.zak), ver * (0.5 + 0.5 * k));
+  }
+}
+// het lichte stof rond de wielen: meer naarmate hij harder rijdt, meer bij het remmen (naar voren, de wielen slepen),
+// weinig op de stenen brug, niets als hij stilstaat of ver uit beeld is
+function kvWielStof(dt, remt){
+  const S = KV.wiel.stof;
+  if (!(kv.v > 1) || kvWielVer(kv.x) <= 0){ kvW.stofT = 0; return; }
+  const k = kv.v / KV.v, n = S.n * k * (remt ? S.rem : 1) * (1 - kvW.mix * (1 - S.brug));
+  kvW.stofT += dt * n;
+  if (kvW.stofT < 1) return;
+  kvW.stofT -= 1;
+  const B = KV.hoog * kv.kar.w / kv.kar.h * kvAw();
+  const kick = (remt ? 0.3 : -0.35) * kv.dir * kv.v;   // rijdend naar achteren, remmend naar voren (de wielen slepen)
+  for (const fx of kv.kar.wielen){                 // zoals het loopstof van de bandiet (banLoopStof): laag, en het blijft even hangen
+    const wx = kv.x + kv.dir * (fx - 0.5) * B, b = vloerBij(wx, 0);
+    if (inGap(wx) || waterDepthAt(wx, b) > 0.2) continue;
+    wdust.push({ wx: wx + (Math.random() - 0.5) * 40, y: -4 - Math.random() * 10, base: b, kleur: S.kleur,
+                 vx: kick * (0.6 + Math.random() * 0.6), vy: -12 - Math.random() * 26,
+                 r: (9 + Math.random() * 8) * S.maat, a: S.a, zweef: 9,
+                 life: 0.5 + Math.random() * 0.4, age: 0, rot: Math.random() * 6.28 });
+  }
 }
 // een lid van de karavaan in de rust van het zicht: meelopen in formatie, of stilstaan bij de stop. Geeft true als
 // dit de beurt was (de eigen update stopt dan); na het alarm doet het niets meer

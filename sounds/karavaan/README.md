@@ -1,8 +1,8 @@
 # Geluid van de kar (karavaan)
 
 Nieuw wielgeluid voor de kar van de karavaan (`KV`, zie `notities/karavaan.md`), en bruikbaar voor andere karren.
-Uit ElevenLabs Sound Effects (v3, prompt influence 60%), 14-12-2026, door Tom gekozen. **Nog niet gekoppeld**: het spel
-speelt nog `sounds/takelen.mp3` (`kvSnd`, `kvGeluid`).
+Uit ElevenLabs Sound Effects (v3, prompt influence 60%), 14-12-2026, door Tom gekozen. **Gekoppeld** (14-12-2026):
+`KV.wiel` en `kvWielStap` in het spel, zie `notities/karavaan.md`. `sounds/takelen.mp3` is niet meer het geluid van de kar.
 
 Het idee is lagen in plaats van een enkel geluid: een rollende loop eronder, met losse korte geluiden erbovenop.
 
@@ -29,13 +29,15 @@ De ongemixte downloads staan in `bron/` (`*_bron.wav`, `*_bron.mp3`).
   piek van -1 dB (loudnorm gaf bij zulke korte clips pieken boven 0 dB). Ze klinken daardoor niet allemaal even hard:
   regel het volume in de code.
 
-## Hoe het bedoeld is (nog te bouwen)
+## Hoe het gekoppeld is
 
-- De zandloop zolang de kar rijdt, met volume (en een klein beetje toonhoogte) mee met `kv.v`; zachter op afstand zoals nu.
-- Op de brug van Ishmul overvloeien (crossfade) van zand naar brug.
-- Om de paar seconden willekeurig een van de drie kraken (knikkerzak, regel 16), af en toe een hobbel.
-- `start` bij vertrek, `stop` bij het remmen (ook bij het snelle remmen van het alarm).
-- De loops naadloos: een `Audio`-element met `loop` laat in sommige browsers ook een gaatje, dus liefst via de
-  AudioContext (`geluidAc`, met een `AudioBufferSourceNode` en `loop = true`).
-- Let op de offline-download: `tools/gen-offline-manifest.py` neemt nog geen `.wav` mee (`KEEP_EXT`). Bij het koppelen
-  `.wav` daar toevoegen (de `bron/`-mappen blijven er toch buiten) en het script opnieuw draaien.
+- De zandloop zolang de kar rijdt, met volume en een klein beetje toonhoogte (`KV.wiel.toon`, 0,94 tot 1,03) mee met `kv.v`;
+  zachter op afstand (`KV.hoor`).
+- Op de brug van Ishmul (waar hij stopt, een rivier met `brug: true`) en op de stenen boogbrug vloeit hij in 0,6 s over naar de brugloop en eraf weer terug (`kvOpBrug`).
+- Om de 1,6 tot 4,2 s een geluid uit een knikkerzak (regel 16): de drie kraken elk twee keer, de hobbel een keer.
+- `start` bij vertrek, `stop` bij het begin van het remmen, ook bij het snelle remmen van het alarm. Staat hij stil, dan
+  is er geen rolgeluid meer.
+- Alles via de AudioContext (`geluidAc`): de loops als `AudioBufferSourceNode` met `loop = true`, dus naadloos, en via de
+  schuif Sounds. Volume per bestand in `KV.wiel.vol`, het geheel in `KV.wiel.vlak`.
+- `.wav` staat in `KEEP_EXT` van `tools/gen-offline-manifest.py`, dus de loops zitten in de offline-download.
+- Proef: `node tools/karavaan_geluid_test.js`.
