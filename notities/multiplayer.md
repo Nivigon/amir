@@ -175,6 +175,13 @@ de lobby staat dan in het staande stokframe.
 - **De winkel:** een artikel met `speer: true` (speer, gif, Full Circle en zijn upgrades, extra speerslot) ziet een stokspeler
   niet, een met `stok: true` (**Hardwood sticks**, 40 goud: de slag, stapslag en slag 2 kosten 0,75 in plaats van 0,5,
   `STOK.schadeHout`, `stokHoutNu`) alleen hij (`mpcWinkelVoorMij`). Het rek en `mpcSperenTerug` geven hem geen speer.
+  **STOK_SPEER (14-12-2026):** wat er ook een speer in zijn hand zet, `stokSpeerWeg` haalt hem elk beeld weg (met de
+  stokken in Multiplayer of de stoktribe, `stokGeenSperen`), en de sprong kiest met de stokken nooit de speersprong
+  (`wantSpear` kijkt naar `STOK_AAN`). Eerst stond `spear` soms aan: op de grond zag je de stokken, maar in de lucht
+  ineens een speer, tot het volgende level.
+  **Terugkomen (MP_TERUG) houdt het wapen:** `herin` stuurt `w` (het wapen) en `br` (de outfit) uit de lobby mee; de gast
+  zet ze in `mpTerugStart` voor `mpCoopStart`, want de lobby gaat bij terugkomen niet open. Eerst kwam een stokspeler
+  na een refresh terug met de speer. `tools/mptest.js --terug --spelers 2 --stokken gast` kijkt het na.
 - **Lion Claw sticks (19-11-2026):** na Hardwood sticks (`eis: 'hout'`, 80 goud) de klauwstokken: de slag, stapslag en
   slag 2 kosten een heel leven (`STOK.schadeKlauw`), en Amir heeft de witte botstokken met de leeuwenklauw in elke set
   (`STOK.klauwDir`, pas geladen bij de koop: `stokKlauwLaad`, `stokUitBank`, `stokSlipNu`). `stokHoutNu` geeft nu 0, 1

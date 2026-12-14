@@ -55,7 +55,7 @@
 //                                        de tweede gast moeten het effect ook zien (--shots map: per ding een schermafdruk)
 //   node tools/mptest.js --ardhizien             de druppel van Ardhi bij een ander: de gast krijgt een leven terug, de host en
 //                                        de tweede gast zien de animatie naar zijn Amir (--shots map: schermafdrukken onderweg)
-//   node tools/mptest.js --terug --spelers 2           terugkomen na een refresh (MP_TERUG): de gast ververst midden in de
+//   node tools/mptest.js --terug --spelers 2 [--stokken gast]   terugkomen na een refresh (MP_TERUG): de gast ververst midden in de
 //                                        ronde en komt met Rejoin Co-op terug op zijn slot, met zijn goud en spullen
 //   node tools/mptest.js --kvronde --cb --spelers 2   karavaanrondes op Ishmul (KV_RONDE): de rekensom, ronde 1 uit de
 //                                        deuren, ronde 2 een karavaan (dak, alarm, kist), de Water Court, ronde 3 weer de deuren
@@ -1191,7 +1191,8 @@ async function terugProef(R){
   const terug = async (hostWeetHet, ronde) => {
     await G.page.evaluate(() => { const C = pvp.coop; C.goud = 77; hppotionCarry = 2; C.koop.amulet = 3; });
     // de eerste keer: de speer uit zijn hand ligt verderop in de grond, en een tweede ligt los nog verder
-    const ligt = ronde.startsWith('de oude') ? await G.page.evaluate(() => {
+    const gStok = stokken.includes('gast');            // --stokken gast: na het terugkomen weer de stokken (de keuze van de host, niet van dit apparaat)
+    const ligt = ronde.startsWith('de oude') && !gStok ? await G.page.evaluate(() => {
       const a = Math.round(world - 260), b = Math.round(world - 520);
       spear = false; spearFound = false; spearX = a; spearH = null; speerBlauw = false;
       losseSperen.push({ x: b, h: terrainH(b), zij: 1, soort: 'eigen', blauw: false, wiebel: 0 });
@@ -1202,6 +1203,7 @@ async function terugProef(R){
     meld(!!R0 && R0.st && R0.st.goud === 77 && R0.st.kal === 2, ronde + ': de gast bewaart zijn stand (goud ' + (R0 && R0.st && R0.st.goud) + ')');
     await G.page.reload();
     await G.page.waitForFunction(() => typeof pvpVerbonden === 'function' && typeof mpCoopStart === 'function');
+    if (gStok) await G.page.evaluate(() => localStorage.removeItem('amir.mpwapen'));   // het wapen moet van de host komen (herin)
     await wacht(1500);
     meld(await G.page.evaluate(() => { showMenu('menuMain'); return getComputedStyle(document.getElementById('btnterug')).display !== 'none'; }), ronde + ': na de refresh staat Rejoin Co-op in het hoofdmenu');
     await G.opzet();
@@ -1213,7 +1215,10 @@ async function terugProef(R){
     // de knop zelf, met een nagebootste lijn in plaats van PeerJS
     const tok = await G.page.evaluate(() => { const R = mpTerugLees(); pvpJoin = () => pvpVerbonden(window.__maakConn('h'), false); document.getElementById('btnterug').click(); return pvpTerugTok; });
     await H.page.evaluate(tok => { const c = window.__maakConn('g1'); c.metadata = { terug: tok }; pvpNieuweGast(c); }, tok);
-    meld(await tot(G.page, () => pvp && pvp.coop && running && !laadWacht && pvp.los && !pvp.herin, null, 120000), ronde + ': de gast laadt het potje en speelt weer');
+    if (!meld(await tot(G.page, () => pvp && pvp.coop && running && !laadWacht && pvp.los && !pvp.herin, null, 120000), ronde + ': de gast laadt het potje en speelt weer')){
+      console.log('  gast:', await G.page.evaluate(() => JSON.stringify({ pvp: !!pvp, fase: pvp && pvp.fase, coop: !!(pvp && pvp.coop), running, laadWacht, status: document.getElementById('pvpstatus') && document.getElementById('pvpstatus').textContent })), [...G.fouten].join(' | '));
+      return;
+    }
     await wacht(2500);
     const g = await G.page.evaluate(() => ({ goud: pvp.coop.goud, kal: hppotionCarry, am: pvp.coop.koop.amulet, ronde: pvp.coop.ronde, mij: pvp.mij, x: world,
       vij: MPC_LIJSTEN.reduce((n, q) => n + (q.los ? 0 : q.l().filter(o => o.mpId != null && mpcLeeft(o)).length), 0), lobby: pvp.fase }));
@@ -1224,6 +1229,14 @@ async function terugProef(R){
     meld(g.ronde === h.ronde && g.lobby === 'coop', ronde + ': dezelfde ronde als de host (' + g.ronde + ' en ' + h.ronde + ')');
     meld(Math.abs(g.vij - h.vij) <= 1, ronde + ': dezelfde vijanden (gast ' + g.vij + ', host ' + h.vij + ')');
     meld(Math.abs(g.x - h.x) < 400, ronde + ': naast de host (' + Math.round(g.x) + ' en ' + Math.round(h.x) + ')');
+    const wp = await G.page.evaluate(() => ({ w: pvp.wapen[pvp.mij], stok: STOK_AAN, hand: spear || spearFound, br: pvp.broek[pvp.mij], lijst: mpBroekLijst() === MP_VACHT }));
+    if (gStok) meld(wp.w === 'stok' && wp.stok && !wp.hand && wp.lijst, ronde + ': weer met de stokken, zonder speer in de hand (' + wp.w + ', ' + wp.br + ')');
+    else meld(wp.w === 'speer' && !wp.stok, ronde + ': weer met de speer (' + wp.w + ')');
+    if (gStok){                                       // STOK_SPEER: zet iets toch een speer in zijn hand, dan is hij het volgende beeld weg
+      await G.page.evaluate(() => { spear = true; spearFound = true; });
+      await wacht(400);
+      meld(await G.page.evaluate(() => !spear && !spearFound), ronde + ': een speer in de hand van de stokspeler is meteen weer weg (stokSpeerWeg)');
+    }
     if (ligt){
       const sp = await G.page.evaluate(l => ({ hand: spearFound, xs: losseSperen.filter(s => s.soort === 'eigen').map(s => Math.round(s.x)),
         pak: l.map(x => { const w = world; world = x; const b = losBij(); world = w; return !!b; }) }), ligt);
@@ -1551,7 +1564,7 @@ async function hlProef(R){
 const MPCLEI = 1600;   // MPC_LEIBAND.max
 // de vaste proef: wat de spelers niet vanzelf doen, stap voor stap, met OK of FOUT per stap. R de ramen (host, gast,
 // en met drie spelers gast2), L wat er in de lobby gebeurde
-const meld = (ok, t) => { console.log((ok ? 'OK   ' : 'FOUT ') + t); if (!ok) process.exitCode = 1; };
+const meld = (ok, t) => { console.log((ok ? 'OK   ' : 'FOUT ') + t); if (!ok) process.exitCode = 1; return !!ok; };
 async function proef(R, L){
   const [H, G, G2] = R, drie = !!G2, allen = R.map(r => r.page);
   const elk = async (f, arg, max) => { for (const r of R) if (!await tot(r.page, f, arg, max)) return r.wie; return null; };
