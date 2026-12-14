@@ -122,8 +122,9 @@ function speler(opties){
       if (opties.fout && B.foutGedaan === 1 && spear && d > 450 && d < 700){ B.foutGedaan = 2; B.log.push(['proef: rol-worp zonder stof', B.t.toFixed(1)]); rolWorp(); return; }
       if (!spear) return;                               // hij ligt ergens: eerst oprapen (hierboven, als de bandiet niet te dichtbij is)
       if (ban.verblind > 0){
-        if (d < 260){ toets('ArrowLeft', false); toets('ArrowRight', true); return; }   // even afstand voor de rol
-        if (naar(world)){ B.log.push(['proef: rol-worp', B.t.toFixed(1), Math.round(d)]); rolWorp(); }
+        if (d < 470){ toets('ArrowLeft', false); toets('ArrowRight', true); return; }   // even afstand voor de rol
+        B.log.push(['proef: rol-worp', B.t.toFixed(1), Math.round(d)]);
+        los(); reeks = [[2, 'ArrowLeft', true], [30, 'v', 'tik'], [1, 'f', 'tik'], [1, 'ArrowLeft', false], [70, null]];
         return;
       }
       if (stofKoel <= 0 && d > 80 && d < 380 && ban.face > 0){ B.log.push(['proef: stof', B.t.toFixed(1), Math.round(d)]); stof(); return; }
