@@ -2813,6 +2813,7 @@
         <button id="sbpathfinder">Pathfinder Spear: uit</button>
         <button id="sbpfmerk">Marked Prey: uit</button>
         <button id="sbpfwond">Open Wound: uit</button>
+        <button id="sbpfzweep">Lashproof: uit</button>
         <button id="sbpiercer">Shield Piercer: uit</button>
         <button id="sbardhi">Ardhi: uit</button>
         <button id="sbardhibloom">Ardhi's Bloom: uit</button>
@@ -33547,6 +33548,7 @@ function glKovuVoorbak(s, img, sx, sy, sw, sh, dw, dh){
 // - Open Wound ('pfwond', pfWond): wie doorboord is, bloedt (WOND): WOND.tikken keer om de WOND.tussen s een tik, zoals
 //   een tik van het gif. Een melee-treffer op een bloedende vijand scheurt de wond open: alle tikken die over waren in
 //   een keer (wondOpen, in fcHalf), met een grote bloedspat.
+// - Lashproof ('pfzweep', pfZweep): een zweep kan de geworpen Pathfinder niet meer uit de lucht slaan (pfZweepVrij).
 const PATHFINDER = { w: 624, h: 69, tipX: 623, tipY: 34.5, knoop: [509.9, 41.3], vaanK: 2,
   groot: 1.06,   // een fractie groter getekend dan de gewone speer (vanaf de punt), zodat hij net wat meer opvalt
   vaan: [[23.7, 4.3], [31.8, 4.3], [76.6, 4.3], [121.2, 4.3]],   // per stand het knoopje in px van dat plaatje
@@ -33796,9 +33798,13 @@ function piercerFx(s){
 function pfRugWind(){ return Math.min(1, Math.abs(pfV) / PATHFINDER.wind.ren + (onGround ? 0 : PATHFINDER.wind.lucht)); }
 // ---- doorboren: de geworpen Pathfinder vliegt door de vijand heen ----
 // De upgrades: Marked Prey (pfMerk) en Open Wound (pfWond), te koop na de Pathfinder; in de sandbox twee knoppen
-let sbPfMerk = false, sbPfWond = false;
+let sbPfMerk = false, sbPfWond = false, sbPfZweep = false;
 function pfMerk(){ if (sandbox) return sbPfMerk; const K = mpKoop(); return !!(K && K.pfmerk); }
 function pfWond(){ if (sandbox) return sbPfWond; const K = mpKoop(); return !!(K && K.pfwond); }
+function pfZweep(){ if (sandbox) return sbPfZweep; const K = mpKoop(); return !!(K && K.pfzweep); }
+// Lashproof ('pfzweep'): mag de zweepman deze speer uit de lucht slaan? Niet mijn geworpen Pathfinder met Lashproof
+// (zwmMepSpeerKan, de knal in updateZweepman en zijn lijf in de tekenlus); dan raakt de worp hem gewoon (en gaat erdoor)
+function pfZweepVrij(j){ return !!(j && j.blauw === 'pathfinder' && pfZweep()); }
 let wondGast = null;                               // tijdens een treffer van een gast (mpcTrefferVanGast): bloedt zijn doorboring (wd)
 let worpGast = null;                               // idem: was het zijn worp (wp), dan scheurt hij geen wond open
 // mag de speer door deze vijand heen? Niet door een baas of aanvoerder, en niet als hij in een schild komt
@@ -49915,7 +49921,8 @@ function speerKrachtTekst(soort){
     return 'Thrown, it finds a path through the enemy it hits and flies on: always through the first, ' + kans(K.derde)
       + ' times through the second as well. Not through a shield, a cage or a boss.'
       + (pfMerk() ? ' Marked Prey: whoever it goes through is marked for ' + PROOI.duur + ' s, and the next hit on him, also from your team, does a full life extra.' : '')
-      + (pfWond() ? ' Open Wound: whoever it goes through bleeds, ' + WOND.tikken + ' times a life, one every ' + WOND.tussen + ' s; a stab or sweep on a bleeding enemy tears the wound open and does it all at once.' : '');
+      + (pfWond() ? ' Open Wound: whoever it goes through bleeds, ' + WOND.tikken + ' times a life, one every ' + WOND.tussen + ' s; a stab or sweep on a bleeding enemy tears the wound open and does it all at once.' : '')
+      + (pfZweep() ? ' Lashproof: a whip can no longer swat it out of the air.' : '');
   }
   if (soort === 'ardhi'){
     const K = ARDHI.kans;
@@ -70441,6 +70448,7 @@ function zwmSpeerOpHoogte(s){
 }
 function zwmMepSpeerKan(s){
   if (!zwmNieuw() || s.fase !== 1 || !zwmData || !jav || jav.state !== 'vlucht' || jav.hit) return false;
+  if (pfZweepVrij(jav)) return false;                                      // Lashproof: de Pathfinder slaat hij niet weg
   if ((s.x - jav.x) * jav.vx <= 0) return false;                          // hij vliegt niet op hem af
   if (!zwmSpeerOpHoogte(s)) return false;                                  // een speer onder of boven hem (galerij, dak) slaat hij niet weg
   if (ZWM_TEST.worp && (s.state === 'terug' || s.zWacht)) return false;   // worp raakt: alleen wie rustig staat of sluipt en Amir in het oog heeft slaat hem weg
@@ -70515,7 +70523,7 @@ function updateZweepman(s, dt, plats, cliff){
       }
     }
     if (s.mepSpeer && s.knalT >= 0){                    // nieuw: de knal slaat de gegooide speer neer, als hij binnen de zweep is
-      if (jav && jav.state === 'vlucht' && !jav.hit && zwmSpeerOpHoogte(s) && Math.abs(jav.x - s.x) < zwmLengte() * zS * 1.3) zwmSpeerNeer(s);
+      if (jav && jav.state === 'vlucht' && !jav.hit && !pfZweepVrij(jav) && zwmSpeerOpHoogte(s) && Math.abs(jav.x - s.x) < zwmLengte() * zS * 1.3) zwmSpeerNeer(s);
       else s.mepSpeer = false;
     }
     zwmSpoorStap(s, dt);
@@ -79667,7 +79675,7 @@ function loop(now){
           if (invuln > 0 && s.state === 'f2' && zwmNieuwer()) hurt = Math.max(hurt, ZWM_NIEUWER.stun);   // nieuwer: korter weg, maar even verdoofd
         }
         if (s.inv > 0){                                  // net geraakt, behalve voor de tweede speer (DUBBEL)
-          if (dubbelVliegt() && javRaakt(nbox, s)){ if (s.mepSpeer) zwmSpeerNeer(s); else { javHitEnemy(); hitZweepman(s); } }
+          if (dubbelVliegt() && javRaakt(nbox, s)){ if (s.mepSpeer && !pfZweepVrij(jav)) zwmSpeerNeer(s); else { javHitEnemy(); hitZweepman(s); } }
           continue;
         }
         if (attacking && !swingUsed && steekLive() && steekRaakt('zweepman')){
@@ -79677,7 +79685,7 @@ function loop(now){
             if (atkMes){ swingUsed = true; s.flash = Math.max(s.flash || 0, 0.2); continue; } if (slagEen(s)) stokRaakKlap(hitZweepman(s)); continue;
           }
         }
-        if (javRaakt(nbox, s)){ if (s.mepSpeer){ zwmSpeerNeer(s); continue; } javHitEnemy(); hitZweepman(s); continue; }
+        if (javRaakt(nbox, s)){ if (s.mepSpeer && !pfZweepVrij(jav)){ zwmSpeerNeer(s); continue; } javHitEnemy(); hitZweepman(s); continue; }   // Lashproof: de Pathfinder gaat door de mep heen
         if (s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'zweepman'), nbox)){ s.sweptId = sweepId; hitZweepman(s); }
       }
       prooiGloedS = null;
@@ -92322,6 +92330,10 @@ document.getElementById('sbpfmerk').onclick = e => {
   sbPfMerk = !sbPfMerk;
   sbPfUpgrade(e, 'Marked Prey', sbPfMerk, 'Marked Prey: wie je Pathfinder doorboort is prooi, de volgende treffer doet een leven extra');
 };
+document.getElementById('sbpfzweep').onclick = e => {
+  sbPfZweep = !sbPfZweep;
+  sbPfUpgrade(e, 'Lashproof', sbPfZweep, 'Lashproof: de zweepman slaat je geworpen Pathfinder niet meer uit de lucht');
+};
 document.getElementById('sbpfwond').onclick = e => {
   sbPfWond = !sbPfWond;
   sbPfUpgrade(e, 'Open Wound', sbPfWond, 'Open Wound: wie je Pathfinder doorboort bloedt; een steek of zwaai scheurt de wond open');
@@ -96185,6 +96197,7 @@ const MPC_WINKEL = [
     sfeer: 'The Pathfinder Spear is not easily earned. Those who carry it walk first, so the others may walk home.', bron: 'Elder Mwangi of the Mkuki' },   // pfDoorRaak, zie "de Pathfinder Spear"
   { k: 'pfmerk', cat: 'wapen', nieuw: true, naam: 'Marked Prey',     prijs: 45, uitleg: 'Whoever your thrown Pathfinder goes through is marked for 4 s, with the red pennant over his head. The next hit on him, also from your team, does a full life extra', eis: 'pathfinder', speer: true },   // PROOI
   { k: 'pfwond', cat: 'wapen', nieuw: true, naam: 'Open Wound',      prijs: 50, uitleg: 'Whoever your thrown Pathfinder goes through bleeds: he loses a life twice, 1.5 s apart. A stab or sweep on a bleeding enemy tears the wound open and does it all at once', eis: 'pathfinder', speer: true },   // WOND
+  { k: 'pfzweep', cat: 'wapen', nieuw: true, naam: 'Lashproof',       prijs: 45, uitleg: 'A whip can no longer swat your thrown Pathfinder out of the air: it flies on and hits the whip man', eis: 'pathfinder', speer: true },   // pfZweepVrij
   { k: 'piercer', cat: 'wapen', nieuw: true,  naam: 'Shield Piercer',        prijs: 40, uitleg: 'One of your spears becomes a Shield Piercer: it can punch through a shield, and a shield bandit without his shield falls in one blow. A far throw 2 in 3, a short throw 1 in 3, a stab or the low sweep 1 in 8. One per spear slot. Z swaps the spear in your hand', speer: true,
     sfeer: 'A shield is a promise. The Piercer breaks promises.', bron: 'Elder Mwangi of the Mkuki' },   // SPEER_KANS, zie "de Shield Piercer"
   { k: 'ardhireach', cat: 'wapen', nieuw: true, naam: "Ardhi's Reach",   prijs: 40, uitleg: "One of your spears becomes Ardhi's Reach. Every stab has a small chance to give you a life back, a thrown hit a bigger one. One per spear slot", speer: true,
@@ -99518,7 +99531,7 @@ function mpcUndoKan(){
   if (k === 'bennu') return bnCarry === na.bn && bnCarry > 0;
   if (k === 'slot') return RUG_MAX === na.rugMax;
   if (k === 'tas') return invGebruikt() < invMax();   // de plek die erbij kwam moet nog leeg zijn
-  if (k === 'pathfinder') return pfAantal() === na.pf && (speerBlauw === 'pathfinder' || rugSperen.some(r => r.blauw === 'pathfinder')) && !((mpKoop().pfmerk || mpKoop().pfwond) && pfAantal() === 1);   // niet je laatste Pathfinder als je er een upgrade op hebt
+  if (k === 'pathfinder') return pfAantal() === na.pf && (speerBlauw === 'pathfinder' || rugSperen.some(r => r.blauw === 'pathfinder')) && !((mpKoop().pfmerk || mpKoop().pfwond || mpKoop().pfzweep) && pfAantal() === 1);   // niet je laatste Pathfinder als je er een upgrade op hebt
   if (k === 'piercer') return spAantal() === na.sp && (speerBlauw === 'piercer' || rugSperen.some(r => r.blauw === 'piercer'));
   if (k === 'ardhireach') return ardhiAantal() === na.ar && (speerBlauw === 'ardhi' || rugSperen.some(r => r.blauw === 'ardhi')) && !((mpKoop().ardhiroots || mpKoop().ardhibloom) && ardhiAantal() === 1);
   return true;
@@ -99597,7 +99610,7 @@ function mpcVerkoopPrijs(q){
 }
 // hoeveel je ervan hebt om te verkopen (0: niets, dan is er geen verkoopknop)
 // vaardigheden die je geleerd hebt (en Extra life) blijven van jou: niet te verkopen, niet in de verkoopstand
-const MPC_VERKOOP_NOOIT = ['fc', 'kracht', 'rond', 'opp', 'slot', 'tas', 'gk', 'slam', 'wijd', 'schok', 'ardhiroots', 'ardhibloom', 'pfmerk', 'pfwond', 'leven', 'geef'];
+const MPC_VERKOOP_NOOIT = ['fc', 'kracht', 'rond', 'opp', 'slot', 'tas', 'gk', 'slam', 'wijd', 'schok', 'ardhiroots', 'ardhibloom', 'pfmerk', 'pfwond', 'pfzweep', 'leven', 'geef'];
 function mpcVerkoopbaar(q){ return !MPC_VERKOOP_NOOIT.includes(q.k); }
 function mpcVerkoopHeb(q){
   const K = mpcWs().koop;
@@ -100017,7 +100030,7 @@ function mpcInfoToon(){
 }
 // het plaatje van een artikel: de speren, de kalebas en Silver Pride uit hun eigen map, de rest uit items/winkel/ (Grok, in de stijl van de winkelspullen; de stokken zijn de echte stokken uit het spel)
 // een naam in plaats van 1: het plaatje van een ander artikel (de nieuwe upgrades van de kit hebben nog geen eigen plaatje)
-const MPC_IKOON_IMG = { tas: 1, fc: 1, kracht: 1, rond: 1, opp: 'fc', slot: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, gk: 'slam', wijd: 'slam', schok: 'slam', ardhi: 1, ardhiroots: 1, ardhibloom: 1, pfmerk: 1, pfwond: 1 };
+const MPC_IKOON_IMG = { tas: 1, fc: 1, kracht: 1, rond: 1, opp: 'fc', slot: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, gk: 'slam', wijd: 'slam', schok: 'slam', ardhi: 1, ardhiroots: 1, ardhibloom: 1, pfmerk: 1, pfwond: 1, pfzweep: 1 };
 // Give 5 gold: de kleuren van een outfit als stipjes achter zijn naam. Mkuki uit zijn zones (broek, schort, riem), Outfit 1
 // is de skin zelf; de stoktribe: broek en leeuwenvacht
 const MPC_SET_KLEUR = { mk1: ['#3c3839', '#bb8e63', '#88231f'],

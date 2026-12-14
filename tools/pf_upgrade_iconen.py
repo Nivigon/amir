@@ -3,6 +3,7 @@
 
 pfmerk.png: Marked Prey, het rode vaantje (design/speer/pathfinder/vaantje_3.png) aan een stokje.
 pfwond.png: Open Wound, een bloeddruppel met een glimlicht en een paar spatjes.
+pfzweep.png: Lashproof, een opgerolde zweep met een rode streep erdoor.
 Draaien: python3 tools/pf_upgrade_iconen.py, daarna python3 tools/gen-offline-manifest.py.
 """
 from PIL import Image, ImageDraw, ImageFilter
@@ -54,7 +55,27 @@ def wond():
     return im.resize((N, N), Image.LANCZOS)
 
 
+def zweep():
+    im = Image.new('RGBA', (N * S, N * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    # het handvat
+    d.rounded_rectangle([28 * S, 98 * S, 46 * S, 146 * S], radius=5 * S, fill=(74, 47, 26, 255), outline=(38, 22, 10, 255), width=2 * S)
+    d.line([33 * S, 104 * S, 33 * S, 140 * S], fill=(120, 82, 48, 255), width=2 * S)
+    # het leer: een paar lussen die uitlopen in een dunne punt
+    for (box, start, eind, w) in [((40, 40, 120, 110), 150, 400, 7), ((60, 52, 112, 98), 170, 420, 6), ((74, 62, 104, 90), 190, 440, 5)]:
+        bx = [v * S for v in box]
+        d.arc(bx, start, eind, fill=(38, 22, 10, 255), width=(w + 3) * S)
+        d.arc(bx, start, eind, fill=(150, 98, 56, 255), width=w * S)
+    d.line([37 * S, 98 * S, 46 * S, 84 * S], fill=(38, 22, 10, 255), width=9 * S)
+    d.line([37 * S, 98 * S, 46 * S, 84 * S], fill=(150, 98, 56, 255), width=6 * S)
+    # de rode streep: hij houdt je speer niet meer tegen
+    d.line([30 * S, 30 * S, 132 * S, 132 * S], fill=(58, 6, 10, 255), width=17 * S)
+    d.line([30 * S, 30 * S, 132 * S, 132 * S], fill=(200, 40, 30, 255), width=11 * S)
+    return im.resize((N, N), Image.LANCZOS)
+
+
 if __name__ == '__main__':
     merk().save(os.path.join(UIT, 'pfmerk.png'))
     wond().save(os.path.join(UIT, 'pfwond.png'))
-    print('items/winkel/pfmerk.png en pfwond.png gemaakt')
+    zweep().save(os.path.join(UIT, 'pfzweep.png'))
+    print('items/winkel/pfmerk.png, pfwond.png en pfzweep.png gemaakt')
