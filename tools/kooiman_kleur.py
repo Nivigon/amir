@@ -34,7 +34,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BRON = os.path.join(ROOT, 'enemies/kooiman/bron')
 UIT  = os.path.join(ROOT, 'enemies/kooiman')
-SETS = ('drag', 'smash', 'recovery', 'stomp', 'hatch', 'stomp_out', 'dood', 'parry', 'struggle')
+SETS = ('drag', 'smash', 'recovery', 'stomp', 'hatch', 'stomp_out', 'dood', 'parry', 'struggle', 'duw')
 
 
 # ---------------------------------------------------------------- kleurruimte (uit slang_kleur.py)
@@ -133,7 +133,7 @@ def maak(beeld):
 def main():
     n = 0
     for setnaam in SETS:
-        for f in sorted(glob.glob(os.path.join(BRON, setnaam, '*.png'))):
+        for f in sorted(glob.glob(os.path.join(BRON, setnaam, setnaam + '_*.png'))):
             dst = os.path.join(UIT, setnaam, os.path.basename(f))
             maak(Image.open(f)).save(dst)
             n += 1

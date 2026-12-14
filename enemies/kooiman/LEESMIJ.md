@@ -160,3 +160,8 @@ De kooiman die zijn kooi verliest (`kapot` in de spawn): `bang` (achteruit, lus)
 zijn vingers), `wijs` (hij roept een van zijn zinnen, `roep_frame` in sprites.json) en `dood_bang` (de dood zonder kooi), plus het wrak
 `kooi/kooi_kapot.png`. Gemaakt met `tools/kooiman_bang.py` en `tools/kooi_kapot.py` uit de Grok-bronnen in
 `bron/bang/`. Zie notities/kooiman-bang.md.
+
+## De duw-set omgekleurd (2026-12-14)
+
+`duw` liep nog in de bronkleuren (teal doek, blauw gewaad, groene broek). De oorspronkelijke frames staan nu in
+`bron/duw/duw_NN.png` en `tools/kooiman_kleur.py` maakt er de speelversie in het bandietpalet van, net als de andere sets.

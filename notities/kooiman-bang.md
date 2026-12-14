@@ -47,6 +47,8 @@ Onder Kooiman de knop **Kooi breekt** (`data-spawn="kooiman_kapot"`): een kooima
   482, anker 440) en `roep_frame` in `sprites.json`. Gemaakt met `tools/kooiman_bang.py` uit de Grok-clips in
   `enemies/kooiman/bron/bang/` (zie de kop van dat script voor de clips en frames). In het bandietpalet
   (`kooiman_kleur.py`), net als slepen, slaan, herstellen en de dood.
+- De duw-set staat sinds 14-12-2026 ook in het bandietpalet (op verzoek van Tom): de oude teal-blauw-groene frames
+  staan als bron in `bron/duw/`, `kooiman_kleur.py` kleurt ze om (raakt elke duel-kooiman).
 - Het wrak: `tools/kooi_kapot.py` uit Grok-post `9cc21f92-4d35-4420-a35a-576f39b9d4e2`.
 - Zijn maat (14-12-2026): de clips kwamen ruim 20 procent te klein uit. Gemeten op de breedte van de tulband (duw
   101 px, herstel 103, slepen 113, slaan 118; de clips 79 tot 86) en per set rechtgezet met `GROOT` in het script, zodat
@@ -58,9 +60,6 @@ Onder Kooiman de knop **Kooi breekt** (`data-spawn="kooiman_kapot"`): een kooima
 
 ## Nog open
 
-- De duw-set (`duw`) heeft nog de oude bronkleuren (teal en blauw), de rest het bandietpalet. Breekt de kooi tijdens
-  het duwen (de schildbreker), dan zie je de kleur wisselen. Omkleuren met `kooiman_kleur.py` kan, maar raakt elke
-  duel-kooiman: eerst aan Tom vragen.
 - Geen fluitgeluid (er is nog geen bestand); de overgang van duwen naar weglopen is een harde wissel met een flits.
 - Ideeen voor later (Tom, 13-12): hij smeekt op de grond als je dichtbij komt, laat je hem leven dan staat hij weer op.
 
