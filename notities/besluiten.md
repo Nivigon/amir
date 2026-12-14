@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 14-12-2026 | Goud in Co-op (The Heist, The Caravan, Survival) laat weer een munt met +n opstijgen met een cha-ching, zoals de Bounty van de oude Pathfinder: uit de gevallen vijand, de kar of boven Amir | Tom miste het: goud kwam stil binnen, alleen als tekstregel of helemaal niet | notities/multiplayer.md |
 | 14-12-2026 | Een vierde les in Rites of the Hunt, The Blind Strike, tussen The Spear en The Snake Pit: de gids leert de blind sweep en de rol-worp op een oefenpop, met reageren en de combo binnen een tijdsvenster, en een proefbandiet voor de poort die alleen valt voor blind en de rol-worp; daarna stuurt hij je naar Mfalme Mchanga | Tom wilde een tussenstap van de gids naar de arenameester, waarin je die twee trucs echt leert | notities/tutorial.md |
 | 14-12-2026 | De rol-worp en de blind sweep staan aan in The Blind Strike en The Snake Pit (per level: `rolWorp`, `stof`); in The First Hunt en The Spear blijven ze uit. Dit vervangt "die leer je in de campagne" van 28-11-2026 | Tom: wie ze in The Blind Strike leerde, moet ze in de arena ook hebben | notities/tutorial.md |
 | 14-12-2026 | De oefenpop is de kleding van een bandiet op een stok, met een doffe plof als je hem raakt | Tom koos dat in plaats van een paal met een schijf | notities/tutorial.md |
