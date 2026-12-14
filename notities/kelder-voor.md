@@ -1,7 +1,26 @@
 # Overdracht: kelderingang van voren en de aanbouw (Ishmul)
 
-Stand 14-12-2026. Alleen art en proefbeelden: er zit nog niets van in het spel. De plek in het spel kiest Tom nog;
-de Water Court bij Duka was alleen de proefplek en wordt het waarschijnlijk niet.
+Stand 14-12-2026. **In het spel**: aanbouw 2 (driehoekjesband) met de dichte kelder ervoor staat in de Water Court van
+Ishmul, rechts tegen het losse huis (gevel 3), in een nieuw stuk tussen dat huis en de stenen brug (de Water Court is daarvoor
+600 langer gemaakt, zie `notities/multiplayer.md`). De kelder is dicht. Alleen de designer (de rol in de testers-Sheet,
+`ppDesigner`) ziet er een E en gaat erin, naar een eenvoudige kamer ver van de straat (`WC.kelder`, -27000 tot -29200);
+de deur rechts in die kamer brengt hem met E terug voor de kelder. Voor de anderen is er geen E, en wie in de kamer is
+staat voor hen uit beeld (zoals in de winkel). De open stand zit nog niet in het spel.
+
+## In de code (`KVOOR`)
+
+- `level.kelderVoor = { gevel }`: de aanbouw staat rechts tegen dat huis (`stadGevelMaat(..).right`, dus mee met de
+  schermmaat), een stukje erachter (`KVOOR.achter`) met een zachte schaduw in de binnenhoek; de kelder staat midden voor
+  het zichtbare deel. Beide op de muurvoet (de looplijn min `stadStoepH`), getekend na de stoep, achter kramen en
+  personages (`kvoorTeken`).
+- De kamer: een `binnen` zonder deur naar de straat (`gevel: null`) met `kelderVoor: true` en een sierdeur. `kvoorEBij`
+  (buiten, in `binnenEBij`) en `kvoorUitBij` (binnen) geven een gewone `in`/`uit`, dus de fade en de E zijn die van een deur.
+  `readLevel` neemt `kelderVoor` over, op het level en op de kamer.
+- De plaatjes: `design/stad/aanbouw/aanbouw_b.png` en `design/stad/kelder_voor/dicht.png` uit `tools/kelder_voor_knip.py`
+  (de kleur afgestemd op het losse huis; de kelder met schaduw op de muur, contactschaduw en stenen drempel, op de helft
+  geschreven). Daarna `gen-offline-manifest.py`. Een ander canvas vraagt nieuwe maten in `KVOOR` (het script print ze).
+- Testen: een kopie van `tools/mptest.js --wc` met de designerrol (`tlogRol = () => 'designer'`) liep E, de kamer en terug
+  na; zonder de rol en bij de gast geen E.
 
 Niet te verwarren met het kelderluik in zijaanzicht (`KELDER`, Stad 14, `design/stad/kelder/`, zie `notities/stad.md`)
 en de kelderzaal onder de grond (`notities/kelder.md`). Dit is een kelderingang recht van voren, tegen een gebouw.
@@ -16,8 +35,8 @@ en de kelderzaal onder de grond (`notities/kelder.md`). Dit is een kelderingang 
 | `design/stad/kelder_voor/proef/` | proefbeelden in de Water Court (dicht en open, elke aanbouw) en de twee basisbeelden | |
 | `tools/kelder_voor_proef.py` | zet een aanbouw en een kelder in het basisbeeld, voor een snelle blik | |
 
-Alle drie op wit. Nog niet geknipt: dat is de eerste stap bij het inbouwen (wit wegknippen zoals elk decor, zie
-`notities/art-stijl.md`).
+Alle drie op wit. De dichte kelder en aanbouw 2 zijn geknipt (`tools/kelder_voor_knip.py`); de open kelder en de andere
+twee aanbouwen nog niet.
 
 ## De kelder
 
@@ -46,15 +65,20 @@ Alle drie op wit. Nog niet geknipt: dat is de eerste stap bij het inbouwen (wit 
 - Leemkleur in de proef afgestemd op de lichte muur van Duka; ingame kleurt de engine (`tint`) en het licht mee, dus
   beoordeel de kleur ingame.
 
-## Wat de proef liet zien (en nog moet in het spel)
+## Wat de proef liet zien
 
 - Schaduw maakt het: een zachte slagschaduw op de muur (zon rechts, dus iets naar links) en een contactschaduw op de
   straat. Zonder voelde de kelder los.
-- Een losse drempel van donkerdere steen over de overgang naar de straat, in code, herbruikbaar bij andere luiken.
-  Grok negeerde de drempel in een edit.
+- Een losse drempel van donkerdere steen over de overgang naar de straat. Grok negeerde de drempel in een edit; hij zit
+  nu in `dicht.png` (gemaakt door `kelder_voor_knip.py`), net als de twee schaduwen.
 - Een luifel of galerij van het huis ernaast hoort ervoor te blijven (de proeftool plakt de luifel van Duka terug).
 - Ideeen om het kelder-gevoel te versterken: een klein traliegat laag in de aanbouw, de onderrand iets onder
   straatniveau laten zakken, en vooral de open stand met wat eruit komt.
+
+## Nog te doen
+
+- De open stand in het spel (op hetzelfde kader als dicht, zie boven), met particles of licht uit het gat.
+- Wie er later in mag dan de designer, en wat er in de kamer komt (nu een kale kamer met een raam).
 
 ## Lessen voor Grok (voor het logboek van de skill grok-environment-asset)
 

@@ -19372,6 +19372,86 @@ function kelderVoorTeken(groundY, scale, cx){
   } else stadTrapUitTeken(x, y, 0.95, A);
 }
 
+// ---- de kelder van voren: een aanbouw met een dichte kelderingang, aan de zijkant van een huis (KVOOR) ----
+// Een lage aanbouw van leem (aanbouw_b.png: verhoogd midden, een band met driehoekjes) tegen de rechtermuur van een
+// gevel, en daarvoor een kelderingang die je recht van voren ziet: twee houten deuren in een leemrand, met een stenen
+// drempel (dicht.png, met zijn schaduw op de muur en de straat erin). De Water Court van Ishmul is de eerste plek, naast
+// het losse huis (gevel 3). De kelder is dicht; voorlopig gaat alleen de designer (ppDesigner, de rol in de testers-Sheet)
+// er met E in, naar een eigen kamer ver van de straat (level.binnen met kelderVoor), en met E bij de deur daar weer
+// terug. Voor de rest is er geen E; wie binnen is, staat voor de anderen uit beeld. Zie notities/kelder-voor.md.
+// De plaatjes komen uit tools/kelder_voor_knip.py.
+//
+//   kelderVoor: { gevel }   de index van het huis in level.stad.gevels waar de aanbouw rechts tegenaan staat
+const KVOOR = {
+  aanbouw: 'design/stad/aanbouw/aanbouw_b.png',
+  dicht: 'design/stad/kelder_voor/dicht.png',
+  aanbouwAmir: 1.5,      // de hoogte van de aanbouw, in Amir
+  achter: 16 / 221,      // zoveel van zijn breedte schuift de aanbouw achter de muur van het huis (de naad valt weg)
+  hoek: { breed: 0.055, op: 0.14 },   // de schaduw in de binnenhoek tegen het huis: zo breed (Amir) en zo donker
+  canvas: [716, 456],    // dicht.png (op de helft geschreven, zie tools/kelder_voor_knip.py)
+  grond: 420,            // de grondlijn in het canvas: de onderkant van de kelder, op de muurvoet
+  hoog: 401,             // de leemrand, van boven tot de grondlijn: KVOOR.kelderAmir Amir
+  midden: 376,           // het midden van de deuren in het canvas
+  kelderAmir: 0.65
+};
+let kvoorImgs = null;
+function kvoorLevel(){ return (level && level.kelderVoor && level.stad && level.stad.gevels && level.stad.gevels[level.kelderVoor.gevel]) ? level.kelderVoor : null; }
+function kvoorLaad(){
+  if (kvoorImgs) return;
+  const im = pad => zetBron(new Image(), pad, () => console.warn('ontbreekt: ' + pad));
+  kvoorImgs = { aanbouw: im(KVOOR.aanbouw), dicht: im(KVOOR.dicht) };
+}
+function kvoorLaadLevel(lv){ if (lv && lv.kelderVoor) kvoorLaad(); }
+// de maat in wereld-x (op dit scherm): de rand van het huis, de aanbouw en het midden van de kelder
+function kvoorMaat(scale){
+  const L = kvoorLevel(); if (!L) return null;
+  const A = CHAR_H * scale, m = stadGevelMaat(level.stad.gevels[L.gevel], scale);
+  const ah = KVOOR.aanbouwAmir * A, ib = kvoorImgs && kvoorImgs.aanbouw;
+  const aw = ah * (imgReady(ib) ? ib.naturalWidth / ib.naturalHeight : 554 / 684);
+  const al = m.right - KVOOR.achter * aw;
+  return { A, huis: m.right, al, aw, ah, kx: m.right + (al + aw - m.right) / 2 + 2 };
+}
+// de aanbouw en de kelder: na de stoep (de muurvoet ligt boven de looplijn), achter de kramen en de personages
+function kvoorTeken(groundY, scale, cx){
+  const L = kvoorLevel(); if (!L) return;
+  kvoorLaad();
+  const M = kvoorMaat(scale), I = kvoorImgs;
+  if (cx + (M.al - world) > W / viewZoom() + W || cx + (M.al + M.aw - world) < -W) return;
+  const voet = groundY - terrainH(M.kx) * scale - stadStoepH(scale);   // de muurvoet, zoals bij het huis ernaast
+  const huis = cx + (M.huis - world);
+  if (imgReady(I.aanbouw)){
+    ctx.save();
+    ctx.beginPath(); ctx.rect(huis, voet - M.ah - 4, M.aw + 4, M.ah + 8); ctx.clip();   // achter de muur van het huis
+    ctx.drawImage(I.aanbouw, cx + (M.al - world), voet + 1 - M.ah, M.aw, M.ah);
+    const b = KVOOR.hoek.breed * M.A, g = ctx.createLinearGradient(huis, 0, huis + b, 0);
+    g.addColorStop(0, 'rgba(40,22,10,' + KVOOR.hoek.op + ')'); g.addColorStop(1, 'rgba(40,22,10,0)');
+    ctx.fillStyle = g; ctx.fillRect(huis, voet + 1 - M.ah, b, M.ah);
+    ctx.restore();
+  }
+  if (imgReady(I.dicht)){
+    const k = KVOOR.kelderAmir * M.A / KVOOR.hoog;
+    ctx.drawImage(I.dicht, cx + (M.kx - world) - KVOOR.midden * k, voet - KVOOR.grond * k, KVOOR.canvas[0] * k, KVOOR.canvas[1] * k);
+  }
+}
+// de kamer achter de kelder (level.binnen met kelderVoor), of null
+function kvoorKamer(){ return binnenLijst().find(b => b.kelderVoor) || null; }
+// buiten, voor de kelder: E alleen voor de designer. { soort: 'in', ... } zoals een deur, of null
+function kvoorEBij(px){
+  const L = kvoorLevel(), K = kvoorKamer(); if (!L || !K || !ppDesigner()) return null;
+  const M = kvoorMaat(nowScale()), h = terrainH(M.kx);
+  if (Math.abs(px - M.kx) >= BINNEN.vang || Math.abs(ph - h) >= 12) return null;
+  const x = K.sierDeuren[0].x - 70;
+  return { soort: 'in', x: M.kx, h, doel: { x, h: binnenVloer(x, 0), face: -1 } };
+}
+// binnen, bij de deur van de kamer: terug naar de straat, voor de kelder
+function kvoorUitBij(hier, px){
+  if (!hier.kelderVoor || !kvoorLevel()) return null;
+  const d = hier.sierDeuren[0];
+  if (Math.abs(px - d.x) >= BINNEN.vang || Math.abs(ph - binnenVloer(px, 0)) >= 12) return null;
+  const M = kvoorMaat(nowScale());
+  return { soort: 'uit', x: d.x, h: 0, doel: { x: M.kx + 40, h: terrainH(M.kx), face: 1 } };
+}
+
 // ---- de kelderzaal: een kelder als eigen level, met fakkels, een houten trap en traliedeuren ----
 // Een level met kelderZaal speelt onder de grond: een achterwand van leem met stutpalen, een plafond van aarde met een
 // balk en balkkoppen (plafond.png), een houten trap met een dichte wang waar Amir achter langs loopt, traliedeuren in de
@@ -44790,7 +44870,7 @@ function binnenEBij(px = world){
         return { soort: 'in', x: dm.cx, h: vloer, gevel: d.gevel, v, doel: { x: d.deur - 70, h: binnenVloer(d.deur - 70, h), face: -1 } };
       }
     }
-    return null;
+    return kvoorEBij(world);                   // de kelder van voren: alleen de designer (KVOOR)
   }
   if (hier.winkel && hier.winkel.geheim && winkelGeheim.achter && winkelImgs && winkelKlaar()){   // achter de toonbank: het doek naar de achterkamer
     if (winkelMan.anim === 'schap' || winkelGeheim.betrap > 0) return null;   // bij het schap, of terwijl hij je al ziet, haal je het doek nooit (winkelGeheimStap: hij kijkt net op tijd om)
@@ -44807,6 +44887,7 @@ function binnenEBij(px = world){
   const wC = hier.winkel && !(pvp && pvp.dw) && mpcWs();         // de winkel van Co-op: E bij de deur naar de straat is Ready (WK_DEUR)
   if (wC && wC.inWinkel && !wcNu()) for (const d of (hier.sierDeuren || []))
     if (Math.abs(world - d.x) < V && Math.abs(ph - binnenVloer(world, 0)) < 12) return { soort: 'klaar', x: d.x, h: 0 };
+  const kvUit = kvoorUitBij(hier, world); if (kvUit) return kvUit;   // de kamer achter de kelder van voren (KVOOR)
   for (const q of binnenDeuren(hier)){
     if (!(Math.abs(world - q.deur) < V && Math.abs(ph - binnenDeurH(q)) < 12)) continue;
     const d = { gevel: q.gevel, verdieping: binnenDeurV(q) }, dm = stadDeurMaat(d, sc), vloer = stadDeurVloer(d, sc);
@@ -52699,7 +52780,7 @@ function amLesStap(dt){
 // De host beslist (de rondes, Ready, wat eruit komt, de spawns): berichten arnGa, arnK, arnR, arnW, arnUit; een gast stuurt
 // alleen arnKlaar. Neer en revive zoals altijd in Co-op; iedereen neer is game over.
 const ARN_COOP = {
-  x: -40000,              // het midden van de plaat: ver van Ishmul (tot -6500), de winkel (-21700) en de kamers (-26600)
+  x: -40000,              // het midden van de plaat: ver van Ishmul (tot -6500), de winkel (-21700) en de kamers (-29200)
   zone: 9000,             // zo ver van het midden geldt de arena (arnStrookIn)
   vries: 2.6,             // zo lang staat alles stil terwijl de arenapoort van de Water Court optakelt (s)
   fade: { uit: 1.1, glij: 0.25, in: 1.1, dim: 1 },
@@ -52711,8 +52792,8 @@ const ARN_COOP = {
   chaserTussen: 0.9,      // en de volgende telkens zoveel later (s)
   chaserIn: 0.5,          // zo lang vervaagt een chaser uit het publiek tevoorschijn, terwijl hij al hurkt (s)
   uitNa: 6.5,             // na de derde ronde: zo lang tot de fade terug naar de Water Court (s)
-  wcPoort: 5450,          // de stadspoort aan het eind van de Water Court (pleinpoorten van Ishmul): de poort naar de arena
-  terug: 4900,            // waar het team in de Water Court terugkomt: voor de arenapoort, links van zijn wacht (wereld-x)
+  wcPoort: 6050,          // de stadspoort aan het eind van de Water Court (pleinpoorten van Ishmul): de poort naar de arena
+  terug: 5500,            // waar het team in de Water Court terugkomt: voor de arenapoort, links van zijn wacht (wereld-x)
   slangen: ['groen', 'zwart', 'knock', 'fosfor'],   // de slangen van ronde 2 en 3: een dubbele knikkerzak (regel 16), elke soort twee keer
   rondes: 3,
   ritme: [[1, '1x Ishmul, 1x arena'], [2, '2x Ishmul, 1x arena'], [3, '3x Ishmul, 1x arena'], [4, '4x Ishmul, 1x arena']]
@@ -77132,6 +77213,7 @@ function loop(now){
     kzaalAchter(groundY, scale, cx);              // de kelderzaal: de muur, de palen en de traliedeuren (zie KZAAL)
     straatPoortTeken(groundY, scale, cx);         // de poorten naar de andere straten (zie "straten")
     stadStoep(groundY, scale, cx);                // een strook straat over de voet van huizen en poorten (zie "de stoep")
+    kvoorTeken(groundY, scale, cx);               // de aanbouw met de kelder van voren, op de muurvoet (KVOOR)
     arnPoortAchterTeken(groundY, scale, cx);      // de arena: schaduw en hek van de zijpoorten, op de vloer en achter Amir (ARN)
     brugTeken(groundY, scale, cx);                // een houten brug over een rivier (zie "de brug" in notities/water.md)
     bloedRandTeken(groundY, scale, cx);           // bloed op hout dat van de plankrand druppelt (zie BLOED_RAND), na de galerij en de brug, voor de vijanden
@@ -80555,6 +80637,8 @@ function readLevel(txt){
            opblokken: Array.isArray(o.opblokken) ? o.opblokken.map(b => ({ x: Number(b.x) || 0, k: OPBLOK.soorten[b.k] ? String(b.k) : 'laag', f: b.f ? 1 : 0, arena: b.arena != null ? Number(b.arena) : undefined, op: Number.isFinite(Number(b.op)) && b.op !== null ? Number(b.op) : undefined, kv: b.kv === true ? true : undefined })) : undefined,
            // de dadelverkoper die rondloopt in Co-op (Ishmul, jasVredeStap): {x, gebied: {l, r}}
            dadelVerkoper: o.dadelVerkoper ? { x: Number(o.dadelVerkoper.x), ...(o.dadelVerkoper.gebied ? { gebied: { l: Number(o.dadelVerkoper.gebied.l), r: Number(o.dadelVerkoper.gebied.r) } } : {}) } : undefined,
+           // de kelder van voren met de aanbouw (KVOOR): {gevel}, het huis waar hij rechts tegenaan staat
+           kelderVoor: o.kelderVoor && Number.isFinite(Number(o.kelderVoor.gevel)) ? { gevel: Number(o.kelderVoor.gevel) } : undefined,
            // het kind met de vlinder (KIND): {pad: {r, l}, x}
            kind: o.kind && o.kind.pad ? { pad: { r: Number(o.kind.pad.r), l: Number(o.kind.pad.l) }, ...(o.kind.x != null ? { x: Number(o.kind.x) } : {}) } : undefined,
            // dorpsdecor: id uit het VILLAGE-register, x in de wereld, flip en depth (0..1)
@@ -80706,6 +80790,7 @@ function readLevel(txt){
              ramen: (b.ramen || []).map(q => ({ x: Number(q.x), h: Number(q.h) || 0 })),
              palen: (b.palen || []).map(q => ({ x: Number(q.x), h: Number(q.h) || 0 })),
              ...(Array.isArray(b.sierDeuren) ? { sierDeuren: b.sierDeuren.map(q => ({ x: Number(q.x), ...(q.gordijn ? { gordijn: String(q.gordijn) } : {}) })) } : {}),   // de deur die je alleen ziet
+             ...(b.kelderVoor ? { kelderVoor: true } : {}),   // de kamer achter de kelder van voren (KVOOR)
              ladders: (b.ladders || []).map(q => ({ x: Number(q.x), van: Number(q.van) || 0, naar: Number(q.naar) || 0, f: !!q.f })),
              // de winkel en de planken (zie "de winkel"); zonder deze regels vielen ze bij setLevel weg
              winkel: b.winkel ? { x: Number(b.winkel.x), seed: b.winkel.seed != null ? Number(b.winkel.seed) : undefined, koopman: b.winkel.koopman !== false,
@@ -80967,6 +81052,7 @@ function laadLevel(lv){
   snkLaadLevel(lv);                                // de sluipaanval van Amir (level.sneak)
   stofLaadLevel(lv);                               // stof in de ogen: de veeg van Amir en zijn geluid (level.stof)
   kelderLaadLevel(lv);                             // het kelderluik (level.kelder)
+  kvoorLaadLevel(lv);                              // de kelder van voren en de aanbouw (level.kelderVoor, KVOOR)
   kzaalLaadLevel(lv);                              // de kelderzaal (level.kelderZaal)
   tempelLaadLevel(lv);                             // de tempel (level.tempels)
   raidLaadLevel(lv);                               // de stukken van The Raid (level.raid)
@@ -95303,9 +95389,10 @@ function stijlproefPlaats(){
 // Ready zei (E, net als de deur van de winkel); dan loopt iedereen terug, en is iedereen links van terugX, dan gaat hij
 // dicht en loopt de pauze naar de volgende ronde. Duka staat in zijn winkel (de deur van gevel 5); Kivuli's klok loopt
 // vanaf de eerste speler die de winkel binnenkomt. Wie dood was staat op op de brug van Ishmul (brug)
-const WC = { dorpX: 270, poortX: 5250, grens: 340, terugX: 140, rechts: 5470, zicht: 780, brug: -2070, praat: 0.9, vraag: 3,
+const WC = { dorpX: 270, poortX: 5850, grens: 340, terugX: 140, rechts: 6070, zicht: 780, brug: -2070, praat: 0.9, vraag: 3,
              zak: 1.5,     // zak: hoe snel de camera na het dichtgaan terugschuift achter de rand (wcRandStap), per seconde
-             boven: { r: -25000, l: -26600 } };   // boven: de kamer achter de twee deuren aan de galerij, ver van de straat
+             boven: { r: -25000, l: -26600 },     // boven: de kamer achter de twee deuren aan de galerij, ver van de straat
+             kelder: { r: -27000, l: -29200 } };  // kelder: de kamer achter de kelder van voren naast het losse huis (KVOOR)
 // De tweede map van Co-op Survival: de rand van de stad aan een brede rivier met een houten brug. Rechts (bij de start)
 // een plein op opstapjes (OPSTAP) met een fontein en een luifel; daar begint de stad en daar komen ook mensen van de
 // kant binnen, die de opstapjes af lopen. Dan het huis aan de rivier met een galerij en een deur boven: de galerij haal je
@@ -95333,13 +95420,13 @@ const MP_ISHMUL_LEVEL = (() => {
                 {x: -4000, hoog: 3, aan: 1.0},       // 2: het hoge huis, met een steeg ernaast
                 // de Water Court (WC, de opbouw van Stad 18), rechts achter de grens: alleen open als de winkel komt
                 {x: 420, hoog: 2, soort: 'relief', gordijn: 'indigo_streep', takel: 'r', zijluik: 'l'},   // 3: het losse huis
-                {x: 3120, hoog: 2, gordijn: 'terracotta', dicht: true},                                  // 4: met de trap
-                {x: 2500, hoog: 2, soort: 'winkel_deur', gordijn: false, aan: true, bovenHuis: true, dicht: true} ],   // 5: Duka
+                {x: 3720, hoog: 2, gordijn: 'terracotta', dicht: true},                                  // 4: met de trap
+                {x: 3100, hoog: 2, soort: 'winkel_deur', gordijn: false, aan: true, bovenHuis: true, dicht: true} ],   // 5: Duka
       // de galerij van het huis aan de rivier loopt een plank uit boven de rivier (3,1 Amir in plaats van 2,8): staat de
       // schildman voor je, dan rol je net langs hem en sta je achter hem nog op de galerij
       galerijen: [ {van: 0, tot: 0, h: 401, meer: [0.3, 0]}, {van: 1, tot: 2, h: 401}, {van: 4, tot: 5, h: 541, meer: [0.75, 0]} ],
       trappen: [ {gevel: 4, kant: 'r', niveau: 0, balkon: 0, op: true, naar: 5} ],
-      kramen: [ {x: -2860, soort: 'riet'}, {x: 1100, soort: 'doek', f: 1} ],   // de opstap naar de galerij van de linkeroever
+      kramen: [ {x: -2860, soort: 'riet'}, {x: 1480, soort: 'doek', f: 1} ],   // de opstap naar de galerij van de linkeroever
       // de weg naar de galerij van het huis aan de rivier: de strakke luifel (Stad 10) boven het raam van de begane grond
       // aan de rechtermuur, een trampoline (ritme): erop springen, op tijd mee-springen, en naar links de galerij op
       // (zie "de strakke luifel" in notities/stad.md)
@@ -95351,45 +95438,45 @@ const MP_ISHMUL_LEVEL = (() => {
 
       voet: [ {x: -1330, stuk: 'kruik'}, {x: -3390, stuk: 'stenen'} ],
       pleinwanden: [ {x: -300} ],                    // de lage wand met bogen achter het plein
-      pleinpoorten: [ {x: 5450, hek: 'dicht'} ],     // de Water Court: aan het eind een stadspoort, dicht
-      aquaduct: { x: 1560, n: 4, f: 1, verte: true },   // achter de stenen brug van de Water Court
+      pleinpoorten: [ {x: 6050, hek: 'dicht'} ],     // de Water Court: aan het eind een stadspoort, dicht
+      aquaduct: { x: 2160, n: 4, f: 1, verte: true },   // achter de stenen brug van de Water Court
       // de Water Court: wat volk (de stadswacht op de grens, met wie je Ready zegt, staat in lv.stadswachten). Op verzoek
       // (07-12-2026) elke dorpeling hooguit een keer: de man met de zak en de waterdraagster lopen rond (lv.stadLopers), het
       // kind (lv.kind) en de dadelverkoper (lv.dadelVerkoper) ook, dus hier alleen nog de dorpelinge, op ware grootte (s)
-      volk: [ {x: 1280, k: 'dorpelinge', kleur: 'rood', f: 1, s: 1} ]
+      volk: [ {x: 1660, k: 'dorpelinge', kleur: 'rood', f: 1, s: 1} ]
     },
     // het plein: drie opstapjes van 28 omhoog naar 84; dan (de Water Court, achter de grens) twee opstapjes (112, 140)
-    // naar het hof, de geul van de rivier (1576 tot 2104) en aan de overkant een stapel straattreden tot het hof
+    // naar het hof, de geul van de rivier (2176 tot 2704) en aan de overkant een stapel straattreden tot het hof
     // elke trede 80 breed: een vijand kijkt zo'n 60 vooruit, en op een smallere trede zag hij al de straat eronder (56
     // lager, geen opstapje meer) en bleef hij boven staan
     terraces: [ {r: 140, l: -905, h: 28, look: 'straat', opstap: true},
                 {r: 140, l: -825, h: 56, look: 'straat', opstap: true},
                 {r: 140, l: -745, h: 84, look: 'straat', opstap: true, vloer: 'plein'},
-                {r: 1576, l: 140, h: 112, look: 'straat', opstap: true},
-                {r: 1576, l: 220, h: 140, look: 'straat', opstap: true, vloer: 'plein'},
-                {r: 7000, l: 2104, h: 28, look: 'straat'}, {r: 7000, l: 2104, h: 56, look: 'straat'},
-                {r: 7000, l: 2104, h: 84, look: 'straat'}, {r: 7000, l: 2104, h: 112, look: 'straat'},
-                {r: 7000, l: 2104, h: 140, look: 'straat', opstap: true, vloer: 'plein'} ],
+                {r: 2176, l: 140, h: 112, look: 'straat', opstap: true},
+                {r: 2176, l: 220, h: 140, look: 'straat', opstap: true, vloer: 'plein'},
+                {r: 7000, l: 2704, h: 28, look: 'straat'}, {r: 7000, l: 2704, h: 56, look: 'straat'},
+                {r: 7000, l: 2704, h: 84, look: 'straat'}, {r: 7000, l: 2704, h: 112, look: 'straat'},
+                {r: 7000, l: 2704, h: 140, look: 'straat', opstap: true, vloer: 'plein'} ],
     wateren: [ {k: 'rivier', x: -2070, w: 1280, brug: true, achter: 0.9}, {k: 'fontein', x: -520},
-               {k: 'rivier', x: 1840, w: 528, op: true, h: 140, boog: true, achter: 0.4, lift: 40},   // de geul met de stenen brug
-               {k: 'fontein', x: 4430, vorm: 'castellum', tint: true, treden: true} ],
+               {k: 'rivier', x: 2440, w: 528, op: true, h: 140, boog: true, achter: 0.4, lift: 40},   // de geul met de stenen brug
+               {k: 'fontein', x: 5030, vorm: 'castellum', tint: true, treden: true} ],
     // na de opstapjes begint de stad: de geplaveide vloer van het plein van Nyundo (Stad 6), en links de savanne
     grondSoort: [ {van: 7000, tot: -745, soort: 'plein'}, {van: -4040, tot: -6500, soort: 'savanne'} ],
     voorgrond: false,
-    wapenrekken: [ {x: -1340, n: 4}, {x: 3060, n: 3} ],
+    wapenrekken: [ {x: -1340, n: 4}, {x: 3660, n: 3} ],
     tonnen: [],
     spawns: [], rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [],
     props: [ {x: -4120, k: 'gras_c', s: 1.1, f: 0, v: 0}, {x: -4300, k: 'acacia_jong', s: 1.1, f: 1, v: 0},
              {x: -4440, k: 'struik_c', s: 1.0, f: 0, v: 0}, {x: -4220, k: 'gras_a', s: 0.9, f: 1, v: 0},
              // de Water Court (Stad 18): palmen, potten, bougainvillea en perken
-             {x: 1450, k: 'wh_palm_b', s: 1.0, f: 0, v: 0}, {x: 2470, k: 'wh_pot_c', s: 0.9, f: 0, v: 0},
-             {x: 2560, k: 'wh_pot_a', s: 0.95, f: 0, v: 0}, {x: 2640, k: 'wh_pot_e', s: 0.9, f: 1, v: 0},
+             {x: 2050, k: 'wh_palm_b', s: 1.0, f: 0, v: 0}, {x: 3070, k: 'wh_pot_c', s: 0.9, f: 0, v: 0},
+             {x: 3160, k: 'wh_pot_a', s: 0.95, f: 0, v: 0}, {x: 3240, k: 'wh_pot_e', s: 0.9, f: 1, v: 0},
              {x: 900, k: 'wh_bougain_a', s: 0.8, f: 0, v: 0, y: 887},
-             {x: 2900, k: 'wh_bougain_d', s: 0.42, f: 1, v: 0, y: 662}, {x: 3160, k: 'wh_bougain_a', s: 0.4, f: 0, v: 0, y: 662},
-             {x: 3680, k: 'wh_bougain_d', s: 0.38, f: 0, v: 0, y: 662},
+             {x: 3500, k: 'wh_bougain_d', s: 0.42, f: 1, v: 0, y: 662}, {x: 3760, k: 'wh_bougain_a', s: 0.4, f: 0, v: 0, y: 662},
+             {x: 4280, k: 'wh_bougain_d', s: 0.38, f: 0, v: 0, y: 662},
              {x: 560, k: 'wh_perk_a', s: 0.9, f: 1, v: 0},
-             {x: 4060, k: 'wh_palm_a', s: 1.0, f: 1, v: 0}, {x: 4150, k: 'wh_pot_b', s: 1.0, f: 1, v: 0},
-             {x: 4690, k: 'wh_pot_a', s: 1.0, f: 0, v: 0}, {x: 3960, k: 'wh_pot_d', s: 0.9, f: 0, v: 0} ],
+             {x: 4660, k: 'wh_palm_a', s: 1.0, f: 1, v: 0}, {x: 4750, k: 'wh_pot_b', s: 1.0, f: 1, v: 0},
+             {x: 5290, k: 'wh_pot_a', s: 1.0, f: 0, v: 0}, {x: 4560, k: 'wh_pot_d', s: 0.9, f: 0, v: 0} ],
     cliffs: [ {x: -4590, s: 1.6} ],
     ends: [], tips: [],
     // de stadswacht (WACHT): op de grens van de Water Court (WC.dorpX, E zegt Ready, wcE) en bij de dichte stadspoort aan
@@ -95397,17 +95484,17 @@ const MP_ISHMUL_LEVEL = (() => {
     stadswachten: [ {x: WC.dorpX, houding: 'wacht', praat: false, rol: 'wc'},
                     {x: WC.poortX, houding: 'wacht', praat: false, rol: 'poort'},
                     // op de galerij links naast de rechterdeur (WACHT.galerij): x en y volgen de deur (wachtGalPlek)
-                    {x: 3000, y: 401, f: true, rol: 'galerij'} ],
+                    {x: 3600, y: 401, f: true, rol: 'galerij'} ],
     // het kind met de vlinder (KIND, op verzoek, 07-12-2026): rent in de Water Court heen en weer op het hof voorbij de
     // stenen brug, langs de winkel van Duka en het huis met de trap, tot voor de castellum (vlakke vloer op 140)
-    kind: { pad: { r: 4250, l: 2250 }, x: 3300 },
+    kind: { pad: { r: 4850, l: 2850 }, x: 3900 },
     // de dorpeling met de zak en de waterdraagster van The Raid (op verzoek, 07-12-2026), zoals in Stad 18: hij op het hof
     // voorbij de brug, uit en in de deuren van het huis met de trap en van Duka; zij voor de brug, uit en in het losse huis.
     // Haar pad blijft rechts van de guard (WC.dorpX), zodat ze niet over de grens Ishmul in loopt. De host beslist (drp, wd)
-    stadLopers: { drp: { pad: { r: 4250, l: 2260 }, kijk: [2300], deuren: [4, 5] },
-                  wd: { pad: { r: 1450, l: 360 }, deuren: [3] } },
+    stadLopers: { drp: { pad: { r: 4850, l: 2860 }, kijk: [2900], deuren: [4, 5] },
+                  wd: { pad: { r: 2050, l: 360 }, deuren: [3] } },
     // de dadelverkoper (Jasusi, vermomd, vrede: hij onthult nooit) wandelt over het hof tot voor de stadspoort (jasVredeStap)
-    dadelVerkoper: { x: 3900, gebied: { l: 2300, r: 5050 } }
+    dadelVerkoper: { x: 4500, gebied: { l: 2900, r: 5650 } }
   };
   lv.binnen = JSON.parse(JSON.stringify(MP_COOP_LEVEL.binnen));   // dezelfde winkel, ver van de straat
   // de winkel heeft hier een echte deur: die van Duka in de Water Court (gevel 5), net als in Stad 18 (zie WC)
@@ -95425,11 +95512,18 @@ const MP_ISHMUL_LEVEL = (() => {
   const WB = WC.boven;
   lv.binnen.push({ gevel: 4, r: WB.r, l: WB.l, deur: WB.r - 150, verdieping: 1, deurH: 900,
                    deuren: [ { gevel: 5, verdieping: 1, deur: WB.l + 150, deurH: 900 } ], ramen: [ { x: WB.r - 600, h: 420 } ] });
+  // de kelder van voren naast het losse huis (KVOOR): dicht, alleen de designer gaat erin, naar een eenvoudige kamer
+  // zonder deur naar de straat; de deur rechts (de sierdeur) brengt hem met E terug voor de kelder
+  lv.kelderVoor = { gevel: 3 };
+  const WK = WC.kelder;
+  lv.binnen.push({ gevel: null, kelderVoor: true, r: WK.r, l: WK.l, ramen: [ { x: WK.r - 800, h: 420 } ],
+                   sierDeuren: [ { x: WK.r - 150 } ] });
   // de kist met 35 goud in de kamer boven: alleen bij nacht te halen, langs de slapende wacht (WACHT.galerij)
   lv.kisten = [ { x: AK.kist, goud: AK.goud }, { x: WB.l + 650, goud: WACHT.galerij.goud } ];
-  // de houten vloeren: de winkel, de achterkamer en de kamer boven
+  // de houten vloeren: de winkel, de achterkamer, de kamer boven en de kelder
   lv.zwevers = JSON.parse(JSON.stringify(MP_COOP_LEVEL.zwevers))
-    .concat([{ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' }, { r: WB.r, l: WB.l, h: 900, onder: 750, look: 'hout' }]);
+    .concat([{ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' }, { r: WB.r, l: WB.l, h: 900, onder: 750, look: 'hout' },
+             { r: WK.r, l: WK.l, h: 900, onder: 750, look: 'hout' }]);
   return lv;
 })();
 // The Caravan (op verzoek, 13-12-2026): een Co-op map om een keer uit te spelen, de karavaan van Stad 20 (KV) in Ishmul.
