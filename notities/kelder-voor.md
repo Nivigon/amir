@@ -26,7 +26,7 @@ Het teken staat niet bij de kelder:
   over de straat schiet vliegt dan met z'n tweeën, vlak bij elkaar, en vaker, met twee keer het fladdergeluid gestaffeld
   (`VLM.duo`, zie "de vleermuizen" in `notities/stad.md`). In de diepe nacht hoor je ze vooral.
 
-Niet in de README: het is een geheim.
+In de README, op verzoek: wie het opzoekt, weet het (14-12-2026).
 
 ## In de code (`KVOOR`)
 
