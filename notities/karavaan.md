@@ -52,6 +52,33 @@ de camera die naar beneden kijkt) staat in het project in `claude/kar_overval.md
   harder rijdt, naar achteren geschopt; bij het remmen meer en naar voren (de wielen slepen), op de brug weinig (steen),
   niets als hij stilstaat. Ook bij een gast.
 
+## De kar breekt de grondklap (14-12-2026)
+
+Op verzoek: de grondklap was in The Heist veel sterker dan de speer (de escort loopt in een rij, de golf rolt over de
+rij). Nu houdt de kar de golf tegen (`KV.klap`):
+
+- **De blokkade** (`kvKarSpan`, `kvKarGolf`): de bak van de kar, van de achterkant tot het eind van het platform (de
+  dissel niet), op de vloer van de kar. Een golf die er van buitenaf in rolt, houdt op aan de rand (`gkUpdate`, de golf
+  krijgt `kar`); wie naast de bak staat of aan de andere kant raakt hij niet (`gkRaak.ver`). Komen de stokken al voorbij
+  de rand neer, dan houdt hij meteen op (`gkInslag`, `tegenKar`, in het bericht `gk` als `kk`). Begint de golf naast de
+  kar (Amir staat er zelf naast), dan rolt hij gewoon langs. Een klap van een dak telt niet.
+- **Wat je ziet en hoort** (`kvKarKlap`, bij iedereen die de golf ziet): het stof spuit omhoog langs de kar en een beetje
+  terug naar de klap, niet naar voren (`kvKarPluim`; de gewone pluim van de kam blijft weg), de kar wipt even (`kv.wip`,
+  `kvHobbel`), wat schok, stof bij de wielen, en de geluiden van de kar: `hobbel.mp3` en een van de drie kraken (een
+  knikkerzak, `kivZak('kv_klap')`) via `kvWielSpeel`.
+- **De kar schuift** een klein stukje van de klap weg en rolt uit (`kv.duw`, ongeveer `v / rem` = 0,15 Amir); de wielen
+  draaien mee. Alleen bij de host, de plek gaat met `kvs` mee naar de gasten. De gevallen dissel, de zakken en de kooitjes
+  schuiven vanzelf mee (ze worden op de kar getekend).
+- **Wiebelende items** (`level.karavaan.wankel`, `KV.wankel`): een zak met een slang voor op het platform en een kooitje
+  met schorpioenen op de bok (de kleine kar: voor op het deksel). Ze wiebelen, vallen niet bij het alarm, alleen als een
+  grondklap de kar raakt, en dan naar de klap toe (`z.valDir`). In The Heist telt een wiebelende zak die nooit viel niet
+  mee voor het einde van de ronde. Nog in geen enkele puzzel van The Heist: eerst voelen in Test 110.
+- **De uitleg** bij The Heist (lobby en laadscherm, `RAIDKAART.teksten.heist`): "A sturdy cart blocks shockwaves like
+  Ground Slam."
+- **Test 110** (`TEST_110`, gebouwd op Stad 20): de kar staat al op de brug (`karavaan.staat`), Amir begint links ervan
+  achter de rug van de escort, met de wiebelende zak en kooi. Proef: `node tools/karslag_test.js`.
+- De puzzels van The Heist zijn nog met de oude grondklap gemeten (`tools/karavaan_puzzel_sim.py` kent de kar niet).
+
 ## Stap 2: naar de daken
 
 `KV.melding.na` na de start: "Quick, a caravan is coming. Hide on the roofs!" (`flashHint`), en de tijdelijke opstapjes

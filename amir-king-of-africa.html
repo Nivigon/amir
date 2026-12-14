@@ -10003,6 +10003,33 @@ const STAD_20 = {
   tips: [ { x: -1150, t: 'Test level: a caravan is coming over the bridge. Watch it stop on the bridge, or let them spot you and fight. R starts it again' } ]
 };
 const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20];
+// Test 110 (op verzoek, 14-12-2026): de kar breekt de grondklap (KV.klap). Ishmul zoals Stad 20, de grote kar staat al op
+// de brug (karavaan.staat) en Amir begint links ervan, achter de rug van de escort: ze kijken naar rechts, dus hij kan er
+// ongezien met een grondklap in. Aan zijn kant (achter de kar) een schutter en een elite, naast de bak een bandiet, voor
+// de kar twee hyena's aan de dissel, een bandiet en een schildman. Op de kar wiebelt een zak met een slang op het
+// platform en een kooitje met twee schorpioenen op de bok (karavaan.wankel): die vallen er alleen af als een grondklap
+// de kar raakt. Speer of stokken op het keuzescherm (de wapenkeuze van de Test levels); met de stokken is de afkoeling
+// van de grondklap die van Co-op (gkCoop, 5 s), zoals in The Heist. R begint opnieuw. Gebouwd op Stad 20, dus hier en niet
+// bij de andere Test levels; achteraan in TEST_LEVELS gezet.
+const TEST_110 = Object.assign(JSON.parse(JSON.stringify(STAD_20)), {
+  name: 'Test 110: The cart blocks the slam',
+  start: -3330,                                     // links van de kar, voor het huis links van de brug
+  karavaan: { stop: -2070, rit: 2600, kar: 'groot', staat: true, zakken: ['groen'], wankel: { zak: 'zwart', kooi: 2 } },
+  opblokken: [],
+  gkCoop: true,
+  geenEinde: true,
+  // kv: de plek in Amir voor (+) of achter (-) het midden van de kar; de grote kar loopt van -2,63 tot 2,97 (de koppen
+  // van de hyena's), de bak tot 0,3
+  spawns: [ {x: -5500, k: 'kruisboogbandiet', kv: -3.75},
+            {x: -5300, k: 'bandiet', elite: true, vault: false, kv: -3.1},
+            {x: -4900, k: 'bandiet', vault: false, kv: -1.3},
+            {x: -4600, k: 'hyenas', n: 1, kv: 1.1}, {x: -4500, k: 'hyenas', n: 1, kv: 1.45, kvVer: true},
+            {x: -4200, k: 'bandiet', vault: false, kv: 4.2},
+            {x: -4000, k: 'schildman', kv: 4.9, niveau: 'makkelijk'} ],
+  hppotions: [ {x: -3500, y: null} ],
+  tips: [ { x: -3300, t: 'Test level: the cart blocks the slam. Hit the cart with a Ground Slam: the quake stops at the cart, the dust goes up and the loose sack and cage fall off. Press R to try again' } ]
+});
+TEST_LEVELS.push(TEST_110);
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
 // Proefstukken voor de baviaan, los van de echte episodes (regel 1 geldt niet). Het is een episode, dus met de
 // tribekeuze voor het begin, net als De Poorten. Ze stonden eerst tussen de Test levels; de baviaan hoort bij elkaar.
@@ -20279,7 +20306,20 @@ const KV = {
   // een beetje uit elkaar, recht naar de grond, en wie landt is meteen actief. plek: x als deel van de breedte, y de
   // onderkant als deel van de hoogte van de plaat, per kar (het deksel); maat: deel van de kooi laag
   kooitje: { maat: 0.42, plek: { groot: [{ x: 0.175, y: 0.065 }, { x: 0.305, y: 0.065 }], klein: [{ x: 0.215, y: 0.15 }, { x: 0.4, y: 0.15 }] },
-             na: 0.35, tussen: 0.4, schud: 0.35, uit: 0.45, g: 7, groei: 0.25, binnen: 0.62 }
+             na: 0.35, tussen: 0.4, schud: 0.35, uit: 0.45, g: 7, groei: 0.25, binnen: 0.62 },
+  // de kar breekt de golf van de grondklap (op verzoek, 14-12-2026, kvKarGolf): rolt de golf de bak in (van de achterkant
+  // tot het eind van het platform; de dissel niet), dan houdt hij daar op. Het stof spuit omhoog langs de kar in plaats
+  // van naar voren (kvKarPluim), de kar wipt even (wip, in Amir, wipDuur s), schuift een klein stukje van de klap weg en
+  // rolt uit (v in Amir per s, rem: zo snel valt dat weg, samen zo'n v/rem Amir), met de hobbel en een kraak van de wielen
+  // (sounds/karavaan/). rand: zoveel van de breedte van de plaat valt aan elke kant van de bak buiten de blokkade
+  klap: { rand: 0.02, v: 0.75, rem: 5, wip: 0.03, wipDuur: 0.4, schok: 6,
+          vol: { hobbel: 1.1, kraak: 0.9 }, kraak: ['kraak1', 'kraak2', 'kraak3'] },
+  // een wiebelend item op de kar (level.karavaan.wankel: {zak: soort of true, kooi: aantal schorpioenen}): het valt niet bij
+  // het alarm, alleen als een grondklap de kar raakt, en dan naar de klap toe. De zak voor op het platform, de kooi op
+  // de bok (de kleine kar heeft geen bok: op de voorrand van het deksel). wieg: zo ver kantelt hij heen en weer (radialen)
+  wankel: { zak: { groot: { x: 0.513, y: 0.625 }, klein: { x: 0.53, y: 0.62 } },
+            kooi: { groot: { x: 0.457, y: 0.455 }, klein: { x: 0.47, y: 0.15 } },
+            na: 0.12, wieg: 0.07 }
 };
 let kv = null, kvZakImg = null, kvKooiImg = null;
 const kvImgs = {};                                 // per kar (KV.karren) een plaat
@@ -20293,7 +20333,7 @@ function kvLaad(){
   if (!kvZakImg) kvZakImg = zetBron(new Image(), KV.zak.src, () => console.warn('ontbreekt: ' + KV.zak.src));
   for (const k of KV.zak.soorten) slangLaad(k);    // de slangen uit de zakken: alle soorten, want de zak trekt pas bij het alarm
   hyLoadSkin('tuig');                              // de hyena's van de karavaan dragen een trektuig (ook na het alarm)
-  if (level && level.karavaan && level.karavaan.heist){   // The Heist: elke ronde kan een kooiman, Reinier of een kooitje brengen
+  if (level && level.karavaan && (level.karavaan.heist || (level.karavaan.wankel && level.karavaan.wankel.kooi))){   // The Heist: elke ronde kan een kooiman, Reinier of een kooitje brengen; een wiebelende kooi (KV.wankel) ook
     kooiLaad(); reiLaad(); scpLaad();
     if (!kvKooiImg) kvKooiImg = zetBron(new Image(), DKOOI.dir + 'voor_laag.png', () => console.warn('ontbreekt: ' + DKOOI.dir + 'voor_laag.png'));
   }
@@ -20339,7 +20379,12 @@ function kvReset(){
         zakken: (K.zakken ? KV.karren[karSoort].zak.slice(0, K.zakken.length) : KV.karren[karSoort].zak)   // The Heist: per puzzel hoeveel en welke slang
           .map((p, i) => ({ p, st: 'op', t: 0, x: 0, h: 0, vx: 0, vh: 0, rot: 0, soort: K.zakken ? K.zakken[i] : null })),
         kooitjes: (K.kooitjes || []).slice(0, KV.kooitje.plek[karSoort].length)   // The Heist: per kooitje zoveel schorpioenen
-          .map((n, i) => ({ p: KV.kooitje.plek[karSoort][i], n, st: 'op', t: 0, val: [] })) };
+          .map((n, i) => ({ p: KV.kooitje.plek[karSoort][i], n, st: 'op', t: 0, val: [] })),
+        duw: 0, wip: 0 };                          // de klap van een grondklap tegen de kar (kvKarKlap): schuiven en wippen
+  const Wk = K.wankel;                             // een wiebelend item op de kar: valt alleen door een grondklap (KV.wankel)
+  if (Wk && Wk.zak) kv.zakken.push({ p: KV.wankel.zak[karSoort], st: 'op', t: 0, x: 0, h: 0, vx: 0, vh: 0, rot: 0, soort: Wk.zak === true ? null : Wk.zak, wankel: true });
+  if (Wk && Wk.kooi) kv.kooitjes.push({ p: KV.wankel.kooi[karSoort], n: Wk.kooi, st: 'op', t: 0, val: [], wankel: true });
+  if (K.staat){ kv.x = K.stop; kv.gemeld = true; kv.opDak = false; }   // een testlevel: de kar staat al op zijn plek (kvUpdate)
   for (const b of (level.opblokken || [])) if (b.kv) b.kvDraagt = undefined;   // de opstapjes weer heel
   kvLaad();
 }
@@ -20386,10 +20431,62 @@ function kvAlarm(){
     if (m.zicht){ m.zWacht = false; m.zMis = 0; m.sArg = 0; m.sKijk = 0; m.sWakkerT = nu; }
     if (m.st === 'rust' || m.st === 'loop'){ m.st = 'loop'; m.t = 0; m.nader = true; }   // Reinier: op je af, zoals in Co-op (nader)
   }
-  for (const [i, k] of kv.kooitjes.entries()) if (k.st === 'op'){ k.st = 'wacht'; k.t = KV.kooitje.na + i * 0.25; }
+  for (const [i, k] of kv.kooitjes.entries()) if (k.st === 'op' && !k.wankel){ k.st = 'wacht'; k.t = KV.kooitje.na + i * 0.25; }
   flashHint('The caravan guards spotted you!', 2200);
   kvDisselLos();
-  for (const z of kv.zakken) if (z.st === 'op'){ z.st = 'wacht'; z.t = KV.zak.na * (z.p.ver ? 1.6 : 1); }
+  for (const z of kv.zakken) if (z.st === 'op' && !z.wankel){ z.st = 'wacht'; z.t = KV.zak.na * (z.p.ver ? 1.6 : 1); }
+}
+// ---- de kar breekt de golf van de grondklap (op verzoek, 14-12-2026, KV.klap) ----
+// De bak van de kar (van de achterkant tot het eind van het platform, de dissel niet) houdt de golf tegen: een golf die
+// er van buitenaf in rolt houdt op aan de rand. Wie naast de bak staat, of aan de andere kant, raakt hij niet. Begint
+// de golf naast de kar (Amir staat er zelf naast), dan rolt hij gewoon langs. Alleen op de vloer van de kar, niet van
+// een dak. Waar hij ophoudt: het stof omhoog langs de kar, de kar wipt en schuift een klein stukje weg, de hobbel en een
+// kraak, en een wiebelend item (KV.wankel) valt eraf.
+// de bak in wereld-x [links, rechts], of null (geen kar, nog buiten beeld, of de golf op een andere vloer)
+function kvKarSpan(vloer){
+  if (!kv || kv.fase === 'wacht' || !kv.kar) return null;
+  if (vloer != null && Math.abs(vloer - vloerBij(kv.x, 0)) > 30) return null;
+  const B = KV.hoog * kv.kar.w / kv.kar.h * kvAw(), bak = kv.kar.dissel.x / kv.kar.w * B, r = KV.klap.rand * B;
+  return kv.dir > 0 ? [kv.x - B / 2 + r, kv.x - B / 2 + bak - r] : [kv.x + B / 2 - bak + r, kv.x + B / 2 - r];
+}
+// rolt de golf van x naar nx de bak in? Dan de rand waar hij ophoudt, anders null
+function kvKarGolf(x, nx, vloer){
+  const S = kvKarSpan(vloer); if (!S) return null;
+  const binnen = v => v >= S[0] && v <= S[1];
+  if (binnen(x)) return null;                      // hij begon naast de kar: langs de kar mag hij
+  if (nx > x ? (x < S[0] && nx >= S[0]) : (x > S[1] && nx <= S[1])) return nx > x ? S[0] : S[1];
+  return null;
+}
+// de klap tegen de kar, bij iedereen die de golf ziet (ook een gast, en de klap van een ander in Co-op); het schuiven
+// en het item dat valt alleen bij de host (de stand gaat met kvs mee)
+function kvKarKlap(dir, x, vloer){
+  if (!kv) return;
+  const K = KV.klap, ver = kvWielVer(x);
+  kvKarPluim(dir, x, vloer);
+  kv.wip = 1;
+  shake = Math.max(shake, K.schok * ver);
+  kvWielSpeel('hobbel', ver * K.vol.hobbel);
+  kvWielSpeel(kivZak('kv_klap', K.kraak), ver * K.vol.kraak);
+  const B = KV.hoog * kv.kar.w / kv.kar.h * kvAw();
+  for (const fx of kv.kar.wielen){                 // stof bij de wielen: ze schuiven
+    const wx = kv.x + kv.dir * (fx - 0.5) * B;
+    puffWorld(wx, 3, dir * 60, 0.8, vloerBij(wx, 0));
+  }
+  if (pvp && !pvp.host) return;                    // een gast: de rest komt van de host
+  kv.duw += dir * K.v * kvAw();
+  for (const z of kv.zakken) if (z.wankel && z.st === 'op'){ z.st = 'wacht'; z.t = KV.wankel.na; z.valDir = -dir; }
+  for (const k of kv.kooitjes) if (k.wankel && k.st === 'op'){ k.st = 'wacht'; k.t = KV.wankel.na; }
+}
+// het stof waar de golf tegen de kar slaat: omhoog langs de zijkant, een beetje terug naar de klap, niet naar voren
+function kvKarPluim(dir, x, vloer){
+  const rnd = (a, b) => a + Math.random() * (b - a), X = CHAR_H * gkSchaal / 90, Y = CHAR_H / 90;
+  gkFx.vloer = vloer;
+  for (let i = 0; i < 46; i++)                     // een muur van stof langs de kar omhoog, tot zo'n twee Amir
+    gkWolk({ x: x - dir * rnd(0, 14) * X, z: rnd(-0.1, 0.1), vx: -dir * rnd(10, 70), vy: rnd(220, 620), r: rnd(8, 13),
+             groei: rnd(28, 44), life: rnd(1.2, 2.0), zw: 240, rem: 1.9, zweef: rnd(10, 26) });
+  for (let i = 0; i < 16; i++)                     // laag stof dat terugslaat naar de klap
+    gkWolk({ x: x - dir * rnd(0, 8) * X, vx: -dir * rnd(80, 200), vy: rnd(20, 70), r: rnd(7, 11), groei: 26, life: rnd(0.8, 1.3), zw: 120, rem: 2.2 });
+  for (let i = 0; i < 10; i++) gkSteen(x, -dir * rnd(20, 120) * X, rnd(300, 520) * Y * 0.75, rnd(2.5, 4.5));
 }
 // de dissel: het touw naar de hyena's schiet los en de punt valt op de grond (draait om het eind van het platform),
 // stuit een keer terug, met een plof en een stofje; ook bij een gast (kvVan), want het volgt het alarm
@@ -20436,13 +20533,13 @@ function kvZakStap(dt){
       if ((z.t -= dt) > 0) continue;
       const p = kvZakPlek(z);
       z.st = 'val'; z.x = p.x; z.h = p.h;
-      z.vx = -kv.dir * Z.vx * kvAw() * (z.p.ver ? 0.7 : 1); z.vh = -Z.vy * CHAR_H;
+      z.vx = (z.valDir || -kv.dir) * Z.vx * kvAw() * (z.p.ver ? 0.7 : 1); z.vh = -Z.vy * CHAR_H;   // valDir: een wiebelende zak valt naar de klap toe
     } else if (z.st === 'val'){
       z.vh -= Z.g * CHAR_H * dt;
-      z.x += z.vx * dt; z.h += z.vh * dt; z.rot += -kv.dir * 5 * dt;
+      z.x += z.vx * dt; z.h += z.vh * dt; z.rot += (z.valDir || -kv.dir) * 5 * dt;
       const vl = vloerBij(z.x, 0);
       if (z.h <= vl){
-        z.h = vl; z.st = 'leeg'; z.t = Z.weg; z.rot = -kv.dir * 1.35;   // op zijn kant
+        z.h = vl; z.st = 'leeg'; z.t = Z.weg; z.rot = (z.valDir || -kv.dir) * 1.35;   // op zijn kant
         puffWorld(z.x, 6, 0, 1.1, vl);
         const sl = makeSnake(z.soort || kvSlangTrek());
         if (level.karavaan.heist) sl.mpSoort = 'slang';   // The Heist: de slang telt mee in de ronde en voor goud (mpcLevend, mpcKill)
@@ -20496,6 +20593,9 @@ function kvKooiTeken(groundY, scale, cx, x0, y0, B, H){
     if (k.st === 'wacht' || (k.st === 'open' && k.n > 0)) sx += Math.sin(performance.now() / 28) * A * 0.012;   // rammelen
     const bl = sx - cw / 2 + M.binnen[0] * cw, bt = sy - ch + M.binnen[1] * ch, bw = (M.binnen[2] - M.binnen[0]) * cw, bh = (M.binnen[3] - M.binnen[1]) * ch;
     ctx.save();
+    if (k.wankel && k.st === 'op'){                // wiebelt: hij staat los op de bok (KV.wankel), kantelend om zijn onderkant
+      ctx.translate(sx, sy); ctx.rotate(Math.sin(performance.now() / 210) * KV.wankel.wieg); ctx.translate(-sx, -sy);
+    }
     ctx.fillStyle = 'rgba(24,15,9,0.38)'; ctx.fillRect(bl, bt, bw, bh);
     if (imgReady(walk) && k.n > 0){              // de schorpioenen die er nog in zitten, donker
       const h = bh * Z.binnen, w = h * SCP_WALK.w / SCP_WALK.h;   // het hele beeld zo hoog als de kooi binnen toelaat
@@ -20522,6 +20622,7 @@ function kvKooiTeken(groundY, scale, cx, x0, y0, B, H){
 }
 function kvUpdate(dt){
   if (!kv || !running) { kvGeluid(0); return; }
+  if (kv.wip > 0) kv.wip = Math.max(0, kv.wip - dt / KV.klap.wipDuur);   // de kar wipt na een grondklap (kvKarKlap), ook bij een gast
   if (kv.alarm) kvDisselStap(dt);                  // ook bij een gast: de dissel valt met het alarm
   if (pvp && !pvp.host){ kvGastStap(dt); return; }   // een gast doet de karavaan na van de host (kvVan)
   if (kv.pauze){ kvGeluid(0); return; }            // Co-op: nog in de Water Court
@@ -20539,6 +20640,7 @@ function kvUpdate(dt){
   if (kv.fase === 'wacht'){
     kv.t += dt;
     const vertrek = kv.opDak ? kv.klaarT >= KV.dak.klaar : kv.t >= KV.wacht;   // pas als iedereen laag op een dak ligt, hoe lang het ook duurt
+    if (level.karavaan.staat){ kv.fase = 'staat'; kv.v = 0; kvStart(); return; }   // een testlevel: hij staat er al
     if (vertrek){ kv.fase = 'rij'; kv.v = KV.v; kvStart(); }
     kvWielStap(dt);                                // ziet het vertrek (start.mp3)
     return;
@@ -20561,6 +20663,12 @@ function kvUpdate(dt){
     const stap = Math.min(kv.v * dt, kv.alarm ? Infinity : rest);
     kv.x += kv.dir * stap; kv.afst += stap;
     if ((!kv.alarm && rest - stap < 0.5) || kv.v <= 0){ kv.v = 0; kv.fase = 'staat'; }
+  }
+  if (kv.duw){                                     // weggeschoven door een grondklap: een klein stukje, en uitrollen (kvKarKlap)
+    const d = kv.duw * dt;
+    kv.x += d; kv.afst += d * kv.dir;              // de wielen draaien mee, ook achteruit
+    kv.duw *= Math.exp(-KV.klap.rem * dt);
+    if (Math.abs(kv.duw) < 2) kv.duw = 0;
   }
   kvWielStap(dt);                                  // het wielgeluid en het stof rond de wielen
 }
@@ -20834,12 +20942,14 @@ function kvDiepZet(s, hS){
   ctx.filter = 'brightness(' + (1 - KV.ver.donker * d).toFixed(3) + ')';
 }
 // de kar zelf: achter de vijanden, met een schaduw, een klein hobbeltje en wielen die meedraaien
+// het hobbeltje van de rijdende kar, en het wippen na een grondklap (kvKarKlap), in scherm-px (A: een Amir)
+function kvHobbel(A){ return (kv.v > 1 ? Math.sin(kv.afst / 9) * A * 0.004 : 0) - Math.sin((kv.wip || 0) * Math.PI) * A * KV.klap.wip; }
 function kvTeken(groundY, scale, cx){
   if (!kv || kv.fase === 'wacht' || !imgReady(kvKarImg())) return;
   const A = CHAR_H * scale, H = KV.hoog * A, B = H * kv.kar.w / kv.kar.h;
   const mx = cx + (kv.x - world), gy = groundY - vloerBij(kv.x, 0) * scale;
   if (mx + B < -50 || mx - B > W / Math.min(1, viewZoom()) + 50) return;
-  const hobbel = kv.v > 1 ? Math.sin(kv.afst / 9) * A * 0.004 : 0;
+  const hobbel = kvHobbel(A);
   const x0 = mx - B / 2, y0 = gy - H + hobbel;
   ctx.save();
   ctx.globalAlpha = 0.24; ctx.fillStyle = '#1d140f'; ctx.beginPath();            // de schaduw onder de bak
@@ -20859,6 +20969,7 @@ function kvZakTeken(groundY, scale, cx, x0, y0, B, H){
     if (z.st === 'op' || z.st === 'wacht'){
       const fx = kv.dir < 0 ? 1 - z.p.x : z.p.x;
       sx = x0 + fx * B; sy = y0 + z.p.y * H;
+      if (z.wankel) rot = Math.sin(performance.now() / 190) * KV.wankel.wieg;   // wiebelt: hij ligt los (KV.wankel)
     } else {
       sx = cx + (z.x - world); sy = groundY - z.h * scale; rot = z.rot;
       if (z.st === 'leeg') alfa = Math.min(1, z.t / 0.5);
@@ -20902,7 +21013,7 @@ function kvDisselTeken(groundY, scale, cx){
   if (!kv || kv.fase === 'wacht' || !imgReady(img)) return;
   const A = CHAR_H * scale, H = KV.hoog * A, B = H * kv.kar.w / kv.kar.h;
   const mx = cx + (kv.x - world), gy = groundY - vloerBij(kv.x, 0) * scale;
-  const hobbel = kv.v > 1 ? Math.sin(kv.afst / 9) * A * 0.004 : 0;
+  const hobbel = kvHobbel(A);
   const x0 = mx - B / 2, y0 = gy - H + hobbel;
   ctx.save();
   if (kv.dir < 0){ ctx.translate(mx, 0); ctx.scale(-1, 1); ctx.translate(-mx, 0); }
@@ -20933,7 +21044,7 @@ function kvTussenTeken(groundY, scale, cx){
   if (kv.alarm) return;
   const A = CHAR_H * scale, H = KV.hoog * A, B = H * kv.kar.w / kv.kar.h;
   const mx = cx + (kv.x - world), gy = groundY - vloerBij(kv.x, 0) * scale;
-  const hobbel = kv.v > 1 ? Math.sin(kv.afst / 9) * A * 0.004 : 0;
+  const hobbel = kvHobbel(A);
   const x0 = mx - B / 2, y0 = gy - H + hobbel;
   for (const m of kv.leden){
     if (!m.kvAchter || m.kvPlek == null || m.state === 'dood') continue;
@@ -25855,7 +25966,7 @@ function gkStokStap(dt){
     if (atkFrame >= STOK.ms.grondklap.length){ gkFase = null; atkStok = null; atkFrame = -1; atkAcc = 0; atkCooldown = STOK.rust; if (!gkZon) gkKoelT = gkKoelDuur(); break; }
   }
 }
-function gkKoelDuur(){ return pvp ? GK.koelCoop : GK.koel; }   // de afkoeling: in Multiplayer (Co-op en Duel) korter
+function gkKoelDuur(){ return pvp || (level && level.gkCoop) ? GK.koelCoop : GK.koel; }   // de afkoeling: in Multiplayer (Co-op en Duel) korter, en in een testlevel met gkCoop (Test 110)
 // wat er op de kit gekocht is: de winkel van Co-op of het Duel (MPC_WINKEL), of in de sandbox de knoppen Slam rank en
 // Opportunist (sbKitGk, sbKitFc). null: geen winkel, de grondklap zoals in de levels (geen maximum, de keuze van Test 76)
 let sbKitGk = null, sbKitFc = null, sbSlamRang = 0;
@@ -25898,20 +26009,23 @@ function gkInslag(){
                    : kitKoop() ? (gkSchokNu() ? GK.zwaar.knock : 1) : 1,   // de kit: shockwave (eerst gaf heavier dit ook)
              max: gkMaxNu(),
              traagK: stokTalentWaarde('stok_slam2', 'traagK', 1) };   // Crushing Slam: de vijand loopt daarna trager
-  const rand = gkRandVoor(px, tip, dir, vloer);             // een ravijn vlak voor hem: de golf komt er niet overheen
+  let rand = gkRandVoor(px, tip, dir, vloer);               // een ravijn vlak voor hem: de golf komt er niet overheen
+  const tegenKar = rand == null ? kvKarGolf(px, tip, vloer) : null;   // de kar vlak voor hem (kvKarGolf): daar houdt hij op
+  if (tegenKar != null) rand = tegenKar;
   if (rand != null){ gkRaak.tip = gkRaak.front = gkRaak.ver = gkRaak.onderTot = rand; ber = 0; }
   if (reinaWolk) reinaWolkKlap(rand ?? tip, dir, ber);              // en een gat in de zandwolk van Reina, zo ver als de golf (REINA_WOLK)
   const groei = gkGroeiNu();
-  gkKlapBeeld(rand ?? tip, tip2, dir, sc, ber, vloer, groei);
+  gkKlapBeeld(rand ?? tip, tip2, dir, sc, ber, vloer, groei, tegenKar != null);
   if (pvp) pvpZend({ t: 'gk', x: Math.round(rand ?? tip), x2: Math.round(tip2), d: dir, b: Math.round(ber / sc), v: Math.round(vloer),   // de anderen zien de klap ook
-    ax: Math.round(px), s: gkRaak.schade, k: groei });   // het Duel: waar ik sta en wat de golf kost (pvpGkIn beslist bij de ander)
+    ax: Math.round(px), s: gkRaak.schade, k: groei, kk: tegenKar != null ? 1 : 0 });   // kk: meteen tegen de kar   // het Duel: waar ik sta en wat de golf kost (pvpGkIn beslist bij de ander)
 }
 // de golf, het stof en het geluid van een klap; ook voor de klap van een andere speler in Co-op (zonder treffers)
-function gkKlapBeeld(tip, tip2, dir, sc, ber, vloer, k){
+function gkKlapBeeld(tip, tip2, dir, sc, ber, vloer, k, kar){
   gkLaad(); gkSchaal = sc; gkFx.vloer = vloer;          // het stof hoort bij de vloer van deze klap, niet bij de grond eronder
   const soort = gkStofSoort();
   k = k > 0 ? k : 1; gkMaatK = k;                        // k: kleiner stof en een lichtere dreun met weinig upgrades (gkGroeiNu)
-  gkFx.golven.push({ x: tip, x0: tip, dir, ver: ber, stofAcc: 0, vloer, soort, k });
+  gkFx.golven.push({ x: tip, x0: tip, dir, ver: ber, stofAcc: 0, vloer, soort, k, kar: !!kar, pluim: !!kar });
+  if (kar) kvKarKlap(dir, tip, vloer);                   // kar: de stokken komen vlak voor de kar neer, de golf houdt meteen op
   const rnd = (a, b) => a + Math.random() * (b - a);
   if (soort !== 'nu') gkKlapStof(soort, tip, tip2, dir);
   else gkKlapStofNu(tip, tip2, dir, sc);
@@ -26035,6 +26149,13 @@ function gkUpdate(dt){
     if (gkStopBij(g.x + g.dir * stap, g.vloer)){   // een trede, terras, de rand van een dak of een ravijn houdt de golf tegen
       g.ver = Math.min(g.ver, Math.abs(g.x - g.x0));
       if (gkRaak && gkRaak.dir === g.dir) gkRaak.ver = g.x;
+    } else if (!g.kar && Math.abs(g.x - g.x0) < g.ver){   // de kar van de karavaan houdt hem ook tegen (kvKarGolf)
+      const rand = kvKarGolf(g.x, g.x + g.dir * stap, g.vloer);
+      if (rand != null){
+        g.kar = true; g.x = rand; g.ver = Math.abs(g.x - g.x0); g.pluim = true;   // geen pluim naar voren: het stof gaat omhoog langs de kar
+        if (gkRaak && gkRaak.dir === g.dir) gkRaak.ver = rand;
+        kvKarKlap(g.dir, rand, g.vloer);
+      }
     }
     if (Math.abs(g.x - g.x0) < g.ver){ g.x += g.dir * stap; g.stofAcc += stap; }
     gkMaatK = g.k || 1;                                     // de maat van deze klap (gkGroeiNu)
@@ -83465,7 +83586,8 @@ const RAIDKAART = { top: 3, map: 'raid', perTeam: 3,   // perTeam: zoveel potjes
     heist: { naam: 'The Heist', ondertitel: 'Every round a caravan rolls into Ishmul, each one guarded better than the last. Rob as many as you can.',
              regels: [['When the caravan is announced, ', 'hide on the roofs', '. It only comes when everyone is up there.'],
                       ['Split over the two roofs or stay together. ', 'Leave the roof', ' and the guards attack.'],
-                      ['Kill the whole escort and the snakes from the sacks. ', 'Duka', ' opens his shop in between.']],
+                      ['Kill the whole escort and the snakes from the sacks. ', 'Duka', ' opens his shop in between.'],
+                      ['A sturdy cart ', 'blocks shockwaves', ' like Ground Slam.']],   // de kar breekt de golf (kvKarGolf, 14-12-2026)
              verloren: ['Lost when you are down for good.', 'Lost when the whole team is down for good.'],
              doel: 'Rob the caravan', ding: 'heists' }
   } };
@@ -94861,7 +94983,7 @@ function duelOntvang(m){
   const W = pvp.dw;
   if (m.t === 'stof'){ pvpStofIn(m); return true; }
   if (m.t === 'blind'){ flashHint('Your opponent is blinded by the dust.'); return true; }
-  if (m.t === 'gk'){ if (!laadWacht) gkKlapBeeld(m.x, m.x2, m.d, nowScale(), m.b * nowScale(), m.v); pvpGkIn(m); return true; }
+  if (m.t === 'gk'){ if (!laadWacht) gkKlapBeeld(m.x, m.x2, m.d, nowScale(), m.b * nowScale(), m.v, undefined, m.kk); pvpGkIn(m); return true; }
   if (!W) return false;
   if (m.t === 'wkklaar'){ W.wkKlaar[m.p] = !!m.aan; if (pvp.host) mpcWinkelKlaar(); if (W.inWinkel){ mpcWinkelBanner(); if (winkelUIAan) mpcWinkelToon(); } return true; }
   if (m.t === 'wkvertrek'){ if (!pvp.host && W.inWinkel){ W.vertrek = m.aan ? performance.now() + MPC_WINKEL_WEG.aftel * 1000 : null; mpcVertrekToon(); if (winkelUIAan) mpcWinkelToon(); } return true; }
@@ -96041,7 +96163,7 @@ function heistHostStap(dt, C, R){
     heistKist = { st: 'open', goud: HEIST.kist.goud(heistNiveau(C.ronde, R).d), wacht: null };
     heistKistVan({ s: 'open', n: heistKist.goud }); heistKist.wacht = null; pvpZend({ t: 'hk', s: 'open', n: heistKist.goud });
   }
-  if (kv.zakken.some(z => z.st === 'op' || z.st === 'wacht' || z.st === 'val') || mpcLevend().n) return;   // er komt nog een slang, of er leeft er nog een
+  if (kv.zakken.some(z => (z.st === 'op' && !z.wankel) || z.st === 'wacht' || z.st === 'val') || mpcLevend().n) return;   // een wiebelende zak (KV.wankel) die nooit viel telt niet   // er komt nog een slang, of er leeft er nog een
   if (heistKist.st === 'open'){    // nog niemand bij de kist: even wachten, daarna blijft hij open tot de volgende ronde
     if (heistKist.wacht == null) heistKist.wacht = HEIST.kist.wacht;
     if ((heistKist.wacht -= dt) > 0) return;
@@ -97454,7 +97576,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kovuf'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !laadWacht && m.p !== pvp.mij) kovuFlits(o, true); return true; }   // de speciale treffer van een teamgenoot (KOVU)
   if (m.t === 'pfb'){ pfBountyKrijg(m.n, !!m.j, !!m.as, m.x, m.h); return true; }   // mijn bonusgoud van de Pathfinder, de host besliste (pfBounty)
   if (m.t === 'prooi'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host){ prooiZet(o); if (m.rest > 0) o.prooi.t = m.rest; } return true; }   // de host maakte hem prooi (zie "de Pathfinder Spear")
-  if (m.t === 'gk'){ if (!laadWacht) gkKlapBeeld(m.x, m.x2, m.d, nowScale(), m.b * nowScale(), m.v); return true; }   // de grondklap van een ander: alleen beeld en geluid
+  if (m.t === 'gk'){ if (!laadWacht) gkKlapBeeld(m.x, m.x2, m.d, nowScale(), m.b * nowScale(), m.v, undefined, m.kk); return true; }   // de grondklap van een ander: alleen beeld en geluid
   if (m.t === 'au2'){ if (!laadWacht){ tlog.hint = m.b || null; const v0 = invuln, b0 = stokBlok.vang; mpcHurtOrig(!!m.l, m.s || 1); tlog.hint = null; const blok = stokBlok.vang !== b0; if (m.dz && invuln > v0 && !blok) dazedStart(!!m.l); if (m.wp && (invuln > v0 || blok)) wapenKwijt(!!m.l); } return true; }   // dz: de kap van Reinier (DAZED)   // m.b: wie mij raakte, voor de tester-logging
   // de terugstoot die de host voor mij uitrekende (de landingsklap van de schildbandiet): nooit zwakker dan een al lopende
   if (m.t === 'duw2'){ if (!laadWacht && !dead && !godMode && !woedeAan() && Math.abs(m.k) > Math.abs(knock)) knock = m.k; return true; }
