@@ -85,6 +85,7 @@ Co-op: stof in de ogen met de speer, de grondklap met de stokken (5 s afkoeling,
 | Enemies on the map at once | 10 | 4 tot 20, blok Scaling (`tegelijk`): hooguit zoveel vijanden tegelijk op de map (was het vaste `MPC.tegelijk`) |
 | More on the map | None | None, of +1 per 4, 3, 2 of 1 rondes (`groei`, `mpcTegelijk`) |
 | Most on the map | 20 | 10 tot 30 (`plafond`, `MPC_SCHAAL.plafondMax`): verder groeit het niet; onder het startgetal telt het startgetal |
+| Caravan rounds | Off | Off, Sometimes of Before every shop (`kvRonde`, blok Caravans, alleen Ishmul): een ronde is een karavaan van The Heist (`KV_RONDE`, zie notities/karavaan.md) |
 | Faster spawns | None | None, 3, 6 of 10% per ronde sneller binnendruppelen (`tempo`, `mpcTussen`): `MPC.tussen` keer (1 - p) tot de macht ronde - 1, niet onder `MPC_SCHAAL.tussenMin` (0,35 s) |
 
 De soorten en hun twee versies (`MP_SOORTEN`):

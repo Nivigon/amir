@@ -162,7 +162,7 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
   met `{t:'hkE'}`). Is alles dood en de kist nog dicht, dan wacht de ronde er `HEIST.kist.wacht` (15 s) op; daarna blijft
   hij open tot de volgende kar. Alleen overdag (`versies: ['dag']`), geen arena.
 
-- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Op 13-12-2026 kwamen er 33 bij (`h` en verder) met de kooiman, Reinier (vanaf niveau 6) en kooitjes met schorpioenen, gemaakt en gemeten met `tools/heist_nieuw.py` (600 potjes, elk binnen de band van zijn niveau): 103 samen, tien of elf per niveau. De kooiman is gemeten zoals Tom hem nerft (een treffer, alleen na zijn slag, niet door hem heen). Reinier zit er twee keer in op niveau 6 tot 8 en een keer op 9 en 10: de generator vond daar geen tweede binnen de band. Elk konvooi heeft een mens en minstens twee hyena's: die trekken de kar (op verzoek, 13-12-2026). Wie er minder had kreeg hyena's bij de dissel (plek 1,0 en 1,6); dat maakte hem zwaarder, dus alles is opnieuw gemeten (300 potjes) en per cijfer opnieuw over de niveaus verdeeld. Niveau 1 en 3 zijn aangevuld met nieuw samengestelde konvooien en de andere tekorten uit de pool; waar een niveau te vol werd vielen de konvooien die het verst van het midden van de band lagen af. Op 13-12-2026 (na de trekkers naast de kar) zijn alle zeventig opnieuw gemeten op de plekken waar het spel ze echt neerzet (`karavaan_puzzel_sim.py --heist`, 600 potjes) en op hun cijfer opnieuw verdeeld, zeven per niveau; de ids volgen het nieuwe niveau. De eerdere metingen gingen uit van de plekken in de lijst, zonder de korte kar en de dissel. Het cijfer staat als commentaar achter elk konvooi (`id`, niveau `n`, `naam`, `stop`, `leden` als
+- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Op 13-12-2026 kwamen er 33 bij (`h` en verder) met de kooiman, Reinier (vanaf niveau 6) en kooitjes met schorpioenen, gemaakt en gemeten met `tools/heist_nieuw.py` (600 potjes, elk binnen de band van zijn niveau): 103 samen, tien of elf per niveau. De kooiman is gemeten zoals Tom hem nerft (een treffer, alleen na zijn slag, niet door hem heen). Reinier zit er twee keer in op niveau 6 tot 8 en een keer op 9 en 10: de generator vond daar geen tweede binnen de band. Elk konvooi heeft een mens en minstens twee hyena's: die trekken de kar (op verzoek, 13-12-2026). Wie er minder had kreeg hyena's bij de dissel (plek 1,0 en 1,6); dat maakte hem zwaarder, dus alles is opnieuw gemeten (300 potjes) en per cijfer opnieuw over de niveaus verdeeld. Niveau 1 en 3 zijn aangevuld met nieuw samengestelde konvooien en de andere tekorten uit de pool; waar een niveau te vol werd vielen de konvooien die het verst van het midden van de band lagen af. Op 13-12-2026 (na de trekkers naast de kar) zijn alle zeventig opnieuw gemeten op de plekken waar het spel ze echt neerzet (`karavaan_puzzel_sim.py --heist`, 600 potjes) en op hun cijfer opnieuw verdeeld, zeven per niveau; de ids volgen het nieuwe niveau. De eerdere metingen gingen uit van de plekken in de lijst, zonder de korte kar en de dissel. Het cijfer staat in elk konvooi als `c` (sinds 14-12-2026; daarvoor als commentaar), naast `id`, niveau `n`, `naam`, `stop`, `leden` als
   `[soort, plek in Amir]`, `zakken` als lijst slangsoorten). `HEIST.soort` zet een soort uit de simulatie om in een spawn
   met `kv` (elite: `elite: true`, vijf levens zoals `MPC.elite`; chaser: `chaser: true`; schb_m/schb_g: `niveau`
   moeilijk/makkelijk, de makkelijke in het bruine kleed via `schildKleur`) en geeft `mpSoort` mee, zodat een kill punten en
@@ -196,6 +196,93 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
 
 Open: een gast die na een refresh terugkomt (Rejoin) midden in een ronde heeft nog geen karavaan tot de volgende ronde;
 de puzzels zijn gemeten voor twee spelers, solo en met drie zijn ze zwaarder of lichter dan hun cijfer.
+
+## Hoe zwaar is een Survival-ronde naast een Heist-puzzel (14-12-2026, meetlat)
+
+Gevraagd: een karavaan ook in de gewone Co-op Survival op Ishmul (aan of uit in de lobby), en een manier om te bepalen
+welke puzzel past bij de instellingen en de fase van het potje. De berekening moet voor elke unit gelden (Tom). Daarvoor
+een meetlat: `tools/ronde_moeilijkheid.py`.
+
+- **Hetzelfde model**: het script gebruikt de gevechtslus van `tools/karavaan_puzzel_sim.py` (nu een losse functie,
+  `gevecht`, met een rij die binnendruppelt; de Heist-cijfers zijn daardoor niet veranderd). Een ronde begint op straat
+  op de startplekken van Ishmul, zonder dak en zonder kar; de vijanden komen zoals `mpcSpawn` ze stuurt (om de 1,5 s,
+  hooguit 10 tegelijk, dieren van links, mensen uit een huis of 35% van rechts). Nieuw in `VIJ`: `fosfor`, `goudaap` en
+  `krb_h` (de kruisboog met hoorn, blaast na 4 s twee hyena's erbij).
+- **Het cijfer** is dat van de puzzels (1 tot 10, gemiddeld over speer+stok, 2x stok en 2x speer, twee spelers).
+- **De punten**: elke unit van de simulatie (elke eenheid in `VIJ`, dus elke versie apart) heeft een vast getal
+  (`PUNTEN`); een punt is een tiende cijfer. Afgeleid met `--punten`: hoeveel stijgt het cijfer als er vier van die unit
+  bij een middelzware ronde komen (`BASIS`: 3 bandieten, 3 hyena's, een makkelijke schildman, cijfer 4,87), gedeeld door
+  vier; komt het cijfer dan boven 8, dan met twee of een erbij, want tegen de 10 telt het niet meer op. Het cijfer is
+  lineair in de log-odds van de winst, dus de punten tellen goed op: over 40 willekeurige rondes (`--toets`) zit
+  `schat(punten)` gemiddeld 0,6 van het gemeten cijfer af (te hoog bij rondes van een of twee vijanden, waar het cijfer
+  al 1 is). Een nieuwe of gewijzigde unit in `VIJ`: `--punten` opnieuw en de regel `PUNTEN` vervangen.
+
+| unit | punten | | unit | punten |
+| --- | --- | --- | --- | --- |
+| knockslang | 0,2 | | kooiman (duel) | 4,7 |
+| zandslang | 0,3 | | kruisboog | 4,7 |
+| fosforslang | 0,5 | | zweepman | 4,7 |
+| schorpioen | 1,6 | | schildman (makkelijk) | 5,8 |
+| hyena | 1,8 | | bandiet | 6,7 |
+| goudaapje | 2,4 | | chaser | 7,1 |
+| zwarte slang | 3,1 | | schildman (moeilijk) | 9,0 |
+| kooiman | 3,4 | | kruisboog met hoorn | 10,3 |
+| | | | elite-bandiet | 10,7 |
+| | | | Reinier | 15,2 |
+
+Voorbeelden (`--ronde`, Survival-soorten met `hard`, of de units zelf): "4 bandiet hard" is 42,8 punten, geschat 6,0,
+gemeten 6,9; "3 hyena, 2 schildman, 1 kruisboog hard" is 27,3, geschat 4,5, gemeten 4,7; "1 reinier, 4 hyena" is 22,4,
+geschat 4,0, gemeten 5,1.
+
+**Naast The Heist** (`--heist`, het cijfer `c` van elke puzzel):
+
+| niveau | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| punten (gemiddeld) | 9 | 14 | 17 | 22 | 24 | 28 | 33 | 37 | 49 | 54 |
+| cijfer | 1,0 | 1,7 | 2,5 | 3,7 | 4,5 | 5,3 | 6,3 | 7,8 | 8,7 | 9,6 |
+
+Een konvooi is per punt zwaarder dan een deurronde: alles staat er tegelijk, niets druppelt binnen. Vergelijk dus op het
+**cijfer**, niet op de punten. De gewone rondes (`--rondes`, alles aan, Reinier uit, zes trekkingen per ronde):
+
+| ronde | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 15 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Easy | 1,0 | 1,1 | 1,4 | 2,6 | 3,4 | 4,5 | 4,9 | 6,1 | 7,6 |
+| Normal | 1,0 | 1,6 | 2,3 | 2,8 | 4,2 | 4,7 | 5,4 | 6,8 | 8,4 |
+| Hard | 1,9 | 4,1 | 5,1 | 6,0 | 8,1 | 8,6 | 9,1 | 9,7 | 10 |
+
+De spreiding binnen een ronde is groot (Normal ronde 10: 4,6 tot 8,0), omdat `mpcRonde` de soorten los trekt.
+
+Niet gemeten: Scaling (het script rekent met 10 tegelijk en 1,5 s), een team van een of drie, en levens die van de
+vorige ronde doorlopen.
+
+## Karavaanrondes op Ishmul (gebouwd, 14-12-2026)
+
+In Co-op Survival op Ishmul kan een ronde een karavaan van The Heist zijn. Lobby: het blok **Caravans** (alleen op
+Ishmul), de rij `kvRonde`: 0 Off (standaard), 1 Sometimes, 2 Before every shop.
+
+- **Het level**: staat het aan, dan is het level `MP_ISHMUL_KV_LEVEL` (`MPC_KAARTEN.ishmul.level`, `kvRondeAan`): Ishmul
+  met wat `MP_HEIST_LEVEL` meer heeft (`karavaan`, de spawns om de frames te laden, de opstapjes `opblokken` met `kv` en
+  `schildKleur`), met de naam van Ishmul, zodat de Water Court en de rest gewoon werken. De opstapjes staan er alleen
+  tijdens een karavaan (`kvTrapAlfa`); de kar wacht achter de rots (`kv.pauze`). Links is The Heist sinds 14-12-2026
+  even groot als Ishmul, dus verder wordt de map niet groter.
+- **Welke ronde** (`kvRondeKomt`, bij de host aan het begin van de ronde in `mpcHostStap`): Before every shop is de ronde
+  met `ronde % winkelNa === 0`; Sometimes een knikkerzak per potje (`KV_RONDE.soms`: 1 op 4, regel 16), nooit ronde 1.
+- **Welke puzzel** (`kvRondeKies`): het cijfer dat de gewone ronde zou hebben (`kvRondeCijfer`: het aantal uit start en
+  erbij maal het gemiddelde van `KV_RONDE.punten` over de soorten en versies die in de lobby aan staan, omgezet zoals
+  `schat` in het script; Reinier telt niet mee). Uit de puzzels (`c` in `HEIST.puzzels`, sinds 14-12-2026 een veld in
+  plaats van commentaar) kiest de host er een van de vier die het dichtst bij dat cijfer liggen; een puzzel komt maar een
+  keer per potje (`C.kvGehad`). De vijanden van de lobby gelden alleen voor de gewone rondes (Tom, 14-12-2026): een
+  karavaan komt zoals de puzzel is, ook met een soort die uit staat of in een andere versie (`heistStart` krijgt op
+  Ishmul geen regels).
+- **De ronde**: `heistStart` en `{t:'kvn'}` naar de gasten, de banner "Round N: a
+  caravan! naam". Daarna loopt het als in The Heist (`heistHostStap` vanuit `mpcHostStap` zolang `C.kvRonde`): dak,
+  alarm, de kist op de kar (goud naar het niveau van de puzzel, `C.heist.d`), en de ronde is om als alles dood is; dan
+  de Water Court of de pauze zoals altijd. De volgende ronde komt weer uit de deuren.
+- **Testen**: `node tools/mptest.js --kvronde --cb --spelers 2` (de rekensom, ronde 1 uit de deuren, ronde 2 een
+  karavaan met dak, alarm en kist, de Water Court, ronde 3 weer uit de deuren).
+
+De tijd van de dag doet niet mee: ook 's nachts komt er een karavaan (mag, Tom 14-12-2026). Open: Rejoin midden in een
+karavaanronde (zoals in The Heist).
 
 ## Het trektuig van de hyena's (13-12-2026)
 
