@@ -51,6 +51,9 @@ Onder Kooiman de knop **Kooi breekt** (`data-spawn="kooiman_kapot"`): een kooima
 - Zijn maat (14-12-2026): de clips kwamen ruim 20 procent te klein uit. Gemeten op de breedte van de tulband (duw
   101 px, herstel 103, slepen 113, slaan 118; de clips 79 tot 86) en per set rechtgezet met `GROOT` in het script, zodat
   hij zonder kooi even groot is als met.
+- De geometrie van bang, bidle, fluit en wijs staat ook vast in `KOOI_SETGEO` in de html: een `sprites.json` uit een
+  oude cache kende die sets niet, dan tekende het spel ze in het grote kooi-canvas (726 x 648) en was hij ruim een kwart
+  te groot. De root motion van `bang` is mee geschaald (6,6 naar 8,0 canvas-px per frame).
 - Ze laden alleen in een level met een `kapot`-kooiman (`kooiBangLaad`), niet bij elke kooiman.
 
 ## Nog open
@@ -60,3 +63,8 @@ Onder Kooiman de knop **Kooi breekt** (`data-spawn="kooiman_kapot"`): een kooima
   duel-kooiman: eerst aan Tom vragen.
 - Geen fluitgeluid (er is nog geen bestand); de overgang van duwen naar weglopen is een harde wissel met een flits.
 - Ideeen voor later (Tom, 13-12): hij smeekt op de grond als je dichtbij komt, laat je hem leven dan staat hij weer op.
+
+## Wapens in Test 109
+
+Met de stokken en de schildbreker aan heb je de Gold King sticks (`testGoudStok`: `stokSkinNu` geeft `goud`,
+`stokHoutNu` 3), dus ook hun schildbreuk op een schildbandiet. Met de speer is het de Shield Piercer (`spAantal`).
