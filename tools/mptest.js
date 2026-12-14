@@ -755,7 +755,7 @@ async function heistProef(R){
 async function kvRondeProef(R){
   const H = R[0], G = R[1];
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
-  for (const r of R) meld(await r.page.evaluate(() => level.name === MP_ISHMUL_LEVEL.name && !!level.karavaan && level.opblokken.some(b => b.kv) && !!kv && kv.pauze), r.wie + ': Ishmul met de karavaan achter de rots en de opstapjes');
+  for (const r of R) meld(await r.page.evaluate(() => level.name === MP_ISHMUL_LEVEL.name && !!level.karavaan && level.opblokken.some(b => b.kv) && !kv && kvAlfa(Math.min(...level.cliffs.map(c => c.x)) + 20) === 1), r.wie + ': Ishmul met de opstapjes, nog geen kar, en links van de rots is alles te zien');
   meld(await H.page.evaluate(() => { const R = pvp.regels.coop, a = kvRondeCijfer(1, R), b = kvRondeCijfer(6, R), c = kvRondeCijfer(12, R); return a < b && b < c && c <= 10; }), 'het cijfer groeit met de ronde (' + await H.page.evaluate(() => [1, 6, 12].map(r => kvRondeCijfer(r, pvp.regels.coop).toFixed(1)).join(', ')) + ')');
   meld(await H.page.evaluate(() => { const B = { start: 1, erbij: 1 }, vij = v => Object.fromEntries(MP_SOORTEN.map(q => [q.k, q.k === 'reinier' ? 'uit' : q.var ? v : 'aan']));
     return kvRondeCijfer(6, Object.assign({ vij: vij('makkelijk') }, B)) < kvRondeCijfer(6, Object.assign({ vij: vij('beide') }, B)) && kvRondeCijfer(6, Object.assign({ vij: vij('beide') }, B)) < kvRondeCijfer(6, Object.assign({ vij: vij('moeilijk') }, B)); }), 'Easy, Both, Hard: oplopend');
@@ -801,6 +801,8 @@ async function kvRondeProef(R){
   await H.page.evaluate(() => { pvp.coop.klok = 0.2; });
   meld(await tot(H.page, () => pvp.coop.ronde === 3 && pvp.coop.fase === 'golf' && !pvp.coop.kvRonde && (pvp.coop.rij.length > 0 || mpcLevend().n > 0), null, 6000), 'ronde 3 is weer een gewone ronde, uit de deuren');
   for (const r of R) meld(await r.page.evaluate(() => kvTrapAlfa() < 0.1), r.wie + ': geen opstapjes meer');
+  for (const r of R) meld(await tot(r.page, () => !kv && heistKist.st === 'dicht', null, 3000), r.wie + ': de kar van de karavaanronde is weg');
+  for (const r of R) meld(await r.page.evaluate(() => kvAlfa(Math.min(...level.cliffs.map(c => c.x)) + 20) === 1), r.wie + ': wie van links komt is te zien (geen infade buiten een karavaan)');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 async function wcProef(R){

@@ -53,7 +53,8 @@ de camera die naar beneden kijkt) staat in het project in `claude/kar_overval.md
   onzichtbaar, daarna fadet het in over `lang` (2,5 Amir). Per vijand op zijn eigen x (dus ook bij een gast, en ook een lid
   dat na het alarm nog uit de rots komt), de kar op zijn achterkant, met de zakken, kooitjes, dissel, schaduw en het
   wielstof; de balken boven het hoofd (`vijandHpBalk`, `schildHpBalk`) pas als hij helemaal te zien is. Alleen in een level
-  met `karavaan` en een rotswand; de timing van de rit blijft zoals hij was.
+  met `karavaan` en een rotswand, en alleen als er een kar is (`kv`): anders waren op Ishmul met karavaanrondes de dieren
+  en kruisbogen van een gewone ronde links onzichtbaar (fix 14-12-2026); de timing van de rit blijft zoals hij was.
 - **Stof rond de wielen** (`kvWielStof`, `KV.wiel.stof`): kleine wolkjes (`puffWorld`) bij elk wiel, meer naarmate hij
   harder rijdt, naar achteren geschopt; bij het remmen meer en naar voren (de wielen slepen), op de brug weinig (steen),
   niets als hij stilstaat. Ook bij een gast.
@@ -277,9 +278,11 @@ Ishmul), de rij `kvRonde`: 0 Off (standaard), 1 Sometimes, 2 Before every shop.
 - **De ronde**: `heistStart` en `{t:'kvn'}` naar de gasten, de banner "Round N: a
   caravan! naam". Daarna loopt het als in The Heist (`heistHostStap` vanuit `mpcHostStap` zolang `C.kvRonde`): dak,
   alarm, de kist op de kar (goud naar het niveau van de puzzel, `C.heist.d`), en de ronde is om als alles dood is; dan
-  de Water Court of de pauze zoals altijd. De volgende ronde komt weer uit de deuren.
+  de Water Court of de pauze zoals altijd. De volgende ronde komt weer uit de deuren, en dan is de kar weg
+  (`kvRondeWeg`, bij de gasten `{t:'kvw'}`). Buiten een karavaanronde is er geen kar: `kvReset` maakt er op Ishmul met
+  karavaanrondes alleen een vanuit `heistStart` (`kvReset(true)`).
 - **Testen**: `node tools/mptest.js --kvronde --cb --spelers 2` (de rekensom, ronde 1 uit de deuren, ronde 2 een
-  karavaan met dak, alarm en kist, de Water Court, ronde 3 weer uit de deuren).
+  karavaan met dak, alarm en kist, de Water Court, ronde 3 weer uit de deuren, zonder kar en zonder infade links).
 
 De tijd van de dag doet niet mee: ook 's nachts komt er een karavaan (mag, Tom 14-12-2026). Open: Rejoin midden in een
 karavaanronde (zoals in The Heist).

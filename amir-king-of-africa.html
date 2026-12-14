@@ -20571,10 +20571,12 @@ function kvLaad(){
 function kvLaadLevel(lv){ if (lv && lv.karavaan) kvLaad(); }
 function kvAw(){ return CHAR_H * amirSchaal(); }   // een Amir in wereld-px
 // hoe zichtbaar iets op wereld-x is (KV.infade): 1 zonder karavaan of rotswand, 0 tot net voorbij de wand, dan oplopend.
-// Op x, niet op het lid: zo werkt het ook bij een gast, en een lid dat na het alarm nog uit de rots komt fadet ook in
+// Op x, niet op het lid: zo werkt het ook bij een gast, en een lid dat na het alarm nog uit de rots komt fadet ook in.
+// Zonder kar (kv) geen infade: in een gewone ronde op Ishmul met karavaanrondes (KV_RONDE) komen dieren en kruisbogen
+// gewoon van links en moeten ze te zien zijn
 function kvAlfa(x){
   const K = level && level.karavaan;
-  if (!K || (K.rit || 2600) < 0 || !level.cliffs || !level.cliffs.length) return 1;
+  if (!K || !kv || (K.rit || 2600) < 0 || !level.cliffs || !level.cliffs.length) return 1;
   let kl = Infinity; for (const c of level.cliffs) if (c.x < kl) kl = c.x;
   const A = kvAw(), I = KV.infade;
   return Math.max(0, Math.min(1, (x - kl - I.van * A) / (I.lang * A)));
@@ -20607,10 +20609,11 @@ function kvPlekVan(sp, trekI, nTrek){
   else if (p < -0.5) p += C.achter - KV.oud.achter;
   return { plek: p, ver: !!sp.kvVer };
 }
-function kvReset(){
+function kvReset(ronde){
   kvGeluid(0);
   kv = null;
   if (sandbox || !level || !level.karavaan) return;
+  if (!ronde && kvRondeAan()) return;             // Ishmul met karavaanrondes: alleen een kar tijdens een karavaanronde (heistStart)
   const K = level.karavaan, rit = K.rit || 2600;
   const karSoort = kvKarKies(K);
   kv = { karSoort, kar: KV.karren[karSoort], dissel: { hoek: 0, w: 0, t: -1, plof: false },
@@ -96935,7 +96938,7 @@ function heistStart(id, extra){
                      kooitjes: R && R.heistUit && R.heistUit.scorp ? [] : (p.kooitjes || []).slice() };
   level.spawns = heistSpawns(p.leden, extra, R);
   heistKist = { st: 'dicht', goud: 0, wacht: null };
-  kvReset();
+  kvReset(true);
   if (kv) kv.pauze = !(pvp && pvp.host);
   return p;
 }
@@ -96989,6 +96992,11 @@ const KV_RONDE = {
   kies: 4,          // uit de zoveel puzzels met het dichtstbijzijnde cijfer kiest de host er een
   soms: [1, 4]      // Sometimes: zoveel raak op zoveel knikkers (regel 16), vanaf ronde 2
 };
+// een gewone ronde na een karavaanronde: de kar en de kist weg (host, en bij een gast via {t:'kvw'})
+function kvRondeWeg(){
+  kvGeluid(0); kv = null;
+  heistKist = { st: 'dicht', goud: 0, wacht: null };
+}
 function kvRondeAan(){
   return !!(typeof pvp !== 'undefined' && pvp && pvp.regels && pvp.regels.modus === 'coop' && pvp.regels.kaart === 'ishmul'
             && pvp.regels.coop && pvp.regels.coop.kvRonde && !(pvp.coop && pvp.coop.ep));
@@ -98057,6 +98065,7 @@ function mpcHostStap(dt){
         pvpZend({ t: 'kvn', id: k.p.id, x: 0 });
         mpcBanner('Round ' + C.ronde + ': a caravan! ' + k.p.naam, 2.4);
       } else {
+        if (kv){ kvRondeWeg(); pvpZend({ t: 'kvw' }); }   // de kar van een vorige karavaanronde weg, ook bij de gasten
         C.rij = mpcRonde(C.ronde);
         mpcBanner('Round ' + C.ronde, 1.6);
       }
@@ -98522,7 +98531,8 @@ function mpCoopOntvang(m){
   if (m.t === 'drp'){ if (!pvp.host) drpVan(m); return true; }   // de dorpeling van The Raid: wat hij nu doet (DRP)
   if (m.t === 'wd'){ if (!pvp.host) wdVan(m); return true; }     // de waterdraagster van The Raid (WD)
   if (m.t === 'kind'){ if (!pvp.host) kindVan(m); return true; }
-  if (m.t === 'kvn'){ if (!pvp.host) heistStart(m.id, m.x || 0); return true; }   // The Heist: een nieuwe karavaan (HEIST)
+  if (m.t === 'kvn'){ if (!pvp.host) heistStart(m.id, m.x || 0); return true; }
+  if (m.t === 'kvw'){ if (!pvp.host) kvRondeWeg(); return true; }   // Ishmul: een gewone ronde, de kar van de karavaanronde weg (KV_RONDE)   // The Heist: een nieuwe karavaan (HEIST)
   if (m.t === 'hk'){ if (!pvp.host) heistKistVan(m); return true; }               // The Heist: de kist op de kar open of leeg (heistKist)
   if (m.t === 'hkE'){ if (pvp.host) heistKistLeeg(); return true; }               // een gast drukt E bij de kar
   if (m.t === 'kvs'){ if (!pvp.host) kvVan(m); return true; }   // de karavaan van The Caravan (KV)   // het kind met de vlinder (KIND)
