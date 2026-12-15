@@ -149,6 +149,8 @@ Op verzoek van Tom. `AM_LES.challenge`, `amChPlan`, `amChKeuzes`, `amLesHoofd`, 
     die poorten (vier slangen; Tom: de zandslang komt niet alleen in Hard, wel met een ander mee).
   - Een groep Stoneglow telt als een slang en komt hooguit een keer per ronde (elke soort zit een keer in de zak van een ronde).
 - **Tussen de rondes** (`fase 'tussen'`, `AM_LES.tussen` s): Round won! en "Round n of 3 is coming", dan gaan de poorten weer open.
+- **De levens**: bij elke les-ronde en bij het begin van een Challenge weer vol (`amLesRondeStart`, `levensStart`); tussen de
+  drie rondes van een Challenge niet, daar neem je mee wat je over hebt (Tom, 14-12-2026).
 - **Dood**: terug naar zijn menu (Tom), met `tekst.chDood`. **Gewonnen**: Challenge won!, bewaard (`slangZet('easy')` en zo), zijn
   regel per moeilijkheid (`tekst.chWin`), en weer zijn menu. Hard de eerste keer: de kaart met de titel (`slangTitelToon`).
 - **Opslaan op je naam** (`SLANG_OPSLAG`, `slangHeeft`, `slangZet`, `slangSync`): de lessen (`les1` tot `les3`) en de Challenge

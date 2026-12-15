@@ -131,8 +131,15 @@ const srv = http.createServer((q, r) => {
   meld(await tot(() => am && am.fase === 'vraag' && amLesS.pag[0] === AM_LES.tekst.chDood, 12000) && await p.evaluate(() => amOpties().join('|') === 'Not yet|A lesson|The Challenge'),
     'dood in de Challenge: terug naar zijn menu');
   await p.evaluate(() => { window._taai = setInterval(() => { invuln = 1; }, 50); });
-  await naarMenu(); await kies(2); await naarMenu(); await kies(3);
-  for (let r = 0; r < 3; r++){ await tot(() => am.fase === 'vecht' && amLesS.uit.every(u => u.st === 'uit'), 9000); await dood(); if (r < 2) await tot(() => am.fase === 'tussen', 3000); }
+  await naarMenu(); await kies(2); await naarMenu();
+  await p.evaluate(() => { lives = 1; drawLives(); });
+  await kies(3);
+  meld(await p.evaluate(() => lives === levensStart()), 'een nieuwe Challenge: de levens weer vol');
+  await tot(() => am.fase === 'vecht' && amLesS.uit.every(u => u.st === 'uit'), 9000); await dood(); await tot(() => am.fase === 'tussen', 3000);
+  await p.evaluate(() => { lives = 1; drawLives(); });
+  await tot(() => am.fase === 'vecht', 9000);
+  meld(await p.evaluate(() => lives === 1), 'tussen de rondes van de Challenge: de levens blijven zoals ze zijn');
+  for (let r = 1; r < 3; r++){ await tot(() => am.fase === 'vecht' && amLesS.uit.every(u => u.st === 'uit'), 9000); await dood(); if (r < 2) await tot(() => am.fase === 'tussen', 3000); }
   meld(await tot(() => am.fase === 'gewonnen', 3000) && await p.evaluate(() => slangHeeft('hard') && !!document.getElementById('slangtitel')), 'Hard gewonnen: de kaart met de titel Snake Stiller');
   await wacht(700); await foto('14_titel');
   meld(await p.evaluate(() => ppTitels().includes('Snake Stiller') && !PP.titels.includes('Snake Stiller')), 'de titel staat bij je titels, en is niet te rollen');
