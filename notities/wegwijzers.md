@@ -97,7 +97,8 @@ trager weg dan het andere weer (`WEER.mist.tempo`), dus een punt in `weer` laat 
 `props`, `water`, `thickets`
 
 De savanne vegetatie (29-11-2026, goedgekeurd door Tom; platen en maten in `design/savanne/vegetatie/README.md`) staat in `PROPS`
-met `veg` (familie: boom, dood, struik, gras) en lui geladen. De parasol-acacia, de drie struiken en de drie warme graspollen hebben
+met `veg` (familie: boom, dood, struik, gras) en lui geladen. **Sinds 14-12-2026 staan alle planten stil** (geen `wind` in PROPS, zie `notities/besluiten.md`): wat hieronder staat
+werkt weer zodra een plant `wind` terugkrijgt. De parasol-acacia, de drie struiken en de drie warme graspollen hadden
 `wind` en worden getekend door `vegwTeken` (via `plantTeken`, in alle drie de prop-tekenplekken): vier windsheets per plant, 8 kolommen,
 12 fps, een gesloten lus. `vegwKeuze` kiest `kalm_` of `sterk_` (storm, `gust.weer`, waait altijd naar links via `WEER.storm.dir`) en
 `_l` of `_r` naar de wind (de vlaag van nu of de laatste, `vegwDir`), omgedraaid bij `flip`. Een plant wisselt alleen van sheet als

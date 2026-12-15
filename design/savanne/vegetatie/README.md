@@ -7,6 +7,9 @@ Ze vervangen de oude savanneplanten. Hoogtes staan in Amir-hoogtes (`h` in PROPS
 
 ## Bewegende planten (wind, door Grok geanimeerd, niet door de engine gebogen)
 
+Sinds 14-12-2026 staan ze in het spel stil: PROPS zonder `wind`, alleen het stille plaatje (geheugen en lag in The Raid,
+zie `notities/besluiten.md`). De sheets blijven hier voor later.
+
 Per plant vier sheets plus een stilstaand plaatje. Sheets: 8 kolommen, 12 fps, ping-pong lus.
 
 | Soort | Bestanden | Frame (px) | h | sink | Frames kalm_r / kalm_l / sterk_r / sterk_l |
