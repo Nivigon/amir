@@ -10112,7 +10112,38 @@ const STAD_20 = {
   ends: [],
   tips: [ { x: -1150, t: 'Test level: a caravan is coming over the bridge. Watch it stop on the bridge, or let them spot you and fight. R starts it again' } ]
 };
-const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20];
+// Test level (op verzoek, 17-12-2026): de kelder van voren (KVOOR) klein en los, om een foute E te proberen, ook als
+// designer. kelderVoor.proef: hier telt de designer niet, het teken (de reigers om het paleis) komt KVOOR.proef.na seconden
+// na de start, en het slot geldt tot R of een nieuw begin (kvoorProef), niet per potje. Een kort stuk straat met een huis,
+// de aanbouw met de kelder ertegen, en de kamer erachter (de deur daar brengt je terug)
+const STAD_21 = {
+  name: 'Stad 21: The cellar door',
+  klif: 'rustig',
+  tint: 'wit',
+  start: 1050,
+  lagen: 'stad_waterhof',
+  view: 0.8, hpBalk: true, camera: true, rand: true, speerInHand: true, vredig: true, geenEinde: true, camKlem: true,
+  rechtsWall: 1500,
+  stad: {
+    paleis: 350, seed: 1907, onder: true, gordijnen: true, verteRamen: true,
+    lucht: { wolken: true, vogels: 'wit', gloed: true },
+    gevels: [ {x: -700, hoog: 2},
+              {x: 0, hoog: 2, soort: 'relief', gordijn: 'indigo_streep'} ],   // 1: het huis met de kelder rechts ertegen
+    volk: []
+  },
+  kelderVoor: { gevel: 1, proef: true },
+  grondSoort: [ {van: 3000, tot: -3000, soort: 'plein'} ],
+  voorgrond: false,
+  binnen: [ { gevel: null, kelderVoor: true, r: -20000, l: -22200, ramen: [ { x: -20900, h: 420 } ],
+              sierDeuren: [ { x: -20150 } ] } ],
+  zwevers: [ { r: -20000, l: -22200, h: 900, onder: 750, look: 'hout' } ],
+  spawns: [], rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], hppotions: [], tonnen: [],
+  props: [ {x: 1250, k: 'wh_pot_a', s: 0.95, f: 0, v: 0}, {x: -350, k: 'wh_palm_b', s: 1.0, f: 0, v: 0} ],
+  cliffs: [ {x: -1500, s: 1.6} ],
+  ends: [],
+  tips: [ { x: 1050, t: 'Test level: the cellar is shut. Press E at it and it rattles, and it stays locked for you, even when three herons circle the palace (after 10 s). R starts again: wait for the herons, then E takes you in' } ]
+};
+const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20, STAD_21];
 // Test 110 (op verzoek, 14-12-2026): de kar breekt de grondklap (KV.klap). Ishmul zoals Stad 20, de grote kar staat al op
 // de brug (karavaan.staat) en Amir begint links ervan, achter de rug van de escort: ze kijken naar rechts, dus hij kan er
 // ongezien met een grondklap in. Aan zijn kant (achter de kar) een schutter en een elite, naast de bak een bandiet, voor
@@ -19549,7 +19580,8 @@ function kelderVoorTeken(groundY, scale, cx){
 // drempel (dicht.png, met zijn schaduw op de muur en de straat erin). De Water Court van Ishmul is de eerste plek, naast
 // het losse huis (gevel 3). De kelder is dicht; voorlopig gaat alleen de designer (ppDesigner, de rol in de testers-Sheet)
 // er met E in, naar een eigen kamer ver van de straat (level.binnen met kelderVoor), en met E bij de deur daar weer
-// terug. Voor de rest is er geen E; wie binnen is, staat voor de anderen uit beeld. Zie notities/kelder-voor.md.
+// terug. Voor de rest is er geen E; wie binnen is, staat voor de anderen uit beeld. Een E bij de dichte kelder rammelt het
+// luik en zet hem voor die speler op slot tot een nieuw potje (kvoorRammel, kvoorSlot). Zie notities/kelder-voor.md.
 // De plaatjes komen uit tools/kelder_voor_knip.py.
 //
 //   kelderVoor: { gevel }   de index van het huis in level.stad.gevels waar de aanbouw rechts tegenaan staat
@@ -19569,16 +19601,30 @@ const KVOOR = {
   // top van de middelste toren), span een deel van H (ruim twee keer de verre reigers, zodat het opvalt), v radialen per
   // seconde (een trage, vaste kring: zo lees je ze niet als de reigers die overtrekken), dik de rand in een deel van H;
   // kans: zoveel van de bezoeken aan de Water Court (een knikkerzak, regel 16)
-  teken: { midden: [767, 70], rx: 160, ry: 32, span: 0.05, v: 0.6, dik: 1 / 550, reigers: 3, kans: [1, 4] }
+  teken: { midden: [767, 70], rx: 160, ry: 32, span: 0.05, v: 0.6, dik: 1 / 550, reigers: 3, kans: [1, 4] },
+  // een foute E (de kelder dicht): het luik rammelt en de kelder zit voor deze speler op slot, tot een nieuw potje (kvoorSlot).
+  // geluid: twee opnames uit een knikkerzak (regel 16), vol het volume van het element (zachter dan de deurslag, een hint);
+  // tril: de dichte plaat schudt zo lang (s), zoveel heen en weer, met een uitslag van zoveel Amir (een paar pixels)
+  rammel: { geluid: ['sounds/kelder_rammel1.mp3', 'sounds/kelder_rammel2.mp3'], vol: 0.55, tril: 0.32, keer: 3, uit: 0.011 },
+  // het testlevel (kelderVoor.proef, Stad 21): het teken komt zoveel seconden na de start (of R)
+  proef: { na: 10 }
 };
-let kvoorImgs = null, kvoorZak = [];
+let kvoorImgs = null, kvoorZak = [], kvoorRammelSnd = null, kvoorRammelZak = [], kvoorTrilT = -1e9;
+let kvoorProef = { t0: 0, slot: false };   // het testlevel (kelderVoor.proef): de start (voor het teken) en het slot, tot R
 function kvoorLevel(){ return (level && level.kelderVoor && level.stad && level.stad.gevels && level.stad.gevels[level.kelderVoor.gevel]) ? level.kelderVoor : null; }
 function kvoorLaad(){
   if (kvoorImgs) return;
   const im = pad => zetBron(new Image(), pad, () => console.warn('ontbreekt: ' + pad));
   kvoorImgs = { aanbouw: im(KVOOR.aanbouw), dicht: im(KVOOR.dicht) };
+  kvoorRammelSnd = KVOOR.rammel.geluid.map(src => {   // het rammelen (kvoorRammel), vooraf geladen zodat de eerste E meteen klinkt
+    const a = geluidAan(new Audio()); a.onerror = () => console.warn('ontbreekt: ' + src); a.preload = 'auto'; a.src = src; return a;
+  });
 }
-function kvoorLaadLevel(lv){ if (lv && lv.kelderVoor) kvoorLaad(); }
+function kvoorLaadLevel(lv){ if (lv && lv.kelderVoor) kvoorLaad(); kvoorProefReset(); }
+// het testlevel (kelderVoor.proef): bij het laden en bij R weer dicht, zonder slot, en de klok van het teken opnieuw
+function kvoorProefReset(){ kvoorProef = { t0: performance.now(), slot: false }; }
+function kvoorIsProef(){ const L = kvoorLevel(); return !!(L && L.proef); }
+const kvoorDesigner = () => ppDesigner() && !kvoorIsProef();   // in het testlevel speelt de designer als iedereen
 // de maat in wereld-x (op dit scherm): de rand van het huis, de aanbouw en het midden van de kelder
 function kvoorMaat(scale){
   const L = kvoorLevel(); if (!L) return null;
@@ -19606,19 +19652,23 @@ function kvoorTeken(groundY, scale, cx){
     ctx.restore();
   }
   if (imgReady(I.dicht)){
-    const k = KVOOR.kelderAmir * M.A / KVOOR.hoog;
-    ctx.drawImage(I.dicht, cx + (M.kx - world) - KVOOR.midden * k, voet - KVOOR.grond * k, KVOOR.canvas[0] * k, KVOOR.canvas[1] * k);
+    const k = KVOOR.kelderAmir * M.A / KVOOR.hoog, R = KVOOR.rammel;
+    const t = (performance.now() - kvoorTrilT) / 1000;    // het rammelen: kort heen en weer, uitdempend (alleen bij deze speler)
+    const tril = t >= 0 && t < R.tril ? Math.round(Math.sin(t / R.tril * R.keer * 2 * Math.PI) * (1 - t / R.tril) * R.uit * M.A) : 0;
+    ctx.drawImage(I.dicht, cx + (M.kx - world) - KVOOR.midden * k + tril, voet - KVOOR.grond * k, KVOOR.canvas[0] * k, KVOOR.canvas[1] * k);
   }
 }
 // de kamer achter de kelder (level.binnen met kelderVoor), of null
 function kvoorKamer(){ return binnenLijst().find(b => b.kelderVoor) || null; }
-// buiten, voor de kelder: E alleen voor de designer. { soort: 'in', ... } zoals een deur, of null
+// buiten, voor de kelder: { soort: 'in', ... } zoals een deur voor de designer, en voor de rest als het teken er is en de
+// kelder voor hem niet op slot zit (kvoorSlot); anders { soort: 'rammel' }: een foute E rammelt en zet hem op slot. Of null
 function kvoorEBij(px){
-  const L = kvoorLevel(), K = kvoorKamer(); if (!L || !K || !(ppDesigner() || kvoorOpen())) return null;   // de designer altijd, de rest als het teken er is
+  const L = kvoorLevel(), K = kvoorKamer(); if (!L || !K) return null;
   const M = kvoorMaat(nowScale()), h = terrainH(M.kx);
   if (Math.abs(px - M.kx) >= BINNEN.vang || Math.abs(ph - h) >= 12) return null;
+  if (!kvoorDesigner() && (!kvoorOpen() || kvoorSlot())) return { soort: 'rammel', x: M.kx, h, verstopt: true };   // de designer gaat er altijd in
   const x = K.sierDeuren[0].x - 70;
-  return { soort: 'in', x: M.kx, h, verstopt: !ppDesigner(), doel: { x, h: binnenVloer(x, 0), face: -1 } };   // verstopt: geen E in beeld, alleen de designer ziet hem
+  return { soort: 'in', x: M.kx, h, verstopt: !kvoorDesigner(), doel: { x, h: binnenVloer(x, 0), face: -1 } };   // verstopt: geen E in beeld, alleen de designer ziet hem
 }
 // binnen, bij de deur van de kamer: terug naar de straat, voor de kelder
 function kvoorUitBij(hier, px){
@@ -19639,7 +19689,42 @@ function kvoorTrek(){
   }
   return kvoorZak.pop();
 }
-function kvoorOpen(){ const C = typeof pvp !== 'undefined' && pvp && pvp.coop; return !!(kvoorLevel() && C && C.wc && C.kt); }
+function kvoorOpen(){
+  if (kvoorIsProef()){                             // het testlevel: het teken een paar seconden na de start; het laadscherm telt niet mee
+    if (laadWacht){ kvoorProef.t0 = performance.now(); return false; }
+    return performance.now() - kvoorProef.t0 > KVOOR.proef.na * 1000;
+  }
+  const C = typeof pvp !== 'undefined' && pvp && pvp.coop; return !!(kvoorLevel() && C && C.wc && C.kt);
+}
+// het slot (besluit 17-12-2026): wie bij de dichte kelder E drukt, komt er de rest van het potje niet meer in, ook niet als het
+// teken er later is. Per speler en lokaal (kt blijft bij iedereen gelijk). Het hoort bij het potje (pvp.run): een nieuw potje
+// (Rematch, of via de lobby opnieuw starten) heft het op, een refresh met Rejoin is hetzelfde potje en houdt het. Daarom in
+// localStorage (amir.kvoorSlot), met het potje als waarde. De designer valt erbuiten.
+const KVOOR_SLOT = 'amir.kvoorSlot';
+function kvoorRun(){ return (typeof pvp !== 'undefined' && pvp && pvp.run) || null; }
+function kvoorSlot(){
+  if (kvoorIsProef()) return kvoorProef.slot;     // het testlevel: tot R
+  const r = kvoorRun(); if (!r) return false;
+  try { return localStorage.getItem(KVOOR_SLOT) === r; } catch (e){ return false; }
+}
+function kvoorSlotZet(){
+  if (kvoorIsProef()){ kvoorProef.slot = true; return; }
+  const r = kvoorRun(); if (!r) return;
+  try { localStorage.setItem(KVOOR_SLOT, r); } catch (e){}
+}
+// E bij de dichte (of voor deze speler afgesloten) kelder: een van de twee rammels uit een knikkerzak, de plaat trilt, en het slot
+function kvoorRammel(){
+  const R = KVOOR.rammel;
+  kvoorLaad();
+  if (!kvoorRammelZak.length){
+    for (let i = 0; i < R.geluid.length; i++) kvoorRammelZak.push(i);
+    for (let i = kvoorRammelZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [kvoorRammelZak[i], kvoorRammelZak[j]] = [kvoorRammelZak[j], kvoorRammelZak[i]]; }
+  }
+  const a = kvoorRammelSnd[kvoorRammelZak.pop()];
+  if (wantSound){ try { a.currentTime = 0; } catch (e){} a.volume = R.vol; const p = a.play(); if (p && p.catch) p.catch(() => {}); }
+  kvoorTrilT = performance.now();
+  kvoorSlotZet();
+}
 // de reigers om de punt van het paleis: achter = de helft van de ring achter de toren (voor het paleis getekend), anders
 // de voorste helft (erna, en net als het paleis achter het aquaduct in de verte). P: het paleis op het scherm (sx, top, ph, en de hoogte van de plaat). 's Nachts niet: dan
 // vliegt de dichte vleermuis met z'n tweeën (VLM.duo in vlmDichtTeken)
@@ -45661,7 +45746,7 @@ function binnenEBij(px = world){
         return { soort: 'in', x: dm.cx, h: vloer, gevel: d.gevel, v, doel: { x: d.deur - 70, h: binnenVloer(d.deur - 70, h), face: -1 } };
       }
     }
-    return kvoorEBij(world);                   // de kelder van voren: alleen de designer (KVOOR)
+    return kvoorEBij(world);                   // de kelder van voren: in, of rammelen (KVOOR)
   }
   if (hier.winkel && hier.winkel.geheim && winkelGeheim.achter && winkelImgs && winkelKlaar()){   // achter de toonbank: het doek naar de achterkamer
     if (winkelMan.anim === 'schap' || winkelGeheim.betrap > 0) return null;   // bij het schap, of terwijl hij je al ziet, haal je het doek nooit (winkelGeheimStap: hij kijkt net op tijd om)
@@ -45711,6 +45796,7 @@ function wkDeurE(){
 function binnenE(){
   const a = binnenEBij(); if (!a) return false;
   if (a.soort === 'klaar'){ wkDeurE(); return true; }
+  if (a.soort === 'rammel'){ kvoorRammel(); return true; }   // de kelder van voren, dicht of op slot (KVOOR)
   if (a.soort === 'in' && wachtDeurDicht(a.gevel, a.v)){ wachtDeurWeiger(a.gevel); return true; }   // de wacht op de galerij (WACHT.galerij)
   if (stadInGevecht()){ flashHint('Not now: an enemy is close'); return true; }
   if (a.soort === 'winkel'){ winkelUIOpen(); return true; }
@@ -57589,6 +57675,7 @@ function restart(){
   schijnT = 0; schijnKeer = abilityWaarde('feign_death', 'keer', 0);   // Feign Death: weer klaar
   if (level && level.tekens) for (const t of level.tekens) t.gesneden = false;   // de kalebassen hangen weer
   hits = 0; hitsEl.textContent = 0;
+  kvoorProefReset();                                // de kelder van voren in het testlevel: weer dicht, zonder slot (KVOOR)
   goudapen = [];                                     // de goudaapjes weg bij een nieuw begin
   arenaReset();                                      // de arena-spawner weer op nul
   atkFrame = -1; atkAcc = 0; atkCooldown = 0; swFrame = -1; swAcc = 0; sweepBuf = 0; duckT = 0; swRecover = 0; sand.length = 0; sweepVol();
@@ -81887,7 +81974,7 @@ function readLevel(txt){
            // de dadelverkoper die rondloopt in Co-op (Ishmul, jasVredeStap): {x, gebied: {l, r}}
            dadelVerkoper: o.dadelVerkoper ? { x: Number(o.dadelVerkoper.x), ...(o.dadelVerkoper.gebied ? { gebied: { l: Number(o.dadelVerkoper.gebied.l), r: Number(o.dadelVerkoper.gebied.r) } } : {}) } : undefined,
            // de kelder van voren met de aanbouw (KVOOR): {gevel}, het huis waar hij rechts tegenaan staat
-           kelderVoor: o.kelderVoor && Number.isFinite(Number(o.kelderVoor.gevel)) ? { gevel: Number(o.kelderVoor.gevel) } : undefined,
+           kelderVoor: o.kelderVoor && Number.isFinite(Number(o.kelderVoor.gevel)) ? { gevel: Number(o.kelderVoor.gevel), ...(o.kelderVoor.proef ? { proef: true } : {}) } : undefined,   // proef: het testlevel (Stad 21)
            // het kind met de vlinder (KIND): {pad: {r, l}, x}
            kind: o.kind && o.kind.pad ? { pad: { r: Number(o.kind.pad.r), l: Number(o.kind.pad.l) }, ...(o.kind.x != null ? { x: Number(o.kind.x) } : {}) } : undefined,
            // dorpsdecor: id uit het VILLAGE-register, x in de wereld, flip en depth (0..1)
