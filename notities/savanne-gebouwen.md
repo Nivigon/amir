@@ -3,7 +3,7 @@
 Nieuwe gebouwen voor het savannedorp, naast de hutten en putten (`design/savanne/hutten/`, `putten/`) en het huis van
 het dorpshoofd. Voorlopig **decor** (`placeOnly` in `PROPS`): je kunt ze neerzetten (sandbox, rij Savannedorp), maar de
 looplagen zitten nog niet in de code. In geen enkel level (17-12-2026): Tom twijfelt nog waar ze komen.
-Het overzicht van alle savannegebouwen en hulpmiddelen op schaal staat in de claude.ai-artifact "Savanne bouwset".
+Het overzicht van alle savannegebouwen en hulpmiddelen op schaal staat in de Amir stijlsheet (claude.ai, https://claude.ai/artifact/DqXGbFeGTZjMqXj9FG2ko5), groep "Savanne bouwset".
 
 Bakken: `python3 tools/wachthuis_bak.py` (uit de opnames in `bron/`), daarna `gen-offline-manifest.py`.
 
