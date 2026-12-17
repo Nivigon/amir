@@ -1605,6 +1605,9 @@ Les: een samengesteld beeld van meerdere props altijd bakken tot een prop. En re
 waarin de schets gemaakt is (hier 216 schermpx per hoogte 1 en 0,76 per wereldeenheid, render op 3700 breed), niet met
 CHAR_H * scale van een andere render: daarmee werd de tuin eerst 1,25 keer te klein. De voet van de bomen (een plekje grond)
 knipt het script weg, de potten staan 33 px voor de muur op de looplijn.
+De diepte (tweede muur, struiken, verre bomen) is een tweede plaat van dezelfde maat, `wh_tuin_diepte`, met `achterWater` in
+PROPS: `propsAchterWaterTeken` tekent hem na de stad en voor de fonteinen, zodat hij doorloopt tot achter de castellum.
+Door de open boog van de castellum zie je de tuinmuur erachter.
 
 Grok-posts (voluit, regel 18): de deur in de muur c086bd4f-0be4-4723-a79e-cf8313ae780f, de muur met afgewerkte koppen
 f91dd915-5528-428d-811f-ef243ef80334, de goot 2b573ab6-f12e-4ef4-b865-428dff8e9d28. Kleur van muur en pleister per kanaal
