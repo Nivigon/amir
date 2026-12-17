@@ -34,6 +34,12 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 - **De definitieve teksten stem je altijd eerst af met Tom**, voor elke productieronde: hij wil er soms lore in.
 - Een nieuwe gesproken zin van een vijand of baas meld je aan in `praatStem(...)`, zodat Amir dan zwijgt (notities/geluid.md).
 
+## Losse geluidseffecten uit Sound Effects
+
+| bestand | wat | gemaakt |
+| --- | --- | --- |
+| `sounds/kelder_rammel1.mp3`, `sounds/kelder_rammel2.mp3` | het luik van de kelder van voren rammelt op slot (`KVOOR.rammel`, notities/kelder-voor.md): twee rammels, een knikkerzak | 17-12-2026, prompt "A quiet, short rattle of a locked wooden cellar hatch: a small iron bolt jiggles twice against its bracket, a faint wooden creak, it does not open. Subtle, dry, close, outdoors, no echo, no music, no voice.", 1,0 s, variant 1 en 2 van 4 (3 en 4 klonken als een klop); stilte eraf, loudnorm, rammel2 +4 dB zodat ze even hard zijn |
+
 ## Opgeslagen stemmen in ElevenLabs
 
 | personage | naam in ElevenLabs |
