@@ -23,6 +23,48 @@ Quest (besluiten van Tom, nog aan te passen):
 - Twijfel: het amulet licht op in je inventaris als ze in de buurt is.
 - De gewone gifspullen gaan naar een kruidenier die nog gemaakt wordt.
 
+## Frames (klaar, 17-12-2026)
+
+Gemaakt met `python3 tools/martine_knip.py` (`--blad bestand` voor een contactblad). Alles staat op een doek van 289x429
+(`mt.json`: `w`, `h`, `ground` 410 = de grondlijn, `ax` 191 = haar voet in de basishouding, `fig` 390 = kap tot zool in V1),
+12 fps, herhalingen eruit gehaald: per set `n` beelden met `ms` per beeld en `bron` (het bronbeeld op 24 fps, om na te
+kijken). Een map per set met `<set>_NN.png`:
+
+| set | wat | lus |
+| --- | --- | --- |
+| `subtiel` | standaard idle (V1, alleen ademen) | ja |
+| `fluisteren` | Nyoka fluistert in haar oor, van subtiel naar subtiel (oogholtes in het masker donker gemaakt waar Grok ogen tekende) | nee |
+| `binnenkomst` | rug naar je toe, kijkt om, draait naar voren | nee |
+| `overgang` | van het eind van de binnenkomst naar de idle (hand naar de kin) | nee |
+| `aanbod_in` | arm uit, Nyoka glijdt bovenop haar arm naar haar hand | nee |
+| `kopje` | Nyoka geeft haar een kopje tegen haar wang (mag weg) | nee |
+| `aanbod_terug` | aanbod_in achterstevoren, de arm op dubbele snelheid terug naar de idle | nee |
+| `walk_voor` | loopt naar links, voorkant | ja |
+| `draai_a` | draait via de camera (kijkt Amir aan) naar de rug-walk | nee |
+| `walk_rug` | loopt naar rechts, driekwart van achteren | ja |
+| `draai_b` | draait via rechts terug naar de walk voor | nee |
+| `leunen_in` | buigt naar links tot ooghoogte, handen op de rug (de hold aan het eind is het moment voor haar lach via geluid) | nee |
+| `leunen_uit` | komt overeind en loopt weer | nee |
+| `weglopen` | loopt weg met de rug naar je toe (de kelder in); tas aan de andere heup, niet mengen met de cirkel | ja |
+
+Ketens (`mt.json` `ketens`). Waar je uit een lus stapt staat in `in` en `uit` (beeldnummer in de lus op 12 fps):
+- binnenkomst, overgang, subtiel.
+- cirkel: `walk_voor` tot lusbeeld `in.draai_a` (10), `draai_a`, `walk_rug` vanaf lusbeeld `uit.draai_a` (5) tot
+  `in.draai_b` (3), `draai_b`, `walk_voor` vanaf `uit.draai_b` (7). Hoe vaak de lussen draaien kies je zelf.
+- leunen: `walk_voor` tot `in.leunen_in` (1), `leunen_in`, hold op het laatste beeld, `leunen_uit`, `walk_voor` vanaf `uit.leunen_uit` (6).
+- aanbod: subtiel, `aanbod_in`, eventueel `kopje`, `aanbod_terug` (na het kopje vanaf beeld `aanbod_terug_na_kopje`,
+  9, waar de kop laag in haar hand ligt; zonder kopje vanaf 0), subtiel.
+- fluisteren: subtiel, `fluisteren`, subtiel.
+
+Uitgelijnd: elke clip is op het doek gelegd met schaal en verschuiving op de grootste overlap met het aansluitbeeld; bij de
+draaien en het leunen loopt die passing per beeld van de beginnaad naar de eindnaad (Grok zoomt binnen een clip), dus de
+naden kloppen (overlap 0,86 tot 0,94). Haar positie verandert in de draaien niet: de walks zijn op de plek, de beweging door
+de wereld doet de engine (de loopsnelheid nog meten aan de voet op de grond). Bekend: in enkele snelle beelden van de draaien
+zit een roze zweem aan de opgetilde hiel (bewegingsonscherpte uit Grok).
+
+Nog te doen na deze frames: `gen-klein.py` en `gen-offline-manifest.py` (zie `notities/assets.md`).
+`idle_wiegen` is niet geknipt: hij komt niet terug bij de basishouding (reserve).
+
 ## Bronnen (`bron/`)
 
 Alle clips 24 fps, 6 s (145 frames), behalve de binnenkomst (10 s). Let op: de drie idles en weglopen zijn **928x928**, de
