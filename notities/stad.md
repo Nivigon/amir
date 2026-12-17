@@ -1582,6 +1582,30 @@ een winkelhof. Amir begint op de brug van Ishmul (`start: -2070`). Geen einde (`
 - De stenen boogbrug, de rivier op het terras en de castellum met treden: zie `notities/water.md`.
 
 
+## Stad 22: de ommuurde tuin (`STAD_22`, proef, 17-12-2026)
+
+Op verzoek: aan het eind van de Water Court geen huis maar een tuin achter een muur, met de oude stadspoort verder naar
+rechts. `STAD_22` is een kopie van `STAD_18` (alles 400 links van de Water Court van `MP_ISHMUL_LEVEL`): de poort en
+`rechtsWall` 1400 verder, de terrassen en de grondsoort mee, de pot voor de oude poort weg, de stadswacht (rol `poort`) voor
+de poort. Drie nieuwe props, in deze volgorde in `props` (een prop tekent over de vorige):
+
+- `wh_tuin_achter`: de diepte van de tuin in een plaat: verre bomen (kleiner, waas), een tweede kale muur verder naar
+  achter (kleiner, donkerder en koeler, een schaduwband van het bladerdak erover) en een rij struiken langs zijn voet,
+  zodat zijn voet niet op dezelfde lijn staat als die van de voorste muur. Links loopt hij zacht weg (naast de castellum).
+- dan de schaduwbomen en de palm (`wh_boom_a`, `wh_palm_a`, `wh_boom_b`), dan `wh_tuin_goot` (de goot over de straat tot
+  het rooster, `sink` 0,987: hij hangt onder de looplijn) en dan `wh_tuin_muur` (de voorste muur met de houten deur en het
+  boogje, `sink` 0,06: hij zakt over de voet van de bomen, anders zie je hun plantkuilen onder de muur, en over de
+  bovenkant van de goot).
+- De potten (`wh_pot_e`, `wh_pot_a`) op 0,6 tegen de muur.
+
+Grok-posts (voluit, regel 18): de deur in de muur c086bd4f-0be4-4723-a79e-cf8313ae780f, de muur met afgewerkte koppen
+f91dd915-5528-428d-811f-ef243ef80334, de goot 2b573ab6-f12e-4ef4-b865-428dff8e9d28. Kleur van muur en pleister per kanaal
+gelijkgetrokken met de castellum (props gaan niet door de tint). Het water in de goot is omgekleurd naar het spelwater van de
+castellum (74/140/152 tot 196/228/232). Nog niet: het water beweegt niet, de tuin is nog niet in Ishmul zelf (daar: alles
+400 verder, `WC.rechts` en `WC.poortX` mee).
+Let op: `STAD_22` staat uitgeschreven als gewoon object. Een kopie via `JSON.parse(JSON.stringify(STAD_18))` in een functie
+kan `tools/levelcheck.py` niet lezen (hij bleef hangen).
+
 ## De stadswacht (`WACHT`)
 
 Op verzoek van de opdrachtgever (07-12-2026, de Dornische wacht 12-12-2026): een wacht van Ishmul, een rijke handelsstad,
