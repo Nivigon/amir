@@ -1631,7 +1631,7 @@ geknipt (2,92 tot 3,33 s).
 Op verzoek (12-12-2026): in de Water Court van Ishmul (Co-op) staat een derde wacht (rol `galerij`) op de galerij boven Duka,
 pal links naast de rechterdeur (gevel 4, op verzoek 13-12-2026), met zijn gezicht naar rechts (`f`). De trap zet Amir aan de
 linkerkant van de galerij neer, dus je komt van links op hem af; de rechterdeur is de deur waar je in moet (`achter`), de
-linkerdeur (gevel 5, boven Duka) blijft altijd dicht. Zijn plek volgt die deur (`wachtGalPlek`, `dx` -0,6 Amir: links
+linkerdeur (gevel 5, boven Duka) blijft altijd dicht. Zijn plek volgt die deur (`wachtGalPlek`, `dx` -0,85 Amir, op verzoek 17-12-2026 een stukje verder naar links: links
 ernaast, tegen de muur), want de galerij schuift mee met de schermmaat. Beide deuren aan de galerij gaan voor de speler niet meer
 open (`wachtDeurDicht`, in `binnenE`; `binnenEBij` geeft daarvoor de gevel en de verdieping `v` mee). Alleen de deuren
 boven, op de verdieping van `G.deur`: de winkeldeur van Duka beneden is ook gevel 5, en die is altijd open (op verzoek,
@@ -1643,6 +1643,10 @@ Bij nacht (`slaap`: de diepe nacht en Clear night, `mpcVersieNu`; de avond telt 
 29e90dd4). Wie gebukt (`duckT`) langs hem sluipt, mag door de rechterdeur (`wachtGal.langs`); wie rechtop binnen `zone`
 (0,6 Amir) van hem komt, hoort hij (`wachtGal.gezien`): dan kom je er niet in tot je de galerij af bent geweest. De linkerdeur
 blijft altijd dicht. In de kamer (`WC.boven`) staat een kist met 35 goud (`goud`, wie hem opent krijgt het, `mpcKistE`).
+De kist staat op de houten vloer van de kamer (`y: 900, vast: true` in `lv.kisten`): zonder `y` zet `kistMaak` een kist op
+`terrainH`, de grond onder de kamer, en dan lag hij onzichtbaar onder de vloer (gemeld 17-12-2026; ook de kist van de
+achterkamer van Duka, die van The Raid, Stad 15 en de geheime winkel in de sandbox). Een kist in een kamer krijgt dus altijd
+de hoogte van de vloer mee.
 Dit is per speler: elke speler sluipt voor zichzelf.
 
 Wakker houdt hij je tegen (`wachtGalKlem`, op verzoek 14-12-2026, na een melding dat spelers overdag toch in de kamer
