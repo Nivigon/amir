@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 17-12-2026 | Martine (gifvrouw) wordt een zeldzame quest, geen winkelier: gebroken amulet als drop, groene geesten verslaan, winnaar krijgt het amulet, de party een kleine buff; haar verleiden zit in stem en beweging (de slang uit het paradijs), niet in Amir verleiden | Tom vond haar ontwerp te goed voor gewone verbruiksspullen; die gaan naar een kruidenier | karakters/martine/README.md |
 | 17-12-2026 | De wacht op de galerij slaapt alleen bij nacht (de diepe nacht en Clear night), niet bij de avond | Tom koos het zo, na de vraag of de avond ook moest tellen | notities/stad.md |
 | 17-12-2026 | De wacht op de galerij van de Water Court staat een stukje verder naar links (`dx` -0,85 Amir) | Gevraagd door Tom | notities/stad.md |
 | 14-12-2026 | Alle wiegende planten (parasol-acacia, struiken, gras) staan voorlopig stil: hun stille plaatje, zonder `wind` in PROPS; de windsheets en `VEGW` blijven voor later | Lag in The Raid bij de host: de windsheets hielden 412 MB aan gebakken doeken vast (de acacia alleen 131 MB) en na elke winkel bakte het spel ze een voor een opnieuw (60 tot 200 ms per sheet). Gemeten in The Raid: 0 MB, JS per beeld mediaan 21 naar 16 ms, geen beelden meer boven 50 ms. Tom maakt later een scherpere acacia | design/savanne/vegetatie/README.md |

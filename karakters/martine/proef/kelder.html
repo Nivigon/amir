@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Martine in de kelder</title>
+<style>
+  body{margin:0;background:#0b0c0a;color:#d8dccf;font:15px/1.4 system-ui,-apple-system,sans-serif}
+  header{display:flex;align-items:center;gap:12px;padding:10px 14px}
+  header a{color:#9fe38a;text-decoration:none;font-size:14px}
+  h1{font-size:18px;margin:0;font-weight:600}
+  #wrap{max-width:1200px;margin:0 auto;padding:0 10px 20px}
+  canvas{width:100%;height:auto;display:block;border-radius:8px;background:#000}
+  .ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px}
+  .ctl label{display:flex;align-items:center;gap:8px;font-size:14px}
+  input[type=range]{width:130px;accent-color:#7be15f}
+  button{background:#1d2419;color:#d8dccf;border:1px solid #3a4a30;border-radius:6px;padding:6px 12px;font:inherit;font-size:14px}
+  button.on{background:#2f4a22;border-color:#7be15f}
+  p.note{color:#9aa08f;font-size:13px;margin:12px 2px 0}
+</style>
+</head>
+<body>
+<header><a href="index.html">&larr; Animaties</a><h1>Martine in de kelder</h1></header>
+<div id="wrap">
+  <canvas id="c" width="1600" height="900"></canvas>
+  <div class="ctl">
+    <label>Mist <input id="mist" type="range" min="0" max="2" step="0.05" value="1"></label>
+    <label>Donker <input id="donker" type="range" min="0" max="1" step="0.05" value="0.85"></label>
+    <button id="fakkel" class="on">Fakkel</button>
+    <button id="idle">Idle: subtiel</button>
+    <button id="pauze">Pauze</button>
+  </div>
+  <p class="note">Wand, plafond, stutpalen, fakkel en kruiken komen uit de game (design/stad/binnen en design/stad/kelder). De mist is code: zachte groene wolkjes die om haar heen draaien en opstijgen, een laag grondmist en een paar lichtende sporen. Voor haar blijft de mist onder borsthoogte, zodat masker en gezicht leesbaar blijven.</p>
+</div>
+<script>
+const W=1600,H=900,FLOOR=800,CX=820;
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const scene=mk(W,H),sg=scene.getContext('2d');
+const light=mk(W,H),lg=light.getContext('2d');
+const tint=mk(260,520),tg=tint.getContext('2d');
+const back=mk(W,H),bg=back.getContext('2d');let MR=null;
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+const IDLES={subtiel:{src:'idle_subtiel.webp',n:49,w:194},fluisteren:{src:'idle_fluisteren.webp',n:49,w:194}};
+let A={},idleK='subtiel',paused=false,torch=true;
+let mistAmt=1,dark=0.85;
+document.getElementById('mist').oninput=e=>mistAmt=+e.target.value;
+document.getElementById('donker').oninput=e=>dark=+e.target.value;
+document.getElementById('fakkel').onclick=e=>{torch=!torch;e.target.classList.toggle('on',torch)};
+document.getElementById('idle').onclick=e=>{idleK=idleK==='subtiel'?'fluisteren':'subtiel';e.target.textContent='Idle: '+idleK};
+document.getElementById('pauze').onclick=e=>{paused=!paused;e.target.textContent=paused?'Verder':'Pauze'};
+
+// zacht wolkje, een keer getekend
+function blob(r,g2,b){const c=mk(128,128),x=c.getContext('2d');const gr=x.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,`rgba(${r},${g2},${b},1)`);gr.addColorStop(0.35,`rgba(${r},${g2},${b},0.55)`);gr.addColorStop(1,`rgba(${r},${g2},${b},0)`);
+  x.fillStyle=gr;x.fillRect(0,0,128,128);return c}
+const BLOB=blob(110,235,80),BLOB2=blob(60,170,50),MOTE=blob(210,255,170);
+
+// deeltjes
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const swirl=[];for(let i=0;i<90;i++)swirl.push({a:rnd()*6.283,r:70+rnd()*120,p:rnd(),sp:0.05+rnd()*0.06,as:(0.35+rnd()*0.5)*(rnd()<0.8?1:-1),s:0.7+rnd()*0.9,w:rnd()*6.28});
+const ground=[];for(let i=0;i<18;i++)ground.push({x:rnd()*W,v:(8+rnd()*14)*(rnd()<.5?-1:1),s:1.6+rnd()*1.6,y:FLOOR-10+rnd()*40,ph:rnd()*6.28});
+const motes=[];for(let i=0;i<28;i++)motes.push({a:rnd()*6.28,r:40+rnd()*150,p:rnd(),sp:0.04+rnd()*0.05,w:rnd()*6.28});
+
+const MH=560; // hoogte Martine op het scherm
+function drawWall(ctx,t){
+  const w=A.wand,s=FLOOR/w.height,tw=w.width*s;
+  for(let x=-((t*0)%tw);x<W;x+=tw)ctx.drawImage(w,x,0,tw,FLOOR+2);
+  // vochtige rand onderaan en vloer van aangestampte aarde
+  let gr=ctx.createLinearGradient(0,FLOOR-120,0,FLOOR);gr.addColorStop(0,'rgba(40,28,16,0)');gr.addColorStop(1,'rgba(40,28,16,0.75)');
+  ctx.fillStyle=gr;ctx.fillRect(0,FLOOR-120,W,120);
+  gr=ctx.createLinearGradient(0,FLOOR,0,H);gr.addColorStop(0,'#5a4026');gr.addColorStop(1,'#2a1d11');ctx.fillStyle=gr;ctx.fillRect(0,FLOOR,W,H-FLOOR);
+  ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(0,FLOOR,W,4);
+  // plafond
+  const p=A.plafond,ps=1.45;for(let x=-100;x<W;x+=p.width*ps-2)ctx.drawImage(p,x,-40,p.width*ps,p.height*ps);
+  // stutpalen
+  const pl=(im,x)=>{const s=(FLOOR-170)/im.height;ctx.drawImage(im,x-im.width*s/2,170,im.width*s,FLOOR-170+6)};
+  pl(A.paal2,190);pl(A.paal4,1440);
+}
+function drawProps(ctx){
+  const put=(im,x,h)=>{const s=h/im.height;ctx.drawImage(im,x-im.width*s/2,FLOOR+8-im.height*s,im.width*s,im.height*s)};
+  put(A.kruik,1110,200);put(A.kruikk,1205,140);put(A.schalen,1290,70);
+  put(A.fles,575,70);put(A.fles,610,56);put(A.fles,1060,60);
+}
+function drawTorch(ctx,t){
+  if(!torch)return;const f=Math.floor(t*14)%24,s=0.55;
+  ctx.drawImage(A.fakkel,f*258,0,258,457,360-258*s/2,250,258*s,457*s);
+}
+function martineFrame(t){const I=IDLES[idleK],f=Math.floor(t*12)%I.n;return{im:A[idleK],sx:f*I.w,w:I.w}}
+
+function drawMartine(ctx,t,glow){
+  const m=martineFrame(t),s=MH/440,dw=m.w*s;
+  // groen licht van onderen alleen op haar pixels
+  tint.width=Math.ceil(m.w);tint.height=440;tg.clearRect(0,0,tint.width,440);
+  tg.drawImage(m.im,m.sx,0,m.w,440,0,0,m.w,440);
+  tg.globalCompositeOperation='source-atop';
+  const gr=tg.createLinearGradient(0,440,0,120);gr.addColorStop(0,`rgba(90,255,70,${0.28*glow})`);gr.addColorStop(0.5,'rgba(90,255,70,0)');
+  tg.fillStyle=gr;tg.fillRect(0,0,tint.width,440);tg.globalCompositeOperation='source-over';
+  // slagschaduw op de vloer
+  ctx.fillStyle='rgba(0,0,0,0.45)';ctx.beginPath();ctx.ellipse(CX,FLOOR+6,120,16,0,0,6.283);ctx.fill();
+  ctx.drawImage(tint,CX-dw/2,FLOOR+4-MH,dw,MH);MR=[CX-dw/2,FLOOR+4-MH,dw,MH];
+}
+// rookwolkjes met structuur (kelder/rook.png: 6 stuks van 256, 3 rond, 3 slierten), groen gekleurd
+let ROOK=null;
+function kleurRook(im,c){const o=mk(im.width,im.height),x=o.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,o.width,o.height);return o}
+function puff(ctx,i,x,y,sz,rot,al,fel){if(al<=0.003)return;const im=fel?ROOK.fel:ROOK.diep;ctx.globalAlpha=Math.min(1,al);
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.drawImage(im,(i%6)*256,0,256,256,-sz/2,-sz/2,sz,sz);ctx.restore()}
+const tendr=[];for(let i=0;i<3;i++)tendr.push({ph:i*2.094+rnd(),sp:(0.55+rnd()*0.25)*(i===1?-1:1),r:120+rnd()*40,h:rnd()*6});
+function drawSwirl(ctx,t,front){
+  const k=mistAmt;if(k<=0||!ROOK)return;
+  ctx.save();ctx.globalCompositeOperation='screen';
+  for(let n=0;n<swirl.length;n++){const q=swirl[n];
+    const p=(q.p+t*q.sp)%1,a=q.a+t*q.as+Math.sin(t*0.7+q.w)*0.4;
+    const depth=Math.sin(a);if(front!==(depth>0))continue;
+    const rise=front?300:420;
+    const r=q.r*(1+0.25*p)+Math.sin(t*1.3+q.w)*14;
+    const x=CX+Math.cos(a)*r,y=FLOOR-15-p*rise+depth*22;
+    let al=Math.sin(Math.PI*p)*(front?0.19:0.34)*k*(0.75+0.25*Math.sin(t*2+q.w));
+    if(front&&p>0.6)al*=Math.max(0,1-(p-0.6)/0.3);
+    puff(ctx,n,x,y,(80+p*120)*q.s,q.w+t*0.25*q.as,al,n%3!==0);
+  }
+  // drie linten die om haar heen dansen: een ketting wolkjes op een golvende spiraal
+  for(const L of tendr)for(let j=0;j<16;j++){
+    const tt=t-j*0.09,a=L.ph+tt*L.sp*1.6,depth=Math.sin(a);if(front!==(depth>0))continue;
+    const hh=190+130*Math.sin(tt*0.6+L.h);const lim=front?Math.min(hh,270):hh;
+    const x=CX+Math.cos(a)*L.r*(0.9+0.15*Math.sin(tt*1.1+L.h)),y=FLOOR-30-lim+depth*26;
+    const al=(1-j/16)*0.3*k;puff(ctx,j+3,x,y,70-j*2.2,a*2+j,al,true);
+  }
+  ctx.restore();
+}
+function drawGround(ctx,t,dt){
+  const k=mistAmt;if(k<=0||!ROOK)return;ctx.save();ctx.globalCompositeOperation='screen';
+  for(let n=0;n<ground.length;n++){const q=ground[n];q.x+=q.v*dt;if(q.x<-300)q.x=W+300;if(q.x>W+300)q.x=-300;
+    const near=Math.max(0,1-Math.abs(q.x-CX)/650);
+    const al=(0.05+0.3*near)*k*(0.8+0.2*Math.sin(t*0.8+q.ph));
+    ctx.globalAlpha=Math.min(1,al);const w=300*q.s,h=110*q.s*0.6;
+    ctx.drawImage(ROOK.fel,(n%3)*256,0,256,256,q.x-w/2,q.y-h/2,w,h)}
+  ctx.restore();
+}
+function drawMotes(ctx,t){
+  const k=mistAmt;if(k<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const q of motes){const p=(q.p+t*q.sp)%1,a=q.a+t*0.6;
+    const x=CX+Math.cos(a)*q.r+Math.sin(t*2+q.w)*10,y=FLOOR-20-p*460;
+    ctx.globalAlpha=Math.sin(Math.PI*p)*0.5*Math.min(k,1);const s=10+4*Math.sin(t*5+q.w);
+    ctx.drawImage(MOTE,x-s/2,y-s/2,s,s)}
+  ctx.restore();
+}
+function buildLight(t){
+  const amb=Math.round(255*(0.5-0.44*dark));
+  lg.globalCompositeOperation='source-over';lg.fillStyle=`rgb(${amb},${amb},${Math.round(amb*1.08)})`;lg.fillRect(0,0,W,H);
+  lg.globalCompositeOperation='lighter';
+  const spot=(x,y,r,c,a)=>{const gr=lg.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);lg.fillStyle=gr;lg.fillRect(x-r,y-r,2*r,2*r)};
+  if(torch){const fl=0.85+0.1*Math.sin(t*11)+0.05*Math.sin(t*23.7);spot(360,300,430*fl,'255,150,70',0.75*fl);}
+  const pulse=0.85+0.15*Math.sin(t*1.6),k=Math.min(1.3,0.35+0.65*mistAmt);
+  spot(CX,FLOOR-200,330*pulse,'95,230,80',0.55*k);
+  spot(CX,FLOOR-430,200,'205,215,195',0.45);   // zacht licht op gezicht en masker
+  spot(CX,FLOOR+10,260,'120,255,90',0.45*k);
+}
+let last=performance.now(),T=0;
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;if(!paused)T+=dt;const t=T;
+  sg.globalCompositeOperation='source-over';sg.clearRect(0,0,W,H);
+  drawWall(sg,t);drawTorch(sg,t);drawProps(sg);
+  drawMartine(sg,t,Math.min(1.3,mistAmt));
+  // donker: alles keer de lichtkaart
+  buildLight(t);sg.globalCompositeOperation='multiply';sg.drawImage(light,0,0);sg.globalCompositeOperation='source-over';
+  if(torch){const f=Math.floor(t*14)%24,s=0.55;sg.save();sg.beginPath();sg.rect(360-80,250,160,130);sg.clip();sg.drawImage(A.fakkel,f*258,0,258,457,360-258*s/2,250,258*s,457*s);sg.restore();}
+  // de mist gloeit zelf, na het donker
+  // achterste mist: op een eigen laag, met haar silhouet eruit geknipt, zodat hij achter haar blijft
+  bg.globalCompositeOperation='source-over';bg.clearRect(0,0,W,H);drawSwirl(bg,t,false);
+  if(MR){bg.globalCompositeOperation='destination-out';bg.drawImage(tint,...MR);bg.globalCompositeOperation='source-over';}
+  sg.globalCompositeOperation='screen';sg.drawImage(back,0,0);sg.globalCompositeOperation='source-over';
+  drawGround(sg,t,paused?0:dt);drawSwirl(sg,t,true);drawMotes(sg,t);
+  // vignet
+  const vg=sg.createRadialGradient(CX,H*0.55,250,CX,H*0.55,1000);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${0.55+0.3*dark})`);
+  sg.fillStyle=vg;sg.fillRect(0,0,W,H);
+  const tg2=sg.createLinearGradient(0,0,0,330);tg2.addColorStop(0,`rgba(0,0,0,${0.35+0.4*dark})`);tg2.addColorStop(1,'rgba(0,0,0,0)');sg.fillStyle=tg2;sg.fillRect(0,0,W,330);
+  g.drawImage(scene,0,0);requestAnimationFrame(frame);
+}
+(async()=>{
+  const L=await Promise.all(['kelder/wand.jpg','kelder/plafond.png','kelder/paal_2.png','kelder/paal_4.png','kelder/kruik_groot.png','kelder/spul_kruik.png','kelder/spul_flesje.png','kelder/spul_schalen.png','kelder/fakkel.webp','kelder/rook.png',IDLES.subtiel.src,IDLES.fluisteren.src].map(load));
+  [A.wand,A.plafond,A.paal2,A.paal4,A.kruik,A.kruikk,A.fles,A.schalen,A.fakkel,A.rook,A.subtiel,A.fluisteren]=L;
+  ROOK={fel:kleurRook(A.rook,'rgb(130,255,85)'),diep:kleurRook(A.rook,'rgb(55,175,50)')};
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
