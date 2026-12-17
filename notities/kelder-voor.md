@@ -32,6 +32,27 @@ Het teken staat niet bij de kelder:
 
 In de README, op verzoek: wie het opzoekt, weet het (14-12-2026).
 
+## Een foute E: rammelen en op slot (17-12-2026)
+
+Besluit van Tom: testers vonden de kelder door bij het langslopen E te spammen, en dan deed het teken er niet meer toe.
+Daarom (`kvoorRammel`, `kvoorSlot`, `KVOOR.rammel`):
+
+- Drukt een speler E bij de kelder terwijl hij dicht is (geen teken, `kvoorOpen` onwaar), dan geeft `kvoorEBij` een
+  `{ soort: 'rammel' }` (ook `verstopt`, dus nog steeds geen E in beeld) en doet `binnenE` `kvoorRammel`: een van de twee
+  rammels uit een knikkerzak (`kvoorRammelZak`, regel 16), `KVOOR.rammel.vol` (zachter dan de deurslag: een hint, geen
+  alarm), en de dichte plaat trilt kort heen en weer in `kvoorTeken` (`kvoorTrilT`; `tril` s, `keer` keer, uitslag `uit`
+  Amir, uitdempend: een paar pixels).
+- Daarna zit de kelder voor die speler op slot voor de rest van het potje: ook met het teken (de reigers, of 's nachts de
+  twee vleermuizen) geeft E alleen het rammelen. Het slot is per speler en lokaal: er gaat niets over de lijn, `kt` blijft
+  bij iedereen gelijk.
+- **Wat een nieuwe game is** (afgestemd met Tom): het potje, `pvp.run`, dat de host bij elke start kiest (`mpCoopStart`) en
+  over alle rondes en bezoeken aan de Water Court en de arena houdt. Een nieuw potje (Rematch na Game over, of via de lobby
+  opnieuw starten; het menu en Leave komen daar ook op uit) heft het slot op. Een refresh met Rejoin is hetzelfde potje en
+  houdt het slot: het staat in localStorage (`amir.kvoorSlot`, `KVOOR_SLOT`) met het potje als waarde, zodat verversen de
+  kelder niet weer opent. Co-op solo werkt hetzelfde.
+- De designer (`ppDesigner`) valt erbuiten: hij gaat er altijd in en zet nooit een slot.
+- De geluiden: `sounds/kelder_rammel1.mp3` en `sounds/kelder_rammel2.mp3` (ElevenLabs Sound Effects, zie `notities/audio.md`).
+
 ## In de code (`KVOOR`)
 
 - `level.kelderVoor = { gevel }`: de aanbouw staat rechts tegen dat huis (`stadGevelMaat(..).right`, dus mee met de
@@ -45,7 +66,10 @@ In de README, op verzoek: wie het opzoekt, weet het (14-12-2026).
   (de kleur afgestemd op het losse huis; de kelder met schaduw op de muur, contactschaduw en stenen drempel, op de helft
   geschreven). Daarna `gen-offline-manifest.py`. Een ander canvas vraagt nieuwe maten in `KVOOR` (het script print ze).
 - Testen: een kopie van `tools/mptest.js --wc` met de designerrol (`tlogRol = () => 'designer'`) liep E, de kamer en terug
-  na; zonder de rol en bij de gast geen E.
+  na; zonder de rol en bij de gast geen E. Het slot (17-12-2026) zo ook: E bij de dichte kelder rammelt (beide rammels uit
+  de zak) en zet het slot, daarna met `kt` aan alleen rammelen; de gast zonder slot gaat erin; de designer altijd, zonder
+  slot; een ander `pvp.run` heft het op. Op deze werkplek alleen met `--cb --breed 960 --hoog 540` (twee vensters vol
+  geheugen), en de 504's in de console zijn daar de offline-antwoorden van de worker onder druk, geen ontbrekende bestanden.
 
 Niet te verwarren met het kelderluik in zijaanzicht (`KELDER`, Stad 14, `design/stad/kelder/`, zie `notities/stad.md`)
 en de kelderzaal onder de grond (`notities/kelder.md`). Dit is een kelderingang recht van voren, tegen een gebouw.
@@ -103,7 +127,7 @@ twee aanbouwen nog niet.
 ## Nog te doen
 
 - De open stand in het spel (op hetzelfde kader als dicht, zie boven), met particles of licht uit het gat.
-- Wie er later in mag dan de designer, en wat er in de kamer komt (nu een kale kamer met een raam en twee deuren).
+- Wat er in de kamer komt (nu een kale kamer met een raam en twee deuren).
 
 ## Lessen voor Grok (voor het logboek van de skill grok-environment-asset)
 
