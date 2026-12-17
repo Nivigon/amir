@@ -1601,7 +1601,10 @@ de poort. Drie nieuwe props, in deze volgorde in `props` (een prop tekent over d
 Update (17-12-2026, middag): de tuin staat nu als een plaat in het level (`wh_tuin`, gebakken met `tools/tuin_waterhof.py`
 uit de onderdelen in `design/stad/waterhof/tuin/`, de bomen en de potten). Als acht losse props schoven ze op een kleiner
 scherm uit elkaar: de maat van een prop schaalt met het scherm (`CHAR_H * scale`), de afstand tussen props (wereld-x) niet.
-Les: een samengesteld beeld van meerdere props altijd bakken tot een prop.
+Les: een samengesteld beeld van meerdere props altijd bakken tot een prop. En reken de maten terug met de maat van de render
+waarin de schets gemaakt is (hier 216 schermpx per hoogte 1 en 0,76 per wereldeenheid, render op 3700 breed), niet met
+CHAR_H * scale van een andere render: daarmee werd de tuin eerst 1,25 keer te klein. De voet van de bomen (een plekje grond)
+knipt het script weg, de potten staan 33 px voor de muur op de looplijn.
 
 Grok-posts (voluit, regel 18): de deur in de muur c086bd4f-0be4-4723-a79e-cf8313ae780f, de muur met afgewerkte koppen
 f91dd915-5528-428d-811f-ef243ef80334, de goot 2b573ab6-f12e-4ef4-b865-428dff8e9d28. Kleur van muur en pleister per kanaal
