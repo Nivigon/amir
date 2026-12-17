@@ -53,6 +53,21 @@ Daarom (`kvoorRammel`, `kvoorSlot`, `KVOOR.rammel`):
 - De designer (`ppDesigner`) valt erbuiten: hij gaat er altijd in en zet nooit een slot.
 - De geluiden: `sounds/kelder_rammel1.mp3` en `sounds/kelder_rammel2.mp3` (ElevenLabs Sound Effects, zie `notities/audio.md`).
 
+### Het testlevel: Stad 21, The cellar door (op verzoek, 17-12-2026)
+
+Tom wilde het als designer kunnen proberen, en voor de designer gaat de kelder altijd open. Daarom `STAD_21` (City tests):
+een kort stuk straat met twee huizen, de aanbouw met de kelder rechts tegen het tweede (`kelderVoor: { gevel: 1, proef: true }`),
+en de kamer erachter (zonder boog naar Duka: er is geen winkel). Met `proef` (`kvoorIsProef`, `kvoorDesigner`, `kvoorProef`):
+
+- telt de designer niet: hij speelt als iedereen (geen E in beeld, geen vrije doorgang);
+- komt het teken (de drie reigers om het paleis, `stad.paleis`) `KVOOR.proef.na` seconden (10) na de start; het laadscherm
+  telt niet mee (`laadWacht` zet de klok opnieuw);
+- geldt het slot tot R of een nieuw begin (`kvoorProefReset` in `kvoorLaadLevel` en `restart`), niet per potje en niet in
+  localStorage.
+
+Proef (17-12-2026, Playwright, als designer): dicht E rammelt en zet het slot, met het teken alleen rammelen, na R dicht en
+geen slot, met het teken erin (geen E in beeld), in de kamer, met de deur terug; geen 404.
+
 ## In de code (`KVOOR`)
 
 - `level.kelderVoor = { gevel }`: de aanbouw staat rechts tegen dat huis (`stadGevelMaat(..).right`, dus mee met de
