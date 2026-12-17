@@ -1,7 +1,8 @@
 # Martine (codenaam), de gifvrouw
 
 Overdracht van het ontwerpwerk in claude.ai (15 tot 17-12-2026). Hier staat wat er is, wat bruikbaar is en hoe de clips
-aan elkaar sluiten. Nog niets is in het spel gebouwd.
+aan elkaar sluiten. In het spel staat een eerste versie, alleen voor de designer (Test 111 en de sandbox): zie
+`notities/martine.md`.
 
 ## Wie ze is
 
@@ -59,10 +60,10 @@ Ketens (`mt.json` `ketens`). Waar je uit een lus stapt staat in `in` en `uit` (b
 Uitgelijnd: elke clip is op het doek gelegd met schaal en verschuiving op de grootste overlap met het aansluitbeeld; bij de
 draaien en het leunen loopt die passing per beeld van de beginnaad naar de eindnaad (Grok zoomt binnen een clip), dus de
 naden kloppen (overlap 0,86 tot 0,94). Haar positie verandert in de draaien niet: de walks zijn op de plek, de beweging door
-de wereld doet de engine (de loopsnelheid nog meten aan de voet op de grond). Bekend: in enkele snelle beelden van de draaien
+de wereld doet de engine (de loopsnelheid per beeld is gemeten aan de voet op de grond: `tools/martine_voet.py`, `MT.stap`). Bekend: in enkele snelle beelden van de draaien
 zit een roze zweem aan de opgetilde hiel (bewegingsonscherpte uit Grok).
 
-Nog te doen na deze frames: `gen-klein.py` en `gen-offline-manifest.py` (zie `notities/assets.md`).
+Na deze frames zijn `gen-klein.py` en `gen-offline-manifest.py` gedraaid (zie `notities/assets.md`).
 `idle_wiegen` is niet geknipt: hij komt niet terug bij de basishouding (reserve).
 
 ## Bronnen (`bron/`)

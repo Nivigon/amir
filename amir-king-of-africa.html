@@ -3405,6 +3405,16 @@
         <button id="sbkind" title="Het kind met de vlinder (KIND): een jongetje rent lachend achter een vlinder aan (een vlindertje in code voor zijn hand), stopt, kijkt rond, ziet hem weer en rent verder, heen en weer om Amir heen. Fireflies: zoals 's nachts in Ishmul, een vuurvliegje in plaats van de vlinder, dat hij soms vangt">Child: off</button>
       </div>
       <div class="row">
+        <label>Martine</label>
+        <button id="sbmt" title="Martine, de gifvrouw (MT, notities/martine.md): alleen voor de designer. Aan zet haar naast Amir in de groene gifmist; de knoppen ernaast spelen een keten">Martine: off</button>
+        <button data-mt="binnenkomst" title="binnenkomst en overgang, dan subtiel">Entrance</button>
+        <button data-mt="fluisteren" title="subtiel, fluisteren, subtiel">Whisper</button>
+        <button data-mt="aanbod" title="aanbod_in, kopje, aanbod_terug, met de tekstballon">Offer</button>
+        <button data-mt="cirkel" title="om Amir heen, met de diepte en halverwege leunen">Circle</button>
+        <button data-mt="leunen" title="draai_a, leunen_in met de hold, leunen_uit, draai_b">Lean</button>
+        <button data-mt="droom" title="de mist neemt het over: de droom met de geestbandiet">Dream</button>
+      </div>
+      <div class="row">
         <label>Sneeuwdek</label>
         <button data-bodem="" class="on">Geen</button>
         <button data-bodem="savanne">Savanne</button>
@@ -10133,6 +10143,29 @@ const TEST_110 = Object.assign(JSON.parse(JSON.stringify(STAD_20)), {
   tips: [ { x: -2900, t: 'Test level: the cart blocks the slam. Hit the cart with a Ground Slam: the quake stops at the cart, the dust goes up and the loose sack and cage fall off. Press R to try again' } ]
 });
 TEST_LEVELS.push(TEST_110);
+// Test 111: de mist in de kelder (Martine, MT, notities/martine.md). Op verzoek, zelf ontworpen (regel 3, Tom 17-12-2026): een
+// kleine donkere kelderkamer zonder trap, een plafond over de hele kamer, twee stutpalen en een enkele fakkel achterin. Martine
+// staat in het midden met haar rug naar Amir, in de groene gifmist die zelf licht geeft. Alleen de designer ziet haar; voor
+// iedereen anders is het een lege kelder.
+const TEST_111 = {
+  name: 'Test 111: The mist in the cellar',
+  lagen: 'kelder',
+  view: 0.8, hpBalk: true, zicht: true, sneak: true, rand: true, slangEenKlap: true, hyOmkeer: true,
+  speerInHand: true, start: -250,
+  vredig: true,                                     // geen vrije slangen: de enige vijand is de geest in de droom
+  stad: { seed: 111, gevels: [], galerijen: [], kramen: [], voet: [], volk: [] },
+  kelderZaal: { plafond: {r: 600}, palen: [-620, -2050] },
+  fakkels: [ {x: -2350, y: 0.95, s: 0.8} ],
+  martine: { x: -1350, l: -2250, r: -350 },
+  tonnen: [ {x: -2200, f: true}, {x: -2290, y: 0.62} ],
+  spawns: [], rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
+  voorgrond: false,
+  hppotions: [],
+  cliffs: [ {x: -3200} ],
+  ends: [ {x: -2700} ],
+  tips: [ { x: -60, t: 'Test level: the mist in the cellar (designer only). Walk to the woman in the green mist and press E. Press E again when she has spoken' } ]
+};
+TEST_LEVELS.push(TEST_111);
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
 // Proefstukken voor de baviaan, los van de echte episodes (regel 1 geldt niet). Het is een episode, dus met de
 // tribekeuze voor het begin, net als De Poorten. Ze stonden eerst tussen de Test levels; de baviaan hoort bij elkaar.
@@ -19812,6 +19845,7 @@ function kzaalUpdate(dt){
 // ---- tekenen ----
 // achter alles: de muur, de schaduw van de trap, de palen en de deuren (met de ogen)
 function kzaalAchter(groundY, scale, cx){
+  if (mtDroomDicht()) return;                         // de droom van Martine dekt alles (MT)
   const K = kzaalLevel(); if (!K || !kzaalImgs) return;
   const I = kzaalImgs, B = binnenImgs, A = CHAR_H * scale, zoom = viewZoom();
   const xl = -W, xr = W / zoom + W, top = groundY - 8 * A;
@@ -19887,6 +19921,7 @@ function kzaalAchter(groundY, scale, cx){
 }
 // na de fakkels, voor de vijanden: het plafond en de lichtbundel (die wordt gemeten voor de gaten)
 function kzaalMidden(groundY, scale, cx){
+  if (mtDroomDicht()) return;                         // de droom van Martine dekt alles (MT)
   const K = kzaalLevel(); if (!K || !kzaalImgs) return;
   const I = kzaalImgs, A = CHAR_H * scale, zoom = viewZoom(), xl = -W, xr = W / zoom + W;
   // het plafond: aarde, de balk en de balkkoppen, van plafond.r naar links
@@ -23445,7 +23480,7 @@ function bavFocusX(p){
 }
 // de entree van de bandiet-arena: Amir staat vast en kijkt toe terwijl de garde hem opmerken, tot het gevecht vrij is
 const arenaIntroVast = () => { const A = arenaAap; return !!(A && A.ban && A.fase === 'intro'); };
-const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast() || dazedVast() || reinaBangNu() || wachtGalVast();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
+const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast() || dazedVast() || reinaBangNu() || wachtGalVast() || mtVast();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
 // het gevecht in de tekenlus, na de andere vijanden: raakt zijn bek Amir, en raakt Amir hem
 function bavGevecht({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, valRaakt, attacking, hitBy }){
   const b = level && level.baviaan, r = b && bavRust.get(b), g = b && bavGeo.get(b);
@@ -35891,7 +35926,7 @@ spearBtn.onclick = () => { toggleSpear(); cv.focus(); };
 // E, van het toetsenbord en van de knop op de telefoon: eerst de deur uit, anders de speer
 // (en daarin gaat een skelet met een speer weer voor). Zo doen ze altijd hetzelfde.
 function eDruk(){ if (dead) return;   // wie dood ligt (Co-op, wachtend op de revive) pakt niets op: geen speer, geen rek, geen kist
-  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || holstamGatE() || kivTempelE() || jasE() || heistKistE() || wcE() || wachtPoortE() || amE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
+  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || holstamGatE() || kivTempelE() || jasE() || heistKistE() || wcE() || wachtPoortE() || amE() || mtE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
 // ligt er iets voor E dat voor de stadstrap gaat: een executie, een skelet, een losse speer of de eerste speer in de grond
 function eSpeerIets(){ return !!exeBij() || !!skeletBij() || !!gaapSpeerBij() || !!losBij() || spearNear(); }
 // Is er iets om E voor te gebruiken? Dan staat de E-knop op de telefoon erbij.
@@ -42480,7 +42515,7 @@ let fakkelLichten = [], gatenDoek = null;
 function donkerGatenNa(){
   const fak = fakkelLichten; fakkelLichten = [];
   const D = sceneCfg().gaten;
-  if (!D || binnenNu()) return;                       // binnen is het licht, ook in de diepe nacht
+  if (!D || binnenNu() || mtDroomNu()) return;        // binnen is het licht, ook in de diepe nacht; de droom van Martine heeft zijn eigen licht
   const cw = ctx.canvas.width, ch = ctx.canvas.height, k = D.schaal;
   const w = Math.max(1, Math.ceil(cw * k)), h = Math.max(1, Math.ceil(ch * k));
   if (!gatenDoek) gatenDoek = document.createElement('canvas');
@@ -42502,6 +42537,7 @@ function donkerGatenNa(){
   for (const f of fak) gat(f.T, f.x, f.y + f.r * 0.25, f.r * D.fakkelR * (0.93 + 0.14 * f.a), 1);
   for (const q of stadNachtGloed) gat(q.T, q.x, q.y, q.r * D.raamR, Math.min(1, q.a * 4) * D.raamA);
   kzaalGaten(g, k);                                   // de lichtbundel van de kelderzaal
+  mtGaten(g, k);                                      // het groene licht om Martine (MT)
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true;
@@ -53471,6 +53507,826 @@ function amNaTeken(groundY, scale, cx){
   }
 }
 
+// ---- Martine (codenaam), de gifvrouw: de quest als minimal viable product, alleen voor de designer (MT) ----
+// Een slangenvrouw met een bronzen halfmasker en de slang Nyoka om haar nek, in een donkere kelder vol groene gifmist
+// (karakters/martine/README.md, notities/martine.md). Alleen de designer ziet haar (ppDesigner, net als de kelder van
+// voren): in Test 111 en in de sandbox (rij Martine). Het verloop in Test 111 (mt.fase):
+//   wacht (rug naar je toe) -> binnen: zodra Amir binnen MT.ziet Amir is de keten binnenkomst (binnenkomst, overgang)
+//   -> idle: subtiel als lus, na elke lus 2 op 6 fluisteren (knikkerzak) -> E: aanbod (aanbod_in, kopje, aanbod_terug
+//   vanaf MT.terugNaKopje, subtiel) met een tekstballon in plaats van haar stem -> E nog eens: cirkel, ze loopt om Amir
+//   heen (walk_voor voor hem langs met halverwege het leunen en een hold, draai_a, walk_rug achter hem langs, draai_b,
+//   walk_voor terug naar haar plek) -> mist: de gifmist stijgt op en het beeld wordt zwart -> droom: een zwarte wereld met
+//   een lichtgevende vloer, een geestbandiet kruipt uit de vloer en vecht (de echte bandiet-AI, s.geest), lost bij zijn
+//   dood op in een gifwolk -> gewonnen: een plaatshouder-amulet vliegt naar Amir; gestorven: geen amulet -> terug.
+// Zuinig, zoals Kovu en de lessen in notities/tekenlagen.md en drukte.md: haar frames worden vooraf uitgepakt en op de
+// getekende maat gezet (createImageBitmap, bijgesneden op het kader van de set), de groene geestframes, hun gloed, de
+// oplosmaskers, de rookwolkjes, de achtergrond van de droom en het vignet worden een keer gebakken (warmBouw), nooit een
+// ctx.filter of een nieuw doek per beeld (werkDoek), een plafond voor de mistdeeltjes dat zakt als de beeldtijd boven
+// budget komt (mtDruk), en alles gaat weer weg als je de kelder verlaat (laadVrij, mtVrij).
+const MT = {
+  dir: 'karakters/martine/', w: 289, h: 429, ground: 410, ax: 191, fig: 390, tall: 1.22,
+  // uit mt.json (tools/martine_knip.py): beelden, ms per beeld, lus, en het kader (x, y, w, h op het doek) van de hele set
+  sets: {
+    subtiel: { n: 20, lus: true, box: [145, 19, 130, 391], ms: [417, 250, 250, 250, 250, 417, 333, 167, 83, 167, 83, 167, 250, 250, 250, 250, 250, 333, 500, 167] },
+    walk_voor: { n: 17, lus: true, box: [105, 15, 171, 396], ms: [83] },
+    walk_rug: { n: 16, lus: true, box: [8, 6, 213, 416], ms: [83] },
+    binnenkomst: { n: 73, box: [139, 14, 133, 397], ms: [1167, 250, 167, 167, 167, 83, 83, 83, 83, 83, 83, 83, 167, 167, 500, 167, 167, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 167, 167, 583, 500] },
+    overgang: { n: 20, box: [113, 19, 158, 392], ms: [83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 167, 500, 667, 417, 500, 500] },
+    fluisteren: { n: 38, box: [134, 19, 136, 391], ms: [167, 167, 167, 167, 83, 167, 250, 333, 250, 417, 167, 83, 83, 83, 83, 167, 167, 250, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 500, 583, 83, 83, 83, 83, 83, 83, 83, 333] },
+    aanbod_in: { n: 36, box: [75, 12, 202, 408], ms: [417, 250, 167, 167, 167, 167, 167, 83, 167, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 167, 167, 167, 167, 167, 167, 167, 167, 167, 250, 333, 250, 250, 250, 250, 167, 250] },
+    kopje: { n: 44, box: [67, 19, 213, 400], ms: [333, 250, 250, 167, 167, 167, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 167, 250, 1083, 167, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 167, 167, 167] },
+    aanbod_terug: { n: 23, box: [76, 11, 202, 409], ms: [250, 167, 250, 250, 250, 250, 333, 250, 167, 167, 167, 167, 83] },
+    draai_a: { n: 25, box: [4, 4, 274, 414], ms: [83] },
+    draai_b: { n: 24, box: [38, 8, 236, 409], ms: [83] },
+    leunen_in: { n: 47, box: [65, 6, 220, 407], ms: [83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 83, 167, 167, 83, 83, 83, 83, 83, 83, 83, 83, 83, 167, 83, 167, 83, 250] },
+    leunen_uit: { n: 19, box: [80, 15, 200, 395], ms: [83] }
+  },
+  // de ketens (mt.json): waar je in een lus instapt naar de volgende set (in) en waar je na een set de lus weer in gaat (uit)
+  in: { draai_a: 10, leunen_in: 1, draai_b: 3 }, uit: { draai_a: 5, draai_b: 7, leunen_uit: 6 }, terugNaKopje: 9,
+  // de stap per beeld in doek-px, gemeten aan de voet die op de grond staat (tools/martine_voet.py); min is naar links op het
+  // doek. De engine schuift haar zoveel per beeld door de wereld (verdeeld over de duur van het beeld), zodat ze niet glijdt
+  stap: {
+    walk_voor: [-7, -16, -15, -15, -15, -12, -12, -12, -16, -16, -13, -12.5, -12.5, -12.5, -12.5, -6, -6],
+    walk_rug: [17, 17, 17, 17, 17, 17, 10, 10, 18, 18, 18, 18, 18, 18, 11, 11],
+    draai_a: [-8, -8, -8, -8, -6, -4, -4, -5, -9, -9, -8, -5, 2, 9, 13, 15, 15, 14, 14, 16, 17, 18, 18, 18, 18],
+    draai_b: [6, 6, 4, 4, 5, 7, 8, 8, 7, 3, -2, -2, 12, 12, 1, -10, -11, -12, -13, -13, -13, -13, -12.5, -12.5],
+    leunen_in: [-5.5, -5, -5, -4, -4, -2, -2, -1, -1],
+    leunen_uit: [-0.5, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -2, -3, -4, -4, -4]
+  },
+  xf: 0.22,              // de crossfade (s) waar twee sets niet beeld voor beeld aansluiten (de idle naar het aanbod, de walk naar de idle)
+  ziet: 5.5,             // Amir binnen zoveel Amir: ze draait zich om (de binnenkomst)
+  bij: 1.9,              // binnen zoveel Amir: E praat met haar
+  fluister: [2, 6],      // na elke lus van subtiel: 2 op 6 fluisteren (knikkerzak, regel 16)
+  cirkel: { r: 1.3, leun: 0.7, venster: 0.6, voorbij: 0.65 },   // in Amir: zo ver loopt ze om hem heen, hier leunt ze, zo ver achter hem langs voorbij haar plek
+  leunHold: 1.6,         // de hold op het laatste beeld van leunen_in: het moment voor haar lach (straks geluid)
+  diepte: { k: 0.05, y: 0.035, v: 3 },   // voor Amir iets groter en lager, achter hem iets kleiner en hoger; v: hoe snel het wisselt
+  bmpDpr: 1.5,           // de bitmaps hooguit op deze pixeldichtheid (geheugen)
+  // de gifmist: rookwolkjes met ruis (design/martine/rook.png, 6 stuks), groen gekleurd en verkleind gebakken (ROOK)
+  mist: { max: 110, swirl: 70, lint: 3, lintN: 12, grond: 16, stip: 24, cel: 128, budget: 20, rust: 17.5, min: 0.35 },
+  licht: { groen: '95,230,80', gezicht: '205,215,195' },   // de lichtkaart van de kelder: de gaten rond haar (mtGaten)
+  over: 3.2,             // zo lang neemt de mist het over tot het zwart is (s)
+  droom: { in: 1.2, gloed: 0.9, rijs: 2.2, wacht: 1.8, oplos: 1.8, afstand: 2.6, amulet: 3.4, terug: 0.9, uit: 1.2, doodNa: 1.4,
+           vloer: 22, stip: 40, verte: 8, burst: 60, gifwolk: 9 },
+  tekst: {
+    aanbod: 'Shh, little lion... Nyoka likes you. Stay, and see what the mist shows you.',
+    leun: 'Mmm... hm hm hm.',
+    win: 'The amulet is whole again. Wear it close... I will know.',
+    verlies: 'Not yet, little lion. The mist keeps what it takes.',
+    banner: 'Amulet restored', bannerSub: 'placeholder: the real choice comes later'
+  },
+  cps: 32,               // de tekst bouwt op, zoveel letters per seconde
+  bakMs: 4               // de bakrij (mtBakRij): zoveel ms per beeld
+};
+let mt = null;                                       // de stand van Martine (null: niet in dit level of in de sandbox)
+let mtBmp = null, mtLaadt = false, mtBmpF = 1;       // haar frames als ImageBitmap per set, en op welke maat (deel van het doek)
+let mtSb = false;                                    // de sandboxknop Martine
+let mtImgs = null;                                   // design/martine/rook.png en oplos.png
+let mtRook = null, mtOplos = null, mtRand = null, mtBlob = null;   // gebakken: de rook (fel, diep), de oplosmaskers, de randmaskers, de lichtvlekjes
+const mtGeestCache = new Map();                      // bandietframe -> { c, g, f }: groen getint en de gloed, op de getekende maat
+let mtGeestBeeld = -1, mtGeestNu = 0;                // hooguit een geestframe per beeld bakken als er toch een ontbreekt
+let mtT = null, mtTek = null;                        // de transformatie en de maten van de wereld, voor de lagen na het donker (mtNa)
+const mtDruk = { k: 1, t: 0, n: 0, som: 0, vorig: 0 };   // het plafond van de mist, omlaag als de beeldtijd boven budget komt
+let mtZak = [];                                      // de knikkerzak voor het fluisteren
+const mtBakRij = [];                                 // bakwerk dat nog moet (de sandbox heeft geen warmBouw): hooguit MT.bakMs per beeld
+function mtAan(){ return !!(ppDesigner() && ((level && level.martine && !sandbox) || (sandbox && mtSb))); }
+function mtLv(){ return level && level.martine && !sandbox ? level.martine : null; }
+const mtA = () => CHAR_H * nowScale();               // een Amir in wereld-px
+const mtK = () => mtA() * MT.tall / MT.fig;          // wereld-px per doek-px
+const mtMs = (set, i) => { const m = MT.sets[set].ms; return (m[i] != null ? m[i] : m[m.length - 1]) / 1000; };
+function mtKnikker(){
+  if (!mtZak.length){
+    const [raak, n] = MT.fluister;
+    for (let i = 0; i < n; i++) mtZak.push(i < raak);
+    for (let i = mtZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [mtZak[i], mtZak[j]] = [mtZak[j], mtZak[i]]; }
+  }
+  return mtZak.pop();
+}
+// ---- laden: haar frames vooraf uitpakken, bijgesneden en op de maat waarop ze getekend wordt ----
+// fetch en createImageBitmap pakken buiten de hoofddraad uit (zoals bavKaderVooraf); de laadpoort wacht erop (laadJsonOpen).
+function mtBmpMaat(){
+  const z = typeof viewZoom === 'function' ? viewZoom() : 1;
+  return Math.max(0.25, Math.min(1, mtK() * z * Math.min(typeof DPR === 'number' ? DPR : 1, MT.bmpDpr)));
+}
+function mtLaad(){
+  laadNodig('mt');
+  if (!mtImgs) mtImgs = { rook: loadAny(['design/martine/rook.png']), oplos: loadAny(['design/martine/oplos.png']) };
+  banLaad();                                         // de geest is een gewone bandiet, groen getint
+  if (mtBmp || mtLaadt) return;
+  mtLaadt = true;
+  const bank = {}, f = mtBmpMaat(), taken = [];
+  mtBmp = bank; mtBmpF = f;
+  laadJsonOpen++;                                    // de laadpoort wacht tot alles uitgepakt is
+  for (const k in MT.sets){
+    const S = MT.sets[k], [bx, by, bw, bh] = S.box;
+    bank[k] = new Array(S.n).fill(null);
+    for (let i = 0; i < S.n; i++){
+      const pad = MT.dir + k + '/' + k + '_' + pad2(i) + '.png';
+      const zet = bm => { if (mtBmp === bank) bank[k][i] = bm; else if (bm && bm.close) bm.close(); };
+      if (typeof createImageBitmap !== 'function'){   // geen createImageBitmap: gewone plaatjes (de bitmap-maat is dan het doek)
+        const im = loadAny([pad]); im._mtHeel = true; zet(im); continue;
+      }
+      taken.push(fetch(pad).then(r => r.ok ? r.blob() : Promise.reject(new Error(pad)))
+        .then(b => createImageBitmap(b, bx, by, bw, bh, { resizeWidth: Math.max(1, Math.round(bw * f)), resizeHeight: Math.max(1, Math.round(bh * f)), resizeQuality: 'high' }))
+        .then(zet).catch(() => laadMist(pad)));
+    }
+  }
+  Promise.all(taken).then(() => { laadJsonOpen--; if (mtBmp === bank) mtLaadt = false; });
+}
+function mtLaadLevel(lv){ if (lv && lv.martine && ppDesigner()) mtLaad(); }
+function mtKlaar(){ return !!mtBmp && !mtLaadt; }
+// alles los: de bitmaps dicht, de gebakken doeken weg (een kelder vol bakwerk hoort niet mee naar het volgende level)
+function mtVrij(){
+  if (mtBmp) for (const k in mtBmp) for (const bm of mtBmp[k]) if (bm && bm.close) bm.close();
+  mtBmp = null; mtLaadt = false; mtImgs = null; mtRook = null; mtOplos = null; mtRand = null; mtBlob = null;
+  mtDroomDoek = null;
+  for (const e of mtGeestCache.values()){ e.c.width = e.c.height = 0; if (e.g) e.g.width = e.g.height = 0; }
+  mtGeestCache.clear();
+}
+// hoeveel geheugen er nu aan Martine hangt (MB), voor de meting (tools/martine_meet.js)
+function mtGeheugen(){
+  let px = 0;
+  if (mtBmp) for (const k in mtBmp) for (const bm of mtBmp[k]) if (bm && !bm._mtHeel) px += bm.width * bm.height;
+  for (const e of mtGeestCache.values()) px += e.c.width * e.c.height + (e.g ? e.g.width * e.g.height : 0);
+  for (const c of [mtRook && mtRook.fel, mtRook && mtRook.diep, mtDroomDoek]) if (c) px += c.width * c.height;
+  for (const L of [mtOplos, mtRand]) if (L) for (const c of L) px += c.width * c.height;
+  return Math.round(px * 4 / 1048576 * 10) / 10;
+}
+// ---- bakken, een keer ----
+const mtDoek = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+function mtRookBak(){
+  if (mtRook) return true;
+  const im = mtImgs && mtImgs.rook; if (!im || !im.complete) return false;
+  if (!im.naturalWidth) return true;
+  const C = MT.mist.cel, kleur = c => {
+    const o = mtDoek(C * 6, C), g = o.getContext('2d');
+    g.drawImage(im, 0, 0, C * 6, C); g.globalCompositeOperation = 'source-in'; g.fillStyle = c; g.fillRect(0, 0, o.width, o.height);
+    return o;
+  };
+  const blob = (r, gg, b) => {
+    const c = mtDoek(64, 64), x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, `rgba(${r},${gg},${b},1)`); gr.addColorStop(0.35, `rgba(${r},${gg},${b},0.55)`); gr.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c;
+  };
+  mtRook = { fel: kleur('rgb(130,255,90)'), diep: kleur('rgb(50,165,55)') };
+  mtBlob = { stip: blob(210, 255, 170), gloed: blob(110, 255, 120) };
+  return true;
+}
+// de oplosmaskers: 20 stappen uit een ruisbeeld (design/martine/oplos.png), met een lichte rand op de grens (droom.html)
+function mtOplosBak(){
+  if (mtOplos) return true;
+  const im = mtImgs && mtImgs.oplos; if (!im || !im.complete) return false;
+  if (!im.naturalWidth) return true;
+  const w = im.naturalWidth, h = im.naturalHeight, c = mtDoek(w, h), x = c.getContext('2d');
+  x.drawImage(im, 0, 0); const v = x.getImageData(0, 0, w, h).data;
+  mtOplos = []; mtRand = [];
+  for (let k = 0; k < 20; k++){
+    const th = k / 19 * 1.08 - 0.04;
+    const m = mtDoek(w, h), mx = m.getContext('2d'), d = mx.createImageData(w, h);
+    const r = mtDoek(w, h), rx = r.getContext('2d'), e = rx.createImageData(w, h);
+    for (let i = 0; i < w * h; i++){
+      const q = v[i * 4] / 255 - th;
+      d.data[i * 4 + 3] = q <= 0 ? 0 : q > 0.05 ? 255 : q / 0.05 * 255;
+      e.data[i * 4 + 3] = (q > -0.01 && q < 0.05) ? 255 * (1 - Math.abs(q - 0.02) / 0.03) : 0;
+    }
+    mx.putImageData(d, 0, 0); rx.putImageData(e, 0, 0); mtOplos.push(m); mtRand.push(r);
+  }
+  return true;
+}
+// een bandietframe als geest: groen getint met de lijnen nog zichtbaar (droom.html), de zwakke alpha-ruis eruit, en een
+// zachte gloed op een kwart van de maat (de blur alleen hier, een keer). f: doek-px per bronpixel (de getekende maat).
+function mtGeestBak(img, f){
+  if (!img || !imgReady(img)) return null;
+  let e = mtGeestCache.get(img); if (e) return e;
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  f = Math.max(0.2, Math.min(1, f));
+  const c = mtDoek(iw * f, ih * f), g = c.getContext('2d');
+  g.drawImage(img, 0, 0, c.width, c.height);
+  try {
+    const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    for (let i = 3; i < a.length; i += 4) if (a[i] < 16) a[i] = 0;
+    g.putImageData(d, 0, 0);
+  } catch (err) {}
+  g.globalCompositeOperation = 'source-atop';
+  g.fillStyle = 'rgba(60,240,110,0.5)'; g.fillRect(0, 0, c.width, c.height);
+  const gr = g.createLinearGradient(0, 0, 0, c.height);
+  gr.addColorStop(0, 'rgba(200,255,190,0.22)'); gr.addColorStop(1, 'rgba(0,70,25,0.3)');
+  g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'source-over';
+  const gl = mtDoek(c.width / 4 + 8, c.height / 4 + 8), gg = gl.getContext('2d');
+  gg.filter = 'blur(3px)'; gg.drawImage(c, 4, 4, gl.width - 8, gl.height - 8); gg.filter = 'none';
+  e = { c, g: gl, f }; mtGeestCache.set(img, e);
+  return e;
+}
+// de maat waarop een bandietframe van deze set getekend wordt, in doek-px per bronpixel (zonder de camera: level.view)
+function mtGeestF(set){ return banSetScale(set) * (typeof viewZoom === 'function' ? viewZoom() : 1) * (typeof DPR === 'number' ? DPR : 1); }
+// in warmBouw (achter het laadscherm): Martine uitgepakt, de rook, de maskers en de geestframes van de sets die hij echt
+// gebruikt (run en slag; de rest bakt bij het eerste gebruik, een per beeld)
+function mtWarm(rij){
+  if (!mtAan() || !mtLv()) return;
+  rij.push(() => mtKlaar() ? undefined : false);
+  rij.push(() => mtRookBak() ? undefined : false);
+  rij.push(() => mtOplosBak() ? undefined : false);
+  const bank = banVar().bank;
+  for (const set of ['run', 'slag']){
+    const lijst = bank[set] || [];
+    for (const img of lijst) rij.push(() => {
+      if (!img) return;
+      if (!img.complete) return false;
+      if (img.naturalWidth) mtGeestBak(img, mtGeestF(set));
+    });
+  }
+  rij.push(() => { if (!mtRook) return false; mtDroomBak(); });
+}
+// de geestframes alvast in de bakrij (de sandbox, en als vangnet): tijdens de mist zijn ze klaar
+function mtBakGeest(){
+  mtBakRij.push(() => mtRookBak() ? undefined : false, () => mtOplosBak() ? undefined : false);
+  const bank = banVar().bank;
+  for (const set of ['run', 'slag']) for (const img of bank[set] || []) mtBakRij.push(() => {
+    if (!img || mtGeestCache.has(img)) return;
+    if (!img.complete) return false;
+    if (img.naturalWidth) mtGeestBak(img, mtGeestF(set));
+  });
+}
+// ---- de stand ----
+function mtReset(){
+  mt = null;
+  if (!mtAan()) return;
+  const L = mtLv(), A = mtA();
+  const x = L ? L.x : playerX() - 1.6 * A;
+  mt = { x, thuis: x, flip: playerX() >= x, set: 'binnenkomst', fr: 0, t: 0, volg: null, eind: null, hold: 0, naHold: null, rond: 0,
+         fase: L ? 'wacht' : 'idle', d: 0, dDoel: 0, xf: null, zeg: '', zegT: 0, zegN: 0, zegNa: 0, klok: 0, aangeboden: false, amulet: false,
+         mistK: 0, zwart: 0, droomA: 0, verborgen: false, dr: null, banner: 0, parts: null };
+  if (!L) mtIdle();
+  mtDeeltjes();
+}
+// de deeltjes van de mist: vaste reeksen met een eigen seed (hun plek is sfeer, geen kans)
+function mtDeeltjes(){
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const P = { swirl: [], lint: [], grond: [], stip: [], vloer: [], verte: [], dstip: [], burst: [] };
+  for (let i = 0; i < MT.mist.swirl; i++) P.swirl.push({ a: rnd() * 6.283, r: 70 + rnd() * 120, p: rnd(), sp: 0.05 + rnd() * 0.06, as: (0.35 + rnd() * 0.5) * (rnd() < 0.8 ? 1 : -1), s: 0.7 + rnd() * 0.9, w: rnd() * 6.28 });
+  for (let i = 0; i < MT.mist.lint; i++) P.lint.push({ ph: i * 2.094 + rnd(), sp: (0.55 + rnd() * 0.25) * (i === 1 ? -1 : 1), r: 120 + rnd() * 40, h: rnd() * 6 });
+  for (let i = 0; i < MT.mist.grond; i++) P.grond.push({ x: (rnd() - 0.5) * 1600, v: (8 + rnd() * 14) * (rnd() < 0.5 ? -1 : 1), s: 1.6 + rnd() * 1.6, y: -10 + rnd() * 40, ph: rnd() * 6.28 });
+  for (let i = 0; i < MT.mist.stip; i++) P.stip.push({ a: rnd() * 6.28, r: 40 + rnd() * 150, p: rnd(), sp: 0.04 + rnd() * 0.05, w: rnd() * 6.28 });
+  for (let i = 0; i < MT.droom.vloer; i++) P.vloer.push({ x: rnd(), v: (10 + rnd() * 18) * (rnd() < 0.5 ? -1 : 1), s: 1.2 + rnd() * 1.4, ph: rnd() * 6.28 });
+  for (let i = 0; i < MT.droom.verte; i++) P.verte.push({ x: rnd(), y: 0.22 + rnd() * 0.42, v: 4 + rnd() * 8, s: 3 + rnd() * 3, ph: rnd() * 6.28 });
+  for (let i = 0; i < MT.droom.stip; i++) P.dstip.push({ x: rnd(), y: rnd(), sp: 8 + rnd() * 20, ph: rnd() * 6.28 });
+  mt.parts = P;
+}
+// ---- de animatie: een set spelen, met een crossfade waar de clips niet aansluiten ----
+function mtSpeel(set, fr, xf){
+  if (xf && mt.set && mtBmp){
+    const S0 = MT.sets[mt.set];
+    if (S0) mt.xf = { set: mt.set, fr: Math.min(mt.fr, S0.n - 1), flip: mt.flip, x: mt.x, d: mt.d, t: MT.xf };
+  }
+  mt.set = set; mt.fr = fr || 0; mt.t = 0; mt.volg = null; mt.eind = null; mt.hold = 0; mt.naHold = null;
+}
+function mtAnimStap(dt){
+  if (mt.xf){ mt.xf.t -= dt; if (mt.xf.t <= 0) mt.xf = null; }
+  if (mt.hold > 0){ mt.hold -= dt; if (mt.hold <= 0 && mt.naHold){ const f = mt.naHold; mt.naHold = null; f(); } return; }
+  const S = MT.sets[mt.set], st = MT.stap[mt.set];
+  if (st && st[mt.fr] != null) mt.x += st[mt.fr] * (mt.flip ? -1 : 1) * mtK() * dt / mtMs(mt.set, mt.fr);   // de voet op de grond blijft staan
+  mt.t += dt;
+  for (let n = 0; n < 8 && mt.t >= mtMs(mt.set, mt.fr); n++){
+    mt.t -= mtMs(mt.set, mt.fr);
+    if (mt.fr + 1 >= S.n){
+      if (!S.lus){ mt.t = 0; const f = mt.eind; mt.eind = null; if (f) f(); return; }   // eenmalig: op het laatste beeld blijven tot de keten verder gaat
+      mt.fr = 0; mt.rond++;
+      if (mt.opRond && mt.opRond()) return;
+    } else mt.fr++;
+    const v = mt.volg;
+    if (v && (v.op == null || v.op === mt.fr) && v.mag()){ mt.volg = null; v.dan(); return; }
+  }
+}
+// ---- de ketens ----
+function mtIdle(xf){
+  mt.fase = 'idle'; mtSpeel('subtiel', 0, xf); mt.dDoel = 0;
+  mt.opRond = () => {                                 // een lus rond: 2 op 6 fluistert Nyoka in haar oor
+    if (mt.fase !== 'idle' || mt.zeg || !mtKnikker()) return false;
+    mtSpeel('fluisteren'); mt.eind = () => mtIdle();
+    return true;
+  };
+}
+function mtBinnenkomst(){
+  mt.fase = 'binnen'; mt.opRond = null; mtSpeel('binnenkomst'); mt.dDoel = 0;
+  mt.eind = () => { mtSpeel('overgang'); mt.eind = () => mtIdle(); };
+}
+function mtFluister(){ mt.opRond = null; mt.fase = 'idle'; mtSpeel('fluisteren', 0, true); mt.eind = () => mtIdle(); }
+function mtAanbod(){
+  mt.fase = 'aanbod'; mt.opRond = null; mt.flip = playerX() >= mt.x;
+  mtSpeel('aanbod_in', 0, true);
+  mtZeg(MT.tekst.aanbod, 1.6);
+  mt.eind = () => {
+    mtSpeel('kopje');
+    mt.eind = () => { mtSpeel('aanbod_terug', MT.terugNaKopje); mt.eind = () => { mt.aangeboden = true; mtIdle(); }; };
+  };
+}
+// het leunen: buigt naar Amir tot ooghoogte, houdt even vast (haar lach komt hier later als geluid), en loopt weer
+function mtLeun(dan){
+  mtSpeel('leunen_in');
+  mt.eind = () => { mt.hold = MT.leunHold; mtZeg(MT.tekst.leun, 0); mt.naHold = () => { mtSpeel('leunen_uit'); mt.eind = dan; }; };
+}
+// alleen het leunen (de sandbox): een paar passen, leunen, en terug in de idle
+function mtLeunKeten(){
+  mt.fase = 'leun'; mt.opRond = null; mt.dDoel = 1;
+  mtSpeel('walk_voor', 10, true);
+  mt.volg = { op: MT.in.leunen_in, mag: () => true, dan: () => mtLeun(() => {
+    mtSpeel('walk_voor', MT.uit.leunen_uit);
+    mt.volg = { op: 14, mag: () => true, dan: () => mtIdle(true) };
+  }) };
+}
+// de cirkel om Amir heen: voor hem langs (walk_voor, groter en voor Amir getekend), halverwege het leunen, draai_a (via de
+// camera: daar wisselt ze naar achter hem), achter hem langs (walk_rug), draai_b (weer naar voren), en terug naar haar plek
+function mtCirkel(naDan){
+  const A = mtA(), ax = playerX(), C = MT.cirkel;
+  mt.fase = 'cirkel'; mt.opRond = null; mt.zegT = 0;
+  mt.flip = ax >= mt.x; const dir = mt.flip ? 1 : -1;
+  mt.thuis = mt.x;
+  const voorbij = (x, doel) => (x - doel) * dir >= 0;
+  mtSpeel('walk_voor', 0, true);
+  const naarDraaiA = () => {
+    mtSpeel('walk_voor', MT.uit.leunen_uit);
+    mt.volg = { op: MT.in.draai_a, mag: () => voorbij(mt.x, ax + dir * C.r * A), dan: () => {
+      mtSpeel('draai_a');
+      mt.eind = () => {
+        mtSpeel('walk_rug', MT.uit.draai_a);
+        mt.volg = { op: MT.in.draai_b, mag: () => !voorbij(mt.x, mt.thuis - dir * C.voorbij * A), dan: () => {
+          mtSpeel('draai_b');
+          mt.eind = () => {
+            mtSpeel('walk_voor', MT.uit.draai_b);
+            const klaar = () => { mtIdle(true); if (naDan) naDan(); };
+            if (voorbij(mt.x, mt.thuis)) { klaar(); return; }
+            mt.volg = { op: null, mag: () => voorbij(mt.x, mt.thuis), dan: klaar };
+          };
+        } };
+      };
+    } };
+  };
+  // leunen op het eerste instapbeeld in het venster voor hem (een lus is zo'n 0,66 Amir, dus het venster is even breed)
+  mt.volg = { op: MT.in.leunen_in, mag: () => voorbij(mt.x, ax - dir * (C.leun + C.venster) * A), dan: () => mtLeun(naarDraaiA) };
+}
+// de diepte: voor Amir in walk_voor en het leunen, achter hem in walk_rug; in de draaien loopt hij mee met het beeld
+function mtDiepteDoel(){
+  if (mt.fase !== 'cirkel' && mt.fase !== 'leun') return 0;
+  const S = MT.sets[mt.set], p = S.n > 1 ? mt.fr / (S.n - 1) : 0;
+  if (mt.set === 'walk_voor' || mt.set === 'leunen_in' || mt.set === 'leunen_uit') return 1;
+  if (mt.set === 'walk_rug') return -1;
+  if (mt.set === 'draai_a') return Math.cos(Math.PI * p);
+  if (mt.set === 'draai_b') return -Math.cos(Math.PI * p);
+  return 0;
+}
+function mtZeg(tekst, na){ mt.zeg = tekst; mt.zegNa = na || 0; mt.zegT = 0; mt.zegDuur = 2.2 + tekst.length / 18; }
+// ---- E bij haar ----
+function mtBij(){ return mt && !mt.verborgen && Math.abs(playerX() - mt.x) < MT.bij * mtA(); }
+function mtE(){
+  if (!mtAan() || !mt || !mtBij() || dead) return false;
+  if (mt.fase === 'idle' && !mt.aangeboden){ mtAanbod(); return true; }
+  if (mt.fase === 'idle' && mt.aangeboden && mtLv()){ mtCirkel(() => { mt.mistNa = 1.0; }); return true; }
+  if (mt.fase === 'idle' && mt.aangeboden){ mt.aangeboden = false; mtAanbod(); return true; }   // de sandbox: het aanbod opnieuw (de cirkel heeft een eigen knop)
+  return mt.fase === 'aanbod' || mt.fase === 'cirkel';  // tijdens haar keten doet E niets anders (geen speer opnemen of zo)
+}
+function mtVast(){ return !!(mt && (mt.fase === 'cirkel' || mt.fase === 'mist' || (mt.dr && mt.dr.fase === 'terug'))); }
+function mtDroomNu(){ return !!(mt && mt.dr && !mt.dr.weg); }
+// ---- de stap ----
+function mtStap(dt){
+  if (!mtAan()){ if (mt){ if (mt.dr) mtGeestWeg(); mt = null; } return; }
+  if (!mt) mtReset(); if (!mt || dt <= 0) return;
+  mt.klok += dt;
+  mtDrukStap();
+  const grens = performance.now() + MT.bakMs;
+  while (mtBakRij.length && performance.now() < grens){ const f = mtBakRij.shift(); try { if (f() === false) mtBakRij.push(f); } catch (e) {} if (mtBakRij.length && mtBakRij[0] === f) break; }
+  const A = mtA(), afst = Math.abs(playerX() - mt.x);
+  if (mt.fase === 'wacht'){ mt.set = 'binnenkomst'; mt.fr = 0; if (afst < MT.ziet * A && mtKlaar()) mtBinnenkomst(); }
+  else if (!mt.verborgen) mtAnimStap(dt);
+  if (mt.fase === 'idle' && mt.set === 'subtiel' && !mt.xf && !mt.verborgen) mt.flip = playerX() >= mt.x;   // in de idle kijkt ze naar Amir
+  mt.dDoel = mtDiepteDoel();
+  mt.d += Math.max(-MT.diepte.v * dt, Math.min(MT.diepte.v * dt, mt.dDoel - mt.d));
+  if (mt.set === 'draai_a' || mt.set === 'draai_b') mt.d = mt.dDoel;   // de draai bepaalt het zelf, beeld voor beeld
+  if (mt.zeg){ mt.zegT += dt; if (mt.zegT > mt.zegNa + mt.zegDuur) mt.zeg = ''; }
+  if (mt.mistNa > 0){ mt.mistNa -= dt; if (mt.mistNa <= 0){ mt.mistNa = 0; mtMist(); } }
+  if (mt.banner > 0) mt.banner = Math.max(0, mt.banner - dt);
+  if (mt.fase === 'mist'){
+    mt.mistT += dt;
+    const p = Math.min(1, mt.mistT / MT.over);
+    mt.mistK = p; mt.zwart = Math.max(0, (p - 0.6) / 0.4);
+    if (p >= 1) mtDroomStart();
+  }
+  if (mt.dr) mtDroomStap(dt);
+}
+function mtMist(){
+  mt.fase = 'mist'; mt.mistT = 0; mt.zeg = ''; mtBakGeest();   // de bakrij als vangnet: wat warmBouw al deed slaat hij over
+  if (mtT && mtTek) mtDroomBak(mtT.transformPoint(new DOMPoint(0, mtTek.groundY)).y);   // de droom op de echte hoogte van de vloer, ruim voor het zwart
+}
+// ---- de droomwereld ----
+function mtDroomStart(){
+  const A = mtA();
+  mt.fase = 'droom'; mt.verborgen = true; mt.mistK = 0; mt.zwart = 1;
+  // de geest komt op in de ruimte die er is: de kant van de kamer waar het meest plaats is
+  const L = mtLv(), links = L && L.l != null ? L.l : playerX() - 6 * A, rechts = L && L.r != null ? L.r : playerX() + 6 * A;
+  const kant = (playerX() - links) > (rechts - playerX()) ? -1 : 1;
+  mt.dr = { t: 0, fase: 'in', x: playerX() + kant * MT.droom.afstand * A, kant, geest: null, oplos: 0, amulet: null, weg: false, bursts: [] };
+}
+function mtGeestMaak(){
+  const D = mt.dr, side = D.kant;                    // side 1: hij staat rechts van Amir
+  const b = makeBandiet(D.x, side, false, false, false);
+  b.geest = true; b.bloed = false; b.wacht = true; b.mtRijs = 0; b.base = 0;
+  bandieten.push(b); D.geest = b;
+  mtStoot(D.x, 0, 22, 0.15);
+}
+function mtStoot(x, h, n, kracht){
+  const B = mt.dr.bursts, A = mtA();
+  for (let i = 0; i < n && B.length < MT.droom.burst; i++)
+    B.push({ x: x + (Math.random() - 0.5) * 0.6 * A, h: h + Math.random() * kracht * A, vx: (Math.random() - 0.5) * 0.3 * A, vh: (0.1 + Math.random() * 0.35) * A,
+             age: 0, life: 1.4 + Math.random() * 2.2, s: 0.4 + Math.random() * 0.7, i: (Math.random() * 6) | 0, r: Math.random() * 6 });
+}
+function mtDroomStap(dt){
+  const D = mt.dr, M = MT.droom; D.t += dt;
+  for (const b of D.bursts){ b.age += dt; b.x += b.vx * dt; b.h += b.vh * dt; b.vh *= 0.99; }
+  if (D.bursts.length) D.bursts = D.bursts.filter(b => b.age < b.life);
+  if (D.fase === 'terug'){                            // naar zwart, dan de kelder, dan weer licht
+    D.tt += dt;
+    if (!D.gewisseld){
+      mt.zwart = Math.min(1, D.tt / M.terug);
+      if (D.tt >= M.terug) mtTerugWissel();
+    } else {
+      mt.zwart = Math.max(0, 1 - (D.tt - M.terug) / M.uit);
+      if (mt.zwart <= 0){ D.weg = true; mt.dr = null; mt.fase = 'idle'; mtZeg(D.won ? MT.tekst.win : MT.tekst.verlies, 0.3); }
+    }
+    return;
+  }
+  mt.droomA = Math.min(1, D.t / M.in);
+  mt.zwart = Math.max(0, 1 - D.t / M.in);
+  const g = D.geest;
+  if (dead && D.fase !== 'dood'){ D.fase = 'dood'; D.dt = 0; }   // Amir viel: geen amulet
+  if (D.fase === 'dood'){
+    D.dt += dt;
+    if (D.dt >= (neer ? neerDuur(neer.set) : 0) + M.doodNa) mtTerug(false);
+    return;
+  }
+  if (D.fase === 'in' && D.t >= M.wacht){ D.fase = 'rijs'; D.rt = 0; mtGeestMaak(); }
+  if (D.fase === 'rijs'){
+    D.rt += dt; const p = Math.min(1, D.rt / M.rijs);
+    if (g){ g.mtRijs = 1 - Math.pow(1 - p, 2); g.face = playerX() >= g.x ? 1 : -1; }
+    if (p >= 1){ D.fase = 'vecht'; if (g){ g.wacht = false; g.mtRijs = 1; } }
+  }
+  if (D.fase === 'vecht' && g && g.state === 'dood'){ D.fase = 'oplos'; D.ot = 0; mtStoot(g.x, 0.5, 26, 1.1); }
+  if (D.fase === 'oplos'){
+    D.ot += dt; if (g) g.mtOplos = Math.min(1, D.ot / M.oplos);
+    if (D.ot >= M.oplos){
+      const i = bandieten.indexOf(g); if (i >= 0) bandieten.splice(i, 1);
+      D.fase = 'amulet'; D.at = 0; D.amulet = { x: g ? g.x : D.x, h: 0.5 };
+    }
+  }
+  if (D.fase === 'amulet'){
+    D.at += dt;
+    if (D.at > 1.6 && !D.banner){ D.banner = true; mt.banner = 3.6; mt.amulet = true; }
+    if (D.at >= M.amulet) mtTerug(true);
+  }
+}
+function mtTerug(won){ const D = mt.dr; D.fase = 'terug'; D.tt = 0; D.won = won; D.gewisseld = false; mt.fase = 'terug'; }
+// de geest weg (Martine uit midden in de droom, of terug naar de kelder)
+function mtGeestWeg(){ for (let i = bandieten.length - 1; i >= 0; i--) if (bandieten[i].geest) bandieten.splice(i, 1); }
+function mtTerugWissel(){
+  const D = mt.dr; D.gewisseld = true;
+  if (D.geest){ const i = bandieten.indexOf(D.geest); if (i >= 0) bandieten.splice(i, 1); D.geest = null; }
+  if (dead){ dead = false; neer = null; hurt = 0; deadEl.classList.remove('on'); }
+  lives = levensStart(); invuln = 1; drawLives(); hudToon();
+  mt.verborgen = false; mt.droomA = 0; mt.x = mt.thuis; mt.flip = playerX() >= mt.x; mt.aangeboden = false;
+  mtIdle(); mt.fase = 'terug';
+}
+// ---- de mist en de lichtkaart: wat de F9-meter zegt over het budget ----
+function mtDrukStap(){
+  const nu = performance.now(), Dk = mtDruk;
+  if (Dk.vorig){ const d = nu - Dk.vorig; if (d > 0 && d < 250){ Dk.som += d; Dk.n++; } }
+  Dk.vorig = nu;
+  if (Dk.n < 30) return;
+  const gem = Dk.som / Dk.n; Dk.som = 0; Dk.n = 0;
+  if (gem > MT.mist.budget) Dk.k = Math.max(MT.mist.min, Dk.k * 0.8);          // boven budget: minder wolkjes
+  else if (gem < MT.mist.rust) Dk.k = Math.min(1, Dk.k + 0.05);                 // ruim eronder: langzaam terug
+}
+// een wolkje: een cel uit de gebakken rook, zonder save/restore (setTransform op de basis van de wereld)
+function mtPuf(T, i, x, y, sz, rot, al, im){
+  if (!(al > 0.003) || !(sz > 1)) return;
+  const C = MT.mist.cel, c = Math.cos(rot), s = Math.sin(rot);
+  ctx.globalAlpha = Math.min(1, al);
+  ctx.setTransform(T.a * c + T.c * s, T.b * c + T.d * s, -T.a * s + T.c * c, -T.b * s + T.d * c, T.a * x + T.c * y + T.e, T.b * x + T.d * y + T.f);
+  ctx.drawImage(im, (i % 6) * C, 0, C, C, -sz / 2, -sz / 2, sz, sz);
+}
+// de wervelende mist om haar heen, achter (achter=true) of voor haar; u: wereld-px per px van de proef (kelder.html)
+function mtSwirl(T, nx, voet, u, achter, budget){
+  const P = mt.parts, t = mt.klok, R = mtRook; let n = 0;
+  const lim = Math.round(MT.mist.swirl * mtDruk.k);
+  for (let i = 0; i < P.swirl.length && i < lim && n < budget; i++){
+    const q = P.swirl[i], p = (q.p + t * q.sp) % 1, a = q.a + t * q.as + Math.sin(t * 0.7 + q.w) * 0.4, depth = Math.sin(a);
+    if (achter === (depth > 0)) continue;
+    const front = !achter, rise = front ? 300 : 420, r = q.r * (1 + 0.25 * p) + Math.sin(t * 1.3 + q.w) * 14;
+    let al = Math.sin(Math.PI * p) * (front ? 0.19 : 0.34) * (0.75 + 0.25 * Math.sin(t * 2 + q.w));
+    if (front && p > 0.6) al *= Math.max(0, 1 - (p - 0.6) / 0.3);      // voor haar onder borsthoogte: het masker blijft leesbaar
+    mtPuf(T, i, nx + Math.cos(a) * r * u, voet - (15 + p * rise - depth * 22) * u, (80 + p * 120) * q.s * u, q.w + t * 0.25 * q.as, al, i % 3 ? R.fel : R.diep); n++;
+  }
+  const nl = Math.round(MT.mist.lintN * mtDruk.k);
+  for (const L of P.lint) for (let j = 0; j < nl && n < budget; j++){   // drie linten die om haar heen dansen
+    const tt = t - j * 0.09, a = L.ph + tt * L.sp * 1.6, depth = Math.sin(a);
+    if (achter === (depth > 0)) continue;
+    const hh = 190 + 130 * Math.sin(tt * 0.6 + L.h), lim2 = achter ? hh : Math.min(hh, 270);
+    mtPuf(T, j + 3, nx + Math.cos(a) * L.r * (0.9 + 0.15 * Math.sin(tt * 1.1 + L.h)) * u, voet - (30 + lim2 - depth * 26) * u, (70 - j * 2.2) * u, a * 2 + j, (1 - j / nl) * 0.3, R.fel); n++;
+  }
+  return n;
+}
+// ---- tekenen ----
+// de maten van haar figuur nu: de voet, het midden, de schaal met de diepte
+function mtPlek(groundY, scale, cx){
+  const A = CHAR_H * scale, k = A * MT.tall / MT.fig * (1 + MT.diepte.k * mt.d);
+  const nx = cx + (mt.x - world), voet = groundY - terrainH(mt.x) * scale + MT.diepte.y * A * mt.d;
+  return { A, k, nx, voet, u: A * MT.tall / 540 };
+}
+function mtFrameTeken(set, fr, flip, nx, voet, k, alpha){
+  const bm = mtBmp && mtBmp[set] && mtBmp[set][fr]; if (!bm || alpha <= 0.01) return;
+  const [bx, by, bw, bh] = MT.sets[set].box;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(nx, voet); if (flip) ctx.scale(-1, 1);
+  if (bm._mtHeel) ctx.drawImage(bm, bx, by, bw, bh, (bx - MT.ax) * k, (by - MT.ground) * k, bw * k, bh * k);
+  else ctx.drawImage(bm, (bx - MT.ax) * k, (by - MT.ground) * k, bw * k, bh * k);
+  ctx.restore();
+}
+function mtFiguur(groundY, scale, cx){
+  const P = mtPlek(groundY, scale, cx);
+  // de contactschaduw: een platte vlek onder haar voeten
+  ctx.save(); ctx.globalAlpha *= 0.45; ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.ellipse(P.nx, P.voet + 2, 0.32 * P.A, 0.045 * P.A, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  if (mt.xf){                                         // de crossfade: de vorige set vervaagt over de nieuwe
+    const X = mt.xf, a = X.t / MT.xf;
+    mtFrameTeken(mt.set, mt.fr, mt.flip, P.nx, P.voet, P.k, 1);
+    mtFrameTeken(X.set, X.fr, X.flip, cx + (X.x - world), P.voet, P.k, a);
+  } else mtFrameTeken(mt.set, mt.fr, mt.flip, P.nx, P.voet, P.k, 1);
+}
+// in de laag van de personages (achter Amir): de mist achter haar, en zij zelf als ze achter Amir staat
+function mtTeken(groundY, scale, cx){
+  mtT = null;
+  if (!mtAan() || !mt) return;
+  mtT = ctx.getTransform(); mtTek = { groundY, scale, cx };
+  if (mt.verborgen || !mtRook){ if (!mt.verborgen && mtBmp && mt.d <= 0) mtFiguur(groundY, scale, cx); return; }
+  const P = mtPlek(groundY, scale, cx);
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  mtSwirl(mtT, P.nx, P.voet, P.u, true, Math.round(MT.mist.max * 0.55));
+  ctx.restore();
+  if (mt.d <= 0) mtFiguur(groundY, scale, cx);
+}
+// na Amir: zij als ze voor hem langs loopt (walk_voor in de cirkel, het leunen)
+function mtVoorTeken(groundY, scale, cx){
+  if (!mtAan() || !mt || mt.verborgen || !(mt.d > 0)) return;
+  mtFiguur(groundY, scale, cx);
+}
+// de lichtkaart van de kelder (in donkerGatenNa): een groen licht om haar heen, zacht licht op haar masker
+function mtGaten(g, k){
+  if (!mtAan() || !mt || mt.verborgen || !mtT || !mtTek) return;
+  const T = mtT, { groundY, scale, cx } = mtTek, P = mtPlek(groundY, scale, cx), sk = Math.hypot(T.a, T.b) * k;
+  const gat = (x, y, r, kleur, a) => {
+    const p = T.transformPoint(new DOMPoint(x, y)), R = r * sk; if (!(R > 0.5)) return;
+    const gr = g.createRadialGradient(p.x * k, p.y * k, 0, p.x * k, p.y * k, R);
+    gr.addColorStop(0, 'rgba(' + kleur + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + kleur + ',0)');
+    g.fillStyle = gr; g.fillRect(p.x * k - R, p.y * k - R, 2 * R, 2 * R);
+  };
+  const puls = 0.85 + 0.15 * Math.sin(mt.klok * 1.6), m = 1 + 0.4 * mt.mistK;
+  gat(P.nx, P.voet - 200 * P.u, 330 * P.u * puls * m, MT.licht.groen, 0.55);
+  gat(P.nx, P.voet - 430 * P.u, 200 * P.u, MT.licht.gezicht, 0.45);
+  gat(P.nx, P.voet + 10 * P.u, 260 * P.u, MT.licht.groen, 0.45);
+}
+// ---- de droom: de achtergrond (na het decor van de kelder, achter de personages) ----
+let mtDroomDoek = null;
+// een keer per schermmaat: de donkere gloed van de droom en het vignet
+// De droom: alles wat stil staat in een doek op halve maat, een keer gebakken per schermmaat en hoogte van de vloer: het
+// zwart met de groene gloed, de verre mistbanken, de lichtgevende vloer en het vignet. Per beeld is het dan een drawImage
+// over het hele scherm; in software (headless Chromium) kostte de oude opbouw, vier lagen over het hele beeld met acht
+// grote rookwolken in 'screen', zo'n 25 ms per beeld.
+function mtDroomBak(vy){
+  const w = ctx.canvas.width, h = ctx.canvas.height, f = 0.5;
+  if (vy == null) vy = h * 0.8;
+  vy = Math.round(vy / 4) * 4;
+  if (mtDroomDoek && mtDroomDoek._w === w && mtDroomDoek._h === h && mtDroomDoek._vy === vy) return;
+  if (!mtRook) return;
+  if (!mtDroomDoek) mtDroomDoek = mtDoek(w * f, h * f);
+  const c = mtDroomDoek; if (c.width !== Math.round(w * f) || c.height !== Math.round(h * f)){ c.width = Math.round(w * f); c.height = Math.round(h * f); }
+  c._w = w; c._h = h; c._vy = vy;
+  const g = c.getContext('2d'), W2 = c.width, H2 = c.height, y2 = vy * f, s = H2 / 900, C = MT.mist.cel;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  let gr = g.createRadialGradient(W2 / 2, H2 * 0.74, 0.03 * W2, W2 / 2, H2 * 0.74, 0.6 * W2);
+  gr.addColorStop(0, '#0c1f10'); gr.addColorStop(1, '#010201'); g.fillStyle = gr; g.fillRect(0, 0, W2, H2);
+  g.globalCompositeOperation = 'screen';              // de verre mistbanken, op een vaste plek (een seed, geen kans)
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 10; i++){
+    const x = rnd() * W2, y = (0.22 + rnd() * 0.42) * H2, sz = 260 * (3 + rnd() * 3) * s, rot = rnd() * 6.28;
+    g.setTransform(Math.cos(rot), Math.sin(rot), -Math.sin(rot), Math.cos(rot), x, y); g.globalAlpha = 0.07;
+    g.drawImage(mtRook.diep, (i % 6) * C, 0, C, C, -sz / 2, -sz / 2, sz, sz);
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  gr = g.createLinearGradient(0, y2 - 3, 0, H2);       // de lichtgevende vloer
+  gr.addColorStop(0, 'rgba(140,255,150,0.9)'); gr.addColorStop(0.04, 'rgba(40,170,70,0.55)');
+  gr.addColorStop(0.35, 'rgba(8,40,16,0.9)'); gr.addColorStop(1, 'rgb(0,6,2)');
+  g.fillStyle = gr; g.fillRect(0, y2 - 3, W2, H2 - y2 + 3);
+  gr = g.createRadialGradient(W2 / 2, H2 * 0.6, 0.19 * W2, W2 / 2, H2 * 0.6, 0.66 * W2);   // het vignet
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.85)'); g.fillStyle = gr; g.fillRect(0, 0, W2, H2);
+}
+// dekt de droom het hele beeld? Dan tekenen de kelder en de fakkels eronder niet (ze zouden toch weg zijn)
+function mtDroomDicht(){ return !!(mt && mt.dr && !mt.dr.gewisseld && mt.droomA >= 1 && mtDroomDoek); }
+function mtDroomAchter(groundY, scale, cx){
+  if (!mtAan() || !mt || !mt.dr || mt.dr.gewisseld || !mtRook) return;
+  const a = mt.droomA, T = ctx.getTransform(), cw = ctx.canvas.width, ch = ctx.canvas.height;
+  const vy = T.transformPoint(new DOMPoint(0, groundY)).y, t = mt.klok;
+  mtDroomBak(vy);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (a < 1){ ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch); }   // de kelder is weg; het gebakken doek is dicht
+  ctx.globalAlpha = a; ctx.drawImage(mtDroomDoek, 0, 0, cw, ch);
+  const s = ch / 900, I = ctx.getTransform();
+  ctx.globalCompositeOperation = 'screen';            // drie mistbanken die langzaam drijven
+  for (let i = 0; i < 3; i++){ const q = mt.parts.verte[i], x = ((q.x * cw + t * q.v * s * 10) % (cw + 600 * s)) - 300 * s; mtPuf(I, (q.ph * 10) | 0, x, q.y * ch, 200 * q.s * s, q.ph + t * 0.03, 0.06 * a, mtRook.diep); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'lighter';           // pulsen over de lichtlijn
+  for (let i = 0; i < 5; i++){ const px = ((t * 90 * s + i * 420 * s) % (cw + 400 * s)) - 200 * s, R = 260 * s; ctx.globalAlpha = 0.35 * a; ctx.drawImage(mtBlob.gloed, px - R, vy - R * 0.16, 2 * R, R * 0.32); }
+  // de plek waar hij opkomt: een gloeiende scheur in de vloer
+  const D = mt.dr;
+  if (D.t > MT.droom.wacht - MT.droom.gloed && (D.fase === 'in' || D.fase === 'rijs')){
+    const k = Math.min(1, (D.t - (MT.droom.wacht - MT.droom.gloed)) / MT.droom.gloed) * (D.fase === 'rijs' ? Math.max(0, 1 - D.rt / MT.droom.rijs) * 0.6 + 0.4 : 1);
+    const gx = T.transformPoint(new DOMPoint(cx + (D.x - world), groundY)), R = 220 * s;
+    ctx.globalAlpha = 0.8 * k; ctx.drawImage(mtBlob.gloed, gx.x - R, gx.y - R, 2 * R, 2 * R);
+  }
+  ctx.restore();
+}
+// ---- de geestbandiet (in de tekenlus van de bandieten, s.geest) ----
+// Op de plek van het gewone drawImage: de gebakken groene kopie in golvende stroken, de gloed eronder, afgeknipt op de
+// vloer zolang hij omhoog kruipt, een zwakke spiegeling in de vloer, en bij zijn dood het oplossen in 20 stappen.
+function mtGeestTeken(s, img, geo, gs, grondRij){
+  if (s.state !== 'dood') s.mtLaatst = { img, geo, gs, grondRij };
+  const L = s.state === 'dood' ? s.mtLaatst : null;
+  if (L && L.img){ img = L.img; geo = L.geo; gs = L.gs; grondRij = L.grondRij; }
+  const m = ctx.getTransform(), f = gs * Math.hypot(m.a, m.b);
+  let e = mtGeestCache.get(img);
+  if (!e){
+    if (mtGeestBeeld !== last){ mtGeestBeeld = last; mtGeestNu = 0; }
+    if (mtGeestNu < 1){ mtGeestNu++; e = mtGeestBak(img, f); }   // hooguit een per beeld; de rest staat al klaar (mtWarm)
+  }
+  const dx = -geo.anker * gs, dy = -grondRij * gs, dw = geo.w * gs, dh = geo.h * gs;
+  if (!e){ ctx.globalAlpha *= 0.5; ctx.drawImage(img, dx, dy, dw, dh); return; }
+  const rijs = s.mtRijs != null ? s.mtRijs : 1, dis = s.mtOplos || 0, t = mt ? mt.klok : 0;
+  const sy = (1 - rijs) * dh * 0.95 - dis * 0.1 * dh, a0 = ctx.globalAlpha;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(-4 * dw, -8 * dh, 8 * dw, 8 * dh + 2); ctx.clip();   // onder de vloer valt alles weg
+  let bron = e.c;
+  if (dis > 0 && mtOplos){                           // oplossen: het masker van deze stap en de lichte rand erop
+    const k = Math.min(19, Math.floor(dis * 19.99)), w = e.c.width, h = e.c.height;
+    const o = werkDoek('mtOplos', w, h), og = o.getContext('2d');
+    og.drawImage(e.c, 0, 0); og.globalCompositeOperation = 'destination-in'; og.drawImage(mtOplos[k], 0, 0, w, h);
+    const r = werkDoek('mtOplosRand', w, h), rg = r.getContext('2d');
+    rg.drawImage(e.c, 0, 0); rg.globalCompositeOperation = 'source-in'; rg.fillStyle = '#b6ffa6'; rg.fillRect(0, 0, w, h);
+    rg.globalCompositeOperation = 'destination-in'; rg.drawImage(mtRand[k], 0, 0, w, h);
+    og.globalCompositeOperation = 'lighter'; og.drawImage(r, 0, 0);
+    bron = o;
+  }
+  if (e.g && dis < 1){                               // de gloed, gebakken op een kwart
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * 0.5 * (1 - dis);
+    ctx.drawImage(e.g, dx - dw * 0.04, dy + sy - dh * 0.03, dw * 1.08, dh * 1.06);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.globalAlpha = a0 * (0.82 + 0.1 * Math.sin(t * 9));
+  const N = 10, bh = bron.height / N, sh = dh / N;    // golvende stroken
+  for (let i = 0; i < N; i++){ const wob = Math.sin(t * 6 + i * 1.6) * 2.2 * gs; ctx.drawImage(bron, 0, i * bh, bron.width, bh, dx + wob, dy + sy + i * sh, dw, sh + 0.5); }
+  ctx.restore();
+  ctx.save();                                         // de spiegeling in de vloer
+  ctx.globalAlpha = a0 * 0.16 * (1 - dis) * rijs;
+  ctx.beginPath(); ctx.rect(-4 * dw, 0, 8 * dw, 0.3 * dh); ctx.clip();
+  ctx.scale(1, -1); ctx.drawImage(e.c, dx, dy + sy, dw, dh);
+  ctx.restore();
+}
+// ---- na het donker: de mist die zelf gloeit, de droomlagen, de ballon, het amulet en de overgangen ----
+function mtNa(){
+  if (!mtAan() || !mt || !mtT || !mtTek) return;
+  const T = mtT, { groundY, scale, cx } = mtTek, cw = ctx.canvas.width, ch = ctx.canvas.height, t = mt.klok;
+  ctx.save();
+  if (mtRook && !mt.verborgen && (!mt.dr || !mt.dr.geest)){   // de kelder: de mist voor haar, de grondmist, de stipjes
+    const P = mtPlek(groundY, scale, cx), Q = mt.parts, R = mtRook, u = P.u;
+    let budget = Math.round(MT.mist.max * mtDruk.k);
+    ctx.globalCompositeOperation = 'screen';
+    budget -= mtSwirl(T, P.nx, P.voet, u, false, Math.round(budget * 0.5 * Math.max(0, Math.min(1, 1 + mt.d))));   // achter Amir: geen werveling voor hem
+    const ng = Math.min(Q.grond.length, Math.round(Q.grond.length * mtDruk.k));
+    for (let i = 0; i < ng && budget > 0; i++, budget--){
+      const q = Q.grond[i], x = ((q.x + t * q.v + 2400) % 3200 + 3200) % 3200 - 1600, near = Math.max(0, 1 - Math.abs(x) / 650);
+      const al = (0.05 + 0.3 * near) * (0.8 + 0.2 * Math.sin(t * 0.8 + q.ph)), w = 300 * q.s * u, h = 66 * q.s * u, C = MT.mist.cel;
+      ctx.setTransform(T); ctx.globalAlpha = Math.min(1, al);
+      ctx.drawImage(R.fel, (i % 3) * C, 0, C, C, P.nx + x * u - w / 2, P.voet + q.y * u - h / 2, w, h);
+    }
+    ctx.setTransform(T); ctx.globalCompositeOperation = 'lighter';
+    const ns = Math.round(Q.stip.length * mtDruk.k);
+    for (let i = 0; i < ns; i++){
+      const q = Q.stip[i], p = (q.p + t * q.sp) % 1, a = q.a + t * 0.6, sz = (10 + 4 * Math.sin(t * 5 + q.w)) * u;
+      ctx.globalAlpha = Math.sin(Math.PI * p) * 0.5;
+      ctx.drawImage(mtBlob.stip, P.nx + (Math.cos(a) * q.r + Math.sin(t * 2 + q.w) * 10) * u - sz / 2, P.voet - (20 + p * 460) * u - sz / 2, sz, sz);
+    }
+  }
+  if (mt.dr && !mt.dr.gewisseld && mtRook) mtDroomNa(T, groundY, scale, cx, cw, ch);
+  // de overgang: de mist stijgt van de vloer en vult het beeld (droom.html), dan zwart
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen';
+  if (mt.mistK > 0 && mtRook){                      // op een werkdoek van halve maat, en dan een keer opgeschaald: 35 tot 70
+    const p = mt.mistK, f = 0.5, s = ch / 900, vy = T.transformPoint(new DOMPoint(0, groundY)).y, C = MT.mist.cel;   // grote wolken over het
+    const o = werkDoek('mtMistOver', Math.round(cw * f), Math.round(ch * f)), g = o.getContext('2d');           // hele beeld kostten in
+    g.globalCompositeOperation = 'screen';                                                                        // software 25 ms per beeld
+    const n = Math.round(70 * Math.max(0.5, mtDruk.k));
+    for (let i = 0; i < n; i++){
+      const k = i / n, x = (k * cw * 1.3 + Math.sin(i * 7.1) * 120 * s) % cw, rise = Math.min(1, p * 1.6 - k * 0.5);
+      if (rise <= 0) continue;
+      const al = 0.22 * rise * (1.2 - p * 0.4), sz = (220 + rise * 300) * s * f, rot = i + t * 0.2;
+      if (!(al > 0.003)) continue;
+      g.globalAlpha = Math.min(1, al);
+      g.setTransform(Math.cos(rot), Math.sin(rot), -Math.sin(rot), Math.cos(rot), x * f, (vy - rise * (200 + ((i * 37) % 600)) * s) * f);
+      g.drawImage(mtRook.fel, (i % 6) * C, 0, C, C, -sz / 2, -sz / 2, sz, sz);
+    }
+    ctx.globalAlpha = 1; ctx.drawImage(o, 0, 0, cw, ch);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over';
+  if (mt.zwart > 0){ ctx.globalAlpha = Math.min(1, mt.zwart); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch); }
+  ctx.globalAlpha = 1;
+  // de ballon (haar stem komt later) en E, na het donker zodat hij leesbaar is
+  if (!mt.verborgen && mt.zwart < 0.5){
+    ctx.setTransform(T);
+    const P = mtPlek(groundY, scale, cx), kop = P.voet - P.A * MT.tall - 0.05 * P.A;
+    if (mt.zeg && mt.zegT >= mt.zegNa) kivWolk(P.nx, kop, mt.zeg, mt.zegT - mt.zegNa, Math.floor((mt.zegT - mt.zegNa) * MT.cps));
+    else if (mt.fase === 'idle' && mtBij() && !dead) kivWolk(P.nx, kop, 'Press E', 1);
+  }
+  if (mt.banner > 0){                                  // het amulet is heel (plaatshouder): een banner bovenin
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const fs = Math.round(ch * 0.07), y = ch * 0.2;
+    ctx.globalAlpha = Math.min(1, mt.banner / 0.5, (3.6 - mt.banner) / 0.25 + 0.01);
+    ctx.font = 'bold ' + fs + 'px "Bree Serif", Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = fs * 0.12; ctx.strokeStyle = '#0c2410'; ctx.strokeText(MT.tekst.banner, cw / 2, y);
+    ctx.fillStyle = '#b6ffa6'; ctx.fillText(MT.tekst.banner, cw / 2, y);
+    ctx.font = Math.round(fs * 0.36) + 'px "Bree Serif", Georgia, serif'; ctx.lineWidth = fs * 0.05;
+    ctx.strokeText(MT.tekst.bannerSub, cw / 2, y + fs * 0.75); ctx.fillStyle = '#e6f6dc'; ctx.fillText(MT.tekst.bannerSub, cw / 2, y + fs * 0.75);
+  }
+  ctx.restore();
+}
+function mtDroomNa(T, groundY, scale, cx, cw, ch){
+  const D = mt.dr, P = mt.parts, a = mt.droomA, t = mt.klok, A = CHAR_H * scale, u = A * MT.tall / 540, C = MT.mist.cel;
+  ctx.setTransform(T); ctx.globalCompositeOperation = 'screen';
+  // de grondmist over de vloer, over de breedte van het beeld
+  const m = T, l = (0 - m.e) / m.a, r = (cw - m.e) / m.a, br = r - l;
+  const nv = Math.round(P.vloer.length * mtDruk.k);
+  for (let i = 0; i < nv; i++){
+    const q = P.vloer[i], x = l + (((q.x * br + t * q.v * u) % (br + 600 * u)) + br + 600 * u) % (br + 600 * u) - 300 * u, w = 300 * q.s * u, h = 70 * q.s * u;
+    ctx.globalAlpha = Math.min(1, 0.22 * a * (0.8 + 0.2 * Math.sin(t * 0.8 + q.ph)));
+    ctx.drawImage(mtRook.fel, (i % 3) * C, 0, C, C, x - w / 2, groundY - h * 0.55, w, h);
+  }
+  ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#bfffb0';   // stipjes die opstijgen
+  const vh = groundY - (0 - m.f) / m.d;
+  for (const q of P.dstip){
+    const y = groundY - (((q.y * vh + t * q.sp * u) % vh) + vh) % vh, x = l + q.x * br + Math.sin(t + q.ph) * 12 * u;
+    ctx.globalAlpha = 0.5 * a * (0.5 + 0.5 * Math.sin(t * 3 + q.ph)) * ((groundY - y) / vh < 1 ? 1 - (groundY - y) / vh : 0);
+    ctx.fillRect(x, y, 3 * u, 3 * u);
+  }
+  // een licht van de vloer op Amir: een groene vlek onder zijn voeten
+  ctx.globalCompositeOperation = 'lighter';
+  const px = cx + (playerX() - world);
+  ctx.globalAlpha = 0.35 * a; ctx.drawImage(mtBlob.gloed, px - 0.7 * A, groundY - 0.12 * A, 1.4 * A, 0.24 * A);
+  // de wolkjes bij opkomen en sterven, en de gifwolk die blijft hangen
+  ctx.globalCompositeOperation = 'screen';
+  for (const b of D.bursts){
+    const k = b.age / b.life;
+    mtPuf(T, b.i, cx + (b.x - world), groundY - b.h, b.s * A * (1 + k * 0.8), b.r + k, 0.4 * Math.sin(Math.PI * Math.min(1, k * 1.2 + 0.1)), mtRook.fel);
+  }
+  if ((D.fase === 'oplos' && D.ot > 0.4) || D.fase === 'amulet' || D.fase === 'terug'){
+    const tw = D.fase === 'oplos' ? D.ot - 0.4 : MT.droom.oplos - 0.4 + (D.at || 0) + (D.tt || 0);
+    const k = Math.min(1, tw / 0.8) * Math.max(0, Math.min(1, (MT.droom.oplos + MT.droom.amulet - 0.4 - tw) / 1.4 + 0.3));
+    const gx = cx + ((D.amulet ? D.amulet.x : D.geest ? D.geest.x : D.x) - world);
+    for (let i = 0; i < MT.droom.gifwolk; i++) mtPuf(T, i, gx + Math.sin(t * 0.7 + i) * 90 * u, groundY - (40 + ((i * 31) % 110)) * u, (180 + 30 * Math.sin(t + i)) * u, i + t * 0.3, 0.28 * k, mtRook.fel);
+  }
+  ctx.setTransform(T); ctx.globalCompositeOperation = 'source-over';
+  if (D.amulet && (D.fase === 'amulet')) mtAmuletTeken(D, groundY, cx, A);
+  ctx.globalAlpha = 1;
+}
+// het amulet (plaatshouder, in code): stijgt op uit de gifwolk, zweeft, en vliegt naar Amir
+function mtAmuletTeken(D, groundY, cx, A){
+  const t = D.at, x0 = cx + (D.amulet.x - world), y0 = groundY - 0.9 * A, px = cx + (playerX() - world), py = groundY - 0.62 * A;
+  const op = Math.min(1, t / 0.6), vlieg = Math.max(0, Math.min(1, (t - 1.6) / 0.8)), e = vlieg * vlieg * (3 - 2 * vlieg);
+  const x = x0 + (px - x0) * e, y = y0 + (1 - op) * 0.4 * A + Math.sin(t * 3) * 0.03 * A * (1 - e) + (py - y0) * e, r = 0.07 * A * (1 - 0.5 * e);
+  if (vlieg >= 1 && t > 2.6) return;
+  ctx.globalAlpha = op;
+  ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(mtBlob.gloed, x - r * 4, y - r * 4, r * 8, r * 8);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.lineWidth = r * 0.35; ctx.strokeStyle = '#b07a32'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - r * 0.6, y - r * 0.9); ctx.lineTo(x, y - r * 1.9); ctx.lineTo(x + r * 0.6, y - r * 0.9); ctx.stroke();
+  ctx.fillStyle = '#6dff7a'; ctx.beginPath(); ctx.arc(x, y, r * 0.55, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+// ---- de sandbox: elke keten op een knop ----
+function mtKeten(naam){
+  if (!mtAan()) return;
+  if (!mt) mtReset(); if (!mt) return;
+  if (mt.dr && naam !== 'droom') return;
+  mt.verborgen = false; mt.zwart = 0; mt.mistK = 0; mt.mistNa = 0;
+  if (naam === 'binnenkomst') mtBinnenkomst();
+  else if (naam === 'fluisteren') mtFluister();
+  else if (naam === 'aanbod') mtAanbod();
+  else if (naam === 'cirkel') mtCirkel();
+  else if (naam === 'leunen') mtLeunKeten();
+  else if (naam === 'droom'){ if (!mt.dr){ mtBakGeest(); mtMist(); } }
+}
+
 // ---- de les van de arenameester: The Snake Pit (AM_LES, TUT_3, Tom, 13-12-2026) ----
 // De derde tutorial (Rites of the Hunt): de lege arena, Mfalme Mchanga boven op de looprand helemaal links, Amir rechts. Een
 // ronde per slang: hij legt hem uit in pagina's (het gesprek van AM, van overal te lezen) en vraagt Ready? (Not yet of
@@ -55321,6 +56177,7 @@ function amirSterf(lig){
   neer = B && imgReady(B[0]) && imgReady(B[B.length - 1]) ? { set, t: lig ? neerDuur(set) : 0, i: lig ? NEER.sets[set].n - 1 : 0, scherm: false } : null;
   if (pvp) return;                                   // Co-op en Duel: geen doodscherm (pvpStap)
   if (amLesLv()) return;                             // de les van de arenameester: na de val dezelfde ronde opnieuw (AM_LES)
+  if (mtDroomNu()) return;                           // de droom van Martine: na de val terug naar de kelder, zonder amulet (MT)
   if (!neer || lig){ deadEl.classList.add('on'); if (neer) neer.scherm = true; }
 }
 function neerStap(dt){
@@ -55329,7 +56186,7 @@ function neerStap(dt){
   neer.t += dt;
   neer.i = neerFrame(neer.set, neer.t);
   if (neer.sb && neer.t >= neerDuur(neer.set) + NEER.sbLig){ dead = false; neer = null; return; }   // de sandbox: weer opstaan
-  if (!pvp && !amLesLv() && !neer.scherm && neer.t >= neerDuur(neer.set) + NEER.scherm){ neer.scherm = true; deadEl.classList.add('on'); }
+  if (!pvp && !amLesLv() && !mtDroomNu() && !neer.scherm && neer.t >= neerDuur(neer.set) + NEER.scherm){ neer.scherm = true; deadEl.classList.add('on'); }
 }
 // de sandboxknoppen: de val met een gekozen set, zonder doodscherm, en daarna weer opstaan
 function neerSandbox(set){
@@ -57553,6 +58410,7 @@ function warmBouw(){
   // frames van de skin binnen zijn.
   rij.push(...vachtWarmTaken(rij));
   rij.push(...mkWarmTaken(rij));
+  mtWarm(rij);                                         // Martine: haar frames, de rook, de oplosmaskers en de groene geest (MT)
   return rij;
 }
 function restart(){
@@ -57599,6 +58457,7 @@ function restart(){
   tempelReset();                                     // en de tempel: de treden en een verse knikkerzak (TEMPEL)
   raidReset();                                       // en de stukken van The Raid: de wal, de trap en de richels (RAID)
   kindReset();                                       // het kind met de vlinder weer aan het rennen (KIND)
+  mtReset();                                         // en Martine weer met haar rug naar je toe (MT)
   fakkelReset();                                     // de vonken weg en het vuurgeluid uit
   speervalReset();                                  // de speervallen weer in de wand
   losseSperen.length = 0;                           // geen losse speren meer op de grond
@@ -77680,6 +78539,7 @@ function loop(now){
   if (dt > 0){ kindStap(dt); kindSyncStap(dt); }    // het kind met de vlinder (KIND)
   if (dt > 0) wachtStap(dt);                      // de stadswacht van Ishmul (WACHT)
   if (dt > 0) amStap(dt);                         // de arenameester van Stad 19 (AM)
+  mtStap(dt);                                     // Martine, de gifvrouw (MT)
   raidStap();                                     // en de botsing van de stukken van The Raid (RAID)
   if (dt > 0) raidAnimStap(dt);                   // de poort, de kei en de tentflap van The Raid
   if (dt > 0) holstamUpdate(dt);                  // de holle stam: de voorkant vervaagt als Amir erin staat, en de vuurvliegjes (HOLSTAM)
@@ -78553,6 +79413,7 @@ function loop(now){
     // de wandfakkels: op de rots (dus na de deur, bovenop het steen), met hun gloed, vonken en geluid
     fakkelTeken(groundY, scale, cx, dt);
     kzaalMidden(groundY, scale, cx);              // de kelderzaal: de kooien, het plafond en de lichtbundel
+    mtDroomAchter(groundY, scale, cx);            // de droom van Martine: zwart met een lichtgevende vloer, over de kelder heen (MT)
 
     // personages: staan rustig te ademen, achter Amir. Geen botsing, geen schade:
     // Amir loopt er gewoon doorheen.
@@ -78587,6 +79448,7 @@ function loop(now){
     kindTeken(groundY, scale, cx);                 // het kind met de vlinder (KIND): op dezelfde laag
     wachtTeken(groundY, scale, cx);                // de stadswacht (level.stadswachten, WACHT): op dezelfde laag
     amTeken(groundY, scale, cx);                   // de arenameester (Stad 19, AM): op dezelfde laag
+    mtTeken(groundY, scale, cx);                   // Martine en de mist achter haar, als ze achter Amir staat (MT)
     kivTempelTeken(groundY, scale, cx);            // Kivuli bij de tempel (The Raid): na de tempel, de hutten, het dorpsdecor en de wal, want hij wandelt door het dorp; achter de personages
 
     // de speer die in de grond staat, met een E erboven als je dichtbij bent
@@ -78753,6 +79615,7 @@ function loop(now){
       dubbelGlansTeken(pcx, groundY + lift, scale);     // en dat van de tweede speer (DUBBEL)
       stadLuifelVoor(groundY, scale, cx);              // de strakke luifel: de voorrand van de kuil over Amirs voeten
       kzaalVoor(groundY, scale, cx);                   // de kelderzaal: de wang van de trap over Amirs voeten
+      mtVoorTeken(groundY, scale, cx);                 // Martine als ze voor Amir langs loopt (de cirkel, MT)
       critFxTeken(groundY, scale, cx);                  // True Flight: de ster van een crit
       islotTekenVoor(groundY, scale, cx);               // Sack o' Bones: de witte wolk, voor Amir (ISLOT)
       gifFxTeken(groundY, scale, cx);                   // het gif: druppels bloed en gif van een treffer of een tik
@@ -79611,7 +80474,8 @@ function loop(now){
         // Liggend als lijk een platte ellips over zijn lengte, en hoog in de lucht (van boven neerkomend)
         // een kleine vage ellips die de landing aanwijst; staand en tijdens een vault het silhouet.
         const banSober = s.state === 'dood' || drukSober(s.x);   // een lijk, of druk of ver weg: geen licht en geen silhouet (DRUKTE)
-        if (s.state === 'dood' && s.klaar){              // liggend raakt hij de grond over zijn lengte
+        if (s.geest){                                    // de geest van Martine: geen schaduw, hij komt uit een vloer van licht (MT)
+        } else if (s.state === 'dood' && s.klaar){              // liggend raakt hij de grond over zijn lengte
           ctx.save(); ctx.fillStyle = '#1d140f'; ctx.globalAlpha = 0.24 * Math.max(0, s.alpha) * kvAlfa(s.x, s);
           if (s.dakRand){ ctx.beginPath(); ctx.rect(cx + (s.dakRand.l - world), 0, s.dakRand.r - s.dakRand.l, H * 4); ctx.clip(); }   // op een dak: niet de lucht in
           ctx.beginPath(); ctx.ellipse(bodyX - face * 90 * bS, voeten - 6 * bS, 300 * bS, 22 * bS, 0, 0, Math.PI * 2);
@@ -79642,18 +80506,19 @@ function loop(now){
         const filt = razFilter(s);                     // de aanvoerder: een eigen kleur (zie "de aanvoerder"), razend met een rode gloed (RAZ)
         if (filt) ctx.filter = filt;
         // het voetpunt van de set hoort op zijn voeten te liggen, anders verspringt hij bij een wissel
-        if (img && imgReady(img))
+        if (s.geest) mtGeestTeken(s, img, geo, gs, grondRij);   // groen getint, gloeiend, oplossend: alles vooraf gebakken (MT)
+        else if (img && imgReady(img))
           ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img,
                         -geo.anker * gs, -grondRij * gs, geo.w * gs, geo.h * gs);
         ctx.restore();
-        if (img && imgReady(img) && !banSober){          // het licht op hem (zie "licht op personages"); niet sober (DRUKTE)
+        if (img && imgReady(img) && !banSober && !s.geest){   // het licht op hem (zie "licht op personages"); niet sober (DRUKTE)
           const lx = -geo.anker * gs, fw = geo.w * gs;
           persLicht(img, face === 1 ? bodyX - (lx + fw) : bodyX + lx, voeten - vaultLift - dropLift - grondRij * gs, fw, geo.h * gs,
                     face === 1, s.x, s.base || 0, BAN.fig * bS, groundY, scale, cx,
                     Math.max(0, s.alpha) * (bBlink ? 0.45 : 1) * (s.vFade != null ? s.vFade : 1) * schA * kvAlfa(s.x, s));
         }
         if (s.bloed) bloedTeken(s, bodyX, voeten, bS, face, geo, gs, grondRij, img);   // bloed: de snedes (geclipt) en de death-spuit over de bandiet, ook als lijk
-        if (s.state === 'dood'){                         // het lijk blijft liggen; alleen een lage zwaai veegt het weg
+        if (s.state === 'dood' && !s.geest){             // het lijk blijft liggen; alleen een lage zwaai veegt het weg
           if (s.klaar && !s.veeg && s.sweptId !== sweepId){
             const cxl = bodyX - face * 90 * bS;          // het midden van het liggende lijf (zoals de schaduw)
             const lbox = { l: cxl - 300 * bS, r: cxl + 300 * bS, t: voeten - 70 * bS, b: voeten + 12 * bS };
@@ -80343,6 +81208,7 @@ function loop(now){
     drawLichtlaag();                                // de hele wereld in dezelfde belichting
     donkerGatenNa();                                // een uitzicht met gaten: de diepe nacht met licht rond fakkels en ramen
     kzaalLichtNa();                                 // de kelderzaal: de lichtbundel met stofjes, en het kruis naar de camera
+    mtNa();                                         // Martine: de gifmist die zelf gloeit, de droom, haar ballon en de overgangen (MT)
     stadNachtNa();                                  // 's nachts: de gloed van de ramen en lampen in de stad, over de lichtlaag
     straalDimNa();                                  // de trance van de zonnestraal: de wereld om Amir wordt donker (STRAAL)
     straalTauNa();                                  // en Tau, de leeuwengod, boven hem: opkomen in de trance, brullen bij het losbarsten
@@ -81874,6 +82740,8 @@ function readLevel(txt){
            kelderVoor: o.kelderVoor && Number.isFinite(Number(o.kelderVoor.gevel)) ? { gevel: Number(o.kelderVoor.gevel) } : undefined,
            // het kind met de vlinder (KIND): {pad: {r, l}, x}
            kind: o.kind && o.kind.pad ? { pad: { r: Number(o.kind.pad.r), l: Number(o.kind.pad.l) }, ...(o.kind.x != null ? { x: Number(o.kind.x) } : {}) } : undefined,
+           // Martine, de gifvrouw (MT, alleen de designer): {x, l, r}, haar plek en de kamer om haar heen
+           martine: o.martine && o.martine.x != null ? { x: Number(o.martine.x), ...(o.martine.l != null ? { l: Number(o.martine.l) } : {}), ...(o.martine.r != null ? { r: Number(o.martine.r) } : {}) } : undefined,
            // dorpsdecor: id uit het VILLAGE-register, x in de wereld, flip en depth (0..1)
            village: (o.village || []).filter(q => VILLAGE[q.id])
                                      .map(q => ({ id: q.id, x: Number(q.x), flip: !!q.flip,
@@ -82301,6 +83169,7 @@ function laadLevel(lv){
   drpLaadLevel(lv);                                // de dorpeling met de zak van The Raid (level.raidVolk)
   wdLaadLevel(lv);                                 // en de waterdraagster (WD)
   kindLaadLevel(lv);                               // het kind met de vlinder (level.kind, KIND)
+  mtLaadLevel(lv);                                 // Martine, de gifvrouw (level.martine, MT; alleen de designer)
   wachtLaadLevel(lv);                              // de stadswacht van Ishmul (level.stadswachten, WACHT)
   arnLaadLevel(lv);                                // de arena van Co-op (level.arenaPlaat, ARN)
   toegangLaadLevel(lv);                            // de toegangspoort van The Blind Strike (level.toegang, TOEGANG)
@@ -82390,6 +83259,7 @@ function laadVrij(){
   if (zwmData && !nodig('zwm')){ delete zwmBank.lagen; zwmData = null; zwmBezig = false; zwmStem = null; }
   for (const k in jasBank) if (!nodig('jas:' + k)) delete jasBank[k];   // Jasusi: per set
   bruVrij(nodig('bru'));
+  if (!nodig('mt')) mtVrij();                      // Martine: haar bitmaps en alles wat voor de kelder gebakken is (MT)
   murVrij(nodig('mur'));                           // Murghtaan: frames weg als hij niet meer nodig is                           // Brutus: frames en geluid weg als hij niet meer nodig is
   if (exeData && !nodig('exe')){ delete schbBank.executie; exeData = null; exeBezig = false; }
   // de baviaan en het goudaapje altijd allemaal tegelijk: de tekencode gaat ervan uit dat ze er samen zijn
@@ -83666,6 +84536,7 @@ const SUBS = {
   'Test 106: Village Depth': 'The village of The Raid at three depths, with village light and a hut in front of the camera',
   'Test 107: Sprite Sheets': 'Four bandits drawn from sprite sheets instead of one image per frame',
   'Test 108: Spy strike': 'Three spies: the run into a crouch, the strike and the recovery',
+  'Test 111: The mist in the cellar': 'Martine in the green mist: what she offers, a walk around you and a dream with a ghost (designer only)',
   'Test 96: Attack tickets': 'Only an enemy with a ticket attacks: one in front, one behind, the rest wait their turn',
   'Test 88: Mkuki': 'Amir in the Mkuki outfit of the spear tribe, every animation in one short walk',
   'Test 85: Roll outfit': 'V rolls in the normal outfit, C in the monk outfit, and he keeps what he rolled in',
@@ -92350,6 +93221,15 @@ document.getElementById('sbkind').onclick = e => {
   e.currentTarget.textContent = 'Child: ' + ['off', 'on', 'fireflies'][kindSb];
   e.currentTarget.classList.toggle('on', kindSb); cv.focus();
 };
+document.getElementById('sbmt').onclick = e => {
+  mtSb = !mtSb; if (mtSb) mtLaad(); else { mtGeestWeg(); mtVrij(); } mtReset();
+  e.currentTarget.textContent = 'Martine: ' + (mtSb ? 'on' : 'off');
+  e.currentTarget.classList.toggle('on', mtSb); cv.focus();
+};
+document.querySelectorAll('#sandbox [data-mt]').forEach(b => b.onclick = () => {
+  if (!mtSb) document.getElementById('sbmt').click();
+  mtKeten(b.dataset.mt); cv.focus();
+});
 document.getElementById('sbvlm').onclick = e => {
   vlmSb = (vlmSb + 1) % 3; vlmWacht = 0.4; vlmDicht = null; if (vlmSb) vlmLaad();
   e.currentTarget.textContent = 'Bat: ' + ['off', 'bag', 'fly away'][vlmSb];

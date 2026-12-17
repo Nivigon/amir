@@ -229,6 +229,13 @@ node tools/stadlucht.js level.json         een level uit de Maker (Spel-JSON)
 node tools/stadlucht.js --schermen 1280x720
 ```
 
+## Martine meten: tools/martine_meet.js
+
+Speelt de quest van Martine in Test 111 als designer en meet per stuk de beeldtijd, de beelden boven 50 ms, de filters die
+de F9-meter slow noemt en haar geheugen; daarna een ander level (haar geheugen moet dan 0 zijn). `--dood` sterft in de
+droom, `--basis` meet dezelfde kelder zonder haar, `--shots map` schermafdrukken. Uitleg en de laatste getallen:
+`notities/martine.md`. Haar loopsnelheid per beeld meet `tools/martine_voet.py` (zie `notities/assets.md`).
+
 ## De rooktest: tools/rooktest.js
 
 Laadt het spel een keer in Chromium en speelt elk level uit de testreeksen een paar seconden (naar links, sprintend,

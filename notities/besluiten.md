@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 17-12-2026 | Martine komt eerst als minimal viable product, alleen voor de designer: Test 111 (een kelderkamer in de gifmist) en een rij in de sandbox; stem, amuletkeuze en Co-op later | Tom wil de quest kunnen spelen en voelen voor testers haar zien; geen haperingen telt even zwaar als dat het werkt | notities/martine.md |
 | 17-12-2026 | Martine (gifvrouw) wordt een zeldzame quest, geen winkelier: gebroken amulet als drop, groene geesten verslaan, winnaar krijgt het amulet, de party een kleine buff; haar verleiden zit in stem en beweging (de slang uit het paradijs), niet in Amir verleiden | Tom vond haar ontwerp te goed voor gewone verbruiksspullen; die gaan naar een kruidenier | karakters/martine/README.md |
 | 17-12-2026 | De wacht op de galerij slaapt alleen bij nacht (de diepe nacht en Clear night), niet bij de avond | Tom koos het zo, na de vraag of de avond ook moest tellen | notities/stad.md |
 | 17-12-2026 | De wacht op de galerij van de Water Court staat een stukje verder naar links (`dx` -0,85 Amir) | Gevraagd door Tom | notities/stad.md |
