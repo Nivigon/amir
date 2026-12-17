@@ -53,7 +53,9 @@ De regels voor wat jij mag neerzetten staan in `notities/regels.md` (regel 7, 12
 De gewone hyena smakt uit de ren op de grond, schuift door en blijft liggen (`HY.dood`: 17 beelden op 16 fps in
 `enemies/hyena/dood/`, uit de Grok-clip 377fdf98 in `dood/bron/`, geknipt met `tools/hyena_dood_knip.py`: de clip vanaf
 beeld 32, want 26 tot 31 morphen, en de groene en roze tint op achterpoten en staart teruggezet naar het bruin van het
-lijf). Het laatste beeld blijft als lijk liggen, zonder te vervagen (`LIJK_PLAFOND` ruimt op). Bij het begin van zijn dood
+lijf). Het laatste beeld blijft als lijk liggen, zonder te vervagen (`LIJK_PLAFOND` ruimt op). Ook dood volgt hij zijn
+vloer (`opstapVolg`, `rijsDraagtMob` in de dood-tak van `updateHyena`): gestorven halverwege een opstapje bleef het lijk
+anders op die tussenhoogte boven de grond hangen (17-12-2026). Bij het begin van zijn dood
 een keer beslist (`doodNieuw`, `hyDoodSet`): heeft zijn bank een doodset, dan de nieuwe dood, anders omvallen en vervagen
 zoals vroeger (`HY_FALL_T`; de witte hyena van de winter). De tuig-skin van de karavaan heeft een eigen doodset met het
 tuig om (zie notities/karavaan.md). De doodsjank (`SFX_HYENA_DOOD`, `sounds/hyena_dood.mp3`, ElevenLabs, getrimd en
