@@ -1667,10 +1667,11 @@ Bij nacht (`slaap`: de diepe nacht en Clear night, `mpcVersieNu`; de avond telt 
 29e90dd4). Wie gebukt (`duckT`) langs hem sluipt, mag door de rechterdeur (`wachtGal.langs`); wie rechtop binnen `zone`
 (0,6 Amir) van hem komt, hoort hij (`wachtGal.gezien`): dan kom je er niet in tot je de galerij af bent geweest. De linkerdeur
 blijft altijd dicht. In de kamer (`WC.boven`) staat een kist met 35 goud (`goud`, wie hem opent krijgt het, `mpcKistE`).
-De kist staat op de houten vloer van de kamer (`y: 900, vast: true` in `lv.kisten`): zonder `y` zet `kistMaak` een kist op
-`terrainH`, de grond onder de kamer, en dan lag hij onzichtbaar onder de vloer (gemeld 17-12-2026; ook de kist van de
-achterkamer van Duka, die van The Raid, Stad 15 en de geheime winkel in de sandbox). Een kist in een kamer krijgt dus altijd
-de hoogte van de vloer mee.
+De kamer ligt op de eerste verdieping, dus de kist krijgt de hoogte van die vloer mee (`y: 900, vast: true` in `lv.kisten`):
+zonder `y` zet `kistMaak` een kist op `terrainH`, de grond onder de kamer, en dan lag hij onzichtbaar onder de vloer (gemeld
+17-12-2026). Een kamer op de grond (zoals de achterkamer van Duka, met een eigen kist van 30 goud) heeft geen `y` nodig: daar
+is de houten laag op h 900 het plafond, en een kist met `y: 900` hing in de lucht (zo even fout gegaan, 17-12-2026). Het
+zijn twee aparte kamers, elk met een eigen manier om erin te komen.
 Dit is per speler: elke speler sluipt voor zichzelf.
 
 Wakker houdt hij je tegen (`wachtGalKlem`, op verzoek 14-12-2026, na een melding dat spelers overdag toch in de kamer
