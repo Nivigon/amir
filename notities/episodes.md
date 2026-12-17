@@ -47,6 +47,8 @@ Stad 20: The Caravan (`STAD_20`): de karavaan rijdt Ishmul in en stopt op de bru
 
 Stad 21: The cellar door (`STAD_21`): de kelder van voren klein en los, om een foute E en het slot te proberen, ook als designer (`kelderVoor.proef`, zie `notities/kelder-voor.md`).
 
+Stad 22: The walled garden (`STAD_22`): het winkelhof van Stad 18 met een 1400 langere Water Court en een ommuurde tuin tussen de castellum en de stadspoort, de proef voor Ishmul (zie "Stad 22: de ommuurde tuin" in `notities/stad.md`).
+
 ## Episode Baboon tests
 
 `BAB_1` tot en met `BAB_4` en `BAB_LEVELS`: proefstukken voor de baviaan, met de tribekeuze (`runStart`) zoals De Valse Koning; menu `menuBab`, `cardsBab`. Baboon 1 is de wand en de kooi, Baboon 2 dezelfde vlakte met de speerbeet in plaats daarvan, Baboon 3 de speerval, Baboon 4 de goudaap-arena (`apenArena`, zie hieronder). De eerste en de derde stonden eerst tussen de Test levels
