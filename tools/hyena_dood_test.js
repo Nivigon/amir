@@ -39,6 +39,11 @@ const srv = http.createServer((q, r) => {
   await wacht(3000); await foto('2_lijk');
   meld(await p.evaluate(() => window._h.state === 'dood' && window._h.alpha === 1 && hyenas.includes(window._h)), 'na 4 s ligt het lijk er nog, zonder te vervagen');
   meld(await p.evaluate(() => hyFrameImg(window._h) === hyImg.dood[HY.dood.n - 1]), 'het lijk is het laatste beeld');
+  // gestorven halverwege een opstapje (of op een lift): het lijk zakt naar zijn vloer en blijft niet hangen
+  await zet(null); await wacht(300);
+  await p.evaluate(() => { hitHyena(window._h); window._vloer = vloerBij(window._h.x, window._h.base || 0); window._h.base = window._vloer + 20; });
+  await wacht(400);
+  meld(await p.evaluate(() => Math.abs(window._h.base - window._vloer) < 1), 'een lijk boven de vloer zakt erop');
   // de witte hyena heeft geen eigen doodset: die valt om zoals vroeger
   await p.evaluate(() => hyLoadSkin('wit'));
   await p.waitForFunction(() => hySkins.wit && hySkins.wit.dreigen.every(imgReady), null, { timeout: 60000 }).catch(() => {});
