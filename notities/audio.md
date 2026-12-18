@@ -49,4 +49,5 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 | Jasusi, de spion | SPY DATES |
 | Reina | Reina v2 (de oude "Reina/Rubywarden" bestaat nog) |
 | de stadswacht | Stadswacht Ishmul |
+| Martine | Martine (Voice Design v4; de regels en de effecten: notities/martine.md) |
 | Reinier | onbekend (Tom weet het niet meer) |

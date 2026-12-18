@@ -85,9 +85,33 @@ Gemeten op 17-12-2026, headless Chromium zonder GPU (alles in software, dus traa
 Voor de verbouwing kostte de droom 62 ms per beeld (de oude opbouw: vier lagen over het hele scherm met acht grote
 wolken in `screen`) en de overgangsmist tot 68 ms in de lus. Op een echte GPU zijn al die getallen veel lager.
 
+## Haar stem (MT_STEM, Tom 18-12-2026)
+
+Stem "Martine" in ElevenLabs (Voice Design v4, variant 3.2: een oude, leeftijdloze Oost-Afrikaanse vrouw met een zwaar
+Swahili-accent, vorstelijk en kalm, "een godin in een jong lichaam"), Eleven v4, Stability op Creative. Vier regels in
+`sounds/martine/` (bijgesneden en op -16 LUFS):
+
+| regel | bestand | wanneer | tekst |
+| --- | --- | --- | --- |
+| opener | `mt_opener.mp3` | omgedraaid na de binnenkomst (begin van `overgang`) | Close de door. De Sumu Fog does not like de light. |
+| aanbod | `mt_aanbod.mp3` (+ `mt_aanbod_god.mp3`) | E, het aanbod met Nyoka (0,4 s na de start) | Give me what is broken... and I show you what it costs. |
+| neuriën | `mt_neurie.mp3` | het begin van `leunen_in` (in de cirkel en de sandboxknop Lean); ze neuriet doorlopend verder | Mmm... mm-mm... mmm... mm-mmm... |
+| winst | `mt_win.mp3` | terug in de kelder na de gewonnen droom | Wear it close. It will remembah you... and so will I. Mtoto. |
+
+- **De ballon loopt gelijk met de stem**: per regel staan in `MT_STEM.regels` de delen van de tekst met hun begin en eind in
+  de opname (gemeten met `silencedetect` op de bijgesneden mp3). Binnen een deel komen de letters lineair, in een stilte
+  wacht de ballon. De klok is `ac.currentTime` van de stem, zonder geluid de spelklok. Nieuwe opname: de tijden opnieuw meten.
+- **De kelder**: alles gaat door een korte stenen galm (`MT_STEM.galm`, een impulsrespons uit ruis, in code gemaakt), zodat ze
+  niet als een studio-opname klinkt.
+- **De god eronder**: het aanbod heeft een octaaf lagere kopie (`ffmpeg ... asetrate=22050,aresample=44100,atempo=2.0`), die
+  vanaf `god.van` (2,0 s, bij "and I show you what it costs") aanzwelt. Op dat moment schudt het beeld, doven de fakkels even
+  (`fakDim` in `donkerGatenNa`) en zwelt haar groene licht op (`mtGod`, `mtGaten`).
+- Amir zwijgt zolang ze praat (`mtPraatNu` in `amirZwijg`). Een nieuwe regel stopt de vorige (`mtStem`); `mtReset` en
+  `mtVrij` stoppen alles.
+
 ## Plaatshouder
 
-- Haar stem: nu een Engelse ballon (`MT.tekst`). Later ElevenLabs.
+- Bij verlies zegt ze alleen een ballon (`MT.tekst.verlies`), nog zonder stem.
 - Het amulet: een ring met een groene steen in code en een banner; de echte keuze (Toxin Heart of een immuniteit) en de
   inventaris komen later.
 - Een geest per keer, alleen solo. Co-op (meerdere geesten, de party-buff) nog niet.

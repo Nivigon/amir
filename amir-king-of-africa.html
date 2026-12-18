@@ -42700,7 +42700,8 @@ function donkerGatenNa(){
     gr.addColorStop(0.62, 'rgba(255,205,160,' + (a * 0.2) + ')'); gr.addColorStop(1, 'rgba(255,200,150,0)');
     g.fillStyle = gr; g.fillRect(px - R, py - R, R * 2, R * 2);
   };
-  for (const f of fak) gat(f.T, f.x, f.y + f.r * 0.25, f.r * D.fakkelR * (0.93 + 0.14 * f.a), 1);
+  const fakDim = 1 - MT_STEM.god.fakkel * mtGod();   // het moment van de god van Martine: de fakkels doven even
+  for (const f of fak) gat(f.T, f.x, f.y + f.r * 0.25, f.r * D.fakkelR * (0.93 + 0.14 * f.a) * fakDim, fakDim);
   for (const q of stadNachtGloed) gat(q.T, q.x, q.y, q.r * D.raamR, Math.min(1, q.a * 4) * D.raamA);
   kzaalGaten(g, k);                                   // de lichtbundel van de kelderzaal
   mtGaten(g, k);                                      // het groene licht om Martine (MT)
@@ -42711,7 +42712,7 @@ function donkerGatenNa(){
   ctx.globalCompositeOperation = 'lighter';           // de warme gloed om de vlam, over het donker heen
   for (const f of fak){
     ctx.setTransform(f.T);
-    const R = f.r * D.warmR * (0.9 + 0.2 * f.a), cy = f.y + f.r * 0.1;
+    const R = f.r * D.warmR * (0.9 + 0.2 * f.a) * fakDim, cy = f.y + f.r * 0.1;
     const gr = ctx.createRadialGradient(f.x, cy, 0, f.x, cy, R);
     gr.addColorStop(0, 'rgba(' + D.warm + ',' + D.warmA + ')'); gr.addColorStop(1, 'rgba(' + D.warm + ',0)');
     ctx.fillStyle = gr; ctx.fillRect(f.x - R, cy - R, R * 2, R * 2);
@@ -53725,7 +53726,7 @@ const MT = {
   bij: 1.9,              // binnen zoveel Amir: E praat met haar
   fluister: [2, 6],      // na elke lus van subtiel: 2 op 6 fluisteren (knikkerzak, regel 16)
   cirkel: { r: 1.3, leun: 0.7, venster: 0.6, voorbij: 0.65 },   // in Amir: zo ver loopt ze om hem heen, hier leunt ze, zo ver achter hem langs voorbij haar plek
-  leunHold: 1.6,         // de hold op het laatste beeld van leunen_in: het moment voor haar lach (straks geluid)
+  leunHold: 1.6,         // de hold op het laatste beeld van leunen_in (ze neuriet, MT_STEM neurie)
   diepte: { k: 0.05, y: 0.035, v: 3 },   // voor Amir iets groter en lager, achter hem iets kleiner en hoger; v: hoe snel het wisselt
   bmpDpr: 1.5,           // de bitmaps hooguit op deze pixeldichtheid (geheugen)
   // de gifmist: rookwolkjes met ruis (design/martine/rook.png, 6 stuks), groen gekleurd en verkleind gebakken (ROOK)
@@ -53735,15 +53736,113 @@ const MT = {
   droom: { in: 1.2, gloed: 0.9, rijs: 2.2, wacht: 1.8, oplos: 1.8, afstand: 2.6, amulet: 3.4, terug: 0.9, uit: 1.2, doodNa: 1.4,
            vloer: 22, stip: 40, verte: 8, burst: 60, gifwolk: 9 },
   tekst: {
-    aanbod: 'Shh, little lion... Nyoka likes you. Stay, and see what the mist shows you.',
-    leun: 'Mmm... hm hm hm.',
-    win: 'The amulet is whole again. Wear it close... I will know.',
-    verlies: 'Not yet, little lion. The mist keeps what it takes.',
+    verlies: 'Not yet, mtoto. De Sumu Fog keeps what it takes.',   // alleen tekst, nog geen stem
     banner: 'Amulet restored', bannerSub: 'placeholder: the real choice comes later'
   },
   cps: 32,               // de tekst bouwt op, zoveel letters per seconde
   bakMs: 4               // de bakrij (mtBakRij): zoveel ms per beeld
 };
+// ---- de stem van Martine (MT_STEM, Tom, 18-12-2026) ----
+// Vier regels uit ElevenLabs (stem "Martine", Eleven v4), in sounds/martine/. Per regel de delen van de tekst met waar ze in
+// de opname vallen (s, gemeten met silencedetect op de bijgesneden mp3): de ballon zet de letters van een deel lineair neer
+// tussen begin en eind, en wacht in de stiltes. Zo loopt de tekst gelijk met de stem; de klok is ac.currentTime (zonder
+// geluid de spelklok). Alles door een korte stenen galm (de kelder, `galm`), het aanbod krijgt vanaf `god.van` een octaaf
+// lagere laag eronder (mt_aanbod_god.mp3, met ffmpeg asetrate+atempo) en dan schudt het beeld, doven de fakkels en
+// zwelt het groene licht (mt.god). De teksten in de ballon zijn wat ze zegt, met de accentspelling.
+const MT_STEM = {
+  map: 'sounds/martine/',
+  regels: {
+    opener: { f: 'mt_opener.mp3', delen: [['Close de door.', 0, 1.35], ['De Sumu Fog does not like de light.', 2.18, 4.67]] },
+    neurie: { f: 'mt_neurie.mp3', delen: [['Mmm...', 0, 1.95], ['mm-mm...', 2.4, 4.0], ['mmm...', 4.45, 6.0], ['mm-mmm...', 6.45, 7.94]] },
+    aanbod: { f: 'mt_aanbod.mp3', god: 'mt_aanbod_god.mp3', delen: [['Give me what is broken...', 0, 1.77], ['and I show you what it costs.', 2.33, 4.55]] },
+    win: { f: 'mt_win.mp3', delen: [['Wear it close.', 0, 1.48], ['It will remembah you...', 1.72, 3.58], ['and so will I.', 3.74, 6.07], ['Mtoto.', 6.41, 7.3]] }
+  },
+  na: 1.0,                                       // de ballon blijft zo lang na het eind van de opname
+  galm: { duur: 1.2, nat: 0.2, lp: 0.35 },       // de kelder: een korte galm (s), hoeveel ervan, en hoe dof (de staart, 0..1)
+  god: { van: 2.0, in: 0.3, gain: 0.7, nat: 0.6, schud: 0.3, duur: 2.6, fakkel: 0.7, groen: 0.8 }
+};
+let mtStemBuf = {}, mtGalmIR = null;
+function mtStemLaad(){
+  const ac = geluidAc(true); if (!ac) return;
+  for (const k in MT_STEM.regels){
+    const R = MT_STEM.regels[k];
+    for (const f of [R.f, R.god]) if (f && !mtStemBuf[f]){
+      mtStemBuf[f] = 'laadt';
+      fetch(MT_STEM.map + f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(b => ac.decodeAudioData(b)).then(buf => { mtStemBuf[f] = buf; })
+        .catch(() => { delete mtStemBuf[f]; console.warn('ontbreekt: ' + MT_STEM.map + f); });
+    }
+  }
+  if (!mtGalmIR){                                // de galm: ruis die snel uitsterft en doffer wordt (een stenen kelder)
+    const G = MT_STEM.galm, n = Math.round(ac.sampleRate * G.duur), ir = ac.createBuffer(2, n, ac.sampleRate);
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 * 2 - 1;
+    for (let c = 0; c < 2; c++){
+      const d = ir.getChannelData(c); let lp = 0;
+      for (let i = 0; i < n; i++){ const p = i / n, a = G.lp + (1 - G.lp) * (1 - p); lp += (rnd() - lp) * a; d[i] = lp * Math.pow(1 - p, 3); }
+    }
+    mtGalmIR = ir;
+  }
+}
+// een regel zeggen (na: zoveel s wachten); een vorige regel stopt
+function mtStem(k, na){
+  mtStemStop();
+  mt.stem = { k, wacht: na || 0, t: 0, t0: -1, bron: [], god: false, gestart: false };
+}
+function mtStemStop(){
+  const s = mt && mt.stem; if (!s) return;
+  for (const b of s.bron) try { b.stop(); } catch (e) {}
+  mt.stem = null;
+}
+function mtStemStart(){
+  const s = mt.stem, R = MT_STEM.regels[s.k], ac = wantSound ? acLoopt() : null, buf = mtStemBuf[R.f];
+  if (!ac || !buf || buf === 'laadt') return;    // geen geluid: de ballon loopt op de spelklok
+  try {
+    const nu = ac.currentTime + 0.02, galm = ac.createConvolver(); galm.buffer = mtGalmIR;
+    const nat = ac.createGain(); nat.gain.value = MT_STEM.galm.nat; galm.connect(nat).connect(ac.destination);
+    const b = ac.createBufferSource(); b.buffer = buf; b.connect(ac.destination); b.connect(galm); b.start(nu); s.bron.push(b);
+    const gb = R.god && mtStemBuf[R.god];
+    if (gb && gb !== 'laadt'){                   // de god eronder: stil tot god.van, dan zwelt hij aan
+      const G = MT_STEM.god, g = ac.createGain(), gn = ac.createGain(), o = ac.createBufferSource();
+      g.gain.setValueAtTime(0, nu); g.gain.setValueAtTime(0, nu + G.van); g.gain.linearRampToValueAtTime(G.gain, nu + G.van + G.in);
+      gn.gain.value = G.nat; o.buffer = gb; o.connect(g); g.connect(ac.destination); g.connect(gn).connect(galm);
+      o.start(nu); s.bron.push(o);
+    }
+    s.ac = ac; s.t0 = nu;
+  } catch (e) {}
+}
+// de tijd in de regel (s), op de klok van de stem als die loopt
+function mtStemTijd(){
+  const s = mt.stem; if (!s || s.wacht > 0) return -1;
+  return s.t0 >= 0 && s.ac ? Math.max(0, s.ac.currentTime - s.t0) : s.t;
+}
+function mtStemEind(k){ const d = MT_STEM.regels[k].delen; return d[d.length - 1][2]; }
+function mtStemStap(dt){
+  const s = mt.stem; if (!s) return;
+  if (s.wacht > 0){ s.wacht -= dt; if (s.wacht > 0) return; s.wacht = 0; }
+  if (!s.gestart){ s.gestart = true; mtStemStart(); }
+  s.t += dt;
+  const t = mtStemTijd(), R = MT_STEM.regels[s.k];
+  if (R.god && !s.god && t >= MT_STEM.god.van){ s.god = true; mt.godT = 0; shake = Math.max(shake, MT_STEM.god.schud); }
+  if (t > mtStemEind(s.k) + MT_STEM.na) mt.stem = null;
+}
+function mtPraatNu(){ return !!(mt && mt.stem && mt.stem.wacht <= 0 && mtStemTijd() < mtStemEind(mt.stem.k)); }
+// de ballon: de hele tekst, en hoeveel letters er nu staan
+function mtStemBallon(){
+  const t = mtStemTijd(); if (t < 0) return null;
+  const D = MT_STEM.regels[mt.stem.k].delen; let tekst = '', n = 0;
+  for (const [d, a, b] of D){
+    if (tekst) { tekst += ' '; if (t >= a) n++; }
+    tekst += d;
+    n += t >= b ? d.length : t > a ? Math.floor(d.length * (t - a) / (b - a)) : 0;
+  }
+  return { tekst, n, t };
+}
+// het moment van de god (0..1): snel aan, dan langzaam weg
+function mtGod(){
+  if (!mt || mt.godT == null) return 0;
+  const G = MT_STEM.god, t = mt.godT;
+  return t < G.in ? t / G.in : Math.max(0, 1 - (t - G.in) / (G.duur - G.in));
+}
 let mt = null;                                       // de stand van Martine (null: niet in dit level of in de sandbox)
 let mtBmp = null, mtLaadt = false, mtBmpF = 1;       // haar frames als ImageBitmap per set, en op welke maat (deel van het doek)
 let mtSb = false;                                    // de sandboxknop Martine
@@ -53778,6 +53877,7 @@ function mtLaad(){
   laadNodig('mt');
   if (!mtImgs) mtImgs = { rook: loadAny(['design/martine/rook.png']), oplos: loadAny(['design/martine/oplos.png']) };
   banLaad();                                         // de geest is een gewone bandiet, groen getint
+  mtStemLaad();                                      // haar stem (MT_STEM)
   if (mtBmp || mtLaadt) return;
   mtLaadt = true;
   const bank = {}, f = mtBmpMaat(), taken = [];
@@ -53805,7 +53905,7 @@ function mtKlaar(){ return !!mtBmp && !mtLaadt; }
 function mtVrij(){
   if (mtBmp) for (const k in mtBmp) for (const bm of mtBmp[k]) if (bm && bm.close) bm.close();
   mtBmp = null; mtLaadt = false; mtImgs = null; mtRook = null; mtOplos = null; mtRand = null; mtBlob = null;
-  mtDroomDoek = null;
+  mtDroomDoek = null; mtStemStop(); mtStemBuf = {};
   for (const e of mtGeestCache.values()){ e.c.width = e.c.height = 0; if (e.g) e.g.width = e.g.height = 0; }
   mtGeestCache.clear();
 }
@@ -53916,13 +54016,14 @@ function mtBakGeest(){
 }
 // ---- de stand ----
 function mtReset(){
+  mtStemStop();
   mt = null;
   if (!mtAan()) return;
   const L = mtLv(), A = mtA();
   const x = L ? L.x : playerX() - 1.6 * A;
   mt = { x, thuis: x, flip: playerX() >= x, set: 'binnenkomst', fr: 0, t: 0, volg: null, eind: null, hold: 0, naHold: null, rond: 0,
          fase: L ? 'wacht' : 'idle', d: 0, dDoel: 0, xf: null, zeg: '', zegT: 0, zegN: 0, zegNa: 0, klok: 0, aangeboden: false, amulet: false,
-         mistK: 0, zwart: 0, droomA: 0, verborgen: false, dr: null, banner: 0, parts: null };
+         mistK: 0, zwart: 0, droomA: 0, verborgen: false, dr: null, banner: 0, parts: null, stem: null, godT: null };
   if (!L) mtIdle();
   mtDeeltjes();
 }
@@ -53968,20 +54069,20 @@ function mtAnimStap(dt){
 function mtIdle(xf){
   mt.fase = 'idle'; mtSpeel('subtiel', 0, xf); mt.dDoel = 0;
   mt.opRond = () => {                                 // een lus rond: 2 op 6 fluistert Nyoka in haar oor
-    if (mt.fase !== 'idle' || mt.zeg || !mtKnikker()) return false;
+    if (mt.fase !== 'idle' || mt.zeg || mt.stem || !mtKnikker()) return false;
     mtSpeel('fluisteren'); mt.eind = () => mtIdle();
     return true;
   };
 }
 function mtBinnenkomst(){
   mt.fase = 'binnen'; mt.opRond = null; mtSpeel('binnenkomst'); mt.dDoel = 0;
-  mt.eind = () => { mtSpeel('overgang'); mt.eind = () => mtIdle(); };
+  mt.eind = () => { mtSpeel('overgang'); mtStem('opener'); mt.eind = () => mtIdle(); };   // omgedraaid: de opener (MT_STEM)
 }
 function mtFluister(){ mt.opRond = null; mt.fase = 'idle'; mtSpeel('fluisteren', 0, true); mt.eind = () => mtIdle(); }
 function mtAanbod(){
   mt.fase = 'aanbod'; mt.opRond = null; mt.flip = playerX() >= mt.x;
   mtSpeel('aanbod_in', 0, true);
-  mtZeg(MT.tekst.aanbod, 1.6);
+  mtStem('aanbod', 0.4);
   mt.eind = () => {
     mtSpeel('kopje');
     mt.eind = () => { mtSpeel('aanbod_terug', MT.terugNaKopje); mt.eind = () => { mt.aangeboden = true; mtIdle(); }; };
@@ -53989,8 +54090,8 @@ function mtAanbod(){
 }
 // het leunen: buigt naar Amir tot ooghoogte, houdt even vast (haar lach komt hier later als geluid), en loopt weer
 function mtLeun(dan){
-  mtSpeel('leunen_in');
-  mt.eind = () => { mt.hold = MT.leunHold; mtZeg(MT.tekst.leun, 0); mt.naHold = () => { mtSpeel('leunen_uit'); mt.eind = dan; }; };
+  mtSpeel('leunen_in'); mtStem('neurie');           // ze neuriet terwijl ze naar hem toe buigt, en loopt daarna neuriend verder
+  mt.eind = () => { mt.hold = MT.leunHold; mt.naHold = () => { mtSpeel('leunen_uit'); mt.eind = dan; }; };
 }
 // alleen het leunen (de sandbox): een paar passen, leunen, en terug in de idle
 function mtLeunKeten(){
@@ -54069,6 +54170,8 @@ function mtStap(dt){
   mt.d += Math.max(-MT.diepte.v * dt, Math.min(MT.diepte.v * dt, mt.dDoel - mt.d));
   if (mt.set === 'draai_a' || mt.set === 'draai_b') mt.d = mt.dDoel;   // de draai bepaalt het zelf, beeld voor beeld
   if (mt.zeg){ mt.zegT += dt; if (mt.zegT > mt.zegNa + mt.zegDuur) mt.zeg = ''; }
+  mtStemStap(dt);
+  if (mt.godT != null){ mt.godT += dt; if (mt.godT > MT_STEM.god.duur) mt.godT = null; }
   if (mt.mistNa > 0){ mt.mistNa -= dt; if (mt.mistNa <= 0){ mt.mistNa = 0; mtMist(); } }
   if (mt.banner > 0) mt.banner = Math.max(0, mt.banner - dt);
   if (mt.fase === 'mist'){
@@ -54116,7 +54219,7 @@ function mtDroomStap(dt){
       if (D.tt >= M.terug) mtTerugWissel();
     } else {
       mt.zwart = Math.max(0, 1 - (D.tt - M.terug) / M.uit);
-      if (mt.zwart <= 0){ D.weg = true; mt.dr = null; mt.fase = 'idle'; mtZeg(D.won ? MT.tekst.win : MT.tekst.verlies, 0.3); }
+      if (mt.zwart <= 0){ D.weg = true; mt.dr = null; mt.fase = 'idle'; if (D.won) mtStem('win', 0.3); else mtZeg(MT.tekst.verlies, 0.3); }
     }
     return;
   }
@@ -54252,8 +54355,8 @@ function mtGaten(g, k){
     gr.addColorStop(0, 'rgba(' + kleur + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + kleur + ',0)');
     g.fillStyle = gr; g.fillRect(p.x * k - R, p.y * k - R, 2 * R, 2 * R);
   };
-  const puls = 0.85 + 0.15 * Math.sin(mt.klok * 1.6), m = 1 + 0.4 * mt.mistK;
-  gat(P.nx, P.voet - 200 * P.u, 330 * P.u * puls * m, MT.licht.groen, 0.55);
+  const god = mtGod(), puls = 0.85 + 0.15 * Math.sin(mt.klok * 1.6), m = 1 + 0.4 * mt.mistK + MT_STEM.god.groen * god;   // de god zwelt het groen op
+  gat(P.nx, P.voet - 200 * P.u, 330 * P.u * puls * m, MT.licht.groen, 0.55 + 0.35 * god);
   gat(P.nx, P.voet - 430 * P.u, 200 * P.u, MT.licht.gezicht, 0.45);
   gat(P.nx, P.voet + 10 * P.u, 260 * P.u, MT.licht.groen, 0.45);
 }
@@ -54409,11 +54512,12 @@ function mtNa(){
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over';
   if (mt.zwart > 0){ ctx.globalAlpha = Math.min(1, mt.zwart); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch); }
   ctx.globalAlpha = 1;
-  // de ballon (haar stem komt later) en E, na het donker zodat hij leesbaar is
+  // de ballon en E, na het donker zodat hij leesbaar is; bij een stemregel bouwt de tekst op met de stem (MT_STEM)
   if (!mt.verborgen && mt.zwart < 0.5){
     ctx.setTransform(T);
-    const P = mtPlek(groundY, scale, cx), kop = P.voet - P.A * MT.tall - 0.05 * P.A;
-    if (mt.zeg && mt.zegT >= mt.zegNa) kivWolk(P.nx, kop, mt.zeg, mt.zegT - mt.zegNa, Math.floor((mt.zegT - mt.zegNa) * MT.cps));
+    const P = mtPlek(groundY, scale, cx), kop = P.voet - P.A * MT.tall - 0.05 * P.A, sb = mt.stem && mtStemBallon();
+    if (sb) kivWolk(P.nx, kop, sb.tekst, sb.t, sb.n);
+    else if (mt.zeg && mt.zegT >= mt.zegNa) kivWolk(P.nx, kop, mt.zeg, mt.zegT - mt.zegNa, Math.floor((mt.zegT - mt.zegNa) * MT.cps));
     else if (mt.fase === 'idle' && mtBij() && !dead) kivWolk(P.nx, kop, 'Press E', 1);
   }
   if (mt.banner > 0){                                  // het amulet is heel (plaatshouder): een banner bovenin
@@ -58216,7 +58320,7 @@ function baasBezig(){
   if (b && b.lvl && b.afzet != null){ const r = bavRust.get(b); if (!(r && r.fase === 'dood')) return true; }
   return false;
 }
-function amirZwijg(){ return praatBezig() || baasBezig(); }
+function amirZwijg(){ return praatBezig() || baasBezig() || mtPraatNu(); }
 function stopRaak(){
   raakKoel = 0; raakVorige = -1;
   for (const a of raakSnd) a.pause();
