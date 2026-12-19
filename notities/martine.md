@@ -101,10 +101,15 @@ Swahili-accent, vorstelijk en kalm, "een godin in een jong lichaam"), Eleven v4,
 - **De ballon loopt gelijk met de stem**: per regel staan in `MT_STEM.regels` de delen van de tekst met hun begin en eind in
   de opname (gemeten met `silencedetect` op de bijgesneden mp3). Binnen een deel komen de letters lineair, in een stilte
   wacht de ballon. De klok is `ac.currentTime` van de stem, zonder geluid de spelklok. Nieuwe opname: de tijden opnieuw meten.
+- **Afstand** (`MT_STEM.afstand`): een lowshelf van -4 dB onder 220 Hz en de droge stem op 0,85, alsof ze een paar meter
+  verderop staat in plaats van tegen je oor.
+- **Nyoka sist** na de opener, het aanbod en de winst (`sis: true`), 0,3 s na het eind van de opname, om en om `mt_sis1.mp3`
+  en `mt_sis2.mp3` (ElevenLabs Sound Effects, Tom koos 19-12-2026 versie 1 en 2 van vier). Niet na het neuriën.
 - **De kelder**: alles gaat door een korte stenen galm (`MT_STEM.galm`, een impulsrespons uit ruis, in code gemaakt), zodat ze
   niet als een studio-opname klinkt.
-- **De god eronder**: het aanbod heeft een octaaf lagere kopie (`ffmpeg ... asetrate=22050,aresample=44100,atempo=2.0`), die
-  vanaf `god.van` (2,0 s, bij "and I show you what it costs") aanzwelt. Op dat moment schudt het beeld, doven de fakkels even
+- **De god eronder**: elke regel heeft een octaaf lagere kopie (`mt_*_god.mp3`, `ffmpeg ... asetrate=22050,aresample=44100,atempo=2.0`)
+  die altijd heel zacht meeklinkt (`MT_STEM.onder`, 0,12): je hoort hem niet bewust, je voelt dat er iets niet klopt. Bij het
+  aanbod (`godMoment`) zwelt hij vanaf `god.van` (2,0 s, bij "and I show you what it costs") aan tot `god.gain`. Op dat moment schudt het beeld, doven de fakkels even
   (`fakDim` in `donkerGatenNa`) en zwelt haar groene licht op (`mtGod`, `mtGaten`).
 - Amir zwijgt zolang ze praat (`mtPraatNu` in `amirZwijg`). Een nieuwe regel stopt de vorige (`mtStem`); `mtReset` en
   `mtVrij` stoppen alles.
