@@ -1,7 +1,7 @@
 # De spullen van Bibi Shani (kalebassen en tegengif)
 
-Status (19-12-2026): ingebouwd en klaar om aan Shani te koppelen. De twee kalebassen en de vier tegengiffen werken (in
-de tas, met R of T), staan in de winkellijst maar zijn onzichtbaar tot haar winkel open is. Shani zelf (frames, plekken,
+Status (20-12-2026): ingebouwd en gekoppeld. In Co-op verkoopt Shani ze met haar kleed en haar stem (zie "Haar kleed en
+het koppelen"); ze gaan in de tas en werken met R of T. Shani zelf (frames, plekken,
 stem, haar plekken in Co-op) staat op de branch `claude/inspiring-euler-qcfnky`: zie `notities/shani.md` daar. Ontwerp en quest: `claude/kruidenvrouw_ontwerp.md`
 in het project.
 
@@ -82,21 +82,31 @@ Afspraken van Tom na het grillen (19-12-2026):
   Ook die is er maar een keer (wie hem het eerst koopt heeft hem), maar hij telt niet mee voor de ene koop per ronde.
 - **Sandbox**: de rij Shani items stopt ze in je tas; Round over telt een ronde af. Proef: `node tools/shani_winkel_test.js [map]`.
 
-## Haar kleed en het koppelen
+## Haar kleed en het koppelen (blok "Bibi Shani verkoopt", 20-12-2026)
 
 `design/shani/kleed.png` (838x646, `SHANI_WAAR.kleed`) is de mantel van Kivuli (`design/kivuli/mantel.png`) omgekleurd met
 `tools/shani_kleed.py`: de petrol stof naar het bruin van haar jurk, de rand met het patroon in het saffraan van haar
-tulband. Zelfde maat, zelfde zes kaartjes op dezelfde plek, dus de haken van de mantel (`kmhaken`, `kivSlots`) passen
-zonder iets te verschuiven. De arm die het kleed ophoudt is donker, dat past ook bij haar.
+tulband. Zelfde maat en zelfde zes kaartjes, dus de haken (`KM.pos`) passen zonder iets te verschuiven.
 
-Wat er bij het koppelen nog moet gebeuren (als Shani live gaat):
-
-0. Bij elk bezoek (elke ronde dat ze er staat) `shaniBezoek(zonderDuka)` aanroepen: de host trekt de twee en stuurt ze rond.
-1. `shaniWinkelAan()` laten zeggen dat haar winkel voor mij open is (nu `shaniWinkelOpen`, altijd false). Dan laat
-   `wkkZichtbaar` haar zes rijen zien (`q.shani`) en kopen werkt al: ze gaan in de tas via `islotWinkelDing`.
-2. Haar scherm: het kleed in plaats van het doek van Duka, op de manier van de mantel van Kivuli (`kivMantelToon`,
-   `#kivmantel`), met `SHANI_WAAR.kleed` als achtergrond en haar voorraad aan de zes haken.
-3. Buiten Co-op ziet de solowinkel alleen `WK_SOLO_WAAR`; moet ze daar ook verkopen, zet haar sleutels erbij.
+- **Het kleed is de mantel van Kivuli met een andere eigenaar.** `mantelVan()` geeft `kiv` of `shaniWaar`; de mantelfuncties
+  (`kivMantelKant`, `kivMantelKeus`, `kivSel`, `kivMantelToets`, `kivMantelToon`) lezen daaruit de haken (`slots`, uit
+  `kivSlots(voorraad)`), de keus (`sel`) en de kant (`kant`, bij haar `shaniMantelKant`: tegenover haar). `kivMantelToon` zet
+  de plaat (mantel of kleed). De klasse `shm` op `#winkelui` verbergt Done (dat is van Kivuli); R doet bij haar niets.
+- **Openen:** haar tweede E (`shaniGesprek` met aanbod) roept `shaniKleedOpen`: alleen in Co-op (`shaniVerkoopt`) en als
+  ze nog iets heeft. `wkkKan` laat het kleed overal open, ook buiten de winkelkamer (zoals Kivuli bij de tempel); het spel
+  loopt door. Dicht: Close, Escape, E, of als ze weggaat of jij verder dan `SHANI_STEM.weg` keer `SHANI.bij` wegloopt
+  (`shaniVerkoopStap`); dan zegt ze gedag (`shaniKleedDicht`).
+- **Haar voorraad per bezoek:** de host roept `shaniBezoek(zonderDuka)` als hij haar een nieuwe plek geeft (`shaniHostStap`,
+  per winkelbezoek en ronde); `zonderDuka` is `C.winkelKiv && !C.winkelKiv.duka`.
+- **Haar stem** (`SHANI_STEM`, `shaniStem(moment, wolk)`, `sounds/shani/`, ElevenLabs, zie de README daar): groet bij de
+  eerste E, aanbod als het kleed opengaat, koop na een aankoop, geengoud bij te weinig goud, een lachje als je een tweede
+  ding wilt, een zucht als iets al weg is of ze niets meer heeft, afscheid als het kleed dichtgaat. In de buurt neuriet ze
+  af en toe (lopend altijd neuriën, in rust een knikkerzak met neuriën, lachje en zucht; `SHANI_STEM.sfeer`). Elk moment
+  met meer regels gaat met een knikkerzak. Wat ze uitspreekt staat ook in haar wolkje, in gewone spelling (het accent
+  zit in de stem): "Come back with heavier pockets", "Go well. Watch the grass", "You will thank me later". Alleen wie bij
+  haar staat hoort het (lokaal, geen bericht), zoals bij Kivuli.
+- **Proef:** `node tools/mptest.js --shani --spelers 2` kijkt na de E's ook het kleed na: dezelfde voorraad bij host en
+  gast, kleed open met haar plaat en haken, een koop van de gast ook bij de host weg, een tweede koop geweigerd, dicht.
 
 ## Omkleuren in de code
 

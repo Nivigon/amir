@@ -64,8 +64,9 @@ bordje van de spelers en het wolkje `kivWolk`). Tom koos op 19-12-2026 (de vier 
   gevochten wordt nooit (Tom, later op 19-12-2026: "niet in het actieve deel"); op The Dye Yard en The Raid een op de drie
   winkelbezoeken, nooit samen met Kivuli.
 - **Binnenkant:** een kruidenkamer met bestaand decor (planken vol spullen met een seed, een raam, een paal; `WINKEL.planken`).
-- **Aanbod:** alleen praten. De eerste E praat (een groet, of een zin van deze plek), de E daarna (binnen `SHANI.gesprekNa`
-  s) is het aanbod met de aanbiedclip en een plaagzin ("Not today, dear..."), nog zonder koop. De zinnen: `SHANI_ZEG`. Dichtbij staat het praatteken "[E] Talk"
+- **Aanbod:** de eerste E praat (een groet met haar stem, of een zin van deze plek), de E daarna (binnen `SHANI.gesprekNa`
+  s) is het aanbod met de aanbiedclip: in Co-op slaat ze haar kleed open (`shaniKleedOpen`, zie "Haar kleed en het koppelen" in
+  `notities/shani-items.md`); heeft ze niets meer, of buiten Co-op, een plaagzin ("Not today, dear...") en een zucht. De zinnen: `SHANI_ZEG`. Dichtbij staat het praatteken "[E] Talk"
   (`praatEWolk`, zie `notities/praatteken.md`).
 - **Lopen:** heen en weer over het hof van de Water Court (`SHANI.dorp.pad`: van 600, bij haar deur, tot 1850), aan elk eind
   even staan, en uit een knikkerzak (1 op 3) halverwege even stil. Staat er iemand bij haar (ook een teamgenoot), dan blijft
@@ -103,4 +104,4 @@ scherm naar jou en praat; de anderen zien haar staan (iemand is bij haar).
   bij de wacht, elke wissel vanuit rust) en `node tools/mptest.js --shani --spelers 2 [--shots map]` (Co-op Ishmul: niet op
   straat, dan in de Water Court de plek gelijk bij host en gast, het hof, E, haar huis, de poortwacht, Duka; met `--kaart dye` of `--kaart raid` de winkel).
 
-Nog niet: verkopen, de quest, een stem, de drukkere idle-varianten.
+Haar stem (`sounds/shani/`, `SHANI_STEM`, `shaniStem`) en haar winkel staan in `notities/shani-items.md`. Nog niet: de quest, de drukkere idle-varianten.

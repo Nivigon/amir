@@ -859,6 +859,22 @@ async function shaniProef(R){
   meld(await G.page.evaluate(() => { eDruk(); return !!shani.gesprek && shani.gesprek.anim === 'aanbieden'; }), 'gast: nog een E, het aanbod (' + await G.page.evaluate(() => shani.zeg) + ')');
   meld(await tot(G.page, () => shani.anim === 'aanbieden', null, 4000), 'gast: de aanbiedclip');
   await wacht(1500); await schiet(G, 'aanbod');
+  // haar kleed (SHANI_WAAR, de koppeling in "Bibi Shani verkoopt"): het aanbod slaat haar kleed open met twee dingen uit
+  // de knikkerzak, bij iedereen dezelfde; wat de gast koopt is ook bij de host weg, en een tweede koop mag niet
+  const vH = await H.page.evaluate(() => shaniWaar.voorraad.join(',')), vG = await G.page.evaluate(() => shaniWaar.voorraad.join(','));
+  meld(vH === vG && vH.split(',').length >= 2, 'haar voorraad is bij iedereen dezelfde (' + vH + ' / ' + vG + ')');
+  meld(await G.page.evaluate(() => shaniWaar.mijnUI && winkelUIAan && winkelUIEl.classList.contains('shm') && kivMantel()), 'gast: haar kleed is open');
+  meld(await G.page.evaluate(() => document.querySelector('#kivmantel .km-bg').getAttribute('src') === SHANI_WAAR.kleed && document.getElementById('kmhaken').children.length === shaniWaar.voorraad.length), 'gast: haar kleed met haar spullen aan de haken');
+  await schiet(G, 'kleed');
+  const koop = await G.page.evaluate(() => {
+    pvp.coop.goud = Math.max(pvp.coop.goud || 0, 200); lives = 1; drawLives();
+    const k = shaniWaar.voorraad.find(x => x !== 'kalebas'); shaniWaar.sel = shaniWaar.slots.indexOf(k); wkkKoop();
+    return { k, weg: !shaniWaar.voorraad.includes(k), tas: islotTas[k] || 0, ander: shaniWaar.voorraad.find(x => x !== 'kalebas') || null };
+  });
+  meld(koop.weg && koop.tas > 0, 'gast: koopt ' + koop.k + ', in zijn tas en weg aan het kleed');
+  meld(await tot(H.page, k => !shaniWaar.voorraad.includes(k), koop.k, 3000), 'host: ' + koop.k + ' is ook bij hem weg');
+  if (koop.ander) meld(await G.page.evaluate(k => mpcWinkelNiet(MPC_WINKEL.find(q => q.k === k)) === 'Shani sells you one thing a round.', koop.ander), 'gast: een tweede ding mag niet deze ronde');
+  meld(await G.page.evaluate(() => { winkelUIDicht(); return !shaniWaar.mijnUI && !winkelUIEl.classList.contains('shm'); }), 'gast: het kleed gaat dicht');
   // naar huis: ze loopt naar haar deur (gevel 3, het losse huis) en gaat naar binnen
   for (const r of R) await r.page.evaluate(() => { world = 2600; ph = terrainH(world); });
   await trek('wc', 'huis');
