@@ -37,7 +37,7 @@ links; `flip` spiegelt hem naar rechts. De lengte telt van zool tot kruin (`AM.f
 
 ## Het verloop (`am.fase`)
 
-`wacht` (rug) -> `draai` zodra hij in beeld is en het level 1 s speelt, met een korte groet -> `idle` met een gouden !
+`wacht` (rug) -> `draai` zodra hij in beeld is en het level 1 s speelt, met een korte groet -> `idle` met het praatteken (`PRAAT`, zie notities/praatteken.md; dichtbij "[E] Talk")
 -> E: `groet` (groet1 de eerste keer, daarna groet2) -> E: `vraag` (de uitdaging in pagina's, dan het keuzemenu, zie
 hieronder) -> Fight!: `lach` -> `spreek`
 (de aankondiging, armen wijd) -> `weg`: hij loopt naar de linker zijpoort (`AM.zij`, het hek gaat open en achter hem
