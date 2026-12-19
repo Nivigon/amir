@@ -53752,21 +53752,25 @@ const MT = {
 const MT_STEM = {
   map: 'sounds/martine/',
   regels: {
-    opener: { f: 'mt_opener.mp3', delen: [['Close de door.', 0, 1.35], ['De Sumu Fog does not like de light.', 2.18, 4.67]] },
-    neurie: { f: 'mt_neurie.mp3', delen: [['Mmm...', 0, 1.95], ['mm-mm...', 2.4, 4.0], ['mmm...', 4.45, 6.0], ['mm-mmm...', 6.45, 7.94]] },
-    aanbod: { f: 'mt_aanbod.mp3', god: 'mt_aanbod_god.mp3', delen: [['Give me what is broken...', 0, 1.77], ['and I show you what it costs.', 2.33, 4.55]] },
-    win: { f: 'mt_win.mp3', delen: [['Wear it close.', 0, 1.48], ['It will remembah you...', 1.72, 3.58], ['and so will I.', 3.74, 6.07], ['Mtoto.', 6.41, 7.3]] }
+    opener: { f: 'mt_opener.mp3', god: 'mt_opener_god.mp3', sis: true, delen: [['Close de door.', 0, 1.35], ['De Sumu Fog does not like de light.', 2.18, 4.67]] },
+    neurie: { f: 'mt_neurie.mp3', god: 'mt_neurie_god.mp3', delen: [['Mmm...', 0, 1.95], ['mm-mm...', 2.4, 4.0], ['mmm...', 4.45, 6.0], ['mm-mmm...', 6.45, 7.94]] },
+    aanbod: { f: 'mt_aanbod.mp3', god: 'mt_aanbod_god.mp3', godMoment: true, sis: true, delen: [['Give me what is broken...', 0, 1.77], ['and I show you what it costs.', 2.33, 4.55]] },
+    win: { f: 'mt_win.mp3', god: 'mt_win_god.mp3', sis: true, delen: [['Wear it close.', 0, 1.48], ['It will remembah you...', 1.72, 3.58], ['and so will I.', 3.74, 6.07], ['Mtoto.', 6.41, 7.3]] }
   },
   na: 1.0,                                       // de ballon blijft zo lang na het eind van de opname
   galm: { duur: 1.2, nat: 0.2, lp: 0.35 },       // de kelder: een korte galm (s), hoeveel ervan, en hoe dof (de staart, 0..1)
-  god: { van: 2.0, in: 0.3, gain: 0.7, nat: 0.6, schud: 0.3, duur: 2.6, fakkel: 0.7, groen: 0.8 }
+  god: { van: 2.0, in: 0.3, gain: 0.7, nat: 0.6, schud: 0.3, duur: 2.6, fakkel: 0.7, groen: 0.8 },
+  onder: 0.12,                                   // de god zit altijd heel zacht onder haar stem: je hoort hem niet, je voelt hem
+  afstand: { hz: 220, bas: -4, droog: 0.85 },    // een paar meter weg: minder bas (lowshelf, dB) en de droge stem iets zachter
+  sis: { f: ['mt_sis1.mp3', 'mt_sis2.mp3'], na: 0.3, gain: 0.6 }   // Nyoka sist na een regel (sis: true), de twee om en om
 };
+let mtSisI = 0;
 let mtStemBuf = {}, mtGalmIR = null;
 function mtStemLaad(){
   const ac = geluidAc(true); if (!ac) return;
   for (const k in MT_STEM.regels){
     const R = MT_STEM.regels[k];
-    for (const f of [R.f, R.god]) if (f && !mtStemBuf[f]){
+    for (const f of [R.f, R.god, ...(R.sis ? MT_STEM.sis.f : [])]) if (f && !mtStemBuf[f]){
       mtStemBuf[f] = 'laadt';
       fetch(MT_STEM.map + f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
         .then(b => ac.decodeAudioData(b)).then(buf => { mtStemBuf[f] = buf; })
@@ -53799,13 +53803,24 @@ function mtStemStart(){
   try {
     const nu = ac.currentTime + 0.02, galm = ac.createConvolver(); galm.buffer = mtGalmIR;
     const nat = ac.createGain(); nat.gain.value = MT_STEM.galm.nat; galm.connect(nat).connect(ac.destination);
-    const b = ac.createBufferSource(); b.buffer = buf; b.connect(ac.destination); b.connect(galm); b.start(nu); s.bron.push(b);
+    const A = MT_STEM.afstand, bas = ac.createBiquadFilter(), droog = ac.createGain();   // de afstand
+    bas.type = 'lowshelf'; bas.frequency.value = A.hz; bas.gain.value = A.bas; droog.gain.value = A.droog;
+    bas.connect(droog).connect(ac.destination); bas.connect(galm);
+    const b = ac.createBufferSource(); b.buffer = buf; b.connect(bas); b.start(nu); s.bron.push(b);
     const gb = R.god && mtStemBuf[R.god];
-    if (gb && gb !== 'laadt'){                   // de god eronder: stil tot god.van, dan zwelt hij aan
+    if (gb && gb !== 'laadt'){                   // de god eronder: altijd heel zacht (onder), bij het god-moment zwelt hij aan
       const G = MT_STEM.god, g = ac.createGain(), gn = ac.createGain(), o = ac.createBufferSource();
-      g.gain.setValueAtTime(0, nu); g.gain.setValueAtTime(0, nu + G.van); g.gain.linearRampToValueAtTime(G.gain, nu + G.van + G.in);
+      g.gain.setValueAtTime(MT_STEM.onder, nu);
+      if (R.godMoment){ g.gain.setValueAtTime(MT_STEM.onder, nu + G.van); g.gain.linearRampToValueAtTime(G.gain, nu + G.van + G.in); }
       gn.gain.value = G.nat; o.buffer = gb; o.connect(g); g.connect(ac.destination); g.connect(gn).connect(galm);
       o.start(nu); s.bron.push(o);
+    }
+    const S = MT_STEM.sis, sb = R.sis && mtStemBuf[S.f[mtSisI % S.f.length]];
+    if (sb && sb !== 'laadt'){                   // Nyoka sist na de regel, om en om de twee
+      mtSisI++;
+      const o = ac.createBufferSource(), g = ac.createGain(); g.gain.value = S.gain;
+      o.buffer = sb; o.connect(g); g.connect(ac.destination); g.connect(galm);
+      o.start(nu + buf.duration + S.na); s.bron.push(o);
     }
     s.ac = ac; s.t0 = nu;
   } catch (e) {}
@@ -53822,7 +53837,7 @@ function mtStemStap(dt){
   if (!s.gestart){ s.gestart = true; mtStemStart(); }
   s.t += dt;
   const t = mtStemTijd(), R = MT_STEM.regels[s.k];
-  if (R.god && !s.god && t >= MT_STEM.god.van){ s.god = true; mt.godT = 0; shake = Math.max(shake, MT_STEM.god.schud); }
+  if (R.godMoment && !s.god && t >= MT_STEM.god.van){ s.god = true; mt.godT = 0; shake = Math.max(shake, MT_STEM.god.schud); }
   if (t > mtStemEind(s.k) + MT_STEM.na) mt.stem = null;
 }
 function mtPraatNu(){ return !!(mt && mt.stem && mt.stem.wacht <= 0 && mtStemTijd() < mtStemEind(mt.stem.k)); }
