@@ -78544,6 +78544,66 @@ function sceneAchter(groundY){
 // Decor met achterWater in PROPS (de diepte van de ommuurde tuin, Stad 22) tekenen we na de stad en voor de fonteinen
 // (waterFonteinTeken): zo staat de castellum ervoor en staat het voor de huizen erachter. Dezelfde maat en plek als in de
 // gewone lus van de props (loop), zodat een plaat met dezelfde x, h en sink precies over zijn voorkant valt
+// ---- het stromende gootje van de ommuurde tuin (GOOT) ----
+// Op verzoek (19-12-2026): het water in de goot van de tuin (wh_tuin, Ishmul en Stad 22) beweegt, licht. Over de plaat
+// heen lopen zachte lichtbanden en een paar glinsteringen de goot af, naar voren (omlaag in beeld), alleen op de
+// waterpixels van de plaat: het masker maken we een keer uit de plaat zelf (blauwgroen, b > r + 40 en g > r + 30). vak:
+// het stuk van de plaat met het water (plaatpixels van tuin.png, 2220 x 1237). Een doorlopende klok
+// (performance.now), dus geen schok; geen filters
+const GOOT = { prop: 'wh_tuin', vak: [1374, 1032, 98, 162], band: 46, snel: 34, glint: 7, alfa: 0.32 };
+let gootMasker = null, gootWerk = null;
+function gootMaskerMaak(pim){
+  const [vx, vy, vw, vh] = GOOT.vak;
+  const sx = pim.naturalWidth / 2220;                // de plaat kan een kleinere versie zijn (klein/)
+  const m = document.createElement('canvas'); m.width = vw; m.height = vh;
+  const mc = m.getContext('2d');
+  mc.drawImage(pim, vx * sx, vy * sx, vw * sx, vh * sx, 0, 0, vw, vh);
+  let d;
+  try { d = mc.getImageData(0, 0, vw, vh); } catch (e){ return false; }
+  const a = d.data;
+  for (let i = 0; i < a.length; i += 4){
+    const w = a[i + 3] > 200 && a[i + 2] > a[i] + 40 && a[i + 1] > a[i] + 30;
+    a[i] = a[i + 1] = a[i + 2] = 255; a[i + 3] = w ? 255 : 0;
+  }
+  mc.putImageData(d, 0, 0);
+  gootWerk = document.createElement('canvas'); gootWerk.width = vw; gootWerk.height = vh;
+  return m;
+}
+// binnen de getransleerde ctx van de prop (zie de lus van de props): pw2 en ph2 zijn de maat van de plaat op het scherm
+function gootTeken(p, pim, pw2, ph2){
+  if (p.kind !== GOOT.prop || !pim || !pim.naturalWidth) return;
+  if (gootMasker === null) gootMasker = gootMaskerMaak(pim);
+  if (!gootMasker) return;                           // de plaat kon niet gelezen worden: dan beweegt het water niet
+  const [vx, vy, vw, vh] = GOOT.vak, t = performance.now() / 1000;
+  const g = gootWerk.getContext('2d');
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, vw, vh);
+  // de lichtbanden: zacht, schuin met de goot mee naar voren
+  const off = (t * GOOT.snel) % GOOT.band;
+  for (let y = -GOOT.band + off; y < vh + GOOT.band; y += GOOT.band){
+    const gr = g.createLinearGradient(0, y - 7, 0, y + 7);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(235,250,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, y - 7, vw, 14);
+  }
+  // de glinsteringen: kleine lichte streepjes, elk op een eigen snelheid en plek
+  g.fillStyle = 'rgba(255,255,255,0.9)';
+  for (let k = 0; k < GOOT.glint; k++){
+    const f = ((t * (0.22 + 0.05 * (k % 3)) + k * 0.381) % 1);
+    const gx = vw * (0.3 + 0.45 * ((k * 0.618) % 1)) + Math.sin(t * 2 + k) * 2;
+    const gy = f * vh, a = Math.sin(Math.PI * f);
+    g.globalAlpha = a * 0.8;
+    g.beginPath(); g.ellipse(gx, gy, 4 + 3 * (k % 2), 1.3, 0, 0, Math.PI * 2); g.fill();
+  }
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'destination-in';    // alleen op het water
+  g.drawImage(gootMasker, 0, 0);
+  const k = pw2 / 2220;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha *= GOOT.alfa;
+  ctx.drawImage(gootWerk, vx * k, vy * (ph2 / 1237), vw * k, vh * (ph2 / 1237));
+  ctx.restore();
+}
 function propsAchterWaterTeken(groundY, scale, cx){
   if (!level || !level.props) return;
   const propTerug = (groundY - edgeCrust(groundY)) * PROP_ACHTER;
@@ -80129,6 +80189,7 @@ function loop(now){
           if (p.flip){ ctx.translate(pw2, 0); ctx.scale(-1, 1); }
           if (!p.far && voetDecorProp(p.kind)) voetSchTeken(src2, 0, 0, pw2, ph2, false);   // contactschaduw (VOETSCH)
           ctx.drawImage(src2, 0, 0, pw2, ph2);
+          if (!p.far) gootTeken(p, src2, pw2, ph2);     // het stromende gootje van de tuin (GOOT)
           hangersTeken(p, def.src, pw2, ph2, ph2 / (def.h * p.scale));   // de hangers aan een savannegebouw (HANGER)
           if (!p.far) dorpRaamTeken(p, pw2, ph2);      // dorpslicht: brandende ramen (DORP)
           if (!p.far) dorpRandTeken(p, src2, pw2, ph2, px2 + pw2 / 2);   // en de lichtrand van de zon (DORP.rand)
