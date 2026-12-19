@@ -1612,8 +1612,9 @@ Door de open boog van de castellum zie je de tuinmuur erachter.
 Grok-posts (voluit, regel 18): de deur in de muur c086bd4f-0be4-4723-a79e-cf8313ae780f, de muur met afgewerkte koppen
 f91dd915-5528-428d-811f-ef243ef80334, de goot 2b573ab6-f12e-4ef4-b865-428dff8e9d28. Kleur van muur en pleister per kanaal
 gelijkgetrokken met de castellum (props gaan niet door de tint). Het water in de goot is omgekleurd naar het spelwater van de
-castellum (74/140/152 tot 196/228/232). Nog niet: het water beweegt niet, de tuin is nog niet in Ishmul zelf (daar: alles
-400 verder, `WC.rechts` en `WC.poortX` mee).
+castellum (74/140/152 tot 196/228/232). Nog niet: het water beweegt niet.
+Update (19-12-2026): de tuin staat nu ook in Ishmul zelf (`MP_ISHMUL_LEVEL`, alles 400 verder, de wacht 200 voor de
+poort): zie "De ommuurde tuin" bij de Water Court in `notities/multiplayer.md`.
 Let op: `STAD_22` staat uitgeschreven als gewoon object. Een kopie via `JSON.parse(JSON.stringify(STAD_18))` in een functie
 kan `tools/levelcheck.py` niet lezen (hij bleef hangen).
 
