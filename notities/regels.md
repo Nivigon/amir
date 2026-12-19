@@ -198,3 +198,9 @@ nieuw onderwerp staat in `notities/index.md`, een nieuw besluit van de opdrachtg
 `python3 tools/docscheck.py` voor je commit en los elke FOUT op. De Stop-hook (`.claude/hooks/docs-bijhouden.sh`) en de
 GitHub-check (`.github/workflows/documentatie.yml`) zijn het vangnet, niet de manier van werken. Was er echt niets te
 documenteren (een kleine bugfix die niets verandert aan hoe iets werkt), zeg dat dan kort.
+
+**21. Wat je in ElevenLabs of Grok maakt, log je.** Op verzoek van de opdrachtgever (19-12-2026): hij wil kunnen
+aantonen dat alles met een betaald abonnement gemaakt is. Alles wat Claude in ElevenLabs maakt (ook wat niet in het
+spel komt) en elk goedgekeurd Grok-beeld krijgt meteen, in dezelfde taak, een regel in `notities/licentielog.md`: datum,
+dienst, wat, bestand, stem of prompt, en de Grok-ID voluit. Wat Claude in ElevenLabs maakt, komt van zijn betaalde
+account. Wat hij zelf maakt, zet je erbij als hij het noemt. Een regel gaat er nooit uit.

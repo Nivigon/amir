@@ -24,6 +24,7 @@ Waar die elkaar tegenspreken, geldt de nieuwste afspraak; wat verouderd is staat
 - Speeranimaties altijd in de Mkuki-skin (zie notities/personages.md). Controleer de outfit voor elke generatie.
 - Claude maakt Grok-voorstellen zelf in Toms Chrome; Tom de prompt geven is alleen de terugvaloptie.
 - Goedgekeurde beelden: stuur Tom de link naar de Grok-pagina; hij downloadt het origineel naar `bron/` (regel 18).
+  Zet het goedgekeurde beeld ook in `notities/licentielog.md` (regel 21).
 - Grote ontwerpresultaten één beeld per bestand tonen, niet verkleind op een contactblad.
 - Eerst laten zien, dan pas de repo in (Tom, 14-12-2026): voorstellen (beelden, contactbladen, gifjes) eerst in de chat,
   en pas na Toms akkoord bronnen uploaden, committen of live zetten.
