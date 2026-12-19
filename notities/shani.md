@@ -65,7 +65,8 @@ bordje van de spelers en het wolkje `kivWolk`). Tom koos op 19-12-2026 (de vier 
   winkelbezoeken, nooit samen met Kivuli.
 - **Binnenkant:** een kruidenkamer met bestaand decor (planken vol spullen met een seed, een raam, een paal; `WINKEL.planken`).
 - **Aanbod:** alleen praten. De eerste E praat (een groet, of een zin van deze plek), de E daarna (binnen `SHANI.gesprekNa`
-  s) is het aanbod met de aanbiedclip en een plaagzin ("Not today, dear..."), nog zonder koop. De zinnen: `SHANI_ZEG`.
+  s) is het aanbod met de aanbiedclip en een plaagzin ("Not today, dear..."), nog zonder koop. De zinnen: `SHANI_ZEG`. Dichtbij staat het praatteken "[E] Talk"
+  (`praatEWolk`, zie `notities/praatteken.md`).
 - **Lopen:** heen en weer over het hof van de Water Court (`SHANI.dorp.pad`: van 600, bij haar deur, tot 1850), aan elk eind
   even staan, en uit een knikkerzak (1 op 3) halverwege even stil. Staat er iemand bij haar (ook een teamgenoot), dan blijft
   ze staan en kijkt ze hem aan.

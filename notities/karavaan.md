@@ -160,7 +160,7 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
   op dezelfde plek een bandiet of een chaser (`heistVervang`, `heistSoortNu` in `heistSpawns`), ook bij de extra leden.
   De hyena's trekken de kar en staan vast aan. Van bandiet en chaser blijft er een aan, en de vervanger staat altijd aan
   (`heistVijKlopt`). Snakes uit: geen zakken op de kar.
-- **De kist op de kar** (`heistKist`, `HEIST.kist`): is het hele konvooi dood, dan gaat de kist open (een gouden ! boven
+- **De kist op de kar** (`heistKist`, `HEIST.kist`): is het hele konvooi dood, dan gaat de kist open (het praatteken, `PRAAT`, boven
   de kar, een wolkje als je ernaast staat). E bij de kar (`heistKistE`) geeft ieder `4 + 2 x d` goud (niveau 1: 6, niveau
   10: 24, daarna verder omhoog); een ronde overleven is 5, een kill 1 tot 3. De host beslist (`{t:'hk'}`, een gast vraagt
   met `{t:'hkE'}`). Is alles dood en de kist nog dicht, dan wacht de ronde er `HEIST.kist.wacht` (15 s) op; daarna blijft

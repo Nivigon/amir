@@ -911,7 +911,7 @@ roept af en toe de arena van Stad 19 (zie `notities/arenameester.md` en ARN).
   `wcOpen` zet `wc.arena`.
 - **In de Water Court**: het bord (`wcBordToon`, `k = 'arena'`) zegt "The arena is calling" met "Ready? Talk to the guard at the arena gate"
   en een pijl naar rechts, tot je bij die wacht staat. De guard aan de straatkant zegt dat de arena roept en neemt geen Ready aan; zijn
-  gouden ! staat dan niet boven hem. Ready zeg je bij de poortwacht (rol `poort`, `arnPoortE` vanuit `wachtPoortE`), net als bij
+  praatteken (`PRAAT`) staat dan niet boven hem. Ready zeg je bij de poortwacht (rol `poort`, `arnPoortE` vanuit `wachtPoortE`), net als bij
   `wcE`: E vraagt het, E nog eens is Ready, Ready is E weer Not ready; zijn wolk (`arnPoortTekst`) telt wie Ready is.
 - **Naar binnen** (`arnGa`, bij de host vanuit `mpcWinkelKlaar`, bij een gast op `arnGa`): `mpcWinkelUit(true)` (Kivuli weg, het rek
   vol, maar de Water Court blijft tot de wissel open en er komt geen pauze), dan een `stadTrapFade` met `vries`: eerst

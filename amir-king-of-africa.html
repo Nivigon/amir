@@ -49092,7 +49092,7 @@ function wachtPoortE(){
   wachtZeg('poort', 'poort');
   return true;
 }
-// het wolkje boven een wacht (wereld-x wx), met het staartje naar zijn hoofd; uitroep: een gouden ! in plaats van tekst
+// het wolkje boven een wacht (wereld-x wx), met het staartje naar zijn hoofd; uitroep: het praatteken (PRAAT) in plaats van tekst
 function wachtWolkTeken(wx, tekst, uitroep, groundY, scale, cx){
   const i = level && level.stadswachten ? level.stadswachten.findIndex(q => q.x === wx) : -1, q = i >= 0 ? level.stadswachten[i] : { x: wx };
   const A = CHAR_H * scale, x = cx + (wx - world);
@@ -49100,12 +49100,7 @@ function wachtWolkTeken(wx, tekst, uitroep, groundY, scale, cx){
   const kop = groundY - ((q.y || 0) + terrainH(wx)) * scale - A * WACHT.tall;
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  if (uitroep && !tekst){
-    const y = kop - 0.32 * A + Math.sin(performance.now() / 260) * 0.03 * A;
-    ctx.font = 'bold ' + Math.round(0.2 * A) + 'px "Bree Serif", Georgia, serif';
-    ctx.lineWidth = Math.max(2, 0.025 * A); ctx.strokeStyle = '#3a2210'; ctx.strokeText('!', x, y);
-    ctx.fillStyle = '#ffd25a'; ctx.fillText('!', x, y);
-  }
+  if (uitroep && !tekst) praatWolkTeken(x, kop - PRAAT.boven * A, A);   // het praatteken (PRAAT)
   if (tekst){
     ctx.font = Math.round(0.1 * A) + 'px "Bree Serif", Georgia, serif';
     // naar links, waar wie met hem praat staat (met zijn naambordje); boven de pluim
@@ -49126,8 +49121,13 @@ function wachtPoortTeken(groundY, scale, cx){
   const q = level.stadswachten[i];
   const w = pvp && pvp.coop ? wcNu() : null;
   if (w && w.arena){ wachtWolkTeken(q.x, arnPoortTekst(), !pvp.coop.mijnKlaar && w.fase === 'open', groundY, scale, cx); return; }   // de arenapoort (ARN_COOP)
-  const t = performance.now() < wachtPoortZeg ? "At this moment you can't go further into Ishmul" : wachtPoortBij() && !(shani.plek === 'poort' && Math.abs(world - shani.x) < Math.abs(world - q.x)) ? 'Press E to talk' : '';   // staat Bibi Shani dichterbij, dan zij (SHANI)
-  if (t) wachtWolkTeken(q.x, t, false, groundY, scale, cx);
+  const zeg = performance.now() < wachtPoortZeg, praatE = !zeg && wachtPoortBij() && !(shani.plek === 'poort' && Math.abs(world - shani.x) < Math.abs(world - q.x)),   // staat Bibi Shani dichterbij, dan zij (SHANI)
+        praatT = praatSinds('poort', praatE);
+  if (zeg) wachtWolkTeken(q.x, "At this moment you can't go further into Ishmul", false, groundY, scale, cx);
+  else if (praatE){                                               // dichtbij: "[E] Talk" (PRAAT), waar zijn wolkje zou wijzen
+    const A = CHAR_H * scale, kop = groundY - ((q.y || 0) + terrainH(q.x)) * scale - A * WACHT.tall;
+    praatEWolk(cx + (q.x - world) - 0.04 * A, kop - 0.12 * A, praatT);
+  }
 }
 const wachtImgs = {};
 let wachtLijst = [], wachtVan = null, wachtPlof = null;
@@ -49428,7 +49428,7 @@ const SHANI_ZEG = {
   aanbod: ["Not today, dear. Come back when the moon is fatter.", "This one? Not for sale. Not yet.",
            "A gourd for every ache... but not for you. Not today."],
   weg: ['Go now, dear. Trouble in the street.'],
-  hint: 'Press E to talk', deur: 'Bibi Shani is home. Press E'
+  deur: 'Bibi Shani is home. Press E'
 };
 const shani = { lv: null, plek: null, naar: undefined, x: 0, h: 0, flip: false, anim: 'idle', p: 0, na: null, a: 0,
   dir: -1, staanT: 0, halfGehad: false, gesprek: null, laatstePraat: -99, vorigPraat: false, wilFlip: null, zeg: '', zegT: 0, xfImg: null, xfT: 0, xfFlip: false,
@@ -49729,8 +49729,9 @@ function shaniTeken(groundY, scale, cx){
     ctx.restore(); nh = b.h * 1.4;
   }
   const kop = voet - A * SHANI.tall - 14 - nh;
-  if (shani.zeg && shani.zegT > 0) kivWolk(nx, kop, shani.zeg, shani.zegT);
-  else if (shaniKanPraten() && !shani.gesprek) kivWolk(nx, kop, SHANI_ZEG.hint, 1);
+  const zegt = shani.zeg && shani.zegT > 0, praatE = !zegt && shaniKanPraten() && !shani.gesprek, praatT = praatSinds('shani', praatE);
+  if (zegt) kivWolk(nx, kop, shani.zeg, shani.zegT);
+  else if (praatE) praatEWolk(nx, kop + 4, praatT);   // dichtbij: "[E] Talk", het praatteken van de wachten (PRAAT)
 }
 // op straat: is ze thuis en is het rustig, dan een wolkje boven haar deur als je ervoor staat
 function shaniDeurTeken(groundY, scale, cx){
@@ -49944,6 +49945,69 @@ function kivWolk(x, y, tekst, t, n){   // n: alleen de eerste n letters (de teks
     ctx.textAlign = 'left';
     amTkDeel(regels, n).forEach((s, i) => { if (s) ctx.fillText(s, mx - ctx.measureText(regels[i]).width / 2, y0 + 8 + i * lh); });
   }
+  ctx.restore();
+}
+// ---- het praatteken (Tom, 19-12-2026) ----
+// Boven wie je kunt aanspreken staat een crème wolkje met een goud ! erin, het staartje naar het hoofd (variant B uit de
+// mock-up). Het eerdere losse gouden ! was te dun en viel weg op de lichte muren; het wolkje heeft een eigen vlak en zegt
+// "praten", zodat het niet lijkt op het rode ! van een vijand die je ziet (SNEAK.wakker). Het deint en wiebelt af en toe.
+// Sta je ernaast, dan springt het open tot het wolkje "[E] Talk" (praatEWolk). Gebruikt door de arenameester (amNaTeken),
+// de stadswachten en de kist op de kar (wachtWolkTeken) en de poortwacht (wachtPoortTeken).
+const PRAAT = {
+  maat: 0.23,          // de hoogte van het wolkje met staartje, in Amir
+  boven: 0.06,         // zo ver (Amir) boven de kruin komt het puntje van het staartje
+  periode: 2.6,        // s: een keer op en neer, dan het wiebelen
+  deins: 4,            // zo ver (eenheden van het wolkje, 50 is de hele hoogte) gaat het omhoog
+  wiebel: 9,           // graden, de eerste uitslag van het wiebelen
+  pop: 0.35            // s: zo lang springt "[E] Talk" open
+};
+const praatWolkPad = typeof Path2D === 'function' ? new Path2D('M14 3 H30 Q41 3 41 14 V28 Q41 39 30 39 H28 L22 47 L16 39 H14 Q3 39 3 28 V14 Q3 3 14 3 Z') : null;
+const praatStreepPad = typeof Path2D === 'function' ? new Path2D('M18 9.5 Q22 7.5 26 9.5 L24.2 25.5 Q22 27.5 19.8 25.5 Z') : null;
+// x, voet: waar het puntje van het staartje uitkomt (schermcoordinaten); A: de lengte van Amir in px
+function praatWolkTeken(x, voet, A){
+  if (!praatWolkPad) return;
+  const s = PRAAT.maat * A / 50, t = (performance.now() / 1000 % PRAAT.periode) / PRAAT.periode;
+  const dy = t < 0.66 ? -Math.sin(Math.PI * t / 0.66) * PRAAT.deins : 0;
+  const w = t > 0.66 && t < 0.92 ? (t - 0.66) / 0.26 : 0, hoek = w ? PRAAT.wiebel * Math.sin(w * 3 * Math.PI) * (1 - w) * Math.PI / 180 : 0;
+  ctx.save();
+  ctx.translate(x, voet); ctx.rotate(hoek); ctx.scale(s, s); ctx.translate(-22, -47 + dy);
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = '#f6e8c8'; ctx.strokeStyle = '#3a2414'; ctx.lineWidth = 3;
+  ctx.fill(praatWolkPad); ctx.stroke(praatWolkPad);
+  ctx.fillStyle = '#f0b429'; ctx.strokeStyle = '#3a2210'; ctx.lineWidth = 2;
+  ctx.fill(praatStreepPad); ctx.stroke(praatStreepPad);
+  ctx.beginPath(); ctx.arc(22, 32, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+// hoe lang (s) iets met naam id al dichtbij staat; aan false zet de klok terug
+const praatSindsT = {};
+function praatSinds(id, aan){
+  if (!aan){ delete praatSindsT[id]; return 0; }
+  if (praatSindsT[id] == null) praatSindsT[id] = performance.now();
+  return (performance.now() - praatSindsT[id]) / 1000;
+}
+// het wolkje "[E] Talk", in de stijl van kivWolk: x, y waar het puntje uitkomt; t: s sinds het verscheen (springt open)
+function praatEWolk(x, y, t){
+  ctx.save();
+  ctx.font = '19px "Bree Serif", Georgia, serif';
+  const k = 22, tw = ctx.measureText('Talk').width, B = 14 + k + 8 + tw + 14, H = 39;
+  const p = Math.min(1, t / PRAAT.pop), c = 2.4, e = 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2);   // even voorbij en terug
+  ctx.globalAlpha *= Math.min(1, p * 3);
+  // binnen beeld houden zoals kivWolk: de ballon schuift naar binnen, het puntje blijft boven de spreker
+  const m = ctx.getTransform(), sx = m.a || 1, links = (0 - m.e) / sx + 10, rechts = (cv.width - m.e) / sx - 10;
+  const schuif = Math.max(links - (x - B / 2), Math.min(0, rechts - (x + B / 2)));
+  ctx.translate(x, y); ctx.scale(0.4 + 0.6 * e, 0.4 + 0.6 * e);
+  const x0 = -B / 2 + Math.max(-B / 2 + 16, Math.min(B / 2 - 16, schuif)), y0 = -H - 12;
+  ctx.fillStyle = 'rgba(246,232,200,0.96)'; ctx.strokeStyle = '#3a2414'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0, y0, B, H, 12); else ctx.rect(x0, y0, B, H);
+  ctx.moveTo(-9, y0 + H); ctx.lineTo(0, y0 + H + 12); ctx.lineTo(9, y0 + H);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(246,232,200,1)'; ctx.fillRect(-8, y0 + H - 3, 16, 4);
+  ctx.fillStyle = '#1e1610'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0 + 14, y0 + (H - k) / 2, k, k, 5); else ctx.rect(x0 + 14, y0 + (H - k) / 2, k, k); ctx.fill();
+  ctx.fillStyle = '#ffe9c4'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('E', x0 + 14 + k / 2, y0 + H / 2 + 1);
+  ctx.fillStyle = '#2e1a0c'; ctx.font = '19px "Bree Serif", Georgia, serif'; ctx.textAlign = 'left';
+  ctx.fillText('Talk', x0 + 14 + k + 8, y0 + H / 2 + 1);
   ctx.restore();
 }
 // ---- Kivuli: de sfeer (Tom, 25-11-2026) ----
@@ -54035,16 +54099,11 @@ function amNaTeken(groundY, scale, cx){
       amPaneel(t, t === kt ? amTkN(kt) : t.length, menu ? { opties: amOpties(), cur: am.cur, klaar: Math.min(1, (am.menuT || 0) / AM_KEUZE.blok) } : null, !menu && amTkKlaar());
       tekst = '';
     }
-    else if (am.fase === 'idle' && amBij() && !tekst) tekst = 'Press E to talk';
-    if (tekst && amLes() && (nx < 0 || nx > W / viewZoom())) amOndertitel(tekst);   // de les: staat hij buiten beeld, dan onderin
+    const praatE = !gesprek && am.fase === 'idle' && amBij() && !tekst, praatT = praatSinds('am', praatE);   // dichtbij: "[E] Talk" (PRAAT)
+    if (praatE) praatEWolk(nx, kop - 10 - nh, praatT);
+    else if (tekst && amLes() && (nx < 0 || nx > W / viewZoom())) amOndertitel(tekst);   // de les: staat hij buiten beeld, dan onderin
     else if (tekst) kivWolk(nx, kop - 10 - nh, tekst, 1, amTkN(tekst));
-    else if (am.fase === 'idle' && !gesprek){                      // een gouden ! zolang hij op je wacht
-      const y = kop - 0.3 * A - nh + Math.sin(performance.now() / 260) * 0.03 * A;
-      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = 'bold ' + Math.round(0.2 * A) + 'px "Bree Serif", Georgia, serif';
-      ctx.lineWidth = Math.max(2, 0.025 * A); ctx.strokeStyle = '#3a2210'; ctx.strokeText('!', nx, y);
-      ctx.fillStyle = '#ffd25a'; ctx.fillText('!', nx, y); ctx.restore();
-    }
+    else if (am.fase === 'idle' && !gesprek) praatWolkTeken(nx, kop - PRAAT.boven * A - nh, A);   // het praatteken zolang hij op je wacht
   } else if (am.zegT > 0 && am.zeg) amOndertitel(am.zeg);          // van de tribune: onder in beeld, als ondertitel
   if (am.bannerT > 0 && am.banner){                                // de melding van de ronde, groot bovenin
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -62996,12 +63055,12 @@ const KOOI = {
   anker: 386,                     // zijn voeten in de sleephouding, canvas-x (gemeten: tussen zijn twee voeten)
   fig: 301,                       // de gebukte sleephouding, kruin tot zool in canvaspixels (gemeten)
   n:   { drag: 29, duw: 28, smash: 31, recovery: 21, stomp: 13, hatch: 19, stomp_out: 2, dood: 24, parry: 11, struggle: 12,
-         bang: 55, bidle: 63, fluit: 65, vecht: 29, vfluit: 29, vloop: 48, vterug: 48, dood_bang: 9 },   // de laatste acht: zonder kooi (KOOI_BANG), alleen geladen als het level ze nodig heeft
+         bidle: 39, fluit: 85, vecht: 61, vfluit: 61, vloop: 47, vterug: 47, dood_bang: 9 },   // de laatste zeven: zonder kooi (KOOI_BANG), alleen geladen als het level ze nodig heeft
   fps: 24,                        // fps_base; het tempo loopt per frame op ticks (de holds zitten daarin)
   impact: 25                      // het frame waarop de kooi de grond raakt (de klap)
 };
 const KOOI_LOOP = { drag: true, duw: true, smash: false, recovery: false, stomp: false, hatch: false, stomp_out: false, dood: false, parry: false, struggle: true,
-                    bang: true, bidle: true, fluit: false, vecht: false, vfluit: false, vloop: true, vterug: true, dood_bang: false };
+                    bidle: true, fluit: false, vecht: false, vfluit: false, vloop: true, vterug: true, dood_bang: false };
 const KOOI_DOOD_SPOED  = 1.3;   // de dood-animatie loopt wat sneller (iets snappier neervallen)
 const KOOI_DOOD_GELUID = 3;     // op dit dood-frame klinkt de doodskreet, zodat hij op de pijnscheut valt en niet op de treffer-flits
 const KOOI_WORSTEL_RAAM = 0.875; // hoe lang de worstel-lus (het kwetsbare worp-raam) loopt voor hij terug naar slepen gaat; gelijk aan het oude herstelvenster (21 frames op 24 fps), zodat de balans gelijk blijft
@@ -63011,7 +63070,7 @@ const KOOI_WORSTEL_RAAM = 0.875; // hoe lang de worstel-lus (het kwetsbare worp-
 const KOOI_SETGEO = { duw: { w: 760, h: 455, ground: 415, anker: 509 }, struggle: { w: 733, h: 499, ground: 416, anker: 428 } };
 // de sets zonder kooi (KOOI_BANG) staan hier ook vast: een sprites.json uit een oude cache kende ze niet, dan tekende
 // het spel ze in het grote kooi-canvas (726 x 648) en werd hij ruim een kwart te groot (Tom, 14-12-2026)
-for (const k of ['bang', 'bidle', 'fluit', 'vecht', 'vfluit', 'vloop', 'vterug']) KOOI_SETGEO[k] = { w: 680, h: 500, ground: 482, anker: 440 };
+for (const k of ['bidle', 'fluit', 'vecht', 'vfluit', 'vloop', 'vterug']) KOOI_SETGEO[k] = { w: 680, h: 500, ground: 482, anker: 440 };
 function kooiGeo(state){ return KOOI_SETGEO[state] || KOOI; }
 // de duw-lus (zijn gevechtsgang nadat de kooi open is): hij duwt de LEGE kooi voor zich uit. De frames zijn
 // ALLEEN de man; de kooi is een losse laag (kooi/kooi.png) die in de tekenlus OVER de man komt, met de
@@ -63038,8 +63097,8 @@ const KOOI_TICKS = {
   // de worstel: 12 frames, lus (15 ticks per ronde, ~0,63 s), de kooi zit vast en hij rukt eraan (ping-pong)
   struggle: [2,1,1,1,1,1,3,1,1,1,1,1],
   // zonder kooi (KOOI_BANG): de echte ticks komen uit sprites.json (tools/kooiman_bang.py)
-  bang: Array(55).fill(1), bidle: Array(63).fill(1), fluit: Array(65).fill(1), vecht: Array(29).fill(1), vfluit: Array(29).fill(1),
-  vloop: Array(48).fill(1), vterug: Array(48).fill(1), dood_bang: Array(9).fill(1)
+  bidle: Array(39).fill(1), fluit: Array(85).fill(1), vecht: Array(61).fill(1), vfluit: Array(61).fill(1),
+  vloop: Array(47).fill(1), vterug: Array(47).fill(1), dood_bang: Array(9).fill(1)
 };
 // uit sprites.json: zo past hij zich aan als de maker de frames, de grondlijn of de holds wijzigt
 fetch(KOOI_META).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
@@ -63053,7 +63112,7 @@ fetch(KOOI_META).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m =>
     if (KOOI_TICKS[k]) KOOI_TICKS[k] = s.frames.map(f => Math.max(1, Math.round(f.ticks || 1)));
     if (s.loop !== undefined) KOOI_LOOP[k] = !!s.loop;
     if (k === 'smash' && s.impact_frame !== undefined) KOOI.impact = s.impact_frame;
-    if (k === 'bang' && s.root_motion_px_per_frame) KOOI_BANG.stap = s.root_motion_px_per_frame;
+    if (k === 'fluit' && s.fluit_frame != null) KOOI_BANG.fluitFrame = s.fluit_frame;
     if (k === 'vloop' && s.root_motion_px_per_frame) KOOI_BANG.vstap = s.root_motion_px_per_frame;
     // een set met een eigen canvas (de worstel): de per-set geometrie overnemen, zodat de maker hem kan bijstellen
     if (Array.isArray(s.canvas) && s.canvas.length === 2){
@@ -63512,19 +63571,20 @@ const KOOI_DUEL = {
 // slaat) verliest zijn kooi in plaats van te sterven. Raak je hem in zijn herstel na de slag, of raak je de kooi met
 // een schildbreker (brekerNu: de Shield Piercer, of de stokken als schildbreker in Test 109), dan slaat de kooi in
 // elkaar: het wrak valt een laag naar achteren (achter de personages, kooiWrakTeken), kantelt om en vervaagt. Hij
-// schrikt en loopt achteruit van je weg (bang, de clip achterstevoren) tot hij op afstand aan de rand van het beeld
-// staat, en blijft daar paraat staan (bidle). Om de zoveel tijd fluit hij op zijn vingers (fluit), wijst naar je
-// en roept "Get him!" (wijs): dan komt er een bandiet uit de rand van het beeld achter hem. Kom je dichtbij, dan loopt
-// hij weer achteruit. Zonder kooi is hij altijd te raken en gaat hij in een klap dood (dood_bang: de dood zonder kooi).
-// De sets: tools/kooiman_bang.py, het wrak tools/kooi_kapot.py, bronnen in enemies/kooiman/bron/bang/.
+// loopt in zijn vechthouding achteruit van je weg (vterug) tot hij op afstand aan de rand van het beeld staat, en
+// fluit daar op zijn vingers (vfluit naar de fluitpose, fluit het blazen, vecht terug): dan komt er een bandiet uit de
+// rand van het beeld achter hem. Daarna wacht hij in de vechthouding (bidle) en fluit om de zoveel tijd opnieuw. Kom je
+// dichtbij, dan schuifelt hij achteruit; loop je weg, dan komt hij naar voren (vloop) tot hij weer in beeld staat.
+// Zonder kooi is hij altijd te raken en gaat hij in een klap dood (dood_bang: de dood zonder kooi).
+// De sets: tools/kooiman_bang.py, het wrak tools/kooi_kapot.py, bronnen in enemies/kooiman/bron/gebogen/.
 const KOOI_BANG = {
-  // 19-12-2026: alles in zijn gebogen houding (tools/kooiman_bang.py). bang: achteruit met de handen omhoog; fluit: de
-  // hand naar de mond; vecht: van het fluiten naar de vechthouding; vfluit: vanuit de vechthouding weer fluiten; bidle:
-  // wachten in de vechthouding; vloop / vterug: naar voren en achteruit in de vechthouding
-  sets: ['bang', 'bidle', 'fluit', 'vecht', 'vfluit', 'vloop', 'vterug', 'dood_bang'],
-  fps: { bang: 24, bidle: 24, fluit: 30, vecht: 24, vfluit: 30, vloop: 22, vterug: 22, dood_bang: 24 },
-  stap: 3.6,           // root motion van bang: canvas-px per frame (uit sprites.json)
-  vstap: 4.9,          // en van vloop / vterug
+  // 19-12-2026 (tweede ronde): gemaakt vanaf zijn eigen slepen-frame, dus net zo kort en gedrongen als met kooi.
+  // vterug / vloop: achteruit en naar voren in de vechthouding; bidle: wachten; vfluit: van de vechthouding naar de
+  // fluitpose; fluit: inademen en hard blazen; vecht: terug naar de vechthouding
+  sets: ['bidle', 'fluit', 'vecht', 'vfluit', 'vloop', 'vterug', 'dood_bang'],
+  fps: { bidle: 24, fluit: 30, vecht: 40, vfluit: 40, vloop: 22, vterug: 22, dood_bang: 24 },
+  vstap: 6.0,          // root motion van vloop / vterug: canvas-px per frame (uit sprites.json)
+  fluitFrame: 49,      // het frame van fluit waarop hij hard blaast: het fluitje en de bandiet (uit sprites.json)
   afstand: 0.4,        // zijn plek: zijn afstand tot Amir, als deel van de zichtbare breedte (aan de rand, in beeld)
   terug: 0.75,         // komt Amir dichter dan afstand maal dit, dan schuifelt hij achteruit (vterug)
   bij: 1.2,            // staat hij verder dan afstand maal dit (Amir liep weg), dan loopt hij naar voren tot hij weer in beeld staat
@@ -63554,7 +63614,7 @@ function kooiBreek(s, heel){
   const voor = s.state === 'duw' ? 343 : 230;             // waar de kooi staat: voor hem (duwen), of neergeslagen voor hem (slag, herstel)
   kooiWrakken.push({ x: s.x + s.face * voor * kS, base: s.base || 0, face: s.face, t: 0, heel: !!heel });
   s.kooiWeg = true; s.snel = false;
-  kooiSet(s, 'bang'); s.eersteFluit = false; s.mijnBan = s.mijnBan || [];
+  kooiSet(s, 'vterug'); s.eersteFluit = false; s.mijnBan = s.mijnBan || [];
   if (s.hpBalk){ s.hp = 1; s.maxHp = 1; }                 // zonder kooi een klap dood, ook met de health-balk
   s.inv = 0.35; s.flash = 0.25; s.knock = (s.x < playerX() ? -1 : 1) * KOOI_KNOCK;
   banClang(s.x); if (!heel) banStemSpeel(kooiBreekSnd, 0.9); kooiPijn();   // de klap op het ijzer, en bij de schildbreker het verbuigende ijzer (kooikraak); de dreun komt als de kooi landt (kooiWrakStap)
@@ -63591,12 +63651,12 @@ function kooiBangStap(s, dt, plats, cliff){
   if (s.roepTekstT > 0) s.roepTekstT -= dt;
   s.mijnBan = (s.mijnBan || []).filter(b => bandieten.includes(b) && b.state !== 'dood');
   const st = s.state;
-  if (st === 'bang' || st === 'vterug'){                  // achteruit (eerst met de handen omhoog, later in de vechthouding)
+  if (st === 'vterug'){                                   // achteruit in de vechthouding, tot hij op zijn plek staat
     kooiAnim(s, dt);
-    const v = (st === 'bang' ? KOOI_BANG.stap : KOOI_BANG.vstap) * KOOI_BANG.fps[st] * kooiScale();
+    const v = KOOI_BANG.vstap * KOOI_BANG.fps.vterug * kooiScale();
     const vast = !kooiMove(s, -naarJe * v * dt, plats, cliff);   // met zijn rug tegen een rand
     if (gap >= ver || vast){
-      if (!s.eersteFluit){ s.eersteFluit = true; kooiSet(s, 'fluit'); s.gefloten = false; }
+      if (!s.eersteFluit){ s.eersteFluit = true; kooiSet(s, 'vfluit'); }
       else kooiSet(s, 'bidle');
     }
     return;
@@ -63607,13 +63667,18 @@ function kooiBangStap(s, dt, plats, cliff){
     if (gap <= ver || !kooiMove(s, naarJe * v * dt, plats, cliff)) kooiSet(s, 'bidle');
     return;
   }
-  if (st === 'fluit' || st === 'vfluit'){                 // de vingers naar de mond; op het laatste frame het fluitje
+  if (st === 'vfluit'){                                   // de vingers naar zijn mond
     kooiAnim(s, dt);
-    if (!s.gefloten && s.frame >= (KOOI.n[st] || 1) - 1){ s.gefloten = true; banStemSpeel(kooiFluitSnd, 0.9); kooiFluitRoep(s, naarJe); }
+    if (s.klaar){ kooiSet(s, 'fluit'); s.gefloten = false; }
+    return;
+  }
+  if (st === 'fluit'){                                    // inademen en hard blazen: op het blaasframe het fluitje en de bandiet
+    kooiAnim(s, dt);
+    if (!s.gefloten && s.frame >= KOOI_BANG.fluitFrame){ s.gefloten = true; banStemSpeel(kooiFluitSnd, 0.9); kooiFluitRoep(s, naarJe); }
     if (s.klaar) kooiSet(s, 'vecht');
     return;
   }
-  if (st === 'vecht'){                                    // de handen zakken naar de vechthouding
+  if (st === 'vecht'){                                    // de hand van zijn mond, terug in de vechthouding
     kooiAnim(s, dt);
     if (s.klaar){ kooiSet(s, 'bidle'); s.roepT = KOOI_BANG.roepElke; }
     return;
@@ -63623,7 +63688,7 @@ function kooiBangStap(s, dt, plats, cliff){
     if (gap < ver * KOOI_BANG.terug && kooiVooruitVrij(s, -naarJe, plats, cliff)){ kooiSet(s, 'vterug'); return; }
     if (gap > ver * KOOI_BANG.bij){ kooiSet(s, 'vloop'); return; }
     s.roepT -= dt;
-    if (s.roepT <= 0 && !dead && s.mijnBan.length < KOOI_BANG.maxBan){ kooiSet(s, 'vfluit'); s.gefloten = false; }
+    if (s.roepT <= 0 && !dead && s.mijnBan.length < KOOI_BANG.maxBan) kooiSet(s, 'vfluit');
     return;
   }
   kooiSet(s, 'bidle');                                    // vangnet: een staat die zonder kooi niet bestaat
@@ -98643,7 +98708,7 @@ function heistKistVan(m){
   if (m.s === 'open'){ heistKist = { st: 'open', goud: m.n }; flashHint('The chest on the cart is open: press E at the cart (+' + m.n + ' gold each)', 3500); }
   else if (m.s === 'leeg') heistKist.st = 'leeg';
 }
-// het wolkje boven de kar: open een gouden !, dichtbij de uitnodiging
+// het wolkje boven de kar: open het praatteken (PRAAT), dichtbij de uitnodiging
 function heistKistTeken(groundY, scale, cx){
   if (!kv || !level || !level.karavaan || !level.karavaan.heist || heistKist.st !== 'open') return;
   wachtWolkTeken(kv.x, heistKistBij() ? 'Loot the chest: press E (+' + heistKist.goud + ' gold)' : '', true, groundY, scale, cx);
@@ -101273,7 +101338,7 @@ function wcZegTekst(){
   if (wcBijDorp() && C.wc.fase === 'open' && !C.mijnKlaar) return C.wc.arena ? 'The arena is calling. Its gate is to the right' : 'Ready for the next round? Press E';
   return '';
 }
-// in de wereld, na het stadsvolk: het wolkje boven de stadswacht op de grens, en zolang je nog niet Ready bent een gouden ! boven hem
+// in de wereld, na het stadsvolk: het wolkje boven de stadswacht op de grens, en zolang je nog niet Ready bent het praatteken (PRAAT) boven hem
 function wcTeken(groundY, scale, cx){
   const w = wcNu(); if (!w) return;
   wachtWolkTeken(WC.dorpX, wcZegTekst(), !pvp.coop.mijnKlaar && w.fase === 'open' && !w.arena, groundY, scale, cx);

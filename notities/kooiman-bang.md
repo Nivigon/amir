@@ -2,7 +2,8 @@
 
 Sinds 14-12-2026, Test 109. Code: de kop "de kooi breekt" bij de kooiman in `amir-king-of-africa.html`
 (`KOOI_BANG`, `kooiKapotZet`, `kooiBreek`, `kooiBangStap`, `kooiFluitRoep`, `kooiSetNaam`, `kooiWrakTeken`, `brekerNu`).
-Sinds 19-12-2026 loopt hij zonder kooi gebogen, net als in zijn andere animaties, en wacht hij in een vechthouding.
+Sinds 19-12-2026 (tweede ronde) is hij zonder kooi net zo kort en gedrongen als met kooi: alle sets zijn gemaakt vanaf
+zijn eigen slepen-frame. Hij loopt in zijn vechthouding achteruit en naar voren, en fluit op zijn vingers.
 
 ## Het verloop
 
@@ -15,12 +16,12 @@ Sinds 19-12-2026 loopt hij zonder kooi gebogen, net als in zijn andere animaties
    stokken iets waard. In beide gevallen valt hij waar de kooi stond, een laag naar achteren (in de decorlaag, achter de
    personages): hij wipt even op, kantelt van Amir af om zijn onderhoek, blijft liggen en vervaagt (`KOOI_BANG.wrak`,
    `k.heel` op het wrak kiest het plaatje).
-4. Hij loopt achteruit met zijn handen omhoog (`bang`) tot hij op `KOOI_BANG.afstand` van Amir staat (in beeld, aan de
-   rand), of met zijn rug tegen een rand staat. Daar fluit hij een keer (`fluit`, de vingers naar zijn mond), en op het
-   laatste frame klinkt het fluitje, roept hij een van zijn zinnen (`KOOI_ROEPLIJN`) en komt er een bandiet uit de rand
-   van het beeld achter hem (`kooiFluitRoep`). Daarna zakken zijn handen naar de vechthouding (`vecht`) en wacht hij
-   daarin (`bidle`).
-5. Vanuit de vechthouding fluit hij elke `roepElke` seconden opnieuw (`vfluit`, dan weer `vecht`), hooguit `maxBan` van
+4. Hij loopt in zijn vechthouding achteruit (`vterug`) tot hij op `KOOI_BANG.afstand` van Amir staat (in beeld, aan
+   de rand), of met zijn rug tegen een rand staat. Daar fluit hij een keer: de vingers naar zijn mond (`vfluit`), diep
+   inademen en hard blazen (`fluit`; op `fluitFrame`, het blaasmoment uit `sprites.json`, klinkt het fluitje, roept hij
+   een van zijn zinnen (`KOOI_ROEPLIJN`) en komt er een bandiet uit de rand van het beeld achter hem, `kooiFluitRoep`),
+   en terug naar de vechthouding (`vecht`). Daarna wacht hij daarin (`bidle`).
+5. Vanuit de vechthouding fluit hij elke `roepElke` seconden opnieuw (`vfluit`, `fluit`, `vecht`), hooguit `maxBan` van
    zijn bandieten tegelijk in leven. Kom je dichter dan `terug` maal de afstand, dan schuifelt hij in de vechthouding
    achteruit (`vterug`). Staat hij verder dan `bij` maal de afstand (Amir liep weg), dan loopt hij in de vechthouding
    naar voren (`vloop`) tot hij weer op zijn plek staat: zo fluit hij nooit buiten beeld bandieten erbij.
@@ -40,7 +41,7 @@ Bij het breken de klap op het ijzer (`banClang`); slaat een schildbreker de kooi
 ijzer en splinterende hout (`sounds/kooikraak.mp3`, `kooiBreekSnd`, ElevenLabs Sound Effects, 19-12-2026, door Tom
 gekozen); als de kooi neerkomt de grondklap van de kooi (`kooiGrondGeluid`, kooihitground); als hij fluit
 zijn eigen zinnen om de beurt, met dezelfde tekst boven zijn hoofd (`KOOI_ROEPLIJN`: "Dinner time!", "Weak boy!",
-"Down you go, Amir!"); bij het fluiten zijn vingerfluit (`sounds/kooifluit.mp3`, ElevenLabs Sound Effects, op het laatste frame van `fluit` en `vfluit`, als zijn vingers in zijn mond zitten); zijn doodskreet bij `dood_bang` al op frame 1 (de pijnscheut zit daar vooraan). Geraakt (ook bij het
+"Down you go, Amir!"); bij het fluiten zijn vingerfluit (`sounds/kooifluit.mp3`, ElevenLabs Sound Effects, op het blaasframe van `fluit`); zijn doodskreet bij `dood_bang` al op frame 1 (de pijnscheut zit daar vooraan). Geraakt (ook bij het
 breken van de kooi, en bij elke kooiman die een treffer overleeft) de pijnkreet van de mannen op zijn lagere toon
 (`kooiPijn`, banditpijn op 0,82). In Test 109 roept hij weer zijn binnenkomer als hij op je af komt (`kooiKapotZet`
 zet `geroepen` niet meer vooraf aan).
@@ -51,19 +52,21 @@ Onder Kooiman de knop **Kooi breekt** (`data-spawn="kooiman_kapot"`): een kooima
 
 ## De art
 
-- `bang`, `fluit`, `vecht`, `vfluit`, `bidle`, `vloop`, `vterug`, `dood_bang` in `enemies/kooiman/`, met de ticks, het
-  canvas (680 x 500, grondlijn 482, anker 440) en de root motion van `bang` en `vloop` in `sprites.json`. Gemaakt met
-  `tools/kooiman_bang.py` uit de goedgekeurde Grok-clips in `enemies/kooiman/bron/gebogen/` (19-12-2026, de ID's voluit
-  in de bestandsnamen en in de kop van het script): de gebogen loop (achterstevoren = achteruit), de fluit (een clip
-  waarin hij zijn hand laat zakken, achterstevoren afgespeeld: zo kreeg Grok de vingers in de mond), van fluiten naar
-  de vechthouding (en terug = `vfluit`), de idle in de vechthouding en de loop in de vechthouding (achterstevoren =
-  `vterug`). De clips zijn op kleur gelijk getrokken met de loop (histogram) en omgekleurd naar het bandietpalet; de
-  maat gaat via gedeelde poses van clip naar clip, de sets sluiten op elkaar aan door ze op de overgangen te verschuiven.
-  De root motion is gemeten aan de staande voet, zodat de voeten niet glijden. `wijs` (het wijzen) is vervallen.
+- `bidle`, `vloop`, `vterug`, `vfluit`, `fluit`, `vecht`, `dood_bang` in `enemies/kooiman/`, met de ticks, het canvas
+  (680 x 500, grondlijn 482, anker 440), de root motion van `vloop` en het blaasframe van `fluit` in `sprites.json`.
+  Gemaakt met `tools/kooiman_bang.py` uit vier goedgekeurde Grok-clips in `enemies/kooiman/bron/gebogen/` (19-12-2026,
+  tweede ronde; de ID's voluit in de bestandsnamen en in de kop van het script): wachten en lopen in de vechthouding,
+  de overgang van de fluitpose naar de vechthouding (achterstevoren = `vfluit`) en de fluitbeweging. De startbeelden
+  komen uit zijn slepen-frame met de kooi eruit (`kooiman_basis_slepen_zonder_kooi.png`), met zijn bouw in elke prompt.
+  In de prompts staat nergens "whistle": dat woord gaf Grok een metalen fluitje; het geluid doet het fluiten.
+- De eerste gebogen ronde (achteruit met de handen omhoog, de eerste fluit) is vervallen: Grok had hem langere benen en
+  een kleiner hoofd gegeven. Sindsdien de vaste keuring: een nieuwe set naast de sets met kooi op spelmaat, en het hoofd
+  gemeten met `tools/kooiman_maat.py` (SIFT op het hoofd tegen slepen en slaan; 1,00 is gelijk). Het script stelt de maat
+  zelf bij tot wachten en het eind van de overgang op 1,00 staan; lopen begint op het frame dat het meest op de
+  vechthouding lijkt, zodat wachten en lopen op elkaar aansluiten. De root motion is gemeten aan de staande voet.
 - Het wrak: `tools/kooi_kapot.py` uit Grok-post `9cc21f92-4d35-4420-a35a-576f39b9d4e2`.
-- Zijn maat (14-12-2026): de clips kwamen ruim 20 procent te klein uit. Gemeten op de breedte van de tulband (duw
-  101 px, herstel 103, slepen 113, slaan 118; de clips 79 tot 86) en per set rechtgezet met `GROOT` in het script, zodat
-  hij zonder kooi even groot is als met.
+- Met kooi zijn herstel en duwen zelf zo'n 12 procent kleiner van hoofd dan slepen en slaan (`kooiman_maat.py`), maar
+  hun voeten en lijf zijn even groot: dat is een verschil in verhouding uit Grok, niet in maat. Niet bijschalen.
 - De geometrie van de sets zonder kooi staat ook vast in `KOOI_SETGEO` in de html: een `sprites.json` uit een
   oude cache kende die sets niet, dan tekende het spel ze in het grote kooi-canvas (726 x 648) en was hij ruim een kwart
   te groot.
