@@ -2,7 +2,7 @@
 
 Status (19-12-2026): ingebouwd en klaar om aan Shani te koppelen. De twee kalebassen en de vier tegengiffen werken (in
 de tas, met R of T), staan in de winkellijst maar zijn onzichtbaar tot haar winkel open is. Shani zelf (frames, plekken,
-stem) staat nog op de branch `claude/shani-mvp`: zie `notities/shani.md` daar. Ontwerp en quest: `claude/kruidenvrouw_ontwerp.md`
+stem, haar plekken in Co-op) staat op de branch `claude/inspiring-euler-qcfnky`: zie `notities/shani.md` daar. Ontwerp en quest: `claude/kruidenvrouw_ontwerp.md`
 in het project.
 
 ## Wat Tom wil (19-12-2026)
@@ -39,7 +39,7 @@ Let op de stijl: de drie kalebassen zijn iets realistischer geschilderd dan `hpp
 spelgrootte (de HUD toont 28 px hoog, in de wereld 0,40 x Amir) valt dat weinig op; vindt Tom het toch te veel, dan een
 edit in Grok met `hppotion.png` als tweede beeld.
 
-## Wat er gebouwd is (blok "de spullen van Bibi Shani", zoek op `SHANI`)
+## Wat er gebouwd is (blok "de spullen van Bibi Shani", zoek op `SHANI_WAAR`)
 
 Afspraken van Tom na het grillen (19-12-2026):
 
@@ -55,11 +55,11 @@ Afspraken van Tom na het grillen (19-12-2026):
 - **In de tas.** Ze zijn ISLOT-dingen (`ISLOT.dingen` en `ISLOT.info` krijgen ze bij het laden): kopen of de sandbox
   stopt ze in `islotTas`, I zet ze in slot R of T, R of T gebruikt ze (`islotToets` geeft ze aan `shaniGebruik`). Ze
   zijn alleen voor jezelf: geen bericht naar het team, geen effect in de wereld. Niet in de kist van een elite (BUIT).
-- **De kalebassen alleen tussen de rondes** (`shaniTussenRonde`): in Co-op Survival en The Heist de fase (`SHANI.rust`:
+- **De kalebassen alleen tussen de rondes** (`shaniTussenRonde`): in Co-op Survival en The Heist de fase (`SHANI_WAAR.rust`:
   wacht, naar de winkel, winkel, klaar; een gast kent de vijanden niet, wel de fase); in een Co-op episode, solo en de
   sandbox: geen levende vijand binnen een half scherm plus twee Amir en geen arena. Mag het niet, dan schudt het slot
   en zegt een hint "Only between rounds" of "Your lives are full" (`shaniNietWaarom`); de kalebas blijft in de tas.
-- **Het tegengif** zet `shaniImm[soort] = SHANI.rondes` (3). Immuun (`shaniImmuun`): in `updateVenom` voor het spuug
+- **Het tegengif** zet `shaniImm[soort] = SHANI_WAAR.rondes` (3). Immuun (`shaniImmuun`): in `updateVenom` voor het spuug
   (`zwart` en `knock`), vooraan in `fosforBijt` (de Stoneglow), en in de charge van de schorpioen. De aanval ketst af:
   geen schade, geen terugstoot, en een zacht randje in de gifkleur om Amir (`shaniAfkets`, `shaniTekenVoor`, 0,5 s).
 - **Rondes tellen** (`shaniRondeOm`): in Co-op als de fase van `golf` weggaat (een ronde voorbij) of van `ep` naar `klaar`
@@ -73,18 +73,18 @@ Afspraken van Tom na het grillen (19-12-2026):
 - **Het tegengif-plaatje**: de dubbele kalebas, voorgekleurd (`voorbeelden/tegengif_dubbel_<gif>.png`); voor de schorpioen
   de vorm met de gekerfde schorpioen. De andere vormen (kantine, flacon) en het sterke tegengif van 5 rondes komen
   eventueel later.
-- **Haar voorraad** (Tom, 19-12-2026, `shani`, `shaniBezoek`, `shaniNiet`, `shaniWegUit`): ze biedt er per bezoek altijd
-  maar **twee** aan (`SHANI.aanbod`), getrokken uit een knikkerzak met alle zes (`kivZak('shani', ...)`), zodat je in drie
+- **Haar voorraad** (Tom, 19-12-2026, `shaniWaar`, `shaniBezoek`, `shaniNiet`, `shaniWegUit`): ze biedt er per bezoek altijd
+  maar **twee** aan (`SHANI_WAAR.aanbod`), getrokken uit een knikkerzak met alle zes (`kivZak('shaniWaar', ...)`), zodat je in drie
   bezoeken alles een keer ziet. Ze heeft er maar **een van elk**: wat iemand koopt is weg, in Co-op voor het hele team
   (bericht `shaniweg`, de host stuurt de voorraad met `shanivoorraad`; geen Undo). Ieder koopt er hooguit **een per ronde**
-  (`shani.koop`, "Shani sells you one thing a round."). **Komt Duka niet na Kivuli** (Ishmul, The Dye Yard en latere levels
+  (`shaniWaar.koop`, "Shani sells you one thing a round."). **Komt Duka niet na Kivuli** (Ishmul, The Dye Yard en latere levels
   met winkels; `kivBesluit` geeft `duka: false`), dan heeft ze ook een gewone kalebas (de Gourd): `shaniBezoek(true)`.
   Ook die is er maar een keer (wie hem het eerst koopt heeft hem), maar hij telt niet mee voor de ene koop per ronde.
-- **Sandbox**: de rij Shani items stopt ze in je tas; Round over telt een ronde af. Proef: `node tools/shani_test.js [map]`.
+- **Sandbox**: de rij Shani items stopt ze in je tas; Round over telt een ronde af. Proef: `node tools/shani_winkel_test.js [map]`.
 
 ## Haar kleed en het koppelen
 
-`design/shani/kleed.png` (838x646, `SHANI.kleed`) is de mantel van Kivuli (`design/kivuli/mantel.png`) omgekleurd met
+`design/shani/kleed.png` (838x646, `SHANI_WAAR.kleed`) is de mantel van Kivuli (`design/kivuli/mantel.png`) omgekleurd met
 `tools/shani_kleed.py`: de petrol stof naar het bruin van haar jurk, de rand met het patroon in het saffraan van haar
 tulband. Zelfde maat, zelfde zes kaartjes op dezelfde plek, dus de haken van de mantel (`kmhaken`, `kivSlots`) passen
 zonder iets te verschuiven. De arm die het kleed ophoudt is donker, dat past ook bij haar.
@@ -95,7 +95,7 @@ Wat er bij het koppelen nog moet gebeuren (als Shani live gaat):
 1. `shaniWinkelAan()` laten zeggen dat haar winkel voor mij open is (nu `shaniWinkelOpen`, altijd false). Dan laat
    `wkkZichtbaar` haar zes rijen zien (`q.shani`) en kopen werkt al: ze gaan in de tas via `islotWinkelDing`.
 2. Haar scherm: het kleed in plaats van het doek van Duka, op de manier van de mantel van Kivuli (`kivMantelToon`,
-   `#kivmantel`), met `SHANI.kleed` als achtergrond en haar voorraad aan de zes haken.
+   `#kivmantel`), met `SHANI_WAAR.kleed` als achtergrond en haar voorraad aan de zes haken.
 3. Buiten Co-op ziet de solowinkel alleen `WK_SOLO_WAAR`; moet ze daar ook verkopen, zet haar sleutels erbij.
 
 ## Omkleuren in de code

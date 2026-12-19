@@ -1,5 +1,5 @@
-// Proefrit voor de spullen van Bibi Shani (SHANI) in de sandbox: de twee kalebassen (alleen zonder vijanden in de buurt,
-// niet als je vol bent) en de vier tegengiffen (immuun voor die soort, 3 rondes). node tools/shani_test.js [map voor afdrukken]
+// Proefrit voor de spullen van Bibi Shani (SHANI_WAAR) in de sandbox: de twee kalebassen (alleen zonder vijanden in de buurt,
+// niet als je vol bent) en de vier tegengiffen (immuun voor die soort, 3 rondes). node tools/shani_winkel_test.js [map voor afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -85,25 +85,25 @@ const srv = http.createServer((q, r) => {
   kijk('zes winkelrijen voor Shani', w.n === 6 && w.dicht === 0, w);
   // haar voorraad: twee per bezoek uit een knikkerzak, in drie bezoeken alle zes; een koop per ronde; weg is weg
   const v = await page.evaluate(() => {
-    kivZakken.shani = null; const gezien = [], paren = [];
-    for (let i = 0; i < 3; i++){ shaniBezoek(); paren.push(shani.voorraad.slice()); gezien.push(...shani.voorraad); }
+    kivZakken.shaniWaar = null; const gezien = [], paren = [];
+    for (let i = 0; i < 3; i++){ shaniBezoek(); paren.push(shaniWaar.voorraad.slice()); gezien.push(...shaniWaar.voorraad); }
     return { paren, alle: new Set(gezien).size };
   });
   kijk('twee verschillende per bezoek, in drie bezoeken alle zes', v.paren.every(p => p.length === 2 && p[0] !== p[1]) && v.alle === 6, v);
   const k = await page.evaluate(() => {
     shaniWinkelOpen = true; shaniBezoek();
     const solo = MPC_WINKEL.filter(q => q.shani).map(q => q.k); WK_SOLO_WAAR.push(...solo);   // de sandbox is geen Co-op: de solowinkel kent haar spullen niet
-    const [a, b] = shani.voorraad, qa = MPC_WINKEL.find(q => q.k === a), qb = MPC_WINKEL.find(q => q.k === b);
-    const ander = MPC_WINKEL.find(q => q.shani && !shani.voorraad.includes(q.k));
+    const [a, b] = shaniWaar.voorraad, qa = MPC_WINKEL.find(q => q.k === a), qb = MPC_WINKEL.find(q => q.k === b);
+    const ander = MPC_WINKEL.find(q => q.shani && !shaniWaar.voorraad.includes(q.k));
     const r = { zichtbaar: [wkkZichtbaar(qa), wkkZichtbaar(qb), wkkZichtbaar(ander)], voor: shaniNiet(qa) };
-    shani.koop = true; shaniWegUit(a);                 // zoals mpcWinkelKoop na een koop
+    shaniWaar.koop = true; shaniWegUit(a);                 // zoals mpcWinkelKoop na een koop
     r.weg = wkkZichtbaar(qa); r.tweede = shaniNiet(qb);
     shaniBezoek(true); const kal = MPC_WINKEL.find(q => q.k === 'kalebas');
-    r.kalebas = wkkZichtbaar(kal) && shani.voorraad.length === 3;
-    shani.koop = true; r.kalebasMagNa = shaniNiet(kal);   // de kalebas telt niet mee voor de ene koop
+    r.kalebas = wkkZichtbaar(kal) && shaniWaar.voorraad.length === 3;
+    shaniWaar.koop = true; r.kalebasMagNa = shaniNiet(kal);   // de kalebas telt niet mee voor de ene koop
     shaniWegUit('kalebas'); r.kalebasWeg = !wkkZichtbaar(kal) && shaniNiet(kal) === 'Someone was quicker. It is gone.';
-    shaniBezoek(false); r.zonderKalebas = !shani.voorraad.includes('kalebas');
-    shaniBezoek(); r.nieuweRonde = shani.koop;
+    shaniBezoek(false); r.zonderKalebas = !shaniWaar.voorraad.includes('kalebas');
+    shaniBezoek(); r.nieuweRonde = shaniWaar.koop;
     shaniWinkelOpen = false; WK_SOLO_WAAR.splice(WK_SOLO_WAAR.length - solo.length);
     return r;
   });
