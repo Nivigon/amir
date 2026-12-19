@@ -1970,3 +1970,12 @@ maar er gaat geen leven af en er komt geen banner. Dat beslist de host; is de de
 host (`dzo`, niet in `MP_DOOR`, per speler in `DSV.net`, opnieuw bij elke `mpCoopStart`). Testers en andere spelers zien geen
 knop en geen melding. Stond een van de twee dit potje aan (`DSV.ooit`), dan stuurt de log van de designer geen `team` mee, zodat
 het potje niet in de highscores komt; een tester in hetzelfde team logt zijn eigen regel wel gewoon.
+
+## Bibi Shani in Co-op (19-12-2026)
+
+De kruidenvrouw staat op Ishmul (ook The Caravan, The Heist en de karavaanrondes: alles met de Water Court, `wcKaart`)
+alleen als de Water Court open is (nooit in het deel waar gevochten wordt): per bezoek in haar huis (gevel 3, het losse
+huis vooraan), lopend over het hof, bij de poortwacht of bij Duka; op The Dye
+Yard en The Raid een op de drie winkelbezoeken bij Duka, nooit samen met Kivuli. De host beslist (`shaniHostStap`) en
+stuurt `{t:'shani'}`. Alles over haar: `notities/shani.md`.
+

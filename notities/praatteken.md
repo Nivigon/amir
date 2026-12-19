@@ -21,7 +21,10 @@ eenheden (`praatWolkPad`, `praatStreepPad`), geschaald op de lengte van Amir.
 - De stadswachten (`wachtWolkTeken` met `uitroep`): de wacht op de grens van de Water Court en de poortwacht van de
   arena zolang je nog niet Ready bent, en de kist op de kar van The Heist (`heistKistTeken`). Hun eigen teksten (zoals
   "Loot the chest" of "The arena is calling") blijven hun gewone wolkje.
-- De poortwacht aan het eind van een stad (`wachtPoortTeken`, rol `poort`): dichtbij "[E] Talk".
+- De poortwacht aan het eind van een stad (`wachtPoortTeken`, rol `poort`): dichtbij "[E] Talk". Staat Bibi Shani
+  dichter bij je dan hij, dan krijgt zij het.
+- Bibi Shani (`shaniTeken`): dichtbij "[E] Talk" boven haar naambordje; wat ze zegt blijft in `kivWolk`, net als het
+  wolkje boven haar deur (`shaniDeurTeken`).
 
 Martine (`mtNaTeken`, alleen de designer) heeft nog haar eigen "Press E" in `kivWolk`.
 
