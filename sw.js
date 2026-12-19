@@ -518,17 +518,19 @@ async function syncAssetVersionNu(manifest) {
     const oudRes = await cache.match(HASHES_KEY);
     const oud = oudRes ? await oudRes.json().catch(() => null) : null;
     if (oud && nieuw) {
-      const keys = await cache.keys();
+      // Niet via cache.keys(): bij een grote cache (de offline-download) gooit Chrome daar "Operation too large", en
+      // dan liep deze bijwerking nooit af en bleven oude sprites voor altijd staan (19-12-2026). De lijst van de vorige
+      // versie zegt al welke bestanden er kunnen staan: die lopen we langs.
       let weg = 0;
-      for (const req of keys) {
-        if (isSleutel(req.url)) continue;
-        const pad = new URL(req.url).pathname;
-        if (nieuw[pad] === undefined || oud[pad] !== nieuw[pad]) {
-          await cache.delete(req);
-          weg++;
-        }
+      const wis = [];
+      for (const pad of Object.keys(oud)) {
+        if (nieuw[pad] === undefined || oud[pad] !== nieuw[pad]) wis.push(new URL(pad, self.location.origin).href);
       }
-      console.log('[sw] nieuwe assetversie ' + manifest.version + ': ' + weg + ' van ' + keys.length + ' bestanden ververst');
+      for (let i = 0; i < wis.length; i += 100) {
+        const uit = await Promise.all(wis.slice(i, i + 100).map((u) => cache.delete(u).catch(() => false)));
+        weg += uit.filter(Boolean).length;
+      }
+      console.log('[sw] nieuwe assetversie ' + manifest.version + ': ' + weg + ' bestanden ververst');
     } else {
       await caches.delete(ASSET_CACHE);
       cache = await caches.open(ASSET_CACHE);
@@ -561,6 +563,22 @@ function syncStart() {
   return syncBezig;
 }
 
+// Welke van deze bestanden er al in de cache staan, als set van paden. Eerst in een keer met cache.keys(); bij een
+// grote cache weigert Chrome dat ("Operation too large"), dan per bestand met cache.match, in groepjes.
+async function aanwezig(cache, assets) {
+  try {
+    return new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
+  } catch (err) {
+    const have = new Set();
+    for (let i = 0; i < assets.length; i += 200) {
+      const stuk = assets.slice(i, i + 200).map((rel) => new URL(rel, self.location));
+      const hits = await Promise.all(stuk.map((u) => cache.match(u.href, { ignoreVary: true }).catch(() => null)));
+      hits.forEach((h, j) => { if (h) have.add(stuk[j].pathname); });
+    }
+    return have;
+  }
+}
+
 /** Hoeveel bytes deze lijst (al gekozen op set, deel en soorten) telt. De lijst heeft per bestand zijn
  *  grootte (manifest.groottes, in de volgorde van manifest.assets); een oude lijst zonder valt terug
  *  op de totalen per set. */
@@ -585,8 +603,7 @@ async function reportStatus(set, deel, soorten) {
     // zijn de assets sinds de vorige keer vervangen, dan hier de oude cache weggooien, zodat de
     // gewone speler na een update verse sprites krijgt in plaats van de oude uit de cache
     const cache = await syncAssetVersion(manifest);
-    const keys = await cache.keys();
-    const have = new Set(keys.map((r) => new URL(r.url).pathname));
+    const have = await aanwezig(cache, assets);
     // Via de URL-parser vergelijken, niet via plakken: bestandsnamen met een
     // spatie staan in de cache als %20 en zouden anders als missend tellen.
     let done = 0;
@@ -662,7 +679,7 @@ async function precacheRonde(set, deel, soorten) {
 
   // Wat er al staat in een keer uit de cache (via de URL-parser, zie reportStatus), zodat een volgende ronde niet
   // duizenden keren cache.match hoeft te doen voor bestanden die er al zijn.
-  const have = new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
+  const have = await aanwezig(cache, assets);
   const queue = assets.filter((rel) => !have.has(new URL(rel, self.location).pathname) && !mislukt.has(rel));
 
   const total = assets.length;
