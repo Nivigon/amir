@@ -62611,12 +62611,12 @@ const KOOI = {
   anker: 386,                     // zijn voeten in de sleephouding, canvas-x (gemeten: tussen zijn twee voeten)
   fig: 301,                       // de gebukte sleephouding, kruin tot zool in canvaspixels (gemeten)
   n:   { drag: 29, duw: 28, smash: 31, recovery: 21, stomp: 13, hatch: 19, stomp_out: 2, dood: 24, parry: 11, struggle: 12,
-         bang: 55, bidle: 63, fluit: 65, vecht: 29, vfluit: 29, vloop: 48, vterug: 48, dood_bang: 9 },   // de laatste acht: zonder kooi (KOOI_BANG), alleen geladen als het level ze nodig heeft
+         bidle: 39, fluit: 85, vecht: 61, vfluit: 61, vloop: 47, vterug: 47, dood_bang: 9 },   // de laatste zeven: zonder kooi (KOOI_BANG), alleen geladen als het level ze nodig heeft
   fps: 24,                        // fps_base; het tempo loopt per frame op ticks (de holds zitten daarin)
   impact: 25                      // het frame waarop de kooi de grond raakt (de klap)
 };
 const KOOI_LOOP = { drag: true, duw: true, smash: false, recovery: false, stomp: false, hatch: false, stomp_out: false, dood: false, parry: false, struggle: true,
-                    bang: true, bidle: true, fluit: false, vecht: false, vfluit: false, vloop: true, vterug: true, dood_bang: false };
+                    bidle: true, fluit: false, vecht: false, vfluit: false, vloop: true, vterug: true, dood_bang: false };
 const KOOI_DOOD_SPOED  = 1.3;   // de dood-animatie loopt wat sneller (iets snappier neervallen)
 const KOOI_DOOD_GELUID = 3;     // op dit dood-frame klinkt de doodskreet, zodat hij op de pijnscheut valt en niet op de treffer-flits
 const KOOI_WORSTEL_RAAM = 0.875; // hoe lang de worstel-lus (het kwetsbare worp-raam) loopt voor hij terug naar slepen gaat; gelijk aan het oude herstelvenster (21 frames op 24 fps), zodat de balans gelijk blijft
@@ -62626,7 +62626,7 @@ const KOOI_WORSTEL_RAAM = 0.875; // hoe lang de worstel-lus (het kwetsbare worp-
 const KOOI_SETGEO = { duw: { w: 760, h: 455, ground: 415, anker: 509 }, struggle: { w: 733, h: 499, ground: 416, anker: 428 } };
 // de sets zonder kooi (KOOI_BANG) staan hier ook vast: een sprites.json uit een oude cache kende ze niet, dan tekende
 // het spel ze in het grote kooi-canvas (726 x 648) en werd hij ruim een kwart te groot (Tom, 14-12-2026)
-for (const k of ['bang', 'bidle', 'fluit', 'vecht', 'vfluit', 'vloop', 'vterug']) KOOI_SETGEO[k] = { w: 680, h: 500, ground: 482, anker: 440 };
+for (const k of ['bidle', 'fluit', 'vecht', 'vfluit', 'vloop', 'vterug']) KOOI_SETGEO[k] = { w: 680, h: 500, ground: 482, anker: 440 };
 function kooiGeo(state){ return KOOI_SETGEO[state] || KOOI; }
 // de duw-lus (zijn gevechtsgang nadat de kooi open is): hij duwt de LEGE kooi voor zich uit. De frames zijn
 // ALLEEN de man; de kooi is een losse laag (kooi/kooi.png) die in de tekenlus OVER de man komt, met de
@@ -62653,8 +62653,8 @@ const KOOI_TICKS = {
   // de worstel: 12 frames, lus (15 ticks per ronde, ~0,63 s), de kooi zit vast en hij rukt eraan (ping-pong)
   struggle: [2,1,1,1,1,1,3,1,1,1,1,1],
   // zonder kooi (KOOI_BANG): de echte ticks komen uit sprites.json (tools/kooiman_bang.py)
-  bang: Array(55).fill(1), bidle: Array(63).fill(1), fluit: Array(65).fill(1), vecht: Array(29).fill(1), vfluit: Array(29).fill(1),
-  vloop: Array(48).fill(1), vterug: Array(48).fill(1), dood_bang: Array(9).fill(1)
+  bidle: Array(39).fill(1), fluit: Array(85).fill(1), vecht: Array(61).fill(1), vfluit: Array(61).fill(1),
+  vloop: Array(47).fill(1), vterug: Array(47).fill(1), dood_bang: Array(9).fill(1)
 };
 // uit sprites.json: zo past hij zich aan als de maker de frames, de grondlijn of de holds wijzigt
 fetch(KOOI_META).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
@@ -62668,7 +62668,7 @@ fetch(KOOI_META).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m =>
     if (KOOI_TICKS[k]) KOOI_TICKS[k] = s.frames.map(f => Math.max(1, Math.round(f.ticks || 1)));
     if (s.loop !== undefined) KOOI_LOOP[k] = !!s.loop;
     if (k === 'smash' && s.impact_frame !== undefined) KOOI.impact = s.impact_frame;
-    if (k === 'bang' && s.root_motion_px_per_frame) KOOI_BANG.stap = s.root_motion_px_per_frame;
+    if (k === 'fluit' && s.fluit_frame != null) KOOI_BANG.fluitFrame = s.fluit_frame;
     if (k === 'vloop' && s.root_motion_px_per_frame) KOOI_BANG.vstap = s.root_motion_px_per_frame;
     // een set met een eigen canvas (de worstel): de per-set geometrie overnemen, zodat de maker hem kan bijstellen
     if (Array.isArray(s.canvas) && s.canvas.length === 2){
@@ -63127,19 +63127,20 @@ const KOOI_DUEL = {
 // slaat) verliest zijn kooi in plaats van te sterven. Raak je hem in zijn herstel na de slag, of raak je de kooi met
 // een schildbreker (brekerNu: de Shield Piercer, of de stokken als schildbreker in Test 109), dan slaat de kooi in
 // elkaar: het wrak valt een laag naar achteren (achter de personages, kooiWrakTeken), kantelt om en vervaagt. Hij
-// schrikt en loopt achteruit van je weg (bang, de clip achterstevoren) tot hij op afstand aan de rand van het beeld
-// staat, en blijft daar paraat staan (bidle). Om de zoveel tijd fluit hij op zijn vingers (fluit), wijst naar je
-// en roept "Get him!" (wijs): dan komt er een bandiet uit de rand van het beeld achter hem. Kom je dichtbij, dan loopt
-// hij weer achteruit. Zonder kooi is hij altijd te raken en gaat hij in een klap dood (dood_bang: de dood zonder kooi).
-// De sets: tools/kooiman_bang.py, het wrak tools/kooi_kapot.py, bronnen in enemies/kooiman/bron/bang/.
+// loopt in zijn vechthouding achteruit van je weg (vterug) tot hij op afstand aan de rand van het beeld staat, en
+// fluit daar op zijn vingers (vfluit naar de fluitpose, fluit het blazen, vecht terug): dan komt er een bandiet uit de
+// rand van het beeld achter hem. Daarna wacht hij in de vechthouding (bidle) en fluit om de zoveel tijd opnieuw. Kom je
+// dichtbij, dan schuifelt hij achteruit; loop je weg, dan komt hij naar voren (vloop) tot hij weer in beeld staat.
+// Zonder kooi is hij altijd te raken en gaat hij in een klap dood (dood_bang: de dood zonder kooi).
+// De sets: tools/kooiman_bang.py, het wrak tools/kooi_kapot.py, bronnen in enemies/kooiman/bron/gebogen/.
 const KOOI_BANG = {
-  // 19-12-2026: alles in zijn gebogen houding (tools/kooiman_bang.py). bang: achteruit met de handen omhoog; fluit: de
-  // hand naar de mond; vecht: van het fluiten naar de vechthouding; vfluit: vanuit de vechthouding weer fluiten; bidle:
-  // wachten in de vechthouding; vloop / vterug: naar voren en achteruit in de vechthouding
-  sets: ['bang', 'bidle', 'fluit', 'vecht', 'vfluit', 'vloop', 'vterug', 'dood_bang'],
-  fps: { bang: 24, bidle: 24, fluit: 30, vecht: 24, vfluit: 30, vloop: 22, vterug: 22, dood_bang: 24 },
-  stap: 3.6,           // root motion van bang: canvas-px per frame (uit sprites.json)
-  vstap: 4.9,          // en van vloop / vterug
+  // 19-12-2026 (tweede ronde): gemaakt vanaf zijn eigen slepen-frame, dus net zo kort en gedrongen als met kooi.
+  // vterug / vloop: achteruit en naar voren in de vechthouding; bidle: wachten; vfluit: van de vechthouding naar de
+  // fluitpose; fluit: inademen en hard blazen; vecht: terug naar de vechthouding
+  sets: ['bidle', 'fluit', 'vecht', 'vfluit', 'vloop', 'vterug', 'dood_bang'],
+  fps: { bidle: 24, fluit: 30, vecht: 40, vfluit: 40, vloop: 22, vterug: 22, dood_bang: 24 },
+  vstap: 6.0,          // root motion van vloop / vterug: canvas-px per frame (uit sprites.json)
+  fluitFrame: 49,      // het frame van fluit waarop hij hard blaast: het fluitje en de bandiet (uit sprites.json)
   afstand: 0.4,        // zijn plek: zijn afstand tot Amir, als deel van de zichtbare breedte (aan de rand, in beeld)
   terug: 0.75,         // komt Amir dichter dan afstand maal dit, dan schuifelt hij achteruit (vterug)
   bij: 1.2,            // staat hij verder dan afstand maal dit (Amir liep weg), dan loopt hij naar voren tot hij weer in beeld staat
@@ -63169,7 +63170,7 @@ function kooiBreek(s, heel){
   const voor = s.state === 'duw' ? 343 : 230;             // waar de kooi staat: voor hem (duwen), of neergeslagen voor hem (slag, herstel)
   kooiWrakken.push({ x: s.x + s.face * voor * kS, base: s.base || 0, face: s.face, t: 0, heel: !!heel });
   s.kooiWeg = true; s.snel = false;
-  kooiSet(s, 'bang'); s.eersteFluit = false; s.mijnBan = s.mijnBan || [];
+  kooiSet(s, 'vterug'); s.eersteFluit = false; s.mijnBan = s.mijnBan || [];
   if (s.hpBalk){ s.hp = 1; s.maxHp = 1; }                 // zonder kooi een klap dood, ook met de health-balk
   s.inv = 0.35; s.flash = 0.25; s.knock = (s.x < playerX() ? -1 : 1) * KOOI_KNOCK;
   banClang(s.x); if (!heel) banStemSpeel(kooiBreekSnd, 0.9); kooiPijn();   // de klap op het ijzer, en bij de schildbreker het verbuigende ijzer (kooikraak); de dreun komt als de kooi landt (kooiWrakStap)
@@ -63206,12 +63207,12 @@ function kooiBangStap(s, dt, plats, cliff){
   if (s.roepTekstT > 0) s.roepTekstT -= dt;
   s.mijnBan = (s.mijnBan || []).filter(b => bandieten.includes(b) && b.state !== 'dood');
   const st = s.state;
-  if (st === 'bang' || st === 'vterug'){                  // achteruit (eerst met de handen omhoog, later in de vechthouding)
+  if (st === 'vterug'){                                   // achteruit in de vechthouding, tot hij op zijn plek staat
     kooiAnim(s, dt);
-    const v = (st === 'bang' ? KOOI_BANG.stap : KOOI_BANG.vstap) * KOOI_BANG.fps[st] * kooiScale();
+    const v = KOOI_BANG.vstap * KOOI_BANG.fps.vterug * kooiScale();
     const vast = !kooiMove(s, -naarJe * v * dt, plats, cliff);   // met zijn rug tegen een rand
     if (gap >= ver || vast){
-      if (!s.eersteFluit){ s.eersteFluit = true; kooiSet(s, 'fluit'); s.gefloten = false; }
+      if (!s.eersteFluit){ s.eersteFluit = true; kooiSet(s, 'vfluit'); }
       else kooiSet(s, 'bidle');
     }
     return;
@@ -63222,13 +63223,18 @@ function kooiBangStap(s, dt, plats, cliff){
     if (gap <= ver || !kooiMove(s, naarJe * v * dt, plats, cliff)) kooiSet(s, 'bidle');
     return;
   }
-  if (st === 'fluit' || st === 'vfluit'){                 // de vingers naar de mond; op het laatste frame het fluitje
+  if (st === 'vfluit'){                                   // de vingers naar zijn mond
     kooiAnim(s, dt);
-    if (!s.gefloten && s.frame >= (KOOI.n[st] || 1) - 1){ s.gefloten = true; banStemSpeel(kooiFluitSnd, 0.9); kooiFluitRoep(s, naarJe); }
+    if (s.klaar){ kooiSet(s, 'fluit'); s.gefloten = false; }
+    return;
+  }
+  if (st === 'fluit'){                                    // inademen en hard blazen: op het blaasframe het fluitje en de bandiet
+    kooiAnim(s, dt);
+    if (!s.gefloten && s.frame >= KOOI_BANG.fluitFrame){ s.gefloten = true; banStemSpeel(kooiFluitSnd, 0.9); kooiFluitRoep(s, naarJe); }
     if (s.klaar) kooiSet(s, 'vecht');
     return;
   }
-  if (st === 'vecht'){                                    // de handen zakken naar de vechthouding
+  if (st === 'vecht'){                                    // de hand van zijn mond, terug in de vechthouding
     kooiAnim(s, dt);
     if (s.klaar){ kooiSet(s, 'bidle'); s.roepT = KOOI_BANG.roepElke; }
     return;
@@ -63238,7 +63244,7 @@ function kooiBangStap(s, dt, plats, cliff){
     if (gap < ver * KOOI_BANG.terug && kooiVooruitVrij(s, -naarJe, plats, cliff)){ kooiSet(s, 'vterug'); return; }
     if (gap > ver * KOOI_BANG.bij){ kooiSet(s, 'vloop'); return; }
     s.roepT -= dt;
-    if (s.roepT <= 0 && !dead && s.mijnBan.length < KOOI_BANG.maxBan){ kooiSet(s, 'vfluit'); s.gefloten = false; }
+    if (s.roepT <= 0 && !dead && s.mijnBan.length < KOOI_BANG.maxBan) kooiSet(s, 'vfluit');
     return;
   }
   kooiSet(s, 'bidle');                                    // vangnet: een staat die zonder kooi niet bestaat
