@@ -12,14 +12,14 @@ Getrimd en genormaliseerd (loudnorm I=-16, mono, 96 kbps). Nog niet ingebouwd: z
 | aanbod_dawa.mp3 | [inviting, warm] Dawa for every bite. Choose. | winkel open, bij `aanbieden` |
 | aanbod_nietdokter.mp3 | [knowing, with a wink] Not doctor. But I have my ways. | winkel open |
 | koop_later.mp3 | [chuckles] Hehe. You will tank me later. | na een aankoop |
+| koop_sawa.mp3 | [cheerful, brisk] Sawa sawa. Go, go. | na een aankoop |
 | geengoud.mp3 | [teasing, amused] Come back wit heavier pockets. | te weinig goud |
 | afscheid.mp3 | [warm, a little knowing] Go well. Watch de grass. | afscheid, winkel dicht |
 | neurie.mp3 | [hums a slow, contented melody, mouth closed] | sfeer: tevreden neuriën (lopen, bij de fontein) |
 | lach.mp3 | [chuckles softly, amused] Hehe. | sfeer: zacht lachje |
 | zucht.mp3 | [sighs contentedly] Ahhh. | sfeer: tevreden zucht (bijvoorbeeld na het vullen van de kalebas) |
 
-Ontbreekt nog: "Sawa sawa. Go, go." (na een aankoop, de tweede regel naast `koop_later`): gemaakt, maar niet
-binnengekomen bij het downloaden.
+Origineel van `koop_sawa.mp3`: `bron/sawasaw.mp3` (door Tom hernoemd bij het uploaden).
 
 Swahili: dawa = medicijn, sawa = oke. Per moment een knikkerzak als er meer dan een regel is (regel 16).
 Na het inbouwen: `python3 tools/gen-offline-manifest.py` draaien (nu nog niet, de frames van Shani staan er ook nog niet in).

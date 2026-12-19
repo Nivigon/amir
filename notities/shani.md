@@ -54,7 +54,7 @@ het zegt).
 
 ## Haar stem
 
-ElevenLabs-stem "Bibi Shani" (Swahili-kustaccent, warm met iets sluws). Tien regels en geluidjes staan in
-`sounds/shani/` met tekst en moment in `sounds/shani/README.md`: twee begroetingen, twee bij het aanbieden, een na een
+ElevenLabs-stem "Bibi Shani" (Swahili-kustaccent, warm met iets sluws). Elf regels en geluidjes staan in
+`sounds/shani/` met tekst en moment in `sounds/shani/README.md`: twee begroetingen, twee bij het aanbieden, twee na een
 aankoop, een bij te weinig goud, een afscheid, en neuriën, een lachje en een zucht voor de sfeer. Per moment met meer
-regels een knikkerzak. "Sawa sawa. Go, go." ontbreekt nog (niet binnengekomen bij het downloaden).
+regels een knikkerzak.
