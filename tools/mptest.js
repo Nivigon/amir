@@ -1059,7 +1059,7 @@ async function arenaProef(R){
   for (const r of R) meld(await tot(r.page, () => pvp.coop.arena && pvp.coop.arena.r === 2 && am && am.bannerT > 0 && /Round 2/.test(am.banner), null, 9000), r.wie + ': de banner Round 2, vanaf de tribune');
   await ronde(2);
   await ronde(3);
-  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open' && !pvp.coop.wc.arena && pvp.coop.inWinkel && !stadTrapFade && Math.abs(world - 4700) < 600, null, 15000), r.wie + ': terug in de Water Court om te winkelen (' + await r.page.evaluate(() => Math.round(world)) + ')');
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open' && !pvp.coop.wc.arena && pvp.coop.inWinkel && !stadTrapFade && Math.abs(world - ARN_COOP.terug) < 600, null, 15000), r.wie + ': terug in de Water Court om te winkelen (' + await r.page.evaluate(() => Math.round(world)) + ')');
   meld(await H.page.evaluate(() => pvp.coop.fase === 'winkel'), 'de host is in de fase winkel');
   meld(await G.page.evaluate(() => !dead && lives >= 1), 'de gast die in de arena neer lag staat weer');
   if (shots) await H.page.screenshot({ path: path.join(shots, 'arena_terug.png') });
