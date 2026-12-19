@@ -911,7 +911,7 @@ roept af en toe de arena van Stad 19 (zie `notities/arenameester.md` en ARN).
   `wcOpen` zet `wc.arena`.
 - **In de Water Court**: het bord (`wcBordToon`, `k = 'arena'`) zegt "The arena is calling" met "Ready? Talk to the guard at the arena gate"
   en een pijl naar rechts, tot je bij die wacht staat. De guard aan de straatkant zegt dat de arena roept en neemt geen Ready aan; zijn
-  gouden ! staat dan niet boven hem. Ready zeg je bij de poortwacht (rol `poort`, `arnPoortE` vanuit `wachtPoortE`), net als bij
+  praatteken (`PRAAT`) staat dan niet boven hem. Ready zeg je bij de poortwacht (rol `poort`, `arnPoortE` vanuit `wachtPoortE`), net als bij
   `wcE`: E vraagt het, E nog eens is Ready, Ready is E weer Not ready; zijn wolk (`arnPoortTekst`) telt wie Ready is.
 - **Naar binnen** (`arnGa`, bij de host vanuit `mpcWinkelKlaar`, bij een gast op `arnGa`): `mpcWinkelUit(true)` (Kivuli weg, het rek
   vol, maar de Water Court blijft tot de wissel open en er komt geen pauze), dan een `stadTrapFade` met `vries`: eerst
@@ -1970,3 +1970,12 @@ maar er gaat geen leven af en er komt geen banner. Dat beslist de host; is de de
 host (`dzo`, niet in `MP_DOOR`, per speler in `DSV.net`, opnieuw bij elke `mpCoopStart`). Testers en andere spelers zien geen
 knop en geen melding. Stond een van de twee dit potje aan (`DSV.ooit`), dan stuurt de log van de designer geen `team` mee, zodat
 het potje niet in de highscores komt; een tester in hetzelfde team logt zijn eigen regel wel gewoon.
+
+## Bibi Shani in Co-op (19-12-2026)
+
+De kruidenvrouw staat op Ishmul (ook The Caravan, The Heist en de karavaanrondes: alles met de Water Court, `wcKaart`)
+alleen als de Water Court open is (nooit in het deel waar gevochten wordt): per bezoek in haar huis (gevel 3, het losse
+huis vooraan), lopend over het hof, bij de poortwacht of bij Duka; op The Dye
+Yard en The Raid een op de drie winkelbezoeken bij Duka, nooit samen met Kivuli. De host beslist (`shaniHostStap`) en
+stuurt `{t:'shani'}`. Alles over haar: `notities/shani.md`.
+

@@ -3039,6 +3039,15 @@
         <button id="sbwachtweg">Weg</button>
       </div>
       <div class="row">
+        <label title="Bibi Shani, de kruidenvrouw (SHANI, notities/shani.md): idle, praten, aanbieden en lopen; E bij haar praat, de tweede E is een aanbod">Bibi Shani</label>
+        <button data-shani="zet" title="zet haar links van Amir neer, naar hem toe (idle)">Shani</button>
+        <button data-shani="loop" title="ze loopt heen en weer (de loop op 0,8x), en blijft staan als je bij haar komt; nog een klik: weer stil">Shani: walk</button>
+        <button data-shani="praat" title="ze praat met Amir (eerst terug naar de rusthouding, dan naar hem toe)">Shani: talk</button>
+        <button data-shani="aanbod" title="ze biedt de kalebas aan (de aanbiedclip, met een plaagzin)">Shani: offer</button>
+        <button data-shani="wacht" title="een stadswacht links van Amir en Shani ernaast, gespiegeld naar hem toe, pratend (zoals bij de poortwacht van de Water Court)">Shani: at guard</button>
+        <button data-shani="weg">Weg</button>
+      </div>
+      <div class="row">
         <label title="rotsen met richels: de rots is achtergrond, de richels zijn beloopbaar en zo diep als de galerij (KOPJE)">Rotsen met richels</label>
         <button data-kopje="kopje" title="een kopje met een kort treetje en een brede richel">Kopje</button>
         <button data-kopje="tafel" title="een tafelrots: een richel naar de platte top, en op de top kun je staan">Tafelrots</button>
@@ -36113,11 +36122,11 @@ spearBtn.onclick = () => { toggleSpear(); cv.focus(); };
 // E, van het toetsenbord en van de knop op de telefoon: eerst de deur uit, anders de speer
 // (en daarin gaat een skelet met een speer weer voor). Zo doen ze altijd hetzelfde.
 function eDruk(){ if (dead) return;   // wie dood ligt (Co-op, wachtend op de revive) pakt niets op: geen speer, geen rek, geen kist
-  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || holstamGatE() || kivTempelE() || jasE() || heistKistE() || wcE() || wachtPoortE() || amE() || mtE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
+  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || holstamGatE() || kivTempelE() || shaniE() || jasE() || heistKistE() || wcE() || wachtPoortE() || amE() || mtE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
 // ligt er iets voor E dat voor de stadstrap gaat: een executie, een skelet, een losse speer of de eerste speer in de grond
 function eSpeerIets(){ return !!exeBij() || !!skeletBij() || !!gaapSpeerBij() || !!losBij() || spearNear(); }
 // Is er iets om E voor te gebruiken? Dan staat de E-knop op de telefoon erbij.
-function eNodig(){ return !!muntBij() || !!holstamGatBij() || !!exeBij() || spearNear() || !!stadTrapBij() || !!binnenEBij() || !!straatPoortBij() || !!pleinPoortBij() || muurVoorDeur(world) || deurVoorDeur(world) || !!skeletBij() || !!losBij() || !!gaapSpeerBij() || tribeHeeft('jackal_fang'); }   // met het mes wissel je altijd (deurVoorDeur: ook voor de zwarte deur de E-knop op de telefoon)
+function eNodig(){ return !!muntBij() || shaniKanPraten() || !!holstamGatBij() || !!exeBij() || spearNear() || !!stadTrapBij() || !!binnenEBij() || !!straatPoortBij() || !!pleinPoortBij() || muurVoorDeur(world) || deurVoorDeur(world) || !!skeletBij() || !!losBij() || !!gaapSpeerBij() || tribeHeeft('jackal_fang'); }   // met het mes wissel je altijd (deurVoorDeur: ook voor de zwarte deur de E-knop op de telefoon)
 
 let showBoxes = false;
 const boxBtn = document.getElementById('boxbtn');
@@ -45862,6 +45871,7 @@ function binnenEBij(px = world){
   const sc = nowScale(), hier = binnenBij(px), V = BINNEN.vang, world = px;   // tijdens het tekenen is world de camera: geef dan playerX() mee
   if (!hier){
     for (const b of binnenLijst()) for (const d of binnenDeuren(b)){   // een kamer zonder deur naar buiten heeft er geen
+      if (b.shani && !shaniHuisOpen()) continue;     // het huis van Bibi Shani: alleen als zij thuis is en het rustig is (SHANI)
       const v = binnenDeurV(d), dm = stadDeurMaat({ gevel: d.gevel, verdieping: v }, sc); if (!dm) continue;
       const vloer = stadDeurVloer({ gevel: d.gevel, verdieping: v }, sc); if (vloer === null) continue;   // geen galerij voor de deur
       if (Math.abs(world - dm.cx) < V && Math.abs(ph - vloer) < 12){
@@ -49105,7 +49115,7 @@ function wachtPoortE(){
   wachtZeg('poort', 'poort');
   return true;
 }
-// het wolkje boven een wacht (wereld-x wx), met het staartje naar zijn hoofd; uitroep: een gouden ! in plaats van tekst
+// het wolkje boven een wacht (wereld-x wx), met het staartje naar zijn hoofd; uitroep: het praatteken (PRAAT) in plaats van tekst
 function wachtWolkTeken(wx, tekst, uitroep, groundY, scale, cx){
   const i = level && level.stadswachten ? level.stadswachten.findIndex(q => q.x === wx) : -1, q = i >= 0 ? level.stadswachten[i] : { x: wx };
   const A = CHAR_H * scale, x = cx + (wx - world);
@@ -49113,12 +49123,7 @@ function wachtWolkTeken(wx, tekst, uitroep, groundY, scale, cx){
   const kop = groundY - ((q.y || 0) + terrainH(wx)) * scale - A * WACHT.tall;
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  if (uitroep && !tekst){
-    const y = kop - 0.32 * A + Math.sin(performance.now() / 260) * 0.03 * A;
-    ctx.font = 'bold ' + Math.round(0.2 * A) + 'px "Bree Serif", Georgia, serif';
-    ctx.lineWidth = Math.max(2, 0.025 * A); ctx.strokeStyle = '#3a2210'; ctx.strokeText('!', x, y);
-    ctx.fillStyle = '#ffd25a'; ctx.fillText('!', x, y);
-  }
+  if (uitroep && !tekst) praatWolkTeken(x, kop - PRAAT.boven * A, A);   // het praatteken (PRAAT)
   if (tekst){
     ctx.font = Math.round(0.1 * A) + 'px "Bree Serif", Georgia, serif';
     // naar links, waar wie met hem praat staat (met zijn naambordje); boven de pluim
@@ -49139,8 +49144,13 @@ function wachtPoortTeken(groundY, scale, cx){
   const q = level.stadswachten[i];
   const w = pvp && pvp.coop ? wcNu() : null;
   if (w && w.arena){ wachtWolkTeken(q.x, arnPoortTekst(), !pvp.coop.mijnKlaar && w.fase === 'open', groundY, scale, cx); return; }   // de arenapoort (ARN_COOP)
-  const t = performance.now() < wachtPoortZeg ? "At this moment you can't go further into Ishmul" : wachtPoortBij() ? 'Press E to talk' : '';
-  if (t) wachtWolkTeken(q.x, t, false, groundY, scale, cx);
+  const zeg = performance.now() < wachtPoortZeg, praatE = !zeg && wachtPoortBij() && !(shani.plek === 'poort' && Math.abs(world - shani.x) < Math.abs(world - q.x)),   // staat Bibi Shani dichterbij, dan zij (SHANI)
+        praatT = praatSinds('poort', praatE);
+  if (zeg) wachtWolkTeken(q.x, "At this moment you can't go further into Ishmul", false, groundY, scale, cx);
+  else if (praatE){                                               // dichtbij: "[E] Talk" (PRAAT), waar zijn wolkje zou wijzen
+    const A = CHAR_H * scale, kop = groundY - ((q.y || 0) + terrainH(q.x)) * scale - A * WACHT.tall;
+    praatEWolk(cx + (q.x - world) - 0.04 * A, kop - 0.12 * A, praatT);
+  }
 }
 const wachtImgs = {};
 let wachtLijst = [], wachtVan = null, wachtPlof = null;
@@ -49394,6 +49404,382 @@ function wachtTeken(groundY, scale, cx){
     persLicht(fr, lx, voet - WACHT.ground * k, lw, WACHT.h * k, f, q.x, vloer, WACHT.tall * A, groundY, scale, cx);
   }
 }
+// ---- Bibi Shani, de kruidenvrouw (Tom, 19-12-2026; notities/shani.md) ----
+// Een reizende kruidenvrouw, warm en een tikje ondoorgrondelijk. MVP: ze staat, loopt en praat; ze verkoopt nog niets
+// (bij een aanbod speelt de aanbiedclip met een plaagzin). Waar ze is beslist de host per ronde of bezoek uit een
+// knikkerzak (regel 16, shaniHostStap) en stuurt hij ({t:'shani'}): op Ishmul (en de varianten met de Water Court) alleen
+// in de Water Court, nooit in het deel waar gevochten wordt: in haar huis (gevel 3, het losse huis vooraan, met E naar
+// binnen), lopend over het hof, bij de poortwacht (gespiegeld naar hem toe, pratend) of bij Duka als Kivuli er niet is; op The
+// Dye Yard en The Raid een op de drie winkelbezoeken bij Duka, nooit samen met Kivuli. De sandbox zet haar neer met de
+// knoppen onder Bibi Shani (plek 'sb').
+// Clips (karakters/shani/, tools/shani_knip.py): idle (lus), praat (heen en terug), aanbieden (lus, rust op 0, 48, 106),
+// loop (lus op 0,8x, stop op een beeld met de voeten bij elkaar). Elke clip begint in de rusthouding: van de ene naar de
+// andere gaat ze eerst terug naar een rustbeeld (shaniNaRust), nooit een sprong; uit de loop (zijaanzicht) een korte
+// crossfade (xf). Praten (E) is per speler: bij jou draait ze naar je toe (spiegelen) en praat ze, op je scherm.
+const SHANI = {
+  dir: 'karakters/shani/', w: 299, h: 420, ground: 401, fig: 391, ax: 168, tall: 1.3,   // tall: zo lang als de stadswacht (WACHT.tall)
+  anims: {
+    idle:      { map: 'idle', idx: duIdx(0, 46), fps: 12, rust: [0] },
+    praat:     { map: 'praat', idx: kivPP(0, 41), fps: 12, rust: [0] },          // heen en terug: geen naad
+    aanbieden: { map: 'aanbieden', idx: duIdx(0, 111), fps: 12, rust: [0, 48, 106], vooruit: true },   // twee keer aanbieden per lus
+    loop:      { map: 'loop', idx: duIdx(0, 15), fps: 12 * 0.8, stop: [4, 8, 11] }   // 0,8x (Tom); stop: de voeten bij elkaar
+  },
+  pas: 14.9,          // doekpixels per loopbeeld, gemeten aan de staande voet (tools/shani_knip.py): de vooruitgang
+  terugFps: 24,       // terug naar de rusthouding: zo snel loopt de clip (de kortste kant op; aanbieden altijd vooruit)
+  xf: 0.22,           // de crossfade tussen de loop (zijaanzicht) en de rest (driekwart)
+  inUit: 0.6,         // zo lang (s) duurt verschijnen of verdwijnen bij een andere plek
+  bij: 190,           // zo dichtbij (wereld) voor E, en in het dorp blijft ze dan staan
+  praatT: [3.6, 4.6], aanbodT: 3.6,   // zo lang praat ze na E, en zo lang biedt ze aan (dan het eerstvolgende rustbeeld)
+  gesprekNa: 12,      // binnen zoveel s na het vorige praten is de volgende E een aanbod
+  dorp: { pad: { l: 600, r: 1850 }, rust: [2.5, 4.5], half: [true, false, false], stil: [1.6, 3], sync: 2 },
+  poort: { dx: -1.0, praat: [6, 10], stil: [2.5, 4.5], wachtKans: [true, false] },   // dx: in Amir links van de poortwacht
+  winkel: { dx: 400 },        // in de winkel: zo ver rechts van de toonbank (winkel.x), aan de klantkant
+  huis: { gevel: 3, kamer: { r: -29400, l: -30900 }, dx: 600 },   // haar kamer: na de kelder (WC.kelder) en voor de arena (ARN_COOP, vanaf -31000), en waar ze staat vanaf links
+  // de knikkerzakken (regel 16): in de Water Court per bezoek, en in de winkel van The Dye Yard en The Raid
+  zak: { wc: ['huis', 'dorp', 'poort', 'duka'], winkel: [true, false, false] },
+  naam: { tekst: 'Bibi Shani', kleur: '#e8b04a' },
+  frames: null
+};
+// wat ze zegt (Engels in het spel), per moment uit een knikkerzak
+const SHANI_ZEG = {
+  groet: ["Ah, a strong one. Stand still a moment, child.", "I am no doctor. But I have my little remedies.",
+          "Bibi Shani sees you. Bibi Shani sees everyone.", "Breathe, child. You fight like the river: too fast."],
+  dorp: ["The fountains talk, if you listen. Mostly about fish.", "Walk slowly. The herbs know when you hurry."],
+  huis: ["Mind the jars, dear. Some of them bite.", "Come in, come in. Don't touch the red one."],
+  poort: ["He guards the gate. I guard his stomach.", "Don't tell him what was in his tea."],
+  duka: ["Duka keeps the shop. I keep the secrets.", "His prices make me dizzy. My herbs fix that."],
+  aanbod: ["Not today, dear. Come back when the moon is fatter.", "This one? Not for sale. Not yet.",
+           "A gourd for every ache... but not for you. Not today."],
+  weg: ['Go now, dear. Trouble in the street.'],
+  deur: 'Bibi Shani is home. Press E'
+};
+const shani = { lv: null, plek: null, naar: undefined, x: 0, h: 0, flip: false, anim: 'idle', p: 0, na: null, a: 0,
+  dir: -1, staanT: 0, halfGehad: false, gesprek: null, laatstePraat: -99, vorigPraat: false, wilFlip: null, zeg: '', zegT: 0, xfImg: null, xfT: 0, xfFlip: false,
+  wisselT: 0, syncT: 0, poortT: 0, sb: null, ctx: '' };
+function shaniLaad(){
+  if (SHANI.frames) return;
+  SHANI.frames = {};
+  for (const k in SHANI.anims){
+    const A = SHANI.anims[k]; if (SHANI.frames[A.map]) continue;
+    SHANI.frames[A.map] = [];
+    for (const i of new Set(A.idx)) SHANI.frames[A.map][i] = zetBron(new Image(), SHANI.dir + A.map + '/' + A.map + '_' + pad2(i) + '.png', () => {});
+  }
+}
+// bij het laden van een level: haar kamer (Ishmul), of een winkel in Co-op (The Dye Yard, The Raid)
+function shaniLaadLevel(lv){
+  const L = (lv && lv.binnen) || [];
+  if (L.some(b => b.shani) || (typeof pvp !== 'undefined' && pvp && pvp.coop && L.some(b => b.winkel))) shaniLaad();
+}
+const shaniRnd = (a, b) => a + Math.random() * (b - a);
+function shaniFrameNr(){ const A = SHANI.anims[shani.anim], n = A.idx.length; return A.idx[((Math.floor(shani.p) % n) + n) % n]; }
+function shaniBeeld(anim, nr){
+  const A = SHANI.anims[anim], F = SHANI.frames && SHANI.frames[A.map], im = F && F[nr];
+  if (imgReady(im)) return im;
+  const f0 = SHANI.frames && SHANI.frames.idle && SHANI.frames.idle[0];   // nog niet geladen: haar rusthouding
+  return imgReady(f0) ? f0 : null;
+}
+// een andere clip, vanaf zijn begin (de rusthouding); xf: met een crossfade van wat er stond
+function shaniWissel(anim, xf){
+  if (xf){ shani.xfImg = shaniBeeld(shani.anim, shaniFrameNr()); shani.xfT = shani.wisselT = xf; shani.xfFlip = shani.flip; }
+  shani.anim = anim; shani.p = 0;
+}
+// het dichtste rustbeeld (als plek in idx) en de kant op: { pos, kant } (kant 1 vooruit, -1 achteruit)
+function shaniNaRust(){
+  const A = SHANI.anims[shani.anim], n = A.idx.length, p = ((shani.p % n) + n) % n;
+  let best = null;
+  for (let i = 0; i < n; i++){
+    if (!A.rust.includes(A.idx[i])) continue;
+    const v = (i - p + n) % n, t = (p - i + n) % n;
+    if (!best || v < best.d) best = { pos: i, kant: 1, d: v };
+    if (!A.vooruit && t < best.d) best = { pos: i, kant: -1, d: t };
+  }
+  return best;
+}
+// in de rusthouding (net gewisseld): naar waar ze heen wil kijken
+function shaniDraai(){ if (shani.wilFlip != null && shani.anim !== 'loop') shani.flip = shani.wilFlip; }
+// de clips laten lopen: na is de clip die ze wil; staat ze in een andere, dan eerst terug naar rust (of uit de loop:
+// door tot de voeten bij elkaar staan), dan pas wisselen. Geeft terug hoeveel ze loopt (de loop schuift haar op)
+function shaniAnimStap(dt){
+  if (shani.xfT > 0) shani.xfT = Math.max(0, shani.xfT - dt);
+  const A = SHANI.anims[shani.anim], n = A.idx.length, wil = shani.na || shani.anim;
+  const draai = shani.anim !== 'loop' && shani.wilFlip != null && shani.wilFlip !== shani.flip;   // omdraaien (spiegelen) ook alleen in rust
+  if (wil !== shani.anim || draai){
+    if (shani.anim === 'loop'){                      // uit de loop: op het eerstvolgende beeld met de voeten bij elkaar
+      const oud = Math.floor(shani.p); shani.p += dt * A.fps;
+      for (let k = oud + 1; k <= Math.floor(shani.p); k++) if (A.stop.includes(A.idx[k % n])){ shani.p = k; shaniWissel(wil, SHANI.xf); shaniDraai(); return true; }
+      shani.p %= n;
+      return true;
+    }
+    const r = shaniNaRust(), v = (A.vooruit ? A.fps * 1.5 : SHANI.terugFps) * dt;
+    if (!r || v >= r.d){ if (r) shani.p = r.pos; shaniWissel(wil, wil === 'loop' ? SHANI.xf : 0.1); shaniDraai(); return false; }
+    shani.p = ((shani.p + r.kant * v) % n + n) % n;
+    return false;
+  }
+  shani.p = (shani.p + dt * A.fps) % n;
+  return shani.anim === 'loop';
+}
+// haar loopsnelheid in wereld per s: de staande voet (pas doekpixels per beeld) op haar maat op het scherm
+function shaniV(){ const A = SHANI.anims.loop; return SHANI.pas * (CHAR_H * nowScale() * SHANI.tall / SHANI.fig) * A.fps; }
+// ---- waar ze is ----
+function shaniKaart(){
+  if (typeof pvp === 'undefined' || !pvp || !pvp.coop || pvp.coop.ep || pvp.dw || !pvp.regels || !level) return null;
+  if (wcKaart()) return 'ishmul';
+  const k = pvp.regels.kaart;
+  if ((k === 'dye' && level.name === MP_COOP_LEVEL.name) || (k === 'raid' && level.name === MP_RAID_LEVEL.name)) return 'winkel';
+  return null;
+}
+function shaniWinkel(){ return binnenLijst().find(b => b.winkel) || null; }
+function shaniKamer(){ return binnenLijst().find(b => b.shani) || null; }
+function shaniPoortQ(){ const L = (level && level.stadswachten) || []; return L.find(q => q.rol === 'poort') || L.find(q => q.rol === 'sbpoort') || null; }
+// de deur van haar huis op straat: { x, h } of null
+function shaniDeur(){
+  const b = shaniKamer(); if (!b) return null;
+  const d = { gevel: b.gevel, verdieping: 0 }, sc = nowScale(), dm = stadDeurMaat(d, sc); if (!dm) return null;
+  const v = stadDeurVloer(d, sc); return { x: dm.cx, h: v !== null ? v : dm.vloer };
+}
+// een levende vijand ergens in het level? Dan is haar deur dicht (en wie binnen is moet naar buiten)
+function shaniVijand(){
+  for (const lijst of [bandieten, schildmannen, kooimannen, kruisbogen, zweepmannen, hyenas, reinieren, snakes, scorps, jasusis]){
+    for (const e of lijst || []){
+      if (!e || e.dead || e.dood || e.hp <= 0 || e.state === 'dood' || e.state === 'dead' || e.state === 'weg' || e.vrede) continue;
+      return true;
+    }
+  }
+  return false;
+}
+function shaniHuisOpen(){ return shani.plek === 'huis' && shani.naar === undefined && shani.a > 0.5 && !shaniVijand(); }
+// de plek waar ze staat als ze er is: x, h, flip
+function shaniPlaats(plek){
+  const A = CHAR_H * nowScale();
+  if (plek === 'huis'){ const b = shaniKamer(); if (!b) return null; const x = b.l + SHANI.huis.dx; return { x, h: binnenVloer(x, 0), flip: true }; }   // naar de deur toe
+  if (plek === 'duka'){ const b = shaniWinkel(); if (!b) return null; const x = b.winkel.x + SHANI.winkel.dx; return { x, h: binnenVloer(x, 0), flip: false }; }   // naar de toonbank
+  if (plek === 'poort'){ const q = shaniPoortQ(); if (!q) return null; const x = q.x + SHANI.poort.dx * A; return { x, h: (q.y || 0) + terrainH(x), flip: true }; }   // gespiegeld naar hem toe
+  if (plek === 'dorp'){ const d = shaniDeur(), P = SHANI.dorp.pad, x = d ? d.x : (P.l + P.r) / 2; return { x, h: terrainH(x), flip: false }; }   // ze komt haar huis uit
+  if (plek === 'sb' && shani.sb) return { x: shani.sb.x, h: binnenVloer(shani.sb.x, shani.sb.h + 1), flip: !!shani.sb.flip };
+  return null;
+}
+// naar een andere plek (de host besliste, of de sandbox): eerst weg (uit het dorp naar haar huis loopt ze eerst naar de deur)
+function shaniNaar(plek){
+  if (plek === (shani.naar !== undefined ? shani.naar : shani.plek)) return;
+  if (!shani.plek || shani.a <= 0){ shaniZetNu(plek); return; }
+  shani.naar = plek;
+}
+function shaniZetNu(plek){
+  shani.plek = plek || null; shani.naar = undefined; shani.gesprek = null; shani.xfT = 0; shani.zeg = ''; shani.zegT = 0;
+  if (!plek) return;
+  shaniLaad();
+  const P = shaniPlaats(plek); if (!P){ shani.plek = null; return; }
+  shani.x = P.x; shani.h = P.h; shani.flip = P.flip; shani.wilFlip = P.flip; shani.a = 0; shani.anim = 'idle'; shani.p = 0; shani.na = 'idle';
+  shani.staanT = plek === 'dorp' ? 0.8 : 0; shani.dir = -1; shani.halfGehad = false; shani.poortT = shaniRnd(1, 3);
+}
+// ---- de host beslist ----
+function shaniZak(naam, lijst){ return kivZak('shani_' + naam, lijst); }
+function shaniHostStap(dt){
+  if (typeof pvp === 'undefined' || !pvp || !pvp.coop || !pvp.host) return;
+  const K = shaniKaart();
+  if (!K){ if (shani.plek && shani.plek !== 'sb') shaniNaar(null); shani.ctx = ''; return; }
+  const C = pvp.coop;
+  const ctx = (C.inWinkel ? (K === 'ishmul' ? (wcNu() ? 'wc' : 'geen') : 'winkel') : 'straat') + ':' + C.ronde;
+  if (ctx !== shani.ctx){
+    shani.ctx = ctx;
+    let p = null;
+    if (ctx.startsWith('wc')){                       // nooit samen met Kivuli: dan de volgende knikker
+      p = shaniZak('wc', SHANI.zak.wc);
+      for (let i = 0; i < 4 && p === 'duka' && (C.winkelKiv || kiv.aan); i++) p = shaniZak('wc', SHANI.zak.wc);
+      if (p === 'duka' && (C.winkelKiv || kiv.aan)) p = 'poort';
+    }
+    else if (ctx.startsWith('winkel')) p = !(C.winkelKiv || kiv.aan) && shaniZak('winkel', SHANI.zak.winkel) ? 'duka' : null;
+    shaniNaar(p); shani.syncT = 0;
+  }
+  if ((shani.syncT -= dt) <= 0){
+    shani.syncT = SHANI.dorp.sync;
+    const p = shani.naar !== undefined ? shani.naar : shani.plek;
+    pvpZend({ t: 'shani', p: p || 0, x: Math.round(shani.x), d: shani.dir, w: shani.plek === 'dorp' && shani.anim === 'loop' ? 1 : 0 });
+  }
+}
+// een gast: wat de host zegt
+function shaniNetIn(m){
+  const p = m.p || null;
+  if (p !== (shani.naar !== undefined ? shani.naar : shani.plek)) shaniNaar(p);
+  else if (shani.plek === 'dorp' && shani.naar === undefined && typeof m.x === 'number'){
+    const d = m.x - shani.x; shani.x = Math.abs(d) > 160 ? m.x : shani.x + d * 0.5; if (m.w) shani.dir = m.d;
+  }
+}
+// ---- wie is bij haar ----
+function shaniIemandBij(){
+  const r = SHANI.bij * 1.2;
+  if (!dead && Math.abs(playerX() - shani.x) < r && Math.abs(ph - shani.h) < 40) return playerX();
+  if (typeof pvp !== 'undefined' && pvp && pvp.coop) for (const p of pvpAnderen()){
+    const g = pvp.anders[p].g; if (!g.d && typeof g.x === 'number' && Math.abs(g.x - shani.x) < r && Math.abs((g.h || 0) - shani.h) < 40) return g.x;
+  }
+  return null;
+}
+function shaniKanPraten(){
+  return !!(shani.plek && shani.naar === undefined && shani.a > 0.6 && !dead && onGround
+            && Math.abs(world - shani.x) < SHANI.bij && Math.abs(ph - shani.h) < 14);
+}
+// E bij haar: de eerste keer (of na een tijdje) praat ze, daarna biedt ze aan (nog zonder koop: een plaagzin)
+function shaniE(){
+  if (!shaniKanPraten()) return false;
+  if (shani.plek === 'poort'){ const q = shaniPoortQ(); if (q && Math.abs(world - q.x) < Math.abs(world - shani.x)) return false; }   // dichter bij de wacht: die is aan de beurt
+  const nu = performance.now() / 1000, aanbod = shani.vorigPraat && nu - shani.laatstePraat < SHANI.gesprekNa;   // na praten: een aanbod
+  shani.vorigPraat = !aanbod; shani.laatstePraat = nu;
+  shaniGesprek(aanbod, world);
+  return true;
+}
+// begin een gesprek met wie op x staat: praten (een groet, of iets van deze plek) of het aanbod
+function shaniGesprek(aanbod, x){
+  const z = aanbod ? 'aanbod' : SHANI_ZEG[shani.plek] && shaniZak('plekzin', [true, false]) ? shani.plek : 'groet';
+  const t = aanbod ? SHANI.aanbodT : shaniRnd(SHANI.praatT[0], SHANI.praatT[1]);
+  shani.gesprek = { anim: aanbod ? 'aanbieden' : 'praat', t, naar: x, viaRust: shani.anim === (aanbod ? 'aanbieden' : 'praat') };
+  shani.zeg = kivZak('shani_zeg_' + z, SHANI_ZEG[z]); shani.zegT = t + 1.2;
+}
+// ---- elk beeld ----
+function shaniStap(dt){
+  if (shani.lv !== level){ shani.lv = level; shaniZetNu(null); shani.ctx = ''; shani.sb = null; }
+  shaniHostStap(dt);
+  if (!shani.plek) return;
+  if (shani.zegT > 0) shani.zegT -= dt;
+  // naar een andere plek: in het dorp eerst naar haar deur, dan vervagen; daarna op de nieuwe plek weer verschijnen
+  if (shani.naar !== undefined){
+    shani.gesprek = null;
+    const d = shani.plek === 'dorp' && shani.naar === 'huis' ? shaniDeur() : null;
+    if (d && Math.abs(shani.x - d.x) > 12){ shaniLoopNaar(dt, d.x); return; }
+    shani.na = 'idle'; shaniAnimStap(dt);
+    shani.a = Math.max(0, shani.a - dt / SHANI.inUit);
+    if (shani.a <= 0) shaniZetNu(shani.naar);
+    return;
+  }
+  shani.a = Math.min(1, shani.a + dt / SHANI.inUit);
+  shaniBinnenUit();
+  // in gesprek (E): eerst terug naar rust, dan naar de speler gedraaid, praten of aanbieden
+  const G = shani.gesprek;
+  if (G){
+    shani.wilFlip = G.naar > shani.x;                // naar de speler toe (spiegelen gebeurt in de rusthouding)
+    if (G.viaRust){                                  // ze deed dit al (bij de poortwacht): eerst terug naar rust, dan opnieuw
+      shani.na = 'idle'; shaniAnimStap(dt); if (shani.anim === 'idle') G.viaRust = false; return;
+    }
+    shani.na = G.anim; shaniAnimStap(dt);
+    if (shani.anim === G.anim && (G.t -= dt) <= 0){ shani.gesprek = null; shani.na = 'idle'; shani.staanT = Math.max(shani.staanT, 1.5); }
+    return;
+  }
+  if (shani.plek === 'dorp') return shaniDorpStap(dt);
+  if (shani.plek === 'poort') return shaniPoortStap(dt);
+  if (shani.plek === 'sb' && shani.sb && shani.sb.pad) return shaniDorpStap(dt, shani.sb.pad);
+  const P = shaniPlaats(shani.plek); if (P){ shani.x = P.x; shani.h = P.h; shani.wilFlip = P.flip; }
+  shani.na = 'idle'; shaniAnimStap(dt);
+}
+// lopen naar x (wereld), met de loop; geeft true als ze er is
+function shaniLoopNaar(dt, x){
+  const dx = x - shani.x;
+  if (shani.anim !== 'loop'){ shani.na = 'loop'; shaniAnimStap(dt); if (shani.anim !== 'loop') return false; }
+  shani.na = 'loop'; shani.flip = dx > 0; shani.wilFlip = null;   // de bron kijkt naar links
+  shaniAnimStap(dt);
+  const s = shaniV() * dt;
+  if (Math.abs(dx) <= s){ shani.x = x; return true; }
+  shani.x += Math.sign(dx) * s;
+  const hd = binnenVloer(shani.x, shani.h + 30); shani.h += (hd - shani.h) * Math.min(1, dt * 12);   // de opstapjes op en af
+  return false;
+}
+// het hof van de Water Court (dorp): heen en weer tussen pad.l en pad.r, aan elk eind even staan, en soms halverwege (knikkerzak); staat er
+// iemand bij haar, dan blijft ze staan en kijkt ze hem aan
+function shaniDorpStap(dt, pad){
+  const P = pad || SHANI.dorp.pad, bij = shaniIemandBij();
+  if (bij != null){
+    shani.na = 'idle'; shani.wilFlip = bij > shani.x; shaniAnimStap(dt);
+    shani.staanT = Math.max(shani.staanT, SHANI.dorp.stil[0]);
+    return;
+  }
+  if (shani.staanT > 0){ shani.na = 'idle'; shani.wilFlip = null; shaniAnimStap(dt); if (shani.anim === 'idle') shani.staanT -= dt; return; }
+  const doel = shani.dir < 0 ? P.l : P.r, midden = (P.l + P.r) / 2;
+  const voor = shani.x;
+  if (shaniLoopNaar(dt, doel)){
+    shani.dir = -shani.dir; shani.halfGehad = false;
+    shani.staanT = shaniRnd(SHANI.dorp.rust[0], SHANI.dorp.rust[1]); shani.na = 'idle';
+    return;
+  }
+  if (!shani.halfGehad && (voor - midden) * (shani.x - midden) <= 0 && voor !== shani.x){
+    shani.halfGehad = true;
+    if (shaniZak('half', SHANI.dorp.half)){ shani.staanT = shaniRnd(SHANI.dorp.stil[0], SHANI.dorp.stil[1]); shani.na = 'idle'; }
+  }
+}
+// bij de poortwacht: gespiegeld naar hem toe, afwisselend praten en even stil; soms doet hij er iets bij (een variatie)
+function shaniPoortStap(dt){
+  const P = shaniPlaats('poort'); if (P){ shani.x = P.x; shani.h = P.h; }
+  shani.wilFlip = true;                              // naar hem toe (ook weer na een gesprek)
+  if ((shani.poortT -= dt) <= 0){
+    if (shani.na === 'praat'){ shani.na = 'idle'; shani.poortT = shaniRnd(SHANI.poort.stil[0], SHANI.poort.stil[1]); }
+    else {
+      shani.na = 'praat'; shani.poortT = shaniRnd(SHANI.poort.praat[0], SHANI.poort.praat[1]);
+      const q = shaniPoortQ(), i = q ? level.stadswachten.indexOf(q) : -1;
+      if (i >= 0 && shaniZak('wacht', SHANI.poort.wachtKans)) wachtPraat(i);
+    }
+  }
+  if (shani.na !== 'praat' && shani.na !== 'idle') shani.na = 'idle';
+  shaniAnimStap(dt);
+}
+// sta ik in haar kamer terwijl haar deur dicht moet (een vijand, of ze is weg)? Dan naar buiten, voor haar deur
+function shaniBinnenUit(){
+  const b = binnenBij(world); if (!b || !b.shani || stadTrapFade || dead) return;
+  if (shaniHuisOpen()) return;
+  const d = shaniDeur(); if (!d) return;
+  stadTrapFade = { t: 0, gewisseld: false, doel: { x: d.x - 30, h: d.h, face: -1 }, T: BINNEN.fade, binnen: true };
+  if (shani.plek === 'huis' && shaniVijand()) flashHint('Bibi Shani: ' + SHANI_ZEG.weg[0], 2600);
+}
+// ---- tekenen: op de laag van de stadswacht, met zijn schaduw en licht ----
+function shaniTeken(groundY, scale, cx){
+  if (!shani.plek || shani.a <= 0.01) return;
+  const fr = shaniBeeld(shani.anim, shaniFrameNr()); if (!fr) return;
+  const A = CHAR_H * scale, k = A * SHANI.tall / SHANI.fig, nx = cx + (shani.x - world);
+  if (nx < -W || nx > W / viewZoom() + W) return;
+  const voet = groundY - shani.h * scale + 0.02 * A;
+  ctx.save(); ctx.globalAlpha *= shani.a;
+  zonEllips(nx, voet, 0.2 * A, 0.025 * A, 1, SHANI.tall * A, shani.x, shani.h);   // ZON_ELLIPS
+  const teken = (im, f, al) => { ctx.save(); ctx.translate(nx, voet); if (f) ctx.scale(-1, 1); ctx.globalAlpha *= al;
+    ctx.drawImage(im, -SHANI.ax * k, -SHANI.ground * k, SHANI.w * k, SHANI.h * k); ctx.restore(); };
+  const xf = shani.xfT > 0 && shani.xfImg ? shani.xfT / shani.wisselT : 0;
+  teken(fr, shani.flip, 1 - xf * 0.999);
+  if (xf) teken(shani.xfImg, shani.xfFlip, xf);
+  ctx.restore();
+  const lw = SHANI.w * k, lx = shani.flip ? nx + SHANI.ax * k - lw : nx - SHANI.ax * k;   // het licht op haar (PLICHT), zoals bij de wacht
+  persLicht(fr, lx, voet - SHANI.ground * k, lw, SHANI.h * k, shani.flip, shani.x, shani.h, SHANI.tall * A, groundY, scale, cx, shani.a);
+  // haar naam, en wat ze zegt (of de hint)
+  let nh = 0;
+  if (typeof mpNaamBak === 'function'){
+    const fs = Math.max(12, Math.round(17 * scale / 0.7)), b = mpNaamBak(SHANI.naam.tekst, fs, SHANI.naam.kleur), y = voet - A * SHANI.tall - b.h * 0.85;
+    ctx.save(); ctx.globalAlpha *= shani.a;
+    ctx.drawImage(b.c, nx - b.bw / 2 - 1 / DPR, y - b.h / 2 - 1 / DPR, b.c.width / DPR, b.c.height / DPR);
+    ctx.restore(); nh = b.h * 1.4;
+  }
+  const kop = voet - A * SHANI.tall - 14 - nh;
+  const zegt = shani.zeg && shani.zegT > 0, praatE = !zegt && shaniKanPraten() && !shani.gesprek, praatT = praatSinds('shani', praatE);
+  if (zegt) kivWolk(nx, kop, shani.zeg, shani.zegT);
+  else if (praatE) praatEWolk(nx, kop + 4, praatT);   // dichtbij: "[E] Talk", het praatteken van de wachten (PRAAT)
+}
+// op straat: is ze thuis en is het rustig, dan een wolkje boven haar deur als je ervoor staat
+function shaniDeurTeken(groundY, scale, cx){
+  if (binnenBij(world) || !shaniHuisOpen()) return;
+  const d = shaniDeur(); if (!d || Math.abs(playerX() - d.x) > 1.6 * CHAR_H * nowScale() || Math.abs(ph - d.h) > 40) return;
+  const A = CHAR_H * scale;
+  kivWolk(cx + (d.x - world), groundY - d.h * scale - BINNEN.deurAmir * A - 6, SHANI_ZEG.deur, 1);
+}
+// ---- de sandbox (de knoppen onder Bibi Shani) ----
+function sbShani(wat){
+  const A = CHAR_H * nowScale();
+  if (wat === 'weg'){ shaniZetNu(null); shani.sb = null; cv.focus(); return; }
+  shaniLaad();
+  if (wat === 'zet' || !shani.plek){ shani.sb = { x: Math.round(playerX() - 1.6 * A), h: ph, flip: true }; shaniZetNu('sb'); }
+  if (wat === 'loop'){ const x = shani.x; shani.sb.pad = shani.sb.pad ? null : { l: Math.round(x - 2.5 * A), r: Math.round(x + 0.5 * A) }; shani.staanT = 0; shani.dir = -1; }
+  if (wat === 'praat' || wat === 'aanbod') shaniGesprek(wat === 'aanbod', playerX());
+  if (wat === 'wacht'){                              // een wacht (rol sbpoort) links van Amir en zij gespiegeld naar hem toe
+    if (!level.stadswachten) level.stadswachten = [];
+    level.stadswachten = level.stadswachten.filter(q => q.rol !== 'sbpoort');
+    level.stadswachten.push({ x: Math.round(playerX() - 2.6 * A), houding: 'wacht', rol: 'sbpoort' });
+    wachtLaadLevel(level); wachtBouw();
+    shani.sb = null; shaniZetNu('poort');
+  }
+  cv.focus();
+}
 // ---- Kivuli bij de tempel van The Raid (Tom, 02-12-2026) ----
 // Op The Raid komt Kivuli niet in de winkel (kivBesluit geeft daar null), maar staat hij soms tijdens een ronde achteraan
 // op het plateau van de tempel, voor de linkerkant van het heiligdom. Even vaak als in de winkel: aan het begin van een
@@ -49582,6 +49968,69 @@ function kivWolk(x, y, tekst, t, n){   // n: alleen de eerste n letters (de teks
     ctx.textAlign = 'left';
     amTkDeel(regels, n).forEach((s, i) => { if (s) ctx.fillText(s, mx - ctx.measureText(regels[i]).width / 2, y0 + 8 + i * lh); });
   }
+  ctx.restore();
+}
+// ---- het praatteken (Tom, 19-12-2026) ----
+// Boven wie je kunt aanspreken staat een crème wolkje met een goud ! erin, het staartje naar het hoofd (variant B uit de
+// mock-up). Het eerdere losse gouden ! was te dun en viel weg op de lichte muren; het wolkje heeft een eigen vlak en zegt
+// "praten", zodat het niet lijkt op het rode ! van een vijand die je ziet (SNEAK.wakker). Het deint en wiebelt af en toe.
+// Sta je ernaast, dan springt het open tot het wolkje "[E] Talk" (praatEWolk). Gebruikt door de arenameester (amNaTeken),
+// de stadswachten en de kist op de kar (wachtWolkTeken) en de poortwacht (wachtPoortTeken).
+const PRAAT = {
+  maat: 0.23,          // de hoogte van het wolkje met staartje, in Amir
+  boven: 0.06,         // zo ver (Amir) boven de kruin komt het puntje van het staartje
+  periode: 2.6,        // s: een keer op en neer, dan het wiebelen
+  deins: 4,            // zo ver (eenheden van het wolkje, 50 is de hele hoogte) gaat het omhoog
+  wiebel: 9,           // graden, de eerste uitslag van het wiebelen
+  pop: 0.35            // s: zo lang springt "[E] Talk" open
+};
+const praatWolkPad = typeof Path2D === 'function' ? new Path2D('M14 3 H30 Q41 3 41 14 V28 Q41 39 30 39 H28 L22 47 L16 39 H14 Q3 39 3 28 V14 Q3 3 14 3 Z') : null;
+const praatStreepPad = typeof Path2D === 'function' ? new Path2D('M18 9.5 Q22 7.5 26 9.5 L24.2 25.5 Q22 27.5 19.8 25.5 Z') : null;
+// x, voet: waar het puntje van het staartje uitkomt (schermcoordinaten); A: de lengte van Amir in px
+function praatWolkTeken(x, voet, A){
+  if (!praatWolkPad) return;
+  const s = PRAAT.maat * A / 50, t = (performance.now() / 1000 % PRAAT.periode) / PRAAT.periode;
+  const dy = t < 0.66 ? -Math.sin(Math.PI * t / 0.66) * PRAAT.deins : 0;
+  const w = t > 0.66 && t < 0.92 ? (t - 0.66) / 0.26 : 0, hoek = w ? PRAAT.wiebel * Math.sin(w * 3 * Math.PI) * (1 - w) * Math.PI / 180 : 0;
+  ctx.save();
+  ctx.translate(x, voet); ctx.rotate(hoek); ctx.scale(s, s); ctx.translate(-22, -47 + dy);
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = '#f6e8c8'; ctx.strokeStyle = '#3a2414'; ctx.lineWidth = 3;
+  ctx.fill(praatWolkPad); ctx.stroke(praatWolkPad);
+  ctx.fillStyle = '#f0b429'; ctx.strokeStyle = '#3a2210'; ctx.lineWidth = 2;
+  ctx.fill(praatStreepPad); ctx.stroke(praatStreepPad);
+  ctx.beginPath(); ctx.arc(22, 32, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+// hoe lang (s) iets met naam id al dichtbij staat; aan false zet de klok terug
+const praatSindsT = {};
+function praatSinds(id, aan){
+  if (!aan){ delete praatSindsT[id]; return 0; }
+  if (praatSindsT[id] == null) praatSindsT[id] = performance.now();
+  return (performance.now() - praatSindsT[id]) / 1000;
+}
+// het wolkje "[E] Talk", in de stijl van kivWolk: x, y waar het puntje uitkomt; t: s sinds het verscheen (springt open)
+function praatEWolk(x, y, t){
+  ctx.save();
+  ctx.font = '19px "Bree Serif", Georgia, serif';
+  const k = 22, tw = ctx.measureText('Talk').width, B = 14 + k + 8 + tw + 14, H = 39;
+  const p = Math.min(1, t / PRAAT.pop), c = 2.4, e = 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2);   // even voorbij en terug
+  ctx.globalAlpha *= Math.min(1, p * 3);
+  // binnen beeld houden zoals kivWolk: de ballon schuift naar binnen, het puntje blijft boven de spreker
+  const m = ctx.getTransform(), sx = m.a || 1, links = (0 - m.e) / sx + 10, rechts = (cv.width - m.e) / sx - 10;
+  const schuif = Math.max(links - (x - B / 2), Math.min(0, rechts - (x + B / 2)));
+  ctx.translate(x, y); ctx.scale(0.4 + 0.6 * e, 0.4 + 0.6 * e);
+  const x0 = -B / 2 + Math.max(-B / 2 + 16, Math.min(B / 2 - 16, schuif)), y0 = -H - 12;
+  ctx.fillStyle = 'rgba(246,232,200,0.96)'; ctx.strokeStyle = '#3a2414'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0, y0, B, H, 12); else ctx.rect(x0, y0, B, H);
+  ctx.moveTo(-9, y0 + H); ctx.lineTo(0, y0 + H + 12); ctx.lineTo(9, y0 + H);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(246,232,200,1)'; ctx.fillRect(-8, y0 + H - 3, 16, 4);
+  ctx.fillStyle = '#1e1610'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0 + 14, y0 + (H - k) / 2, k, k, 5); else ctx.rect(x0 + 14, y0 + (H - k) / 2, k, k); ctx.fill();
+  ctx.fillStyle = '#ffe9c4'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('E', x0 + 14 + k / 2, y0 + H / 2 + 1);
+  ctx.fillStyle = '#2e1a0c'; ctx.font = '19px "Bree Serif", Georgia, serif'; ctx.textAlign = 'left';
+  ctx.fillText('Talk', x0 + 14 + k + 8, y0 + H / 2 + 1);
   ctx.restore();
 }
 // ---- Kivuli: de sfeer (Tom, 25-11-2026) ----
@@ -53834,16 +54283,11 @@ function amNaTeken(groundY, scale, cx){
       amPaneel(t, t === kt ? amTkN(kt) : t.length, menu ? { opties: amOpties(), cur: am.cur, klaar: Math.min(1, (am.menuT || 0) / AM_KEUZE.blok) } : null, !menu && amTkKlaar());
       tekst = '';
     }
-    else if (am.fase === 'idle' && amBij() && !tekst) tekst = 'Press E to talk';
-    if (tekst && amLes() && (nx < 0 || nx > W / viewZoom())) amOndertitel(tekst);   // de les: staat hij buiten beeld, dan onderin
+    const praatE = !gesprek && am.fase === 'idle' && amBij() && !tekst, praatT = praatSinds('am', praatE);   // dichtbij: "[E] Talk" (PRAAT)
+    if (praatE) praatEWolk(nx, kop - 10 - nh, praatT);
+    else if (tekst && amLes() && (nx < 0 || nx > W / viewZoom())) amOndertitel(tekst);   // de les: staat hij buiten beeld, dan onderin
     else if (tekst) kivWolk(nx, kop - 10 - nh, tekst, 1, amTkN(tekst));
-    else if (am.fase === 'idle' && !gesprek){                      // een gouden ! zolang hij op je wacht
-      const y = kop - 0.3 * A - nh + Math.sin(performance.now() / 260) * 0.03 * A;
-      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = 'bold ' + Math.round(0.2 * A) + 'px "Bree Serif", Georgia, serif';
-      ctx.lineWidth = Math.max(2, 0.025 * A); ctx.strokeStyle = '#3a2210'; ctx.strokeText('!', nx, y);
-      ctx.fillStyle = '#ffd25a'; ctx.fillText('!', nx, y); ctx.restore();
-    }
+    else if (am.fase === 'idle' && !gesprek) praatWolkTeken(nx, kop - PRAAT.boven * A - nh, A);   // het praatteken zolang hij op je wacht
   } else if (am.zegT > 0 && am.zeg) amOndertitel(am.zeg);          // van de tribune: onder in beeld, als ondertitel
   if (am.bannerT > 0 && am.banner){                                // de melding van de ronde, groot bovenin
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -55081,7 +55525,7 @@ function slangTitelToon(){
 // De host beslist (de rondes, Ready, wat eruit komt, de spawns): berichten arnGa, arnK, arnR, arnW, arnUit; een gast stuurt
 // alleen arnKlaar. Neer en revive zoals altijd in Co-op; iedereen neer is game over.
 const ARN_COOP = {
-  x: -40000,              // het midden van de plaat: ver van Ishmul (tot -6500), de winkel (-21700) en de kamers (-29200)
+  x: -40000,              // het midden van de plaat: ver van Ishmul (tot -6500), de winkel (-21700) en de kamers (tot -30900, het huis van Bibi Shani)
   zone: 9000,             // zo ver van het midden geldt de arena (arnStrookIn)
   vries: 2.6,             // zo lang staat alles stil terwijl de arenapoort van de Water Court optakelt (s)
   fade: { uit: 1.1, glij: 0.25, in: 1.1, dim: 1 },
@@ -79059,6 +79503,7 @@ function loop(now){
   if (dt > 0){ wdStap(dt); wdSyncStap(dt); }        // de waterdraagster voorin het dorp (WD)
   if (dt > 0){ kindStap(dt); kindSyncStap(dt); }    // het kind met de vlinder (KIND)
   if (dt > 0) wachtStap(dt);                      // de stadswacht van Ishmul (WACHT)
+  if (dt > 0) shaniStap(dt);                      // Bibi Shani, de kruidenvrouw (SHANI)
   if (dt > 0) amStap(dt);                         // de arenameester van Stad 19 (AM)
   mtStap(dt);                                     // Martine, de gifvrouw (MT)
   raidStap();                                     // en de botsing van de stukken van The Raid (RAID)
@@ -79971,6 +80416,7 @@ function loop(now){
     wdTeken(groundY, scale, cx);                   // de waterdraagster (The Raid, WD): op dezelfde laag
     kindTeken(groundY, scale, cx);                 // het kind met de vlinder (KIND): op dezelfde laag
     wachtTeken(groundY, scale, cx);                // de stadswacht (level.stadswachten, WACHT): op dezelfde laag
+    shaniTeken(groundY, scale, cx); shaniDeurTeken(groundY, scale, cx);   // Bibi Shani (SHANI): op dezelfde laag, en het wolkje bij haar deur
     amTeken(groundY, scale, cx);                   // de arenameester (Stad 19, AM): op dezelfde laag
     mtTeken(groundY, scale, cx);                   // Martine en de mist achter haar, als ze achter Amir staat (MT)
     kivTempelTeken(groundY, scale, cx);            // Kivuli bij de tempel (The Raid): na de tempel, de hutten, het dorpsdecor en de wal, want hij wandelt door het dorp; achter de personages
@@ -83418,6 +83864,7 @@ function readLevel(txt){
              palen: (b.palen || []).map(q => ({ x: Number(q.x), h: Number(q.h) || 0 })),
              ...(Array.isArray(b.sierDeuren) ? { sierDeuren: b.sierDeuren.map(q => ({ x: Number(q.x), ...(q.gordijn ? { gordijn: String(q.gordijn) } : {}) })) } : {}),   // de deur die je alleen ziet
              ...(b.kelderVoor ? { kelderVoor: true } : {}),   // de kamer achter de kelder van voren (KVOOR)
+             ...(b.shani ? { shani: true } : {}),             // het huis van Bibi Shani: de deur alleen als zij thuis is (SHANI)
              ladders: (b.ladders || []).map(q => ({ x: Number(q.x), van: Number(q.van) || 0, naar: Number(q.naar) || 0, f: !!q.f })),
              // de winkel en de planken (zie "de winkel"); zonder deze regels vielen ze bij setLevel weg
              winkel: b.winkel ? { x: Number(b.winkel.x), seed: b.winkel.seed != null ? Number(b.winkel.seed) : undefined, koopman: b.winkel.koopman !== false,
@@ -83697,6 +84144,7 @@ function laadLevel(lv){
   kindLaadLevel(lv);                               // het kind met de vlinder (level.kind, KIND)
   mtLaadLevel(lv);                                 // Martine, de gifvrouw (level.martine, MT; alleen de designer)
   wachtLaadLevel(lv);                              // de stadswacht van Ishmul (level.stadswachten, WACHT)
+  shaniLaadLevel(lv);                              // Bibi Shani (SHANI): haar kamer, of een winkel in Co-op
   arnLaadLevel(lv);                                // de arena van Co-op (level.arenaPlaat, ARN)
   toegangLaadLevel(lv);                            // de toegangspoort van The Blind Strike (level.toegang, TOEGANG)
   opblokLaadLevel(lv);                             // de opstapjes (level.opblokken, OPBLOK)
@@ -93248,6 +93696,7 @@ function sbWacht(houding){
   cv.focus();
 }
 document.querySelectorAll('[data-wacht]').forEach(b => b.onclick = () => sbWacht(b.dataset.wacht));
+document.querySelectorAll('[data-shani]').forEach(b => b.onclick = () => sbShani(b.dataset.shani));   // Bibi Shani (SHANI)
 document.getElementById('sbwachtpraat').onclick = () => { wachtLijst.forEach((w, i) => wachtDoe(i, 'variatie')); cv.focus(); };
 document.getElementById('sbwachtom').onclick = () => { wachtLijst.forEach((w, i) => wachtDoe(i, w.rechts ? 'links' : 'rechts')); cv.focus(); };
 document.getElementById('sbwachtslag').onclick = () => { wachtLijst.forEach((w, i) => wachtDoe(i, 'slag')); cv.focus(); };
@@ -98226,6 +98675,14 @@ const MP_ISHMUL_LEVEL = (() => {
   const WK = WC.kelder;
   lv.binnen.push({ gevel: null, kelderVoor: true, r: WK.r, l: WK.l, ramen: [ { x: WK.r - 900, h: 420 } ],
                    sierDeuren: [ { x: WK.r - 150 } ], bogen: [ { x: WK.r - 470, naar: MPC_WINKEL_KAMER.toonbank + 60 } ] });
+  // het huis van Bibi Shani (SHANI): het losse huis vooraan in de Water Court (gevel 3, Tom 19-12-2026: niet in het deel
+  // waar gevochten wordt). De deur gaat alleen open als zij thuis is (shaniHuisOpen); binnen een kruidenkamer met bestaand
+  // decor: planken vol potten, kruiden en manden
+  const SK = SHANI.huis.kamer;
+  lv.binnen.push({ gevel: SHANI.huis.gevel, shani: true, r: SK.r, l: SK.l, deur: SK.r - 150,
+                   ramen: [ { x: SK.r - 560, h: 420 } ], palen: [ { x: SK.l + 1060, h: 0 } ],
+                   planken: [ { x: SK.l + 300, h: 380, soort: 'touw', seed: 1931 }, { x: SK.l + 330, h: 250, soort: 'kaal', seed: 1932 },
+                              { x: SK.l + 900, h: 380, soort: 'kaal', seed: 1933 }, { x: SK.r - 900, h: 360, soort: 'touw', seed: 1934 } ] });
   // de kist met 35 goud in de kamer boven: alleen bij nacht te halen, langs de slapende wacht (WACHT.galerij)
   // de kamer boven ligt op de eerste verdieping: y en vast zetten die kist op de houten vloer (h 900), anders lag hij op de
   // grond eronder (terrainH). De achterkamer van Duka ligt op de grond: die kist heeft geen y nodig (h 900 is daar het plafond)
@@ -98233,7 +98690,7 @@ const MP_ISHMUL_LEVEL = (() => {
   // de houten vloeren: de winkel, de achterkamer, de kamer boven en de kelder
   lv.zwevers = JSON.parse(JSON.stringify(MP_COOP_LEVEL.zwevers))
     .concat([{ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' }, { r: WB.r, l: WB.l, h: 900, onder: 750, look: 'hout' },
-             { r: WK.r, l: WK.l, h: 900, onder: 750, look: 'hout' }]);
+             { r: WK.r, l: WK.l, h: 900, onder: 750, look: 'hout' }, { r: SK.r, l: SK.l, h: 900, onder: 750, look: 'hout' }]);
   return lv;
 })();
 // The Caravan (op verzoek, 13-12-2026): een Co-op map om een keer uit te spelen, de karavaan van Stad 20 (KV) in Ishmul.
@@ -98446,7 +98903,7 @@ function heistKistVan(m){
   if (m.s === 'open'){ heistKist = { st: 'open', goud: m.n }; flashHint('The chest on the cart is open: press E at the cart (+' + m.n + ' gold each)', 3500); }
   else if (m.s === 'leeg') heistKist.st = 'leeg';
 }
-// het wolkje boven de kar: open een gouden !, dichtbij de uitnodiging
+// het wolkje boven de kar: open het praatteken (PRAAT), dichtbij de uitnodiging
 function heistKistTeken(groundY, scale, cx){
   if (!kv || !level || !level.karavaan || !level.karavaan.heist || heistKist.st !== 'open') return;
   wachtWolkTeken(kv.x, heistKistBij() ? 'Loot the chest: press E (+' + heistKist.goud + ' gold)' : '', true, groundY, scale, cx);
@@ -100064,6 +100521,7 @@ function mpCoopOntvang(m){
   if (m.t === 'hk'){ if (!pvp.host) heistKistVan(m); return true; }               // The Heist: de kist op de kar open of leeg (heistKist)
   if (m.t === 'hkE'){ if (pvp.host) heistKistLeeg(); return true; }               // een gast drukt E bij de kar
   if (m.t === 'kvs'){ if (!pvp.host) kvVan(m); return true; }   // de karavaan van The Caravan (KV)   // het kind met de vlinder (KIND)
+  if (m.t === 'shani'){ if (!pvp.host) shaniNetIn(m); return true; }   // waar Bibi Shani is (SHANI, de host beslist)
   if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
@@ -101078,7 +101536,7 @@ function wcZegTekst(){
   if (wcBijDorp() && C.wc.fase === 'open' && !C.mijnKlaar) return C.wc.arena ? 'The arena is calling. Its gate is to the right' : 'Ready for the next round? Press E';
   return '';
 }
-// in de wereld, na het stadsvolk: het wolkje boven de stadswacht op de grens, en zolang je nog niet Ready bent een gouden ! boven hem
+// in de wereld, na het stadsvolk: het wolkje boven de stadswacht op de grens, en zolang je nog niet Ready bent het praatteken (PRAAT) boven hem
 function wcTeken(groundY, scale, cx){
   const w = wcNu(); if (!w) return;
   wachtWolkTeken(WC.dorpX, wcZegTekst(), !pvp.coop.mijnKlaar && w.fase === 'open' && !w.arena, groundY, scale, cx);
