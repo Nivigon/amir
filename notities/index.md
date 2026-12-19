@@ -10,6 +10,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 
 | kop | grep | notitie |
 | --- | --- | --- |
+| het praatteken: boven wie je kunt aanspreken een crème wolkje met een goud ! (deint, wiebelt af en toe), dichtbij het wolkje "[E] Talk" dat opspringt; bij de arenameester, de stadswachten (Water Court, arenapoort, poortwacht) en de kist op de kar | `PRAAT`, `praatWolkTeken`, `praatEWolk`, `praatSinds` | notities/praatteken.md |
 | de kooi breekt: een kooiman met `kapot` verliest zijn kooi bij de eerste treffer (of door een schildbreker), de kooi valt heel (gewone treffer) of ingedeukt (schildbreker) achter de personages en vervaagt, hij loopt in zijn vechthouding achteruit, fluit een bandiet erbij en wacht in een vechthouding (vooruit en achteruit om in beeld te blijven) (met zijn eigen zinnen, `KOOI_ROEPLIJN`); de dood zonder kooi; keuzescherm met of zonder schildbreker (Test 109, sandbox Kooi breekt) | `KOOI_BANG`, `kooiKapotZet`, `kooiBreek`, `kooiBangStap`, `kooiFluitRoep`, `kooiSetNaam`, `kooiWrakTeken`, `brekerNu`, `brekerKeuze`, `tools/kooiman_maat.py` | notities/kooiman-bang.md |
 | laadpoort: een level loopt pas als alles binnen is | `LAAD`, `laadOpen`, `laadPoort` | notities/laadpoort.md |
 | lui laden per level: wat niet elk level gebruikt komt pas binnen als het nodig is | `laadLevel`, `slangLaadLevel`, `hyLaadLevel`, `dorpLaadLevel` | notities/laadpoort.md |
