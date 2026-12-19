@@ -102,9 +102,21 @@ function tegengifBak(img, masker, rgb) {
 }
 ```
 
-Gifkleuren (zoals in `tools/shani_items.py`): schorpioen `[214,150,40]` (oker), zwarte slang `[120,70,150]` (diep
-paars, zwart valt weg op het donkere hout), blauwe slang `[60,120,200]`, fosfor `[110,210,70]`. De zeldzame slang
-krijgt een eigen kleur zodra die slang een ontwerp heeft.
+**Kleuren: niet te fel, passend bij de slang** (Tom, 19-12-2026). Het tegengif moet niet schreeuwen, maar
+gedempt zijn en meteen doen denken aan het beest dat je ermee bestrijdt. De kleuren in `tools/shani_items.py` zijn
+daarom afgeleid van de sprites zelf (de meest voorkomende kleur van het lijf, iets gedempt):
+
+| gif | kleur (RGB) | afgeleid van |
+| --- | --- | --- |
+| schorpioen | `[170,140,98]` stoffig zandbruin | `enemies/schorpioen1/` |
+| zwarte slang (Nightfang) | `[96,86,78]` roetgrijs | `enemies/slang2_roet/` |
+| blauwe slang (Moonwind Viper) | `[104,172,156]` gedempt turkoois | `enemies/slang1_knock/` |
+| fosfor (Stoneglow) | `[112,150,52]` mosgroen | `enemies/slang_kop/fosfor/` |
+
+Beoordeel ze in het spel, op spelgrootte en in de HUD, naast de slang zelf; niet los op wit. Vallen ze weg of zijn ze
+toch te fel, pas dan alleen deze tabel en `GIFKLEUR` aan en draai het script opnieuw. Een tweede kleur uit de slang
+(de paarse vlekken van de Moonwind Viper, het geelgroene gloeien van de Stoneglow) kan later als accent (kralen,
+koordje) als Tom dat wil. De zeldzame slang krijgt een eigen kleur zodra die slang een ontwerp heeft.
 
 ## Nog open (voor Tom)
 

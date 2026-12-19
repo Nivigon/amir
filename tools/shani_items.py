@@ -30,10 +30,11 @@ HOOGTE = 300
 
 # gifkleuren (RGB); de doelkleur voor de gemiddelde helderheid van het grijze vlak
 GIFKLEUR = {
-    'schorpioen':   (214, 150, 40),    # oker/amber, als de staart
-    'zwarte_slang': (120, 70, 150),    # diep paars: zwart zou op het donkere hout wegvallen
-    'blauwe_slang': (60, 120, 200),
-    'fosfor':       (110, 210, 70),    # fel groen, het fosfor-gloeien
+    # gedempt en afgeleid van de slang zelf (Tom, 19-12-2026: niet te fel, passend bij de slang die je bestrijdt)
+    'schorpioen':   (170, 140, 98),    # stoffig zandbruin, het pantser van enemies/schorpioen1
+    'zwarte_slang': (96, 86, 78),      # roetgrijs, de Nightfang (enemies/slang2_roet)
+    'blauwe_slang': (104, 172, 156),   # gedempt turkoois, de Moonwind Viper (enemies/slang1_knock)
+    'fosfor':       (112, 150, 52),    # mosgroen met een geelgroene zweem, de Stoneglow (enemies/slang_kop/fosfor)
 }
 
 
