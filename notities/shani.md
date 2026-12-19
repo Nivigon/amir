@@ -58,3 +58,28 @@ ElevenLabs-stem "Bibi Shani" (Swahili-kustaccent, warm met iets sluws). Elf rege
 `sounds/shani/` met tekst en moment in `sounds/shani/README.md`: twee begroetingen, twee bij het aanbieden, twee na een
 aankoop, een bij te weinig goud, een afscheid, en neuriën, een lachje en een zucht voor de sfeer. Per moment met meer
 regels een knikkerzak.
+
+## Haar winkelscherm: de riem (Tom, 20-12-2026)
+
+Zoals Kivuli zijn mantel heeft, verkoopt Shani van haar eigen lijf: de UI is een uitsnede van haar jurk met de leren
+riem, de schouderband, het mandje op de heup en zes leren labeltjes aan kralenkoordjes (twee rijen van drie) waar de
+spullen aan hangen. Ze heeft geen doek op de grond. Tom: "voorlopig top" (mockup 8). Nog niet ingebouwd.
+
+- Plaat: `design/shani/riem.png` (607 x 607, transparant), gemaakt met `python3 tools/shani_riem.py` uit
+  `design/shani/bron/` (Grok `89eaf704-6147-459c-93fb-9eca6d5723a7`; nu een schermafdruk van de Grok-pagina, het
+  origineel downloadt Tom zelf naar `bron/`, geef het dan mee aan het script).
+- Weg ernaartoe: eerst platte cartoonplaten met dikke lijnen (te licht en vrolijk, geen vaste vakken, geen zigzag: paste
+  niet bij Kivuli en Duka), daarna met de mantel van Kivuli als stijlvoorbeeld (`efec7e79-555b-4520-a317-c7eef8da1820`,
+  leek te veel op Kivuli: zwart met zijn biezen), dan bruin met kralen (`57a52246-d8b3-491b-b410-f73f28f914c5`, maar
+  met een witte waas als rand die na het uitknippen een vale lichtbruine ring gaf), en tot slot dezelfde plaat met een
+  scherpe jurkomtrek op magenta (`89eaf704-...`). Les: een plaat voor een UI altijd met een scherpe omtrek op magenta
+  laten maken en zelf vervagen waar nodig; een door Grok getekende witte waas is er niet schoon uit te halen.
+- Kleur: het bruin is per kanaal met een gamma naar haar jurk in het spel gebracht (rok ~102,60,33), net iets
+  donkerder dan haar jurk zodat de spullen opvallen. Saffraangeel alleen als klein accent (kralen, rand van het mandje).
+- Opbouw als de mantel van Kivuli (dezelfde `km-`klassen): plaat, labeltjes op 38,7 / 49,1 / 59,6 % breed en 50,5 /
+  73,5 % hoog, prijs als pil eronder, uitlegplaquette met het grote plaatje, knoppen Buy, Close, Done. De plaat staat
+  aan de kant tegenover Shani. Niet alle haakjes zijn gevuld; de items uit `items/shani/` (branch `claude/shani-items`).
+- Het mandje is de questplek: een uitroepteken als je de zeldzame vondst bij je hebt (zie de quest in de overdracht).
+- Mockup in het spel: `node tools/shani_riem_mockup.js uit.png` (zet eerst `items/shani/` van `claude/shani-items`
+  neer). Naam "Red Gourd", de uitleg en de prijzen in de mockup zijn voorbeelden, nog niet besloten.
+- Bekend: Grok tekende de jurk mouwloos (haar jurk heeft mouwen); door de vervaging bovenin valt dat weinig op.
