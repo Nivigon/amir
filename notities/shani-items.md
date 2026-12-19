@@ -1,8 +1,9 @@
 # De spullen van Bibi Shani (kalebassen en tegengif)
 
-Status (19-12-2026): de plaatjes staan klaar in `items/shani/`, ingebouwd is nog niets. Wat hieronder bij **voorstel**
-staat is een idee van Claude; Tom beslist samen met Claude Code bij het inbouwen. Shani zelf (frames, plekken): zie
-`notities/shani.md` (branch `claude/shani-mvp`). Ontwerp en quest: `claude/kruidenvrouw_ontwerp.md` in het project.
+Status (19-12-2026): ingebouwd en klaar om aan Shani te koppelen. De twee kalebassen en de vier tegengiffen werken (in
+de tas, met R of T), staan in de winkellijst maar zijn onzichtbaar tot haar winkel open is. Shani zelf (frames, plekken,
+stem) staat nog op de branch `claude/shani-mvp`: zie `notities/shani.md` daar. Ontwerp en quest: `claude/kruidenvrouw_ontwerp.md`
+in het project.
 
 ## Wat Tom wil (19-12-2026)
 
@@ -38,43 +39,56 @@ Let op de stijl: de drie kalebassen zijn iets realistischer geschilderd dan `hpp
 spelgrootte (de HUD toont 28 px hoog, in de wereld 0,40 x Amir) valt dat weinig op; vindt Tom het toch te veel, dan een
 edit in Grok met `hppotion.png` als tweede beeld.
 
-## Voorstel: welke voor wat
+## Wat er gebouwd is (blok "de spullen van Bibi Shani", zoek op `SHANI`)
 
-- **Betere kalebas** = `kalebas_beter.png`. **Veel betere** = `kalebas_veel_beter.png` (rood leest meteen als "meer
-  leven"). `kalebas_legendarisch.png` bewaren voor later (een beloning, de zeldzame slang, of Kivuli).
-- **Tegengif**: twee soorten uit een vorm-taal, zodat je in de tas meteen ziet welke de sterke is.
-  - `tegengif_kantine.png` = het **goedkope middeltje van 1 ronde** dat Shani af en toe verkoopt (schorpioen, zwarte
-    slang, blauwe slang, fosfor).
-  - `tegengif_dubbel.png` = het **quest-tegengif van 5 rondes** (gratis, na de zeldzame slang en de eigen kills). De
-    gekerfde slang maakt hem bijzonder; voor de schorpioen de variant met de gekerfde schorpioen
-    (`tegengif_dubbel_schorpioen.png`). Het dier op de kalebas hoort dus altijd bij het gif.
-  - `tegengif_flacon.png` = reserve.
+Afspraken van Tom na het grillen (19-12-2026):
 
-## Voorstel: hoe ze werken
+| ding | sleutel | prijs | wat |
+| --- | --- | --- | --- |
+| Better Gourd (`kalebas_beter.png`) | `kalBeter` | 12 | 2 levens terug |
+| Grand Gourd (`kalebas_veel_beter.png`) | `kalVol` | 25 | helemaal vol (tot `shaniVol()`, met Fourth Life het vierde ook) |
+| Scorpion Antidote | `tgSchorpioen` | 8 | 3 rondes: een schorpioen raakt je niet meer |
+| Nightfang Antidote | `tgZwart` | 8 | 3 rondes: het spuug van de Nightfang doet geen schade en duwt niet |
+| Moonwind Antidote | `tgKnock` | 8 | 3 rondes: het spuug van de Moonwind Viper duwt niet |
+| Stoneglow Antidote | `tgFosfor` | 8 | 3 rondes: de beet van de Stoneglow doet geen schade en versteent je niet |
 
-**Tussen de rondes.** Er is al een rust tussen rondes (`sbgatesrust`, de poorten gaan dicht, de winkel). Laat de
-nieuwe kalebassen alleen drinken als er geen vijand meer leeft en de ronde voorbij is (een `tussenRonde()`-check),
-anders is de knop dof met de tekst "Only between rounds". Buiten Survival (een gewoon level): na een gebied waar alles
-dood is, of gewoon niet te kopen.
+- **In de tas.** Ze zijn ISLOT-dingen (`ISLOT.dingen` en `ISLOT.info` krijgen ze bij het laden): kopen of de sandbox
+  stopt ze in `islotTas`, I zet ze in slot R of T, R of T gebruikt ze (`islotToets` geeft ze aan `shaniGebruik`). Ze
+  zijn alleen voor jezelf: geen bericht naar het team, geen effect in de wereld. Niet in de kist van een elite (BUIT).
+- **De kalebassen alleen tussen de rondes** (`shaniTussenRonde`): in Co-op Survival en The Heist de fase (`SHANI.rust`:
+  wacht, naar de winkel, winkel, klaar; een gast kent de vijanden niet, wel de fase); in een Co-op episode, solo en de
+  sandbox: geen levende vijand binnen een half scherm plus twee Amir en geen arena. Mag het niet, dan schudt het slot
+  en zegt een hint "Only between rounds" of "Your lives are full" (`shaniNietWaarom`); de kalebas blijft in de tas.
+- **Het tegengif** zet `shaniImm[soort] = SHANI.rondes` (3). Immuun (`shaniImmuun`): in `updateVenom` voor het spuug
+  (`zwart` en `knock`), vooraan in `fosforBijt` (de Stoneglow), en in de charge van de schorpioen. De aanval ketst af:
+  geen schade, geen terugstoot, en een zacht randje in de gifkleur om Amir (`shaniAfkets`, `shaniTekenVoor`, 0,5 s).
+- **Rondes tellen** (`shaniRondeOm`): in Co-op als de fase van `golf` weggaat (een ronde voorbij) of van `ep` naar `klaar`
+  (een level van de episode); buiten Co-op bij `winLevel` (een level telt als ronde). Op 0: een hint "... wore off".
+  Het tegengif gaat mee naar het volgende level (`goudVerder` zet `shaniImmBank`); opnieuw beginnen zet het terug op
+  wat het aan het begin van het level was (`goudReset`), een nieuwe run maakt het leeg (`goudBegin`, `mpCoopStart`).
+- **De buffrij** (Tom: een vaste, kleine plek voor buffs en debuffs): `#buffrij` staat net boven de actiebalk, een vakje
+  van 34 px per buff met het plaatje, een rand en gloed in zijn kleur en een cijfer. `buffZet(id, { naam, img, n, kleur, de })`
+  en `buffWeg(id)`; `de: true` is een debuff (rode rand als er geen kleur is). Alleen als de actiebalk er staat. Het
+  tegengif zet er per soort een vakje met het aantal rondes (`shaniHud`). Gebruik deze rij voor elke nieuwe buff of debuff.
+- **Het tegengif-plaatje**: de dubbele kalebas, voorgekleurd (`voorbeelden/tegengif_dubbel_<gif>.png`); voor de schorpioen
+  de vorm met de gekerfde schorpioen. De andere vormen (kantine, flacon) en het sterke tegengif van 5 rondes komen
+  eventueel later.
+- **Sandbox**: de rij Shani items stopt ze in je tas; Round over telt een ronde af. Proef: `node tools/shani_test.js [map]`.
 
-**Wat ze doen** (de gewone geeft 1 leven, `HPPOTION_HEAL`):
+## Haar kleed en het koppelen
 
-| | voorstel | prijs (gewone kalebas is 5) |
-| --- | --- | --- |
-| betere | 2 levens terug | 12 |
-| veel betere | helemaal vol, en de volgende ronde 1 leven boven je maximum (een gouden hartje dat als eerste weg gaat) | 25 |
+`design/shani/kleed.png` (838x646, `SHANI.kleed`) is de mantel van Kivuli (`design/kivuli/mantel.png`) omgekleurd met
+`tools/shani_kleed.py`: de petrol stof naar het bruin van haar jurk, de rand met het patroon in het saffraan van haar
+tulband. Zelfde maat, zelfde zes kaartjes op dezelfde plek, dus de haken van de mantel (`kmhaken`, `kivSlots`) passen
+zonder iets te verschuiven. De arm die het kleed ophoudt is donker, dat past ook bij haar.
 
-Een kalebas aan een teamgenoot geven (Toms idee van 17-12) past hier goed: E bij een teamgenoot tussen de rondes.
+Wat er bij het koppelen nog moet gebeuren (als Shani live gaat):
 
-**Het tegengif.** Innemen kan altijd (ook tijdens een ronde), het is een buff:
-
-- `IMMUUN[soort] = rondes` (soorten: `schorpioen`, `zwarte_slang`, `blauwe_slang`, `fosfor`); het middeltje zet 1,
-  het quest-tegengif 5. Elke nieuwe ronde telt het af.
-- Immuun betekent: die soort kan Amir niet raken (de aanval gaat door hem heen, geen schade, geen gif).
-- **In de HUD** een klein icoontje van het gekleurde flesje met het aantal rondes erbij, naast de levens.
-- **Op Amir** heel subtiel: een zacht randje in de gifkleur als die soort aanvalt en het afketst, zodat je ziet dat
-  het werkt.
-- Gaat in de tas of een itemslot (R/T) zoals het gif van Duka (`islotLijst`).
+1. `shaniWinkelAan()` laten zeggen dat haar winkel voor mij open is (nu `shaniWinkelOpen`, altijd false). Dan laat
+   `wkkZichtbaar` haar zes rijen zien (`q.shani`) en kopen werkt al: ze gaan in de tas via `islotWinkelDing`.
+2. Haar scherm: het kleed in plaats van het doek van Duka, op de manier van de mantel van Kivuli (`kivMantelToon`,
+   `#kivmantel`), met `SHANI.kleed` als achtergrond en haar voorraad aan de zes haken.
+3. Buiten Co-op ziet de solowinkel alleen `WK_SOLO_WAAR`; moet ze daar ook verkopen, zet haar sleutels erbij.
 
 ## Omkleuren in de code
 
@@ -123,6 +137,5 @@ koordje) als Tom dat wil. De zeldzame slang krijgt een eigen kleur zodra die sla
 
 ## Nog open (voor Tom)
 
-- Klopt "betere = 2 levens, veel betere = vol plus een extra" en de prijzen?
-- Verkoopt Shani ze, of ook Duka? (Ontwerp tot nu toe: de grote kalebas bij Shani als Kivuli er niet is.)
-- Het 1-ronde-middeltje: zelfde knop en slot als het quest-tegengif, of alleen een andere vorm?
+- Verkoopt Shani ook als Kivuli er is, of alleen in zijn plaats? En verkoopt Duka iets van haar?
+- Het sterke tegengif van 5 rondes (de quest) en de andere vormen: later.

@@ -1,0 +1,89 @@
+// Proefrit voor de spullen van Bibi Shani (SHANI) in de sandbox: de twee kalebassen (alleen zonder vijanden in de buurt,
+// niet als je vol bent) en de vier tegengiffen (immuun voor die soort, 3 rondes). node tools/shani_test.js [map voor afdrukken]
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const shots = process.argv[2] || null;
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
+}).listen(0, async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const fouten = new Set();
+  page.on('pageerror', e => fouten.add('fout: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') fouten.add('console: ' + m.text()); });
+  page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.waitForFunction(() => typeof startSandbox === 'function');
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => startSandbox());
+  await page.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 });
+  await page.waitForTimeout(1500);
+  let n = 0, goed = true;
+  const schiet = async (naam) => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, String(n++).padStart(2, '0') + '_' + naam + '.png') }); } };
+  const kijk = (naam, ok, wat) => { console.log((ok ? 'goed ' : 'FOUT ') + naam + (wat != null ? ': ' + JSON.stringify(wat) : '')); if (!ok) goed = false; };
+  const leeg = () => page.evaluate(() => { for (const b of bandieten) b.dead = true; bandieten.length = 0; invuln = 0; hurt = 0; });
+  const geef = (k, slot) => page.evaluate(([k, slot]) => { document.querySelector('.sbisl[data-isl="' + k + '"]').click(); islotZet(k, slot); }, [k, slot]);
+
+  // 1. de betere kalebas: 2 levens terug
+  await leeg();
+  await page.evaluate(() => { lives = 1; drawLives(); });
+  await geef('kalBeter', 0); await page.keyboard.press('r'); await page.waitForTimeout(200);
+  kijk('Better Gourd geeft 2 levens', await page.evaluate(() => lives) === 3, await page.evaluate(() => lives));
+  // 2. vol: niet drinken
+  await geef('kalBeter', 0); await page.keyboard.press('r'); await page.waitForTimeout(200);
+  kijk('Better Gourd blijft in de tas als je vol bent', await page.evaluate(() => islotTas.kalBeter) === 1);
+  // 3. een vijand dichtbij: niet drinken
+  await page.evaluate(() => { lives = 1; drawLives(); sbFromRight = false; sbSpawn('bandiet', -1, world - W * 0.3); });
+  await page.waitForTimeout(300);
+  await page.keyboard.press('r'); await page.waitForTimeout(200);
+  kijk('Better Gourd niet met een vijand in de buurt', await page.evaluate(() => lives === 1 && islotTas.kalBeter === 1), await page.evaluate(() => ({ lives, tas: islotTas.kalBeter })));
+  await schiet('vijand_dichtbij');
+  // 4. de veel betere: helemaal vol
+  await leeg(); await page.waitForTimeout(200);
+  await page.evaluate(() => { lives = 1; drawLives(); islotTas.kalBeter = 0; islot = [null, null]; });
+  await geef('kalVol', 1); await page.keyboard.press('t'); await page.waitForTimeout(200);
+  kijk('Grand Gourd maakt je vol', await page.evaluate(() => lives === shaniVol()), await page.evaluate(() => [lives, shaniVol()]));
+  // 5. de tegengiffen
+  for (const [k, s] of [['tgSchorpioen', 'schorpioen'], ['tgZwart', 'zwart'], ['tgKnock', 'knock'], ['tgFosfor', 'fosfor']]){
+    await geef(k, 0); await page.keyboard.press('r'); await page.waitForTimeout(150);
+    kijk(k + ' maakt 3 rondes immuun', await page.evaluate(s => shaniImm[s], s) === 3);
+  }
+  kijk('vakjes in de buffrij boven de actiebalk', await page.evaluate(() => { const e = document.getElementById('buffrij'); return e.children.length === 4 && getComputedStyle(e).display !== 'none' && e.textContent === '3333'; }));
+  await schiet('hud_tegengif');
+  // het spuug van de Nightfang en de Moonwind Viper: geen schade, geen terugstoot
+  for (const kn of [false, true]){
+    const r = await page.evaluate(kn => {
+      lives = 3; drawLives(); invuln = 0; knock = 0;
+      venom.push({ x: world + 4, h: ph + CHAR_H * 0.5, vx: 0, vh: 0, age: 0, trail: [], knock: kn, van: null });
+      return new Promise(res => setTimeout(() => res({ lives, knock: Math.round(knock), afkets: shaniAfketsT > 0 }), 150));
+    }, kn);
+    kijk((kn ? 'Moonwind' : 'Nightfang') + '-spuug ketst af', r.lives === 3 && r.knock === 0 && r.afkets, r);
+  }
+  await schiet('afkets');
+  // de beet van de Stoneglow: geen schade, niet versteend
+  const f = await page.evaluate(() => { lives = 3; drawLives(); amirSteen = 0; fosforBijt({ groep: null }); return { lives, steen: amirSteen }; });
+  kijk('Stoneglow-beet doet niets', f.lives === 3 && f.steen === 0, f);
+  // zonder tegengif doet het spuug wel schade (de controle)
+  const z = await page.evaluate(() => {
+    shaniImm.zwart = 0; shaniAfketsT = 0; lives = 3; drawLives(); invuln = 0;
+    venom.push({ x: world + 4, h: ph + CHAR_H * 0.5, vx: 0, vh: 0, age: 0, trail: [], knock: false, van: null });
+    return new Promise(res => setTimeout(() => res({ geraakt: hurt > 0 || invuln > 0, afkets: shaniAfketsT > 0 }), 150));
+  });
+  kijk('zonder tegengif raakt het spuug wel', z.geraakt, z);   // in de sandbox kost een treffer geen leven, dus: kijk naar hurt en invuln
+  // drie rondes later is het op
+  await page.evaluate(() => { for (let i = 0; i < 3; i++) document.getElementById('sbshanironde').click(); });
+  kijk('na 3 rondes uitgewerkt', await page.evaluate(() => !shaniImmuun('schorpioen') && !shaniImmuun('fosfor') && document.getElementById('buffrij').classList.contains('weg')));
+  // de winkel: verborgen zolang Shani er niet is, zichtbaar als haar winkel open is
+  const w = await page.evaluate(() => {
+    const q = MPC_WINKEL.filter(q => q.shani);
+    const dicht = q.filter(x => shaniWinkelAan()).length;
+    return { n: q.length, dicht, prijzen: q.map(x => x.k + ':' + x.prijs) };
+  });
+  kijk('zes winkelrijen voor Shani', w.n === 6 && w.dicht === 0, w);
+  console.log(fouten.size ? [...fouten].join('\n') : 'geen fouten in de console');
+  console.log(goed && !fouten.size ? 'ALLES GOED' : 'ER IS IETS MIS');
+  await browser.close(); srv.close();
+});
