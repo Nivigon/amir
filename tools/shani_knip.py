@@ -10,7 +10,9 @@
 #              ~1,5x zo groot. Alles links van de rokrand (onderarm, hand, kalebas) wordt verkleind rond het punt waar de
 #              arm het lijf verlaat: schaal 1 bij de rok, 0,68 vanaf 90 px daarbuiten (remap, dus geen naad), per beeld
 #              afgeleid van hoe ver het stuk naar links steekt, over 5 beelden gladgestreken.
-# - loop:      volgt (5a89475f-940b-41cc-a325-99abbe014c04), lus van 16 beelden op 12 fps, zie notities/shani.md.
+# - loop:      (5a89475f-940b-41cc-a325-99abbe014c04) lus van clipbeeld 71 tot 102 (16 unieke beelden, Grok dubbelt elk
+#              beeld, dus de oneven clipbeelden); naad gemeten 0,47 tegen 2,1 per beeld. De staande voet schuift 32
+#              clippixels per beeld (12 fps), op het doek 14,9 px: dat is de vooruitgang, niet schatten.
 import numpy as np, os, sys, glob, subprocess, tempfile
 import cv2
 from PIL import Image
@@ -22,6 +24,7 @@ CLIPS = {  # deel van de bestandsnaam van de mp4 (Grok-conversatie of post) -> m
     'f1763208': 'idle', '38915bd2': 'idle',
     '9d8cb96c': 'praat', 'f48c6608': 'praat',
     '6ecbe578': 'aanbieden', 'ed7add85': 'aanbieden',
+    '5a89475f': 'loop',
 }
 # het vaste doek in clip-coordinaten (928x928) en de doelmaat
 CX0, CY0, CW, CH = 140, 20, 640, 900
@@ -101,6 +104,7 @@ def main():
         if naam == 'idle': seq = overvloei(F, 26, 120)
         elif naam == 'praat': seq = F[2:85]
         elif naam == 'aanbieden': seq = overvloei(kalebas_klein(F), 8, 232)
+        elif naam == 'loop': seq = F[71:103]
         schrijf(naam, seq); gedaan.add(naam)
 
 if __name__ == '__main__':
