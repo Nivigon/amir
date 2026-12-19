@@ -73,6 +73,13 @@ Afspraken van Tom na het grillen (19-12-2026):
 - **Het tegengif-plaatje**: de dubbele kalebas, voorgekleurd (`voorbeelden/tegengif_dubbel_<gif>.png`); voor de schorpioen
   de vorm met de gekerfde schorpioen. De andere vormen (kantine, flacon) en het sterke tegengif van 5 rondes komen
   eventueel later.
+- **Haar voorraad** (Tom, 19-12-2026, `shani`, `shaniBezoek`, `shaniNiet`, `shaniWegUit`): ze biedt er per bezoek altijd
+  maar **twee** aan (`SHANI.aanbod`), getrokken uit een knikkerzak met alle zes (`kivZak('shani', ...)`), zodat je in drie
+  bezoeken alles een keer ziet. Ze heeft er maar **een van elk**: wat iemand koopt is weg, in Co-op voor het hele team
+  (bericht `shaniweg`, de host stuurt de voorraad met `shanivoorraad`; geen Undo). Ieder koopt er hooguit **een per ronde**
+  (`shani.koop`, "Shani sells you one thing a round."). **Komt Duka niet na Kivuli** (Ishmul, The Dye Yard en latere levels
+  met winkels; `kivBesluit` geeft `duka: false`), dan heeft ze ook een gewone kalebas (de Gourd): `shaniBezoek(true)`.
+  Ook die is er maar een keer (wie hem het eerst koopt heeft hem), maar hij telt niet mee voor de ene koop per ronde.
 - **Sandbox**: de rij Shani items stopt ze in je tas; Round over telt een ronde af. Proef: `node tools/shani_test.js [map]`.
 
 ## Haar kleed en het koppelen
@@ -84,6 +91,7 @@ zonder iets te verschuiven. De arm die het kleed ophoudt is donker, dat past ook
 
 Wat er bij het koppelen nog moet gebeuren (als Shani live gaat):
 
+0. Bij elk bezoek (elke ronde dat ze er staat) `shaniBezoek(zonderDuka)` aanroepen: de host trekt de twee en stuurt ze rond.
 1. `shaniWinkelAan()` laten zeggen dat haar winkel voor mij open is (nu `shaniWinkelOpen`, altijd false). Dan laat
    `wkkZichtbaar` haar zes rijen zien (`q.shani`) en kopen werkt al: ze gaan in de tas via `islotWinkelDing`.
 2. Haar scherm: het kleed in plaats van het doek van Duka, op de manier van de mantel van Kivuli (`kivMantelToon`,

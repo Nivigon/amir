@@ -83,6 +83,33 @@ const srv = http.createServer((q, r) => {
     return { n: q.length, dicht, prijzen: q.map(x => x.k + ':' + x.prijs) };
   });
   kijk('zes winkelrijen voor Shani', w.n === 6 && w.dicht === 0, w);
+  // haar voorraad: twee per bezoek uit een knikkerzak, in drie bezoeken alle zes; een koop per ronde; weg is weg
+  const v = await page.evaluate(() => {
+    kivZakken.shani = null; const gezien = [], paren = [];
+    for (let i = 0; i < 3; i++){ shaniBezoek(); paren.push(shani.voorraad.slice()); gezien.push(...shani.voorraad); }
+    return { paren, alle: new Set(gezien).size };
+  });
+  kijk('twee verschillende per bezoek, in drie bezoeken alle zes', v.paren.every(p => p.length === 2 && p[0] !== p[1]) && v.alle === 6, v);
+  const k = await page.evaluate(() => {
+    shaniWinkelOpen = true; shaniBezoek();
+    const solo = MPC_WINKEL.filter(q => q.shani).map(q => q.k); WK_SOLO_WAAR.push(...solo);   // de sandbox is geen Co-op: de solowinkel kent haar spullen niet
+    const [a, b] = shani.voorraad, qa = MPC_WINKEL.find(q => q.k === a), qb = MPC_WINKEL.find(q => q.k === b);
+    const ander = MPC_WINKEL.find(q => q.shani && !shani.voorraad.includes(q.k));
+    const r = { zichtbaar: [wkkZichtbaar(qa), wkkZichtbaar(qb), wkkZichtbaar(ander)], voor: shaniNiet(qa) };
+    shani.koop = true; shaniWegUit(a);                 // zoals mpcWinkelKoop na een koop
+    r.weg = wkkZichtbaar(qa); r.tweede = shaniNiet(qb);
+    shaniBezoek(true); const kal = MPC_WINKEL.find(q => q.k === 'kalebas');
+    r.kalebas = wkkZichtbaar(kal) && shani.voorraad.length === 3;
+    shani.koop = true; r.kalebasMagNa = shaniNiet(kal);   // de kalebas telt niet mee voor de ene koop
+    shaniWegUit('kalebas'); r.kalebasWeg = !wkkZichtbaar(kal) && shaniNiet(kal) === 'Someone was quicker. It is gone.';
+    shaniBezoek(false); r.zonderKalebas = !shani.voorraad.includes('kalebas');
+    shaniBezoek(); r.nieuweRonde = shani.koop;
+    shaniWinkelOpen = false; WK_SOLO_WAAR.splice(WK_SOLO_WAAR.length - solo.length);
+    return r;
+  });
+  kijk('alleen de twee in de voorraad te zien', k.zichtbaar[0] && k.zichtbaar[1] && !k.zichtbaar[2], k);
+  kijk('na een koop is hij weg en mag de tweede niet', !k.weg && k.tweede === 'Shani sells you one thing a round.' && k.nieuweRonde === false, k);
+  kijk('zonder Duka een kalebas erbij, een keer, buiten de ene koop', k.kalebas && k.kalebasMagNa === null && k.kalebasWeg && k.zonderKalebas, k);
   console.log(fouten.size ? [...fouten].join('\n') : 'geen fouten in de console');
   console.log(goed && !fouten.size ? 'ALLES GOED' : 'ER IS IETS MIS');
   await browser.close(); srv.close();

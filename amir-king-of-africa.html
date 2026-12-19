@@ -47488,6 +47488,7 @@ function wkkZichtbaar(q){
   if (kiv.aan && kiv.mijnUI && !kiv.voorraad.includes(q.k)) return false;   // bij Kivuli: alleen wat hij nog heeft
   if (q.kivuli && !(kiv.aan && kiv.mijnUI)) return false;                   // zijn eigen spullen: alleen bij hem (ISLOT)
   if (q.shani && !shaniWinkelAan()) return false;                            // de spullen van Bibi Shani: alleen bij haar (SHANI)
+  if (shaniWinkelAan() && !shani.voorraad.includes(q.k)) return false;       // bij haar: alleen wat ze nog heeft, ook de kalebas
   if ((q.k === 'zilverhart' || q.k === 'bennu') && !mpcZhZien()) return false;
   return true;
 }
@@ -50453,6 +50454,7 @@ const SHANI = {
     tgFosfor:     { soort: 'fosfor',     naam: 'Stoneglow Antidote', img: 'items/shani/voorbeelden/tegengif_dubbel_fosfor.png',       kleur: [112, 150, 52] }
   },
   tgPrijs: 8,
+  aanbod: 2,                                         // zoveel dingen biedt ze per bezoek aan (shaniBezoek)
   rondes: 3,                                         // zoveel rondes (of levels) immuun
   rust: ['wacht', 'naarWinkel', 'winkel', 'klaar'],  // de fasen van Co-op waarin geen vijand actief is: dan mag de kalebas
   afkets: 0.5                                        // zo lang gloeit het randje om Amir als een aanval van die soort afketst
@@ -50473,6 +50475,32 @@ function islotWinkelDing(q){ return !!(q.kivuli || q.shani); }   // een ding dat
 // haar eigen winkel (zoals kiv.aan && kiv.mijnUI voor Kivuli); dan verschijnen haar spullen (q.shani) en verder niets.
 let shaniWinkelOpen = false;
 function shaniWinkelAan(){ return shaniWinkelOpen; }
+// Haar voorraad (Tom, 19-12-2026): ze biedt er altijd maar twee aan, willekeurig uit een knikkerzak met alle zes; ze
+// heeft er maar een van elk, dus in Co-op is wat een teamgenoot koopt voor iedereen weg; en ieder koopt er hooguit een
+// per ronde. shaniBezoek() bij elk nieuw bezoek (een nieuwe ronde): de host trekt en stuurt de voorraad ('shanivoorraad').
+// zonderDuka: komt Duka niet na Kivuli (Ishmul, The Dye Yard en latere levels met winkels; kivBesluit geeft duka: false),
+// dan heeft zij ook een gewone kalebas (de Gourd), maar ook die maar een keer: wie hem het eerst koopt heeft hem. Die
+// kalebas telt niet mee voor de ene koop per ronde
+const shani = { voorraad: [], koop: false };
+function shaniBezoek(zonderDuka){
+  shani.koop = false;
+  if (pvp && pvp.coop && !pvp.host) return;        // een gast krijgt de voorraad van de host
+  const alle = [...Object.keys(SHANI.kal), ...Object.keys(SHANI.tg)], v = [];
+  for (let i = 0; i < 20 && v.length < SHANI.aanbod; i++){ const k = kivZak('shani', alle); if (!v.includes(k)) v.push(k); }   // knikkerzak (regel 16); leeg, dan een verse
+  if (zonderDuka) v.push('kalebas');
+  shani.voorraad = v;
+  if (pvp && pvp.coop) pvpZend({ t: 'shanivoorraad', v });
+}
+function shaniVoorraadVan(v){ shani.voorraad = Array.isArray(v) ? v.slice() : []; shani.koop = false; }
+// waarom je dit niet bij haar kunt kopen (null: het mag); vast: terugkopen bij Duka, daar gelden haar regels niet
+function shaniNiet(q, vast){
+  if (vast != null || !shaniWinkelAan()) return null;
+  if (!shani.voorraad.includes(q.k)) return 'Someone was quicker. It is gone.';
+  if (q.shani && shani.koop) return 'Shani sells you one thing a round.';
+  return null;
+}
+// gekocht (door mij of een teamgenoot): weg uit haar voorraad
+function shaniWegUit(k){ const i = shani.voorraad.indexOf(k); if (i >= 0) shani.voorraad.splice(i, 1); }
 let shaniImm = {}, shaniImmBank = {}, shaniFaseVorig = null, shaniAfketsT = 0, shaniAfketsKleur = null;
 function shaniImmuun(soort){ return (shaniImm[soort] || 0) > 0; }
 function shaniTgVan(soort){ for (const k in SHANI.tg) if (SHANI.tg[k].soort === soort) return SHANI.tg[k]; return null; }
@@ -95003,7 +95031,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -100039,7 +100067,9 @@ function mpCoopOntvang(m){
   if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
-  if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
+  if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }
+  if (m.t === 'shaniweg'){ shaniWegUit(m.k); if (winkelUIAan) wkkToon(); return true; }   // iemand kocht iets van Shani: weg voor iedereen (SHANI)
+  if (m.t === 'shanivoorraad'){ if (!pvp.host) shaniVoorraadVan(m.v); if (winkelUIAan) wkkToon(); return true; }   // haar voorraad van dit bezoek             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
   if (m.t === 'winkelUit'){ if (!pvp.host) mpcWinkelUit(); return true; }
   if (m.t === 'wcterug'){ if (!pvp.host && C.wc) C.wc.fase = 'terug'; wachtDoe('wc', 'slag'); mpcWinkelBanner(); return true; }   // de Water Court: iedereen Ready, terug naar Ishmul
   if (m.t === 'dkovuLaad'){ if (pvp.host) dukaKovuLaad(); return true; }   // een gast heeft de bijl: alvast laden
@@ -101214,7 +101244,8 @@ function mpcWinkelNiet(q, vast){
                              : Array.isArray(q.prijs) ? 'Sold out: you bought all three.' : 'You already have this.';
   else if (q.eis && !mpcHeeft(q.eis)) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.eis).naam + ' first.';
   else if (q.sluit && [].concat(q.sluit).some(k => K[k])) r = 'You chose ' + MPC_WINKEL.find(w => w.k === [].concat(q.sluit).find(k => K[k])).naam + '.';   // een keuze: het een of het ander (of een lijst)
-  else if (q.kivuli && islotKivKoop && vast == null) r = 'Kivuli sells you only one thing.';   // terugkopen bij Duka mag wel   // ISLOT
+  else if (q.kivuli && islotKivKoop && vast == null) r = 'Kivuli sells you only one thing.';
+  else if (shaniNiet(q, vast)) r = shaniNiet(q, vast);   // Shani: een per ronde, en wat weg is is weg (SHANI)   // terugkopen bij Duka mag wel   // ISLOT
   else if (islotWinkelDing(q) && invVol()) r = 'Your bag is full.';
   else if (q.k === 'kalebas' && (mpcKalebasTas() || vast != null) && invVol()) r = 'Your bag is full.';   // het Duel (en terugkopen): de kalebas gaat in je tas
   else if (q.k === 'kalebas' && !mpcKalebasTas() && vast == null && lives >= levensStart()) r = 'Your lives are full.';
@@ -101266,6 +101297,9 @@ function mpcWinkelKoop(q, aan, vast, lading){
   playHppotionPickupSound();
   mpcZeg(MPC_ZEG[q.k] && !kivWinkel() ? q.k : 'koop');
   if (kivWinkel()){ mpcLaatste = null; pvpZend({ t: 'kivweg', k: q.k }); kivWegUit(q.k, true); }   // Kivuli: weg voor het hele team, geen Undo
+  if (shaniWinkelAan() && vast == null && shani.voorraad.includes(q.k)){   // Shani: weg voor het hele team, geen Undo; een per ronde (niet de kalebas)
+    mpcLaatste = null; if (q.shani) shani.koop = true; shaniWegUit(q.k); if (pvp && pvp.coop) pvpZend({ t: 'shaniweg', k: q.k });
+  }
   pvpHud(); mpcWinkelToon();
   document.getElementById('wkuitleg').textContent = tekst;
 }
