@@ -24,6 +24,8 @@ hetzelfde voor beelden die in het spel komen. Begonnen op 19-12-2026 (besluit va
 
 | datum | dienst | wat | bestand(en) in de repo | stem of prompt, Grok-ID | door |
 | --- | --- | --- | --- | --- | --- |
+| 19-12-2026 | ElevenLabs (Voice Design v4) | stem "Bibi Shani" ontworpen, variant 1.3 van 3 opgeslagen | (geen bestand; stem in het account) | beschrijving: "Middle-aged East African market woman in her late forties, thick Swahili coastal accent from Mombasa or Zanzibar. Warm, rich, medium-low voice with a slight smoky grain. Unhurried, sing-song rhythm, she smiles while she talks. Friendly and motherly on the surface, but a little sly and knowing underneath, like she knows more than she says. Rough, imperfect English. Clean recording."; script: "Karibu, karibu! Mm, you look tirsty, my child. ..." | Claude, betaald account van Tom |
+| 19-12-2026 | ElevenLabs (Text to Speech, Eleven v4) | tien stemregels en geluidjes van Bibi Shani, van elk de eerste versie (de tweede versies en "Sawa sawa. Go, go." staan alleen in de History) | `sounds/shani/*.mp3`, originelen `sounds/shani/bron/ElevenLabs_2026-12-19T22_35_31` tot `T22_38_57_Bibi_Shani_s0_sim75_v4.mp3` (branch claude/shani-mvp) | stem Bibi Shani; teksten per bestand in `sounds/shani/README.md` | Claude, betaald account van Tom |
 
 ## Van voor 19-12-2026 (na te lopen)
 
