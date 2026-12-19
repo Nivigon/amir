@@ -25,12 +25,14 @@ zet alles op hoogte 300 zoals `hppotion.png`, maakt de maskers en de voorbeelden
 | `kalebas_legendarisch.png` | bijna zwart, amber gloeiende lijnen, messing dop, kraag van kauri's | idem (rechts) |
 | `tegengif_kantine.png` | ronde veldfles met een verfband en gesmolten was om de hals | `38c48d76-937a-4fab-b9b8-bef77161f912` (links) |
 | `tegengif_dubbel.png` | dubbele kalebas met een gekerfde slang, onderste bol in doek | idem (midden) |
+| `tegengif_dubbel_schorpioen.png` | dezelfde dubbele kalebas, met een gekerfde schorpioen in plaats van de slang: deze gebruik je voor het schorpioen-tegengif (Tom, 19-12-2026: een slang op het schorpioengif is raar) | `c07ccfb6-c1ea-4961-881d-544f340fe394` (edit van het vel, alleen de middelste) |
 | `tegengif_flacon.png` | slanke flacon met een band en een slangentand aan het koord | idem (rechts) |
 | `tegengif_*_masker.png` | wit = het grijze vlak dat de code omkleurt | |
-| `voorbeelden/tegengif_<vorm>_<gif>.png` | voorgekleurd: `schorpioen`, `zwarte_slang`, `blauwe_slang`, `fosfor` | |
+| `voorbeelden/tegengif_<vorm>_<gif>.png` | voorgekleurd: `schorpioen`, `zwarte_slang`, `blauwe_slang`, `fosfor`; `tegengif_dubbel_schorpioen.png` is de schorpioenvorm (er is geen dubbele met slang in schorpioenkleur) | |
 
 Grok-pagina's: https://grok.com/imagine/post/4ea3b44d-fc28-4c15-97e7-03c0044ae07b en
-https://grok.com/imagine/post/38c48d76-937a-4fab-b9b8-bef77161f912 (gemaakt met `hppotion.png` op wit als referentie).
+https://grok.com/imagine/post/38c48d76-937a-4fab-b9b8-bef77161f912 en de schorpioen-edit
+https://grok.com/imagine/post/c07ccfb6-c1ea-4961-881d-544f340fe394 (gemaakt met `hppotion.png` op wit als referentie).
 
 Let op de stijl: de drie kalebassen zijn iets realistischer geschilderd dan `hppotion.png` (minder dikke lijnen). Op
 spelgrootte (de HUD toont 28 px hoog, in de wereld 0,40 x Amir) valt dat weinig op; vindt Tom het toch te veel, dan een
@@ -44,7 +46,8 @@ edit in Grok met `hppotion.png` als tweede beeld.
   - `tegengif_kantine.png` = het **goedkope middeltje van 1 ronde** dat Shani af en toe verkoopt (schorpioen, zwarte
     slang, blauwe slang, fosfor).
   - `tegengif_dubbel.png` = het **quest-tegengif van 5 rondes** (gratis, na de zeldzame slang en de eigen kills). De
-    gekerfde slang maakt hem bijzonder.
+    gekerfde slang maakt hem bijzonder; voor de schorpioen de variant met de gekerfde schorpioen
+    (`tegengif_dubbel_schorpioen.png`). Het dier op de kalebas hoort dus altijd bij het gif.
   - `tegengif_flacon.png` = reserve.
 
 ## Voorstel: hoe ze werken

@@ -24,6 +24,8 @@ VB = os.path.join(UIT, 'voorbeelden')
 
 VEL_KALEBAS = 'grok-image-4ea3b44d-fc28-4c15-97e7-03c0044ae07b.jpg'
 VEL_TEGENGIF = 'grok-image-38c48d76-937a-4fab-b9b8-bef77161f912.jpg'
+# edit van het tegengif-vel: op de dubbele kalebas een gekerfde schorpioen in plaats van de slang (alleen de middelste)
+VEL_SCHORPIOEN = 'grok-image-c07ccfb6-c1ea-4961-881d-544f340fe394.jpg'
 NAMEN_KALEBAS = ['kalebas_beter', 'kalebas_veel_beter', 'kalebas_legendarisch']
 NAMEN_TEGENGIF = ['tegengif_kantine', 'tegengif_dubbel', 'tegengif_flacon']
 HOOGTE = 300
@@ -144,7 +146,15 @@ def main():
         msk = grijs_masker(rgba)
         cv2.imwrite(os.path.join(UIT, naam + '_masker.png'), msk)
         for gif, rgb in GIFKLEUR.items():
+            if naam == 'tegengif_dubbel' and gif == 'schorpioen':
+                continue   # de dubbele heeft voor de schorpioen een eigen vorm met een schorpioen erop
             cv2.imwrite(os.path.join(VB, naam + '_' + gif + '.png'), kleur(rgba, msk, rgb))
+    im, m, box = knip(os.path.join(BRON, VEL_SCHORPIOEN))[1]
+    naam = 'tegengif_dubbel_schorpioen'
+    rgba = maak(im, m, box, naam)
+    msk = grijs_masker(rgba)
+    cv2.imwrite(os.path.join(UIT, naam + '_masker.png'), msk)
+    cv2.imwrite(os.path.join(VB, 'tegengif_dubbel_schorpioen.png'), kleur(rgba, msk, GIFKLEUR['schorpioen']))
     print('klaar:', sorted(os.listdir(UIT)))
 
 
