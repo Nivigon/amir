@@ -1,6 +1,6 @@
 # Bibi Shani, de kruidenvrouw
 
-Status (19-12-2026): de animaties (idle, praat, aanbieden, loop) staan klaar in `karakters/shani/`, ingebouwd is nog niets. Dit is de opdracht voor
+Status (19-12-2026): de animaties (idle, praat, aanbieden, loop) staan klaar in `karakters/shani/`, haar stem in `sounds/shani/`; ingebouwd is nog niets. Dit is de opdracht voor
 het inbouwen (MVP) plus wat er over de frames vaststaat. Ontwerp, quest en verkoop: de overdrachten in het
 claude.ai-project (`claude/kruidenvrouw_ontwerp.md`, `claude/shani_overdracht.md`).
 
@@ -51,3 +51,10 @@ Gedrag: als je haar aanspreekt (E) gaat ze van wat ze doet terug naar de rusthou
 eerst op een beeld met de voeten bij elkaar), draait zich naar de speler (spiegelen) en praat (`praat`); bij een
 aanbod `aanbieden`. Wat ze verkoopt en de quest: zie de overdrachten in het project (nog niet in de MVP, tenzij Tom
 het zegt).
+
+## Haar stem
+
+ElevenLabs-stem "Bibi Shani" (Swahili-kustaccent, warm met iets sluws). Tien regels en geluidjes staan in
+`sounds/shani/` met tekst en moment in `sounds/shani/README.md`: twee begroetingen, twee bij het aanbieden, een na een
+aankoop, een bij te weinig goud, een afscheid, en neuriën, een lachje en een zucht voor de sfeer. Per moment met meer
+regels een knikkerzak. "Sawa sawa. Go, go." ontbreekt nog (niet binnengekomen bij het downloaden).

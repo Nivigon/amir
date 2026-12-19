@@ -50,4 +50,5 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 | Reina | Reina v2 (de oude "Reina/Rubywarden" bestaat nog) |
 | de stadswacht | Stadswacht Ishmul |
 | Martine | Martine (Voice Design v4; de regels en de effecten: notities/martine.md) |
+| Bibi Shani | Bibi Shani (Voice Design v4, Swahili-kustaccent; de regels: sounds/shani/README.md) |
 | Reinier | onbekend (Tom weet het niet meer) |
