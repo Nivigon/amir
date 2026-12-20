@@ -50930,7 +50930,7 @@ const MPC_WINKEL_KIV = {
 // Twee betere kalebassen en een tegengif per gifsoort (notities/shani-items.md). Ze gaan in de tas zoals de spullen van
 // Kivuli (ISLOT): met I in slot R of T, en R of T gebruikt ze. Te koop alleen bij Shani (q.shani, shaniWinkelAan);
 // zolang zij er nog niet is, alleen via de sandboxrij Shani items. Afspraken van Tom (19-12-2026): de betere kalebas
-// geeft 2 levens (12 goud), de veel betere maakt je helemaal vol (25), en die twee drink je alleen tussen de rondes,
+// geeft 2 levens (12 goud), de veel betere 4 (25 en duurder met de rondes), en die twee drink je alleen tussen de rondes,
 // nooit als er vijanden actief zijn. Het tegengif (8 goud) maakt je 3 rondes immuun voor die ene soort: geen schade,
 // geen terugstoot, de Stoneglow versteent je niet en een schorpioen raakt je niet meer. Buiten de rondes telt een level.
 const SHANI_WAAR = {
@@ -50941,7 +50941,13 @@ const SHANI_WAAR = {
   haken: [[38.7, 50.5], [49.1, 50.5], [59.6, 50.5], [38.7, 73.5], [49.1, 73.5], [59.6, 73.5]],
   kal: {
     kalBeter: { naam: 'Better Gourd', img: 'items/shani/kalebas_beter.png', prijs: 12, heal: 2 },
-    kalVol:   { naam: 'Grand Gourd',  img: 'items/shani/kalebas_veel_beter.png', prijs: 25, heal: 99 }   // 99: helemaal vol
+    // vast 4 levens (tot shaniVol), niet meer "vol": vol groeide mee met Extra life, dus vroeg kopen en laat drinken was te
+    // sterk (Tom, 20-12-2026). De prijs in Co-op (shaniPrijs): tot en met ronde 3 de eerste trap, tot en met ronde 6 de
+    // tweede, daarna per ronde `perRonde` erbij; prijs is wat hij buiten Co-op kost (de sandbox). Geluk: als hij aan haar
+    // riem hangt, trekt de host uit de knikkerzak `geluk` een factor voor dit bezoek (shaniWaar.kort). `zeldzaam: n` zou
+    // hem maar in elke n-de vulling van haar zak doen (shaniZakLijst); staat uit, want hem lang niet zien voelde suf
+    kalVol:   { naam: 'Grand Gourd',  img: 'items/shani/kalebas_veel_beter.png', prijs: 25, heal: 4,
+                trappen: [[3, 25], [6, 35]], perRonde: 4, geluk: [0.8, 1, 1, 1] }
   },
   // het tegengif: de dubbele kalebas, voorgekleurd naar het beest (tools/shani_items.py); voor de schorpioen de vorm
   // met de gekerfde schorpioen. kleur: de gifkleur uit dat script, voor het randje als een aanval afketst en de HUD
@@ -50959,7 +50965,7 @@ const SHANI_WAAR = {
 };
 const MPC_WINKEL_SHANI = {
   kalBeter:     { uitleg: 'Two lives back. Only between rounds, while no enemy is about.', sfeer: 'Not a doctor. A gourd.' },
-  kalVol:       { uitleg: 'All your lives back. Only between rounds, while no enemy is about.', sfeer: 'Drink it slowly. Or not, sawa sawa.' },
+  kalVol:       { uitleg: 'Four lives back. Only between rounds, while no enemy is about. Cheap early on, dearer as the rounds go by, and now and then she lets it go for less.', sfeer: 'Drink it slowly. Or not, sawa sawa.' },
   tgSchorpioen: { uitleg: 'Drink it and scorpions can no longer hurt you, for three rounds.', sfeer: 'The sting forgets you.' },
   tgZwart:      { uitleg: 'Drink it and the spit of the Nightfang does nothing to you, for three rounds. No harm, no push.', sfeer: 'Black spit, clean skin.' },
   tgKnock:      { uitleg: 'Drink it and the spit of the Moonwind Viper does nothing to you, for three rounds. No push.', sfeer: 'Let the mountain snake spit.' },
@@ -50983,12 +50989,31 @@ function shaniBezoek(zonderDuka){
   shaniWaar.koop = false;
   if (pvp && pvp.coop && !pvp.host) return;        // een gast krijgt de voorraad van de host
   const alle = [...Object.keys(SHANI_WAAR.kal), ...Object.keys(SHANI_WAAR.tg)], v = [];
-  for (let i = 0; i < 20 && v.length < SHANI_WAAR.aanbod; i++){ const k = kivZak('shaniWaar', alle); if (!v.includes(k)) v.push(k); }   // knikkerzak (regel 16); leeg, dan een verse
+  for (let i = 0; i < 20 && v.length < SHANI_WAAR.aanbod; i++){ const k = kivZak('shaniWaar', shaniZakLijst(alle)); if (!v.includes(k)) v.push(k); }   // knikkerzak (regel 16); leeg, dan een verse
   if (zonderDuka) v.push('kalebas');
-  shaniWaar.voorraad = v; shaniWaar.slots = kivSlots(v); shaniWaar.sel = -1;
-  if (pvp && pvp.coop) pvpZend({ t: 'shanivoorraad', v });
+  // geluk (regel 16): hangt er iets met `geluk` aan haar riem, dan een factor voor dit bezoek uit een knikkerzak
+  let kort = 1;
+  for (const k of v){ const s = SHANI_WAAR.kal[k]; if (s && s.geluk) kort = kivZak('shaniGeluk', s.geluk); }
+  shaniWaar.voorraad = v; shaniWaar.slots = kivSlots(v); shaniWaar.sel = -1; shaniWaar.kort = kort;
+  if (pvp && pvp.coop) pvpZend({ t: 'shanivoorraad', v, kort });
 }
-function shaniVoorraadVan(v){ shaniWaar.voorraad = Array.isArray(v) ? v.slice() : []; shaniWaar.koop = false; shaniWaar.slots = kivSlots(shaniWaar.voorraad); shaniWaar.sel = -1; }
+// wat er in een verse knikkerzak gaat: alles, maar iets met `zeldzaam: n` (de Grand Gourd) alleen in de 1e, (n+1)e, ...
+// vulling; zolang de zak niet leeg is, doet de lijst er niet toe (kivZak vult alleen een lege zak)
+function shaniZakLijst(alle){
+  const z = kivZakken.shaniWaar; if (z && z.length) return alle;
+  shaniWaar.vullingen = (shaniWaar.vullingen || 0) + 1;
+  return alle.filter(k => { const n = SHANI_WAAR.kal[k] && SHANI_WAAR.kal[k].zeldzaam; return !n || shaniWaar.vullingen % n === 1 % n; });
+}
+// haar prijs in Co-op (C.ronde, ook bij een gast bekend via 'cs'): een kalebas met trappen kost tot en met de ronde van
+// een trap die prijs, na de laatste trap per ronde perRonde meer; daarna de geluksfactor van dit bezoek (shaniWaar.kort)
+function shaniPrijs(q){
+  const s = SHANI_WAAR.kal[q.k]; if (!s || !s.trappen) return q.prijs;
+  const r = (pvp && pvp.coop && pvp.coop.ronde) || 0, T = s.trappen, laatst = T[T.length - 1];
+  const t = T.find(t => r <= t[0]);
+  const p = t ? t[1] : laatst[1] + (s.perRonde || 0) * (r - laatst[0]);
+  return Math.max(1, Math.round(p * (s.geluk ? (shaniWaar.kort || 1) : 1)));
+}
+function shaniVoorraadVan(v, kort){ shaniWaar.voorraad = Array.isArray(v) ? v.slice() : []; shaniWaar.koop = false; shaniWaar.slots = kivSlots(shaniWaar.voorraad); shaniWaar.sel = -1; shaniWaar.kort = +kort || 1; }
 // waarom je dit niet bij haar kunt kopen (null: het mag); vast: terugkopen bij Duka, daar gelden haar regels niet
 function shaniNiet(q, vast){
   if (vast != null || !shaniWinkelAan()) return null;
@@ -100815,7 +100840,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
   if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }
   if (m.t === 'shaniweg'){ shaniWegUit(m.k); if (winkelUIAan) wkkToon(); return true; }   // iemand kocht iets van Shani: weg voor iedereen (SHANI_WAAR)
-  if (m.t === 'shanivoorraad'){ if (!pvp.host) shaniVoorraadVan(m.v); if (winkelUIAan) wkkToon(); return true; }   // haar voorraad van dit bezoek             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
+  if (m.t === 'shanivoorraad'){ if (!pvp.host) shaniVoorraadVan(m.v, m.kort); if (winkelUIAan) wkkToon(); return true; }   // haar voorraad van dit bezoek             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
   if (m.t === 'winkelUit'){ if (!pvp.host) mpcWinkelUit(); return true; }
   if (m.t === 'wcterug'){ if (!pvp.host && C.wc) C.wc.fase = 'terug'; wachtDoe('wc', 'slag'); mpcWinkelBanner(); return true; }   // de Water Court: iedereen Ready, terug naar Ishmul
   if (m.t === 'dkovuLaad'){ if (pvp.host) dukaKovuLaad(); return true; }   // een gast heeft de bijl: alvast laden
@@ -101955,7 +101980,7 @@ function mpcVertrekToon(){
 }
 // de prijslijst: wat het nu kost (een extra leven wordt duurder), en waarom het niet kan (null: het kan)
 // een item met trappen (prijs is een lijst: Extra life, Gris-gris) telt in koop hoe vaak je het kocht
-function mpcWinkelPrijs(q){ if (!pvp) return goudAan() ? (typeof GOUD[q.k] === 'number' ? GOUD[q.k] : q.prijs) : 0; if (q.reeks) return mpcKitPrijs(q); const P = pvp.solo && q.prijsSolo || q.prijs; return Array.isArray(P) ? P[Math.min(mpcWs().koop[q.k] || 0, P.length - 1)] : P; }   // Co-op solo: een eigen prijs (prijsSolo)
+function mpcWinkelPrijs(q){ if (!pvp) return goudAan() ? (typeof GOUD[q.k] === 'number' ? GOUD[q.k] : q.prijs) : 0; if (q.shani) return shaniPrijs(q); if (q.reeks) return mpcKitPrijs(q); const P = pvp.solo && q.prijsSolo || q.prijs; return Array.isArray(P) ? P[Math.min(mpcWs().koop[q.k] || 0, P.length - 1)] : P; }   // Co-op solo: een eigen prijs (prijsSolo)
 // een upgrade van de kit: de zoveelste uit zijn reeks die je koopt (MPC_KIT_PRIJS), wat je al hebt telt niet mee als je hem zelf bekijkt
 function mpcKitPrijs(q){
   const K = mpcWs().koop, n = MPC_WINKEL.filter(w => w.reeks === q.reeks && w !== q && K[w.k]).length;

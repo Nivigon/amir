@@ -46,7 +46,7 @@ Afspraken van Tom na het grillen (19-12-2026):
 | ding | sleutel | prijs | wat |
 | --- | --- | --- | --- |
 | Better Gourd (`kalebas_beter.png`) | `kalBeter` | 12 | 2 levens terug |
-| Grand Gourd (`kalebas_veel_beter.png`) | `kalVol` | 25 | helemaal vol (tot `shaniVol()`, met Fourth Life het vierde ook) |
+| Grand Gourd (`kalebas_veel_beter.png`) | `kalVol` | 25 t/m ronde 3, 35 t/m ronde 6, daarna 4 per ronde erbij; soms 20% korting | 4 levens terug (tot `shaniVol()`, met Fourth Life of Extra life hoger) |
 | Scorpion Antidote | `tgSchorpioen` | 8 | 3 rondes: een schorpioen raakt je niet meer |
 | Nightfang Antidote | `tgZwart` | 8 | 3 rondes: het spuug van de Nightfang doet geen schade en duwt niet |
 | Moonwind Antidote | `tgKnock` | 8 | 3 rondes: het spuug van de Moonwind Viper duwt niet |
@@ -80,7 +80,17 @@ Afspraken van Tom na het grillen (19-12-2026):
   (`shaniWaar.koop`, "Shani sells you one thing a round."). **Komt Duka niet na Kivuli** (Ishmul, The Dye Yard en latere levels
   met winkels; `kivBesluit` geeft `duka: false`), dan heeft ze ook een gewone kalebas (de Gourd): `shaniBezoek(true)`.
   Ook die is er maar een keer (wie hem het eerst koopt heeft hem), maar hij telt niet mee voor de ene koop per ronde.
-- **Sandbox**: de rij Shani items stopt ze in je tas; Round over telt een ronde af. Proef: `node tools/shani_winkel_test.js [map]`.
+- **De Grand Gourd: vast 4 levens, prijs met de rondes, een beetje geluk** (Tom, 20-12-2026). Eerst maakte hij je
+  helemaal vol voor 25 goud; vol groeit mee met Extra life (tot 7 levens), dus vroeg kopen en laat drinken gaf 5 of 6
+  levens. Nu `heal: 4`. De prijs in Co-op (`shaniPrijs`, via `mpcWinkelPrijs` voor alles met `shani`, leest `C.ronde`, dat
+  een gast via `cs` krijgt): `trappen: [[3, 25], [6, 35]]` (t/m ronde 3 25, t/m ronde 6 35), daarna `perRonde: 4`
+  (ronde 9 47, ronde 12 59, ronde 18 83). Zo is hij bij de eerste winkel te betalen (rond 25 goud verdiend) en blijft hij
+  laat een flinke uitgave. Bewaren loont niet meer dan 4 levens. **Geluk**: hangt hij aan haar riem, dan trekt de host
+  uit de knikkerzak `geluk: [0.8, 1, 1, 1]` (`kivZak('shaniGeluk')`) een factor voor dat bezoek, `shaniWaar.kort`, mee in
+  `shanivoorraad`; dus een op de vier keer 20% korting, nooit duurder. Hij is niet zeldzamer dan de rest (in drie
+  bezoeken zie je alles een keer): hem lang niet zien voelde suf. `zeldzaam: n` (`shaniZakLijst`, alleen in elke n-de
+  vulling van haar zak) bestaat nog maar staat uit. Terugverkopen bij Duka gaat naar `prijs` (25, `mpcBetaald`).
+- **Sandbox**: de rij Shani items stopt ze in je tas; Round over telt een ronde af. Proef: `node tools/shani_winkel_test.js [map]` (ook de prijs en de zeldzaamheid van de Grand Gourd).
 - **Co-op solo** (Single Player, Survival): ze verkoopt net als in Co-op, op Ishmul, The Dye Yard en The Raid (niet in The Caravan, The Heist of de Co-op episode, `shaniKaart`). Proef: `node tools/shani_solo_test.js [dye|raid|ishmul]`.
 
 ## Haar winkelscherm en het koppelen (blok "Bibi Shani verkoopt", 20-12-2026)
