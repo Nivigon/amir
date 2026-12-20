@@ -19,7 +19,8 @@ zijn eigen slepen-frame. Hij loopt in zijn vechthouding achteruit en naar voren,
 3. Hoe de kooi valt hangt af van de klap (Tom, 19-12-2026): een gewone treffer laat hem **heel** vallen
    (`kooi/kooi.png`), een schildbreker slaat hem in elkaar (`kooi/kooi_kapot.png`). Zo blijft de schildbreker en de
    stokken iets waard. In beide gevallen valt hij waar de kooi stond, een laag naar achteren (in de decorlaag, achter de
-   personages): hij wipt even op, kantelt van Amir af om zijn onderhoek, blijft liggen en vervaagt (`KOOI_BANG.wrak`,
+   personages): hij wipt even op, kantelt van Amir af om zijn onderhoek tot hij plat op zijn zij ligt (sinds 20-12-2026,
+   de bodem naar Amir zoals in zijn slag), blijft liggen en vervaagt (`KOOI_BANG.wrak`,
    `k.heel` op het wrak kiest het plaatje). Beide platen zijn groter dan de kooi die hij in zijn slag heft (de losse
    kooi 300 hoog, de kooi in `smash` zo'n 220 lang): het wrak tekent ze op `KOOI_BANG.wrak.maat` (0,8), zodat de kooi
    niet groeit als hij valt (20-12-2026). De duw-laag (`KOOI_DUW_KOOI`) staat nog op 1,0: die sluit aan op zijn handen.
