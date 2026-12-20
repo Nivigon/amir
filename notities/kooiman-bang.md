@@ -5,6 +5,27 @@ Sinds 14-12-2026, Test 109. Code: de kop "de kooi breekt" bij de kooiman in `ami
 Sinds 19-12-2026 (tweede ronde) is hij zonder kooi net zo kort en gedrongen als met kooi: alle sets zijn gemaakt vanaf
 zijn eigen slepen-frame. Hij loopt in zijn vechthouding achteruit en naar voren, en fluit op zijn vingers.
 
+## De standaard (sinds 20-12-2026)
+
+Tom: de kooiman van Test 109 is de standaard-kooiman, ook in The Clay City en Co-op (Survival, The Raid, The Heist, de
+Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de gaten".
+
+- **Overal kapot.** `kooiKapotSp(sp)`: elke kooiman-spawn is kapot, tenzij `kapot: false` (dan de oude kooiman met
+  `duel` en `vogel`: Test 37 en de Maker-varianten Smash en Vogel). Co-op (`mpcMaak`) en The Heist roepen zelf
+  `kooiKapotZet`. In The Clay City en de Co-op Episode is `duel: false` weggehaald.
+- **Wakker pas in beeld.** In een level wacht hij (stil, met de kooi voor zich) tot hij half in beeld is of binnen
+  `KOOI_SEE` staat (`s.wakker`); anders liep hij van ver door het hele level op je af. In Co-op (`mpSoort`) meteen.
+  Staat hij in `drag` (na de karavaan of het stof), dan gaat hij terug naar `duw`.
+- **Door hem heen rollen kan niet** (`kooiRolTegen`, `KOOI_ROL`). Rol je naar hem toe tegen zijn kooi of lijf terwijl
+  hij duwt of aanzet (de kooi als vak ook in de zwaai: `kooiKooiVak(..., true)`), dan stopt je rol (`rolEind`), vervalt
+  de onkwetsbaarheid van de rol (niet die van een eerdere treffer), klinkt het ijzer en zet hij de snelle slag in
+  (`s.snel`, `s.rolRaak`). De klap reikt dan `KOOI_ROL.extra` verder, raakt je en zet je terug met `KOOI_DUEL.schok`.
+  Alleen daar het terugzetten (Tom: geen duwtje bij een gemiste klap). In zijn herstel en als je van hem wegrolt
+  gebeurt er niets: daar mag je langs hem.
+- **De schildbreker overal** (`brekerNu`): de Shield Piercer, of de Gold King sticks (`stokHoutNu() === 3`; op de kooi
+  telt elke slag, niet alleen de draaislag of de knikkerzak zoals op het schild). Alleen in een level met `brekerKeuze`
+  beslist het keuzescherm. In de sandbox elk wapen.
+
 ## Het verloop
 
 1. Een kooiman met `kapot: true` in de spawn is het duel zonder de stamp en de vogel: hij duwt zijn kooi voor zich uit
@@ -41,8 +62,9 @@ zijn eigen slepen-frame. Hij loopt in zijn vechthouding achteruit en naar voren,
 ## De schildbreker (`brekerKeuze`)
 
 Een level met `brekerKeuze: true` laat op het keuzescherm kiezen: met of zonder schildbreker (`duoKeuze.breker`).
-Met de speer is dat de Shield Piercer (`spAantal` geeft er een), met de stokken tellen de stokken zelf als schildbreker.
-`brekerNu(j)` beslist per treffer (de geworpen speer `j`). In de sandbox is elk wapen een schildbreker.
+Met de speer is dat de Shield Piercer (`spAantal` geeft er een), met de stokken de Gold King sticks (`testGoudStok`).
+`brekerNu(j)` beslist per treffer (de geworpen speer `j`). Zonder `brekerKeuze` breekt de Shield Piercer of een Gold King
+stok de kooi altijd. In de sandbox is elk wapen een schildbreker.
 
 ## Geluid
 
@@ -57,7 +79,8 @@ zet `geroepen` niet meer vooraf aan).
 
 ## Sandbox
 
-Onder Kooiman de knop **Kooi breekt** (`data-spawn="kooiman_kapot"`): een kooiman met `kapot`, elk wapen breekt zijn kooi.
+Onder Kooiman de knop **Kooi breekt (standaard)** (`data-spawn="kooiman_kapot"`): de standaard-kooiman, elk wapen breekt
+zijn kooi. **Neerzetten** met Vogel en Duel geeft nog de oude kooiman.
 
 ## De art
 

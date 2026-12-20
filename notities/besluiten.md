@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 20-12-2026 | De kooiman van Test 109 (zijn kooi breekt) is de standaard-kooiman, ook in The Clay City en Co-op; de stamp en de vogel verdwijnen voorlopig. Door hem heen rollen kan niet: hij slaat dan snel, en alleen die klap zet je terug. De Shield Piercer en de Gold King sticks breken de kooi overal | Tom: "ik wil dat dat de standaard Kooiman wordt"; de stamp en de kooi "verdwijnen voorlopig maar houden we in de gaten"; de snelle slag bij het rollen was zijn voorstel | notities/kooiman-bang.md |
 | 20-12-2026 | Het bakje (schenken) en het potje (plank) van Bibi Shani zijn donkerbruin, niet in code ingevuld | Tom: "kleur het potje maar gewoon even een kleur, wat donkerder bruin" | notities/shani.md |
 | 20-12-2026 | Bibi Shani krijgt drie variaties tussen de idle door: schenken uit haar kalebas in een bakje, een potje van haar plank thuis (met een draai naar achteren, met echte passen) en boos naar het rennende kind met "Watch out!"; wat ook buiten kan doet ze ook buiten (schenken op het hof en bij Duka), de plank alleen thuis (daar hangt er een achter haar) | Tom: niet alleen 3/4, en iets wat ze in haar winkeltje doet; het boze geluid maakte hij zelf | notities/shani.md |
 | 20-12-2026 | Ook Duka en Kivuli krijgen "[E] Trade" boven hun hoofd in plaats van het kale E-blokje: elke verkoper hetzelfde teken | Duidelijk en consequent (Tom) | notities/praatteken.md |
