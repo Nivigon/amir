@@ -59,7 +59,7 @@ const srv = http.createServer((q, r) => {
     const oh = hurtPlayer; hurtPlayer = (x, y) => { if (invuln <= 0 && a.state === 'smash') uit.geraakt = true; oh(x, y); };
     let gestoken = false; const spoor = []; const t0 = performance.now();
     const iv = setInterval(() => {
-      if (!gestoken && atkFrame < 0){ startAttack(); gestoken = true; }
+      if (!gestoken && atkFrame < 0){ startAttack(); gestoken = atkFrame >= 0; uit.bij = [dead, atkFrame, spear, hurt.toFixed?.(2), v.state, Math.round(v.x - world), invuln.toFixed(2), typeof stokKwijt !== 'undefined' && stokKwijt].join(','); }
       if (gestoken && atkFrame < 0 && v.kooiWeg) keys['ArrowLeft'] = true;
       const tn = performance.now(); spoor.push([tn, a.x]);   // de grootste stap naar Amir toe in een halve seconde
       while (spoor.length && spoor[0][0] < tn - 500) spoor.shift();
@@ -67,6 +67,7 @@ const srv = http.createServer((q, r) => {
       if (tn - t0 > 6000){ clearInterval(iv); keys['ArrowLeft'] = false; hurtPlayer = oh; uit.kooi = v.kooiWeg; klaar(uit); }
     }, 16);
   }));
+  if (!r.kooi) console.log('bij de steek:', r.bij);
   meld(r.kooi, 'uitlokken: de kooi van de eerste breekt in zijn herstel');
   meld(!r.geraakt, 'uitlokken: steken en teruglopen, de tweede raakt je niet');
   meld(r.sprong < 170, 'de tweede springt niet ineens naar voren (grootste stap in 0,5 s: ' + Math.round(r.sprong) + ')');
