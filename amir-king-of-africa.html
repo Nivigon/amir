@@ -52104,6 +52104,8 @@ function islotVijanden(){
   return r;
 }
 // een beet van de slang: dezelfde treffer als een steek, per soort (zoals mpcTrefferVanGast)
+// staat aan zolang islotRaak een beet uitdeelt (hitKooiman: de slang doodt de kooiman in een keer, kooi of niet)
+let islotBeetNu = false;
 function islotRaak(k, o){
   const f = n => (MPC_ORIG && MPC_ORIG[n]) || window[n];
   const eig = [atkStok, atkFrame, critNu];
@@ -52112,7 +52114,7 @@ function islotRaak(k, o){
     if (k === 'snakes' || k === 'scorps'){ if (mpCoopAan()) mpcInlineDood(o); else { o.hp = (o.hp || 1) - 1; if (o.hp <= 0){ o.state = 'dying'; o.flash = 0.25; vijandDood(false, o); } else o.flash = 0.2; } }
     else if (k === 'bandieten') f('hitBandiet')(o);
     else if (k === 'hyenas') f('hitHyena')(o);
-    else if (k === 'kooimannen') f('hitKooiman')(o);
+    else if (k === 'kooimannen'){ islotBeetNu = true; try { f('hitKooiman')(o); } finally { islotBeetNu = false; } }
     else if (k === 'zweepmannen') f('hitZweepman')(o);
     else if (k === 'kruisbogen') f('hitKruisboog')(o, 'steek');
     else if (k === 'schildmannen') f('hitSchildman')(o, 'steek');
@@ -66020,9 +66022,10 @@ function kooiKaatsSpeer(s, voor){
 }
 function hitKooiman(s){
   const sneak = !(s.inv > 0 || s.state === 'dood') && sneakKan(s);   // de sluipaanval: van achteren op wie je niet opmerkte, in een klap dood (zie "sneak")
-  if (!sneak && !kooiRaakbaar(s) && !gifTikNu) return false;   // raak alleen in zijn herstel (worp of steek); het gif tikt altijd door
-  if (s.kapot && !s.kooiWeg && !gifTikNu && !sneak && s.state !== 'dood'){ kooiBreek(s, !brekerNu()); return true; }   // de sluipaanval doodt hem meteen, met kooi en al   // KOOI_BANG: de eerste treffer kost hem zijn kooi, niet zijn leven
-  if (sneak){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
+  const beet = islotBeetNu && s.state !== 'dood';                      // de beet van een slang uit Sack o' Fangs: hij kruipt om de kooi heen, in een keer dood
+  if (!sneak && !beet && !kooiRaakbaar(s) && !gifTikNu) return false;   // raak alleen in zijn herstel (worp of steek); het gif tikt altijd door
+  if (s.kapot && !s.kooiWeg && !gifTikNu && !sneak && !beet && s.state !== 'dood'){ kooiBreek(s, !brekerNu()); return true; }   // de sluipaanval doodt hem meteen, met kooi en al   // KOOI_BANG: de eerste treffer kost hem zijn kooi, niet zijn leven
+  if (sneak){ sneakDoe(s); s.hp = 1; } else if (beet) s.hp = 1; else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
   s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij; Kovu: de speciale treffer
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): dubbel
   hits++; hitsEl.textContent = hits; gifRaak(s, 'kooiman');
