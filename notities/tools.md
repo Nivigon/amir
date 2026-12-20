@@ -263,6 +263,14 @@ node tools/blindstrike_test.js --shots map   een schermafdruk bij elk station
 node tools/blindstrike_test.js --debug       elke seconde de stand
 ```
 
+## Andre spelen nakijken: tools/andre_test.js
+
+`node tools/andre_test.js [uitmap]` (standaard `/tmp/andre`) start Stad 19, kijkt of Amir zonder de knop gewoon loopt,
+kiest Play as Andre en speelt elke animatie via de toetsen (lopen, rennen, pak heen en terug, de vier acties, de duw met
+`rootX`, de korte en de hoge sprong met de landing), de testhulp (P, punt, [ ]) en terug naar Amir, en daarna Test 112 (meteen Andre, geen arenameester, de legenda), met
+schermafdrukken.
+Meldt OK of FOUT per stap en elke 404. Zie "MVP in de arena" in `notities/andre.md`.
+
 ## De GPU-crashtest: tools/gpu_crash_test.js
 
 Bootst na wat een Chromebook met 4 GB overkomt als het geheugen van de videochip volloopt: laadt een level, laat de
@@ -297,4 +305,22 @@ FOUT: een verwijzing naar een notitie die niet bestaat (een notitie op een ander
 branch op dezelfde regel), een em-dash, of een CLAUDE.md van meer dan 130 regels. LET OP: een codenaam uit de index die
 niet meer in de code staat, een notitie waar geen overzicht naar verwijst, of code die veranderde zonder CLAUDE.md,
 README.md of notities/. Dezelfde check draait als Stop-hook van Claude Code (`--hook`) en bij elke pull request op GitHub.
+
+## Past een item in de stijl: tools/stijlcheck.py
+
+Meet een nieuw item (of een Grok-vel op wit met `--los`) en legt het naast de kernfamilie van items
+(`KERN` in het script): de contourlijn, verzadiging, warmte, rustige vlakken en contrast. Per meting de plek binnen de
+familie (0 = het laagste kernitem, 1 = het hoogste) en "ok" of een woord als "te kaal" of "te warm". `--reeks` waarschuwt
+als de items van een reeks (tassen, amuletten) dezelfde hoofdkleur hebben; `--plaat` maakt het plaatje met de drie vaste
+stijlvoorbeelden boven en het nieuwe eronder.
+
+```
+python3 tools/stijlcheck.py nieuw.png --plaat check.png
+python3 tools/stijlcheck.py grok_vel.jpg --los --reeks --plaat check.png
+python3 tools/stijlcheck.py --familie items/bommer/bommer.png     toont ook het bereik van de familie
+```
+
+Wat het vangt en wat niet (getest 20-12-2026): de platte winkelknoppen, de cartoonbom en het platte leeuwenmedaillon
+vallen eruit; de roze Bennu-veren en de eerste, te realistische tassen voor Shani komen er wel door. Modern, schuin of
+fijne bontharen ziet het niet: bekijk dus altijd ook het plaatje. Het oordeel is een hulp, geen poort.
 

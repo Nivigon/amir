@@ -388,7 +388,9 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   `pvp.coop.kijk`); zonder keuze de dichtstbijzijnde, en onder de banner staat naar wie je kijkt (`#mpkijk`). Staat de teamgenoot ver weg of in een
   andere kamer (een huis of de winkel in, die liggen ver van de straat), dan schuift de camera niet door de lege wereld maar
   gaat het beeld even op zwart en staat hij daarna bij hem (`MPC_KIJK_FADE`, `mpcKijkCam`, `mpcKijkFadeTeken`); in een huis klemt
-  de camera op de kamer van de teamgenoot, niet op die van het lijk. Na `MPC.reviveNa`
+  de camera op de kamer van de teamgenoot, niet op die van het lijk. Op straat komt de camera van een dode niet voorbij de rand
+  (`randCam`; op verzoek, 20-12-2026: wie meekeek met een teamgenoot vlak voor de grens van Ishmul zag de Water Court,
+  `tools/mptest.js --doodzicht --spelers 2`). Na `MPC.reviveNa`
   zet de host een revive-ton (drie treffers, "REVIVE" erop, `mpCoopTeken`) bij de levende; breekt hij, dan valt het symbool
   (`sym`), en wie het aanraakt (`mpcSymboolStap`) laat de ander naast zich opstaan met 1 leven (`symPak`, `mpcOpstaan`).
   Allebei dood: `mpcEinde`.
@@ -1856,7 +1858,7 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
   (`wkkKoop`, ook Enter, spatie en een dubbelklik). De regel bovenin zegt "Selling: ...". Is er niets meer te verkopen, dan
   gaat hij terug naar kopen; `winkelUIOpen` begint altijd op kopen. Duka zegt `MPC_ZEG.verkoop`.
 - **Nooit te verkopen** (`MPC_VERKOOP_NOOIT`, `mpcVerkoopbaar`): vaardigheden (Full Circle, more damage, all around, Ground slam,
-  het speerslot, Bigger bag, Ardhi's Roots en Bloom), Extra life en Give 5 gold. Ze staan niet in de lijst, krijgen geen
+  het speerslot, de tassen (`TASSEN`), Ardhi's Roots en Bloom), Extra life en Give 5 gold. Ze staan niet in de lijst, krijgen geen
   verkoopknop, en houden een ouder niet tegen (Ardhi's Reach mag weg terwijl Roots blijft; die doet dan niets tot je weer een Reach koopt).
 - **Logging**: `tlogKoop(k, prijs, false, true)` schrijft `sell:k:prijs`. Je goud is van jezelf, er gaat niets over het netwerk.
 

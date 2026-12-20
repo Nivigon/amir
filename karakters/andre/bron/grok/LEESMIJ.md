@@ -1,0 +1,102 @@
+# Grok-bronnen van Andre
+
+De clips en startbeelden waar de animaties van Andre uit komen, met de volledige Grok-link (regel 18).
+Gemaakt met het betaalde Grok-account van Tom (zie notities/licentielog.md). Ook afgekeurde pogingen staan hier, als bewijs
+en om op terug te vallen. Wat welke animatie werd: notities/andre.md en `claude/andre_aanvallen_lessen.md` in het project.
+
+| bestand | Grok |
+| --- | --- |
+| Andre_bonkA_groen_clip_17db69d3.mp4 | https://grok.com/imagine/post/17db69d3-1b20-4858-9313-9dfff080b6d0 |
+| Andre_bonkA_groen_contact_196f5eee.jpg | https://grok.com/imagine/post/196f5eee-52a2-4c9b-b24c-fa7b9f099cfe |
+| Andre_bonkA_klap_afgekeurd_4cdac633.mp4 | https://grok.com/imagine/post/4cdac633-ed36-4287-9cdd-d9785e7a6e06 |
+| Andre_bonkA_klap_afgekeurd_a583787e.mp4 | https://grok.com/imagine/post/a583787e-ac3d-4352-b793-f920c331c2ae |
+| Andre_bonkA_vrij_clip_00db1c6b.mp4 | https://grok.com/imagine/post/00db1c6b-bfba-4370-8ad9-e8db1d94bf2d |
+| Andre_bonkA_vrij_pose_371b0574.jpg | https://grok.com/imagine/post/371b0574-e012-40cf-8691-05dc550646b4 |
+| Andre_bonkB_groen_clip_956f78b3.mp4 | https://grok.com/imagine/post/956f78b3-7156-46c3-986b-68ec32f3eeff |
+| Andre_bonkB_groen_contact_4b1f72f2.jpg | https://grok.com/imagine/post/4b1f72f2-570e-44a5-8567-378f6cbc4607 |
+| Andre_bonkB_vrij_clip_1e474960.mp4 | https://grok.com/imagine/post/1e474960-90c1-4158-8d3a-982ec9315bbe |
+| Andre_bonkB_vrij_pose_2ee2b8cd.jpg | https://grok.com/imagine/post/2ee2b8cd-0ab7-4dd0-9279-d37236bfcb83 |
+| Andre_bonkC_groen_clip_2b4eb54d.mp4 | https://grok.com/imagine/post/2b4eb54d-e130-4aa2-b9ca-663d01252651 |
+| Andre_bonkC_groen_contact_366d3b11.jpg | https://grok.com/imagine/post/366d3b11-794b-4e8c-8f65-6e6f59dd1c57 |
+| Andre_bonkC_vrij_clip_fca3961a.mp4 | https://grok.com/imagine/post/fca3961a-af40-4e4c-a7bd-e1ae488d8755 |
+| Andre_bonkC_vrij_pose_11646399.jpg | https://grok.com/imagine/post/11646399-bad4-4e6a-94db-a3734ad102e7 |
+| Andre_bonkD_borstklop_clip_3b8fdf9f.mp4 | https://grok.com/imagine/post/3b8fdf9f-5426-4c03-989b-859f4b3b98e4 |
+| Andre_bonkD_borstklop_pose_ca3f72ac.jpg | https://grok.com/imagine/post/ca3f72ac-4e3f-4c00-a3f8-afdfd2c3e353 |
+| Andre_bonkE_sprong_clip_4c3ed1ac.mp4 | https://grok.com/imagine/post/4c3ed1ac-4598-4013-98d5-b690581db191 |
+| Andre_bonkE_sprong_pose_4786e669.jpg | https://grok.com/imagine/post/4786e669-e2c3-4418-832c-348bbf21d7f9 |
+| Andre_bonken_oud_contactpose_94a3dfb6.jpg | https://grok.com/imagine/post/94a3dfb6-41b0-49e6-a09b-bec0048c55b4 |
+| Andre_bonken_oud_hef_klap_889c2d03.mp4 | https://grok.com/imagine/post/889c2d03-4a2d-4f22-8aca-df2c13f47e6e |
+| Andre_bonken_oud_herstel_41ca080d.mp4 | https://grok.com/imagine/post/41ca080d-e445-4ed7-b873-a5daa172ac86 |
+| Andre_brul_inzak_d3ab81a9.mp4 | https://grok.com/imagine/post/d3ab81a9-b540-4dd0-8451-f229ede089e5 |
+| Andre_brul_op_en_brul_2a1267e2.mp4 | https://grok.com/imagine/post/2a1267e2-f465-4ae2-bef3-716e7a77acd1 |
+| Andre_brul_pose_da314484.jpg | https://grok.com/imagine/post/da314484-40ea-44cb-9f92-4af38be1d67a |
+| Andre_brul_terug_62b7b8e2.mp4 | https://grok.com/imagine/post/62b7b8e2-4a93-4165-8d43-a1f30f4187c8 |
+| Andre_extra_092_3127ca0b.mp4 | https://grok.com/imagine/post/3127ca0b-9bd8-46d3-94b7-b3eb3777c1f5 |
+| Andre_extra_113_ae9d008a.jpg | https://grok.com/imagine/post/ae9d008a-6422-4139-b9ad-c1642099c000 |
+| Andre_extra_115_a293542b.mp4 | https://grok.com/imagine/post/a293542b-83f8-4f1e-9449-0d70d02bfa70 |
+| Andre_extra_116_7d2dc952.jpg | https://grok.com/imagine/post/7d2dc952-200b-4393-8ef5-436890ab046a |
+| Andre_extra_117_bbaec7c2.mp4 | https://grok.com/imagine/post/bbaec7c2-fd71-456a-b3d0-45c877a8f94b |
+| Andre_extra_118_ff23a524.jpg | https://grok.com/imagine/post/ff23a524-a70c-4bd3-b7c0-a3a51bdaca0f |
+| Andre_extra_128_8a14c83e.mp4 | https://grok.com/imagine/post/8a14c83e-d463-48b6-9d06-3f4565e79884 |
+| Andre_extra_134_385096e2.mp4 | https://grok.com/imagine/post/385096e2-b4fd-47d6-bd51-c97714c10e5c |
+| Andre_extra_135_d20979e8.mp4 | https://grok.com/imagine/post/d20979e8-0880-44d8-8487-b9be62b13ee5 |
+| Andre_extra_139_621893b3.jpg | https://grok.com/imagine/post/621893b3-daf9-4e84-91c4-7b2b57643ffe |
+| Andre_extra_146_6670b3a4.mp4 | https://grok.com/imagine/post/6670b3a4-ddd7-4c56-a411-74ce812c3ea7 |
+| Andre_extra_147_734a0484.mp4 | https://grok.com/imagine/post/734a0484-50a4-49da-8677-1868958d7044 |
+| Andre_extra_148_646d3e9f.mp4 | https://grok.com/imagine/post/646d3e9f-c2c1-4354-bf33-26174bd9b42c |
+| Andre_extra_149_ce4e9942.jpg | https://grok.com/imagine/post/ce4e9942-77d5-46d9-9a9f-ec0b573c3ace |
+| Andre_extra_157_8709eb5f.mp4 | https://grok.com/imagine/post/8709eb5f-cbcc-47c9-85a4-cf1f65e6d348 |
+| Andre_extra_160_4eecd12e.mp4 | https://grok.com/imagine/post/4eecd12e-1790-4db1-94e6-6542675abc72 |
+| Andre_extra_163_77318b05.jpg | https://grok.com/imagine/post/77318b05-561b-4314-9a95-f0ee641ae26e |
+| Andre_extra_164_57833de8.mp4 | https://grok.com/imagine/post/57833de8-3848-4e51-9b86-a3d2acb936cc |
+| Andre_extra_165_ad309644.jpg | https://grok.com/imagine/post/ad309644-851d-4476-a10a-1e56036bd877 |
+| Andre_extra_174_50b1a749.jpg | https://grok.com/imagine/post/50b1a749-b3cc-4314-b9a1-1256a1162e46 |
+| Andre_extra_175_b1ddd7fb.mp4 | https://grok.com/imagine/post/b1ddd7fb-7f8c-47a5-ba2e-15434767951a |
+| Andre_extra_178_895f263b.jpg | https://grok.com/imagine/post/895f263b-2ed3-4b71-87f7-33cc30a7fe12 |
+| Andre_extra_179_ab107465.mp4 | https://grok.com/imagine/post/ab107465-feb4-48fe-bf67-2d69f0fe855c |
+| Andre_extra_181_fc0a5fce.jpg | https://grok.com/imagine/post/fc0a5fce-16fe-4272-8473-fa8114b8c348 |
+| Andre_extra_182_f2d00c6c.mp4 | https://grok.com/imagine/post/f2d00c6c-760e-4b35-94fb-c0e1901baac9 |
+| Andre_extra_183_2739b225.mp4 | https://grok.com/imagine/post/2739b225-908b-4c13-8223-911f19594a6a |
+| Andre_extra_184_e96d40e9.jpg | https://grok.com/imagine/post/e96d40e9-7077-4193-9b7c-77d493744c0d |
+| Andre_extra_185_1273350e.mp4 | https://grok.com/imagine/post/1273350e-3022-4200-abb7-fec5e2ef72d5 |
+| Andre_extra_188_c7c28977.jpg | https://grok.com/imagine/post/c7c28977-10ae-433a-9bef-6ac1f7237727 |
+| Andre_geraakt_herstel_b508502f.mp4 | https://grok.com/imagine/post/b508502f-2bf1-4e0e-8852-973a9cee01d3 |
+| Andre_geraakt_klap_waarschijnlijk_fb97a02b.mp4 | https://grok.com/imagine/post/fb97a02b-e494-4eb4-b0c4-166914427d66 |
+| Andre_geraakt_startbeeld_rustig_0054f20f.jpg | https://grok.com/imagine/post/0054f20f-095b-48e2-bfa4-398c1692d516 |
+| Andre_idle_clip_6b6f266b.mp4 | https://grok.com/imagine/post/6b6f266b-d08d-4a5b-94d0-c5d3bac9ca39 |
+| Andre_lopen_clip_b12f2204.mp4 | https://grok.com/imagine/post/b12f2204-a8a0-4882-9a1e-2a026fbfece1 |
+| Andre_mace_draai_steel_d4454638.mp4 | https://grok.com/imagine/post/d4454638-b86e-4080-861c-4d32ba60278e |
+| Andre_mace_kantel_025bdee5.mp4 | https://grok.com/imagine/post/025bdee5-668b-4c2f-8a8c-0bdd9d6ae4af |
+| Andre_rennen_actief_clip_9916a1bb.mp4 | https://grok.com/imagine/post/9916a1bb-093f-4552-9e2e-6323e3c6be0d |
+| Andre_rennen_actief_startbeeld_62db7c42.jpg | https://grok.com/imagine/post/62db7c42-828c-4bb9-b0a8-c8224e64972a |
+| Andre_rennen_clip_df1d7a6c.mp4 | https://grok.com/imagine/post/df1d7a6c-9bd3-43b0-be44-766980cf5fc7 |
+| Andre_rennen_startbeeld_e642f941.jpg | https://grok.com/imagine/post/e642f941-4145-4dc4-aa92-1f3bf3d410ff |
+| Andre_route1_A_contact_8f586048.jpg | https://grok.com/imagine/post/8f586048-134a-4a65-a014-24b1bc7b07cf |
+| Andre_route1_A_ophef_clip_859a04d2.mp4 | https://grok.com/imagine/post/859a04d2-d0b6-45b3-b044-763d8eef908a |
+| Andre_route1_A_tussen57_0bab910a.jpg | https://grok.com/imagine/post/0bab910a-e389-4b45-aeb1-a9af2bdfa402 |
+| Andre_route1_A_windup_53a015cd.jpg | https://grok.com/imagine/post/53a015cd-f3df-4b69-a37c-7615c2847b35 |
+| Andre_route1_B_contact_3b78c409.jpg | https://grok.com/imagine/post/3b78c409-7534-4097-9532-f38d674c268f |
+| Andre_route1_B_ophef_clip_1d1742b1.mp4 | https://grok.com/imagine/post/1d1742b1-1bc1-4c6a-b032-9f578a0aa623 |
+| Andre_route1_B_windup_ef29a162.jpg | https://grok.com/imagine/post/ef29a162-d7fb-4dd4-801a-e4bb068227c2 |
+| Andre_route1_C_contact_e15935ef.jpg | https://grok.com/imagine/post/e15935ef-ad1d-4b1b-9a40-c5998689fc02 |
+| Andre_route1_C_ophef_clip_e013b33d.mp4 | https://grok.com/imagine/post/e013b33d-4cc9-439d-9922-c0a09ec1ea8a |
+| Andre_route1_C_windup_c8f9c2cc.jpg | https://grok.com/imagine/post/c8f9c2cc-15ac-4d6d-a0f3-7920057d0bb7 |
+| Andre_schild_draai180_clip.mp4 | (door Tom aangeleverd, geen Grok-ID) |
+| Andre_schildduw_herstel_77d310e8.mp4 | https://grok.com/imagine/post/77d310e8-e824-437e-b38c-298c80390746 |
+| Andre_schildduw_inzakpose_ba33b83c.jpg | https://grok.com/imagine/post/ba33b83c-c3e9-4f4e-bdaa-242069e2fb8a |
+| Andre_schildduw_sprong_9aba0454.mp4 | https://grok.com/imagine/post/9aba0454-768f-4a7e-8b61-cf6968ec17ef |
+| Andre_schildontwerpen_drie_997e8471.jpg | https://grok.com/imagine/post/997e8471-cf29-49f7-8a4a-ea3244228acd |
+| Andre_schildslag_herstel_f2d10d96.mp4 | https://grok.com/imagine/post/f2d10d96-4e40-4d38-a761-ef302118e9d6 |
+| Andre_schildslag_indraai_c8fd4979.mp4 | https://grok.com/imagine/post/c8fd4979-4549-478b-abef-47ff18e18080 |
+| Andre_schildslag_rugpose_a9f648fd.jpg | https://grok.com/imagine/post/a9f648fd-a424-41b2-a121-4f4def7a2007 |
+| Andre_schildslag_slag_042e1454.mp4 | https://grok.com/imagine/post/042e1454-2b2f-42c1-8880-e7fdce99a624 |
+| Andre_sprong_afzet_clip_f31513d4.mp4 | https://grok.com/imagine/post/f31513d4-462a-4789-a3d2-e4f6de041054 |
+| Andre_sprong_afzet_hoog_clip_702f2a7c.mp4 | https://grok.com/imagine/post/702f2a7c-a7b2-4ed4-ae78-8f140afba9a8 |
+| Andre_sprong_landing_clip_a9096c57.mp4 | https://grok.com/imagine/post/a9096c57-ebc6-4f32-8d9f-1781b4736162 |
+| Andre_sprong_landingpose_schild_b4544615.jpg | https://grok.com/imagine/post/b4544615-482f-44ba-a731-40ec12b76d07 |
+| Andre_sprong_luchtpose_e7cef22f.jpg | https://grok.com/imagine/post/e7cef22f-8ed1-4ac6-be49-fd53dafdc2d7 |
+| Andre_sprong_opstaan_clip_abccea24.mp4 | https://grok.com/imagine/post/abccea24-11c6-4d69-a6ec-e0268a7627eb |
+| Andre_vechthouding_clip_cd63a71b.mp4 | https://grok.com/imagine/post/cd63a71b-f266-4251-8d09-a6d192291f7d |
+| Andre_wapens_pakken_clip_e23a881d.mp4 | https://grok.com/imagine/post/e23a881d-a198-416c-8074-6088a68c650b |
+
+Niet gevonden in Grok: de klapclip van Geraakt (in de oude notities alleen kort genoteerd als 1a12bd3a, de volledige ID staat nergens); `Andre_geraakt_klap_waarschijnlijk_fb97a02b.mp4` is waarschijnlijk dezelfde of een broertje.
