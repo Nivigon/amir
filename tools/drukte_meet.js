@@ -1,6 +1,6 @@
 // Meet wat veel vijanden tegelijk kosten, met de drukte-modus (DRUKTE) uit, auto en altijd.
 // Test 104 zonder bandietgolf, godMode aan, en dan 0, 10, 20 en 40 vijanden om Amir heen (bandieten met veel hp,
-// of een mengsel met schildbandieten en goudaapjes), plus een rij lijken. Per meting de gemiddelde tijd per beeld
+// of een mengsel met schildbandieten), plus een rij lijken. Per meting de gemiddelde tijd per beeld
 // (de afstand tussen twee beelden) en de tijd in de lus zelf (loop, met een flush van het doek erachter, zodat het
 // tekenen meetelt).
 // node tools/drukte_meet.js [--mix] [--lijken] [--duur 3] [--breed 1280 --hoog 720] [--shots map]
@@ -47,13 +47,12 @@ const srv = http.createServer((q, r) => {
   });
   const zet = (n, modus) => page.evaluate(([n, modus, mix, lijken]) => {
     if (typeof drukteZet === 'function') drukteZet(modus);   // voor de drukte-modus er was: alleen het oude beeld
-    bandieten.length = 0; schildmannen.length = 0; goudapen = [];
+    bandieten.length = 0; schildmannen.length = 0;
     const px = playerX();
     for (let i = 0; i < n; i++){
       const dx = (i % 2 ? 1 : -1) * (180 + (i >> 1) * 55);
-      const soort = mix ? i % 3 : 0;
+      const soort = mix ? i % 2 : 0;
       if (soort === 1){ const s = makeSchildman(px + dx, dx < 0 ? 1 : -1, 'normaal'); s.hp = 9999; s.base = 0; schildmannen.push(s); }
-      else if (soort === 2){ gaapSpawn(px + dx, dx < 0 ? 1 : -1); const m = goudapen[goudapen.length - 1]; if (m){ m.hp = 9999; } }
       else { const b = makeBandiet(px + dx, dx < 0 ? 1 : -1, false); b.hp = 9999; b.base = 0; bandieten.push(b); }
     }
     if (lijken) for (let i = 0; i < 20; i++){

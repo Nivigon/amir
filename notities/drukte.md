@@ -21,7 +21,7 @@ de dichtstbijzijnde levende Amir staat (in Co-op ook de andere Amirs, `pvp.ander
 van het silhouet een platte ellips onder zijn voeten (`drukEllips`, de kleur en sterkte van de lijkschaduw, `#1d140f`
 op 0,24). Wie er al alleen een ellips had (schildbandiet, zweepman, de rest) merkt niets behalve het licht.
 
-Waar het geldt: de bandiet (silhouet en licht), de schildbandiet (licht, laag voor laag) en het goudaapje (silhouet).
+Waar het geldt: de bandiet (silhouet en licht), en de schildbandiet (licht, laag voor laag).
 De eindbazen (de baviaan, Brutus, Reinier, Murghtaan) houden altijd alles; ze tellen wel mee. De andere Amir in Co-op
 krijgt geen licht, wel zijn silhouetschaduw, en bij drukte de ellips van mijn Amir (`pvpSchaduwen`, zie `notities/schaduw-amir.md`). Amir zelf wordt op verzoek van de opdrachtgever (02-12-2026) ook sober als
 het druk is (of met `'altijd'`), niet op afstand (`drukAmirSober`): geen licht, en een ellips in plaats van zijn
@@ -35,7 +35,7 @@ sandbox onder Beeld (knoppen met `data-drukte`), bewaard onder `amir.drukte`. De
 ## Lijken
 
 Een lijk krijgt nooit licht of een silhouet: de bandiet die neervalt (nog niet `klaar`) krijgt de staande ellips, het
-liggende lijk zijn bestaande ellips over zijn lengte; een dood goudaapje een bredere ellips.
+liggende lijk zijn bestaande ellips over zijn lengte.
 
 Het plafond: hooguit `LIJK_PLAFOND.max` (8) lijken in beeld, alle soorten uit `MPC_LIJSTEN`. Ligt er meer, dan gaat het
 oudste weg (`lijkSinds`, het beeld waarin het voor het eerst als lijk gezien is): een bandiet vervaagt zoals na de lage
@@ -44,8 +44,7 @@ die zo weggaat zet in Test 50 de volgende klaar (`exeHerhaalNodig`).
 
 Een lijk met een functie telt niet mee en gaat nooit vanzelf weg (`lijkHeeftFunctie`): al aan het wegvegen (`veeg`),
 stilgezet in de sandbox (`vrij`), in een regie (`exeVries`, `sneakRegie`, `kooiVriesS`), de schildbandiet tot zijn
-executie voorbij is en de speer los ligt, de kruisboog met de speer in zijn borst (`speer`), het goudaapje met de speer
-erin (`speerIn`, `valDood`), de sluipdood die nog loopt (`snk`), een lijk dat nog valt (`klaar === false`, `gjVal`,
+executie voorbij is en de speer los ligt, de kruisboog met de speer in zijn borst (`speer`), de sluipdood die nog loopt (`snk`), een lijk dat nog valt (`klaar === false`, `gjVal`,
 `kooiVal`) en het bloed dat nog spuit. De lage zwaai blijft werken op elk lijk dat er nog ligt. Niets anders hangt aan
 een lijk: Pathfinder, kopgeld, multikill en de killdoelen tellen bij het sterven, verstopte zegels hangen aan het zand.
 
@@ -63,7 +62,7 @@ In Co-op beslist de host (`lijkPlafondStap` draait niet bij een gast) en de gast
 | 20 bandieten | 40 ms | 33 ms | 32 ms |
 | 40 bandieten | 52 ms | 40 ms | 39 ms |
 | 40 bandieten + 20 lijken | 60 ms | 45 ms | 36 ms |
-| 40 gemengd (bandiet, schildbandiet, goudaapje) | 58 ms | 47 ms | 43 ms |
+| 40 gemengd (bandiet, schildbandiet, goudaapje; gemeten voor het goudaapje weg was, nu meet `--mix` bandiet en schildbandiet) | 58 ms | 47 ms | 43 ms |
 
 Bij 40 bandieten is dat zo'n 12 ms per beeld minder, en met de lijken erbij 15 ms (het plafond haalt er twaalf weg en de
 rest krijgt geen licht meer). Wat overblijft is het lijf zelf: zonder de bandiet te tekenen was het 14 ms.

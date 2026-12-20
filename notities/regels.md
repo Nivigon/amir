@@ -120,7 +120,7 @@ subagent die notitie lezen en alleen de conclusie teruggeven (regel 10).
 soorten tegenstanders:
 
 - **Vijanden**: zandslang, zwarte slang, knockslang, fosforslang, schorpioen, hyena, bandiet, schildbandiet,
-  kooiman, kruisboogbandiet, zweepman, goudaapje en Jasusi (de spion). Die mag je in de sandbox en in een testlevel (regel 1 en 3) gewoon neerzetten.
+  kooiman, kruisboogbandiet, zweepman en Jasusi (de spion). Die mag je in de sandbox en in een testlevel (regel 1 en 3) gewoon neerzetten.
 - **Bazen**: de panter (zwart, en wit in een winterlevel: dezelfde spawn `k: 'panter'`, altijd met `boss: true`
   en de arena-camera, drie treffers), de baviaan (`BAVIAAN`, de eindbaas in wording) en Brutus (in beeld Nyundo,
   `BRU`, de baas van Stad 6: Het plein, zestien treffers, zie `notities/brutus.md`) en Murghtaan (`MUR`, de bezeten
@@ -128,8 +128,7 @@ soorten tegenstanders:
   nergens neer zonder dat de opdrachtgever het goed vindt: niet in een level, niet in een arena-golf, en ook
   niet "even om iets te laten zien". Dat vraag je vooraf, per geval, voordat je iets bouwt. Mag het, dan bouw
   je het; zonder antwoord bouw je het niet.
-- **Arena's**: de geënsceneerde eindgevechten, zoals de bandiet-arena (`bandArena`; het level Valse Koning 8 waar hij in stond is weg) en de
-  goudaap-arena van Baboon 4 (`apenArena`, `grotArena`), en in de sandbox de arena-modus en de arena gates
+- **Arena's**: de geënsceneerde eindgevechten, zoals de bandiet-arena (`bandArena`; het level Valse Koning 8 waar hij in stond is weg), en in de sandbox de arena-modus en de arena gates
   (`sbGates`, drie poorten met rondes, zie `notities/arena-gates.md`). Dat is een vorm van level, geen baas: er staat geen
   baas in, maar golven vijanden tussen twee wanden met de camera in het midden. De kooiman-baas uit
   `notities/kooiman-baas.md` is een concept voor zo'n arena en is nog niet gebouwd. Een nieuwe arena is een

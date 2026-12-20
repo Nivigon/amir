@@ -63,10 +63,9 @@ VIJ = {
     # in de rug ook: gemiddeld een treffer of negen. De kap kost 2 levens, de draai 1 (schade 1,5 gemiddeld); hij loopt 134,
     # rent 621 als je ver weg bent, valt aan tot 388 px. Elke treffer laat hem wankelen en terugslaan (geen dekking)
     'reinier':   dict(lv=9, lvK=9, v=380, bereik=390, ritme=0.13, afst=False, blok=0.5,  kS=0.95, kK=0.75, naam='Reinier', schade=1.5, geenWorp=True),
-    # alleen in Survival (tools/ronde_moeilijkheid.py): de fosforslang (bijt in een groepje, aankijken helpt), het goudaapje
-    # (kwiek, springt over je heen) en de kruisboog met hoorn (blaast na een paar seconden twee hyena's erbij, KRB_HOORN)
+    # alleen in Survival (tools/ronde_moeilijkheid.py): de fosforslang (bijt in een groepje, aankijken helpt) en de
+    # kruisboog met hoorn (blaast na een paar seconden twee hyena's erbij, KRB_HOORN)
     'fosfor':    dict(lv=1, lvK=1, v=150, bereik=110, ritme=0.10, afst=False, blok=0.4,  kS=0.8, kK=0.7, naam='fosforslang'),
-    'goudaap':   dict(lv=2, lvK=3, v=300, bereik=100, ritme=0.09, afst=False, blok=0.5,  kS=0.9, kK=0.6, naam='goudaapje'),
     'krb_h':     dict(lv=1, lvK=1, v=95,  bereik=1300, ritme=0.13, afst=True, blok=0.8,  kS=0.5, kK=0.5, naam='kruisboog met hoorn', wijkt=True, hoorn=4.0),
     # schorpioen uit een kooitje op de kar: valt meteen op de grond en is actief. Een treffer; de charge (760 px/s tot
     # 339 px) na 1,4 s waarschuwen, dan 3,4 s rust en afkoeling; een keer raak per charge
