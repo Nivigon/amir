@@ -1,0 +1,100 @@
+# De tassen (bag upgrades)
+
+Status (20-12-2026): ingebouwd. Kop in de HTML: `// de tas (de inventory, zie notities/tassen.md)` in "het gif" (`TASSEN`,
+`TAS`, `invMax`) en `// ---- de drop van het Hunter's Pack` na de baaskist (`TASDROP`). Proeven: `node tools/tassen_test.js`
+(sandbox: elke tas, het raster, de uitrusting, de omzetting, de winkel, Equip, E, de knikkerzakken) en
+`node tools/mptest.js --tassen --spelers 2` (Co-op); het Duel zit in `--duel --duelwinkel`.
+
+## Hoe het werkt
+
+- **`TASSEN`**: de rij tassen, `[0]` is geen tas (2 plekken). `K.tas` (in `mpKoop()`, ieder het zijne) is de plek in die
+  rij: 0 geen, 1 Cloth Bundle, 2 Ochre Pouch, 3 Trader's Sack, 4 Hunter's Pack. `tasNiveau()`, `tasNu()`, `invMax()`
+  (de plekken van je tas). Buiten de winkelstaten geldt `tasLos`, alleen in de sandbox; in een gewoon level heb je 2.
+- **De winkel** (`MPC_WINKEL` 'tas', Co-op en het Duel): naam, prijs, uitleg en plaatje (`tasBeeld`, `wkkBeeldSrc`,
+  `mpcBeeld`) volgen de volgende tas (`tasVolgende`, te koop t/m `TAS.winkel`). Na de Trader's Sack: "The biggest bag for
+  sale. A bigger one is found, not bought." (`mpcWinkelHeb`, `mpcWinkelNiet`). Een koop zet `K.tas` een hoger en vervangt
+  zo de vorige tas; `mpcWinkelKoop` kopieert het artikel voor de koop, zodat Undo en de melding de gekochte naam houden.
+  Undo kan als alles in de vorige tas past. Niet te verkopen (`MPC_VERKOOP_NOOIT`). Het Duel houdt `K.tas` over de rondes
+  (`pvp.dw.koop`), Co-op over de episode (`C.ep.tas0`) en de rejoin.
+- **Oude standen**: een `K.tas` van voor de tassen telde gekochte plekken (2 + n). `mpTerugNaLos` zet zo'n stand (zonder
+  `tasV: 2`) om met `tasVanOud`: de kleinste tas waar alles in past (3 plekken wordt de Cloth Bundle, 5 de Ochre Pouch, 7
+  of 8 de Trader's Sack).
+- **Het tasscherm** (`invUIToon`): `#invvakken` is een raster, `tasKolommen`: hooguit `TAS.breed` (4) breed, bij `TAS.max`
+  (10) `TAS.breedMax` (5). Onder de speren de uitrusting (`INV_UITRUST`, `#invuitrust`, `invUitrustToon`): een vak per
+  ding dat je draagt, in de stijl van de speerkaarten (`.invspeer.invuit`). Nu de tas en een leeg vak voor de amulet
+  (die komt later: een regel in `INV_UITRUST`). Klik toont de uitleg (`invUit`, `invUitInfo`). Daaronder de telling
+  (`#invtel`). Slepen is er niet (ook niet bij de speren): een gevonden tas zet je om met Equip.
+- **Sandbox**, rij **Tas**: een knop per tas, Tas vol kalebassen, Pack gevonden (in je tas) en Pack op de grond.
+
+## Het Hunter's Pack: de drop (Tom koos optie A, 20-12-2026)
+
+Alleen in Co-op met goud en een winkel (`tasDropAan`: Survival, The Raid, The Heist, de episodes met winkels), elke kans
+uit een knikkerzak (`buitKans`, regel 16, `TASDROP`):
+
+| bron | kans | hoe |
+| --- | --- | --- |
+| de kist op de kar van The Heist | 1 op 6 per speler (`tasKar<slot>`) | `heistKistLeeg` → `tasKarTrek`, de host stuurt `tasvond` |
+| de baaskist van Reinier | 1 op 12 (`tasBaas`) | een vak in het buitvenster (`buitRol` `tas`, `buitInhoud`) |
+| elke menselijke vijand | 1 op 200 voor het team (`tasMens`) | `mpcKill` → `tasMensTrek`, op de grond (`ltas`) |
+
+- Gevonden zit het pack in je tas als buit (`buit_tas` in `koop`, `buitLijst`, telt geen plek). `INV_DING.tas` heeft de
+  knop **Equip** (`tasEquip`): `K.tas` wordt 4, de oude tas is weg. **Drop** legt het op de grond (`losTasNeer`).
+- **Op de grond** (`losTassen`, `drawLosTassen`, met een zachte gloed): sta je ernaast en kun je het pakken, dan staat er
+  "[E] Pick up" (`praatEWolk`, net als "[E] Trade"); E (`losTasE`) pakt het en meldt `ltasPak` (via `MP_DOOR` bij
+  iedereen weg). Een nieuw level ruimt het op.
+- **Heb je het al** (gedragen of in je tas, `tasKanVinden`): op de grond "You already carry a Hunter's Pack. Leave it for
+  a teammate." en het blijft liggen; in de baaskist "You already carry one" (de host laat een gast toe, die keek zelf al;
+  een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar krijg je `TASDROP.goud` (40) in plaats van het pack.
+
+## Wat Tom wil (20-12-2026)
+
+- Tot **10 plekken**, in **4 stappen** in plaats van per plek. Elke stap is een eigen tas met een naam en een plaatje.
+- De eerste drie koop je in de winkel, op volgorde. De vierde (10 plekken) is **niet te koop: alleen als drop**.
+- De eerste tassen bewust simpel en de vierde niet te episch, zodat er later nog grotere en mooiere kunnen komen.
+- Het tasscherm (de inventory) mag bij een grote tas niet alles op een rij zetten: **maximaal 4 vakken breed**, bij de
+  grootste tas (10) **5 breed**.
+
+## De vier tassen
+
+| | naam (in het spel) | plekken | prijs | hoe | plaatje |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Cloth Bundle | 4 | 15 | winkel | `items/tassen/cloth_bundle.png` |
+| 2 | Ochre Pouch | 6 | 50 | winkel, na de Cloth Bundle | `items/tassen/ochre_pouch.png` |
+| 3 | Trader's Sack | 8 | 100 | winkel, na de Ochre Pouch | `items/tassen/traders_sack.png` |
+| 4 | Hunter's Pack | 10 | geen | alleen als drop | `items/tassen/hunters_pack.png` |
+
+Elke tas vervangt de vorige (je hebt er een, de grootste die je hebt). Tot 8 plekken kost het samen 165 goud (was 205).
+
+Korte teksten voor in de winkel en de inventory (voorstel, Tom heeft de namen goedgekeurd, de teksten nog niet):
+
+1. "Knotted cloth. It holds more than it looks."
+2. "Dyed with red earth. A hunter's first real pouch."
+3. "Merchants swear by it. So do thieves."
+4. "Only the best hunters carry one. You won't find it for sale."
+
+## De plaatjes
+
+Gemaakt in Grok Imagine met de drie vaste stijlvoorbeelden voor items (`notities/art-stijl.md`, Items), de rode buidel
+en de draagzak eerst goedgekeurd en daarna als voorbeeld meegegeven voor de rest van de reeks.
+
+| plaatje | Grok | op het vel |
+| --- | --- | --- |
+| `cloth_bundle.png` | `05f26d35-8f6a-480b-acb4-e3d778cd2dfb` | het midden (het bundeltje) |
+| `ochre_pouch.png`, `traders_sack.png`, `hunters_pack.png` | `448b548a-2b06-4212-a077-c004bb95c4af` | tweede, derde en vierde (het kleine tasje links niet) |
+
+https://grok.com/imagine/post/05f26d35-8f6a-480b-acb4-e3d778cd2dfb en
+https://grok.com/imagine/post/448b548a-2b06-4212-a077-c004bb95c4af. De vellen staan in `items/tassen/bron/`;
+`python3 tools/tassen_bak.py` knipt ze opnieuw (hoogte 256, wit weg, randkleur zonder witte zoom).
+
+Stijlcheck (`python3 tools/stijlcheck.py items/tassen/*.png --reeks`): de Cloth Bundle en het Hunter's Pack passen; de
+Ochre Pouch is net iets warm en kaal, de Trader's Sack net iets warm. Met het oog passen ze bij de kalebas; de vier zijn
+goed uit elkaar te houden (de reeks-check is schoon).
+
+Afgekeurd onderweg (niet gebruiken): een eerste reeks met metalen gespen en een moderne rugzak
+(`750f571b-e05f-42e0-aee4-6fdc12e8dc99`), een tweede die te realistisch was met bontharen en vier keer hetzelfde bruin
+(`151bd330-3c3f-486a-8613-fd4d73e32bdd`), en uit de derde de schoudertas (te vrouwelijk) en de mand (geen tas)
+(`7981c4b7-e3b6-4cd2-8d83-ffdad389b07f`).
+
+## Nog te beslissen
+
+- Of de korte teksten goed zijn (ze staan nu in `TASSEN.tekst`, in de winkel en de inventory).

@@ -29,6 +29,8 @@
 //   node tools/mptest.js --duel --duelwinkel --spelers 2   het Duel met de winkel: allebei eerst in de winkel met het
 //                                        startbudget, kopen, Ready, de ronde; de aankopen mee naar ronde 2 met goud erbij;
 //                                        het stof verblindt de ander zonder schade, de grondklap van de ander raakt
+//   node tools/mptest.js --tassen --spelers 2   de tassen in Co-op: kopen op volgorde, Undo, ieder zijn eigen tas, het
+//                                        Hunter's Pack op de grond (E, weg bij de anderen), uit de kar, Equip (TASSEN, TASDROP)
 //   node tools/mptest.js --teamhud --stokken host  de portretjes van de teamgenoten linksboven: levens, dood en hun items
 //   node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang   de speer in Reinier van een gast
 //   node tools/mptest.js --ontwapen --spelers 2 --stokken gast --kaart ishmul --soorten reinier,slang   ontwapenen en aggro
@@ -139,8 +141,12 @@ async function duelWinkelProef(ramen){
   const g2 = await G.page.evaluate(() => ({ g: pvp.dw.goud, hp: hppotionCarry, gg: grisGrisKans() }));
   meld(g2.g === 105 && g2.hp === 1 && g2.gg > 0, 'de gast: 50 goud erbij, de kalebas en Gris-gris nog bij zich: ' + JSON.stringify(g2));
   await H.page.evaluate(() => mpcWinkelKoop(MPC_WINKEL.find(q => q.k === (stokAan() ? 'slam' : 'slot'))));
+  const gt = await G.page.evaluate(() => { const q = MPC_WINKEL.find(q => q.k === 'tas'), naam = q.naam; mpcWinkelKoop(q); return { naam, tas: pvp.dw.koop.tas, max: invMax(), g: pvp.dw.goud }; });   // de tassen (TASSEN)
+  meld(gt.naam === 'Cloth Bundle' && gt.tas === 1 && gt.max === 4 && gt.g === 90, 'de gast kocht de Cloth Bundle (15): 4 plekken ' + JSON.stringify(gt));
   for (const r of ramen) await r.page.evaluate(() => mpcKlaarDruk(true));
   meld(await tot(H.page, () => pvp.fase === 'vecht' && !winkelUIAan, null, 8000), 'ronde 2 na Ready');
+  meld(await G.page.evaluate(() => invMax() === 4 && pvp.dw.koop.tas === 1), 'de gast houdt zijn tas in ronde 2 (' + await G.page.evaluate(() => invMax()) + ' plekken)');
+  meld(await H.page.evaluate(() => invMax() === 2), 'de host heeft nog geen tas (' + await H.page.evaluate(() => invMax()) + ' plekken)');
   if (await H.page.evaluate(() => stokAan())) meld(await H.page.evaluate(() => gkZwaarNu() && pvp.dw.goud === 50), 'met de stokken: Ground slam: heavier gekocht (40)');
   else meld(await H.page.evaluate(() => RUG_MAX === 2 && rugSperen.length === 2), 'het speerslot: een tweede speer op de rug (' + await H.page.evaluate(() => RUG_MAX + '/' + rugSperen.length) + ')');
   for (const r of ramen){ if (r.fouten.size){ console.log(r.wie + ' fouten:'); for (const f of r.fouten) console.log('  ' + f); } }
@@ -155,6 +161,7 @@ const { chromium } = laadPlaywright();
 const ROOT = path.dirname(__dirname);
 const args = process.argv.slice(2);
 if (args.includes('--wc') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');
+if (args.includes('--tassen') && !args.includes('--winkeleerst')) args.push('--winkeleerst');   // de tassen: meteen in de winkel
 if (args.includes('--shani') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // Bibi Shani (SHANI)   // de Water Court hoort bij Ishmul
 if (args.includes('--karavaan') && !args.includes('--kaart')) args.push('--kaart', 'karavaan');   // The Caravan (KV)
 if (args.includes('--heist') && !args.includes('--kaart')) args.push('--kaart', 'heist');   // The Heist (HEIST)
@@ -1299,6 +1306,38 @@ async function losKalProef(R){
 // Rejoin Co-op in het hoofdmenu en komt terug op zijn slot met zijn spullen, naast de host. Eerst terwijl de host de oude
 // lijn nog heeft, dan nadat de host hem al kwijt was (met twee spelers speelt de host dan alleen door). Daarna: een
 // verkeerd token wordt geweigerd, en Escape gooit de stand weg. node tools/mptest.js --terug --spelers 2
+// de tassen in Co-op (--tassen, met --winkeleerst): ieder koopt zijn eigen tassen op volgorde, Undo, en het Hunter's Pack:
+// op de grond bij iedereen te zien, E pakt het (weg bij de anderen), uit de kar via 'tasvond', Equip. Zie notities/tassen.md
+async function tassenProef(R){
+  const [H, G] = R;
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel, null, 20000), r.wie + ': in de winkel');
+  for (const r of R) await r.page.evaluate(() => { pvp.coop.goud = 200; });
+  const koop = await G.page.evaluate(() => {
+    const q = MPC_WINKEL.find(q => q.k === 'tas'), uit = [];
+    for (let i = 0; i < 4; i++){ uit.push(q.naam + ':' + mpcWinkelPrijs(q) + ':' + (mpcWinkelNiet(q) || 'ok')); mpcWinkelKoop(q); }
+    return { uit, tas: pvp.coop.koop.tas, max: invMax(), goud: pvp.coop.goud };
+  });
+  meld(koop.tas === 3 && koop.max === 8 && koop.goud === 35 && /^Cloth Bundle:15:ok,Ochre Pouch:50:ok,Trader's Sack:100:ok,Trader's Sack:0:The biggest/.test(koop.uit.join()),
+       G.wie + ': drie tassen op volgorde (165 goud), de vierde niet te koop ' + JSON.stringify(koop));
+  const undo = await G.page.evaluate(() => { mpcUndo(); return { tas: pvp.coop.koop.tas, max: invMax(), goud: pvp.coop.goud }; });
+  meld(undo.tas === 2 && undo.max === 6 && undo.goud === 135, G.wie + ': Undo, terug naar de Ochre Pouch ' + JSON.stringify(undo));
+  meld(await H.page.evaluate(() => invMax() === 2 && !pvp.coop.koop.tas), H.wie + ': de host heeft er niets van (ieder zijn eigen tas)');
+  // het pack op de grond: de host legt het (zoals na een kill), de gast ziet het en pakt het met E
+  const x = await H.page.evaluate(() => { const x = Math.round(world); losTasLeg(x, Math.round(ph)); return x; });
+  meld(await tot(G.page, () => losTassen.length === 1, null, 4000), G.wie + ': ziet het Hunter\'s Pack op de grond (ltas)');
+  const pak = await G.page.evaluate(x => { world = losTassen[0].x; ph = losTassen[0].h; const e = losTasE(); return { e, heb: buitHeb('tas'), lijst: invLijst().join() }; }, x);
+  meld(pak.e && pak.heb && /tas/.test(pak.lijst), G.wie + ': E pakt het, het zit in zijn tas ' + JSON.stringify(pak));
+  meld(await tot(H.page, () => losTassen.length === 0, null, 4000), H.wie + ': het pack is bij de host weg (ltasPak)');
+  const eq = await G.page.evaluate(() => { tasEquip(); return { tas: pvp.coop.koop.tas, max: invMax(), heb: buitHeb('tas') }; });
+  meld(eq.tas === 4 && eq.max === 10 && !eq.heb, G.wie + ': Equip, 10 plekken ' + JSON.stringify(eq));
+  // de kar: de host trekt voor iedereen; de gast heeft het al en krijgt goud, de host krijgt het pack
+  const g0 = await G.page.evaluate(() => pvp.coop.goud);
+  await H.page.evaluate(() => { for (const p of pvp.spelers) buitZakken['tasKar' + p] = [true]; tasKarTrek(); });
+  meld(await tot(G.page, g0 => pvp.coop.goud > g0, g0, 4000), G.wie + ': had het al, kreeg goud uit de kar (' + await G.page.evaluate(() => pvp.coop.goud) + ')');
+  meld(await H.page.evaluate(() => buitHeb('tas')), H.wie + ': vond het Hunter\'s Pack in de kar');
+  if (shots){ await G.page.evaluate(() => invUIOpen()); await wacht(500); fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'tassen_gast.png') }); await G.page.evaluate(() => invUIDicht()); }
+  for (const r of R){ if (r.fouten.size){ console.log(r.wie + ' fouten:'); for (const f of r.fouten) console.log('  ' + f); } }
+}
 async function terugProef(R){
   const [H, G] = R;
   meld(await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000), 'ronde 1 loopt');
@@ -2512,6 +2551,7 @@ async function elk(H, G){
   if (args.includes('--ardhizien')){ await ardhiZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--shove')){ await shoveProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--sperenzien')){ await sperenZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--tassen')){ await tassenProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--terug')){ await terugProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--loskalebas')){ await losKalProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--tonproef')){ await tonProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
