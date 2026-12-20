@@ -47336,12 +47336,13 @@ const WINKEL = {
   // de marktman loopt heen en weer achter de toonbank (pos: zijn plek als deel van de toonbank, vanaf het rechtereind),
   // staat dan even stil en kijkt naar de klant
   man: { van: 0.2, tot: 0.55, v: 0.55, rust: [1.5, 4] },
-  // het geheim (alleen een winkel met geheim: { naar }, nu Ishmul): af en toe (achterKans per keer dat hij verder loopt) loopt
+  // het geheim (alleen een winkel met geheim: { naar }, nu Ishmul): in Co-op zit het niet in elk bezoek (zak: [wel, van],
+  // een knikkerzak die de host per winkelbezoek trekt, mpcWinkelGeheimKans; op verzoek 20-12-2026 de helft). Af en toe (achterKans per keer dat hij verder loopt) loopt
   // hij naar achteren, voorbij het doek, en staat daar met zijn rug naar je toe (achterin). Spring dan over de toonbank en
   // sluip (gebukt) naar het doek: E brengt je naar de achterkamer met een kist met goud. Loop je rechtop achter de toonbank,
   // dan hoort hij je; kijkt hij en sta je erachter, dan zet hij je terug. Voorbij vrij (deel van de weg naar het doek) moet je
   // gebukt: meer dan marge pixels rechtop (lopen, springen, rollen) en hij hoort je (winkelGeheimStap)
-  geheim: { kans: 1, achterKans: 0.1, achterKansSandbox: 0.35, achterin: [4, 5.5], achterNaast: 0.45, betrap: 0.35, hoor: 0.6, vrij: 0.35, marge: 30, sprong: 0.55, doorzicht: 0.55,
+  geheim: { zak: [1, 2], achterKans: 0.1, achterKansSandbox: 0.35, achterin: [4, 5.5], achterNaast: 0.45, betrap: 0.35, hoor: 0.6, vrij: 0.35, marge: 30, sprong: 0.55, doorzicht: 0.55,
     schapBij: 0.15 },   // bij het schap kijkt hij om als Amir zo dicht bij het doek is (deel van de weg, plus BINNEN.vang): net voor E kan
   P: 320                   // pixels per Amir in de opgebouwde beelden
 };
@@ -49181,7 +49182,9 @@ const WACHT = {
   // slapende wacht komt, of gebukt terwijl een teamgenoot ook bij hem is (samen), wordt betrapt (wachtBetrap, Tom,
   // 14-12-2026): je staat vast, hij wordt wakker, draait zich naar je toe en slaat met de speer (1 schade, je vliegt terug
   // naar de trap), dan slaapt hij weer; die keer kom je er niet meer in
-  galerij: { deur: { gevel: 4, verdieping: 1 }, dx: -0.85, dicht: [4, 5], achter: 4, slaap: ['donker', 'maan'],
+  // slaapZak: [slaapt, van] nachten (de knikkerzak van de host bij elke wissel naar een nacht uit slaap, mpcWachtTrek;
+  // op verzoek 20-12-2026); de andere nachten staat hij wakker op zijn post, zoals overdag
+  galerij: { deur: { gevel: 4, verdieping: 1 }, dx: -0.85, dicht: [4, 5], achter: 4, slaap: ['donker', 'maan'], slaapZak: [3, 10],
              zone: 0.6, gebukt: 0.8, kijk: 1.6, kijkWeg: 2.2, kijkDuur: 2.5, goud: 35,
              blok: 0.35,      // wakker: dichter dan dit (Amir) kom je van de trapkant niet bij hem, en dus niet voorbij
              samen: 1.4,      // bij nacht: staan jij en een teamgenoot allebei zo dicht bij hem, dan word je betrapt
@@ -49374,7 +49377,7 @@ function wachtSlaapt(q){
   if (q.slaap) return true;
   if (q.rol !== 'galerij') return false;
   if (wachtSlaapSb) return true;
-  return typeof pvp !== 'undefined' && !!(pvp && pvp.coop) && WACHT.galerij.slaap.includes(mpcVersieNu);
+  return typeof pvp !== 'undefined' && !!(pvp && pvp.coop) && WACHT.galerij.slaap.includes(mpcVersieNu) && !mpcWachtWakker;   // niet elke nacht (mpcWachtTrek)
 }
 function wachtGalPlek(q){
   const G = WACHT.galerij, sc = nowScale(), dm = stadDeurMaat(G.deur, sc); if (!dm) return null;
@@ -98776,7 +98779,7 @@ function mpTerugAan(conn, tok){
   const C = pvp.coop;
   pvpStuur(pe, { t: 'herin', p: 0, regels: pvp.regels, spelers: pvp.spelers, run: pvp.run || null, i: C.ep ? C.ep.i : undefined,
                  w: pvp.wapen[p] || null, br: pvp.broek[p] || null,   // zijn wapen en outfit uit de lobby: zonder speelde een stokspeler na een refresh met de speer
-                 r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, kvEp: C.kivEp || null,
+                 r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, kvEp: C.kivEp || null,
                  wk: C.inWinkel ? { g: !!C.winkelGeheim, kv: C.winkelKiv || null } : null });
   flashHint((mpSpelerNoem(p) || 'Your teammate') + ' is back', 3000);
   mpcSpelersKijk();
@@ -98808,6 +98811,7 @@ function mpTerugStart(m){
   C.ronde = m.r | 0; C.score = m.s | 0; C.kills = m.k | 0; if (m.f && m.f !== 'uit') C.fase = m.f;
   if (C.ep){ C.ep.s0 = C.score; C.ep.k0 = C.kills; }
   if (!C.ep && m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v);
+  mpcWachtWakker = !!m.ws;
   if (m.kvEp) C.kivEp = m.kvEp;
   if (m.wk){ C.winkelGeheim = !!m.wk.g; C.winkelKiv = m.wk.kv || null; C.winkelStraks = true; }   // de anderen zijn in de winkel
   const R = mpTerugLees();
@@ -100575,6 +100579,18 @@ const MPC_VERSIE = {
   rots: [ [0.95, 1.25, 1], [0.05, 3.0, 0.85] ]          // in de rots boven de rotsval: [Amir vanaf de wand, hoogte in Amir, schaal]
 };
 let mpcVersieNu = 'avond', mpcFakSc = 0;
+// de wacht op de galerij (WACHT.galerij) slaapt niet elke nacht: bij elke wissel naar een versie uit WACHT.galerij.slaap
+// trekt de host een knikker (slaapZak), en die geldt de hele nacht; hij gaat mee in 'cv', 'cs' en 'herin' (ws)
+let mpcWachtWakker = false, wachtSlaapZak = [];
+function mpcWachtTrek(v){
+  if (!WACHT.galerij.slaap.includes(v)) return false;
+  if (!wachtSlaapZak.length){
+    const [wel, van] = WACHT.galerij.slaapZak;
+    for (let i = 0; i < van; i++) wachtSlaapZak.push(i < wel);
+    for (let i = wachtSlaapZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [wachtSlaapZak[i], wachtSlaapZak[j]] = [wachtSlaapZak[j], wachtSlaapZak[i]]; }
+  }
+  return !wachtSlaapZak.pop();
+}
 // kiest uit de versies die de host in de lobby aan heeft staan (pvp.inst.coop.licht); staat er maar een aan, dan blijft het die
 function mpcVersieKies(behalve){
   const aan = mpcVersiesAan(), l = aan.filter(v => v !== behalve);
@@ -100608,7 +100624,8 @@ function mpcVersieNaWinkel(){
 // de host: een andere versie, en de gasten laten weten
 function mpcVersieWissel(v){
   mpcVersieZet(v || mpcVersieKies(mpcVersieNu));
-  pvpZend({ t: 'cv', v: mpcVersieNu });
+  mpcWachtWakker = mpcWachtTrek(mpcVersieNu);          // een nieuwe nacht: slaapt de wacht op de galerij?
+  pvpZend({ t: 'cv', v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0 });
 }
 // de x van een gevel schuift mee met de schaal, dus de fakkels opnieuw zetten als die verandert
 function mpcFakkelsStap(){
@@ -101747,7 +101764,7 @@ function mpCoopStap(rdt, dt){
       C.zendT = Math.max(0, C.zendT + 1 / (pvpRelay() ? PVP_RELAY.hz : MPC.hz));   // doorlopen, zoals de 's' hierboven
       const alles = C.sleutelT <= 0; if (alles) C.sleutelT = MPC.sleutel;
       mpcStandZend(alles);
-      if (alles) pvpZend({ t: 'cs', r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ri: pvp.run || undefined, rd: raidNetUit() });
+      if (alles) pvpZend({ t: 'cs', r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, ri: pvp.run || undefined, rd: raidNetUit() });
     }
   } else { mpcVolgStap(rdt); mpTerugBewaar(rdt); }
   mpCoopHud();
@@ -101941,8 +101958,8 @@ function mpCoopOntvang(m){
   }
   if (m.t === 'cb'){ pvpBanner(m.b, m.d, !!m.pr); if (m.b === JAS_ALARM.tekst || jasMeldIs(m.b)) jasAlarm(); return true; }   // het alarm van de spionnen ook bij de gast, ook bij de sabotage
   if (m.t === 'cs'){ if (!pvp.host){ C.ronde = m.r; C.score = m.s; C.kills = m.k; if (m.f !== 'uit') C.fase = m.f; if (m.ri) pvp.run = m.ri;
-                                      if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); if (m.rd) raidNetIn(m.rd); } return true; }
-  if (m.t === 'cv'){ if (!pvp.host) mpcVersieZet(m.v); return true; }
+                                      if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); if (m.ws != null) mpcWachtWakker = !!m.ws; if (m.rd) raidNetIn(m.rd); } return true; }
+  if (m.t === 'cv'){ if (!pvp.host){ mpcVersieZet(m.v); mpcWachtWakker = !!m.ws; } return true; }
   if (m.t === 'ceind'){ mpcEindToon(m.e); return true; }
   if (m.t === 'rematch'){ pvp.rematch[m.p] = true; mpCoopRematchKijk(); return true; }
   if (m.t === 'cnieuw'){ if (!pvp.host) mpCoopStart(m.i); return true; }
@@ -102741,8 +102758,19 @@ function mpcSlagWacht(rdt){
   invuln = Math.min(invuln, 0.5);
 }
 // naar de winkel, bij iedereen (de host besluit het, de gasten horen het met winkel)
-// heeft deze winkel een geheim, dan is het bij zoveel bezoeken aan (WINKEL.geheim.kans); de host gooit, en stuurt het mee
-function mpcWinkelGeheimKans(){ return binnenLijst().some(b => b.winkel && b.winkel.geheim) && Math.random() < WINKEL.geheim.kans; }
+// heeft deze winkel een geheim, dan is het maar in een deel van de bezoeken aan: de host trekt per bezoek een knikker uit
+// een zak (WINKEL.geheim.zak, [wel, van]) en stuurt de uitkomst mee in 'winkel'. Zonder geheim draait Duka zich dat
+// bezoek nooit naar achteren en blijft de achterkamer dicht
+let winkelGeheimZak = [];
+function mpcWinkelGeheimKans(){
+  if (!binnenLijst().some(b => b.winkel && b.winkel.geheim)) return false;
+  if (!winkelGeheimZak.length){
+    const [wel, van] = WINKEL.geheim.zak;
+    for (let i = 0; i < van; i++) winkelGeheimZak.push(i < wel);
+    for (let i = winkelGeheimZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [winkelGeheimZak[i], winkelGeheimZak[j]] = [winkelGeheimZak[j], winkelGeheimZak[i]]; }
+  }
+  return winkelGeheimZak.pop();
+}
 function mpcWinkelIn(geheim, kv){
   mpcOntdooi();
   ontwReset();                                       // ontwapend (ONTW): wat nog buiten ligt, heb je weer in je hand
