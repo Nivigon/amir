@@ -1381,12 +1381,12 @@
     background:rgba(52,34,20,.96);border:2px solid #8a6a44;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center;max-width:90vw}
   #invui strong{font-size:30px;font-weight:800}
   #invvakken{display:grid;gap:8px;justify-content:center}   /* de kolommen zet invUIToon (tasKolommen) */
-  #invtas{display:flex;align-items:center;gap:10px;margin-bottom:-4px}
-  #invtas img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
-  #invtas span{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-  #invtas b{font-size:17px;color:#f2c75a}
-  #invtas b:empty{display:none}
-  #invtas small{font-size:13px;color:rgba(242,232,213,.8)}
+  #invuitrust{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}   /* de tas, later de amulet (INV_UITRUST) */
+  .invspeer.invuit{width:120px;height:78px}
+  .invspeer.invuit img{width:auto;max-width:100px;max-height:44px}
+  .invspeer.invuit.leeg{opacity:.6;border-style:dashed}
+  .invspeer.invuit i{width:40px;height:40px}
+  #invtel{font-size:13px;color:rgba(242,232,213,.8);margin:-4px 0 -6px}
   #invsperen{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   #invsperen:empty{display:none}
   .invspeer{width:150px;height:64px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
@@ -3731,8 +3731,9 @@
     <div class="invdoos">
       <strong>Inventory</strong>
       <div id="invsperen"></div>
+      <div id="invuitrust"></div>
       <button id="invruimte" class="weg">Spear settings</button>
-      <div id="invtas"><img alt="" hidden><span><b></b><small></small></span></div>
+      <small id="invtel"></small>
       <div id="invvakken"></div>
       <div id="invinfo">
         <span id="invnaam">Kies een vak</span>
@@ -50802,6 +50803,7 @@ let invUIAan = false, invKeus = -1;
 // de speren in de inventory (zie "de speervolgorde"): bovenaan een rij met de speer in je hand en die op je rug, in die
 // volgorde; klik er een voor wat hij is en Hold first (die soort bovenaan de volgorde, speerVoorop)
 let invSpeer = -1;                                   // de gekozen speer: 0 de hand, 1 en verder de rug
+let invUit = null;                                   // het gekozen vak van de uitrusting (INV_UITRUST: 'tas')
 const INV_SPEER_UITLEG = {
   standaard: 'A plain spear. Stab with space, hold F to throw it.',
   geel: 'A spear you bought in the shop. It is yours for this level.',
@@ -50861,7 +50863,7 @@ function invSperenToon(){
       const I = STOK_INFO[sp.stok];
       b.className = 'invspeer stok hand' + (i === invSpeer ? ' kies' : ''); b.title = I.naam;
       b.innerHTML = '<img src="' + I.img + '" alt=""><small>' + sp.plek + '</small>';
-      b.onclick = () => { invSpeer = i; invKeus = -1; invUIToon(); };
+      b.onclick = () => { invSpeer = i; invKeus = -1; invUit = null; invUIToon(); };
       b.onmouseenter = () => stokInfoToon(sp.stok);
       b.onmouseleave = () => { if (invSpeer >= 0 && l[invSpeer] && l[invSpeer].stok) stokInfoToon(l[invSpeer].stok); };
       el.appendChild(b);
@@ -50872,7 +50874,7 @@ function invSperenToon(){
     const prio = speerPrio && speerVolgorde.indexOf(speerSoortVan(sp.blauw)) === 0;   // de priority speer
     if (prio) b.className += ' prio';
     b.innerHTML = '<img src="' + invSpeerImg(sp.blauw) + '" alt=""><small>' + (prio ? '\u2605 ' : '') + (sp.hand ? 'In your hand' : 'On your back' + (l.length > 2 ? ' ' + i : '')) + '</small>';
-    b.onclick = () => { invSpeer = i; invKeus = -1; invUIToon(); };
+    b.onclick = () => { invSpeer = i; invKeus = -1; invUit = null; invUIToon(); };
     el.appendChild(b);
   });
   return l;
@@ -51874,12 +51876,12 @@ function invUIToon(){
   vak.innerHTML = '';
   const nVak = Math.max(invMax(), lijst.length);
   vak.style.gridTemplateColumns = 'repeat(' + tasKolommen(nVak) + ', 64px)';   // een raster (TAS.breed)
-  invTasToon();
+  invUitrustToon();
   for (let i = 0; i < nVak; i++){
     const soort = lijst[i], b = document.createElement('button');
     b.className = 'invvak' + (soort ? '' : ' leeg') + (i === invKeus ? ' kies' : '');
     b.title = soort ? INV_DING[soort].naam : 'Leeg';
-    if (soort){ b.innerHTML = INV_DING[soort].img(); b.onclick = () => { invKeus = i; invSpeer = -1; invUIToon(); }; }
+    if (soort){ b.innerHTML = INV_DING[soort].img(); b.onclick = () => { invKeus = i; invSpeer = -1; invUit = null; invUIToon(); }; }
     vak.appendChild(b);
   }
   const ding = invKeus >= 0 ? INV_DING[lijst[invKeus]] : null, knop = document.getElementById('invgebruik');
@@ -51892,17 +51894,40 @@ function invUIToon(){
   if (ding && ding.knop) knop.textContent = ding.knop;
   islotKnopT(ding);   // de spullen van Kivuli: een tweede knop, Slot T (ISLOT)
   invWegKnoppen(ding ? lijst[invKeus] : null);   // Drop, en in de winkel Sell voor het briefje
+  if (!ding && invUit && invUitInfo()){ speerPrioKnop(false); return; }   // een vak van de uitrusting (INV_UITRUST)
   if (!ding && invSpeer >= 0 && sperenL[invSpeer] && sperenL[invSpeer].stok){ stokInfoToon(sperenL[invSpeer].stok); speerPrioKnop(false); }
   else if (!ding && invSpeer >= 0) invSpeerInfo(sperenL); else speerPrioKnop(false);
 }
-// de kop van het tasscherm: het plaatje en de naam van je tas en hoeveel plekken vol zijn (TASSEN)
-function invTasToon(){
-  const el = document.getElementById('invtas'); if (!el) return;
-  const t = tasNu(), im = el.querySelector('img');
-  if (t.img){ if (im.getAttribute('src') !== t.img) im.src = t.img; im.hidden = false; } else im.hidden = true;
-  el.querySelector('b').textContent = t.img ? t.naam : '';
-  el.querySelector('small').textContent = 'Bag: ' + invGebruikt() + ' of ' + invMax() + ' slots used';
-  el.title = t.tekst || '';
+// de uitrusting in het tasscherm (#invuitrust): een vak per ding dat je draagt, in de stijl van de speerkaarten. Nu alleen
+// de tas (TASSEN); de amulet komt er later als tweede vak bij: een regel in INV_UITRUST. Klik toont de uitleg rechts
+const INV_UITRUST = [
+  { k: 'tas', label: () => tasNiveau() ? 'Bag, ' + invMax() + ' slots' : 'No bag', img: () => tasNu().img || null,
+    naam: () => tasNiveau() ? tasNu().naam : 'No bag',
+    sfeer: () => tasNu().tekst || '',
+    uitleg: () => (tasNiveau() ? 'Your bag holds ' + invMax() + ' things' : 'Without a bag you carry ' + invMax() + ' things')
+      + ': gourds, poison and the wares of Kivuli. ' + (tasVolgende() ? 'A bigger bag replaces this one.' : tasNiveau() > TAS.winkel ? 'There is no bigger bag.' : 'A bigger bag is found, not bought.') }
+];
+function invUitrustToon(){
+  const el = document.getElementById('invuitrust'); if (!el) return;
+  el.innerHTML = '';
+  for (const u of INV_UITRUST){
+    const b = document.createElement('button'), src = u.img();
+    b.className = 'invspeer invuit' + (src ? '' : ' leeg') + (invUit === u.k ? ' kies' : '');
+    b.title = u.naam();
+    b.innerHTML = (src ? '<img src="' + src + '" alt="">' : '<i></i>') + '<small></small>';
+    b.querySelector('small').textContent = u.label();
+    b.onclick = () => { invUit = u.k; invKeus = -1; invSpeer = -1; invUIToon(); };
+    el.appendChild(b);
+  }
+  document.getElementById('invtel').textContent = 'Bag: ' + invGebruikt() + ' of ' + invMax() + ' slots used';
+}
+function invUitInfo(){
+  const u = INV_UITRUST.find(x => x.k === invUit); if (!u) return false;
+  document.getElementById('invnaam').textContent = u.naam();
+  const sf = u.sfeer(); document.getElementById('invsfeer').textContent = sf ? '\u201C' + sf + '\u201D' : '';
+  document.getElementById('invbron').textContent = '';
+  document.getElementById('invuitleg').textContent = u.uitleg();
+  return true;
 }
 function islotKnopT(ding){
   const knop = document.getElementById('invgebruik');
@@ -51968,7 +51993,7 @@ function invDingWeg(soort){
 function invUIOpen(){
   if (!running || (paused && !winkelUIAan) || dead || won) return;
   invPauzeVoor = paused;
-  paused = true; invUIAan = true; invKeus = -1; invSpeer = -1; invWegKlaar = null;
+  paused = true; invUIAan = true; invKeus = -1; invSpeer = -1; invUit = null; invWegKlaar = null;
   for (const k in keys) keys[k] = false;          // geen toets blijft 'ingedrukt' hangen
   atkKeyHeld = false;
   invUIToon(); invUIEl.classList.add('on');

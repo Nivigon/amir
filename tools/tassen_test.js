@@ -1,5 +1,5 @@
 // Proef voor de tassen (TASSEN, notities/tassen.md) in de sandbox: elke tas via de sandboxrij Tas, het tasscherm (I) als
-// raster (4 breed, bij 10 plekken 5) met het plaatje van de tas erboven, de omzetting van een oude K.tas, en de winkel
+// raster (4 breed, bij 10 plekken 5), het vak van de tas bij de uitrusting (INV_UITRUST, klik toont de uitleg), de omzetting van een oude K.tas, en de winkel
 // buiten een echt potje: de volgende tas, kopen op volgorde, Undo, en het Hunter's Pack niet te koop.
 // node tools/tassen_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
@@ -36,12 +36,14 @@ const srv = http.createServer((q, r) => {
       document.querySelector('.sbtas[data-tas="' + n + '"]').click();
       hppotionCarry = 0; gifCarry = 0; document.getElementById('sbtasvol').click();
       invUIOpen();
-      const v = document.getElementById('invvakken'), im = document.querySelector('#invtas img');
+      const v = document.getElementById('invvakken'), vak = document.querySelector('#invuitrust .invuit'), im = vak.querySelector('img');
+      vak.click();
       return { max: invMax(), vakken: v.children.length, kol: getComputedStyle(v).gridTemplateColumns.split(' ').length,
-               beeld: im.hidden ? null : im.getAttribute('src'), kop: document.getElementById('invtas').textContent, vol: invVol() };
+               beeld: im ? im.getAttribute('src') : null, vak: vak.textContent, info: document.getElementById('invnaam').textContent,
+               tel: document.getElementById('invtel').textContent, vol: invVol() };
     }, n);
     ok('tas ' + n + ': ' + verwacht[n][0] + ' plekken, ' + verwacht[n][1] + ' breed',
-       st.max === verwacht[n][0] && st.vakken === st.max && st.kol === verwacht[n][1] && st.vol && (n === 0 ? !st.beeld : /items\/tassen\//.test(st.beeld)), st);
+       st.max === verwacht[n][0] && st.vakken === st.max && st.info === (n ? st.vak && st.info : 'No bag') && st.kol === verwacht[n][1] && st.vol && (n === 0 ? !st.beeld : /items\/tassen\//.test(st.beeld)), st);
     await page.waitForTimeout(400);
     await schiet('tas_' + verwacht[n][0]);
   }
