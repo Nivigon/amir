@@ -221,6 +221,13 @@ tot aan zijn knie.
 - Na de personages tekent `stadKanteelVoor` de bovenkant van de gevel (rij 0 tot `dakAchter`) nog een keer, maar alleen
   in een strook van `kanteelBreed` (0,7 Amir) aan elke kant van wie op dat dak staat. Wie op de straat ervoor springt,
   komt er dus gewoon voorlangs.
+- Wie op een dak achter de kartels staat, heeft geen schaduw (`stadAchterKanteel`): die ligt op het dak, en dat zie je
+  niet. Eerst viel hij voor de voeten omlaag over de voorkant van de muur, onder de strook die `stadKanteelVoor`
+  overtekent, en leek hij door het steen te komen (Ishmul). Geldt voor Amir, de andere Amir, de bandiet, de baviaan, het
+  goudaapje en elke `zonEllips`. De daken en wat ervoor hangt rekent `stadKanteelMaten` een keer per beeld uit
+  (`stadKanteelZ`, leeg in `loop`); `stadKanteelVoor` gebruikt dezelfde maten.
+- De strook loopt 2 px onder de looplijn door, anders stak de onderste (afgeronde) rij van de voetzolen eronder uit, een
+  streepje op de balkkoppen.
 - Amir telt pas als hij op het dak geland is (`stadKanteelAmir`, gezet als hij op de grond staat): van de straat omhoog
   spring je voor de muur langs, na de landing sta je erachter. Een vijand telt als zijn vloer (`base`) het dak is.
 - Een galerij of trapbalkon hangt voor de gevel. Ligt het dek op dezelfde hoogte als een dak, dan staat wie op het dek
@@ -1685,7 +1692,11 @@ boven, op de verdieping van `G.deur`: de winkeldeur van Duka beneden is ook geve
 13-12-2026; eerst sloot de wacht hem per ongeluk mee). Van binnenuit kun je door allebei de deuren boven naar buiten. Overdag zegt hij "No one goes in there."
 met zijn stem, en hij kijkt even naar je om als je vlak langs hem loopt (`kijk`, `kijkDuur`).
 
-Bij nacht (`slaap`: de diepe nacht en Clear night, `mpcVersieNu`; de avond telt niet) slaapt hij leunend tegen de muur: de set
+Bij nacht (`slaap`: de diepe nacht en Clear night, `mpcVersieNu`; de avond en de nacht met fakkels tellen niet) slaapt hij, maar niet elke nacht
+(op verzoek 20-12-2026): bij elke wissel naar zo'n versie (`mpcVersieWissel`) trekt de host een knikker uit `slaapZak` (3 op 10,
+`mpcWachtTrek`), die de hele nacht geldt; de andere nachten is hij wakker zoals overdag (`mpcWachtWakker`, in `wachtSlaapt`). De
+uitkomst gaat als `ws` mee in 'cv', 'cs' en 'herin', zodat elke gast dezelfde wacht ziet (`tools/mptest.js --proef --kaart ishmul --licht donker`
+en `tools/stadswacht_test.js` kijken het na). Slapend leunt hij tegen de muur: de set
 `slaap` (25 beelden uit Grok 0e2687f4, de inademing, die de code heen en terug speelt, dus zonder naad; de pose is Grok
 29e90dd4). Wie gebukt (`duckT`) langs hem sluipt, mag door de rechterdeur (`wachtGal.langs`); wie rechtop binnen `zone`
 (0,6 Amir) van hem komt, hoort hij (`wachtGal.gezien`): dan kom je er niet in tot je de galerij af bent geweest. De linkerdeur

@@ -105,17 +105,17 @@ const srv = http.createServer((q, r) => {
   await page.waitForTimeout(700); await schiet('pack_op_grond');
   await page.evaluate(() => { losTassen.length = 0; });
 
-  // 6. de baaskist: een vak voor het pack, de knikkerzakken 1 op 12 en 1 op 6
+  // 6. de baaskist: een vak voor het pack, de knikkerzakken 1 op 15, 2 op 15 en 1 op 250
   const kist = await page.evaluate(() => {
     const inh = buitInhoud({ item: 'bones', kalebas: 1, tas: 1 }).map(x => x.s);
     buitZakken = {}; let b = 0, k = 0, m = 0;
-    for (let i = 0; i < 12; i++) b += buitKans('tasBaas', TASDROP.baas) ? 1 : 0;
-    for (let i = 0; i < 6; i++) k += buitKans('tasKar0', TASDROP.kar) ? 1 : 0;
-    for (let i = 0; i < 200; i++) m += buitKans('tasMens', TASDROP.mens) ? 1 : 0;
+    for (let i = 0; i < 15; i++) b += buitKans('tasBaas', TASDROP.baas) ? 1 : 0;
+    for (let i = 0; i < 15; i++) k += buitKans('tasKar0', TASDROP.kar) ? 1 : 0;
+    for (let i = 0; i < 250; i++) m += buitKans('tasMens', TASDROP.mens) ? 1 : 0;
     return { inh, b, k, m, icoon: buitIcoon({ s: 'tas' }), naam: buitNaam({ s: 'tas' }) };
   });
   ok('baaskist: een vak met het pack', kist.inh.includes('tas') && /hunters_pack/.test(kist.icoon) && kist.naam === "Hunter's Pack", kist);
-  ok('knikkerzakken: 1 op 12, 1 op 6, 1 op 200', kist.b === 1 && kist.k === 1 && kist.m === 1, kist);
+  ok('knikkerzakken: 1 op 15, 2 op 15, 1 op 250', kist.b === 1 && kist.k === 2 && kist.m === 1, kist);
 
   const f = [...fouten];
   ok('geen fouten en geen 404 in de console', !f.length, f);

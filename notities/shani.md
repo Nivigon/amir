@@ -54,7 +54,10 @@ Altijd via een knikkerzak (regel 16), per ronde of bezoek een plek:
 
 Gedrag: als je haar aanspreekt (E) gaat ze van wat ze doet terug naar de rusthouding (nooit een sprong; lopen stopt
 eerst op een beeld met de voeten bij elkaar), draait zich naar de speler (spiegelen) en praat (`praat`); bij een
-aanbod `aanbieden`. Wat ze verkoopt en de quest: zie de overdrachten in het project (nog niet in de MVP, tenzij Tom
+aanbod `aanbieden`. Ze blijft naar je gedraaid zolang ze tegen je praat (Tom, 20-12-2026: in haar winkeltje stond ze
+soms de verkeerde kant op): ook als je om haar heen loopt, zolang haar riem open is, en tot haar stem tegen jou (groet,
+aanbod, koop, geen goud, afscheid) klaar is; pas daarna draait ze terug naar de kant van haar plek. Zie "Naar jou
+gedraaid" hieronder. Wat ze verkoopt en de quest: zie de overdrachten in het project (nog niet in de MVP, tenzij Tom
 het zegt).
 
 ## Zo is ze ingebouwd (MVP, 19-12-2026)
@@ -97,6 +100,13 @@ scherm naar jou en praat; de anderen zien haar staan (iemand is bij haar).
   voor haar deur (`shaniBinnenUit`). Naast dit huis zit de kelder van voren (`KVOOR`, op de zijkant): die blijft los van haar deur.
 - **Bij de poortwacht** (`shaniPoortStap`): afwisselend praten en stil, en soms doet hij er een variatie bij
   (`wachtPraat`). Staat Bibi Shani dichter bij je dan de wacht, dan is E en de hint voor haar.
+- **Naar jou gedraaid** (`shaniTegenJou`, `shaniJouKant`, `shaniStemJou`): in een gesprek kijkt ze elk beeld opnieuw
+  naar waar jij nu staat. Daarna blijft ze naar jou gedraaid zolang haar riem open is (`shaniWaar.mijnUI`) of haar stem
+  tegen jou nog klinkt (`shani.tegenJouT`: de lengte van het geluid plus 0,4 s, of `SHANI.tegenJou` als die nog onbekend is)
+  en je binnen de afstand van de riem staat (`SHANI.bij * SHANI_STEM.weg`). Dat geldt thuis, bij Duka, in de sandbox, op het
+  hof en bij de poortwacht (daar praat ze dan niet met de wacht). Sta je binnen `SHANI.draaiMarge` vlak voor of achter
+  haar, dan draait ze niet om. Haar neuriën, zuchten en "Watch out!" bij de variaties gaan via `shaniStem` en draaien
+  haar niet. In Co-op is het per speler: een teamgenoot die bij haar koopt, ziet zij op jouw scherm niet aan.
 - **Clips** (`SHANI.anims`): van de ene naar de andere altijd via een rustbeeld (`rust`: idle 0, praat 0, aanbieden 0, 48,
   106; `shaniNaRust`, de kortste kant op, aanbieden alleen vooruit), daar draait ze ook (`wilFlip`, spiegelen). Uit de
   loop pas op een beeld met de voeten bij elkaar (`stop`: 4, 8, 11), dan een crossfade van 0,22 s naar de rust
@@ -104,6 +114,7 @@ scherm naar jou en praat; de anderen zien haar staan (iemand is bij haar).
 - **Sandbox:** onder Decor, de rij **Bibi Shani** (Shani, Shani: walk, Shani: talk, Shani: offer, Shani: at guard, Weg;
   `sbShani`, plek `sb`).
 - **Testen:** `node tools/shani_test.js [map]` (sandbox: lopen, stoppen op de voeten, stilstaan bij Amir, praten, aanbod,
+  naar Amir gedraaid blijven als hij om haar heen loopt en bij haar afscheid,
   bij de wacht, elke wissel vanuit rust) en `node tools/mptest.js --shani --spelers 2 [--shots map]` (Co-op Ishmul: niet op
   straat, dan in de Water Court de plek gelijk bij host en gast, het hof, E, haar huis, de poortwacht, Duka; met `--kaart dye` of `--kaart raid` de winkel).
 
@@ -164,7 +175,7 @@ spullen aan hangen. Ze heeft geen doek op de grond. Tom: "voorlopig top" (mockup
   neer). Naam "Red Gourd", de uitleg en de prijzen in de mockup zijn voorbeelden, nog niet besloten.
 - Bekend: Grok tekende de jurk mouwloos (haar jurk heeft mouwen); door de vervaging bovenin valt dat weinig op.
 
-## Het amulet: praten, bestuderen, ritueel (Tom, 20-12-2026; klaargezet, nog niet ingebouwd)
+## Het amulet: praten, bestuderen, ritueel (Tom, 20-12-2026; ingebouwd als reeks in de sandbox)
 
 Drie clips voor een amulet dat ze met de speler bespreekt en (in het ritueel) wegstuurt. Frames gemaakt met
 `python3 tools/shani_amulet_knip.py`, op hetzelfde doek als haar andere clips (299x420, grond 401, 12 fps). Alles draait
@@ -185,5 +196,38 @@ om de houding **amulet**: met beide handen een amulet voor de borst, de kalebas 
   met de gloed in de kleur van de slang of schorpioen (in code, de clip heeft geen gloed). Vanaf beeld 38 zijn haar handen
   open en leeg.
 - **Wat er nog ontbreekt:** een clip van haar rusthouding naar de houding amulet (twee pogingen in Grok bleven leeg). Tot
-  die er is: een korte crossfade (zoals `SHANI.xf`) van de rust naar `amulet_praten` beeld 0.
-- Ketenvoorbeeld (zo is het bedoeld): rust, (crossfade) amulet_praten, amulet_bestuderen, amulet_praten, amulet_ritueel, rust.
+  die er is: een crossfade van `SHANI_AM.xf` (0,35 s) tussen de rust en de houding amulet (in `shaniWissel`).
+
+### De reeks in het spel (`SHANI_AM`, blok "Het amulet van Shani")
+
+Waar en wanneer (Tom, 20-12-2026): alleen voor de quest van de Serpent Ward en de Scorpion Ward (`notities/besluiten.md`).
+Die quest wacht op de tas; tot dan start alleen de sandbox de reeks (knoppen onder Bibi Shani: Amulet: first (snake),
+first (scorpion), study, Nightfang, Moonwind, Stoneglow, Scorpion), of `shaniAmulet(soort, modus)` met soort `zwart`,
+`knock`, `fosfor` of `schorpioen` en modus `eerst` (de eerste keer), `slaapt` (nog niet vol) of `vol` (het ritueel). Over de lijn gaat nog niets: in Co-op ziet alleen wie de reeks start hem (de koppeling komt met de quest).
+
+1. **laad**: ze gaat naar rust en draait naar Amir; de clips, `amulet.json` en het item laden lui (`shaniAmLaad`).
+2. **geef**: het amulet vliegt van Amirs hand naar haar handen (`SHANI_AM.vlucht.geef`), zij in een crossfade naar `amPraat`.
+3. **praat1**: "Ah... let me see that." (`amulet_bekijk`).
+4. **studeer**: `amStudeer`, op beeld 33 (vlak voor het piekbeeld 35) de hmmm (`amulet_hmm`, ook in haar wolkje); de clip
+   gaat vanzelf terug naar `amPraat` (`daarna`).
+5. **praat2** (ze praat haar zin uit, `shaniPraatNu`): vol "Yes. It has drunk enough. Now hush, child." (`amulet_vol`);
+   nog niet vol "It sleeps..." of "Not yet..." (`amulet_slaapt`, `amulet_nietvol`, knikkerzak); de eerste keer de lange
+   tekst (`amulet_eerst_slang` of `_schorpioen`) en bij de slang daarna "Then it is bound to the ..." (`amulet_gebonden_zwart`,
+   `_knock`, `_fosfor`). De keuze van de slang maakt nu de sandboxknop; in de quest komt daar een keuzemenu.
+6. Niet vol: **terug**, het amulet vliegt naar Amir en zij in een crossfade naar rust. Vol: **ritueel** (`amRitueel`): de
+   spreuk (`amulet_spreuk_slang` of `_schorpioen`, Swahili, zie hieronder) met een lage brom die aanzwelt (`shaniAmBrom`),
+   de gloed in de kleur van de soort (`SHANI_AM.soort[..].kleur`, lichter dan de gifkleur) groeit van beeld 4 tot 34 met
+   vonkjes die naar binnen draaien; op beeld 35 (`SHANI_AM.los`) een tingel en het amulet vliegt in een boog met een
+   gekleurd spoor naar Amir, een vang-flits in die kleur, "You receive the Serpent Ward" en "There. It is awake now..."
+   (`amulet_wakker`). Het ritueel eindigt in haar rusthouding.
+
+- **Het groen eruit:** `shaniAmKey` maakt per beeld een keer een kopie zonder het groen (vol groen doorzichtig, een groene
+  rand ontgroend); `shaniBeeld` geeft voor een amuletclip die kopie. Het item (`items/shani/amulet_slang.png`,
+  `amulet_schorpioen.png`, geknipt uit Toms vel `items/shani/bron/amuletten_vel.jpg` met `tools/shani_amulet_item.py`)
+  komt op de plek uit `amulet.json`, de hanger `SHANI_AM.maat` (1,5) keer zo breed als het groen, gespiegeld met haar mee.
+  Het koord van het item steekt boven haar handen uit.
+- **Haar stem** voor het amulet: dertien regels uit ElevenLabs (`sounds/shani/amulet_*.mp3`, teksten in
+  `sounds/shani/README.md`). Een nieuwe regel waarvan de mp3 er nog niet is: zet de naam in `SHANI_STEM.komt` (niet laden,
+  geen 404, alleen de tekst in haar wolkje) en haal hem eruit zodra het bestand er staat.
+- Testen: `node tools/shani_amulet_test.js [map]` (de reeks met en zonder ritueel, geen groen, geen sprong, geen fouten) en
+  `node tools/mptest.js --shani --spelers 2` (de gast speelt de reeks op het hof van de Water Court).
