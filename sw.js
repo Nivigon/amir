@@ -48,6 +48,48 @@ const VERSION_KEY = new URL('./__offline-version__', self.location).href;
 const HASHES_KEY = new URL('./__offline-hashes__', self.location).href;
 const isSleutel = (url) => url === VERSION_KEY || url === HASHES_KEY;
 
+// Hashcontrole (19-12-2026). Vlak na een uitrol kan GitHub Pages nog een oud bestand geven terwijl de lijst al nieuw
+// is: dan belandde de oude sprite onder de nieuwe versie in de cache en bleef hij daar (Tom zag de kooiman zonder kooi
+// af en toe rechtop, de oude frames tussen de nieuwe). Daarom: elk eigen bestand dat we bewaren of uit de cache geven
+// vergelijken we een keer met zijn hash in de lijst (de eerste 8 tekens van sha1, zie gen-offline-manifest.py).
+// Klopt het niet, dan halen we het opnieuw met een ?h= erachter (dan slaat de CDN zijn oude kopie over) en bewaren
+// we alleen wat klopt. Per bestand een keer per leven van de service worker, dus het kost bijna niets.
+let hashKaartNu = null;            // pad -> hash, uit HASHES_KEY
+const hashGoed = new Set();        // url's die al gecontroleerd zijn
+async function verwachteHash(url) {
+  if (!hashKaartNu) {
+    try {
+      const c = await caches.open(ASSET_CACHE);
+      const r = await c.match(HASHES_KEY);
+      hashKaartNu = r ? await r.json() : {};
+    } catch (err) { hashKaartNu = {}; }
+  }
+  return hashKaartNu[new URL(url).pathname];
+}
+async function hashVan(res) {
+  const buf = await res.clone().arrayBuffer();
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-1', buf));
+  return Array.from(d.slice(0, 4), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+// Geeft true als het antwoord de inhoud heeft die de lijst verwacht (of als de lijst het bestand niet kent).
+async function klopt(url, res) {
+  if (!res || !res.ok || res.type === 'opaque') return true;
+  const want = await verwachteHash(url);
+  if (!want) return true;
+  try { return (await hashVan(res)) === want; } catch (err) { return true; }
+}
+// Haalt het bestand vers, langs de CDN-kopie heen, en geeft het terug als het nu klopt (anders null).
+async function haalVers(url) {
+  const want = await verwachteHash(url);
+  const u = new URL(url);
+  u.searchParams.set('h', want || String(Date.now()));
+  try {
+    const res = await haalMetHerkansing((signal) => fetch(new Request(u.href, { cache: 'reload', signal })));
+    if (res && res.ok && (await klopt(url, res))) return res;
+  } catch (err) { /* hieronder null */ }
+  return null;
+}
+
 const SHELL = [
   './',
   './index.html',
@@ -188,8 +230,16 @@ async function cacheFirst(req, cacheName, opts = {}) {
     await Promise.race([syncBezig, new Promise((klaar) => setTimeout(klaar, NET_WACHT))]);
   }
   const cache = await caches.open(cacheName);
+  const eigen = cacheName === ASSET_CACHE && !opts.crossOrigin;
   const hit = await cache.match(req, { ignoreVary: true });
-  if (hit) return hit;
+  if (hit) {
+    if (!eigen || hashGoed.has(req.url) || (await klopt(req.url, hit))) { hashGoed.add(req.url); return hit; }
+    // een oude kopie in de cache (bewaard tijdens een uitrol): weg ermee en vers halen
+    await cache.delete(req).catch(runtimeFout);
+    const vers = await haalVers(req.url);
+    if (vers) { hashGoed.add(req.url); cache.put(req, vers.clone()).catch(runtimeFout); return vers; }
+    return hit;
+  }
 
   try {
     // Eigen bestanden met no-cache: de browser mag zijn HTTP-cache alleen gebruiken als de server zegt
@@ -201,6 +251,12 @@ async function cacheFirst(req, cacheName, opts = {}) {
     // Een opaak antwoord (status 0) bewaren we ook; de browser kan het
     // uitserveren, alleen wij kunnen er niet in kijken.
     if (res && (res.ok || res.type === 'opaque')) {
+      if (eigen && !(await klopt(req.url, res))) {
+        const vers = await haalVers(req.url);           // de server gaf nog de oude: niet bewaren
+        if (vers) { hashGoed.add(req.url); cache.put(req, vers.clone()).catch(runtimeFout); return vers; }
+        return res;
+      }
+      if (eigen) hashGoed.add(req.url);
       cache.put(req, res.clone()).catch(runtimeFout);
     }
     return res;
@@ -462,23 +518,26 @@ async function syncAssetVersionNu(manifest) {
     const oudRes = await cache.match(HASHES_KEY);
     const oud = oudRes ? await oudRes.json().catch(() => null) : null;
     if (oud && nieuw) {
-      const keys = await cache.keys();
+      // Niet via cache.keys(): bij een grote cache (de offline-download) gooit Chrome daar "Operation too large", en
+      // dan liep deze bijwerking nooit af en bleven oude sprites voor altijd staan (19-12-2026). De lijst van de vorige
+      // versie zegt al welke bestanden er kunnen staan: die lopen we langs.
       let weg = 0;
-      for (const req of keys) {
-        if (isSleutel(req.url)) continue;
-        const pad = new URL(req.url).pathname;
-        if (nieuw[pad] === undefined || oud[pad] !== nieuw[pad]) {
-          await cache.delete(req);
-          weg++;
-        }
+      const wis = [];
+      for (const pad of Object.keys(oud)) {
+        if (nieuw[pad] === undefined || oud[pad] !== nieuw[pad]) wis.push(new URL(pad, self.location.origin).href);
       }
-      console.log('[sw] nieuwe assetversie ' + manifest.version + ': ' + weg + ' van ' + keys.length + ' bestanden ververst');
+      for (let i = 0; i < wis.length; i += 100) {
+        const uit = await Promise.all(wis.slice(i, i + 100).map((u) => cache.delete(u).catch(() => false)));
+        weg += uit.filter(Boolean).length;
+      }
+      console.log('[sw] nieuwe assetversie ' + manifest.version + ': ' + weg + ' bestanden ververst');
     } else {
       await caches.delete(ASSET_CACHE);
       cache = await caches.open(ASSET_CACHE);
     }
   }
   // eerst de hashes, dan pas de versie: valt er halverwege iets om, dan probeert de volgende keer het opnieuw
+  hashKaartNu = nieuw || {}; hashGoed.clear();
   if (nieuw) await cache.put(HASHES_KEY, new Response(JSON.stringify(nieuw), { headers: { 'Content-Type': 'application/json' } }));
   else await cache.delete(HASHES_KEY);
   await cache.put(VERSION_KEY, new Response(manifest.version));
@@ -502,6 +561,22 @@ function syncStart() {
     .catch(() => {})
     .then(() => { syncBezig = null; });
   return syncBezig;
+}
+
+// Welke van deze bestanden er al in de cache staan, als set van paden. Eerst in een keer met cache.keys(); bij een
+// grote cache weigert Chrome dat ("Operation too large"), dan per bestand met cache.match, in groepjes.
+async function aanwezig(cache, assets) {
+  try {
+    return new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
+  } catch (err) {
+    const have = new Set();
+    for (let i = 0; i < assets.length; i += 200) {
+      const stuk = assets.slice(i, i + 200).map((rel) => new URL(rel, self.location));
+      const hits = await Promise.all(stuk.map((u) => cache.match(u.href, { ignoreVary: true }).catch(() => null)));
+      hits.forEach((h, j) => { if (h) have.add(stuk[j].pathname); });
+    }
+    return have;
+  }
 }
 
 /** Hoeveel bytes deze lijst (al gekozen op set, deel en soorten) telt. De lijst heeft per bestand zijn
@@ -528,8 +603,7 @@ async function reportStatus(set, deel, soorten) {
     // zijn de assets sinds de vorige keer vervangen, dan hier de oude cache weggooien, zodat de
     // gewone speler na een update verse sprites krijgt in plaats van de oude uit de cache
     const cache = await syncAssetVersion(manifest);
-    const keys = await cache.keys();
-    const have = new Set(keys.map((r) => new URL(r.url).pathname));
+    const have = await aanwezig(cache, assets);
     // Via de URL-parser vergelijken, niet via plakken: bestandsnamen met een
     // spatie staan in de cache als %20 en zouden anders als missend tellen.
     let done = 0;
@@ -605,7 +679,7 @@ async function precacheRonde(set, deel, soorten) {
 
   // Wat er al staat in een keer uit de cache (via de URL-parser, zie reportStatus), zodat een volgende ronde niet
   // duizenden keren cache.match hoeft te doen voor bestanden die er al zijn.
-  const have = new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
+  const have = await aanwezig(cache, assets);
   const queue = assets.filter((rel) => !have.has(new URL(rel, self.location).pathname) && !mislukt.has(rel));
 
   const total = assets.length;
@@ -625,7 +699,8 @@ async function precacheRonde(set, deel, soorten) {
     const klok = setTimeout(() => ab.abort(), BESTAND_GEDULD);
     try {
       const req = new Request(rel, { cache: 'no-cache', signal: ab.signal });
-      const res = await fetch(req);
+      let res = await fetch(req);
+      if (res.ok && !(await klopt(req.url, res))) res = (await haalVers(req.url)) || res;   // zie de hashcontrole
       if (res.ok) await cache.put(new Request(rel), res);
       else noteer(rel, 'HTTP ' + res.status);
     } finally {

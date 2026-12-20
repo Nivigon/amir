@@ -37,6 +37,8 @@
 //                                        wacht, de gast (stokken) pakt de bijl, leeg en weg
 //   node tools/mptest.js --slagvast --spelers 2 --stokken gast   het vangnet voor een slag die op een frame blijft staan (mpcSlagWacht)
 //   node tools/mptest.js --licht maan     alleen die versie van de map (dag, avond, nacht, donker, maan)
+//   node tools/mptest.js --shani --spelers 2   Bibi Shani (SHANI): haar plek uit de knikkerzak bij iedereen gelijk, het dorp,
+//                                        E (praten, aanbod), haar huis, de poortwacht en Duka (met --kaart dye of raid: de winkel)
 //   node tools/mptest.js --wc --spelers 2  de Water Court van Ishmul: open na de winkelronde, de grens, Ready bij de stadswacht
 //   node tools/mptest.js --arena --spelers 2   de arena van Ishmul (ARN_COOP): via de arenapoort van de Water Court, Ready bij
 //                                        Mfalme Mchanga, de drie rondes, en terug naar de Water Court en Ishmul (--shots map)
@@ -152,7 +154,8 @@ function laadPlaywright(){
 const { chromium } = laadPlaywright();
 const ROOT = path.dirname(__dirname);
 const args = process.argv.slice(2);
-if (args.includes('--wc') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // de Water Court hoort bij Ishmul
+if (args.includes('--wc') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');
+if (args.includes('--shani') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // Bibi Shani (SHANI)   // de Water Court hoort bij Ishmul
 if (args.includes('--karavaan') && !args.includes('--kaart')) args.push('--kaart', 'karavaan');   // The Caravan (KV)
 if (args.includes('--heist') && !args.includes('--kaart')) args.push('--kaart', 'heist');   // The Heist (HEIST)
 if (args.includes('--kvronde') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // karavaanrondes op Ishmul (KV_RONDE)
@@ -808,6 +811,106 @@ async function kvRondeProef(R){
   for (const r of R) meld(await r.page.evaluate(() => kvAlfa(Math.min(...level.cliffs.map(c => c.x)) + 20) === 1), r.wie + ': wie van links komt is te zien (geen infade buiten een karavaan)');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
+// --shani: Bibi Shani (SHANI) in Co-op Ishmul. De host trekt haar plek uit een knikkerzak en de gast ziet dezelfde: lopend
+// door het dorp (met haar plek gelijk bij allebei, en stil als je bij haar staat), E bij haar (praten, dan het aanbod), in
+// haar huis (de deur alleen als het rustig is, binnen staat ze, een vijand zet je weer buiten), en met de Water Court open
+// bij de poortwacht (gespiegeld naar hem toe) en bij Duka in de winkel. Met --kaart dye of raid: soms bij Duka in de winkel.
+// node tools/mptest.js --shani --spelers 2 [--kaart dye] [--shots map]
+async function shaniProef(R){
+  const H = R[0], G = R[1];
+  const schiet = async (r, naam) => { if (shots){ await wacht(500); await r.page.screenshot({ path: path.join(shots, 'shani_' + naam + '.png') }); } };
+  const zelfde = async () => { const a = await H.page.evaluate(() => shani.plek), b = await G.page.evaluate(() => shani.plek); return a === b ? a : a + '/' + b; };
+  const trek = async (zak, p) => H.page.evaluate(([zak, p]) => { kivZakken['shani_' + zak] = [p]; shani.ctx = ''; }, [zak, p]);
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  await H.page.evaluate(() => { pvp.regels.coop.kivuli = 0; const C = pvp.coop; C.rij = []; C.fase = 'wacht'; C.klok = 999; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+  const kaart = await H.page.evaluate(() => pvp.regels.kaart);
+  if (kaart !== 'ishmul'){
+    meld(await tot(H.page, () => shani.plek === null, null, 4000), kaart + ': op straat is ze er niet');
+    await H.page.evaluate(() => { kivZakken.shani_winkel = [true]; const C = pvp.coop; C.fase = 'naarWinkel'; C.klok = 0; });
+    for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel && shani.plek === 'duka' && shani.a > 0.9, null, 12000), r.wie + ': in de winkel staat ze bij Duka');
+    await G.page.evaluate(() => { world = shani.x + 120; ph = binnenVloer(world, 0); onGround = true; jump = null; facing = -1; });
+    await wacht(300);
+    meld(await G.page.evaluate(() => eDruk() === undefined && !!shani.gesprek), 'gast: E bij haar, ze praat');
+    meld(await tot(G.page, () => shani.anim === 'praat' && shani.flip, null, 3000), 'gast: ze praat naar hem toe gedraaid');
+    await schiet(G, kaart + '_winkel');
+    for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+    return;
+  }
+  // in het deel waar gevochten wordt is ze er niet (Tom 19-12-2026): alleen in de Water Court
+  await wacht(2500);
+  meld(await zelfde() === null, 'op straat (het actieve deel) is ze er niet (' + await zelfde() + ')');
+  // de Water Court gaat open: over het hof lopend
+  await H.page.evaluate(() => { kivZakken.shani_wc = ['dorp']; const C = pvp.coop; C.fase = 'naarWinkel'; C.klok = 0; });
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && shani.plek === 'dorp' && shani.naar === undefined && shani.a > 0.9, null, 15000), r.wie + ': de Water Court is open, ze loopt over het hof');
+  await H.page.evaluate(() => { world = 2600; ph = terrainH(world); });
+  await G.page.evaluate(() => { world = 2700; ph = terrainH(world); });
+  meld(await tot(H.page, () => shani.anim === 'loop', null, 8000), 'host: ze loopt (de loop)');
+  await wacht(4000);
+  const xs = await Promise.all(R.map(r => r.page.evaluate(() => Math.round(shani.x))));
+  meld(Math.abs(xs[0] - xs[1]) < 120, 'host en gast zien haar op dezelfde plek (' + xs.join(', ') + ')');
+  meld(xs[0] >= 600 - 5 && xs[0] <= 1850 + 5, 'ze blijft op het hof (' + xs[0] + ')');
+  await H.page.evaluate(() => { world = shani.x - 160; ph = terrainH(world); onGround = true; jump = null; facing = 1; });
+  await G.page.evaluate(() => { world = shani.x - 160; ph = terrainH(world); onGround = true; jump = null; facing = 1; });
+  for (const r of R) meld(await tot(r.page, () => shani.anim === 'idle' && shani.flip === false, null, 4000), r.wie + ': iemand bij haar: ze staat stil en kijkt hem aan');
+  await schiet(H, 'dorp');
+  meld(await G.page.evaluate(() => { eDruk(); return !!shani.gesprek && shani.gesprek.anim === 'praat'; }), 'gast: E, ze praat (' + await G.page.evaluate(() => shani.zeg) + ')');
+  meld(await tot(G.page, () => shani.anim === 'praat', null, 3000), 'gast: de praatclip');
+  await schiet(G, 'praat');
+  meld(await G.page.evaluate(() => { eDruk(); return !!shani.gesprek && shani.gesprek.anim === 'aanbieden'; }), 'gast: nog een E, het aanbod (' + await G.page.evaluate(() => shani.zeg) + ')');
+  meld(await tot(G.page, () => shani.anim === 'aanbieden', null, 4000), 'gast: de aanbiedclip');
+  await wacht(1500); await schiet(G, 'aanbod');
+  // haar riem (SHANI_WAAR, de koppeling in "Bibi Shani verkoopt"): het aanbod slaat haar riem open met twee dingen uit
+  // de knikkerzak, bij iedereen dezelfde; wat de gast koopt is ook bij de host weg, en een tweede koop mag niet
+  const vH = await H.page.evaluate(() => shaniWaar.voorraad.join(',')), vG = await G.page.evaluate(() => shaniWaar.voorraad.join(','));
+  meld(vH === vG && vH.split(',').length >= 2, 'haar voorraad is bij iedereen dezelfde (' + vH + ' / ' + vG + ')');
+  meld(await G.page.evaluate(() => shaniWaar.mijnUI && winkelUIAan && winkelUIEl.classList.contains('shm') && kivMantel()), 'gast: haar riem is open');
+  meld(await G.page.evaluate(() => document.querySelector('#kivmantel .km-bg').getAttribute('src') === SHANI_WAAR.riem && document.getElementById('kmhaken').children.length === shaniWaar.voorraad.length), 'gast: haar riem met haar spullen aan de haken');
+  await schiet(G, 'riem');
+  const koop = await G.page.evaluate(() => {
+    pvp.coop.goud = Math.max(pvp.coop.goud || 0, 200); lives = 1; drawLives();
+    const k = shaniWaar.voorraad.find(x => x !== 'kalebas'); shaniWaar.sel = shaniWaar.slots.indexOf(k); wkkKoop();
+    return { k, weg: !shaniWaar.voorraad.includes(k), tas: islotTas[k] || 0, ander: shaniWaar.voorraad.find(x => x !== 'kalebas') || null };
+  });
+  meld(koop.weg && koop.tas > 0, 'gast: koopt ' + koop.k + ', in zijn tas en weg aan de riem');
+  meld(await tot(H.page, k => !shaniWaar.voorraad.includes(k), koop.k, 3000), 'host: ' + koop.k + ' is ook bij hem weg');
+  if (koop.ander) meld(await G.page.evaluate(k => mpcWinkelNiet(MPC_WINKEL.find(q => q.k === k)) === 'Shani sells you one thing a round.', koop.ander), 'gast: een tweede ding mag niet deze ronde');
+  meld(await G.page.evaluate(() => { winkelUIDicht(); return !shaniWaar.mijnUI && !winkelUIEl.classList.contains('shm'); }), 'gast: de riem gaat dicht');
+  // naar huis: ze loopt naar haar deur (gevel 3, het losse huis) en gaat naar binnen
+  for (const r of R) await r.page.evaluate(() => { world = 2600; ph = terrainH(world); });
+  await trek('wc', 'huis');
+  for (const r of R) meld(await tot(r.page, () => shani.plek === 'huis' && shani.a > 0.9, null, 20000), r.wie + ': ze is thuis');
+  const deur = await G.page.evaluate(() => { const d = shaniDeur(); world = d.x; ph = d.h; onGround = true; jump = null; facing = -1; return d; });
+  await wacht(300);
+  meld(await G.page.evaluate(() => { const a = binnenEBij(); return !!(a && a.soort === 'in' && binnenBij(a.doel.x) && binnenBij(a.doel.x).shani); }), 'gast: E bij de deur van gevel 3 gaat naar haar kamer (' + Math.round(deur.x) + ', h ' + Math.round(deur.h) + ')');
+  await schiet(G, 'deur');
+  await G.page.evaluate(() => eDruk());
+  meld(await tot(G.page, () => !stadTrapFade && binnenBij(world) && binnenBij(world).shani, null, 5000), 'gast: in haar kamer');
+  meld(await tot(G.page, () => Math.abs(world - shani.x) < 900, null, 2000), 'gast: ze staat in de kamer (' + await G.page.evaluate(() => Math.round(shani.x - world)) + ')');
+  await G.page.evaluate(() => { world = shani.x + 150; facing = -1; });
+  await wacht(400); await schiet(G, 'huis');
+  meld(await G.page.evaluate(() => { eDruk(); return !!shani.gesprek; }), 'gast: E in de kamer, ze praat');
+  await wacht(1200); await schiet(G, 'huis_praat');
+  await G.page.evaluate(() => { window._sv = shaniVijand; shaniVijand = () => true; });
+  meld(await tot(G.page, () => !stadTrapFade && !binnenBij(world), null, 5000), 'gast: een vijand: hij staat weer buiten voor haar deur');
+  await G.page.evaluate(() => { shaniVijand = window._sv; });
+  // bij de poortwacht
+  await trek('wc', 'poort');
+  for (const r of R) meld(await tot(r.page, () => shani.plek === 'poort' && shani.a > 0.9, null, 20000), r.wie + ': ze staat bij de poortwacht');
+  for (const r of R) await r.page.evaluate(() => { world = shani.x - 250; ph = terrainH(world); onGround = true; jump = null; facing = 1; });
+  meld(await H.page.evaluate(() => { const q = shaniPoortQ(); return shani.flip && shani.x < q.x; }), 'host: links van hem, gespiegeld naar hem toe');
+  meld(await tot(H.page, () => shani.anim === 'praat', null, 12000), 'host: ze praat met de wacht');
+  await schiet(H, 'poort');
+  await H.page.evaluate(() => { world = shani.x - 120; });
+  await wacht(200);
+  meld(await H.page.evaluate(() => { eDruk(); return !!shani.gesprek; }), 'host: E bij haar (niet bij de wacht)');
+  meld(await tot(H.page, () => !shani.flip && (shani.anim === 'praat' || shani.anim === 'aanbieden'), null, 8000), 'host: ze draait zich naar hem om en praat');
+  await schiet(H, 'poort_e');
+  await trek('wc', 'duka');
+  for (const r of R) meld(await tot(r.page, () => shani.plek === 'duka' && shani.a > 0.9, null, 8000), r.wie + ': nu bij Duka in de winkel');
+  await G.page.evaluate(() => { const b = shaniWinkel(); world = shani.x + 200; ph = binnenVloer(world, 0); onGround = true; jump = null; facing = -1; });
+  await wacht(500); await schiet(G, 'duka');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
 async function wcProef(R){
   const H = R[0], G = R[1];
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; wantSound = true; started = false; tryPlay(); });   // geluid aan: de muziek van de Water Court (wcMuz)
@@ -972,7 +1075,7 @@ async function arenaProef(R){
   for (const r of R) meld(await tot(r.page, () => pvp.coop.arena && pvp.coop.arena.r === 2 && am && am.bannerT > 0 && /Round 2/.test(am.banner), null, 9000), r.wie + ': de banner Round 2, vanaf de tribune');
   await ronde(2);
   await ronde(3);
-  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open' && !pvp.coop.wc.arena && pvp.coop.inWinkel && !stadTrapFade && Math.abs(world - 4700) < 600, null, 15000), r.wie + ': terug in de Water Court om te winkelen (' + await r.page.evaluate(() => Math.round(world)) + ')');
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open' && !pvp.coop.wc.arena && pvp.coop.inWinkel && !stadTrapFade && Math.abs(world - ARN_COOP.terug) < 600, null, 15000), r.wie + ': terug in de Water Court om te winkelen (' + await r.page.evaluate(() => Math.round(world)) + ')');
   meld(await H.page.evaluate(() => pvp.coop.fase === 'winkel'), 'de host is in de fase winkel');
   meld(await G.page.evaluate(() => !dead && lives >= 1), 'de gast die in de arena neer lag staat weer');
   if (shots) await H.page.screenshot({ path: path.join(shots, 'arena_terug.png') });
@@ -2411,6 +2514,7 @@ async function elk(H, G){
   if (args.includes('--slagvast')){ await slagVastProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuraak')){ await kovuRaakProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--arena')){ await arenaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--shani')){ await shaniProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wc')){ await wcProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kvronde')){ await kvRondeProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--heist')){ await heistProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

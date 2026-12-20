@@ -1,7 +1,9 @@
 # De kooi breekt: de kooiman zonder kooi (KOOI_BANG)
 
 Sinds 14-12-2026, Test 109. Code: de kop "de kooi breekt" bij de kooiman in `amir-king-of-africa.html`
-(`KOOI_BANG`, `kooiKapotZet`, `kooiBreek`, `kooiBangStap`, `kooiSetNaam`, `kooiWrakTeken`, `brekerNu`).
+(`KOOI_BANG`, `kooiKapotZet`, `kooiBreek`, `kooiBangStap`, `kooiFluitRoep`, `kooiSetNaam`, `kooiWrakTeken`, `brekerNu`).
+Sinds 19-12-2026 (tweede ronde) is hij zonder kooi net zo kort en gedrongen als met kooi: alle sets zijn gemaakt vanaf
+zijn eigen slepen-frame. Hij loopt in zijn vechthouding achteruit en naar voren, en fluit op zijn vingers.
 
 ## Het verloop
 
@@ -9,14 +11,20 @@ Sinds 14-12-2026, Test 109. Code: de kop "de kooi breekt" bij de kooiman in `ami
    (`duw`), komt op je af en slaat (de nadering van het duel). Springen of erdoor lopen kan niet, dan raakt de slag je.
 2. Raak je hem in zijn herstel na de slag, dan kost dat hem zijn **kooi**, niet zijn leven (`kooiBreek`). Met een
    **schildbreker** breekt een treffer op de kooi hem ook als hij gedekt is (stoot, lage zwaai of worp).
-3. Het wrak (`kooi/kooi_kapot.png`) valt waar de kooi stond, een laag naar achteren (in de decorlaag, achter de
-   personages): het wipt even op, kantelt van Amir af om zijn onderhoek, blijft liggen en vervaagt (`KOOI_BANG.wrak`).
-4. Hij loopt bang achteruit (`bang`) tot hij op `KOOI_BANG.afstand` van Amir staat (in beeld, aan de rand), of met zijn
-   rug tegen een rand staat. Daar staat hij paraat (`bidle`). Kom je dichter dan `terug` maal die afstand, dan loopt hij
-   weer achteruit.
-5. Na `eersteRoep` en daarna elke `roepElke` seconden fluit hij op zijn vingers (`fluit`), wijst naar je en roept
-   een van zijn zinnen (`wijs`, `KOOI_ROEPLIJN`): op `roepFrame` komt er een bandiet uit de rand van het beeld achter hem. Hooguit `maxBan` van
-   zijn bandieten tegelijk in leven.
+3. Hoe de kooi valt hangt af van de klap (Tom, 19-12-2026): een gewone treffer laat hem **heel** vallen
+   (`kooi/kooi.png`), een schildbreker slaat hem in elkaar (`kooi/kooi_kapot.png`). Zo blijft de schildbreker en de
+   stokken iets waard. In beide gevallen valt hij waar de kooi stond, een laag naar achteren (in de decorlaag, achter de
+   personages): hij wipt even op, kantelt van Amir af om zijn onderhoek, blijft liggen en vervaagt (`KOOI_BANG.wrak`,
+   `k.heel` op het wrak kiest het plaatje).
+4. Hij loopt in zijn vechthouding achteruit (`vterug`) tot hij op `KOOI_BANG.afstand` van Amir staat (in beeld, aan
+   de rand), of met zijn rug tegen een rand staat. Daar fluit hij een keer: de vingers naar zijn mond (`vfluit`), diep
+   inademen en hard blazen (`fluit`; op `fluitFrame`, het blaasmoment uit `sprites.json`, klinkt het fluitje, roept hij
+   een van zijn zinnen (`KOOI_ROEPLIJN`) en komt er een bandiet uit de rand van het beeld achter hem, `kooiFluitRoep`),
+   en terug naar de vechthouding (`vecht`). Daarna wacht hij daarin (`bidle`).
+5. Vanuit de vechthouding fluit hij elke `roepElke` seconden opnieuw (`vfluit`, `fluit`, `vecht`), hooguit `maxBan` van
+   zijn bandieten tegelijk in leven. Kom je dichter dan `terug` maal de afstand, dan schuifelt hij in de vechthouding
+   achteruit (`vterug`). Staat hij verder dan `bij` maal de afstand (Amir liep weg), dan loopt hij in de vechthouding
+   naar voren (`vloop`) tot hij weer op zijn plek staat: zo fluit hij nooit buiten beeld bandieten erbij.
 6. Zonder kooi is hij altijd te raken en in een klap dood (met de health-balk zet `kooiBreek` zijn leven op 1 van 1).
    De dood speelt `dood_bang`: de dood vanaf de knieen, zonder kooi. In de staat heet hij gewoon `dood` (`kooiSetNaam`
    kiest de set), zodat de rest van het spel hem als dood ziet.
@@ -29,10 +37,11 @@ Met de speer is dat de Shield Piercer (`spAantal` geeft er een), met de stokken 
 
 ## Geluid
 
-Alleen bestaande bestanden: bij het breken de klap op het ijzer (`banClang`) plus `sounds/ton_breek.mp3`
-(`kooiBreekSnd`); als het wrak neerkomt de grondklap van de kooi (`kooiGrondGeluid`, kooihitground); als hij wijst
+Bij het breken de klap op het ijzer (`banClang`); slaat een schildbreker de kooi in elkaar, dan ook het verbuigende
+ijzer en splinterende hout (`sounds/kooikraak.mp3`, `kooiBreekSnd`, ElevenLabs Sound Effects, 19-12-2026, door Tom
+gekozen); als de kooi neerkomt de grondklap van de kooi (`kooiGrondGeluid`, kooihitground); als hij fluit
 zijn eigen zinnen om de beurt, met dezelfde tekst boven zijn hoofd (`KOOI_ROEPLIJN`: "Dinner time!", "Weak boy!",
-"Down you go, Amir!"); bij het fluiten zijn vingerfluit (`sounds/kooifluit.mp3`, ElevenLabs Sound Effects, op `fluitFrame` 34 als zijn vingers in zijn mond zitten); zijn doodskreet bij `dood_bang` al op frame 1 (de pijnscheut zit daar vooraan). Geraakt (ook bij het
+"Down you go, Amir!"); bij het fluiten zijn vingerfluit (`sounds/kooifluit.mp3`, ElevenLabs Sound Effects, op het blaasframe van `fluit`); zijn doodskreet bij `dood_bang` al op frame 1 (de pijnscheut zit daar vooraan). Geraakt (ook bij het
 breken van de kooi, en bij elke kooiman die een treffer overleeft) de pijnkreet van de mannen op zijn lagere toon
 (`kooiPijn`, banditpijn op 0,82). In Test 109 roept hij weer zijn binnenkomer als hij op je af komt (`kooiKapotZet`
 zet `geroepen` niet meer vooraf aan).
@@ -43,17 +52,24 @@ Onder Kooiman de knop **Kooi breekt** (`data-spawn="kooiman_kapot"`): een kooima
 
 ## De art
 
-- `bang`, `bidle`, `fluit`, `wijs`, `dood_bang` in `enemies/kooiman/`, met de ticks, het canvas (680 x 500, grondlijn
-  482, anker 440) en `roep_frame` in `sprites.json`. Gemaakt met `tools/kooiman_bang.py` uit de Grok-clips in
-  `enemies/kooiman/bron/bang/` (zie de kop van dat script voor de clips en frames). In het bandietpalet
-  (`kooiman_kleur.py`), net als slepen, slaan, herstellen en de dood.
+- `bidle`, `vloop`, `vterug`, `vfluit`, `fluit`, `vecht`, `dood_bang` in `enemies/kooiman/`, met de ticks, het canvas
+  (680 x 500, grondlijn 482, anker 440), de root motion van `vloop` en het blaasframe van `fluit` in `sprites.json`.
+  Gemaakt met `tools/kooiman_bang.py` uit vier goedgekeurde Grok-clips in `enemies/kooiman/bron/gebogen/` (19-12-2026,
+  tweede ronde; de ID's voluit in de bestandsnamen en in de kop van het script): wachten en lopen in de vechthouding,
+  de overgang van de fluitpose naar de vechthouding (achterstevoren = `vfluit`) en de fluitbeweging. De startbeelden
+  komen uit zijn slepen-frame met de kooi eruit (`kooiman_basis_slepen_zonder_kooi.png`), met zijn bouw in elke prompt.
+  In de prompts staat nergens "whistle": dat woord gaf Grok een metalen fluitje; het geluid doet het fluiten.
+- De eerste gebogen ronde (achteruit met de handen omhoog, de eerste fluit) is vervallen: Grok had hem langere benen en
+  een kleiner hoofd gegeven. Sindsdien de vaste keuring: een nieuwe set naast de sets met kooi op spelmaat, en het hoofd
+  gemeten met `tools/kooiman_maat.py` (SIFT op het hoofd tegen slepen en slaan; 1,00 is gelijk). Het script stelt de maat
+  zelf bij tot wachten en het eind van de overgang op 1,00 staan; lopen begint op het frame dat het meest op de
+  vechthouding lijkt, zodat wachten en lopen op elkaar aansluiten. De root motion is gemeten aan de staande voet.
 - Het wrak: `tools/kooi_kapot.py` uit Grok-post `9cc21f92-4d35-4420-a35a-576f39b9d4e2`.
-- Zijn maat (14-12-2026): de clips kwamen ruim 20 procent te klein uit. Gemeten op de breedte van de tulband (duw
-  101 px, herstel 103, slepen 113, slaan 118; de clips 79 tot 86) en per set rechtgezet met `GROOT` in het script, zodat
-  hij zonder kooi even groot is als met.
-- De geometrie van bang, bidle, fluit en wijs staat ook vast in `KOOI_SETGEO` in de html: een `sprites.json` uit een
+- Met kooi zijn herstel en duwen zelf zo'n 12 procent kleiner van hoofd dan slepen en slaan (`kooiman_maat.py`), maar
+  hun voeten en lijf zijn even groot: dat is een verschil in verhouding uit Grok, niet in maat. Niet bijschalen.
+- De geometrie van de sets zonder kooi staat ook vast in `KOOI_SETGEO` in de html: een `sprites.json` uit een
   oude cache kende die sets niet, dan tekende het spel ze in het grote kooi-canvas (726 x 648) en was hij ruim een kwart
-  te groot. De root motion van `bang` is mee geschaald (6,6 naar 8,0 canvas-px per frame).
+  te groot.
 - Ze laden alleen in een level met een `kapot`-kooiman (`kooiBangLaad`), niet bij elke kooiman.
 
 ## Nog open

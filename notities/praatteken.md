@@ -1,0 +1,43 @@
+# Het praatteken
+
+Kop in de HTML: `// ---- het praatteken (Tom, 19-12-2026) ----`, direct na `kivWolk`.
+
+## Wat het is
+
+Boven wie je kunt aanspreken staat een klein crème wolkje met een staartje naar het hoofd en een dik goud ! erin
+(`praatWolkTeken`). Het deint een keer op en neer en wiebelt dan even, in een ronde van `PRAAT.periode` (2,6 s). Sta je
+ernaast, dan springt het open tot het wolkje "[E] Talk" (`praatEWolk`): een donker toetsje met E en het woord Talk, in de
+stijl van `kivWolk` (crème, bruine rand, Bree Serif 19 px), dat in `PRAAT.pop` (0,35 s) opspringt en net als `kivWolk`
+binnen beeld blijft. `praatSinds(id, aan)` houdt per spreker bij hoe lang hij al dichtbij is, voor dat opspringen.
+
+Maten in `PRAAT`: `maat` (hoogte van het wolkje, 0,23 Amir), `boven` (het puntje van het staartje 0,06 Amir boven de
+kruin), `deins` en `wiebel` (de beweging). Het wolkje is getekend met twee `Path2D`-paden in een vak van 44 bij 50
+eenheden (`praatWolkPad`, `praatStreepPad`), geschaald op de lengte van Amir.
+
+## Waar het staat
+
+- De arenameester (`amNaTeken`): het wolkje zolang hij in `idle` op je wacht; dichtbij "[E] Talk" in plaats van de oude
+  ballon "Press E to talk". Wat hij zelf zegt blijft in `kivWolk`.
+- De stadswachten (`wachtWolkTeken` met `uitroep`): de wacht op de grens van de Water Court en de poortwacht van de
+  arena zolang je nog niet Ready bent, en de kist op de kar van The Heist (`heistKistTeken`). Hun eigen teksten (zoals
+  "Loot the chest" of "The arena is calling") blijven hun gewone wolkje.
+- De poortwacht aan het eind van een stad (`wachtPoortTeken`, rol `poort`): dichtbij "[E] Talk". Staat Bibi Shani
+  dichter bij je dan hij, dan krijgt zij het.
+- Bibi Shani (`shaniTeken`): dichtbij "[E] Talk" boven haar naambordje; wat ze zegt blijft in `kivWolk`, net als het
+  wolkje boven haar deur (`shaniDeurTeken`).
+
+Martine (`mtNaTeken`, alleen de designer) heeft nog haar eigen "Press E" in `kivWolk`.
+
+## Waarom zo
+
+Het teken was een letter ! uit Bree Serif in goud met een dunne rand, ver boven het hoofd. Op de lichte leemmuren van
+Ishmul en de arena viel het weg, en het had dezelfde vorm als het rode ! van een vijand die je ziet (`SNEAK.wakker`).
+Andere games lossen dat op met een dik teken met donkere rand (World of Warcraft, Diablo III), een praatwolkje als eigen
+achtergrond (Pokemon, Stardew Valley-mods, Going Under) of een knop dichtbij (Zelda, Hollow Knight). Tom koos uit een
+mock-up met drie varianten (dik getekend !, praatwolkje, gouden medaillon met puls) het praatwolkje: het eigen vlak is
+leesbaar op elke ondergrond en de vorm zegt praten, geen alarm.
+
+## Nakijken
+
+Stad 19 (The Arena): het wolkje boven de arenameester als je verderop staat, "[E] Talk" boven zijn naambordje als je
+ernaast staat. Stad 22: de poortwacht aan het eind.
