@@ -45,7 +45,7 @@ const srv = http.createServer((q, r) => {
   await leeg(); await page.waitForTimeout(200);
   await page.evaluate(() => { lives = 1; drawLives(); islotTas.kalBeter = 0; islot = [null, null]; });
   await geef('kalVol', 1); await page.keyboard.press('t'); await page.waitForTimeout(200);
-  kijk('Grand Gourd maakt je vol', await page.evaluate(() => lives === shaniVol()), await page.evaluate(() => [lives, shaniVol()]));
+  kijk('Grand Gourd geeft tot 4 levens (met 3 levens: vol)', await page.evaluate(() => lives === shaniVol()), await page.evaluate(() => [lives, shaniVol()]));
   // 5. de tegengiffen
   for (const [k, s] of [['tgSchorpioen', 'schorpioen'], ['tgZwart', 'zwart'], ['tgKnock', 'knock'], ['tgFosfor', 'fosfor']]){
     await geef(k, 0); await page.keyboard.press('r'); await page.waitForTimeout(150);
@@ -90,7 +90,7 @@ const srv = http.createServer((q, r) => {
     return { paren, alle: new Set(gezien).size };
   });
   kijk('twee verschillende per bezoek, in drie bezoeken alle zes', v.paren.every(p => p.length === 2 && p[0] !== p[1]) && v.alle === 6, v);
-  // de Grand Gourd: zeldzamer (alleen in elke tweede vulling van de zak) en duurder met de rondes (Tom, 20-12-2026)
+  // de Grand Gourd: zeldzamer (alleen in elke tweede vulling van de zak), een vaste prijs (Tom, 20-12-2026)
   const g = await page.evaluate(() => {
     kivZakken.shaniWaar = null; shaniWaar.vullingen = 0; let n = 0, bezoeken = 0;
     while (shaniWaar.vullingen < 8){ shaniBezoek(); bezoeken++; if (shaniWaar.voorraad.includes('kalVol')) n++; }   // een bezoek kan over twee vullingen lopen
@@ -103,7 +103,7 @@ const srv = http.createServer((q, r) => {
     return { n, bezoeken, vul, prijs };
   });
   kijk('Grand Gourd maar in de helft van de vullingen', g.n >= Math.floor(g.vul / 2) - 1 && g.n <= Math.ceil(g.vul / 2) && g.bezoeken > 2 * g.n + 6, g);
-  kijk('Grand Gourd: 25 tot ronde 3, dan 4 per ronde erbij; Better Gourd blijft 12', g.prijs[1] === 25 && g.prijs[3] === 25 && g.prijs[9] === 49 && g.prijs[18] === 85 && g.prijs.beter === 12, g);
+  kijk('Grand Gourd vast 45 in elke ronde, Better Gourd 12', g.prijs[1] === 45 && g.prijs[18] === 45 && g.prijs.beter === 12, g);
   const k = await page.evaluate(() => {
     shaniWaar.mijnUI = true; shaniBezoek();
     const solo = MPC_WINKEL.filter(q => q.shani).map(q => q.k); WK_SOLO_WAAR.push(...solo);   // de sandbox is geen Co-op: de solowinkel kent haar spullen niet

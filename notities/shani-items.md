@@ -46,7 +46,7 @@ Afspraken van Tom na het grillen (19-12-2026):
 | ding | sleutel | prijs | wat |
 | --- | --- | --- | --- |
 | Better Gourd (`kalebas_beter.png`) | `kalBeter` | 12 | 2 levens terug |
-| Grand Gourd (`kalebas_veel_beter.png`) | `kalVol` | 25, vanaf ronde 3 elke ronde 4 meer | helemaal vol (tot `shaniVol()`, met Fourth Life het vierde ook); zeldzamer dan de rest |
+| Grand Gourd (`kalebas_veel_beter.png`) | `kalVol` | 45 | 4 levens terug (tot `shaniVol()`, met Fourth Life of Extra life hoger); zeldzamer dan de rest |
 | Scorpion Antidote | `tgSchorpioen` | 8 | 3 rondes: een schorpioen raakt je niet meer |
 | Nightfang Antidote | `tgZwart` | 8 | 3 rondes: het spuug van de Nightfang doet geen schade en duwt niet |
 | Moonwind Antidote | `tgKnock` | 8 | 3 rondes: het spuug van de Moonwind Viper duwt niet |
@@ -80,11 +80,13 @@ Afspraken van Tom na het grillen (19-12-2026):
   (`shaniWaar.koop`, "Shani sells you one thing a round."). **Komt Duka niet na Kivuli** (Ishmul, The Dye Yard en latere levels
   met winkels; `kivBesluit` geeft `duka: false`), dan heeft ze ook een gewone kalebas (de Gourd): `shaniBezoek(true)`.
   Ook die is er maar een keer (wie hem het eerst koopt heeft hem), maar hij telt niet mee voor de ene koop per ronde.
-- **De Grand Gourd schaalt mee** (Tom, 20-12-2026: te sterk voor een vaste 25 goud laat in Survival). In `SHANI_WAAR.kal.kalVol`:
-  `perRonde: 4, vanaf: 3` (`shaniPrijs`, via `mpcWinkelPrijs` voor alles met `shani`: 25 tot ronde 3, ronde 9 49, ronde 18 85;
-  leest `C.ronde`, dat een gast via `cs` krijgt) en `zeldzaam: 2` (`shaniZakLijst`: hij gaat alleen in de 1e, 3e, 5e, ...
-  vulling van haar knikkerzak, `shaniWaar.vullingen`; zo zie je hem gemiddeld eens per zes bezoeken in plaats van drie).
-  Terugverkopen bij Duka gaat nog naar de basisprijs (`mpcBetaald`). De Better Gourd en de tegengiffen houden een vaste prijs.
+- **De Grand Gourd: vast 4 levens, 45 goud, zeldzamer** (Tom, 20-12-2026). Eerst maakte hij je helemaal vol voor 25 goud;
+  vol groeit mee met Extra life (tot 7 levens), dus vroeg kopen en laat drinken gaf 5 of 6 levens en evenveel gespaarde
+  tasvakjes. Nu `heal: 4` en `prijs: 45`: vier Gourds van Duka kosten 20, de rest betaal je voor drie gespaarde vakjes
+  en alles in een keer. In de eerste winkel (ronde 3, rond 25 goud verdiend) is hij nog niet te betalen. `zeldzaam: 2`
+  (`shaniZakLijst`): hij gaat alleen in de 1e, 3e, 5e, ... vulling van haar knikkerzak (`shaniWaar.vullingen`), gemiddeld
+  eens per zes bezoeken. `perRonde` en `vanaf` (een prijs die met `C.ronde` stijgt, `shaniPrijs` via `mpcWinkelPrijs`)
+  bestaan nog maar staan uit: bewaren loonde dan nog steeds.
 - **Sandbox**: de rij Shani items stopt ze in je tas; Round over telt een ronde af. Proef: `node tools/shani_winkel_test.js [map]` (ook de prijs en de zeldzaamheid van de Grand Gourd).
 - **Co-op solo** (Single Player, Survival): ze verkoopt net als in Co-op, op Ishmul, The Dye Yard en The Raid (niet in The Caravan, The Heist of de Co-op episode, `shaniKaart`). Proef: `node tools/shani_solo_test.js [dye|raid|ishmul]`.
 
