@@ -3,7 +3,7 @@
 ElevenLabs, stem "Bibi Shani" (Voice Design v4, variant 1.3; Swahili-kustaccent van Mombasa of Zanzibar, warm, middelhoog
 tot laag, een tikje rokerig, vriendelijk met iets sluws eronder), Text to Speech met Eleven v4. Gemaakt op 19-12-2026,
 van elke regel de eerste versie (Tom). De originele downloads staan in `bron/` (bewijs voor `notities/licentielog.md`).
-Getrimd en genormaliseerd (loudnorm I=-16, mono, 96 kbps). Ingebouwd met `SHANI_STEM` (zie `notities/shani-items.md`, "Haar kleed en het koppelen").
+Getrimd en genormaliseerd (loudnorm I=-16, mono, 96 kbps). Ingebouwd met `SHANI_STEM` (zie `notities/shani-items.md`, "Haar winkelscherm en het koppelen").
 
 | bestand | tekst (met de toon-tag) | moment |
 | --- | --- | --- |

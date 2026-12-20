@@ -1,7 +1,7 @@
 # De spullen van Bibi Shani (kalebassen en tegengif)
 
-Status (20-12-2026): ingebouwd en gekoppeld. In Co-op verkoopt Shani ze met haar kleed en haar stem (zie "Haar kleed en
-het koppelen"); ze gaan in de tas en werken met R of T. Shani zelf (frames, plekken,
+Status (20-12-2026): ingebouwd en gekoppeld. In Co-op verkoopt Shani ze met haar riem en haar stem (zie "Haar winkelscherm
+en het koppelen"); ze gaan in de tas en werken met R of T. Shani zelf (frames, plekken,
 stem, haar plekken in Co-op) staat op de branch `claude/inspiring-euler-qcfnky`: zie `notities/shani.md` daar. Ontwerp en quest: `claude/kruidenvrouw_ontwerp.md`
 in het project.
 
@@ -82,31 +82,33 @@ Afspraken van Tom na het grillen (19-12-2026):
   Ook die is er maar een keer (wie hem het eerst koopt heeft hem), maar hij telt niet mee voor de ene koop per ronde.
 - **Sandbox**: de rij Shani items stopt ze in je tas; Round over telt een ronde af. Proef: `node tools/shani_winkel_test.js [map]`.
 
-## Haar kleed en het koppelen (blok "Bibi Shani verkoopt", 20-12-2026)
+## Haar winkelscherm en het koppelen (blok "Bibi Shani verkoopt", 20-12-2026)
 
-`design/shani/kleed.png` (838x646, `SHANI_WAAR.kleed`) is de mantel van Kivuli (`design/kivuli/mantel.png`) omgekleurd met
-`tools/shani_kleed.py`: de petrol stof naar het bruin van haar jurk, de rand met het patroon in het saffraan van haar
-tulband. Zelfde maat en zelfde zes kaartjes, dus de haken (`KM.pos`) passen zonder iets te verschuiven.
+Haar scherm is haar riem: `design/shani/riem.png` (607x607, `SHANI_WAAR.riem`, van Tom, zie "Haar winkelscherm: de riem"
+in `notities/shani.md`), haar jurk met riem, schouderband, mandje en zes leren labeltjes. De spullen hangen aan de
+labeltjes (`SHANI_WAAR.haken`, in % van de plaat, uit `tools/shani_riem_mockup.js`). Het mandje (de questplek) doet nog
+niets. (Eerst was er een omgekleurde mantel van Kivuli, `kleed.png`; die is vervangen door de riem en weggehaald.)
 
-- **Het kleed is de mantel van Kivuli met een andere eigenaar.** `mantelVan()` geeft `kiv` of `shaniWaar`; de mantelfuncties
+- **De riem werkt als de mantel van Kivuli, met een andere eigenaar.** `mantelVan()` geeft `kiv` of `shaniWaar`; de mantelfuncties
   (`kivMantelKant`, `kivMantelKeus`, `kivSel`, `kivMantelToets`, `kivMantelToon`) lezen daaruit de haken (`slots`, uit
   `kivSlots(voorraad)`), de keus (`sel`) en de kant (`kant`, bij haar `shaniMantelKant`: tegenover haar). `kivMantelToon` zet
-  de plaat (mantel of kleed). De klasse `shm` op `#winkelui` verbergt Done (dat is van Kivuli); R doet bij haar niets.
-- **Openen:** haar tweede E (`shaniGesprek` met aanbod) roept `shaniKleedOpen`: alleen in Co-op (`shaniVerkoopt`) en als
-  ze nog iets heeft. `wkkKan` laat het kleed overal open, ook buiten de winkelkamer (zoals Kivuli bij de tempel); het spel
+  de plaat (mantel of riem) en de haken (`KM.pos` of `SHANI_WAAR.haken`). De klasse `shm` op `#winkelui` maakt het paneel
+  smaller en de plaat vierkant (430 px, zoals de mockup) en verbergt Done (dat is van Kivuli); R doet bij haar niets.
+- **Openen:** haar tweede E (`shaniGesprek` met aanbod) roept `shaniRiemOpen`: alleen in Co-op (`shaniVerkoopt`) en als
+  ze nog iets heeft. `wkkKan` laat de riem overal open, ook buiten de winkelkamer (zoals Kivuli bij de tempel); het spel
   loopt door. Dicht: Close, Escape, E, of als ze weggaat of jij verder dan `SHANI_STEM.weg` keer `SHANI.bij` wegloopt
-  (`shaniVerkoopStap`); dan zegt ze gedag (`shaniKleedDicht`).
+  (`shaniVerkoopStap`); dan zegt ze gedag (`shaniRiemDicht`).
 - **Haar voorraad per bezoek:** de host roept `shaniBezoek(zonderDuka)` als hij haar een nieuwe plek geeft (`shaniHostStap`,
   per winkelbezoek en ronde); `zonderDuka` is `C.winkelKiv && !C.winkelKiv.duka`.
 - **Haar stem** (`SHANI_STEM`, `shaniStem(moment, wolk)`, `sounds/shani/`, ElevenLabs, zie de README daar): groet bij de
-  eerste E, aanbod als het kleed opengaat, koop na een aankoop, geengoud bij te weinig goud, een lachje als je een tweede
-  ding wilt, een zucht als iets al weg is of ze niets meer heeft, afscheid als het kleed dichtgaat. In de buurt neuriet ze
+  eerste E, aanbod als de riem opengaat, koop na een aankoop, geengoud bij te weinig goud, een lachje als je een tweede
+  ding wilt, een zucht als iets al weg is of ze niets meer heeft, afscheid als de riem dichtgaat. In de buurt neuriet ze
   af en toe (lopend altijd neuriën, in rust een knikkerzak met neuriën, lachje en zucht; `SHANI_STEM.sfeer`). Elk moment
   met meer regels gaat met een knikkerzak. Wat ze uitspreekt staat ook in haar wolkje, in gewone spelling (het accent
   zit in de stem): "Come back with heavier pockets", "Go well. Watch the grass", "You will thank me later". Alleen wie bij
   haar staat hoort het (lokaal, geen bericht), zoals bij Kivuli.
-- **Proef:** `node tools/mptest.js --shani --spelers 2` kijkt na de E's ook het kleed na: dezelfde voorraad bij host en
-  gast, kleed open met haar plaat en haken, een koop van de gast ook bij de host weg, een tweede koop geweigerd, dicht.
+- **Proef:** `node tools/mptest.js --shani --spelers 2` kijkt na de E's ook de riem na: dezelfde voorraad bij host en
+  gast, de riem open met haar plaat en haken, een koop van de gast ook bij de host weg, een tweede koop geweigerd, dicht.
 
 ## Omkleuren in de code
 
