@@ -54,6 +54,24 @@ Waar die elkaar tegenspreken, geldt de nieuwste afspraak; wat verouderd is staat
 - Canvas met marge voor extra stukken (hoofddeksel, wapen, speer in het lijk), en uitbreidbare metadata per frame.
 - Een variant is een map naast de basis (zoals `hyena_wit` naast `hyena`).
 
+## Items (stijlvoorbeelden)
+
+Vaste stijlvoorbeelden voor elk nieuw item in Grok (Tom, 20-12-2026), tenzij Tom iets anders zegt:
+
+- `items/potions/hppotion.png`: de kalebas. Maatstaf voor eenvoud: duidelijke donkere lijn, warme kleur, weinig detail.
+- `items/kivuli/sack_o_bones.png`: stof, bot en touw. Maatstaf voor hoeveel detail er mag zijn.
+- `items/buit/kovu_icoon.png`: hout, leer, metaal en tand. Maatstaf voor wapens en dure materialen.
+
+Geef ze samen mee op een wit vel met "use exactly their art style ... but do not copy their shapes". Geef bij een reeks
+(zeldzaam, episch, legendarisch) iedere ronde opnieuw deze drie mee, niet het resultaat van de vorige ronde: anders schuift
+de stijl per ronde verder weg (gebeurd bij de amuletten van Shani, 19-12-2026).
+
+Wat de items gemeen hebben (analyse van alle 39 items, 20-12-2026): geschilderd, donkere contourlijn, warme aardse kleuren,
+zachte schaduw, middelmatig detail, recht van voren, geen gloed tenzij het magisch is. Bewust anders en geen voorbeeld:
+de upgrade-iconen van de winkel (`leven`, `pfmerk`, `pfwond`, `pfzweep`, `tas`: plat en fel, het zijn knoppen), en
+uitschieters in stijl: de Bennu-veren (roze gloed, geen lijn), `bommer.png` (cartoonbom), `leeuw_medaillon.png` en
+`briefje.png` (plat, grafisch).
+
 ## Technisch
 
 - Chroma: magenta #FF00FF voor personages, wit voor decor, groen #00FF00 alleen voor losse items en wapens.
