@@ -2527,8 +2527,9 @@
         <button data-sbgroep="kooiman">3 kooimannen</button>
         <button data-sbgroep="hyena1">3 hyena's</button>
         <button data-sbgroep="groen">4 zandslangen</button>
+        <button data-sbgroep="kruisboogbandiet">3 kruisboogbandieten</button>
         <button id="sbscheid" class="on">Uit elkaar</button>
-        <span class="hint">zet een groep van dezelfde soort op precies dezelfde plek neer. Uit elkaar aan: ze glijden uit elkaar, zodat je ziet dat het er meer zijn, maar wie in zijn aanval zit (de sprong van de schildbandiet, de smash van de kooiman, de uitval van de hyena, de beet van de slang) blijft staan en de ander schuift. Uit: ze staan op elkaar, zoals het was</span>
+        <span class="hint">zet een groep van dezelfde soort op precies dezelfde plek neer. Uit elkaar aan: ze glijden uit elkaar, zodat je ziet dat het er meer zijn, maar wie in zijn aanval zit (de sprong van de schildbandiet, de smash van de kooiman, de uitval van de hyena, de beet van de slang, het schot van de kruisboogbandiet) blijft staan en de ander schuift. Kruisboogbandieten schuiven maar een klein stukje en nooit buiten schootsafstand: de voorste blijft staan, en ze blinken net na elkaar. Uit: ze staan op elkaar, zoals het was</span>
       </div>
       <div class="row">
         <label>Tickets</label>
@@ -28275,6 +28276,7 @@ function stokTreffer(s, wx, h, sx, deel){
       s.rust = STOK.stun.duur; s.traag = 0; s.inv = 0;   // stil, en open: de volgende slag pareert hij niet
       s.stokStun = STOK.stun.duur;
       banLaadIdle(banVariant(s));                  // de staande idle voor het wankelen (al binnen in een level met zicht)
+      stokRandDuw(s);                              // de stun zelf slaat hem van de rand: een ravijn in, of van een galerij af (STOK_RAND)
     }
   } else {
     if (voel){ houtRaak(STOK.toon.slag, 0.8); hitstop = Math.max(hitstop, 0.04); }
@@ -28290,7 +28292,8 @@ function stokTreffer(s, wx, h, sx, deel){
 }
 // ---- van de rand geslagen: blok, stun-counter, slag ----
 // Op verzoek van de opdrachtgever (27 november 2026): een bandiet die gestund is door de counter van de stokken (stokStun)
-// en dan een slag krijgt terwijl hij aan de rand van een ravijn staat, slaat erin en is dood. Een uitzondering op regel 7
+// en dan een slag krijgt terwijl hij aan de rand van een ravijn staat, slaat erin en is dood. Sinds 20 december 2026 doet
+// de stun-counter zelf dat al (stokTreffer); de slag erna blijft het doen als hij gestund nog bij een rand staat. Een uitzondering op regel 7
 // (vijanden komen niet over een ravijn), alleen door deze slag. Ligt er binnen `bereik` achter zijn hielen een ravijn of
 // put (gatOp), dan krijgt hij minstens zoveel terugstoot dat hij de rand haalt (`v` maal de afstand); stuit hij daar
 // (banMove), dan begint de val (banRandVal, met ravijnValt, en hij vervaagt over `vervaag` diepte). Een muur, een kei of
@@ -52103,6 +52106,8 @@ function islotVijanden(){
   return r;
 }
 // een beet van de slang: dezelfde treffer als een steek, per soort (zoals mpcTrefferVanGast)
+// staat aan zolang islotRaak een beet uitdeelt (hitKooiman: de slang doodt de kooiman in een keer, kooi of niet)
+let islotBeetNu = false;
 function islotRaak(k, o){
   const f = n => (MPC_ORIG && MPC_ORIG[n]) || window[n];
   const eig = [atkStok, atkFrame, critNu];
@@ -52111,7 +52116,7 @@ function islotRaak(k, o){
     if (k === 'snakes' || k === 'scorps'){ if (mpCoopAan()) mpcInlineDood(o); else { o.hp = (o.hp || 1) - 1; if (o.hp <= 0){ o.state = 'dying'; o.flash = 0.25; vijandDood(false, o); } else o.flash = 0.2; } }
     else if (k === 'bandieten') f('hitBandiet')(o);
     else if (k === 'hyenas') f('hitHyena')(o);
-    else if (k === 'kooimannen') f('hitKooiman')(o);
+    else if (k === 'kooimannen'){ islotBeetNu = true; try { f('hitKooiman')(o); } finally { islotBeetNu = false; } }
     else if (k === 'zweepmannen') f('hitZweepman')(o);
     else if (k === 'kruisbogen') f('hitKruisboog')(o, 'steek');
     else if (k === 'schildmannen') f('hitSchildman')(o, 'steek');
@@ -53258,7 +53263,7 @@ function buitKans(naam, [raak, van]){ return buitTrek(naam, Array.from({ length:
 function buitRol(){
   return { goud: BUIT.goud, item: buitKans('groot', BUIT.groot) ? buitTrek('itemGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])) : buitTrek('item', ISLOT.dingen.filter(k => !ISLOT.basis[k] && !shaniDing(k))), kalebas: buitTrek('kalebas', BUIT.kalebas),
            bijl: buitBijlKans(), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0,
-           tas: tasDropAan() && tasRondeVrij() && buitKans('tasBaas', TASDROP.baas) ? (tasRondeOp(), 1) : 0,   // het Hunter's Pack (TASDROP), een per ronde
+           tas: tasDropAan() && tasRondeVrij() && tasNodig() && buitKans('tasBaas', TASDROP.baas) ? (tasRondeOp(), 1) : 0,   // het Hunter's Pack (TASDROP), een per ronde
            ward: wardBaasTrek() };   // een amulet (WARD): 'slang' of 'schorpioen', in plaats van het ding van Kivuli
 }
 // zit de bijl in deze kist? Met het vinkje van de host (pvp.regels.coop.bijlZeker, Co-op en Survival solo) zeker, maar
@@ -53435,12 +53440,13 @@ INV_DING.brief = { naam: 'Torn note', knop: null, img: () => '<img src="' + BUIT
 //  - elke menselijke vijand (mpcKill): de host trekt TASDROP.mens voor het team, het pack valt op de grond ('ltas'); E
 //    vraagt het de host ('ltasVraag'), die geeft het aan wie het eerst vroeg ('ltasJij', de rest 'ltasPak')
 // Per ronde (een level van een episode telt als ronde) komt er hooguit een pack voor het hele team (tasRondeVrij, Tom
-// 20-12-2026): zodra de host er een in de kar, de kist of op de grond legt, trekt hij die ronde niet meer.
+// 20-12-2026): zodra de host er een in de kar, de kist of op de grond legt, trekt hij die ronde niet meer. Heeft
+// iedereen er al een, dan trekt hij helemaal niet meer (tasNodig, 'tasHeb').
 // Gevonden zit het in je tas als buit (buit_tas in koop, telt geen plek, gaat mee in de rejoin en de episode); in het
 // tasscherm zet Equip het om (tasEquip): K.tas wordt 4 en je oude tas is weg. Wie het al heeft (gedragen of in de tas)
 // vindt het niet nog eens: uit de kar krijgt hij dan TASDROP.goud, in de baaskist en op de grond laat hij het liggen voor
 // een teamgenoot ("You already carry one").
-const TASDROP = { kar: [2, 15], baas: [1, 15], mens: [1, 250], goud: 40, bij: 0.9, h: 0.42 };   // kansen: 20% zeldzamer dan 1 op 6, 12, 200 (Tom, 20-12-2026); bij: hoe dicht (Amir) voor E; h: de hoogte op de grond (Amir)
+const TASDROP = { kar: [2, 15], baas: [1, 15], mens: [1, 250], goud: 40, bij: 0.9, h: 0.42, meld: 4 };   // kansen: 20% zeldzamer dan 1 op 6, 12, 200 (Tom, 20-12-2026); bij: hoe dicht (Amir) voor E; h: de hoogte op de grond (Amir); meld: om de hoeveel seconden een gast zijn pack opnieuw meldt (tasHebStap)
 const losTassen = [];                                  // {id, x, h, t, d} het pack (of een amulet, d.ward) op de grond
 let losTasTel = 0;
 const losTasImg = {};                                 // per plaatje (het pack, de amuletten)
@@ -53449,6 +53455,20 @@ function tasDropAan(){ return mpCoopAan() && !!pvp.coop && (!pvp.coop.ep || mpEp
 function tasRondeSleutel(){ const C = pvp.coop; return (C.ep ? 'e' + C.ep.i + ':' : '') + (C.ronde || 0); }
 function tasRondeVrij(){ return !!(pvp && pvp.coop) && pvp.coop.tasRonde !== tasRondeSleutel(); }
 function tasRondeOp(){ pvp.coop.tasRonde = tasRondeSleutel(); }
+// heeft iedereen in het team er al een (gedragen of in de tas), dan valt er geen meer (Tom, 20-12-2026). Wat een gast
+// heeft weet alleen hij zelf: hij meldt het de host met 'tasHeb' (tasHebStap); van wie de host niets hoorde, telt als zonder
+function tasNodig(){
+  const C = pvp && pvp.coop; if (!C) return false;
+  return pvp.spelers.some(p => p === pvp.mij ? tasKanVinden() : !(C.tasHeb && C.tasHeb[p]));
+}
+// bij een gast, elke frame van Co-op: meld de host of ik het pack heb, bij een verandering en elke paar seconden opnieuw
+function tasHebStap(rdt){
+  const C = pvp.coop; if (pvp.host) return;
+  const a = !tasKanVinden();
+  C.tasHebT = (C.tasHebT || 0) - rdt;
+  if (a === C.tasHebZond && C.tasHebT > 0) return;
+  C.tasHebZond = a; C.tasHebT = TASDROP.meld; pvpZendAan(0, { t: 'tasHeb', a });
+}
 function tasKanVinden(){ return tasNiveau() < TASSEN.length - 1 && !buitHeb('tas'); }
 function tasGevonden(waar){
   buitZet('tas'); playHppotionPickupSound(); invHud();
@@ -53464,7 +53484,7 @@ INV_DING.tas = { naam: "Hunter's Pack", knop: 'Equip', img: () => '<img src="' +
   uitleg: () => 'A bag with ' + TAS.max + ' slots. Equip it and it replaces your ' + (tasNiveau() ? tasNu().naam : 'old bag') + ' (' + invMax() + ' slots).' };
 // de kist op de kar (The Heist), bij de host: per speler een trek; raak: het pack, of goud als hij het al heeft
 function tasKarTrek(){
-  if (!tasDropAan() || !pvp.host || !tasRondeVrij()) return;
+  if (!tasDropAan() || !pvp.host || !tasRondeVrij() || !tasNodig()) return;
   const volg = pvp.spelers.slice();                 // een willekeurige volgorde: de host gaat niet altijd voor
   for (let i = volg.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [volg[i], volg[j]] = [volg[j], volg[i]]; }
   for (const p of volg){
@@ -53480,7 +53500,7 @@ function tasKarKrijg(){
 }
 // een menselijke vijand sterft, bij de host: de zak van het team
 function tasMensTrek(o){
-  if (!tasDropAan() || !pvp.host || !o || MPC_DIER.has(o.mpSoort) || o.mpSoort === 'reinier' || !tasRondeVrij()) return;
+  if (!tasDropAan() || !pvp.host || !o || MPC_DIER.has(o.mpSoort) || o.mpSoort === 'reinier' || !tasRondeVrij() || !tasNodig()) return;
   if (!buitKans('tasMens', TASDROP.mens)) return;
   tasRondeOp();
   losTasLeg(Math.round(o.x), Math.round(o.base || terrainH(o.x)));
@@ -64625,7 +64645,7 @@ const MOB_SCHEID_HOOG = 40;   // scheelt hun vloer meer dan dit, dan staan ze ni
 // 1 hij staat (in zijn aanval): hij wordt niet geduwd, de ander krijgt de hele duw, en 2 hij is uitgeschakeld
 // (verdoofd, blind, in zijn terugstoot): dan geen scheiding met hem, de ander loopt gewoon langs hem heen.
 // Anders duwde een rennende bandiet een gestunde maat voor zich uit naar Amir toe en kon hij hem nooit inhalen.
-function scheidMobs(list, gap, move, dt, plats, cliff, houding){
+function scheidMobs(list, gap, move, dt, plats, cliff, houding, paar){   // paar(a, b): false = deze twee lopen langs elkaar heen
   if (!mobScheidAan) return;                       // de sandbox kan het uitzetten (Uit elkaar), om het verschil te zien
   if (ticketKeuzeNu() && duoKeuze.tkScheid === 'uit') return;   // en het keuzescherm van Test 96 (het aanvalsticket)
   const ease = Math.min(1, MOB_SCHEID_K * dt);
@@ -64646,6 +64666,7 @@ function scheidMobs(list, gap, move, dt, plats, cliff, houding){
       const ha = houding ? houding(a) : 0, hb = houding ? houding(b) : 0;
       if (ha === 2 || hb === 2) continue;          // een uitgeschakelde maat: langs hem heen
       if (ha === 1 && hb === 1) continue;          // allebei in hun aanval: niemand schuift
+      if (paar && !paar(a, b)) continue;
       const dir = d >= 0 ? 1 : -1;                 // b staat rechts van (of op) a
       const duw = (gap - afst) * 0.5 * ease;
       const fa = ha === 1 ? 0 : hb === 1 ? 2 : 1, fb = hb === 1 ? 0 : ha === 1 ? 2 : 1;
@@ -64667,6 +64688,10 @@ const SLANG_SCHEID = 0.75;    // de zandslang: plat en lang, dus wat dichter op 
 // niet mee (de ander loopt langs hem heen).
 // De kooiman: alleen slepen en duwen is los; de smash, de stamp, het openen, het herstel en de parade staan vast, anders
 // schoof de klapzone van de smash mee (die rekent vanaf s.x). Het duel met de vogel staat in zijn regie.
+// Een kooiman zonder kooi (KOOI_BANG) en een met kooi lopen langs elkaar heen: de eerste loopt achteruit naar de rand
+// en duwde de tweede anders seconden lang mee terug, tot ze over elkaar schoven en de duw de tweede ineens vlak voor
+// Amir zette (20-12-2026). Twee zonder kooi (of twee met) houden wel afstand.
+function kooiScheidPaar(a, b){ return !!a.kooiWeg === !!b.kooiWeg; }
 function kooiScheidHouding(s){
   if (s.verblind > 0 || s.stokStun > 0 || (kooiVries > 0 && s === kooiVriesS)) return 2;
   if (s.duel && !s.vogelGedaan) return 1;
@@ -65723,7 +65748,7 @@ function updateKooimannen(dt, plats, cliff){
     updateKooiman(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (s.state === 'weg') kooimannen.splice(i, 1);
   }
-  scheidMobs(kooimannen, KOOI_SCHEID * kooiScale(), kooiMove, dt, plats, cliff, kooiScheidHouding);
+  scheidMobs(kooimannen, KOOI_SCHEID * kooiScale(), kooiMove, dt, plats, cliff, kooiScheidHouding, kooiScheidPaar);
 }
 function updateKooiman(s, dt, plats, cliff){
   if (achterMasker(s.x, s.base) || s.sneakVast) return;                     // bevroren achter een masker dat er nog ligt
@@ -66059,9 +66084,10 @@ function kooiKaatsSpeer(s, voor){
 }
 function hitKooiman(s){
   const sneak = !(s.inv > 0 || s.state === 'dood') && sneakKan(s);   // de sluipaanval: van achteren op wie je niet opmerkte, in een klap dood (zie "sneak")
-  if (!sneak && !kooiRaakbaar(s) && !gifTikNu) return false;   // raak alleen in zijn herstel (worp of steek); het gif tikt altijd door
-  if (s.kapot && !s.kooiWeg && !gifTikNu && !sneak && s.state !== 'dood'){ kooiBreek(s, !brekerNu()); return true; }   // de sluipaanval doodt hem meteen, met kooi en al   // KOOI_BANG: de eerste treffer kost hem zijn kooi, niet zijn leven
-  if (sneak){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
+  const beet = islotBeetNu && s.state !== 'dood';                      // de beet van een slang uit Sack o' Fangs: hij kruipt om de kooi heen, in een keer dood
+  if (!sneak && !beet && !kooiRaakbaar(s) && !gifTikNu) return false;   // raak alleen in zijn herstel (worp of steek); het gif tikt altijd door
+  if (s.kapot && !s.kooiWeg && !gifTikNu && !sneak && !beet && s.state !== 'dood'){ kooiBreek(s, !brekerNu()); return true; }   // de sluipaanval doodt hem meteen, met kooi en al   // KOOI_BANG: de eerste treffer kost hem zijn kooi, niet zijn leven
+  if (sneak){ sneakDoe(s); s.hp = 1; } else if (beet) s.hp = 1; else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
   s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij; Kovu: de speciale treffer
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): dubbel
   hits++; hitsEl.textContent = hits; gifRaak(s, 'kooiman');
@@ -66757,7 +66783,7 @@ function updateKruisboog(s, dt, plats, cliff){
     return;
   }
   s.kwijtT = 0;
-  if (Math.abs(doel - s.hoek) <= KRB.raak && !mpRustAan(s) && krbBaanVrij(s, s.hoek)){ s.state = 'slot'; s.slotT = 0; s.zoek = false; }
+  if (Math.abs(doel - s.hoek) <= KRB.raak && !mpRustAan(s) && !krbBuurSlot(s) && krbBaanVrij(s, s.hoek)){ s.state = 'slot'; s.slotT = 0; s.zoek = false; }
 }
 function updateKruisbogen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
@@ -66766,6 +66792,52 @@ function updateKruisbogen(dt, plats, cliff){
     updateKruisboog(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (s.state === 'weg') kruisbogen.splice(i, 1);
   }
+  scheidMobs(kruisbogen, KRB_SCHEID * CHAR_H * amirSchaal(), krbScheidMove, dt, plats, cliff, krbScheidHouding);
+}
+// ---- kruisboogbandieten uit elkaar (KRB_SCHEID) ----
+// Twee schutters die naar dezelfde rand lopen, kwamen op precies dezelfde plek: je zag er een. Ze schuiven nu een
+// klein stukje uit elkaar, maar schieten blijft voorgaan: wie nog loopt, loopt erdoor (niemand houdt een ander buiten
+// bereik), de voorste (het dichtst bij Amir) staat vast en de achterste schuift naar achteren, nooit verder dan
+// KRB_SCHEID_MAX van Amir, nooit uit beeld (met inBeeld) en nooit achter een wand die zijn baan dichtzet. Kan hij niet
+// verder, dan staan ze deels over elkaar. Zie notities/scheiden.md.
+const KRB_SCHEID      = 0.6;    // zo ver (in Amir) gaan twee mikkende schutters uit elkaar: twee koppen, twee kruisbogen
+const KRB_SCHEID_MAX  = 1180;   // verder dan dit (wereld-px van Amir) schuift de achterste niet: binnen KRB.see, met marge
+const KRB_SCHEID_SLOT = 0.15;   // blinkt een buurman net (korter dan dit), dan wacht hij even met zijn eigen slot: twee schoten, geen dubbel
+function krbScheidLos(s){        // doet hij mee aan de scheiding (stilstaand, levend, niet in de hoorn of blind)?
+  return s.state !== 'dood' && s.state !== 'weg' && s.state !== 'loop' && !s.zoek && !s.hang
+    && !(s.verblind > 0) && !krbOntwijkt(s);
+}
+function krbScheidHouding(s){
+  if (!krbScheidLos(s)) return 2;                      // lopend, op zoek naar een vrije baan, blind, dood: langs hem heen
+  if (s.state === 'slot') return 1;                   // het blinken staat vast: de richting en de punt liggen dan vast
+  // de voorste van zijn groepje (niemand die meedoet staat dichter bij Amir, binnen de afstand) staat vast
+  // (staan ze precies even ver, dan telt de volgorde in de lijst, anders stond iedereen vast en schoof niemand)
+  const gap = KRB_SCHEID * CHAR_H * amirSchaal(), mijn = Math.abs(playerX() - s.x), si = kruisbogen.indexOf(s);
+  for (let i = 0; i < kruisbogen.length; i++){
+    const o = kruisbogen[i];
+    if (o === s || !krbScheidLos(o) || Math.abs((o.base || 0) - (s.base || 0)) > MOB_SCHEID_HOOG) continue;
+    const zijn = Math.abs(playerX() - o.x);
+    if (Math.abs(o.x - s.x) < gap && (zijn < mijn - 0.5 || (Math.abs(zijn - mijn) <= 0.5 && i < si))) return 0;
+  }
+  return 1;
+}
+// de move van de scheiding: krbMove, maar niet verder dan KRB_SCHEID_MAX van Amir, niet uit beeld en niet waar
+// zijn baan dichtzit (anders ging hij weer lopen en duwde de scheiding hem terug)
+function krbScheidMove(s, stap, plats, cliff){
+  const oud = s.x, nx = s.x + stap, verder = Math.abs(playerX() - nx) > Math.abs(playerX() - oud);
+  if (verder && Math.abs(playerX() - nx) > KRB_SCHEID_MAX) return false;
+  if (!krbMove(s, stap, plats, cliff)) return false;
+  if ((s.inBeeld && !krbInBeeld(s)) || (s.state === 'mik' && !krbBaanVrij(s, s.hoek))){ s.x = oud; return false; }
+  return true;
+}
+// blinkt een buurman net (zie KRB_SCHEID_SLOT)? Dan wacht deze nog met zijn slot
+function krbBuurSlot(s){
+  if (!mobScheidAan) return false;
+  const gap = KRB_SCHEID * CHAR_H * amirSchaal() * 2;
+  for (const o of kruisbogen)
+    if (o !== s && o.state === 'slot' && o.slotT < KRB_SCHEID_SLOT && Math.abs(o.x - s.x) < gap
+        && Math.abs((o.base || 0) - (s.base || 0)) <= MOB_SCHEID_HOOG) return true;
+  return false;
 }
 // soort: 'zwaai' (de lage zwaai), 'worp' (de geworpen speer) of 'steek' (een steek of het mes)
 function hitKruisboog(s, soort){
@@ -82925,8 +82997,15 @@ function loop(now){
     }
 
     // ---- de kooimannen --------------------------------------------------
+    // Afketsen op een kooi (of op een gedekt lijf) wacht tot na de rij (kooiAfvang): staan er twee achter elkaar, dan
+    // steekt de kooi van de achterste over het lijf van de voorste heen, en ving hij een treffer op de voorste af als hij
+    // eerder in de lijst stond (20-12-2026). Een echte treffer gaat dus voor; anders ketst het op de dichtstbijzijnde.
     {
       const kS = kooiScale();
+      const kooiAfvang = { steek: [], speer: [] };    // per soort { d: afstand tot Amir, doe: het afketsen }
+      const afvang = (soort, bx, doe) => kooiAfvang[soort].push({ d: Math.abs(bx - pcx), doe });
+      const javZou = box => !javOp && ((javBox && jav && !jav.hit && jav.state === 'vlucht' && hitBy(javBox, box)) ||
+                                       (jav2Box && jav2 && !jav2.hit && jav2.state === 'vlucht' && hitBy(jav2Box, box)));
       for (const s of kvLaagLijst(kooimannen, kvLaag)){
         prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;    // nog achter een niet-onthuld masker: niet tekenen (en niet raakbaar)
@@ -83030,25 +83109,32 @@ function loop(now){
             if (slagEen(s)) stokRaakKlap(hitKooiman(s)); continue;
           } else if ((inBox || inKooi) && breekbaar && !atkMes && brekerNu()){   // de schildbreker op de kooi: hij breekt (KOOI_BANG)
             swingUsed = true; stokRaakKlap(true); kooiBreek(s); continue;
-          } else if (inKooi){                            // de stoot op de kooi zelf: afgeketst op het ijzer (KOOI_BANG)
-            swingUsed = true; kTik(); continue;
+          } else if (inKooi){                            // de stoot op de kooi zelf: afgeketst op het ijzer (KOOI_BANG), na de rij (kooiAfvang)
+            afvang('steek', bodyX, () => { swingUsed = true; kTik(); }); continue;
           } else if (inBox && s.duel && !atkMes){        // buiten zijn herstel dekt de kooi hem: de stoot klinkt af (clang)
-            swingUsed = true; kooiAfweerTik(s, s.x + (playerX() < s.x ? -1 : 1) * lhalf, voeten - KOOI_LIJF.hoog * kS * 0.5); continue;
+            const wx = s.x + (playerX() < s.x ? -1 : 1) * lhalf, wy = voeten - KOOI_LIJF.hoog * kS * 0.5;
+            afvang('steek', bodyX, () => { swingUsed = true; kooiAfweerTik(s, wx, wy); }); continue;
           }
         }
         // de geworpen speer: in zijn herstel een treffer; daarbuiten slaat hij hem neer. In het duel mept hij hem uit
         // de lucht (versnelt zijn slag als hij er middenin zit) en stuitert de speer een klein stukje voor hem neer
         // (kooiKaatsSpeer, geen softlock); bij de gewone kooiman valt hij waar hij hem raakt.
-        if (javRaakt(nbox, s)){
-          if (raak){ javHitEnemy(); hitKooiman(s); }
-          else if (breekbaar && brekerNu(jav)){ javHitEnemy(); kooiBreek(s); }   // de Shield Piercer op de kooi (KOOI_BANG)
-          else if (s.duel){ kooiKaatsSpeer(s); }
-          else { javHitEnemy(); puffWorld(bodyX + s.face * 40 * kS, 4, 0, 0.6, s.base || 0); }
+        if (javZou(nbox) && (raak || (breekbaar && brekerNu(jav)))){
+          if (javRaakt(nbox, s)){
+            if (raak){ javHitEnemy(); hitKooiman(s); }
+            else { javHitEnemy(); kooiBreek(s); }        // de Shield Piercer op de kooi (KOOI_BANG)
+            continue;
+          }
+        } else if (javZou(nbox)){                        // gedekt: hij mept hem neer, na de rij (kooiAfvang)
+          const px = bodyX + s.face * 40 * kS;
+          afvang('speer', bodyX, () => { if (!javRaakt(nbox, s)) return;
+            if (s.duel) kooiKaatsSpeer(s); else { javHitEnemy(); puffWorld(px, 4, 0, 0.6, s.base || 0); } });
           continue;
         }
-        if (kbox && javRaakt(kbox, s)){                  // de speer op de kooi zelf (KOOI_BANG): de Shield Piercer breekt hem, anders ketst hij af
-          if (brekerNu(jav)){ javHitEnemy(); kooiBreek(s); }
-          else { kooiKaatsSpeer(s, kVak.tot + 40); banVonk(kVonkX(), kVonkY()); }   // de clang zit in kooiKaatsSpeer; de speer valt voor de kooi
+        if (kbox && javZou(kbox)){                       // de speer op de kooi zelf (KOOI_BANG): de Shield Piercer breekt hem, anders ketst hij af
+          if (brekerNu(jav)){ if (javRaakt(kbox, s)){ javHitEnemy(); kooiBreek(s); } }
+          else { const vx = kVonkX(), vy = kVonkY();
+                 afvang('speer', bodyX, () => { if (javRaakt(kbox, s)){ kooiKaatsSpeer(s, kVak.tot + 40); banVonk(vx, vy); } }); }   // de clang zit in kooiKaatsSpeer; de speer valt voor de kooi
           continue;
         }
         // lage zwaai: één keer per zwaai, alleen raak in zijn herstel; daarbuiten dekt de kooi hem (de afweer-tik)
@@ -83062,12 +83148,19 @@ function loop(now){
           else if (s.duel){ s.sweptId = sweepId; kooiAfweerTik(s, s.x + (playerX() < s.x ? -1 : 1) * lhalf, voeten - KOOI_LIJF.hoog * kS * 0.4); }
         }
       }
+      // geen echte treffer: dan ketst het af op de dichtstbijzijnde kooi (kooiAfvang)
+      for (const soort of ['steek', 'speer']){
+        const l = kooiAfvang[soort];
+        if (l.length && !(soort === 'steek' && swingUsed)){ l.sort((a, b) => a.d - b.d); l[0].doe(); }
+      }
     }
 
     // ---- de kruisboogbandieten -------------------------------------------
     {
       const boutLen = KRB_PIJL.len * CHAR_H * scale;
-      for (const s of kvLaagLijst(kruisbogen, kvLaag)){
+      // de verste eerst, de voorste (het dichtst bij Amir) als laatste: die staat er dan voor (KRB_SCHEID)
+      const amirX = playerX(), krbVolg = kvLaagLijst(kruisbogen, kvLaag).slice().sort((a, b) => Math.abs(amirX - b.x) - Math.abs(amirX - a.x));
+      for (const s of krbVolg){
         prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const k = krbDrawScale();
@@ -93728,7 +93821,7 @@ sbMkillBtn.onclick = () => {
 };
 sandboxEl.querySelectorAll('button[data-spawn]').forEach(b => b.onclick = () => sbSpawn(b.dataset.spawn));
 // een groep van een soort op dezelfde plek (sbSpawn kiest elke keer dezelfde x), om het uit elkaar gaan te bekijken
-const SB_GROEP_N = { bandiet: 4, schildman: 3, kooiman: 3, hyena1: 3, groen: 4 };
+const SB_GROEP_N = { bandiet: 4, schildman: 3, kooiman: 3, hyena1: 3, groen: 4, kruisboogbandiet: 3 };
 sandboxEl.querySelectorAll('button[data-sbgroep]').forEach(b => b.onclick = () => {
   const k = b.dataset.sbgroep;
   for (let i = 0; i < (SB_GROEP_N[k] || 3); i++) sbSpawn(k);
@@ -102202,6 +102295,7 @@ function mpCoopStap(rdt, dt){
   if (C.winkelStraks){ C.winkelStraks = false; if (!C.inWinkel) mpcWinkelIn(C.winkelGeheim, C.winkelKiv); }   // de host stuurde ons naar de winkel terwijl we laadden
   if (pvp.host && !C.allenKlaar){ C.allenKlaar = true; if (C.ep) mpcBanner(mpEpLijst()[C.ep.i].name.replace(MPC_EP.naamKop, 'Level ' + (C.ep.i + 1) + ': '), 2.5); else pvpBanner(''); }
   C.t += dt;
+  tasHebStap(rdt);                                  // het Hunter's Pack: de host weet wie het al heeft (TASDROP)
   mpcDeurStap(dt);
   hinderStap(rdt);                                  // de regie van een hinderlaag (zie "de hinderlaag")
   if (C.fase !== 'uit') mpcSymboolStap();
@@ -102388,6 +102482,7 @@ function mpCoopOntvang(m){
   if (m.t === 'ltasVraag'){ if (pvp.host) losTasGeef(m.id, m.p); return true; }   // een gast drukt E bij het pack
   if (m.t === 'ltasJij'){ losTasKrijg(m.d); return true; }                   // de host gaf het pack (of een amulet, WARD) aan mij
   if (m.t === 'ltasNee'){ const t = losTassen.find(t => t.id === m.id); if (t) t.vraag = false; flashHint('Your teammate was quicker', 1800); return true; }
+  if (m.t === 'tasHeb'){ if (pvp.host){ (C.tasHeb || (C.tasHeb = {}))[m.p] = !!m.a; } return true; }   // een gast heeft het Hunter's Pack al (tasNodig)
   if (m.t === 'tasvond'){ if (!pvp.host) tasKarKrijg(); return true; }      // de host trok het Hunter's Pack voor mij uit de kar
   if (m.t === 'tonWeg'){ const t = tonnen.find(o => o.mpId === m.id); if (t) t.weg = true; return true; }
   if (m.t === 'rek'){ const r = wapenrekken[0]; if (r && r.n !== m.n){ r.uit = { i: Math.max(0, m.n), t: WAPENREK.uit }; r.n = m.n; } return true; }

@@ -54,6 +54,9 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP`):
 - **Heb je het al** (gedragen of in je tas, `tasKanVinden`): op de grond "You already carry a Hunter's Pack. Leave it for
   a teammate." en het blijft liggen; in de baaskist "You already carry one" (de host laat een gast toe, die keek zelf al;
   een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar krijg je `TASDROP.goud` (40) in plaats van het pack.
+- **Heeft iedereen het al** (Tom, 20-12-2026), dan valt het niet meer: geen trek in de kar, de baaskist of bij een mens
+  (`tasNodig`). Wat een gast heeft weet alleen hij: hij meldt het de host met `tasHeb` (`tasHebStap`, bij een
+  verandering en elke `TASDROP.meld` seconden). Van wie de host nog niets hoorde, telt als zonder.
 
 ## Wat Tom wil (20-12-2026)
 

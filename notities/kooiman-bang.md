@@ -55,6 +55,18 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
   telt elke slag, niet alleen de draaislag of de knikkerzak zoals op het schild). Alleen in een level met `brekerKeuze`
   beslist het keuzescherm. In de sandbox elk wapen.
 
+- **Twee of meer achter elkaar** (`kooiAfvang`, 20-12-2026). De kooi van de achterste steekt over het lijf van de
+  voorste heen (de scheiding, `KOOI_SCHEID`, is korter dan de kooi lang is). Afketsen op een kooi of op een gedekt lijf
+  wacht daarom tot alle kooimannen langs zijn geweest: een echte treffer (op een open lijf, of een schildbreker op de
+  kooi) gaat voor, en anders ketst de steek of speer af op de dichtstbijzijnde. Voorheen pakte wie eerst in de lijst
+  stond de steek, en als dat de achterste was, was de voorste niet te raken, ook niet in zijn herstel of zonder kooi.
+  Een kooiman zonder kooi en een met kooi lopen langs elkaar heen (`kooiScheidPaar`, de scheiding slaat dat paar over).
+  De eerste liep na het breken achteruit naar de rand, duwde de tweede seconden lang mee terug, en als ze over elkaar
+  schoven zette de duw de tweede ineens vlak voor Amir. Nu komt de tweede in zijn eigen tempo door: zo'n 0,4 s na het
+  breken zet hij zijn slag in, dus na je treffer op de eerste meteen teruglopen.
+  Proef: `node tools/kooi_twee_test.js` (twee achter elkaar, de achterste steeds eerst in de lijst, zonder schildbreker;
+  daarna het uitlokken: steken in het herstel van de eerste en teruglopen, de tweede raakt je niet en springt niet).
+
 ## Het verloop
 
 1. Een kooiman met `kapot: true` in de spawn is het duel zonder de stamp en de vogel: hij duwt zijn kooi voor zich uit
