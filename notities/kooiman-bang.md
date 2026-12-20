@@ -11,16 +11,24 @@ zijn eigen slepen-frame. Hij loopt in zijn vechthouding achteruit en naar voren,
    (`duw`), komt op je af en slaat (de nadering van het duel). Springen of erdoor lopen kan niet, dan raakt de slag je.
 2. Raak je hem in zijn herstel na de slag, dan kost dat hem zijn **kooi**, niet zijn leven (`kooiBreek`). Met een
    **schildbreker** breekt een treffer op de kooi hem ook als hij gedekt is (stoot, lage zwaai of worp).
+   De kooi zelf is een raakvak (`kooiKooiVak`, de maten in `KOOI_BANG.vak`, Tom 20-12-2026): bij het duwen de kooi
+   voor hem, in de slag vanaf de klap de kooi op de grond voor hem. Zonder schildbreker ketst een stoot of lage zwaai
+   erop af (`kooiAfweerTik`: de clang en een vonk) en valt een speer voor de kooi neer (`kooiKaatsSpeer` met een
+   afstand); voorheen ging je slag erdoorheen zonder geluid. Met de schildbreker breekt de kooi, met het zwaardere
+   kraakgeluid. Met de rode vakjes aan (`showBoxes`) staat de kooi als gestippeld grijs vak.
 3. Hoe de kooi valt hangt af van de klap (Tom, 19-12-2026): een gewone treffer laat hem **heel** vallen
    (`kooi/kooi.png`), een schildbreker slaat hem in elkaar (`kooi/kooi_kapot.png`). Zo blijft de schildbreker en de
    stokken iets waard. In beide gevallen valt hij waar de kooi stond, een laag naar achteren (in de decorlaag, achter de
    personages): hij wipt even op, kantelt van Amir af om zijn onderhoek, blijft liggen en vervaagt (`KOOI_BANG.wrak`,
-   `k.heel` op het wrak kiest het plaatje).
+   `k.heel` op het wrak kiest het plaatje). Beide platen zijn groter dan de kooi die hij in zijn slag heft (de losse
+   kooi 300 hoog, de kooi in `smash` zo'n 220 lang): het wrak tekent ze op `KOOI_BANG.wrak.maat` (0,8), zodat de kooi
+   niet groeit als hij valt (20-12-2026). De duw-laag (`KOOI_DUW_KOOI`) staat nog op 1,0: die sluit aan op zijn handen.
 4. Hij loopt in zijn vechthouding achteruit (`vterug`) tot hij op `KOOI_BANG.afstand` van Amir staat (in beeld, aan
    de rand), of met zijn rug tegen een rand staat. Daar fluit hij een keer: de vingers naar zijn mond (`vfluit`), diep
    inademen en hard blazen (`fluit`; op `fluitFrame`, het blaasmoment uit `sprites.json`, klinkt het fluitje, roept hij
    een van zijn zinnen (`KOOI_ROEPLIJN`) en komt er een bandiet uit de rand van het beeld achter hem, `kooiFluitRoep`),
-   en terug naar de vechthouding (`vecht`). Daarna wacht hij daarin (`bidle`).
+   en terug naar de vechthouding (`vecht`). Daarna wacht hij daarin (`bidle`). Sinds 20-12-2026 loopt het fluiten iets
+   sneller (`KOOI_BANG.fps`: `vfluit` en `vecht` 48, `fluit` 37).
 5. Vanuit de vechthouding fluit hij elke `roepElke` seconden opnieuw (`vfluit`, `fluit`, `vecht`), hooguit `maxBan` van
    zijn bandieten tegelijk in leven. Kom je dichter dan `terug` maal de afstand, dan schuifelt hij in de vechthouding
    achteruit (`vterug`). Staat hij verder dan `bij` maal de afstand (Amir liep weg), dan loopt hij in de vechthouding
