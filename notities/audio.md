@@ -46,6 +46,7 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 | --- | --- |
 | de gids van The First Hunt | Guide |
 | Duka | Duka |
+| Bibi Shani | Bibi Shani (Voice Design v4, variant 1.3; de elf regels in `sounds/shani/README.md`, ingebouwd met `SHANI_STEM`, notities/shani-items.md) |
 | Jasusi, de spion | SPY DATES |
 | Reina | Reina v2 (de oude "Reina/Rubywarden" bestaat nog) |
 | de stadswacht | Stadswacht Ishmul |
