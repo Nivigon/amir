@@ -62,10 +62,15 @@ terug. Landing, dan opstaan, dan vechthouding.
 
 ## MVP in de arena (Stad 19, ANDRE)
 
-Op verzoek van Tom (20-12-2026): alle animaties in het spel zien door Andre zelf te besturen. In een level met
-`andre: true` (alleen Stad 19: The Arena) staat linksboven de knop **Play as Andre**; nog een keer (**Back to Amir**) en je
-speelt weer Amir. Zonder de knop verandert er niets. De arenameester staat er gewoon bij maar doet niet mee (E doet niets
+Op verzoek van Tom (20-12-2026): alle animaties in het spel zien door Andre zelf te besturen. Twee plekken:
+
+- **Test 112: Andre in the Arena** (`TEST_112`, `andre: 'vast'`): de losse arenatest. De arena van Stad 19 zonder de
+  arenameester en zonder vijanden; je speelt meteen Andre, zonder knop, en rechtsboven staat vast een legenda met de
+  toetsen en het tempo (`ANDRE_LEGENDA`, `andreLegendaZet`). De frames laden hier met het level, achter de laadpoort.
+- **Stad 19** (`andre: true`): linksboven de knop **Play as Andre**; nog een keer (**Back to Amir**) en je
+  speelt weer Amir. Zonder de knop verandert er niets. De arenameester staat er gewoon bij maar doet niet mee (E doet niets
 zolang je Andre speelt), dus het is een lege arena.
+De legenda rechtsboven staat er in beide zolang je Andre speelt.
 
 Besturing (de frames kijken naar links, naar rechts spiegelt hij):
 
@@ -94,8 +99,9 @@ Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
 - **De sprong**: de afzet speelt op de grond tot de laatste drie frames (`ANDRE.lucht`); dan komt hij los met een simpele
   boog (`ANDRE.g`, hoogte `ANDRE.hoog`: 0,6 Amir voor `sprA`, 1,1 voor `sprH`) en houdt hij het laatste frame vast tot de
   landing. In de lucht stuur je met de pijlen. `liftY` (afzet en landing) tilt het frame weer op.
-- **Laden**: `andreLaadLevel` (in `laadLevel`) haalt alleen `andre.json`; de 230 frames (27 MB) komen pas als je de knop
-  kiest (`andreLaad`, de knop zegt Loading tot alles binnen is), en `laadVrij` laat ze los buiten Stad 19 (`andreVrij`).
+- **Laden**: `andreLaadLevel` (in `laadLevel`) haalt `andre.json` (de laadpoort wacht erop); in Stad 19 komen de 230
+  frames (27 MB) pas als je de knop kiest (`andreLaad`, de knop zegt Loading tot alles binnen is), in Test 112 meteen met
+  het level. `laadVrij` laat ze los in een level zonder `andre` (`andreVrij`).
   Alleen de gebakken frames, nooit `bron/`.
 - Testen: `node tools/andre_test.js [uitmap]` speelt alles af en maakt schermafdrukken.
 - **Naden in de frames** (gemeten 20-12-2026, de art, niet de code): `sprO` eindigt precies op `gvrij_00`, en `bangB`, `brul`
