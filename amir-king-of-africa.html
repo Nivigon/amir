@@ -4949,9 +4949,21 @@ const bronW = im => im.naturalWidth * (im._bron || 1), bronH = im => im.naturalH
 const SKIN = { soorten: { mkuki: 'karakters/amir/mkuki_spel/', tau1: 'karakters/amir/tau1_spel/' }, lijst: {}, imgs: new Set(), aan: null };
 const SKIN_BASIS = ['karakters/amir/', 'amir runc/amir_sprites/design/amir/'];
 const SKIN_SRC = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+// Het pad vanaf de map van het spel, zonder ?herh= (of een ander achtervoegsel), gedecodeerd. Een plaatje dat opnieuw
+// gevraagd wordt (LAAD_OPNIEUW, de waakhond laadWaak) krijgt het volledige adres terug, vaak met ?herh=n erachter: zonder
+// dit was het daarna geen frame van Amir meer (geen _skinRel), en tekende broekBeeld het in het oude tenue (de
+// leeuwenvacht met de paarse broek) in plaats van in de outfit, het hele potje (Rosa op haar Chromebook, 19-12-2026)
+let skinBasisUrl = null;
+function skinKort(v){
+  let p = v; try { p = decodeURI(v); } catch (_){}
+  if (skinBasisUrl === null){ skinBasisUrl = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, ''); try { skinBasisUrl = decodeURI(skinBasisUrl); } catch (_){} }
+  if (p.indexOf(skinBasisUrl) === 0) p = p.slice(skinBasisUrl.length);
+  const q = p.search(/[?#]/);
+  return q >= 0 ? p.slice(0, q) : p;
+}
 function skinRel(v){                                // het pad van een Amir-plaatje zonder map, of null
   if (typeof v !== 'string') return null;
-  let p = v; try { p = decodeURI(v); } catch (_){}
+  let p = skinKort(v);
   if (p.indexOf('klein/') === 0) p = p.slice(6);
   for (const b of SKIN_BASIS) if (p.indexOf(b) === 0){
     const r = p.slice(b.length);
@@ -4963,8 +4975,8 @@ function skinRel(v){                                // het pad van een Amir-plaa
 function skinPad(v, r){                             // het pad in de skin die aan staat, of null
   const L = SKIN.aan && SKIN.lijst[SKIN.aan];
   if (!L || !L.has(r)) return null;
-  let p = v; try { p = decodeURI(v); } catch (_){}
-  return (p.indexOf('klein/') === 0 ? 'klein/' : '') + SKIN.soorten[SKIN.aan] + r;
+  const q = /\?[^#]*/.exec(v);                      // ?herh=n houden: de herhaling moet een nieuw verzoek blijven
+  return (skinKort(v).indexOf('klein/') === 0 ? 'klein/' : '') + SKIN.soorten[SKIN.aan] + r + (q ? q[0] : '');
 }
 Object.defineProperty(HTMLImageElement.prototype, 'src', {
   configurable: true, enumerable: SKIN_SRC.enumerable,
@@ -5098,9 +5110,27 @@ const DUCK_HOLD_SEQ = [0, 1, 2, 3, 2, 1];
 const DUCK_DROP = [0, 0, 0, 0, 2, 10, 22, 26], DUCK_HOLD_DROP = 26, SWEEP_DROP = 26;
 function duckDrop(){ return duckT >= 1 ? DUCK_HOLD_DROP : DUCK_DROP[Math.min(7, Math.round(duckT * 7))]; }
 function loadQuiet(paths){                     // telt niet mee in de laadbalk, ontbreken mag
-  paths = kleinEerst(paths);                   // op een telefoon eerst de halve versie
-  const i = new Image(); let k = 0;
-  i.onerror = () => { k++; if (k < paths.length) i.src = paths[k]; else console.warn('ontbreekt: ' + paths[0]); };
+  return ketenLaad(new Image(), kleinEerst(paths));   // op een telefoon eerst de halve versie
+}
+// Een lijst paden proberen (klein, groot, de oude map). Mislukt ook de laatste, dan kan het de lijn zijn geweest en niet
+// een ontbrekend bestand: dan na een pauze (wacht, in s) de lijst nog eens van voren, hooguit zoveel rondes. Zonder dit viel
+// een frame van Amir bij een haperende lijn door naar de oude map (amir runc/..., bijna leeg) en bleef het daar kapot,
+// het hele potje (nagebootst met tools/mptest.js --hapert, 20-12-2026). De herkansing van de laadpoort (LAAD_OPNIEUW)
+// vraagt alleen het laatste pad opnieuw; zodra wij een ander pad zetten houdt die op.
+function ketenLaad(i, paths){
+  const wacht = [2, 6, 15];
+  let k = 0, ronde = 0;
+  i.onerror = () => {
+    k++;
+    if (k < paths.length){ i.src = paths[k]; return; }
+    if (!ronde) console.warn('ontbreekt: ' + paths[0]);
+    if (ronde >= wacht.length) return;
+    const laatst = i.src;
+    setTimeout(() => {
+      if (i.naturalWidth || i.src !== laatst) return;   // de laadpoort kreeg hem al binnen, of er staat een ander pad
+      k = 0; i.src = paths[0];
+    }, wacht[ronde++] * 1000);
+  };
   i.src = paths[0];
   return i;
 }
@@ -29208,16 +29238,7 @@ function puffWorld(wx, n, kick, size, baseH){
 const pad2 = n => (n < 10 ? '0' : '') + n;
 // probeert meerdere paden: Windows zet bij uitpakken vaak een extra map ertussen
 function loadAny(paths){
-  paths = kleinEerst(paths);                   // op een telefoon eerst de halve versie
-  const i = new Image();
-  let k = 0;
-  i.onerror = () => {
-    k++;
-    if (k < paths.length) i.src = paths[k];
-    else console.warn('ontbreekt: ' + paths[0]);
-  };
-  i.src = paths[0];
-  return i;
+  return ketenLaad(new Image(), kleinEerst(paths));   // op een telefoon eerst de halve versie; mislukt alles, later nog eens
 }
 // ============================================================================
 //  Speerworp: spannen, mikken, werpen
@@ -35091,13 +35112,32 @@ const MK_OUTFIT = {
 const mkSkinBeeld = new Map();                            // pad in de skin -> Image
 const mkLapCache = new Map();                             // outfit-id -> WeakMap(skinframe -> {cv, x, y} of null)
 huidAfstelLaad();                                          // de tinten van de designer (HUID), nu de caches er zijn
+// lijst.json van een skin: zolang hij er niet is, is elk frame "niet in de skin" en tekent een outfit van Mkuki het oude
+// tenue. Kwam hij een keer niet binnen (een haperende lijn, de service worker die na 2 x 15 s opgeeft), dan bleef dat zo
+// tot de pagina herlaadde. Nu: een verzoek dat niet antwoordt breken we af (geduld), en mislukt het, dan opnieuw (wacht,
+// in seconden, daarna elke laatste waarde), met ?herh=n zodat de browser het niet aan het oude verzoek hangt.
+const SKIN_LIJST = { geduld: 20000, wacht: [2, 5, 10, 20, 30] };
 function skinLijstLaad(soort){
   if (SKIN.lijst[soort]) return SKIN.lijst[soort];
   SKIN.lijst[soort] = new Set();                          // eerst leeg, tot lijst.json binnen is
-  fetch(SKIN.soorten[soort] + 'lijst.json').then(r => r.json()).then(a => {
-    SKIN.lijst[soort] = new Set(a); if (SKIN.aan === soort) skinWissel();
-  }).catch(e => console.warn('skin ' + soort + ': geen lijst', e));
+  skinLijstHaal(soort, 0);
   return SKIN.lijst[soort];
+}
+function skinLijstHaal(soort, n){
+  const ab = typeof AbortController === 'function' ? new AbortController() : null;
+  const klok = ab ? setTimeout(() => ab.abort(), SKIN_LIJST.geduld) : null;
+  fetch(SKIN.soorten[soort] + 'lijst.json' + (n ? '?herh=' + n : ''), ab ? { signal: ab.signal } : undefined)
+    .then(r => { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+    .then(a => {
+      if (!Array.isArray(a) || !a.length) throw new Error('lege lijst');
+      SKIN.lijst[soort] = new Set(a); if (SKIN.aan === soort) skinWissel();
+    })
+    .catch(e => {
+      const W = SKIN_LIJST.wacht, s = W[Math.min(n, W.length - 1)];
+      console.warn('skin ' + soort + ': geen lijst (poging ' + (n + 1) + '), over ' + s + ' s opnieuw', e);
+      setTimeout(() => skinLijstHaal(soort, n + 1), s * 1000);
+    })
+    .then(() => { if (klok) clearTimeout(klok); });
 }
 function mkSkinLaad(p){
   // altijd op het volledige adres: mkLosBeeld en mkZonen bouwen hun pad uit img.src (volledig), de voorlader uit een kort pad;
@@ -35113,9 +35153,16 @@ function mkSkinVan(img, soort){
   if (!mkVoorgeladen) mkSkinVoorladen();
   const L = skinLijstLaad(soort);
   if (!L.has(img._skinRel)) return null;
-  let p = img._skinOrig; try { p = decodeURI(p); } catch (_){}
-  const im = mkSkinLaad((p.indexOf('klein/') === 0 ? 'klein/' : '') + SKIN.soorten[soort] + img._skinRel);
-  return imgReady(im) ? im : null;
+  const pad = SKIN.soorten[soort] + img._skinRel, klein = skinKort(img._skinOrig).indexOf('klein/') === 0;
+  const im = mkSkinLaad((klein ? 'klein/' : '') + pad);
+  if (imgReady(im)) return im;
+  // Nog onderweg: dan hetzelfde frame uit de andere set, als dat er al is. De voorlader haalt alleen de eigen set
+  // (KLEIN), maar een teamgenoot met de andere set stuurt zijn frames (pvpBron), en een frame dat bij een haperende lijn
+  // terugviel op de grote set vraagt de grote versie: die kwam pas in het spel, en over een trage lijn stond hij zolang in
+  // het oude tenue (Rosa met de kleine set, de host met de grote, 19-12-2026). Wie dit tekent geeft de maat zelf op.
+  let ander = (klein ? '' : 'klein/') + pad; try { ander = new URL(ander, document.baseURI).href; } catch (e){}
+  const al = mkSkinBeeld.get(ander);
+  return imgReady(al) ? al : null;
 }
 // alvast alle frames van de skin laden, zodat Amir niet even in het oude tenue staat (een keer per sessie)
 let mkVoorgeladen = false;
@@ -35309,7 +35356,7 @@ function mkLosBeeld(mk, rel, kl, speer, cv, dEigen){   // dEigen: een eigen stan
   if (gif > 0) mkGifPunt = null;                         // de druppel: mkSpeerTeken zet het opnieuw als er een speer in dit frame zit
   const D = MK_LOS.data, d = D && (dEigen || D.frames[rel]);
   if (!d) { if (D === null) mkLosLaad(); return null; }
-  const b = SKIN_SRC.get.call(mk).replace(/\.png$/, '');
+  const b = SKIN_SRC.get.call(mk).replace(/[?#].*$/, '').replace(/\.png$/, '');
   const lijf = mkSkinLaad(b + '_lijf.png'), boven = d.b ? mkSkinLaad(b + '_boven.png') : null, sm = d.m ? mkSkinLaad(b + '_sm.png') : null;
   if (!imgReady(lijf) || (boven && !imgReady(boven)) || (sm && !imgReady(sm))) return null;
   if (d.s && soortId === 'pathfinder') pfLaad();
@@ -35363,7 +35410,7 @@ const mkZoneCache = new WeakMap();                       // skinframe -> {x, y, 
 function mkZonen(img){
   let Z = mkZoneCache.get(img);
   if (Z !== undefined) return Z;
-  const zi = mkSkinLaad(SKIN_SRC.get.call(img).replace(/\.png$/, '_zones.png'));
+  const zi = mkSkinLaad(SKIN_SRC.get.call(img).replace(/[?#].*$/, '').replace(/\.png$/, '_zones.png'));
   if (!imgReady(zi)) return undefined;                   // nog niet binnen: even zonder kleur, de volgende keer wel
   Z = null;
   try {
@@ -35493,7 +35540,7 @@ function mkNeerTaak(im, kl){
     if (!im.complete) return false;
     if (!im.naturalWidth) return;
     if (mkLap(im, kl) || mkZonen(im) !== undefined) return;
-    const zi = mkSkinLaad(SKIN_SRC.get.call(im).replace(/\.png$/, '_zones.png'));
+    const zi = mkSkinLaad(SKIN_SRC.get.call(im).replace(/[?#].*$/, '').replace(/\.png$/, '_zones.png'));
     return zi.complete && !zi.naturalWidth ? undefined : false;
   };
 }
@@ -57957,14 +58004,14 @@ function neerBeeld(){
 // een frame uit de val (ook dat van een teamgenoot, op zijn pad): dan ligt hij al, en draait mpcLig hem niet om
 function neerIs(im){
   const s = typeof im === 'string' ? im : im && im.src;
-  return typeof s === 'string' && /beweging\/neer\/neer_\d+\.png$/.test(s);
+  return typeof s === 'string' && /beweging\/neer\/neer_\d+\.png(?:[?#]|$)/.test(s);
 }
 // een frame van Mkuki zelf (niet via de skin): het eigen frame kleurt om met zijn zonekaart (broekBeeld)
 const neerMkCache = new WeakMap();
 function neerMk(im){
   if (!(im instanceof HTMLImageElement)) return false;
   let v = neerMkCache.get(im);
-  if (v === undefined){ v = /mkuki_spel\/beweging\/neer\/neer_\d+\.png$/.test(SKIN_SRC.get.call(im) || ''); neerMkCache.set(im, v); }
+  if (v === undefined){ v = /mkuki_spel\/beweging\/neer\/neer_\d+\.png(?:[?#]|$)/.test(SKIN_SRC.get.call(im) || ''); neerMkCache.set(im, v); }
   return v;
 }
 // ---- dazed: Amir staat even versuft na een zware klap ----
@@ -98866,8 +98913,11 @@ function pvpStop(){
   mpLobbyDicht();
 }
 function pvpBron(img){
-  const s = img && img.src;
+  let s = img && img.src;
   if (!s) return null;
+  // zonder ?herh=n (een plaatje dat opnieuw gevraagd werd, laadWaak): bij de ander is het hetzelfde frame, en met het
+  // achtervoegsel herkende hij het niet als frame van Amir en tekende hij het oude tenue (skinRel)
+  s = s.replace(/([?&])herh=\d+&?/, '$1').replace(/[?&]$/, '');
   const basis = location.href.replace(/[^/]*$/, '');
   return s.startsWith(basis) ? s.slice(basis.length) : s;
 }

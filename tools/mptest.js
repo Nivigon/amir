@@ -45,6 +45,7 @@
 //   node tools/mptest.js --arena --spelers 2   de arena van Ishmul (ARN_COOP): via de arenapoort van de Water Court, Ready bij
 //                                        Mfalme Mchanga, de drie rondes, en terug naar de Water Court en Ishmul (--shots map)
 //   node tools/mptest.js ... --cb        met het Chromebook-profiel (de kleine spriteset): op een machine met weinig geheugen
+//                                        (--cb gast: alleen die spelers, de rest de grote set)
 //   node tools/mptest.js --geheim --kaart ishmul   het geheim van de winkel bij elke speler: Duka draait zich om en ieder
 //                                        springt over de toonbank (met --kiv eerst Kivuli, tot Duka terug is; met --schap
 //                                        springt hij als Duka bij het schap staat en sluipt hij gebukt naar het doek)
@@ -80,6 +81,8 @@
 //                                        haperingen, de bytes en berichten per seconde over de lijn (per soort bericht), en een
 //                                        CPU-profiel met de functies die de meeste tijd kosten. Met --epkaart 0 of b3 een level
 //                                        van een Co-op episode in plaats van Survival (zonder de proef van --ep)
+//   node tools/mptest.js ... --hapert   een haperende lijn: frames van Amir hangen of mislukken de eerste keer
+//   (elk potje) meldt per venster en speler hoe vaak hij met een outfit toch in het oude tenue getekend werd (__tenue)
 //   node tools/mptest.js --huid ebony    iedereen met deze huidtint (HUID), als designer (dan heb je hem): met --profiel de lag
 //   node tools/mptest.js --hostfps 25,30 de host op 25 fps met tot 30 ms hik: de gast hoort nog vloeiend te zien
 //   node tools/mptest.js --geensnel      zonder het nagebootste snelle kanaal (zoals via het relais)
@@ -1989,7 +1992,21 @@ async function elk(H, G){
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });   // muziek mag zonder tik (de muziek van de Water Court, --wc)
   const ramen = [];
   for (const wie of ['host', 'gast', 'gast2'].slice(0, N_SPELERS)){
-    const ctx = await browser.newContext({ viewport: { width: +opt('--breed', 1280), height: +opt('--hoog', 720) } });
+    const ctx = await browser.newContext({ viewport: { width: +opt('--breed', 1280), height: +opt('--hoog', 720) }, ...(args.includes('--hapert') ? { serviceWorkers: 'block' } : {}) });
+    // --hapert: een haperende lijn. Het eerste verzoek van een op de drie frames van Amir (ook de skin) blijft 14 s hangen,
+    // zodat de waakhond (laadWaak, na 12 s) het opnieuw vraagt met ?herh=n, en een op de drie mislukt een keer (de
+    // herkansing, LAAD_OPNIEUW). Daarna moet iedereen zijn outfit gewoon dragen (zie __tenue)
+    if (args.includes('--hapert')){
+      const gehad = new Set(); let n = 0;
+      await ctx.route(/karakters\/amir\/.*\.png/, route => {
+        const k = route.request().url().split('?')[0];
+        if (gehad.has(k)) return route.continue();
+        gehad.add(k); n++;
+        if (n % 3 === 1) return setTimeout(() => route.continue().catch(() => {}), 14000);
+        if (n % 3 === 2) return route.abort('failed');
+        return route.continue();
+      });
+    }
     const tlogRegels = [];
     if (args.includes('--tlog')){
       await ctx.addInitScript(n => { try { localStorage.setItem('amir.rol', 'tester'); localStorage.setItem('amir.tester', n); } catch (e) {} }, 'test' + wie);
@@ -1999,7 +2016,10 @@ async function elk(H, G){
       });
     }
     // --cb: het Chromebook-profiel (CB, de kleine spriteset): zuiniger met geheugen, voor een machine waar twee vensters anders vastlopen
-    if (args.includes('--cb')) await ctx.addInitScript(() => { try { localStorage.setItem('amir.chromebook', '1'); } catch (e) {} });
+    // --cb gast: alleen deze spelers (zoals Rosa als gast op haar Chromebook en de host met de grote set)
+    const cbI = args.indexOf('--cb'), cbWie = cbI < 0 ? [] : args[cbI + 1] && !args[cbI + 1].startsWith('--') ? args[cbI + 1].split(',') : ['host', 'gast', 'gast2'];
+    if (cbWie.includes(wie)) await ctx.addInitScript(() => { try { localStorage.setItem('amir.chromebook', '1'); } catch (e) {} });
+    else if (cbI >= 0) await ctx.addInitScript(() => { try { localStorage.setItem('amir.chromebook', '0'); } catch (e) {} });
     if (args.includes('--huid')) await ctx.addInitScript(h => { try { localStorage.setItem('amir.rol', 'designer'); localStorage.setItem('amir.mphuid', h); } catch (e) {} }, opt('--huid', 'ebony'));
     if (wie === 'host' && hostFps[0] > 0) await ctx.addInitScript(([fps, hik]) => {
       const raf = window.requestAnimationFrame.bind(window); let vorig = 0, wacht = 1000 / fps, rij = [], loopt = false;
@@ -2173,6 +2193,31 @@ async function elk(H, G){
       const a = performance.now(), uit = m(img, kl), d = performance.now() - a;
       if (!had && running && !laadWacht && inNa) window.__mkLapNa++;
       else if (!had && running && !laadWacht) window.__mkLapT.push([+d.toFixed(1), kl.id, uit ? 'nieuw' : 'leeg', (img.src || '').split('mkuki_spel/')[1] || '?']);
+      return uit;
+    };
+    // het oude tenue (de leeuwenvacht met de paarse broek) terwijl de speler een andere outfit draagt: broekBeeld geeft
+    // dan het oude frame terug in plaats van het skinframe of het gekleurde lapje. Per speler (ik of een teamgenoot) en
+    // per reden: geen framenaam (_skinRel), niet in de skin, het skinframe nog niet geladen, geen lapje
+    window.__tenue = {};
+    const bb = broekBeeld;
+    broekBeeld = function(basis, img, ...rest){
+      const kl = rest[0] === undefined ? broekNu() : rest[0], cv = rest[1];
+      const uit = bb(basis, img, ...rest);
+      if (!running || laadWacht || !kl || !(kl.skin || kl.vacht) || !(img instanceof HTMLImageElement)) return uit;
+      let wie = 'ik';
+      for (const p in pvpBroekCv) if (pvpBroekCv[p] === cv) wie = 'speler ' + p;
+      const T = window.__tenue[wie] || (window.__tenue[wie] = { n: 0, oud: 0, reden: {}, vb: {}, t: [], tl: 0 });
+      T.n++; T.tl = performance.now();
+      if (uit !== basis || (kl.skin && neerMk(img))) return uit;
+      let reden;
+      if (kl.skin){
+        if (!img._skinRel) reden = 'geen framenaam';
+        else if (!skinLijstLaad(kl.skin).has(img._skinRel)) reden = 'niet in de skin';
+        else reden = 'skinframe laadt nog';
+      } else reden = 'geen lapje';
+      T.oud++; T.reden[reden] = (T.reden[reden] || 0) + 1; if (T.t.length < 20000) T.t.push(T.tl);
+      const s = (img._skinRel || decodeURI(img.src || '').replace(location.origin + '/', ''));
+      T.vb[reden] = T.vb[reden] || new Set(); if (T.vb[reden].size < 6) T.vb[reden].add(s);
       return uit;
     };
   });
@@ -2708,6 +2753,15 @@ async function elk(H, G){
     const na = await r.page.evaluate(() => window.__mkLapNa || 0).catch(() => 0);
     if (na) console.log('     ' + r.wie + ': ' + na + ' outfitframes van Mkuki na het laadscherm alsnog gekleurd (NA_WARM, buiten het tekenen)');
     meld(!M.length, r.wie + ': in het spel ' + M.length + ' outfitframes van Mkuki die nog niet gekleurd waren' + (M.length ? ' (' + M.slice(0, 3).map(x => x.join(' ')).join('; ') + ')' : ''));
+    // het oude tenue terwijl iemand een andere outfit draagt (zie __tenue): hoort niet voor te komen
+    const T = await r.page.evaluate(() => Object.fromEntries(Object.entries(window.__tenue || {}).map(([k, t]) =>
+      [k, { n: t.n, oud: t.oud, laat: t.t.filter(x => x > t.tl - 20000).length, reden: t.reden, vb: Object.fromEntries(Object.entries(t.vb).map(([a, s]) => [a, [...s]])) }]))).catch(() => ({}));
+    for (const [wie, t] of Object.entries(T)){
+      const pc = t.n ? (100 * t.oud / t.n).toFixed(1) : '0';
+      // een plaatje dat nog onderweg is mag even het oude tenue geven (--hapert), maar het moet herstellen: de laatste 20 s niets
+      meld(t.oud <= t.n * 0.01 || (args.includes('--hapert') && !t.laat), r.wie + ' ziet ' + wie + ' ' + t.oud + ' van de ' + t.n + ' keer (' + pc + '%) in het oude tenue in plaats van zijn outfit, de laatste 20 s ' + t.laat
+        + (t.oud ? ' (' + Object.entries(t.reden).map(([a, n]) => a + ' ' + n + ': ' + t.vb[a].slice(0, 3).join(', ')).join('; ') + ')' : ''));
+    }
   }
   if (profiel) for (const r of ramen){
     const sec = (Date.now() - r.lijnT0) / 1000; r.lijnAan = false;
