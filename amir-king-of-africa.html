@@ -1818,6 +1818,15 @@
   #buffrij span.de{box-shadow:inset 0 0 0 2px #c23b2a,0 0 8px #c23b2a,0 2px 6px rgba(0,0,0,.6)}   /* een debuff zonder eigen kleur: rood */
   #buffrij img{position:absolute;inset:3px;width:28px;height:28px;object-fit:contain}
   #buffrij b{position:absolute;right:2px;bottom:0;font:800 14px system-ui,sans-serif;color:#fff3d8;text-shadow:0 0 3px #000,0 1px 2px #000}
+  #buffrij b.lang{font-size:11px;right:1px}   /* een teller als 7/12 (het amulet, WARD) */
+  #wardkeus{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:none;z-index:6;max-width:92vw}
+  #wardkeus.on{display:block}
+  #wardkeus .invdoos{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 22px;border-radius:14px;
+    background:rgba(52,34,20,.96);border:2px solid #8a6a44;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center}
+  #wardkeus strong{font-size:22px;font-weight:800}
+  #wardkeusvakken{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  #wardkeus .kistvak{border-color:var(--k)}
+  #wardkeus small.kisttip{font-size:11px;color:rgba(242,232,213,.6)}
   body.touch #actiebalk{display:none!important}
   body:not(.touch) #zwaai,body:not(.touch) #stofhud,body:not(.touch) #schijn,body:not(.touch) #hppotion,body:not(.touch) #woede{display:none!important}
   .abvak{--p:1;--d:.66;position:relative;width:44px;height:44px;border-radius:5px;overflow:hidden;display:none;
@@ -2846,7 +2855,13 @@
         <button id="sbtasvol">Tas vol kalebassen</button>
         <button id="sbtasvind" title="Een gevonden Hunter's Pack in je tas: I, Equip">Pack gevonden</button>
         <button id="sbtasgrond" title="Een Hunter's Pack op de grond voor je: E pakt het">Pack op de grond</button>
-        <span class="hint">De tassen (TASSEN): kies je tas, I opent het tasscherm. In Co-op en het Duel koop je ze in de winkel; het Hunter's Pack is een drop (TASDROP)</span>
+        <button class="sbward" data-ward="slang" title="Een slapende Serpent Ward in je tas (WARD): I, Equip, dan E bij Shani">Serpent Ward</button>
+        <button class="sbward" data-ward="schorpioen" title="Een slapende Scorpion Ward in je tas (WARD)">Scorpion Ward</button>
+        <button id="sbwardgrond" title="Een slapend amulet (slang of schorpioen, om en om) op de grond voor je: E pakt het">Ward op de grond</button>
+        <button id="sbwardkill" title="Het amulet in het vak en gebonden: een kill erbij, met de sapdruppel uit een vijand vlakbij (of naast je)">Ward: kill</button>
+        <button id="sbwardvol" title="Het amulet gebonden en vol (12 of 15): E bij Shani is het ritueel">Ward vol</button>
+        <button id="sbwardweg" title="Geen amulet meer">Geen ward</button>
+        <span class="hint">De tassen (TASSEN): kies je tas, I opent het tasscherm. In Co-op en het Duel koop je ze in de winkel; het Hunter's Pack is een drop (TASDROP). Het amulet (WARD): vinden, Equip, E bij Shani (knop Shani)</span>
       </div>
       <div class="row">
         <label>Gif</label>
@@ -34683,7 +34698,21 @@ function ardhiWortelTeken(groundY, scale, cx){
 }
 // de druppel in de kleur van ARDHI.heel (helder, amber): een keer gebakken per stand, zoals in de tool Ardhi heal-effect
 let ardhiDrupK = null, ardhiDrupKey = '';
-function ardhiDrupNu(){
+const ardhiDrupKl = {};                            // de druppel in een andere kleur (het amulet, WARD), een keer gebakken per kleur
+function ardhiDrupNu(kl){
+  if (kl){
+    const sl = kl.join(',');
+    if (!(sl in ardhiDrupKl) && imgReady(ardhiDrup)){
+      try {
+        const c = document.createElement('canvas'); c.width = ardhiDrup.naturalWidth; c.height = ardhiDrup.naturalHeight;
+        const g = c.getContext('2d'); g.drawImage(ardhiDrup, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height), q = d.data;
+        for (let i = 0; i < q.length; i += 4){ const L = (q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11) / 255; for (let j = 0; j < 3; j++) q[i + j] = Math.min(255, kl[j] * L * 1.25); }
+        g.putImageData(d, 0, 0); ardhiDrupKl[sl] = c;
+      } catch (e){ ardhiDrupKl[sl] = null; }
+    }
+    return ardhiDrupKl[sl] || ardhiDrup;
+  }
   const H = ARDHI.heel, k = H.helder + '|' + H.amber;
   if (k !== ardhiDrupKey && imgReady(ardhiDrup)){
     ardhiDrupKey = k;
@@ -34704,19 +34733,22 @@ function ardhiDrupNu(){
 // even trilt, een laatste glim krijgt (een sterretje schittert eroverheen) en poef doet in een bolletje licht dat even zweeft; dan komt het bolletje in een heel lichte boog op Amir af, met mini-bolletjes die eromheen zweven, en vloeit
 // zijn borst in. Pas als de stroom binnen is het leven: je ziet het ruim een seconde aankomen. Alles volgt uit p.t
 // (ARDHI.heel); waar de vijand stond (p.vx, p.vh) volgt hem zolang de druppel eruit getrokken wordt
+// p.k: kleiner (de druppel van het amulet, WARD), p.kl: [r, g, b] in plaats van het amber van Ardhi
 function ardhiHeelTeken(sx, topY, scale, groundY, cx, p = ardhiHeelNu){
   if (!p || !imgReady(ardhiDrup)) return;
-  const H = ARDHI.heel, A = CHAR_H * scale, t = p.t;
+  const H = ARDHI.heel, A0 = CHAR_H * scale, A = A0 * (p.k || 1), t = p.t;
+  const kl = p.kl, kc = (licht, a, std) => kl ? 'rgba(' + kl.map(v => Math.round(v + (255 - v) * licht)).join(',') + ',' + a + ')' : std;
+  const z0 = kc(0.8, 1, 'rgba(255,250,220,1)'), z1 = kc(0.25, 0.75, 'rgba(255,215,110,0.75)'), z2 = kc(0, 0, 'rgba(255,170,40,0)');
   const ex = cx + (p.vx - world), ey = groundY - p.vh * scale;            // de borst van de vijand op het scherm
   const bx = ex + Math.sign(sx - ex) * A * 0.14, by = ey - A * H.trek;    // waar de druppel zich vormt: net uit zijn lijf, naar Amir toe
-  const ax = sx, ay = topY + A * 0.36;                                     // Amirs borst
+  const ax = sx, ay = topY + A0 * 0.36;                                    // Amirs borst
   const Tb = H.uit + H.glim, Tw = Tb + H.breek, Ts = Tw + H.zweef, Ta = Ts + H.vlucht;   // barsten, zweven, de stroom, aankomst
   const asp = ardhiDrup.naturalHeight / ardhiDrup.naturalWidth, m = A * H.maat;
   const zacht = (x, y, r, a, kern) => {                                    // een zacht lichtpuntje
     if (a <= 0.01 || r <= 0.2) return;
     ctx.globalAlpha = Math.min(1, a);
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, kern || 'rgba(255,250,220,1)'); g.addColorStop(0.3, 'rgba(255,215,110,0.75)'); g.addColorStop(1, 'rgba(255,170,40,0)');
+    g.addColorStop(0, kern || z0); g.addColorStop(0.3, z1); g.addColorStop(1, z2);
     ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
   };
   ctx.save();
@@ -34730,7 +34762,7 @@ function ardhiHeelTeken(sx, topY, scale, groundY, cx, p = ardhiHeelNu){
       ctx.globalAlpha = lg * 0.6;
       ctx.save(); ctx.translate(ex, midY); ctx.scale(0.42, 1);
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, A * 0.58);
-      g.addColorStop(0, 'rgba(255,215,110,0.85)'); g.addColorStop(0.55, 'rgba(240,190,70,0.4)'); g.addColorStop(1, 'rgba(220,160,40,0)');
+      g.addColorStop(0, kc(0.25, 0.85, 'rgba(255,215,110,0.85)')); g.addColorStop(0.55, kc(0, 0.4, 'rgba(240,190,70,0.4)')); g.addColorStop(1, kc(0, 0, 'rgba(220,160,40,0)'));
       ctx.fillStyle = g; ctx.fillRect(-A * 0.58, -A * 0.58, A * 1.16, A * 1.16);
       ctx.restore();
     }
@@ -34752,7 +34784,7 @@ function ardhiHeelTeken(sx, topY, scale, groundY, cx, p = ardhiHeelNu){
       const tril = k >= 1 ? Math.sin(t * 60) * A * 0.004 : 0;
       const b = m * e * (1 + 0.25 * br) * (1 - br), h = b * asp;
       ctx.globalAlpha = e * (1 - br);
-      ctx.drawImage(ardhiDrupNu(), bx - b / 2 + tril, by - h / 2, b, h);
+      ctx.drawImage(ardhiDrupNu(kl), bx - b / 2 + tril, by - h / 2, b, h);
       ctx.globalCompositeOperation = 'lighter';
     }
     const gl = Math.max(0, Math.min(1, (t - H.uit) / H.glim));            // de glim: een sterretje schittert over de druppel
@@ -34819,7 +34851,7 @@ function ardhiHeelTeken(sx, topY, scale, groundY, cx, p = ardhiHeelNu){
   if (gi > 0){
     ctx.globalAlpha = gi;
     const gg = ctx.createRadialGradient(ax, ay, 0, ax, ay, A * 0.34);
-    gg.addColorStop(0, 'rgba(255,238,160,0.85)'); gg.addColorStop(0.4, 'rgba(225,205,90,0.35)'); gg.addColorStop(1, 'rgba(160,190,60,0)');
+    gg.addColorStop(0, kc(0.5, 0.85, 'rgba(255,238,160,0.85)')); gg.addColorStop(0.4, kc(0.1, 0.35, 'rgba(225,205,90,0.35)')); gg.addColorStop(1, kc(0, 0, 'rgba(160,190,60,0)'));
     ctx.fillStyle = gg; ctx.fillRect(ax - A * 0.34, ay - A * 0.34, A * 0.68, A * 0.68);
   }
   ctx.restore();
@@ -36889,6 +36921,7 @@ addEventListener('keydown', e => {
     if (e.key === 'Enter'){ e.preventDefault(); buitPakAlles(buitUI); return; }
     if (/^[1-4]$/.test(e.key)){ e.preventDefault(); buitPak(buitUI, +e.key - 1); return; }
   }
+  if (!e.repeat && wardKeusToets(e)) return;     // het keuzemenu van de Serpent Ward bij Shani (WARD): 1-3, Escape
   if (invUIAan){                                 // de inventory: Escape of I sluit hem, de rest doet niets
     if (e.key === 'Escape' || e.key === 'i' || e.key === 'I'){ e.preventDefault(); invUIDicht(); }
     return;
@@ -49755,7 +49788,7 @@ function shaniNaar(plek){
 }
 function shaniZetNu(plek){
   shani.plek = plek || null; shani.naar = undefined; shani.gesprek = null; shani.xfT = 0; shani.zeg = ''; shani.zegT = 0;
-  if (shani.am && shani.am.brom) shani.am.brom.stop(); shani.am = null;   // het amulet (SHANI_AM) stopt
+  if (shani.am && shani.am.brom) shani.am.brom.stop(); shani.am = null; shani.wardGezien = null;   // het amulet (SHANI_AM) stopt
   if (!plek){ shaniGietStop(); return; }
   shaniLaad();
   const P = shaniPlaats(plek); if (!P){ shani.plek = null; return; }
@@ -49850,6 +49883,7 @@ function shaniE(){
   if (!shaniKanPraten()) return false;
   if (shani.am) return true;                         // bezig met het amulet: E doet even niets
   if (shani.plek === 'poort'){ const q = shaniPoortQ(); if (q && Math.abs(world - q.x) < Math.abs(world - shani.x)) return false; }   // dichter bij de wacht: die is aan de beurt
+  if (wardShaniE()) return true;                     // het amulet in het vak (WARD): de reeks
   const nu = performance.now() / 1000, aanbod = shaniHandel() || (shani.vorigPraat && nu - shani.laatstePraat < SHANI.gesprekNa);   // te koop, of na praten: een aanbod
   shani.vorigPraat = !aanbod; shani.laatstePraat = nu;
   shaniGesprek(aanbod, world);
@@ -49868,6 +49902,7 @@ function shaniGesprek(aanbod, x){
 }
 // ---- elk beeld ----
 function shaniStap(dt){
+  wardKeusStap();                                    // het keuzemenu van het amulet (WARD): dicht als de reeks weg is of je wegloopt
   if (shani.lv !== level){ shani.lv = level; shaniZetNu(null); shani.ctx = ''; shani.sb = null; shani.sbWerk = null; }
   shaniHostStap(dt);
   if (!shani.plek) return;
@@ -49994,7 +50029,7 @@ function shaniTeken(groundY, scale, cx){
   }
   const kop = voet - A * SHANI.tall - 14 - nh;
   const zegt = shani.zeg && shani.zegT > 0, praatE = !zegt && shaniKanPraten() && !shani.gesprek;
-  const woord = praatE && shaniHandel() ? 'Trade' : 'Talk';
+  const woord = praatE && wardShaniModus() ? 'Amulet' : praatE && shaniHandel() ? 'Trade' : 'Talk';   // Amulet: E start de reeks (WARD)
   praatSinds(woord === 'Trade' ? 'shaniTalk' : 'shaniTrade', false);              // wisselt het woord: dan springt het opnieuw open
   const praatT = praatSinds('shani' + woord, praatE);
   if (zegt) kivWolk(nx, kop, shani.zeg, shani.zegT);
@@ -50173,12 +50208,22 @@ function shaniAmKey(im){
   return c;
 }
 // start de reeks: soort zwart, knock, fosfor of schorpioen; modus 'eerst' (de eerste keer: wat het is, bij de slang de
-// keuze en "bound to"), 'slaapt' (nog niet vol) of 'vol' (het ritueel)
-function shaniAmulet(soort, modus){
+// keuze en "bound to"), 'slaapt' (nog niet vol) of 'vol' (het ritueel). o (de quest, WARD): mijn (mijn amulet: de keuze
+// en de stand), kies (bij de slang het keuzemenu in plaats van de soort), van (een teamgenoot geeft het: zijn Amir)
+function shaniAmulet(soort, modus, o = {}){
   if (!shani.plek || !SHANI_AM.soort[soort]) return;
   if (!['eerst', 'slaapt', 'vol'].includes(modus)) modus = 'vol';
   shaniLaad(); shaniAmLaad(); shaniStemLaad();
-  shani.am = { soort, modus, rit: modus === 'vol', stap: 'laad', t: 3, inHand: false, los: false, V: null, vang: [], gezien: false, brom: null };
+  const van = o.van != null && pvp && o.van !== pvp.mij ? o.van : null;
+  shani.am = { soort, modus, rit: modus === 'vol', stap: 'laad', t: 3, inHand: false, los: false, V: null, vang: [], gezien: false, brom: null,
+               mijn: !!o.mijn, kies: !!o.kies, gekozen: null, van, wacht: 0 };
+}
+// de reeks afbreken (geen keuze bij de slang): het amulet vliegt terug, zij naar rust
+function shaniAmAf(){
+  const M = shani.am; if (!M) return;
+  M.binden = false; M.kies = false; M.rit = false;
+  if (M.inHand){ M.stap = 'terug'; shaniAmVlieg(false); } else M.stap = 'terug';
+  shani.na = 'idle';
 }
 function shaniAmKlaar(){ return !!SHANI_AM.data && ['amPraat', 'amStudeer', 'amRitueel'].every(k => shaniVarLaad(k)) && imgReady(shaniAmItem().im); }
 function shaniAmItem(){ return SHANI_AM.item[SHANI_AM.soort[shani.am.soort].item]; }
@@ -50189,7 +50234,11 @@ function shaniAmPlek(){
   const k = CHAR_H * SHANI.tall / SHANI.fig, kx = k * nowScale(), dx = (e[0] - SHANI.ax) * kx;   // wereld-x is al geschaald, de hoogte niet
   return { X: shani.x + (shani.flip ? -dx : dx), h: shani.h - 0.02 * CHAR_H + (SHANI.ground - e[1]) * k, w: e[2] * kx };
 }
-function shaniAmHand(){ return [playerX(), ph + SHANI_AM.vlucht.hand * CHAR_H]; }
+function shaniAmHand(){
+  const M = shani.am, g = M && M.van != null && pvp && pvpAnderNu(M.van);   // een teamgenoot geeft het: zijn Amir (WARD)
+  if (g) return [g.x, (g.h || 0) + SHANI_AM.vlucht.hand * CHAR_H];
+  return [playerX(), ph + SHANI_AM.vlucht.hand * CHAR_H];
+}
 function shaniAmVlieg(naarShani){
   const M = shani.am, P = shaniAmPlek(), H = shaniAmHand(), b = P || { X: shani.x, h: shani.h + 0.75 * CHAR_H, w: 22 * CHAR_H * nowScale() * SHANI.tall / SHANI.fig };
   M.V = { naarShani, X: naarShani ? H[0] : b.X, h: naarShani ? H[1] : b.h, w: b.w, t: 0, duur: naarShani ? SHANI_AM.vlucht.geef : SHANI_AM.vlucht.duur };
@@ -50206,7 +50255,11 @@ function shaniAmStap(dt){
       else {
         const H = shaniAmHand(); M.vang.push({ X: H[0], h: H[1], t: 0 });
         shaniAmTing(0.6);
-        if (M.rit){ flashHint('You receive the ' + shaniAmItem().naam, 3400); shaniStem('amWakker', true); }
+        if (M.rit){
+          if (M.van == null) flashHint('You receive the ' + shaniAmItem().naam, 3400);
+          shaniStem('amWakker', true);
+          if (M.mijn) wardWakker();                  // de quest (WARD): nu is het wakker
+        }
       }
     }
   }
@@ -50236,7 +50289,13 @@ function shaniAmStap(dt){
   if (M.stap === 'praat2'){
     praatAan();
     if ((M.t -= dt) > 0 || shaniPraatNu()) return;   // ze praat haar zin uit
+    if (M.binden && M.kies && !M.gekozen){         // de quest (WARD): eerst kiezen welke slang; wie kijkt wacht op 'shamKeus'
+      if (M.mijn && !wardKeusAan && !M.menu){ M.menu = true; wardKeusOpen(); }
+      if (!M.mijn && (M.wacht += dt) > 40) shaniAmAf();   // de ander kwam niet terug: niet blijven wachten
+      return;
+    }
     if (M.binden){ M.binden = false; M.t = 1.2; shaniStem('amGebonden_' + M.soort, true); return; }
+    if (M.mijn && M.modus === 'eerst' && SHANI_AM.soort[M.soort].item === 'schorpioen') wardBind('schorpioen');   // de schorpioen: gebonden na haar uitleg
     if (M.rit){ M.stap = 'ritueel'; shani.na = 'amRitueel'; M.gezien = false; }
     else { M.stap = 'terug'; shaniAmVlieg(false); shani.na = 'idle'; }
     return;
@@ -51572,7 +51631,7 @@ function shaniWegUit(k){
   if (shaniWaar.slots){ const j = shaniWaar.slots.indexOf(k); if (j >= 0){ shaniWaar.slots[j] = null; if (shaniWaar.sel === j) shaniWaar.sel = -1; } }   // de haak is leeg
 }
 let shaniImm = {}, shaniImmBank = {}, shaniFaseVorig = null, shaniAfketsT = 0, shaniAfketsKleur = null;
-function shaniImmuun(soort){ return (shaniImm[soort] || 0) > 0; }
+function shaniImmuun(soort){ return (shaniImm[soort] || 0) > 0 || wardImmuun(soort); }   // ook een wakker amulet in het vak (WARD)
 function shaniTgVan(soort){ for (const k in SHANI_WAAR.tg) if (SHANI_WAAR.tg[k].soort === soort) return SHANI_WAAR.tg[k]; return null; }
 // een aanval van die soort ketst af: een zacht randje in de gifkleur om Amir, zodat je ziet dat het werkt
 function shaniAfkets(soort){ const t = shaniTgVan(soort); shaniAfketsT = SHANI_WAAR.afkets; shaniAfketsKleur = t ? t.kleur : [200, 200, 200]; }
@@ -51642,7 +51701,7 @@ function buffHud(){
   const el = document.getElementById('buffrij'); if (!el) return;
   let h = '';
   for (const b of buffs.values()) h += '<span' + (b.de ? ' class="de"' : '') + ' title="' + b.naam + '"' + (b.kleur ? ' style="--k:rgb(' + b.kleur.join(',') + ')"' : '') + '>'
-    + '<img src="' + b.img + '" alt="">' + (b.n != null ? '<b>' + b.n + '</b>' : '') + '</span>';
+    + '<img src="' + b.img + '" alt="">' + (b.n != null ? '<b' + (String(b.n).length > 2 ? ' class="lang"' : '') + '>' + b.n + '</b>' : '') + '</span>';
   el.innerHTML = h; el.classList.toggle('weg', !h);
 }
 // het tegengif van Shani in de buffrij: per soort waar je immuun voor bent het flesje met het aantal rondes erop
@@ -52380,7 +52439,7 @@ for (const k of ISLOT.dingen) INV_DING['isl_' + k] = { naam: ISLOT.info[k].naam,
 // de spullen van Shani gebruik je ook hier, met Use (op verzoek, 20-12-2026); Slot R en Slot T staan ernaast
 for (const k of ISLOT.dingen) if (shaniDing(k)) INV_DING['isl_' + k].knop = 'Use';
 
-function invHud(){ invKnopEl.classList.toggle('gif', gifHits > 0); if (invUIAan) invUIToon(); }
+function invHud(){ invKnopEl.classList.toggle('gif', gifHits > 0); if (invUIAan) invUIToon(); try { wardHud(); } catch (e) {} }   // het amulet in de buffrij (WARD): ook na een rejoin of een nieuw level
 // ---- Spear settings: de speeropties op een plek (SPEER_OPT, zie notities/speer-inventory.md) ----
 // Op verzoek (11-12-2026): de opties staan niet meer als losse knoppen in de inventory maar in een eigen paneel, met de
 // uitleg bij elke optie. Drie ingangen naar hetzelfde paneel: de knop Spear settings in de inventory (alleen met de speer),
@@ -52466,21 +52525,30 @@ function invUIToon(){
   if (ding && ding.knop) knop.textContent = ding.knop;
   islotKnopT(ding);   // de spullen van Kivuli: een tweede knop, Slot T (ISLOT)
   invWegKnoppen(ding ? lijst[invKeus] : null);   // Drop, en in de winkel Sell voor het briefje
-  if (!ding && invUit && invUitInfo()){ speerPrioKnop(false); return; }   // een vak van de uitrusting (INV_UITRUST)
+  if (!ding && invUit && invUitInfo()){                // een vak van de uitrusting (INV_UITRUST), met een knop als het er een heeft
+    const u = INV_UITRUST.find(x => x.k === invUit), kn = u && u.knop && u.knop();
+    knop.classList.toggle('weg', !kn); if (kn) knop.textContent = kn;
+    speerPrioKnop(false); return;
+  }
   if (!ding && invSpeer >= 0 && sperenL[invSpeer] && sperenL[invSpeer].stok){ stokInfoToon(sperenL[invSpeer].stok); speerPrioKnop(false); }
   else if (!ding && invSpeer >= 0) invSpeerInfo(sperenL); else speerPrioKnop(false);
 }
-// de uitrusting in het tasscherm (#invuitrust): een vak per ding dat je draagt, in de stijl van de speerkaarten. Nu alleen
-// de tas (TASSEN); de amulet komt er later als tweede vak bij: een regel in INV_UITRUST. Klik toont de uitleg rechts
+// de uitrusting in het tasscherm (#invuitrust): een vak per ding dat je draagt, in de stijl van de speerkaarten: de tas
+// (TASSEN) en het amulet (WARD). Klik toont de uitleg rechts, en de knop als het vak er een heeft (knop: Take off)
 const INV_UITRUST = [
   { k: 'tas', label: () => tasNiveau() ? 'Bag, ' + invMax() + ' slots' : 'No bag', img: () => tasNu().img || null,
     naam: () => tasNiveau() ? tasNu().naam : 'No bag',
     sfeer: () => tasNu().tekst || '',
     uitleg: () => (tasNiveau() ? 'Your bag holds ' + invMax() + ' things' : 'Without a bag you carry ' + invMax() + ' things')
       + ': gourds, poison and the wares of Kivuli. ' + (tasVolgende() ? 'A bigger bag replaces this one.' : tasNiveau() > TAS.winkel ? 'There is no bigger bag.' : 'A bigger bag is found, not bought.') },
-  // de amulet: het vak staat er al (op verzoek, 20-12-2026), het ding zelf komt later
-  { k: 'amulet', label: () => 'Amulet', img: () => null, naam: () => 'Amulet', sfeer: () => '',
-    uitleg: () => 'No amulet yet. An amulet you wear goes here.' }
+  // het amulet (WARD): de Serpent Ward of de Scorpion Ward, slapend of wakker; Take off haalt het terug in de tas
+  { k: 'amulet', aan: () => { const st = wardNu(); return st && st.aan ? st : null; },
+    label() { const st = this.aan(); return !st ? 'Amulet' : st.w ? 'Awake' : st.b ? Math.min(st.n, wardDoel(st)) + ' / ' + wardDoel(st) : 'Dormant'; },
+    img() { const st = this.aan(); return st ? wardImg(st) : null; },
+    naam() { const st = this.aan(); return st ? wardNaam(st) : 'Amulet'; },
+    sfeer() { const st = this.aan(); return st ? wardSfeer(st) : ''; },
+    uitleg() { const st = this.aan(); return st ? wardUitleg(st) : 'No amulet yet. An amulet you wear goes here.'; },
+    knop: () => wardNu() && wardNu().aan ? 'Take off' : null }
 ];
 function invUitrustToon(){
   const el = document.getElementById('invuitrust'); if (!el) return;
@@ -52565,6 +52633,7 @@ function invDingWeg(soort){
   }
   else if (soort === 'bijl' || soort === 'brief') buitZet(soort, false);
   else if (soort === 'tas'){ buitZet('tas', false); losTasNeer(); }   // het Hunter's Pack: op de grond, voor een teamgenoot (TASDROP)
+  else if (soort === 'ward') wardNeer();            // het amulet: op de grond met zijn stand (WARD)
   invHud();
 }
 function invUIOpen(){
@@ -52587,6 +52656,10 @@ function gifSmeer(){
   return true;
 }
 document.getElementById('invgebruik').onclick = () => {
+  if (invKeus < 0 && invUit === 'amulet'){             // het amuletvak: Take off, het amulet terug in de tas (WARD)
+    if (wardAf()){ invKeus = invLijst().indexOf('ward'); invUit = null; invUIToon(); document.getElementById('invuitleg').textContent = 'You took off the ' + wardNaam(wardNu()) + '. It is in your bag.'; }
+    return;
+  }
   if (invKeus < 0 && invSpeer >= 0){                   // een speer: zijn soort bovenaan de volgorde
     const sp = invSperenLijst()[invSpeer];
     if (sp){
@@ -52617,6 +52690,7 @@ document.getElementById('invgebruik').onclick = () => {
   if (soort === 'kalebas'){ const voor = hppotionCarry; drinkHppotion(true); ok = hppotionCarry < voor; }
   else if (soort === 'gif') ok = gifSmeer();
   else if (soort === 'tas') ok = tasEquip();         // het Hunter's Pack (TASDROP)
+  else if (soort === 'ward') ok = wardEquip();       // het amulet in het amuletvak (WARD)
   if (!ok){
     knop.classList.remove('shake'); void knop.offsetWidth; knop.classList.add('shake');
     if (soort === 'kalebas') document.getElementById('invuitleg').textContent = 'Je bent al helemaal heel.';
@@ -52625,6 +52699,7 @@ document.getElementById('invgebruik').onclick = () => {
   invKeus = -1; invUIToon();
   if (soort === 'gif') document.getElementById('invuitleg').textContent = 'Je speren zijn groen van het gif: de volgende ' + GIF.hits + ' treffers vergiftigen.';
   if (soort === 'tas'){ invUit = 'tas'; invUIToon(); document.getElementById('invuitleg').textContent = "You wear the Hunter's Pack now: " + invMax() + ' slots.'; }
+  if (soort === 'ward'){ invUit = 'amulet'; invUIToon(); document.getElementById('invuitleg').textContent = 'You wear the ' + wardNaam(wardNu()) + ' now. ' + wardUitleg(wardNu()); }
 };
 document.getElementById('invdicht').onclick = invUIDicht;
 invKnopEl.onclick = () => { if (invUIAan) invUIDicht(); else invUIOpen(); };
@@ -53182,7 +53257,8 @@ function buitKans(naam, [raak, van]){ return buitTrek(naam, Array.from({ length:
 function buitRol(){
   return { goud: BUIT.goud, item: buitKans('groot', BUIT.groot) ? buitTrek('itemGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])) : buitTrek('item', ISLOT.dingen.filter(k => !ISLOT.basis[k] && !shaniDing(k))), kalebas: buitTrek('kalebas', BUIT.kalebas),
            bijl: buitBijlKans(), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0,
-           tas: tasDropAan() && tasRondeVrij() && buitKans('tasBaas', TASDROP.baas) ? (tasRondeOp(), 1) : 0 };   // het Hunter's Pack (TASDROP), een per ronde
+           tas: tasDropAan() && tasRondeVrij() && buitKans('tasBaas', TASDROP.baas) ? (tasRondeOp(), 1) : 0,   // het Hunter's Pack (TASDROP), een per ronde
+           ward: wardBaasTrek() };   // een amulet (WARD): 'slang' of 'schorpioen', in plaats van het ding van Kivuli
 }
 // zit de bijl in deze kist? Met het vinkje van de host (pvp.regels.coop.bijlZeker, Co-op en Survival solo) zeker, maar
 // een keer per potje (pvp.coop.bijlGegeven): de volgende Reiniers laten hem niet meer vallen. Anders de knikkerzak.
@@ -53202,7 +53278,7 @@ function buitVijandenLeven(){
   for (const L of [...straatVijanden(), reinieren]) for (const v of L) if (kovuLevend(v)) return true;
   return false;
 }
-function buitLeeg(k){ return !!(k.gegeven && k.inhoud.every(x => x.weg || x.s === 'brief' || x.s === 'tas')); }   // het briefje blijft liggen: de kist gaat ermee weg; het Hunter's Pack ook (misschien heeft iedereen er al een, TASDROP)
+function buitLeeg(k){ return !!(k.gegeven && k.inhoud.every(x => x.weg || x.s === 'brief' || x.s === 'tas' || x.s === 'ward')); }   // het briefje blijft liggen: de kist gaat ermee weg; het Hunter's Pack ook (misschien heeft iedereen er al een, TASDROP)
 function buitNietLeeg(){ return kisten.some(k => k.loot && !k.weg && !buitLeeg(k)); }
 // een nieuwe ronde: een open baaskist die nog niet leeg is gaat dicht (true als er een dichtging)
 function buitKistenDicht(){
@@ -53215,7 +53291,7 @@ function buitBriefTrek(){ return 1 + buitTrek('briefTekst', BUIT.brieven.map((_,
 function buitWaarde(n){ const K = mpCoopAan() ? mpKoop() : null; return K ? K['buit_' + n] : buitBezit[n]; }
 function buitHeb(n){ return !!buitWaarde(n); }
 function buitZet(n, v = true){ const K = mpCoopAan() ? mpKoop() : null; if (K) K['buit_' + n] = v; else buitBezit[n] = v; }
-function buitLijst(){ return ['bijl', 'brief', 'tas'].filter(buitHeb); }   // tas: een gevonden Hunter's Pack (TASDROP)
+function buitLijst(){ const st = wardNu(); return ['bijl', 'brief', 'tas'].filter(buitHeb).concat(st && !st.aan ? ['ward'] : []); }   // tas: een gevonden Hunter's Pack (TASDROP); ward: een amulet dat niet in het vak zit (WARD)
 // Reinier sterft: de host (of single player) zet de kist neer en kiest de buit
 function buitNaDood(s){
   if (!s || s.buitGedaan) return;
@@ -53233,7 +53309,7 @@ function buitKistZet(d, zend){
 }
 // de vakken van de kist, in vaste volgorde (de index is ook de naam in de Co-op-berichten)
 function buitInhoud(L){
-  const v = [{ s: 'item', k: L.item }, { s: 'kalebas', n: L.kalebas }];
+  const v = [L.ward ? { s: 'ward', v: L.ward } : { s: 'item', k: L.item }, { s: 'kalebas', n: L.kalebas }];   // een amulet (WARD) in plaats van het ding
   if (L.brief) v.push({ s: 'brief', v: L.brief });
   if (L.bijl) v.push({ s: 'bijl' });
   if (L.tas) v.push({ s: 'tas' });
@@ -53245,12 +53321,12 @@ function buitGoud(k){
   if (mpCoopAan()) mpcGoudErbij(n, "the veteran's chest", { x: k.x, h: k.h + CHAR_H * 0.4 });
   else if (goudTelt()){ goud += n; goudOnderweg += n; goudVlieg({ x: k.x, base: k.h - CHAR_H * 0.3 }, n); goudHud(); }
 }
-function buitNaam(x){ return x.s === 'item' ? ISLOT.info[x.k].naam : x.s === 'kalebas' ? (x.n > 1 ? x.n + ' Gourds' : 'Gourd') : INV_DING[x.s].naam; }
-function buitIcoon(x){ return x.s === 'item' ? ISLOT.info[x.k].img : x.s === 'kalebas' ? HPPOTION_SRC : x.s === 'bijl' ? BUIT.bijlIcoon : x.s === 'tas' ? TASSEN[TASSEN.length - 1].img : BUIT.briefSrc; }
+function buitNaam(x){ return x.s === 'item' ? ISLOT.info[x.k].naam : x.s === 'kalebas' ? (x.n > 1 ? x.n + ' Gourds' : 'Gourd') : x.s === 'ward' ? wardNaam(wardNieuw(x.v)) : INV_DING[x.s].naam; }
+function buitIcoon(x){ return x.s === 'item' ? ISLOT.info[x.k].img : x.s === 'kalebas' ? HPPOTION_SRC : x.s === 'bijl' ? BUIT.bijlIcoon : x.s === 'tas' ? TASSEN[TASSEN.length - 1].img : x.s === 'ward' ? SHANI_AM.item[x.v].img : BUIT.briefSrc; }
 // mag deze speler (p, of ik) dit vak pakken? De bijl alleen met de stokken
 // het Hunter's Pack alleen wie het nog niet heeft; dat weet alleen de speler zelf, dus de host laat een gast toe (die keek al)
 function buitMag(x, p){ return !x.weg && (x.s !== 'bijl' || (mpCoopAan() ? pvp.wapen[p] === 'stok' : stokAan()))
-  && (x.s !== 'tas' || (pvp && p !== pvp.mij) || tasKanVinden()); }
+  && (x.s !== 'tas' || (pvp && p !== pvp.mij) || tasKanVinden()) && (x.s !== 'ward' || (pvp && p !== pvp.mij) || wardKanVinden()); }   // het amulet net zo (WARD)
 // hoeveel plekken in de tas dit vak eerst vrij wil: een ding van Kivuli een. Een kalebas mag altijd: wat niet past valt
 // voor de kist op de grond (losKalebasVal)
 function buitPlek(x){ return x.s === 'item' ? 1 : 0; }
@@ -53264,6 +53340,7 @@ function buitGeef(x, k){
   }
   else if (x.s === 'brief') buitZet('brief', x.v);      // een later briefje vervangt het vorige
   if (x.s === 'tas'){ tasGevonden("in the veteran's chest"); return; }   // TASDROP
+  if (x.s === 'ward'){ wardGevonden(x.v, "in the veteran's chest"); return; }   // WARD
   if (x.s === 'bijl') buitBijlGeef(); else { playHppotionPickupSound(); flashHint('+ ' + buitNaam(x), 1800); }
   invHud();
 }
@@ -53271,7 +53348,7 @@ function buitGeef(x, k){
 function buitPak(k, j){
   const x = k.inhoud[j]; if (!x || x.weg) return;
   if (x.s === 'brief'){ buitBriefLees(k, x); return; }   // het briefje: alleen lezen, het blijft in de kist
-  if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, x.s === 'bijl' ? BUIT.bijlTekst.nee : x.s === 'tas' ? 'You already carry one' : ''); return; }
+  if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, x.s === 'bijl' ? BUIT.bijlTekst.nee : x.s === 'tas' || x.s === 'ward' ? 'You already carry one' : ''); return; }
   if (invGebruikt() + buitPlek(x) > invMax()){ buitUISchud(j, 'Bag full'); return; }   // de tas gaat niet over zijn maat (TAS)
   if (mpCoopAan()){ const i = kisten.indexOf(k); if (pvp.host) mpcKistPak(i, j, pvp.mij); else pvpZendAan(0, { t: 'kistPak', i, j }); return; }
   x.weg = true; buitGeef(x, k); buitUIToon();
@@ -53363,8 +53440,9 @@ INV_DING.brief = { naam: 'Torn note', knop: null, img: () => '<img src="' + BUIT
 // vindt het niet nog eens: uit de kar krijgt hij dan TASDROP.goud, in de baaskist en op de grond laat hij het liggen voor
 // een teamgenoot ("You already carry one").
 const TASDROP = { kar: [2, 15], baas: [1, 15], mens: [1, 250], goud: 40, bij: 0.9, h: 0.42 };   // kansen: 20% zeldzamer dan 1 op 6, 12, 200 (Tom, 20-12-2026); bij: hoe dicht (Amir) voor E; h: de hoogte op de grond (Amir)
-const losTassen = [];                                  // {id, x, h, t} het pack op de grond
-let losTasTel = 0, losTasImg = null;
+const losTassen = [];                                  // {id, x, h, t, d} het pack (of een amulet, d.ward) op de grond
+let losTasTel = 0;
+const losTasImg = {};                                 // per plaatje (het pack, de amuletten)
 function tasDropAan(){ return mpCoopAan() && !!pvp.coop && (!pvp.coop.ep || mpEpWinkel()); }   // alleen waar je goud en een winkel hebt
 // een pack per ronde voor het team, bij de host (pvp.coop.tasRonde: de ronde waarin er al een kwam)
 function tasRondeSleutel(){ const C = pvp.coop; return (C.ep ? 'e' + C.ep.i + ':' : '') + (C.ronde || 0); }
@@ -53406,15 +53484,19 @@ function tasMensTrek(o){
   tasRondeOp();
   losTasLeg(Math.round(o.x), Math.round(o.base || terrainH(o.x)));
 }
-function losTasLeg(x, h){ const id = ((pvp && pvp.mij) || 0) * 100000 + (++losTasTel); losTasZet(id, x, h); if (mpCoopAan()) pvpZend({ t: 'ltas', id, x, h }); }
+// d: wat er ligt. Leeg is het Hunter's Pack; { ward } een amulet met zijn stand (WARD, de Serpent of Scorpion Ward)
+function losTasLeg(x, h, d){ const id = ((pvp && pvp.mij) || 0) * 100000 + (++losTasTel); losTasZet(id, x, h, d); if (mpCoopAan()) pvpZend({ t: 'ltas', id, x, h, d: d || 0 }); }
 function losTasNeer(){ losTasLeg(Math.round(world), Math.round(ph)); }   // Drop in het tasscherm: bij je voeten
-function losTasZet(id, x, h){ if (!losTassen.some(t => t.id === id)) losTassen.push({ id, x, h, t: 0 }); }
+function losTasZet(id, x, h, d){ if (!losTassen.some(t => t.id === id)) losTassen.push({ id, x, h, t: 0, d: d || null }); }
 function losTasWeg(id){ for (let i = losTassen.length - 1; i >= 0; i--) if (losTassen[i].id === id) losTassen.splice(i, 1); }
-function losTasBij(){ return losTassen.find(t => Math.abs(world - t.x) < CHAR_H * nowScale() * TASDROP.bij && Math.abs(ph - t.h) < CHAR_H * 0.8); }
-// E bij het pack op de grond
+function losTasKan(t){ return t.d && t.d.ward ? wardKanVinden() : tasKanVinden(); }   // kan ik dit pakken
+// wat er bij mij ligt; kan: alleen wat ik kan pakken
+function losTasBij(kan){ return losTassen.find(t => Math.abs(world - t.x) < CHAR_H * nowScale() * TASDROP.bij && Math.abs(ph - t.h) < CHAR_H * 0.8 && (!kan || losTasKan(t))); }
+function losTasKrijg(d){ if (d && d.ward) wardGevonden(d.ward, ''); else tasGevonden(''); }
+// E bij het pack (of een amulet) op de grond
 function losTasE(){
-  const t = losTasBij(); if (!t || dead) return false;
-  if (!tasKanVinden()){ flashHint("You already carry a Hunter's Pack. Leave it for a teammate.", 2200); return true; }
+  const t = losTasBij(true) || losTasBij(); if (!t || dead) return false;
+  if (!losTasKan(t)){ flashHint(t.d && t.d.ward ? 'You already carry an amulet. Leave it for a teammate.' : "You already carry a Hunter's Pack. Leave it for a teammate.", 2200); return true; }
   if (mpCoopAan() && !pvp.host){ if (!t.vraag){ t.vraag = true; pvpZendAan(0, { t: 'ltasVraag', id: t.id }); } return true; }   // de host beslist: wie het eerst vraagt
   losTasGeef(t.id, pvp ? pvp.mij : 0);
   return true;
@@ -53422,17 +53504,21 @@ function losTasE(){
 // bij de host (of single player): het pack naar speler p, als het er nog ligt; de rest ziet het verdwijnen
 function losTasGeef(id, p){
   const mij = pvp ? pvp.mij : 0;
-  if (!losTassen.some(t => t.id === id)){ if (p !== mij) pvpZendAan(p, { t: 'ltasNee', id }); return; }
+  const t = losTassen.find(t => t.id === id);
+  if (!t){ if (p !== mij) pvpZendAan(p, { t: 'ltasNee', id }); return; }
   losTasWeg(id); if (mpCoopAan()) pvpZend({ t: 'ltasPak', id });
-  if (p === mij) tasGevonden(''); else pvpZendAan(p, { t: 'ltasJij' });
+  if (p === mij) losTasKrijg(t.d); else pvpZendAan(p, { t: 'ltasJij', d: t.d || 0 });
 }
 function drawLosTassen(groundY, scale, cx){
   if (!losTassen.length) return;
-  if (!losTasImg) losTasImg = loadQuiet([TASSEN[TASSEN.length - 1].img]);
-  if (!imgReady(losTasImg)) return;
-  const h = CHAR_H * scale * TASDROP.h, w = h * losTasImg.naturalWidth / losTasImg.naturalHeight, nu = performance.now() / 1000;
-  const bij = !dead && tasKanVinden() ? losTasBij() : null;   // "[E] Pick up" alleen als jij het kunt pakken
+  const nu = performance.now() / 1000;
+  const bij = !dead ? losTasBij(true) : null;   // "[E] Pick up" alleen als jij het kunt pakken
   for (const t of losTassen){
+    const st = t.d && t.d.ward, src = st ? wardImg(st) : TASSEN[TASSEN.length - 1].img;   // het pack, of een amulet (WARD)
+    const im = losTasImg[src] || (losTasImg[src] = loadQuiet([src]));
+    if (!imgReady(im)) continue;
+    const h = CHAR_H * scale * (st ? WARD.grond : TASDROP.h), w = h * im.naturalWidth / im.naturalHeight;
+    const kl = st ? wardKleur(st) : [255, 210, 110];   // de gloed: goud, of de kleur van het amulet
     const bx = cx + (t.x - world), voet = groundY - t.h * scale;
     if (bx + w < -W || bx - w > W / viewZoom() + W) continue;
     ctx.save();
@@ -53440,14 +53526,211 @@ function drawLosTassen(groundY, scale, cx){
     ctx.beginPath(); ctx.ellipse(bx, voet, w * 0.45, h * 0.06, 0, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 0.35 + 0.25 * Math.sin(nu * 3);   // een zachte gouden gloed: hier ligt iets
     const g = ctx.createRadialGradient(bx, voet - h * 0.5, 0, bx, voet - h * 0.5, w * 0.9);
-    g.addColorStop(0, 'rgba(255,210,110,0.6)'); g.addColorStop(1, 'rgba(255,210,110,0)');
+    g.addColorStop(0, 'rgba(' + kl.join(',') + ',0.6)'); g.addColorStop(1, 'rgba(' + kl.join(',') + ',0)');
     ctx.fillStyle = g; ctx.fillRect(bx - w, voet - h * 1.2, w * 2, h * 1.4);
     ctx.globalAlpha = 1;
-    ctx.drawImage(losTasImg, bx - w / 2, voet - h, w, h);
+    ctx.drawImage(im, bx - w / 2, voet - h, w, h);
     ctx.restore();
     if (t === bij){ if (t.eT0 == null) t.eT0 = nu; praatEWolk(bx, voet - h - 6, nu - t.eT0, 'Pick up'); }   // de E-knop (PRAAT, zoals "[E] Trade")
     else t.eT0 = null;
   }
+}
+
+// ---- de Serpent Ward en de Scorpion Ward: de amuletquest van Bibi Shani (zie notities/amulet.md) ----
+// Een zeldzaam amulet (Tom, 20-12-2026). Je vindt het alleen in Co-op met goud en een winkel (tasDropAan: ook Survival
+// solo), elke kans uit een knikkerzak (buitKans, regel 16), een per ronde voor het team (wardRondeVrij, los van het pack):
+//  - de baaskist van een elite (buitRol): een vak in het buitvenster in plaats van het ding van Kivuli, WARD.baas
+//  - elke menselijke vijand (mpcKill): de host trekt WARD.mens voor het team, het amulet valt op de grond (losTassen met d)
+// Slang of schorpioen komt uit een eigen zak, half om half. Een speler heeft er hooguit een (slapend of wakker): een
+// tweede blijft liggen voor een teamgenoot. De stand is per speler, in koop (K.ward, net als K.tas: mee in de episode en de
+// rejoin): { s: 'slang' of 'schorpioen', b: de soort waaraan het gebonden is (null: nog niet bij Shani geweest), n: de
+// teller, w: wakker, aan: in het amuletvak (INV_UITRUST) }. In de tas telt het geen plek; Equip zet het in het vak, Take
+// off haalt het eruit, Drop legt het (met zijn stand) op de grond. Bij Shani start E met het amulet in het vak de reeks
+// (SHANI_AM, wardShaniE): de eerste keer bindt ze het (bij de slang een keuzemenu, wardKeus), vol is het ritueel en daarna
+// is het wakker. Tellen doen alleen eigen kills van de gebonden soort met het amulet in het vak (wardKill), met een kleine
+// sapdruppel in de kleur van de soort (ardhiHeelTeken met kl). Wakker in het vak: immuun voor die soort (shaniImmuun).
+const WARD = {
+  baas: [1, 40], mens: [1, 500],        // de kansen: zoveel raak van zoveel (de baaskist, elke menselijke vijand voor het team)
+  doel: { slang: 12, schorpioen: 15 },  // zoveel eigen kills om het te vullen
+  slangen: ['zwart', 'knock', 'fosfor'],  // de keuze bij Shani (bound to)
+  naam: { zwart: 'Nightfang', knock: 'Moonwind Viper', fosfor: 'Stoneglow', schorpioen: 'Scorpion' },
+  meer: { zwart: 'Nightfangs', knock: 'Moonwind Vipers', fosfor: 'Stoneglows', schorpioen: 'scorpions' },
+  item: { slang: 'Serpent Ward', schorpioen: 'Scorpion Ward' },
+  slaap: [205, 190, 150],               // de gloed van een amulet dat nog nergens aan gebonden is
+  drup: { maat: 0.55, vol: 0.35 },      // de sapdruppel per kill die telt: zo groot als deel van die van Ardhi, zo hard
+  grond: 0.3                            // op de grond zo hoog (Amir)
+};
+let wardLos = null;                     // buiten Co-op (de sandbox) de stand hier, in Co-op in koop (K.ward)
+const wardDrupen = [];                  // de sapdruppels die nu lopen (ardhiHeelTeken)
+function wardNu(){ if (mpCoopAan()){ const K = mpKoop(); return (K && K.ward) || null; } return sandbox ? wardLos : null; }   // wardLos alleen in de sandbox, zoals tasLos
+function wardZet(st){ if (mpCoopAan()){ const K = mpKoop(); if (K) K.ward = st; } else wardLos = st; wardHud(); invHud(); }
+function wardNieuw(s){ return { s, b: null, n: 0, w: false, aan: false }; }
+function wardKanVinden(){ return !wardNu(); }
+function wardNaam(st){ return (st.w ? '' : 'Dormant ') + WARD.item[st.s]; }
+function wardImg(st){ return SHANI_AM.item[st.s].img; }
+function wardKleur(st){ return st.b ? SHANI_AM.soort[st.b].kleur : WARD.slaap; }
+function wardDoel(st){ return WARD.doel[st.s]; }
+function wardVol(st){ return !!st.b && st.n >= wardDoel(st); }
+function wardWat(st){ return st.s === 'slang' ? 'Nightfang, Moonwind Viper or Stoneglow' : 'scorpions'; }
+// een per ronde voor het team, bij de host (zoals het pack, tasRondeSleutel), maar een eigen limiet
+function wardRondeVrij(){ return !!(pvp && pvp.coop) && pvp.coop.wardRonde !== tasRondeSleutel(); }
+function wardRondeOp(){ pvp.coop.wardRonde = tasRondeSleutel(); }
+function wardSoortTrek(){ return buitTrek('wardSoort', ['slang', 'schorpioen']); }   // half om half (knikkerzak)
+// gevonden: in je tas (slapend), of met zijn stand als een teamgenoot hem liet vallen
+function wardGevonden(st, waar){
+  const nw = typeof st === 'string' ? wardNieuw(st) : Object.assign({}, st, { aan: false });
+  wardZet(nw); playHppotionPickupSound();
+  flashHint(wardNaam(nw) + (waar ? ' ' + waar : '') + '! Press I and Equip it.' + (nw.b ? '' : ' Bibi Shani may know what it is.'), 4200);
+}
+function wardEquip(){ const st = wardNu(); if (!st || st.aan) return false; st.aan = true; wardZet(st); return true; }
+function wardAf(){ const st = wardNu(); if (!st || !st.aan) return false; st.aan = false; wardZet(st); return true; }
+// Drop in het tasscherm: op de grond bij je voeten, met zijn stand (voor een teamgenoot)
+function wardNeer(){ const st = wardNu(); if (!st) return; wardZet(null); losTasLeg(Math.round(world), Math.round(ph), { ward: Object.assign({}, st, { aan: false }) }); }
+function wardUitleg(st){
+  const wat = st.b ? WARD.meer[st.b] : wardWat(st);
+  if (st.w) return 'Awake. While you wear it, ' + (st.b === 'schorpioen' ? 'scorpions' : 'the ' + WARD.naam[st.b]) + ' cannot harm you.';
+  if (!st.b) return 'An old ward, cold and quiet. Wear it and show it to Bibi Shani: she knows what it wants.';
+  if (wardVol(st)) return 'It has drunk enough. Wear it and bring it to Bibi Shani.';
+  return 'Bound to the ' + (st.b === 'schorpioen' ? 'scorpion' : WARD.naam[st.b]) + '. Wear it and slay ' + wardDoel(st) + ' ' + wat
+    + ' yourself: ' + st.n + ' of ' + wardDoel(st) + '. Then bring it to Bibi Shani.';
+}
+function wardSfeer(st){ return st.w ? 'Warm, and humming softly.' : 'Cold to the touch. Something sleeps inside.'; }
+INV_DING.ward = { knop: 'Equip', img: () => { const st = wardNu(); return st ? '<img src="' + wardImg(st) + '" alt="">' : ''; },
+  get naam(){ const st = wardNu(); return st ? wardNaam(st) : 'Amulet'; },
+  get sfeer(){ const st = wardNu(); return st ? wardSfeer(st) : ''; },
+  uitleg: () => { const st = wardNu(); return st ? wardUitleg(st) + ' It goes in your amulet slot.' : ''; } };
+// het vakje in de buffrij: met het amulet in het vak; gebonden en nog niet wakker met de teller (7/12)
+let wardHudSleutel = '';
+function wardHud(){
+  const st = wardNu(), aan = !!(st && st.aan);
+  const sl = aan ? [st.s, st.b, st.n, st.w].join(':') : '';
+  if (sl === wardHudSleutel) return;
+  wardHudSleutel = sl;
+  if (!aan){ buffWeg('ward'); return; }
+  buffZet('ward', { naam: wardNaam(st), img: wardImg(st), kleur: wardKleur(st), n: st.b && !st.w ? Math.min(st.n, wardDoel(st)) + '/' + wardDoel(st) : null });
+}
+// wakker en in het vak: immuun voor die soort (shaniImmuun vraagt het hier)
+function wardImmuun(soort){ const st = wardNu(); return !!(st && st.aan && st.w && st.b === soort); }
+// ---- de drop ----
+function wardMensTrek(o){
+  if (!tasDropAan() || !pvp.host || !o || MPC_DIER.has(o.mpSoort) || o.mpSoort === 'reinier' || !wardRondeVrij()) return;
+  const zeker = wardZeker();                       // het vinkje van de designer: de eerste mens die sterft laat het zeker vallen
+  if (!zeker && !buitKans('wardMens', WARD.mens)) return;
+  if (zeker) pvp.coop.wardGegeven = true;
+  wardRondeOp();
+  losTasLeg(Math.round(o.x) + 30, Math.round(o.base || terrainH(o.x)), { ward: wardNieuw(wardSoortTrek()) });   // 30: niet op een pack van dezelfde kill
+}
+// het vinkje van de designer in de lobby (blok Shop, pvp.regels.coop.amuletZeker): een keer per potje zeker, vanaf ronde 1
+function wardZeker(){ const R = pvp.regels && pvp.regels.coop; return !!(R && R.amuletZeker && pvp.coop && !pvp.coop.wardGegeven); }
+function wardBaasTrek(){ return tasDropAan() && wardRondeVrij() && buitKans('wardBaas', WARD.baas) ? (wardRondeOp(), wardSoortTrek()) : 0; }
+// ---- de teller ----
+// welke soort is deze vijand voor het amulet (zwart, knock, fosfor, schorpioen), of null
+function wardSoortVan(o){
+  if (!o) return null;
+  if (scorps.includes(o)) return 'schorpioen';
+  if (fosforSlangen.includes(o)) return 'fosfor';
+  if (snakes.includes(o)) return o.kind === 'zwart' || o.kind === 'knock' ? o.kind : null;
+  return null;
+}
+// uit vijandDood (de host of solo): telt als het mijn kill was, zoals tlogKill dat beslist; een gast hoort het van de host
+// met 'tk' (ws: de soort), want daar komt de dood vandaan
+function wardKill(wie){
+  const st = wardNu(); if (!st || !st.aan || !st.b || st.w || wardVol(st) || !wie) return;
+  if (typeof mpcGast === 'function' && mpcGast()) return;
+  if (wardSoortVan(wie) !== st.b || stokHoutGast != null) return;      // een andere soort, of een treffer van een gast
+  const nu = performance.now();
+  if (wie.tlogGt && nu - wie.tlogGt < 3000 && !(wie.tlogT > wie.tlogGt)) return;   // een gast raakte hem het laatst
+  if (!tlogAanval() && !(wie.tlogT && nu - wie.tlogT < 3000)) return;   // niet door mij: een val, een kei, een ander dier
+  wardTel(st.b, wie.x, (wie.base || 0), wie);
+}
+function wardTel(soort, x, h, s){
+  const st = wardNu(); if (!st || !st.aan || !st.b || st.w || wardVol(st) || soort !== st.b || x == null) return;
+  st.n++; wardZet(st);
+  ardhiLaad();
+  const k = WARD.drup.maat;
+  wardDrupen.push({ t: 0, s: s || null, vx: x, vh: h + CHAR_H * 0.55 * k, k, kl: SHANI_AM.soort[st.b].kleur, ward: true });
+  if (wardVol(st)) flashHint('The ' + WARD.item[st.s] + ' has drunk enough. Bring it to Bibi Shani.', 4200);
+}
+// elk beeld (uit de stap van Ardhi): de druppels lopen, met de geluiden van Ardhi (zachter)
+function wardDrupStap(dt){
+  if (!wardDrupen.length) return;
+  const H = ARDHI.heel, T = H.uit + H.glim + H.breek + H.zweef + H.vlucht + 0.6;
+  for (let i = wardDrupen.length - 1; i >= 0; i--){
+    const p = wardDrupen[i]; p.t += dt;
+    if (p.t < H.uit && p.s && Number.isFinite(p.s.x)){ p.vx = p.s.x; p.vh = (p.s.base || 0) + CHAR_H * 0.55 * p.k; }
+    ardhiHeelKlank(p, WARD.drup.vol);
+    if (p.t >= T || dead) wardDrupen.splice(i, 1);
+  }
+}
+// ---- bij Shani ----
+// wat E bij haar met het amulet doet: 'eerst', 'slaapt' (een keer per bezoek) of 'vol'; null: E doet het gewone
+function wardShaniModus(){
+  const st = wardNu(); if (!st || !st.aan || st.w) return null;
+  if (!st.b) return 'eerst';
+  if (wardVol(st)) return 'vol';
+  return shani.wardGezien === wardBezoek() ? null : 'slaapt';
+}
+function wardBezoek(){ return (shani.ctx || '') + ':' + shani.plek; }
+function wardShaniE(){
+  const modus = wardShaniModus(); if (!modus) return false;
+  const st = wardNu(), soort = st.b || (st.s === 'schorpioen' ? 'schorpioen' : 'zwart'), kies = modus === 'eerst' && st.s === 'slang';
+  if (modus === 'slaapt') shani.wardGezien = wardBezoek();
+  shaniAmulet(soort, modus, { mijn: true, kies });
+  if (shani.am && mpCoopAan()) pvpZend({ t: 'sham', s: soort, m: modus, k: kies ? 1 : 0 });   // iedereen in de buurt ziet de reeks
+  return !!shani.am;
+}
+// een teamgenoot start de reeks: zien als je in de buurt bent en ze niets anders doet
+function wardShaniNet(m){
+  if (!shani.plek || shani.naar !== undefined || shani.am || Math.abs(world - shani.x) > W / viewZoom()) return;
+  shaniAmulet(m.s, m.m, { van: m.p, kies: !!m.k });
+}
+// uit de reeks (alleen bij wie het amulet geeft): gebonden (de keuze of de schorpioen) of wakker
+function wardBind(soort){ const st = wardNu(); if (!st || st.b) return; st.b = soort; st.n = 0; wardZet(st); }
+function wardWakker(){ const st = wardNu(); if (!st || !st.b) return; st.w = true; wardZet(st); }
+// het keuzemenu bij de slang: welke slang (bound to). Klik, of 1, 2, 3; Escape of weglopen: niet gebonden, het vliegt terug
+let wardKeusAan = false;
+function wardKeusOpen(){
+  let el = document.getElementById('wardkeus');
+  if (!el){
+    el = document.createElement('div'); el.id = 'wardkeus';
+    el.innerHTML = '<div class="invdoos"><strong>Bind the Serpent Ward</strong><small class="kisttip">Which snake shall it hunt?</small><div id="wardkeusvakken"></div>'
+      + '<small class="kisttip">Click or press 1, 2, 3 &middot; Escape: not now</small></div>';
+    invUIEl.parentNode.appendChild(el);
+    const vak = el.querySelector('#wardkeusvakken');
+    WARD.slangen.forEach((s, i) => {
+      const b = document.createElement('button'), t = SHANI_WAAR.tg[Object.keys(SHANI_WAAR.tg).find(k => SHANI_WAAR.tg[k].soort === s)];
+      b.className = 'kistvak'; b.style.setProperty('--k', 'rgb(' + SHANI_AM.soort[s].kleur.join(',') + ')');
+      b.innerHTML = (t ? '<img src="' + t.img + '" alt="">' : '') + '<b>' + WARD.naam[s] + '</b><small>' + (i + 1) + '</small>';
+      b.onclick = () => { wardKies(s); cv.focus(); };
+      vak.appendChild(b);
+    });
+  }
+  wardKeusAan = true; el.classList.add('on');
+}
+function wardKeusDicht(){ wardKeusAan = false; const el = document.getElementById('wardkeus'); if (el) el.classList.remove('on'); }
+function wardKies(s){
+  const M = shani.am; wardKeusDicht();
+  if (!M || !M.kies || M.gekozen) return;
+  M.gekozen = s; M.soort = s; wardBind(s);
+  if (mpCoopAan()) pvpZend({ t: 'shamKeus', s });
+}
+function wardKeusNiet(){   // Escape of weglopen: niet gebonden, het amulet gaat terug
+  const M = shani.am; wardKeusDicht();
+  if (M && M.kies && !M.gekozen){ shaniAmAf(); if (mpCoopAan()) pvpZend({ t: 'shamStop' }); }
+}
+function wardKeusStap(){
+  if (!wardKeusAan) return;
+  const M = shani.am;
+  if (!M || !M.kies || M.gekozen || dead || !running) { wardKeusDicht(); return; }
+  if (Math.abs(world - shani.x) > SHANI.bij * 3) wardKeusNiet();
+}
+// de toetsen in het keuzemenu (uit de toetsen van het spel, net na het buitvenster): 1, 2, 3 kiest, Escape is niet nu
+function wardKeusToets(e){
+  if (!wardKeusAan) return false;
+  const i = ['1', '2', '3'].indexOf(e.key);
+  if (i >= 0){ e.preventDefault(); wardKies(WARD.slangen[i]); return true; }
+  if (e.key === 'Escape'){ e.preventDefault(); wardKeusNiet(); return true; }
+  return false;
 }
 
 // ---- licht op personages: zon, fakkel en raam leggen een rand op Amir en de vijanden ----
@@ -60187,6 +60470,7 @@ function vijandDood(baas, wie){
   if (sbArena) sbArenaKill();
   straatKill();                                    // de teller van een stadje met straten (zie "straten")                      // de teller van de arena-modus
   woedeVul(woedeWaarde('perKill'));                // elke kill vult de woedemeter (als je die hebt)
+  wardKill(wie);                                   // de teller van het amulet (WARD): voor tlogKill, die de stempels van een gast wist
   tlogKill(wie);                                   // de tester-logging: mijn kill, en waarmee (TLOG)
   mkillKill(wie);                                  // de multikill-reeks en het rapport (zie "multikill"), voor goudKill: die leest de toon
   goudKill(wie);                                   // een goudstuk per kill, in een level met goud: hij vliegt uit wie naar de teller (zie "goud dat vliegt")
@@ -60539,7 +60823,7 @@ function restart(){
   won = false; document.getElementById('win').classList.remove('on');
   critNu = false;                                 // True Flight: de knikkerzak loopt door over de levels (zakkenRunReset)
   kopReset();                                     // de slangenkop (KOP): een verse knikkerzak, geen koppen meer
-  ardhiHeelNu = null; for (const k in ardhiHeelAnder) delete ardhiHeelAnder[k];          // de Ardhi-wapens: geen druppel meer (de zakken lopen door, zakkenRunReset)
+  ardhiHeelNu = null; for (const k in ardhiHeelAnder) delete ardhiHeelAnder[k]; wardDrupen.length = 0;          // de Ardhi-wapens: geen druppel meer (de zakken lopen door, zakkenRunReset)
   for (const o of ardhiWortels) delete o.wortel; ardhiWortels.length = 0;
   lives = levensStart(); invuln = 0; invulnStil = 0; hurt = 0; knock = 0; dazed = null; shake = 0; hitstop = 0; dubbelTraagT = 0; kooiVries = 0; kooiVriesS = null; exeVries = null; bruVries = null; stadTrapFade = null; stadLuifelVx = 0; exeZoomNu = 1; exeSnijStop(); dead = false;
   onstPlek = null;                                  // Immortal: de laatste vaste grond van dit potje
@@ -80925,6 +81209,7 @@ function loop(now){
   pfStap(dt);                                    // de Pathfinder Spear: de soort van je speren, het vaantje en de prooi
   spStap();                                      // de Shield Piercer: de soort van je speren
   ardhiStap(dt);                                 // de Ardhi-wapens: de soort van je speren, de druppel en de wortels (ARDHI)
+  wardDrupStap(dt);                              // de sapdruppels van het amulet (WARD), het effect van Ardhi
   javUpdate(dt, plats, scaleNow);                // en de speer die onderweg is
   jav2Update(dt, plats, scaleNow);               // en de tweede speer (DUBBEL)
   speerNaastAmir(dt, plats);                     // achter een doornbos of boven op een berg: naast je
@@ -83562,6 +83847,7 @@ function loop(now){
     }
     ardhiWortelTeken(groundY, scale, cx);          // de wortels om de voeten van een geroote vijand (ARDHI)
     if (!exeAmirWeg()) ardhiHeelTeken(pcx, pbox.t, scale, groundY, cx);   // een leven terug: de druppel uit de vijand, de puntjes naar Amir (ARDHI)
+    if (!exeAmirWeg()) for (const p of wardDrupen) ardhiHeelTeken(pcx, pbox.t, scale, groundY, cx, p);   // een kill voor het amulet (WARD): klein, in zijn kleur
     for (const k in ardhiHeelAnder){               // en die van een teamgenoot, naar zijn Amir (Co-op, bericht 'ah')
       const g = pvp && pvpAnderNu(+k); if (!g) continue;
       ardhiHeelTeken(cx + (g.x - world), groundY - (g.h + CHAR_H) * scale, scale, groundY, cx, ardhiHeelAnder[k]);
@@ -87415,7 +87701,8 @@ function tlogKill(wie){
            : (wie && wie.tlogGt && nu - wie.tlogGt < 3000 && !(wie.tlogT > wie.tlogGt) ? wie.tlogGp : null);
   if (stokHoutGast != null || gp != null){
     if (wie){ wie.tlogT = 0; wie.tlogGt = 0; }
-    if (gp != null && wie && wie.mpId != null && pvp && pvp.host){ const k = mpcVind(wie); if (k) pvpZendAan(gp, { t: 'tk', a: k, id: wie.mpId }); }
+    if (gp != null && wie && wie.mpId != null && pvp && pvp.host){ const k = mpcVind(wie), ws = wardSoortVan(wie);   // ws: de soort voor zijn amulet (WARD)
+      if (k) pvpZendAan(gp, ws ? { t: 'tk', a: k, id: wie.mpId, ws, x: Math.round(wie.x), h: Math.round(wie.base || 0) } : { t: 'tk', a: k, id: wie.mpId }); }
     return;
   }
   const P = tlog.potje; if (!P) return;
@@ -87438,7 +87725,7 @@ function tlogBezit(){
   const b = [];
   try {
     const K = mpKoop(), sp = { pathfinder: pfAantal(), piercer: spAantal(), ardhireach: ardhiAantal() };
-    if (K) for (const k in K){ if (k in sp) continue; const v = K[k]; if (v) b.push(k + (v === true ? '' : ':' + v)); }
+    if (K) for (const k in K){ if (k in sp) continue; const v = K[k]; if (v) b.push(k + (v === true ? '' : ':' + (typeof v === 'object' ? JSON.stringify(v) : v))); }
     for (const k in sp) if (sp[k]) b.push(k + ':' + sp[k]);
     if (gifCarry) b.push('gif:' + gifCarry);
     if (typeof zhCarry !== 'undefined' && zhCarry) b.push('zhTas:' + zhCarry);
@@ -95770,6 +96057,23 @@ for (const b of document.querySelectorAll('.sbtas')) b.onclick = () => {
 };
 document.getElementById('sbtasvind').onclick = () => { if (tasKanVinden()) tasGevonden(''); else flashHint("Je hebt al een Hunter's Pack"); cv.focus(); };
 document.getElementById('sbtasgrond').onclick = () => { losTasLeg(Math.round(world + facing * 160), Math.round(ph)); flashHint("Hunter's Pack op de grond: E pakt het"); cv.focus(); };
+// het amulet in de sandbox (WARD, wardLos)
+for (const b of document.querySelectorAll('.sbward')) b.onclick = () => { wardZet(null); wardGevonden(b.dataset.ward, ''); cv.focus(); };
+let sbWardOm = 0;
+document.getElementById('sbwardgrond').onclick = () => { losTasLeg(Math.round(world + facing * 160), Math.round(ph), { ward: wardNieuw(sbWardOm++ % 2 ? 'schorpioen' : 'slang') }); flashHint('Een amulet op de grond: E pakt het'); cv.focus(); };
+document.getElementById('sbwardkill').onclick = () => {
+  const st = wardNu(); cv.focus();
+  if (!st || !st.aan || !st.b || st.w){ flashHint(!st ? 'Geen amulet' : !st.aan ? 'Eerst Equip (I)' : !st.b ? 'Eerst binden bij Shani' : 'Hij is al wakker'); return; }
+  const lijst = st.b === 'schorpioen' ? scorps : st.b === 'fosfor' ? fosforSlangen : snakes;
+  const v = lijst.find(o => (st.b === 'schorpioen' || st.b === 'fosfor' || o.kind === st.b) && Math.abs(o.x - world) < W);
+  wardTel(st.b, v ? v.x : world + facing * 220, v ? (v.base || 0) : ph, v || null);
+};
+document.getElementById('sbwardvol').onclick = () => {
+  let st = wardNu(); if (!st){ wardGevonden('slang', ''); st = wardNu(); }
+  st.aan = true; st.w = false; if (!st.b) st.b = st.s === 'schorpioen' ? 'schorpioen' : 'zwart'; st.n = wardDoel(st); wardZet(st);
+  flashHint(wardNaam(st) + ' vol (' + WARD.naam[st.b] + '): E bij Shani'); cv.focus();
+};
+document.getElementById('sbwardweg').onclick = () => { wardZet(null); flashHint('Geen amulet'); cv.focus(); };
 document.getElementById('sbtasvol').onclick = () => {
   hppotionCarry += Math.max(0, invMax() - invGebruikt()); hppotionHud(); invHud();
   flashHint('Tas vol: ' + invGebruikt() + ' van ' + invMax()); cv.focus();
@@ -96943,7 +97247,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -97211,7 +97515,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye',
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, amuletZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -97229,6 +97533,7 @@ function mpLaadInst(sleutel){
       if (typeof c.arenaEerst === 'boolean') st.coop.arenaEerst = c.arenaEerst;
       if (typeof c.beginner === 'boolean') st.coop.beginner = c.beginner;
       if (typeof c.bijlZeker === 'boolean') st.coop.bijlZeker = c.bijlZeker;
+      if (typeof c.amuletZeker === 'boolean') st.coop.amuletZeker = c.amuletZeker;
       for (const q of MP_SOORTEN) if (c.vij && typeof c.vij[q.k] === 'string') st.coop.vij[q.k] = !q.var && c.vij[q.k] !== 'uit' ? 'aan' : c.vij[q.k];   // een oude Easy, Hard of Both bij een soort zonder versies (de kooiman) is On
       for (const v of MPC_VERSIE.soorten) if (c.licht && typeof c.licht[v] === 'boolean') st.coop.licht[v] = c.licht[v];
       for (const q of HEIST_VIJ) if (!q.vast && c.heistUit && c.heistUit[q.s] === true) st.coop.heistUit[q.s] = true;   // The Heist: wie uit staat
@@ -97399,6 +97704,13 @@ function mpCoopBlokken(coop, I){
         .map(r => KR && KR.min && r.k in KR.min ? Object.assign({}, r, { min: KR.min[r.k] }) : r);
       mpRijen(doos, rijen, c, (k, v) => mpWijzig(() => { c[k] = v; }));
       bin.append(doos);
+      if (B.id === 'winkel' && pvp.host && tlogRol() === 'designer'){   // alleen de designer als host ziet dit vinkje: het amulet (WARD) zeker in ronde 1
+        const al = document.createElement('label'); al.className = 'mprij'; al.title = 'Designer only, the others do not see it: the first human enemy that dies drops a Serpent or Scorpion Ward (once per game)';
+        al.append('Amulet drops for sure in round 1 (designer)');
+        const av = document.createElement('input'); av.type = 'checkbox'; av.checked = !!c.amuletZeker;
+        av.onchange = () => mpWijzig(() => { c.amuletZeker = av.checked; });
+        al.append(av); bin.append(al);
+      }
     } else if (B.vij) mpVijRaster(bin, c);
     else if (B.heistVij) heistVijRaster(bin, c);
     else if (B.licht){
@@ -98898,6 +99210,7 @@ function mpStart(){
   const regels = JSON.parse(JSON.stringify({ modus: pvp.inst.modus, kaart: pvp.inst.kaart, duel: pvp.inst.duel, coop: pvp.inst.coop }));
   regels.coop.goud0 = Math.min(regels.coop.goud0 || 0, mpGoudMax(500));   // de host beslist: boven 200 alleen als designer
   regels.duel.goud0 = Math.min(regels.duel.goud0 || 0, mpGoudMax(300));
+  regels.coop.amuletZeker = !!regels.coop.amuletZeker && tlogRol() === 'designer';   // het vinkje van het amulet (WARD) telt alleen als de host designer is
   // Random map: de host loot hier een echte map, zodat de gasten dezelfde krijgen (elke Start opnieuw)
   if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan' && k.id !== 'heist'); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
   pvpZend({ t: 'start', regels, spelers: pvp.spelers });
@@ -101477,7 +101790,7 @@ function mpcKistOpen(i, p){
 // het met kistPakt; wie te laat was hoort kistPakNee
 function mpcKistPak(i, j, p){
   const k = kisten[i], x = k && k.inhoud && k.inhoud[j]; if (!x || x.s === 'brief') return;   // het briefje pakt niemand
-  if (!buitMag(x, p)){ if (p === pvp.mij) buitUISchud(j, x.weg ? 'Taken' : x.s === 'tas' ? 'You already carry one' : BUIT.bijlTekst.nee); else pvpZendAan(p, { t: 'kistPakNee', i, j }); return; }
+  if (!buitMag(x, p)){ if (p === pvp.mij) buitUISchud(j, x.weg ? 'Taken' : x.s === 'tas' || x.s === 'ward' ? 'You already carry one' : BUIT.bijlTekst.nee); else pvpZendAan(p, { t: 'kistPakNee', i, j }); return; }
   pvpZend({ t: 'kistPakt', i, j, p });
   mpcKistPakt(i, j, p);
 }
@@ -101497,6 +101810,7 @@ function mpcKill(o){
   if (!C.ep || mpEpWinkel()) mpcGoudIedereen(mpcKillGoud(o.mpSoort), '', { x: o.x, h: (o.base || 0) + CHAR_H * 0.9 });   // het goud van de kill, gedeeld: ieder evenveel (alleen een episode met winkels)
   if (C.reeks.n >= 2) mpcBanner(C.reeks.n === 2 ? 'Double Kill' : C.reeks.n === 3 ? 'Triple Kill' : 'Multi Kill', 1.2);
   tasMensTrek(o);                                   // het Hunter's Pack (TASDROP)
+  wardMensTrek(o);                                  // een amulet (WARD)
 }
 // de lijken: wie dood is, telt af en is na MPC.lijkWeg seconden uit de lijst (bij de gast ook, via de stand)
 function mpcLijkStap(dt){
@@ -101957,7 +102271,7 @@ function mpCoopOntvang(m){
   if (m.t === 'reiUit'){ if (!pvp.host){ reiMijn.delete(m.id); if (m.hoe === 'amir') reiSpeerKrijg(m.blauw, m.x, m.f, m.h); else eigenSpeerLos(m.x, m.f, m.blauw, m.h); } return true; }
   if (m.t === 'reiAg'){ if (!pvp.host){ reiZeg('grom'); reiAgStreep[m.p] = performance.now() / 1000 + REI.aggro.streep; } return true; }   // Reinier wisselt van doel (REI.aggro)
   if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o, m.p); } return true; }
-  if (m.t === 'tk'){ if (!pvp.host) tlogKillGast(m); return true; }   // de host: mijn treffer doodde hem (TLOG)
+  if (m.t === 'tk'){ if (!pvp.host){ tlogKillGast(m); if (m.ws) wardTel(m.ws, m.x, m.h, (mpcLijst(m.a) || { l: () => [] }).l().find(o => o.mpId === m.id)); } return true; }   // de host: mijn treffer doodde hem (TLOG; de teller van mijn amulet, WARD)
   if (m.t === 'stofR'){ if (pvp.host) mpcStofVanGast(m); return true; }
   if (m.t === 'kooiRol'){ if (pvp.host) mpcKooiRolVanGast(m); return true; }   // een gast rolde tegen een kooiman (kooiRolTegen)
   if (m.t === 'blokH'){ const o = !pvp.host && bandieten.find(v => v.mpId === m.id);   // de host ving zijn klap al op mijn blok
@@ -102003,10 +102317,10 @@ function mpCoopOntvang(m){
   if (m.t === 'buit'){ mpcBuitKrijg(m.k, m.x, m.h); return true; }
   if (m.t === 'lkal'){ losKalebasZet(m.id, m.x, m.h); return true; }      // een teamgenoot had geen plek: de kalebas ligt (LOS_KAL)
   if (m.t === 'lkalPak'){ losKalebasWeg(m.id); return true; }              // iemand pakte hem
-  if (m.t === 'ltas'){ losTasZet(m.id, m.x, m.h); return true; }            // het Hunter's Pack ligt op de grond (TASDROP)
+  if (m.t === 'ltas'){ losTasZet(m.id, m.x, m.h, m.d); return true; }            // het Hunter's Pack ligt op de grond (TASDROP)
   if (m.t === 'ltasPak'){ losTasWeg(m.id); return true; }                   // iemand pakte het
   if (m.t === 'ltasVraag'){ if (pvp.host) losTasGeef(m.id, m.p); return true; }   // een gast drukt E bij het pack
-  if (m.t === 'ltasJij'){ tasGevonden(''); return true; }                    // de host gaf het pack aan mij
+  if (m.t === 'ltasJij'){ losTasKrijg(m.d); return true; }                   // de host gaf het pack (of een amulet, WARD) aan mij
   if (m.t === 'ltasNee'){ const t = losTassen.find(t => t.id === m.id); if (t) t.vraag = false; flashHint('Your teammate was quicker', 1800); return true; }
   if (m.t === 'tasvond'){ if (!pvp.host) tasKarKrijg(); return true; }      // de host trok het Hunter's Pack voor mij uit de kar
   if (m.t === 'tonWeg'){ const t = tonnen.find(o => o.mpId === m.id); if (t) t.weg = true; return true; }
@@ -102061,6 +102375,9 @@ function mpCoopOntvang(m){
   if (m.t === 'hkE'){ if (pvp.host) heistKistLeeg(); return true; }               // een gast drukt E bij de kar
   if (m.t === 'kvs'){ if (!pvp.host) kvVan(m); return true; }   // de karavaan van The Caravan (KV)   // het kind met de vlinder (KIND)
   if (m.t === 'shani'){ if (!pvp.host) shaniNetIn(m); return true; }   // waar Bibi Shani is (SHANI, de host beslist)
+  if (m.t === 'sham'){ wardShaniNet(m); return true; }                // een teamgenoot geeft Shani zijn amulet (WARD): de reeks
+  if (m.t === 'shamKeus'){ const M = shani.am; if (M && M.van === m.p && M.kies && !M.gekozen){ M.gekozen = m.s; M.soort = m.s; } return true; }   // hij koos de slang
+  if (m.t === 'shamStop'){ if (shani.am && shani.am.van === m.p) shaniAmAf(); return true; }   // hij koos niet
   if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
