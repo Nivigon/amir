@@ -885,7 +885,7 @@ async function shaniProef(R){
   }
   // het amulet (SHANI_AM): bij de gast op het hof de hele reeks met het ritueel; de host speelt niets mee (gaat niet over de lijn)
   await tot(G.page, () => !shani.gesprek && shani.anim === 'idle', null, 8000);
-  await G.page.evaluate(() => { world = shani.x - 160; ph = terrainH(world); onGround = true; jump = null; facing = 1; shaniAmulet('fosfor', true); });
+  await G.page.evaluate(() => { world = shani.x - 160; ph = terrainH(world); onGround = true; jump = null; facing = 1; shaniAmulet('fosfor', 'vol'); });
   meld(await tot(G.page, () => shani.anim === 'amRitueel', null, 30000), 'gast: het amulet, tot het ritueel (' + await G.page.evaluate(() => shani.zeg) + ')');
   await wacht(1800); await schiet(G, 'amulet_ritueel');
   meld(await tot(G.page, () => !shani.am && shani.anim === 'idle', null, 15000), 'gast: het amulet vloog naar hem, zij weer in rust');

@@ -190,17 +190,19 @@ om de houding **amulet**: met beide handen een amulet voor de borst, de kalebas 
 ### De reeks in het spel (`SHANI_AM`, blok "Het amulet van Shani")
 
 Waar en wanneer (Tom, 20-12-2026): alleen voor de quest van de Serpent Ward en de Scorpion Ward (`notities/besluiten.md`).
-Die quest wacht op de tas; tot dan start alleen de sandbox de reeks (knoppen onder Bibi Shani: Amulet: study, Amulet:
-Nightfang, Moonwind, Stoneglow, Scorpion), of `shaniAmulet(soort, ritueel)` met soort `zwart`, `knock`, `fosfor` of
-`schorpioen`. Over de lijn gaat nog niets: in Co-op ziet alleen wie de reeks start hem (de koppeling komt met de quest).
+Die quest wacht op de tas; tot dan start alleen de sandbox de reeks (knoppen onder Bibi Shani: Amulet: first (snake),
+first (scorpion), study, Nightfang, Moonwind, Stoneglow, Scorpion), of `shaniAmulet(soort, modus)` met soort `zwart`,
+`knock`, `fosfor` of `schorpioen` en modus `eerst` (de eerste keer), `slaapt` (nog niet vol) of `vol` (het ritueel). Over de lijn gaat nog niets: in Co-op ziet alleen wie de reeks start hem (de koppeling komt met de quest).
 
 1. **laad**: ze gaat naar rust en draait naar Amir; de clips, `amulet.json` en het item laden lui (`shaniAmLaad`).
 2. **geef**: het amulet vliegt van Amirs hand naar haar handen (`SHANI_AM.vlucht.geef`), zij in een crossfade naar `amPraat`.
 3. **praat1**: "Ah... let me see that." (`amulet_bekijk`).
 4. **studeer**: `amStudeer`, op beeld 33 (vlak voor het piekbeeld 35) de hmmm (`amulet_hmm`, ook in haar wolkje); de clip
    gaat vanzelf terug naar `amPraat` (`daarna`).
-5. **praat2**: vol "Yes. It has drunk enough. Now hush, child." (`amulet_vol`), anders "It sleeps. Bring it what it
-   hungers for." (`amulet_slaapt`).
+5. **praat2** (ze praat haar zin uit, `shaniPraatNu`): vol "Yes. It has drunk enough. Now hush, child." (`amulet_vol`);
+   nog niet vol "It sleeps..." of "Not yet..." (`amulet_slaapt`, `amulet_nietvol`, knikkerzak); de eerste keer de lange
+   tekst (`amulet_eerst_slang` of `_schorpioen`) en bij de slang daarna "Then it is bound to the ..." (`amulet_gebonden_zwart`,
+   `_knock`, `_fosfor`). De keuze van de slang maakt nu de sandboxknop; in de quest komt daar een keuzemenu.
 6. Niet vol: **terug**, het amulet vliegt naar Amir en zij in een crossfade naar rust. Vol: **ritueel** (`amRitueel`): de
    spreuk (`amulet_spreuk_slang` of `_schorpioen`, Swahili, zie hieronder) met een lage brom die aanzwelt (`shaniAmBrom`),
    de gloed in de kleur van de soort (`SHANI_AM.soort[..].kleur`, lichter dan de gifkleur) groeit van beeld 4 tot 34 met
@@ -213,7 +215,7 @@ Nightfang, Moonwind, Stoneglow, Scorpion), of `shaniAmulet(soort, ritueel)` met 
   `amulet_schorpioen.png`, geknipt uit Toms vel `items/shani/bron/amuletten_vel.jpg` met `tools/shani_amulet_item.py`)
   komt op de plek uit `amulet.json`, de hanger `SHANI_AM.maat` (1,5) keer zo breed als het groen, gespiegeld met haar mee.
   Het koord van het item steekt boven haar handen uit.
-- **Haar stem** voor het amulet: zeven regels uit ElevenLabs (`sounds/shani/amulet_*.mp3`, teksten in
+- **Haar stem** voor het amulet: dertien regels uit ElevenLabs (`sounds/shani/amulet_*.mp3`, teksten in
   `sounds/shani/README.md`). Een nieuwe regel waarvan de mp3 er nog niet is: zet de naam in `SHANI_STEM.komt` (niet laden,
   geen 404, alleen de tekst in haar wolkje) en haal hem eruit zodra het bestand er staat.
 - Testen: `node tools/shani_amulet_test.js [map]` (de reeks met en zonder ritueel, geen groen, geen sprong, geen fouten) en

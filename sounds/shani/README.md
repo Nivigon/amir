@@ -43,4 +43,13 @@ Het amulet (Tom, 20-12-2026; ingebouwd met `SHANI_STEM`, de reeks `SHANI_AM`, zi
 | amulet_spreuk_schorpioen.mp3 | [whispered chant, slow, reverent] Roho ya nge... amka. Sumu yako... ngao yake. | ritueel, schorpioen |
 | amulet_wakker.mp3 | [warm, proud, a little mysterious] Dere. It is awake now. Wear it, and deir poison will find no way into you. | het amulet landt bij Amir |
 
+| amulet_nietvol.mp3 | [gentle, encouraging] Not yet. I can feel it, still hungry. Go on, it is close. | nog niet vol (knikkerzak met amulet_slaapt) |
+| amulet_eerst_slang.mp3 | [warm, storytelling, unhurried] Ah... let me see dat. A serpent ward, and it sleeps. Old hands carved dis, child, older dan mine. I can wake it, but not wit herbs. It wants de essence of de snake it will guard you from. [curious] Tell me which one. De black Nightfang, de Moonwind Viper... or de Stoneglow dat shines in de dark? | de eerste keer, slang |
+| amulet_eerst_schorpioen.mp3 | [warm, storytelling, unhurried] Hm. A scorpion ward, cold as a stone at night. It sleeps, but it is not dead. Bring it what it hungers for: de essence of de scorpion. Hunt dem, and every one you strike down will feed it. [knowing] When it is full, come back to me. | de eerste keer, schorpioen |
+| amulet_gebonden_zwart.mp3 | [solemn, quiet] Den it is bound to de Nightfang. Hunt dem. De ward will drink what dey leave behind. | na de keuze: Nightfang |
+| amulet_gebonden_knock.mp3 | [solemn, quiet] Den it is bound to de Moonwind Viper. Hunt dem. De ward will drink what dey leave behind. | na de keuze: Moonwind Viper |
+| amulet_gebonden_fosfor.mp3 | [solemn, quiet] Den it is bound to de Stoneglow. Hunt dem. De ward will drink what dey leave behind. | na de keuze: Stoneglow |
+
+De laatste zes (Stability 0,40): originelen in `bron/ElevenLabs_2026-12-20T21_*`.
+
 Swahili: roho = geest, nyoka = slang, nge = schorpioen, amka = word wakker, damu = bloed, sumu = gif, ngao = schild.

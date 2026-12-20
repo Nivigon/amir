@@ -39,7 +39,7 @@ const srv = http.createServer((q, r) => {
   await page.evaluate(() => document.querySelector('[data-shani="zet"]').click());
   ok('ze staat er', await tot(() => shani.plek === 'sb' && shani.a > 0.9, null, 60000));
   // zonder ritueel: study
-  await page.evaluate(() => document.querySelector('[data-shani="am:zwart:0"]').click());
+  await page.evaluate(() => document.querySelector('[data-shani="am:zwart:slaapt"]').click());
   ok('study: het amulet vliegt naar haar handen', await tot(() => shani.am && shani.am.stap === 'geef' && shani.am.V, null, 20000));
   ok('de beelden zijn er (amulet.json, items, clips)', await page.evaluate(() => shaniAmKlaar()));
   ok('praten met het amulet', await tot(() => shani.am && shani.am.stap === 'praat1' && shani.anim === 'amPraat', null, 6000), await page.evaluate(() => shani.zeg));
@@ -53,7 +53,7 @@ const srv = http.createServer((q, r) => {
   ok('geen groen meer in het beeld', groen === 0, { groen });
   ok('nog niet vol: het vliegt terug en ze staat in rust', await tot(() => !shani.am && shani.anim === 'idle', null, 20000), await page.evaluate(() => _stap));
   // het ritueel, met elke soort een keer de gloed
-  await page.evaluate(() => { _stap.length = 0; document.querySelector('[data-shani="am:knock:1"]').click(); });
+  await page.evaluate(() => { _stap.length = 0; document.querySelector('[data-shani="am:knock:vol"]').click(); });
   ok('ritueel: de spreuk', await tot(() => shani.anim === 'amRitueel', null, 25000), await page.evaluate(() => shani.zeg));
   await tot(() => shaniFrameNr() >= 26, null, 4000); await schiet('ritueel_gloed');
   ok('op beeld 35 laat ze het los', await tot(() => shani.am && shani.am.los && shani.am.V, null, 4000), await page.evaluate(() => shaniFrameNr()));
@@ -61,9 +61,14 @@ const srv = http.createServer((q, r) => {
   ok('het landt bij Amir (vang-flits)', await tot(() => shani.am && shani.am.vang.length, null, 3000));
   await schiet('vangst');
   ok('klaar en terug in rust', await tot(() => !shani.am && shani.anim === 'idle', null, 15000), await page.evaluate(() => _stap));
-  await page.evaluate(() => document.querySelector('[data-shani="am:schorpioen:1"]').click());
+  await page.evaluate(() => document.querySelector('[data-shani="am:schorpioen:vol"]').click());
   await tot(() => shani.anim === 'amRitueel' && shaniFrameNr() >= 28, null, 25000); await schiet('schorpioen');
   ok('schorpioen ook klaar', await tot(() => !shani.am && shani.anim === 'idle', null, 20000));
+  // de eerste keer met de slang: de lange tekst, dan bound to, en het vliegt terug
+  await page.evaluate(() => { _stap.length = 0; document.querySelector('[data-shani="am:knock:eerst"]').click(); });
+  ok('eerste keer: de lange tekst', await tot(() => shani.zeg && shani.zeg.startsWith('A serpent ward'), null, 30000));
+  ok('eerste keer: bound to the Moonwind Viper', await tot(() => shani.zeg && shani.zeg.includes('Moonwind Viper. Hunt'), null, 40000));
+  ok('eerste keer: terug in rust', await tot(() => !shani.am && shani.anim === 'idle', null, 20000), await page.evaluate(() => _stap));
   // geen sprong: elke wissel vanuit een rustbeeld of met een crossfade
   const sprong = await page.evaluate(() => _wissel.filter(w => { const A = SHANI.anims[w.van.anim]; return !(A.rust || []).includes(w.van.nr) && !(A.stop || []).includes(w.van.nr) && !w.xf; }));
   ok('elke wissel uit rust of met een crossfade', !sprong.length, sprong.slice(0, 4));

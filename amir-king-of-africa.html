@@ -3053,11 +3053,13 @@
         <button data-shani="schenk" title="variatie: ze pakt een bakje van haar riem en schenkt uit haar kalebas (met het geluid), dan terug in rust">Shani: pour</button>
         <button data-shani="schap" title="variatie: ze loopt met passen naar haar plank achter haar, pakt een potje en stopt het in haar mandje (thuis hangt die plank er echt)">Shani: shelf</button>
         <button data-shani="boos" title="variatie: kalebas aan haar riem, vuisten in de zij en boos kijken, zoals naar het kind in de Water Court (met Child en Shani: walk doet ze het vanzelf als het kind langs rent)">Shani: angry</button>
-        <button data-shani="am:zwart:0" title="het amulet: Amir geeft haar het slangenamulet, ze praat, bestudeert hem (hmmm), zegt dat hij nog slaapt en geeft hem terug">Amulet: study</button>
-        <button data-shani="am:zwart:1" title="het amulet vol, Nightfang: praten, bestuderen, het ritueel met de gloed (as), het amulet vliegt naar Amir">Amulet: Nightfang</button>
-        <button data-shani="am:knock:1" title="het ritueel met de Moonwind Viper (turkoois)">Amulet: Moonwind</button>
-        <button data-shani="am:fosfor:1" title="het ritueel met de Stoneglow (mosgroen)">Amulet: Stoneglow</button>
-        <button data-shani="am:schorpioen:1" title="het ritueel met het schorpioenamulet (amber)">Amulet: Scorpion</button>
+        <button data-shani="am:knock:eerst" title="het amulet, de eerste keer met de slang: wat het is, welke slang (de knop koos Moonwind), en bound to; het vliegt terug">Amulet: first (snake)</button>
+        <button data-shani="am:schorpioen:eerst" title="het amulet, de eerste keer met de schorpioen: wat het is en wat het wil; het vliegt terug">Amulet: first (scorpion)</button>
+        <button data-shani="am:zwart:slaapt" title="het amulet: Amir geeft haar het slangenamulet, ze praat, bestudeert hem (hmmm), zegt dat hij nog slaapt en geeft hem terug">Amulet: study</button>
+        <button data-shani="am:zwart:vol" title="het amulet vol, Nightfang: praten, bestuderen, het ritueel met de gloed (as), het amulet vliegt naar Amir">Amulet: Nightfang</button>
+        <button data-shani="am:knock:vol" title="het ritueel met de Moonwind Viper (turkoois)">Amulet: Moonwind</button>
+        <button data-shani="am:fosfor:vol" title="het ritueel met de Stoneglow (mosgroen)">Amulet: Stoneglow</button>
+        <button data-shani="am:schorpioen:vol" title="het ritueel met het schorpioenamulet (amber)">Amulet: Scorpion</button>
         <button data-shani="weg">Weg</button>
       </div>
       <div class="row">
@@ -49882,7 +49884,7 @@ function sbShani(wat){
   if (wat === 'zet' || !shani.plek){ shani.sb = { x: Math.round(playerX() - 1.6 * A), h: ph, flip: true }; shaniZetNu('sb'); }
   if (wat === 'loop'){ const x = shani.x; shani.sb.pad = shani.sb.pad ? null : { l: Math.round(x - 2.5 * A), r: Math.round(x + 0.5 * A) }; shani.staanT = 0; shani.dir = -1; }
   if (wat === 'praat' || wat === 'aanbod') shaniGesprek(wat === 'aanbod', playerX());
-  if (wat.startsWith('am:')){ const [, soort, rit] = wat.split(':'); shaniAmulet(soort, rit === '1'); }   // het amulet (SHANI_AM)
+  if (wat.startsWith('am:')) shaniAmulet(wat.split(':')[1], wat.split(':')[2]);   // het amulet (SHANI_AM): am:soort:modus
   if (SHANI.anims[wat] && SHANI.anims[wat].een){ shaniVarLaad(wat); shani.na = wat; shani.varT = 99; }   // een variatie (die van de zak wacht even)
   if (wat === 'wacht'){                              // een wacht (rol sbpoort) links van Amir en zij gespiegeld naar hem toe
     if (!level.stadswachten) level.stadswachten = [];
@@ -49940,11 +49942,13 @@ function shaniAmKey(im){
   } catch (e) { return im; }
   return c;
 }
-// start de reeks: soort zwart, knock, fosfor of schorpioen; rit: vol, dus met het ritueel
-function shaniAmulet(soort, rit){
+// start de reeks: soort zwart, knock, fosfor of schorpioen; modus 'eerst' (de eerste keer: wat het is, bij de slang de
+// keuze en "bound to"), 'slaapt' (nog niet vol) of 'vol' (het ritueel)
+function shaniAmulet(soort, modus){
   if (!shani.plek || !SHANI_AM.soort[soort]) return;
+  if (!['eerst', 'slaapt', 'vol'].includes(modus)) modus = 'vol';
   shaniLaad(); shaniAmLaad(); shaniStemLaad();
-  shani.am = { soort, rit: !!rit, stap: 'laad', t: 3, inHand: false, los: false, V: null, vang: [], gezien: false, brom: null };
+  shani.am = { soort, modus, rit: modus === 'vol', stap: 'laad', t: 3, inHand: false, los: false, V: null, vang: [], gezien: false, brom: null };
 }
 function shaniAmKlaar(){ return !!SHANI_AM.data && ['amPraat', 'amStudeer', 'amRitueel'].every(k => shaniVarLaad(k)) && imgReady(shaniAmItem().im); }
 function shaniAmItem(){ return SHANI_AM.item[SHANI_AM.soort[shani.am.soort].item]; }
@@ -49987,15 +49991,22 @@ function shaniAmStap(dt){
   }
   shaniAnimStap(dt);
   if (M.stap === 'geef'){ praatAan(); if (M.inHand && shani.anim === 'amPraat'){ M.stap = 'praat1'; M.t = SHANI_AM.praat1; shaniStem('amBekijk', true); } return; }
-  if (M.stap === 'praat1'){ praatAan(); if ((M.t -= dt) <= 0){ M.stap = 'studeer'; shani.na = 'amStudeer'; M.gezien = false; } return; }
+  if (M.stap === 'praat1'){ praatAan(); if ((M.t -= dt) <= 0 && !shaniPraatNu()){ M.stap = 'studeer'; shani.na = 'amStudeer'; M.gezien = false; } return; }
   if (M.stap === 'studeer'){
     if (shani.anim === 'amStudeer') M.gezien = true;
-    else if (M.gezien){ M.stap = 'praat2'; M.t = SHANI_AM.praat2; praatAan(); shaniStem(M.rit ? 'amVol' : 'amSlaapt', true); }
+    else if (M.gezien){
+      const item = SHANI_AM.soort[M.soort].item;
+      M.stap = 'praat2'; M.t = SHANI_AM.praat2; praatAan();
+      shaniStem(M.rit ? 'amVol' : M.modus === 'eerst' ? 'amEerst_' + item : 'amSlaapt', true);
+      if (M.modus === 'eerst') shani.zegT = Math.max(shani.zegT, 9);   // lang: de hele tekst blijft staan
+      M.binden = M.modus === 'eerst' && item === 'slang';   // daarna "bound to" (de keuze maakt nu de sandboxknop)
+    }
     return;
   }
   if (M.stap === 'praat2'){
     praatAan();
-    if ((M.t -= dt) > 0) return;
+    if ((M.t -= dt) > 0 || shaniPraatNu()) return;   // ze praat haar zin uit
+    if (M.binden){ M.binden = false; M.t = 1.2; shaniStem('amGebonden_' + M.soort, true); return; }
     if (M.rit){ M.stap = 'ritueel'; shani.na = 'amRitueel'; M.gezien = false; }
     else { M.stap = 'terug'; shaniAmVlieg(false); shani.na = 'idle'; }
     return;
@@ -51405,7 +51416,9 @@ const SHANI_STEM = {
   geengoud: ['geengoud'], afscheid: ['afscheid'], lach: ['lach'], zucht: ['zucht'], neurie: ['neurie'],
   boos: ['boos_watchout'],     // boos naar het kind (variatie boos), Tom 20-12-2026
   // het amulet (SHANI_AM; ElevenLabs, Tom 20-12-2026)
-  hmm: ['amulet_hmm'], amBekijk: ['amulet_bekijk'], amSlaapt: ['amulet_slaapt'], amVol: ['amulet_vol'], amWakker: ['amulet_wakker'],
+  hmm: ['amulet_hmm'], amBekijk: ['amulet_bekijk'], amSlaapt: ['amulet_slaapt', 'amulet_nietvol'], amVol: ['amulet_vol'], amWakker: ['amulet_wakker'],
+  amEerst_slang: ['amulet_eerst_slang'], amEerst_schorpioen: ['amulet_eerst_schorpioen'],
+  amGebonden_zwart: ['amulet_gebonden_zwart'], amGebonden_knock: ['amulet_gebonden_knock'], amGebonden_fosfor: ['amulet_gebonden_fosfor'],
   amSpreuk_slang: ['amulet_spreuk_slang'], amSpreuk_schorpioen: ['amulet_spreuk_schorpioen'],
   // nog niet gemaakt: niet laden (geen 404), alleen de tekst; haal een naam hier weg zodra zijn mp3 in sounds/shani/ staat
   komt: [],
@@ -51417,7 +51430,13 @@ const SHANI_STEM = {
     amulet_hmm: 'Hmmm...', amulet_bekijk: 'Ah... let me see that.', amulet_slaapt: 'It sleeps. Bring it what it hungers for.',
     amulet_vol: 'Yes. It has drunk enough. Now hush, child.', amulet_spreuk_slang: 'Roho ya nyoka... amka. Damu yako... ngao yake.',
     amulet_spreuk_schorpioen: 'Roho ya nge... amka. Sumu yako... ngao yake.',
-    amulet_wakker: 'There. It is awake now. Wear it, and their poison will find no way into you.'
+    amulet_wakker: 'There. It is awake now. Wear it, and their poison will find no way into you.',
+    amulet_nietvol: 'Not yet. I can feel it, still hungry. Go on, it is close.',
+    amulet_eerst_slang: 'A serpent ward, and it sleeps. Old hands carved this, child. It wants the essence of the snake it will guard you from. Which one? The Nightfang, the Moonwind Viper, or the Stoneglow?',
+    amulet_eerst_schorpioen: 'A scorpion ward, cold as a stone at night. It sleeps, but it is not dead. Hunt scorpions, and every one you strike down will feed it. When it is full, come back to me.',
+    amulet_gebonden_zwart: 'Then it is bound to the Nightfang. Hunt them. The ward will drink what they leave behind.',
+    amulet_gebonden_knock: 'Then it is bound to the Moonwind Viper. Hunt them. The ward will drink what they leave behind.',
+    amulet_gebonden_fosfor: 'Then it is bound to the Stoneglow. Hunt them. The ward will drink what they leave behind.'
   },
   sfeer: [14, 30],             // zoveel s tussen haar neuriën, lachje of zucht, als je bij haar in de buurt bent
   sfeerZak: ['neurie', 'neurie', 'lach', 'zucht'],   // in rust (lopend neuriet ze altijd)
