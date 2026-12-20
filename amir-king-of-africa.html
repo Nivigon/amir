@@ -2527,8 +2527,9 @@
         <button data-sbgroep="kooiman">3 kooimannen</button>
         <button data-sbgroep="hyena1">3 hyena's</button>
         <button data-sbgroep="groen">4 zandslangen</button>
+        <button data-sbgroep="kruisboogbandiet">3 kruisboogbandieten</button>
         <button id="sbscheid" class="on">Uit elkaar</button>
-        <span class="hint">zet een groep van dezelfde soort op precies dezelfde plek neer. Uit elkaar aan: ze glijden uit elkaar, zodat je ziet dat het er meer zijn, maar wie in zijn aanval zit (de sprong van de schildbandiet, de smash van de kooiman, de uitval van de hyena, de beet van de slang) blijft staan en de ander schuift. Uit: ze staan op elkaar, zoals het was</span>
+        <span class="hint">zet een groep van dezelfde soort op precies dezelfde plek neer. Uit elkaar aan: ze glijden uit elkaar, zodat je ziet dat het er meer zijn, maar wie in zijn aanval zit (de sprong van de schildbandiet, de smash van de kooiman, de uitval van de hyena, de beet van de slang, het schot van de kruisboogbandiet) blijft staan en de ander schuift. Kruisboogbandieten schuiven maar een klein stukje en nooit buiten schootsafstand: de voorste blijft staan, en ze blinken net na elkaar. Uit: ze staan op elkaar, zoals het was</span>
       </div>
       <div class="row">
         <label>Tickets</label>
@@ -66726,7 +66727,7 @@ function updateKruisboog(s, dt, plats, cliff){
     return;
   }
   s.kwijtT = 0;
-  if (Math.abs(doel - s.hoek) <= KRB.raak && !mpRustAan(s) && krbBaanVrij(s, s.hoek)){ s.state = 'slot'; s.slotT = 0; s.zoek = false; }
+  if (Math.abs(doel - s.hoek) <= KRB.raak && !mpRustAan(s) && !krbBuurSlot(s) && krbBaanVrij(s, s.hoek)){ s.state = 'slot'; s.slotT = 0; s.zoek = false; }
 }
 function updateKruisbogen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
@@ -66735,6 +66736,52 @@ function updateKruisbogen(dt, plats, cliff){
     updateKruisboog(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (s.state === 'weg') kruisbogen.splice(i, 1);
   }
+  scheidMobs(kruisbogen, KRB_SCHEID * CHAR_H * amirSchaal(), krbScheidMove, dt, plats, cliff, krbScheidHouding);
+}
+// ---- kruisboogbandieten uit elkaar (KRB_SCHEID) ----
+// Twee schutters die naar dezelfde rand lopen, kwamen op precies dezelfde plek: je zag er een. Ze schuiven nu een
+// klein stukje uit elkaar, maar schieten blijft voorgaan: wie nog loopt, loopt erdoor (niemand houdt een ander buiten
+// bereik), de voorste (het dichtst bij Amir) staat vast en de achterste schuift naar achteren, nooit verder dan
+// KRB_SCHEID_MAX van Amir, nooit uit beeld (met inBeeld) en nooit achter een wand die zijn baan dichtzet. Kan hij niet
+// verder, dan staan ze deels over elkaar. Zie notities/scheiden.md.
+const KRB_SCHEID      = 0.6;    // zo ver (in Amir) gaan twee mikkende schutters uit elkaar: twee koppen, twee kruisbogen
+const KRB_SCHEID_MAX  = 1180;   // verder dan dit (wereld-px van Amir) schuift de achterste niet: binnen KRB.see, met marge
+const KRB_SCHEID_SLOT = 0.15;   // blinkt een buurman net (korter dan dit), dan wacht hij even met zijn eigen slot: twee schoten, geen dubbel
+function krbScheidLos(s){        // doet hij mee aan de scheiding (stilstaand, levend, niet in de hoorn of blind)?
+  return s.state !== 'dood' && s.state !== 'weg' && s.state !== 'loop' && !s.zoek && !s.hang
+    && !(s.verblind > 0) && !krbOntwijkt(s);
+}
+function krbScheidHouding(s){
+  if (!krbScheidLos(s)) return 2;                      // lopend, op zoek naar een vrije baan, blind, dood: langs hem heen
+  if (s.state === 'slot') return 1;                   // het blinken staat vast: de richting en de punt liggen dan vast
+  // de voorste van zijn groepje (niemand die meedoet staat dichter bij Amir, binnen de afstand) staat vast
+  // (staan ze precies even ver, dan telt de volgorde in de lijst, anders stond iedereen vast en schoof niemand)
+  const gap = KRB_SCHEID * CHAR_H * amirSchaal(), mijn = Math.abs(playerX() - s.x), si = kruisbogen.indexOf(s);
+  for (let i = 0; i < kruisbogen.length; i++){
+    const o = kruisbogen[i];
+    if (o === s || !krbScheidLos(o) || Math.abs((o.base || 0) - (s.base || 0)) > MOB_SCHEID_HOOG) continue;
+    const zijn = Math.abs(playerX() - o.x);
+    if (Math.abs(o.x - s.x) < gap && (zijn < mijn - 0.5 || (Math.abs(zijn - mijn) <= 0.5 && i < si))) return 0;
+  }
+  return 1;
+}
+// de move van de scheiding: krbMove, maar niet verder dan KRB_SCHEID_MAX van Amir, niet uit beeld en niet waar
+// zijn baan dichtzit (anders ging hij weer lopen en duwde de scheiding hem terug)
+function krbScheidMove(s, stap, plats, cliff){
+  const oud = s.x, nx = s.x + stap, verder = Math.abs(playerX() - nx) > Math.abs(playerX() - oud);
+  if (verder && Math.abs(playerX() - nx) > KRB_SCHEID_MAX) return false;
+  if (!krbMove(s, stap, plats, cliff)) return false;
+  if ((s.inBeeld && !krbInBeeld(s)) || (s.state === 'mik' && !krbBaanVrij(s, s.hoek))){ s.x = oud; return false; }
+  return true;
+}
+// blinkt een buurman net (zie KRB_SCHEID_SLOT)? Dan wacht deze nog met zijn slot
+function krbBuurSlot(s){
+  if (!mobScheidAan) return false;
+  const gap = KRB_SCHEID * CHAR_H * amirSchaal() * 2;
+  for (const o of kruisbogen)
+    if (o !== s && o.state === 'slot' && o.slotT < KRB_SCHEID_SLOT && Math.abs(o.x - s.x) < gap
+        && Math.abs((o.base || 0) - (s.base || 0)) <= MOB_SCHEID_HOOG) return true;
+  return false;
 }
 // soort: 'zwaai' (de lage zwaai), 'worp' (de geworpen speer) of 'steek' (een steek of het mes)
 function hitKruisboog(s, soort){
@@ -83055,7 +83102,9 @@ function loop(now){
     // ---- de kruisboogbandieten -------------------------------------------
     {
       const boutLen = KRB_PIJL.len * CHAR_H * scale;
-      for (const s of kvLaagLijst(kruisbogen, kvLaag)){
+      // de verste eerst, de voorste (het dichtst bij Amir) als laatste: die staat er dan voor (KRB_SCHEID)
+      const amirX = playerX(), krbVolg = kvLaagLijst(kruisbogen, kvLaag).slice().sort((a, b) => Math.abs(amirX - b.x) - Math.abs(amirX - a.x));
+      for (const s of krbVolg){
         prooiGloedS = s.prooi || kovuGloedS(s) ? s : null;   // prooi van een Pathfinder-speer: een rode rand om zijn silhouet (prooiGloed); Kovu: een groene
         if (achterMasker(s.x, s.base)) continue;
         const k = krbDrawScale();
@@ -93716,7 +93765,7 @@ sbMkillBtn.onclick = () => {
 };
 sandboxEl.querySelectorAll('button[data-spawn]').forEach(b => b.onclick = () => sbSpawn(b.dataset.spawn));
 // een groep van een soort op dezelfde plek (sbSpawn kiest elke keer dezelfde x), om het uit elkaar gaan te bekijken
-const SB_GROEP_N = { bandiet: 4, schildman: 3, kooiman: 3, hyena1: 3, groen: 4 };
+const SB_GROEP_N = { bandiet: 4, schildman: 3, kooiman: 3, hyena1: 3, groen: 4, kruisboogbandiet: 3 };
 sandboxEl.querySelectorAll('button[data-sbgroep]').forEach(b => b.onclick = () => {
   const k = b.dataset.sbgroep;
   for (let i = 0; i < (SB_GROEP_N[k] || 3); i++) sbSpawn(k);
