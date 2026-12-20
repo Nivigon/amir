@@ -63936,7 +63936,7 @@ const KOOI_BANG = {
   // vterug / vloop: achteruit en naar voren in de vechthouding; bidle: wachten; vfluit: van de vechthouding naar de
   // fluitpose; fluit: inademen en hard blazen; vecht: terug naar de vechthouding
   sets: ['bidle', 'fluit', 'vecht', 'vfluit', 'vloop', 'vterug', 'dood_bang'],
-  fps: { bidle: 24, fluit: 30, vecht: 40, vfluit: 40, vloop: 22, vterug: 22, dood_bang: 24 },
+  fps: { bidle: 24, fluit: 37, vecht: 48, vfluit: 48, vloop: 22, vterug: 22, dood_bang: 24 },   // het fluiten (vfluit, fluit, vecht) iets sneller (Tom, 20-12-2026)
   vstap: 6.0,          // root motion van vloop / vterug: canvas-px per frame (uit sprites.json)
   fluitFrame: 49,      // het frame van fluit waarop hij hard blaast: het fluitje en de bandiet (uit sprites.json)
   afstand: 0.4,        // zijn plek: zijn afstand tot Amir, als deel van de zichtbare breedte (aan de rand, in beeld)
@@ -63945,7 +63945,12 @@ const KOOI_BANG = {
   roepElke: 7,         // na het eerste fluitje fluit hij om de zoveel seconden opnieuw
   maxBan: 2,           // hooguit zoveel bandieten van hem tegelijk in leven
   tekstT: 1.4,         // zo lang staat zijn roep boven zijn hoofd
-  wrak: { val: 0.45, lig: 2.6, weg: 0.7, kantel: 0.55, wip: 0.35 },   // het wrak: omvallen, blijven liggen, vervagen (s), kantelhoek (rad), opwip (deel kooihoogte)
+  wrak: { val: 0.45, lig: 2.6, weg: 0.7, kantel: Math.PI / 2, wip: 0.35,   // kantel: helemaal op zijn zij, plat op de grond (Tom, 20-12-2026)   // het wrak: omvallen, blijven liggen, vervagen (s), kantelhoek (rad), opwip (deel kooihoogte)
+          maat: 0.8 },    // de platen (kooi.png, kooi_kapot.png) zijn groter dan de kooi die hij in zijn slag heft: zo is het wrak even groot (20-12-2026)
+  // de kooi zelf als raakvak (Tom, 20-12-2026): een slag op de kooi klinkt af op het ijzer (kooiAfweerTik), alleen een
+  // schildbreker slaat hem kapot. Canvas-px voor zijn voeten (van, tot) en de hoogte, gemeten in duw_00 (de losse
+  // kooilaag, KOOI_DUW_KOOI) en smash_25 tot het eind van de slag (de kooi ligt voor hem)
+  vak: { duw: { van: 247, tot: 440, hoog: 300 }, slag: { van: 141, tot: 371, hoog: 195 } },
 };
 let kooiWrakImg = null;
 const kooiWrakken = [];                                   // de wrakken op de grond: { x, base, face, t }
@@ -63960,6 +63965,14 @@ function brekerNu(j){
   if (sandbox) return true;
   if (stokAan()) return true;
   return j ? j.blauw === 'piercer' : speerBlauw === 'piercer';
+}
+// waar de kooi staat (KOOI_BANG.vak): bij het duwen voor hem, in de slag vanaf de klap op de grond voor hem. Anders
+// null: in de zwaai zelf en in zijn herstel is alleen zijn lijf (nbox) het raakvak, zoals altijd
+function kooiKooiVak(s, bodyX, voeten, kS){
+  const v = s.state === 'duw' ? KOOI_BANG.vak.duw : (s.state === 'smash' && s.frame >= KOOI.impact) ? KOOI_BANG.vak.slag : null;
+  if (!v) return null;
+  const a1 = bodyX + s.face * v.van * kS, a2 = bodyX + s.face * v.tot * kS;
+  return { l: Math.min(a1, a2), r: Math.max(a1, a2), t: voeten - v.hoog * kS, b: voeten };
 }
 // de kooi slaat in elkaar: het wrak gaat de grond op waar de kooi stond, en hij loopt bang achteruit
 // heel (19-12-2026, Tom): een gewone treffer in zijn venster laat de kooi heel vallen; alleen de schildbreker deukt hem
@@ -64093,7 +64106,7 @@ function kooiWrakTeken(groundY, scale, cx){
   for (const k of kooiWrakken){
     const img = k.heel ? kooiKooiImg : kooiWrakImg;       // heel gevallen (gewone treffer) of in elkaar gedeukt (schildbreker)
     if (!img || !imgReady(img)) continue;
-    const w = img.naturalWidth * kS, h = img.naturalHeight * kS;
+    const w = img.naturalWidth * kS * W_.maat, h = img.naturalHeight * kS * W_.maat;
     const p = Math.min(1, k.t / W_.val), e = 1 - Math.pow(1 - p, 3);
     const hop = Math.sin(Math.PI * Math.min(1, p * 1.4)) * W_.wip * h * (1 - p);
     const a = k.t < W_.val + W_.lig ? 1 : Math.max(0, 1 - (k.t - W_.val - W_.lig) / W_.weg);
@@ -64102,8 +64115,10 @@ function kooiWrakTeken(groundY, scale, cx){
     ctx.globalAlpha = a * 0.92;
     ctx.translate(x, y - hop);
     if (k.face === 1) ctx.scale(-1, 1);                   // het wrak in de kijkrichting van de kooiman, net als de kooi
-    // kantelt om zijn verre onderhoek (van Amir af: in de tekening rechts, want de kooiman kijkt naar links)
-    ctx.translate(w * 0.5, 0); ctx.rotate(e * W_.kantel); ctx.translate(-w * 0.5, 0);
+    // kantelt om zijn verre onderhoek (van Amir af: in de tekening rechts, want de kooiman kijkt naar links) tot hij
+    // plat op zijn zij ligt, de bodem naar Amir zoals in zijn slag; schuift onderwijl een halve kooihoogte terug naar
+    // waar hij stond, zodat hij niet onder de voeten van de kooiman belandt
+    ctx.translate(w * 0.5 - e * h * 0.5, 0); ctx.rotate(e * W_.kantel); ctx.translate(-w * 0.5, 0);
     ctx.drawImage(img, -w * 0.5, -h, w, h);
     ctx.restore();
   }
@@ -64605,11 +64620,11 @@ function kooiRaakbaar(s){
 const KOOI_KAATS_VOOR   = 110;   // de neergeslagen speer belandt zoveel canvas-px voor de kooiman (een klein stukje)
 const KOOI_KAATS_WIEBEL = 0.5;   // en stuitert licht uit als hij neerkomt
 function kooiAfweerTik(s, wx, sy){ banClang(s.x); banVonk(wx, sy); }   // de kooi vangt het af: alleen de clang en de vonk
-function kooiKaatsSpeer(s){
+function kooiKaatsSpeer(s, voor){
   if (s.state === 'smash' && s.frame < KOOI.impact) s.snel = true;     // midden in de slag: versnel, hij mept de speer neer
   banClang(s.x);
   const naarJe = Math.sign(playerX() - s.x) || s.face;                 // Amir is aan de naarJe-kant; 'voor hem' = die kant op
-  const kx = s.x + naarJe * KOOI_KAATS_VOOR * kooiScale();             // een klein stukje voor de kooiman
+  const kx = s.x + naarJe * (voor || KOOI_KAATS_VOOR) * kooiScale();   // een klein stukje voor de kooiman (of voor zijn kooi)
   losseSperen.push({ x: kx, h: terrainH(kx), zij: 1, soort: 'eigen', blauw: speerBlauw, wiebel: KOOI_KAATS_WIEBEL });
   jav = null; javLost = 0; spearX = null; spearH = null;
 }
@@ -81521,6 +81536,10 @@ function loop(now){
         vijandHpBalk(bodyX, nbox.t, s, scale);           // het health-balkje boven zijn hoofd (met hpBalk)
         kooiRoepTekst(bodyX, nbox.t, s, scale);          // "Get him!" terwijl hij wijst (KOOI_BANG)
         const breekbaar = s.kapot && !s.kooiWeg;         // KOOI_BANG: een schildbreker op de kooi breekt hem meteen
+        const kbox = breekbaar ? kooiKooiVak(s, bodyX, voeten, kS) : null;   // de kooi zelf: een slag erop klinkt af op het ijzer
+        const kVak = KOOI_BANG.vak[s.state === 'duw' ? 'duw' : 'slag'];
+        const kVonkX = () => s.x + s.face * kVak.van * kS, kVonkY = () => voeten - kVak.hoog * kS * 0.55;   // de vonk op de kant van de kooi naar Amir
+        const kTik = () => kooiAfweerTik(s, kVonkX(), kVonkY());
         if (s.verblind > 0) stofTeken(bodyX, nbox.t, s, scale);   // blind van het stof: sterretjes om zijn hoofd
         // zolang hij slaat en nog niet openligt is zijn lijf zelf een gevaar, op de grond en in de lucht:
         // loop je er tijdens de slag doorheen, dan raakt de kooi je en zet de terugstoot je terug. Zo kom je
@@ -81553,7 +81572,9 @@ function loop(now){
         if (showBoxes){
           ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2;
           ctx.strokeStyle = raak ? '#7fd4ff' : '#888';   // grijs = gepantserd, blauw = raakbaar
-          ctx.strokeRect(nbox.l, nbox.t, nbox.r - nbox.l, nbox.b - nbox.t); ctx.restore();
+          ctx.strokeRect(nbox.l, nbox.t, nbox.r - nbox.l, nbox.b - nbox.t);
+          if (kbox){ ctx.strokeStyle = '#c9c9c9'; ctx.setLineDash([6, 4]); ctx.strokeRect(kbox.l, kbox.t, kbox.r - kbox.l, kbox.b - kbox.t); }   // de kooi (KOOI_BANG)
+          ctx.restore();
         }
         if (s.inv > 0) continue;                        // net geraakt: even met rust laten
         // de speerpunt (stoot): alleen raak als hij openligt, anders ketst hij af op de kooi
@@ -81563,11 +81584,14 @@ function loop(now){
           const tipY = y + steekY() * scale;
           const reach = steekR() * scale;
           const inBox = steekOver(tipX, reach, pcx, nbox) && steekOverY(tipY, reach, nbox);
+          const inKooi = !!kbox && !atkMes && steekOver(tipX, reach, pcx, kbox) && steekOverY(tipY, reach, kbox);
           if (inBox && raak){
             if (atkMes){ if (mesAfweer(s, 'kooiman')) swingUsed = true; continue; }
             if (slagEen(s)) stokRaakKlap(hitKooiman(s)); continue;
-          } else if (inBox && breekbaar && !atkMes && brekerNu()){   // de schildbreker op de kooi: hij breekt (KOOI_BANG)
+          } else if ((inBox || inKooi) && breekbaar && !atkMes && brekerNu()){   // de schildbreker op de kooi: hij breekt (KOOI_BANG)
             swingUsed = true; stokRaakKlap(true); kooiBreek(s); continue;
+          } else if (inKooi){                            // de stoot op de kooi zelf: afgeketst op het ijzer (KOOI_BANG)
+            swingUsed = true; kTik(); continue;
           } else if (inBox && s.duel && !atkMes){        // buiten zijn herstel dekt de kooi hem: de stoot klinkt af (clang)
             swingUsed = true; kooiAfweerTik(s, s.x + (playerX() < s.x ? -1 : 1) * lhalf, voeten - KOOI_LIJF.hoog * kS * 0.5); continue;
           }
@@ -81582,8 +81606,17 @@ function loop(now){
           else { javHitEnemy(); puffWorld(bodyX + s.face * 40 * kS, 4, 0, 0.6, s.base || 0); }
           continue;
         }
+        if (kbox && javRaakt(kbox, s)){                  // de speer op de kooi zelf (KOOI_BANG): de Shield Piercer breekt hem, anders ketst hij af
+          if (brekerNu(jav)){ javHitEnemy(); kooiBreek(s); }
+          else { kooiKaatsSpeer(s, kVak.tot + 40); banVonk(kVonkX(), kVonkY()); }   // de clang zit in kooiKaatsSpeer; de speer valt voor de kooi
+          continue;
+        }
         // lage zwaai: één keer per zwaai, alleen raak in zijn herstel; daarbuiten dekt de kooi hem (de afweer-tik)
-        if (s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'kooiman'), nbox)){
+        const zKooi = !!kbox && s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'kooiman'), kbox);
+        if (zKooi && !(raak && hitBy(zwaaiVak(swbox, 'kooiman'), nbox))){   // de lage zwaai op de kooi zelf (KOOI_BANG)
+          s.sweptId = sweepId;
+          if (brekerNu()) kooiBreek(s); else kTik();
+        } else if (s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'kooiman'), nbox)){
           if (raak){ s.sweptId = sweepId; hitKooiman(s); }
           else if (breekbaar && brekerNu()){ s.sweptId = sweepId; kooiBreek(s); }   // de schildbreker op de kooi (KOOI_BANG)
           else if (s.duel){ s.sweptId = sweepId; kooiAfweerTik(s, s.x + (playerX() < s.x ? -1 : 1) * lhalf, voeten - KOOI_LIJF.hoog * kS * 0.4); }
