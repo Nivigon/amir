@@ -21,6 +21,9 @@ De masker-grenzen worden per vlak op tint en verzadiging gezocht (de zwarte cont
 verzadiging, valt er vanzelf buiten en blijft dus zwart). Er wordt niet in de lijnen uitgelopen.
 In de bron is de broek nog groen, dus het geel is alleen de kooi, geen kleding.
 
+Ook de duw-set (`duw`, alleen de man, zonder kooi) gaat zo om. Een set los omkleuren:
+    python3 tools/kooiman_kleur.py duw
+
 Verandert een bronframe, draai dit opnieuw, en daarna:
     python3 tools/gen-klein.py
     python3 tools/gen-offline-manifest.py
@@ -34,7 +37,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BRON = os.path.join(ROOT, 'enemies/kooiman/bron')
 UIT  = os.path.join(ROOT, 'enemies/kooiman')
-SETS = ('drag', 'smash', 'recovery', 'stomp', 'hatch', 'stomp_out', 'dood', 'parry', 'struggle')
+SETS = ('drag', 'smash', 'recovery', 'stomp', 'hatch', 'stomp_out', 'dood', 'parry', 'struggle', 'duw')
 
 
 # ---------------------------------------------------------------- kleurruimte (uit slang_kleur.py)
@@ -132,8 +135,9 @@ def maak(beeld):
 
 def main():
     n = 0
-    for setnaam in SETS:
-        for f in sorted(glob.glob(os.path.join(BRON, setnaam, '*.png'))):
+    sets = sys.argv[1:] or SETS                     # los een set omkleuren: python3 tools/kooiman_kleur.py duw
+    for setnaam in sets:
+        for f in sorted(glob.glob(os.path.join(BRON, setnaam, setnaam + '_*.png'))):
             dst = os.path.join(UIT, setnaam, os.path.basename(f))
             maak(Image.open(f)).save(dst)
             n += 1

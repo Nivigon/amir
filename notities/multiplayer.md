@@ -819,11 +819,11 @@ krijgen; elke Start loot opnieuw, een herstart met Shift+O speelt dezelfde map. 
 
 Op verzoek van de opdrachtgever: op Ishmul is de winkel geen kamer met een fade meer, maar de Water Court (de opbouw van Stad 18,
 "the Shop Court") die rechts naast de straat opengaat. Hij zit altijd in `MP_ISHMUL_LEVEL` (gevels 3 tot 5, de geul met de stenen
-brug, het aquaduct, de castellum, de ommuurde tuin, de poort dicht op 7250), maar achter de rand (grens 200, de camera kijkt er niet voorbij). Ishmul
+brug, het aquaduct, de castellum, de ommuurde tuin, de poort dicht op 6940), maar achter de rand (grens 200, de camera kijkt er niet voorbij). Ishmul
 zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonplekken) zijn dezelfde, alleen eindigt het plein nu op
 140 in plaats van 600, met daarachter de opstapjes van de Water Court.
 
-- **Open** (`mpcWinkelIn` op Ishmul): `wcOpen` zet `rechtsWall` op `WC.rechts` (7270) en `randZicht` op 780. De camera blijft die van Ishmul, en Ishmul heeft `camKlem` (op verzoek, 07-12-2026, net als Stad 18): Amir staat in de outskirts, op het plein en op het hof even hoog in beeld, met overal evenveel lucht. Zonder `camKlem` stond hij op het plein en het hof (h 84 en 140) hoger in beeld dan in de outskirts (h 0), omdat de camera pas boven `klimLift` meeklimt. Geen
+- **Open** (`mpcWinkelIn` op Ishmul): `wcOpen` zet `rechtsWall` op `WC.rechts` (6960) en `randZicht` op 780. De camera blijft die van Ishmul, en Ishmul heeft `camKlem` (op verzoek, 07-12-2026, net als Stad 18): Amir staat in de outskirts, op het plein en op het hof even hoog in beeld, met overal evenveel lucht. Zonder `camKlem` stond hij op het plein en het hof (h 84 en 140) hoger in beeld dan in de outskirts (h 0), omdat de camera pas boven `klimLift` meeklimt. Geen
   fade: wie leeft blijft staan, wie dood was staat op op de brug (`WC.brug`, met een fade). De voorwaarden zijn die van de winkel
   (`naarWinkel`, de baaskist eerst leeg met "Empty the veteran's chest first").
 - **Het bord** (`#wcbord`, `wcBordToon` uit `pvpStap`): "The water court is open", "You must go" en een pijl naar rechts, zolang je
@@ -839,7 +839,7 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
   Zijn stem (`sounds/stadswacht/`, `wachtGeluid`): de groet in het Bambara bij de eerste E (`groet` of `groet_ochtend`, bij Clear night
   `groet_avond`), `welkom` als je de Water Court binnenkomt, `nietklaar` bij Ready als het team nog niet klaar is, `watching` als
   iedereen klaar is of je alleen speelt.
-- **De poortwacht**: een tweede stadswacht (rol `poort`) op `WC.poortX` (7050), voor de dichte stadspoort aan het eind. E
+- **De poortwacht**: een tweede stadswacht (rol `poort`) op `WC.poortX` (6740), voor de dichte stadspoort aan het eind. E
   (`wachtPoortE`): hij praat, zegt `spionnen`, `watching` of de groet (knikkerzak), en zijn wolkje zegt "At this moment you can't
   go further into Ishmul" (`wachtPoortTeken`).
   Ready kan alleen bij de guard (op verzoek, 07-12-2026): het winkelscherm heeft hier geen Ready-knop en R doet niets
@@ -870,11 +870,14 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
   tegen gevel 3 een aanbouw met de kelder van voren (`lv.kelderVoor`, `KVOOR`, zie `notities/kelder-voor.md`). De kelder is
   dicht; alleen de designer gaat erin met E, naar de kamer `WC.kelder` (-27000 tot -29200), met een boogdeur naar de winkel van Duka (voor de toonbank). Stad 18 (`STAD_18`) heeft de oude maten nog.
 - **De ommuurde tuin** (op verzoek, 19-12-2026, uit de proef Stad 22, zie "Stad 22: de ommuurde tuin" in `notities/stad.md`): tussen
-  de castellum en de stadspoort de tuin in twee platen (`wh_tuin_diepte` en `wh_tuin` op 5526, Stad 22 plus 400). De poort ging
-  1400 verder: `pleinpoorten` 7250, `WC.rechts` 7270, de terrassen en de grondsoort tot 8400, `ARN_COOP.wcPoort` 7250 en `terug`
-  6700, de pot voor de oude poort weg, het gebied van de dadelverkoper tot 6800. De poortwacht (`WC.poortX` 7050) staat niet zoals
-  in Stad 22 naast de tuin (daar 870 voor de poort) maar 200 voor de poort, zoals altijd op Ishmul: anders takelt het hek voor de
-  arena op buiten beeld. `mptest.js --arena` kijkt de terugkeer nu na tegen `ARN_COOP.terug` (eerst vast 4700).
+  de castellum en de stadspoort de tuin in twee platen (`wh_tuin_diepte` en `wh_tuin`). De poort ging eerst 1400 verder
+  (19-12-2026) en op verzoek (20-12-2026) weer 310 terug, zodat het stuk achterste muur tussen de castellum en de voorste
+  tuinmuur half zo lang werd: `pleinpoorten` 6940, `WC.rechts` 6960, de terrassen en de grondsoort tot 8400, `ARN_COOP.wcPoort`
+  6940 en `terug` 6390, de pot voor de oude poort weg, het gebied van de dadelverkoper tot 6490. De tuin heeft geen vaste plek
+  meer: met `tegenPoort: 6940` sluit de achterste muur aan op de linkertoren van de poort, en met `totX: 4830` loopt hij links
+  door tot achter de castellum (zie TEGENPOORT in `notities/stad.md`). De poortwacht (`WC.poortX` 6740) staat niet zoals in
+  Stad 22 naast de tuin maar 200 voor de poort, zoals altijd op Ishmul: anders takelt het hek voor de arena op buiten beeld.
+  `mptest.js --arena` kijkt de terugkeer na tegen `ARN_COOP.terug` (eerst vast 4700).
 - Niet meegenomen uit Stad 18: de lopers en de dadelverkoper.
 - **De muziek** (`WC_MUZ`, `wcMuz`, `wcMuzStap`, `wcMuzBinnen`; op verzoek, 07-12-2026): wie de Water Court in loopt (voorbij de
   guard, `WC.dorpX`) hoort Ishmul Water Court (`music/watercourt.mp3`), wie terug is op de straat van Ishmul (`wcInIshmul`) weer de
