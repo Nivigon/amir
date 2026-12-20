@@ -64302,7 +64302,7 @@ const MOB_SCHEID_HOOG = 40;   // scheelt hun vloer meer dan dit, dan staan ze ni
 // 1 hij staat (in zijn aanval): hij wordt niet geduwd, de ander krijgt de hele duw, en 2 hij is uitgeschakeld
 // (verdoofd, blind, in zijn terugstoot): dan geen scheiding met hem, de ander loopt gewoon langs hem heen.
 // Anders duwde een rennende bandiet een gestunde maat voor zich uit naar Amir toe en kon hij hem nooit inhalen.
-function scheidMobs(list, gap, move, dt, plats, cliff, houding){
+function scheidMobs(list, gap, move, dt, plats, cliff, houding, paar){   // paar(a, b): false = deze twee lopen langs elkaar heen
   if (!mobScheidAan) return;                       // de sandbox kan het uitzetten (Uit elkaar), om het verschil te zien
   if (ticketKeuzeNu() && duoKeuze.tkScheid === 'uit') return;   // en het keuzescherm van Test 96 (het aanvalsticket)
   const ease = Math.min(1, MOB_SCHEID_K * dt);
@@ -64323,6 +64323,7 @@ function scheidMobs(list, gap, move, dt, plats, cliff, houding){
       const ha = houding ? houding(a) : 0, hb = houding ? houding(b) : 0;
       if (ha === 2 || hb === 2) continue;          // een uitgeschakelde maat: langs hem heen
       if (ha === 1 && hb === 1) continue;          // allebei in hun aanval: niemand schuift
+      if (paar && !paar(a, b)) continue;
       const dir = d >= 0 ? 1 : -1;                 // b staat rechts van (of op) a
       const duw = (gap - afst) * 0.5 * ease;
       const fa = ha === 1 ? 0 : hb === 1 ? 2 : 1, fb = hb === 1 ? 0 : ha === 1 ? 2 : 1;
@@ -64344,6 +64345,10 @@ const SLANG_SCHEID = 0.75;    // de zandslang: plat en lang, dus wat dichter op 
 // niet mee (de ander loopt langs hem heen).
 // De kooiman: alleen slepen en duwen is los; de smash, de stamp, het openen, het herstel en de parade staan vast, anders
 // schoof de klapzone van de smash mee (die rekent vanaf s.x). Het duel met de vogel staat in zijn regie.
+// Een kooiman zonder kooi (KOOI_BANG) en een met kooi lopen langs elkaar heen: de eerste loopt achteruit naar de rand
+// en duwde de tweede anders seconden lang mee terug, tot ze over elkaar schoven en de duw de tweede ineens vlak voor
+// Amir zette (20-12-2026). Twee zonder kooi (of twee met) houden wel afstand.
+function kooiScheidPaar(a, b){ return !!a.kooiWeg === !!b.kooiWeg; }
 function kooiScheidHouding(s){
   if (s.verblind > 0 || s.stokStun > 0 || (kooiVries > 0 && s === kooiVriesS)) return 2;
   if (s.duel && !s.vogelGedaan) return 1;
@@ -65349,7 +65354,7 @@ function updateKooimannen(dt, plats, cliff){
     updateKooiman(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (s.state === 'weg') kooimannen.splice(i, 1);
   }
-  scheidMobs(kooimannen, KOOI_SCHEID * kooiScale(), kooiMove, dt, plats, cliff, kooiScheidHouding);
+  scheidMobs(kooimannen, KOOI_SCHEID * kooiScale(), kooiMove, dt, plats, cliff, kooiScheidHouding, kooiScheidPaar);
 }
 function updateKooiman(s, dt, plats, cliff){
   if (achterMasker(s.x, s.base) || s.sneakVast) return;                     // bevroren achter een masker dat er nog ligt
