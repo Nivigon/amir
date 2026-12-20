@@ -116,7 +116,8 @@ In Test 74 (`stokken: true`), de sandboxknop **Stokken**, en in Multiplayer als 
   Boven zijn health-balk staat dan STUNNED in geel, dat zacht naklopt en in de laatste 0,3 s vervaagt, en eronder een geel
   balkje dat in de duur van de stun leegloopt (`stunLabelTeken`, in `vijandHpBalk`).
 - Een spawn met `hp` (zonder aanvoerder) geeft een bandiet zoveel levens; Test 74 gebruikt de elite-garde met 5, zoals Co-op.
-- **Van de rand geslagen** (op verzoek van de opdrachtgever, 27 november 2026): blok, stun-counter, slag. Krijgt een bandiet
+- **Van de rand geslagen** (op verzoek van de opdrachtgever, 27 november 2026; sinds 20 december 2026 doet de stun-counter
+  het zelf, zie hieronder): blok, stun-counter, slag. Krijgt een bandiet
   die nog gestund is (`stokStun`) een gewone slag of stapslag, en ligt er binnen `STOK_RAND.bereik` (220, eerst 110) achter zijn hielen
   een ravijn of put (`gatOp`), dan krijgt hij genoeg terugstoot om de rand te halen (`stokRandDuw`, minstens `v` maal de
   afstand, en `rust` zodat hij niet meteen terugrent). Stuit hij op de rand (`banMove`), dan schuift hij erover, wipt even en
@@ -131,6 +132,13 @@ In Test 74 (`stokken: true`), de sandboxknop **Stokken**, en in Multiplayer als 
   ligt `FC_VAL.rust` stil en leeft nog. Alleen als hij beneden veilig neerkomt, anders blijft hij aan de rand staan. Gemeten
   in Stad 1 op de galerij van de toren (hoogte 870): gestund valt hij naar de straat en houdt zijn levens, niet gestund blijft
   hij boven.
+- **De stun zelf slaat hem eraf** (op verzoek, 20 december 2026): de stun-counter roept na het zetten van de stun meteen
+  `stokRandDuw` aan (in `stokTreffer`), dus ligt er binnen `STOK_RAND.bereik` achter zijn hielen een ravijn, put of de rand
+  van een galerij of dak, dan slaat de counter hem er al in of af, zonder slag erna. De terugstoot van de stun (1100) haalt
+  dat bereik ook zonder de extra duw. De slag erna doet het nog steeds, voor een gestunde bandiet die toch bij een rand
+  staat. Alleen de bandiet (de enige die de stun krijgt); de gewone counter (`Normal hit`) doet het niet. Nagemeten met een
+  proefrit: aan een ravijn op 60 en 200 px van de rand valt hij erin, op 400 px niet; in Stad 1 op de galerij van de
+  toren (870) valt hij op 60 en 180 px van de rand naar de straat en houdt zijn levens, op 400 px blijft hij boven.
 
 ## De punt zakt mee (18-11-2026)
 
