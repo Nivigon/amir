@@ -29,6 +29,8 @@
 //   node tools/mptest.js --duel --duelwinkel --spelers 2   het Duel met de winkel: allebei eerst in de winkel met het
 //                                        startbudget, kopen, Ready, de ronde; de aankopen mee naar ronde 2 met goud erbij;
 //                                        het stof verblindt de ander zonder schade, de grondklap van de ander raakt
+//   node tools/mptest.js --tassen --spelers 2   de tassen in Co-op: kopen op volgorde, Undo, ieder zijn eigen tas, het
+//                                        Hunter's Pack op de grond (E, weg bij de anderen), uit de kar, Equip (TASSEN, TASDROP)
 //   node tools/mptest.js --teamhud --stokken host  de portretjes van de teamgenoten linksboven: levens, dood en hun items
 //   node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang   de speer in Reinier van een gast
 //   node tools/mptest.js --ontwapen --spelers 2 --stokken gast --kaart ishmul --soorten reinier,slang   ontwapenen en aggro
@@ -43,12 +45,17 @@
 //   node tools/mptest.js --arena --spelers 2   de arena van Ishmul (ARN_COOP): via de arenapoort van de Water Court, Ready bij
 //                                        Mfalme Mchanga, de drie rondes, en terug naar de Water Court en Ishmul (--shots map)
 //   node tools/mptest.js ... --cb        met het Chromebook-profiel (de kleine spriteset): op een machine met weinig geheugen
+//                                        (--cb gast: alleen die spelers, de rest de grote set)
 //   node tools/mptest.js --geheim --kaart ishmul   het geheim van de winkel bij elke speler: Duka draait zich om en ieder
 //                                        springt over de toonbank (met --kiv eerst Kivuli, tot Duka terug is; met --schap
 //                                        springt hij als Duka bij het schap staat en sluipt hij gebukt naar het doek)
 //   node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast   Duka en Kovu: de gast en de host geven Duka de bijl,
 //                                        iedereen ziet de reeks, Kovu op het beeld waar de balk zijn hand verlaat
 //   node tools/mptest.js --zilverhart --stokken host   Silver Pride: de gast valt, de host legt het hart neer, de gast komt eruit
+//   node tools/mptest.js --kooiman --spelers 2 --soorten kooiman   de standaard-kooiman (KOOI_BANG) met een gast: de rol van de
+//                                        gast stuit op de kooi en de host slaat snel (een leven eraf), de gast breekt de kooi
+//                                        met en zonder Shield Piercer (heel of gedeukt, niet de schildbreker van de host), en
+//                                        de gast ziet het wrak vallen
 //   node tools/mptest.js --shove --spelers 2 --soorten bandiet   de shove van een gast: hij speelt hem zelf, de host duwt de
 //                                        bandiet terug, en de anderen zien de shove-frames (ook andersom, de host duwt)
 //   node tools/mptest.js --sperenzien --spelers 2      de speren van een ander: zijn soort in de hand, de soorten op zijn rug
@@ -78,6 +85,8 @@
 //                                        haperingen, de bytes en berichten per seconde over de lijn (per soort bericht), en een
 //                                        CPU-profiel met de functies die de meeste tijd kosten. Met --epkaart 0 of b3 een level
 //                                        van een Co-op episode in plaats van Survival (zonder de proef van --ep)
+//   node tools/mptest.js ... --hapert   een haperende lijn: frames van Amir hangen of mislukken de eerste keer
+//   (elk potje) meldt per venster en speler hoe vaak hij met een outfit toch in het oude tenue getekend werd (__tenue)
 //   node tools/mptest.js --huid ebony    iedereen met deze huidtint (HUID), als designer (dan heb je hem): met --profiel de lag
 //   node tools/mptest.js --hostfps 25,30 de host op 25 fps met tot 30 ms hik: de gast hoort nog vloeiend te zien
 //   node tools/mptest.js --geensnel      zonder het nagebootste snelle kanaal (zoals via het relais)
@@ -139,8 +148,12 @@ async function duelWinkelProef(ramen){
   const g2 = await G.page.evaluate(() => ({ g: pvp.dw.goud, hp: hppotionCarry, gg: grisGrisKans() }));
   meld(g2.g === 105 && g2.hp === 1 && g2.gg > 0, 'de gast: 50 goud erbij, de kalebas en Gris-gris nog bij zich: ' + JSON.stringify(g2));
   await H.page.evaluate(() => mpcWinkelKoop(MPC_WINKEL.find(q => q.k === (stokAan() ? 'slam' : 'slot'))));
+  const gt = await G.page.evaluate(() => { const q = MPC_WINKEL.find(q => q.k === 'tas'), naam = q.naam; mpcWinkelKoop(q); return { naam, tas: pvp.dw.koop.tas, max: invMax(), g: pvp.dw.goud }; });   // de tassen (TASSEN)
+  meld(gt.naam === 'Cloth Bundle' && gt.tas === 1 && gt.max === 4 && gt.g === 90, 'de gast kocht de Cloth Bundle (15): 4 plekken ' + JSON.stringify(gt));
   for (const r of ramen) await r.page.evaluate(() => mpcKlaarDruk(true));
   meld(await tot(H.page, () => pvp.fase === 'vecht' && !winkelUIAan, null, 8000), 'ronde 2 na Ready');
+  meld(await G.page.evaluate(() => invMax() === 4 && pvp.dw.koop.tas === 1), 'de gast houdt zijn tas in ronde 2 (' + await G.page.evaluate(() => invMax()) + ' plekken)');
+  meld(await H.page.evaluate(() => invMax() === 2), 'de host heeft nog geen tas (' + await H.page.evaluate(() => invMax()) + ' plekken)');
   if (await H.page.evaluate(() => stokAan())) meld(await H.page.evaluate(() => gkZwaarNu() && pvp.dw.goud === 50), 'met de stokken: Ground slam: heavier gekocht (40)');
   else meld(await H.page.evaluate(() => RUG_MAX === 2 && rugSperen.length === 2), 'het speerslot: een tweede speer op de rug (' + await H.page.evaluate(() => RUG_MAX + '/' + rugSperen.length) + ')');
   for (const r of ramen){ if (r.fouten.size){ console.log(r.wie + ' fouten:'); for (const f of r.fouten) console.log('  ' + f); } }
@@ -155,7 +168,9 @@ const { chromium } = laadPlaywright();
 const ROOT = path.dirname(__dirname);
 const args = process.argv.slice(2);
 if (args.includes('--wc') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');
+if (args.includes('--tassen') && !args.includes('--winkeleerst')) args.push('--winkeleerst');   // de tassen: meteen in de winkel
 if (args.includes('--shani') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // Bibi Shani (SHANI)   // de Water Court hoort bij Ishmul
+if (args.includes('--doodzicht') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // de camera van een dode bij de rand
 if (args.includes('--karavaan') && !args.includes('--kaart')) args.push('--kaart', 'karavaan');   // The Caravan (KV)
 if (args.includes('--heist') && !args.includes('--kaart')) args.push('--kaart', 'heist');   // The Heist (HEIST)
 if (args.includes('--kvronde') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // karavaanrondes op Ishmul (KV_RONDE)
@@ -378,6 +393,68 @@ async function shoveProef(R){
   await wacht(2500);
   await duw('host', H, G);
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --kooiman: de standaard-kooiman (KOOI_BANG, kooiRolTegen) met een gast
+async function kooiProef(R){
+  const [H, G] = R;
+  await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000);
+  for (const r of R) await r.page.evaluate(() => { MPC.reviveNa = 999; MPC_LEIBAND.max = 1e9; kooiLaad(); kooiBangLaad(); });
+  await H.page.evaluate(() => { godMode = true; speerBlauw = false; });
+  const leeg = () => H.page.evaluate(() => { for (const q of MPC_LIJSTEN) if (!q.los) q.l().length = 0; });
+  // een verse kooiman bij de host op -2000; de host ver weg, zodat hij op de gast afkomt
+  const zet = async st => {
+    await leeg();
+    await H.page.evaluate(st => { pvp.coop.rij.length = 0; pvp.coop.spawnKlok = 1e9; const k = mpcMaak({ k: 'kooiman' }, -1500, 1, 0); k.mpSoort = 'kooiman'; if (st) kooiSet(k, st); world = 300; window.__kooiT = k; }, st);
+    await tot(H.page, () => window.__kooiT.mpId != null, null, 3000);
+    const id = await H.page.evaluate(() => window.__kooiT.mpId);
+    await G.page.evaluate(() => { world = -1500 + 560; ph = 0; facing = -1; lives = 3; invuln = 0; godMode = false; hurt = 0; });
+    meld(await tot(G.page, id => kooimannen.some(k => k.mpId === id && k.kapot), id, 5000), 'de gast ziet de kooiman (kapot: zijn kooi kan breken)');
+    if (args.includes('--debug')) console.log('  host:', await H.page.evaluate(() => JSON.stringify({ w: Math.round(world), links: Math.round(endWall()), rechts: Math.round(cliffAt().wall), k: kooimannen.map(k => [k.mpId, Math.round(k.x), k.state, k.kapot]) })), 'gast:', await G.page.evaluate(() => JSON.stringify({ w: Math.round(world), k: kooimannen.map(k => [k.mpId, Math.round(k.x), k.state, k.kapot]) })));
+    return id;
+  };
+  // 1. de rol van de gast
+  let id = await zet();
+  meld(await tot(H.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.state === 'duw'; }, id, 5000), 'de kooiman duwt zijn kooi');
+  // een meter in het venster van de gast: hoe dichtbij hij kwam, wanneer de rol stopte, de levens, en waar hij daarna stond
+  await G.page.evaluate(id => {
+    const M = window.__rolM = { min: 1e9, stopT: null, l0: lives, raakT: null, naRaak: 0, sprong: false, vorigF: -1, t0: performance.now() };
+    cv.focus(); keys['ArrowLeft'] = true; rolStart(); keys['ArrowLeft'] = false;
+    M.tik = setInterval(() => {
+      const k = kooimannen.find(k => k.mpId === id); if (!k) return;
+      const gap = Math.abs(world - k.x);
+      if (rol){ M.min = Math.min(M.min, gap); M.rolT = rol.t; M.duur = rolDuur(); } else if (M.stopT == null){ M.stopT = performance.now() - M.t0; M.stopGap = gap; }
+      if (k.state === 'smash'){ if (k.frame < M.vorigF - 3) M.sprong = true; M.vorigF = k.frame; }
+      if (lives < M.l0 && M.raakT == null){ M.raakT = performance.now() - M.t0; M.raakGap = gap; }
+      if (M.raakT != null) M.naRaak = Math.max(M.naRaak, gap);
+    }, 16);
+  }, id);
+  meld(await tot(H.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.state === 'smash' && k.snel && k.rolRaak; }, id, 2000), 'de host zet de snelle slag in');
+  await wacht(3000);
+  const M = await G.page.evaluate(() => { clearInterval(window.__rolM.tik); return window.__rolM; });
+  if (args.includes('--debug')) console.log('  meter:', JSON.stringify(M));
+  meld(M.rolT < M.duur - 0.08, 'de rol van de gast stopt tegen de kooi (na ' + M.rolT.toFixed(2) + ' s van de ' + M.duur.toFixed(2) + ')');
+  meld(M.min > 120, 'de gast rolt niet door hem heen (het dichtst ' + Math.round(M.min) + ' px)');
+  meld(M.raakT != null, 'de klap raakt de gast (na ' + Math.round(M.raakT) + ' ms)');
+  meld(M.naRaak > M.raakGap + 150, 'de gast is teruggezet (' + Math.round(M.raakGap) + ' naar ' + Math.round(M.naRaak) + ' px)');
+  meld(!M.sprong, 'de slag springt bij de gast niet terug naar het begin');
+  // 2. een treffer in zijn herstel: met de Shield Piercer van de gast gedeukt, zonder heel (de host heeft geen schildbreker)
+  for (const pierc of [true, false]){
+    id = await zet('recovery');
+    await H.page.evaluate(id => { const k = kooimannen.find(k => k.mpId === id); k.acc = -99; }, id);   // hij blijft in zijn herstel
+    await G.page.evaluate(([id, pierc]) => { speerBlauw = pierc ? 'piercer' : false; godMode = true; const k = kooimannen.find(k => k.mpId === id); k.mpGemeld = 0; hitKooiman(k); }, [id, pierc]);
+    meld(await tot(H.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.kooiWeg; }, id, 3000), (pierc ? 'met' : 'zonder') + ' Shield Piercer: de treffer van de gast breekt de kooi bij de host');
+    const heel = await H.page.evaluate(id => { const k = kooimannen.find(k => k.mpId === id); return k && k.kooiWrak && k.kooiWrak.heel; }, id);
+    meld(heel === !pierc, '  de kooi valt ' + (pierc ? 'gedeukt (de schildbreker van de gast)' : 'heel') + ' (heel: ' + heel + ')');
+    meld(await tot(G.page, () => kooiWrakken.length > 0, null, 3000), '  de gast ziet het wrak vallen');
+    meld(await tot(G.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.state === 'vterug'; }, id, 3000), '  de gast ziet hem achteruit lopen (vterug)');
+    await wacht(4500);
+    meld(await G.page.evaluate(() => kooiWrakken.length === 0), '  het wrak vervaagt bij de gast');
+  }
+  // 3. de Shield Piercer van de gast op de kooi terwijl hij duwt (gedekt): via kooiBreek naar de host
+  id = await zet();
+  await G.page.evaluate(id => { godMode = true; speerBlauw = 'piercer'; const k = kooimannen.find(k => k.mpId === id); k.mpGemeld = 0; kooiBreek(k); }, id);
+  meld(await tot(H.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.kooiWeg && k.kooiWrak && !k.kooiWrak.heel; }, id, 3000), 'de Shield Piercer van de gast op de kooi breekt hem bij de host, ook gedekt');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].filter(f => !/50[34]|ERR_TUNNEL/.test(f)).join(' | ') || 'geen fouten (alleen netwerk)' : 'geen fouten');
 }
 // --reinier: de speer in het lijf van Reinier in Co-op (reiSpeerVast met van, reiVast, reiTrek, reiUit). De gast gooit in
 // zijn rug: de speer zit erin en is van de gast, de host kan hem er niet uit trekken, de gast wel (E), en hij landt in zijn
@@ -624,6 +701,18 @@ async function kovuRaakProef(R){
 // terug, en pas als iedereen in Ishmul is gaat hij dicht en loopt de pauze. node tools/mptest.js --wc --spelers 2
 // The Caravan (KV): de Water Court blijft dicht (de map houdt op bij de wacht), dan de karavaan; iedereen op een dak, de kar rijdt en
 // stopt op de brug (ook bij de gast), de gast van het dak is alarm, het konvooi dood is gewonnen
+// --doodzicht: de gast ligt dood en kijkt mee met de host, die vlak voor de rand van Ishmul staat: de camera van de gast
+// komt niet voorbij de rand (de Water Court blijft onzichtbaar). node tools/mptest.js --doodzicht --spelers 2
+async function doodZichtProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  await G.page.evaluate(() => { world = -1500; ph = terrainH(world); dead = true; lives = 0; });
+  await H.page.evaluate(() => { world = cliffAt().wall - 10; ph = terrainH(world); });
+  meld(await tot(G.page, () => mpCoopCam() !== null && Math.abs(camEase - Math.min(mpCoopCam(), randCam())) < 5, null, 8000),
+       'gast dood: de camera staat bij de host (' + await G.page.evaluate(() => JSON.stringify({ cam: Math.round(camEase), host: Math.round(mpCoopCam()), rand: Math.round(randCam()) })) + ')');
+  meld(await G.page.evaluate(() => camEase <= randCam() + 1), 'gast dood: de camera komt niet voorbij de rand');
+  if (shots){ fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'doodzicht_gast.png') }); }
+}
 async function karavaanProef(R){
   const H = R[0], G = R[1];
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
@@ -650,6 +739,13 @@ async function karavaanProef(R){
   await G.page.evaluate(() => { world = -2500; ph = 0; });   // de gast springt horizontaal van het dak, de straat op
   meld(await tot(H.page, () => kv.alarm, null, 4000), 'de gast van het dak: alarm');
   meld(await tot(G.page, () => kv.alarm && /spotted/.test(hintEl.textContent), null, 3000), 'gast: alarm en de melding');
+  await wacht(600);                                    // de host blijft op het dak: hij houdt het beeld van de straat (kvCamAan)
+  meld(await H.page.evaluate(() => kvCamAan() && kvCamX(world) !== null), 'host nog op het dak na het alarm: de camera kijkt nog omlaag');
+  meld(await G.page.evaluate(() => !kvCamAan()), 'gast van het dak: zijn eigen camera is weer gewoon');
+  await H.page.evaluate(() => { world = -1300; ph = 0; });   // nu de host van het dak: uit, en terug op het dak blijft het uit
+  meld(await tot(H.page, () => !kvCamAan(), null, 2000), 'host van het dak: de camera is weer gewoon');
+  await H.page.evaluate(() => { world = -1100; ph = 771; }); await wacht(400);
+  meld(await H.page.evaluate(() => !kvCamAan()), 'host terug op het dak na het alarm: de camera blijft gewoon');
   await H.page.evaluate(() => { for (const m of kv.leden){ m.hp = 0; if (schildmannen.includes(m)) schbSterf(m); else m.state = 'dood'; } });
   for (const r of R) meld(await tot(r.page, () => pvp.coop.fase === 'uit' && pvp.coop.eind && pvp.coop.eind.kar === 1 && /caravan is yours/.test(document.getElementById('mpeind').textContent), null, 8000), r.wie + ': gewonnen, "The caravan is yours!"');
   if (shots) await H.page.screenshot({ path: path.join(shots, 'kv_eind.png') });
@@ -1307,6 +1403,38 @@ async function losKalProef(R){
 // Rejoin Co-op in het hoofdmenu en komt terug op zijn slot met zijn spullen, naast de host. Eerst terwijl de host de oude
 // lijn nog heeft, dan nadat de host hem al kwijt was (met twee spelers speelt de host dan alleen door). Daarna: een
 // verkeerd token wordt geweigerd, en Escape gooit de stand weg. node tools/mptest.js --terug --spelers 2
+// de tassen in Co-op (--tassen, met --winkeleerst): ieder koopt zijn eigen tassen op volgorde, Undo, en het Hunter's Pack:
+// op de grond bij iedereen te zien, E pakt het (weg bij de anderen), uit de kar via 'tasvond', Equip. Zie notities/tassen.md
+async function tassenProef(R){
+  const [H, G] = R;
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel, null, 20000), r.wie + ': in de winkel');
+  for (const r of R) await r.page.evaluate(() => { pvp.coop.goud = 200; });
+  const koop = await G.page.evaluate(() => {
+    const q = MPC_WINKEL.find(q => q.k === 'tas'), uit = [];
+    for (let i = 0; i < 4; i++){ uit.push(q.naam + ':' + mpcWinkelPrijs(q) + ':' + (mpcWinkelNiet(q) || 'ok')); mpcWinkelKoop(q); }
+    return { uit, tas: pvp.coop.koop.tas, max: invMax(), goud: pvp.coop.goud };
+  });
+  meld(koop.tas === 3 && koop.max === 8 && koop.goud === 35 && /^Cloth Bundle:15:ok,Ochre Pouch:50:ok,Trader's Sack:100:ok,Trader's Sack:0:The biggest/.test(koop.uit.join()),
+       G.wie + ': drie tassen op volgorde (165 goud), de vierde niet te koop ' + JSON.stringify(koop));
+  const undo = await G.page.evaluate(() => { mpcUndo(); return { tas: pvp.coop.koop.tas, max: invMax(), goud: pvp.coop.goud }; });
+  meld(undo.tas === 2 && undo.max === 6 && undo.goud === 135, G.wie + ': Undo, terug naar de Ochre Pouch ' + JSON.stringify(undo));
+  meld(await H.page.evaluate(() => invMax() === 2 && !pvp.coop.koop.tas), H.wie + ': de host heeft er niets van (ieder zijn eigen tas)');
+  // het pack op de grond: de host legt het (zoals na een kill), de gast ziet het en pakt het met E
+  const x = await H.page.evaluate(() => { const x = Math.round(world); losTasLeg(x, Math.round(ph)); return x; });
+  meld(await tot(G.page, () => losTassen.length === 1, null, 4000), G.wie + ': ziet het Hunter\'s Pack op de grond (ltas)');
+  const pak = await G.page.evaluate(x => { world = losTassen[0].x; ph = losTassen[0].h; const e = losTasE(); return { e, heb: buitHeb('tas'), lijst: invLijst().join() }; }, x);
+  meld(pak.e && pak.heb && /tas/.test(pak.lijst), G.wie + ': E pakt het, het zit in zijn tas ' + JSON.stringify(pak));
+  meld(await tot(H.page, () => losTassen.length === 0, null, 4000), H.wie + ': het pack is bij de host weg (ltasPak)');
+  const eq = await G.page.evaluate(() => { tasEquip(); return { tas: pvp.coop.koop.tas, max: invMax(), heb: buitHeb('tas') }; });
+  meld(eq.tas === 4 && eq.max === 10 && !eq.heb, G.wie + ': Equip, 10 plekken ' + JSON.stringify(eq));
+  // de kar: de host trekt voor iedereen; de gast heeft het al en krijgt goud, de host krijgt het pack
+  const g0 = await G.page.evaluate(() => pvp.coop.goud);
+  await H.page.evaluate(() => { for (const p of pvp.spelers) buitZakken['tasKar' + p] = [true]; tasKarTrek(); });
+  meld(await tot(G.page, g0 => pvp.coop.goud > g0, g0, 4000), G.wie + ': had het al, kreeg goud uit de kar (' + await G.page.evaluate(() => pvp.coop.goud) + ')');
+  meld(await H.page.evaluate(() => buitHeb('tas')), H.wie + ': vond het Hunter\'s Pack in de kar');
+  if (shots){ await G.page.evaluate(() => invUIOpen()); await wacht(500); fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'tassen_gast.png') }); await G.page.evaluate(() => invUIDicht()); }
+  for (const r of R){ if (r.fouten.size){ console.log(r.wie + ' fouten:'); for (const f of r.fouten) console.log('  ' + f); } }
+}
 async function terugProef(R){
   const [H, G] = R;
   meld(await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000), 'ronde 1 loopt');
@@ -1938,7 +2066,21 @@ async function elk(H, G){
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });   // muziek mag zonder tik (de muziek van de Water Court, --wc)
   const ramen = [];
   for (const wie of ['host', 'gast', 'gast2'].slice(0, N_SPELERS)){
-    const ctx = await browser.newContext({ viewport: { width: +opt('--breed', 1280), height: +opt('--hoog', 720) } });
+    const ctx = await browser.newContext({ viewport: { width: +opt('--breed', 1280), height: +opt('--hoog', 720) }, ...(args.includes('--hapert') ? { serviceWorkers: 'block' } : {}) });
+    // --hapert: een haperende lijn. Het eerste verzoek van een op de drie frames van Amir (ook de skin) blijft 14 s hangen,
+    // zodat de waakhond (laadWaak, na 12 s) het opnieuw vraagt met ?herh=n, en een op de drie mislukt een keer (de
+    // herkansing, LAAD_OPNIEUW). Daarna moet iedereen zijn outfit gewoon dragen (zie __tenue)
+    if (args.includes('--hapert')){
+      const gehad = new Set(); let n = 0;
+      await ctx.route(/karakters\/amir\/.*\.png/, route => {
+        const k = route.request().url().split('?')[0];
+        if (gehad.has(k)) return route.continue();
+        gehad.add(k); n++;
+        if (n % 3 === 1) return setTimeout(() => route.continue().catch(() => {}), 14000);
+        if (n % 3 === 2) return route.abort('failed');
+        return route.continue();
+      });
+    }
     const tlogRegels = [];
     if (args.includes('--tlog')){
       await ctx.addInitScript(n => { try { localStorage.setItem('amir.rol', 'tester'); localStorage.setItem('amir.tester', n); } catch (e) {} }, 'test' + wie);
@@ -1948,7 +2090,10 @@ async function elk(H, G){
       });
     }
     // --cb: het Chromebook-profiel (CB, de kleine spriteset): zuiniger met geheugen, voor een machine waar twee vensters anders vastlopen
-    if (args.includes('--cb')) await ctx.addInitScript(() => { try { localStorage.setItem('amir.chromebook', '1'); } catch (e) {} });
+    // --cb gast: alleen deze spelers (zoals Rosa als gast op haar Chromebook en de host met de grote set)
+    const cbI = args.indexOf('--cb'), cbWie = cbI < 0 ? [] : args[cbI + 1] && !args[cbI + 1].startsWith('--') ? args[cbI + 1].split(',') : ['host', 'gast', 'gast2'];
+    if (cbWie.includes(wie)) await ctx.addInitScript(() => { try { localStorage.setItem('amir.chromebook', '1'); } catch (e) {} });
+    else if (cbI >= 0) await ctx.addInitScript(() => { try { localStorage.setItem('amir.chromebook', '0'); } catch (e) {} });
     if (args.includes('--huid')) await ctx.addInitScript(h => { try { localStorage.setItem('amir.rol', 'designer'); localStorage.setItem('amir.mphuid', h); } catch (e) {} }, opt('--huid', 'ebony'));
     if (wie === 'host' && hostFps[0] > 0) await ctx.addInitScript(([fps, hik]) => {
       const raf = window.requestAnimationFrame.bind(window); let vorig = 0, wacht = 1000 / fps, rij = [], loopt = false;
@@ -2122,6 +2267,31 @@ async function elk(H, G){
       const a = performance.now(), uit = m(img, kl), d = performance.now() - a;
       if (!had && running && !laadWacht && inNa) window.__mkLapNa++;
       else if (!had && running && !laadWacht) window.__mkLapT.push([+d.toFixed(1), kl.id, uit ? 'nieuw' : 'leeg', (img.src || '').split('mkuki_spel/')[1] || '?']);
+      return uit;
+    };
+    // het oude tenue (de leeuwenvacht met de paarse broek) terwijl de speler een andere outfit draagt: broekBeeld geeft
+    // dan het oude frame terug in plaats van het skinframe of het gekleurde lapje. Per speler (ik of een teamgenoot) en
+    // per reden: geen framenaam (_skinRel), niet in de skin, het skinframe nog niet geladen, geen lapje
+    window.__tenue = {};
+    const bb = broekBeeld;
+    broekBeeld = function(basis, img, ...rest){
+      const kl = rest[0] === undefined ? broekNu() : rest[0], cv = rest[1];
+      const uit = bb(basis, img, ...rest);
+      if (!running || laadWacht || !kl || !(kl.skin || kl.vacht) || !(img instanceof HTMLImageElement)) return uit;
+      let wie = 'ik';
+      for (const p in pvpBroekCv) if (pvpBroekCv[p] === cv) wie = 'speler ' + p;
+      const T = window.__tenue[wie] || (window.__tenue[wie] = { n: 0, oud: 0, reden: {}, vb: {}, t: [], tl: 0 });
+      T.n++; T.tl = performance.now();
+      if (uit !== basis || (kl.skin && neerMk(img))) return uit;
+      let reden;
+      if (kl.skin){
+        if (!img._skinRel) reden = 'geen framenaam';
+        else if (!skinLijstLaad(kl.skin).has(img._skinRel)) reden = 'niet in de skin';
+        else reden = 'skinframe laadt nog';
+      } else reden = 'geen lapje';
+      T.oud++; T.reden[reden] = (T.reden[reden] || 0) + 1; if (T.t.length < 20000) T.t.push(T.tl);
+      const s = (img._skinRel || decodeURI(img.src || '').replace(location.origin + '/', ''));
+      T.vb[reden] = T.vb[reden] || new Set(); if (T.vb[reden].size < 6) T.vb[reden].add(s);
       return uit;
     };
   });
@@ -2518,8 +2688,10 @@ async function elk(H, G){
   if (args.includes('--hl')){ await hlProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--islotzien')){ await islotZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ardhizien')){ await ardhiZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--kooiman')){ await kooiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--shove')){ await shoveProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--sperenzien')){ await sperenZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--tassen')){ await tassenProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--terug')){ await terugProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--loskalebas')){ await losKalProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--tonproef')){ await tonProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
@@ -2533,6 +2705,7 @@ async function elk(H, G){
   if (args.includes('--wc')){ await wcProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kvronde')){ await kvRondeProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--heist')){ await heistProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--doodzicht')){ await doodZichtProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--karavaan')){ await karavaanProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--geheim')){ await geheimProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
@@ -2655,6 +2828,15 @@ async function elk(H, G){
     const na = await r.page.evaluate(() => window.__mkLapNa || 0).catch(() => 0);
     if (na) console.log('     ' + r.wie + ': ' + na + ' outfitframes van Mkuki na het laadscherm alsnog gekleurd (NA_WARM, buiten het tekenen)');
     meld(!M.length, r.wie + ': in het spel ' + M.length + ' outfitframes van Mkuki die nog niet gekleurd waren' + (M.length ? ' (' + M.slice(0, 3).map(x => x.join(' ')).join('; ') + ')' : ''));
+    // het oude tenue terwijl iemand een andere outfit draagt (zie __tenue): hoort niet voor te komen
+    const T = await r.page.evaluate(() => Object.fromEntries(Object.entries(window.__tenue || {}).map(([k, t]) =>
+      [k, { n: t.n, oud: t.oud, laat: t.t.filter(x => x > t.tl - 20000).length, reden: t.reden, vb: Object.fromEntries(Object.entries(t.vb).map(([a, s]) => [a, [...s]])) }]))).catch(() => ({}));
+    for (const [wie, t] of Object.entries(T)){
+      const pc = t.n ? (100 * t.oud / t.n).toFixed(1) : '0';
+      // een plaatje dat nog onderweg is mag even het oude tenue geven (--hapert), maar het moet herstellen: de laatste 20 s niets
+      meld(t.oud <= t.n * 0.01 || (args.includes('--hapert') && !t.laat), r.wie + ' ziet ' + wie + ' ' + t.oud + ' van de ' + t.n + ' keer (' + pc + '%) in het oude tenue in plaats van zijn outfit, de laatste 20 s ' + t.laat
+        + (t.oud ? ' (' + Object.entries(t.reden).map(([a, n]) => a + ' ' + n + ': ' + t.vb[a].slice(0, 3).join(', ')).join('; ') + ')' : ''));
+    }
   }
   if (profiel) for (const r of ramen){
     const sec = (Date.now() - r.lijnT0) / 1000; r.lijnAan = false;

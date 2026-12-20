@@ -40,6 +40,9 @@ eenheden (`praatWolkPad`, `praatStreepPad`), geschaald op de lengte van Amir.
 Zegt de verkoper net iets, dan eerst dat wolkje. Staat Bibi Shani zo dicht dat E naar haar gaat (`shaniKanPraten`), dan
 geen Trade boven Duka of Kivuli.
 
+Iets oprapen (Tom, 20-12-2026): het Hunter's Pack op de grond krijgt "[E] Pick up" (`drawLosTassen`, `losTasBij`), alleen
+als jij het kunt pakken (`tasKanVinden`); zie `notities/tassen.md`.
+
 Martine (`mtNaTeken`, alleen de designer) heeft nog haar eigen "Press E" in `kivWolk`.
 
 ## Waarom zo

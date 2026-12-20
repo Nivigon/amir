@@ -114,8 +114,9 @@ Met `dak: false` in `level.karavaan` vertrekt de kar gewoon na `KV.wacht`.
 
 Zolang Amir verstopt op een dak staat en de kar onderweg is of stilstaat, kijkt de camera omlaag naar de straat (Amirs
 hoofd blijft bovenin beeld, `KV.cam.kop`) en schuift hij naar de kar toe (`KV.cam.naar`, begrensd door `KV.cam.rand` zodat
-Amir in beeld blijft): `kvCamY` in `updateCamera`, `kvCamX` bij de horizontale camera. Bij alarm (of als hij van het dak
-gaat) glijdt de camera terug naar gewoon (`KV.cam.v`).
+Amir in beeld blijft): `kvCamAan`, `kvCamY` in `updateCamera`, `kvCamX` bij de horizontale camera. Gaat hij van het dak, dan glijdt de camera terug naar gewoon (`KV.cam.v`). Na het alarm blijft het beeld zolang hij op
+het dak blijft (op verzoek, 20-12-2026: sprong een teamgenoot eraf, dan schoot de camera van wie nog op het dak stond midden
+in het gevecht terug naar zijn poppetje); is hij er na het alarm eenmaal af, dan blijft het uit, ook terug op een dak (`kv.camLos`).
 
 ## Co-op: The Caravan (een keer uitspelen)
 
