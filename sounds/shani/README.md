@@ -23,3 +23,9 @@ Origineel van `koop_sawa.mp3`: `bron/sawasaw.mp3` (door Tom hernoemd bij het upl
 
 Swahili: dawa = medicijn, sawa = oke. Per moment een knikkerzak als er meer dan een regel is (regel 16).
 Staan in `offline-assets.json` (gen-offline-manifest.py gedraaid bij het inbouwen).
+
+Later toegevoegd:
+
+| bestand | tekst | moment |
+| --- | --- | --- |
+| boos_watchout.mp3 | (van Tom, 20-12-2026; origineel `bron/watchout.mp3`) "Watch out!" | variatie `boos`: ze roept het naar het rennende kind in de Water Court |
