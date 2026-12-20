@@ -100,7 +100,11 @@ const srv = http.createServer((q, r) => {
   });
   await duka(); await wacht(300);
   meld(/in:5:open/.test(await deurE(5)), 'overdag: de winkeldeur van Duka beneden is open (' + await deurE(5) + ')');
-  await p.evaluate(() => mpcVersieZet('maan'));
+  // een nacht waarin hij wakker blijft (de knikkerzak, WACHT.galerij.slaapZak): de rechterdeur blijft dicht
+  await p.evaluate(() => { mpcVersieZet('maan'); mpcWachtWakker = true; });
+  await gal(-2, false); await wacht(800);
+  meld(await p.evaluate(() => wachtLijst[wachtRol('galerij')].anim !== 'slaap' && wachtDeurDicht(4, 1)), 'galerij bij een wakkere nacht: hij slaapt niet en de deur is dicht');
+  await p.evaluate(() => { mpcWachtWakker = false; });   // vanaf hier een nacht waarin hij slaapt
   await duka(); await wacht(800);
   meld(/in:5:open/.test(await deurE(5)), 'bij nacht: de winkeldeur van Duka beneden is open (' + await deurE(5) + ')');
   await gal(-2, false); await wacht(800);

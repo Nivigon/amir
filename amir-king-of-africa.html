@@ -31429,35 +31429,11 @@ function curlReady(){ return scp.curl.length > 0 && scp.curl.every(i => i.comple
 let greenSince = 0;                 // hoeveel groene er zijn geweest
 let blackAfter = 3 + Math.floor(Math.random() * 3);   // 3, 4 of 5
 let forceBlack = false;             // knop: maak de volgende zwart
-let jumpDirFound = null, jumpSpearDirFound = null;
-
-// dezelfde zoekmethode voor de sprong met speer
-const jumpSpearImg = JUMPSPEAR_FILES.map(n => {
-  const i = new Image();
-  let k = 0;
-  i.onerror = () => {
-    k++;
-    if (k < JUMPSPEAR_DIRS.length) i.src = JUMPSPEAR_DIRS[k] + n + '.png';
-    else console.warn('sprong-met-speer niet gevonden: ' + n + '.png');
-  };
-  i.onload = () => { if (!jumpSpearDirFound) jumpSpearDirFound = JUMPSPEAR_DIRS[k]; };
-  i.src = JUMPSPEAR_DIRS[0] + n + '.png';
-  return i;
-});
-
-// walk the candidate folders until one of them has the file
-const jumpImg = JUMP_FILES.map(n => {
-  const i = new Image();
-  let k = 0;
-  i.onerror = () => {
-    k++;
-    if (k < JUMP_DIRS.length){ i.src = JUMP_DIRS[k] + n + '.png'; }
-    else console.warn('sprongframe niet gevonden: ' + n + '.png (gezocht in: ' + JUMP_DIRS.join(', ') + ')');
-  };
-  i.onload = () => { if (!jumpDirFound) jumpDirFound = JUMP_DIRS[k]; };
-  i.src = JUMP_DIRS[0] + n + '.png';
-  return i;
-});
+// De sprongframes: langs de mappen tot er een het bestand heeft (ketenLaad). Mislukt het echte pad door een haperende
+// lijn, dan probeert ketenLaad de lijst later opnieuw; anders eindigde het frame in een map die niet bestaat, kapot tot
+// herladen, en wachtte het laadscherm erop (tools/mptest.js --hapert, 20-12-2026)
+const jumpSpearImg = JUMPSPEAR_FILES.map(n => ketenLaad(new Image(), JUMPSPEAR_DIRS.map(d => d + n + '.png')));
+const jumpImg = JUMP_FILES.map(n => ketenLaad(new Image(), JUMP_DIRS.map(d => d + n + '.png')));
 
 const propImg = {}, propFar = {};
 // het paarsblauw van de verre bergen: daar kleurt decor in de diepte naartoe
@@ -33397,15 +33373,8 @@ let spear = false;
 // aan het begin van een level staat je speer een stukje verderop in de grond
 let spearFound = true, spearX = null, spearH = null;   // spearH: null = gewoon op de grond
 const SPEAR_AHEAD = -260;                        // levels lopen naar links, dus 'voor je' is links
-const spearImg = new Image();
 const SPEAR_PATHS = ['design/speer.png', AMIR + 'speer.png', AMIR_OLD + 'speer.png'];
-let spearTry = 0;
-spearImg.onerror = () => {
-  spearTry++;
-  if (spearTry < SPEAR_PATHS.length) spearImg.src = SPEAR_PATHS[spearTry];
-  else console.warn('ontbreekt: ' + SPEAR_PATHS[0]);
-};
-spearImg.src = SPEAR_PATHS[0];
+const spearImg = ketenLaad(new Image(), SPEAR_PATHS);   // alleen het eerste pad bestaat: na een haperende lijn opnieuw (ketenLaad)
 function spearRestH(){ return spearH !== null ? spearH : terrainH(spearX); }
 // De speer uit het skelet heeft een blauw vaantje in plaats van het rode. Het rode lint zit in
 // Amirs sprites, in de speer en in het projectiel gebakken, dus wordt het bij het tekenen
@@ -35162,15 +35131,19 @@ function mkSkinVan(img, soort){
   if (!mkVoorgeladen) mkSkinVoorladen();
   const L = skinLijstLaad(soort);
   if (!L.has(img._skinRel)) return null;
-  const pad = SKIN.soorten[soort] + img._skinRel, klein = skinKort(img._skinOrig).indexOf('klein/') === 0;
-  const im = mkSkinLaad((klein ? 'klein/' : '') + pad);
+  // Welke set: die van het oude frame als dat skinframe er al is (de voorbeeld-Amir in de lobby is de grote idle, vooraf
+  // geladen en gekleurd), anders de eigen set (KLEIN): die haalt de voorlader en kleurt MK_WARM vooraf. Een teamgenoot met
+  // de andere set stuurt zijn eigen frames (pvpBron), en een frame dat bij een haperende lijn terugviel op de grote set is
+  // ook uit de andere set; die skinframes (frame, lijf, zonekaart) kwamen eerst pas in het spel binnen, en over een trage
+  // lijn stond hij zolang in het oude tenue of zonder kleur (Rosa met de kleine set, de host met de grote, 19-12-2026).
+  // De andere set laden we alleen als het frame in de eigen set kapot is. Wie dit tekent geeft de maat zelf op.
+  const pad = SKIN.soorten[soort] + img._skinRel, set = skinKort(img._skinOrig).indexOf('klein/') === 0 ? 'klein/' : '';
+  const kijk = p => { try { p = new URL(p, document.baseURI).href; } catch (e){} return mkSkinBeeld.get(p); };
+  if (set !== KLEIN){ const b = kijk(set + pad); if (imgReady(b)) return b; }
+  const im = mkSkinLaad(KLEIN + pad);
   if (imgReady(im)) return im;
-  // Nog onderweg: dan hetzelfde frame uit de andere set, als dat er al is. De voorlader haalt alleen de eigen set
-  // (KLEIN), maar een teamgenoot met de andere set stuurt zijn frames (pvpBron), en een frame dat bij een haperende lijn
-  // terugviel op de grote set vraagt de grote versie: die kwam pas in het spel, en over een trage lijn stond hij zolang in
-  // het oude tenue (Rosa met de kleine set, de host met de grote, 19-12-2026). Wie dit tekent geeft de maat zelf op.
-  let ander = (klein ? '' : 'klein/') + pad; try { ander = new URL(ander, document.baseURI).href; } catch (e){}
-  const al = mkSkinBeeld.get(ander);
+  if (!(im.complete && !im.naturalWidth)) return null;   // nog onderweg
+  const al = mkSkinLaad((KLEIN ? '' : 'klein/') + pad);
   return imgReady(al) ? al : null;
 }
 // alvast alle frames van de skin laden, zodat Amir niet even in het oude tenue staat (een keer per sessie)
@@ -47338,12 +47311,13 @@ const WINKEL = {
   // de marktman loopt heen en weer achter de toonbank (pos: zijn plek als deel van de toonbank, vanaf het rechtereind),
   // staat dan even stil en kijkt naar de klant
   man: { van: 0.2, tot: 0.55, v: 0.55, rust: [1.5, 4] },
-  // het geheim (alleen een winkel met geheim: { naar }, nu Ishmul): af en toe (achterKans per keer dat hij verder loopt) loopt
+  // het geheim (alleen een winkel met geheim: { naar }, nu Ishmul): in Co-op zit het niet in elk bezoek (zak: [wel, van],
+  // een knikkerzak die de host per winkelbezoek trekt, mpcWinkelGeheimKans; op verzoek 20-12-2026 de helft). Af en toe (achterKans per keer dat hij verder loopt) loopt
   // hij naar achteren, voorbij het doek, en staat daar met zijn rug naar je toe (achterin). Spring dan over de toonbank en
   // sluip (gebukt) naar het doek: E brengt je naar de achterkamer met een kist met goud. Loop je rechtop achter de toonbank,
   // dan hoort hij je; kijkt hij en sta je erachter, dan zet hij je terug. Voorbij vrij (deel van de weg naar het doek) moet je
   // gebukt: meer dan marge pixels rechtop (lopen, springen, rollen) en hij hoort je (winkelGeheimStap)
-  geheim: { kans: 1, achterKans: 0.1, achterKansSandbox: 0.35, achterin: [4, 5.5], achterNaast: 0.45, betrap: 0.35, hoor: 0.6, vrij: 0.35, marge: 30, sprong: 0.55, doorzicht: 0.55,
+  geheim: { zak: [1, 2], achterKans: 0.1, achterKansSandbox: 0.35, achterin: [4, 5.5], achterNaast: 0.45, betrap: 0.35, hoor: 0.6, vrij: 0.35, marge: 30, sprong: 0.55, doorzicht: 0.55,
     schapBij: 0.15 },   // bij het schap kijkt hij om als Amir zo dicht bij het doek is (deel van de weg, plus BINNEN.vang): net voor E kan
   P: 320                   // pixels per Amir in de opgebouwde beelden
 };
@@ -49194,7 +49168,9 @@ const WACHT = {
   // slapende wacht komt, of gebukt terwijl een teamgenoot ook bij hem is (samen), wordt betrapt (wachtBetrap, Tom,
   // 14-12-2026): je staat vast, hij wordt wakker, draait zich naar je toe en slaat met de speer (1 schade, je vliegt terug
   // naar de trap), dan slaapt hij weer; die keer kom je er niet meer in
-  galerij: { deur: { gevel: 4, verdieping: 1 }, dx: -0.85, dicht: [4, 5], achter: 4, slaap: ['donker', 'maan'],
+  // slaapZak: [slaapt, van] nachten (de knikkerzak van de host bij elke wissel naar een nacht uit slaap, mpcWachtTrek;
+  // op verzoek 20-12-2026); de andere nachten staat hij wakker op zijn post, zoals overdag
+  galerij: { deur: { gevel: 4, verdieping: 1 }, dx: -0.85, dicht: [4, 5], achter: 4, slaap: ['donker', 'maan'], slaapZak: [3, 10],
              zone: 0.6, gebukt: 0.8, kijk: 1.6, kijkWeg: 2.2, kijkDuur: 2.5, goud: 35,
              blok: 0.35,      // wakker: dichter dan dit (Amir) kom je van de trapkant niet bij hem, en dus niet voorbij
              samen: 1.4,      // bij nacht: staan jij en een teamgenoot allebei zo dicht bij hem, dan word je betrapt
@@ -49387,7 +49363,7 @@ function wachtSlaapt(q){
   if (q.slaap) return true;
   if (q.rol !== 'galerij') return false;
   if (wachtSlaapSb) return true;
-  return typeof pvp !== 'undefined' && !!(pvp && pvp.coop) && WACHT.galerij.slaap.includes(mpcVersieNu);
+  return typeof pvp !== 'undefined' && !!(pvp && pvp.coop) && WACHT.galerij.slaap.includes(mpcVersieNu) && !mpcWachtWakker;   // niet elke nacht (mpcWachtTrek)
 }
 function wachtGalPlek(q){
   const G = WACHT.galerij, sc = nowScale(), dm = stadDeurMaat(G.deur, sc); if (!dm) return null;
@@ -49591,6 +49567,8 @@ const SHANI = {
   inUit: 0.6,         // zo lang (s) duurt verschijnen of verdwijnen bij een andere plek
   bij: 190,           // zo dichtbij (wereld) voor E, en in het dorp blijft ze dan staan
   praatT: [3.6, 4.6], aanbodT: 3.6,   // zo lang praat ze na E, en zo lang biedt ze aan (dan het eerstvolgende rustbeeld)
+  tegenJou: 2.5,      // zo lang (s) blijft ze naar je gedraaid na haar stem tegen jou, als de lengte van het geluid nog onbekend is
+  draaiMarge: 24,     // sta je zo dicht (wereld) voor of achter haar, dan draait ze niet om (geen heen-en-weer)
   gesprekNa: 12,      // binnen zoveel s na het vorige praten is de volgende E een aanbod
   dorp: { pad: { l: 600, r: 1850 }, rust: [2.5, 4.5], half: [true, false, false], stil: [1.6, 3], sync: 2 },
   poort: { dx: -1.0, praat: [6, 10], stil: [2.5, 4.5], wachtKans: [true, false] },   // dx: in Amir links van de poortwacht
@@ -49847,6 +49825,25 @@ function shaniKanPraten(){
   return !!(shani.plek && shani.naar === undefined && shani.a > 0.6 && !dead && onGround
             && Math.abs(world - shani.x) < SHANI.bij && Math.abs(ph - shani.h) < 14);
 }
+// praat ze (nog) tegen jou? Haar riem is open, of haar stem tegen jou (SHANI.tegenJou) klinkt nog en je staat bij haar:
+// dan blijft ze naar jou gedraaid, ook als het gesprek (aanbodT, praatT) al voorbij is
+function shaniTegenJou(){
+  if (!shani.plek || shani.naar !== undefined || dead || Math.abs(world - shani.x) > SHANI.bij * SHANI_STEM.weg) return false;
+  return !!(shaniWaar.mijnUI || shani.tegenJouT > performance.now() / 1000);
+}
+// naar welke kant jij staat (true: rechts van haar); vlak voor of achter haar (SHANI.draaiMarge) blijft het zoals het was
+function shaniJouKant(anders){
+  const d = world - shani.x;
+  if (Math.abs(d) < SHANI.draaiMarge) return shani.wilFlip != null ? shani.wilFlip : anders;
+  return d > 0;
+}
+// haar stem tegen jou (een groet, het aanbod, een koop, geen goud, het afscheid): ze blijft naar je gedraaid tot hij klaar is
+function shaniStemJou(moment, wolk){
+  const n = shaniStem(moment, wolk), a = n && shaniSnd[n];
+  const duur = a && isFinite(a.duration) && a.duration > 0 ? a.duration : SHANI.tegenJou;
+  shani.tegenJouT = Math.max(shani.tegenJouT || 0, performance.now() / 1000 + duur + 0.4);
+  return n;
+}
 // E bij haar: kun je bij haar iets kopen ("[E] Trade", shaniHandel), dan meteen het aanbod met haar riem; anders praat ze
 // de eerste keer (of na een tijdje) en biedt daarna aan (zonder koop: een plaagzin)
 function shaniE(){
@@ -49865,9 +49862,9 @@ function shaniGesprek(aanbod, x){
   shani.gesprek = { anim: aanbod ? 'aanbieden' : 'praat', t, naar: x, viaRust: shani.anim === (aanbod ? 'aanbieden' : 'praat') };
   shani.zeg = kivZak('shani_zeg_' + z, SHANI_ZEG[z]); shani.zegT = t + 1.2;
   // haar stem en haar riem (blok "Bibi Shani verkoopt"): het aanbod slaat in Co-op haar riem open, de groet spreekt ze uit
-  if (aanbod && shaniRiemOpen()) shaniStem('aanbod', true);
-  else if (aanbod) shaniStem('zucht');            // niets te koop (op, of geen Co-op): de plaagzin en een zucht
-  else if (z === 'groet') shaniStem('groet', true);
+  if (aanbod && shaniRiemOpen()) shaniStemJou('aanbod', true);
+  else if (aanbod) shaniStemJou('zucht');            // niets te koop (op, of geen Co-op): de plaagzin en een zucht
+  else if (z === 'groet') shaniStemJou('groet', true);
 }
 // ---- elk beeld ----
 function shaniStap(dt){
@@ -49891,7 +49888,7 @@ function shaniStap(dt){
   // in gesprek (E): eerst terug naar rust, dan naar de speler gedraaid, praten of aanbieden
   const G = shani.gesprek;
   if (G){
-    shani.wilFlip = G.naar > shani.x;                // naar de speler toe (spiegelen gebeurt in de rusthouding)
+    shani.wilFlip = shaniJouKant(G.naar > shani.x);  // naar de speler toe, ook als je om haar heen loopt (spiegelen gebeurt in de rusthouding)
     if (G.viaRust){                                  // ze deed dit al (bij de poortwacht): eerst terug naar rust, dan opnieuw
       shani.na = 'idle'; shaniAnimStap(dt); if (shani.anim === 'idle') G.viaRust = false; return;
     }
@@ -49902,7 +49899,7 @@ function shaniStap(dt){
   if (shani.plek === 'dorp') return shaniDorpStap(dt);
   if (shani.plek === 'poort') return shaniPoortStap(dt);
   if (shani.plek === 'sb' && shani.sb && shani.sb.pad) return shaniDorpStap(dt, shani.sb.pad);
-  const P = shaniPlaats(shani.plek); if (P){ shani.x = P.x; shani.h = P.h; if (!shaniVarBezig()) shani.wilFlip = P.flip; }
+  const P = shaniPlaats(shani.plek); if (P){ shani.x = P.x; shani.h = P.h; if (!shaniVarBezig()) shani.wilFlip = shaniTegenJou() ? shaniJouKant(P.flip) : P.flip; }
   if (!shaniVarBezig()) shani.na = 'idle';
   shaniVarStap(dt, shani.plek); shaniAnimStap(dt);
 }
@@ -49923,11 +49920,11 @@ function shaniLoopNaar(dt, x){
 // waar ze in het dorp wandelt: het hof van de Water Court, of op The Raid het dorp (RM)
 function shaniDorpPad(){ return shaniKaart() === 'raid' ? RM.shaniPad : SHANI.dorp.pad; }
 function shaniDorpStap(dt, pad){
-  const P = pad || shaniDorpPad(), bij = shaniIemandBij();
+  const P = pad || shaniDorpPad(), bij = shaniTegenJou() ? world : shaniIemandBij();
   shaniBoosKind(dt);
   if (shaniVarBezig()){ shaniAnimStap(dt); shani.staanT = Math.max(shani.staanT, 0.4); return; }   // een variatie (of boos): eerst afmaken
   if (bij != null){
-    shani.na = 'idle'; shani.wilFlip = bij > shani.x; shaniAnimStap(dt);
+    shani.na = 'idle'; shani.wilFlip = bij === world ? shaniJouKant(bij > shani.x) : bij > shani.x; shaniAnimStap(dt);
     shani.staanT = Math.max(shani.staanT, SHANI.dorp.stil[0]);
     return;
   }
@@ -49947,6 +49944,7 @@ function shaniDorpStap(dt, pad){
 // bij de poortwacht: gespiegeld naar hem toe, afwisselend praten en even stil; soms doet hij er iets bij (een variatie)
 function shaniPoortStap(dt){
   const P = shaniPlaats('poort'); if (P){ shani.x = P.x; shani.h = P.h; }
+  if (shaniTegenJou()){ shani.wilFlip = shaniJouKant(true); shani.na = 'idle'; shaniAnimStap(dt); return; }   // haar riem open of ze praat nog tegen jou: naar jou, niet naar de wacht
   shani.wilFlip = true;                              // naar hem toe (ook weer na een gesprek)
   if ((shani.poortT -= dt) <= 0){
     if (shani.na === 'praat'){ shani.na = 'idle'; shani.poortT = shaniRnd(SHANI.poort.stil[0], SHANI.poort.stil[1]); }
@@ -51793,16 +51791,16 @@ function shaniMantelKant(){ return shani.x < world ? 'r' : 'l'; }
 // waarom een koop bij haar niet ging: een geluidje dat erbij past
 function shaniKoopNiet(reden){
   if (!reden) return;
-  if (reden.startsWith('Not enough gold')) shaniStem('geengoud', true);
-  else if (reden === 'Shani sells you one thing a round.') shaniStem('lach');
-  else if (reden.startsWith('Someone was quicker')) shaniStem('zucht');
+  if (reden.startsWith('Not enough gold')) shaniStemJou('geengoud', true);
+  else if (reden === 'Shani sells you one thing a round.') shaniStemJou('lach');
+  else if (reden.startsWith('Someone was quicker')) shaniStemJou('zucht');
 }
 // haar riem dicht (Close, Escape, E, of je loopt weg): een afscheid
 function shaniRiemDicht(){
   if (!shaniWaar.mijnUI) return;
   shaniWaar.mijnUI = false;
   winkelUIEl.classList.remove('shm');
-  if (shani.plek) shaniStem('afscheid', true);
+  if (shani.plek) shaniStemJou('afscheid', true);
 }
 // elk beeld: de riem dicht als ze weggaat of jij wegloopt, en haar sfeergeluiden als je in de buurt bent
 function shaniVerkoopStap(dt){
@@ -97197,7 +97195,7 @@ const MP_SOORTEN = [
   { k: 'bandiet',   naam: 'Bandit',          var: ['bandit', 'elite guard'] },
   { k: 'chaser',    naam: 'Chaser' },         // de Asloper: iets sneller, komt liefst uit een bovendeur en springt van de galerij (BAN_GJ)
   { k: 'schildman', naam: 'Shield bandit',   var: ['easy', 'normal'] },
-  { k: 'kooiman',   naam: 'Cage man',        var: ['plain', 'duel'] },
+  { k: 'kooiman',   naam: 'Cage man' },       // een versie: de standaard-kooiman, zijn kooi breekt (KOOI_BANG, sinds 20-12-2026)
   { k: 'zweepman',  naam: 'Whip man' },
   { k: 'kruisboog', naam: 'Crossbow bandit', var: ['without horn', 'with horn'] },
   { k: 'reinier',   naam: 'Reinier (axe veteran)', uit: true }   // de elite (MPC.reinier): standaard uit, een optie
@@ -97231,7 +97229,7 @@ function mpLaadInst(sleutel){
       if (typeof c.arenaEerst === 'boolean') st.coop.arenaEerst = c.arenaEerst;
       if (typeof c.beginner === 'boolean') st.coop.beginner = c.beginner;
       if (typeof c.bijlZeker === 'boolean') st.coop.bijlZeker = c.bijlZeker;
-      for (const q of MP_SOORTEN) if (c.vij && typeof c.vij[q.k] === 'string') st.coop.vij[q.k] = c.vij[q.k];
+      for (const q of MP_SOORTEN) if (c.vij && typeof c.vij[q.k] === 'string') st.coop.vij[q.k] = !q.var && c.vij[q.k] !== 'uit' ? 'aan' : c.vij[q.k];   // een oude Easy, Hard of Both bij een soort zonder versies (de kooiman) is On
       for (const v of MPC_VERSIE.soorten) if (c.licht && typeof c.licht[v] === 'boolean') st.coop.licht[v] = c.licht[v];
       for (const q of HEIST_VIJ) if (!q.vast && c.heistUit && c.heistUit[q.s] === true) st.coop.heistUit[q.s] = true;   // The Heist: wie uit staat
       if (c.heistVervang === 'chaser') st.coop.heistVervang = 'chaser';
@@ -98815,7 +98813,7 @@ function mpTerugAan(conn, tok){
   const C = pvp.coop;
   pvpStuur(pe, { t: 'herin', p: 0, regels: pvp.regels, spelers: pvp.spelers, run: pvp.run || null, i: C.ep ? C.ep.i : undefined,
                  w: pvp.wapen[p] || null, br: pvp.broek[p] || null,   // zijn wapen en outfit uit de lobby: zonder speelde een stokspeler na een refresh met de speer
-                 r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, kvEp: C.kivEp || null,
+                 r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, kvEp: C.kivEp || null,
                  wk: C.inWinkel ? { g: !!C.winkelGeheim, kv: C.winkelKiv || null } : null });
   flashHint((mpSpelerNoem(p) || 'Your teammate') + ' is back', 3000);
   mpcSpelersKijk();
@@ -98847,6 +98845,7 @@ function mpTerugStart(m){
   C.ronde = m.r | 0; C.score = m.s | 0; C.kills = m.k | 0; if (m.f && m.f !== 'uit') C.fase = m.f;
   if (C.ep){ C.ep.s0 = C.score; C.ep.k0 = C.kills; }
   if (!C.ep && m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v);
+  mpcWachtWakker = !!m.ws;
   if (m.kvEp) C.kivEp = m.kvEp;
   if (m.wk){ C.winkelGeheim = !!m.wk.g; C.winkelKiv = m.wk.kv || null; C.winkelStraks = true; }   // de anderen zijn in de winkel
   const R = mpTerugLees();
@@ -99411,8 +99410,10 @@ function pvpRugTeken(g, sx, voet, scale){
 function pvpBeeld(src){
   let im = pvp.beelden[src];
   if (!im && neerIs(src)){                            // de val van de ander (NEER): hetzelfde plaatje als de eigen val, zodat
-    let vol = src; try { vol = new URL(src, document.baseURI).href; } catch (e){}   // wat vooraf gekleurd is (mkNeerTaak)
-    for (const set in neerBank) for (const b of neerBank[set] || []) if (b && b.src.split('?')[0] === vol){ im = b; break; }   // ook in het spel klopt
+    // wat vooraf gekleurd is (mkNeerTaak) ook in het spel klopt. Op het pad zonder klein/: speelt de ander met de andere set
+    // (de Chromebook tegenover de grote set), dan is het onze versie van hetzelfde frame, anders bleef hij zonder kleur
+    const kaal = p => skinKort(p).replace(/^klein\//, ''), zoek = kaal(src);
+    for (const set in neerBank) for (const b of neerBank[set] || []) if (b && kaal(b.src) === zoek){ im = b; break; }
     if (im) pvp.beelden[src] = im;
   }
   if (!im){ im = new Image(); im.src = src; pvp.beelden[src] = im; pvpStokIdleWarm(src); }
@@ -100450,7 +100451,7 @@ const KV_RONDE = {
   // per soort van MP_SOORTEN de units van de makkelijke en de moeilijke versie (zoals mpcRonde ze trekt)
   units: { slang: [['groen'], ['zwart', 'knock', 'fosfor']], scorp: [['scorp'], ['scorp']], hyena: [['hyena'], ['hyena']],
            goudaap: [['goudaap'], ['goudaap']], bandiet: [['bandiet'], ['elite']], chaser: [['chaser'], ['chaser']],
-           schildman: [['schb_g'], ['schb_m']], kooiman: [['kooi'], ['kooi_d']], zweepman: [['zweep'], ['zweep']],
+           schildman: [['schb_g'], ['schb_m']], kooiman: [['kooi'], ['kooi']], zweepman: [['zweep'], ['zweep']],
            kruisboog: [['krb'], ['krb_h']] },
   kies: 4,          // uit de zoveel puzzels met het dichtstbijzijnde cijfer kiest de host er een
   soms: [1, 4]      // Sometimes: zoveel raak op zoveel knikkers (regel 16), vanaf ronde 2
@@ -100645,6 +100646,18 @@ const MPC_VERSIE = {
   rots: [ [0.95, 1.25, 1], [0.05, 3.0, 0.85] ]          // in de rots boven de rotsval: [Amir vanaf de wand, hoogte in Amir, schaal]
 };
 let mpcVersieNu = 'avond', mpcFakSc = 0;
+// de wacht op de galerij (WACHT.galerij) slaapt niet elke nacht: bij elke wissel naar een versie uit WACHT.galerij.slaap
+// trekt de host een knikker (slaapZak), en die geldt de hele nacht; hij gaat mee in 'cv', 'cs' en 'herin' (ws)
+let mpcWachtWakker = false, wachtSlaapZak = [];
+function mpcWachtTrek(v){
+  if (!WACHT.galerij.slaap.includes(v)) return false;
+  if (!wachtSlaapZak.length){
+    const [wel, van] = WACHT.galerij.slaapZak;
+    for (let i = 0; i < van; i++) wachtSlaapZak.push(i < wel);
+    for (let i = wachtSlaapZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [wachtSlaapZak[i], wachtSlaapZak[j]] = [wachtSlaapZak[j], wachtSlaapZak[i]]; }
+  }
+  return !wachtSlaapZak.pop();
+}
 // kiest uit de versies die de host in de lobby aan heeft staan (pvp.inst.coop.licht); staat er maar een aan, dan blijft het die
 function mpcVersieKies(behalve){
   const aan = mpcVersiesAan(), l = aan.filter(v => v !== behalve);
@@ -100678,7 +100691,8 @@ function mpcVersieNaWinkel(){
 // de host: een andere versie, en de gasten laten weten
 function mpcVersieWissel(v){
   mpcVersieZet(v || mpcVersieKies(mpcVersieNu));
-  pvpZend({ t: 'cv', v: mpcVersieNu });
+  mpcWachtWakker = mpcWachtTrek(mpcVersieNu);          // een nieuwe nacht: slaapt de wacht op de galerij?
+  pvpZend({ t: 'cv', v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0 });
 }
 // de x van een gevel schuift mee met de schaal, dus de fakkels opnieuw zetten als die verandert
 function mpcFakkelsStap(){
@@ -101818,7 +101832,7 @@ function mpCoopStap(rdt, dt){
       C.zendT = Math.max(0, C.zendT + 1 / (pvpRelay() ? PVP_RELAY.hz : MPC.hz));   // doorlopen, zoals de 's' hierboven
       const alles = C.sleutelT <= 0; if (alles) C.sleutelT = MPC.sleutel;
       mpcStandZend(alles);
-      if (alles) pvpZend({ t: 'cs', r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ri: pvp.run || undefined, rd: raidNetUit() });
+      if (alles) pvpZend({ t: 'cs', r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, ri: pvp.run || undefined, rd: raidNetUit() });
     }
   } else { mpcVolgStap(rdt); mpTerugBewaar(rdt); }
   mpCoopHud();
@@ -102012,8 +102026,8 @@ function mpCoopOntvang(m){
   }
   if (m.t === 'cb'){ pvpBanner(m.b, m.d, !!m.pr); if (m.b === JAS_ALARM.tekst || jasMeldIs(m.b)) jasAlarm(); return true; }   // het alarm van de spionnen ook bij de gast, ook bij de sabotage
   if (m.t === 'cs'){ if (!pvp.host){ C.ronde = m.r; C.score = m.s; C.kills = m.k; if (m.f !== 'uit') C.fase = m.f; if (m.ri) pvp.run = m.ri;
-                                      if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); if (m.rd) raidNetIn(m.rd); } return true; }
-  if (m.t === 'cv'){ if (!pvp.host) mpcVersieZet(m.v); return true; }
+                                      if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); if (m.ws != null) mpcWachtWakker = !!m.ws; if (m.rd) raidNetIn(m.rd); } return true; }
+  if (m.t === 'cv'){ if (!pvp.host){ mpcVersieZet(m.v); mpcWachtWakker = !!m.ws; } return true; }
   if (m.t === 'ceind'){ mpcEindToon(m.e); return true; }
   if (m.t === 'rematch'){ pvp.rematch[m.p] = true; mpCoopRematchKijk(); return true; }
   if (m.t === 'cnieuw'){ if (!pvp.host) mpCoopStart(m.i); return true; }
@@ -102812,8 +102826,19 @@ function mpcSlagWacht(rdt){
   invuln = Math.min(invuln, 0.5);
 }
 // naar de winkel, bij iedereen (de host besluit het, de gasten horen het met winkel)
-// heeft deze winkel een geheim, dan is het bij zoveel bezoeken aan (WINKEL.geheim.kans); de host gooit, en stuurt het mee
-function mpcWinkelGeheimKans(){ return binnenLijst().some(b => b.winkel && b.winkel.geheim) && Math.random() < WINKEL.geheim.kans; }
+// heeft deze winkel een geheim, dan is het maar in een deel van de bezoeken aan: de host trekt per bezoek een knikker uit
+// een zak (WINKEL.geheim.zak, [wel, van]) en stuurt de uitkomst mee in 'winkel'. Zonder geheim draait Duka zich dat
+// bezoek nooit naar achteren en blijft de achterkamer dicht
+let winkelGeheimZak = [];
+function mpcWinkelGeheimKans(){
+  if (!binnenLijst().some(b => b.winkel && b.winkel.geheim)) return false;
+  if (!winkelGeheimZak.length){
+    const [wel, van] = WINKEL.geheim.zak;
+    for (let i = 0; i < van; i++) winkelGeheimZak.push(i < wel);
+    for (let i = winkelGeheimZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [winkelGeheimZak[i], winkelGeheimZak[j]] = [winkelGeheimZak[j], winkelGeheimZak[i]]; }
+  }
+  return winkelGeheimZak.pop();
+}
 function mpcWinkelIn(geheim, kv){
   mpcOntdooi();
   ontwReset();                                       // ontwapend (ONTW): wat nog buiten ligt, heb je weer in je hand
@@ -103487,7 +103512,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   if (kivWinkel()){ mpcLaatste = null; pvpZend({ t: 'kivweg', k: q.k }); kivWegUit(q.k, true); }   // Kivuli: weg voor het hele team, geen Undo
   if (shaniWinkelAan() && vast == null && shaniWaar.voorraad.includes(q.k)){   // Shani: weg voor het hele team, geen Undo; een per ronde (niet de kalebas)
     mpcLaatste = null; if (q.shani) shaniWaar.koop = true; shaniWegUit(q.k); if (pvp && pvp.coop) pvpZend({ t: 'shaniweg', k: q.k });
-    shaniStem('koop', true);
+    shaniStemJou('koop', true);
   }
   pvpHud(); mpcWinkelToon();
   document.getElementById('wkuitleg').textContent = tekst;

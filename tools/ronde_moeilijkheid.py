@@ -42,12 +42,12 @@ SIM = {
     'bandiet':   (['bandiet'], ['elite']),
     'chaser':    (['chaser'], ['chaser']),
     'schildman': (['schb_g'], ['schb_m']),
-    'kooiman':   (['kooi'], ['kooi_d']),
+    'kooiman':   (['kooi'], ['kooi']),     # een versie in Survival (de standaard-kooiman); kooi_d blijft voor The Heist
     'zweepman':  (['zweep'], ['zweep']),
     'kruisboog': (['krb'], ['krb_h']),
     'reinier':   (['reinier'], ['reinier']),
 }
-MET_VAR = {'slang', 'bandiet', 'schildman', 'kooiman', 'kruisboog'}
+MET_VAR = {'slang', 'bandiet', 'schildman', 'kruisboog'}
 
 # Punten per eenheid, afgeleid met --punten: een punt is een tiende cijfer erbij als hij aan een middelzware ronde (BASIS)
 # toegevoegd wordt. Elke eenheid in S.VIJ hoort hier te staan; na een nieuwe of gewijzigde eenheid --punten opnieuw.
