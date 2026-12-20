@@ -29,6 +29,7 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 
 - Stemmen en geluidseffecten komen uit ElevenLabs (Voice Design, Text to Speech, Sound Effects).
   In het claude.ai-project is daar een skill voor: `elevenlabs-stemmen`.
+- **Alles wat je in ElevenLabs maakt, zet je meteen in `notities/licentielog.md`** (bewijs van het betaalde account, regel 21).
 - Stemmen worden liever in Voice Design ontworpen dan uit de Voice Library gekozen (die vindt Tom vaak te formeel).
 - Accent: tot nu toe vooral Afrikaans (Nigeriaans, Hausa, Bambara, Berber/Tuareg); accentspelling in het script mag.
 - **De definitieve teksten stem je altijd eerst af met Tom**, voor elke productieronde: hij wil er soms lore in.
@@ -46,6 +47,7 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 | --- | --- |
 | de gids van The First Hunt | Guide |
 | Duka | Duka |
+| Bibi Shani | Bibi Shani (Voice Design v4, variant 1.3; de elf regels in `sounds/shani/README.md`, ingebouwd met `SHANI_STEM`, notities/shani-items.md) |
 | Jasusi, de spion | SPY DATES |
 | Reina | Reina v2 (de oude "Reina/Rubywarden" bestaat nog) |
 | de stadswacht | Stadswacht Ishmul |

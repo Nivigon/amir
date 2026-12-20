@@ -1150,6 +1150,11 @@
   /* Kivuli: de binnenkant van zijn mantel in plaats van het doek (zie "de mantel van Kivuli") */
   #kivmantel{display:none;position:absolute;top:2vh;width:min(72vh,580px);flex-direction:column;align-items:center;gap:6px;pointer-events:none}
   #winkelui.kivm #kivmantel{display:flex}
+  #winkelui.shm #kmklaar{display:none!important}   /* de riem van Shani: geen Done, dat is van Kivuli */
+  #winkelui.shm #kivmantel{width:min(56vh,430px)}   /* haar riem is vierkant: smaller, zodat uitleg en knoppen eronder passen */
+  #winkelui.shm .km-plak{aspect-ratio:1/1}
+  #winkelui.shm .km-haak{width:16%;height:21%}
+  #winkelui.shm .km-pr{font-size:3.6cqw;bottom:-2%}
   #kivmantel.r{right:20px}#kivmantel.l{left:20px}
   #winkelui.kivm .wkk-doek,#winkelui.kivm .wkk-koop,#winkelui.kivm #wkkdicht,#winkelui.kivm #wkkklaar,#winkelui.kivm #wkkundo,#winkelui.kivm .wkk-bericht{display:none!important}
   #winkelui.kivm .wkk-goud{right:auto;left:50%;top:18px;transform:translateX(-50%)}
@@ -1798,6 +1803,15 @@
   #actiebalk{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;display:none;gap:6px;padding:6px;
     border-radius:8px;background:rgba(20,16,30,.45);box-shadow:0 0 0 1px rgba(242,232,213,.18);pointer-events:none}
   #actiebalk.on{display:flex}
+  /* de buffrij (BUFF): boven de actiebalk een klein vakje per buff of debuff, met een plaatje, een rand in zijn kleur en
+     een cijfer (rondes, seconden, stapels). Alleen als de actiebalk er staat. Eerste gebruiker: het tegengif van Shani */
+  #buffrij{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);z-index:5;display:flex;gap:6px;pointer-events:none}
+  #buffrij.weg,#actiebalk:not(.on)~#buffrij{display:none}
+  #buffrij span{position:relative;width:34px;height:34px;border-radius:5px;
+    background:linear-gradient(160deg,#5d4128,#33231a);box-shadow:inset 0 0 0 2px var(--k),0 0 8px var(--k),0 2px 6px rgba(0,0,0,.6)}
+  #buffrij span.de{box-shadow:inset 0 0 0 2px #c23b2a,0 0 8px #c23b2a,0 2px 6px rgba(0,0,0,.6)}   /* een debuff zonder eigen kleur: rood */
+  #buffrij img{position:absolute;inset:3px;width:28px;height:28px;object-fit:contain}
+  #buffrij b{position:absolute;right:2px;bottom:0;font:800 14px system-ui,sans-serif;color:#fff3d8;text-shadow:0 0 3px #000,0 1px 2px #000}
   body.touch #actiebalk{display:none!important}
   body:not(.touch) #zwaai,body:not(.touch) #stofhud,body:not(.touch) #schijn,body:not(.touch) #hppotion,body:not(.touch) #woede{display:none!important}
   .abvak{--p:1;--d:.66;position:relative;width:44px;height:44px;border-radius:5px;overflow:hidden;display:none;
@@ -2783,6 +2797,17 @@
         <span class="hint">I zet ze in slot R of T</span>
       </div>
       <div class="row">
+        <label>Shani items</label>
+        <button class="sbisl" data-isl="kalBeter" title="Een Better Gourd van Bibi Shani in je tas (SHANI_WAAR): 2 levens, alleen tussen de rondes">Better Gourd</button>
+        <button class="sbisl" data-isl="kalVol" title="Een Grand Gourd in je tas: helemaal vol, alleen tussen de rondes">Grand Gourd</button>
+        <button class="sbisl" data-isl="tgSchorpioen" title="Tegengif: 3 rondes geen schade van schorpioenen">Scorpion</button>
+        <button class="sbisl" data-isl="tgZwart" title="Tegengif: 3 rondes geen schade of terugstoot van het spuug van de Nightfang">Nightfang</button>
+        <button class="sbisl" data-isl="tgKnock" title="Tegengif: 3 rondes geen terugstoot van het spuug van de Moonwind Viper">Moonwind</button>
+        <button class="sbisl" data-isl="tgFosfor" title="Tegengif: 3 rondes geen beet en niet versteend door de Stoneglow">Stoneglow</button>
+        <button id="sbshanironde" title="Telt een ronde af voor het tegengif (shaniRondeOm), zoals het eind van een ronde of level">Round over</button>
+        <span class="hint">I zet ze in slot R of T; de winkel van Shani komt als zij er is</span>
+      </div>
+      <div class="row">
         <label>Stof in de ogen</label>
         <button id="sbstof" title="Gebukt F vasthouden: Amir veegt stof op naar een vijand die hem aankijkt. Hij is even blind en de volgende treffer telt dubbel. Gebukt F tikken blijft de lage zwaai.">Stof: uit</button>
         <button id="sbcombo" title="Drie steken kort na elkaar: de derde is een draaislag. Standaard aan als terugslag. Rond: uit, terugslag (telt enkel, zet de vijand ver terug), schade (telt dubbel, met een flits op de treffer) beide (wat het talent Full Circle van Mkuki geeft) en knop (geen derde slag; X speelt de draaislag los af als duw, zonder schade, met 8 s afkoeling). Druk tijdens de tweede steek nog een keer en hij gaat er direct in over.">Combo: uit</button>
@@ -3584,6 +3609,7 @@
   <div id="mkill" class="weg" aria-hidden="true"><div class="mksnoer"><i></i><b></b><i></i><b></b><i></i><b></b><i></i></div><div class="mkwoord"></div></div>
   <button id="woede" type="button" aria-label="Fury" title="Fury"><img src="design/tribes/bhubesi/logo.png" alt=""><span id="woedebalk"><span id="woedevul"></span></span><kbd>G</kbd></button>
   <div id="actiebalk" aria-hidden="true"></div>
+  <div id="buffrij" class="weg" aria-label="Buffs"></div>
   <div id="tribekies" class="trscherm" role="dialog" aria-modal="true" aria-labelledby="trkop">
     <div class="trkop" id="trkop">Choose your tribe</div>
     <div class="trsub">Look at each tribe's talents. Your choice is final once you join.</div>
@@ -47466,6 +47492,7 @@ function wkkImg(src){ return wkk.imgs[src] || (wkk.imgs[src] = loadQuiet([src]))
 function wkkKan(){
   if (pvp && (pvp.dw || !mpWinkelAan())) return false;   // buiten Co-op (pvp null) mag het ook: de winkelstaat wkSolo
   if (pvp && kiv.tempel && kiv.mijnUI) return true;            // Kivuli bij de tempel: zijn mantel, buiten de winkelkamer
+  if (pvp && shaniWaar.mijnUI) return true;                     // Bibi Shani: haar riem, waar ze ook staat
   const b = binnenBij(world); return !!(b && b.winkel && winkelImgs && winkelKlaar());
 }
 function wkkAan(){ return wkk.aan && winkelUIAan; }
@@ -47476,6 +47503,8 @@ function wkkZichtbaar(q){
   if (!mpcWinkelVoorMij(q)) return false;
   if (kiv.aan && kiv.mijnUI && !kiv.voorraad.includes(q.k)) return false;   // bij Kivuli: alleen wat hij nog heeft
   if (q.kivuli && !(kiv.aan && kiv.mijnUI)) return false;                   // zijn eigen spullen: alleen bij hem (ISLOT)
+  if (q.shani && !shaniWinkelAan()) return false;                            // de spullen van Bibi Shani: alleen bij haar (SHANI_WAAR)
+  if (shaniWinkelAan() && !shaniWaar.voorraad.includes(q.k)) return false;       // bij haar: alleen wat ze nog heeft, ook de kalebas
   if ((q.k === 'zilverhart' || q.k === 'bennu') && !mpcZhZien()) return false;
   return true;
 }
@@ -47507,7 +47536,7 @@ function wkkUpgrades(q){ return MPC_WINKEL.filter(w => wkkOuder(w) === q.k && mp
 function wkkBeeldSrc(q){
   if (q.k === 'speer') return javImg.src;
   if (WKK.speerBeeld[q.k]) return WKK.speerBeeld[q.k];
-  if (q.kivuli) return ISLOT.info[q.k].img;          // de spullen van Kivuli (ISLOT)
+  if (islotWinkelDing(q)) return ISLOT.info[q.k].img;          // de spullen van Kivuli (ISLOT)
   if (q.k === 'kalebas') return HPPOTION_SRC;
   if (q.k === 'zilverhart') return 'items/zilverhart/hart.png';
   if (q.k === 'bennu') return 'items/bennu/veren.png';
@@ -49567,6 +49596,7 @@ function shaniHostStap(dt){
     }
     else if (ctx.startsWith('winkel')) p = !(C.winkelKiv || kiv.aan) && shaniZak('winkel', SHANI.zak.winkel) ? 'duka' : null;
     shaniNaar(p); shani.syncT = 0;
+    if (p) shaniBezoek(!!(C.winkelKiv && !C.winkelKiv.duka));   // haar voorraad voor dit bezoek; komt Duka niet na Kivuli, dan ook een kalebas
   }
   if ((shani.syncT -= dt) <= 0){
     shani.syncT = SHANI.dorp.sync;
@@ -49610,6 +49640,10 @@ function shaniGesprek(aanbod, x){
   const t = aanbod ? SHANI.aanbodT : shaniRnd(SHANI.praatT[0], SHANI.praatT[1]);
   shani.gesprek = { anim: aanbod ? 'aanbieden' : 'praat', t, naar: x, viaRust: shani.anim === (aanbod ? 'aanbieden' : 'praat') };
   shani.zeg = kivZak('shani_zeg_' + z, SHANI_ZEG[z]); shani.zegT = t + 1.2;
+  // haar stem en haar riem (blok "Bibi Shani verkoopt"): het aanbod slaat in Co-op haar riem open, de groet spreekt ze uit
+  if (aanbod && shaniRiemOpen()) shaniStem('aanbod', true);
+  else if (aanbod) shaniStem('zucht');            // niets te koop (op, of geen Co-op): de plaagzin en een zucht
+  else if (z === 'groet') shaniStem('groet', true);
 }
 // ---- elk beeld ----
 function shaniStap(dt){
@@ -50041,7 +50075,9 @@ function kivSfeerLaad(){
 // prijs als label onder het ding, een tekststrook onderin, het paneel aan de kant van het scherm tegenover hem. Eén ding per
 // soort, wie koopt haalt het weg voor iedereen. Done: is het hele team klaar met hem, dan gaat hij eerder weg (anders de 45 s).
 const KM = { pos: [[34.5, 35.0], [45.3, 35.0], [34.5, 55.6], [45.3, 55.6], [34.5, 76.2], [45.3, 76.2]] };   // het midden van elke hanger, in % van de plaat (838x646), rij na rij
-function kivMantel(){ return !!(kiv.aan && kiv.mijnUI && wkkAan() && winkelUIEl.classList.contains('kivm')); }
+function kivMantel(){ return !!(((kiv.aan && kiv.mijnUI) || shaniWaar.mijnUI) && wkkAan() && winkelUIEl.classList.contains('kivm')); }
+// van wie is de mantel die open is: Kivuli, of Bibi Shani met haar riem (eigen plaat en haken; slots, sel en kant)
+function mantelVan(){ return (kiv.aan && kiv.mijnUI) ? kiv : shaniWaar; }
 // welke haken gevuld zijn: uit de voorraad, bij iedereen hetzelfde (een vaste schudbeurt op de inhoud)
 function kivSlots(voorraad){
   let h = 2166136261; for (const c of voorraad.join(',')) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -50051,6 +50087,7 @@ function kivSlots(voorraad){
 }
 // de kant van het paneel: tegenover hem, nooit over hem heen; staat hij midden, dan de kant waar Amir niet staat
 function kivMantelKant(){
+  if (mantelVan() === shaniWaar) return shaniMantelKant();
   const W = innerWidth, kx = kiv.sx != null ? kiv.sx : W / 2, pb = Math.min(innerHeight * 0.72, 580) + 40, ruim = 120;   // pb: de breedte van het paneel met rand, ruim: zijn halve breedte
   const links = kx - ruim > pb, rechts = W - kx - ruim > pb;                    // past het naast hem zonder over hem heen?
   if (links && !rechts) return 'l';
@@ -50060,19 +50097,19 @@ function kivMantelKant(){
   return (kiv.ax != null && kiv.ax < kx) ? 'r' : 'l';
 }
 function kivMantelKeus(){
-  const k = kiv.slots && kiv.slots[kiv.sel], q = k && MPC_WINKEL.find(w => w.k === k);
+  const M = mantelVan(), k = M.slots && M.slots[M.sel], q = k && MPC_WINKEL.find(w => w.k === k);
   return q ? { q, aan: null, id: q.k } : null;
 }
-function kivSel(i){ if (kiv.sel === i) return; kiv.sel = i; wkkToon(); }
+function kivSel(i){ const M = mantelVan(); if (M.sel === i) return; M.sel = i; wkkToon(); }
 function kivMantelToets(e){
-  const k = e.key, vol = kiv.slots.map((s, i) => s ? i : -1).filter(i => i >= 0);
+  const M = mantelVan(), k = e.key, vol = M.slots.map((s, i) => s ? i : -1).filter(i => i >= 0);
   if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown' || k === 'Tab'){
     e.preventDefault(); if (!vol.length) return true;
-    const d = k === 'ArrowLeft' || k === 'ArrowUp' || (k === 'Tab' && e.shiftKey) ? -1 : 1, nu = Math.max(0, vol.indexOf(kiv.sel));
+    const d = k === 'ArrowLeft' || k === 'ArrowUp' || (k === 'Tab' && e.shiftKey) ? -1 : 1, nu = Math.max(0, vol.indexOf(M.sel));
     kivSel(vol[(nu + d + vol.length) % vol.length]); return true;
   }
   if (k === 'Enter' || k === ' '){ e.preventDefault(); wkkKoop(); return true; }
-  if (k === 'r' || k === 'R'){ e.preventDefault(); kivKlaarDruk(); return true; }
+  if (k === 'r' || k === 'R'){ e.preventDefault(); if (M === kiv) kivKlaarDruk(); return true; }   // Done: alleen bij Kivuli
   if (k === 'Backspace'){ e.preventDefault(); return true; }
   return false;                                      // Escape en E: de mantel sluiten
 }
@@ -50084,17 +50121,19 @@ function kivKlaarDruk(){
 }
 function kivMantelToon(){
   const C = mpcWs(), el = document.getElementById('kivmantel'), haken = document.getElementById('kmhaken'), zet = (id, t) => { document.getElementById(id).textContent = t || ''; };
-  if (!kiv.kant) kiv.kant = kivMantelKant();
-  el.className = kiv.kant; winkelUIEl.classList.toggle('kmlinks', kiv.kant === 'l');
+  const M = mantelVan(), bg = el.querySelector('.km-bg'), plaat = M === shaniWaar ? SHANI_WAAR.riem : 'design/kivuli/mantel.png';
+  if (bg.getAttribute('src') !== plaat) bg.src = plaat;   // Kivuli zijn mantel, Shani haar riem
+  if (!M.kant) M.kant = kivMantelKant();
+  el.className = M.kant; winkelUIEl.classList.toggle('kmlinks', M.kant === 'l');
   zet('wkkgoud', String(C.goud));
-  if (!kiv.slots[kiv.sel]) kiv.sel = kiv.slots.findIndex(s => s);
-  const sleutel = kiv.slots.join(',');
+  if (!M.slots[M.sel]) M.sel = M.slots.findIndex(s => s);
+  const sleutel = (M === kiv ? 'k:' : 's:') + M.slots.join(',');
   if (haken.dataset.v !== sleutel){                   // de haken opnieuw opbouwen als er iets weg is
     haken.dataset.v = sleutel; haken.innerHTML = '';
-    kiv.slots.forEach((k, i) => {
+    M.slots.forEach((k, i) => {
       const q = k && MPC_WINKEL.find(w => w.k === k); if (!q) return;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'km-haak'; b.dataset.i = i;
-      b.style.left = KM.pos[i][0] + '%'; b.style.top = KM.pos[i][1] + '%';
+      const pos = M === shaniWaar ? SHANI_WAAR.haken : KM.pos; b.style.left = pos[i][0] + '%'; b.style.top = pos[i][1] + '%';
       b.innerHTML = '<img src="' + wkkBeeldSrc(q) + '" alt=""' + (ISLOT.basis[q.k] ? ' style="--g:' + ISLOT.groot + '"' : '') + '><span class="km-pr"></span>';
       b.onmouseenter = () => kivSel(i);
       b.onclick = () => { const dubbel = mpcDubbelKlik('kiv' + i); kivSel(i); if (dubbel) wkkKoop(); };   // een klik kiest, dubbelklik of Buy koopt
@@ -50102,8 +50141,8 @@ function kivMantelToon(){
     });
   }
   for (const b of haken.children){
-    const i = +b.dataset.i, q = MPC_WINKEL.find(w => w.k === kiv.slots[i]), heb = mpcWinkelHeb(q), niet = !heb && mpcWinkelNiet(q), pr = b.querySelector('.km-pr');
-    b.classList.toggle('aan', i === kiv.sel);
+    const i = +b.dataset.i, q = MPC_WINKEL.find(w => w.k === M.slots[i]), heb = mpcWinkelHeb(q), niet = !heb && mpcWinkelNiet(q), pr = b.querySelector('.km-pr');
+    b.classList.toggle('aan', i === M.sel);
     pr.textContent = heb ? 'Owned' : String(mpcWinkelPrijs(q)); pr.className = 'km-pr' + (heb ? ' heb' : niet ? ' niet' : '');
   }
   const e = kivMantelKeus(), koop = document.getElementById('kmkoop'), klaar = document.getElementById('kmklaar');
@@ -50325,7 +50364,8 @@ function winkelUIOpen(){
   // de winkel als kamer (WKK): het spel loopt door, zodat de marktman en de teamgenoten bewegen; de toetsen kiezen
   wkk.aan = wkkKan(); winkelUIEl.classList.toggle('kamer', wkk.aan);
   if (wkk.aan){ paused = false; wkk.upg = null; wkk.i = 0; wkk.verkoop = false; wkkVraagDicht(); }
-  winkelUIEl.classList.toggle('kivm', !!(wkk.aan && kiv.aan && kiv.mijnUI));   // Kivuli: zijn mantel in plaats van het doek
+  winkelUIEl.classList.toggle('kivm', !!(wkk.aan && ((kiv.aan && kiv.mijnUI) || shaniWaar.mijnUI)));   // Kivuli: zijn mantel in plaats van het doek (en Shani haar riem)
+  winkelUIEl.classList.toggle('shm', !!(wkk.aan && shaniWaar.mijnUI && !(kiv.aan && kiv.mijnUI)));   // de riem van Shani: haar plaat, haar haken, geen Done
   for (const k in keys) keys[k] = false;          // geen toets blijft 'ingedrukt' hangen
   atkKeyHeld = false;
   if (typeof mpWinkelAan === 'function' && mpWinkelAan()){ mpcZeg('open'); mpcKeus = null; }
@@ -50341,20 +50381,22 @@ function wkkLaatStap(){
   if (!winkelUIAan || wkk.aan || (typeof pvp !== 'undefined' && pvp && pvp.dw) || !wkkKan()) return;
   wkk.aan = true; winkelUIEl.classList.add('kamer');
   paused = false; wkk.upg = null; wkk.i = 0; wkk.verkoop = false; wkkVraagDicht();
-  winkelUIEl.classList.toggle('kivm', !!(kiv.aan && kiv.mijnUI));
+  winkelUIEl.classList.toggle('kivm', !!((kiv.aan && kiv.mijnUI) || shaniWaar.mijnUI));
+  winkelUIEl.classList.toggle('shm', !!(shaniWaar.mijnUI && !(kiv.aan && kiv.mijnUI)));
   goudEl.classList.add('wkweg');
   winkelUIToon();
 }
 // staat Duka in de winkel waar jij bent (en praat jij niet met Kivuli)?
 function dukaHier(){
   const b = binnenBij(world), w = b && b.winkel;
-  return !!(w && w.koopman !== false && !kivDukaWeg(w) && !(kiv.aan && kiv.mijnUI) && !dukaRegie && !(typeof pvp !== 'undefined' && pvp && pvp.dw));
+  return !!(w && w.koopman !== false && !kivDukaWeg(w) && !(kiv.aan && kiv.mijnUI) && !shaniWaar.mijnUI && !dukaRegie && !(typeof pvp !== 'undefined' && pvp && pvp.dw));
 }
 function winkelUIDicht(af){
   if (!winkelUIAan) return;
   if (!af && typeof pvp !== 'undefined' && pvp && pvp.dw && pvp.dw.inWinkel) return;   // de winkel van het Duel: blijft open tot iedereen Ready is (Escape gaat naar de lobby)
   const groet = !af && dukaHier();                      // Duka zegt je gedag als je de winkel zelf sluit
   winkelUIAan = false; winkelUIEl.classList.remove('on'); wkk.aan = false;
+  shaniRiemDicht();                                   // de riem van Shani: dicht, met een afscheid
   if (!pvp){ wkSolo.aan = false; mpcLaatste = null; }   // Undo geldt alleen bij dit bezoek winkelUIEl.classList.remove('kamer', 'kivm', 'kmlinks');
   document.getElementById('pvphud').classList.remove('wk');
   goudEl.classList.remove('wkweg');
@@ -50858,6 +50900,253 @@ const MPC_WINKEL_KIV = {
   mirrors: { uitleg: "Drink it and vanish from your enemies' eyes. They roam around searching for you and do not strike. Attacking breaks the spell.", sfeer: 'Liquid glass from the Temple of Kemara.' },
   klei:    { uitleg: "Smear it under your feet. You can't jump, but every blow lands twice as hard.", sfeer: 'Feet of stone. Fists of thunder.' }
 };
+// ---- de spullen van Bibi Shani ----
+// Twee betere kalebassen en een tegengif per gifsoort (notities/shani-items.md). Ze gaan in de tas zoals de spullen van
+// Kivuli (ISLOT): met I in slot R of T, en R of T gebruikt ze. Te koop alleen bij Shani (q.shani, shaniWinkelAan);
+// zolang zij er nog niet is, alleen via de sandboxrij Shani items. Afspraken van Tom (19-12-2026): de betere kalebas
+// geeft 2 levens (12 goud), de veel betere maakt je helemaal vol (25), en die twee drink je alleen tussen de rondes,
+// nooit als er vijanden actief zijn. Het tegengif (8 goud) maakt je 3 rondes immuun voor die ene soort: geen schade,
+// geen terugstoot, de Stoneglow versteent je niet en een schorpioen raakt je niet meer. Buiten de rondes telt een level.
+const SHANI_WAAR = {
+  // haar winkelscherm: haar jurk met riem, schouderband, mandje en zes leren labeltjes (design/shani/riem.png, 607x607,
+  // tools/shani_riem.py), opgebouwd als de mantel van Kivuli (kivMantel); haken: het midden van elk labeltje in % van de
+  // plaat, rij na rij (uit tools/shani_riem_mockup.js)
+  riem: 'design/shani/riem.png',
+  haken: [[38.7, 50.5], [49.1, 50.5], [59.6, 50.5], [38.7, 73.5], [49.1, 73.5], [59.6, 73.5]],
+  kal: {
+    kalBeter: { naam: 'Better Gourd', img: 'items/shani/kalebas_beter.png', prijs: 12, heal: 2 },
+    kalVol:   { naam: 'Grand Gourd',  img: 'items/shani/kalebas_veel_beter.png', prijs: 25, heal: 99 }   // 99: helemaal vol
+  },
+  // het tegengif: de dubbele kalebas, voorgekleurd naar het beest (tools/shani_items.py); voor de schorpioen de vorm
+  // met de gekerfde schorpioen. kleur: de gifkleur uit dat script, voor het randje als een aanval afketst en de HUD
+  tg: {
+    tgSchorpioen: { soort: 'schorpioen', naam: 'Scorpion Antidote',  img: 'items/shani/voorbeelden/tegengif_dubbel_schorpioen.png',   kleur: [170, 140, 98] },
+    tgZwart:      { soort: 'zwart',      naam: 'Nightfang Antidote', img: 'items/shani/voorbeelden/tegengif_dubbel_zwarte_slang.png', kleur: [96, 86, 78] },
+    tgKnock:      { soort: 'knock',      naam: 'Moonwind Antidote',  img: 'items/shani/voorbeelden/tegengif_dubbel_blauwe_slang.png', kleur: [104, 172, 156] },
+    tgFosfor:     { soort: 'fosfor',     naam: 'Stoneglow Antidote', img: 'items/shani/voorbeelden/tegengif_dubbel_fosfor.png',       kleur: [112, 150, 52] }
+  },
+  tgPrijs: 8,
+  aanbod: 2,                                         // zoveel dingen biedt ze per bezoek aan (shaniBezoek)
+  rondes: 3,                                         // zoveel rondes (of levels) immuun
+  rust: ['wacht', 'naarWinkel', 'winkel', 'klaar'],  // de fasen van Co-op waarin geen vijand actief is: dan mag de kalebas
+  afkets: 0.5                                        // zo lang gloeit het randje om Amir als een aanval van die soort afketst
+};
+const MPC_WINKEL_SHANI = {
+  kalBeter:     { uitleg: 'Two lives back. Only between rounds, while no enemy is about.', sfeer: 'Not a doctor. A gourd.' },
+  kalVol:       { uitleg: 'All your lives back. Only between rounds, while no enemy is about.', sfeer: 'Drink it slowly. Or not, sawa sawa.' },
+  tgSchorpioen: { uitleg: 'Drink it and scorpions can no longer hurt you, for three rounds.', sfeer: 'The sting forgets you.' },
+  tgZwart:      { uitleg: 'Drink it and the spit of the Nightfang does nothing to you, for three rounds. No harm, no push.', sfeer: 'Black spit, clean skin.' },
+  tgKnock:      { uitleg: 'Drink it and the spit of the Moonwind Viper does nothing to you, for three rounds. No push.', sfeer: 'Let the mountain snake spit.' },
+  tgFosfor:     { uitleg: 'Drink it and the bite of the Stoneglow does nothing to you, for three rounds. It cannot turn you to stone.', sfeer: 'Stone stays stone. You stay you.' }
+};
+for (const k in SHANI_WAAR.kal) { ISLOT.dingen.push(k); ISLOT.info[k] = { naam: SHANI_WAAR.kal[k].naam, img: SHANI_WAAR.kal[k].img }; }
+for (const k in SHANI_WAAR.tg) { ISLOT.dingen.push(k); ISLOT.info[k] = { naam: SHANI_WAAR.tg[k].naam, img: SHANI_WAAR.tg[k].img }; }
+function shaniDing(k){ return !!(SHANI_WAAR.kal[k] || SHANI_WAAR.tg[k]); }
+function islotWinkelDing(q){ return !!(q.kivuli || q.shani); }   // een ding dat in de tas gaat als ISLOT (Kivuli of Shani)
+// Staat de winkel van Shani open voor mij? Ja zolang haar riem open is (shaniRiemOpen, blok "Bibi Shani verkoopt");
+// dan verschijnen haar spullen (q.shani), zoals kiv.aan && kiv.mijnUI dat voor Kivuli doet
+function shaniWinkelAan(){ return !!shaniWaar.mijnUI; }
+// Haar voorraad (Tom, 19-12-2026): ze biedt er altijd maar twee aan, willekeurig uit een knikkerzak met alle zes; ze
+// heeft er maar een van elk, dus in Co-op is wat een teamgenoot koopt voor iedereen weg; en ieder koopt er hooguit een
+// per ronde. shaniBezoek() bij elk nieuw bezoek (een nieuwe ronde): de host trekt en stuurt de voorraad ('shanivoorraad').
+// zonderDuka: komt Duka niet na Kivuli (Ishmul, The Dye Yard en latere levels met winkels; kivBesluit geeft duka: false),
+// dan heeft zij ook een gewone kalebas (de Gourd), maar ook die maar een keer: wie hem het eerst koopt heeft hem. Die
+// kalebas telt niet mee voor de ene koop per ronde
+const shaniWaar = { voorraad: [], koop: false, mijnUI: false, slots: null, sel: -1, kant: null };   // slots, sel, kant: haar riem (als de mantel)
+function shaniBezoek(zonderDuka){
+  shaniWaar.koop = false;
+  if (pvp && pvp.coop && !pvp.host) return;        // een gast krijgt de voorraad van de host
+  const alle = [...Object.keys(SHANI_WAAR.kal), ...Object.keys(SHANI_WAAR.tg)], v = [];
+  for (let i = 0; i < 20 && v.length < SHANI_WAAR.aanbod; i++){ const k = kivZak('shaniWaar', alle); if (!v.includes(k)) v.push(k); }   // knikkerzak (regel 16); leeg, dan een verse
+  if (zonderDuka) v.push('kalebas');
+  shaniWaar.voorraad = v; shaniWaar.slots = kivSlots(v); shaniWaar.sel = -1;
+  if (pvp && pvp.coop) pvpZend({ t: 'shanivoorraad', v });
+}
+function shaniVoorraadVan(v){ shaniWaar.voorraad = Array.isArray(v) ? v.slice() : []; shaniWaar.koop = false; shaniWaar.slots = kivSlots(shaniWaar.voorraad); shaniWaar.sel = -1; }
+// waarom je dit niet bij haar kunt kopen (null: het mag); vast: terugkopen bij Duka, daar gelden haar regels niet
+function shaniNiet(q, vast){
+  if (vast != null || !shaniWinkelAan()) return null;
+  if (!shaniWaar.voorraad.includes(q.k)) return 'Someone was quicker. It is gone.';
+  if (q.shani && shaniWaar.koop) return 'Shani sells you one thing a round.';
+  return null;
+}
+// gekocht (door mij of een teamgenoot): weg uit haar voorraad
+function shaniWegUit(k){
+  const i = shaniWaar.voorraad.indexOf(k); if (i >= 0) shaniWaar.voorraad.splice(i, 1);
+  if (shaniWaar.slots){ const j = shaniWaar.slots.indexOf(k); if (j >= 0){ shaniWaar.slots[j] = null; if (shaniWaar.sel === j) shaniWaar.sel = -1; } }   // de haak is leeg
+}
+let shaniImm = {}, shaniImmBank = {}, shaniFaseVorig = null, shaniAfketsT = 0, shaniAfketsKleur = null;
+function shaniImmuun(soort){ return (shaniImm[soort] || 0) > 0; }
+function shaniTgVan(soort){ for (const k in SHANI_WAAR.tg) if (SHANI_WAAR.tg[k].soort === soort) return SHANI_WAAR.tg[k]; return null; }
+// een aanval van die soort ketst af: een zacht randje in de gifkleur om Amir, zodat je ziet dat het werkt
+function shaniAfkets(soort){ const t = shaniTgVan(soort); shaniAfketsT = SHANI_WAAR.afkets; shaniAfketsKleur = t ? t.kleur : [200, 200, 200]; }
+function shaniVol(){ return Math.max(HPPOTION_HP_MAX, levensStart()); }   // zoals drinkHppotion: met Fourth Life ook het vierde
+// tussen de rondes: in Co-op Survival en The Heist de fase (een gast kent de vijanden niet, wel de fase); anders, en in
+// een Co-op episode, geen levende vijand in de buurt van Amir (zoals camInGevecht) en geen arena
+function shaniTussenRonde(){
+  const f = pvp && pvp.coop ? pvp.coop.fase : null;
+  if (f && f !== 'ep') return SHANI_WAAR.rust.includes(f);
+  if (arena) return false;
+  const r = W / 2 / viewZoom() + CHAR_H * nowScale() * 2;
+  for (const lijst of [snakes, scorps, panthers, hyenas, bandieten, schildmannen, kooimannen, kruisbogen, fosforSlangen, zweepmannen])
+    for (const s of lijst) if (camLeeft(s) && Math.abs(s.x - world) < r) return false;
+  return true;
+}
+// een ronde (of een level) voorbij: elk tegengif een ronde minder
+function shaniRondeOm(){
+  let iets = false;
+  for (const s in shaniImm) if (shaniImm[s] > 0){
+    shaniImm[s]--; iets = true;
+    if (!shaniImm[s]){ const t = shaniTgVan(s); flashHint && flashHint((t ? t.naam : 'The antidote') + ' wore off'); }
+  }
+  if (iets) shaniHud();
+}
+function shaniWaarStap(dt){
+  shaniVerkoopStap(dt);                              // haar riem dicht als ze weggaat, en haar sfeergeluiden
+  if (shaniAfketsT > 0) shaniAfketsT = Math.max(0, shaniAfketsT - dt);
+  const f = pvp && pvp.coop ? pvp.coop.fase : null;
+  if (f !== shaniFaseVorig){
+    if (shaniFaseVorig === 'golf' || (f === 'klaar' && shaniFaseVorig === 'ep')) shaniRondeOm();   // een ronde voorbij, of een level van de episode
+    shaniFaseVorig = f;
+  }
+}
+// R of T op een ding van Shani: een kalebas drinken of een tegengif innemen. Alleen voor jezelf, dus geen bericht
+function shaniGebruik(k){
+  islotTas[k]--;
+  if (islotTas[k] <= 0){ islotTas[k] = 0; if (islot[0] === k) islot[0] = null; if (islot[1] === k) islot[1] = null; }
+  if (SHANI_WAAR.kal[k]){
+    lives = Math.min(shaniVol(), lives + SHANI_WAAR.kal[k].heal);
+    drawLives(); hppotionLivesAnim();
+    hppotionDrinkT = HPPOTION_DRINK_T; playHppotionDrinkSound();
+  } else {
+    const t = SHANI_WAAR.tg[k];
+    shaniImm[t.soort] = SHANI_WAAR.rondes;
+    hppotionDrinkT = HPPOTION_DRINK_T; playHppotionDrinkSound();
+    flashHint && flashHint(t.naam + ': ' + SHANI_WAAR.rondes + ' rounds');
+    shaniHud();
+  }
+  tlogEffect('item.' + k);
+  balkHud && balkHud();
+}
+// waarom R of T op een kalebas van Shani niets doet (een hint, net als het schudden van het slot)
+function shaniNietWaarom(k){
+  if (!SHANI_WAAR.kal[k] || !(islotAantal(k) > 0)) return null;
+  if (!shaniTussenRonde()) return 'Only between rounds';
+  if (lives >= shaniVol()) return 'Your lives are full';
+  return null;
+}
+// ---- de buffrij: buffs en debuffs boven de actiebalk ----
+// Een vakje per buff of debuff (Tom, 19-12-2026: een vaste plek waar we voortaan buffs en debuffs kwijt kunnen, niet te
+// groot). buffZet(id, { naam, img, n, kleur, de }) zet of werkt bij, buffWeg(id) haalt weg. n: het cijfer op het vakje
+// (rondes, seconden, stapels), kleur: [r, g, b] voor de rand, de: een debuff (rode rand als er geen kleur is)
+const buffs = new Map();
+function buffZet(id, b){ buffs.set(id, b); buffHud(); }
+function buffWeg(id){ if (buffs.delete(id)) buffHud(); }
+function buffHud(){
+  const el = document.getElementById('buffrij'); if (!el) return;
+  let h = '';
+  for (const b of buffs.values()) h += '<span' + (b.de ? ' class="de"' : '') + ' title="' + b.naam + '"' + (b.kleur ? ' style="--k:rgb(' + b.kleur.join(',') + ')"' : '') + '>'
+    + '<img src="' + b.img + '" alt="">' + (b.n != null ? '<b>' + b.n + '</b>' : '') + '</span>';
+  el.innerHTML = h; el.classList.toggle('weg', !h);
+}
+// het tegengif van Shani in de buffrij: per soort waar je immuun voor bent het flesje met het aantal rondes erop
+function shaniHud(){
+  for (const k in SHANI_WAAR.tg){ const t = SHANI_WAAR.tg[k], n = shaniImm[t.soort] || 0; if (n > 0) buffs.set('tg_' + t.soort, { naam: t.naam, img: t.img, n, kleur: t.kleur }); else buffs.delete('tg_' + t.soort); }
+  buffHud();
+}
+function shaniTekenVoor(groundY, scale, cx){
+  if (!(shaniAfketsT > 0) || !shaniAfketsKleur || dead) return;
+  const [r, g, b] = shaniAfketsKleur, a = 0.55 * shaniAfketsT / SHANI_WAAR.afkets;
+  const x = islotScherm(world, cx), y = groundY - (ph + CHAR_H * 0.5) * scale, R = CHAR_H * scale * 0.62;
+  const gr = ctx.createRadialGradient(x, y, R * 0.55, x, y, R);
+  gr.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',0)'); gr.addColorStop(0.75, 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+  ctx.save(); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, y, R * 0.8, R, 0, 0, 7); ctx.fill(); ctx.restore();
+}
+// ---- Bibi Shani verkoopt: haar riem en haar stem ----
+// De koppeling tussen de NPC (SHANI, shani, shaniE) en haar spullen (SHANI_WAAR, shaniWaar). In Co-op: de eerste E praat
+// (een groet, met stem), de tweede E slaat haar riem open (de mantel van Kivuli met SHANI_WAAR.riem en haar eigen haken,
+// haar voorraad aan de labeltjes) met een aanbod. Wat ze zegt staat ook in haar wolkje, in gewone spelling; het accent zit in de stem.
+// Buiten Co-op verkoopt ze (nog) niet: dan blijft het aanbod een plaagzin. Geluid: sounds/shani/ (ElevenLabs, README daar)
+const SHANI_STEM = {
+  dir: 'sounds/shani/', vol: 0.9,
+  groet: ['groet_snakefood', 'groet_altijd'], aanbod: ['aanbod_dawa', 'aanbod_nietdokter'], koop: ['koop_later', 'koop_sawa'],
+  geengoud: ['geengoud'], afscheid: ['afscheid'], lach: ['lach'], zucht: ['zucht'], neurie: ['neurie'],
+  tekst: {
+    groet_snakefood: 'Mm? You look like snake food.', groet_altijd: 'Shani is here. Always, somewhere.',
+    aanbod_dawa: 'Dawa for every bite. Choose.', aanbod_nietdokter: 'Not a doctor. But I have my ways.',
+    koop_later: 'Hehe. You will thank me later.', koop_sawa: 'Sawa sawa. Go, go.',
+    geengoud: 'Come back with heavier pockets.', afscheid: 'Go well. Watch the grass.'
+  },
+  sfeer: [14, 30],             // zoveel s tussen haar neuriën, lachje of zucht, als je bij haar in de buurt bent
+  sfeerZak: ['neurie', 'neurie', 'lach', 'zucht'],   // in rust (lopend neuriet ze altijd)
+  bij: 5,                      // zo dichtbij (in Amir) hoor je haar sfeergeluiden
+  weg: 2.2                     // loop je zo ver (in SHANI.bij) van haar weg, dan gaat haar riem dicht
+};
+let shaniSnd = null, shaniStemNu = null, shaniSfeerT = 8;
+function shaniStemLaad(){
+  if (shaniSnd) return;
+  shaniSnd = {};
+  for (const k in SHANI_STEM){
+    if (!Array.isArray(SHANI_STEM[k]) || k === 'sfeer' || k === 'sfeerZak') continue;
+    for (const n of SHANI_STEM[k]) if (!shaniSnd[n]){ const a = geluidAan(new Audio()); a.preload = 'auto'; a.onerror = () => { a._weg = true; }; a.src = SHANI_STEM.dir + n + '.mp3'; shaniSnd[n] = a; }
+  }
+}
+// speel een regel van dit moment (knikkerzak bij meer dan een); met tekst: ook in haar wolkje. Geeft de regel terug
+function shaniStem(moment, wolk){
+  if (!shani.plek) return null;
+  shaniStemLaad();
+  const n = kivZak('shani_stem_' + moment, SHANI_STEM[moment]), a = shaniSnd[n];
+  if (wolk && SHANI_STEM.tekst[n]){ shani.zeg = SHANI_STEM.tekst[n]; shani.zegT = 2.4 + shani.zeg.length * 0.045; }
+  if (!wantSound || !a || a._weg) return n;
+  try {
+    if (shaniStemNu && shaniStemNu !== a) shaniStemNu.pause();
+    shaniStemNu = a; a.currentTime = 0; a.volume = SHANI_STEM.vol; const p = a.play(); if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+  return n;
+}
+function shaniPraatNu(){ return !!(shaniStemNu && !shaniStemNu.paused && !shaniStemNu.ended); }
+// verkoopt ze hier? Alleen in Co-op (daar is de winkelstaat), niet in het Duel
+function shaniVerkoopt(){ return !!(typeof pvp !== 'undefined' && pvp && pvp.coop && !pvp.dw && shani.plek && shani.plek !== 'sb'); }
+// de tweede E: haar riem open, of (niets meer, of geen Co-op) de plaagzin en een zucht
+function shaniRiemOpen(){
+  if (!shaniVerkoopt() || !shaniWaar.voorraad.length) return false;
+  shaniWaar.mijnUI = true; shaniWaar.kant = null; shaniWaar.sel = -1;
+  if (!shaniWaar.slots) shaniWaar.slots = kivSlots(shaniWaar.voorraad);
+  winkelUIOpen();
+  if (!winkelUIAan){ shaniWaar.mijnUI = false; return false; }
+  return true;
+}
+function shaniMantelNu(){ return !!(shaniWaar.mijnUI && winkelUIAan); }
+// de kant van haar riem: tegenover haar, zoals bij Kivuli
+function shaniMantelKant(){ return shani.x < world ? 'r' : 'l'; }
+// waarom een koop bij haar niet ging: een geluidje dat erbij past
+function shaniKoopNiet(reden){
+  if (!reden) return;
+  if (reden.startsWith('Not enough gold')) shaniStem('geengoud', true);
+  else if (reden === 'Shani sells you one thing a round.') shaniStem('lach');
+  else if (reden.startsWith('Someone was quicker')) shaniStem('zucht');
+}
+// haar riem dicht (Close, Escape, E, of je loopt weg): een afscheid
+function shaniRiemDicht(){
+  if (!shaniWaar.mijnUI) return;
+  shaniWaar.mijnUI = false;
+  winkelUIEl.classList.remove('shm');
+  if (shani.plek) shaniStem('afscheid', true);
+}
+// elk beeld: de riem dicht als ze weggaat of jij wegloopt, en haar sfeergeluiden als je in de buurt bent
+function shaniVerkoopStap(dt){
+  if (shaniWaar.mijnUI){
+    const ver = !shani.plek || shani.naar !== undefined || Math.abs(world - shani.x) > SHANI.bij * SHANI_STEM.weg;
+    if (!winkelUIAan) shaniRiemDicht();
+    else if (ver || dead) winkelUIDicht();
+    return;
+  }
+  if (!shani.plek || shani.naar !== undefined || dead || shaniPraatNu() || shani.gesprek) return;
+  if (Math.abs(world - shani.x) > SHANI_STEM.bij * CHAR_H * nowScale()) return;
+  if ((shaniSfeerT -= dt) > 0) return;
+  shaniSfeerT = SHANI_STEM.sfeer[0] + Math.random() * (SHANI_STEM.sfeer[1] - SHANI_STEM.sfeer[0]);
+  shaniStem(shani.anim === 'loop' ? 'neurie' : kivZak('shani_sfeer', SHANI_STEM.sfeerZak));
+}
 let islotTas = {}, islot = [null, null], islotKivKoop = false, islotN = 0;
 const islotFx = [];                                 // wat er in de wereld ligt: wolken, slangen, mierenmuren
 const islotMir = {};                                // per speler-slot: { t, x, h } zolang hij onzichtbaar is
@@ -50932,6 +51221,8 @@ function islotKan(k){
   if (k === 'gif') return true;
   if (k === 'mirrors') return !islotMirAan(islotMij());
   if (k === 'klei') return islotKleiT <= 0;
+  if (SHANI_WAAR.kal[k]) return !shaniNietWaarom(k);    // de kalebassen van Shani: alleen tussen de rondes, en niet als je vol bent
+  if (SHANI_WAAR.tg[k]) return true;                    // een tegengif kun je altijd innemen
   return onGround && !jump;
 }
 // R (0) of T (1): het ding in dat slot gebruiken. Geeft true als de toets van de itemslots was
@@ -50939,6 +51230,8 @@ function islotToets(i){
   if (!running || paused || dead || won) return false;
   const k = islot[i];
   if (!k || !(islotAantal(k) > 0) || !islotKan(k)){
+    const waarom = k && shaniNietWaarom(k);         // een kalebas van Shani: zeg waarom niet
+    if (waarom && flashHint) flashHint(waarom);
     if (islotIets()){ balkSchud && balkSchud('islot' + i); return true; }
     return false;
   }
@@ -50946,6 +51239,7 @@ function islotToets(i){
     gifSmeer(); tlogEffect('item.gif'); balkHud && balkHud();
     return true;
   }
+  if (shaniDing(k)){ shaniGebruik(k); return true; }   // de spullen van Shani: alleen voor jezelf, geen effect in de wereld
   islotTas[k]--;
   if (islotTas[k] <= 0){ islotTas[k] = 0; if (islot[0] === k) islot[0] = null; if (islot[1] === k) islot[1] = null; }
   const m = { t: 'isl', k, x: Math.round(world), h: Math.round(ph), f: facing, n: islotN++ };
@@ -51411,8 +51705,8 @@ function islotStaat(i){
 // de inventory: de spullen van Kivuli, met twee knoppen (slot R en slot T)
 for (const k of ISLOT.dingen) INV_DING['isl_' + k] = { naam: ISLOT.info[k].naam, knop: 'Slot R', islot: k,
   img: () => '<img src="' + ISLOT.info[k].img + '" alt="">',
-  sfeer: (MPC_WINKEL_KIV[k] || {}).sfeer,
-  uitleg: () => (MPC_WINKEL_KIV[k] || {}).uitleg + ' ' + (islot[0] === k ? 'It is in slot R.' : islot[1] === k ? 'It is in slot T.' : 'Put it in slot R or T to use it with that key.') };
+  sfeer: (MPC_WINKEL_KIV[k] || MPC_WINKEL_SHANI[k] || {}).sfeer,
+  uitleg: () => (MPC_WINKEL_KIV[k] || MPC_WINKEL_SHANI[k] || {}).uitleg + ' ' + (islot[0] === k ? 'It is in slot R.' : islot[1] === k ? 'It is in slot T.' : 'Put it in slot R or T to use it with that key.') };
 
 function invHud(){ invKnopEl.classList.toggle('gif', gifHits > 0); if (invUIAan) invUIToon(); }
 // ---- Spear settings: de speeropties op een plek (SPEER_OPT, zie notities/speer-inventory.md) ----
@@ -51637,7 +51931,7 @@ function goudKill(wie){
   goudVlieg(wie, GOUD.perKill, mkillToon());       // in een multikill-reeks klinkt de tink per kill hoger (zie "multikill")
   goudHud();
 }
-function goudBegin(){ goudVliegWeg(); goud = goudBank = kalebasBank = gifBank = gifHitsBank = 0; goudWinst = null; }
+function goudBegin(){ goudVliegWeg(); goud = goudBank = kalebasBank = gifBank = gifHitsBank = 0; goudWinst = null; shaniImm = {}; shaniImmBank = {}; shaniHud(); }
 
 // ---- goud dat vliegt: het goudstuk van een kill springt uit de vijand en vliegt naar de teller ----
 // Het goud telt meteen (goud), maar de teller laat het pas zien als het stuk aankomt (goudOnderweg), zodat
@@ -51736,11 +52030,12 @@ function goudKopgeld(n, wie, van){
   flashHint('Kopgeld voor ' + wie + ': ' + n + ' goud', 3000);
 }
 function goudWin(){ goudWinst = goudAan() ? { goud, kalebas: hppotionCarry, gif: gifCarry, gifHits } : null; }   // bij winLevel; pas bij wnnext op de bank (het gif gaat mee, zie "het gif")
-function goudVerder(){ if (goudWinst){ goudBank = goudWinst.goud; kalebasBank = goudWinst.kalebas; gifBank = goudWinst.gif; gifHitsBank = goudWinst.gifHits; } goudWinst = null; }
+function goudVerder(){ if (goudWinst){ goudBank = goudWinst.goud; kalebasBank = goudWinst.kalebas; gifBank = goudWinst.gif; gifHitsBank = goudWinst.gifHits; } goudWinst = null; shaniImmBank = { ...shaniImm }; }   // het tegengif gaat mee naar het volgende level (SHANI_WAAR)
 // bij restart, na resetHppotions: terug naar de bank, en de munt weer op zijn plek
 function goudReset(){
   goudVliegWeg();
   goudWinst = null;
+  if (!pvp){ shaniImm = { ...shaniImmBank }; shaniHud(); }   // opnieuw: het tegengif zoals aan het begin van dit level (SHANI_WAAR)
   if (goudAan()){ gifCarry = Math.min(invMax(), gifBank); gifHits = gifHitsBank; hppotionCarry = Math.min(invMax() - gifCarry, kalebasBank); goud = goudBank; hppotionHud(); }
   invHud();
   munt = null;
@@ -52157,7 +52452,7 @@ function buitTrek(naam, knikkers){
 }
 function buitKans(naam, [raak, van]){ return buitTrek(naam, Array.from({ length: van }, (_, i) => i < raak)); }
 function buitRol(){
-  return { goud: BUIT.goud, item: buitKans('groot', BUIT.groot) ? buitTrek('itemGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])) : buitTrek('item', ISLOT.dingen.filter(k => !ISLOT.basis[k])), kalebas: buitTrek('kalebas', BUIT.kalebas),
+  return { goud: BUIT.goud, item: buitKans('groot', BUIT.groot) ? buitTrek('itemGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])) : buitTrek('item', ISLOT.dingen.filter(k => !ISLOT.basis[k] && !shaniDing(k))), kalebas: buitTrek('kalebas', BUIT.kalebas),
            bijl: buitBijlKans(), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0 };
 }
 // zit de bijl in deze kist? Met het vinkje van de host (pvp.regels.coop.bijlZeker, Co-op en Survival solo) zeker, maar
@@ -59711,7 +60006,9 @@ function updateVenom(dtAlle, scale){
     const hitBody = Math.abs(v.x - world) < PLAYER_HALF_W * CHAR_H * scale + 10 * scale
                  && v.h > ph && v.h < ph + CHAR_H * duckShare;
     if (hitBody && invuln <= 0 && !dead && !islotInWolk(world, ph)){   // in de wolk van Sack o' Bones mist het gif
-      if (v.knock) knockVenomRaak(v.x < world);    // de knockslang: geen schade, wel terugstoot
+      const vs = v.knock ? 'knock' : 'zwart';
+      if (shaniImmuun(vs)) shaniAfkets(vs);        // een tegengif van Shani: het gif ketst af, geen schade en geen terugstoot
+      else if (v.knock) knockVenomRaak(v.x < world);   // de knockslang: geen schade, wel terugstoot
       else hurtPlayer(v.x < world);
       makeSplat(v.x, v.h, v.knock); venom.splice(i, 1); continue;
     }
@@ -76419,6 +76716,7 @@ function updateFosfor(s, dt, plats, cliff){
 function fosforBijt(s){
   s.biteUsed = true;
   if (woedeAan()) return;                         // in de woede versteent hij niet
+  if (shaniImmuun('fosfor')){ shaniAfkets('fosfor'); return; }   // het tegengif van Shani: geen schade en niet versteend
   playRaak();
   amirSteen = FOSFOR.amirSteen; hurt = FOSFOR.amirSteen; invuln = FOSFOR.amirSteen + 0.6; shake = 0.3;
   thrHurt();
@@ -79249,6 +79547,7 @@ let paused = false;
 let frvLast = null, frameNr = 0;                  // laatst getoonde frametekst, en de frameteller
 function winLevel(){
   won = true;
+  if (!(pvp && pvp.coop)) shaniRondeOm();         // buiten Co-op telt een level als een ronde voor het tegengif (SHANI_WAAR)
   goudWin();                                       // het goud van dit level gaat bij Verder op de bank (zie "goud")
   mkillRapport();                                  // het levelrapport in het winscherm, behalve met rapport: false (zie "multikill")
   for (const k in keys) keys[k] = false;
@@ -79431,6 +79730,7 @@ function loop(now){
   kovuStap(dt);                                     // Kovu: omsingeld, de gloed, de flitsen (KOVU)
   bnStap(dt, scaleNow);                             // Feathers of the Bennu: de veren, de bol en de wind, en de bol houdt alles buiten (BN)
   zhStap(dt);                                       // Silver Pride: het hart, de uitbarsting en Tau (ZH)
+  shaniWaarStap(dt);                                    // de spullen van Shani: de rondes van het tegengif, het randje (SHANI_WAAR)
   islotStap(dt);                                    // de spullen van Kivuli: wolk, slang, mieren, spiegels, klei (ISLOT)
   reviveZelfStap(dt);                               // Co-op: dood met een hart of de veren in de tas, die brengen je terug
   dazedStap(dt);                                    // versuft na een zware klap (DAZED)
@@ -80460,6 +80760,7 @@ function loop(now){
       mtVoorTeken(groundY, scale, cx);                 // Martine als ze voor Amir langs loopt (de cirkel, MT)
       critFxTeken(groundY, scale, cx);                  // True Flight: de ster van een crit
       islotTekenVoor(groundY, scale, cx);               // Sack o' Bones: de witte wolk, voor Amir (ISLOT)
+      shaniTekenVoor(groundY, scale, cx);               // een tegengif van Shani: het randje als een aanval afketst (SHANI_WAAR)
       gifFxTeken(groundY, scale, cx);                   // het gif: druppels bloed en gif van een treffer of een tik
       gifHandTeken(pcx, y, groundY, scale, lift);       // en de groene punt van de speer in zijn hand, bij de steek en het spannen
       schildTeken(pcx, groundY + lift, scale, false);   // het schild op: voor zijn borst, en het raakvak voor de bouten
@@ -80809,7 +81110,8 @@ function loop(now){
       if (s.state === 'charge' && !s.hitUsed && invuln <= 0 && !dead){
         if (kbox.r > pbox.l && kbox.l < pbox.r && kbox.b > pbox.t && kbox.t < pbox.b){
           s.hitUsed = true;
-          tlogHint('scorps'); hurtPlayer(s.x < playerX());
+          if (shaniImmuun('schorpioen')) shaniAfkets('schorpioen');   // het tegengif van Shani: de schorpioen raakt je niet
+          else { tlogHint('scorps'); hurtPlayer(s.x < playerX()); }
         }
       }
       if (showBoxes && s.state !== 'dying'){
@@ -93916,6 +94218,7 @@ function stofKnopToon(){
   b.textContent = 'Stof: ' + (STOF.aan ? 'aan' : 'uit'); b.classList.toggle('on', STOF.aan);
 }
 // de spullen van Kivuli in de sandbox: een in je tas, zelf in een slot zetten met I (ISLOT)
+document.getElementById('sbshanironde').onclick = () => { shaniRondeOm(); flashHint('Antidote: one round less'); };   // de spullen van Shani (SHANI_WAAR)
 for (const b of document.querySelectorAll('.sbisl')) b.onclick = () => {
   const k = b.dataset.isl; islotLaad(); islotTas[k] = (islotTas[k] || 0) + islotLading(k); balkHud && balkHud();
   flashHint(ISLOT.info[k].naam + ' in your bag. Press I and put it in slot R or T.'); cv.focus();
@@ -95349,7 +95652,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -98137,6 +98440,9 @@ const MPC_WINKEL = [
   { k: 'antsXL',  cat: 'voorraad', kivuli: true, naam: "Larger Jar o' Fire Ants", prijs: 42, ...MPC_WINKEL_KIV.antsXL },   // 1,7 keer de prijs, 2 charges
   { k: 'mirrors', cat: 'voorraad', kivuli: true, naam: 'Oil of Mirrors',   prijs: 35, ...MPC_WINKEL_KIV.mirrors },
   { k: 'klei',    cat: 'voorraad', kivuli: true, naam: 'Ketemba Clay',     prijs: 30, ...MPC_WINKEL_KIV.klei },
+  // de spullen van Bibi Shani (SHANI_WAAR): alleen te zien als haar winkel open is (shaniWinkelAan), in de tas zoals die van Kivuli
+  ...Object.keys(SHANI_WAAR.kal).map(k => ({ k, cat: 'voorraad', shani: true, naam: SHANI_WAAR.kal[k].naam, prijs: SHANI_WAAR.kal[k].prijs, ...MPC_WINKEL_SHANI[k] })),
+  ...Object.keys(SHANI_WAAR.tg).map(k => ({ k, cat: 'voorraad', shani: true, naam: SHANI_WAAR.tg[k].naam, prijs: SHANI_WAAR.tgPrijs, ...MPC_WINKEL_SHANI[k] })),
   { k: 'geef', cat: 'team',     naam: 'Give 5 gold',              prijs: 5,  uitleg: 'To your teammate' }   // met twee teamgenoten een knop per teamgenoot (mpcWinkelToon)
 ];
 // de map: het stadje van PvP, met een balkon hoog in het middenhuis (de deur voor de kruisboogschutters, niet te
@@ -100395,7 +100701,9 @@ function mpCoopOntvang(m){
   if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
-  if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
+  if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }
+  if (m.t === 'shaniweg'){ shaniWegUit(m.k); if (winkelUIAan) wkkToon(); return true; }   // iemand kocht iets van Shani: weg voor iedereen (SHANI_WAAR)
+  if (m.t === 'shanivoorraad'){ if (!pvp.host) shaniVoorraadVan(m.v); if (winkelUIAan) wkkToon(); return true; }   // haar voorraad van dit bezoek             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
   if (m.t === 'winkelUit'){ if (!pvp.host) mpcWinkelUit(); return true; }
   if (m.t === 'wcterug'){ if (!pvp.host && C.wc) C.wc.fase = 'terug'; wachtDoe('wc', 'slag'); mpcWinkelBanner(); return true; }   // de Water Court: iedereen Ready, terug naar Ishmul
   if (m.t === 'dkovuLaad'){ if (pvp.host) dukaKovuLaad(); return true; }   // een gast heeft de bijl: alvast laden
@@ -100437,6 +100745,7 @@ function mpCoopStart(epI){
   Object.assign(pvp, { sc: [0, 0, 0], ronde: 1, zendT: 0, anders: {}, sn: 0, wn: 0, jn: 0, laatsteAtk: -1, laatsteSw: -1,
                        laatsteJav: null, mijn: null, jVorig: null, rematch: [false, false, false], levens: 3, banner: '', bannerT: 0 });
   winkelUIDicht();
+  if (!(oud && oud.ep && oud.ep.door)){ shaniImm = {}; shaniHud(); }   // een nieuw potje: geen tegengif van Shani meer (SHANI_WAAR)
   if (!(oud && oud.ep && oud.ep.door)) zakkenRunReset();   // een nieuw potje: verse knikkerzakken; het volgende level van een episode niet
   pvp.coop = mpCoopNieuw();
   dsvZend();                                         // een designer-gast: de poort en het huis opnieuw naar de host (DSV)
@@ -101569,8 +101878,9 @@ function mpcWinkelNiet(q, vast){
                              : Array.isArray(q.prijs) ? 'Sold out: you bought all three.' : 'You already have this.';
   else if (q.eis && !mpcHeeft(q.eis)) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.eis).naam + ' first.';
   else if (q.sluit && [].concat(q.sluit).some(k => K[k])) r = 'You chose ' + MPC_WINKEL.find(w => w.k === [].concat(q.sluit).find(k => K[k])).naam + '.';   // een keuze: het een of het ander (of een lijst)
-  else if (q.kivuli && islotKivKoop && vast == null) r = 'Kivuli sells you only one thing.';   // terugkopen bij Duka mag wel   // ISLOT
-  else if (q.kivuli && invVol()) r = 'Your bag is full.';
+  else if (q.kivuli && islotKivKoop && vast == null) r = 'Kivuli sells you only one thing.';
+  else if (shaniNiet(q, vast)) r = shaniNiet(q, vast);   // Shani: een per ronde, en wat weg is is weg (SHANI_WAAR)   // terugkopen bij Duka mag wel   // ISLOT
+  else if (islotWinkelDing(q) && invVol()) r = 'Your bag is full.';
   else if (q.k === 'kalebas' && (mpcKalebasTas() || vast != null) && invVol()) r = 'Your bag is full.';   // het Duel (en terugkopen): de kalebas gaat in je tas
   else if (q.k === 'kalebas' && !mpcKalebasTas() && vast == null && lives >= levensStart()) r = 'Your lives are full.';
   else if ((q.k === 'zilverhart' || q.k === 'bennu') && !mpcZhZien()) r = 'Only with a teammate.';
@@ -101593,7 +101903,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   let tekst = (vast != null ? 'Bought back: ' : 'Bought: ') + q.naam + '.';
   if (q.k === 'kalebas' && (mpcKalebasTas() || vast != null)){ hppotionCarry++; hppotionHud(); tekst = 'A gourd in your bag. Press Q in a fight for one life back.'; }   // het Duel: tussen de rondes zijn je levens toch vol
   else if (q.k === 'kalebas'){ lives++; drawLives(); }
-  else if (q.kivuli){ islotTas[q.k] = (islotTas[q.k] || 0) + (lading || islotLading(q.k)); if (vast == null) islotKivKoop = true; islotLaad(); balkHud && balkHud();
+  else if (islotWinkelDing(q)){ islotTas[q.k] = (islotTas[q.k] || 0) + (lading || islotLading(q.k)); if (vast == null && q.kivuli) islotKivKoop = true; islotLaad(); balkHud && balkHud();
     tekst = q.naam + ' in your bag. Press I and put it in slot R or T.'; }   // ISLOT: zelf klaarzetten
   else if (q.k === 'speer'){ rugErbij(pvp ? false : 'geel'); if (!spear && !spearFound && rugTrekT <= 0) rugTrekKlaar(); setSpearLabel(); }
   else if (q.k === 'gif'){ gifCarry++; invHud(); tekst = 'Poison in your bag. Press I to smear it on your spears.'; }
@@ -101621,6 +101931,10 @@ function mpcWinkelKoop(q, aan, vast, lading){
   playHppotionPickupSound();
   mpcZeg(MPC_ZEG[q.k] && !kivWinkel() ? q.k : 'koop');
   if (kivWinkel()){ mpcLaatste = null; pvpZend({ t: 'kivweg', k: q.k }); kivWegUit(q.k, true); }   // Kivuli: weg voor het hele team, geen Undo
+  if (shaniWinkelAan() && vast == null && shaniWaar.voorraad.includes(q.k)){   // Shani: weg voor het hele team, geen Undo; een per ronde (niet de kalebas)
+    mpcLaatste = null; if (q.shani) shaniWaar.koop = true; shaniWegUit(q.k); if (pvp && pvp.coop) pvpZend({ t: 'shaniweg', k: q.k });
+    shaniStem('koop', true);
+  }
   pvpHud(); mpcWinkelToon();
   document.getElementById('wkuitleg').textContent = tekst;
 }
@@ -101681,7 +101995,7 @@ function mpcAfgeef(q, gewoon){
     if (r) r.blauw = false; else if (speerBlauw === 'piercer') speerBlauw = false;
     speerOrdeVuil = true; speerSorteer(); setSpearLabel();
   }
-  else if (q.kivuli) islotEenWeg(k);                 // een ding van Kivuli (gekocht of uit de baaskist): het aangebroken eerst
+  else if (islotWinkelDing(q)) islotEenWeg(k);                 // een ding van Kivuli (gekocht of uit de baaskist): het aangebroken eerst
   else if (k === 'slot'){ K.slot = false; RUG_MAX--; while (rugSperen.length > RUG_MAX) rugSperen.pop(); setSpearLabel(); }
   else K[k] = false;
 }
@@ -101717,7 +102031,7 @@ function mpcBetaald(q){
   const n = (mpcWs().koop[q.k] || 0); return P[Math.max(0, Math.min(n, P.length) - 1)];
 }
 function mpcVerkoopPrijs(q){
-  const deel = q.kivuli ? islotEenRest(q.k) / islotLading(q.k) : 1;   // een ding van Kivuli: naar de charges die er nog in zitten
+  const deel = islotWinkelDing(q) ? islotEenRest(q.k) / islotLading(q.k) : 1;   // een ding van Kivuli: naar de charges die er nog in zitten
   return Math.max(1, Math.floor(mpcBetaald(q) * MPC_VERKOOP * deel));
 }
 // hoeveel je ervan hebt om te verkopen (0: niets, dan is er geen verkoopknop)
@@ -101727,7 +102041,7 @@ function mpcVerkoopbaar(q){ return !MPC_VERKOOP_NOOIT.includes(q.k); }
 function mpcVerkoopHeb(q){
   const K = mpcWs().koop;
   if (q.k === 'geef') return 0;
-  if (q.kivuli) return islotVakken(q.k);            // de spullen van Kivuli: een per ding in de tas (ISLOT)
+  if (islotWinkelDing(q)) return islotVakken(q.k);            // de spullen van Kivuli: een per ding in de tas (ISLOT)
   if (!mpcWinkelVoorMij(q)) return 0;
   if (q.k === 'kalebas') return hppotionCarry;      // de kalebassen in je tas (gekocht wordt een kalebas meteen een leven)
   if (q.k === 'speer') return pvp ? rugSperen.length : rugSperen.filter(r => r.blauw === 'geel').length;   // buiten Co-op alleen de gekochte (geel)
@@ -101762,7 +102076,7 @@ function mpcVerkoop(q){
   if (reden){ winkelSchud(knop, reden); return; }
   const prijs = mpcVerkoopPrijs(q);
   tlogKoop(q.k, prijs, false, true);                  // de tester-logging: verkocht (TLOG)
-  const lading = q.kivuli ? islotEenRest(q.k) : 0;   // een ding van Kivuli: zoveel charges gaan terug bij Undo
+  const lading = islotWinkelDing(q) ? islotEenRest(q.k) : 0;   // een ding van Kivuli: zoveel charges gaan terug bij Undo
   if (q.k === 'kalebas'){ hppotionCarry--; hppotionHud(); } else mpcAfgeef(q, true);
   C.goud += prijs;
   mpcLaatste = { q, prijs, verkocht: true, lading };          // Undo: terugkopen voor dezelfde prijs
@@ -101851,6 +102165,7 @@ function wkkKoop(){
     return;
   }
   const reden = mpcWinkelNiet(e.q);
+  if (reden && shaniMantelNu()) shaniKoopNiet(reden);   // Shani reageert: te weinig goud, al gekocht, of weg
   if (reden){ wkk.schud = { id: e.id, t: performance.now() }; const k = document.getElementById('wkkkoop'); k.classList.remove('shake'); void k.offsetWidth; k.classList.add('shake'); }
   mpcKeus = { id: e.id, q: e.q, aan: e.aan };
   mpcWinkelKoop(e.q, e.aan);                         // de koop zelf: goud, de spullen, Undo, de marktman (mpcWinkelToon ververst het doek)
@@ -102098,6 +102413,7 @@ function wkkTip(knop, u){
 new MutationObserver(() => { if (wkkAan()) wkkToon(); }).observe(document.getElementById('wkuitleg'), { childList: true, characterData: true, subtree: true });
 // de marktman zegt iets in de tekstballon links van het paneel
 function mpcZeg(soort){
+  if (shaniMantelNu()){ const el = document.getElementById('wkzeg'); if (el) el.textContent = ''; return; }   // Shani praat zelf (shaniStem)
   const kv = kivWinkel(), l = kv ? KIV_ZEG[soort] || KIV_ZEG.koop : MPC_ZEG[soort] || MPC_ZEG.koop, el = document.getElementById('wkzeg');
   if (!el) return;
   const tekst = kv && soort === 'open' && kiv.tempel ? KIV_ZEG.tempelOpen
@@ -102235,7 +102551,7 @@ function mpcWinkelToon(){
     b.onclick = () => { mpcTab = c.k; mpcKeus = null; mpcWinkelToon(); };
     nav.append(b);
   }
-  const lijst = MPC_WINKEL.filter(q => mpcWinkelVoorMij(q) && !q.kivuli && q.cat === mpcTab && ((q.k !== 'zilverhart' && q.k !== 'bennu') || mpcZhZien()));   // Silver Pride met een teamgenoot, of solo voor jezelf
+  const lijst = MPC_WINKEL.filter(q => mpcWinkelVoorMij(q) && !islotWinkelDing(q) && q.cat === mpcTab && ((q.k !== 'zilverhart' && q.k !== 'bennu') || mpcZhZien()));   // Silver Pride met een teamgenoot, of solo voor jezelf
   lijst.sort((a, b) => (b.nieuw ? 1 : 0) - (a.nieuw ? 1 : 0));   // het nieuwe artikel groot bovenaan
   for (const q of lijst){
     // Give 5 gold: een knop per teamgenoot (wkc_geef_<slot>), met twee teamgenoten de kleur van zijn broek erbij
