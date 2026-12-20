@@ -50995,7 +50995,7 @@ const MPC_WINKEL_KIV = {
 // Twee betere kalebassen en een tegengif per gifsoort (notities/shani-items.md). Ze gaan in de tas zoals de spullen van
 // Kivuli (ISLOT): met I in slot R of T, en R of T gebruikt ze. Te koop alleen bij Shani (q.shani, shaniWinkelAan);
 // zolang zij er nog niet is, alleen via de sandboxrij Shani items. Afspraken van Tom (19-12-2026): de betere kalebas
-// geeft 2 levens (12 goud), de veel betere maakt je helemaal vol (25), en die twee drink je alleen tussen de rondes,
+// geeft 2 levens (12 goud), de veel betere 4 (25 en duurder met de rondes), en die twee drink je alleen tussen de rondes,
 // nooit als er vijanden actief zijn. Het tegengif (8 goud) maakt je 3 rondes immuun voor die ene soort: geen schade,
 // geen terugstoot, de Stoneglow versteent je niet en een schorpioen raakt je niet meer. Buiten de rondes telt een level.
 const SHANI_WAAR = {
@@ -51006,7 +51006,13 @@ const SHANI_WAAR = {
   haken: [[38.7, 50.5], [49.1, 50.5], [59.6, 50.5], [38.7, 73.5], [49.1, 73.5], [59.6, 73.5]],
   kal: {
     kalBeter: { naam: 'Better Gourd', img: 'items/shani/kalebas_beter.png', prijs: 12, heal: 2 },
-    kalVol:   { naam: 'Grand Gourd',  img: 'items/shani/kalebas_veel_beter.png', prijs: 25, heal: 99 }   // 99: helemaal vol
+    // vast 4 levens (tot shaniVol), niet meer "vol": vol groeide mee met Extra life, dus vroeg kopen en laat drinken was te
+    // sterk (Tom, 20-12-2026). De prijs in Co-op (shaniPrijs): tot en met ronde 3 de eerste trap, tot en met ronde 6 de
+    // tweede, daarna per ronde `perRonde` erbij; prijs is wat hij buiten Co-op kost (de sandbox). Geluk: als hij aan haar
+    // riem hangt, trekt de host uit de knikkerzak `geluk` een factor voor dit bezoek (shaniWaar.kort). `zeldzaam: n` zou
+    // hem maar in elke n-de vulling van haar zak doen (shaniZakLijst); staat uit, want hem lang niet zien voelde suf
+    kalVol:   { naam: 'Grand Gourd',  img: 'items/shani/kalebas_veel_beter.png', prijs: 25, heal: 4,
+                trappen: [[3, 25], [6, 35]], perRonde: 4, geluk: [0.8, 1, 1, 1] }
   },
   // het tegengif: de dubbele kalebas, voorgekleurd naar het beest (tools/shani_items.py); voor de schorpioen de vorm
   // met de gekerfde schorpioen. kleur: de gifkleur uit dat script, voor het randje als een aanval afketst en de HUD
@@ -51024,7 +51030,7 @@ const SHANI_WAAR = {
 };
 const MPC_WINKEL_SHANI = {
   kalBeter:     { uitleg: 'Two lives back. Only between rounds, while no enemy is about.', sfeer: 'Not a doctor. A gourd.' },
-  kalVol:       { uitleg: 'All your lives back. Only between rounds, while no enemy is about.', sfeer: 'Drink it slowly. Or not, sawa sawa.' },
+  kalVol:       { uitleg: 'Four lives back. Only between rounds, while no enemy is about. Cheap early on, dearer as the rounds go by, and now and then she lets it go for less.', sfeer: 'Drink it slowly. Or not, sawa sawa.' },
   tgSchorpioen: { uitleg: 'Drink it and scorpions can no longer hurt you, for three rounds.', sfeer: 'The sting forgets you.' },
   tgZwart:      { uitleg: 'Drink it and the spit of the Nightfang does nothing to you, for three rounds. No harm, no push.', sfeer: 'Black spit, clean skin.' },
   tgKnock:      { uitleg: 'Drink it and the spit of the Moonwind Viper does nothing to you, for three rounds. No push.', sfeer: 'Let the mountain snake spit.' },
@@ -51048,12 +51054,31 @@ function shaniBezoek(zonderDuka){
   shaniWaar.koop = false;
   if (pvp && pvp.coop && !pvp.host) return;        // een gast krijgt de voorraad van de host
   const alle = [...Object.keys(SHANI_WAAR.kal), ...Object.keys(SHANI_WAAR.tg)], v = [];
-  for (let i = 0; i < 20 && v.length < SHANI_WAAR.aanbod; i++){ const k = kivZak('shaniWaar', alle); if (!v.includes(k)) v.push(k); }   // knikkerzak (regel 16); leeg, dan een verse
+  for (let i = 0; i < 20 && v.length < SHANI_WAAR.aanbod; i++){ const k = kivZak('shaniWaar', shaniZakLijst(alle)); if (!v.includes(k)) v.push(k); }   // knikkerzak (regel 16); leeg, dan een verse
   if (zonderDuka) v.push('kalebas');
-  shaniWaar.voorraad = v; shaniWaar.slots = kivSlots(v); shaniWaar.sel = -1;
-  if (pvp && pvp.coop) pvpZend({ t: 'shanivoorraad', v });
+  // geluk (regel 16): hangt er iets met `geluk` aan haar riem, dan een factor voor dit bezoek uit een knikkerzak
+  let kort = 1;
+  for (const k of v){ const s = SHANI_WAAR.kal[k]; if (s && s.geluk) kort = kivZak('shaniGeluk', s.geluk); }
+  shaniWaar.voorraad = v; shaniWaar.slots = kivSlots(v); shaniWaar.sel = -1; shaniWaar.kort = kort;
+  if (pvp && pvp.coop) pvpZend({ t: 'shanivoorraad', v, kort });
 }
-function shaniVoorraadVan(v){ shaniWaar.voorraad = Array.isArray(v) ? v.slice() : []; shaniWaar.koop = false; shaniWaar.slots = kivSlots(shaniWaar.voorraad); shaniWaar.sel = -1; }
+// wat er in een verse knikkerzak gaat: alles, maar iets met `zeldzaam: n` (de Grand Gourd) alleen in de 1e, (n+1)e, ...
+// vulling; zolang de zak niet leeg is, doet de lijst er niet toe (kivZak vult alleen een lege zak)
+function shaniZakLijst(alle){
+  const z = kivZakken.shaniWaar; if (z && z.length) return alle;
+  shaniWaar.vullingen = (shaniWaar.vullingen || 0) + 1;
+  return alle.filter(k => { const n = SHANI_WAAR.kal[k] && SHANI_WAAR.kal[k].zeldzaam; return !n || shaniWaar.vullingen % n === 1 % n; });
+}
+// haar prijs in Co-op (C.ronde, ook bij een gast bekend via 'cs'): een kalebas met trappen kost tot en met de ronde van
+// een trap die prijs, na de laatste trap per ronde perRonde meer; daarna de geluksfactor van dit bezoek (shaniWaar.kort)
+function shaniPrijs(q){
+  const s = SHANI_WAAR.kal[q.k]; if (!s || !s.trappen) return q.prijs;
+  const r = (pvp && pvp.coop && pvp.coop.ronde) || 0, T = s.trappen, laatst = T[T.length - 1];
+  const t = T.find(t => r <= t[0]);
+  const p = t ? t[1] : laatst[1] + (s.perRonde || 0) * (r - laatst[0]);
+  return Math.max(1, Math.round(p * (s.geluk ? (shaniWaar.kort || 1) : 1)));
+}
+function shaniVoorraadVan(v, kort){ shaniWaar.voorraad = Array.isArray(v) ? v.slice() : []; shaniWaar.koop = false; shaniWaar.slots = kivSlots(shaniWaar.voorraad); shaniWaar.sel = -1; shaniWaar.kort = +kort || 1; }
 // waarom je dit niet bij haar kunt kopen (null: het mag); vast: terugkopen bij Duka, daar gelden haar regels niet
 function shaniNiet(q, vast){
   if (vast != null || !shaniWinkelAan()) return null;
@@ -64026,7 +64051,7 @@ const KOOI_BANG = {
   // vterug / vloop: achteruit en naar voren in de vechthouding; bidle: wachten; vfluit: van de vechthouding naar de
   // fluitpose; fluit: inademen en hard blazen; vecht: terug naar de vechthouding
   sets: ['bidle', 'fluit', 'vecht', 'vfluit', 'vloop', 'vterug', 'dood_bang'],
-  fps: { bidle: 24, fluit: 30, vecht: 40, vfluit: 40, vloop: 22, vterug: 22, dood_bang: 24 },
+  fps: { bidle: 24, fluit: 37, vecht: 48, vfluit: 48, vloop: 22, vterug: 22, dood_bang: 24 },   // het fluiten (vfluit, fluit, vecht) iets sneller (Tom, 20-12-2026)
   vstap: 6.0,          // root motion van vloop / vterug: canvas-px per frame (uit sprites.json)
   fluitFrame: 49,      // het frame van fluit waarop hij hard blaast: het fluitje en de bandiet (uit sprites.json)
   afstand: 0.4,        // zijn plek: zijn afstand tot Amir, als deel van de zichtbare breedte (aan de rand, in beeld)
@@ -64035,7 +64060,12 @@ const KOOI_BANG = {
   roepElke: 7,         // na het eerste fluitje fluit hij om de zoveel seconden opnieuw
   maxBan: 2,           // hooguit zoveel bandieten van hem tegelijk in leven
   tekstT: 1.4,         // zo lang staat zijn roep boven zijn hoofd
-  wrak: { val: 0.45, lig: 2.6, weg: 0.7, kantel: 0.55, wip: 0.35 },   // het wrak: omvallen, blijven liggen, vervagen (s), kantelhoek (rad), opwip (deel kooihoogte)
+  wrak: { val: 0.45, lig: 2.6, weg: 0.7, kantel: Math.PI / 2, wip: 0.35,   // kantel: helemaal op zijn zij, plat op de grond (Tom, 20-12-2026)   // het wrak: omvallen, blijven liggen, vervagen (s), kantelhoek (rad), opwip (deel kooihoogte)
+          maat: 0.8 },    // de platen (kooi.png, kooi_kapot.png) zijn groter dan de kooi die hij in zijn slag heft: zo is het wrak even groot (20-12-2026)
+  // de kooi zelf als raakvak (Tom, 20-12-2026): een slag op de kooi klinkt af op het ijzer (kooiAfweerTik), alleen een
+  // schildbreker slaat hem kapot. Canvas-px voor zijn voeten (van, tot) en de hoogte, gemeten in duw_00 (de losse
+  // kooilaag, KOOI_DUW_KOOI) en smash_25 tot het eind van de slag (de kooi ligt voor hem)
+  vak: { duw: { van: 247, tot: 440, hoog: 300 }, slag: { van: 141, tot: 371, hoog: 195 } },
 };
 let kooiWrakImg = null;
 const kooiWrakken = [];                                   // de wrakken op de grond: { x, base, face, t }
@@ -64050,6 +64080,14 @@ function brekerNu(j){
   if (sandbox) return true;
   if (stokAan()) return true;
   return j ? j.blauw === 'piercer' : speerBlauw === 'piercer';
+}
+// waar de kooi staat (KOOI_BANG.vak): bij het duwen voor hem, in de slag vanaf de klap op de grond voor hem. Anders
+// null: in de zwaai zelf en in zijn herstel is alleen zijn lijf (nbox) het raakvak, zoals altijd
+function kooiKooiVak(s, bodyX, voeten, kS){
+  const v = s.state === 'duw' ? KOOI_BANG.vak.duw : (s.state === 'smash' && s.frame >= KOOI.impact) ? KOOI_BANG.vak.slag : null;
+  if (!v) return null;
+  const a1 = bodyX + s.face * v.van * kS, a2 = bodyX + s.face * v.tot * kS;
+  return { l: Math.min(a1, a2), r: Math.max(a1, a2), t: voeten - v.hoog * kS, b: voeten };
 }
 // de kooi slaat in elkaar: het wrak gaat de grond op waar de kooi stond, en hij loopt bang achteruit
 // heel (19-12-2026, Tom): een gewone treffer in zijn venster laat de kooi heel vallen; alleen de schildbreker deukt hem
@@ -64183,7 +64221,7 @@ function kooiWrakTeken(groundY, scale, cx){
   for (const k of kooiWrakken){
     const img = k.heel ? kooiKooiImg : kooiWrakImg;       // heel gevallen (gewone treffer) of in elkaar gedeukt (schildbreker)
     if (!img || !imgReady(img)) continue;
-    const w = img.naturalWidth * kS, h = img.naturalHeight * kS;
+    const w = img.naturalWidth * kS * W_.maat, h = img.naturalHeight * kS * W_.maat;
     const p = Math.min(1, k.t / W_.val), e = 1 - Math.pow(1 - p, 3);
     const hop = Math.sin(Math.PI * Math.min(1, p * 1.4)) * W_.wip * h * (1 - p);
     const a = k.t < W_.val + W_.lig ? 1 : Math.max(0, 1 - (k.t - W_.val - W_.lig) / W_.weg);
@@ -64192,8 +64230,10 @@ function kooiWrakTeken(groundY, scale, cx){
     ctx.globalAlpha = a * 0.92;
     ctx.translate(x, y - hop);
     if (k.face === 1) ctx.scale(-1, 1);                   // het wrak in de kijkrichting van de kooiman, net als de kooi
-    // kantelt om zijn verre onderhoek (van Amir af: in de tekening rechts, want de kooiman kijkt naar links)
-    ctx.translate(w * 0.5, 0); ctx.rotate(e * W_.kantel); ctx.translate(-w * 0.5, 0);
+    // kantelt om zijn verre onderhoek (van Amir af: in de tekening rechts, want de kooiman kijkt naar links) tot hij
+    // plat op zijn zij ligt, de bodem naar Amir zoals in zijn slag; schuift onderwijl een halve kooihoogte terug naar
+    // waar hij stond, zodat hij niet onder de voeten van de kooiman belandt
+    ctx.translate(w * 0.5 - e * h * 0.5, 0); ctx.rotate(e * W_.kantel); ctx.translate(-w * 0.5, 0);
     ctx.drawImage(img, -w * 0.5, -h, w, h);
     ctx.restore();
   }
@@ -64695,11 +64735,11 @@ function kooiRaakbaar(s){
 const KOOI_KAATS_VOOR   = 110;   // de neergeslagen speer belandt zoveel canvas-px voor de kooiman (een klein stukje)
 const KOOI_KAATS_WIEBEL = 0.5;   // en stuitert licht uit als hij neerkomt
 function kooiAfweerTik(s, wx, sy){ banClang(s.x); banVonk(wx, sy); }   // de kooi vangt het af: alleen de clang en de vonk
-function kooiKaatsSpeer(s){
+function kooiKaatsSpeer(s, voor){
   if (s.state === 'smash' && s.frame < KOOI.impact) s.snel = true;     // midden in de slag: versnel, hij mept de speer neer
   banClang(s.x);
   const naarJe = Math.sign(playerX() - s.x) || s.face;                 // Amir is aan de naarJe-kant; 'voor hem' = die kant op
-  const kx = s.x + naarJe * KOOI_KAATS_VOOR * kooiScale();             // een klein stukje voor de kooiman
+  const kx = s.x + naarJe * (voor || KOOI_KAATS_VOOR) * kooiScale();   // een klein stukje voor de kooiman (of voor zijn kooi)
   losseSperen.push({ x: kx, h: terrainH(kx), zij: 1, soort: 'eigen', blauw: speerBlauw, wiebel: KOOI_KAATS_WIEBEL });
   jav = null; javLost = 0; spearX = null; spearH = null;
 }
@@ -81611,6 +81651,10 @@ function loop(now){
         vijandHpBalk(bodyX, nbox.t, s, scale);           // het health-balkje boven zijn hoofd (met hpBalk)
         kooiRoepTekst(bodyX, nbox.t, s, scale);          // "Get him!" terwijl hij wijst (KOOI_BANG)
         const breekbaar = s.kapot && !s.kooiWeg;         // KOOI_BANG: een schildbreker op de kooi breekt hem meteen
+        const kbox = breekbaar ? kooiKooiVak(s, bodyX, voeten, kS) : null;   // de kooi zelf: een slag erop klinkt af op het ijzer
+        const kVak = KOOI_BANG.vak[s.state === 'duw' ? 'duw' : 'slag'];
+        const kVonkX = () => s.x + s.face * kVak.van * kS, kVonkY = () => voeten - kVak.hoog * kS * 0.55;   // de vonk op de kant van de kooi naar Amir
+        const kTik = () => kooiAfweerTik(s, kVonkX(), kVonkY());
         if (s.verblind > 0) stofTeken(bodyX, nbox.t, s, scale);   // blind van het stof: sterretjes om zijn hoofd
         // zolang hij slaat en nog niet openligt is zijn lijf zelf een gevaar, op de grond en in de lucht:
         // loop je er tijdens de slag doorheen, dan raakt de kooi je en zet de terugstoot je terug. Zo kom je
@@ -81643,7 +81687,9 @@ function loop(now){
         if (showBoxes){
           ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2;
           ctx.strokeStyle = raak ? '#7fd4ff' : '#888';   // grijs = gepantserd, blauw = raakbaar
-          ctx.strokeRect(nbox.l, nbox.t, nbox.r - nbox.l, nbox.b - nbox.t); ctx.restore();
+          ctx.strokeRect(nbox.l, nbox.t, nbox.r - nbox.l, nbox.b - nbox.t);
+          if (kbox){ ctx.strokeStyle = '#c9c9c9'; ctx.setLineDash([6, 4]); ctx.strokeRect(kbox.l, kbox.t, kbox.r - kbox.l, kbox.b - kbox.t); }   // de kooi (KOOI_BANG)
+          ctx.restore();
         }
         if (s.inv > 0) continue;                        // net geraakt: even met rust laten
         // de speerpunt (stoot): alleen raak als hij openligt, anders ketst hij af op de kooi
@@ -81653,11 +81699,14 @@ function loop(now){
           const tipY = y + steekY() * scale;
           const reach = steekR() * scale;
           const inBox = steekOver(tipX, reach, pcx, nbox) && steekOverY(tipY, reach, nbox);
+          const inKooi = !!kbox && !atkMes && steekOver(tipX, reach, pcx, kbox) && steekOverY(tipY, reach, kbox);
           if (inBox && raak){
             if (atkMes){ if (mesAfweer(s, 'kooiman')) swingUsed = true; continue; }
             if (slagEen(s)) stokRaakKlap(hitKooiman(s)); continue;
-          } else if (inBox && breekbaar && !atkMes && brekerNu()){   // de schildbreker op de kooi: hij breekt (KOOI_BANG)
+          } else if ((inBox || inKooi) && breekbaar && !atkMes && brekerNu()){   // de schildbreker op de kooi: hij breekt (KOOI_BANG)
             swingUsed = true; stokRaakKlap(true); kooiBreek(s); continue;
+          } else if (inKooi){                            // de stoot op de kooi zelf: afgeketst op het ijzer (KOOI_BANG)
+            swingUsed = true; kTik(); continue;
           } else if (inBox && s.duel && !atkMes){        // buiten zijn herstel dekt de kooi hem: de stoot klinkt af (clang)
             swingUsed = true; kooiAfweerTik(s, s.x + (playerX() < s.x ? -1 : 1) * lhalf, voeten - KOOI_LIJF.hoog * kS * 0.5); continue;
           }
@@ -81672,8 +81721,17 @@ function loop(now){
           else { javHitEnemy(); puffWorld(bodyX + s.face * 40 * kS, 4, 0, 0.6, s.base || 0); }
           continue;
         }
+        if (kbox && javRaakt(kbox, s)){                  // de speer op de kooi zelf (KOOI_BANG): de Shield Piercer breekt hem, anders ketst hij af
+          if (brekerNu(jav)){ javHitEnemy(); kooiBreek(s); }
+          else { kooiKaatsSpeer(s, kVak.tot + 40); banVonk(kVonkX(), kVonkY()); }   // de clang zit in kooiKaatsSpeer; de speer valt voor de kooi
+          continue;
+        }
         // lage zwaai: één keer per zwaai, alleen raak in zijn herstel; daarbuiten dekt de kooi hem (de afweer-tik)
-        if (s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'kooiman'), nbox)){
+        const zKooi = !!kbox && s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'kooiman'), kbox);
+        if (zKooi && !(raak && hitBy(zwaaiVak(swbox, 'kooiman'), nbox))){   // de lage zwaai op de kooi zelf (KOOI_BANG)
+          s.sweptId = sweepId;
+          if (brekerNu()) kooiBreek(s); else kTik();
+        } else if (s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'kooiman'), nbox)){
           if (raak){ s.sweptId = sweepId; hitKooiman(s); }
           else if (breekbaar && brekerNu()){ s.sweptId = sweepId; kooiBreek(s); }   // de schildbreker op de kooi (KOOI_BANG)
           else if (s.duel){ s.sweptId = sweepId; kooiAfweerTik(s, s.x + (playerX() < s.x ? -1 : 1) * lhalf, voeten - KOOI_LIJF.hoog * kS * 0.4); }
@@ -100899,7 +100957,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
   if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }
   if (m.t === 'shaniweg'){ shaniWegUit(m.k); if (winkelUIAan) wkkToon(); return true; }   // iemand kocht iets van Shani: weg voor iedereen (SHANI_WAAR)
-  if (m.t === 'shanivoorraad'){ if (!pvp.host) shaniVoorraadVan(m.v); if (winkelUIAan) wkkToon(); return true; }   // haar voorraad van dit bezoek             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
+  if (m.t === 'shanivoorraad'){ if (!pvp.host) shaniVoorraadVan(m.v, m.kort); if (winkelUIAan) wkkToon(); return true; }   // haar voorraad van dit bezoek             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
   if (m.t === 'winkelUit'){ if (!pvp.host) mpcWinkelUit(); return true; }
   if (m.t === 'wcterug'){ if (!pvp.host && C.wc) C.wc.fase = 'terug'; wachtDoe('wc', 'slag'); mpcWinkelBanner(); return true; }   // de Water Court: iedereen Ready, terug naar Ishmul
   if (m.t === 'dkovuLaad'){ if (pvp.host) dukaKovuLaad(); return true; }   // een gast heeft de bijl: alvast laden
@@ -102039,7 +102097,7 @@ function mpcVertrekToon(){
 }
 // de prijslijst: wat het nu kost (een extra leven wordt duurder), en waarom het niet kan (null: het kan)
 // een item met trappen (prijs is een lijst: Extra life, Gris-gris) telt in koop hoe vaak je het kocht
-function mpcWinkelPrijs(q){ if (!pvp) return goudAan() ? (typeof GOUD[q.k] === 'number' ? GOUD[q.k] : q.prijs) : 0; if (q.reeks) return mpcKitPrijs(q); const P = pvp.solo && q.prijsSolo || q.prijs; return Array.isArray(P) ? P[Math.min(mpcWs().koop[q.k] || 0, P.length - 1)] : P; }   // Co-op solo: een eigen prijs (prijsSolo)
+function mpcWinkelPrijs(q){ if (!pvp) return goudAan() ? (typeof GOUD[q.k] === 'number' ? GOUD[q.k] : q.prijs) : 0; if (q.shani) return shaniPrijs(q); if (q.reeks) return mpcKitPrijs(q); const P = pvp.solo && q.prijsSolo || q.prijs; return Array.isArray(P) ? P[Math.min(mpcWs().koop[q.k] || 0, P.length - 1)] : P; }   // Co-op solo: een eigen prijs (prijsSolo)
 // een upgrade van de kit: de zoveelste uit zijn reeks die je koopt (MPC_KIT_PRIJS), wat je al hebt telt niet mee als je hem zelf bekijkt
 function mpcKitPrijs(q){
   const K = mpcWs().koop, n = MPC_WINKEL.filter(w => w.reeks === q.reeks && w !== q && K[w.k]).length;
