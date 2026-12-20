@@ -54,7 +54,10 @@ Altijd via een knikkerzak (regel 16), per ronde of bezoek een plek:
 
 Gedrag: als je haar aanspreekt (E) gaat ze van wat ze doet terug naar de rusthouding (nooit een sprong; lopen stopt
 eerst op een beeld met de voeten bij elkaar), draait zich naar de speler (spiegelen) en praat (`praat`); bij een
-aanbod `aanbieden`. Wat ze verkoopt en de quest: zie de overdrachten in het project (nog niet in de MVP, tenzij Tom
+aanbod `aanbieden`. Ze blijft naar je gedraaid zolang ze tegen je praat (Tom, 20-12-2026: in haar winkeltje stond ze
+soms de verkeerde kant op): ook als je om haar heen loopt, zolang haar riem open is, en tot haar stem tegen jou (groet,
+aanbod, koop, geen goud, afscheid) klaar is; pas daarna draait ze terug naar de kant van haar plek. Zie "Naar jou
+gedraaid" hieronder. Wat ze verkoopt en de quest: zie de overdrachten in het project (nog niet in de MVP, tenzij Tom
 het zegt).
 
 ## Zo is ze ingebouwd (MVP, 19-12-2026)
@@ -97,6 +100,13 @@ scherm naar jou en praat; de anderen zien haar staan (iemand is bij haar).
   voor haar deur (`shaniBinnenUit`). Naast dit huis zit de kelder van voren (`KVOOR`, op de zijkant): die blijft los van haar deur.
 - **Bij de poortwacht** (`shaniPoortStap`): afwisselend praten en stil, en soms doet hij er een variatie bij
   (`wachtPraat`). Staat Bibi Shani dichter bij je dan de wacht, dan is E en de hint voor haar.
+- **Naar jou gedraaid** (`shaniTegenJou`, `shaniJouKant`, `shaniStemJou`): in een gesprek kijkt ze elk beeld opnieuw
+  naar waar jij nu staat. Daarna blijft ze naar jou gedraaid zolang haar riem open is (`shaniWaar.mijnUI`) of haar stem
+  tegen jou nog klinkt (`shani.tegenJouT`: de lengte van het geluid plus 0,4 s, of `SHANI.tegenJou` als die nog onbekend is)
+  en je binnen de afstand van de riem staat (`SHANI.bij * SHANI_STEM.weg`). Dat geldt thuis, bij Duka, in de sandbox, op het
+  hof en bij de poortwacht (daar praat ze dan niet met de wacht). Sta je binnen `SHANI.draaiMarge` vlak voor of achter
+  haar, dan draait ze niet om. Haar neuriën, zuchten en "Watch out!" bij de variaties gaan via `shaniStem` en draaien
+  haar niet. In Co-op is het per speler: een teamgenoot die bij haar koopt, ziet zij op jouw scherm niet aan.
 - **Clips** (`SHANI.anims`): van de ene naar de andere altijd via een rustbeeld (`rust`: idle 0, praat 0, aanbieden 0, 48,
   106; `shaniNaRust`, de kortste kant op, aanbieden alleen vooruit), daar draait ze ook (`wilFlip`, spiegelen). Uit de
   loop pas op een beeld met de voeten bij elkaar (`stop`: 4, 8, 11), dan een crossfade van 0,22 s naar de rust
@@ -104,6 +114,7 @@ scherm naar jou en praat; de anderen zien haar staan (iemand is bij haar).
 - **Sandbox:** onder Decor, de rij **Bibi Shani** (Shani, Shani: walk, Shani: talk, Shani: offer, Shani: at guard, Weg;
   `sbShani`, plek `sb`).
 - **Testen:** `node tools/shani_test.js [map]` (sandbox: lopen, stoppen op de voeten, stilstaan bij Amir, praten, aanbod,
+  naar Amir gedraaid blijven als hij om haar heen loopt en bij haar afscheid,
   bij de wacht, elke wissel vanuit rust) en `node tools/mptest.js --shani --spelers 2 [--shots map]` (Co-op Ishmul: niet op
   straat, dan in de Water Court de plek gelijk bij host en gast, het hof, E, haar huis, de poortwacht, Duka; met `--kaart dye` of `--kaart raid` de winkel).
 

@@ -367,8 +367,8 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   en balkon) hooguit `MPC.boven`, alleen voor de soorten van `STAD_DEUR.bovenSoorten`. De kruisboog kiest zes op de tien keer
   het balkon (hooguit `MPC.balkon` daar): de nis van `balkon: 'nis'` op de tweede verdieping van het middenhuis (`mpcBalkonMaat`).
 - **De soorten** (`mpcMaak`): slangen makkelijk de zandslang, moeilijk zwart of knock, of een op de drie keer een groep fosfor;
-  de bandiet moeilijk is de elite-garde met `MPC.elite.hp` levens en een dolk; de kooiman is makkelijk en moeilijk de
-  standaard-kooiman van Test 109 (`kooiKapotZet`: zijn kooi breekt, hij fluit bandieten erbij; Tom, 20-12-2026; de rol,
+  de bandiet moeilijk is de elite-garde met `MPC.elite.hp` levens en een dolk; de kooiman heeft een versie (aan of uit
+  in de lobby, sinds 20-12-2026; een bewaarde Easy, Hard of Both wordt On in `mpLaadInst`): de standaard-kooiman van Test 109 (`kooiKapotZet`: zijn kooi breekt, hij fluit bandieten erbij; Tom, 20-12-2026; de rol,
   het breken door een gast en het wrak over de lijn: notities/kooiman-bang.md, `tools/mptest.js --kooiman`), zonder
   bevroren opening (`vogelGedaan`), want een freeze kan niet als de ander doorspeelt; de kruisboog moeilijk met de hoorn.
 - **Geen executies:** `exeKans` geeft in Co-op altijd false. De sluipaanval staat uit omdat het level geen `sneak` heeft.
@@ -615,7 +615,7 @@ Het blok `// ---- multiplayer: de winkel en de economie van Co-op (stuk 3) ----`
 ### Het geheim van de winkel in Ishmul (easter egg, 21-11-2026)
 
 Gevraagd: "een winkel waar je met een geheim trucje achter de toonbank komt en in de achterkamer een kist met goud vindt,
-af en toe in Ishmul". Het geheim staat in Ishmul bij elk winkelbezoek aan (`WINKEL.geheim.kans` 1, de host stuurt het mee in het bericht `winkel` als `g`); het zeldzame zit in de marktman, die maar 1 op 10 keer naar achteren loopt (`achterKans`). `mpcWinkelIn(g)` zet `winkelGeheimZet` en maakt de kist dicht en vol (`kistReset(true)`: een baaskist van Reinier blijft staan, en een open buitvenster gaat dicht; eerder bleef dat venster in de winkel in beeld, 02-12-2026). De host is de baas over de marktman: hij beslist waar Duka loopt en wanneer hij zich afdraait, en stuurt zijn stand mee in elk standbericht (`dk` in `'v'`, `dukaNetUit`, `dukaNetIn`); een gast laat hem alleen tussen twee berichten verder lopen (`dukaGastStap`), zodat iedereen dezelfde Duka ziet en ieder alleen achter de toonbank komt als die Duka zijn rug toekeert. Eerder liep hij op elke laptop zijn eigen rondje, en zag je een teamgenoot achter de toonbank springen terwijl jouw Duka je aankeek (27-11-2026). Staat de host zelf in de achterkamer, dan loopt Duka bij hem gewoon door. Wordt een gast betrapt, dan speelt die zijn regie alleen bij zich en luistert hij zolang niet naar de host. `tools/mptest.js --proef --winkeleerst --spelers 2` kijkt na dat Duka overal gelijk is. Het trucje (zie "het geheim" in `notities/stad.md`) loopt per speler op zijn eigen laptop. De
+af en toe in Ishmul". Het geheim zit maar in de helft van de winkelbezoeken (op verzoek 20-12-2026; eerder elk bezoek): de host trekt per bezoek een knikker uit `WINKEL.geheim.zak` (1 op 2, `winkelGeheimZak`, `mpcWinkelGeheimKans`) en stuurt het mee in het bericht `winkel` als `g`. Zonder geheim draait Duka zich dat bezoek nooit naar achteren. Zit het erin, dan loopt de marktman maar 1 op 10 keer dat zijn rust om is naar achteren (`achterKans`, dat is gemiddeld eens per 75 s, 8% van de tijd met zijn rug naar je toe). `mpcWinkelIn(g)` zet `winkelGeheimZet` en maakt de kist dicht en vol (`kistReset(true)`: een baaskist van Reinier blijft staan, en een open buitvenster gaat dicht; eerder bleef dat venster in de winkel in beeld, 02-12-2026). De host is de baas over de marktman: hij beslist waar Duka loopt en wanneer hij zich afdraait, en stuurt zijn stand mee in elk standbericht (`dk` in `'v'`, `dukaNetUit`, `dukaNetIn`); een gast laat hem alleen tussen twee berichten verder lopen (`dukaGastStap`), zodat iedereen dezelfde Duka ziet en ieder alleen achter de toonbank komt als die Duka zijn rug toekeert. Eerder liep hij op elke laptop zijn eigen rondje, en zag je een teamgenoot achter de toonbank springen terwijl jouw Duka je aankeek (27-11-2026). Staat de host zelf in de achterkamer, dan loopt Duka bij hem gewoon door. Wordt een gast betrapt, dan speelt die zijn regie alleen bij zich en luistert hij zolang niet naar de host. `tools/mptest.js --proef --winkeleerst --spelers 2` kijkt na dat Duka overal gelijk is. Het trucje (zie "het geheim" in `notities/stad.md`) loopt per speler op zijn eigen laptop. De
 achterkamer is `MPC_ACHTERKAMER` (een `binnen` zonder deur naar buiten, met een boog terug), met een kist van 30 goud: de
 kist van Co-op (`mpcKistE`), dus maar een speler krijgt het goud. `mpcWinkelUit` zet het geheim weer uit.
 
@@ -1389,12 +1389,19 @@ niet met `STOK_AAN` of in een level met `broekKeuze` of een eigen `skin`).
     verzoek na `SKIN_LIJST.geduld` af en probeert het opnieuw (`SKIN_LIJST.wacht`, met `?herh=n`).
   - Mislukte een frame van Amir (klein en groot), dan viel `loadAny` en `loadQuiet` door naar de oude map
     (`amir runc/...`, bijna leeg) en bleef het frame daar kapot. Nu begint `ketenLaad` na 2, 6 en 15 s de lijst opnieuw.
+    Zo ook de sprongframes (`jumpImg`, `jumpSpearImg`, die langs acht mappen zochten) en de speer op de grond
+    (`spearImg`): daar bleef het laadscherm op wachten en ontbrak het frame het hele potje.
   - Speelt de een met de kleine set (de Chromebook) en de ander met de grote, dan stuurt ieder zijn eigen frames
     (`pvpBron`), maar de voorlader haalt alleen de skinframes van de eigen set. De skinframes van de ander kwamen pas in
-    het spel, en zolang stond hij in het oude tenue (gemeten met `--cb gast --hapert`: de host zag de gast 9,7% zo). Nu
-    neemt `mkSkinVan` zolang hetzelfde frame uit de andere set als dat er al is; de tekening geeft de maat zelf op.
+    het spel, en zolang stond hij in het oude tenue (gemeten met `--cb gast --hapert`: de host zag de gast 9,7% zo) of
+    zonder outfitkleur (het lijf en de zonekaart kwamen nog later). Nu neemt `mkSkinVan` het skinframe uit de eigen set
+    (`KLEIN`, vooraf geladen en gekleurd), behalve als dat uit de set van het oude frame er al is (de voorbeeld-Amir in de
+    lobby is de grote idle); de andere set laadt hij alleen als het eigen frame kapot is. De tekening geeft de maat zelf op.
+    Zo ook de val van Mkuki (NEER, geen skin ervoor): `pvpBeeld` zoekt het valframe van de ander in de eigen `neerBank` op
+    het pad zonder `klein/`, zodat hij het vooraf gekleurde frame krijgt (eerst bleef zijn val bij gemengde sets zonder kleur).
   - `tools/mptest.js --hapert` bootst de lijn na: de eerste keer hangt een op de drie frames van Amir 14 s en mislukt
-    een op de drie. Daarna mag het oude tenue nog even voorkomen (een skinframe onderweg), maar de laatste 20 s niet meer.
+    een op de drie. Daarna mag het oude tenue nog even voorkomen (een skinframe onderweg), en een outfitframe even
+    zonder kleur (een zonekaart onderweg), maar de laatste 20 s geen van beide meer.
   - `tools/mptest.js` meet het nu bij elk potje: per venster en per speler hoe vaak `broekBeeld` het oude tenue gaf terwijl
     hij een outfit draagt, met de reden (geen framenaam, niet in de skin, skinframe laadt nog, geen lapje). FOUT boven 1%.
 - **De zonekaarten** komen uit `tools/mkuki_spel_zones.py`: precies zoals `tools/mkuki_spel_bak.py` het frame bakt (speer,
