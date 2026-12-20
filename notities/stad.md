@@ -1612,7 +1612,16 @@ Door de open boog van de castellum zie je de tuinmuur erachter.
 Grok-posts (voluit, regel 18): de deur in de muur c086bd4f-0be4-4723-a79e-cf8313ae780f, de muur met afgewerkte koppen
 f91dd915-5528-428d-811f-ef243ef80334, de goot 2b573ab6-f12e-4ef4-b865-428dff8e9d28. Kleur van muur en pleister per kanaal
 gelijkgetrokken met de castellum (props gaan niet door de tint). Het water in de goot is omgekleurd naar het spelwater van de
-castellum (74/140/152 tot 196/228/232). Het water in de goot stroomt (19-12-2026, op verzoek, licht): `GOOT` en `gootTeken` tekenen na de plaat `wh_tuin` zachte
+castellum (74/140/152 tot 196/228/232). Tegen de poort (20-12-2026, op verzoek): geen stuk stad meer tussen de tuin en de stadspoort. Een prop met `tegenPoort`
+(de x van een pleinpoort) staat niet op zijn x maar zo dat `def.poortRand` (0,998: de rechterkant van de achterste muur) op de
+voet van de linkertoren valt (`TEGENPOORT.voet`), en wat rechts van de torenrand valt (de boomkruinen) wordt afgeknipt langs
+die rand (`TEGENPOORT.rand`, bronpixels van poort_recht; de toren staat ervoor). Decor schaalt met het scherm en een wereld-x
+niet: zo sluit hij op elke schermhoogte aan. Met `totX` loopt de achterste muur links door tot die x (de castellum, die ervoor
+staat): `tegenPoortLinks` herhaalt een kaal stuk muur zonder bomen erboven (`TEGENPOORT.links`, plaatpixels van tuin_diepte).
+De voorste muur houdt eerder op, de achterste loopt door tot de toren. Daarna de poort 310 dichterbij (Stad 22: poort 6540,
+`rechtsWall` 6560, de wacht 5670; Ishmul zie `notities/multiplayer.md`), zodat het stuk achterste muur tussen de castellum
+en de voorste muur half zo lang is (op een hoog scherm; op een lager scherm is het decor kleiner en het stuk wat langer).
+Het water in de goot stroomt (19-12-2026, op verzoek, licht): `GOOT` en `gootTeken` tekenen na de plaat `wh_tuin` zachte
 lichtbanden en een paar glinsteringen die de goot af lopen, alleen op de waterpixels (een masker uit de plaat zelf, `GOOT.vak` in
 plaatpixels; zakt de plaat ooit in maat of plek, pas `GOOT.vak` mee aan). Doorlopende klok, geen filters.
 Update (19-12-2026): de tuin staat nu ook in Ishmul zelf (`MP_ISHMUL_LEVEL`, alles 400 verder, de wacht 200 voor de
