@@ -31429,35 +31429,11 @@ function curlReady(){ return scp.curl.length > 0 && scp.curl.every(i => i.comple
 let greenSince = 0;                 // hoeveel groene er zijn geweest
 let blackAfter = 3 + Math.floor(Math.random() * 3);   // 3, 4 of 5
 let forceBlack = false;             // knop: maak de volgende zwart
-let jumpDirFound = null, jumpSpearDirFound = null;
-
-// dezelfde zoekmethode voor de sprong met speer
-const jumpSpearImg = JUMPSPEAR_FILES.map(n => {
-  const i = new Image();
-  let k = 0;
-  i.onerror = () => {
-    k++;
-    if (k < JUMPSPEAR_DIRS.length) i.src = JUMPSPEAR_DIRS[k] + n + '.png';
-    else console.warn('sprong-met-speer niet gevonden: ' + n + '.png');
-  };
-  i.onload = () => { if (!jumpSpearDirFound) jumpSpearDirFound = JUMPSPEAR_DIRS[k]; };
-  i.src = JUMPSPEAR_DIRS[0] + n + '.png';
-  return i;
-});
-
-// walk the candidate folders until one of them has the file
-const jumpImg = JUMP_FILES.map(n => {
-  const i = new Image();
-  let k = 0;
-  i.onerror = () => {
-    k++;
-    if (k < JUMP_DIRS.length){ i.src = JUMP_DIRS[k] + n + '.png'; }
-    else console.warn('sprongframe niet gevonden: ' + n + '.png (gezocht in: ' + JUMP_DIRS.join(', ') + ')');
-  };
-  i.onload = () => { if (!jumpDirFound) jumpDirFound = JUMP_DIRS[k]; };
-  i.src = JUMP_DIRS[0] + n + '.png';
-  return i;
-});
+// De sprongframes: langs de mappen tot er een het bestand heeft (ketenLaad). Mislukt het echte pad door een haperende
+// lijn, dan probeert ketenLaad de lijst later opnieuw; anders eindigde het frame in een map die niet bestaat, kapot tot
+// herladen, en wachtte het laadscherm erop (tools/mptest.js --hapert, 20-12-2026)
+const jumpSpearImg = JUMPSPEAR_FILES.map(n => ketenLaad(new Image(), JUMPSPEAR_DIRS.map(d => d + n + '.png')));
+const jumpImg = JUMP_FILES.map(n => ketenLaad(new Image(), JUMP_DIRS.map(d => d + n + '.png')));
 
 const propImg = {}, propFar = {};
 // het paarsblauw van de verre bergen: daar kleurt decor in de diepte naartoe
@@ -33397,15 +33373,8 @@ let spear = false;
 // aan het begin van een level staat je speer een stukje verderop in de grond
 let spearFound = true, spearX = null, spearH = null;   // spearH: null = gewoon op de grond
 const SPEAR_AHEAD = -260;                        // levels lopen naar links, dus 'voor je' is links
-const spearImg = new Image();
 const SPEAR_PATHS = ['design/speer.png', AMIR + 'speer.png', AMIR_OLD + 'speer.png'];
-let spearTry = 0;
-spearImg.onerror = () => {
-  spearTry++;
-  if (spearTry < SPEAR_PATHS.length) spearImg.src = SPEAR_PATHS[spearTry];
-  else console.warn('ontbreekt: ' + SPEAR_PATHS[0]);
-};
-spearImg.src = SPEAR_PATHS[0];
+const spearImg = ketenLaad(new Image(), SPEAR_PATHS);   // alleen het eerste pad bestaat: na een haperende lijn opnieuw (ketenLaad)
 function spearRestH(){ return spearH !== null ? spearH : terrainH(spearX); }
 // De speer uit het skelet heeft een blauw vaantje in plaats van het rode. Het rode lint zit in
 // Amirs sprites, in de speer en in het projectiel gebakken, dus wordt het bij het tekenen
@@ -35162,15 +35131,19 @@ function mkSkinVan(img, soort){
   if (!mkVoorgeladen) mkSkinVoorladen();
   const L = skinLijstLaad(soort);
   if (!L.has(img._skinRel)) return null;
-  const pad = SKIN.soorten[soort] + img._skinRel, klein = skinKort(img._skinOrig).indexOf('klein/') === 0;
-  const im = mkSkinLaad((klein ? 'klein/' : '') + pad);
+  // Welke set: die van het oude frame als dat skinframe er al is (de voorbeeld-Amir in de lobby is de grote idle, vooraf
+  // geladen en gekleurd), anders de eigen set (KLEIN): die haalt de voorlader en kleurt MK_WARM vooraf. Een teamgenoot met
+  // de andere set stuurt zijn eigen frames (pvpBron), en een frame dat bij een haperende lijn terugviel op de grote set is
+  // ook uit de andere set; die skinframes (frame, lijf, zonekaart) kwamen eerst pas in het spel binnen, en over een trage
+  // lijn stond hij zolang in het oude tenue of zonder kleur (Rosa met de kleine set, de host met de grote, 19-12-2026).
+  // De andere set laden we alleen als het frame in de eigen set kapot is. Wie dit tekent geeft de maat zelf op.
+  const pad = SKIN.soorten[soort] + img._skinRel, set = skinKort(img._skinOrig).indexOf('klein/') === 0 ? 'klein/' : '';
+  const kijk = p => { try { p = new URL(p, document.baseURI).href; } catch (e){} return mkSkinBeeld.get(p); };
+  if (set !== KLEIN){ const b = kijk(set + pad); if (imgReady(b)) return b; }
+  const im = mkSkinLaad(KLEIN + pad);
   if (imgReady(im)) return im;
-  // Nog onderweg: dan hetzelfde frame uit de andere set, als dat er al is. De voorlader haalt alleen de eigen set
-  // (KLEIN), maar een teamgenoot met de andere set stuurt zijn frames (pvpBron), en een frame dat bij een haperende lijn
-  // terugviel op de grote set vraagt de grote versie: die kwam pas in het spel, en over een trage lijn stond hij zolang in
-  // het oude tenue (Rosa met de kleine set, de host met de grote, 19-12-2026). Wie dit tekent geeft de maat zelf op.
-  let ander = (klein ? '' : 'klein/') + pad; try { ander = new URL(ander, document.baseURI).href; } catch (e){}
-  const al = mkSkinBeeld.get(ander);
+  if (!(im.complete && !im.naturalWidth)) return null;   // nog onderweg
+  const al = mkSkinLaad((KLEIN ? '' : 'klein/') + pad);
   return imgReady(al) ? al : null;
 }
 // alvast alle frames van de skin laden, zodat Amir niet even in het oude tenue staat (een keer per sessie)
@@ -99398,8 +99371,10 @@ function pvpRugTeken(g, sx, voet, scale){
 function pvpBeeld(src){
   let im = pvp.beelden[src];
   if (!im && neerIs(src)){                            // de val van de ander (NEER): hetzelfde plaatje als de eigen val, zodat
-    let vol = src; try { vol = new URL(src, document.baseURI).href; } catch (e){}   // wat vooraf gekleurd is (mkNeerTaak)
-    for (const set in neerBank) for (const b of neerBank[set] || []) if (b && b.src.split('?')[0] === vol){ im = b; break; }   // ook in het spel klopt
+    // wat vooraf gekleurd is (mkNeerTaak) ook in het spel klopt. Op het pad zonder klein/: speelt de ander met de andere set
+    // (de Chromebook tegenover de grote set), dan is het onze versie van hetzelfde frame, anders bleef hij zonder kleur
+    const kaal = p => skinKort(p).replace(/^klein\//, ''), zoek = kaal(src);
+    for (const set in neerBank) for (const b of neerBank[set] || []) if (b && kaal(b.src) === zoek){ im = b; break; }
     if (im) pvp.beelden[src] = im;
   }
   if (!im){ im = new Image(); im.src = src; pvp.beelden[src] = im; pvpStokIdleWarm(src); }
