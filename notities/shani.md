@@ -83,3 +83,8 @@ spullen aan hangen. Ze heeft geen doek op de grond. Tom: "voorlopig top" (mockup
 - Mockup in het spel: `node tools/shani_riem_mockup.js uit.png` (zet eerst `items/shani/` van `claude/shani-items`
   neer). Naam "Red Gourd", de uitleg en de prijzen in de mockup zijn voorbeelden, nog niet besloten.
 - Bekend: Grok tekende de jurk mouwloos (haar jurk heeft mouwen); door de vervaging bovenin valt dat weinig op.
+
+## Stem voor de amuletquest
+
+Voor de amuletquest (Dormant Serpent/Scorpion Ward) staan er nog zes regels klaar in `sounds/shani/amulet_*.mp3`
+(bekijken, hmm, vol, spreuk slang, spreuk schorpioen, wakker), met moment per regel in de README. `amulet_slaapt` ontbreekt nog.

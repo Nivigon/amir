@@ -21,5 +21,21 @@ Getrimd en genormaliseerd (loudnorm I=-16, mono, 96 kbps). Nog niet ingebouwd: z
 
 Origineel van `koop_sawa.mp3`: `bron/sawasaw.mp3` (door Tom hernoemd bij het uploaden).
 
-Swahili: dawa = medicijn, sawa = oke. Per moment een knikkerzak als er meer dan een regel is (regel 16).
+## Amuletreeks (quest met de Dormant Serpent/Scorpion Ward, 20-12-2026)
+
+| bestand | tekst (met de toon-tag) | moment |
+| --- | --- | --- |
+| amulet_bekijk.mp3 | [curious, softly] Ah... let me see dat. | ze neemt het amulet aan (praten) |
+| amulet_hmm.mp3 | [thoughtful, long, low] Hmmmm... | piekbeeld van bestuderen (beeld 35), amulet omhoog in een hand |
+| amulet_slaapt.mp3 | [knowing, quiet] It sleeps. Bring it what it hungers for. | nog niet vol: ze geeft hem terug. **Ontbreekt nog** (gemaakt, niet binnengekomen bij het downloaden) |
+| amulet_vol.mp3 | [satisfied, then hushed] Yes. It has drunk enough. Now hush, child. | vol, vlak voor het ritueel |
+| amulet_spreuk_slang.mp3 | [whispered chant, slow, reverent] Roho ya nyoka... amka. Damu yako... ngao yake. | ritueel, slang (ogen dicht, amulet aan de lippen) |
+| amulet_spreuk_schorpioen.mp3 | [whispered chant, slow, reverent] Roho ya nge... amka. Sumu yako... ngao yake. | ritueel, schorpioen |
+| amulet_wakker.mp3 | [warm, proud, a little mysterious] Dere. It is awake now. Wear it, and deir poison will find no way into you. | het amulet landt bij Amir |
+
+Swahili in de spreuk: roho = geest, nyoka = slang, nge = schorpioen, amka = word wakker, damu = bloed, sumu = gif,
+ngao = schild ("Geest van de slang, word wakker. Jouw bloed, zijn schild."). Een lichte galm eronder mag, subtieler dan
+het god-moment van Martine. Originelen in `bron/ElevenLabs_2026-12-20T13_*`.
+
+Swahili (rest): dawa = medicijn, sawa = oke. Per moment een knikkerzak als er meer dan een regel is (regel 16).
 Na het inbouwen: `python3 tools/gen-offline-manifest.py` draaien (nu nog niet, de frames van Shani staan er ook nog niet in).
