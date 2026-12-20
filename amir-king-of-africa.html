@@ -24346,6 +24346,7 @@ function bavWit(img){
 // van dat canvas (`grond`: rij 576, of 770 bij de sprong). Hoog aan de wand is er nog geen schaduw, net als bij Amir
 // in een hoge sprong (AMIR_SCHADUW.weg); die komt op in de val.
 function bavSchaduw(b, st, fr, sx, voet, h, w, groei, shY, scale, wx, vloer){
+  if (stadAchterKanteel(wx, vloer)) return;           // op een dak achter de kartels: de schaduw ligt achter de muur
   const img = fr || baviaanImg;
   if (!img || !imgReady(img)) return;
   const K = BAV_AFZET.kader, k = h / K.h;
@@ -24615,6 +24616,7 @@ function gaapDoodStand(m){
 }
 
 function gaapSchaduw(m, st, fr, sx, voet, h, w, groei, shY, scale, wx, vloer){
+  if (stadAchterKanteel(wx, vloer)) return;           // op een dak achter de kartels: de schaduw ligt achter de muur
   const img = fr || gaapImg;
   if (!img || !imgReady(img)) return;
   const K = BAV_AFZET.kader, k = h / K.h;
@@ -53795,18 +53797,34 @@ function schbKanteelVak(s, scale, half){
   }
   return { l: a, r: b };
 }
-function stadKanteelVoor(groundY, scale, cx){
-  if (!STAD_KANTEEL || !stadAan() || !stadKlaar('gevel')) return;
-  const gevels = level.stad.gevels || [];
-  const half = CHAR_H * scale * STAD.kanteelBreed;
-  const halfLijk = CHAR_H * scale * STAD.kanteelLijk;
-  // een galerij of trapbalkon hangt voor de gevel: wie daarop staat, staat ervoor, ook als het dek op de hoogte van een dak ligt
+// De daken en wat ervoor hangt, een keer per beeld (stadKanteelZ, leeg in loop): stadKanteelVoor en stadAchterKanteel.
+// Een galerij of trapbalkon hangt voor de gevel: wie daarop staat, staat ervoor, ook als het dek op de hoogte van een dak ligt.
+let stadKanteelZ = null;
+function stadKanteelMaten(scale){
+  if (stadKanteelZ && stadKanteelZ.sc === scale && stadKanteelZ.bron === level.stad.gevels) return stadKanteelZ;
   const voor = [];
   for (const q of stadGalerijMaten(scale)){ voor.push({ left: q.left, right: q.right, topH: q.h }); }
   for (const q of stadTrapPlats(scale)) voor.push(q);
   const opVoor = (x, h) => voor.some(q => x > q.left && x < q.right && Math.abs(h - q.topH) < 3);
   const op = (m, x, h) => x > m.left && x < m.right && Math.abs(h - terrainH(m.x) - stadGevelH(m.hoog)) < 3 && !opVoor(x, h) && !stadGeenDak(m.g);
-  const maten = gevels.map(g => stadGevelMaat(g, scale));
+  const maten = (level.stad.gevels || []).map(g => stadGevelMaat(g, scale));
+  return (stadKanteelZ = { sc: scale, bron: level.stad.gevels, maten, op });
+}
+// Staat iemand op x met zijn voeten (of zijn vloer) op hoogte h op een dak achter de kartels? Dan ligt zijn schaduw op
+// het dak, en dat zie je niet: de muur staat ervoor. Zijn schaduw tekenen we dan niet, anders viel die voor zijn voeten
+// omlaag over de voorkant van de muur, onder de strook die stadKanteelVoor overtekent (Amir, de andere Amir, de
+// bandiet, de baviaan en elke zonEllips).
+function stadAchterKanteel(x, h){
+  if (!STAD_KANTEEL || !stadAan() || x == null || !(h > 0)) return false;
+  const Z = stadKanteelMaten(nowScale());
+  return Z.maten.some(m => Z.op(m, x, h));
+}
+function stadKanteelVoor(groundY, scale, cx){
+  if (!STAD_KANTEEL || !stadAan() || !stadKlaar('gevel')) return;
+  const gevels = level.stad.gevels || [];
+  const half = CHAR_H * scale * STAD.kanteelBreed;
+  const halfLijk = CHAR_H * scale * STAD.kanteelLijk;
+  const { maten, op } = stadKanteelMaten(scale);
   if (onGround) stadKanteelAmir = maten.findIndex(m => op(m, playerX(), ph));
   const lijsten = [snakes, scorps, panthers, hyenas, bandieten, schildmannen, zweepmannen, kooimannen, kruisbogen, fosforSlangen];
   for (let gi = 0; gi < gevels.length; gi++){
@@ -53831,12 +53849,14 @@ function stadKanteelVoor(groundY, scale, cx){
     for (const t of tonnen) if (!t.weg && t.vloer && op(m, t.x, t.vloer.h)) kol.push({ x: t.x, lijk: true, l: -tonHw, r: tonHw, onder: 0 });
     if (!kol.length) continue;
     const G = m.G, im = stadGevelIm(G), y0 = stadGevelTop(m, groundY, scale), bh = G.dakAchter * m.f;
-    const onder = Math.max(0, ...kol.map(k => k.lijk ? k.onder : 0));   // een lijk dat onder de dakrand zakt: daar ook de muur ervoor
+    // een lijk dat onder de dakrand zakt: daar ook de muur ervoor; en altijd 2 px meer, anders stak de onderste
+    // (afgeronde) rij van zijn voetzolen onder de overgetekende muur uit, een streepje op de balkkoppen
+    const onder = Math.max(0, ...kol.map(k => k.lijk ? k.onder : 0)) + 2;
     ctx.save();
     ctx.beginPath();
     for (const k of kol){
-      if (k.lijk) ctx.rect(cx + (k.x - world) + k.l, y0 - 2, k.r - k.l, bh + 2 + k.onder);
-      else ctx.rect(cx + (k - world) - half, y0 - 2, half * 2, bh + 2);
+      if (k.lijk) ctx.rect(cx + (k.x - world) + k.l, y0 - 2, k.r - k.l, bh + 4 + k.onder);
+      else ctx.rect(cx + (k - world) - half, y0 - 2, half * 2, bh + 4);
     }
     ctx.clip();
     if (g.f){ ctx.translate(sx + m.w, 0); ctx.scale(-1, 1); } else ctx.translate(sx, 0);
@@ -80178,7 +80198,7 @@ document.getElementById('wnreplay').onclick = () => { restart(); cv.focus(); };
 document.getElementById('wnmenu').onclick = () => { won = false; document.getElementById('win').classList.remove('on'); toMenu(); };
 function loop(now){
   if (ctxDiepte === 0) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // de basisschaal elk beeld opnieuw, ook na een herstel van het tekenvlak
-  persBakTeller = 0; zonEllipsZ = null;   // het bakbudget voor schaduwen en lichtranden begint elk beeld opnieuw (PERS_BAK)
+  persBakTeller = 0; zonEllipsZ = null; stadKanteelZ = null;   // het bakbudget voor schaduwen en lichtranden begint elk beeld opnieuw (PERS_BAK)
   const wacht = laadStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // nog aan het laden: stilstaan
   if (!wacht && running) naWarmStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // wat te laat was alsnog kleuren (NA_WARM)
   const realDt = Math.max(0, Math.min((now - last) / 1000, 0.1));   // echte verstreken tijd, ook tijdens een freeze
@@ -80897,6 +80917,7 @@ function loop(now){
       const steun = supportHeight(plats, halfWNow);
       const vloer = steun !== 0 ? steun : grondVloer(pWorld, ph);
       world = camW;
+      if (stadAchterKanteel(pWorld, vloer)) return;   // op een dak achter de kartels: zijn schaduw ligt op het dak, achter de muur
       const shY = groundY - (vloer === null ? 0 : vloer) * scale;
       const ah = CHAR_H * scale;
       const reik = ah * (AMIR_SCHADUW.lang * 1.3 + 0.6);   // zo ver kan het silhouet opzij liggen
@@ -82253,6 +82274,7 @@ function loop(now){
         // een kleine vage ellips die de landing aanwijst; staand en tijdens een vault het silhouet.
         const banSober = s.state === 'dood' || drukSober(s.x);   // een lijk, of druk of ver weg: geen licht en geen silhouet (DRUKTE)
         if (s.geest){                                    // de geest van Martine: geen schaduw, hij komt uit een vloer van licht (MT)
+        } else if (stadAchterKanteel(s.x, s.base || 0)){  // op een dak achter de kartels: zijn schaduw ligt achter de muur
         } else if (s.state === 'dood' && s.klaar){              // liggend raakt hij de grond over zijn lengte
           ctx.save(); ctx.fillStyle = '#1d140f'; ctx.globalAlpha = 0.24 * Math.max(0, s.alpha) * kvAlfa(s.x, s);
           if (s.dakRand){ ctx.beginPath(); ctx.rect(cx + (s.dakRand.l - world), 0, s.dakRand.r - s.dakRand.l, H * 4); ctx.clip(); }   // op een dak: niet de lucht in
@@ -83193,6 +83215,7 @@ const ZON_ELLIPS = { alfa: 0.24, winterAlfa: 0.4, schuif: 0.45, voor: 0.3, max: 
 let zonEllipsZ = null;
 function zonEllips(x, y, rx, ry, k = 1, hoog = 0, wx = null, vloer = 0){
   if (k <= 0.01 || rx <= 0) return;
+  if (wx != null && stadAchterKanteel(wx, vloer)) return;   // op een dak achter de kartels: de schaduw ligt achter de muur
   const E = ZON_ELLIPS, S = AMIR_SCHADUW, winter = winterOn();
   let dx = 0, dy = 0;
   if (hoog > 0){
@@ -98848,6 +98871,7 @@ function pvpSchaduwen(groundY, scale, cx){
     if (sx < -W || sx > W / viewZoom() + W) continue;
     const h = g.h || 0, vloer = vloerBij(g.x, h);
     if (vloer === null || vloer === undefined || !isFinite(vloer)) continue;   // boven een ravijn: geen grond onder hem
+    if (stadAchterKanteel(g.x, vloer)) continue;                          // op een dak achter de kartels: zijn schaduw ligt achter de muur
     const voet = groundY - h * scale, shY = groundY - vloer * scale, hoog = Math.max(0, h - vloer);
     const a = (g.a == null ? 1 : g.a) * bnZelfAlfa(p) * islotMirAlfa(p);
     if (a <= 0.01) continue;
