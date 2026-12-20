@@ -92,6 +92,21 @@ pagina staat `willReadFrequently: true` (een omhulsel om `getContext`, vlak na `
 werkgeheugen, en dat raakt een herstart van de chip niet. Het spaart bovendien geheugen op de chip, dus de herstart komt
 minder vaak. Het speelveld en de doeken in de pagina (knoppen, winkel) blijven op de chip.
 
+## Uitgezoomd tot F5 (`BEELDWACHT`)
+
+Aanleiding (20-12-2026): op de Chromebook stond het beeld soms ineens heel ver uitgezoomd, het laatst in Ishmul, en na
+een of een paar keer F5 was het weer goed. Browserzoom en het Formaat-schuifje overleven F5, dus die vallen af; het is
+een stand die tijdens het spelen scheef komt te staan. Niet nagebootst: Ishmul (Co-op, Stad 18, Stad 20) met het
+profiel aan gaf geen tekenlaag die bleef hangen, en de GPU-crash (`tools/gpu_crash_test.js MP_ISHMUL_LEVEL`) herstelt
+met het profiel aan en uit op de goede schaal.
+
+Twee kandidaten bewaakt `beeldWacht` (aan het begin van `safeLoop`): een `ctx.save()` zonder restore (dan zet de lus de
+basisschaal niet terug, want `if (ctxDiepte === 0)`, en blijft een zoom van dat ene beeld staan), elk beeld; en elke
+30 beelden of het doek nog past bij W, H, DPR en `dprCap()` (een gemiste resize, een andere resolutie na een herstart van
+de chip of na slaap; terug in beeld meet hij meteen). Hij herstelt het direct (`tekenHerstel`, `resize`) en het eerste
+geval per soort gaat met het level mee in de testerlog, in het veld `beeld` (`beeldWachtVast`, via `tlogVast`).
+Staat daar iets, dan weten we waar het vandaan komt; staat er niets en blijft het gebeuren, dan is het iets anders.
+
 ## Open
 
 - Num Lock bestaat niet op een Chromebook, maar auto-run zit ook op N (Shift+N sprintend), dus dat werkt.
