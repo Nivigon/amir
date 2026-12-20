@@ -86,5 +86,5 @@ spullen aan hangen. Ze heeft geen doek op de grond. Tom: "voorlopig top" (mockup
 
 ## Stem voor de amuletquest
 
-Voor de amuletquest (Dormant Serpent/Scorpion Ward) staan er nog zeven regels klaar in `sounds/shani/amulet_*.mp3`
-(bekijken, hmm, slaapt, vol, spreuk slang, spreuk schorpioen, wakker), met moment per regel in de README.
+Voor de amuletquest (Dormant Serpent/Scorpion Ward) staan er dertien regels klaar in `sounds/shani/amulet_*.mp3`
+(eerste keer slang en schorpioen, gebonden aan Nightfang, Moonwind Viper of Stoneglow, niet vol, bekijken, hmm, slaapt, vol, spreuk slang, spreuk schorpioen, wakker), met moment per regel in de README.
