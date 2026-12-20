@@ -101,3 +101,13 @@ Afgekeurd onderweg (niet gebruiken): een eerste reeks met metalen gespen en een 
 (`750f571b-e05f-42e0-aee4-6fdc12e8dc99`), een tweede die te realistisch was met bontharen en vier keer hetzelfde bruin
 (`151bd330-3c3f-486a-8613-fd4d73e32bdd`), en uit de derde de schoudertas (te vrouwelijk) en de mand (geen tas)
 (`7981c4b7-e3b6-4cd2-8d83-ffdad389b07f`).
+
+## Een nieuw tasscherm (in ontwerp, 20-12-2026)
+
+Tom vindt het tasscherm lelijk naast de winkel van Duka en de jas van Kivuli. Vijf mock-ups (A tot en met E, en D en E
+in de stijl van de winkel) staan op een ontwerpcanvas in claude.ai (artifact "Inventory, drie ontwerpen"). Conclusie: met
+CSS-texturen haal je het niveau van de winkel niet; de winkel is geschilderd. Plan: een geschilderde **bouwset** zoals de
+tassen in World of Warcraft werken (een paneel als 9-slice, een vakje, een geselecteerd vakje, een kopje voor het
+tasplaatje, kleine badges), een set voor alle vier de tassen; het raster groeit mee, het kopje toont de tas. Knoppen,
+uitlegkader en Bree Serif komen van de winkel. De Grok-opdracht, ook bruikbaar in een Claude-project in de browser:
+`design/tas_ui/grok_brief.md` (referenties in `design/tas_ui/ref/`). Nog niets in de code.
