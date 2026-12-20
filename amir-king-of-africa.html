@@ -3070,6 +3070,7 @@
         <button data-shani="wacht" title="een stadswacht links van Amir en Shani ernaast, gespiegeld naar hem toe, pratend (zoals bij de poortwacht van de Water Court)">Shani: at guard</button>
         <button data-shani="schenk" title="variatie: ze pakt een bakje van haar riem en schenkt uit haar kalebas (met het geluid), dan terug in rust">Shani: pour</button>
         <button data-shani="schap" title="variatie: ze loopt met passen naar haar plank achter haar, pakt een potje en stopt het in haar mandje (thuis hangt die plank er echt)">Shani: shelf</button>
+        <button data-shani="werk" title="haar werkplek naast haar (opstelling 1): de werktafel met vijzel en potjes, de mand eronder, drie bosjes kruiden aan een plank en het kookpotje dat gloeit en dampt; nog een klik: weg (thuis staat hij er echt)">Shani: workbench</button>
         <button data-shani="boos" title="variatie: kalebas aan haar riem, vuisten in de zij en boos kijken, zoals naar het kind in de Water Court (met Child en Shani: walk doet ze het vanzelf als het kind langs rent)">Shani: angry</button>
         <button data-shani="weg">Weg</button>
       </div>
@@ -49535,7 +49536,7 @@ const SHANI_ZEG = {
 };
 const shani = { lv: null, plek: null, naar: undefined, x: 0, h: 0, flip: false, anim: 'idle', p: 0, na: null, a: 0,
   dir: -1, staanT: 0, halfGehad: false, gesprek: null, laatstePraat: -99, vorigPraat: false, wilFlip: null, zeg: '', zegT: 0, xfImg: null, xfT: 0, xfFlip: false,
-  wisselT: 0, syncT: 0, poortT: 0, sb: null, ctx: '', xfDim: null, varT: 6, boosT: 0 };
+  wisselT: 0, syncT: 0, poortT: 0, sb: null, sbWerk: null, ctx: '', xfDim: null, varT: 6, boosT: 0 };
 function shaniLaad(){
   if (SHANI.frames) return;
   SHANI.frames = {};
@@ -49556,6 +49557,7 @@ function shaniVarLaad(k){
 function shaniLaadLevel(lv){
   const L = (lv && lv.binnen) || [];
   if (L.some(b => b.shani) || (typeof pvp !== 'undefined' && pvp && pvp.coop && L.some(b => b.winkel))) shaniLaad();
+  if (L.some(b => b.shani)) shaniWerkLaad();       // haar werkplek (SHANI_WERK)
 }
 const shaniRnd = (a, b) => a + Math.random() * (b - a);
 function shaniFrameNr(){ const A = SHANI.anims[shani.anim], n = A.idx.length; return A.idx[((Math.floor(shani.p) % n) + n) % n]; }
@@ -49768,7 +49770,7 @@ function shaniGesprek(aanbod, x){
 }
 // ---- elk beeld ----
 function shaniStap(dt){
-  if (shani.lv !== level){ shani.lv = level; shaniZetNu(null); shani.ctx = ''; shani.sb = null; }
+  if (shani.lv !== level){ shani.lv = level; shaniZetNu(null); shani.ctx = ''; shani.sb = null; shani.sbWerk = null; }
   shaniHostStap(dt);
   if (!shani.plek) return;
   if (shani.zegT > 0) shani.zegT -= dt;
@@ -49902,12 +49904,111 @@ function shaniDeurTeken(groundY, scale, cx){
   const A = CHAR_H * scale;
   kivWolk(cx + (d.x - world), groundY - d.h * scale - BINNEN.deurAmir * A - 6, SHANI_ZEG.deur, 1);
 }
+// ---- de werkplek van Bibi Shani (Tom, 20-12-2026: opstelling 1, "werken in het licht"; notities/shani-werkplek.md) ----
+// In haar kamer onder de raamplank: een werktafel in het licht met de vijzel en twee potjes, de mand met wortels eronder,
+// drie bosjes kruiden die aan de onderkant van de raamplank drogen en zacht wiegen, en bij de deur een kookpotje op drie
+// stenen dat gloeit en dampt. Losse plaatjes (design/shani/werkplek/spel/, tools/shani_werkplek_spel.py), zodat ze later
+// los te pakken en te verzetten zijn. De stoom, de gloed en het wiegen lopen op een eigen klok (performance.now).
+const SHANI_WERK = {
+  dir: 'design/shani/werkplek/spel/',
+  anker: 880,               // het midden van de tafel, vanaf de linkerkant van haar kamer (wereld)
+  plank: { seed: 1933, onder: 0.18 },   // de bosjes hangen aan de onderkant van de raamplank (deze seed); onder: de dikte van de plank (Amir)
+  sb: { dx: 280 },          // sandbox: het anker zo ver rechts van Shani (wereld), met een eigen raamplank erboven
+  // dx: vanaf het anker (wereld); B: breedte (Amir); op: staat op de tafel; hang: aan de raamplank, touw (Amir) eronder
+  spul: [
+    { k: 'kruidenbos_groen', dx: -94, B: 0.19, hang: true, touw: 0.02, fase: 0 },
+    { k: 'kruidenbos_bessen', dx: -16, B: 0.19, hang: true, touw: 0.06, fase: 2.1, flip: true },
+    { k: 'kruidenbos_oker', dx: 62, B: 0.19, hang: true, touw: 0.02, fase: 4.3 },
+    { k: 'mand_wortels', dx: -31, B: 0.40, schaduw: true },
+    { k: 'werktafel_c', dx: 0, B: 1.15, tafel: true, blad: 0.06, schaduw: true },
+    { k: 'vijzel_c', dx: 54, B: 0.21, op: true },
+    { k: 'potje_kurk', dx: -55, B: 0.16, op: true },
+    { k: 'potje_doek', dx: -102, B: 0.11, op: true },
+    { k: 'kookpot_a', dx: 250, B: 0.27, pot: true, schaduw: true }
+  ],
+  wieg: { graden: 1.4, periode: [4.6, 5.6] },   // de bosjes: zo ver (graden) en zo traag (s, per bosje anders) heen en weer
+  gloed: { r: 0.45, a: 0.22, kleur: '255,140,50' },   // de kooltjes onder het potje: straal (Amir), sterkte en kleur
+  stoom: { n: 6, periode: 4.2, hoog: 0.55, a: 0.17, kleur: '239,230,216' },   // de damp: pufjes, hoe lang een pufje leeft (s), hoe hoog (Amir)
+  imgs: null
+};
+function shaniWerkLaad(){
+  if (SHANI_WERK.imgs) return;
+  SHANI_WERK.imgs = {};
+  for (const s of SHANI_WERK.spul) if (!SHANI_WERK.imgs[s.k])
+    SHANI_WERK.imgs[s.k] = zetBron(new Image(), SHANI_WERK.dir + s.k + '.png', () => console.warn('ontbreekt: werkplek ' + s.k));
+}
+// waar de werkplek staat: in haar kamer, of in de sandbox naast haar (knop Shani: workbench); null als nergens
+function shaniWerkPlek(){
+  const b = binnenBij(world);
+  if (b && b.shani){
+    const p = (b.planken || []).find(q => q.seed === SHANI_WERK.plank.seed);
+    return { x: b.l + SHANI_WERK.anker, h: 0, plank: p || null, eigenPlank: false };
+  }
+  const s = shani.sbWerk;
+  if (s && !binnenNu()) return { x: s.x, h: s.h, plank: s.plank, eigenPlank: true };
+  return null;
+}
+function shaniWerkTeken(groundY, scale, cx){
+  const P = shaniWerkPlek(), I = SHANI_WERK.imgs; if (!P || !I) return;
+  const A = CHAR_H * scale, ax = cx + (P.x - world);
+  if (ax < -2 * A || ax > W / viewZoom() + 2 * A) return;
+  const t = performance.now() / 1000, vloer = groundY - P.h * scale;
+  const maat = s => { const im = I[s.k]; if (!imgReady(im)) return null; const b = s.B * A; return { im, b, h: b * im.naturalHeight / im.naturalWidth }; };
+  // in de sandbox: de raamplank eronder zelf (in de kamer hangt hij er al, winkelAchter)
+  if (P.eigenPlank && P.plank && winkelImgs && winkelKlaar()){
+    const o = winkelPlankOpbouw(P.plank), plankTop = groundY - P.plank.h * scale;
+    winkelBeeld(o.beeld, cx + (P.plank.x - world) + o.B * A / 2, plankTop + (o.H - o.top) * A, A);
+  }
+  const tafel = SHANI_WERK.spul.find(s => s.tafel), tm = tafel && maat(tafel);
+  const blad = tm ? vloer - tm.h * (1 - tafel.blad) : vloer;
+  for (const s of SHANI_WERK.spul){
+    const m = maat(s); if (!m) continue;
+    const sx = ax + s.dx;
+    if (s.hang){                                   // aan een touwtje onder de raamplank, zacht wiegend om de haak
+      if (!P.plank) continue;
+      const W2 = SHANI_WERK.wieg, per = W2.periode[0] + (W2.periode[1] - W2.periode[0]) * ((s.fase % 3) / 3);
+      const hy = groundY - P.plank.h * scale + SHANI_WERK.plank.onder * A, touw = s.touw * A;
+      ctx.save(); ctx.translate(sx, hy); ctx.rotate(W2.graden * Math.PI / 180 * Math.sin(t * 2 * Math.PI / per + s.fase));
+      ctx.strokeStyle = '#5a4128'; ctx.lineWidth = Math.max(1, A * 0.008);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, touw + m.h * 0.06); ctx.stroke();
+      if (s.flip) ctx.scale(-1, 1);
+      ctx.drawImage(m.im, -m.b / 2, touw, m.b, m.h);
+      ctx.restore();
+      continue;
+    }
+    const voet = s.op ? blad : vloer;
+    if (s.pot){                                    // de gloed van de kooltjes, op de muur en de vloer achter het potje
+      const G = SHANI_WERK.gloed, f = 0.8 + 0.12 * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 12.9 + 1);
+      const gy = voet - m.h * 0.15, g = ctx.createRadialGradient(sx, gy, 0, sx, gy, G.r * A);
+      g.addColorStop(0, 'rgba(' + G.kleur + ',' + (G.a * f).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + G.kleur + ',0)');
+      ctx.fillStyle = g; ctx.fillRect(sx - G.r * A, gy - G.r * A, 2 * G.r * A, 2 * G.r * A);
+    }
+    if (s.schaduw) zonEllips(sx, voet, m.b * 0.46, 0.02 * A, 1, m.h, P.x + s.dx, P.h);   // ZON_ELLIPS
+    if (s.flip){ ctx.save(); ctx.translate(sx, 0); ctx.scale(-1, 1); ctx.drawImage(m.im, -m.b / 2, voet - m.h, m.b, m.h); ctx.restore(); }
+    else ctx.drawImage(m.im, sx - m.b / 2, voet - m.h, m.b, m.h);
+    if (s.pot){                                    // de damp: pufjes die opstijgen, uitdijen en vervagen, elk met een eigen fase
+      const S = SHANI_WERK.stoom, my = voet - m.h * 0.97;
+      ctx.save(); ctx.fillStyle = 'rgb(' + S.kleur + ')';
+      for (let i = 0; i < S.n; i++){
+        const p = (t / S.periode + i / S.n) % 1, r = (0.025 + 0.06 * p) * A;
+        ctx.globalAlpha = S.a * Math.sin(Math.PI * p);
+        ctx.beginPath(); ctx.ellipse(sx + Math.sin(p * 3.2 + i * 1.7) * 0.03 * A + p * 0.02 * A, my - p * S.hoog * A, r, r * 0.8, 0, 0, 2 * Math.PI); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+}
 // ---- de sandbox (de knoppen onder Bibi Shani) ----
 function sbShani(wat){
   const A = CHAR_H * nowScale();
-  if (wat === 'weg'){ shaniZetNu(null); shani.sb = null; cv.focus(); return; }
+  if (wat === 'weg'){ shaniZetNu(null); shani.sb = null; shani.sbWerk = null; cv.focus(); return; }
   shaniLaad();
   if (wat === 'zet' || !shani.plek){ shani.sb = { x: Math.round(playerX() - 1.6 * A), h: ph, flip: true }; shaniZetNu('sb'); }
+  if (wat === 'werk'){                               // haar werkplek naast haar, met een raamplank erboven (SHANI_WERK); nog een klik: weg
+    if (shani.sbWerk) shani.sbWerk = null;
+    else { shaniWerkLaad(); winkelLaad(); const x = Math.round(shani.x + SHANI_WERK.sb.dx), h = shani.h;
+      shani.sbWerk = { x, h, plank: { x: x + 20, h: h + 380, soort: 'kaal', seed: SHANI_WERK.plank.seed } }; }
+  }
   if (wat === 'loop'){ const x = shani.x; shani.sb.pad = shani.sb.pad ? null : { l: Math.round(x - 2.5 * A), r: Math.round(x + 0.5 * A) }; shani.staanT = 0; shani.dir = -1; }
   if (wat === 'praat' || wat === 'aanbod') shaniGesprek(wat === 'aanbod', playerX());
   if (SHANI.anims[wat] && SHANI.anims[wat].een){ shaniVarLaad(wat); shani.na = wat; shani.varT = 99; }   // een variatie (die van de zak wacht even)
@@ -81256,6 +81357,7 @@ function loop(now){
       }
     }
     winkelVoor(groundY, scale, cx); kivTeken(groundY, scale, cx); dukaZegTeken(groundY, scale, cx);   // binnen: de marktman en de toonbank, voor de personages en achter Amir (zie "de winkel")
+    shaniWerkTeken(groundY, scale, cx);            // de werkplek van Bibi Shani (SHANI_WERK): op de vloer en voor de raamplank, achter haar en Amir
     drpTeken(groundY, scale, cx);                  // de dorpeling met de zak (The Raid, DRP): met de dorpsfiguren, achter de personages
     wdTeken(groundY, scale, cx);                   // de waterdraagster (The Raid, WD): op dezelfde laag
     kindTeken(groundY, scale, cx);                 // het kind met de vlinder (KIND): op dezelfde laag
