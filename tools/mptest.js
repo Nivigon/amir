@@ -1396,7 +1396,8 @@ async function losKalProef(R){
 // lijn nog heeft, dan nadat de host hem al kwijt was (met twee spelers speelt de host dan alleen door). Daarna: een
 // verkeerd token wordt geweigerd, en Escape gooit de stand weg. node tools/mptest.js --terug --spelers 2
 // de tassen in Co-op (--tassen, met --winkeleerst): ieder koopt zijn eigen tassen op volgorde, Undo, en het Hunter's Pack:
-// op de grond bij iedereen te zien, E pakt het (weg bij de anderen), uit de kar via 'tasvond', Equip. Zie notities/tassen.md
+// op de grond bij iedereen te zien, E vraagt het de host (tegelijk E: een krijgt het), uit de kar via 'tasvond' en een per
+// ronde, Equip. Zie notities/tassen.md
 async function tassenProef(R){
   const [H, G] = R;
   for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel, null, 20000), r.wie + ': in de winkel');
@@ -1411,19 +1412,34 @@ async function tassenProef(R){
   const undo = await G.page.evaluate(() => { mpcUndo(); return { tas: pvp.coop.koop.tas, max: invMax(), goud: pvp.coop.goud }; });
   meld(undo.tas === 2 && undo.max === 6 && undo.goud === 135, G.wie + ': Undo, terug naar de Ochre Pouch ' + JSON.stringify(undo));
   meld(await H.page.evaluate(() => invMax() === 2 && !pvp.coop.koop.tas), H.wie + ': de host heeft er niets van (ieder zijn eigen tas)');
-  // het pack op de grond: de host legt het (zoals na een kill), de gast ziet het en pakt het met E
+  // het pack op de grond: de host legt het (zoals na een kill), de gast ziet het en pakt het met E (de host beslist)
   const x = await H.page.evaluate(() => { const x = Math.round(world); losTasLeg(x, Math.round(ph)); return x; });
   meld(await tot(G.page, () => losTassen.length === 1, null, 4000), G.wie + ': ziet het Hunter\'s Pack op de grond (ltas)');
-  const pak = await G.page.evaluate(x => { world = losTassen[0].x; ph = losTassen[0].h; const e = losTasE(); return { e, heb: buitHeb('tas'), lijst: invLijst().join() }; }, x);
-  meld(pak.e && pak.heb && /tas/.test(pak.lijst), G.wie + ': E pakt het, het zit in zijn tas ' + JSON.stringify(pak));
+  const pak = await G.page.evaluate(x => { world = losTassen[0].x; ph = losTassen[0].h; return losTasE(); }, x);
+  meld(pak && await tot(G.page, () => buitHeb('tas') && /tas/.test(invLijst().join()), null, 4000), G.wie + ': E pakt het via de host, het zit in zijn tas');
   meld(await tot(H.page, () => losTassen.length === 0, null, 4000), H.wie + ': het pack is bij de host weg (ltasPak)');
+  // tegelijk E: alleen een krijgt het. De gast heeft er al een in zijn tas, dus eerst Drop (weer op de grond)
+  await G.page.evaluate(() => { buitZet('tas', false); invHud(); });
+  await H.page.evaluate(() => { const x = Math.round(world); losTasLeg(x, Math.round(ph)); });
+  meld(await tot(G.page, () => losTassen.length === 1, null, 4000), G.wie + ': ziet het tweede pack');
+  await Promise.all([G.page.evaluate(() => { world = losTassen[0].x; ph = losTassen[0].h; losTasE(); }),
+                     H.page.evaluate(() => { world = losTassen[0].x; ph = losTassen[0].h; losTasE(); })]);
+  await wacht(1500);
+  const tegelijk = [await H.page.evaluate(() => buitHeb('tas')), await G.page.evaluate(() => buitHeb('tas'))];
+  meld(tegelijk.filter(Boolean).length === 1, 'tegelijk E: precies een krijgt het pack ' + JSON.stringify(tegelijk));
+  await H.page.evaluate(() => { buitZet('tas', false); invHud(); });
+  await G.page.evaluate(() => { if (!buitHeb('tas')) buitZet('tas'); });
   const eq = await G.page.evaluate(() => { tasEquip(); return { tas: pvp.coop.koop.tas, max: invMax(), heb: buitHeb('tas') }; });
   meld(eq.tas === 4 && eq.max === 10 && !eq.heb, G.wie + ': Equip, 10 plekken ' + JSON.stringify(eq));
-  // de kar: de host trekt voor iedereen; de gast heeft het al en krijgt goud, de host krijgt het pack
-  const g0 = await G.page.evaluate(() => pvp.coop.goud);
-  await H.page.evaluate(() => { for (const p of pvp.spelers) buitZakken['tasKar' + p] = [true]; tasKarTrek(); });
-  meld(await tot(G.page, g0 => pvp.coop.goud > g0, g0, 4000), G.wie + ': had het al, kreeg goud uit de kar (' + await G.page.evaluate(() => pvp.coop.goud) + ')');
+  // de kar: een pack per ronde. Alleen de zak van de host is raak: hij vindt het; daarna trekt niemand meer deze ronde
+  await H.page.evaluate(() => { pvp.coop.tasRonde = null; buitZakken['tasKar' + pvp.mij] = [true]; for (const p of pvp.spelers) if (p !== pvp.mij) buitZakken['tasKar' + p] = [false]; tasKarTrek(); });
   meld(await H.page.evaluate(() => buitHeb('tas')), H.wie + ': vond het Hunter\'s Pack in de kar');
+  const nog = await H.page.evaluate(() => { buitZet('tas', false); for (const p of pvp.spelers) buitZakken['tasKar' + p] = [true]; tasKarTrek(); return buitHeb('tas') || !buitZakken['tasKar' + pvp.mij].length; });
+  meld(!nog, H.wie + ': dezelfde ronde geen tweede pack uit de kar (tasRondeVrij)');
+  // een volgende ronde mag weer: de gast heeft het al en krijgt goud
+  const g0 = await G.page.evaluate(() => pvp.coop.goud);
+  await H.page.evaluate(() => { pvp.coop.tasRonde = null; buitZakken['tasKar' + pvp.mij] = [false]; for (const p of pvp.spelers) if (p !== pvp.mij) buitZakken['tasKar' + p] = [true]; tasKarTrek(); });
+  meld(await tot(G.page, g0 => pvp.coop.goud > g0, g0, 4000), G.wie + ': had het al, kreeg goud uit de kar (' + await G.page.evaluate(() => pvp.coop.goud) + ')');
   if (shots){ await G.page.evaluate(() => invUIOpen()); await wacht(500); fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'tassen_gast.png') }); await G.page.evaluate(() => invUIDicht()); }
   for (const r of R){ if (r.fouten.size){ console.log(r.wie + ' fouten:'); for (const f of r.fouten) console.log('  ' + f); } }
 }
