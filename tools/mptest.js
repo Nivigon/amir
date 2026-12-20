@@ -49,6 +49,10 @@
 //   node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast   Duka en Kovu: de gast en de host geven Duka de bijl,
 //                                        iedereen ziet de reeks, Kovu op het beeld waar de balk zijn hand verlaat
 //   node tools/mptest.js --zilverhart --stokken host   Silver Pride: de gast valt, de host legt het hart neer, de gast komt eruit
+//   node tools/mptest.js --kooiman --spelers 2 --soorten kooiman   de standaard-kooiman (KOOI_BANG) met een gast: de rol van de
+//                                        gast stuit op de kooi en de host slaat snel (een leven eraf), de gast breekt de kooi
+//                                        met en zonder Shield Piercer (heel of gedeukt, niet de schildbreker van de host), en
+//                                        de gast ziet het wrak vallen
 //   node tools/mptest.js --shove --spelers 2 --soorten bandiet   de shove van een gast: hij speelt hem zelf, de host duwt de
 //                                        bandiet terug, en de anderen zien de shove-frames (ook andersom, de host duwt)
 //   node tools/mptest.js --sperenzien --spelers 2      de speren van een ander: zijn soort in de hand, de soorten op zijn rug
@@ -378,6 +382,68 @@ async function shoveProef(R){
   await wacht(2500);
   await duw('host', H, G);
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --kooiman: de standaard-kooiman (KOOI_BANG, kooiRolTegen) met een gast
+async function kooiProef(R){
+  const [H, G] = R;
+  await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000);
+  for (const r of R) await r.page.evaluate(() => { MPC.reviveNa = 999; MPC_LEIBAND.max = 1e9; kooiLaad(); kooiBangLaad(); });
+  await H.page.evaluate(() => { godMode = true; speerBlauw = false; });
+  const leeg = () => H.page.evaluate(() => { for (const q of MPC_LIJSTEN) if (!q.los) q.l().length = 0; });
+  // een verse kooiman bij de host op -2000; de host ver weg, zodat hij op de gast afkomt
+  const zet = async st => {
+    await leeg();
+    await H.page.evaluate(st => { pvp.coop.rij.length = 0; pvp.coop.spawnKlok = 1e9; const k = mpcMaak({ k: 'kooiman' }, -1500, 1, 0); k.mpSoort = 'kooiman'; if (st) kooiSet(k, st); world = 300; window.__kooiT = k; }, st);
+    await tot(H.page, () => window.__kooiT.mpId != null, null, 3000);
+    const id = await H.page.evaluate(() => window.__kooiT.mpId);
+    await G.page.evaluate(() => { world = -1500 + 560; ph = 0; facing = -1; lives = 3; invuln = 0; godMode = false; hurt = 0; });
+    meld(await tot(G.page, id => kooimannen.some(k => k.mpId === id && k.kapot), id, 5000), 'de gast ziet de kooiman (kapot: zijn kooi kan breken)');
+    if (args.includes('--debug')) console.log('  host:', await H.page.evaluate(() => JSON.stringify({ w: Math.round(world), links: Math.round(endWall()), rechts: Math.round(cliffAt().wall), k: kooimannen.map(k => [k.mpId, Math.round(k.x), k.state, k.kapot]) })), 'gast:', await G.page.evaluate(() => JSON.stringify({ w: Math.round(world), k: kooimannen.map(k => [k.mpId, Math.round(k.x), k.state, k.kapot]) })));
+    return id;
+  };
+  // 1. de rol van de gast
+  let id = await zet();
+  meld(await tot(H.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.state === 'duw'; }, id, 5000), 'de kooiman duwt zijn kooi');
+  // een meter in het venster van de gast: hoe dichtbij hij kwam, wanneer de rol stopte, de levens, en waar hij daarna stond
+  await G.page.evaluate(id => {
+    const M = window.__rolM = { min: 1e9, stopT: null, l0: lives, raakT: null, naRaak: 0, sprong: false, vorigF: -1, t0: performance.now() };
+    cv.focus(); keys['ArrowLeft'] = true; rolStart(); keys['ArrowLeft'] = false;
+    M.tik = setInterval(() => {
+      const k = kooimannen.find(k => k.mpId === id); if (!k) return;
+      const gap = Math.abs(world - k.x);
+      if (rol){ M.min = Math.min(M.min, gap); M.rolT = rol.t; M.duur = rolDuur(); } else if (M.stopT == null){ M.stopT = performance.now() - M.t0; M.stopGap = gap; }
+      if (k.state === 'smash'){ if (k.frame < M.vorigF - 3) M.sprong = true; M.vorigF = k.frame; }
+      if (lives < M.l0 && M.raakT == null){ M.raakT = performance.now() - M.t0; M.raakGap = gap; }
+      if (M.raakT != null) M.naRaak = Math.max(M.naRaak, gap);
+    }, 16);
+  }, id);
+  meld(await tot(H.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.state === 'smash' && k.snel && k.rolRaak; }, id, 2000), 'de host zet de snelle slag in');
+  await wacht(3000);
+  const M = await G.page.evaluate(() => { clearInterval(window.__rolM.tik); return window.__rolM; });
+  if (args.includes('--debug')) console.log('  meter:', JSON.stringify(M));
+  meld(M.rolT < M.duur - 0.08, 'de rol van de gast stopt tegen de kooi (na ' + M.rolT.toFixed(2) + ' s van de ' + M.duur.toFixed(2) + ')');
+  meld(M.min > 120, 'de gast rolt niet door hem heen (het dichtst ' + Math.round(M.min) + ' px)');
+  meld(M.raakT != null, 'de klap raakt de gast (na ' + Math.round(M.raakT) + ' ms)');
+  meld(M.naRaak > M.raakGap + 150, 'de gast is teruggezet (' + Math.round(M.raakGap) + ' naar ' + Math.round(M.naRaak) + ' px)');
+  meld(!M.sprong, 'de slag springt bij de gast niet terug naar het begin');
+  // 2. een treffer in zijn herstel: met de Shield Piercer van de gast gedeukt, zonder heel (de host heeft geen schildbreker)
+  for (const pierc of [true, false]){
+    id = await zet('recovery');
+    await H.page.evaluate(id => { const k = kooimannen.find(k => k.mpId === id); k.acc = -99; }, id);   // hij blijft in zijn herstel
+    await G.page.evaluate(([id, pierc]) => { speerBlauw = pierc ? 'piercer' : false; godMode = true; const k = kooimannen.find(k => k.mpId === id); k.mpGemeld = 0; hitKooiman(k); }, [id, pierc]);
+    meld(await tot(H.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.kooiWeg; }, id, 3000), (pierc ? 'met' : 'zonder') + ' Shield Piercer: de treffer van de gast breekt de kooi bij de host');
+    const heel = await H.page.evaluate(id => { const k = kooimannen.find(k => k.mpId === id); return k && k.kooiWrak && k.kooiWrak.heel; }, id);
+    meld(heel === !pierc, '  de kooi valt ' + (pierc ? 'gedeukt (de schildbreker van de gast)' : 'heel') + ' (heel: ' + heel + ')');
+    meld(await tot(G.page, () => kooiWrakken.length > 0, null, 3000), '  de gast ziet het wrak vallen');
+    meld(await tot(G.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.state === 'vterug'; }, id, 3000), '  de gast ziet hem achteruit lopen (vterug)');
+    await wacht(4500);
+    meld(await G.page.evaluate(() => kooiWrakken.length === 0), '  het wrak vervaagt bij de gast');
+  }
+  // 3. de Shield Piercer van de gast op de kooi terwijl hij duwt (gedekt): via kooiBreek naar de host
+  id = await zet();
+  await G.page.evaluate(id => { godMode = true; speerBlauw = 'piercer'; const k = kooimannen.find(k => k.mpId === id); k.mpGemeld = 0; kooiBreek(k); }, id);
+  meld(await tot(H.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.kooiWeg && k.kooiWrak && !k.kooiWrak.heel; }, id, 3000), 'de Shield Piercer van de gast op de kooi breekt hem bij de host, ook gedekt');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].filter(f => !/50[34]|ERR_TUNNEL/.test(f)).join(' | ') || 'geen fouten (alleen netwerk)' : 'geen fouten');
 }
 // --reinier: de speer in het lijf van Reinier in Co-op (reiSpeerVast met van, reiVast, reiTrek, reiUit). De gast gooit in
 // zijn rug: de speer zit erin en is van de gast, de host kan hem er niet uit trekken, de gast wel (E), en hij landt in zijn
@@ -2510,6 +2576,7 @@ async function elk(H, G){
   if (args.includes('--hl')){ await hlProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--islotzien')){ await islotZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ardhizien')){ await ardhiZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--kooiman')){ await kooiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--shove')){ await shoveProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--sperenzien')){ await sperenZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--terug')){ await terugProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

@@ -61300,7 +61300,7 @@ function updateSnakes(dt, plats, halfWNow, cliff){
         if (dak) kx = dak.x;
         const kap = kooiKapotSp(sp);                   // KOOI_BANG is de standaard (Tom, 20-12-2026); kapot: false geeft de oude kooiman
         const k = makeKooiman(kx, kx > world ? 1 : -1, !kap && sp.vogel, sp.duel || kap);
-        k.base = dak ? dak.h : sp.boven ? bovenVloer(kx) : terrainH(kx); if (!k.duel) zichtZet(k, sp);
+        k.base = dak ? dak.h : sp.boven ? bovenVloer(kx) : terrainH(kx); if (!k.duel || kap) zichtZet(k, sp);   // de standaard-kooiman kijkt ook met het zicht (zijn rust, de sluipaanval)
         if (kap) kooiKapotZet(k);                      // KOOI_BANG: geen intro, hij duwt zijn kooi en die kan breken
         kooimannen.push(k); continue;   // het duel is geensceneerd; boven: op het dak van een gang
       }
@@ -64074,7 +64074,9 @@ const kooiWrakken = [];                                   // de wrakken op de gr
 // (in de hand, of de geworpen speer `j`), met de stokken de Gold King sticks (de stokken die schilden breken, stokHoutNu 3;
 // op de kooi tellen ze altijd, niet alleen met de draaislag of de knikkerzak zoals op het schild). In de sandbox elk wapen.
 // In een level met brekerKeuze (Test 109) beslist het keuzescherm: zonder schildbreker breekt niets, met telt elke stok.
+let brekerGast = null;                                  // Co-op, bij de host: tijdens een treffer van een gast zijn schildbreker (mpcTrefferVanGast)
 function brekerNu(j){
+  if (brekerGast != null) return brekerGast;
   if (sandbox) return true;
   if (level && level.brekerKeuze && duoKeuze.breker !== 'aan') return false;
   if (stokAan()) return stokHoutNu() === 3;
@@ -64092,9 +64094,11 @@ function kooiKooiVak(s, bodyX, voeten, kS, altijd){
 // de kooi slaat in elkaar: het wrak gaat de grond op waar de kooi stond, en hij loopt bang achteruit
 // heel (19-12-2026, Tom): een gewone treffer in zijn venster laat de kooi heel vallen; alleen de schildbreker deukt hem
 function kooiBreek(s, heel){
+  if (s.kooiWeg) return;                                  // al gebroken (in Co-op kan de treffer van een gast net te laat komen)
   const kS = kooiScale();
   const voor = s.state === 'duw' ? 343 : 230;             // waar de kooi staat: voor hem (duwen), of neergeslagen voor hem (slag, herstel)
-  kooiWrakken.push({ x: s.x + s.face * voor * kS, base: s.base || 0, face: s.face, t: 0, heel: !!heel });
+  s.kooiWrak = { x: s.x + s.face * voor * kS, base: s.base || 0, face: s.face, heel: !!heel };   // gaat mee over de lijn: de gast laat het wrak ook vallen (kooiWrakGast)
+  kooiWrakken.push(Object.assign({ t: 0 }, s.kooiWrak)); s._wrak = true;
   s.kooiWeg = true; s.snel = false;
   kooiSet(s, 'vterug'); s.eersteFluit = false; s.mijnBan = s.mijnBan || [];
   if (s.hpBalk){ s.hp = 1; s.maxHp = 1; }                 // zonder kooi een klap dood, ook met de health-balk
@@ -64122,8 +64126,18 @@ function kooiRolTegen(s, kbox, nbox, pbox, kTik){
   if (invuln <= ROL.onkw){ invuln = 0; invulnStil = 0; }   // de onkwetsbaarheid van de rol vervalt (een eerdere treffer niet)
   knock = 0;
   kTik();
+  if (mpcGast() && s.mpId != null) pvpZendAan(0, { t: 'kooiRol', id: s.mpId, w: weg });   // Co-op: de host zet de slag in (mpcKooiRolVanGast); niet hier vooruit spelen, dan sprong de slag terug als de stand van de host binnenkwam
+  else kooiRolSlag(s, weg);
+}
+// hij zet de snelle slag in op wie tegen hem aan rolde (weg: de kant waar die staat)
+function kooiRolSlag(s, weg){
   if (s.state === 'duw' && !mpRustAan(s)){ s.face = weg; kooiSet(s, 'smash'); s.snel = true; s.rolRaak = true; }
   else if (s.state === 'smash' && s.frame < KOOI.impact){ s.snel = true; s.rolRaak = true; }
+}
+// Co-op, bij de host: gast m.p rolde tegen deze kooiman aan
+function mpcKooiRolVanGast(m){
+  const s = kooimannen.find(v => v.mpId === m.id);
+  if (s && mpcLeeft(s) && s.kapot && !s.kooiWeg) kooiRolSlag(s, m.w === 1 ? 1 : -1);
 }
 // is deze spawn de standaard-kooiman (zijn kooi breekt)? Ja, tenzij hij kapot: false heeft (Tom, 20-12-2026: de kooiman
 // van Test 109 is de standaard, ook in The Clay City en Co-op; de stamp en de vogel zijn er voorlopig niet meer)
@@ -64230,6 +64244,14 @@ const KOOI_ROEPLIJN = [
   { tekst: 'Weak boy!',    snd: () => kooiRoepSnd[1] },
   { tekst: 'Down you go, Amir!', snd: () => kooiRoepSnd[0] },
 ];
+// Co-op, bij de gast: de host brak de kooi (kooiWeg en kooiWrak komen over de lijn), dan valt het wrak hier ook
+function kooiWrakGast(){
+  if (!mpcGast()) return;
+  for (const s of kooimannen) if (s.kooiWeg && s.kooiWrak && !s._wrak){
+    s._wrak = true; kooiWrakken.push(Object.assign({ t: 0 }, s.kooiWrak));
+    banClang(s.x); if (!s.kooiWrak.heel) banStemSpeel(kooiBreekSnd, 0.9);
+  }
+}
 function kooiWrakStap(dt){
   const W_ = KOOI_BANG.wrak;
   for (let i = kooiWrakken.length - 1; i >= 0; i--){
@@ -64440,7 +64462,6 @@ function kooiSchraap(a, b){                            // kwam de animatie dit b
 }
 function updateKooimannen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
-  kooiWrakStap(dt);                                   // de wrakken van kapotte kooien vallen om en vervagen (KOOI_BANG)
   for (let i = kooimannen.length - 1; i >= 0; i--){
     const s = kooimannen[i];
     updateKooiman(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
@@ -64599,6 +64620,18 @@ function updateKooiman(s, dt, plats, cliff){
   // In The Raid in Co-op komt hij ook van ver op je af (zoals de anderen), anders bleef hij buiten wachten als het team binnen stond
   const naarPoort = s.mpDoel === 'P' || !!(s.mpSoort && level && level.raid && level.raid.length);
   if (s.duel && !naarPoort){
+    if (s.kapot){                                         // de standaard-kooiman (KOOI_BANG)
+      if (s.state === 'drag') kooiSet(s, 'duw');          // na de karavaan of het stof: weer met de kooi voor zich uit
+      // in een level wacht hij tot hij je ziet: met het zicht (zicht, sneak: zijn rug, omdraaien, de sluipaanval) zoals de
+      // anderen, anders zodra hij in beeld komt of je binnen KOOI_SEE staat; anders liep hij van ver door het hele level op
+      // je af. In Co-op (mpSoort) meteen. Eenmaal wakker blijft hij wakker
+      if (!s.wakker){
+        const ziet = zichtVoor(s) ? zichtWaak(s, dt, zichtBereik(KOOI_SEE), s.zWacht ? s.face : naarJe, 'mens')
+                                  : (kooiHalfInBeeld(s) || gap <= KOOI_SEE);
+        if (s.mpSoort || ziet) s.wakker = true;
+        else { s.frame = 0; s.acc = 0; return; }        // in rust: stil achter zijn kooi, in zijn eigen kijkrichting
+      }
+    }
     s.face = naarJe;
     // Amir zijn verplaatsing sinds vorig beeld: alleen als hij echt van de kooiman wegloopt sleept die
     // hem achterna. Los van de kooiman zijn eigen beweging, zodat het volgen niet hapert.
@@ -64612,13 +64645,6 @@ function updateKooiman(s, dt, plats, cliff){
       kooiAnim(s, dt);
       s.grrT -= dt; if (s.grrT <= 0){ kooiGrom(s.x); s.grrT = kooiGromInterval(); }
       return;
-    }
-    if (s.kapot){                                         // de standaard-kooiman (KOOI_BANG)
-      if (s.state === 'drag') kooiSet(s, 'duw');          // na de karavaan of het stof: weer met de kooi voor zich uit
-      // in een level wacht hij tot hij in beeld komt of je dichtbij ziet, anders liep hij van ver door het hele level op je af;
-      // in Co-op (mpSoort) komt hij meteen
-      if (!s.wakker && (s.mpSoort || kooiHalfInBeeld(s) || gap <= KOOI_SEE)) s.wakker = true;
-      if (!s.wakker){ s.frame = 0; s.acc = 0; return; }
     }
     // Na de intro: eerst één afstand-ram (de opener), daarna komt hij op je af en is het bait-en-steek.
     if (s.slagen === 0){
@@ -64775,7 +64801,7 @@ function kooiKaatsSpeer(s, voor){
 function hitKooiman(s){
   const sneak = !(s.inv > 0 || s.state === 'dood') && sneakKan(s);   // de sluipaanval: van achteren op wie je niet opmerkte, in een klap dood (zie "sneak")
   if (!sneak && !kooiRaakbaar(s) && !gifTikNu) return false;   // raak alleen in zijn herstel (worp of steek); het gif tikt altijd door
-  if (s.kapot && !s.kooiWeg && !gifTikNu && s.state !== 'dood'){ kooiBreek(s, !brekerNu()); return true; }   // KOOI_BANG: de eerste treffer kost hem zijn kooi, niet zijn leven
+  if (s.kapot && !s.kooiWeg && !gifTikNu && !sneak && s.state !== 'dood'){ kooiBreek(s, !brekerNu()); return true; }   // de sluipaanval doodt hem meteen, met kooi en al   // KOOI_BANG: de eerste treffer kost hem zijn kooi, niet zijn leven
   if (sneak){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
   s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij; Kovu: de speciale treffer
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): dubbel
@@ -80163,6 +80189,7 @@ function loop(now){
   updatePanthers(dt, platsV, cliff);
   updateHyenas(dt, platsV, cliff);
   updateKooimannen(dt, platsV, cliff);
+  if (running && !(dead && !sandbox)){ kooiWrakGast(); kooiWrakStap(dt); }   // de wrakken van kapotte kooien vallen om en vervagen (KOOI_BANG): een keer per beeld, ook bij de gast
   updateKruisbogen(dt, platsV, cliff);              // de kruisboogbandiet: loopt, mikt, waarschuwt en schiet
   krbPijlUpdate(dt);                                // de bouten vliegen en blijven in de grond steken
   kooiSleepGeluid();                                // het sleepgeluid loopt zolang een kooiman sleept en beweegt
@@ -99912,6 +99939,7 @@ function mpcHitDoor(naam){
                       wp: worpTref ? 1 : undefined,           // zijn worp: die scheurt geen wond open (worpGast)
                       kv,   // zijn Kovu gaf een speciale treffer (kovuGast)
                       dp,   // zijn Shield Piercer gaat door het schild (doorGast)
+                      bk: k === 'kooimannen' && brekerNu(worpTref ? jav : undefined) ? 1 : undefined,   // zijn schildbreker breekt de kooi (brekerGast)
                       ar: (worpTref && jav && jav.blauw === 'ardhi' && ardhiRoots()) ? 1 : undefined,   // zijn Ardhi-worp met Roots: de host zet de wortels
                       gk: gkRaak ? [Math.round(gkRaak.x0), Math.round(gkRaak.onderTot), gkRaak.dir, gkRaak.schade, gkRaak.knock, gkRaak.traagK] : undefined });   // de golf van zijn grondklap   // zijn slag: de host rekent met zijn stand, niet met die van zichzelf
     }
@@ -99922,6 +99950,7 @@ enemyTakeHit = mpcHitDoor('enemyTakeHit'); hitHyena = mpcHitDoor('hitHyena'); hi
 hitKruisboog = mpcHitDoor('hitKruisboog'); hitBandiet = mpcHitDoor('hitBandiet');
 hitZweepman = mpcHitDoor('hitZweepman'); hitReinier = mpcHitDoor('hitReinier'); hitSchildman = mpcHitDoor('hitSchildman'); fosforRaak = mpcHitDoor('fosforRaak');
 gaapDood = mpcHitDoor('gaapDood'); hitJasusi = mpcHitDoor('hitJasusi');
+kooiBreek = mpcHitDoor('kooiBreek');   // de schildbreker van een gast op de kooi: de host breekt hem (KOOI_BANG)
 // een slang of schorpioen doodgaan zoals het tekenblok het doet (dat staat daar uitgeschreven, niet in een functie)
 function mpcInlineDood(s){
   if (!MPC_ORIG.enemyTakeHit(s)) return;
@@ -99941,6 +99970,7 @@ function mpcTrefferVanGast(m){
   const eig = [atkStok, atkFrame, atkCombo, gkRaak, fcSoort];  // de slag van de gast, niet die van de host (de stokken, Full Circle, de grondklap)
   atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; wondGast = !!m.wd; worpGast = !!m.wp; doorGast = !!m.dp; ardhiGast = !!m.ar;
   fcSoort = m.fs || null; mpcFcGast = m.fm || null; gifGast = { p: m.p, aan: !!m.gi };   // zijn Full Circle en zijn gif
+  brekerGast = !!m.bk;                                // zijn schildbreker op de kooi (KOOI_BANG)
   gkRaak = m.gk ? { x0: m.gk[0], onderTot: m.gk[1], dir: m.gk[2], schade: m.gk[3], knock: m.gk[4] || 1, traagK: m.gk[5] || 1 } : null;   // zijn golf: zijn schade (gkSchadeOp)
   let raak = false;
   const isl = [islotKleiT, islotDubbelT, critNu]; islotKleiT = 0; islotDubbelT = 0; islotGastX2 = !!m.x2; critNu = !!m.x2;   // ISLOT
@@ -99957,7 +99987,7 @@ function mpcTrefferVanGast(m){
       else MPC_ORIG.enemyTakeHit(o);
     } else if (MPC_ORIG[m.f]) raak = MPC_ORIG[m.f](o, ...(m.g || []));
     if (raak && atkStok && m.a === 'bandieten') stokTreffer(o, o.x, 0, undefined, 'gevolg');   // de reeks, het wankelen en de stun
-  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; mpcWisselUit(); }
+  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; mpcWisselUit(); }
 }
 // de host krijgt stof van gast m.p in de ogen van een vijand: met de stand van die gast (hij wankelt van hem weg), en
 // alleen als die vijand bij de host ook te verblinden is (STOF_SOORTEN, mag). De blindheid gaat met de stand mee terug
@@ -100887,6 +100917,7 @@ function mpCoopOntvang(m){
   if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o, m.p); } return true; }
   if (m.t === 'tk'){ if (!pvp.host) tlogKillGast(m); return true; }   // de host: mijn treffer doodde hem (TLOG)
   if (m.t === 'stofR'){ if (pvp.host) mpcStofVanGast(m); return true; }
+  if (m.t === 'kooiRol'){ if (pvp.host) mpcKooiRolVanGast(m); return true; }   // een gast rolde tegen een kooiman (kooiRolTegen)
   if (m.t === 'blokH'){ const o = !pvp.host && bandieten.find(v => v.mpId === m.id);   // de host ving zijn klap al op mijn blok
     if (o && !(o.mpBlokT > pvpNu() - 0.6) && stokAan()){   // nog niet zelf gevangen: het gevoel van het blok alsnog, en de counter open
       o.mpBlokT = pvpNu(); o.hitUsed = true;
