@@ -64,6 +64,9 @@ Onder Kooiman de knop **Kooi breekt** (`data-spawn="kooiman_kapot"`): een kooima
   gemeten met `tools/kooiman_maat.py` (SIFT op het hoofd tegen slepen en slaan; 1,00 is gelijk). Het script stelt de maat
   zelf bij tot wachten en het eind van de overgang op 1,00 staan; lopen begint op het frame dat het meest op de
   vechthouding lijkt, zodat wachten en lopen op elkaar aansluiten. De root motion is gemeten aan de staande voet.
+- De duw-set (`duw`) staat sinds 20-12-2026 ook in het bandietpalet (Tom: "trek de kleuren goed allemaal"): de
+  aangeleverde frames (teal hoofddoek, blauw gewaad, groene broek) staan in `bron/duw/`, `tools/kooiman_kleur.py duw`
+  kleurt ze om. Breekt de kooi tijdens het duwen, dan wisselt de kleur niet meer.
 - Het wrak: `tools/kooi_kapot.py` uit Grok-post `9cc21f92-4d35-4420-a35a-576f39b9d4e2`.
 - Met kooi zijn herstel en duwen zelf zo'n 12 procent kleiner van hoofd dan slepen en slaan (`kooiman_maat.py`), maar
   hun voeten en lijf zijn even groot: dat is een verschil in verhouding uit Grok, niet in maat. Niet bijschalen.
@@ -74,9 +77,6 @@ Onder Kooiman de knop **Kooi breekt** (`data-spawn="kooiman_kapot"`): een kooima
 
 ## Nog open
 
-- De duw-set (`duw`) heeft nog de oude bronkleuren (teal en blauw), de rest het bandietpalet. Breekt de kooi tijdens
-  het duwen (de schildbreker), dan zie je de kleur wisselen. Omkleuren met `kooiman_kleur.py` kan, maar raakt elke
-  duel-kooiman: eerst aan Tom vragen.
 - De overgang van duwen naar weglopen is een harde wissel met een flits.
 - Ideeen voor later (Tom, 13-12): hij smeekt op de grond als je dichtbij komt, laat je hem leven dan staat hij weer op.
 

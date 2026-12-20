@@ -1,6 +1,7 @@
 # Kooiman - duw-mechaniek
 
-> In deze repo: de 28 frames staan in `enemies/kooiman/duw/`, de losse kooi in
+> In deze repo: de 28 frames staan in `enemies/kooiman/duw/`, omgekleurd naar het bandietpalet met
+> `tools/kooiman_kleur.py duw` (de aangeleverde kleuren staan in `bron/duw/`), de losse kooi in
 > `enemies/kooiman/kooi/kooi.png` (grijs met doorschijnend interieur, uit `tools/kooi_kleur.py`;
 > de aangeleverde gele versie staat als bron in `bron/kooi/kooi.png`), en de set is als `duw` toegevoegd aan
 > `enemies/kooiman/sprites.json` (eigen canvas en de kooi-uitlijning onder `kooi_laag`).
