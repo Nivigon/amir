@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 20-12-2026 | Bibi Shani zegt "[E] Trade" in plaats van "[E] Talk" zolang je bij haar iets kunt kopen, en de eerste E opent dan meteen haar riem | Zo weten spelers dat ze verkoopt; met "Talk" zag het eruit als een praatje | notities/shani-items.md |
 | 20-12-2026 | Het winkelscherm van Bibi Shani is haar riem (`design/shani/riem.png`) in plaats van de omgekleurde mantel van Kivuli; het kleed is weggehaald | Tom uploadde de riem voor haar UI | notities/shani-items.md |
 | 20-12-2026 | Bibi Shani verkoopt in Co-op: haar tweede E slaat haar riem open, met haar stem uit ElevenLabs; in haar wolkje staan de ingesproken zinnen in gewone spelling (het accent zit in de stem) | Tom liet het koppelen samen met de geluiden over aan Claude; de spelling koos Claude, omdat de vraag openstond | notities/shani-items.md |
 | 19-12-2026 | Shani biedt per bezoek altijd maar twee van haar spullen aan, willekeurig uit een knikkerzak; ze heeft er een van elk (in Co-op: weg is weg voor iedereen) en ieder koopt er een per ronde. Komt Duka niet na Kivuli (Ishmul, The Dye Yard, latere levels), dan verkoopt zij ook een gewone kalebas, maar ook die maar een keer: de eerste die hem koopt heeft hem | Tom | notities/shani-items.md |

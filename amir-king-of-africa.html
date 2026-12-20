@@ -49625,11 +49625,12 @@ function shaniKanPraten(){
   return !!(shani.plek && shani.naar === undefined && shani.a > 0.6 && !dead && onGround
             && Math.abs(world - shani.x) < SHANI.bij && Math.abs(ph - shani.h) < 14);
 }
-// E bij haar: de eerste keer (of na een tijdje) praat ze, daarna biedt ze aan (nog zonder koop: een plaagzin)
+// E bij haar: kun je bij haar iets kopen ("[E] Trade", shaniHandel), dan meteen het aanbod met haar riem; anders praat ze
+// de eerste keer (of na een tijdje) en biedt daarna aan (zonder koop: een plaagzin)
 function shaniE(){
   if (!shaniKanPraten()) return false;
   if (shani.plek === 'poort'){ const q = shaniPoortQ(); if (q && Math.abs(world - q.x) < Math.abs(world - shani.x)) return false; }   // dichter bij de wacht: die is aan de beurt
-  const nu = performance.now() / 1000, aanbod = shani.vorigPraat && nu - shani.laatstePraat < SHANI.gesprekNa;   // na praten: een aanbod
+  const nu = performance.now() / 1000, aanbod = shaniHandel() || (shani.vorigPraat && nu - shani.laatstePraat < SHANI.gesprekNa);   // te koop, of na praten: een aanbod
   shani.vorigPraat = !aanbod; shani.laatstePraat = nu;
   shaniGesprek(aanbod, world);
   return true;
@@ -49763,9 +49764,12 @@ function shaniTeken(groundY, scale, cx){
     ctx.restore(); nh = b.h * 1.4;
   }
   const kop = voet - A * SHANI.tall - 14 - nh;
-  const zegt = shani.zeg && shani.zegT > 0, praatE = !zegt && shaniKanPraten() && !shani.gesprek, praatT = praatSinds('shani', praatE);
+  const zegt = shani.zeg && shani.zegT > 0, praatE = !zegt && shaniKanPraten() && !shani.gesprek;
+  const woord = praatE && shaniHandel() ? 'Trade' : 'Talk';
+  praatSinds(woord === 'Trade' ? 'shaniTalk' : 'shaniTrade', false);              // wisselt het woord: dan springt het opnieuw open
+  const praatT = praatSinds('shani' + woord, praatE);
   if (zegt) kivWolk(nx, kop, shani.zeg, shani.zegT);
-  else if (praatE) praatEWolk(nx, kop + 4, praatT);   // dichtbij: "[E] Talk", het praatteken van de wachten (PRAAT)
+  else if (praatE) praatEWolk(nx, kop + 4, praatT, woord);   // dichtbij: "[E] Talk" (PRAAT), of "[E] Trade" als je bij haar iets kunt kopen
 }
 // op straat: is ze thuis en is het rustig, dan een wolkje boven haar deur als je ervoor staat
 function shaniDeurTeken(groundY, scale, cx){
@@ -50020,11 +50024,13 @@ function praatSinds(id, aan){
   if (praatSindsT[id] == null) praatSindsT[id] = performance.now();
   return (performance.now() - praatSindsT[id]) / 1000;
 }
-// het wolkje "[E] Talk", in de stijl van kivWolk: x, y waar het puntje uitkomt; t: s sinds het verscheen (springt open)
-function praatEWolk(x, y, t){
+// het wolkje "[E] Talk", in de stijl van kivWolk: x, y waar het puntje uitkomt; t: s sinds het verscheen (springt open);
+// woord: wat E doet (standaard Talk; Bibi Shani zegt Trade zolang je bij haar iets kunt kopen, shaniHandel)
+function praatEWolk(x, y, t, woord){
+  woord = woord || 'Talk';
   ctx.save();
   ctx.font = '19px "Bree Serif", Georgia, serif';
-  const k = 22, tw = ctx.measureText('Talk').width, B = 14 + k + 8 + tw + 14, H = 39;
+  const k = 22, tw = ctx.measureText(woord).width, B = 14 + k + 8 + tw + 14, H = 39;
   const p = Math.min(1, t / PRAAT.pop), c = 2.4, e = 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2);   // even voorbij en terug
   ctx.globalAlpha *= Math.min(1, p * 3);
   // binnen beeld houden zoals kivWolk: de ballon schuift naar binnen, het puntje blijft boven de spreker
@@ -50041,7 +50047,7 @@ function praatEWolk(x, y, t){
   ctx.fillStyle = '#ffe9c4'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('E', x0 + 14 + k / 2, y0 + H / 2 + 1);
   ctx.fillStyle = '#2e1a0c'; ctx.font = '19px "Bree Serif", Georgia, serif'; ctx.textAlign = 'left';
-  ctx.fillText('Talk', x0 + 14 + k + 8, y0 + H / 2 + 1);
+  ctx.fillText(woord, x0 + 14 + k + 8, y0 + H / 2 + 1);
   ctx.restore();
 }
 // ---- Kivuli: de sfeer (Tom, 25-11-2026) ----
@@ -51107,7 +51113,13 @@ function shaniStem(moment, wolk){
 function shaniPraatNu(){ return !!(shaniStemNu && !shaniStemNu.paused && !shaniStemNu.ended); }
 // verkoopt ze hier? Alleen in Co-op (daar is de winkelstaat), niet in het Duel
 function shaniVerkoopt(){ return !!(typeof pvp !== 'undefined' && pvp && pvp.coop && !pvp.dw && shani.plek && shani.plek !== 'sb'); }
-// de tweede E: haar riem open, of (niets meer, of geen Co-op) de plaagzin en een zucht
+// kun je nu bij haar iets kopen? Dan zegt haar wolkje "[E] Trade" en opent de eerste E haar riem (Tom, 20-12-2026: zo
+// weten spelers dat ze verkoopt). Iets dat ze nog heeft en dat jij deze ronde nog mag: de gewone kalebas mag altijd
+// (buiten de ene koop), haar eigen spullen alleen als je deze ronde nog niets bij haar kocht.
+function shaniHandel(){
+  return shaniVerkoopt() && shaniWaar.voorraad.some(k => k === 'kalebas' || !shaniWaar.koop);
+}
+// het aanbod: haar riem open, of (niets meer, of geen Co-op) de plaagzin en een zucht
 function shaniRiemOpen(){
   if (!shaniVerkoopt() || !shaniWaar.voorraad.length) return false;
   shaniWaar.mijnUI = true; shaniWaar.kant = null; shaniWaar.sel = -1;
