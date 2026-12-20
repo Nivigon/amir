@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 20-12-2026 | Andre zelf besturen in Stad 19 (knop Play as Andre) als MVP om al zijn animaties in het spel te testen; de arenameester en de hyena's doen niet mee, Amir blijft onzichtbaar onder hem staan voor de camera en de klem; de frames laden pas bij de keuze | Tom: de animaties in het spel zien voordat hij als huurling meedoet | notities/andre.md |
 | 20-12-2026 | Bibi Shani krijgt drie variaties tussen de idle door: schenken uit haar kalebas in een bakje, een potje van haar plank thuis (met een draai naar achteren, met echte passen) en boos naar het rennende kind met "Watch out!"; wat ook buiten kan doet ze ook buiten (schenken op het hof en bij Duka), de plank alleen thuis (daar hangt er een achter haar) | Tom: niet alleen 3/4, en iets wat ze in haar winkeltje doet; het boze geluid maakte hij zelf | notities/shani.md |
 | 20-12-2026 | Het hele pakket van Andre (de huurling) komt in de repo: gebakken frames per animatie in `karakters/andre/`, de lagen en de stand van de tool in `bron/lagen/`, alle Grok-bronnen in `bron/grok/`; daarna een MVP in de arena om de animaties zelf te besturen | Tom: alles wat we hebben vastleggen en in het spel testen | notities/andre.md |
 | 20-12-2026 | Andre krijgt een leren borststuk op alle animaties (ook de sprong), over de blote borst die Grok wisselend tekende | Tom koos het leer als zijn vaste look | notities/andre.md |

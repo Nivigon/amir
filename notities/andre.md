@@ -6,8 +6,8 @@ gebruikt wordt, beslissen we later). Buiten een gevecht loopt hij achter de spel
 Verhaal: hij wil zijn laatste leven een doel geven; met het goud koopt hij iets voor zijn kleinkinderen en hij gaat zijn
 laatste gevecht in.
 
-Status (20-12-2026): het pakket staat in de repo (`karakters/andre/`), nog niet in het spel. Volgende stap: een
-eenvoudige MVP in de arena (Stad 19) om alle animaties zelf te besturen.
+Status (20-12-2026): het pakket staat in de repo (`karakters/andre/`), en in Stad 19 kun je hem zelf besturen om de
+animaties te testen (zie "MVP in de arena" hieronder). Als maatje of huurling zit hij nog niet in het spel.
 
 ## Uiterlijk
 
@@ -59,6 +59,50 @@ Alle animaties beginnen en eindigen op de vechthouding (`gvrij_00`) of sluiten v
 Sprong in het spel: afzet (laag of hoog) en dan de laatste frames vasthouden in de lucht, de engine doet de hoogte;
 `liftY` zegt hoeveel het lijf in dat frame omlaag geschoven is om binnen het plaatje te blijven, de engine tilt het
 terug. Landing, dan opstaan, dan vechthouding.
+
+## MVP in de arena (Stad 19, ANDRE)
+
+Op verzoek van Tom (20-12-2026): alle animaties in het spel zien door Andre zelf te besturen. In een level met
+`andre: true` (alleen Stad 19: The Arena) staat linksboven de knop **Play as Andre**; nog een keer (**Back to Amir**) en je
+speelt weer Amir. Zonder de knop verandert er niets. De arenameester staat er gewoon bij maar doet niet mee (E doet niets
+zolang je Andre speelt), dus het is een lege arena.
+
+Besturing (de frames kijken naar links, naar rechts spiegelt hij):
+
+| toets | wat |
+| --- | --- |
+| pijl links/rechts (of A/D) | buiten gevecht `loop`, met Shift `ren`; in gevecht `renA`. Stilstaan is `idle` of `gvrij` (lussen) |
+| Q | `pak` (wapens pakken), daarna `gvrij`; in gevecht nog een keer Q: `pak` achterstevoren terug naar `idle` |
+| 1, 2, 3, 4 | in gevecht: `hit`, `duw` (schuift met `rootX` echt vooruit), `bangB`, `brul`; daarna `gvrij` |
+| spatie | kort tikken `sprA`, langer dan `ANDRE.tik` (170 ms) vasthouden `sprH`; in de lucht staat het laatste frame van de afzet, landen is `sprL`, dan `sprO`, dan `gvrij` (ook als hij buiten gevecht sprong) |
+| P | pauze (alleen Andre) |
+| punt (.) | een frame verder als het gepauzeerd is |
+| [ en ] | langzamer en sneller: 0,25x, 0,5x, 0,75x, 1x, 1,5x, 2x |
+| H | een label boven zijn hoofd: animatie, frame, ms, `rootX` of `liftY` en het tempo |
+
+Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
+
+- **Maat en anker**: `ANDRE.tall` 1,2 Amir over `ANDRE.fig` (410 framepixels van zool tot kruin in `idle_00`), het anker
+  is `ax` uit `andre.json` en de voeten staan op `ground`. Hij staat op de vloer onder Amir (`ph`).
+- **Tijd**: elk frame speelt op zijn eigen `ms` uit `andre.json`, geen vaste fps.
+- **Amir blijft**, onzichtbaar (`exeAmirWeg` geeft true, dus ook geen schaduw, speer op de rug of health-balk), op de plek
+  van Andre: elk beeld neemt Andre `world` over (met de klem van de arena erin) en zet zijn eigen plek terug, zodat de
+  camera, de arenaklem en de vloer van Amir komen. De toetsen vangt `andreToets` af in de capture-fase, voor alle andere
+  luisteraars; Escape (pauzemenu) en F9 (de meter) gaan door.
+- **De duw**: `rootX` is de afstand vanaf het begin van de duw in framepixels (negatief is naar voren); hij schuift
+  zolang de duw speelt mee (`andreDuwOff`) en komt aan het eind bij zijn plek.
+- **De sprong**: de afzet speelt op de grond tot de laatste drie frames (`ANDRE.lucht`); dan komt hij los met een simpele
+  boog (`ANDRE.g`, hoogte `ANDRE.hoog`: 0,6 Amir voor `sprA`, 1,1 voor `sprH`) en houdt hij het laatste frame vast tot de
+  landing. In de lucht stuur je met de pijlen. `liftY` (afzet en landing) tilt het frame weer op.
+- **Laden**: `andreLaadLevel` (in `laadLevel`) haalt alleen `andre.json`; de 230 frames (27 MB) komen pas als je de knop
+  kiest (`andreLaad`, de knop zegt Loading tot alles binnen is), en `laadVrij` laat ze los buiten Stad 19 (`andreVrij`).
+  Alleen de gebakken frames, nooit `bron/`.
+- Testen: `node tools/andre_test.js [uitmap]` speelt alles af en maakt schermafdrukken.
+- **Naden in de frames** (gemeten 20-12-2026, de art, niet de code): `sprO` eindigt precies op `gvrij_00`, en `bangB`, `brul`
+  en de lussen sluiten goed aan. Zichtbare sprongen: het laatste frame van `pak` staat lager dan `gvrij_00` (hoofd en mace);
+  `duw` heeft een paarsere cape en roze broek dan de andere animaties; het schild ligt aan het eind van `sprL` op de grond en
+  is in `sprO_00` weg; `sprL_00` staat zo'n 25 framepixels naast het laatste luchtframe. Een sprong buiten gevecht begint in
+  de vechthouding (de afzet heeft de wapens in de hand), dus van `idle` naar `sprA` springen de wapens in beeld.
 
 ## Wat de tool nog kan dat het gebakken pakket niet doet
 

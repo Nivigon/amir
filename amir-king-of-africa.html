@@ -10043,6 +10043,7 @@ const STAD_19 = {
   start: -300,                                      // wordt onder de boog van de rechter zijpoort geklemd (arnKlem)
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
   vredig: true, geenEinde: true, dakRand: true,
+  andre: true,                                      // de knop Play as Andre: de huurling zelf besturen (ANDRE)
   doorval: true,                                    // twee keer omlaag: door de looprand naar de arenavloer (DOORVAL)
   arenaPlaat: { x: -2600 },                         // het midden van de plaat (ARN)
   arenaMeester: { arena: 1500 },                    // de arenameester, tussen de linker en de middelste beestenpoort (AM)
@@ -54586,6 +54587,213 @@ function amNaTeken(groundY, scale, cx){
   }
 }
 
+// ---- Andre spelen: de huurling zelf besturen in de arena (MVP, Stad 19, ANDRE) ----
+// Een proef om alle animaties van Andre (karakters/andre/, notities/andre.md) in het spel te zien. In een level met
+// `andre: true` (Stad 19) staat linksboven de knop "Play as Andre": dan bestuur je Andre in plaats van Amir. Amir blijft
+// onzichtbaar op dezelfde plek staan (exeAmirWeg), zodat de camera, de arenaklem en de vloer gewoon van hem komen:
+// elk beeld neemt Andre de plek van Amir over (`world`, met de klem van vorig beeld erin) en zet daarna zijn eigen plek
+// terug in `world`. De toetsen vangt `andreToets` in de capture-fase af, voor alle andere luisteraars, zodat Amir niets
+// doet; Escape gaat gewoon door naar het pauzemenu. De frames laden pas als je Andre kiest (`andreLaad`), de json al bij
+// het level (`andreLaadLevel`). Elk frame speelt op zijn eigen `ms` uit andre.json, niet op een vaste fps.
+const ANDRE = {
+  dir: 'karakters/andre/',
+  tall: 1.2,            // zo hoog als Amir keer dit, van zool tot kruin
+  fig: 410,             // zool tot kruin in de frames (idle_00: voeten op ground 568, kruin rond 158)
+  v: { loop: 0.95, ren: 2.4, renA: 2.2, lucht: 1.6 },   // looptempo in Amir per seconde (lucht: sturen tijdens een sprong)
+  g: 7.5,               // zwaartekracht van de sprong, Amir per s^2
+  hoog: { sprA: 0.6, sprH: 1.1 },   // hoe hoog de sprong gaat, in Amir
+  tik: 170,             // ms: spatie langer vast dan dit is de hoge sprong (sprH)
+  lucht: 3,             // de laatste zoveel frames van de afzet zijn de lucht
+  tempos: [0.25, 0.5, 0.75, 1, 1.5, 2],
+  lussen: ['idle', 'loop', 'ren', 'gvrij', 'renA']
+};
+let andreData = null, andreJsonBezig = false, andreImgs = null, andreAan = false, andreS = null, andreKnop = null;
+function andreLevel(){ return !!(level && level.andre && running && !sandbox && !pvp); }
+function andreAanNu(){ return andreAan && andreLevel() && !!andreS; }
+function andreLaadLevel(lv){
+  if (!lv || !lv.andre) return;
+  laadNodig('andre');
+  if (andreData || andreJsonBezig) return;
+  andreJsonBezig = true;
+  fetch(ANDRE.dir + 'andre.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => { andreData = d; }).catch(e => console.warn('ontbreekt: ' + ANDRE.dir + 'andre.json', e))
+    .then(() => { andreJsonBezig = false; });
+}
+function andreLaad(){
+  if (andreImgs || !andreData) return;
+  laadNodig('andre');
+  andreImgs = {};
+  for (const k in andreData.anims) andreImgs[k] = andreData.anims[k].frames.map((_, i) => loadAny([ANDRE.dir + k + '/' + k + '_' + pad2(i) + '.png']));
+}
+function andreVrij(){ andreImgs = null; andreAan = false; andreS = null; }   // laadVrij: niet meer nodig na het level
+function andreKlaar(){
+  if (!andreImgs) return 0;
+  let n = 0, t = 0;
+  for (const k in andreImgs) for (const im of andreImgs[k]){ t++; if (imgReady(im) || (im.complete && !im.naturalWidth)) n++; }
+  return t ? n / t : 0;
+}
+// de knop linksboven: kiezen tussen Andre en Amir
+function andreKnopZet(){
+  const zien = andreLevel() && !paused;
+  if (!andreKnop){
+    if (!zien) return;
+    andreKnop = document.createElement('button');
+    andreKnop.id = 'andreknop';
+    andreKnop.style.cssText = 'position:fixed;left:12px;top:72px;z-index:30;padding:6px 12px;font:600 14px system-ui,sans-serif;' +
+      'color:#f4e6c8;background:rgba(40,28,18,0.82);border:1px solid #b8925a;border-radius:6px;cursor:pointer';
+    andreKnop.addEventListener('click', e => { e.preventDefault(); andreKnop.blur(); andreWissel(); });
+    document.body.appendChild(andreKnop);
+  }
+  andreKnop.style.display = zien ? '' : 'none';
+  if (!zien) return;
+  const k = andreKlaar();
+  const tekst = andreAan && !andreS ? 'Loading Andre ' + Math.round(k * 100) + '%' : andreAan ? 'Back to Amir' : 'Play as Andre';
+  if (andreKnop.textContent !== tekst) andreKnop.textContent = tekst;
+}
+function andreWissel(){
+  if (!andreLevel()) return;
+  if (andreAan){ andreAan = false; andreS = null; return; }
+  if (!andreData){ andreLaadLevel(level); flashHint('Andre is still loading'); return; }
+  andreLaad(); andreAan = true;
+  for (const k in keys) keys[k] = false;         // Amir laat alles los
+  autoRen = 0; autoSprint = false;
+}
+function andreBouw(){
+  andreS = { lv: level, x: world, off: 0, face: facing < 0 ? -1 : 1, armed: false, anim: 'idle', fr: 0, t: 0, rev: false,
+             y: 0, vy: 0, lucht: false, vx: 0, spr: null, held: {}, pauze: false, tempo: 3, label: false };
+}
+function andreFrames(a){ return andreData.anims[a].frames; }
+function andreZet(a, rev = false){ const s = andreS; s.anim = a; s.rev = rev; s.fr = rev ? andreFrames(a).length - 1 : 0; s.t = 0; }
+function andreLus(){ return ANDRE.lussen.includes(andreS.anim); }
+// een frame verder; aan het eind van een animatie de overgang
+function andreVolgende(){
+  const s = andreS, F = andreFrames(s.anim), n = F.length;
+  if (s.anim === 'sprA' || s.anim === 'sprH'){
+    if (s.fr < n - 1){ s.fr++; if (s.fr === n - ANDRE.lucht && !s.lucht) andreAfzet(); }
+    return;                                       // het laatste frame blijft staan tot de landing
+  }
+  if (s.rev){ if (s.fr > 0){ s.fr--; return; } }
+  else if (s.fr < n - 1){ s.fr++; return; }
+  if (andreLus()){ s.fr = 0; return; }
+  andreKlaarMet(s.anim);
+}
+function andreKlaarMet(a){
+  const s = andreS;
+  if (a === 'pak'){ s.armed = !s.rev; andreZet(s.armed ? 'gvrij' : 'idle'); return; }
+  if (a === 'duw'){ s.x += s.off; s.off = 0; }   // de duw is af: de verschuiving hoort nu bij zijn plek
+  if (a === 'sprL'){ andreZet('sprO'); return; }
+  s.armed = true; andreZet('gvrij');              // na elke actie (en na een sprong, ook van buiten gevecht) de vechthouding
+}
+// het moment dat hij loskomt: de eerste van de laatste drie frames van de afzet
+function andreAfzet(){
+  const s = andreS, h = ANDRE.hoog[s.anim] || 0.6;   // y en vy in Amir
+  s.lucht = true; s.vy = Math.sqrt(2 * ANDRE.g * h); s.y = 0;
+}
+// de verschuiving van de schildduw: rootX is de afstand vanaf het begin, in framepixels (negatief is naar voren, links)
+function andreDuwOff(scale){
+  const s = andreS; if (s.anim !== 'duw') return 0;
+  const f = andreFrames('duw')[s.fr], k = CHAR_H * scale * ANDRE.tall / ANDRE.fig;
+  return (f.rootX || 0) * k * (s.face < 0 ? 1 : -1);
+}
+function andreStap(dt){
+  andreKnopZet();
+  if (!andreAan || !andreLevel()){ if (andreS) andreS = null; return; }
+  if (!andreS){ if (andreData && andreImgs && imgReady(andreImgs.idle[0]) && andreKlaar() >= 1) andreBouw(); else return; }
+  const s = andreS, scale = nowScale(), A = CHAR_H * scale;
+  s.x = world - s.off;                            // de plek van Amir, met wat de arena of een muur er vorig beeld van maakte
+  if (s.pauze){ world = s.x + s.off; return; }
+  const d = dt * ANDRE.tempos[s.tempo];
+  const links = !!s.held.l, rechts = !!s.held.r, dir = links === rechts ? 0 : links ? -1 : 1;
+  // de keuze van de lus: lopen, rennen of staan, met of zonder wapens
+  if (andreLus()){
+    const want = s.armed ? (dir ? 'renA' : 'gvrij') : dir ? (s.held.shift ? 'ren' : 'loop') : 'idle';
+    if (want !== s.anim) andreZet(want);
+    if (dir) s.face = dir;
+    if (dir) s.x += dir * ANDRE.v[want] * A * d;
+  }
+  // de sprong: kort tikken is sprA, langer vasthouden in het eerste frame wordt sprH
+  if (s.anim === 'sprA' && s.fr === 0 && s.spr && s.held.spatie && !s.lucht){
+    s.spr.t += d * 1000;
+    if (s.spr.t >= ANDRE.tik){ const t = s.t; andreZet('sprH'); s.t = t; s.spr = null; }
+  }
+  if (s.lucht){
+    if (dir){ s.face = dir; s.x += dir * ANDRE.v.lucht * A * d; }
+    s.vy -= ANDRE.g * d; s.y += s.vy * d;
+    if (s.y <= 0 && s.vy < 0){ s.y = 0; s.vy = 0; s.lucht = false; s.spr = null; andreZet('sprL'); }
+  }
+  // de klok van de animatie: elk frame zijn eigen ms
+  s.t += d * 1000;
+  for (let i = 0; i < 64; i++){
+    const F = andreFrames(s.anim), ms = F[s.fr].ms || 100;
+    if (s.t < ms) break;
+    if ((s.anim === 'sprA' || s.anim === 'sprH') && s.fr === F.length - 1){ s.t = ms; break; }   // in de lucht: het laatste frame vasthouden
+    s.t -= ms; andreVolgende();
+  }
+  s.off = andreDuwOff(scale);
+  world = s.x + s.off; facing = s.face;          // Amir (onzichtbaar) en de camera volgen Andre
+}
+// de toetsen: in de capture-fase, voor de andere luisteraars, zodat Amir niets doet
+function andreToetsNaam(e){
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') return 'l';
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') return 'r';
+  if (e.key === 'Shift') return 'shift';
+  if (e.key === ' ') return 'spatie';
+  return null;
+}
+function andreToets(e){
+  if (!andreAanNu() || paused || makerOpen || e.key === 'Escape' || e.key === METER.toets || typing(e)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const s = andreS, naam = andreToetsNaam(e);
+  if (e.type === 'keyup'){ if (naam) s.held[naam] = false; return; }
+  if (naam) s.held[naam] = true;
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k === 'p'){ s.pauze = !s.pauze; return; }
+  if (k === '.'){ if (s.pauze){ s.t = 0; andreVolgende(); s.off = andreDuwOff(nowScale()); world = s.x + s.off; } return; }
+  if (k === '[' || k === ']'){ s.tempo = Math.max(0, Math.min(ANDRE.tempos.length - 1, s.tempo + (k === '[' ? -1 : 1))); flashHint('Andre ' + ANDRE.tempos[s.tempo] + 'x'); return; }
+  if (k === 'h'){ s.label = !s.label; return; }
+  if (s.pauze || !andreLus()) return;            // tijdens een actie, een sprong of de pauze geen nieuwe actie
+  if (k === 'q'){ if (s.armed) andreZet('pak', true); else andreZet('pak'); return; }
+  if (naam === 'spatie'){ andreZet('sprA'); s.spr = { t: 0 }; s.lucht = false; return; }
+  if (!s.armed) return;
+  const actie = { '1': 'hit', '2': 'duw', '3': 'bangB', '4': 'brul' }[k];
+  if (actie){ andreZet(actie); s.off = 0; }
+}
+addEventListener('keydown', andreToets, true);
+addEventListener('keyup', andreToets, true);
+addEventListener('blur', () => { if (andreS) andreS.held = {}; });
+// tekenen: op de laag van de dorpsfiguren, net na de arenameester; Amir zelf is weg (exeAmirWeg)
+function andreTeken(groundY, scale, cx){
+  if (!andreAanNu()) return;
+  const s = andreS, L = andreImgs[s.anim], F = andreFrames(s.anim)[s.fr];
+  let im = L && L[s.fr];
+  if (!imgReady(im)) im = s.laatst; else s.laatst = im;   // nog niet binnen: het vorige frame laten staan
+  if (!imgReady(im)) return;
+  const D = andreData, A = CHAR_H * scale, k = A * ANDRE.tall / ANDRE.fig;
+  const nx = cx + (s.x + s.off - world), vloer = groundY - ph * scale;   // ph: de vloer onder Amir, die op dezelfde plek staat
+  const voet = vloer - s.y * A;
+  const lift = (F.liftY || 0) * k;               // het lijf zat in dit frame zoveel omlaag in het plaatje: weer optillen
+  // de schaduw: een zachte vlek onder hem, kleiner en lichter in de lucht
+  const sk = Math.max(0.3, 1 - s.y * 0.8);
+  ctx.save(); ctx.globalAlpha *= 0.55 * sk;
+  const sg = ctx.createRadialGradient(nx, vloer, 0, nx, vloer, 0.4 * A * sk);
+  sg.addColorStop(0, 'rgba(25,14,6,0.75)'); sg.addColorStop(0.55, 'rgba(25,14,6,0.4)'); sg.addColorStop(1, 'rgba(25,14,6,0)');
+  ctx.fillStyle = sg; ctx.translate(nx, vloer); ctx.scale(1, 0.13); ctx.translate(-nx, -vloer);
+  ctx.beginPath(); ctx.arc(nx, vloer, 0.4 * A * sk, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(nx, voet - lift);
+  if (s.face > 0) ctx.scale(-1, 1);              // de frames kijken naar links
+  ctx.drawImage(im, -D.ax * k, -D.ground * k, D.w * k, D.h * k);
+  ctx.restore();
+  if (s.label){
+    const n = andreFrames(s.anim).length, txt = s.anim + (s.rev ? ' (rev)' : '') + '  ' + s.fr + '/' + (n - 1) + '  ' + (F.ms || 0) + ' ms' +
+      (F.rootX ? '  rootX ' + F.rootX : '') + (F.liftY ? '  liftY ' + F.liftY : '') + '  ' + ANDRE.tempos[s.tempo] + 'x' + (s.pauze ? '  PAUSED' : '');
+    ctx.save(); ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center';
+    const ty = voet - lift - A * ANDRE.tall - 14, tw = ctx.measureText(txt).width + 12;
+    ctx.fillStyle = 'rgba(20,14,8,0.75)'; ctx.fillRect(nx - tw / 2, ty - 15, tw, 20);
+    ctx.fillStyle = '#f4e6c8'; ctx.fillText(txt, nx, ty);
+    ctx.restore();
+  }
+}
 // ---- Martine (codenaam), de gifvrouw: de quest als minimal viable product, alleen voor de designer (MT) ----
 // Een slangenvrouw met een bronzen halfmasker en de slang Nyoka om haar nek, in een donkere kelder vol groene gifmist
 // (karakters/martine/README.md, notities/martine.md). Alleen de designer ziet haar (ppDesigner, net als de kelder van
@@ -75059,7 +75267,7 @@ function exeZet(s, bew){
 }
 // tijdens de freeze is de echte Amir weg (de lagen tekenen hem); bij de steek is hij tijdens het knielen
 // nog te zien, maar zonder speer (die zit in de schildbandiet)
-function exeAmirWeg(){ return !!(exeVries && exeVries.exe && (exeVries.exe.bew !== 'knielen' || exeVries.exe.stok)) || murcPinBezet() || dukaAmirWeg() || rei2AmirWeg(); }   // de stokexecutie: Amir komt uit exeStokAmirTeken   // ook onder de pin van Murghtaan
+function exeAmirWeg(){ return !!(exeVries && exeVries.exe && (exeVries.exe.bew !== 'knielen' || exeVries.exe.stok)) || murcPinBezet() || dukaAmirWeg() || rei2AmirWeg() || andreAanNu(); }   // de stokexecutie: Amir komt uit exeStokAmirTeken   // ook onder de pin van Murghtaan
 function exeSpeerWeg(){ return !!(exeVries && exeVries.exe && exeVries.exe.bew === 'knielen' && !exeVries.exe.stop); }   // in de hitstop op de steek staat hij nog in zijn stootpose, met speer
 // een stap: de beweging die speelt (per frame zijn duur uit de json), en de overgangen
 function exeTick(s, dt){
@@ -79906,6 +80114,7 @@ function loop(now){
   if (dt > 0) wachtStap(dt);                      // de stadswacht van Ishmul (WACHT)
   if (dt > 0) shaniStap(dt);                      // Bibi Shani, de kruidenvrouw (SHANI)
   if (dt > 0) amStap(dt);                         // de arenameester van Stad 19 (AM)
+  andreStap(dt);                                  // Andre spelen in plaats van Amir (ANDRE, Stad 19); ook bij dt 0 voor de knop
   mtStap(dt);                                     // Martine, de gifvrouw (MT)
   raidStap();                                     // en de botsing van de stukken van The Raid (RAID)
   if (dt > 0) raidAnimStap(dt);                   // de poort, de kei en de tentflap van The Raid
@@ -80822,6 +81031,7 @@ function loop(now){
     wachtTeken(groundY, scale, cx);                // de stadswacht (level.stadswachten, WACHT): op dezelfde laag
     shaniTeken(groundY, scale, cx); shaniDeurTeken(groundY, scale, cx);   // Bibi Shani (SHANI): op dezelfde laag, en het wolkje bij haar deur
     amTeken(groundY, scale, cx);                   // de arenameester (Stad 19, AM): op dezelfde laag
+    andreTeken(groundY, scale, cx);                // Andre, als je hem speelt (ANDRE, Stad 19)
     mtTeken(groundY, scale, cx);                   // Martine en de mist achter haar, als ze achter Amir staat (MT)
     kivTempelTeken(groundY, scale, cx);            // Kivuli bij de tempel (The Raid): na de tempel, de hutten, het dorpsdecor en de wal, want hij wandelt door het dorp; achter de personages
 
@@ -84126,6 +84336,7 @@ function readLevel(txt){
                      ...(q.y != null ? { y: Number(q.y) } : {}), ...(q.praat === false ? { praat: false } : {}), ...(q.rol ? { rol: String(q.rol) } : {}) })) : undefined,
            // de dorpeling met de zak en de waterdraagster op een straat van de stad (Stad 18, zie volkStad)
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
+           andre: !!o.andre,                            // de knop Play as Andre: de huurling zelf besturen (ANDRE, Stad 19)
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
            arenaMeester: o.arenaMeester ? { arena: Number(o.arenaMeester.arena) || 1500, ...(o.arenaMeester.les ? { les: String(o.arenaMeester.les) } : {}) } : undefined,   // les: The Snake Pit (AM_LES)
@@ -84566,6 +84777,7 @@ function laadLevel(lv){
   drpLaadLevel(lv);                                // de dorpeling met de zak van The Raid (level.raidVolk)
   wdLaadLevel(lv);                                 // en de waterdraagster (WD)
   kindLaadLevel(lv);                               // het kind met de vlinder (level.kind, KIND)
+  andreLaadLevel(lv);                              // Andre spelen: de json; de frames pas als je hem kiest (level.andre, ANDRE)
   mtLaadLevel(lv);                                 // Martine, de gifvrouw (level.martine, MT; alleen de designer)
   wachtLaadLevel(lv);                              // de stadswacht van Ishmul (level.stadswachten, WACHT)
   shaniLaadLevel(lv);                              // Bibi Shani (SHANI): haar kamer, of een winkel in Co-op
@@ -84657,6 +84869,7 @@ function laadVrij(){
   if (zwmData && !nodig('zwm')){ delete zwmBank.lagen; zwmData = null; zwmBezig = false; zwmStem = null; }
   for (const k in jasBank) if (!nodig('jas:' + k)) delete jasBank[k];   // Jasusi: per set
   bruVrij(nodig('bru'));
+  if (!nodig('andre')) andreVrij();               // Andre spelen (ANDRE): de frames weg buiten Stad 19
   if (!nodig('mt')) mtVrij();                      // Martine: haar bitmaps en alles wat voor de kelder gebakken is (MT)
   murVrij(nodig('mur'));                           // Murghtaan: frames weg als hij niet meer nodig is                           // Brutus: frames en geluid weg als hij niet meer nodig is
   if (exeData && !nodig('exe')){ delete schbBank.executie; exeData = null; exeBezig = false; }
