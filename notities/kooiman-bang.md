@@ -24,14 +24,26 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
   (`s.snel`, `s.rolRaak`). De klap reikt dan `KOOI_ROL.extra` verder, raakt je en zet je terug met `KOOI_DUEL.schok`.
   Alleen daar het terugzetten (Tom: geen duwtje bij een gemiste klap). In zijn herstel en als je van hem wegrolt
   gebeurt er niets: daar mag je langs hem. De slag zelf zet `kooiRolSlag` in.
-- **Aan de rand van het level** (`KOOI_RAND`, `kooiSlagAfstand`, `kooiAmirRuimte`, 20-12-2026). Normaal ontwijk je zijn
-  klap met een stapje terug: hij slaat op `KOOI_DUEL.slagBereik` (440), zijn klap reikt tot `KOOI_SMASH.far` (400)
-  plus jouw lijf, dus op 440 raakt hij je nog. Met je rug tegen de rand kon dat niet, en doorrollen ook niet: hij raakte
-  je elke slag en je kreeg hem nooit (Tom). Nu slaat hij van verder naarmate je minder ruimte achter je hebt (de rand:
-  `endWall` en `cliffAt().wall`), met je rug tegen de rand van `far + marge` plus jouw halve breedte: blijf je staan,
-  dan mist hij net en loop je in zijn herstel naar hem toe. Loop je zelf naar hem toe, dan raakt hij je wel. Een poort,
-  arena of kei telt niet als rand. Proef (20-12-2026, Test 109 tegen de rechterrand): voorheen elke slag raak, nu mis,
-  en een steek in zijn herstel breekt de kooi.
+- **Een zoner, hij drukt je niet de hoek in** (`KOOI_RAND`, `kooiHoekExtra`, `kooiAmirRuimte`, 20-12-2026). Normaal
+  ontwijk je zijn klap met een stap terug: hij slaat op `KOOI_DUEL.slagBereik` (440), zijn klap reikt tot
+  `KOOI_SMASH.far` (400) plus jouw lijf, dus op 440 raakt hij je nog. Met je rug tegen de rand kon dat niet, en
+  doorrollen ook niet: hij raakte je elke slag. Tom: hij is een zoner, hij beperkt je ruimte maar hoeft je niet de hoek
+  in te drukken. Heb je achter je minder ruimte dan de stap terug (plus `speling`, in Amir-hoogtes), dan komt hij niet
+  verder dan waar je hem nog kunt ontwijken (de randen: `endWall` en `cliffAt().wall`). Daar houdt hij de lijn en wacht;
+  kom jij naar hem toe, dan slaat hij, en heb je de ruimte voor de stap terug. Een poort, arena of kei telt niet als rand.
+  (Een eerdere versie liet hem tegen de rand van verder slaan, zodat hij altijd miste: dan was de rand een veilige plek
+  zonder timing.) Proef in Test 109 tegen de rechterrand: stilstaan, hij wacht op 345 en slaat niet; uitlokken, een
+  stap terug en in zijn herstel steken breekt de kooi.
+- **Hooguit een met kooi tegelijk** (`KOOI_EEN`: `kooiMetKooi`, `kooiMetKooiLeeft`, `kooiBeurtVrij`, `s.beurt`,
+  `mpcRijVolgende`, Tom 20-12-2026). Met drie tegelijk en bandieten eromheen was het niet te doen. Een tweede kooiman mag
+  er zijn, maar pas als de eerste zijn kooi kwijt is (of dood is). Een spawn in een level wacht in de spawnlus tot dan;
+  Survival neemt eerst de volgende uit de rij die geen kooiman is, en staan er alleen nog kooimannen, dan wacht de rij.
+  Als vangnet (The Heist, de karavaan) wordt een kooiman met kooi niet wakker zolang een ander met kooi aan de beurt is.
+  Niet in de sandbox.
+- **Het stof (de blind sweep)** (`kooiValBlind`, `KOOI_BLIND`, `kooiWrakLos`, Tom 20-12-2026). Gooit Mkuki hem stof in de
+  ogen terwijl hij duwt, dan laat hij zijn kooi vallen (heel, het wrak zoals bij een gewone treffer) en dwaalt hij blind
+  heen en weer in zijn vechthouding (`vloop` op half tempo, met de sterretjes). Zijn kooi is kwijt: na het blind zijn
+  loopt hij achteruit en fluit, zoals na een treffer. Zonder kooi is hij ook te verblinden (dan dwaalt hij weer).
 - **Co-op.** Een gast die tegen hem rolt stopt zelf en stuurt `kooiRol` naar de host (`mpcKooiRolVanGast` zet de slag
   in; de gast speelt hem niet vooruit, anders sprong de slag terug als de stand van de host binnenkwam). `kooiBreek` gaat
   door `mpcHitDoor` (de schildbreker van een gast op de kooi breekt hem bij de host), en een treffer van een gast neemt

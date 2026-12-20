@@ -92,7 +92,8 @@ de slangen (alles wat in De Gouden Poort meedoet). Per soort: of hij nu te verbl
 sprong, slag of hoorn), zijn kijkrichting, zijn hoogte, hoe zijn blindheid begint, waar zijn hoofd zit en zijn kreet. Elke
 update heeft een blinde tak (`stofTel`, `stofKeer`: traag heen en weer rond de plek, niet aanvallen), elke hit-functie een
 dubbele treffer met `critFx`, en een blinde schildbandiet dekt zich niet, een blinde zweepman en kooiman zijn altijd te
-raken (`zwmF1Kwetsbaar`, `kooiRaakbaar`). Bazen (de panter, de baviaan, Nyundo) staan er niet in. De kreet (`stofKreet`):
+raken (`zwmF1Kwetsbaar`, `kooiRaakbaar`). De standaard-kooiman laat bij het stof zijn kooi vallen en dwaalt blind
+zonder kooi (`kooiValBlind`, `KOOI_BLIND`, notities/kooiman-bang.md). Bazen (de panter, de baviaan, Nyundo) staan er niet in. De kreet (`stofKreet`):
 de mannen krijgen `sounds/banditpijn.mp3` (het begin van de doodskreet van de bandiet, 10% hoger, 0,5 s, met ffmpeg uit
 `banditdeath.mp3`), elk op een eigen toonhoogte (`toon`); de zweepman zijn eigen `zweepgeraakt`; een slang sist.
 
