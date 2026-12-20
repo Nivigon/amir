@@ -1387,12 +1387,19 @@ niet met `STOK_AAN` of in een level met `broekKeuze` of een eigen `skin`).
     verzoek na `SKIN_LIJST.geduld` af en probeert het opnieuw (`SKIN_LIJST.wacht`, met `?herh=n`).
   - Mislukte een frame van Amir (klein en groot), dan viel `loadAny` en `loadQuiet` door naar de oude map
     (`amir runc/...`, bijna leeg) en bleef het frame daar kapot. Nu begint `ketenLaad` na 2, 6 en 15 s de lijst opnieuw.
+    Zo ook de sprongframes (`jumpImg`, `jumpSpearImg`, die langs acht mappen zochten) en de speer op de grond
+    (`spearImg`): daar bleef het laadscherm op wachten en ontbrak het frame het hele potje.
   - Speelt de een met de kleine set (de Chromebook) en de ander met de grote, dan stuurt ieder zijn eigen frames
     (`pvpBron`), maar de voorlader haalt alleen de skinframes van de eigen set. De skinframes van de ander kwamen pas in
-    het spel, en zolang stond hij in het oude tenue (gemeten met `--cb gast --hapert`: de host zag de gast 9,7% zo). Nu
-    neemt `mkSkinVan` zolang hetzelfde frame uit de andere set als dat er al is; de tekening geeft de maat zelf op.
+    het spel, en zolang stond hij in het oude tenue (gemeten met `--cb gast --hapert`: de host zag de gast 9,7% zo) of
+    zonder outfitkleur (het lijf en de zonekaart kwamen nog later). Nu neemt `mkSkinVan` het skinframe uit de eigen set
+    (`KLEIN`, vooraf geladen en gekleurd), behalve als dat uit de set van het oude frame er al is (de voorbeeld-Amir in de
+    lobby is de grote idle); de andere set laadt hij alleen als het eigen frame kapot is. De tekening geeft de maat zelf op.
+    Zo ook de val van Mkuki (NEER, geen skin ervoor): `pvpBeeld` zoekt het valframe van de ander in de eigen `neerBank` op
+    het pad zonder `klein/`, zodat hij het vooraf gekleurde frame krijgt (eerst bleef zijn val bij gemengde sets zonder kleur).
   - `tools/mptest.js --hapert` bootst de lijn na: de eerste keer hangt een op de drie frames van Amir 14 s en mislukt
-    een op de drie. Daarna mag het oude tenue nog even voorkomen (een skinframe onderweg), maar de laatste 20 s niet meer.
+    een op de drie. Daarna mag het oude tenue nog even voorkomen (een skinframe onderweg), en een outfitframe even
+    zonder kleur (een zonekaart onderweg), maar de laatste 20 s geen van beide meer.
   - `tools/mptest.js` meet het nu bij elk potje: per venster en per speler hoe vaak `broekBeeld` het oude tenue gaf terwijl
     hij een outfit draagt, met de reden (geen framenaam, niet in de skin, skinframe laadt nog, geen lapje). FOUT boven 1%.
 - **De zonekaarten** komen uit `tools/mkuki_spel_zones.py`: precies zoals `tools/mkuki_spel_bak.py` het frame bakt (speer,

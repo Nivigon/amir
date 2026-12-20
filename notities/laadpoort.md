@@ -14,7 +14,8 @@ level mag beginnen, en `load`, `loadAny` en `loadQuiet` doen alleen nog de terug
 De drie verschillen nu nauwelijks: `load(x)` is `loadAny([x])` met de melding op `src` in plaats van op het eerste
 pad, en `loadQuiet` is hetzelfde zonder de oude teller (die het nooit had). `loadAny` en `loadQuiet` lopen sinds
 20-12-2026 allebei via `ketenLaad`: mislukt ook het laatste pad, dan na 2, 6 en 15 s de lijst nog eens van voren (een
-haperende lijn liet een frame van Amir anders in de bijna lege oude map `amir runc/...` eindigen, kapot tot herladen).
+haperende lijn liet een frame van Amir anders in de bijna lege oude map `amir runc/...` eindigen, kapot tot herladen). Ook de sprongframes (`jumpImg`,
+`jumpSpearImg`) en de speer op de grond (`spearImg`) laden zo.
 
 ## lui laden per level
 
