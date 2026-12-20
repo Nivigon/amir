@@ -1,5 +1,6 @@
 // Andre spelen in Stad 19 (ANDRE, notities/andre.md "MVP in de arena"): de knop, alle animaties via de toetsen, de duw
-// met rootX, de sprong (kort en lang), het spiegelen naar rechts, de testhulp (P, punt, [ ], H) en terug naar Amir.
+// met rootX, de sprong (kort en lang), het spiegelen naar rechts, de testhulp (P, punt, [ ], H) en terug naar Amir;
+// daarna Test 112 (de losse arena: meteen Andre, geen arenameester, de legenda).
 // Maakt schermafdrukken en meldt OK of FOUT.   node tools/andre_test.js [uitmap]   (standaard /tmp/andre)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -112,6 +113,19 @@ const srv = http.createServer((q, r) => {
   const w1 = await p.evaluate(() => world);
   await p.keyboard.down('ArrowLeft'); await wacht(400); await p.keyboard.up('ArrowLeft');
   meld(await p.evaluate(w => world < w - 5, w1), 'Amir loopt weer');
+  // Test 112: de losse arena, meteen Andre, geen arenameester, de legenda rechtsboven
+  await p.evaluate(() => { setLevel(TEST_LEVELS.indexOf(TEST_112), TEST_LEVELS); beginPlay('medium'); });
+  meld(await tot(() => !laadWacht && running && level.name === TEST_112.name && !!andreS, 120000), 'Test 112: je speelt meteen Andre');
+  await wacht(600);
+  meld(await p.evaluate(() => !am && !amAan()), 'Test 112: geen arenameester');
+  meld(await p.evaluate(() => { const k = document.getElementById('andreknop'); return !k || k.style.display === 'none'; }), 'Test 112: geen knop');
+  meld(await p.evaluate(() => { const l = document.getElementById('andrelegenda'); return !!l && l.style.display !== 'none'; }), 'Test 112: de legenda staat rechtsboven');
+  meld(await p.evaluate(() => andreS.anim === 'idle' && ph === 0), 'Test 112: idle op de vloer');
+  meld(await p.evaluate(() => { const m = arnMaat(nowScale()), P = m.M.poorten, c = (m.wx(P.l.binnen) + m.wx(P.r.binnen)) / 2; return Math.abs(andreS.x - c) < 5; }), 'Test 112: hij begint midden in de arena');
+  await foto('20_test112');
+  await p.keyboard.press('q');
+  meld(await tot(() => andreS.anim === 'gvrij' && andreS.armed, 8000), 'Test 112: Q pakt de wapens');
+  await p.keyboard.press('h'); await wacht(300); await foto('21_test112_gvrij');
   meld(n404.length === 0, 'geen 404' + (n404.length ? ': ' + n404.slice(0, 5).join(', ') : ''));
   await b.close(); srv.close();
   console.log(fouten ? fouten + ' FOUT' : 'alles OK');
