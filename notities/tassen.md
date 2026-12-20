@@ -33,15 +33,22 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP`):
 
 | bron | kans | hoe |
 | --- | --- | --- |
-| de kist op de kar van The Heist | 1 op 6 per speler (`tasKar<slot>`) | `heistKistLeeg` → `tasKarTrek`, de host stuurt `tasvond` |
-| de baaskist van Reinier | 1 op 12 (`tasBaas`) | een vak in het buitvenster (`buitRol` `tas`, `buitInhoud`) |
-| elke menselijke vijand | 1 op 200 voor het team (`tasMens`) | `mpcKill` → `tasMensTrek`, op de grond (`ltas`) |
+| de kist op de kar van The Heist | 2 op 15 per speler (`tasKar<slot>`), de eerste raak telt | `heistKistLeeg` → `tasKarTrek`, de host stuurt `tasvond` |
+| de baaskist van Reinier | 1 op 15 (`tasBaas`) | een vak in het buitvenster (`buitRol` `tas`, `buitInhoud`) |
+| elke menselijke vijand | 1 op 250 voor het team (`tasMens`) | `mpcKill` → `tasMensTrek`, op de grond (`ltas`) |
+
+- **Een per ronde voor het hele team** (Tom, 20-12-2026; een level van een episode telt als ronde): zodra de host een
+  pack in de kar, de kist of op de grond legt, zet hij `pvp.coop.tasRonde` (`tasRondeOp`, `tasRondeSleutel`) en trekt hij
+  die ronde niet meer (`tasRondeVrij`). De kar trekt de spelers in een willekeurige volgorde en stopt bij de eerste raak
+  (ook als die het al had en goud krijgt). De kansen zijn sindsdien 20% kleiner (waren 1 op 6, 1 op 12 en 1 op 200).
 
 - Gevonden zit het pack in je tas als buit (`buit_tas` in `koop`, `buitLijst`, telt geen plek). `INV_DING.tas` heeft de
   knop **Equip** (`tasEquip`): `K.tas` wordt 4, de oude tas is weg. **Drop** legt het op de grond (`losTasNeer`).
 - **Op de grond** (`losTassen`, `drawLosTassen`, met een zachte gloed): sta je ernaast en kun je het pakken, dan staat er
-  "[E] Pick up" (`praatEWolk`, net als "[E] Trade"); E (`losTasE`) pakt het en meldt `ltasPak` (via `MP_DOOR` bij
-  iedereen weg). Een nieuw level ruimt het op.
+  "[E] Pick up" (`praatEWolk`, net als "[E] Trade"); E (`losTasE`) pakt het. De host beslist (`losTasGeef`): een gast
+  vraagt het met `ltasVraag`, de host geeft het aan wie het eerst vroeg (`ltasJij`, de ander `ltasNee`: "Your teammate
+  was quicker") en meldt `ltasPak` (bij iedereen weg). Eerder pakte ieder het zelf, en drukten twee spelers tegelijk E,
+  dan kregen ze het allebei. Een nieuw level ruimt het op.
 - **Heb je het al** (gedragen of in je tas, `tasKanVinden`): op de grond "You already carry a Hunter's Pack. Leave it for
   a teammate." en het blijft liggen; in de baaskist "You already carry one" (de host laat een gast toe, die keek zelf al;
   een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar krijg je `TASDROP.goud` (40) in plaats van het pack.
