@@ -213,8 +213,8 @@ Nightfang, Moonwind, Stoneglow, Scorpion), of `shaniAmulet(soort, ritueel)` met 
   `amulet_schorpioen.png`, geknipt uit Toms vel `items/shani/bron/amuletten_vel.jpg` met `tools/shani_amulet_item.py`)
   komt op de plek uit `amulet.json`, de hanger `SHANI_AM.maat` (1,5) keer zo breed als het groen, gespiegeld met haar mee.
   Het koord van het item steekt boven haar handen uit.
-- **Haar stem** voor het amulet bestaat nog niet: de namen staan in `SHANI_STEM.komt` (niet laden, geen 404) en alleen de
-  tekst komt in haar wolkje. Teksten en toon-tags voor ElevenLabs: `sounds/shani/README.md`. Haal een naam uit `komt` zodra
-  zijn mp3 er staat.
+- **Haar stem** voor het amulet: zeven regels uit ElevenLabs (`sounds/shani/amulet_*.mp3`, teksten in
+  `sounds/shani/README.md`). Een nieuwe regel waarvan de mp3 er nog niet is: zet de naam in `SHANI_STEM.komt` (niet laden,
+  geen 404, alleen de tekst in haar wolkje) en haal hem eruit zodra het bestand er staat.
 - Testen: `node tools/shani_amulet_test.js [map]` (de reeks met en zonder ritueel, geen groen, geen sprong, geen fouten) en
   `node tools/mptest.js --shani --spelers 2` (de gast speelt de reeks op het hof van de Water Court).

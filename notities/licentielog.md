@@ -30,6 +30,7 @@ hetzelfde voor beelden die in het spel komen. Begonnen op 19-12-2026 (besluit va
 | 20-12-2026 | (van Tom, waarschijnlijk ElevenLabs) | "Watch out!" van Bibi Shani naar het kind | `sounds/shani/boos_watchout.mp3`, origineel `sounds/shani/bron/watchout.mp3` | nog aan te vullen door Tom (stem, dienst) | Tom |
 | 20-12-2026 | Grok Imagine (beeld en video) | alle Grok-bronnen van Andre, de huurling (13 t/m 20-12-2026): ontwerpen, startbeelden, clips, ook afgekeurde pogingen | `karakters/andre/bron/grok/` (92 bestanden); de animaties die eruit komen in `karakters/andre/` | volledige Grok-links per bestand in `karakters/andre/bron/grok/LEESMIJ.md` | Claude en Tom, betaald account van Tom |
 | 20-12-2026 | Grok Imagine | Bibi Shani met amulet: piekbeelden (houding amulet, bestuderen) en vier clips | `karakters/shani/amulet_*/`, clips in `karakters/shani/bron/amulet*.mp4` | piekbeelden c9b70fdd-1b1c-4c55-b4ad-6dff233c2996, ceb8307b-3958-45ef-ab8c-a7fcddd1fdf2; clips 88d7ba6c-ae87-442b-99cd-1dbbe66a9e96, 944e56ef-7b31-48c8-b6e8-7fea6cc6a02f, 58639905-c97d-4d20-bb94-dfab2aec9cc8, fa2e06f6-691c-4421-8b46-894858483f3e | Claude in Toms Grok |
+| 20-12-2026 | ElevenLabs (Text to Speech, Eleven v4) | zeven stemregels van Bibi Shani voor het amulet (Tom) | `sounds/shani/amulet_*.mp3`, originelen `sounds/shani/bron/ElevenLabs_2026-12-20T13_00_09` tot `T13_02_15_Bibi_Shani_s0_sim75_v4.mp3` en `bron/amulet_slaapt_origineel.mp3` | stem "Bibi Shani", teksten en toon-tags in `sounds/shani/README.md` | Tom |
 
 ## Van voor 19-12-2026 (na te lopen)
 
