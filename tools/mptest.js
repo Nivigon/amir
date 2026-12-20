@@ -910,7 +910,8 @@ async function kvRondeProef(R){
 // --shani: Bibi Shani (SHANI) in Co-op Ishmul. De host trekt haar plek uit een knikkerzak en de gast ziet dezelfde: lopend
 // door het dorp (met haar plek gelijk bij allebei, en stil als je bij haar staat), E bij haar (praten, dan het aanbod), in
 // haar huis (de deur alleen als het rustig is, binnen staat ze, een vijand zet je weer buiten), en met de Water Court open
-// bij de poortwacht (gespiegeld naar hem toe) en bij Duka in de winkel. Met --kaart dye of raid: soms bij Duka in de winkel.
+// bij de poortwacht (gespiegeld naar hem toe) en bij Duka in de winkel; bij de gast het amulet (SHANI_AM) met het ritueel.
+// Met --kaart dye of raid: soms bij Duka in de winkel.
 // node tools/mptest.js --shani --spelers 2 [--kaart dye] [--shots map]
 async function shaniProef(R){
   const H = R[0], G = R[1];
@@ -978,6 +979,13 @@ async function shaniProef(R){
     meld(await tot(G.page, () => shani.anim === 'praat', null, 3000), 'gast: de praatclip');
     await schiet(G, 'praat');
   }
+  // het amulet (SHANI_AM): bij de gast op het hof de hele reeks met het ritueel; de host speelt niets mee (gaat niet over de lijn)
+  await tot(G.page, () => !shani.gesprek && shani.anim === 'idle', null, 8000);
+  await G.page.evaluate(() => { world = shani.x - 160; ph = terrainH(world); onGround = true; jump = null; facing = 1; shaniAmulet('fosfor', 'vol'); });
+  meld(await tot(G.page, () => shani.anim === 'amRitueel', null, 30000), 'gast: het amulet, tot het ritueel (' + await G.page.evaluate(() => shani.zeg) + ')');
+  await wacht(1800); await schiet(G, 'amulet_ritueel');
+  meld(await tot(G.page, () => !shani.am && shani.anim === 'idle', null, 15000), 'gast: het amulet vloog naar hem, zij weer in rust');
+  meld(await H.page.evaluate(() => !shani.am), 'host: speelde de reeks niet mee');
   // naar huis: ze loopt naar haar deur (gevel 3, het losse huis) en gaat naar binnen
   for (const r of R) await r.page.evaluate(() => { world = 2600; ph = terrainH(world); });
   await trek('wc', 'huis');
@@ -1197,6 +1205,7 @@ async function geheimProef(R){
   const H = R[0];
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
   const metKiv = args.includes('--kiv');
+  await H.page.evaluate(() => { winkelGeheimZak = [true]; });   // dit bezoek met het geheim (WINKEL.geheim.zak)
   await H.page.evaluate(k => { Object.assign(pvp.regels.coop, k ? { kivuli: 1, kivVaak: 1, kivDuka: 1 } : { kivuli: 0 }); const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); }, metKiv);
   for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel && !stadTrapFade && !!binnenBij(world), null, 15000), r.wie + ': in de winkel');
   await wacht(800);
@@ -1917,6 +1926,13 @@ async function proef(R, L){
   else meld(await elk(v => mpcVersieNu !== v, v0[0].split(':')[0], 4000) === null, 'ronde 4: een andere versie van de map, bij iedereen');
   const v1 = await versie();
   meld(new Set(v1).size === 1, 'en weer bij iedereen dezelfde (' + v1.join(' ') + ')');
+  // de wacht op de galerij slaapt niet elke nacht (WACHT.galerij.slaapZak): de knikker van de host geldt bij iedereen
+  const ws = await Promise.all(R.map(r => r.page.evaluate(() => mpcWachtWakker)));
+  meld(new Set(ws).size === 1, 'de wacht op de galerij: bij iedereen dezelfde nacht (' + ws.map(w => w ? 'wakker' : 'slaapt').join(' ') + ')');
+  if (await H.page.evaluate(() => WACHT.galerij.slaap.includes(mpcVersieNu))){   // en een nacht waarin hij wakker blijft, ook bij de gasten
+    await H.page.evaluate(() => { wachtSlaapZak = [false]; mpcVersieWissel(mpcVersieNu); });
+    meld(await elk(() => mpcWachtWakker, null, 3000) === null, 'een wakkere nacht: de wacht op de galerij slaapt bij niemand');
+  }
   // de winkel (stuk 3): de ronde is op na winkelNa rondes, iedereen naar de winkelkamer, kopen, Ready en terug
   const goudVoor = await Promise.all(R.map(r => r.page.evaluate(() => pvp.coop.goud)));
   await H.page.evaluate(() => { const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; C.jasKlok = 0; for (const q of MPC_LIJSTEN) mpcZet(q, []); });   // jasKlok: op The Raid houdt een spion die nog toeslaat de ronde open

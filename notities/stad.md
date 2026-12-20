@@ -1692,7 +1692,11 @@ boven, op de verdieping van `G.deur`: de winkeldeur van Duka beneden is ook geve
 13-12-2026; eerst sloot de wacht hem per ongeluk mee). Van binnenuit kun je door allebei de deuren boven naar buiten. Overdag zegt hij "No one goes in there."
 met zijn stem, en hij kijkt even naar je om als je vlak langs hem loopt (`kijk`, `kijkDuur`).
 
-Bij nacht (`slaap`: de diepe nacht en Clear night, `mpcVersieNu`; de avond telt niet) slaapt hij leunend tegen de muur: de set
+Bij nacht (`slaap`: de diepe nacht en Clear night, `mpcVersieNu`; de avond en de nacht met fakkels tellen niet) slaapt hij, maar niet elke nacht
+(op verzoek 20-12-2026): bij elke wissel naar zo'n versie (`mpcVersieWissel`) trekt de host een knikker uit `slaapZak` (3 op 10,
+`mpcWachtTrek`), die de hele nacht geldt; de andere nachten is hij wakker zoals overdag (`mpcWachtWakker`, in `wachtSlaapt`). De
+uitkomst gaat als `ws` mee in 'cv', 'cs' en 'herin', zodat elke gast dezelfde wacht ziet (`tools/mptest.js --proef --kaart ishmul --licht donker`
+en `tools/stadswacht_test.js` kijken het na). Slapend leunt hij tegen de muur: de set
 `slaap` (25 beelden uit Grok 0e2687f4, de inademing, die de code heen en terug speelt, dus zonder naad; de pose is Grok
 29e90dd4). Wie gebukt (`duckT`) langs hem sluipt, mag door de rechterdeur (`wachtGal.langs`); wie rechtop binnen `zone`
 (0,6 Amir) van hem komt, hoort hij (`wachtGal.gezien`): dan kom je er niet in tot je de galerij af bent geweest. De linkerdeur
