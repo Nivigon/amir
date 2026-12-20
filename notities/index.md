@@ -126,7 +126,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | een klap in de mist: de stam, een harde landing en de grondklap duwen de grondmist weg, een gat dat dichtloopt en een rand die opbolt en wegrolt | `MIST_STOOT`, `mistStoot`, `mistDekking`, `mistStootStap` | notities/wegwijzers.md |
 | stof in het regenwoud: donkere humus in plaats van zand | `RW_STOF`, `regenwoudStof`, `puffPic`, `stofWolk` | notities/wegwijzers.md |
 | de stad: een Sahelstraat met gevels, galerijen, kramen en het paleis | `STAD`, `stadPlats`, `stadAchter`, `stadTeken` | notities/stad.md |
-| achter de kartels: wie op een dak in de stad staat, staat achter de tanden | `STAD_KANTEEL`, `dakAchter`, `stadKanteelVoor` | notities/stad.md |
+| achter de kartels: wie op een dak in de stad staat, staat achter de tanden, zonder schaduw | `STAD_KANTEEL`, `dakAchter`, `stadKanteelVoor`, `stadAchterKanteel` | notities/stad.md |
 | de stadstrap: een buitentrap achter een huis langs, E en een fade | `STAD_TRAP`, `stadTrapE`, `stadInGevecht` | notities/stad.md |
 | deurgordijnen: een geweven doek in het deurgat in plaats van de houten deur, waait mee met de vlagen en de storm van het spel, 's nachts een lamp erachter, binnen gespiegeld; per gevel `gordijn`, of `stad.gordijnen: true` voor een vaste keuze per huis | `GORDIJN`, `stadGordijn`, `gordijnWind`, `gordijnLamp`, `gordijnDoek`, `stadGordijnTeken`, `binnenGordijnTeken` | notities/gordijnen.md |
 | huizen tegen elkaar: een gevel met `aan` sluit op elk scherm aan op het huis rechts ervan, strak of met een steeg | `aan`, `stadAanVan`, `stadGevelX` | notities/stad.md |
