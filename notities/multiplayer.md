@@ -1854,7 +1854,7 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
   (`wkkKoop`, ook Enter, spatie en een dubbelklik). De regel bovenin zegt "Selling: ...". Is er niets meer te verkopen, dan
   gaat hij terug naar kopen; `winkelUIOpen` begint altijd op kopen. Duka zegt `MPC_ZEG.verkoop`.
 - **Nooit te verkopen** (`MPC_VERKOOP_NOOIT`, `mpcVerkoopbaar`): vaardigheden (Full Circle, more damage, all around, Ground slam,
-  het speerslot, Bigger bag, Ardhi's Roots en Bloom), Extra life en Give 5 gold. Ze staan niet in de lijst, krijgen geen
+  het speerslot, de tassen (`TASSEN`), Ardhi's Roots en Bloom), Extra life en Give 5 gold. Ze staan niet in de lijst, krijgen geen
   verkoopknop, en houden een ouder niet tegen (Ardhi's Reach mag weg terwijl Roots blijft; die doet dan niets tot je weer een Reach koopt).
 - **Logging**: `tlogKoop(k, prijs, false, true)` schrijft `sell:k:prijs`. Je goud is van jezelf, er gaat niets over het netwerk.
 

@@ -71,6 +71,52 @@ const srv = http.createServer((q, r) => {
   ok('Undo: terug naar de Ochre Pouch', w.undoTekst === "Trader's Sack" && w.terug.tas === 2 && w.terug.max === 6, { u: w.undoTekst, t: w.terug });
   ok("Hunter's Pack: 10 plekken, niet te koop", w.hunter.max === 10 && /biggest bag there is/.test(w.hunter.niet), w.hunter);
 
+  // 4. het Hunter's Pack gevonden: in de tas (telt geen plek), Equip maakt er 10 plekken van
+  const eq = await page.evaluate(() => {
+    document.querySelector('.sbtas[data-tas="2"]').click(); hppotionCarry = 0; gifCarry = 0;
+    document.getElementById('sbtasvind').click();
+    invUIOpen(); const l = invLijst(), i = l.indexOf('tas');
+    const voor = { lijst: l.join(), gebruikt: invGebruikt(), max: invMax() };
+    document.querySelectorAll('#invvakken .invvak')[i].click();
+    const knop = document.getElementById('invgebruik').textContent;
+    document.getElementById('invgebruik').click();
+    const na = { max: invMax(), heb: buitHeb('tas'), kan: tasKanVinden(), uit: document.getElementById('invuitleg').textContent };
+    const vakken = [...document.querySelectorAll('#invuitrust .invuit')].map(b => b.textContent);
+    invUIDicht();
+    return { voor, knop, na, vakken };
+  });
+  ok('gevonden: in de tas zonder plek, knop Equip', eq.voor.lijst === 'tas' && eq.voor.gebruikt === 0 && eq.knop === 'Equip', eq);
+  ok("Equip: Hunter's Pack, 10 plekken, niets meer te vinden", eq.na.max === 10 && !eq.na.heb && !eq.na.kan, eq.na);
+  ok('uitrusting: de tas en het amuletvak', eq.vakken.length === 2 && eq.vakken[1] === 'Amulet', eq.vakken);
+
+  // 5. op de grond: E pakt het, wie het al heeft laat het liggen
+  const gr = await page.evaluate(() => {
+    document.querySelector('.sbtas[data-tas="1"]').click();
+    losTassen.length = 0; losTasLeg(Math.round(world), Math.round(ph));
+    const e1 = losTasE(), na1 = { heb: buitHeb('tas'), grond: losTassen.length };
+    losTasLeg(Math.round(world), Math.round(ph));
+    const e2 = losTasE(), na2 = { grond: losTassen.length };
+    buitZet('tas', false); losTassen.length = 0;
+    return { e1, na1, e2, na2 };
+  });
+  ok('E pakt het pack van de grond', gr.e1 && gr.na1.heb && gr.na1.grond === 0, gr);
+  ok('heb je er al een, dan blijft het liggen', gr.e2 && gr.na2.grond === 1, gr);
+  await page.evaluate(() => { buitZet('tas', false); document.querySelector('.sbtas[data-tas="2"]').click(); losTasLeg(Math.round(world) + 60, Math.round(ph)); });
+  await page.waitForTimeout(700); await schiet('pack_op_grond');
+  await page.evaluate(() => { losTassen.length = 0; });
+
+  // 6. de baaskist: een vak voor het pack, de knikkerzakken 1 op 12 en 1 op 6
+  const kist = await page.evaluate(() => {
+    const inh = buitInhoud({ item: 'bones', kalebas: 1, tas: 1 }).map(x => x.s);
+    buitZakken = {}; let b = 0, k = 0, m = 0;
+    for (let i = 0; i < 12; i++) b += buitKans('tasBaas', TASDROP.baas) ? 1 : 0;
+    for (let i = 0; i < 6; i++) k += buitKans('tasKar0', TASDROP.kar) ? 1 : 0;
+    for (let i = 0; i < 200; i++) m += buitKans('tasMens', TASDROP.mens) ? 1 : 0;
+    return { inh, b, k, m, icoon: buitIcoon({ s: 'tas' }), naam: buitNaam({ s: 'tas' }) };
+  });
+  ok('baaskist: een vak met het pack', kist.inh.includes('tas') && /hunters_pack/.test(kist.icoon) && kist.naam === "Hunter's Pack", kist);
+  ok('knikkerzakken: 1 op 12, 1 op 6, 1 op 200', kist.b === 1 && kist.k === 1 && kist.m === 1, kist);
+
   const f = [...fouten];
   ok('geen fouten en geen 404 in de console', !f.length, f);
   await browser.close(); srv.close();

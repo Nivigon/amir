@@ -1,8 +1,50 @@
 # De tassen (bag upgrades)
 
-Status (20-12-2026): plan en plaatjes staan klaar, ingebouwd is nog niets. Nu werkt de tas zo (`TAS` in "het gif",
-`notities/gif.md`): je begint met 2 plekken (`TAS.start`) en koopt in de winkel van Co-op en het Duel per stuk een plek
-erbij (**Bigger bag**, `MPC_WINKEL` 'tas', teller `K.tas`) tot 8 (`TAS.max`), prijzen `[5, 10, 20, 40, 55, 75]`.
+Status (20-12-2026): ingebouwd. Kop in de HTML: `// de tas (de inventory, zie notities/tassen.md)` in "het gif" (`TASSEN`,
+`TAS`, `invMax`) en `// ---- de drop van het Hunter's Pack` na de baaskist (`TASDROP`). Proeven: `node tools/tassen_test.js`
+(sandbox: elke tas, het raster, de uitrusting, de omzetting, de winkel, Equip, E, de knikkerzakken) en
+`node tools/mptest.js --tassen --spelers 2` (Co-op); het Duel zit in `--duel --duelwinkel`.
+
+## Hoe het werkt
+
+- **`TASSEN`**: de rij tassen, `[0]` is geen tas (2 plekken). `K.tas` (in `mpKoop()`, ieder het zijne) is de plek in die
+  rij: 0 geen, 1 Cloth Bundle, 2 Ochre Pouch, 3 Trader's Sack, 4 Hunter's Pack. `tasNiveau()`, `tasNu()`, `invMax()`
+  (de plekken van je tas). Buiten de winkelstaten geldt `tasLos`, alleen in de sandbox; in een gewoon level heb je 2.
+- **De winkel** (`MPC_WINKEL` 'tas', Co-op en het Duel): naam, prijs, uitleg en plaatje (`tasBeeld`, `wkkBeeldSrc`,
+  `mpcBeeld`) volgen de volgende tas (`tasVolgende`, te koop t/m `TAS.winkel`). Na de Trader's Sack: "The biggest bag for
+  sale. A bigger one is found, not bought." (`mpcWinkelHeb`, `mpcWinkelNiet`). Een koop zet `K.tas` een hoger en vervangt
+  zo de vorige tas; `mpcWinkelKoop` kopieert het artikel voor de koop, zodat Undo en de melding de gekochte naam houden.
+  Undo kan als alles in de vorige tas past. Niet te verkopen (`MPC_VERKOOP_NOOIT`). Het Duel houdt `K.tas` over de rondes
+  (`pvp.dw.koop`), Co-op over de episode (`C.ep.tas0`) en de rejoin.
+- **Oude standen**: een `K.tas` van voor de tassen telde gekochte plekken (2 + n). `mpTerugNaLos` zet zo'n stand (zonder
+  `tasV: 2`) om met `tasVanOud`: de kleinste tas waar alles in past (3 plekken wordt de Cloth Bundle, 5 de Ochre Pouch, 7
+  of 8 de Trader's Sack).
+- **Het tasscherm** (`invUIToon`): `#invvakken` is een raster, `tasKolommen`: hooguit `TAS.breed` (4) breed, bij `TAS.max`
+  (10) `TAS.breedMax` (5). Onder de speren de uitrusting (`INV_UITRUST`, `#invuitrust`, `invUitrustToon`): een vak per
+  ding dat je draagt, in de stijl van de speerkaarten (`.invspeer.invuit`). Nu de tas en een leeg vak voor de amulet
+  (die komt later: een regel in `INV_UITRUST`). Klik toont de uitleg (`invUit`, `invUitInfo`). Daaronder de telling
+  (`#invtel`). Slepen is er niet (ook niet bij de speren): een gevonden tas zet je om met Equip.
+- **Sandbox**, rij **Tas**: een knop per tas, Tas vol kalebassen, Pack gevonden (in je tas) en Pack op de grond.
+
+## Het Hunter's Pack: de drop (Tom koos optie A, 20-12-2026)
+
+Alleen in Co-op met goud en een winkel (`tasDropAan`: Survival, The Raid, The Heist, de episodes met winkels), elke kans
+uit een knikkerzak (`buitKans`, regel 16, `TASDROP`):
+
+| bron | kans | hoe |
+| --- | --- | --- |
+| de kist op de kar van The Heist | 1 op 6 per speler (`tasKar<slot>`) | `heistKistLeeg` → `tasKarTrek`, de host stuurt `tasvond` |
+| de baaskist van Reinier | 1 op 12 (`tasBaas`) | een vak in het buitvenster (`buitRol` `tas`, `buitInhoud`) |
+| elke menselijke vijand | 1 op 200 voor het team (`tasMens`) | `mpcKill` → `tasMensTrek`, op de grond (`ltas`) |
+
+- Gevonden zit het pack in je tas als buit (`buit_tas` in `koop`, `buitLijst`, telt geen plek). `INV_DING.tas` heeft de
+  knop **Equip** (`tasEquip`): `K.tas` wordt 4, de oude tas is weg. **Drop** legt het op de grond (`losTasNeer`).
+- **Op de grond** (`losTassen`, `drawLosTassen`, met een zachte gloed): sta je ernaast en kun je het pakken, dan staat er
+  "[E] Pick up" (`praatEWolk`, net als "[E] Trade"); E (`losTasE`) pakt het en meldt `ltasPak` (via `MP_DOOR` bij
+  iedereen weg). Een nieuw level ruimt het op.
+- **Heb je het al** (gedragen of in je tas, `tasKanVinden`): op de grond "You already carry a Hunter's Pack. Leave it for
+  a teammate." en het blijft liggen; in de baaskist "You already carry one" (de host laat een gast toe, die keek zelf al;
+  een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar krijg je `TASDROP.goud` (40) in plaats van het pack.
 
 ## Wat Tom wil (20-12-2026)
 
@@ -53,8 +95,6 @@ Afgekeurd onderweg (niet gebruiken): een eerste reeks met metalen gespen en een 
 (`151bd330-3c3f-486a-8613-fd4d73e32bdd`), en uit de derde de schoudertas (te vrouwelijk) en de mand (geen tas)
 (`7981c4b7-e3b6-4cd2-8d83-ffdad389b07f`).
 
-## Nog te beslissen (Tom, met Claude Code)
+## Nog te beslissen
 
-- **De drop van het Hunter's Pack:** welke kans (knikkerzak, regel 16) en waar hij valt (welke vijand, kist of baas,
-  welke levels of modi). Claude Code doet een voorstel.
-- Of de korte teksten goed zijn.
+- Of de korte teksten goed zijn (ze staan nu in `TASSEN.tekst`, in de winkel en de inventory).

@@ -12,11 +12,12 @@ zijpaneel (`wkKoop`, `WK_INFO`) is weg; de tekening van het flesje staat nu in `
 
 ## De inventory
 
-`invMax()` plekken: standaard `TAS.start` (2), en in de winkel van Co-op en het Duel koop je er per stuk een bij
-(**Bigger bag**, `MPC_WINKEL` 'tas', de teller `K.tas`, prijzen `TAS.prijs`) tot `TAS.max` (8). Dit gaat veranderen in vier tassen tot 10 plekken: zie `notities/tassen.md`. Het symbool
-(`items/winkel/tas.png`, een buidel met een plusje) is tijdelijk. Een plek per ding: eerst de kalebassen
+`invMax()` plekken: de plekken van je tas (`TASSEN`, `K.tas`): zonder tas `TAS.start` (2), in de winkel van Co-op en het
+Duel koop je op volgorde de Cloth Bundle (4), Ochre Pouch (6) en Trader's Sack (8), en het Hunter's Pack (10) is een drop:
+zie `notities/tassen.md`. Het tasscherm is een raster (`tasKolommen`, 4 breed, bij 10 plekken 5) met de uitrusting
+erboven (`INV_UITRUST`: de tas en een leeg amuletvak). Een plek per ding: eerst de kalebassen
 (`hppotionCarry`), dan het gif (`gifCarry`), dan de spullen van Kivuli (`islotLijst`); `invGebruikt()` telt ze.
-Undo of verkopen van een tasplek kan alleen als die plek leeg is. `invVol()` is de enige check op ruimte: het oprapen van een kalebas, de winkel en de sandbox gebruiken
+Undo van een tas kan alleen als alles in de vorige tas past. `invVol()` is de enige check op ruimte: het oprapen van een kalebas, de winkel en de sandbox gebruiken
 hem allemaal. I of het tasje in de HUD (`#invknop`) opent hem (`invUIOpen`), het spel staat dan stil (`paused`), en
 Escape, I of Verder sluit hem. Klik op een vak voor de uitleg (`INV_DING`) en de knop: Drinken (`drinkHppotion(true)`,
 mag ook als het spel stilstaat) of Op speren smeren (`gifSmeer`). Het tasje krijgt een groene rand zolang de speren
