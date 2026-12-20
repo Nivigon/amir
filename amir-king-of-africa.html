@@ -21122,6 +21122,7 @@ function kvUpdate(dt){
   if (kv.trapUitT == null && (kv.fase !== 'wacht' || kv.alarm)) kv.trapUitT = kv.tt;   // de kar komt: de opstapjes weg
   kvDakStap(dt);
   kv.verstopt = kvOpDak();                         // op een dak: de karavaan ziet hem niet (vijandZiet), en de camera kijkt omlaag
+  if (kv.alarm && !kv.verstopt) kv.camLos = true;  // van het dak na het alarm: de camera van stap 4 is uit (kvCamAan)
   // iedereen (die leeft) op een dak? Dan telt de klok tot vertrek; gaat er na het vertrek een horizontaal van het dak af,
   // dan is het alarm (de tekst zegt het: "When you leave the roof they will attack you")
   const allen = kvAllenOpDak();
@@ -21164,7 +21165,9 @@ function kvUpdate(dt){
   kvWielStap(dt);                                  // het wielgeluid en het stof rond de wielen
 }
 // de camera van stap 4: alleen zolang Amir verstopt op een dak ligt, de kar er is en er geen alarm is
-function kvCamAan(){ return !!(kv && kv.verstopt && kv.fase !== 'wacht' && !kv.alarm && !sandbox); }
+// Na het alarm blijft hij zolang jij op het dak blijft (op verzoek, 20-12-2026: springt een teamgenoot eraf, dan schoot je
+// eigen camera midden in het gevecht terug naar je poppetje); ga je zelf van het dak, dan is het uit (kv.camLos)
+function kvCamAan(){ return !!(kv && kv.verstopt && kv.fase !== 'wacht' && !kv.camLos && !sandbox); }
 function kvCamY(scale, vz, gewoon){
   if (!kvCamAan()) return null;
   const C = KV.cam, kop = (ph + CHAR_H) * scale * vz - H * (0.82 - C.kop);   // zo laag mag hij, met Amirs hoofd nog in beeld
@@ -21239,6 +21242,7 @@ function kvGastStap(dt){
   kv.tt += dt;
   kvDakStap(dt);
   kv.verstopt = kvOpDak();
+  if (kv.alarm && !kv.verstopt) kv.camLos = true;
   kvWielStap(dt);                                  // ook een gast hoort de wielen, met de stand van de host
 }
 // stap 3: de meldingen op het dak en de klok tot iedereen laag ligt (alleen zolang de kar nog niet vertrokken is)
@@ -80667,7 +80671,10 @@ function loop(now){
     camEase += (hlCam - camEase) * Math.min(1, realDt * MPC_HL.camV);
   } else if (mpCam !== null){                           // Co-op, dood: zacht naar de teamgenoot. Deze gaat voor de meekijkende camera, anders zette
     if (camEase === null) camEase = pWorld;      // die hem elk beeld terug op het lijk en trok deze hem weer een stukje weg: het beeld schudde
-    camEase = mpcKijkCam(mpCam, camEase, realDt);   // ver weg (een huis, de winkel): een fade in plaats van een schuif
+    // niet voorbij de rand: staat de teamgenoot vlak voor de grens, dan zag het lijk de Water Court van Ishmul (op verzoek,
+    // 20-12-2026); in een huis (ver van de straat) geldt de rand niet
+    const mpDoel = randAan() && !arena && !binnenBij(mpCam) ? Math.min(mpCam, randCam()) : mpCam;
+    camEase = mpcKijkCam(mpDoel, camEase, realDt);   // ver weg (een huis, de winkel): een fade in plaats van een schuif
   } else if (stadTrapCamX() !== null){                  // de stadstrap: de camera glijdt naar de uitgang (zie "de stadstrap")
     camEase = stadTrapCamX();
   } else if (arena){                      // zacht naar de arena-camera toe glijden
