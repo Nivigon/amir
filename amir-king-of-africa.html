@@ -53579,10 +53579,14 @@ function wardImmuun(soort){ const st = wardNu(); return !!(st && st.aan && st.w 
 // ---- de drop ----
 function wardMensTrek(o){
   if (!tasDropAan() || !pvp.host || !o || MPC_DIER.has(o.mpSoort) || o.mpSoort === 'reinier' || !wardRondeVrij()) return;
-  if (!buitKans('wardMens', WARD.mens)) return;
+  const zeker = wardZeker();                       // het vinkje van de designer: de eerste mens die sterft laat het zeker vallen
+  if (!zeker && !buitKans('wardMens', WARD.mens)) return;
+  if (zeker) pvp.coop.wardGegeven = true;
   wardRondeOp();
   losTasLeg(Math.round(o.x) + 30, Math.round(o.base || terrainH(o.x)), { ward: wardNieuw(wardSoortTrek()) });   // 30: niet op een pack van dezelfde kill
 }
+// het vinkje van de designer in de lobby (blok Shop, pvp.regels.coop.amuletZeker): een keer per potje zeker, vanaf ronde 1
+function wardZeker(){ const R = pvp.regels && pvp.regels.coop; return !!(R && R.amuletZeker && pvp.coop && !pvp.coop.wardGegeven); }
 function wardBaasTrek(){ return tasDropAan() && wardRondeVrij() && buitKans('wardBaas', WARD.baas) ? (wardRondeOp(), wardSoortTrek()) : 0; }
 // ---- de teller ----
 // welke soort is deze vijand voor het amulet (zwart, knock, fosfor, schorpioen), of null
@@ -97474,7 +97478,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye',
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, amuletZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -97492,6 +97496,7 @@ function mpLaadInst(sleutel){
       if (typeof c.arenaEerst === 'boolean') st.coop.arenaEerst = c.arenaEerst;
       if (typeof c.beginner === 'boolean') st.coop.beginner = c.beginner;
       if (typeof c.bijlZeker === 'boolean') st.coop.bijlZeker = c.bijlZeker;
+      if (typeof c.amuletZeker === 'boolean') st.coop.amuletZeker = c.amuletZeker;
       for (const q of MP_SOORTEN) if (c.vij && typeof c.vij[q.k] === 'string') st.coop.vij[q.k] = c.vij[q.k];
       for (const v of MPC_VERSIE.soorten) if (c.licht && typeof c.licht[v] === 'boolean') st.coop.licht[v] = c.licht[v];
       for (const q of HEIST_VIJ) if (!q.vast && c.heistUit && c.heistUit[q.s] === true) st.coop.heistUit[q.s] = true;   // The Heist: wie uit staat
@@ -97662,6 +97667,13 @@ function mpCoopBlokken(coop, I){
         .map(r => KR && KR.min && r.k in KR.min ? Object.assign({}, r, { min: KR.min[r.k] }) : r);
       mpRijen(doos, rijen, c, (k, v) => mpWijzig(() => { c[k] = v; }));
       bin.append(doos);
+      if (B.id === 'winkel' && pvp.host && tlogRol() === 'designer'){   // alleen de designer als host ziet dit vinkje: het amulet (WARD) zeker in ronde 1
+        const al = document.createElement('label'); al.className = 'mprij'; al.title = 'Designer only, the others do not see it: the first human enemy that dies drops a Serpent or Scorpion Ward (once per game)';
+        al.append('Amulet drops for sure in round 1 (designer)');
+        const av = document.createElement('input'); av.type = 'checkbox'; av.checked = !!c.amuletZeker;
+        av.onchange = () => mpWijzig(() => { c.amuletZeker = av.checked; });
+        al.append(av); bin.append(al);
+      }
     } else if (B.vij) mpVijRaster(bin, c);
     else if (B.heistVij) heistVijRaster(bin, c);
     else if (B.licht){
@@ -99160,6 +99172,7 @@ function mpStart(){
   const regels = JSON.parse(JSON.stringify({ modus: pvp.inst.modus, kaart: pvp.inst.kaart, duel: pvp.inst.duel, coop: pvp.inst.coop }));
   regels.coop.goud0 = Math.min(regels.coop.goud0 || 0, mpGoudMax(500));   // de host beslist: boven 200 alleen als designer
   regels.duel.goud0 = Math.min(regels.duel.goud0 || 0, mpGoudMax(300));
+  regels.coop.amuletZeker = !!regels.coop.amuletZeker && tlogRol() === 'designer';   // het vinkje van het amulet (WARD) telt alleen als de host designer is
   // Random map: de host loot hier een echte map, zodat de gasten dezelfde krijgen (elke Start opnieuw)
   if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan' && k.id !== 'heist'); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
   pvpZend({ t: 'start', regels, spelers: pvp.spelers });

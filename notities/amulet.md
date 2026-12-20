@@ -32,6 +32,11 @@ met winkels). Elke kans uit een knikkerzak (`buitKans`, regel 16), en per ronde 
 | de baaskist van een elite (Reinier) | 1 op 40 (`WARD.baas`, zak `wardBaas`) | `buitRol` → `ward: 'slang'/'schorpioen'`; `buitInhoud` zet het vak in plaats van het ding van Kivuli |
 | elke menselijke vijand | 1 op 500 voor het team (`WARD.mens`, zak `wardMens`) | `mpcKill` → `wardMensTrek`, op de grond (`losTasLeg` met `{ ward }`) |
 
+**Het vinkje van de designer** (Tom, 20-12-2026): in de lobby van Co-op (ook solo), blok **Shop**, staat voor een host die
+designer is (`tlogRol()`) "Amulet drops for sure in round 1 (designer)" (`pvp.inst.coop.amuletZeker`). Anderen zien het
+niet; `mpStart` zet het uit als de host geen designer is. Aan: de eerste mens die sterft laat zeker een amulet vallen, een
+keer per potje (`wardZeker`, `pvp.coop.wardGegeven`), dus in ronde 1 zodra daar een mens sterft. Daarna weer de zak.
+
 Slang of schorpioen uit een eigen zak (`wardSoortTrek`, `wardSoort`): half om half. Heb je er al een (`wardKanVinden`),
 dan schudt het vak ("You already carry one") of blijft het op de grond liggen ("You already carry an amulet. Leave it for a
 teammate."). Het ligt in `losTassen` naast het pack: een ding op de grond heeft `d` (leeg: het pack, `{ ward }`: een amulet
