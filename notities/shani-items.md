@@ -62,7 +62,8 @@ Afspraken van Tom na het grillen (19-12-2026):
   wacht, naar de winkel, winkel, klaar; een gast kent de vijanden niet, wel de fase); in een Co-op episode, solo en de
   sandbox: geen levende vijand binnen een half scherm plus twee Amir en geen arena. Mag het niet, dan schudt het slot
   en zegt een hint "Only between rounds" of "Your lives are full" (`shaniNietWaarom`); de kalebas blijft in de tas.
-- **Het tegengif** zet `shaniImm[soort] = SHANI_WAAR.rondes` (3). Immuun (`shaniImmuun`): in `updateVenom` voor het spuug
+- **Het tegengif** zet `shaniImm[soort] = SHANI_WAAR.rondes` (3). Immuun (`shaniImmuun`, ook met een wakker amulet in het
+  vak, `wardImmuun`, zonder rondes: `notities/amulet.md`): in `updateVenom` voor het spuug
   (`zwart` en `knock`), vooraan in `fosforBijt` (de Stoneglow), en in de charge van de schorpioen. De aanval ketst af:
   geen schade, geen terugstoot, en een zacht randje in de gifkleur om Amir (`shaniAfkets`, `shaniTekenVoor`, 0,5 s).
 - **Rondes tellen** (`shaniRondeOm`): in Co-op als de fase van `golf` weggaat (een ronde voorbij) of van `ep` naar `klaar`
@@ -72,7 +73,8 @@ Afspraken van Tom na het grillen (19-12-2026):
 - **De buffrij** (Tom: een vaste, kleine plek voor buffs en debuffs): `#buffrij` staat net boven de actiebalk, een vakje
   van 34 px per buff met het plaatje, een rand en gloed in zijn kleur en een cijfer. `buffZet(id, { naam, img, n, kleur, de })`
   en `buffWeg(id)`; `de: true` is een debuff (rode rand als er geen kleur is). Alleen als de actiebalk er staat. Het
-  tegengif zet er per soort een vakje met het aantal rondes (`shaniHud`). Gebruik deze rij voor elke nieuwe buff of debuff.
+  tegengif zet er per soort een vakje met het aantal rondes (`shaniHud`), het amulet een vakje met zijn teller (`wardHud`,
+  "7/12": een cijfer van meer dan twee tekens krijgt een kleiner lettertje). Gebruik deze rij voor elke nieuwe buff of debuff.
 - **Het tegengif-plaatje**: de dubbele kalebas, voorgekleurd (`voorbeelden/tegengif_dubbel_<gif>.png`); voor de schorpioen
   de vorm met de gekerfde schorpioen. De andere vormen (kantine, flacon) en het sterke tegengif van 5 rondes komen
   eventueel later.
@@ -175,4 +177,4 @@ koordje) als Tom dat wil. De zeldzame slang krijgt een eigen kleur zodra die sla
 ## Nog open (voor Tom)
 
 - Verkoopt Shani ook als Kivuli er is, of alleen in zijn plaats? En verkoopt Duka iets van haar?
-- Het sterke tegengif van 5 rondes (de quest) en de andere vormen: later.
+- Het sterke tegengif van 5 rondes en de andere vormen: later. (De quest is er: het amulet, `notities/amulet.md`.)

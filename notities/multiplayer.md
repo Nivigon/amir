@@ -1065,9 +1065,9 @@ de deur. Het doel `'P'` is nu het stuk waar ze op slaan (`raidDoelStuk`): de poo
 de stad; zie "De versies van de map"). De fakkels zijn die van het level (`fakkelsLevel`): tegen de achtermuur naast de wal
 en tegen de hutmuren, in elke versie. Op de wal zelf hing er een in de gang als de poort kapot is; die staat nu op de achtermuur.
 
-**De winkel** is de winkelkamer van Co-op, ver van de map (`lv.binnen` uit `MP_COOP_LEVEL`, met de achterkamer van het
-geheim zoals bij Ishmul): op tijd voor de winkel gaat het team er met een fade heen, zoals op de andere maps. Zo heeft de
-opdrachtgever het gekozen (2-12-2026); een eigen ingang in het dorp (een hut met een deur, of een kraam) is afgewezen.
+**De winkel** is sinds 20-12-2026 de markt in het dorp: zie "De markt van The Raid" hieronder. Tot dan was het de
+winkelkamer van Co-op, ver van de map, met een fade erheen (2-12-2026; een eigen ingang in het dorp was toen afgewezen).
+De kamer zelf (`lv.binnen` uit `MP_COOP_LEVEL`, met de achterkamer van het geheim) is er nog: hij hoort nu bij de hut van Duka.
 
 **Revive en tonnen:** `midden` -5000 (tussen de rots en de muur), tonplekken op de vlakte en in het dorp.
 
@@ -1806,6 +1806,55 @@ Op verzoek van Tom: een tweede dorpeling, een vrouw met een kruik op haar heup, 
 - **Laag**: ze wordt getekend direct na de dorpeling (`wdTeken` na `drpTeken`): voor de hutten, achter de personages.
 - **Netwerk.** De host zendt bij elke handeling `{t:'wd'}` (handeling, plek, doel, scherven) en elke 2 s haar plek; de gasten
   spelen het na (`wdVan`).
+
+## De markt van The Raid (gebouwd, 20-12-2026)
+
+`RM`, `rmKaart`, `rmNu`, `rmOpen`, `rmDicht`, `rmKlem`, `rmStap`, `rmE`, `rmTeken`, `rmBanner`, `rmBordK`, `rmHutDeur`,
+`rmHutInBij`, `rmHutUitBij`, `wachtKleur`; `C.rm`, `C.rmNa`; levelvelden `binnen[].hut`/`hutDeur` en `kind.markt`
+
+Op verzoek van Tom: op The Raid gaat het team voor de winkel niet meer met een fade naar de winkelkamer. De bandieten
+trekken zich terug en het dorp Ndarakwe gaat open, zoals de Water Court op Ishmul (`mpcWinkelIn` roept `rmOpen`, `mpcWinkelUit`
+roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verder niets aan de map veranderen").
+
+- **Duka** zit in de grote koepelhut, de eerste na de poort (`RM.hutDuka`, de prop `hut_koepel_groot` op -8100). **Bibi
+  Shani** heeft de hoge koepelhut (`RM.hutShani`, `hut_koepel_hoog` op -9330). Hun kamers liggen ver van de map: de
+  winkelkamer van Co-op (`binnen[0]`) en de kruidenkamer van Ishmul (`SHANI.huis.kamer`, zelfde decor), elk met `hut` (de
+  prop) en `hutDeur` (de deur binnen, een sierdeur). De deur buiten is het deurmidden uit `WD.deur` (`rmHutDeur`, zoals
+  de waterdraagster haar deuren vindt). E bij die deur gaat naar binnen zolang de markt open is (`rmHutInBij` in
+  `binnenEBij`; bij Bibi Shani alleen als zij thuis is), E bij de deur binnen naar buiten (`rmHutUitBij`, geen Ready).
+  Boven elke open deur staat een naambordje ("Duka's Wares", "Bibi Shani", `rmTeken` met `mpNaamBak`), dichtbij het
+  wolkje "Duka is open. Press E" (Bibi Shani heeft haar eigen wolkje, `shaniDeurTeken`).
+- **Het bord** (`#wcbord`, via `wcBordToon` en `rmBordK`): wie nog buiten het dorp is ziet groot "The raiders fall back"
+  met "Duka and Bibi Shani open their doors in Ndarakwe. Head to the village" en een pijl naar links (`RM.tekst`). In het
+  dorp, nog niet Ready en niet bij de wacht: in wit "Ready? Talk to the guard at the gate", met een pijl naar de wacht als
+  hij meer dan twee Amir weg is. De banner zegt op wie je wacht als je Ready bent (`rmBanner`).
+- **De grens**: wie links van `rmGrens()` (een halve Amir links van de wal, `RM.grens`) is geweest, is in het dorp (`C.rm.in`)
+  en komt niet meer naar rechts tot de markt dichtgaat (`rmKlem`). Wie dood was staat op in het dorp, bij de wacht.
+- **De wacht** (voorlopig, Tom: "een tijdelijk figuur, mag een recolor van de cityguard"): een stadswacht met rol `rm`
+  die `rmStap` met de markt in `level.stadswachten` zet en weer weghaalt, met een fade (`q.a`, `RM.inUit`), op
+  `RM.wacht` (0,85) Amir links van de wal, naar de poort gekeerd. Verder naar links stond hij onder het springdoek bij de
+  put. Zijn blauwgroen (sjaal, sjerp, mantel, de wikkel om de speer) is rood (`q.kleur`, `RM.kleur` 8 graden): `wachtKleur`
+  bakt per beeld een keer een omgekleurd doek (WeakMap), geen filter per beeld. E zoals `wcE` (`rmE`): vragen, nog een E
+  is Ready, Ready is E weer Not ready; hij groet in het Bambara en zegt `nietklaar` als het team nog niet klaar is (niet
+  `welkom` en `watching`: die noemen Ishmul). Ready kan alleen bij hem (`mpcKlaarDruk(vanGuard)`, het winkelscherm heeft
+  geen Ready-knop, de sierdeur in de winkel is geen Ready).
+- **Dicht**: is iedereen Ready, dan zendt de host `winkelUit` (`mpcWinkelKlaar`, geen aftellen in de winkel). `rmDicht`
+  zet wie nog in een kamer is (ook de achterkamer van het geheim) met een fade voor de deur van zijn hut, en de host zet
+  `C.rmNa`: `mpcVolgendeRonde` neemt dan `RM.aftel` (10) s pauze in plaats van de pauze uit de regels (Tom: "een timer gaat
+  af, 10 seconden"). Kivuli bij de tempel blijft zoals hij was: komt hij in die pauze, dan duurt hij 20 s langer.
+- **Bibi Shani** (`shaniKaart` geeft `raid`): elk bezoek is ze er, eerst in haar hut of in het dorp (knikkerzak
+  `SHANI.zak.rm`), daarna wisselt ze om de `RM.shaniWissel` (22 tot 38) s (`shaniRmWissel`, bij de host): uit haar hut pas
+  als er niemand in haar kamer staat, niet midden in een gesprek. In het dorp wandelt ze binnen `RM.shaniPad` (`shaniDorpPad`).
+- **Het dorp leeft**: het kind met de vlinder rent tijdens de markt door het dorp (`kind: { pad, x, markt: true }` in
+  `MP_RAID_LEVEL`; `kindStap` laat hem met een fade komen en gaan, want hij heeft geen gevaar-gedrag), en de dorpeling met de
+  zak en de waterdraagster komen naar buiten, ook als de poort kapot is (`drpGevaar` geeft tijdens de markt `null`). Meer
+  wandelende dorpelingen zijn er nog niet: daar zijn geen clips voor.
+- **Sync**: de host beslist (Ready, dicht, Bibi Shani); `C.rm` zet ieder zelf bij `winkel` en `winkelUit`, en de plek van de
+  wacht rekent ieder op zijn eigen scherm (een wereld-x is een schermpixel).
+
+**Testen:** `node tools/mptest.js --markt --spelers 2` (met `--shots map`: het bord, de wacht, de bordjes boven de hutten,
+de deur van Duka, de kamer van Bibi Shani en Ready); `--shani --kaart raid` loopt dezelfde proef. De vaste proef
+(`--proef --kaart raid`) gaat nu via de markt.
 
 ## Kivuli bij de tempel van The Raid (02-12-2026)
 

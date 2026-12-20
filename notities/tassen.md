@@ -21,10 +21,11 @@ Status (20-12-2026): ingebouwd. Kop in de HTML: `// de tas (de inventory, zie no
   of 8 de Trader's Sack).
 - **Het tasscherm** (`invUIToon`): `#invvakken` is een raster, `tasKolommen`: hooguit `TAS.breed` (4) breed, bij `TAS.max`
   (10) `TAS.breedMax` (5). Onder de speren de uitrusting (`INV_UITRUST`, `#invuitrust`, `invUitrustToon`): een vak per
-  ding dat je draagt, in de stijl van de speerkaarten (`.invspeer.invuit`). Nu de tas en een leeg vak voor de amulet
-  (die komt later: een regel in `INV_UITRUST`). Klik toont de uitleg (`invUit`, `invUitInfo`). Daaronder de telling
+  ding dat je draagt, in de stijl van de speerkaarten (`.invspeer.invuit`): de tas en het amulet (`notities/amulet.md`).
+  Klik toont de uitleg (`invUit`, `invUitInfo`), en de knop als de regel er een heeft (`knop`, het amulet: Take off). Daaronder de telling
   (`#invtel`). Slepen is er niet (ook niet bij de speren): een gevonden tas zet je om met Equip.
-- **Sandbox**, rij **Tas**: een knop per tas, Tas vol kalebassen, Pack gevonden (in je tas) en Pack op de grond.
+- **Sandbox**, rij **Tas**: een knop per tas, Tas vol kalebassen, Pack gevonden (in je tas) en Pack op de grond, en de
+  knoppen van het amulet (`notities/amulet.md`).
 
 ## Het Hunter's Pack: de drop (Tom koos optie A, 20-12-2026)
 
@@ -48,7 +49,8 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP`):
   "[E] Pick up" (`praatEWolk`, net als "[E] Trade"); E (`losTasE`) pakt het. De host beslist (`losTasGeef`): een gast
   vraagt het met `ltasVraag`, de host geeft het aan wie het eerst vroeg (`ltasJij`, de ander `ltasNee`: "Your teammate
   was quicker") en meldt `ltasPak` (bij iedereen weg). Eerder pakte ieder het zelf, en drukten twee spelers tegelijk E,
-  dan kregen ze het allebei. Een nieuw level ruimt het op.
+  dan kregen ze het allebei. Een nieuw level ruimt het op. Hetzelfde systeem draagt ook het amulet (Serpent en Scorpion
+  Ward): een ding op de grond heeft dan `d: { ward }` met zijn stand (`losTasKan`, `losTasKrijg`, zie `notities/amulet.md`).
 - **Heb je het al** (gedragen of in je tas, `tasKanVinden`): op de grond "You already carry a Hunter's Pack. Leave it for
   a teammate." en het blijft liggen; in de baaskist "You already carry one" (de host laat een gast toe, die keek zelf al;
   een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar krijg je `TASDROP.goud` (40) in plaats van het pack.
