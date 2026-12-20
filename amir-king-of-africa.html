@@ -53259,7 +53259,7 @@ function buitKans(naam, [raak, van]){ return buitTrek(naam, Array.from({ length:
 function buitRol(){
   return { goud: BUIT.goud, item: buitKans('groot', BUIT.groot) ? buitTrek('itemGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])) : buitTrek('item', ISLOT.dingen.filter(k => !ISLOT.basis[k] && !shaniDing(k))), kalebas: buitTrek('kalebas', BUIT.kalebas),
            bijl: buitBijlKans(), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0,
-           tas: tasDropAan() && tasRondeVrij() && buitKans('tasBaas', TASDROP.baas) ? (tasRondeOp(), 1) : 0,   // het Hunter's Pack (TASDROP), een per ronde
+           tas: tasDropAan() && tasRondeVrij() && tasNodig() && buitKans('tasBaas', TASDROP.baas) ? (tasRondeOp(), 1) : 0,   // het Hunter's Pack (TASDROP), een per ronde
            ward: wardBaasTrek() };   // een amulet (WARD): 'slang' of 'schorpioen', in plaats van het ding van Kivuli
 }
 // zit de bijl in deze kist? Met het vinkje van de host (pvp.regels.coop.bijlZeker, Co-op en Survival solo) zeker, maar
@@ -53436,12 +53436,13 @@ INV_DING.brief = { naam: 'Torn note', knop: null, img: () => '<img src="' + BUIT
 //  - elke menselijke vijand (mpcKill): de host trekt TASDROP.mens voor het team, het pack valt op de grond ('ltas'); E
 //    vraagt het de host ('ltasVraag'), die geeft het aan wie het eerst vroeg ('ltasJij', de rest 'ltasPak')
 // Per ronde (een level van een episode telt als ronde) komt er hooguit een pack voor het hele team (tasRondeVrij, Tom
-// 20-12-2026): zodra de host er een in de kar, de kist of op de grond legt, trekt hij die ronde niet meer.
+// 20-12-2026): zodra de host er een in de kar, de kist of op de grond legt, trekt hij die ronde niet meer. Heeft
+// iedereen er al een, dan trekt hij helemaal niet meer (tasNodig, 'tasHeb').
 // Gevonden zit het in je tas als buit (buit_tas in koop, telt geen plek, gaat mee in de rejoin en de episode); in het
 // tasscherm zet Equip het om (tasEquip): K.tas wordt 4 en je oude tas is weg. Wie het al heeft (gedragen of in de tas)
 // vindt het niet nog eens: uit de kar krijgt hij dan TASDROP.goud, in de baaskist en op de grond laat hij het liggen voor
 // een teamgenoot ("You already carry one").
-const TASDROP = { kar: [2, 15], baas: [1, 15], mens: [1, 250], goud: 40, bij: 0.9, h: 0.42 };   // kansen: 20% zeldzamer dan 1 op 6, 12, 200 (Tom, 20-12-2026); bij: hoe dicht (Amir) voor E; h: de hoogte op de grond (Amir)
+const TASDROP = { kar: [2, 15], baas: [1, 15], mens: [1, 250], goud: 40, bij: 0.9, h: 0.42, meld: 4 };   // kansen: 20% zeldzamer dan 1 op 6, 12, 200 (Tom, 20-12-2026); bij: hoe dicht (Amir) voor E; h: de hoogte op de grond (Amir); meld: om de hoeveel seconden een gast zijn pack opnieuw meldt (tasHebStap)
 const losTassen = [];                                  // {id, x, h, t, d} het pack (of een amulet, d.ward) op de grond
 let losTasTel = 0;
 const losTasImg = {};                                 // per plaatje (het pack, de amuletten)
@@ -53450,6 +53451,20 @@ function tasDropAan(){ return mpCoopAan() && !!pvp.coop && (!pvp.coop.ep || mpEp
 function tasRondeSleutel(){ const C = pvp.coop; return (C.ep ? 'e' + C.ep.i + ':' : '') + (C.ronde || 0); }
 function tasRondeVrij(){ return !!(pvp && pvp.coop) && pvp.coop.tasRonde !== tasRondeSleutel(); }
 function tasRondeOp(){ pvp.coop.tasRonde = tasRondeSleutel(); }
+// heeft iedereen in het team er al een (gedragen of in de tas), dan valt er geen meer (Tom, 20-12-2026). Wat een gast
+// heeft weet alleen hij zelf: hij meldt het de host met 'tasHeb' (tasHebStap); van wie de host niets hoorde, telt als zonder
+function tasNodig(){
+  const C = pvp && pvp.coop; if (!C) return false;
+  return pvp.spelers.some(p => p === pvp.mij ? tasKanVinden() : !(C.tasHeb && C.tasHeb[p]));
+}
+// bij een gast, elke frame van Co-op: meld de host of ik het pack heb, bij een verandering en elke paar seconden opnieuw
+function tasHebStap(rdt){
+  const C = pvp.coop; if (pvp.host) return;
+  const a = !tasKanVinden();
+  C.tasHebT = (C.tasHebT || 0) - rdt;
+  if (a === C.tasHebZond && C.tasHebT > 0) return;
+  C.tasHebZond = a; C.tasHebT = TASDROP.meld; pvpZendAan(0, { t: 'tasHeb', a });
+}
 function tasKanVinden(){ return tasNiveau() < TASSEN.length - 1 && !buitHeb('tas'); }
 function tasGevonden(waar){
   buitZet('tas'); playHppotionPickupSound(); invHud();
@@ -53465,7 +53480,7 @@ INV_DING.tas = { naam: "Hunter's Pack", knop: 'Equip', img: () => '<img src="' +
   uitleg: () => 'A bag with ' + TAS.max + ' slots. Equip it and it replaces your ' + (tasNiveau() ? tasNu().naam : 'old bag') + ' (' + invMax() + ' slots).' };
 // de kist op de kar (The Heist), bij de host: per speler een trek; raak: het pack, of goud als hij het al heeft
 function tasKarTrek(){
-  if (!tasDropAan() || !pvp.host || !tasRondeVrij()) return;
+  if (!tasDropAan() || !pvp.host || !tasRondeVrij() || !tasNodig()) return;
   const volg = pvp.spelers.slice();                 // een willekeurige volgorde: de host gaat niet altijd voor
   for (let i = volg.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [volg[i], volg[j]] = [volg[j], volg[i]]; }
   for (const p of volg){
@@ -53481,7 +53496,7 @@ function tasKarKrijg(){
 }
 // een menselijke vijand sterft, bij de host: de zak van het team
 function tasMensTrek(o){
-  if (!tasDropAan() || !pvp.host || !o || MPC_DIER.has(o.mpSoort) || o.mpSoort === 'reinier' || !tasRondeVrij()) return;
+  if (!tasDropAan() || !pvp.host || !o || MPC_DIER.has(o.mpSoort) || o.mpSoort === 'reinier' || !tasRondeVrij() || !tasNodig()) return;
   if (!buitKans('tasMens', TASDROP.mens)) return;
   tasRondeOp();
   losTasLeg(Math.round(o.x), Math.round(o.base || terrainH(o.x)));
@@ -102138,6 +102153,7 @@ function mpCoopStap(rdt, dt){
   if (C.winkelStraks){ C.winkelStraks = false; if (!C.inWinkel) mpcWinkelIn(C.winkelGeheim, C.winkelKiv); }   // de host stuurde ons naar de winkel terwijl we laadden
   if (pvp.host && !C.allenKlaar){ C.allenKlaar = true; if (C.ep) mpcBanner(mpEpLijst()[C.ep.i].name.replace(MPC_EP.naamKop, 'Level ' + (C.ep.i + 1) + ': '), 2.5); else pvpBanner(''); }
   C.t += dt;
+  tasHebStap(rdt);                                  // het Hunter's Pack: de host weet wie het al heeft (TASDROP)
   mpcDeurStap(dt);
   hinderStap(rdt);                                  // de regie van een hinderlaag (zie "de hinderlaag")
   if (C.fase !== 'uit') mpcSymboolStap();
@@ -102324,6 +102340,7 @@ function mpCoopOntvang(m){
   if (m.t === 'ltasVraag'){ if (pvp.host) losTasGeef(m.id, m.p); return true; }   // een gast drukt E bij het pack
   if (m.t === 'ltasJij'){ losTasKrijg(m.d); return true; }                   // de host gaf het pack (of een amulet, WARD) aan mij
   if (m.t === 'ltasNee'){ const t = losTassen.find(t => t.id === m.id); if (t) t.vraag = false; flashHint('Your teammate was quicker', 1800); return true; }
+  if (m.t === 'tasHeb'){ if (pvp.host){ (C.tasHeb || (C.tasHeb = {}))[m.p] = !!m.a; } return true; }   // een gast heeft het Hunter's Pack al (tasNodig)
   if (m.t === 'tasvond'){ if (!pvp.host) tasKarKrijg(); return true; }      // de host trok het Hunter's Pack voor mij uit de kar
   if (m.t === 'tonWeg'){ const t = tonnen.find(o => o.mpId === m.id); if (t) t.weg = true; return true; }
   if (m.t === 'rek'){ const r = wapenrekken[0]; if (r && r.n !== m.n){ r.uit = { i: Math.max(0, m.n), t: WAPENREK.uit }; r.n = m.n; } return true; }

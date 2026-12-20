@@ -1501,7 +1501,7 @@ async function losKalProef(R){
 // verkeerd token wordt geweigerd, en Escape gooit de stand weg. node tools/mptest.js --terug --spelers 2
 // de tassen in Co-op (--tassen, met --winkeleerst): ieder koopt zijn eigen tassen op volgorde, Undo, en het Hunter's Pack:
 // op de grond bij iedereen te zien, E vraagt het de host (tegelijk E: een krijgt het), uit de kar via 'tasvond' en een per
-// ronde, Equip. Zie notities/tassen.md
+// ronde, Equip, en geen pack meer als iedereen er een heeft (tasNodig). Zie notities/tassen.md
 async function tassenProef(R){
   const [H, G] = R;
   for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel, null, 20000), r.wie + ': in de winkel');
@@ -1544,6 +1544,16 @@ async function tassenProef(R){
   const g0 = await G.page.evaluate(() => pvp.coop.goud);
   await H.page.evaluate(() => { pvp.coop.tasRonde = null; buitZakken['tasKar' + pvp.mij] = [false]; for (const p of pvp.spelers) if (p !== pvp.mij) buitZakken['tasKar' + p] = [true]; tasKarTrek(); });
   meld(await tot(G.page, g0 => pvp.coop.goud > g0, g0, 4000), G.wie + ': had het al, kreeg goud uit de kar (' + await G.page.evaluate(() => pvp.coop.goud) + ')');
+  // heeft iedereen er een, dan valt er geen meer (tasNodig): de gast meldde het de host met 'tasHeb'
+  meld(await tot(H.page, () => !!(pvp.coop.tasHeb && pvp.spelers.every(p => p === pvp.mij || pvp.coop.tasHeb[p])), null, 8000), H.wie + ': weet dat de gast het pack al heeft (tasHeb)');
+  meld(await H.page.evaluate(() => tasNodig()), H.wie + ': zelf nog zonder, dus het kan nog vallen (tasNodig)');
+  const g1 = await G.page.evaluate(() => pvp.coop.goud);
+  const alle = await H.page.evaluate(() => { buitZet('tas'); pvp.coop.tasRonde = null; for (const p of pvp.spelers) buitZakken['tasKar' + p] = [true];
+    buitZakken.tasMens = [true]; tasKarTrek(); tasMensTrek({ x: world, base: ph, mpSoort: 'bandiet' });
+    return { nodig: tasNodig(), ronde: pvp.coop.tasRonde, grond: losTassen.length, zak: buitZakken.tasMens.length }; });
+  await wacht(1000);
+  meld(!alle.nodig && alle.ronde === null && !alle.grond && alle.zak === 1 && await G.page.evaluate(g1 => pvp.coop.goud === g1, g1),
+       'iedereen heeft het: geen pack uit de kar of van een mens, de zak blijft dicht ' + JSON.stringify(alle));
   // het amulet (WARD): de host trekt het uit een menselijke kill (de zak raak), het valt op de grond, de gast pakt het via de host
   const am = await H.page.evaluate(() => { pvp.coop.wardRonde = null; buitZakken.wardMens = [true]; buitZakken.wardSoort = ['schorpioen'];
     const o = { x: Math.round(world), base: Math.round(ph), mpSoort: 'bandiet' }; wardMensTrek(o); const t = losTassen.find(t => t.d && t.d.ward); return t ? t.d.ward : null; });
