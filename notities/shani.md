@@ -1,6 +1,6 @@
 # Bibi Shani, de kruidenvrouw
 
-Status (19-12-2026): ingebouwd als MVP (zie "Zo is ze ingebouwd" onderaan): ze staat, loopt en praat in Co-op Ishmul (en de
+Status (20-12-2026): ingebouwd als MVP, met drie variaties (schenken, plank, boos naar het kind); de amuletclips staan klaar (onderaan) (zie "Zo is ze ingebouwd" onderaan): ze staat, loopt en praat in Co-op Ishmul (en de
 varianten met de Water Court), en soms bij Duka op The Dye Yard en The Raid. Ze verkoopt nog niets. Hieronder eerst de
 frames, dan de wens van Tom, dan hoe het in de code zit. Ontwerp, quest en verkoop: de overdrachten in het
 claude.ai-project (`claude/kruidenvrouw_ontwerp.md`, `claude/shani_overdracht.md`).
@@ -20,6 +20,9 @@ Basis (rusthouding, driekwart naar links): Grok `2f8591b7-e6b8-493b-91f9-a5b5b9b
 | `praat` | `9d8cb96c-b12c-4308-9d4a-99595299ec58` | 42 | gewoon praten (hand in de zij, knikken); heen en terug afspelen, dan is er geen naad |
 | `aanbieden` | `6ecbe578-c0d3-4963-9b35-2055af1d4aa7` | 112, lus | praten en de kalebas op heuphoogte naar links aanbieden (twee keer per lus); kalebas in de nabewerking op rustmaat gehouden |
 | `loop` | `5a89475f-940b-41cc-a325-99abbe014c04` | 16, lus | lopen naar links (op de plek): rustige, trotse pas |
+| `schenk` | heen `944041c2-0381-4df0-be63-8b7cae5fce68`, terug `58bf3d45-4ce1-4a96-b5da-3a07fe228b6e` | 116, een keer | variatie: een bakje (donkerbruin) van haar riem, schenken uit de kalebas, terug |
+| `boos` | heen `5327d11c-171c-4cc9-9441-00dc97459d38`, terug `068de921-1fd8-45e7-a6b1-d89d87e4118d` | 110, een keer | variatie: kalebas aan de riem, vuisten in de zij, boos kijken, dan laat ze het gaan |
+| `schap` | heen `8635ecca-bbfc-48c1-b3bc-9620195ecd5c`, terug `08e60da4-ce19-4307-840f-98b3f2897d6f` | 204, een keer | variatie: met echte passen naar achteren, een potje (donkerbruin) van een hoge plank, in haar mandje, terug; doek 299x441, grond 422 |
 
 - Doek 299x420 voor alle clips, grondlijn op rij 401, kruin rond rij 2 tot 17, voeten tussen x 89 en 248 (midden ~168).
   In de originele kleuren uit Grok (zoals Duka), 256 kleuren.
@@ -106,6 +109,36 @@ scherm naar jou en praat; de anderen zien haar staan (iemand is bij haar).
 
 Haar stem (`sounds/shani/`, `SHANI_STEM`, `shaniStem`) en haar winkel staan in `notities/shani-items.md`. Nog niet: de quest, de drukkere idle-varianten.
 
+## De variaties: schenken, plank, boos (Tom, 20-12-2026)
+
+Drie korte acties tussen de idle door, zodat ze niet alleen in driekwart staat. Elk is een Grok-clip heen (vanaf de basis
+naar een piekbeeld) en een terug (naar de basis), aan elkaar geknipt met `tools/shani_knip.py` (VAR): de 960-clips zijn
+op de oude 928-clips gelegd op de beste overlap van het silhouet, de naad in het piekbeeld is een harde knip (overvloeien
+gaf een dubbel hoofd), begin en eind vloeien over in de rusthouding. Piekbeelden: schenken `4eea42ea-0953-4a9d-9f16-f416889fc7b3`,
+boos `e570a8b4-99b7-451c-b621-fd5dc0db9afa`, plank `8850e7b6-5ae4-4369-ae77-9c8b586195ce`. Bakje en potje waren
+groen (#00FF00) uit Grok; `tools/shani_knip.py` (`groen_bruin`) kleurt ze donkerbruin (Tom, 20-12-2026: "gewoon even een kleur").
+
+- **Code:** `SHANI.anims` schenk, boos, schap met `een: true` (een keer afspelen, rust op het eerste en laatste beeld),
+  `geluid` (per beeld een geluid) en voor schap een eigen doek (`h`, `ground`). `shaniAnimStap` speelt ze een keer af en
+  gaat dan met een korte crossfade naar de idle; moet ze ervan af (E, een andere plek), dan maakt ze hem vlot af
+  (2,5x, zonder geluid). Midden in een variatie draait ze niet om. Lui geladen (`shaniVarLaad`): de beelden komen pas als
+  ze op een plek staat waar de variatie kan.
+- **Wanneer** (`SHANI.var`, `shaniVarStap`): in rust elke 9 tot 16 s een knikker uit de zak van haar plek: thuis plank,
+  schenken, plank of niets; bij Duka schenken of niets (twee keer); op het hof (aan het eind van haar pad of halverwege
+  stil) schenken of niets (twee keer); bij de poortwacht nooit. Nooit tijdens een gesprek of met haar riem open.
+- **Boos naar het kind** (`shaniBoosKind`): rent het kind (KIND) op het hof binnen 3,2 Amir langs haar, dan uit de zak
+  (twee op drie) boos, naar het kind gedraaid, met "Watch out!" (`sounds/shani/boos_watchout.mp3`, van Tom, ook in haar
+  wolkje), daarna 20 s niet. Loopt ze, dan stopt ze eerst op een beeld met de voeten bij elkaar.
+- **Haar plank thuis** (`SHANI.var.plank`): een losse wandplank vlak achter waar ze in haar kamer staat; daar pakt ze het
+  potje vanaf. Elders (Duka, het hof) doet ze de plankvariatie niet.
+- **Geluid** (`shaniVarGeluid`, alleen als je in de buurt bent en in dezelfde ruimte): schenken klokt (ruis door een
+  bandpass die zakt terwijl het bakje volloopt, `SHANI_GELUID.giet`) en eindigt met haar zucht; de plank: neuriën en twee
+  tikjes (het potje pakken en in het mandje); boos: "Watch out!" en daarna haar zucht.
+- **Sandbox:** onder Bibi Shani de knoppen Shani: pour, Shani: shelf, Shani: angry; met Child en Shani: walk wordt ze
+  vanzelf boos als het kind langs rent.
+- **Testen:** `node tools/shani_var_test.js [map]` (de drie variaties in de sandbox met hun geluiden, boos bij het kind,
+  en in Co-op Ishmul haar kamer met de plank). Werkt ook in een gedeeltelijke checkout: wat ontbreekt haalt hij van GitHub.
+
 ## Haar winkelscherm: de riem (Tom, 20-12-2026)
 
 Zoals Kivuli zijn mantel heeft, verkoopt Shani van haar eigen lijf: de UI is een uitsnede van haar jurk met de leren
@@ -130,3 +163,27 @@ spullen aan hangen. Ze heeft geen doek op de grond. Tom: "voorlopig top" (mockup
 - Mockup in het spel: `node tools/shani_riem_mockup.js uit.png` (zet eerst `items/shani/` van `claude/shani-items`
   neer). Naam "Red Gourd", de uitleg en de prijzen in de mockup zijn voorbeelden, nog niet besloten.
 - Bekend: Grok tekende de jurk mouwloos (haar jurk heeft mouwen); door de vervaging bovenin valt dat weinig op.
+
+## Het amulet: praten, bestuderen, ritueel (Tom, 20-12-2026; klaargezet, nog niet ingebouwd)
+
+Drie clips voor een amulet dat ze met de speler bespreekt en (in het ritueel) wegstuurt. Frames gemaakt met
+`python3 tools/shani_amulet_knip.py`, op hetzelfde doek als haar andere clips (299x420, grond 401, 12 fps). Alles draait
+om de houding **amulet**: met beide handen een amulet voor de borst, de kalebas aan haar riem (Grok
+`c9b70fdd-1b1c-4c55-b4ad-6dff233c2996`). Elke amuletclip begint of eindigt daar, dus ze sluiten op elkaar aan.
+
+| map | Grok | frames | gebruik |
+| --- | --- | --- | --- |
+| `amulet_praten` | `88d7ba6c-ae87-442b-99cd-1dbbe66a9e96` | 73, lus | in de houding amulet: praat zacht met het amulet, knikjes; begint en eindigt in de houding, ook heen en terug te spelen |
+| `amulet_bestuderen` | heen `58639905-c97d-4d20-bb94-dfab2aec9cc8`, terug `fa2e06f6-691c-4421-8b46-894858483f3e` | 99, een keer | van de houding amulet: in een hand omhoog, bestuderend (piekbeeld `ceb8307b-3958-45ef-ab8c-a7fcddd1fdf2`), tevreden knikje, terug naar de houding |
+| `amulet_ritueel` | `944e56ef-7b31-48c8-b6e8-7fea6cc6a02f` | 73, een keer | van de houding amulet: ogen dicht, amulet naar de lippen, hoofd iets achterover, handen open naar voren (het loslaten), kalebas weer in de hand, eindigt in haar rusthouding (`idle_00`) |
+
+- **Het amulet is groen** (#00FF00) in de frames: het spel tekent het echte item eroverheen. Waar het per beeld zit staat in
+  `karakters/shani/amulet.json` ([x, y, breedte] in doekpixels, `null` als het niet te zien is; gespiegeld: x wordt 299 - x).
+  Eerst het groen wegwerken (bijvoorbeeld de groene pixels transparant maken bij het laden, of het item er precies overheen).
+- **Het loslaten** in het ritueel: tot beeld 35 houdt ze het amulet, op beeld 36 schiet het groen in de clip omhoog (een
+  sprong van Grok): toon het groen daar niet meer en laat vanaf beeld 35 (positie in `amulet.json`) het item wegvliegen,
+  met de gloed in de kleur van de slang of schorpioen (in code, de clip heeft geen gloed). Vanaf beeld 38 zijn haar handen
+  open en leeg.
+- **Wat er nog ontbreekt:** een clip van haar rusthouding naar de houding amulet (twee pogingen in Grok bleven leeg). Tot
+  die er is: een korte crossfade (zoals `SHANI.xf`) van de rust naar `amulet_praten` beeld 0.
+- Ketenvoorbeeld (zo is het bedoeld): rust, (crossfade) amulet_praten, amulet_bestuderen, amulet_praten, amulet_ritueel, rust.

@@ -24,6 +24,7 @@ Amir en de mensen om hem heen die geen vijand zijn. Vijanden staan in `notities/
 | de waterdraagster | vrouw met kruik (The Raid, Stad 18) | `WD` | notities/multiplayer.md |
 | het kind met de vlinder | in de Water Court van Ishmul | `KIND` | notities/kind.md |
 | de arenameester (Mfalme Mchanga) | geeft de uitdaging in de arena (Stad 19) | `AM` | notities/arenameester.md |
+| Andre (codenaam) | de huurling die je inhuurt: dekt je rug met zijn schild, slaat zelf niet; pakket klaar, nog niet in het spel | (nog geen) | notities/andre.md |
 | Martine, de gifvrouw | de zeldzame quest met Nyoka en de droom (alleen de designer, Test 111) | `MT` | notities/martine.md |
 | de gids van The First Hunt | de Mkuki-ranger die voordoet | `MENTOR`, `GIDS` | notities/tutorial.md |
 | stadsvolk | dorpelingen op de stoep | `STAD_VOLK` | notities/stad.md |

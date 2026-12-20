@@ -3062,12 +3062,15 @@
         <button id="sbwachtweg">Weg</button>
       </div>
       <div class="row">
-        <label title="Bibi Shani, de kruidenvrouw (SHANI, notities/shani.md): idle, praten, aanbieden en lopen; E bij haar praat, de tweede E is een aanbod">Bibi Shani</label>
+        <label title="Bibi Shani, de kruidenvrouw (SHANI, notities/shani.md): idle, praten, aanbieden en lopen, en drie variaties (schenken, plank, boos); E bij haar praat, de tweede E is een aanbod">Bibi Shani</label>
         <button data-shani="zet" title="zet haar links van Amir neer, naar hem toe (idle)">Shani</button>
         <button data-shani="loop" title="ze loopt heen en weer (de loop op 0,8x), en blijft staan als je bij haar komt; nog een klik: weer stil">Shani: walk</button>
         <button data-shani="praat" title="ze praat met Amir (eerst terug naar de rusthouding, dan naar hem toe)">Shani: talk</button>
         <button data-shani="aanbod" title="ze biedt de kalebas aan (de aanbiedclip, met een plaagzin)">Shani: offer</button>
         <button data-shani="wacht" title="een stadswacht links van Amir en Shani ernaast, gespiegeld naar hem toe, pratend (zoals bij de poortwacht van de Water Court)">Shani: at guard</button>
+        <button data-shani="schenk" title="variatie: ze pakt een bakje van haar riem en schenkt uit haar kalebas (met het geluid), dan terug in rust">Shani: pour</button>
+        <button data-shani="schap" title="variatie: ze loopt met passen naar haar plank achter haar, pakt een potje en stopt het in haar mandje (thuis hangt die plank er echt)">Shani: shelf</button>
+        <button data-shani="boos" title="variatie: kalebas aan haar riem, vuisten in de zij en boos kijken, zoals naar het kind in de Water Court (met Child en Shani: walk doet ze het vanzelf als het kind langs rent)">Shani: angry</button>
         <button data-shani="weg">Weg</button>
       </div>
       <div class="row">
@@ -10060,6 +10063,7 @@ const STAD_19 = {
   start: -300,                                      // wordt onder de boog van de rechter zijpoort geklemd (arnKlem)
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
   vredig: true, geenEinde: true, dakRand: true,
+  andre: true,                                      // de knop Play as Andre: de huurling zelf besturen (ANDRE)
   doorval: true,                                    // twee keer omlaag: door de looprand naar de arenavloer (DOORVAL)
   arenaPlaat: { x: -2600 },                         // het midden van de plaat (ARN)
   arenaMeester: { arena: 1500 },                    // de arenameester, tussen de linker en de middelste beestenpoort (AM)
@@ -49464,8 +49468,19 @@ const SHANI = {
     idle:      { map: 'idle', idx: duIdx(0, 46), fps: 12, rust: [0] },
     praat:     { map: 'praat', idx: kivPP(0, 41), fps: 12, rust: [0] },          // heen en terug: geen naad
     aanbieden: { map: 'aanbieden', idx: duIdx(0, 111), fps: 12, rust: [0, 48, 106], vooruit: true },   // twee keer aanbieden per lus
-    loop:      { map: 'loop', idx: duIdx(0, 15), fps: 12 * 0.8, stop: [4, 8, 11] }   // 0,8x (Tom); stop: de voeten bij elkaar
+    loop:      { map: 'loop', idx: duIdx(0, 15), fps: 12 * 0.8, stop: [4, 8, 11] },   // 0,8x (Tom); stop: de voeten bij elkaar
+    // de variaties (Tom, 20-12-2026): een keer afspelen (een), van de rusthouding naar de rusthouding; lui geladen (shaniVarLaad).
+    // geluid: op dat beeld een geluid (shaniVarGeluid); h en ground: een eigen doek (bij schap komt het potje hoger)
+    schenk:    { map: 'schenk', idx: duIdx(0, 115), fps: 12, rust: [0, 115], een: true, geluid: { 20: 'giet', 100: 'zucht' } },   // een bakje van de riem, schenken uit de kalebas, terug
+    boos:      { map: 'boos', idx: duIdx(0, 109), fps: 12, rust: [0, 109], een: true, geluid: { 4: 'boos', 72: 'zucht' } },      // kalebas aan de riem, vuisten in de zij, boos kijken (naar het kind), dan laat ze het gaan
+    schap:     { map: 'schap', idx: duIdx(0, 203), fps: 12, rust: [0, 203], een: true, h: 441, ground: 422, geluid: { 6: 'neurie', 83: 'tik', 120: 'tik' } }   // met passen naar haar plank, een potje pakken, in haar mandje, terug
   },
+  // wanneer de variaties komen: in rust elke `elke` s een knikker uit de zak van haar plek (null: niets, gewoon rust); schap
+  // alleen thuis (daar hangt haar plank, `plank`: in wereld boven de vloer en breed in Amir). Boos: komt het kind (KIND) zo
+  // dichtbij (Amir), dan uit de zak `boos` (sfeer) en daarna `wacht` s niet meer
+  var: { elke: [9, 16], zak: { huis: ['schap', 'schenk', 'schap', null], duka: ['schenk', null, null], dorp: ['schenk', null, null], sb: ['schenk', 'schap', null] },
+         boos: { dicht: 3.2, zak: [true, true, false], wacht: 20 },
+         plank: { dx: -40, h: 300, soort: 'kaal', seed: 1935 } },   // haar plank thuis: dx vanaf waar ze staat (SHANI.huis.dx), h de bovenkant in wereld
   pas: 14.9,          // doekpixels per loopbeeld, gemeten aan de staande voet (tools/shani_knip.py): de vooruitgang
   terugFps: 24,       // terug naar de rusthouding: zo snel loopt de clip (de kortste kant op; aanbieden altijd vooruit)
   xf: 0.22,           // de crossfade tussen de loop (zijaanzicht) en de rest (driekwart)
@@ -49497,15 +49512,22 @@ const SHANI_ZEG = {
 };
 const shani = { lv: null, plek: null, naar: undefined, x: 0, h: 0, flip: false, anim: 'idle', p: 0, na: null, a: 0,
   dir: -1, staanT: 0, halfGehad: false, gesprek: null, laatstePraat: -99, vorigPraat: false, wilFlip: null, zeg: '', zegT: 0, xfImg: null, xfT: 0, xfFlip: false,
-  wisselT: 0, syncT: 0, poortT: 0, sb: null, ctx: '' };
+  wisselT: 0, syncT: 0, poortT: 0, sb: null, ctx: '', xfDim: null, varT: 6, boosT: 0 };
 function shaniLaad(){
   if (SHANI.frames) return;
   SHANI.frames = {};
   for (const k in SHANI.anims){
-    const A = SHANI.anims[k]; if (SHANI.frames[A.map]) continue;
+    const A = SHANI.anims[k]; if (SHANI.frames[A.map] || A.een) continue;   // de variaties pas als ze nodig zijn (shaniVarLaad)
     SHANI.frames[A.map] = [];
     for (const i of new Set(A.idx)) SHANI.frames[A.map][i] = zetBron(new Image(), SHANI.dir + A.map + '/' + A.map + '_' + pad2(i) + '.png', () => {});
   }
+}
+// een variatie laden (een keer); geeft true als al zijn beelden er zijn
+function shaniVarLaad(k){
+  const A = SHANI.anims[k]; if (!A || !SHANI.frames) return false;
+  let F = SHANI.frames[A.map];
+  if (!F){ F = SHANI.frames[A.map] = []; for (const i of A.idx) F[i] = zetBron(new Image(), SHANI.dir + A.map + '/' + A.map + '_' + pad2(i) + '.png', () => {}); }
+  return A.idx.every(i => imgReady(F[i]));
 }
 // bij het laden van een level: haar kamer (Ishmul), of een winkel in Co-op (The Dye Yard, The Raid)
 function shaniLaadLevel(lv){
@@ -49522,7 +49544,8 @@ function shaniBeeld(anim, nr){
 }
 // een andere clip, vanaf zijn begin (de rusthouding); xf: met een crossfade van wat er stond
 function shaniWissel(anim, xf){
-  if (xf){ shani.xfImg = shaniBeeld(shani.anim, shaniFrameNr()); shani.xfT = shani.wisselT = xf; shani.xfFlip = shani.flip; }
+  if (xf){ const O = SHANI.anims[shani.anim]; shani.xfImg = shaniBeeld(shani.anim, shaniFrameNr()); shani.xfT = shani.wisselT = xf; shani.xfFlip = shani.flip; shani.xfDim = [O.h || SHANI.h, O.ground || SHANI.ground]; }
+  if (shani.anim === 'schenk' && anim !== 'schenk') shaniGietStop();
   shani.anim = anim; shani.p = 0;
 }
 // het dichtste rustbeeld (als plek in idx) en de kant op: { pos, kant } (kant 1 vooruit, -1 achteruit)
@@ -49544,7 +49567,7 @@ function shaniDraai(){ if (shani.wilFlip != null && shani.anim !== 'loop') shani
 function shaniAnimStap(dt){
   if (shani.xfT > 0) shani.xfT = Math.max(0, shani.xfT - dt);
   const A = SHANI.anims[shani.anim], n = A.idx.length, wil = shani.na || shani.anim;
-  const draai = shani.anim !== 'loop' && shani.wilFlip != null && shani.wilFlip !== shani.flip;   // omdraaien (spiegelen) ook alleen in rust
+  const draai = shani.anim !== 'loop' && !A.een && shani.wilFlip != null && shani.wilFlip !== shani.flip;   // omdraaien (spiegelen) ook alleen in rust, nooit midden in een variatie
   if (wil !== shani.anim || draai){
     if (shani.anim === 'loop'){                      // uit de loop: op het eerstvolgende beeld met de voeten bij elkaar
       const oud = Math.floor(shani.p); shani.p += dt * A.fps;
@@ -49552,13 +49575,50 @@ function shaniAnimStap(dt){
       shani.p %= n;
       return true;
     }
+    if (A.een){                                      // een variatie: vlot afmaken (geen geluid meer), dan pas wisselen
+      if (shani.anim === 'schenk') shaniGietStop();
+      shani.p += A.fps * 2.5 * dt;
+      if (shani.p >= n - 1){ shaniWissel(wil, 0.12); shaniDraai(); }
+      return false;
+    }
     const r = shaniNaRust(), v = (A.vooruit ? A.fps * 1.5 : SHANI.terugFps) * dt;
     if (!r || v >= r.d){ if (r) shani.p = r.pos; shaniWissel(wil, wil === 'loop' ? SHANI.xf : 0.1); shaniDraai(); return false; }
     shani.p = ((shani.p + r.kant * v) % n + n) % n;
     return false;
   }
+  if (A.een){                                        // een variatie: een keer, met zijn geluiden; aan het eind weer rust
+    const oud = Math.floor(shani.p); shani.p += dt * A.fps;
+    for (let k = oud + 1; k <= Math.min(n - 1, Math.floor(shani.p)); k++) if (A.geluid && A.geluid[k]) shaniVarGeluid(A.geluid[k]);
+    if (shani.p >= n - 1){ const was = shani.anim; shaniWissel('idle', 0.12); if (shani.na === was) shani.na = 'idle'; }
+    return false;
+  }
   shani.p = (shani.p + dt * A.fps) % n;
   return shani.anim === 'loop';
+}
+// is ze met een variatie bezig (of wil ze er een beginnen)?
+function shaniVarBezig(){ const N = shani.na && SHANI.anims[shani.na]; return !!(SHANI.anims[shani.anim].een || (N && N.een)); }
+// in rust: soms een variatie uit de zak van deze plek (SHANI.var); alleen als hij geladen is (anders nu laden, de volgende keer)
+function shaniVarStap(dt, plek){
+  if (shaniVarBezig() || shani.gesprek || shaniWaar.mijnUI || shani.anim !== 'idle') return;
+  const Z = SHANI.var.zak[plek]; if (!Z) return;
+  for (const k of new Set(Z)) if (k) shaniVarLaad(k);
+  if ((shani.varT -= dt) > 0) return;
+  shani.varT = shaniRnd(SHANI.var.elke[0], SHANI.var.elke[1]);
+  const k = shaniZak('var_' + plek, Z);
+  if (k && shaniVarLaad(k)) shani.na = k;
+}
+// boos naar het kind (KIND): komt het rennend langs, dan kijkt ze het boos na (Tom, 20-12-2026). Geeft true als ze begint
+function shaniBoosKind(dt){
+  if (shani.boosT > 0) shani.boosT -= dt;
+  if (typeof kind === 'undefined' || !kind || !kindAan() || kindBed()) return false;
+  const B = SHANI.var.boos, d = kind.x - shani.x;
+  if (Math.abs(d) > B.dicht * 2 * CHAR_H * nowScale()) return false;
+  if (!shaniVarLaad('boos') || shani.boosT > 0 || shaniVarBezig() || shani.gesprek || shaniWaar.mijnUI) return false;
+  if (Math.abs(d) > B.dicht * CHAR_H * nowScale()) return false;
+  shani.boosT = B.wacht;
+  if (!shaniZak('boos', B.zak)) return false;
+  shani.na = 'boos'; shani.wilFlip = d > 0; shani.staanT = Math.max(shani.staanT, 0.5);
+  return true;
 }
 // haar loopsnelheid in wereld per s: de staande voet (pas doekpixels per beeld) op haar maat op het scherm
 function shaniV(){ const A = SHANI.anims.loop; return SHANI.pas * (CHAR_H * nowScale() * SHANI.tall / SHANI.fig) * A.fps; }
@@ -49608,11 +49668,12 @@ function shaniNaar(plek){
 }
 function shaniZetNu(plek){
   shani.plek = plek || null; shani.naar = undefined; shani.gesprek = null; shani.xfT = 0; shani.zeg = ''; shani.zegT = 0;
-  if (!plek) return;
+  if (!plek){ shaniGietStop(); return; }
   shaniLaad();
   const P = shaniPlaats(plek); if (!P){ shani.plek = null; return; }
   shani.x = P.x; shani.h = P.h; shani.flip = P.flip; shani.wilFlip = P.flip; shani.a = 0; shani.anim = 'idle'; shani.p = 0; shani.na = 'idle';
   shani.staanT = plek === 'dorp' ? 0.8 : 0; shani.dir = -1; shani.halfGehad = false; shani.poortT = shaniRnd(1, 3);
+  shani.varT = shaniRnd(4, 8); shani.xfDim = null; shaniGietStop();
 }
 // ---- de host beslist ----
 function shaniZak(naam, lijst){ return kivZak('shani_' + naam, lijst); }
@@ -49714,8 +49775,9 @@ function shaniStap(dt){
   if (shani.plek === 'dorp') return shaniDorpStap(dt);
   if (shani.plek === 'poort') return shaniPoortStap(dt);
   if (shani.plek === 'sb' && shani.sb && shani.sb.pad) return shaniDorpStap(dt, shani.sb.pad);
-  const P = shaniPlaats(shani.plek); if (P){ shani.x = P.x; shani.h = P.h; shani.wilFlip = P.flip; }
-  shani.na = 'idle'; shaniAnimStap(dt);
+  const P = shaniPlaats(shani.plek); if (P){ shani.x = P.x; shani.h = P.h; if (!shaniVarBezig()) shani.wilFlip = P.flip; }
+  if (!shaniVarBezig()) shani.na = 'idle';
+  shaniVarStap(dt, shani.plek); shaniAnimStap(dt);
 }
 // lopen naar x (wereld), met de loop; geeft true als ze er is
 function shaniLoopNaar(dt, x){
@@ -49733,12 +49795,14 @@ function shaniLoopNaar(dt, x){
 // iemand bij haar, dan blijft ze staan en kijkt ze hem aan
 function shaniDorpStap(dt, pad){
   const P = pad || SHANI.dorp.pad, bij = shaniIemandBij();
+  shaniBoosKind(dt);
+  if (shaniVarBezig()){ shaniAnimStap(dt); shani.staanT = Math.max(shani.staanT, 0.4); return; }   // een variatie (of boos): eerst afmaken
   if (bij != null){
     shani.na = 'idle'; shani.wilFlip = bij > shani.x; shaniAnimStap(dt);
     shani.staanT = Math.max(shani.staanT, SHANI.dorp.stil[0]);
     return;
   }
-  if (shani.staanT > 0){ shani.na = 'idle'; shani.wilFlip = null; shaniAnimStap(dt); if (shani.anim === 'idle') shani.staanT -= dt; return; }
+  if (shani.staanT > 0){ shani.na = 'idle'; shani.wilFlip = null; shaniVarStap(dt, pad ? 'sb' : 'dorp'); shaniAnimStap(dt); if (shani.anim === 'idle' && !shaniVarBezig()) shani.staanT -= dt; return; }
   const doel = shani.dir < 0 ? P.l : P.r, midden = (P.l + P.r) / 2;
   const voor = shani.x;
   if (shaniLoopNaar(dt, doel)){
@@ -49783,14 +49847,15 @@ function shaniTeken(groundY, scale, cx){
   const voet = groundY - shani.h * scale + 0.02 * A;
   ctx.save(); ctx.globalAlpha *= shani.a;
   zonEllips(nx, voet, 0.2 * A, 0.025 * A, 1, SHANI.tall * A, shani.x, shani.h);   // ZON_ELLIPS
-  const teken = (im, f, al) => { ctx.save(); ctx.translate(nx, voet); if (f) ctx.scale(-1, 1); ctx.globalAlpha *= al;
-    ctx.drawImage(im, -SHANI.ax * k, -SHANI.ground * k, SHANI.w * k, SHANI.h * k); ctx.restore(); };
+  const D = SHANI.anims[shani.anim], dh = D.h || SHANI.h, dg = D.ground || SHANI.ground;   // een clip met een eigen doek (schap)
+  const teken = (im, f, al, h, g) => { ctx.save(); ctx.translate(nx, voet); if (f) ctx.scale(-1, 1); ctx.globalAlpha *= al;
+    ctx.drawImage(im, -SHANI.ax * k, -g * k, SHANI.w * k, h * k); ctx.restore(); };
   const xf = shani.xfT > 0 && shani.xfImg ? shani.xfT / shani.wisselT : 0;
-  teken(fr, shani.flip, 1 - xf * 0.999);
-  if (xf) teken(shani.xfImg, shani.xfFlip, xf);
+  teken(fr, shani.flip, 1 - xf * 0.999, dh, dg);
+  if (xf){ const xd = shani.xfDim || [SHANI.h, SHANI.ground]; teken(shani.xfImg, shani.xfFlip, xf, xd[0], xd[1]); }
   ctx.restore();
   const lw = SHANI.w * k, lx = shani.flip ? nx + SHANI.ax * k - lw : nx - SHANI.ax * k;   // het licht op haar (PLICHT), zoals bij de wacht
-  persLicht(fr, lx, voet - SHANI.ground * k, lw, SHANI.h * k, shani.flip, shani.x, shani.h, SHANI.tall * A, groundY, scale, cx, shani.a);
+  persLicht(fr, lx, voet - dg * k, lw, dh * k, shani.flip, shani.x, shani.h, SHANI.tall * A, groundY, scale, cx, shani.a);
   // haar naam, en wat ze zegt (of de hint)
   let nh = 0;
   if (typeof mpNaamBak === 'function'){
@@ -49822,6 +49887,7 @@ function sbShani(wat){
   if (wat === 'zet' || !shani.plek){ shani.sb = { x: Math.round(playerX() - 1.6 * A), h: ph, flip: true }; shaniZetNu('sb'); }
   if (wat === 'loop'){ const x = shani.x; shani.sb.pad = shani.sb.pad ? null : { l: Math.round(x - 2.5 * A), r: Math.round(x + 0.5 * A) }; shani.staanT = 0; shani.dir = -1; }
   if (wat === 'praat' || wat === 'aanbod') shaniGesprek(wat === 'aanbod', playerX());
+  if (SHANI.anims[wat] && SHANI.anims[wat].een){ shaniVarLaad(wat); shani.na = wat; shani.varT = 99; }   // een variatie (die van de zak wacht even)
   if (wat === 'wacht'){                              // een wacht (rol sbpoort) links van Amir en zij gespiegeld naar hem toe
     if (!level.stadswachten) level.stadswachten = [];
     level.stadswachten = level.stadswachten.filter(q => q.rol !== 'sbpoort');
@@ -51167,11 +51233,12 @@ const SHANI_STEM = {
   dir: 'sounds/shani/', vol: 0.9,
   groet: ['groet_snakefood', 'groet_altijd'], aanbod: ['aanbod_dawa', 'aanbod_nietdokter'], koop: ['koop_later', 'koop_sawa'],
   geengoud: ['geengoud'], afscheid: ['afscheid'], lach: ['lach'], zucht: ['zucht'], neurie: ['neurie'],
+  boos: ['boos_watchout'],     // boos naar het kind (variatie boos), Tom 20-12-2026
   tekst: {
     groet_snakefood: 'Mm? You look like snake food.', groet_altijd: 'Shani is here. Always, somewhere.',
     aanbod_dawa: 'Dawa for every bite. Choose.', aanbod_nietdokter: 'Not a doctor. But I have my ways.',
     koop_later: 'Hehe. You will thank me later.', koop_sawa: 'Sawa sawa. Go, go.',
-    geengoud: 'Come back with heavier pockets.', afscheid: 'Go well. Watch the grass.'
+    geengoud: 'Come back with heavier pockets.', afscheid: 'Go well. Watch the grass.', boos_watchout: 'Watch out!'
   },
   sfeer: [14, 30],             // zoveel s tussen haar neuriën, lachje of zucht, als je bij haar in de buurt bent
   sfeerZak: ['neurie', 'neurie', 'lach', 'zucht'],   // in rust (lopend neuriet ze altijd)
@@ -51201,6 +51268,55 @@ function shaniStem(moment, wolk){
   return n;
 }
 function shaniPraatNu(){ return !!(shaniStemNu && !shaniStemNu.paused && !shaniStemNu.ended); }
+// ---- de geluiden van haar variaties (SHANI.anims[..].geluid) ----
+// giet: het schenken uit de kalebas, gemaakt met ruis (een bandpass die klokt, zoals een straaltje in een bakje); tik: een
+// potje dat ergens tegenaan tikt; de rest is haar stem (SHANI_STEM: neurie, zucht, boos). Alleen als je dichtbij bent.
+const SHANI_GELUID = { giet: { duur: 4, vol: 0.16, f: 1500, klok: 7 }, tik: { vol: 0.12, f: [2300, 3460] } };
+let shaniGiet = null, shaniRuisBuf = null;
+function shaniVarVol(){
+  if (!shani.plek || shani.a <= 0.05 || binnenBij(world) !== binnenBij(shani.x)) return 0;
+  const d = Math.abs(world - shani.x) / (CHAR_H * nowScale());
+  return Math.max(0, Math.min(1, 1.2 - d / SHANI_STEM.bij)) * shani.a;
+}
+function shaniVarGeluid(n){
+  const v = shaniVarVol(); if (v <= 0) return;
+  if (n === 'giet') return shaniGietStart(v);
+  if (n === 'tik') return shaniTik(v);
+  if (SHANI_STEM[n] && SHANI_STEM[n].length && (n === 'boos' || !shaniPraatNu())) shaniStem(n, n === 'boos');   // boos: ook in haar wolkje
+}
+function shaniGietStart(v){
+  shaniGietStop();
+  if (!wantSound) return;
+  const ac = acLoopt(); if (!ac) return;
+  const G = SHANI_GELUID.giet, t0 = ac.currentTime + 0.01, eind = t0 + G.duur;
+  if (!shaniRuisBuf){ shaniRuisBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = shaniRuisBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const n = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain(), tr = ac.createGain();
+  n.buffer = shaniRuisBuf; n.loop = true; bp.type = 'bandpass'; bp.Q.value = 3.5;
+  bp.frequency.setValueAtTime(G.f * 1.25, t0); bp.frequency.linearRampToValueAtTime(G.f * 0.8, eind);   // het bakje loopt vol: de toon zakt
+  lfo.frequency.value = G.klok; lg.gain.value = G.f * 0.35; lfo.connect(lg); lg.connect(bp.frequency);   // klokken
+  tr.gain.value = 0.5; const lfo2 = ac.createOscillator(); lfo2.frequency.value = G.klok * 1.7; const lg2 = ac.createGain(); lg2.gain.value = 0.35; lfo2.connect(lg2); lg2.connect(tr.gain);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(G.vol * v, t0 + 0.25);
+  g.gain.setValueAtTime(G.vol * v, eind - 0.6); g.gain.exponentialRampToValueAtTime(0.0001, eind);
+  n.connect(bp); bp.connect(tr); tr.connect(g); g.connect(ac.destination);
+  n.start(t0); lfo.start(t0); lfo2.start(t0); n.stop(eind + 0.05); lfo.stop(eind + 0.05); lfo2.stop(eind + 0.05);
+  shaniGiet = { g, n, lfo, lfo2, ac };
+}
+function shaniGietStop(){
+  if (!shaniGiet) return;
+  const { g, n, lfo, lfo2, ac } = shaniGiet; shaniGiet = null;
+  try { const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15); n.stop(t + 0.2); lfo.stop(t + 0.2); lfo2.stop(t + 0.2); } catch (e) {}
+}
+function shaniTik(v){
+  if (!wantSound) return;
+  const ac = acLoopt(); if (!ac) return;
+  const T = SHANI_GELUID.tik, t0 = ac.currentTime + 0.005;
+  for (const f of T.f){
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f * (0.97 + Math.random() * 0.06);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(T.vol * v, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+    o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.16);
+  }
+}
 // verkoopt ze hier? Alleen in Co-op (daar is de winkelstaat), niet in het Duel
 function shaniVerkoopt(){ return !!(typeof pvp !== 'undefined' && pvp && pvp.coop && !pvp.dw && shani.plek && shani.plek !== 'sb'); }
 // kun je nu bij haar iets kopen? Dan zegt haar wolkje "[E] Trade" en opent de eerste E haar riem (Tom, 20-12-2026: zo
@@ -54645,6 +54761,213 @@ function amNaTeken(groundY, scale, cx){
   }
 }
 
+// ---- Andre spelen: de huurling zelf besturen in de arena (MVP, Stad 19, ANDRE) ----
+// Een proef om alle animaties van Andre (karakters/andre/, notities/andre.md) in het spel te zien. In een level met
+// `andre: true` (Stad 19) staat linksboven de knop "Play as Andre": dan bestuur je Andre in plaats van Amir. Amir blijft
+// onzichtbaar op dezelfde plek staan (exeAmirWeg), zodat de camera, de arenaklem en de vloer gewoon van hem komen:
+// elk beeld neemt Andre de plek van Amir over (`world`, met de klem van vorig beeld erin) en zet daarna zijn eigen plek
+// terug in `world`. De toetsen vangt `andreToets` in de capture-fase af, voor alle andere luisteraars, zodat Amir niets
+// doet; Escape gaat gewoon door naar het pauzemenu. De frames laden pas als je Andre kiest (`andreLaad`), de json al bij
+// het level (`andreLaadLevel`). Elk frame speelt op zijn eigen `ms` uit andre.json, niet op een vaste fps.
+const ANDRE = {
+  dir: 'karakters/andre/',
+  tall: 1.2,            // zo hoog als Amir keer dit, van zool tot kruin
+  fig: 410,             // zool tot kruin in de frames (idle_00: voeten op ground 568, kruin rond 158)
+  v: { loop: 0.95, ren: 2.4, renA: 2.2, lucht: 1.6 },   // looptempo in Amir per seconde (lucht: sturen tijdens een sprong)
+  g: 7.5,               // zwaartekracht van de sprong, Amir per s^2
+  hoog: { sprA: 0.6, sprH: 1.1 },   // hoe hoog de sprong gaat, in Amir
+  tik: 170,             // ms: spatie langer vast dan dit is de hoge sprong (sprH)
+  lucht: 3,             // de laatste zoveel frames van de afzet zijn de lucht
+  tempos: [0.25, 0.5, 0.75, 1, 1.5, 2],
+  lussen: ['idle', 'loop', 'ren', 'gvrij', 'renA']
+};
+let andreData = null, andreJsonBezig = false, andreImgs = null, andreAan = false, andreS = null, andreKnop = null;
+function andreLevel(){ return !!(level && level.andre && running && !sandbox && !pvp); }
+function andreAanNu(){ return andreAan && andreLevel() && !!andreS; }
+function andreLaadLevel(lv){
+  if (!lv || !lv.andre) return;
+  laadNodig('andre');
+  if (andreData || andreJsonBezig) return;
+  andreJsonBezig = true;
+  fetch(ANDRE.dir + 'andre.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => { andreData = d; }).catch(e => console.warn('ontbreekt: ' + ANDRE.dir + 'andre.json', e))
+    .then(() => { andreJsonBezig = false; });
+}
+function andreLaad(){
+  if (andreImgs || !andreData) return;
+  laadNodig('andre');
+  andreImgs = {};
+  for (const k in andreData.anims) andreImgs[k] = andreData.anims[k].frames.map((_, i) => loadAny([ANDRE.dir + k + '/' + k + '_' + pad2(i) + '.png']));
+}
+function andreVrij(){ andreImgs = null; andreAan = false; andreS = null; }   // laadVrij: niet meer nodig na het level
+function andreKlaar(){
+  if (!andreImgs) return 0;
+  let n = 0, t = 0;
+  for (const k in andreImgs) for (const im of andreImgs[k]){ t++; if (imgReady(im) || (im.complete && !im.naturalWidth)) n++; }
+  return t ? n / t : 0;
+}
+// de knop linksboven: kiezen tussen Andre en Amir
+function andreKnopZet(){
+  const zien = andreLevel() && !paused;
+  if (!andreKnop){
+    if (!zien) return;
+    andreKnop = document.createElement('button');
+    andreKnop.id = 'andreknop';
+    andreKnop.style.cssText = 'position:fixed;left:12px;top:72px;z-index:30;padding:6px 12px;font:600 14px system-ui,sans-serif;' +
+      'color:#f4e6c8;background:rgba(40,28,18,0.82);border:1px solid #b8925a;border-radius:6px;cursor:pointer';
+    andreKnop.addEventListener('click', e => { e.preventDefault(); andreKnop.blur(); andreWissel(); });
+    document.body.appendChild(andreKnop);
+  }
+  andreKnop.style.display = zien ? '' : 'none';
+  if (!zien) return;
+  const k = andreKlaar();
+  const tekst = andreAan && !andreS ? 'Loading Andre ' + Math.round(k * 100) + '%' : andreAan ? 'Back to Amir' : 'Play as Andre';
+  if (andreKnop.textContent !== tekst) andreKnop.textContent = tekst;
+}
+function andreWissel(){
+  if (!andreLevel()) return;
+  if (andreAan){ andreAan = false; andreS = null; return; }
+  if (!andreData){ andreLaadLevel(level); flashHint('Andre is still loading'); return; }
+  andreLaad(); andreAan = true;
+  for (const k in keys) keys[k] = false;         // Amir laat alles los
+  autoRen = 0; autoSprint = false;
+}
+function andreBouw(){
+  andreS = { lv: level, x: world, off: 0, face: facing < 0 ? -1 : 1, armed: false, anim: 'idle', fr: 0, t: 0, rev: false,
+             y: 0, vy: 0, lucht: false, vx: 0, spr: null, held: {}, pauze: false, tempo: 3, label: false };
+}
+function andreFrames(a){ return andreData.anims[a].frames; }
+function andreZet(a, rev = false){ const s = andreS; s.anim = a; s.rev = rev; s.fr = rev ? andreFrames(a).length - 1 : 0; s.t = 0; }
+function andreLus(){ return ANDRE.lussen.includes(andreS.anim); }
+// een frame verder; aan het eind van een animatie de overgang
+function andreVolgende(){
+  const s = andreS, F = andreFrames(s.anim), n = F.length;
+  if (s.anim === 'sprA' || s.anim === 'sprH'){
+    if (s.fr < n - 1){ s.fr++; if (s.fr === n - ANDRE.lucht && !s.lucht) andreAfzet(); }
+    return;                                       // het laatste frame blijft staan tot de landing
+  }
+  if (s.rev){ if (s.fr > 0){ s.fr--; return; } }
+  else if (s.fr < n - 1){ s.fr++; return; }
+  if (andreLus()){ s.fr = 0; return; }
+  andreKlaarMet(s.anim);
+}
+function andreKlaarMet(a){
+  const s = andreS;
+  if (a === 'pak'){ s.armed = !s.rev; andreZet(s.armed ? 'gvrij' : 'idle'); return; }
+  if (a === 'duw'){ s.x += s.off; s.off = 0; }   // de duw is af: de verschuiving hoort nu bij zijn plek
+  if (a === 'sprL'){ andreZet('sprO'); return; }
+  s.armed = true; andreZet('gvrij');              // na elke actie (en na een sprong, ook van buiten gevecht) de vechthouding
+}
+// het moment dat hij loskomt: de eerste van de laatste drie frames van de afzet
+function andreAfzet(){
+  const s = andreS, h = ANDRE.hoog[s.anim] || 0.6;   // y en vy in Amir
+  s.lucht = true; s.vy = Math.sqrt(2 * ANDRE.g * h); s.y = 0;
+}
+// de verschuiving van de schildduw: rootX is de afstand vanaf het begin, in framepixels (negatief is naar voren, links)
+function andreDuwOff(scale){
+  const s = andreS; if (s.anim !== 'duw') return 0;
+  const f = andreFrames('duw')[s.fr], k = CHAR_H * scale * ANDRE.tall / ANDRE.fig;
+  return (f.rootX || 0) * k * (s.face < 0 ? 1 : -1);
+}
+function andreStap(dt){
+  andreKnopZet();
+  if (!andreAan || !andreLevel()){ if (andreS) andreS = null; return; }
+  if (!andreS){ if (andreData && andreImgs && imgReady(andreImgs.idle[0]) && andreKlaar() >= 1) andreBouw(); else return; }
+  const s = andreS, scale = nowScale(), A = CHAR_H * scale;
+  s.x = world - s.off;                            // de plek van Amir, met wat de arena of een muur er vorig beeld van maakte
+  if (s.pauze){ world = s.x + s.off; return; }
+  const d = dt * ANDRE.tempos[s.tempo];
+  const links = !!s.held.l, rechts = !!s.held.r, dir = links === rechts ? 0 : links ? -1 : 1;
+  // de keuze van de lus: lopen, rennen of staan, met of zonder wapens
+  if (andreLus()){
+    const want = s.armed ? (dir ? 'renA' : 'gvrij') : dir ? (s.held.shift ? 'ren' : 'loop') : 'idle';
+    if (want !== s.anim) andreZet(want);
+    if (dir) s.face = dir;
+    if (dir) s.x += dir * ANDRE.v[want] * A * d;
+  }
+  // de sprong: kort tikken is sprA, langer vasthouden in het eerste frame wordt sprH
+  if (s.anim === 'sprA' && s.fr === 0 && s.spr && s.held.spatie && !s.lucht){
+    s.spr.t += d * 1000;
+    if (s.spr.t >= ANDRE.tik){ const t = s.t; andreZet('sprH'); s.t = t; s.spr = null; }
+  }
+  if (s.lucht){
+    if (dir){ s.face = dir; s.x += dir * ANDRE.v.lucht * A * d; }
+    s.vy -= ANDRE.g * d; s.y += s.vy * d;
+    if (s.y <= 0 && s.vy < 0){ s.y = 0; s.vy = 0; s.lucht = false; s.spr = null; andreZet('sprL'); }
+  }
+  // de klok van de animatie: elk frame zijn eigen ms
+  s.t += d * 1000;
+  for (let i = 0; i < 64; i++){
+    const F = andreFrames(s.anim), ms = F[s.fr].ms || 100;
+    if (s.t < ms) break;
+    if ((s.anim === 'sprA' || s.anim === 'sprH') && s.fr === F.length - 1){ s.t = ms; break; }   // in de lucht: het laatste frame vasthouden
+    s.t -= ms; andreVolgende();
+  }
+  s.off = andreDuwOff(scale);
+  world = s.x + s.off; facing = s.face;          // Amir (onzichtbaar) en de camera volgen Andre
+}
+// de toetsen: in de capture-fase, voor de andere luisteraars, zodat Amir niets doet
+function andreToetsNaam(e){
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') return 'l';
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') return 'r';
+  if (e.key === 'Shift') return 'shift';
+  if (e.key === ' ') return 'spatie';
+  return null;
+}
+function andreToets(e){
+  if (!andreAanNu() || paused || makerOpen || e.key === 'Escape' || e.key === METER.toets || typing(e)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const s = andreS, naam = andreToetsNaam(e);
+  if (e.type === 'keyup'){ if (naam) s.held[naam] = false; return; }
+  if (naam) s.held[naam] = true;
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k === 'p'){ s.pauze = !s.pauze; return; }
+  if (k === '.'){ if (s.pauze){ s.t = 0; andreVolgende(); s.off = andreDuwOff(nowScale()); world = s.x + s.off; } return; }
+  if (k === '[' || k === ']'){ s.tempo = Math.max(0, Math.min(ANDRE.tempos.length - 1, s.tempo + (k === '[' ? -1 : 1))); flashHint('Andre ' + ANDRE.tempos[s.tempo] + 'x'); return; }
+  if (k === 'h'){ s.label = !s.label; return; }
+  if (s.pauze || !andreLus()) return;            // tijdens een actie, een sprong of de pauze geen nieuwe actie
+  if (k === 'q'){ if (s.armed) andreZet('pak', true); else andreZet('pak'); return; }
+  if (naam === 'spatie'){ andreZet('sprA'); s.spr = { t: 0 }; s.lucht = false; return; }
+  if (!s.armed) return;
+  const actie = { '1': 'hit', '2': 'duw', '3': 'bangB', '4': 'brul' }[k];
+  if (actie){ andreZet(actie); s.off = 0; }
+}
+addEventListener('keydown', andreToets, true);
+addEventListener('keyup', andreToets, true);
+addEventListener('blur', () => { if (andreS) andreS.held = {}; });
+// tekenen: op de laag van de dorpsfiguren, net na de arenameester; Amir zelf is weg (exeAmirWeg)
+function andreTeken(groundY, scale, cx){
+  if (!andreAanNu()) return;
+  const s = andreS, L = andreImgs[s.anim], F = andreFrames(s.anim)[s.fr];
+  let im = L && L[s.fr];
+  if (!imgReady(im)) im = s.laatst; else s.laatst = im;   // nog niet binnen: het vorige frame laten staan
+  if (!imgReady(im)) return;
+  const D = andreData, A = CHAR_H * scale, k = A * ANDRE.tall / ANDRE.fig;
+  const nx = cx + (s.x + s.off - world), vloer = groundY - ph * scale;   // ph: de vloer onder Amir, die op dezelfde plek staat
+  const voet = vloer - s.y * A;
+  const lift = (F.liftY || 0) * k;               // het lijf zat in dit frame zoveel omlaag in het plaatje: weer optillen
+  // de schaduw: een zachte vlek onder hem, kleiner en lichter in de lucht
+  const sk = Math.max(0.3, 1 - s.y * 0.8);
+  ctx.save(); ctx.globalAlpha *= 0.55 * sk;
+  const sg = ctx.createRadialGradient(nx, vloer, 0, nx, vloer, 0.4 * A * sk);
+  sg.addColorStop(0, 'rgba(25,14,6,0.75)'); sg.addColorStop(0.55, 'rgba(25,14,6,0.4)'); sg.addColorStop(1, 'rgba(25,14,6,0)');
+  ctx.fillStyle = sg; ctx.translate(nx, vloer); ctx.scale(1, 0.13); ctx.translate(-nx, -vloer);
+  ctx.beginPath(); ctx.arc(nx, vloer, 0.4 * A * sk, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(nx, voet - lift);
+  if (s.face > 0) ctx.scale(-1, 1);              // de frames kijken naar links
+  ctx.drawImage(im, -D.ax * k, -D.ground * k, D.w * k, D.h * k);
+  ctx.restore();
+  if (s.label){
+    const n = andreFrames(s.anim).length, txt = s.anim + (s.rev ? ' (rev)' : '') + '  ' + s.fr + '/' + (n - 1) + '  ' + (F.ms || 0) + ' ms' +
+      (F.rootX ? '  rootX ' + F.rootX : '') + (F.liftY ? '  liftY ' + F.liftY : '') + '  ' + ANDRE.tempos[s.tempo] + 'x' + (s.pauze ? '  PAUSED' : '');
+    ctx.save(); ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center';
+    const ty = voet - lift - A * ANDRE.tall - 14, tw = ctx.measureText(txt).width + 12;
+    ctx.fillStyle = 'rgba(20,14,8,0.75)'; ctx.fillRect(nx - tw / 2, ty - 15, tw, 20);
+    ctx.fillStyle = '#f4e6c8'; ctx.fillText(txt, nx, ty);
+    ctx.restore();
+  }
+}
 // ---- Martine (codenaam), de gifvrouw: de quest als minimal viable product, alleen voor de designer (MT) ----
 // Een slangenvrouw met een bronzen halfmasker en de slang Nyoka om haar nek, in een donkere kelder vol groene gifmist
 // (karakters/martine/README.md, notities/martine.md). Alleen de designer ziet haar (ppDesigner, net als de kelder van
@@ -75118,7 +75441,7 @@ function exeZet(s, bew){
 }
 // tijdens de freeze is de echte Amir weg (de lagen tekenen hem); bij de steek is hij tijdens het knielen
 // nog te zien, maar zonder speer (die zit in de schildbandiet)
-function exeAmirWeg(){ return !!(exeVries && exeVries.exe && (exeVries.exe.bew !== 'knielen' || exeVries.exe.stok)) || murcPinBezet() || dukaAmirWeg() || rei2AmirWeg(); }   // de stokexecutie: Amir komt uit exeStokAmirTeken   // ook onder de pin van Murghtaan
+function exeAmirWeg(){ return !!(exeVries && exeVries.exe && (exeVries.exe.bew !== 'knielen' || exeVries.exe.stok)) || murcPinBezet() || dukaAmirWeg() || rei2AmirWeg() || andreAanNu(); }   // de stokexecutie: Amir komt uit exeStokAmirTeken   // ook onder de pin van Murghtaan
 function exeSpeerWeg(){ return !!(exeVries && exeVries.exe && exeVries.exe.bew === 'knielen' && !exeVries.exe.stop); }   // in de hitstop op de steek staat hij nog in zijn stootpose, met speer
 // een stap: de beweging die speelt (per frame zijn duur uit de json), en de overgangen
 function exeTick(s, dt){
@@ -79965,6 +80288,7 @@ function loop(now){
   if (dt > 0) wachtStap(dt);                      // de stadswacht van Ishmul (WACHT)
   if (dt > 0) shaniStap(dt);                      // Bibi Shani, de kruidenvrouw (SHANI)
   if (dt > 0) amStap(dt);                         // de arenameester van Stad 19 (AM)
+  andreStap(dt);                                  // Andre spelen in plaats van Amir (ANDRE, Stad 19); ook bij dt 0 voor de knop
   mtStap(dt);                                     // Martine, de gifvrouw (MT)
   raidStap();                                     // en de botsing van de stukken van The Raid (RAID)
   if (dt > 0) raidAnimStap(dt);                   // de poort, de kei en de tentflap van The Raid
@@ -80881,6 +81205,7 @@ function loop(now){
     wachtTeken(groundY, scale, cx);                // de stadswacht (level.stadswachten, WACHT): op dezelfde laag
     shaniTeken(groundY, scale, cx); shaniDeurTeken(groundY, scale, cx);   // Bibi Shani (SHANI): op dezelfde laag, en het wolkje bij haar deur
     amTeken(groundY, scale, cx);                   // de arenameester (Stad 19, AM): op dezelfde laag
+    andreTeken(groundY, scale, cx);                // Andre, als je hem speelt (ANDRE, Stad 19)
     mtTeken(groundY, scale, cx);                   // Martine en de mist achter haar, als ze achter Amir staat (MT)
     kivTempelTeken(groundY, scale, cx);            // Kivuli bij de tempel (The Raid): na de tempel, de hutten, het dorpsdecor en de wal, want hij wandelt door het dorp; achter de personages
 
@@ -84185,6 +84510,7 @@ function readLevel(txt){
                      ...(q.y != null ? { y: Number(q.y) } : {}), ...(q.praat === false ? { praat: false } : {}), ...(q.rol ? { rol: String(q.rol) } : {}) })) : undefined,
            // de dorpeling met de zak en de waterdraagster op een straat van de stad (Stad 18, zie volkStad)
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
+           andre: !!o.andre,                            // de knop Play as Andre: de huurling zelf besturen (ANDRE, Stad 19)
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
            arenaMeester: o.arenaMeester ? { arena: Number(o.arenaMeester.arena) || 1500, ...(o.arenaMeester.les ? { les: String(o.arenaMeester.les) } : {}) } : undefined,   // les: The Snake Pit (AM_LES)
@@ -84625,6 +84951,7 @@ function laadLevel(lv){
   drpLaadLevel(lv);                                // de dorpeling met de zak van The Raid (level.raidVolk)
   wdLaadLevel(lv);                                 // en de waterdraagster (WD)
   kindLaadLevel(lv);                               // het kind met de vlinder (level.kind, KIND)
+  andreLaadLevel(lv);                              // Andre spelen: de json; de frames pas als je hem kiest (level.andre, ANDRE)
   mtLaadLevel(lv);                                 // Martine, de gifvrouw (level.martine, MT; alleen de designer)
   wachtLaadLevel(lv);                              // de stadswacht van Ishmul (level.stadswachten, WACHT)
   shaniLaadLevel(lv);                              // Bibi Shani (SHANI): haar kamer, of een winkel in Co-op
@@ -84716,6 +85043,7 @@ function laadVrij(){
   if (zwmData && !nodig('zwm')){ delete zwmBank.lagen; zwmData = null; zwmBezig = false; zwmStem = null; }
   for (const k in jasBank) if (!nodig('jas:' + k)) delete jasBank[k];   // Jasusi: per set
   bruVrij(nodig('bru'));
+  if (!nodig('andre')) andreVrij();               // Andre spelen (ANDRE): de frames weg buiten Stad 19
   if (!nodig('mt')) mtVrij();                      // Martine: haar bitmaps en alles wat voor de kelder gebakken is (MT)
   murVrij(nodig('mur'));                           // Murghtaan: frames weg als hij niet meer nodig is                           // Brutus: frames en geluid weg als hij niet meer nodig is
   if (exeData && !nodig('exe')){ delete schbBank.executie; exeData = null; exeBezig = false; }
@@ -99187,7 +99515,9 @@ const MP_ISHMUL_LEVEL = (() => {
   lv.binnen.push({ gevel: SHANI.huis.gevel, shani: true, r: SK.r, l: SK.l, deur: SK.r - 150,
                    ramen: [ { x: SK.r - 560, h: 420 } ], palen: [ { x: SK.l + 1060, h: 0 } ],
                    planken: [ { x: SK.l + 300, h: 380, soort: 'touw', seed: 1931 }, { x: SK.l + 330, h: 250, soort: 'kaal', seed: 1932 },
-                              { x: SK.l + 900, h: 380, soort: 'kaal', seed: 1933 }, { x: SK.r - 900, h: 360, soort: 'touw', seed: 1934 } ] });
+                              { x: SK.l + 900, h: 380, soort: 'kaal', seed: 1933 }, { x: SK.r - 900, h: 360, soort: 'touw', seed: 1934 },
+                              // de plank waar ze in de variatie schap een potje vanaf pakt (SHANI.var.plank), vlak achter haar
+                              { x: SK.l + SHANI.huis.dx + SHANI.var.plank.dx, h: SHANI.var.plank.h, soort: SHANI.var.plank.soort, seed: SHANI.var.plank.seed } ] });
   // de kist met 35 goud in de kamer boven: alleen bij nacht te halen, langs de slapende wacht (WACHT.galerij)
   // de kamer boven ligt op de eerste verdieping: y en vast zetten die kist op de houten vloer (h 900), anders lag hij op de
   // grond eronder (terrainH). De achterkamer van Duka ligt op de grond: die kist heeft geen y nodig (h 900 is daar het plafond)

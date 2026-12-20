@@ -263,6 +263,13 @@ node tools/blindstrike_test.js --shots map   een schermafdruk bij elk station
 node tools/blindstrike_test.js --debug       elke seconde de stand
 ```
 
+## Andre spelen nakijken: tools/andre_test.js
+
+`node tools/andre_test.js [uitmap]` (standaard `/tmp/andre`) start Stad 19, kijkt of Amir zonder de knop gewoon loopt,
+kiest Play as Andre en speelt elke animatie via de toetsen (lopen, rennen, pak heen en terug, de vier acties, de duw met
+`rootX`, de korte en de hoge sprong met de landing), de testhulp (P, punt, [ ]) en terug naar Amir, met schermafdrukken.
+Meldt OK of FOUT per stap en elke 404. Zie "MVP in de arena" in `notities/andre.md`.
+
 ## De GPU-crashtest: tools/gpu_crash_test.js
 
 Bootst na wat een Chromebook met 4 GB overkomt als het geheugen van de videochip volloopt: laadt een level, laat de
