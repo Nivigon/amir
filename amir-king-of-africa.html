@@ -52048,7 +52048,10 @@ function islotStaat(i){
 for (const k of ISLOT.dingen) INV_DING['isl_' + k] = { naam: ISLOT.info[k].naam, knop: 'Slot R', islot: k,
   img: () => '<img src="' + ISLOT.info[k].img + '" alt="">',
   sfeer: (MPC_WINKEL_KIV[k] || MPC_WINKEL_SHANI[k] || {}).sfeer,
-  uitleg: () => (MPC_WINKEL_KIV[k] || MPC_WINKEL_SHANI[k] || {}).uitleg + ' ' + (islot[0] === k ? 'It is in slot R.' : islot[1] === k ? 'It is in slot T.' : 'Put it in slot R or T to use it with that key.') };
+  uitleg: () => (MPC_WINKEL_KIV[k] || MPC_WINKEL_SHANI[k] || {}).uitleg + ' ' + (islot[0] === k ? 'It is in slot R.' : islot[1] === k ? 'It is in slot T.'
+    : shaniDing(k) ? 'Use it here, or put it in slot R or T to use it with that key.' : 'Put it in slot R or T to use it with that key.') };
+// de spullen van Shani gebruik je ook hier, met Use (op verzoek, 20-12-2026); Slot R en Slot T staan ernaast
+for (const k of ISLOT.dingen) if (shaniDing(k)) INV_DING['isl_' + k].knop = 'Use';
 
 function invHud(){ invKnopEl.classList.toggle('gif', gifHits > 0); if (invUIAan) invUIToon(); }
 // ---- Spear settings: de speeropties op een plek (SPEER_OPT, zie notities/speer-inventory.md) ----
@@ -52178,9 +52181,10 @@ function islotKnopT(ding){
   const knop = document.getElementById('invgebruik');
   let r = document.getElementById('invslotr');     // het gif: ook Slot R, want zijn eigen knop is smeren
   if (!r){ r = document.createElement('button'); r.id = 'invslotr'; r.textContent = 'Slot R'; knop.after(r);
-           r.onclick = () => { if (invLijst()[invKeus] === 'gif'){ islotZet('gif', 0); invUIToon(); } }; }
-  const gif = !!ding && ding === INV_DING.gif;
-  r.className = knop.className.replace(/\bweg\b/, '').trim() + (gif ? '' : ' weg');
+           r.onclick = () => { const soort = invLijst()[invKeus], d = INV_DING[soort];
+             if (soort === 'gif'){ islotZet('gif', 0); invUIToon(); } else if (d && d.islot && shaniDing(d.islot)){ islotZet(d.islot, 0); invUIToon(); } }; }
+  const gif = !!ding && ding === INV_DING.gif, eigenR = gif || !!(ding && ding.islot && shaniDing(ding.islot));   // eigen knop is smeren of Use
+  r.className = knop.className.replace(/\bweg\b/, '').trim() + (eigenR ? '' : ' weg');
   let t = document.getElementById('invslott');
   if (!t){ t = document.createElement('button'); t.id = 'invslott'; t.textContent = 'Slot T'; (document.getElementById('invslotr') || knop).after(t);
            t.onclick = () => { const soort = invLijst()[invKeus], d = INV_DING[soort];
@@ -52267,6 +52271,20 @@ document.getElementById('invgebruik').onclick = () => {
     return;
   }
   const soort = invLijst()[invKeus], knop = document.getElementById('invgebruik');
+  const sk = INV_DING[soort] && INV_DING[soort].islot;
+  if (sk && shaniDing(sk)){                            // een ding van Shani: Use, net als R of T (shaniGebruik)
+    const waarom = shaniNietWaarom(sk);
+    if (waarom || !(islotAantal(sk) > 0)){
+      knop.classList.remove('shake'); void knop.offsetWidth; knop.classList.add('shake');
+      if (waarom) document.getElementById('invuitleg').textContent = waarom + '.';
+      return;
+    }
+    const naam = INV_DING[soort].naam;
+    shaniGebruik(sk);
+    invKeus = -1; invUIToon();
+    document.getElementById('invuitleg').textContent = 'Used: ' + naam + '.';
+    return;
+  }
   if (INV_DING[soort] && INV_DING[soort].islot){ islotZet(INV_DING[soort].islot, 0); invUIToon(); return; }   // Slot R (ISLOT)
   let ok = false;
   if (soort === 'kalebas'){ const voor = hppotionCarry; drinkHppotion(true); ok = hppotionCarry < voor; }
