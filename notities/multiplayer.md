@@ -1370,6 +1370,29 @@ niet met `STOK_AAN` of in een level met `broekKeuze` of een eigen `skin`).
   - `mkSkinLaad` zet elk pad om naar het volledige adres: `mkLosBeeld` bouwt zijn pad uit `img.src` (volledig), de
     voorlader uit een kort pad, en zonder dat waren het twee plaatjes en kwam het vooraf kleuren in het spel niet aan.
   - `tools/mptest.js` meldt FOUT op elk outfitframe van Mkuki dat pas in het spel gekleurd wordt; nu 0.
+- **Het oude tenue na een haperende lijn (20-12-2026).** Rosa (Chromebook, Co-op) droeg een andere outfit maar zag
+  vooral het oude tenue, de leeuwenvacht met de paarse broek. Vier oorzaken, alle vier pas bij een trage of haperende
+  verbinding (haar ping was 6 tot 10 s, zie `notities/chromebook.md`):
+  - Een frame van Amir dat opnieuw gevraagd werd (de herkansing `LAAD_OPNIEUW` of de waakhond `laadWaak`, met het
+    volledige adres en vaak `?herh=n`) verloor zijn framenaam: `skinRel` kende alleen een kort pad zonder `?`. Dan gaf
+    `mkSkinVan` niets en tekende `broekBeeld` het oude frame, het hele potje, en bij de teamgenoten ook (`pvpBron` stuurde
+    `?herh=n` mee). Nagemeten met `node tools/mptest.js --spelers 2 --cb --kaart ishmul`: bij iedereen zo'n 13% van de
+    beelden, vooral de ren. Nu leest `skinKort` het pad zonder het adres van het spel en zonder achtervoegsel, `skinPad`
+    houdt `?herh=n` voor het nieuwe verzoek, `mkLosBeeld` en `mkZonen` knippen `?` eraf voor `_lijf.png` en
+    `_zones.png`, `neerIs` en `neerMk` mogen een `?` na `.png`, en `pvpBron` haalt `herh` van wat het doorstuurt.
+  - Kwam `lijst.json` van de skin een keer niet binnen, dan bleef de lijst leeg tot de pagina herlaadde, en was elk frame
+    "niet in de skin": alles in het oude tenue behalve wat alleen Mkuki heeft (de val). Nu breekt `skinLijstHaal` een
+    verzoek na `SKIN_LIJST.geduld` af en probeert het opnieuw (`SKIN_LIJST.wacht`, met `?herh=n`).
+  - Mislukte een frame van Amir (klein en groot), dan viel `loadAny` en `loadQuiet` door naar de oude map
+    (`amir runc/...`, bijna leeg) en bleef het frame daar kapot. Nu begint `ketenLaad` na 2, 6 en 15 s de lijst opnieuw.
+  - Speelt de een met de kleine set (de Chromebook) en de ander met de grote, dan stuurt ieder zijn eigen frames
+    (`pvpBron`), maar de voorlader haalt alleen de skinframes van de eigen set. De skinframes van de ander kwamen pas in
+    het spel, en zolang stond hij in het oude tenue (gemeten met `--cb gast --hapert`: de host zag de gast 9,7% zo). Nu
+    neemt `mkSkinVan` zolang hetzelfde frame uit de andere set als dat er al is; de tekening geeft de maat zelf op.
+  - `tools/mptest.js --hapert` bootst de lijn na: de eerste keer hangt een op de drie frames van Amir 14 s en mislukt
+    een op de drie. Daarna mag het oude tenue nog even voorkomen (een skinframe onderweg), maar de laatste 20 s niet meer.
+  - `tools/mptest.js` meet het nu bij elk potje: per venster en per speler hoe vaak `broekBeeld` het oude tenue gaf terwijl
+    hij een outfit draagt, met de reden (geen framenaam, niet in de skin, skinframe laadt nog, geen lapje). FOUT boven 1%.
 - **De zonekaarten** komen uit `tools/mkuki_spel_zones.py`: precies zoals `tools/mkuki_spel_bak.py` het frame bakt (speer,
   maskers, vuist), maar met het lijf in de zonekleuren. Bak je de skin opnieuw (een export uit de Mkuki animeer tool),
   draai dan ook dit script. `--check` kijkt eerst na of de lijven nog kloppen met de frames in de repo.
