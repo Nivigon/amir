@@ -12,6 +12,9 @@ easing (`MOB_SCHEID_K`). Alleen wie op dezelfde vloer staat (`MOB_SCHEID_HOOG`) 
 | hyena | `HY_SCHEID` 0,8 Amir | `hyScheidHouding` |
 | zandslang (`kind: 'groen'`) | `SLANG_SCHEID` 0,75 Amir | `slangScheidHouding`, move `slangScheidMove` |
 
+Een soort kan ook paren overslaan (het laatste argument van `scheidMobs`, `paar(a, b)`): de kooiman zonder kooi en die
+met kooi lopen langs elkaar heen (`kooiScheidPaar`, zie notities/kooiman-bang.md).
+
 De houding zegt per vijand: 0 gewoon (allebei de helft van de duw), 1 in zijn aanval (hij schuift niet, de ander krijgt
 de hele duw), 2 uitgeschakeld of geregisseerd (geen scheiding, de ander loopt langs hem heen).
 
