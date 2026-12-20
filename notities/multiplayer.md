@@ -95,7 +95,7 @@ De soorten en hun twee versies (`MP_SOORTEN`):
 | slangen | zandslang | zwart, knock en fosfor |
 | bandiet | gewone bandiet | elite-garde, en die is in Co-op echt moeilijker: 5 levens, altijd een dolk die hij eerst werpt, iets sneller |
 | schildbandiet | `niveau: 'makkelijk'` | normaal |
-| kooiman | gewoon (`duel: false`) | het duel |
+| kooiman | de standaard-kooiman, zijn kooi breekt (`kooiKapotZet`, sinds 20-12-2026) | dezelfde |
 | kruisboogbandiet | zonder hoorn | met hoorn |
 | schorpioen, hyena, goudaapje, zweepman | een vinkje | |
 
@@ -367,7 +367,9 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   en balkon) hooguit `MPC.boven`, alleen voor de soorten van `STAD_DEUR.bovenSoorten`. De kruisboog kiest zes op de tien keer
   het balkon (hooguit `MPC.balkon` daar): de nis van `balkon: 'nis'` op de tweede verdieping van het middenhuis (`mpcBalkonMaat`).
 - **De soorten** (`mpcMaak`): slangen makkelijk de zandslang, moeilijk zwart of knock, of een op de drie keer een groep fosfor;
-  de bandiet moeilijk is de elite-garde met `MPC.elite.hp` levens en een dolk; de kooiman moeilijk is het duel, zonder de
+  de bandiet moeilijk is de elite-garde met `MPC.elite.hp` levens en een dolk; de kooiman is makkelijk en moeilijk de
+  standaard-kooiman van Test 109 (`kooiKapotZet`: zijn kooi breekt, hij fluit bandieten erbij; Tom, 20-12-2026; de rol,
+  het breken door een gast en het wrak over de lijn: notities/kooiman-bang.md, `tools/mptest.js --kooiman`), zonder
   bevroren opening (`vogelGedaan`), want een freeze kan niet als de ander doorspeelt; de kruisboog moeilijk met de hoorn.
 - **Geen executies:** `exeKans` geeft in Co-op altijd false. De sluipaanval staat uit omdat het level geen `sneak` heeft.
 - **Tonnen** (`mpcTonNieuw`, `MPC_TONPLEK`): bij het begin van elke ronde een op een vrije plek, bij allebei met dezelfde id
@@ -1101,7 +1103,7 @@ tonnetje op verschillende plekken"). Bij Map kiest de host het level waar het te
   2. **Broken Ground** (middel, `hoogland`): een terras met een kruisboogschutter erop, twee ravijnen (220 en 240) om over te
      springen, twee makkelijke schildbandieten, bandieten met een dolk.
   3. **The Last Ridge** (moeilijk, `schemer`): een kruisboog op een terras, knock en zwart, een normale schildbandiet,
-     fosfor, drie hyena's, een gewone kooiman (`duel: false`, geen geënsceneerd duel) en een dolkwerper, twee ravijnen en
+     fosfor, drie hyena's, de standaard-kooiman (zijn kooi breekt, sinds 20-12-2026) en een dolkwerper, twee ravijnen en
      aan het eind een elite-garde met vijf levens.
 - **Alles van Co-op Survival werkt hier:** de host denkt voor de vijanden, `mpcUpdate`, de revive-ton en het symbool, de
   camera van een dode, de lijken. Geen rondes, geen winkel en geen goud (`mpcKill` geeft in de episode geen goud, de HUD
