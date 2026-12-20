@@ -81,6 +81,7 @@ Afspraken van Tom na het grillen (19-12-2026):
   met winkels; `kivBesluit` geeft `duka: false`), dan heeft ze ook een gewone kalebas (de Gourd): `shaniBezoek(true)`.
   Ook die is er maar een keer (wie hem het eerst koopt heeft hem), maar hij telt niet mee voor de ene koop per ronde.
 - **Sandbox**: de rij Shani items stopt ze in je tas; Round over telt een ronde af. Proef: `node tools/shani_winkel_test.js [map]`.
+- **Co-op solo** (Single Player, Survival): ze verkoopt net als in Co-op, op Ishmul, The Dye Yard en The Raid (niet in The Caravan, The Heist of de Co-op episode, `shaniKaart`). Proef: `node tools/shani_solo_test.js [dye|raid|ishmul]`.
 
 ## Haar winkelscherm en het koppelen (blok "Bibi Shani verkoopt", 20-12-2026)
 
