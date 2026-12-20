@@ -2289,8 +2289,9 @@ async function elk(H, G){
     mkLap = function(img, kl){
       const C = mkLapCache.get(kl.id), had = C && C.has(img);
       const a = performance.now(), uit = m(img, kl), d = performance.now() - a;
+      if (running && !laadWacht) window.__mkLapLaatst = a;
       if (!had && running && !laadWacht && inNa) window.__mkLapNa++;
-      else if (!had && running && !laadWacht) window.__mkLapT.push([+d.toFixed(1), kl.id, uit ? 'nieuw' : 'leeg', (img.src || '').split('mkuki_spel/')[1] || '?']);
+      else if (!had && running && !laadWacht) window.__mkLapT.push([+d.toFixed(1), kl.id, uit ? 'nieuw' : 'leeg', (img.src || '').split('mkuki_spel/')[1] || '?', a]);
       return uit;
     };
     // het oude tenue (de leeuwenvacht met de paarse broek) terwijl de speler een andere outfit draagt: broekBeeld geeft
@@ -2384,8 +2385,12 @@ async function elk(H, G){
   console.log('Start mocht: ' + start);
   await tot(H.page, () => /Waiting/.test(document.getElementById('laadtel').textContent), null, 240000);   // drie vensters tegelijk laden duurt op een trage machine lang
   await wacht(3000);
+  // --hapert: wat laat gevraagd wordt (de zonekaarten van de val) hangt nog 14 s; dan mag de host even verder laden
+  if (args.includes('--hapert')) await tot(H.page, () => laadWacht && /Waiting/.test(document.getElementById('laadtel').textContent), null, 60000);
   const hw = await H.page.evaluate(() => ({ w: laadWacht, t: document.getElementById('laadtel').textContent }));
   meld(hw.w && /Waiting/.test(hw.t), 'een gast laadt nog: de host blijft op het laadscherm (' + hw.t + ')');
+  if (!(hw.w && /Waiting/.test(hw.t))) console.log('     host laadt nog: ' + JSON.stringify(await H.page.evaluate(() => [...laadOpen].slice(0, 6).map(im =>
+    [decodeURI(im.src || '').replace(location.origin + '/', ''), im.complete, im.naturalWidth, im._laadPoging || 0, im._hangPoging || 0, Math.round(performance.now() - (im._laadSinds || 0))]).concat([laadJsonOpen, warmRij ? warmRij.length : null]))));
   await traag.page.evaluate(() => { window.__houd = false; });
   let los = true;
   for (const r of ramen) los = await tot(r.page, () => running && !laadWacht, null, 90000) && los;
@@ -2848,10 +2853,12 @@ async function elk(H, G){
     const traag = L.reduce((m, x) => x[0] > m[0] ? x : m, [0]);
     meld(!L.some(x => x[0] > 4), r.wie + ': in het spel ' + L.length + ' nieuwe lapjes van meer dan 1 ms' + (L.length ? ', de traagste ' + traag[0] + ' ms (' + traag[1] + ', ' + traag[2] + ')' : ''));
     // de outfits van Mkuki: achter het laadscherm al gekleurd (MK_WARM), dus in het spel geen nieuwe lapjes
-    const M = await r.page.evaluate(() => window.__mkLapT || []).catch(() => []);
+    const M = await r.page.evaluate(() => (window.__mkLapT || []).map(x => x.slice(0, 4).concat([x[4] > (window.__mkLapLaatst || 0) - 20000 ? 1 : 0]))).catch(() => []);
     const na = await r.page.evaluate(() => window.__mkLapNa || 0).catch(() => 0);
     if (na) console.log('     ' + r.wie + ': ' + na + ' outfitframes van Mkuki na het laadscherm alsnog gekleurd (NA_WARM, buiten het tekenen)');
-    meld(!M.length, r.wie + ': in het spel ' + M.length + ' outfitframes van Mkuki die nog niet gekleurd waren' + (M.length ? ' (' + M.slice(0, 3).map(x => x.join(' ')).join('; ') + ')' : ''));
+    // met --hapert mag een zonekaart die nog onderweg is even wachten, maar de laatste 20 s moet alles op kleur zijn
+    const Mlaat = M.filter(x => x[4]).length;
+    meld(!M.length || (args.includes('--hapert') && !Mlaat), r.wie + ': in het spel ' + M.length + ' outfitframes van Mkuki die nog niet gekleurd waren, de laatste 20 s ' + Mlaat + (M.length ? ' (' + M.slice(0, 3).map(x => x.slice(0, 4).join(' ')).join('; ') + ')' : ''));
     // het oude tenue terwijl iemand een andere outfit draagt (zie __tenue): hoort niet voor te komen
     const T = await r.page.evaluate(() => Object.fromEntries(Object.entries(window.__tenue || {}).map(([k, t]) =>
       [k, { n: t.n, oud: t.oud, laat: t.t.filter(x => x > t.tl - 20000).length, reden: t.reden, vb: Object.fromEntries(Object.entries(t.vb).map(([a, s]) => [a, [...s]])) }]))).catch(() => ({}));
