@@ -29,3 +29,18 @@ Later toegevoegd:
 | bestand | tekst | moment |
 | --- | --- | --- |
 | boos_watchout.mp3 | (van Tom, 20-12-2026; origineel `bron/watchout.mp3`) "Watch out!" | variatie `boos`: ze roept het naar het rennende kind in de Water Court |
+
+Nog te maken (het amulet, Tom 20-12-2026; ingebouwd met `SHANI_STEM`, staan in `SHANI_STEM.komt` tot het bestand er is):
+
+| bestand | tekst voor ElevenLabs (met de toon-tag) | moment |
+| --- | --- | --- |
+| amulet_bekijk.mp3 | [curious, softly] Ah... let me see dat. | ze neemt het amulet aan |
+| amulet_hmm.mp3 | [thoughtful, long, low] Hmmmm... | bestuderen, het amulet omhoog (1,5 tot 2 s; omhoog en tevreden omlaag) |
+| amulet_slaapt.mp3 | [knowing, quiet] It sleeps. Bring it what it hungers for. | nog niet vol, ze geeft het terug |
+| amulet_vol.mp3 | [satisfied, then hushed] Yes. It has drunk enough. Now hush, child. | vol, voor het ritueel |
+| amulet_spreuk_slang.mp3 | [whispered chant, slow, reverent] Roho ya nyoka... amka. Damu yako... ngao yake. | ritueel, slang |
+| amulet_spreuk_schorpioen.mp3 | [whispered chant, slow, reverent] Roho ya nge... amka. Sumu yako... ngao yake. | ritueel, schorpioen |
+| amulet_wakker.mp3 | [warm, proud, a little mysterious] Dere. It is awake now. Wear it, and deir poison will find no way into you. | het amulet landt bij Amir |
+
+De spreuk met lage Stability (rond 0.3). Swahili: nyoka = slang, nge = schorpioen, amka = word wakker, damu yako = jouw
+bloed, sumu yako = jouw gif, ngao yake = zijn schild.

@@ -3053,6 +3053,11 @@
         <button data-shani="schenk" title="variatie: ze pakt een bakje van haar riem en schenkt uit haar kalebas (met het geluid), dan terug in rust">Shani: pour</button>
         <button data-shani="schap" title="variatie: ze loopt met passen naar haar plank achter haar, pakt een potje en stopt het in haar mandje (thuis hangt die plank er echt)">Shani: shelf</button>
         <button data-shani="boos" title="variatie: kalebas aan haar riem, vuisten in de zij en boos kijken, zoals naar het kind in de Water Court (met Child en Shani: walk doet ze het vanzelf als het kind langs rent)">Shani: angry</button>
+        <button data-shani="am:zwart:0" title="het amulet: Amir geeft haar het slangenamulet, ze praat, bestudeert hem (hmmm), zegt dat hij nog slaapt en geeft hem terug">Amulet: study</button>
+        <button data-shani="am:zwart:1" title="het amulet vol, Nightfang: praten, bestuderen, het ritueel met de gloed (as), het amulet vliegt naar Amir">Amulet: Nightfang</button>
+        <button data-shani="am:knock:1" title="het ritueel met de Moonwind Viper (turkoois)">Amulet: Moonwind</button>
+        <button data-shani="am:fosfor:1" title="het ritueel met de Stoneglow (mosgroen)">Amulet: Stoneglow</button>
+        <button data-shani="am:schorpioen:1" title="het ritueel met het schorpioenamulet (amber)">Amulet: Scorpion</button>
         <button data-shani="weg">Weg</button>
       </div>
       <div class="row">
@@ -49451,7 +49456,13 @@ const SHANI = {
     // geluid: op dat beeld een geluid (shaniVarGeluid); h en ground: een eigen doek (bij schap komt het potje hoger)
     schenk:    { map: 'schenk', idx: duIdx(0, 115), fps: 12, rust: [0, 115], een: true, geluid: { 20: 'giet', 100: 'zucht' } },   // een bakje van de riem, schenken uit de kalebas, terug
     boos:      { map: 'boos', idx: duIdx(0, 109), fps: 12, rust: [0, 109], een: true, geluid: { 4: 'boos', 72: 'zucht' } },      // kalebas aan de riem, vuisten in de zij, boos kijken (naar het kind), dan laat ze het gaan
-    schap:     { map: 'schap', idx: duIdx(0, 203), fps: 12, rust: [0, 203], een: true, h: 441, ground: 422, geluid: { 6: 'neurie', 83: 'tik', 120: 'tik' } }   // met passen naar haar plank, een potje pakken, in haar mandje, terug
+    schap:     { map: 'schap', idx: duIdx(0, 203), fps: 12, rust: [0, 203], een: true, h: 441, ground: 422, geluid: { 6: 'neurie', 83: 'tik', 120: 'tik' } },   // met passen naar haar plank, een potje pakken, in haar mandje, terug
+    // het amulet (Tom, 20-12-2026; blok "Het amulet van Shani", SHANI_AM): drie clips rond de houding amulet (beide handen
+    // voor de borst), lui geladen; het groene amulet wordt bij het tekenen weggehaald (shaniAmKey) en het echte item
+    // eroverheen getekend (karakters/shani/amulet.json). Uit en naar haar rusthouding: een crossfade (SHANI_AM.xf)
+    amPraat:    { map: 'amulet_praten', idx: duIdx(0, 72), fps: 12, rust: [0], am: true, lui: true },
+    amStudeer:  { map: 'amulet_bestuderen', idx: duIdx(0, 98), fps: 12, rust: [0, 98], een: true, am: true, lui: true, daarna: 'amPraat', geluid: { 33: 'hmm' } },
+    amRitueel:  { map: 'amulet_ritueel', idx: duIdx(0, 72), fps: 12, rust: [0, 72], een: true, am: true, lui: true }   // eindigt in idle_00
   },
   // wanneer de variaties komen: in rust elke `elke` s een knikker uit de zak van haar plek (null: niets, gewoon rust); schap
   // alleen thuis (daar hangt haar plank, `plank`: in wereld boven de vloer en breed in Amir). Boos: komt het kind (KIND) zo
@@ -49490,12 +49501,12 @@ const SHANI_ZEG = {
 };
 const shani = { lv: null, plek: null, naar: undefined, x: 0, h: 0, flip: false, anim: 'idle', p: 0, na: null, a: 0,
   dir: -1, staanT: 0, halfGehad: false, gesprek: null, laatstePraat: -99, vorigPraat: false, wilFlip: null, zeg: '', zegT: 0, xfImg: null, xfT: 0, xfFlip: false,
-  wisselT: 0, syncT: 0, poortT: 0, sb: null, ctx: '', xfDim: null, varT: 6, boosT: 0 };
+  wisselT: 0, syncT: 0, poortT: 0, sb: null, ctx: '', xfDim: null, varT: 6, boosT: 0, am: null };
 function shaniLaad(){
   if (SHANI.frames) return;
   SHANI.frames = {};
   for (const k in SHANI.anims){
-    const A = SHANI.anims[k]; if (SHANI.frames[A.map] || A.een) continue;   // de variaties pas als ze nodig zijn (shaniVarLaad)
+    const A = SHANI.anims[k]; if (SHANI.frames[A.map] || A.een || A.lui) continue;   // de variaties en het amulet pas als ze nodig zijn (shaniVarLaad)
     SHANI.frames[A.map] = [];
     for (const i of new Set(A.idx)) SHANI.frames[A.map][i] = zetBron(new Image(), SHANI.dir + A.map + '/' + A.map + '_' + pad2(i) + '.png', () => {});
   }
@@ -49516,12 +49527,14 @@ const shaniRnd = (a, b) => a + Math.random() * (b - a);
 function shaniFrameNr(){ const A = SHANI.anims[shani.anim], n = A.idx.length; return A.idx[((Math.floor(shani.p) % n) + n) % n]; }
 function shaniBeeld(anim, nr){
   const A = SHANI.anims[anim], F = SHANI.frames && SHANI.frames[A.map], im = F && F[nr];
-  if (imgReady(im)) return im;
+  if (imgReady(im)) return A.am ? (im._key || (im._key = shaniAmKey(im))) : im;   // het amulet: zonder het groen
   const f0 = SHANI.frames && SHANI.frames.idle && SHANI.frames.idle[0];   // nog niet geladen: haar rusthouding
   return imgReady(f0) ? f0 : null;
 }
 // een andere clip, vanaf zijn begin (de rusthouding); xf: met een crossfade van wat er stond
 function shaniWissel(anim, xf){
+  const Van = SHANI.anims[shani.anim], Naar = SHANI.anims[anim];
+  if (xf && !Van.am !== !Naar.am && shani.anim !== 'amRitueel') xf = SHANI_AM.xf;   // tussen rust en de houding amulet (het ritueel eindigt al in rust)
   if (xf){ const O = SHANI.anims[shani.anim]; shani.xfImg = shaniBeeld(shani.anim, shaniFrameNr()); shani.xfT = shani.wisselT = xf; shani.xfFlip = shani.flip; shani.xfDim = [O.h || SHANI.h, O.ground || SHANI.ground]; }
   if (shani.anim === 'schenk' && anim !== 'schenk') shaniGietStop();
   shani.anim = anim; shani.p = 0;
@@ -49567,7 +49580,7 @@ function shaniAnimStap(dt){
   if (A.een){                                        // een variatie: een keer, met zijn geluiden; aan het eind weer rust
     const oud = Math.floor(shani.p); shani.p += dt * A.fps;
     for (let k = oud + 1; k <= Math.min(n - 1, Math.floor(shani.p)); k++) if (A.geluid && A.geluid[k]) shaniVarGeluid(A.geluid[k]);
-    if (shani.p >= n - 1){ const was = shani.anim; shaniWissel('idle', 0.12); if (shani.na === was) shani.na = 'idle'; }
+    if (shani.p >= n - 1){ const was = shani.anim, na = A.daarna || 'idle'; shaniWissel(na, 0.12); if (shani.na === was) shani.na = na; }
     return false;
   }
   shani.p = (shani.p + dt * A.fps) % n;
@@ -49646,6 +49659,7 @@ function shaniNaar(plek){
 }
 function shaniZetNu(plek){
   shani.plek = plek || null; shani.naar = undefined; shani.gesprek = null; shani.xfT = 0; shani.zeg = ''; shani.zegT = 0;
+  if (shani.am && shani.am.brom) shani.am.brom.stop(); shani.am = null;   // het amulet (SHANI_AM) stopt
   if (!plek){ shaniGietStop(); return; }
   shaniLaad();
   const P = shaniPlaats(plek); if (!P){ shani.plek = null; return; }
@@ -49704,6 +49718,7 @@ function shaniKanPraten(){
 // de eerste keer (of na een tijdje) en biedt daarna aan (zonder koop: een plaagzin)
 function shaniE(){
   if (!shaniKanPraten()) return false;
+  if (shani.am) return true;                         // bezig met het amulet: E doet even niets
   if (shani.plek === 'poort'){ const q = shaniPoortQ(); if (q && Math.abs(world - q.x) < Math.abs(world - shani.x)) return false; }   // dichter bij de wacht: die is aan de beurt
   const nu = performance.now() / 1000, aanbod = shaniHandel() || (shani.vorigPraat && nu - shani.laatstePraat < SHANI.gesprekNa);   // te koop, of na praten: een aanbod
   shani.vorigPraat = !aanbod; shani.laatstePraat = nu;
@@ -49739,6 +49754,7 @@ function shaniStap(dt){
   }
   shani.a = Math.min(1, shani.a + dt / SHANI.inUit);
   shaniBinnenUit();
+  if (shani.am){ shani.gesprek = null; shaniAmStap(dt); return; }   // het amulet (SHANI_AM): de reeks bepaalt alles
   // in gesprek (E): eerst terug naar rust, dan naar de speler gedraaid, praten of aanbieden
   const G = shani.gesprek;
   if (G){
@@ -49832,6 +49848,7 @@ function shaniTeken(groundY, scale, cx){
   teken(fr, shani.flip, 1 - xf * 0.999, dh, dg);
   if (xf){ const xd = shani.xfDim || [SHANI.h, SHANI.ground]; teken(shani.xfImg, shani.xfFlip, xf, xd[0], xd[1]); }
   ctx.restore();
+  shaniAmTeken(nx, voet, k, A, 1 - xf);              // het amulet in haar handen, de gloed en de vlucht (SHANI_AM)
   const lw = SHANI.w * k, lx = shani.flip ? nx + SHANI.ax * k - lw : nx - SHANI.ax * k;   // het licht op haar (PLICHT), zoals bij de wacht
   persLicht(fr, lx, voet - dg * k, lw, dh * k, shani.flip, shani.x, shani.h, SHANI.tall * A, groundY, scale, cx, shani.a);
   // haar naam, en wat ze zegt (of de hint)
@@ -49865,6 +49882,7 @@ function sbShani(wat){
   if (wat === 'zet' || !shani.plek){ shani.sb = { x: Math.round(playerX() - 1.6 * A), h: ph, flip: true }; shaniZetNu('sb'); }
   if (wat === 'loop'){ const x = shani.x; shani.sb.pad = shani.sb.pad ? null : { l: Math.round(x - 2.5 * A), r: Math.round(x + 0.5 * A) }; shani.staanT = 0; shani.dir = -1; }
   if (wat === 'praat' || wat === 'aanbod') shaniGesprek(wat === 'aanbod', playerX());
+  if (wat.startsWith('am:')){ const [, soort, rit] = wat.split(':'); shaniAmulet(soort, rit === '1'); }   // het amulet (SHANI_AM)
   if (SHANI.anims[wat] && SHANI.anims[wat].een){ shaniVarLaad(wat); shani.na = wat; shani.varT = 99; }   // een variatie (die van de zak wacht even)
   if (wat === 'wacht'){                              // een wacht (rol sbpoort) links van Amir en zij gespiegeld naar hem toe
     if (!level.stadswachten) level.stadswachten = [];
@@ -49874,6 +49892,203 @@ function sbShani(wat){
     shani.sb = null; shaniZetNu('poort');
   }
   cv.focus();
+}
+// ---- Het amulet van Shani (Tom, 20-12-2026; notities/shani.md, "Het amulet") ----
+// De reeks waarin Bibi Shani het amulet van de speler bekijkt en (als het vol is) wakker maakt: Amir geeft het, het vliegt
+// naar haar handen, ze praat (amPraat), bestudeert het met een "hmmm" (amStudeer) en praat weer. Slaapt het nog, dan vliegt
+// het terug. Is het vol, dan het ritueel (amRitueel): ogen dicht, de spreuk met een lage brom eronder, de gloed in de kleur
+// van de slang of schorpioen groeit, en op beeld SHANI_AM.los laat ze het los: het vliegt in een boog naar Amir (zoals Kovu),
+// met een spoor en een vang-flits. De clips hebben een groen amulet (#00FF00): shaniAmKey haalt het groen weg en
+// shaniAmTeken tekent het echte item (items/shani/amulet_*.png) op de plek uit karakters/shani/amulet.json.
+// Nog niet gekoppeld: de quest (Serpent Ward en Scorpion Ward) wacht op de tas; nu alleen de sandbox (knoppen Amulet: ...).
+// Over de lijn gaat nog niets: in Co-op ziet alleen wie de reeks start hem.
+const SHANI_AM = {
+  data: null, laden: false,
+  item: {   // kern: de breedte van de hanger (zonder lus) als deel van het plaatje; my: het midden van de hanger in de hoogte
+    slang:      { img: 'items/shani/amulet_slang.png', kern: 0.95, my: 0.70, naam: 'Serpent Ward' },
+    schorpioen: { img: 'items/shani/amulet_schorpioen.png', kern: 0.95, my: 0.70, naam: 'Scorpion Ward' }
+  },
+  // per soort welk item en de kleur van de gloed (lichter dan de gifkleur van het tegengif, anders zie je hem niet)
+  soort: { zwart: { item: 'slang', kleur: [215, 200, 185] }, knock: { item: 'slang', kleur: [120, 235, 215] },
+           fosfor: { item: 'slang', kleur: [175, 240, 70] }, schorpioen: { item: 'schorpioen', kleur: [240, 175, 80] } },
+  maat: 1.5,          // de hanger zo breed als het groen keer dit (dekt de rand van het groen)
+  xf: 0.35,           // de crossfade tussen haar rusthouding en de houding amulet (er is nog geen clip voor)
+  praat1: 2.6, praat2: 3.0,   // zo lang (s) praat ze voor en na het bestuderen
+  los: 35,            // op dit beeld van het ritueel laat ze het los (beeld 36 is een sprong van Grok)
+  gloed: [4, 34],     // van dit tot dit beeld groeit de gloed
+  vlucht: { geef: 0.7, duur: 0.9, boog: 0.5, hand: 0.55, vang: 0.7 },   // in s en in Amir; hand: hoogte van Amirs hand
+  brom: { f: [98, 147], vol: 0.07 }, ting: { f: [880, 1320, 1760], vol: 0.09 }
+};
+function shaniAmLaad(){
+  if (SHANI_AM.laden) return; SHANI_AM.laden = true;
+  fetch(SHANI.dir + 'amulet.json').then(r => r.json()).then(d => { SHANI_AM.data = d; }).catch(() => {});
+  for (const k in SHANI_AM.item) SHANI_AM.item[k].im = zetBron(new Image(), SHANI_AM.item[k].img, () => {});
+  for (const k of ['amPraat', 'amStudeer', 'amRitueel']) shaniVarLaad(k);
+}
+// het groene amulet uit een beeld halen (een keer per beeld): vol groen doorzichtig, de groene rand ontgroend
+function shaniAmKey(im){
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  try {
+    const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4){
+      const r = p[i], gr = p[i + 1], b = p[i + 2], m = Math.max(r, b);
+      if (gr > 120 && gr > 1.7 * m) p[i + 3] = 0;
+      else if (gr > m + 30) p[i + 1] = m + 30;
+    }
+    g.putImageData(d, 0, 0);
+  } catch (e) { return im; }
+  return c;
+}
+// start de reeks: soort zwart, knock, fosfor of schorpioen; rit: vol, dus met het ritueel
+function shaniAmulet(soort, rit){
+  if (!shani.plek || !SHANI_AM.soort[soort]) return;
+  shaniLaad(); shaniAmLaad(); shaniStemLaad();
+  shani.am = { soort, rit: !!rit, stap: 'laad', t: 3, inHand: false, los: false, V: null, vang: [], gezien: false, brom: null };
+}
+function shaniAmKlaar(){ return !!SHANI_AM.data && ['amPraat', 'amStudeer', 'amRitueel'].every(k => shaniVarLaad(k)) && imgReady(shaniAmItem().im); }
+function shaniAmItem(){ return SHANI_AM.item[SHANI_AM.soort[shani.am.soort].item]; }
+// waar het amulet in haar handen is (wereld): { X, h, w } of null (niet in een amuletclip, of niet te zien)
+function shaniAmPlek(){
+  const A = SHANI.anims[shani.anim], D = SHANI_AM.data; if (!A.am || !D) return null;
+  const e = D[A.map] && D[A.map][shaniFrameNr()]; if (!e) return null;
+  const k = CHAR_H * SHANI.tall / SHANI.fig, kx = k * nowScale(), dx = (e[0] - SHANI.ax) * kx;   // wereld-x is al geschaald, de hoogte niet
+  return { X: shani.x + (shani.flip ? -dx : dx), h: shani.h - 0.02 * CHAR_H + (SHANI.ground - e[1]) * k, w: e[2] * kx };
+}
+function shaniAmHand(){ return [playerX(), ph + SHANI_AM.vlucht.hand * CHAR_H]; }
+function shaniAmVlieg(naarShani){
+  const M = shani.am, P = shaniAmPlek(), H = shaniAmHand(), b = P || { X: shani.x, h: shani.h + 0.75 * CHAR_H, w: 22 * CHAR_H * nowScale() * SHANI.tall / SHANI.fig };
+  M.V = { naarShani, X: naarShani ? H[0] : b.X, h: naarShani ? H[1] : b.h, w: b.w, t: 0, duur: naarShani ? SHANI_AM.vlucht.geef : SHANI_AM.vlucht.duur };
+  M.inHand = false;
+}
+function shaniAmStap(dt){
+  const M = shani.am, Z = SHANI_AM.vlucht;
+  // de vlucht en de vang-flitsen
+  if (M.V){
+    M.V.t += dt;
+    if (M.V.t >= M.V.duur){
+      const V = M.V; M.V = null;
+      if (V.naarShani) M.inHand = true;
+      else {
+        const H = shaniAmHand(); M.vang.push({ X: H[0], h: H[1], t: 0 });
+        shaniAmTing(0.6);
+        if (M.rit){ flashHint('You receive the ' + shaniAmItem().naam, 3400); shaniStem('amWakker', true); }
+      }
+    }
+  }
+  for (let i = M.vang.length - 1; i >= 0; i--) if ((M.vang[i].t += dt) >= Z.vang) M.vang.splice(i, 1);
+  const praatAan = () => { shani.na = 'amPraat'; };
+  if (M.stap === 'laad'){
+    shani.na = 'idle'; shani.wilFlip = playerX() > shani.x; shaniAnimStap(dt);
+    M.t -= dt;
+    if (shaniAmKlaar() && shani.anim === 'idle'){ M.stap = 'geef'; shaniAmVlieg(true); praatAan(); }
+    else if (M.t <= 0){ shani.am = null; }   // de beelden komen niet: niets
+    return;
+  }
+  shaniAnimStap(dt);
+  if (M.stap === 'geef'){ praatAan(); if (M.inHand && shani.anim === 'amPraat'){ M.stap = 'praat1'; M.t = SHANI_AM.praat1; shaniStem('amBekijk', true); } return; }
+  if (M.stap === 'praat1'){ praatAan(); if ((M.t -= dt) <= 0){ M.stap = 'studeer'; shani.na = 'amStudeer'; M.gezien = false; } return; }
+  if (M.stap === 'studeer'){
+    if (shani.anim === 'amStudeer') M.gezien = true;
+    else if (M.gezien){ M.stap = 'praat2'; M.t = SHANI_AM.praat2; praatAan(); shaniStem(M.rit ? 'amVol' : 'amSlaapt', true); }
+    return;
+  }
+  if (M.stap === 'praat2'){
+    praatAan();
+    if ((M.t -= dt) > 0) return;
+    if (M.rit){ M.stap = 'ritueel'; shani.na = 'amRitueel'; M.gezien = false; }
+    else { M.stap = 'terug'; shaniAmVlieg(false); shani.na = 'idle'; }
+    return;
+  }
+  if (M.stap === 'ritueel'){
+    if (shani.anim === 'amRitueel'){
+      if (!M.gezien){ M.gezien = true; shaniStem('amSpreuk_' + SHANI_AM.soort[M.soort].item, true); M.brom = shaniAmBrom(); }
+      if (!M.los && shaniFrameNr() >= SHANI_AM.los){ shaniAmVlieg(false); M.los = true; shaniAmTing(1); if (M.brom){ M.brom.stop(); M.brom = null; } }
+    } else if (M.gezien){ M.stap = 'na'; shani.na = 'idle'; }
+    return;
+  }
+  // terug of na: klaar als het geland is en zij in rust staat
+  shani.na = 'idle';
+  if (!M.V && !M.vang.length && shani.anim === 'idle'){ if (M.brom) M.brom.stop(); shani.am = null; shani.staanT = Math.max(shani.staanT, 1.5); }
+}
+// tekenen (na haar figuur): het item in haar handen, de gloed van het ritueel, de vlucht en de vang-flits
+function shaniAmTeken(nx, voet, k, A, alfa){
+  const M = shani.am; if (!M || M.stap === 'laad') return;
+  const I = shaniAmItem(), im = I.im, kl = SHANI_AM.soort[M.soort].kleur, rgba = a => 'rgba(' + kl[0] + ',' + kl[1] + ',' + kl[2] + ',' + a + ')';
+  const sc = A / CHAR_H, cx = nx - (shani.x - world), gY = voet + shani.h * sc - 0.02 * A, nu = performance.now() / 1000;
+  const scherm = (X, h) => [cx + (X - world), gY - h * sc];
+  const item = (X, h, w, flip, al, r) => {
+    if (!imgReady(im) || al <= 0.01) return;
+    const [x, y] = scherm(X, h), bw = w * SHANI_AM.maat, s2 = bw / (im.naturalWidth * I.kern);
+    ctx.save(); ctx.globalAlpha *= al; ctx.translate(x, y); if (r) ctx.rotate(r); if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(im, -im.naturalWidth * s2 / 2, -im.naturalHeight * s2 * I.my, im.naturalWidth * s2, im.naturalHeight * s2); ctx.restore();
+  };
+  const gloed = (X, h, r, a) => {
+    if (a <= 0.01) return;
+    const [x, y] = scherm(X, h), g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, rgba(0.8 * a)); g.addColorStop(0.45, rgba(0.35 * a)); g.addColorStop(1, rgba(0));
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.restore();
+  };
+  // in haar handen
+  const P = M.inHand && !M.los ? shaniAmPlek() : null;
+  if (P){
+    let g = 0;
+    if (shani.anim === 'amRitueel'){ const [a, b] = SHANI_AM.gloed; g = Math.max(0, Math.min(1, (shaniFrameNr() - a) / (b - a))); g = g * g * (3 - 2 * g); }
+    if (g > 0){
+      const puls = 1 + 0.1 * Math.sin(nu * 7);
+      gloed(P.X, P.h, A * (0.08 + 0.16 * g) * puls, 0.6 * g * alfa);   // klein: haar gezicht blijft te zien
+      // vonkjes die om het amulet draaien en naar binnen trekken
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 8; i++){
+        const u = (nu * 0.6 + i / 8) % 1, hoek = i * 2.4 + nu * 2.2, rr = A * 0.22 * (1 - u) * (0.6 + 0.4 * g);
+        const [x, y] = scherm(P.X, P.h); ctx.fillStyle = rgba(g * alfa * Math.sin(Math.PI * u) * 0.9);
+        ctx.beginPath(); ctx.arc(x + Math.cos(hoek) * rr, y + Math.sin(hoek) * rr * 0.8, A * 0.012, 0, 7); ctx.fill();
+      }
+      ctx.restore();
+    }
+    item(P.X, P.h, P.w, shani.flip, alfa);
+    if (g > 0) gloed(P.X, P.h, A * 0.06, 0.35 * g * alfa);   // ook een beetje licht over het item heen
+  }
+  // de vlucht: van Amir naar haar handen, of in een boog naar Amir
+  const V = M.V;
+  if (V){
+    const Z = SHANI_AM.vlucht, u = Math.min(1, V.t / V.duur);
+    const doel = V.naarShani ? (shaniAmPlek() || { X: shani.x, h: shani.h + 0.75 * CHAR_H }) : (() => { const H = shaniAmHand(); return { X: H[0], h: H[1] }; })();
+    const plek = u2 => { const e = u2 < 0.5 ? 2 * u2 * u2 : 1 - Math.pow(-2 * u2 + 2, 2) / 2;
+      return [V.X + (doel.X - V.X) * e, V.h + (doel.h - V.h) * e + Math.sin(Math.PI * u2) * Z.boog * CHAR_H * (V.naarShani ? 0.5 : 1)]; };
+    if (!V.naarShani && M.rit) for (let i = 1; i <= 5; i++){ const u2 = u - i * 0.05; if (u2 <= 0) break; const [X, h] = plek(u2); gloed(X, h, A * (0.17 - i * 0.022), 0.75 - i * 0.12); }
+    const [X, h] = plek(u), draai = Math.sin(Math.PI * u) * 0.5 * (V.naarShani ? -1 : 1);
+    if (!V.naarShani && M.rit) gloed(X, h, A * 0.2, 0.8);
+    item(X, h, V.w * (1 + 0.25 * Math.sin(Math.PI * u)), shani.flip, 1, draai);
+  }
+  for (const F of M.vang){
+    const k2 = F.t / SHANI_AM.vlucht.vang, uit = 1 - k2, H = shaniAmHand(), [x, y] = scherm(H[0], H[1]);
+    gloed(H[0], H[1], A * (0.12 + 0.5 * k2), uit);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8 * uit; ctx.strokeStyle = rgba(1); ctx.lineWidth = A * 0.03 * uit;
+    ctx.beginPath(); ctx.arc(x, y, A * (0.1 + 0.75 * k2), 0, 7); ctx.stroke(); ctx.restore();
+  }
+}
+// de lage brom onder de spreuk: twee tonen die aanzwellen tot ze het loslaat
+function shaniAmBrom(){
+  const v = shaniVarVol(); if (!wantSound || v <= 0) return null;
+  const ac = acLoopt(); if (!ac) return null;
+  const B = SHANI_AM.brom, t0 = ac.currentTime, g = ac.createGain(), os = [];
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(B.vol * v, t0 + (SHANI_AM.los / 12) * 0.9);
+  g.connect(ac.destination);
+  for (const f of B.f){ const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.setValueAtTime(-8, t0); o.detune.linearRampToValueAtTime(8, t0 + 3); o.connect(g); o.start(t0); os.push(o); }
+  return { stop(){ const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); for (const o of os) o.stop(t + 0.4); } };
+}
+// het tingelen bij het loslaten en het vangen
+function shaniAmTing(sterk){
+  const v = Math.max(shaniVarVol(), 0.5) * sterk; if (!wantSound) return;
+  const ac = acLoopt(); if (!ac) return;
+  const T = SHANI_AM.ting, t0 = ac.currentTime + 0.01;
+  T.f.forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain(), t = t0 + i * 0.07;
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(T.vol * v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 1.3);
+  });
 }
 // ---- Kivuli bij de tempel van The Raid (Tom, 02-12-2026) ----
 // Op The Raid komt Kivuli niet in de winkel (kivBesluit geeft daar null), maar staat hij soms tijdens een ronde achteraan
@@ -51189,11 +51404,20 @@ const SHANI_STEM = {
   groet: ['groet_snakefood', 'groet_altijd'], aanbod: ['aanbod_dawa', 'aanbod_nietdokter'], koop: ['koop_later', 'koop_sawa'],
   geengoud: ['geengoud'], afscheid: ['afscheid'], lach: ['lach'], zucht: ['zucht'], neurie: ['neurie'],
   boos: ['boos_watchout'],     // boos naar het kind (variatie boos), Tom 20-12-2026
+  // het amulet (SHANI_AM); nog te maken in ElevenLabs: zonder bestand blijft het stil, de tekst staat wel in haar wolkje
+  hmm: ['amulet_hmm'], amBekijk: ['amulet_bekijk'], amSlaapt: ['amulet_slaapt'], amVol: ['amulet_vol'], amWakker: ['amulet_wakker'],
+  amSpreuk_slang: ['amulet_spreuk_slang'], amSpreuk_schorpioen: ['amulet_spreuk_schorpioen'],
+  // nog niet gemaakt: niet laden (geen 404), alleen de tekst; haal een naam hier weg zodra zijn mp3 in sounds/shani/ staat
+  komt: ['amulet_hmm', 'amulet_bekijk', 'amulet_slaapt', 'amulet_vol', 'amulet_wakker', 'amulet_spreuk_slang', 'amulet_spreuk_schorpioen'],
   tekst: {
     groet_snakefood: 'Mm? You look like snake food.', groet_altijd: 'Shani is here. Always, somewhere.',
     aanbod_dawa: 'Dawa for every bite. Choose.', aanbod_nietdokter: 'Not a doctor. But I have my ways.',
     koop_later: 'Hehe. You will thank me later.', koop_sawa: 'Sawa sawa. Go, go.',
-    geengoud: 'Come back with heavier pockets.', afscheid: 'Go well. Watch the grass.', boos_watchout: 'Watch out!'
+    geengoud: 'Come back with heavier pockets.', afscheid: 'Go well. Watch the grass.', boos_watchout: 'Watch out!',
+    amulet_hmm: 'Hmmm...', amulet_bekijk: 'Ah... let me see that.', amulet_slaapt: 'It sleeps. Bring it what it hungers for.',
+    amulet_vol: 'Yes. It has drunk enough. Now hush, child.', amulet_spreuk_slang: 'Roho ya nyoka... amka. Damu yako... ngao yake.',
+    amulet_spreuk_schorpioen: 'Roho ya nge... amka. Sumu yako... ngao yake.',
+    amulet_wakker: 'There. It is awake now. Wear it, and their poison will find no way into you.'
   },
   sfeer: [14, 30],             // zoveel s tussen haar neuriën, lachje of zucht, als je bij haar in de buurt bent
   sfeerZak: ['neurie', 'neurie', 'lach', 'zucht'],   // in rust (lopend neuriet ze altijd)
@@ -51205,8 +51429,8 @@ function shaniStemLaad(){
   if (shaniSnd) return;
   shaniSnd = {};
   for (const k in SHANI_STEM){
-    if (!Array.isArray(SHANI_STEM[k]) || k === 'sfeer' || k === 'sfeerZak') continue;
-    for (const n of SHANI_STEM[k]) if (!shaniSnd[n]){ const a = geluidAan(new Audio()); a.preload = 'auto'; a.onerror = () => { a._weg = true; }; a.src = SHANI_STEM.dir + n + '.mp3'; shaniSnd[n] = a; }
+    if (!Array.isArray(SHANI_STEM[k]) || k === 'sfeer' || k === 'sfeerZak' || k === 'komt') continue;
+    for (const n of SHANI_STEM[k]) if (!shaniSnd[n] && !SHANI_STEM.komt.includes(n)){ const a = geluidAan(new Audio()); a.preload = 'auto'; a.onerror = () => { a._weg = true; }; a.src = SHANI_STEM.dir + n + '.mp3'; shaniSnd[n] = a; }
   }
 }
 // speel een regel van dit moment (knikkerzak bij meer dan een); met tekst: ook in haar wolkje. Geeft de regel terug
@@ -51237,7 +51461,7 @@ function shaniVarGeluid(n){
   const v = shaniVarVol(); if (v <= 0) return;
   if (n === 'giet') return shaniGietStart(v);
   if (n === 'tik') return shaniTik(v);
-  if (SHANI_STEM[n] && SHANI_STEM[n].length && (n === 'boos' || !shaniPraatNu())) shaniStem(n, n === 'boos');   // boos: ook in haar wolkje
+  if (SHANI_STEM[n] && SHANI_STEM[n].length && (n === 'boos' || n === 'hmm' || !shaniPraatNu())) shaniStem(n, n === 'boos' || n === 'hmm');   // boos en hmm: ook in haar wolkje
 }
 function shaniGietStart(v){
   shaniGietStop();
