@@ -359,10 +359,7 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
 - **De rondes** (`mpcHostStap`, alleen de host): dan `wacht` (de pauze, met "Round N in .. s") en `golf`: de rij uit
   `mpcRonde` druppelt binnen, `mpcTussen(ronde)` seconden uit elkaar en hooguit `mpcTegelijk(ronde)` tegelijk (het blok Scaling in
   de lobby, `MPC_SCHAAL`; standaard 1,5 s en 10, zoals het altijd was). De presets raken Scaling niet. Op is de ronde als de rij
-  leeg is en er niemand met `mpSoort` meer leeft (`mpcLevend`, `mpcLeeft`). Hooguit een kooiman tegelijk op het veld
-  (`MPC_KOOI_MAX`, Tom, 20-12-2026): is de volgende in de rij een kooiman en leeft er al een (`mpcKooiVol`), dan komt de
-  eerste die geen kooiman is en schuift de kooiman op (`mpcVolgendeIdx`); wachten er alleen kooimannen, dan wacht de rij.
-  De konvooien van The Heist hebben elk hooguit een kooiman.
+  leeg is en er niemand met `mpSoort` meer leeft (`mpcLevend`, `mpcLeeft`).
 - **Waar ze vandaan komen** (`mpcSpawn`): dieren op de rand (rechts `cliffAt().wall - 220`, links `endWall() + 220`), mensen uit
   een deur van `MPC_DEUREN`. De deuren zijn het systeem van `STAD_DEUR`: `stadDeurenAlle` en `stadDeurenBoven` zijn omwikkeld
   zodat er in Co-op een houten deur hangt en op de galerij een deur staat in plaats van het raam, en `mpcDeurOpen` zet de

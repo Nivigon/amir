@@ -101605,16 +101605,6 @@ function mpcRonde(n){
 }
 // leeft er een Reinier in Co-op of Survival (ook een die nog binnenkomt): dan komt er geen tweede bij
 function mpcReiLeeft(){ return reinieren.some(mpcLeeft); }
-// nooit meer dan MPC_KOOI_MAX kooimannen tegelijk op het veld (Tom, 20-12-2026): mpcVolgendeIdx geeft de plek in de rij van
-// wie nu mag komen, de eerste als dat kan; is dat een kooiman en staan er al genoeg, dan de eerste die geen kooiman is
-// (de kooiman schuift op en komt zodra de vorige dood is); -1 als er alleen kooimannen wachten
-const MPC_KOOI_MAX = 1;
-function mpcKooiVol(){ return kooimannen.filter(mpcLeeft).length >= MPC_KOOI_MAX; }
-function mpcVolgendeIdx(rij){
-  if (!rij.length) return -1;
-  if (rij[0].k !== 'kooiman' || !mpcKooiVol()) return 0;
-  return rij.findIndex(sp => sp.k !== 'kooiman');
-}
 // de knikkerzak van Reinier (regel 16): MPC.reinier.knikkers knikkers waarvan .raak raak, per potje een verse (pvp.coop)
 function mpcReiKnikker(){
   const C = pvp.coop, R = MPC.reinier;
@@ -101939,10 +101929,7 @@ function mpcHostStap(dt){
   C.spawnKlok -= dt;
   const lev = mpcLevend();
   if (C.rij.length){
-    if (C.spawnKlok <= 0 && lev.n < mpcTegelijk(C.ronde)){
-      const i = mpcVolgendeIdx(C.rij);                // hooguit een kooiman tegelijk: leeft er een, dan eerst iets anders (MPC_KOOI_MAX)
-      if (i >= 0){ mpcSpawn(C.rij.splice(i, 1)[0]); C.spawnKlok = mpcTussen(C.ronde) * (0.7 + Math.random() * 0.6); }
-    }
+    if (C.spawnKlok <= 0 && lev.n < mpcTegelijk(C.ronde)){ mpcSpawn(C.rij.shift()); C.spawnKlok = mpcTussen(C.ronde) * (0.7 + Math.random() * 0.6); }
   } else if (!lev.n && !jasHoudtRonde(C)){   // een actieve spion moet eerst dood (jasHoudtRonde)
     mpcGoudIedereen(MPC.rondeGoud, 'round survived', { team: true });  // de ronde is overleefd: ieder rondeGoud
     if (C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor de winkel, na een korte adem
