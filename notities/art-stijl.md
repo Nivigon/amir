@@ -66,6 +66,12 @@ Geef ze samen mee op een wit vel met "use exactly their art style ... but do not
 (zeldzaam, episch, legendarisch) iedere ronde opnieuw deze drie mee, niet het resultaat van de vorige ronde: anders schuift
 de stijl per ronde verder weg (gebeurd bij de amuletten van Shani, 19-12-2026).
 
+Elk nieuw item gaat door `tools/stijlcheck.py` (met `--plaat`, en `--reeks` bij een reeks) voordat Tom het ziet; zie
+`notities/tools.md`. Promptregels die werken (tassen, 20-12-2026, Grok 7981c4b7-e3b6-4cd2-8d83-ffdad389b07f): "a clear thick
+dark outline around every shape, calm flat painted areas ... a slightly stylised hand-painted game look, NOT realistic, no fur
+or hair texture, no fine leather grain", "no metal buckles, no rings, no zippers", "strictly flat front view" en per item
+een eigen hoofdkleur. Zonder die zinnen kwamen de tassen realistisch, schuin en allemaal hetzelfde bruin.
+
 Wat de items gemeen hebben (analyse van alle 39 items, 20-12-2026): geschilderd, donkere contourlijn, warme aardse kleuren,
 zachte schaduw, middelmatig detail, recht van voren, geen gloed tenzij het magisch is. Bewust anders en geen voorbeeld:
 de upgrade-iconen van de winkel (`leven`, `pfmerk`, `pfwond`, `pfzweep`, `tas`: plat en fel, het zijn knoppen), en
