@@ -20,9 +20,9 @@ Basis (rusthouding, driekwart naar links): Grok `2f8591b7-e6b8-493b-91f9-a5b5b9b
 | `praat` | `9d8cb96c-b12c-4308-9d4a-99595299ec58` | 42 | gewoon praten (hand in de zij, knikken); heen en terug afspelen, dan is er geen naad |
 | `aanbieden` | `6ecbe578-c0d3-4963-9b35-2055af1d4aa7` | 112, lus | praten en de kalebas op heuphoogte naar links aanbieden (twee keer per lus); kalebas in de nabewerking op rustmaat gehouden |
 | `loop` | `5a89475f-940b-41cc-a325-99abbe014c04` | 16, lus | lopen naar links (op de plek): rustige, trotse pas |
-| `schenk` | heen `944041c2-0381-4df0-be63-8b7cae5fce68`, terug `58bf3d45-4ce1-4a96-b5da-3a07fe228b6e` | 116, een keer | variatie: een bakje (groen, nog in te vullen) van haar riem, schenken uit de kalebas, terug |
+| `schenk` | heen `944041c2-0381-4df0-be63-8b7cae5fce68`, terug `58bf3d45-4ce1-4a96-b5da-3a07fe228b6e` | 116, een keer | variatie: een bakje (donkerbruin) van haar riem, schenken uit de kalebas, terug |
 | `boos` | heen `5327d11c-171c-4cc9-9441-00dc97459d38`, terug `068de921-1fd8-45e7-a6b1-d89d87e4118d` | 110, een keer | variatie: kalebas aan de riem, vuisten in de zij, boos kijken, dan laat ze het gaan |
-| `schap` | heen `8635ecca-bbfc-48c1-b3bc-9620195ecd5c`, terug `08e60da4-ce19-4307-840f-98b3f2897d6f` | 204, een keer | variatie: met echte passen naar achteren, een potje (groen) van een hoge plank, in haar mandje, terug; doek 299x441, grond 422 |
+| `schap` | heen `8635ecca-bbfc-48c1-b3bc-9620195ecd5c`, terug `08e60da4-ce19-4307-840f-98b3f2897d6f` | 204, een keer | variatie: met echte passen naar achteren, een potje (donkerbruin) van een hoge plank, in haar mandje, terug; doek 299x441, grond 422 |
 
 - Doek 299x420 voor alle clips, grondlijn op rij 401, kruin rond rij 2 tot 17, voeten tussen x 89 en 248 (midden ~168).
   In de originele kleuren uit Grok (zoals Duka), 256 kleuren.
@@ -115,8 +115,8 @@ Drie korte acties tussen de idle door, zodat ze niet alleen in driekwart staat. 
 naar een piekbeeld) en een terug (naar de basis), aan elkaar geknipt met `tools/shani_knip.py` (VAR): de 960-clips zijn
 op de oude 928-clips gelegd op de beste overlap van het silhouet, de naad in het piekbeeld is een harde knip (overvloeien
 gaf een dubbel hoofd), begin en eind vloeien over in de rusthouding. Piekbeelden: schenken `4eea42ea-0953-4a9d-9f16-f416889fc7b3`,
-boos `e570a8b4-99b7-451c-b621-fd5dc0db9afa`, plank `8850e7b6-5ae4-4369-ae77-9c8b586195ce`. Bakje en potje zijn
-groen (#00FF00) om later in code in te vullen; nu staan ze groen in beeld.
+boos `e570a8b4-99b7-451c-b621-fd5dc0db9afa`, plank `8850e7b6-5ae4-4369-ae77-9c8b586195ce`. Bakje en potje waren
+groen (#00FF00) uit Grok; `tools/shani_knip.py` (`groen_bruin`) kleurt ze donkerbruin (Tom, 20-12-2026: "gewoon even een kleur").
 
 - **Code:** `SHANI.anims` schenk, boos, schap met `een: true` (een keer afspelen, rust op het eerste en laatste beeld),
   `geluid` (per beeld een geluid) en voor schap een eigen doek (`h`, `ground`). `shaniAnimStap` speelt ze een keer af en
