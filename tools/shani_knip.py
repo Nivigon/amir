@@ -105,12 +105,26 @@ def overvloei(F, a, b, m=6):
         seq.append(im.astype(np.uint8))
     return seq
 
+# het groene bakje (schenk) en potje (schap): Tom 20-12-2026 "gewoon even een kleur, wat donkerder bruin". Hoe groen een
+# pixel is (groen boven rood en blauw) bepaalt hoeveel hij naar bruin gaat; de lichtheid van het groen blijft als schaduw
+BRUIN = np.array([96, 60, 34], float)
+KLEUR = {'schenk', 'schap'}
+
+def groen_bruin(rgba):
+    f = rgba[..., :3].astype(float); r, g, b = f[..., 0], f[..., 1], f[..., 2]
+    w = np.clip((g - np.maximum(r, b) - 8) / 40, 0, 1)[..., None]     # 0: geen groen, 1: duidelijk groen (ook het geschaduwde bakje)
+    licht = np.clip(g / 200, 0, 1)[..., None]                          # hoe licht het groen was: schaduw en de rand naar zwart
+    bruin = BRUIN * (0.35 + 0.65 * licht)
+    out = rgba.copy(); out[..., :3] = np.clip(f * (1 - w) + bruin * w, 0, 255).astype(np.uint8)
+    return out
+
 def schrijf(naam, seq):
     d = os.path.join(MAP, naam); os.makedirs(d, exist_ok=True)
     for f in glob.glob(os.path.join(d, '*.png')): os.remove(f)
     s = DOEL_H / CH; w = round(CW * s); b = BOVEN.get(naam, 0); h = round((CH + b) * s)
     for i, bgr in enumerate(seq[::2]):                         # 24 -> 12 fps
         k = (bgr if bgr.shape[2] == 4 else key(bgr))[CY0:CY0 + CH + b, CX0:CX0 + CW]   # variaties zijn al gekeyd
+        if naam in KLEUR: k = groen_bruin(k)
         Image.fromarray(k).resize((w, h), Image.LANCZOS).quantize(256, method=Image.Quantize.FASTOCTREE).save(os.path.join(d, f'{naam}_{i:02d}.png'))
     print(naam, len(seq[::2]), 'frames', (w, h))
 
