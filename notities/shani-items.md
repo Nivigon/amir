@@ -46,7 +46,7 @@ Afspraken van Tom na het grillen (19-12-2026):
 | ding | sleutel | prijs | wat |
 | --- | --- | --- | --- |
 | Better Gourd (`kalebas_beter.png`) | `kalBeter` | 12 | 2 levens terug |
-| Grand Gourd (`kalebas_veel_beter.png`) | `kalVol` | 25 | helemaal vol (tot `shaniVol()`, met Fourth Life het vierde ook) |
+| Grand Gourd (`kalebas_veel_beter.png`) | `kalVol` | 25, vanaf ronde 3 elke ronde 4 meer | helemaal vol (tot `shaniVol()`, met Fourth Life het vierde ook); zeldzamer dan de rest |
 | Scorpion Antidote | `tgSchorpioen` | 8 | 3 rondes: een schorpioen raakt je niet meer |
 | Nightfang Antidote | `tgZwart` | 8 | 3 rondes: het spuug van de Nightfang doet geen schade en duwt niet |
 | Moonwind Antidote | `tgKnock` | 8 | 3 rondes: het spuug van de Moonwind Viper duwt niet |
@@ -80,7 +80,12 @@ Afspraken van Tom na het grillen (19-12-2026):
   (`shaniWaar.koop`, "Shani sells you one thing a round."). **Komt Duka niet na Kivuli** (Ishmul, The Dye Yard en latere levels
   met winkels; `kivBesluit` geeft `duka: false`), dan heeft ze ook een gewone kalebas (de Gourd): `shaniBezoek(true)`.
   Ook die is er maar een keer (wie hem het eerst koopt heeft hem), maar hij telt niet mee voor de ene koop per ronde.
-- **Sandbox**: de rij Shani items stopt ze in je tas; Round over telt een ronde af. Proef: `node tools/shani_winkel_test.js [map]`.
+- **De Grand Gourd schaalt mee** (Tom, 20-12-2026: te sterk voor een vaste 25 goud laat in Survival). In `SHANI_WAAR.kal.kalVol`:
+  `perRonde: 4, vanaf: 3` (`shaniPrijs`, via `mpcWinkelPrijs` voor alles met `shani`: 25 tot ronde 3, ronde 9 49, ronde 18 85;
+  leest `C.ronde`, dat een gast via `cs` krijgt) en `zeldzaam: 2` (`shaniZakLijst`: hij gaat alleen in de 1e, 3e, 5e, ...
+  vulling van haar knikkerzak, `shaniWaar.vullingen`; zo zie je hem gemiddeld eens per zes bezoeken in plaats van drie).
+  Terugverkopen bij Duka gaat nog naar de basisprijs (`mpcBetaald`). De Better Gourd en de tegengiffen houden een vaste prijs.
+- **Sandbox**: de rij Shani items stopt ze in je tas; Round over telt een ronde af. Proef: `node tools/shani_winkel_test.js [map]` (ook de prijs en de zeldzaamheid van de Grand Gourd).
 - **Co-op solo** (Single Player, Survival): ze verkoopt net als in Co-op, op Ishmul, The Dye Yard en The Raid (niet in The Caravan, The Heist of de Co-op episode, `shaniKaart`). Proef: `node tools/shani_solo_test.js [dye|raid|ishmul]`.
 
 ## Haar winkelscherm en het koppelen (blok "Bibi Shani verkoopt", 20-12-2026)
