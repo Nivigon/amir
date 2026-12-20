@@ -30,7 +30,8 @@
 //                                        startbudget, kopen, Ready, de ronde; de aankopen mee naar ronde 2 met goud erbij;
 //                                        het stof verblindt de ander zonder schade, de grondklap van de ander raakt
 //   node tools/mptest.js --tassen --spelers 2   de tassen in Co-op: kopen op volgorde, Undo, ieder zijn eigen tas, het
-//                                        Hunter's Pack op de grond (E, weg bij de anderen), uit de kar, Equip (TASSEN, TASDROP)
+//                                        Hunter's Pack op de grond (E, weg bij de anderen), uit de kar, Equip (TASSEN, TASDROP);
+//                                        het amulet (WARD): uit een kill op de grond, E via de host, een per ronde, de teller via tk, de rejoin-stand
 //   node tools/mptest.js --teamhud --stokken host  de portretjes van de teamgenoten linksboven: levens, dood en hun items
 //   node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang   de speer in Reinier van een gast
 //   node tools/mptest.js --ontwapen --spelers 2 --stokken gast --kaart ishmul --soorten reinier,slang   ontwapenen en aggro
@@ -40,7 +41,8 @@
 //   node tools/mptest.js --slagvast --spelers 2 --stokken gast   het vangnet voor een slag die op een frame blijft staan (mpcSlagWacht)
 //   node tools/mptest.js --licht maan     alleen die versie van de map (dag, avond, nacht, donker, maan)
 //   node tools/mptest.js --shani --spelers 2   Bibi Shani (SHANI): haar plek uit de knikkerzak bij iedereen gelijk, het dorp,
-//                                        E (praten, aanbod), haar huis, de poortwacht en Duka (met --kaart dye of raid: de winkel)
+//                                        E (praten, aanbod), het amulet van een gast (WARD: het keuzemenu, het ritueel dat
+//                                        iedereen ziet), haar huis, de poortwacht en Duka (met --kaart dye of raid: de winkel)
 //   node tools/mptest.js --wc --spelers 2  de Water Court van Ishmul: open na de winkelronde, de grens, Ready bij de stadswacht
 //   node tools/mptest.js --arena --spelers 2   de arena van Ishmul (ARN_COOP): via de arenapoort van de Water Court, Ready bij
 //                                        Mfalme Mchanga, de drie rondes, en terug naar de Water Court en Ishmul (--shots map)
@@ -979,13 +981,31 @@ async function shaniProef(R){
     meld(await tot(G.page, () => shani.anim === 'praat', null, 3000), 'gast: de praatclip');
     await schiet(G, 'praat');
   }
-  // het amulet (SHANI_AM): bij de gast op het hof de hele reeks met het ritueel; de host speelt niets mee (gaat niet over de lijn)
+  // het amulet (SHANI_AM, de quest WARD): de gast geeft haar zijn Serpent Ward. De eerste keer kiest hij in het menu de
+  // slang (Stoneglow), de host ziet de reeks mee en wacht op zijn keuze; vol het ritueel, het vliegt naar de gast (ook bij de host)
   await tot(G.page, () => !shani.gesprek && shani.anim === 'idle', null, 8000);
-  await G.page.evaluate(() => { world = shani.x - 160; ph = terrainH(world); onGround = true; jump = null; facing = 1; shaniAmulet('fosfor', 'vol'); });
-  meld(await tot(G.page, () => shani.anim === 'amRitueel', null, 30000), 'gast: het amulet, tot het ritueel (' + await G.page.evaluate(() => shani.zeg) + ')');
-  await wacht(1800); await schiet(G, 'amulet_ritueel');
-  meld(await tot(G.page, () => !shani.am && shani.anim === 'idle', null, 15000), 'gast: het amulet vloog naar hem, zij weer in rust');
-  meld(await H.page.evaluate(() => !shani.am), 'host: speelde de reeks niet mee');
+  for (const r of R) await r.page.evaluate(() => { world = shani.x - 160; ph = terrainH(world); onGround = true; jump = null; facing = 1; });
+  await G.page.evaluate(() => { wardZet(null); wardGevonden('slang', ''); wardEquip(); });
+  meld(await G.page.evaluate(() => { const m = wardShaniModus(); eDruk(); return m === 'eerst' && !!shani.am && shani.am.kies; }), 'gast: E met het amulet in het vak, de reeks (eerst)');
+  meld(await tot(H.page, () => shani.am && shani.am.van != null && shani.am.kies, null, 4000), 'host: ziet de reeks van de gast mee (sham)');
+  meld(await tot(G.page, () => wardKeusAan, null, 60000), 'gast: het keuzemenu van de slang');
+  meld(await tot(H.page, () => shani.am && shani.am.binden && !shani.am.gekozen, null, 10000), 'host: wacht op zijn keuze');
+  await schiet(G, 'amulet_keuze');
+  await G.page.evaluate(() => wardKies('fosfor'));
+  meld(await tot(H.page, () => shani.am && shani.am.gekozen === 'fosfor', null, 4000), 'host: hoort de keuze (Stoneglow, shamKeus)');
+  meld(await tot(G.page, () => !shani.am && wardNu().b === 'fosfor', null, 20000), 'gast: gebonden aan de Stoneglow');
+  meld(await H.page.evaluate(() => !pvp.coop.koop.ward), 'host: zijn eigen stand blijft leeg');
+  await tot(H.page, () => !shani.am, null, 20000);
+  await G.page.evaluate(() => { const s = wardNu(); s.n = wardDoel(s); wardZet(s); });
+  await tot(G.page, () => !shani.gesprek && shani.anim === 'idle', null, 8000);
+  meld(await G.page.evaluate(() => { eDruk(); return !!shani.am && shani.am.modus === 'vol'; }), 'gast: vol, E is het ritueel');
+  meld(await tot(H.page, () => shani.anim === 'amRitueel' && shani.am && shani.am.van != null, null, 40000), 'host: ziet het ritueel');
+  meld(await tot(G.page, () => shani.anim === 'amRitueel', null, 10000), 'gast: het ritueel (' + await G.page.evaluate(() => shani.zeg) + ')');
+  await wacht(1800); await schiet(G, 'amulet_ritueel'); await schiet(H, 'amulet_ritueel_host');
+  meld(await tot(H.page, () => shani.am && shani.am.vang.length, null, 15000), 'host: het amulet landt bij de gast (vang-flits)');
+  meld(await tot(G.page, () => wardNu().w && shaniImmuun('fosfor'), null, 15000), 'gast: wakker, immuun voor de Stoneglow');
+  meld(await H.page.evaluate(() => !shaniImmuun('fosfor')), 'host: niet immuun (ieder zijn eigen amulet)');
+  for (const r of R) meld(await tot(r.page, () => !shani.am && shani.anim === 'idle', null, 15000), r.wie + ': zij weer in rust');
   // naar huis: ze loopt naar haar deur (gevel 3, het losse huis) en gaat naar binnen
   for (const r of R) await r.page.evaluate(() => { world = 2600; ph = terrainH(world); });
   await trek('wc', 'huis');
@@ -1448,6 +1468,21 @@ async function tassenProef(R){
   const g0 = await G.page.evaluate(() => pvp.coop.goud);
   await H.page.evaluate(() => { pvp.coop.tasRonde = null; buitZakken['tasKar' + pvp.mij] = [false]; for (const p of pvp.spelers) if (p !== pvp.mij) buitZakken['tasKar' + p] = [true]; tasKarTrek(); });
   meld(await tot(G.page, g0 => pvp.coop.goud > g0, g0, 4000), G.wie + ': had het al, kreeg goud uit de kar (' + await G.page.evaluate(() => pvp.coop.goud) + ')');
+  // het amulet (WARD): de host trekt het uit een menselijke kill (de zak raak), het valt op de grond, de gast pakt het via de host
+  const am = await H.page.evaluate(() => { pvp.coop.wardRonde = null; buitZakken.wardMens = [true]; buitZakken.wardSoort = ['schorpioen'];
+    const o = { x: Math.round(world), base: Math.round(ph), mpSoort: 'bandiet' }; wardMensTrek(o); const t = losTassen.find(t => t.d && t.d.ward); return t ? t.d.ward : null; });
+  meld(am && am.s === 'schorpioen' && !am.b, H.wie + ': een Scorpion Ward uit een kill op de grond ' + JSON.stringify(am));
+  meld(await H.page.evaluate(() => { buitZakken.wardMens = [true]; const n = losTassen.length; wardMensTrek({ x: Math.round(world), base: Math.round(ph), mpSoort: 'bandiet' }); return losTassen.length === n; }), H.wie + ': dezelfde ronde geen tweede (wardRondeVrij)');
+  meld(await tot(G.page, () => losTassen.some(t => t.d && t.d.ward), null, 4000), G.wie + ': ziet het amulet op de grond');
+  await G.page.evaluate(() => { const t = losTassen.find(t => t.d && t.d.ward); world = t.x; ph = t.h; losTasE(); });
+  meld(await tot(G.page, () => wardNu() && wardNu().s === 'schorpioen' && invLijst().includes('ward'), null, 4000), G.wie + ': E pakt het via de host, het zit in zijn tas (' + await G.page.evaluate(() => wardNu() && wardNaam(wardNu())) + ')');
+  meld(await tot(H.page, () => !losTassen.some(t => t.d && t.d.ward) && !wardNu(), null, 4000), H.wie + ': bij de host weg, en niet van hem');
+  // de teller: de gast doodt een schorpioen (zijn treffer bij de host), de host meldt het met tk en de soort
+  await G.page.evaluate(() => { const s = wardNu(); s.aan = true; s.b = 'schorpioen'; s.n = 0; wardZet(s); });
+  await H.page.evaluate(gp => { const s = { x: Math.round(world), base: Math.round(ph), state: 'walk', mpId: 9901, mpSoort: 'scorp' }; scorps.push(s); s.tlogGp = gp; s.tlogGt = performance.now(); vijandDood(false, s); }, await G.page.evaluate(() => pvp.mij));
+  meld(await tot(G.page, () => wardNu().n === 1 && wardDrupen.length > 0 && buffs.get('ward') && buffs.get('ward').n === '1/15', null, 4000), G.wie + ': zijn kill telt (1/15, de sapdruppel)');
+  meld(await H.page.evaluate(() => !wardNu()), H.wie + ': de host telt niets mee');
+  meld(await G.page.evaluate(() => JSON.parse(JSON.stringify(pvp.coop.koop)).ward.n === 1), G.wie + ': de stand zit in koop (mee in de episode en de rejoin)');
   if (shots){ await G.page.evaluate(() => invUIOpen()); await wacht(500); fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'tassen_gast.png') }); await G.page.evaluate(() => invUIDicht()); }
   for (const r of R){ if (r.fouten.size){ console.log(r.wie + ' fouten:'); for (const f of r.fouten) console.log('  ' + f); } }
 }
