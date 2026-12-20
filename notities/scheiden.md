@@ -11,6 +11,7 @@ easing (`MOB_SCHEID_K`). Alleen wie op dezelfde vloer staat (`MOB_SCHEID_HOOG`) 
 | schildbandiet | `SCHB_SCHEID` 0,9 Amir | `schbScheidHouding` |
 | hyena | `HY_SCHEID` 0,8 Amir | `hyScheidHouding` |
 | zandslang (`kind: 'groen'`) | `SLANG_SCHEID` 0,75 Amir | `slangScheidHouding`, move `slangScheidMove` |
+| kruisboogbandiet | `KRB_SCHEID` 0,6 Amir | `krbScheidHouding`, move `krbScheidMove` (zie hieronder) |
 
 De houding zegt per vijand: 0 gewoon (allebei de helft van de duw), 1 in zijn aanval (hij schuift niet, de ander krijgt
 de hele duw), 2 uitgeschakeld of geregisseerd (geen scheiding, de ander loopt langs hem heen).
@@ -43,16 +44,36 @@ Uitgezocht per soort voor de uitbreiding (november 2026):
 
 - De spuwers (zwarte slang, knockslang) houden zelf afstand, de fosforslangen hebben hun eigen spreiding (`FOSFOR.achter`).
 - De zweepman heeft een eigen houd-afstand (hij sluipt achteruit) en een gescripte fase 2 (`ZWM2`); een duw gaf gebibber.
-- De kruisboogbandiet houdt zelf afstand (`KRB.dichtbij`, `KRB.afstand`) en in `slot` ligt zijn schietrichting vast.
 - Schorpioen en goudaapje hebben geen move met botsing en komen zelden met veel tegelijk.
 - Tussen soorten (een bandiet en een schildbandiet) scheidt het nog niet: `scheidMobs` heeft een afstand en een move per
   lijst. Dat is stap 2: een afstand per paar (de halve breedtes samen) en elke vijand met zijn eigen move.
 
 Wat er overblijft (een maat die tegen de duw in loopt, rent of kruipt dan op zijn plek) is hetzelfde als bij de bandiet.
 
+## De kruisboogbandiet
+
+Twee schutters die naar dezelfde rand liepen, stonden op precies dezelfde plek. Een gewone duw kan hier niet: hij blijft
+staan zodra hij Amir ziet (`KRB.see`), dus een maat die buiten zicht geduwd werd, ging weer lopen, werd weer
+teruggeduwd en schoot nooit. Daarom (december 2026, Tom: zichtbaar meer, maar allemaal in bereik en allemaal schieten):
+
+- **Wie loopt, loopt erdoor** (houding 2), net als wie zoekt naar een vrije baan (`s.zoek`), blind is, aan de speer
+  hangt, met de hoorn ontwijkt of dood is. Zo houdt niemand een ander buiten bereik.
+- **Alleen het blinken (`slot`) staat vast**: dan liggen de richting en de punt vast. Herladen, de terugslag en
+  achteruit wijken mogen schuiven (op houding 1 stonden ze bijna altijd vast en ging er niets uit elkaar).
+- **De voorste staat vast** (`krbScheidHouding`): wie het dichtst bij Amir staat, binnen de afstand, op houding 1; bij
+  gelijke afstand de eerste in de lijst. De achterste krijgt de hele duw, dus naar achteren.
+- **De achterste schuift niet buiten bereik** (`krbScheidMove`): niet verder dan `KRB_SCHEID_MAX` (1180 px van Amir,
+  binnen `KRB.see`), niet uit beeld als hij `inBeeld` heeft, en niet waar zijn baan dichtzit (`krbBaanVrij`). Kan hij
+  niet verder, dan staan ze deels over elkaar: schieten gaat voor netjes staan.
+- **Niet tegelijk blinken** (`krbBuurSlot`, `KRB_SCHEID_SLOT` 0,15 s): blinkt een buurman net, dan wacht hij even met
+  zijn slot. Twee schoten in plaats van een dubbel. Hoort bij **Uit elkaar**: uit, dan blinken ze weer tegelijk.
+- **De voorste vooraan**: ze worden getekend van ver naar dichtbij, zodat de voorste over de achterste valt.
+
+Proefrit: `node tools/kruisboog_scheid_test.js [map]` (drie op een plek, links in de sandbox: rechts staat de muur).
+
 ## Sandbox
 
-Onder Vijanden, **Groepen**: 4 bandieten, 3 schildbandieten, 3 kooimannen, 3 hyena's of 4 zandslangen op precies
+Onder Vijanden, **Groepen**: 4 bandieten, 3 schildbandieten, 3 kooimannen, 3 hyena's, 4 zandslangen of 3 kruisboogbandieten op precies
 dezelfde plek (`SB_GROEP_N`). **Uit elkaar** zet `mobScheidAan` aan en uit, voor alle soorten, om het verschil te zien.
 
 ## Het aanvalsticket
