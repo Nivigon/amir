@@ -1,6 +1,6 @@
 // Proefrit voor Bibi Shani, de kruidenvrouw (SHANI), in de sandbox (de knoppen onder Bibi Shani): ze laadt, staat in de
 // idle, loopt heen en weer en stopt op een beeld met de voeten bij elkaar, blijft staan als Amir bij haar komt, praat en
-// biedt aan (E), gaat van de ene clip naar de andere altijd via een rustbeeld (geen sprong), en staat gespiegeld en pratend
+// biedt aan (E), blijft naar je gedraaid zolang ze tegen je praat, gaat van de ene clip naar de andere altijd via een rustbeeld (geen sprong), en staat gespiegeld en pratend
 // naast een wacht. node tools/shani_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -68,6 +68,19 @@ const srv = http.createServer((q, r) => {
   ok('nog een E: het aanbod', await tot(() => shani.anim === 'aanbieden', null, 6000), await page.evaluate(() => shani.zeg));
   await page.waitForTimeout(2000); await schiet('aanbod');
   ok('na het aanbod weer de idle', await tot(() => shani.anim === 'idle' && !shani.gesprek, null, 12000));
+  // op een vaste plek: praat ze nog tegen je na het gesprek (koop, afscheid, haar riem), dan blijft ze naar je gedraaid,
+  // ook aan de kant waar ze anders niet heen kijkt; daarna terug naar haar eigen kant (shaniTegenJou, shaniStemJou)
+  await page.evaluate(() => document.querySelector('[data-shani="zet"]').click());
+  ok('vaste plek: naar rechts', await tot(() => shani.plek === 'sb' && shani.naar === undefined && shani.a > 0.9 && shani.anim === 'idle' && shani.flip && !shani.gesprek, null, 8000));
+  await page.evaluate(() => { world = shani.x - 150; ph = shani.h; onGround = true; jump = null; shaniE(); });
+  ok('E van links: ze draait naar Amir', await tot(() => shani.gesprek && !shani.flip, null, 5000));
+  await page.evaluate(() => { world = shani.x + 150; });
+  ok('Amir loopt om haar heen: ze draait mee', await tot(() => shani.gesprek && shani.flip, null, 5000));
+  await page.evaluate(() => { world = shani.x - 150; });
+  ok('gesprek voorbij', await tot(() => !shani.gesprek, null, 12000));
+  await page.evaluate(() => shaniStemJou('afscheid', true));
+  ok('haar afscheid tegen Amir: naar hem gedraaid', await tot(() => !shani.flip && shaniTegenJou(), null, 3000));
+  ok('daarna weer haar eigen kant', await tot(() => shani.flip && !shaniTegenJou(), null, 8000));
   // bij een wacht
   await page.evaluate(() => document.querySelector('[data-shani="wacht"]').click());
   ok('bij de wacht: links van hem, gespiegeld naar hem toe', await tot(() => shani.plek === 'poort' && shani.a > 0.9 && shani.flip && shani.x < shaniPoortQ().x, null, 6000));
