@@ -910,7 +910,8 @@ async function kvRondeProef(R){
 // --shani: Bibi Shani (SHANI) in Co-op Ishmul. De host trekt haar plek uit een knikkerzak en de gast ziet dezelfde: lopend
 // door het dorp (met haar plek gelijk bij allebei, en stil als je bij haar staat), E bij haar (praten, dan het aanbod), in
 // haar huis (de deur alleen als het rustig is, binnen staat ze, een vijand zet je weer buiten), en met de Water Court open
-// bij de poortwacht (gespiegeld naar hem toe) en bij Duka in de winkel. Met --kaart dye of raid: soms bij Duka in de winkel.
+// bij de poortwacht (gespiegeld naar hem toe) en bij Duka in de winkel; bij de gast het amulet (SHANI_AM) met het ritueel.
+// Met --kaart dye of raid: soms bij Duka in de winkel.
 // node tools/mptest.js --shani --spelers 2 [--kaart dye] [--shots map]
 async function shaniProef(R){
   const H = R[0], G = R[1];
@@ -978,6 +979,13 @@ async function shaniProef(R){
     meld(await tot(G.page, () => shani.anim === 'praat', null, 3000), 'gast: de praatclip');
     await schiet(G, 'praat');
   }
+  // het amulet (SHANI_AM): bij de gast op het hof de hele reeks met het ritueel; de host speelt niets mee (gaat niet over de lijn)
+  await tot(G.page, () => !shani.gesprek && shani.anim === 'idle', null, 8000);
+  await G.page.evaluate(() => { world = shani.x - 160; ph = terrainH(world); onGround = true; jump = null; facing = 1; shaniAmulet('fosfor', 'vol'); });
+  meld(await tot(G.page, () => shani.anim === 'amRitueel', null, 30000), 'gast: het amulet, tot het ritueel (' + await G.page.evaluate(() => shani.zeg) + ')');
+  await wacht(1800); await schiet(G, 'amulet_ritueel');
+  meld(await tot(G.page, () => !shani.am && shani.anim === 'idle', null, 15000), 'gast: het amulet vloog naar hem, zij weer in rust');
+  meld(await H.page.evaluate(() => !shani.am), 'host: speelde de reeks niet mee');
   // naar huis: ze loopt naar haar deur (gevel 3, het losse huis) en gaat naar binnen
   for (const r of R) await r.page.evaluate(() => { world = 2600; ph = terrainH(world); });
   await trek('wc', 'huis');
