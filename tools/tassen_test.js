@@ -1,0 +1,76 @@
+// Proef voor de tassen (TASSEN, notities/tassen.md) in de sandbox: elke tas via de sandboxrij Tas, het tasscherm (I) als
+// raster (4 breed, bij 10 plekken 5) met het plaatje van de tas erboven, de omzetting van een oude K.tas, en de winkel
+// buiten een echt potje: de volgende tas, kopen op volgorde, Undo, en het Hunter's Pack niet te koop.
+// node tools/tassen_test.js [map voor de afdrukken]
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const shots = process.argv[2] || null;
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; }
+    const t = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg', '.webp': 'image/webp' }[path.extname(f)] || 'application/octet-stream';
+    r.writeHead(200, { 'Content-Type': t }); r.end(d); });
+}).listen(0, async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: shots ? 2 : 1 });
+  const fouten = new Set(); let fout = 0;
+  page.on('pageerror', e => fouten.add('fout: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/ERR_TUNNEL|ERR_PROXY|net::ERR/.test(m.text())) fouten.add('console: ' + m.text()); });
+  page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
+  const ok = (naam, waar, info) => { console.log((waar ? 'OK   ' : 'FOUT ') + naam + (info !== undefined ? '  ' + JSON.stringify(info) : '')); if (!waar) fout++; };
+  const schiet = async naam => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, naam + '.png') }); } };
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.waitForFunction(() => typeof startSandbox === 'function');
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => startSandbox());
+  await page.addStyleTag({ content: '#sandbox{display:none!important}' });   // de knoppen uit beeld voor de afdrukken
+  await page.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 });
+  await page.waitForTimeout(1000);
+
+  // 1. elke tas: plekken, kolommen, het plaatje in de kop
+  const verwacht = [[2, 2], [4, 4], [6, 4], [8, 4], [10, 5]];
+  for (let n = 0; n < 5; n++){
+    const st = await page.evaluate(n => {
+      if (invUIAan) invUIDicht();
+      document.querySelector('.sbtas[data-tas="' + n + '"]').click();
+      hppotionCarry = 0; gifCarry = 0; document.getElementById('sbtasvol').click();
+      invUIOpen();
+      const v = document.getElementById('invvakken'), im = document.querySelector('#invtas img');
+      return { max: invMax(), vakken: v.children.length, kol: getComputedStyle(v).gridTemplateColumns.split(' ').length,
+               beeld: im.hidden ? null : im.getAttribute('src'), kop: document.getElementById('invtas').textContent, vol: invVol() };
+    }, n);
+    ok('tas ' + n + ': ' + verwacht[n][0] + ' plekken, ' + verwacht[n][1] + ' breed',
+       st.max === verwacht[n][0] && st.vakken === st.max && st.kol === verwacht[n][1] && st.vol && (n === 0 ? !st.beeld : /items\/tassen\//.test(st.beeld)), st);
+    await page.waitForTimeout(400);
+    await schiet('tas_' + verwacht[n][0]);
+  }
+  await page.evaluate(() => invUIDicht());
+
+  // 2. een oude K.tas (plekken gekocht) wordt de kleinste tas waar alles in past
+  const oud = await page.evaluate(() => [0, 1, 2, 3, 4, 5, 6].map(n => tasVanOud(n)));
+  ok('oude K.tas omgezet', oud.join() === '0,1,1,2,2,3,3', oud);
+
+  // 3. de winkel (de winkelstaat van een speler, met een eigen koop): de volgende tas, op volgorde, Undo, geen Hunter's Pack
+  const w = await page.evaluate(() => {
+    document.querySelector('.sbtas[data-tas="0"]').click(); hppotionCarry = 0; gifCarry = 0;
+    wkSolo.aan = true; wkSolo.inWinkel = true; wkSolo.koop = { tas: 0 }; goud = 500; const q = MPC_WINKEL.find(w => w.k === 'tas'), uit = [];
+    for (let i = 0; i < 3; i++){ uit.push({ naam: q.naam, prijs: q.prijs, niet: mpcWinkelNiet(q), beeld: wkkBeeldSrc(q) }); mpcWinkelKoop(q); }
+    const na = { tas: wkSolo.koop.tas, max: invMax(), heb: mpcWinkelHeb(q), niet: mpcWinkelNiet(q), naam: q.naam, goud };
+    const undoTekst = mpcLaatste && mpcLaatste.q.naam;
+    mpcUndo(); const terug = { tas: wkSolo.koop.tas, max: invMax(), goud };
+    wkSolo.koop.tas = 4; const hunter = { max: invMax(), niet: mpcWinkelNiet(q), naam: q.naam };
+    wkSolo.aan = false; wkSolo.inWinkel = false; mpcLaatste = null;
+    return { uit, na, undoTekst, terug, hunter };
+  });
+  ok('op volgorde: Cloth Bundle 15, Ochre Pouch 50, Trader\'s Sack 100',
+     w.uit.map(u => u.naam + ':' + u.prijs).join() === "Cloth Bundle:15,Ochre Pouch:50,Trader's Sack:100" && w.uit.every(u => !u.niet), w.uit);
+  ok('na drie: 8 plekken, uitverkocht', w.na.tas === 3 && w.na.max === 8 && w.na.heb, w.na);
+  ok('Undo: terug naar de Ochre Pouch', w.undoTekst === "Trader's Sack" && w.terug.tas === 2 && w.terug.max === 6, { u: w.undoTekst, t: w.terug });
+  ok("Hunter's Pack: 10 plekken, niet te koop", w.hunter.max === 10 && /biggest bag there is/.test(w.hunter.niet), w.hunter);
+
+  const f = [...fouten];
+  ok('geen fouten en geen 404 in de console', !f.length, f);
+  await browser.close(); srv.close();
+  console.log(fout ? fout + ' FOUT' : 'alles goed'); process.exit(fout ? 1 : 0);
+});
