@@ -10319,6 +10319,25 @@ const TEST_111 = {
   tips: [ { x: -60, t: 'Test level: the mist in the cellar (designer only). Walk to the woman in the green mist and press E. Press E again when she has spoken' } ]
 };
 TEST_LEVELS.push(TEST_111);
+// Test 112: Andre in de arena (ANDRE, notities/andre.md). Op verzoek van Tom (regel 3, 20-12-2026: "maak gewoon een losse
+// arena test"): de arena van Stad 19 zonder de arenameester en zonder vijanden, en je speelt meteen Andre, de huurling
+// (`andre: 'vast'`: geen knop, de frames laden met het level). Rechtsboven staat vast een legenda met de toetsen.
+const TEST_112 = {
+  name: 'Test 112: Andre in the Arena',
+  tint: 'wit',
+  lagen: 'stad_dag',
+  start: -2600,                                     // arnKlem zet hem midden op de arenavloer (andre: 'vast')
+  view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
+  vredig: true, geenEinde: true, dakRand: true, wapenKeuze: false,
+  andre: 'vast',                                    // je speelt Andre vanaf het begin, met de legenda (ANDRE)
+  arenaPlaat: { x: -2600 },                         // dezelfde arena als Stad 19 (ARN)
+  stad: { paleis: 40000, seed: 1912, gevels: [], lucht: { wolken: true, vogels: 'wit', gloed: true } },
+  grondSoort: [ {van: 2000, tot: -8000, soort: 'plein'} ],
+  rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
+  voorgrond: false, spawns: [],
+  cliffs: [ {x: -100000} ], ends: [], tips: []
+};
+TEST_LEVELS.push(TEST_112);
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
 // Proefstukken voor de baviaan, los van de echte episodes (regel 1 geldt niet). Het is een episode, dus met de
 // tribekeuze voor het begin, net als De Poorten. Ze stonden eerst tussen de Test levels; de baviaan hoort bij elkaar.
@@ -54117,6 +54136,7 @@ function arnKlem(){
   const m = arnMaat(nowScale()), P = m.M.poorten;
   if (!arnStrook() && arnStartLv !== level && running && !laadWacht){   // de start: net buiten de rechter boog, hij is er net uitgelopen (Co-op: arnGa zet het team neer)
     arnStartLv = level; world = m.wx(P.r.deur) - ARN.dicht.uit * CHAR_H * nowScale();
+    if (level.andre === 'vast') world = (m.wx(P.l.binnen) + m.wx(P.r.binnen)) / 2;   // Test 112 (ANDRE): midden op de arenavloer
   }
   const marge = ARN.binnen * CHAR_H * nowScale();
   world = Math.max(m.wx(P.l.binnen) + marge, Math.min(m.wx(P.r.binnen) - marge, world));   // niet de poort in: tot net voor de gevel (Tom, 12-12)
@@ -54787,15 +54807,17 @@ const ANDRE = {
 };
 let andreData = null, andreJsonBezig = false, andreImgs = null, andreAan = false, andreS = null, andreKnop = null;
 function andreLevel(){ return !!(level && level.andre && running && !sandbox && !pvp); }
-function andreAanNu(){ return andreAan && andreLevel() && !!andreS; }
+function andreVast(){ return !!(level && level.andre === 'vast'); }   // Test 112: meteen Andre, geen knop, wel de legenda
+function andreAanNu(){ return (andreAan || andreVast()) && andreLevel() && !!andreS; }
 function andreLaadLevel(lv){
   if (!lv || !lv.andre) return;
   laadNodig('andre');
-  if (andreData || andreJsonBezig) return;
-  andreJsonBezig = true;
+  if (andreData){ if (lv.andre === 'vast') andreLaad(); return; }   // vast (Test 112): de frames meteen, achter de laadpoort
+  if (andreJsonBezig) return;
+  andreJsonBezig = true; laadJsonOpen++;          // de laadpoort wacht ook op de json
   fetch(ANDRE.dir + 'andre.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { andreData = d; }).catch(e => console.warn('ontbreekt: ' + ANDRE.dir + 'andre.json', e))
-    .then(() => { andreJsonBezig = false; });
+    .then(d => { andreData = d; if (level && level.andre === 'vast') andreLaad(); }).catch(e => console.warn('ontbreekt: ' + ANDRE.dir + 'andre.json', e))
+    .then(() => { andreJsonBezig = false; laadJsonOpen--; });
 }
 function andreLaad(){
   if (andreImgs || !andreData) return;
@@ -54812,7 +54834,8 @@ function andreKlaar(){
 }
 // de knop linksboven: kiezen tussen Andre en Amir
 function andreKnopZet(){
-  const zien = andreLevel() && !paused;
+  andreLegendaZet();
+  const zien = andreLevel() && !paused && !andreVast();
   if (!andreKnop){
     if (!zien) return;
     andreKnop = document.createElement('button');
@@ -54827,6 +54850,33 @@ function andreKnopZet(){
   const k = andreKlaar();
   const tekst = andreAan && !andreS ? 'Loading Andre ' + Math.round(k * 100) + '%' : andreAan ? 'Back to Amir' : 'Play as Andre';
   if (andreKnop.textContent !== tekst) andreKnop.textContent = tekst;
+}
+// de legenda rechtsboven (Test 112, en zolang je Andre speelt in Stad 19): vast in beeld, alleen tekst
+const ANDRE_LEGENDA = [
+  ['\u2190 \u2192', 'walk (Shift: run)'],
+  ['Q', 'draw / sheathe weapons'],
+  ['1', 'hit'], ['2', 'shield bash'], ['3', 'shield bang'], ['4', 'war cry'],
+  ['Space', 'jump (tap low, hold high)'],
+  ['P', 'pause'], ['.', 'next frame (paused)'],
+  ['[  ]', 'slower / faster'], ['H', 'animation label']
+];
+let andreLegenda = null;
+function andreLegendaZet(){
+  const zien = andreLevel() && (andreVast() || andreAan) && !paused;
+  if (!andreLegenda){
+    if (!zien) return;
+    andreLegenda = document.createElement('div');
+    andreLegenda.id = 'andrelegenda';
+    andreLegenda.style.cssText = 'position:fixed;right:12px;top:72px;z-index:30;padding:8px 12px;pointer-events:none;' +
+      'font:13px/1.45 system-ui,sans-serif;color:#f4e6c8;background:rgba(40,28,18,0.78);border:1px solid #b8925a;border-radius:6px';
+    andreLegenda.innerHTML = '<div style="font-weight:700;margin-bottom:3px">Andre</div>' + ANDRE_LEGENDA.map(([k, t]) =>
+      '<div><b style="display:inline-block;min-width:48px;color:#ffd890">' + k + '</b>' + t + '</div>').join('') +
+      '<div id="andrelegtempo" style="margin-top:3px;color:#cdb38a"></div>';
+    document.body.appendChild(andreLegenda);
+  }
+  andreLegenda.style.display = zien ? '' : 'none';
+  const el = document.getElementById('andrelegtempo');
+  if (zien && el){ const t = andreS ? 'speed ' + ANDRE.tempos[andreS.tempo] + 'x' + (andreS.pauze ? ', paused' : '') : 'loading...'; if (el.textContent !== t) el.textContent = t; }
 }
 function andreWissel(){
   if (!andreLevel()) return;
@@ -54875,7 +54925,7 @@ function andreDuwOff(scale){
 }
 function andreStap(dt){
   andreKnopZet();
-  if (!andreAan || !andreLevel()){ if (andreS) andreS = null; return; }
+  if (!(andreAan || andreVast()) || !andreLevel()){ if (andreS) andreS = null; return; }
   if (!andreS){ if (andreData && andreImgs && imgReady(andreImgs.idle[0]) && andreKlaar() >= 1) andreBouw(); else return; }
   const s = andreS, scale = nowScale(), A = CHAR_H * scale;
   s.x = world - s.off;                            // de plek van Amir, met wat de arena of een muur er vorig beeld van maakte
@@ -84517,7 +84567,7 @@ function readLevel(txt){
                      ...(q.y != null ? { y: Number(q.y) } : {}), ...(q.praat === false ? { praat: false } : {}), ...(q.rol ? { rol: String(q.rol) } : {}) })) : undefined,
            // de dorpeling met de zak en de waterdraagster op een straat van de stad (Stad 18, zie volkStad)
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
-           andre: !!o.andre,                            // de knop Play as Andre: de huurling zelf besturen (ANDRE, Stad 19)
+           andre: o.andre === 'vast' ? 'vast' : !!o.andre,                            // de knop Play as Andre: de huurling zelf besturen (ANDRE, Stad 19)
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
            arenaMeester: o.arenaMeester ? { arena: Number(o.arenaMeester.arena) || 1500, ...(o.arenaMeester.les ? { les: String(o.arenaMeester.les) } : {}) } : undefined,   // les: The Snake Pit (AM_LES)
@@ -86329,6 +86379,7 @@ const SUBS = {
   'Test 107: Sprite Sheets': 'Four bandits drawn from sprite sheets instead of one image per frame',
   'Test 108: Spy strike': 'Three spies: the run into a crouch, the strike and the recovery',
   'Test 111: The mist in the cellar': 'Martine in the green mist: what she offers, a walk around you and a dream with a ghost (designer only)',
+  'Test 112: Andre in the Arena': 'Play Andre, the old mercenary, in the empty arena and try all his animations',
   'Test 96: Attack tickets': 'Only an enemy with a ticket attacks: one in front, one behind, the rest wait their turn',
   'Test 88: Mkuki': 'Amir in the Mkuki outfit of the spear tribe, every animation in one short walk',
   'Test 85: Roll outfit': 'V rolls in the normal outfit, C in the monk outfit, and he keeps what he rolled in',
