@@ -1380,7 +1380,13 @@
   #invui .invdoos{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 28px;border-radius:14px;
     background:rgba(52,34,20,.96);border:2px solid #8a6a44;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center;max-width:90vw}
   #invui strong{font-size:30px;font-weight:800}
-  #invvakken{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  #invvakken{display:grid;gap:8px;justify-content:center}   /* de kolommen zet invUIToon (tasKolommen) */
+  #invuitrust{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}   /* de tas, later de amulet (INV_UITRUST) */
+  .invspeer.invuit{width:120px;height:78px}
+  .invspeer.invuit img{width:auto;max-width:100px;max-height:44px}
+  .invspeer.invuit.leeg{opacity:.6;border-style:dashed}
+  .invspeer.invuit i{width:40px;height:40px}
+  #invtel{font-size:13px;color:rgba(242,232,213,.8);margin:-4px 0 -6px}
   #invsperen{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   #invsperen:empty{display:none}
   .invspeer{width:150px;height:64px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
@@ -2831,6 +2837,18 @@
         <span class="hint">Gespalkt en verweerd: een worp of een steek die raakt is een gebruik, na drie breekt hij. Na elk gebruik ziet hij er slechter uit. E pakt een losse oude speer op</span>
       </div>
       <div class="row">
+        <label>Tas</label>
+        <button class="sbtas" data-tas="0">Geen tas (2)</button>
+        <button class="sbtas" data-tas="1">Cloth Bundle (4)</button>
+        <button class="sbtas" data-tas="2">Ochre Pouch (6)</button>
+        <button class="sbtas" data-tas="3">Trader's Sack (8)</button>
+        <button class="sbtas" data-tas="4">Hunter's Pack (10)</button>
+        <button id="sbtasvol">Tas vol kalebassen</button>
+        <button id="sbtasvind" title="Een gevonden Hunter's Pack in je tas: I, Equip">Pack gevonden</button>
+        <button id="sbtasgrond" title="Een Hunter's Pack op de grond voor je: E pakt het">Pack op de grond</button>
+        <span class="hint">De tassen (TASSEN): kies je tas, I opent het tasscherm. In Co-op en het Duel koop je ze in de winkel; het Hunter's Pack is een drop (TASDROP)</span>
+      </div>
+      <div class="row">
         <label>Gif</label>
         <button id="sbgifinv">Gif in inventory</button>
         <button id="sbgifsmeer">Gif op speren</button>
@@ -3719,7 +3737,9 @@
     <div class="invdoos">
       <strong>Inventory</strong>
       <div id="invsperen"></div>
+      <div id="invuitrust"></div>
       <button id="invruimte" class="weg">Spear settings</button>
+      <small id="invtel"></small>
       <div id="invvakken"></div>
       <div id="invinfo">
         <span id="invnaam">Kies een vak</span>
@@ -10300,6 +10320,25 @@ const TEST_111 = {
   tips: [ { x: -60, t: 'Test level: the mist in the cellar (designer only). Walk to the woman in the green mist and press E. Press E again when she has spoken' } ]
 };
 TEST_LEVELS.push(TEST_111);
+// Test 112: Andre in de arena (ANDRE, notities/andre.md). Op verzoek van Tom (regel 3, 20-12-2026: "maak gewoon een losse
+// arena test"): de arena van Stad 19 zonder de arenameester en zonder vijanden, en je speelt meteen Andre, de huurling
+// (`andre: 'vast'`: geen knop, de frames laden met het level). Rechtsboven staat vast een legenda met de toetsen.
+const TEST_112 = {
+  name: 'Test 112: Andre in the Arena',
+  tint: 'wit',
+  lagen: 'stad_dag',
+  start: -2600,                                     // arnKlem zet hem midden op de arenavloer (andre: 'vast')
+  view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
+  vredig: true, geenEinde: true, dakRand: true, wapenKeuze: false,
+  andre: 'vast',                                    // je speelt Andre vanaf het begin, met de legenda (ANDRE)
+  arenaPlaat: { x: -2600 },                         // dezelfde arena als Stad 19 (ARN)
+  stad: { paleis: 40000, seed: 1912, gevels: [], lucht: { wolken: true, vogels: 'wit', gloed: true } },
+  grondSoort: [ {van: 2000, tot: -8000, soort: 'plein'} ],
+  rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
+  voorgrond: false, spawns: [],
+  cliffs: [ {x: -100000} ], ends: [], tips: []
+};
+TEST_LEVELS.push(TEST_112);
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
 // Proefstukken voor de baviaan, los van de echte episodes (regel 1 geldt niet). Het is een episode, dus met de
 // tribekeuze voor het begin, net als De Poorten. Ze stonden eerst tussen de Test levels; de baviaan hoort bij elkaar.
@@ -36132,7 +36171,7 @@ spearBtn.onclick = () => { toggleSpear(); cv.focus(); };
 // E, van het toetsenbord en van de knop op de telefoon: eerst de deur uit, anders de speer
 // (en daarin gaat een skelet met een speer weer voor). Zo doen ze altijd hetzelfde.
 function eDruk(){ if (dead) return;   // wie dood ligt (Co-op, wachtend op de revive) pakt niets op: geen speer, geen rek, geen kist
-  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || holstamGatE() || kivTempelE() || shaniE() || jasE() || heistKistE() || wcE() || wachtPoortE() || amE() || mtE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
+  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || losTasE() || holstamGatE() || kivTempelE() || shaniE() || jasE() || heistKistE() || wcE() || wachtPoortE() || amE() || mtE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
 // ligt er iets voor E dat voor de stadstrap gaat: een executie, een skelet, een losse speer of de eerste speer in de grond
 function eSpeerIets(){ return !!exeBij() || !!skeletBij() || !!gaapSpeerBij() || !!losBij() || spearNear(); }
 // Is er iets om E voor te gebruiken? Dan staat de E-knop op de telefoon erbij.
@@ -47272,6 +47311,7 @@ function wkkVoorLaad(){
   try {                                          // bij het opstarten kan MPC_WINKEL nog niet bestaan: dan bij het volgende level
     for (const n of ['doek', 'hout', 'leer', 'munt', 'knop', 'label']) wkkImg('design/winkel_ui/' + n + '.png');
     wkkImg('design/stad/wapenrek/wapenrek.png');
+    for (const t of TASSEN) if (t.img) wkkImg(t.img);   // de tassen: welke er te zien is hangt af van K.tas
     for (const q of MPC_WINKEL){
       if (q.k === 'speer') continue;             // de speer van Amir is er al (javImg)
       const src = wkkBeeldSrc(q); if (src) wkkImg(src);
@@ -47547,6 +47587,7 @@ function wkkBeeldSrc(q){
   if (q.k === 'zilverhart') return 'items/zilverhart/hart.png';
   if (q.k === 'bennu') return 'items/bennu/veren.png';
   if (q.k === 'geef') return 'design/winkel_ui/munt.png';
+  if (q.k === 'tas') return tasBeeld();                        // de volgende tas (TASSEN)
   const f = MPC_IKOON_IMG[q.k];
   return 'items/winkel/' + (typeof f === 'string' ? f : q.k) + '.png';
 }
@@ -50613,10 +50654,32 @@ document.getElementById('wkklaar').onclick = () => mpcKlaarDruk();
 // getekend wordt (gifPuntTeken), minder groen naarmate de treffers opraken. In de sandbox onder Speerworp, Gif.
 const GIF = { hits: 10, tik: 3, baas: 0.5, zie: 1.1,   // zie: hoe duidelijk de waas en belletjes om een vergiftigde vijand (1,1 = 10% meer dan eerst)
   spat: { rood: 5, groen: 4, tikRood: 3, tikGroen: 5 } };   // zoveel druppels per treffer en per tik
-// de tas (de inventory): standaard TAS.start plekken, in de winkel van Co-op en het Duel per stuk een plek erbij tot TAS.max
-// (MPC_WINKEL 'tas', de koopteller K.tas). Een kalebas, een gif en een ding van Kivuli nemen elk een plek (invGebruikt)
-const TAS = { start: 2, max: 8, prijs: [5, 10, 20, 40, 55, 75] };
-function invMax(){ const K = mpKoop(); return Math.min(TAS.max, TAS.start + (K && K.tas || 0)); }
+// de tas (de inventory, zie notities/tassen.md): je begint zonder tas met TAS.start plekken; in de winkel van Co-op en het
+// Duel koop je de tassen op volgorde (MPC_WINKEL 'tas'), elke tas vervangt de vorige. K.tas is de tas die je hebt: de
+// plek in TASSEN (0 geen, 1 Cloth Bundle tot 4 Hunter's Pack). Te koop t/m TAS.winkel; het Hunter's Pack is alleen een
+// drop. Buiten de winkelstaten (een gewoon level, de sandbox) geldt tasLos (sandboxrij Tas). Een kalebas, een gif en een
+// ding van Kivuli nemen elk een plek (invGebruikt)
+const TASSEN = [
+  { naam: 'No bag', plekken: 2 },
+  { naam: 'Cloth Bundle',  plekken: 4,  prijs: 15,  img: 'items/tassen/cloth_bundle.png', tekst: 'A cloth tied in a knot. Better than nothing.' },
+  { naam: 'Ochre Pouch',   plekken: 6,  prijs: 50,  img: 'items/tassen/ochre_pouch.png',  tekst: 'A sturdy pouch, dyed red.' },
+  { naam: "Trader's Sack", plekken: 8,  prijs: 100, img: 'items/tassen/traders_sack.png', tekst: 'A big sack for the long road.' },
+  { naam: "Hunter's Pack", plekken: 10, prijs: null, img: 'items/tassen/hunters_pack.png', tekst: 'The best bag there is. Not for sale.' }
+];
+const TAS = { start: TASSEN[0].plekken, max: TASSEN[TASSEN.length - 1].plekken, winkel: 3,   // winkel: de laatste tas die te koop is
+  breed: 4, breedMax: 5 };                         // het tasscherm: 4 vakken breed, bij de grootste tas (10) 5 (2 rijen van 5)
+let tasLos = 0;                                    // de tas in de sandbox buiten de winkelstaten (sandboxrij Tas)
+function tasNiveau(){ const K = mpKoop(), n = K && K.tas != null ? K.tas : sandbox ? tasLos : 0; return Math.max(0, Math.min(TASSEN.length - 1, n | 0)); }
+function tasNu(){ return TASSEN[tasNiveau()]; }
+function tasBeeld(){ return (tasVolgende() || tasNu()).img || 'items/winkel/tas.png'; }   // het plaatje in de winkel: de volgende tas
+function tasVolgende(){ const n = tasNiveau(); return n < TAS.winkel ? TASSEN[n + 1] : null; }   // de volgende tas in de winkel, of null
+function invMax(){ return tasNu().plekken; }
+function tasRegel(){ return (tasNiveau() ? tasNu().naam : 'Bag') + ': ' + invGebruikt() + ' of ' + invMax() + ' slots used'; }
+// het raster van het tasscherm (#invvakken): hooguit TAS.breed vakken naast elkaar, bij TAS.max plekken TAS.breedMax
+function tasKolommen(n){ return n >= TAS.max ? TAS.breedMax : Math.min(TAS.breed, Math.max(1, n)); }
+// een K.tas van voor de tassen (een opgeslagen stand, mpTerugNaLos) telde de gekochte plekken (2 + n, tot 8): omgezet naar
+// de kleinste tas met minstens zoveel plekken, zodat er niets uit je tas valt
+function tasVanOud(n){ const p = TAS.start + Math.max(0, n | 0); const i = TASSEN.findIndex(t => t.plekken >= p); return i < 0 ? TAS.winkel : Math.min(i, TAS.winkel); }
 let gifCarry = 0;                                  // zoveel gif in de inventory
 let gifHits = 0;                                   // zoveel vergiftigde treffers hebben je speren nog
 let gifTikNu = false;                              // true tijdens een tik: de hit-functies slaan sluipaanval, crit en afketsen over
@@ -50928,6 +50991,7 @@ let invUIAan = false, invKeus = -1;
 // de speren in de inventory (zie "de speervolgorde"): bovenaan een rij met de speer in je hand en die op je rug, in die
 // volgorde; klik er een voor wat hij is en Hold first (die soort bovenaan de volgorde, speerVoorop)
 let invSpeer = -1;                                   // de gekozen speer: 0 de hand, 1 en verder de rug
+let invUit = null;                                   // het gekozen vak van de uitrusting (INV_UITRUST: 'tas')
 const INV_SPEER_UITLEG = {
   standaard: 'A plain spear. Stab with space, hold F to throw it.',
   geel: 'A spear you bought in the shop. It is yours for this level.',
@@ -50987,7 +51051,7 @@ function invSperenToon(){
       const I = STOK_INFO[sp.stok];
       b.className = 'invspeer stok hand' + (i === invSpeer ? ' kies' : ''); b.title = I.naam;
       b.innerHTML = '<img src="' + I.img + '" alt=""><small>' + sp.plek + '</small>';
-      b.onclick = () => { invSpeer = i; invKeus = -1; invUIToon(); };
+      b.onclick = () => { invSpeer = i; invKeus = -1; invUit = null; invUIToon(); };
       b.onmouseenter = () => stokInfoToon(sp.stok);
       b.onmouseleave = () => { if (invSpeer >= 0 && l[invSpeer] && l[invSpeer].stok) stokInfoToon(l[invSpeer].stok); };
       el.appendChild(b);
@@ -50998,7 +51062,7 @@ function invSperenToon(){
     const prio = speerPrio && speerVolgorde.indexOf(speerSoortVan(sp.blauw)) === 0;   // de priority speer
     if (prio) b.className += ' prio';
     b.innerHTML = '<img src="' + invSpeerImg(sp.blauw) + '" alt=""><small>' + (prio ? '\u2605 ' : '') + (sp.hand ? 'In your hand' : 'On your back' + (l.length > 2 ? ' ' + i : '')) + '</small>';
-    b.onclick = () => { invSpeer = i; invKeus = -1; invUIToon(); };
+    b.onclick = () => { invSpeer = i; invKeus = -1; invUit = null; invUIToon(); };
     el.appendChild(b);
   });
   return l;
@@ -52048,11 +52112,14 @@ function invUIToon(){
   const lijst = invLijst(), vak = document.getElementById('invvakken');
   if (invKeus >= lijst.length) invKeus = -1;
   vak.innerHTML = '';
-  for (let i = 0; i < Math.max(invMax(), lijst.length); i++){
+  const nVak = Math.max(invMax(), lijst.length);
+  vak.style.gridTemplateColumns = 'repeat(' + tasKolommen(nVak) + ', 64px)';   // een raster (TAS.breed)
+  invUitrustToon();
+  for (let i = 0; i < nVak; i++){
     const soort = lijst[i], b = document.createElement('button');
     b.className = 'invvak' + (soort ? '' : ' leeg') + (i === invKeus ? ' kies' : '');
     b.title = soort ? INV_DING[soort].naam : 'Leeg';
-    if (soort){ b.innerHTML = INV_DING[soort].img(); b.onclick = () => { invKeus = i; invSpeer = -1; invUIToon(); }; }
+    if (soort){ b.innerHTML = INV_DING[soort].img(); b.onclick = () => { invKeus = i; invSpeer = -1; invUit = null; invUIToon(); }; }
     vak.appendChild(b);
   }
   const ding = invKeus >= 0 ? INV_DING[lijst[invKeus]] : null, knop = document.getElementById('invgebruik');
@@ -52065,8 +52132,43 @@ function invUIToon(){
   if (ding && ding.knop) knop.textContent = ding.knop;
   islotKnopT(ding);   // de spullen van Kivuli: een tweede knop, Slot T (ISLOT)
   invWegKnoppen(ding ? lijst[invKeus] : null);   // Drop, en in de winkel Sell voor het briefje
+  if (!ding && invUit && invUitInfo()){ speerPrioKnop(false); return; }   // een vak van de uitrusting (INV_UITRUST)
   if (!ding && invSpeer >= 0 && sperenL[invSpeer] && sperenL[invSpeer].stok){ stokInfoToon(sperenL[invSpeer].stok); speerPrioKnop(false); }
   else if (!ding && invSpeer >= 0) invSpeerInfo(sperenL); else speerPrioKnop(false);
+}
+// de uitrusting in het tasscherm (#invuitrust): een vak per ding dat je draagt, in de stijl van de speerkaarten. Nu alleen
+// de tas (TASSEN); de amulet komt er later als tweede vak bij: een regel in INV_UITRUST. Klik toont de uitleg rechts
+const INV_UITRUST = [
+  { k: 'tas', label: () => tasNiveau() ? 'Bag, ' + invMax() + ' slots' : 'No bag', img: () => tasNu().img || null,
+    naam: () => tasNiveau() ? tasNu().naam : 'No bag',
+    sfeer: () => tasNu().tekst || '',
+    uitleg: () => (tasNiveau() ? 'Your bag holds ' + invMax() + ' things' : 'Without a bag you carry ' + invMax() + ' things')
+      + ': gourds, poison and the wares of Kivuli. ' + (tasVolgende() ? 'A bigger bag replaces this one.' : tasNiveau() > TAS.winkel ? 'There is no bigger bag.' : 'A bigger bag is found, not bought.') },
+  // de amulet: het vak staat er al (op verzoek, 20-12-2026), het ding zelf komt later
+  { k: 'amulet', label: () => 'Amulet', img: () => null, naam: () => 'Amulet', sfeer: () => '',
+    uitleg: () => 'No amulet yet. An amulet you wear goes here.' }
+];
+function invUitrustToon(){
+  const el = document.getElementById('invuitrust'); if (!el) return;
+  el.innerHTML = '';
+  for (const u of INV_UITRUST){
+    const b = document.createElement('button'), src = u.img();
+    b.className = 'invspeer invuit' + (src ? '' : ' leeg') + (invUit === u.k ? ' kies' : '');
+    b.title = u.naam();
+    b.innerHTML = (src ? '<img src="' + src + '" alt="">' : '<i></i>') + '<small></small>';
+    b.querySelector('small').textContent = u.label();
+    b.onclick = () => { invUit = u.k; invKeus = -1; invSpeer = -1; invUIToon(); };
+    el.appendChild(b);
+  }
+  document.getElementById('invtel').textContent = 'Bag: ' + invGebruikt() + ' of ' + invMax() + ' slots used';
+}
+function invUitInfo(){
+  const u = INV_UITRUST.find(x => x.k === invUit); if (!u) return false;
+  document.getElementById('invnaam').textContent = u.naam();
+  const sf = u.sfeer(); document.getElementById('invsfeer').textContent = sf ? '\u201C' + sf + '\u201D' : '';
+  document.getElementById('invbron').textContent = '';
+  document.getElementById('invuitleg').textContent = u.uitleg();
+  return true;
 }
 function islotKnopT(ding){
   const knop = document.getElementById('invgebruik');
@@ -52127,12 +52229,13 @@ function invDingWeg(soort){
     islotEenWeg(INV_DING[soort].islot);
   }
   else if (soort === 'bijl' || soort === 'brief') buitZet(soort, false);
+  else if (soort === 'tas'){ buitZet('tas', false); losTasNeer(); }   // het Hunter's Pack: op de grond, voor een teamgenoot (TASDROP)
   invHud();
 }
 function invUIOpen(){
   if (!running || (paused && !winkelUIAan) || dead || won) return;
   invPauzeVoor = paused;
-  paused = true; invUIAan = true; invKeus = -1; invSpeer = -1; invWegKlaar = null;
+  paused = true; invUIAan = true; invKeus = -1; invSpeer = -1; invUit = null; invWegKlaar = null;
   for (const k in keys) keys[k] = false;          // geen toets blijft 'ingedrukt' hangen
   atkKeyHeld = false;
   invUIToon(); invUIEl.classList.add('on');
@@ -52164,6 +52267,7 @@ document.getElementById('invgebruik').onclick = () => {
   let ok = false;
   if (soort === 'kalebas'){ const voor = hppotionCarry; drinkHppotion(true); ok = hppotionCarry < voor; }
   else if (soort === 'gif') ok = gifSmeer();
+  else if (soort === 'tas') ok = tasEquip();         // het Hunter's Pack (TASDROP)
   if (!ok){
     knop.classList.remove('shake'); void knop.offsetWidth; knop.classList.add('shake');
     if (soort === 'kalebas') document.getElementById('invuitleg').textContent = 'Je bent al helemaal heel.';
@@ -52171,6 +52275,7 @@ document.getElementById('invgebruik').onclick = () => {
   }
   invKeus = -1; invUIToon();
   if (soort === 'gif') document.getElementById('invuitleg').textContent = 'Je speren zijn groen van het gif: de volgende ' + GIF.hits + ' treffers vergiftigen.';
+  if (soort === 'tas'){ invUit = 'tas'; invUIToon(); document.getElementById('invuitleg').textContent = "You wear the Hunter's Pack now: " + invMax() + ' slots.'; }
 };
 document.getElementById('invdicht').onclick = invUIDicht;
 invKnopEl.onclick = () => { if (invUIAan) invUIDicht(); else invUIOpen(); };
@@ -52727,7 +52832,8 @@ function buitTrek(naam, knikkers){
 function buitKans(naam, [raak, van]){ return buitTrek(naam, Array.from({ length: van }, (_, i) => i < raak)); }
 function buitRol(){
   return { goud: BUIT.goud, item: buitKans('groot', BUIT.groot) ? buitTrek('itemGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])) : buitTrek('item', ISLOT.dingen.filter(k => !ISLOT.basis[k] && !shaniDing(k))), kalebas: buitTrek('kalebas', BUIT.kalebas),
-           bijl: buitBijlKans(), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0 };
+           bijl: buitBijlKans(), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0,
+           tas: tasDropAan() && buitKans('tasBaas', TASDROP.baas) ? 1 : 0 };   // het Hunter's Pack (TASDROP)
 }
 // zit de bijl in deze kist? Met het vinkje van de host (pvp.regels.coop.bijlZeker, Co-op en Survival solo) zeker, maar
 // een keer per potje (pvp.coop.bijlGegeven): de volgende Reiniers laten hem niet meer vallen. Anders de knikkerzak.
@@ -52747,7 +52853,7 @@ function buitVijandenLeven(){
   for (const L of [...straatVijanden(), reinieren]) for (const v of L) if (kovuLevend(v)) return true;
   return false;
 }
-function buitLeeg(k){ return !!(k.gegeven && k.inhoud.every(x => x.weg || x.s === 'brief')); }   // het briefje blijft liggen: de kist gaat ermee weg
+function buitLeeg(k){ return !!(k.gegeven && k.inhoud.every(x => x.weg || x.s === 'brief' || x.s === 'tas')); }   // het briefje blijft liggen: de kist gaat ermee weg; het Hunter's Pack ook (misschien heeft iedereen er al een, TASDROP)
 function buitNietLeeg(){ return kisten.some(k => k.loot && !k.weg && !buitLeeg(k)); }
 // een nieuwe ronde: een open baaskist die nog niet leeg is gaat dicht (true als er een dichtging)
 function buitKistenDicht(){
@@ -52760,7 +52866,7 @@ function buitBriefTrek(){ return 1 + buitTrek('briefTekst', BUIT.brieven.map((_,
 function buitWaarde(n){ const K = mpCoopAan() ? mpKoop() : null; return K ? K['buit_' + n] : buitBezit[n]; }
 function buitHeb(n){ return !!buitWaarde(n); }
 function buitZet(n, v = true){ const K = mpCoopAan() ? mpKoop() : null; if (K) K['buit_' + n] = v; else buitBezit[n] = v; }
-function buitLijst(){ return ['bijl', 'brief'].filter(buitHeb); }
+function buitLijst(){ return ['bijl', 'brief', 'tas'].filter(buitHeb); }   // tas: een gevonden Hunter's Pack (TASDROP)
 // Reinier sterft: de host (of single player) zet de kist neer en kiest de buit
 function buitNaDood(s){
   if (!s || s.buitGedaan) return;
@@ -52781,6 +52887,7 @@ function buitInhoud(L){
   const v = [{ s: 'item', k: L.item }, { s: 'kalebas', n: L.kalebas }];
   if (L.brief) v.push({ s: 'brief', v: L.brief });
   if (L.bijl) v.push({ s: 'bijl' });
+  if (L.tas) v.push({ s: 'tas' });
   return v.map(x => Object.assign(x, { weg: false }));
 }
 // de kist gaat voor het eerst open: het goud (in Co-op op elke client voor zichzelf: voor iedereen)
@@ -52790,9 +52897,11 @@ function buitGoud(k){
   else if (goudTelt()){ goud += n; goudOnderweg += n; goudVlieg({ x: k.x, base: k.h - CHAR_H * 0.3 }, n); goudHud(); }
 }
 function buitNaam(x){ return x.s === 'item' ? ISLOT.info[x.k].naam : x.s === 'kalebas' ? (x.n > 1 ? x.n + ' Gourds' : 'Gourd') : INV_DING[x.s].naam; }
-function buitIcoon(x){ return x.s === 'item' ? ISLOT.info[x.k].img : x.s === 'kalebas' ? HPPOTION_SRC : x.s === 'bijl' ? BUIT.bijlIcoon : BUIT.briefSrc; }
+function buitIcoon(x){ return x.s === 'item' ? ISLOT.info[x.k].img : x.s === 'kalebas' ? HPPOTION_SRC : x.s === 'bijl' ? BUIT.bijlIcoon : x.s === 'tas' ? TASSEN[TASSEN.length - 1].img : BUIT.briefSrc; }
 // mag deze speler (p, of ik) dit vak pakken? De bijl alleen met de stokken
-function buitMag(x, p){ return !x.weg && (x.s !== 'bijl' || (mpCoopAan() ? pvp.wapen[p] === 'stok' : stokAan())); }
+// het Hunter's Pack alleen wie het nog niet heeft; dat weet alleen de speler zelf, dus de host laat een gast toe (die keek al)
+function buitMag(x, p){ return !x.weg && (x.s !== 'bijl' || (mpCoopAan() ? pvp.wapen[p] === 'stok' : stokAan()))
+  && (x.s !== 'tas' || (pvp && p !== pvp.mij) || tasKanVinden()); }
 // hoeveel plekken in de tas dit vak eerst vrij wil: een ding van Kivuli een. Een kalebas mag altijd: wat niet past valt
 // voor de kist op de grond (losKalebasVal)
 function buitPlek(x){ return x.s === 'item' ? 1 : 0; }
@@ -52805,6 +52914,7 @@ function buitGeef(x, k){
     if (past < x.n){ losKalebasVal(k ? k.x : world, k ? k.h : ph, x.n - past); invHud(); return; }
   }
   else if (x.s === 'brief') buitZet('brief', x.v);      // een later briefje vervangt het vorige
+  if (x.s === 'tas'){ tasGevonden("in the veteran's chest"); return; }   // TASDROP
   if (x.s === 'bijl') buitBijlGeef(); else { playHppotionPickupSound(); flashHint('+ ' + buitNaam(x), 1800); }
   invHud();
 }
@@ -52812,7 +52922,7 @@ function buitGeef(x, k){
 function buitPak(k, j){
   const x = k.inhoud[j]; if (!x || x.weg) return;
   if (x.s === 'brief'){ buitBriefLees(k, x); return; }   // het briefje: alleen lezen, het blijft in de kist
-  if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, x.s === 'bijl' ? BUIT.bijlTekst.nee : ''); return; }
+  if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, x.s === 'bijl' ? BUIT.bijlTekst.nee : x.s === 'tas' ? 'You already carry one' : ''); return; }
   if (invGebruikt() + buitPlek(x) > invMax()){ buitUISchud(j, 'Bag full'); return; }   // de tas gaat niet over zijn maat (TAS)
   if (mpCoopAan()){ const i = kisten.indexOf(k); if (pvp.host) mpcKistPak(i, j, pvp.mij); else pvpZendAan(0, { t: 'kistPak', i, j }); return; }
   x.weg = true; buitGeef(x, k); buitUIToon();
@@ -52888,6 +52998,89 @@ INV_DING.brief = { naam: 'Torn note', knop: null, img: () => '<img src="' + BUIT
   get sfeer(){ return BUIT.brieven[((+buitWaarde('brief') || 1) - 1) % BUIT.brieven.length]; },
   bron: 'A torn note, stained with old blood',
   uitleg: () => 'Found in the chest of the veteran. The rest of the page is gone.' };
+
+// ---- de drop van het Hunter's Pack (TASSEN[4], zie notities/tassen.md) ----
+// Het Hunter's Pack is niet te koop: je vindt het, alleen in Co-op (Survival, The Raid, The Heist en de episodes met een
+// winkel), elke kans uit een knikkerzak (regel 16, buitKans). Drie bronnen (Tom koos optie A, 20-12-2026):
+//  - de kist op de kar van The Heist (heistKistLeeg): de host trekt per speler TASDROP.kar, raak gaat met 'tasvond' naar hem
+//  - de baaskist van Reinier (buitRol): een vak in het buitvenster, TASDROP.baas
+//  - elke menselijke vijand (mpcKill): de host trekt TASDROP.mens voor het team, het pack valt op de grond ('ltas') en wie
+//    het nog niet heeft pakt het met E ('ltasPak')
+// Gevonden zit het in je tas als buit (buit_tas in koop, telt geen plek, gaat mee in de rejoin en de episode); in het
+// tasscherm zet Equip het om (tasEquip): K.tas wordt 4 en je oude tas is weg. Wie het al heeft (gedragen of in de tas)
+// vindt het niet nog eens: uit de kar krijgt hij dan TASDROP.goud, in de baaskist en op de grond laat hij het liggen voor
+// een teamgenoot ("You already carry one").
+const TASDROP = { kar: [1, 6], baas: [1, 12], mens: [1, 200], goud: 40, bij: 0.9, h: 0.42 };   // bij: hoe dicht (Amir) voor E; h: de hoogte op de grond (Amir)
+const losTassen = [];                                  // {id, x, h, t} het pack op de grond
+let losTasTel = 0, losTasImg = null;
+function tasDropAan(){ return mpCoopAan() && !!pvp.coop && (!pvp.coop.ep || mpEpWinkel()); }   // alleen waar je goud en een winkel hebt
+function tasKanVinden(){ return tasNiveau() < TASSEN.length - 1 && !buitHeb('tas'); }
+function tasGevonden(waar){
+  buitZet('tas'); playHppotionPickupSound(); invHud();
+  flashHint("Hunter's Pack" + (waar ? ' ' + waar : '') + '! Press I and Equip it: ' + TAS.max + ' slots.', 4200);
+}
+function tasEquip(){
+  if (!buitHeb('tas')) return false;
+  const K = mpKoop(); if (K) K.tas = TASSEN.length - 1; else tasLos = TASSEN.length - 1;
+  buitZet('tas', false); invHud(); return true;
+}
+INV_DING.tas = { naam: "Hunter's Pack", knop: 'Equip', img: () => '<img src="' + TASSEN[TASSEN.length - 1].img + '" alt="">',
+  sfeer: TASSEN[TASSEN.length - 1].tekst,
+  uitleg: () => 'A bag with ' + TAS.max + ' slots. Equip it and it replaces your ' + (tasNiveau() ? tasNu().naam : 'old bag') + ' (' + invMax() + ' slots).' };
+// de kist op de kar (The Heist), bij de host: per speler een trek; raak: het pack, of goud als hij het al heeft
+function tasKarTrek(){
+  if (!tasDropAan() || !pvp.host) return;
+  for (const p of pvp.spelers){
+    if (!buitKans('tasKar' + p, TASDROP.kar)) continue;
+    if (p === pvp.mij) tasKarKrijg(); else pvpZendAan(p, { t: 'tasvond' });
+  }
+}
+function tasKarKrijg(){
+  if (tasKanVinden()) tasGevonden('in the chest on the cart');
+  else mpcGoudErbij(TASDROP.goud, "a Hunter's Pack you did not need", kv ? { x: kv.x, h: terrainH(kv.x) + CHAR_H * 1.1 } : null);
+}
+// een menselijke vijand sterft, bij de host: de zak van het team
+function tasMensTrek(o){
+  if (!tasDropAan() || !pvp.host || !o || MPC_DIER.has(o.mpSoort) || o.mpSoort === 'reinier') return;
+  if (!buitKans('tasMens', TASDROP.mens)) return;
+  losTasLeg(Math.round(o.x), Math.round(o.base || terrainH(o.x)));
+}
+function losTasLeg(x, h){ const id = ((pvp && pvp.mij) || 0) * 100000 + (++losTasTel); losTasZet(id, x, h); if (mpCoopAan()) pvpZend({ t: 'ltas', id, x, h }); }
+function losTasNeer(){ losTasLeg(Math.round(world), Math.round(ph)); }   // Drop in het tasscherm: bij je voeten
+function losTasZet(id, x, h){ if (!losTassen.some(t => t.id === id)) losTassen.push({ id, x, h, t: 0 }); }
+function losTasWeg(id){ for (let i = losTassen.length - 1; i >= 0; i--) if (losTassen[i].id === id) losTassen.splice(i, 1); }
+function losTasBij(){ return losTassen.find(t => Math.abs(world - t.x) < CHAR_H * nowScale() * TASDROP.bij && Math.abs(ph - t.h) < CHAR_H * 0.8); }
+// E bij het pack op de grond
+function losTasE(){
+  const t = losTasBij(); if (!t || dead) return false;
+  if (!tasKanVinden()){ flashHint("You already carry a Hunter's Pack. Leave it for a teammate.", 2200); return true; }
+  losTasWeg(t.id); if (mpCoopAan()) pvpZend({ t: 'ltasPak', id: t.id });
+  tasGevonden('');
+  return true;
+}
+function drawLosTassen(groundY, scale, cx){
+  if (!losTassen.length) return;
+  if (!losTasImg) losTasImg = loadQuiet([TASSEN[TASSEN.length - 1].img]);
+  if (!imgReady(losTasImg)) return;
+  const h = CHAR_H * scale * TASDROP.h, w = h * losTasImg.naturalWidth / losTasImg.naturalHeight, nu = performance.now() / 1000;
+  const bij = !dead && tasKanVinden() ? losTasBij() : null;   // "[E] Pick up" alleen als jij het kunt pakken
+  for (const t of losTassen){
+    const bx = cx + (t.x - world), voet = groundY - t.h * scale;
+    if (bx + w < -W || bx - w > W / viewZoom() + W) continue;
+    ctx.save();
+    ctx.globalAlpha = 0.22; ctx.fillStyle = '#1d140f';
+    ctx.beginPath(); ctx.ellipse(bx, voet, w * 0.45, h * 0.06, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.35 + 0.25 * Math.sin(nu * 3);   // een zachte gouden gloed: hier ligt iets
+    const g = ctx.createRadialGradient(bx, voet - h * 0.5, 0, bx, voet - h * 0.5, w * 0.9);
+    g.addColorStop(0, 'rgba(255,210,110,0.6)'); g.addColorStop(1, 'rgba(255,210,110,0)');
+    ctx.fillStyle = g; ctx.fillRect(bx - w, voet - h * 1.2, w * 2, h * 1.4);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(losTasImg, bx - w / 2, voet - h, w, h);
+    ctx.restore();
+    if (t === bij){ if (t.eT0 == null) t.eT0 = nu; praatEWolk(bx, voet - h - 6, nu - t.eT0, 'Pick up'); }   // de E-knop (PRAAT, zoals "[E] Trade")
+    else t.eT0 = null;
+  }
+}
 
 // ---- licht op personages: zon, fakkel en raam leggen een rand op Amir en de vijanden ----
 // Eén systeem voor al het licht dat op een personage valt (zie notities/licht-personages.md). Na het tekenen van een
@@ -54040,6 +54233,7 @@ function arnKlem(){
   const m = arnMaat(nowScale()), P = m.M.poorten;
   if (!arnStrook() && arnStartLv !== level && running && !laadWacht){   // de start: net buiten de rechter boog, hij is er net uitgelopen (Co-op: arnGa zet het team neer)
     arnStartLv = level; world = m.wx(P.r.deur) - ARN.dicht.uit * CHAR_H * nowScale();
+    if (level.andre === 'vast') world = (m.wx(P.l.binnen) + m.wx(P.r.binnen)) / 2;   // Test 112 (ANDRE): midden op de arenavloer
   }
   const marge = ARN.binnen * CHAR_H * nowScale();
   world = Math.max(m.wx(P.l.binnen) + marge, Math.min(m.wx(P.r.binnen) - marge, world));   // niet de poort in: tot net voor de gevel (Tom, 12-12)
@@ -54710,15 +54904,17 @@ const ANDRE = {
 };
 let andreData = null, andreJsonBezig = false, andreImgs = null, andreAan = false, andreS = null, andreKnop = null;
 function andreLevel(){ return !!(level && level.andre && running && !sandbox && !pvp); }
-function andreAanNu(){ return andreAan && andreLevel() && !!andreS; }
+function andreVast(){ return !!(level && level.andre === 'vast'); }   // Test 112: meteen Andre, geen knop, wel de legenda
+function andreAanNu(){ return (andreAan || andreVast()) && andreLevel() && !!andreS; }
 function andreLaadLevel(lv){
   if (!lv || !lv.andre) return;
   laadNodig('andre');
-  if (andreData || andreJsonBezig) return;
-  andreJsonBezig = true;
+  if (andreData){ if (lv.andre === 'vast') andreLaad(); return; }   // vast (Test 112): de frames meteen, achter de laadpoort
+  if (andreJsonBezig) return;
+  andreJsonBezig = true; laadJsonOpen++;          // de laadpoort wacht ook op de json
   fetch(ANDRE.dir + 'andre.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { andreData = d; }).catch(e => console.warn('ontbreekt: ' + ANDRE.dir + 'andre.json', e))
-    .then(() => { andreJsonBezig = false; });
+    .then(d => { andreData = d; if (level && level.andre === 'vast') andreLaad(); }).catch(e => console.warn('ontbreekt: ' + ANDRE.dir + 'andre.json', e))
+    .then(() => { andreJsonBezig = false; laadJsonOpen--; });
 }
 function andreLaad(){
   if (andreImgs || !andreData) return;
@@ -54735,7 +54931,8 @@ function andreKlaar(){
 }
 // de knop linksboven: kiezen tussen Andre en Amir
 function andreKnopZet(){
-  const zien = andreLevel() && !paused;
+  andreLegendaZet();
+  const zien = andreLevel() && !paused && !andreVast();
   if (!andreKnop){
     if (!zien) return;
     andreKnop = document.createElement('button');
@@ -54750,6 +54947,33 @@ function andreKnopZet(){
   const k = andreKlaar();
   const tekst = andreAan && !andreS ? 'Loading Andre ' + Math.round(k * 100) + '%' : andreAan ? 'Back to Amir' : 'Play as Andre';
   if (andreKnop.textContent !== tekst) andreKnop.textContent = tekst;
+}
+// de legenda rechtsboven (Test 112, en zolang je Andre speelt in Stad 19): vast in beeld, alleen tekst
+const ANDRE_LEGENDA = [
+  ['\u2190 \u2192', 'walk (Shift: run)'],
+  ['Q', 'draw / sheathe weapons'],
+  ['1', 'hit'], ['2', 'shield bash'], ['3', 'shield bang'], ['4', 'war cry'],
+  ['Space', 'jump (tap low, hold high)'],
+  ['P', 'pause'], ['.', 'next frame (paused)'],
+  ['[  ]', 'slower / faster'], ['H', 'animation label']
+];
+let andreLegenda = null;
+function andreLegendaZet(){
+  const zien = andreLevel() && (andreVast() || andreAan) && !paused;
+  if (!andreLegenda){
+    if (!zien) return;
+    andreLegenda = document.createElement('div');
+    andreLegenda.id = 'andrelegenda';
+    andreLegenda.style.cssText = 'position:fixed;right:12px;top:72px;z-index:30;padding:8px 12px;pointer-events:none;' +
+      'font:13px/1.45 system-ui,sans-serif;color:#f4e6c8;background:rgba(40,28,18,0.78);border:1px solid #b8925a;border-radius:6px';
+    andreLegenda.innerHTML = '<div style="font-weight:700;margin-bottom:3px">Andre</div>' + ANDRE_LEGENDA.map(([k, t]) =>
+      '<div><b style="display:inline-block;min-width:48px;color:#ffd890">' + k + '</b>' + t + '</div>').join('') +
+      '<div id="andrelegtempo" style="margin-top:3px;color:#cdb38a"></div>';
+    document.body.appendChild(andreLegenda);
+  }
+  andreLegenda.style.display = zien ? '' : 'none';
+  const el = document.getElementById('andrelegtempo');
+  if (zien && el){ const t = andreS ? 'speed ' + ANDRE.tempos[andreS.tempo] + 'x' + (andreS.pauze ? ', paused' : '') : 'loading...'; if (el.textContent !== t) el.textContent = t; }
 }
 function andreWissel(){
   if (!andreLevel()) return;
@@ -54798,7 +55022,7 @@ function andreDuwOff(scale){
 }
 function andreStap(dt){
   andreKnopZet();
-  if (!andreAan || !andreLevel()){ if (andreS) andreS = null; return; }
+  if (!(andreAan || andreVast()) || !andreLevel()){ if (andreS) andreS = null; return; }
   if (!andreS){ if (andreData && andreImgs && imgReady(andreImgs.idle[0]) && andreKlaar() >= 1) andreBouw(); else return; }
   const s = andreS, scale = nowScale(), A = CHAR_H * scale;
   s.x = world - s.off;                            // de plek van Amir, met wat de arena of een muur er vorig beeld van maakte
@@ -60416,7 +60640,7 @@ function stadKalebasPlek(d){
   return stadDakPlek(d.x, Number(d.y));
 }
 function resetHppotions(){
-  hppotions.length = 0; hppotionFx.length = 0;
+  hppotions.length = 0; hppotionFx.length = 0; losTassen.length = 0;   // ook het Hunter's Pack op de grond (TASDROP)
   hppotionCarry = 0; hppotionDrinkT = 0;
   islotReset();                                     // de spullen van Kivuli en de itemslots (ISLOT)
   gifCarry = 0; gifHits = 0; gifVijanden.length = 0; gifHang = null; gifPlas.length = 0; gifDamp.length = 0;   // het gif: niets in de inventory, schone speren (goudReset haalt de bank terug)
@@ -81048,7 +81272,7 @@ function loop(now){
     raidTeken(groundY, scale, cx, 'midden', true);   // The Raid: een stuk met voorDecor staat voor de struiken (de smalle tent)
     drawSchildStof(groundY, scale, cx);            // stof dat tegen een schild aan waait
     drawVillage('mid', groundY, scale, cx);        // dorpsdecor: staat achter Amir
-    drawHppotions(groundY, scale, cx);
+    drawHppotions(groundY, scale, cx); drawLosTassen(groundY, scale, cx);
     drawKisten(groundY, scale, cx);                // de schatkisten (zie "de schatkist")
     kooiWrakTeken(groundY, scale, cx);             // het wrak van een kapotte kooi: achter de personages (KOOI_BANG)
     straalTeken(groundY, scale, cx);                  // de zonnestralen (STRAAL)
@@ -84438,7 +84662,7 @@ function readLevel(txt){
                      ...(q.y != null ? { y: Number(q.y) } : {}), ...(q.praat === false ? { praat: false } : {}), ...(q.rol ? { rol: String(q.rol) } : {}) })) : undefined,
            // de dorpeling met de zak en de waterdraagster op een straat van de stad (Stad 18, zie volkStad)
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
-           andre: !!o.andre,                            // de knop Play as Andre: de huurling zelf besturen (ANDRE, Stad 19)
+           andre: o.andre === 'vast' ? 'vast' : !!o.andre,                            // de knop Play as Andre: de huurling zelf besturen (ANDRE, Stad 19)
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
            arenaMeester: o.arenaMeester ? { arena: Number(o.arenaMeester.arena) || 1500, ...(o.arenaMeester.les ? { les: String(o.arenaMeester.les) } : {}) } : undefined,   // les: The Snake Pit (AM_LES)
@@ -86250,6 +86474,7 @@ const SUBS = {
   'Test 107: Sprite Sheets': 'Four bandits drawn from sprite sheets instead of one image per frame',
   'Test 108: Spy strike': 'Three spies: the run into a crouch, the strike and the recovery',
   'Test 111: The mist in the cellar': 'Martine in the green mist: what she offers, a walk around you and a dream with a ghost (designer only)',
+  'Test 112: Andre in the Arena': 'Play Andre, the old mercenary, in the empty arena and try all his animations',
   'Test 96: Attack tickets': 'Only an enemy with a ticket attacks: one in front, one behind, the rest wait their turn',
   'Test 88: Mkuki': 'Amir in the Mkuki outfit of the spear tribe, every animation in one short walk',
   'Test 85: Roll outfit': 'V rolls in the normal outfit, C in the monk outfit, and he keeps what he rolled in',
@@ -95050,6 +95275,18 @@ for (const b of document.querySelectorAll('[data-rug]')) b.onclick = e => {
   rugToon(); setSpearLabel();
   flashHint('Rug: ' + RUG_MAX + ' reserve, dus ' + (RUG_MAX + 1) + ' worpen'); cv.focus();
 };
+// ---- de tassen in de sandbox (TASSEN, tasLos) ----
+for (const b of document.querySelectorAll('.sbtas')) b.onclick = () => {
+  const K = mpKoop();
+  if (K && K.tas != null) K.tas = +b.dataset.tas; else tasLos = +b.dataset.tas;
+  invHud(); flashHint(tasNu().naam + ': ' + invMax() + ' plekken'); cv.focus();
+};
+document.getElementById('sbtasvind').onclick = () => { if (tasKanVinden()) tasGevonden(''); else flashHint("Je hebt al een Hunter's Pack"); cv.focus(); };
+document.getElementById('sbtasgrond').onclick = () => { losTasLeg(Math.round(world + facing * 160), Math.round(ph)); flashHint("Hunter's Pack op de grond: E pakt het"); cv.focus(); };
+document.getElementById('sbtasvol').onclick = () => {
+  hppotionCarry += Math.max(0, invMax() - invGebruikt()); hppotionHud(); invHud();
+  flashHint('Tas vol: ' + invGebruikt() + ' van ' + invMax()); cv.focus();
+};
 // ---- het gif: in de inventory, op de speren, en de winkel openen (zie "het gif") ----
 document.getElementById('sbgifinv').onclick = () => {
   if (invVol()) flashHint('Je inventory is vol (' + invMax() + ' plekken)');
@@ -96219,7 +96456,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -98028,7 +98265,7 @@ function mpTerugBewaar(rdt){
   C.terugT = (C.terugT || 0) - rdt; if (C.terugT > 0) return;
   C.terugT = MP_TERUG.bewaar;
   const st = { goud: C.goud, koop: C.koop, lives, dood: dead ? 1 : 0, levens: pvp.levens, kal: hppotionCarry, gif: gifCarry, zh: zhCarry, bn: bnCarry,
-               tas: islotTas, slot: islot, rugMax: RUG_MAX, rug: rugSperen, blauw: speerBlauw, hand: spearFound ? 1 : 0, ligt: mpTerugLigt() };
+               tas: islotTas, tasV: 2, slot: islot, rugMax: RUG_MAX, rug: rugSperen, blauw: speerBlauw, hand: spearFound ? 1 : 0, ligt: mpTerugLigt() };
   try { localStorage.setItem(MP_TERUG.sleutel, JSON.stringify({ code: pvp.terugCode, tok: pvp.terugTok, run: pvp.run || null, tijd: Date.now(), st })); } catch (e){}
 }
 // mijn speren die in de wereld liggen: de losse speren, en de speer uit mijn hand als die geworpen is (in de grond, in de
@@ -98136,6 +98373,7 @@ function mpTerugNaLos(){
     C.goud = Math.max(0, st.goud | 0);
     if (st.koop && typeof st.koop === 'object') C.koop = Object.assign(C.koop, st.koop);
     const K = C.koop;
+    if (st.tasV !== 2 && K.tas) K.tas = tasVanOud(K.tas);   // een stand van voor de tassen: K.tas telde plekken (TASSEN)
     if (st.levens) pvp.levens = st.levens | 0;
     hppotionCarry = st.kal | 0; gifCarry = st.gif | 0; zhCarry = st.zh | 0; bnCarry = st.bn | 0;
     if (zhCarry) zhLaad(); if (bnCarry) bnLaad();
@@ -98945,8 +99183,13 @@ const MPC_KIT_PRIJS = [40, 50, 60];
 const MPC_WINKEL = [
   { k: 'kalebas', cat: 'voorraad',  naam: 'Gourd',                    prijs: 5,  uitleg: 'One life back, until your lives are full', duel: true,
     uitlegDuel: 'Goes in your bag. Press Q in a fight for one life back' },   // duel: ook in de winkel van het Duel (zie duelWinkelIn)
-  { k: 'tas', cat: 'voorraad',     naam: 'Bigger bag',               prijs: TAS.prijs, duel: true,
-    uitleg: 'One more slot in your bag, for gourds, poison and the wares of Kivuli. You start with ' + TAS.start + ', up to ' + TAS.max },   // TAS, invMax
+  // de tassen (TASSEN): de winkel toont alleen de volgende tas die je kunt kopen; naam, prijs en uitleg volgen K.tas
+  { k: 'tas', cat: 'voorraad', duel: true,
+    get naam(){ return (tasVolgende() || tasNu()).naam; },
+    get prijs(){ const v = tasVolgende(); return v ? v.prijs : 0; },
+    get uitleg(){ const v = tasVolgende(), nu = tasNu();
+      return v ? v.plekken + ' slots' + (tasNiveau() ? ', replaces your ' + nu.naam : ' (you have ' + nu.plekken + ')') + '. ' + v.tekst
+               : nu.plekken + ' slots. ' + nu.tekst; } },
   { k: 'speer', cat: 'wapen',    naam: 'New spear',                prijs: 10, uitleg: 'Until your hand and back are full', speer: true },
   { k: 'gif', cat: 'voorraad',      naam: 'Poison',                   prijs: 25, uitleg: 'One per spear slot. Press I to smear it on', speer: true,
     sfeer: 'Never let your spouse lick this spear.', bron: 'Old Nduta, keeper of spears' },
@@ -99643,6 +99886,7 @@ function heistKistLeeg(wie){
   heistKist.st = 'leeg';
   pvpZend({ t: 'hk', s: 'leeg', n: heistKist.goud });
   mpcGoudIedereen(heistKist.goud, 'the chest on the cart', kv ? { x: kv.x, h: terrainH(kv.x) + CHAR_H * 1.1 } : null);
+  tasKarTrek();                                     // het Hunter's Pack (TASDROP)
 }
 function heistKistVan(m){
   if (m.s === 'open'){ heistKist = { st: 'open', goud: m.n }; flashHint('The chest on the cart is open: press E at the cart (+' + m.n + ' gold each)', 3500); }
@@ -100692,7 +100936,7 @@ function mpcKistOpen(i, p){
 // het met kistPakt; wie te laat was hoort kistPakNee
 function mpcKistPak(i, j, p){
   const k = kisten[i], x = k && k.inhoud && k.inhoud[j]; if (!x || x.s === 'brief') return;   // het briefje pakt niemand
-  if (!buitMag(x, p)){ if (p === pvp.mij) buitUISchud(j, x.weg ? 'Taken' : BUIT.bijlTekst.nee); else pvpZendAan(p, { t: 'kistPakNee', i, j }); return; }
+  if (!buitMag(x, p)){ if (p === pvp.mij) buitUISchud(j, x.weg ? 'Taken' : x.s === 'tas' ? 'You already carry one' : BUIT.bijlTekst.nee); else pvpZendAan(p, { t: 'kistPakNee', i, j }); return; }
   pvpZend({ t: 'kistPakt', i, j, p });
   mpcKistPakt(i, j, p);
 }
@@ -100711,6 +100955,7 @@ function mpcKill(o){
   C.reeks.t = C.t; C.kills++; C.score += p;
   if (!C.ep || mpEpWinkel()) mpcGoudIedereen(mpcKillGoud(o.mpSoort), '', { x: o.x, h: (o.base || 0) + CHAR_H * 0.9 });   // het goud van de kill, gedeeld: ieder evenveel (alleen een episode met winkels)
   if (C.reeks.n >= 2) mpcBanner(C.reeks.n === 2 ? 'Double Kill' : C.reeks.n === 3 ? 'Triple Kill' : 'Multi Kill', 1.2);
+  tasMensTrek(o);                                   // het Hunter's Pack (TASDROP)
 }
 // de lijken: wie dood is, telt af en is na MPC.lijkWeg seconden uit de lijst (bij de gast ook, via de stand)
 function mpcLijkStap(dt){
@@ -101215,6 +101460,9 @@ function mpCoopOntvang(m){
   if (m.t === 'buit'){ mpcBuitKrijg(m.k, m.x, m.h); return true; }
   if (m.t === 'lkal'){ losKalebasZet(m.id, m.x, m.h); return true; }      // een teamgenoot had geen plek: de kalebas ligt (LOS_KAL)
   if (m.t === 'lkalPak'){ losKalebasWeg(m.id); return true; }              // iemand pakte hem
+  if (m.t === 'ltas'){ losTasZet(m.id, m.x, m.h); return true; }            // het Hunter's Pack ligt op de grond (TASDROP)
+  if (m.t === 'ltasPak'){ losTasWeg(m.id); return true; }                   // iemand pakte het
+  if (m.t === 'tasvond'){ if (!pvp.host) tasKarKrijg(); return true; }      // de host trok het Hunter's Pack voor mij uit de kar
   if (m.t === 'tonWeg'){ const t = tonnen.find(o => o.mpId === m.id); if (t) t.weg = true; return true; }
   if (m.t === 'rek'){ const r = wapenrekken[0]; if (r && r.n !== m.n){ r.uit = { i: Math.max(0, m.n), t: WAPENREK.uit }; r.n = m.n; } return true; }
   if (m.t === 'sym'){ if (!C.symbolen.some(S => S.id === m.id)) C.symbolen.push({ id: m.id, x: m.x, h: m.h, voor: m.voor }); return true; }
@@ -102435,6 +102683,7 @@ function mpcSpeerPlek(){
 function mpcWinkelHeb(q){
   if (q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach') return pfAantal() + spAantal() + ardhiAantal() >= 1 + RUG_MAX;   // samen een per speerplek (de hand en de rug), meer mag
   if (q.basis) return true;                         // de basis van de kit: altijd Owned
+  if (q.k === 'tas') return !tasVolgende();          // de grootste tas uit de winkel (of het Hunter's Pack) heb je al
   const K = mpcWs().koop; return Array.isArray(q.prijs) ? (K[q.k] || 0) >= q.prijs.length : (q.k in K) && !!K[q.k]; }
 // de speerspullen (speer: true) ziet een stokspeler niet, en Hardwood sticks (stok: true) alleen hij
 function mpcWinkelVoorMij(q){ if (pvp && pvp.dw && !q.duel) return false; return stokAan() ? !q.speer : !q.stok; }   // het Duel: alleen wat duel: true heeft   // Silver Pride is van de stokken, de veren van de speer (ook solo)
@@ -102443,7 +102692,7 @@ function mpcWinkelNiet(q, vast){
   let r = null;
   if (!mpcWinkelVoorMij(q)) r = 'Not for your weapon.';
   else if (mpcWinkelHeb(q)) r = q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach' ? 'All your spear slots already hold a special spear.'
-                             : q.k === 'tas' ? 'Your bag is as big as it gets (' + TAS.max + ' slots).'
+                             : q.k === 'tas' ? (tasNiveau() > TAS.winkel ? 'You carry the ' + tasNu().naam + ', the biggest bag there is.' : 'The biggest bag for sale. A bigger one is found, not bought.')
                              : Array.isArray(q.prijs) ? 'Sold out: you bought all three.' : 'You already have this.';
   else if (q.eis && !mpcHeeft(q.eis)) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.eis).naam + ' first.';
   else if (q.sluit && [].concat(q.sluit).some(k => K[k])) r = 'You chose ' + MPC_WINKEL.find(w => w.k === [].concat(q.sluit).find(k => K[k])).naam + '.';   // een keuze: het een of het ander (of een lijst)
@@ -102464,6 +102713,7 @@ function mpcWinkelNiet(q, vast){
 }
 function mpcWinkelKoop(q, aan, vast, lading){
   const C = mpcWs(), K = C.koop, reden = mpcWinkelNiet(q, vast);
+  if (q.k === 'tas') q = Object.assign({}, q);         // de tas: naam en prijs van deze koop vast (de getters gaan na de koop naar de volgende tas)
   if (reden && /^Not enough gold/.test(reden)) mpcZeg('arm');
   if (reden){ winkelSchud(vast != null ? (wkkAan() ? 'wkkundo' : 'wkundo') : mpcKeus && mpcKeus.q === q && document.activeElement && document.activeElement.id === 'wkinfokoop' ? 'wkinfokoop' : 'wkc_' + q.k + (aan != null ? '_' + aan : ''), reden); return; }
   const prijs = vast != null ? vast : mpcWinkelPrijs(q);
@@ -102479,7 +102729,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   else if (q.k === 'zilverhart'){ K.zilverhart = (K.zilverhart || 0) + 1; zhCarry++; zhLaad(); tekst = pvp.solo ? 'Silver Pride in your bag. If you fall, it brings you back.' : 'Silver Pride in your bag. Press G when a teammate is down. If you fall, it brings you back.'; }
   else if (q.k === 'bennu'){ K.bennu = (K.bennu || 0) + 1; bnCarry++; bnLaad(); tekst = pvp.solo ? 'Feathers of the Bennu in your bag. If you fall, they bring you back.' : 'Feathers of the Bennu in your bag. Press G when a teammate is down. If you fall, they bring you back.'; }
   else if (q.k === 'leven'){ K.leven++; pvp.levens++; lives++; drawLives(); }
-  else if (q.k === 'tas'){ K.tas = (K.tas || 0) + 1; invHud(); tekst = 'Bought: ' + q.naam + '. Your bag now has ' + invMax() + ' slots.'; }
+  else if (q.k === 'tas'){ K.tas = tasNiveau() + 1; invHud(); tekst = 'Bought: ' + q.naam + '. Your bag now has ' + invMax() + ' slots.'; }   // vervangt de vorige tas
   else if (q.k === 'amulet'){ K.amulet++; tekst = 'Bought: ' + q.naam + '. ' + Math.round(grisGrisKans() * 100) + '% chance a hit costs you no life.'; }
   else if (q.k === 'pathfinder'){   // een Pathfinder erbij: hij komt op een gewone speer die je draagt (pfStap)
     mpcSpeerPlek(); K.pathfinder = pfAantal() + 1; pfLaad(); pfStap(0); speerSorteer();   // het spel staat stil: meteen de beste in de hand
@@ -102525,7 +102775,7 @@ function mpcUndoKan(){
   if (k === 'zilverhart') return zhCarry === na.zh && zhCarry > 0;
   if (k === 'bennu') return bnCarry === na.bn && bnCarry > 0;
   if (k === 'slot') return RUG_MAX === na.rugMax;
-  if (k === 'tas') return invGebruikt() < invMax();   // de plek die erbij kwam moet nog leeg zijn
+  if (k === 'tas') return tasNiveau() > 0 && invGebruikt() <= TASSEN[tasNiveau() - 1].plekken;   // alles moet in de vorige tas passen
   if (k === 'pathfinder') return pfAantal() === na.pf && (speerBlauw === 'pathfinder' || rugSperen.some(r => r.blauw === 'pathfinder')) && !((mpKoop().pfmerk || mpKoop().pfwond || mpKoop().pfzweep) && pfAantal() === 1);   // niet je laatste Pathfinder als je er een upgrade op hebt
   if (k === 'piercer') return spAantal() === na.sp && (speerBlauw === 'piercer' || rugSperen.some(r => r.blauw === 'piercer'));
   if (k === 'ardhireach') return ardhiAantal() === na.ar && (speerBlauw === 'ardhi' || rugSperen.some(r => r.blauw === 'ardhi')) && !((mpKoop().ardhiroots || mpKoop().ardhibloom) && ardhiAantal() === 1);
@@ -102537,7 +102787,7 @@ function mpcAfgeef(q, gewoon){
   const K = mpcWs().koop, k = q.k;
   if (k === 'leven'){ K.leven--; pvp.levens--; lives--; drawLives(); }
   else if (k === 'amulet') K.amulet--;
-  else if (k === 'tas'){ K.tas = Math.max(0, (K.tas || 0) - 1); invHud(); }
+  else if (k === 'tas'){ K.tas = Math.max(0, tasNiveau() - 1); invHud(); }   // terug naar de vorige tas
   else if (k === 'speer'){
     const g = gewoon ? rugSperen.findIndex(r => pvp ? !r.blauw : r.blauw === 'geel') : -1;   // verkopen: een gewone speer van je rug
     if (g >= 0) rugSperen.splice(g, 1); else if (rugSperen.length) rugSperen.pop(); else { spear = false; spearFound = false; speerBlauw = false; }
@@ -102632,7 +102882,7 @@ function mpcVerkoopNiet(q){
   if (q.k === 'speer' && pvp && !rugSperen.some(r => !r.blauw)) return 'Only a plain spear on your back can be sold.';
   if (q.k === 'leven' && lives <= 1) return 'You need that life.';
   if (q.k === 'slot' && rugSperen.length >= RUG_MAX) return 'Sell the spear in that slot first.';
-  if (q.k === 'tas' && invGebruikt() >= invMax()) return 'Empty a slot in your bag first.';
+  if (q.k === 'tas' && tasNiveau() > 0 && invGebruikt() > TASSEN[tasNiveau() - 1].plekken) return 'Empty a slot in your bag first.';
   const op = MPC_WINKEL.find(w => w.eis === q.k && mpcVerkoopbaar(w) && mpcVerkoopHeb(w));   // wat erop bouwt (de upgrades), bij de laatste die je hebt
   if (op && n <= 1) return 'Sell ' + op.naam + ' first.';
   if ((q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach') && !mpcSpeerVan(q.k)) return 'That spear is not with you.';
@@ -103057,6 +103307,7 @@ function mpcBeeld(q, aan){
     case 'piercer': return '<img src="design/speer/piercer/jav.png" alt="">';
     case 'ardhireach': return '<img src="design/speer/ardhi/jav.png" alt="">';
     case 'kalebas': return '<img src="' + HPPOTION_SRC + '" alt="">';
+    case 'tas': return '<img src="' + tasBeeld() + '" alt="">';   // de volgende tas (TASSEN)
     case 'geef': return mpcGeefBeeld(aan);
     case 'bennu': return '<img src="items/bennu/veren.png" alt="">';   // Feathers of the Bennu: drie roze veren (tools/bennu_item.py)
     case 'zilverhart': return '<span class="zhbeeld"><img src="items/zilverhart/hart.png" alt=""><img class="zhmed" src="items/zilverhart/leeuw_medaillon.png" alt=""></span>';   // Silver Pride: het leeuwenmedaillon linksboven
@@ -103087,7 +103338,7 @@ function mpcDraagToon(){
   if (bnCarry) tas.push('Feathers of the Bennu');
   if (gifHits > 0) tas.push('poison on your spears');
   if (tas.length) h += '<small>In your bag: ' + tas.join(', ') + '</small>';
-  h += '<small>Bag: ' + invGebruikt() + ' of ' + invMax() + ' slots used</small>';   // TAS: Bigger bag in Supplies
+  h += '<small>' + tasRegel() + '</small>';   // TASSEN: de tassen in Supplies
   el.innerHTML = h;
   if (!kivWinkel() && mpcVerkoopLijst().length){      // verkopen vanuit wat je hebt (mpcDraagKnoppen)
     const v = document.createElement('div'); v.className = 'wkdraagverkoop';
