@@ -3070,6 +3070,7 @@
         <button data-shani="wacht" title="een stadswacht links van Amir en Shani ernaast, gespiegeld naar hem toe, pratend (zoals bij de poortwacht van de Water Court)">Shani: at guard</button>
         <button data-shani="schenk" title="variatie: ze pakt een bakje van haar riem en schenkt uit haar kalebas (met het geluid), dan terug in rust">Shani: pour</button>
         <button data-shani="schap" title="variatie: ze loopt met passen naar haar plank achter haar, pakt een potje en stopt het in haar mandje (thuis hangt die plank er echt)">Shani: shelf</button>
+        <button data-shani="werk" title="haar werkplek naast haar (opstelling 1): de werktafel met vijzel en potjes, de mand eronder, drie bosjes kruiden aan een plank en het kookpotje dat gloeit en dampt; nog een klik: weg (thuis staat hij er echt)">Shani: workbench</button>
         <button data-shani="boos" title="variatie: kalebas aan haar riem, vuisten in de zij en boos kijken, zoals naar het kind in de Water Court (met Child en Shani: walk doet ze het vanzelf als het kind langs rent)">Shani: angry</button>
         <button data-shani="weg">Weg</button>
       </div>
@@ -10349,6 +10350,25 @@ const TEST_111 = {
   tips: [ { x: -60, t: 'Test level: the mist in the cellar (designer only). Walk to the woman in the green mist and press E. Press E again when she has spoken' } ]
 };
 TEST_LEVELS.push(TEST_111);
+// Test 112: Andre in de arena (ANDRE, notities/andre.md). Op verzoek van Tom (regel 3, 20-12-2026: "maak gewoon een losse
+// arena test"): de arena van Stad 19 zonder de arenameester en zonder vijanden, en je speelt meteen Andre, de huurling
+// (`andre: 'vast'`: geen knop, de frames laden met het level). Rechtsboven staat vast een legenda met de toetsen.
+const TEST_112 = {
+  name: 'Test 112: Andre in the Arena',
+  tint: 'wit',
+  lagen: 'stad_dag',
+  start: -2600,                                     // arnKlem zet hem midden op de arenavloer (andre: 'vast')
+  view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
+  vredig: true, geenEinde: true, dakRand: true, wapenKeuze: false,
+  andre: 'vast',                                    // je speelt Andre vanaf het begin, met de legenda (ANDRE)
+  arenaPlaat: { x: -2600 },                         // dezelfde arena als Stad 19 (ARN)
+  stad: { paleis: 40000, seed: 1912, gevels: [], lucht: { wolken: true, vogels: 'wit', gloed: true } },
+  grondSoort: [ {van: 2000, tot: -8000, soort: 'plein'} ],
+  rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
+  voorgrond: false, spawns: [],
+  cliffs: [ {x: -100000} ], ends: [], tips: []
+};
+TEST_LEVELS.push(TEST_112);
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
 // Proefstukken voor de baviaan, los van de echte episodes (regel 1 geldt niet). Het is een episode, dus met de
 // tribekeuze voor het begin, net als De Poorten. Ze stonden eerst tussen de Test levels; de baviaan hoort bij elkaar.
@@ -21152,6 +21172,7 @@ function kvUpdate(dt){
   if (kv.trapUitT == null && (kv.fase !== 'wacht' || kv.alarm)) kv.trapUitT = kv.tt;   // de kar komt: de opstapjes weg
   kvDakStap(dt);
   kv.verstopt = kvOpDak();                         // op een dak: de karavaan ziet hem niet (vijandZiet), en de camera kijkt omlaag
+  if (kv.alarm && !kv.verstopt) kv.camLos = true;  // van het dak na het alarm: de camera van stap 4 is uit (kvCamAan)
   // iedereen (die leeft) op een dak? Dan telt de klok tot vertrek; gaat er na het vertrek een horizontaal van het dak af,
   // dan is het alarm (de tekst zegt het: "When you leave the roof they will attack you")
   const allen = kvAllenOpDak();
@@ -21194,7 +21215,9 @@ function kvUpdate(dt){
   kvWielStap(dt);                                  // het wielgeluid en het stof rond de wielen
 }
 // de camera van stap 4: alleen zolang Amir verstopt op een dak ligt, de kar er is en er geen alarm is
-function kvCamAan(){ return !!(kv && kv.verstopt && kv.fase !== 'wacht' && !kv.alarm && !sandbox); }
+// Na het alarm blijft hij zolang jij op het dak blijft (op verzoek, 20-12-2026: springt een teamgenoot eraf, dan schoot je
+// eigen camera midden in het gevecht terug naar je poppetje); ga je zelf van het dak, dan is het uit (kv.camLos)
+function kvCamAan(){ return !!(kv && kv.verstopt && kv.fase !== 'wacht' && !kv.camLos && !sandbox); }
 function kvCamY(scale, vz, gewoon){
   if (!kvCamAan()) return null;
   const C = KV.cam, kop = (ph + CHAR_H) * scale * vz - H * (0.82 - C.kop);   // zo laag mag hij, met Amirs hoofd nog in beeld
@@ -21269,6 +21292,7 @@ function kvGastStap(dt){
   kv.tt += dt;
   kvDakStap(dt);
   kv.verstopt = kvOpDak();
+  if (kv.alarm && !kv.verstopt) kv.camLos = true;
   kvWielStap(dt);                                  // ook een gast hoort de wielen, met de stand van de host
 }
 // stap 3: de meldingen op het dak en de klok tot iedereen laag ligt (alleen zolang de kar nog niet vertrokken is)
@@ -49559,7 +49583,7 @@ const SHANI_ZEG = {
 };
 const shani = { lv: null, plek: null, naar: undefined, x: 0, h: 0, flip: false, anim: 'idle', p: 0, na: null, a: 0,
   dir: -1, staanT: 0, halfGehad: false, gesprek: null, laatstePraat: -99, vorigPraat: false, wilFlip: null, zeg: '', zegT: 0, xfImg: null, xfT: 0, xfFlip: false,
-  wisselT: 0, syncT: 0, poortT: 0, sb: null, ctx: '', xfDim: null, varT: 6, boosT: 0 };
+  wisselT: 0, syncT: 0, poortT: 0, sb: null, sbWerk: null, ctx: '', xfDim: null, varT: 6, boosT: 0 };
 function shaniLaad(){
   if (SHANI.frames) return;
   SHANI.frames = {};
@@ -49580,6 +49604,7 @@ function shaniVarLaad(k){
 function shaniLaadLevel(lv){
   const L = (lv && lv.binnen) || [];
   if (L.some(b => b.shani) || (typeof pvp !== 'undefined' && pvp && pvp.coop && L.some(b => b.winkel))) shaniLaad();
+  if (L.some(b => b.shani)) shaniWerkLaad();       // haar werkplek (SHANI_WERK)
 }
 const shaniRnd = (a, b) => a + Math.random() * (b - a);
 function shaniFrameNr(){ const A = SHANI.anims[shani.anim], n = A.idx.length; return A.idx[((Math.floor(shani.p) % n) + n) % n]; }
@@ -49792,7 +49817,7 @@ function shaniGesprek(aanbod, x){
 }
 // ---- elk beeld ----
 function shaniStap(dt){
-  if (shani.lv !== level){ shani.lv = level; shaniZetNu(null); shani.ctx = ''; shani.sb = null; }
+  if (shani.lv !== level){ shani.lv = level; shaniZetNu(null); shani.ctx = ''; shani.sb = null; shani.sbWerk = null; }
   shaniHostStap(dt);
   if (!shani.plek) return;
   if (shani.zegT > 0) shani.zegT -= dt;
@@ -49926,12 +49951,111 @@ function shaniDeurTeken(groundY, scale, cx){
   const A = CHAR_H * scale;
   kivWolk(cx + (d.x - world), groundY - d.h * scale - BINNEN.deurAmir * A - 6, SHANI_ZEG.deur, 1);
 }
+// ---- de werkplek van Bibi Shani (Tom, 20-12-2026: opstelling 1, "werken in het licht"; notities/shani-werkplek.md) ----
+// In haar kamer onder de raamplank: een werktafel in het licht met de vijzel en twee potjes, de mand met wortels eronder,
+// drie bosjes kruiden die aan de onderkant van de raamplank drogen en zacht wiegen, en bij de deur een kookpotje op drie
+// stenen dat gloeit en dampt. Losse plaatjes (design/shani/werkplek/spel/, tools/shani_werkplek_spel.py), zodat ze later
+// los te pakken en te verzetten zijn. De stoom, de gloed en het wiegen lopen op een eigen klok (performance.now).
+const SHANI_WERK = {
+  dir: 'design/shani/werkplek/spel/',
+  anker: 880,               // het midden van de tafel, vanaf de linkerkant van haar kamer (wereld)
+  plank: { seed: 1933, onder: 0.18 },   // de bosjes hangen aan de onderkant van de raamplank (deze seed); onder: de dikte van de plank (Amir)
+  sb: { dx: 280 },          // sandbox: het anker zo ver rechts van Shani (wereld), met een eigen raamplank erboven
+  // dx: vanaf het anker (wereld); B: breedte (Amir); op: staat op de tafel; hang: aan de raamplank, touw (Amir) eronder
+  spul: [
+    { k: 'kruidenbos_groen', dx: -94, B: 0.19, hang: true, touw: 0.02, fase: 0 },
+    { k: 'kruidenbos_bessen', dx: -16, B: 0.19, hang: true, touw: 0.06, fase: 2.1, flip: true },
+    { k: 'kruidenbos_oker', dx: 62, B: 0.19, hang: true, touw: 0.02, fase: 4.3 },
+    { k: 'mand_wortels', dx: -31, B: 0.40, schaduw: true },
+    { k: 'werktafel_c', dx: 0, B: 1.15, tafel: true, blad: 0.06, schaduw: true },
+    { k: 'vijzel_c', dx: 54, B: 0.21, op: true },
+    { k: 'potje_kurk', dx: -55, B: 0.16, op: true },
+    { k: 'potje_doek', dx: -102, B: 0.11, op: true },
+    { k: 'kookpot_a', dx: 250, B: 0.27, pot: true, schaduw: true }
+  ],
+  wieg: { graden: 1.4, periode: [4.6, 5.6] },   // de bosjes: zo ver (graden) en zo traag (s, per bosje anders) heen en weer
+  gloed: { r: 0.45, a: 0.22, kleur: '255,140,50' },   // de kooltjes onder het potje: straal (Amir), sterkte en kleur
+  stoom: { n: 6, periode: 4.2, hoog: 0.55, a: 0.17, kleur: '239,230,216' },   // de damp: pufjes, hoe lang een pufje leeft (s), hoe hoog (Amir)
+  imgs: null
+};
+function shaniWerkLaad(){
+  if (SHANI_WERK.imgs) return;
+  SHANI_WERK.imgs = {};
+  for (const s of SHANI_WERK.spul) if (!SHANI_WERK.imgs[s.k])
+    SHANI_WERK.imgs[s.k] = zetBron(new Image(), SHANI_WERK.dir + s.k + '.png', () => console.warn('ontbreekt: werkplek ' + s.k));
+}
+// waar de werkplek staat: in haar kamer, of in de sandbox naast haar (knop Shani: workbench); null als nergens
+function shaniWerkPlek(){
+  const b = binnenBij(world);
+  if (b && b.shani){
+    const p = (b.planken || []).find(q => q.seed === SHANI_WERK.plank.seed);
+    return { x: b.l + SHANI_WERK.anker, h: 0, plank: p || null, eigenPlank: false };
+  }
+  const s = shani.sbWerk;
+  if (s && !binnenNu()) return { x: s.x, h: s.h, plank: s.plank, eigenPlank: true };
+  return null;
+}
+function shaniWerkTeken(groundY, scale, cx){
+  const P = shaniWerkPlek(), I = SHANI_WERK.imgs; if (!P || !I) return;
+  const A = CHAR_H * scale, ax = cx + (P.x - world);
+  if (ax < -2 * A || ax > W / viewZoom() + 2 * A) return;
+  const t = performance.now() / 1000, vloer = groundY - P.h * scale;
+  const maat = s => { const im = I[s.k]; if (!imgReady(im)) return null; const b = s.B * A; return { im, b, h: b * im.naturalHeight / im.naturalWidth }; };
+  // in de sandbox: de raamplank eronder zelf (in de kamer hangt hij er al, winkelAchter)
+  if (P.eigenPlank && P.plank && winkelImgs && winkelKlaar()){
+    const o = winkelPlankOpbouw(P.plank), plankTop = groundY - P.plank.h * scale;
+    winkelBeeld(o.beeld, cx + (P.plank.x - world) + o.B * A / 2, plankTop + (o.H - o.top) * A, A);
+  }
+  const tafel = SHANI_WERK.spul.find(s => s.tafel), tm = tafel && maat(tafel);
+  const blad = tm ? vloer - tm.h * (1 - tafel.blad) : vloer;
+  for (const s of SHANI_WERK.spul){
+    const m = maat(s); if (!m) continue;
+    const sx = ax + s.dx;
+    if (s.hang){                                   // aan een touwtje onder de raamplank, zacht wiegend om de haak
+      if (!P.plank) continue;
+      const W2 = SHANI_WERK.wieg, per = W2.periode[0] + (W2.periode[1] - W2.periode[0]) * ((s.fase % 3) / 3);
+      const hy = groundY - P.plank.h * scale + SHANI_WERK.plank.onder * A, touw = s.touw * A;
+      ctx.save(); ctx.translate(sx, hy); ctx.rotate(W2.graden * Math.PI / 180 * Math.sin(t * 2 * Math.PI / per + s.fase));
+      ctx.strokeStyle = '#5a4128'; ctx.lineWidth = Math.max(1, A * 0.008);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, touw + m.h * 0.06); ctx.stroke();
+      if (s.flip) ctx.scale(-1, 1);
+      ctx.drawImage(m.im, -m.b / 2, touw, m.b, m.h);
+      ctx.restore();
+      continue;
+    }
+    const voet = s.op ? blad : vloer;
+    if (s.pot){                                    // de gloed van de kooltjes, op de muur en de vloer achter het potje
+      const G = SHANI_WERK.gloed, f = 0.8 + 0.12 * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 12.9 + 1);
+      const gy = voet - m.h * 0.15, g = ctx.createRadialGradient(sx, gy, 0, sx, gy, G.r * A);
+      g.addColorStop(0, 'rgba(' + G.kleur + ',' + (G.a * f).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + G.kleur + ',0)');
+      ctx.fillStyle = g; ctx.fillRect(sx - G.r * A, gy - G.r * A, 2 * G.r * A, 2 * G.r * A);
+    }
+    if (s.schaduw) zonEllips(sx, voet, m.b * 0.46, 0.02 * A, 1, m.h, P.x + s.dx, P.h);   // ZON_ELLIPS
+    if (s.flip){ ctx.save(); ctx.translate(sx, 0); ctx.scale(-1, 1); ctx.drawImage(m.im, -m.b / 2, voet - m.h, m.b, m.h); ctx.restore(); }
+    else ctx.drawImage(m.im, sx - m.b / 2, voet - m.h, m.b, m.h);
+    if (s.pot){                                    // de damp: pufjes die opstijgen, uitdijen en vervagen, elk met een eigen fase
+      const S = SHANI_WERK.stoom, my = voet - m.h * 0.97;
+      ctx.save(); ctx.fillStyle = 'rgb(' + S.kleur + ')';
+      for (let i = 0; i < S.n; i++){
+        const p = (t / S.periode + i / S.n) % 1, r = (0.025 + 0.06 * p) * A;
+        ctx.globalAlpha = S.a * Math.sin(Math.PI * p);
+        ctx.beginPath(); ctx.ellipse(sx + Math.sin(p * 3.2 + i * 1.7) * 0.03 * A + p * 0.02 * A, my - p * S.hoog * A, r, r * 0.8, 0, 0, 2 * Math.PI); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+}
 // ---- de sandbox (de knoppen onder Bibi Shani) ----
 function sbShani(wat){
   const A = CHAR_H * nowScale();
-  if (wat === 'weg'){ shaniZetNu(null); shani.sb = null; cv.focus(); return; }
+  if (wat === 'weg'){ shaniZetNu(null); shani.sb = null; shani.sbWerk = null; cv.focus(); return; }
   shaniLaad();
   if (wat === 'zet' || !shani.plek){ shani.sb = { x: Math.round(playerX() - 1.6 * A), h: ph, flip: true }; shaniZetNu('sb'); }
+  if (wat === 'werk'){                               // haar werkplek naast haar, met een raamplank erboven (SHANI_WERK); nog een klik: weg
+    if (shani.sbWerk) shani.sbWerk = null;
+    else { shaniWerkLaad(); winkelLaad(); const x = Math.round(shani.x + SHANI_WERK.sb.dx), h = shani.h;
+      shani.sbWerk = { x, h, plank: { x: x + 20, h: h + 380, soort: 'kaal', seed: SHANI_WERK.plank.seed } }; }
+  }
   if (wat === 'loop'){ const x = shani.x; shani.sb.pad = shani.sb.pad ? null : { l: Math.round(x - 2.5 * A), r: Math.round(x + 0.5 * A) }; shani.staanT = 0; shani.dir = -1; }
   if (wat === 'praat' || wat === 'aanbod') shaniGesprek(wat === 'aanbod', playerX());
   if (SHANI.anims[wat] && SHANI.anims[wat].een){ shaniVarLaad(wat); shani.na = wat; shani.varT = 99; }   // een variatie (die van de zak wacht even)
@@ -50588,10 +50712,10 @@ const GIF = { hits: 10, tik: 3, baas: 0.5, zie: 1.1,   // zie: hoe duidelijk de 
 // ding van Kivuli nemen elk een plek (invGebruikt)
 const TASSEN = [
   { naam: 'No bag', plekken: 2 },
-  { naam: 'Cloth Bundle',  plekken: 4,  prijs: 15,  img: 'items/tassen/cloth_bundle.png', tekst: 'Knotted cloth. It holds more than it looks.' },
-  { naam: 'Ochre Pouch',   plekken: 6,  prijs: 50,  img: 'items/tassen/ochre_pouch.png',  tekst: "Dyed with red earth. A hunter's first real pouch." },
-  { naam: "Trader's Sack", plekken: 8,  prijs: 100, img: 'items/tassen/traders_sack.png', tekst: 'Merchants swear by it. So do thieves.' },
-  { naam: "Hunter's Pack", plekken: 10, prijs: null, img: 'items/tassen/hunters_pack.png', tekst: "Only the best hunters carry one. You won't find it for sale." }
+  { naam: 'Cloth Bundle',  plekken: 4,  prijs: 15,  img: 'items/tassen/cloth_bundle.png', tekst: 'A cloth tied in a knot. Better than nothing.' },
+  { naam: 'Ochre Pouch',   plekken: 6,  prijs: 50,  img: 'items/tassen/ochre_pouch.png',  tekst: 'A sturdy pouch, dyed red.' },
+  { naam: "Trader's Sack", plekken: 8,  prijs: 100, img: 'items/tassen/traders_sack.png', tekst: 'A big sack for the long road.' },
+  { naam: "Hunter's Pack", plekken: 10, prijs: null, img: 'items/tassen/hunters_pack.png', tekst: 'The best bag there is. Not for sale.' }
 ];
 const TAS = { start: TASSEN[0].plekken, max: TASSEN[TASSEN.length - 1].plekken, winkel: 3,   // winkel: de laatste tas die te koop is
   breed: 4, breedMax: 5 };                         // het tasscherm: 4 vakken breed, bij de grootste tas (10) 5 (2 rijen van 5)
@@ -54160,6 +54284,7 @@ function arnKlem(){
   const m = arnMaat(nowScale()), P = m.M.poorten;
   if (!arnStrook() && arnStartLv !== level && running && !laadWacht){   // de start: net buiten de rechter boog, hij is er net uitgelopen (Co-op: arnGa zet het team neer)
     arnStartLv = level; world = m.wx(P.r.deur) - ARN.dicht.uit * CHAR_H * nowScale();
+    if (level.andre === 'vast') world = (m.wx(P.l.binnen) + m.wx(P.r.binnen)) / 2;   // Test 112 (ANDRE): midden op de arenavloer
   }
   const marge = ARN.binnen * CHAR_H * nowScale();
   world = Math.max(m.wx(P.l.binnen) + marge, Math.min(m.wx(P.r.binnen) - marge, world));   // niet de poort in: tot net voor de gevel (Tom, 12-12)
@@ -54830,15 +54955,17 @@ const ANDRE = {
 };
 let andreData = null, andreJsonBezig = false, andreImgs = null, andreAan = false, andreS = null, andreKnop = null;
 function andreLevel(){ return !!(level && level.andre && running && !sandbox && !pvp); }
-function andreAanNu(){ return andreAan && andreLevel() && !!andreS; }
+function andreVast(){ return !!(level && level.andre === 'vast'); }   // Test 112: meteen Andre, geen knop, wel de legenda
+function andreAanNu(){ return (andreAan || andreVast()) && andreLevel() && !!andreS; }
 function andreLaadLevel(lv){
   if (!lv || !lv.andre) return;
   laadNodig('andre');
-  if (andreData || andreJsonBezig) return;
-  andreJsonBezig = true;
+  if (andreData){ if (lv.andre === 'vast') andreLaad(); return; }   // vast (Test 112): de frames meteen, achter de laadpoort
+  if (andreJsonBezig) return;
+  andreJsonBezig = true; laadJsonOpen++;          // de laadpoort wacht ook op de json
   fetch(ANDRE.dir + 'andre.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { andreData = d; }).catch(e => console.warn('ontbreekt: ' + ANDRE.dir + 'andre.json', e))
-    .then(() => { andreJsonBezig = false; });
+    .then(d => { andreData = d; if (level && level.andre === 'vast') andreLaad(); }).catch(e => console.warn('ontbreekt: ' + ANDRE.dir + 'andre.json', e))
+    .then(() => { andreJsonBezig = false; laadJsonOpen--; });
 }
 function andreLaad(){
   if (andreImgs || !andreData) return;
@@ -54855,7 +54982,8 @@ function andreKlaar(){
 }
 // de knop linksboven: kiezen tussen Andre en Amir
 function andreKnopZet(){
-  const zien = andreLevel() && !paused;
+  andreLegendaZet();
+  const zien = andreLevel() && !paused && !andreVast();
   if (!andreKnop){
     if (!zien) return;
     andreKnop = document.createElement('button');
@@ -54870,6 +54998,33 @@ function andreKnopZet(){
   const k = andreKlaar();
   const tekst = andreAan && !andreS ? 'Loading Andre ' + Math.round(k * 100) + '%' : andreAan ? 'Back to Amir' : 'Play as Andre';
   if (andreKnop.textContent !== tekst) andreKnop.textContent = tekst;
+}
+// de legenda rechtsboven (Test 112, en zolang je Andre speelt in Stad 19): vast in beeld, alleen tekst
+const ANDRE_LEGENDA = [
+  ['\u2190 \u2192', 'walk (Shift: run)'],
+  ['Q', 'draw / sheathe weapons'],
+  ['1', 'hit'], ['2', 'shield bash'], ['3', 'shield bang'], ['4', 'war cry'],
+  ['Space', 'jump (tap low, hold high)'],
+  ['P', 'pause'], ['.', 'next frame (paused)'],
+  ['[  ]', 'slower / faster'], ['H', 'animation label']
+];
+let andreLegenda = null;
+function andreLegendaZet(){
+  const zien = andreLevel() && (andreVast() || andreAan) && !paused;
+  if (!andreLegenda){
+    if (!zien) return;
+    andreLegenda = document.createElement('div');
+    andreLegenda.id = 'andrelegenda';
+    andreLegenda.style.cssText = 'position:fixed;right:12px;top:72px;z-index:30;padding:8px 12px;pointer-events:none;' +
+      'font:13px/1.45 system-ui,sans-serif;color:#f4e6c8;background:rgba(40,28,18,0.78);border:1px solid #b8925a;border-radius:6px';
+    andreLegenda.innerHTML = '<div style="font-weight:700;margin-bottom:3px">Andre</div>' + ANDRE_LEGENDA.map(([k, t]) =>
+      '<div><b style="display:inline-block;min-width:48px;color:#ffd890">' + k + '</b>' + t + '</div>').join('') +
+      '<div id="andrelegtempo" style="margin-top:3px;color:#cdb38a"></div>';
+    document.body.appendChild(andreLegenda);
+  }
+  andreLegenda.style.display = zien ? '' : 'none';
+  const el = document.getElementById('andrelegtempo');
+  if (zien && el){ const t = andreS ? 'speed ' + ANDRE.tempos[andreS.tempo] + 'x' + (andreS.pauze ? ', paused' : '') : 'loading...'; if (el.textContent !== t) el.textContent = t; }
 }
 function andreWissel(){
   if (!andreLevel()) return;
@@ -54918,7 +55073,7 @@ function andreDuwOff(scale){
 }
 function andreStap(dt){
   andreKnopZet();
-  if (!andreAan || !andreLevel()){ if (andreS) andreS = null; return; }
+  if (!(andreAan || andreVast()) || !andreLevel()){ if (andreS) andreS = null; return; }
   if (!andreS){ if (andreData && andreImgs && imgReady(andreImgs.idle[0]) && andreKlaar() >= 1) andreBouw(); else return; }
   const s = andreS, scale = nowScale(), A = CHAR_H * scale;
   s.x = world - s.off;                            // de plek van Amir, met wat de arena of een muur er vorig beeld van maakte
@@ -80714,7 +80869,10 @@ function loop(now){
     camEase += (hlCam - camEase) * Math.min(1, realDt * MPC_HL.camV);
   } else if (mpCam !== null){                           // Co-op, dood: zacht naar de teamgenoot. Deze gaat voor de meekijkende camera, anders zette
     if (camEase === null) camEase = pWorld;      // die hem elk beeld terug op het lijk en trok deze hem weer een stukje weg: het beeld schudde
-    camEase = mpcKijkCam(mpCam, camEase, realDt);   // ver weg (een huis, de winkel): een fade in plaats van een schuif
+    // niet voorbij de rand: staat de teamgenoot vlak voor de grens, dan zag het lijk de Water Court van Ishmul (op verzoek,
+    // 20-12-2026); in een huis (ver van de straat) geldt de rand niet
+    const mpDoel = randAan() && !arena && !binnenBij(mpCam) ? Math.min(mpCam, randCam()) : mpCam;
+    camEase = mpcKijkCam(mpDoel, camEase, realDt);   // ver weg (een huis, de winkel): een fade in plaats van een schuif
   } else if (stadTrapCamX() !== null){                  // de stadstrap: de camera glijdt naar de uitgang (zie "de stadstrap")
     camEase = stadTrapCamX();
   } else if (arena){                      // zacht naar de arena-camera toe glijden
@@ -81246,6 +81404,7 @@ function loop(now){
       }
     }
     winkelVoor(groundY, scale, cx); kivTeken(groundY, scale, cx); dukaZegTeken(groundY, scale, cx);   // binnen: de marktman en de toonbank, voor de personages en achter Amir (zie "de winkel")
+    shaniWerkTeken(groundY, scale, cx);            // de werkplek van Bibi Shani (SHANI_WERK): op de vloer en voor de raamplank, achter haar en Amir
     drpTeken(groundY, scale, cx);                  // de dorpeling met de zak (The Raid, DRP): met de dorpsfiguren, achter de personages
     wdTeken(groundY, scale, cx);                   // de waterdraagster (The Raid, WD): op dezelfde laag
     kindTeken(groundY, scale, cx);                 // het kind met de vlinder (KIND): op dezelfde laag
@@ -84557,7 +84716,7 @@ function readLevel(txt){
                      ...(q.y != null ? { y: Number(q.y) } : {}), ...(q.praat === false ? { praat: false } : {}), ...(q.rol ? { rol: String(q.rol) } : {}) })) : undefined,
            // de dorpeling met de zak en de waterdraagster op een straat van de stad (Stad 18, zie volkStad)
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
-           andre: !!o.andre,                            // de knop Play as Andre: de huurling zelf besturen (ANDRE, Stad 19)
+           andre: o.andre === 'vast' ? 'vast' : !!o.andre,                            // de knop Play as Andre: de huurling zelf besturen (ANDRE, Stad 19)
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
            arenaMeester: o.arenaMeester ? { arena: Number(o.arenaMeester.arena) || 1500, ...(o.arenaMeester.les ? { les: String(o.arenaMeester.les) } : {}) } : undefined,   // les: The Snake Pit (AM_LES)
@@ -86369,6 +86528,7 @@ const SUBS = {
   'Test 107: Sprite Sheets': 'Four bandits drawn from sprite sheets instead of one image per frame',
   'Test 108: Spy strike': 'Three spies: the run into a crouch, the strike and the recovery',
   'Test 111: The mist in the cellar': 'Martine in the green mist: what she offers, a walk around you and a dream with a ghost (designer only)',
+  'Test 112: Andre in the Arena': 'Play Andre, the old mercenary, in the empty arena and try all his animations',
   'Test 96: Attack tickets': 'Only an enemy with a ticket attacks: one in front, one behind, the rest wait their turn',
   'Test 88: Mkuki': 'Amir in the Mkuki outfit of the spear tribe, every animation in one short walk',
   'Test 85: Roll outfit': 'V rolls in the normal outfit, C in the monk outfit, and he keeps what he rolled in',

@@ -166,6 +166,7 @@ const args = process.argv.slice(2);
 if (args.includes('--wc') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');
 if (args.includes('--tassen') && !args.includes('--winkeleerst')) args.push('--winkeleerst');   // de tassen: meteen in de winkel
 if (args.includes('--shani') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // Bibi Shani (SHANI)   // de Water Court hoort bij Ishmul
+if (args.includes('--doodzicht') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // de camera van een dode bij de rand
 if (args.includes('--karavaan') && !args.includes('--kaart')) args.push('--kaart', 'karavaan');   // The Caravan (KV)
 if (args.includes('--heist') && !args.includes('--kaart')) args.push('--kaart', 'heist');   // The Heist (HEIST)
 if (args.includes('--kvronde') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // karavaanrondes op Ishmul (KV_RONDE)
@@ -634,6 +635,18 @@ async function kovuRaakProef(R){
 // terug, en pas als iedereen in Ishmul is gaat hij dicht en loopt de pauze. node tools/mptest.js --wc --spelers 2
 // The Caravan (KV): de Water Court blijft dicht (de map houdt op bij de wacht), dan de karavaan; iedereen op een dak, de kar rijdt en
 // stopt op de brug (ook bij de gast), de gast van het dak is alarm, het konvooi dood is gewonnen
+// --doodzicht: de gast ligt dood en kijkt mee met de host, die vlak voor de rand van Ishmul staat: de camera van de gast
+// komt niet voorbij de rand (de Water Court blijft onzichtbaar). node tools/mptest.js --doodzicht --spelers 2
+async function doodZichtProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  await G.page.evaluate(() => { world = -1500; ph = terrainH(world); dead = true; lives = 0; });
+  await H.page.evaluate(() => { world = cliffAt().wall - 10; ph = terrainH(world); });
+  meld(await tot(G.page, () => mpCoopCam() !== null && Math.abs(camEase - Math.min(mpCoopCam(), randCam())) < 5, null, 8000),
+       'gast dood: de camera staat bij de host (' + await G.page.evaluate(() => JSON.stringify({ cam: Math.round(camEase), host: Math.round(mpCoopCam()), rand: Math.round(randCam()) })) + ')');
+  meld(await G.page.evaluate(() => camEase <= randCam() + 1), 'gast dood: de camera komt niet voorbij de rand');
+  if (shots){ fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'doodzicht_gast.png') }); }
+}
 async function karavaanProef(R){
   const H = R[0], G = R[1];
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
@@ -660,6 +673,13 @@ async function karavaanProef(R){
   await G.page.evaluate(() => { world = -2500; ph = 0; });   // de gast springt horizontaal van het dak, de straat op
   meld(await tot(H.page, () => kv.alarm, null, 4000), 'de gast van het dak: alarm');
   meld(await tot(G.page, () => kv.alarm && /spotted/.test(hintEl.textContent), null, 3000), 'gast: alarm en de melding');
+  await wacht(600);                                    // de host blijft op het dak: hij houdt het beeld van de straat (kvCamAan)
+  meld(await H.page.evaluate(() => kvCamAan() && kvCamX(world) !== null), 'host nog op het dak na het alarm: de camera kijkt nog omlaag');
+  meld(await G.page.evaluate(() => !kvCamAan()), 'gast van het dak: zijn eigen camera is weer gewoon');
+  await H.page.evaluate(() => { world = -1300; ph = 0; });   // nu de host van het dak: uit, en terug op het dak blijft het uit
+  meld(await tot(H.page, () => !kvCamAan(), null, 2000), 'host van het dak: de camera is weer gewoon');
+  await H.page.evaluate(() => { world = -1100; ph = 771; }); await wacht(400);
+  meld(await H.page.evaluate(() => !kvCamAan()), 'host terug op het dak na het alarm: de camera blijft gewoon');
   await H.page.evaluate(() => { for (const m of kv.leden){ m.hp = 0; if (schildmannen.includes(m)) schbSterf(m); else m.state = 'dood'; } });
   for (const r of R) meld(await tot(r.page, () => pvp.coop.fase === 'uit' && pvp.coop.eind && pvp.coop.eind.kar === 1 && /caravan is yours/.test(document.getElementById('mpeind').textContent), null, 8000), r.wie + ': gewonnen, "The caravan is yours!"');
   if (shots) await H.page.screenshot({ path: path.join(shots, 'kv_eind.png') });
@@ -2610,6 +2630,7 @@ async function elk(H, G){
   if (args.includes('--wc')){ await wcProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kvronde')){ await kvRondeProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--heist')){ await heistProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--doodzicht')){ await doodZichtProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--karavaan')){ await karavaanProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--geheim')){ await geheimProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
