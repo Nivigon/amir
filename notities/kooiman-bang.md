@@ -24,6 +24,14 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
   (`s.snel`, `s.rolRaak`). De klap reikt dan `KOOI_ROL.extra` verder, raakt je en zet je terug met `KOOI_DUEL.schok`.
   Alleen daar het terugzetten (Tom: geen duwtje bij een gemiste klap). In zijn herstel en als je van hem wegrolt
   gebeurt er niets: daar mag je langs hem. De slag zelf zet `kooiRolSlag` in.
+- **Aan de rand van het level** (`KOOI_RAND`, `kooiSlagAfstand`, `kooiAmirRuimte`, 20-12-2026). Normaal ontwijk je zijn
+  klap met een stapje terug: hij slaat op `KOOI_DUEL.slagBereik` (440), zijn klap reikt tot `KOOI_SMASH.far` (400)
+  plus jouw lijf, dus op 440 raakt hij je nog. Met je rug tegen de rand kon dat niet, en doorrollen ook niet: hij raakte
+  je elke slag en je kreeg hem nooit (Tom). Nu slaat hij van verder naarmate je minder ruimte achter je hebt (de rand:
+  `endWall` en `cliffAt().wall`), met je rug tegen de rand van `far + marge` plus jouw halve breedte: blijf je staan,
+  dan mist hij net en loop je in zijn herstel naar hem toe. Loop je zelf naar hem toe, dan raakt hij je wel. Een poort,
+  arena of kei telt niet als rand. Proef (20-12-2026, Test 109 tegen de rechterrand): voorheen elke slag raak, nu mis,
+  en een steek in zijn herstel breekt de kooi.
 - **Co-op.** Een gast die tegen hem rolt stopt zelf en stuurt `kooiRol` naar de host (`mpcKooiRolVanGast` zet de slag
   in; de gast speelt hem niet vooruit, anders sprong de slag terug als de stand van de host binnenkwam). `kooiBreek` gaat
   door `mpcHitDoor` (de schildbreker van een gast op de kooi breekt hem bij de host), en een treffer van een gast neemt

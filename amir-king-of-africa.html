@@ -65332,6 +65332,22 @@ function kooiRolTegen(s, kbox, nbox, pbox, kTik){
   if (mpcGast() && s.mpId != null) pvpZendAan(0, { t: 'kooiRol', id: s.mpId, w: weg });   // Co-op: de host zet de slag in (mpcKooiRolVanGast); niet hier vooruit spelen, dan sprong de slag terug als de stand van de host binnenkwam
   else kooiRolSlag(s, weg);
 }
+// aan de rand van het level (Tom, 20-12-2026): je ontwijkt zijn klap door een stapje terug te doen (hij slaat op
+// slagBereik, zijn klap reikt tot KOOI_SMASH.far plus jouw lijf). Sta je met je rug tegen de rand, dan kan dat niet,
+// en door hem heen rollen kan ook niet (kooiRolTegen): dan bleef hij je raken. Daarom slaat hij van verder naarmate je
+// minder ruimte achter je hebt, met je rug tegen de rand van zo ver dat zijn klap net mist (marge, canvas-px maal zijn
+// schaal). Zo blijft het uitlokken en in zijn herstel toeslaan ook daar de weg. Alleen de randen van het level
+// (endWall, cliffAt), niet een poort of arena.
+const KOOI_RAND = { marge: 30 };
+function kooiAmirRuimte(weg){                            // hoeveel ruimte Amir achter zich heeft, van de kooiman af (weg: 1 = naar rechts)
+  const half = PLAYER_HALF_W * CHAR_H * nowScale();
+  return weg > 0 ? cliffAt().wall - half - playerX() : playerX() - half - endWall();
+}
+function kooiSlagAfstand(naarJe){
+  const kS = kooiScale();
+  const mis = (KOOI_SMASH.far + KOOI_RAND.marge) * kS + PLAYER_HALF_W * CHAR_H * nowScale();   // hier mist zijn klap net
+  return Math.max(KOOI_DUEL.slagBereik * kS, mis - Math.max(0, kooiAmirRuimte(naarJe)));
+}
 // hij zet de snelle slag in op wie tegen hem aan rolde (weg: de kant waar die staat)
 function kooiRolSlag(s, weg){
   if (s.state === 'duw' && !mpRustAan(s)){ s.face = weg; kooiSet(s, 'smash'); s.snel = true; s.rolRaak = true; }
@@ -65867,7 +65883,7 @@ function updateKooiman(s, dt, plats, cliff){
     // terugstappen zodat hij misslaat, en in zijn herstel toeslaan (worp of steek) is de weg. Probeer je er op
     // zijn laag vlak langs te glippen, dan slaat hij versneld terug; op een hogere laag loop je er gewoon overheen
     // (de slag telt alleen op gelijke hoogte, kooiZelfdeHoogte).
-    const dichtbij = KOOI_DUEL.slagBereik * kooiScale();
+    const dichtbij = kooiSlagAfstand(naarJe);              // aan de rand van het level van verder (KOOI_RAND)
     const langs = KOOI_LIJF.half * kooiScale() + 40;      // vlak langs zijn lijf: de versnelde anti-flank-slag
     if (gap > dichtbij){
       if (kooiMove(s, Math.min(gap - dichtbij, KOOI_DUEL.volg * dt) * naarJe, plats, cliff)) s.beweegt = true;
