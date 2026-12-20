@@ -72,6 +72,7 @@ regel, lees dan die regel daar.
     Grok Imagine doorzoeken op de eerste 8 tekens.
 19. **Een kwetsbaar moment van een vijand beweegt**, nooit een stilstaand beeld.
 20. **De documentatie houd je zelf bij, elke taak, zonder dat Tom erom vraagt** (zie "Bijhouden").
+21. **Wat je in ElevenLabs of Grok maakt, log je meteen** in `notities/licentielog.md` (bewijs van het betaalde account).
 
 ## Waar de rest staat
 
@@ -85,6 +86,7 @@ regel, lees dan die regel daar.
 | sprites, animaties, Grok, de stijl | `notities/art-stijl.md` |
 | assets en welk script erna | `notities/assets.md` |
 | muziek, geluid, stemmen | `notities/audio.md` |
+| wat er met ElevenLabs en Grok gemaakt is (copyright) | `notities/licentielog.md` |
 | multiplayer, Co-op, The Raid, Ishmul | `notities/multiplayer.md` |
 | de stad | `notities/stad.md` |
 | waarom iets zo is | `notities/besluiten.md` |

@@ -29,6 +29,7 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 
 - Stemmen en geluidseffecten komen uit ElevenLabs (Voice Design, Text to Speech, Sound Effects).
   In het claude.ai-project is daar een skill voor: `elevenlabs-stemmen`.
+- **Alles wat je in ElevenLabs maakt, zet je meteen in `notities/licentielog.md`** (bewijs van het betaalde account, regel 21).
 - Stemmen worden liever in Voice Design ontworpen dan uit de Voice Library gekozen (die vindt Tom vaak te formeel).
 - Accent: tot nu toe vooral Afrikaans (Nigeriaans, Hausa, Bambara, Berber/Tuareg); accentspelling in het script mag.
 - **De definitieve teksten stem je altijd eerst af met Tom**, voor elke productieronde: hij wil er soms lore in.
