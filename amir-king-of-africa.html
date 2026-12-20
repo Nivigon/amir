@@ -49576,6 +49576,8 @@ const SHANI = {
   inUit: 0.6,         // zo lang (s) duurt verschijnen of verdwijnen bij een andere plek
   bij: 190,           // zo dichtbij (wereld) voor E, en in het dorp blijft ze dan staan
   praatT: [3.6, 4.6], aanbodT: 3.6,   // zo lang praat ze na E, en zo lang biedt ze aan (dan het eerstvolgende rustbeeld)
+  tegenJou: 2.5,      // zo lang (s) blijft ze naar je gedraaid na haar stem tegen jou, als de lengte van het geluid nog onbekend is
+  draaiMarge: 24,     // sta je zo dicht (wereld) voor of achter haar, dan draait ze niet om (geen heen-en-weer)
   gesprekNa: 12,      // binnen zoveel s na het vorige praten is de volgende E een aanbod
   dorp: { pad: { l: 600, r: 1850 }, rust: [2.5, 4.5], half: [true, false, false], stil: [1.6, 3], sync: 2 },
   poort: { dx: -1.0, praat: [6, 10], stil: [2.5, 4.5], wachtKans: [true, false] },   // dx: in Amir links van de poortwacht
@@ -49815,6 +49817,25 @@ function shaniKanPraten(){
   return !!(shani.plek && shani.naar === undefined && shani.a > 0.6 && !dead && onGround
             && Math.abs(world - shani.x) < SHANI.bij && Math.abs(ph - shani.h) < 14);
 }
+// praat ze (nog) tegen jou? Haar riem is open, of haar stem tegen jou (SHANI.tegenJou) klinkt nog en je staat bij haar:
+// dan blijft ze naar jou gedraaid, ook als het gesprek (aanbodT, praatT) al voorbij is
+function shaniTegenJou(){
+  if (!shani.plek || shani.naar !== undefined || dead || Math.abs(world - shani.x) > SHANI.bij * SHANI_STEM.weg) return false;
+  return !!(shaniWaar.mijnUI || shani.tegenJouT > performance.now() / 1000);
+}
+// naar welke kant jij staat (true: rechts van haar); vlak voor of achter haar (SHANI.draaiMarge) blijft het zoals het was
+function shaniJouKant(anders){
+  const d = world - shani.x;
+  if (Math.abs(d) < SHANI.draaiMarge) return shani.wilFlip != null ? shani.wilFlip : anders;
+  return d > 0;
+}
+// haar stem tegen jou (een groet, het aanbod, een koop, geen goud, het afscheid): ze blijft naar je gedraaid tot hij klaar is
+function shaniStemJou(moment, wolk){
+  const n = shaniStem(moment, wolk), a = n && shaniSnd[n];
+  const duur = a && isFinite(a.duration) && a.duration > 0 ? a.duration : SHANI.tegenJou;
+  shani.tegenJouT = Math.max(shani.tegenJouT || 0, performance.now() / 1000 + duur + 0.4);
+  return n;
+}
 // E bij haar: kun je bij haar iets kopen ("[E] Trade", shaniHandel), dan meteen het aanbod met haar riem; anders praat ze
 // de eerste keer (of na een tijdje) en biedt daarna aan (zonder koop: een plaagzin)
 function shaniE(){
@@ -49833,9 +49854,9 @@ function shaniGesprek(aanbod, x){
   shani.gesprek = { anim: aanbod ? 'aanbieden' : 'praat', t, naar: x, viaRust: shani.anim === (aanbod ? 'aanbieden' : 'praat') };
   shani.zeg = kivZak('shani_zeg_' + z, SHANI_ZEG[z]); shani.zegT = t + 1.2;
   // haar stem en haar riem (blok "Bibi Shani verkoopt"): het aanbod slaat in Co-op haar riem open, de groet spreekt ze uit
-  if (aanbod && shaniRiemOpen()) shaniStem('aanbod', true);
-  else if (aanbod) shaniStem('zucht');            // niets te koop (op, of geen Co-op): de plaagzin en een zucht
-  else if (z === 'groet') shaniStem('groet', true);
+  if (aanbod && shaniRiemOpen()) shaniStemJou('aanbod', true);
+  else if (aanbod) shaniStemJou('zucht');            // niets te koop (op, of geen Co-op): de plaagzin en een zucht
+  else if (z === 'groet') shaniStemJou('groet', true);
 }
 // ---- elk beeld ----
 function shaniStap(dt){
@@ -49859,7 +49880,7 @@ function shaniStap(dt){
   // in gesprek (E): eerst terug naar rust, dan naar de speler gedraaid, praten of aanbieden
   const G = shani.gesprek;
   if (G){
-    shani.wilFlip = G.naar > shani.x;                // naar de speler toe (spiegelen gebeurt in de rusthouding)
+    shani.wilFlip = shaniJouKant(G.naar > shani.x);  // naar de speler toe, ook als je om haar heen loopt (spiegelen gebeurt in de rusthouding)
     if (G.viaRust){                                  // ze deed dit al (bij de poortwacht): eerst terug naar rust, dan opnieuw
       shani.na = 'idle'; shaniAnimStap(dt); if (shani.anim === 'idle') G.viaRust = false; return;
     }
@@ -49870,7 +49891,7 @@ function shaniStap(dt){
   if (shani.plek === 'dorp') return shaniDorpStap(dt);
   if (shani.plek === 'poort') return shaniPoortStap(dt);
   if (shani.plek === 'sb' && shani.sb && shani.sb.pad) return shaniDorpStap(dt, shani.sb.pad);
-  const P = shaniPlaats(shani.plek); if (P){ shani.x = P.x; shani.h = P.h; if (!shaniVarBezig()) shani.wilFlip = P.flip; }
+  const P = shaniPlaats(shani.plek); if (P){ shani.x = P.x; shani.h = P.h; if (!shaniVarBezig()) shani.wilFlip = shaniTegenJou() ? shaniJouKant(P.flip) : P.flip; }
   if (!shaniVarBezig()) shani.na = 'idle';
   shaniVarStap(dt, shani.plek); shaniAnimStap(dt);
 }
@@ -49889,11 +49910,11 @@ function shaniLoopNaar(dt, x){
 // het hof van de Water Court (dorp): heen en weer tussen pad.l en pad.r, aan elk eind even staan, en soms halverwege (knikkerzak); staat er
 // iemand bij haar, dan blijft ze staan en kijkt ze hem aan
 function shaniDorpStap(dt, pad){
-  const P = pad || SHANI.dorp.pad, bij = shaniIemandBij();
+  const P = pad || SHANI.dorp.pad, bij = shaniTegenJou() ? world : shaniIemandBij();
   shaniBoosKind(dt);
   if (shaniVarBezig()){ shaniAnimStap(dt); shani.staanT = Math.max(shani.staanT, 0.4); return; }   // een variatie (of boos): eerst afmaken
   if (bij != null){
-    shani.na = 'idle'; shani.wilFlip = bij > shani.x; shaniAnimStap(dt);
+    shani.na = 'idle'; shani.wilFlip = bij === world ? shaniJouKant(bij > shani.x) : bij > shani.x; shaniAnimStap(dt);
     shani.staanT = Math.max(shani.staanT, SHANI.dorp.stil[0]);
     return;
   }
@@ -49913,6 +49934,7 @@ function shaniDorpStap(dt, pad){
 // bij de poortwacht: gespiegeld naar hem toe, afwisselend praten en even stil; soms doet hij er iets bij (een variatie)
 function shaniPoortStap(dt){
   const P = shaniPlaats('poort'); if (P){ shani.x = P.x; shani.h = P.h; }
+  if (shaniTegenJou()){ shani.wilFlip = shaniJouKant(true); shani.na = 'idle'; shaniAnimStap(dt); return; }   // haar riem open of ze praat nog tegen jou: naar jou, niet naar de wacht
   shani.wilFlip = true;                              // naar hem toe (ook weer na een gesprek)
   if ((shani.poortT -= dt) <= 0){
     if (shani.na === 'praat'){ shani.na = 'idle'; shani.poortT = shaniRnd(SHANI.poort.stil[0], SHANI.poort.stil[1]); }
@@ -51759,16 +51781,16 @@ function shaniMantelKant(){ return shani.x < world ? 'r' : 'l'; }
 // waarom een koop bij haar niet ging: een geluidje dat erbij past
 function shaniKoopNiet(reden){
   if (!reden) return;
-  if (reden.startsWith('Not enough gold')) shaniStem('geengoud', true);
-  else if (reden === 'Shani sells you one thing a round.') shaniStem('lach');
-  else if (reden.startsWith('Someone was quicker')) shaniStem('zucht');
+  if (reden.startsWith('Not enough gold')) shaniStemJou('geengoud', true);
+  else if (reden === 'Shani sells you one thing a round.') shaniStemJou('lach');
+  else if (reden.startsWith('Someone was quicker')) shaniStemJou('zucht');
 }
 // haar riem dicht (Close, Escape, E, of je loopt weg): een afscheid
 function shaniRiemDicht(){
   if (!shaniWaar.mijnUI) return;
   shaniWaar.mijnUI = false;
   winkelUIEl.classList.remove('shm');
-  if (shani.plek) shaniStem('afscheid', true);
+  if (shani.plek) shaniStemJou('afscheid', true);
 }
 // elk beeld: de riem dicht als ze weggaat of jij wegloopt, en haar sfeergeluiden als je in de buurt bent
 function shaniVerkoopStap(dt){
@@ -103241,7 +103263,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   if (kivWinkel()){ mpcLaatste = null; pvpZend({ t: 'kivweg', k: q.k }); kivWegUit(q.k, true); }   // Kivuli: weg voor het hele team, geen Undo
   if (shaniWinkelAan() && vast == null && shaniWaar.voorraad.includes(q.k)){   // Shani: weg voor het hele team, geen Undo; een per ronde (niet de kalebas)
     mpcLaatste = null; if (q.shani) shaniWaar.koop = true; shaniWegUit(q.k); if (pvp && pvp.coop) pvpZend({ t: 'shaniweg', k: q.k });
-    shaniStem('koop', true);
+    shaniStemJou('koop', true);
   }
   pvpHud(); mpcWinkelToon();
   document.getElementById('wkuitleg').textContent = tekst;
