@@ -853,10 +853,9 @@ async function shaniProef(R){
   await G.page.evaluate(() => { world = shani.x - 160; ph = terrainH(world); onGround = true; jump = null; facing = 1; });
   for (const r of R) meld(await tot(r.page, () => shani.anim === 'idle' && shani.flip === false, null, 4000), r.wie + ': iemand bij haar: ze staat stil en kijkt hem aan');
   await schiet(H, 'dorp');
-  meld(await G.page.evaluate(() => { eDruk(); return !!shani.gesprek && shani.gesprek.anim === 'praat'; }), 'gast: E, ze praat (' + await G.page.evaluate(() => shani.zeg) + ')');
-  meld(await tot(G.page, () => shani.anim === 'praat', null, 3000), 'gast: de praatclip');
-  await schiet(G, 'praat');
-  meld(await G.page.evaluate(() => { eDruk(); return !!shani.gesprek && shani.gesprek.anim === 'aanbieden'; }), 'gast: nog een E, het aanbod (' + await G.page.evaluate(() => shani.zeg) + ')');
+  // ze verkoopt: haar wolkje zegt "[E] Trade" (shaniHandel) en de eerste E is meteen het aanbod
+  meld(await G.page.evaluate(() => shaniHandel()), 'gast: haar wolkje zegt [E] Trade');
+  meld(await G.page.evaluate(() => { eDruk(); return !!shani.gesprek && shani.gesprek.anim === 'aanbieden'; }), 'gast: E, meteen het aanbod (' + await G.page.evaluate(() => shani.zeg) + ')');
   meld(await tot(G.page, () => shani.anim === 'aanbieden', null, 4000), 'gast: de aanbiedclip');
   await wacht(1500); await schiet(G, 'aanbod');
   // haar riem (SHANI_WAAR, de koppeling in "Bibi Shani verkoopt"): het aanbod slaat haar riem open met twee dingen uit
@@ -875,6 +874,14 @@ async function shaniProef(R){
   meld(await tot(H.page, k => !shaniWaar.voorraad.includes(k), koop.k, 3000), 'host: ' + koop.k + ' is ook bij hem weg');
   if (koop.ander) meld(await G.page.evaluate(k => mpcWinkelNiet(MPC_WINKEL.find(q => q.k === k)) === 'Shani sells you one thing a round.', koop.ander), 'gast: een tweede ding mag niet deze ronde');
   meld(await G.page.evaluate(() => { winkelUIDicht(); return !shaniWaar.mijnUI && !winkelUIEl.classList.contains('shm'); }), 'gast: de riem gaat dicht');
+  // na zijn koop (en geen losse kalebas meer): weer "[E] Talk", en E is een praatje
+  if (!(await G.page.evaluate(() => shaniWaar.voorraad.includes('kalebas')))){
+    meld(await G.page.evaluate(() => !shaniHandel()), 'gast: na zijn koop weer [E] Talk');
+    await tot(G.page, () => !shani.gesprek && shaniKanPraten(), null, 8000);
+    meld(await G.page.evaluate(() => { eDruk(); return !!shani.gesprek && shani.gesprek.anim === 'praat'; }), 'gast: E, ze praat (' + await G.page.evaluate(() => shani.zeg) + ')');
+    meld(await tot(G.page, () => shani.anim === 'praat', null, 3000), 'gast: de praatclip');
+    await schiet(G, 'praat');
+  }
   // naar huis: ze loopt naar haar deur (gevel 3, het losse huis) en gaat naar binnen
   for (const r of R) await r.page.evaluate(() => { world = 2600; ph = terrainH(world); });
   await trek('wc', 'huis');

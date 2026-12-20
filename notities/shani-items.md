@@ -81,6 +81,7 @@ Afspraken van Tom na het grillen (19-12-2026):
   met winkels; `kivBesluit` geeft `duka: false`), dan heeft ze ook een gewone kalebas (de Gourd): `shaniBezoek(true)`.
   Ook die is er maar een keer (wie hem het eerst koopt heeft hem), maar hij telt niet mee voor de ene koop per ronde.
 - **Sandbox**: de rij Shani items stopt ze in je tas; Round over telt een ronde af. Proef: `node tools/shani_winkel_test.js [map]`.
+- **Co-op solo** (Single Player, Survival): ze verkoopt net als in Co-op, op Ishmul, The Dye Yard en The Raid (niet in The Caravan, The Heist of de Co-op episode, `shaniKaart`). Proef: `node tools/shani_solo_test.js [dye|raid|ishmul]`.
 
 ## Haar winkelscherm en het koppelen (blok "Bibi Shani verkoopt", 20-12-2026)
 
@@ -94,7 +95,10 @@ niets. (Eerst was er een omgekleurde mantel van Kivuli, `kleed.png`; die is verv
   `kivSlots(voorraad)`), de keus (`sel`) en de kant (`kant`, bij haar `shaniMantelKant`: tegenover haar). `kivMantelToon` zet
   de plaat (mantel of riem) en de haken (`KM.pos` of `SHANI_WAAR.haken`). De klasse `shm` op `#winkelui` maakt het paneel
   smaller en de plaat vierkant (430 px, zoals de mockup) en verbergt Done (dat is van Kivuli); R doet bij haar niets.
-- **Openen:** haar tweede E (`shaniGesprek` met aanbod) roept `shaniRiemOpen`: alleen in Co-op (`shaniVerkoopt`) en als
+- **"[E] Trade"** (Tom, 20-12-2026): zolang je bij haar iets kunt kopen (`shaniHandel`: ze heeft nog iets en jij kocht
+  deze ronde nog niets bij haar, of ze heeft de losse kalebas), zegt haar wolkje "[E] Trade" in plaats van "[E] Talk"
+  (`praatEWolk` met een woord) en is de eerste E meteen het aanbod. Daarna weer "Talk" en eerst een praatje.
+- **Openen:** het aanbod (`shaniGesprek` met aanbod) roept `shaniRiemOpen`: alleen in Co-op (`shaniVerkoopt`) en als
   ze nog iets heeft. `wkkKan` laat de riem overal open, ook buiten de winkelkamer (zoals Kivuli bij de tempel); het spel
   loopt door. Dicht: Close, Escape, E, of als ze weggaat of jij verder dan `SHANI_STEM.weg` keer `SHANI.bij` wegloopt
   (`shaniVerkoopStap`); dan zegt ze gedag (`shaniRiemDicht`).
