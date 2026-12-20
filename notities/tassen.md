@@ -65,12 +65,12 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP`):
 
 Elke tas vervangt de vorige (je hebt er een, de grootste die je hebt). Tot 8 plekken kost het samen 165 goud (was 205).
 
-Korte teksten voor in de winkel en de inventory (voorstel, Tom heeft de namen goedgekeurd, de teksten nog niet):
+Korte teksten voor in de winkel en de inventory (`TASSEN.tekst`, Tom koos reeks A, 20-12-2026: kort en gewoon):
 
-1. "Knotted cloth. It holds more than it looks."
-2. "Dyed with red earth. A hunter's first real pouch."
-3. "Merchants swear by it. So do thieves."
-4. "Only the best hunters carry one. You won't find it for sale."
+1. "A cloth tied in a knot. Better than nothing."
+2. "A sturdy pouch, dyed red."
+3. "A big sack for the long road."
+4. "The best bag there is. Not for sale."
 
 ## De plaatjes
 
@@ -94,7 +94,3 @@ Afgekeurd onderweg (niet gebruiken): een eerste reeks met metalen gespen en een 
 (`750f571b-e05f-42e0-aee4-6fdc12e8dc99`), een tweede die te realistisch was met bontharen en vier keer hetzelfde bruin
 (`151bd330-3c3f-486a-8613-fd4d73e32bdd`), en uit de derde de schoudertas (te vrouwelijk) en de mand (geen tas)
 (`7981c4b7-e3b6-4cd2-8d83-ffdad389b07f`).
-
-## Nog te beslissen
-
-- Of de korte teksten goed zijn (ze staan nu in `TASSEN.tekst`, in de winkel en de inventory).
