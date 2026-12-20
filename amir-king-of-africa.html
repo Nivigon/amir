@@ -47175,7 +47175,8 @@ function binnenNa(groundY, scale, cx){
   if (dukaKovuVlucht || dukaKovuVangst.length) dukaKovuVluchtTeken(groundY, scale, cx);
   dukaKovuSkipTeken();                                 // Enter: skip, voor wie Kovu krijgt   // Duka en Kovu: de overhandiging, over het donker heen
   wkkNaTeken();                                         // de winkel als kamer: bordjes, labels en het gekozen ding over het schemer heen (WKK)
-  if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false);
+  if (E && (E.soort === 'winkel' || E.soort === 'kivuli')) handelTeken(E, groundY, scale, cx);   // bij een verkoper: "[E] Trade"
+  else { praatSinds('handel', false); if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false); }
   if (E && (E.soort === 'klaar' || E.soort === 'bijl')){   // de deur van de winkel: wat E hier doet, boven de knop (WK_DEUR); of de bijl aan Duka
     const C = mpcWs(), t = E.soort === 'bijl' ? "Give Duka the Veteran's Axe" : C && C.mijnKlaar ? 'Not ready' : performance.now() < wkDeurVraag ? 'Ready to leave? E' : 'Ready';
     ctx.save(); ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
@@ -48045,6 +48046,18 @@ function kivKlokToon(){
   el.classList.toggle('kort', s <= 10);
 }
 // tekenen: na winkelVoor (dus na het schemer, net als Duka), voor de spelers
+// "[E] Trade" boven wie in de winkel verkoopt (Tom, 20-12-2026: zoals bij Bibi Shani, zodat elke verkoper hetzelfde
+// teken heeft): boven Duka (E bij de toonbank) of boven Kivuli (E bij hem), in het wolkje van de wachten (praatEWolk).
+// Staat Bibi Shani zo dichtbij dat E naar haar gaat (shaniKanPraten), dan niets: haar eigen wolkje zegt het dan.
+function handelTeken(E, groundY, scale, cx){
+  if (shaniKanPraten()){ praatSinds('handel', false); return; }
+  const A = CHAR_H * scale, voet = groundY + 0.04 * A, w = binnenBij(world) && binnenBij(world).winkel;
+  const kivuli = E.soort === 'kivuli';
+  const x = kivuli ? kiv.x : w ? dukaX(w) : E.x;
+  const y = kivuli && kiv.kop != null ? kiv.kop + 4 : voet - A * DUKA.tall - 6;
+  if ((kivuli ? kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv' : kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'duka')){ praatSinds('handel', false); return; }   // zegt hij iets: eerst dat
+  praatEWolk(cx + (x - world), y, praatSinds('handel', true), 'Trade');
+}
 function kivTeken(groundY, scale, cx){
   kiv.masker = null;                                                    // waar hij dit beeld staat, voor de lichtvlekjes (kivDonkerNa)
   if (!kiv.aan || !kiv.w) return;
@@ -48060,7 +48073,8 @@ function kivTeken(groundY, scale, cx){
       ctx.save(); ctx.translate(nx, voet - KIV.ground * k); if (kiv.flip) ctx.scale(-1, 1); if (kiv.inT != null) ctx.globalAlpha *= kiv.inT;
       ctx.drawImage(fr, -KIV.ax * k, 0, KIV.w * k, h); kiv.masker = { fr, T: ctx.getTransform(), x: -KIV.ax * k, w: KIV.w * k, h }; ctx.restore();
       const nh = kivNaamTeken(nx, voet - A * KIV.tall, scale, kiv.inT != null ? kiv.inT : 1);
-      if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv') kivWolk(nx, voet - A * KIV.tall - 14 - nh, kiv.zeg, kiv.zegT);
+      kiv.kop = voet - A * KIV.tall - 14 - nh;                           // boven zijn naam: daar komt ook "[E] Trade" (handelTeken)
+      if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv') kivWolk(nx, kiv.kop, kiv.zeg, kiv.zegT);
     }
   }
   if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'duka') kivWolk(cx + (dukaX(kiv.w) - world), voet - A * DUKA.tall - 10, kiv.zeg, kiv.zegT);
@@ -49914,9 +49928,12 @@ function kivTempelPos(m){
   const d = m.x - kiv.x; kiv.x = Math.abs(d) > 120 ? m.x : kiv.x + d * 0.5; kiv.dir = m.d;
 }
 // E bij hem, bovenop het plateau
-function kivTempelE(){
+function kivTempelBij(){
   if (!kiv.aan || !kiv.tempel || !kivKanPraat() || dead || kiv.verstopt || (kiv.schuilA != null && kiv.schuilA < 0.5)) return false;
-  if (Math.abs(world - kiv.x) > KIV.bij || Math.abs(ph - kiv.h) > 14) return false;
+  return Math.abs(world - kiv.x) <= KIV.bij && Math.abs(ph - kiv.h) <= 14;
+}
+function kivTempelE(){
+  if (!kivTempelBij()) return false;
   return kivPraat();
 }
 // tekenen: na de tempel, achter de personages
@@ -49935,7 +49952,10 @@ function kivTempelTeken(groundY, scale, cx){
   ctx.drawImage(fr, -KIV.ax * k, 0, KIV.w * k, h);
   ctx.restore();
   const nh = kivNaamTeken(nx, voet - A * KIV.tall, scale, a);
-  if (kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv' && a > 0.5) kivWolk(nx, voet - A * KIV.tall - 14 - nh, kiv.zeg, kiv.zegT);
+  const zegt = kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv' && a > 0.5, kop = voet - A * KIV.tall - 14 - nh;
+  if (zegt) kivWolk(nx, kop, kiv.zeg, kiv.zegT);
+  const bij = !zegt && kivTempelBij();                                  // dichtbij: "[E] Trade", zoals Duka en Bibi Shani (handelTeken)
+  if (bij) praatEWolk(nx, kop + 4, praatSinds('kivtempel', true), 'Trade'); else praatSinds('kivtempel', false);
 }
 // zijn naam boven zijn hoofd, in het bordje van de spelernamen (mpNaamBak); geeft terug hoeveel ruimte het inneemt
 function kivNaamTeken(nx, kop, scale, a){

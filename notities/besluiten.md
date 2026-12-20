@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 20-12-2026 | Ook Duka en Kivuli krijgen "[E] Trade" boven hun hoofd in plaats van het kale E-blokje: elke verkoper hetzelfde teken | Duidelijk en consequent (Tom) | notities/praatteken.md |
 | 20-12-2026 | Bibi Shani zegt "[E] Trade" in plaats van "[E] Talk" zolang je bij haar iets kunt kopen, en de eerste E opent dan meteen haar riem | Zo weten spelers dat ze verkoopt; met "Talk" zag het eruit als een praatje | notities/shani-items.md |
 | 20-12-2026 | Het winkelscherm van Bibi Shani is haar riem (`design/shani/riem.png`) in plaats van de omgekleurde mantel van Kivuli; het kleed is weggehaald | Tom uploadde de riem voor haar UI | notities/shani-items.md |
 | 20-12-2026 | Bibi Shani verkoopt in Co-op: haar tweede E slaat haar riem open, met haar stem uit ElevenLabs; in haar wolkje staan de ingesproken zinnen in gewone spelling (het accent zit in de stem) | Tom liet het koppelen samen met de geluiden over aan Claude; de spelling koos Claude, omdat de vraag openstond | notities/shani-items.md |

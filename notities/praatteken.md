@@ -23,8 +23,22 @@ eenheden (`praatWolkPad`, `praatStreepPad`), geschaald op de lengte van Amir.
   "Loot the chest" of "The arena is calling") blijven hun gewone wolkje.
 - De poortwacht aan het eind van een stad (`wachtPoortTeken`, rol `poort`): dichtbij "[E] Talk". Staat Bibi Shani
   dichter bij je dan hij, dan krijgt zij het.
-- Bibi Shani (`shaniTeken`): dichtbij "[E] Talk" boven haar naambordje; wat ze zegt blijft in `kivWolk`, net als het
-  wolkje boven haar deur (`shaniDeurTeken`).
+- Bibi Shani (`shaniTeken`): dichtbij "[E] Talk" boven haar naambordje, of "[E] Trade" zolang je bij haar iets kunt
+  kopen (`shaniHandel`); wat ze zegt blijft in `kivWolk`, net als het wolkje boven haar deur (`shaniDeurTeken`).
+
+## "[E] Trade": bij wie verkoopt
+
+`praatEWolk(x, y, t, woord)` neemt een woord (standaard Talk). Tom, 20-12-2026: elke verkoper heeft hetzelfde teken,
+"[E] Trade", zodat spelers zien waar ze iets kunnen kopen:
+
+- Duka: E bij de toonbank (`binnenEBij`, soort `winkel`) zet het wolkje boven Duka (`handelTeken`, x `dukaX`), in plaats
+  van het kale E-blokje (`stadTrapE_Teken`) dat deuren en trappen houden.
+- Kivuli in de winkel (soort `kivuli`, ook `handelTeken`, boven zijn naambordje: `kiv.kop` uit `kivTeken`) en bij de
+  tempel van The Raid (`kivTempelTeken` met `kivTempelBij`).
+- Bibi Shani (hierboven).
+
+Zegt de verkoper net iets, dan eerst dat wolkje. Staat Bibi Shani zo dicht dat E naar haar gaat (`shaniKanPraten`), dan
+geen Trade boven Duka of Kivuli.
 
 Martine (`mtNaTeken`, alleen de designer) heeft nog haar eigen "Press E" in `kivWolk`.
 
