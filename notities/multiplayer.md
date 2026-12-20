@@ -386,7 +386,9 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   `pvp.coop.kijk`); zonder keuze de dichtstbijzijnde, en onder de banner staat naar wie je kijkt (`#mpkijk`). Staat de teamgenoot ver weg of in een
   andere kamer (een huis of de winkel in, die liggen ver van de straat), dan schuift de camera niet door de lege wereld maar
   gaat het beeld even op zwart en staat hij daarna bij hem (`MPC_KIJK_FADE`, `mpcKijkCam`, `mpcKijkFadeTeken`); in een huis klemt
-  de camera op de kamer van de teamgenoot, niet op die van het lijk. Na `MPC.reviveNa`
+  de camera op de kamer van de teamgenoot, niet op die van het lijk. Op straat komt de camera van een dode niet voorbij de rand
+  (`randCam`; op verzoek, 20-12-2026: wie meekeek met een teamgenoot vlak voor de grens van Ishmul zag de Water Court,
+  `tools/mptest.js --doodzicht --spelers 2`). Na `MPC.reviveNa`
   zet de host een revive-ton (drie treffers, "REVIVE" erop, `mpCoopTeken`) bij de levende; breekt hij, dan valt het symbool
   (`sym`), en wie het aanraakt (`mpcSymboolStap`) laat de ander naast zich opstaan met 1 leven (`symPak`, `mpcOpstaan`).
   Allebei dood: `mpcEinde`.
