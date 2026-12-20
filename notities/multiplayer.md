@@ -95,7 +95,7 @@ De soorten en hun twee versies (`MP_SOORTEN`):
 | slangen | zandslang | zwart, knock en fosfor |
 | bandiet | gewone bandiet | elite-garde, en die is in Co-op echt moeilijker: 5 levens, altijd een dolk die hij eerst werpt, iets sneller |
 | schildbandiet | `niveau: 'makkelijk'` | normaal |
-| kooiman | gewoon (`duel: false`) | het duel |
+| kooiman | de standaard-kooiman, zijn kooi breekt (`kooiKapotZet`, sinds 20-12-2026) | dezelfde |
 | kruisboogbandiet | zonder hoorn | met hoorn |
 | schorpioen, hyena, goudaapje, zweepman | een vinkje | |
 
@@ -367,7 +367,9 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   en balkon) hooguit `MPC.boven`, alleen voor de soorten van `STAD_DEUR.bovenSoorten`. De kruisboog kiest zes op de tien keer
   het balkon (hooguit `MPC.balkon` daar): de nis van `balkon: 'nis'` op de tweede verdieping van het middenhuis (`mpcBalkonMaat`).
 - **De soorten** (`mpcMaak`): slangen makkelijk de zandslang, moeilijk zwart of knock, of een op de drie keer een groep fosfor;
-  de bandiet moeilijk is de elite-garde met `MPC.elite.hp` levens en een dolk; de kooiman moeilijk is het duel, zonder de
+  de bandiet moeilijk is de elite-garde met `MPC.elite.hp` levens en een dolk; de kooiman is makkelijk en moeilijk de
+  standaard-kooiman van Test 109 (`kooiKapotZet`: zijn kooi breekt, hij fluit bandieten erbij; Tom, 20-12-2026; de rol,
+  het breken door een gast en het wrak over de lijn: notities/kooiman-bang.md, `tools/mptest.js --kooiman`), zonder
   bevroren opening (`vogelGedaan`), want een freeze kan niet als de ander doorspeelt; de kruisboog moeilijk met de hoorn.
 - **Geen executies:** `exeKans` geeft in Co-op altijd false. De sluipaanval staat uit omdat het level geen `sneak` heeft.
 - **Tonnen** (`mpcTonNieuw`, `MPC_TONPLEK`): bij het begin van elke ronde een op een vrije plek, bij allebei met dezelfde id
@@ -1101,7 +1103,7 @@ tonnetje op verschillende plekken"). Bij Map kiest de host het level waar het te
   2. **Broken Ground** (middel, `hoogland`): een terras met een kruisboogschutter erop, twee ravijnen (220 en 240) om over te
      springen, twee makkelijke schildbandieten, bandieten met een dolk.
   3. **The Last Ridge** (moeilijk, `schemer`): een kruisboog op een terras, knock en zwart, een normale schildbandiet,
-     fosfor, drie hyena's, een gewone kooiman (`duel: false`, geen geënsceneerd duel) en een dolkwerper, twee ravijnen en
+     fosfor, drie hyena's, de standaard-kooiman (zijn kooi breekt, sinds 20-12-2026) en een dolkwerper, twee ravijnen en
      aan het eind een elite-garde met vijf levens.
 - **Alles van Co-op Survival werkt hier:** de host denkt voor de vijanden, `mpcUpdate`, de revive-ton en het symbool, de
   camera van een dode, de lijken. Geen rondes, geen winkel en geen goud (`mpcKill` geeft in de episode geen goud, de HUD
@@ -1372,6 +1374,29 @@ niet met `STOK_AAN` of in een level met `broekKeuze` of een eigen `skin`).
   - `mkSkinLaad` zet elk pad om naar het volledige adres: `mkLosBeeld` bouwt zijn pad uit `img.src` (volledig), de
     voorlader uit een kort pad, en zonder dat waren het twee plaatjes en kwam het vooraf kleuren in het spel niet aan.
   - `tools/mptest.js` meldt FOUT op elk outfitframe van Mkuki dat pas in het spel gekleurd wordt; nu 0.
+- **Het oude tenue na een haperende lijn (20-12-2026).** Rosa (Chromebook, Co-op) droeg een andere outfit maar zag
+  vooral het oude tenue, de leeuwenvacht met de paarse broek. Vier oorzaken, alle vier pas bij een trage of haperende
+  verbinding (haar ping was 6 tot 10 s, zie `notities/chromebook.md`):
+  - Een frame van Amir dat opnieuw gevraagd werd (de herkansing `LAAD_OPNIEUW` of de waakhond `laadWaak`, met het
+    volledige adres en vaak `?herh=n`) verloor zijn framenaam: `skinRel` kende alleen een kort pad zonder `?`. Dan gaf
+    `mkSkinVan` niets en tekende `broekBeeld` het oude frame, het hele potje, en bij de teamgenoten ook (`pvpBron` stuurde
+    `?herh=n` mee). Nagemeten met `node tools/mptest.js --spelers 2 --cb --kaart ishmul`: bij iedereen zo'n 13% van de
+    beelden, vooral de ren. Nu leest `skinKort` het pad zonder het adres van het spel en zonder achtervoegsel, `skinPad`
+    houdt `?herh=n` voor het nieuwe verzoek, `mkLosBeeld` en `mkZonen` knippen `?` eraf voor `_lijf.png` en
+    `_zones.png`, `neerIs` en `neerMk` mogen een `?` na `.png`, en `pvpBron` haalt `herh` van wat het doorstuurt.
+  - Kwam `lijst.json` van de skin een keer niet binnen, dan bleef de lijst leeg tot de pagina herlaadde, en was elk frame
+    "niet in de skin": alles in het oude tenue behalve wat alleen Mkuki heeft (de val). Nu breekt `skinLijstHaal` een
+    verzoek na `SKIN_LIJST.geduld` af en probeert het opnieuw (`SKIN_LIJST.wacht`, met `?herh=n`).
+  - Mislukte een frame van Amir (klein en groot), dan viel `loadAny` en `loadQuiet` door naar de oude map
+    (`amir runc/...`, bijna leeg) en bleef het frame daar kapot. Nu begint `ketenLaad` na 2, 6 en 15 s de lijst opnieuw.
+  - Speelt de een met de kleine set (de Chromebook) en de ander met de grote, dan stuurt ieder zijn eigen frames
+    (`pvpBron`), maar de voorlader haalt alleen de skinframes van de eigen set. De skinframes van de ander kwamen pas in
+    het spel, en zolang stond hij in het oude tenue (gemeten met `--cb gast --hapert`: de host zag de gast 9,7% zo). Nu
+    neemt `mkSkinVan` zolang hetzelfde frame uit de andere set als dat er al is; de tekening geeft de maat zelf op.
+  - `tools/mptest.js --hapert` bootst de lijn na: de eerste keer hangt een op de drie frames van Amir 14 s en mislukt
+    een op de drie. Daarna mag het oude tenue nog even voorkomen (een skinframe onderweg), maar de laatste 20 s niet meer.
+  - `tools/mptest.js` meet het nu bij elk potje: per venster en per speler hoe vaak `broekBeeld` het oude tenue gaf terwijl
+    hij een outfit draagt, met de reden (geen framenaam, niet in de skin, skinframe laadt nog, geen lapje). FOUT boven 1%.
 - **De zonekaarten** komen uit `tools/mkuki_spel_zones.py`: precies zoals `tools/mkuki_spel_bak.py` het frame bakt (speer,
   maskers, vuist), maar met het lijf in de zonekleuren. Bak je de skin opnieuw (een export uit de Mkuki animeer tool),
   draai dan ook dit script. `--check` kijkt eerst na of de lijven nog kloppen met de frames in de repo.

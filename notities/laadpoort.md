@@ -12,7 +12,9 @@ met alleen de lichtlaag zolang hij niet vol was. Die som dwong de schorpioen en 
 laden, want zonder hun telling kwam `total` nooit vol. Hij is eruit: `laadPoort` is het enige dat bepaalt of een
 level mag beginnen, en `load`, `loadAny` en `loadQuiet` doen alleen nog de terugvalpaden en de melding `ontbreekt:`.
 De drie verschillen nu nauwelijks: `load(x)` is `loadAny([x])` met de melding op `src` in plaats van op het eerste
-pad, en `loadQuiet` is hetzelfde zonder de oude teller (die het nooit had). Ze zijn bewust nog niet samengevoegd.
+pad, en `loadQuiet` is hetzelfde zonder de oude teller (die het nooit had). `loadAny` en `loadQuiet` lopen sinds
+20-12-2026 allebei via `ketenLaad`: mislukt ook het laatste pad, dan na 2, 6 en 15 s de lijst nog eens van voren (een
+haperende lijn liet een frame van Amir anders in de bijna lege oude map `amir runc/...` eindigen, kapot tot herladen).
 
 ## lui laden per level
 
@@ -125,6 +127,11 @@ Nu:
 - **De waakhond** (`laadWaak`, elke 2 s): een plaatje dat na `LAAD_OPNIEUW.hang` (12 s) nog open staat, vraagt hij
   opnieuw, hooguit `hangMax` keer. Met hetzelfde adres hangt de browser het aan het oude verzoek, daarom met
   `?herh=n` erachter (`laadHerhaalSrc`); wat op een plaatjesadres let, vergelijkt zonder `?`.
+  Let op: een herhaald plaatje heeft daarna het volledige adres (`img.src` geeft dat terug), vaak met `?herh=n`. Wie
+  een pad uit `img.src` leest, haalt eerst het adres van het spel en het achtervoegsel eraf (`skinKort`), en wat een pad
+  afleidt (`_zones.png`, `_lijf.png`) knipt eerst `?` eraf. Fout gegaan op 19-12-2026: een frame van Amir was na de
+  herkansing geen frame van Amir meer (`skinRel` gaf null), en een outfit tekende het het hele potje in het oude tenue
+  (zie "De outfits van Mkuki" in `notities/multiplayer.md`).
   Wat na alle herkansingen kapot bleef (`laadKapot`), vraagt hij in het spel ook nog, elke `kapotElke` s, hooguit
   `kapotMax` keer, in plaats van pas bij het volgende level.
 - **De service worker** breekt een verzoek na `NET_GEDULD` (15 s zonder antwoord) af en probeert het nog een keer

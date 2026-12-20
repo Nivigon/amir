@@ -2707,7 +2707,7 @@
         <button id="sbkooivogel">Vogel uit</button>
         <button id="sbkooiduel">Duel uit</button>
         <button id="sbkooistamp">Stamp + vogel</button>
-        <button data-spawn="kooiman_kapot">Kooi breekt</button>
+        <button data-spawn="kooiman_kapot" title="de standaard-kooiman: zijn kooi breekt, door hem heen rollen kan niet">Kooi breekt (standaard)</button>
         <span class="hint">een gebukte man die een zware kooi meesleept: traag op je af, en binnen bereik ramt hij de kooi neer op de grond voor hem (lange telegraaf, dan de klap). Gepantserd tijdens slepen en smash (je speer ketst af); alleen in het herstel na de klap ligt hij open. Vier rake klappen dan. Vogel aan: zodra hij volledig in beeld staat schiet er een vogel uit de kooi die boven je patrouilleert, even stilhangt en dan op je af duikt (puur ontwijken). Duel aan: de geensceneerde variant (een rake treffer is dodelijk). Hij opent met een stamp: zodra hij volledig in beeld is bevriest meteen alles (ook Amir) en loopt de hele stamp tijdens die freeze, het luikje van de kooi klapt open en de vogel vliegt eruit; daarna houdt hij afstand (altijd in beeld), volgt alleen als je wegloopt, en slaat op een vaste cadans. Elke slag stuurt een trilling die je terugzet, in de lucht net zo goed als op de grond. Tussen zijn eerste en tweede slag ligt hij heel even open voor een worp (gooi je er buiten, dan slaat hij je speer razendsnel de grond in); van dichtbij pas na zijn tweede slag, want hij slaat zijn eerste twee snel achter elkaar en pas in de langere rust daarna kom je bij hem (te laat = weer twee slagen, met knockback, en een treffer als je te dichtbij staat). De vogel is eenmalig: hij duikt net na dat eerste worp-raam en is daarna dood</span>
       </div>
       <div class="row">
@@ -4949,9 +4949,21 @@ const bronW = im => im.naturalWidth * (im._bron || 1), bronH = im => im.naturalH
 const SKIN = { soorten: { mkuki: 'karakters/amir/mkuki_spel/', tau1: 'karakters/amir/tau1_spel/' }, lijst: {}, imgs: new Set(), aan: null };
 const SKIN_BASIS = ['karakters/amir/', 'amir runc/amir_sprites/design/amir/'];
 const SKIN_SRC = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+// Het pad vanaf de map van het spel, zonder ?herh= (of een ander achtervoegsel), gedecodeerd. Een plaatje dat opnieuw
+// gevraagd wordt (LAAD_OPNIEUW, de waakhond laadWaak) krijgt het volledige adres terug, vaak met ?herh=n erachter: zonder
+// dit was het daarna geen frame van Amir meer (geen _skinRel), en tekende broekBeeld het in het oude tenue (de
+// leeuwenvacht met de paarse broek) in plaats van in de outfit, het hele potje (Rosa op haar Chromebook, 19-12-2026)
+let skinBasisUrl = null;
+function skinKort(v){
+  let p = v; try { p = decodeURI(v); } catch (_){}
+  if (skinBasisUrl === null){ skinBasisUrl = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, ''); try { skinBasisUrl = decodeURI(skinBasisUrl); } catch (_){} }
+  if (p.indexOf(skinBasisUrl) === 0) p = p.slice(skinBasisUrl.length);
+  const q = p.search(/[?#]/);
+  return q >= 0 ? p.slice(0, q) : p;
+}
 function skinRel(v){                                // het pad van een Amir-plaatje zonder map, of null
   if (typeof v !== 'string') return null;
-  let p = v; try { p = decodeURI(v); } catch (_){}
+  let p = skinKort(v);
   if (p.indexOf('klein/') === 0) p = p.slice(6);
   for (const b of SKIN_BASIS) if (p.indexOf(b) === 0){
     const r = p.slice(b.length);
@@ -4963,8 +4975,8 @@ function skinRel(v){                                // het pad van een Amir-plaa
 function skinPad(v, r){                             // het pad in de skin die aan staat, of null
   const L = SKIN.aan && SKIN.lijst[SKIN.aan];
   if (!L || !L.has(r)) return null;
-  let p = v; try { p = decodeURI(v); } catch (_){}
-  return (p.indexOf('klein/') === 0 ? 'klein/' : '') + SKIN.soorten[SKIN.aan] + r;
+  const q = /\?[^#]*/.exec(v);                      // ?herh=n houden: de herhaling moet een nieuw verzoek blijven
+  return (skinKort(v).indexOf('klein/') === 0 ? 'klein/' : '') + SKIN.soorten[SKIN.aan] + r + (q ? q[0] : '');
 }
 Object.defineProperty(HTMLImageElement.prototype, 'src', {
   configurable: true, enumerable: SKIN_SRC.enumerable,
@@ -5098,9 +5110,27 @@ const DUCK_HOLD_SEQ = [0, 1, 2, 3, 2, 1];
 const DUCK_DROP = [0, 0, 0, 0, 2, 10, 22, 26], DUCK_HOLD_DROP = 26, SWEEP_DROP = 26;
 function duckDrop(){ return duckT >= 1 ? DUCK_HOLD_DROP : DUCK_DROP[Math.min(7, Math.round(duckT * 7))]; }
 function loadQuiet(paths){                     // telt niet mee in de laadbalk, ontbreken mag
-  paths = kleinEerst(paths);                   // op een telefoon eerst de halve versie
-  const i = new Image(); let k = 0;
-  i.onerror = () => { k++; if (k < paths.length) i.src = paths[k]; else console.warn('ontbreekt: ' + paths[0]); };
+  return ketenLaad(new Image(), kleinEerst(paths));   // op een telefoon eerst de halve versie
+}
+// Een lijst paden proberen (klein, groot, de oude map). Mislukt ook de laatste, dan kan het de lijn zijn geweest en niet
+// een ontbrekend bestand: dan na een pauze (wacht, in s) de lijst nog eens van voren, hooguit zoveel rondes. Zonder dit viel
+// een frame van Amir bij een haperende lijn door naar de oude map (amir runc/..., bijna leeg) en bleef het daar kapot,
+// het hele potje (nagebootst met tools/mptest.js --hapert, 20-12-2026). De herkansing van de laadpoort (LAAD_OPNIEUW)
+// vraagt alleen het laatste pad opnieuw; zodra wij een ander pad zetten houdt die op.
+function ketenLaad(i, paths){
+  const wacht = [2, 6, 15];
+  let k = 0, ronde = 0;
+  i.onerror = () => {
+    k++;
+    if (k < paths.length){ i.src = paths[k]; return; }
+    if (!ronde) console.warn('ontbreekt: ' + paths[0]);
+    if (ronde >= wacht.length) return;
+    const laatst = i.src;
+    setTimeout(() => {
+      if (i.naturalWidth || i.src !== laatst) return;   // de laadpoort kreeg hem al binnen, of er staat een ander pad
+      k = 0; i.src = paths[0];
+    }, wacht[ronde++] * 1000);
+  };
   i.src = paths[0];
   return i;
 }
@@ -6942,9 +6972,9 @@ const TEST_37 = {
   view: 0.8,                                               // vast, niet adaptief: de kooimanlevels staan permanent op 0,8 zodat de standoff-afstand en de duel-timing overal gelijk zijn
   rocks: [ {x: -2700, s: 1.0} ],                           // een kei als schuilplek (regel 7)
   spawns: [ {x: -60000, k: 'groen'},                       // heel ver weg: houdt de vrije modus uit
-            {x: -1500, k: 'kooiman', vogel: true, duel: false},         // de eerste, op de open vlakte
-            {x: -3300, k: 'kooiman', vogel: true, duel: false},         // de tweede, achter de kei
-            {x: -5000, k: 'kooiman', vogel: true, duel: false}, {x: -5500, k: 'kooiman', vogel: true, duel: false} ],   // twee aan de overkant van het ravijn, allemaal met een vogel
+            {x: -1500, k: 'kooiman', vogel: true, duel: false, kapot: false},         // de eerste, op de open vlakte
+            {x: -3300, k: 'kooiman', vogel: true, duel: false, kapot: false},         // de tweede, achter de kei
+            {x: -5000, k: 'kooiman', vogel: true, duel: false, kapot: false}, {x: -5500, k: 'kooiman', vogel: true, duel: false, kapot: false} ],   // twee aan de overkant van het ravijn, allemaal met een vogel
   props: [ {x: -200, k: 'gras_b', s: 1.1, f: 0, v: 0}, {x: -620, k: 'struik_a', s: 1.0, f: 1, v: 0},
            {x: -1100, k: 'gras_c', s: 1.2, f: 0, v: 0}, {x: -2100, k: 'gras_c', s: 1.1, f: 1, v: 0},
            {x: -3700, k: 'gras_b', s: 1.1, f: 0, v: 0}, {x: -4800, k: 'struik_b', s: 1.0, f: 0, v: 0},
@@ -10688,7 +10718,7 @@ const KLEI_3 = {
             {x: -3500, k: 'hyenas', n: 2},
             {x: -4400, k: 'schildman'},
             {x: -4600, k: 'bandiet', van: 'hard'},
-            {x: -6400, k: 'kooiman', duel: false},
+            {x: -6400, k: 'kooiman'},
             {x: -7300, k: 'bandiet', dak: 401, van: 'normal'},
             {x: -8200, k: 'bandiet', rug: true},
             {x: -8600, k: 'schildman', van: 'hard'} ],
@@ -10696,7 +10726,7 @@ const KLEI_3 = {
   cliffs: [ {x: -10600} ],
   ends: [ {x: -10000} ],
   tips: [ { x: -1400, t: 'A crossbowman on the gallery. Watch him reload, then move' },
-          { x: -6000, t: 'The cage man throws a net. Keep moving and strike when he misses' } ]
+          { x: -6000, t: 'The cage man hides behind his cage. Bait his strike, then hit him while he recovers: his cage falls' } ]
 };
 
 // Clay City 4: The Narrow Lanes. Avond: huizen dicht op elkaar, de zweepman, en rovers die uit het niets komen.
@@ -10761,7 +10791,7 @@ const KLEI_5 = {
             {x: -5500, k: 'hyenas', n: 2, van: 'normal'},
             {x: -6500, k: 'bandiet', pat: true}, {x: -6800, k: 'bandiet', dolk: true, van: 'hard'},
             {x: -7500, k: 'bandiet', dak: 401, rug: true},
-            {x: -8400, k: 'kooiman', duel: false, van: 'normal'} ],
+            {x: -8400, k: 'kooiman', van: 'normal'} ],
   hppotions: [ {x: -3200, y: null}, {x: -6200, y: null, tot: 'normal'} ],
   cliffs: [ {x: -10000} ],
   ends: [ {x: -9400} ],
@@ -10838,7 +10868,7 @@ const KLEI_7 = {
             {x: -4300, k: 'bandiet', elite: true, van: 'hard'},
             {x: -4900, k: 'bandiet', dak: 401},
             {x: -5400, k: 'hyenas', n: 2},
-            {x: -6100, k: 'kooiman', duel: false},
+            {x: -6100, k: 'kooiman'},
             {x: -6400, k: 'bandiet', van: 'normal'},
             {x: -7100, k: 'kruisboogbandiet', dak: 401, wijk: false},
             {x: -7600, k: 'schildman', van: 'normal'}, {x: -7800, k: 'bandiet', elite: true, van: 'hard'},
@@ -20920,7 +20950,7 @@ function kvStart(){
     else if (k === 'kruisboogbandiet'){ m = makeKruisboog(x, side); kruisbogen.push(m); }
     else if (k === 'schildman'){ m = makeSchildman(x, side, sp.niveau); m.tint = sp.tint || (level.schildKleur && sp.niveau === 'makkelijk' ? SCHB_TINT.makkelijk : null); schildmannen.push(m); }
     else if (k === 'zweepman'){ m = makeZweepman(x, side, false); zweepmannen.push(m); }   // The Heist
-    else if (k === 'kooiman'){ m = makeKooiman(x, side, false, !!sp.duel); m.vogelGedaan = true; kooimannen.push(m); }   // The Heist: zonder de vogel-intro, zoals in Co-op
+    else if (k === 'kooiman'){ m = makeKooiman(x, side, false, true); m.vogelGedaan = true; kooiKapotZet(m); kooimannen.push(m); }   // The Heist: de standaard-kooiman, zijn kooi breekt (KOOI_BANG)
     else if (k === 'reinier'){ m = makeReinier(x, side); reinieren.push(m); }   // The Heist, vanaf niveau 6
     if (!m) continue;
     if (sp.mpSoort){ m.mpSoort = sp.mpSoort; m.mpHard = !!sp.mpHard; }   // The Heist: een kill telt voor goud en punten (mpcKillKijk)
@@ -24370,6 +24400,7 @@ function bavWit(img){
 // van dat canvas (`grond`: rij 576, of 770 bij de sprong). Hoog aan de wand is er nog geen schaduw, net als bij Amir
 // in een hoge sprong (AMIR_SCHADUW.weg); die komt op in de val.
 function bavSchaduw(b, st, fr, sx, voet, h, w, groei, shY, scale, wx, vloer){
+  if (stadAchterKanteel(wx, vloer)) return;           // op een dak achter de kartels: de schaduw ligt achter de muur
   const img = fr || baviaanImg;
   if (!img || !imgReady(img)) return;
   const K = BAV_AFZET.kader, k = h / K.h;
@@ -24639,6 +24670,7 @@ function gaapDoodStand(m){
 }
 
 function gaapSchaduw(m, st, fr, sx, voet, h, w, groei, shY, scale, wx, vloer){
+  if (stadAchterKanteel(wx, vloer)) return;           // op een dak achter de kartels: de schaduw ligt achter de muur
   const img = fr || gaapImg;
   if (!img || !imgReady(img)) return;
   const K = BAV_AFZET.kader, k = h / K.h;
@@ -29208,16 +29240,7 @@ function puffWorld(wx, n, kick, size, baseH){
 const pad2 = n => (n < 10 ? '0' : '') + n;
 // probeert meerdere paden: Windows zet bij uitpakken vaak een extra map ertussen
 function loadAny(paths){
-  paths = kleinEerst(paths);                   // op een telefoon eerst de halve versie
-  const i = new Image();
-  let k = 0;
-  i.onerror = () => {
-    k++;
-    if (k < paths.length) i.src = paths[k];
-    else console.warn('ontbreekt: ' + paths[0]);
-  };
-  i.src = paths[0];
-  return i;
+  return ketenLaad(new Image(), kleinEerst(paths));   // op een telefoon eerst de halve versie; mislukt alles, later nog eens
 }
 // ============================================================================
 //  Speerworp: spannen, mikken, werpen
@@ -35091,13 +35114,32 @@ const MK_OUTFIT = {
 const mkSkinBeeld = new Map();                            // pad in de skin -> Image
 const mkLapCache = new Map();                             // outfit-id -> WeakMap(skinframe -> {cv, x, y} of null)
 huidAfstelLaad();                                          // de tinten van de designer (HUID), nu de caches er zijn
+// lijst.json van een skin: zolang hij er niet is, is elk frame "niet in de skin" en tekent een outfit van Mkuki het oude
+// tenue. Kwam hij een keer niet binnen (een haperende lijn, de service worker die na 2 x 15 s opgeeft), dan bleef dat zo
+// tot de pagina herlaadde. Nu: een verzoek dat niet antwoordt breken we af (geduld), en mislukt het, dan opnieuw (wacht,
+// in seconden, daarna elke laatste waarde), met ?herh=n zodat de browser het niet aan het oude verzoek hangt.
+const SKIN_LIJST = { geduld: 20000, wacht: [2, 5, 10, 20, 30] };
 function skinLijstLaad(soort){
   if (SKIN.lijst[soort]) return SKIN.lijst[soort];
   SKIN.lijst[soort] = new Set();                          // eerst leeg, tot lijst.json binnen is
-  fetch(SKIN.soorten[soort] + 'lijst.json').then(r => r.json()).then(a => {
-    SKIN.lijst[soort] = new Set(a); if (SKIN.aan === soort) skinWissel();
-  }).catch(e => console.warn('skin ' + soort + ': geen lijst', e));
+  skinLijstHaal(soort, 0);
   return SKIN.lijst[soort];
+}
+function skinLijstHaal(soort, n){
+  const ab = typeof AbortController === 'function' ? new AbortController() : null;
+  const klok = ab ? setTimeout(() => ab.abort(), SKIN_LIJST.geduld) : null;
+  fetch(SKIN.soorten[soort] + 'lijst.json' + (n ? '?herh=' + n : ''), ab ? { signal: ab.signal } : undefined)
+    .then(r => { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+    .then(a => {
+      if (!Array.isArray(a) || !a.length) throw new Error('lege lijst');
+      SKIN.lijst[soort] = new Set(a); if (SKIN.aan === soort) skinWissel();
+    })
+    .catch(e => {
+      const W = SKIN_LIJST.wacht, s = W[Math.min(n, W.length - 1)];
+      console.warn('skin ' + soort + ': geen lijst (poging ' + (n + 1) + '), over ' + s + ' s opnieuw', e);
+      setTimeout(() => skinLijstHaal(soort, n + 1), s * 1000);
+    })
+    .then(() => { if (klok) clearTimeout(klok); });
 }
 function mkSkinLaad(p){
   // altijd op het volledige adres: mkLosBeeld en mkZonen bouwen hun pad uit img.src (volledig), de voorlader uit een kort pad;
@@ -35113,9 +35155,16 @@ function mkSkinVan(img, soort){
   if (!mkVoorgeladen) mkSkinVoorladen();
   const L = skinLijstLaad(soort);
   if (!L.has(img._skinRel)) return null;
-  let p = img._skinOrig; try { p = decodeURI(p); } catch (_){}
-  const im = mkSkinLaad((p.indexOf('klein/') === 0 ? 'klein/' : '') + SKIN.soorten[soort] + img._skinRel);
-  return imgReady(im) ? im : null;
+  const pad = SKIN.soorten[soort] + img._skinRel, klein = skinKort(img._skinOrig).indexOf('klein/') === 0;
+  const im = mkSkinLaad((klein ? 'klein/' : '') + pad);
+  if (imgReady(im)) return im;
+  // Nog onderweg: dan hetzelfde frame uit de andere set, als dat er al is. De voorlader haalt alleen de eigen set
+  // (KLEIN), maar een teamgenoot met de andere set stuurt zijn frames (pvpBron), en een frame dat bij een haperende lijn
+  // terugviel op de grote set vraagt de grote versie: die kwam pas in het spel, en over een trage lijn stond hij zolang in
+  // het oude tenue (Rosa met de kleine set, de host met de grote, 19-12-2026). Wie dit tekent geeft de maat zelf op.
+  let ander = (klein ? '' : 'klein/') + pad; try { ander = new URL(ander, document.baseURI).href; } catch (e){}
+  const al = mkSkinBeeld.get(ander);
+  return imgReady(al) ? al : null;
 }
 // alvast alle frames van de skin laden, zodat Amir niet even in het oude tenue staat (een keer per sessie)
 let mkVoorgeladen = false;
@@ -35309,7 +35358,7 @@ function mkLosBeeld(mk, rel, kl, speer, cv, dEigen){   // dEigen: een eigen stan
   if (gif > 0) mkGifPunt = null;                         // de druppel: mkSpeerTeken zet het opnieuw als er een speer in dit frame zit
   const D = MK_LOS.data, d = D && (dEigen || D.frames[rel]);
   if (!d) { if (D === null) mkLosLaad(); return null; }
-  const b = SKIN_SRC.get.call(mk).replace(/\.png$/, '');
+  const b = SKIN_SRC.get.call(mk).replace(/[?#].*$/, '').replace(/\.png$/, '');
   const lijf = mkSkinLaad(b + '_lijf.png'), boven = d.b ? mkSkinLaad(b + '_boven.png') : null, sm = d.m ? mkSkinLaad(b + '_sm.png') : null;
   if (!imgReady(lijf) || (boven && !imgReady(boven)) || (sm && !imgReady(sm))) return null;
   if (d.s && soortId === 'pathfinder') pfLaad();
@@ -35363,7 +35412,7 @@ const mkZoneCache = new WeakMap();                       // skinframe -> {x, y, 
 function mkZonen(img){
   let Z = mkZoneCache.get(img);
   if (Z !== undefined) return Z;
-  const zi = mkSkinLaad(SKIN_SRC.get.call(img).replace(/\.png$/, '_zones.png'));
+  const zi = mkSkinLaad(SKIN_SRC.get.call(img).replace(/[?#].*$/, '').replace(/\.png$/, '_zones.png'));
   if (!imgReady(zi)) return undefined;                   // nog niet binnen: even zonder kleur, de volgende keer wel
   Z = null;
   try {
@@ -35493,7 +35542,7 @@ function mkNeerTaak(im, kl){
     if (!im.complete) return false;
     if (!im.naturalWidth) return;
     if (mkLap(im, kl) || mkZonen(im) !== undefined) return;
-    const zi = mkSkinLaad(SKIN_SRC.get.call(im).replace(/\.png$/, '_zones.png'));
+    const zi = mkSkinLaad(SKIN_SRC.get.call(im).replace(/[?#].*$/, '').replace(/\.png$/, '_zones.png'));
     return zi.complete && !zi.naturalWidth ? undefined : false;
   };
 }
@@ -52048,7 +52097,10 @@ function islotStaat(i){
 for (const k of ISLOT.dingen) INV_DING['isl_' + k] = { naam: ISLOT.info[k].naam, knop: 'Slot R', islot: k,
   img: () => '<img src="' + ISLOT.info[k].img + '" alt="">',
   sfeer: (MPC_WINKEL_KIV[k] || MPC_WINKEL_SHANI[k] || {}).sfeer,
-  uitleg: () => (MPC_WINKEL_KIV[k] || MPC_WINKEL_SHANI[k] || {}).uitleg + ' ' + (islot[0] === k ? 'It is in slot R.' : islot[1] === k ? 'It is in slot T.' : 'Put it in slot R or T to use it with that key.') };
+  uitleg: () => (MPC_WINKEL_KIV[k] || MPC_WINKEL_SHANI[k] || {}).uitleg + ' ' + (islot[0] === k ? 'It is in slot R.' : islot[1] === k ? 'It is in slot T.'
+    : shaniDing(k) ? 'Use it here, or put it in slot R or T to use it with that key.' : 'Put it in slot R or T to use it with that key.') };
+// de spullen van Shani gebruik je ook hier, met Use (op verzoek, 20-12-2026); Slot R en Slot T staan ernaast
+for (const k of ISLOT.dingen) if (shaniDing(k)) INV_DING['isl_' + k].knop = 'Use';
 
 function invHud(){ invKnopEl.classList.toggle('gif', gifHits > 0); if (invUIAan) invUIToon(); }
 // ---- Spear settings: de speeropties op een plek (SPEER_OPT, zie notities/speer-inventory.md) ----
@@ -52178,9 +52230,10 @@ function islotKnopT(ding){
   const knop = document.getElementById('invgebruik');
   let r = document.getElementById('invslotr');     // het gif: ook Slot R, want zijn eigen knop is smeren
   if (!r){ r = document.createElement('button'); r.id = 'invslotr'; r.textContent = 'Slot R'; knop.after(r);
-           r.onclick = () => { if (invLijst()[invKeus] === 'gif'){ islotZet('gif', 0); invUIToon(); } }; }
-  const gif = !!ding && ding === INV_DING.gif;
-  r.className = knop.className.replace(/\bweg\b/, '').trim() + (gif ? '' : ' weg');
+           r.onclick = () => { const soort = invLijst()[invKeus], d = INV_DING[soort];
+             if (soort === 'gif'){ islotZet('gif', 0); invUIToon(); } else if (d && d.islot && shaniDing(d.islot)){ islotZet(d.islot, 0); invUIToon(); } }; }
+  const gif = !!ding && ding === INV_DING.gif, eigenR = gif || !!(ding && ding.islot && shaniDing(ding.islot));   // eigen knop is smeren of Use
+  r.className = knop.className.replace(/\bweg\b/, '').trim() + (eigenR ? '' : ' weg');
   let t = document.getElementById('invslott');
   if (!t){ t = document.createElement('button'); t.id = 'invslott'; t.textContent = 'Slot T'; (document.getElementById('invslotr') || knop).after(t);
            t.onclick = () => { const soort = invLijst()[invKeus], d = INV_DING[soort];
@@ -52267,6 +52320,20 @@ document.getElementById('invgebruik').onclick = () => {
     return;
   }
   const soort = invLijst()[invKeus], knop = document.getElementById('invgebruik');
+  const sk = INV_DING[soort] && INV_DING[soort].islot;
+  if (sk && shaniDing(sk)){                            // een ding van Shani: Use, net als R of T (shaniGebruik)
+    const waarom = shaniNietWaarom(sk);
+    if (waarom || !(islotAantal(sk) > 0)){
+      knop.classList.remove('shake'); void knop.offsetWidth; knop.classList.add('shake');
+      if (waarom) document.getElementById('invuitleg').textContent = waarom + '.';
+      return;
+    }
+    const naam = INV_DING[soort].naam;
+    shaniGebruik(sk);
+    invKeus = -1; invUIToon();
+    document.getElementById('invuitleg').textContent = 'Used: ' + naam + '.';
+    return;
+  }
   if (INV_DING[soort] && INV_DING[soort].islot){ islotZet(INV_DING[soort].islot, 0); invUIToon(); return; }   // Slot R (ISLOT)
   let ok = false;
   if (soort === 'kalebas'){ const voor = hppotionCarry; drinkHppotion(true); ok = hppotionCarry < voor; }
@@ -53919,18 +53986,34 @@ function schbKanteelVak(s, scale, half){
   }
   return { l: a, r: b };
 }
-function stadKanteelVoor(groundY, scale, cx){
-  if (!STAD_KANTEEL || !stadAan() || !stadKlaar('gevel')) return;
-  const gevels = level.stad.gevels || [];
-  const half = CHAR_H * scale * STAD.kanteelBreed;
-  const halfLijk = CHAR_H * scale * STAD.kanteelLijk;
-  // een galerij of trapbalkon hangt voor de gevel: wie daarop staat, staat ervoor, ook als het dek op de hoogte van een dak ligt
+// De daken en wat ervoor hangt, een keer per beeld (stadKanteelZ, leeg in loop): stadKanteelVoor en stadAchterKanteel.
+// Een galerij of trapbalkon hangt voor de gevel: wie daarop staat, staat ervoor, ook als het dek op de hoogte van een dak ligt.
+let stadKanteelZ = null;
+function stadKanteelMaten(scale){
+  if (stadKanteelZ && stadKanteelZ.sc === scale && stadKanteelZ.bron === level.stad.gevels) return stadKanteelZ;
   const voor = [];
   for (const q of stadGalerijMaten(scale)){ voor.push({ left: q.left, right: q.right, topH: q.h }); }
   for (const q of stadTrapPlats(scale)) voor.push(q);
   const opVoor = (x, h) => voor.some(q => x > q.left && x < q.right && Math.abs(h - q.topH) < 3);
   const op = (m, x, h) => x > m.left && x < m.right && Math.abs(h - terrainH(m.x) - stadGevelH(m.hoog)) < 3 && !opVoor(x, h) && !stadGeenDak(m.g);
-  const maten = gevels.map(g => stadGevelMaat(g, scale));
+  const maten = (level.stad.gevels || []).map(g => stadGevelMaat(g, scale));
+  return (stadKanteelZ = { sc: scale, bron: level.stad.gevels, maten, op });
+}
+// Staat iemand op x met zijn voeten (of zijn vloer) op hoogte h op een dak achter de kartels? Dan ligt zijn schaduw op
+// het dak, en dat zie je niet: de muur staat ervoor. Zijn schaduw tekenen we dan niet, anders viel die voor zijn voeten
+// omlaag over de voorkant van de muur, onder de strook die stadKanteelVoor overtekent (Amir, de andere Amir, de
+// bandiet, de baviaan en elke zonEllips).
+function stadAchterKanteel(x, h){
+  if (!STAD_KANTEEL || !stadAan() || x == null || !(h > 0)) return false;
+  const Z = stadKanteelMaten(nowScale());
+  return Z.maten.some(m => Z.op(m, x, h));
+}
+function stadKanteelVoor(groundY, scale, cx){
+  if (!STAD_KANTEEL || !stadAan() || !stadKlaar('gevel')) return;
+  const gevels = level.stad.gevels || [];
+  const half = CHAR_H * scale * STAD.kanteelBreed;
+  const halfLijk = CHAR_H * scale * STAD.kanteelLijk;
+  const { maten, op } = stadKanteelMaten(scale);
   if (onGround) stadKanteelAmir = maten.findIndex(m => op(m, playerX(), ph));
   const lijsten = [snakes, scorps, panthers, hyenas, bandieten, schildmannen, zweepmannen, kooimannen, kruisbogen, fosforSlangen];
   for (let gi = 0; gi < gevels.length; gi++){
@@ -53955,12 +54038,14 @@ function stadKanteelVoor(groundY, scale, cx){
     for (const t of tonnen) if (!t.weg && t.vloer && op(m, t.x, t.vloer.h)) kol.push({ x: t.x, lijk: true, l: -tonHw, r: tonHw, onder: 0 });
     if (!kol.length) continue;
     const G = m.G, im = stadGevelIm(G), y0 = stadGevelTop(m, groundY, scale), bh = G.dakAchter * m.f;
-    const onder = Math.max(0, ...kol.map(k => k.lijk ? k.onder : 0));   // een lijk dat onder de dakrand zakt: daar ook de muur ervoor
+    // een lijk dat onder de dakrand zakt: daar ook de muur ervoor; en altijd 2 px meer, anders stak de onderste
+    // (afgeronde) rij van zijn voetzolen onder de overgetekende muur uit, een streepje op de balkkoppen
+    const onder = Math.max(0, ...kol.map(k => k.lijk ? k.onder : 0)) + 2;
     ctx.save();
     ctx.beginPath();
     for (const k of kol){
-      if (k.lijk) ctx.rect(cx + (k.x - world) + k.l, y0 - 2, k.r - k.l, bh + 2 + k.onder);
-      else ctx.rect(cx + (k - world) - half, y0 - 2, half * 2, bh + 2);
+      if (k.lijk) ctx.rect(cx + (k.x - world) + k.l, y0 - 2, k.r - k.l, bh + 4 + k.onder);
+      else ctx.rect(cx + (k - world) - half, y0 - 2, half * 2, bh + 4);
     }
     ctx.clip();
     if (g.f){ ctx.translate(sx + m.w, 0); ctx.scale(-1, 1); } else ctx.translate(sx, 0);
@@ -57939,14 +58024,14 @@ function neerBeeld(){
 // een frame uit de val (ook dat van een teamgenoot, op zijn pad): dan ligt hij al, en draait mpcLig hem niet om
 function neerIs(im){
   const s = typeof im === 'string' ? im : im && im.src;
-  return typeof s === 'string' && /beweging\/neer\/neer_\d+\.png$/.test(s);
+  return typeof s === 'string' && /beweging\/neer\/neer_\d+\.png(?:[?#]|$)/.test(s);
 }
 // een frame van Mkuki zelf (niet via de skin): het eigen frame kleurt om met zijn zonekaart (broekBeeld)
 const neerMkCache = new WeakMap();
 function neerMk(im){
   if (!(im instanceof HTMLImageElement)) return false;
   let v = neerMkCache.get(im);
-  if (v === undefined){ v = /mkuki_spel\/beweging\/neer\/neer_\d+\.png$/.test(SKIN_SRC.get.call(im) || ''); neerMkCache.set(im, v); }
+  if (v === undefined){ v = /mkuki_spel\/beweging\/neer\/neer_\d+\.png(?:[?#]|$)/.test(SKIN_SRC.get.call(im) || ''); neerMkCache.set(im, v); }
   return v;
 }
 // ---- dazed: Amir staat even versuft na een zware klap ----
@@ -60020,7 +60105,7 @@ function warmBouw(){
   if (heeft('kooiman')){
     warmDing(kooiBank); warmDing(kooiKooiImg); if (kooiWrakImg) warmDing(kooiWrakImg);
     // de duel-kooiman heeft altijd een vogel, maar vogelLaadLevel laadt hem alleen bij s.vogel: forceer hem
-    if (spawns.some(sp => (sp.kind || sp.k) === 'kooiman' && (sp.vogel || sp.duel !== false))){ try { vogelLaad(); } catch (e) {} warmDing(vogelBank); }
+    if (spawns.some(sp => (sp.kind || sp.k) === 'kooiman' && !kooiKapotSp(sp) && (sp.vogel || sp.duel !== false))){ try { vogelLaad(); } catch (e) {} warmDing(vogelBank); }
   }
   if (heeft('kruisboogbandiet') || level.duoArena) warmDing(krbBank);
   if (heeft('schildman') || level.duoArena) warmDing(schbBank);
@@ -61835,9 +61920,10 @@ function updateSnakes(dt, plats, halfWNow, cliff){
         if (sp.achter > 0) kx += (kx > world ? 1 : -1) * sp.achter;   // tegelijk gestart, maar verder weg
         const dak = sp.dak ? stadDakPlek(kx, sp.dak) : null;   // op een dak of galerij van de stad (zie de bandiet); zonder dit stond hij op straat
         if (dak) kx = dak.x;
-        const k = makeKooiman(kx, kx > world ? 1 : -1, sp.vogel, sp.duel || sp.kapot);
-        k.base = dak ? dak.h : sp.boven ? bovenVloer(kx) : terrainH(kx); if (!k.duel) zichtZet(k, sp);
-        if (sp.kapot) kooiKapotZet(k);                 // KOOI_BANG: geen intro, hij duwt zijn kooi en die kan breken
+        const kap = kooiKapotSp(sp);                   // KOOI_BANG is de standaard (Tom, 20-12-2026); kapot: false geeft de oude kooiman
+        const k = makeKooiman(kx, kx > world ? 1 : -1, !kap && sp.vogel, sp.duel || kap);
+        k.base = dak ? dak.h : sp.boven ? bovenVloer(kx) : terrainH(kx); if (!k.duel || kap) zichtZet(k, sp);   // de standaard-kooiman kijkt ook met het zicht (zijn rust, de sluipaanval)
+        if (kap) kooiKapotZet(k);                      // KOOI_BANG: geen intro, hij duwt zijn kooi en die kan breken
         kooimannen.push(k); continue;   // het duel is geensceneerd; boven: op het dak van een gang
       }
       if (sp.kind === 'kruisboogbandiet'){
@@ -64156,7 +64242,7 @@ function kooiBangLaad(){                                  // de kooi kan breken 
 }
 function kooiLaadLevel(lv){
   if (lv && (lv.spawns || []).some(s => s.kind === 'kooiman')) kooiLaad();
-  if (lv && (lv.spawns || []).some(s => s.kind === 'kooiman' && s.kapot)) kooiBangLaad();
+  if (lv && (lv.spawns || []).some(s => s.kind === 'kooiman' && kooiKapotSp(s))) kooiBangLaad();
 }
 
 // ---- het aanvalsticket -------------------------------------------------------
@@ -64606,22 +64692,23 @@ const KOOI_BANG = {
 };
 let kooiWrakImg = null;
 const kooiWrakken = [];                                   // de wrakken op de grond: { x, base, face, t }
-// gaat deze treffer de kooi breken? In de sandbox altijd, in een level met brekerKeuze als de schildbreker aan staat.
-// Met de speer telt alleen de Shield Piercer (in de hand, of de geworpen speer `j`); met de stokken de stokken zelf.
-function brekerAan(){
-  if (sandbox) return true;
-  return !!(level && level.brekerKeuze && duoKeuze.breker === 'aan');
-}
+// gaat deze treffer de kooi breken? Sinds 20-12-2026 (Tom) overal, niet alleen in Test 109: met de speer de Shield Piercer
+// (in de hand, of de geworpen speer `j`), met de stokken de Gold King sticks (de stokken die schilden breken, stokHoutNu 3;
+// op de kooi tellen ze altijd, niet alleen met de draaislag of de knikkerzak zoals op het schild). In de sandbox elk wapen.
+// In een level met brekerKeuze (Test 109) beslist het keuzescherm: zonder schildbreker breekt niets, met telt elke stok.
+let brekerGast = null;                                  // Co-op, bij de host: tijdens een treffer van een gast zijn schildbreker (mpcTrefferVanGast)
 function brekerNu(j){
-  if (!brekerAan()) return false;
+  if (brekerGast != null) return brekerGast;
   if (sandbox) return true;
-  if (stokAan()) return true;
+  if (level && level.brekerKeuze && duoKeuze.breker !== 'aan') return false;
+  if (stokAan()) return stokHoutNu() === 3;
   return j ? j.blauw === 'piercer' : speerBlauw === 'piercer';
 }
 // waar de kooi staat (KOOI_BANG.vak): bij het duwen voor hem, in de slag vanaf de klap op de grond voor hem. Anders
 // null: in de zwaai zelf en in zijn herstel is alleen zijn lijf (nbox) het raakvak, zoals altijd
-function kooiKooiVak(s, bodyX, voeten, kS){
-  const v = s.state === 'duw' ? KOOI_BANG.vak.duw : (s.state === 'smash' && s.frame >= KOOI.impact) ? KOOI_BANG.vak.slag : null;
+// altijd: ook in de zwaai (de kooi gaat dan voor hem omhoog en omlaag), voor de rol die er niet doorheen mag (kooiRolTegen)
+function kooiKooiVak(s, bodyX, voeten, kS, altijd){
+  const v = s.state === 'duw' ? KOOI_BANG.vak.duw : (s.state === 'smash' && (altijd || s.frame >= KOOI.impact)) ? KOOI_BANG.vak.slag : null;
   if (!v) return null;
   const a1 = bodyX + s.face * v.van * kS, a2 = bodyX + s.face * v.tot * kS;
   return { l: Math.min(a1, a2), r: Math.max(a1, a2), t: voeten - v.hoog * kS, b: voeten };
@@ -64629,9 +64716,11 @@ function kooiKooiVak(s, bodyX, voeten, kS){
 // de kooi slaat in elkaar: het wrak gaat de grond op waar de kooi stond, en hij loopt bang achteruit
 // heel (19-12-2026, Tom): een gewone treffer in zijn venster laat de kooi heel vallen; alleen de schildbreker deukt hem
 function kooiBreek(s, heel){
+  if (s.kooiWeg) return;                                  // al gebroken (in Co-op kan de treffer van een gast net te laat komen)
   const kS = kooiScale();
   const voor = s.state === 'duw' ? 343 : 230;             // waar de kooi staat: voor hem (duwen), of neergeslagen voor hem (slag, herstel)
-  kooiWrakken.push({ x: s.x + s.face * voor * kS, base: s.base || 0, face: s.face, t: 0, heel: !!heel });
+  s.kooiWrak = { x: s.x + s.face * voor * kS, base: s.base || 0, face: s.face, heel: !!heel };   // gaat mee over de lijn: de gast laat het wrak ook vallen (kooiWrakGast)
+  kooiWrakken.push(Object.assign({ t: 0 }, s.kooiWrak)); s._wrak = true;
   s.kooiWeg = true; s.snel = false;
   kooiSet(s, 'vterug'); s.eersteFluit = false; s.mijnBan = s.mijnBan || [];
   if (s.hpBalk){ s.hp = 1; s.maxHp = 1; }                 // zonder kooi een klap dood, ook met de health-balk
@@ -64643,6 +64732,38 @@ function kooiBreek(s, heel){
 }
 // een kooiman met kapot: het duel zonder de stamp en de vogel: hij duwt meteen zijn kooi voor zich uit, komt op je
 // af en slaat (de nadering van het duel), en zijn kooi kan breken (Test 109, de sandboxknop Kooi breekt)
+// door de standaard-kooiman heen rollen kan niet (Tom, 20-12-2026). Rol je tegen zijn kooi of zijn lijf terwijl hij duwt
+// of aanzet, dan stuit je rol op het ijzer (een clang) en zet hij meteen de snelle slag in
+// (KOOI_SNEL_BOOST): die raakt je, ook al was je nog onkwetsbaar van de rol, en de klap zet je terug (KOOI_DUEL.schok,
+// de treffer in de tekenlus). Na de klap ligt de kooi op de grond: dan stuit je er alleen op. In zijn herstel mag je
+// wel langs hem rollen, dat is je raam.
+const KOOI_ROL = { extra: 140 };   // de snelle slag na een rol reikt zoveel verder (canvas-px maal zijn schaal): je rol stuit op de buitenkant van de kooi, net voorbij zijn gewone klap
+function kooiRolTegen(s, kbox, nbox, pbox, kTik){
+  if (dead || s.state === 'recovery' || !kooiZelfdeHoogte(s)) return;
+  const raakt = b => b && pbox.r > b.l && pbox.l < b.r && pbox.b > b.t && pbox.t < b.b;
+  if (!raakt(kbox) && !raakt(nbox)) return;
+  const weg = playerX() >= s.x ? 1 : -1;               // van hem af
+  if (rol.kant === weg) return;                        // je rolt van hem weg (al voorbij hem in zijn herstel): niets aan de hand
+  rolEind();
+  if (invuln <= ROL.onkw){ invuln = 0; invulnStil = 0; }   // de onkwetsbaarheid van de rol vervalt (een eerdere treffer niet)
+  knock = 0;
+  kTik();
+  if (mpcGast() && s.mpId != null) pvpZendAan(0, { t: 'kooiRol', id: s.mpId, w: weg });   // Co-op: de host zet de slag in (mpcKooiRolVanGast); niet hier vooruit spelen, dan sprong de slag terug als de stand van de host binnenkwam
+  else kooiRolSlag(s, weg);
+}
+// hij zet de snelle slag in op wie tegen hem aan rolde (weg: de kant waar die staat)
+function kooiRolSlag(s, weg){
+  if (s.state === 'duw' && !mpRustAan(s)){ s.face = weg; kooiSet(s, 'smash'); s.snel = true; s.rolRaak = true; }
+  else if (s.state === 'smash' && s.frame < KOOI.impact){ s.snel = true; s.rolRaak = true; }
+}
+// Co-op, bij de host: gast m.p rolde tegen deze kooiman aan
+function mpcKooiRolVanGast(m){
+  const s = kooimannen.find(v => v.mpId === m.id);
+  if (s && mpcLeeft(s) && s.kapot && !s.kooiWeg) kooiRolSlag(s, m.w === 1 ? 1 : -1);
+}
+// is deze spawn de standaard-kooiman (zijn kooi breekt)? Ja, tenzij hij kapot: false heeft (Tom, 20-12-2026: de kooiman
+// van Test 109 is de standaard, ook in The Clay City en Co-op; de stamp en de vogel zijn er voorlopig niet meer)
+function kooiKapotSp(sp){ return !!sp && sp.kapot !== false; }
 function kooiKapotZet(k){
   kooiBangLaad();
   k.kapot = true; k.duel = true; k.vogel = false; k.vogelGedaan = true; k.slagen = 1; k.geroepen = false;
@@ -64745,6 +64866,14 @@ const KOOI_ROEPLIJN = [
   { tekst: 'Weak boy!',    snd: () => kooiRoepSnd[1] },
   { tekst: 'Down you go, Amir!', snd: () => kooiRoepSnd[0] },
 ];
+// Co-op, bij de gast: de host brak de kooi (kooiWeg en kooiWrak komen over de lijn), dan valt het wrak hier ook
+function kooiWrakGast(){
+  if (!mpcGast()) return;
+  for (const s of kooimannen) if (s.kooiWeg && s.kooiWrak && !s._wrak){
+    s._wrak = true; kooiWrakken.push(Object.assign({ t: 0 }, s.kooiWrak));
+    banClang(s.x); if (!s.kooiWrak.heel) banStemSpeel(kooiBreekSnd, 0.9);
+  }
+}
 function kooiWrakStap(dt){
   const W_ = KOOI_BANG.wrak;
   for (let i = kooiWrakken.length - 1; i >= 0; i--){
@@ -64816,7 +64945,7 @@ function makeKooiman(x, side, vogel, duel){
            snel: false, grrT: kooiGromInterval(), geroepen: false, vogel: d || !!vogel, vogelGedaan: false, vogelGespawnd: false,
            duel: d, slagen: 0, slagT: 0, vogelT: 0 };   // duel: aantal slagen gehad, de slag-cadans en de vogel-herstarttimer
 }
-function kooiSet(s, state){ s.state = state; s.frame = 0; s.acc = 0; s.t = 0; s.klaar = false; s.hitUsed = false; s.impactDone = false; }
+function kooiSet(s, state){ s.state = state; s.frame = 0; s.acc = 0; s.t = 0; s.klaar = false; s.hitUsed = false; s.impactDone = false; s.rolRaak = false; }
 function kooiAnim(s, dt){
   const set = kooiSetNaam(s);                          // de dood zonder kooi speelt dood_bang (KOOI_BANG)
   const ticks = KOOI_TICKS[set] || null;
@@ -64955,7 +65084,6 @@ function kooiSchraap(a, b){                            // kwam de animatie dit b
 }
 function updateKooimannen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
-  kooiWrakStap(dt);                                   // de wrakken van kapotte kooien vallen om en vervagen (KOOI_BANG)
   for (let i = kooimannen.length - 1; i >= 0; i--){
     const s = kooimannen[i];
     updateKooiman(s, dt * kovuTraagK(s), plats, cliff);   // Kovu (KOVU)
@@ -65114,6 +65242,18 @@ function updateKooiman(s, dt, plats, cliff){
   // In The Raid in Co-op komt hij ook van ver op je af (zoals de anderen), anders bleef hij buiten wachten als het team binnen stond
   const naarPoort = s.mpDoel === 'P' || !!(s.mpSoort && level && level.raid && level.raid.length);
   if (s.duel && !naarPoort){
+    if (s.kapot){                                         // de standaard-kooiman (KOOI_BANG)
+      if (s.state === 'drag') kooiSet(s, 'duw');          // na de karavaan of het stof: weer met de kooi voor zich uit
+      // in een level wacht hij tot hij je ziet: met het zicht (zicht, sneak: zijn rug, omdraaien, de sluipaanval) zoals de
+      // anderen, anders zodra hij in beeld komt of je binnen KOOI_SEE staat; anders liep hij van ver door het hele level op
+      // je af. In Co-op (mpSoort) meteen. Eenmaal wakker blijft hij wakker
+      if (!s.wakker){
+        const ziet = zichtVoor(s) ? zichtWaak(s, dt, zichtBereik(KOOI_SEE), s.zWacht ? s.face : naarJe, 'mens')
+                                  : (kooiHalfInBeeld(s) || gap <= KOOI_SEE);
+        if (s.mpSoort || ziet) s.wakker = true;
+        else { s.frame = 0; s.acc = 0; return; }        // in rust: stil achter zijn kooi, in zijn eigen kijkrichting
+      }
+    }
     s.face = naarJe;
     // Amir zijn verplaatsing sinds vorig beeld: alleen als hij echt van de kooiman wegloopt sleept die
     // hem achterna. Los van de kooiman zijn eigen beweging, zodat het volgen niet hapert.
@@ -65283,7 +65423,7 @@ function kooiKaatsSpeer(s, voor){
 function hitKooiman(s){
   const sneak = !(s.inv > 0 || s.state === 'dood') && sneakKan(s);   // de sluipaanval: van achteren op wie je niet opmerkte, in een klap dood (zie "sneak")
   if (!sneak && !kooiRaakbaar(s) && !gifTikNu) return false;   // raak alleen in zijn herstel (worp of steek); het gif tikt altijd door
-  if (s.kapot && !s.kooiWeg && !gifTikNu && s.state !== 'dood'){ kooiBreek(s, !brekerNu()); return true; }   // KOOI_BANG: de eerste treffer kost hem zijn kooi, niet zijn leven
+  if (s.kapot && !s.kooiWeg && !gifTikNu && !sneak && s.state !== 'dood'){ kooiBreek(s, !brekerNu()); return true; }   // de sluipaanval doodt hem meteen, met kooi en al   // KOOI_BANG: de eerste treffer kost hem zijn kooi, niet zijn leven
   if (sneak){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
   s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij; Kovu: de speciale treffer
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): dubbel
@@ -80333,7 +80473,7 @@ document.getElementById('wnreplay').onclick = () => { restart(); cv.focus(); };
 document.getElementById('wnmenu').onclick = () => { won = false; document.getElementById('win').classList.remove('on'); toMenu(); };
 function loop(now){
   if (ctxDiepte === 0) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // de basisschaal elk beeld opnieuw, ook na een herstel van het tekenvlak
-  persBakTeller = 0; zonEllipsZ = null;   // het bakbudget voor schaduwen en lichtranden begint elk beeld opnieuw (PERS_BAK)
+  persBakTeller = 0; zonEllipsZ = null; stadKanteelZ = null;   // het bakbudget voor schaduwen en lichtranden begint elk beeld opnieuw (PERS_BAK)
   const wacht = laadStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // nog aan het laden: stilstaan
   if (!wacht && running) naWarmStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // wat te laat was alsnog kleuren (NA_WARM)
   const realDt = Math.max(0, Math.min((now - last) / 1000, 0.1));   // echte verstreken tijd, ook tijdens een freeze
@@ -80672,6 +80812,7 @@ function loop(now){
   updatePanthers(dt, platsV, cliff);
   updateHyenas(dt, platsV, cliff);
   updateKooimannen(dt, platsV, cliff);
+  if (running && !(dead && !sandbox)){ kooiWrakGast(); kooiWrakStap(dt); }   // de wrakken van kapotte kooien vallen om en vervagen (KOOI_BANG): een keer per beeld, ook bij de gast
   updateKruisbogen(dt, platsV, cliff);              // de kruisboogbandiet: loopt, mikt, waarschuwt en schiet
   krbPijlUpdate(dt);                                // de bouten vliegen en blijven in de grond steken
   kooiSleepGeluid();                                // het sleepgeluid loopt zolang een kooiman sleept en beweegt
@@ -81055,6 +81196,7 @@ function loop(now){
       const steun = supportHeight(plats, halfWNow);
       const vloer = steun !== 0 ? steun : grondVloer(pWorld, ph);
       world = camW;
+      if (stadAchterKanteel(pWorld, vloer)) return;   // op een dak achter de kartels: zijn schaduw ligt op het dak, achter de muur
       const shY = groundY - (vloer === null ? 0 : vloer) * scale;
       const ah = CHAR_H * scale;
       const reik = ah * (AMIR_SCHADUW.lang * 1.3 + 0.6);   // zo ver kan het silhouet opzij liggen
@@ -82198,6 +82340,7 @@ function loop(now){
         const kVak = KOOI_BANG.vak[s.state === 'duw' ? 'duw' : 'slag'];
         const kVonkX = () => s.x + s.face * kVak.van * kS, kVonkY = () => voeten - kVak.hoog * kS * 0.55;   // de vonk op de kant van de kooi naar Amir
         const kTik = () => kooiAfweerTik(s, kVonkX(), kVonkY());
+        if (breekbaar && rol) kooiRolTegen(s, kooiKooiVak(s, bodyX, voeten, kS, true), nbox, pbox, kTik);   // door hem heen rollen kan niet: de snelle slag (Tom, 20-12-2026)
         if (s.verblind > 0) stofTeken(bodyX, nbox.t, s, scale);   // blind van het stof: sterretjes om zijn hoofd
         // zolang hij slaat en nog niet openligt is zijn lijf zelf een gevaar, op de grond en in de lucht:
         // loop je er tijdens de slag doorheen, dan raakt de kooi je en zet de terugstoot je terug. Zo kom je
@@ -82219,7 +82362,7 @@ function loop(now){
         }
         // de smash: de kooi slaat de grond voor hem, alleen in de raakframes rond de klap
         if (s.state === 'smash' && s.frame >= KOOI.impact && s.frame <= KOOI.impact + 1 && !s.hitUsed){
-          const a1 = bodyX + s.face * KOOI_SMASH.near * kS, a2 = bodyX + s.face * KOOI_SMASH.far * kS;
+          const a1 = bodyX + s.face * KOOI_SMASH.near * kS, a2 = bodyX + s.face * (KOOI_SMASH.far + (s.rolRaak ? KOOI_ROL.extra : 0)) * kS;   // na een rol tegen de kooi reikt hij tot jou (kooiRolTegen)
           const sbox = { l: Math.min(a1, a2), r: Math.max(a1, a2),
                          t: voeten - KOOI_SMASH.hoog * kS, b: voeten + 14 * kS };
           if (invuln <= 0 && !dead && hitBy(sbox, pbox)){ s.hitUsed = true; tlogHint('kooimannen'); hurtPlayer(s.x < playerX(), s.duel ? KOOI_DUEL.schade : (s.snel ? 0.5 : 1));
@@ -82412,6 +82555,7 @@ function loop(now){
         // een kleine vage ellips die de landing aanwijst; staand en tijdens een vault het silhouet.
         const banSober = s.state === 'dood' || drukSober(s.x);   // een lijk, of druk of ver weg: geen licht en geen silhouet (DRUKTE)
         if (s.geest){                                    // de geest van Martine: geen schaduw, hij komt uit een vloer van licht (MT)
+        } else if (stadAchterKanteel(s.x, s.base || 0)){  // op een dak achter de kartels: zijn schaduw ligt achter de muur
         } else if (s.state === 'dood' && s.klaar){              // liggend raakt hij de grond over zijn lengte
           ctx.save(); ctx.fillStyle = '#1d140f'; ctx.globalAlpha = 0.24 * Math.max(0, s.alpha) * kvAlfa(s.x, s);
           if (s.dakRand){ ctx.beginPath(); ctx.rect(cx + (s.dakRand.l - world), 0, s.dakRand.r - s.dakRand.l, H * 4); ctx.clip(); }   // op een dak: niet de lucht in
@@ -83352,6 +83496,7 @@ const ZON_ELLIPS = { alfa: 0.24, winterAlfa: 0.4, schuif: 0.45, voor: 0.3, max: 
 let zonEllipsZ = null;
 function zonEllips(x, y, rx, ry, k = 1, hoog = 0, wx = null, vloer = 0){
   if (k <= 0.01 || rx <= 0) return;
+  if (wx != null && stadAchterKanteel(wx, vloer)) return;   // op een dak achter de kartels: de schaduw ligt achter de muur
   const E = ZON_ELLIPS, S = AMIR_SCHADUW, winter = winterOn();
   let dx = 0, dy = 0;
   if (hoog > 0){
@@ -84648,8 +84793,8 @@ function readLevel(txt){
                                                 vogel: s.vogel === true,
                                                 // duel: de geensceneerde duel-variant van de kooiman (standaard aan, uit met duel: false)
                                                 duel: s.duel !== false,
-                                                // kapot: de kooiman zonder intro wiens kooi breekt (KOOI_BANG, Test 109)
-                                                kapot: s.kapot === true ? true : undefined,
+                                                // kapot: de kooiman zonder intro wiens kooi breekt (KOOI_BANG) is de standaard; alleen kapot: false bewaren (de oude kooiman)
+                                                kapot: s.kapot === false ? false : undefined,
                                                 // niveau: de schildbandiet 'makkelijk' (zonder het veld 'moeilijk'); achter: zoveel px verder weg starten
                                                 niveau: s.niveau === 'makkelijk' ? 'makkelijk' : undefined,
                                                 achter: Number(s.achter) > 0 ? Number(s.achter) : undefined,
@@ -87841,9 +87986,9 @@ const MK_VIJANDEN = [
   // de kruisboogbandiet: een soort zonder varianten; wat hij anders doet (wijk, rand, hoorn, rap, inBeeld) zijn vinkjes
   // in het paneel, onder het kopje Gedrag (MK_VIJ_KNOP), omdat ze los van elkaar te combineren zijn
   { soort:'kruisboogbandiet', naam:'Kruisboogbandiet', kleur:'#6b6a3a', groep:'bandieten' },
-  // de kooiman: het duel is de standaard (k: 'kooiman'), smash en vogel zijn zijn andere aanvallen
+  // de kooiman: de standaard (k: 'kooiman') is die van Test 109, zijn kooi breekt; smash en vogel zijn de oude kooiman (kapot: false)
   { id:'kooiman', naam:'Kooiman', kleur:'#8a5a7a', groep:'mannen', varianten:[
-      { soort:'kooiman',       naam:'Duel' },
+      { soort:'kooiman',       naam:'Standaard' },
       { soort:'kooiman:smash', naam:'Smash' },
       { soort:'kooiman:vogel', naam:'Vogel' },
   ] },
@@ -90764,8 +90909,8 @@ function mkNaarLevel(opt){
       else if (s === 'bandiet:elite') sp.elite = true;
       else if (s === 'bandiet:hurk') sp.hurk = true;
     } else if (s.indexOf('kooiman') === 0){ sp = { x, k:'kooiman' };   // plain = de duel-variant (standaard); smash/vogel zetten duel uit
-      if (s === 'kooiman:smash') sp.duel = false;
-      else if (s === 'kooiman:vogel'){ sp.vogel = true; sp.duel = false; }
+      if (s === 'kooiman:smash'){ sp.duel = false; sp.kapot = false; }   // de oude kooiman, zonder brekende kooi
+      else if (s === 'kooiman:vogel'){ sp.vogel = true; sp.duel = false; sp.kapot = false; }
     } else if (s.indexOf('schildman') === 0){ sp = { x, k:'schildman' };   // plain = de moeilijke (standaard)
       if (s === 'schildman:makkelijk') sp.niveau = 'makkelijk';
     } else sp = { x, k: s };
@@ -95937,7 +96082,7 @@ const COOPEP_3 = {
             {x: -5000, k: 'schildman'}, {x: -5300, k: 'bandiet'},
             {x: -6200, k: 'fosfor'},
             {x: -7400, k: 'hyenas', n: 3},
-            {x: -8200, k: 'kooiman', duel: false}, {x: -8500, k: 'bandiet', dolk: true},
+            {x: -8200, k: 'kooiman'}, {x: -8500, k: 'bandiet', dolk: true},
             {x: -10000, k: 'schildman'}, {x: -10400, k: 'kruisboogbandiet'},
             {x: -10800, k: 'bandiet', elite: true, hp: 5},
             {x: -11400, k: 'bandiet', dolk: true}, {x: -11600, k: 'zwart'} ],
@@ -98884,8 +99029,11 @@ function pvpStop(){
   mpLobbyDicht();
 }
 function pvpBron(img){
-  const s = img && img.src;
+  let s = img && img.src;
   if (!s) return null;
+  // zonder ?herh=n (een plaatje dat opnieuw gevraagd werd, laadWaak): bij de ander is het hetzelfde frame, en met het
+  // achtervoegsel herkende hij het niet als frame van Amir en tekende hij het oude tenue (skinRel)
+  s = s.replace(/([?&])herh=\d+&?/, '$1').replace(/[?&]$/, '');
   const basis = location.href.replace(/[^/]*$/, '');
   return s.startsWith(basis) ? s.slice(basis.length) : s;
 }
@@ -99044,6 +99192,7 @@ function pvpSchaduwen(groundY, scale, cx){
     if (sx < -W || sx > W / viewZoom() + W) continue;
     const h = g.h || 0, vloer = vloerBij(g.x, h);
     if (vloer === null || vloer === undefined || !isFinite(vloer)) continue;   // boven een ravijn: geen grond onder hem
+    if (stadAchterKanteel(g.x, vloer)) continue;                          // op een dak achter de kartels: zijn schaduw ligt achter de muur
     const voet = groundY - h * scale, shY = groundY - vloer * scale, hoog = Math.max(0, h - vloer);
     const a = (g.a == null ? 1 : g.a) * bnZelfAlfa(p) * islotMirAlfa(p);
     if (a <= 0.01) continue;
@@ -100484,6 +100633,7 @@ function mpcHitDoor(naam){
                       wp: worpTref ? 1 : undefined,           // zijn worp: die scheurt geen wond open (worpGast)
                       kv,   // zijn Kovu gaf een speciale treffer (kovuGast)
                       dp,   // zijn Shield Piercer gaat door het schild (doorGast)
+                      bk: k === 'kooimannen' && brekerNu(worpTref ? jav : undefined) ? 1 : undefined,   // zijn schildbreker breekt de kooi (brekerGast)
                       ar: (worpTref && jav && jav.blauw === 'ardhi' && ardhiRoots()) ? 1 : undefined,   // zijn Ardhi-worp met Roots: de host zet de wortels
                       gk: gkRaak ? [Math.round(gkRaak.x0), Math.round(gkRaak.onderTot), gkRaak.dir, gkRaak.schade, gkRaak.knock, gkRaak.traagK] : undefined });   // de golf van zijn grondklap   // zijn slag: de host rekent met zijn stand, niet met die van zichzelf
     }
@@ -100494,6 +100644,7 @@ enemyTakeHit = mpcHitDoor('enemyTakeHit'); hitHyena = mpcHitDoor('hitHyena'); hi
 hitKruisboog = mpcHitDoor('hitKruisboog'); hitBandiet = mpcHitDoor('hitBandiet');
 hitZweepman = mpcHitDoor('hitZweepman'); hitReinier = mpcHitDoor('hitReinier'); hitSchildman = mpcHitDoor('hitSchildman'); fosforRaak = mpcHitDoor('fosforRaak');
 gaapDood = mpcHitDoor('gaapDood'); hitJasusi = mpcHitDoor('hitJasusi');
+kooiBreek = mpcHitDoor('kooiBreek');   // de schildbreker van een gast op de kooi: de host breekt hem (KOOI_BANG)
 // een slang of schorpioen doodgaan zoals het tekenblok het doet (dat staat daar uitgeschreven, niet in een functie)
 function mpcInlineDood(s){
   if (!MPC_ORIG.enemyTakeHit(s)) return;
@@ -100513,6 +100664,7 @@ function mpcTrefferVanGast(m){
   const eig = [atkStok, atkFrame, atkCombo, gkRaak, fcSoort];  // de slag van de gast, niet die van de host (de stokken, Full Circle, de grondklap)
   atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; wondGast = !!m.wd; worpGast = !!m.wp; doorGast = !!m.dp; ardhiGast = !!m.ar;
   fcSoort = m.fs || null; mpcFcGast = m.fm || null; gifGast = { p: m.p, aan: !!m.gi };   // zijn Full Circle en zijn gif
+  brekerGast = !!m.bk;                                // zijn schildbreker op de kooi (KOOI_BANG)
   gkRaak = m.gk ? { x0: m.gk[0], onderTot: m.gk[1], dir: m.gk[2], schade: m.gk[3], knock: m.gk[4] || 1, traagK: m.gk[5] || 1 } : null;   // zijn golf: zijn schade (gkSchadeOp)
   let raak = false;
   const isl = [islotKleiT, islotDubbelT, critNu]; islotKleiT = 0; islotDubbelT = 0; islotGastX2 = !!m.x2; critNu = !!m.x2;   // ISLOT
@@ -100529,7 +100681,7 @@ function mpcTrefferVanGast(m){
       else MPC_ORIG.enemyTakeHit(o);
     } else if (MPC_ORIG[m.f]) raak = MPC_ORIG[m.f](o, ...(m.g || []));
     if (raak && atkStok && m.a === 'bandieten') stokTreffer(o, o.x, 0, undefined, 'gevolg');   // de reeks, het wankelen en de stun
-  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; mpcWisselUit(); }
+  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; mpcWisselUit(); }
 }
 // de host krijgt stof van gast m.p in de ogen van een vijand: met de stand van die gast (hij wankelt van hem weg), en
 // alleen als die vijand bij de host ook te verblinden is (STOF_SOORTEN, mag). De blindheid gaat met de stand mee terug
@@ -100867,7 +101019,7 @@ function mpcMaak(sp, x, side, base){
   }
   if (sp.k === 'chaser'){ const b = makeBandiet(x, side, false, false, true, false, false, null, 'as'); b.base = base; bandieten.push(b); return b; }
   if (sp.k === 'schildman'){ const m = makeSchildman(x, side, h ? 'moeilijk' : 'makkelijk'); m.base = base; if (!h) m.tint = SCHB_TINT.makkelijk; schildmannen.push(m); return m; }
-  if (sp.k === 'kooiman'){ const k = makeKooiman(x, side, h, h); k.base = base; k.vogelGedaan = true; kooimannen.push(k); return k; }
+  if (sp.k === 'kooiman'){ const k = makeKooiman(x, side, false, true); k.base = base; k.vogelGedaan = true; kooiKapotZet(k); kooimannen.push(k); return k; }   // Co-op: de standaard-kooiman, zijn kooi breekt (KOOI_BANG)
   if (sp.k === 'zweepman'){ const m = makeZweepman(x, side, false); m.base = base; zweepmannen.push(m); return m; }
   if (sp.k === 'kruisboog'){ const m = makeKruisboog(x, side); m.base = base; m.hoorn = !!h; if (h) hyLoad(); kruisbogen.push(m); return m; }
   return null;
@@ -101460,6 +101612,7 @@ function mpCoopOntvang(m){
   if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o, m.p); } return true; }
   if (m.t === 'tk'){ if (!pvp.host) tlogKillGast(m); return true; }   // de host: mijn treffer doodde hem (TLOG)
   if (m.t === 'stofR'){ if (pvp.host) mpcStofVanGast(m); return true; }
+  if (m.t === 'kooiRol'){ if (pvp.host) mpcKooiRolVanGast(m); return true; }   // een gast rolde tegen een kooiman (kooiRolTegen)
   if (m.t === 'blokH'){ const o = !pvp.host && bandieten.find(v => v.mpId === m.id);   // de host ving zijn klap al op mijn blok
     if (o && !(o.mpBlokT > pvpNu() - 0.6) && stokAan()){   // nog niet zelf gevangen: het gevoel van het blok alsnog, en de counter open
       o.mpBlokT = pvpNu(); o.hitUsed = true;
