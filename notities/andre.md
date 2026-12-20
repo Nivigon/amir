@@ -71,7 +71,7 @@ terug. Landing, dan opstaan, dan vechthouding.
 
 - De drempels voor de schildschade (na hoeveel klappen welke stand) en hoe het in het spel komt: samen met Tom.
 - De overgave: hij gooit zijn schild neer en biedt op beide knieën zijn wapen aan met twee gestrekte armen (Grok, nog te
-  maken; een eerste knielpose staat in Grok, 2b527c6f).
+  maken; een eerste knielpose staat in Grok: https://grok.com/imagine/post/2b527c6f-9e7c-464c-8642-ddd44feaef82).
 - De schildmuur in multiplayer (schild in de grond, verder met alleen de mace) en het roepen van twee collega's: idee.
 - Of hij zijn mace ooit gebruikt.
 

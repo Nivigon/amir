@@ -99,4 +99,4 @@ en om op terug te vallen. Wat welke animatie werd: notities/andre.md en `claude/
 | Andre_vechthouding_clip_cd63a71b.mp4 | https://grok.com/imagine/post/cd63a71b-f266-4251-8d09-a6d192291f7d |
 | Andre_wapens_pakken_clip_e23a881d.mp4 | https://grok.com/imagine/post/e23a881d-a198-416c-8074-6088a68c650b |
 
-Niet gevonden in Grok: de klapclip van Geraakt (1a12bd3a); `Andre_geraakt_klap_waarschijnlijk_fb97a02b.mp4` is waarschijnlijk dezelfde of een broertje.
+Niet gevonden in Grok: de klapclip van Geraakt (in de oude notities alleen kort genoteerd als 1a12bd3a, de volledige ID staat nergens); `Andre_geraakt_klap_waarschijnlijk_fb97a02b.mp4` is waarschijnlijk dezelfde of een broertje.
