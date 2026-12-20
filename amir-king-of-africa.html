@@ -36204,7 +36204,7 @@ spearBtn.onclick = () => { toggleSpear(); cv.focus(); };
 // E, van het toetsenbord en van de knop op de telefoon: eerst de deur uit, anders de speer
 // (en daarin gaat een skelet met een speer weer voor). Zo doen ze altijd hetzelfde.
 function eDruk(){ if (dead) return;   // wie dood ligt (Co-op, wachtend op de revive) pakt niets op: geen speer, geen rek, geen kist
-  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || losTasE() || holstamGatE() || kivTempelE() || shaniE() || jasE() || heistKistE() || wcE() || wachtPoortE() || amE() || mtE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
+  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || losTasE() || holstamGatE() || kivTempelE() || shaniE() || jasE() || heistKistE() || wcE() || rmE() || wachtPoortE() || amE() || mtE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
 // ligt er iets voor E dat voor de stadstrap gaat: een executie, een skelet, een losse speer of de eerste speer in de grond
 function eSpeerIets(){ return !!exeBij() || !!skeletBij() || !!gaapSpeerBij() || !!losBij() || spearNear(); }
 // Is er iets om E voor te gebruiken? Dan staat de E-knop op de telefoon erbij.
@@ -45961,6 +45961,7 @@ function binnenEBij(px = world){
         return { soort: 'in', x: dm.cx, h: vloer, gevel: d.gevel, v, doel: { x: d.deur - 70, h: binnenVloer(d.deur - 70, h), face: -1 } };
       }
     }
+    const hutIn = rmHutInBij(world, ph); if (hutIn) return hutIn;   // de markt van The Raid: E bij de deur van de hut van Duka of Bibi Shani (RM)
     return kvoorEBij(world);                   // de kelder van voren: in, of rammelen (KVOOR)
   }
   if (hier.winkel && hier.winkel.geheim && winkelGeheim.achter && winkelImgs && winkelKlaar()){   // achter de toonbank: het doek naar de achterkamer
@@ -45976,7 +45977,8 @@ function binnenEBij(px = world){
   if (hier.winkel && !(hier.winkel === kiv.w && kivToonbankDicht()) && world - hier.winkel.x < WINKEL.eBij && Math.abs(ph - binnenVloer(world, 0)) < 12)   // voor de toonbank: de winkel (zie "de winkel"); zolang Kivuli er is niet
     return { soort: 'winkel', x: hier.winkel.x + 40, h: 0 };
   const wC = hier.winkel && !(pvp && pvp.dw) && mpcWs();         // de winkel van Co-op: E bij de deur naar de straat is Ready (WK_DEUR)
-  if (wC && wC.inWinkel && !wcNu()) for (const d of (hier.sierDeuren || []))
+  const hutUit = rmHutUitBij(hier, world, ph); if (hutUit) return hutUit;   // de markt van The Raid: de deur van de kamer brengt je terug voor de hut (RM)
+  if (wC && wC.inWinkel && !wcNu() && !rmNu()) for (const d of (hier.sierDeuren || []))
     if (Math.abs(world - d.x) < V && Math.abs(ph - binnenVloer(world, 0)) < 12) return { soort: 'klaar', x: d.x, h: 0 };
   const kvUit = kvoorUitBij(hier, world); if (kvUit) return kvUit;   // de kamer achter de kelder van voren (KVOOR)
   for (const q of binnenDeuren(hier)){
@@ -48352,6 +48354,7 @@ function drpLoopStap(dt){
 // DRP.zie Amir van x staat; 'dorp' als er wel een in het dorp of op de wal is maar verder weg (dan is het niet rustig)
 function drpGevaar(x){
   if (volkStad() && !level.raid) return null;          // de stad (Stad 18): vredig, ze schrikken nooit
+  if (rmNu()) return null;                              // de markt van The Raid (RM): de bandieten zijn weg, ook met de poort kapot komen ze naar buiten
   const w = raidWal(); if (!w || !(w.hp > 0)) return 'binnen';
   if (typeof MPC_LIJSTEN === 'undefined') return null;
   const S = RAID.stuk.wal, { l, r } = raidLR(w, S, 0, S.w, nowScale()), hoog = DRP.wal * CHAR_H, R = DRP.zie * CHAR_H * nowScale();
@@ -48854,7 +48857,7 @@ function kindReset(){
   const sbPad = { r: world + KIND.pad, l: world - KIND.pad };
   const P = level && level.kind && level.kind.pad ? level.kind.pad : sbPad;
   const x = level && level.kind && level.kind.x != null ? level.kind.x : (sandbox ? world + 0.6 * KIND.pad : (P.r + P.l) / 2);
-  kind = { x, h: terrainH(x), dir: -1, anim: 'ren', fr: 0, t: 0, act: 'ren', renT: kindTus(KIND.rennen), wacht: 0, sbPad,
+  kind = { a: level && level.kind && level.kind.markt ? 0 : 1, x, h: terrainH(x), dir: -1, anim: 'ren', fr: 0, t: 0, act: 'ren', renT: kindTus(KIND.rennen), wacht: 0, sbPad,
            xfImg: null, xfFlip: false, xfT: 0, syncT: 0, lachDit: false, gelachen: false, vang: false, vl: null, rond: null };
 }
 const kindTus = a => a[0] + Math.random() * (a[1] - a[0]);
@@ -48914,6 +48917,12 @@ function kindStap(dt){
   kindVuurLicht.length = 0;
   if (!kindAan()){ kind = null; return; }
   if (kindBed() && (!kind || !kindInBeeld())){ kind = null; return; }   // naar bed, maar niet voor je ogen
+  if (level && level.kind && level.kind.markt){       // The Raid: alleen tijdens de markt (RM); hij komt en gaat met een fade
+    const aan = !!rmNu();
+    if (!aan && (!kind || kind.a <= 0)){ kind = null; return; }
+    if (!kind) kindReset(); if (!kind) return;
+    kind.a = aan ? Math.min(1, kind.a + dt / RM.inUit) : Math.max(0, kind.a - dt / RM.inUit);
+  }
   if (!kind) kindReset(); if (!kind || dt <= 0) return;
   const baas = kindBaas();
   if (kind.xfT > 0) kind.xfT = Math.max(0, kind.xfT - dt);
@@ -48959,7 +48968,11 @@ function kindSyncStap(dt){
 }
 // tekenen: met de dorpsfiguren (na de waterdraagster), achter de personages. De clips kijken naar links: naar rechts gespiegeld.
 function kindTeken(groundY, scale, cx){
-  if (!kind) return;
+  if (!kind || !(kind.a > 0.01)) return;
+  ctx.save(); ctx.globalAlpha *= kind.a;              // a: op The Raid komt en gaat hij met de markt (RM)
+  try { kindTekenIn(groundY, scale, cx); } finally { ctx.restore(); }
+}
+function kindTekenIn(groundY, scale, cx){
   const fr = (kindImgs[kind.anim] || [])[kind.fr]; if (!imgReady(fr)) return;
   const A = CHAR_H * scale, ks = CHAR_H * scale * KIND.tall / KIND.fig;
   const nx = cx + (kind.x - world), voet = groundY - kind.h * scale + 0.02 * A;
@@ -48973,7 +48986,7 @@ function kindTeken(groundY, scale, cx){
   ctx.restore();
   // het licht op hem (PLICHT): de zon of de maan, een fakkel of lamp, en zijn eigen vuurvliegje (kindVuurLicht)
   const fl = kind.dir > 0, lw = KIND.w * ks, lx = fl ? nx + KIND.ax * ks - lw : nx - KIND.ax * ks;
-  persLicht(fr, lx, voet - KIND.ground * ks, lw, KIND.h * ks, fl, kind.x, kind.h, KIND.tall * A, groundY, scale, cx);
+  persLicht(fr, lx, voet - KIND.ground * ks, lw, KIND.h * ks, fl, kind.x, kind.h, KIND.tall * A, groundY, scale, cx, kind.a);
   const v = kind.vl;                                  // de vlinder (of 's nachts het vuurvliegje), voor zijn hand
   if (v && v.vuur){
     if (kind.rond) for (const r of kind.rond) vuurTeken(cx + (r.x - world), groundY - r.h * scale - r.dy * ks, scale, r.g, 0.8);
@@ -48982,7 +48995,7 @@ function kindTeken(groundY, scale, cx){
       if (o.i === 0 && (v.fase === 'hand' || v.fase === 'klap')) vuurTeken(vx, vy, scale, o.g * v.a, 2.6, true);   // de gloed door zijn vingers, op zijn gezicht
       else vuurTeken(vx, vy, scale, o.g * v.a, 1);
     }
-  } else if (v && v.a > 0.01){ ctx.save(); ctx.globalAlpha = v.a; vlinderTeken(ctx, v, cx + (v.x - world), voet - v.dy * ks, scale * KIND.vl.schaal); ctx.restore(); }
+  } else if (v && v.a > 0.01){ ctx.save(); ctx.globalAlpha *= v.a; vlinderTeken(ctx, v, cx + (v.x - world), voet - v.dy * ks, scale * KIND.vl.schaal); ctx.restore(); }
 }
 // een vuurvliegje: een gebakken gloed (kindGloed) opgeteld bij het beeld, met een klein kernstipje; g de sterkte (0 tot 1),
 // m de maat; verstopt: alleen de zachte gloed, geen kern (het zit tussen zijn handen)
@@ -48998,7 +49011,7 @@ function kindGloed(){
 function vuurTeken(x, y, scale, g, m, verstopt){
   if (g <= 0.01) return;
   const A = CHAR_H * scale, R = KIND.vuur.r * A * m * (0.8 + 0.3 * g);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, g) * (verstopt ? 0.8 : 1);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= Math.min(1, g) * (verstopt ? 0.8 : 1);
   ctx.drawImage(kindGloed(), x - R, y - R, 2 * R, 2 * R);
   ctx.restore();
   if (verstopt) return;
@@ -49492,18 +49505,22 @@ function wachtTeken(groundY, scale, cx){
     const fr = (wachtImgs[w.anim] || [])[w.fr]; if (!imgReady(fr)) continue;
     const q = w.q, nx = cx + (q.x - world);
     if (nx < -W || nx > W / viewZoom() + W) continue;
-    const vloer = (q.y || 0) + terrainH(q.x), voet = groundY - vloer * scale + 0.02 * A;
+    const vloer = (q.y || 0) + terrainH(q.x), voet = groundY - vloer * scale + 0.02 * A, al = q.a != null ? q.a : 1;   // a: de wacht van de markt komt en gaat (RM)
+    if (al <= 0.01) continue;
+    ctx.save(); ctx.globalAlpha *= al;
     zonEllips(nx, voet, 0.22 * A, 0.026 * A, 1, WACHT.tall * A, q.x, vloer);   // ZON_ELLIPS: schuift mee van de zon (of de maan) af
-    ctx.save();
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha *= al;
     const f = w.fNu != null ? w.fNu : !!q.f;          // betrapt: naar wie hij slaat (wachtBetrap)
     ctx.translate(nx, voet); if (f) ctx.scale(-1, 1);
-    const teken = (im, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.drawImage(im, -WACHT.ax * k, -WACHT.ground * k, WACHT.w * k, WACHT.h * k); ctx.restore(); };
+    const kl = im => q.kleur != null ? wachtKleur(im, q.kleur) : im;   // de wacht van de markt in de kleur van Ndarakwe (RM)
+    const teken = (im, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.drawImage(kl(im), -WACHT.ax * k, -WACHT.ground * k, WACHT.w * k, WACHT.h * k); ctx.restore(); };
     teken(fr, 1);
     if (w.xfT > 0 && w.xfImg) teken(w.xfImg, w.xfT / WACHT.xf);      // de crossfade van de vorige set
     ctx.restore();
     // het licht op hem (PLICHT): de zon of de maan, een fakkel of een raam legt een lichtrand op zijn kant
     const lw = WACHT.w * k, lx = f ? nx + WACHT.ax * k - lw : nx - WACHT.ax * k;
-    persLicht(fr, lx, voet - WACHT.ground * k, lw, WACHT.h * k, f, q.x, vloer, WACHT.tall * A, groundY, scale, cx);
+    persLicht(fr, lx, voet - WACHT.ground * k, lw, WACHT.h * k, f, q.x, vloer, WACHT.tall * A, groundY, scale, cx, al);
   }
 }
 // ---- Bibi Shani, de kruidenvrouw (Tom, 19-12-2026; notities/shani.md) ----
@@ -49512,7 +49529,8 @@ function wachtTeken(groundY, scale, cx){
 // knikkerzak (regel 16, shaniHostStap) en stuurt hij ({t:'shani'}): op Ishmul (en de varianten met de Water Court) alleen
 // in de Water Court, nooit in het deel waar gevochten wordt: in haar huis (gevel 3, het losse huis vooraan, met E naar
 // binnen), lopend over het hof, bij de poortwacht (gespiegeld naar hem toe, pratend) of bij Duka als Kivuli er niet is; op The
-// Dye Yard en The Raid een op de drie winkelbezoeken bij Duka, nooit samen met Kivuli. De sandbox zet haar neer met de
+// Dye Yard een op de drie winkelbezoeken bij Duka, nooit samen met Kivuli; op The Raid bij elke markt in het dorp, afwisselend
+// in haar hut en wandelend (RM, shaniRmWissel). De sandbox zet haar neer met de
 // knoppen onder Bibi Shani (plek 'sb').
 // Clips (karakters/shani/, tools/shani_knip.py): idle (lus), praat (heen en terug), aanbieden (lus, rust op 0, 48, 106),
 // loop (lus op 0,8x, stop op een beeld met de voeten bij elkaar). Elke clip begint in de rusthouding: van de ene naar de
@@ -49556,8 +49574,8 @@ const SHANI = {
   poort: { dx: -1.0, praat: [6, 10], stil: [2.5, 4.5], wachtKans: [true, false] },   // dx: in Amir links van de poortwacht
   winkel: { dx: 400 },        // in de winkel: zo ver rechts van de toonbank (winkel.x), aan de klantkant
   huis: { gevel: 3, kamer: { r: -29400, l: -30900 }, dx: 600 },   // haar kamer: na de kelder (WC.kelder) en voor de arena (ARN_COOP, vanaf -31000), en waar ze staat vanaf links
-  // de knikkerzakken (regel 16): in de Water Court per bezoek, en in de winkel van The Dye Yard en The Raid
-  zak: { wc: ['huis', 'dorp', 'poort', 'duka'], winkel: [true, false, false] },
+  // de knikkerzakken (regel 16): in de Water Court per bezoek, in de winkel van The Dye Yard, en op de markt van The Raid
+  zak: { wc: ['huis', 'dorp', 'poort', 'duka'], winkel: [true, false, false], rm: ['huis', 'dorp'] },   // rm: waar ze begint op de markt van The Raid (RM), daarna wisselt ze af
   naam: { tekst: 'Bibi Shani', kleur: '#e8b04a' },
   frames: null
 };
@@ -49693,6 +49711,7 @@ function shaniV(){ const A = SHANI.anims.loop; return SHANI.pas * (CHAR_H * nowS
 function shaniKaart(){
   if (typeof pvp === 'undefined' || !pvp || !pvp.coop || pvp.coop.ep || pvp.dw || !pvp.regels || !level) return null;
   if (wcKaart()) return 'ishmul';
+  if (rmKaart()) return 'raid';                       // The Raid: de markt in het dorp (RM)
   const k = pvp.regels.kaart;
   if ((k === 'dye' && level.name === MP_COOP_LEVEL.name) || (k === 'raid' && level.name === MP_RAID_LEVEL.name)) return 'winkel';
   return null;
@@ -49703,6 +49722,7 @@ function shaniPoortQ(){ const L = (level && level.stadswachten) || []; return L.
 // de deur van haar huis op straat: { x, h } of null
 function shaniDeur(){
   const b = shaniKamer(); if (!b) return null;
+  if (b.hut) return rmHutDeur(b.hut);                 // The Raid: haar kamer hoort bij een hut (RM)
   const d = { gevel: b.gevel, verdieping: 0 }, sc = nowScale(), dm = stadDeurMaat(d, sc); if (!dm) return null;
   const v = stadDeurVloer(d, sc); return { x: dm.cx, h: v !== null ? v : dm.vloer };
 }
@@ -49723,7 +49743,7 @@ function shaniPlaats(plek){
   if (plek === 'huis'){ const b = shaniKamer(); if (!b) return null; const x = b.l + SHANI.huis.dx; return { x, h: binnenVloer(x, 0), flip: true }; }   // naar de deur toe
   if (plek === 'duka'){ const b = shaniWinkel(); if (!b) return null; const x = b.winkel.x + SHANI.winkel.dx; return { x, h: binnenVloer(x, 0), flip: false }; }   // naar de toonbank
   if (plek === 'poort'){ const q = shaniPoortQ(); if (!q) return null; const x = q.x + SHANI.poort.dx * A; return { x, h: (q.y || 0) + terrainH(x), flip: true }; }   // gespiegeld naar hem toe
-  if (plek === 'dorp'){ const d = shaniDeur(), P = SHANI.dorp.pad, x = d ? d.x : (P.l + P.r) / 2; return { x, h: terrainH(x), flip: false }; }   // ze komt haar huis uit
+  if (plek === 'dorp'){ const d = shaniDeur(), P = shaniDorpPad(), x = d ? d.x : (P.l + P.r) / 2; return { x, h: terrainH(x), flip: false }; }   // ze komt haar huis uit
   if (plek === 'sb' && shani.sb) return { x: shani.sb.x, h: binnenVloer(shani.sb.x, shani.sb.h + 1), flip: !!shani.sb.flip };
   return null;
 }
@@ -49750,7 +49770,7 @@ function shaniHostStap(dt){
   const K = shaniKaart();
   if (!K){ if (shani.plek && shani.plek !== 'sb') shaniNaar(null); shani.ctx = ''; return; }
   const C = pvp.coop;
-  const ctx = (C.inWinkel ? (K === 'ishmul' ? (wcNu() ? 'wc' : 'geen') : 'winkel') : 'straat') + ':' + C.ronde;
+  const ctx = (C.inWinkel ? (K === 'ishmul' ? (wcNu() ? 'wc' : 'geen') : K === 'raid' ? (rmNu() ? 'rm' : 'geen') : 'winkel') : 'straat') + ':' + C.ronde;
   if (ctx !== shani.ctx){
     shani.ctx = ctx;
     let p = null;
@@ -49760,14 +49780,29 @@ function shaniHostStap(dt){
       if (p === 'duka' && (C.winkelKiv || kiv.aan)) p = 'poort';
     }
     else if (ctx.startsWith('winkel')) p = !(C.winkelKiv || kiv.aan) && shaniZak('winkel', SHANI.zak.winkel) ? 'duka' : null;
+    else if (ctx.startsWith('rm')){ p = shaniZak('rm', SHANI.zak.rm); shani.rmT = shaniRnd(RM.shaniWissel[0], RM.shaniWissel[1]); }   // de markt van The Raid: elk bezoek, in haar hut of in het dorp
     shaniNaar(p); shani.syncT = 0;
     if (p) shaniBezoek(!!(C.winkelKiv && !C.winkelKiv.duka));   // haar voorraad voor dit bezoek; komt Duka niet na Kivuli, dan ook een kalebas
   }
+  if (ctx.startsWith('rm')) shaniRmWissel(dt);
   if ((shani.syncT -= dt) <= 0){
     shani.syncT = SHANI.dorp.sync;
     const p = shani.naar !== undefined ? shani.naar : shani.plek;
     pvpZend({ t: 'shani', p: p || 0, x: Math.round(shani.x), d: shani.dir, w: shani.plek === 'dorp' && shani.anim === 'loop' ? 1 : 0 });
   }
+}
+// de markt van The Raid (RM): de host laat haar afwisselen tussen haar hut en het dorp, om de RM.shaniWissel s. Uit haar
+// hut gaat ze pas als er niemand in haar kamer staat (anders zou ze hem naar buiten zetten, shaniBinnenUit), en niet midden
+// in een gesprek of met het amulet
+function shaniRmWissel(dt){
+  if (shani.naar !== undefined || (shani.plek !== 'dorp' && shani.plek !== 'huis') || shani.gesprek || shani.am || shaniWaar.mijnUI) return;
+  if ((shani.rmT -= dt) > 0) return;
+  if (shani.plek === 'huis'){
+    const b = shaniKamer(), xs = pvp.spelers.map(p => p === pvp.mij ? world : (pvpAnderNu(p) ? pvpAnderNu(p).x : 0));
+    if (b && xs.some(x => x <= b.r && x >= b.l)){ shani.rmT = 3; return; }
+  }
+  shani.rmT = shaniRnd(RM.shaniWissel[0], RM.shaniWissel[1]);
+  shaniNaar(shani.plek === 'huis' ? 'dorp' : 'huis');
 }
 // een gast: wat de host zegt
 function shaniNetIn(m){
@@ -49882,8 +49917,10 @@ function shaniLoopNaar(dt, x){
 }
 // het hof van de Water Court (dorp): heen en weer tussen pad.l en pad.r, aan elk eind even staan, en soms halverwege (knikkerzak); staat er
 // iemand bij haar, dan blijft ze staan en kijkt ze hem aan
+// waar ze in het dorp wandelt: het hof van de Water Court, of op The Raid het dorp (RM)
+function shaniDorpPad(){ return shaniKaart() === 'raid' ? RM.shaniPad : SHANI.dorp.pad; }
 function shaniDorpStap(dt, pad){
-  const P = pad || SHANI.dorp.pad, bij = shaniTegenJou() ? world : shaniIemandBij();
+  const P = pad || shaniDorpPad(), bij = shaniTegenJou() ? world : shaniIemandBij();
   shaniBoosKind(dt);
   if (shaniVarBezig()){ shaniAnimStap(dt); shani.staanT = Math.max(shani.staanT, 0.4); return; }   // een variatie (of boos): eerst afmaken
   if (bij != null){
@@ -80840,7 +80877,7 @@ function loop(now){
   if (dt > 0){ drpStap(dt); drpSyncStap(dt); }      // de dorpeling met de zak in het dorp van The Raid (DRP)
   if (dt > 0){ wdStap(dt); wdSyncStap(dt); }        // de waterdraagster voorin het dorp (WD)
   if (dt > 0){ kindStap(dt); kindSyncStap(dt); }    // het kind met de vlinder (KIND)
-  if (dt > 0) wachtStap(dt);                      // de stadswacht van Ishmul (WACHT)
+  if (dt > 0){ rmStap(dt); wachtStap(dt); }       // de stadswacht van Ishmul (WACHT), en die van de markt van The Raid (RM)
   if (dt > 0) shaniStap(dt);                      // Bibi Shani, de kruidenvrouw (SHANI)
   if (dt > 0) amStap(dt);                         // de arenameester van Stad 19 (AM)
   andreStap(dt);                                  // Andre spelen in plaats van Amir (ANDRE, Stad 19); ook bij dt 0 voor de knop
@@ -81021,7 +81058,7 @@ function loop(now){
   aanvKlem();                                      // niet langs het dichte hek van een eindpoort (zie "de aanvoerder")
   toegangStap(dt);                                 // de toegangspoort: dicht tegenhouden, open onder de boog het level uit (TOEGANG)
   stadLuifelKlem(dir, dt);                         // de doeken: met allebei je voeten in de kuil, aan de muurkant loop je er niet af
-  if (pvp && pvp.coop){ hinderKlem(); leibandKlem(); wcKlem(halfWNow); wcRandStap(dt); }   // Co-op: niet langs een hinderlaag voor het hele team er is, en niet te ver van elkaar
+  if (pvp && pvp.coop){ hinderKlem(); leibandKlem(); wcKlem(halfWNow); rmKlem(); wcRandStap(dt); }   // Co-op: niet langs een hinderlaag voor het hele team er is, en niet te ver van elkaar
   updateArena();
   checkTips();
   updateTut(dt);
@@ -81765,6 +81802,7 @@ function loop(now){
     kindTeken(groundY, scale, cx);                 // het kind met de vlinder (KIND): op dezelfde laag
     wachtTeken(groundY, scale, cx);                // de stadswacht (level.stadswachten, WACHT): op dezelfde laag
     shaniTeken(groundY, scale, cx); shaniDeurTeken(groundY, scale, cx);   // Bibi Shani (SHANI): op dezelfde laag, en het wolkje bij haar deur
+    if (pvp && pvp.coop) rmTeken(groundY, scale, cx);   // de markt van The Raid (RM): de naambordjes boven de hutten en het wolkje van de wacht
     amTeken(groundY, scale, cx);                   // de arenameester (Stad 19, AM): op dezelfde laag
     andreTeken(groundY, scale, cx);                // Andre, als je hem speelt (ANDRE, Stad 19)
     mtTeken(groundY, scale, cx);                   // Martine en de mist achter haar, als ze achter Amir staat (MT)
@@ -85119,7 +85157,7 @@ function readLevel(txt){
            // de kelder van voren met de aanbouw (KVOOR): {gevel}, het huis waar hij rechts tegenaan staat
            kelderVoor: o.kelderVoor && Number.isFinite(Number(o.kelderVoor.gevel)) ? { gevel: Number(o.kelderVoor.gevel), ...(o.kelderVoor.proef ? { proef: true } : {}) } : undefined,   // proef: het testlevel (Stad 21)
            // het kind met de vlinder (KIND): {pad: {r, l}, x}
-           kind: o.kind && o.kind.pad ? { pad: { r: Number(o.kind.pad.r), l: Number(o.kind.pad.l) }, ...(o.kind.x != null ? { x: Number(o.kind.x) } : {}) } : undefined,
+           kind: o.kind && o.kind.pad ? { pad: { r: Number(o.kind.pad.r), l: Number(o.kind.pad.l) }, ...(o.kind.x != null ? { x: Number(o.kind.x) } : {}), ...(o.kind.markt ? { markt: true } : {}) } : undefined,   // markt: alleen tijdens de markt van The Raid (RM)
            // Martine, de gifvrouw (MT, alleen de designer): {x, l, r}, haar plek en de kamer om haar heen
            martine: o.martine && o.martine.x != null ? { x: Number(o.martine.x), ...(o.martine.l != null ? { l: Number(o.martine.l) } : {}), ...(o.martine.r != null ? { r: Number(o.martine.r) } : {}) } : undefined,
            // dorpsdecor: id uit het VILLAGE-register, x in de wereld, flip en depth (0..1)
@@ -85273,6 +85311,7 @@ function readLevel(txt){
              ...(Array.isArray(b.sierDeuren) ? { sierDeuren: b.sierDeuren.map(q => ({ x: Number(q.x), ...(q.gordijn ? { gordijn: String(q.gordijn) } : {}) })) } : {}),   // de deur die je alleen ziet
              ...(b.kelderVoor ? { kelderVoor: true } : {}),   // de kamer achter de kelder van voren (KVOOR)
              ...(b.shani ? { shani: true } : {}),             // het huis van Bibi Shani: de deur alleen als zij thuis is (SHANI)
+             ...(b.hut ? { hut: String(b.hut), hutDeur: Number(b.hutDeur) } : {}),   // The Raid: de kamer hoort bij een hut (level.props), hutDeur de deur binnen (RM)
              ladders: (b.ladders || []).map(q => ({ x: Number(q.x), van: Number(q.van) || 0, naar: Number(q.naar) || 0, f: !!q.f })),
              // de winkel en de planken (zie "de winkel"); zonder deze regels vielen ze bij setLevel weg
              winkel: b.winkel ? { x: Number(b.winkel.x), seed: b.winkel.seed != null ? Number(b.winkel.seed) : undefined, koopman: b.winkel.koopman !== false,
@@ -100484,8 +100523,29 @@ const MP_ISHMUL_KV_LEVEL = (() => {
 // rechts naar links het bandietenkamp (twee tenten, drie kooien met een hyena, een bandiet en een slang), de vlakte waar het
 // team begint, de spawnrots met de kei voor de linkeropening, de dorpsmuur met de poort (zeven levens, de kar ervoor om op de
 // muur te komen), het dorp met de put en drie hutten, de tempel, en het huis van het dorpshoofd aan het einde. De vijanden komen uit de tenten,
-// de rots en de kooien (raidSpawnPlek), niet uit deuren; de winkel is de winkelkamer van Co-op, ver van de map, zoals
-// bij Ishmul. De instellingen per map staan in MPC_KAARTEN.raid
+// de rots en de kooien (raidSpawnPlek), niet uit deuren; de winkel is de markt in het dorp (RM, sinds 20-12-2026): Duka en
+// Bibi Shani in twee hutten, hun kamers ver van de map. De instellingen per map staan in MPC_KAARTEN.raid
+// de maten en teksten van de markt (RM) staan hier, want MP_RAID_LEVEL gebruikt ze al bij het laden; de code staat in het
+// blok "de markt van The Raid" bij de Water Court
+const RM = {
+  hutDuka: 'hut_koepel_groot', hutShani: 'hut_koepel_hoog',   // de hutten (level.props) van Duka en Bibi Shani; hun deur uit WD.deur
+  wacht: 0.85,         // de wacht staat zoveel Amir links van de wal (in het dorp), naar de poort gekeerd; verder naar links stond hij onder het springdoek bij de put
+  grens: 0.5,          // wie in het dorp is komt niet verder naar rechts dan zoveel Amir links van de wal
+  praat: 0.9, vraag: 3,
+  aftel: 10,           // s van de laatste Ready tot de volgende ronde (in plaats van de pauze uit de regels)
+  inUit: 0.6,          // s: zo snel komt de wacht (en het kind) en gaat hij weer
+  kleur: 8,            // de wacht in de kleur van Ndarakwe: het blauwgroen van zijn sjaal, sjerp en mantel wordt deze tint (graden, wachtKleur)
+  shaniPad: { r: -7500, l: -9900 },   // Bibi Shani wandelt door het dorp, tussen de wacht en de tempel
+  shaniWissel: [22, 38],              // s tot ze van haar hut naar het dorp gaat of andersom
+  tekst: {
+    kop: 'The raiders fall back',
+    open: 'Duka and Bibi Shani open their doors in Ndarakwe. Head to the village',
+    hint: 'Ready? Talk to the guard at the gate',
+    duka: "Duka's Wares", dukaE: 'Duka is open. Press E', shani: 'Bibi Shani'   // de bordjes boven de deuren (rmTeken)
+  },
+  bord: 1.75,          // het bordje boven de deur van een hut: zoveel Amir boven de grond
+  dukaKleur: '#f0c070'
+};
 const MP_RAID_LEVEL = (() => {
   const lv = {
     name: 'Co-op: The Raid on Ndarakwe',
@@ -100515,6 +100575,7 @@ const MP_RAID_LEVEL = (() => {
             // de bandieten op zijn deur, en valt die, dan is het potje verloren (raidDoelStuk, op verzoek 3-12-2026)
             {k: 'huis', x: -12900} ],
     raidVolk: true,                                  // de dorpeling met de zak loopt door het dorp zolang de poort heel is (DRP)
+    kind: { pad: { r: -7700, l: -9900 }, x: -8600, markt: true },   // het kind rent alleen tijdens de markt door het dorp (RM, KIND)
     rechtsWall: -1060,                               // de rechtergrens: de voorkant van de voorgrondtent (ook bovenop de kooi)
     tempels: [ {x: -10350} ],
     // de kooien gaan open als er een vijand van die soort uit moet (open: 'mpc'), met het deurtje naar de vlakte
@@ -100547,6 +100608,15 @@ const MP_RAID_LEVEL = (() => {
   lv.binnen = JSON.parse(JSON.stringify(MP_COOP_LEVEL.binnen));
   const AK = MPC_ACHTERKAMER;
   lv.binnen[0].winkel.geheim = { naar: AK.plek };
+  // de markt (RM, 20-12-2026): de winkelkamer hoort bij de grote koepelhut; zijn deur (de sierdeur) brengt je daar terug
+  lv.binnen[0].hut = RM.hutDuka; lv.binnen[0].hutDeur = MPC_WINKEL_KAMER.deur;
+  // de kamer van Bibi Shani achter de hoge koepelhut: dezelfde kruidenkamer als in Ishmul (SHANI.huis.kamer), met de deur rechts
+  const SK = SHANI.huis.kamer;
+  lv.binnen.push({ gevel: null, shani: true, hut: RM.hutShani, hutDeur: SK.r - 150, r: SK.r, l: SK.l,
+                   sierDeuren: [ { x: SK.r - 150 } ], ramen: [ { x: SK.r - 560, h: 420 } ], palen: [ { x: SK.l + 1060, h: 0 } ],
+                   planken: [ { x: SK.l + 300, h: 380, soort: 'touw', seed: 1931 }, { x: SK.l + 330, h: 250, soort: 'kaal', seed: 1932 },
+                              { x: SK.l + 900, h: 380, soort: 'kaal', seed: 1933 }, { x: SK.r - 900, h: 360, soort: 'touw', seed: 1934 },
+                              { x: SK.l + SHANI.huis.dx + SHANI.var.plank.dx, h: SHANI.var.plank.h, soort: SHANI.var.plank.soort, seed: SHANI.var.plank.seed } ] });
   lv.binnen.push({ gevel: null, r: AK.r, l: AK.l, ramen: [ { x: AK.l + 300, h: 420 }, { x: AK.r - 1100, h: 420 } ],
                    palen: [ { x: AK.r - 1550, h: 0 } ],
                    bogen: [ { x: AK.r - 140, naar: MPC_WINKEL_KAMER.toonbank + 150 } ],
@@ -101586,8 +101656,9 @@ function mpcSpelersKijk(){
 }
 function mpcVolgendeRonde(){
   const C = pvp.coop, R = pvp.regels.coop;
-  C.fase = 'wacht'; C.klok = R.pauze;
-  C.kivPauze = kivTempelRonde(R.pauze + KIV.tempel.pauzeExtra);   // The Raid: misschien komt Kivuli in deze pauze, die dan langer duurt
+  C.fase = 'wacht'; C.klok = C.rmNa ? RM.aftel : R.pauze;   // na de markt van The Raid: RM.aftel s (rmDicht)
+  C.rmNa = false;
+  C.kivPauze = kivTempelRonde(C.klok + KIV.tempel.pauzeExtra);   // The Raid: misschien komt Kivuli in deze pauze, die dan langer duurt
   if (C.kivPauze) C.klok += KIV.tempel.pauzeExtra;
   mpcBanner('Round ' + (C.ronde + 1) + ' in ' + Math.round(C.klok) + ' s', 2);
 }
@@ -102791,6 +102862,7 @@ function mpcWinkelIn(geheim, kv){
   invuln = Math.max(invuln, 1.5);
   mpcSperenTerug();
   if (wcKaart()) wcOpen(wasDood);                     // Ishmul: geen fade, de Water Court gaat open naast de straat (WC)
+  else if (rmKaart()) rmOpen(wasDood);                // The Raid: geen fade, de markt gaat open in het dorp (RM)
   else {
     const x = MPC_WINKEL_KAMER.plek[pvp.mij];
     stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: binnenVloer(x, 0), face: -1 }, T: MPC_WINKEL_WEG.fade, binnen: true };
@@ -102812,6 +102884,7 @@ function mpcWinkelBanner(){
   }
   const C = mpcWs(), ander = mpcWinkelAnderKlaar();
   if (C === pvp.coop && wcNu()){ wcBanner(); return; }   // de Water Court: zijn eigen regels
+  if (C === pvp.coop && rmNu()){ rmBanner(); return; }   // de markt van The Raid (RM)
   // op wie je wacht, bij naam (wie nog niet Ready is); zonder namen de oude woorden
   const nog = pvp.spelers.filter(p => p !== pvp.mij && !C.wkKlaar[p]).map(p => mpSpelerNoem(p));
   const wie = nog.length && !pvp.dw ? nog.join(' and ') : pvp.dw ? 'your opponent' : pvp.spelers.length > 2 ? 'your teammates' : 'your teammate';
@@ -102836,6 +102909,7 @@ function mpcWinkelUit(naarArena){                   // naarArena: de Water Court
   const r = wapenrekken[0]; if (r){ r.n = pvp.regels.coop.rek; r.uit = null; }
   if (naarArena){}                                    // de arena van Co-op: arnBinnen doet de Water Court dicht (ARN_COOP)
   else if (wcKaart()) wcDicht();                      // Ishmul: iedereen staat al op straat, de Water Court gaat dicht (WC)
+  else if (rmKaart()) rmDicht();                      // The Raid: iedereen staat al in het dorp, de markt gaat dicht (RM)
   else {
     const x = mpStarts()[pvpStartSlot()];
     stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: terrainH(x), face: pvpStartSlot() === 1 ? 1 : -1 }, T: MPC_WINKEL_WEG.fade, binnen: true };
@@ -103042,6 +103116,9 @@ function wcBordToon(){
     const C = pvp.coop, bk = [w.fase, w.in, w.arena, C.mijnKlaar, !!binnenBij(world), wcInIshmul(world), kiv.praat, kiv.weg, kivToonbankDicht(),
       pvp.spelers.map(p => (C.wkKlaar[p] ? 1 : 0) + (wcInIshmul(p === pvp.mij ? world : pvpAnderNu(p) ? pvpAnderNu(p).x : 0) ? 2 : 0)).join('')].join('|');
     if (bk !== wcBanSleutel){ wcBanSleutel = bk; wcBanner(); }
+  } else if (pvp && rmNu()){                         // de markt van The Raid: hetzelfde, met zijn eigen banner (RM)
+    const C = pvp.coop, r = C.rm, bk = ['rm', r.fase, r.in, C.mijnKlaar, !!binnenBij(world), pvp.spelers.map(p => C.wkKlaar[p] ? 1 : 0).join('')].join('|');
+    if (bk !== wcBanSleutel){ wcBanSleutel = bk; rmBanner(); }
   } else wcBanSleutel = '';
   let k = '';
   if (w && !dead){
@@ -103052,29 +103129,222 @@ function wcBordToon(){
     // in de Water Court en nog niet Ready: in wit bovenin dat Ready bij de guard is, met een pijl naar hem (niet in de winkel)
     else if (w.fase === 'open' && !pvp.coop.mijnKlaar && !winkelUIAan && !wcBijDorp()) k = !binnenBij(world) && world > WC.dorpX + 2 * CHAR_H * nowScale() ? 'hintL' : 'hint';   // bij de guard zegt hij het zelf
     else if (w.fase === 'terug' && !wcInIshmul(world)) k = 'terug';
-  }
+  } else if (pvp && rmNu() && !dead) k = rmBordK();  // de markt van The Raid (RM)
   if (k === wcBordSleutel) return;
   wcBordSleutel = k;
   let el = document.getElementById('wcbord');
   if (!el){ if (!k) return; el = document.createElement('div'); el.id = 'wcbord'; document.body.appendChild(el); }
-  el.classList.toggle('on', !!k); el.classList.toggle('links', k === 'terug' || k === 'hintL'); el.classList.toggle('hint', k === 'hint' || k === 'hintL');
+  el.classList.toggle('on', !!k); el.classList.toggle('links', k === 'terug' || k === 'hintL' || k === 'rmOpen' || k === 'rmHintL');
+  el.classList.toggle('hint', k === 'hint' || k === 'hintL' || k.startsWith('rmHint'));
   el.textContent = '';
   if (!k) return;
-  if (k === 'hint' || k === 'hintL'){
+  if (k === 'hint' || k === 'hintL' || k.startsWith('rmHint')){
     const sp = document.createElement('span'), i = document.createElement('i');
-    sp.textContent = 'Ready? Talk to the guard at the entrance';
-    i.textContent = k === 'hintL' ? '\u2190' : '';
+    sp.textContent = k.startsWith('rmHint') ? RM.tekst.hint : 'Ready? Talk to the guard at the entrance';
+    i.textContent = k === 'hintL' || k === 'rmHintL' ? '\u2190' : k === 'rmHintR' ? '\u2192' : '';
     el.append(sp, i); return;
   }
   const b = document.createElement('b'), sp = document.createElement('span'), i = document.createElement('i');
+  if (k === 'rmOpen'){ b.textContent = RM.tekst.kop; sp.textContent = RM.tekst.open; i.textContent = '\u2190'; el.append(b, sp, i); return; }
   b.textContent = k === 'open' ? 'The water court is open' : k === 'arena' ? 'The arena is calling' : 'Everyone is ready';
   sp.textContent = k === 'open' ? 'You must go' : k === 'arena' ? 'Ready? Talk to the guard at the arena gate' : 'Head back to Ishmul';
   i.textContent = k === 'open' || k === 'arena' ? '\u2192' : '\u2190';
   el.append(b, sp, i);
 }
+// ---- de markt van The Raid: de winkel in het dorp Ndarakwe (RM) ----
+// Op verzoek (Tom, 20-12-2026): op The Raid gaat het team voor de winkel niet meer met een fade naar de winkelkamer ver van
+// de map. De bandieten trekken zich terug, en in het dorp gaan Duka (in de grote koepelhut, de eerste na de poort) en Bibi
+// Shani (de hoge koepelhut; ze wisselt af tussen haar hut en een wandeling door het dorp, shaniHostStap) open. De map blijft
+// zoals hij was: de hutten en hun deuren (WD.deur) stonden er al, de kamers liggen ver van de map (level.binnen met hut).
+// Wie het dorp in komt (links van de wal) kan er niet meer uit tot iedereen Ready is (rmKlem). Ready zeg je bij een
+// stadswacht in de kleur van Ndarakwe (voorlopig, rol 'rm', vlak achter de poort, rmE zoals wcE). Is iedereen Ready, dan
+// gaat de markt dicht (wie nog in een hut is staat weer voor zijn deur) en begint de volgende ronde na RM.aftel s
+// (mpcVolgendeRonde). Het bord (#wcbord, rmBordK) zegt wat er gebeurt: de bandieten trekken terug, naar het dorp, en
+// zolang je nog niet Ready bent waar de wacht staat. Tijdens de markt rent het kind (KIND, level.kind.markt) door het dorp en
+// komen de dorpeling en de waterdraagster naar buiten, ook als de poort kapot is (drpGevaar)
+// RM (de maten en teksten) staat bij MP_RAID_LEVEL, want dat level gebruikt hem al bij het laden
+function rmKaart(){
+  return !!(pvp && pvp.coop && !pvp.coop.ep && !pvp.dw && pvp.regels && level && pvp.regels.kaart === 'raid' && level.name === MP_RAID_LEVEL.name);
+}
+function rmNu(){ return rmKaart() && pvp.coop.rm ? pvp.coop.rm : null; }
+// de linkerrand van de wal (in wereld): daar begint het dorp
+function rmWalL(){ const w = raidWal(); if (!w) return -6300; const S = RAID.stuk.wal; return raidLR(w, S, 0, S.w, nowScale()).l; }
+function rmGrens(){ return rmWalL() - RM.grens * CHAR_H * nowScale(); }
+// de deur van een hut (level.props, soort k): { x, h } in wereld, of null
+function rmHutDeur(k){
+  for (const p of (level && level.props) || []){
+    if ((p.kind || p.k) !== k || p.far || p.v) continue;
+    const fr = WD.deur[k], def = PROPS[k], im = propImg[k]; if (fr == null || !def || !im || !im.naturalWidth) return null;
+    const hh = CHAR_H * nowScale() * def.h * (p.scale || p.s || 1), pw = im.naturalWidth * hh / im.naturalHeight;
+    const x = p.x + ((p.flip || p.f) ? 0.5 - fr : fr - 0.5) * pw;
+    return { x, h: terrainH(x) };
+  }
+  return null;
+}
+// buiten: E bij de deur van een hut met een kamer (b.hut), zolang de markt open is (Bibi Shani: als zij thuis is)
+function rmHutInBij(px, hh){
+  const r = rmNu(); if (!r || r.fase !== 'open') return null;
+  for (const b of binnenLijst()){
+    if (!b.hut || (b.shani && !shaniHuisOpen())) continue;
+    const d = rmHutDeur(b.hut); if (!d) continue;
+    if (Math.abs(px - d.x) < BINNEN.vang && Math.abs(hh - d.h) < 12){
+      const x = b.hutDeur - 70;
+      return { soort: 'in', x: d.x, h: d.h, doel: { x, h: binnenVloer(x, 0), face: -1 } };
+    }
+  }
+  return null;
+}
+// binnen: de deur van de kamer brengt je terug voor de hut
+function rmHutUitBij(hier, px, hh){
+  if (!hier || !hier.hut || !rmNu()) return null;
+  if (!(Math.abs(px - hier.hutDeur) < BINNEN.vang && Math.abs(hh - binnenVloer(px, 0)) < 12)) return null;
+  const d = rmHutDeur(hier.hut); if (!d) return null;
+  return { soort: 'uit', x: hier.hutDeur, h: 0, doel: { x: d.x, h: d.h, face: 1 } };
+}
+// open (mpcWinkelIn): de wacht komt (rmStap), wie dood was staat op in het dorp, bij de wacht
+function rmOpen(wasDood){
+  const C = pvp.coop, A = CHAR_H * nowScale();
+  C.rm = { fase: 'open', in: false, wx: Math.round(rmWalL() - RM.wacht * A) };
+  rmZeg = null; rmVraag = 0;
+  if (wasDood){ const x = C.rm.wx - 1.2 * A; C.rm.in = true; stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: terrainH(x), face: 1 }, T: MPC_WINKEL_WEG.fade }; }
+}
+// dicht (mpcWinkelUit, iedereen Ready): wie nog in een kamer is staat weer voor de deur van zijn hut; bij de host wordt de
+// pauze naar de volgende ronde RM.aftel s (mpcVolgendeRonde)
+function rmDicht(){
+  const C = pvp && pvp.coop; if (!C) return;
+  C.rm = null; rmZeg = null; rmVraag = 0;
+  if (pvp.host) C.rmNa = true;
+  const b = binnenBij(world);
+  if (b && !dead){
+    const d = rmHutDeur(b.hut || RM.hutDuka);       // de achterkamer van het geheim hoort bij Duka
+    if (d) stadTrapFade = { t: 0, gewisseld: false, doel: { x: d.x, h: d.h, face: 1 }, T: BINNEN.fade, binnen: true };
+  }
+}
+// wie het dorp in is, komt niet meer voorbij de poort tot iedereen Ready is
+function rmKlem(){
+  const r = rmNu(); if (!r || binnenBij(world) || dead) return;
+  const g = rmGrens();
+  if (!r.in && world < g) r.in = true;
+  if (r.in && r.fase === 'open') world = Math.min(g, world);
+}
+// elk beeld: de wacht komt met de markt en gaat er weer mee (vervagen, RM.inUit)
+function rmStap(dt){
+  if (!level) return;
+  const r = rmNu(), L = level.stadswachten;
+  let q = L && L.find(w => w.rol === 'rm');
+  if (!r && !q) return;
+  if (r && !q){
+    wachtLaad(); wachtSndLaad();
+    q = { x: r.wx, houding: 'wacht', f: true, rol: 'rm', kleur: RM.kleur, a: 0 };
+    (level.stadswachten || (level.stadswachten = [])).push(q);
+  }
+  q.a = r ? Math.min(1, q.a + dt / RM.inUit) : Math.max(0, q.a - dt / RM.inUit);
+  if (!r && q.a <= 0) level.stadswachten.splice(level.stadswachten.indexOf(q), 1);
+}
+// E bij de wacht: de eerste vraagt het, een tweede binnen RM.vraag s is Ready, en Ready is E weer Not ready (zoals wcE)
+let rmZeg = null, rmVraag = 0;
+function rmBijWacht(){
+  const r = rmNu(); if (!r || dead || binnenBij(world)) return false;
+  const A = CHAR_H * nowScale();
+  return Math.abs(world - r.wx) < RM.praat * A && Math.abs(ph - terrainH(r.wx)) < 0.5 * A;
+}
+function rmE(){
+  const r = rmNu(); if (!r || r.fase !== 'open' || !rmBijWacht()) return false;
+  const C = pvp.coop, nu = performance.now();
+  if (C.mijnKlaar){ rmVraag = 0; mpcKlaarDruk(true); rmZeg = { tekst: 'Not ready? Take your time.', tot: nu + 3000 }; wachtZeg('rm'); return true; }
+  if (nu < rmVraag){
+    rmVraag = 0; mpcKlaarDruk(true); rmZeg = { soort: 'wacht', tot: nu + 4000 };
+    const allen = pvp.spelers.every(p => C.wkKlaar[p]);
+    wachtZeg('rm', allen || pvp.spelers.length < 2 ? null : 'nietklaar');
+    return true;
+  }
+  rmVraag = nu + RM.vraag * 1000;
+  rmZeg = { tekst: 'Ready for the next round? (E)', tot: rmVraag };
+  wachtZeg('rm', mpcVersieNu === 'dag' ? 'groet' : 'groetAvond');   // de groet in het Bambara, zoals de wacht van de Water Court
+  return true;
+}
+function rmZegTekst(){
+  const C = pvp.coop, r = C.rm, z = rmZeg;
+  if (z && performance.now() < z.tot){
+    if (z.soort === 'wacht'){
+      const n = pvp.spelers.filter(p => C.wkKlaar[p]).length;
+      return pvp.spelers.length > 1 && n < pvp.spelers.length ? 'Not all players are ready yet (' + n + '/' + pvp.spelers.length + ')' : 'Good. Get ready!';
+    }
+    return z.tekst;
+  }
+  if (rmBijWacht() && r.fase === 'open' && !C.mijnKlaar) return 'Ready for the next round? Press E';
+  return '';
+}
+// in de wereld, op de laag van de wacht: boven de deur van een open hut een bordje met wie er is (Duka; Bibi Shani als ze
+// thuis is), van ver te lezen, en dichtbij het wolkje "Press E" zoals bij het huis van Bibi Shani in Ishmul; dan het wolkje
+// boven de wacht, en zolang je nog niet Ready bent het praatteken (PRAAT)
+function rmTeken(groundY, scale, cx){
+  const r = rmNu(); if (!r) return;
+  if (r.fase === 'open' && typeof mpNaamBak === 'function'){
+    const A = CHAR_H * scale, fs = Math.max(12, Math.round(17 * scale / 0.7));
+    for (const b of binnenLijst()){
+      if (!b.hut || (b.shani && !shaniHuisOpen())) continue;
+      const d = rmHutDeur(b.hut); if (!d) continue;
+      const nx = cx + (d.x - world); if (nx < -W || nx > W / viewZoom() + W) continue;
+      if (!binnenBij(world) && Math.abs(playerX() - d.x) < 1.6 * CHAR_H * nowScale() && Math.abs(ph - d.h) < 40){   // dichtbij: het wolkje in plaats van het bordje
+        if (!b.shani) kivWolk(nx, groundY - d.h * scale - BINNEN.deurAmir * A - 6, RM.tekst.dukaE, 1);   // Bibi Shani heeft haar eigen wolkje (shaniDeurTeken)
+        continue;
+      }
+      const nb = mpNaamBak(b.shani ? RM.tekst.shani : RM.tekst.duka, fs, b.shani ? SHANI.naam.kleur : RM.dukaKleur), y = groundY - d.h * scale - RM.bord * A;
+      ctx.drawImage(nb.c, nx - nb.bw / 2 - 1 / DPR, y - nb.h / 2 - 1 / DPR, nb.c.width / DPR, nb.c.height / DPR);
+    }
+  }
+  const i = wachtRol('rm'); if (i < 0 || !(level.stadswachten[i].a > 0.5)) return;
+  wachtWolkTeken(level.stadswachten[i].x, rmZegTekst(), !pvp.coop.mijnKlaar && r.fase === 'open', groundY, scale, cx);
+}
+// de banner: op wie je wacht als je Ready bent; wat je moet doen staat op het bord (rmBordK)
+function rmBanner(){
+  const C = pvp.coop;
+  if (!C.mijnKlaar){ pvpBanner(''); return; }
+  const nog = pvp.spelers.filter(p => p !== pvp.mij && !C.wkKlaar[p]).map(p => mpSpelerNoem(p));
+  pvpBanner('Ready. Waiting for ' + (nog.length ? nog.join(' and ') : pvp.spelers.length > 2 ? 'your teammates' : 'your teammate') + '...');
+}
+// het bord (#wcbord, vanuit wcBordToon): buiten het dorp de kop en een pijl naar links; in het dorp, nog niet Ready en niet
+// bij de wacht of in een scherm: in wit waar je Ready zegt, met een pijl naar de wacht als hij ver is
+function rmBordK(){
+  const C = pvp.coop, r = C.rm;
+  if (r.fase !== 'open') return '';
+  const binnen = !!binnenBij(world);
+  if (!r.in && !binnen) return 'rmOpen';
+  if (C.mijnKlaar || winkelUIAan || rmBijWacht() || shaniWaar.mijnUI || kiv.mijnUI) return '';
+  if (binnen) return 'rmHint';
+  const A = CHAR_H * nowScale();
+  return world < r.wx - 2 * A ? 'rmHintR' : world > r.wx + 2 * A ? 'rmHintL' : 'rmHint';
+}
+// de wacht van de markt in de kleur van Ndarakwe (voorlopig): het blauwgroen (sjaal, sjerp, mantel, de speerwikkel) krijgt
+// tint RM.kleur, de rest blijft. Een keer per beeld gebakken (geen filter per beeld), in een WeakMap op het plaatje
+const wachtKleurCache = new WeakMap();
+function wachtKleur(im, tint){
+  const m = wachtKleurCache.get(im); if (m) return m;
+  let c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+  try {
+    const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4){
+      if (!p[i + 3]) continue;
+      const r = p[i], gr = p[i + 1], b = p[i + 2], mx = Math.max(r, gr, b), mn = Math.min(r, gr, b), dd = mx - mn;
+      if (mx < 25 || dd / mx < 0.2) continue;
+      let h = mx === r ? ((gr - b) / dd) % 6 : mx === gr ? (b - r) / dd + 2 : (r - gr) / dd + 4;
+      h = (h * 60 + 360) % 360;
+      if (h < 160 || h > 240) continue;                // alleen het blauwgroen
+      const w = Math.min(1, (dd / mx - 0.2) / 0.12) * Math.min(1, Math.min(h - 160, 240 - h) / 12);
+      const v = mx / 255, s = dd / mx, hh = tint / 60, k = n => (n + hh) % 6, f = n => v - v * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
+      p[i] = r + (f(5) * 255 - r) * w; p[i + 1] = gr + (f(3) * 255 - gr) * w; p[i + 2] = b + (f(1) * 255 - b) * w;
+    }
+    g.putImageData(d, 0, 0);
+  } catch (e){ c = im; }                                // niet te lezen (file://): in zijn eigen kleur
+  wachtKleurCache.set(im, c);
+  return c;
+}
 // Ready in het winkelscherm (nog een keer: toch niet). De anderen horen het altijd (een gast via de host), de host telt
 function mpcKlaarDruk(vanGuard){
   const C = mpcWs(); if (!C || !C.inWinkel) return;
+  if (C === pvp.coop && rmNu() && !vanGuard){ flashHint('Ready? Talk to the guard at the gate', 2500); return; }   // The Raid: alleen bij de wacht (rmE)
   if (C === pvp.coop && wcNu() && !vanGuard){ flashHint(wcNu().arena ? 'Ready? Talk to the guard at the arena gate' : 'Ready? Talk to the guard at the entrance of the Water Court', 2500); return; }   // alleen bij de guard (wcE, arnPoortE)
   if (C === pvp.coop && C.wc && (C.wc.fase === 'terug' || C.wc.fase === 'arena')) return;   // de Water Court: iedereen is al Ready, op weg terug of naar de arena
   C.mijnKlaar = !C.mijnKlaar; C.wkKlaar[pvp.mij] = C.mijnKlaar;
@@ -103089,6 +103359,10 @@ function mpcKlaarDruk(vanGuard){
 function mpcWinkelKlaar(){
   const C = mpcWs(); if (!C.inWinkel) return;
   const allemaal = pvp.spelers.every(p => C.wkKlaar[p]);
+  if (C === pvp.coop && rmNu()){                      // de markt van The Raid: geen aftellen in de winkel, de ronde komt na RM.aftel s (rmDicht)
+    if (allemaal && C.rm.fase === 'open'){ pvpZend({ t: 'winkelUit' }); mpcWinkelUit(); }
+    return;
+  }
   if (C === pvp.coop && wcNu()){                      // de Water Court: geen aftellen, iedereen loopt terug naar Ishmul (wcHostStap)
     if (allemaal && C.wc.fase === 'open' && C.wc.arena){ pvpZend({ t: 'arnGa' }); arnGa(); }   // de arena van Co-op (ARN_COOP)
     else if (allemaal && C.wc.fase === 'open'){ C.wc.fase = 'terug'; pvpZend({ t: 'wcterug' }); wachtDoe('wc', 'slag'); mpcWinkelBanner(); }
@@ -103674,7 +103948,7 @@ function wkkToon(){
   if (mpcLaatste) undo.textContent = mpcLaatste.verkocht ? 'Buy back: ' + mpcLaatste.q.naam + ' -' + mpcLaatste.prijs : 'Undo: ' + mpcLaatste.q.naam + ' +' + mpcLaatste.prijs;
   const klaar = document.getElementById('wkkklaar');
   klaar.textContent = C.mijnKlaar ? 'Not ready' : 'Ready'; klaar.classList.toggle('niet', !!C.mijnKlaar);
-  klaar.classList.toggle('weg', !!C.ep || !!wcNu());   // de Water Court: Ready alleen bij de guard (wcE)
+  klaar.classList.toggle('weg', !!C.ep || !!wcNu() || !!rmNu());   // de Water Court en de markt van The Raid: Ready alleen bij de guard (wcE, rmE)
   document.getElementById('wkkdicht').textContent = C.ep ? 'Close' : 'Leave';
   // de regel onder het doek: wat de oude winkel meldt (gekocht, te weinig goud, aftellen, wie er klaar is)
   const tekst = [document.getElementById('wkuitleg').textContent, document.getElementById('wkvertrek').textContent].filter(Boolean).join(' ');
@@ -103696,7 +103970,7 @@ function wkkVerkoopToon(q, zet){
   if (mpcLaatste) undo.textContent = mpcLaatste.verkocht ? 'Buy back: ' + mpcLaatste.q.naam + ' -' + mpcLaatste.prijs : 'Undo: ' + mpcLaatste.q.naam + ' +' + mpcLaatste.prijs;
   const C = mpcWs(), klaar = document.getElementById('wkkklaar');
   klaar.textContent = C.mijnKlaar ? 'Not ready' : 'Ready'; klaar.classList.toggle('niet', !!C.mijnKlaar);
-  klaar.classList.toggle('weg', !!C.ep || !!wcNu());   // de Water Court: Ready alleen bij de guard (wcE)
+  klaar.classList.toggle('weg', !!C.ep || !!wcNu() || !!rmNu());   // de Water Court en de markt van The Raid: Ready alleen bij de guard (wcE, rmE)
   document.getElementById('wkkdicht').textContent = C.ep ? 'Close' : 'Leave';
   const tekst = [document.getElementById('wkuitleg').textContent, document.getElementById('wkvertrek').textContent].filter(Boolean).join(' ');
   zet('wkkbericht', tekst || 'Selling: Duka pays ' + Math.round(MPC_VERKOOP * 100) + '% of what you paid.');
@@ -103906,7 +104180,7 @@ function mpcWinkelToon(){
   const klaar = document.getElementById('wkklaar');
   klaar.textContent = C.mijnKlaar ? 'Not ready' : 'Ready';
   klaar.classList.toggle('niet', !!C.mijnKlaar);
-  klaar.style.display = C.ep || wcNu() ? 'none' : '';   // de episode: geen Ready, Close is genoeg (de Water Court: Ready bij de guard)
+  klaar.style.display = C.ep || wcNu() || rmNu() ? 'none' : '';   // de episode: geen Ready, Close is genoeg (de Water Court: Ready bij de guard)
   mpcVertrekToon();
   if (wkkAan()) wkkToon();                          // de winkel als kamer: het doek (WKK)
 }

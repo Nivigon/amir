@@ -78,6 +78,10 @@ voorbij de stenen brug heen en weer, langs de winkel van Duka en het huis met de
 (`kind: {pad: {r: 4650, l: 2650}, x: 3700}`, sinds 14-12-2026 400 verder door de kelder, de vloer daar is vlak op 140). Hij rent ook als de Water Court dicht is,
 achter de rand, zodat hij er al is als het hof opengaat. `readLevel` neemt het veld `kind` over.
 
+In The Raid (`MP_RAID_LEVEL`, op verzoek, 20-12-2026): alleen tijdens de markt (`kind.markt`, zie "De markt van The Raid" in
+`notities/multiplayer.md`) rent hij door het dorp (`pad: {r: -7700, l: -9900}`). Hij komt en gaat met een fade (`kind.a`,
+`RM.inUit`), want als de ronde begint komen er vijanden en heeft hij geen gevaar-gedrag.
+
 
 `kind: {pad: {r, l}, x}`: hij rent tussen `pad.r` en `pad.l` heen en weer en begint op `x`. In de sandbox de knop
 **Child** (rij Kind, onder Beeld en geluid): hij rent om Amir heen, 1400 links en rechts van waar Amir stond.
