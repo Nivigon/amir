@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 20-12-2026 | De tas gaat in 4 stappen tot 10 plekken: Cloth Bundle 4 (15 goud), Ochre Pouch 6 (50), Trader's Sack 8 (100), Hunter's Pack 10 (alleen als drop); het tasscherm maximaal 4 vakken breed, bij 10 plekken 5 breed | Tom: per plek kopen is saai, tassen met een naam en een plaatje voelen als vooruitgang; de grootste als drop maakt hem bijzonder; de eerste simpel zodat er later grotere kunnen komen | notities/tassen.md |
 | 20-12-2026 | Vaste stijlvoorbeelden voor nieuwe items in Grok: `hppotion.png`, `sack_o_bones.png` en `kovu_icoon.png` | Tom wil dat nieuwe items bij de bestaande passen; uit een analyse van alle items dekken deze drie eenvoud, detail en dure materialen | notities/art-stijl.md |
 | 20-12-2026 | Ook Duka en Kivuli krijgen "[E] Trade" boven hun hoofd in plaats van het kale E-blokje: elke verkoper hetzelfde teken | Duidelijk en consequent (Tom) | notities/praatteken.md |
 | 20-12-2026 | Bibi Shani zegt "[E] Trade" in plaats van "[E] Talk" zolang je bij haar iets kunt kopen, en de eerste E opent dan meteen haar riem | Zo weten spelers dat ze verkoopt; met "Talk" zag het eruit als een praatje | notities/shani-items.md |
