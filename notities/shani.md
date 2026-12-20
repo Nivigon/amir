@@ -1,7 +1,8 @@
 # Bibi Shani, de kruidenvrouw
 
 Status (20-12-2026): ingebouwd als MVP, met drie variaties (schenken, plank, boos naar het kind); de amuletclips staan klaar (onderaan) (zie "Zo is ze ingebouwd" onderaan): ze staat, loopt en praat in Co-op Ishmul (en de
-varianten met de Water Court), en soms bij Duka op The Dye Yard en The Raid. Ze verkoopt nog niets. Hieronder eerst de
+varianten met de Water Court), soms bij Duka op The Dye Yard, en op The Raid op de markt in het dorp (haar hut of een
+wandeling, sinds 20-12-2026). Ze verkoopt nog niets. Hieronder eerst de
 frames, dan de wens van Tom, dan hoe het in de code zit. Ontwerp, quest en verkoop: de overdrachten in het
 claude.ai-project (`claude/kruidenvrouw_ontwerp.md`, `claude/shani_overdracht.md`).
 
@@ -49,7 +50,8 @@ Altijd via een knikkerzak (regel 16), per ronde of bezoek een plek:
   - soms staat ze te praten met de meest rechtse wachter (de poortwacht van de Water Court), gespiegeld naar hem toe,
     met de praatclip;
   - is Kivuli er niet, dan kan ze ook bij Duka in de winkel staan.
-- **The Raid**: soms in de winkel bij Duka.
+- **The Raid**: op de markt in het dorp (sinds 20-12-2026, zie "De markt van The Raid" in `notities/multiplayer.md`): elk
+  bezoek, afwisselend in haar hut (de hoge koepelhut, E naar binnen) en wandelend door het dorp.
 - **The Dye Yard**: soms in de winkel bij Duka.
 
 Gedrag: als je haar aanspreekt (E) gaat ze van wat ze doet terug naar de rusthouding (nooit een sprong; lopen stopt
@@ -81,7 +83,8 @@ Waar ze is beslist de host (`shaniHostStap`), uit knikkerzakken (`SHANI.zak`, vi
 | --- | --- | --- |
 | op straat (de rondes en de pauzes) | geen | nergens: niet in het actieve deel |
 | de Water Court open (`wcNu`), per bezoek | `wc` | `huis`, `dorp` (over het hof), `poort` (links van de poortwacht, gespiegeld naar hem toe) of `duka`; is Kivuli er, dan de volgende knikker in plaats van `duka` (lukt dat niet, dan `poort`) |
-| de winkelkamer (The Dye Yard, The Raid) | `winkel` | 1 op 3 `duka`, niet als Kivuli komt (`C.winkelKiv`) |
+| de winkelkamer (The Dye Yard) | `winkel` | 1 op 3 `duka`, niet als Kivuli komt (`C.winkelKiv`) |
+| de markt van The Raid open (`rmNu`), per bezoek | `rm` | `huis` (de hoge koepelhut) of `dorp`; daarna wisselt ze om de `RM.shaniWissel` s (`shaniRmWissel`) |
 
 De host stuurt `{t:'shani', p, x, d, w}` bij een nieuwe plek en elke 2 s (`SHANI.dorp.sync`), ook voor wie later binnenkomt;
 een gast loopt zelf en schuift bij naar de x van de host (`shaniNetIn`). Praten is per speler: ze draait zich op jouw
