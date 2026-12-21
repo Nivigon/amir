@@ -1900,7 +1900,7 @@ Op verzoek van Tom: de wacht van de markt (rol `rm`) is in te huren tegen de spi
 **Testen:** `node tools/mptest.js --patrouille --spelers 2` (met `--shots map`: het menu, de rondes, ingehuurd); de sandbox
 heeft onder Jasusi (spy) de knop **Patrols** (`patSb`): een Saboteur of Spy cage rent dan weg in plaats van te saboteren.
 
-**Nog open:** een loopclip voor de stadswacht (Grok), zodat hij echt door het dorp patrouilleert zolang de poort heel is.
+**Nog open:** de stadswacht is hier tijdelijk. Tom maakt een vervanger met een eenvoudige idle en een loopanimatie (21-12-2026); daarmee loopt de wacht in de bewaakte rondes door het dorp zolang de poort heel is, in plaats van op zijn post te staan. Geen loopclip voor de huidige stadswacht maken.
 
 ## Kivuli bij de tempel van The Raid (02-12-2026)
 
