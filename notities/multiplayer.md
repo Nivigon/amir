@@ -948,7 +948,7 @@ roept af en toe de arena van Stad 19 (zie `notities/arenameester.md` en ARN).
   op de ronde van Ishmul staan).
 - **De lobby**: het blok Arena (`MP_BLOKKEN`, alleen bij Ishmul en Random): `arena` (vinkje, standaard aan), `arenaEerst` (standaard uit)
   en `arenaRitme` (1 tot 4 keer Ishmul per arena, standaard 2).
-- De opstapjes (`opblokken`) zijn uit Stad 19 en zitten niet in de strook: de looprand is voor de spelers niet te halen.
+- De richels naar de looprand (`opblokken` met `richel`) staan in Stad 19 en zitten niet in de strook: de looprand is daar voor de spelers niet te halen.
 
 Niet gedaan: een gast die midden in de arena ververst (MP_TERUG) komt terug op zijn startplek in Ishmul, niet in de arena.
 
