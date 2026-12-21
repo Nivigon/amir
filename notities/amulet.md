@@ -68,7 +68,14 @@ E bij haar met het amulet in het vak (`shaniE`, haar wolkje zegt "[E] Talk") ope
   het gewone (praten, Trade).
 - **vol**: het ritueel; als het amulet bij Amir landt is het wakker (`wardWakker`).
 
-**Co-op** (`sham`, `shamKeus`, `shamStop`, in `MP_DOOR`): wie E drukt stuurt de reeks; iedereen die Shani in beeld heeft en
+**Stilstaan en overslaan** (Tom, 21-12-2026; `shaniAmVast`, `shaniAmToets`, `shaniAmSkipMag`, `shaniAmSkip`,
+`shaniAmSpring`): wie het amulet geeft staat stil (`amirVast`, en geen enkele toets behalve Enter en Escape voor de pauze) tot
+het terug is; vangnet `SHANI_AM.vastMax` (60 s, het keuzemenu telt niet mee). Na `SHANI_AM.skipNa` (0,5 s) slaat Enter de reeks
+over: bij de slang die nog niet gebonden is naar het keuzemenu (en daarna met nog een Enter de rest), anders meteen gebonden of
+wakker. De hint (`skipHintTeken`, ook voor Kovu) staat midden boven de personages; `body.skiphint` verbergt zolang `#wcbord`.
+Teamgenoten die meekijken staan niet vast en kunnen niet overslaan; hun reeks stopt mee met `shamSkip`.
+
+**Co-op** (`sham`, `shamKeus`, `shamStop`, `shamSkip`, in `MP_DOOR`): wie E drukt stuurt de reeks; iedereen die Shani in beeld heeft en
 bij wie ze niets anders doet speelt hem mee (`wardShaniNet`), met het amulet van en naar de Amir van die speler
 (`shani.am.van`, `shaniAmHand`). De keuze van de slang gaat met `shamKeus`; wie kijkt wacht daarop (hooguit 40 s), Escape
 stuurt `shamStop`. Alleen de eigenaar (`shani.am.mijn`) verandert een stand. De sandboxknoppen Amulet: ... onder Bibi Shani

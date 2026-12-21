@@ -42,6 +42,26 @@ const srv = http.createServer((q, r) => {
   meld(vg > 0.5, 'in de gang vervaagt de voorkant (' + vg.toFixed(2) + ')');
   await p.evaluate(() => raidPoortZet(RAID.poort.levens));
   meld(await p.evaluate(w => level.terraces.some(t => t.rd && t.h > 400 && Math.abs(t.r - w) < 5), wal.px), 'weer heel: de wal is weer een blok');
+  // na de markt: de poort open voor de spelers (raidPoortLos), Amir loopt er met de toetsen onderdoor naar buiten; de eerste
+  // vijand doet hem dicht, en wie dan tussen de planken staat schuift eruit. Ook met een beschadigde poort; kapot blijft kapot
+  const loop = async (van, ms) => { await p.evaluate(x => { world = x; ph = 0; jump = null; onGround = true; facing = 1; }, van); await p.keyboard.down('ArrowRight'); await wacht(ms); await p.keyboard.up('ArrowRight'); return p.evaluate(() => Math.round(world)); };
+  let lx = await loop(wal.px - 260, 2500);
+  meld(lx < wal.px, 'dicht: Amir komt er niet door (' + (lx - Math.round(wal.px)) + ')');
+  await p.evaluate(x => { raidPoortZet(5); rmDicht(); pvp.coop.rmNa = false; world = x - 700; }, wal.px);
+  await wacht(900); await foto('poort_los');
+  lx = await loop(wal.px - 260, 2500);
+  meld(lx > wal.px + 60, 'na de markt: Amir loopt onder de poort door naar buiten (' + (lx - Math.round(wal.px)) + ')');
+  await p.evaluate(x => { world = x - 40; ph = 0; }, wal.px); await wacht(500); await foto('poort_los_in');
+  await p.evaluate(() => { pvp.coop.fase = 'golf'; mpcSpawn({ k: 'bandiet', hard: false }); bandieten.length = 0; pvp.coop.fase = 'wacht'; });
+  await wacht(500);
+  const dicht = await p.evaluate(() => { const B = raidPoortBlok(); return { los: raidWal().los, hp: raidWal().hp, in: world > B.l && world < B.r, h: Math.round(ph) }; });
+  meld(!dicht.los && dicht.hp === 5 && !dicht.in && dicht.h < 5, 'de eerste vijand: de poort dicht, zijn levens gelijk, Amir ernaast op de grond (' + JSON.stringify(dicht) + ')');
+  await foto('poort_weer_dicht');
+  await p.evaluate(x => { raidPoortLos(true); world = x - 260; }, wal.px); await wacht(200);   // open naar binnen: een sprong dwars door een dichte muur zet het spel terug
+  await p.evaluate(() => raidPoortLos(false)); await wacht(200);
+  lx = await loop(wal.px - 260, 2500);
+  meld(lx < wal.px, 'weer dicht: Amir komt er niet door (' + (lx - Math.round(wal.px)) + ')');
+  meld(await p.evaluate(() => { raidPoortZet(0); raidPoortLos(true); const r = !raidWal().los; raidPoortZet(RAID.poort.levens); return r; }), 'een kapotte poort blijft gewoon kapot');
   // de kei
   const rots = await p.evaluate(() => raidStukken('rots')[0].x);
   await p.evaluate(x => { world = x + 250; ph = 0; facing = -1; }, rots);
@@ -183,7 +203,7 @@ const srv = http.createServer((q, r) => {
   await wacht(3500);
   const dhp = await p.evaluate(() => raidHuis().hp);
   meld(dhp < 12, 'bandieten slaan op de deur als de poort kapot is (nog ' + dhp + ' van 12)');
-  meld(await p.evaluate(() => JSON.stringify(raidNetUit()) === JSON.stringify([0, 1, raidHuis().hp])), 'de deur gaat mee in cs (' + await p.evaluate(() => JSON.stringify(raidNetUit())) + ')');
+  meld(await p.evaluate(() => JSON.stringify(raidNetUit()) === JSON.stringify([0, 1, raidHuis().hp, pvp.coop.fase === 'golf' ? 1 : 0])), 'de deur gaat mee in cs (' + await p.evaluate(() => JSON.stringify(raidNetUit())) + ')');
   // Amir vlak bij een bandiet aan de deur: dan vecht die met hem (RAID.huis.bij)
   const doel2 = await p.evaluate(() => { const o = bandieten[0]; world = o.x + 40; ph = 0; facing = -1; return mpcDoel(o); });
   meld(doel2 === 0, 'staat Amir bij een bandiet aan de deur, dan is hij het doel (' + doel2 + ')');

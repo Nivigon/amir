@@ -1079,7 +1079,7 @@ een tent, uit de rots (rechts, boven, links) en uit een kooi, en bandieten die o
 met schermafdrukken, en het huis van het dorpshoofd: de deur in elke stand, de deur als doel als de poort kapot is, de deur in
 `cs`, Amir bij een bandiet aan de deur, en de deur die valt met het eindscherm. De proef van mptest breekt op The Raid ook de
 poort en slaat twee keer op de deur, en kijkt of de gasten meegaan (ook terug naar heel via `cs`). Sandbox, onder Savannedorp:
-**Gate hit**, **Gate broken**, **Gate whole**, **Boulder roll** (nog een klik legt hem terug), **Tent flap**, **Chief house**,
+**Gate hit**, **Gate broken**, **Gate whole**, **Gate open/close**, **Boulder roll** (nog een klik legt hem terug), **Tent flap**, **Chief house**,
 **Door hit**, **Door broken** en **Door whole**.
 
 **De uitleg en de top 3** (`RAIDKAART`, 03-12-2026): in de lobby een kaart met wat je moet doen en de top 3 per aantal
@@ -1844,6 +1844,13 @@ roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verd
   is Ready, Ready is E weer Not ready; hij groet in het Bambara en zegt `nietklaar` als het team nog niet klaar is (niet
   `welkom` en `watching`: die noemen Ishmul). Ready kan alleen bij hem (`mpcKlaarDruk(vanGuard)`, het winkelscherm heeft
   geen Ready-knop, de sierdeur in de winkel is geen Ready).
+- **De poort open na de markt** (Tom, 21-12-2026; `raidPoortLos`, `q.los`, `q._los`): gaat de markt dicht en is de poort nog niet
+  kapot (ook beschadigd), dan loop je er onderdoor het dorp uit in plaats van over de wal; de planken en de voorkant zijn
+  doorzichtig. `rmDicht` zet hem bij ieder zelf open; de eerste `mpcSpawn` van de host doet hem dicht (`rlos`, en het vierde
+  getal van `raidNetUit` in `cs` voor wie dat miste). Zijn levens veranderen niet. Wie dan tussen de planken staat schuift naar
+  de dichtstbijzijnde kant. Alleen na de markt, niet tussen gewone rondes. Sandbox: **Gate open/close**.
+- **De lagen**: het bord (`#wcbord`), de klok van Kivuli en `#pvphud` staan achter een open venster (de inventory, het amulet,
+  Kovu, de keuzemenu's): de regel met `body:has(...)` bij `#kivklok` in de stijl.
 - **Dicht**: is iedereen Ready, dan zendt de host `winkelUit` (`mpcWinkelKlaar`, geen aftellen in de winkel). `rmDicht`
   zet wie nog in een kamer is (ook de achterkamer van het geheim) met een fade voor de deur van zijn hut, en de host zet
   `C.rmNa`: `mpcVolgendeRonde` neemt dan `RM.aftel` (10) s pauze in plaats van de pauze uit de regels (Tom: "een timer gaat

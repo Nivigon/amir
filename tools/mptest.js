@@ -983,6 +983,7 @@ async function marktProef(R){
   await G.page.evaluate(() => { world = shani.x + 100; ph = binnenVloer(world, 0); });   // nog in de kamer: hij wordt eruit gezet als de markt dichtgaat
   await G.page.evaluate(() => mpcKlaarDruk(true));
   for (const r of R) meld(await tot(r.page, () => !pvp.coop.inWinkel && !pvp.coop.rm, null, 4000), r.wie + ': iedereen Ready, de markt gaat dicht');
+  for (const r of R) meld(await tot(r.page, () => raidWal().los === true && raidWal().hp > 0, null, 2000), r.wie + ': de poort is open voor de spelers (raidPoortLos)');
   meld(await tot(G.page, () => !stadTrapFade && !binnenBij(world), null, 4000), 'gast: uit de kamer, voor haar hut (' + await G.page.evaluate(() => Math.round(world)) + ')');
   meld(await H.page.evaluate(() => pvp.coop.fase === 'wacht' && pvp.coop.klok > RM.aftel - 1.5 && pvp.coop.klok <= RM.aftel), 'de volgende ronde over ' + await H.page.evaluate(() => RM.aftel) + ' s (' + await H.page.evaluate(() => pvp.coop.klok.toFixed(1)) + ')');
   for (const r of R) meld(await tot(r.page, () => wachtRol('rm') < 0 && !kind, null, 3000), r.wie + ': het anker van de wacht en het kind zijn weg');
@@ -992,6 +993,10 @@ async function marktProef(R){
   await H.page.evaluate(() => { world = rmGrens() + 400; });
   await wacht(200);
   meld(await H.page.evaluate(() => world > rmGrens() + 300), 'de markt is dicht: de poort is weer open');
+  // de eerste vijand komt: de poort gaat bij iedereen dicht (rlos)
+  meld(await H.page.evaluate(() => { const C = pvp.coop; if (C.fase === 'wacht') C.klok = 0; return true; }) && await tot(H.page, () => mpcLevend().n > 0 && !raidWal().los, null, 8000), 'host: de eerste vijand komt, de poort is dicht');
+  meld(await tot(G.page, () => !raidWal().los, null, 2000), 'gast: de poort is ook dicht');
+  await H.page.evaluate(() => { const C = pvp.coop; C.fase = 'wacht'; C.klok = 1e9; C.rij = []; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
   // de tweede markt: de wacht komt terug en staat er ook echt (wachtStap bouwde zijn lijst niet opnieuw: alleen het wolkje)
   await G.page.evaluate(() => rmOpen(false));
   await zet(G, await G.page.evaluate(() => pvp.coop.rm.wx - 1.2 * CHAR_H * nowScale()));
@@ -1164,6 +1169,15 @@ async function shaniProef(R){
   meld(await tot(G.page, () => wardNu().w && shaniImmuun('fosfor'), null, 15000), 'gast: wakker, immuun voor de Stoneglow');
   meld(await H.page.evaluate(() => !shaniImmuun('fosfor')), 'host: niet immuun (ieder zijn eigen amulet)');
   for (const r of R) meld(await tot(r.page, () => !shani.am && shani.anim === 'idle', null, 15000), r.wie + ': zij weer in rust');
+  // nog een keer, en de gast slaat hem over met Enter (shaniAmSkip): hij stond stil en is wakker, bij de host stopt de reeks ook
+  await tot(G.page, () => wardOntwaaktAan, null, 3000);
+  await G.page.evaluate(() => { wardOntwaaktDicht(); const s = wardNu(); s.w = false; s.n = 99; wardZet(s); shani.gesprek = null; eDruk(); praatKies(0); });
+  meld(await tot(H.page, () => shani.am && shani.am.van != null, null, 4000) && await H.page.evaluate(() => !shaniAmVast() && !shaniAmSkipMag()), 'host: kijkt mee, staat niet vast en kan niet overslaan');
+  meld(await tot(G.page, () => shaniAmSkipMag() && amirVast(), null, 6000), 'gast: staat stil en mag overslaan');
+  await schiet(G, 'amulet_skip');
+  await G.page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })));
+  meld(await G.page.evaluate(() => !shani.am && wardNu().w && !shaniAmVast()), 'gast: Enter, meteen wakker en los');
+  meld(await tot(H.page, () => !shani.am, null, 1500), 'host: de reeks stopt ook (shamSkip)');
   // naar huis: ze loopt naar haar deur (gevel 3, het losse huis) en gaat naar binnen
   for (const r of R) await r.page.evaluate(() => { world = 2600; ph = terrainH(world); });
   await trek('wc', 'huis');
