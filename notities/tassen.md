@@ -110,8 +110,8 @@ Afgekeurd onderweg (niet gebruiken): een eerste reeks met metalen gespen en een 
 ## De zeldzaamheid (ZELD, Tom, 21-12-2026)
 
 Zoals in WoW krijgt een bijzonder ding in de tas een rand in de kleur van zijn zeldzaamheid, en zijn naam (`#invnaam`)
-dezelfde kleur: **rare** blauw (`rgba(70,145,235,.75)`, de naam `#4da3ff`, het amulet: `INV_DING.ward` en het amuletvak in `INV_UITRUST`) en **epic**
-paars (`rgba(160,80,220,.75)`, de naam `#b866f5`, Kovu: `STOK_INFO.kovu`, in de rij met de stokken). Een ding krijgt het met `zeld: 'rare'` of
+dezelfde kleur: **rare** blauw (`rgba(80,140,210,.5)`, de naam `#4da3ff`, het amulet: `INV_DING.ward` en het amuletvak in `INV_UITRUST`) en **epic**
+paars (`rgba(150,90,200,.5)`, de naam `#b866f5`, Kovu: `STOK_INFO.kovu`, in de rij met de stokken). Een ding krijgt het met `zeld: 'rare'` of
 `zeld: 'epic'`; de klassen `zeld-rare` en `zeld-epic` op `.invvak` en `.invspeer`, de naam via `zeldNaam`. De rand is bewust
-subtiel (Tom, 21-12-2026: iets zachter, een lichte gloed). Gekozen houdt het de rand en krijgt het er een gouden ring bij.
+subtiel (Tom, 21-12-2026: twee keer subtieler; nu alleen een zachte gekleurde rand, geen gloed). Gekozen houdt het de rand en krijgt het er een gouden ring bij.
 
