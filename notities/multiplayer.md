@@ -952,6 +952,15 @@ roept af en toe de arena van Stad 19 (zie `notities/arenameester.md` en ARN).
 
 Niet gedaan: een gast die midden in de arena ververst (MP_TERUG) komt terug op zijn startplek in Ishmul, niet in de arena.
 
+**Hoogteverschil: de bres in de looprand (art klaar, code nog niet, 21-12-2026).** Voor arenavarianten met hoogteverschil (met een lift
+naar de looprand) is er een ingestort stuk looprand waar je naar beneden valt: `design/arena/bres1.webp` en `bres2.webp`, losse
+lagen met doorzichtigheid over de plaat (die blijft ongemoeid), plek en breedte van het gat op de looprand in `design/arena/arena.json`
+onder `bressen` (plaatpixels: x 1185, laag 475 breed; gat 1295-1530 en 1315-1502, 1,1 en 0,9 Amir). Per ronde kiest een knikkerzak
+een van de twee; de bres ligt er al bij binnenkomst en blijft de hele ronde. Voor vijanden is het een ravijn (regel 7), het puin
+beneden is alleen decor. Gebakken met `tools/arena_bres_bak.py` uit een Grok-edit van een uitsnede van `achter4_leeg.webp`
+(x 1120-1710, y 380-1144). Let op: op `achter4.webp` (met publiek) staan twee mensen precies op die plek; de laag past op de lege
+plaat, met publiek moeten die twee daar weg. Nog te bouwen: het gat in de dunne vloer (`arnVloerDun`), de lift, de keuze per ronde.
+
 **Testen:** `node tools/mptest.js --arena --spelers 2 --cb` (met `--shots map` schermafdrukken van het bord, de wacht, de poort, de
 rondes, de sprong van de chasers en de terugkeer). `--cb` is het Chromebook-profiel: zonder liepen twee vensters op een machine
 met 8 GB vast tijdens het laden (het venster van de host ging over de 3 GB).
