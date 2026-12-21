@@ -54,8 +54,8 @@ optie is `{ naam, img, doe }` en `doe` kijkt zelf nog of het kan. Klik of 1, 2 k
 op de telefoon sluit (`praatKeusToets`, bovenaan `eDruk`); weglopen, doodgaan of een deur sluit het (`praatKeusStap`, in
 `shaniStap`, met `bij()`). Nu op twee plekken:
 
-- Bibi Shani met het amulet in het vak (`wardShaniModus`) terwijl ze iets verkoopt (`shaniHandel`): **Ask about the amulet**
-  of **Trade**; haar wolkje zegt dan "[E] Talk" (notities/amulet.md).
+- Bibi Shani met het amulet in het vak (`wardShaniModus`), altijd, ook de eerste keer: **Ask about the amulet** of **Trade**
+  (verkoopt ze niets, `shaniHandel`: **Talk**); haar wolkje zegt dan "[E] Talk" (notities/amulet.md).
 - Duka met Veteran's Axe in de tas (`dukaKovuMag`, `binnenE` soort `bijl`): **Shop** of **Give Duka the Veteran's Axe**;
   boven de toonbank "Shop or Veteran's Axe" en boven Duka "[E] Trade" (notities/stad.md, Duka en Kovu).
 

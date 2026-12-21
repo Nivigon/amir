@@ -47,7 +47,8 @@ const srv = http.createServer((q, r) => {
   await page.evaluate(() => document.querySelector('[data-shani="zet"]').click());
   ok('Shani staat er', await tot(() => shani.plek === 'sb' && shani.a > 0.9, null, 60000));
   await bijShani();
-  ok('E bij haar met het amulet: de reeks (modus eerst, keuze)', await page.evaluate(() => { const m = wardShaniModus(); eDruk(); return m === 'eerst' && shani.am && shani.am.kies && shani.am.mijn; }));
+  ok('E met het amulet: eerst het keuzemenu (Ask about the amulet of Talk), geen reeks', await page.evaluate(() => { eDruk(); const r = praatKeusAan && !shani.am && [...document.querySelectorAll('#praatkeusvakken b')].map(b => b.textContent).join('/') === 'Ask about the amulet/Talk'; praatKeusDicht(); return r; }));
+  ok('E bij haar met het amulet: de reeks (modus eerst, keuze)', await page.evaluate(() => { const m = wardShaniModus(); eDruk(); praatKies(0); return m === 'eerst' && shani.am && shani.am.kies && shani.am.mijn; }));
   ok('het keuzemenu gaat open', await tot(() => wardKeusAan && document.getElementById('wardkeus').classList.contains('on'), null, 60000), await page.evaluate(() => shani.zeg));
   await schiet('keuzemenu');
   await page.evaluate(() => document.querySelectorAll('#wardkeusvakken .kistvak')[1].click());
@@ -68,14 +69,14 @@ const srv = http.createServer((q, r) => {
   await page.waitForTimeout(900); await schiet('sapdruppel');
   // nog niet vol: een keer per bezoek de reeks, daarna het gewone
   await tot(() => !shani.gesprek && !shani.am, null, 6000); await bijShani();
-  ok('nog niet vol: E is de reeks (slaapt)', await page.evaluate(() => { eDruk(); return shani.am && shani.am.modus === 'slaapt'; }));
+  ok('nog niet vol: E is de reeks (slaapt)', await page.evaluate(() => { eDruk(); praatKies(0); return shani.am && shani.am.modus === 'slaapt'; }));
   ok('it sleeps, terug in rust', await tot(() => !shani.am && shani.anim === 'idle', null, 30000), await page.evaluate(() => shani.zeg));
   ok('daarna dit bezoek weer gewoon praten', await page.evaluate(() => wardShaniModus() === null));
   // vol: het ritueel, daarna wakker en immuun
   await page.evaluate(() => { const s = wardNu(); s.n = 11; wardZet(s); const k = makeSnake('knock'); k.x = world - 200; k.base = ph; snakes.push(k); tlogVia = 'test'; vijandDood(false, k); tlogVia = null; snakes.splice(snakes.indexOf(k), 1); });
   ok('de twaalfde kill: vol', await page.evaluate(() => wardVol(wardNu()) && wardShaniModus() === 'vol'));
   await tot(() => !shani.gesprek && !shani.am && !(shani.zegT > 0), null, 8000); await bijShani();
-  await page.evaluate(() => eDruk());
+  await page.evaluate(() => { eDruk(); praatKies(0); });
   ok('E: het ritueel', await tot(() => shani.anim === 'amRitueel', null, 40000), await page.evaluate(() => shani.zeg));
   await tot(() => shaniFrameNr() >= 28, null, 4000); await schiet('ritueel');
   ok('het vliegt naar Amir: wakker', await tot(() => wardNu().w, null, 15000));
@@ -100,13 +101,13 @@ const srv = http.createServer((q, r) => {
   await page.evaluate(() => { wardZet(null); wardGevonden('schorpioen', ''); wardEquip(); });
   await bijShani();
   await page.waitForTimeout(500);
-  ok('schorpioen: E, de reeks zonder keuzemenu', await page.evaluate(() => { eDruk(); return shani.am && shani.am.modus === 'eerst' && !shani.am.kies; }));
+  ok('schorpioen: E, de reeks zonder keuzemenu', await page.evaluate(() => { eDruk(); praatKies(0); return shani.am && shani.am.modus === 'eerst' && !shani.am.kies; }));
   ok('schorpioen: gebonden, 0/15', await tot(() => !shani.am && wardNu().b === 'schorpioen', null, 60000), await page.evaluate(() => wardNu()));
   ok('schorpioen: een kill telt', await page.evaluate(() => { const s = { x: world - 200, base: ph, state: 'walk' }; scorps.push(s); tlogVia = 'test'; vijandDood(false, s); tlogVia = null; scorps.splice(scorps.indexOf(s), 1); return wardNu().n === 1 && buffs.get('ward').n === '1/15'; }));
   // het menu afbreken: niet gebonden
   await page.evaluate(() => { wardZet(null); wardGevonden('slang', ''); wardEquip(); });
   await tot(() => !shani.gesprek && !shani.am, null, 8000); await bijShani();
-  await page.evaluate(() => eDruk());
+  await page.evaluate(() => { eDruk(); praatKies(0); });
   await tot(() => wardKeusAan, null, 60000);
   await page.keyboard.press('Escape');
   ok('Escape in het menu: niet gebonden, het gaat terug', await tot(() => !wardKeusAan && !shani.am && !wardNu().b, null, 15000), await page.evaluate(() => wardNu()));

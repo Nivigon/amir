@@ -49905,14 +49905,14 @@ function shaniE(){
   if (!shaniKanPraten()) return false;
   if (shani.am) return true;                         // bezig met het amulet: E doet even niets
   if (shani.plek === 'poort'){ const q = shaniPoortQ(); if (q && Math.abs(world - q.x) < Math.abs(world - shani.x)) return false; }   // dichter bij de wacht: die is aan de beurt
-  if (wardShaniModus() && shaniHandel()){            // het amulet in het vak en ze verkoopt iets: eerst kiezen (PRAATKEUS)
+  if (wardShaniModus()){                             // het amulet in het vak: altijd eerst kiezen, ook de eerste keer (PRAATKEUS)
+    const koop = shaniHandel();                      // verkoopt ze iets: Trade, anders gewoon praten
     praatKeusOpen('Bibi Shani', [
       { naam: 'Ask about the amulet', img: wardNu() && SHANI_AM.item[wardNu().s] && SHANI_AM.item[wardNu().s].img, doe: () => { if (shaniKanPraten() && !shani.am) wardShaniE(); } },
-      { naam: 'Trade', img: 'design/shani/riem.png', doe: () => { if (shaniKanPraten() && !shani.am) shaniGewoonE(); } },
+      { naam: koop ? 'Trade' : 'Talk', img: koop ? 'design/shani/riem.png' : '', doe: () => { if (shaniKanPraten() && !shani.am) shaniGewoonE(); } },
     ], () => shaniKanPraten() && !shani.am && !!wardShaniModus());
     return true;
   }
-  if (wardShaniE()) return true;                     // het amulet in het vak (WARD): de reeks
   shaniGewoonE();
   return true;
 }
@@ -50063,7 +50063,7 @@ function shaniTeken(groundY, scale, cx){
   }
   const kop = voet - A * SHANI.tall - 14 - nh;
   const zegt = shani.zeg && shani.zegT > 0, praatE = !zegt && shaniKanPraten() && !shani.gesprek;
-  const woord = praatE && wardShaniModus() ? (shaniHandel() ? 'Talk' : 'Amulet') : praatE && shaniHandel() ? 'Trade' : 'Talk';   // Amulet: E start de reeks (WARD)
+  const woord = praatE && wardShaniModus() ? 'Talk' : praatE && shaniHandel() ? 'Trade' : 'Talk';   // met het amulet: E opent het keuzemenu (PRAATKEUS)
   praatSinds(woord === 'Trade' ? 'shaniTalk' : 'shaniTrade', false);              // wisselt het woord: dan springt het opnieuw open
   const praatT = praatSinds('shani' + woord, praatE);
   if (zegt) kivWolk(nx, kop, shani.zeg, shani.zegT);
