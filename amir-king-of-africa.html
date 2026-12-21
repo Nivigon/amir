@@ -11858,7 +11858,7 @@ const RAID = {
            plat: [ { l: 1076, r: 1258, y: 539 },                                            // de karbodem (0,71 Amir)
                    { l: 884, r: 1076, y: 370 },                                             // bovenop de kisten (1,36 Amir)
                    { l: -1115, r: -610, y: 540 },                                           // het deksel van de put (0,69 Amir), 14 px mee omhoog met de put
-                   { l: -390, r: 85, y: 250 },                                              // de kap van de linker achtermuur (1,83 Amir)
+                   { l: -390, r: 85, y: 250, kap: true },                                   // de kap van de linker achtermuur (1,83 Amir); kap: daar wijst de pijl heen (RAID_PIJL)
                    { l: 85, r: 255, y: 232 } ] },                                            // de bovenste trede van de trap (1,9 Amir)
     // de bandietentent: dicht, of met open: true de flappen opzij
     tent: { dir: 'design/savanne/tent/', w: 1171, grond: 725,           // 12 px boven de grondlijn van de plaat: achter de voeten
@@ -12007,6 +12007,7 @@ function raidReset(){
   }
   if (level && level.raid && level.raid.length) raidLaad(level);
   raidLeg();
+  raidPijlReset();                                   // de pijl bij de springdoek weer aan (RAID_PIJL)
   if (typeof drpReset === 'function') drpReset();   // de dorpeling begint weer vooraan in het dorp (DRP)
   if (typeof wdReset === 'function') wdReset();     // de waterdraagster komt weer uit een deur (WD)
 }
@@ -12077,6 +12078,7 @@ function raidTeken(groundY, scale, cx, laag, naDecor){   // naDecor: de stukken 
     if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidStaken(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
     ctx.restore();
   }
+  if (laag === 'voor') raidPijlTeken(groundY, scale, cx);   // de pijl boven de springdoek, met de poort dicht (RAID_PIJL)
   if (laag === 'midden' && !naDecor) for (const p of level.luifelsLos || [])   // de springdoek: de strakke luifel, achter de personages
     stadLuifelTeken(p, groundY, scale, cx, (x, w) => x + w > -W && x < W / viewZoom() + W);
 }
@@ -12292,6 +12294,73 @@ function raidAchter(groundY){
 }
 // ---- The Raid in beweging: de poort, de kei, de tentflap, en waar de vijanden vandaan komen ----
 function raidStukken(k){ return ((level && level.raid) || []).filter(q => q.k === k); }
+// ---- de pijl bij de springdoek (The Raid) ----
+// Met de poort dicht kom je aan de dorpskant alleen via de put, de springdoek en de kap van de achtermuur op de wal (de trap
+// is decor). Sta je dan bij de muur, dan wijst een crème pijl omlaag aan waar je moet landen, en schuift mee: op de grond of
+// op de put boven de doek, op de doek boven de kap. Hij ademt: zacht feller en een paar pixels op en neer, geen harde knipper
+// (de kleuren van het praatteken). Ben je twee keer via de doek op de kap gekomen, dan komt hij niet meer terug (per potje,
+// raidReset; op verzoek 21-12-2026). Alleen voor jezelf: elke speler ziet zijn eigen pijl, er gaat niets over het net.
+// keer: zo vaak gebruiken en hij is weg; periode: een ademhaling (s); hoog: de lengte van de pijl, boven: zijn punt boven
+// waar je landt, deins: hoe ver hij deint (allemaal in Amir); kapIn: zoveel Amir van het eind van de kap bij de doek;
+// bij: van zoveel Amir links tot zoveel rechts van de muur zie je hem; aanV: hoe snel hij in- en uitvaagt (per s);
+// schuifV: hoe snel hij van de doek naar de kap schuift (per s); kap: zoveel Amir boven de doek sta je op de kap;
+// opDoek: hooguit zoveel Amir onder de doek sta je erop (je staat in de kuil); na: zo lang (s) na de laatste stuit telt een
+// landing op de kap nog als via de doek
+const RAID_PIJL = { keer: 2, periode: 1.6, hoog: 0.19, boven: 0.12, deins: 0.04, kapIn: 0.6, bij: [9, 4], aanV: 2.5, schuifV: 3,
+                    kap: 0.35, opDoek: 0.3, na: 3 };
+const raidPijl = { n: 0, a: 0, geteld: -9, s: 0, stap: 0, boven: false };   // s: de plek (0 de doek, 1 de kap), stap: waar hij heen wil
+function raidPijlDoek(){ return ((level && level.luifelsLos) || []).find(p => p.rd) || null; }
+function raidPijlReset(){ raidPijl.n = 0; raidPijl.a = 0; raidPijl.geteld = -9; raidPijl.s = 0; raidPijl.stap = 0; raidPijl.boven = false; }
+// de kap van de achtermuur (de plaat met kap: true van de wal): x (wereld) dicht bij de doek, en zijn hoogte
+function raidPijlKap(p, scale){
+  const q = raidWal(), S = q && RAID.stuk[q.k], K = S && (S.plat || []).find(t => t.kap);
+  if (!K) return null;
+  const { l, r } = raidLR(q, S, K.l, K.r, raidSc || scale), A = CHAR_H * scale;
+  const x = Math.abs(l - p.wandX) < Math.abs(r - p.wandX) ? l + RAID_PIJL.kapIn * A : r - RAID_PIJL.kapIn * A;
+  return { x, h: (S.grond - K.y) * RAID_KY() };
+}
+// in de update (stadLuifelStap), waar world Amirs plek is en niet de camera
+function raidPijlStap(dt){
+  const R = RAID_PIJL, p = raidPijlDoek();
+  if (!p){ raidPijl.a = 0; return; }
+  if (onGround){                                     // waar hij staat, alleen op de grond (in de lucht blijft alles zoals het was)
+    raidPijl.boven = ph > p.h + R.kap * CHAR_H;
+    if (ph > p.h - R.opDoek * CHAR_H) raidPijl.stap = 1;          // op de doek (of hoger): nu de kap
+    else if (ph < p.h - (R.opDoek + 0.1) * CHAR_H) raidPijl.stap = 0;
+  }
+  // via de doek op de kap: de laatste stuit was op deze doek, kort geleden, en nu sta je hoger
+  if (onGround && raidPijl.boven && stadVeerDoek && stadVeerDoek.springdoek === p && stadVeerT !== raidPijl.geteld && stadNu() - stadVeerT < R.na){
+    raidPijl.geteld = stadVeerT; raidPijl.n++;
+  }
+  const q = raidWal(), A = CHAR_H * nowScale(), d = (world - p.wandX) / A;
+  const doel = raidPijl.n < R.keer && q && q.hp > 0 && !dead && !raidPijl.boven && d > -R.bij[0] && d < R.bij[1] ? 1 : 0;
+  raidPijl.a = doel > raidPijl.a ? Math.min(1, raidPijl.a + dt * R.aanV) : Math.max(0, raidPijl.a - dt * R.aanV);
+  if (raidPijl.a <= 0) raidPijl.s = raidPijl.stap;  // onzichtbaar: meteen op zijn plek
+  else raidPijl.s = raidPijl.stap > raidPijl.s ? Math.min(raidPijl.stap, raidPijl.s + dt * R.schuifV) : Math.max(raidPijl.stap, raidPijl.s - dt * R.schuifV);
+}
+// na de personages (raidTeken, laag 'voor'): de pijl omlaag boven waar je landen moet, tussen doek en kap geschoven
+function raidPijlTeken(groundY, scale, cx){
+  const R = RAID_PIJL, p = raidPijlDoek();
+  if (!p || raidPijl.a <= 0.01) return;
+  const lm = stadLuifelMaat(p, scale), A = CHAR_H * scale, kap = raidPijlKap(p, scale);
+  const dx = (lm.left + lm.right) / 2, dh = terrainH(lm.wand) + p.h;            // de doek: zijn midden, op de stallijn
+  const s = kap ? raidPijl.s * raidPijl.s * (3 - 2 * raidPijl.s) : 0;          // zacht aan en uit het schuiven
+  const wx = dx + ((kap ? kap.x : dx) - dx) * s, wh = dh + ((kap ? kap.h : dh) - dh) * s;
+  const t = (performance.now() / 1000 % R.periode) / R.periode, puls = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI);   // 0 tot 1, zacht
+  const x = cx + (wx - world), punt = groundY - wh * scale - R.boven * A - R.deins * A * puls;
+  const L = R.hoog * A, kop = 0.5 * L, kb = 0.47 * L, sb = 0.2 * L;   // de lengte, de kop (hoogte en breedte), de steel
+  ctx.save();
+  ctx.globalAlpha *= raidPijl.a * (0.6 + 0.35 * puls);
+  ctx.translate(x, punt);                            // de punt omlaag, de steel erboven
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(kb, -kop); ctx.lineTo(sb, -kop); ctx.lineTo(sb, -L);
+  ctx.lineTo(-sb, -L); ctx.lineTo(-sb, -kop); ctx.lineTo(-kb, -kop); ctx.closePath();
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(255, 200, 110, ' + (0.45 + 0.35 * puls) + ')'; ctx.shadowBlur = 0.12 * A;   // de warme gloed
+  ctx.fillStyle = '#f6e2b4'; ctx.fill();
+  ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(58, 36, 20, 0.8)'; ctx.lineWidth = Math.max(1.5, 0.018 * A); ctx.stroke();
+  ctx.restore();
+}
 function raidWal(){ const q = raidStukken('wal')[0] || null; if (q && q.hp === undefined) q.hp = raidMax(q); return q; }
 function raidHuis(){ const q = raidStukken('huis')[0] || null; if (q && q.hp === undefined) q.hp = raidMax(q); return q; }
 // waar de bandieten nu op slaan: de poort van de wal zolang hij staat, daarna de deur van het huis van het dorpshoofd
@@ -43556,6 +43625,7 @@ function stadLuifelWorp(p){
 }
 function stadLuifelStap(dt){
   stadKuilStap();                                // de strakke luifel: staat Amir erop (hier, niet bij het tekenen: daar is world de camera)
+  raidPijlStap(dt);                              // The Raid: de pijl bij de springdoek (RAID_PIJL)
   if (onGround && downKey() && stadDoekAan()) doorvalStart(false, true);   // omlaag op een doek: erdoorheen vallen (in plaats van bukken)
   if (!stadLuifelVx) return;
   if (onGround || dead || fell){ stadLuifelVx = 0; return; }
