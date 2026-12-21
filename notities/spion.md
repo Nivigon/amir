@@ -23,6 +23,7 @@ dan erboven.
   per spion, elders 2,5 Amir om zijn plek; tegen iets aan draait hij om. Komt een speler binnen 2,4 Amir, dan blijft hij
   staan, kijkt hem aan en biedt dadels aan (`aanbied`, hooguit om de 9 s). Je speer gaat door hem heen. E binnen 1,7
   Amir laat hem iets zeggen in een tekstwolk (`JAS.zeg`, Engels, uit een knikkerzak), en hij groet of biedt dadels aan.
+  In `eDruk` komt hij als laatste: een wacht, verkoper, deur of speer binnen bereik gaat voor (notities/praatteken.md).
   De wolk staat alleen bij wie E drukte (`jasZegMap`). In een gewoon level (spawn `goed: true`) laat hij zijn masker
   vallen als je binnen 1,3 Amir komt.
 - **De onthulling** (`onthul`, 70 frames op 24 fps): de lach (`sounds/jasusi_lach.mp3`) begint op frame 13, voor iedereen
