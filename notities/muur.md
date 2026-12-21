@@ -159,7 +159,7 @@ neer:
   de versterker hangt gaat niet meer door het element maar door de context, dus `a.muted` doet daar
   niets: het stille startje zou dan het geluid zelf zijn. Op een telefoon loopt de context al tijdens
   de tik, dus die elementen zijn op dat moment al aangesloten, en zo klonken aan het begin de deur, het
-  skelet, de storm en alle geluiden van de baviaan en het goudaapje door elkaar. Die elementen staan nu
+  skelet, de storm en alle geluiden van de baviaan door elkaar. Die elementen staan nu
   in `geluidViaAc` (ze melden zich aan met `viaAc(a)` op de regel van de `createMediaElementSource`), en
   `geluidOntgrendel` slaat ze over: ze hebben het stille startje ook niet nodig, want de tik ontgrendelt
   de context waar ze aan hangen al. Een nieuw geluid dat je aan de versterker hangt, wikkel je dus in

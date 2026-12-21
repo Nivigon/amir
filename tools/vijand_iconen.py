@@ -21,7 +21,6 @@ BRON = {
     'slang':     (E('slang1_zand', 'move_3.png'), 1),
     'scorp':     (E('schorpioen1', 'schorpioen_walk_12', 'walk_01.png'), 1),
     'hyena':     (E('hyena', 'loop', 'loop_03.png'), 1),
-    'goudaap':   (E('goudaapje', 'idle_grom', 'idle_grom_03.png'), 1),
     'bandiet':   (E('bandiet', 'idle', 'idle_00.png'), 0.55),
     'chaser':    (E('bandiet_as', 'idle', 'idle_00.png'), 0.55),
     'schildman': ('schild', 0.62),

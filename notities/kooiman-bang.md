@@ -38,6 +38,8 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
   `mpcRijVolgende`, Tom 20-12-2026). Met drie tegelijk en bandieten eromheen was het niet te doen. Een tweede kooiman mag
   er zijn, maar pas als de eerste zijn kooi kwijt is (of dood is). Een spawn in een level wacht in de spawnlus tot dan;
   Survival neemt eerst de volgende uit de rij die geen kooiman is, en staan er alleen nog kooimannen, dan wacht de rij.
+  Sinds 21-12-2026 trekt Survival hooguit 1 kooiman per ronde (2 vanaf ronde 8) en zet hij ze verspreid in de rij, zodat
+  dat wachten zelden nodig is (`MPC_TREK.kooi`, `notities/survival-trekking.md`).
   Als vangnet (The Heist, de karavaan) wordt een kooiman met kooi niet wakker zolang een ander met kooi aan de beurt is.
   Niet in de sandbox.
 - **Het stof (de blind sweep)** (`kooiValBlind`, `KOOI_BLIND`, `kooiWrakLos`, Tom 20-12-2026). Gooit Mkuki hem stof in de

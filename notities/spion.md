@@ -173,6 +173,11 @@ Tempo (07-12-2026, de aanval voelde te traag): van de ren tot de treffer 0,9 s (
   dichte poort, `jasPoortTussen`), dan laat hij zijn doel los en valt hij die aan.
 - Is de poort kapot en staat er een rover in het dorp, dan gooien alle vermomde spionnen hun vermomming af
   (**The spies reveal themselves!**) en doen ze mee.
+- **Ingehuurde patrouilles** (21-12-2026, `PATROUILLE`, `patBeschermt`; zie "Meer patrouilles bij de wacht van The Raid" in
+  `notities/multiplayer.md`): in een bewaakte ronde kiest een spion die toeslaat de kooi (zolang de poort staat) of de
+  kalebas, en anders slaat hij niet toe en blijft hij vermomd (`jasToeslaan`, melding **The patrols kept the spies away** als
+  niemand toeslaat). De poort en de deur zijn dan geen doel: `jasRaidDoel` geeft de vlucht (na de kooi, als de kalebas weg is,
+  en voor wie zich laat zien als de poort kapot is). Sandbox: de knop **Patrols** onder Jasusi (spy).
 - Een vermomde spion telt niet mee voor het einde van een ronde (geen `mpSoort`). Een onthulde spion wel: zolang hij leeft
   (saboteren, vechten, stelen) of deze ronde nog toeslaat (`jasKlok`), is de ronde niet om en gaat niemand naar de winkel
   (`jasHoudtRonde`, op verzoek 04-12-2026: hij viel nog aan terwijl het team in de winkel stond). Hij moet dood, of ontsnapt zijn.

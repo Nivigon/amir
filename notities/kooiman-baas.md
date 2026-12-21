@@ -2,7 +2,7 @@
 
 De gewone kooiman is bewust **licht** gehouden (zie hieronder). De rijke mechanieken die we
 bedachten horen bij een apart, geensceneerd gevecht, een eigen ontwerp en een eigen PR,
-waarschijnlijk in een arena (zoals de bandiet-arena en de goudaap-arena). Dit is de notitie zodat
+waarschijnlijk in een arena (zoals de bandiet-arena). Dit is de notitie zodat
 het idee niet wegzakt.
 
 ## Identiteit

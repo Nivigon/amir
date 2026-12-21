@@ -47,7 +47,7 @@ Uitgezocht per soort voor de uitbreiding (november 2026):
 
 - De spuwers (zwarte slang, knockslang) houden zelf afstand, de fosforslangen hebben hun eigen spreiding (`FOSFOR.achter`).
 - De zweepman heeft een eigen houd-afstand (hij sluipt achteruit) en een gescripte fase 2 (`ZWM2`); een duw gaf gebibber.
-- Schorpioen en goudaapje hebben geen move met botsing en komen zelden met veel tegelijk.
+- De schorpioen heeft geen move met botsing en komen zelden met veel tegelijk.
 - Tussen soorten (een bandiet en een schildbandiet) scheidt het nog niet: `scheidMobs` heeft een afstand en een move per
   lijst. Dat is stap 2: een afstand per paar (de halve breedtes samen) en elke vijand met zijn eigen move.
 
