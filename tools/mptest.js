@@ -965,6 +965,10 @@ async function marktProef(R){
   // Bibi Shani in haar hut: de host laat haar gaan (zoals de wissel na RM.shaniWissel s)
   await H.page.evaluate(() => { shani.rmT = 0; });
   for (const r of R) meld(await tot(r.page, () => shani.plek === 'huis' && shani.naar === undefined && shani.a > 0.9, null, 25000), r.wie + ': Bibi Shani gaat haar hut in');
+  // een vermomde spion in het dorp (die blijft tijdens de markt) houdt haar deur niet dicht, een echte vijand wel
+  await H.page.evaluate(() => { if (!jasusis.some(s => s.state === 'goed')) jasVul(pvp.coop, jasDorp()); });
+  for (const r of R) meld(await tot(r.page, () => jasusis.some(s => s.state === 'goed') && shaniHuisOpen(), null, 4000), r.wie + ': een vermomde spion in het dorp, haar hut is open');
+  meld(await H.page.evaluate(() => { const s = jasusis.find(q => q.state === 'goed'); s.state = 'idle'; const dicht = !shaniHuisOpen(); s.state = 'goed'; return dicht; }), 'een onthulde spion houdt haar hut wel dicht');
   const sd = await G.page.evaluate(() => rmHutDeur(RM.hutShani));
   await zet(G, sd.x); await wacht(250);
   meld(await G.page.evaluate(() => { const a = binnenEBij(); return a && a.soort === 'in' && binnenE(); }), 'gast: E bij de deur van haar hut');
