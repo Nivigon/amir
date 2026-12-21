@@ -92,3 +92,10 @@ niet meer immuun.
 
 Rij **Tas**: Serpent Ward, Scorpion Ward (slapend in je tas), Ward op de grond (om en om), Ward: kill (een kill erbij met de
 druppel), Ward vol (gebonden en vol: E bij Shani is het ritueel), Geen ward. Shani zelf: de knop Shani onder Bibi Shani.
+
+## Voorstel: de gloed die meegroeit (21-12-2026, nog niet gebouwd)
+
+Een proef in `notities/proeven/amulet-gloed/` (`voorstel.html` met een schuif, `overzicht.png`): gebonden brandt het oog
+van de slang of de staart van de schorpioen (segment voor segment naar de angel) feller naarmate de teller vult, in de kleur
+van `SHANI_AM.soort`; vol een snelle puls en een zwakke aura; wakker een aura om het silhouet, een glans en opstijgende
+vonken, de pupilspleet wit-heet. Oog en staartpad zijn opgemeten op de bestaande PNG's. Wacht op Tom.
