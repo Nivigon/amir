@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 21-12-2026 | Een Hunter's Pack of amulet op de grond zweeft en deint, met een gloed en een lichtstraal in zijn kleur die je van ver ziet; het wolkje "[E] Pick up" blijft alleen voor dichtbij | Vooral het amulet was klein en donker: je liep er zo voorbij | notities/tassen.md |
 | 21-12-2026 | De itemknoppen worden 1, 2 en 3 in plaats van R en T (drie vakjes); R en T komen vrij. De instelling "3 = toch speer oprapen" vervalt (Ctrl+E blijft) | Tom wil meer itemknoppen en later eigen toetsen; G is bezet door Silver Pride en de veren, X door de duw; cijfers groeien vanzelf mee (4, 5) | design/tas_ui/README.md |
 | 21-12-2026 | Het tasscherm stapelt niet: elk ding houdt zijn eigen plek, het labeltje ×n alleen voor charges; de speren, stokken, uitrusting en Spear settings staan in een smal houten paneel rechts naast de tas (keuze A uit twee mock-ups) | Stapelen zou de tassen veel ruimer maken en de balans veranderen; in het paneel blijft de tas precies zoals in het goedgekeurde ontwerp | notities/tassen.md |
 | 21-12-2026 | Een itemvakje onthoudt de soort: is het op, dan blijft het grijs met 0 staan, en koop je er weer een, dan staat het er vanzelf weer; de actiebalk houdt verder zijn uiterlijk (alleen de cijfers 1, 2, 3 en het derde vakje) | Uit de opdracht van het tasscherm; Tom: de actieknoppen blijven zoals ze in het spel zijn | design/tas_ui/README.md |
