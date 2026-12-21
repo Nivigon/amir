@@ -44,15 +44,10 @@ const srv = http.createServer((q, r) => {
   ok('Ctrl+E pakt hem toch, meteen', u.n === 1 && u.rug === 1, u);
   await zet(false, null, true, true); await page.waitForTimeout(500); u = await pak();
   ok('daarna weer gewoon de bescherming', u.n === 2 && u.rug === 0, u);
-  // de toets instelbaar: 3 in plaats van Ctrl+E
-  await zet(false, null, true, true); await page.evaluate(() => speerDwingToetsZet('3')); await page.waitForTimeout(500);
-  await page.keyboard.down('Control'); await page.keyboard.press('e'); await page.keyboard.up('Control');
+  // 3 is sinds 21-12-2026 itemvakje 3 (ISLOT_TOETS): het pakt de speer niet meer
+  await zet(false, null, true, true); await page.waitForTimeout(500); await page.keyboard.press('Digit3');
   u = await page.evaluate(() => ({ n: losseSperen.length, rug: rugSperen.length }));
-  ok('met 3 ingesteld doet Ctrl+E het niet', u.n === 2 && u.rug === 0, u);
-  await page.waitForTimeout(500); await page.keyboard.press('Digit3');
-  u = await page.evaluate(() => ({ n: losseSperen.length, rug: rugSperen.length }));
-  ok('3 pakt hem toch, meteen', u.n === 1 && u.rug === 1, u);
-  await page.evaluate(() => speerDwingToetsZet('ctrl'));
+  ok('3 pakt hem niet (itemvakje 3)', u.n === 2 && u.rug === 0, u);
   // de speer altijd in de hand: E berg hem niet op
   u = await page.evaluate(() => {
     losseSperen.length = 0; rugSperen.length = 0; spearFound = true; spear = true;
@@ -88,27 +83,25 @@ const srv = http.createServer((q, r) => {
   ok('een Pathfinder in de lucht telt mee', u.elders === 1 && u.n === 1, u);
   // Spear settings: de knop in de inventory opent het paneel, de keuzes werken, Escape sluit het en de inventory blijft open
   u = await page.evaluate(() => {
-    speerRuimteZet(false); speerAltijdZet(false); speerDwingToetsZet('ctrl'); invUIOpen();
+    speerRuimteZet(false); speerAltijdZet(false); invUIOpen();
     const b = document.getElementById('invruimte'); const zie = !b.classList.contains('weg'); b.click();
     const open = document.getElementById('speeropt').classList.contains('on');
     const rijen = [...document.querySelectorAll('#sorijen .sorij')];
     const klik = (r, t) => [...rijen[r].querySelectorAll('button')].find(k => k.textContent === t).click();
-    const dwingUit = rijen[1].classList.contains('uit');
-    klik(0, 'On'); const r2 = [...document.querySelectorAll('#sorijen .sorij')];
-    [...r2[1].querySelectorAll('button')].find(k => k.textContent === '3').click();
-    [...document.querySelectorAll('#sorijen .sorij')][2].querySelectorAll('button')[1].click();
-    return { zie, open, n: rijen.length, dwingUit, ruimte: speerRuimte, toets: speerDwingToets, altijd: speerAltijd,
-      uitleg: /Ctrl\+W/.test(document.getElementById('sorijen').textContent) };
+    klik(0, 'On');
+    [...document.querySelectorAll('#sorijen .sorij')][1].querySelectorAll('button')[1].click();
+    return { zie, open, n: rijen.length, ruimte: speerRuimte, altijd: speerAltijd,
+      uitleg: /Ctrl\+E/.test(document.getElementById('sorijen').textContent) };
   });
-  ok('Spear settings: knop, paneel en keuzes', u.zie && u.open && u.n === 3 && u.dwingUit && u.ruimte && u.toets === '3' && u.altijd && u.uitleg, u);
+  ok('Spear settings: knop, paneel en keuzes', u.zie && u.open && u.n === 2 && u.ruimte && u.altijd && u.uitleg, u);
   if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, 'speeropt.png') }); }
   await page.keyboard.press('Escape');
   u = await page.evaluate(() => ({ dicht: !document.getElementById('speeropt').classList.contains('on'), inv: invUIAan,
-    opslag: [localStorage.getItem('amir_speerRuimte'), localStorage.getItem('amir_speerDwingToets'), localStorage.getItem('amir_speerAltijd')] }));
-  ok('Escape sluit het paneel, de inventory blijft open, alles bewaard', u.dicht && u.inv && u.opslag.join() === '1,3,1', u);
+    opslag: [localStorage.getItem('amir_speerRuimte'), localStorage.getItem('amir_speerAltijd')] }));
+  ok('Escape sluit het paneel, de inventory blijft open, alles bewaard', u.dicht && u.inv && u.opslag.join() === '1,1', u);
   // ook uit de pauze
   u = await page.evaluate(() => { invUIDicht(); document.getElementById('pzspeeropt').click(); const o = speerOptAan; speerOptDicht();
-    speerRuimteZet(false); speerAltijdZet(false); speerDwingToetsZet('ctrl'); return o; });
+    speerRuimteZet(false); speerAltijdZet(false); return o; });
   ok('Spear settings uit de pauze', u === true, u);
   if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, 'inventory.png') }); }
   for (const f of fouten) { console.log('FOUT ' + f); fout++; }

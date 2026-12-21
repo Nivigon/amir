@@ -2033,11 +2033,12 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 
 Kivuli verkoopt acht eigen spullen (vijf gewone en drie grote) (`MPC_WINKEL` met `kivuli: true`, alleen te zien bij hem: `wkkZichtbaar`), naast de
 kalebas. `kivBesluit` kiest er 2 of 3. Ieder koopt er hooguit een per bezoek (`islotKivKoop`, "Kivuli sells you only one
-thing."). Een gekocht ding gaat in je tas (`islotTas`, in de inventory onder I); daar zet je het zelf in **slot R** of
-**slot T** (`islotZet`, de knoppen Slot R en Slot T). R en T gebruiken het (`islotToets`), herstarten is nu **Shift+O**
-(overal: ook dood, na het eind en in het Duel; R herstart nergens meer), en het oefendoel van de sandbox staat op **Y**. De actiebalk
-heeft twee vakken erbij (`islot0`, `islot1`) met het plaatje en het aantal; een vak staat er alleen als je er een ding op
-gezet hebt (`islotStaat`), en verdwijnt weer als het laatste op is.
+thing."). Een gekocht ding gaat in je tas (`islotTas`, in de inventory onder I); daar zet je het zelf in itemvakje **1**, **2**
+of **3** (Tom, 21-12-2026: eerst waren het R en T; `ISLOT_TOETS`, `islotZet`, `islotKoppel`: de toets, slepen of Put in quick slot,
+zie `notities/tassen.md`). Die toets gebruikt het (`islotToets`), herstarten is **Shift+O** (overal: ook dood, na het eind en in
+het Duel), en het oefendoel van de sandbox staat op **Y**. De actiebalk heeft drie vakken erbij (`islot0`, `islot1`, `islot2`)
+met het plaatje en het aantal; een vak staat er alleen als je er een ding op gezet hebt (`islotStaat`). Is het laatste op, dan
+blijft het vak grijs met 0 staan (het onthoudt de soort) tot je er weer een hebt.
 
 | ding | prijs | wat |
 | --- | --- | --- |

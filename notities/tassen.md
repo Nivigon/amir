@@ -1,9 +1,48 @@
 # De tassen (bag upgrades)
 
-Status (20-12-2026): ingebouwd. Kop in de HTML: `// de tas (de inventory, zie notities/tassen.md)` in "het gif" (`TASSEN`,
-`TAS`, `invMax`) en `// ---- de drop van het Hunter's Pack` na de baaskist (`TASDROP`). Proeven: `node tools/nieuw_test.js` (nieuw in de tas), `node tools/tassen_test.js`
-(sandbox: elke tas, het raster, de uitrusting, de omzetting, de winkel, Equip, E, de knikkerzakken) en
+Status (20-12-2026): ingebouwd; het nieuwe tasscherm op 21-12-2026. Kop in de HTML: `// de tas (de inventory, zie notities/tassen.md)` in "het gif" (`TASSEN`,
+`TAS`, `invMax`), `// ---- het tasscherm: de opengeklapte tas` (`invUIToon`, `invTasToon`, `invQsToon`, `invTekst`, `invKaartStap`) en
+`// ---- de drop van het Hunter's Pack` na de baaskist (`TASDROP`). Proeven: `node tools/nieuw_test.js` (nieuw in de tas), `node tools/tassen_test.js`
+(sandbox: elke tas met zijn laag en kolommen, de itemvakjes 1, 2 en 3 koppelen, de uitrusting, de omzetting, de winkel, Equip, E, de knikkerzakken) en
 `node tools/mptest.js --tassen --spelers 2` (Co-op); het Duel zit in `--duel --duelwinkel`.
+
+## Het tasscherm (ontwerp en bouw 21-12-2026)
+
+Tom keurde een nieuw tasscherm goed en het is gebouwd: de opengeklapte tas zelf, een bruine basistas met per tas een eigen
+laag erachter, een kort uitlegbord met een zwevend kaartje voor de details, en de itemknoppen op **1, 2 en 3** in plaats van
+R en T (drie vakjes, ook op de klep). De actiebalk blijft verder zoals hij is: alleen de cijfers en het derde vakje. De
+opdracht, de bronnen en de voorbeelden: **`design/tas_ui/README.md`**. Bij de bouw koos Tom (21-12-2026): **niet stapelen**
+(elk ding houdt zijn eigen plek, het labeltje `×n` alleen voor charges) en **keuze A** voor de speren en de uitrusting:
+een smal houten paneel rechts naast de tas (`.invpaneel`), met de speren of stokken, de uitrusting en Spear settings.
+
+- **De tas** (`invTasToon`, `TASSEN[..].ui`): de laag (`#invlaag`, `ui.laag`) achter de basistas (`.invbasis`), elk met zijn
+  breedte (`ui.w`, px bij een beeld van 720 hoog), zijn kolommen (`ui.breed`: geen tas 2, Cloth Bundle 4, Ochre Pouch 3,
+  Trader's Sack 5 en 3, Hunter's Pack 5; `tasKolommen`, een laatste rij die niet vol is staat in het midden), en hoe de laag
+  ligt (`lw` breedte, `top` en `x` in de breedte van de tas; meet ze na op de mock-up in `voorbeelden/`). Steekt een laag hoog
+  uit (de Trader's Sack, `top` -0.22), dan schuift de tas omlaag (`--lmarge`), zodat de zak goed te zien is. Meer rijen dan er passen (de buit telt geen plek) maken de tas
+  hoger (`INV_TAS`). Alles schaalt mee met het beeld (`invSchaal`, `--z`). De Cloth Bundle heeft een kleinere naam en
+  kleinere itemvakjes (`.smal`), zodat ze elkaar niet raken.
+- **De klep**: de naam (`#invtasnaam`), de teller (`#invtel`, `6 / 10`, rood als vol), het goud (`#invgoud`, de munt uit
+  `design/winkel_ui/munt.png`) en de itemvakjes (`#invqs`, `invQsToon`).
+- **De vakjes** (`.invvak` op `design/tas_ui/vak.png`, gekozen `vak_goud.png`): een ding met charges heeft `×n` (wat er in dat
+  ding nog zit: `islotEenRest`), een ding in een itemvakje het cijfer linksboven. De naam staat in `aria-label` (geen title:
+  het kaartje toont hem al). ZELD is een zachte gekleurde binnenrand (`::before`), NIEUW werkt zoals hieronder.
+- **Het bord** (`#invinfo`, `.invbord` op `design/tas_ui/uitlegbord.png` als border-image): het plaatje, de naam en
+  hooguit twee regels (`#invkort`, line-clamp), met "Hover or hold Shift for details". De korte tekst is `kort` van het
+  ding (`INV_DING.kalebas`, `.gif`, `STOK_INFO.kovu`), anders hele zinnen uit de uitleg tot er genoeg staat (`invEersteZin`,
+  `INV_KORT`). De volledige tekst van wat gekozen is staat verborgen in `#invuitleg`, `#invsfeer`, `#invbron` (`invInfoZet`);
+  schrijft code daar een melding in ("Dropped: ..."), dan neemt het bord die over (`invBordZet`, een MutationObserver).
+- **Het kaartje** (`#invkaart`, `invHoverZet`, `invKaartStap`): hover op een vak, een speer, de uitrusting of een itemvakje,
+  of Shift bij het gekozen vak, toont naast het vak de hele uitleg en de sfeerzin (oranje) met de bron. Het bord groeit door
+  de nerf in het midden te herhalen (`border-image ... round`). De tekst komt uit `invTekst` (vak, speer, stok, uitrusting).
+- **De knoppen** (`.invknoppen`, `design/winkel_ui/knop.png`): de eigen knop van het ding (`#invgebruik`: Drink, Smear on
+  spears, Use, Equip, Hold first, Take off), **Put in quick slot** (`#invslot`, `invSlotKnop`), Priority off, Drop, Close.
+- **Koppelen** (`ISLOT_TOETS`, `islotKoppel`, `invKoppel`): kies iets en druk 1, 2 of 3 (`invToets`), sleep het naar een
+  vakje op de klep (HTML5 drag, `text/plain` is de soort), of Put in quick slot (`invSlotKlik`: het eerste lege vakje; alles
+  vol: `invKiezen`, de rij licht op en een klik kiest). Dezelfde toets of een klik op een gevuld vakje maakt het leeg, iets
+  op een vol vakje wisselt (een ding staat in hooguit een vakje). In de winkel doet 1, 2 of 3 hetzelfde met wat je daar
+  gekozen hebt (`winkelKoppel`, ook in de mantel van Kivuli). Een vakje onthoudt de soort: op is het grijs met 0.
+- **Engels voor de speler**: de kalebas heet in de tas nu Gourd (Drink) en het gif Poison (Smear on spears), zoals in de winkel.
 
 ## Hoe het werkt
 
@@ -19,11 +58,10 @@ Status (20-12-2026): ingebouwd. Kop in de HTML: `// de tas (de inventory, zie no
 - **Oude standen**: een `K.tas` van voor de tassen telde gekochte plekken (2 + n). `mpTerugNaLos` zet zo'n stand (zonder
   `tasV: 2`) om met `tasVanOud`: de kleinste tas waar alles in past (3 plekken wordt de Cloth Bundle, 5 de Ochre Pouch, 7
   of 8 de Trader's Sack).
-- **Het tasscherm** (`invUIToon`): `#invvakken` is een raster, `tasKolommen`: hooguit `TAS.breed` (4) breed, bij `TAS.max`
-  (10) `TAS.breedMax` (5). Onder de speren de uitrusting (`INV_UITRUST`, `#invuitrust`, `invUitrustToon`): een vak per
-  ding dat je draagt, in de stijl van de speerkaarten (`.invspeer.invuit`): de tas en het amulet (`notities/amulet.md`).
-  Klik toont de uitleg (`invUit`, `invUitInfo`), en de knop als de regel er een heeft (`knop`, het amulet: Take off). Daaronder de telling
-  (`#invtel`). Slepen is er niet (ook niet bij de speren): een gevonden tas zet je om met Equip.
+- **De uitrusting** (in het paneel naast de tas, zie "Het tasscherm" hierboven): onder de speren (`INV_UITRUST`, `#invuitrust`,
+  `invUitrustToon`) een vak per ding dat je draagt, in de stijl van de speerkaarten (`.invspeer.invuit`): de tas en het amulet
+  (`notities/amulet.md`). Klik toont de uitleg (`invUit`, `invUitInfo`), en de knop als de regel er een heeft (`knop`, het amulet:
+  Take off). Slepen kan alleen naar de itemvakjes: een gevonden tas zet je om met Equip.
 - **De menubalk** (op verzoek 21-12-2026, zoals de microbalk in WoW): rechtsonder een rij knoppen (`#menubalk`,
   `MENUBALK`, `menuBalkMaak`, `.mbvak`), in de stijl van de actiebalk, alleen op een laptop. Nu een knop: de tas, met het
   plaatje van je tas (`tasNu().img`; zonder tas de Cloth Bundle grijs en donker, `.dof`, een leeg tasvak zoals in WoW), de toets I in de hoek en bezet/totaal (`3/6`),

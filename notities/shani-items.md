@@ -1,7 +1,7 @@
 # De spullen van Bibi Shani (kalebassen en tegengif)
 
 Status (20-12-2026): ingebouwd en gekoppeld. In Co-op verkoopt Shani ze met haar riem en haar stem (zie "Haar winkelscherm
-en het koppelen"); ze gaan in de tas en werken met Use in de tas of met R of T. Shani zelf (frames, plekken,
+en het koppelen"); ze gaan in de tas en werken met Use in de tas of met itemvakje 1, 2 of 3 (tot 21-12-2026 R of T). Shani zelf (frames, plekken,
 stem, haar plekken in Co-op) staat op de branch `claude/inspiring-euler-qcfnky`: zie `notities/shani.md` daar. Ontwerp en quest: `claude/kruidenvrouw_ontwerp.md`
 in het project.
 
@@ -53,8 +53,8 @@ Afspraken van Tom na het grillen (19-12-2026):
 | Stoneglow Antidote | `tgFosfor` | 8 | 3 rondes: de beet van de Stoneglow doet geen schade en versteent je niet |
 
 - **In de tas.** Ze zijn ISLOT-dingen (`ISLOT.dingen` en `ISLOT.info` krijgen ze bij het laden): kopen of de sandbox
-  stopt ze in `islotTas`, I zet ze in slot R of T, R of T gebruikt ze (`islotToets` geeft ze aan `shaniGebruik`). In de
-  tas (I) heeft een ding van Shani ook een knop **Use** (Tom, 20-12-2026: gebruiken zonder actiebalk), met Slot R en Slot T
+  stopt ze in `islotTas`, I zet ze in itemvakje 1, 2 of 3, die toets gebruikt ze (`islotToets` geeft ze aan `shaniGebruik`). In de
+  tas (I) heeft een ding van Shani ook een knop **Use** (Tom, 20-12-2026: gebruiken zonder actiebalk), met Put in quick slot
   ernaast: `INV_DING['isl_' + k].knop = 'Use'`, de klik op `#invgebruik` gaat langs `shaniNietWaarom` (anders schudt de
   knop en staat de reden in de uitleg) en dan naar `shaniGebruik`. Ze
   zijn alleen voor jezelf: geen bericht naar het team, geen effect in de wereld. Niet in de kist van een elite (BUIT).

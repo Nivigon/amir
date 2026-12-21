@@ -46,8 +46,7 @@ Kop in de HTML: `// ---- de speervolgorde: ...`, direct na `rugUpdate`.
   hand en de andere op je rug (de vanzelf-sortering hierboven). Bij de priority speer zelf staat **Priority off**: dan wisselt
   het spel niets meer vanzelf (`speerSorteer` en `rugSort` doen niets), een opgeraapte speer gaat in je hand als die leeg is
   en anders achteraan op je rug, en na een worp komt de voorste van je rug. Hold first zet hem weer aan, met die soort als
-  priority. Z werkt in allebei. Standaard aan, voor de hele sessie. Terloops: de knop Slot T had geen verbergregel en stond
-  er altijd; nu verdwijnt hij net als de andere knoppen (`#invslott.weg`).
+  priority. Z werkt in allebei. Standaard aan, voor de hele sessie.
 - **Ruimte houden voor speciale speren** (11-12-2026, op verzoek; `speerRuimte`, `speerRuimteWeiger`, `speerSpeciaalElders`,
   `speerPlekVrij`, `invRuimteToon`): in de inventory onder de speren de schakelaar **Keep room for special spears** (alleen met
   de speer, niet in een level met `geenSpeer`), standaard uit, bewaard in `localStorage` (`amir_speerRuimte`). Aan weigert E
@@ -56,17 +55,17 @@ Kop in de HTML: `// ---- de speervolgorde: ...`, direct na `rugUpdate`.
   Piercer, Ardhi's Reach (niet de gekochte gele speer of de skeletspeer). Elders telt: los op de grond, `jav` en `jav2` (in de
   lucht, de grond, een wand, een lijk) en met een lege hand `spearX` of een speer in een ravijn. De speer wiebelt met "Keeping
   room for your ..."; staat je eigen geworpen speer er ook, dan valt E door naar `eigenSpeerPak`. Een speciale speer zelf raap
-  je altijd op. In geval van nood (op verzoek): de toets **Take anyway** pakt hem toch, meteen, instelbaar met een knop ernaast
-  (`speerDwingToets`, `amir_speerDwingToets`): **Ctrl+E** (of Cmd+E, `preventDefault`) of **3** (`e.code` Digit3, dus ook op
-  AZERTY; 3 doet verder wat E doet). `speerDwingT` geldt `SPEER_DWING_MS`, zodat de sprintgreep hem meeneemt. Onderzocht en
+  je altijd op. In geval van nood (op verzoek): **Ctrl+E** (of Cmd+E, `preventDefault`) pakt hem toch, meteen. Tot 21-12-2026 kon
+  je in Spear settings (Take anyway) ook **3** kiezen; 3 is nu itemvakje 3 (`ISLOT_TOETS`), dus die keuze en `speerDwingToets`
+  vervielen (Tom). `speerDwingT` geldt `SPEER_DWING_MS`, zodat de sprintgreep hem meeneemt. Onderzocht en
   afgevallen: een tweede E (rammen hief de bescherming op), omlaag+E (bukken stopt de ren en de sprintgreep, en raar bij een rek),
   Shift+E (rennend houd je Shift al vast), Alt+E (opent het menu van Chrome op Windows), E vasthouden (te traag rennend). Ctrl+E
-  heeft het risico dat Ctrl+W met WASD het tabblad sluit, dat kan een pagina niet tegenhouden; daarom ook 3.
-- **Always hold spear** (11-12-2026, op verzoek; `speerAltijd`, `speerAltijdZet`, `amir_speerAltijd`): de derde knop in die rij.
+  heeft het risico dat Ctrl+W met WASD het tabblad sluit, dat kan een pagina niet tegenhouden; daarom was er ook 3.
+- **Always hold spear** (11-12-2026, op verzoek; `speerAltijd`, `speerAltijdZet`, `amir_speerAltijd`): nu de tweede optie in Spear settings.
   Aan berg E de speer niet meer op (`toggleSpear`), en een opgeborgen speer komt meteen terug in de hand. Standaard uit. 
-- **Spear settings** (11-12-2026, op verzoek; `SPEER_OPT`, `speerOptOpen`, `speerOptToon`, `#speeropt`): de drie opties staan niet
-  meer als losse knoppen in de inventory maar in een eigen paneel, elk met zijn keuzes en de uitleg eronder (Take anyway grijs
-  zolang Keep room uit staat). Drie ingangen naar hetzelfde paneel: de knop Spear settings onder de speren in de inventory
+- **Spear settings** (11-12-2026, op verzoek; `SPEER_OPT`, `speerOptOpen`, `speerOptToon`, `#speeropt`): de opties staan niet
+  meer als losse knoppen in de inventory maar in een eigen paneel, elk met zijn keuzes en de uitleg eronder (sinds 21-12-2026
+  nog twee: Keep room en Always hold spear; Ctrl+E staat in de uitleg van Keep room). Drie ingangen naar hetzelfde paneel: de knop Spear settings onder de speren in de inventory
   (`invRuimteToon`, alleen met de speer), de rij Spear in Settings in het hoofdmenu (`btnspeeropt`) en Spear settings in
   Instellingen in de pauze (`pzspeeropt`); een paneel, omdat Settings in het hoofdmenu midden in een level niet te openen is.
   Back of Escape sluit het (een keydown in de capture-fase houdt de toetsen bij het spel weg). Een nieuwe speeroptie is een
