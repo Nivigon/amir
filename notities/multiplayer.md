@@ -228,8 +228,9 @@ de lobby staat dan in het staande stokframe.
   dak van de stad tussen, dan zoeken ook zij een ander (`mpcSchutter`, `mpcSchotVrij`). Een slang of schorpioen naast een
   kei blijft je op die kei bijten: een kei telt niet als ander niveau.
 - **Elkaar niet raken:** geen steek, zwaai of speer van de een raakt de ander. Een speer van de ander in de vlucht zie je niet, maar wel als hij neerkwam (zijn `jav` uit `s`, als `st` niet `vlucht` is) en zijn losse speren op de grond (`ls`, `pvpLosZend`, `pvpLosTeken`, zie "Wat er over de lijn gaat" in `notities/pvp.md`). Alleen beeld: oprapen kan alleen wie hem gooide. `tools/mptest.js --proef` kijkt na dat de host en de tweede gast een losse speer van de gast zien en dat hij weer weg is als de gast hem opraapt.
-- **Rondes:** ronde 1 heeft `start` vijanden, elke ronde `erbij` meer, willekeurig uit de gekozen soorten (bij Both de helft
-  van de keren de moeilijke). Ze druppelen binnen over een paar seconden, niet allemaal tegelijk. Tussen twee rondes `pauze`
+- **Rondes:** ronde 1 heeft `start` vijanden, elke ronde `erbij` meer (met een puntenbudget als niet alles aan staat),
+  getrokken uit de gekozen soorten met een aandeel per rol en kaart, maxima en een knikkerzak (zie
+  `notities/survival-trekking.md`). Ze druppelen binnen over een paar seconden, niet allemaal tegelijk. Tussen twee rondes `pauze`
   seconden met "Round N" in beeld; dan raap je je speren op.
 - **Waar ze vandaan komen:** dieren (slangen, schorpioen, hyena) alleen van de zijkant, over de grond. Mensen uit
   de deuren: beneden uit de deurgaten (`STAD_DEUR`), boven uit nieuwe deuren op de galerij (twee per huis, 401), en uit een
@@ -366,7 +367,8 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   staat die `stadDeurUpdate` openzwaait; na `MPC.deurOpen` valt hij dicht met `deurSlamSpeel` (`mpcDeurStap`). Boven (galerij
   en balkon) hooguit `MPC.boven`, alleen voor de soorten van `STAD_DEUR.bovenSoorten`. De kruisboog kiest zes op de tien keer
   het balkon (hooguit `MPC.balkon` daar): de nis van `balkon: 'nis'` op de tweede verdieping van het middenhuis (`mpcBalkonMaat`).
-- **De soorten** (`mpcMaak`): slangen makkelijk de zandslang, moeilijk zwart of knock, of een op de drie keer een groep fosfor;
+- **De soorten** (`mpcMaak`): slangen makkelijk de zandslang, moeilijk zwart, knock of een groep fosfor, elk een derde uit een
+  knikkerzak (`slangvorm`), of de vorm van een amulet (`sp.vorm`, zie `notities/survival-trekking.md`);
   de bandiet moeilijk is de elite-garde met `MPC.elite.hp` levens en een dolk; de kooiman heeft een versie (aan of uit
   in de lobby, sinds 20-12-2026; een bewaarde Easy, Hard of Both wordt On in `mpLaadInst`): de standaard-kooiman van Test 109 (`kooiKapotZet`: zijn kooi breekt, hij fluit bandieten erbij; Tom, 20-12-2026; de rol,
   het breken door een gast en het wrak over de lijn: notities/kooiman-bang.md, `tools/mptest.js --kooiman`), zonder
@@ -1856,6 +1858,49 @@ roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verd
 **Testen:** `node tools/mptest.js --markt --spelers 2` (met `--shots map`: het bord, de wacht, de bordjes boven de hutten,
 de deur van Duka, de kamer van Bibi Shani en Ready); `--shani --kaart raid` loopt dezelfde proef. De vaste proef
 (`--proef --kaart raid`) gaat nu via de markt.
+
+## Meer patrouilles bij de wacht van The Raid (gebouwd, 21-12-2026)
+
+`PATROUILLE`, `patBeschermt`, `patZichtbaar`, `patMaxRondes`, `patPrijs`, `patNiet`, `patHuur`, `patHostHuur`, `patTerug`,
+`patGezet`, `patKeus`, `patKeusOpen`, `patKeusDicht`, `patKeusStap`, `patKeusToets`, `rmKlaar`, `patSb`; `C.patVan`, `C.patTot`;
+berichten `patHuur`, `pat`, `patTerug`; `#patkeus`
+
+Op verzoek van Tom: de wacht van de markt (rol `rm`) is in te huren tegen de spionnen.
+
+- **Het menu** (`#patkeus`, `patKeusOpen`): E bij de wacht opent het in plaats van de vraag "Ready for the next round? (E)".
+  Het hoofdmenu heeft **Ready** (of **Not ready**) en **Ask for more patrols**; E in het menu is Ready (`rmKlaar`), dus twee
+  keer E is nog steeds Ready. 2 (of een klik) toont de rondes met hun prijs en de uitleg (`PATROUILLE.tekst.uitleg`), met je
+  goud eronder; Escape terug of dicht, weglopen sluit het (`patKeusStap`). Het menu wordt bijgewerkt als je goud of de stand
+  verandert (een teamgenoot huurt ze, Give 5 gold).
+- **Hoe lang**: 1 tot `PATROUILLE.max` (3) rondes, nooit voorbij de volgende markt (`patMaxRondes`: hooguit Shop between
+  rounds). Is het al ingehuurd, dan staat er "Hired until round n" en kun je niet nog eens (`patNiet`). Spies Off: geen huur.
+- **De prijs** (`patPrijs`): 30, 55 of 75 bij Spies Sometimes en 1 spion per aanslag; keer 1,5 bij Often en keer 2 bij Every
+  round (`PATROUILLE.druk`), en per extra spion per aanslag nog eens keer 1,5 (`perSpion`); afgerond op 5. Every round met 3
+  spionnen: 3 rondes 340. Co-op solo keer 0,6 (`solo`: 20, 35, 45), want daar heb je hem harder nodig en heb je maar een beurs.
+  Waarom zo duur: bij de standaard heeft ieder bij de eerste markt rond 26 goud en bij de tweede rond 68; het is een keuze
+  tegen bijvoorbeeld een extra leven (60). De analyse (21-12-2026): bij de standaard spaart hij hooguit zo'n 1 poortleven per
+  3 rondes, bij Every round met 3 spionnen de hele poort; wat het team vooral koopt is dat niemand terug hoeft te rennen.
+- **Betalen**: uit je eigen beurs (`patHuur`, het goud meteen eraf, `tlogKoop('patrouille' + n)`); de host zet `C.patVan`
+  (de ronde van de markt) en `C.patTot` (de laatste bewaakte ronde) en zendt `pat` (`patHostHuur`). Kochten twee spelers
+  tegelijk, dan krijgt de tweede zijn goud terug (`patTerug`). Iedereen ziet "X hired more patrols until round n" (wie het menu open heeft klein, `flashHint`, want de grote melding viel erover; het menu zelf zegt dan "Hired until round n"), de wacht
+  zegt tegen wie betaalde "My spears are yours until round n.". Bij terugkomen na een refresh gaat de stand mee in `herin`
+  (`pat`).
+- **De wacht op zijn post** (`patZichtbaar`, `rmStap`): na de markt blijft hij staan (zelfde plek, `RM.wacht`), tot het eind
+  van zijn laatste ronde, zolang de poort heel is. Valt de poort, dan vervaagt hij: patrouilles die je niet ziet bewaken het
+  huis. Tom wilde hem door het dorp laten patrouilleren, maar de stadswacht heeft geen loopclip (alleen ademen, draaien,
+  variaties, de slag), dus hij staat voorlopig op zijn post; zie "Nog open". Vijanden en hij doen elkaar niets: hij staat er
+  alleen zolang de poort heel is, dus er is dan weinig in het dorp (een chaser over de wal, een slang onder de poort door).
+- **De spionnen** (`patBeschermt`, alleen bij de host): een bewaakte ronde is een ronde na de markt van de huur, tot en met
+  `C.patTot`. `jasToeslaan` laat de poort en het huis dan met rust: een spion kiest eerst zoals altijd (de kalebas 1 op 3, de
+  kooi uit zijn zak), anders de kooi (zolang de poort staat, een spion) of de kalebas (een spion), en anders slaat hij niet
+  toe en blijft hij vermomd. Slaat niemand toe, dan geen alarm maar **The patrols kept the spies away**. `jasRaidDoel` geeft
+  bij een bewaakte ronde in plaats van de poort of de deur de vlucht (`s.klaar`): na de kooi, als de kalebas al weg is, en
+  bij de spionnen die zich laten zien als de poort kapot is.
+
+**Testen:** `node tools/mptest.js --patrouille --spelers 2` (met `--shots map`: het menu, de rondes, ingehuurd); de sandbox
+heeft onder Jasusi (spy) de knop **Patrols** (`patSb`): een Saboteur of Spy cage rent dan weg in plaats van te saboteren.
+
+**Nog open:** een loopclip voor de stadswacht (Grok), zodat hij echt door het dorp patrouilleert zolang de poort heel is.
 
 ## Kivuli bij de tempel van The Raid (02-12-2026)
 

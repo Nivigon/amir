@@ -1832,6 +1832,17 @@
   #wardkeusvakken{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   #wardkeus .kistvak{border-color:var(--k)}
   #wardkeus small.kisttip{font-size:11px;color:rgba(242,232,213,.6)}
+  /* het menu bij de wacht van de markt van The Raid (PATROUILLE): Ready, of meer patrouilles inhuren */
+  #patkeus{position:absolute;left:50%;top:20%;transform:translateX(-50%);display:none;z-index:6;max-width:92vw}
+  #patkeus.on{display:block}
+  #patkeus .invdoos{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 22px;border-radius:14px;max-width:520px;
+    background:rgba(52,34,20,.96);border:2px solid #8a6a44;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center}
+  #patkeus strong{font-size:22px;font-weight:800}
+  #patkeus p{margin:0;font-size:14px;line-height:1.4;color:#f2e8d5}
+  #patkeusvakken{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  #patkeus .kistvak{width:150px}
+  #patkeus .kistvak.weg:hover{border-color:#6b5034}
+  #patkeus small.kisttip{font-size:11px;color:rgba(242,232,213,.6)}
   /* het praatkeuzemenu (PRAATKEUS): bij Bibi Shani met het amulet of bij Duka met de bijl eerst kiezen wat E doet */
   #praatkeus{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:none;z-index:6;max-width:92vw}
   #praatkeus.on{display:block}
@@ -2656,7 +2667,8 @@
         <button id="sbjasonthul">Reveal</button>
         <button id="sbjasraid">Saboteur</button>
         <button id="sbjaskooi">Spy cage</button>
-        <span class="hint">een klap dood. Disguised: de dadelverkoper, niet te raken, E laat hem iets zeggen. Reveal: de lach en de dolk. Saboteur: een spion met een doel in The Raid (zet eerst Raid wall onder Savannedorp neer): hij sluipt naar de binnenkant van de poort en saboteert met de gele balk. Spy cage: een kleine kooi met een hyena voor je uit en een spion die hem openmaakt; het beest loopt dan rond de kooi en valt alleen aan binnen 12 Amir</span>
+        <button id="sbjaspat">Patrols</button>
+        <span class="hint">een klap dood. Disguised: de dadelverkoper, niet te raken, E laat hem iets zeggen. Reveal: de lach en de dolk. Saboteur: een spion met een doel in The Raid (zet eerst Raid wall onder Savannedorp neer): hij sluipt naar de binnenkant van de poort en saboteert met de gele balk. Spy cage: een kleine kooi met een hyena voor je uit en een spion die hem openmaakt; het beest loopt dan rond de kooi en valt alleen aan binnen 12 Amir. Patrols: aan of uit, de ingehuurde patrouilles van The Raid (PATROUILLE): een Saboteur rent dan weg in plaats van te saboteren, na de kooi ook</span>
       </div>
       <div class="row">
         <label>Murghtaan (baas)</label>
@@ -11860,7 +11872,7 @@ const RAID = {
            plat: [ { l: 1076, r: 1258, y: 539 },                                            // de karbodem (0,71 Amir)
                    { l: 884, r: 1076, y: 370 },                                             // bovenop de kisten (1,36 Amir)
                    { l: -1115, r: -610, y: 540 },                                           // het deksel van de put (0,69 Amir), 14 px mee omhoog met de put
-                   { l: -390, r: 85, y: 250 },                                              // de kap van de linker achtermuur (1,83 Amir)
+                   { l: -390, r: 85, y: 250, kap: true },                                   // de kap van de linker achtermuur (1,83 Amir); kap: daar wijst de pijl heen (RAID_PIJL)
                    { l: 85, r: 255, y: 232 } ] },                                            // de bovenste trede van de trap (1,9 Amir)
     // de bandietentent: dicht, of met open: true de flappen opzij
     tent: { dir: 'design/savanne/tent/', w: 1171, grond: 725,           // 12 px boven de grondlijn van de plaat: achter de voeten
@@ -12009,6 +12021,7 @@ function raidReset(){
   }
   if (level && level.raid && level.raid.length) raidLaad(level);
   raidLeg();
+  raidPijlReset();                                   // de pijl bij de springdoek weer aan (RAID_PIJL)
   if (typeof drpReset === 'function') drpReset();   // de dorpeling begint weer vooraan in het dorp (DRP)
   if (typeof wdReset === 'function') wdReset();     // de waterdraagster komt weer uit een deur (WD)
 }
@@ -12079,6 +12092,7 @@ function raidTeken(groundY, scale, cx, laag, naDecor){   // naDecor: de stukken 
     if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidStaken(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
     ctx.restore();
   }
+  if (laag === 'voor') raidPijlTeken(groundY, scale, cx);   // de pijl boven de springdoek, met de poort dicht (RAID_PIJL)
   if (laag === 'midden' && !naDecor) for (const p of level.luifelsLos || [])   // de springdoek: de strakke luifel, achter de personages
     stadLuifelTeken(p, groundY, scale, cx, (x, w) => x + w > -W && x < W / viewZoom() + W);
 }
@@ -12294,6 +12308,73 @@ function raidAchter(groundY){
 }
 // ---- The Raid in beweging: de poort, de kei, de tentflap, en waar de vijanden vandaan komen ----
 function raidStukken(k){ return ((level && level.raid) || []).filter(q => q.k === k); }
+// ---- de pijl bij de springdoek (The Raid) ----
+// Met de poort dicht kom je aan de dorpskant alleen via de put, de springdoek en de kap van de achtermuur op de wal (de trap
+// is decor). Sta je dan bij de muur, dan wijst een crème pijl omlaag aan waar je moet landen, en schuift mee: op de grond of
+// op de put boven de doek, op de doek boven de kap. Hij ademt: zacht feller en een paar pixels op en neer, geen harde knipper
+// (de kleuren van het praatteken). Ben je twee keer via de doek op de kap gekomen, dan komt hij niet meer terug (per potje,
+// raidReset; op verzoek 21-12-2026). Alleen voor jezelf: elke speler ziet zijn eigen pijl, er gaat niets over het net.
+// keer: zo vaak gebruiken en hij is weg; periode: een ademhaling (s); hoog: de lengte van de pijl, boven: zijn punt boven
+// waar je landt, deins: hoe ver hij deint (allemaal in Amir); kapIn: zoveel Amir van het eind van de kap bij de doek;
+// bij: van zoveel Amir links tot zoveel rechts van de muur zie je hem; aanV: hoe snel hij in- en uitvaagt (per s);
+// schuifV: hoe snel hij van de doek naar de kap schuift (per s); kap: zoveel Amir boven de doek sta je op de kap;
+// opDoek: hooguit zoveel Amir onder de doek sta je erop (je staat in de kuil); na: zo lang (s) na de laatste stuit telt een
+// landing op de kap nog als via de doek
+const RAID_PIJL = { keer: 2, periode: 1.6, hoog: 0.19, boven: 0.12, deins: 0.04, kapIn: 0.6, bij: [9, 4], aanV: 2.5, schuifV: 3,
+                    kap: 0.35, opDoek: 0.3, na: 3 };
+const raidPijl = { n: 0, a: 0, geteld: -9, s: 0, stap: 0, boven: false };   // s: de plek (0 de doek, 1 de kap), stap: waar hij heen wil
+function raidPijlDoek(){ return ((level && level.luifelsLos) || []).find(p => p.rd) || null; }
+function raidPijlReset(){ raidPijl.n = 0; raidPijl.a = 0; raidPijl.geteld = -9; raidPijl.s = 0; raidPijl.stap = 0; raidPijl.boven = false; }
+// de kap van de achtermuur (de plaat met kap: true van de wal): x (wereld) dicht bij de doek, en zijn hoogte
+function raidPijlKap(p, scale){
+  const q = raidWal(), S = q && RAID.stuk[q.k], K = S && (S.plat || []).find(t => t.kap);
+  if (!K) return null;
+  const { l, r } = raidLR(q, S, K.l, K.r, raidSc || scale), A = CHAR_H * scale;
+  const x = Math.abs(l - p.wandX) < Math.abs(r - p.wandX) ? l + RAID_PIJL.kapIn * A : r - RAID_PIJL.kapIn * A;
+  return { x, h: (S.grond - K.y) * RAID_KY() };
+}
+// in de update (stadLuifelStap), waar world Amirs plek is en niet de camera
+function raidPijlStap(dt){
+  const R = RAID_PIJL, p = raidPijlDoek();
+  if (!p){ raidPijl.a = 0; return; }
+  if (onGround){                                     // waar hij staat, alleen op de grond (in de lucht blijft alles zoals het was)
+    raidPijl.boven = ph > p.h + R.kap * CHAR_H;
+    if (ph > p.h - R.opDoek * CHAR_H) raidPijl.stap = 1;          // op de doek (of hoger): nu de kap
+    else if (ph < p.h - (R.opDoek + 0.1) * CHAR_H) raidPijl.stap = 0;
+  }
+  // via de doek op de kap: de laatste stuit was op deze doek, kort geleden, en nu sta je hoger
+  if (onGround && raidPijl.boven && stadVeerDoek && stadVeerDoek.springdoek === p && stadVeerT !== raidPijl.geteld && stadNu() - stadVeerT < R.na){
+    raidPijl.geteld = stadVeerT; raidPijl.n++;
+  }
+  const q = raidWal(), A = CHAR_H * nowScale(), d = (world - p.wandX) / A;
+  const doel = raidPijl.n < R.keer && q && q.hp > 0 && !dead && !raidPijl.boven && d > -R.bij[0] && d < R.bij[1] ? 1 : 0;
+  raidPijl.a = doel > raidPijl.a ? Math.min(1, raidPijl.a + dt * R.aanV) : Math.max(0, raidPijl.a - dt * R.aanV);
+  if (raidPijl.a <= 0) raidPijl.s = raidPijl.stap;  // onzichtbaar: meteen op zijn plek
+  else raidPijl.s = raidPijl.stap > raidPijl.s ? Math.min(raidPijl.stap, raidPijl.s + dt * R.schuifV) : Math.max(raidPijl.stap, raidPijl.s - dt * R.schuifV);
+}
+// na de personages (raidTeken, laag 'voor'): de pijl omlaag boven waar je landen moet, tussen doek en kap geschoven
+function raidPijlTeken(groundY, scale, cx){
+  const R = RAID_PIJL, p = raidPijlDoek();
+  if (!p || raidPijl.a <= 0.01) return;
+  const lm = stadLuifelMaat(p, scale), A = CHAR_H * scale, kap = raidPijlKap(p, scale);
+  const dx = (lm.left + lm.right) / 2, dh = terrainH(lm.wand) + p.h;            // de doek: zijn midden, op de stallijn
+  const s = kap ? raidPijl.s * raidPijl.s * (3 - 2 * raidPijl.s) : 0;          // zacht aan en uit het schuiven
+  const wx = dx + ((kap ? kap.x : dx) - dx) * s, wh = dh + ((kap ? kap.h : dh) - dh) * s;
+  const t = (performance.now() / 1000 % R.periode) / R.periode, puls = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI);   // 0 tot 1, zacht
+  const x = cx + (wx - world), punt = groundY - wh * scale - R.boven * A - R.deins * A * puls;
+  const L = R.hoog * A, kop = 0.5 * L, kb = 0.47 * L, sb = 0.2 * L;   // de lengte, de kop (hoogte en breedte), de steel
+  ctx.save();
+  ctx.globalAlpha *= raidPijl.a * (0.6 + 0.35 * puls);
+  ctx.translate(x, punt);                            // de punt omlaag, de steel erboven
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(kb, -kop); ctx.lineTo(sb, -kop); ctx.lineTo(sb, -L);
+  ctx.lineTo(-sb, -L); ctx.lineTo(-sb, -kop); ctx.lineTo(-kb, -kop); ctx.closePath();
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(255, 200, 110, ' + (0.45 + 0.35 * puls) + ')'; ctx.shadowBlur = 0.12 * A;   // de warme gloed
+  ctx.fillStyle = '#f6e2b4'; ctx.fill();
+  ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(58, 36, 20, 0.8)'; ctx.lineWidth = Math.max(1.5, 0.018 * A); ctx.stroke();
+  ctx.restore();
+}
 function raidWal(){ const q = raidStukken('wal')[0] || null; if (q && q.hp === undefined) q.hp = raidMax(q); return q; }
 function raidHuis(){ const q = raidStukken('huis')[0] || null; if (q && q.hp === undefined) q.hp = raidMax(q); return q; }
 // waar de bandieten nu op slaan: de poort van de wal zolang hij staat, daarna de deur van het huis van het dorpshoofd
@@ -36448,6 +36529,7 @@ addEventListener('keydown', e => {
     if (/^[1-4]$/.test(e.key)){ e.preventDefault(); buitPak(buitUI, +e.key - 1); return; }
   }
   if (!e.repeat && wardKeusToets(e)) return;     // het keuzemenu van de Serpent Ward bij Shani (WARD): 1-3, Escape
+  if (!e.repeat && patKeusToets(e)) return;      // het menu bij de wacht van de markt van The Raid (PATROUILLE): 1-3, Escape
   if (!e.repeat && praatKeusToets(e)) return;    // het praatkeuzemenu (PRAATKEUS): 1, 2, Escape of E sluit
   if (invUIAan){                                 // de inventory: Escape of I sluit hem, de rest doet niets
     if (e.key === 'Escape' || e.key === 'i' || e.key === 'I'){ e.preventDefault(); invUIDicht(); }
@@ -43557,6 +43639,7 @@ function stadLuifelWorp(p){
 }
 function stadLuifelStap(dt){
   stadKuilStap();                                // de strakke luifel: staat Amir erop (hier, niet bij het tekenen: daar is world de camera)
+  raidPijlStap(dt);                              // The Raid: de pijl bij de springdoek (RAID_PIJL)
   if (onGround && downKey() && stadDoekAan()) doorvalStart(false, true);   // omlaag op een doek: erdoorheen vallen (in plaats van bukken)
   if (!stadLuifelVx) return;
   if (onGround || dead || fell){ stadLuifelVx = 0; return; }
@@ -53256,7 +53339,8 @@ function drawLosTassen(groundY, scale, cx){
 // sapdruppel in de kleur van de soort (ardhiHeelTeken met kl). Wakker in het vak: immuun voor die soort (shaniImmuun).
 const WARD = {
   baas: [1, 40], mens: [1, 500],        // de kansen: zoveel raak van zoveel (de baaskist, elke menselijke vijand voor het team)
-  doel: { slang: 12, schorpioen: 15 },  // zoveel eigen kills om het te vullen
+  doel: { slang: 7, schorpioen: 7 },    // zoveel eigen kills om het te vullen (Tom, 21-12-2026: was 12 en 15, spelers moeten het ervaren)
+  fosforPer: 3,                         // zoveel Stoneglows (een groep) tellen als een (Tom, 21-12-2026)
   slangen: ['zwart', 'knock', 'fosfor'],  // de keuze bij Shani (bound to)
   naam: { zwart: 'Nightfang', knock: 'Moonwind Viper', fosfor: 'Stoneglow', schorpioen: 'Scorpion' },
   meer: { zwart: 'Nightfangs', knock: 'Moonwind Vipers', fosfor: 'Stoneglows', schorpioen: 'scorpions' },
@@ -53296,8 +53380,10 @@ function wardUitleg(st){
   if (st.w) return 'Awake. While you wear it, ' + (st.b === 'schorpioen' ? 'scorpions' : 'the ' + WARD.naam[st.b]) + ' cannot harm you.';
   if (!st.b) return 'An old ward, cold and quiet. Wear it and show it to Bibi Shani: she knows what it wants.';
   if (wardVol(st)) return 'It has drunk enough. Wear it and bring it to Bibi Shani.';
-  return 'Bound to the ' + (st.b === 'schorpioen' ? 'scorpion' : WARD.naam[st.b]) + '. Wear it and slay ' + wardDoel(st) + ' ' + wat
-    + ' yourself: ' + st.n + ' of ' + wardDoel(st) + '. Then bring it to Bibi Shani.';
+  const groep = st.b === 'fosfor' ? ' packs of ' + wat + ' (three to a pack)' : ' ' + wat;
+  return 'Bound to the ' + (st.b === 'schorpioen' ? 'scorpion' : WARD.naam[st.b]) + '. Wear it and slay ' + wardDoel(st) + groep
+    + ' yourself: ' + st.n + ' of ' + wardDoel(st) + '. Then bring it to Bibi Shani.'
+    + (wardKanLaden(st.b) ? '' : ' But this game has no ' + wat + ': it cannot drink here.');
 }
 function wardSfeer(st){ return st.w ? 'Warm, and humming softly.' : 'Cold to the touch. Something sleeps inside.'; }
 INV_DING.ward = { knop: 'Equip', img: () => { const st = wardNu(); return st ? '<img src="' + wardImg(st) + '" alt="">' : ''; },
@@ -53315,6 +53401,23 @@ function wardHud(){
   buffZet('ward', { naam: wardNaam(st), img: wardImg(st), kleur: wardKleur(st), n: st.b && !st.w ? Math.min(st.n, wardDoel(st)) + '/' + wardDoel(st) : null });
 }
 // wakker en in het vak: immuun voor die soort (shaniImmuun vraagt het hier)
+// laadt dit amulet nu (gebonden, in het vak, niet vol en niet wakker): dan zijn soort (de amuletknikker van mpcRonde)
+function wardLaadt(){ const st = wardNu(); return st && st.aan && st.b && !st.w && !wardVol(st) ? st.b : null; }
+// kan de soort van dit amulet in dit potje komen: in Survival met de rondes van mpcRonde moet hij aan staan, de slangen
+// van het amulet zijn de moeilijke (Hard of Both). Elders (The Heist, de episodes, de sandbox) zeggen we niets
+function wardKanLaden(b){
+  if (!mpCoopAan() || !pvp.regels || !pvp.regels.coop || pvp.coop.ep || !MPC_TREK.aandeel[pvp.regels.kaart]) return true;
+  const v = pvp.regels.coop.vij || {};
+  return b === 'schorpioen' ? mpcSoortAan(v, 'scorp') : v.slang === 'moeilijk' || v.slang === 'beide';
+}
+// bij een gast, elke frame van Co-op: meld de host welk amulet ik laad (wardLaadt), bij een verandering en elke paar seconden
+function wardLaadStap(rdt){
+  const C = pvp.coop; if (pvp.host) return;
+  const b = wardLaadt() || '';
+  C.wardLT = (C.wardLT || 0) - rdt;
+  if (b === C.wardLZond && C.wardLT > 0) return;
+  C.wardLZond = b; C.wardLT = TASDROP.meld; pvpZendAan(0, { t: 'wardL', b });
+}
 function wardImmuun(soort){ const st = wardNu(); return !!(st && st.aan && st.w && st.b === soort); }
 // ---- de drop ----
 function wardMensTrek(o){
@@ -53350,7 +53453,10 @@ function wardKill(wie){
 }
 function wardTel(soort, x, h, s){
   const st = wardNu(); if (!st || !st.aan || !st.b || st.w || wardVol(st) || soort !== st.b || x == null) return;
-  st.n++; wardZet(st);
+  // de Stoneglow komt in groepen: pas de derde kill telt (st.f telt de losse); de druppel komt bij elke kill
+  if (soort === 'fosfor'){ st.f = (st.f || 0) + 1; if (st.f >= WARD.fosforPer){ st.f = 0; st.n++; } }
+  else st.n++;
+  wardZet(st);
   ardhiLaad();
   const k = WARD.drup.maat;
   wardDrupen.push({ t: 0, s: s || null, vx: x, vh: h + CHAR_H * 0.55 * k, k, kl: SHANI_AM.soort[st.b].kleur, ward: true });
@@ -74178,6 +74284,8 @@ function jasRaidDoel(s){
     for (let i = 0; i < T.length; i++) if (hppotions.some(p => p.tempel === i)) return { x: tempelAltaar(T[i]).x, k: 'kalebas', i };
     s.doelK = null;                                  // weg (gepakt, of nooit gelegd): dan de poort
   }
+  // ingehuurde patrouilles (PATROUILLE): de poort en het huis worden bewaakt, dus hij glipt het dorp uit (ook na de kooi)
+  if (patBeschermt()){ s.klaar = true; return { x: jasVluchtX(), k: 'vlucht' }; }
   const w = raidWal();
   if (w && w.hp > 0) return { x: jasPoortBinnen(w) + (w.f ? 1 : -1) * RAID_JAS.bij * CHAR_H * nowScale(), k: 'wal', q: w };   // van binnenuit
   const h = raidHuis();
@@ -74587,14 +74695,20 @@ function jasToeslaan(C, D){
   const kies = naarHuis ? goed.slice(0, n) : goed.sort(() => Math.random() - 0.5).slice(0, n);
   if (!kies.length) return;
   const kalebas = (level.tempels || []).some((q, i) => hppotions.some(p => p.tempel === i));
-  let kooi = !!jasKooi();
+  let kooi = !!jasKooi(), pakKal = kalebas, actief = 0;
+  const pat = patBeschermt();                        // ingehuurde patrouilles (PATROUILLE): de poort en het huis zijn bewaakt
   for (const s of kies){
     s.raid = true;
-    if (kalebas && jasZakTrek(C, 'kalebas', () => [true, false, false])) s.doelK = 'kalebas';
+    if (kalebas && jasZakTrek(C, 'kalebas', () => [true, false, false])){ s.doelK = 'kalebas'; pakKal = false; }
     // de kooi van het dorpshoofd: een spion tegelijk (een dubbele zak, regel 16), en niet als de poort al kapot is
     else if (kooi && !naarHuis && jasZakTrek(C, 'kooi', () => Array.from({ length: RAID_JAS.kooi.zak[1] }, (_, i) => i < RAID_JAS.kooi.zak[0]))){ s.doelK = 'kooi'; kooi = false; }
-    jasOnthul(s);
+    // bewaakt: dan de kooi (zolang de poort staat) of de kalebas, elk door een spion; anders slaat hij niet toe en blijft hij vermomd
+    else if (pat && kooi && !naarHuis){ s.doelK = 'kooi'; kooi = false; }
+    else if (pat && pakKal){ s.doelK = 'kalebas'; pakKal = false; }
+    if (pat && !s.doelK) continue;
+    jasOnthul(s); actief++;
   }
+  if (!actief){ mpcBanner(PATROUILLE.tekst.weg, 3); return; }   // geen alarm: de patrouilles hielden ze weg
   mpcBanner(JAS_ALARM.tekst, JAS_ALARM.duur, true);   // pas als een spion actief wordt, niet bij de start
   jasAlarm();                                    // hier bij de host; de gast hoort hem bij de melding ('cb')
 }
@@ -96364,6 +96478,8 @@ document.getElementById('sbjaskooi').onclick = () => {
   const sx = x + facing * A * 3, m = makeJasusi(sx, sx > world ? 1 : -1, false); m.base = vloerBij(sx, 0); m.raid = true; m.doelK = 'kooi'; jasusis.push(m);
   cv.focus();
 };
+// de ingehuurde patrouilles (PATROUILLE) aan of uit: een spion met een doel laat de poort en het huis dan met rust
+document.getElementById('sbjaspat').onclick = () => { patSb = !patSb; flashHint(patSb ? 'Patrols hired: the spies keep away from the gate and the house' : 'Patrols off', 2500); cv.focus(); };
 document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
 document.getElementById('sbmurkever').onclick = () => { if (murg && murMeta){ murg.bz = true; murg.actief = true; murSet(murg, 'roep', 'brul'); } cv.focus(); };
 document.getElementById('sbback').onclick = stopSandbox;
@@ -97609,6 +97725,14 @@ function mpVijRaster(bin, c){
     ras.append(b);
   }
   bin.append(ras);
+  // wat de keuze betekent: het puntenbudget van mpcRondeTal houdt de zwaarte gelijk, dus het aantal vijanden schuift mee
+  const kaart = (pvp.inst && pvp.inst.kaart) || (pvp.regels && pvp.regels.kaart);
+  if (MPC_TREK.aandeel[kaart] && c.start != null){
+    const nu = mpcRondeTal(10, c, kaart), oud = c.start + 9 * c.erbij, noot = document.createElement('p'); noot.className = 'mpuitleg';
+    noot.textContent = !nu ? 'No enemies on: switch at least one on.'
+      : 'Round 10: about ' + nu + ' enemies' + (nu === oud ? '.' : ' (' + oud + ' with every enemy on: lighter enemies come in larger numbers, heavier ones in fewer).');
+    bin.append(noot);
+  }
   if (c.vij.reinier && c.vij.reinier !== 'uit'){     // het vinkje van de host: Veteran's Axe zeker uit de eerste baaskist (buitBijlKans)
     const bl = document.createElement('label'); bl.className = 'mprij'; bl.append("Veteran's Axe drops for sure (once per game)");
     const bv = document.createElement('input'); bv.type = 'checkbox'; bv.checked = !!c.bijlZeker;
@@ -98979,7 +99103,7 @@ function mpTerugAan(conn, tok){
   const C = pvp.coop;
   pvpStuur(pe, { t: 'herin', p: 0, regels: pvp.regels, spelers: pvp.spelers, run: pvp.run || null, i: C.ep ? C.ep.i : undefined,
                  w: pvp.wapen[p] || null, br: pvp.broek[p] || null,   // zijn wapen en outfit uit de lobby: zonder speelde een stokspeler na een refresh met de speer
-                 r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, kvEp: C.kivEp || null,
+                 r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, kvEp: C.kivEp || null, pat: C.patTot ? [C.patVan, C.patTot] : null,
                  wk: C.inWinkel ? { g: !!C.winkelGeheim, kv: C.winkelKiv || null } : null });
   flashHint((mpSpelerNoem(p) || 'Your teammate') + ' is back', 3000);
   mpcSpelersKijk();
@@ -99013,6 +99137,7 @@ function mpTerugStart(m){
   if (!C.ep && m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v);
   mpcWachtWakker = !!m.ws;
   if (m.kvEp) C.kivEp = m.kvEp;
+  if (Array.isArray(m.pat)){ C.patVan = m.pat[0] | 0; C.patTot = m.pat[1] | 0; }   // de ingehuurde patrouilles (PATROUILLE)
   if (m.wk){ C.winkelGeheim = !!m.wk.g; C.winkelKiv = m.wk.kv || null; C.winkelStraks = true; }   // de anderen zijn in de winkel
   const R = mpTerugLees();
   pvp.herin = { st: R && R.st && R.run && R.run === pvp.run ? R.st : null };
@@ -100698,7 +100823,7 @@ const RM = {
   hutDuka: 'hut_koepel_groot', hutShani: 'hut_koepel_hoog',   // de hutten (level.props) van Duka en Bibi Shani; hun deur uit WD.deur
   wacht: 0.85,         // de wacht staat zoveel Amir links van de wal (in het dorp), naar de poort gekeerd; verder naar links stond hij onder het springdoek bij de put
   grens: 0.5,          // wie in het dorp is komt niet verder naar rechts dan zoveel Amir links van de wal
-  praat: 0.9, vraag: 3,
+  praat: 0.9,
   aftel: 10,           // s van de laatste Ready tot de volgende ronde (in plaats van de pauze uit de regels)
   inUit: 0.6,          // s: zo snel komt de wacht (en het kind) en gaat hij weer
   kleur: 8,            // de wacht in de kleur van Ndarakwe: het blauwgroen van zijn sjaal, sjerp en mantel wordt deze tint (graden, wachtKleur)
@@ -101419,16 +101544,127 @@ function mpcTussen(n){
   const C = (pvp.regels && pvp.regels.coop) || {}, p = (C.tempo || 0) / 100;
   return Math.max(Math.min(MPC.tussen, MPC_SCHAAL.tussenMin), MPC.tussen * Math.pow(1 - p, n - 1));
 }
+// ---- de trekking van Survival: rollen, gewichten per kaart, het budget ----
+// Tom, 21-12-2026 (notities/survival-trekking.md). Elke soort hoort bij een rol: dieren, voetvolk of specialisten. Per
+// kaart heeft elke rol een vast aandeel, binnen de rol heeft elke soort een gewicht. Staat een soort uit, dan verdeelt
+// zijn rol het aandeel over wat er overblijft; staat een hele rol uit, dan gaat haar aandeel naar de andere rollen.
+// Het aantal vijanden komt uit een puntenbudget (de punten van tools/ronde_moeilijkheid.py): met alles aan precies het
+// oude aantal (start + erbij per ronde), met alleen zware soorten minder, met alleen dieren meer (tussen budget[0] en
+// budget[1] keer). Trekken gaat met een knikkerzak per potje (regel 16), ook de versie bij Both.
+const MPC_TREK = {
+  rol: { slang: 'dier', scorp: 'dier', hyena: 'dier', bandiet: 'voet', chaser: 'voet', zweepman: 'voet',
+         kruisboog: 'spec', schildman: 'spec', kooiman: 'spec' },
+  // het aandeel per rol in procenten, per kaart (MPC_KAARTEN); een andere kaart rekent als The Dye Yard
+  aandeel: { dye:    { dier: 40, voet: 35, spec: 25 },     // compact; chaser (galerij) en kruisboog (balkon) op hun best
+             ishmul: { dier: 35, voet: 40, spec: 25 },     // breed, dieren alleen van links: iets meer mensen
+             raid:   { dier: 30, voet: 45, spec: 25 } },   // de druk op de poort komt van de mensen
+  gewicht: { slang: 1, scorp: 1, hyena: 1, bandiet: 2, chaser: 1, zweepman: 1, kruisboog: 2, schildman: 2, kooiman: 1 },
+  // [makkelijk, moeilijk] uit PUNTEN van tools/ronde_moeilijkheid.py; de slang moeilijk is het gemiddelde van zwart, knock
+  // en een groep fosfor. De kooiman meet daar 3,4, maar alleen: zijn zwaarte zit in de combinatie (kooi plus mensen
+  // eromheen), dus hier 6, anders gaf alleen kooimannen aan het dubbele aantal
+  punten: { slang: [0.3, 1.6], scorp: [1.6, 1.6], hyena: [1.8, 1.8], bandiet: [6.7, 10.7], chaser: [7.1, 7.1],
+            zweepman: [4.7, 4.7], kruisboog: [4.7, 10.3], schildman: [5.8, 9.0], kooiman: [6, 6] },
+  budget: [0.5, 2],          // het aantal vijanden hooguit zo ver van het oude aantal
+  knikkers: 60,              // zoveel knikkers in een volle zak van de soorten
+  vanaf: { kruisboog: 3, schildman: 3 },   // eerder komen ze niet (tenzij er niets anders aan staat)
+  specMax: 0.25,             // kruisboog en schildbandiet samen hooguit zo'n deel van een ronde (minstens 1)
+  kooi: { totRonde: 8, voor: 1, na: 2 }    // kooimannen per ronde: tot ronde totRonde hooguit voor, daarna na
+};
+function mpcTrekKaart(kaart){ const k = kaart || (pvp && pvp.regels && pvp.regels.kaart); return MPC_TREK.aandeel[k] ? k : 'dye'; }
+function mpcSoortAan(vij, k){ return !!(vij[k] && vij[k] !== 'uit'); }
+// de kans per soort die aan staat (samen 1): het aandeel van zijn rol maal zijn deel van het gewicht binnen de rol
+function mpcTrekKansen(vij, kaart){
+  const A = MPC_TREK.aandeel[mpcTrekKaart(kaart)], aan = Object.keys(MPC_TREK.rol).filter(k => mpcSoortAan(vij, k));
+  const rolSom = {};
+  for (const k of aan){ const r = MPC_TREK.rol[k]; rolSom[r] = (rolSom[r] || 0) + MPC_TREK.gewicht[k]; }
+  const rolTot = Object.keys(rolSom).reduce((s, r) => s + A[r], 0), uit = {};
+  for (const k of aan){ const r = MPC_TREK.rol[k]; uit[k] = A[r] / rolTot * MPC_TREK.gewicht[k] / rolSom[r]; }
+  return uit;
+}
+function mpcTrekPunt(k, v){ const p = MPC_TREK.punten[k]; return v === 'moeilijk' ? p[1] : v === 'beide' ? (p[0] + p[1]) / 2 : p[0]; }
+function mpcTrekGem(kans, vij){ let s = 0; for (const k in kans) s += kans[k] * mpcTrekPunt(k, vij[k]); return s; }
+// hoeveel vijanden ronde n heeft (zonder Reinier): het oude aantal maal hoe zwaar alles-aan is, gedeeld door hoe zwaar
+// de keuze van de host is. De versies tellen niet mee (Hard is bewust zwaarder): wat uit staat rekent met Both
+function mpcRondeTal(n, c, kaart){
+  const oud = c.start + (n - 1) * c.erbij, kans = mpcTrekKansen(c.vij, kaart);
+  if (!Object.keys(kans).length) return 0;
+  const alle = {};
+  for (const q of MP_SOORTEN) if (MPC_TREK.rol[q.k]) alle[q.k] = mpcSoortAan(c.vij, q.k) ? c.vij[q.k] : q.var ? 'beide' : 'aan';
+  const f = mpcTrekGem(mpcTrekKansen(alle, kaart), alle) / mpcTrekGem(kans, c.vij);
+  return Math.max(1, Math.round(oud * Math.min(MPC_TREK.budget[1], Math.max(MPC_TREK.budget[0], f))));
+}
+// een knikkerzak van Co-op per naam (regel 16), per potje vers (pvp.coop); buiten Co-op een eigen voorraad
+const mpcZakLos = {};
+function mpcZak(naam, knikkers){
+  const Z = (typeof pvp !== 'undefined' && pvp && pvp.coop) ? (pvp.coop.zakken || (pvp.coop.zakken = {})) : mpcZakLos;
+  let z = Z[naam];
+  if (!z || !z.length){
+    z = Z[naam] = knikkers.slice();
+    for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
+  }
+  return z.pop();
+}
+// de zak van de soorten: zijn sleutel is de kaart en wat aan staat, zodat een andere keuze een verse zak geeft
+function mpcTrekVul(kans){
+  const l = [];
+  for (const k in kans) for (let i = Math.max(1, Math.round(kans[k] * MPC_TREK.knikkers)); i > 0; i--) l.push(k);
+  return l;
+}
+function mpcTrekMag(k, tel, n, tal){
+  const T = MPC_TREK;
+  if (n < (T.vanaf[k] || 1)) return false;
+  if (k === 'kooiman' && (tel.kooiman || 0) >= (n < T.kooi.totRonde ? T.kooi.voor : T.kooi.na)) return false;
+  if ((k === 'kruisboog' || k === 'schildman') && (tel.kruisboog || 0) + (tel.schildman || 0) >= Math.max(1, Math.floor(tal * T.specMax))) return false;
+  return true;
+}
+// de amuletten die het team nu laadt (WARD): mijn eigen en wat de gasten meldden ('wardL'); per gebonden soort een keer
+function mpcWardLaden(){
+  const C = pvp.coop, s = new Set(), mijn = wardLaadt();
+  if (mijn) s.add(mijn);
+  for (const p of pvp.spelers) if (p !== pvp.mij && C.wardL && C.wardL[p]) s.add(C.wardL[p]);
+  return [...s];
+}
 function mpcRonde(n){
-  const C = pvp.regels.coop, aan = MP_SOORTEN.filter(q => q.k !== 'reinier' && C.vij[q.k] && C.vij[q.k] !== 'uit');
+  const C = pvp.regels.coop, kaart = mpcTrekKaart(), kans = mpcTrekKansen(C.vij, kaart), soorten = Object.keys(kans);
   const rij = [];
-  let tal = C.start + (n - 1) * C.erbij, rei = false;
+  let tal = mpcRondeTal(n, C, kaart), rei = false;
   // Reinier (een optie): in ronde MPC.reinier.vanaf altijd, daarna uit de knikkerzak, en hij neemt de plek van `telt` gewone vijanden in
   // nooit twee Reiniers tegelijk (opdrachtgever): leeft er nog een, dan trekt deze ronde er geen, hoeveel plek er ook is
   if (C.vij.reinier && C.vij.reinier !== 'uit' && n >= MPC.reinier.vanaf && !mpcReiLeeft() && (n === MPC.reinier.vanaf || mpcReiKnikker())){ rei = true; tal -= MPC.reinier.telt; }
-  for (let i = 0; i < tal && aan.length; i++){
-    const q = aan[Math.floor(Math.random() * aan.length)], v = C.vij[q.k];
-    rij.push({ k: q.k, hard: v === 'moeilijk' || (v === 'beide' && Math.random() < 0.5) });
+  if (soorten.length && tal > 0){
+    const naam = 'soort:' + kaart + ':' + soorten.sort().join(','), vol = mpcTrekVul(kans), tel = {}, opzij = [];
+    for (let i = 0; i < tal; i++){
+      // een soort die nog niet mag (vanaf) of zijn maximum heeft (kooi, specMax) gaat opzij en na de ronde terug in de zak;
+      // staat er niets anders aan, dan komt hij toch (KOOI_EEN houdt een tweede kooiman dan nog in de rij)
+      let k = null, laatst = null;
+      for (let p = 0; p < vol.length + 4 && k == null; p++){
+        laatst = mpcZak(naam, vol);
+        if (mpcTrekMag(laatst, tel, n, tal)) k = laatst; else opzij.push(laatst);
+      }
+      if (k == null){ k = laatst; opzij.splice(opzij.lastIndexOf(laatst), 1); }
+      tel[k] = (tel[k] || 0) + 1;
+      const v = C.vij[k];
+      rij.push({ k, hard: v === 'moeilijk' || (v === 'beide' && mpcZak('hard:' + k, [true, false])) });
+    }
+    const z = pvp.coop.zakken[naam];
+    for (const k of opzij) z.splice(Math.floor(Math.random() * (z.length + 1)), 0, k);   // terug in de zak, op een willekeurige plek
+    // de amuletknikker: laadt iemand een amulet, dan komt zijn soort deze ronde zeker een keer (in de plek van een ander dier,
+    // of anders van een voetvolk), in de vorm waaraan het gebonden is (sp.vorm). Een groep fosfor telt als een
+    for (const b of mpcWardLaden()){
+      if (!wardKanLaden(b)) continue;
+      const k = b === 'schorpioen' ? 'scorp' : 'slang';
+      if (rij.some(sp => sp.k === k && (k === 'scorp' || sp.vorm === b))) continue;
+      const plek = rij.findIndex(sp => MPC_TREK.rol[sp.k] === 'dier' && !sp.vorm), plek2 = plek >= 0 ? plek : rij.findIndex(sp => MPC_TREK.rol[sp.k] === 'voet');
+      const sp = { k, hard: k === 'slang', vorm: k === 'slang' ? b : null };
+      if (plek2 >= 0) rij[plek2] = sp; else rij.push(sp);
+    }
+    // de kooimannen verspreid over de ronde, niet achteraan in de wachtrij van KOOI_EEN
+    const kooi = rij.filter(sp => sp.k === 'kooiman');
+    if (kooi.length){
+      const rest = rij.filter(sp => sp.k !== 'kooiman');
+      kooi.forEach((sp, i) => rest.splice(Math.min(rest.length, Math.floor((i + 1) * (rest.length + kooi.length) / (kooi.length + 1)) - i), 0, sp));
+      rij.length = 0; rij.push(...rest);
+    }
   }
   if (rei) rij.splice(Math.floor(Math.random() * (rij.length + 1)), 0, { k: 'reinier', hard: false });   // ergens in de ronde, niet altijd eerst
   return rij;
@@ -101514,8 +101750,10 @@ function mpcBalkonMaat(sc){
 function mpcMaak(sp, x, side, base){
   const h = sp.hard;
   if (sp.k === 'slang'){
-    if (h && Math.random() < 1 / 3){ const g = fosforGroep(x, side, base, false); return g.leden; }
-    const s = makeSnake(h ? (Math.random() < 0.5 ? 'zwart' : 'knock') : 'groen');
+    // moeilijk: zwart, knock of een groep fosfor, elk een derde uit een zak (regel 16), of de vorm van een amulet (sp.vorm)
+    const vorm = h ? (sp.vorm || mpcZak('slangvorm', ['zwart', 'knock', 'fosfor'])) : 'groen';
+    if (vorm === 'fosfor'){ const g = fosforGroep(x, side, base, false); return g.leden; }
+    const s = makeSnake(vorm);
     s.x = x; s.side = side; s.base = base; snakes.push(s); return s;
   }
   if (sp.k === 'scorp'){ const s = makeScorp(x, side); s.base = base; scorps.push(s); return s; }
@@ -101996,6 +102234,7 @@ function mpCoopStap(rdt, dt){
   if (pvp.host && !C.allenKlaar){ C.allenKlaar = true; if (C.ep) mpcBanner(mpEpLijst()[C.ep.i].name.replace(MPC_EP.naamKop, 'Level ' + (C.ep.i + 1) + ': '), 2.5); else pvpBanner(''); }
   C.t += dt;
   tasHebStap(rdt);                                  // het Hunter's Pack: de host weet wie het al heeft (TASDROP)
+  wardLaadStap(rdt);                                // het amulet dat ik laad: de host trekt die soort vaker (mpcRonde)
   mpcDeurStap(dt);
   hinderStap(rdt);                                  // de regie van een hinderlaag (zie "de hinderlaag")
   if (C.fase !== 'uit') mpcSymboolStap();
@@ -102182,6 +102421,7 @@ function mpCoopOntvang(m){
   if (m.t === 'ltasVraag'){ if (pvp.host) losTasGeef(m.id, m.p); return true; }   // een gast drukt E bij het pack
   if (m.t === 'ltasJij'){ losTasKrijg(m.d); return true; }                   // de host gaf het pack (of een amulet, WARD) aan mij
   if (m.t === 'ltasNee'){ const t = losTassen.find(t => t.id === m.id); if (t) t.vraag = false; flashHint('Your teammate was quicker', 1800); return true; }
+  if (m.t === 'wardL'){ if (pvp.host){ (C.wardL || (C.wardL = {}))[m.p] = m.b || null; } return true; }   // een gast laadt een amulet (mpcWardLaden)
   if (m.t === 'tasHeb'){ if (pvp.host){ (C.tasHeb || (C.tasHeb = {}))[m.p] = !!m.a; } return true; }   // een gast heeft het Hunter's Pack al (tasNodig)
   if (m.t === 'tasvond'){ if (!pvp.host) tasKarKrijg(); return true; }      // de host trok het Hunter's Pack voor mij uit de kar
   if (m.t === 'tonWeg'){ const t = tonnen.find(o => o.mpId === m.id); if (t) t.weg = true; return true; }
@@ -102253,6 +102493,9 @@ function mpCoopOntvang(m){
   if (m.t === 'dkovu'){ if (m.k) dukaKovuGeverKlaar[m.p] = true; if (pvp.host && pvp.coop.inWinkel){ dukaKovuLaad(); if (!dukaKovuRij.includes(m.p) && !(dukaKovu && dukaKovu.p === m.p)) dukaKovuRij.push(m.p); } return true; }   // een gast gaf Duka de bijl (zie "Duka en Kovu")
   if (m.t === 'wkvertrek'){ if (!pvp.host && C.inWinkel){ C.vertrek = m.aan ? performance.now() + MPC_WINKEL_WEG.aftel * 1000 : null; mpcVertrekToon(); if (winkelUIAan) mpcWinkelToon(); } return true; }
   if (m.t === 'wkklaar'){ C.wkKlaar[m.p] = !!m.aan; if (pvp.host) mpcWinkelKlaar(); if (C.inWinkel){ mpcWinkelBanner(); if (winkelUIAan) mpcWinkelToon(); } return true; }
+  if (m.t === 'patHuur'){ if (pvp.host) patHostHuur(m.p, m.n | 0, Math.max(0, m.g | 0)); return true; }   // een gast huurt de patrouilles (PATROUILLE)
+  if (m.t === 'pat'){ if (!pvp.host){ C.patVan = m.v | 0; C.patTot = m.tot | 0; patGezet(m.wie); } return true; }
+  if (m.t === 'patTerug'){ patTerug(m.g | 0); return true; }   // een teamgenoot was je voor: je goud terug
   return false;
 }
 // de vijanden die aan staan alvast laden, bij allebei: de gast maakt ze nooit zelf, dus zijn make-functies laden niets
@@ -103382,14 +103625,14 @@ function rmHutUitBij(hier, px, hh){
 function rmOpen(wasDood){
   const C = pvp.coop, A = CHAR_H * nowScale();
   C.rm = { fase: 'open', in: false, wx: Math.round(rmWalL() - RM.wacht * A) };
-  rmZeg = null; rmVraag = 0;
+  rmZeg = null; patKeusDicht();
   if (wasDood){ const x = C.rm.wx - 1.2 * A; C.rm.in = true; stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: terrainH(x), face: 1 }, T: MPC_WINKEL_WEG.fade }; }
 }
 // dicht (mpcWinkelUit, iedereen Ready): wie nog in een kamer is staat weer voor de deur van zijn hut; bij de host wordt de
 // pauze naar de volgende ronde RM.aftel s (mpcVolgendeRonde)
 function rmDicht(){
   const C = pvp && pvp.coop; if (!C) return;
-  C.rm = null; rmZeg = null; rmVraag = 0;
+  C.rm = null; rmZeg = null; patKeusDicht();
   if (pvp.host) C.rmNa = true;
   const b = binnenBij(world);
   if (b && !dead){
@@ -103404,22 +103647,25 @@ function rmKlem(){
   if (!r.in && world < g) r.in = true;
   if (r.in && r.fase === 'open') world = Math.min(g, world);
 }
-// elk beeld: de wacht komt met de markt en gaat er weer mee (vervagen, RM.inUit)
+// elk beeld: de wacht komt met de markt en gaat er weer mee (vervagen, RM.inUit); ingehuurd (PATROUILLE) blijft hij in die
+// rondes op zijn post achter de poort, tot de poort valt
 function rmStap(dt){
   if (!level) return;
-  const r = rmNu(), L = level.stadswachten;
+  patKeusStap();
+  const r = rmNu(), L = level.stadswachten, aan = r || patZichtbaar();
   let q = L && L.find(w => w.rol === 'rm');
-  if (!r && !q) return;
-  if (r && !q){
+  if (!aan && !q) return;
+  if (aan && !q){
     wachtLaad(); wachtSndLaad();
-    q = { x: r.wx, houding: 'wacht', f: true, rol: 'rm', kleur: RM.kleur, a: 0 };
+    q = { x: r ? r.wx : Math.round(rmWalL() - RM.wacht * CHAR_H * nowScale()), houding: 'wacht', f: true, rol: 'rm', kleur: RM.kleur, a: 0 };
     (level.stadswachten || (level.stadswachten = [])).push(q);
   }
-  q.a = r ? Math.min(1, q.a + dt / RM.inUit) : Math.max(0, q.a - dt / RM.inUit);
-  if (!r && q.a <= 0) level.stadswachten.splice(level.stadswachten.indexOf(q), 1);
+  q.a = aan ? Math.min(1, q.a + dt / RM.inUit) : Math.max(0, q.a - dt / RM.inUit);
+  if (!aan && q.a <= 0) level.stadswachten.splice(level.stadswachten.indexOf(q), 1);
 }
-// E bij de wacht: de eerste vraagt het, een tweede binnen RM.vraag s is Ready, en Ready is E weer Not ready (zoals wcE)
-let rmZeg = null, rmVraag = 0;
+// E bij de wacht: het menu (patKeusOpen) met Ready en Ask for more patrols; E in het menu is Ready, en Ready is E weer Not
+// ready (zoals wcE)
+let rmZeg = null;
 function rmBijWacht(){
   const r = rmNu(); if (!r || dead || binnenBij(world)) return false;
   const A = CHAR_H * nowScale();
@@ -103427,21 +103673,24 @@ function rmBijWacht(){
 }
 function rmE(){
   const r = rmNu(); if (!r || r.fase !== 'open' || !rmBijWacht()) return false;
-  const C = pvp.coop, nu = performance.now();
-  if (C.mijnKlaar){ rmVraag = 0; mpcKlaarDruk(true); rmZeg = { tekst: 'Not ready? Take your time.', tot: nu + 3000 }; wachtZeg('rm'); return true; }
-  if (nu < rmVraag){
-    rmVraag = 0; mpcKlaarDruk(true); rmZeg = { soort: 'wacht', tot: nu + 4000 };
-    const allen = pvp.spelers.every(p => C.wkKlaar[p]);
-    wachtZeg('rm', allen || pvp.spelers.length < 2 ? null : 'nietklaar');
-    return true;
-  }
-  rmVraag = nu + RM.vraag * 1000;
-  rmZeg = { tekst: 'Ready for the next round? (E)', tot: rmVraag };
-  wachtZeg('rm', mpcVersieNu === 'dag' ? 'groet' : 'groetAvond');   // de groet in het Bambara, zoals de wacht van de Water Court
+  if (patKeus){ if (patKeus.v === 'pat') patKeusOpen('hoofd'); else rmKlaar(); return true; }   // in het menu: Ready, of terug uit de patrouilles
+  rmZeg = null;
+  if (!pvp.coop.mijnKlaar) wachtZeg('rm', mpcVersieNu === 'dag' ? 'groet' : 'groetAvond');   // de groet in het Bambara, zoals de wacht van de Water Court
+  patKeusOpen('hoofd');
   return true;
+}
+// Ready (of weer Not ready) bij de wacht, uit het menu
+function rmKlaar(){
+  const C = pvp.coop, nu = performance.now();
+  patKeusDicht();
+  if (C.mijnKlaar){ mpcKlaarDruk(true); rmZeg = { tekst: 'Not ready? Take your time.', tot: nu + 3000 }; wachtZeg('rm'); return; }
+  mpcKlaarDruk(true); rmZeg = { soort: 'wacht', tot: nu + 4000 };
+  const allen = pvp.spelers.every(p => C.wkKlaar[p]);
+  wachtZeg('rm', allen || pvp.spelers.length < 2 ? null : 'nietklaar');
 }
 function rmZegTekst(){
   const C = pvp.coop, r = C.rm, z = rmZeg;
+  if (patKeus) return '';                            // het menu staat open: geen wolkje eronder
   if (z && performance.now() < z.tot){
     if (z.soort === 'wacht'){
       const n = pvp.spelers.filter(p => C.wkKlaar[p]).length;
@@ -103492,6 +103741,146 @@ function rmBordK(){
   if (binnen) return 'rmHint';
   const A = CHAR_H * nowScale();
   return world < r.wx - 2 * A ? 'rmHintR' : world > r.wx + 2 * A ? 'rmHintL' : 'rmHint';
+}
+// ---- meer patrouilles: de wacht van de markt inhuren tegen de spionnen (PATROUILLE) ----
+// Op verzoek (Tom, 21-12-2026). E bij de wacht van de markt opent een menu: Ready, of Ask for more patrols. Inhuren kost goud
+// uit je eigen beurs (een teamgenoot legt bij met Give 5 gold), voor 1 tot 3 rondes en nooit voorbij de volgende markt
+// (patMaxRondes). In die rondes staat de wacht op zijn post achter de poort zolang die staat (patZichtbaar, rmStap); is de poort
+// kapot, dan bewaken patrouilles die je niet ziet het huis van het dorpshoofd. Een spion die toeslaat laat de poort en het huis
+// dan met rust: hij kiest de kooi (zolang de poort staat) of de kalebas op het altaar, en anders slaat hij niet toe
+// (jasToeslaan); na de kooi glipt hij weg (jasRaidDoel). De prijs gaat mee met de druk van de spionnen in de lobby (patPrijs).
+// De host beslist (patHostHuur): iedereen kent C.patVan (de ronde van de markt waar het ingehuurd is) en C.patTot (de laatste
+// bewaakte ronde)
+const PATROUILLE = {
+  prijs: [30, 55, 75],           // 1, 2 of 3 rondes, bij Spies Sometimes en 1 spion per aanslag
+  druk: { 1: 1, 2: 1.5, 3: 2 },  // keer zoveel bij de lobbyregel Spies (The Raid): Sometimes, Often, Every round
+  perSpion: 1.5,                 // en per extra spion per aanslag (Spies per strike) nog eens keer zoveel
+  solo: 0.6,                     // Co-op solo: je hebt hem harder nodig en hebt maar een beurs
+  max: 3,                        // rondes per keer
+  tekst: {
+    kop: 'The guard of Ndarakwe', vraag: 'What do you need?',
+    pat: 'More patrols',
+    uitleg: 'Gold buys more spears in Ndarakwe. While the gate stands, I keep watch behind it. If it falls, my men guard the chief\u2019s house. The spies will not go near them, but they may still go for the cage or the gourd on the altar.',
+    weg: 'The patrols kept the spies away'
+  }
+};
+let patSb = false;                                   // de sandbox: patrouilles aan (de knop Patrols)
+// bewaken de patrouilles deze ronde? De rondes na de markt waar ze ingehuurd zijn, tot en met C.patTot
+function patBeschermt(){
+  if (sandbox) return patSb;
+  const C = pvp && pvp.coop;
+  return !!(C && C.patTot && rmKaart() && C.ronde > C.patVan && C.ronde <= C.patTot);
+}
+// staat de wacht op zijn post achter de poort? Van de markt waar hij ingehuurd is tot het eind van zijn laatste ronde, zolang de poort staat
+function patZichtbaar(){
+  const C = pvp && pvp.coop; if (!C || !C.patTot || !rmKaart()) return false;
+  const w = raidWal(); if (!w || !(w.hp > 0)) return false;
+  return C.ronde >= C.patVan && (C.ronde < C.patTot || (C.ronde === C.patTot && C.fase !== 'wacht' && !C.inWinkel));
+}
+// hooguit zoveel rondes: PATROUILLE.max, en niet voorbij de volgende markt (Shop between rounds)
+function patMaxRondes(){ const n = (pvp.regels.coop.winkelNa | 0) || PATROUILLE.max; return Math.max(1, Math.min(PATROUILLE.max, n)); }
+function patPrijs(n){
+  const st = jasRaidStand(), sp = jasRaidAantal();
+  const f = (PATROUILLE.druk[st] || 1) * Math.pow(PATROUILLE.perSpion, sp - 1) * (pvp.solo ? PATROUILLE.solo : 1);
+  return Math.round(PATROUILLE.prijs[n - 1] * f / 5) * 5;
+}
+// waarom je nu geen patrouilles kunt inhuren (een korte tekst), of '' als het kan
+function patNiet(){
+  const C = pvp.coop;
+  if (jasRaidStand() === 0) return 'No spies in this game';
+  if (C.patTot > C.ronde) return 'Hired until round ' + C.patTot;
+  return '';
+}
+// kopen (uit het menu): het goud gaat meteen uit je beurs, de host zet het (of geeft het terug als een teamgenoot je voor was)
+function patHuur(n){
+  const C = pvp.coop, g = patPrijs(n);
+  if (!rmNu() || patNiet() || !(n >= 1 && n <= patMaxRondes())) return;
+  if (C.goud < g){ flashHint('Not enough gold', 2000); return; }
+  C.goud -= g; mpCoopHud(); tlogKoop('patrouille' + n, g);
+  patKeusDicht();
+  if (pvp.host) patHostHuur(pvp.mij, n, g); else pvpZend({ t: 'patHuur', n, g });
+}
+function patHostHuur(wie, n, g){
+  const C = pvp.coop;
+  if (!rmNu() || C.patTot > C.ronde || !(n >= 1 && n <= patMaxRondes())){   // al ingehuurd (tegelijk gekocht), of de markt is dicht
+    if (wie === pvp.mij) patTerug(g); else pvpZendAan(wie, { t: 'patTerug', g });
+    return;
+  }
+  C.patVan = C.ronde; C.patTot = C.ronde + n;
+  pvpZend({ t: 'pat', v: C.patVan, tot: C.patTot, wie });
+  patGezet(wie);
+}
+function patTerug(g){ if (!(g > 0)) return; pvp.coop.goud += g; mpCoopHud(); flashHint('The patrols were already hired. Your gold is back', 3000); }
+// ingehuurd: een melding voor iedereen, en de wacht zegt het tegen wie betaalde
+function patGezet(wie){
+  const C = pvp.coop, mij = wie === pvp.mij;
+  const t = (mij ? 'You hired' : (mpSpelerNoem(wie) || 'Your teammate') + ' hired') + ' more patrols until round ' + C.patTot;
+  if (patKeus){ patKeusOpen(patKeus.v); flashHint(t, 3000); }   // het menu van een ander bijwerken; de grote melding zou erover vallen
+  else pvpBanner(t, 3);
+  if (mij){ rmZeg = { tekst: 'My spears are yours until round ' + C.patTot + '.', tot: performance.now() + 3500 }; wachtZeg('rm'); }
+}
+// het menu bij de wacht: hoofd (Ready, Ask for more patrols) en pat (1 tot 3 rondes met hun prijs). Klik, of de toetsen
+// (patKeusToets); E is Ready in het hoofdmenu en terug in pat (rmE); Escape terug of dicht; weglopen sluit het
+let patKeus = null;
+function patKeusOpen(v){
+  let el = document.getElementById('patkeus');
+  if (!el){ el = document.createElement('div'); el.id = 'patkeus'; invUIEl.parentNode.appendChild(el); }
+  const C = pvp.coop, T = PATROUILLE.tekst, niet = patNiet();
+  patKeus = { v, g: C.goud, sl: C.patTot + ':' + C.mijnKlaar };
+  el.textContent = '';
+  const doos = document.createElement('div'); doos.className = 'invdoos';
+  const kop = document.createElement('strong'), vak = document.createElement('div'); vak.id = 'patkeusvakken';
+  const knop = (titel, onder, doe, weg) => {
+    const b = document.createElement('button'), t = document.createElement('b'), o = document.createElement('small');
+    b.className = 'kistvak' + (weg ? ' weg' : ''); t.textContent = titel; o.textContent = onder; b.append(t, o);
+    b.onclick = () => { if (!weg) doe(); cv.focus(); };
+    vak.appendChild(b);
+  };
+  const tip = document.createElement('small'); tip.className = 'kisttip';
+  if (v === 'pat'){
+    kop.textContent = T.pat;
+    const p = document.createElement('p'); p.textContent = T.uitleg;
+    const max = patMaxRondes();
+    for (let n = 1; n <= max; n++){
+      const g = patPrijs(n);
+      knop(n + (n === 1 ? ' round' : ' rounds'), g + ' gold' + (C.goud < g ? ' (not enough)' : ''), () => patHuur(n), !!niet || C.goud < g);
+    }
+    const goud = document.createElement('small'); goud.className = 'kisttip';
+    goud.textContent = 'Your gold: ' + C.goud + '. A teammate can chip in with Give 5 gold at Duka.';
+    tip.textContent = niet ? niet + ' \u00b7 Escape: back' : 'Click or press ' + Array.from({ length: max }, (_, i) => i + 1).join(', ') + ' \u00b7 Escape: back';
+    doos.append(kop, p, vak, goud, tip);
+  } else {
+    kop.textContent = T.kop;
+    const vr = document.createElement('small'); vr.className = 'kisttip'; vr.textContent = T.vraag;
+    knop(C.mijnKlaar ? 'Not ready' : 'Ready', C.mijnKlaar ? 'Wait a little longer' : 'For the next round', rmKlaar, false);
+    const vanaf = patPrijs(1);
+    knop('Ask for more patrols', niet || 'From ' + vanaf + ' gold', () => patKeusOpen('pat'), false);
+    tip.textContent = 'Click, or E for ' + (C.mijnKlaar ? 'Not ready' : 'Ready') + ', 2 for patrols \u00b7 Escape: close';
+    doos.append(kop, vr, vak, tip);
+  }
+  el.appendChild(doos);
+  el.classList.add('on');
+}
+function patKeusDicht(){ patKeus = null; const el = document.getElementById('patkeus'); if (el) el.classList.remove('on'); }
+// elk beeld (rmStap): dicht als de markt dichtgaat of je wegloopt; bijwerken als je goud of de stand verandert
+function patKeusStap(){
+  if (!patKeus) return;
+  const r = rmNu();
+  if (!r || r.fase !== 'open' || !rmBijWacht() || dead){ patKeusDicht(); return; }
+  const C = pvp.coop;
+  if (C.goud !== patKeus.g || C.patTot + ':' + C.mijnKlaar !== patKeus.sl) patKeusOpen(patKeus.v);
+}
+// de toetsen in het menu (uit de toetsen van het spel, naast die van de Serpent Ward): 1 Ready en 2 de patrouilles, of 1 tot 3
+// rondes; Escape terug of dicht. E loopt via rmE
+function patKeusToets(e){
+  if (!patKeus) return false;
+  if (e.key === 'Escape'){ e.preventDefault(); if (patKeus.v === 'pat') patKeusOpen('hoofd'); else patKeusDicht(); return true; }
+  const i = ['1', '2', '3'].indexOf(e.key); if (i < 0) return false;
+  e.preventDefault();
+  if (patKeus.v === 'pat'){ if (i < patMaxRondes()) patHuur(i + 1); }
+  else if (i === 0) rmKlaar();
+  else if (i === 1) patKeusOpen('pat');
+  return true;
 }
 // de wacht van de markt in de kleur van Ndarakwe (voorlopig): het blauwgroen (sjaal, sjerp, mantel, de speerwikkel) krijgt
 // tint RM.kleur, de rest blijft. Een keer per beeld gebakken (geen filter per beeld), in een WeakMap op het plaatje

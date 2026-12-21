@@ -52,7 +52,11 @@ Alle **1053 x 745**, zodat je ze zonder verschuiven wisselt en de schaduw op zij
   (`wandX` in plaats van een gevel, `level.luifelsLos`, `stadLuifelLijst`), maat 0,44 (2/3 van de oude plaat), in linnen
   (kleur `linnen` in `luifelStrak.kleuren`, dezelfde omkleuring als vroeger `tools/raid_doek.py`), en hij werkt net zo:
   de kuil, de trampoline (`ritme`), omlaag erdoorheen. Van de put op de doek, van de doek op de kap van de achtermuur, dan op de
-  bovenste trede (y 232) en de wal. Op die achtermuur ligt een kap van dezelfde donkere aarde als op
+  bovenste trede (y 232) en de wal. Zolang de poort staat en je aan de dorpskant bij de muur staat, wijst een crème pijl omlaag aan waar je landt, en schuift
+  mee (`RAID_PIJL`, op verzoek 21-12-2026): op de grond of de put boven de doek, op de doek boven de kap (de plaat met
+  `kap: true`, `raidPijlKap`). Hij ademt: zacht feller en een paar pixels op, geen harde knipper, in de kleuren van het
+  praatteken. Twee keer via de doek op de kap (een stuit op de doek en binnen 3 s op de kap staan) en hij blijft weg, per
+  potje (`raidPijlReset` in `raidReset`); elke speler telt voor zichzelf. Op die achtermuur ligt een kap van dezelfde donkere aarde als op
   de wal (`achtermuur_kap.png`, uit `wal_heel.png` met `tools/raid_kap.py`), met een vlakke bovenkant op y 245: daar loop je. De rechter achtermuur (aan de kant van het kamp) heeft dezelfde kap, maar
   daar loop je niet: muur en kap staan samen in de nevel van de avond, alsof ze verder weg staan, met een lichte gradient
   naar het verre eind (`achtermuur_ver.png`, ook uit `tools/raid_kap.py`).
