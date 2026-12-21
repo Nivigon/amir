@@ -1,7 +1,7 @@
 # De tassen (bag upgrades)
 
 Status (20-12-2026): ingebouwd. Kop in de HTML: `// de tas (de inventory, zie notities/tassen.md)` in "het gif" (`TASSEN`,
-`TAS`, `invMax`) en `// ---- de drop van het Hunter's Pack` na de baaskist (`TASDROP`). Proeven: `node tools/tassen_test.js`
+`TAS`, `invMax`) en `// ---- de drop van het Hunter's Pack` na de baaskist (`TASDROP`). Proeven: `node tools/nieuw_test.js` (nieuw in de tas), `node tools/tassen_test.js`
 (sandbox: elke tas, het raster, de uitrusting, de omzetting, de winkel, Equip, E, de knikkerzakken) en
 `node tools/mptest.js --tassen --spelers 2` (Co-op); het Duel zit in `--duel --duelwinkel`.
 
@@ -30,8 +30,19 @@ Status (20-12-2026): ingebouwd. Kop in de HTML: `// de tas (de inventory, zie no
   rood als hij vol is (`.vol`); een klik opent of sluit het tasscherm (`.open` zolang het open is). De balk ligt boven het
   tasscherm (z-index 7) en is weg in de pauze, een ander menu, dood of gewonnen. `invTelHud` loopt elk beeld vanuit
   `loop` maar raakt de pagina alleen als er iets veranderde. **Later komen hier de kaart, achievements en meer bij:** een
-  regel in `MENUBALK` (k, toets, img of svg, dof, tel, vol, open, titel, klik). Op de telefoon blijft het tasje rechtsboven
+  regel in `MENUBALK` (k, toets, img of svg, dof, tel, vol, open, nieuw, titel, klik). Op de telefoon blijft het tasje rechtsboven
   (`#invknop`) met dezelfde telling klein in de hoek (`#invteltje`); op een laptop is dat tasje weg.
+- **Nieuw in de tas** (op verzoek 21-12-2026: een gevonden amulet viel niet op; kop `// ---- nieuw in de tas`, `NIEUW`):
+  wat je vindt (de bijl, het briefje, het Hunter's Pack, het amulet; niet wat je koopt) vliegt van Amir omhoog, hangt even
+  zodat je ziet wat het is, en vliegt in een boog naar de tasknop (`nieuwGevonden`, `nieuwVliegStap`, laag `#nieuwlaag`,
+  de schermplek via `goudNaarLaag` van het vliegende goud), met een tingel van drie tonen (`nieuwTing`, gesynthetiseerd)
+  en een sprongetje van de knop (`.pop`). Daarna gloeit de knop zacht pulserend met een goud ! rechtsboven (`.nieuw`,
+  `.nieuwi`, het teken van het praatwolkje) tot je de tas opent; het vak in de tas gloeit tot je het aanklikt
+  (`nieuwGezien`). Wat uit de tas gaat (Equip, Drop) is niet meer nieuw (`nieuwOpruim` in `invUIToon`). Bewaard als buit
+  (`buit_nieuw`, een object per soort, en `buit_nieuwTas`, via `buitZet`), dus in Co-op per speler in koop. In de menubalk
+  is het een veld `nieuw` van de regel, dus de kaart en achievements kunnen het later ook. Op de telefoon niet (regel 17):
+  daar alleen de tingel. De hooks: `wardGevonden`, `tasGevonden`, `buitBijlGeef` en het briefje in `buitGeef`. Proef:
+  `node tools/nieuw_test.js [map]`.
 - **Sandbox**, rij **Tas**: een knop per tas, Tas vol kalebassen, Pack gevonden (in je tas) en Pack op de grond, en de
   knoppen van het amulet (`notities/amulet.md`).
 
