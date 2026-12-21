@@ -49183,6 +49183,7 @@ function wachtTeken(groundY, scale, cx){
   if (!wachtLijst.length || !level || !level.stadswachten) return;
   const A = CHAR_H * scale, k = A * WACHT.tall / WACHT.fig;
   for (const w of wachtLijst){
+    if (w.q.rol === 'rm') continue;                  // de markt van The Raid: daar staat de dorpswachter (DWACHT, dwTeken)
     const fr = (wachtImgs[w.anim] || [])[w.fr]; if (!imgReady(fr)) continue;
     const q = w.q, nx = cx + (q.x - world);
     if (nx < -W || nx > W / viewZoom() + W) continue;
@@ -82274,6 +82275,7 @@ function loop(now){
     drpTeken(groundY, scale, cx);                  // de dorpeling met de zak (The Raid, DRP): met de dorpsfiguren, achter de personages
     wdTeken(groundY, scale, cx);                   // de waterdraagster (The Raid, WD): op dezelfde laag
     kindTeken(groundY, scale, cx);                 // het kind met de vlinder (KIND): op dezelfde laag
+    dwTeken(groundY, scale, cx);                   // de dorpswachter van The Raid (DWACHT)
     wachtTeken(groundY, scale, cx);                // de stadswacht (level.stadswachten, WACHT): op dezelfde laag
     shaniTeken(groundY, scale, cx); shaniDeurTeken(groundY, scale, cx);   // Bibi Shani (SHANI): op dezelfde laag, en het wolkje bij haar deur
     if (pvp && pvp.coop) rmTeken(groundY, scale, cx);   // de markt van The Raid (RM): de naambordjes boven de hutten en het wolkje van de wacht
@@ -101330,13 +101332,14 @@ function mpcLees(){ return [world, ph, dead, invuln, lives, facing, duckT, duckS
 function mpcSchrijf(v){ [world, ph, dead, invuln, lives, facing, duckT, duckShare, camSwap, knock] = v; }
 function mpcGastStand(p){
   if (p === 'P') return raidPoortStandIn();          // de poort van The Raid als doel
+  if (p === 'D') return dwStand();                   // de dorpswachter van The Raid (DWACHT)
   if (p === 'G') return raidPoortStandIn(raidWal());  // de gang van de kapotte poort (een slang of schorpioen, raidPoortDoel)
   const g = pvpAnderNu(p);
   return [g.x, g.h, !!g.d, g.iv || 0, g.l || 0, g.f || -1, g.du || 0, g.ds || 1, null, 0];
 }
 function mpcWisselIn(p){ mpcWissel = { p, oud: mpcLees() }; mpcSchrijf(mpcGastStand(p)); }
 function mpcWisselUit(){
-  if (mpcWissel.p === 'P' || mpcWissel.p === 'G'){ mpcSchrijf(mpcWissel.oud); mpcWissel = null; return; }   // de poort: niets te melden
+  if (mpcWissel.p === 'P' || mpcWissel.p === 'G' || mpcWissel.p === 'D'){ mpcSchrijf(mpcWissel.oud); mpcWissel = null; return; }   // de poort: niets te melden
   const p = mpcWissel.p, voor = pvpAnderNu(p).l || 0, na = lives;   // de fosfor schrijft levens rechtstreeks: dat verschil gaat naar die gast
   const duw = knock;                                                 // een terugstoot voor de gast: die gaat naar hem, niet naar de host
   mpcSchrijf(mpcWissel.oud); mpcWissel = null;
@@ -101367,6 +101370,7 @@ function mpcSchotVrij(o, x, h){
   return true;
 }
 function mpcDoel(o, k){
+  if (dwDoel(o, k)){ o.mpDoel = 'D'; return 'D'; }   // The Raid: de dorpswachter staat dichterbij dan elke Amir (DWACHT)
   const rp = raidPoortDoel(o);                       // The Raid: niemand buiten de muur, dan slaat hij op de poort
   if (rp != null){ o.mpDoel = rp; return rp; }
   const oh = o.base || 0, niv = !MPC_NIVEAU.vrij.includes(k), schut = mpcSchutter(o, k);
@@ -101463,6 +101467,7 @@ updateFosforSlangen = mpcUpdate(updateFosforSlangen, 'fosforSlangen');
 // die gast het bericht en beslist zijn eigen hurtPlayer (de rol, het schild, onkwetsbaar)
 const mpcHurtOrig = hurtPlayer;
 hurtPlayer = function(fromLeft, schade){
+  if (mpcWissel && mpcWissel.p === 'D'){ if (!mpcWissel.dier) dwRaak(); return; }   // een klap op de dorpswachter: hij sterft (DWACHT)
   if (mpcWissel && (mpcWissel.p === 'P' || mpcWissel.p === 'G')){ if (mpcWissel.p === 'P' && !mpcWissel.dier) raidPoortRaak(); return; }   // een klap op de poort van The Raid (een dier doet hem niets: raidPoortStap)
   if (mpcWissel){ pvpZendAan(mpcWissel.p, { t: 'au2', l: fromLeft ? 1 : 0, s: schade == null ? 1 : schade, b: tlogOorzaak(), dz: mpcAu2Daz ? 1 : 0, wp: mpcAu2Wap ? 1 : undefined }); return; }   // b: wie het was (TLOG), de host weet het
   const r = mpcHurtOrig.apply(this, arguments);
@@ -102727,7 +102732,8 @@ function mpCoopOntvang(m){
   if (m.t === 'wkklaar'){ C.wkKlaar[m.p] = !!m.aan; if (pvp.host) mpcWinkelKlaar(); if (C.inWinkel){ mpcWinkelBanner(); if (winkelUIAan) mpcWinkelToon(); } return true; }
   if (m.t === 'patHuur'){ if (pvp.host) patHostHuur(m.p, m.n | 0, Math.max(0, m.g | 0)); return true; }   // een gast huurt de patrouilles (PATROUILLE)
   if (m.t === 'pat'){ if (!pvp.host){ C.patVan = m.v | 0; C.patTot = m.tot | 0; patGezet(m.wie); } return true; }
-  if (m.t === 'patTerug'){ patTerug(m.g | 0); return true; }   // een teamgenoot was je voor: je goud terug
+  if (m.t === 'patTerug'){ patTerug(m.g | 0); return true; }
+  if (m.t === 'dw' || m.t === 'dwDood'){ dwOntvang(m); return true; }   // de dorpswachter: de stand van de host, zijn dood (DWACHT)   // een teamgenoot was je voor: je goud terug
   return false;
 }
 // de vijanden die aan staan alvast laden, bij allebei: de gast maakt ze nooit zelf, dus zijn make-functies laden niets
@@ -103884,7 +103890,8 @@ function rmKlem(){
 function rmStap(dt){
   if (!level) return;
   patKeusStap();
-  const r = rmNu(), L = level.stadswachten, aan = r || patZichtbaar();
+  dwStap(dt);                                        // de dorpswachter (DWACHT): de markt, de hut, de patrouille, zijn dood
+  const r = rmNu(), L = level.stadswachten, aan = r;
   let q = L && L.find(w => w.rol === 'rm');
   if (!aan && !q) return;
   if (aan && !q){
@@ -103977,8 +103984,8 @@ function rmBordK(){
 // ---- meer patrouilles: de wacht van de markt inhuren tegen de spionnen (PATROUILLE) ----
 // Op verzoek (Tom, 21-12-2026). E bij de wacht van de markt opent een menu: Ready, of Ask for more patrols. Inhuren kost goud
 // uit je eigen beurs (een teamgenoot legt bij met Give 5 gold), voor 1 tot 3 rondes en nooit voorbij de volgende markt
-// (patMaxRondes). In die rondes staat de wacht op zijn post achter de poort zolang die staat (patZichtbaar, rmStap); is de poort
-// kapot, dan bewaken patrouilles die je niet ziet het huis van het dorpshoofd. Een spion die toeslaat laat de poort en het huis
+// (patMaxRondes). In die rondes patrouilleert de dorpswachter (DWACHT) door het dorp zolang de poort staat, en bij het huis van
+// het dorpshoofd als de poort kapot is; slaan de bandieten hem dood, dan is het voorbij (dwRaak). Een spion die toeslaat laat de poort en het huis
 // dan met rust: hij kiest de kooi (zolang de poort staat) of de kalebas op het altaar, en anders slaat hij niet toe
 // (jasToeslaan); na de kooi glipt hij weg (jasRaidDoel). De prijs gaat mee met de druk van de spionnen in de lobby (patPrijs).
 // De host beslist (patHostHuur): iedereen kent C.patVan (de ronde van de markt waar het ingehuurd is) en C.patTot (de laatste
@@ -103992,7 +103999,7 @@ const PATROUILLE = {
   tekst: {
     kop: 'The guard of Ndarakwe', vraag: 'What do you need?',
     pat: 'More patrols',
-    uitleg: 'Gold buys more spears in Ndarakwe. While the gate stands, I keep watch behind it. If it falls, my men guard the chief\u2019s house. The spies will not go near them, but they may still go for the cage or the gourd on the altar.',
+    uitleg: 'Gold buys my spear for a while. While the gate stands, I walk the village. If it falls, I stay by the chief\u2019s house. The spies will not go near me, but they may still go for the cage or the gourd on the altar. And if the bandits get me, I am done until the next market.',
     weg: 'The patrols kept the spies away'
   }
 };
@@ -104113,6 +104120,261 @@ function patKeusToets(e){
   else if (i === 0) rmKlaar();
   else if (i === 1) patKeusOpen('pat');
   return true;
+}
+// ---- de dorpswachter van Ndarakwe (Tom, 21-12-2026; notities/multiplayer.md, "De dorpswachter") ----
+// Vervangt de stadswacht van Ishmul op de markt van The Raid: een oudere, wat louche wacht met Amirs speer (voorlopig, in de
+// clips hield hij een groene stok). Clips uit Grok (karakters/dorpswachter/bron, tools/dorpswachter_key.py en
+// tools/dorpswachter_knip.py): adem (staan, lus), loop (lopen op de plek, lus), kijk (stoppen, om zich heen kijken, verder)
+// en dood (de speer valt, hij zakt op zijn knieen en valt voorover). Alle sets staan op een vaste grondlijn: die is gemeten
+// aan zijn voeten in het eerste staande beeld, niet aan de speer, dus hij ligt nooit in de lucht.
+// Gedrag (de host beslist, de gasten volgen met {t:'dw'}):
+// - de markt (RM): hij staat binnen de poort in zijn adem; E bij hem is Ready en de patrouilles (PATROUILLE, ongewijzigd)
+// - niet ingehuurd: na de markt loopt hij naar de dichtstbijzijnde hut en gaat naar binnen (vervagen bij de deur)
+// - ingehuurd, poort heel: hij patrouilleert door het dorp, van de poort tot voorbij het midden; soms stopt hij en kijkt rond
+// - ingehuurd, poort kapot: hij patrouilleert bij het huis van het dorpshoofd
+// - een bandiet dichtbij: hij draait half weg (het begin van de kijkclip) en wacht. Bandieten vallen hem aan als een speler
+//   (doel 'D' in mpcDoel) als hij dichter bij ze staat dan elke Amir; een klap en hij sterft, en dan is hij klaar: de
+//   bescherming stopt meteen (C.patTot), de spionnen mogen weer toeslaan, de betaalde rondes zijn weg. Op de volgende markt
+//   staat hij er weer. Spionnen vallen hem nooit aan.
+const DWACHT = {
+  dir: 'karakters/dorpswachter/', fig: 428, tall: 1.3, fps: 12,
+  sets: {
+    adem: { n: 72, w: 203, h: 449, ax: 105, ground: 443, lus: true },
+    loop: { n: 24, w: 238, h: 447, ax: 122, ground: 435, lus: true },
+    kijk: { n: 66, w: 211, h: 449, ax: 104, ground: 443 },
+    dood: { n: 73, w: 617, h: 461, ax: 482, ground: 436 }
+  },
+  pas: 12.25,          // doekpixels per loopbeeld, gemeten aan de staande voet (tools/dorpswachter_knip.py): de vooruitgang
+  draai: [18, 30],     // de beelden van de kijkclip waarin hij half weggedraaid staat: daar wacht hij als een bandiet komt
+  xf: 0.15,            // de crossfade tussen twee sets (s)
+  inUit: 0.6,          // verschijnen en verdwijnen (s), ook bij de deur van de hut
+  pat: { tot: 0.6, voor: 0.6, huis: [1.2, 2.6], min: 1.5 },   // poort heel: van de wal (voor Amir binnen) tot dit deel van de weg naar het huis; poort kapot: zoveel Amir aan elke kant van de deur; min: een nieuw doel ligt zo ver weg
+  kijkZak: [true, false, false],   // bij elk doel van de patrouille: stoppen en rondkijken (knikkerzak, regel 16)
+  schrik: 2.4, rust: 3.2, rustT: 1.5,   // een bandiet zo dichtbij (Amir): hij draait half weg; niemand binnen rust Amir, zo lang (s): hij loopt verder
+  zicht: 2.2,          // een bandiet valt hem aan als hij zo dichtbij is (Amir) en dichter dan elke Amir
+  dood: { blijf: 6, geluid: 'sounds/banditdeath.mp3', vol: 0.9 },   // zo lang (s) ligt hij er nog; het sterfgeluid (de doodskreet van de bandieten)
+  zend: 0.25,          // de host stuurt zijn stand zo vaak (s)
+  vijand: new Set(['bandieten', 'schildmannen', 'zweepmannen', 'reinieren']),   // wie hem aanvalt (geen dieren, geen schutters, geen spionnen)
+  tekst: { dood: 'The guard of Ndarakwe has fallen. The spies are back' }
+};
+const dwImgs = {};
+let dw = null, dwSnd = null;
+function dwLaad(){
+  for (const k in DWACHT.sets) if (!dwImgs[k]) dwImgs[k] = Array.from({ length: DWACHT.sets[k].n }, (_, i) => loadAny([DWACHT.dir + k + '/' + k + '_' + pad2(i) + '.png']));
+  if (!dwSnd) dwSnd = banStemmen(DWACHT.dood.geluid, 1);
+}
+const dwA = () => CHAR_H * nowScale();
+const dwSnel = () => DWACHT.pas * DWACHT.fps * CHAR_H * DWACHT.tall / DWACHT.fig;   // wereld per s
+function dwAnim(s){
+  if (dw.anim === s) return;
+  const oud = (dwImgs[dw.anim] || [])[dw.fr];
+  if (imgReady(oud)){ dw.xfImg = oud; dw.xfSet = dw.anim; dw.xfT = DWACHT.xf; }
+  dw.anim = s; dw.fr = 0; dw.t = 0;
+}
+function dwZet(s){ if (dw.s === s) return; dw.s = s; dw.sT = 0; if (s === 'kijk' || s === 'wacht') { dwAnim('kijk'); if (s === 'kijk' && dw.kijkVan) { dw.fr = dw.kijkVan; dw.kijkVan = 0; } } else if (s === 'loop' || s === 'hut') dwAnim('loop'); else if (s === 'post') dwAnim('adem'); else if (s === 'dood') dwAnim('dood'); }
+// ingehuurd voor deze ronde (of de pauze ervoor)? Zoals patZichtbaar, maar ook als de poort kapot is
+function dwIngehuurd(){
+  const C = pvp && pvp.coop; if (!C || !C.patTot) return false;
+  return C.ronde >= C.patVan && (C.ronde < C.patTot || (C.ronde === C.patTot && C.fase !== 'wacht' && !C.inWinkel));
+}
+function dwPoortHeel(){ const w = raidWal(); return !!(w && w.hp > 0); }
+function dwPoortX(){ const w = raidWal(); return w ? raidPoortX(w) : rmWalL(); }
+function dwHuisX(){ const h = raidHuis(); return h ? raidPoortX(h) : rmWalL() - 20 * dwA(); }
+// staat x aan de dorpskant van de poort? (zoals buiten in raidPoortDoel, omgekeerd)
+function dwBinnen(x){ const w = raidWal(); if (!w) return true; const px = raidPoortX(w); return w.f ? x > px : x < px; }
+// het gebied van de patrouille: [l, r] in wereld
+function dwGebied(){
+  const A = dwA(), P = DWACHT.pat;
+  if (dwPoortHeel()){
+    const wl = rmWalL() - P.voor * A, hx = dwHuisX();
+    const ver = wl + (hx - wl) * P.tot;
+    return [Math.min(wl, ver), Math.max(wl, ver)];
+  }
+  const hx = dwHuisX(), naarDorp = Math.sign(dwPoortX() - hx) || 1;   // de dorpskant van de deur
+  const a = hx - naarDorp * P.huis[0] * A, b = hx + naarDorp * P.huis[1] * A;
+  return [Math.min(a, b), Math.max(a, b)];
+}
+function dwNieuwDoel(){
+  const [l, r] = dwGebied(), min = DWACHT.pat.min * dwA();
+  let x = l + Math.random() * (r - l);
+  for (let i = 0; i < 6 && Math.abs(x - dw.x) < min; i++) x = l + Math.random() * (r - l);
+  dw.doel = x;
+}
+// de dichtstbijzijnde hut (niet die van Bibi Shani): de deur
+function dwHutDeur(){
+  let best = null;
+  for (const b of binnenLijst()){
+    if (!b.hut || b.shani) continue;
+    const d = rmHutDeur(b.hut); if (!d) continue;
+    if (!best || Math.abs(d.x - dw.x) < Math.abs(best.x - dw.x)) best = d;
+  }
+  return best;
+}
+// levende bandieten bij hem (de host): de kleinste afstand in Amir, of Infinity
+function dwBandietBij(){
+  let m = Infinity; const A = dwA();
+  for (const q of MPC_LIJSTEN){
+    if (!DWACHT.vijand.has(q.k)) continue;
+    for (const o of q.l()){
+      if (!mpcLeeft(o) || (o.base || 0) > CHAR_H * 0.5 || !dwBinnen(o.x)) continue;
+      m = Math.min(m, Math.abs(o.x - dw.x) / A);
+    }
+  }
+  return m;
+}
+function dwLeeft(){ return !!(dw && dw.s !== 'dood' && dw.s !== 'weg' && dw.a > 0.5); }
+// Co-op, bij de host: kiest deze vijand de dorpswachter (doel 'D')? Een bandiet aan de dorpskant, de wachter binnen
+// DWACHT.zicht Amir en dichter dan elke levende Amir (met de marge van MPC.wissel als hij hem al had)
+function dwDoel(o, k){
+  if (!DWACHT.vijand.has(k) || !dwLeeft() || !rmKaart() || !dwBinnen(o.x) || (o.base || 0) > CHAR_H * 0.5) return false;
+  const oh = o.base || 0, dd = Math.abs(o.x - dw.x) + oh * 1.5;
+  if (dd > DWACHT.zicht * dwA()) return false;
+  let pd = Infinity;
+  if (!dead) pd = Math.abs(o.x - world) + Math.abs(oh - ph) * 1.5;
+  for (const p of pvp.spelers) if (p !== 0 && mpcGastDoel(p)){ const g = pvpAnderNu(p); pd = Math.min(pd, Math.abs(o.x - g.x) + Math.abs(oh - (g.h || 0)) * 1.5); }
+  return dd < pd + (o.mpDoel === 'D' ? MPC.wissel : 0);
+}
+// de stand van de wachter als speler voor de vijanden (mpcGastStand)
+function dwStand(){ return [dw ? dw.x : world, dw ? terrainH(dw.x) : 0, false, 0, 3, dw && dw.f ? 1 : -1, 0, 1, null, 0]; }
+// geraakt (hurtPlayer met doel 'D', bij de host): hij sterft en de patrouilles zijn voorbij
+function dwRaak(){
+  if (!dwLeeft() || !pvp.host) return;
+  const C = pvp.coop;
+  if (C && C.patTot) C.patTot = Math.min(C.patTot, C.ronde - 1);
+  pvpZend({ t: 'dwDood', tot: C ? C.patTot : 0, x: Math.round(dw.x) });
+  dwSterf();
+}
+// de klap (de host, elk beeld): de slag van een bandiet raakt pas in het tekenblok, en dan alleen Amir. Net als bij de poort
+// (raidPoortStap) telt hier wie de wachter als doel heeft ('D') en bij hem staat: een bandiet als zijn kling in de raakframes
+// is (BAN.raak), de anderen na een korte aanloop in het ritme van de poort (RAID.poort.per)
+function dwKlapStap(){
+  const A = dwA(), P = RAID.poort, nu = performance.now() / 1000;
+  for (const L of [bandieten, schildmannen, zweepmannen, reinieren]) for (const o of L){
+    const bij = (L === zweepmannen ? P.bijZweep : P.bij) * A;
+    if (o.mpDoel !== 'D' || !mpcLeeft(o) || Math.abs(o.x - dw.x) > bij){ o.dwKlapT = null; continue; }
+    if (L === bandieten){ if (o.state === 'slag' && o.frame >= BAN.raak[0] && o.frame <= BAN.raak[1]){ dwRaak(); return; } continue; }
+    if (o.dwKlapT == null){ o.dwKlapT = nu + P.per * (0.4 + Math.random() * 0.4); continue; }
+    if (nu >= o.dwKlapT){ dwRaak(); return; }
+  }
+}
+function dwSterf(){
+  dwZet('dood'); dw.doodT = 0;
+  if (wantSound && dwSnd) banStemSpeel(dwSnd, DWACHT.dood.vol * dwHoorbaar());
+  pvpBanner(DWACHT.tekst.dood, 3);
+}
+function dwHoorbaar(){ const d = Math.abs(world - dw.x) / dwA(); return d < 6 ? 1 : d < 14 ? 1 - (d - 6) / 8 : 0; }
+// de berichten (mpCoopOntvang): de stand van de host, en zijn dood
+function dwOntvang(m){
+  if (pvp.host) return;
+  if (!dw) dwNieuw(m.x);
+  if (m.t === 'dwDood'){ const C = pvp.coop; if (C) C.patTot = m.tot | 0; dw.x = m.x; if (dw.s !== 'dood') dwSterf(); return; }
+  dw.tx = m.x; dw.f = !!m.f;
+  if (m.s === 'weg'){ dw.s = 'weg'; dw.a = 0; return; }
+  if (dw.s === 'weg' && m.s !== 'weg'){ dw.x = m.x; dw.a = 0; }
+  if (m.s !== 'dood' && dw.s !== m.s){ dw.kijkVan = m.s === 'kijk' && m.kf ? m.kf : 0; dwZet(m.s); }
+  dw.aDoel = m.a / 100;
+}
+function dwNieuw(x){
+  dwLaad();
+  dw = { lv: level, x, tx: x, f: true, s: 'post', sT: 0, a: 0, aDoel: 1, anim: 'adem', fr: 0, t: 0, xfImg: null, xfT: 0,
+         doel: null, deur: null, rustT: 0, kijkVan: 0, zendT: 0, doodT: 0 };
+  return dw;
+}
+// elk beeld (uit rmStap)
+function dwStap(dt){
+  if (!rmKaart()){ dw = null; return; }
+  if (dw && dw.lv !== level) dw = null;
+  const C = pvp.coop, r = rmNu(), A = dwA();
+  if (pvp.host){
+    if (!dw){ if (!r) return; dwNieuw(r.wx); }
+    if (r && dw.s !== 'post'){                        // de markt: terug op zijn post, voor iedereen opnieuw
+      if (dw.s !== 'weg' && dw.a > 0.05 && dw.s !== 'dood'){ dw.aDoel = 0; }
+      else { dw.x = r.wx; dw.f = true; dw.s = ''; dwZet('post'); dw.aDoel = 1; }
+    } else if (!r){
+      const huur = dwIngehuurd() && dw.s !== 'dood';
+      if (dw.s === 'post' || ((dw.s === 'loop' || dw.s === 'kijk' || dw.s === 'wacht') && !huur)){
+        if (huur){ dwNieuwDoel(); dwZet('loop'); }
+        else { dw.deur = dwHutDeur(); dw.doel = dw.deur ? dw.deur.x : null; dwZet(dw.doel == null ? 'weg' : 'hut'); if (dw.s === 'weg') dw.a = 0; }
+      }
+      if (dw.s === 'weg' && huur && dw.a <= 0){ const [l, rr] = dwGebied(); dw.x = (l + rr) / 2; dwNieuwDoel(); dwZet('loop'); dw.aDoel = 1; }
+    }
+    // de patrouille: lopen naar zijn doel, soms rondkijken; een bandiet dichtbij: half weg draaien en wachten
+    if (dw.s === 'loop' || dw.s === 'kijk' || dw.s === 'wacht'){
+      const bij = dwBandietBij();
+      if (bij < DWACHT.schrik && dw.s !== 'wacht'){ dwZet('wacht'); dw.rustT = 0; }
+      if (dw.s === 'wacht'){
+        dw.rustT = bij > DWACHT.rust ? dw.rustT + dt : 0;
+        if (dw.rustT > DWACHT.rustT){ dw.s = 'kijk'; dw.sT = 0; if (dw.fr < DWACHT.draai[1]) dw.fr = DWACHT.draai[1]; }
+      }
+      if (dw.s === 'loop'){
+        if (dw.doel == null) dwNieuwDoel();
+        const [l, rr] = dwGebied();
+        if (dw.doel < l - 1 || dw.doel > rr + 1) dwNieuwDoel();   // de poort viel: een nieuw gebied
+        const d = dw.doel - dw.x, stap = dwSnel() * dt;
+        dw.f = d > 0;
+        if (Math.abs(d) <= stap){ dw.x = dw.doel; dw.doel = null; if (kivZak('dw_kijk', DWACHT.kijkZak)) dwZet('kijk'); }
+        else dw.x += Math.sign(d) * stap;
+      }
+    }
+    if (dwLeeft()) dwKlapStap();
+    if (dw.s === 'hut'){
+      const d = dw.doel - dw.x, stap = dwSnel() * dt;
+      dw.f = d > 0;
+      if (Math.abs(d) <= stap){ dw.x = dw.doel; dw.aDoel = 0; if (dw.a <= 0){ dw.s = 'weg'; } }
+      else dw.x += Math.sign(d) * stap;
+    }
+    if (dw.s === 'dood'){ dw.doodT += dt; if (dw.doodT > DWACHT.dood.blijf) dw.aDoel = 0; if (dw.a <= 0 && dw.doodT > DWACHT.dood.blijf) dw.s = 'weg'; }
+    dw.zendT -= dt;
+    if (dw.zendT <= 0 && pvp.spelers.length > 1){
+      dw.zendT = DWACHT.zend;
+      pvpZend({ t: 'dw', x: Math.round(dw.x), s: dw.s, f: dw.f ? 1 : 0, a: Math.round(dw.aDoel * 100), kf: dw.anim === 'kijk' ? dw.fr : 0 });
+    }
+  } else {
+    if (!dw) return;
+    if (dw.tx != null && dw.s !== 'dood') dw.x += (dw.tx - dw.x) * Math.min(1, dt * 8);
+    if (dw.s === 'dood'){ dw.doodT += dt; if (dw.doodT > DWACHT.dood.blijf) dw.aDoel = 0; }
+  }
+  dw.a = dw.aDoel > dw.a ? Math.min(dw.aDoel, dw.a + dt / DWACHT.inUit) : Math.max(dw.aDoel, dw.a - dt / DWACHT.inUit);
+  dwAnimStap(dt);
+}
+function dwAnimStap(dt){
+  if (dw.xfT > 0) dw.xfT = Math.max(0, dw.xfT - dt);
+  const S = DWACHT.sets[dw.anim]; dw.t += dt;
+  const per = 1 / DWACHT.fps;
+  while (dw.t >= per){
+    dw.t -= per;
+    if (dw.anim === 'kijk' && dw.s === 'wacht'){      // half weggedraaid: heen en weer tussen draai[0] en draai[1]
+      const [a, b] = DWACHT.draai;
+      if (dw.fr < a) dw.fr++;
+      else { dw.heen = dw.heen === undefined ? 1 : dw.heen; if (dw.fr >= b) dw.heen = -1; if (dw.fr <= a) dw.heen = 1; dw.fr += dw.heen; }
+      continue;
+    }
+    if (dw.fr + 1 < S.n) dw.fr++;
+    else if (S.lus) dw.fr = 0;
+    else if (dw.anim === 'kijk'){ if (pvp.host && dw.s === 'kijk') dwZet('loop'); else dwAnim('loop'); }
+  }
+}
+// tekenen (op de laag van de stadswacht, wachtTeken)
+function dwTeken(groundY, scale, cx){
+  if (!dw || dw.a <= 0.01 || dw.s === 'weg' || !rmKaart()) return;
+  const S = DWACHT.sets[dw.anim], fr = (dwImgs[dw.anim] || [])[dw.fr]; if (!imgReady(fr)) return;
+  const A = CHAR_H * scale, k = A * DWACHT.tall / DWACHT.fig, nx = cx + (dw.x - world);
+  if (nx < -W || nx > W / viewZoom() + W) return;
+  const vloer = terrainH(dw.x), voet = groundY - vloer * scale + 0.02 * A, al = dw.a;
+  if (dw.anim !== 'dood' || dw.fr < 30){
+    ctx.save(); ctx.globalAlpha *= al;
+    zonEllips(nx, voet, 0.22 * A, 0.026 * A, 1, DWACHT.tall * A, dw.x, vloer);
+    ctx.restore();
+  }
+  const teken = (im, set, a) => {
+    const T = DWACHT.sets[set];
+    ctx.save(); ctx.globalAlpha *= a; ctx.translate(nx, voet); if (dw.f) ctx.scale(-1, 1);
+    ctx.drawImage(im, -T.ax * k, -T.ground * k, T.w * k, T.h * k); ctx.restore();
+  };
+  teken(fr, dw.anim, al);
+  if (dw.xfT > 0 && dw.xfImg) teken(dw.xfImg, dw.xfSet, al * dw.xfT / DWACHT.xf);
+  const lw = S.w * k, lx = dw.f ? nx + S.ax * k - lw : nx - S.ax * k;
+  persLicht(fr, lx, voet - S.ground * k, lw, S.h * k, dw.f, dw.x, vloer, DWACHT.tall * A, groundY, scale, cx, al);
 }
 // de wacht van de markt in de kleur van Ndarakwe (voorlopig): het blauwgroen (sjaal, sjerp, mantel, de speerwikkel) krijgt
 // tint RM.kleur, de rest blijft. Een keer per beeld gebakken (geen filter per beeld), in een WeakMap op het plaatje
