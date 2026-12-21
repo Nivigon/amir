@@ -18,7 +18,8 @@ een smal houten paneel rechts naast de tas (`.invpaneel`), met de speren of stok
 - **De tas** (`invTasToon`, `TASSEN[..].ui`): de laag (`#invlaag`, `ui.laag`) achter de basistas (`.invbasis`), elk met zijn
   breedte (`ui.w`, px bij een beeld van 720 hoog), zijn kolommen (`ui.breed`: geen tas 2, Cloth Bundle 4, Ochre Pouch 3,
   Trader's Sack 5 en 3, Hunter's Pack 5; `tasKolommen`, een laatste rij die niet vol is staat in het midden), en hoe de laag
-  ligt (`lw` breedte, `top` en `x` in de breedte van de tas). Meer rijen dan er passen (de buit telt geen plek) maken de tas
+  ligt (`lw` breedte, `top` en `x` in de breedte van de tas; meet ze na op de mock-up in `voorbeelden/`). Steekt een laag hoog
+  uit (de Trader's Sack, `top` -0.22), dan schuift de tas omlaag (`--lmarge`), zodat de zak goed te zien is. Meer rijen dan er passen (de buit telt geen plek) maken de tas
   hoger (`INV_TAS`). Alles schaalt mee met het beeld (`invSchaal`, `--z`). De Cloth Bundle heeft een kleinere naam en
   kleinere itemvakjes (`.smal`), zodat ze elkaar niet raken.
 - **De klep**: de naam (`#invtasnaam`), de teller (`#invtel`, `6 / 10`, rood als vol), het goud (`#invgoud`, de munt uit
