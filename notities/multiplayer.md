@@ -1833,7 +1833,8 @@ roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verd
 - **De wacht** (voorlopig, Tom: "een tijdelijk figuur, mag een recolor van de cityguard"): een stadswacht met rol `rm`
   die `rmStap` met de markt in `level.stadswachten` zet en weer weghaalt, met een fade (`q.a`, `RM.inUit`), op
   `RM.wacht` (0,85) Amir links van de wal, naar de poort gekeerd. Verder naar links stond hij onder het springdoek bij de
-  put. Zijn blauwgroen (sjaal, sjerp, mantel, de wikkel om de speer) is rood (`q.kleur`, `RM.kleur` 8 graden): `wachtKleur`
+  put. Komt hij bij de volgende markt terug, dan bouwt `wachtStap` de lijst opnieuw (`wachtVan` gaat weg zodra de
+  lijst leeg is); vroeger bleef dan alleen zijn wolkje staan, alsof hij achter de achtermuur stond. Zijn blauwgroen (sjaal, sjerp, mantel, de wikkel om de speer) is rood (`q.kleur`, `RM.kleur` 8 graden): `wachtKleur`
   bakt per beeld een keer een omgekleurd doek (WeakMap), geen filter per beeld. E zoals `wcE` (`rmE`): vragen, nog een E
   is Ready, Ready is E weer Not ready; hij groet in het Bambara en zegt `nietklaar` als het team nog niet klaar is (niet
   `welkom` en `watching`: die noemen Ishmul). Ready kan alleen bij hem (`mpcKlaarDruk(vanGuard)`, het winkelscherm heeft
