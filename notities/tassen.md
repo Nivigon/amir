@@ -33,8 +33,8 @@ Status (20-12-2026): ingebouwd. Kop in de HTML: `// de tas (de inventory, zie no
   regel in `MENUBALK` (k, toets, img of svg, dof, tel, vol, open, nieuw, titel, klik). Op de telefoon blijft het tasje rechtsboven
   (`#invknop`) met dezelfde telling klein in de hoek (`#invteltje`); op een laptop is dat tasje weg.
 - **Nieuw in de tas** (op verzoek 21-12-2026: een gevonden amulet viel niet op; kop `// ---- nieuw in de tas`, `NIEUW`):
-  wat je vindt (de bijl, het briefje, het Hunter's Pack, het amulet; niet wat je koopt) vliegt van Amir omhoog, hangt even
-  zodat je ziet wat het is, en vliegt in een boog naar de tasknop (`nieuwGevonden`, `nieuwVliegStap`, laag `#nieuwlaag`,
+  wat je vindt (de bijl, het briefje, het Hunter's Pack, het amulet; niet wat je koopt) springt op vanaf de kruin van Amir, hangt even
+  los boven zijn hoofd zodat je ziet wat het is (`NIEUW.kruin`, `NIEUW.hoog`), en vliegt in een boog naar de tasknop (`nieuwGevonden`, `nieuwVliegStap`, laag `#nieuwlaag`,
   de schermplek via `goudNaarLaag` van het vliegende goud), met een tingel van drie tonen (`nieuwTing`, gesynthetiseerd)
   en een sprongetje van de knop (`.pop`). Daarna gloeit de knop zacht pulserend met een goud ! rechtsboven (`.nieuw`,
   `.nieuwi`, het teken van het praatwolkje) tot je de tas opent; het vak in de tas gloeit tot je het aanklikt
