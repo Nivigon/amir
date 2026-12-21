@@ -1396,7 +1396,7 @@
   .invspeer.hand{border-color:#a8743e}
   .invspeer.prio small{color:#f2c75a}
   .invspeer.kies{border-color:#f2c75a;box-shadow:0 0 0 2px rgba(242,199,90,.35)}
-  .invvak{width:64px;height:64px;padding:4px;display:flex;align-items:center;justify-content:center;
+  .invvak{position:relative;width:64px;height:64px;padding:4px;display:flex;align-items:center;justify-content:center;
     border-radius:8px;border:2px solid #6b5034;background:rgba(0,0,0,.28);cursor:pointer}
   .invvak.leeg{cursor:default;opacity:.5}
   .invvak.kies{border-color:#f2c75a;box-shadow:0 0 0 2px rgba(242,199,90,.35)}
@@ -1889,6 +1889,20 @@
   .mbvak u{position:absolute;right:2px;bottom:0;text-decoration:none;font:800 11px system-ui,sans-serif;color:#fff;
     text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}
   .mbvak.vol u{color:#ff8a6a}
+  /* nieuw in de tas (NIEUW): de tasknop en het vak in de tas gloeien zacht en pulserend tot je ze bekeken hebt, met
+     rechtsboven het gouden ! van het praatteken; pop: het sprongetje als een gevonden ding in de tas aankomt */
+  @keyframes nieuwGloed{0%,100%{box-shadow:inset 0 0 0 2px #f2c75a,0 0 4px rgba(242,199,90,.35),0 2px 6px rgba(0,0,0,.6)}
+    50%{box-shadow:inset 0 0 0 2px #ffe08a,0 0 16px rgba(255,205,90,.95),0 2px 6px rgba(0,0,0,.6)}}
+  @keyframes nieuwPop{0%{transform:scale(1)}35%{transform:scale(1.22)}70%{transform:scale(.95)}100%{transform:scale(1)}}
+  .mbvak.nieuw,.invvak.nieuw{animation:nieuwGloed 1.6s ease-in-out infinite}
+  .mbvak.pop{animation:nieuwPop .38s ease-out,nieuwGloed 1.6s ease-in-out infinite}
+  .nieuwi{display:none;position:absolute;right:-5px;top:-6px;width:15px;height:15px;border-radius:50%;background:#f2e8d5;
+    box-shadow:0 0 0 1px #6b5034,0 1px 3px rgba(0,0,0,.6);color:#d99a1e;font:900 11px/15px system-ui,sans-serif;text-align:center;
+    text-decoration:none;pointer-events:none}
+  .mbvak.nieuw .nieuwi,.invvak.nieuw .nieuwi{display:block}
+  #nieuwlaag{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+  #nieuwlaag img{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;object-fit:contain;will-change:transform;
+    filter:drop-shadow(0 0 6px rgba(255,214,110,.9)) drop-shadow(0 2px 3px rgba(0,0,0,.6))}
   .mbvak.dof>img{filter:grayscale(.9) brightness(.55) contrast(.9);opacity:.8}   /* zonder tas: de Cloth Bundle dof, een leeg tasvak */
   body:not(.touch) #zwaai,body:not(.touch) #stofhud,body:not(.touch) #schijn,body:not(.touch) #hppotion,body:not(.touch) #woede{display:none!important}
   .abvak{--p:1;--d:.66;position:relative;width:44px;height:44px;border-radius:5px;overflow:hidden;display:none;
@@ -11880,7 +11894,7 @@ const RAID = {
            plat: [ { l: 1076, r: 1258, y: 539 },                                            // de karbodem (0,71 Amir)
                    { l: 884, r: 1076, y: 370 },                                             // bovenop de kisten (1,36 Amir)
                    { l: -1115, r: -610, y: 540 },                                           // het deksel van de put (0,69 Amir), 14 px mee omhoog met de put
-                   { l: -390, r: 85, y: 250 },                                              // de kap van de linker achtermuur (1,83 Amir)
+                   { l: -390, r: 85, y: 250, kap: true },                                   // de kap van de linker achtermuur (1,83 Amir); kap: daar wijst de pijl heen (RAID_PIJL)
                    { l: 85, r: 255, y: 232 } ] },                                            // de bovenste trede van de trap (1,9 Amir)
     // de bandietentent: dicht, of met open: true de flappen opzij
     tent: { dir: 'design/savanne/tent/', w: 1171, grond: 725,           // 12 px boven de grondlijn van de plaat: achter de voeten
@@ -12029,6 +12043,7 @@ function raidReset(){
   }
   if (level && level.raid && level.raid.length) raidLaad(level);
   raidLeg();
+  raidPijlReset();                                   // de pijl bij de springdoek weer aan (RAID_PIJL)
   if (typeof drpReset === 'function') drpReset();   // de dorpeling begint weer vooraan in het dorp (DRP)
   if (typeof wdReset === 'function') wdReset();     // de waterdraagster komt weer uit een deur (WD)
 }
@@ -12099,6 +12114,7 @@ function raidTeken(groundY, scale, cx, laag, naDecor){   // naDecor: de stukken 
     if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidStaken(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
     ctx.restore();
   }
+  if (laag === 'voor') raidPijlTeken(groundY, scale, cx);   // de pijl boven de springdoek, met de poort dicht (RAID_PIJL)
   if (laag === 'midden' && !naDecor) for (const p of level.luifelsLos || [])   // de springdoek: de strakke luifel, achter de personages
     stadLuifelTeken(p, groundY, scale, cx, (x, w) => x + w > -W && x < W / viewZoom() + W);
 }
@@ -12314,6 +12330,73 @@ function raidAchter(groundY){
 }
 // ---- The Raid in beweging: de poort, de kei, de tentflap, en waar de vijanden vandaan komen ----
 function raidStukken(k){ return ((level && level.raid) || []).filter(q => q.k === k); }
+// ---- de pijl bij de springdoek (The Raid) ----
+// Met de poort dicht kom je aan de dorpskant alleen via de put, de springdoek en de kap van de achtermuur op de wal (de trap
+// is decor). Sta je dan bij de muur, dan wijst een crème pijl omlaag aan waar je moet landen, en schuift mee: op de grond of
+// op de put boven de doek, op de doek boven de kap. Hij ademt: zacht feller en een paar pixels op en neer, geen harde knipper
+// (de kleuren van het praatteken). Ben je twee keer via de doek op de kap gekomen, dan komt hij niet meer terug (per potje,
+// raidReset; op verzoek 21-12-2026). Alleen voor jezelf: elke speler ziet zijn eigen pijl, er gaat niets over het net.
+// keer: zo vaak gebruiken en hij is weg; periode: een ademhaling (s); hoog: de lengte van de pijl, boven: zijn punt boven
+// waar je landt, deins: hoe ver hij deint (allemaal in Amir); kapIn: zoveel Amir van het eind van de kap bij de doek;
+// bij: van zoveel Amir links tot zoveel rechts van de muur zie je hem; aanV: hoe snel hij in- en uitvaagt (per s);
+// schuifV: hoe snel hij van de doek naar de kap schuift (per s); kap: zoveel Amir boven de doek sta je op de kap;
+// opDoek: hooguit zoveel Amir onder de doek sta je erop (je staat in de kuil); na: zo lang (s) na de laatste stuit telt een
+// landing op de kap nog als via de doek
+const RAID_PIJL = { keer: 2, periode: 1.6, hoog: 0.19, boven: 0.12, deins: 0.04, kapIn: 0.6, bij: [9, 4], aanV: 2.5, schuifV: 3,
+                    kap: 0.35, opDoek: 0.3, na: 3 };
+const raidPijl = { n: 0, a: 0, geteld: -9, s: 0, stap: 0, boven: false };   // s: de plek (0 de doek, 1 de kap), stap: waar hij heen wil
+function raidPijlDoek(){ return ((level && level.luifelsLos) || []).find(p => p.rd) || null; }
+function raidPijlReset(){ raidPijl.n = 0; raidPijl.a = 0; raidPijl.geteld = -9; raidPijl.s = 0; raidPijl.stap = 0; raidPijl.boven = false; }
+// de kap van de achtermuur (de plaat met kap: true van de wal): x (wereld) dicht bij de doek, en zijn hoogte
+function raidPijlKap(p, scale){
+  const q = raidWal(), S = q && RAID.stuk[q.k], K = S && (S.plat || []).find(t => t.kap);
+  if (!K) return null;
+  const { l, r } = raidLR(q, S, K.l, K.r, raidSc || scale), A = CHAR_H * scale;
+  const x = Math.abs(l - p.wandX) < Math.abs(r - p.wandX) ? l + RAID_PIJL.kapIn * A : r - RAID_PIJL.kapIn * A;
+  return { x, h: (S.grond - K.y) * RAID_KY() };
+}
+// in de update (stadLuifelStap), waar world Amirs plek is en niet de camera
+function raidPijlStap(dt){
+  const R = RAID_PIJL, p = raidPijlDoek();
+  if (!p){ raidPijl.a = 0; return; }
+  if (onGround){                                     // waar hij staat, alleen op de grond (in de lucht blijft alles zoals het was)
+    raidPijl.boven = ph > p.h + R.kap * CHAR_H;
+    if (ph > p.h - R.opDoek * CHAR_H) raidPijl.stap = 1;          // op de doek (of hoger): nu de kap
+    else if (ph < p.h - (R.opDoek + 0.1) * CHAR_H) raidPijl.stap = 0;
+  }
+  // via de doek op de kap: de laatste stuit was op deze doek, kort geleden, en nu sta je hoger
+  if (onGround && raidPijl.boven && stadVeerDoek && stadVeerDoek.springdoek === p && stadVeerT !== raidPijl.geteld && stadNu() - stadVeerT < R.na){
+    raidPijl.geteld = stadVeerT; raidPijl.n++;
+  }
+  const q = raidWal(), A = CHAR_H * nowScale(), d = (world - p.wandX) / A;
+  const doel = raidPijl.n < R.keer && q && q.hp > 0 && !dead && !raidPijl.boven && d > -R.bij[0] && d < R.bij[1] ? 1 : 0;
+  raidPijl.a = doel > raidPijl.a ? Math.min(1, raidPijl.a + dt * R.aanV) : Math.max(0, raidPijl.a - dt * R.aanV);
+  if (raidPijl.a <= 0) raidPijl.s = raidPijl.stap;  // onzichtbaar: meteen op zijn plek
+  else raidPijl.s = raidPijl.stap > raidPijl.s ? Math.min(raidPijl.stap, raidPijl.s + dt * R.schuifV) : Math.max(raidPijl.stap, raidPijl.s - dt * R.schuifV);
+}
+// na de personages (raidTeken, laag 'voor'): de pijl omlaag boven waar je landen moet, tussen doek en kap geschoven
+function raidPijlTeken(groundY, scale, cx){
+  const R = RAID_PIJL, p = raidPijlDoek();
+  if (!p || raidPijl.a <= 0.01) return;
+  const lm = stadLuifelMaat(p, scale), A = CHAR_H * scale, kap = raidPijlKap(p, scale);
+  const dx = (lm.left + lm.right) / 2, dh = terrainH(lm.wand) + p.h;            // de doek: zijn midden, op de stallijn
+  const s = kap ? raidPijl.s * raidPijl.s * (3 - 2 * raidPijl.s) : 0;          // zacht aan en uit het schuiven
+  const wx = dx + ((kap ? kap.x : dx) - dx) * s, wh = dh + ((kap ? kap.h : dh) - dh) * s;
+  const t = (performance.now() / 1000 % R.periode) / R.periode, puls = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI);   // 0 tot 1, zacht
+  const x = cx + (wx - world), punt = groundY - wh * scale - R.boven * A - R.deins * A * puls;
+  const L = R.hoog * A, kop = 0.5 * L, kb = 0.47 * L, sb = 0.2 * L;   // de lengte, de kop (hoogte en breedte), de steel
+  ctx.save();
+  ctx.globalAlpha *= raidPijl.a * (0.6 + 0.35 * puls);
+  ctx.translate(x, punt);                            // de punt omlaag, de steel erboven
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(kb, -kop); ctx.lineTo(sb, -kop); ctx.lineTo(sb, -L);
+  ctx.lineTo(-sb, -L); ctx.lineTo(-sb, -kop); ctx.lineTo(-kb, -kop); ctx.closePath();
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(255, 200, 110, ' + (0.45 + 0.35 * puls) + ')'; ctx.shadowBlur = 0.12 * A;   // de warme gloed
+  ctx.fillStyle = '#f6e2b4'; ctx.fill();
+  ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(58, 36, 20, 0.8)'; ctx.lineWidth = Math.max(1.5, 0.018 * A); ctx.stroke();
+  ctx.restore();
+}
 function raidWal(){ const q = raidStukken('wal')[0] || null; if (q && q.hp === undefined) q.hp = raidMax(q); return q; }
 function raidHuis(){ const q = raidStukken('huis')[0] || null; if (q && q.hp === undefined) q.hp = raidMax(q); return q; }
 // waar de bandieten nu op slaan: de poort van de wal zolang hij staat, daarna de deur van het huis van het dorpshoofd
@@ -43585,6 +43668,7 @@ function stadLuifelWorp(p){
 }
 function stadLuifelStap(dt){
   stadKuilStap();                                // de strakke luifel: staat Amir erop (hier, niet bij het tekenen: daar is world de camera)
+  raidPijlStap(dt);                              // The Raid: de pijl bij de springdoek (RAID_PIJL)
   if (onGround && downKey() && stadDoekAan()) doorvalStart(false, true);   // omlaag op een doek: erdoorheen vallen (in plaats van bukken)
   if (!stadLuifelVx) return;
   if (onGround || dead || fell){ stadLuifelVx = 0; return; }
@@ -52019,12 +52103,12 @@ for (const k of ISLOT.dingen) if (shaniDing(k)) INV_DING['isl_' + k].knop = 'Use
 
 // ---- de menubalk: rechtsonder een rij knoppen, zoals de microbalk in WoW (zie notities/tassen.md) ----
 // Een knop is een regel in MENUBALK: k, de toets, het plaatje (img: een src, of null voor svg; dof: grijs en donker), de telling (tel), of hij
-// open staat (open) en wat een klik doet (klik). Nu alleen de tas; de kaart en achievements komen er later als regel bij.
+// open staat (open), of hij oplicht voor iets nieuws (nieuw, NIEUW) en wat een klik doet (klik). Nu alleen de tas; de kaart en achievements komen er later als regel bij.
 // Alleen op een laptop (zoals de actiebalk); op de telefoon blijft het tasje rechtsboven (#invknop, met #invteltje).
 const INV_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="#f2e8d5" stroke-width="2"/><path d="M4 8h16l-1.5 13h-13z" fill="#a8743e" stroke="#f2e8d5" stroke-width="1.6"/><path d="M9 13h6" stroke="#f2e8d5" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const MENUBALK = [
   { k: 'tas', toets: 'I', img: () => tasNu().img || TASSEN[1].img, svg: INV_SVG, dof: () => !tasNiveau(),   // zonder tas de Cloth Bundle dof
-    tel: () => invGebruikt() + '/' + invMax(), vol: () => invGebruikt() >= invMax(), open: () => invUIAan,
+    tel: () => invGebruikt() + '/' + invMax(), vol: () => invGebruikt() >= invMax(), open: () => invUIAan, nieuw: nieuwTasLicht,
     titel: () => (tasNiveau() ? tasNu().naam : 'Bag') + ' (I): ' + invGebruikt() + ' of ' + invMax() + ' slots used',
     klik: () => { if (invUIAan) invUIDicht(); else invUIOpen(); } }
 ];
@@ -52035,7 +52119,7 @@ function menuBalkMaak(){
   for (const v of MENUBALK){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'mbvak';
-    b.innerHTML = '<kbd></kbd><u></u>';
+    b.innerHTML = '<kbd></kbd><u></u><b class="nieuwi">!</b>';
     b.querySelector('kbd').textContent = v.toets || '';
     b.onclick = () => { v.klik(); cv.focus(); };
     menuBalkEl.appendChild(b);
@@ -52058,7 +52142,8 @@ function invTelHud(){
   if (!zien) return;
   if (!menuBalkBouw) menuBalkMaak();
   for (const v of MENUBALK){
-    const src = v.img(), t = v.tel ? v.tel() : '', dof = !!(v.dof && v.dof()), sl = [src, t, dof, !!(v.vol && v.vol()), !!(v.open && v.open())].join('|');
+    const src = v.img(), t = v.tel ? v.tel() : '', dof = !!(v.dof && v.dof()), nw = !!(v.nieuw && v.nieuw());
+    const sl = [src, t, dof, !!(v.vol && v.vol()), !!(v.open && v.open()), nw].join('|');
     if (sl === v.vorig) continue;
     v.vorig = sl;
     if (src !== v.src){
@@ -52071,8 +52156,87 @@ function invTelHud(){
     v.el.classList.toggle('vol', !!(v.vol && v.vol()));
     v.el.classList.toggle('dof', dof);
     v.el.classList.toggle('open', !!(v.open && v.open()));
+    v.el.classList.toggle('nieuw', nw); if (!nw) v.el.classList.remove('pop');
     v.el.title = v.titel ? v.titel() : '';
   }
+}
+// ---- nieuw in de tas: de tasknop en het vak lichten op tot je ze bekeken hebt (zie notities/tassen.md) ----
+// Wat je vindt (de bijl, het briefje, het Hunter's Pack, het amulet; niet wat je koopt) vliegt van Amir in een boog naar de
+// tasknop in de menubalk, met een tingel en een sprongetje van de knop. Daarna gloeit de knop zacht met een goud ! tot je
+// de tas opent, en het vak in de tas tot je het aanklikt. Bewaard als buit (buitZet): in Co-op per speler in koop
+// (buit_nieuw, buit_nieuwTas, gaat mee in de rejoin en de episode), anders in buitBezit. Alleen op een laptop: de
+// telefoon ligt stil (regel 17), daar is het alleen de tingel.
+// sprong, hang en vlucht in seconden; hoog in schermpixels; kruin: waar het uitspringt, in Amir boven de voet (net boven zijn
+// hoofd, zodat het plaatje er los boven hangt en niet over zijn hoofd valt).
+const NIEUW = { sprong: 0.32, hang: 0.45, vlucht: 0.6, hoog: 52, kruin: 1.08, ting: 0.09, tonen: [784, 988, 1319] };
+var nieuwVliegers = [];   // var: goudVliegProj kijkt ernaar, ook voor dit blok gelezen is
+let nieuwVliegRaf = 0;
+const nieuwLaag = document.createElement('div'); nieuwLaag.id = 'nieuwlaag';
+menuBalkEl.before(nieuwLaag);
+function nieuwIn(){ return buitWaarde('nieuw') || {}; }
+function nieuwIs(s){ return !!nieuwIn()[s]; }
+function nieuwGezien(s){ const o = nieuwIn(); if (!o[s]) return; const n = Object.assign({}, o); delete n[s]; buitZet('nieuw', n); }
+function nieuwOpruim(lijst){ for (const s in nieuwIn()) if (!lijst.includes(s)) nieuwGezien(s); }
+// de tasknop licht op zolang je de tas nog niet opende en er nog iets nieuws in zit
+function nieuwTasLicht(){ if (!buitHeb('nieuwTas')) return false; const l = buitLijst(); return Object.keys(nieuwIn()).some(s => l.includes(s)); }
+// een gevonden ding (een soort uit INV_DING): markeren en laten invliegen
+function nieuwGevonden(s){
+  buitZet('nieuw', Object.assign({}, nieuwIn(), { [s]: 1 }));
+  const doel = nieuwDoel(), html = INV_DING[s] && INV_DING[s].img(), src = html && (html.match(/src="([^"]+)"/) || [])[1];
+  if (!doel || !src){ buitZet('nieuwTas'); nieuwTing(); return; }   // de knop licht pas op als het ding aankomt
+  const el = document.createElement('img'); el.src = src; el.alt = ''; el.style.opacity = '0'; nieuwLaag.appendChild(el);
+  nieuwVliegers.push({ el, x: world, h: ph + CHAR_H * NIEUW.kruin, t0: null, van: null });
+  if (!nieuwVliegRaf) nieuwVliegRaf = requestAnimationFrame(nieuwVliegStap);
+}
+// de tasknop in de menubalk, als die in beeld is
+function nieuwDoel(){ const v = MENUBALK.find(m => m.k === 'tas'); return menuBalkAan && v && v.el && v.el.offsetWidth ? v.el : null; }
+function nieuwVliegWeg(){ if (nieuwVliegers.length) buitZet('nieuwTas'); for (const v of nieuwVliegers) v.el.remove(); nieuwVliegers.length = 0; }
+function nieuwVliegStap(nu){
+  nieuwVliegRaf = 0;
+  const N = NIEUW, doel = nieuwDoel(), l = nieuwLaag.getBoundingClientRect();
+  if (!doel || !running){ nieuwVliegWeg(); nieuwTing(); return; }   // de menubalk ging weg (pauze, dood): meteen in de tas
+  const d = doel.getBoundingClientRect(), dx = d.left - l.left + d.width / 2, dy = d.top - l.top + d.height / 2;
+  for (let i = nieuwVliegers.length - 1; i >= 0; i--){
+    const v = nieuwVliegers[i];
+    if (v.t0 === null) v.t0 = nu;
+    const t = (nu - v.t0) / 1000;
+    let px, py, s;
+    if (t < N.sprong + N.hang){                       // 1 en 2: uit Amir omhoog springen en even hangen, zodat je ziet wat het is
+      const p0 = goudNaarLaag(v.x, v.h), gl = p0 && goudLaag.getBoundingClientRect();   // goudNaarLaag rekent naar de goudlaag
+      const p = p0 ? { x: p0.x + gl.left - l.left, y: p0.y + gl.top - l.top } : v.van;
+      if (!p){ v.t0 = null; continue; }               // nog geen wereldbeeld getekend: een beeld wachten
+      v.el.style.opacity = '';
+      const k = Math.min(1, t / N.sprong), e = 1 - (1 - k) * (1 - k);
+      px = p.x; py = p.y - N.hoog * e - (t > N.sprong ? 3 * Math.sin((t - N.sprong) * 9) : 0);
+      s = 0.4 + 0.8 * e;
+      v.van = { x: px, y: py };
+    } else {                                          // 3: de boog naar de tasknop, krimpend
+      const k = Math.min(1, (t - N.sprong - N.hang) / N.vlucht);
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2;
+      const a = v.van, cx = a.x + (dx - a.x) * 0.2, cy = Math.min(a.y, dy) - 60, u = 1 - e;
+      px = u * u * a.x + 2 * u * e * cx + e * e * dx; py = u * u * a.y + 2 * u * e * cy + e * e * dy;
+      s = 1.2 - 0.6 * e;
+      if (k >= 1){
+        v.el.remove(); nieuwVliegers.splice(i, 1); nieuwTing(); buitZet('nieuwTas');
+        doel.classList.remove('pop'); void doel.offsetWidth; doel.classList.add('pop');   // het sprongetje, ook bij een tweede
+        continue;
+      }
+    }
+    v.el.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+  }
+  if (nieuwVliegers.length) nieuwVliegRaf = requestAnimationFrame(nieuwVliegStap);
+}
+// de tingel van een vondst: drie oplopende tonen, helder maar zacht
+function nieuwTing(){
+  if (!wantSound) return;
+  const ac = acLoopt(); if (!ac) return;
+  const t0 = ac.currentTime + 0.01;
+  NIEUW.tonen.forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain(), t = t0 + i * 0.075;
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(NIEUW.ting, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.75);
+  });
 }
 function invHud(){ invKnopEl.classList.toggle('gif', gifHits > 0); if (invUIAan) invUIToon(); try { wardHud(); } catch (e) {} }   // het amulet in de buffrij (WARD): ook na een rejoin of een nieuw level
 // ---- Spear settings: de speeropties op een plek (SPEER_OPT, zie notities/speer-inventory.md) ----
@@ -52138,6 +52302,7 @@ function invUIToon(){
   const sperenL = invSperenToon();
   invRuimteToon();
   const lijst = invLijst(), vak = document.getElementById('invvakken');
+  nieuwOpruim(lijst);   // wat niet meer in de tas zit (aangedaan, gedropt) is niet meer nieuw (NIEUW)
   if (invKeus >= lijst.length) invKeus = -1;
   vak.innerHTML = '';
   const nVak = Math.max(invMax(), lijst.length);
@@ -52145,9 +52310,10 @@ function invUIToon(){
   invUitrustToon();
   for (let i = 0; i < nVak; i++){
     const soort = lijst[i], b = document.createElement('button');
-    b.className = 'invvak' + (soort ? '' : ' leeg') + (soort && INV_DING[soort].zeld ? ' zeld-' + INV_DING[soort].zeld : '') + (i === invKeus ? ' kies' : '');
+    b.className = 'invvak' + (soort ? '' : ' leeg') + (soort && INV_DING[soort].zeld ? ' zeld-' + INV_DING[soort].zeld : '') + (i === invKeus ? ' kies' : '') + (soort && nieuwIs(soort) ? ' nieuw' : '');
     b.title = soort ? INV_DING[soort].naam : 'Leeg';
-    if (soort){ b.innerHTML = INV_DING[soort].img(); b.onclick = () => { invKeus = i; invSpeer = -1; invUit = null; invUIToon(); }; }
+    if (soort){ b.innerHTML = INV_DING[soort].img() + '<b class="nieuwi">!</b>';
+      b.onclick = () => { invKeus = i; invSpeer = -1; invUit = null; nieuwGezien(soort); invUIToon(); }; }   // aanklikken is bekijken (NIEUW)
     vak.appendChild(b);
   }
   const ding = invKeus >= 0 ? INV_DING[lijst[invKeus]] : null, knop = document.getElementById('invgebruik');
@@ -52275,6 +52441,7 @@ function invUIOpen(){
   if (!running || (paused && !winkelUIAan) || dead || won) return;
   invPauzeVoor = paused;
   paused = true; invUIAan = true; invKeus = -1; invSpeer = -1; invUit = null; invWegKlaar = null;
+  if (buitHeb('nieuwTas')) buitZet('nieuwTas', false);   // de tasknop dooft zodra je de tas opent; het vak blijft gloeien (NIEUW)
   for (const k in keys) keys[k] = false;          // geen toets blijft 'ingedrukt' hangen
   atkKeyHeld = false;
   invUIToon(); invUIEl.classList.add('on');
@@ -52385,7 +52552,7 @@ const goudLaag = document.createElement('div'); goudLaag.id = 'goudlaag';
 document.getElementById('hudrij').before(goudLaag);
 // vanuit de wereldtekening: genoeg om een wereld-x en een hoogte naar het scherm te rekenen
 function goudVliegProj(cx, groundY, scale){
-  if (goudVliegers.length) goudProj = { T: ctx.getTransform(), cx, groundY, scale, world };
+  if (goudVliegers.length || nieuwVliegers.length) goudProj = { T: ctx.getTransform(), cx, groundY, scale, world };
 }
 function goudNaarLaag(x, h){
   const P = goudProj; if (!P) return null;
@@ -52471,7 +52638,7 @@ function goudWin(){ goudWinst = goudAan() ? { goud, kalebas: hppotionCarry, gif:
 function goudVerder(){ if (goudWinst){ goudBank = goudWinst.goud; kalebasBank = goudWinst.kalebas; gifBank = goudWinst.gif; gifHitsBank = goudWinst.gifHits; } goudWinst = null; shaniImmBank = { ...shaniImm }; }   // het tegengif gaat mee naar het volgende level (SHANI_WAAR)
 // bij restart, na resetHppotions: terug naar de bank, en de munt weer op zijn plek
 function goudReset(){
-  goudVliegWeg();
+  goudVliegWeg(); nieuwVliegWeg();
   goudWinst = null;
   if (!pvp){ shaniImm = { ...shaniImmBank }; shaniHud(); }   // opnieuw: het tegengif zoals aan het begin van dit level (SHANI_WAAR)
   if (goudAan()){ gifCarry = Math.min(invMax(), gifBank); gifHits = gifHitsBank; hppotionCarry = Math.min(invMax() - gifCarry, kalebasBank); goud = goudBank; hppotionHud(); }
@@ -52976,7 +53143,7 @@ function buitGeef(x, k){
   else if (x.s === 'brief') buitZet('brief', x.v);      // een later briefje vervangt het vorige
   if (x.s === 'tas'){ tasGevonden("in the veteran's chest"); return; }   // TASDROP
   if (x.s === 'ward'){ wardGevonden(x.v, "in the veteran's chest"); return; }   // WARD
-  if (x.s === 'bijl') buitBijlGeef(); else { playHppotionPickupSound(); flashHint('+ ' + buitNaam(x), 1800); }
+  if (x.s === 'bijl') buitBijlGeef(); else { if (x.s === 'brief') nieuwGevonden('brief'); else playHppotionPickupSound(); flashHint('+ ' + buitNaam(x), 1800); }
   invHud();
 }
 // pak vak j: single player meteen, in Co-op vraagt het de host (eerst wie het eerst vraagt)
@@ -53045,7 +53212,7 @@ function buitUIStap(){
   if (!running || dead || k.weg || !k.open || Math.abs(world - k.x) > KIST.bij * 1.8) buitUIDicht();
 }
 function buitBijlGeef(){
-  buitZet('bijl'); invHud();
+  buitZet('bijl'); nieuwGevonden('bijl'); invHud();
   dukaKovuVoorLaad();                                // Duka en Kovu: de reeks alvast binnenhalen, niet pas in de winkel
   kovuLaad(); banStemSpeel(kovuSnd.wakker, 0.6);   // de doffe klap van Kovu
   flashHint("Veteran's Axe! " + BUIT.bijlTekst.stok, 4200);
@@ -53100,7 +53267,7 @@ function tasHebStap(rdt){
 }
 function tasKanVinden(){ return tasNiveau() < TASSEN.length - 1 && !buitHeb('tas'); }
 function tasGevonden(waar){
-  buitZet('tas'); playHppotionPickupSound(); invHud();
+  buitZet('tas'); nieuwGevonden('tas'); invHud();
   flashHint("Hunter's Pack" + (waar ? ' ' + waar : '') + '! Press I and Equip it: ' + TAS.max + ' slots.', 4200);
 }
 function tasEquip(){
@@ -53231,7 +53398,7 @@ function wardSoortTrek(){ return buitTrek('wardSoort', ['slang', 'schorpioen']);
 // gevonden: in je tas (slapend), of met zijn stand als een teamgenoot hem liet vallen
 function wardGevonden(st, waar){
   const nw = typeof st === 'string' ? wardNieuw(st) : Object.assign({}, st, { aan: false });
-  wardZet(nw); playHppotionPickupSound();
+  wardZet(nw); nieuwGevonden('ward');
   flashHint(wardNaam(nw) + (waar ? ' ' + waar : '') + '! Press I and Equip it.' + (nw.b ? '' : ' Bibi Shani may know what it is.'), 4200);
 }
 function wardEquip(){ const st = wardNu(); if (!st || st.aan) return false; st.aan = true; wardZet(st); return true; }
