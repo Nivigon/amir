@@ -93,9 +93,30 @@ niet meer immuun.
 Rij **Tas**: Serpent Ward, Scorpion Ward (slapend in je tas), Ward op de grond (om en om), Ward: kill (een kill erbij met de
 druppel), Ward vol (gebonden en vol: E bij Shani is het ritueel), Geen ward. Shani zelf: de knop Shani onder Bibi Shani.
 
-## Voorstel: de gloed die meegroeit (21-12-2026, nog niet gebouwd)
+## De gloed die meegroeit (Tom, 21-12-2026)
 
-Een proef in `notities/proeven/amulet-gloed/` (`voorstel.html` met een schuif, `overzicht.png`): gebonden brandt het oog
-van de slang of de staart van de schorpioen (segment voor segment naar de angel) feller naarmate de teller vult, in de kleur
-van `SHANI_AM.soort`; vol een snelle puls en een zwakke aura; wakker een aura om het silhouet, een glans en opstijgende
-vonken, de pupilspleet wit-heet. Oog en staartpad zijn opgemeten op de bestaande PNG's. Wacht op Tom.
+Kop in de HTML: `// ---- de gloed van het amulet` (na `wardImmuun`). Het amulet tekent zich overal met de gloed van zijn
+stand (`wardTeken`): ongebonden dof; gebonden brandt het oog van de slang of de staart van de schorpioen (segment voor
+segment naar de angel, met een puls erdoorheen) feller naarmate de teller vult, in de kleur van `SHANI_AM.soort`; vol een
+snelle puls, een zwakke aura en bij de schorpioen de angel en de oogjes; wakker een aura om het silhouet, een glans die
+eroverheen trekt, opstijgende vonkjes en een wit-hete pupilspleet. De proef staat in `notities/proeven/amulet-gloed/`.
+
+- **Waar**: in elk doekje met de klasse `wardc` (`wardDoekStap`, elk beeld vanuit `loop`: de buffrij via `buffZet` met
+  `doek`, het tasscherm via `INV_DING.ward.img`, het amuletvak via `doek` in `INV_UITRUST`, het venster) en op de grond
+  (`drawLosTassen`). Een doekje met `wardSt` toont die stand, anders `wardNu()`; `data-h` is de hoogte van het amulet.
+- **Oog en staart** staan in `WARD_VORM` in beeldpunten van de grote PNG (`H` is zijn hoogte, zodat `klein/` ook klopt).
+  Een nieuw plaatje vraagt nieuwe punten.
+- **Zonder filter per beeld**: de aura is een gebakken doek per plaatje, kleur en maat (`wardAuraBak`); het licht binnen het
+  silhouet komt op een eigen doekje (`wardLichtDoeken`, per plek) dat met destination-in op het plaatje wordt geknipt; de
+  gloed over de rand zijn verlopen. `slow` bij filters (F9) blijft nul.
+- **Kleine iconen**: onder 70 px hoog is de gloed bewust groter dan het plaatje zegt (`klein`), anders zie je hem niet.
+
+## Het venster als het wakker wordt
+
+Als het amulet na het ritueel bij Amir landt (`wardWakker`), opent 1,1 s later een venster zoals dat van Kovu
+(`wardOntwaakt`, `wardOntwaaktOpen`, `#wardui`): het wakkere amulet groot met zijn gloed, de naam, "Woken by Bibi Shani,
+bound to the ...", What it does (welke aanval afketst, `WARD_IMMUUN`) en How it works. Rand en koppen in de kleur van de
+soort. Alleen wacht het spel; in Co-op loopt het door. Enter, spatie, E of Escape sluit (`wardOntwaaktDicht`).
+
+Sandbox, rij Tas: **Ward: soort** (aan de volgende soort gebonden, teller half), **Ward wakker** (wakker met het venster).
+Proef: `node tools/amulet_gloed_test.js [map]`.

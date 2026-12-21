@@ -1,7 +1,7 @@
 // Proefrit voor de amuletquest van Bibi Shani (WARD, de Serpent Ward en de Scorpion Ward) in de sandbox: vinden (tas),
 // Equip in het amuletvak, E bij Shani (de eerste keer met het keuzemenu van de slang, of de schorpioen zonder menu), de
 // teller met eigen kills van de gebonden soort (de sapdruppel, het vakje in de buffrij), nog niet vol (een keer per bezoek),
-// vol het ritueel, daarna wakker en immuun, Take off, Drop en weer oppakken met de stand, een tweede blijft liggen, en de
+// vol het ritueel, daarna wakker met het venster (wardOntwaakt) en immuun, Take off, Drop en weer oppakken met de stand, een tweede blijft liggen, en de
 // baaskist (een vak in plaats van het ding). node tools/amulet_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -79,6 +79,10 @@ const srv = http.createServer((q, r) => {
   ok('E: het ritueel', await tot(() => shani.anim === 'amRitueel', null, 40000), await page.evaluate(() => shani.zeg));
   await tot(() => shaniFrameNr() >= 28, null, 4000); await schiet('ritueel');
   ok('het vliegt naar Amir: wakker', await tot(() => wardNu().w, null, 15000));
+  ok('het venster van het wakkere amulet gaat open (wardOntwaakt)', await tot(() => wardOntwaaktAan, null, 5000));
+  await schiet('venster_wakker');
+  await page.keyboard.press('Enter');
+  ok('Enter sluit het venster', await tot(() => !wardOntwaaktAan && !paused, null, 2000));
   st = await page.evaluate(() => ({ naam: wardNaam(wardNu()), imm: shaniImmuun('knock'), zwart: shaniImmuun('zwart'), buff: buffs.get('ward') && buffs.get('ward').n, modus: wardShaniModus() }));
   ok('Serpent Ward, immuun voor de Moonwind (niet de Nightfang), geen teller meer, E weer gewoon', st.naam === 'Serpent Ward' && st.imm && !st.zwart && st.buff == null && st.modus === null, st);
   await tot(() => !shani.am, null, 15000);
