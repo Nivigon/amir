@@ -1,5 +1,5 @@
 // Proefrit voor de spullen van Kivuli en de itemslots (ISLOT) in de sandbox: per ding een bandiet erbij, het ding in een
-// slot (zoals de inventory doet), R of T drukken, en kijken of het werkt. node tools/islot_test.js [map voor de afdrukken]
+// slot (zoals de inventory doet), 1 of 2 drukken, en kijken of het werkt. node tools/islot_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -29,7 +29,7 @@ const srv = http.createServer((q, r) => {
     await page.evaluate(([k, slot]) => { document.querySelector('.sbisl[data-isl="' + k + '"]').click(); islotZet(k, slot); }, [k, slot]);
     await page.evaluate(() => { sbFromRight = false; sbSpawn('bandiet', -1, world - W * 0.45); });
     await page.waitForTimeout(400);
-    await page.keyboard.press(slot === 0 ? 'r' : 't');
+    await page.keyboard.press('Digit' + (slot + 1));   // de itemvakjes 1, 2 en 3 (ISLOT_TOETS)
     const r = {};
     if (k === 'klei'){
       r.sprongVoor = await page.evaluate(() => !!jump);

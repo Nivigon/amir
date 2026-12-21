@@ -1,5 +1,5 @@
 // Proef voor de tassen (TASSEN, notities/tassen.md) in de sandbox: elke tas via de sandboxrij Tas, het tasscherm (I) als
-// raster (4 breed, bij 10 plekken 5), het vak van de tas bij de uitrusting (INV_UITRUST, klik toont de uitleg), de omzetting van een oude K.tas, en de winkel
+// raster (Cloth Bundle 4 breed, Ochre Pouch 3, Trader's Sack 5 en Hunter's Pack 5, TASSEN[..].ui.breed), het vak van de tas bij de uitrusting (INV_UITRUST, klik toont de uitleg), de omzetting van een oude K.tas, en de winkel
 // buiten een echt potje: de volgende tas, kopen op volgorde, Undo, en het Hunter's Pack niet te koop.
 // node tools/tassen_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
@@ -29,7 +29,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForTimeout(1000);
 
   // 1. elke tas: plekken, kolommen, het plaatje in de kop
-  const verwacht = [[2, 2], [4, 4], [6, 4], [8, 4], [10, 5]];
+  const verwacht = [[2, 2], [4, 4], [6, 3], [8, 5], [10, 5]];
   for (let n = 0; n < 5; n++){
     const st = await page.evaluate(n => {
       if (invUIAan) invUIDicht();
@@ -38,16 +38,50 @@ const srv = http.createServer((q, r) => {
       invUIOpen();
       const v = document.getElementById('invvakken'), vak = document.querySelector('#invuitrust .invuit'), im = vak.querySelector('img');
       vak.click();
-      return { max: invMax(), vakken: v.children.length, kol: getComputedStyle(v).gridTemplateColumns.split(' ').length,
+      return { max: invMax(), vakken: v.children.length, kol: +v.style.getPropertyValue('--kol'), laag: document.getElementById('invlaag').getAttribute('src'),
                beeld: im ? im.getAttribute('src') : null, vak: vak.textContent, info: document.getElementById('invnaam').textContent,
                tel: document.getElementById('invtel').textContent, vol: invVol() };
     }, n);
     ok('tas ' + n + ': ' + verwacht[n][0] + ' plekken, ' + verwacht[n][1] + ' breed',
-       st.max === verwacht[n][0] && st.vakken === st.max && st.info === (n ? st.vak && st.info : 'No bag') && st.kol === verwacht[n][1] && st.vol && (n === 0 ? !st.beeld : /items\/tassen\//.test(st.beeld)), st);
+       st.max === verwacht[n][0] && st.vakken === st.max && st.info === (n ? st.vak && st.info : 'No bag') && st.kol === verwacht[n][1] && st.vol && (n === 0 ? !st.beeld : /items\/tassen\//.test(st.beeld))
+       && (n === 0 ? !st.laag : /design\/tas_ui\/laag_/.test(st.laag)), st);
     await page.waitForTimeout(400);
     await schiet('tas_' + verwacht[n][0]);
   }
   await page.evaluate(() => invUIDicht());
+
+  // 1b. de itemvakjes 1, 2 en 3 (ISLOT_TOETS): koppelen met de toets, nog eens is leeg, Put in quick slot, alles vol, slepen,
+  // de balk, en een vakje dat op raakt blijft grijs met 0 staan
+  await page.evaluate(() => { document.querySelector('.sbtas[data-tas="4"]').click(); hppotionCarry = 1; gifCarry = 1; islotTas = { bones: 2, fangs: 1, ants: 1 }; islot = [null, null, null];
+    invUIOpen(); document.querySelectorAll('#invvakken .invvak')[invLijst().indexOf('isl_bones')].click(); });
+  await page.keyboard.press('Digit2');
+  const k1 = await page.evaluate(() => ({ slots: islot.join(), qs: document.querySelectorAll('#invqs .invq').length, kort: document.getElementById('invkort').textContent }));
+  await page.keyboard.press('Digit2');
+  const k2 = await page.evaluate(() => islot.join());
+  ok('toets 2 zet het gekozen ding in vakje 2, nog eens maakt het leeg', k1.slots === ',bones,' && k1.qs === 3 && /quick slot 2/.test(k1.kort) && k2 === ',,', { k1, k2 });
+  const k3 = await page.evaluate(() => {
+    document.getElementById('invslot').click(); const een = islot.join();
+    document.querySelectorAll('#invvakken .invvak')[invLijst().indexOf('gif')].click(); document.getElementById('invslot').click();
+    document.querySelectorAll('#invvakken .invvak')[invLijst().indexOf('isl_fangs')].click(); document.getElementById('invslot').click();
+    document.querySelectorAll('#invvakken .invvak')[invLijst().indexOf('isl_ants')].click(); document.getElementById('invslot').click();
+    const kiezen = document.getElementById('invqs').classList.contains('kiezen');
+    document.querySelectorAll('#invqs .invq')[1].click();
+    return { een, kiezen, na: islot.join(), uit: !document.getElementById('invqs').classList.contains('kiezen') };
+  });
+  ok('Put in quick slot: het eerste lege vakje; alles vol: de rij licht op en je kiest', k3.een === 'bones,,' && k3.kiezen && k3.na === 'bones,ants,fangs' && k3.uit, k3);
+  const k4 = await page.evaluate(() => {
+    const dt = new DataTransfer(); dt.setData('text/plain', 'gif');
+    document.querySelectorAll('#invqs .invq')[0].dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    const sleep = islot.join();
+    document.querySelectorAll('#invqs .invq')[2].click(); const klik = islot.join();
+    invUIDicht(); balkHud();
+    const balk = ['islot0', 'islot1', 'islot2'].map(id => { const v = BALK.find(b => b.id === id); return v.el.querySelector('kbd').textContent; }).join();
+    islotTas.ants = 1; islot[1] = 'ants'; islotToets(1); balkHud(); const v1 = BALK.find(b => b.id === 'islot1');
+    return { sleep, klik, balk, op: islot[1], zie: v1.el.classList.contains('on'), dim: v1.el.classList.contains('dim'), tel: v1.el.querySelector('u').textContent };
+  });
+  ok('slepen naar vakje 1, klik op een vol vakje maakt het leeg', k4.sleep === 'gif,ants,fangs' && k4.klik === 'gif,ants,', k4);
+  ok('de balk: vakjes 1, 2 en 3; op blijft grijs met 0 staan', k4.balk === '1,2,3' && k4.op === 'ants' && k4.zie && k4.dim && k4.tel === '0', k4);
+  await page.evaluate(() => { islotTas = {}; islot = [null, null, null]; gifCarry = 0; });
 
   // 2. een oude K.tas (plekken gekocht) wordt de kleinste tas waar alles in past
   const oud = await page.evaluate(() => [0, 1, 2, 3, 4, 5, 6].map(n => tasVanOud(n)));

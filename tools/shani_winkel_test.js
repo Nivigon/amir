@@ -30,25 +30,25 @@ const srv = http.createServer((q, r) => {
   // 1. de betere kalebas: 2 levens terug
   await leeg();
   await page.evaluate(() => { lives = 1; drawLives(); });
-  await geef('kalBeter', 0); await page.keyboard.press('r'); await page.waitForTimeout(200);
+  await geef('kalBeter', 0); await page.keyboard.press('Digit1'); await page.waitForTimeout(200);
   kijk('Better Gourd geeft 2 levens', await page.evaluate(() => lives) === 3, await page.evaluate(() => lives));
   // 2. vol: niet drinken
-  await geef('kalBeter', 0); await page.keyboard.press('r'); await page.waitForTimeout(200);
+  await geef('kalBeter', 0); await page.keyboard.press('Digit1'); await page.waitForTimeout(200);
   kijk('Better Gourd blijft in de tas als je vol bent', await page.evaluate(() => islotTas.kalBeter) === 1);
   // 3. een vijand dichtbij: niet drinken
   await page.evaluate(() => { lives = 1; drawLives(); sbFromRight = false; sbSpawn('bandiet', -1, world - W * 0.3); });
   await page.waitForTimeout(300);
-  await page.keyboard.press('r'); await page.waitForTimeout(200);
+  await page.keyboard.press('Digit1'); await page.waitForTimeout(200);
   kijk('Better Gourd niet met een vijand in de buurt', await page.evaluate(() => lives === 1 && islotTas.kalBeter === 1), await page.evaluate(() => ({ lives, tas: islotTas.kalBeter })));
   await schiet('vijand_dichtbij');
   // 4. de veel betere: helemaal vol
   await leeg(); await page.waitForTimeout(200);
-  await page.evaluate(() => { lives = 1; drawLives(); islotTas.kalBeter = 0; islot = [null, null]; });
-  await geef('kalVol', 1); await page.keyboard.press('t'); await page.waitForTimeout(200);
+  await page.evaluate(() => { lives = 1; drawLives(); islotTas.kalBeter = 0; islot = [null, null, null]; });
+  await geef('kalVol', 1); await page.keyboard.press('Digit2'); await page.waitForTimeout(200);
   kijk('Grand Gourd geeft tot 4 levens (met 3 levens: vol)', await page.evaluate(() => lives === shaniVol()), await page.evaluate(() => [lives, shaniVol()]));
   // 5. de tegengiffen
   for (const [k, s] of [['tgSchorpioen', 'schorpioen'], ['tgZwart', 'zwart'], ['tgKnock', 'knock'], ['tgFosfor', 'fosfor']]){
-    await geef(k, 0); await page.keyboard.press('r'); await page.waitForTimeout(150);
+    await geef(k, 0); await page.keyboard.press('Digit1'); await page.waitForTimeout(150);
     kijk(k + ' maakt 3 rondes immuun', await page.evaluate(s => shaniImm[s], s) === 3);
   }
   kijk('vakjes in de buffrij boven de actiebalk', await page.evaluate(() => { const e = document.getElementById('buffrij'); return e.children.length === 4 && getComputedStyle(e).display !== 'none' && e.textContent === '3333'; }));

@@ -1,6 +1,8 @@
 # Het nieuwe tasscherm (inventory, toets I)
 
-Ontwerp van 21-12-2026, goedgekeurd door Tom. Nog niet gebouwd: dit is de opdracht voor de bouw. De voorbeelden in
+Ontwerp van 21-12-2026, goedgekeurd door Tom, en dezelfde dag gebouwd (hoe het in de code zit: `notities/tassen.md`, "Het
+tasscherm"). Bij de bouw koos Tom: niet stapelen (een plek per ding, `×n` alleen voor charges) en de speren en uitrusting in
+een smal paneel rechts naast de tas. Dit was de opdracht voor de bouw. De voorbeelden in
 `voorbeelden/` zijn mock-ups (in elkaar gezet met Python, niet uit het spel); de bronnen in `bron/` zijn de echte
 Grok-beelden. De ontwerpgeschiedenis staat in het claude.ai-project in `claude/tasscherm_overdracht.md`.
 

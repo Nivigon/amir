@@ -1375,44 +1375,104 @@
   }
 
   /* de inventory (I of het tasje): vijf vakken, het spel staat stil (zie "inventory") */
-  #invui{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,12,6,.62);z-index:6}
+  /* ---- het tasscherm (design/tas_ui/README.md): de opengeklapte tas met zijn laag, de klep met naam, teller, goud en de
+     itemvakjes 1, 2 en 3, de vakjes in de voering, het korte bord en de knoppen; rechts het paneel met speren en uitrusting.
+     De achtergrond van het spel loopt door, donkerder en wazig. --z schaalt alles mee met de hoogte van het beeld (invSchaal). */
+  #invui{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:6;color:#f3dfb4;
+    background:rgba(18,10,5,.5);backdrop-filter:blur(3px) brightness(.8);-webkit-backdrop-filter:blur(3px) brightness(.8);font-family:'Bree Serif',Georgia,serif}
   #invui.on{display:flex}
-  #invui .invdoos{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 28px;border-radius:14px;
-    background:rgba(52,34,20,.96);border:2px solid #8a6a44;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center;max-width:90vw}
-  #invui strong{font-size:30px;font-weight:800}
-  #invvakken{display:grid;gap:8px;justify-content:center}   /* de kolommen zet invUIToon (tasKolommen) */
-  #invuitrust{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}   /* de tas, later de amulet (INV_UITRUST) */
-  .invspeer.invuit{width:120px;height:78px}
-  .invspeer.invuit img{width:auto;max-width:100px;max-height:44px}
-  .invspeer.invuit.leeg{opacity:.6;border-style:dashed}
-  .invspeer.invuit i{width:40px;height:40px}
-  #invtel{font-size:13px;color:rgba(242,232,213,.8);margin:-4px 0 -6px}
-  #invsperen{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  #invui .invscherm{display:flex;align-items:flex-start;gap:26px;transform:scale(var(--z,1));transform-origin:center}
+  #invui .invlinks{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+  #invui button{font-family:'Bree Serif',Georgia,serif;font-weight:normal}
+  .invtas{position:relative;width:var(--w,395px);height:var(--h,293px);margin-top:calc(var(--w,395px) * .1)}
+  .invlaag{position:absolute;left:50%;top:calc(var(--w) * var(--ltop,0));width:calc(var(--w) * var(--lw,1.12));transform:translateX(calc(-50% + var(--w) * var(--lx,0)));
+    filter:drop-shadow(0 6px 8px rgba(0,0,0,.45));pointer-events:none}
+  .invlaag:not([src]),.invlaag[src=""]{display:none}
+  .invbasis{position:absolute;left:0;top:0;width:100%;height:100%;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));pointer-events:none}
+  .invklep{position:absolute;left:7%;right:6%;top:3.5%;height:calc(var(--w) * .2);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #invtasnaam{display:block;font-size:22px;line-height:1;color:#f6e7c6;text-shadow:0 2px 0 #1c1008,0 0 4px #1c1008;white-space:nowrap}
+  .invtas.smal #invtasnaam{font-size:18px}
+  .invteller{display:flex;gap:10px;align-items:center;margin-top:5px;font-size:14px}
+  #invtel{font-weight:normal;border:1.5px solid #c99a4a;border-radius:10px;padding:0 7px;background:rgba(28,16,8,.55);white-space:nowrap}
+  #invtel.vol{color:#ff9a7a;border-color:#d9734f}
+  .invteller i{font-style:normal;display:flex;align-items:center;gap:4px;font-size:15px}
+  .invteller i img{width:18px}
+  #invqs{display:flex;gap:6px}
+  .invq{position:relative;width:40px;height:40px;padding:0;border-radius:5px;background:rgba(20,12,6,.82);border:1.5px solid #7a5530;box-shadow:inset 0 0 6px #000;cursor:pointer}
+  .invtas.smal .invq{width:34px;height:34px}
+  .invq:hover{border-color:#c99a4a}
+  .invq img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain;pointer-events:none}
+  .invq.op img{filter:grayscale(1) brightness(.6)}
+  .invq kbd{position:absolute;left:3px;top:0;font:11px 'Bree Serif',Georgia,serif;color:#e6cf9f;pointer-events:none}
+  .invq u{position:absolute;right:3px;bottom:0;font-size:11px;text-decoration:none;color:#fff;text-shadow:0 0 2px #000;pointer-events:none}
+  .invq.leeg::after{content:'+';position:absolute;inset:0;display:grid;place-items:center;color:#9b7a4c;font-size:18px;pointer-events:none}
+  .invq.sleep,#invqs.kiezen .invq{border-color:#f2c75a;box-shadow:inset 0 0 6px #000,0 0 8px rgba(242,199,90,.7)}
+  #invqs.kiezen .invq{animation:invqKies 1s ease-in-out infinite}
+  @keyframes invqKies{50%{box-shadow:inset 0 0 6px #000,0 0 14px rgba(255,210,100,.95)}}
+  .invvoering{position:absolute;left:8.3%;right:8%;top:calc(var(--w) * .265);bottom:calc(var(--w) * .065);display:flex;align-items:center;justify-content:center}
+  #invvakken{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 8px;width:calc(var(--kol,4) * 60px - 8px)}
+  .invvak{position:relative;width:52px;height:53px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;
+    background:url(design/tas_ui/vak.png) center/100% 100% no-repeat;cursor:pointer}
+  .invvak.kies{background-image:url(design/tas_ui/vak_goud.png)}
+  .invvak.leeg{cursor:default}
+  .invvak img,.invvak svg{max-height:34px;max-width:34px;display:block;pointer-events:none}
+  .invvak canvas{width:40px;height:40px;display:block;pointer-events:none}
+  .invvak[draggable=true]{cursor:grab}
+  .invvak u{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-size:10px;line-height:13px;text-decoration:none;
+    border:1.2px solid #c99a4a;border-radius:8px;padding:0 4px;background:#2a1a0c;color:#f3dfb4;pointer-events:none}
+  .invvak kbd{position:absolute;left:5px;top:3px;font:10px 'Bree Serif',Georgia,serif;color:#f2c75a;text-shadow:0 0 2px #000;pointer-events:none}
+  /* de zeldzaamheid in de tas, zoals in WoW (ZELD): een zachte rand en de naam in die kleur; rare blauw (het amulet), epic paars (Kovu) */
+  .invvak.zeld-rare::before,.invvak.zeld-epic::before{content:'';position:absolute;inset:7px;border-radius:4px;pointer-events:none}
+  .invvak.zeld-rare::before{box-shadow:inset 0 0 0 1.5px rgba(80,140,210,.6)}
+  .invvak.zeld-epic::before{box-shadow:inset 0 0 0 1.5px rgba(150,90,200,.6)}
+  .invspeer.zeld-rare{border-color:rgba(80,140,210,.55)}
+  .invspeer.zeld-epic{border-color:rgba(150,90,200,.55)}
+  #invnaam.zeld-rare,#invkaart b.zeld-rare{color:#4da3ff}
+  #invnaam.zeld-epic,#invkaart b.zeld-epic{color:#b866f5}
+  /* het korte bord (max twee regels) en het zwevende kaartje: hetzelfde houten bord; het kaartje groeit door de nerf in het
+     midden te herhalen (border-image round), de lijst boven en onder blijft heel */
+  .invbord{border:20px solid transparent;border-image:url(design/tas_ui/uitlegbord.png) 64 fill round;box-sizing:border-box;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+  #invinfo{position:relative;width:calc(var(--w,395px) + 20px);height:96px;display:flex;align-items:center;gap:12px;padding:0 4px 6px}
+  #invbeeld{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center}
+  #invbeeld img,#invbeeld svg{max-width:40px;max-height:40px}
+  #invbeeld canvas{width:40px;height:40px}
+  .invtekst{display:flex;flex-direction:column;gap:2px;min-width:0}
+  #invnaam{font-size:17px;line-height:1.15;color:#f6e7c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #invkort{font-size:12.5px;line-height:1.3;color:#e8d4ab;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #invhint{position:absolute;right:-6px;bottom:-12px;font-size:9.5px;color:#c7ab7a}
+  #invhint.weg,.invlang{display:none}
+  .invknoppen{display:flex;gap:10px;flex-wrap:wrap}
+  .invknoppen button,#invruimte{height:40px;padding:0 16px;border:0;border-radius:4px;font-size:15px;color:#f3dfb4;text-shadow:0 2px 0 #1c1008;
+    background:url(design/winkel_ui/knop.png) center/100% 100% no-repeat;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5))}
+  .invknoppen button:hover,#invruimte:hover{filter:drop-shadow(0 4px 3px rgba(0,0,0,.5)) brightness(1.15)}
+  #invgebruik.weg,#invslot.weg,#invprio.weg,#invruimte.weg,#invweg.weg,#invverkoop.weg{display:none}
+  #invkaart{position:absolute;display:none;width:330px;padding:2px 4px 4px;flex-direction:column;gap:6px;pointer-events:none;z-index:2}
+  #invkaart.on{display:flex}
+  #invkaart b{font-weight:normal;font-size:17px;color:#f6e7c6}
+  #invkaart span{font-size:13px;line-height:1.4;color:#e8d4ab}
+  #invkaart i{font-size:13px;line-height:1.35;color:#f0a050}
+  #invkaart small{font-size:11px;color:#c7ab7a;margin-top:-4px}
+  #invkaart i:empty,#invkaart small:empty{display:none}
+  /* het paneel naast de tas (keuze A, 21-12-2026): de speren of stokken, de uitrusting (tas, amulet) en Spear settings */
+  .invpaneel{width:250px;margin-top:20px;padding:4px 2px 6px;border:24px solid transparent;border-image:url(design/tas_ui/uitlegbord.png) 64 fill round;
+    box-sizing:border-box;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));
+    display:flex;flex-direction:column;align-items:stretch}
+  .invpaneel h5{margin:0 0 6px;font-weight:normal;font-size:14px;color:#e6cf9f;letter-spacing:.5px}
+  #invsperen,#invuitrust{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
   #invsperen:empty{display:none}
-  .invspeer{width:150px;height:64px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    border-radius:8px;border:2px solid #6b5034;background:rgba(0,0,0,.28);cursor:pointer;color:#f2e8d5;font:inherit}
-  .invspeer img{width:130px;height:auto;max-height:26px;display:block;object-fit:contain}
-  .invspeer small{font-size:11px;color:rgba(242,232,213,.75)}
+  #invsperen:empty+h5,.invpaneel h5:first-child:has(+#invsperen:empty){display:none}
+  .invspeer{flex:1 1 90px;min-width:88px;height:62px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    border-radius:6px;border:1.5px solid #7a5530;background:rgba(20,12,6,.55);cursor:pointer;color:#e8d4ab;font:11px 'Bree Serif',Georgia,serif}
+  .invspeer img{width:84px;height:auto;max-height:18px;display:block;object-fit:contain}
+  .invspeer small{font-size:11px;color:#e8d4ab}
   .invspeer.hand{border-color:#a8743e}
   .invspeer.prio small{color:#f2c75a}
   .invspeer.kies{border-color:#f2c75a;box-shadow:0 0 0 2px rgba(242,199,90,.35)}
-  .invvak{position:relative;width:64px;height:64px;padding:4px;display:flex;align-items:center;justify-content:center;
-    border-radius:8px;border:2px solid #6b5034;background:rgba(0,0,0,.28);cursor:pointer}
-  .invvak.leeg{cursor:default;opacity:.5}
-  .invvak.kies{border-color:#f2c75a;box-shadow:0 0 0 2px rgba(242,199,90,.35)}
-  .invvak img,.invvak svg{max-height:52px;max-width:52px;display:block}
-  /* de zeldzaamheid in de tas, zoals in WoW (ZELD): een rand en de naam in die kleur; rare blauw (het amulet), epic paars (Kovu) */
-  .invvak.zeld-rare,.invspeer.zeld-rare{border-color:rgba(80,140,210,.5)}
-  .invvak.zeld-epic,.invspeer.zeld-epic{border-color:rgba(150,90,200,.5)}
-  .invvak.zeld-rare.kies,.invspeer.zeld-rare.kies,.invvak.zeld-epic.kies,.invspeer.zeld-epic.kies{box-shadow:0 0 0 2px rgba(242,199,90,.35)}
-  #invnaam.zeld-rare{color:#4da3ff}
-  #invnaam.zeld-epic{color:#b866f5}
-  #invinfo{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:96px;max-width:360px}
-  #invnaam{font-size:18px;font-weight:800}
-  #invuitleg{font-size:14px;color:rgba(242,232,213,.8)}
-  #invsfeer{text-align:center;max-width:320px}
-  #invgebruik.weg,#invslotr.weg,#invslott.weg,#invprio.weg,#invruimte.weg,#invweg.weg{display:none}
-  #invruimte{font-size:12px;padding:4px 10px;opacity:.85}
+  .invspeer.invuit img{width:auto;max-width:70px;max-height:32px}
+  .invspeer.invuit.leeg{border-style:dashed;color:#9b7a4c}
+  .invspeer.invuit.leeg small{color:#9b7a4c}
+  .invspeer.invuit i{width:30px;height:30px}
+  #invruimte{align-self:stretch;height:36px;font-size:13px}
   /* Spear settings: een paneel met de speeropties, te openen uit de inventory, Settings en de pauze (SPEER_OPT) */
   #speeropt{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,12,6,.62);z-index:80;color:#f2e8d5}
   #speeropt.on{display:flex}
@@ -1429,8 +1489,8 @@
   #speeropt .sorij span{font-size:13px;color:rgba(242,232,213,.8)}
   #speeropt #sodicht{align-self:center}
   /* de stokken in de inventory (STOK_INFO) */
-  .invspeer.stok{height:78px}
-  .invspeer.stok img{max-height:44px;width:auto;max-width:130px}
+  .invspeer.stok{height:72px}
+  .invspeer.stok img{max-height:38px;width:auto;max-width:96px}
   /* het venster van Kovu als hij voor het eerst in je hand komt (kovuUitleg) */
   #kovuui{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,12,6,.62);z-index:7}
   #kovuui.on{display:flex}
@@ -1453,8 +1513,7 @@
   #wardui small{font-size:12px;font-style:italic;color:#d9b77a;margin-top:-6px}
   #wardui h4{margin:6px 0 0;font-size:14px;color:var(--k);letter-spacing:.04em;text-transform:uppercase}
   #wardui p{margin:0;font-size:14px;line-height:1.4;color:rgba(242,232,213,.85);max-width:470px}
-  .invspeer.invuit canvas{width:60px;height:46px}
-  .invvak canvas{width:56px;height:56px;display:block}
+  .invspeer.invuit canvas{width:44px;height:34px}
   /* het buitvenster van de baaskist (BUIT): bovenin, het spel loopt door */
   #kistui{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:none;z-index:6;max-width:92vw}
   #kistui.on{display:block}
@@ -2159,7 +2218,7 @@
       </div>
       <div class="row" id="besturing">
         <label>Controls</label>
-        <p>Arrows run, up jumps, Shift sprints, E spear, space stabs and throws (hold longer for an arc), down crouches, V rolls (F during the roll throws), Q drinks, R and T use your two item slots, Shift+O restarts</p>
+        <p>Arrows run, up jumps, Shift sprints, E spear, space stabs and throws (hold longer for an arc), down crouches, V rolls (F during the roll throws), Q drinks, 1, 2 and 3 use your quick slots, Shift+O restarts</p>
       </div>
       <div class="row"><button class="menumain">Back</button></div>
     </div>
@@ -2872,7 +2931,7 @@
       </div>
       <div class="row">
         <label>Kivuli items</label>
-        <button class="sbisl" data-isl="bones" title="Een Sack o' Bones in je tas (ISLOT), 2 charges. Zet hem met I in slot R of T">Bones</button>
+        <button class="sbisl" data-isl="bones" title="Een Sack o' Bones in je tas (ISLOT), 2 charges. Zet hem met I in itemvakje 1, 2 of 3">Bones</button>
         <button class="sbisl" data-isl="bonesXL" title="Een Larger Sack o' Bones in je tas, 5 charges">Bones XL</button>
         <button class="sbisl" data-isl="fangs" title="Een Sack o' Fangs in je tas: twee slangen met 2 beten">Fangs</button>
         <button class="sbisl" data-isl="fangsXL" title="Een Larger Sack o' Fangs in je tas: drie slangen met 3 beten">Fangs XL</button>
@@ -2880,7 +2939,7 @@
         <button class="sbisl" data-isl="antsXL" title="Een Larger Jar o' Fire Ants in je tas, 2 charges">Ants XL</button>
         <button class="sbisl" data-isl="mirrors" title="Een Oil of Mirrors in je tas">Mirrors</button>
         <button class="sbisl" data-isl="klei" title="Een Ketemba Clay in je tas">Clay</button>
-        <span class="hint">I zet ze in slot R of T</span>
+        <span class="hint">I zet ze in itemvakje 1, 2 of 3</span>
       </div>
       <div class="row">
         <label>Shani items</label>
@@ -2891,7 +2950,7 @@
         <button class="sbisl" data-isl="tgKnock" title="Tegengif: 3 rondes geen terugstoot van het spuug van de Moonwind Viper">Moonwind</button>
         <button class="sbisl" data-isl="tgFosfor" title="Tegengif: 3 rondes geen beet en niet versteend door de Stoneglow">Stoneglow</button>
         <button id="sbshanironde" title="Telt een ronde af voor het tegengif (shaniRondeOm), zoals het eind van een ronde of level">Round over</button>
-        <span class="hint">I zet ze in slot R of T; de winkel van Shani komt als zij er is</span>
+        <span class="hint">I zet ze in itemvakje 1, 2 of 3; de winkel van Shani komt als zij er is</span>
       </div>
       <div class="row">
         <label>Stof in de ogen</label>
@@ -3830,21 +3889,38 @@
     </div>
   </div>
   <div id="invui">
-    <div class="invdoos">
-      <strong>Inventory</strong>
-      <div id="invsperen"></div>
-      <div id="invuitrust"></div>
-      <button id="invruimte" class="weg">Spear settings</button>
-      <small id="invtel"></small>
-      <div id="invvakken"></div>
-      <div id="invinfo">
-        <span id="invnaam">Kies een vak</span>
-        <i id="invsfeer"></i><small id="invbron"></small>
-        <span id="invuitleg">Klik op iets in je inventory voor wat het doet.</span>
-        <button id="invgebruik" class="weg">Gebruiken</button>
+    <!-- het tasscherm: de opengeklapte tas (design/tas_ui/README.md), met ernaast het paneel met de speren en de uitrusting -->
+    <div class="invscherm">
+      <div class="invlinks">
+        <div class="invtas" id="invtas">
+          <img class="invlaag" id="invlaag" alt="">
+          <img class="invbasis" src="design/tas_ui/tas_basis.png" alt="">
+          <div class="invklep">
+            <div class="invkop"><span id="invtasnaam"></span>
+              <div class="invteller"><b id="invtel"></b><i><img src="design/winkel_ui/munt.png" alt=""><span id="invgoud"></span></i></div></div>
+            <div id="invqs"></div>
+          </div>
+          <div class="invvoering"><div id="invvakken"></div></div>
+        </div>
+        <div id="invinfo" class="invbord">
+          <span id="invbeeld"></span>
+          <div class="invtekst"><span id="invnaam"></span><span id="invkort"></span></div>
+          <small id="invhint">Hover or hold Shift for details</small>
+          <span class="invlang"><i id="invsfeer"></i><small id="invbron"></small><span id="invuitleg"></span></span>
+        </div>
+        <div class="invknoppen" id="invknoppen">
+          <button id="invgebruik" class="weg">Use</button>
+          <button id="invslot" class="weg">Put in quick slot</button>
+          <button id="invdicht">Close</button>
+        </div>
       </div>
-      <button id="invdicht">Verder</button>
+      <div class="invpaneel">
+        <h5>Spears</h5><div id="invsperen"></div>
+        <h5>Worn</h5><div id="invuitrust"></div>
+        <button id="invruimte" class="weg">Spear settings</button>
+      </div>
     </div>
+    <div id="invkaart" class="invbord"><b></b><span></span><i></i><small></small></div>
   </div>
   <div id="speeropt"><div class="sodoos"><strong>Spear settings</strong><div id="sorijen"></div><button id="sodicht">Back</button></div></div>
   <div id="pause">
@@ -4155,7 +4231,7 @@
   <div id="fout" class="gone"></div>
   <button id="barpijl" type="button" title="de testbalk met schuifjes uitklappen of inklappen (B)">&#9650;</button>
   <button id="arenastart" type="button" title="de golven van de arena starten; het paneel klapt dan dicht">Start</button>
-  <div id="hint">Pijltjes om te rennen, pijl omhoog om te springen, Shift sprint, E speer, spatie stoot, spatie vasthouden werpt, langer vasthouden in een boog, pijl omlaag bukken, gebukt links of rechts om te kruipen, V rollen, Q drinken, R en T de itemslots, Shift+O opnieuw</div>
+  <div id="hint">Pijltjes om te rennen, pijl omhoog om te springen, Shift sprint, E speer, spatie stoot, spatie vasthouden werpt, langer vasthouden in een boog, pijl omlaag bukken, gebukt links of rechts om te kruipen, V rollen, Q drinken, 1, 2 en 3 de itemslots, Shift+O opnieuw</div>
 </div>
 <div id="bar" class="hide">
   <div class="field"><label for="fps">Beelden per seconde</label><input id="fps" type="range" min="6" max="24" step="1" value="12"><span class="read" id="fpsv">12</span></div>
@@ -28447,7 +28523,9 @@ const STOK_INFO = {
   klauw:  { naam: 'Lion Claw sticks', img: 'items/winkel/klauw.png' },
   goud:   { naam: 'Gold King sticks', img: 'items/winkel/goud.png' },
   ardhi:  { naam: "Ardhi's Grip", img: 'items/winkel/ardhi.png' },
-  kovu:   { naam: "Kovu, War Veteran's Scar", img: 'items/buit/kovu.png', zeld: 'epic',   // paars in de tas (ZELD) sfeer: 'It wakes when they come for you.', bron: 'Duka, behind his counter',
+  kovu:   { naam: "Kovu, War Veteran's Scar", img: 'items/buit/kovu.png', zeld: 'epic',   // paars in de tas (ZELD)
+            sfeer: 'It wakes when they come for you.', bron: 'Duka, behind his counter',   // stonden tot 21-12-2026 per ongeluk in het commentaar
+            get kort(){ return 'Wakes when ' + KOVU.vanaf + ' enemies close in: they slow, you take less damage, and some hits land green.'; },   // het korte bord van het tasscherm
             uitleg: () => kovuWerkt() }
 };
 const STOK_SOORT = ['gewoon', 'hout', 'klauw', 'goud', 'ardhi'];
@@ -28464,11 +28542,7 @@ function stokInfoLijst(){
   return kovuAan() ? [{ stok: 'kovu', plek: 'Front hand' }, { stok: ander, plek: 'Other hand' }] : [{ stok: ander, plek: 'Both hands' }];
 }
 function stokInfoToon(soort){
-  const I = STOK_INFO[soort], q = typeof MPC_WINKEL !== 'undefined' ? MPC_WINKEL.find(w => w.k === soort && w.stok) : null;
-  document.getElementById('invnaam').textContent = I.naam; zeldNaam(I.zeld);
-  document.getElementById('invsfeer').textContent = (I.sfeer || (q && q.sfeer)) ? '\u201C' + (I.sfeer || q.sfeer) + '\u201D' : '';
-  document.getElementById('invbron').textContent = I.bron || (q && q.bron) || '';
-  document.getElementById('invuitleg').textContent = I.uitleg ? I.uitleg() : (q ? q.uitleg + '.' : '');
+  invInfoZet(invTekst({ k: 'speer', sp: { stok: soort } }));
   document.getElementById('invgebruik').classList.add('weg');
 }
 // het venster: Kovu, zijn plaatje, wat hij doet en hoe het werkt
@@ -29830,21 +29904,13 @@ function speerPlekVrij(){
   return 1 + (rugAan() ? RUG_MAX : 0) - (spearFound ? 1 : 0) - (rugAan() ? rugSperen.length : 0);
 }
 // mag deze speer (zijn soort) nu niet opgeraapt worden? Dan de naam van de speciale speer die de plek krijgt, anders null.
-// In geval van nood (op verzoek, 11-12-2026): de toets "toch pakken" pakt hem toch, meteen, zonder wachten. Die is
-// instelbaar in de inventory (speerDwingToets): 'ctrl' is Ctrl+E (op een Mac ook Cmd+E), '3' is de toets 3 boven E (op de
-// plek, e.code Digit3, zodat het op AZERTY ook werkt; 3 doet verder wat E doet). 3 werkt rennend en heeft geen
-// browsersneltoets; bij Ctrl+E kan een greep naast W (Ctrl+W) het tabblad sluiten. De keydown zet speerDwingT; hij geldt
+// In geval van nood (op verzoek, 11-12-2026): Ctrl+E (op een Mac ook Cmd+E) pakt hem toch, meteen, zonder wachten. Tot
+// 21-12-2026 kon dat ook de toets 3 zijn; die is nu itemvakje 3 (ISLOT_TOETS), dus die keuze vervalt. De keydown zet speerDwingT; hij geldt
 // SPEER_DWING_MS, zodat ook de sprintgreep (die E even onthoudt) hem meeneemt. Eerst was het nog een keer E binnen 1,5 s,
 // maar wie in paniek op E ramt zou zo de bescherming zelf opheffen.
 const SPEER_DWING_MS = 400;
 let speerDwingT = -1e9;
-let speerDwingToets = 'ctrl';
-try { if (localStorage.getItem('amir_speerDwingToets') === '3') speerDwingToets = '3'; } catch (e) {}
-function speerDwingToetsZet(t){
-  speerDwingToets = t === '3' ? '3' : 'ctrl';
-  try { localStorage.setItem('amir_speerDwingToets', speerDwingToets); } catch (e) {}
-}
-function speerDwingNaam(){ return speerDwingToets === '3' ? '3' : 'Ctrl+E'; }
+function speerDwingNaam(){ return 'Ctrl+E'; }
 // ---- de speer altijd in de hand (speerAltijd, op verzoek 11-12-2026) ----
 // Aan berg je de speer niet meer op met E (toggleSpear): wie op E drukt bij niets om op te rapen houdt hem gewoon vast.
 // Een speer die opgeborgen was komt meteen weer in de hand. Standaard uit, bewaard in localStorage.
@@ -36536,9 +36602,11 @@ addEventListener('keydown', e => {
   if (winkelUIAan){                              // het winkelscherm: Escape of E sluit het, de rest doet niets
     if (invUIAan){                               // de inventory boven de winkel: Escape of I sluit hem, de winkel blijft open
       if (e.key === 'Escape' || e.key === 'i' || e.key === 'I'){ e.preventDefault(); invUIDicht(); }
+      else if (islotToetsVan(e) >= 0 && !e.repeat){ e.preventDefault(); invToets(islotToetsVan(e)); }   // 1, 2, 3: het gekozen ding in dat itemvakje
       return;
     }
     if ((e.key === 'i' || e.key === 'I') && !e.repeat){ e.preventDefault(); invUIOpen(); return; }   // de inventory, ook in de winkel (iets weggooien)
+    if (islotToetsVan(e) >= 0){ e.preventDefault(); if (!e.repeat) winkelKoppel(islotToetsVan(e)); return; }   // 1, 2, 3: het gekozen ding uit de winkel in dat itemvakje
     if (wkkAan() && wkkToets(e)) return;           // de winkel als kamer: pijltjes kiezen, Enter of spatie koopt (WKK)
     if (e.key === 'Escape' && pvp && pvp.dw && pvp.dw.inWinkel){ e.preventDefault(); winkelUIDicht(true); toMenu(); return; }   // de winkel van het Duel: Escape is terug naar de lobby
     if (e.key === 'Escape' || e.key === 'e' || e.key === 'E'){ e.preventDefault(); winkelUIDicht(); }
@@ -36560,8 +36628,9 @@ addEventListener('keydown', e => {
   if (!e.repeat && wardKeusToets(e)) return;     // het keuzemenu van de Serpent Ward bij Shani (WARD): 1-3, Escape
   if (!e.repeat && patKeusToets(e)) return;      // het menu bij de wacht van de markt van The Raid (PATROUILLE): 1-3, Escape
   if (!e.repeat && praatKeusToets(e)) return;    // het praatkeuzemenu (PRAATKEUS): 1, 2, Escape of E sluit
-  if (invUIAan){                                 // de inventory: Escape of I sluit hem, de rest doet niets
+  if (invUIAan){                                 // de inventory: Escape of I sluit hem, 1, 2 en 3 koppelen, de rest doet niets
     if (e.key === 'Escape' || e.key === 'i' || e.key === 'I'){ e.preventDefault(); invUIDicht(); }
+    else if (islotToetsVan(e) >= 0 && !e.repeat){ e.preventDefault(); invToets(islotToetsVan(e)); }
     return;
   }
   if (!paused && !laadWacht && !typing(e) && amToets(e)) return;   // het gesprek met de arenameester: doorklikken, kiezen, Esc is Not yet (AM_KEUZE)
@@ -36593,12 +36662,12 @@ addEventListener('keydown', e => {
   if ((e.key === 'x' || e.key === 'X') && duwAan()){ if (!e.repeat) duwStart(); return; }   // de duw: de draaislag als ability (DUW)
   if (emoteOpen() && /^Digit[1-5]$/.test(e.code)){ e.preventDefault(); if (!e.repeat) emoteKies(+e.code.slice(5)); return; }   // het emote-menu staat open: 1 tot 5 kiest (EMOTE)
   if ((e.key === 'y' || e.key === 'Y') && !(level && level.rolWorpProef) && !(sandbox && !stokAan())){ if (!e.repeat) emoteWissel(); return; }   // Y: het emote-menu (1 de flex, 2 de Rosa Jihad Bomber)
-  if ((e.key === 'y' || e.key === 'Y') && (sandbox || (level && level.rolWorpProef))){ if (!e.repeat) rolDoelZet(); return; }   // een oefendoel neerzetten (Y: T is itemslot 2)
+  if ((e.key === 'y' || e.key === 'Y') && (sandbox || (level && level.rolWorpProef))){ if (!e.repeat) rolDoelZet(); return; }   // een oefendoel neerzetten (Y)
   if (sandbox && (e.key === 'j' || e.key === 'J')){ if (!e.repeat) bavAfzetWissel(); return; }   // de afzet van de baviaan
   if (sandbox && (e.key === 'k' || e.key === 'K')){ if (!e.repeat) bavSchudNu(); return; }   // het hoofdschudden meteen
   if (e.key.toLowerCase() === woedeWaarde('toets')){ if (!e.repeat) woedeStart(); return; }   // de woede van Bhubesi
-  if ((e.key === 'o' || e.key === 'O') && e.shiftKey){ opnieuw(); return; }   // Shift+O: opnieuw, overal (ook dood, op het eindscherm en in het Duel); R en T zijn alleen nog de itemslots (ISLOT)
-  if ((e.key === 'r' || e.key === 'R' || e.key === 't' || e.key === 'T') && !e.repeat && islotToets(e.key.toLowerCase() === 'r' ? 0 : 1)) return;
+  if ((e.key === 'o' || e.key === 'O') && e.shiftKey){ opnieuw(); return; }   // Shift+O: opnieuw, overal (ook dood, op het eindscherm en in het Duel); R en T zijn vrij (de itemvakjes zijn 1, 2 en 3, ISLOT_TOETS)
+  if (islotToetsVan(e) >= 0){ if (!e.repeat) islotToets(islotToetsVan(e)); return; }   // 1, 2 en 3: de itemvakjes (ISLOT_TOETS)
   if ((e.key === 'h' || e.key === 'H') && testBalkMag()){ showBoxes = !showBoxes; setBoxLabel(); return; }
   if ((e.key === 'b' || e.key === 'B') && testBalkMag()){ barEl.classList.toggle('hide'); barPijlToon(); return; }   // testbalk erbij halen
   if ((e.key === 'l' || e.key === 'L') && testBalkMag()){ LICHT.aan = !LICHT.aan; flashHint('Lichtlaag ' + (LICHT.aan ? 'aan' : 'uit')); return; }
@@ -36616,10 +36685,8 @@ addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'NumLock' || e.key === 'Clear' || e.key === 'n' || e.key === 'N'){ if (!e.repeat && !typing(e)) autoRenDruk(e.shiftKey); return; }   // auto-run aan of uit, met Shift sprintend (AUTOREN); N voor een toetsenbord zonder Num Lock, Clear op een Mac
-  if (e.code === 'Digit3' && speerDwingToets === '3' && !e.ctrlKey && !e.metaKey && !e.altKey){   // 3: toch oprapen (speerRuimte)
-    e.preventDefault(); if (!e.repeat){ speerDwingT = performance.now(); eDruk(); } return; }
   if (e.key === 'e' || e.key === 'E'){
-    if ((e.ctrlKey || e.metaKey) && speerDwingToets === 'ctrl'){ e.preventDefault(); if (!e.repeat) speerDwingT = performance.now(); }   // Ctrl+E: toch oprapen
+    if (e.ctrlKey || e.metaKey){ e.preventDefault(); if (!e.repeat) speerDwingT = performance.now(); }   // Ctrl+E: toch oprapen
     if (!e.repeat) eDruk(); return; }   // vasthouden trekt aan een skelet, zie skeletTrek
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && straatKnoopToets('neer')){ e.preventDefault(); return; }   // bij een pad: het pad af
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && doorvalTik()){ keys[e.key] = true; e.preventDefault(); return; }   // twee keer omlaag: door het hout (DOORVAL)
@@ -50692,15 +50759,22 @@ const GIF = { hits: 10, tik: 3, baas: 0.5, zie: 1.1,   // zie: hoe duidelijk de 
 // plek in TASSEN (0 geen, 1 Cloth Bundle tot 4 Hunter's Pack). Te koop t/m TAS.winkel; het Hunter's Pack is alleen een
 // drop. Buiten de winkelstaten (een gewoon level, de sandbox) geldt tasLos (sandboxrij Tas). Een kalebas, een gif en een
 // ding van Kivuli nemen elk een plek (invGebruikt)
+// ui: hoe het tasscherm deze tas tekent (design/tas_ui/README.md): de laag achter de bruine basistas (laag, design/tas_ui/),
+// zoveel vakjes naast elkaar (breed), de breedte van de tas in px bij een beeld van 720 hoog (w; de tas groeit mee met zijn
+// vakjes), en waar de laag ligt: zijn breedte tegen die van de tas (lw), hoe ver hij boven de tas uitsteekt (top, in de
+// breedte van de tas) en opzij (x). Zonder tas: de basistas alleen.
 const TASSEN = [
-  { naam: 'No bag', plekken: 2 },
-  { naam: 'Cloth Bundle',  plekken: 4,  prijs: 15,  img: 'items/tassen/cloth_bundle.png', tekst: 'A cloth tied in a knot. Better than nothing.' },
-  { naam: 'Ochre Pouch',   plekken: 6,  prijs: 50,  img: 'items/tassen/ochre_pouch.png',  tekst: 'A sturdy pouch, dyed red.' },
-  { naam: "Trader's Sack", plekken: 8,  prijs: 100, img: 'items/tassen/traders_sack.png', tekst: 'A big sack for the long road.' },
-  { naam: "Hunter's Pack", plekken: 10, prijs: null, img: 'items/tassen/hunters_pack.png', tekst: 'The best bag there is. Not for sale.' }
+  { naam: 'No bag', plekken: 2, ui: { laag: null, breed: 2, w: 330 } },
+  { naam: 'Cloth Bundle',  plekken: 4,  prijs: 15,  img: 'items/tassen/cloth_bundle.png', tekst: 'A cloth tied in a knot. Better than nothing.',
+    ui: { laag: 'design/tas_ui/laag_cloth_bundle.png', breed: 4, w: 345, lw: 1.14, top: -0.1, x: 0 } },
+  { naam: 'Ochre Pouch',   plekken: 6,  prijs: 50,  img: 'items/tassen/ochre_pouch.png',  tekst: 'A sturdy pouch, dyed red.',
+    ui: { laag: 'design/tas_ui/laag_ochre_pouch.png', breed: 3, w: 370, lw: 1.12, top: -0.08, x: 0 } },
+  { naam: "Trader's Sack", plekken: 8,  prijs: 100, img: 'items/tassen/traders_sack.png', tekst: 'A big sack for the long road.',
+    ui: { laag: 'design/tas_ui/laag_traders_sack.png', breed: 5, w: 395, lw: 1.14, top: -0.1, x: 0.03 } },
+  { naam: "Hunter's Pack", plekken: 10, prijs: null, img: 'items/tassen/hunters_pack.png', tekst: 'The best bag there is. Not for sale.',
+    ui: { laag: 'design/tas_ui/laag_hunters_pack.png', breed: 5, w: 420, lw: 1.02, top: -0.13, x: 0 } }
 ];
-const TAS = { start: TASSEN[0].plekken, max: TASSEN[TASSEN.length - 1].plekken, winkel: 3,   // winkel: de laatste tas die te koop is
-  breed: 4, breedMax: 5 };                         // het tasscherm: 4 vakken breed, bij de grootste tas (10) 5 (2 rijen van 5)
+const TAS = { start: TASSEN[0].plekken, max: TASSEN[TASSEN.length - 1].plekken, winkel: 3 };   // winkel: de laatste tas die te koop is
 let tasLos = 0;                                    // de tas in de sandbox buiten de winkelstaten (sandboxrij Tas)
 function tasNiveau(){ const K = mpKoop(), n = K && K.tas != null ? K.tas : sandbox ? tasLos : 0; return Math.max(0, Math.min(TASSEN.length - 1, n | 0)); }
 function tasNu(){ return TASSEN[tasNiveau()]; }
@@ -50708,8 +50782,9 @@ function tasBeeld(){ return (tasVolgende() || tasNu()).img || 'items/winkel/tas.
 function tasVolgende(){ const n = tasNiveau(); return n < TAS.winkel ? TASSEN[n + 1] : null; }   // de volgende tas in de winkel, of null
 function invMax(){ return tasNu().plekken; }
 function tasRegel(){ return (tasNiveau() ? tasNu().naam : 'Bag') + ': ' + invGebruikt() + ' of ' + invMax() + ' slots used'; }
-// het raster van het tasscherm (#invvakken): hooguit TAS.breed vakken naast elkaar, bij TAS.max plekken TAS.breedMax
-function tasKolommen(n){ return n >= TAS.max ? TAS.breedMax : Math.min(TAS.breed, Math.max(1, n)); }
+// de vakjes van het tasscherm (#invvakken): zoveel naast elkaar als de tas wil (TASSEN[..].ui.breed: 4, 3, 5 en 5); een
+// laatste rij die niet vol is staat in het midden (de Trader's Sack: 5 en 3)
+function tasKolommen(){ return tasNu().ui.breed; }
 // een K.tas van voor de tassen (een opgeslagen stand, mpTerugNaLos) telde de gekochte plekken (2 + n, tot 8): omgezet naar
 // de kleinste tas met minstens zoveel plekken, zodat er niets uit je tas valt
 function tasVanOud(n){ const p = TAS.start + Math.max(0, n | 0); const i = TASSEN.findIndex(t => t.plekken >= p); return i < 0 ? TAS.winkel : Math.min(i, TAS.winkel); }
@@ -51008,17 +51083,18 @@ const invUIEl = document.getElementById('invui'), invKnopEl = document.getElemen
 // het flesje gif als tekening (inventory en actiebalk); stond vroeger als knop in de oude winkel
 const GIF_SVG = '<svg viewBox="0 0 48 84" aria-hidden="true"><path d="M18 8h12v16c9 4 14 13 14 24 0 17-9 32-20 32S4 65 4 48c0-11 5-20 14-24z" fill="#3d6b2a" stroke="#1d3314" stroke-width="2"/><path d="M8 50c3 3 9 4 16 1s13-2 16 1c0 13-7 24-16 24S8 63 8 50z" fill="#8fe04a"/><rect x="16" y="3" width="16" height="7" rx="2" fill="#6b4424"/><circle cx="18" cy="60" r="3" fill="#d6ff9c" opacity=".7"/><circle cx="28" cy="66" r="2" fill="#d6ff9c" opacity=".6"/></svg>';
 const INV_DING = {
-  kalebas: { naam: 'Kalebas', knop: 'Drinken', img: () => '<img src="' + HPPOTION_SRC + '" alt="">',
-    uitleg: () => 'Een slok geeft een leven terug. Je kunt ook gewoon Q drukken.' },
-  gif: { naam: 'Gif', knop: 'Op speren smeren', img: () => GIF_SVG,
+  kalebas: { naam: 'Gourd', knop: 'Drink', img: () => '<img src="' + HPPOTION_SRC + '" alt="">',
+    kort: () => 'One sip gives you a life back. You can also just press Q.',
+    uitleg: () => 'One sip gives you a life back, until your lives are full. You can also just press Q.' },
+  gif: { naam: 'Poison', knop: 'Smear on spears', img: () => GIF_SVG,
     sfeer: 'Never let your spouse lick this spear.', bron: 'Old Nduta, keeper of spears',   // de sfeertekst, schuin de bron eronder
-    uitleg: () => 'Smeer het op je speren: de volgende ' + GIF.hits + ' treffers vergiftigen een vijand. Hij verliest elke '
-      + GIF.tik + ' seconden een leven, tot hij dood is. Een baas of aanvoerder verliest er eenmalig een half leven. '
-      + 'Alleen mensen en hyena\'s worden ziek, slangen en schorpioenen niet.'
-      + (gifHits > 0 ? ' Je speren hebben nog ' + gifHits + ' treffers gif; opnieuw smeren zet ze weer op ' + GIF.hits + '.' : '')
-    + ' ' + (islot[0] === 'gif' ? 'It is in slot R: R smears it, and when the poison on your spears runs out a fresh one comes from your bag.'
-      : islot[1] === 'gif' ? 'It is in slot T: T smears it, and when the poison on your spears runs out a fresh one comes from your bag.'
-      : 'Put it in slot R or T: that key smears it, and a fresh one comes from your bag when the poison runs out.') },
+    kort: () => 'Smear it on your spears: the next ' + GIF.hits + ' hits poison an enemy, who loses a life every ' + GIF.tik + ' seconds.',
+    uitleg: () => 'Smear it on your spears: the next ' + GIF.hits + ' hits poison an enemy. He loses a life every '
+      + GIF.tik + ' seconds, until he is dead. A boss or chief loses half a life, once. '
+      + 'Only people and hyenas get sick, not snakes or scorpions.'
+      + (gifHits > 0 ? ' Your spears still have ' + gifHits + ' poisoned hits; smearing again sets them back to ' + GIF.hits + '.' : '')
+    + ' ' + (islot.includes('gif') ? 'It is in quick slot ' + islotToetsNaam('gif') + ': that key smears it, and when the poison on your spears runs out a fresh one comes from your bag.'
+      : 'Put it in a quick slot (1, 2 or 3): that key smears it, and a fresh one comes from your bag when the poison runs out.') },
 };
 let invUIAan = false, invKeus = -1;
 // de speren in de inventory (zie "de speervolgorde"): bovenaan een rij met de speer in je hand en die op je rug, in die
@@ -51085,8 +51161,8 @@ function invSperenToon(){
       b.className = 'invspeer stok hand' + (I.zeld ? ' zeld-' + I.zeld : '') + (i === invSpeer ? ' kies' : ''); b.title = I.naam;
       b.innerHTML = '<img src="' + I.img + '" alt=""><small>' + sp.plek + '</small>';
       b.onclick = () => { invSpeer = i; invKeus = -1; invUit = null; invUIToon(); };
-      b.onmouseenter = () => stokInfoToon(sp.stok);
-      b.onmouseleave = () => { if (invSpeer >= 0 && l[invSpeer] && l[invSpeer].stok) stokInfoToon(l[invSpeer].stok); };
+      b.onmouseenter = () => invHoverZet({ k: 'speer', sp }, b);
+      b.onmouseleave = () => invHoverZet(null);
       el.appendChild(b);
       return;
     }
@@ -51096,23 +51172,29 @@ function invSperenToon(){
     if (prio) b.className += ' prio';
     b.innerHTML = '<img src="' + invSpeerImg(sp.blauw) + '" alt=""><small>' + (prio ? '\u2605 ' : '') + (sp.hand ? 'In your hand' : 'On your back' + (l.length > 2 ? ' ' + i : '')) + '</small>';
     b.onclick = () => { invSpeer = i; invKeus = -1; invUit = null; invUIToon(); };
+    b.onmouseenter = () => invHoverZet({ k: 'speer', sp }, b);
+    b.onmouseleave = () => invHoverZet(null);
     el.appendChild(b);
   });
   return l;
 }
-// het zijpaneel voor een gekozen speer
-function invSpeerInfo(l){
-  const sp = l[invSpeer], soort = speerSoortVan(sp.blauw), kracht = speerKrachtTekst(soort);
+// de tekst bij een speer (het bord, het kaartje): wat hij doet, of hij je priority speer is, en Z
+function invSpeerTekst(sp){
+  const soort = speerSoortVan(sp.blauw), kracht = speerKrachtTekst(soort);
   const q = kracht ? MPC_WINKEL.find(w => w.k === (soort === 'ardhi' ? 'ardhireach' : soort)) : null;   // Ardhi's Reach heet in de winkel ardhireach
-  document.getElementById('invnaam').textContent = speerNaam(sp.blauw); zeldNaam(null);
-  document.getElementById('invsfeer').textContent = q ? '\u201C' + q.sfeer + '\u201D' : '';
-  document.getElementById('invbron').textContent = q ? q.bron : '';
-  const plek = speerVolgorde.indexOf(soort), prio = speerPrio && plek === 0;
-  document.getElementById('invuitleg').textContent = (kracht || INV_SPEER_UITLEG[soort] || INV_SPEER_UITLEG.standaard)
+  const prio = speerPrio && speerVolgorde.indexOf(soort) === 0, wat = kracht || INV_SPEER_UITLEG[soort] || INV_SPEER_UITLEG.standaard;
+  return { naam: speerNaam(sp.blauw), zeld: null, sfeer: q ? q.sfeer : '', bron: q ? q.bron : '', kort: invEersteZin(q ? q.uitleg : wat),
+    uitleg: wat
     + (prio ? ' This is your priority spear: when you pick one up it always goes in your hand, the others on your back.'
             : speerPrio ? ' Hold first makes this your priority spear: picked up, it always goes in your hand.'
                         : ' Priority is off: a spear you pick up goes on your back when your hand is full. Hold first makes this your priority spear.')
-    + ' ' + SPEER_Z_UITLEG;
+    + ' ' + SPEER_Z_UITLEG };
+}
+// het bord voor een gekozen speer, met Hold first en Priority off
+function invSpeerInfo(l){
+  const sp = l[invSpeer], soort = speerSoortVan(sp.blauw);
+  invInfoZet(invTekst({ k: 'speer', sp }));
+  const prio = speerPrio && speerVolgorde.indexOf(soort) === 0;
   const knop = document.getElementById('invgebruik');
   knop.classList.toggle('weg', prio && sp.hand);
   knop.textContent = 'Hold first';
@@ -51122,17 +51204,18 @@ function invSpeerInfo(l){
 function speerPrioKnop(zie){
   const knop = document.getElementById('invgebruik');
   let p = document.getElementById('invprio');
-  if (!p){ p = document.createElement('button'); p.id = 'invprio'; p.textContent = 'Priority off'; knop.after(p);
+  if (!p){ p = document.createElement('button'); p.id = 'invprio'; p.textContent = 'Priority off'; document.getElementById('invslot').after(p);
            p.onclick = () => { speerPrioUit(); invUIToon();
              document.getElementById('invuitleg').textContent = 'Priority is off: the game no longer swaps your spears by itself. '
                + 'A spear you pick up goes in your hand only when it is empty. ' + SPEER_Z_UITLEG; }; }
   p.className = knop.className.replace(/\bweg\b/, '').trim() + (zie ? '' : ' weg');
 }
 function invLijst(){ return Array(hppotionCarry).fill('kalebas').concat(Array(gifCarry).fill('gif')).concat(islotLijst()).concat(buitLijst()); }
-// ---- itemslots: twee plekken onder R en T voor de spullen van Kivuli (ISLOT) ----
+// ---- itemslots: drie plekken onder 1, 2 en 3 voor de spullen van Kivuli (ISLOT) ----
 // Kivuli verkoopt vijf eigen spullen (Sack o' Bones, Sack o' Fangs, Jar o' Fire Ants, Oil of Mirrors, Ketemba Clay), een per
-// speler per bezoek. Wat je koopt komt in je tas (islotTas); in de inventory (I) zet je het zelf in slot R of T (islot), het
-// spel doet dat nooit vanzelf. R en T gebruiken het (islotToets), Shift+O is opnieuw. Het bericht `isl` gaat naar iedereen:
+// speler per bezoek. Wat je koopt komt in je tas (islotTas); in de inventory (I) zet je het zelf in itemvakje 1, 2 of 3 (islot,
+// islotKoppel), het spel doet dat nooit vanzelf. Een vakje onthoudt de soort: is het op, dan blijft het grijs met 0 staan.
+// 1, 2 en 3 gebruiken het (islotToets, ISLOT_TOETS; tot 21-12-2026 waren het R en T), Shift+O is opnieuw. Het bericht `isl` gaat naar iedereen:
 // ieder speelt het beeld af, en wie de vijanden rekent (de host, of het spel zonder Co-op) doet de rest (islotGezag).
 // Zie notities/multiplayer.md, kop "De spullen van Kivuli en de itemslots".
 const ISLOT = {
@@ -51192,7 +51275,7 @@ const MPC_WINKEL_KIV = {
 };
 // ---- de spullen van Bibi Shani ----
 // Twee betere kalebassen en een tegengif per gifsoort (notities/shani-items.md). Ze gaan in de tas zoals de spullen van
-// Kivuli (ISLOT): met I in slot R of T, en R of T gebruikt ze. Te koop alleen bij Shani (q.shani, shaniWinkelAan);
+// Kivuli (ISLOT): met I in itemvakje 1, 2 of 3, en die toets gebruikt ze. Te koop alleen bij Shani (q.shani, shaniWinkelAan);
 // zolang zij er nog niet is, alleen via de sandboxrij Shani items. Afspraken van Tom (19-12-2026): de betere kalebas
 // geeft 2 levens (12 goud), de veel betere 4 (25 en duurder met de rondes), en die twee drink je alleen tussen de rondes,
 // nooit als er vijanden actief zijn. Het tegengif (8 goud) maakt je 3 rondes immuun voor die ene soort: geen schade,
@@ -51325,10 +51408,10 @@ function shaniWaarStap(dt){
     shaniFaseVorig = f;
   }
 }
-// R of T op een ding van Shani: een kalebas drinken of een tegengif innemen. Alleen voor jezelf, dus geen bericht
+// 1, 2 of 3 op een ding van Shani: een kalebas drinken of een tegengif innemen. Alleen voor jezelf, dus geen bericht
 function shaniGebruik(k){
   islotTas[k]--;
-  if (islotTas[k] <= 0){ islotTas[k] = 0; if (islot[0] === k) islot[0] = null; if (islot[1] === k) islot[1] = null; }
+  if (islotTas[k] <= 0) islotTas[k] = 0;   // het vakje onthoudt de soort: grijs met 0 tot je er weer een hebt
   if (SHANI_WAAR.kal[k]){
     lives = Math.min(shaniVol(), lives + SHANI_WAAR.kal[k].heal);
     drawLives(); hppotionLivesAnim();
@@ -51343,7 +51426,7 @@ function shaniGebruik(k){
   tlogEffect('item.' + k);
   balkHud && balkHud();
 }
-// waarom R of T op een kalebas van Shani niets doet (een hint, net als het schudden van het slot)
+// waarom 1, 2 of 3 op een kalebas van Shani niets doet (een hint, net als het schudden van het slot)
 function shaniNietWaarom(k){
   if (!SHANI_WAAR.kal[k] || !(islotAantal(k) > 0)) return null;
   if (!shaniTussenRonde()) return 'Only between rounds';
@@ -51535,7 +51618,11 @@ function shaniVerkoopStap(dt){
   shaniSfeerT = SHANI_STEM.sfeer[0] + Math.random() * (SHANI_STEM.sfeer[1] - SHANI_STEM.sfeer[0]);
   shaniStem(shani.anim === 'loop' ? 'neurie' : kivZak('shani_sfeer', SHANI_STEM.sfeerZak));
 }
-let islotTas = {}, islot = [null, null], islotKivKoop = false, islotN = 0;
+let islotTas = {}, islot = [null, null, null], islotKivKoop = false, islotN = 0;
+// de toetsen van de itemvakjes (Tom, 21-12-2026: 1, 2 en 3 in plaats van R en T): de letter op het vakje en e.code, zodat
+// het op AZERTY ook werkt. Een vierde vakje later is een regel erbij.
+const ISLOT_TOETS = [{ t: '1', code: 'Digit1' }, { t: '2', code: 'Digit2' }, { t: '3', code: 'Digit3' }];
+function islotToetsVan(e){ return e.ctrlKey || e.metaKey || e.altKey ? -1 : ISLOT_TOETS.findIndex(x => x.code === e.code); }
 const islotFx = [];                                 // wat er in de wereld ligt: wolken, slangen, mierenmuren
 const islotMir = {};                                // per speler-slot: { t, x, h } zolang hij onzichtbaar is
 let islotKleiT = 0, islotDubbelT = 0, islotGastX2 = false, islotKleiStapN = 0;
@@ -51572,9 +51659,9 @@ function islotInWolk(x, h){
 }
 function islotMij(){ return pvp ? pvp.mij : 0; }
 function islotGezag(){ return !(pvp && pvp.coop) || !!pvp.host; }
-function islotIets(){ return ISLOT.dingen.some(k => islotTas[k] > 0) || islot[0] || islot[1]; }
+function islotIets(){ return ISLOT.dingen.some(k => islotTas[k] > 0) || islot.some(Boolean); }
 function islotReset(){
-  islotTas = {}; islot = [null, null]; islotKivKoop = false;
+  islotTas = {}; islot = ISLOT_TOETS.map(() => null); islotKivKoop = false;
   buitBezit = {};                                  // de buit van de baaskist buiten Co-op (BUIT)
   islotFx.length = 0; islotKlonten.length = 0;
   for (const p in islotMir) delete islotMir[p];
@@ -51585,25 +51672,34 @@ function islotLijst(){ const r = []; for (const k of ISLOT.dingen) for (let i = 
 // charges (ISLOT.lading): islotTas telt de charges, de tas een vak per gekocht ding dat nog iets heeft
 function islotLading(k){ return ISLOT.lading[k] || 1; }
 function islotVakken(k){ return Math.ceil((islotTas[k] || 0) / islotLading(k)); }
-// in de inventory: een ding in slot R (0) of T (1) zetten; staat het al in het andere slot, dan wisselen ze
-// het gif kan ook in een slot (op verzoek, 03-12-2026): R of T smeert het op de speren, en is het gif op de speren op,
+// in de inventory: een ding in itemvakje i zetten (0 is toets 1); staat het al in een ander vakje, dan gaat het daar weg,
+// en wat er in vakje i stond gaat terug (het blijft gewoon in de tas). Een ding staat dus in hooguit een vakje.
+// het gif kan ook in een slot (op verzoek, 03-12-2026): zijn toets smeert het op de speren, en is het gif op de speren op,
 // dan smeert het spel vanzelf een nieuw uit je tas (gifSlotNa). Het slot blijft staan als de tas leeg is, voor het volgende gif.
 function islotAantal(k){ return k === 'gif' ? gifCarry : (islotTas[k] || 0); }
 function islotBeeld(k){ return k === 'gif' ? 'items/winkel/gif.png' : ISLOT.info[k].img; }
-function gifInSlot(){ return islot[0] === 'gif' || islot[1] === 'gif'; }
+function gifInSlot(){ return islot.includes('gif'); }
 function gifSlotNa(){
   if (gifHits > 0 || gifCarry <= 0 || !gifInSlot() || !running || dead) return;
   gifSmeer(); balkHud && balkHud();
   flashHint && flashHint('Fresh poison from your bag');
 }
 function islotZet(k, i){
-  if (!(islotAantal(k) > 0)) return false;
-  const j = 1 - i;
-  if (islot[j] === k) islot[j] = islot[i];
+  if (!(islotAantal(k) > 0) || !(i >= 0 && i < islot.length)) return false;
+  for (let j = 0; j < islot.length; j++) if (islot[j] === k) islot[j] = null;
   islot[i] = k;
   balkHud && balkHud();
   return true;
 }
+// koppelen in het tasscherm en de winkel (toets, slepen, Put in quick slot): staat dit ding al in vakje i, dan maakt het
+// vakje leeg; anders gaat het erin (islotZet). Geeft 'leeg', 'gezet' of null (kan niet)
+function islotKoppel(k, i){
+  if (islot[i] === k){ islot[i] = null; balkHud && balkHud(); return 'leeg'; }
+  return islotZet(k, i) ? 'gezet' : null;
+}
+function islotLeegVak(){ return islot.indexOf(null); }   // het eerste lege vakje, of -1
+// kan dit ding (een soort uit INV_DING) in een itemvakje? De spullen van Kivuli en Shani, en het gif
+function islotSoortVan(soort){ return soort === 'gif' ? 'gif' : INV_DING[soort] && INV_DING[soort].islot || null; }
 function islotKan(k){
   if (!running || paused || dead || won || hurt > 0 || amirVast()) return false;
   if (k === 'gif') return true;
@@ -51613,7 +51709,7 @@ function islotKan(k){
   if (SHANI_WAAR.tg[k]) return true;                    // een tegengif kun je altijd innemen
   return onGround && !jump;
 }
-// R (0) of T (1): het ding in dat slot gebruiken. Geeft true als de toets van de itemslots was
+// 1 (0), 2 (1) of 3 (2): het ding in dat vakje gebruiken. Geeft true als de toets van de itemslots was
 function islotToets(i){
   if (!running || paused || dead || won) return false;
   const k = islot[i];
@@ -51629,7 +51725,7 @@ function islotToets(i){
   }
   if (shaniDing(k)){ shaniGebruik(k); return true; }   // de spullen van Shani: alleen voor jezelf, geen effect in de wereld
   islotTas[k]--;
-  if (islotTas[k] <= 0){ islotTas[k] = 0; if (islot[0] === k) islot[0] = null; if (islot[1] === k) islot[1] = null; }
+  if (islotTas[k] <= 0) islotTas[k] = 0;   // het vakje onthoudt de soort: grijs met 0 tot je er weer een hebt
   const m = { t: 'isl', k, x: Math.round(world), h: Math.round(ph), f: facing, n: islotN++ };
   if (pvp && pvp.coop) pvpZend(m);
   tlogEffect('item.' + k);                         // de tester-logging: een item uit een slot gebruikt (TLOG)
@@ -52089,16 +52185,18 @@ function islotStaat(i){
   const src = k ? islotBeeld(k) : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
   if (el && el.getAttribute('src') !== src) el.setAttribute('src', src);
   const n = k ? islotAantal(k) : 0;
-  return { zien: !!k, klaar: n > 0, p: 1, tel: k ? n : null, dim: !k || (k === 'gif' && n <= 0),
+  return { zien: !!k, klaar: n > 0, p: 1, tel: k ? n : null, dim: !k || n <= 0,   // op: grijs met 0 (het vakje onthoudt de soort)
            aan: (k === 'klei' && islotKleiAan()) || (k === 'mirrors' && islotMirAan(islotMij())) };
 }
-// de inventory: de spullen van Kivuli, met twee knoppen (slot R en slot T)
-for (const k of ISLOT.dingen) INV_DING['isl_' + k] = { naam: ISLOT.info[k].naam, knop: 'Slot R', islot: k,
+// de inventory: de spullen van Kivuli; Put in quick slot zet ze in een itemvakje (invSlotKnop)
+for (const k of ISLOT.dingen) INV_DING['isl_' + k] = { naam: ISLOT.info[k].naam, knop: null, islot: k,
   img: () => '<img src="' + ISLOT.info[k].img + '" alt="">',
   sfeer: (MPC_WINKEL_KIV[k] || MPC_WINKEL_SHANI[k] || {}).sfeer,
-  uitleg: () => (MPC_WINKEL_KIV[k] || MPC_WINKEL_SHANI[k] || {}).uitleg + ' ' + (islot[0] === k ? 'It is in slot R.' : islot[1] === k ? 'It is in slot T.'
-    : shaniDing(k) ? 'Use it here, or put it in slot R or T to use it with that key.' : 'Put it in slot R or T to use it with that key.') };
-// de spullen van Shani gebruik je ook hier, met Use (op verzoek, 20-12-2026); Slot R en Slot T staan ernaast
+  uitleg: () => (MPC_WINKEL_KIV[k] || MPC_WINKEL_SHANI[k] || {}).uitleg + ' ' + (islot.includes(k) ? 'It is in quick slot ' + islotToetsNaam(k) + '.'
+    : shaniDing(k) ? 'Use it here, or put it in a quick slot (1, 2 or 3) to use it with that key.' : 'Put it in a quick slot (1, 2 or 3) to use it with that key.') };
+// de toets van het itemvakje waar dit ding in staat ('1'), of ''
+function islotToetsNaam(k){ const i = islot.indexOf(k); return i >= 0 ? ISLOT_TOETS[i].t : ''; }
+// de spullen van Shani gebruik je ook hier, met Use (op verzoek, 20-12-2026); Put in quick slot staat ernaast
 for (const k of ISLOT.dingen) if (shaniDing(k)) INV_DING['isl_' + k].knop = 'Use';
 
 // ---- de menubalk: rechtsonder een rij knoppen, zoals de microbalk in WoW (zie notities/tassen.md) ----
@@ -52248,10 +52346,7 @@ const SPEER_OPT = [
   { naam: 'Keep room for special spears', keuzes: [['Off', false], ['On', true]], stand: () => speerRuimte, zet: v => speerRuimteZet(v),
     uitleg: () => 'While your Pathfinder Spear, Shield Piercer or Ardhi\'s Reach lies somewhere else, you do not pick up another spear '
       + '(from the ground, a rack or a skeleton) if it would take the spot you need to carry yours back. With an empty hand you can '
-      + 'still take one as long as a spot stays free, and a special spear itself you always pick up.' },
-  { naam: 'Take anyway', keuzes: [['Ctrl+E', 'ctrl'], ['3', '3']], stand: () => speerDwingToets, zet: v => speerDwingToetsZet(v), aan: () => speerRuimte,
-    uitleg: () => 'The key that picks up a spear anyway when Keep room holds it back, right away. 3 (above E) works while sprinting and '
-      + 'has no browser shortcut; with Ctrl+E, hitting W by accident closes the tab (Ctrl+W).' },
+      + 'still take one as long as a spot stays free, and a special spear itself you always pick up. Ctrl+E picks one up anyway, right away.' },
   { naam: 'Always hold spear', keuzes: [['Off', false], ['On', true]], stand: () => speerAltijd, zet: v => speerAltijdZet(v),
     uitleg: () => 'On: E never puts your spear away, so you always have it ready. E still picks up spears, opens doors and the rest.' }
 ];
@@ -52298,42 +52393,213 @@ function invRuimteToon(){
   if (!b.onclick){ b.onclick = speerOptOpen; b.title = 'Keep room for special spears, the key to take one anyway, always hold your spear'; }
   b.classList.toggle('weg', !!(STOK_AAN || (level && level.geenSpeer)));
 }
+// ---- het tasscherm: de opengeklapte tas (design/tas_ui/README.md, zie notities/tassen.md) ----
+// Een bruine basistas voor alle tassen, met per tas een eigen laag erachter (TASSEN[..].ui); op de klep de naam, de teller
+// (bezet / totaal), het goud en de itemvakjes 1, 2 en 3 (#invqs, ISLOT_TOETS); in de voering de vakjes van de tas. Onder
+// de tas het korte bord (#invinfo: naam en hooguit twee regels, invBordZet) en de knoppen; rechts het paneel met de
+// speren en de uitrusting (keuze A van Tom, 21-12-2026). Hover of Shift toont het zwevende kaartje met alle uitleg
+// (#invkaart, invKaartToon). De volledige tekst van wat gekozen is staat verborgen in #invuitleg, #invsfeer en #invbron
+// (daar schrijven ook de meldingen naartoe, zoals 'Dropped: ...'; het bord neemt ze over, invBordZet).
+const INV_TAS = { basis: 538 / 725, rij: 62, rand: 0.33, zoom: [0.7, 1.6] };   // basistas h/b; een rij vakjes; klep en onderrand samen (in de breedte)
+let invKort = '', invLangVorig = '', invKiezen = false, invShift = false, invHover = null;
+function invSchaal(){
+  const z = Math.max(INV_TAS.zoom[0], Math.min(INV_TAS.zoom[1], innerHeight / 720, innerWidth / 1060));
+  invUIEl.style.setProperty('--z', z.toFixed(3));
+}
+addEventListener('resize', () => { if (invUIAan) invSchaal(); });
+// de tas: zijn breedte, de laag erachter, en hoger als er meer rijen vakjes zijn dan er in de basistas passen
+function invTasToon(nVak){
+  const T = tasNu(), U = T.ui, el = document.getElementById('invtas'), kol = tasKolommen(), rijen = Math.ceil(nVak / kol);
+  const h = Math.max(U.w * INV_TAS.basis, U.w * INV_TAS.rand + rijen * INV_TAS.rij + 24);
+  el.style.setProperty('--w', U.w + 'px'); el.style.setProperty('--h', Math.round(h) + 'px');
+  el.style.setProperty('--lw', U.lw || 1.12); el.style.setProperty('--ltop', U.top || 0); el.style.setProperty('--lx', U.x || 0);
+  el.classList.toggle('smal', U.w < 360);                // de kleinste tas: naam en itemvakjes iets kleiner, zodat ze elkaar niet raken
+  const laag = document.getElementById('invlaag');
+  if (U.laag){ if (laag.getAttribute('src') !== U.laag) laag.src = U.laag; } else laag.removeAttribute('src');
+  document.getElementById('invvakken').style.setProperty('--kol', kol);
+  document.getElementById('invtasnaam').textContent = T.naam;
+  const tel = document.getElementById('invtel'), n = invGebruikt();
+  tel.textContent = n + ' / ' + invMax(); tel.classList.toggle('vol', n >= invMax());
+  document.getElementById('invgoud').textContent = String(goud);
+}
+// de itemvakjes op de klep: het cijfer linksboven, het aantal rechtsonder, leeg een plusje; op is grijs met 0. Klik op een
+// gevuld vakje maakt het leeg; met een ding gekozen (of na Put in quick slot met alles vol) gaat het erin. Slepen kan ook.
+function invQsToon(){
+  const el = document.getElementById('invqs'); el.innerHTML = '';
+  el.classList.toggle('kiezen', invKiezen);
+  ISLOT_TOETS.forEach((x, i) => {
+    const k = islot[i], n = k ? islotAantal(k) : 0, b = document.createElement('button');
+    b.type = 'button'; b.className = 'invq' + (k ? (n > 0 ? '' : ' op') : ' leeg');
+    b.innerHTML = (k ? '<img src="' + islotBeeld(k) + '" alt=""><u>' + n + '</u>' : '') + '<kbd>' + x.t + '</kbd>';
+    b.title = k ? 'Quick slot ' + x.t + ': ' + (k === 'gif' ? INV_DING.gif.naam : ISLOT.info[k].naam) + (invKiezen ? '' : ' (click to clear)') : 'Quick slot ' + x.t;
+    b.onclick = () => invQKlik(i);
+    b.ondragover = e => { e.preventDefault(); b.classList.add('sleep'); };
+    b.ondragleave = () => b.classList.remove('sleep');
+    b.ondrop = e => { e.preventDefault(); const s = e.dataTransfer.getData('text/plain'); invKoppel(islotSoortVan(s), i); };
+    b.onmouseenter = () => { if (k) invHoverZet({ k: 'q', i }, b); };
+    b.onmouseleave = () => invHoverZet(null);
+    el.appendChild(b);
+  });
+}
+function invGekozenSlot(){ const s = invKeus >= 0 ? invLijst()[invKeus] : null; return s ? islotSoortVan(s) : null; }
+// koppelen (toets, klik, slepen, Put in quick slot): de melding op het bord
+function invKoppel(k, i){
+  if (!k) return false;
+  const uit = islotKoppel(k, i), naam = k === 'gif' ? INV_DING.gif.naam : ISLOT.info[k].naam;
+  invKiezen = false; invUIToon();
+  if (uit) document.getElementById('invuitleg').textContent = uit === 'leeg' ? 'Quick slot ' + ISLOT_TOETS[i].t + ' is empty now.'
+    : naam + ' is in quick slot ' + ISLOT_TOETS[i].t + ': press ' + ISLOT_TOETS[i].t + ' to use it.';
+  return !!uit;
+}
+function invQKlik(i){
+  const k = invGekozenSlot();
+  if (invKiezen && k) return invKoppel(k, i);
+  if (islot[i]){ islot[i] = null; balkHud(); invUIToon(); document.getElementById('invuitleg').textContent = 'Quick slot ' + ISLOT_TOETS[i].t + ' is empty now.'; return; }
+  if (k) invKoppel(k, i);
+}
+// Put in quick slot: in het eerste lege vakje; zijn ze allemaal vol, dan licht de rij op en kies je er een
+function invSlotKlik(){
+  const k = invGekozenSlot(); if (!k) return;
+  if (islot.includes(k)){ document.getElementById('invuitleg').textContent = 'It is in quick slot ' + islotToetsNaam(k) + ' already. Press 1, 2 or 3 to move it.'; return; }
+  const i = islotLeegVak();
+  if (i >= 0){ invKoppel(k, i); return; }
+  invKiezen = true; invUIToon();
+  document.getElementById('invuitleg').textContent = 'All quick slots are full: click one to put it there.';
+}
+// 1, 2 of 3 in de winkel: het gekozen ding in dat itemvakje, als je er een hebt (je hoeft de tas niet eerst te openen)
+function winkelKoppel(i){
+  const e = typeof wkkKeus === 'function' ? wkkKeus() : null, q = e && e.q;
+  const k = q && (q.k === 'gif' ? 'gif' : islotWinkelDing(q) ? q.k : null);
+  if (!k) return false;
+  const naam = k === 'gif' ? INV_DING.gif.naam : ISLOT.info[k].naam;
+  if (!(islotAantal(k) > 0) && islot[i] !== k){ flashHint && flashHint('Buy ' + naam + ' first, then press ' + ISLOT_TOETS[i].t); return true; }
+  const uit = islotKoppel(k, i);
+  if (uit && flashHint) flashHint(uit === 'leeg' ? 'Quick slot ' + ISLOT_TOETS[i].t + ' is empty now' : naam + ' in quick slot ' + ISLOT_TOETS[i].t);
+  return true;
+}
+// 1, 2 of 3 in het tasscherm: het gekozen ding in dat vakje (nog eens: weer leeg)
+function invToets(i){
+  const k = invGekozenSlot();
+  if (k){ invKoppel(k, i); return true; }
+  return false;
+}
 function invUIToon(){
   const sperenL = invSperenToon();
   invRuimteToon();
   const lijst = invLijst(), vak = document.getElementById('invvakken');
   nieuwOpruim(lijst);   // wat niet meer in de tas zit (aangedaan, gedropt) is niet meer nieuw (NIEUW)
   if (invKeus >= lijst.length) invKeus = -1;
+  if (invKiezen && !invGekozenSlot()) invKiezen = false;
   vak.innerHTML = '';
   const nVak = Math.max(invMax(), lijst.length);
-  vak.style.gridTemplateColumns = 'repeat(' + tasKolommen(nVak) + ', 64px)';   // een raster (TAS.breed)
-  invUitrustToon();
+  invTasToon(nVak); invQsToon(); invUitrustToon();
+  const gezien = {};
   for (let i = 0; i < nVak; i++){
-    const soort = lijst[i], b = document.createElement('button');
-    b.className = 'invvak' + (soort ? '' : ' leeg') + (soort && INV_DING[soort].zeld ? ' zeld-' + INV_DING[soort].zeld : '') + (i === invKeus ? ' kies' : '') + (soort && nieuwIs(soort) ? ' nieuw' : '');
-    b.title = soort ? INV_DING[soort].naam : 'Leeg';
-    if (soort){ b.innerHTML = INV_DING[soort].img() + '<b class="nieuwi">!</b>';
-      b.onclick = () => { invKeus = i; invSpeer = -1; invUit = null; nieuwGezien(soort); invUIToon(); }; }   // aanklikken is bekijken (NIEUW)
+    const soort = lijst[i], b = document.createElement('button'), d = soort && INV_DING[soort];
+    b.type = 'button';
+    b.className = 'invvak' + (soort ? '' : ' leeg') + (d && d.zeld ? ' zeld-' + d.zeld : '') + (i === invKeus ? ' kies' : '') + (soort && nieuwIs(soort) ? ' nieuw' : '');
+    b.setAttribute('aria-label', d ? d.naam : 'Empty');   // geen title: het zwevende kaartje toont de naam al
+    if (soort){
+      const j = gezien[soort] = (gezien[soort] || 0) + 1, sk = islotSoortVan(soort);
+      const lad = d.islot && islotLading(d.islot) > 1 ? (j === 1 ? islotEenRest(d.islot) : islotLading(d.islot)) : 0;   // charges: zoveel nog in dit ding
+      b.innerHTML = d.img() + '<b class="nieuwi">!</b>' + (lad ? '<u>\u00d7' + lad + '</u>' : '') + (sk && j === 1 && islot.includes(sk) ? '<kbd>' + islotToetsNaam(sk) + '</kbd>' : '');
+      b.onclick = () => { invKeus = i; invSpeer = -1; invUit = null; invKiezen = false; nieuwGezien(soort); invUIToon(); };   // aanklikken is bekijken (NIEUW)
+      b.onmouseenter = () => invHoverZet({ k: 'vak', soort }, b);
+      b.onmouseleave = () => invHoverZet(null);
+      if (sk){ b.draggable = true; b.ondragstart = e => { e.dataTransfer.setData('text/plain', soort); e.dataTransfer.effectAllowed = 'link'; invHoverZet(null); }; }
+    }
     vak.appendChild(b);
   }
   const ding = invKeus >= 0 ? INV_DING[lijst[invKeus]] : null, knop = document.getElementById('invgebruik');
-  document.getElementById('invnaam').textContent = ding ? ding.naam : (lijst.length ? 'Kies een vak' : 'Je inventory is leeg'); zeldNaam(ding && ding.zeld);
-  document.getElementById('invsfeer').textContent = ding && ding.sfeer ? '\u201C' + ding.sfeer + '\u201D' : '';
-  document.getElementById('invbron').textContent = ding && ding.bron ? ding.bron : '';
-  document.getElementById('invuitleg').textContent = ding ? ding.uitleg()
-    : (gifHits > 0 ? 'Je speren hebben nog ' + gifHits + ' treffers gif.' : 'Klik op iets in je inventory voor wat het doet.');
+  if (ding) invInfoZet(invTekst({ k: 'vak', soort: lijst[invKeus] }));
+  else invInfoZet({ naam: lijst.length ? 'Choose a slot' : 'Your bag is empty', uitleg: gifHits > 0 ? 'Your spears still have ' + gifHits + ' poisoned hits.' : 'Click something in your bag to see what it does.', leeg: true });
   knop.classList.toggle('weg', !ding || !ding.knop);   // de buit van de baaskist heeft geen knop (BUIT)
   if (ding && ding.knop) knop.textContent = ding.knop;
-  islotKnopT(ding);   // de spullen van Kivuli: een tweede knop, Slot T (ISLOT)
+  invSlotKnop(ding);   // Put in quick slot: de spullen van Kivuli en Shani, en het gif (ISLOT)
   invWegKnoppen(ding ? lijst[invKeus] : null);   // Drop, en in de winkel Sell voor het briefje
   if (!ding && invUit && invUitInfo()){                // een vak van de uitrusting (INV_UITRUST), met een knop als het er een heeft
     const u = INV_UITRUST.find(x => x.k === invUit), kn = u && u.knop && u.knop();
     knop.classList.toggle('weg', !kn); if (kn) knop.textContent = kn;
-    speerPrioKnop(false); return;
+    speerPrioKnop(false); invBordZet(); return;
   }
   if (!ding && invSpeer >= 0 && sperenL[invSpeer] && sperenL[invSpeer].stok){ stokInfoToon(sperenL[invSpeer].stok); speerPrioKnop(false); }
   else if (!ding && invSpeer >= 0) invSpeerInfo(sperenL); else speerPrioKnop(false);
+  invBordZet();
 }
+// de tekst van iets in het tasscherm: { naam, zeld, uitleg (lang), kort (twee regels), sfeer, bron, beeld (html) }
+// sel: { k: 'vak', soort } | { k: 'speer', sp } | { k: 'uit', u } | { k: 'q', i } (een itemvakje op de klep)
+// de korte tekst als een ding er geen eigen heeft: hele zinnen vanaf het begin, tot er genoeg staat (INV_KORT tekens) en
+// zolang het op twee regels past; het bord kapt hooguit af met ... (line-clamp)
+const INV_KORT = { genoeg: 55, max: 115 };
+function invEersteZin(t){
+  const zinnen = String(t || '').match(/[^.!?]+[.!?]+(\s|$)/g) || [String(t || '')];
+  let uit = '';
+  for (const z of zinnen){ if (uit && (uit.length >= INV_KORT.genoeg || uit.length + z.length > INV_KORT.max)) break; uit += z; }
+  return uit.trim();
+}
+function invTekst(sel){
+  if (sel.k === 'q'){ const k = islot[sel.i]; return k ? invTekst({ k: 'vak', soort: k === 'gif' ? 'gif' : 'isl_' + k }) : null; }
+  if (sel.k === 'vak'){
+    const d = INV_DING[sel.soort]; if (!d) return null;
+    const uitleg = d.uitleg ? d.uitleg() : '';
+    return { naam: d.naam, zeld: d.zeld, uitleg, kort: d.kort ? d.kort() : d.islot ? invEersteZin((MPC_WINKEL_KIV[d.islot] || MPC_WINKEL_SHANI[d.islot] || {}).uitleg) : null,
+             sfeer: d.sfeer, bron: d.bron, beeld: d.img() };
+  }
+  if (sel.k === 'uit'){ const u = sel.u, src = u.img();
+    return { naam: u.naam(), zeld: src && u.zeld, uitleg: u.uitleg(), kort: u.kort ? u.kort() : null, sfeer: u.sfeer(), beeld: src ? (u.doek ? '<canvas class="wardc" data-h="34"></canvas>' : '<img src="' + src + '" alt="">') : '' }; }
+  if (sel.k === 'speer'){
+    const sp = sel.sp;
+    if (sp.stok){ const I = STOK_INFO[sp.stok], q = typeof MPC_WINKEL !== 'undefined' ? MPC_WINKEL.find(w => w.k === sp.stok && w.stok) : null;
+      return { naam: I.naam, zeld: I.zeld, uitleg: I.uitleg ? I.uitleg() : (q ? q.uitleg + '.' : ''), kort: I.kort || (q && invEersteZin(q.uitleg)) || null,
+               sfeer: I.sfeer || (q && q.sfeer), bron: I.bron || (q && q.bron), beeld: '<img src="' + I.img + '" alt="">' }; }
+    return Object.assign(invSpeerTekst(sp), { beeld: '<img src="' + invSpeerImg(sp.blauw) + '" alt="" style="transform:rotate(-40deg)">' });
+  }
+  return null;
+}
+// het gekozene in de verborgen velden en het bord
+function invInfoZet(t){
+  document.getElementById('invnaam').textContent = t.naam; zeldNaam(t.zeld);
+  document.getElementById('invsfeer').textContent = t.sfeer ? '\u201C' + t.sfeer + '\u201D' : '';
+  document.getElementById('invbron').textContent = t.bron || '';
+  document.getElementById('invuitleg').textContent = t.uitleg || '';
+  document.getElementById('invbeeld').innerHTML = t.beeld || '';
+  invKort = t.kort || (t.leeg ? t.uitleg : invEersteZin(t.uitleg));
+  invLangVorig = t.uitleg || '';
+  document.getElementById('invhint').classList.toggle('weg', !!t.leeg);
+}
+// het bord: de korte tekst van wat gekozen is, of een melding (een andere tekst in #invuitleg, zoals 'Dropped: ...')
+function invBordZet(){
+  const lang = document.getElementById('invuitleg').textContent;
+  document.getElementById('invkort').textContent = lang === invLangVorig ? invKort : lang;
+}
+new MutationObserver(() => invBordZet()).observe(document.getElementById('invuitleg'), { childList: true, characterData: true, subtree: true });
+// het zwevende kaartje: naast het vak waar de muis op staat, of bij Shift naast het gekozen vak, met alle uitleg
+function invHoverZet(sel, el){ invHover = sel ? { sel, el } : null; invKaartStap(); }
+function invKaartStap(){
+  const kaart = document.getElementById('invkaart');
+  let t = null, el = null;
+  if (invHover){ t = invTekst(invHover.sel); el = invHover.el; }
+  else if (invShift && invUIAan){                     // Shift: het gekozen ding
+    el = document.querySelector('#invvakken .invvak.kies, #invsperen .invspeer.kies, #invuitrust .invspeer.kies');
+    if (el) t = { naam: document.getElementById('invnaam').textContent, zeld: (document.getElementById('invnaam').className.match(/zeld-(\w+)/) || [])[1],
+                  uitleg: document.getElementById('invuitleg').textContent, sfeer: document.getElementById('invsfeer').textContent.replace(/^\u201C|\u201D$/g, ''),
+                  bron: document.getElementById('invbron').textContent };
+  }
+  if (!t || !el || !el.isConnected){ kaart.classList.remove('on'); return; }
+  kaart.querySelector('b').textContent = t.naam; kaart.querySelector('b').className = t.zeld ? 'zeld-' + t.zeld : '';
+  kaart.querySelector('span').textContent = t.uitleg || '';
+  kaart.querySelector('i').textContent = t.sfeer ? '\u201C' + t.sfeer + '\u201D' : '';
+  kaart.querySelector('small').textContent = t.bron || '';
+  kaart.classList.add('on');
+  const r = el.getBoundingClientRect(), u = invUIEl.getBoundingClientRect(), k = kaart.getBoundingClientRect();
+  let x = r.right + 12, y = r.top - 6;
+  if (x + k.width > u.right - 8) x = r.left - 12 - k.width;    // geen plek rechts: links van het vak
+  y = Math.max(u.top + 8, Math.min(y, u.bottom - k.height - 8));
+  kaart.style.left = (x - u.left) + 'px'; kaart.style.top = (y - u.top) + 'px';
+}
+addEventListener('keydown', e => { if (e.key === 'Shift' && !invShift){ invShift = true; if (invUIAan) invKaartStap(); } });
+addEventListener('keyup', e => { if (e.key === 'Shift'){ invShift = false; if (invUIAan) invKaartStap(); } });
+addEventListener('blur', () => { invShift = false; });
 // de uitrusting in het tasscherm (#invuitrust): een vak per ding dat je draagt, in de stijl van de speerkaarten: de tas
 // (TASSEN) en het amulet (WARD). Klik toont de uitleg rechts, en de knop als het vak er een heeft (knop: Take off)
 const INV_UITRUST = [
@@ -52361,32 +52627,21 @@ function invUitrustToon(){
     b.innerHTML = (src ? (u.doek ? '<canvas class="wardc" data-h="' + u.doek + '"></canvas>' : '<img src="' + src + '" alt="">') : '<i></i>') + '<small></small>';
     b.querySelector('small').textContent = u.label();
     b.onclick = () => { invUit = u.k; invKeus = -1; invSpeer = -1; invUIToon(); };
+    b.onmouseenter = () => invHoverZet({ k: 'uit', u }, b);
+    b.onmouseleave = () => invHoverZet(null);
     el.appendChild(b);
   }
-  document.getElementById('invtel').textContent = 'Bag: ' + invGebruikt() + ' of ' + invMax() + ' slots used';
 }
 function invUitInfo(){
   const u = INV_UITRUST.find(x => x.k === invUit); if (!u) return false;
-  document.getElementById('invnaam').textContent = u.naam(); zeldNaam(u.img() && u.zeld);
-  const sf = u.sfeer(); document.getElementById('invsfeer').textContent = sf ? '\u201C' + sf + '\u201D' : '';
-  document.getElementById('invbron').textContent = '';
-  document.getElementById('invuitleg').textContent = u.uitleg();
+  invInfoZet(invTekst({ k: 'uit', u }));
   return true;
 }
-function islotKnopT(ding){
-  const knop = document.getElementById('invgebruik');
-  let r = document.getElementById('invslotr');     // het gif: ook Slot R, want zijn eigen knop is smeren
-  if (!r){ r = document.createElement('button'); r.id = 'invslotr'; r.textContent = 'Slot R'; knop.after(r);
-           r.onclick = () => { const soort = invLijst()[invKeus], d = INV_DING[soort];
-             if (soort === 'gif'){ islotZet('gif', 0); invUIToon(); } else if (d && d.islot && shaniDing(d.islot)){ islotZet(d.islot, 0); invUIToon(); } }; }
-  const gif = !!ding && ding === INV_DING.gif, eigenR = gif || !!(ding && ding.islot && shaniDing(ding.islot));   // eigen knop is smeren of Use
-  r.className = knop.className.replace(/\bweg\b/, '').trim() + (eigenR ? '' : ' weg');
-  let t = document.getElementById('invslott');
-  if (!t){ t = document.createElement('button'); t.id = 'invslott'; t.textContent = 'Slot T'; (document.getElementById('invslotr') || knop).after(t);
-           t.onclick = () => { const soort = invLijst()[invKeus], d = INV_DING[soort];
-             if (d && d.islot){ islotZet(d.islot, 1); invUIToon(); } else if (soort === 'gif'){ islotZet('gif', 1); invUIToon(); } }; }
-  t.classList.toggle('weg', !(ding && (ding.islot || gif)));
-  if (ding && (ding.islot || gif)) t.className = knop.className.replace(/\bweg\b/, '').trim();
+// Put in quick slot (#invslot): bij de spullen van Kivuli en Shani en het gif (islotSoortVan)
+function invSlotKnop(ding){
+  const b = document.getElementById('invslot');
+  if (!b.onclick) b.onclick = invSlotKlik;
+  b.classList.toggle('weg', !(ding && (ding.islot || ding === INV_DING.gif)));
 }
 let invPauzeVoor = false;                          // de pauze van voor de inventory (in de winkel kan die al aan staan)
 // ---- iets uit de inventory weggooien ----
@@ -52397,7 +52652,7 @@ let invWegKlaar = null;                            // {soort, t}: de eerste klik
 function invWegKnoppen(soort){
   const knop = document.getElementById('invgebruik'), stijl = knop.className.replace(/\bweg\b/, '').trim();
   let w = document.getElementById('invweg');
-  if (!w){ w = document.createElement('button'); w.id = 'invweg'; (document.getElementById('invslott') || knop).after(w);
+  if (!w){ w = document.createElement('button'); w.id = 'invweg'; document.getElementById('invdicht').before(w);
            w.onclick = () => invWeg(); }
   w.className = stijl + (soort ? '' : ' weg');
   const klaar = soort && invWegKlaar && invWegKlaar.soort === soort && performance.now() - invWegKlaar.t < INV_WEG_MS;
@@ -52421,7 +52676,7 @@ function islotEenRest(k){ const n = islotTas[k] || 0, rest = n % islotLading(k);
 function islotEenWeg(k){
   const weg = islotEenRest(k);
   islotTas[k] = Math.max(0, (islotTas[k] || 0) - weg);
-  if (!islotTas[k]){ delete islotTas[k]; for (let i = 0; i < 2; i++) if (islot[i] === k) islot[i] = null; }
+  if (!islotTas[k]) delete islotTas[k];           // het vakje onthoudt de soort (grijs met 0)
   balkHud();
   return weg;
 }
@@ -52440,7 +52695,8 @@ function invDingWeg(soort){
 function invUIOpen(){
   if (!running || (paused && !winkelUIAan) || dead || won) return;
   invPauzeVoor = paused;
-  paused = true; invUIAan = true; invKeus = -1; invSpeer = -1; invUit = null; invWegKlaar = null;
+  paused = true; invUIAan = true; invKeus = -1; invSpeer = -1; invUit = null; invWegKlaar = null; invKiezen = false; invHover = null;
+  invSchaal();
   if (buitHeb('nieuwTas')) buitZet('nieuwTas', false);   // de tasknop dooft zodra je de tas opent; het vak blijft gloeien (NIEUW)
   for (const k in keys) keys[k] = false;          // geen toets blijft 'ingedrukt' hangen
   atkKeyHeld = false;
@@ -52448,7 +52704,7 @@ function invUIOpen(){
 }
 function invUIDicht(){
   if (!invUIAan) return;
-  invUIAan = false; invUIEl.classList.remove('on');
+  invUIAan = false; invUIEl.classList.remove('on'); invHover = null; invKaartStap();
   paused = winkelUIAan ? invPauzeVoor : false; cv.focus();
 }
 // het gif op de speren: al je speren samen weer goed voor GIF.hits vergiftigde treffers
@@ -52474,7 +52730,7 @@ document.getElementById('invgebruik').onclick = () => {
   }
   const soort = invLijst()[invKeus], knop = document.getElementById('invgebruik');
   const sk = INV_DING[soort] && INV_DING[soort].islot;
-  if (sk && shaniDing(sk)){                            // een ding van Shani: Use, net als R of T (shaniGebruik)
+  if (sk && shaniDing(sk)){                            // een ding van Shani: Use, net als 1, 2 of 3 (shaniGebruik)
     const waarom = shaniNietWaarom(sk);
     if (waarom || !(islotAantal(sk) > 0)){
       knop.classList.remove('shake'); void knop.offsetWidth; knop.classList.add('shake');
@@ -52487,7 +52743,6 @@ document.getElementById('invgebruik').onclick = () => {
     document.getElementById('invuitleg').textContent = 'Used: ' + naam + '.';
     return;
   }
-  if (INV_DING[soort] && INV_DING[soort].islot){ islotZet(INV_DING[soort].islot, 0); invUIToon(); return; }   // Slot R (ISLOT)
   let ok = false;
   if (soort === 'kalebas'){ const voor = hppotionCarry; drinkHppotion(true); ok = hppotionCarry < voor; }
   else if (soort === 'gif') ok = gifSmeer();
@@ -52495,11 +52750,11 @@ document.getElementById('invgebruik').onclick = () => {
   else if (soort === 'ward') ok = wardEquip();       // het amulet in het amuletvak (WARD)
   if (!ok){
     knop.classList.remove('shake'); void knop.offsetWidth; knop.classList.add('shake');
-    if (soort === 'kalebas') document.getElementById('invuitleg').textContent = 'Je bent al helemaal heel.';
+    if (soort === 'kalebas') document.getElementById('invuitleg').textContent = 'Your lives are already full.';
     return;
   }
   invKeus = -1; invUIToon();
-  if (soort === 'gif') document.getElementById('invuitleg').textContent = 'Je speren zijn groen van het gif: de volgende ' + GIF.hits + ' treffers vergiftigen.';
+  if (soort === 'gif') document.getElementById('invuitleg').textContent = 'Your spears are green with poison: the next ' + GIF.hits + ' hits poison.';
   if (soort === 'tas'){ invUit = 'tas'; invUIToon(); document.getElementById('invuitleg').textContent = "You wear the Hunter's Pack now: " + invMax() + ' slots.'; }
   if (soort === 'ward'){ invUit = 'amulet'; invUIToon(); document.getElementById('invuitleg').textContent = 'You wear the ' + wardNaam(wardNu()) + ' now. ' + wardUitleg(wardNu()); }
 };
@@ -86609,8 +86864,8 @@ const BALK = [
   { id: 'kalebas', toets: 'Q', icoon: () => '<img class="klein" src="items/potions/hppotion.png" alt="">', staat(){
       return { zien: true, klaar: true, p: 1, tel: hppotionCarry, dim: hppotionCarry === 0 };
     } },
-  { id: 'islot0', toets: 'R', icoon: () => '<img class="klein" data-islot="0" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">', staat(){ return islotStaat(0); } },   // de itemslots (ISLOT)
-  { id: 'islot1', toets: 'T', icoon: () => '<img class="klein" data-islot="1" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">', staat(){ return islotStaat(1); } },
+  ...ISLOT_TOETS.map((x, i) => ({ id: 'islot' + i, toets: () => ISLOT_TOETS[i].t,   // de itemvakjes 1, 2 en 3 (ISLOT)
+    icoon: () => '<img class="klein" data-islot="' + i + '" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">', staat(){ return islotStaat(i); } })),
   { id: 'zilverhart', toets: 'G', icoon: () => '<img class="klein" src="items/zilverhart/hart_icoon.png" alt="">', staat(){   // Silver Pride (ZH)
       const dl = zhLevelAan(), solo = !!(pvp && pvp.solo);                // solo: het hart werkt vanzelf, dus altijd klaar
       return { zien: dl || zhCarry > 0, klaar: solo || zhDodeVoor() != null, p: 1, tel: dl ? null : zhCarry, dim: !solo && zhDodeVoor() == null };
@@ -95978,7 +96233,7 @@ function stofKnopToon(){
 document.getElementById('sbshanironde').onclick = () => { shaniRondeOm(); flashHint('Antidote: one round less'); };   // de spullen van Shani (SHANI_WAAR)
 for (const b of document.querySelectorAll('.sbisl')) b.onclick = () => {
   const k = b.dataset.isl; islotLaad(); islotTas[k] = (islotTas[k] || 0) + islotLading(k); balkHud && balkHud();
-  flashHint(ISLOT.info[k].naam + ' in your bag. Press I and put it in slot R or T.'); cv.focus();
+  flashHint(ISLOT.info[k].naam + ' in your bag. Press I and put it in a quick slot (1, 2 or 3).'); cv.focus();
 };
 document.getElementById('sbstof').onclick = () => { STOF.aan = !STOF.aan; if (STOF.aan) stofLaad(); stofKnopToon(); cv.focus(); };
 function comboKnopToon(){
@@ -100259,7 +100514,7 @@ const MPC_WINKEL = [
     uitleg: 'Kneel and blow these feathers of the Bennu to your fallen co-op partner: they rise again. A sphere of air shields you while you blow, nothing gets in. If you fall yourself, the feathers bring you back. Press G when a teammate is down. You carry one at a time',
     uitlegSolo: 'When you fall, these feathers of the Bennu gather around you in a sphere of air and bring you back with one life. For 4 seconds nothing can harm you: get away. You carry one at a time',
     sfeer: 'The Bennu burns and rises from its own ashes. Its feathers remember how.' },   // Feathers of the Bennu (BN): de speer, de tegenhanger van Silver Pride
-  // de spullen van Kivuli (ISLOT): alleen bij hem te koop, een per speler per bezoek, in je tas; R en T gebruiken ze
+  // de spullen van Kivuli (ISLOT): alleen bij hem te koop, een per speler per bezoek, in je tas; 1, 2 en 3 gebruiken ze (ISLOT_TOETS)
   { k: 'bones',   cat: 'voorraad', kivuli: true, naam: "Sack o' Bones",    prijs: 25, ...MPC_WINKEL_KIV.bones },
   { k: 'bonesXL', cat: 'voorraad', kivuli: true, naam: "Larger Sack o' Bones",    prijs: 50, ...MPC_WINKEL_KIV.bonesXL },   // dubbele prijs, 5 charges
   { k: 'fangs',   cat: 'voorraad', kivuli: true, naam: "Sack o' Fangs",    prijs: 30, ...MPC_WINKEL_KIV.fangs },
@@ -104281,7 +104536,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   if (q.k === 'kalebas' && (mpcKalebasTas() || vast != null)){ hppotionCarry++; hppotionHud(); tekst = 'A gourd in your bag. Press Q in a fight for one life back.'; }   // het Duel: tussen de rondes zijn je levens toch vol
   else if (q.k === 'kalebas'){ lives++; drawLives(); }
   else if (islotWinkelDing(q)){ islotTas[q.k] = (islotTas[q.k] || 0) + (lading || islotLading(q.k)); if (vast == null && q.kivuli) islotKivKoop = true; islotLaad(); balkHud && balkHud();
-    tekst = q.naam + ' in your bag. Press I and put it in slot R or T.'; }   // ISLOT: zelf klaarzetten
+    tekst = q.naam + ' in your bag. Press I and put it in a quick slot (1, 2 or 3).'; }   // ISLOT: zelf klaarzetten
   else if (q.k === 'speer'){ rugErbij(pvp ? false : 'geel'); if (!spear && !spearFound && rugTrekT <= 0) rugTrekKlaar(); setSpearLabel(); }
   else if (q.k === 'gif'){ gifCarry++; invHud(); tekst = 'Poison in your bag. Press I to smear it on your spears.'; }
   else if (q.k === 'zilverhart'){ K.zilverhart = (K.zilverhart || 0) + 1; zhCarry++; zhLaad(); tekst = pvp.solo ? 'Silver Pride in your bag. If you fall, it brings you back.' : 'Silver Pride in your bag. Press G when a teammate is down. If you fall, it brings you back.'; }

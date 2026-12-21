@@ -61,6 +61,9 @@ def is_source_material(rel: str) -> bool:
     # proef-mappen: proefbeelden van een asset in een schermbeeld (design/stad/kelder_voor/proef/), alleen om te kijken
     if '/proef/' in rel:
         return True
+    # voorbeelden-mappen: mock-ups van een ontwerp (design/tas_ui/voorbeelden/), alleen om te kijken
+    if '/voorbeelden/' in rel:
+        return True
     # het huis van het dorpshoofd: het spel laadt het hele huis heel en per stand alleen het deurstuk; de volle
     # standen, het huis zonder deur en de deur van voren (deur/) zijn de bron van tools/hoofdhuis_bak.py
     if kaal.startswith('design/savanne/hoofdhuis/') and not (name == 'hoofdhuis_heel.png' or name.startswith('deurstuk_')):
