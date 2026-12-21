@@ -1006,7 +1006,8 @@ async function marktProef(R){
   meld(await tot(G.page, () => !raidWal().los, null, 2000), 'gast: de poort is ook dicht');
   await H.page.evaluate(() => { const C = pvp.coop; C.fase = 'wacht'; C.klok = 1e9; C.rij = []; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
   // de tweede markt: de wacht komt terug en staat er ook echt (wachtStap bouwde zijn lijst niet opnieuw: alleen het wolkje)
-  await G.page.evaluate(() => rmOpen(false));
+  // bij allebei open, zoals in het spel: de host beslist waar de dorpswachter is (dwStap)
+  for (const r of R) await r.page.evaluate(() => rmOpen(false));
   await zet(G, await G.page.evaluate(() => pvp.coop.rm.wx - 1.2 * CHAR_H * nowScale()));
   meld(await tot(G.page, () => { const i = wachtRol('rm'); return i >= 0 && level.stadswachten[i].a > 0.95 && wachtLijst.some(w => w.q.rol === 'rm'); }, null, 3000), 'de tweede markt: de wacht staat er weer, niet alleen zijn wolkje');
   for (const r of R) meld(await tot(r.page, () => dw && dw.s === 'post' && dw.a > 0.95 && Math.abs(dw.x - pvp.coop.rm.wx) < 2, null, 3000), r.wie + ': de tweede markt: de dorpswachter staat weer op zijn post');
