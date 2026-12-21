@@ -938,7 +938,7 @@ async function marktProef(R){
   await schiet(H, 'bord');
   meld(await tot(G.page, () => !dead && !stadTrapFade && world < rmGrens() && pvp.coop.rm.in, null, 6000), 'de dode gast staat op in het dorp (' + await G.page.evaluate(() => Math.round(world)) + ')');
   for (const r of R) meld(await tot(r.page, () => { const i = wachtRol('rm'); return i >= 0 && level.stadswachten[i].a > 0.95 && level.stadswachten[i].f; }, null, 4000), r.wie + ': de wacht van de markt staat er');
-  meld(await H.page.evaluate(() => { const fr = wachtImgs.adem && wachtImgs.adem[0]; return !!fr && imgReady(fr) && wachtKleur(fr, RM.kleur) !== fr; }), 'de wacht is omgekleurd (een gebakken doek)');
+  for (const r of R) meld(await tot(r.page, () => dw && dw.s === 'post' && dw.a > 0.95 && dw.f && imgReady(dwImgs.adem[0]), null, 4000), r.wie + ': de dorpswachter staat op zijn post');
   for (const r of R) meld(await tot(r.page, () => kind && kind.a > 0.9, null, 4000), r.wie + ': het kind rent door het dorp');
   for (const r of R) meld(await tot(r.page, () => shani.plek === 'dorp' && shani.naar === undefined && shani.a > 0.9, null, 6000), r.wie + ': Bibi Shani wandelt door het dorp');
   // de host loopt het dorp in: daarna kan hij er niet meer uit
@@ -985,7 +985,9 @@ async function marktProef(R){
   for (const r of R) meld(await tot(r.page, () => !pvp.coop.inWinkel && !pvp.coop.rm, null, 4000), r.wie + ': iedereen Ready, de markt gaat dicht');
   meld(await tot(G.page, () => !stadTrapFade && !binnenBij(world), null, 4000), 'gast: uit de kamer, voor haar hut (' + await G.page.evaluate(() => Math.round(world)) + ')');
   meld(await H.page.evaluate(() => pvp.coop.fase === 'wacht' && pvp.coop.klok > RM.aftel - 1.5 && pvp.coop.klok <= RM.aftel), 'de volgende ronde over ' + await H.page.evaluate(() => RM.aftel) + ' s (' + await H.page.evaluate(() => pvp.coop.klok.toFixed(1)) + ')');
-  for (const r of R) meld(await tot(r.page, () => wachtRol('rm') < 0 && !kind, null, 3000), r.wie + ': de wacht en het kind zijn weg');
+  for (const r of R) meld(await tot(r.page, () => wachtRol('rm') < 0 && !kind, null, 3000), r.wie + ': het anker van de wacht en het kind zijn weg');
+  for (const r of R) meld(await tot(r.page, () => dw && (dw.s === 'hut' || dw.s === 'weg'), null, 3000), r.wie + ': niet ingehuurd: de dorpswachter loopt naar een hut (' + await r.page.evaluate(() => dw && dw.s) + ')');
+  meld(await tot(H.page, () => dw.s === 'weg', null, 40000), 'hij gaat de hut in');
   for (const r of R) meld(await tot(r.page, () => !shani.plek, null, 3000), r.wie + ': Bibi Shani is weg');
   await H.page.evaluate(() => { world = rmGrens() + 400; });
   await wacht(200);
@@ -994,14 +996,16 @@ async function marktProef(R){
   await G.page.evaluate(() => rmOpen(false));
   await zet(G, await G.page.evaluate(() => pvp.coop.rm.wx - 1.2 * CHAR_H * nowScale()));
   meld(await tot(G.page, () => { const i = wachtRol('rm'); return i >= 0 && level.stadswachten[i].a > 0.95 && wachtLijst.some(w => w.q.rol === 'rm'); }, null, 3000), 'de tweede markt: de wacht staat er weer, niet alleen zijn wolkje');
+  for (const r of R) meld(await tot(r.page, () => dw && dw.s === 'post' && dw.a > 0.95 && Math.abs(dw.x - pvp.coop.rm.wx) < 2, null, 3000), r.wie + ': de tweede markt: de dorpswachter staat weer op zijn post');
   await schiet(G, 'wacht2');
   await G.page.evaluate(() => rmDicht());
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --patrouille: meer patrouilles inhuren bij de wacht van de markt van The Raid (PATROUILLE). E opent het menu (Ready, Ask for
-// more patrols), 2 de rondes met hun prijs; de gast huurt, de host zet het, een tweede koop krijgt zijn goud terug; de wacht
-// blijft na de markt op zijn post, een spion die toeslaat kiest de kooi en glipt daarna weg, zonder kooi en kalebas slaat hij
-// niet toe; de poort kapot: de wacht weg, het huis bewaakt. node tools/mptest.js --patrouille --spelers 2 [--shots map]
+// more patrols), 2 de rondes met hun prijs; de gast huurt, de host zet het, een tweede koop krijgt zijn goud terug; de
+// dorpswachter patrouilleert na de markt door het dorp, een spion die toeslaat kiest de kooi en glipt daarna weg, zonder kooi
+// en kalebas slaat hij niet toe; de poort kapot: zijn gebied bij het huis, het huis bewaakt; een bandiet dichtbij kiest hem,
+// hij draait half weg, een klap en hij sterft (niet meer bewaakt). node tools/mptest.js --patrouille --spelers 2 [--shots map]
 async function patrouilleProef(R){
   const H = R[0], G = R[1];
   const schiet = async (r, naam) => { if (shots){ await wacht(500); await r.page.screenshot({ path: path.join(shots, 'patrouille_' + naam + '.png') }); } };
@@ -1039,7 +1043,9 @@ async function patrouilleProef(R){
   await G.page.evaluate(() => eDruk()); await wacht(150); await G.page.keyboard.press('1');
   for (const r of R) meld(await tot(r.page, () => !pvp.coop.inWinkel && !pvp.coop.rm, null, 4000), r.wie + ': iedereen Ready, de markt gaat dicht');
   await wacht(1500);
-  for (const r of R) meld(await r.page.evaluate(() => { const i = wachtRol('rm'); return i >= 0 && level.stadswachten[i].a > 0.95; }), r.wie + ': de wacht blijft op zijn post');
+  for (const r of R) meld(await tot(r.page, () => dw && (dw.s === 'loop' || dw.s === 'kijk') && dw.a > 0.9, null, 3000), r.wie + ': de dorpswachter patrouilleert (' + await r.page.evaluate(() => dw && dw.s) + ')');
+  const x0 = await H.page.evaluate(() => dw.x); await wacht(1500);
+  meld(await H.page.evaluate(x0 => dw.s === 'kijk' || Math.abs(dw.x - x0) > 20, x0), 'hij loopt door het dorp');
   meld(await tot(H.page, () => pvp.coop.fase !== 'wacht' && patBeschermt(), null, 15000), 'de ronde begint: bewaakt (' + await H.page.evaluate(() => pvp.coop.ronde) + ')');
   await H.page.evaluate(() => { const C = pvp.coop; C.rij = []; for (const q of MPC_LIJSTEN) if (q !== 'jasusis') mpcZet(q, []); });
   // een aanslag met de kooi dicht: de spion kiest de kooi, en daarna glipt hij weg
@@ -1051,10 +1057,19 @@ async function patrouilleProef(R){
   const n = await H.page.evaluate(() => { const C = pvp.coop; for (const s of jasusis) s.state = 'weg'; jasusis.length = 0; const kk = dkLijst.find(k => k.open === 'spion'); if (kk) kk.st = { fase: 'leeg', t: 0 };
     jasVul(C, jasDorp()); pvp.bannerPrio = false; jasToeslaan(C, jasDorp()); return [jasusis.filter(s => s.state !== 'goed').length, pvp.banner, PATROUILLE.tekst.weg]; });
   meld(n[0] === 0 && n[1] === n[2], 'zonder kooi en kalebas: niemand slaat toe, ' + JSON.stringify(n));
-  // de poort kapot: de wacht gaat weg, het huis is bewaakt
+  // de poort kapot: de dorpswachter gaat naar het huis van het dorpshoofd, het huis is bewaakt
   await H.page.evaluate(() => { raidPoortZet(0); pvpZend({ t: 'rpoort', n: 0 }); });
-  for (const r of R) meld(await tot(r.page, () => wachtRol('rm') < 0, null, 3000), r.wie + ': de poort is kapot, de wacht is weg');
+  meld(await H.page.evaluate(() => { const [l, r] = dwGebied(), hx = dwHuisX(); return l <= hx && hx <= r; }), 'de poort is kapot: zijn gebied is bij het huis');
   meld(await H.page.evaluate(() => { const s = makeJasusi(world, 1, false); s.raid = true; const D = jasRaidDoel(s); return patBeschermt() && D && D.k === 'vlucht'; }), 'het huis is bewaakt: een spion gaat er niet heen');
+  // een bandiet bij hem, dichter dan Amir: hij is het doel en draait half weg; een klap en hij sterft, de patrouilles zijn voorbij
+  const d = await H.page.evaluate(() => { dw.x = dwHuisX() + 200; dw.doel = null; world = dw.x + 2000; const b = makeBandiet ? makeBandiet(dw.x - 150, 1) : null; if (!b) return 'geen bandiet'; bandieten.push(b); return mpcDoel(b, 'bandieten'); });
+  meld(d === 'D', 'een bandiet dichtbij kiest de dorpswachter (' + d + ')');
+  meld(await tot(H.page, () => dw.s === 'wacht', null, 2000), 'hij draait half weg en wacht');
+  await schiet(H, 'wacht');
+  await H.page.evaluate(() => { mpcWisselIn('D'); try { hurtPlayer(true, 1); } finally { mpcWisselUit(); } });
+  for (const r of R) meld(await tot(r.page, () => dw && dw.s === 'dood' && !patBeschermt(), null, 3000), r.wie + ': geraakt: hij sterft, niet meer bewaakt (patTot ' + await r.page.evaluate(() => pvp.coop.patTot) + ')');
+  meld(await H.page.evaluate(() => dwDoel(bandieten[bandieten.length - 1], 'bandieten') === false), 'dood: geen doel meer');
+  await wacht(2500); await schiet(H, 'dood');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 async function shaniProef(R){

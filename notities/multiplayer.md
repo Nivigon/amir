@@ -1832,7 +1832,10 @@ roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verd
   hij meer dan twee Amir weg is. De banner zegt op wie je wacht als je Ready bent (`rmBanner`).
 - **De grens**: wie links van `rmGrens()` (een halve Amir links van de wal, `RM.grens`) is geweest, is in het dorp (`C.rm.in`)
   en komt niet meer naar rechts tot de markt dichtgaat (`rmKlem`). Wie dood was staat op in het dorp, bij de wacht.
-- **De wacht** (voorlopig, Tom: "een tijdelijk figuur, mag een recolor van de cityguard"): een stadswacht met rol `rm`
+- **De wacht**: sinds 21-12-2026 de dorpswachter (`DWACHT`, zie "De dorpswachter van Ndarakwe"). Wat hieronder staat over
+  de stadswacht met rol `rm` geldt nog voor zijn onzichtbare anker: E, het wolkje en zijn stem lopen via die stadswacht,
+  maar die wordt niet meer getekend (`wachtTeken` slaat rol `rm` over). Eerder (voorlopig, Tom: "een tijdelijk figuur, mag
+  een recolor van de cityguard"): een stadswacht met rol `rm`
   die `rmStap` met de markt in `level.stadswachten` zet en weer weghaalt, met een fade (`q.a`, `RM.inUit`), op
   `RM.wacht` (0,85) Amir links van de wal, naar de poort gekeerd. Verder naar links stond hij onder het springdoek bij de
   put. Komt hij bij de volgende markt terug, dan bouwt `wachtStap` de lijst opnieuw (`wachtVan` gaat weg zodra de
@@ -1885,11 +1888,9 @@ Op verzoek van Tom: de wacht van de markt (rol `rm`) is in te huren tegen de spi
   tegelijk, dan krijgt de tweede zijn goud terug (`patTerug`). Iedereen ziet "X hired more patrols until round n" (wie het menu open heeft klein, `flashHint`, want de grote melding viel erover; het menu zelf zegt dan "Hired until round n"), de wacht
   zegt tegen wie betaalde "My spears are yours until round n.". Bij terugkomen na een refresh gaat de stand mee in `herin`
   (`pat`).
-- **De wacht op zijn post** (`patZichtbaar`, `rmStap`): na de markt blijft hij staan (zelfde plek, `RM.wacht`), tot het eind
-  van zijn laatste ronde, zolang de poort heel is. Valt de poort, dan vervaagt hij: patrouilles die je niet ziet bewaken het
-  huis. Tom wilde hem door het dorp laten patrouilleren, maar de stadswacht heeft geen loopclip (alleen ademen, draaien,
-  variaties, de slag), dus hij staat voorlopig op zijn post; zie "Nog open". Vijanden en hij doen elkaar niets: hij staat er
-  alleen zolang de poort heel is, dus er is dan weinig in het dorp (een chaser over de wal, een slang onder de poort door).
+- **De wacht in de bewaakte rondes**: sinds 21-12-2026 patrouilleert de dorpswachter door het dorp (poort heel) of bij het
+  huis van het dorpshoofd (poort kapot), en kunnen bandieten hem doodslaan; zie "De dorpswachter van Ndarakwe".
+  `patZichtbaar` wordt niet meer gebruikt. Eerder stond de stadswacht na de markt op zijn post tot de poort viel.
 - **De spionnen** (`patBeschermt`, alleen bij de host): een bewaakte ronde is een ronde na de markt van de huur, tot en met
   `C.patTot`. `jasToeslaan` laat de poort en het huis dan met rust: een spion kiest eerst zoals altijd (de kalebas 1 op 3, de
   kooi uit zijn zak), anders de kooi (zolang de poort staat, een spion) of de kalebas (een spion), en anders slaat hij niet
@@ -1900,7 +1901,48 @@ Op verzoek van Tom: de wacht van de markt (rol `rm`) is in te huren tegen de spi
 **Testen:** `node tools/mptest.js --patrouille --spelers 2` (met `--shots map`: het menu, de rondes, ingehuurd); de sandbox
 heeft onder Jasusi (spy) de knop **Patrols** (`patSb`): een Saboteur of Spy cage rent dan weg in plaats van te saboteren.
 
-**Nog open:** de stadswacht is hier tijdelijk. Tom maakt een vervanger met een eenvoudige idle en een loopanimatie (21-12-2026); daarmee loopt de wacht in de bewaakte rondes door het dorp zolang de poort heel is, in plaats van op zijn post te staan. Geen loopclip voor de huidige stadswacht maken.
+**Nog open:** niets meer voor de wacht zelf: de dorpswachter vervangt de tijdelijke stadswacht (zie hieronder).
+
+## De dorpswachter van Ndarakwe (gebouwd, 21-12-2026)
+
+`DWACHT`, `dw`, `dwStap`, `dwTeken`, `dwDoel`, `dwStand`, `dwRaak`, `dwSterf`, `dwOntvang`, `dwGebied`, `dwHutDeur`,
+`dwIngehuurd`, `dwBandietBij`; doel `'D'` in `mpcDoel`, `mpcGastStand`, `mpcWisselUit` en `hurtPlayer`; berichten `dw` en
+`dwDood`; `karakters/dorpswachter/`, `tools/dorpswachter_key.py`, `tools/dorpswachter_knip.py`
+
+Op verzoek van Tom: een eigen wacht voor het dorp, minder luxe dan de stadswacht van Ishmul (ontwerp F: ouder, licht grijzend,
+iets voorover, leren wambuis met koperen noppen, korte rode cape, rode sjerp, hoorn aan de heup). Hij houdt voorlopig Amirs
+speer vast (`design/speer.png`, in de clips was het een groene stok).
+
+- **De clips** (Grok, `karakters/dorpswachter/bron/`, de IDs voluit in de bestandsnamen en in `notities/licentielog.md`):
+  `adem` (72, lus), `loop` (24, lopen op de plek, lus), `kijk` (66: staan, om zich heen kijken; uit de clip waarin hij stopt,
+  beelden 32 tot 97, die sluiten aan op beeld 0 van de loop) en `dood` (73). `tools/dorpswachter_key.py` haalt het magenta en
+  de groene stok weg (met zijn donkere rand), `tools/dorpswachter_knip.py` tekent de speer langs de lijn van de stok, achter de
+  figuur, en zet alles op een doek per set. De grondlijn is gemeten aan zijn voeten in het eerste staande beeld van elke clip
+  (de camera staat stil), niet aan de onderkant van de figuur of de speer (Tom: anders ligt de dode wacht in de lucht als de
+  speer lager valt). Bij het sterven glijdt de stok in de clip door de grond: daar draait de speer om zijn voet op de grond
+  en valt plat neer. `DWACHT.pas` (12,25 doekpixels per beeld) is gemeten aan de staande voet.
+- **De markt**: hij staat op de plek van de oude wacht (`C.rm.wx`) in zijn adem, naar de poort gekeerd. E, het menu, Ready en
+  het inhuren zijn ongewijzigd (`rmE`, `PATROUILLE`); zijn stem blijft die van de stadswacht (ElevenLabs).
+- **Niet ingehuurd**: na de markt loopt hij naar de dichtstbijzijnde hut (niet die van Bibi Shani, `dwHutDeur`) en vervaagt bij
+  de deur (Tom: niet bij de poort blijven staan, dan sluipen de spionnen langs hem).
+- **Ingehuurd** (`dwIngehuurd`, dezelfde rondes als de oude `patZichtbaar`, maar ook met de poort kapot): poort heel, dan loopt
+  hij heen en weer tussen een halve Amir binnen de wal en 0,6 van de weg naar het huis van het dorpshoofd (`DWACHT.pat`);
+  poort kapot, dan bij de deur van het huis (1,2 Amir aan de huiskant, 2,6 aan de dorpskant). Bij elk doel trekt hij uit een
+  knikkerzak (`kijkZak`, 1 op 3) of hij stopt en rondkijkt.
+- **Bandieten** (`DWACHT.vijand`: bandiet en chaser, schildman, zweepman, Reinier; geen dieren, schutters of spionnen): staat er
+  een binnen `schrik` (2,4) Amir aan de dorpskant, dan draait hij half weg (beelden 18 tot 30 van `kijk`, heen en weer) en wacht;
+  niemand binnen 3,2 Amir voor 1,5 s, dan loopt hij verder. In `mpcDoel` kiest een bandiet hem (doel `'D'`) als hij binnen
+  `zicht` (2,2) Amir staat en dichter dan elke levende Amir (met de marge `MPC.wissel`); de bandiet denkt dan met de stand van
+  de wachter (`dwStand`) zoals bij de poort (`'P'`). Een klap (`hurtPlayer` met `'D'`) en hij sterft (`dwRaak`).
+- **Dood**: de doodclip met de doodskreet van de bandieten (`sounds/banditdeath.mp3`) en de melding "The guard of Ndarakwe has
+  fallen. The spies are back". Hij is klaar (Tom): `C.patTot` gaat naar de vorige ronde, dus `patBeschermt` is meteen uit en
+  de rest van de betaalde rondes is weg. Hij blijft 6 s liggen en vervaagt; op de volgende markt staat hij er weer en kun je
+  hem weer inhuren.
+- **Sync**: de host beslist en stuurt elke 0,25 s `dw` (x, stand, kant, alfa, het beeld van de kijkclip) en bij zijn dood
+  `dwDood` (met `C.patTot`). Een gast schuift zijn x zacht na en speelt de clips zelf af.
+
+**Testen:** `node tools/mptest.js --markt --spelers 2` (op zijn post, naar de hut na de markt, terug op de tweede markt) en
+`--patrouille --spelers 2` (patrouille, gebied bij het huis, een bandiet kiest hem, half weg, de klap, niet meer bewaakt).
 
 ## Kivuli bij de tempel van The Raid (02-12-2026)
 
