@@ -5,6 +5,13 @@ Status (20-12-2026): ingebouwd. Kop in de HTML: `// de tas (de inventory, zie no
 (sandbox: elke tas, het raster, de uitrusting, de omzetting, de winkel, Equip, E, de knikkerzakken) en
 `node tools/mptest.js --tassen --spelers 2` (Co-op); het Duel zit in `--duel --duelwinkel`.
 
+## Het nieuwe tasscherm (ontwerp 21-12-2026, nog niet gebouwd)
+
+Tom keurde een nieuw tasscherm goed: de opengeklapte tas zelf, een bruine basistas met per tas een eigen laag erachter,
+een kort uitlegbord met een zwevend kaartje voor de details, en de itemknoppen op **1, 2 en 3** in plaats van R en T
+(drie vakjes, ook op de klep). De actiebalk in het spel blijft verder zoals hij is. De volledige opdracht, de bronnen en de
+voorbeelden: **`design/tas_ui/README.md`**. Tot dat gebouwd is, klopt wat hieronder staat over het huidige scherm.
+
 ## Hoe het werkt
 
 - **`TASSEN`**: de rij tassen, `[0]` is geen tas (2 plekken). `K.tas` (in `mpKoop()`, ieder het zijne) is de plek in die
