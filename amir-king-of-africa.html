@@ -1849,6 +1849,7 @@
   .mbvak u{position:absolute;right:2px;bottom:0;text-decoration:none;font:800 11px system-ui,sans-serif;color:#fff;
     text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}
   .mbvak.vol u{color:#ff8a6a}
+  .mbvak.dof>img{filter:grayscale(.9) brightness(.55) contrast(.9);opacity:.8}   /* zonder tas: de Cloth Bundle dof, een leeg tasvak */
   body:not(.touch) #zwaai,body:not(.touch) #stofhud,body:not(.touch) #schijn,body:not(.touch) #hppotion,body:not(.touch) #woede{display:none!important}
   .abvak{--p:1;--d:.66;position:relative;width:44px;height:44px;border-radius:5px;overflow:hidden;display:none;
     background:linear-gradient(160deg,#5d4128,#33231a);box-shadow:inset 0 0 0 2px rgba(242,232,213,.4),0 2px 6px rgba(0,0,0,.6)}
@@ -52468,12 +52469,12 @@ for (const k of ISLOT.dingen) INV_DING['isl_' + k] = { naam: ISLOT.info[k].naam,
 for (const k of ISLOT.dingen) if (shaniDing(k)) INV_DING['isl_' + k].knop = 'Use';
 
 // ---- de menubalk: rechtsonder een rij knoppen, zoals de microbalk in WoW (zie notities/tassen.md) ----
-// Een knop is een regel in MENUBALK: k, de toets, het plaatje (img: een src, of null voor svg), de telling (tel), of hij
+// Een knop is een regel in MENUBALK: k, de toets, het plaatje (img: een src, of null voor svg; dof: grijs en donker), de telling (tel), of hij
 // open staat (open) en wat een klik doet (klik). Nu alleen de tas; de kaart en achievements komen er later als regel bij.
 // Alleen op een laptop (zoals de actiebalk); op de telefoon blijft het tasje rechtsboven (#invknop, met #invteltje).
 const INV_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="#f2e8d5" stroke-width="2"/><path d="M4 8h16l-1.5 13h-13z" fill="#a8743e" stroke="#f2e8d5" stroke-width="1.6"/><path d="M9 13h6" stroke="#f2e8d5" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const MENUBALK = [
-  { k: 'tas', toets: 'I', img: () => tasNu().img || null, svg: INV_SVG,
+  { k: 'tas', toets: 'I', img: () => tasNu().img || TASSEN[1].img, svg: INV_SVG, dof: () => !tasNiveau(),   // zonder tas de Cloth Bundle dof
     tel: () => invGebruikt() + '/' + invMax(), vol: () => invGebruikt() >= invMax(), open: () => invUIAan,
     titel: () => (tasNiveau() ? tasNu().naam : 'Bag') + ' (I): ' + invGebruikt() + ' of ' + invMax() + ' slots used',
     klik: () => { if (invUIAan) invUIDicht(); else invUIOpen(); } }
@@ -52508,7 +52509,7 @@ function invTelHud(){
   if (!zien) return;
   if (!menuBalkBouw) menuBalkMaak();
   for (const v of MENUBALK){
-    const src = v.img(), t = v.tel ? v.tel() : '', sl = [src, t, !!(v.vol && v.vol()), !!(v.open && v.open())].join('|');
+    const src = v.img(), t = v.tel ? v.tel() : '', dof = !!(v.dof && v.dof()), sl = [src, t, dof, !!(v.vol && v.vol()), !!(v.open && v.open())].join('|');
     if (sl === v.vorig) continue;
     v.vorig = sl;
     if (src !== v.src){
@@ -52519,6 +52520,7 @@ function invTelHud(){
     }
     v.tel_.textContent = t;
     v.el.classList.toggle('vol', !!(v.vol && v.vol()));
+    v.el.classList.toggle('dof', dof);
     v.el.classList.toggle('open', !!(v.open && v.open()));
     v.el.title = v.titel ? v.titel() : '';
   }
