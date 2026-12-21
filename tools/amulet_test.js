@@ -1,7 +1,7 @@
 // Proefrit voor de amuletquest van Bibi Shani (WARD, de Serpent Ward en de Scorpion Ward) in de sandbox: vinden (tas),
 // Equip in het amuletvak, E bij Shani (de eerste keer met het keuzemenu van de slang, of de schorpioen zonder menu), de
 // teller met eigen kills van de gebonden soort (de sapdruppel, het vakje in de buffrij), nog niet vol (een keer per bezoek),
-// vol het ritueel, daarna wakker en immuun, Take off, Drop en weer oppakken met de stand, een tweede blijft liggen, en de
+// vol het ritueel, daarna wakker met het venster (wardOntwaakt) en immuun, Take off, Drop en weer oppakken met de stand, een tweede blijft liggen, en de
 // baaskist (een vak in plaats van het ding). node tools/amulet_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -55,7 +55,8 @@ const srv = http.createServer((q, r) => {
   ok('gekozen: bound to the Moonwind Viper', await tot(() => shani.zeg && shani.zeg.includes('Moonwind'), null, 8000), await page.evaluate(() => shani.zeg));
   ok('klaar, terug in rust', await tot(() => !shani.am && shani.anim === 'idle', null, 20000));
   let st = await page.evaluate(() => Object.assign({}, wardNu(), { buff: buffs.get('ward') && buffs.get('ward').n }));
-  ok('gebonden aan knock, teller 0/12', st.b === 'knock' && st.n === 0 && st.buff === '0/12', st);
+  const doel = await page.evaluate(() => WARD.doel);   // het doel uit het spel (nu 7), niet vast in de proef
+  ok('gebonden aan knock, teller 0/' + doel.slang, st.b === 'knock' && st.n === 0 && st.buff === '0/' + doel.slang, st);
 
   // de teller: eigen kills van de gebonden soort, met het amulet in het vak
   const tel = await page.evaluate(() => {
@@ -65,7 +66,7 @@ const srv = http.createServer((q, r) => {
     uit.push(kill('knock', true));
     return { uit, drup: wardDrupen.length, buff: buffs.get('ward').n };
   });
-  ok('telt alleen eigen kills van de Moonwind met het amulet in het vak', tel.uit.join() === '1,1,1,1,2' && tel.drup === 2 && tel.buff === '2/12', tel);
+  ok('telt alleen eigen kills van de Moonwind met het amulet in het vak', tel.uit.join() === '1,1,1,1,2' && tel.drup === 2 && tel.buff === '2/' + doel.slang, tel);
   await page.waitForTimeout(900); await schiet('sapdruppel');
   // nog niet vol: een keer per bezoek de reeks, daarna het gewone
   await tot(() => !shani.gesprek && !shani.am, null, 6000); await bijShani();
@@ -74,12 +75,16 @@ const srv = http.createServer((q, r) => {
   ok('daarna dit bezoek weer gewoon praten', await page.evaluate(() => wardShaniModus() === null));
   // vol: het ritueel, daarna wakker en immuun
   await page.evaluate(() => { const s = wardNu(); s.n = 11; wardZet(s); const k = makeSnake('knock'); k.x = world - 200; k.base = ph; snakes.push(k); tlogVia = 'test'; vijandDood(false, k); tlogVia = null; snakes.splice(snakes.indexOf(k), 1); });
-  ok('de twaalfde kill: vol', await page.evaluate(() => wardVol(wardNu()) && wardShaniModus() === 'vol'));
+  ok('de laatste kill: vol', await page.evaluate(() => wardVol(wardNu()) && wardShaniModus() === 'vol'));
   await tot(() => !shani.gesprek && !shani.am && !(shani.zegT > 0), null, 8000); await bijShani();
   await page.evaluate(() => { eDruk(); praatKies(0); });
   ok('E: het ritueel', await tot(() => shani.anim === 'amRitueel', null, 40000), await page.evaluate(() => shani.zeg));
   await tot(() => shaniFrameNr() >= 28, null, 4000); await schiet('ritueel');
   ok('het vliegt naar Amir: wakker', await tot(() => wardNu().w, null, 15000));
+  ok('het venster van het wakkere amulet gaat open (wardOntwaakt)', await tot(() => wardOntwaaktAan, null, 5000));
+  await schiet('venster_wakker');
+  await page.keyboard.press('Enter');
+  ok('Enter sluit het venster', await tot(() => !wardOntwaaktAan && !paused, null, 2000));
   st = await page.evaluate(() => ({ naam: wardNaam(wardNu()), imm: shaniImmuun('knock'), zwart: shaniImmuun('zwart'), buff: buffs.get('ward') && buffs.get('ward').n, modus: wardShaniModus() }));
   ok('Serpent Ward, immuun voor de Moonwind (niet de Nightfang), geen teller meer, E weer gewoon', st.naam === 'Serpent Ward' && st.imm && !st.zwart && st.buff == null && st.modus === null, st);
   await tot(() => !shani.am, null, 15000);
@@ -103,7 +108,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForTimeout(500);
   ok('schorpioen: E, de reeks zonder keuzemenu', await page.evaluate(() => { eDruk(); praatKies(0); return shani.am && shani.am.modus === 'eerst' && !shani.am.kies; }));
   ok('schorpioen: gebonden, 0/15', await tot(() => !shani.am && wardNu().b === 'schorpioen', null, 60000), await page.evaluate(() => wardNu()));
-  ok('schorpioen: een kill telt', await page.evaluate(() => { const s = { x: world - 200, base: ph, state: 'walk' }; scorps.push(s); tlogVia = 'test'; vijandDood(false, s); tlogVia = null; scorps.splice(scorps.indexOf(s), 1); return wardNu().n === 1 && buffs.get('ward').n === '1/15'; }));
+  ok('schorpioen: een kill telt', await page.evaluate(() => { const s = { x: world - 200, base: ph, state: 'walk' }; scorps.push(s); tlogVia = 'test'; vijandDood(false, s); tlogVia = null; scorps.splice(scorps.indexOf(s), 1); return wardNu().n === 1 && buffs.get('ward').n === '1/' + WARD.doel.schorpioen; }));
   // het menu afbreken: niet gebonden
   await page.evaluate(() => { wardZet(null); wardGevonden('slang', ''); wardEquip(); });
   await tot(() => !shani.gesprek && !shani.am, null, 8000); await bijShani();
