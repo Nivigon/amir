@@ -53079,7 +53079,8 @@ function drawLosTassen(groundY, scale, cx){
 // sapdruppel in de kleur van de soort (ardhiHeelTeken met kl). Wakker in het vak: immuun voor die soort (shaniImmuun).
 const WARD = {
   baas: [1, 40], mens: [1, 500],        // de kansen: zoveel raak van zoveel (de baaskist, elke menselijke vijand voor het team)
-  doel: { slang: 12, schorpioen: 15 },  // zoveel eigen kills om het te vullen
+  doel: { slang: 10, schorpioen: 10 },  // zoveel eigen kills om het te vullen (Tom, 21-12-2026: was 12 en 15, spelers moeten het ervaren)
+  fosforPer: 3,                         // zoveel Stoneglows (een groep) tellen als een (Tom, 21-12-2026)
   slangen: ['zwart', 'knock', 'fosfor'],  // de keuze bij Shani (bound to)
   naam: { zwart: 'Nightfang', knock: 'Moonwind Viper', fosfor: 'Stoneglow', schorpioen: 'Scorpion' },
   meer: { zwart: 'Nightfangs', knock: 'Moonwind Vipers', fosfor: 'Stoneglows', schorpioen: 'scorpions' },
@@ -53119,8 +53120,10 @@ function wardUitleg(st){
   if (st.w) return 'Awake. While you wear it, ' + (st.b === 'schorpioen' ? 'scorpions' : 'the ' + WARD.naam[st.b]) + ' cannot harm you.';
   if (!st.b) return 'An old ward, cold and quiet. Wear it and show it to Bibi Shani: she knows what it wants.';
   if (wardVol(st)) return 'It has drunk enough. Wear it and bring it to Bibi Shani.';
-  return 'Bound to the ' + (st.b === 'schorpioen' ? 'scorpion' : WARD.naam[st.b]) + '. Wear it and slay ' + wardDoel(st) + ' ' + wat
-    + ' yourself: ' + st.n + ' of ' + wardDoel(st) + '. Then bring it to Bibi Shani.';
+  const groep = st.b === 'fosfor' ? ' packs of ' + wat + ' (three to a pack)' : ' ' + wat;
+  return 'Bound to the ' + (st.b === 'schorpioen' ? 'scorpion' : WARD.naam[st.b]) + '. Wear it and slay ' + wardDoel(st) + groep
+    + ' yourself: ' + st.n + ' of ' + wardDoel(st) + '. Then bring it to Bibi Shani.'
+    + (wardKanLaden(st.b) ? '' : ' But this game has no ' + wat + ': it cannot drink here.');
 }
 function wardSfeer(st){ return st.w ? 'Warm, and humming softly.' : 'Cold to the touch. Something sleeps inside.'; }
 INV_DING.ward = { knop: 'Equip', img: () => { const st = wardNu(); return st ? '<img src="' + wardImg(st) + '" alt="">' : ''; },
@@ -53138,6 +53141,23 @@ function wardHud(){
   buffZet('ward', { naam: wardNaam(st), img: wardImg(st), kleur: wardKleur(st), n: st.b && !st.w ? Math.min(st.n, wardDoel(st)) + '/' + wardDoel(st) : null });
 }
 // wakker en in het vak: immuun voor die soort (shaniImmuun vraagt het hier)
+// laadt dit amulet nu (gebonden, in het vak, niet vol en niet wakker): dan zijn soort (de amuletknikker van mpcRonde)
+function wardLaadt(){ const st = wardNu(); return st && st.aan && st.b && !st.w && !wardVol(st) ? st.b : null; }
+// kan de soort van dit amulet in dit potje komen: in Survival met de rondes van mpcRonde moet hij aan staan, de slangen
+// van het amulet zijn de moeilijke (Hard of Both). Elders (The Heist, de episodes, de sandbox) zeggen we niets
+function wardKanLaden(b){
+  if (!mpCoopAan() || !pvp.regels || !pvp.regels.coop || pvp.coop.ep || !MPC_TREK.aandeel[pvp.regels.kaart]) return true;
+  const v = pvp.regels.coop.vij || {};
+  return b === 'schorpioen' ? mpcSoortAan(v, 'scorp') : v.slang === 'moeilijk' || v.slang === 'beide';
+}
+// bij een gast, elke frame van Co-op: meld de host welk amulet ik laad (wardLaadt), bij een verandering en elke paar seconden
+function wardLaadStap(rdt){
+  const C = pvp.coop; if (pvp.host) return;
+  const b = wardLaadt() || '';
+  C.wardLT = (C.wardLT || 0) - rdt;
+  if (b === C.wardLZond && C.wardLT > 0) return;
+  C.wardLZond = b; C.wardLT = TASDROP.meld; pvpZendAan(0, { t: 'wardL', b });
+}
 function wardImmuun(soort){ const st = wardNu(); return !!(st && st.aan && st.w && st.b === soort); }
 // ---- de drop ----
 function wardMensTrek(o){
@@ -53173,7 +53193,10 @@ function wardKill(wie){
 }
 function wardTel(soort, x, h, s){
   const st = wardNu(); if (!st || !st.aan || !st.b || st.w || wardVol(st) || soort !== st.b || x == null) return;
-  st.n++; wardZet(st);
+  // de Stoneglow komt in groepen: pas de derde kill telt (st.f telt de losse); de druppel komt bij elke kill
+  if (soort === 'fosfor'){ st.f = (st.f || 0) + 1; if (st.f >= WARD.fosforPer){ st.f = 0; st.n++; } }
+  else st.n++;
+  wardZet(st);
   ardhiLaad();
   const k = WARD.drup.maat;
   wardDrupen.push({ t: 0, s: s || null, vx: x, vh: h + CHAR_H * 0.55 * k, k, kl: SHANI_AM.soort[st.b].kleur, ward: true });
@@ -97431,6 +97454,14 @@ function mpVijRaster(bin, c){
     ras.append(b);
   }
   bin.append(ras);
+  // wat de keuze betekent: het puntenbudget van mpcRondeTal houdt de zwaarte gelijk, dus het aantal vijanden schuift mee
+  const kaart = (pvp.inst && pvp.inst.kaart) || (pvp.regels && pvp.regels.kaart);
+  if (MPC_TREK.aandeel[kaart] && c.start != null){
+    const nu = mpcRondeTal(10, c, kaart), oud = c.start + 9 * c.erbij, noot = document.createElement('p'); noot.className = 'mpuitleg';
+    noot.textContent = !nu ? 'No enemies on: switch at least one on.'
+      : 'Round 10: about ' + nu + ' enemies' + (nu === oud ? '.' : ' (' + oud + ' with every enemy on: lighter enemies come in larger numbers, heavier ones in fewer).');
+    bin.append(noot);
+  }
   if (c.vij.reinier && c.vij.reinier !== 'uit'){     // het vinkje van de host: Veteran's Axe zeker uit de eerste baaskist (buitBijlKans)
     const bl = document.createElement('label'); bl.className = 'mprij'; bl.append("Veteran's Axe drops for sure (once per game)");
     const bv = document.createElement('input'); bv.type = 'checkbox'; bv.checked = !!c.bijlZeker;
@@ -101241,16 +101272,127 @@ function mpcTussen(n){
   const C = (pvp.regels && pvp.regels.coop) || {}, p = (C.tempo || 0) / 100;
   return Math.max(Math.min(MPC.tussen, MPC_SCHAAL.tussenMin), MPC.tussen * Math.pow(1 - p, n - 1));
 }
+// ---- de trekking van Survival: rollen, gewichten per kaart, het budget ----
+// Tom, 21-12-2026 (notities/survival-trekking.md). Elke soort hoort bij een rol: dieren, voetvolk of specialisten. Per
+// kaart heeft elke rol een vast aandeel, binnen de rol heeft elke soort een gewicht. Staat een soort uit, dan verdeelt
+// zijn rol het aandeel over wat er overblijft; staat een hele rol uit, dan gaat haar aandeel naar de andere rollen.
+// Het aantal vijanden komt uit een puntenbudget (de punten van tools/ronde_moeilijkheid.py): met alles aan precies het
+// oude aantal (start + erbij per ronde), met alleen zware soorten minder, met alleen dieren meer (tussen budget[0] en
+// budget[1] keer). Trekken gaat met een knikkerzak per potje (regel 16), ook de versie bij Both.
+const MPC_TREK = {
+  rol: { slang: 'dier', scorp: 'dier', hyena: 'dier', bandiet: 'voet', chaser: 'voet', zweepman: 'voet',
+         kruisboog: 'spec', schildman: 'spec', kooiman: 'spec' },
+  // het aandeel per rol in procenten, per kaart (MPC_KAARTEN); een andere kaart rekent als The Dye Yard
+  aandeel: { dye:    { dier: 40, voet: 35, spec: 25 },     // compact; chaser (galerij) en kruisboog (balkon) op hun best
+             ishmul: { dier: 35, voet: 40, spec: 25 },     // breed, dieren alleen van links: iets meer mensen
+             raid:   { dier: 30, voet: 45, spec: 25 } },   // de druk op de poort komt van de mensen
+  gewicht: { slang: 1, scorp: 1, hyena: 1, bandiet: 2, chaser: 1, zweepman: 1, kruisboog: 2, schildman: 2, kooiman: 1 },
+  // [makkelijk, moeilijk] uit PUNTEN van tools/ronde_moeilijkheid.py; de slang moeilijk is het gemiddelde van zwart, knock
+  // en een groep fosfor. De kooiman meet daar 3,4, maar alleen: zijn zwaarte zit in de combinatie (kooi plus mensen
+  // eromheen), dus hier 6, anders gaf alleen kooimannen aan het dubbele aantal
+  punten: { slang: [0.3, 1.6], scorp: [1.6, 1.6], hyena: [1.8, 1.8], bandiet: [6.7, 10.7], chaser: [7.1, 7.1],
+            zweepman: [4.7, 4.7], kruisboog: [4.7, 10.3], schildman: [5.8, 9.0], kooiman: [6, 6] },
+  budget: [0.5, 2],          // het aantal vijanden hooguit zo ver van het oude aantal
+  knikkers: 60,              // zoveel knikkers in een volle zak van de soorten
+  vanaf: { kruisboog: 3, schildman: 3 },   // eerder komen ze niet (tenzij er niets anders aan staat)
+  specMax: 0.25,             // kruisboog en schildbandiet samen hooguit zo'n deel van een ronde (minstens 1)
+  kooi: { totRonde: 8, voor: 1, na: 2 }    // kooimannen per ronde: tot ronde totRonde hooguit voor, daarna na
+};
+function mpcTrekKaart(kaart){ const k = kaart || (pvp && pvp.regels && pvp.regels.kaart); return MPC_TREK.aandeel[k] ? k : 'dye'; }
+function mpcSoortAan(vij, k){ return !!(vij[k] && vij[k] !== 'uit'); }
+// de kans per soort die aan staat (samen 1): het aandeel van zijn rol maal zijn deel van het gewicht binnen de rol
+function mpcTrekKansen(vij, kaart){
+  const A = MPC_TREK.aandeel[mpcTrekKaart(kaart)], aan = Object.keys(MPC_TREK.rol).filter(k => mpcSoortAan(vij, k));
+  const rolSom = {};
+  for (const k of aan){ const r = MPC_TREK.rol[k]; rolSom[r] = (rolSom[r] || 0) + MPC_TREK.gewicht[k]; }
+  const rolTot = Object.keys(rolSom).reduce((s, r) => s + A[r], 0), uit = {};
+  for (const k of aan){ const r = MPC_TREK.rol[k]; uit[k] = A[r] / rolTot * MPC_TREK.gewicht[k] / rolSom[r]; }
+  return uit;
+}
+function mpcTrekPunt(k, v){ const p = MPC_TREK.punten[k]; return v === 'moeilijk' ? p[1] : v === 'beide' ? (p[0] + p[1]) / 2 : p[0]; }
+function mpcTrekGem(kans, vij){ let s = 0; for (const k in kans) s += kans[k] * mpcTrekPunt(k, vij[k]); return s; }
+// hoeveel vijanden ronde n heeft (zonder Reinier): het oude aantal maal hoe zwaar alles-aan is, gedeeld door hoe zwaar
+// de keuze van de host is. De versies tellen niet mee (Hard is bewust zwaarder): wat uit staat rekent met Both
+function mpcRondeTal(n, c, kaart){
+  const oud = c.start + (n - 1) * c.erbij, kans = mpcTrekKansen(c.vij, kaart);
+  if (!Object.keys(kans).length) return 0;
+  const alle = {};
+  for (const q of MP_SOORTEN) if (MPC_TREK.rol[q.k]) alle[q.k] = mpcSoortAan(c.vij, q.k) ? c.vij[q.k] : q.var ? 'beide' : 'aan';
+  const f = mpcTrekGem(mpcTrekKansen(alle, kaart), alle) / mpcTrekGem(kans, c.vij);
+  return Math.max(1, Math.round(oud * Math.min(MPC_TREK.budget[1], Math.max(MPC_TREK.budget[0], f))));
+}
+// een knikkerzak van Co-op per naam (regel 16), per potje vers (pvp.coop); buiten Co-op een eigen voorraad
+const mpcZakLos = {};
+function mpcZak(naam, knikkers){
+  const Z = (typeof pvp !== 'undefined' && pvp && pvp.coop) ? (pvp.coop.zakken || (pvp.coop.zakken = {})) : mpcZakLos;
+  let z = Z[naam];
+  if (!z || !z.length){
+    z = Z[naam] = knikkers.slice();
+    for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
+  }
+  return z.pop();
+}
+// de zak van de soorten: zijn sleutel is de kaart en wat aan staat, zodat een andere keuze een verse zak geeft
+function mpcTrekVul(kans){
+  const l = [];
+  for (const k in kans) for (let i = Math.max(1, Math.round(kans[k] * MPC_TREK.knikkers)); i > 0; i--) l.push(k);
+  return l;
+}
+function mpcTrekMag(k, tel, n, tal){
+  const T = MPC_TREK;
+  if (n < (T.vanaf[k] || 1)) return false;
+  if (k === 'kooiman' && (tel.kooiman || 0) >= (n < T.kooi.totRonde ? T.kooi.voor : T.kooi.na)) return false;
+  if ((k === 'kruisboog' || k === 'schildman') && (tel.kruisboog || 0) + (tel.schildman || 0) >= Math.max(1, Math.floor(tal * T.specMax))) return false;
+  return true;
+}
+// de amuletten die het team nu laadt (WARD): mijn eigen en wat de gasten meldden ('wardL'); per gebonden soort een keer
+function mpcWardLaden(){
+  const C = pvp.coop, s = new Set(), mijn = wardLaadt();
+  if (mijn) s.add(mijn);
+  for (const p of pvp.spelers) if (p !== pvp.mij && C.wardL && C.wardL[p]) s.add(C.wardL[p]);
+  return [...s];
+}
 function mpcRonde(n){
-  const C = pvp.regels.coop, aan = MP_SOORTEN.filter(q => q.k !== 'reinier' && C.vij[q.k] && C.vij[q.k] !== 'uit');
+  const C = pvp.regels.coop, kaart = mpcTrekKaart(), kans = mpcTrekKansen(C.vij, kaart), soorten = Object.keys(kans);
   const rij = [];
-  let tal = C.start + (n - 1) * C.erbij, rei = false;
+  let tal = mpcRondeTal(n, C, kaart), rei = false;
   // Reinier (een optie): in ronde MPC.reinier.vanaf altijd, daarna uit de knikkerzak, en hij neemt de plek van `telt` gewone vijanden in
   // nooit twee Reiniers tegelijk (opdrachtgever): leeft er nog een, dan trekt deze ronde er geen, hoeveel plek er ook is
   if (C.vij.reinier && C.vij.reinier !== 'uit' && n >= MPC.reinier.vanaf && !mpcReiLeeft() && (n === MPC.reinier.vanaf || mpcReiKnikker())){ rei = true; tal -= MPC.reinier.telt; }
-  for (let i = 0; i < tal && aan.length; i++){
-    const q = aan[Math.floor(Math.random() * aan.length)], v = C.vij[q.k];
-    rij.push({ k: q.k, hard: v === 'moeilijk' || (v === 'beide' && Math.random() < 0.5) });
+  if (soorten.length && tal > 0){
+    const naam = 'soort:' + kaart + ':' + soorten.sort().join(','), vol = mpcTrekVul(kans), tel = {}, opzij = [];
+    for (let i = 0; i < tal; i++){
+      // een soort die nog niet mag (vanaf) of zijn maximum heeft (kooi, specMax) gaat opzij en na de ronde terug in de zak;
+      // staat er niets anders aan, dan komt hij toch (KOOI_EEN houdt een tweede kooiman dan nog in de rij)
+      let k = null, laatst = null;
+      for (let p = 0; p < vol.length + 4 && k == null; p++){
+        laatst = mpcZak(naam, vol);
+        if (mpcTrekMag(laatst, tel, n, tal)) k = laatst; else opzij.push(laatst);
+      }
+      if (k == null){ k = laatst; opzij.splice(opzij.lastIndexOf(laatst), 1); }
+      tel[k] = (tel[k] || 0) + 1;
+      const v = C.vij[k];
+      rij.push({ k, hard: v === 'moeilijk' || (v === 'beide' && mpcZak('hard:' + k, [true, false])) });
+    }
+    const z = pvp.coop.zakken[naam];
+    for (const k of opzij) z.splice(Math.floor(Math.random() * (z.length + 1)), 0, k);   // terug in de zak, op een willekeurige plek
+    // de amuletknikker: laadt iemand een amulet, dan komt zijn soort deze ronde zeker een keer (in de plek van een ander dier,
+    // of anders van een voetvolk), in de vorm waaraan het gebonden is (sp.vorm). Een groep fosfor telt als een
+    for (const b of mpcWardLaden()){
+      if (!wardKanLaden(b)) continue;
+      const k = b === 'schorpioen' ? 'scorp' : 'slang';
+      if (rij.some(sp => sp.k === k && (k === 'scorp' || sp.vorm === b))) continue;
+      const plek = rij.findIndex(sp => MPC_TREK.rol[sp.k] === 'dier' && !sp.vorm), plek2 = plek >= 0 ? plek : rij.findIndex(sp => MPC_TREK.rol[sp.k] === 'voet');
+      const sp = { k, hard: k === 'slang', vorm: k === 'slang' ? b : null };
+      if (plek2 >= 0) rij[plek2] = sp; else rij.push(sp);
+    }
+    // de kooimannen verspreid over de ronde, niet achteraan in de wachtrij van KOOI_EEN
+    const kooi = rij.filter(sp => sp.k === 'kooiman');
+    if (kooi.length){
+      const rest = rij.filter(sp => sp.k !== 'kooiman');
+      kooi.forEach((sp, i) => rest.splice(Math.min(rest.length, Math.floor((i + 1) * (rest.length + kooi.length) / (kooi.length + 1)) - i), 0, sp));
+      rij.length = 0; rij.push(...rest);
+    }
   }
   if (rei) rij.splice(Math.floor(Math.random() * (rij.length + 1)), 0, { k: 'reinier', hard: false });   // ergens in de ronde, niet altijd eerst
   return rij;
@@ -101336,8 +101478,10 @@ function mpcBalkonMaat(sc){
 function mpcMaak(sp, x, side, base){
   const h = sp.hard;
   if (sp.k === 'slang'){
-    if (h && Math.random() < 1 / 3){ const g = fosforGroep(x, side, base, false); return g.leden; }
-    const s = makeSnake(h ? (Math.random() < 0.5 ? 'zwart' : 'knock') : 'groen');
+    // moeilijk: zwart, knock of een groep fosfor, elk een derde uit een zak (regel 16), of de vorm van een amulet (sp.vorm)
+    const vorm = h ? (sp.vorm || mpcZak('slangvorm', ['zwart', 'knock', 'fosfor'])) : 'groen';
+    if (vorm === 'fosfor'){ const g = fosforGroep(x, side, base, false); return g.leden; }
+    const s = makeSnake(vorm);
     s.x = x; s.side = side; s.base = base; snakes.push(s); return s;
   }
   if (sp.k === 'scorp'){ const s = makeScorp(x, side); s.base = base; scorps.push(s); return s; }
@@ -101818,6 +101962,7 @@ function mpCoopStap(rdt, dt){
   if (pvp.host && !C.allenKlaar){ C.allenKlaar = true; if (C.ep) mpcBanner(mpEpLijst()[C.ep.i].name.replace(MPC_EP.naamKop, 'Level ' + (C.ep.i + 1) + ': '), 2.5); else pvpBanner(''); }
   C.t += dt;
   tasHebStap(rdt);                                  // het Hunter's Pack: de host weet wie het al heeft (TASDROP)
+  wardLaadStap(rdt);                                // het amulet dat ik laad: de host trekt die soort vaker (mpcRonde)
   mpcDeurStap(dt);
   hinderStap(rdt);                                  // de regie van een hinderlaag (zie "de hinderlaag")
   if (C.fase !== 'uit') mpcSymboolStap();
@@ -102004,6 +102149,7 @@ function mpCoopOntvang(m){
   if (m.t === 'ltasVraag'){ if (pvp.host) losTasGeef(m.id, m.p); return true; }   // een gast drukt E bij het pack
   if (m.t === 'ltasJij'){ losTasKrijg(m.d); return true; }                   // de host gaf het pack (of een amulet, WARD) aan mij
   if (m.t === 'ltasNee'){ const t = losTassen.find(t => t.id === m.id); if (t) t.vraag = false; flashHint('Your teammate was quicker', 1800); return true; }
+  if (m.t === 'wardL'){ if (pvp.host){ (C.wardL || (C.wardL = {}))[m.p] = m.b || null; } return true; }   // een gast laadt een amulet (mpcWardLaden)
   if (m.t === 'tasHeb'){ if (pvp.host){ (C.tasHeb || (C.tasHeb = {}))[m.p] = !!m.a; } return true; }   // een gast heeft het Hunter's Pack al (tasNodig)
   if (m.t === 'tasvond'){ if (!pvp.host) tasKarKrijg(); return true; }      // de host trok het Hunter's Pack voor mij uit de kar
   if (m.t === 'tonWeg'){ const t = tonnen.find(o => o.mpId === m.id); if (t) t.weg = true; return true; }

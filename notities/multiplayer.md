@@ -228,8 +228,9 @@ de lobby staat dan in het staande stokframe.
   dak van de stad tussen, dan zoeken ook zij een ander (`mpcSchutter`, `mpcSchotVrij`). Een slang of schorpioen naast een
   kei blijft je op die kei bijten: een kei telt niet als ander niveau.
 - **Elkaar niet raken:** geen steek, zwaai of speer van de een raakt de ander. Een speer van de ander in de vlucht zie je niet, maar wel als hij neerkwam (zijn `jav` uit `s`, als `st` niet `vlucht` is) en zijn losse speren op de grond (`ls`, `pvpLosZend`, `pvpLosTeken`, zie "Wat er over de lijn gaat" in `notities/pvp.md`). Alleen beeld: oprapen kan alleen wie hem gooide. `tools/mptest.js --proef` kijkt na dat de host en de tweede gast een losse speer van de gast zien en dat hij weer weg is als de gast hem opraapt.
-- **Rondes:** ronde 1 heeft `start` vijanden, elke ronde `erbij` meer, willekeurig uit de gekozen soorten (bij Both de helft
-  van de keren de moeilijke). Ze druppelen binnen over een paar seconden, niet allemaal tegelijk. Tussen twee rondes `pauze`
+- **Rondes:** ronde 1 heeft `start` vijanden, elke ronde `erbij` meer (met een puntenbudget als niet alles aan staat),
+  getrokken uit de gekozen soorten met een aandeel per rol en kaart, maxima en een knikkerzak (zie
+  `notities/survival-trekking.md`). Ze druppelen binnen over een paar seconden, niet allemaal tegelijk. Tussen twee rondes `pauze`
   seconden met "Round N" in beeld; dan raap je je speren op.
 - **Waar ze vandaan komen:** dieren (slangen, schorpioen, hyena) alleen van de zijkant, over de grond. Mensen uit
   de deuren: beneden uit de deurgaten (`STAD_DEUR`), boven uit nieuwe deuren op de galerij (twee per huis, 401), en uit een
@@ -366,7 +367,8 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   staat die `stadDeurUpdate` openzwaait; na `MPC.deurOpen` valt hij dicht met `deurSlamSpeel` (`mpcDeurStap`). Boven (galerij
   en balkon) hooguit `MPC.boven`, alleen voor de soorten van `STAD_DEUR.bovenSoorten`. De kruisboog kiest zes op de tien keer
   het balkon (hooguit `MPC.balkon` daar): de nis van `balkon: 'nis'` op de tweede verdieping van het middenhuis (`mpcBalkonMaat`).
-- **De soorten** (`mpcMaak`): slangen makkelijk de zandslang, moeilijk zwart of knock, of een op de drie keer een groep fosfor;
+- **De soorten** (`mpcMaak`): slangen makkelijk de zandslang, moeilijk zwart, knock of een groep fosfor, elk een derde uit een
+  knikkerzak (`slangvorm`), of de vorm van een amulet (`sp.vorm`, zie `notities/survival-trekking.md`);
   de bandiet moeilijk is de elite-garde met `MPC.elite.hp` levens en een dolk; de kooiman heeft een versie (aan of uit
   in de lobby, sinds 20-12-2026; een bewaarde Easy, Hard of Both wordt On in `mpLaadInst`): de standaard-kooiman van Test 109 (`kooiKapotZet`: zijn kooi breekt, hij fluit bandieten erbij; Tom, 20-12-2026; de rol,
   het breken door een gast en het wrak over de lijn: notities/kooiman-bang.md, `tools/mptest.js --kooiman`), zonder
