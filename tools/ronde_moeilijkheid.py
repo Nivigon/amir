@@ -139,12 +139,33 @@ def afleiden(n):
     print('PUNTEN = {' + ', '.join(f"'{e}': {p}" for e, p in uit.items()) + '}')
 
 
+# de trekking van mpcRonde (MPC_TREK, notities/survival-trekking.md) voor Ishmul: het aandeel per rol, het gewicht per
+# soort, ontgrendeling en maxima. Met alles aan is het aantal het oude (start + erbij per ronde), dus geen budget nodig
+TREK_ROL = {'slang': 'dier', 'scorp': 'dier', 'hyena': 'dier', 'bandiet': 'voet', 'chaser': 'voet', 'zweepman': 'voet',
+            'kruisboog': 'spec', 'schildman': 'spec', 'kooiman': 'spec'}
+TREK_AANDEEL = {'dier': 35, 'voet': 40, 'spec': 25}
+TREK_GEWICHT = {'slang': 1, 'scorp': 1, 'hyena': 1, 'bandiet': 2, 'chaser': 1, 'zweepman': 1, 'kruisboog': 2, 'schildman': 2, 'kooiman': 1}
+TREK_VANAF = {'kruisboog': 3, 'schildman': 3}
+
+
 def ronde_rij(n, start, erbij, versie, rnd):
-    """Zoals mpcRonde: start + (n-1) * erbij vijanden, elke soort even vaak (alles aan, Reinier uit)."""
-    soorten = [k for k in SIM if k != 'reinier']
-    rij = []
-    for _ in range(start + (n - 1) * erbij):
-        k = rnd.choice(soorten)
+    """Zoals mpcRonde: start + (n-1) * erbij vijanden, alles aan (Reinier uit), gewogen per rol, met de maxima."""
+    rolsom = {}
+    for k, r in TREK_ROL.items():
+        rolsom[r] = rolsom.get(r, 0) + TREK_GEWICHT[k]
+    kans = {k: TREK_AANDEEL[r] / 100 * TREK_GEWICHT[k] / rolsom[r] for k, r in TREK_ROL.items()}
+    tal, tel, rij = start + (n - 1) * erbij, {}, []
+    for _ in range(tal):
+        while True:
+            k = rnd.choices(list(kans), weights=list(kans.values()))[0]
+            if n < TREK_VANAF.get(k, 1):
+                continue
+            if k == 'kooiman' and tel.get(k, 0) >= (1 if n < 8 else 2):
+                continue
+            if k in ('kruisboog', 'schildman') and tel.get('kruisboog', 0) + tel.get('schildman', 0) >= max(1, tal // 4):
+                continue
+            break
+        tel[k] = tel.get(k, 0) + 1
         hard = k in MET_VAR and (versie == 'moeilijk' or (versie == 'beide' and rnd.random() < 0.5))
         rij.append(rnd.choice(SIM[k][1 if hard else 0]))
     return rij

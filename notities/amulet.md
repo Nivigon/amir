@@ -14,7 +14,8 @@ en `node tools/mptest.js --tassen --spelers 2` en `--shani --spelers 2` (Co-op).
 | --- | --- |
 | `s` | `'slang'` of `'schorpioen'`: welk amulet (het plaatje `SHANI_AM.item[s].img`) |
 | `b` | waaraan het gebonden is: `zwart` (Nightfang), `knock` (Moonwind Viper), `fosfor` (Stoneglow) of `schorpioen`; `null`: nog niet bij Shani geweest |
-| `n` | de teller (eigen kills), tot `WARD.doel` (12 slangen, 15 schorpioenen) |
+| `n` | de teller (eigen kills), tot `WARD.doel` (7 slangen, 7 schorpioenen; Tom 21-12-2026, was 12 en 15) |
+| `f` | alleen bij de Stoneglow: de losse kills; elke `WARD.fosforPer` (3, een groep) is een op de teller |
 | `w` | wakker (na het ritueel) |
 | `aan` | in het amuletvak (`INV_UITRUST`), anders in de tas |
 
@@ -81,7 +82,13 @@ gebonden, nog niet vol of wakker, als `wardSoortVan(wie)` de gebonden soort is (
 3 s, geen treffer van een gast). Een gast hoort zijn kill van de host: `tk` krijgt `ws` (de soort), `x` en `h`
 (`wardTel`). Per kill die telt een kleine sapdruppel (`wardDrupen`): het effect van Ardhi (`ardhiHeelTeken` met `p.k` =
 `WARD.drup.maat` en `p.kl` = `SHANI_AM.soort[b].kleur`, `ardhiDrupNu(kl)` kleurt de druppel), zonder leven, zachter
-(`WARD.drup.vol`). Vol: "The Serpent Ward has drunk enough. Bring it to Bibi Shani."
+(`WARD.drup.vol`). De Stoneglow komt in groepen van drie: pas elke derde kill telt (`st.f`, `WARD.fosforPer`), de
+druppel komt bij elke kill, en de uitleg zegt "7 packs of Stoneglows (three to a pack)". Vol: "The Serpent Ward has drunk
+enough. Bring it to Bibi Shani."
+
+In Survival komt de soort van een amulet dat laadt elke ronde zeker een keer (de amuletknikker, `wardLaadt`, `wardL`,
+`mpcWardLaden`), en kan hij in dit potje niet komen, dan zegt de uitleg dat (`wardKanLaden`): zie
+`notities/survival-trekking.md`.
 
 ## Wakker
 
