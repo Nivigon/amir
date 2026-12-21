@@ -23,9 +23,15 @@ Status (20-12-2026): ingebouwd. Kop in de HTML: `// de tas (de inventory, zie no
   (10) `TAS.breedMax` (5). Onder de speren de uitrusting (`INV_UITRUST`, `#invuitrust`, `invUitrustToon`): een vak per
   ding dat je draagt, in de stijl van de speerkaarten (`.invspeer.invuit`): de tas en het amulet (`notities/amulet.md`).
   Klik toont de uitleg (`invUit`, `invUitInfo`), en de knop als de regel er een heeft (`knop`, het amulet: Take off). Daaronder de telling
-  (`#invtel`). Op het tasje in de HUD (`#invknop`) staat dezelfde telling klein in de hoek, bezet van het totaal (`3/6`,
-  `#invteltje`, `invTelHud`, op verzoek 21-12-2026, zoals de rugzak in WoW), rood als hij vol is (`.vol`); `invTelHud`
-  loopt elk beeld vanuit `loop` maar raakt de pagina alleen als het getal verandert. Slepen is er niet (ook niet bij de speren): een gevonden tas zet je om met Equip.
+  (`#invtel`). Slepen is er niet (ook niet bij de speren): een gevonden tas zet je om met Equip.
+- **De menubalk** (op verzoek 21-12-2026, zoals de microbalk in WoW): rechtsonder een rij knoppen (`#menubalk`,
+  `MENUBALK`, `menuBalkMaak`, `.mbvak`), in de stijl van de actiebalk, alleen op een laptop. Nu een knop: de tas, met het
+  plaatje van je tas (`tasNu().img`, zonder tas het svg-tasje `INV_SVG`), de toets I in de hoek en bezet/totaal (`3/6`),
+  rood als hij vol is (`.vol`); een klik opent of sluit het tasscherm (`.open` zolang het open is). De balk ligt boven het
+  tasscherm (z-index 7) en is weg in de pauze, een ander menu, dood of gewonnen. `invTelHud` loopt elk beeld vanuit
+  `loop` maar raakt de pagina alleen als er iets veranderde. **Later komen hier de kaart, achievements en meer bij:** een
+  regel in `MENUBALK` (k, toets, img of svg, tel, vol, open, titel, klik). Op de telefoon blijft het tasje rechtsboven
+  (`#invknop`) met dezelfde telling klein in de hoek (`#invteltje`); op een laptop is dat tasje weg.
 - **Sandbox**, rij **Tas**: een knop per tas, Tas vol kalebassen, Pack gevonden (in je tas) en Pack op de grond, en de
   knoppen van het amulet (`notities/amulet.md`).
 
