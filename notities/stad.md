@@ -223,8 +223,8 @@ tot aan zijn knie.
   komt er dus gewoon voorlangs.
 - Wie op een dak achter de kartels staat, heeft geen schaduw (`stadAchterKanteel`): die ligt op het dak, en dat zie je
   niet. Eerst viel hij voor de voeten omlaag over de voorkant van de muur, onder de strook die `stadKanteelVoor`
-  overtekent, en leek hij door het steen te komen (Ishmul). Geldt voor Amir, de andere Amir, de bandiet, de baviaan, het
-  goudaapje en elke `zonEllips`. De daken en wat ervoor hangt rekent `stadKanteelMaten` een keer per beeld uit
+  overtekent, en leek hij door het steen te komen (Ishmul). Geldt voor Amir, de andere Amir, de bandiet, de baviaan en
+  elke `zonEllips`. De daken en wat ervoor hangt rekent `stadKanteelMaten` een keer per beeld uit
   (`stadKanteelZ`, leeg in `loop`); `stadKanteelVoor` gebruikt dezelfde maten.
 - De strook loopt 2 px onder de looplijn door, anders stak de onderste (afgeronde) rij van de voetzolen eronder uit, een
   streepje op de balkkoppen.

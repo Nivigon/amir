@@ -97,7 +97,7 @@ De soorten en hun twee versies (`MP_SOORTEN`):
 | schildbandiet | `niveau: 'makkelijk'` | normaal |
 | kooiman | de standaard-kooiman, zijn kooi breekt (`kooiKapotZet`, sinds 20-12-2026) | dezelfde |
 | kruisboogbandiet | zonder hoorn | met hoorn |
-| schorpioen, hyena, goudaapje, zweepman | een vinkje | |
+| schorpioen, hyena, zweepman | een vinkje | |
 
 Bazen (panter, baviaan, Nyundo, Murghtaan) staan er niet in (regel 12, en de opdrachtgever wil ze voorlopig uit).
 
@@ -231,7 +231,7 @@ de lobby staat dan in het staande stokframe.
 - **Rondes:** ronde 1 heeft `start` vijanden, elke ronde `erbij` meer, willekeurig uit de gekozen soorten (bij Both de helft
   van de keren de moeilijke). Ze druppelen binnen over een paar seconden, niet allemaal tegelijk. Tussen twee rondes `pauze`
   seconden met "Round N" in beeld; dan raap je je speren op.
-- **Waar ze vandaan komen:** dieren (slangen, schorpioen, hyena, goudaapje) alleen van de zijkant, over de grond. Mensen uit
+- **Waar ze vandaan komen:** dieren (slangen, schorpioen, hyena) alleen van de zijkant, over de grond. Mensen uit
   de deuren: beneden uit de deurgaten (`STAD_DEUR`), boven uit nieuwe deuren op de galerij (twee per huis, 401), en uit een
   deur hoog in het middenhuis met een klein balkon (optie B, alleen kruisboogschutters, hooguit 2 tegelijk; niet te bereiken,
   wel met een worp te raken). Boven staan er hooguit 5 tegelijk; daarna komen ze beneden. Een deur slaat open, de vijand stapt
@@ -254,7 +254,7 @@ de lobby staat dan in het staande stokframe.
 - **Het wapenrek:** een rek midden in het level met `rek` speren. Je draagt er hooguit 2 (1 in de hand, 1 op de rug),
   3 met het extra slot uit de winkel. Een speer uit het rek komt niet terug. Na elke winkel is het rek weer vol en heeft
   ieder zijn speren terug.
-- **Punten (teamtotaal):** slang, schorpioen, goudaapje, hyena 10; bandiet, zweepman 15; kooiman, kruisboog 20;
+- **Punten (teamtotaal):** slang, schorpioen, hyena 10; bandiet, zweepman 15; kooiman, kruisboog 20;
   schildbandiet 25; Reinier 150 (zie "Reinier in Survival"). De moeilijke versie 5 extra. Een multikill 10 extra per kill in de reeks.
 - **Eindscherm:** alleen het team: score, de ronde waarin het eindigde, tijd. Een highscore op het apparaat, per keuze van
   vijanden, en solo apart van een team (`amir.coopBest.solo.`, in de episode `.solo` achter de sleutel). Logt de speler
@@ -311,7 +311,7 @@ vlag van de host zelf (zijn wapen, zijn level): de stun van de stokken telde eer
 en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint niet met `mp` of `_`, want die gaan niet mee.
 
 - **De host denkt, de gast tekent.** De update-functies van de vijanden (`updateSnakes`, `updateBandieten` en de rest, met
-  `updateGoudapen` en `updateFosforSlangen`) zijn omwikkeld met `mpcUpdate`. Bij de gast doen ze niets. Bij de host splitst
+  `updateFosforSlangen`) zijn omwikkeld met `mpcUpdate`. Bij de gast doen ze niets. Bij de host splitst
   de wikkel de lijst in wie achter de host aan zit en wie achter de gast (`mpcDoel`: de dichtstbijzijnde levende Amir, met
   een marge `MPC.wissel` zodat hij niet heen en weer wisselt), draait de functie voor de eerste groep gewoon en voor de tweede
   met de stand van de gast in `world`, `ph`, `dead`, `invuln`, `lives`, `facing`, `duckT`, `duckShare` (`mpcWisselIn`/`Uit`).
@@ -332,12 +332,12 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   in plaats van 12,5 (27-11-2026). Geprobeerd en weer weggehaald: de buffer de echte gaten tussen berichten laten meetellen.
   Dat maakte het beeld 40 tot 50 ms later en `tools/mptest.js --hostfps 25,30` toonde geen winst (de afwijking schommelt per
   run van 0,5 tot 5 px, ook in de oude code). Kogels, dolken en gif (`los` in `MPC_LIJSTEN`) komen een keer over en vliegen daarna bij de gast
-  zelf, zodat ze hem ook raken; komt er een bij hem neer, dan komt hij niet terug (`losWeg`). De goudaapjes rekenen in
-  `bavKlok`: hun tijden schuiven bij de gast mee met het verschil tussen de klokken (`MPC_GAAP_TIJD`), want zijn eigen
-  `bavKlok` meet ook de tik van zijn speer.
+  zelf, zodat ze hem ook raken; komt er een bij hem neer, dan komt hij niet terug (`losWeg`). Wat in `bavKlok` rekent
+  (`fcOpenTot`) schuift bij de gast mee met het verschil tussen de klokken, want zijn eigen `bavKlok` meet ook de tik
+  van zijn speer.
 - **Wie raakt wie.** Het tekenblok van de gast tekent de vijanden met de gewone code, en die kijkt ook of een vijand de gast
   raakt (zoals in PvP beslist het slachtoffer). De hit-functies (`enemyTakeHit`, `hitBandiet`, `hitSchildman`, ...,
-  `gaapDood`, `MPC_HIT`) zijn bij de gast een doorgeefluik (`mpcHitDoor`): ze sturen `mh` met de lijst en de id, hooguit een
+  `MPC_HIT`) zijn bij de gast een doorgeefluik (`mpcHitDoor`): ze sturen `mh` met de lijst en de id, hooguit een
   keer per `MPC.dubbel`. Zelf doen ze alleen wat de gast meteen moet voelen (`pvpRaakLokaal`): een witte flits, het geluid
   van een speer in vlees en een korte hitstop; de schade komt van de host. De host roept de echte functie aan met de stand van de gast in de globalen
   (`mpcTrefferVanGast`), voor een slang of schorpioen de uitgeschreven dood uit het tekenblok (`mpcInlineDood`).
@@ -1548,7 +1548,7 @@ Op verzoek van de opdrachtgever:
   heen dwarrelen (`in`). De plek kiest de dode zelf (`bnZelfDoel`): `ver` weg van de dichtstbijzijnde vijand (anders naar een
   levende teamgenoot), binnen de wanden, niet in een ravijn, op `terrainH`; hij gaat mee in het bericht (`tx`, `th`).
 - **De bol houdt alles buiten** (`bnSchild`, elke stap in `bnStap`, voor elke bol die loopt). `bnBolWereld` rekent de bol om
-  naar de wereld (x 1:1, hoogte gedeeld door de schaal). Een vijand uit `straatVijanden()` en `goudapen` met zijn voeten in de
+  naar de wereld (x 1:1, hoogte gedeeld door de schaal). Een vijand uit `straatVijanden()` met zijn voeten in de
   bol schuift terug naar de rand en zijn `knock` naar binnen vervalt (alleen bij de host, die de vijanden bestuurt). Een
   kruisboogbout, dolk of gifbal die erin vliegt houdt op aan de rand met een rimpeling (`bnTik`), ook bij een gast,
   want die vliegen daar zelf. De blazer was al onkwetsbaar in de bol.

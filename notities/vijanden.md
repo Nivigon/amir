@@ -21,7 +21,6 @@ De regels voor wat jij mag neerzetten staan in `notities/regels.md` (regel 7, 12
 | kooiman | `duel` en `kapot` in de spawn | notities/velden.md, notities/kooiman-baas.md (concept), notities/kooiman-bang.md (de kooi breekt) |
 | kruisboogbandiet | `KRB`, `KRB_HOORN` | geen eigen notitie (zie notities/index.md) |
 | zweepman | `ZWM`, `ZWM2` | notities/zweepman.md |
-| goudaapje | `GAAP` | notities/goudaapje.md |
 | Jasusi, de spion | `JAS`, `RAID_JAS` | notities/spion.md |
 
 ## Elites
