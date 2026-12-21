@@ -635,6 +635,8 @@
   @keyframes wcPijl{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
   @keyframes wcPijlL{0%,100%{transform:translateX(14px)}50%{transform:translateX(-14px)}}
   /* de klok van Kivuli (kivKlokToon): bovenin, voor iedereen dezelfde 45 s */
+  /* een venster open (de inventory, het amulet, Kovu, de keuzemenu's): dat staat altijd voor het bord en de tekst van Co-op (Tom, 21-12-2026) */
+  body:has(:is(#invui,#wardui,#kovuui,#kistui,#wardkeus,#patkeus,#praatkeus).on) :is(#wcbord,#kivklok,#pvphud:not(:has(#mpeind.on))){z-index:4}
   #kivklok{position:fixed;left:50%;top:188px;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:8px;padding:4px 12px 4px 5px;border-radius:20px;background:rgba(28,16,8,.62);color:#f3dfb4;font:20px 'Bree Serif',Georgia,serif;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4)}
   #kivklok.on{display:flex}
   #kivklok i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px #3a2414}
@@ -1492,6 +1494,7 @@
   .invspeer.stok{height:72px}
   .invspeer.stok img{max-height:38px;width:auto;max-width:96px}
   /* het venster van Kovu als hij voor het eerst in je hand komt (kovuUitleg) */
+  body.skiphint #wcbord{visibility:hidden}   /* zolang Enter: Skip er staat (skipHintTeken) */
   #kovuui{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,12,6,.62);z-index:7}
   #kovuui.on{display:flex}
   #kovuui .invdoos{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 30px;border-radius:14px;max-width:min(560px,92vw);
@@ -3189,6 +3192,7 @@
         <button data-raid="tentsmal" title="de smalle eenpersoonstent als decor, de ingang op de rechterzijkant (RAID.stuk.tentsmal)">Small tent</button>
         <button id="sbpoortklap" title="een klap op de poort van de wal: een leven eraf (zeven), de plaat volgt de levens (RAID.poort)">Gate hit</button>
         <button id="sbpoortkapot" title="de poort kapot: de gang door de wal is open, de voorkant vervaagt als je erin staat">Gate broken</button>
+        <button id="sbpoortlos" title="de poort open voor de spelers, zoals na de markt van The Raid, en weer dicht (raidPoortLos)">Gate open/close</button>
         <button id="sbpoortheel" title="de poort weer heel, zeven levens">Gate whole</button>
         <button id="sbkeirol" title="de kei voor de linkeropening van de spawnrots rolt weg; nog een klik legt hem terug (RAID.kei)">Boulder roll</button>
         <button id="sbtentflap" title="de flap van de tent slaat open, zoals als er een bandiet uitkomt (RAID.tent)">Tent flap</button>
@@ -12059,7 +12063,7 @@ function raidLeg(){
       const lr = raidLR(q, S, t.l, t.r, raidSc), h = Math.round((S.grond - t.y) * ky);
       // de poort kapot: de wal wordt een zwevende laag boven de gang, je loopt eronder door en er nog steeds op
       const onder = S.gang ? Math.round((S.grond - S.gang.plafond) * ky) : 0;
-      if (S.gang && q.hp === 0) level.zwevers.push({ ...lr, h, onder, look: 'geen', rd: true });
+      if (S.gang && (q.hp === 0 || q.los)) level.zwevers.push({ ...lr, h, onder, look: 'geen', rd: true });
       else if (S.gang && S.gang.binnen > t.l && S.gang.binnen < t.r){
         // de poort dicht: de gang is begaanbaar tot de planken, alleen de poort zelf (binnen tot de rand) is een blok
         level.zwevers.push({ ...raidLR(q, S, t.l, S.gang.binnen, raidSc), h, onder, look: 'geen', rd: true });
@@ -12114,7 +12118,7 @@ function raidReset(){
   for (const q of (level && level.raid) || []){       // de stand van een stuk: weer zoals in de leveldefinitie
     if (!('_kei0' in q)) q._kei0 = q.kei;
     q.kei = q._kei0; q.keiT = null;
-    q.hp = RAID.stuk[q.k] && RAID.stuk[q.k].poort ? raidMax(q) : undefined; q.inv = 0; q._vaag = 0; q.gangGezien = false; q.raakT = 0; q.alarmT = undefined;
+    q.hp = RAID.stuk[q.k] && RAID.stuk[q.k].poort ? raidMax(q) : undefined; q.inv = 0; q._vaag = 0; q.gangGezien = false; q.los = false; q._los = 0; q.raakT = 0; q.alarmT = undefined;
     q.openT = 0; q._o = q.open ? 1 : 0;
   }
   if (level && level.raid && level.raid.length) raidLaad(level);
@@ -12170,7 +12174,10 @@ function raidTeken(groundY, scale, cx, laag, naDecor){   // naDecor: de stukken 
       // met de poort dicht alleen tot de binnenkant van de planken, zodat de poort zelf blijft staan
       if (L.als === 'poort' && S.gang){ const g = raidImgs[S.dir + S.gang.src]; if (imgReady(g)){
         if (q.hp === 0) ctx.drawImage(raidKlein(g, w), x0, y0, w, h);
-        else { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, S.gang.binnen * k, h); ctx.clip(); ctx.drawImage(raidKlein(g, w), x0, y0, w, h); ctx.restore(); }
+        else {
+          ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, S.gang.binnen * k, h); ctx.clip(); ctx.drawImage(raidKlein(g, w), x0, y0, w, h); ctx.restore();
+          if (q._los > 0){ ctx.save(); ctx.globalAlpha = q._los; ctx.beginPath(); ctx.rect(x0 + S.gang.binnen * k, y0, w - S.gang.binnen * k, h); ctx.clip(); ctx.drawImage(raidKlein(g, w), x0, y0, w, h); ctx.restore(); }   // na de markt: ook achter de planken (raidPoortLos)
+        }
       } }
     }
     // de grondstroken van alle lagen samen (ook de treden en de kar: daar mag geen pol of strooisel over vallen); een pol
@@ -12279,6 +12286,11 @@ function raidVoorkant(q, S, sx, top, k){
   if (f < 1){ ctx.globalAlpha = 1 - f; ctx.drawImage(raidKlein(im, w), x0, y0, w, h); }
   if (f > 0 && imgReady(ven)){ ctx.globalAlpha = f; ctx.drawImage(raidKlein(raidVaagBeeld(im, ven), w), x0, y0, w, h); }
   ctx.restore();
+  if (q.hp > 0 && q._los > 0 && imgReady(ven)){       // na de markt: de planken doorzichtig voor de personages (raidPoortLos)
+    ctx.save(); ctx.globalAlpha = q._los;
+    ctx.beginPath(); ctx.rect(x0 + eind * k, y0 + S.gang.voorVan * k, (S.poort.x - eind) * k, h); ctx.clip();
+    ctx.drawImage(raidKlein(raidVaagBeeld(im, ven), w), x0, y0, w, h); ctx.restore();
+  }
 }
 // de staken op de borstwering voor de personages: hetzelfde stuk van de plaat van de poort, nog een keer, binnen S.staken
 function raidStaken(q, S, sx, top, k){
@@ -12445,7 +12457,7 @@ function raidPijlStap(dt){
     raidPijl.geteld = stadVeerT; raidPijl.n++;
   }
   const q = raidWal(), A = CHAR_H * nowScale(), d = (world - p.wandX) / A;
-  const doel = raidPijl.n < R.keer && q && q.hp > 0 && !dead && !raidPijl.boven && d > -R.bij[0] && d < R.bij[1] ? 1 : 0;
+  const doel = raidPijl.n < R.keer && q && q.hp > 0 && !q.los && !dead && !raidPijl.boven && d > -R.bij[0] && d < R.bij[1] ? 1 : 0;
   raidPijl.a = doel > raidPijl.a ? Math.min(1, raidPijl.a + dt * R.aanV) : Math.max(0, raidPijl.a - dt * R.aanV);
   if (raidPijl.a <= 0) raidPijl.s = raidPijl.stap;  // onzichtbaar: meteen op zijn plek
   else raidPijl.s = raidPijl.stap > raidPijl.s ? Math.min(raidPijl.stap, raidPijl.s + dt * R.schuifV) : Math.max(raidPijl.stap, raidPijl.s - dt * R.schuifV);
@@ -12490,7 +12502,7 @@ function raidPoortX(q){ const S = RAID.stuk[q.k]; return raidWx(q, S, S.poort.x,
 let raidDoorSch = null;
 function raidDoorZet(cx){
   raidDoorSch = null;
-  const q = level && level.raid && level.raid.length && raidWal(); if (!q || !(q.hp > 0)) return;
+  const q = level && level.raid && level.raid.length && raidWal(); if (!q || !(q.hp > 0) || q.los) return;
   const S = RAID.stuk.wal, sc = nowScale();
   raidDoorSch = { x: cx + (raidWx(q, S, S.poort.mid, sc) - world), r: RAID.poort.door * CHAR_H * sc };
 }
@@ -12535,7 +12547,8 @@ function raidAnimStap(dt){
     if (S && S.gang){
       // een spion die de poort van binnenuit saboteert: vanaf dan is de gang voor iedereen zichtbaar (gangGezien)
       if (!q.gangGezien && q.hp > 0 && jasusis.some(j => j.state === 'sabo' && j.saboK === 'wal')) q.gangGezien = true;
-      const doel = q.gangGezien || raidInGang(q, S) ? 1 : 0;
+      const doel = q.gangGezien || q.los || raidInGang(q, S) ? 1 : 0;
+      q._los = q.los ? Math.min(1, (q._los || 0) + dt * RAID.poort.vaagV) : Math.max(0, (q._los || 0) - dt * RAID.poort.vaagV);
       q._vaag = doel > (q._vaag || 0) ? Math.min(1, (q._vaag || 0) + dt * RAID.poort.vaagV) : Math.max(0, (q._vaag || 0) - dt * RAID.poort.vaagV);
     }
   }
@@ -12585,6 +12598,7 @@ function raidPoortZet(n, q){
   const S = RAID.stuk[q.k], M = raidMax(q), oud = q.hp == null ? M : q.hp;
   n = Math.max(0, Math.min(M, n));
   q.hp = n;
+  if (n === 0) q.los = false;                        // kapot is al open
   if (n < oud) q.raakT = performance.now();          // voor het bord midden bovenaan: UNDER ATTACK (RDOEL)
   const x = raidWx(q, S, S.poort.x, nowScale()), naar = q.f ? -1 : 1;
   if (n < oud){
@@ -12593,11 +12607,27 @@ function raidPoortZet(n, q){
   }
   if ((oud === 0) !== (n === 0)) raidLeg();          // kapot of weer heel: de botsing van de wal verandert
 }
-// de stand van de poort en de kei over de lijn (in 'cs'), voor wie een bericht miste
+// Na de markt van The Raid staat een poort die nog niet kapot is open voor de spelers (Tom, 21-12-2026): je loopt er
+// onderdoor het dorp uit in plaats van over de wal, en hij is doorzichtig. Zodra de eerste vijand van de ronde komt
+// (mpcSpawn, bij de host, bericht 'rlos') gaat hij dicht. Ieder zet hem zelf open als de markt dichtgaat (rmDicht). Zijn
+// levens veranderen niet. Wie bij het dichtgaan tussen de planken staat schuift naar de dichtstbijzijnde kant, net als een
+// speer die daar ligt
+function raidPoortLos(aan){
+  const q = raidWal(); if (!q || !!q.los === !!aan || (aan && !(q.hp > 0))) return;
+  q.los = !!aan; raidLeg();
+  if (aan) return;
+  const B = raidPoortBlok(); if (!B) return;
+  const S = RAID.stuk.wal, onder = (S.grond - S.gang.plafond) * RAID_KY(), half = (PLAYER_HALF_W + 0.08) * CHAR_H * nowScale();
+  const uit = x => x > B.l - half && x < B.r + half ? (x < (B.l + B.r) / 2 ? B.l - half : B.r + half) : x;
+  if (!dead && ph < onder) world = uit(world);
+  if (spearX != null && (spearH || 0) < onder) spearX = uit(spearX);
+}
+// de stand van de poort en de kei over de lijn (in 'cs'), voor wie een bericht miste; het vierde getal: 1 als er
+// gevochten wordt, dan hoort de poort dicht te zijn (raidPoortLos)
 function raidNetUit(){
   const q = raidWal(), r = raidStukken('rots')[0], h = raidHuis();
   if (!q && !r && !h) return undefined;
-  return [q ? q.hp : -1, r && (r.kei === 'gerold' || r.keiT != null) ? 1 : 0, h ? h.hp : -1];
+  return [q ? q.hp : -1, r && (r.kei === 'gerold' || r.keiT != null) ? 1 : 0, h ? h.hp : -1, pvp && pvp.coop && pvp.coop.fase === 'golf' && !(q && q.los) ? 1 : 0];
 }
 function raidNetIn(a){
   if (!Array.isArray(a)) return;
@@ -12605,6 +12635,7 @@ function raidNetIn(a){
   if (q && a[0] >= 0 && a[0] !== q.hp) raidPoortZet(a[0]);
   if (h && a[2] >= 0 && a[2] !== h.hp) raidPoortZet(a[2], h);
   if (a[1]) raidKeiRol(true, true);
+  if (a[3]) raidPoortLos(false);
 }
 // Co-op, bij de host, aan het begin van elke ronde: in ronde RAID.kei.ronde rolt de kei weg, en de lege kooien zijn weer vol
 function raidRonde(n){
@@ -23962,7 +23993,7 @@ function bavFocusX(p){
 }
 // de entree van de bandiet-arena: Amir staat vast en kijkt toe terwijl de garde hem opmerken, tot het gevecht vrij is
 const arenaIntroVast = () => { const A = arenaAap; return !!(A && A.ban && A.fase === 'intro'); };
-const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast() || dazedVast() || reinaBangNu() || wachtGalVast() || mtVast();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
+const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast() || dazedVast() || reinaBangNu() || wachtGalVast() || mtVast() || shaniAmVast();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
 // het gevecht in de tekenlus, na de andere vijanden: raakt zijn bek Amir, en raakt Amir hem
 function bavGevecht({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, valRaakt, attacking, hitBy }){
   const b = level && level.baviaan, r = b && bavRust.get(b), g = b && bavGeo.get(b);
@@ -36626,6 +36657,7 @@ addEventListener('keydown', e => {
     if (/^[1-4]$/.test(e.key)){ e.preventDefault(); buitPak(buitUI, +e.key - 1); return; }
   }
   if (!e.repeat && wardKeusToets(e)) return;     // het keuzemenu van de Serpent Ward bij Shani (WARD): 1-3, Escape
+  if (shaniAmToets(e)) return;                   // het amulet bij Bibi Shani: je staat stil, Enter slaat over (SHANI_AM)
   if (!e.repeat && patKeusToets(e)) return;      // het menu bij de wacht van de markt van The Raid (PATROUILLE): 1-3, Escape
   if (!e.repeat && praatKeusToets(e)) return;    // het praatkeuzemenu (PRAATKEUS): 1, 2, Escape of E sluit
   if (invUIAan){                                 // de inventory: Escape of I sluit hem, 1, 2 en 3 koppelen, de rest doet niets
@@ -46266,16 +46298,24 @@ function dukaKovuSkipHost(p){
   M.fase = 'rust'; M.flip = true; M.anim = 'idle'; M.t = 0; M.klok = winkelRnd(WINKEL.man.rust[0], WINKEL.man.rust[1]);
   if (dukaKovuSb) dukaKovuSb.wacht = DKOVU.rust;
 }
-// de hint rechtsonder zolang je mag overslaan
-function dukaKovuSkipTeken(){
-  if (!dukaKovuSkipMag()) return;
-  const W = ctx.canvas.width, H = ctx.canvas.height;
-  const fs = Math.round(Math.max(14, H * 0.024));
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.font = '700 ' + fs + 'px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-  ctx.globalAlpha = 0.55 + 0.25 * Math.sin(performance.now() / 400);
-  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText('Enter: skip', W - fs * 1.2 + 1, H - fs * 1.2 + 1);
-  ctx.fillStyle = '#f2e8d5'; ctx.fillText('Enter: skip', W - fs * 1.2, H - fs * 1.2);
+// ---- de hint bij het overslaan van een reeks (Kovu en het amulet van Bibi Shani) ----
+// midden boven de personages (onderin zitten de actiebalk en de buffs) een donkere balk met een getekende Enter-toets en Skip, zolang je mag overslaan (Tom, 21-12-2026)
+let skipHintAan = false;
+function skipHintTeken(){
+  const mag = dukaKovuSkipMag() || shaniAmSkipMag();
+  if (mag !== skipHintAan){ skipHintAan = mag; document.body.classList.toggle('skiphint', mag); }   // het bord van Co-op (#wcbord) staat op dezelfde plek: even weg
+  if (!mag) return;
+  const W = ctx.canvas.width, H = ctx.canvas.height, fs = Math.round(Math.max(15, H * 0.025)), puls = 0.5 + 0.5 * Math.sin(performance.now() / 400);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  ctx.font = '700 ' + fs + 'px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const tk = ctx.measureText('Enter').width + fs * 1.1, ts = ctx.measureText('Skip').width, gat = fs * 0.55, pad = fs * 0.7;
+  const b = pad * 2 + tk + gat + ts, h = fs * 2.3, x = (W - b) / 2, y = H * 0.27 - h / 2, my = y + h / 2, kh = fs * 1.5;
+  ctx.fillStyle = 'rgba(24,15,8,0.82)'; ctx.beginPath(); ctx.roundRect(x, y, b, h, fs * 0.5); ctx.fill();
+  ctx.strokeStyle = 'rgba(240,192,112,' + (0.45 + 0.5 * puls).toFixed(3) + ')'; ctx.lineWidth = Math.max(2, fs * 0.08); ctx.stroke();
+  ctx.fillStyle = '#a98a5c'; ctx.beginPath(); ctx.roundRect(x + pad, my - kh / 2 + fs * 0.12, tk, kh, fs * 0.28); ctx.fill();   // de zijkant van de toets
+  ctx.fillStyle = '#f2e8d5'; ctx.beginPath(); ctx.roundRect(x + pad, my - kh / 2 - fs * 0.04, tk, kh, fs * 0.28); ctx.fill();
+  ctx.fillStyle = '#2a1a0e'; ctx.fillText('Enter', x + pad + fs * 0.55, my);
+  ctx.fillStyle = '#f2e8d5'; ctx.fillText('Skip', x + pad + tk + gat, my);
   ctx.restore();
 }
 // alvast laden zodra ik de bijl heb (oppakken, of de winkel in), en als gast de host ook laten laden: anders begint het
@@ -46998,7 +47038,6 @@ function binnenNa(groundY, scale, cx){
   dukaKovuDonkerNa(G, groundY, scale, cx);             // Duka en Kovu: de kamer donker met een warme poel rond Duka (zie "Duka en Kovu: de sfeer")
   dukaKovuLevenNa();                                   // en de groene gloed als het leven in Kovu terugkomt
   if (dukaKovuVlucht || dukaKovuVangst.length) dukaKovuVluchtTeken(groundY, scale, cx);
-  dukaKovuSkipTeken();                                 // Enter: skip, voor wie Kovu krijgt   // Duka en Kovu: de overhandiging, over het donker heen
   wkkNaTeken();                                         // de winkel als kamer: bordjes, labels en het gekozen ding over het schemer heen (WKK)
   if (E && (E.soort === 'winkel' || E.soort === 'kivuli' || E.soort === 'bijl')) handelTeken(E, groundY, scale, cx);   // bij een verkoper: "[E] Trade"
   else { praatSinds('handel', false); if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false); }
@@ -49907,6 +49946,7 @@ const SHANI_AM = {
   soort: { zwart: { item: 'slang', kleur: [215, 200, 185] }, knock: { item: 'slang', kleur: [120, 235, 215] },
            fosfor: { item: 'slang', kleur: [175, 240, 70] }, schorpioen: { item: 'schorpioen', kleur: [240, 175, 80] } },
   maat: 1.5,          // de hanger zo breed als het groen keer dit (dekt de rand van het groen)
+  skipNa: 0.5, vastMax: 60,   // Enter slaat over na zoveel s; na zoveel s laat het stilstaan los (shaniAmVast)
   xf: 0.35,           // de crossfade tussen haar rusthouding en de houding amulet (er is nog geen clip voor)
   praat1: 2.6, praat2: 3.0,   // zo lang (s) praat ze voor en na het bestuderen
   los: 35,            // op dit beeld van het ritueel laat ze het los (beeld 36 is een sprong van Grok)
@@ -49944,7 +49984,7 @@ function shaniAmulet(soort, modus, o = {}){
   shaniLaad(); shaniAmLaad(); shaniStemLaad();
   const van = o.van != null && pvp && o.van !== pvp.mij ? o.van : null;
   shani.am = { soort, modus, rit: modus === 'vol', stap: 'laad', t: 3, inHand: false, los: false, V: null, vang: [], gezien: false, brom: null,
-               mijn: !!o.mijn, kies: !!o.kies, gekozen: null, van, wacht: 0 };
+               mijn: !!o.mijn, kies: !!o.kies, gekozen: null, van, wacht: 0, duur: 0 };
 }
 // de reeks afbreken (geen keuze bij de slang): het amulet vliegt terug, zij naar rust
 function shaniAmAf(){
@@ -49952,6 +49992,50 @@ function shaniAmAf(){
   M.binden = false; M.kies = false; M.rit = false;
   if (M.inHand){ M.stap = 'terug'; shaniAmVlieg(false); } else M.stap = 'terug';
   shani.na = 'idle';
+}
+// ---- het amulet: stilstaan en overslaan ----
+// Wie het amulet geeft staat stil tot het weer bij hem is (amirVast, en de toetsen: shaniAmToets), en kan de reeks met Enter
+// overslaan zodra hij SHANI_AM.skipNa s loopt (Tom, 21-12-2026). Bij de slang die nog niet gebonden is springt Enter naar het
+// keuzemenu; daarna, en bij de andere reeksen, is hij meteen klaar: gebonden of wakker. Teamgenoten die meekijken staan niet
+// vast; hun reeks springt mee ('shamSkip'). Vangnet: na SHANI_AM.vastMax s (zonder het menu) laat hij los
+function shaniAmVast(){
+  const M = shani.am; if (!M || !M.mijn || !shani.plek || dead) return false;
+  if ((M.stap === 'terug' || M.stap === 'na') && !M.V) return false;   // het is terug
+  return M.duur < SHANI_AM.vastMax;
+}
+function shaniAmSkipMag(){
+  const M = shani.am;
+  return !!(running && shaniAmVast() && M.stap !== 'laad' && M.stap !== 'terug' && !wardKeusAan && M.duur > SHANI_AM.skipNa);
+}
+function shaniAmSkip(){
+  if (!shaniAmSkipMag()) return;
+  if (mpCoopAan()) pvpZend({ t: 'shamSkip' });
+  shaniAmSpring();
+}
+function shaniAmSpring(){
+  const M = shani.am; if (!M) return;
+  if (shaniPraatNu()){ try { shaniStemNu.pause(); } catch (e) {} }
+  if (M.brom){ M.brom.stop(); M.brom = null; }
+  shani.zegT = 0;
+  if (M.modus === 'eerst' && M.kies && !M.gekozen){   // de slang: naar het keuzemenu
+    M.V = null; M.inHand = true; M.stap = 'praat2'; M.t = 0; M.binden = true; shani.na = 'amPraat';
+    return;
+  }
+  if (M.mijn && M.modus === 'eerst' && SHANI_AM.soort[M.soort].item === 'schorpioen') wardBind('schorpioen');
+  if (M.rit){
+    shaniAmTing(0.6);
+    if (M.van == null) flashHint('You receive the ' + shaniAmItem().naam, 3400);
+    if (M.mijn) wardWakker();
+  }
+  shani.am = null; shani.na = 'idle'; shani.staanT = Math.max(shani.staanT, 1.5);
+}
+// de toetsen zolang je vaststaat: Enter slaat over, Escape (pauze) en typen gaan door, de rest doet niets
+function shaniAmToets(e){
+  if (paused || typing(e) || !shaniAmVast() || e.key === 'Escape') return false;
+  if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key)) return false;   // de browser en de meters
+  e.preventDefault();
+  if (e.key === 'Enter' && !e.repeat) shaniAmSkip();
+  return true;
 }
 function shaniAmKlaar(){ return !!SHANI_AM.data && ['amPraat', 'amStudeer', 'amRitueel'].every(k => shaniVarLaad(k)) && imgReady(shaniAmItem().im); }
 function shaniAmItem(){ return SHANI_AM.item[SHANI_AM.soort[shani.am.soort].item]; }
@@ -49974,6 +50058,7 @@ function shaniAmVlieg(naarShani){
 }
 function shaniAmStap(dt){
   const M = shani.am, Z = SHANI_AM.vlucht;
+  if (!wardKeusAan) M.duur += dt;                    // hoe lang de reeks loopt (shaniAmVast, shaniAmSkipMag)
   // de vlucht en de vang-flitsen
   if (M.V){
     M.V.t += dt;
@@ -84415,6 +84500,7 @@ function loop(now){
     exeVignetTeken();                               // de rode waas op het splijten van de executie
     mentorWolkTeken();                              // de tekstwolk van de mentor (tutorial), en de fade na een val
     jasWijsTeken();                                 // de pijl aan de schermrand naar een spion die saboteert of steelt (The Raid)
+    skipHintTeken();                                // Enter: Skip, bij Duka en Kovu en bij het amulet van Bibi Shani
     drawMuurE(camSwap !== null ? camSwap : world);   // voor de open rotsdeur of de houten uitgang: Press E
   }
   ctx.restore();
@@ -95932,6 +96018,7 @@ function sbRaidStuk(k){ if (!raidStukken(k).length) sbRaid(k); return raidStukke
 document.getElementById('sbpoortklap').onclick = () => { sbRaidStuk('wal'); raidPoortRaak(true); cv.focus(); };
 document.getElementById('sbpoortkapot').onclick = () => { sbRaidStuk('wal'); raidPoortZet(0); cv.focus(); };
 document.getElementById('sbpoortheel').onclick = () => { sbRaidStuk('wal'); raidPoortZet(RAID.poort.levens); cv.focus(); };
+document.getElementById('sbpoortlos').onclick = () => { raidPoortLos(!sbRaidStuk('wal').los); cv.focus(); };
 document.getElementById('sbkeirol').onclick = () => {
   const q = sbRaidStuk('rots');
   if (q.kei === 'gerold'){ q.kei = undefined; q.keiT = null; } else raidKeiRol(true);
@@ -97745,7 +97832,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop', 'shamSkip']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -102236,6 +102323,7 @@ function mpcRijVolgende(rij){
 // een vijand erbij: een dier van de zijkant, een mens uit een deur (een kruisboog liefst op het balkon)
 function mpcSpawn(sp){
   if (sp.k === 'reinier' && mpcReiLeeft()) return;   // de grendel: nooit twee Reiniers tegelijk, ook niet als de rij er per ongeluk twee had
+  if (level.raid && raidWal() && raidWal().los){ raidPoortLos(false); pvpZend({ t: 'rlos' }); }   // The Raid: de eerste vijand komt, de poort gaat dicht
   const K = mpcKaart(), dier = MPC_DIER.has(sp.k), vast = dier ? K.dierKant : K.mensKant;
   const lev = mpcLevend(), kant = vast || (Math.random() < 0.5 ? -1 : 1);
   const rechts = cliffAt().wall - 220, links = endWall() + 220;
@@ -102935,6 +103023,7 @@ function mpCoopOntvang(m){
   if (m.t === 'ton'){ if (!tonnen.some(t => t.mpId === m.d.id)) mpcTonZet(m.d, true); return true; }
   if (m.t === 'tkal'){ if (!pvp.host) tempelKalebasZet(m.i); return true; }      // de host legde een kalebas op het altaar (TEMPEL)
   if (m.t === 'dzo'){ if (pvp.host){ DSV.net[m.p] = !!m.a; if (m.a) DSV.ooit = true; } return true; }     // een designer-gast: de poort en het huis onsterfelijk (DSV); dan telt het potje ook bij de host niet voor de highscores
+  if (m.t === 'rlos'){ if (!pvp.host) raidPoortLos(false); return true; }   // de eerste vijand na de markt: de poort van The Raid gaat dicht
   if (m.t === 'rpoort'){ if (!pvp.host) raidPoortZet(m.n, m.k === 'huis' ? raidHuis() : raidWal()); return true; }    // een klap op de poort of de deur van het huis van The Raid (RAID)
   if (m.t === 'rkei'){ if (!pvp.host) raidKeiRol(true); return true; }       // de kei rolt weg
   if (m.t === 'rtent'){ if (!pvp.host) raidTentOpen(m.i, true); return true; }   // er komt iemand uit een tent
@@ -103008,6 +103097,7 @@ function mpCoopOntvang(m){
   if (m.t === 'shani'){ if (!pvp.host) shaniNetIn(m); return true; }   // waar Bibi Shani is (SHANI, de host beslist)
   if (m.t === 'sham'){ wardShaniNet(m); return true; }                // een teamgenoot geeft Shani zijn amulet (WARD): de reeks
   if (m.t === 'shamKeus'){ const M = shani.am; if (M && M.van === m.p && M.kies && !M.gekozen){ M.gekozen = m.s; M.soort = m.s; } return true; }   // hij koos de slang
+  if (m.t === 'shamSkip'){ if (shani.am && shani.am.van === m.p) shaniAmSpring(); return true; }   // hij slaat de reeks over
   if (m.t === 'shamStop'){ if (shani.am && shani.am.van === m.p) shaniAmAf(); return true; }   // hij koos niet
   if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
@@ -104164,6 +104254,7 @@ function rmOpen(wasDood){
 function rmDicht(){
   const C = pvp && pvp.coop; if (!C) return;
   C.rm = null; rmZeg = null; patKeusDicht();
+  raidPoortLos(true);                                // de poort open voor de spelers tot de eerste vijand komt
   if (pvp.host) C.rmNa = true;
   const b = binnenBij(world);
   if (b && !dead){
