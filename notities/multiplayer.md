@@ -960,6 +960,9 @@ een van de twee; de bres ligt er al bij binnenkomst en blijft de hele ronde. Voo
 beneden is alleen decor. Gebakken met `tools/arena_bres_bak.py` uit een Grok-edit van een uitsnede van `achter4_leeg.webp`
 (x 1120-1710, y 380-1144). Let op: op `achter4.webp` (met publiek) staan twee mensen precies op die plek; de laag past op de lege
 plaat, met publiek moeten die twee daar weg. Nog te bouwen: het gat in de dunne vloer (`arnVloerDun`), de lift, de keuze per ronde.
+Van elke bres is er ook een versie zonder het puin aan de voet (`bres1_kaal.webp`, `bres2_kaal.webp`, een Grok-edit van dezelfde bres)
+en het puin als eigen laag (`bres1_puin.webp`, `bres2_puin.webp`): kaal plus puin is weer de hele bres. Zo kan het puin later los
+komen, met interactie (Tom, 22-12-2026). Plekken in `arena.json` onder `bressen` (`kaal`, `puin`).
 
 **Testen:** `node tools/mptest.js --arena --spelers 2 --cb` (met `--shots map` schermafdrukken van het bord, de wacht, de poort, de
 rondes, de sprong van de chasers en de terugkeer). `--cb` is het Chromebook-profiel: zonder liepen twee vensters op een machine
