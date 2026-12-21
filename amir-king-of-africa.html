@@ -53583,30 +53583,67 @@ function losTasGeef(id, p){
   losTasWeg(id); if (mpCoopAan()) pvpZend({ t: 'ltasPak', id });
   if (p === mij) losTasKrijg(t.d); else pvpZendAan(p, { t: 'ltasJij', d: t.d || 0 });
 }
+// van ver te zien (Tom, 21-12-2026): het ding zweeft en deint, met een gloed, een lichtstraal omhoog en opstijgende vonkjes
+// in zijn kleur. Alles verlopen en een gebakken straal (geen filters). Maten in Amir; het wolkje deint niet mee
+const DROPLICHT = { zweef: 0.13, dein: 0.035, tempo: 2.1, gloed: 0.42, sterk: 0.75, straal: { h: 1.7, w: 0.4, sterk: 0.62 }, vonk: 7 };
+const dropStralen = {};                               // per kleur een keer gebakken
+function dropStraalBak(kl){
+  const k = kl.join(); if (dropStralen[k]) return dropStralen[k];
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+  const g = c.getContext('2d'), d = g.createImageData(64, 256);
+  for (let y = 0; y < 256; y++){
+    const f = 1 - y / 255, br = 0.55 + 0.45 * f;       // f: 0 onder, 1 boven; naar boven iets breder
+    const v = Math.pow(1 - f, 1.4) * Math.min(1, f / 0.06);
+    for (let x = 0; x < 64; x++){
+      const u = Math.abs(x - 31.5) / 32 / br, r = u < 1 ? Math.pow(1 - u * u, 2) : 0, wit = 0.45 * Math.pow(r, 4), i = (y * 64 + x) * 4;
+      for (let n = 0; n < 3; n++) d.data[i + n] = kl[n] + (255 - kl[n]) * wit;
+      d.data[i + 3] = 255 * r * v;
+    }
+  }
+  g.putImageData(d, 0, 0); return dropStralen[k] = c;
+}
+function dropLicht(x, voet, midden, A, kl, t){
+  const D = DROPLICHT, puls = 0.88 + 0.12 * Math.sin(t * 2.4), kleur = 'rgba(' + kl.join(',') + ',';
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const sw = D.straal.w * A, sh = D.straal.h * A;
+  ctx.globalAlpha = D.straal.sterk * puls; ctx.drawImage(dropStraalBak(kl), x - sw / 2, voet - sh, sw, sh);
+  ctx.globalAlpha = D.sterk * puls;
+  const R = D.gloed * A, g = ctx.createRadialGradient(x, midden, 0, x, midden, R);
+  g.addColorStop(0, kleur + '0.85)'); g.addColorStop(0.45, kleur + '0.3)'); g.addColorStop(1, kleur + '0)');
+  ctx.fillStyle = g; ctx.fillRect(x - R, midden - R, R * 2, R * 2);
+  ctx.translate(x, voet); ctx.scale(1, 0.22);          // een lichtplas op de grond
+  const p = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+  p.addColorStop(0, kleur + '0.6)'); p.addColorStop(1, kleur + '0)');
+  ctx.fillStyle = p; ctx.fillRect(-R, -R, R * 2, R * 2);
+  ctx.restore(); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = kleur + '1)';
+  for (let i = 0; i < D.vonk; i++){                    // vonkjes die in de straal opstijgen
+    const f = (t * 0.2 + i / D.vonk) % 1;
+    ctx.globalAlpha = 0.9 * Math.sin(f * Math.PI);
+    ctx.beginPath(); ctx.arc(x + Math.sin(i * 12.99 + t * 0.7) * sw * 0.32, voet - f * sh * 0.75, A * 0.011, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
 function drawLosTassen(groundY, scale, cx){
   if (!losTassen.length) return;
-  const nu = performance.now() / 1000;
+  const nu = performance.now() / 1000, A = CHAR_H * scale;
   const bij = !dead ? losTasBij(true) : null;   // "[E] Pick up" alleen als jij het kunt pakken
   for (const t of losTassen){
     const st = t.d && t.d.ward, src = st ? wardImg(st) : TASSEN[TASSEN.length - 1].img;   // het pack, of een amulet (WARD)
     const im = losTasImg[src] || (losTasImg[src] = loadQuiet([src]));
     if (!imgReady(im)) continue;
-    const h = CHAR_H * scale * (st ? WARD.grond : TASDROP.h), w = h * im.naturalWidth / im.naturalHeight;
+    const h = A * (st ? WARD.grond : TASDROP.h), w = h * im.naturalWidth / im.naturalHeight;
     const kl = st ? wardKleur(st) : [255, 210, 110];   // de gloed: goud, of de kleur van het amulet
     const bx = cx + (t.x - world), voet = groundY - t.h * scale;
     if (bx + w < -W || bx - w > W / viewZoom() + W) continue;
+    const dein = Math.sin(nu * DROPLICHT.tempo + t.id % 7), onder = voet - A * (DROPLICHT.zweef + DROPLICHT.dein * dein);   // de onderkant van het zwevende ding
     ctx.save();
-    ctx.globalAlpha = 0.22; ctx.fillStyle = '#1d140f';
-    ctx.beginPath(); ctx.ellipse(bx, voet, w * 0.45, h * 0.06, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 0.35 + 0.25 * Math.sin(nu * 3);   // een zachte gouden gloed: hier ligt iets
-    const g = ctx.createRadialGradient(bx, voet - h * 0.5, 0, bx, voet - h * 0.5, w * 0.9);
-    g.addColorStop(0, 'rgba(' + kl.join(',') + ',0.6)'); g.addColorStop(1, 'rgba(' + kl.join(',') + ',0)');
-    ctx.fillStyle = g; ctx.fillRect(bx - w, voet - h * 1.2, w * 2, h * 1.4);
-    ctx.globalAlpha = 1;
-    if (st) wardTeken(ctx, im, bx, voet, h, st, nu, t);   // een amulet met de gloed van zijn stand (WARD_VORM)
-    else ctx.drawImage(im, bx - w / 2, voet - h, w, h);
+    ctx.globalAlpha = 0.26 - 0.05 * dein; ctx.fillStyle = '#1d140f';   // de schaduw blijft op de grond
+    ctx.beginPath(); ctx.ellipse(bx, voet, w * (0.4 - 0.04 * dein), h * 0.06, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    if (t === bij){ if (t.eT0 == null) t.eT0 = nu; praatEWolk(bx, voet - h - 6, nu - t.eT0, 'Pick up'); }   // de E-knop (PRAAT, zoals "[E] Trade")
+    dropLicht(bx, voet, onder - h * 0.5, A, kl, nu + t.id % 7);
+    if (st) wardTeken(ctx, im, bx, onder, h, st, nu, t);   // een amulet met de gloed van zijn stand (WARD_VORM)
+    else ctx.drawImage(im, bx - w / 2, onder - h, w, h);
+    if (t === bij){ if (t.eT0 == null) t.eT0 = nu; praatEWolk(bx, voet - h - A * (DROPLICHT.zweef + DROPLICHT.dein) - 6, nu - t.eT0, 'Pick up'); }   // de E-knop (PRAAT, zoals "[E] Trade")
     else t.eT0 = null;
   }
 }
