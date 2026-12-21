@@ -949,6 +949,7 @@ async function marktProef(R){
   meld(await H.page.evaluate(() => world <= rmGrens() + 0.5), 'in het dorp: terug naar de poort kan niet (' + await H.page.evaluate(() => Math.round(world - rmGrens())) + ')');
   await H.page.evaluate(() => { world = rmGrens() - 4 * CHAR_H * nowScale(); });   // bij de wacht zegt hij het zelf: een eind verder het dorp in
   meld(await tot(H.page, () => { const b = document.getElementById('wcbord'); return b.classList.contains('on') && b.classList.contains('hint') && b.textContent.includes('guard') && b.textContent.includes('\u2192'); }, null, 2000), 'host in het dorp: in wit waar je Ready zegt, met een pijl naar de wacht');
+  meld(await H.page.evaluate(() => raidPijl.a === 0), 'tijdens de markt geen pijl bij de springdoek');
   await schiet(H, 'wacht');
   if (shots){ await zet(H, await H.page.evaluate(() => (rmHutDeur(RM.hutDuka).x + rmHutDeur(RM.hutShani).x) / 2)); await schiet(H, 'hutten'); }   // de bordjes boven de hutten
   // Duka: de deur van de grote koepelhut, binnen de winkelkamer, en de deur binnen brengt je terug
@@ -993,7 +994,10 @@ async function marktProef(R){
   await H.page.evaluate(() => { world = rmGrens() + 400; });
   await wacht(200);
   meld(await H.page.evaluate(() => world > rmGrens() + 300), 'de markt is dicht: de poort is weer open');
-  // de eerste vijand komt: de poort gaat bij iedereen dicht (rlos)
+  // bijna dicht: de host waarschuwt iedereen (rlosb); en de eerste vijand komt: de poort gaat bij iedereen dicht (rlos)
+  await H.page.evaluate(() => { raidPoortLos(true); const C = pvp.coop; C.fase = 'wacht'; C.klok = 2.5; });
+  await G.page.evaluate(() => raidPoortLos(true));
+  for (const r of R) meld(await tot(r.page, () => raidWal().los && raidWal().losB, null, 2000), r.wie + ': de poort gaat bijna dicht (rlosb)');
   meld(await H.page.evaluate(() => { const C = pvp.coop; if (C.fase === 'wacht') C.klok = 0; return true; }) && await tot(H.page, () => mpcLevend().n > 0 && !raidWal().los, null, 8000), 'host: de eerste vijand komt, de poort is dicht');
   meld(await tot(G.page, () => !raidWal().los, null, 2000), 'gast: de poort is ook dicht');
   await H.page.evaluate(() => { const C = pvp.coop; C.fase = 'wacht'; C.klok = 1e9; C.rij = []; for (const q of MPC_LIJSTEN) mpcZet(q, []); });

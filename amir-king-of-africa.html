@@ -12118,7 +12118,7 @@ function raidReset(){
   for (const q of (level && level.raid) || []){       // de stand van een stuk: weer zoals in de leveldefinitie
     if (!('_kei0' in q)) q._kei0 = q.kei;
     q.kei = q._kei0; q.keiT = null;
-    q.hp = RAID.stuk[q.k] && RAID.stuk[q.k].poort ? raidMax(q) : undefined; q.inv = 0; q._vaag = 0; q.gangGezien = false; q.los = false; q._los = 0; q.raakT = 0; q.alarmT = undefined;
+    q.hp = RAID.stuk[q.k] && RAID.stuk[q.k].poort ? raidMax(q) : undefined; q.inv = 0; q._vaag = 0; q.gangGezien = false; q.los = false; q.losB = false; q._los = 0; q.raakT = 0; q.alarmT = undefined;
     q.openT = 0; q._o = q.open ? 1 : 0;
   }
   if (level && level.raid && level.raid.length) raidLaad(level);
@@ -12197,6 +12197,7 @@ function raidTeken(groundY, scale, cx, laag, naDecor){   // naDecor: de stukken 
     if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidStaken(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
     ctx.restore();
   }
+  if (laag === 'voor') raidPoortPijlTeken(groundY, scale, cx);   // de pijl naar buiten bij de open poort (RAID_LOS)
   if (laag === 'voor') raidPijlTeken(groundY, scale, cx);   // de pijl boven de springdoek, met de poort dicht (RAID_PIJL)
   if (laag === 'midden' && !naDecor) for (const p of level.luifelsLos || [])   // de springdoek: de strakke luifel, achter de personages
     stadLuifelTeken(p, groundY, scale, cx, (x, w) => x + w > -W && x < W / viewZoom() + W);
@@ -12446,6 +12447,7 @@ function raidPijlKap(p, scale){
 // in de update (stadLuifelStap), waar world Amirs plek is en niet de camera
 function raidPijlStap(dt){
   const R = RAID_PIJL, p = raidPijlDoek();
+  raidPoortPijlStap(dt);
   if (!p){ raidPijl.a = 0; return; }
   if (onGround){                                     // waar hij staat, alleen op de grond (in de lucht blijft alles zoals het was)
     raidPijl.boven = ph > p.h + R.kap * CHAR_H;
@@ -12457,7 +12459,7 @@ function raidPijlStap(dt){
     raidPijl.geteld = stadVeerT; raidPijl.n++;
   }
   const q = raidWal(), A = CHAR_H * nowScale(), d = (world - p.wandX) / A;
-  const doel = raidPijl.n < R.keer && q && q.hp > 0 && !q.los && !dead && !raidPijl.boven && d > -R.bij[0] && d < R.bij[1] ? 1 : 0;
+  const doel = raidPijl.n < R.keer && q && q.hp > 0 && !q.los && !rmNu() && !dead && !raidPijl.boven && d > -R.bij[0] && d < R.bij[1] ? 1 : 0;
   raidPijl.a = doel > raidPijl.a ? Math.min(1, raidPijl.a + dt * R.aanV) : Math.max(0, raidPijl.a - dt * R.aanV);
   if (raidPijl.a <= 0) raidPijl.s = raidPijl.stap;  // onzichtbaar: meteen op zijn plek
   else raidPijl.s = raidPijl.stap > raidPijl.s ? Math.min(raidPijl.stap, raidPijl.s + dt * R.schuifV) : Math.max(raidPijl.stap, raidPijl.s - dt * R.schuifV);
@@ -12472,10 +12474,15 @@ function raidPijlTeken(groundY, scale, cx){
   const wx = dx + ((kap ? kap.x : dx) - dx) * s, wh = dh + ((kap ? kap.h : dh) - dh) * s;
   const t = (performance.now() / 1000 % R.periode) / R.periode, puls = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI);   // 0 tot 1, zacht
   const x = cx + (wx - world), punt = groundY - wh * scale - R.boven * A - R.deins * A * puls;
-  const L = R.hoog * A, kop = 0.5 * L, kb = 0.47 * L, sb = 0.2 * L;   // de lengte, de kop (hoogte en breedte), de steel
+  const L = R.hoog * A;
+  raidPijlVorm(x, punt, 0, L, A, raidPijl.a, puls);
+}
+// de crème pijl zelf (de springdoek en de open poort): de punt op (x, y), wijst omlaag, gedraaid met draai (radialen)
+function raidPijlVorm(x, y, draai, L, A, a, puls){
+  const kop = 0.5 * L, kb = 0.47 * L, sb = 0.2 * L;  // de kop (hoogte en breedte), de steel
   ctx.save();
-  ctx.globalAlpha *= raidPijl.a * (0.6 + 0.35 * puls);
-  ctx.translate(x, punt);                            // de punt omlaag, de steel erboven
+  ctx.globalAlpha *= a * (0.6 + 0.35 * puls);
+  ctx.translate(x, y); ctx.rotate(draai);            // de punt omlaag, de steel erboven
   ctx.beginPath();
   ctx.moveTo(0, 0); ctx.lineTo(kb, -kop); ctx.lineTo(sb, -kop); ctx.lineTo(sb, -L);
   ctx.lineTo(-sb, -L); ctx.lineTo(-sb, -kop); ctx.lineTo(-kb, -kop); ctx.closePath();
@@ -12484,6 +12491,30 @@ function raidPijlTeken(groundY, scale, cx){
   ctx.fillStyle = '#f6e2b4'; ctx.fill();
   ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(58, 36, 20, 0.8)'; ctx.lineWidth = Math.max(1.5, 0.018 * A); ctx.stroke();
   ctx.restore();
+}
+// ---- de pijl bij de open poort (na de markt, raidPoortLos) ----
+// zolang de poort open is en je nog in het dorp bent wijst een crème pijl onder de poort door naar buiten (Tom, 21-12-2026).
+// De laatste RAID_LOS.bijna s voor de ronde (bericht 'rlosb' van de host) knippert hij sneller en worden de planken langzaam
+// weer dicht (q._los naar RAID_LOS.rest). Alleen voor jezelf, zoals de pijl bij de springdoek
+const RAID_LOS = { bijna: 3, rest: 0.35, periode: 1.4, snel: 0.42, hoog: 0.3, h: 1.22, deins: 0.07, aanV: 3 };
+const raidPoortPijl = { a: 0, f: 0 };                 // a: hoe zichtbaar, f: de fase van het ademen (0 tot 1)
+function raidPoortPijlStap(dt){
+  const q = raidWal(), P = raidPoortPijl, R = RAID_LOS;
+  if (!q){ P.a = 0; return; }
+  const px = raidWx(q, RAID.stuk.wal, RAID.stuk.wal.gang.binnen, nowScale()), binnen = q.f ? world > px : world < px;
+  P.a = q.los && !dead && binnen ? Math.min(1, P.a + dt * R.aanV) : Math.max(0, P.a - dt * R.aanV);
+  P.f = (P.f + dt / (q.losB ? R.snel : R.periode)) % 1;
+}
+function raidPoortPijlTeken(groundY, scale, cx){
+  const q = raidWal(), P = raidPoortPijl, R = RAID_LOS; if (!q || P.a <= 0.01) return;
+  const S = RAID.stuk.wal, A = CHAR_H * scale, puls = 0.5 - 0.5 * Math.cos(P.f * 2 * Math.PI), naar = q.f ? -1 : 1;
+  const x = cx + (raidWx(q, S, S.poort.mid, scale) - world) + naar * R.deins * A * puls;
+  raidPijlVorm(x, groundY - R.h * A, -naar * Math.PI / 2, R.hoog * A, A, P.a, puls);
+}
+// de host, elk beeld: de ronde begint bijna, bij iedereen waarschuwt de poort
+function raidPoortBijna(){
+  const q = raidWal(), C = pvp.coop;
+  if (q && q.los && !q.losB && C.fase === 'wacht' && C.klok <= RAID_LOS.bijna){ q.losB = true; pvpZend({ t: 'rlosb' }); }
 }
 function raidWal(){ const q = raidStukken('wal')[0] || null; if (q && q.hp === undefined) q.hp = raidMax(q); return q; }
 function raidHuis(){ const q = raidStukken('huis')[0] || null; if (q && q.hp === undefined) q.hp = raidMax(q); return q; }
@@ -12548,7 +12579,8 @@ function raidAnimStap(dt){
       // een spion die de poort van binnenuit saboteert: vanaf dan is de gang voor iedereen zichtbaar (gangGezien)
       if (!q.gangGezien && q.hp > 0 && jasusis.some(j => j.state === 'sabo' && j.saboK === 'wal')) q.gangGezien = true;
       const doel = q.gangGezien || q.los || raidInGang(q, S) ? 1 : 0;
-      q._los = q.los ? Math.min(1, (q._los || 0) + dt * RAID.poort.vaagV) : Math.max(0, (q._los || 0) - dt * RAID.poort.vaagV);
+      if (q.los && q.losB) q._los = Math.max(RAID_LOS.rest, (q._los || 0) - dt * (1 - RAID_LOS.rest) / RAID_LOS.bijna);   // bijna dicht
+      else q._los = q.los ? Math.min(1, (q._los || 0) + dt * RAID.poort.vaagV) : Math.max(0, (q._los || 0) - dt * RAID.poort.vaagV);
       q._vaag = doel > (q._vaag || 0) ? Math.min(1, (q._vaag || 0) + dt * RAID.poort.vaagV) : Math.max(0, (q._vaag || 0) - dt * RAID.poort.vaagV);
     }
   }
@@ -12614,8 +12646,10 @@ function raidPoortZet(n, q){
 // speer die daar ligt
 function raidPoortLos(aan){
   const q = raidWal(); if (!q || !!q.los === !!aan || (aan && !(q.hp > 0))) return;
-  q.los = !!aan; raidLeg();
+  q.los = !!aan; q.losB = false; raidLeg();
   if (aan) return;
+  houtRaak(1); shake = Math.max(shake, 0.1);          // de klap van het dichtgaan, met wat stof
+  puffWorld(raidPoortX(q), 6, (q.f ? -1 : 1) * 50, 1, 0);
   const B = raidPoortBlok(); if (!B) return;
   const S = RAID.stuk.wal, onder = (S.grond - S.gang.plafond) * RAID_KY(), half = (PLAYER_HALF_W + 0.08) * CHAR_H * nowScale();
   const uit = x => x > B.l - half && x < B.r + half ? (x < (B.l + B.r) / 2 ? B.l - half : B.r + half) : x;
@@ -102593,6 +102627,7 @@ function mpcHostStap(dt){
   if (C.fase === 'wacht'){
     if (C.kivPauze && !kiv.aan){ C.kivPauze = false; if (C.klok > KIV.tempel.pauzeNa) C.klok = KIV.tempel.pauzeNa; }   // Kivuli is eerder weg (alles op, of iedereen Done): de extra tijd vervalt
     C.klok -= dt;
+    raidPoortBijna();                                 // The Raid: de open poort gaat bijna dicht
     if (C.klok <= 0){
       C.ronde++; C.fase = 'golf'; C.spawnKlok = 0;
       C.kvRonde = kvRondeKomt(C.ronde, R, C);         // Ishmul: deze ronde een karavaan in plaats van de deuren (KV_RONDE)
@@ -102689,7 +102724,8 @@ function mpcVolgendeRonde(){
   C.rmNa = false;
   C.kivPauze = kivTempelRonde(C.klok + KIV.tempel.pauzeExtra);   // The Raid: misschien komt Kivuli in deze pauze, die dan langer duurt
   if (C.kivPauze) C.klok += KIV.tempel.pauzeExtra;
-  mpcBanner('Round ' + (C.ronde + 1) + ' in ' + Math.round(C.klok) + ' s', 2);
+  const los = !!(raidWal() && raidWal().los);        // The Raid na de markt: de poort is open (raidPoortLos)
+  mpcBanner('Round ' + (C.ronde + 1) + ' in ' + Math.round(C.klok) + ' s' + (los ? '. The gate is open' : ''), los ? 4 : 2);
 }
 // zo lang na de laatste dood komt het eindscherm: de val (NEER) speelt eerst uit, plus NEER.scherm en MPC.eindRust. Solo
 // weten we hoe ver onze eigen val is (in een ravijn gestort ligt hij meteen); met een team kan de laatste een ander zijn,
@@ -103023,6 +103059,7 @@ function mpCoopOntvang(m){
   if (m.t === 'ton'){ if (!tonnen.some(t => t.mpId === m.d.id)) mpcTonZet(m.d, true); return true; }
   if (m.t === 'tkal'){ if (!pvp.host) tempelKalebasZet(m.i); return true; }      // de host legde een kalebas op het altaar (TEMPEL)
   if (m.t === 'dzo'){ if (pvp.host){ DSV.net[m.p] = !!m.a; if (m.a) DSV.ooit = true; } return true; }     // een designer-gast: de poort en het huis onsterfelijk (DSV); dan telt het potje ook bij de host niet voor de highscores
+  if (m.t === 'rlosb'){ const q = raidWal(); if (!pvp.host && q && q.los) q.losB = true; return true; }   // bijna dicht: de pijl knippert sneller (RAID_LOS)
   if (m.t === 'rlos'){ if (!pvp.host) raidPoortLos(false); return true; }   // de eerste vijand na de markt: de poort van The Raid gaat dicht
   if (m.t === 'rpoort'){ if (!pvp.host) raidPoortZet(m.n, m.k === 'huis' ? raidHuis() : raidWal()); return true; }    // een klap op de poort of de deur van het huis van The Raid (RAID)
   if (m.t === 'rkei'){ if (!pvp.host) raidKeiRol(true); return true; }       // de kei rolt weg
