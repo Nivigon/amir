@@ -1061,7 +1061,7 @@ async function shaniProef(R){
   await tot(G.page, () => !shani.gesprek && shani.anim === 'idle', null, 8000);
   for (const r of R) await r.page.evaluate(() => { world = shani.x - 160; ph = terrainH(world); onGround = true; jump = null; facing = 1; });
   await G.page.evaluate(() => { wardZet(null); wardGevonden('slang', ''); wardEquip(); });
-  meld(await G.page.evaluate(() => { const m = wardShaniModus(); eDruk(); return m === 'eerst' && !!shani.am && shani.am.kies; }), 'gast: E met het amulet in het vak, de reeks (eerst)');
+  meld(await G.page.evaluate(() => { const m = wardShaniModus(); eDruk(); praatKies(0); return m === 'eerst' && !!shani.am && shani.am.kies; }), 'gast: E met het amulet in het vak, de reeks (eerst)');
   meld(await tot(H.page, () => shani.am && shani.am.van != null && shani.am.kies, null, 4000), 'host: ziet de reeks van de gast mee (sham)');
   meld(await tot(G.page, () => wardKeusAan, null, 60000), 'gast: het keuzemenu van de slang');
   meld(await tot(H.page, () => shani.am && shani.am.binden && !shani.am.gekozen, null, 10000), 'host: wacht op zijn keuze');
@@ -1073,7 +1073,7 @@ async function shaniProef(R){
   await tot(H.page, () => !shani.am, null, 20000);
   await G.page.evaluate(() => { const s = wardNu(); s.n = wardDoel(s); wardZet(s); });
   await tot(G.page, () => !shani.gesprek && shani.anim === 'idle', null, 8000);
-  meld(await G.page.evaluate(() => { eDruk(); return !!shani.am && shani.am.modus === 'vol'; }), 'gast: vol, E is het ritueel');
+  meld(await G.page.evaluate(() => { eDruk(); praatKies(0); return !!shani.am && shani.am.modus === 'vol'; }), 'gast: vol, E is het ritueel');
   meld(await tot(H.page, () => shani.anim === 'amRitueel' && shani.am && shani.am.van != null, null, 40000), 'host: ziet het ritueel');
   meld(await tot(G.page, () => shani.anim === 'amRitueel', null, 10000), 'gast: het ritueel (' + await G.page.evaluate(() => shani.zeg) + ')');
   await wacht(1800); await schiet(G, 'amulet_ritueel'); await schiet(H, 'amulet_ritueel_host');

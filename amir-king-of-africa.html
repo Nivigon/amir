@@ -1827,6 +1827,15 @@
   #wardkeusvakken{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   #wardkeus .kistvak{border-color:var(--k)}
   #wardkeus small.kisttip{font-size:11px;color:rgba(242,232,213,.6)}
+  /* het praatkeuzemenu (PRAATKEUS): bij Bibi Shani met het amulet of bij Duka met de bijl eerst kiezen wat E doet */
+  #praatkeus{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:none;z-index:6;max-width:92vw}
+  #praatkeus.on{display:block}
+  #praatkeus .invdoos{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 22px;border-radius:14px;
+    background:rgba(52,34,20,.96);border:2px solid #8a6a44;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center}
+  #praatkeus strong{font-size:22px;font-weight:800}
+  #praatkeusvakken{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  #praatkeus .kistvak{width:150px;justify-content:center}
+  #praatkeus small.kisttip{font-size:11px;color:rgba(242,232,213,.6)}
   body.touch #actiebalk{display:none!important}
   body:not(.touch) #zwaai,body:not(.touch) #stofhud,body:not(.touch) #schijn,body:not(.touch) #hppotion,body:not(.touch) #woede{display:none!important}
   .abvak{--p:1;--d:.66;position:relative;width:44px;height:44px;border-radius:5px;overflow:hidden;display:none;
@@ -36240,6 +36249,7 @@ spearBtn.onclick = () => { toggleSpear(); cv.focus(); };
 // E, van het toetsenbord en van de knop op de telefoon: eerst de deur uit, anders de speer
 // (en daarin gaat een skelet met een speer weer voor). Zo doen ze altijd hetzelfde.
 function eDruk(){ if (dead) return;   // wie dood ligt (Co-op, wachtend op de revive) pakt niets op: geen speer, geen rek, geen kist
+  if (praatKeusAan){ praatKeusDicht(); return; }   // het praatkeuzemenu staat open (PRAATKEUS): E (ook de knop op de telefoon) sluit het
   if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || losTasE() || holstamGatE() || kivTempelE() || shaniE() || jasE() || heistKistE() || wcE() || rmE() || wachtPoortE() || amE() || mtE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
 // ligt er iets voor E dat voor de stadstrap gaat: een executie, een skelet, een losse speer of de eerste speer in de grond
 function eSpeerIets(){ return !!exeBij() || !!skeletBij() || !!gaapSpeerBij() || !!losBij() || spearNear(); }
@@ -36926,6 +36936,7 @@ addEventListener('keydown', e => {
     if (/^[1-4]$/.test(e.key)){ e.preventDefault(); buitPak(buitUI, +e.key - 1); return; }
   }
   if (!e.repeat && wardKeusToets(e)) return;     // het keuzemenu van de Serpent Ward bij Shani (WARD): 1-3, Escape
+  if (!e.repeat && praatKeusToets(e)) return;    // het praatkeuzemenu (PRAATKEUS): 1, 2, Escape of E sluit
   if (invUIAan){                                 // de inventory: Escape of I sluit hem, de rest doet niets
     if (e.key === 'Escape' || e.key === 'i' || e.key === 'I'){ e.preventDefault(); invUIDicht(); }
     return;
@@ -46054,7 +46065,14 @@ function binnenE(){
   if (a.soort === 'in' && wachtDeurDicht(a.gevel, a.v)){ wachtDeurWeiger(a.gevel); return true; }   // de wacht op de galerij (WACHT.galerij)
   if (stadInGevecht()){ flashHint('Not now: an enemy is close'); return true; }
   if (a.soort === 'winkel'){ winkelUIOpen(); return true; }
-  if (a.soort === 'bijl'){ dukaKovuGeef(); return true; }
+  if (a.soort === 'bijl'){                           // met Veteran's Axe: eerst kiezen, de winkel of de bijl aan Duka (PRAATKEUS)
+    const bij = () => { const b = binnenEBij(); return !!(b && b.soort === 'bijl'); };
+    praatKeusOpen('Duka', [
+      { naam: 'Shop', doe: () => { if (bij()) winkelUIOpen(); } },
+      { naam: "Give Duka the Veteran's Axe", img: 'design/kovu/bijl.png', doe: () => { if (bij() && dukaKovuMag()) dukaKovuGeef(); } },
+    ], bij);
+    return true;
+  }
   if (a.soort === 'kivuli'){ kivPraat(); return true; }
   const deur = a.soort === 'in' || a.soort === 'uit' || a.soort === 'boog';
   stadTrapFade = { t: 0, gewisseld: false, doel: a.doel, ...(deur ? { T: BINNEN.fade, binnen: true } : {}) };
@@ -47291,10 +47309,10 @@ function binnenNa(groundY, scale, cx){
   if (dukaKovuVlucht || dukaKovuVangst.length) dukaKovuVluchtTeken(groundY, scale, cx);
   dukaKovuSkipTeken();                                 // Enter: skip, voor wie Kovu krijgt   // Duka en Kovu: de overhandiging, over het donker heen
   wkkNaTeken();                                         // de winkel als kamer: bordjes, labels en het gekozen ding over het schemer heen (WKK)
-  if (E && (E.soort === 'winkel' || E.soort === 'kivuli')) handelTeken(E, groundY, scale, cx);   // bij een verkoper: "[E] Trade"
+  if (E && (E.soort === 'winkel' || E.soort === 'kivuli' || E.soort === 'bijl')) handelTeken(E, groundY, scale, cx);   // bij een verkoper: "[E] Trade"
   else { praatSinds('handel', false); if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false); }
   if (E && (E.soort === 'klaar' || E.soort === 'bijl')){   // de deur van de winkel: wat E hier doet, boven de knop (WK_DEUR); of de bijl aan Duka
-    const C = mpcWs(), t = E.soort === 'bijl' ? "Give Duka the Veteran's Axe" : C && C.mijnKlaar ? 'Not ready' : performance.now() < wkDeurVraag ? 'Ready to leave? E' : 'Ready';
+    const C = mpcWs(), t = E.soort === 'bijl' ? "Shop or Veteran's Axe" : C && C.mijnKlaar ? 'Not ready' : performance.now() < wkDeurVraag ? 'Ready to leave? E' : 'Ready';
     ctx.save(); ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
     ctx.fillStyle = 'rgba(30,22,16,0.85)'; const w = ctx.measureText(t).width + 14, x = cx + (E.x - world), y = groundY - E.h * scale - 1.45 * A - 36;
     ctx.fillRect(x - w / 2, y - 20, w, 22); ctx.fillStyle = '#ffe9c4'; ctx.fillText(t, x, y - 2); ctx.restore();
@@ -49887,11 +49905,22 @@ function shaniE(){
   if (!shaniKanPraten()) return false;
   if (shani.am) return true;                         // bezig met het amulet: E doet even niets
   if (shani.plek === 'poort'){ const q = shaniPoortQ(); if (q && Math.abs(world - q.x) < Math.abs(world - shani.x)) return false; }   // dichter bij de wacht: die is aan de beurt
-  if (wardShaniE()) return true;                     // het amulet in het vak (WARD): de reeks
+  if (wardShaniModus()){                             // het amulet in het vak: altijd eerst kiezen, ook de eerste keer (PRAATKEUS)
+    const koop = shaniHandel();                      // verkoopt ze iets: Trade, anders gewoon praten
+    praatKeusOpen('Bibi Shani', [
+      { naam: 'Ask about the amulet', img: wardNu() && SHANI_AM.item[wardNu().s] && SHANI_AM.item[wardNu().s].img, doe: () => { if (shaniKanPraten() && !shani.am) wardShaniE(); } },
+      { naam: koop ? 'Trade' : 'Talk', img: koop ? 'design/shani/riem.png' : '', doe: () => { if (shaniKanPraten() && !shani.am) shaniGewoonE(); } },
+    ], () => shaniKanPraten() && !shani.am && !!wardShaniModus());
+    return true;
+  }
+  shaniGewoonE();
+  return true;
+}
+// het gewone gesprek bij E: het aanbod als je iets kunt kopen of net praatte, anders praten
+function shaniGewoonE(){
   const nu = performance.now() / 1000, aanbod = shaniHandel() || (shani.vorigPraat && nu - shani.laatstePraat < SHANI.gesprekNa);   // te koop, of na praten: een aanbod
   shani.vorigPraat = !aanbod; shani.laatstePraat = nu;
   shaniGesprek(aanbod, world);
-  return true;
 }
 // begin een gesprek met wie op x staat: praten (een groet, of iets van deze plek) of het aanbod
 function shaniGesprek(aanbod, x){
@@ -49907,6 +49936,7 @@ function shaniGesprek(aanbod, x){
 // ---- elk beeld ----
 function shaniStap(dt){
   wardKeusStap();                                    // het keuzemenu van het amulet (WARD): dicht als de reeks weg is of je wegloopt
+  praatKeusStap();                                   // het praatkeuzemenu (PRAATKEUS): dicht als je wegloopt
   if (shani.lv !== level){ shani.lv = level; shaniZetNu(null); shani.ctx = ''; shani.sb = null; shani.sbWerk = null; }
   shaniHostStap(dt);
   if (!shani.plek) return;
@@ -50033,7 +50063,7 @@ function shaniTeken(groundY, scale, cx){
   }
   const kop = voet - A * SHANI.tall - 14 - nh;
   const zegt = shani.zeg && shani.zegT > 0, praatE = !zegt && shaniKanPraten() && !shani.gesprek;
-  const woord = praatE && wardShaniModus() ? 'Amulet' : praatE && shaniHandel() ? 'Trade' : 'Talk';   // Amulet: E start de reeks (WARD)
+  const woord = praatE && wardShaniModus() ? 'Talk' : praatE && shaniHandel() ? 'Trade' : 'Talk';   // met het amulet: E opent het keuzemenu (PRAATKEUS)
   praatSinds(woord === 'Trade' ? 'shaniTalk' : 'shaniTrade', false);              // wisselt het woord: dan springt het opnieuw open
   const praatT = praatSinds('shani' + woord, praatE);
   if (zegt) kivWolk(nx, kop, shani.zeg, shani.zegT);
@@ -53751,6 +53781,50 @@ function wardKeusToets(e){
   const i = ['1', '2', '3'].indexOf(e.key);
   if (i >= 0){ e.preventDefault(); wardKies(WARD.slangen[i]); return true; }
   if (e.key === 'Escape'){ e.preventDefault(); wardKeusNiet(); return true; }
+  return false;
+}
+
+// ---- het praatkeuzemenu (PRAATKEUS) ----
+// Kan E bij iemand twee dingen doen, dan eerst kiezen (Tom, 21-12-2026): bij Bibi Shani met het amulet in het vak en iets
+// te koop "Ask about the amulet" of "Trade", bij Duka met Veteran's Axe "Shop" of de bijl geven. Klik, of 1, 2; Escape of
+// E sluit, weglopen ook (bij() wordt onwaar). Elke keuze kijkt zelf nog of hij kan (de stand kan intussen veranderd zijn).
+let praatKeusAan = false, praatKeusBij = null, praatKeusOpties = [];
+function praatKeusOpen(titel, opties, bij){
+  let el = document.getElementById('praatkeus');
+  if (!el){
+    el = document.createElement('div'); el.id = 'praatkeus';
+    el.innerHTML = '<div class="invdoos"><strong></strong><div id="praatkeusvakken"></div>'
+      + '<small class="kisttip">Click or press 1, 2 &middot; Escape: never mind</small></div>';
+    invUIEl.parentNode.appendChild(el);
+  }
+  el.querySelector('strong').textContent = titel;
+  const vak = el.querySelector('#praatkeusvakken'); vak.innerHTML = '';
+  opties.forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'kistvak';
+    b.innerHTML = (o.img ? '<img src="' + o.img + '" alt="">' : '') + '<b></b><small>' + (i + 1) + '</small>';
+    b.querySelector('b').textContent = o.naam;
+    b.onclick = () => { praatKies(i); cv.focus(); };
+    vak.appendChild(b);
+  });
+  praatKeusOpties = opties; praatKeusBij = bij; praatKeusAan = true; el.classList.add('on');
+}
+function praatKeusDicht(){
+  praatKeusAan = false; praatKeusBij = null; praatKeusOpties = [];
+  const el = document.getElementById('praatkeus'); if (el) el.classList.remove('on');
+}
+function praatKies(i){
+  const o = praatKeusOpties[i]; if (!o) return;
+  praatKeusDicht(); o.doe();
+}
+function praatKeusStap(){
+  if (!praatKeusAan) return;
+  if (dead || !running || stadTrapFade || !praatKeusBij || !praatKeusBij()) praatKeusDicht();
+}
+function praatKeusToets(e){
+  if (!praatKeusAan) return false;
+  const i = ['1', '2', '3'].indexOf(e.key);
+  if (i >= 0 && i < praatKeusOpties.length){ e.preventDefault(); praatKies(i); return true; }
+  if (e.key === 'Escape' || e.key === 'e' || e.key === 'E'){ e.preventDefault(); praatKeusDicht(); return true; }
   return false;
 }
 
