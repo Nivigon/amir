@@ -55,8 +55,9 @@ kleur van het amulet).
 
 ## Bij Shani
 
-E bij haar met het amulet in het vak (`shaniE` → `wardShaniE`, haar wolkje zegt dan "[E] Amulet") start de reeks
-`shaniAmulet(soort, modus, { mijn, kies })`:
+E bij haar met het amulet in het vak (`shaniE`, haar wolkje zegt "[E] Talk") opent altijd eerst het praatkeuzemenu
+(`praatKeusOpen`, `#praatkeus`, Tom 21-12-2026), ook de eerste keer: **Ask about the amulet** (`wardShaniE`, de reeks
+`shaniAmulet(soort, modus, { mijn, kies })`) of **Trade** (`shaniGewoonE`, het gewone aanbod; verkoopt ze niets: **Talk**). Het menu: zie notities/praatteken.md, "Het praatkeuzemenu".
 
 - **eerst** (`b` leeg): de uitleg. Bij de slang daarna het keuzemenu `#wardkeus` (`wardKeusOpen`: Nightfang, Moonwind
   Viper, Stoneglow; klik of 1, 2, 3). De keuze (`wardKies`) bindt (`wardBind`) en dan "Then it is bound to the ...".

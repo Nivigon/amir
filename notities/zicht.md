@@ -40,7 +40,7 @@ op een terras van één trede (150) dus meestal wel: zijn ogen zitten hoger dan 
 Alleen vijanden met `s.zicht === true`, en alleen als `ZICHT_AAN` (uit `level.zicht`, of de sandboxknop).
 `zichtZet(o, sp)` zet dat bij het spawnen, in `updateSnakes` (de spawnlus) en in `sbSpawn`. Een spawn met
 `zicht: false` houdt in een zicht-level de oude manier: daarvoor is die vlag, voor een testlevel dat het
-nodig heeft. Wat niet uit de spawns komt kijkt niet zo: de bandietgolf, de bandiet-arena, de goudaap-arena,
+nodig heeft. Wat niet uit de spawns komt kijkt niet zo: de bandietgolf, de bandiet-arena,
 het kooiduel, de baas-panter en de baviaan zijn geensceneerd en horen je te vinden. Ook de hinderlaag-bandiet
 (`hurk`) en wie van boven invalt (`neer`) houden hun eigen opmaat.
 

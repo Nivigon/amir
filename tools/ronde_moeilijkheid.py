@@ -17,7 +17,7 @@ Twee getallen per ronde:
     python3 tools/ronde_moeilijkheid.py --rondes                          de rondes van Easy, Normal en Hard (mpcRonde)
     PYTHONHASHSEED=0 python3 tools/ronde_moeilijkheid.py --heist           de puzzels van The Heist in punten en cijfer
 
-Een samenstelling in Survival-soorten (MP_SOORTEN: slang, scorp, hyena, goudaap, bandiet, chaser, schildman, kooiman,
+Een samenstelling in Survival-soorten (MP_SOORTEN: slang, scorp, hyena, bandiet, chaser, schildman, kooiman,
 zweepman, kruisboog, reinier; met 'hard' de moeilijke versie) of direct in eenheden van de simulatie (S.VIJ: groen, zwart,
 knock, fosfor, elite, schb_m, kooi_d, krb_h, ...). Elke eenheid heeft eigen punten.
 """
@@ -31,14 +31,13 @@ LINKS, RECHTS = -4370, -100             # endWall() + 220 (klif op -4590) en de 
 MENS_KANS = 0.35
 # Een rij is een lijst eenheden: de soorten van de simulatie (S.VIJ), dus elke versie apart (de zwarte slang is een
 # andere eenheid dan de knockslang). Dieren komen van links (MPC_DIER), mensen uit een huis of van rechts.
-DIER = {'groen', 'zwart', 'knock', 'fosfor', 'scorp', 'hyena', 'goudaap'}
+DIER = {'groen', 'zwart', 'knock', 'fosfor', 'scorp', 'hyena'}
 
 # Survival-soort (MP_SOORTEN) -> (makkelijke eenheden, moeilijke eenheden); de knikkerzak kiest uit een lijst
 SIM = {
     'slang':     (['groen'], ['zwart', 'knock', 'fosfor']),
     'scorp':     (['scorp'], ['scorp']),
     'hyena':     (['hyena'], ['hyena']),
-    'goudaap':   (['goudaap'], ['goudaap']),
     'bandiet':   (['bandiet'], ['elite']),
     'chaser':    (['chaser'], ['chaser']),
     'schildman': (['schb_g'], ['schb_m']),
@@ -51,7 +50,7 @@ MET_VAR = {'slang', 'bandiet', 'schildman', 'kruisboog'}
 
 # Punten per eenheid, afgeleid met --punten: een punt is een tiende cijfer erbij als hij aan een middelzware ronde (BASIS)
 # toegevoegd wordt. Elke eenheid in S.VIJ hoort hier te staan; na een nieuwe of gewijzigde eenheid --punten opnieuw.
-PUNTEN = {'hyena': 1.8, 'groen': 0.3, 'zwart': 3.1, 'knock': 0.2, 'bandiet': 6.7, 'elite': 10.7, 'chaser': 7.1, 'schb_m': 9.0, 'schb_g': 5.8, 'krb': 4.7, 'zweep': 4.7, 'kooi': 3.4, 'kooi_d': 4.7, 'reinier': 15.2, 'fosfor': 0.5, 'goudaap': 2.4, 'krb_h': 10.3, 'scorp': 1.6}
+PUNTEN = {'hyena': 1.8, 'groen': 0.3, 'zwart': 3.1, 'knock': 0.2, 'bandiet': 6.7, 'elite': 10.7, 'chaser': 7.1, 'schb_m': 9.0, 'schb_g': 5.8, 'krb': 4.7, 'zweep': 4.7, 'kooi': 3.4, 'kooi_d': 4.7, 'reinier': 15.2, 'fosfor': 0.5, 'krb_h': 10.3, 'scorp': 1.6}
 
 # De presets van de lobby (MP_PRESETS): start, erbij, en welke versie (Easy alleen makkelijk, Normal beide, Hard moeilijk)
 PRESETS = {'Easy': (1, 1, 'makkelijk'), 'Normal': (1, 1, 'beide'), 'Hard': (2, 2, 'moeilijk')}

@@ -987,6 +987,12 @@ async function marktProef(R){
   await H.page.evaluate(() => { world = rmGrens() + 400; });
   await wacht(200);
   meld(await H.page.evaluate(() => world > rmGrens() + 300), 'de markt is dicht: de poort is weer open');
+  // de tweede markt: de wacht komt terug en staat er ook echt (wachtStap bouwde zijn lijst niet opnieuw: alleen het wolkje)
+  await G.page.evaluate(() => rmOpen(false));
+  await zet(G, await G.page.evaluate(() => pvp.coop.rm.wx - 1.2 * CHAR_H * nowScale()));
+  meld(await tot(G.page, () => { const i = wachtRol('rm'); return i >= 0 && level.stadswachten[i].a > 0.95 && wachtLijst.some(w => w.q.rol === 'rm'); }, null, 3000), 'de tweede markt: de wacht staat er weer, niet alleen zijn wolkje');
+  await schiet(G, 'wacht2');
+  await G.page.evaluate(() => rmDicht());
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 async function shaniProef(R){
@@ -1061,7 +1067,7 @@ async function shaniProef(R){
   await tot(G.page, () => !shani.gesprek && shani.anim === 'idle', null, 8000);
   for (const r of R) await r.page.evaluate(() => { world = shani.x - 160; ph = terrainH(world); onGround = true; jump = null; facing = 1; });
   await G.page.evaluate(() => { wardZet(null); wardGevonden('slang', ''); wardEquip(); });
-  meld(await G.page.evaluate(() => { const m = wardShaniModus(); eDruk(); return m === 'eerst' && !!shani.am && shani.am.kies; }), 'gast: E met het amulet in het vak, de reeks (eerst)');
+  meld(await G.page.evaluate(() => { const m = wardShaniModus(); eDruk(); praatKies(0); return m === 'eerst' && !!shani.am && shani.am.kies; }), 'gast: E met het amulet in het vak, de reeks (eerst)');
   meld(await tot(H.page, () => shani.am && shani.am.van != null && shani.am.kies, null, 4000), 'host: ziet de reeks van de gast mee (sham)');
   meld(await tot(G.page, () => wardKeusAan, null, 60000), 'gast: het keuzemenu van de slang');
   meld(await tot(H.page, () => shani.am && shani.am.binden && !shani.am.gekozen, null, 10000), 'host: wacht op zijn keuze');
@@ -1073,7 +1079,7 @@ async function shaniProef(R){
   await tot(H.page, () => !shani.am, null, 20000);
   await G.page.evaluate(() => { const s = wardNu(); s.n = wardDoel(s); wardZet(s); });
   await tot(G.page, () => !shani.gesprek && shani.anim === 'idle', null, 8000);
-  meld(await G.page.evaluate(() => { eDruk(); return !!shani.am && shani.am.modus === 'vol'; }), 'gast: vol, E is het ritueel');
+  meld(await G.page.evaluate(() => { eDruk(); praatKies(0); return !!shani.am && shani.am.modus === 'vol'; }), 'gast: vol, E is het ritueel');
   meld(await tot(H.page, () => shani.anim === 'amRitueel' && shani.am && shani.am.van != null, null, 40000), 'host: ziet het ritueel');
   meld(await tot(G.page, () => shani.anim === 'amRitueel', null, 10000), 'gast: het ritueel (' + await G.page.evaluate(() => shani.zeg) + ')');
   await wacht(1800); await schiet(G, 'amulet_ritueel'); await schiet(H, 'amulet_ritueel_host');
@@ -2004,7 +2010,7 @@ async function proef(R, L){
       if (q.k === 'snakes' || q.k === 'scorps') enemyTakeHit(o);
       else if (q.k === 'bandieten') hitBandiet(o); else if (q.k === 'hyenas') hitHyena(o); else if (q.k === 'kooimannen') hitKooiman(o);
       else if (q.k === 'zweepmannen') hitZweepman(o); else if (q.k === 'kruisbogen') hitKruisboog(o, 'steek');
-      else if (q.k === 'jasusis') hitJasusi(o); else if (q.k === 'schildmannen') hitSchildman(o, 'steek'); else if (q.k === 'fosforSlangen') fosforRaak(o); else if (q.k === 'goudapen') gaapDood(o, false);
+      else if (q.k === 'jasusis') hitJasusi(o); else if (q.k === 'schildmannen') hitSchildman(o, 'steek'); else if (q.k === 'fosforSlangen') fosforRaak(o);
       else enemyTakeHit(o);
       return q.k + ' ' + o.mpId;
     }));
@@ -2198,7 +2204,7 @@ async function elk(H, G){
         if (q.k === 'snakes' || q.k === 'scorps') enemyTakeHit(o); else if (q.k === 'bandieten') hitBandiet(o); else if (q.k === 'hyenas') hitHyena(o);
         else if (q.k === 'kooimannen') hitKooiman(o); else if (q.k === 'zweepmannen') hitZweepman(o);
         else if (q.k === 'kruisbogen') hitKruisboog(o, 'steek'); else if (q.k === 'schildmannen') hitSchildman(o, 'steek');
-        else if (q.k === 'fosforSlangen') fosforRaak(o); else if (q.k === 'goudapen') gaapDood(o, false);
+        else if (q.k === 'fosforSlangen') fosforRaak(o);
       }
     });
     const st = await G.page.evaluate(() => MPC_LIJSTEN.filter(q => q.l().length).map(q => q.k + ' ' + q.l().length).join(', '));
@@ -2559,7 +2565,7 @@ async function elk(H, G){
     const G = window.__groei = { namen, n: 0, t: performance.now(), js: 0 };
     const o = safeLoop;
     safeLoop = function(now){ const a = performance.now(); o(now); G.js += performance.now() - a; G.n++; };
-  }, ["FOUT_GEZIEN", "laadOpen", "laadMis", "laadKapot", "stofStraal", "sand", "rocksL", "dwarrel", "holstamScherven", "losseSperen", "wapenrekken", "beetStukken", "goudapen", "fakkelVonken", "straalLijst", "straalMotes", "zhTauPlekken", "grains", "wdust", "rugSperen", "speerKopie", "prooiLijst", "prooiRanden", "vachtKlCache", "broekLapCache", "mkSkinBeeld", "mkLapCache", "critZak", "critFxLijst", "dust", "snowflakes", "weerDruppels", "mistStoten", "schildStof", "chips", "tonnen", "tonLens", "dkLijst", "dkCache", "waterRingen", "waterDruppels", "waterPlonzen", "splashes", "ravijnen", "stadNachtGloed", "fakkelLichten", "stadDeurWarmCache", "stadStroken", "stadDoorgangCache", "gifVijanden", "gifWacht", "gifFx", "gifPlas", "goudVliegers", "kisten", "runeGeraakt", "runeFlits", "runeSperen", "hppotions", "hppotionFx", "venom", "splat", "snakes", "lawaaiPulsen", "scorps", "panthers", "snowPuffs", "snowFx", "hyenas", "kooimannen", "vogels", "kruisbogen", "krbPijlen", "banVonken", "banDolken", "bandieten", "murKevers", "zweepmannen", "schildmannen", "bloedRand", "fosforSlangen", "fosforBrok", "fosforGroepen", "props", "grass", "scaleCache", "persKlad", "woedeVonken", "mpNaamBakken", "ravijnStenen"]);
+  }, ["FOUT_GEZIEN", "laadOpen", "laadMis", "laadKapot", "stofStraal", "sand", "rocksL", "dwarrel", "holstamScherven", "losseSperen", "wapenrekken", "beetStukken", "fakkelVonken", "straalLijst", "straalMotes", "zhTauPlekken", "grains", "wdust", "rugSperen", "speerKopie", "prooiLijst", "prooiRanden", "vachtKlCache", "broekLapCache", "mkSkinBeeld", "mkLapCache", "critZak", "critFxLijst", "dust", "snowflakes", "weerDruppels", "mistStoten", "schildStof", "chips", "tonnen", "tonLens", "dkLijst", "dkCache", "waterRingen", "waterDruppels", "waterPlonzen", "splashes", "ravijnen", "stadNachtGloed", "fakkelLichten", "stadDeurWarmCache", "stadStroken", "stadDoorgangCache", "gifVijanden", "gifWacht", "gifFx", "gifPlas", "goudVliegers", "kisten", "runeGeraakt", "runeFlits", "runeSperen", "hppotions", "hppotionFx", "venom", "splat", "snakes", "lawaaiPulsen", "scorps", "panthers", "snowPuffs", "snowFx", "hyenas", "kooimannen", "vogels", "kruisbogen", "krbPijlen", "banVonken", "banDolken", "bandieten", "murKevers", "zweepmannen", "schildmannen", "bloedRand", "fosforSlangen", "fosforBrok", "fosforGroepen", "props", "grass", "scaleCache", "persKlad", "woedeVonken", "mpNaamBakken", "ravijnStenen"]);
   if (args.includes('--winkeleerst')){
     for (const r of ramen) meld(await tot(r.page, () => pvp.coop.inWinkel && binnenBij(world), null, 10000), r.wie + ': Start in the shop, ook ' + r.wie + ' staat in de winkel');
     // E bij de deur van de winkel (WK_DEUR): de eerste vraagt, de tweede is Ready, nog een keer Not ready
