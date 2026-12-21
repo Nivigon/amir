@@ -35,11 +35,11 @@ schermranden zoals in `bandArenaTick` (links lager en groter, rechts hoger en kl
 rechtergrens `level.rechtsWall` ver voorbij de schermrand, zodat een vijand van rechts buiten beeld kan
 beginnen (links is er geen klif, `endWall` is -oneindig); de knoppen Uitzoomen roepen `sbArenaMaat` opnieuw
 aan. `stopSandbox` haalt het veld weg (`arenaReset`), en de knoppen
-Arena aan/uit onder Goudaap en Bandiet doen in de arena-modus niets (de arena staat al).
+Arena aan/uit onder Bandiet doet in de arena-modus niets (de arena staat al).
 
 Ruimer dan de echte arena, op dezelfde maat (`SB_ARENA_VELD`): de zijwanden worden dunner getekend
 (`wandSchaal` 1,3 op het arena-object, `arenaAchtergrond` leest `A.wandSchaal || ARENA.wandSchaal`; de
-goudaap-arena houdt 1,85 voor de hangers), de richels zitten daarom iets dieper in de rand (`richelDiep`,
+bandiet-arena houdt 1,85), de richels zitten daarom iets dieper in de rand (`richelDiep`,
 0,55 Amir in plaats van 1), en de verre lagen schuiven een klein stuk met Amir mee (`parallax` 0,08): `scene`
 verschuift `world` (tijdens het tekenen de camera) richting `camSwap` (Amir) voor de lucht, de bergen en de
 bomen, en zet hem terug voor `arenaAchtergrond` en de grond, zodat de wanden, de vloer en alles erop stil
@@ -55,7 +55,7 @@ de hoofdlus (`arenaVast`) laat Amir tot die arenarand, en `arenaCam` geeft voor 
 de wand aan zijn kant precies op de schermrand staat als hij ertegenaan staat en de andere wand net uit beeld is.
 `kijkMidden` geeft dan het midden plus die drift (de echte camera), zodat "net buiten beeld" in `sbArenaSpawn`,
 `hyBuitenBeeld` en `slangInBeeld` om het beeld rekent en niet om het arena-midden. Zonder het veld (Valse Koning 8,
-de goudaap-arena) is `arenaRuimte()` 0 en verandert er niets: de camera staat stil in het midden. De boss-klem
+de bandiet-arena) is `arenaRuimte()` 0 en verandert er niets: de camera staat stil in het midden. De boss-klem
 `arena.c ± arenaHalf()` in de hoofdlus slaat een vaste arena over (`!arenaVast()`), want die klemt zelf al tot haar
 rand; voor Valse Koning 8 was die tweede klem toch al ruimer dan de eerste.
 

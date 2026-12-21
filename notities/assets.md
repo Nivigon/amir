@@ -25,7 +25,6 @@ Welk script draai je na welke wijziging:
 - **Reina** (`enemies/reina/`, een nieuwe plaatsing uit de schildentool) → `enemies/reina/bron/bak.py schilden.json uitmap` `enemies/reina/bron/ontgroen.py uitmap` en `enemies/reina/bron/ontoker.py uitmap dunk` en `tools/reina_kleur.py uitmap` (het palet Indigo) en `tools/reina_rand.py uitmap` (de dunne rand, altijd als laatste), de frames en `reina.json` naar `enemies/reina/`, dan `tools/reina_anker.py` (het anker per beeld, `rok`), daarna `gen-offline-manifest.py` (zie `notities/reina.md`)
 - **Jasusi, de spion** (`enemies/jasusi/`, een nieuwe of opnieuw geknipte set) → `tools/jasusi_dolk.py` (de groene dolk naar staal, de restjes in zijn hand naar huid), `tools/jasusi_kaftan.py` (het mosterdgeel naar ongebleekt katoen), daarna `gen-offline-manifest.py`. Een nieuw geknipte set alleen: met `--sets naam` bij allebei
 - **Het herstel en de inzet van Jasusi** (`enemies/jasusi/herstel/`, `inzet/`, uit de Grok-clips `aanval_herstel_clip_grok_*` en `aanval_inzet_clip_grok_*` in `bron/`) → `tools/jasusi_herstel_inzet.py` (keyen, maat en plek op de aansluitframes, de voet van de inzet vast; de maten die het print gaan in `JAS.sets.herstel` en `inzet`), (maakt ook de Grok-lijn dunner), dan `jasusi_dolk.py` en `jasusi_kaftan.py` met `--sets herstel,inzet`, daarna `gen-offline-manifest.py`; nakijken met `node tools/jasusi_naad_test.js`
-- **Goudaapje** → `tools/goudaapje_kleur.js`
 - **Zweepman** → `tools/zweepman_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`. Net als bij de schildbandiet is het bandietpalet zijn standaard: een nieuwe export zet je in `enemies/zweepman/lagen/` en haal je door dit script; de oude kleuren gaan naar `bron/`
 - **Kruisboogbandiet** → `tools/kruisboog_kleur.py`, daarna `gen-offline-manifest.py`. De export uit de Animeer tool (felle kleuren, schouderstuk erop) staat in `enemies/kruisboog/bron/`; het script schrijft de speelversie in het bandietpalet naar `enemies/kruisboog/<set>/`
 - **Stenen bogen** (`design/boog/`, uit de platen in `bron/`, met hun sneeuw- en savanneversie en het masker van de opening, `_gat.png`) → `tools/boog_vulling.py` (alleen de maskers: `--gat`), daarna `gen-offline-manifest.py`
@@ -168,7 +167,7 @@ asset (`isAsset`), met een terugval op de andere caches voor wie hem nog in de s
 Een plaatje hoort alleen in de kleine set als het op een telefoon nog steeds groter
 is dan het stukje scherm waar het terechtkomt. De afweging per familie staat in
 `DOELEN` in `tools/gen-klein.py` en in de README. Een doel dat ook op de helft nog
-ruim te groot is krijgt daar een eigen factor (het goudaapje: 0,25, een kwart); zo'n
+ruim te groot kan daar een eigen factor krijgen (nu heeft geen enkel doel er een); zo'n
 familie hoort dan ook in `KLEIN_BRON` in de HTML, zodat `bronW` en `bronH` met de
 juiste factor terugrekenen (het script print die lijst ook).
 

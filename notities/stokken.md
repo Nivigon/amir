@@ -526,7 +526,7 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   met `KOVU.af` per seconde wegebt.
 - Vijanden in die cirkel `KOVU.traag` (15%) trager: hun hele update krijgt een kleinere dt (`kovuTraagK`), dus lopen,
   uithalen en slaan. Sinds 01-12-2026 alle vijanden: bandiet, schildbandiet, slangen, fosforslang, schorpioen, hyena, kooiman,
-  kruisboogbandiet, zweepman en Reinier (v1 en v2); niet de bazen en niet het goudaapje (dat loopt op `bavKlok`). Hun
+  kruisboogbandiet, zweepman en Reinier (v1 en v2); niet de bazen. Hun
   projectielen ook, als de schutter zelf in de cirkel staat: het gif (`venom`), de bout (`krbPijlen`) en de dolk (`banDolken`)
   onthouden van wie ze zijn (`van`) en vliegen met `kovuTraagK(van)`. Een schutter buiten de cirkel schiet gewoon.
 - De vertraagde vijanden krijgen een groene rand om hun silhouet (02-12-2026), zodat je ziet wie er in de cirkel staat:
