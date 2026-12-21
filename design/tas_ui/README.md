@@ -102,7 +102,7 @@ Waar de code op moet letten:
 
 ## Volgorde voor de bouw
 
-1. Bronnen uitknippen naar PNG met alpha, daarna `python3 tools/gen-klein.py` en `python3 tools/gen-offline-manifest.py`.
+1. Bronnen uitknippen naar PNG met alpha (gedaan, 21-12-2026: `python3 tools/tas_ui_bak.py` maakt ze opnieuw), daarna `python3 tools/gen-klein.py` en `python3 tools/gen-offline-manifest.py`.
 2. Het tasscherm (`invUIOpen`) ombouwen naar deze opbouw, per tas zijn laag en schaal.
 3. De itemknoppen naar 1, 2, 3, het derde vakje, en koppelen zoals hierboven.
 4. Het korte bord en het zwevende kaartje, met een korte en lange tekst per item.
