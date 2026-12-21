@@ -5577,8 +5577,9 @@ const STOF_SOORTEN = [
     mag: s => (s.state === 'idle' || s.state === 'loop') && !s.mepSpeer && !s.vrij,
     start: s => zwmSet(s, 'loop') },
   { soort: 'kooiman', lijst: () => kooimannen, kijk: s => s.face, hoogte: stofOpHoogte, hoofd: 0.8, kreet: 'man', toon: 0.82,
-    mag: s => (s.state === 'drag' || s.state === 'duw') && !(s.duel && !s.vogelGedaan) && !s.vrij,
-    start: s => { if (s.state !== 'drag') kooiSet(s, 'drag'); } },
+    mag: s => !s.vrij && s.state !== 'dood' && s.state !== 'weg' &&
+              (s.kooiWeg || ((s.state === 'drag' || s.state === 'duw') && !(s.duel && !s.vogelGedaan))),   // zonder kooi altijd (KOOI_BANG)
+    start: s => { if (s.kapot && !s.kooiWeg) kooiValBlind(s); else if (s.kooiWeg) kooiSet(s, 'vloop'); else if (s.state !== 'drag') kooiSet(s, 'drag'); } },
   { soort: 'slang', lijst: () => snakes, kijk: s => -s.side, hoogte: stofOpHoogte, hoofd: 0.15, kreet: 'sis',
     mag: s => s.state === 'walk' || s.state === 'wait' || s.state === 'patrouille',
     start: s => { s.state = 'walk'; s.frame = 0; s.acc = 0; s.stuck = 0; } }
@@ -61949,6 +61950,7 @@ function updateSnakes(dt, plats, halfWNow, cliff){
       if (sp.hl != null){}                       // de hinderlaag: de regie liet hem los, hij komt hoe ver het team ook staat
       else if (sp.poort || stadDeurTelt(sp)){ if (d > triggerDist(sp.kind)) continue; }
       else if (!huisSp && d > W * 2.5){ sp.used = true; continue; }   // je bent al ver voorbij: laat maar zitten
+      if (sp.kind === 'kooiman' && kooiKapotSp(sp) && kooiMetKooiLeeft()) continue;   // KOOI_EEN: pas als de ander zijn kooi kwijt is
       sp.used = true;
       if (sp.poort) poortUit(sp);
       if (stadDeurTelt(sp)) stadDeurUit(sp);
@@ -64793,15 +64795,23 @@ function kooiKooiVak(s, bodyX, voeten, kS, altijd){
 }
 // de kooi slaat in elkaar: het wrak gaat de grond op waar de kooi stond, en hij loopt bang achteruit
 // heel (19-12-2026, Tom): een gewone treffer in zijn venster laat de kooi heel vallen; alleen de schildbreker deukt hem
+// de kooi gaat de grond op (het wrak, heel of ingedeukt) en hij is zonder kooi: gedeeld door de treffer (kooiBreek) en
+// het stof in zijn ogen (kooiValBlind). naar: de kant waar de kooi stond (voor hem, naar Amir)
+function kooiWrakLos(s, heel, naar){
+  const kS = kooiScale();
+  const voor = s.state === 'duw' ? 343 : 230;             // waar de kooi staat: voor hem (duwen), of neergeslagen voor hem (slag, herstel)
+  s.kooiWrak = { x: s.x + naar * voor * kS, base: s.base || 0, face: naar, heel: !!heel };   // gaat mee over de lijn: de gast laat het wrak ook vallen (kooiWrakGast)
+  kooiWrakken.push(Object.assign({ t: 0 }, s.kooiWrak)); s._wrak = true;
+  s.kooiWeg = true; s.snel = false; s.rolRaak = false;
+  s.eersteFluit = false; s.mijnBan = s.mijnBan || [];
+  if (s.hpBalk){ s.hp = 1; s.maxHp = 1; }                 // zonder kooi een klap dood, ook met de health-balk
+}
 function kooiBreek(s, heel){
   if (s.kooiWeg) return;                                  // al gebroken (in Co-op kan de treffer van een gast net te laat komen)
   const kS = kooiScale();
-  const voor = s.state === 'duw' ? 343 : 230;             // waar de kooi staat: voor hem (duwen), of neergeslagen voor hem (slag, herstel)
-  s.kooiWrak = { x: s.x + s.face * voor * kS, base: s.base || 0, face: s.face, heel: !!heel };   // gaat mee over de lijn: de gast laat het wrak ook vallen (kooiWrakGast)
-  kooiWrakken.push(Object.assign({ t: 0 }, s.kooiWrak)); s._wrak = true;
-  s.kooiWeg = true; s.snel = false;
-  kooiSet(s, 'vterug'); s.eersteFluit = false; s.mijnBan = s.mijnBan || [];
-  if (s.hpBalk){ s.hp = 1; s.maxHp = 1; }                 // zonder kooi een klap dood, ook met de health-balk
+  const voor = s.state === 'duw' ? 343 : 230;
+  kooiWrakLos(s, heel, s.face);
+  kooiSet(s, 'vterug');
   s.inv = 0.35; s.flash = 0.25; s.knock = (s.x < playerX() ? -1 : 1) * KOOI_KNOCK;
   banClang(s.x); if (!heel) banStemSpeel(kooiBreekSnd, 0.9); kooiPijn();   // de klap op het ijzer, en bij de schildbreker het verbuigende ijzer (kooikraak); de dreun komt als de kooi landt (kooiWrakStap)
   shake = Math.max(shake, 0.22); hitstop = Math.max(hitstop, 0.05);
@@ -64829,6 +64839,32 @@ function kooiRolTegen(s, kbox, nbox, pbox, kTik){
   if (mpcGast() && s.mpId != null) pvpZendAan(0, { t: 'kooiRol', id: s.mpId, w: weg });   // Co-op: de host zet de slag in (mpcKooiRolVanGast); niet hier vooruit spelen, dan sprong de slag terug als de stand van de host binnenkwam
   else kooiRolSlag(s, weg);
 }
+// hij is een zoner, hij drukt je niet de hoek in (Tom, 20-12-2026). Je ontwijkt zijn klap met een stap terug (hij slaat
+// op slagBereik, zijn klap reikt tot KOOI_SMASH.far plus jouw lijf). Heb je achter je minder ruimte dan die stap (de rand
+// van het level), dan komt hij niet verder dan waar je hem nog kunt ontwijken: hij houdt de lijn en neemt je ruimte af,
+// maar slaat pas als jij naar hem toe komt. Dan heb je de ruimte voor de stap terug, en blijft uitlokken en in zijn
+// herstel toeslaan de weg, ook met je rug tegen de rand. Alleen de randen van het level (endWall, cliffAt), niet een
+// poort of arena. marge: canvas-px maal zijn schaal voorbij zijn klap; speling: ruimte voor de stap, in Amir-hoogtes.
+const KOOI_RAND = { marge: 30, speling: 0.5 };
+function kooiAmirRuimte(weg){                            // hoeveel ruimte Amir achter zich heeft, van de kooiman af (weg: 1 = naar rechts)
+  const half = PLAYER_HALF_W * CHAR_H * nowScale();
+  return weg > 0 ? cliffAt().wall - half - playerX() : playerX() - half - endWall();
+}
+// hoe ver hij wegblijft boven zijn slagbereik: zoveel als Amir achter zich tekortkomt voor de stap terug
+function kooiHoekExtra(naarJe){
+  const kS = kooiScale(), A = CHAR_H * nowScale();
+  const stap = (KOOI_SMASH.far + KOOI_RAND.marge - KOOI_DUEL.slagBereik) * kS + PLAYER_HALF_W * A + KOOI_RAND.speling * A;
+  return Math.max(0, stap - Math.max(0, kooiAmirRuimte(naarJe)));
+}
+// het stof in zijn ogen (STOF, de blind sweep, Tom 20-12-2026): de standaard-kooiman laat zijn kooi vallen (heel, het wrak
+// zoals bij een gewone treffer) en dwaalt blind rond in zijn vechthouding (vloop, trager, met de sterretjes; kooiBangStap).
+// Zijn kooi is weg: is hij weer bij zinnen, dan gaat hij verder zonder kooi (achteruit en fluiten). stofRaak draaide hem
+// al van Amir af, dus de kooi valt aan de kant van Amir.
+const KOOI_BLIND = { tempo: 0.5 };   // zijn dwaalgang: zoveel van vloop (de animatie en de stap samen)
+function kooiValBlind(s){
+  kooiWrakLos(s, true, playerX() >= s.x ? 1 : -1);
+  kooiSet(s, 'vloop');
+}
 // hij zet de snelle slag in op wie tegen hem aan rolde (weg: de kant waar die staat)
 function kooiRolSlag(s, weg){
   if (s.state === 'duw' && !mpRustAan(s)){ s.face = weg; kooiSet(s, 'smash'); s.snel = true; s.rolRaak = true; }
@@ -64842,6 +64878,13 @@ function mpcKooiRolVanGast(m){
 // is deze spawn de standaard-kooiman (zijn kooi breekt)? Ja, tenzij hij kapot: false heeft (Tom, 20-12-2026: de kooiman
 // van Test 109 is de standaard, ook in The Clay City en Co-op; de stamp en de vogel zijn er voorlopig niet meer)
 function kooiKapotSp(sp){ return !!sp && sp.kapot !== false; }
+// hooguit een kooiman met kooi tegelijk (KOOI_EEN, Tom 20-12-2026): met drie tegelijk en bandieten eromheen was het niet
+// te doen. Een tweede mag er wel zijn, maar pas als de eerste zijn kooi kwijt is. Een spawn in een level wacht tot dan
+// (de spawnlus), Survival neemt eerst de volgende uit de rij die geen kooiman is (mpcRijVolgende), en als vangnet wordt
+// een kooiman met kooi niet wakker zolang een ander met kooi aan de beurt is (s.beurt). Niet in de sandbox.
+function kooiMetKooi(k){ return !!k && k.kapot && !k.kooiWeg && k.state !== 'dood' && k.state !== 'weg'; }
+function kooiMetKooiLeeft(behalve){ return !sandbox && kooimannen.some(k => k !== behalve && kooiMetKooi(k)); }
+function kooiBeurtVrij(s){ return sandbox || !kooimannen.some(k => k !== s && k.beurt && kooiMetKooi(k)); }
 function kooiKapotZet(k){
   kooiBangLaad();
   k.kapot = true; k.duel = true; k.vogel = false; k.vogelGedaan = true; k.slagen = 1; k.geroepen = false;
@@ -64863,6 +64906,16 @@ function kooiFluitRoep(s, naarJe){
   b.base = terrainH(bx); bandieten.push(b); s.mijnBan.push(b);
 }
 function kooiBangStap(s, dt, plats, cliff){
+  if (s.verblind > 0){                                    // blind van het stof (KOOI_BLIND): heen en weer, zonder kooi
+    if (stofTel(s, dt)){
+      if (s.state !== 'vloop') kooiSet(s, 'vloop');
+      kooiAnim(s, dt * KOOI_BLIND.tempo);
+      const stap = s.face * KOOI_BANG.vstap * KOOI_BANG.fps.vloop * kooiScale() * KOOI_BLIND.tempo * dt;
+      if (stofKeer(s, s.face, stap) || !kooiMove(s, stap, plats, cliff)) s.face = -s.face;
+      return;
+    }
+    kooiSet(s, 'vterug');                                 // weer bij zinnen: achteruit, en dan fluiten (of wachten als hij al floot)
+  }
   const dx = playerX() - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
   const ver = KOOI_BANG.afstand * (W / viewZoom());
   s.face = naarJe;                                        // hij houdt je steeds in de gaten
@@ -65328,7 +65381,7 @@ function updateKooiman(s, dt, plats, cliff){
       if (!s.wakker){
         const ziet = zichtVoor(s) ? zichtWaak(s, dt, zichtBereik(KOOI_SEE), s.zWacht ? s.face : naarJe, 'mens')
                                   : (kooiHalfInBeeld(s) || gap <= KOOI_SEE);
-        if (s.mpSoort || ziet) s.wakker = true;
+        if ((s.mpSoort || ziet) && kooiBeurtVrij(s)){ s.wakker = true; s.beurt = true; }   // KOOI_EEN: een ander met kooi vecht al, dan wacht hij
         else { s.frame = 0; s.acc = 0; return; }        // in rust: stil achter zijn kooi, in zijn eigen kijkrichting
       }
     }
@@ -65365,10 +65418,13 @@ function updateKooiman(s, dt, plats, cliff){
     // zijn laag vlak langs te glippen, dan slaat hij versneld terug; op een hogere laag loop je er gewoon overheen
     // (de slag telt alleen op gelijke hoogte, kooiZelfdeHoogte).
     const dichtbij = KOOI_DUEL.slagBereik * kooiScale();
+    const houd = dichtbij + kooiHoekExtra(naarJe);        // de zoner: met je rug tegen de rand blijft hij verder weg (KOOI_RAND)
     const langs = KOOI_LIJF.half * kooiScale() + 40;      // vlak langs zijn lijf: de versnelde anti-flank-slag
-    if (gap > dichtbij){
-      if (kooiMove(s, Math.min(gap - dichtbij, KOOI_DUEL.volg * dt) * naarJe, plats, cliff)) s.beweegt = true;
+    if (gap > houd){
+      if (kooiMove(s, Math.min(gap - houd, KOOI_DUEL.volg * dt) * naarJe, plats, cliff)) s.beweegt = true;
       kooiAnim(s, dt);                                    // hij duwt de kooi voor zich uit terwijl hij nadert
+    } else if (gap > dichtbij){
+      kooiAnim(s, dt);                                    // hij houdt de lijn: wacht tot jij naar hem toe komt
     } else {
       kooiAnim(s, dt);
       if (kooiZelfdeHoogte(s) && !mpRustAan(s)){ s.snel = (gap <= langs); kooiSet(s, 'smash'); return; }
@@ -101150,6 +101206,13 @@ const MPC_DIER = new Set(['slang', 'scorp', 'hyena']);
 // de spawnrust: net gespawnd (mpcSpawn) begint een vijand MPC.spawnRust seconden geen aanval. Alleen het begin van een
 // aanval is dicht; lopen, draaien en raakbaar zijn mag meteen. Alleen bij de host (die denkt voor de vijanden); mp-velden gaan niet over de lijn
 function mpRustAan(o){ return !!(o && o.mpRustTot && performance.now() < o.mpRustTot); }
+// de volgende uit de rij van een ronde. Leeft er al een kooiman met kooi (KOOI_EEN), dan eerst de volgende die geen
+// kooiman is; staan er alleen nog kooimannen, dan null: hij wacht tot de ander zijn kooi kwijt is
+function mpcRijVolgende(rij){
+  if (!kooiMetKooiLeeft()) return rij.shift();
+  const i = rij.findIndex(sp => sp.k !== 'kooiman');
+  return i < 0 ? null : rij.splice(i, 1)[0];
+}
 // een vijand erbij: een dier van de zijkant, een mens uit een deur (een kruisboog liefst op het balkon)
 function mpcSpawn(sp){
   if (sp.k === 'reinier' && mpcReiLeeft()) return;   // de grendel: nooit twee Reiniers tegelijk, ook niet als de rij er per ongeluk twee had
@@ -101448,7 +101511,10 @@ function mpcHostStap(dt){
   C.spawnKlok -= dt;
   const lev = mpcLevend();
   if (C.rij.length){
-    if (C.spawnKlok <= 0 && lev.n < mpcTegelijk(C.ronde)){ mpcSpawn(C.rij.shift()); C.spawnKlok = mpcTussen(C.ronde) * (0.7 + Math.random() * 0.6); }
+    if (C.spawnKlok <= 0 && lev.n < mpcTegelijk(C.ronde)){
+      const sp = mpcRijVolgende(C.rij);               // KOOI_EEN: een kooiman wacht tot de ander zijn kooi kwijt is
+      if (sp){ mpcSpawn(sp); C.spawnKlok = mpcTussen(C.ronde) * (0.7 + Math.random() * 0.6); }
+    }
   } else if (!lev.n && !jasHoudtRonde(C)){   // een actieve spion moet eerst dood (jasHoudtRonde)
     mpcGoudIedereen(MPC.rondeGoud, 'round survived', { team: true });  // de ronde is overleefd: ieder rondeGoud
     if (C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor de winkel, na een korte adem
