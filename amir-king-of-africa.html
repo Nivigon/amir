@@ -1467,6 +1467,11 @@
     border-radius:8px;border:2px solid rgba(242,232,213,.35);background:rgba(20,16,30,.35);cursor:pointer;min-width:0}
   #invknop svg{width:22px;height:22px;display:block}
   #invknop.gif{border-color:#8fe04a;box-shadow:0 0 6px rgba(143,224,74,.55)}
+  /* de telling op het tasje, zoals de rugzak in WoW: bezet van het totaal (invTelHud) */
+  #invknop{position:relative}
+  #invteltje{position:absolute;right:-6px;bottom:-7px;min-width:14px;padding:0 3px;border-radius:7px;font:bold 10px/13px sans-serif;
+    color:#f2e8d5;background:rgba(20,16,30,.85);border:1px solid rgba(242,232,213,.35);white-space:nowrap;pointer-events:none}
+  #invteltje.vol{color:#ffd0c0;border-color:#e0603a;background:rgba(110,28,14,.9)}
   /* te lang voor het scherm (Instellingen en Mes: reacties open): dan scrollt het, en het midden
      blijft het midden zolang het past (de automatische marges boven en onder) */
   #pause{justify-content:flex-start;overflow:auto;padding:12px 0}
@@ -1837,6 +1842,23 @@
   #praatkeus .kistvak{width:150px;justify-content:center}
   #praatkeus small.kisttip{font-size:11px;color:rgba(242,232,213,.6)}
   body.touch #actiebalk{display:none!important}
+  /* de menubalk (MENUBALK, laptop): rechtsonder een rij knoppen, zoals de microbalk in WoW. Nu de tas (het plaatje van je
+     tas met bezet/totaal), later de kaart, achievements en meer. Op de telefoon blijft het tasje rechtsboven (#invknop) */
+  #menubalk{position:absolute;right:18px;bottom:22px;z-index:7;display:none;gap:6px;padding:6px;border-radius:8px;pointer-events:auto;
+    background:rgba(20,16,30,.45);box-shadow:0 0 0 1px rgba(242,232,213,.18)}
+  #menubalk.on{display:flex}
+  body.touch #menubalk{display:none!important}
+  body:not(.touch) #invknop{display:none!important}
+  .mbvak{position:relative;width:44px;height:44px;padding:0;border:0;border-radius:5px;cursor:pointer;min-width:0;
+    background:linear-gradient(160deg,#5d4128,#33231a);box-shadow:inset 0 0 0 2px rgba(242,232,213,.4),0 2px 6px rgba(0,0,0,.6)}
+  .mbvak:hover{box-shadow:inset 0 0 0 2px #f0b25a,0 0 8px rgba(240,178,90,.6),0 2px 6px rgba(0,0,0,.6)}
+  .mbvak.open{box-shadow:inset 0 0 0 2px #f0b25a,0 0 10px rgba(255,150,60,.9),0 2px 6px rgba(0,0,0,.6)}
+  .mbvak>img,.mbvak>svg{position:absolute;inset:5px;width:34px;height:34px;object-fit:contain;display:block}
+  .mbvak kbd{position:absolute;left:3px;top:1px;font:700 10px system-ui,sans-serif;color:#f2e8d5;text-shadow:0 0 2px #000,0 0 2px #000}
+  .mbvak u{position:absolute;right:2px;bottom:0;text-decoration:none;font:800 11px system-ui,sans-serif;color:#fff;
+    text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}
+  .mbvak.vol u{color:#ff8a6a}
+  .mbvak.dof>img{filter:grayscale(.9) brightness(.55) contrast(.9);opacity:.8}   /* zonder tas: de Cloth Bundle dof, een leeg tasvak */
   body:not(.touch) #zwaai,body:not(.touch) #stofhud,body:not(.touch) #schijn,body:not(.touch) #hppotion,body:not(.touch) #woede{display:none!important}
   .abvak{--p:1;--d:.66;position:relative;width:44px;height:44px;border-radius:5px;overflow:hidden;display:none;
     background:linear-gradient(160deg,#5d4128,#33231a);box-shadow:inset 0 0 0 2px rgba(242,232,213,.4),0 2px 6px rgba(0,0,0,.6)}
@@ -3651,12 +3673,13 @@
     <div id="schijn" title="Feign Death"><img alt=""></div>
     <div id="hppotion" class="none"><img id="hppotionicon" src="items/potions/hppotion.png" alt=""><span id="hppotioncount">0</span></div>
     <div id="goud" class="weg" title="Goud"><i></i><span id="goudtel">0</span></div>
-    <button id="invknop" type="button" title="Inventory (I)" aria-label="Inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="#f2e8d5" stroke-width="2"/><path d="M4 8h16l-1.5 13h-13z" fill="#a8743e" stroke="#f2e8d5" stroke-width="1.6"/><path d="M9 13h6" stroke="#f2e8d5" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    <button id="invknop" type="button" title="Inventory (I)" aria-label="Inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="#f2e8d5" stroke-width="2"/><path d="M4 8h16l-1.5 13h-13z" fill="#a8743e" stroke="#f2e8d5" stroke-width="1.6"/><path d="M9 13h6" stroke="#f2e8d5" stroke-width="1.6" stroke-linecap="round"/></svg><span id="invteltje"></span></button>
   </div>
   <div id="mkill" class="weg" aria-hidden="true"><div class="mksnoer"><i></i><b></b><i></i><b></b><i></i><b></b><i></i></div><div class="mkwoord"></div></div>
   <button id="woede" type="button" aria-label="Fury" title="Fury"><img src="design/tribes/bhubesi/logo.png" alt=""><span id="woedebalk"><span id="woedevul"></span></span><kbd>G</kbd></button>
   <div id="actiebalk" aria-hidden="true"></div>
   <div id="buffrij" class="weg" aria-label="Buffs"></div>
+  <div id="menubalk" aria-label="Menu"></div>
   <div id="tribekies" class="trscherm" role="dialog" aria-modal="true" aria-labelledby="trkop">
     <div class="trkop" id="trkop">Choose your tribe</div>
     <div class="trsub">Look at each tribe's talents. Your choice is final once you join.</div>
@@ -51952,6 +51975,63 @@ for (const k of ISLOT.dingen) INV_DING['isl_' + k] = { naam: ISLOT.info[k].naam,
 // de spullen van Shani gebruik je ook hier, met Use (op verzoek, 20-12-2026); Slot R en Slot T staan ernaast
 for (const k of ISLOT.dingen) if (shaniDing(k)) INV_DING['isl_' + k].knop = 'Use';
 
+// ---- de menubalk: rechtsonder een rij knoppen, zoals de microbalk in WoW (zie notities/tassen.md) ----
+// Een knop is een regel in MENUBALK: k, de toets, het plaatje (img: een src, of null voor svg; dof: grijs en donker), de telling (tel), of hij
+// open staat (open) en wat een klik doet (klik). Nu alleen de tas; de kaart en achievements komen er later als regel bij.
+// Alleen op een laptop (zoals de actiebalk); op de telefoon blijft het tasje rechtsboven (#invknop, met #invteltje).
+const INV_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="#f2e8d5" stroke-width="2"/><path d="M4 8h16l-1.5 13h-13z" fill="#a8743e" stroke="#f2e8d5" stroke-width="1.6"/><path d="M9 13h6" stroke="#f2e8d5" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const MENUBALK = [
+  { k: 'tas', toets: 'I', img: () => tasNu().img || TASSEN[1].img, svg: INV_SVG, dof: () => !tasNiveau(),   // zonder tas de Cloth Bundle dof
+    tel: () => invGebruikt() + '/' + invMax(), vol: () => invGebruikt() >= invMax(), open: () => invUIAan,
+    titel: () => (tasNiveau() ? tasNu().naam : 'Bag') + ' (I): ' + invGebruikt() + ' of ' + invMax() + ' slots used',
+    klik: () => { if (invUIAan) invUIDicht(); else invUIOpen(); } }
+];
+const menuBalkEl = document.getElementById('menubalk');
+let menuBalkBouw = false, menuBalkAan = false;
+function menuBalkMaak(){
+  menuBalkBouw = true;
+  for (const v of MENUBALK){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mbvak';
+    b.innerHTML = '<kbd></kbd><u></u>';
+    b.querySelector('kbd').textContent = v.toets || '';
+    b.onclick = () => { v.klik(); cv.focus(); };
+    menuBalkEl.appendChild(b);
+    v.el = b; v.tel_ = b.querySelector('u'); v.vorig = ''; v.src = undefined;
+  }
+}
+// loopt elk beeld (loop), maar raakt de pagina alleen als er iets veranderde
+let invTelVorig = '';
+function invTelHud(){
+  const zien = running && !touchOn() && (!paused || invUIAan) && !dead && !won;   // boven het tasscherm (z-index 7), niet in de pauze of een ander menu
+  if (zien !== menuBalkAan){ menuBalkAan = zien; menuBalkEl.classList.toggle('on', zien); }
+  if (!running) return;
+  const n = invGebruikt(), m = invMax(), k = n + '/' + m;   // het tasje rechtsboven (telefoon)
+  if (k !== invTelVorig){
+    invTelVorig = k;
+    const el = document.getElementById('invteltje');
+    el.textContent = k; el.classList.toggle('vol', n >= m);
+    invKnopEl.title = 'Inventory (I): ' + n + ' of ' + m + ' slots used';
+  }
+  if (!zien) return;
+  if (!menuBalkBouw) menuBalkMaak();
+  for (const v of MENUBALK){
+    const src = v.img(), t = v.tel ? v.tel() : '', dof = !!(v.dof && v.dof()), sl = [src, t, dof, !!(v.vol && v.vol()), !!(v.open && v.open())].join('|');
+    if (sl === v.vorig) continue;
+    v.vorig = sl;
+    if (src !== v.src){
+      v.src = src;
+      const oud = v.el.querySelector('img,svg'); if (oud) oud.remove();
+      if (src){ const im = document.createElement('img'); im.src = src; im.alt = ''; v.el.prepend(im); }
+      else v.el.insertAdjacentHTML('afterbegin', v.svg || '');
+    }
+    v.tel_.textContent = t;
+    v.el.classList.toggle('vol', !!(v.vol && v.vol()));
+    v.el.classList.toggle('dof', dof);
+    v.el.classList.toggle('open', !!(v.open && v.open()));
+    v.el.title = v.titel ? v.titel() : '';
+  }
+}
 function invHud(){ invKnopEl.classList.toggle('gif', gifHits > 0); if (invUIAan) invUIToon(); try { wardHud(); } catch (e) {} }   // het amulet in de buffrij (WARD): ook na een rejoin of een nieuw level
 // ---- Spear settings: de speeropties op een plek (SPEER_OPT, zie notities/speer-inventory.md) ----
 // Op verzoek (11-12-2026): de opties staan niet meer als losse knoppen in de inventory maar in een eigen paneel, met de
@@ -80737,6 +80817,7 @@ function loop(now){
   let dt = (paused || won || wacht) ? 0 : Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
   dt *= gameTempo;                // het tempo uit de instellingen
   balkHud();                      // de actiebalk onderaan (laptop)
+  invTelHud();                    // de telling op het tasje (bezet van het totaal)
   wkkLaatStap();                  // de oude winkel alsnog de winkelkamer als de plaatjes nu binnen zijn
   if (bruGeluid && (paused || won || !brutus || !running)) bruAdemSpeel(false);   // Brutus' ademhaling stil buiten het gevecht
   if (bruGeluid) bruSpraakStap();
