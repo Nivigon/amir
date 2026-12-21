@@ -49,8 +49,15 @@ const srv = http.createServer((q, r) => {
   meld(lx < wal.px, 'dicht: Amir komt er niet door (' + (lx - Math.round(wal.px)) + ')');
   await p.evaluate(x => { raidPoortZet(5); rmDicht(); pvp.coop.rmNa = false; world = x - 700; }, wal.px);
   await wacht(900); await foto('poort_los');
+  meld(await p.evaluate(() => raidPoortPijl.a > 0.9 && raidPijl.a === 0), 'de poort open: de pijl naar buiten, geen pijl bij de springdoek');
   lx = await loop(wal.px - 260, 2500);
   meld(lx > wal.px + 60, 'na de markt: Amir loopt onder de poort door naar buiten (' + (lx - Math.round(wal.px)) + ')');
+  await wacht(500);
+  meld(await p.evaluate(() => raidPoortPijl.a === 0), 'buiten: geen pijl meer');
+  await p.evaluate(x => { world = x - 700; ph = 0; pvp.coop.klok = 2.9; }, wal.px); await wacht(1500);
+  const bijna = await p.evaluate(() => { const q = raidWal(), r = { b: q.losB, los: q.los, v: q._los }; pvp.coop.klok = 1e9; return r; });
+  meld(bijna.b && bijna.los && bijna.v < 0.95 && bijna.v >= 0.35, 'de laatste 3 s: de poort waarschuwt en is nog open (' + JSON.stringify(bijna) + ')');
+  await foto('poort_bijna');
   await p.evaluate(x => { world = x - 40; ph = 0; }, wal.px); await wacht(500); await foto('poort_los_in');
   await p.evaluate(() => { pvp.coop.fase = 'golf'; mpcSpawn({ k: 'bandiet', hard: false }); bandieten.length = 0; pvp.coop.fase = 'wacht'; });
   await wacht(500);

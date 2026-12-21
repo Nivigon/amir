@@ -1848,7 +1848,10 @@ roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verd
   kapot (ook beschadigd), dan loop je er onderdoor het dorp uit in plaats van over de wal; de planken en de voorkant zijn
   doorzichtig. `rmDicht` zet hem bij ieder zelf open; de eerste `mpcSpawn` van de host doet hem dicht (`rlos`, en het vierde
   getal van `raidNetUit` in `cs` voor wie dat miste). Zijn levens veranderen niet. Wie dan tussen de planken staat schuift naar
-  de dichtstbijzijnde kant. Alleen na de markt, niet tussen gewone rondes. Sandbox: **Gate open/close**.
+  de dichtstbijzijnde kant. De banner zegt "The gate is open", en wie nog in het dorp is ziet een crème pijl onder de poort door
+  naar buiten (`RAID_LOS`, `raidPoortPijl`). De laatste `RAID_LOS.bijna` (3) s waarschuwt de host (`raidPoortBijna`, `rlosb`):
+  de pijl knippert sneller en de planken worden langzaam dicht; het dichtgaan zelf is een houten klap met stof. De pijl bij de
+  springdoek staat uit tijdens de markt en zolang de poort open is. Alleen na de markt, niet tussen gewone rondes. Sandbox: **Gate open/close**.
 - **De lagen**: het bord (`#wcbord`), de klok van Kivuli en `#pvphud` staan achter een open venster (de inventory, het amulet,
   Kovu, de keuzemenu's): de regel met `body:has(...)` bij `#kivklok` in de stijl.
 - **Dicht**: is iedereen Ready, dan zendt de host `winkelUit` (`mpcWinkelKlaar`, geen aftellen in de winkel). `rmDicht`
