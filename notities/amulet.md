@@ -41,8 +41,8 @@ keer per potje (`wardZeker`, `pvp.coop.wardGegeven`), dus in ronde 1 zodra daar 
 Slang of schorpioen uit een eigen zak (`wardSoortTrek`, `wardSoort`): half om half. Heb je er al een (`wardKanVinden`),
 dan schudt het vak ("You already carry one") of blijft het op de grond liggen ("You already carry an amulet. Leave it for a
 teammate."). Het ligt in `losTassen` naast het pack: een ding op de grond heeft `d` (leeg: het pack, `{ ward }`: een amulet
-met zijn stand); `ltas` en `ltasJij` dragen `d` mee, `losTasKan`, `losTasKrijg`, `drawLosTassen` (plaatje en gloed in de
-kleur van het amulet).
+met zijn stand); `ltas` en `ltasJij` dragen `d` mee, `losTasKan`, `losTasKrijg`, `drawLosTassen` (het zweeft, met een
+gloed en lichtstraal in de kleur van het amulet, `DROPLICHT`, zie `notities/tassen.md`).
 
 ## In de tas en het vak
 
