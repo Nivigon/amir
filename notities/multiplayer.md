@@ -97,7 +97,7 @@ De soorten en hun twee versies (`MP_SOORTEN`):
 | schildbandiet | `niveau: 'makkelijk'` | normaal |
 | kooiman | de standaard-kooiman, zijn kooi breekt (`kooiKapotZet`, sinds 20-12-2026) | dezelfde |
 | kruisboogbandiet | zonder hoorn | met hoorn |
-| schorpioen, hyena, goudaapje, zweepman | een vinkje | |
+| schorpioen, hyena, zweepman | een vinkje | |
 
 Bazen (panter, baviaan, Nyundo, Murghtaan) staan er niet in (regel 12, en de opdrachtgever wil ze voorlopig uit).
 
@@ -228,10 +228,11 @@ de lobby staat dan in het staande stokframe.
   dak van de stad tussen, dan zoeken ook zij een ander (`mpcSchutter`, `mpcSchotVrij`). Een slang of schorpioen naast een
   kei blijft je op die kei bijten: een kei telt niet als ander niveau.
 - **Elkaar niet raken:** geen steek, zwaai of speer van de een raakt de ander. Een speer van de ander in de vlucht zie je niet, maar wel als hij neerkwam (zijn `jav` uit `s`, als `st` niet `vlucht` is) en zijn losse speren op de grond (`ls`, `pvpLosZend`, `pvpLosTeken`, zie "Wat er over de lijn gaat" in `notities/pvp.md`). Alleen beeld: oprapen kan alleen wie hem gooide. `tools/mptest.js --proef` kijkt na dat de host en de tweede gast een losse speer van de gast zien en dat hij weer weg is als de gast hem opraapt.
-- **Rondes:** ronde 1 heeft `start` vijanden, elke ronde `erbij` meer, willekeurig uit de gekozen soorten (bij Both de helft
-  van de keren de moeilijke). Ze druppelen binnen over een paar seconden, niet allemaal tegelijk. Tussen twee rondes `pauze`
+- **Rondes:** ronde 1 heeft `start` vijanden, elke ronde `erbij` meer (met een puntenbudget als niet alles aan staat),
+  getrokken uit de gekozen soorten met een aandeel per rol en kaart, maxima en een knikkerzak (zie
+  `notities/survival-trekking.md`). Ze druppelen binnen over een paar seconden, niet allemaal tegelijk. Tussen twee rondes `pauze`
   seconden met "Round N" in beeld; dan raap je je speren op.
-- **Waar ze vandaan komen:** dieren (slangen, schorpioen, hyena, goudaapje) alleen van de zijkant, over de grond. Mensen uit
+- **Waar ze vandaan komen:** dieren (slangen, schorpioen, hyena) alleen van de zijkant, over de grond. Mensen uit
   de deuren: beneden uit de deurgaten (`STAD_DEUR`), boven uit nieuwe deuren op de galerij (twee per huis, 401), en uit een
   deur hoog in het middenhuis met een klein balkon (optie B, alleen kruisboogschutters, hooguit 2 tegelijk; niet te bereiken,
   wel met een worp te raken). Boven staan er hooguit 5 tegelijk; daarna komen ze beneden. Een deur slaat open, de vijand stapt
@@ -254,7 +255,7 @@ de lobby staat dan in het staande stokframe.
 - **Het wapenrek:** een rek midden in het level met `rek` speren. Je draagt er hooguit 2 (1 in de hand, 1 op de rug),
   3 met het extra slot uit de winkel. Een speer uit het rek komt niet terug. Na elke winkel is het rek weer vol en heeft
   ieder zijn speren terug.
-- **Punten (teamtotaal):** slang, schorpioen, goudaapje, hyena 10; bandiet, zweepman 15; kooiman, kruisboog 20;
+- **Punten (teamtotaal):** slang, schorpioen, hyena 10; bandiet, zweepman 15; kooiman, kruisboog 20;
   schildbandiet 25; Reinier 150 (zie "Reinier in Survival"). De moeilijke versie 5 extra. Een multikill 10 extra per kill in de reeks.
 - **Eindscherm:** alleen het team: score, de ronde waarin het eindigde, tijd. Een highscore op het apparaat, per keuze van
   vijanden, en solo apart van een team (`amir.coopBest.solo.`, in de episode `.solo` achter de sleutel). Logt de speler
@@ -311,7 +312,7 @@ vlag van de host zelf (zijn wapen, zijn level): de stun van de stokken telde eer
 en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint niet met `mp` of `_`, want die gaan niet mee.
 
 - **De host denkt, de gast tekent.** De update-functies van de vijanden (`updateSnakes`, `updateBandieten` en de rest, met
-  `updateGoudapen` en `updateFosforSlangen`) zijn omwikkeld met `mpcUpdate`. Bij de gast doen ze niets. Bij de host splitst
+  `updateFosforSlangen`) zijn omwikkeld met `mpcUpdate`. Bij de gast doen ze niets. Bij de host splitst
   de wikkel de lijst in wie achter de host aan zit en wie achter de gast (`mpcDoel`: de dichtstbijzijnde levende Amir, met
   een marge `MPC.wissel` zodat hij niet heen en weer wisselt), draait de functie voor de eerste groep gewoon en voor de tweede
   met de stand van de gast in `world`, `ph`, `dead`, `invuln`, `lives`, `facing`, `duckT`, `duckShare` (`mpcWisselIn`/`Uit`).
@@ -332,12 +333,12 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   in plaats van 12,5 (27-11-2026). Geprobeerd en weer weggehaald: de buffer de echte gaten tussen berichten laten meetellen.
   Dat maakte het beeld 40 tot 50 ms later en `tools/mptest.js --hostfps 25,30` toonde geen winst (de afwijking schommelt per
   run van 0,5 tot 5 px, ook in de oude code). Kogels, dolken en gif (`los` in `MPC_LIJSTEN`) komen een keer over en vliegen daarna bij de gast
-  zelf, zodat ze hem ook raken; komt er een bij hem neer, dan komt hij niet terug (`losWeg`). De goudaapjes rekenen in
-  `bavKlok`: hun tijden schuiven bij de gast mee met het verschil tussen de klokken (`MPC_GAAP_TIJD`), want zijn eigen
-  `bavKlok` meet ook de tik van zijn speer.
+  zelf, zodat ze hem ook raken; komt er een bij hem neer, dan komt hij niet terug (`losWeg`). Wat in `bavKlok` rekent
+  (`fcOpenTot`) schuift bij de gast mee met het verschil tussen de klokken, want zijn eigen `bavKlok` meet ook de tik
+  van zijn speer.
 - **Wie raakt wie.** Het tekenblok van de gast tekent de vijanden met de gewone code, en die kijkt ook of een vijand de gast
   raakt (zoals in PvP beslist het slachtoffer). De hit-functies (`enemyTakeHit`, `hitBandiet`, `hitSchildman`, ...,
-  `gaapDood`, `MPC_HIT`) zijn bij de gast een doorgeefluik (`mpcHitDoor`): ze sturen `mh` met de lijst en de id, hooguit een
+  `MPC_HIT`) zijn bij de gast een doorgeefluik (`mpcHitDoor`): ze sturen `mh` met de lijst en de id, hooguit een
   keer per `MPC.dubbel`. Zelf doen ze alleen wat de gast meteen moet voelen (`pvpRaakLokaal`): een witte flits, het geluid
   van een speer in vlees en een korte hitstop; de schade komt van de host. De host roept de echte functie aan met de stand van de gast in de globalen
   (`mpcTrefferVanGast`), voor een slang of schorpioen de uitgeschreven dood uit het tekenblok (`mpcInlineDood`).
@@ -366,7 +367,8 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   staat die `stadDeurUpdate` openzwaait; na `MPC.deurOpen` valt hij dicht met `deurSlamSpeel` (`mpcDeurStap`). Boven (galerij
   en balkon) hooguit `MPC.boven`, alleen voor de soorten van `STAD_DEUR.bovenSoorten`. De kruisboog kiest zes op de tien keer
   het balkon (hooguit `MPC.balkon` daar): de nis van `balkon: 'nis'` op de tweede verdieping van het middenhuis (`mpcBalkonMaat`).
-- **De soorten** (`mpcMaak`): slangen makkelijk de zandslang, moeilijk zwart of knock, of een op de drie keer een groep fosfor;
+- **De soorten** (`mpcMaak`): slangen makkelijk de zandslang, moeilijk zwart, knock of een groep fosfor, elk een derde uit een
+  knikkerzak (`slangvorm`), of de vorm van een amulet (`sp.vorm`, zie `notities/survival-trekking.md`);
   de bandiet moeilijk is de elite-garde met `MPC.elite.hp` levens en een dolk; de kooiman heeft een versie (aan of uit
   in de lobby, sinds 20-12-2026; een bewaarde Easy, Hard of Both wordt On in `mpLaadInst`): de standaard-kooiman van Test 109 (`kooiKapotZet`: zijn kooi breekt, hij fluit bandieten erbij; Tom, 20-12-2026; de rol,
   het breken door een gast en het wrak over de lijn: notities/kooiman-bang.md, `tools/mptest.js --kooiman`), zonder
@@ -1548,7 +1550,7 @@ Op verzoek van de opdrachtgever:
   heen dwarrelen (`in`). De plek kiest de dode zelf (`bnZelfDoel`): `ver` weg van de dichtstbijzijnde vijand (anders naar een
   levende teamgenoot), binnen de wanden, niet in een ravijn, op `terrainH`; hij gaat mee in het bericht (`tx`, `th`).
 - **De bol houdt alles buiten** (`bnSchild`, elke stap in `bnStap`, voor elke bol die loopt). `bnBolWereld` rekent de bol om
-  naar de wereld (x 1:1, hoogte gedeeld door de schaal). Een vijand uit `straatVijanden()` en `goudapen` met zijn voeten in de
+  naar de wereld (x 1:1, hoogte gedeeld door de schaal). Een vijand uit `straatVijanden()` met zijn voeten in de
   bol schuift terug naar de rand en zijn `knock` naar binnen vervalt (alleen bij de host, die de vijanden bestuurt). Een
   kruisboogbout, dolk of gifbal die erin vliegt houdt op aan de rand met een rimpeling (`bnTik`), ook bij een gast,
   want die vliegen daar zelf. De blazer was al onkwetsbaar in de bol.
@@ -1833,7 +1835,8 @@ roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verd
 - **De wacht** (voorlopig, Tom: "een tijdelijk figuur, mag een recolor van de cityguard"): een stadswacht met rol `rm`
   die `rmStap` met de markt in `level.stadswachten` zet en weer weghaalt, met een fade (`q.a`, `RM.inUit`), op
   `RM.wacht` (0,85) Amir links van de wal, naar de poort gekeerd. Verder naar links stond hij onder het springdoek bij de
-  put. Zijn blauwgroen (sjaal, sjerp, mantel, de wikkel om de speer) is rood (`q.kleur`, `RM.kleur` 8 graden): `wachtKleur`
+  put. Komt hij bij de volgende markt terug, dan bouwt `wachtStap` de lijst opnieuw (`wachtVan` gaat weg zodra de
+  lijst leeg is); vroeger bleef dan alleen zijn wolkje staan, alsof hij achter de achtermuur stond. Zijn blauwgroen (sjaal, sjerp, mantel, de wikkel om de speer) is rood (`q.kleur`, `RM.kleur` 8 graden): `wachtKleur`
   bakt per beeld een keer een omgekleurd doek (WeakMap), geen filter per beeld. E zoals `wcE` (`rmE`): vragen, nog een E
   is Ready, Ready is E weer Not ready; hij groet in het Bambara en zegt `nietklaar` als het team nog niet klaar is (niet
   `welkom` en `watching`: die noemen Ishmul). Ready kan alleen bij hem (`mpcKlaarDruk(vanGuard)`, het winkelscherm heeft
