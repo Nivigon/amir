@@ -928,7 +928,8 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   houdingen apart getekend en opgeteld, zodat hij halverwege niet doorschijnt; Kovu op het blad vervaagt tegelijk), clip 4,
   idle. De sprong in die overgang (Grok liet clip 4 dieper gebukt beginnen) is het zwakke punt: beoordelen in de sandbox.
   **In Co-op (ook Co-op solo en City Survival)**: een stokspeler met de bijl (`buitHeb('bijl')`) en nog zonder Kovu ziet bij de
-  toonbank "Give Duka the Veteran's Axe" en E geeft hem af (`binnenEBij` soort `bijl`, `dukaKovuMag`, `dukaKovuGeef`): de bijl
+  toonbank "Shop or Veteran's Axe" (en "[E] Trade" boven Duka); E opent het praatkeuzemenu (`praatKeusOpen`, Tom 21-12-2026:
+  Shop is `winkelUIOpen`, de tweede keuze "Give Duka the Veteran's Axe" geeft hem af (`binnenEBij` soort `bijl`, `dukaKovuMag`, `dukaKovuGeef`)): de bijl
   gaat uit zijn tas, en de host zet hem in de rij (`dukaKovuRij`, een gast stuurt `dkovu`). De host speelt de reeks; de stand
   (stap, tijd, breekanimatie, wie) gaat als achtste veld mee in `dk` (`dukaNetUit`, `dukaKovuNetZet`), zodat iedereen in de
   winkel dezelfde Duka ziet; een gast die de frames nog laadt ziet zolang de gewone Duka. De speler zelf krijgt Kovu

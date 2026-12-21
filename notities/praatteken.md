@@ -45,6 +45,20 @@ als jij het kunt pakken (`tasKanVinden`); zie `notities/tassen.md`.
 
 Martine (`mtNaTeken`, alleen de designer) heeft nog haar eigen "Press E" in `kivWolk`.
 
+## Het praatkeuzemenu
+
+Kan E bij iemand twee dingen doen, dan vraagt E eerst wat je wilt (Tom, 21-12-2026). Kop in de HTML:
+`// ---- het praatkeuzemenu (PRAATKEUS) ----`, direct na het keuzemenu van het amulet (`wardKeusToets`). `praatKeusOpen(titel,
+opties, bij)` toont `#praatkeus` (dezelfde doos als `#wardkeus`, knoppen `.kistvak` met een plaatje of alleen tekst); elke
+optie is `{ naam, img, doe }` en `doe` kijkt zelf nog of het kan. Klik of 1, 2 kiest (`praatKies`); Escape, E of de E-knop
+op de telefoon sluit (`praatKeusToets`, bovenaan `eDruk`); weglopen, doodgaan of een deur sluit het (`praatKeusStap`, in
+`shaniStap`, met `bij()`). Nu op twee plekken:
+
+- Bibi Shani met het amulet in het vak (`wardShaniModus`) terwijl ze iets verkoopt (`shaniHandel`): **Ask about the amulet**
+  of **Trade**; haar wolkje zegt dan "[E] Talk" (notities/amulet.md).
+- Duka met Veteran's Axe in de tas (`dukaKovuMag`, `binnenE` soort `bijl`): **Shop** of **Give Duka the Veteran's Axe**;
+  boven de toonbank "Shop or Veteran's Axe" en boven Duka "[E] Trade" (notities/stad.md, Duka en Kovu).
+
 ## Waarom zo
 
 Het teken was een letter ! uit Bree Serif in goud met een dunne rand, ver boven het hoofd. Op de lichte leemmuren van
