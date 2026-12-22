@@ -4,7 +4,7 @@
 Gebruik (vanuit de repo-map):  python3 tools/tas_ui_bak.py
 
 Maakt in design/tas_ui/: tas_basis.png, laag_cloth_bundle.png, laag_ochre_pouch.png, laag_traders_sack.png,
-laag_hunters_pack.png, vak.png, vak_goud.png en uitlegbord.png. Wit weg zoals in de mock-ups: alles wat lichter is dan
+laag_hunters_pack.png, basis_caravan_pack.png, laag_caravan_pack.png, vak.png, vak_goud.png en uitlegbord.png. Wit weg zoals in de mock-ups: alles wat lichter is dan
 ongeveer 238 en aan de rand van het beeld vastzit is achtergrond, met een zachte overgang op de rand. Geen eigen schaduw:
 die zet de code. Daarna: python3 tools/gen-klein.py en python3 tools/gen-offline-manifest.py.
 Zie design/tas_ui/README.md en notities/tassen.md.
@@ -72,8 +72,28 @@ def bijsnijden(rgba):
     return rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
-def schrijf(rgba, naam, s=None, breed=None):
+def krimp(rgba, px):
+    """De omtrek nog px kleiner: een lichte rand in de tekening zelf houdt anders een dun wit lijntje."""
+    a = cv2.copyMakeBorder(rgba[..., 3], 8, 8, 8, 8, cv2.BORDER_CONSTANT, value=0)
+    a = cv2.GaussianBlur(cv2.erode(a, np.ones((2 * px + 1, 2 * px + 1), np.uint8)), (5, 5), 1.0)[8:-8, 8:-8]
+    return np.dstack([rgba[..., :3], a])
+
+
+def demp(rgba, sat, licht, creme):
+    """De blauwe stof rustiger (verzadiging en helderheid) en de creme zigzag donkerder; het leer blijft gelijk."""
+    h = cv2.cvtColor(rgba[..., :3], cv2.COLOR_BGR2HSV).astype(np.float32)
+    H, S, V = h[..., 0], h[..., 1], h[..., 2]
+    blauw = cv2.GaussianBlur(((H > 95) & (H < 130) & (S > 70)).astype(np.float32), (0, 0), 1.2)
+    zig = cv2.GaussianBlur(((V > 125) & (S < 115)).astype(np.float32), (0, 0), 1.2)
+    h[..., 1] = S * (1 - blauw * (1 - sat))
+    h[..., 2] = V * (1 - blauw * (1 - licht)) * (1 - zig * (1 - creme))
+    return np.dstack([cv2.cvtColor(np.clip(h, 0, 255).astype(np.uint8), cv2.COLOR_HSV2BGR), rgba[..., 3]])
+
+
+def schrijf(rgba, naam, s=None, breed=None, na=None):
     rgba = rand_kleur(bijsnijden(rgba))
+    if na:
+        rgba = na(rgba)
     if breed:
         s = breed / rgba.shape[1]
     rgba = cv2.resize(rgba, (max(1, round(rgba.shape[1] * s)), max(1, round(rgba.shape[0] * s))), interpolation=cv2.INTER_AREA)
@@ -92,6 +112,9 @@ def main():
     schrijf(bron('tas_basis_'), 'tas_basis', SCHAAL)
     for naam in ('cloth_bundle', 'ochre_pouch', 'traders_sack', 'hunters_pack'):
         schrijf(bron('laag_' + naam + '_'), 'laag_' + naam, SCHAAL)
+    # de Caravan Pack (12 plekken): een eigen blauwe basistas en een rol met flap; gedempt, zodat hij bij het hout en leer past
+    schrijf(krimp(bron('basis_caravan_pack_'), 3), 'basis_caravan_pack', breed=900, na=lambda r: demp(r, .72, .85, .62))
+    schrijf(bron('laag_caravan_pack_rol_'), 'laag_caravan_pack', breed=1100, na=lambda r: demp(r, .78, .88, .86))
     stukken = los(bron('vakjes_'))                 # links het paneel (niet gebruikt), midden het vakje, rechts met goud
     if len(stukken) != 3:
         sys.exit('vakjes: %d stukken in plaats van 3' % len(stukken))
