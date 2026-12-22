@@ -134,6 +134,34 @@ const srv = http.createServer((q, r) => {
   await tot(() => wardKeusAan, null, 60000);
   await page.keyboard.press('Escape');
   ok('Escape in het menu: niet gebonden, het gaat terug', await tot(() => !wardKeusAan && !shani.am && !wardNu().b, null, 15000), await page.evaluate(() => wardNu()));
+  // stilstaan en overslaan met Enter (shaniAmVast, shaniAmSkip)
+  const begin = async (soort, st) => {
+    await page.evaluate(([soort, st]) => { wardZet(null); wardGevonden(soort, ''); wardEquip(); Object.assign(wardNu(), st || {}); shani.wardGezien = null; shani.zegT = 0; }, [soort, st]);
+    await tot(() => !shani.gesprek && !shani.am && shani.anim === 'idle', null, 15000); await bijShani(); await page.waitForTimeout(200);
+    await page.evaluate(() => { eDruk(); praatKies(0); });
+  };
+  await begin('slang');
+  const x0 = await page.evaluate(() => world);
+  await page.keyboard.down('ArrowRight'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('i'); await page.waitForTimeout(700); await page.keyboard.up('ArrowRight');
+  const vast = await page.evaluate(() => ({ x: world, op: !!jump, inv: invUIAan }));
+  ok('tijdens de reeks: niet lopen, springen of de tas', Math.abs(vast.x - x0) < 2 && !vast.op && !vast.inv, vast);
+  ok('de hint mag', await tot(() => shaniAmSkipMag(), null, 8000)); await page.waitForTimeout(100); await schiet('skip_hint');
+  await page.keyboard.press('Enter');
+  ok('Enter bij de slang: meteen het keuzemenu', await tot(() => wardKeusAan, null, 1500));
+  await page.keyboard.press('3');
+  ok('gekozen, en Enter slaat de rest over', await tot(() => wardNu().b === 'fosfor' && shaniAmSkipMag(), null, 1500), await page.evaluate(() => wardNu()));
+  await page.keyboard.press('Enter');
+  ok('klaar, gebonden en los', await page.evaluate(() => !shani.am && wardNu().b === 'fosfor' && !amirVast()));
+  await page.keyboard.down('ArrowRight'); await page.waitForTimeout(400); await page.keyboard.up('ArrowRight');
+  ok('daarna loopt hij weer', await page.evaluate(x => Math.abs(world - x) > 20, x0));
+  await begin('schorpioen'); await tot(() => shaniAmSkipMag(), null, 8000); await page.keyboard.press('Enter');
+  ok('schorpioen: Enter, meteen gebonden', await page.evaluate(() => !shani.am && wardNu().b === 'schorpioen'));
+  await begin('schorpioen', { b: 'schorpioen', n: 99 }); await tot(() => shaniAmSkipMag(), null, 8000);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  ok('Escape pauzeert gewoon', await page.evaluate(() => paused)); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  await page.keyboard.press('Enter');
+  ok('vol: Enter, meteen wakker', await page.evaluate(() => !shani.am && wardNu().w === true));
+  ok('en het venster komt', await tot(() => wardOntwaaktAan, null, 4000)); await page.keyboard.press('Enter');
   // de baaskist: een vak in plaats van het ding van Kivuli
   const kist = await page.evaluate(() => { const v = buitInhoud({ goud: 30, item: 'bones', kalebas: 1, ward: 'schorpioen' }); return { s: v.map(x => x.s).join(), naam: buitNaam(v[0]), mag: buitMag(v[0], 0), plek: buitPlek(v[0]) }; });
   ok('de baaskist: het amulet in plaats van het ding, ook als je er al een hebt, een plek', kist.s === 'ward,kalebas' && kist.naam === 'Dormant Scorpion Ward' && kist.mag && kist.plek === 1, kist);

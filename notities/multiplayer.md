@@ -948,9 +948,21 @@ roept af en toe de arena van Stad 19 (zie `notities/arenameester.md` en ARN).
   op de ronde van Ishmul staan).
 - **De lobby**: het blok Arena (`MP_BLOKKEN`, alleen bij Ishmul en Random): `arena` (vinkje, standaard aan), `arenaEerst` (standaard uit)
   en `arenaRitme` (1 tot 4 keer Ishmul per arena, standaard 2).
-- De opstapjes (`opblokken`) zijn uit Stad 19 en zitten niet in de strook: de looprand is voor de spelers niet te halen.
+- De richels naar de looprand (`opblokken` met `richel`) staan in Stad 19 en zitten niet in de strook: de looprand is daar voor de spelers niet te halen.
 
 Niet gedaan: een gast die midden in de arena ververst (MP_TERUG) komt terug op zijn startplek in Ishmul, niet in de arena.
+
+**Hoogteverschil: de bres in de looprand (art klaar, code nog niet, 21-12-2026).** Voor arenavarianten met hoogteverschil (met een lift
+naar de looprand) is er een ingestort stuk looprand waar je naar beneden valt: `design/arena/bres1.webp` en `bres2.webp`, losse
+lagen met doorzichtigheid over de plaat (die blijft ongemoeid), plek en breedte van het gat op de looprand in `design/arena/arena.json`
+onder `bressen` (plaatpixels: x 1185, laag 475 breed; gat 1295-1530 en 1315-1502, 1,1 en 0,9 Amir). Per ronde kiest een knikkerzak
+een van de twee; de bres ligt er al bij binnenkomst en blijft de hele ronde. Voor vijanden is het een ravijn (regel 7), het puin
+beneden is alleen decor. Gebakken met `tools/arena_bres_bak.py` uit een Grok-edit van een uitsnede van `achter4_leeg.webp`
+(x 1120-1710, y 380-1144). Let op: op `achter4.webp` (met publiek) staan twee mensen precies op die plek; de laag past op de lege
+plaat, met publiek moeten die twee daar weg. Nog te bouwen: het gat in de dunne vloer (`arnVloerDun`), de lift, de keuze per ronde.
+Van elke bres is er ook een versie zonder het puin aan de voet (`bres1_kaal.webp`, `bres2_kaal.webp`, een Grok-edit van dezelfde bres)
+en het puin als eigen laag (`bres1_puin.webp`, `bres2_puin.webp`): kaal plus puin is weer de hele bres. Zo kan het puin later los
+komen, met interactie (Tom, 22-12-2026). Plekken in `arena.json` onder `bressen` (`kaal`, `puin`).
 
 **Testen:** `node tools/mptest.js --arena --spelers 2 --cb` (met `--shots map` schermafdrukken van het bord, de wacht, de poort, de
 rondes, de sprong van de chasers en de terugkeer). `--cb` is het Chromebook-profiel: zonder liepen twee vensters op een machine
@@ -1079,7 +1091,7 @@ een tent, uit de rots (rechts, boven, links) en uit een kooi, en bandieten die o
 met schermafdrukken, en het huis van het dorpshoofd: de deur in elke stand, de deur als doel als de poort kapot is, de deur in
 `cs`, Amir bij een bandiet aan de deur, en de deur die valt met het eindscherm. De proef van mptest breekt op The Raid ook de
 poort en slaat twee keer op de deur, en kijkt of de gasten meegaan (ook terug naar heel via `cs`). Sandbox, onder Savannedorp:
-**Gate hit**, **Gate broken**, **Gate whole**, **Boulder roll** (nog een klik legt hem terug), **Tent flap**, **Chief house**,
+**Gate hit**, **Gate broken**, **Gate whole**, **Gate open/close**, **Boulder roll** (nog een klik legt hem terug), **Tent flap**, **Chief house**,
 **Door hit**, **Door broken** en **Door whole**.
 
 **De uitleg en de top 3** (`RAIDKAART`, 03-12-2026): in de lobby een kaart met wat je moet doen en de top 3 per aantal
@@ -1447,6 +1459,11 @@ niet met `STOK_AAN` of in een level met `broekKeuze` of een eigen `skin`).
   Amir heeft. Het schrijft de spelframes met zonekaarten (groot en klein) en de bronframes in de mkuki-checkout,
   zodat de tool en een volgende bak hetzelfde zien. Draai je later `mkuki_spel_bak.py` en de rest opnieuw, dan
   komen deze frames vanzelf mee, want ze staan ook op claude/mkuki.
+- **De voorste voet heel (22-12-2026).** In de 20 frames van `idle/idle_sp` was de voet op de plek van de speer
+  weggesneden: de teen lag los en de hiel stond te hoog. `tools/mkuki_idle_voet.py` zet er de voet uit `idle/idle_ns` in,
+  10 px opgeschoven op hele pixels (niets geschaald), met de naad onder de broekspijp, ook in de zonekaarten en `klein/`.
+  Op claude/mkuki is de voet nog kapot: draai het script dus opnieuw na `mkuki_spel_bak.py`, `mkuki_spel_los.py` of
+  `mkuki_idle_glad.py`.
 - **Testen.** `node tools/outfittest.js map`: elke outfit in idle, ren en stoot naast het oude tenue, de losse speer
   tegen het gebakken frame (alleen randjes van de schacht mogen verschillen) en elke speersoort in zijn hand, en de sandbox.
   `node tools/mptest.js --proef --stokken gast2`: twee spelers Mkuki, een met de stokken.
@@ -1662,11 +1679,11 @@ de marktman en de teamgenoten bewegen.
 
 ## Kivuli, de reizende handelaar (25-11-2026)
 
-Bij een op de drie winkelbezoeken van Co-op Survival (niet in de Co-op episode, en niet op The Raid: daar staat hij bij de tempel) staat Kivuli in de winkel en is Duka er nog niet.
-Welk bezoek dat is gaat met een knikkerzak van zes, twee raak (`C.kivZak`, een verse zak per potje), dus twee bezoeken
-achter elkaar kan, en drie zonder ook. Vroeger kwam hij alleen bij het eerste bezoek; dat kan nog met **Kivuli comes**.
+Bij een op de vier winkelbezoeken van Co-op Survival (niet in de Co-op episode, en niet op The Raid: daar staat hij bij de tempel) staat Kivuli in de winkel en is Duka er nog niet.
+Welk bezoek dat is gaat met een knikkerzak van acht, twee raak (22-12-2026, was zes; `C.kivZak`, een verse zak per potje), dus twee bezoeken
+achter elkaar kan, en een hele reeks zonder ook. Vroeger kwam hij alleen bij het eerste bezoek; dat kan nog met **Kivuli comes**.
 De host besluit het in `kivBesluit` en stuurt het mee met `{t:'winkel', g, kv}`; `mpcWinkelIn(geheim, kv)` zet het bij
-iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 3 shops, Every shop, First shop only), **Kivuli in the shop** (Random, At the counter, Walks in, Flips a coin, Off) en
+iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 4 shops, Every shop, First shop only), **Kivuli in the shop** (Random, At the counter, Walks in, Flips a coin, Off) en
 **Duka after Kivuli** (Sometimes, Always, Never); Random en Sometimes gaan met een knikkerzak (`kivZak`).
 
 - Versie 1: hij staat al in de kamer, loopt een stukje naar de toonbank en kijkt over zijn schouder naar het team.
@@ -1844,6 +1861,16 @@ roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verd
   is Ready, Ready is E weer Not ready; hij groet in het Bambara en zegt `nietklaar` als het team nog niet klaar is (niet
   `welkom` en `watching`: die noemen Ishmul). Ready kan alleen bij hem (`mpcKlaarDruk(vanGuard)`, het winkelscherm heeft
   geen Ready-knop, de sierdeur in de winkel is geen Ready).
+- **De poort open na de markt** (Tom, 21-12-2026; `raidPoortLos`, `q.los`, `q._los`): gaat de markt dicht en is de poort nog niet
+  kapot (ook beschadigd), dan loop je er onderdoor het dorp uit in plaats van over de wal; de planken en de voorkant zijn
+  doorzichtig. `rmDicht` zet hem bij ieder zelf open; de eerste `mpcSpawn` van de host doet hem dicht (`rlos`, en het vierde
+  getal van `raidNetUit` in `cs` voor wie dat miste). Zijn levens veranderen niet. Wie dan tussen de planken staat schuift naar
+  de dichtstbijzijnde kant. De banner zegt "The gate is open", en wie nog in het dorp is ziet een crème pijl onder de poort door
+  naar buiten (`RAID_LOS`, `raidPoortPijl`). De laatste `RAID_LOS.bijna` (3) s waarschuwt de host (`raidPoortBijna`, `rlosb`):
+  de pijl knippert sneller en de planken worden langzaam dicht; het dichtgaan zelf is een houten klap met stof. De pijl bij de
+  springdoek staat uit tijdens de markt en zolang de poort open is. Alleen na de markt, niet tussen gewone rondes. Sandbox: **Gate open/close**.
+- **De lagen**: het bord (`#wcbord`), de klok van Kivuli en `#pvphud` staan achter een open venster (de inventory, het amulet,
+  Kovu, de keuzemenu's): de regel met `body:has(...)` bij `#kivklok` in de stijl.
 - **Dicht**: is iedereen Ready, dan zendt de host `winkelUit` (`mpcWinkelKlaar`, geen aftellen in de winkel). `rmDicht`
   zet wie nog in een kamer is (ook de achterkamer van het geheim) met een fade voor de deur van zijn hut, en de host zet
   `C.rmNa`: `mpcVolgendeRonde` neemt dan `RM.aftel` (10) s pauze in plaats van de pauze uit de regels (Tom: "een timer gaat
@@ -1952,7 +1979,7 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 
 - **Waar**: `kivTempelKaart()` (Co-op Survival en Co-op solo, geen episode, geen Duel, een level met `tempels` en `raid`).
   `kivBesluit` geeft daar in de winkel `null`; `kivBesluit(false, true)` is de trek voor de tempel (zelfde `kivVaak`,
-  maar een eigen knikkerzak `C.kivZakTempel` van 2 op 10, een op de vijf rondes (03-12-2026, was 2 op 6); of elke ronde, of
+  maar een eigen knikkerzak `C.kivZakTempel` van 2 op 14, een op de zeven rondes (22-12-2026, was 2 op 10); of elke ronde, of
   alleen de eerste).
 - **Wanneer** (04-12-2026, was aan het begin van een ronde: solo was er tijdens een ronde nooit tijd voor hem): de host trekt
   aan het begin van de pauze tussen twee rondes (`kivTempelRonde`, in `mpcVolgendeRonde`, ook na de winkel), alleen als hij er

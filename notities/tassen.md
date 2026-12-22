@@ -102,7 +102,9 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP`):
 
 - Gevonden zit het pack in je tas als buit (`buit_tas` in `koop`, `buitLijst`, telt geen plek). `INV_DING.tas` heeft de
   knop **Equip** (`tasEquip`): `K.tas` wordt 4, de oude tas is weg. **Drop** legt het op de grond (`losTasNeer`).
-- **Op de grond** (`losTassen`, `drawLosTassen`, met een zachte gloed): sta je ernaast en kun je het pakken, dan staat er
+- **Op de grond** (`losTassen`, `drawLosTassen`): het zweeft en deint (de schaduw blijft op de grond), met een gloed, een
+  lichtstraal omhoog, een lichtplas en vonkjes in zijn kleur, zodat je het van ver ziet (`DROPLICHT`, `dropLicht`; de straal
+  is per kleur een keer gebakken in `dropStraalBak`, geen filters). Het wolkje deint niet mee. Sta je ernaast en kun je het pakken, dan staat er
   "[E] Pick up" (`praatEWolk`, net als "[E] Trade"); E (`losTasE`) pakt het. De host beslist (`losTasGeef`): een gast
   vraagt het met `ltasVraag`, de host geeft het aan wie het eerst vroeg (`ltasJij`, de ander `ltasNee`: "Your teammate
   was quicker") en meldt `ltasPak` (bij iedereen weg). Eerder pakte ieder het zelf, en drukten twee spelers tegelijk E,

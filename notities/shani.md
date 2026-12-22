@@ -98,7 +98,8 @@ scherm naar jou en praat; de anderen zien haar staan (iemand is bij haar).
 - **Haar huis** is gevel 3 van Ishmul, het losse huis vooraan in de Water Court (het eerste gebouw als je binnenkomt,
   het meest links; `SHANI.huis.gevel`). De kamer (`binnen` met `shani: true`,
   `SHANI.huis.kamer`, -29400 tot -30900: na de kelder en voor de arena van Co-op, die vanaf -31000 telt, `ARN_COOP.zone`)
-  gaat alleen open als zij thuis is en er geen vijand leeft (`shaniHuisOpen`, `binnenEBij`); dan staat er een wolkje
+  gaat alleen open als zij thuis is en er geen vijand leeft (`shaniHuisOpen`, `shaniVijand`, `binnenEBij`; de vermomde spion
+  van The Raid telt niet, want die loopt ook tijdens de markt door het dorp); dan staat er een wolkje
   boven de deur (`shaniDeurTeken`). Komt er een vijand of gaat ze weg terwijl je binnen bent, dan sta je weer buiten
   voor haar deur (`shaniBinnenUit`). Naast dit huis zit de kelder van voren (`KVOOR`, op de zijkant): die blijft los van haar deur.
 - **Bij de poortwacht** (`shaniPoortStap`): afwisselend praten en stil, en soms doet hij er een variatie bij
