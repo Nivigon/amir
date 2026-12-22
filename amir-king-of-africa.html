@@ -56994,7 +56994,23 @@ const ANDRE = {
     }
   },
   tempos: [0.25, 0.5, 0.75, 1, 1.5, 2],
-  lussen: ['idle', 'loop', 'ren', 'gvrij', 'renA']
+  lussen: ['idle', 'loop', 'ren', 'gvrij', 'renA'],
+  // op welk frame er iets klinkt (andreTik): stap = een voet komt neer [geluid, volume, wolkjes stof]
+  tik_op: {
+    loop: { 5: ['stap', 0.3, 0], 14: ['stap', 0.3, 0] },
+    ren: { 6: ['stap', 0.5, 3], 14: ['stap', 0.5, 3] },
+    renA: { 5: ['stap', 0.55, 3], 11: ['stap', 0.55, 3] },
+    pak: { 3: ['stap', 0.25, 0], 13: ['zwiep', 0.15, 0], 16: ['hout', 0.2, 0] },
+    hit: { 1: ['hout', 0.6, 2] },
+    duw: { 7: ['zwiep', 0.45, 3], 14: ['slip', 0.35, 6] },
+    bangB: { 10: ['hout', 0.6, 0], 14: ['hout', 0.7, 0] },
+    brul: { 4: ['zwiep', 0.2, 0] },
+    sprL: { 8: ['hout', 0.45, 3] }                 // de baaslanding: het schild slaat plat op de grond
+  },
+  // losse voetstappen uit de renlus van Amir (sounds/amirren.mp3): [begin in s, piek]; iets lager gespeeld, hij is zwaarder
+  stappen: { bij: [[1.65, 0.63], [2.47, 0.71], [2.74, 0.71], [2.985, 0.94]], duur: 0.21, toon: 0.88, piek: 0.7 },
+  stof: { r: 32, a: 1, kleur: 'rgba(140,102,64,' },
+  land: { licht: [0.3, 8], zwaar: [0.6, 16], van: 0.12, schok: 0.14 }   // de plof (sounds/bavland.mp3, vanaf `van` s): [volume, wolkjes]
 };
 let andreData = null, andreJsonBezig = false, andreImgs = null, andreAan = false, andreS = null, andreKnop = null;
 function andreLevel(){ return !!(level && level.andre && running && !sandbox && !pvp); }
@@ -57013,8 +57029,56 @@ function andreLaadLevel(lv){
 function andreLaad(){
   if (andreImgs || !andreData) return;
   laadNodig('andre');
-  andreImgs = {};
+  andreImgs = {}; andreSndLaad();
   for (const k in andreData.anims) andreImgs[k] = andreData.anims[k].frames.map((_, i) => loadAny([ANDRE.dir + k + '/' + k + '_' + pad2(i) + '.png']));
+}
+// de geluiden, allemaal bestaande: de stappen uit de renlus van Amir, de plof van de baviaan, hout, een zwiep en een slip
+let andreSnd = null, andreStapZak = [];
+function andreSndLaad(){
+  if (andreSnd) return;
+  andreSnd = { stap: reinaHoog(banStemmen('sounds/amirren.mp3', 4), ANDRE.stappen.toon), land: banStemmen('sounds/bavland.mp3', 2),
+               hout: banStemmen('sounds/houtraak.mp3', 2), zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), slip: banStemmen('sounds/murc_slip.mp3', 1) };
+}
+function andreKlink(k, vol){
+  if (!wantSound || !andreSnd) return;
+  if (k !== 'stap' && k !== 'land'){ banStemSpeel(andreSnd[k], vol); return; }
+  const st = andreSnd[k], a = st.pool[st.beurt++ % st.pool.length], P = ANDRE.stappen;
+  let van = ANDRE.land.van;
+  clearTimeout(a.stopT);
+  if (k === 'stap'){                             // een stap uit de zak (knikkerzak): niet steeds dezelfde
+    if (!andreStapZak.length) andreStapZak = P.bij.slice().sort(() => Math.random() - 0.5);
+    const b = andreStapZak.pop(); van = b[0] - 0.01; vol *= P.piek / b[1];
+    a.stopT = setTimeout(() => a.pause(), P.duur / P.toon * 1000);
+  }
+  try { a.currentTime = van; } catch (e) {}
+  a.volume = Math.min(1, vol);
+  a.play().catch(() => {});
+}
+// een wolk stof langs de grond op wx: n wolkjes, vx de kant die hij op schuift, maat keer ANDRE.stof.r. Groter, dichter en
+// donkerder dan puffWorld, want die valt weg tegen de lichte arenavloer; ze zweven zoals het stof van de baviaan
+function andreStof(wx, n, vx, maat){
+  const P = ANDRE.stof, sneeuw = stofSneeuw(wx);
+  for (let i = 0; i < n; i++)
+    wdust.push({ wx: wx + stofRnd(-22, 22) * maat, y: -stofRnd(0, 8), base: ph, vx: vx * stofRnd(0.5, 1.4) + stofRnd(-25, 25), vy: -stofRnd(8, 45) * maat,
+                 r: P.r * maat * stofRnd(0.7, 1.3), a: P.a, zweef: 16, kleur: sneeuw ? 'rgba(236,242,250,' : P.kleur, life: stofRnd(0.45, 0.75) * (0.6 + 0.5 * maat), age: 0, rot: Math.random() * 6.28 });
+}
+// een frame verder: klinkt er iets, en stuift er iets op (alleen voor een frame dat net begint)
+function andreTik(){
+  const s = andreS, t = ANDRE.tik_op[s.anim], b = t && t[s.fr];
+  if (!b) return;
+  andreKlink(b[0], b[1]);
+  if (b[2]) andreStof(s.x + s.off + s.face * CHAR_H * nowScale() * 0.1, b[2], -s.face * 50, 0.6);
+}
+// loskomen: een stap en een beetje stof; neerkomen: een plof en stof naar twee kanten, zwaarder na de hoge sprong uit stand
+function andreStofLos(){ andreKlink('stap', 0.6); andreStof(andreS.x, 4, 0, 0.7); }
+function andreStofLand(zwaar){
+  const L = ANDRE.land, b = zwaar ? L.zwaar : L.licht, x = andreS.x, d = CHAR_H * nowScale() * 0.2, n = Math.ceil(b[1] / 2);
+  andreKlink('land', b[0]);
+  for (const k of [-1, 1]){
+    andreStof(x + k * d, n, k * (zwaar ? 260 : 170), zwaar ? 1.25 : 0.9);
+    for (let i = 0; i < (zwaar ? 8 : 3); i++) stofKorrel(x + k * d, ph, k * stofRnd(40, 240), stofRnd(60, zwaar ? 230 : 130));
+  }
+  if (zwaar) shake = Math.max(shake, L.schok);
 }
 function andreVrij(){ andreImgs = null; andreAan = false; andreS = null; }   // laadVrij: niet meer nodig na het level
 function andreKlaar(){
@@ -57087,8 +57151,8 @@ function andreLus(){ return ANDRE.lussen.includes(andreS.anim); }
 // een frame verder; aan het eind van een animatie de overgang
 function andreVolgende(){
   const s = andreS, F = andreFrames(s.anim), n = F.length;
-  if (s.rev){ if (s.fr > 0){ s.fr--; return; } }
-  else if (s.fr < n - 1){ s.fr++; return; }
+  if (s.rev){ if (s.fr > 0){ s.fr--; andreTik(); return; } }
+  else if (s.fr < n - 1){ s.fr++; andreTik(); return; }
   if (andreLus()){ s.fr = 0; return; }
   andreKlaarMet(s.anim);
 }
@@ -57113,7 +57177,9 @@ function andreSprong(d, dir){
     p.tl += d; s.vy -= ANDRE.g * d; s.y += s.vy * d;
     const u = p.tl / p.T, P = p.P, op = u < ANDRE.top;
     if (s.y <= 0 && s.vy < 0){                     // de landing: doorlopen met een pijl, anders licht of zwaar
-      s.y = 0; s.vy = 0; s.lucht = false; s.t = 0; andreSprFase('land', p.hoog && !dir ? P.zwaar : P.licht); return;
+      s.y = 0; s.vy = 0; s.lucht = false; s.t = 0;
+      const zwaar = p.hoog && !dir; andreSprFase('land', zwaar ? P.zwaar : P.licht);
+      andreStofLand(zwaar && s.armed); return;
     }
     p.lijst = op ? P.op : P.neer;
     const v = op ? u / ANDRE.top * 1.3 : (u - ANDRE.top) / (1 - ANDRE.top);   // 1,3: iets voor de top is hij al ingetrokken
@@ -57124,12 +57190,12 @@ function andreSprong(d, dir){
   for (let i = 0; i < 64 && s.spr === p && p.fase !== 'lucht' && s.t >= p.lijst[p.i][2]; i++){
     s.t -= p.lijst[p.i][2];
     if (p.fase === 'in' && p.los) andreSprFase('uit', p.P.uit);
-    else if (p.i < p.lijst.length - 1){ p.i++; andreSprBeeld(); }
+    else if (p.i < p.lijst.length - 1){ p.i++; andreSprBeeld(); andreTik(); }
     else if (p.fase === 'in'){ p.hoog = !!s.held.spatie; andreSprFase(p.hoog ? 'diep' : 'uit', p.hoog ? p.P.diep : p.P.uit); }
     else if (p.fase === 'diep') andreSprFase('uit', p.P.uit);
     else if (p.fase === 'uit'){                    // hij komt los: y en vy in Amir, T hoe lang de vlucht duurt
       s.lucht = true; s.y = 0; s.vy = Math.sqrt(2 * ANDRE.g * ANDRE.hoog[p.hoog ? 'hoog' : 'laag']);
-      p.T = 2 * s.vy / ANDRE.g; p.tl = 0; s.t = 0; andreSprFase('lucht', p.P.op);
+      p.T = 2 * s.vy / ANDRE.g; p.tl = 0; s.t = 0; andreSprFase('lucht', p.P.op); andreStofLos();
     }
     else andreSprKlaar();
   }

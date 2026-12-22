@@ -42,6 +42,11 @@ const srv = http.createServer((q, r) => {
   // de maat en het anker: 1,2 Amir van zool tot kruin, de voeten op de vloer onder Amir
   meld(await p.evaluate(() => { const A = CHAR_H * nowScale(), k = A * ANDRE.tall / ANDRE.fig; return Math.abs(ANDRE.fig * k / A - 1.2) < 1e-6; }), 'lengte 1,2 Amir');
   meld(await p.evaluate(() => ph === 0 && andreS.y === 0), 'de voeten op de vloer (ph 0, niet in de lucht)');
+  // de geluiden: elke play() bijhouden, met waar hij in het bestand begint
+  await p.evaluate(() => { wantSound = true; window._snd = []; const o = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function(){ _snd.push([this.src.split('/').pop().split('?')[0], +this.currentTime.toFixed(2)]); return o.call(this); }; });
+  const snd = async () => p.evaluate(() => { const l = _snd.map(q => q[0]); _snd.length = 0; return l; });
+  const klonk = async (naam, ...f) => { const l = await snd(); meld(f.every(q => l.includes(q)), naam + ' klinkt (' + [...new Set(l)].join(', ') + ')'); };
   // lopen, rennen
   let a = await st();
   await p.keyboard.down('ArrowLeft'); await wacht(300);
@@ -54,7 +59,8 @@ const srv = http.createServer((q, r) => {
   // naar rechts: gespiegeld
   await p.keyboard.down('ArrowRight'); await wacht(300); await foto('4_loop_rechts');
   meld((await st()).face === 1, 'pijl rechts: kijkt naar rechts (gespiegeld)');
-  await p.keyboard.up('ArrowRight'); await wacht(100);
+  await wacht(1300); await p.keyboard.up('ArrowRight'); await wacht(100);
+  await klonk('lopen', 'amirren.mp3');
   // Q: pakken, dan vechthouding
   await p.keyboard.press('q');
   meld((await st()).anim === 'pak', 'Q: pak'); await wacht(600); await foto('5_pak');
@@ -66,12 +72,12 @@ const srv = http.createServer((q, r) => {
   for (const [t, an] of [['1', 'hit'], ['3', 'bangB'], ['4', 'brul']]){
     await p.keyboard.press(t);
     meld((await st()).anim === an, t + ': ' + an); await wacht(700); await foto('8_' + an);
-    meld(await tot(() => andreS.anim === 'gvrij', 10000), an + ' terug naar gvrij');
+    meld(await tot(() => andreS.anim === 'gvrij', 10000), an + ' terug naar gvrij'); await klonk(an, an === 'brul' ? 'bijl_zwaai.mp3' : 'houtraak.mp3');
   }
   // de duw: rootX schuift hem vooruit (naar links)
   a = await st();
   await p.keyboard.press('2'); await wacht(900); await foto('9_duw');
-  meld(await tot(() => andreS.anim === 'gvrij', 10000), 'duw terug naar gvrij');
+  meld(await tot(() => andreS.anim === 'gvrij', 10000), 'duw terug naar gvrij'); await klonk('duw', 'bijl_zwaai.mp3', 'murc_slip.mp3');
   const na = await st();
   const verwacht = await p.evaluate(() => -194.8 * CHAR_H * nowScale() * ANDRE.tall / ANDRE.fig);
   meld(Math.abs((na.x - a.x) - verwacht) < 3, 'duw: vooruit met rootX (' + (na.x - a.x).toFixed(1) + ' px, verwacht ' + verwacht.toFixed(1) + ')');
@@ -87,10 +93,11 @@ const srv = http.createServer((q, r) => {
       return { afzet: Math.round(los - b), vlucht: Math.round(land - los), landing: Math.round(eind - land), hoog: Math.max(...L.map(q => q.y)), anims: [...new Set(L.filter(q => q.bezig).map(q => q.a))].join(' ') }; });
   };
   const sprMeld = (r, naam, max) => meld(r.afzet < max && r.landing < 1100, naam + ': los na ' + r.afzet + ' ms, vlucht ' + r.vlucht + ', landing ' + r.landing + ', hoogte ' + r.hoog.toFixed(2) + ' (' + r.anims + ')');
-  sprMeld(await spring(false, '10_laag'), 'sprong kort', 420);
+  await snd();
+  sprMeld(await spring(false, '10_laag'), 'sprong kort', 420); await klonk('sprong kort', 'amirren.mp3', 'bavland.mp3');
   meld((await st()).anim === 'gvrij', 'na de sprong: gvrij');
   const hs = await spring(true, '11_hoog');
-  sprMeld(hs, 'sprong lang', 700); meld(hs.hoog > 0.9, 'de hoge sprong gaat hoger');
+  sprMeld(hs, 'sprong lang', 700); await klonk('baaslanding', 'amirren.mp3', 'bavland.mp3', 'houtraak.mp3'); meld(hs.hoog > 0.9, 'de hoge sprong gaat hoger');
   // Q terug: pak achterstevoren naar idle
   await p.keyboard.press('q');
   meld((await st()).anim === 'pak' && (await st()).rev, 'Q in gevecht: pak achterstevoren');
