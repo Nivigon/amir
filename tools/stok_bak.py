@@ -74,15 +74,17 @@ def draai(v, deg, flip):
 
 def masker(strokes, soort, mp, eenheid):
     """Penseelstreken van de Animeer tool (strokePath: ronde kop, breedte s * eenheid)."""
-    m = Image.new('L', (AW + 2 * P, AH + 2 * P), 0)
+    k = 4                                          # vier keer zo groot en dan verkleind: dunne streken (2 px, de vuisten) sluiten anders niet aan
+    m = Image.new('L', ((AW + 2 * P) * k, (AH + 2 * P) * k), 0)
     d = ImageDraw.Draw(m)
     for st in strokes or []:
         if st['t'] != soort and st['t'] != 'gum': continue
         f = 0 if st['t'] == 'gum' else 255
-        lw = st['s'] * eenheid
-        pts = [mp(p) for p in st['p']]
+        lw = st['s'] * eenheid * k
+        pts = [(x * k, y * k) for x, y in (mp(p) for p in st['p'])]
         if len(pts) > 1: d.line(pts, fill=f, width=max(1, round(lw)))
         for x, y in pts: d.ellipse((x - lw / 2, y - lw / 2, x + lw / 2, y + lw / 2), fill=f)
+    m = m.resize((AW + 2 * P, AH + 2 * P), Image.BOX)
     return np.array(m).astype(int)
 
 

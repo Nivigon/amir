@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 22-12-2026 | Amir draagt het amulet van Bibi Shani zichtbaar op zijn borst zolang het in het amuletvak zit: Mkuki onder de rode kralen (de gesp van de schuine band is dan weg), de stokken-Amir op de vacht met een zwart koordje; klein, en het slingert licht mee. Eerst klaargezet (plekken, maskers), daarna in het spel | Tom: het moet er mooi uitzien als je hem draagt; de riem afgekeurd | notities/amulet-dragen.md |
 | 22-12-2026 | Andre krijgt geluid en stof uit wat er al is: voetstappen, plof, schild, zwiep, en stof bij rennen, springen en landen (het meest bij de baaslanding); geen stem | Vraag: "wat geluiden erbij die we al hebben en wat stof als hij land" | notities/andre.md |
 | 22-12-2026 | Alles wat je met Drop weggooit valt op de grond, en jij of een teamgenoot pakt het met E (kalebas, gif, de spullen van Kivuli en Shani met hun charges, Veteran's Axe, het briefje); zonder rollen | Tom: een teamgenoot moet het kunnen oppakken; eerder verdween het | notities/tassen.md |
 | 22-12-2026 | De tasknop licht bij een vondst feller en breder op: felheid 4 van 5, breedte 50 px, een puls van 1,2 s, het tasje licht mee op. Het vak in de tas blijft zacht gloeien | Tom: het mag feller; gekozen met een instelpagina op echte spelbeelden | notities/tassen.md |
