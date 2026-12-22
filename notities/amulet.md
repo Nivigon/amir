@@ -182,9 +182,15 @@ van het wakkere amulet`. Werkt alleen wakker en in het amuletvak (`wardkSoort`).
   Amir. Alleen de host voert `wardkGevolg` uit. `wkSteen` gaat met de vijand mee naar de gasten.
 - Steen en wegblazen lopen via `mobTraagK(s)`, de factor op `dt` in elke vijand-update (Kovu's `kovuTraagK` zit erin). Wegblazen
   stopt bij een kei, trede, rand of ravijn (`knockBlocked`, regel 7).
-- De staart is het staartje uit de charge-frames van de gewone schorpioen, met dezelfde maat, snelheid (`SCP_CHARGE_SPD`) en hoogte:
-  uit de borst en dan recht vooruit (Tom, 22-12-2026: "die rechte steek", geen boog). De geestkleur, het oplossen en de rook zijn
-  van Martine (`mtGeestBak`, `mtOplos`, `mtRook`), het geluid is `scatter.mp3`. De inslag volgt uit de afstand (`wardkRaakT`).
+- De staart is het staartje uit de charge-frames van de gewone schorpioen, met dezelfde snelheid (`SCP_CHARGE_SPD`): uit de
+  borst en dan recht vooruit (Tom, 22-12-2026: "die rechte steek", geen boog). De geestkleur, het oplossen en de rook zijn
+  van Martine (`mtGeestBak`, `mtOplos`, `mtRook`), het scharrelen is `scatter.mp3`. De inslag volgt uit de afstand (`wardkRaakT`).
+- **Beter te zien en te voelen, niet sterker** (Tom, 22-12-2026; alle getallen in `WARDK.staart`, tekenen in `wardkStaart`): 1,5
+  keer zo groot en op borsthoogte (slang en schorpioen laag, hyena ertussen), met een echo van zijn reis (2 tot 5 afdrukken naar de
+  afstand, uit in 0,35 s, de oudste eerst); hij blijft 0,15 s steken en lost dan op. Bij de inslag (`wardkSteek`) bij iedereen een
+  groene flits in plaats van de witte (`_wkGroen`, `whiteCopy`), een spatje en de steek (`brutus_speerraak.mp3`, 1,35 keer zo
+  snel); alleen de drager voelt de hapering en het schokje. Geen eigen pijnkreet: een vijand roept alleen wat hij bij een klap van
+  Amir ook roept. Hoe vaak, het bereik en de schade bleven gelijk.
 - Verstenen heeft geen eigen effect uit de borst (Tom, 22-12-2026): het werkt als bij de fosforslang, met `playRaak`, hetzelfde
   steen (`fosforKopie(.., 'steen')`), en aan het eind trilt hij en kleurt hij terug (`FOSFOR.waarschuw`).
 - Teksten: het venster als hij wakker wordt ("And something of the beast is yours now.") en per soort een hint in de tas
