@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 22-12-2026 | Andre: het lijf in `renA` 1,13 keer groter gebakken (wapens gelijk); de sprong heeft een korte afzet, de boog kiest het beeld, en de baaslanding komt alleen na een hoge sprong uit stand; buiten gevecht springt hij met de wapens op de rug (`sprV`) en landt hij in `idle` | Feedback: rennen met schild en mace was kleiner dan de rest, de sprong had een traag moment, en hij moest ook zonder wapens kunnen springen | notities/andre.md |
 | 21-12-2026 | The Raid: de open poort na de markt zegt dat hij open is (banner, pijl naar buiten), waarschuwt de laatste 3 s en gaat dicht met een klap; de pijl bij de springdoek staat dan en tijdens de markt uit | Tom vroeg of het aangegeven moest worden en koos dit voorstel | notities/multiplayer.md |
 | 21-12-2026 | The Raid: na de markt staat de poort open voor de spelers (doorzichtig, je loopt eronderdoor) tot de eerste vijand komt; alleen als hij niet kapot is | Tom: na de shopronde gewoon beneden het dorp uit kunnen, niet over de muur moeten | notities/multiplayer.md |
 | 21-12-2026 | De reeksen met het amulet bij Bibi Shani zijn over te slaan met Enter, zoals Kovu, en wie het amulet geeft staat zolang stil; een duidelijkere hint (Enter-toets en Skip), ook bij Kovu | Tom: ook te skippen, de speler bevriezen en duidelijk maken dat het kan | notities/amulet.md |
