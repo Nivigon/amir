@@ -74,8 +74,9 @@ een smal houten paneel rechts naast de tas (`.invpaneel`), met de speren of stok
   wat je vindt (de bijl, het briefje, het Hunter's Pack, het amulet; niet wat je koopt) springt op vanaf de kruin van Amir, hangt even
   los boven zijn hoofd zodat je ziet wat het is (`NIEUW.kruin`, `NIEUW.hoog`), en vliegt in een boog naar de tasknop (`nieuwGevonden`, `nieuwVliegStap`, laag `#nieuwlaag`,
   de schermplek via `goudNaarLaag` van het vliegende goud), met een tingel van drie tonen (`nieuwTing`, gesynthetiseerd)
-  en een sprongetje van de knop (`.pop`). Daarna gloeit de knop zacht pulserend met een goud ! rechtsboven (`.nieuw`,
-  `.nieuwi`, het teken van het praatwolkje) tot je de tas opent; het vak in de tas gloeit tot je het aanklikt
+  en een sprongetje van de knop (`.pop`). Daarna gloeit de knop fel en breed pulserend (`tasDal`, `tasTop`, `tasLicht`: twee lagen
+  waarvan alleen de dekking pulseert, het tasje licht mee op) met een goud ! rechtsboven (`.nieuw`,
+  `.nieuwi`, het teken van het praatwolkje) tot je de tas opent; het vak in de tas gloeit zacht (`nieuwGloed`) tot je het aanklikt
   (`nieuwGezien`). Wat uit de tas gaat (Equip, Drop) is niet meer nieuw (`nieuwOpruim` in `invUIToon`). Bewaard als buit
   (`buit_nieuw`, een object per soort, en `buit_nieuwTas`, via `buitZet`), dus in Co-op per speler in koop. In de menubalk
   is het een veld `nieuw` van de regel, dus de kaart en achievements kunnen het later ook. Op de telefoon niet (regel 17):
