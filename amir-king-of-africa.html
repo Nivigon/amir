@@ -2745,6 +2745,11 @@
         <button data-spawn="zweepman">Zweepman</button>
       </div>
       <div class="row">
+        <label>City guard (fights)</label>
+        <button data-spawn="wachtv">Fighting guard</button>
+        <span class="hint">proef: lange steek met slide, dichtbij een duw; afstellen met Guard: tune rechtsonder</span>
+      </div>
+      <div class="row">
         <label>Jasusi (spy)</label>
         <button data-spawn="jasusi">Spy</button>
         <button data-spawn="jasusi_goed">Disguised</button>
@@ -10554,6 +10559,26 @@ const TEST_112 = {
   cliffs: [ {x: -100000} ], ends: [], tips: []
 };
 TEST_LEVELS.push(TEST_112);
+// Test 113: de vechtende stadswacht (WV, notities/stadswacht-vecht.md). Op verzoek van Tom (regel 3, 22-12-2026), zelf
+// ontworpen: een vlakke savanne zonder decor in de weg, om zijn bereik te voelen. Eerst een wacht, dan nog een met meer
+// ruimte ervoor (steek uitlokken, slide zien), en aan het eind twee samen. Rechtsonder Guard: tune met schuiven voor de
+// slide, de waarschuwing, het open moment, de rust en de duw.
+const TEST_113 = {
+  name: 'Test 113: The guard fights',
+  lagen: 'middag',
+  savGrond: true,
+  view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, camera: true, dakRand: true,
+  rand: true, speerInHand: true, wachtTune: true,
+  spawns: [ {x: -1500, k: 'wachtv'},
+            {x: -3300, k: 'wachtv'},
+            {x: -5300, k: 'wachtv'}, {x: -5750, k: 'wachtv'} ],
+  rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], hppotions: [ {x: -2400, y: null}, {x: -4300, y: null} ],
+  props: [ {x: -700, k: 'gras_a'}, {x: -2300, k: 'struik_b', f: 1}, {x: -3900, k: 'gras_c'}, {x: -4700, k: 'acacia', v: 1},
+           {x: -6300, k: 'gras_b', f: 1} ],
+  ends: [ {x: -6900} ],
+  tips: [ { x: -80, t: 'Test level: the guard. Far away he thrusts and slides at you, up close he shoves you back. Bait the thrust, step back or roll through it, then strike while he hangs open' } ]
+};
+TEST_LEVELS.push(TEST_113);
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
 // Proefstukken voor de baviaan, los van de echte episodes (regel 1 geldt niet). Het is een episode, dus met de
 // tribekeuze voor het begin, net als De Poorten. Ze stonden eerst tussen de Test levels; de baviaan hoort bij elkaar.
@@ -61888,7 +61913,7 @@ function restart(){
   }
   camY = 0; camFloor = 0;
   drawLives(); deadEl.classList.remove('on');
-  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); kovuReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
+  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; wvLijst.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); kovuReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
   if (sbArena){ sbArenaVeld(); sbArenaReset(); }   // de arena-modus van de sandbox: eerst het veld (de wanden, de camera vast in het midden, Amir midden op de vloer), dan de klok en de afteller
   if (level && level.bandArena && !sandbox) bandArenaStart();   // de bandiet-arena: de garde van de valse koning
   duo = null;
@@ -63496,6 +63521,10 @@ function updateSnakes(dt, plats, halfWNow, cliff){
       if (sp.kind === 'reinier'){                     // Reinier, de bijlveteraan (elite); v2: de 3/4-Reinier met de greep
         const mx = plek(sp.x), m = sp.v2 ? makeReinier2(mx, mx > world ? 1 : -1) : makeReinier(mx, mx > world ? 1 : -1);
         m.base = terrainH(mx); if (sp.vrij) m.vrij = true; reinieren.push(m); continue;
+      }
+      if (sp.kind === 'wachtv'){                      // de vechtende stadswacht (WV)
+        const mx = plek(sp.x), m = makeWachtv(mx, mx > world ? 1 : -1);
+        m.base = terrainH(mx); if (sp.vrij) m.vrij = true; zichtZet(m, sp); wvLijst.push(m); continue;
       }
       if (sp.kind === 'jasusi'){                      // Jasusi, de spion; goed: vermomd tot je dichtbij komt
         let mx = (sp.boven || sp.dak) ? sp.x : plek(sp.x);
@@ -75744,6 +75773,200 @@ function jasE(){
   return true;
 }
 function mpcGastJas(){ return typeof mpcGast === 'function' && mpcGast(); }
+// ---- de vechtende stadswacht (testlevel Test 113, notities/stadswacht-vecht.md) ----
+// De stadswacht van Ishmul als vijand, een proef (Tom, 22-12-2026). Hij heerst over de afstand: ver weg een lange steek
+// waarbij hij een stuk doorglijdt (stof onder zijn voeten), dichtbij een duw met de steel die je terugzet in zijn bereik.
+// Na de steek hangt hij open. Eerlijk: aan het begin van de steek kiest hij zijn richting en zijn afstand, daarna stuurt
+// hij niet meer bij, dus op tijd terugstappen werkt altijd. Rol je te vroeg naar binnen, dan volgt de duw. Na twee
+// treffers in hetzelfde open moment zet hij je met een duw weer op afstand, zodat je hem niet in een keer doodslaat.
+// De frames (tools/stadswacht_vecht.py) kijken naar links, alle sets op hetzelfde doek: grond de zool, ax zijn midden.
+// steek en duw zijn draaiboeken: [frame, ms] op volgorde, met het herstel als hetzelfde beeld achterstevoren.
+const WV = {
+  dir: 'karakters/stadswacht/vecht/', w: 980, h: 650, grond: 640, ax: 680, fig: 420, tall: 1.3,
+  sets: { loop: 9, steek: 22, duw: 24 },
+  half: 66, hoog: 350,             // zijn lijf in doek-px: de halve breedte, en de hoogte in zijn vechthouding
+  hp: 3,
+  loopMs: 92, loopPx: 385,         // doek-px per seconde: zo ver schuift zijn steunvoet, dus hij glijdt niet
+  steek: [[0, 45], [1, 45], [2, 45], [3, 45], [4, 45], [5, 45], [6, 55], [7, 55], [8, 60], [9, 'tell'], [10, 45], [11, 40], [12, 40],
+          [13, 45], [14, 55], [15, 55], [16, 55], [17, 65], [18, 80], [19, 90], [20, 110], [21, 'open'],
+          [12, 80], [9, 85], [7, 85], [5, 80], [3, 80], [1, 80], [0, 80]],
+  slideVan: 10, slideTot: 17,      // de stappen van het draaiboek waarin hij doorglijdt
+  raakVan: 13, raakTot: 18,        // en waarin de punt raakt
+  punt: { van: 150, tot: 494, laag: 175, hoog: 262 },   // het vak van de speer in doek-px voor zijn midden en boven de grond (gebukt ga je eronderdoor)
+  openVan: 17, openTot: 22,        // hier hangt hij open
+  duw: [[0, 32], [2, 32], [4, 32], [6, 32], [8, 32], [10, 34], [11, 36], [12, 'duwTell'], [14, 30], [16, 30], [18, 30], [20, 32], [22, 120],
+        [23, 380], [18, 70], [14, 70], [12, 70], [9, 65], [6, 65], [3, 65], [0, 70]],
+  duwVan: 8, duwTot: 12, duwBij: 255,   // de stappen waarin de steel duwt, en hoe ver hij reikt (doek-px)
+  duwAfst: 0.85,                   // binnen zoveel Amir duwt hij in plaats van te steken
+  marge: 0.86,                     // hij begint zijn steek op dit deel van zijn volle bereik (met de slide)
+  keer: 0.28,                      // zo lang (s) duurt het voor hij zich omdraait naar wie achter hem staat
+  ver: 1300, vervaag: 0.7,
+  // de schuiven van Test 113 (Guard: tune), bewaard in de browser
+  zet: { slide: 0.45, tell: 260, open: 700, rust: 0.7, duwTell: 150, duwKracht: 1.3 },
+  schuif: [['slide', 'Thrust slide (Amir)', 0, 1.5, 0.05], ['tell', 'Warning before thrust (ms)', 0, 800, 20], ['open', 'Open after thrust (ms)', 100, 1600, 50],
+           ['rust', 'Rest between attacks (s)', 0, 2.5, 0.1], ['duwTell', 'Warning before shove (ms)', 0, 600, 10], ['duwKracht', 'Shove distance (Amir)', 0.3, 3, 0.1]],
+  sleutel: 'amir_wv_zet'
+};
+const wvStandaard = Object.assign({}, WV.zet);
+try { const o = JSON.parse(localStorage.getItem(WV.sleutel) || '{}'); for (const k in WV.zet) if (Number.isFinite(o[k])) WV.zet[k] = o[k]; } catch (e){}
+const wvLijst = [];
+let wvBank = null, wvSnd = null;
+function wvLaad(){
+  laadNodig('wv');
+  if (wvBank) return;
+  wvBank = {};
+  for (const k in WV.sets) wvBank[k] = Array.from({ length: WV.sets[k] }, (_, i) => loadQuiet([WV.dir + k + '/' + k + '_' + pad2(i) + '.png']));
+  wvSnd = { zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), hout: banStemmen('sounds/houtraak.mp3', 2), raak: banStemmen('sounds/brutus_speerraak.mp3', 2), slip: banStemmen('sounds/murc_slip.mp3', 2) };
+}
+function wvLaadLevel(lv){ if (lv && (lv.spawns || []).some(s => s.kind === 'wachtv')) wvLaad(); }
+function wvScale(){ return CHAR_H * nowScale() * WV.tall / WV.fig; }
+function wvGeluid(k, vol){ if (wantSound && wvSnd) banStemSpeel(wvSnd[k], vol); }
+function makeWachtv(x, side){
+  wvLaad();
+  return { x, face: -side, state: 'idle', stap: 0, ms: 0, set: 'steek', frame: 0, loopT: 0, t: Math.random() * 3, base: 0, alpha: 1, hp: WV.hp, maxHp: WV.hp,
+           hpBalk: true, cool: 0.5, inv: 0, flash: 0, knock: 0, keerT: 0, open: 0, hitUsed: false, sweptId: -1, ligT: 0, xf: 0, oud: null, vrij: false };
+}
+function wvZet(s, set, frame, vloei){          // naar een ander beeld; vloei: zoveel s vloeit het vorige beeld nog over
+  if (vloei && (s.set !== set || s.frame !== frame)){ s.oud = [s.set, s.frame]; s.xf = s.xfMax = vloei; }
+  s.set = set; s.frame = frame;
+}
+function wvLeeft(s){ return s.state !== 'dood' && s.state !== 'weg'; }
+function wvMove(s, stap, plats, cliff){
+  const nx = s.x + stap;
+  if (knockBlocked(s, nx, plats, cliff, WV.half * wvScale(), 80)) return false;
+  s.x = nx; return true;
+}
+function wvStart(s, wat){                      // een aanval begint: vanaf hier liggen zijn richting en zijn afstand vast
+  s.state = wat; s.stap = 0; s.ms = 0; s.hitUsed = false; s.open = 0; s.geglist = 0;
+  wvZet(s, wat, WV[wat][0][0], 0.09);
+}
+function wvDuur(v){ return typeof v === 'string' ? WV.zet[v] : v; }
+// het bereik van de steek op dit scherm (wereld-px), met de slide erbij
+function wvBereik(A, gs){ return WV.punt.tot * gs + WV.zet.slide * A; }
+function wvHoogte(s){ return Math.abs(vloerBij(playerX(), ph) - (s.base || 0)) <= BAN_HOOGTE; }
+function updateWachtvs(dt, plats, cliff){
+  if (!running || (dead && !sandbox)) return;
+  for (let i = wvLijst.length - 1; i >= 0; i--){
+    const s = wvLijst[i];
+    updateWachtv(s, dt * mobTraagK(s), plats, cliff);
+    if (s.state === 'weg') wvLijst.splice(i, 1);
+  }
+}
+function updateWachtv(s, dt, plats, cliff){
+  s.t += dt;
+  if (s.inv > 0) s.inv -= dt; if (s.flash > 0) s.flash -= dt * 2; if (s.xf > 0) s.xf -= dt;
+  if (s.state === 'dood'){                     // nog geen eigen sterfanimatie: hij zakt achterover weg en vervaagt
+    if (s.ligT === 0) puffWorld(s.x, 10, 0, 1, s.base || 0);
+    s.ligT += dt; s.alpha = 1 - Math.max(0, s.ligT - 0.2) / WV.vervaag; if (s.alpha <= 0) s.state = 'weg';
+    return;
+  }
+  s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);
+  if (s.knock){ if (!wvMove(s, s.knock * dt, plats, cliff)) s.knock = 0; else { s.knock *= Math.pow(0.02, dt); if (Math.abs(s.knock) < 4) s.knock = 0; } }
+  if (s.vrij) return;
+  const A = CHAR_H * nowScale(), gs = wvScale(), dx = playerX() - s.x, dist = Math.abs(dx);
+  if (s.state === 'steek' || s.state === 'duw'){ wvAanval(s, dt, A, plats, cliff); return; }
+  if (s.cool > 0) s.cool -= dt;
+  const ziet = !dead && wvHoogte(s) && zichtWaak(s, dt, zichtBereik(WV.ver), dx < 0 ? -1 : 1, 'mens');
+  if (!ziet){ s.state = 'idle'; if (s.set === 'loop') wvZet(s, 'steek', 0, 0.12); return; }
+  const naar = dx < 0 ? -1 : 1;
+  if (naar !== s.face){                        // achter hem: even tijd voor hij zich omdraait
+    s.keerT += dt; if (s.keerT < WV.keer) return;
+    s.face = naar; s.keerT = 0; wvZet(s, 'steek', 0, 0);
+  } else s.keerT = 0;
+  const bereik = wvBereik(A, gs) * WV.marge, klaar = s.cool <= 0 && !mpRustAan(s);
+  if (dist < WV.duwAfst * A){ if (klaar) wvStart(s, 'duw'); else wvRust(s); return; }
+  if (dist < bereik){ if (klaar) wvStart(s, 'steek'); else wvRust(s); return; }
+  // te ver: met de speer vooruit op je af, op het tempo van zijn voeten
+  s.state = 'loop'; s.loopT += dt * 1000;
+  const f = Math.floor(s.loopT / WV.loopMs) % WV.sets.loop;
+  if (s.set !== 'loop') wvZet(s, 'loop', f, 0.12); else s.frame = f;
+  if (!wvMove(s, s.face * WV.loopPx * gs * dt, plats, cliff)) wvRust(s);
+}
+function wvRust(s){ s.state = 'idle'; if (s.set !== 'steek' || s.frame !== 0) wvZet(s, 'steek', 0, 0.12); }
+function wvAanval(s, dt, A, plats, cliff){
+  const L = WV[s.state], steek = s.state === 'steek';
+  if (steek && s.stap >= WV.slideVan && s.stap <= WV.slideTot){   // doorglijden: snel weg en uitlopen, met stof onder zijn achterste voet
+    let tot = 0, bij = 0;
+    for (let i = WV.slideVan; i <= WV.slideTot; i++){ const d = wvDuur(L[i][1]); if (i < s.stap) bij += d; tot += d; }
+    const p = Math.min(1, (bij + s.ms + dt * 1000) / tot), doel = (1 - Math.pow(1 - p, 2)) * WV.zet.slide * A;
+    if (doel > s.geglist && wvMove(s, s.face * (doel - s.geglist), plats, cliff)){
+      s.stofT = (s.stofT || 0) - dt;
+      if (s.stofT <= 0){ s.stofT = 0.035; puffWorld(s.x - s.face * 120 * wvScale(), 2, -s.face * 90, 0.75, s.base || 0); }
+    }
+    s.geglist = Math.max(s.geglist, doel);
+  }
+  s.open = steek && s.stap >= WV.openVan && s.stap <= WV.openTot ? 1 : 0;
+  s.ms += dt * 1000;
+  while (s.ms >= wvDuur(L[s.stap][1])){
+    s.ms -= wvDuur(L[s.stap][1]); s.stap++;
+    if (s.stap >= L.length){ s.state = 'idle'; s.cool = WV.zet.rust * (steek ? 1 : 0.6); s.raakTel = 0; wvZet(s, 'steek', 0, 0.1); return; }
+    wvZet(s, s.state, L[s.stap][0], s.stap > 12 && L[s.stap][0] < L[s.stap - 1][0] ? 0.07 : 0);
+    if (steek && s.stap === WV.slideVan + 1){ wvGeluid('zwiep', 0.7); if (WV.zet.slide > 0.1) wvGeluid('slip', 0.25); }
+    if (steek && s.stap === 13) puffWorld(s.x + s.face * 90 * wvScale(), 4, s.face * 60, 0.8, s.base || 0);   // zijn voorste voet landt
+    if (!steek && s.stap === WV.duwVan) wvGeluid('zwiep', 0.4);
+  }
+}
+// een treffer op hem. Twee treffers in een open moment: hij zet je met de duw weer op afstand
+function hitWachtv(s){
+  if (!wvLeeft(s) || s.inv > 0) return false;
+  hits++; hitsEl.textContent = hits;
+  s.hp--; s.inv = 0.3; s.flash = 0.35; hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.1);
+  const weg = playerX() < s.x ? 1 : -1;
+  wvGeluid('raak', 0.6);
+  if (s.hp <= 0){ s.state = 'dood'; s.deadFace = s.face; s.ligT = 0; s.xf = 0; vijandDood(false, s); return true; }
+  s.knock = weg * 170;
+  s.raakTel = (s.raakTel || 0) + 1;
+  if (s.raakTel >= 2){ s.raakTel = 0; s.face = -weg; wvStart(s, 'duw'); s.inv = 0.45; }
+  return true;
+}
+// de duw raakt Amir: geen schade, wel een flink stuk terug en even uit zijn doen
+function wvDuwRaak(s){
+  if (dead || invuln > 0 || godMode && !sandbox || hinderVast()) return;
+  const A = CHAR_H * nowScale();
+  knock = s.face * WV.zet.duwKracht * A * 8.4;    // de terugslag dooft met 0,86 per 1/60 s: zo komt hij duwKracht Amir ver
+  hurt = Math.max(hurt, 0.3); invuln = Math.max(invuln, 0.45); shake = Math.max(shake, 0.16); hitstop = Math.max(hitstop, 0.05);
+  wvGeluid('hout', 0.9); puffWorld(playerX(), 6, s.face * 120, 0.9, ph);
+}
+function wvTeken(s, bodyX, voeten, gs, alpha){
+  const img = wvBank && wvBank[s.set][s.frame]; if (!img || !imgReady(img)) return;
+  const face = s.state === 'dood' ? s.deadFace : s.face;
+  ctx.save(); ctx.globalAlpha = alpha * (s.inv > 0 && s.state !== 'dood' && Math.floor(s.inv * 14) % 2 === 0 ? 0.6 : 1);
+  ctx.translate(bodyX, voeten); if (face === 1) ctx.scale(-1, 1);
+  if (s.state === 'dood'){ const p = Math.min(1, s.ligT / 0.7), h = 130 * gs; ctx.translate(h, 0); ctx.rotate(p * p * 0.3); ctx.translate(-h, 0); }
+  else if (s.state === 'idle') ctx.scale(1, 1 + 0.009 * Math.sin(s.t * 3));                 // hij ademt in zijn vechthouding
+  else if (s.open) ctx.scale(1, 1 + 0.014 * Math.sin(s.t * 9));                             // open: hij hijgt (regel 19)
+  const teken = i => ctx.drawImage(i, -WV.ax * gs, -WV.grond * gs, WV.w * gs, WV.h * gs);
+  teken(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img);
+  const oud = s.xf > 0 && s.oud && wvBank[s.oud[0]][s.oud[1]];
+  if (oud && imgReady(oud)){ ctx.globalAlpha *= Math.max(0, Math.min(1, s.xf / s.xfMax)); teken(oud); }
+  ctx.restore();
+}
+// het paneel Guard: tune, alleen in een level met de vechtende wacht (en in de sandbox als hij er staat)
+let wvPaneel = null;
+function wvPaneelStap(){
+  const aan = running && !dead && ((level && level.wachtTune) || (sandbox && wvLijst.length > 0));
+  if (!wvPaneel){
+    if (!aan) return;
+    wvPaneel = document.createElement('div'); wvPaneel.id = 'wvtune';
+    wvPaneel.style.cssText = 'position:fixed;right:12px;bottom:84px;z-index:40;font:600 13px sans-serif;color:#f5e6c8;background:rgba(24,16,8,0.86);border:1px solid rgba(232,195,90,0.5);border-radius:8px;padding:8px 10px;width:250px';
+    const kop = document.createElement('button'); kop.style.cssText = 'all:unset;cursor:pointer;color:#e8c35a;display:block;width:100%';
+    const vak = document.createElement('div'); vak.style.display = 'none';
+    const label = () => { kop.textContent = 'Guard: tune ' + (vak.style.display === 'none' ? '+' : '-'); };
+    kop.onclick = () => { vak.style.display = vak.style.display === 'none' ? '' : 'none'; label(); kop.blur(); cv.focus(); }; label();
+    const rijen = [], bewaar = () => { try { localStorage.setItem(WV.sleutel, JSON.stringify(WV.zet)); } catch (e){} };
+    for (const [k, naam, van, tot, st] of WV.schuif){
+      const r = document.createElement('label'), t = document.createElement('span'), i = document.createElement('input');
+      r.style.cssText = 'display:block;margin-top:7px'; i.type = 'range'; i.min = van; i.max = tot; i.step = st; i.style.width = '100%';
+      const toon = () => { i.value = WV.zet[k]; t.textContent = naam + ': ' + WV.zet[k]; };
+      i.oninput = () => { WV.zet[k] = Number(i.value); toon(); bewaar(); }; i.onchange = () => { i.blur(); cv.focus(); };
+      toon(); rijen.push(toon); r.append(t, i); vak.append(r);
+    }
+    const terug = document.createElement('button'); terug.textContent = 'Default'; terug.style.cssText = 'margin-top:8px;cursor:pointer';
+    terug.onclick = () => { Object.assign(WV.zet, wvStandaard); rijen.forEach(f => f()); bewaar(); terug.blur(); cv.focus(); };
+    vak.append(terug); wvPaneel.append(kop, vak); document.body.append(wvPaneel);
+  }
+  const d = aan ? '' : 'none'; if (wvPaneel.style.display !== d) wvPaneel.style.display = d;
+}
 // ---- The Raid: de spionnen in het dorp (bij de host, en in Co-op solo) ----
 // Vermomd lopen er een tot drie rond (een knikkerzak per potje). Per ronde trekt de host uit een dubbele zak of ze
 // toeslaan (de lobbyregel Spies: Sometimes of Often), en dan na RAID_JAS.wacht s een melding en de onthulling; het doel
@@ -82500,6 +82723,7 @@ function loop(now){
   updateBrutus(dt);                                // Brutus: ademt, stormt en zwaait (de baas van het plein)
   updateMurg(dt);                                  // Murghtaan: rent, grauwt, springt, roept, en zijn kevers
   updateReinieren(dt, platsV, cliff);              // Reinier, de bijlveteraan: rent, remt, kapt, fakeert en zwaait
+  updateWachtvs(dt, platsV, cliff); wvPaneelStap();   // de vechtende stadswacht (WV)
   updateJasusis(dt, platsV, cliff);                // Jasusi, de spion: vermomd, de onthulling, sluipen, saboteren en de dolk
   updateZweepmannen(dt, platsV, cliff);            // de zweepman: sluipt op je af en slaat laag met zijn zweep           // de schildbandiet: loopt met zijn schild op en valt springend aan
   banDolkenUpdate(dt);                             // de geworpen dolken vliegen en steken in de grond
@@ -84554,6 +84778,53 @@ function loop(now){
       prooiGloedS = null;
     }
 
+    // ---- de vechtende stadswacht (WV) ------------------------------------------
+    if (wvLijst.length){
+      const gs = wvScale();
+      for (const s of wvLijst){
+        if (achterMasker(s.x, s.base)) continue;
+        const bodyX = cx + (s.x - world), voeten = groundY - (s.base || 0) * scale;
+        if (bodyX < -900 * gs - W || bodyX > W / viewZoom() + W + 900 * gs) continue;
+        const alpha = Math.max(0, s.alpha), voor = s.state === 'steek' && s.stap >= 13 && s.stap <= 21 ? 85 : 0;   // in de stoot hangt zijn lijf naar voren
+        drukEllips(bodyX + s.face * voor * 0.4 * gs, voeten, 150 * gs, 0.9 * alpha, 0.13);
+        wvTeken(s, bodyX, voeten, gs, alpha);
+        if (s.state !== 'dood' && !drukSober(s.x)){
+          const img = wvBank[s.set][s.frame], w = WV.w * gs;
+          if (img && imgReady(img)) persLicht(img, s.face === 1 ? bodyX - (w - WV.ax * gs) : bodyX - WV.ax * gs, voeten - WV.grond * gs, w, WV.h * gs,
+                                              s.face === 1, s.x, s.base || 0, WV.fig * gs, groundY, scale, cx, alpha);
+        }
+        if (!wvLeeft(s)) continue;
+        const mx = bodyX + s.face * voor * gs, top = voeten - (WV.hoog - (voor ? 40 : 0)) * gs;
+        const nbox = { l: mx - WV.half * gs, r: mx + WV.half * gs, t: top, b: voeten };
+        vijandHpBalk(mx, voeten - 375 * gs, s, scale);
+        if (s.verblind > 0) stofTeken(mx, top, s, scale);
+        let zbox = null;
+        const vak = (a, b, hoog, laag) => { const p = bodyX + s.face * a * gs, q = bodyX + s.face * b * gs; return { l: Math.min(p, q), r: Math.max(p, q), t: voeten - hoog * gs, b: voeten - laag * gs }; };
+        if (s.state === 'steek' && s.stap >= WV.raakVan && s.stap <= WV.raakTot){
+          zbox = vak(WV.punt.van, WV.punt.tot, WV.punt.hoog, WV.punt.laag);
+          if (!s.hitUsed && invuln <= 0 && !dead && hitBy(zbox, pbox)){
+            s.hitUsed = true; const vang = stokBlok.vang; tlogHint('wachtv'); hurtPlayer(s.x < playerX()); if (stokBlok.vang !== vang) stokBlokGestuit(s);
+          }
+        } else if (s.state === 'duw' && s.stap >= WV.duwVan && s.stap <= WV.duwTot){
+          zbox = vak(-20, WV.duwBij, 330, 20);
+          if (!s.hitUsed && hitBy(zbox, pbox) && invuln <= 0){ s.hitUsed = true; wvDuwRaak(s); }
+        }
+        if (showBoxes){
+          ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.strokeStyle = s.open ? '#7dff8a' : '#e8c35a'; ctx.strokeRect(nbox.l, nbox.t, nbox.r - nbox.l, nbox.b - nbox.t);
+          if (zbox){ ctx.strokeStyle = '#ff6b6b'; ctx.strokeRect(zbox.l, zbox.t, zbox.r - zbox.l, zbox.b - zbox.t); } ctx.restore();
+        }
+        if (attacking && !swingUsed && steekLive() && steekRaakt('wachtv')){
+          const dxv = steekDX() * scale, tipX = pcx + (facing === 1 ? -dxv : dxv), tipY = y + steekY() * scale, reach = steekR() * scale;
+          if (steekOver(tipX, reach, pcx, nbox) && steekOverY(tipY, reach, nbox)){
+            if (atkMes){ swingUsed = true; s.flash = Math.max(s.flash || 0, 0.2); continue; }
+            if (slagEen(s)) stokRaakKlap(hitWachtv(s)); continue;
+          }
+        }
+        if (javRaakt(nbox, s)){ javHitEnemy(); hitWachtv(s); continue; }
+        if (s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'wachtv'), nbox)){ s.sweptId = sweepId; hitWachtv(s); }
+      }
+    }
+
     // ---- Reinier, de bijlveteraan (elite) --------------------------------------
     if (reinieren.length){
       const g = reiScale(), P = reiP();
@@ -86436,7 +86707,7 @@ function readLevel(txt){
                                                     : s.k === 'fosfor' ? 'fosfor'
                                                     : s.k === 'bandiet' ? 'bandiet' : s.k === 'kooiman' ? 'kooiman'
                                                     : s.k === 'meelman' ? 'bandiet' : s.k === 'schildman' ? 'schildman'
-                                                    : s.k === 'kruisboogbandiet' ? 'kruisboogbandiet' : s.k === 'zweepman' ? 'zweepman' : s.k === 'reinier' ? 'reinier' : s.k === 'reina' ? 'reina' : s.k === 'jasusi' ? 'jasusi' : 'groen',
+                                                    : s.k === 'kruisboogbandiet' ? 'kruisboogbandiet' : s.k === 'zweepman' ? 'zweepman' : s.k === 'reinier' ? 'reinier' : s.k === 'reina' ? 'reina' : s.k === 'jasusi' ? 'jasusi' : s.k === 'wachtv' ? 'wachtv' : 'groen',
                                                 n: Math.max(1, Math.min(2, Math.round(Number(s.n) || 1))),
                                                 // een panter mag alleen over keien en ravijnen als het level dat zegt
                                                 over: s.over === true,
@@ -86881,6 +87152,7 @@ function readLevel(txt){
            levens: Number(o.levens) > 0 ? Math.round(Number(o.levens)) : null,   // zoveel levens bij de start (levensStart)
            tickets: o.tickets === false ? false : o.tickets && typeof o.tickets === 'object' ? Object.assign({}, o.tickets) : o.tickets ? true : undefined,   // het aanvalsticket (zie TICKET); zonder veld TICKET.standaard
            ticketKeuze: !!o.ticketKeuze,                // aan het begin en na R de instellingen van het aanvalsticket (Test 96)
+           wachtTune: !!o.wachtTune,                    // het paneel Guard: tune (WV, Test 113)
            brekerKeuze: !!o.brekerKeuze,                // aan het begin en na R: met of zonder schildbreker (KOOI_BANG, Test 109)
            zonnestralen: (o.zonnestralen || []).map(q => ({ x: Number(q.x), h: Number(q.h) || 0 })),   // de zonnestralen: mediteren met de stokken (STRAAL, Test 77)
            nieuweRen: o.nieuweRen !== false,                    // de nieuwe ren (REN_NIEUW, Test 75)
@@ -87012,6 +87284,7 @@ function laadLevel(lv){
   schbLaadLevel(lv);
   zwmLaadLevel(lv);                                // de zweepman als dit level hem gebruikt
   jasLaadLevel(lv);                                // Jasusi, de spion (ook in The Raid, in het dorp)
+  wvLaadLevel(lv);                                 // de vechtende stadswacht (WV)
   reiLaadLevel(lv);                                // Reinier, de bijlveteraan (elite), als dit level hem heeft
   reinaLaadLevel(lv);                              // Reina, de Rubywarden (elite)
   if (lv.worpOmlaag) thrOmLaad();                  // de houdposes omlaag (THR_OMLAAG_FR)
@@ -93818,7 +94091,7 @@ function stopSandbox(){
   document.getElementById('lives').style.display = '';
   sandboxEl.classList.remove('on');
   level = savedLevel; savedLevel = null;
-  scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; fosforSlangen.length = 0; fosforGroepen.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; ticketReset(); brutus = null; murg = null; murKevers.length = 0; murRook.length = 0;
+  scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; fosforSlangen.length = 0; fosforGroepen.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; wvLijst.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; ticketReset(); brutus = null; murg = null; murKevers.length = 0; murRook.length = 0;
   arenaReset(); arena = null;                           // het veld van de arena-modus (of een arena uit de knoppen) weg, anders bleef de camera vast staan
   deadEl.classList.remove('on'); restart();
   startEl.classList.remove('off');
@@ -93871,6 +94144,7 @@ function sbSpawn(kind, kant, plek, hoogte){       // kant en plek: de arena-modu
   else if (kind === 'reinier2'){ const m = makeReinier2(x, side); m.base = vlBij(x); m.vrij = sbReiVrij; reinieren.push(m); }
   else if (kind === 'reina'){ const m = makeReina(x, side); m.base = vlBij(x); m.vrij = sbReiVrij; reinieren.push(m); }
   else if (kind === 'reinier'){ const m = makeReinier(x, side); m.base = vlBij(x); m.vrij = sbReiVrij; reinieren.push(m); }
+  else if (kind === 'wachtv'){ const m = makeWachtv(x, side); m.base = vlBij(x); wvLijst.push(m); }
   else if (kind === 'jasusi' || kind === 'jasusi_goed'){ const m = makeJasusi(x, side, kind === 'jasusi_goed'); m.base = vlBij(x); jasusis.push(m); }
   else if (kind === 'zweepman'){ const m = makeZweepman(x, side, sbZwmFasen); m.base = vlBij(x); m.vrij = sbZwmVrij; m.slagVast = sbZwmSlag; zweepmannen.push(m); }
   else if (kind === 'schildman' || kind === 'schildman_makkelijk' || kind === 'schildman_kleur'){   // de moeilijke (standaard) of de makkelijke vorm (niveau: 'makkelijk'), die ook in zijn eigen kleur (SCHB_TINT)
@@ -93900,7 +94174,7 @@ function sbSpawn(kind, kant, plek, hoogte){       // kant en plek: de arena-modu
   // in de sandbox kijkt elke nieuwe vijand met het zicht; de knop Zicht zet het aan of uit (zie "zicht").
   // Het kooiduel niet: dat is geensceneerd, net als in een level.
   const sneakSp = sbSneakSpawn();                 // de sluipaanval: rug, draai en pat van de knoppen (zie "sneak")
-  for (const lijst of [snakes, scorps, panthers, hyenas, bandieten, schildmannen, zweepmannen, kruisbogen, fosforGroepen, jasusis])
+  for (const lijst of [snakes, scorps, panthers, hyenas, bandieten, schildmannen, zweepmannen, kruisbogen, fosforGroepen, jasusis, wvLijst])
     for (const o of lijst) if (o.zicht === undefined) zichtZet(o, sneakSp);
   for (const k of kooimannen) if (k.zicht === undefined && !k.duel) zichtZet(k, sneakSp);
   for (const b of bandieten) if (b.zicht && !b.ambush) banLaadIdle(banVariant(b));
@@ -97634,7 +97908,7 @@ document.getElementById('sbjaskooi').onclick = () => {
 };
 // de ingehuurde patrouilles (PATROUILLE) aan of uit: een spion met een doel laat de poort en het huis dan met rust
 document.getElementById('sbjaspat').onclick = () => { patSb = !patSb; flashHint(patSb ? 'Patrols hired: the spies keep away from the gate and the house' : 'Patrols off', 2500); cv.focus(); };
-document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
+document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; wvLijst.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
 document.getElementById('sbmurkever').onclick = () => { if (murg && murMeta){ murg.bz = true; murg.actief = true; murSet(murg, 'roep', 'brul'); } cv.focus(); };
 document.getElementById('sbback').onclick = stopSandbox;
 // het pijltje onderin het beeld: de testbalk met schuifjes uit- en inklappen (in de sandbox standaard ingeklapt)
