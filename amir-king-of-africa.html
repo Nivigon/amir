@@ -36110,7 +36110,7 @@ spearBtn.onclick = () => { toggleSpear(); cv.focus(); };
 // (en daarin gaat een skelet met een speer weer voor). Zo doen ze altijd hetzelfde.
 function eDruk(){ if (dead) return;   // wie dood ligt (Co-op, wachtend op de revive) pakt niets op: geen speer, geen rek, geen kist
   if (praatKeusAan){ praatKeusDicht(); return; }   // het praatkeuzemenu staat open (PRAATKEUS): E (ook de knop op de telefoon) sluit het
-  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || losTasE() || holstamGatE() || heistKistE() || praatDoelE() || amE() || mtE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE() || jasE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
+  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || losTasE(true) || holstamGatE() || heistKistE() || praatDoelE() || amE() || mtE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE() || jasE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit() && (eSpeerIets() || !losTasE())) toggleSpear(); }
 // Wie krijgt E als er meer mensen bij elkaar staan (Tom, 21-12-2026)? Een plek voor iedereen die iets voor je doet: een
 // gesprek dat al loopt (het menu, of de vraag "Are you ready?") gaat voor, anders wie het dichtst bij je staat, bij gelijk
 // de wacht. De wolkjes vragen het ook hier, dus "[E]" en "Press E" staan alleen boven wie E echt krijgt. Een nieuwe NPC met
@@ -53002,7 +53002,7 @@ function invSlotKnop(ding){
 let invPauzeVoor = false;                          // de pauze van voor de inventory (in de winkel kan die al aan staan)
 // ---- iets uit de inventory weggooien ----
 // Elk ding in de tas kun je altijd weggooien met Drop: de eerste klik vraagt het (Click again), de tweede binnen
-// INV_WEG_MS gooit het weg.
+// INV_WEG_MS legt het naast je op de grond, voor jou of een teamgenoot (losTasNeer, Tom 22-12-2026).
 const INV_WEG_MS = 3000;
 let invWegKlaar = null;                            // {soort, t}: de eerste klik op Drop
 function invWegKnoppen(soort){
@@ -53025,7 +53025,7 @@ function invWeg(){
   const naam = INV_DING[soort].naam;
   invWegKlaar = null; invDingWeg(soort);
   invKeus = -1; invUIToon();
-  document.getElementById('invuitleg').textContent = 'Dropped: ' + naam + '.';
+  document.getElementById('invuitleg').textContent = 'Dropped: ' + naam + '. ' + (mpCoopAan() && !pvp.solo ? 'You or a teammate can pick it up with E.' : 'Press E to pick it up again.');
 }
 // een ding van Kivuli uit de tas: het aangebroken ding eerst, anders een vol; geeft de charges die weg gingen
 function islotEenRest(k){ const n = islotTas[k] || 0, rest = n % islotLading(k); return Math.min(n, rest || islotLading(k)); }
@@ -53038,12 +53038,13 @@ function islotEenWeg(k){
 }
 // haal een ding van deze soort uit de tas (weggooien of verkopen)
 function invDingWeg(soort){
-  if (soort === 'kalebas'){ hppotionCarry = Math.max(0, hppotionCarry - 1); hppotionHud(); }
-  else if (soort === 'gif') gifCarry = Math.max(0, gifCarry - 1);
+  if (soort === 'kalebas'){ if (hppotionCarry > 0){ hppotionCarry--; losTasNeer({ ding: soort, n: 1 }); } hppotionHud(); }
+  else if (soort === 'gif'){ if (gifCarry > 0){ gifCarry--; losTasNeer({ ding: soort, n: 1 }); } }
   else if (INV_DING[soort] && INV_DING[soort].islot){
-    islotEenWeg(INV_DING[soort].islot);
+    const n = islotEenWeg(INV_DING[soort].islot); if (n > 0) losTasNeer({ ding: soort, n });   // met de charges die er nog in zitten
   }
-  else if (soort === 'bijl' || soort === 'brief') buitZet(soort, false);
+  else if (soort === 'bijl'){ buitZet('bijl', false); losTasNeer({ bijl: 1 }); }
+  else if (soort === 'brief'){ const n = buitWaarde('brief'); buitZet('brief', false); losTasNeer({ ding: soort, n }); }
   else if (soort === 'tas'){ buitZet('tas', false); losTasNeer(); }   // het Hunter's Pack: op de grond, voor een teamgenoot (TASDROP)
   else if (INV_DING[soort] && INV_DING[soort].ward) wardNeer(INV_DING[soort].ward);            // het amulet: op de grond met zijn stand (WARD)
   invHud();
@@ -53917,9 +53918,34 @@ function tasMensTrek(o){
   tasRondeOp();
   losTasLeg(Math.round(o.x), Math.round(o.base || terrainH(o.x)));
 }
-// d: wat er ligt. Leeg is het Hunter's Pack; { ward } een amulet met zijn stand (WARD, de Serpent of Scorpion Ward)
+// d: wat er ligt. Leeg is het Hunter's Pack; { ward } een amulet met zijn stand (WARD, de Serpent of Scorpion Ward); { bijl }
+// Veteran's Axe; { ding, n } iets anders uit de tas (de naam in INV_DING), n de charges die erin zitten (of welk briefje)
 function losTasLeg(x, h, d){ const id = ((pvp && pvp.mij) || 0) * 100000 + (++losTasTel); losTasZet(id, x, h, d); if (mpCoopAan()) pvpZend({ t: 'ltas', id, x, h, d: d || 0 }); }
-function losTasNeer(){ losTasLeg(Math.round(world), Math.round(ph)); }   // Drop in het tasscherm: bij je voeten
+// Drop in het tasscherm: net voor je, op de vloer (ook uit een sprong), zodat het wolkje niet achter Amir
+// valt. Ligt daar al iets, of kan het daar niet (een rand, een muur), dan een andere plek op dezelfde vloer
+function losTasNeer(d){
+  const A = CHAR_H * nowScale(), h = islotVloerOnder(world, ph);
+  const vrij = x => !losTassen.some(t => Math.abs(t.x - x) < 0.3 * A && Math.abs(t.h - h) < CHAR_H * 0.5);
+  const x = [0.55, -0.55, 0.85, -0.85, 0.2, -0.2].map(k => world + k * facing * A).find(x => vrij(x) && !gatOp(x, h) && Math.abs(vloerBij(x, h) - h) < 1);
+  losTasLeg(Math.round(x != null ? x : world), Math.round(h), d);
+}
+// past dit ding uit de tas (d.ding) er bij mij nog in? Losse charges kunnen bij een aangebroken ding in hetzelfde vak
+function losDingPast(d){
+  const k = INV_DING[d.ding] && INV_DING[d.ding].islot;
+  if (d.ding === 'brief') return true;
+  if (!k) return !invVol();
+  return invGebruikt() - islotVakken(k) + Math.ceil(((islotTas[k] || 0) + d.n) / islotLading(k)) <= invMax();
+}
+function losDingKrijg(d){
+  const I = INV_DING[d.ding]; if (!I) return;
+  if (!losDingPast(d)){ losTasNeer(d); flashHint('Your bag is full.', 2200); return; }   // intussen vol (de host gaf het later): weer op de grond
+  if (d.ding === 'kalebas'){ hppotionCarry++; hppotionHud(); hppotionHudAnim('pulse'); }
+  else if (d.ding === 'gif') gifCarry++;
+  else if (d.ding === 'brief') buitZet('brief', d.n);
+  else { islotTas[I.islot] = (islotTas[I.islot] || 0) + d.n; islotLaad(); balkHud(); }
+  playHppotionPickupSound(); flashHint('+ ' + I.naam, 1800); invHud();
+}
+const LOS_DING = { h: 0.3, brief: 0.2, kleur: { gif: [130, 215, 100] }, gewoon: [240, 215, 165] };   // op de grond: de hoogte (Amir) en de kleur van het licht
 function losTasZet(id, x, h, d){ if (!losTassen.some(t => t.id === id)) losTassen.push({ id, x, h, t: 0, d: d || null }); }
 function losTasWeg(id){ for (let i = losTassen.length - 1; i >= 0; i--) if (losTassen[i].id === id) losTassen.splice(i, 1); }
 // waarom ik dit niet kan pakken (null: het kan). d.rol: het team rolt er eerst om (LROL), dus E mag altijd; d.voor: alleen
@@ -53929,17 +53955,24 @@ function losTasNiet(t){
   if (d.rol && lrolAan()) return null;
   if (d.voor != null && pvp && d.voor !== pvp.mij && pvp.spelers.includes(d.voor)) return 'This belongs to ' + mpSpelerNoem(d.voor, true) + '.';
   if (d.bijl) return buitStokMij() ? buitHeb('bijl') ? "You already carry a Veteran's Axe." : null : 'Only a stick fighter can carry it.';
+  if (d.ding) return losDingPast(d) ? null : 'Your bag is full.';
   if (d.ward) return d.ward.w && wardAnderWakker(null) ? 'This ward is awake, and so is one of yours. You can only have one.' : invVol() ? 'Your bag is full.' : null;
   return tasKanVinden() ? null : "You already carry a Hunter's Pack. Leave it for a teammate.";
 }
 function losTasKan(t){ return !losTasNiet(t); }   // kan ik dit pakken
 function buitStokMij(){ return mpCoopAan() ? pvp.wapen[pvp.mij] === 'stok' : stokAan(); }
-// wat er bij mij ligt; kan: alleen wat ik kan pakken
-function losTasBij(kan){ return losTassen.find(t => Math.abs(world - t.x) < CHAR_H * nowScale() * TASDROP.bij && Math.abs(ph - t.h) < CHAR_H * 0.8 && (!kan || losTasKan(t))); }
-function losTasKrijg(d){ if (d && d.ward) wardKrijg(d.ward, ''); else if (d && d.bijl) buitBijlGeef(); else tasGevonden(''); }
-// E bij het pack (of een amulet) op de grond
-function losTasE(){
-  const t = losTasBij(true) || losTasBij(); if (!t || dead) return false;
+// wat er het dichtst bij mij ligt; kan: alleen wat ik kan pakken
+function losTasBij(kan){
+  let best = null;
+  for (const t of losTassen) if (Math.abs(world - t.x) < CHAR_H * nowScale() * TASDROP.bij && Math.abs(ph - t.h) < CHAR_H * 0.8
+    && (!best || Math.abs(world - t.x) < Math.abs(world - best.x)) && (!kan || losTasKan(t))) best = t;
+  return best;
+}
+function losTasKrijg(d){ if (d && d.ding) losDingKrijg(d); else if (d && d.ward) wardKrijg(d.ward, ''); else if (d && d.bijl) buitBijlGeef(); else tasGevonden(''); }
+// E bij wat er op de grond ligt. kan: alleen als ik het kan pakken; zo houdt iets dat ik niet kan dragen geen E tegen bij een
+// winkel of een gesprek (eDruk vraagt het eerst zo, en pas als niets anders E wil zegt losTasE() waarom het niet kan)
+function losTasE(kan){
+  const t = losTasBij(true) || (kan ? null : losTasBij()); if (!t || dead) return false;
   const niet = losTasNiet(t); if (niet){ flashHint(niet, 2200); return true; }
   if (mpCoopAan() && !pvp.host){ if (!t.vraag){ t.vraag = true; pvpZendAan(0, { t: 'ltasVraag', id: t.id }); } return true; }   // de host beslist: wie het eerst vraagt
   losTasGeef(t.id, pvp ? pvp.mij : 0);
@@ -53994,16 +54027,19 @@ function dropLicht(x, voet, midden, A, kl, t){
   }
   ctx.restore();
 }
+function losDingBeeld(s){ const k = INV_DING[s].islot; return k ? ISLOT.info[k].img : s === 'kalebas' ? HPPOTION_SRC : s === 'gif' ? 'items/winkel/gif.png' : BUIT.briefSrc; }
 function drawLosTassen(groundY, scale, cx){
   if (!losTassen.length) return;
   const nu = performance.now() / 1000, A = CHAR_H * scale;
+  const cam = world; world = playerX();                // tijdens het tekenen is world de camera (in een kamer staat die vast)
   const bij = !dead ? losTasBij(true) : null;   // "[E] Pick up" alleen als jij het kunt pakken
+  world = cam;
   for (const t of losTassen){
-    const st = t.d && t.d.ward, bijl = t.d && t.d.bijl, src = st ? wardImg(st) : bijl ? BUIT.bijlIcoon : TASSEN[TASSEN.length - 1].img;   // het pack, een amulet (WARD), of Veteran's Axe
+    const st = t.d && t.d.ward, bijl = t.d && t.d.bijl, ding = t.d && t.d.ding, src = st ? wardImg(st) : bijl ? BUIT.bijlIcoon : ding ? losDingBeeld(ding) : TASSEN[TASSEN.length - 1].img;   // het pack, een amulet (WARD), Veteran's Axe of iets anders uit de tas
     const im = losTasImg[src] || (losTasImg[src] = loadQuiet([src]));
     if (!imgReady(im)) continue;
-    const h = A * (st ? WARD.grond : TASDROP.h), w = h * im.naturalWidth / im.naturalHeight;
-    const kl = st ? wardKleur(st) : bijl ? [120, 230, 130] : [255, 210, 110];   // de gloed: goud, of de kleur van het amulet
+    const h = A * (st ? WARD.grond : ding ? (ding === 'brief' ? LOS_DING.brief : LOS_DING.h) * (ISLOT.basis[INV_DING[ding].islot] ? ISLOT.groot : 1) : TASDROP.h), w = h * im.naturalWidth / im.naturalHeight;
+    const kl = st ? wardKleur(st) : bijl ? [120, 230, 130] : ding ? LOS_DING.kleur[ding] || LOS_DING.gewoon : [255, 210, 110];   // de gloed: goud, of de kleur van het amulet
     const bx = cx + (t.x - world), voet = groundY - t.h * scale;
     if (bx + w < -W || bx - w > W / viewZoom() + W) continue;
     const dein = Math.sin(nu * DROPLICHT.tempo + t.id % 7), onder = voet - A * (DROPLICHT.zweef + DROPLICHT.dein * dein);   // de onderkant van het zwevende ding
@@ -54226,7 +54262,7 @@ function wardKrijg(st, waar){
 function wardEquip(id){ const st = id ? wardMet(id) : wardTas()[0]; if (!st || st.aan) return false; st.aan = true; wardZet(st); return true; }   // wat je droeg gaat in dezelfde plek
 function wardAf(){ const st = wardNu(); if (!st || invVol()) return false; st.aan = false; wardZet(st); return st; }
 // Drop in het tasscherm: op de grond bij je voeten, met zijn stand (voor een teamgenoot)
-function wardNeer(id){ const st = wardMet(id); if (!st) return; wardWeg(st); losTasLeg(Math.round(world), Math.round(ph), { ward: Object.assign({}, st, { aan: false }) }); }
+function wardNeer(id){ const st = wardMet(id); if (!st) return; wardWeg(st); losTasNeer({ ward: Object.assign({}, st, { aan: false }) }); }
 function wardUitleg(st){
   const wat = st.b ? WARD.meer[st.b] : wardWat(st);
   if (st.w) return 'Awake. While you wear it, ' + (st.b === 'schorpioen' ? 'scorpions' : 'the ' + WARD.naam[st.b]) + ' cannot harm you. ' + WARDK.hint[st.b];

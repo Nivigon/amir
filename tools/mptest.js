@@ -1745,6 +1745,32 @@ async function tassenProef(R){
   const pak = await G.page.evaluate(x => { world = losTassen[0].x; ph = losTassen[0].h; return losTasE(); }, x);
   meld(pak && await tot(G.page, () => buitHeb('tas') && /tas/.test(invLijst().join()), null, 4000), G.wie + ': E pakt het via de host, het zit in zijn tas');
   meld(await tot(H.page, () => losTassen.length === 0, null, 4000), H.wie + ': het pack is bij de host weg (ltasPak)');
+  // Drop: alles uit de tas valt op de grond en de ander kan het pakken (LOS_DING), met de charges die er nog in zitten
+  const pakD = () => G.page.evaluate(() => { const t = losTassen[0]; world = t.x; ph = t.h; losTasE(true); });
+  for (const [soort, zet, heb] of [['kalebas', 'hppotionCarry = 1', 'hppotionCarry'], ['gif', 'gifCarry = 1', 'gifCarry'], ['isl_bonesXL', 'islotTas.bonesXL = 3', 'islotTas.bonesXL || 0'],
+      ['isl_kalVol', 'islotTas.kalVol = 1', 'islotTas.kalVol || 0'], ['brief', "buitZet('brief', 3)", "+buitWaarde('brief') || 0"]]){
+    const voor = await G.page.evaluate(h => eval(h), heb), n = await H.page.evaluate(([z, h]) => { eval(z); invHud(); return eval(h); }, [zet, heb]);
+    await H.page.evaluate(s => { ph += 200; onGround = false; invDingWeg(s); ph -= 200; onGround = true; }, soort);
+    const ligt = await tot(G.page, () => losTassen.length === 1, null, 4000), hh = await H.page.evaluate(h => [eval(h), losTassen[0].h, Math.round(ph)], heb);
+    if (soort === 'isl_bonesXL' && shots){ await wacht(400); fs.mkdirSync(shots, { recursive: true }); await H.page.screenshot({ path: path.join(shots, 'drop_ding.png') }); }
+    await pakD();
+    const kreeg = await tot(G.page, ([h, w]) => eval(h) === w, [heb, voor + n], 4000);
+    meld(ligt && kreeg && hh[0] === 0 && Math.abs(hh[1] - hh[2]) < 2 && await tot(H.page, () => !losTassen.length, null, 4000), 'Drop ' + soort + ': op de vloer, bij de host weg, de gast pakt het (' + n + ') ' + JSON.stringify(hh));
+  }
+  // twee dingen liggen naast elkaar; met een volle tas blijft het liggen en houdt het E niet tegen
+  await H.page.evaluate(() => { hppotionCarry = 2; invDingWeg('kalebas'); invDingWeg('kalebas'); });
+  meld(await tot(G.page, () => losTassen.length === 2 && Math.abs(losTassen[0].x - losTassen[1].x) > 10, null, 4000), 'twee dingen liggen naast elkaar');
+  meld(await G.page.evaluate(() => { const o = hppotionCarry; hppotionCarry += invMax() - invGebruikt(); const t = losTassen[0]; world = t.x; ph = t.h;
+    const r = losTasNiet(t) === 'Your bag is full.' && losTasE(true) === false && losTasE() === true && losTassen.length === 2; hppotionCarry = o; return r; }), G.wie + ': volle tas: het blijft liggen, en E blijft vrij voor een winkel');
+  // de bijl: wie geen stokken heeft kan hem niet pakken
+  const wapD = await H.page.evaluate(() => pvp.spelers.map(p => pvp.wapen[p]));
+  for (const r of R) await r.page.evaluate(() => { losTassen.length = 0; pvp.wapen[pvp.spelers[0]] = 'stok'; pvp.wapen[pvp.spelers[1]] = 'speer'; });
+  await H.page.evaluate(() => { buitZet('bijl'); invDingWeg('bijl'); });
+  await tot(G.page, () => losTassen.length === 1, null, 4000); await pakD();
+  meld(await G.page.evaluate(() => !buitHeb('bijl') && losTassen.length === 1 && losTasNiet(losTassen[0]) === 'Only a stick fighter can carry it.'), G.wie + ": Veteran's Axe op de grond, met de speer niet te pakken");
+  await G.page.evaluate(() => { pvp.wapen[pvp.mij] = 'stok'; }); await pakD();
+  meld(await tot(G.page, () => buitHeb('bijl') && !lrollen.length, null, 4000) && await H.page.evaluate(() => !buitHeb('bijl')), G.wie + ': met de stokken wel, zonder rollen');
+  for (const r of R) await r.page.evaluate(w => { pvp.spelers.forEach((p, i) => { pvp.wapen[p] = w[i]; }); buitZet('bijl', false); buitZet('brief', false); losTassen.length = 0; islotTas = {}; hppotionCarry = 0; gifCarry = 0; invHud(); }, wapD);
   // tegelijk E: alleen een krijgt het. De gast heeft er al een in zijn tas, dus eerst Drop (weer op de grond)
   await G.page.evaluate(() => { buitZet('tas', false); invHud(); });
   await H.page.evaluate(() => { const x = Math.round(world); losTasLeg(x, Math.round(ph)); });
