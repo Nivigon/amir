@@ -1862,7 +1862,7 @@ roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verd
   Boven elke open deur staat een naambordje ("Duka's Wares", "Bibi Shani", `rmTeken` met `mpNaamBak`), dichtbij het
   wolkje "Duka is open. Press E" (Bibi Shani heeft haar eigen wolkje, `shaniDeurTeken`).
 - **Het bord** (`#wcbord`, via `wcBordToon` en `rmBordK`): wie nog buiten het dorp is ziet groot "The raiders fall back"
-  met "Duka and Bibi Shani open their doors in Ndarakwe. The gate is open, head to the village" en een pijl naar links (`RM.tekst`). In het
+  met "The village opens its gate. Visit Duka and Bibi Shani inside" (poort kapot: `RM.tekst.openKapot`, zonder de poort) en een pijl naar links (`RM.tekst`). In het
   dorp, nog niet Ready en niet bij de wacht: in wit "Ready? Talk to the guard at the gate", met een pijl naar de wacht als
   hij meer dan twee Amir weg is. De banner zegt op wie je wacht als je Ready bent (`rmBanner`).
 - **De grens**: wie links van `rmGrens()` (een halve Amir links van de wal, `RM.grens`) is geweest, is in het dorp (`C.rm.in`)

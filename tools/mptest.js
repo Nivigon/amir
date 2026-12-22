@@ -991,6 +991,7 @@ async function marktProef(R){
   for (const r of R) meld(await tot(r.page, () => pvp.coop.rm && pvp.coop.rm.fase === 'open' && pvp.coop.inWinkel, null, 15000), r.wie + ': de markt is open');
   meld(await H.page.evaluate(() => !binnenBij(world) && !stadTrapFade), 'de host staat nog buiten (geen fade naar de winkelkamer)');
   meld(await tot(H.page, () => { const b = document.getElementById('wcbord'); return b && b.classList.contains('on') && !b.classList.contains('hint') && b.classList.contains('links') && b.textContent.includes(RM.tekst.kop); }, null, 3000), 'host buiten het dorp: het bord, de bandieten trekken terug, een pijl naar links');
+  meld(await H.page.evaluate(() => document.getElementById('wcbord').textContent.includes(RM.tekst.open)), 'het bord zegt dat het dorp zijn poort opent');
   await schiet(H, 'bord');
   // de poort staat al open: de host loopt er vanaf buiten echt onderdoor (met de pijl naar binnen), zonder over de wal te gaan
   for (const r of R) meld(await tot(r.page, () => raidWal().los === true && raidWal().hp > 0, null, 2000), r.wie + ': de poort is open zodra de markt opengaat');
