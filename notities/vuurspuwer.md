@@ -20,6 +20,7 @@ en `vs...`. Proefrit: `node tools/vuurspuwer_test.js [map]`.
 | F vasthouden en loslaten | de Blast: een stap erin, een kegel vuur, en een stukje terug | 1 slok, vol geladen (0,8 s) 2 |
 | Shift rennen en F (vasthouden mag) | een spoor, drie versies om te vergelijken (knop **Spoor**, `sbVuurSpoor`): **contact** (standaard), plassen die vertragen en vlam vatten als een vijand erin stapt, **drank**, die je zelf aansteekt, of **embers**, die na 0,8 s vanzelf ploffen | 1 slok per 3 |
 | in de lucht F | de backjump: het vuur blaast hem naar achteren, en laat een vuurmuur achter | 2 slokken |
+| V door vuur | zelf in vlam: 2 s sneller, vlammen achter hem, en F is meteen een volle Blast (knop **Rol door vuur**) | niets |
 | bukken en F | de lage slag van de stokken | niets |
 | C vasthouden | drinken, kan lopend; een treffer onderbreekt het | vult 3 slokken in 0,8 s |
 
@@ -43,6 +44,10 @@ Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijan
 - **De contactdrank** is dezelfde plas met `contact`: 0,35 s na het gieten staat hij op scherp (rood, met vonkjes), en 0,28 s nadat
   een vijand erin stapt vat hij vlam, zodat hij er al in vastzit. Weglopen voor een achtervolger is dus de aanval. Zelf aansteken
   mag ook nog.
+- **Zelf in vlam** (`VS.gloed`, `vsGloed...`): raakt hij in de rol een brandende plas, de vuurmuur of een brandende vijand, dan staat
+  hij na de rol nog 2 s in vlam. F in die tijd is de volle Blast zonder laden en zonder drank, ook uit de sprint; F tijdens de rol
+  breekt het laatste stuk van de rol af. Raakt die Blast iemand, dan is de rol meteen weer klaar, zodat hij door de brandende
+  vijand kan rollen en opnieuw vlam vat. Over onaangestoken drank lopen steekt die aan. Het kost hem geen leven.
 - **Embers** die door een Blast of backjump geraakt worden ploffen meteen en groter (`ember.groot`).
 - **Het beeld**: deeltjes in vier lagen (donkere rand, rood, oranje, kern), zodat ze samen een cartoonvorm worden. `VS.punt` is
   de punt van de voorste stok per frame, uit `karakters/amir/stokken/bron/stokhoeken.json`. Stil staat hij in een blokframe

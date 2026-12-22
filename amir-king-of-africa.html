@@ -3137,6 +3137,7 @@
         <button id="sbstokken" title="Amir vecht met twee stokken in plaats van de speer: spatie of F slaat, C vasthouden blokt (de stokken gekruist), en slaan tijdens of vlak na het blok is de draaislag (de counter). Zie STOK">Stokken: uit</button>
         <button id="sbvuur" title="Een ruwe proef: Amir als vuurspuwer (VS). F tikken slaat met de fakkel, F vasthouden en loslaten is de Blast (langer is sterker en iets verder), F in de sprint laat een spoor achter (contactdrank, drank of embers), F in de lucht is de backjump met een vuurmuur, C vasthouden is drinken. Zet de stokken aan">Vuurspuwer: uit</button>
         <button id="sbvuurspoor" class="on" title="De vuurspuwer in de sprint met F. Contact: plassen die vertragen en vlam vatten zodra een vijand erin stapt. Drank: plassen die vijanden vertragen en pas branden als je ze aansteekt, met de fakkel, de Blast of een brandende vijand. Embers: vlammetjes die vanzelf ploffen">Spoor: contact</button>
+        <button id="sbvuurrol" class="on" title="De vuurspuwer: rol (V) door een brandend spoor, een vuurmuur of een brandende vijand en Amir staat zelf 2 seconden in vlam. Hij rent sneller, laat vlammen achter, en F is dan meteen een volle, gratis Blast. Raakt die, dan mag hij direct weer rollen">Rol door vuur: aan</button>
         <button id="sbschildamir" title="Amir krijgt een schild: houd C vast (op een telefoon de schildknop) en het gaat omhoog. Het vangt alles van voren: bouten blijven erin steken, de speer van de schildbandiet duwt je terug. Til je het net voor de klap op, dan is het de parade: een bout kaatst terug en de schildbandiet wankelt">Schild: uit</button>
         <span class="hint">Houd C vast. Net op tijd optillen is de parade</span>
       </div>
@@ -28222,6 +28223,10 @@ const VS = {
   // traag: het tempo van wie erin loopt; spring: zo ver springt het vuur naar de volgende plas, na lont; brandt: zo lang
   plas: { per: 3, tussen: 0.16, breed: 0.3, duur: 9, traag: 0.45, spring: 0.75, lont: 0.07, brandt: 1.8, schade: 0.5, fakkel: 0.95, max: 14,
           contact: 0.28, scherp: 0.35 },           // de contactdrank: zoveel later vat hij vlam onder een vijand, en zo lang na het gieten doet hij dat nog niet
+  // zelf in vlam (sbVuurRol): rol door brandend vuur of een brandende vijand. duur: zo lang na de rol; loop: zo hard loopt hij;
+  // ver: zo dichtbij moet een brandende vijand zijn; breek: vanaf hier in de rol mag de Blast eruit; wil: zo lang blijft de knop
+  // staan; spoor: de vlammen achter hem (om de zoveel seconden een, en zo lang)
+  gloed: { duur: 2, loop: 1.3, ver: 0.4, breek: 0.6, wil: 0.5, spoor: 0.07, spoorDuur: 0.7 },
   sprong: { kost: 2, op: 0.72, v: 760, ver: 2.2, schade: 0.75, knock: 700, muur: 0.9 },        // muur: zo ver voor hem
   muur: { duur: 3, breed: 0.5 },
   brand: { tikken: 3, tussen: 0.7, schade: 0.25, over: 0.4 },                                   // over: zo dichtbij springt het over op een ander
@@ -28241,6 +28246,8 @@ const VS = {
     laag: [[301,176],[317,163],[331,151],[345,140],[359,130],[379,137],[392,146],[402,158],[408,169],[410,194],[365,114],[334,94],[290,76],[232,74],[172,87],[114,120],[78,179],[58,234],[55,286],[61,328],[74,361],[85,382],[88,385]]
   }
 };
+let vsGloed = 0, vsGloedWil = 0, vsSpoorKoel = 0, sbVuurRol = true;   // zelf in vlam: de tijd die hij nog brandt, en de knop die nog staat
+const vsSporen = [];
 let sbVuur = false, sbVuurSpoor = 'contact';       // het spoor in de sprint: 'contact' (plassen die een vijand zelf aansteekt), 'drank' (die steek je zelf aan) of 'embers'
 let vsMond = VS.mond, vsLaad = null, vsBlast = null, vsTerug = null, vsDrinkT = 0, vsStilT = 0, vsKlok = 0;
 let vsEmberKoel = 0, vsLeegT = 0, vsRuis = null, vsKal = null;
@@ -28249,20 +28256,22 @@ const vsVuur = [], vsEmbers = [], vsMuren = [], vsBrandt = [], vsRook = [], vsPl
 function vsAan(){ return sbVuur && sandbox && !pvp && stokAan(); }
 function vsReset(){
   vsMond = VS.mond; vsLaad = vsBlast = vsTerug = null; vsDrinkT = vsStilT = vsEmberKoel = vsLeegT = 0;
-  vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = 0;
+  vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = vsSporen.length = 0; vsGloed = vsGloedWil = vsSpoorKoel = 0;
 }
 function vsVrij(){ return running && !dead && hurt <= 0 && !schijnLigt() && !amirVast() && !rol && !vsBlast && !vsTerug && !fell; }
 function vsHeeft(n){ return vsMond >= n - 0.01; }
 function vsNeem(n){ vsMond = Math.max(0, vsMond - n); vsStilT = 0; }
 function vsVast(){ return !!vsBlast || !!vsTerug; }
 function vsRolWacht(){ return !!vsBlast && vsBlast.t < VS.blast.los + VS.blast.spuwT; }
-function vsLoopK(){ return !vsAan() ? 1 : vsDrinkT > 0 ? VS.drink.loop : vsLaad && vsLaad.t > VS.tik ? VS.laadLoop : 1; }
+function vsLoopK(){ return !vsAan() ? 1 : vsDrinkT > 0 ? VS.drink.loop : vsLaad && vsLaad.t > VS.tik ? VS.laadLoop : vsGloed > 0 ? VS.gloed.loop : 1; }
 function vsSprint(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = keys['ArrowRight'] || keys['d'] || keys['D']; return !!keys['Shift'] && !!l !== !!r; }
 // de knop omlaag
 function vsDruk(){
+  if (vsGloed > 0 && rol){ vsGloedWil = VS.gloed.wil; return; }   // in vlam en nog in de rol: de Blast komt er meteen achteraan
   if (!vsVrij()) return;
   if (!onGround || jump && jump.phase === 'air'){ vsBackjump(); return; }
   if (jump && jump.phase !== 'land') return;
+  if (vsGloed > 0){ vsGloedBlast(); return; }      // in vlam: meteen een volle Blast, gratis
   if (duckT > 0){ startAttack(); return; }         // gebukt: de lage slag
   if (atkFrame >= 0){ startAttack(); return; }     // tijdens een slag: de volgende staat klaar
   vsDrinkT = 0;
@@ -28360,7 +28369,7 @@ function vsKegel(q, front, B, laag){
     if (q.geraakt.has(o)) continue;
     const d = (o.x - q.x0) * q.kant / A, dh = (o.base || 0) - q.h0;
     if (d < -0.15 || d > front || dh > CHAR_H * 0.7 || dh < -laag * CHAR_H) continue;
-    q.geraakt.add(o);
+    q.geraakt.add(o); if (q.gloed) rolKoel = 0;    // raak in vlam: meteen weer rollen, dwars door hem heen
     const dicht = d < D.dicht;
     vsRaak(k, o, B.schade * (dicht ? D.dichtK : d > B.ver * D.punt ? D.puntK : 1), q.kant, B.knock * (dicht ? 0.7 : 1));
     hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.16);
@@ -28517,9 +28526,48 @@ function vsPlasTeken(cx, scale, groundY){
 }
 // het spoor in de sprint: contactdrank, drank of embers
 function vsSpoor(){ if (sbVuurSpoor === 'embers') vsEmberZet(); else vsPlasZet(); }
+// ---- zelf in vlam: rol door je eigen vuur, en de volgende Blast is meteen vol en gratis ----
+function vsGloedBlast(){
+  vsLaad = null; vsDrinkT = vsGloed = vsGloedWil = 0; vsStilT = 0; atkFrame = -1; atkStok = null; atkCooldown = 0;
+  vsBlast = { t: 0, B: VS.blast.vol, kant: facing === 1 ? 1 : -1, geraakt: new Set(), klank: false, gloed: true };
+}
+function vsInVuur(x, h){                           // staat hier vuur: een brandende plas, de vuurmuur of een vijand die brandt
+  const A = islotA(), bij = q => Math.abs(q - h) < CHAR_H * 0.35;
+  return vsPlassen.some(p => p.vuur >= 0 && Math.abs(p.x - x) < p.R && bij(p.h)) || vsMuren.some(m => x > m.lNu && x < m.rNu && bij(m.h))
+      || vsBrandt.some(b => Math.abs(b.o.x - x) < VS.gloed.ver * A && bij(b.o.base || 0));
+}
+function vsGloedStap(dt){
+  const G = VS.gloed, x = playerX();
+  if (sbVuurRol && rol && vsInVuur(x, ph)){
+    if (vsGloed <= 0){
+      for (let i = 0; i < 16; i++){ const a = Math.random() * 6.28; vsVlam(x, ph + 0.35 * CHAR_H, Math.cos(a) * 420, Math.sin(a) * 420, 16 + Math.random() * 16, 0.25 + Math.random() * 0.2, 4); }
+      vsKlank(0.4, 1900, 0.45); shake = Math.max(shake, 0.16);
+    }
+    vsGloed = G.duur;
+  }
+  for (let i = vsSporen.length - 1; i >= 0; i--){  // de vlammen achter hem: wie erin loopt vat vlam
+    const s = vsSporen[i]; s.t += dt;
+    if (s.t > G.spoorDuur){ vsSporen.splice(i, 1); continue; }
+    if (Math.random() < dt * 14) vsVlam(s.x + (Math.random() - 0.5) * 30, s.h + 3, 0, 60 + Math.random() * 110, 11 + Math.random() * 9, 0.2 + Math.random() * 0.18);
+    for (const [k, o] of islotVijanden()) if (Math.abs(o.x - s.x) < 0.25 * islotA() && Math.abs((o.base || 0) - s.h) < CHAR_H * 0.3) vsBrand(k, o);
+  }
+  if (vsGloed <= 0) return;
+  if (dead){ vsGloed = 0; return; }
+  if (!rol) vsGloed -= dt;                         // tijdens de rol telt het niet af
+  const hoog = rol ? 0.45 : 0.85;
+  if (Math.random() < dt * 55) vsVlam(x + (Math.random() - 0.5) * 0.32 * islotA(), ph + (0.05 + Math.random() * hoog) * CHAR_H, 0, 90 + Math.random() * 130, 10 + Math.random() * 11, 0.22 + Math.random() * 0.16);
+  vsSpoorKoel -= dt;
+  if (onGround && vsSpoorKoel <= 0 && !gatOp(x, ph) && (rol || keys['ArrowLeft'] || keys['ArrowRight'] || keys['a'] || keys['A'] || keys['d'] || keys['D'])){ vsSpoorKoel = G.spoor; vsSporen.push({ x, h: ph, t: 0 }); }
+  if (onGround) for (const p of vsPlassen) if (Math.abs(p.x - x) < p.R && Math.abs(p.h - ph) < CHAR_H * 0.2) vsPlasAan(p);   // hij steekt zijn eigen drank aan
+  if (vsGloedWil > 0){
+    vsGloedWil -= dt;
+    if (rol && rol.t >= G.breek) rolEind();
+    if (vsVrij() && onGround && !jump) vsGloedBlast();
+  }
+}
 // elk beeld, vlak na het lopen
 function vsStap(dt){
-  if (!vsAan()){ if (vsVuur.length || vsMuren.length || vsEmbers.length || vsPlassen.length || vsBrandt.length || vsBlast || vsTerug) vsReset(); return; }
+  if (!vsAan()){ if (vsVuur.length || vsMuren.length || vsEmbers.length || vsPlassen.length || vsGloed > 0 || vsBrandt.length || vsBlast || vsTerug) vsReset(); return; }
   if (dt <= 0) return;
   vsKlok += dt; if (vsEmberKoel > 0) vsEmberKoel -= dt; if (vsLeegT > 0) vsLeegT -= dt;
   if (vsLaad){
@@ -28531,7 +28579,7 @@ function vsStap(dt){
   if (vsTerug) vsBackjumpStap(dt);
   for (const e of vsEmbers){ e.t += dt; if (e.t >= VS.ember.lont) vsEmberPof(e, false); else if (Math.random() < dt * 22) vsVlam(e.x + (Math.random() - 0.5) * 12, e.h + 3, 0, 60 + Math.random() * 70, 7 + Math.random() * 6 + 7 * e.t / VS.ember.lont, 0.22 + Math.random() * 0.12); }
   for (let i = vsEmbers.length - 1; i >= 0; i--) if (vsEmbers[i].weg) vsEmbers.splice(i, 1);
-  vsMuurStap(dt); vsPlasStap(dt); vsBrandStap(dt); vsDrinkStap(dt);
+  vsGloedStap(dt); vsMuurStap(dt); vsPlasStap(dt); vsBrandStap(dt); vsDrinkStap(dt);
   for (const L of [vsVuur, vsRook]) for (let i = L.length - 1; i >= 0; i--){
     const p = L[i]; p.t += dt;
     if (p.t >= p.leven){ L.splice(i, 1); continue; }
@@ -28570,7 +28618,7 @@ function vsFakkelTeken(w){
   if (!vsAan()) return;
   const R = VS.punt[stokSetNu], p = R && R[Math.min(R.length - 1, stokFrameNu)];
   if (!p) return;
-  const k = w / STOK.W, L = vsLaad && !vsLaad.ember ? Math.max(0, Math.min(1, (vsLaad.t - VS.tik) / (VS.vol - VS.tik))) : 0;
+  const k = w / STOK.W, L = vsGloed > 0 ? 1 : vsLaad && !vsLaad.ember ? Math.max(0, Math.min(1, (vsLaad.t - VS.tik) / (VS.vol - VS.tik))) : 0;
   vsVlamVorm(ctx, p[0] * k, p[1] * k, (15 + 11 * L + (vsLaad && vsLaad.vol ? 3 * Math.sin(vsKlok * 40) : 0)) * k, 0);
 }
 // boven zijn hoofd de slokken (alleen als hij niet vol zit), en de kalebas aan zijn mond
@@ -99212,11 +99260,15 @@ document.getElementById('sbvuurspoor').onclick = e => {
   e.currentTarget.textContent = 'Spoor: ' + sbVuurSpoor;
   flashHint({ contact: 'Trail: ignites when an enemy steps in', drank: 'Trail: spilled drink, light it yourself', embers: 'Trail: embers that pop' }[sbVuurSpoor]); cv.focus();
 };
+document.getElementById('sbvuurrol').onclick = e => {
+  sbVuurRol = !sbVuurRol; vsGloed = 0;
+  e.currentTarget.textContent = 'Rol door vuur: ' + (sbVuurRol ? 'aan' : 'uit'); e.currentTarget.classList.toggle('on', sbVuurRol); cv.focus();
+};
 document.getElementById('sbvuur').onclick = e => {   // de vuurspuwer (VS): de fakkel is de stok, dus de stokken gaan mee aan
   sbVuur = !sbVuur; vsReset(); vsKal = vsKal || loadQuiet([HPPOTION_SRC]);
   if (sbVuur !== sbStokken) document.getElementById('sbstokken').click();
   e.currentTarget.textContent = 'Vuurspuwer: ' + (sbVuur ? 'aan' : 'uit'); e.currentTarget.classList.toggle('on', sbVuur);
-  if (sbVuur) flashHint('F torch, hold F Blast, sprint + F trail, jump + F backjump, hold C drink');
+  if (sbVuur) flashHint('F torch, hold F Blast, sprint + F trail, jump + F backjump, hold C drink, roll through fire to burn');
   cv.focus();
 };
 document.getElementById('sbstokken').onclick = e => {
