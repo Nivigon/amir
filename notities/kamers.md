@@ -16,7 +16,9 @@ binnen: [{ gevel: null, r: -20000, l: -24500, kamer: {
   spul: [{ k: 'tafel', X: -400, s: 2.13, id: 7 }, { k: 'kan', X: 22, op: 7 }, { k: 'rooster', X: -255, h: 0.98 }] } }]
 ```
 
-- **X** is de plek in de kamer, 0 het midden (stad: -560 tot 560, een hut: -320 tot 320). **s** is de diepte van iets op de vloer: 2,107
+- **breed** (alleen stad): hoe breed de kamer is, in X. Zonder `breed` 1120; ongeveer 760 past precies in een scherm op view 0,8, en 2400 is
+  ruim drie schermen. Achterwand, balk en dak herhalen zich vanzelf. Hou breder dan 3000 ook de stroken verder uit elkaar dan 10000.
+- **X** is de plek in de kamer, 0 het midden (een gewone stadskamer: -560 tot 560, anders de helft van `breed`; een hut: -320 tot 320). **s** is de diepte van iets op de vloer: 2,107
   is de achterwand, 2,615 de looplijn van Amir. **h** is hoe hoog iets aan de wand hangt, in Amir. **op** zet iets op het ding met die `id`.
 - **links** en **rechts**: aan het eind loop je zo de volgende kamer in (`kamerStap`). **deur**: E bij de houten deur in het voorste stuk
   muur, dat op `muur` staat; de deur draait open terwijl het beeld donker wordt. Een kant zonder uitgang krijgt een dichte muur.
@@ -27,7 +29,10 @@ binnen: [{ gevel: null, r: -20000, l: -24500, kamer: {
 ## Hoe het tekent
 
 De platen zijn 1792x1008 met de horizon op y 515. `s` is hoe groot iets oogt; de voet staat op y = 515 + 122 s en zijwaarts schuift alles
-met s keer de camera. **De zoom is binnen gelijk aan buiten** (`level.view`, Tom 22-12-2026: dichterbij vond hij een nadeel). Op view 0,8
+met de camera mee. **Hoe hard, zegt `kmGa(s)`:** op de looplijn net als Amir, en ervoor en erachter maar `KAMER.schuif` (0,4) van het echte
+verschil, want in een kleine kamer voelde het volle verschil raar (Tom, 22-12-2026). Zet meubels langs de wand tussen s 2,12 en 2,22, dan
+bewegen ze bijna als een geheel met de muur. Een hanglamp schuift als `KAMER.lampGa`; alleen wat voor de camera hangt (`_v`) schuift
+voluit. Schaduwen liggen vast. Het voorste stuk muur heeft een smalle zijkant (`kmZijkant`). **De zoom is binnen gelijk aan buiten** (`level.view`, Tom 22-12-2026: dichterbij vond hij een nadeel). Op view 0,8
 kijk je daardoor hoger dan de Grok-plaat (tot y -85): `boven()` in `kamer_bak.py` vult de platen van de hutten met 200 rijen aan
 (`KAMER.boven`), en een stadskamer krijgt een doorgesneden dak (`kmDak`, `dak_snede`) met donker erboven, net als de rand van de hutten.
 
