@@ -28444,7 +28444,7 @@ function kovuVijandGloed(dt){
 }
 // voor de tekenlussen: wie de drawImage-wrapper moet zien (prooiGloedS): wie gloeit, en met Kovu in de hand ook de rest,
 // zodat zijn randen en brandstof alvast gebakken worden (KOVU_SNEL.voorbak)
-function kovuGloedS(s){ return s && (s.kovuG || s.wkSteen || kovuVoorbakAan) ? s : null; }   // wkSteen: versteend door het amulet (WARDK)
+function kovuGloedS(s){ return s && (s.kovuG || s.wkSteen || s._wkGroen > 0 || kovuVoorbakAan) ? s : null; }   // wkSteen: versteend door het amulet (WARDK), _wkGroen: net gestoken door de geeststaart (whiteCopy)
 // de maten van het vuur voor een plaatje van aw x ah Amir, met A schermpixels per Amir; los van de zoom (behalve op een heel
 // klein scherm), zodat de brandstof en de doeken bij het inzoomen niet opnieuw gebakken worden
 function kovuAuraMaat(aw, ah, A){
@@ -54691,13 +54691,17 @@ const WARDK = {
   borstH: 0.66,                          // zonder meting: zo hoog zit zijn borst (Amir)
   hint: { knock: 'Those who strike you may find the wind striking back.', zwart: 'Sometimes, in a fight, you breathe out something black.',
           fosfor: 'Now and then, a hand raised against you turns to stone.', schorpioen: 'Sometimes, something in you stings back.' },
-  // het staartje uit de charge van de gewone schorpioen: dezelfde frames, maat (SCP_H_SHARE), snelheid (SCP_CHARGE_SPD) en hoogte;
-  // vak: de uitsnede in het frame, los: vanaf hier naar het lijf vervaagt hij, hoog: de angel boven de grond (Amir)
-  staart: { vak: [0, 120, 235, 150], los: [105, 228], hoog: SCP_H_SHARE * (SCP_CHARGE.ground - SCP_SINK - 165) / SCP_WALK.h, fps: 30, uit: 0.32 }
+  // het staartje uit de charge van de gewone schorpioen: dezelfde frames en snelheid (SCP_CHARGE_SPD), groot keer zijn maat. Hij
+  // steekt op borsthoogte (lage dieren laag, wardkTeken), blijft hang s steken en lost dan op in uit s
+  // vak: de uitsnede in het frame, los: vanaf hier naar het lijf vervaagt hij
+  // echo: afdrukken van zijn reis, een per zoveel Amir (n: van en tot), die in duur s uitdoven; flits: zo sterk is de groene
+  // flits op de vijand (deel van de witte); stop en schok: wat de drager voelt; klank: de steek (vol, snel)
+  staart: { vak: [0, 120, 235, 150], los: [105, 228], groot: 1.5, fps: 30, hang: 0.15, uit: 0.32, spat: 0.35,
+            echo: { per: 0.4, n: [2, 5], duur: 0.35, a: 0.42 }, flits: 0.45, groen: 0.45, stop: 0.05, schok: 0.15, klank: { vol: 0.75, snel: 1.35 } }
 };
 const wardkFx = [], wardkBrok = [];
 let wardkVer = false;                    // een klap van iets dat vloog (gif, vogel): geen aanvaller vlakbij
-let wardkKlok = 12, wardkBorsten = null, wardkMij = null, wardkBeeld = null, wardkSnd = null, wardkIsGeladen = false;
+let wardkKlok = 12, wardkBorsten = null, wardkMij = null, wardkBeeld = null, wardkSnd = null, wardkSteekSnd = null, wardkIsGeladen = false;
 function wardkGezag(){ return !mpCoopAan() || pvp.host; }
 function wardkSoort(){ const st = wardNu(); return st && st.aan && st.w ? st.b : null; }
 function wardkIk(){ return mpCoopAan() ? pvp.mij : 0; }
@@ -54711,6 +54715,7 @@ function wardkLaad(){
   wardkIsGeladen = true;
   wardkBeeld = Array.from({ length: 12 }, (_, i) => loadQuiet([SCP_CHARGE_DIR + 'charge_' + pad2(i + 1) + '.png']));
   wardkSnd = geluidAan(new Audio('music/scatter.mp3')); wardkSnd.preload = 'auto';
+  wardkSteekSnd = banStemmen('sounds/brutus_speerraak.mp3', 2);   // de steek van de staart: de vlezige treffer, sneller en dus scherper
   fetch('karakters/amir/borst.json').then(r => r.json()).then(d => { wardkBorsten = d; }).catch(() => console.warn('ontbreekt: borst.json'));
 }
 // ---- waar zijn borst zit ----
@@ -54779,7 +54784,7 @@ function wardkStart(soort, k, o){
   if (mpCoopAan()) pvpZend({ t: 'wk', s: soort, a: k, id: o.mpId, b: e.baas ? 1 : 0, x: Math.round(o.x), h: Math.round(e.h), r: Math.round(e.r * 100) / 100 });
 }
 function wardkRaakT(soort, ver){ return soort === 'schorpioen' ? Math.max(0.1, Math.min(0.9, (ver - 0.12 * islotA()) / SCP_CHARGE_SPD)) : WARDK.raak[soort]; }
-function wardkDuur(e){ return e.soort === 'schorpioen' ? e.r + WARDK.staart.uit : WARDK.duur[e.soort]; }
+function wardkDuur(e){ return e.soort === 'schorpioen' ? e.r + WARDK.staart.hang + WARDK.staart.uit : WARDK.duur[e.soort]; }
 // de kracht van een teamgenoot: tekenen, en bij de host ook het gevolg
 function wardkNet(m){
   if (!WARDK.duur[m.s]) return;
@@ -54787,7 +54792,7 @@ function wardkNet(m){
   wardkErbij({ soort: m.s, p: m.p, k: m.a, o: o || null, t: 0, raak: false, baas: !!(o ? wardkBaas(m.a, o) : m.b), x: +m.x || 0, h: +m.h || 0, zaad: Math.random() * 100, r: Math.max(0, Math.min(1, +m.r || 0)) }, 0.55);
 }
 function wardkErbij(e, vol){
-  wardkLaad(); wardkFx.push(e);
+  wardkLaad(); wardkFx.push(e); e.vol = vol;
   if (wardkFx.length > 8) wardkFx.shift();
   const g = e.p !== wardkIk() && pvp && pvp.anders[e.p] && pvp.anders[e.p].g;
   if (g && Math.abs(g.x - world) > W / viewZoom()) return;            // ver weg: geen geluid
@@ -54796,8 +54801,18 @@ function wardkErbij(e, vol){
   else if (e.soort === 'fosfor'){ if (vol === 1) playRaak(); else islotGeluid('raak', 0.35 * vol); }   // hetzelfde geluid als de beet van de fosforslang
   else if (wantSound && wardkSnd){                    // het scharrelen van de schorpioen, kort
     const a = geluidAan(wardkSnd.cloneNode()); a.volume = 0.7 * vol; a.play().catch(() => {});
-    setTimeout(() => { a.pause(); alleGeluiden.delete(a); }, wardkDuur(e) * 1000);
+    setTimeout(() => { a.pause(); alleGeluiden.delete(a); }, (e.r + WARDK.staart.uit) * 1000);
   }
+}
+// de geeststaart raakt: bij iedereen de groene flits, het spatje en de steek; de hapering en het schokje alleen bij de drager
+function wardkSteek(e){
+  const S = WARDK.staart, o = e.o; if (!o || !mpcLeeft(o)) return;
+  e.tref = true; o._wkGroen = S.groen;
+  if (e.p === wardkIk()){ hitstop = Math.max(hitstop, S.stop); shake = Math.max(shake, S.schok); }
+  if (Math.abs(o.x - world) > W / viewZoom() || !wantSound || !wardkSteekSnd) return;   // ver weg: geen geluid
+  const a = wardkSteekSnd.pool[wardkSteekSnd.beurt % wardkSteekSnd.pool.length];
+  a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = false; a.playbackRate = S.klank.snel;
+  banStemSpeel(wardkSteekSnd, S.klank.vol * e.vol);
 }
 // ---- het gevolg (alleen wie de vijanden rekent) ----
 function wardkGevolg(e){
@@ -54834,11 +54849,12 @@ function wardkStap(dt){
   for (let i = wardkFx.length - 1; i >= 0; i--){
     const e = wardkFx[i]; e.t += dt;
     if (e.o && !e.raak){ e.x = e.o.x; e.h = e.o.base || 0; }
-    if (!e.raak && e.t >= e.r){ e.raak = true; if (gezag) wardkGevolg(e); }
+    if (!e.raak && e.t >= e.r){ e.raak = true; if (e.soort === 'schorpioen') wardkSteek(e); if (gezag) wardkGevolg(e); }
     if (e.t >= wardkDuur(e)) wardkFx.splice(i, 1);
   }
   let plats = null, cliff = null;
   for (const [, o] of islotVijanden()){
+    if (o._wkGroen > 0) o._wkGroen -= dt;
     if (gezag && o.wkSteen){                          // het steen: op, of een treffer breekt het
       o._wkT -= dt;
       o.wkSteen = !(o._wkT > 0) || o.flash > 0 ? 0 : Math.ceil(o._wkT * 10) / 10;   // wat er nog over is (s), in stapjes voor de gasten
@@ -54887,11 +54903,11 @@ function wardkTeken(groundY, scale, cx){
   }
   for (const e of wardkFx){
     const B = wardkBorst(e.p, groundY, scale, cx); if (!B) continue;
-    const laag = e.k === 'snakes' || e.k === 'scorps' || e.k === 'fosforSlangen' ? 0.15 : e.k === 'hyenas' ? 0.3 : 0.6;
+    const laag = e.k === 'snakes' || e.k === 'scorps' || e.k === 'fosforSlangen' ? (e.soort === 'schorpioen' ? 0.24 : 0.15) : e.k === 'hyenas' ? 0.3 : 0.6;
     const T = [cx + (e.x - world), groundY - (e.h + CHAR_H * laag) * scale];
     if (e.soort === 'knock') wardkWind(e, B, T, A);
     else if (e.soort === 'zwart') wardkWolk(e, B, T, A);
-    else if (e.soort === 'schorpioen') wardkStaart(e, B, [T[0], groundY - (e.h + CHAR_H * WARDK.staart.hoog) * scale], A);   // fosfor: niets erbij, het steen zegt genoeg
+    else if (e.soort === 'schorpioen') wardkStaart(e, B, T, A);   // fosfor: niets erbij, het steen zegt genoeg
   }
   ctx.restore();
 }
@@ -54936,7 +54952,8 @@ function wardkWolk(e, B, T, A){
   }
 }
 // de schorpioen: alleen zijn staartje, als geest zoals bij Martine. Het schiet uit de borst en recht op de vijand af zoals de
-// charge van de gewone schorpioen: met de angel voorop, even snel en even hoog. Bij de steek lost het op
+// charge van de gewone schorpioen: met de angel voorop en even snel, groter en op borsthoogte, met een echo van zijn reis. Na
+// de steek blijft het even hangen en lost het op
 const wardkStaartjes = [];
 function wardkStaartBak(i){                          // per frame een keer: de uitsnede van de staart, groen, vervaagd waar het lijf begon
   if (wardkStaartjes[i]) return wardkStaartjes[i];
@@ -54949,29 +54966,51 @@ function wardkStaartBak(i){                          // per frame een keer: de u
   return wardkStaartjes[i] = c;
 }
 function wardkStaart(e, B, T, A){
-  const S = WARDK.staart, kl = [90, 245, 90], fr = Math.floor(e.t * S.fps) % 12, im = wardkStaartBak(fr); if (!im) return;
-  const kant = T[0] >= B[0] ? 1 : -1, k = A * SCP_H_SHARE / SCP_WALK.h, f = Math.min(1, e.t / e.r), weg = Math.max(0, (e.t - e.r) / S.uit);
-  const px = B[0] + (T[0] - B[0]) * f, py = B[1] + (T[1] - B[1]) * wardkGlij(0, 0.6, f);   // de angel: uit de borst, en dan recht vooruit op zijn hoogte
-  const tip = SCP_TIP[fr], w = S.vak[2] * k, h = S.vak[3] * k;
+  const S = WARDK.staart, E = S.echo, kl = [90, 245, 90], kant = T[0] >= B[0] ? 1 : -1, ver = Math.abs(T[0] - B[0]);
+  const k = S.groot * A * SCP_H_SHARE / SCP_WALK.h, w = S.vak[2] * k, h = S.vak[3] * k, weg = Math.max(0, Math.min(1, (e.t - e.r - S.hang) / S.uit));
+  // een staart op deel f van zijn weg, met het frame van toen (t): de angel uit de borst, en dan recht vooruit op zijn hoogte
+  const stuk = (t, f, a, licht, los) => {
+    const fr = Math.floor(t * S.fps) % 12, tip = SCP_TIP[fr]; let im = wardkStaartBak(fr); if (!im) return;
+    if (los > 0 && mtOplos){
+      const uit = werkDoek('wardkStaart', im.width, im.height), g = uit.getContext('2d');
+      g.drawImage(im, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(mtOplos[Math.min(19, Math.floor(los * 19.99))], 0, 0, im.width, im.height); g.globalCompositeOperation = 'source-over';
+      im = uit;
+    }
+    const x0 = (S.vak[0] - tip[0]) * k, y0 = (S.vak[1] - 165) * k;
+    ctx.save();
+    ctx.translate(B[0] + (T[0] - B[0]) * f, B[1] + (T[1] - B[1]) * wardkGlij(0, 0.6, f)); ctx.scale(-kant, 1);   // de frames hebben de staart links
+    ctx.globalAlpha = a; ctx.drawImage(im, 0, 0, im.width, im.height, x0, y0, w, h);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = licht; ctx.drawImage(im, 0, 0, im.width, im.height, x0, y0, w, h);
+    ctx.globalAlpha = 1; wardkGloed(0, (tip[1] - 165) * k, 46 * k, kl, licht * 2);   // de gifgloed op de angel, zoals bij de charge
+    if (los > 0 && los < 1 && mtRook){               // de groene rook van Martine
+      const C = mtRook.fel.height, R = A * (0.09 + 0.12 * los);
+      for (let i = 0; i < 3; i++){ ctx.globalAlpha = 0.35 * Math.sin(los * Math.PI); ctx.drawImage(mtRook.fel, i * C, 0, C, C, x0 + w * (0.12 + 0.22 * i) - R, y0 + h * 0.5 - R - 0.12 * A * los, 2 * R, 2 * R); }
+    }
+    ctx.restore();
+  };
   ctx.save();
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  wardkGloed(B[0], B[1], 0.16 * A, kl, 0.6 * (1 - wardkGlij(0.05, 0.25, e.t)));
+  wardkGloed(B[0], B[1], 0.22 * A, kl, 0.7 * (1 - wardkGlij(0.05, 0.3, e.t)));
   ctx.restore();
+  ctx.save();
   ctx.beginPath(); ctx.rect(kant > 0 ? B[0] : B[0] - 9 * A, B[1] - 9 * A, 9 * A, 18 * A); ctx.clip();   // wat nog niet uit de borst is zie je niet
-  ctx.translate(px, py); ctx.scale(-kant, 1);        // de frames hebben de staart links
-  let beeld = im;
-  if (weg > 0 && mtOplos){
-    beeld = werkDoek('wardkStaart', im.width, im.height); const g = beeld.getContext('2d');
-    g.drawImage(im, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(mtOplos[Math.min(19, Math.floor(weg * 19.99))], 0, 0, im.width, im.height); g.globalCompositeOperation = 'source-over';
+  const n = Math.max(E.n[0], Math.min(E.n[1], Math.round(ver / (E.per * A))));
+  for (let i = 1; i <= n; i++){                      // de echo: afdrukken van zijn reis, de oudste dooft het eerst uit
+    const f = i / (n + 0.6), q = 1 - (e.t - f * e.r) / E.duur;
+    if (q > 0 && q < 1) stuk(f * e.r, f, E.a * q, E.a * 0.38 * q, 0);
   }
-  const x0 = (S.vak[0] - tip[0]) * k, y0 = (S.vak[1] - 165) * k;
-  ctx.globalAlpha = 0.8 * (1 - 0.4 * weg); ctx.drawImage(beeld, 0, 0, im.width, im.height, x0, y0, w, h);
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.globalAlpha = 0.3 * (1 - weg); ctx.drawImage(beeld, 0, 0, im.width, im.height, x0, y0, w, h);
-  ctx.globalAlpha = 1; wardkGloed(0, (tip[1] - 165) * k, 46 * k, kl, 0.6 * (1 - weg));   // de gifgloed op de angel, zoals bij de charge
-  if (weg > 0 && weg < 1 && mtRook){                 // de groene rook van Martine
-    const C = mtRook.fel.height, R = A * (0.09 + 0.12 * weg);
-    for (let i = 0; i < 3; i++){ ctx.globalAlpha = 0.35 * Math.sin(weg * Math.PI); ctx.drawImage(mtRook.fel, i * C, 0, C, C, x0 + w * (0.12 + 0.22 * i) - R, y0 + h * 0.5 - R - 0.12 * A * weg, 2 * R, 2 * R); }
+  if (weg < 1) stuk(Math.min(e.t, e.r), Math.min(1, e.t / e.r), 0.9 * (1 - 0.4 * weg), 0.35 * (1 - weg), weg);
+  ctx.restore();
+  const na = (e.t - e.r) / S.spat;                   // het spatje op de plek van de steek
+  if (e.tref && na > 0 && na < 1){
+    ctx.globalCompositeOperation = 'lighter';
+    wardkGloed(T[0], T[1], A * (0.14 + 0.2 * na), kl, 0.8 * (1 - na));
+    ctx.globalAlpha = 1 - na; ctx.fillStyle = 'rgb(150,255,120)';
+    for (let i = 0; i < 9; i++){
+      const hoek = -Math.PI / 2 + (i - 4) * 0.33 + Math.sin(e.zaad + i) * 0.2, v = A * (0.25 + 0.14 * Math.abs(Math.sin(e.zaad + i * 3))) * na;
+      ctx.beginPath(); ctx.arc(T[0] + Math.cos(hoek) * v, T[1] + Math.sin(hoek) * v + 0.22 * A * na * na, A * 0.017 * (1.2 - na), 0, 7); ctx.fill();
+    }
   }
   ctx.restore();
 }
@@ -80354,8 +80393,9 @@ function whiteCopy(img, amount){
   else { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, bw, bh); }
   g.drawImage(img, 0, 0);
   g.globalCompositeOperation = 'source-atop';
-  g.globalAlpha = Math.max(0, Math.min(1, amount));
-  g.fillStyle = '#fff';
+  const groen = prooiGloedS && prooiGloedS._wkGroen > 0;   // gestoken door de geeststaart (WARDK): zachter en groen, zodat je de staart blijft zien
+  g.globalAlpha = Math.max(0, Math.min(1, amount)) * (groen ? WARDK.staart.flits : 1);
+  g.fillStyle = groen ? '#7cf078' : '#fff';
   g.fillRect(0, 0, flashCv.width, flashCv.height);
   return flashCv;
 }

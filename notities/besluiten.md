@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 22-12-2026 | De geeststaart van het amulet valt meer op maar wordt niet sterker: groter, op borsthoogte, een echo van zijn reis die kort uitdooft, een groene flits met spatje, een korte hapering en een steekgeluid; geen extra pijnkreet (vervangt "even hoog als de gewone schorpioen") | Tom merkte hem in het spel nauwelijks; het amulet hoeft niet gebuffed, maar als het gebeurt moet je het zien en voelen; gekozen na een mockup | notities/amulet.md |
 | 22-12-2026 | Andre krijgt geluid en stof uit wat er al is: voetstappen, plof, schild, zwiep, en stof bij rennen, springen en landen (het meest bij de baaslanding); geen stem | Vraag: "wat geluiden erbij die we al hebben en wat stof als hij land" | notities/andre.md |
 | 22-12-2026 | Alles wat je met Drop weggooit valt op de grond, en jij of een teamgenoot pakt het met E (kalebas, gif, de spullen van Kivuli en Shani met hun charges, Veteran's Axe, het briefje); zonder rollen | Tom: een teamgenoot moet het kunnen oppakken; eerder verdween het | notities/tassen.md |
 | 22-12-2026 | De tasknop licht bij een vondst feller en breder op: felheid 4 van 5, breedte 50 px, een puls van 1,2 s, het tasje licht mee op. Het vak in de tas blijft zacht gloeien | Tom: het mag feller; gekozen met een instelpagina op echte spelbeelden | notities/tassen.md |
