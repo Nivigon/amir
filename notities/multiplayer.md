@@ -953,6 +953,11 @@ roept af en toe de arena van Stad 19 (zie `notities/arenameester.md` en ARN).
 
 Niet gedaan: een gast die midden in de arena ververst (MP_TERUG) komt terug op zijn startplek in Ishmul, niet in de arena.
 
+**Het beeld zakt tot de onderrand (`arenaPlaat.laag`, `arnZak`, 22-12-2026).** De grondtegel is 0,18 schermhoogte hoog, dus
+uitgezoomd kwam hij niet tot de onderkant van het scherm en bleef daar een kale bruine rand over. In Stad 19 en Co-op zakt de camera nu
+precies zoveel (0,18 x schermhoogte x (1 - zoom)), ook als de zoom in een gevecht wisselt. Niet met aanraakknoppen, en niet in de
+tutorial en Test 112: die hebben het veld niet.
+
 **Twee lagen: omhoog via de richels, omlaag via de bres (`ARN_BRES`, gebouwd 22-12-2026).** Een arenavariant met de arenavloer en de
 looprand erboven, geen lift. Je loopt een rondje: rechts via de drie richels omhoog, over de looprand naar links, door de bres omlaag.
 
