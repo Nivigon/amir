@@ -948,9 +948,21 @@ roept af en toe de arena van Stad 19 (zie `notities/arenameester.md` en ARN).
   op de ronde van Ishmul staan).
 - **De lobby**: het blok Arena (`MP_BLOKKEN`, alleen bij Ishmul en Random): `arena` (vinkje, standaard aan), `arenaEerst` (standaard uit)
   en `arenaRitme` (1 tot 4 keer Ishmul per arena, standaard 2).
-- De opstapjes (`opblokken`) zijn uit Stad 19 en zitten niet in de strook: de looprand is voor de spelers niet te halen.
+- De richels naar de looprand (`opblokken` met `richel`) staan in Stad 19 en zitten niet in de strook: de looprand is daar voor de spelers niet te halen.
 
 Niet gedaan: een gast die midden in de arena ververst (MP_TERUG) komt terug op zijn startplek in Ishmul, niet in de arena.
+
+**Hoogteverschil: de bres in de looprand (art klaar, code nog niet, 21-12-2026).** Voor arenavarianten met hoogteverschil (met een lift
+naar de looprand) is er een ingestort stuk looprand waar je naar beneden valt: `design/arena/bres1.webp` en `bres2.webp`, losse
+lagen met doorzichtigheid over de plaat (die blijft ongemoeid), plek en breedte van het gat op de looprand in `design/arena/arena.json`
+onder `bressen` (plaatpixels: x 1185, laag 475 breed; gat 1295-1530 en 1315-1502, 1,1 en 0,9 Amir). Per ronde kiest een knikkerzak
+een van de twee; de bres ligt er al bij binnenkomst en blijft de hele ronde. Voor vijanden is het een ravijn (regel 7), het puin
+beneden is alleen decor. Gebakken met `tools/arena_bres_bak.py` uit een Grok-edit van een uitsnede van `achter4_leeg.webp`
+(x 1120-1710, y 380-1144). Let op: op `achter4.webp` (met publiek) staan twee mensen precies op die plek; de laag past op de lege
+plaat, met publiek moeten die twee daar weg. Nog te bouwen: het gat in de dunne vloer (`arnVloerDun`), de lift, de keuze per ronde.
+Van elke bres is er ook een versie zonder het puin aan de voet (`bres1_kaal.webp`, `bres2_kaal.webp`, een Grok-edit van dezelfde bres)
+en het puin als eigen laag (`bres1_puin.webp`, `bres2_puin.webp`): kaal plus puin is weer de hele bres. Zo kan het puin later los
+komen, met interactie (Tom, 22-12-2026). Plekken in `arena.json` onder `bressen` (`kaal`, `puin`).
 
 **Testen:** `node tools/mptest.js --arena --spelers 2 --cb` (met `--shots map` schermafdrukken van het bord, de wacht, de poort, de
 rondes, de sprong van de chasers en de terugkeer). `--cb` is het Chromebook-profiel: zonder liepen twee vensters op een machine
