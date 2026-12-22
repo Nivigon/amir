@@ -69,6 +69,14 @@ const srv = http.createServer((q, r) => {
   ok('eerste keer: de lange tekst', await tot(() => shani.zeg && shani.zeg.startsWith('A serpent ward'), null, 30000));
   ok('eerste keer: bound to the Moonwind Viper', await tot(() => shani.zeg && shani.zeg.includes('Moonwind Viper. Hunt'), null, 40000));
   ok('eerste keer: terug in rust', await tot(() => !shani.am && shani.anim === 'idle', null, 20000), await page.evaluate(() => _stap));
+  // E midden in een lange variatie: ze maakt hem af en dan begint de reeks (22-12-2026: hij gaf het na 3 s stil op)
+  for (const v of ['schenk', 'schap']){
+    ok(v + ' is geladen', await tot(v => shaniVarLaad(v), v, 60000));
+    await tot(() => !shani.am && shani.anim === 'idle' && !shaniVarBezig(), null, 20000);
+    await page.evaluate(v => { shaniWissel(v, 0.12); shani.na = v; shaniAmulet('zwart', 'slaapt'); }, v);
+    ok('midden in ' + v + ': de reeks begint toch', await tot(() => shani.am && shani.am.stap === 'geef', null, 15000));
+    await tot(() => !shani.am && shani.anim === 'idle', null, 30000);
+  }
   // geen sprong: elke wissel vanuit een rustbeeld of met een crossfade
   const sprong = await page.evaluate(() => _wissel.filter(w => { const A = SHANI.anims[w.van.anim]; return !(A.rust || []).includes(w.van.nr) && !(A.stop || []).includes(w.van.nr) && !w.xf; }));
   ok('elke wissel uit rust of met een crossfade', !sprong.length, sprong.slice(0, 4));
