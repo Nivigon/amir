@@ -84,12 +84,12 @@ const srv = http.createServer((q, r) => {
   await zet(); await page.waitForTimeout(300);
   await page.evaluate(() => { speerZakken['pathfinder.derde'] = [false]; });
   await werp(); await page.waitForTimeout(300);
-  const w0 = await page.evaluate(() => { const a = window._rij[0]; return { wond: !!a.wond, hp: a.hp, laatste: !!window._rij[1].wond }; });
+  const w0 = await page.evaluate(() => { const a = window._rij[0]; return { wond: !!a.bloedt, hp: a.hp, laatste: !!window._rij[1].bloedt }; });
   ok('Open Wound: de doorboorde bloedt, de laatste niet', w0.wond && !w0.laatste, w0);
   await page.waitForTimeout(1600); await schiet('wond');
-  const w1 = await page.evaluate(() => { const a = window._rij[0]; return { hp: a.hp, n: a.wond && a.wond.n }; });
+  const w1 = await page.evaluate(() => { const a = window._rij[0]; return { hp: a.hp, n: a.bloedt && a.bloedt.n }; });
   ok('Open Wound: na ' + 1.5 + ' s een tik', w1.hp === w0.hp - 1 && w1.n === 1, { w0, w1 });
-  const w2 = await page.evaluate(() => { const a = window._rij[0], voor = a.hp; a.inv = 0; worpTref = false; hitBandiet(a); return { verloor: voor - a.hp, n: a.wond ? a.wond.n : 0 }; });
+  const w2 = await page.evaluate(() => { const a = window._rij[0], voor = a.hp; a.inv = 0; worpTref = false; hitBandiet(a); return { verloor: voor - a.hp, n: a.bloedt ? a.bloedt.n : 0 }; });
   ok('Open Wound: een steek scheurt de wond open (een treffer plus de tik die over was)', w2.verloor === 2 && w2.n === 0, w2);
   await page.evaluate(() => { sbPfWond = false; });
 
@@ -130,6 +130,13 @@ const srv = http.createServer((q, r) => {
   ok('zonder Lashproof: de zweepman slaat hem uit de lucht', z0.geraakt === 0 && z0.neer === 1, z0);
   const z1 = await zweep(true); await schiet('lashproof');
   ok('met Lashproof: de worp raakt de zweepman', z1.geraakt >= 1 && z1.neer === 0, z1);
+  // en met Open Wound erbij: hij heeft zijn eigen bloed (s.wond, zwmBloedRaak), dat mag de bloedklok (s.bloedt) niet raken
+  await page.evaluate(() => { sbPfWond = true; });
+  const z2 = await zweep(true);
+  await page.waitForTimeout(3000);
+  const z3 = await page.evaluate(() => ({ eraf: window._z.maxHp - window._z.hp, bloedt: !!window._z.bloedt }));
+  ok('Open Wound op de zweepman: na de worp twee tikken, dan klaar', z2.geraakt >= 1 && z3.eraf >= z2.geraakt + 1 && !z3.bloedt, { z2, z3 });
+  await page.evaluate(() => { sbPfWond = false; });
   await page.evaluate(() => { sbPfZweep = false; });
 
   // 7. de steek gaat door de eerste heen en raakt wie erachter staat; de worp gaat door slangen en schorpioenen
