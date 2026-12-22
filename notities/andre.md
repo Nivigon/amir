@@ -85,7 +85,8 @@ Besturing (de frames kijken naar links, naar rechts spiegelt hij):
 | pijl links/rechts (of A/D) | buiten gevecht `loop`, met Shift `ren`; in gevecht `renA`. Stilstaan is `idle` of `gvrij` (lussen) |
 | Q | `pak` (wapens pakken), daarna `gvrij`; in gevecht nog een keer Q: `pak` achterstevoren terug naar `idle` |
 | 1, 2, 3, 4 | in gevecht: `hit`, `duw` (schuift met `rootX` echt vooruit), `bangB`, `brul`; daarna `gvrij` |
-| spatie | springen: loslaten binnen `ANDRE.tik` (170 ms) is laag, langer vasthouden hoog. In gevecht met schild en mace, daarna `gvrij`; buiten gevecht met de wapens op de rug (`sprV`), daarna `idle`. Met een pijl erbij springt hij uit het rennen en loopt hij na de landing door |
+| W of pijl omhoog | springen: loslaten binnen `ANDRE.tik` (170 ms) is laag, langer vasthouden hoger, tot de looprand (`ANDRE.hoog.max`). In gevecht met schild en mace, daarna `gvrij`; buiten gevecht met de wapens op de rug (`sprV`), daarna `idle`. Met een pijl erbij springt hij uit het rennen en loopt hij na de landing door |
+| twee keer S of pijl omlaag | door de looprand of een richel naar beneden zakken (DOORVAL) |
 | P | pauze (alleen Andre) |
 | punt (.) | een frame verder als het gepauzeerd is |
 | [ en ] | langzamer en sneller: 0,25x, 0,5x, 0,75x, 1x, 1,5x, 2x |
@@ -94,7 +95,7 @@ Besturing (de frames kijken naar links, naar rechts spiegelt hij):
 Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
 
 - **Maat en anker**: `ANDRE.tall` 1,2 Amir over `ANDRE.fig` (410 framepixels van zool tot kruin in `idle_00`), het anker
-  is `ax` uit `andre.json` en de voeten staan op `ground`. Hij staat op de vloer onder Amir (`ph`).
+  is `ax` uit `andre.json` en de voeten staan op `ground`. Zijn voeten staan op `ph`, die hij zelf bijhoudt.
 - **Tijd**: elk frame speelt op zijn eigen `ms` uit `andre.json`, geen vaste fps.
 - **Amir blijft**, onzichtbaar (`exeAmirWeg` geeft true, dus ook geen schaduw, speer op de rug of health-balk), op de plek
   van Andre: elk beeld neemt Andre `world` over (met de klem van de arena erin) en zet zijn eigen plek terug, zodat de
@@ -103,11 +104,17 @@ Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
 - **De duw**: `rootX` is de afstand vanaf het begin van de duw in framepixels (negatief is naar voren); hij schuift
   zolang de duw speelt mee (`andreDuwOff`) en komt aan het eind bij zijn plek.
 - **De sprong** (`andreSpring`, `andreSprong`, `ANDRE.sprong`): inzakken (`in`, bij vasthouden ook `diep`), strekken (`uit`), dan
-  komt hij los: na ongeveer 0,15 tot 0,3 s laag, bijna 0,5 s hoog. In de lucht een simpele boog (`ANDRE.g`, `ANDRE.hoog`: 0,6 en 1,1 Amir) en de
+  komt hij los: na ongeveer 0,15 tot 0,3 s laag, bijna 0,5 s hoog. In de lucht een simpele boog (`ANDRE.g`, `ANDRE.hoog`: 0,6, 1,1 en `max` 2,45 Amir) en de
   boog kiest het beeld (`op`, vanaf `ANDRE.top` van de vlucht `neer`), zodat er nooit een frame blijft hangen.
   `andreSprOff` legt het beeld op de boog: vlak boven de grond met de voeten, hoger met de kruin. Landen: `licht` (laag, of
   met een pijl ingedrukt) of `zwaar` (hoog en stil: de baaslanding op het schild, nog geen seconde). Tot 22-12-2026 stond hij
   1,8 s in de afzet, zweefde daarin al en deed ruim 4 s over landen en opstaan: dat voelde als haperen.
+- **Hoe hoog**: een tik is 0,6. Houd je W langer vast, dan vertrekt hij voor 2,45 Amir; laat je onderweg los, dan remt de
+  boog af tot 1,1 (of net boven waar hij al is). De looprand ligt op 2,23, dus vasthouden tot boven haalt hem vanaf de vloer.
+- **De plateaus** (`andreSteun`, `andreLos`, `andreVal`): Andre regelt zijn eigen hoogte in `ph`; `updateJump` slaat Amir dan
+  over. De vloer komt uit `supportHeight` met `platsNear`, dus hij staat op alles waar Amir op kan staan (looprand, richels). Van
+  onderen springt hij erdoorheen, van een rand valt hij. `s.steun` is de vloer onder hem (de schaduw), `s.y` de hoogte erboven.
+  Meer dan `ANDRE.zwaarVal` (1 Amir) gevallen zonder pijl geeft ook de baaslanding.
 - **Geluid en stof** (`ANDRE.tik_op`, `andreTik`, `andreKlink`, `andreStof`, `andreStofLand`): per animatie en frame wat er klinkt en
   hoeveel wolkjes er opstuiven, dus het loopt mee met het tempo en met frame voor frame. Alleen bestaande geluiden: losse
   voetstappen uit de renlus van Amir (`amirren.mp3`, vier stappen uit een knikkerzak, iets lager), `bavland.mp3` voor de
