@@ -1063,6 +1063,25 @@ async function patrouilleProef(R){
   const wx = await H.page.evaluate(() => pvp.coop.rm.wx);
   for (const r of R){ await zet(r, wx - 40); }
   await wacht(300);
+  // wie krijgt E als ze over elkaar staan (praatDoel): de wacht gaat voor de dadelverkoper, en anders de dichtstbijzijnde
+  await tot(H.page, () => dw && dw.a > 0.95, null, 4000);
+  const over = await H.page.evaluate(() => {
+    const wx = pvp.coop.rm.wx, uit = {}, oud = { plek: shani.plek, naar: shani.naar, a: shani.a, x: shani.x, h: shani.h };
+    const J = makeJasusi(world, -1, true); jasusis.length = 0; jasusis.push(J); J.state = 'goed'; J.x = world; J.base = ph; jasZegMap.clear();
+    uit.jasBij = Math.abs(J.x - world) < Math.abs(wx - world);
+    eDruk(); uit.wacht = !!patKeus && !jasZegMap.size;
+    shani.plek = 'dorp'; shani.naar = undefined; shani.a = 1; shani.x = world - 5; shani.h = ph;
+    uit.menu = praatDoel(); patKeusDicht();
+    uit.shani = praatDoel(); uit.shaniTekst = rmZegTekst();
+    shani.x = wx - 150; world = wx; ph = terrainH(world); uit.rm = praatDoel(); uit.rmTekst = rmZegTekst();
+    Object.assign(shani, oud); world = wx - 1.6 * CHAR_H * nowScale(); ph = terrainH(world); J.x = world; J.base = ph;
+    const sn = eSpeerIets(); eDruk(); uit.jasAlleen = sn || jasZegMap.size === 1;
+    jasusis.length = 0; jasZegMap.clear(); world = wx - 40; ph = terrainH(world); return uit;
+  });
+  meld(over.jasBij && over.wacht, 'de dadelverkoper staat dichterbij dan de wacht: E is toch de wacht');
+  meld(over.menu === 'rm', 'het menu van de wacht staat open: Bibi Shani neemt E niet over (' + over.menu + ')');
+  meld(over.shani === 'shani' && over.shaniTekst === '' && over.rm === 'rm' && !!over.rmTekst, 'Bibi Shani en de wacht: wie het dichtst bij staat, en alleen die heeft het wolkje (' + JSON.stringify(over) + ')');
+  meld(over.jasAlleen, 'verder van de wacht: E is weer de dadelverkoper');
   // de prijzen: standaard, solo, en bij Every round met 3 spionnen per aanslag
   meld(await H.page.evaluate(() => [1, 2, 3].map(patPrijs).join() === '30,55,75'), 'de prijs standaard: 30, 55, 75 (' + await H.page.evaluate(() => [1, 2, 3].map(patPrijs).join()) + ')');
   meld(await H.page.evaluate(() => { const s = pvp.solo; pvp.solo = true; const p = [1, 2, 3].map(patPrijs).join(); pvp.solo = s; return p === '20,35,45'; }), 'solo goedkoper: 20, 35, 45');
