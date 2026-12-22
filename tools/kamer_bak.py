@@ -213,5 +213,11 @@ lijn=nd.gaussian_filter1d(np.array(lijn),14,axis=0)
 for i,t in enumerate(hk):
     rr=np.linspace(lijn[i,1],lijn[i,0],DH)
     for c in range(3):uit[:,i,c]=nd.map_coordinates(K[...,c],[o[1]-rr*np.cos(t),o[0]+rr*np.sin(t)],order=1)
-g=uit.mean(-1,keepdims=True);uit=(g+(uit-g)*.42)*np.array([.93,.92,.95])
+# op de maat van de bakstenen in de muren (Tom 22-12-2026: ze waren langer dan Amir): twee dunne lagen, verspringend, en rustig van kleur
+k=np.asarray(Image.fromarray(clip(uit)).resize((224,60),Image.LANCZOS)).astype(float);k=np.concatenate([k,k[:,::-1]],1);k=np.concatenate([k]*3,1)
+laag=lambda y0,y1,dx:np.roll(k,dx,1)[y0:y1];d=[laag(0,52,0),laag(20,52,131),laag(20,60,-83)]
+uit=d[0]
+for q in d[1:]:
+    n=6;f=np.linspace(0,1,n)[:,None,None];uit=np.concatenate([uit[:-n],uit[-n:]*(1-f)+q[:n]*f,q[n:]])
+g=uit.mean(-1,keepdims=True);uit=(g+(uit-g)*.42);lo=nd.gaussian_filter(uit,(12,12,0));uit=(lo+(uit-lo)*.7)*np.array([.93,.92,.95])*.74
 sla(Image.fromarray(clip(uit)),'dak_snede')
