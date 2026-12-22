@@ -25816,6 +25816,7 @@ function fcHalf(s, min){ prooiExtra(s, min); wondOpen(s, min); if (gkRaak && !gi
 // iedereen een keer raken. Geeft false als Wide Circle hem in deze slag al raakte.
 function slagEen(s){
   if (fcBreedNu()){ if (s.fcSlag === fcSlagId) return false; s.fcSlag = fcSlagId; duwRaak = true; return true; }
+  if (!comboX) pfSteekZet(s);
   if (!comboX) swingUsed = true;
   return true;
 }
@@ -28775,7 +28776,7 @@ function steekVakX(tipX, reach, pcx, stok){
 function steekVoor(tipX, pcx, box, stok){
   return !((stok === undefined ? atkStok : stok) && STOK.heel) || (tipX - pcx) * ((box.l + box.r) / 2 - pcx) >= 0;
 }
-function steekOver(tipX, reach, pcx, box){ const v = steekVakX(tipX, reach, pcx); return v[1] > box.l && v[0] < box.r && steekVoor(tipX, pcx, box) && !raidDoorPoort(pcx, (box.l + box.r) / 2); }
+function steekOver(tipX, reach, pcx, box){ const v = pfSteekVak(steekVakX(tipX, reach, pcx), tipX, reach, pcx); return v[1] > box.l && v[0] < box.r && steekVoor(tipX, pcx, box) && !raidDoorPoort(pcx, (box.l + box.r) / 2); }
 function steekRaakt(soort){ if (!duwRaakt(soort)) return false; const r = mesWaarde('raakt'); return !atkMes || !r || r[soort] !== false; }
 function steekEind(){ if (atkStok) return STOK.ms[atkStok].length; return atkCombo ? COMBO.ticks.length : atkMes ? MES.steek.length : atkImgs.length; }
 // ---- afweren met het mes ----
@@ -33672,7 +33673,8 @@ function glKovuVoorbak(s, img, sx, sy, sw, sh, dw, dh){
 // in de vlucht hard, op de rug met de vaart van Amir, liggend plat langs de schacht.
 // Doorboren (14-12-2026): een geworpen Pathfinder-speer die echt raakt (geen schild, geen kooi, geen baas) vliegt door:
 // altijd door de eerste vijand heen, en uit een knikkerzak (SPEER_KANS.pathfinder.derde) ook door de tweede. Zo raakt
-// een worp er twee of drie. De steek en de lage zwaai doen wat een gewone speer doet. pfDoorRaak beslist (vanuit
+// een worp er twee of drie; slangen en schorpioenen houden hem niet op en tellen niet mee (22-12-2026). De steek gaat door
+// de eerste heen en raakt ook wie erachter staat (pfSteek); de lage zwaai doet wat een gewone speer doet. pfDoorRaak beslist (vanuit
 // gifRaak, bij een gast vanuit mpcHitDoor), javUpdate laat hem het beeld erna verder vliegen (pfDoorHervat).
 // Twee upgrades in de winkel, na de Pathfinder, naast elkaar (zoals Ardhi's Roots en Bloom):
 // - Marked Prey ('pfmerk', pfMerk): wie doorboord is, is PROOI.duur s prooi (het vaantje boven zijn hoofd en de rode
@@ -33685,6 +33687,7 @@ function glKovuVoorbak(s, img, sx, sy, sw, sh, dw, dh){
 const PATHFINDER = { w: 624, h: 69, tipX: 623, tipY: 34.5, knoop: [509.9, 41.3], vaanK: 2,
   groot: 1.06,   // een fractie groter getekend dan de gewone speer (vanaf de punt), zodat hij net wat meer opvalt
   vaan: [[23.7, 4.3], [31.8, 4.3], [76.6, 4.3], [121.2, 4.3]],   // per stand het knoopje in px van dat plaatje
+  steekVer: 1,   // de steek gaat door: zoveel Amir verder dan de punt raakt hij de tweede (pfSteekVak)
   wind: { ren: 520, lucht: 0.25 } };   // op de rug: bij deze vaart waait hij helemaal uit; in de lucht wat extra
 const PROOI = { duur: 4, extra: 1, knipper: 1, in: 0.22, flits: 0.2 };   // Marked Prey: zo lang prooi; extra: zoveel leven meer op de volgende treffer
 // Open Wound: zoveel tikken, zoveel s ertussen; spat: druppels per tik en bij het openscheuren
@@ -33952,13 +33955,45 @@ function pfDoorMag(s, soort){
 function pfDoorRaak(s, soort, schild){
   if (gifTikNu || !s || gifGast || !worpTref || !jav || jav.blauw !== 'pathfinder' || jav.state !== 'val' || jav.pfLaatste !== s) return false;
   if (schild || !pfDoorMag(s, soort)) return false;
-  const d = jav.pfDoor || (jav.pfDoor = { geraakt: [], nu: false });
-  const n = d.geraakt.length;
+  const d = jav.pfDoor || (jav.pfDoor = { geraakt: [], n: 0, nu: false });
+  if (d.geraakt.includes(s)) return false;         // al gedaan (een gast: mpcHitDoor en daarna het tekenblok)
+  if (snakes.includes(s) || scorps.includes(s)){   // een slang of schorpioen houdt hem niet op en telt niet mee
+    d.geraakt.push(s); d.nu = true; pfDoorFx(s); tlogEffect('pfDoorKlein');
+    return true;
+  }
+  const n = d.n;
   if (n >= 2 || (n === 1 && !speerKansTrek('pathfinder', 'derde'))) return false;
-  d.geraakt.push(s); d.nu = true;
+  d.geraakt.push(s); d.n++; d.nu = true;
   pfDoorFx(s);
   tlogEffect('pfDoor' + (n + 1));                 // de tester-logging: door de eerste (pfDoor1) of ook door de tweede (pfDoor2) (TLOG)
   return true;
+}
+// ---- de steek met de Pathfinder gaat door de eerste vijand heen en raakt er nog een ----
+// pfSteek: {s: de eerste, op: de tweede is geraakt}, null buiten zo'n steek (startAttack zet hem terug). slagEen zet hem bij
+// de eerste treffer (pfSteekZet). swingUsed blijft dan gewoon waar: alleen de vijanden kijken met steekVrij of zij nog de
+// tweede mogen zijn, dus tonnen, touwen en de parade van de bandiet merken er niets van. De eerste moet open zijn: geen
+// schild, geen kooi, geen baas, geen zweepman in zijn pantser. De upgrades (Marked Prey, Open Wound) horen bij de worp.
+let pfSteek = null;
+function pfSteekMag(s){
+  if (atkStok || atkMes || atkCombo || !spear || speerSoortId(speerBlauw) !== 'pathfinder') return false;
+  if (s.boss || s.aanvoerder || s.schild > 0 || (s.kapot && !s.kooiWeg)) return false;
+  if (zweepmannen.includes(s)) return zwmF1Kwetsbaar(s);
+  return [snakes, scorps, hyenas, bandieten, kruisbogen, kooimannen, schildmannen].some(l => l.includes(s));
+}
+function pfSteekZet(s){
+  if (!swingUsed){ pfSteek = pfSteekMag(s) ? { s, op: false } : null; return; }
+  if (!pfSteek || pfSteek.op) return;
+  pfSteek.op = true;                               // dit is de tweede: het bloed spat uit de eerste, zijn kant op
+  pfDoorFx(pfSteek.s, facing === 1 ? 1 : -1);
+  tlogEffect('pfSteek');                           // de tester-logging (TLOG)
+}
+// mag deze steek deze vijand nog raken?
+function steekVrij(s){ return !swingUsed || !!(pfSteek && !pfSteek.op && pfSteek.s !== s && !atkCombo && !atkMes && !atkStok); }
+// het raakvak voor de tweede: PATHFINDER.steekVer (in Amir) verder naar voren, zodat hij wie erachter staat haalt
+function pfSteekVak(v, tipX, reach, pcx){
+  if (!swingUsed || !pfSteek || pfSteek.op) return v;
+  const ver = PATHFINDER.steekVer * CHAR_H * reach / steekR();   // reach / steekR(): de schaal
+  return tipX < pcx ? [v[0] - ver, v[1]] : [v[0], v[1] + ver];
 }
 // het beeld na een doorboring (vanuit javUpdate): de speer vliegt verder met de vaart van voor de treffer (jav.pfV, gezet in
 // javHitEnemy), een fractie trager. Was hij intussen ergens anders in beland (een wand, een schild), dan niet
@@ -33970,8 +34005,8 @@ function pfDoorHervat(){
   jav.state = 'vlucht'; jav.hit = false; jav.vx = jav.pfV.vx * 0.92; jav.vh = jav.pfV.vh;
 }
 // de speer gaat erdoorheen: een straal bloed in de vliegrichting en een korte hapering
-function pfDoorFx(s){
-  const h = (s.base || 0) + CHAR_H * 0.58, kant = jav && jav.vx < 0 ? -1 : (jav && jav.pfV && jav.pfV.vx < 0 ? -1 : 1);
+function pfDoorFx(s, richting){                  // richting: bij de steek de kant op waar hij steekt
+  const h = (s.base || 0) + CHAR_H * 0.58, kant = richting || (jav && jav.vx < 0 ? -1 : (jav && jav.pfV && jav.pfV.vx < 0 ? -1 : 1));
   for (let i = 0; i < 12; i++){
     gifFx.push({ x: s.x + kant * 14 + (Math.random() - 0.5) * 12, h: h + (Math.random() - 0.5) * 22,
       vx: kant * (180 + Math.random() * 260), vh: 40 + Math.random() * 180, t: 0, life: 0.35 + Math.random() * 0.3,
@@ -36678,7 +36713,7 @@ function startAttack(){
     comboTel = comboSinds <= COMBO.keten ? comboTel + 1 : 1;
     if (comboTel >= 3){ comboStart(); return; }
   }
-  atkFrame = 0; atkAcc = 0; swingUsed = false; oudSteekGeteld = false; atkCombo = false; comboBuf = false;
+  atkFrame = 0; atkAcc = 0; swingUsed = false; pfSteek = null; oudSteekGeteld = false; atkCombo = false; comboBuf = false;
   atkMes = !spear;                                 // zonder speer in de hand is het een steek met het mes
   if (wantSound){
     const t = document.getElementById('thrust');   // het mes: hetzelfde geluid, korter en hoger
@@ -51291,7 +51326,7 @@ function speerKrachtTekst(soort){
   if (soort === 'pathfinder'){
     const K = SPEER_KANS.pathfinder;
     return 'Thrown, it finds a path through the enemy it hits and flies on: always through the first, ' + kans(K.derde)
-      + ' times through the second as well. Not through a shield, a cage or a boss.'
+      + ' times through the second as well. Snakes and scorpions never stop it. A stab goes through too and hits the enemy behind. Not through a shield, a cage or a boss.'
       + (pfMerk() ? ' Marked Prey: whoever it goes through is marked for ' + PROOI.duur + ' s, and the next hit on him, also from your team, does a full life extra.' : '')
       + (pfWond() ? ' Open Wound: whoever it goes through bleeds, ' + WOND.tikken + ' times a life, one every ' + WOND.tussen + ' s; a stab or sweep on a bleeding enemy tears the wound open and does it all at once.' : '')
       + (pfZweep() ? ' Lashproof: a whip can no longer swat it out of the air.' : '');
@@ -83456,7 +83491,7 @@ function loop(now){
       }
 
       // ---- spear tip against this snake -------------------------------
-      if (attacking && !swingUsed && steekLive() && steekRaakt('slang') && s.state !== 'dying'){
+      if (attacking && steekVrij(s) && steekLive() && steekRaakt('slang') && s.state !== 'dying'){
         const dxv = steekDX() * scale;
         const tipX = pcx + (facing === 1 ? -dxv : dxv);
         const tipY = y + steekY() * scale;
@@ -83486,6 +83521,7 @@ function loop(now){
       if (s.state !== 'dying' && javRaakt(sbox, s)){
         javHitEnemy();
         const hp0 = s.hp, dood = enemyTakeHit(s);
+        pfDoorRaak(s, 'slang');                    // de Pathfinder vliegt door een slang heen, zonder dat het telt
         if (dood || s.hp < hp0) slangBloedSpeel(dood, 'worp');   // de speer zit erin: het bloedgeluid
         if (dood){
         hits++; hitsEl.textContent = hits;
@@ -83631,7 +83667,7 @@ function loop(now){
         ctx.restore();
       }
       // speerpunt tegen de schorpioen
-      if (attacking && !swingUsed && steekLive() && steekRaakt('schorpioen') && s.state !== 'dying'){
+      if (attacking && steekVrij(s) && steekLive() && steekRaakt('schorpioen') && s.state !== 'dying'){
         const dxv = steekDX() * scale;
         const tipX = pcx + (facing === 1 ? -dxv : dxv);
         const tipY = y + steekY() * scale;
@@ -83652,7 +83688,9 @@ function loop(now){
       }
       if (s.state !== 'dying' && javRaakt(kbox, s)){
         javHitEnemy();
-        if (enemyTakeHit(s)){
+        const dood = enemyTakeHit(s);
+        pfDoorRaak(s, 'schorpioen');               // en door een schorpioen
+        if (dood){
         hits++; hitsEl.textContent = hits;
         s.state = 'dying'; s.flash = 0.25;
         s.vx = (jav.dir === 1 ? 420 : -420);
@@ -83858,7 +83896,7 @@ function loop(now){
           ctx.restore();
         }
         // speerpunt: in elke staat raak
-        if (attacking && !swingUsed && steekLive() && steekRaakt('hyena') && s.inv <= 0){
+        if (attacking && steekVrij(s) && steekLive() && steekRaakt('hyena') && s.inv <= 0){
           const dxv = steekDX() * scale;
           const tipX = pcx + (facing === 1 ? -dxv : dxv);
           const tipY = y + steekY() * scale;
@@ -83976,7 +84014,7 @@ function loop(now){
         }
         if (s.inv > 0) continue;                        // net geraakt: even met rust laten
         // de speerpunt (stoot): alleen raak als hij openligt, anders ketst hij af op de kooi
-        if (attacking && !swingUsed && steekLive() && steekRaakt('kooiman')){
+        if (attacking && steekVrij(s) && steekLive() && steekRaakt('kooiman')){
           const dxv = steekDX() * scale;
           const tipX = pcx + (facing === 1 ? -dxv : dxv);
           const tipY = y + steekY() * scale;
@@ -84089,7 +84127,7 @@ function loop(now){
           if (!krbOntwijkt(s) && dubbelVliegt() && javRaakt(nbox, s)){ javHitEnemy(); hitKruisboog(s, 'worp'); }   // net geraakt: wel voor de tweede speer (DUBBEL)
           continue;
         }
-        if (attacking && !swingUsed && steekLive() && steekRaakt('kruisboogbandiet')){
+        if (attacking && steekVrij(s) && steekLive() && steekRaakt('kruisboogbandiet')){
           const dxv = steekDX() * scale;
           const tipX = pcx + (facing === 1 ? -dxv : dxv);
           const tipY = y + steekY() * scale;
@@ -84270,7 +84308,7 @@ function loop(now){
           continue;
         }
         // de speerpunt: in elke staat raak
-        if (attacking && !swingUsed && steekLive() && steekRaakt('bandiet')){
+        if (attacking && steekVrij(s) && steekLive() && steekRaakt('bandiet')){
           const dxv = steekDX() * scale;
           const tipX = pcx + (facing === 1 ? -dxv : dxv);
           const tipY = y + steekY() * scale;
@@ -84336,7 +84374,7 @@ function loop(now){
         if (s.inv > 0 && !comboX){ if (dubbelVliegt() && javRaakt(nbox, s)){ javHitEnemy(); hitSchildman(s, 'worp'); } continue; }   // net geraakt, behalve voor de tweede speer (DUBBEL)
         if (schbOnaantastbaar(s)) continue;               // in de sprong onaantastbaar
         // de speerpunt / steek
-        if (attacking && !swingUsed && steekLive() && steekRaakt('schildman')){
+        if (attacking && steekVrij(s) && steekLive() && steekRaakt('schildman')){
           const dxv = steekDX() * scale;
           const tipX = pcx + (facing === 1 ? -dxv : dxv);
           const tipY = y + steekY() * scale;
@@ -84386,10 +84424,11 @@ function loop(now){
           if (dubbelVliegt() && javRaakt(nbox, s)){ if (s.mepSpeer && !pfZweepVrij(jav)) zwmSpeerNeer(s); else { javHitEnemy(); hitZweepman(s); } }
           continue;
         }
-        if (attacking && !swingUsed && steekLive() && steekRaakt('zweepman')){
+        if (attacking && steekVrij(s) && steekLive() && steekRaakt('zweepman')){
           const dxv = steekDX() * scale, tipX = pcx + (facing === 1 ? -dxv : dxv), tipY = y + steekY() * scale, reach = steekR() * scale;
           const sch = nbox.schacht || (atkStok && STOK.heel && steekVoor(tipX, pcx, nbox)), lo = sch ? Math.min(tipX, pcx) : tipX, hi = sch ? Math.max(tipX, pcx) : tipX;   // met de stokken ook de hele stok (STOK.heel)   // uithijgen: punt of schacht
-          if (hi + reach > nbox.l && lo - reach < nbox.r && steekOverY(tipY, reach, nbox)){
+          const zv = pfSteekVak([lo - reach, hi + reach], tipX, reach, pcx);   // de tweede van een Pathfinder-steek: iets verder
+          if (zv[1] > nbox.l && zv[0] < nbox.r && steekOverY(tipY, reach, nbox)){
             if (atkMes){ swingUsed = true; s.flash = Math.max(s.flash || 0, 0.2); continue; } if (slagEen(s)) stokRaakKlap(hitZweepman(s)); continue;
           }
         }
@@ -101049,7 +101088,7 @@ const MPC_WINKEL = [
   { k: 'opp', cat: 'wapen',      naam: 'Full Circle: opportunist', prijs: 40, reeks: 'fc', eis: 'fc', speer: true,
     uitleg: 'A staggered enemy counts as open too: pushed back by your shove, or reeling from a ground slam or stun of your team. Such a spin hits only him, once every 3 s' },   // FC.opp
   { k: 'slot', cat: 'wapen',     naam: 'Extra spear slot',         prijs: 45, uitleg: 'A second spare spear on your back', speer: true, duel: true },
-  { k: 'pathfinder', cat: 'wapen', nieuw: true,  naam: 'Pathfinder Spear',      prijs: 40, uitleg: 'One of your spears becomes a Pathfinder Spear. Thrown, it finds a path through the enemy it hits and flies on: always through the first, 1 in 3 times through the second as well, so one throw can hit three. Not through a shield, a cage or a boss. One per spear slot. Z swaps the spear in your hand', speer: true,
+  { k: 'pathfinder', cat: 'wapen', nieuw: true,  naam: 'Pathfinder Spear',      prijs: 40, uitleg: 'One of your spears becomes a Pathfinder Spear. Thrown, it finds a path through the enemy it hits and flies on: always through the first, 1 in 3 times through the second as well, so one throw can hit three. Snakes and scorpions never stop it. A stab goes through too and hits the enemy behind. Not through a shield, a cage or a boss. One per spear slot. Z swaps the spear in your hand', speer: true,
     sfeer: 'The Pathfinder Spear is not easily earned. Those who carry it walk first, so the others may walk home.', bron: 'Elder Mwangi of the Mkuki' },   // pfDoorRaak, zie "de Pathfinder Spear"
   { k: 'pfmerk', cat: 'wapen', nieuw: true, naam: 'Marked Prey',     prijs: 45, uitleg: 'Whoever your thrown Pathfinder goes through is marked for 4 s, with the red pennant over his head. The next hit on him, also from your team, does a full life extra', eis: 'pathfinder', speer: true },   // PROOI
   { k: 'pfwond', cat: 'wapen', nieuw: true, naam: 'Open Wound',      prijs: 50, uitleg: 'Whoever your thrown Pathfinder goes through bleeds: he loses a life twice, 1.5 s apart. A stab or sweep on a bleeding enemy tears the wound open and does it all at once', eis: 'pathfinder', speer: true },   // WOND
