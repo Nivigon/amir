@@ -1,0 +1,159 @@
+# Overdracht: kelderingang van voren en de aanbouw (Ishmul)
+
+Stand 14-12-2026. **In het spel**: aanbouw 2 (driehoekjesband) met de dichte kelder ervoor staat in de Water Court van
+Ishmul, rechts tegen het losse huis (gevel 3), in een nieuw stuk tussen dat huis en de stenen brug (de Water Court is daarvoor
+400 langer gemaakt, zie `notities/multiplayer.md`). De kelder is dicht. Alleen de designer (de rol in de testers-Sheet,
+`ppDesigner`) ziet er een E en gaat erin, naar een eenvoudige kamer ver van de straat (`WC.kelder`, -27000 tot -29200);
+de deur rechts in die kamer brengt hem met E terug voor de kelder, en de boogdeur ernaast (op verzoek, 14-12-2026) met E
+naar de winkel van Duka, direct voor de toonbank (een gewone `bogen`, zoals de boog van de achterkamer, met `naar`
+`MPC_WINKEL_KAMER.toonbank + 60`: daar opent E de winkel). Voor de anderen is er geen E, en wie in de kamer is
+staat voor hen uit beeld (zoals in de winkel). De open stand zit nog niet in het spel.
+
+## Het teken: de kelder open voor iedereen
+
+Op verzoek (14-12-2026), een geheim voor de testers. Bij elk bezoek aan de Water Court trekt de host uit een knikkerzak
+(`kvoorTrek`, `KVOOR.teken.kans`, 1 op 4) of de kelder open is, en stuurt het mee met `winkel` en `arnUit` (`kt`, in
+`pvp.coop.kt`). Is hij open (`kvoorOpen`), dan kan iedereen erin tot de Water Court dichtgaat (`wcDicht` zet `kt` terug).
+**Er staat geen E in beeld** (`verstopt` in `kvoorEBij`): wie het weet, gaat voor de kelder staan en drukt E. Alleen de
+designer ziet de E, en hij kan er altijd in.
+
+Het teken staat niet bij de kelder:
+- **Overdag** cirkelen drie witte reigers om de punt van de middelste toren van het paleis in de verte
+  (`kvoorTekenLucht`, vanuit `stadAchter`, met de parallax van het paleis; de helft van de ring achter de toren komt voor
+  het paleis, de andere helft erna). Je ziet het vanaf het plein van Ishmul en het begin van de Water Court; verder op het
+  hof staat het aquaduct ervoor, en zo blijft het: vogels voor het aquaduct zag Tom als raar, het teken hoeft niet overal
+  zichtbaar te zijn ten koste van de lagen (14-12-2026). Beter zichtbaar gemaakt op verzoek (14-12-2026, twee testers gingen erin terwijl Tom de reigers
+  niet had gezien): ruim twee keer zo groot als de reigers die overtrekken (`span` 0,05), een wijdere, tragere kring
+  (`rx`, `ry`, `v`) iets lager rond de punt, en een dikkere rand (`dik`). Open of dicht is bij iedereen hetzelfde (de host
+  trekt, `kt`); alleen de stand in de kring loopt op de eigen klok (`stadNu`).
+- **'s Nachts** (`vlmAan`: de nacht, de diepe nacht en Clear night) geen reigers bij het paleis: de vleermuis die af en toe
+  over de straat schiet vliegt dan met z'n tweeën, vlak bij elkaar, en vaker, met twee keer het fladdergeluid gestaffeld
+  (`VLM.duo`, zie "de vleermuizen" in `notities/stad.md`). In de diepe nacht hoor je ze vooral.
+
+In de README, op verzoek: wie het opzoekt, weet het (14-12-2026).
+
+## Een foute E: rammelen en op slot (17-12-2026)
+
+Besluit van Tom: testers vonden de kelder door bij het langslopen E te spammen, en dan deed het teken er niet meer toe.
+Daarom (`kvoorRammel`, `kvoorSlot`, `KVOOR.rammel`):
+
+- Drukt een speler E bij de kelder terwijl hij dicht is (geen teken, `kvoorOpen` onwaar), dan geeft `kvoorEBij` een
+  `{ soort: 'rammel' }` (ook `verstopt`, dus nog steeds geen E in beeld) en doet `binnenE` `kvoorRammel`: een van de twee
+  rammels uit een knikkerzak (`kvoorRammelZak`, regel 16), `KVOOR.rammel.vol` (zachter dan de deurslag: een hint, geen
+  alarm), en de dichte plaat trilt kort heen en weer in `kvoorTeken` (`kvoorTrilT`; `tril` s, `keer` keer, uitslag `uit`
+  Amir, uitdempend: een paar pixels).
+- Daarna zit de kelder voor die speler op slot voor de rest van het potje: ook met het teken (de reigers, of 's nachts de
+  twee vleermuizen) geeft E alleen het rammelen. Het slot is per speler en lokaal: er gaat niets over de lijn, `kt` blijft
+  bij iedereen gelijk.
+- **Wat een nieuwe game is** (afgestemd met Tom): het potje, `pvp.run`, dat de host bij elke start kiest (`mpCoopStart`) en
+  over alle rondes en bezoeken aan de Water Court en de arena houdt. Een nieuw potje (Rematch na Game over, of via de lobby
+  opnieuw starten; het menu en Leave komen daar ook op uit) heft het slot op. Een refresh met Rejoin is hetzelfde potje en
+  houdt het slot: het staat in localStorage (`amir.kvoorSlot`, `KVOOR_SLOT`) met het potje als waarde, zodat verversen de
+  kelder niet weer opent. Co-op solo werkt hetzelfde.
+- De designer (`ppDesigner`) valt erbuiten: hij gaat er altijd in en zet nooit een slot.
+- De geluiden: `sounds/kelder_rammel1.mp3` en `sounds/kelder_rammel2.mp3` (ElevenLabs Sound Effects, zie `notities/audio.md`).
+
+### Het testlevel: Stad 21, The cellar door (op verzoek, 17-12-2026)
+
+Tom wilde het als designer kunnen proberen, en voor de designer gaat de kelder altijd open. Daarom `STAD_21` (City tests):
+een kort stuk straat met twee huizen, de aanbouw met de kelder rechts tegen het tweede (`kelderVoor: { gevel: 1, proef: true }`),
+en de kamer erachter (zonder boog naar Duka: er is geen winkel). Met `proef` (`kvoorIsProef`, `kvoorDesigner`, `kvoorProef`):
+
+- telt de designer niet: hij speelt als iedereen (geen E in beeld, geen vrije doorgang);
+- komt het teken (de drie reigers om het paleis, `stad.paleis`) `KVOOR.proef.na` seconden (10) na de start; het laadscherm
+  telt niet mee (`laadWacht` zet de klok opnieuw);
+- geldt het slot tot R of een nieuw begin (`kvoorProefReset` in `kvoorLaadLevel` en `restart`), niet per potje en niet in
+  localStorage.
+
+Proef (17-12-2026, Playwright, als designer): dicht E rammelt en zet het slot, met het teken alleen rammelen, na R dicht en
+geen slot, met het teken erin (geen E in beeld), in de kamer, met de deur terug; geen 404.
+
+## In de code (`KVOOR`)
+
+- `level.kelderVoor = { gevel }`: de aanbouw staat rechts tegen dat huis (`stadGevelMaat(..).right`, dus mee met de
+  schermmaat), een stukje erachter (`KVOOR.achter`) met een zachte schaduw in de binnenhoek; de kelder staat midden voor
+  het zichtbare deel. Beide op de muurvoet (de looplijn min `stadStoepH`), getekend na de stoep, achter kramen en
+  personages (`kvoorTeken`).
+- De kamer: een `binnen` zonder deur naar de straat (`gevel: null`) met `kelderVoor: true`, een sierdeur en een boog naar de winkel. `kvoorEBij`
+  (buiten, in `binnenEBij`) en `kvoorUitBij` (binnen) geven een gewone `in`/`uit`, dus de fade en de E zijn die van een deur.
+  `readLevel` neemt `kelderVoor` over, op het level en op de kamer.
+- De plaatjes: `design/stad/aanbouw/aanbouw_b.png` en `design/stad/kelder_voor/dicht.png` uit `tools/kelder_voor_knip.py`
+  (de kleur afgestemd op het losse huis; de kelder met schaduw op de muur, contactschaduw en stenen drempel, op de helft
+  geschreven). Daarna `gen-offline-manifest.py`. Een ander canvas vraagt nieuwe maten in `KVOOR` (het script print ze).
+- Testen: een kopie van `tools/mptest.js --wc` met de designerrol (`tlogRol = () => 'designer'`) liep E, de kamer en terug
+  na; zonder de rol en bij de gast geen E. Het slot (17-12-2026) zo ook: E bij de dichte kelder rammelt (beide rammels uit
+  de zak) en zet het slot, daarna met `kt` aan alleen rammelen; de gast zonder slot gaat erin; de designer altijd, zonder
+  slot; een ander `pvp.run` heft het op. Op deze werkplek alleen met `--cb --breed 960 --hoog 540` (twee vensters vol
+  geheugen), en de 504's in de console zijn daar de offline-antwoorden van de worker onder druk, geen ontbrekende bestanden.
+
+Niet te verwarren met het kelderluik in zijaanzicht (`KELDER`, Stad 14, `design/stad/kelder/`, zie `notities/stad.md`)
+en de kelderzaal onder de grond (`notities/kelder.md`). Dit is een kelderingang recht van voren, tegen een gebouw.
+
+## Wat er ligt
+
+| bestand | wat | Grok |
+| --- | --- | --- |
+| `design/stad/kelder_voor/bron/grok-image-f828dea6-2b61-49a1-81c3-8f3aaafdf867.jpg` | kelder dicht (goedgekeurd) | https://grok.com/imagine/post/f828dea6-2b61-49a1-81c3-8f3aaafdf867 |
+| `design/stad/kelder_voor/bron/grok-image-f1464eae-9d38-46da-bcbe-297a5a583f32.jpg` | kelder wagenwijd open | https://grok.com/imagine/post/f1464eae-9d38-46da-bcbe-297a5a583f32 |
+| `design/stad/aanbouw/bron/grok-image-dcd3172d-868a-49b1-b5c1-0210a2536910.jpg` | aanbouw, drie ontwerpen naast elkaar op een vel | https://grok.com/imagine/post/dcd3172d-868a-49b1-b5c1-0210a2536910 |
+| `design/stad/kelder_voor/proef/` | proefbeelden in de Water Court (dicht en open, elke aanbouw) en de twee basisbeelden | |
+| `tools/kelder_voor_proef.py` | zet een aanbouw en een kelder in het basisbeeld, voor een snelle blik | |
+
+Alle drie op wit. De dichte kelder en aanbouw 2 zijn geknipt (`tools/kelder_voor_knip.py`); de open kelder en de andere
+twee aanbouwen nog niet.
+
+## De kelder
+
+- Een dubbel luik met de deuren tegen elkaar (dunne naad, grendel erover), een zware houten rand eromheen en een
+  bleke leemrand. Het hout is in Grok opnieuw geschilderd naar de deur van Duka: warm donkerbruin, geen witte plekken.
+- Kijkhoek: licht van boven, zodat je het luik ziet liggen. Tom vond dit goed; los op straat voelde het raar, tegen een
+  muur leest het meteen als kelder.
+- Maat in de proef: 0,65 Amir hoog (het hoogste punt van de leemrand), ongeveer 1 Amir breed.
+- **Open**: beide deuren plat opengeklapt naar links en rechts, een donker gat met de bovenste treden die in het zwart
+  verdwijnen. Bewust geen licht of gloed in het gat: Tom wil ingame particles en licht (of iets anders) eruit laten
+  komen, zodat je ziet dat daar iets is. De open plaat is breder dan de dichte (de deuren steken buiten de leemrand).
+- **Let op, het kader**: Grok maakte in de open stand het kozijn iets kleiner. Zet open en dicht op hetzelfde kader
+  (leemrand op dezelfde plek en maat) voor je ze wisselt, net als bij de kar (`tools/kar_variant_bak.py`), anders
+  springt de rand. `kelder_voor_proef.py` schaalt open nu met de factor van dicht, dat is nog niet pixelprecies.
+- Kier-stand: niet gemaakt (Tom vond open en dicht genoeg). Mocht hij komen: edit van de dichte plaat, nooit van de open.
+
+## De aanbouw
+
+- Een herbruikbaar stuk kale leemmuur van een verdieping, om tegen de gebouwen van de stad te zetten als stijlvolle
+  verlenging, breed genoeg voor de kelder ervoor. Geen deuren of ramen, de onderste helft leeg.
+- Drie ontwerpen op het vel, alle drie goed voor Tom: 1 kantelen en balkkoppen (meest Ishmul), 2 verhoogd midden met een
+  band van driehoekjes (meest karakter), 3 plat dak met houten rand, balkkoppen en een luchtgat (rustigst, het luchtgat
+  past bij een kelder).
+- Op het vel is de afgesneden kant links (hij loopt daar door in het huis). Staat het huis rechts, spiegel hem.
+- Grok maakte ze hoger dan breed. Breder maken: de middenstrook oprekken en de randen laten (dat doet de proeftool).
+- Leemkleur in de proef afgestemd op de lichte muur van Duka; ingame kleurt de engine (`tint`) en het licht mee, dus
+  beoordeel de kleur ingame.
+
+## Wat de proef liet zien
+
+- Schaduw maakt het: een zachte slagschaduw op de muur (zon rechts, dus iets naar links) en een contactschaduw op de
+  straat. Zonder voelde de kelder los.
+- Een losse drempel van donkerdere steen over de overgang naar de straat. Grok negeerde de drempel in een edit; hij zit
+  nu in `dicht.png` (gemaakt door `kelder_voor_knip.py`), net als de twee schaduwen.
+- Een luifel of galerij van het huis ernaast hoort ervoor te blijven (de proeftool plakt de luifel van Duka terug).
+- Ideeen om het kelder-gevoel te versterken: een klein traliegat laag in de aanbouw, de onderrand iets onder
+  straatniveau laten zakken, en vooral de open stand met wat eruit komt.
+
+## Nog te doen
+
+- De open stand in het spel (op hetzelfde kader als dicht, zie boven), met particles of licht uit het gat.
+- Wat er in de kamer komt (nu een kale kamer met een raam en twee deuren).
+
+## Lessen voor Grok (voor het logboek van de skill grok-environment-asset)
+
+- Nieuw maken met twee Ishmul-uitsneden als stijlreferentie (de gevel met Amir en de stadsmuur) werkte; een oud
+  zijaanzicht als referentie trekt Grok naar die kant.
+- "Draw three different designs side by side" gaf drie bruikbare aanbouwen in een beeld; "3 to 4 variants" geeft er een.
+- Elke stap als edit van de goedgekeurde plaat: deuren tegen elkaar en houten rand (496fc26e-4b01-45ea-ae9d-16129046026e),
+  hout opnieuw (f828dea6-2b61-49a1-81c3-8f3aaafdf867), open (f1464eae-9d38-46da-bcbe-297a5a583f32). De vorm bleef staan.
+- Een uitsnede van de deur van Duka als tweede beeld bij een edit nam de houtkleur over en haalde de witte plekken weg
+  (bij de kar deed een tweede beeld niets, maar daar ging het om een hele andere stijl).
+- "The inside is dark, never white, no light, no glow" gaf een donker gat met treden: diepte zonder gebakken licht.
+- Een klik op een prompt-chip in Grok zet een oude prompt terug in het veld: altijd de verzendknop gebruiken.
+- Afgewezen tussenstappen: 8ccf90f5-b23a-4ac5-956b-e02f2d3e7ca2 (plat, deuren los), 9b97939a-17c1-4e9d-b2cc-979844022e7c
+  (rechtop, leek een kastje).

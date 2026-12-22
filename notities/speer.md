@@ -109,7 +109,7 @@ skelet, een speer in een runeschijf en een volle hand en rug gaan zoals altijd.
 Nu alleen in de sandbox, knop **Sprint grab** onder Speerworp (`sbSprintGreep`), of een level met `sprintGreep: true`
 (geen level heeft het). Gemeten in Chromium: zonder greep mist E op 211 px, met greep pakt E op 121 tot 211 px.
 
-## de Pathfinder Spear: het rode vaantje en de prooi (`PATHFINDER`, `PROOI`, `javTeken`, `pfStap`, `prooiRaak`)
+## de Pathfinder Spear: het rode vaantje, doorboren en twee upgrades (`PATHFINDER`, `pfDoorRaak`, `PROOI`, `WOND`, `javTeken`, `pfStap`)
 
 Gevraagd (22-11-2026): een lichte upgrade van de speer voor de winkel van Co-op, naar een groep binnen de speerstam
 (Mkuki) die meerdere krijgers dragen. Het werd de vleugelspeer met een houten schacht, een rood-witte kralengrip, een
@@ -148,50 +148,66 @@ alleen buiten de hand: in de hand volgt hij de plaatsing uit de animeer tool.
 - **Het vaantje.** `pfVaanTeken` hangt het aan het knoopje (`PATHFINDER.knoop`) en draait het altijd naar beneden in de
   wereld (de inverse van de transformatie), en spiegelt het als het de andere kant op moet waaien. De sterkte: in de vlucht
   1, vallend 0,6, vast 0,15, op de rug de vaart van Amir (`pfV`, `PATHFINDER.wind`), liggend plat langs de schacht.
-- **De prooi.** Een geworpen Pathfinder-speer die raakt (`worpTref` en `jav.blauw`, in `gifRaak`) markeert de vijand
-  `PROOI.duur` (3) s. Hij loopt `PROOI.traag` (20%) trager (`prooiTraag`: van wat hij dit beeld opschoof gaat dat deel er
-  weer af; gemeten: een rennende bandiet 8,0 px per beeld, gemarkeerd met 0,1 was het 7,2), en elke treffer op hem kost
-  `PROOI.extra` (een heel) leven meer (was een half, 29-11) (`prooiExtra`, in `fcHalf`, dus bij elke soort die `fcHalf` aanroept; de schildbandiet
-  niet, die telt in schildstanden). Te zien: een rode rand om zijn silhouet (`prooiGloed`: zolang de lus van zijn soort hem
-  tekent, krijgt elk plaatje een rode rand eronder; niet als het doorzichtig is, zoals zijn schaduw. De rand wordt per
-  plaatje, uitsnede en maat een keer gebakken met de drop-shadow (`prooiRandBak`, `PROOI_RAND`) en daarna gewoon
-  getekend: een live filter op elk plaatje maakte City Survival traag) en het vaantje op een stokje
-  boven zijn hoofd (`prooiTeken`, vanuit `vijandHpBalk`), knipperend in de laatste seconde, feller op een extra treffer.
-- **De jacht gaat door** (29-11-2026, op verzoek): sterft een prooi (`vijandDood` roept `prooiOver`), dan vliegt het vaantje
-  in een boog (`prooiVluchten`, `prooiVluchtTeken`, `PROOI.over.vlucht` 0,32 s, `boog` 0,6 Amir) naar de dichtstbijzijnde
-  levende vijand binnen `PROOI.over.bereik` (2,2 Amir) op zijn niveau (`hoog` 0,5 Amir verschil); geen baas, geen schildman en
-  geen goudaapje, want daar doet de extra schade niets. Die is prooi voor de tijd die nog over was, minstens `PROOI.over.min`
-  (1 s); was hij al prooi, dan houdt hij de langste van de twee. Een vijand waar al een vaantje heen vliegt, telt niet mee.
-  Solo en bij de host; de host stuurt `prooi` met `rest` naar de gasten (die zien het vaantje opploppen, niet de vlucht).
-  Tester-logging: `effect.prooiOver`. Waarom: solo markeerde een steek maar 1 op 5 keer, vaak pas als de vijand al bijna dood
-  was; doorgerekend over de vijandmix van Ishmul scheelt het overspringen voor wie vooral steekt 4,9% naar zo'n 18% minder
-  treffers (een bovengrens: in het model staat de volgende vijand altijd dichtbij), en met een openingsworp blijft het 20,6%.
-  Proefrit: `tools/pathfinder_jacht_test.js`.
-- **De steek en de lage zwaai** (23-11-2026, op verzoek): met de Pathfinder in je hand markeert een steek 1 op 5 en de lage
-  zwaai 1 op 4 per geraakte vijand, uit een knikkerzak (`SPEER_KANS.pathfinder`, `pfMarkeert`, zie "de kansen" hieronder).
-  De worp markeert altijd. Een gast trekt zelf en meldt het met `pf` (`prooiGast`).
-- **De jacht houdt aan** (04-12-2026, op verzoek): elke treffer op een prooi (`prooiExtra`) geeft het merkteken
-  `PROOI.verleng` (1) s erbij, tot hooguit `PROOI.max` (6) s. Opnieuw markeren (`prooiZet`) zet hem nooit lager dan hij al
-  stond. De stand neemt `prooi` mee naar de gasten.
-- **Bounty** (04-12-2026, op verzoek, omdat niemand de Pathfinder kocht: de extra schade voelde je niet): wie een prooi
-  doodt (`vijandDood` roept `pfBounty`, zolang het merkteken loopt) krijgt `PROOI.bounty.goud` (1) goud extra, en uit een
-  knikkerzak (`SPEER_KANS.pathfinder.jackpot`, 1 op 6, de zak blijft over de run) de jackpot van `PROOI.bounty.jackpot` (5).
-  Was een ander de jager (`prooi.van`, gezet in `prooiRaak`, gaat mee met het vliegende vaantje), dan krijgt die
-  `PROOI.bounty.merker` (1) goud als assist. De host beslist (`pfDoder` zoekt de doder zoals `tlogKill`) en stuurt een gast
-  zijn deel met `pfb` (`pfBountyKrijg`). In Co-op gaat het in de eigen beurs (`mpcGoudErbij`, zonder melding), in een
-  level met goud bij `goud`, in de sandbox alleen de munt; in een level zonder goud niets.
-  Te zien en te horen: een gouden munt met +1 (+5 Jackpot! met draaiende stralen, +1 Assist) stijgt op uit het lijk
-  (`pfMunten`, `pfHudTeken`, in de HUD na de lichtlaag zodat de nacht hem niet dooft), met een cha-ching in WebAudio en bij
-  de jackpot een loopje munten met glans (`pfBountyGeluid`). Het vaantje boven een prooi krijgt een gouden gloed en een
-  gouden stokje als nog een treffer genoeg is (`hp <= 1 + PROOI.extra`, in `prooiTeken`): er zit een bounty op.
-  Bijgehouden per potje (`pfBonusStand`: in Co-op `pvp.coop.pfb`, anders `pfBonusLos`, terug op 0 in `goudBegin`):
-  in de inventory staat bij de Pathfinder "Bounty this game: N gold from K kills, J jackpots" (`#invpfb`).
-  Tester-logging: `effect.bounty` en `effect.bountyJackpot`.
-- **De pijl aan de rand** (04-12-2026): staat een prooi buiten beeld, dan wijst een rood vaantje met een punt aan de rand
-  van het scherm waar hij is (`pfHudTeken`, `PROOI.bounty.pijl`), voor iedereen, zodat het team de prooi vindt.
-- **Sandbox:** Speer en spullen, Gif, **Pathfinder Spear** (`sbPathfinder`) en **Bounty jackpot** (`sbPfJackpot`: elke
-  prooikill de jackpot, of uit de zak). Proefrit: `tools/pathfinder_bounty_test.js` (de munt, de jackpot, de verlenging,
-  de pijl, het gouden vaantje en de inventory, met afdrukken als je een map meegeeft).
+- **Doorboren** (14-12-2026, op verzoek: de oude Pathfinder was te ingewikkeld en de naam paste niet bij wat hij deed).
+  Een geworpen Pathfinder die echt raakt, vliegt door: altijd door de eerste vijand heen, en uit een knikkerzak
+  (`SPEER_KANS.pathfinder.derde`, 1 op 3) ook door de tweede. Een worp raakt er dus twee of drie. Niet door een schild (de
+  schildbandiet met `s.schild > 0`), een kooi of een baas of aanvoerder (`pfDoorMag`, `gifBaas`). Hoe: `javRaakt` onthoudt
+  welke vijand hij raakte (`jav.pfLaatste`) en slaat wie al doorboord is over (`jav.pfDoor.geraakt`); `javHitEnemy` bewaart
+  de vaart (`jav.pfV`); in de hit-functie beslist `pfDoorRaak` (vanuit `gifRaak`, dus alleen bij soorten die `gifRaak`
+  hebben: bandiet, schildbandiet, kooiman, kruisboog, zweepman, hyena, Brutus; fosforslangen, panter, Jasusi en
+  Reinier houden hem gewoon op), met een straal bloed en een korte hapering (`pfDoorFx`). Een gewone slang of
+  schorpioen houdt hem niet op en telt niet mee (`jav.pfDoor.n` telt alleen de rest; het tekenblok roept `pfDoorRaak` daar zelf
+  aan; sinds 22-12-2026), en krijgt geen Marked Prey of Open Wound. Het beeld erna laat
+  `pfDoorHervat` (bovenaan `javUpdate`) hem verder vliegen, een fractie trager. De lage zwaai doet wat een
+  gewone speer doet. Co-op: een gast beslist zelf in `mpcHitDoor` (zijn speer vliegt bij hem verder) en meldt de host met
+  `pf` (Marked Prey) en `wd` (Open Wound) wat er moet gebeuren; `wp` zegt dat het een worp was (`worpGast`).
+  Tester-logging: `effect.pfDoor1`, `effect.pfDoor2` en `effect.pfDoorKlein` (slang, schorpioen).
+- **De steek gaat door** (22-12-2026, `pfSteek`): een gewone steek raakt na de eerste vijand ook een tweede, tot
+  `PATHFINDER.steekVer` (1) Amir verder dan de punt normaal komt (`pfSteekVak`; twee bandieten staan zo'n Amir uit elkaar).
+  Altijd, zonder knikker, elk een gewone treffer. Niet als de eerste een schild, een kooi, een zweepman in zijn pantser of
+  een baas is (`pfSteekMag`); staat er een schild achter, dan krijgt dat gewoon de steek. `swingUsed` blijft waar na de eerste:
+  alleen de vijanden kijken met `steekVrij`, dus tonnen, touwen en de parade van een bandiet merken niets. Niet bij Full
+  Circle. De steek geeft geen Marked Prey of Open Wound (die horen bij de worp), maar scheurt wel bij allebei een wond open
+  en int prooi. Een gast raakt ze zelf en meldt twee gewone treffers (`mh`). Tester-logging: `effect.pfSteek`.
+- **Weg** (14-12-2026, met het doorboren): het markeren door elke worp, de steek (1 op 5) en de lage zwaai (1 op 4), 20%
+  trager, het verlengen tot 6 s, het overspringende vaantje (`prooiOver`), Bounty met de munt, de jackpot en de assist
+  (`pfBounty`, het bericht `pfb`, `#invpfb`), de pijl aan de rand (`pfHudTeken`) en hun proefritten. Waarom: Tom vond hem
+  te complex; een worp door drie man voel je meteen, en de keuze zit nu in de upgrades.
+- **Marked Prey** (`pfmerk`, Spears, 45, na de Pathfinder, naast Open Wound; `pfMerk`): wie de worp doorboort, is
+  `PROOI.duur` (4) s prooi (`prooiRaak`, `prooiZet`): het vaantje op een stokje boven zijn hoofd (`prooiTeken`, vanuit
+  `vijandHpBalk`, knipperend in de laatste seconde) en de rode rand om zijn silhouet (`prooiGloed`: zolang de lus van zijn
+  soort hem tekent, krijgt elk plaatje een rode rand eronder, per plaatje, uitsnede en maat een keer gebakken met
+  `prooiRandBak`, `PROOI_RAND`; een live filter maakte City Survival traag). De laatste die hij raakt (waar hij in blijft
+  steken) niet. De volgende treffer op een prooi, ook van een teamgenoot, kost `PROOI.extra` (een heel) leven meer
+  (`prooiExtra`, in `fcHalf`, dus bij elke soort die `fcHalf` aanroept; de schildbandiet niet) en dan is het merkteken op.
+  De treffer die hem markeerde telt niet (`prooi.leeft` is dan nog 0). In Co-op markeert de host (ook voor een gast:
+  `prooiGast`) en stuurt `prooi` naar de anderen (`rest` als het merkteken op is). Tester-logging: `effect.prooi` en
+  `effect.prooiDubbel`.
+- **Open Wound** (`pfwond`, Spears, 50, na de Pathfinder, naast Marked Prey; `pfWond`): wie de worp doorboort, bloedt
+  (`wondRaak`, `s.wond`, `wondLijst`): `WOND.tikken` (2) keer om de `WOND.tussen` (1,5) s een tik (`wondStap` vanuit
+  `pfStap`, `wondTik`), net als een tik van het gif: de hit-functie van zijn soort met `gifTikNu` aan (`GIF_SOORTEN`, dus
+  geen sluipaanval, geen crit, niet afketsen; een tik is geen treffer van Amir). Zolang hij bloedt druppelt hij (`wondDrup`,
+  rode druppels in `gifFx`). Een melee-treffer (geen worp, geen tik) op een bloedende vijand scheurt de wond open
+  (`wondOpen`, in `fcHalf`): alle tikken die over waren in een keer, met een grote bloedspat, hitstop en een schok.
+  Waarom zo en niet gewoon bloeden: het gif tikt al; dit beloont dat je achter je speer aan rent en afmaakt. Alleen bij de
+  host en solo; een gast meldt het met `wd`, de spat gaat als `wondDrup` naar de anderen. Tester-logging: `effect.wond` en
+  `effect.wondOpen`.
+- **Lashproof** (`pfzweep`, Spears, 45, na de Pathfinder, naast de andere twee; `pfZweep`, 14-12-2026, op verzoek): een
+  zweep kan de geworpen Pathfinder niet meer uit de lucht slaan (`pfZweepVrij`: in `zwmMepSpeerKan` begint hij de mep niet,
+  bij de knal in `updateZweepman` en bij zijn lijf in de tekenlus gaat de speer gewoon door en raakt hem). Verder verandert
+  er niets. Waarom: vind je de zweepman lastig, dan geef je er geld aan uit; alleen voor de Pathfinder, niet voor andere
+  speren. Alleen bij mijn eigen worp (de zweepman slaat alleen `jav` van de host of solo weg).
+- **Beide**: Marked Prey en Open Wound werken samen. Een doorboorde vijand is prooi en bloedt; de steek erna kost hem de treffer, het leven
+  extra en de rest van de wond.
+- **De winkel**: drie kaarten in het doek van de Pathfinder (`eis: 'pathfinder'`, zoals Roots en Bloom bij Ardhi's Reach),
+  niet te verkopen (`MPC_VERKOOP_NOOIT`); Undo van de Pathfinder kan niet als dat je laatste is en je een upgrade hebt. De
+  iconen (`items/winkel/pfmerk.png`, het vaantje aan een stokje, `pfwond.png`, een bloeddruppel, en `pfzweep.png`, een zweep met een rode streep) zijn tijdelijk, uit
+  `tools/pf_upgrade_iconen.py`. De uitleg in de inventory noemt de upgrades die je hebt (`speerKrachtTekst`).
+- **Sandbox:** Speer en spullen, Gif, **Pathfinder Spear** (`sbPathfinder`), **Marked Prey** (`sbPfMerk`) en **Open
+  Wound** (`sbPfWond`) en **Lashproof** (`sbPfZweep`); een upgrade aan zet de Pathfinder mee aan. Proefrit:
+  `node tools/pathfinder_door_test.js [map]` (een echte worp door drie bandieten, met en zonder rake knikker, Marked Prey,
+  Open Wound, een schildbandiet, een zweepman met en zonder Lashproof, de steek door twee, en een worp door slang en
+  schorpioen).
 
 
 ## De Ardhi-wapens: Ardhi's Grip, Ardhi's Reach en Ardhi's Roots (`ARDHI`, `ardhiStap`, `ardhiTreffer`, `ardhiWortelRaak`)
@@ -220,7 +236,8 @@ opdrachtgever (23-11-2026): de stok en de speer kozen hij uit Grok-platen, de na
   In Co-op zien je teamgenoten het ook: bij de start van de druppel gaat bericht `ah` (met de plek in de vijand, `MP_DOOR`)
   naar iedereen, en zij spelen dezelfde animatie af, met het bolletje naar jouw Amir (`ardhiHeelAnder`, per slot, getekend
   met `ardhiHeelTeken` met zijn plek; de geluiden op half volume, `ardhiHeelKlank`). Alleen beeld en geluid: het leven komt
-  alleen bij jou. Proef: `node tools/mptest.js --ardhizien`.
+  alleen bij jou. Proef: `node tools/mptest.js --ardhizien`. Hetzelfde effect, kleiner en in een andere kleur (`p.k`, `p.kl`,
+  `ardhiDrupNu(kl)`), is de druppel van een kill voor het amulet van Shani (`wardDrupen`, `notities/amulet.md`).
 - **Ardhi's Bloom** (`ardhibloom`, Spears, 45, na Ardhi's Reach, naast Roots): de kans van de speer verdubbeld, steek 2 op 25
   en worp 2 op 10 (`ARDHI.bloom`), uit eigen zakken (`worp_bloom`, `steek_bloom`), zodat aan- of uitzetten midden in een
   level de gewone zak niet raakt. De stokken (Ardhi's Grip) blijven 1 op 22. Het uiterlijk: de aderen (`ardhiAderTeken`,
@@ -273,7 +290,8 @@ waarden bovenin het script (`STAAL`, `KLEUR`) en opnieuw draaien.
   met de gewone kans op een executie. Mislukt de kans, dan gaat het zoals altijd (een hap uit het schild). Een bout van de
   kruisboog en een tik van het gif doen niet mee.
 - **De kansen** (`SPEER_KANS`, knikkerzakken, op verzoek altijd een knikkerzak voor een kans): de Shield Piercer een verre worp
-  2 op 3, een korte worp 1 op 3, een steek 1 op 8, de lage zwaai 1 op 8 per geraakte vijand. Ver is: vol aangespannen
+  2 op 3, een korte worp 1 op 3, een steek 1 op 8, de lage zwaai 1 op 8 per geraakte vijand; de Pathfinder door de tweede
+  vijand 1 op 3 (`derde`). Ver is: vol aangespannen
   (`jav.vol`), een perfecte rol-worp, of verder gevlogen dan `verAmir` (3) keer de lengte van Amir (`jav.x0`). Waarom zo:
   zonder schild is de schildbandiet in een klap dood, dus door het schild is een kill; met steken scheelt het af en toe wat
   slagen, gooien beloont het risico dat je speer daarna op de grond ligt. `speerKansTrek(soort, aanval)` houdt per soort en

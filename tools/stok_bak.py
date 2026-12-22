@@ -11,6 +11,7 @@ plaatsing.json        de export van de Animeer tool: per frame waar stok_voor en
 Uit:
   <set>/<set>_NN.png  de speelframes (440x328, anker 256, grond 323), met de stok erin maar zonder slippen
   slip.png            de twee slippen, los: het spel hangt ze aan de knoop en laat ze naslepen (STOK.slip)
+  bron/stokhoeken.json  de hoek en de knoop van elke stok, voor de winkelstokken en Kovu (alleen de gebakken sets)
   en op het scherm de regel `slipPunt` voor STOK in de HTML: per frame de knoop van elke stok en of hij achter Amir valt
 
 Gebruik:  python3 tools/stok_bak.py [--kleur 170,108,40] [--lengte 155] [--dikte 1.15] [--slip 0.75]
@@ -74,15 +75,17 @@ def draai(v, deg, flip):
 
 def masker(strokes, soort, mp, eenheid):
     """Penseelstreken van de Animeer tool (strokePath: ronde kop, breedte s * eenheid)."""
-    m = Image.new('L', (AW + 2 * P, AH + 2 * P), 0)
+    k = 4                                          # vier keer zo groot en dan verkleind: dunne streken (2 px, de vuisten) sluiten anders niet aan
+    m = Image.new('L', ((AW + 2 * P) * k, (AH + 2 * P) * k), 0)
     d = ImageDraw.Draw(m)
     for st in strokes or []:
         if st['t'] != soort and st['t'] != 'gum': continue
         f = 0 if st['t'] == 'gum' else 255
-        lw = st['s'] * eenheid
-        pts = [mp(p) for p in st['p']]
+        lw = st['s'] * eenheid * k
+        pts = [(x * k, y * k) for x, y in (mp(p) for p in st['p'])]
         if len(pts) > 1: d.line(pts, fill=f, width=max(1, round(lw)))
         for x, y in pts: d.ellipse((x - lw / 2, y - lw / 2, x + lw / 2, y + lw / 2), fill=f)
+    m = m.resize((AW + 2 * P, AH + 2 * P), Image.BOX)
     return np.array(m).astype(int)
 
 
@@ -151,7 +154,7 @@ def main():
         ma = masker(sts, 'achter', mp, OUD_W)
         return full, alfa_keer(full, ma), alfa_keer(full, 255 - ma), (nc[0] + kv[0], nc[1] + kv[1])
 
-    punten, beelden = {}, []
+    punten, beelden, hoeken = {}, [], {}
     for zet, frames in PL['frames'].items():
         if alleen and zet not in alleen: continue
         punten[zet] = []
@@ -190,10 +193,12 @@ def main():
             uit.alpha_composite(alfa_keer(lijf, mv))
             spieg = zet in GESPIEGELD
             if spieg: uit = uit.transpose(Image.FLIP_LEFT_RIGHT)
-            rij = []
+            rij = []; hoek = []
             for L, full, back, front, kp in delen:
                 x = (AW + 2 * P - 1 - kp[0]) if spieg else kp[0]
                 rij += [x + DX - P, kp[1] + DY - P, 1 if L.get('behind') else 0]
+                hoek.append([float((-L['rot'] if spieg else L['rot']) % 360), bool(L.get('flip', False)) != spieg])
+            hoeken.setdefault(zet, []).append(hoek)
             beelden.append((zet, i, uit, rij))
     # het speelcanvas: het oude, plus wat de stok of een slip erbuiten nodig heeft (links, boven, rechts)
     x0, y0, x1 = 0, 0, SW
@@ -217,6 +222,14 @@ def main():
         spel.save(os.path.join(DIR, zet, f'{zet}_{i:02d}.png'))
         punten[zet].append([round(v + (LX if j % 3 == 0 else TY if j % 3 == 1 else 0), 1) if j % 3 < 2 else v
                             for j, v in enumerate(rij)])
+    # de plek van elke stok voor tools/stok_variant.py en tools/kovu_frames.py: [hoek, gespiegeld, maat, knoop-x, knoop-y],
+    # rechtstreeks uit de plaatsing (de ren staat er niet bij: die is anders samengesteld en blijft zoals hij was)
+    HP = os.path.join(DIR, 'bron', 'stokhoeken.json')
+    H = json.load(open(HP))
+    for zet, fr in hoeken.items():
+        if zet == 'rennen': continue
+        H[zet] = [[h + [1.0, punten[zet][i][3 * j], punten[zet][i][3 * j + 1]] for j, h in enumerate(hs)] for i, hs in enumerate(fr)]
+    json.dump(H, open(HP, 'w'), separators=(',', ':'))
     print(f"  W: {NW}, H: {NH}, ANKER: {256 + LX}, GROUND: {323 + TY},")
     sw, sh = slip.size
     print(f"  slip: {{ w: {sw}, h: {sh}, piv: {round((KNOOP_X - SLIP_BOX[0]) * ss, 1)},")

@@ -23,6 +23,7 @@ dan erboven.
   per spion, elders 2,5 Amir om zijn plek; tegen iets aan draait hij om. Komt een speler binnen 2,4 Amir, dan blijft hij
   staan, kijkt hem aan en biedt dadels aan (`aanbied`, hooguit om de 9 s). Je speer gaat door hem heen. E binnen 1,7
   Amir laat hem iets zeggen in een tekstwolk (`JAS.zeg`, Engels, uit een knikkerzak), en hij groet of biedt dadels aan.
+  In `eDruk` komt hij als laatste: een wacht, verkoper, deur of speer binnen bereik gaat voor (notities/praatteken.md).
   De wolk staat alleen bij wie E drukte (`jasZegMap`). In een gewoon level (spawn `goed: true`) laat hij zijn masker
   vallen als je binnen 1,3 Amir komt.
 - **De onthulling** (`onthul`, 70 frames op 24 fps): de lach (`sounds/jasusi_lach.mp3`) begint op frame 13, voor iedereen
@@ -173,6 +174,11 @@ Tempo (07-12-2026, de aanval voelde te traag): van de ren tot de treffer 0,9 s (
   dichte poort, `jasPoortTussen`), dan laat hij zijn doel los en valt hij die aan.
 - Is de poort kapot en staat er een rover in het dorp, dan gooien alle vermomde spionnen hun vermomming af
   (**The spies reveal themselves!**) en doen ze mee.
+- **Ingehuurde patrouilles** (21-12-2026, `PATROUILLE`, `patBeschermt`; zie "Meer patrouilles bij de wacht van The Raid" in
+  `notities/multiplayer.md`): in een bewaakte ronde kiest een spion die toeslaat de kooi (zolang de poort staat) of de
+  kalebas, en anders slaat hij niet toe en blijft hij vermomd (`jasToeslaan`, melding **The patrols kept the spies away** als
+  niemand toeslaat). De poort en de deur zijn dan geen doel: `jasRaidDoel` geeft de vlucht (na de kooi, als de kalebas weg is,
+  en voor wie zich laat zien als de poort kapot is). Sandbox: de knop **Patrols** onder Jasusi (spy).
 - Een vermomde spion telt niet mee voor het einde van een ronde (geen `mpSoort`). Een onthulde spion wel: zolang hij leeft
   (saboteren, vechten, stelen) of deze ronde nog toeslaat (`jasKlok`), is de ronde niet om en gaat niemand naar de winkel
   (`jasHoudtRonde`, op verzoek 04-12-2026: hij viel nog aan terwijl het team in de winkel stond). Hij moet dood, of ontsnapt zijn.

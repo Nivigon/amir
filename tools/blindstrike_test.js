@@ -1,0 +1,193 @@
+#!/usr/bin/env node
+// Speelt The Blind Strike (TUT_4) uit met een simpele speler in Chromium, op vaste 60 fps: de blind sweep en de rol-worp op
+// de oefenpop, het reageren, de combo en de proefbandiet, tot onder de toegangspoort door. Meldt per station wanneer de
+// gids verder ging, en wat hij riep. FOUT als hij ergens langer dan 60 s blijft hangen, of bij een fout in de console.
+//   node tools/blindstrike_test.js               uitspelen
+//   node tools/blindstrike_test.js --shots map   bij elk nieuw station (en bij de proef) een schermafdruk
+//   node tools/blindstrike_test.js --fout        bij de proef eerst een gewone steek en een rol-worp zonder stof (moet afketsen)
+//   node tools/blindstrike_test.js --debug       elke seconde de stand
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const { chromium } = require('playwright');
+
+const ROOT = path.dirname(__dirname);
+const args = process.argv.slice(2);
+const SHOTS = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png',
+                '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.css': 'text/css' };
+function server(){
+  return new Promise(ok => {
+    const s = http.createServer((req, res) => {
+      const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+      if (!p.startsWith(ROOT)){ res.writeHead(403); res.end(); return; }
+      fs.readFile(p, (err, data) => {
+        if (err){ res.writeHead(404); res.end(); return; }
+        res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' });
+        res.end(data);
+      });
+    });
+    s.listen(0, '127.0.0.1', () => ok(s));
+  });
+}
+
+// draait in de pagina: elk beeld een beslissing, als een speler met toetsen. Een `reeks` is een rij [beelden, toets, neer]
+function speler(opties){
+  const B = window.__tt = { log: [], klaar: false, fout: null, t: 0, shot: 0, station: -1, faal: '' };
+  // F staat niet in keys (het spel houdt zelf atkKeyHeld bij): die altijd echt indrukken en loslaten
+  const toets = (k, neer) => { if (k !== 'f' && !!keys[k] === neer) return; dispatchEvent(new KeyboardEvent(neer ? 'keydown' : 'keyup', { key: k })); };
+  const tik = k => { dispatchEvent(new KeyboardEvent('keydown', { key: k })); dispatchEvent(new KeyboardEvent('keyup', { key: k })); };
+  const los = () => { for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowDown']) toets(k, false); };
+  let reeks = [], wacht = 0;
+  // de blind sweep: bukken, F vasthouden (langer dan STOF.houdT), los
+  const stof = () => { los(); reeks = [[4, 'ArrowDown', true], [24, 'f', true], [2, 'f', false], [40, 'ArrowDown', false]]; };   // F na 4 beelden bukken, 24 vast
+  // de rol-worp: V, en halverwege de rol F (vanaf rolframe 13)
+  const rolWorp = () => { los(); reeks = [[30, 'v', 'tik'], [1, 'f', 'tik'], [70, null]]; };   // F een halve seconde na V
+  const steek = () => { los(); reeks = [[1, 'f', 'tik'], [30, null]]; };
+  // naar een plek lopen; true als hij er is (en dan naar links kijkt). Een reeks drukt de toets aan het begin van zijn stap
+  // en wacht dan zoveel beelden
+  // altijd van rechts aankomen, dan kijkt hij vanzelf naar links (naar de pop en de bandiet): staat hij links van de
+  // plek, dan eerst voorbij naar rechts en terug, anders draait hij om en om op zijn plek
+  let terug = false;
+  const naar = (x, marge) => {
+    marge = marge || 40;
+    if (terug || world < x - marge){ terug = world < x + 80; toets('ArrowLeft', false); toets('ArrowRight', terug); if (terug) return false; }
+    if (world > x + marge){ toets('ArrowRight', false); toets('ArrowLeft', true); return false; }
+    toets('ArrowLeft', false); toets('ArrowRight', false);
+    if (facing > 0){ tik('ArrowLeft'); wacht = 2; return false; }
+    return true;
+  };
+  const st0proef = () => { const st = mentorStation(); return st && st.proef; };
+  window.__ttStap = () => {
+    if (B.klaar || laadWacht || !running) return;
+    B.t += 1 / 60;
+    if (won){ B.log.push(['gewonnen', B.t.toFixed(1)]); B.klaar = true; return; }
+    if (B.t > 600){ B.fout = 'te lang'; B.klaar = true; return; }
+    const m = mentor;
+    if (!m || !m.spoor) return;
+    if (m.i !== B.station){ B.station = m.i; B.sindsT = B.t; B.log.push(['station', m.i, B.t.toFixed(1), Math.round(world)]); B.shot++; }
+    if (m.faalT > 0 && m.faal !== B.faal){ B.faal = m.faal; B.log.push(['gids', B.t.toFixed(1), m.faal]); }
+    if (m.faalT <= 0) B.faal = '';
+    const ban = bandieten.find(b => b.proef);
+    if (opties.debug && Math.round(B.t * 60) % 60 === 0) B.log.push(['dbg', B.t.toFixed(0), Math.round(world), m.i, m.fase, JSON.stringify(m.eis), spear, spearX && Math.round(spearX), stofKoel.toFixed(1), m.rf && m.rf.fase, m.cb && m.cb.fase, ban && (ban.state + '@' + Math.round(ban.x) + ' blind ' + (ban.verblind || 0).toFixed(1)), Object.keys(keys).filter(k => keys[k]).join('+'), 'vast ' + amirVast(), 'stofA ' + !!stofA, 'rol ' + !!rol + '/' + !!rolW, 'reeks ' + reeks.length, 'wacht ' + wacht, 'face ' + facing, 'atk ' + atkKeyHeld, 'thr ' + !!thr, 'duck ' + duckT.toFixed(1), 'zh ' + !!zwaaiHoud, 'hurt ' + hurt]);
+    if (opties.debug && st0proef() && jav && jav.rol && Math.round(B.t * 60) % 3 === 0) B.log.push(['jav', B.t.toFixed(2), Math.round(jav.x), Math.round(jav.h), jav.state, Math.round(world), ban && Math.round(ban.x), ban && ban.state, ban && (ban.verblind || 0).toFixed(2), ban && ban.inv]);
+    if (B.t - B.sindsT > 60){ B.fout = 'vast in station ' + m.i + ' fase ' + m.fase + ' op x ' + Math.round(world); B.klaar = true; return; }
+    if (reeks.length){                                  // een reeks toetsen afwerken
+      const r = reeks[0];
+      if (!r.gedaan){ r.gedaan = true; if (r[1]) { if (r[2] === 'tik') tik(r[1]); else toets(r[1], r[2]); } }
+      if (--r[0] <= 0) reeks.shift();
+      return;
+    }
+    if (wacht > 0){ wacht--; return; }
+    const st = mentorStation();
+    if (!st) return;
+    // de speer oprapen
+    // ligt de speer achter de bandiet en staat hij dichtbij: rol langs hem heen (een rol gaat door hem heen)
+    if (!spear && spearX != null && st.proef && ban && ban.state !== 'dood' && Math.sign(spearX - world) === Math.sign(ban.x - world)
+        && Math.abs(ban.x - world) < 260 && Math.abs(spearX - world) > Math.abs(ban.x - world) && !rol){
+      const k = spearX < world ? 'ArrowLeft' : 'ArrowRight';
+      los(); reeks = [[2, k, true], [40, 'v', 'tik'], [1, k, false]]; return;
+    }
+    if (!spear && spearX != null){
+      if (Math.abs(world - spearX) > 20){ toets(world > spearX ? 'ArrowLeft' : 'ArrowRight', true); toets(world > spearX ? 'ArrowRight' : 'ArrowLeft', false); return; }
+      los(); tik('e'); wacht = 30; return;
+    }
+    const pop = rolDoelen.find(d => d.pop);
+    const wachtend = m.fase === 'wacht' && m.deel >= mentorDelen(st).length - 1;
+    if (pop && wachtend && spear && stofKoel <= 0 && st.eis === 'popStof'){ if (naar(pop.x + 330)) stof(); return; }
+    if (pop && wachtend && st.eis === 'rol' && !m.eis.rol){ if (naar(pop.x + 560)) { los(); reeks = [[60, 'v', 'tik']]; } return; }
+    if (pop && wachtend && spear && st.eis === 'popRol' && !m.eis.popRol){ if (naar(pop.x + 560)) rolWorp(); return; }
+    // de perfecte worp: F op het tikje voor de landing (rolframe 21 t/m 23, dus 0,63 tot 0,72 s na V); met --fout eerst
+    // een keer te vroeg en een keer goed maar niet perfect, om de antwoorden van de gids te zien
+    if (pop && wachtend && spear && st.eis === 'popPerfect'){
+      if (!naar(pop.x + 560)) return;
+      const n = B.perfectN = (B.perfectN || 0) + 1;
+      const tel = opties.fout && n === 1 ? 8 : opties.fout && n === 2 ? 30 : 40;
+      B.log.push(['perfect: F na ' + tel + ' beelden', B.t.toFixed(1)]);
+      los(); reeks = [[tel, 'v', 'tik'], [1, 'f', 'tik'], [70, null]]; return;
+    }
+    if (pop && st.reflex && m.rf && spear){
+      if (m.rf.fase === 'roep'){ if (naar(pop.x + 400, 30)) { if (m.rf.roep === 'stof') stof(); else rolWorp(); } return; }
+      naar(pop.x + 400); return;
+    }
+    if (pop && st.combo && m.cb && spear && m.deel >= mentorDelen(st).length - 1){
+      if (m.cb.fase === 'wacht' && stofKoel <= 0){ if (naar((pop.x0 != null ? pop.x0 : pop.x) + 380, 25) && (!pop.heen || Math.abs(pop.x - world) < 410)) stof(); return; }
+      if (m.cb.fase === 'open'){                       // meteen rollen vanaf de plek, zoals een mens het doet
+        const d = world - pop.x;                         // eerst een paar stappen terug: de rol neemt je 340 px mee
+        if (d < 470){ toets('ArrowLeft', false); toets('ArrowRight', true); return; }
+        // links vasthouden en dan V: de rol gaat naar links, ook als hij nog naar rechts keek
+        B.log.push(['combo: rol-worp', B.t.toFixed(1), Math.round(world - pop.x)]);
+        los(); reeks = [[2, 'ArrowLeft', true], [30, 'v', 'tik'], [1, 'f', 'tik'], [1, 'ArrowLeft', false], [70, null]]; return;
+      }
+      naar((pop.x0 != null ? pop.x0 : pop.x) + 380); return;
+    }
+    // de proef: de bandiet komt; stof zodra hij dichtbij is en je aankijkt, dan de rol-worp terwijl hij blind is
+    if (st.proef && ban && ban.state !== 'dood' && m.proefWakker){
+      const d = world - ban.x;
+      if (opties.fout && !B.foutGedaan && spear && d < 220 && d > 0){ B.foutGedaan = 1; B.log.push(['proef: steek', B.t.toFixed(1)]); steek(); return; }
+      if (opties.fout && B.foutGedaan === 1 && spear && d > 450 && d < 700){ B.foutGedaan = 2; B.log.push(['proef: rol-worp zonder stof', B.t.toFixed(1)]); rolWorp(); return; }
+      if (!spear) return;                               // hij ligt ergens: eerst oprapen (hierboven, als de bandiet niet te dichtbij is)
+      if (ban.verblind > 0){
+        // blind dwaalt hij heen en weer (stofDwaal); komt hij jouw kant op, dan meer afstand, anders rol je erlangs
+        // (binnen STOF.dwaalBreed rond vbThuis): rol van ver genoeg, anders rol je erlangs
+        if (world - (ban.vbThuis != null ? ban.vbThuis : ban.x) < 600){ toets('ArrowLeft', false); toets('ArrowRight', true); return; }
+        B.log.push(['proef: rol-worp', B.t.toFixed(1), Math.round(d)]);
+        los(); reeks = [[2, 'ArrowLeft', true], [30, 'v', 'tik'], [1, 'f', 'tik'], [1, 'ArrowLeft', false], [70, null]];
+        return;
+      }
+      if (Math.sign(ban.x - world) !== facing && Math.abs(d) < 400){ los(); reeks = [[3, ban.x < world ? 'ArrowLeft' : 'ArrowRight', true], [1, ban.x < world ? 'ArrowLeft' : 'ArrowRight', false]]; return; }   // eerst naar hem toe kijken
+      if (stofKoel <= 0 && d > 80 && d < 380 && ban.face > 0){ B.log.push(['proef: stof', B.t.toFixed(1), Math.round(d)]); stof(); return; }
+      los(); return;
+    }
+    // naar de gids, tot net achter hem; aan het eind door de poort
+    if (st.proef && !m.proefWakker){ naar(mentorX() + 150, 30); return; }
+    const doel = st.vrij ? world : mentorX() + 150;
+    if (m.i === m.def.stations.length - 1 || m.fase === 'klaar' || (st.proef && m.fase === 'ok')){ toets('ArrowRight', false); toets('ArrowLeft', toegangSt.open >= TOEGANG.open); return; }
+    if (world > doel + 10) toets('ArrowLeft', true); else toets('ArrowLeft', false);
+  };
+}
+
+(async () => {
+  const srv = await server();
+  const url = 'http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html';
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const fouten = [];
+  page.on('pageerror', e => fouten.push('pagina: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/ERR_TUNNEL|ERR_NAME|ERR_INTERNET/.test(m.text())) fouten.push('console: ' + m.text()); });
+  page.on('response', r => { if (r.status() === 404) fouten.push('404: ' + r.url()); });
+  await page.addInitScript(() => {
+    let vt = 1000;
+    window.requestAnimationFrame = cb => setTimeout(() => {
+      vt += 1000 / 60; cb(vt);
+      if (window.__ttStap){ try { window.__ttStap(); } catch (e){ console.error('blindstrike_test: ' + e.message); } }
+    }, 0);
+  });
+  await page.goto(url);
+  await page.waitForFunction(() => typeof setLevel === 'function' && typeof TUT_LEVELS !== 'undefined');
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => { setLevel(TUT_LEVELS.indexOf(TUT_4), TUT_LEVELS); runReset(); beginPlay('normal'); });
+  await page.waitForTimeout(800);
+  await page.evaluate(speler, { debug: args.includes('--debug'), fout: args.includes('--fout') });
+  if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+  let shot = 0;
+  for (;;){
+    await page.waitForTimeout(300);
+    const s = await page.evaluate(() => ({ k: window.__tt.klaar, n: window.__tt.shot }));
+    if (SHOTS && s.n > shot){
+      shot = s.n;
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: path.join(SHOTS, 'blind_' + String(shot).padStart(2, '0') + '.png') });
+    }
+    if (s.k) break;
+  }
+  const B = await page.evaluate(() => window.__tt);
+  for (const r of B.log) console.log(r.join('\t'));
+  for (const f of fouten) console.log('FOUT ' + f);
+  if (B.fout) console.log('FOUT: ' + B.fout);
+  else if (!fouten.length) console.log('OK: uitgespeeld in ' + B.t.toFixed(1) + ' s');
+  await browser.close(); srv.close();
+  process.exit(B.fout || fouten.length ? 1 : 0);
+})();

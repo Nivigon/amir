@@ -24,6 +24,7 @@ Waar die elkaar tegenspreken, geldt de nieuwste afspraak; wat verouderd is staat
 - Speeranimaties altijd in de Mkuki-skin (zie notities/personages.md). Controleer de outfit voor elke generatie.
 - Claude maakt Grok-voorstellen zelf in Toms Chrome; Tom de prompt geven is alleen de terugvaloptie.
 - Goedgekeurde beelden: stuur Tom de link naar de Grok-pagina; hij downloadt het origineel naar `bron/` (regel 18).
+  Zet het goedgekeurde beeld ook in `notities/licentielog.md` (regel 21).
 - Grote ontwerpresultaten één beeld per bestand tonen, niet verkleind op een contactblad.
 - Eerst laten zien, dan pas de repo in (Tom, 14-12-2026): voorstellen (beelden, contactbladen, gifjes) eerst in de chat,
   en pas na Toms akkoord bronnen uploaden, committen of live zetten.
@@ -53,6 +54,30 @@ Waar die elkaar tegenspreken, geldt de nieuwste afspraak; wat verouderd is staat
   (`tools/<naam>_kleur.py`) ze later omkleurt. Nooit magenta in het personage.
 - Canvas met marge voor extra stukken (hoofddeksel, wapen, speer in het lijk), en uitbreidbare metadata per frame.
 - Een variant is een map naast de basis (zoals `hyena_wit` naast `hyena`).
+
+## Items (stijlvoorbeelden)
+
+Vaste stijlvoorbeelden voor elk nieuw item in Grok (Tom, 20-12-2026), tenzij Tom iets anders zegt:
+
+- `items/potions/hppotion.png`: de kalebas. Maatstaf voor eenvoud: duidelijke donkere lijn, warme kleur, weinig detail.
+- `items/kivuli/sack_o_bones.png`: stof, bot en touw. Maatstaf voor hoeveel detail er mag zijn.
+- `items/buit/kovu_icoon.png`: hout, leer, metaal en tand. Maatstaf voor wapens en dure materialen.
+
+Geef ze samen mee op een wit vel met "use exactly their art style ... but do not copy their shapes". Geef bij een reeks
+(zeldzaam, episch, legendarisch) iedere ronde opnieuw deze drie mee, niet het resultaat van de vorige ronde: anders schuift
+de stijl per ronde verder weg (gebeurd bij de amuletten van Shani, 19-12-2026).
+
+Elk nieuw item gaat door `tools/stijlcheck.py` (met `--plaat`, en `--reeks` bij een reeks) voordat Tom het ziet; zie
+`notities/tools.md`. Promptregels die werken (tassen, 20-12-2026, Grok 7981c4b7-e3b6-4cd2-8d83-ffdad389b07f): "a clear thick
+dark outline around every shape, calm flat painted areas ... a slightly stylised hand-painted game look, NOT realistic, no fur
+or hair texture, no fine leather grain", "no metal buckles, no rings, no zippers", "strictly flat front view" en per item
+een eigen hoofdkleur. Zonder die zinnen kwamen de tassen realistisch, schuin en allemaal hetzelfde bruin.
+
+Wat de items gemeen hebben (analyse van alle 39 items, 20-12-2026): geschilderd, donkere contourlijn, warme aardse kleuren,
+zachte schaduw, middelmatig detail, recht van voren, geen gloed tenzij het magisch is. Bewust anders en geen voorbeeld:
+de upgrade-iconen van de winkel (`leven`, `pfmerk`, `pfwond`, `pfzweep`, `tas`: plat en fel, het zijn knoppen), en
+uitschieters in stijl: de Bennu-veren (roze gloed, geen lijn), `bommer.png` (cartoonbom), `leeuw_medaillon.png` en
+`briefje.png` (plat, grafisch).
 
 ## Technisch
 

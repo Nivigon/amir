@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>Amulet dragen: proef</title>
+<style>body{background:#cdccae;font:14px sans-serif;margin:12px}canvas{background:#d6d5ba;margin:2px}label{margin-right:12px}h3{margin:14px 0 4px}</style>
+<p><label>Beeld <select id="b"><option>slang<option>schorpioen</select></label><label><input type="checkbox" id="z" checked> amulet</label><label>Set <select id="s"></select></label></p>
+<div id="uit"></div>
+<script src="teken.js"></script>
+<script>
+const B = '../../../karakters/amir/', ims = {};
+const laad = p => ims[p] || (ims[p] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = B + p; }));
+const js = p => fetch(B + p).then(r => r.json());
+const doek = (W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+let D, L, lijst;
+async function frame(sl, beeld, aan){           // het frame zoals het spel het moet tekenen (Mkuki met de gewone speer)
+  const d = aan && D.frames[sl], mk = lijst.has(sl + '.png'), los = mk && L.frames[sl + '.png'], w = await laad('amulet/' + beeld + '.png');
+  const m = d && d.m ? await laad('amulet/masker/' + sl + '.png') : null, b = 'mkuki_spel/' + sl;
+  if (!los){ const im = await laad(sl + '.png'), c = doek(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    if (d){ g.globalCompositeOperation = d.l === 'a' ? 'destination-over' : 'source-over'; g.drawImage(amuletLaag(doek(1, 1), c.width, c.height, d, w, m), 0, 0); } return c; }
+  const lijf = await laad(b + '_lijf.png'), W = lijf.width, H = lijf.height, c = doek(W, H), g = c.getContext('2d');
+  const boven = los.b ? await laad(b + '_boven.png') : null, sm = los.m ? await laad(b + '_sm.png') : null;
+  let voor = null, achter = null;
+  if (los.s){ const s = los.s, sp = await laad('mkuki_spel/bron/amirspeer_' + s.a + '.png'), v = doek(W, H), q = v.getContext('2d'), sw = s.w * W, sh = sw * L.hoeken[s.a].asp;
+    q.translate(s.cx * W, s.cy * H); q.rotate(s.r * Math.PI / 180); if (s.f) q.scale(-1, 1); q.drawImage(sp, -sw / 2, -sh / 2, sw, sh); q.setTransform(1, 0, 0, 1, 0, 0);
+    if (sm){ const mm = k => { const t = doek(W, H), e = t.getContext('2d'); e.drawImage(sm, 0, 0); const i = e.getImageData(0, 0, W, H); for (let j = 0; j < i.data.length; j += 4) i.data[j + 3] = i.data[j + k]; e.putImageData(i, 0, 0); return t; };
+      const a = mm(1); q.globalCompositeOperation = 'destination-out'; q.drawImage(mm(0), 0, 0); achter = doek(W, H); const r = achter.getContext('2d'); r.drawImage(v, 0, 0); r.globalCompositeOperation = 'destination-in'; r.drawImage(a, 0, 0); q.drawImage(a, 0, 0); }
+    if (s.b){ if (achter) achter.getContext('2d').drawImage(v, 0, 0); else achter = v; } else voor = v; }
+  const am = d ? amuletLaag(doek(1, 1), W, H, d, w, m) : null;
+  if (achter) g.drawImage(achter, 0, 0);
+  g.drawImage(lijf, 0, 0); if (d && d.z) g.drawImage(await laad(b + '_gesp.png'), 0, 0);
+  if (d && d.l === 'o') g.drawImage(am, 0, 0);
+  if (voor) g.drawImage(voor, 0, 0); if (boven) g.drawImage(boven, 0, 0);
+  if (d && d.l !== 'o'){ g.globalCompositeOperation = d.l === 'a' ? 'destination-over' : 'source-over'; g.drawImage(am, 0, 0); }
+  return c;
+}
+async function toon(){ const u = document.getElementById('uit'); u.innerHTML = '';
+  for (const sl of Object.keys(D.frames).filter(k => k.slice(0, k.lastIndexOf('/')) === s.value)){ const c = await frame(sl, b.value, z.checked); c.title = sl; c.style.height = '260px'; u.append(c); } }
+const klaar = Promise.all([js('amulet/amulet.json'), js('mkuki_spel/los.json'), js('mkuki_spel/lijst.json')]).then(([a, l, x]) => { D = a; L = l; lijst = new Set(x);
+  for (const m of new Set(Object.keys(D.frames).map(k => k.slice(0, k.lastIndexOf('/'))))) s.add(new Option(m)); for (const e of [s, b, z]) e.onchange = toon; if (!location.hash) toon(); });
+</script>

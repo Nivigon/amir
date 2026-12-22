@@ -12,18 +12,26 @@ zijpaneel (`wkKoop`, `WK_INFO`) is weg; de tekening van het flesje staat nu in `
 
 ## De inventory
 
-`invMax()` plekken: standaard `TAS.start` (2), en in de winkel van Co-op en het Duel koop je er per stuk een bij
-(**Bigger bag**, `MPC_WINKEL` 'tas', de teller `K.tas`, prijzen `TAS.prijs`) tot `TAS.max` (8). Het symbool
-(`items/winkel/tas.png`, een buidel met een plusje) is tijdelijk. Een plek per ding: eerst de kalebassen
+`invMax()` plekken: de plekken van je tas (`TASSEN`, `K.tas`): zonder tas `TAS.start` (2), in de winkel van Co-op en het
+Duel koop je op volgorde de Cloth Bundle (4), Ochre Pouch (6) en Trader's Sack (8), en het Hunter's Pack (10) en het Caravan Pack (12) zijn een drop:
+zie `notities/tassen.md`. Het tasscherm is de opengeklapte tas (`tasKolommen`: per tas 4, 3, 5, 5 of 4 naast elkaar) met de
+uitrusting in het paneel ernaast (`INV_UITRUST`: de tas en een leeg amuletvak). Een plek per ding: eerst de kalebassen
 (`hppotionCarry`), dan het gif (`gifCarry`), dan de spullen van Kivuli (`islotLijst`); `invGebruikt()` telt ze.
-Undo of verkopen van een tasplek kan alleen als die plek leeg is. `invVol()` is de enige check op ruimte: het oprapen van een kalebas, de winkel en de sandbox gebruiken
+Undo van een tas kan alleen als alles in de vorige tas past. `invVol()` is de enige check op ruimte: het oprapen van een kalebas, de winkel en de sandbox gebruiken
 hem allemaal. I of het tasje in de HUD (`#invknop`) opent hem (`invUIOpen`), het spel staat dan stil (`paused`), en
-Escape, I of Verder sluit hem. Klik op een vak voor de uitleg (`INV_DING`) en de knop: Drinken (`drinkHppotion(true)`,
-mag ook als het spel stilstaat) of Op speren smeren (`gifSmeer`). Het tasje krijgt een groene rand zolang de speren
+Escape, I of Close sluit hem. Alleen tijdens de auto-run loopt het spel door (`invLoop`, zie hieronder). Klik op een vak voor de uitleg (`INV_DING`) en de knop: Drink (`drinkHppotion(true)`,
+mag ook als het spel stilstaat) of Smear on spears (`gifSmeer`). Het tasje krijgt een groene rand zolang de speren
 gif hebben.
 
-**Het gif in een slot (03-12-2026, op verzoek).** Bij het gif in de inventory staan ook **Slot R** en **Slot T**
-(`islotKnopT`, `#invslotr`): dan zit het gif in een itemslot naast de spullen van Kivuli (`islot` bevat `'gif'`). R of T
+**De tas tijdens de auto-run (22-12-2026).** Loopt de auto-run (`autoRen`) als je de tas opent, dan blijft `paused` uit en
+rent Amir door (`invLoop`); een sprint blijft ook. De tas staat dan kleiner bovenin, zonder waas (`#invui.loop`). Pijl omhoog
+springt, N, links of rechts stopt de auto-run (`invLoopToets`). `invLoopStap` (elk beeld, vanuit `autoRenStap`) kijkt wat er
+gebeurt: is de auto-run gestopt (ook door een treffer), dan staat het spel stil zoals altijd bij een open tas; ga je dood of
+komt er een ander scherm (pauze, winkel), dan gaat de tas dicht. Raap je onderweg iets op, dan blijft de keuze bij hetzelfde
+ding (`invKeusSoort`). Test: `tools/tas_autorun_test.js`.
+
+**Het gif in een slot (03-12-2026, op verzoek).** Het gif kan in een itemvakje (1, 2 of 3; tot 21-12-2026 R of T) met Put in
+quick slot, de toets of slepen (`invSlotKnop`, `islotKoppel`): dan zit het gif naast de spullen van Kivuli (`islot` bevat `'gif'`). Die toets
 smeert het op de speren (`islotToets`, `gifSmeer`), en is het gif op de speren op (`gifHits` naar 0, ook na `gifOp` van de
 host), dan smeert het spel vanzelf een nieuw gif uit de tas met de melding "Fresh poison from your bag" (`gifSlotNa`). Het
 slot blijft staan als de tas leeg is (het vak wordt dof met 0), zodat een gekocht of gevonden gif meteen weer klaarstaat.

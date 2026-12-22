@@ -23,7 +23,7 @@ sprong (met het plafond en het water erbij), decor boven een ravijn met dezelfde
 een sprong, een richel, een kei, de rijzende grond of een sprong van een buurterras over een dodelijk gat te halen is, of de klif achter de fakkels staat, alles
 rond een gang onder de grond (zie "hoogteverschil onder de grond"), of er na een rune een doornbos voor het
 volgende skelet staat (`speer na een rune`), en met `valschade` of Amir
-de vallen langs de route overleeft.
+de vallen langs de route overleeft. Daarnaast kijkt het of elk konvooi van The Heist (`HEIST.puzzels`) minstens twee hyena's aan de dissel heeft (een plek in `KV.trekZone`), anders FOUT (`heist_trekkers`; ook met het filter `heist`).
 
 **De sprong.** `JUMP_V` en `GRAVITY` geven op papier 208, maar het spel rekent per beeld (eerst
 de zwaartekracht, dan de hoogte), en dan komt hij lager uit: op 60 beelden per seconde 200, op het
@@ -229,6 +229,13 @@ node tools/stadlucht.js level.json         een level uit de Maker (Spel-JSON)
 node tools/stadlucht.js --schermen 1280x720
 ```
 
+## Martine meten: tools/martine_meet.js
+
+Speelt de quest van Martine in Test 111 als designer en meet per stuk de beeldtijd, de beelden boven 50 ms, de filters die
+de F9-meter slow noemt en haar geheugen; daarna een ander level (haar geheugen moet dan 0 zijn). `--dood` sterft in de
+droom, `--basis` meet dezelfde kelder zonder haar, `--shots map` schermafdrukken. Uitleg en de laatste getallen:
+`notities/martine.md`. Haar loopsnelheid per beeld meet `tools/martine_voet.py` (zie `notities/assets.md`).
+
 ## De rooktest: tools/rooktest.js
 
 Laadt het spel een keer in Chromium en speelt elk level uit de testreeksen een paar seconden (naar links, sprintend,
@@ -241,6 +248,40 @@ node tools/rooktest.js                 alle testreeksen
 node tools/rooktest.js "Stad"          alleen de levels waarvan de naam dit bevat
 node tools/rooktest.js --duur 12       zoveel seconden per level (standaard 8)
 ```
+
+## The Blind Strike uitspelen: tools/blindstrike_test.js
+
+Speelt de tutorial The Blind Strike (TUT_4) uit met een simpele speler in Chromium, op vaste 60 fps: de blind sweep en
+de rol-worp op de oefenpop, het reageren op de roep van de gids, de combo en de proefbandiet, tot onder de toegangspoort
+door. Meldt per station wanneer de gids verder ging en wat hij riep. FOUT als hij ergens 60 s blijft hangen, of bij een
+fout in de console of een 404. Draai hem na een wijziging aan de rol, de rol-worp, de stofveeg of de bandiet.
+
+```
+node tools/blindstrike_test.js               uitspelen
+node tools/blindstrike_test.js --fout        bij de proef eerst een steek en een rol-worp zonder stof (moeten afketsen)
+node tools/blindstrike_test.js --shots map   een schermafdruk bij elk station
+node tools/blindstrike_test.js --debug       elke seconde de stand
+```
+
+## Andre spelen nakijken: tools/andre_test.js
+
+`node tools/andre_test.js [uitmap]` (standaard `/tmp/andre`) start Stad 19, kijkt of Amir zonder de knop gewoon loopt,
+kiest Play as Andre en speelt elke animatie via de toetsen (lopen, rennen, pak heen en terug, de vier acties, de duw met
+`rootX`, de korte en de hoge sprong, met de wapens in de hand en op de rug en uit het rennen, met een grens op hoe lang
+de afzet en de landing duren, en welke geluiden er klinken), de testhulp (P, punt, [ ]) en terug naar Amir, en daarna Test 112 (meteen Andre, geen arenameester, de legenda), met
+schermafdrukken.
+Meldt OK of FOUT per stap en elke 404. Zie "MVP in de arena" in `notities/andre.md`.
+
+## De arena met twee lagen: tools/bres_test.js
+
+`node tools/bres_test.js [uitmap] [--deel klim|1|1k|2|2k|zak]` speelt Stad 19 met echte toetsen: de knoppen Breach en Rubble, via de
+richels omhoog, over de looprand, door de bres omlaag, er rennend overheen, en de knikkerzak. De delen mogen naast elkaar draaien. In
+Co-op: `node tools/mptest.js --arena --lagen --spelers 2 --cb`. Zie "Twee lagen" in `notities/multiplayer.md`.
+
+## Andre opnieuw bakken: tools/andre_bak.js
+
+`node tools/andre_bak.js controle` kijkt of de tool de frames van Andre nog precies zo bakt; `node tools/andre_bak.js [uitmap]`
+bakt `renA` (lijf groter) en `sprV` (sprong met de wapens op de rug) uit de losse lagen. Zie "Opnieuw bakken" in `notities/andre.md`.
 
 ## De GPU-crashtest: tools/gpu_crash_test.js
 
@@ -276,4 +317,28 @@ FOUT: een verwijzing naar een notitie die niet bestaat (een notitie op een ander
 branch op dezelfde regel), een em-dash, of een CLAUDE.md van meer dan 130 regels. LET OP: een codenaam uit de index die
 niet meer in de code staat, een notitie waar geen overzicht naar verwijst, of code die veranderde zonder CLAUDE.md,
 README.md of notities/. Dezelfde check draait als Stop-hook van Claude Code (`--hook`) en bij elke pull request op GitHub.
+
+## Het amulet om Amirs hals: tools/amulet_dragen_test.js
+`node tools/amulet_dragen_test.js [map] [frames,mkuki,stokken]` (zo'n 80 s, alles tegelijk): elk van de 665 frames uit het spel naast de
+proefpagina (0 px verschil), de gloed nooit over een arm of stok, elke outfit en winkelstok, en in de sandbox Equip, Take off, alle standen
+en bewegingen, versteend, de val en geen trage filters. Samen: `node tools/mptest.js --amuletdragen --stokken gast --spelers 2`.
+Draai `mptest.js` niet naast twee andere proeven: dan komen plaatjes te laat binnen (504 uit `sw.js`) en is het potje zo voorbij.
+
+## Past een item in de stijl: tools/stijlcheck.py
+
+Meet een nieuw item (of een Grok-vel op wit met `--los`) en legt het naast de kernfamilie van items
+(`KERN` in het script): de contourlijn, verzadiging, warmte, rustige vlakken en contrast. Per meting de plek binnen de
+familie (0 = het laagste kernitem, 1 = het hoogste) en "ok" of een woord als "te kaal" of "te warm". `--reeks` waarschuwt
+als de items van een reeks (tassen, amuletten) dezelfde hoofdkleur hebben; `--plaat` maakt het plaatje met de drie vaste
+stijlvoorbeelden boven en het nieuwe eronder.
+
+```
+python3 tools/stijlcheck.py nieuw.png --plaat check.png
+python3 tools/stijlcheck.py grok_vel.jpg --los --reeks --plaat check.png
+python3 tools/stijlcheck.py --familie items/bommer/bommer.png     toont ook het bereik van de familie
+```
+
+Wat het vangt en wat niet (getest 20-12-2026): de platte winkelknoppen, de cartoonbom en het platte leeuwenmedaillon
+vallen eruit; de roze Bennu-veren en de eerste, te realistische tassen voor Shani komen er wel door. Modern, schuin of
+fijne bontharen ziet het niet: bekijk dus altijd ook het plaatje. Het oordeel is een hulp, geen poort.
 

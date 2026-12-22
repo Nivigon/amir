@@ -897,7 +897,7 @@ def velden(lv, sp):
         if o.get('k') not in sp.NPCS:
             yield fout(o.get('x'), "npc '%s' staat niet in NPCS en wordt weggelaten" % o.get('k'))
     for o in lv.d.get('spawns') or []:
-        if o.get('k') not in ('groen', 'zwart', 'knock', 'scorp', 'panter', 'hyenas', 'fosfor', 'bandiet', 'kooiman', 'schildman', 'kruisboogbandiet', 'zweepman', 'reinier', 'reina', 'jasusi'):
+        if o.get('k') not in ('groen', 'zwart', 'knock', 'scorp', 'panter', 'hyenas', 'fosfor', 'bandiet', 'kooiman', 'schildman', 'kruisboogbandiet', 'zweepman', 'reinier', 'reina', 'jasusi', 'wachtv'):
             yield fout(o.get('x'), "vijand '%s' bestaat niet: het spel maakt er een groene slang van" % o.get('k'))
     gs = lv.d.get('grondSoort')
     if gs is not None:
@@ -939,8 +939,6 @@ def velden(lv, sp):
 @regel('einde')
 def einde(lv, sp):
     """Het level moet uit te spelen zijn, en de klif staat achter de fakkels."""
-    if lv.d.get('apenArena'):
-        return                        # de arena van goudaapjes eindigt niet: oneindig tot je dood bent
     if lv.d.get('bandArena'):
         return                        # de bandiet-arena speelt uit als de hele garde verslagen is (winLevel), geen fakkels
     if lv.d.get('straten'):
@@ -955,6 +953,8 @@ def einde(lv, sp):
         return                        # het kelderluik: het luik vliegt open en E bij de kelder speelt het level uit (kelderUit, winLevel), geen fakkels
     if lv.d.get('eindDeur') and lv.d.get('stad'):
         return                        # de einddeur: E voor die deur op een verdieping speelt het level uit (eindDeurUit, winLevel), geen fakkels; de regel 'deuren' kijkt of je er kunt staan
+    if lv.d.get('toegang'):
+        return                        # de toegangspoort (The Blind Strike): onder de boog door speelt het level uit (toegangStap, winLevel), geen fakkels
     if any(x.get('aanvoerder') and x.get('k') == 'bandiet' for x in (lv.d.get('spawns') or [])):
         return                        # de aanvoerder: zijn dood speelt het level uit, of opent de eindpoort en E onder de boog (zie "de aanvoerder"), geen fakkels
     if lv.d.get('geenEinde'):
@@ -2317,6 +2317,30 @@ def lees_levels(bron):
     return uit
 
 
+def heist_trekkers(bron):
+    """The Heist en de karavaanrondes op Ishmul: elk konvooi in HEIST.puzzels heeft minstens twee hyena's die de kar
+    trekken, dat is een hyena met een plek in KV.trekZone (kvTrekt). Een hyena achter de kar trekt niet: zonder twee
+    trekkers rijdt de kar zonder hyena's ervoor (op verzoek van Tom, 17-12-2026)."""
+    m = re.search(r'trekZone: \[(-?[\d.]+), (-?[\d.]+)\]', bron.src)
+    if not m:
+        return ['  FOUT    KV.trekZone niet gevonden']
+    lo, hi = float(m[1]), float(m[2])
+    blok = bron.src[bron.src.find('const HEIST = {'):]
+    blok = blok[blok.find('puzzels: ['):blok.find('\n  ],')]
+    uit = []
+    for l in blok.split('\n'):
+        k = re.search(r"\{ id: '(\w+)', n: \d+, naam: '([^']*)', .*?leden: (\[.*?\]\]),", l)
+        if not k:
+            continue
+        hy = [float(p) for s, p in re.findall(r"\['(\w+)', (-?[\d.]+)\]", k[3]) if s == 'hyena']
+        trek = [p for p in hy if lo <= p <= hi]
+        if len(trek) < 2:
+            uit.append("  FOUT    %-4s %s: %d hyena('s) aan de dissel (plek tussen %s en %s), minstens 2 nodig; "
+                       "achter de kar: %s" % (k[1], k[2], len(trek), lo, hi,
+                                               ', '.join(str(p) for p in hy if p not in trek) or 'geen'))
+    return uit
+
+
 def main(argv):
     hoog, formaat, uitgebreid, filters, breed, bestanden = 720, 25, False, [], None, []
     i = 0
@@ -2372,6 +2396,12 @@ def main(argv):
         for rnaam, m in meldingen:
             waar = ('x=%s' % n0(m.x)) if isinstance(m.x, (int, float)) else ''
             print('  %-6s  %-8s  %-18s %s' % (m.ernst, waar, rnaam, m.tekst))
+    if not bestanden and (not filters or any(f in 'the heist karavaan caravan' for f in filters)):
+        uit = heist_trekkers(bron)
+        print('\nThe Heist: de trekkers van de konvooien' + ('' if uit else ': in orde'))
+        for r in uit:
+            print(r)
+        fouten += len(uit)
     print('\n%d fout%s, %d keer let op' % (fouten, '' if fouten == 1 else 'en', letops))
     return 1 if fouten else 0
 

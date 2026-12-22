@@ -12,7 +12,10 @@ met alleen de lichtlaag zolang hij niet vol was. Die som dwong de schorpioen en 
 laden, want zonder hun telling kwam `total` nooit vol. Hij is eruit: `laadPoort` is het enige dat bepaalt of een
 level mag beginnen, en `load`, `loadAny` en `loadQuiet` doen alleen nog de terugvalpaden en de melding `ontbreekt:`.
 De drie verschillen nu nauwelijks: `load(x)` is `loadAny([x])` met de melding op `src` in plaats van op het eerste
-pad, en `loadQuiet` is hetzelfde zonder de oude teller (die het nooit had). Ze zijn bewust nog niet samengevoegd.
+pad, en `loadQuiet` is hetzelfde zonder de oude teller (die het nooit had). `loadAny` en `loadQuiet` lopen sinds
+20-12-2026 allebei via `ketenLaad`: mislukt ook het laatste pad, dan na 2, 6 en 15 s de lijst nog eens van voren (een
+haperende lijn liet een frame van Amir anders in de bijna lege oude map `amir runc/...` eindigen, kapot tot herladen). Ook de sprongframes (`jumpImg`,
+`jumpSpearImg`) en de speer op de grond (`spearImg`) laden zo.
 
 ## lui laden per level
 
@@ -31,7 +34,7 @@ Wat niet elk level gebruikt, komt pas binnen als een level het gebruikt: `laadLe
 | dorp (`villageImg[id]`) | `village`, per id (de winterplaten hebben hun eigen id) | `loadVillage(id)`, `dorpLaadLevel`; `villageList` laadt een id dat pas in het spel opduikt alsnog | nu |
 | bandiet, kooiman, schildbandiet, vogel | spawns en vlaggen | `banLaadLevel`, `kooiLaadLevel`, `meelLaadLevel`, `schbLaadLevel`, `vogelLaadLevel` | eerder |
 | windsheets van de planten (`vegwImgs`), beide kalme richtingen; warmBouw pakt ze uit, `laadVrij` laat ze los (`vegw:` + pad) en de opruim na 20 s slaat ze over zolang het level loopt | `props` met een `wind`-soort (niet `v`) | `vegwLaadLevel`, `vegwLevelPaden` | nu |
-| baviaan, goudaap, skelet, speerteken, fakkel, deur, takel, grot, mes, bloed | wat het level heeft | eigen `xxxLaad`, vanuit `warmBouw` of bij het eerste gebruik | eerder |
+| baviaan, skelet, speerteken, fakkel, deur, takel, grot, mes, bloed | wat het level heeft | eigen `xxxLaad`, vanuit `warmBouw` of bij het eerste gebruik | eerder |
 
 De sandbox kan elke soort spawnen en roept daarom bij het openen (`startSandbox`) alle laders aan die lui zijn
 geworden: de drie slangen, de schorpioen, de hyena en de panter. De arena-modus van de sandbox niet: die laadt
@@ -61,10 +64,10 @@ blijft hij na zijn level in het geheugen staan.
 ## geheugen vrijgeven bij een levelwissel
 
 `laadNodig`, `laadNieuw`, `laadVrij`, `laadGebruik`. Lui laden haalde alleen binnen; wat een level eenmaal geladen
-had bleef staan tot de pagina dicht ging, dus na de baviaan, een bandiet en de goudaap-arena zaten al die reeksen
+had bleef staan tot de pagina dicht ging, dus na de baviaan en een bandiet zaten al die reeksen
 tegelijk in het geheugen. Nu meldt elke grote vijandlader zich met `laadNodig(soort)`, ook als hij al geladen was
 (de slangen per kleur, de schorpioen, de hyena en de panter met hun witte vacht, de bandiet per set en per variant,
-de kooiman, de vogel, de schildbandiet en zijn executie, de baviaan en het goudaapje). `setLevel` en
+de kooiman, de vogel, de schildbandiet en zijn executie, de baviaan). `setLevel` en
 `mkTest` beginnen een nieuwe lijst (`laadNieuw`); daarna vragen `laadLevel`, `restart` (de baviaan, de arena, het
 takelwiel, de bandiet-arena) en de spawns aan wat het level gebruikt. Aan het eind van `restart` is de wereld leeg,
 en dan laat `laadVrij` los wat niet op de lijst staat: de Image-objecten gaan uit de banken (`delete`, of de `let`
@@ -76,12 +79,12 @@ kaders voor en na een omweg via Valse Koning 1).
 Wat blijft: Amir, het decor, de dorpelingen, het dorp en wat elk level gebruikt. De sandbox laat niets los
 (`laadVrij` kijkt naar `sandbox`), hij laadt zijn eigen soorten in `startSandbox` en met de knoppen; pas het
 volgende level ruimt ze op. Hetzelfde level opnieuw (R) laat ook niets los, want de lijst loopt door tot het
-volgende `setLevel`. De baviaan en het goudaapje gaan altijd allemaal tegelijk weg, want de tekencode gaat ervan
-uit dat al hun reeksen er samen zijn; een level met `baviaan` of `apenArena` houdt ze. De schildbandiet alleen als
+volgende `setLevel`. De baviaan gaat altijd helemaal tegelijk weg, want de tekencode gaat ervan uit dat al zijn
+reeksen er samen zijn; een level met `baviaan` houdt hem. De schildbandiet alleen als
 zijn JSON binnen is (een lopende fetch maakt zijn werk af), en dan gaan ook `schbLagen`, `exeData` en hun
 `Bezig`-vlaggen terug, anders laadt hij niet opnieuw.
 
-Nameten: Chromium op 1440x900, Baboon 1, Valse Koning 1, Baboon 4 en weer Baboon 1, na elke wissel een
+Nameten: Chromium op 1440x900, Baboon 1, Valse Koning 1, Baboon 4 (de arena van gouden aapjes, inmiddels weg) en weer Baboon 1, na elke wissel een
 GC en een gesimuleerde geheugendruk (`Memory.simulatePressureNotification`). De cijfers staan in de pull request
 (geheugen vrijgeven bij een levelwissel). Let op bij zelf meten: `Runtime.queryObjects` houdt zijn lijst vast tot
 je `Runtime.releaseObjectGroup` doet, en dan lijkt het alsof niets vrijkomt.
@@ -125,6 +128,11 @@ Nu:
 - **De waakhond** (`laadWaak`, elke 2 s): een plaatje dat na `LAAD_OPNIEUW.hang` (12 s) nog open staat, vraagt hij
   opnieuw, hooguit `hangMax` keer. Met hetzelfde adres hangt de browser het aan het oude verzoek, daarom met
   `?herh=n` erachter (`laadHerhaalSrc`); wat op een plaatjesadres let, vergelijkt zonder `?`.
+  Let op: een herhaald plaatje heeft daarna het volledige adres (`img.src` geeft dat terug), vaak met `?herh=n`. Wie
+  een pad uit `img.src` leest, haalt eerst het adres van het spel en het achtervoegsel eraf (`skinKort`), en wat een pad
+  afleidt (`_zones.png`, `_lijf.png`) knipt eerst `?` eraf. Fout gegaan op 19-12-2026: een frame van Amir was na de
+  herkansing geen frame van Amir meer (`skinRel` gaf null), en een outfit tekende het het hele potje in het oude tenue
+  (zie "De outfits van Mkuki" in `notities/multiplayer.md`).
   Wat na alle herkansingen kapot bleef (`laadKapot`), vraagt hij in het spel ook nog, elke `kapotElke` s, hooguit
   `kapotMax` keer, in plaats van pas bij het volgende level.
 - **De service worker** breekt een verzoek na `NET_GEDULD` (15 s zonder antwoord) af en probeert het nog een keer

@@ -221,6 +221,13 @@ tot aan zijn knie.
 - Na de personages tekent `stadKanteelVoor` de bovenkant van de gevel (rij 0 tot `dakAchter`) nog een keer, maar alleen
   in een strook van `kanteelBreed` (0,7 Amir) aan elke kant van wie op dat dak staat. Wie op de straat ervoor springt,
   komt er dus gewoon voorlangs.
+- Wie op een dak achter de kartels staat, heeft geen schaduw (`stadAchterKanteel`): die ligt op het dak, en dat zie je
+  niet. Eerst viel hij voor de voeten omlaag over de voorkant van de muur, onder de strook die `stadKanteelVoor`
+  overtekent, en leek hij door het steen te komen (Ishmul). Geldt voor Amir, de andere Amir, de bandiet, de baviaan en
+  elke `zonEllips`. De daken en wat ervoor hangt rekent `stadKanteelMaten` een keer per beeld uit
+  (`stadKanteelZ`, leeg in `loop`); `stadKanteelVoor` gebruikt dezelfde maten.
+- De strook loopt 2 px onder de looplijn door, anders stak de onderste (afgeronde) rij van de voetzolen eronder uit, een
+  streepje op de balkkoppen.
 - Amir telt pas als hij op het dak geland is (`stadKanteelAmir`, gezet als hij op de grond staat): van de straat omhoog
   spring je voor de muur langs, na de landing sta je erachter. Een vijand telt als zijn vloer (`base`) het dak is.
 - Een galerij of trapbalkon hangt voor de gevel. Ligt het dek op dezelfde hoogte als een dak, dan staat wie op het dek
@@ -458,6 +465,9 @@ Overdag en 's avonds trekken boven Ishmul witte reigers over (`stadReigers`). Bi
   helt mee. Uit een knikkerzak (2 op 6, `vlmKnikker`) vliegt hij niet door maar draait hij voorbij het midden om
   (`draai`, op het lusbeeld waar de clip op aansluit) en vliegt hij van je weg de lucht in, kleiner wordend (`weg`: remt,
   stijgt, krimpt en vervaagt). Hij loopt op de tijd van het spel, dus hij staat stil in de pauze en achter het laadscherm.
+- **Met z'n tweeën** (`VLM.duo`): is de kelder van voren open (`kvoorOpen`, het geheim van de Water Court, zie
+  `notities/kelder-voor.md`), dan vliegt er een tweede vlak achter en iets onder de eerste, met een eigen schok, komt het
+  paar om de 8 tot 14 s, en klinkt het fladderen twee keer, gestaffeld (0,3 s).
 - **Frames**: `design/stad/vleermuis/`, uit twee Grok-clips in `bron/` (`tools/vleermuis_knip.py`): `fladder_00..23` (de
   lus, van onderen, kop naar links), `draai_00..47` (wegdraaien) en `rug_00..23` (de lus van achteren). Een slag is 24 frames;
   `VLM.slag` (3) zegt hoeveel slagen per seconde. `vleermuis.json` heeft het kader, het lijfje (`px`, `py`), de spanwijdte van
@@ -918,16 +928,17 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   houdingen apart getekend en opgeteld, zodat hij halverwege niet doorschijnt; Kovu op het blad vervaagt tegelijk), clip 4,
   idle. De sprong in die overgang (Grok liet clip 4 dieper gebukt beginnen) is het zwakke punt: beoordelen in de sandbox.
   **In Co-op (ook Co-op solo en City Survival)**: een stokspeler met de bijl (`buitHeb('bijl')`) en nog zonder Kovu ziet bij de
-  toonbank "Give Duka the Veteran's Axe" en E geeft hem af (`binnenEBij` soort `bijl`, `dukaKovuMag`, `dukaKovuGeef`): de bijl
+  toonbank "Shop or Veteran's Axe" (en "[E] Trade" boven Duka); E opent het praatkeuzemenu (`praatKeusOpen`, Tom 21-12-2026:
+  Shop is `winkelUIOpen`, de tweede keuze "Give Duka the Veteran's Axe" geeft hem af (`binnenEBij` soort `bijl`, `dukaKovuMag`, `dukaKovuGeef`)): de bijl
   gaat uit zijn tas, en de host zet hem in de rij (`dukaKovuRij`, een gast stuurt `dkovu`). De host speelt de reeks; de stand
   (stap, tijd, breekanimatie, wie) gaat als achtste veld mee in `dk` (`dukaNetUit`, `dukaKovuNetZet`), zodat iedereen in de
   winkel dezelfde Duka ziet; een gast die de frames nog laadt ziet zolang de gewone Duka. De speler zelf krijgt Kovu
   (`mpKoop().kovu`, `dukaKovuKrijg`) op bronbeeld `DKOVU.los` (169) van clip 4, waar de balk zijn hand verlaat, of meteen als de
   winkel dichtgaat (`dukaKovuAf` in `mpcWinkelUit`). Proef: `node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast`.
   **De sfeer (Tom, 1-12-2026)** (`DKOVU.sfeer`, `DKOVU.geluid`, `dukaKovuSfeer`, `dukaKovuDonkerNa`, `dukaKovuGeluidStap`,
-  `dukaKovuMuzStap`): zolang de reeks loopt en jij in die winkel staat wordt de kamer donker met een warme poel rond Duka,
-  net als bij Kivuli maar zonder lantaarn, en speelt `music/kovu.mp3` (32 s uit de Suno-versie, de opbloei valt rond Kovu
-  omhoog) terwijl de gewone muziek zakt (`muzDoelVol`). De geluiden uit `sounds/kovu/`: `bijl_neer` als clip 3 begint,
+  `sceneMuz`): zolang de reeks loopt en jij in die winkel staat wordt de kamer donker met een warme poel rond Duka,
+  net als bij Kivuli maar zonder lantaarn, en speelt `music/kovu.mp3` (32 s uit de Suno-versie) terwijl de
+  gewone muziek zakt (zie "De muziek van een scène" in `notities/audio.md`; de opbloei valt op Kovu omhoog). De geluiden uit `sounds/kovu/`: `bijl_neer` als clip 3 begint,
   `breek` als de breekanimatie begint, `werk` als die klaar is, `omhoog` in de overgang naar clip 4. Ze volgen `dukaKovu`,
   dus een Co-op gast hoort ze ook.
   **Wat Duka zegt (Tom, 1-12-2026)** (`DKOVU.stem`, `DKOVU.vertel`, `dukaKovuZeg`, `dukaKovuZinStap`, `dukaKovuZwijg`,
@@ -989,8 +1000,8 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   Wat nog moet: de
   stem van Duka, en een refresh midden in de reeks (dan is de bijl weg en is er nog geen Kovu). Sandbox onder De stad: **Duka: Kovu** (de hele reeks, telkens opnieuw), **Kovu: 3 to 4** (alleen de
   laatste seconde van de lus, de overgang en clip 4) en **Kovu slow** (30 procent).
-- **Duka en Kovu overslaan (2-12-2026)** (`dukaKovuSkip`, `dukaKovuSkipHost`, `dukaKovuSkipMag`, `dukaKovuSkipTeken`,
-  `dukaKovuSkipT`): wie Kovu krijgt kan de reeks met Enter overslaan; rechtsonder staat "Enter: skip" zolang het mag (alleen in
+- **Duka en Kovu overslaan (2-12-2026)** (`dukaKovuSkip`, `dukaKovuSkipHost`, `dukaKovuSkipMag`, `skipHintTeken`,
+  `dukaKovuSkipT`): wie Kovu krijgt kan de reeks met Enter overslaan; midden boven de personages staat een Enter-toets met Skip (sinds 21-12-2026, gedeeld met het amulet) zolang het mag (alleen in
   die winkel, en in de sandbox bij Duka: Kovu). Kovu komt meteen (`dukaKovuKrijg`), Duka zwijgt en staat weer in zijn rust, de
   sfeer en de muziek ebben vanzelf weg. Een gast krijgt Kovu zelf en stuurt `dkovuSkip`; de host stopt de reeks voor iedereen,
   en de gast negeert tot 4 s lang de stand van de host voor zijn eigen reeks, zodat hij niet terugspringt. Wie toekijkt bij de
@@ -1423,6 +1434,8 @@ en `einddeur`). Alleen Stad 9.
 
 ## Het kelderluik
 
+Een kelderingang recht van voren, tegen een aanbouw (`KVOOR`), staat in de Water Court van Ishmul: `notities/kelder-voor.md`.
+
 `KELDER`, `kelderUpdate`, `kelderBij`, `kelderUit`, `kelderTeken`, `kelderVoorTeken`
 
 `kelder: {x}` in een level: een schuine kelderingang in zijaanzicht, een wig van leem met de hoge achterkant op `x` tegen een
@@ -1577,6 +1590,53 @@ een winkelhof. Amir begint op de brug van Ishmul (`start: -2070`). Geen einde (`
 - De stenen boogbrug, de rivier op het terras en de castellum met treden: zie `notities/water.md`.
 
 
+## Stad 22: de ommuurde tuin (`STAD_22`, proef, 17-12-2026)
+
+Op verzoek: aan het eind van de Water Court geen huis maar een tuin achter een muur, met de oude stadspoort verder naar
+rechts. `STAD_22` is een kopie van `STAD_18` (alles 400 links van de Water Court van `MP_ISHMUL_LEVEL`): de poort en
+`rechtsWall` 1400 verder, de terrassen en de grondsoort mee, de pot voor de oude poort weg, de stadswacht (rol `poort`) voor
+de poort. Drie nieuwe props, in deze volgorde in `props` (een prop tekent over de vorige):
+
+- `wh_tuin_achter`: de diepte van de tuin in een plaat: verre bomen (kleiner, waas), een tweede kale muur verder naar
+  achter (kleiner, donkerder en koeler, een schaduwband van het bladerdak erover) en een rij struiken langs zijn voet,
+  zodat zijn voet niet op dezelfde lijn staat als die van de voorste muur. Links loopt hij zacht weg (naast de castellum).
+- dan de schaduwbomen en de palm (`wh_boom_a`, `wh_palm_a`, `wh_boom_b`), dan `wh_tuin_goot` (de goot over de straat tot
+  het rooster, `sink` 0,987: hij hangt onder de looplijn) en dan `wh_tuin_muur` (de voorste muur met de houten deur en het
+  boogje, `sink` 0,06: hij zakt over de voet van de bomen, anders zie je hun plantkuilen onder de muur, en over de
+  bovenkant van de goot).
+- De potten (`wh_pot_e`, `wh_pot_a`) op 0,6 tegen de muur.
+
+Update (17-12-2026, middag): de tuin staat nu als een plaat in het level (`wh_tuin`, gebakken met `tools/tuin_waterhof.py`
+uit de onderdelen in `design/stad/waterhof/tuin/`, de bomen en de potten). Als acht losse props schoven ze op een kleiner
+scherm uit elkaar: de maat van een prop schaalt met het scherm (`CHAR_H * scale`), de afstand tussen props (wereld-x) niet.
+Les: een samengesteld beeld van meerdere props altijd bakken tot een prop. En reken de maten terug met de maat van de render
+waarin de schets gemaakt is (hier 216 schermpx per hoogte 1 en 0,76 per wereldeenheid, render op 3700 breed), niet met
+CHAR_H * scale van een andere render: daarmee werd de tuin eerst 1,25 keer te klein. De voet van de bomen (een plekje grond)
+knipt het script weg, de potten staan 33 px voor de muur op de looplijn.
+De diepte (tweede muur, struiken, verre bomen) is een tweede plaat van dezelfde maat, `wh_tuin_diepte`, met `achterWater` in
+PROPS: `propsAchterWaterTeken` tekent hem na de stad en voor de fonteinen, zodat hij doorloopt tot achter de castellum.
+Door de open boog van de castellum zie je de tuinmuur erachter.
+
+Grok-posts (voluit, regel 18): de deur in de muur c086bd4f-0be4-4723-a79e-cf8313ae780f, de muur met afgewerkte koppen
+f91dd915-5528-428d-811f-ef243ef80334, de goot 2b573ab6-f12e-4ef4-b865-428dff8e9d28. Kleur van muur en pleister per kanaal
+gelijkgetrokken met de castellum (props gaan niet door de tint). Het water in de goot is omgekleurd naar het spelwater van de
+castellum (74/140/152 tot 196/228/232). Tegen de poort (20-12-2026, op verzoek): geen stuk stad meer tussen de tuin en de stadspoort. Een prop met `tegenPoort`
+(de x van een pleinpoort) staat niet op zijn x maar zo dat `def.poortRand` (0,998: de rechterkant van de achterste muur) op de
+voet van de linkertoren valt (`TEGENPOORT.voet`), en wat rechts van de torenrand valt (de boomkruinen) wordt afgeknipt langs
+die rand (`TEGENPOORT.rand`, bronpixels van poort_recht; de toren staat ervoor). Decor schaalt met het scherm en een wereld-x
+niet: zo sluit hij op elke schermhoogte aan. Met `totX` loopt de achterste muur links door tot die x (de castellum, die ervoor
+staat): `tegenPoortLinks` herhaalt een kaal stuk muur zonder bomen erboven (`TEGENPOORT.links`, plaatpixels van tuin_diepte).
+De voorste muur houdt eerder op, de achterste loopt door tot de toren. Daarna de poort 310 dichterbij (Stad 22: poort 6540,
+`rechtsWall` 6560, de wacht 5670; Ishmul zie `notities/multiplayer.md`), zodat het stuk achterste muur tussen de castellum
+en de voorste muur half zo lang is (op een hoog scherm; op een lager scherm is het decor kleiner en het stuk wat langer).
+Het water in de goot stroomt (19-12-2026, op verzoek, licht): `GOOT` en `gootTeken` tekenen na de plaat `wh_tuin` zachte
+lichtbanden en een paar glinsteringen die de goot af lopen, alleen op de waterpixels (een masker uit de plaat zelf, `GOOT.vak` in
+plaatpixels; zakt de plaat ooit in maat of plek, pas `GOOT.vak` mee aan). Doorlopende klok, geen filters.
+Update (19-12-2026): de tuin staat nu ook in Ishmul zelf (`MP_ISHMUL_LEVEL`, alles 400 verder, de wacht 200 voor de
+poort): zie "De ommuurde tuin" bij de Water Court in `notities/multiplayer.md`.
+Let op: `STAD_22` staat uitgeschreven als gewoon object. Een kopie via `JSON.parse(JSON.stringify(STAD_18))` in een functie
+kan `tools/levelcheck.py` niet lezen (hij bleef hangen).
+
 ## De stadswacht (`WACHT`)
 
 Op verzoek van de opdrachtgever (07-12-2026, de Dornische wacht 12-12-2026): een wacht van Ishmul, een rijke handelsstad,
@@ -1626,19 +1686,39 @@ geknipt (2,92 tot 3,33 s).
 Op verzoek (12-12-2026): in de Water Court van Ishmul (Co-op) staat een derde wacht (rol `galerij`) op de galerij boven Duka,
 pal links naast de rechterdeur (gevel 4, op verzoek 13-12-2026), met zijn gezicht naar rechts (`f`). De trap zet Amir aan de
 linkerkant van de galerij neer, dus je komt van links op hem af; de rechterdeur is de deur waar je in moet (`achter`), de
-linkerdeur (gevel 5, boven Duka) blijft altijd dicht. Zijn plek volgt die deur (`wachtGalPlek`, `dx` -0,6 Amir: links
+linkerdeur (gevel 5, boven Duka) blijft altijd dicht. Zijn plek volgt die deur (`wachtGalPlek`, `dx` -0,85 Amir, op verzoek 17-12-2026 een stukje verder naar links: links
 ernaast, tegen de muur), want de galerij schuift mee met de schermmaat. Beide deuren aan de galerij gaan voor de speler niet meer
 open (`wachtDeurDicht`, in `binnenE`; `binnenEBij` geeft daarvoor de gevel en de verdieping `v` mee). Alleen de deuren
 boven, op de verdieping van `G.deur`: de winkeldeur van Duka beneden is ook gevel 5, en die is altijd open (op verzoek,
 13-12-2026; eerst sloot de wacht hem per ongeluk mee). Van binnenuit kun je door allebei de deuren boven naar buiten. Overdag zegt hij "No one goes in there."
 met zijn stem, en hij kijkt even naar je om als je vlak langs hem loopt (`kijk`, `kijkDuur`).
 
-Bij nacht (`slaap`: de diepe nacht en Clear night, `mpcVersieNu`; de avond telt niet) slaapt hij leunend tegen de muur: de set
+Bij nacht (`slaap`: de diepe nacht en Clear night, `mpcVersieNu`; de avond en de nacht met fakkels tellen niet) slaapt hij, maar niet elke nacht
+(op verzoek 20-12-2026): bij elke wissel naar zo'n versie (`mpcVersieWissel`) trekt de host een knikker uit `slaapZak` (3 op 10,
+`mpcWachtTrek`), die de hele nacht geldt; de andere nachten is hij wakker zoals overdag (`mpcWachtWakker`, in `wachtSlaapt`). De
+uitkomst gaat als `ws` mee in 'cv', 'cs' en 'herin', zodat elke gast dezelfde wacht ziet (`tools/mptest.js --proef --kaart ishmul --licht donker`
+en `tools/stadswacht_test.js` kijken het na). Slapend leunt hij tegen de muur: de set
 `slaap` (25 beelden uit Grok 0e2687f4, de inademing, die de code heen en terug speelt, dus zonder naad; de pose is Grok
 29e90dd4). Wie gebukt (`duckT`) langs hem sluipt, mag door de rechterdeur (`wachtGal.langs`); wie rechtop binnen `zone`
 (0,6 Amir) van hem komt, hoort hij (`wachtGal.gezien`): dan kom je er niet in tot je de galerij af bent geweest. De linkerdeur
 blijft altijd dicht. In de kamer (`WC.boven`) staat een kist met 35 goud (`goud`, wie hem opent krijgt het, `mpcKistE`).
+De kamer ligt op de eerste verdieping, dus de kist krijgt de hoogte van die vloer mee (`y: 900, vast: true` in `lv.kisten`):
+zonder `y` zet `kistMaak` een kist op `terrainH`, de grond onder de kamer, en dan lag hij onzichtbaar onder de vloer (gemeld
+17-12-2026). Een kamer op de grond (zoals de achterkamer van Duka, met een eigen kist van 30 goud) heeft geen `y` nodig: daar
+is de houten laag op h 900 het plafond, en een kist met `y: 900` hing in de lucht (zo even fout gegaan, 17-12-2026). Het
+zijn twee aparte kamers, elk met een eigen manier om erin te komen.
 Dit is per speler: elke speler sluipt voor zichzelf.
 
-Nog te doen (Tom): betrapt worden wordt een animatie (hij bevriest je en doet een stoere slag voor 1 schade, dan weer de
-wacht), en in Co-op ook voor een teamgenoot die rechtop langs hem loopt. Sandbox: **Guard: asleep** (`sbwachtslaap`).
+Wakker houdt hij je tegen (`wachtGalKlem`, op verzoek 14-12-2026, na een melding dat spelers overdag toch in de kamer
+kwamen): wie van de trapkant komt, komt niet dichter dan `blok` (0,35 Amir) bij hem, dus niet bij de deuren, en hoort
+"No one goes in there.". Wie al aan de deurkant staat (van binnen naar buiten gekomen) mag langs hem terug
+(`wachtGal.voor` onthoudt aan welke kant je stond).
+
+Betrapt (`wachtBetrap`, 14-12-2026): rechtop binnen `zone`, een sprong over hem heen (`op` telt ook in de lucht boven het
+dek), of gebukt terwijl een levende teamgenoot ook binnen `samen` (1,4 Amir) van hem op de galerij staat
+(`wachtGalSamen`). Dan sta je vast (`wachtGal.vast`, in `amirVast`), schiet hij wakker en draait hij naar je toe (`w.fNu`
+spiegelt hem, zonder crossfade), na `wek` s de speerslag (de set `slag`), op de eerste plof 1 schade (`hurtPlayer`) en
+versuft terug, weg van de deur (`dazedStart`); is de slag uit, dan slaapt hij weer. `wachtGal.gezien` blijft staan: die
+keer kom je er niet meer in. `betrapMax` is het vangnet. Je eigen betrapping gaat als `{t:'wgb', x}` naar de anderen (de
+host stuurt hem door); bij hen speelt de wacht dezelfde slag zonder schade (`wachtBetrapVan`). Sandbox: **Guard: asleep**
+(`sbwachtslaap`). Getest in `tools/stadswacht_test.js`.

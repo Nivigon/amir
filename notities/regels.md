@@ -39,8 +39,8 @@ door de rand van een ravijn: niet lopend, niet met een sprong of een duik, en ze
 ook niet aan de overkant op. Zo is een kei of een ravijn voor de speler een schuilplek.
 Een schuilplek, geen veilige plek: een slang of schorpioen naast de kei mag Amir bovenop die
 kei nog bijten of steken, want hun beet reikt tot de hoogte van een kei. Dat is zo bedoeld.
-Uitzondering op verzoek van de opdrachtgever: een bandiet die gestund is door de counter van de stokken en dan een slag
-krijgt aan de rand van een ravijn, slaat erin en is dood (`STOK_RAND`, `banRandVal`, zie `notities/stokken.md`); aan de rand
+Uitzondering op verzoek van de opdrachtgever: een bandiet die de stun-counter van de stokken krijgt (of gestund nog een slag)
+aan de rand van een ravijn, slaat erin en is dood (`STOK_RAND`, `banRandVal`, zie `notities/stokken.md`); aan de rand
 van een galerij of dak slaat hij eraf naar de straat met de val van Full Circle (`FC_VAL`), alleen als hij veilig neerkomt.
 Een uitzondering mag alleen als de opdracht er expliciet om vraagt, of in een gevecht met
 een eindbaas als je daar zelf voor kiest omdat het dat gevecht beter maakt; zeg dan
@@ -120,7 +120,7 @@ subagent die notitie lezen en alleen de conclusie teruggeven (regel 10).
 soorten tegenstanders:
 
 - **Vijanden**: zandslang, zwarte slang, knockslang, fosforslang, schorpioen, hyena, bandiet, schildbandiet,
-  kooiman, kruisboogbandiet, zweepman, goudaapje en Jasusi (de spion). Die mag je in de sandbox en in een testlevel (regel 1 en 3) gewoon neerzetten.
+  kooiman, kruisboogbandiet, zweepman en Jasusi (de spion). Die mag je in de sandbox en in een testlevel (regel 1 en 3) gewoon neerzetten.
 - **Bazen**: de panter (zwart, en wit in een winterlevel: dezelfde spawn `k: 'panter'`, altijd met `boss: true`
   en de arena-camera, drie treffers), de baviaan (`BAVIAAN`, de eindbaas in wording) en Brutus (in beeld Nyundo,
   `BRU`, de baas van Stad 6: Het plein, zestien treffers, zie `notities/brutus.md`) en Murghtaan (`MUR`, de bezeten
@@ -128,8 +128,7 @@ soorten tegenstanders:
   nergens neer zonder dat de opdrachtgever het goed vindt: niet in een level, niet in een arena-golf, en ook
   niet "even om iets te laten zien". Dat vraag je vooraf, per geval, voordat je iets bouwt. Mag het, dan bouw
   je het; zonder antwoord bouw je het niet.
-- **Arena's**: de geënsceneerde eindgevechten, zoals de bandiet-arena (`bandArena`; het level Valse Koning 8 waar hij in stond is weg) en de
-  goudaap-arena van Baboon 4 (`apenArena`, `grotArena`), en in de sandbox de arena-modus en de arena gates
+- **Arena's**: de geënsceneerde eindgevechten, zoals de bandiet-arena (`bandArena`; het level Valse Koning 8 waar hij in stond is weg), en in de sandbox de arena-modus en de arena gates
   (`sbGates`, drie poorten met rondes, zie `notities/arena-gates.md`). Dat is een vorm van level, geen baas: er staat geen
   baas in, maar golven vijanden tussen twee wanden met de camera in het midden. De kooiman-baas uit
   `notities/kooiman-baas.md` is een concept voor zo'n arena en is nog niet gebouwd. Een nieuwe arena is een
@@ -168,7 +167,7 @@ Wat de speler zelf meebrengt (True Flight, de speersoorten, Ardhi, Kovu) en de b
 levels van een run, een Co-op-potje of een episode (`zakkenRunReset`), zodat een zak die een level niet leegraakt eerlijk
 blijft; een kleine kans voor de eigen kracht houd je klein (2 op 3, 1 op 4), zodat een gekocht wapen betrouwbaar voelt.
 Een verrassing van de wereld (een spawn, Kivuli, het altaar, buit) of sfeer (een stem, een lach, de slangenkop) krijgt
-een dubbele zak met dezelfde kans (2 op 6 in plaats van 1 op 3), zodat de speler geen vast ritme kan tellen. Oudere kansen die nog met `Math.random()` gaan (Gris-gris, Gold King) laat je staan tot de opdrachtgever
+een dubbele zak met dezelfde kans (2 op 6 in plaats van 1 op 3), zodat de speler geen vast ritme kan tellen. Oudere kansen die nog met `Math.random()` gaan (Gris-gris) laat je staan tot de opdrachtgever
 erom vraagt; een nieuwe kans gaat altijd met een zak.
 
 **17. De telefoon ligt stil.** Op verzoek van de opdrachtgever (28-11-2026) doen we voorlopig niets met de telefoon: bouw
@@ -198,3 +197,9 @@ nieuw onderwerp staat in `notities/index.md`, een nieuw besluit van de opdrachtg
 `python3 tools/docscheck.py` voor je commit en los elke FOUT op. De Stop-hook (`.claude/hooks/docs-bijhouden.sh`) en de
 GitHub-check (`.github/workflows/documentatie.yml`) zijn het vangnet, niet de manier van werken. Was er echt niets te
 documenteren (een kleine bugfix die niets verandert aan hoe iets werkt), zeg dat dan kort.
+
+**21. Wat je in ElevenLabs of Grok maakt, log je.** Op verzoek van de opdrachtgever (19-12-2026): hij wil kunnen
+aantonen dat alles met een betaald abonnement gemaakt is. Alles wat Claude in ElevenLabs maakt (ook wat niet in het
+spel komt) en elk goedgekeurd Grok-beeld krijgt meteen, in dezelfde taak, een regel in `notities/licentielog.md`: datum,
+dienst, wat, bestand, stem of prompt, en de Grok-ID voluit. Wat Claude in ElevenLabs maakt, komt van zijn betaalde
+account. Wat hij zelf maakt, zet je erbij als hij het noemt. Een regel gaat er nooit uit.

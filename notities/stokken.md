@@ -81,8 +81,9 @@ In Test 74 (`stokken: true`), de sandboxknop **Stokken**, en in Multiplayer als 
   tussen de voeten per frame, gemeten op de speelframes) mee. Van staan naar een eerste slag schuift niets. Hoe de Grok-prompts liepen: projectdocument
   `claude/animeer_tool_stokken.md`.
 - Blok: C vasthouden (op een telefoon de schildknop). Vanaf blok-frame `STOK.blokOp` vangt `hurtPlayer` een klap van
-  voren af (houtklap, duwtje). Projectielen met een eigen schade-ingang (bouten, de speer van de schildbandiet) vangt
-  het nog niet.
+  voren af (houtklap, duwtje). Dat geldt voor alles wat via `hurtPlayer` gaat, dus ook de bout van de kruisboog, de dolk
+  van de bandiet en de sprongaanval van de schildbandiet (nagemeten 14-12-2026); van achteren dekt het niet. Een vang zet
+  `stokBlok.gevangen`, dus daarna mag de counter.
 - Een dodelijke slag op een schildbandiet is de stokexecutie: hij knielt zonder speer, Amir rent in en doet de
   draaislag, met een grote bloedspat op de lens (`EXE.stok`, zie "de stokexecutie" in `notities/schildbandiet.md`).
 - De stun-counter klinkt en voelt harder: een stapel lage houtklappen met een naklap en het bloedgeluid
@@ -105,7 +106,9 @@ In Test 74 (`stokken: true`), de sandboxknop **Stokken**, en in Multiplayer als 
   `STOK.blokTerug` terug (`stokBlokGestuit`, herkend aan `stokBlok.vang`, dat `stokBlokVang` ophoogt).
 - De counter slaat ook in `hitBandiet` door zijn dekking (`doorDekking`), en `stokTreffer` (klap, stun) volgt alleen
   op een echte treffer.
-- Counter: slaan tijdens het blok of binnen `STOK.venster` na het loslaten of na een gevangen klap. De draaislag gaat
+- Counter: alleen na een gevangen klap (`stokBlok.gevangen`, gezet door `stokBlokVang` en het bericht `blokH` in Co-op, weer
+  uit bij een nieuw blok): slaan terwijl je nog blokt, of binnen `STOK.venster` na de vang of na het loslaten. Een blok dat
+  niets ving geeft een gewone slag (sinds 14-12-2026; daarvoor was elk blok vanaf frame 8 genoeg). De draaislag gaat
   door de dekking van de bandiet heen (`stokDoor`), daarna speelt `draaiterug`. Met `stokKeuze` kies je
   `duoKeuze.stokCounter`: `stun` (bandiet `rust` 2 s, `knock` terug, `inv` 0 en sterretjes via `stokStun`) of `gewoon`.
   Zolang `stokStun` loopt staat hij in de staande idle (wankelen, niet rennen op zijn plek), ook terwijl hij terugglijdt;
@@ -113,7 +116,8 @@ In Test 74 (`stokken: true`), de sandboxknop **Stokken**, en in Multiplayer als 
   Boven zijn health-balk staat dan STUNNED in geel, dat zacht naklopt en in de laatste 0,3 s vervaagt, en eronder een geel
   balkje dat in de duur van de stun leegloopt (`stunLabelTeken`, in `vijandHpBalk`).
 - Een spawn met `hp` (zonder aanvoerder) geeft een bandiet zoveel levens; Test 74 gebruikt de elite-garde met 5, zoals Co-op.
-- **Van de rand geslagen** (op verzoek van de opdrachtgever, 27 november 2026): blok, stun-counter, slag. Krijgt een bandiet
+- **Van de rand geslagen** (op verzoek van de opdrachtgever, 27 november 2026; sinds 20 december 2026 doet de stun-counter
+  het zelf, zie hieronder): blok, stun-counter, slag. Krijgt een bandiet
   die nog gestund is (`stokStun`) een gewone slag of stapslag, en ligt er binnen `STOK_RAND.bereik` (220, eerst 110) achter zijn hielen
   een ravijn of put (`gatOp`), dan krijgt hij genoeg terugstoot om de rand te halen (`stokRandDuw`, minstens `v` maal de
   afstand, en `rust` zodat hij niet meteen terugrent). Stuit hij op de rand (`banMove`), dan schuift hij erover, wipt even en
@@ -128,6 +132,13 @@ In Test 74 (`stokken: true`), de sandboxknop **Stokken**, en in Multiplayer als 
   ligt `FC_VAL.rust` stil en leeft nog. Alleen als hij beneden veilig neerkomt, anders blijft hij aan de rand staan. Gemeten
   in Stad 1 op de galerij van de toren (hoogte 870): gestund valt hij naar de straat en houdt zijn levens, niet gestund blijft
   hij boven.
+- **De stun zelf slaat hem eraf** (op verzoek, 20 december 2026): de stun-counter roept na het zetten van de stun meteen
+  `stokRandDuw` aan (in `stokTreffer`), dus ligt er binnen `STOK_RAND.bereik` achter zijn hielen een ravijn, put of de rand
+  van een galerij of dak, dan slaat de counter hem er al in of af, zonder slag erna. De terugstoot van de stun (1100) haalt
+  dat bereik ook zonder de extra duw. De slag erna doet het nog steeds, voor een gestunde bandiet die toch bij een rand
+  staat. Alleen de bandiet (de enige die de stun krijgt); de gewone counter (`Normal hit`) doet het niet. Nagemeten met een
+  proefrit: aan een ravijn op 60 en 200 px van de rand valt hij erin, op 400 px niet; in Stad 1 op de galerij van de
+  toren (870) valt hij op 60 en 180 px van de rand naar de straat en houdt zijn levens, op 400 px blijft hij boven.
 
 ## De punt zakt mee (18-11-2026)
 
@@ -147,7 +158,6 @@ is hoger dan dat van een gewone slang); een zandslang of zwarte slang blijft voo
   De tweede stok doet niets. (Opgelost voor een tweede slag: de buffer, zie hierboven.)
 - Na een treffer stond de bandiet 1,15 s in dekking (`BAN_INV_T`), dus de tweede slag werd bijna altijd gepareerd:
   raak, clang, raak. (Opgelost met de reeks, zie hierboven.)
-- De counter is gratis: elk blok dat je loslaat (vanaf frame 8) opent het venster, ook zonder gevangen klap.
 - In de draaislag vallen de raakframes (3 tot 6) voor de zichtbare draai (8 tot 14); de draai is uitloop, en met
   draaiterug sta je ruim een seconde vast.
 - Slag-frame 6 had een paarsroze stok (een vlek uit de clip); met de nieuwe stok is die weg. Een paar paarsroze
@@ -442,8 +452,8 @@ Te koop in de winkel van Co-op als **Lion Claw sticks** (zie `notities/multiplay
   `STOK.slip.punt` op elke hoek te leggen; de ren op vorm, met een vrije maat en 8 px langer uiteinde). Een andere stok van de
   plaat is een andere `--rij` en `--uit`, plus een `xxxDir` in `STOK` zoals `klauwDir`.
 - Krijgt de gewone stokset nieuwe frames of een nieuwe set, dan moet `stokhoeken.json` mee voor `stok_variant.py` de nieuwe
-  frames kan wisselen (de zoekscripts staan niet in de repo: de oude stok uit `stok_bak.py` op elke hoek rond de knoop leggen
-  en de beste kleurmatch nemen).
+  frames kan wisselen (`stok_bak.py` schrijft de regels van wat hij bakt zelf,
+  rechtstreeks uit de plaatsing; alleen de ren is ooit op vorm gezocht en blijft staan).
 - In het spel: `STOK.skins` (naam is de sleutel in `pvp.coop.koop`, met `dir` en eventueel een eigen `slip`-maat).
   `stokUitBank(set, f)` geeft het frame van de stok die je hebt als het binnen is, anders het gewone; ook in de stokexecutie.
   De slippen via `stokSlipNu` (beeld en maat).
@@ -507,7 +517,7 @@ gewone stokframe, dat al op kleur is (`stokLapWacht`); voor een teamgenoot doet 
 
 ## Kovu, War Veteran's Scar (01-12-2026)
 
-De drop van Reinier (het ontwerp, de drop en de breek-animatie staan in het project: `claude/reinier_drop_bijl.md`). Je
+In Co-op rolt het team om Veteran's Axe, alleen de stokken (`notities/rollen.md`). De drop van Reinier (het ontwerp, de drop en de breek-animatie staan in het project: `claude/reinier_drop_bijl.md`). Je
 draagt een Kovu naast je andere stok: wat die stok doet blijft (`stokHoutNu` geeft zijn nummer, `KOVU.naast`), Kovu komt
 erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
 - Omsingeld: `KOVU.vanaf` (3) levende vijanden binnen `KOVU.bereik` (2,5) Amir aan elke kant, op zijn hoogte (`kovuTel`).
@@ -516,7 +526,7 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   met `KOVU.af` per seconde wegebt.
 - Vijanden in die cirkel `KOVU.traag` (15%) trager: hun hele update krijgt een kleinere dt (`kovuTraagK`), dus lopen,
   uithalen en slaan. Sinds 01-12-2026 alle vijanden: bandiet, schildbandiet, slangen, fosforslang, schorpioen, hyena, kooiman,
-  kruisboogbandiet, zweepman en Reinier (v1 en v2); niet de bazen en niet het goudaapje (dat loopt op `bavKlok`). Hun
+  kruisboogbandiet, zweepman en Reinier (v1 en v2); niet de bazen. Hun
   projectielen ook, als de schutter zelf in de cirkel staat: het gif (`venom`), de bout (`krbPijlen`) en de dolk (`banDolken`)
   onthouden van wie ze zijn (`van`) en vliegen met `kovuTraagK(van)`. Een schutter buiten de cirkel schiet gewoon.
 - De vertraagde vijanden krijgen een groene rand om hun silhouet (02-12-2026), zodat je ziet wie er in de cirkel staat:
@@ -590,8 +600,8 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   hele team hem: de host stuurt `kovuf` (`kovuZendFlits`, met `p` van wie sloeg, die hem al zag), de teamgenoten tekenen
   de flits op die vijand en horen de klap zachter (`KOVU.anderVol`). Het geluid is sinds 02-12-2026 eigen: `sounds/kovu/raak.mp3`, de bijlklap
   met de glinstering en de groene sis van Kovu erover (zie `sounds/kovu/README.md`); was de bijlklap van Reinier. Proef: `node tools/mptest.js --kovuraak --spelers 2 --stokken host,gast`.
-- Het beeld: een gemengd paar, Kovu in de voorste vuist (`stok_variant.py --alleen voor` volgt de vuist over de frames,
-  want de volgorde in `stokhoeken.json` ligt niet vast) en de andere stok in de andere (`tools/stok_kovu_mix.py`). De kop
+- Het beeld: een gemengd paar, Kovu in de voorste vuist (`stok_variant.py --alleen voor` houdt over een hele set
+  dezelfde vuist aan) en de andere stok in de andere (`tools/stok_kovu_mix.py`). De kop
   is op verzoek gespiegeld (blad en slagtand aan de andere kant dan op de Grok-plaat). Er is nog geen idle op de
   schouders met Kovu: met Kovu blijft hij in `staan`.
 - **Nieuw ontwerp (01-12-2026): de tandenknots, variant kort2.** De oude Kovu (gebroken bijl met benen haak) was in de

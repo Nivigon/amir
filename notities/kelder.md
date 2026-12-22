@@ -3,7 +3,7 @@
 Een level met `kelderZaal` speelt onder de grond. Alles staat in de HTML onder de kop
 `// ---- de kelderzaal` (grep `KZAAL`, `kzaalReset`, `kzaalAchter`, `kzaalMidden`, `kzaalVoor`, `kzaalLichtNa`).
 Test 86 is het proefstuk, de sandbox heeft de knop **Kelderzaal** onder De stad (zonder trap en bundel).
-Het kelderluik op de straat (`kelder`, Stad 14) is iets anders: dat is de ingang. Die leidt nog niet naar dit level.
+Het kelderluik op de straat (`kelder`, Stad 14) is iets anders: dat is de ingang. Die leidt nog niet naar dit level. Een kelderingang recht van voren (nog alleen art): `notities/kelder-voor.md`.
 
 ## Het veld
 

@@ -48,9 +48,47 @@ de camera die naar beneden kijkt) staat in het project in `claude/kar_overval.md
   van het alarm; staat hij stil, dan is de loop uit. Per bestand een eigen volume (`KV.wiel.vol`), want ze zijn niet even
   hard gemixt. Een gast in Co-op doet hetzelfde met de stand van de host (`kvGastStap`, `kvVan`): de overgangen komen uit
   wat er verandert (`kvW`). Proef: `node tools/karavaan_geluid_test.js` (een gewone rit en een met alarm in Stad 20).
+- **Infaden voorbij de rotswand** (`KV.infade`, `kvAlfa`, `kvKarAlfa`, 14-12-2026): de rit (`rit` links van `stop`) begint
+  in The Caravan en The Heist achter de rotswand van Ishmul. Wat links van de wand plus `van` (0,6 Amir) rijdt is
+  onzichtbaar, daarna fadet het in over `lang` (2,5 Amir). Per vijand op zijn eigen x (dus ook bij een gast, en ook een lid
+  dat na het alarm nog uit de rots komt), de kar op zijn achterkant, met de zakken, kooitjes, dissel, schaduw en het
+  wielstof; de balken boven het hoofd (`vijandHpBalk`, `schildHpBalk`) pas als hij helemaal te zien is. Alleen in een level
+  met `karavaan` en een rotswand, en alleen als er een kar is (`kv`): anders waren op Ishmul met karavaanrondes de dieren
+  en kruisbogen van een gewone ronde links onzichtbaar (fix 14-12-2026). En alleen voor een lid van de karavaan
+  (`kvLid`, blijft na het alarm) dat nog nooit helemaal te zien was (`kvZien`): een bandiet die Amir naar de savanne
+  achterna loopt verdween anders achter de rots (fix 14-12-2026). Beide velden gaan met de stand mee naar de gasten. De
+  timing van de rit blijft zoals hij was.
 - **Stof rond de wielen** (`kvWielStof`, `KV.wiel.stof`): kleine wolkjes (`puffWorld`) bij elk wiel, meer naarmate hij
   harder rijdt, naar achteren geschopt; bij het remmen meer en naar voren (de wielen slepen), op de brug weinig (steen),
   niets als hij stilstaat. Ook bij een gast.
+
+## De kar breekt de grondklap (14-12-2026)
+
+Op verzoek: de grondklap was in The Heist veel sterker dan de speer (de escort loopt in een rij, de golf rolt over de
+rij). Nu houdt de kar de golf tegen (`KV.klap`):
+
+- **De blokkade** (`kvKarSpan`, `kvKarGolf`): de bak van de kar, van de achterkant tot het eind van het platform (de
+  dissel niet), op de vloer van de kar. Een golf die er van buitenaf in rolt, houdt op aan de rand (`gkUpdate`, de golf
+  krijgt `kar`); wie naast de bak staat of aan de andere kant raakt hij niet (`gkRaak.ver`). Komen de stokken al voorbij
+  de rand neer, dan houdt hij meteen op (`gkInslag`, `tegenKar`, in het bericht `gk` als `kk`). Begint de golf naast de
+  kar (Amir staat er zelf naast), dan rolt hij gewoon langs. Een klap van een dak telt niet.
+- **Wat je ziet en hoort** (`kvKarKlap`, bij iedereen die de golf ziet): het stof spuit omhoog langs de kar en een beetje
+  terug naar de klap, niet naar voren (`kvKarPluim`; de gewone pluim van de kam blijft weg), de kar wipt en trilt even (`kv.wip`,
+  `kvHobbel`, `kvSchud`; geen extra schermschok, die geeft de grondklap zelf al), stof bij de wielen, en de geluiden van de kar: `hobbel.mp3` en een van de drie kraken (een
+  knikkerzak, `kivZak('kv_klap')`) via `kvWielSpeel`.
+- **De kar schuift** een klein stukje van de klap weg en rolt uit (`kv.duw`, ongeveer `v / rem` = 0,15 Amir); de wielen
+  draaien mee. Alleen bij de host, de plek gaat met `kvs` mee naar de gasten. De gevallen dissel, de zakken en de kooitjes
+  schuiven vanzelf mee (ze worden op de kar getekend).
+- **Wiebelende items** (`level.karavaan.wankel`, `KV.wankel`): een zak met een slang voor op het platform en een kooitje
+  met schorpioenen op de bok (de kleine kar: voor op het deksel). Ze wiebelen, vallen niet bij het alarm, alleen als een
+  grondklap de kar raakt, en dan naar de klap toe (`z.valDir`). In The Heist telt een wiebelende zak die nooit viel niet
+  mee voor het einde van de ronde. Nog in geen enkele puzzel van The Heist: eerst voelen in Test 110.
+- **De uitleg** bij The Heist (lobby en laadscherm, `RAIDKAART.teksten.heist`): "A sturdy cart blocks shockwaves like
+  Ground Slam."
+- **Test 110** (`TEST_110`, gebouwd op Stad 20): de kar staat al op de brug (`karavaan.staat`), Amir begint links ervan
+  achter de rug van de escort, met de wiebelende zak en kooi. `readLevel` laat `kar`, `staat`, `zakken` en `wankel`
+  van `karavaan` (en `gkCoop`) door; eerst viel alles behalve `stop`, `rit` en `dak` weg. Proef: `node tools/karslag_test.js`.
+- De puzzels van The Heist zijn nog met de oude grondklap gemeten (`tools/karavaan_puzzel_sim.py` kent de kar niet).
 
 ## Stap 2: naar de daken
 
@@ -76,13 +114,16 @@ Met `dak: false` in `level.karavaan` vertrekt de kar gewoon na `KV.wacht`.
 
 Zolang Amir verstopt op een dak staat en de kar onderweg is of stilstaat, kijkt de camera omlaag naar de straat (Amirs
 hoofd blijft bovenin beeld, `KV.cam.kop`) en schuift hij naar de kar toe (`KV.cam.naar`, begrensd door `KV.cam.rand` zodat
-Amir in beeld blijft): `kvCamY` in `updateCamera`, `kvCamX` bij de horizontale camera. Bij alarm (of als hij van het dak
-gaat) glijdt de camera terug naar gewoon (`KV.cam.v`).
+Amir in beeld blijft): `kvCamAan`, `kvCamY` in `updateCamera`, `kvCamX` bij de horizontale camera. Gaat hij van het dak, dan glijdt de camera terug naar gewoon (`KV.cam.v`). Na het alarm blijft het beeld zolang hij op
+het dak blijft (op verzoek, 20-12-2026: sprong een teamgenoot eraf, dan schoot de camera van wie nog op het dak stond midden
+in het gevecht terug naar zijn poppetje); is hij er na het alarm eenmaal af, dan blijft het uit, ook terug op een dak (`kv.camLos`).
 
 ## Co-op: The Caravan (een keer uitspelen)
 
-Op verzoek (13-12-2026) een Co-op map: `MP_KARAVAAN_LEVEL` (Ishmul uit `MP_ISHMUL_LEVEL`, zonder burgers, met de savanne
-naar links, de leden en opstapjes van Stad 20), in de lobby `karavaan` ("The Caravan (one run)", niet in Random map),
+Op verzoek (13-12-2026) een Co-op map: `MP_KARAVAAN_LEVEL` (Ishmul uit `MP_ISHMUL_LEVEL`, zonder burgers op de straat van Ishmul; sinds 14-12-2026 staat het volk van Ishmul wel in de Water Court, een veilige plek waar de karavaan nooit komt;
+de leden en opstapjes van Stad 20). Links is de map sinds 14-12-2026 precies Ishmul (de rotswand op -4590, dezelfde grond en
+planten); daarvoor liep de savanne zoals in Stad 20 door tot de wand op -9300, en zag je aan de rand de witte stadsvloer
+onder de rots (de savannegrond hield op bij -9800). The Heist neemt het over, in de lobby `karavaan` ("The Caravan (one run)", niet in Random map),
 `MPC_KAARTEN.karavaan` (de instellingen van Ishmul, alleen overdag, `karavaan: true`). Geen rondes: `mpcHostStap` geeft het
 door aan `kvCoopHostStap`. Daar laat de host na een korte adem de karavaan los (`kv.pauze`). Tot 14-12-2026 ging eerst de Water Court open
 om te winkelen, maar dan kon je ver voorbij de wacht doorlopen; op verzoek houdt de map nu op bij de wacht, zoals Ishmul. Iedereen die leeft op een dak
@@ -120,13 +161,13 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
   op dezelfde plek een bandiet of een chaser (`heistVervang`, `heistSoortNu` in `heistSpawns`), ook bij de extra leden.
   De hyena's trekken de kar en staan vast aan. Van bandiet en chaser blijft er een aan, en de vervanger staat altijd aan
   (`heistVijKlopt`). Snakes uit: geen zakken op de kar.
-- **De kist op de kar** (`heistKist`, `HEIST.kist`): is het hele konvooi dood, dan gaat de kist open (een gouden ! boven
+- **De kist op de kar** (`heistKist`, `HEIST.kist`): is het hele konvooi dood, dan gaat de kist open (het praatteken, `PRAAT`, boven
   de kar, een wolkje als je ernaast staat). E bij de kar (`heistKistE`) geeft ieder `4 + 2 x d` goud (niveau 1: 6, niveau
   10: 24, daarna verder omhoog); een ronde overleven is 5, een kill 1 tot 3. De host beslist (`{t:'hk'}`, een gast vraagt
   met `{t:'hkE'}`). Is alles dood en de kist nog dicht, dan wacht de ronde er `HEIST.kist.wacht` (15 s) op; daarna blijft
   hij open tot de volgende kar. Alleen overdag (`versies: ['dag']`), geen arena.
 
-- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Op 13-12-2026 kwamen er 33 bij (`h` en verder) met de kooiman, Reinier (vanaf niveau 6) en kooitjes met schorpioenen, gemaakt en gemeten met `tools/heist_nieuw.py` (600 potjes, elk binnen de band van zijn niveau): 103 samen, tien of elf per niveau. De kooiman is gemeten zoals Tom hem nerft (een treffer, alleen na zijn slag, niet door hem heen). Reinier zit er twee keer in op niveau 6 tot 8 en een keer op 9 en 10: de generator vond daar geen tweede binnen de band. Elk konvooi heeft een mens en minstens twee hyena's: die trekken de kar (op verzoek, 13-12-2026). Wie er minder had kreeg hyena's bij de dissel (plek 1,0 en 1,6); dat maakte hem zwaarder, dus alles is opnieuw gemeten (300 potjes) en per cijfer opnieuw over de niveaus verdeeld. Niveau 1 en 3 zijn aangevuld met nieuw samengestelde konvooien en de andere tekorten uit de pool; waar een niveau te vol werd vielen de konvooien die het verst van het midden van de band lagen af. Op 13-12-2026 (na de trekkers naast de kar) zijn alle zeventig opnieuw gemeten op de plekken waar het spel ze echt neerzet (`karavaan_puzzel_sim.py --heist`, 600 potjes) en op hun cijfer opnieuw verdeeld, zeven per niveau; de ids volgen het nieuwe niveau. De eerdere metingen gingen uit van de plekken in de lijst, zonder de korte kar en de dissel. Het cijfer staat als commentaar achter elk konvooi (`id`, niveau `n`, `naam`, `stop`, `leden` als
+- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Op 13-12-2026 kwamen er 33 bij (`h` en verder) met de kooiman, Reinier (vanaf niveau 6) en kooitjes met schorpioenen, gemaakt en gemeten met `tools/heist_nieuw.py` (600 potjes, elk binnen de band van zijn niveau): 103 samen, tien of elf per niveau. De kooiman is gemeten zoals Tom hem nerft (een treffer, alleen na zijn slag, niet door hem heen). Reinier zit er twee keer in op niveau 6 tot 8 en een keer op 9 en 10: de generator vond daar geen tweede binnen de band. Elk konvooi heeft een mens en minstens twee hyena's: die trekken de kar (op verzoek, 13-12-2026). Wie er minder had kreeg hyena's bij de dissel (plek 1,0 en 1,6); dat maakte hem zwaarder, dus alles is opnieuw gemeten (300 potjes) en per cijfer opnieuw over de niveaus verdeeld. Niveau 1 en 3 zijn aangevuld met nieuw samengestelde konvooien en de andere tekorten uit de pool; waar een niveau te vol werd vielen de konvooien die het verst van het midden van de band lagen af. Op 13-12-2026 (na de trekkers naast de kar) zijn alle zeventig opnieuw gemeten op de plekken waar het spel ze echt neerzet (`karavaan_puzzel_sim.py --heist`, 600 potjes) en op hun cijfer opnieuw verdeeld, zeven per niveau; de ids volgen het nieuwe niveau. De eerdere metingen gingen uit van de plekken in de lijst, zonder de korte kar en de dissel. Op 17-12-2026 bleek dat die controle de hyena's telde en niet hun plek: acht konvooien hadden minder dan twee hyena's in `KV.trekZone` (een hyena achter de kar trekt niet), en Sand Hounds (7b) reed met nul. De hyena's achter de kar staan nu aan de dissel (3g, 4c, 5e, 7b, 8g, 9f, 10f); Elite Scout (4e) hield zijn hyena achter de kar en kreeg er een trekker bij, en Night Shift (9f) verloor een kruisboog, zodat beide binnen de band van hun niveau bleven. Alle acht opnieuw gemeten (`--heist --n 600`). `tools/levelcheck.py` geeft nu een FOUT voor elk konvooi met minder dan twee trekkers (`heist_trekkers`). Het cijfer staat in elk konvooi als `c` (sinds 14-12-2026; daarvoor als commentaar), naast `id`, niveau `n`, `naam`, `stop`, `leden` als
   `[soort, plek in Amir]`, `zakken` als lijst slangsoorten). `HEIST.soort` zet een soort uit de simulatie om in een spawn
   met `kv` (elite: `elite: true`, vijf levens zoals `MPC.elite`; chaser: `chaser: true`; schb_m/schb_g: `niveau`
   moeilijk/makkelijk, de makkelijke in het bruine kleed via `schildKleur`) en geeft `mpSoort` mee, zodat een kill punten en
@@ -160,6 +201,95 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
 
 Open: een gast die na een refresh terugkomt (Rejoin) midden in een ronde heeft nog geen karavaan tot de volgende ronde;
 de puzzels zijn gemeten voor twee spelers, solo en met drie zijn ze zwaarder of lichter dan hun cijfer.
+
+## Hoe zwaar is een Survival-ronde naast een Heist-puzzel (14-12-2026, meetlat)
+
+Gevraagd: een karavaan ook in de gewone Co-op Survival op Ishmul (aan of uit in de lobby), en een manier om te bepalen
+welke puzzel past bij de instellingen en de fase van het potje. De berekening moet voor elke unit gelden (Tom). Daarvoor
+een meetlat: `tools/ronde_moeilijkheid.py`.
+
+- **Hetzelfde model**: het script gebruikt de gevechtslus van `tools/karavaan_puzzel_sim.py` (nu een losse functie,
+  `gevecht`, met een rij die binnendruppelt; de Heist-cijfers zijn daardoor niet veranderd). Een ronde begint op straat
+  op de startplekken van Ishmul, zonder dak en zonder kar; de vijanden komen zoals `mpcSpawn` ze stuurt (om de 1,5 s,
+  hooguit 10 tegelijk, dieren van links, mensen uit een huis of 35% van rechts). Nieuw in `VIJ`: `fosfor` en
+  `krb_h` (de kruisboog met hoorn, blaast na 4 s twee hyena's erbij).
+- **Het cijfer** is dat van de puzzels (1 tot 10, gemiddeld over speer+stok, 2x stok en 2x speer, twee spelers).
+- **De punten**: elke unit van de simulatie (elke eenheid in `VIJ`, dus elke versie apart) heeft een vast getal
+  (`PUNTEN`); een punt is een tiende cijfer. Afgeleid met `--punten`: hoeveel stijgt het cijfer als er vier van die unit
+  bij een middelzware ronde komen (`BASIS`: 3 bandieten, 3 hyena's, een makkelijke schildman, cijfer 4,87), gedeeld door
+  vier; komt het cijfer dan boven 8, dan met twee of een erbij, want tegen de 10 telt het niet meer op. Het cijfer is
+  lineair in de log-odds van de winst, dus de punten tellen goed op: over 40 willekeurige rondes (`--toets`) zit
+  `schat(punten)` gemiddeld 0,6 van het gemeten cijfer af (te hoog bij rondes van een of twee vijanden, waar het cijfer
+  al 1 is). Een nieuwe of gewijzigde unit in `VIJ`: `--punten` opnieuw en de regel `PUNTEN` vervangen.
+
+| unit | punten | | unit | punten |
+| --- | --- | --- | --- | --- |
+| knockslang | 0,2 | | kooiman (duel) | 4,7 |
+| zandslang | 0,3 | | kruisboog | 4,7 |
+| fosforslang | 0,5 | | zweepman | 4,7 |
+| schorpioen | 1,6 | | schildman (makkelijk) | 5,8 |
+| hyena | 1,8 | | bandiet | 6,7 |
+| zwarte slang | 3,1 | | chaser | 7,1 |
+| kooiman | 3,4 | | schildman (moeilijk) | 9,0 |
+| | | | kruisboog met hoorn | 10,3 |
+| | | | elite-bandiet | 10,7 |
+| | | | Reinier | 15,2 |
+
+Voorbeelden (`--ronde`, Survival-soorten met `hard`, of de units zelf): "4 bandiet hard" is 42,8 punten, geschat 6,0,
+gemeten 6,9; "3 hyena, 2 schildman, 1 kruisboog hard" is 27,3, geschat 4,5, gemeten 4,7; "1 reinier, 4 hyena" is 22,4,
+geschat 4,0, gemeten 5,1.
+
+**Naast The Heist** (`--heist`, het cijfer `c` van elke puzzel):
+
+| niveau | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| punten (gemiddeld) | 9 | 14 | 17 | 22 | 24 | 28 | 33 | 37 | 49 | 54 |
+| cijfer | 1,0 | 1,7 | 2,5 | 3,7 | 4,5 | 5,3 | 6,3 | 7,8 | 8,7 | 9,6 |
+
+Een konvooi is per punt zwaarder dan een deurronde: alles staat er tegelijk, niets druppelt binnen. Vergelijk dus op het
+**cijfer**, niet op de punten. De gewone rondes (`--rondes`, alles aan, Reinier uit, zes trekkingen per ronde):
+
+| ronde | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 15 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Easy | 1,0 | 1,1 | 1,4 | 2,6 | 3,4 | 4,5 | 4,9 | 6,1 | 7,6 |
+| Normal | 1,0 | 1,6 | 2,3 | 2,8 | 4,2 | 4,7 | 5,4 | 6,8 | 8,4 |
+| Hard | 1,9 | 4,1 | 5,1 | 6,0 | 8,1 | 8,6 | 9,1 | 9,7 | 10 |
+
+De spreiding binnen een ronde is groot (Normal ronde 10: 4,6 tot 8,0), omdat `mpcRonde` de soorten los trekt.
+
+Niet gemeten: Scaling (het script rekent met 10 tegelijk en 1,5 s), een team van een of drie, en levens die van de
+vorige ronde doorlopen.
+
+## Karavaanrondes op Ishmul (gebouwd, 14-12-2026)
+
+In Co-op Survival op Ishmul kan een ronde een karavaan van The Heist zijn. Lobby: het blok **Caravans** (alleen op
+Ishmul), de rij `kvRonde`: 0 Off (standaard), 1 Sometimes, 2 Before every shop.
+
+- **Het level**: staat het aan, dan is het level `MP_ISHMUL_KV_LEVEL` (`MPC_KAARTEN.ishmul.level`, `kvRondeAan`): Ishmul
+  met wat `MP_HEIST_LEVEL` meer heeft (`karavaan`, de spawns om de frames te laden, de opstapjes `opblokken` met `kv` en
+  `schildKleur`), met de naam van Ishmul, zodat de Water Court en de rest gewoon werken. De opstapjes staan er alleen
+  tijdens een karavaan (`kvTrapAlfa`); de kar wacht achter de rots (`kv.pauze`). Links is The Heist sinds 14-12-2026
+  even groot als Ishmul, dus verder wordt de map niet groter.
+- **Welke ronde** (`kvRondeKomt`, bij de host aan het begin van de ronde in `mpcHostStap`): Before every shop is de ronde
+  met `ronde % winkelNa === 0`; Sometimes een knikkerzak per potje (`KV_RONDE.soms`: 1 op 4, regel 16), nooit ronde 1.
+- **Welke puzzel** (`kvRondeKies`): het cijfer dat de gewone ronde zou hebben (`kvRondeCijfer`: het aantal uit start en
+  erbij maal het gemiddelde van `KV_RONDE.punten` over de soorten en versies die in de lobby aan staan, omgezet zoals
+  `schat` in het script; Reinier telt niet mee). Uit de puzzels (`c` in `HEIST.puzzels`, sinds 14-12-2026 een veld in
+  plaats van commentaar) kiest de host er een van de vier die het dichtst bij dat cijfer liggen; een puzzel komt maar een
+  keer per potje (`C.kvGehad`). De vijanden van de lobby gelden alleen voor de gewone rondes (Tom, 14-12-2026): een
+  karavaan komt zoals de puzzel is, ook met een soort die uit staat of in een andere versie (`heistStart` krijgt op
+  Ishmul geen regels).
+- **De ronde**: `heistStart` en `{t:'kvn'}` naar de gasten, de banner "Round N: a
+  caravan! naam". Daarna loopt het als in The Heist (`heistHostStap` vanuit `mpcHostStap` zolang `C.kvRonde`): dak,
+  alarm, de kist op de kar (goud naar het niveau van de puzzel, `C.heist.d`), en de ronde is om als alles dood is; dan
+  de Water Court of de pauze zoals altijd. De volgende ronde komt weer uit de deuren, en dan is de kar weg
+  (`kvRondeWeg`, bij de gasten `{t:'kvw'}`). Buiten een karavaanronde is er geen kar: `kvReset` maakt er op Ishmul met
+  karavaanrondes alleen een vanuit `heistStart` (`kvReset(true)`).
+- **Testen**: `node tools/mptest.js --kvronde --cb --spelers 2` (de rekensom, ronde 1 uit de deuren, ronde 2 een
+  karavaan met dak, alarm en kist, de Water Court, ronde 3 weer uit de deuren, zonder kar en zonder infade links).
+
+De tijd van de dag doet niet mee: ook 's nachts komt er een karavaan (mag, Tom 14-12-2026). Open: Rejoin midden in een
+karavaanronde (zoals in The Heist).
 
 ## Het trektuig van de hyena's (13-12-2026)
 

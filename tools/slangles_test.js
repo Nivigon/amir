@@ -24,7 +24,7 @@ const srv = http.createServer((q, r) => {
   const tot = (f, ms) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false);
   await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof TUT_LEVELS !== 'undefined', null, { timeout: 120000 }); await wacht(1500);
-  await p.evaluate(() => { localStorage.removeItem(AM_LES.sleutel); localStorage.removeItem(TUT_SLEUTELS[2]); localStorage.removeItem(SLANG_OPSLAG.key); });
+  await p.evaluate(() => { localStorage.removeItem(AM_LES.sleutel); localStorage.removeItem(TUT_SLEUTELS[TUT_LEVELS.indexOf(TUT_3)]); localStorage.removeItem(SLANG_OPSLAG.key); });
   // het menu: een knop onder Single Player met de drie lessen erachter
   await p.evaluate(() => { tutKnopToon(); showMenu('menuChoose'); });
   meld(await p.evaluate(() => !document.getElementById('menuChoose').contains(document.getElementById('btnTutorial'))
@@ -34,7 +34,7 @@ const srv = http.createServer((q, r) => {
     && ['btnTutorial', 'btnTutorial2', 'btnTutorial3'].every(id => document.getElementById('menuRites').contains(document.getElementById(id)))),
     'Rites of the Hunt: The First Hunt, The Spear en The Snake Pit');
   await foto('0_menu');
-  await p.evaluate(() => { setLevel(2, TUT_LEVELS); runReset(); beginPlay('normal'); });
+  await p.evaluate(() => { setLevel(TUT_LEVELS.indexOf(TUT_3), TUT_LEVELS); runReset(); beginPlay('normal'); });
   await p.waitForFunction(() => !laadWacht && running && am, null, { timeout: 120000 });
   await p.evaluate(() => { const h = document.getElementById('hint'); if (h) h.style.display = 'none'; window._taai = setInterval(() => { invuln = 1; }, 50); });
   meld(await p.evaluate(() => imgReady(arnImgs.leeg) && arnAchter() === arnImgs.leeg), 'de lege arena is geladen');
@@ -88,7 +88,7 @@ const srv = http.createServer((q, r) => {
   // het trucje alleen als Amir ze aankijkt (fosforKijkt, overal)
   meld(await p.evaluate(() => { const L = fosforSlangen; facing = Math.sign(L[0].x - world); const a = fosforKijkt(L); facing = -facing; const b2 = fosforKijkt(L); return a && !b2; }), 'het trucje werkt alleen als Amir ze aankijkt');
   await p.evaluate(() => { for (const s of fosforSlangen){ s.state = 'dood'; s.t = 0; } });
-  meld(await tot(() => am.fase === 'gewonnen', 3000) && await p.evaluate(() => am.banner === 'Snake Pit conquered!' && tutIsGehaald(2)), 'de laatste ronde: Snake Pit conquered! en het vinkje');
+  meld(await tot(() => am.fase === 'gewonnen', 3000) && await p.evaluate(() => am.banner === 'Snake Pit conquered!' && tutIsGehaald(TUT_LEVELS.indexOf(TUT_3))), 'de laatste ronde: Snake Pit conquered! en het vinkje');
   await wacht(600); await foto('9_klaar');
   meld(await tot(() => am.fase === 'vraag', 6000) && await p.evaluate(() => amLesS.pag.includes(AM_LES.tekst.chOpen) && amOpties().join('|') === 'Not yet|A lesson|The Challenge'),
     'daarna gaat de Challenge open: een les of de Challenge');
@@ -131,8 +131,15 @@ const srv = http.createServer((q, r) => {
   meld(await tot(() => am && am.fase === 'vraag' && amLesS.pag[0] === AM_LES.tekst.chDood, 12000) && await p.evaluate(() => amOpties().join('|') === 'Not yet|A lesson|The Challenge'),
     'dood in de Challenge: terug naar zijn menu');
   await p.evaluate(() => { window._taai = setInterval(() => { invuln = 1; }, 50); });
-  await naarMenu(); await kies(2); await naarMenu(); await kies(3);
-  for (let r = 0; r < 3; r++){ await tot(() => am.fase === 'vecht' && amLesS.uit.every(u => u.st === 'uit'), 9000); await dood(); if (r < 2) await tot(() => am.fase === 'tussen', 3000); }
+  await naarMenu(); await kies(2); await naarMenu();
+  await p.evaluate(() => { lives = 1; drawLives(); });
+  await kies(3);
+  meld(await p.evaluate(() => lives === levensStart()), 'een nieuwe Challenge: de levens weer vol');
+  await tot(() => am.fase === 'vecht' && amLesS.uit.every(u => u.st === 'uit'), 9000); await dood(); await tot(() => am.fase === 'tussen', 3000);
+  await p.evaluate(() => { lives = 1; drawLives(); });
+  await tot(() => am.fase === 'vecht', 9000);
+  meld(await p.evaluate(() => lives === 1), 'tussen de rondes van de Challenge: de levens blijven zoals ze zijn');
+  for (let r = 1; r < 3; r++){ await tot(() => am.fase === 'vecht' && amLesS.uit.every(u => u.st === 'uit'), 9000); await dood(); if (r < 2) await tot(() => am.fase === 'tussen', 3000); }
   meld(await tot(() => am.fase === 'gewonnen', 3000) && await p.evaluate(() => slangHeeft('hard') && !!document.getElementById('slangtitel')), 'Hard gewonnen: de kaart met de titel Snake Stiller');
   await wacht(700); await foto('14_titel');
   meld(await p.evaluate(() => ppTitels().includes('Snake Stiller') && !PP.titels.includes('Snake Stiller')), 'de titel staat bij je titels, en is niet te rollen');

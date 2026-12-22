@@ -123,7 +123,7 @@ def main():
         leden = ', '.join("['%s', %s]" % (s, p) for s, p in k['leden'])
         zak = ', '.join("'%s'" % z for z in k['zakken'])
         kt = (', kooitjes: [%s]' % ', '.join(map(str, k['kooitjes']))) if k['kooitjes'] else ''
-        print("  { id: '%s', n: %d, naam: '%s', stop: %d, leden: [%s], zakken: [%s]%s },   // %.1f"
+        print("  { id: '%s', n: %d, naam: '%s', stop: %d, leden: [%s], zakken: [%s]%s, c: %.1f },"
               % (k['id'], n, k['naam'], k['stop'], leden, zak, kt, k['c']))
 
 

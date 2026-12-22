@@ -37,7 +37,7 @@ links; `flip` spiegelt hem naar rechts. De lengte telt van zool tot kruin (`AM.f
 
 ## Het verloop (`am.fase`)
 
-`wacht` (rug) -> `draai` zodra hij in beeld is en het level 1 s speelt, met een korte groet -> `idle` met een gouden !
+`wacht` (rug) -> `draai` zodra hij in beeld is en het level 1 s speelt, met een korte groet -> `idle` met het praatteken (`PRAAT`, zie notities/praatteken.md; dichtbij "[E] Talk")
 -> E: `groet` (groet1 de eerste keer, daarna groet2) -> E: `vraag` (de uitdaging in pagina's, dan het keuzemenu, zie
 hieronder) -> Fight!: `lach` -> `spreek`
 (de aankondiging, armen wijd) -> `weg`: hij loopt naar de linker zijpoort (`AM.zij`, het hek gaat open en achter hem
@@ -71,8 +71,9 @@ De beestenpoorten zitten in de plaat zelf; `amPoortTeken` (in `arnTeken`) knipt 
 rechthoek, `AM.poort`), vult hem met het donker van de gang en tekent het hek uit de plaat erover, omhoog geschoven.
 Hyena's kunnen in de arena niet voorbij de zijpoorten (`hyMove`).
 
-Testen: `node tools/arenameester_test.js [uitmap]` speelt het hele verloop en maakt schermafdrukken. De opstapjes naar de
-looprand zijn uit Stad 19 (13-12-2026): iedereen staat op de arenavloer, de looprand is niet te halen.
+Testen: `node tools/arenameester_test.js [uitmap]` speelt het hele verloop en maakt schermafdrukken. De looprand haal je
+in Stad 19 via drie richels (22-12-2026), en met de knop Breach val je er door een bres weer af (`ARN_BRES`, zie "Twee lagen" in
+`notities/multiplayer.md`). Voor hem en zijn ronde maakt dat niets uit: hij en de hyena's blijven op de arenavloer.
 
 ## In Co-op (ARN_COOP, 13-12-2026)
 
@@ -125,7 +126,7 @@ Het level: `arenaMeester: {arena, les: 'slangen'}` (TUT_3, onder Rites of the Hu
   `arnSpawnPoort`, uit het donker met `amIn`) en het hek zakt na `AM_LES.dicht` s weer dicht. Ronde 1 een Nightfang (`zwart`)
   uit het midden, ronde 2 twee Moonwind Vipers (`knock`) uit het midden en links, ronde 3 een groep van drie Stoneglow
   (`fosfor`) uit het midden. Slangen blijven tussen de zijpoorten (`arnVijandKlem`, ook in de les).
-- **Gewonnen**: alles dood is Round won! (de laatste: Snake Pit conquered!, en het vinkje met `tutGehaald(2)`), de ronde telt
+- **Gewonnen**: alles dood is Round won! (de laatste: Snake Pit conquered!, en het vinkje met `tutGehaald(TUT_LEVELS.indexOf(TUT_3))`), de ronde telt
   in `AM_LES.sleutel` (localStorage), en na `wonNa` s de winregel en de keuzelijst: dezelfde slang, de volgende, of een eerdere.
 - **Dood**: geen doodscherm (`amirSterf` en `neerStap` slaan het over). Na de val (`doodNa` s) een `restart`; `amLesBouw` houdt
   de ronde vast en hij zegt "Don't worry, little one. Try again!" met meteen Ready?.
@@ -149,6 +150,8 @@ Op verzoek van Tom. `AM_LES.challenge`, `amChPlan`, `amChKeuzes`, `amLesHoofd`, 
     die poorten (vier slangen; Tom: de zandslang komt niet alleen in Hard, wel met een ander mee).
   - Een groep Stoneglow telt als een slang en komt hooguit een keer per ronde (elke soort zit een keer in de zak van een ronde).
 - **Tussen de rondes** (`fase 'tussen'`, `AM_LES.tussen` s): Round won! en "Round n of 3 is coming", dan gaan de poorten weer open.
+- **De levens**: bij elke les-ronde en bij het begin van een Challenge weer vol (`amLesRondeStart`, `levensStart`); tussen de
+  drie rondes van een Challenge niet, daar neem je mee wat je over hebt (Tom, 14-12-2026).
 - **Dood**: terug naar zijn menu (Tom), met `tekst.chDood`. **Gewonnen**: Challenge won!, bewaard (`slangZet('easy')` en zo), zijn
   regel per moeilijkheid (`tekst.chWin`), en weer zijn menu. Hard de eerste keer: de kaart met de titel (`slangTitelToon`).
 - **Opslaan op je naam** (`SLANG_OPSLAG`, `slangHeeft`, `slangZet`, `slangSync`): de lessen (`les1` tot `les3`) en de Challenge

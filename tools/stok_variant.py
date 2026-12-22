@@ -4,15 +4,14 @@
 De gewone stokframes (karakters/amir/stokken/<set>/) hebben de stok erin gebakken (tools/stok_bak.py, en de ren met de
 hand samengesteld). Dit script haalt per frame elke stok eruit en zet er een andere stok voor in de plaats, met de grip
 in dezelfde vuist en in dezelfde hoek. Zo heeft een stok uit de winkel dezelfde animaties zonder dat er iets opnieuw
-geplaatst hoeft te worden. Krijgt de gewone stokset er frames bij of komt er een set bij, dan moet stokhoeken.json mee
-(zie notities/stokken.md, "De klauwstokken").
+geplaatst hoeft te worden. Krijgt de gewone stokset er frames bij of komt er een set bij, dan schrijft stok_bak.py
+stokhoeken.json bij (zie notities/stokken.md, "De klauwstokken").
 
 Bron (in karakters/amir/stokken/bron/):
   stokhoeken.json       per set, per frame, per stok: [hoek, gespiegeld, maat, knoop-x, knoop-y, kont], de plek van de gewone
-                        stok in de speelframes. Gevonden door de gewone stok (stok_bak.py) op elke hoek langs de knoop uit
-                        STOK.slip.punt te leggen en te kijken waar hij het best op het frame past; de ren (anders
-                        samengesteld, een iets andere stok) op vorm, met een vrije maat en knoop, en kont: zoveel px
-                        is die stok aan het uiteinde langer, zodat de nieuwe het oude uiteinde bedekt. Opnieuw zoeken: --zoek
+                        stok in de speelframes, geschreven door stok_bak.py uit plaatsing.json. De ren (anders
+                        samengesteld, een iets andere stok) is op vorm gezocht, met een vrije maat en knoop, en kont: zoveel
+                        px is die stok aan het uiteinde langer, zodat de nieuwe het oude uiteinde bedekt
   stokken_vet_grok.jpg  de plaat uit Grok met vier stokken op magenta, de grip links en de slagkant rechts
 
 Uit:
@@ -162,20 +161,11 @@ ALLEEN = None                                        # --alleen j: alleen stok j
 
 
 def voor_hand(H):
-    """Per set, per frame: welke stok in dezelfde vuist zit als de voorste (kleinste knoop-x) in frame 0. De volgorde van de
-    twee stokken in stokhoeken.json ligt niet vast; de vuist beweegt doorlopend, dus volg de knoop van frame tot frame."""
-    import math
-    d = lambda a, b: math.hypot(a[3] - b[3], a[4] - b[4])
-    uit = {}
-    for zet, fr in H.items():
-        j = 0 if fr[0][0][3] <= fr[0][1][3] else 1
-        lijst = [j]
-        for i in range(1, len(fr)):
-            a, b = fr[i - 1], fr[i]
-            if d(a[0], b[0]) + d(a[1], b[1]) > d(a[0], b[1]) + d(a[1], b[0]) + 5: j = 1 - j
-            lijst.append(j)
-        uit[zet] = lijst
-    return uit
+    """Per set, per frame: welke stok in de vuist zit die in frame 0 de voorste is (kleinste knoop-x). De volgorde van de twee
+    stokken in stokhoeken.json ligt vast (stok_bak.py schrijft eerst stok_achter, dan stok_voor, en een stok blijft in zijn
+    hand), dus dat is de hele set dezelfde. Niet de knoop van frame tot frame volgen: in de draaislag kruisen de armen
+    elkaar, en dan sprong Kovu naar de andere hand."""
+    return {zet: [0 if fr[0][0][3] <= fr[0][1][3] else 1] * len(fr) for zet, fr in H.items()}
 
 
 def wissel(fr_im, stokken, nieuw):

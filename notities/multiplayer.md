@@ -85,6 +85,7 @@ Co-op: stof in de ogen met de speer, de grondklap met de stokken (5 s afkoeling,
 | Enemies on the map at once | 10 | 4 tot 20, blok Scaling (`tegelijk`): hooguit zoveel vijanden tegelijk op de map (was het vaste `MPC.tegelijk`) |
 | More on the map | None | None, of +1 per 4, 3, 2 of 1 rondes (`groei`, `mpcTegelijk`) |
 | Most on the map | 20 | 10 tot 30 (`plafond`, `MPC_SCHAAL.plafondMax`): verder groeit het niet; onder het startgetal telt het startgetal |
+| Caravan rounds | Off | Off, Sometimes of Before every shop (`kvRonde`, blok Caravans, alleen Ishmul): een ronde is een karavaan van The Heist (`KV_RONDE`, zie notities/karavaan.md) |
 | Faster spawns | None | None, 3, 6 of 10% per ronde sneller binnendruppelen (`tempo`, `mpcTussen`): `MPC.tussen` keer (1 - p) tot de macht ronde - 1, niet onder `MPC_SCHAAL.tussenMin` (0,35 s) |
 
 De soorten en hun twee versies (`MP_SOORTEN`):
@@ -94,9 +95,9 @@ De soorten en hun twee versies (`MP_SOORTEN`):
 | slangen | zandslang | zwart, knock en fosfor |
 | bandiet | gewone bandiet | elite-garde, en die is in Co-op echt moeilijker: 5 levens, altijd een dolk die hij eerst werpt, iets sneller |
 | schildbandiet | `niveau: 'makkelijk'` | normaal |
-| kooiman | gewoon (`duel: false`) | het duel |
+| kooiman | de standaard-kooiman, zijn kooi breekt (`kooiKapotZet`, sinds 20-12-2026) | dezelfde |
 | kruisboogbandiet | zonder hoorn | met hoorn |
-| schorpioen, hyena, goudaapje, zweepman | een vinkje | |
+| schorpioen, hyena, zweepman | een vinkje | |
 
 Bazen (panter, baviaan, Nyundo, Murghtaan) staan er niet in (regel 12, en de opdrachtgever wil ze voorlopig uit).
 
@@ -174,19 +175,32 @@ de lobby staat dan in het staande stokframe.
 - **De winkel:** een artikel met `speer: true` (speer, gif, Full Circle en zijn upgrades, extra speerslot) ziet een stokspeler
   niet, een met `stok: true` (**Hardwood sticks**, 40 goud: de slag, stapslag en slag 2 kosten 0,75 in plaats van 0,5,
   `STOK.schadeHout`, `stokHoutNu`) alleen hij (`mpcWinkelVoorMij`). Het rek en `mpcSperenTerug` geven hem geen speer.
+  **STOK_SPEER (14-12-2026):** wat er ook een speer in zijn hand zet, `stokSpeerWeg` haalt hem elk beeld weg (met de
+  stokken in Multiplayer of de stoktribe, `stokGeenSperen`), en de sprong kiest met de stokken nooit de speersprong
+  (`wantSpear` kijkt naar `STOK_AAN`). Eerst stond `spear` soms aan: op de grond zag je de stokken, maar in de lucht
+  ineens een speer, tot het volgende level.
+  **Terugkomen (MP_TERUG) houdt het wapen:** `herin` stuurt `w` (het wapen) en `br` (de outfit) uit de lobby mee; de gast
+  zet ze in `mpTerugStart` voor `mpCoopStart`, want de lobby gaat bij terugkomen niet open. Eerst kwam een stokspeler
+  na een refresh terug met de speer. `tools/mptest.js --terug --spelers 2 --stokken gast` kijkt het na.
 - **Lion Claw sticks (19-11-2026):** na Hardwood sticks (`eis: 'hout'`, 80 goud) de klauwstokken: de slag, stapslag en
   slag 2 kosten een heel leven (`STOK.schadeKlauw`), en Amir heeft de witte botstokken met de leeuwenklauw in elke set
   (`STOK.klauwDir`, pas geladen bij de koop: `stokKlauwLaad`, `stokUitBank`, `stokSlipNu`). `stokHoutNu` geeft nu 0, 1
   (Hardwood) of 2 (Lion Claw), en dat getal gaat als `hw` mee met een treffer van een gast. De teamgenoot ziet de klauwstokken
   vanzelf, want het beeld gaat als pad over. Een `eis` in de winkel noemt nu de naam van wat eerst moet ("Buy Hardwood sticks first.").
 - **Gold King sticks (19-11-2026):** de keuze naast Lion Claw (`sluit` in `MPC_WINKEL`: heb je de een, dan "You chose ...", ook
-  80 goud na Hardwood). Slaat als Hardwood (0,75), en een stokslag op het schild van de schildbandiet haalt met kans
-  `STOK.goudSchild` (0,5) een stand extra af (`hitSchildman`, met de crit-ster). `stokHoutNu` geeft 3. De stokken uit
+  80 goud na Hardwood). Slaat als Hardwood (0,75), en een stokslag op het schild van de schildbandiet haalt een stand extra af uit de
+  knikkerzak `STOK.goudSchild` (2 op 3, `ardhiKnikker('goudSchild')`), en de counter (`atkStok === 'draaislag'`, stun of
+  gewoon, en die komt alleen na een gevangen klap) ramt het hele schild altijd in een klap kapot (`hitSchildman`, met de
+  crit-ster en de zware breuk `schbRam`: `HOUT.ram`, twee lagere houtklappen, een langere naklap, `ton_breek.mp3`, hitstop
+  0,18, meer schok en splinters; sinds 14-12-2026, daarvoor 50% kans
+  op een stand extra met `Math.random`). `stokHoutNu` geeft 3. De stokken uit
   `STOK.skins.goud` (zwart met het gouden leeuwenkopje), en de kwast van gouden manen hangt als slip aan de knoop.
 - **De Pathfinder Spear (22-11-2026):** een speerartikel (`speer: true`, 40 goud, een per speerplek, `koop.pathfinder` telt hoeveel, `mpcWinkelHeb` is uitverkocht bij 1 + `RUG_MAX`), zie "de Pathfinder
-  Spear" in `notities/speer.md`. De host markeert: een treffer van een gast draagt `pf` in `mh` (zijn worp met een
-  Pathfinder-speer), `mpcTrefferVanGast` zet dan `prooiGast`, en `prooiRaak` stuurt `{t: 'prooi', a, id}` naar de anderen.
-  Alleen de host vertraagt (`prooiTraag` doet niets bij een gast: daar komen de plekken van de host).
+  Spear" in `notities/speer.md`. Doorboren beslist de gast zelf (`pfDoorRaak` in `mpcHitDoor`: zijn speer vliegt bij hem
+  verder); in `mh` gaan dan `pf` (Marked Prey: `mpcTrefferVanGast` zet `prooiGast`, `prooiRaak` stuurt `{t: 'prooi', a, id}`
+  naar de anderen), `wd` (Open Wound: `wondGast`, de host laat hem bloeden en stuurt de spat als `wondDrup`) en `wp` (het
+  was een worp: `worpGast`, die scheurt geen wond open). De upgrades `pfmerk`, `pfwond` en `pfzweep` (14-12-2026) staan in het doek
+  van de Pathfinder (`eis`).
 - **Het zijpaneel van de winkel (22-11-2026):** een klik op een artikel kiest het (`mpcKeus`, een gouden rand) en het paneel
   `#wkinfo` laat de naam, de sfeertekst (`sfeer`, met de bron `bron` schuin eronder), de uitleg en **Buy** zien
   (`mpcInfoToon`); een dubbelklik koopt meteen. Sfeertekst staat nu bij de Pathfinder Spear en het gif; de inventory
@@ -214,10 +228,11 @@ de lobby staat dan in het staande stokframe.
   dak van de stad tussen, dan zoeken ook zij een ander (`mpcSchutter`, `mpcSchotVrij`). Een slang of schorpioen naast een
   kei blijft je op die kei bijten: een kei telt niet als ander niveau.
 - **Elkaar niet raken:** geen steek, zwaai of speer van de een raakt de ander. Een speer van de ander in de vlucht zie je niet, maar wel als hij neerkwam (zijn `jav` uit `s`, als `st` niet `vlucht` is) en zijn losse speren op de grond (`ls`, `pvpLosZend`, `pvpLosTeken`, zie "Wat er over de lijn gaat" in `notities/pvp.md`). Alleen beeld: oprapen kan alleen wie hem gooide. `tools/mptest.js --proef` kijkt na dat de host en de tweede gast een losse speer van de gast zien en dat hij weer weg is als de gast hem opraapt.
-- **Rondes:** ronde 1 heeft `start` vijanden, elke ronde `erbij` meer, willekeurig uit de gekozen soorten (bij Both de helft
-  van de keren de moeilijke). Ze druppelen binnen over een paar seconden, niet allemaal tegelijk. Tussen twee rondes `pauze`
+- **Rondes:** ronde 1 heeft `start` vijanden, elke ronde `erbij` meer (met een puntenbudget als niet alles aan staat),
+  getrokken uit de gekozen soorten met een aandeel per rol en kaart, maxima en een knikkerzak (zie
+  `notities/survival-trekking.md`). Ze druppelen binnen over een paar seconden, niet allemaal tegelijk. Tussen twee rondes `pauze`
   seconden met "Round N" in beeld; dan raap je je speren op.
-- **Waar ze vandaan komen:** dieren (slangen, schorpioen, hyena, goudaapje) alleen van de zijkant, over de grond. Mensen uit
+- **Waar ze vandaan komen:** dieren (slangen, schorpioen, hyena) alleen van de zijkant, over de grond. Mensen uit
   de deuren: beneden uit de deurgaten (`STAD_DEUR`), boven uit nieuwe deuren op de galerij (twee per huis, 401), en uit een
   deur hoog in het middenhuis met een klein balkon (optie B, alleen kruisboogschutters, hooguit 2 tegelijk; niet te bereiken,
   wel met een worp te raken). Boven staan er hooguit 5 tegelijk; daarna komen ze beneden. Een deur slaat open, de vijand stapt
@@ -240,7 +255,7 @@ de lobby staat dan in het staande stokframe.
 - **Het wapenrek:** een rek midden in het level met `rek` speren. Je draagt er hooguit 2 (1 in de hand, 1 op de rug),
   3 met het extra slot uit de winkel. Een speer uit het rek komt niet terug. Na elke winkel is het rek weer vol en heeft
   ieder zijn speren terug.
-- **Punten (teamtotaal):** slang, schorpioen, goudaapje, hyena 10; bandiet, zweepman 15; kooiman, kruisboog 20;
+- **Punten (teamtotaal):** slang, schorpioen, hyena 10; bandiet, zweepman 15; kooiman, kruisboog 20;
   schildbandiet 25; Reinier 150 (zie "Reinier in Survival"). De moeilijke versie 5 extra. Een multikill 10 extra per kill in de reeks.
 - **Eindscherm:** alleen het team: score, de ronde waarin het eindigde, tijd. Een highscore op het apparaat, per keuze van
   vijanden, en solo apart van een team (`amir.coopBest.solo.`, in de episode `.solo` achter de sleutel). Logt de speler
@@ -297,7 +312,7 @@ vlag van de host zelf (zijn wapen, zijn level): de stun van de stokken telde eer
 en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint niet met `mp` of `_`, want die gaan niet mee.
 
 - **De host denkt, de gast tekent.** De update-functies van de vijanden (`updateSnakes`, `updateBandieten` en de rest, met
-  `updateGoudapen` en `updateFosforSlangen`) zijn omwikkeld met `mpcUpdate`. Bij de gast doen ze niets. Bij de host splitst
+  `updateFosforSlangen`) zijn omwikkeld met `mpcUpdate`. Bij de gast doen ze niets. Bij de host splitst
   de wikkel de lijst in wie achter de host aan zit en wie achter de gast (`mpcDoel`: de dichtstbijzijnde levende Amir, met
   een marge `MPC.wissel` zodat hij niet heen en weer wisselt), draait de functie voor de eerste groep gewoon en voor de tweede
   met de stand van de gast in `world`, `ph`, `dead`, `invuln`, `lives`, `facing`, `duckT`, `duckShare` (`mpcWisselIn`/`Uit`).
@@ -318,12 +333,12 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   in plaats van 12,5 (27-11-2026). Geprobeerd en weer weggehaald: de buffer de echte gaten tussen berichten laten meetellen.
   Dat maakte het beeld 40 tot 50 ms later en `tools/mptest.js --hostfps 25,30` toonde geen winst (de afwijking schommelt per
   run van 0,5 tot 5 px, ook in de oude code). Kogels, dolken en gif (`los` in `MPC_LIJSTEN`) komen een keer over en vliegen daarna bij de gast
-  zelf, zodat ze hem ook raken; komt er een bij hem neer, dan komt hij niet terug (`losWeg`). De goudaapjes rekenen in
-  `bavKlok`: hun tijden schuiven bij de gast mee met het verschil tussen de klokken (`MPC_GAAP_TIJD`), want zijn eigen
-  `bavKlok` meet ook de tik van zijn speer.
+  zelf, zodat ze hem ook raken; komt er een bij hem neer, dan komt hij niet terug (`losWeg`). Wat in `bavKlok` rekent
+  (`fcOpenTot`) schuift bij de gast mee met het verschil tussen de klokken, want zijn eigen `bavKlok` meet ook de tik
+  van zijn speer.
 - **Wie raakt wie.** Het tekenblok van de gast tekent de vijanden met de gewone code, en die kijkt ook of een vijand de gast
   raakt (zoals in PvP beslist het slachtoffer). De hit-functies (`enemyTakeHit`, `hitBandiet`, `hitSchildman`, ...,
-  `gaapDood`, `MPC_HIT`) zijn bij de gast een doorgeefluik (`mpcHitDoor`): ze sturen `mh` met de lijst en de id, hooguit een
+  `MPC_HIT`) zijn bij de gast een doorgeefluik (`mpcHitDoor`): ze sturen `mh` met de lijst en de id, hooguit een
   keer per `MPC.dubbel`. Zelf doen ze alleen wat de gast meteen moet voelen (`pvpRaakLokaal`): een witte flits, het geluid
   van een speer in vlees en een korte hitstop; de schade komt van de host. De host roept de echte functie aan met de stand van de gast in de globalen
   (`mpcTrefferVanGast`), voor een slang of schorpioen de uitgeschreven dood uit het tekenblok (`mpcInlineDood`).
@@ -352,8 +367,11 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   staat die `stadDeurUpdate` openzwaait; na `MPC.deurOpen` valt hij dicht met `deurSlamSpeel` (`mpcDeurStap`). Boven (galerij
   en balkon) hooguit `MPC.boven`, alleen voor de soorten van `STAD_DEUR.bovenSoorten`. De kruisboog kiest zes op de tien keer
   het balkon (hooguit `MPC.balkon` daar): de nis van `balkon: 'nis'` op de tweede verdieping van het middenhuis (`mpcBalkonMaat`).
-- **De soorten** (`mpcMaak`): slangen makkelijk de zandslang, moeilijk zwart of knock, of een op de drie keer een groep fosfor;
-  de bandiet moeilijk is de elite-garde met `MPC.elite.hp` levens en een dolk; de kooiman moeilijk is het duel, zonder de
+- **De soorten** (`mpcMaak`): slangen makkelijk de zandslang, moeilijk zwart, knock of een groep fosfor, elk een derde uit een
+  knikkerzak (`slangvorm`), of de vorm van een amulet (`sp.vorm`, zie `notities/survival-trekking.md`);
+  de bandiet moeilijk is de elite-garde met `MPC.elite.hp` levens en een dolk; de kooiman heeft een versie (aan of uit
+  in de lobby, sinds 20-12-2026; een bewaarde Easy, Hard of Both wordt On in `mpLaadInst`): de standaard-kooiman van Test 109 (`kooiKapotZet`: zijn kooi breekt, hij fluit bandieten erbij; Tom, 20-12-2026; de rol,
+  het breken door een gast en het wrak over de lijn: notities/kooiman-bang.md, `tools/mptest.js --kooiman`), zonder
   bevroren opening (`vogelGedaan`), want een freeze kan niet als de ander doorspeelt; de kruisboog moeilijk met de hoorn.
 - **Geen executies:** `exeKans` geeft in Co-op altijd false. De sluipaanval staat uit omdat het level geen `sneak` heeft.
 - **Tonnen** (`mpcTonNieuw`, `MPC_TONPLEK`): bij het begin van elke ronde een op een vrije plek, bij allebei met dezelfde id
@@ -372,7 +390,9 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
   `pvp.coop.kijk`); zonder keuze de dichtstbijzijnde, en onder de banner staat naar wie je kijkt (`#mpkijk`). Staat de teamgenoot ver weg of in een
   andere kamer (een huis of de winkel in, die liggen ver van de straat), dan schuift de camera niet door de lege wereld maar
   gaat het beeld even op zwart en staat hij daarna bij hem (`MPC_KIJK_FADE`, `mpcKijkCam`, `mpcKijkFadeTeken`); in een huis klemt
-  de camera op de kamer van de teamgenoot, niet op die van het lijk. Na `MPC.reviveNa`
+  de camera op de kamer van de teamgenoot, niet op die van het lijk. Op straat komt de camera van een dode niet voorbij de rand
+  (`randCam`; op verzoek, 20-12-2026: wie meekeek met een teamgenoot vlak voor de grens van Ishmul zag de Water Court,
+  `tools/mptest.js --doodzicht --spelers 2`). Na `MPC.reviveNa`
   zet de host een revive-ton (drie treffers, "REVIVE" erop, `mpCoopTeken`) bij de levende; breekt hij, dan valt het symbool
   (`sym`), en wie het aanraakt (`mpcSymboolStap`) laat de ander naast zich opstaan met 1 leven (`symPak`, `mpcOpstaan`).
   Allebei dood: `mpcEinde`.
@@ -557,8 +577,17 @@ Het blok `// ---- multiplayer: de winkel en de economie van Co-op (stuk 3) ----`
   dicht, het rek weer vol (`rek` uit de lobby), een fade terug naar de startplek, en bij de host de pauze naar de volgende
   ronde (`mpcVolgendeRonde`).
 - **Goud.** De host ziet de kill (`mpcKill`) en geeft ieder `MPC.killGoud` (dier 1, mens 2, schildbandiet en kruisboog 3), en
-  aan het eind van elke ronde ieder `MPC.rondeGoud` (5), via `mpcGoudAllebei`: zichzelf meteen, de gast met `cg`. Give 5 gold
+  aan het eind van elke ronde ieder `MPC.rondeGoud` (5), via `mpcGoudIedereen`: zichzelf meteen, de gast met `cg`. Give 5 gold
   is `geef`. Ieder houdt zijn eigen beurs in `pvp.coop.goud`; die gaat niet over de lijn.
+- **De munt bij goud.** Elk goud in Co-op (`mpcGoudErbij`: kills, de kist op de kar van The Heist, een overleefde ronde,
+  een schatkist, de kist van Reinier, Give) laat een gouden munt met +n opstijgen, met een cha-ching (`mpcMunt`, `MPC_MUNT`,
+  het geluid `mpcMuntGeluid`, vanaf `MPC_MUNT.groot` goud een gloed en een loopje munten). De plek gaat mee als derde
+  argument (`{x, h}` in de wereld; in `cg` als `x` en `h`): de gevallen vijand, de kar, de kist; zonder plek stijgt hij
+  boven Amir op. Krijgt iedereen het zonder plek (een overleefde ronde, een gehaald level: `{team: true}`, in `cg` als `a`),
+  dan stijgt er ook een munt op boven elke teamgenoot. Krijgt alleen een teamgenoot goud (een schatkist die hij opent, Give
+  van jou), dan zie je zijn munt ook, met een zachtere cha-ching (`mpcMuntAnder`). Een munt boven een speler volgt hem
+  (`mpcMuntSpeler`, de stand uit `pvp.anders`). Getekend na de lichtlaag (`mpcMuntHud`), de projectie naast `goudVliegProj` (`mpcMuntProjZet`). Zo was
+  de munt van de oude Bounty van de Pathfinder.
 - **De upgrades** staan in `pvp.coop.koop` (ieder de zijne). Full Circle: `fcModus` geeft in Co-op `mpcFcModus`, met
   `basis`, `kracht`, `rond` of `kracht_rond`; het level heeft `combo: true`. `fcKracht` (de 1,5 en de grote terugslag) en
   `fcRondNu` (rondom) lezen `fcSoort`; rondom is een raakzone om Amir heen (`MPC.rond`, in `steekDX`, `steekY`, `steekR`) en
@@ -588,7 +617,7 @@ Het blok `// ---- multiplayer: de winkel en de economie van Co-op (stuk 3) ----`
 ### Het geheim van de winkel in Ishmul (easter egg, 21-11-2026)
 
 Gevraagd: "een winkel waar je met een geheim trucje achter de toonbank komt en in de achterkamer een kist met goud vindt,
-af en toe in Ishmul". Het geheim staat in Ishmul bij elk winkelbezoek aan (`WINKEL.geheim.kans` 1, de host stuurt het mee in het bericht `winkel` als `g`); het zeldzame zit in de marktman, die maar 1 op 10 keer naar achteren loopt (`achterKans`). `mpcWinkelIn(g)` zet `winkelGeheimZet` en maakt de kist dicht en vol (`kistReset(true)`: een baaskist van Reinier blijft staan, en een open buitvenster gaat dicht; eerder bleef dat venster in de winkel in beeld, 02-12-2026). De host is de baas over de marktman: hij beslist waar Duka loopt en wanneer hij zich afdraait, en stuurt zijn stand mee in elk standbericht (`dk` in `'v'`, `dukaNetUit`, `dukaNetIn`); een gast laat hem alleen tussen twee berichten verder lopen (`dukaGastStap`), zodat iedereen dezelfde Duka ziet en ieder alleen achter de toonbank komt als die Duka zijn rug toekeert. Eerder liep hij op elke laptop zijn eigen rondje, en zag je een teamgenoot achter de toonbank springen terwijl jouw Duka je aankeek (27-11-2026). Staat de host zelf in de achterkamer, dan loopt Duka bij hem gewoon door. Wordt een gast betrapt, dan speelt die zijn regie alleen bij zich en luistert hij zolang niet naar de host. `tools/mptest.js --proef --winkeleerst --spelers 2` kijkt na dat Duka overal gelijk is. Het trucje (zie "het geheim" in `notities/stad.md`) loopt per speler op zijn eigen laptop. De
+af en toe in Ishmul". Het geheim zit maar in de helft van de winkelbezoeken (op verzoek 20-12-2026; eerder elk bezoek): de host trekt per bezoek een knikker uit `WINKEL.geheim.zak` (1 op 2, `winkelGeheimZak`, `mpcWinkelGeheimKans`) en stuurt het mee in het bericht `winkel` als `g`. Zonder geheim draait Duka zich dat bezoek nooit naar achteren. Zit het erin, dan loopt de marktman maar 1 op 10 keer dat zijn rust om is naar achteren (`achterKans`, dat is gemiddeld eens per 75 s, 8% van de tijd met zijn rug naar je toe). `mpcWinkelIn(g)` zet `winkelGeheimZet` en maakt de kist dicht en vol (`kistReset(true)`: een baaskist van Reinier blijft staan, en een open buitvenster gaat dicht; eerder bleef dat venster in de winkel in beeld, 02-12-2026). De host is de baas over de marktman: hij beslist waar Duka loopt en wanneer hij zich afdraait, en stuurt zijn stand mee in elk standbericht (`dk` in `'v'`, `dukaNetUit`, `dukaNetIn`); een gast laat hem alleen tussen twee berichten verder lopen (`dukaGastStap`), zodat iedereen dezelfde Duka ziet en ieder alleen achter de toonbank komt als die Duka zijn rug toekeert. Eerder liep hij op elke laptop zijn eigen rondje, en zag je een teamgenoot achter de toonbank springen terwijl jouw Duka je aankeek (27-11-2026). Staat de host zelf in de achterkamer, dan loopt Duka bij hem gewoon door. Wordt een gast betrapt, dan speelt die zijn regie alleen bij zich en luistert hij zolang niet naar de host. `tools/mptest.js --proef --winkeleerst --spelers 2` kijkt na dat Duka overal gelijk is. Het trucje (zie "het geheim" in `notities/stad.md`) loopt per speler op zijn eigen laptop. De
 achterkamer is `MPC_ACHTERKAMER` (een `binnen` zonder deur naar buiten, met een boog terug), met een kist van 30 goud: de
 kist van Co-op (`mpcKistE`), dus maar een speler krijgt het goud. `mpcWinkelUit` zet het geheim weer uit.
 
@@ -796,11 +825,11 @@ krijgen; elke Start loot opnieuw, een herstart met Shift+O speelt dezelfde map. 
 
 Op verzoek van de opdrachtgever: op Ishmul is de winkel geen kamer met een fade meer, maar de Water Court (de opbouw van Stad 18,
 "the Shop Court") die rechts naast de straat opengaat. Hij zit altijd in `MP_ISHMUL_LEVEL` (gevels 3 tot 5, de geul met de stenen
-brug, het aquaduct, de castellum, de poort dicht op 5450), maar achter de rand (grens 200, de camera kijkt er niet voorbij). Ishmul
+brug, het aquaduct, de castellum, de ommuurde tuin, de poort dicht op 6940), maar achter de rand (grens 200, de camera kijkt er niet voorbij). Ishmul
 zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonplekken) zijn dezelfde, alleen eindigt het plein nu op
 140 in plaats van 600, met daarachter de opstapjes van de Water Court.
 
-- **Open** (`mpcWinkelIn` op Ishmul): `wcOpen` zet `rechtsWall` op `WC.rechts` (5470) en `randZicht` op 780. De camera blijft die van Ishmul, en Ishmul heeft `camKlem` (op verzoek, 07-12-2026, net als Stad 18): Amir staat in de outskirts, op het plein en op het hof even hoog in beeld, met overal evenveel lucht. Zonder `camKlem` stond hij op het plein en het hof (h 84 en 140) hoger in beeld dan in de outskirts (h 0), omdat de camera pas boven `klimLift` meeklimt. Geen
+- **Open** (`mpcWinkelIn` op Ishmul): `wcOpen` zet `rechtsWall` op `WC.rechts` (6960) en `randZicht` op 780. De camera blijft die van Ishmul, en Ishmul heeft `camKlem` (op verzoek, 07-12-2026, net als Stad 18): Amir staat in de outskirts, op het plein en op het hof even hoog in beeld, met overal evenveel lucht. Zonder `camKlem` stond hij op het plein en het hof (h 84 en 140) hoger in beeld dan in de outskirts (h 0), omdat de camera pas boven `klimLift` meeklimt. Geen
   fade: wie leeft blijft staan, wie dood was staat op op de brug (`WC.brug`, met een fade). De voorwaarden zijn die van de winkel
   (`naarWinkel`, de baaskist eerst leeg met "Empty the veteran's chest first").
 - **Het bord** (`#wcbord`, `wcBordToon` uit `pvpStap`): "The water court is open", "You must go" en een pijl naar rechts, zolang je
@@ -816,7 +845,7 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
   Zijn stem (`sounds/stadswacht/`, `wachtGeluid`): de groet in het Bambara bij de eerste E (`groet` of `groet_ochtend`, bij Clear night
   `groet_avond`), `welkom` als je de Water Court binnenkomt, `nietklaar` bij Ready als het team nog niet klaar is, `watching` als
   iedereen klaar is of je alleen speelt.
-- **De poortwacht**: een tweede stadswacht (rol `poort`) op `WC.poortX` (5250), voor de dichte stadspoort aan het eind. E
+- **De poortwacht**: een tweede stadswacht (rol `poort`) op `WC.poortX` (6740), voor de dichte stadspoort aan het eind. E
   (`wachtPoortE`): hij praat, zegt `spionnen`, `watching` of de groet (knikkerzak), en zijn wolkje zegt "At this moment you can't
   go further into Ishmul" (`wachtPoortTeken`).
   Ready kan alleen bij de guard (op verzoek, 07-12-2026): het winkelscherm heeft hier geen Ready-knop en R doet niets
@@ -840,6 +869,21 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
 - **De kamer boven** (op verzoek, 07-12-2026): de twee deuren aan de galerij (gevel 4 en de verdieping boven Duka, gevel 5) gaan
   naar een kamer, zoals in Stad 18. In Stad 18 lag die op de plek van de achterkamer, hier op `WC.boven` (-25000 tot -26600),
   met een eigen houten vloer. `mptest.js --wc` kijkt na dat E bij elke deur daarheen gaat.
+- **Meer ruimte en de kelder** (op verzoek, 14-12-2026): alles van de Water Court vanaf de stenen brug (x 975 en verder) schoof
+  400 naar rechts (eerst 600, op verzoek dezelfde dag wat krapper: de geul nu 1976 tot 2504, gevel 4 op 3520, Duka op 2900, de
+  castellum op 4830, de poort op 5850, `WC.poortX` 5650, `WC.rechts` 5870, `ARN_COOP.wcPoort` 5850 en `terug` 5300; het kind, de lopers en de dadelverkoper mee; sinds de tuin, zie hieronder, staan de poort en de wacht 1400 verder). De kraam kwam
+  dichter bij het losse huis (1420), de dorpelinge op 1580. In het nieuwe stuk tussen het losse huis en de brug staat rechts
+  tegen gevel 3 een aanbouw met de kelder van voren (`lv.kelderVoor`, `KVOOR`, zie `notities/kelder-voor.md`). De kelder is
+  dicht; alleen de designer gaat erin met E, naar de kamer `WC.kelder` (-27000 tot -29200), met een boogdeur naar de winkel van Duka (voor de toonbank). Stad 18 (`STAD_18`) heeft de oude maten nog.
+- **De ommuurde tuin** (op verzoek, 19-12-2026, uit de proef Stad 22, zie "Stad 22: de ommuurde tuin" in `notities/stad.md`): tussen
+  de castellum en de stadspoort de tuin in twee platen (`wh_tuin_diepte` en `wh_tuin`). De poort ging eerst 1400 verder
+  (19-12-2026) en op verzoek (20-12-2026) weer 310 terug, zodat het stuk achterste muur tussen de castellum en de voorste
+  tuinmuur half zo lang werd: `pleinpoorten` 6940, `WC.rechts` 6960, de terrassen en de grondsoort tot 8400, `ARN_COOP.wcPoort`
+  6940 en `terug` 6390, de pot voor de oude poort weg, het gebied van de dadelverkoper tot 6490. De tuin heeft geen vaste plek
+  meer: met `tegenPoort: 6940` sluit de achterste muur aan op de linkertoren van de poort, en met `totX: 4830` loopt hij links
+  door tot achter de castellum (zie TEGENPOORT in `notities/stad.md`). De poortwacht (`WC.poortX` 6740) staat niet zoals in
+  Stad 22 naast de tuin maar 200 voor de poort, zoals altijd op Ishmul: anders takelt het hek voor de arena op buiten beeld.
+  `mptest.js --arena` kijkt de terugkeer na tegen `ARN_COOP.terug` (eerst vast 4700).
 - Niet meegenomen uit Stad 18: de lopers en de dadelverkoper.
 - **De muziek** (`WC_MUZ`, `wcMuz`, `wcMuzStap`, `wcMuzBinnen`; op verzoek, 07-12-2026): wie de Water Court in loopt (voorbij de
   guard, `WC.dorpX`) hoort Ishmul Water Court (`music/watercourt.mp3`), wie terug is op de straat van Ishmul (`wcInIshmul`) weer de
@@ -854,7 +898,7 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
   uit en in gevel 3, haar pad rechts van de guard), het kind met de vlinder, en de dadelverkoper (`dadelVerkoper: {x, gebied}`,
   `jasVredeStap` in `mpcHostStap`: een vermomde Jasusi met `vrede` die over het hof wandelt, zonder `mpSoort`, dus hij telt
   niet mee voor het eind van een ronde; de gasten krijgen hem met de stand). Van het stilstaande volk blijft alleen de
-  dorpelinge (1280, achter de kraam op 1100 viel ze weg), op ware grootte (`s: 1` op een figuur, in plaats van
+  dorpelinge (1580, achter de kraam op 1420; op 1280 achter de kraam op 1100 viel ze weg), op ware grootte (`s: 1` op een figuur, in plaats van
   `STAD_VOLK.maat`). Volk op een terras wordt nu na de terrassen getekend (`volkTeken(.., hoog)`), anders viel de pleinvloer
   over hun voeten. De diepte (ze staan tegen de muurvoet) blijft voorlopig zoals hij is; de opdrachtgever komt erop terug.
 
@@ -882,7 +926,7 @@ roept af en toe de arena van Stad 19 (zie `notities/arenameester.md` en ARN).
   `wcOpen` zet `wc.arena`.
 - **In de Water Court**: het bord (`wcBordToon`, `k = 'arena'`) zegt "The arena is calling" met "Ready? Talk to the guard at the arena gate"
   en een pijl naar rechts, tot je bij die wacht staat. De guard aan de straatkant zegt dat de arena roept en neemt geen Ready aan; zijn
-  gouden ! staat dan niet boven hem. Ready zeg je bij de poortwacht (rol `poort`, `arnPoortE` vanuit `wachtPoortE`), net als bij
+  praatteken (`PRAAT`) staat dan niet boven hem. Ready zeg je bij de poortwacht (rol `poort`, `arnPoortE` vanuit `wachtPoortE`), net als bij
   `wcE`: E vraagt het, E nog eens is Ready, Ready is E weer Not ready; zijn wolk (`arnPoortTekst`) telt wie Ready is.
 - **Naar binnen** (`arnGa`, bij de host vanuit `mpcWinkelKlaar`, bij een gast op `arnGa`): `mpcWinkelUit(true)` (Kivuli weg, het rek
   vol, maar de Water Court blijft tot de wissel open en er komt geen pauze), dan een `stadTrapFade` met `vries`: eerst
@@ -903,12 +947,42 @@ roept af en toe de arena van Stad 19 (zie `notities/arenameester.md` en ARN).
 - **Neer en revive** zoals altijd in Co-op; iedereen neer is game over. De arenaronden tellen niet als ronde van Ishmul (de HUD blijft
   op de ronde van Ishmul staan).
 - **De lobby**: het blok Arena (`MP_BLOKKEN`, alleen bij Ishmul en Random): `arena` (vinkje, standaard aan), `arenaEerst` (standaard uit)
-  en `arenaRitme` (1 tot 4 keer Ishmul per arena, standaard 2).
-- De opstapjes (`opblokken`) zijn uit Stad 19 en zitten niet in de strook: de looprand is voor de spelers niet te halen.
+  en `arenaRitme` (1 tot 4 keer Ishmul per arena, standaard 2), en `arenaLagen` (twee lagen, standaard uit).
+- Zonder het vinkje Two levels zitten er geen richels in de strook en is de looprand voor de spelers niet te halen; met het vinkje wel (zie
+  "Twee lagen" hieronder).
 
 Niet gedaan: een gast die midden in de arena ververst (MP_TERUG) komt terug op zijn startplek in Ishmul, niet in de arena.
 
-**Testen:** `node tools/mptest.js --arena --spelers 2 --cb` (met `--shots map` schermafdrukken van het bord, de wacht, de poort, de
+**Het beeld zakt tot de onderrand (`arenaPlaat.laag`, `arnZak`, 22-12-2026).** De grondtegel is 0,18 schermhoogte hoog, dus
+uitgezoomd kwam hij niet tot de onderkant van het scherm en bleef daar een kale bruine rand over. In Stad 19 en Co-op zakt de camera nu
+precies zoveel (0,18 x schermhoogte x (1 - zoom)), ook als de zoom in een gevecht wisselt. Niet met aanraakknoppen, en niet in de
+tutorial en Test 112: die hebben het veld niet.
+
+**Twee lagen: omhoog via de richels, omlaag via de bres (`ARN_BRES`, gebouwd 22-12-2026).** Een arenavariant met de arenavloer en de
+looprand erboven, geen lift. Je loopt een rondje: rechts via de drie richels omhoog, over de looprand naar links, door de bres omlaag.
+
+- **Aan** met `arenaPlaat.tweeLaags: { bres: 1 | 2 | 'zak', puin: true | false }` (`arnTweeLaags`); zonder dat veld is de looprand heel. In
+  de lobby van Co-op het vinkje **Two levels: ledges up, breach down** in het blok Arena (`arenaLagen`, standaard uit): `mpCoopStart` zet
+  dan `tweeLaags` (zak, met puin) en kopieert de richels van Stad 19 naar de strook. In Stad 19 kies je met de knoppen linksboven
+  **Breach** (off, 1, 2, bag) en **Rubble** (`bresKnop`, `arnBresKnopZet`); de richels staan daar altijd.
+- **Welke bres**: `arnBresNu` (0 geen). De knikkerzak (`arnBresTrek`, elke bres twee keer) trekt in Stad 19 bij elke start van het level
+  (`arnBresKies`), in Co-op een keer per bezoek aan de arena: de host trekt (`arnBresCoop`, de zak zit in `pvp.coop`) en stuurt hem mee in
+  `arnGa` (`bres`). Hij blijft dus alle drie de rondes liggen: wisselen terwijl je erbij staat zou je zien.
+- **De vloer**: `arnPlats` geeft twee stukken met het gat ertussen (plaatpixels 1295-1530 en 1315-1502, 1,1 en 0,9 Amir). Rennend spring je
+  er ruim overheen; lopend haal je bres 1 niet en bres 2 alleen vanaf de rand. In Co-op is er geen doorval: de bres is de weg terug.
+- **Tekenen** (`arnBresTeken`, vanuit `arnTeken`): over de plaat `bresN.webp` (met puin) of `bresN_kaal.webp` (zonder). Op `achter4.webp`
+  stonden twee mannen en een kind op die plek; het lapje `bres_volk.webp` (`tools/arena_bres_volk.py`) haalt ze weg, het publiek op de
+  tribune blijft. Zonder bres staan ze er gewoon, en de lege arena slaat het lapje over. De maten staan in `ARN_META` (`bressen`,
+  `bresVolk`), overgenomen uit `arena.json`.
+- **Het puin** is alleen decor. Los ligt het klaar (`bresN_puin.webp`, `puin` in `ARN_META`): kaal plus puin is de hele bres, voor de
+  interactie die Tom later wil. Het spel laadt die laag nog niet.
+- **Vijanden** (regel 7): wie beneden loopt merkt niets van de bres en neemt de richels niet. Voor de chaser op de looprand is het gat een
+  ravijn: hij stopt aan zijn kant. Komt hij uit het publiek terwijl zijn doel op de looprand staat, dan rent hij daar op hem af; staat zijn
+  doel beneden, dan springt hij er aan de voorkant af waar hij staat (`arnChaserAf`), nooit door de bres.
+- **De art**: Grok-edits van een uitsnede van `achter4_leeg.webp` (x 1120-1710, y 380-1144), gebakken met `tools/arena_bres_bak.py`.
+
+**Testen:** `node tools/bres_test.js` (Stad 19 met echte toetsen, elke stand van de knoppen; `--deel` voor een stuk) en
+`node tools/mptest.js --arena --spelers 2 --cb`, met `--lagen` voor twee lagen (met `--shots map` schermafdrukken van het bord, de wacht, de poort, de
 rondes, de sprong van de chasers en de terugkeer). `--cb` is het Chromebook-profiel: zonder liepen twee vensters op een machine
 met 8 GB vast tijdens het laden (het venster van de host ging over de 3 GB).
 
@@ -1023,9 +1097,9 @@ de deur. Het doel `'P'` is nu het stuk waar ze op slaan (`raidDoelStuk`): de poo
 de stad; zie "De versies van de map"). De fakkels zijn die van het level (`fakkelsLevel`): tegen de achtermuur naast de wal
 en tegen de hutmuren, in elke versie. Op de wal zelf hing er een in de gang als de poort kapot is; die staat nu op de achtermuur.
 
-**De winkel** is de winkelkamer van Co-op, ver van de map (`lv.binnen` uit `MP_COOP_LEVEL`, met de achterkamer van het
-geheim zoals bij Ishmul): op tijd voor de winkel gaat het team er met een fade heen, zoals op de andere maps. Zo heeft de
-opdrachtgever het gekozen (2-12-2026); een eigen ingang in het dorp (een hut met een deur, of een kraam) is afgewezen.
+**De winkel** is sinds 20-12-2026 de markt in het dorp: zie "De markt van The Raid" hieronder. Tot dan was het de
+winkelkamer van Co-op, ver van de map, met een fade erheen (2-12-2026; een eigen ingang in het dorp was toen afgewezen).
+De kamer zelf (`lv.binnen` uit `MP_COOP_LEVEL`, met de achterkamer van het geheim) is er nog: hij hoort nu bij de hut van Duka.
 
 **Revive en tonnen:** `midden` -5000 (tussen de rots en de muur), tonplekken op de vlakte en in het dorp.
 
@@ -1035,7 +1109,7 @@ een tent, uit de rots (rechts, boven, links) en uit een kooi, en bandieten die o
 met schermafdrukken, en het huis van het dorpshoofd: de deur in elke stand, de deur als doel als de poort kapot is, de deur in
 `cs`, Amir bij een bandiet aan de deur, en de deur die valt met het eindscherm. De proef van mptest breekt op The Raid ook de
 poort en slaat twee keer op de deur, en kijkt of de gasten meegaan (ook terug naar heel via `cs`). Sandbox, onder Savannedorp:
-**Gate hit**, **Gate broken**, **Gate whole**, **Boulder roll** (nog een klik legt hem terug), **Tent flap**, **Chief house**,
+**Gate hit**, **Gate broken**, **Gate whole**, **Gate open/close**, **Boulder roll** (nog een klik legt hem terug), **Tent flap**, **Chief house**,
 **Door hit**, **Door broken** en **Door whole**.
 
 **De uitleg en de top 3** (`RAIDKAART`, 03-12-2026): in de lobby een kaart met wat je moet doen en de top 3 per aantal
@@ -1061,7 +1135,7 @@ tonnetje op verschillende plekken"). Bij Map kiest de host het level waar het te
   2. **Broken Ground** (middel, `hoogland`): een terras met een kruisboogschutter erop, twee ravijnen (220 en 240) om over te
      springen, twee makkelijke schildbandieten, bandieten met een dolk.
   3. **The Last Ridge** (moeilijk, `schemer`): een kruisboog op een terras, knock en zwart, een normale schildbandiet,
-     fosfor, drie hyena's, een gewone kooiman (`duel: false`, geen geënsceneerd duel) en een dolkwerper, twee ravijnen en
+     fosfor, drie hyena's, de standaard-kooiman (zijn kooi breekt, sinds 20-12-2026) en een dolkwerper, twee ravijnen en
      aan het eind een elite-garde met vijf levens.
 - **Alles van Co-op Survival werkt hier:** de host denkt voor de vijanden, `mpcUpdate`, de revive-ton en het symbool, de
   camera van een dode, de lijken. Geen rondes, geen winkel en geen goud (`mpcKill` geeft in de episode geen goud, de HUD
@@ -1332,6 +1406,36 @@ niet met `STOK_AAN` of in een level met `broekKeuze` of een eigen `skin`).
   - `mkSkinLaad` zet elk pad om naar het volledige adres: `mkLosBeeld` bouwt zijn pad uit `img.src` (volledig), de
     voorlader uit een kort pad, en zonder dat waren het twee plaatjes en kwam het vooraf kleuren in het spel niet aan.
   - `tools/mptest.js` meldt FOUT op elk outfitframe van Mkuki dat pas in het spel gekleurd wordt; nu 0.
+- **Het oude tenue na een haperende lijn (20-12-2026).** Rosa (Chromebook, Co-op) droeg een andere outfit maar zag
+  vooral het oude tenue, de leeuwenvacht met de paarse broek. Vier oorzaken, alle vier pas bij een trage of haperende
+  verbinding (haar ping was 6 tot 10 s, zie `notities/chromebook.md`):
+  - Een frame van Amir dat opnieuw gevraagd werd (de herkansing `LAAD_OPNIEUW` of de waakhond `laadWaak`, met het
+    volledige adres en vaak `?herh=n`) verloor zijn framenaam: `skinRel` kende alleen een kort pad zonder `?`. Dan gaf
+    `mkSkinVan` niets en tekende `broekBeeld` het oude frame, het hele potje, en bij de teamgenoten ook (`pvpBron` stuurde
+    `?herh=n` mee). Nagemeten met `node tools/mptest.js --spelers 2 --cb --kaart ishmul`: bij iedereen zo'n 13% van de
+    beelden, vooral de ren. Nu leest `skinKort` het pad zonder het adres van het spel en zonder achtervoegsel, `skinPad`
+    houdt `?herh=n` voor het nieuwe verzoek, `mkLosBeeld` en `mkZonen` knippen `?` eraf voor `_lijf.png` en
+    `_zones.png`, `neerIs` en `neerMk` mogen een `?` na `.png`, en `pvpBron` haalt `herh` van wat het doorstuurt.
+  - Kwam `lijst.json` van de skin een keer niet binnen, dan bleef de lijst leeg tot de pagina herlaadde, en was elk frame
+    "niet in de skin": alles in het oude tenue behalve wat alleen Mkuki heeft (de val). Nu breekt `skinLijstHaal` een
+    verzoek na `SKIN_LIJST.geduld` af en probeert het opnieuw (`SKIN_LIJST.wacht`, met `?herh=n`).
+  - Mislukte een frame van Amir (klein en groot), dan viel `loadAny` en `loadQuiet` door naar de oude map
+    (`amir runc/...`, bijna leeg) en bleef het frame daar kapot. Nu begint `ketenLaad` na 2, 6 en 15 s de lijst opnieuw.
+    Zo ook de sprongframes (`jumpImg`, `jumpSpearImg`, die langs acht mappen zochten) en de speer op de grond
+    (`spearImg`): daar bleef het laadscherm op wachten en ontbrak het frame het hele potje.
+  - Speelt de een met de kleine set (de Chromebook) en de ander met de grote, dan stuurt ieder zijn eigen frames
+    (`pvpBron`), maar de voorlader haalt alleen de skinframes van de eigen set. De skinframes van de ander kwamen pas in
+    het spel, en zolang stond hij in het oude tenue (gemeten met `--cb gast --hapert`: de host zag de gast 9,7% zo) of
+    zonder outfitkleur (het lijf en de zonekaart kwamen nog later). Nu neemt `mkSkinVan` het skinframe uit de eigen set
+    (`KLEIN`, vooraf geladen en gekleurd), behalve als dat uit de set van het oude frame er al is (de voorbeeld-Amir in de
+    lobby is de grote idle); de andere set laadt hij alleen als het eigen frame kapot is. De tekening geeft de maat zelf op.
+    Zo ook de val van Mkuki (NEER, geen skin ervoor): `pvpBeeld` zoekt het valframe van de ander in de eigen `neerBank` op
+    het pad zonder `klein/`, zodat hij het vooraf gekleurde frame krijgt (eerst bleef zijn val bij gemengde sets zonder kleur).
+  - `tools/mptest.js --hapert` bootst de lijn na: de eerste keer hangt een op de drie frames van Amir 14 s en mislukt
+    een op de drie. Daarna mag het oude tenue nog even voorkomen (een skinframe onderweg), en een outfitframe even
+    zonder kleur (een zonekaart onderweg), maar de laatste 20 s geen van beide meer.
+  - `tools/mptest.js` meet het nu bij elk potje: per venster en per speler hoe vaak `broekBeeld` het oude tenue gaf terwijl
+    hij een outfit draagt, met de reden (geen framenaam, niet in de skin, skinframe laadt nog, geen lapje). FOUT boven 1%.
 - **De zonekaarten** komen uit `tools/mkuki_spel_zones.py`: precies zoals `tools/mkuki_spel_bak.py` het frame bakt (speer,
   maskers, vuist), maar met het lijf in de zonekleuren. Bak je de skin opnieuw (een export uit de Mkuki animeer tool),
   draai dan ook dit script. `--check` kijkt eerst na of de lijven nog kloppen met de frames in de repo.
@@ -1373,6 +1477,11 @@ niet met `STOK_AAN` of in een level met `broekKeuze` of een eigen `skin`).
   Amir heeft. Het schrijft de spelframes met zonekaarten (groot en klein) en de bronframes in de mkuki-checkout,
   zodat de tool en een volgende bak hetzelfde zien. Draai je later `mkuki_spel_bak.py` en de rest opnieuw, dan
   komen deze frames vanzelf mee, want ze staan ook op claude/mkuki.
+- **De voorste voet heel (22-12-2026).** In de 20 frames van `idle/idle_sp` was de voet op de plek van de speer
+  weggesneden: de teen lag los en de hiel stond te hoog. `tools/mkuki_idle_voet.py` zet er de voet uit `idle/idle_ns` in,
+  10 px opgeschoven op hele pixels (niets geschaald), met de naad onder de broekspijp, ook in de zonekaarten en `klein/`.
+  Op claude/mkuki is de voet nog kapot: draai het script dus opnieuw na `mkuki_spel_bak.py`, `mkuki_spel_los.py` of
+  `mkuki_idle_glad.py`.
 - **Testen.** `node tools/outfittest.js map`: elke outfit in idle, ren en stoot naast het oude tenue, de losse speer
   tegen het gebakken frame (alleen randjes van de schacht mogen verschillen) en elke speersoort in zijn hand, en de sandbox.
   `node tools/mptest.js --proef --stokken gast2`: twee spelers Mkuki, een met de stokken.
@@ -1476,7 +1585,7 @@ Op verzoek van de opdrachtgever:
   heen dwarrelen (`in`). De plek kiest de dode zelf (`bnZelfDoel`): `ver` weg van de dichtstbijzijnde vijand (anders naar een
   levende teamgenoot), binnen de wanden, niet in een ravijn, op `terrainH`; hij gaat mee in het bericht (`tx`, `th`).
 - **De bol houdt alles buiten** (`bnSchild`, elke stap in `bnStap`, voor elke bol die loopt). `bnBolWereld` rekent de bol om
-  naar de wereld (x 1:1, hoogte gedeeld door de schaal). Een vijand uit `straatVijanden()` en `goudapen` met zijn voeten in de
+  naar de wereld (x 1:1, hoogte gedeeld door de schaal). Een vijand uit `straatVijanden()` met zijn voeten in de
   bol schuift terug naar de rand en zijn `knock` naar binnen vervalt (alleen bij de host, die de vijanden bestuurt). Een
   kruisboogbout, dolk of gifbal die erin vliegt houdt op aan de rand met een rimpeling (`bnTik`), ook bij een gast,
   want die vliegen daar zelf. De blazer was al onkwetsbaar in de bol.
@@ -1568,6 +1677,10 @@ de marktman en de teamgenoten bewegen.
   een dubbelklik opent de vraag `wkkVraag` ("Buy the next upgrade for N gold?", OK of No): de eerste upgrade die je kunt kopen
   (`wkkVolgendeUp`); kan het niet (te weinig goud, eerst het ding zelf), dan geen vraag maar het doek op die upgrade en de
   reden. OK koopt hem zoals Buy (`wkkVraagJa`), No, Escape, N of een klik ernaast sluit (`wkkVraagDicht`), Enter is OK.
+  Zijn er nog twee of meer upgrades open, dan staat eronder **Buy all three** (of **Buy both**) met de som van de prijzen
+  zoals ze na elkaar gekocht worden (`wkkAllesUps`; niet bij een keuze met `sluit`). Te weinig goud: de knop is dof en een
+  klik koopt niets, hij schudt en de vraag zegt "Not enough gold" (`wkkVraagAlles`); anders koopt hij ze na elkaar zoals Buy,
+  en Undo neemt alleen de laatste terug. Gevraagd door Tom op 14-12-2026.
   In het doek koopt een dubbelklik op een upgraderegel (of het ding zelf bovenaan) hem ook; daarom staat de upgradelijst
   vast onderaan boven een prijs met een vaste hoogte (`.metups`), zodat de regel niet verspringt tussen de twee klikken.
 - **Het doek** (`#wkkamer`, `wkkToon`): naam, upgrade-label, uitleg, citaat, de upgradelijst met een hover-kaartje (`wkkTip`),
@@ -1584,11 +1697,11 @@ de marktman en de teamgenoten bewegen.
 
 ## Kivuli, de reizende handelaar (25-11-2026)
 
-Bij een op de drie winkelbezoeken van Co-op Survival (niet in de Co-op episode, en niet op The Raid: daar staat hij bij de tempel) staat Kivuli in de winkel en is Duka er nog niet.
-Welk bezoek dat is gaat met een knikkerzak van zes, twee raak (`C.kivZak`, een verse zak per potje), dus twee bezoeken
-achter elkaar kan, en drie zonder ook. Vroeger kwam hij alleen bij het eerste bezoek; dat kan nog met **Kivuli comes**.
+Bij een op de vier winkelbezoeken van Co-op Survival (niet in de Co-op episode, en niet op The Raid: daar staat hij bij de tempel) staat Kivuli in de winkel en is Duka er nog niet.
+Welk bezoek dat is gaat met een knikkerzak van acht, twee raak (22-12-2026, was zes; `C.kivZak`, een verse zak per potje), dus twee bezoeken
+achter elkaar kan, en een hele reeks zonder ook. Vroeger kwam hij alleen bij het eerste bezoek; dat kan nog met **Kivuli comes**.
 De host besluit het in `kivBesluit` en stuurt het mee met `{t:'winkel', g, kv}`; `mpcWinkelIn(geheim, kv)` zet het bij
-iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 3 shops, Every shop, First shop only), **Kivuli in the shop** (Random, At the counter, Walks in, Flips a coin, Off) en
+iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 4 shops, Every shop, First shop only), **Kivuli in the shop** (Random, At the counter, Walks in, Flips a coin, Off) en
 **Duka after Kivuli** (Sometimes, Always, Never); Random en Sometimes gaan met een knikkerzak (`kivZak`).
 
 - Versie 1: hij staat al in de kamer, loopt een stukje naar de toonbank en kijkt over zijn schouder naar het team.
@@ -1731,6 +1844,151 @@ Op verzoek van Tom: een tweede dorpeling, een vrouw met een kruik op haar heup, 
 - **Netwerk.** De host zendt bij elke handeling `{t:'wd'}` (handeling, plek, doel, scherven) en elke 2 s haar plek; de gasten
   spelen het na (`wdVan`).
 
+## De markt van The Raid (gebouwd, 20-12-2026)
+
+`RM`, `rmKaart`, `rmNu`, `rmOpen`, `rmDicht`, `rmKlem`, `rmStap`, `rmE`, `rmTeken`, `rmBanner`, `rmBordK`, `rmHutDeur`,
+`rmHutInBij`, `rmHutUitBij`, `wachtKleur`; `C.rm`, `C.rmNa`; levelvelden `binnen[].hut`/`hutDeur` en `kind.markt`
+
+Op verzoek van Tom: op The Raid gaat het team voor de winkel niet meer met een fade naar de winkelkamer. De bandieten
+trekken zich terug en het dorp Ndarakwe gaat open, zoals de Water Court op Ishmul (`mpcWinkelIn` roept `rmOpen`, `mpcWinkelUit`
+roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verder niets aan de map veranderen").
+
+- **Duka** zit in de grote koepelhut, de eerste na de poort (`RM.hutDuka`, de prop `hut_koepel_groot` op -8100). **Bibi
+  Shani** heeft de hoge koepelhut (`RM.hutShani`, `hut_koepel_hoog` op -9330). Hun kamers liggen ver van de map: de
+  winkelkamer van Co-op (`binnen[0]`) en de kruidenkamer van Ishmul (`SHANI.huis.kamer`, zelfde decor), elk met `hut` (de
+  prop) en `hutDeur` (de deur binnen, een sierdeur). De deur buiten is het deurmidden uit `WD.deur` (`rmHutDeur`, zoals
+  de waterdraagster haar deuren vindt). E bij die deur gaat naar binnen zolang de markt open is (`rmHutInBij` in
+  `binnenEBij`; bij Bibi Shani alleen als zij thuis is), E bij de deur binnen naar buiten (`rmHutUitBij`, geen Ready).
+  Boven elke open deur staat een naambordje ("Duka's Wares", "Bibi Shani", `rmTeken` met `mpNaamBak`), dichtbij het
+  wolkje "Duka is open. Press E" (Bibi Shani heeft haar eigen wolkje, `shaniDeurTeken`).
+- **Het bord** (`#wcbord`, via `wcBordToon` en `rmBordK`): wie nog buiten het dorp is ziet groot "The raiders fall back"
+  met "Duka and Bibi Shani open their doors in Ndarakwe. Head to the village" en een pijl naar links (`RM.tekst`). In het
+  dorp, nog niet Ready en niet bij de wacht: in wit "Ready? Talk to the guard at the gate", met een pijl naar de wacht als
+  hij meer dan twee Amir weg is. De banner zegt op wie je wacht als je Ready bent (`rmBanner`).
+- **De grens**: wie links van `rmGrens()` (een halve Amir links van de wal, `RM.grens`) is geweest, is in het dorp (`C.rm.in`)
+  en komt niet meer naar rechts tot de markt dichtgaat (`rmKlem`). Wie dood was staat op in het dorp, bij de wacht.
+- **De wacht**: sinds 21-12-2026 de dorpswachter (`DWACHT`, zie "De dorpswachter van Ndarakwe"). Wat hieronder staat over
+  de stadswacht met rol `rm` geldt nog voor zijn onzichtbare anker: E, het wolkje en zijn stem lopen via die stadswacht,
+  maar die wordt niet meer getekend (`wachtTeken` slaat rol `rm` over). Eerder (voorlopig, Tom: "een tijdelijk figuur, mag
+  een recolor van de cityguard"): een stadswacht met rol `rm`
+  die `rmStap` met de markt in `level.stadswachten` zet en weer weghaalt, met een fade (`q.a`, `RM.inUit`), op
+  `RM.wacht` (0,85) Amir links van de wal, naar de poort gekeerd. Verder naar links stond hij onder het springdoek bij de
+  put. Komt hij bij de volgende markt terug, dan bouwt `wachtStap` de lijst opnieuw (`wachtVan` gaat weg zodra de
+  lijst leeg is); vroeger bleef dan alleen zijn wolkje staan, alsof hij achter de achtermuur stond. Zijn blauwgroen (sjaal, sjerp, mantel, de wikkel om de speer) is rood (`q.kleur`, `RM.kleur` 8 graden): `wachtKleur`
+  bakt per beeld een keer een omgekleurd doek (WeakMap), geen filter per beeld. E zoals `wcE` (`rmE`): vragen, nog een E
+  is Ready, Ready is E weer Not ready; hij groet in het Bambara en zegt `nietklaar` als het team nog niet klaar is (niet
+  `welkom` en `watching`: die noemen Ishmul). Ready kan alleen bij hem (`mpcKlaarDruk(vanGuard)`, het winkelscherm heeft
+  geen Ready-knop, de sierdeur in de winkel is geen Ready).
+- **De poort open na de markt** (Tom, 21-12-2026; `raidPoortLos`, `q.los`, `q._los`): gaat de markt dicht en is de poort nog niet
+  kapot (ook beschadigd), dan loop je er onderdoor het dorp uit in plaats van over de wal; de planken en de voorkant zijn
+  doorzichtig. `rmDicht` zet hem bij ieder zelf open; de eerste `mpcSpawn` van de host doet hem dicht (`rlos`, en het vierde
+  getal van `raidNetUit` in `cs` voor wie dat miste). Zijn levens veranderen niet. Wie dan tussen de planken staat schuift naar
+  de dichtstbijzijnde kant. De banner zegt "The gate is open", en wie nog in het dorp is ziet een crème pijl onder de poort door
+  naar buiten (`RAID_LOS`, `raidPoortPijl`). De laatste `RAID_LOS.bijna` (3) s waarschuwt de host (`raidPoortBijna`, `rlosb`):
+  de pijl knippert sneller en de planken worden langzaam dicht; het dichtgaan zelf is een houten klap met stof. De pijl bij de
+  springdoek staat uit tijdens de markt en zolang de poort open is. Alleen na de markt, niet tussen gewone rondes. Sandbox: **Gate open/close**.
+- **De lagen**: het bord (`#wcbord`), de klok van Kivuli en `#pvphud` staan achter een open venster (de inventory, het amulet,
+  Kovu, de keuzemenu's): de regel met `body:has(...)` bij `#kivklok` in de stijl.
+- **Dicht**: is iedereen Ready, dan zendt de host `winkelUit` (`mpcWinkelKlaar`, geen aftellen in de winkel). `rmDicht`
+  zet wie nog in een kamer is (ook de achterkamer van het geheim) met een fade voor de deur van zijn hut, en de host zet
+  `C.rmNa`: `mpcVolgendeRonde` neemt dan `RM.aftel` (10) s pauze in plaats van de pauze uit de regels (Tom: "een timer gaat
+  af, 10 seconden"). Kivuli bij de tempel blijft zoals hij was: komt hij in die pauze, dan duurt hij 20 s langer.
+- **Bibi Shani** (`shaniKaart` geeft `raid`): elk bezoek is ze er, eerst in haar hut of in het dorp (knikkerzak
+  `SHANI.zak.rm`), daarna wisselt ze om de `RM.shaniWissel` (22 tot 38) s (`shaniRmWissel`, bij de host): uit haar hut pas
+  als er niemand in haar kamer staat, niet midden in een gesprek. In het dorp wandelt ze binnen `RM.shaniPad` (`shaniDorpPad`).
+- **Het dorp leeft**: het kind met de vlinder rent tijdens de markt door het dorp (`kind: { pad, x, markt: true }` in
+  `MP_RAID_LEVEL`; `kindStap` laat hem met een fade komen en gaan, want hij heeft geen gevaar-gedrag), en de dorpeling met de
+  zak en de waterdraagster komen naar buiten, ook als de poort kapot is (`drpGevaar` geeft tijdens de markt `null`). Meer
+  wandelende dorpelingen zijn er nog niet: daar zijn geen clips voor.
+- **Sync**: de host beslist (Ready, dicht, Bibi Shani); `C.rm` zet ieder zelf bij `winkel` en `winkelUit`, en de plek van de
+  wacht rekent ieder op zijn eigen scherm (een wereld-x is een schermpixel).
+
+**Testen:** `node tools/mptest.js --markt --spelers 2` (met `--shots map`: het bord, de wacht, de bordjes boven de hutten,
+de deur van Duka, de kamer van Bibi Shani en Ready); `--shani --kaart raid` loopt dezelfde proef. De vaste proef
+(`--proef --kaart raid`) gaat nu via de markt.
+
+## Meer patrouilles bij de wacht van The Raid (gebouwd, 21-12-2026)
+
+`PATROUILLE`, `patBeschermt`, `patZichtbaar`, `patMaxRondes`, `patPrijs`, `patNiet`, `patHuur`, `patHostHuur`, `patTerug`,
+`patGezet`, `patKeus`, `patKeusOpen`, `patKeusDicht`, `patKeusStap`, `patKeusToets`, `rmKlaar`, `patSb`; `C.patVan`, `C.patTot`;
+berichten `patHuur`, `pat`, `patTerug`; `#patkeus`
+
+Op verzoek van Tom: de wacht van de markt (rol `rm`) is in te huren tegen de spionnen.
+
+- **Het menu** (`#patkeus`, `patKeusOpen`): E bij de wacht opent het in plaats van de vraag "Ready for the next round? (E)".
+  Het hoofdmenu heeft **Ready** (of **Not ready**) en **Ask for more patrols**; E in het menu is Ready (`rmKlaar`), dus twee
+  keer E is nog steeds Ready. 2 (of een klik) toont de rondes met hun prijs en de uitleg (`PATROUILLE.tekst.uitleg`), met je
+  goud eronder; Escape terug of dicht, weglopen sluit het (`patKeusStap`). Het menu wordt bijgewerkt als je goud of de stand
+  verandert (een teamgenoot huurt ze, Give 5 gold).
+- **Hoe lang**: 1 tot `PATROUILLE.max` (3) rondes, nooit voorbij de volgende markt (`patMaxRondes`: hooguit Shop between
+  rounds). Is het al ingehuurd, dan staat er "Hired until round n" en kun je niet nog eens (`patNiet`). Spies Off: geen huur.
+- **De prijs** (`patPrijs`): 30, 55 of 75 bij Spies Sometimes en 1 spion per aanslag; keer 1,5 bij Often en keer 2 bij Every
+  round (`PATROUILLE.druk`), en per extra spion per aanslag nog eens keer 1,5 (`perSpion`); afgerond op 5. Every round met 3
+  spionnen: 3 rondes 340. Co-op solo keer 0,6 (`solo`: 20, 35, 45), want daar heb je hem harder nodig en heb je maar een beurs.
+  Waarom zo duur: bij de standaard heeft ieder bij de eerste markt rond 26 goud en bij de tweede rond 68; het is een keuze
+  tegen bijvoorbeeld een extra leven (60). De analyse (21-12-2026): bij de standaard spaart hij hooguit zo'n 1 poortleven per
+  3 rondes, bij Every round met 3 spionnen de hele poort; wat het team vooral koopt is dat niemand terug hoeft te rennen.
+- **Betalen**: uit je eigen beurs (`patHuur`, het goud meteen eraf, `tlogKoop('patrouille' + n)`); de host zet `C.patVan`
+  (de ronde van de markt) en `C.patTot` (de laatste bewaakte ronde) en zendt `pat` (`patHostHuur`). Kochten twee spelers
+  tegelijk, dan krijgt de tweede zijn goud terug (`patTerug`). Iedereen ziet "X hired more patrols until round n" (wie het menu open heeft klein, `flashHint`, want de grote melding viel erover; het menu zelf zegt dan "Hired until round n"), de wacht
+  zegt tegen wie betaalde "My spears are yours until round n.". Bij terugkomen na een refresh gaat de stand mee in `herin`
+  (`pat`).
+- **De wacht in de bewaakte rondes**: sinds 21-12-2026 patrouilleert de dorpswachter door het dorp (poort heel) of bij het
+  huis van het dorpshoofd (poort kapot), en kunnen bandieten hem doodslaan; zie "De dorpswachter van Ndarakwe".
+  `patZichtbaar` wordt niet meer gebruikt. Eerder stond de stadswacht na de markt op zijn post tot de poort viel.
+- **De spionnen** (`patBeschermt`, alleen bij de host): een bewaakte ronde is een ronde na de markt van de huur, tot en met
+  `C.patTot`. `jasToeslaan` laat de poort en het huis dan met rust: een spion kiest eerst zoals altijd (de kalebas 1 op 3, de
+  kooi uit zijn zak), anders de kooi (zolang de poort staat, een spion) of de kalebas (een spion), en anders slaat hij niet
+  toe en blijft hij vermomd. Slaat niemand toe, dan geen alarm maar **The patrols kept the spies away**. `jasRaidDoel` geeft
+  bij een bewaakte ronde in plaats van de poort of de deur de vlucht (`s.klaar`): na de kooi, als de kalebas al weg is, en
+  bij de spionnen die zich laten zien als de poort kapot is.
+
+**Testen:** `node tools/mptest.js --patrouille --spelers 2` (met `--shots map`: het menu, de rondes, ingehuurd); de sandbox
+heeft onder Jasusi (spy) de knop **Patrols** (`patSb`): een Saboteur of Spy cage rent dan weg in plaats van te saboteren.
+
+**Nog open:** niets meer voor de wacht zelf: de dorpswachter vervangt de tijdelijke stadswacht (zie hieronder).
+
+## De dorpswachter van Ndarakwe (gebouwd, 21-12-2026)
+
+`DWACHT`, `dw`, `dwStap`, `dwTeken`, `dwDoel`, `dwStand`, `dwRaak`, `dwSterf`, `dwOntvang`, `dwGebied`, `dwHutDeur`,
+`dwIngehuurd`, `dwBandietBij`; doel `'D'` in `mpcDoel`, `mpcGastStand`, `mpcWisselUit` en `hurtPlayer`; berichten `dw` en
+`dwDood`; `karakters/dorpswachter/`, `tools/dorpswachter_key.py`, `tools/dorpswachter_knip.py`
+
+Op verzoek van Tom: een eigen wacht voor het dorp, minder luxe dan de stadswacht van Ishmul (ontwerp F: ouder, licht grijzend,
+iets voorover, leren wambuis met koperen noppen, korte rode cape, rode sjerp, hoorn aan de heup). Hij houdt voorlopig Amirs
+speer vast (`design/speer.png`, in de clips was het een groene stok).
+
+- **De clips** (Grok, `karakters/dorpswachter/bron/`, de IDs voluit in de bestandsnamen en in `notities/licentielog.md`):
+  `adem` (72, lus), `loop` (24, lopen op de plek, lus), `kijk` (66: staan, om zich heen kijken; uit de clip waarin hij stopt,
+  beelden 32 tot 97, die sluiten aan op beeld 0 van de loop) en `dood` (73). `tools/dorpswachter_key.py` haalt het magenta en
+  de groene stok weg (met zijn donkere rand), `tools/dorpswachter_knip.py` tekent de speer langs de lijn van de stok, achter de
+  figuur, en zet alles op een doek per set. De grondlijn is gemeten aan zijn voeten in het eerste staande beeld van elke clip
+  (de camera staat stil), niet aan de onderkant van de figuur of de speer (Tom: anders ligt de dode wacht in de lucht als de
+  speer lager valt). Bij het sterven glijdt de stok in de clip door de grond: daar draait de speer om zijn voet op de grond
+  en valt plat neer. `DWACHT.pas` (12,25 doekpixels per beeld) is gemeten aan de staande voet.
+- **De markt**: hij staat op de plek van de oude wacht (`C.rm.wx`) in zijn adem, naar de poort gekeerd. E, het menu, Ready en
+  het inhuren zijn ongewijzigd (`rmE`, `PATROUILLE`); zijn stem blijft die van de stadswacht (ElevenLabs).
+- **Niet ingehuurd**: na de markt loopt hij naar de dichtstbijzijnde hut (niet die van Bibi Shani, `dwHutDeur`) en vervaagt bij
+  de deur (Tom: niet bij de poort blijven staan, dan sluipen de spionnen langs hem).
+- **Ingehuurd** (`dwIngehuurd`, dezelfde rondes als de oude `patZichtbaar`, maar ook met de poort kapot): poort heel, dan loopt
+  hij heen en weer tussen een halve Amir binnen de wal en 0,6 van de weg naar het huis van het dorpshoofd (`DWACHT.pat`);
+  poort kapot, dan bij de deur van het huis (1,2 Amir aan de huiskant, 2,6 aan de dorpskant). Bij elk doel trekt hij uit een
+  knikkerzak (`kijkZak`, 1 op 3) of hij stopt en rondkijkt.
+- **Bandieten** (`DWACHT.vijand`: bandiet en chaser, schildman, zweepman, Reinier; geen dieren, schutters of spionnen): staat er
+  een binnen `schrik` (2,4) Amir aan de dorpskant, dan draait hij half weg (beelden 18 tot 30 van `kijk`, heen en weer) en wacht;
+  niemand binnen 3,2 Amir voor 1,5 s, dan loopt hij verder. In `mpcDoel` kiest een bandiet hem (doel `'D'`) als hij binnen
+  `zicht` (2,2) Amir staat en dichter dan elke levende Amir (met de marge `MPC.wissel`); de bandiet denkt dan met de stand van
+  de wachter (`dwStand`) zoals bij de poort (`'P'`). Een klap (`hurtPlayer` met `'D'`) en hij sterft (`dwRaak`).
+- **Dood**: de doodclip met de doodskreet van de bandieten (`sounds/banditdeath.mp3`) en de melding "The guard of Ndarakwe has
+  fallen. The spies are back". Hij is klaar (Tom): `C.patTot` gaat naar de vorige ronde, dus `patBeschermt` is meteen uit en
+  de rest van de betaalde rondes is weg. Hij blijft 6 s liggen en vervaagt; op de volgende markt staat hij er weer en kun je
+  hem weer inhuren.
+- **Sync**: de host beslist en stuurt elke 0,25 s `dw` (x, stand, kant, alfa, het beeld van de kijkclip) en bij zijn dood
+  `dwDood` (met `C.patTot`). Een gast schuift zijn x zacht na en speelt de clips zelf af.
+
+**Testen:** `node tools/mptest.js --markt --spelers 2` (op zijn post, naar de hut na de markt, terug op de tweede markt) en
+`--patrouille --spelers 2` (patrouille, gebied bij het huis, een bandiet kiest hem, half weg, de klap, niet meer bewaakt).
+
 ## Kivuli bij de tempel van The Raid (02-12-2026)
 
 Gevraagd: op The Raid komt Kivuli niet meer in de winkel maar staat hij soms tijdens een ronde achter bij de tempel, met
@@ -1739,7 +1997,7 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 
 - **Waar**: `kivTempelKaart()` (Co-op Survival en Co-op solo, geen episode, geen Duel, een level met `tempels` en `raid`).
   `kivBesluit` geeft daar in de winkel `null`; `kivBesluit(false, true)` is de trek voor de tempel (zelfde `kivVaak`,
-  maar een eigen knikkerzak `C.kivZakTempel` van 2 op 10, een op de vijf rondes (03-12-2026, was 2 op 6); of elke ronde, of
+  maar een eigen knikkerzak `C.kivZakTempel` van 2 op 14, een op de zeven rondes (22-12-2026, was 2 op 10); of elke ronde, of
   alleen de eerste).
 - **Wanneer** (04-12-2026, was aan het begin van een ronde: solo was er tijdens een ronde nooit tijd voor hem): de host trekt
   aan het begin van de pauze tussen twee rondes (`kivTempelRonde`, in `mpcVolgendeRonde`, ook na de winkel), alleen als hij er
@@ -1785,10 +2043,14 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 `MPC_VERKOOP` (0,4), `mpcVerkoopHeb`, `mpcVerkoopNiet`, `mpcVerkoop`, `mpcVerkoopKnop`, `mpcAfgeef`, `#wkkverkoop`, `#wkinfoverkoop`.
 
 - **Wat**: de spullen die je kocht en nog hebt (Gris-gris, de stokken, de speersoorten, Silver Pride en de veren), plus de
-  kalebassen en het gif in je tas; geen vaardigheden en geen Extra life (zie "Nooit te verkopen" hieronder). Niet: Give 5 gold,
-  en Kivuli koopt niets.
-- **De spullen van Kivuli (07-12-2026)**, op verzoek: wat je bij Kivuli kocht of uit de baaskist van Reinier haalde, verkoop je bij
-  Duka (`mpcVerkoopHeb` telt `islotVakken`, `mpcAfgeef` haalt er een weg met `islotEenWeg`, het aangebroken ding eerst). De prijs is
+  kalebassen en het gif in je tas; geen vaardigheden en geen Extra life (zie "Nooit te verkopen" hieronder). Niet: Give 5 gold.
+- **Bij wie (Tom, 21-12-2026)**: Duka, Kivuli en Bibi Shani kopen allemaal hetzelfde, voor dezelfde prijs. Bij Kivuli en Shani staat
+  onder het paneel een rij met wat je kunt verkopen (`#kmdraag`, `kivMantelToon`, `mpcDraagKnoppen`): een klik kiest het (`vk` op
+  `kiv` of `shaniWaar`) en Buy wordt Sell, een dubbelklik verkoopt, **S** loopt erlangs; Buy back is `#kmterug` (of Backspace).
+  Shani zegt daarom ook "[E] Trade" als je haar alleen iets kunt verkopen (`shaniHandel`).
+- **Amuletten**: 1 goud (`WARD.verkoop`), alleen uit de tas (`q.ward`, zie `notities/amulet.md`).
+- **De spullen van Kivuli (07-12-2026)**, op verzoek: wat je bij Kivuli kocht of uit de baaskist van Reinier haalde, verkoop je
+  gewoon terug (`mpcVerkoopHeb` telt `islotVakken`, `mpcAfgeef` haalt er een weg met `islotEenWeg`, het aangebroken ding eerst). De prijs is
   40% van zijn prijs bij Kivuli, ook voor een ding uit de kist, en een aangebroken ding levert naar de charges die er nog in zitten
   (`islotEenRest`). Undo koopt het terug met die charges (`lading` in `mpcLaatste`, `mpcWinkelKoop(q, null, vast, lading)`), ook als
   je bij Kivuli al iets kocht (`islotKivKoop` geldt niet voor terugkopen). Veteran's Axe en Kovu staan niet in de winkel en zijn
@@ -1812,7 +2074,7 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
   (`wkkKoop`, ook Enter, spatie en een dubbelklik). De regel bovenin zegt "Selling: ...". Is er niets meer te verkopen, dan
   gaat hij terug naar kopen; `winkelUIOpen` begint altijd op kopen. Duka zegt `MPC_ZEG.verkoop`.
 - **Nooit te verkopen** (`MPC_VERKOOP_NOOIT`, `mpcVerkoopbaar`): vaardigheden (Full Circle, more damage, all around, Ground slam,
-  het speerslot, Bigger bag, Ardhi's Roots en Bloom), Extra life en Give 5 gold. Ze staan niet in de lijst, krijgen geen
+  het speerslot, de tassen (`TASSEN`), Ardhi's Roots en Bloom), Extra life en Give 5 gold. Ze staan niet in de lijst, krijgen geen
   verkoopknop, en houden een ouder niet tegen (Ardhi's Reach mag weg terwijl Roots blijft; die doet dan niets tot je weer een Reach koopt).
 - **Logging**: `tlogKoop(k, prijs, false, true)` schrijft `sell:k:prijs`. Je goud is van jezelf, er gaat niets over het netwerk.
 
@@ -1820,16 +2082,17 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 
 Kivuli verkoopt acht eigen spullen (vijf gewone en drie grote) (`MPC_WINKEL` met `kivuli: true`, alleen te zien bij hem: `wkkZichtbaar`), naast de
 kalebas. `kivBesluit` kiest er 2 of 3. Ieder koopt er hooguit een per bezoek (`islotKivKoop`, "Kivuli sells you only one
-thing."). Een gekocht ding gaat in je tas (`islotTas`, in de inventory onder I); daar zet je het zelf in **slot R** of
-**slot T** (`islotZet`, de knoppen Slot R en Slot T). R en T gebruiken het (`islotToets`), herstarten is nu **Shift+O**
-(overal: ook dood, na het eind en in het Duel; R herstart nergens meer), en het oefendoel van de sandbox staat op **Y**. De actiebalk
-heeft twee vakken erbij (`islot0`, `islot1`) met het plaatje en het aantal; een vak staat er alleen als je er een ding op
-gezet hebt (`islotStaat`), en verdwijnt weer als het laatste op is.
+thing."). Een gekocht ding gaat in je tas (`islotTas`, in de inventory onder I); daar zet je het zelf in itemvakje **1**, **2**
+of **3** (Tom, 21-12-2026: eerst waren het R en T; `ISLOT_TOETS`, `islotZet`, `islotKoppel`: de toets, slepen of Put in quick slot,
+zie `notities/tassen.md`). Die toets gebruikt het (`islotToets`), herstarten is **Shift+O** (overal: ook dood, na het eind en in
+het Duel), en het oefendoel van de sandbox staat op **Y**. De actiebalk heeft drie vakken erbij (`islot0`, `islot1`, `islot2`)
+met het plaatje en het aantal; een vak staat er alleen als je er een ding op gezet hebt (`islotStaat`). Is het laatste op, dan
+blijft het vak grijs met 0 staan (het onthoudt de soort) tot je er weer een hebt.
 
 | ding | prijs | wat |
 | --- | --- | --- |
 | Sack o' Bones | 25 | 2 charges (`ISLOT.lading`). Een witte stofwolk van 8 s (1,725 Amir breed, 1,65 hoog, 18 plukken per s en 24 in de plof; op verzoek van 06-12-2026 dichter, 07-12-2026 8 s), hij verblindt niemand; wie erin staat (ook een teamgenoot) wordt door geen projectiel geraakt: bout, dolk, gif en vogel vliegen erdoor (`islotInWolk`) |
-| Sack o' Fangs | 30 | de zak valt op de looplijn, twee zwarte slangen met gouden banden komen eruit (de tweede iets later, de andere kant op), elk met een ring en bolletjes in de kleur van de eigenaar (`islotSlangKleur`, de naamkleur uit `MP_NAAM.kleur`). Ze glippen langs de vijand en bijten van achteren (liefst elk een andere vijand), 2 beten of 12 s per slang, en iets kleiner getekend (`maat` 0,88; op verzoek van 06-12-2026, was 6 beten op ware grootte). Vijanden jagen er niet op, maar een slag die een slang raakt kost hem een leven: hij heeft er 2 (`ISLOT.fangs.leven`), de eerste klap kleurt hem even rood. Het raakmoment per soort staat in `ISLOT_SLANG_RAAK` (dezelfde vensters als de treffer op Amir); een vijand die van achteren gebeten wordt draait zich vaak om en slaat. De host beslist en meldt het met `isls`. Op verzoek (30-11-2026) van een slang met 5 beten naar dit: gemiddeld 2 tot 3 kills, als Amir meevecht |
+| Sack o' Fangs | 30 | de zak valt op de looplijn, twee zwarte slangen met gouden banden komen eruit (de tweede iets later, de andere kant op), elk met een ring en bolletjes in de kleur van de eigenaar (`islotSlangKleur`, de naamkleur uit `MP_NAAM.kleur`). Ze glippen langs de vijand en bijten van achteren (liefst elk een andere vijand), 2 beten of 12 s per slang, en iets kleiner getekend (`maat` 0,88; op verzoek van 06-12-2026, was 6 beten op ware grootte). Vijanden jagen er niet op, maar een slag die een slang raakt kost hem een leven: hij heeft er 2 (`ISLOT.fangs.leven`), de eerste klap kleurt hem even rood. Een kooiman doodt een beet in een keer, kooi of niet: de slang kruipt om de kooi heen (`islotBeetNu`, in `hitKooiman` zoals de sluipaanval; op verzoek van 20-12-2026). Het raakmoment per soort staat in `ISLOT_SLANG_RAAK` (dezelfde vensters als de treffer op Amir); een vijand die van achteren gebeten wordt draait zich vaak om en slaat. De host beslist en meldt het met `isls`. Op verzoek (30-11-2026) van een slang met 5 beten naar dit: gemiddeld 2 tot 3 kills, als Amir meevecht |
 | Jar o' Fire Ants | 25 | een muur van mieren, 5 s, een Amir breed, voor je; vijanden komen er niet door en wie erin staat deinst terug, projectielen vliegen eroverheen |
 | Larger Sack o' Bones | 50 | de wolk van Sack o' Bones, met 5 charges; het plaatje is de rechtse zak uit het Grok-vel (`sack_o_bones_xl.png`) |
 | Larger Sack o' Fangs | 75 | drie slangen met elk 3 beten, op de oude maat (`ISLOT.fangsXL`, de slang draagt zijn `nb`, `maat` en `zakK` mee) |
@@ -1937,3 +2200,12 @@ maar er gaat geen leven af en er komt geen banner. Dat beslist de host; is de de
 host (`dzo`, niet in `MP_DOOR`, per speler in `DSV.net`, opnieuw bij elke `mpCoopStart`). Testers en andere spelers zien geen
 knop en geen melding. Stond een van de twee dit potje aan (`DSV.ooit`), dan stuurt de log van de designer geen `team` mee, zodat
 het potje niet in de highscores komt; een tester in hetzelfde team logt zijn eigen regel wel gewoon.
+
+## Bibi Shani in Co-op (19-12-2026)
+
+De kruidenvrouw staat op Ishmul (ook The Caravan, The Heist en de karavaanrondes: alles met de Water Court, `wcKaart`)
+alleen als de Water Court open is (nooit in het deel waar gevochten wordt): per bezoek in haar huis (gevel 3, het losse
+huis vooraan), lopend over het hof, bij de poortwacht of bij Duka; op The Dye
+Yard en The Raid een op de drie winkelbezoeken bij Duka, nooit samen met Kivuli. De host beslist (`shaniHostStap`) en
+stuurt `{t:'shani'}`. Alles over haar: `notities/shani.md`.
+
