@@ -13,7 +13,8 @@
 // (beweging, idle, de lage zwaai) gebruikt alleen de kleurregel.
 //
 //   node tools/vacht_bak.js                 alle mappen (zie MAPPEN)
-//   node tools/vacht_bak.js --alleen rol    alleen de frames waarvan het pad dit bevat (de lijst blijft compleet)
+//   node tools/vacht_bak.js --alleen rol    alleen de frames waarvan het pad dit bevat (met komma's: een van deze; de
+//                                           lijst blijft compleet)
 //
 // Aan het eind pakt tools/vacht_bak_pak.py de maskers in (een palet, exact); daarvoor zijn Python, numpy en Pillow nodig.
 // Draai het opnieuw na nieuwe of andere frames in die mappen, of na een wijziging aan vachtMasker, broekMaskers, BROEK of
@@ -51,7 +52,9 @@ const basisVan = rel => {
   return m && fs.existsSync(path.join(BRON, 'stokken', m[1])) ? 'stokken/' + m[1] : null;
 };
 const args = process.argv.slice(2);
-const alleen = (() => { const i = args.indexOf('--alleen'); return i >= 0 ? args[i + 1] : null; })();
+const alleen = (() => { const i = args.indexOf('--alleen'); return i >= 0 ? args[i + 1].split(',') : null; })();
+const mee = rel => !alleen || alleen.some(a => rel.includes(a));
+const TEGELIJK = 4;   // zoveel pagina's bakken naast elkaar (de uitkomst hangt er niet van af)
 
 function frames(){
   const uit = [];
@@ -85,19 +88,23 @@ function server(){
   const lijst = frames();
   const s = await server();
   const browser = await chromium.launch();
-  const page = await browser.newPage();
-  page.on('pageerror', e => console.log('fout in de pagina: ' + e.message));
-  await page.goto('http://127.0.0.1:' + s.address().port + '/amir-king-of-africa.html');
-  await page.waitForFunction(() => typeof broekMaskers === 'function' && typeof vachtKl === 'function' && typeof huidMasker === 'function');
-  // het opstartlevel kan een skin hebben (SKIN): dan zou src van een Amir-frame naar die skin gaan, en bakten we het verkeerde frame
-  await page.evaluate(() => skinZet(null));
+  const paginas = await Promise.all(Array.from({ length: TEGELIJK }, async () => {
+    const page = await browser.newPage();
+    page.on('pageerror', e => console.log('fout in de pagina: ' + e.message));
+    await page.goto('http://127.0.0.1:' + s.address().port + '/amir-king-of-africa.html');
+    await page.waitForFunction(() => typeof broekMaskers === 'function' && typeof vachtKl === 'function' && typeof huidMasker === 'function');
+    // het opstartlevel kan een skin hebben (SKIN): dan zou src van een Amir-frame naar die skin gaan, en bakten we het verkeerde frame
+    await page.evaluate(() => skinZet(null));
+    return page;
+  }));
   const oud = fs.existsSync(path.join(DOEL, 'lijst.json')) ? JSON.parse(fs.readFileSync(path.join(DOEL, 'lijst.json'), 'utf8')) : {};
   const nieuw = {};
-  if (alleen) for (const r in oud) if (!r.includes(alleen)) nieuw[r] = oud[r];
+  if (alleen) for (const r in oud) if (!mee(r)) nieuw[r] = oud[r];
   let n = 0, leeg = 0, bytes = 0;
   const geschreven = [];
-  for (const rel of lijst){
-    if (alleen && !rel.includes(alleen)) continue;
+  const rij = lijst.filter(mee);
+  const werk = async page => { while (rij.length){
+    const rel = rij.shift();
     const uitk = await page.evaluate(async ([src, basis, huidBasis]) => {
       const pix = async s => {
         const im = new Image(); im.src = s;
@@ -160,7 +167,8 @@ function server(){
     fs.mkdirSync(path.dirname(uit), { recursive: true });
     fs.writeFileSync(uit, buf);
     nieuw[rel] = uitk.vak; n++; geschreven.push(uit);
-  }
+  } };
+  await Promise.all(paginas.map(werk));
   fs.mkdirSync(DOEL, { recursive: true });
   const gesorteerd = {};
   for (const r of Object.keys(nieuw).sort()) gesorteerd[r] = nieuw[r];

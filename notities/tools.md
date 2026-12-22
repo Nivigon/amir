@@ -318,6 +318,12 @@ branch op dezelfde regel), een em-dash, of een CLAUDE.md van meer dan 130 regels
 niet meer in de code staat, een notitie waar geen overzicht naar verwijst, of code die veranderde zonder CLAUDE.md,
 README.md of notities/. Dezelfde check draait als Stop-hook van Claude Code (`--hook`) en bij elke pull request op GitHub.
 
+## Het amulet om Amirs hals: tools/amulet_dragen_test.js
+`node tools/amulet_dragen_test.js [map] [frames,mkuki,stokken]` (zo'n 80 s, alles tegelijk): elk van de 665 frames uit het spel naast de
+proefpagina (0 px verschil), de gloed nooit over een arm of stok, elke outfit en winkelstok, en in de sandbox Equip, Take off, alle standen
+en bewegingen, versteend, de val en geen trage filters. Samen: `node tools/mptest.js --amuletdragen --stokken gast --spelers 2`.
+Draai `mptest.js` niet naast twee andere proeven: dan komen plaatjes te laat binnen (504 uit `sw.js`) en is het potje zo voorbij.
+
 ## Past een item in de stijl: tools/stijlcheck.py
 
 Meet een nieuw item (of een Grok-vel op wit met `--los`) en legt het naast de kernfamilie van items

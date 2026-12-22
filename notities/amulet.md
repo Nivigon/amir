@@ -159,7 +159,7 @@ bound to the ...", What it does (welke aanval afketst, `WARD_IMMUUN`) en How it 
 soort. Alleen wacht het spel; in Co-op loopt het door. Enter, spatie, E of Escape sluit (`wardOntwaaktDicht`).
 
 Sandbox, rij Tas: **Ward: soort** (aan de volgende soort gebonden, teller half), **Ward wakker** (wakker met het venster).
-Proef: `node tools/amulet_gloed_test.js [map]`.
+Proef: `node tools/amulet_gloed_test.js [map]`. Om Amirs hals gloeit hij met dezelfde stand maar zachter: `notities/amulet-dragen.md`.
 
 ## De krachten van het wakkere amulet (WARDK)
 

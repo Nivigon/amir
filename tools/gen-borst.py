@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BRON = 'karakters/amir'
-OVER = ('bron', 'mkuki_spel', 'tau', 'tau1_spel', 'mikrig', 'trap')
+OVER = ('bron', 'amulet', 'mkuki_spel', 'tau', 'tau1_spel', 'mikrig', 'trap')
 SJAAL = (BRON + '/aanval/shove', BRON + '/idle/flex')
 
 
