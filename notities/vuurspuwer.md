@@ -3,9 +3,9 @@
 Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een ruwe proef** (22-12-2026), om te
 voelen of hij lekker speelt voordat er echte frames komen. Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer.
 
-**Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): vijf keer precies dezelfde baan met dezelfde vijanden, zodat alleen
+**Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): zes keer precies dezelfde baan met dezelfde vijanden, zodat alleen
 de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
-en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle vijf. Verander je de baan, doe het dan in alle vijf.
+en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle zes. Verander je de baan, doe het dan in alle zes.
 
 | level | `vuur` | wat verschilt |
 | --- | --- | --- |
@@ -14,6 +14,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 | Mwenge 3: Contact trail | `contact`, geen rol | drank die vlam vat als een vijand erin stapt |
 | Mwenge 4: Roll through fire | `contact`, rol | als 3, en door je eigen vuur rollen zet jezelf in vlam |
 | Mwenge 5: Scorched ground | `contact`, rol, kit `ontwerp`, zware fakkel, fontein | de tweede kit: de backjump verkoolt de grond in plaats van een muur, na de rol erdoorheen is F een klap rondom, en C vast plus F is de fontein |
+| Mwenge 6: Running strike | als 5, spoor `geen` | geen spoor meer: in de ren en de sprint slaat hij met de zware fakkel en loopt hij door (`vsKlap.ren`, `VS.renKlap`: 80% tempo tot de klap, daarna 45%). In de sprint slaat F meteen; de Blast laadt hij dus zonder Shift |
 
 De proef voor de levels: `node tools/vuurlevels_test.js [map]`. Los aanzetten kan ook: Sandbox, tabblad Speer en spullen, de knop **Vuurspuwer** naast die van de stokken (`sbVuur`). De stokken gaan vanzelf mee aan
 en uit, want de fakkel is de voorste stok met een getekende vlam op de punt. Code: de kop "de vuurspuwer", alles onder `VS`
