@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 22-12-2026 | De vuurspuwer krijgt naast de embers een tweede spoor: drank die vertraagt en die je zelf aansteekt. Een knop in de sandbox wisselt | Idee van Tom; hij vindt het misschien wat voorspelbaar en wil het zelf uitproberen voor hij kiest | notities/vuurspuwer.md |
 | 22-12-2026 | De vuurspuwer (Amir met een fakkel) komt eerst als ruwe proef in de sandbox, op de frames van de stokken: F tikken is de fakkel, F vasthouden de Blast (verder dan een slag, altijd korter dan de worp), sprint en F embers, in de lucht F de backjump met een vuurmuur, C drinken | Tom vindt hem als concept leuk maar twijfelt of hij lekker speelt: eerst voelen, dan pas frames | notities/vuurspuwer.md |
 | 22-12-2026 | Andre is een baas en wordt 1,3 keer zo groot: 1,56 Amir (vervangt 1,2); zijn vaart groeit mee. Zijn lijf is nu in elke animatie even groot gebakken, met schild en mace op hun eigen maat (vervangt de losse 1,13 voor `renA`) | Vraag van Tom: de animaties nalopen of ze even groot zijn, en "het is een baas". Dat de vaart meegroeit koos Claude, anders glijden zijn voeten | notities/andre.md |
 | 22-12-2026 | Een stadskamer is zo groot of klein te maken als Tom wil (`breed`), en hoeft geen vaste functie of blikvanger te hebben | Tom: hij voegt vanzelf dingen toe, en een groter huis moet gewoon kunnen | notities/kamers.md |

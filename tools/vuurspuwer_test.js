@@ -18,7 +18,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForFunction(() => typeof startSandbox === 'function'); await page.waitForTimeout(1500);
   await page.evaluate(() => startSandbox());
   await page.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 }); await page.waitForTimeout(1000);
-  await page.evaluate(() => { document.getElementById('sbvuur').click(); sandboxEl.style.display = 'none'; });
+  await page.evaluate(() => { document.getElementById('sbvuur').click(); document.getElementById('sbvuurspoor').click(); sandboxEl.style.display = 'none'; });
   await page.waitForFunction(() => imgReady(stokBank.slag[8]) && imgReady(stokBank.blok[5]) && imgReady(stokBank.stapslag[27]) && imgReady(stokBank.springen[2])); await page.waitForTimeout(400);
   const K = page.keyboard, wacht = ms => page.waitForTimeout(ms);
   let n = deel * 20;
@@ -43,6 +43,16 @@ const srv = http.createServer((q, r) => {
   await zet('bandiet', null, 0); await K.down('f'); await wacht(350); await K.up('f'); await wacht(120); await foto('leeg'); v.leeg = await kijk(); eis('leeg', v.leeg.mond === 0);
   await K.down('c'); await wacht(400); await foto('drinken'); await wacht(600); await K.up('c'); v.drinken = await kijk(); eis('drinken', v.drinken.mond === 3);
   await zet('bandiet', null); await K.down('Shift'); await K.down('ArrowLeft'); await wacht(200); await K.down('f'); await wacht(560); await foto('embers'); v.embers = await kijk(); await K.up('f'); await wacht(450); await foto('embers_pof'); await K.up('ArrowLeft'); await K.up('Shift'); eis('embers', v.embers.embers >= 3 && v.embers.mond < 2.1);
+  // het spoor van drank: leggen, een vijand vertragen, omdraaien en met een Blast van een kant aansteken
+  await page.evaluate(() => document.getElementById('sbvuurspoor').click());
+  await zet('bandiet', null); await K.down('Shift'); await K.down('ArrowLeft'); await wacht(200); await K.down('f'); await wacht(900); await foto('drank'); await K.up('f'); await wacht(350); await K.up('ArrowLeft'); await K.up('Shift');
+  v.drank = await page.evaluate(() => { const l = vsPlassen.slice(), m = l[Math.floor(l.length / 2)]; sbSpawn('bandiet', -1, m.x); const o = islotVijanden()[0][1]; o.x = m.x; o.hp = o.maxHp = 3; o.rust = 99; window.doel = o; const op = mobTraagK(o); return { plassen: l.length, mond: +vsMond.toFixed(2), traag: op, ernaast: mobTraagK({ x: m.x + 9999, base: 0 }), brandt: l.some(p => p.vuur >= 0) }; });
+  eis('drank', v.drank.plassen >= 5 && v.drank.traag < 0.5 && v.drank.ernaast === 1 && !v.drank.brandt);
+  await K.press('ArrowRight', { delay: 60 }); await page.evaluate(() => { vsMond = 3; }); await K.down('f'); await wacht(300); await K.up('f'); await wacht(330); await foto('drank_lont'); await wacht(350); await foto('drank_brandt');
+  v.lont = await page.evaluate(() => ({ aan: vsPlassen.filter(p => p.vuur >= 0).length, van: vsPlassen.length, hp: doel.hp, brandt: vsBrandt.length })); eis('lont', v.lont.aan === v.lont.van && v.lont.van >= 5 && v.lont.hp < 3 && v.lont.brandt === 1);
+  // gratis, met de fakkel
+  await zet('bandiet', null); await page.evaluate(() => { for (let i = 1; i < 5; i++) vsPlassen.push({ x: -i * 0.5 * islotA(), h: 0, t: 0.3, R: 0.3 * islotA(), vuur: -1, lont: -1 }); });
+  await K.press('f', { delay: 40 }); await wacht(700); v.fakkel = await page.evaluate(() => ({ aan: vsPlassen.filter(p => p.vuur >= 0).length, mond: vsMond })); eis('fakkel', v.fakkel.aan === 4 && v.fakkel.mond === 3);
   await zet('bandiet', 1.2); await K.press('ArrowUp'); await wacht(240); await K.press('f'); await wacht(120); await foto('backjump_a'); await wacht(200); await foto('backjump_b'); await wacht(700); await foto('muur'); v.backjump = await kijk(); eis('backjump', v.backjump.x > 0.8 && v.backjump.muren === 1 && v.backjump.hp < 3 && Math.abs(v.backjump.mond - 1) < 0.01);
   await zet('bandiet', 3); await page.evaluate(() => { doel.rust = 0; doel.hp = 50; const x = -1.2 * islotA(); vsMuren.push({ x, h: 0, t: 0.3, lNu: x, rNu: x }); }); 
   let dichtst = 99; for (let i = 0; i < 24; i++){ await wacht(100); dichtst = Math.min(dichtst, await page.evaluate(() => (vsMuren.length ? -doel.x / islotA() : 99))); } await foto('muur_houdt'); v.muurHoudt = { dichtst: +dichtst.toFixed(2) }; eis('muurHoudt', dichtst > 1.1);
