@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 22-12-2026 | De vuurspuwer heet voorlopig Mwenge (brandende fakkel); het vuur dat tegen hem praat heeft geen naam | Zelfde regel als Mkuki: genoemd naar het wapen. Mwali viel af: verkeerde betekenis, en een god die mensen nog vereren | notities/vuurspuwer.md, notities/lore.md |
 | 22-12-2026 | De kern van de vuurspuwer wordt: wegspringen en de grond verkolen (traag en schade), terugrollen door je eigen vuur, dan een versterkte klap. De hittemeter valt af; blauw vuur is iets voor later, als legendarisch wapen of upgrade. Nog niet gebouwd | Tom: hij moet vet voelen en een eigen ritme hebben, tussen de speer en de stokken in | notities/vuurspuwer.md |
 | 22-12-2026 | Proef: de vuurspuwer rolt door zijn eigen vuur en staat dan zelf in vlam (sneller, een gratis volle Blast), met een eigen sandboxknop | Tom wil een speelstijl die lekker voelt: zo duik je je eigen vuur in in plaats van ervan weg te lopen | notities/vuurspuwer.md |
 | 22-12-2026 | De vuurspuwer krijgt een derde spoor: contactdrank, die vlam vat zodra een vijand erin stapt | Idee van Tom: zo steekt de achtervolger het zelf aan, en dat maakt het spoor wat eigener dan olie die je zelf aansteekt | notities/vuurspuwer.md |

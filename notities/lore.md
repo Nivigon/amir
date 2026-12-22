@@ -169,9 +169,13 @@ anders zijn.
 - **Ndoki.** Geen god maar een demon, dienaar van de doodsgod die vrijkwam. Daagt de
   speler terugkerend uit met een gevecht of een puzzel, met winst of verlies als inzet.
   Eerdere naam in de speervolk-legende: Murghtaan (een misverstand).
+- **Het pratende vuur** (22-12-2026, idee van Tom, hoort bij de vuurspuwer). Een soort god van het vuur zonder identiteit: hij
+  praat tegen je, maar je weet niet wie, wat of hoe hij is. Heeft bewust geen naam (voorstel van Claude, Tom voorlopig akkoord).
+  Let op het contrast: de zonnegod zwijgt juist.
 
 ## Open punten voor later
 
+- Het pratende vuur: wie is het echt? De zonnegod, iemand die zich voordoet als hij, of iets anders? Nog te bepalen.
 - Murghtaan: echte aparte demon of puur een foute naam?
 - De dood van Tau's partner: oorzaak en dader.
 - Zijn er meer ontsnapte minions, of is Ndoki de enige die vrijkwam? Bepaalt of je later

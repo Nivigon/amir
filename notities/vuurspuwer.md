@@ -1,7 +1,7 @@
 # De vuurspuwer
 
 Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een ruwe proef in de sandbox** (22-12-2026), om te
-voelen of hij lekker speelt voordat er echte frames komen. Nog geen naam, geen tribe, geen talents en niet in Multiplayer.
+voelen of hij lekker speelt voordat er echte frames komen. Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer.
 
 Aanzetten: Sandbox, tabblad Speer en spullen, de knop **Vuurspuwer** naast die van de stokken (`sbVuur`). De stokken gaan vanzelf mee aan
 en uit, want de fakkel is de voorste stok met een getekende vlam op de punt. Code: de kop "de vuurspuwer", alles onder `VS`
@@ -37,6 +37,24 @@ bij te vullen.
 | na de rol door vuur | 2 s sneller, en F is een volle Blast | een versterkte klap, mogelijk rondom |
 | de fakkelslag | de slag van de stokken (een halve) | zie "Nog open" |
 | vanzelf bijvullen | pas na 3 s zonder vuur en zonder vijand dichtbij | altijd langzaam, sneller als je niets doet |
+
+### Naam en verhaal
+
+- **Werknaam: Mwenge** (Swahili: brandende fakkel), van Tom voorlopig akkoord. Net als Mkuki (speer) genoemd naar het wapen, en
+  hij roept de vraag op wie de fakkel heeft aangestoken. Het woord zit ook in Mwenge wa Uhuru, de vrijheidsfakkel van Tanzania,
+  een nationaal symbool: geen grappen mee maken.
+- **Afgevallen: Mwali.** Dat is een jong meisje (vlam is mwale) en de naam van een god in Zimbabwe die mensen nog vereren.
+- **Het pratende vuur** (idee van Tom): een vuur zonder identiteit, dat tegen je praat maar niet zegt wie of wat het is.
+  Zie "Het pantheon" in `notities/lore.md`.
+
+### Ideeën buiten het vechten, en specialisaties (Tom, nog niet uitgewerkt)
+
+- **Zwaaien met de fakkel:** een dier wacht dan soms even of kijkt even terug. Kan per dier anders zijn (voorstel van
+  Claude: een hyena deinst terug, een leeuw wacht even en komt dan toch).
+- **Licht:** de fakkel verlicht een donkere plek, zoals een bandietenhol.
+- **Specialisaties als talent**, op enig moment voor elke stijl. Bij de vuurspuwer bijvoorbeeld intimidatie (het zwaaien hierboven);
+  bij de speer meer rondom vechten (Full Circle) of juist meer werpen. Voor de speer staat een verwant idee in
+  `notities/kit-ideeen.md` ("Een richting kiezen in de tribe-boom").
 
 ### Nog open (Tom kiest)
 
