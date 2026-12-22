@@ -213,6 +213,7 @@ de reeks van de quest over de lijn (`sham`): iedereen die haar in beeld heeft zi
 van wie het gaf (`shaniAmHand`).
 
 1. **laad**: ze gaat naar rust en draait naar Amir; de clips, `amulet.json` en het item laden lui (`shaniAmLaad`).
+   Is ze met een variatie bezig, dan maakt ze die eerst vlot af; de 3 s wachttijd op de beelden loopt pas daarna.
 2. **geef**: het amulet vliegt van Amirs hand naar haar handen (`SHANI_AM.vlucht.geef`), zij in een crossfade naar `amPraat`.
 3. **praat1**: "Ah... let me see that." (`amulet_bekijk`).
 4. **studeer**: `amStudeer`, op beeld 33 (vlak voor het piekbeeld 35) de hmmm (`amulet_hmm`, ook in haar wolkje); de clip
