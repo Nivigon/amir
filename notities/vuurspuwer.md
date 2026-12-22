@@ -7,6 +7,69 @@ Aanzetten: Sandbox, tabblad Speer en spullen, de knop **Vuurspuwer** naast die v
 en uit, want de fakkel is de voorste stok met een getekende vlam op de punt. Code: de kop "de vuurspuwer", alles onder `VS`
 en `vs...`. Proefrit: `node tools/vuurspuwer_test.js [map]`.
 
+## Laatste stand van het ontwerp (gesprek van 22-12-2026, 's avonds)
+
+Tom heeft de kit doorgesproken. **Hiervan is nog niets gebouwd**; de rest van deze notitie beschrijft de proef zoals hij nu
+in de sandbox zit. Waar het botst, is dit de nieuwere richting.
+
+**De rol van de kit:** tussen de speer (werpen) en de stokken in. Hij moet vooral vet voelen, met een eigen ritme zoals de twee
+snelle slagen en de grondklap van de stokken, en de worp en Full Circle van de speer.
+
+**De kern (idee van Tom):**
+
+1. **Wegspringen en verkolen.** Hij springt naar achteren en spuwt op de grond, naar wie achter hem aan rent. De aarde
+   verkoolt: wie erdoorheen loopt is trager en krijgt schade.
+2. **Terugrollen door je eigen vuur** (of over de verkoolde grond). Dat laadt hem op. Van de losse ideeën koos Tom dit als
+   het lekkerste.
+3. **Een versterkte klap.** De eerstvolgende aanval na die rol is een keer extra sterk, mogelijk een zwaai van 360 graden om
+   hem heen. Dat mag naast Full Circle bestaan: die verdien je met een blind strike of een lastig moment, deze door de rol.
+
+**De knoppen:** F tikken is de fakkelslag, F kort vasthouden een gewone vuurspuw, F langer vasthouden een grotere walm.
+
+**Drinken:** de drank vult altijd langzaam vanzelf bij, sneller als je even niets doet, en je kunt ook actief drinken om snel
+bij te vullen.
+
+### Verschil met de proef
+
+| onderdeel | nu in de sandbox | nieuwe richting |
+| --- | --- | --- |
+| de backjump (in de lucht F) | een vuurmuur waar vijanden niet over komen | verkoolde grond die vertraagt en pijn doet |
+| na de rol door vuur | 2 s sneller, en F is een volle Blast | een versterkte klap, mogelijk rondom |
+| de fakkelslag | de slag van de stokken (een halve) | zie "Nog open" |
+| vanzelf bijvullen | pas na 3 s zonder vuur en zonder vijand dichtbij | altijd langzaam, sneller als je niets doet |
+
+### Nog open (Tom kiest)
+
+- **De fakkelslag:** het vuur is het echte wapen, de fakkel is de zwakkere. Tom twijfelt tussen snel met de kracht van een
+  stok, en traag maar zwaar, als een mace. Voorstel van Claude: traag, met een terugslag die de vijand op middenafstand
+  (of terug in het vuur) zet.
+- **De fontein als grote klapper** (voorstel van Claude, Tom: "geen slecht idee"): een grote slok, kalebas omhoog, even
+  kwetsbaar, dan een vlammenzuil recht omhoog die als een ring om hem heen neerkomt, naar beide kanten, op middenafstand.
+  Vlak bij hem blijft het veilig. Nog geen knop of kosten.
+- **Voorstellen van Claude waar Tom nog niet op antwoordde:** de rol door vuur vult ook wat drank bij, en de versterkte zwaai
+  laat een ring van vuur op de grond achter.
+- **Het spoor** (sprint en F: contact, drank of embers) is in dit gesprek niet gekozen en blijft zoals het is.
+
+### Voor later, en afgevallen
+
+- **Later, als legendarisch wapen of upgrade:** blauw, sterker vuur, voor wie de basis al beheerst.
+- **Later, als upgrade:** een brandende vijand die in paniek rondrent en anderen aansteekt. Niet in de basis: Tom vindt het te
+  gewoon, veel games doen het al.
+- **Afgevallen:** de hittemeter (slaan op ritme vult een meter).
+
+### Zo zou een gevecht lopen (voorbeeld, geen vaste volgorde)
+
+Vier bandieten komen aan. Een paar korte spuwen. Ze zijn bijna bij hem: wegspringen en de grond verkolen. Ze lopen erin en
+worden traag. Terugrollen door het vuur, een versterkte klap. Een slok nemen, en met de grote walm afmaken.
+
+### Animaties die hieruit volgen
+
+Tom wil nu animaties laten maken. Het vuur zelf tekent de engine, dus de frames hebben alleen de fakkel, de kalebas en het lijf nodig.
+
+- **Vast genoeg om te maken:** staan en rennen met fakkel en kalebas, de vuurspuw (kort, en een langere houding voor de
+  walm), wegspringen en omlaag spuwen, drinken uit de kalebas.
+- **Eerst kiezen:** de fakkelslag (snel of zwaar), de versterkte klap (gewoon of 360 graden) en de fontein.
+
 ## Het idee
 - De speer is afstand en precisie, de stokken zijn blijven staan en blokken, de vuurspuwer is **bewegen terwijl het vuur het
   werk doet**. Middenafstand is van hem; ver weg heeft hij niets.
