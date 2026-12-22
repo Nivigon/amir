@@ -103,6 +103,12 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP`):
 
 - Gevonden zit het pack in je tas als buit (`buit_tas` in `koop`, `buitLijst`, telt geen plek). `INV_DING.tas` heeft de
   knop **Equip** (`tasEquip`): `K.tas` wordt 4, de oude tas is weg. **Drop** legt het op de grond (`losTasNeer`).
+- **Alles uit de tas valt bij Drop op de grond** (Tom, 22-12-2026; eerder verdween het): kalebas, gif, de spullen van Kivuli en
+  Shani, Veteran's Axe en het briefje, met hetzelfde systeem als het pack: `d: { ding, n }`, `ding` de naam in `INV_DING` en `n` de
+  charges die er nog in zitten (bij het briefje: welk). `losTasNeer(d)` legt het op de vloer (ook uit een sprong,
+  `islotVloerOnder`) en naast wat er al ligt; `losDingPast` kijkt of het in je tas past, `losDingKrijg` geeft het, `LOS_DING` maat
+  en licht. Er wordt niet om gerold. E pakt het dichtstbijzijnde. Kun je iets niet dragen, dan houdt het E niet tegen: een winkel of
+  gesprek gaat voor (`losTasE(true)` vooraan in `eDruk`), en pas als niets E wil zegt het spel waarom niet.
 - **Op de grond** (`losTassen`, `drawLosTassen`): het zweeft en deint (de schaduw blijft op de grond), met een gloed, een
   lichtstraal omhoog, een lichtplas en vonkjes in zijn kleur, zodat je het van ver ziet (`DROPLICHT`, `dropLicht`; de straal
   is per kleur een keer gebakken in `dropStraalBak`, geen filters). Het wolkje deint niet mee. Sta je ernaast en kun je het pakken, dan staat er
