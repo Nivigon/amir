@@ -1,6 +1,6 @@
 # Kamers met diepte
 
-`KAMER`, `KAMER_SPUL`, `kamerAchter`, `kamerVoor`, `kamerStap`, `kamerEBij`, `kamerMaten`, `kamerZoom`, `kmLicht`, `kmSpul`; testlevel `STAD_23`
+`KAMER`, `KAMER_SPUL`, `kamerAchter`, `kamerVoor`, `kamerStap`, `kamerEBij`, `kamerMaten`, `kmDak`, `kmLicht`, `kmSpul`; testlevel `STAD_23`
 
 Een binnenruimte met lagen op verschillende diepte, zoals de straat van Ishmul en de savanne, alleen minder ver. Tom miste binnen het
 gevoel van diepte (22-12-2026). **Stand: een proef.** De winkel, de kelder en de kamers van Co-op tekenen nog als vanouds.
@@ -27,11 +27,13 @@ binnen: [{ gevel: null, r: -20000, l: -24500, kamer: {
 ## Hoe het tekent
 
 De platen zijn 1792x1008 met de horizon op y 515. `s` is hoe groot iets oogt; de voet staat op y = 515 + 122 s en zijwaarts schuift alles
-met s keer de camera. `kamerZoom` zet de camera vast op die uitsnede (Amir een kwart van het scherm).
+met s keer de camera. **De zoom is binnen gelijk aan buiten** (`level.view`, Tom 22-12-2026: dichterbij vond hij een nadeel). Op view 0,8
+kijk je daardoor hoger dan de Grok-plaat (tot y -85): `boven()` in `kamer_bak.py` vult de platen van de hutten met 200 rijen aan
+(`KAMER.boven`), en een stadskamer krijgt een doorgesneden dak (`kmDak`, `dak_snede`) met donker erboven, net als de rand van de hutten.
 
 1. `kamerAchter` (in `binnenNa`, voor de personages): achterwand, vloer (in stroken van 3 rijen, elk met zijn eigen s), eindmuren, en wat
    achter Amir staat. De ramen zijn los en hebben elk hun eigen zonnevlek (`kmZon`).
-2. `kamerVoor` (na de personages, voor `maskerTeken`): in de stad de balk met balkkoppen, in een hut de doorgesneden voorrand (`kmSnede`),
+2. `kamerVoor` (na de personages, voor `maskerTeken`): in de stad de balk met balkkoppen en het doorgesneden dak, in een hut de doorgesneden voorrand (`kmSnede`),
    dan wat voor de camera hangt (donker en wazig), stof en het licht (`kmLicht`). De gewone lichtlaag staat hier uit (`kamerNu`).
 
 **De vorm van de savannehutten.** De koepel zie je aan de lemen ringen rond het rookgat, de lichtbundel daaruit en de ronde rand van de
