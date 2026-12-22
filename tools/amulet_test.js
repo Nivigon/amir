@@ -1,8 +1,8 @@
 // Proefrit voor de amuletquest van Bibi Shani (WARD, de Serpent Ward en de Scorpion Ward) in de sandbox: vinden (tas),
 // Equip in het amuletvak, E bij Shani (de eerste keer met het keuzemenu van de slang, of de schorpioen zonder menu), de
 // teller met eigen kills van de gebonden soort (de sapdruppel, het vakje in de buffrij), nog niet vol (een keer per bezoek),
-// vol het ritueel, daarna wakker met het venster (wardOntwaakt) en immuun, Take off, Drop en weer oppakken met de stand, een tweede blijft liggen, en de
-// baaskist (een vak in plaats van het ding). node tools/amulet_test.js [map voor de afdrukken]
+// vol het ritueel, daarna wakker met het venster (wardOntwaakt) en immuun, Take off, Drop en weer oppakken met de stand, meer amuletten in de tas
+// (elk een plek), hooguit een wakker (de vraag bij Shani, de vorige slaapt in), en de baaskist (een vak in plaats van het ding). node tools/amulet_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -34,10 +34,10 @@ const srv = http.createServer((q, r) => {
 
   // vinden en dragen
   await page.evaluate(() => document.querySelector('.sbward[data-ward="slang"]').click());
-  const tas = await page.evaluate(() => ({ lijst: invLijst().join(), naam: INV_DING.ward.naam, st: wardNu(), plek: invGebruikt() }));
-  ok('gevonden: in de tas, slapend, telt geen plek', /ward/.test(tas.lijst) && tas.naam === 'Dormant Serpent Ward' && tas.plek === 0, tas);
+  const tas = await page.evaluate(() => ({ lijst: invLijst().join(), naam: INV_DING[wardDing(wardTas()[0])].naam, st: wardTas()[0], plek: invGebruikt(), nieuw: nieuwIs(wardDing(wardTas()[0])) }));
+  ok('gevonden: in de tas, slapend, telt een plek, nieuw', /ward/.test(tas.lijst) && tas.naam === 'Dormant Serpent Ward' && tas.plek === 1 && tas.nieuw, tas);
   await page.evaluate(() => invUIOpen());
-  await page.evaluate(() => { const i = invLijst().indexOf('ward'); invKeus = i; invUIToon(); document.getElementById('invgebruik').click(); });
+  await page.evaluate(() => { const i = invLijst().findIndex(x => /^ward/.test(x)); invKeus = i; invUIToon(); document.getElementById('invgebruik').click(); });
   const eq = await page.evaluate(() => ({ aan: wardNu().aan, lijst: invLijst().join(), vak: document.querySelector('#invuitrust .invuit:nth-child(2) small').textContent, knop: document.getElementById('invgebruik').textContent, buff: buffs.has('ward') }));
   ok('Equip: in het amuletvak, uit de tas, Take off, een vakje in de buffrij', eq.aan && !/ward/.test(eq.lijst) && eq.vak === 'Dormant' && eq.knop === 'Take off' && eq.buff, eq);
   await schiet('tas_vak');
@@ -62,7 +62,7 @@ const srv = http.createServer((q, r) => {
   const tel = await page.evaluate(() => {
     const kill = (kind, mijn) => { const s = makeSnake(kind); s.x = world - 200; s.base = ph; snakes.push(s); tlogVia = mijn ? 'test' : null; s.tlogT = 0; vijandDood(false, s); tlogVia = null; snakes.splice(snakes.indexOf(s), 1); return wardNu().n; };
     const uit = [kill('knock', true), kill('zwart', true), kill('knock', false)];
-    wardNu().aan = false; uit.push(kill('knock', true)); wardNu().aan = true; wardHud();
+    const w = wardNu(); w.aan = false; { const s = makeSnake('knock'); s.x = world - 200; s.base = ph; snakes.push(s); tlogVia = 'test'; vijandDood(false, s); tlogVia = null; snakes.splice(snakes.indexOf(s), 1); uit.push(w.n); } w.aan = true; wardHud();
     uit.push(kill('knock', true));
     return { uit, drup: wardDrupen.length, buff: buffs.get('ward').n };
   });
@@ -74,7 +74,7 @@ const srv = http.createServer((q, r) => {
   ok('it sleeps, terug in rust', await tot(() => !shani.am && shani.anim === 'idle', null, 30000), await page.evaluate(() => shani.zeg));
   ok('daarna dit bezoek weer gewoon praten', await page.evaluate(() => wardShaniModus() === null));
   // vol: het ritueel, daarna wakker en immuun
-  await page.evaluate(() => { const s = wardNu(); s.n = 11; wardZet(s); const k = makeSnake('knock'); k.x = world - 200; k.base = ph; snakes.push(k); tlogVia = 'test'; vijandDood(false, k); tlogVia = null; snakes.splice(snakes.indexOf(k), 1); });
+  await page.evaluate(() => { const s = wardNu(); s.n = wardDoel(s) - 1; wardZet(s); const k = makeSnake('knock'); k.x = world - 200; k.base = ph; snakes.push(k); tlogVia = 'test'; vijandDood(false, k); tlogVia = null; snakes.splice(snakes.indexOf(k), 1); });
   ok('de laatste kill: vol', await page.evaluate(() => wardVol(wardNu()) && wardShaniModus() === 'vol'));
   await tot(() => !shani.gesprek && !shani.am && !(shani.zegT > 0), null, 8000); await bijShani();
   await page.evaluate(() => { eDruk(); praatKies(0); });
@@ -91,23 +91,41 @@ const srv = http.createServer((q, r) => {
   // Take off, Drop en weer oppakken met de stand
   const drop = await page.evaluate(() => {
     invUIOpen(); invUit = 'amulet'; invUIToon(); document.getElementById('invgebruik').click();
-    const af = { aan: wardNu().aan, imm: shaniImmuun('knock') };
-    invKeus = invLijst().indexOf('ward'); invUIToon(); document.getElementById('invweg').click(); document.getElementById('invweg').click(); invUIDicht();
-    return { af, weg: !wardNu(), grond: losTassen.length && losTassen[losTassen.length - 1].d };
+    const af = { aan: !!wardNu(), imm: shaniImmuun('knock') };
+    invKeus = invLijst().findIndex(x => /^ward/.test(x)); invUIToon(); document.getElementById('invweg').click(); document.getElementById('invweg').click(); invUIDicht();
+    return { af, weg: !wardAlle().length, grond: losTassen.length && losTassen[losTassen.length - 1].d };
   });
   ok('Take off: niet meer immuun; Drop: op de grond met zijn stand', !drop.af.aan && !drop.af.imm && drop.weg && drop.grond && drop.grond.ward.w && drop.grond.ward.b === 'knock', drop);
   await page.evaluate(() => { const t = losTassen[losTassen.length - 1]; world = t.x; ph = t.h; });
   await page.waitForTimeout(300); await schiet('grond');
-  ok('E pakt het weer op, wakker en gebonden', await page.evaluate(() => { losTasE(); const s = wardNu(); return !!s && s.w && s.b === 'knock' && !s.aan; }));
-  // een tweede blijft liggen
-  ok('een tweede blijft liggen', await page.evaluate(() => { losTasLeg(Math.round(world), Math.round(ph), { ward: wardNieuw('schorpioen') }); const n = losTassen.length; losTasE(); return losTassen.length === n && wardNu().s === 'slang' && !losTasBij(true); }));
+  ok('E pakt het weer op, wakker en gebonden', await page.evaluate(() => { losTasE(); const s = wardTas()[0]; return !!s && s.w && s.b === 'knock' && !s.aan; }));
+  // meer amuletten: een tweede gaat mee en kost een plek, een tweede wakker amulet blijft liggen, een volle tas ook
+  const meer = await page.evaluate(() => {
+    const leg = st => losTasLeg(Math.round(world), Math.round(ph), { ward: st }), pak = st => { losTassen.length = 0; leg(st); losTasE(); return losTassen.length; };
+    const uit = { tweede: pak(wardNieuw('slang')), n: wardAlle().length, plek: invGebruikt() };
+    uit.wakker = pak(Object.assign(wardNieuw('schorpioen'), { b: 'schorpioen', n: 7, w: true })); uit.n2 = wardAlle().length;
+    const kal = hppotionCarry; hppotionCarry += invMax() - invGebruikt(); uit.vol = pak(wardNieuw('schorpioen'));
+    wardEquip(wardTas()[0].id); hppotionCarry++; uit.af = wardAf(); uit.wissel = wardEquip(wardTas()[0].id) && wardAlle().filter(o => o.aan).length;
+    hppotionCarry = kal; losTassen.length = 0; invHud(); return uit; });
+  ok('een tweede gaat mee (een plek), een tweede wakker of een volle tas niet; Take off niet met een volle tas, wisselen wel',
+     meer.tweede === 0 && meer.n === 2 && meer.plek === 2 && meer.wakker === 1 && meer.n2 === 2 && meer.vol === 1 && meer.af === false && meer.wissel === 1, meer);
+  // hooguit een wakker: de tweede is vol, Shani vraagt het eerst, daarna slaapt de eerste in (gebonden, op 0)
+  await page.evaluate(() => { const l = wardAlle(), o = l.find(x => x.w), s = l.find(x => !x.w); s.b = 'zwart'; s.n = wardDoel(s); s.aan = true; wardZet(s); o.proef = 1; });
+  await tot(() => !shani.gesprek && !shani.am && !(shani.zegT > 0), null, 8000); await bijShani();
+  ok('vol met een ander wakker: eerst de vraag', await page.evaluate(() => { eDruk(); praatKies(0); return praatKeusAan && !shani.am && /fall asleep/.test(document.querySelector('#praatkeus strong').textContent); }));
+  await schiet('inslapen_vraag');
+  ok('Not now: er gebeurt niets', await page.evaluate(() => { praatKies(1); return !shani.am && !praatKeusAan && wardAlle().some(o => o.proef && o.w); }));
+  await page.evaluate(() => { eDruk(); praatKies(0); praatKies(0); });
+  ok('Wake this one: het nieuwe wakker, het oude slaapt gebonden op 0', await tot(() => { const o = wardAlle().find(o => o.proef); return wardNu().w && wardNu().b === 'zwart' && !o.w && o.n === 0 && o.b === 'knock'; }, null, 60000));
+  await tot(() => wardOntwaaktAan, null, 5000); await page.keyboard.press('Enter');
+  await tot(() => !shani.am, null, 15000);
   await page.evaluate(() => { losTassen.length = 0; });
   // de schorpioen: de eerste keer zonder menu
   await page.evaluate(() => { wardZet(null); wardGevonden('schorpioen', ''); wardEquip(); });
   await bijShani();
   await page.waitForTimeout(500);
   ok('schorpioen: E, de reeks zonder keuzemenu', await page.evaluate(() => { eDruk(); praatKies(0); return shani.am && shani.am.modus === 'eerst' && !shani.am.kies; }));
-  ok('schorpioen: gebonden, 0/15', await tot(() => !shani.am && wardNu().b === 'schorpioen', null, 60000), await page.evaluate(() => wardNu()));
+  ok('schorpioen: gebonden, teller op 0', await tot(() => !shani.am && wardNu().b === 'schorpioen', null, 60000), await page.evaluate(() => wardNu()));
   ok('schorpioen: een kill telt', await page.evaluate(() => { const s = { x: world - 200, base: ph, state: 'walk' }; scorps.push(s); tlogVia = 'test'; vijandDood(false, s); tlogVia = null; scorps.splice(scorps.indexOf(s), 1); return wardNu().n === 1 && buffs.get('ward').n === '1/' + WARD.doel.schorpioen; }));
   // het menu afbreken: niet gebonden
   await page.evaluate(() => { wardZet(null); wardGevonden('slang', ''); wardEquip(); });
@@ -117,8 +135,8 @@ const srv = http.createServer((q, r) => {
   await page.keyboard.press('Escape');
   ok('Escape in het menu: niet gebonden, het gaat terug', await tot(() => !wardKeusAan && !shani.am && !wardNu().b, null, 15000), await page.evaluate(() => wardNu()));
   // de baaskist: een vak in plaats van het ding van Kivuli
-  const kist = await page.evaluate(() => { const v = buitInhoud({ goud: 30, item: 'bones', kalebas: 1, ward: 'schorpioen' }); return { s: v.map(x => x.s).join(), naam: buitNaam(v[0]), mag: buitMag(v[0], 0) }; });
-  ok('de baaskist: het amulet in plaats van het ding, niet als je er al een hebt', kist.s === 'ward,kalebas' && kist.naam === 'Dormant Scorpion Ward' && !kist.mag, kist);
+  const kist = await page.evaluate(() => { const v = buitInhoud({ goud: 30, item: 'bones', kalebas: 1, ward: 'schorpioen' }); return { s: v.map(x => x.s).join(), naam: buitNaam(v[0]), mag: buitMag(v[0], 0), plek: buitPlek(v[0]) }; });
+  ok('de baaskist: het amulet in plaats van het ding, ook als je er al een hebt, een plek', kist.s === 'ward,kalebas' && kist.naam === 'Dormant Scorpion Ward' && kist.mag && kist.plek === 1, kist);
   ok('geen fouten', !fouten.size, [...fouten]);
   console.log(fout ? fout + ' FOUT' : 'alles goed');
   await browser.close(); srv.close(); process.exit(fout ? 1 : 0);
