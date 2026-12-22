@@ -17,6 +17,7 @@ const srv = http.createServer((q, r) => {
   const tot = async (f, ms = 30000) => { try { await p.waitForFunction(f, null, { timeout: ms, polling: 20 }); return true; } catch (e) { return false; } };
   const stand = () => p.evaluate(() => JSON.stringify({ m: +sceneMuz.m.toFixed(2), d: +sceneMuz.d.toFixed(2), pos: +sceneMuzPos().toFixed(1), n: sceneMuz.bronnen.length, bg: +bg.volume.toFixed(3), wc: wcMuz.gain ? +wcMuz.gain.gain.value.toFixed(3) : 0 }));
   const klik = k => p.evaluate(k => document.querySelector(k).click(), k);
+  const rustig = () => tot(() => !shani.am && shani.anim === 'idle' && !shaniVarBezig());   // midden in een lange variatie start de reeks niet
   const pos = () => p.evaluate(() => sceneMuzPos());
   await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof startSandbox === 'function', null, { timeout: 120000 }); await p.waitForTimeout(1500);
@@ -29,7 +30,7 @@ const srv = http.createServer((q, r) => {
   meld(await p.evaluate(() => bg.volume > 0.2 && !sceneMuz.d), 'vooraf: alleen de gewone muziek ' + await stand());
   // het amulet, vol
   await klik('[data-shani="zet"]'); await tot(() => shani.plek === 'sb' && shani.a > 0.9, 60000);
-  await klik('[data-shani="am:knock:vol"]');
+  await rustig(); await klik('[data-shani="am:knock:vol"]');
   meld(await tot(() => shani.am && shani.am.stap === 'praat1' && sceneMuz.m === 1 && bg.volume < _vol * 0.15, 40000), 'amulet vol, voor: het nummer is op, de gewone muziek gezakt ' + await stand());
   meld(await tot(() => shani.am && shani.am.los, 60000), 'amulet vol: ze laat het los'); let q = await pos();
   meld(Math.abs(q - 24.5) < 1.2, 'de opbloei valt op het loslaten: ' + q.toFixed(1) + ' s');
@@ -37,18 +38,18 @@ const srv = http.createServer((q, r) => {
   meld(await rust(), 'na: de gewone muziek is terug ' + await stand());
   // slaapt: alleen zakken
   await tot(() => !shani.am);
-  await klik('[data-shani="am:zwart:slaapt"]');
+  await rustig(); await klik('[data-shani="am:zwart:slaapt"]');
   meld(await tot(() => shani.am && sceneMuz.d === 1, 20000) && await p.evaluate(() => !sceneMuz.m && !sceneMuz.bronnen.length && bg.volume < _vol * 0.15), 'slaapt: de gewone muziek zakt, geen nummer ' + await stand());
   meld(await tot(() => !shani.am, 60000) && await rust(), 'slaapt: weer terug ' + await stand());
   // de eerste keer met de slang: langer dan de lus
-  await klik('[data-shani="am:knock:eerst"]'); await tot(() => sceneMuz.m === 1, 20000);
+  await rustig(); await klik('[data-shani="am:knock:eerst"]'); await tot(() => sceneMuz.m === 1, 20000);
   await p.evaluate(() => { window._maxPos = 0; window._rond = 0; let v = 0; window._iv = setInterval(() => { const n = sceneMuzPos(); if (sceneMuz.wie && n < v - 5) _rond++; v = n; if (sceneMuz.wie) _maxPos = Math.max(_maxPos, n); }, 30); });
   meld(await tot(() => shani.am && shani.am.stap === 'terug', 90000) && await p.evaluate(() => _rond >= 1 && _maxPos < 18.3), 'eerste keer: het nummer loopt rond en stopt niet ' + await p.evaluate(() => JSON.stringify({ _rond, _maxPos })) + ' ' + await stand());
   meld(await rust(), 'eerste keer: weer terug ' + await stand());
   // in de Water Court zakt haar muziek mee, en overslaan laat alles terugkomen
   await tot(() => !shani.am); await klik('#sandbox button[data-muziek="watercourt"]'); await tot(() => wcMuz.m === 1, 15000); await p.waitForTimeout(400);
   const w0 = await p.evaluate(() => wcMuz.gain.gain.value);
-  await klik('[data-shani="am:knock:vol"]'); await tot(() => sceneMuz.d === 1, 20000); await p.waitForTimeout(400);
+  await rustig(); await klik('[data-shani="am:knock:vol"]'); await tot(() => sceneMuz.d === 1, 20000); await p.waitForTimeout(400);
   const w1 = await p.evaluate(() => wcMuz.gain.gain.value);
   meld(w1 < w0 * 0.15, 'de Water Court zakt mee: ' + w0.toFixed(3) + ' naar ' + w1.toFixed(3));
   await p.evaluate(() => shaniAmSpring());
