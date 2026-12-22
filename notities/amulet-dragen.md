@@ -1,15 +1,38 @@
 # Het amulet om Amirs hals
 
-Status (22-12-2026): **klaargezet, nog niet in het spel**. Alle plaatjes, plekken en maskers staan er; de tekencode moet nog
-in de HTML. Het amulet zelf (quest, teller, gloed, krachten): `notities/amulet.md`. Kijken: `python3 -m http.server` en dan
-`notities/proeven/amulet-dragen/index.html` (kies een set; tekent met `teken.js`, de voorbeeldcode voor het spel).
+Status (22-12-2026): **in het spel** (kop "het amulet om Amirs hals (AMU)" in de HTML). Het amulet zelf (quest, teller, gloed
+in de tas, krachten): `notities/amulet.md`. Elk frame los bekijken: `python3 -m http.server` en dan
+`notities/proeven/amulet-dragen/index.html` (kies een set). De proef vergelijkt het spel daar pixel voor pixel mee.
+
+## Hoe het spel hem tekent (AMU)
+- Hij zit **in het beeld van Amir zelf**: `broekBeeld(basis, img, kl, cv, speer, am)` met `am` = `{ st, wie }` gaat naar
+  `amuletBeeld`, zonder `am` (mentor, lobby, kaartjes, executie) naar `broekKaal`, het oude `broekBeeld`. Spiegelen, squash, schaduw en
+  onzichtbaar gaan zo vanzelf mee. `amuletMijn()` is jouw amulet (`wardNu()`; niet terwijl Bibi Shani het in handen heeft),
+  `amuletVan(p, g)` dat van een teamgenoot.
+- Mkuki: `mkLosBeeld` krijgt het mee (`A`): lijf, pleister voor de gesp (`amuletGesp`, op kleur met `_gesp_zones.png`), laag `o`,
+  speer, `_boven.png`. `v` en `a` gaan erna over of achter het hele beeld. Een frame zonder lapje en de val (`neer`) krijgen in
+  `amuletBeeld` hun eigen doek.
+- `amuletSleutel(img)` maakt de sleutel in `amulet.json`; elke `stokken_*` leest de regel van `stokken`. Staat hij er niet in: niets.
+- **Laden**: pas als iemand een amulet draagt, `amuletKlaar('mk' of 'stok', outfit)`, en dan alle maskers en pleisters van die Amir
+  tegelijk. Tot alles binnen is teken je niets, dus hij knippert niet.
+- **Onthouden**: elke drager heeft zijn eigen doeken (`AMU.doeken[wie]`). Het stilstaande deel wordt per frame een keer gebouwd
+  (`o.stand`, met het amulet in de sleutel); elk beeld gaat alleen het vakje rond het amulet terug (`o.vast`) en komt de gloed erop.
+- **De gloed** (`amuletGloed`) volgt `wardTeken`: slapend niets, gebonden brandt het oog of de staart mee met de teller, vol een pulsje,
+  wakker een rustige gloed in de kleur van de soort. Geen vonkjes, geen filter. `amuletZicht` haalt het masker, de speer en
+  `_boven.png` uit de gloed, zodat hij nooit over een arm of stok schijnt. Hoe fel: `uitstraal` en de kleurlaag erboven.
+- **Versteend** (`amirSteenBeeld`): het hele getoonde beeld wordt steen, met amulet. Mkuki blijft daarbij nu ook Mkuki.
+- **Co-op**: `amuletZend()` zet `wa: [soort, binding, teller, wakker]` in de stand `s`, alleen als je er een draagt.
+- Proef: `node tools/amulet_dragen_test.js [map] [frames,mkuki,stokken]`, en samen `node tools/mptest.js --amuletdragen --stokken gast --spelers 2`.
+
+Nog niet mooi: in het spel is hij op 1920 x 1080 zo'n 14 px breed, dus slapend valt hij op Mkuki's donkere huid nauwelijks op.
+In de uithaal van de speersteek en het midden van een stokslag staat hij met zijn borst weg en is hij er even niet; in de mik-rig ook
+niet, en daar is de gesp dan terug.
 
 ## Wat Tom koos (22-12-2026)
 - Op zijn borst. Mkuki: onder de rode kralen, een tikje links van het laagste punt; de gesp van de schuine band is weg
   zolang hij het amulet draagt. De stokken-Amir: op de vacht vlak onder de hals, met een zwart koordje dat achter de vacht verdwijnt.
 - Zo'n 30 frame-px breed (een kleine hanger), en het slingert licht mee met zijn beweging. De slinger zit al in de hoeken.
-- De plaatsing van Mkuki en van staan (stokken) heeft hij goedgekeurd of zelf gezet. De ren met stokken (12 frames), de flex, de duw
-  en beide vallen (neer) zijn van Claude en heeft hij nog niet gezien.
+- Alle plekken zijn goedgekeurd: Mkuki en staan (stokken) eerst, daarna ook de ren met stokken, de flex, de duw en beide vallen (neer).
 
 ## Bestanden
 | wat | waar |
@@ -44,17 +67,16 @@ Bennu, de monnik-rol, de oude ren en alles wat in het oude tenue met de speer ge
 
 ## De herstelde slagen met de stokken
 Bij het plaatsen bleken in de slagen stokken los van de hand te zweven, dwars door het lijf te lopen of verwisseld te zijn.
-Hersteld in de Animeer tool Amir stokken (https://claude.ai/artifact/W4e5eqpQ5PEfBRKZPzpWog) en als **bron** in de repo gezet, de speelframes zijn nog de oude:
-- `stokken/plaatsing.json` en `stokken/bron/lijf/`: slag, stapslag, slag2, grondklap, draaislag, draaiterug, blok, en de hand voor de stok bij
-  staan, springen en bukken.
-- `tools/stok_bak.py` tekent dunne penseelstreken nu goed (vier keer zo groot en dan verkleind); eerst liep de grip in strepen door de vuist.
-- De maskers van het amulet voor die slagen horen bij de **nieuwe** bak. Eerst opnieuw bakken dus. Proef gedraaid, zag er goed uit:
+Hersteld in de Animeer tool Amir stokken (https://claude.ai/artifact/W4e5eqpQ5PEfBRKZPzpWog) en op 22-12-2026 **gebakken**, met de
+winkelstokken en alle Kovu-paren: slag, stapslag, slag2, grondklap, draaislag, draaiterug, blok, en de hand voor de stok bij staan, springen
+en bukken. De bron is `stokken/plaatsing.json` met `stokken/bron/lijf/`. Treffers, bereik en tempo zijn niet veranderd. Opnieuw bakken:
 
 ```
 python3 tools/stok_bak.py --alleen staan,springen,bukken,slag,stapslag,slag2,grondklap,draaislag,draaiterug,blok
 ```
-  Het zegt "er valt iets buiten": in stapslag en grondklap steekt een stokpunt een paar px boven het canvas uit, net als eerst.
-  Daarna `STOK.slip.punt` van die sets uit de uitvoer in de HTML, `stokhoeken.json` opnieuw zoeken (`stok_variant.py --zoek`) en de
-  winkelstokken en Kovu opnieuw, `stok_rand.py` een keer op de verse frames (`--sets stapslag,slag2,grondklap`), `vacht_bak.js`, `gen-klein.py`, `gen-offline-manifest.py`.
+  "Er valt iets buiten" hoort erbij: in stapslag en grondklap steekt een stokpunt een paar px boven het canvas uit. Daarna
+  `STOK.slip.punt` van die sets in de HTML, de winkelstokken en Kovu (`stok_variant.py`, `stok_kovu_mix.py`; `stokhoeken.json` schrijft
+  `stok_bak.py` zelf), `stok_rand.py` **een keer** op de verse frames, `vacht_bak.js`, `amulet_masker.py`, `gen-klein.py`, `gen-offline-manifest.py`.
+- Met Kovu is hij in slag2 nu kleiner gebakken (0,795, was 0,99): de herstelde stok steekt daar 27 tot 32 px buiten het canvas.
 - De idles op de schouders (`idle`, `idle_in`, `idle_draai`) zijn in de tool ook aangepast maar bewust niet overgenomen: de lijven daar zijn
   minder gaaf dan de speelframes. Hun maskers horen bij de huidige speelframes.

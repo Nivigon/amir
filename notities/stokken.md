@@ -452,8 +452,8 @@ Te koop in de winkel van Co-op als **Lion Claw sticks** (zie `notities/multiplay
   `STOK.slip.punt` op elke hoek te leggen; de ren op vorm, met een vrije maat en 8 px langer uiteinde). Een andere stok van de
   plaat is een andere `--rij` en `--uit`, plus een `xxxDir` in `STOK` zoals `klauwDir`.
 - Krijgt de gewone stokset nieuwe frames of een nieuwe set, dan moet `stokhoeken.json` mee voor `stok_variant.py` de nieuwe
-  frames kan wisselen (de zoekscripts staan niet in de repo: de oude stok uit `stok_bak.py` op elke hoek rond de knoop leggen
-  en de beste kleurmatch nemen).
+  frames kan wisselen (`stok_bak.py` schrijft de regels van wat hij bakt zelf,
+  rechtstreeks uit de plaatsing; alleen de ren is ooit op vorm gezocht en blijft staan).
 - In het spel: `STOK.skins` (naam is de sleutel in `pvp.coop.koop`, met `dir` en eventueel een eigen `slip`-maat).
   `stokUitBank(set, f)` geeft het frame van de stok die je hebt als het binnen is, anders het gewone; ook in de stokexecutie.
   De slippen via `stokSlipNu` (beeld en maat).
@@ -600,8 +600,8 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   hele team hem: de host stuurt `kovuf` (`kovuZendFlits`, met `p` van wie sloeg, die hem al zag), de teamgenoten tekenen
   de flits op die vijand en horen de klap zachter (`KOVU.anderVol`). Het geluid is sinds 02-12-2026 eigen: `sounds/kovu/raak.mp3`, de bijlklap
   met de glinstering en de groene sis van Kovu erover (zie `sounds/kovu/README.md`); was de bijlklap van Reinier. Proef: `node tools/mptest.js --kovuraak --spelers 2 --stokken host,gast`.
-- Het beeld: een gemengd paar, Kovu in de voorste vuist (`stok_variant.py --alleen voor` volgt de vuist over de frames,
-  want de volgorde in `stokhoeken.json` ligt niet vast) en de andere stok in de andere (`tools/stok_kovu_mix.py`). De kop
+- Het beeld: een gemengd paar, Kovu in de voorste vuist (`stok_variant.py --alleen voor` houdt over een hele set
+  dezelfde vuist aan) en de andere stok in de andere (`tools/stok_kovu_mix.py`). De kop
   is op verzoek gespiegeld (blad en slagtand aan de andere kant dan op de Grok-plaat). Er is nog geen idle op de
   schouders met Kovu: met Kovu blijft hij in `staan`.
 - **Nieuw ontwerp (01-12-2026): de tandenknots, variant kort2.** De oude Kovu (gebroken bijl met benen haak) was in de
