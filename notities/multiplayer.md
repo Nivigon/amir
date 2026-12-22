@@ -1679,11 +1679,11 @@ de marktman en de teamgenoten bewegen.
 
 ## Kivuli, de reizende handelaar (25-11-2026)
 
-Bij een op de drie winkelbezoeken van Co-op Survival (niet in de Co-op episode, en niet op The Raid: daar staat hij bij de tempel) staat Kivuli in de winkel en is Duka er nog niet.
-Welk bezoek dat is gaat met een knikkerzak van zes, twee raak (`C.kivZak`, een verse zak per potje), dus twee bezoeken
-achter elkaar kan, en drie zonder ook. Vroeger kwam hij alleen bij het eerste bezoek; dat kan nog met **Kivuli comes**.
+Bij een op de vier winkelbezoeken van Co-op Survival (niet in de Co-op episode, en niet op The Raid: daar staat hij bij de tempel) staat Kivuli in de winkel en is Duka er nog niet.
+Welk bezoek dat is gaat met een knikkerzak van acht, twee raak (22-12-2026, was zes; `C.kivZak`, een verse zak per potje), dus twee bezoeken
+achter elkaar kan, en een hele reeks zonder ook. Vroeger kwam hij alleen bij het eerste bezoek; dat kan nog met **Kivuli comes**.
 De host besluit het in `kivBesluit` en stuurt het mee met `{t:'winkel', g, kv}`; `mpcWinkelIn(geheim, kv)` zet het bij
-iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 3 shops, Every shop, First shop only), **Kivuli in the shop** (Random, At the counter, Walks in, Flips a coin, Off) en
+iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 4 shops, Every shop, First shop only), **Kivuli in the shop** (Random, At the counter, Walks in, Flips a coin, Off) en
 **Duka after Kivuli** (Sometimes, Always, Never); Random en Sometimes gaan met een knikkerzak (`kivZak`).
 
 - Versie 1: hij staat al in de kamer, loopt een stukje naar de toonbank en kijkt over zijn schouder naar het team.
@@ -1979,7 +1979,7 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 
 - **Waar**: `kivTempelKaart()` (Co-op Survival en Co-op solo, geen episode, geen Duel, een level met `tempels` en `raid`).
   `kivBesluit` geeft daar in de winkel `null`; `kivBesluit(false, true)` is de trek voor de tempel (zelfde `kivVaak`,
-  maar een eigen knikkerzak `C.kivZakTempel` van 2 op 10, een op de vijf rondes (03-12-2026, was 2 op 6); of elke ronde, of
+  maar een eigen knikkerzak `C.kivZakTempel` van 2 op 14, een op de zeven rondes (22-12-2026, was 2 op 10); of elke ronde, of
   alleen de eerste).
 - **Wanneer** (04-12-2026, was aan het begin van een ronde: solo was er tijdens een ronde nooit tijd voor hem): de host trekt
   aan het begin van de pauze tussen twee rondes (`kivTempelRonde`, in `mpcVolgendeRonde`, ook na de winkel), alleen als hij er

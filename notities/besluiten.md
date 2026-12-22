@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 22-12-2026 | Kivuli verkoopt soms een slapend amulet (Serpent of Scorpion Ward): 1 op 20 keer dat hij er is, 120 goud, een voor het team; de drop van menselijke vijanden gaat van 1 op 500 naar 1 op 1000 (de baaskist blijft 1 op 40). Kivuli zelf komt minder vaak: 1 op 4 winkels (was 1 op 3) en op The Raid 1 op 7 rondes (was 1 op 5) | Tom: het amulet moet niet vaker voorkomen, maar ook soms via Kivuli; en Kivuli moet speciaal voelen | notities/amulet.md, notities/multiplayer.md |
 | 22-12-2026 | De idle van Mkuki met speer krijgt de hele voorste voet uit de idle zonder speer, op hele pixels verschoven | Er zat een gat in de voet onder de speer, met een losse teen; Tom wilde het hersteld zonder kwaliteitsverlies | notities/multiplayer.md |
 | 21-12-2026 | The Raid: de open poort na de markt zegt dat hij open is (banner, pijl naar buiten), waarschuwt de laatste 3 s en gaat dicht met een klap; de pijl bij de springdoek staat dan en tijdens de markt uit | Tom vroeg of het aangegeven moest worden en koos dit voorstel | notities/multiplayer.md |
 | 21-12-2026 | The Raid: na de markt staat de poort open voor de spelers (doorzichtig, je loopt eronderdoor) tot de eerste vijand komt; alleen als hij niet kapot is | Tom: na de shopronde gewoon beneden het dorp uit kunnen, niet over de muur moeten | notities/multiplayer.md |

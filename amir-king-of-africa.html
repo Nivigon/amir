@@ -47442,6 +47442,7 @@ function wkkUpgrades(q){ return MPC_WINKEL.filter(w => wkkOuder(w) === q.k && mp
 function wkkBeeldSrc(q){
   if (q.k === 'speer') return javImg.src;
   if (WKK.speerBeeld[q.k]) return WKK.speerBeeld[q.k];
+  if (q.ward) return SHANI_AM.item[q.ward].img;                // een slapend amulet bij Kivuli (WARD)
   if (islotWinkelDing(q)) return ISLOT.info[q.k].img;          // de spullen van Kivuli (ISLOT)
   if (q.k === 'kalebas') return HPPOTION_SRC;
   if (q.k === 'zilverhart') return 'items/zilverhart/hart.png';
@@ -47678,6 +47679,7 @@ const KIV_ZEG = {
   binnen: ["Duka's out. I'm... minding the shop."],
   psst: ["Psst. Over here. Don't be shy."],
   vriend: ['Duka and I go way back. Practically brothers.', 'Friend of Duka. Truly. Ask anyone. Not him, though.'],
+  ward: "The amulet? Found it. Don't ask where.",   // hij heeft een amulet bij zich (WARD.kiv): in plaats van de tweede zin van open
   open: ['{n} treasures. One of each. First hand wins.', "Whoever buys it, it's gone. Share nicely."],
   tempelOpen: 'One treasure for your whole pack, and a gourd. Choose well.',   // bij de tempel (The Raid): een ding voor het team
   koop: ['Pleasure. No refunds.', 'Wise. Mostly.'],
@@ -47706,15 +47708,15 @@ function kivBesluit(ep, tempel){
   const C = pvp.coop, R = pvp.regels.coop, keus = R.kivuli == null ? 4 : R.kivuli;
   if (!keus || (C.ep && !ep)) return null;
   if (!ep && !tempel && kivTempelKaart()) return null;   // The Raid: hij komt niet in de winkel maar bij de tempel (kivTempelRonde)
-  // hoe vaak (kivVaak): 0 een op de drie winkelbezoeken uit een knikkerzak (een verse zak per potje, in C),
-  // 1 bij elk bezoek, 2 alleen het eerste bezoek (zoals vroeger); de zak is 2 op 6, bij de tempel van The Raid 2 op 10
-  // (een op de vijf rondes, Tom 03-12-2026: hij wandelt daar door het dorp en hoeft minder vaak)
+  // hoe vaak (kivVaak): 0 een op de vier winkelbezoeken uit een knikkerzak (een verse zak per potje, in C),
+  // 1 bij elk bezoek, 2 alleen het eerste bezoek (zoals vroeger); de zak is 2 op 8, bij de tempel van The Raid 2 op 14
+  // (een op de zeven rondes; Tom, 22-12-2026: hij moet speciaal voelen, was 2 op 6 en 2 op 10)
   const vaak = ep ? 1 : R.kivVaak || 0;
   if (vaak === 2){ if (C.kivGeweest) return null; C.kivGeweest = true; }
   else if (vaak === 0){
     const zn = tempel ? 'kivZakTempel' : 'kivZak';
     if (!C[zn] || !C[zn].length){
-      const z = C[zn] = [true, true, ...Array(tempel ? 8 : 4).fill(false)];   // 2 op 6 (2 op 10 bij de tempel): niet in een vast ritme
+      const z = C[zn] = [true, true, ...Array(tempel ? 12 : 6).fill(false)];   // 2 op 8 (2 op 14 bij de tempel): niet in een vast ritme
       for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
     }
     if (!C[zn].pop()) return null;
@@ -47724,10 +47726,12 @@ function kivBesluit(ep, tempel){
   // zijn voorraad: de kalebas, en 2 of 3 dingen zonder eis (geen upgrades, geen Give gold); zijn eigen spullen komen later
   // de grote spullen (ISLOT.basis) zitten niet in de gewone pool: bij een bezoek uit een dubbele knikkerzak (KIV.groot, 2 op 6)
   // heeft hij er een bij, welke uit een eigen zak; ze vallen verder uit de kist van een elite (BUIT.groot)
-  const pool = MPC_WINKEL.filter(q => q.kivuli && !ISLOT.basis[q.k]).map(q => q.k);   // zijn eigen spullen (ISLOT): de kalebas en 2 of 3 daarvan
+  const pool = MPC_WINKEL.filter(q => q.kivuli && !q.ward && !ISLOT.basis[q.k]).map(q => q.k);   // zijn eigen spullen (ISLOT): de kalebas en 2 of 3 daarvan
   for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const groot = kivZak('groot', KIV.groot) ? [kivZak('grootSoort', ISLOT.dingen.filter(k => ISLOT.basis[k]))] : [];
-  return { v: versie, duka, voorraad: ['kalebas', ...pool.slice(0, 2 + kivZak('aantal', [0, 1])), ...groot] };
+  const eigen = pool.slice(0, 2 + kivZak('aantal', [0, 1])), ward = wardKivTrek();
+  if (ward) eigen[eigen.length - 1] = MPC_WINKEL.find(q => q.ward === ward).k;   // heel soms een slapend amulet (WARD.kiv) in plaats van een van zijn gewone spullen
+  return { v: versie, duka, voorraad: ['kalebas', ...eigen, ...groot] };
 }
 function kivLaad(){
   if (KIV.frames) return;
@@ -51447,7 +51451,7 @@ const MPC_WINKEL_SHANI = {
 for (const k in SHANI_WAAR.kal) { ISLOT.dingen.push(k); ISLOT.info[k] = { naam: SHANI_WAAR.kal[k].naam, img: SHANI_WAAR.kal[k].img }; }
 for (const k in SHANI_WAAR.tg) { ISLOT.dingen.push(k); ISLOT.info[k] = { naam: SHANI_WAAR.tg[k].naam, img: SHANI_WAAR.tg[k].img }; }
 function shaniDing(k){ return !!(SHANI_WAAR.kal[k] || SHANI_WAAR.tg[k]); }
-function islotWinkelDing(q){ return !!(q.kivuli || q.shani); }   // een ding dat in de tas gaat als ISLOT (Kivuli of Shani)
+function islotWinkelDing(q){ return !!((q.kivuli || q.shani) && !q.ward); }   // een ding dat in de tas gaat als ISLOT (Kivuli of Shani); het amulet van Kivuli (q.ward) niet
 // Staat de winkel van Shani open voor mij? Ja zolang haar riem open is (shaniRiemOpen, blok "Bibi Shani verkoopt");
 // dan verschijnen haar spullen (q.shani), zoals kiv.aan && kiv.mijnUI dat voor Kivuli doet
 function shaniWinkelAan(){ return !!shaniWaar.mijnUI; }
@@ -53778,6 +53782,8 @@ function drawLosTassen(groundY, scale, cx){
 // solo), elke kans uit een knikkerzak (buitKans, regel 16), een per ronde voor het team (wardRondeVrij, los van het pack):
 //  - de baaskist van een elite (buitRol): een vak in het buitvenster in plaats van het ding van Kivuli, WARD.baas
 //  - elke menselijke vijand (mpcKill): de host trekt WARD.mens voor het team, het amulet valt op de grond (losTassen met d)
+//  - Kivuli (kivBesluit): heel soms hangt er een in zijn mantel, WARD.kiv per keer dat hij er is, voor WARD.prijs goud. Zijn
+//    deel ging van dat van de mensen af (was 1 op 500), zodat een amulet niet vaker voorkomt (Tom, 22-12-2026)
 // Slang of schorpioen komt uit een eigen zak, half om half. Een speler heeft er hooguit een (slapend of wakker): een
 // tweede blijft liggen voor een teamgenoot. De stand is per speler, in koop (K.ward, net als K.tas: mee in de episode en de
 // rejoin): { s: 'slang' of 'schorpioen', b: de soort waaraan het gebonden is (null: nog niet bij Shani geweest), n: de
@@ -53787,7 +53793,8 @@ function drawLosTassen(groundY, scale, cx){
 // is het wakker. Tellen doen alleen eigen kills van de gebonden soort met het amulet in het vak (wardKill), met een kleine
 // sapdruppel in de kleur van de soort (ardhiHeelTeken met kl). Wakker in het vak: immuun voor die soort (shaniImmuun).
 const WARD = {
-  baas: [1, 40], mens: [1, 500],        // de kansen: zoveel raak van zoveel (de baaskist, elke menselijke vijand voor het team)
+  baas: [1, 40], mens: [1, 1000], kiv: [1, 20],   // de kansen: zoveel raak van zoveel (de baaskist, elke menselijke vijand voor het team, elk bezoek van Kivuli)
+  prijs: 120,                           // bij Kivuli: zijn duurste ding (Tom, 22-12-2026)
   doel: { slang: 7, schorpioen: 7 },    // zoveel eigen kills om het te vullen (Tom, 21-12-2026: was 12 en 15, spelers moeten het ervaren)
   fosforPer: 3,                         // zoveel Stoneglows (een groep) tellen als een (Tom, 21-12-2026)
   slangen: ['zwart', 'knock', 'fosfor'],  // de keuze bij Shani (bound to)
@@ -54070,6 +54077,13 @@ function wardMensTrek(o){
 }
 // het vinkje van de designer in de lobby (blok Shop, pvp.regels.coop.amuletZeker): een keer per potje zeker, vanaf ronde 1
 function wardZeker(){ const R = pvp.regels && pvp.regels.coop; return !!(R && R.amuletZeker && pvp.coop && !pvp.coop.wardGegeven); }
+// heeft Kivuli er deze keer een bij zich (kivBesluit, de host)? Een eigen zak die over de potjes heen loopt (kivZak). Speel
+// je alleen en draag je er al een, dan niet: hij zou alleen een haak bezet houden
+function wardKivTrek(){
+  if (!tasDropAan() || !wardRondeVrij() || (pvp.solo && !wardKanVinden())) return 0;
+  if (!kivZak('ward', Array.from({ length: WARD.kiv[1] }, (_, i) => i < WARD.kiv[0]))) return 0;
+  wardRondeOp(); return wardSoortTrek();
+}
 function wardBaasTrek(){ return tasDropAan() && wardRondeVrij() && buitKans('wardBaas', WARD.baas) ? (wardRondeOp(), wardSoortTrek()) : 0; }
 // ---- de teller ----
 // welke soort is deze vijand voor het amulet (zwart, knock, fosfor, schorpioen), of null
@@ -98211,7 +98225,7 @@ const MP_COOP_RIJEN = [
   { k: 'goud0', naam: 'Starting gold', min: 0, max: () => mpGoudMax(500), stap: 10 },   // ieder begint met zoveel in zijn beurs (mpCoopStart); boven 200 alleen de designer
   { k: 'winkelEerst', naam: 'Start in the shop', vink: true },                // voor ronde 1 eerst allemaal naar de winkel
   // Kivuli in de winkel (kivBesluit): hoe vaak, welke versie, en of Duka daarna komt
-  { k: 'kivVaak', naam: 'Kivuli comes', keus: [[0, '1 in 3 shops'], [1, 'Every shop'], [2, 'First shop only']] },
+  { k: 'kivVaak', naam: 'Kivuli comes', keus: [[0, '1 in 4 shops'], [1, 'Every shop'], [2, 'First shop only']] },
   { k: 'kivuli', naam: 'Kivuli in the shop', keus: [[4, 'Random'], [1, 'At the counter'], [2, 'Walks in'], [3, 'Flips a coin'], [0, 'Off']] },
   { k: 'kivDuka', naam: 'Duka after Kivuli', keus: [[0, 'Sometimes'], [1, 'Always'], [2, 'Never']] },
   // het schalen van Survival (MPC_SCHAAL, mpcTegelijk, mpcTussen): hoeveel er tegelijk op de map staan en hoe snel ze binnenkomen
@@ -100709,6 +100723,9 @@ const MPC_WINKEL = [
   { k: 'antsXL',  cat: 'voorraad', kivuli: true, naam: "Larger Jar o' Fire Ants", prijs: 42, ...MPC_WINKEL_KIV.antsXL },   // 1,7 keer de prijs, 2 charges
   { k: 'mirrors', cat: 'voorraad', kivuli: true, naam: 'Oil of Mirrors',   prijs: 35, ...MPC_WINKEL_KIV.mirrors },
   { k: 'klei',    cat: 'voorraad', kivuli: true, naam: 'Ketemba Clay',     prijs: 30, ...MPC_WINKEL_KIV.klei },
+  // een slapend amulet (WARD), heel soms in zijn mantel (wardKivTrek): geen ISLOT-ding, het gaat als amulet in de tas en telt geen plek
+  ...['slang', 'schorpioen'].map(s => ({ k: 'ward_' + s, ward: s, cat: 'voorraad', kivuli: true, naam: 'Dormant ' + WARD.item[s], prijs: WARD.prijs,
+    uitleg: 'An old ward, cold and quiet. Bibi Shani knows how to wake it. Awake, it keeps you safe from ' + (s === 'slang' ? 'one kind of snake.' : 'scorpions.') })),
   // de spullen van Bibi Shani (SHANI_WAAR): alleen te zien als haar winkel open is (shaniWinkelAan), in de tas zoals die van Kivuli
   ...Object.keys(SHANI_WAAR.kal).map(k => ({ k, cat: 'voorraad', shani: true, naam: SHANI_WAAR.kal[k].naam, prijs: SHANI_WAAR.kal[k].prijs, ...MPC_WINKEL_SHANI[k] })),
   ...Object.keys(SHANI_WAAR.tg).map(k => ({ k, cat: 'voorraad', shani: true, naam: SHANI_WAAR.tg[k].naam, prijs: SHANI_WAAR.tgPrijs, ...MPC_WINKEL_SHANI[k] })),
@@ -104963,6 +104980,7 @@ function mpcWinkelNiet(q, vast){
   else if (q.eis && !mpcHeeft(q.eis)) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.eis).naam + ' first.';
   else if (q.sluit && [].concat(q.sluit).some(k => K[k])) r = 'You chose ' + MPC_WINKEL.find(w => w.k === [].concat(q.sluit).find(k => K[k])).naam + '.';   // een keuze: het een of het ander (of een lijst)
   else if (q.kivuli && islotKivKoop && vast == null) r = 'Kivuli sells you only one thing.';
+  else if (q.ward && !wardKanVinden()) r = 'You already carry an amulet.';
   else if (shaniNiet(q, vast)) r = shaniNiet(q, vast);   // Shani: een per ronde, en wat weg is is weg (SHANI_WAAR)   // terugkopen bij Duka mag wel   // ISLOT
   else if (islotWinkelDing(q) && invVol()) r = 'Your bag is full.';
   else if (q.k === 'kalebas' && (mpcKalebasTas() || vast != null) && invVol()) r = 'Your bag is full.';   // het Duel (en terugkopen): de kalebas gaat in je tas
@@ -104990,6 +105008,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   else if (q.k === 'kalebas'){ lives++; drawLives(); }
   else if (islotWinkelDing(q)){ islotTas[q.k] = (islotTas[q.k] || 0) + (lading || islotLading(q.k)); if (vast == null && q.kivuli) islotKivKoop = true; islotLaad(); balkHud && balkHud();
     tekst = q.naam + ' in your bag. Press I and put it in a quick slot (1, 2 or 3).'; }   // ISLOT: zelf klaarzetten
+  else if (q.ward){ islotKivKoop = true; wardGevonden(q.ward, ''); tekst = q.naam + ' in your bag. Press I and Equip it. Bibi Shani may know what it is.'; }   // het amulet van Kivuli (WARD)
   else if (q.k === 'speer'){ rugErbij(pvp ? false : 'geel'); if (!spear && !spearFound && rugTrekT <= 0) rugTrekKlaar(); setSpearLabel(); }
   else if (q.k === 'gif'){ gifCarry++; invHud(); tekst = 'Poison in your bag. Press I to smear it on your spears.'; }
   else if (q.k === 'zilverhart'){ K.zilverhart = (K.zilverhart || 0) + 1; zhCarry++; zhLaad(); tekst = pvp.solo ? 'Silver Pride in your bag. If you fall, it brings you back.' : 'Silver Pride in your bag. Press G when a teammate is down. If you fall, it brings you back.'; }
@@ -105497,12 +105516,13 @@ function wkkTip(knop, u){
 // de berichten van de oude winkel (gekocht, aftellen) ook onder het doek
 new MutationObserver(() => { if (wkkAan()) wkkToon(); }).observe(document.getElementById('wkuitleg'), { childList: true, characterData: true, subtree: true });
 // de marktman zegt iets in de tekstballon links van het paneel
+function kivWardHier(){ return kiv.voorraad.some(k => k === 'ward_slang' || k === 'ward_schorpioen'); }   // hangt er een amulet in de mantel van Kivuli (WARD)
 function mpcZeg(soort){
   if (shaniMantelNu()){ const el = document.getElementById('wkzeg'); if (el) el.textContent = ''; return; }   // Shani praat zelf (shaniStem)
   const kv = kivWinkel(), l = kv ? KIV_ZEG[soort] || KIV_ZEG.koop : MPC_ZEG[soort] || MPC_ZEG.koop, el = document.getElementById('wkzeg');
   if (!el) return;
-  const tekst = kv && soort === 'open' && kiv.tempel ? KIV_ZEG.tempelOpen
-              : kv && soort === 'open' ? l.join(' ').replace('{n}', ['Two', 'Three', 'Four', 'Five'][Math.max(0, kiv.voorraad.length - 2)] || 'Some')   // Kivuli legt het altijd kort uit
+  const tekst = kv && soort === 'open' && kiv.tempel ? KIV_ZEG.tempelOpen + (kivWardHier() ? ' ' + KIV_ZEG.ward : '')
+              : kv && soort === 'open' ? (kivWardHier() ? [l[0], KIV_ZEG.ward] : l).join(' ').replace('{n}', ['Two', 'Three', 'Four', 'Five'][Math.max(0, kiv.voorraad.length - 2)] || 'Some')   // Kivuli legt het altijd kort uit
               : l[Math.floor(Math.random() * l.length)];
   if (wkk.aan){                                        // de winkelkamer: een wolk boven het hoofd van wie er praat, zoals overal
     el.textContent = '';
@@ -105637,7 +105657,7 @@ function mpcWinkelToon(){
     b.onclick = () => { mpcTab = c.k; mpcKeus = null; mpcWinkelToon(); };
     nav.append(b);
   }
-  const lijst = MPC_WINKEL.filter(q => mpcWinkelVoorMij(q) && !islotWinkelDing(q) && q.cat === mpcTab && ((q.k !== 'zilverhart' && q.k !== 'bennu') || mpcZhZien()));   // Silver Pride met een teamgenoot, of solo voor jezelf
+  const lijst = MPC_WINKEL.filter(q => mpcWinkelVoorMij(q) && !islotWinkelDing(q) && !q.ward && q.cat === mpcTab && ((q.k !== 'zilverhart' && q.k !== 'bennu') || mpcZhZien()));   // Silver Pride met een teamgenoot, of solo voor jezelf
   lijst.sort((a, b) => (b.nieuw ? 1 : 0) - (a.nieuw ? 1 : 0));   // het nieuwe artikel groot bovenaan
   for (const q of lijst){
     // Give 5 gold: een knop per teamgenoot (wkc_geef_<slot>), met twee teamgenoten de kleur van zijn broek erbij
