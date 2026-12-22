@@ -39,8 +39,8 @@ const srv = http.createServer((q, r) => {
   meld(await tot(() => !!andreS, 60000), 'Andre is geladen en staat er');
   meld(await p.evaluate(() => exeAmirWeg()), 'Amir is weg zolang je Andre speelt');
   await wacht(300); await foto('1_idle');
-  // de maat en het anker: 1,2 Amir van zool tot kruin, de voeten op de vloer onder Amir
-  meld(await p.evaluate(() => { const A = CHAR_H * nowScale(), k = A * ANDRE.tall / ANDRE.fig; return Math.abs(ANDRE.fig * k / A - 1.2) < 1e-6; }), 'lengte 1,2 Amir');
+  // de maat en het anker: 1,56 Amir van zool tot kruin, de voeten op de vloer onder Amir
+  meld(await p.evaluate(() => { const A = CHAR_H * nowScale(), k = A * ANDRE.tall / ANDRE.fig; return Math.abs(ANDRE.fig * k / A - 1.56) < 1e-6; }), 'lengte 1,56 Amir');
   meld(await p.evaluate(() => ph === 0 && andreS.y === 0), 'de voeten op de vloer (ph 0, niet in de lucht)');
   // de geluiden: elke play() bijhouden, met waar hij in het bestand begint
   await p.evaluate(() => { wantSound = true; window._snd = []; const o = HTMLMediaElement.prototype.play;
@@ -79,7 +79,7 @@ const srv = http.createServer((q, r) => {
   await p.keyboard.press('2'); await wacht(900); await foto('9_duw');
   meld(await tot(() => andreS.anim === 'gvrij', 10000), 'duw terug naar gvrij'); await klonk('duw', 'bijl_zwaai.mp3', 'murc_slip.mp3');
   const na = await st();
-  const verwacht = await p.evaluate(() => -194.8 * CHAR_H * nowScale() * ANDRE.tall / ANDRE.fig);
+  const verwacht = await p.evaluate(() => andreFrames('duw').at(-1).rootX * CHAR_H * nowScale() * ANDRE.tall / ANDRE.fig);
   meld(Math.abs((na.x - a.x) - verwacht) < 3, 'duw: vooruit met rootX (' + (na.x - a.x).toFixed(1) + ' px, verwacht ' + verwacht.toFixed(1) + ')');
   // de sprong: snel los na de toets, geen beeld dat blijft hangen, en kort weer klaar
   const spring = async (vast, naam) => {

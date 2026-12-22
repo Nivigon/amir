@@ -281,7 +281,8 @@ Co-op: `node tools/mptest.js --arena --lagen --spelers 2 --cb`. Zie "Twee lagen"
 ## Andre opnieuw bakken: tools/andre_bak.js
 
 `node tools/andre_bak.js controle` kijkt of de tool de frames van Andre nog precies zo bakt; `node tools/andre_bak.js [uitmap]`
-bakt `renA` (lijf groter) en `sprV` (sprong met de wapens op de rug) uit de losse lagen. Zie "Opnieuw bakken" in `notities/andre.md`.
+bakt alle frames opnieuw uit de losse lagen (het lijf overal even groot, `MAAT`) en werkt `andre.json` bij. Uitleg in
+`notities/andre.md`, "Opnieuw bakken".
 
 ## De GPU-crashtest: tools/gpu_crash_test.js
 
