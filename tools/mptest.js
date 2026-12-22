@@ -70,6 +70,8 @@
 //                                        de tweede gast moeten het effect ook zien (--shots map: per ding een schermafdruk)
 //   node tools/mptest.js --ardhizien             de druppel van Ardhi bij een ander: de gast krijgt een leven terug, de host en
 //                                        de tweede gast zien de animatie naar zijn Amir (--shots map: schermafdrukken onderweg)
+//   node tools/mptest.js --wardzien --soorten bandiet   de krachten van het amulet (WARDK) van de gast: de host en de tweede
+//                                        gast zien ze bij zijn Amir, de host voert het gevolg uit (--shots map)
 //   node tools/mptest.js --terug --spelers 2 [--stokken gast]   terugkomen na een refresh (MP_TERUG): de gast ververst midden in de
 //                                        ronde en komt met Rejoin Co-op terug op zijn slot, met zijn goud en spullen
 //   node tools/mptest.js --kvronde --cb --spelers 2   karavaanrondes op Ishmul (KV_RONDE): de rekensom, ronde 1 uit de
@@ -330,6 +332,37 @@ async function ardhiZienProef(R){
   meld(await G.page.evaluate(() => lives) === lv0 + 1, 'de gast heeft er een leven bij');
   meld(await H.page.evaluate(() => lives) === hl, 'de host krijgt geen leven');
   for (const r of R) if (r !== G) meld(await r.page.evaluate(() => Object.keys(ardhiHeelAnder).length === 0), r.wie + ': de druppel is weer weg');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --wardzien: de krachten van het amulet (WARDK) van de gast: de host en de tweede gast zien ze bij zijn Amir, en de host voert
+// het gevolg uit (steen, weg, gif, de steek), dat iedereen ziet
+async function wardZienProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; wardkLaad(); });
+  meld(await tot(H.page, () => bandieten.some(b => mpcLeeft(b) && b.mpId != null), null, 60000), 'er loopt een bandiet bij de host');
+  for (const k of ['knock', 'fosfor', 'zwart', 'schorpioen']){
+    const id = await H.page.evaluate(() => { const b = bandieten.find(b => mpcLeeft(b) && b.mpId != null); if (!b) return null;
+      for (let i = bandieten.length - 1; i >= 0; i--) if (bandieten[i] !== b) bandieten.splice(i, 1);
+      b.x = -1500; b.base = 0; b.air = 0; b.hp = b.maxHp = 9; b.gif = null; b.rust = 6; b.inv = 0; return b.mpId; });
+    if (id == null){ meld(false, 'geen bandiet meer voor ' + k); break; }
+    for (const [i, r] of R.entries()) await r.page.evaluate(i => { world = [-1300, -1700, -1250][i]; ph = 0; wardkFx.length = 0; }, i);
+    await wacht(900);
+    const x0 = await H.page.evaluate(id => bandieten.find(b => b.mpId === id).x, id);
+    const kijk = R.map(r => r.page.evaluate(([k, id]) => new Promise(klaar => { const t0 = performance.now(), u = { fx: 0, borst: 0, steen: 0 };
+      (function stap(){ const e = wardkFx.find(e => e.soort === k), b = bandieten.find(b => b.mpId === id);
+        if (e && e.p === 1){ u.fx = 1; if (e.p !== wardkIk() ? wardkBorstUV(pvp.anders[1].g.im) : wardkMij) u.borst = 1; }
+        if (b && b.wkSteen) u.steen = 1;
+        if (performance.now() - t0 > 2600) klaar(u); else requestAnimationFrame(stap); })(); }), [k, id]));
+    const af = await G.page.evaluate(([k, id]) => { const b = bandieten.find(b => b.mpId === id); if (b) wardkStart(k, 'bandieten', b); return !!b; }, [k, id]);
+    meld(af, 'de gast gebruikt ' + k);
+    if (shots){ fs.mkdirSync(shots, { recursive: true }); await wacht(180); await Promise.all(R.map(r => r.page.screenshot({ path: path.join(shots, 'ward_' + k + '_' + r.wie + '.png') }))); }
+    const uit = await Promise.all(kijk);
+    uit.forEach((u, i) => { meld(u.fx && u.borst, R[i].wie + ' ziet ' + k + ' uit de borst van de gast'); if (k === 'fosfor') meld(u.steen, R[i].wie + ' ziet de bandiet als steen'); });
+    if (k === 'zwart') await wacht(1500);
+    const n = await H.page.evaluate(id => { const b = bandieten.find(b => b.mpId === id); return b ? { x: b.x, hp: b.hp, baas: wardkBaas('bandieten', b), wie: [b.aanvoerder, b.boss, b.elite].map(v => !!v).join() } : null; }, id);
+    if (k === 'knock') meld(n && n.x > x0 + (n.baas ? 15 : 60), 'de bandiet vloog weg van de gast (' + (n && Math.round(n.x - x0)) + ')');
+    if (k === 'zwart' || k === 'schorpioen') meld(n && n.hp === (n.baas ? 8.5 : 8), 'de bandiet is ' + (n && n.baas ? 'als elite een half leven' : 'een leven') + ' kwijt door ' + k + ' (' + (n && n.hp + ' van 9; aanvoerder, baas, elite: ' + n.wie) + ')');
+  }
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --islotzien: de gast gebruikt elk ding van Kivuli; de host en de tweede gast moeten het effect ook krijgen en tekenen
@@ -1006,7 +1039,8 @@ async function marktProef(R){
   meld(await tot(G.page, () => !raidWal().los, null, 2000), 'gast: de poort is ook dicht');
   await H.page.evaluate(() => { const C = pvp.coop; C.fase = 'wacht'; C.klok = 1e9; C.rij = []; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
   // de tweede markt: de wacht komt terug en staat er ook echt (wachtStap bouwde zijn lijst niet opnieuw: alleen het wolkje)
-  await G.page.evaluate(() => rmOpen(false));
+  // bij allebei open, zoals in het spel: de host beslist waar de dorpswachter is (dwStap)
+  for (const r of R) await r.page.evaluate(() => rmOpen(false));
   await zet(G, await G.page.evaluate(() => pvp.coop.rm.wx - 1.2 * CHAR_H * nowScale()));
   meld(await tot(G.page, () => { const i = wachtRol('rm'); return i >= 0 && level.stadswachten[i].a > 0.95 && wachtLijst.some(w => w.q.rol === 'rm'); }, null, 3000), 'de tweede markt: de wacht staat er weer, niet alleen zijn wolkje');
   for (const r of R) meld(await tot(r.page, () => dw && dw.s === 'post' && dw.a > 0.95 && Math.abs(dw.x - pvp.coop.rm.wx) < 2, null, 3000), r.wie + ': de tweede markt: de dorpswachter staat weer op zijn post');
@@ -2947,6 +2981,7 @@ async function elk(H, G){
   if (args.includes('--hl')){ await hlProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--islotzien')){ await islotZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ardhizien')){ await ardhiZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--wardzien')){ await wardZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kooiman')){ await kooiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--shove')){ await shoveProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--sperenzien')){ await sperenZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
