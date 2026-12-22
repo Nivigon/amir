@@ -171,6 +171,15 @@ ss=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
 m=(ss(-190,-130,x)*(1-ss(-55,0,x)))[None,:,None];c=pak(sp)*(1-m)+pak(20+(x+190)*1.9)*m
 l=ss(.80,.93,c.mean(-1,keepdims=True));w=(c*(1-.27*(1-l))+np.array([.74,.70,.69])*.27*(1-l))*(.92+.10*l)
 c=np.where((yy<772)[:,None,None],w,c*.95);sla(Image.fromarray(clip(c*255)),'stad_wand')
+BO=200   # KAMER.boven: zoveel rijen staan er boven y 0, want op de zoom van buiten kijk je hoger dan de Grok-plaat
+def boven(a,n):
+    """Vult de plaat bovenaan aan: de ringen van de koepel herhalen zich rond het rookgat, de rieten banen en balken naar de punt van het dak."""
+    W0=a.shape[1];cx,cy,q,b=(1024,145,.72,14) if n=='koepel' else (1000,-324,1.21,24);top=0
+    while top>-BO:                                   # per keer een ring erbij, met een zachte naad
+        hoog=max(-BO,int(np.ceil(cy+(top-cy)/q)));y,x=np.mgrid[hoog:top+b,:W0].astype(float);X=np.clip(cx+(x-cx)*q,0,W0-1);Y=cy+(y-cy)*q-top
+        t=np.dstack([nd.map_coordinates(a[...,i],[np.clip(Y,0,None),X],order=1) for i in range(3)])
+        f=np.linspace(0,1,b)[:,None,None];t[-b:]=t[-b:]*(1-f)+a[:b]*f;a=np.concatenate([t,a[b:]]);top=hoog
+    return a
 # de savannehutten: iets lichter, een beetje waas, en het oranje randje van de doorgangen rustiger
 yy,xx=np.mgrid[:1008,:1792].astype(float)
 for n,gain in(('koepel',1.17),('rond',1.12)):
@@ -183,7 +192,7 @@ for n,gain in(('koepel',1.17),('rond',1.12)):
     z=np.dstack([nd.map_coordinates(a[...,i],[np.clip(bron,0,1007),xx],order=1) for i in range(3)]);a=np.where(((yy>=772)&(yy<885))[...,None],z,a)
     a=np.concatenate([a,a[:,:96][:,::-1]],1);z=np.linspace(0,1,14)[None,:,None];a[:,1785:1799]=a[:,1785:1786]*(1-z)+a[:,1799:1800]*z   # rechts aanvullen tot het midden op 944 ligt
     a=np.concatenate([a[:,1:81][:,::-1]*.8,a,a[:,-81:-1][:,::-1]*.8],1)   # en aan beide kanten een stuk wand achter de voorrand
-    sla(Image.fromarray(clip(a)),n)
+    a=boven(a,n);sla(Image.fromarray(clip(a)),n)
 # de doorgesneden voorrand: alles erbuiten donker, erbinnen open
 for n,voet,kr in(('koepel',970,1.75),('rond',977,1.75)):
     K=key(L(B+'snede_'+n+'.png'),1.42,.62,10);K=K[:voet];K[...,3]=np.where(K[...,3]>250,255,K[...,3])
@@ -193,3 +202,16 @@ for n,voet,kr in(('koepel',970,1.75),('rond',977,1.75)):
     al=K[...,3:]/255;rgb=np.where(bu[...,None],K[...,:3]*al+d*(1-al),K[...,:3]);K=np.dstack([rgb,np.where(bu,255,K[...,3])])
     K[...,:3]*=np.where(bu,1,.80)[...,None]   # vlak voor de camera: iets donkerder
     sla(Image.fromarray(clip(K)),n+'_snede')
+
+# het doorgesneden dak van een stadskamer: de kruin van de koepelrand recht uitgerold, in de grijze leem van Ishmul
+K=key(L(B+'snede_koepel.png'),1.42,.62,10);A=K[...,3]>200;DB,DH=560,150;uit=np.zeros((DH,DB,3))
+hk=np.radians(np.linspace(-27,29,DB));o=(899,640);r=np.arange(150,760.)
+lijn=[]
+for t in hk:
+    v=nd.map_coordinates(A.astype(float),[o[1]-r*np.cos(t),o[0]+r*np.sin(t)],order=0)>.5;w=np.where(v)[0];lijn.append((r[w[0]]+3,r[w[-1]]-4))
+lijn=nd.gaussian_filter1d(np.array(lijn),14,axis=0)
+for i,t in enumerate(hk):
+    rr=np.linspace(lijn[i,1],lijn[i,0],DH)
+    for c in range(3):uit[:,i,c]=nd.map_coordinates(K[...,c],[o[1]-rr*np.cos(t),o[0]+rr*np.sin(t)],order=1)
+g=uit.mean(-1,keepdims=True);uit=(g+(uit-g)*.42)*np.array([.93,.92,.95])
+sla(Image.fromarray(clip(uit)),'dak_snede')
