@@ -272,6 +272,12 @@ de afzet en de landing duren), de testhulp (P, punt, [ ]) en terug naar Amir, en
 schermafdrukken.
 Meldt OK of FOUT per stap en elke 404. Zie "MVP in de arena" in `notities/andre.md`.
 
+## De arena met twee lagen: tools/bres_test.js
+
+`node tools/bres_test.js [uitmap] [--deel klim|1|1k|2|2k|zak]` speelt Stad 19 met echte toetsen: de knoppen Breach en Rubble, via de
+richels omhoog, over de looprand, door de bres omlaag, er rennend overheen, en de knikkerzak. De delen mogen naast elkaar draaien. In
+Co-op: `node tools/mptest.js --arena --lagen --spelers 2 --cb`. Zie "Twee lagen" in `notities/multiplayer.md`.
+
 ## Andre opnieuw bakken: tools/andre_bak.js
 
 `node tools/andre_bak.js controle` kijkt of de tool de frames van Andre nog precies zo bakt; `node tools/andre_bak.js [uitmap]`
