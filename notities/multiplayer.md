@@ -1862,7 +1862,7 @@ roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verd
   Boven elke open deur staat een naambordje ("Duka's Wares", "Bibi Shani", `rmTeken` met `mpNaamBak`), dichtbij het
   wolkje "Duka is open. Press E" (Bibi Shani heeft haar eigen wolkje, `shaniDeurTeken`).
 - **Het bord** (`#wcbord`, via `wcBordToon` en `rmBordK`): wie nog buiten het dorp is ziet groot "The raiders fall back"
-  met "Duka and Bibi Shani open their doors in Ndarakwe. Head to the village" en een pijl naar links (`RM.tekst`). In het
+  met "The village opens its gate. Visit Duka and Bibi Shani inside" (poort kapot: `RM.tekst.openKapot`, zonder de poort) en een pijl naar links (`RM.tekst`). In het
   dorp, nog niet Ready en niet bij de wacht: in wit "Ready? Talk to the guard at the gate", met een pijl naar de wacht als
   hij meer dan twee Amir weg is. De banner zegt op wie je wacht als je Ready bent (`rmBanner`).
 - **De grens**: wie links van `rmGrens()` (een halve Amir links van de wal, `RM.grens`) is geweest, is in het dorp (`C.rm.in`)
@@ -1879,14 +1879,15 @@ roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verd
   is Ready, Ready is E weer Not ready; hij groet in het Bambara en zegt `nietklaar` als het team nog niet klaar is (niet
   `welkom` en `watching`: die noemen Ishmul). Ready kan alleen bij hem (`mpcKlaarDruk(vanGuard)`, het winkelscherm heeft
   geen Ready-knop, de sierdeur in de winkel is geen Ready).
-- **De poort open na de markt** (Tom, 21-12-2026; `raidPoortLos`, `q.los`, `q._los`): gaat de markt dicht en is de poort nog niet
-  kapot (ook beschadigd), dan loop je er onderdoor het dorp uit in plaats van over de wal; de planken en de voorkant zijn
-  doorzichtig. `rmDicht` zet hem bij ieder zelf open; de eerste `mpcSpawn` van de host doet hem dicht (`rlos`, en het vierde
+- **De poort open tijdens en na de markt** (Tom, 21 en 22-12-2026; `raidPoortLos`, `q.los`, `q._los`): gaat de markt open en is de
+  poort nog niet kapot (ook beschadigd), dan loop je er onderdoor het dorp in, en na de markt weer uit, in plaats van over de wal; de planken en de voorkant zijn
+  doorzichtig. `rmOpen` zet hem bij ieder zelf open, want de bandieten zijn dan weg; de eerste `mpcSpawn` van de host doet hem dicht (`rlos`, en het vierde
   getal van `raidNetUit` in `cs` voor wie dat miste). Zijn levens veranderen niet. Wie dan tussen de planken staat schuift naar
-  de dichtstbijzijnde kant. De banner zegt "The gate is open", en wie nog in het dorp is ziet een crème pijl onder de poort door
-  naar buiten (`RAID_LOS`, `raidPoortPijl`). De laatste `RAID_LOS.bijna` (3) s waarschuwt de host (`raidPoortBijna`, `rlosb`):
+  de dichtstbijzijnde kant. Tijdens de markt zegt het bord dat de poort open is en ziet wie nog buiten is een crème pijl onder de poort door naar binnen
+  (wie binnen is kan er nog steeds niet uit, `rmKlem`). Na de markt zegt de banner "The gate is open", en wijst de pijl wie nog in
+  het dorp is naar buiten (`RAID_LOS`, `raidPoortPijl`). De laatste `RAID_LOS.bijna` (3) s waarschuwt de host (`raidPoortBijna`, `rlosb`):
   de pijl knippert sneller en de planken worden langzaam dicht; het dichtgaan zelf is een houten klap met stof. De pijl bij de
-  springdoek staat uit tijdens de markt en zolang de poort open is. Alleen na de markt, niet tussen gewone rondes. Sandbox: **Gate open/close**.
+  springdoek staat uit tijdens de markt en zolang de poort open is. Alleen rond de markt, niet tussen gewone rondes. Sandbox: **Gate open/close**.
 - **De lagen**: het bord (`#wcbord`), de klok van Kivuli en `#pvphud` staan achter een open venster (de inventory, het amulet,
   Kovu, de keuzemenu's): de regel met `body:has(...)` bij `#kivklok` in de stijl.
 - **Dicht**: is iedereen Ready, dan zendt de host `winkelUit` (`mpcWinkelKlaar`, geen aftellen in de winkel). `rmDicht`

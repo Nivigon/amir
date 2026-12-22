@@ -12824,8 +12824,9 @@ function raidPijlVorm(x, y, draai, L, A, a, puls){
   ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(58, 36, 20, 0.8)'; ctx.lineWidth = Math.max(1.5, 0.018 * A); ctx.stroke();
   ctx.restore();
 }
-// ---- de pijl bij de open poort (na de markt, raidPoortLos) ----
-// zolang de poort open is en je nog in het dorp bent wijst een crème pijl onder de poort door naar buiten (Tom, 21-12-2026).
+// ---- de pijl bij de open poort (tijdens en na de markt, raidPoortLos) ----
+// tijdens de markt (rmNu) wijst een crème pijl onder de poort door naar binnen zolang je nog buiten het dorp bent (Tom,
+// 22-12-2026); na de markt, zolang de poort open is en je nog in het dorp bent, naar buiten (Tom, 21-12-2026).
 // De laatste RAID_LOS.bijna s voor de ronde (bericht 'rlosb' van de host) knippert hij sneller en worden de planken langzaam
 // weer dicht (q._los naar RAID_LOS.rest). Alleen voor jezelf, zoals de pijl bij de springdoek
 const RAID_LOS = { bijna: 3, rest: 0.35, periode: 1.4, snel: 0.42, hoog: 0.3, h: 1.22, deins: 0.07, aanV: 3 };
@@ -12834,12 +12835,13 @@ function raidPoortPijlStap(dt){
   const q = raidWal(), P = raidPoortPijl, R = RAID_LOS;
   if (!q){ P.a = 0; return; }
   const px = raidWx(q, RAID.stuk.wal, RAID.stuk.wal.gang.binnen, nowScale()), binnen = q.f ? world > px : world < px;
-  P.a = q.los && !dead && binnen ? Math.min(1, P.a + dt * R.aanV) : Math.max(0, P.a - dt * R.aanV);
+  const m = rmNu(), toon = m ? !m.in && !binnen : binnen;
+  P.a = q.los && !dead && toon ? Math.min(1, P.a + dt * R.aanV) : Math.max(0, P.a - dt * R.aanV);
   P.f = (P.f + dt / (q.losB ? R.snel : R.periode)) % 1;
 }
 function raidPoortPijlTeken(groundY, scale, cx){
   const q = raidWal(), P = raidPoortPijl, R = RAID_LOS; if (!q || P.a <= 0.01) return;
-  const S = RAID.stuk.wal, A = CHAR_H * scale, puls = 0.5 - 0.5 * Math.cos(P.f * 2 * Math.PI), naar = q.f ? -1 : 1;
+  const S = RAID.stuk.wal, A = CHAR_H * scale, puls = 0.5 - 0.5 * Math.cos(P.f * 2 * Math.PI), naar = (q.f ? -1 : 1) * (rmNu() ? -1 : 1);   // de markt: naar binnen
   const x = cx + (raidWx(q, S, S.poort.mid, scale) - world) + naar * R.deins * A * puls;
   raidPijlVorm(x, groundY - R.h * A, -naar * Math.PI / 2, R.hoog * A, A, P.a, puls);
 }
@@ -12971,9 +12973,9 @@ function raidPoortZet(n, q){
   }
   if ((oud === 0) !== (n === 0)) raidLeg();          // kapot of weer heel: de botsing van de wal verandert
 }
-// Na de markt van The Raid staat een poort die nog niet kapot is open voor de spelers (Tom, 21-12-2026): je loopt er
-// onderdoor het dorp uit in plaats van over de wal, en hij is doorzichtig. Zodra de eerste vijand van de ronde komt
-// (mpcSpawn, bij de host, bericht 'rlos') gaat hij dicht. Ieder zet hem zelf open als de markt dichtgaat (rmDicht). Zijn
+// Tijdens en na de markt van The Raid staat een poort die nog niet kapot is open voor de spelers (Tom, 21 en 22-12-2026): je
+// loopt er onderdoor het dorp in en uit in plaats van over de wal, en hij is doorzichtig. Zodra de eerste vijand van de ronde komt
+// (mpcSpawn, bij de host, bericht 'rlos') gaat hij dicht. Ieder zet hem zelf open als de markt opengaat (rmOpen). Zijn
 // levens veranderen niet. Wie bij het dichtgaan tussen de planken staat schuift naar de dichtstbijzijnde kant, net als een
 // speer die daar ligt
 function raidPoortLos(aan){
@@ -104744,7 +104746,8 @@ const RM = {
   shaniWissel: [22, 38],              // s tot ze van haar hut naar het dorp gaat of andersom
   tekst: {
     kop: 'The raiders fall back',
-    open: 'Duka and Bibi Shani open their doors in Ndarakwe. Head to the village',
+    open: 'The village opens its gate. Visit\u00a0Duka\u00a0and\u00a0Bibi\u00a0Shani\u00a0inside',   // vaste spaties: de regel breekt alleen na de punt
+    openKapot: 'Duka and Bibi Shani open their doors. Head to the village',   // de poort is al kapot: niets om open te doen
     hint: 'Ready? Talk to the guard at the gate',
     duka: "Duka's Wares", dukaE: 'Duka is open. Press E', shani: 'Bibi Shani'   // de bordjes boven de deuren (rmTeken)
   },
@@ -107502,7 +107505,7 @@ function wcBordToon(){
     el.append(sp, i); return;
   }
   const b = document.createElement('b'), sp = document.createElement('span'), i = document.createElement('i');
-  if (k === 'rmOpen'){ b.textContent = RM.tekst.kop; sp.textContent = RM.tekst.open; i.textContent = '\u2190'; el.append(b, sp, i); return; }
+  if (k === 'rmOpen'){ b.textContent = RM.tekst.kop; const w = raidWal(); sp.textContent = w && w.hp === 0 ? RM.tekst.openKapot : RM.tekst.open; i.textContent = '\u2190'; el.append(b, sp, i); return; }
   b.textContent = k === 'open' ? 'The water court is open' : k === 'arena' ? 'The arena is calling' : 'Everyone is ready';
   sp.textContent = k === 'open' ? 'You must go' : k === 'arena' ? 'Ready? Talk to the guard at the arena gate' : 'Head back to Ishmul';
   i.textContent = k === 'open' || k === 'arena' ? '\u2192' : '\u2190';
@@ -107562,6 +107565,7 @@ function rmHutUitBij(hier, px, hh){
 function rmOpen(wasDood){
   const C = pvp.coop, A = CHAR_H * nowScale();
   C.rm = { fase: 'open', in: false, wx: Math.round(rmWalL() - RM.wacht * A) };
+  raidPoortLos(true);                                // de bandieten zijn weg: door de voordeur het dorp in, tot de eerste vijand van de volgende ronde
   rmZeg = null; patKeusDicht();
   if (wasDood){ const x = C.rm.wx - 1.2 * A; C.rm.in = true; stadTrapFade = { t: 0, gewisseld: false, doel: { x, h: terrainH(x), face: 1 }, T: MPC_WINKEL_WEG.fade }; }
 }
@@ -107570,7 +107574,7 @@ function rmOpen(wasDood){
 function rmDicht(){
   const C = pvp && pvp.coop; if (!C) return;
   C.rm = null; rmZeg = null; patKeusDicht();
-  raidPoortLos(true);                                // de poort open voor de spelers tot de eerste vijand komt
+  raidPoortLos(true);                                // de poort staat al open sinds rmOpen (hier voor de zekerheid), tot de eerste vijand komt
   if (pvp.host) C.rmNa = true;
   const b = binnenBij(world);
   if (b && !dead){
