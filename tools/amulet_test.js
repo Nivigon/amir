@@ -162,6 +162,9 @@ const srv = http.createServer((q, r) => {
   await page.keyboard.press('Enter');
   ok('vol: Enter, meteen wakker', await page.evaluate(() => !shani.am && wardNu().w === true));
   ok('en het venster komt', await tot(() => wardOntwaaktAan, null, 4000)); await page.keyboard.press('Enter');
+  // de buit van Reinier (BUIT): een op de drie een ding van Kivuli, anders een kalebas extra
+  const rol = await page.evaluate(() => { buitZakken = {}; const l = Array.from({ length: 60 }, buitRol); buitZakken = {}; return { goud: l.every(x => x.goud === 15), ding: l.filter(x => x.item).length, extra: l.filter(x => !x.item).every(x => x.kalebas >= 2), kaal: buitInhoud({ goud: 15, item: null, kalebas: 2 }).map(x => x.s).join() }; });
+  ok('de buit van Reinier: 15 goud, 20 van de 60 een ding, anders een kalebas extra en geen leeg vak', rol.goud && rol.ding === 20 && rol.extra && rol.kaal === 'kalebas', rol);
   // de baaskist: een vak in plaats van het ding van Kivuli
   const kist = await page.evaluate(() => { const v = buitInhoud({ goud: 30, item: 'bones', kalebas: 1, ward: 'schorpioen' }); return { s: v.map(x => x.s).join(), naam: buitNaam(v[0]), mag: buitMag(v[0], 0), plek: buitPlek(v[0]) }; });
   ok('de baaskist: het amulet in plaats van het ding, ook als je er al een hebt, een plek', kist.s === 'ward,kalebas' && kist.naam === 'Dormant Scorpion Ward' && kist.mag && kist.plek === 1, kist);

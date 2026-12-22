@@ -163,7 +163,7 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
   (`heistVijKlopt`). Snakes uit: geen zakken op de kar.
 - **De kist op de kar** (`heistKist`, `HEIST.kist`): is het hele konvooi dood, dan gaat de kist open (het praatteken, `PRAAT`, boven
   de kar, een wolkje als je ernaast staat). E bij de kar (`heistKistE`) geeft ieder `4 + 2 x d` goud (niveau 1: 6, niveau
-  10: 24, daarna verder omhoog); een ronde overleven is 5, een kill 1 tot 3. De host beslist (`{t:'hk'}`, een gast vraagt
+  10: 24, daarna blijft het 24, Tom 22-12-2026); een ronde overleven is 5, een kill 1 tot 3. De host beslist (`{t:'hk'}`, een gast vraagt
   met `{t:'hkE'}`). Is alles dood en de kist nog dicht, dan wacht de ronde er `HEIST.kist.wacht` (15 s) op; daarna blijft
   hij open tot de volgende kar. Alleen overdag (`versies: ['dag']`), geen arena.
 

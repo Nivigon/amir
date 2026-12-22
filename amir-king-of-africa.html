@@ -48260,6 +48260,7 @@ function kivStart(kv){
   kiv.aan = false; kivKlokToon();
   Object.assign(kivSfeer, { donker: 0, licht: 0, vf: 'uit', vt: 0, lift: 0, plek: null, nu: 0 });   // elke winkel opnieuw: de sfeer begint uit
   if (!kv) return;
+  tlogEffect('kivuliBezoek');                      // de tester-logging: hij was er, gekocht of niet (TLOG)
   kivLaad();
   Object.assign(kiv, { aan: true, v: kv.v, duka: !!kv.duka, voorraad: kv.voorraad.slice(), aantal: kv.voorraad.length, w: null,
     fase: kv.v === 2 ? 'leeg' : kv.v === 3 ? 'kapStil' : 'staan', x: 0, flip: false, anim: 'idle', t: 0, klok: null, praat: false,
@@ -50570,7 +50571,7 @@ function shaniAmSpring(){
   if (M.rit){
     shaniAmTing(0.6);
     if (M.van == null) flashHint('You receive the ' + shaniAmItem().naam, 3400);
-    if (M.mijn) wardWakker();
+    if (M.mijn) wardWakker(undefined, true);
   }
   shani.am = null; shani.na = 'idle'; shani.staanT = Math.max(shani.staanT, 1.5);
 }
@@ -50616,7 +50617,7 @@ function shaniAmStap(dt){
         if (M.rit){
           if (M.van == null) flashHint('You receive the ' + shaniAmItem().naam, 3400);
           shaniStem('amWakker', true);
-          if (M.mijn) wardWakker();                  // de quest (WARD): nu is het wakker
+          if (M.mijn) wardWakker(undefined, true);   // de quest (WARD): nu is het wakker
         }
       }
     }
@@ -51942,7 +51943,8 @@ const SHANI_WAAR = {
   riem: 'design/shani/riem.png',
   haken: [[38.7, 50.5], [49.1, 50.5], [59.6, 50.5], [38.7, 73.5], [49.1, 73.5], [59.6, 73.5]],
   kal: {
-    kalBeter: { naam: 'Better Gourd', img: 'items/shani/kalebas_beter.png', prijs: 12, heal: 2 },
+    kalBeter: { naam: 'Better Gourd', img: 'items/shani/kalebas_beter.png', prijs: 12, heal: 2,
+                trappen: [[6, 12]], perRonde: 1 },   // tot en met ronde 6 12, daarna 1 per ronde erbij (Tom, 22-12-2026)
     // vast 4 levens (tot shaniVol), niet meer "vol": vol groeide mee met Extra life, dus vroeg kopen en laat drinken was te
     // sterk (Tom, 20-12-2026). De prijs in Co-op (shaniPrijs): tot en met ronde 3 de eerste trap, tot en met ronde 6 de
     // tweede, daarna per ronde `perRonde` erbij; prijs is wat hij buiten Co-op kost (de sandbox). Geluk: als hij aan haar
@@ -51959,7 +51961,7 @@ const SHANI_WAAR = {
     tgKnock:      { soort: 'knock',      naam: 'Moonwind Antidote',  img: 'items/shani/voorbeelden/tegengif_dubbel_blauwe_slang.png', kleur: [104, 172, 156] },
     tgFosfor:     { soort: 'fosfor',     naam: 'Stoneglow Antidote', img: 'items/shani/voorbeelden/tegengif_dubbel_fosfor.png',       kleur: [112, 150, 52] }
   },
-  tgPrijs: 8,
+  tgPrijs: 8, tgTrappen: [[6, 8]], tgPerRonde: 1,    // tot en met ronde 6 8, daarna 1 per ronde erbij (Tom, 22-12-2026)
   aanbod: 2,                                         // zoveel dingen biedt ze per bezoek aan (shaniBezoek)
   rondes: 3,                                         // zoveel rondes (of levels) immuun
   rust: ['wacht', 'naarWinkel', 'winkel', 'klaar'],  // de fasen van Co-op waarin geen vijand actief is: dan mag de kalebas
@@ -52006,10 +52008,10 @@ function shaniZakLijst(alle){
   shaniWaar.vullingen = (shaniWaar.vullingen || 0) + 1;
   return alle.filter(k => { const n = SHANI_WAAR.kal[k] && SHANI_WAAR.kal[k].zeldzaam; return !n || shaniWaar.vullingen % n === 1 % n; });
 }
-// haar prijs in Co-op (C.ronde, ook bij een gast bekend via 'cs'): een kalebas met trappen kost tot en met de ronde van
+// haar prijs in Co-op (C.ronde, ook bij een gast bekend via 'cs'): een kalebas of tegengif met trappen kost tot en met de ronde van
 // een trap die prijs, na de laatste trap per ronde perRonde meer; daarna de geluksfactor van dit bezoek (shaniWaar.kort)
 function shaniPrijs(q){
-  const s = SHANI_WAAR.kal[q.k]; if (!s || !s.trappen) return q.prijs;
+  const s = SHANI_WAAR.kal[q.k] || (SHANI_WAAR.tg[q.k] && { trappen: SHANI_WAAR.tgTrappen, perRonde: SHANI_WAAR.tgPerRonde }); if (!s || !s.trappen) return q.prijs;
   const r = (pvp && pvp.coop && pvp.coop.ronde) || 0, T = s.trappen, laatst = T[T.length - 1];
   const t = T.find(t => r <= t[0]);
   const p = t ? t[1] : laatst[1] + (s.perRonde || 0) * (r - laatst[0]);
@@ -53978,8 +53980,10 @@ function drawKisten(groundY, scale, cx){
 // krijgt) en meldt hij het met kistNieuw, kistOpen en kistPakt. Bezit: in Co-op in mpKoop() (buit_bijl, buit_brief, gaat mee in
 // de rejoin en de episode), anders in buitBezit.
 const BUIT = {
-  goud: 30,                     // het goud voor het gevecht
+  goud: 15,                     // het goud voor het gevecht, voor ieder (Tom, 22-12-2026: was 30)
+  item: [1, 3],                 // een ding van Kivuli: zoveel raak van zoveel (Tom, 22-12-2026: was altijd), zodat hij de plek is waar je ze haalt
   kalebas: [1, 1, 2],           // zoveel kalebassen: de knikkers in de zak
+  extra: 1,                     // geen ding en geen amulet in de kist: zoveel kalebassen erbij
   bijl: [2, 10],                // Veteran's Axe: zoveel raak van zoveel (gemiddeld 1 op 5)
   groot: [1, 4],                // een groot ding van Kivuli (ISLOT.basis) in plaats van het gewone: zoveel raak van zoveel (1 op 4)
   brief: [2, 4],                // het briefje: zoveel raak van zoveel (gemiddeld 1 op 2); welk briefje komt uit een eigen zak, dus je ziet ze eerst allemaal
@@ -54004,10 +54008,12 @@ function buitTrek(naam, knikkers){
 }
 function buitKans(naam, [raak, van]){ return buitTrek(naam, Array.from({ length: van }, (_, i) => i < raak)); }
 function buitRol(){
-  return { goud: BUIT.goud, item: buitKans('groot', BUIT.groot) ? buitTrek('itemGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])) : buitTrek('item', ISLOT.dingen.filter(k => !ISLOT.basis[k] && !shaniDing(k))), kalebas: buitTrek('kalebas', BUIT.kalebas),
+  const ward = wardBaasTrek();                       // een amulet (WARD): 'slang' of 'schorpioen', in plaats van het ding van Kivuli
+  const item = ward || !buitKans('item', BUIT.item) ? null : buitKans('groot', BUIT.groot) ? buitTrek('itemGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])) : buitTrek('item', ISLOT.dingen.filter(k => !ISLOT.basis[k] && !shaniDing(k)));
+  return { goud: BUIT.goud, item, kalebas: buitTrek('kalebas', BUIT.kalebas) + (item || ward ? 0 : BUIT.extra),
            bijl: buitBijlKans(), brief: buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0,
            tas: tasTrek('tasBaas', 'baas'),                // een tas (TASDROP): zijn plek in TASSEN, of 0; een per ronde
-           ward: wardBaasTrek() };   // een amulet (WARD): 'slang' of 'schorpioen', in plaats van het ding van Kivuli
+           ward };
 }
 // zit de bijl in deze kist? Met het vinkje van de host (pvp.regels.coop.bijlZeker, Co-op en Survival solo) zeker, maar
 // een keer per potje (pvp.coop.bijlGegeven): de volgende Reiniers laten hem niet meer vallen. Anders de knikkerzak.
@@ -54058,7 +54064,9 @@ function buitKistZet(d, zend){
 }
 // de vakken van de kist, in vaste volgorde (de index is ook de naam in de Co-op-berichten)
 function buitInhoud(L){
-  const v = [L.ward ? { s: 'ward', v: L.ward } : { s: 'item', k: L.item }, { s: 'kalebas', n: L.kalebas }];   // een amulet (WARD) in plaats van het ding
+  const v = [{ s: 'kalebas', n: L.kalebas }];
+  if (L.ward) v.unshift({ s: 'ward', v: L.ward });    // een amulet (WARD) in plaats van het ding
+  else if (L.item) v.unshift({ s: 'item', k: L.item });   // het ding van Kivuli zit er niet altijd in (BUIT.item)
   if (L.brief) v.push({ s: 'brief', v: L.brief });
   if (L.bijl) v.push({ s: 'bijl' });
   if (L.tas) v.push({ s: 'tas', v: L.tas });          // v: welke tas (de plek in TASSEN)
@@ -54067,6 +54075,7 @@ function buitInhoud(L){
 // de kist gaat voor het eerst open: het goud (in Co-op op elke client voor zichzelf: voor iedereen)
 function buitGoud(k){
   const n = k.loot.goud;
+  tlogEffect('reinierKist');                       // de tester-logging: ook dit goud zit in het inkomen (TLOG)
   if (mpCoopAan()) mpcGoudErbij(n, "the veteran's chest", { x: k.x, h: k.h + CHAR_H * 0.4 });
   else if (goudTelt()){ goud += n; goudOnderweg += n; goudVlieg({ x: k.x, base: k.h - CHAR_H * 0.3 }, n); goudHud(); }
 }
@@ -54550,6 +54559,7 @@ function lrolToon(){
 // sapdruppel in de kleur van de soort (ardhiHeelTeken met kl). Wakker in het vak: immuun voor die soort (shaniImmuun).
 const WARD = {
   baas: [1, 40], mens: [1, 1000], kiv: [1, 20],   // de kansen: zoveel raak van zoveel (de baaskist, elke menselijke vijand voor het team, elk bezoek van Kivuli)
+  wek: 25,                              // zoveel goud vraagt Bibi Shani voor het ritueel; binden is gratis (Tom, 22-12-2026)
   prijs: 120,                           // bij Kivuli: zijn duurste ding (Tom, 22-12-2026)
   doel: { slang: 7, schorpioen: 7 },    // zoveel eigen kills om het te vullen (Tom, 21-12-2026: was 12 en 15, spelers moeten het ervaren)
   fosforPer: 3,                         // zoveel Stoneglows (een groep) tellen als een (Tom, 21-12-2026)
@@ -54622,10 +54632,10 @@ function wardUitleg(st){
   const wat = st.b ? WARD.meer[st.b] : wardWat(st);
   if (st.w) return 'Awake. While you wear it, ' + (st.b === 'schorpioen' ? 'scorpions' : 'the ' + WARD.naam[st.b]) + ' cannot harm you. ' + WARDK.hint[st.b];
   if (!st.b) return 'An old ward, cold and quiet. Wear it and show it to Bibi Shani: she knows what it wants.';
-  if (wardVol(st)) return 'It has drunk enough. Wear it and bring it to Bibi Shani.';
+  if (wardVol(st)) return 'It has drunk enough. Wear it and bring it to Bibi Shani' + (wardWekKost() ? ': she asks ' + WARD.wek + ' gold to wake it.' : '.');
   const groep = st.b === 'fosfor' ? ' packs of ' + wat + ' (three to a pack)' : ' ' + wat;
   return 'Bound to the ' + (st.b === 'schorpioen' ? 'scorpion' : WARD.naam[st.b]) + '. Wear it and slay ' + wardDoel(st) + groep
-    + ' yourself: ' + st.n + ' of ' + wardDoel(st) + '. Then bring it to Bibi Shani.'
+    + ' yourself: ' + st.n + ' of ' + wardDoel(st) + '. Then bring it to Bibi Shani' + (wardWekKost() ? ', who asks ' + WARD.wek + ' gold to wake it.' : '.')
     + (wardKanLaden(st.b) ? '' : ' But this game has no ' + wat + ': it cannot drink here.');
 }
 function wardSfeer(st){ return st.w ? 'Warm, and humming softly.' : 'Cold to the touch. Something sleeps inside.'; }
@@ -54929,18 +54939,22 @@ function wardShaniModus(){
   return shani.wardGezien === wardBezoek() ? null : 'slaapt';
 }
 function wardBezoek(){ const st = wardNu(); return (shani.ctx || '') + ':' + shani.plek + ':' + (st ? st.id : ''); }   // een keer per bezoek, per amulet
-// ja: je weet dat je andere amulet inslaapt (hooguit een wakker); anders vraagt ze het eerst
+// wat het ritueel kost: alleen in Co-op, waar je een beurs hebt (in de sandbox is het gratis)
+function wardWekKost(){ return mpCoopAan() && pvp.coop ? WARD.wek : 0; }
+// ja: je weet wat het kost en dat je andere amulet inslaapt (hooguit een wakker); anders vraagt ze het eerst
 function wardShaniE(ja){
   const modus = wardShaniModus(); if (!modus) return false;
-  const oud = modus === 'vol' && wardAnderWakker(wardNu());
-  if (oud && !ja){
+  const oud = modus === 'vol' && wardAnderWakker(wardNu()), kost = modus === 'vol' ? wardWekKost() : 0;
+  if ((oud || kost) && !ja){                           // het ritueel kost goud (WARD.wek) en je andere slaapt in: ze vraagt het eerst
     const id = wardNu().id;
-    praatKeusOpen('Only one ward can be awake. Your ' + wardNaam(oud) + ' (' + WARD.naam[oud.b] + ') will fall asleep.', [
-      { naam: 'Wake this one', img: wardImg(wardNu()), doe: () => { if (shaniKanPraten() && !shani.am && wardNu() && wardNu().id === id) wardShaniE(true); } },
+    praatKeusOpen((oud ? 'Only one ward can be awake. Your ' + wardNaam(oud) + ' (' + WARD.naam[oud.b] + ') will fall asleep.' : 'Your ward has drunk enough.')
+      + (kost ? ' Shani asks ' + kost + ' gold to wake ' + (oud ? 'this one.' : 'it.') : ''), [
+      { naam: (oud ? 'Wake this one' : 'Wake it') + (kost ? ' (' + kost + ' gold)' : ''), img: wardImg(wardNu()), doe: () => { if (shaniKanPraten() && !shani.am && wardNu() && wardNu().id === id) wardShaniE(true); } },
       { naam: 'Not now', img: '', doe: () => {} }
     ], () => shaniKanPraten() && !shani.am && !!wardNu() && wardNu().id === id);
     return true;
   }
+  if (kost && pvp.coop.goud < kost){ flashHint('Not enough gold: you have ' + pvp.coop.goud + ', this costs ' + kost + '.', 3000); shaniStemJou('geengoud', true); return true; }
   const st = wardNu(), soort = st.b || (st.s === 'schorpioen' ? 'schorpioen' : 'zwart'), kies = modus === 'eerst' && st.s === 'slang';
   if (modus === 'slaapt') shani.wardGezien = wardBezoek();
   wardReeks = st.id;
@@ -54958,8 +54972,10 @@ function wardShaniNet(m){
 let wardReeks = null;
 function wardReeksSt(){ return wardReeks && wardMet(wardReeks) || null; }
 function wardBind(soort){ const st = wardReeksSt(); if (!st || st.b) return; st.b = soort; st.n = 0; wardZet(st); }
-function wardWakker(st = wardReeksSt()){
+function wardWakker(st = wardReeksSt(), betaal){
   if (!st || !st.b) return;
+  const kost = betaal ? wardWekKost() : 0;             // pas hier, dus nooit betaald voor een ritueel dat afbrak
+  if (kost){ pvp.coop.goud = Math.max(0, pvp.coop.goud - kost); mpCoopHud(); tlogKoop('wardWek', kost); }
   const oud = wardAnderWakker(st); if (oud){ oud.w = false; oud.n = 0; oud.f = 0; }   // hooguit een wakker: de vorige slaapt in, gebonden, op 0
   st.w = true; wardZet(st); wardOntwaakt(1.1, st);   // na de vang het venster (wardOntwaakt)
 }
@@ -89858,8 +89874,8 @@ function tlogInfo(){
 // Co-op: de ronde, de teamscore en de versie van de map (dag, avond, nacht, donker), voor in extra
 function tlogCoop(){
   if (!mpCoopAan()) return {};
-  const C = pvp.coop;
-  return { ronde: C.ronde, score: C.score, kaart: typeof mpcVersieNu !== 'undefined' ? mpcVersieNu : '', spelers: pvp.spelers ? pvp.spelers.length : 0,
+  const C = pvp.coop, R = (pvp.regels && pvp.regels.coop) || {};   // startgoud, reinier en karavanen: zonder die drie is het inkomen niet te lezen
+  return { startgoud: C.ep ? 0 : R.goud0 || 0, reinier: !!(R.vij && R.vij.reinier && R.vij.reinier !== 'uit'), karavanen: R.kvRonde || 0, ronde: C.ronde, score: C.score, kaart: typeof mpcVersieNu !== 'undefined' ? mpcVersieNu : '', spelers: pvp.spelers ? pvp.spelers.length : 0,
            host: !!pvp.host, map: (pvp.regels && pvp.regels.kaart) || 'dye', team: DSV.ooit ? '' : hsTeam(), wapens: hsWapens(), ...(C.ep ? { epLevel: C.ep.i + 1 } : {}) };
 }
 // wie Amir het laatst raakte: de naam van de functie die hurtPlayer aanriep (updateBandiet, schbSlag, ...), of zelf meegegeven
@@ -102358,7 +102374,7 @@ const MPC_WINKEL = [
       return v ? v.plekken + ' slots' + (tasNiveau() ? ', replaces your ' + nu.naam : ' (you have ' + nu.plekken + ')') + '. ' + v.tekst
                : nu.plekken + ' slots. ' + nu.tekst; } },
   { k: 'speer', cat: 'wapen',    naam: 'New spear',                prijs: 10, uitleg: 'Until your hand and back are full', speer: true },
-  { k: 'gif', cat: 'voorraad',      naam: 'Poison',                   prijs: 25, uitleg: 'One per spear slot. Press I to smear it on', speer: true,
+  { k: 'gif', cat: 'voorraad',      naam: 'Poison',                   prijs: 25, duurder: { na: 12, per: 3 }, uitleg: 'One per spear slot. Press I to smear it on', speer: true,
     sfeer: 'Never let your spouse lick this spear.', bron: 'Old Nduta, keeper of spears' },
   // Full Circle is de basis van de speer (gratis, basis: true, staat altijd op Owned); de drie upgrades erop kosten samen
   // in elke volgorde 40, 50 en 60 (reeks, MPC_KIT_PRIJS), net als die van de grondklap (zie "de kit" in notities/combo.md)
@@ -102999,7 +103015,7 @@ const HEIST = {
   // de kist op de kar (heistKist): is het konvooi dood, dan geeft E bij de kar ieder bonusgoud, meer naarmate het niveau
   // (d: ronde plus beginniveau min 1, ook voorbij 10) hoger is. Ter vergelijking: een ronde overleven is 5 (MPC.rondeGoud),
   // een kill 1 tot 3. Wacht de rest van de ronde op niemand, dan wacht de pauze nog zo lang op de kist
-  kist: { goud: d => 4 + 2 * d, wacht: 15, bij: 0.6 }
+  kist: { goud: d => Math.min(24, 4 + 2 * d), wacht: 15, bij: 0.6 }
 };
 let heistZak = {};
 // Reinier uit (heistUit.reinier): de konvooien met Reinier gaan niet in de zak; ze zijn vooraf gemeten, dus vervangen kan niet
@@ -106651,7 +106667,9 @@ function mpcVertrekToon(){
 }
 // de prijslijst: wat het nu kost (een extra leven wordt duurder), en waarom het niet kan (null: het kan)
 // een item met trappen (prijs is een lijst: Extra life, Gris-gris) telt in koop hoe vaak je het kocht
-function mpcWinkelPrijs(q){ if (!pvp) return goudAan() ? (typeof GOUD[q.k] === 'number' ? GOUD[q.k] : q.prijs) : 0; if (q.shani) return shaniPrijs(q); if (q.reeks) return mpcKitPrijs(q); const P = pvp.solo && q.prijsSolo || q.prijs; return Array.isArray(P) ? P[Math.min(mpcWs().koop[q.k] || 0, P.length - 1)] : P; }   // Co-op solo: een eigen prijs (prijsSolo)
+// duurder: { na, per } (het gif, Tom 22-12-2026): in Co-op na ronde na elke per rondes 1 goud erbij; het Duel houdt de gewone prijs
+function mpcDuurder(q){ const r = pvp.coop && pvp.coop.ronde || 0, D = q.duurder; return D && r > D.na ? Math.floor((r - D.na) / D.per) : 0; }
+function mpcWinkelPrijs(q){ if (!pvp) return goudAan() ? (typeof GOUD[q.k] === 'number' ? GOUD[q.k] : q.prijs) : 0; if (q.shani) return shaniPrijs(q); if (q.reeks) return mpcKitPrijs(q); const P = pvp.solo && q.prijsSolo || q.prijs; return Array.isArray(P) ? P[Math.min(mpcWs().koop[q.k] || 0, P.length - 1)] : P + mpcDuurder(q); }   // Co-op solo: een eigen prijs (prijsSolo)
 // een upgrade van de kit: de zoveelste uit zijn reeks die je koopt (MPC_KIT_PRIJS), wat je al hebt telt niet mee als je hem zelf bekijkt
 function mpcKitPrijs(q){
   const K = mpcWs().koop, n = MPC_WINKEL.filter(w => w.reeks === q.reeks && w !== q && K[w.k]).length;
@@ -106684,7 +106702,7 @@ function mpcWinkelNiet(q, vast){
   if (!mpcWinkelVoorMij(q)) r = 'Not for your weapon.';
   else if (mpcWinkelHeb(q)) r = q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach' ? 'All your spear slots already hold a special spear.'
                              : q.k === 'tas' ? (tasNiveau() > TAS.winkel ? 'You carry the ' + tasNu().naam + (tasNiveau() < TASSEN.length - 1 ? '. A bigger bag is found, not bought.' : ', the biggest bag there is.') : 'The biggest bag for sale. A bigger one is found, not bought.')
-                             : Array.isArray(q.prijs) ? 'Sold out: you bought all three.' : 'You already have this.';
+                             : Array.isArray(q.prijs) ? 'Sold out: you have them all.' : 'You already have this.';
   else if (q.eis && !mpcHeeft(q.eis)) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.eis).naam + ' first.';
   else if (q.sluit && [].concat(q.sluit).some(k => K[k])) r = 'You chose ' + MPC_WINKEL.find(w => w.k === [].concat(q.sluit).find(k => K[k])).naam + '.';   // een keuze: het een of het ander (of een lijst)
   else if (q.kivuli && islotKivKoop && vast == null) r = 'Kivuli sells you only one thing.';

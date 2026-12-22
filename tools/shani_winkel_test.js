@@ -97,6 +97,8 @@ const srv = http.createServer((q, r) => {
     shaniWaar.kort = 1;
     try { for (const r of [1, 3, 4, 6, 7, 9, 18]){ pvp = { coop: { ronde: r } }; prijs[r] = mpcWinkelPrijs(q); }
           pvp = { coop: { ronde: 18 } }; prijs.beter = mpcWinkelPrijs(beter);
+          const tg = MPC_WINKEL.find(x => x.k === 'tgZwart'); prijs.tg = [1, 6, 7, 18].map(r => { pvp = { coop: { ronde: r } }; return mpcWinkelPrijs(tg); }).join();
+          prijs.beters = [1, 6, 7, 18].map(r => { pvp = { coop: { ronde: r } }; return mpcWinkelPrijs(beter); }).join();
           shaniWaar.kort = 0.8; pvp = { coop: { ronde: 3 } }; prijs.geluk3 = mpcWinkelPrijs(q); pvp = { coop: { ronde: 9 } }; prijs.geluk9 = mpcWinkelPrijs(q); pvp = { coop: { ronde: 9 } }; prijs.gelukBeter = mpcWinkelPrijs(beter);
     } finally { pvp = oud; shaniWaar.kort = 1; }
     // geluk: over veel bezoeken met de Grand Gourd een op de vier met korting
@@ -105,9 +107,10 @@ const srv = http.createServer((q, r) => {
     kivZakken.shaniWaar = null; kivZakken.shaniGeluk = null; shaniWaar.kort = 1;
     return { prijs, met, kort };
   });
-  kijk('Grand Gourd: 25 t/m ronde 3, 35 t/m ronde 6, dan 4 per ronde; Better Gourd blijft 12',
-    g.prijs[1] === 25 && g.prijs[3] === 25 && g.prijs[4] === 35 && g.prijs[6] === 35 && g.prijs[7] === 39 && g.prijs[9] === 47 && g.prijs[18] === 83 && g.prijs.beter === 12, g);
-  kijk('geluk: 20% korting op de Grand Gourd, niet op de rest', g.prijs.geluk3 === 20 && g.prijs.geluk9 === 38 && g.prijs.gelukBeter === 12, g);
+  kijk('Grand Gourd: 25 t/m ronde 3, 35 t/m ronde 6, dan 4 per ronde',
+    g.prijs[1] === 25 && g.prijs[3] === 25 && g.prijs[4] === 35 && g.prijs[6] === 35 && g.prijs[7] === 39 && g.prijs[9] === 47 && g.prijs[18] === 83 && g.prijs.beter === 24, g);
+  kijk('Better Gourd 12 en tegengif 8 t/m ronde 6, dan 1 per ronde', g.prijs.beters === '12,12,13,24' && g.prijs.tg === '8,8,9,20', g);
+  kijk('geluk: 20% korting op de Grand Gourd, niet op de rest', g.prijs.geluk3 === 20 && g.prijs.geluk9 === 38 && g.prijs.gelukBeter === 15, g);
   kijk('Grand Gourd in 60 bezoeken 20 keer, waarvan 5 met korting', g.met === 20 && g.kort === 5, g);
   const k = await page.evaluate(() => {
     shaniWaar.mijnUI = true; shaniBezoek();

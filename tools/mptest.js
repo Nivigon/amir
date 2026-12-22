@@ -620,7 +620,7 @@ async function buitProef(R){
   await H.page.evaluate(vrij);
   await wacht(800);
   // Reinier en een slang; de bijl en het briefje zeker in de buit
-  await H.page.evaluate(() => { const o = buitRol; buitRol = () => Object.assign(o(), { bijl: true, brief: 1 });
+  await H.page.evaluate(() => { const o = buitRol; buitRol = () => Object.assign(o(), { item: 'bones', ward: 0, tas: 0, kalebas: 1, bijl: true, brief: 1 });   // het ding van Kivuli zit er niet altijd in (BUIT.item)
     mpcSpawn({ k: 'reinier', hard: false }); mpcSpawn({ k: 'slang' }); });
   meld(await tot(G.page, () => reinieren.length > 0, null, 5000), 'de gast heeft Reinier in zijn lijst');
   const goud0 = await G.page.evaluate(() => pvp.coop.goud);
@@ -646,10 +646,10 @@ async function buitProef(R){
   meld(await G.page.evaluate(() => !buitUI), 'de gast niet (hij drukte geen E)');
   await H.page.evaluate(() => buitPakAlles(buitUI));
   await wacht(800);
-  meld(await H.page.evaluate(k0 => hppotionCarry > k0 && Object.keys(islotTas).length > 0 && buitHeb('brief') && !buitHeb('bijl'), kal0),
-    'Take all: de host krijgt het ding van Kivuli, de kalebassen en het briefje, niet de bijl');
+  meld(await H.page.evaluate(k0 => hppotionCarry > k0 && Object.keys(islotTas).length > 0 && !buitHeb('brief') && !buitHeb('bijl'), kal0),
+    'Take all: de host krijgt het ding van Kivuli en de kalebassen, niet het briefje (dat blijft liggen) of de bijl');
   meld(await G.page.evaluate(g0 => pvp.coop.goud >= g0 + BUIT.goud && !buitHeb('brief') && !Object.keys(islotTas).length, goud0), 'de gast krijgt het goud, verder niets');
-  meld(await G.page.evaluate(() => kisten.find(k => k.loot).inhoud.map(x => x.weg ? '-' : x.s).join() === '-,-,-,bijl'), 'de gast ziet dat alleen de bijl er nog in zit');
+  meld(await G.page.evaluate(() => kisten.find(k => k.loot).inhoud.map(x => x.weg ? '-' : x.s).join() === '-,-,brief,bijl'), 'de gast ziet dat alleen het briefje en de bijl er nog in zitten');
   // de gast opent het venster ook en pakt een vak dat al weg is: geweigerd
   await G.page.evaluate(() => kistE());
   meld(await tot(G.page, () => !!buitUI, null, 2000), 'de gast opent het buitvenster van de open kist');
@@ -830,7 +830,7 @@ async function heistProef(R){
     const sp = heistSpawns([['krb', 1], ['zweep', 2], ['hyena', 3], ['bandiet', 4]], 0, R);
     return sp[0].chaser && sp[1].chaser && sp[2].k === 'hyenas' && sp[3].k === 'bandiet' && !sp[3].chaser; }), 'uitgezette soorten worden een chaser, de hyena blijft');
   meld(await H.page.evaluate(() => { const a = heistNiveau(1, { heistBegin: 4 }), b = heistNiveau(9, { heistBegin: 4, heistErbij: 2 });
-    return a.n === 4 && a.extra === 0 && b.n === 10 && b.extra === 4 && HEIST.kist.goud(b.d) > HEIST.kist.goud(a.d); }), 'beginniveau 4: ronde 1 is niveau 4, ronde 9 niveau 10 met vier extra (twee per ronde)');
+    return a.n === 4 && a.extra === 0 && b.n === 10 && b.extra === 4 && HEIST.kist.goud(b.d) > HEIST.kist.goud(a.d) && HEIST.kist.goud(10) === 24 && HEIST.kist.goud(40) === 24; }), 'beginniveau 4: ronde 1 is niveau 4, ronde 9 niveau 10 met vier extra (twee per ronde)');
   meld(await H.page.evaluate(() => HEIST.puzzels.length >= 100 && [1,2,3,4,5,6,7,8,9,10].every(n => HEIST.puzzels.filter(p => p.n === n).length >= 10) && HEIST.puzzels.every(p => p.leden.some(l => l[0] !== 'hyena') && p.leden.filter(l => l[0] === 'hyena').length >= 2 && p.leden.every(l => HEIST.soort[l[0]]) && (p.kooitjes || []).length <= 2)
     && HEIST.puzzels.filter(p => p.leden.some(l => l[0] === 'reinier')).every(p => p.n >= 6) && [6,7,8,9,10].every(n => HEIST.puzzels.some(p => p.n === n && p.leden.some(l => l[0] === 'reinier')))), 'ruim honderd puzzels, tien of meer per niveau, overal een mens en twee hyena\'s voor de kar, Reinier op elk niveau vanaf 6 en nooit eerder');
   meld(await H.page.evaluate(() => { const R = { heistUit: { reinier: true } }; heistZak = {}; const uit = []; for (let i = 0; i < 12; i++) uit.push(heistTrek(7, R)); heistZak = {}; return uit.every(p => !p.leden.some(l => l[0] === 'reinier')); }), 'Reinier uit: de knikkerzak trekt geen konvooi met Reinier');
@@ -1259,17 +1259,22 @@ async function shaniProef(R){
   await tot(H.page, () => !shani.am, null, 20000);
   await G.page.evaluate(() => { const s = wardNu(); s.n = wardDoel(s); wardZet(s); });
   await tot(G.page, () => !shani.gesprek && shani.anim === 'idle', null, 8000);
-  meld(await G.page.evaluate(() => { eDruk(); praatKies(0); return !!shani.am && shani.am.modus === 'vol'; }), 'gast: vol, E is het ritueel');
+  // het ritueel kost goud (WARD.wek): te weinig is geen ritueel, Not now ook niet, en betaald wordt pas als het wakker is
+  meld(await G.page.evaluate(() => { pvp.coop.goud = WARD.wek - 1; eDruk(); praatKies(0); const vraag = praatKeusAan && document.querySelector('#praatkeus strong').textContent.includes(WARD.wek + ' gold'); praatKies(0); return vraag && !shani.am && !praatKeusAan && pvp.coop.goud === WARD.wek - 1; }), 'gast: vol, ze vraagt goud; te weinig: geen ritueel');
+  await tot(G.page, () => !shani.gesprek && !(shani.zegT > 0), null, 8000);
+  meld(await G.page.evaluate(() => { pvp.coop.goud = WARD.wek + 5; eDruk(); praatKies(0); praatKies(1); return !shani.am && pvp.coop.goud === WARD.wek + 5; }), 'gast: Not now, niets betaald');
+  meld(await G.page.evaluate(() => { eDruk(); praatKies(0); praatKies(0); return !!shani.am && shani.am.modus === 'vol'; }), 'gast: vol, E en betalen is het ritueel');
   meld(await tot(H.page, () => shani.anim === 'amRitueel' && shani.am && shani.am.van != null, null, 40000), 'host: ziet het ritueel');
   meld(await tot(G.page, () => shani.anim === 'amRitueel', null, 10000), 'gast: het ritueel (' + await G.page.evaluate(() => shani.zeg) + ')');
   await wacht(1800); await schiet(G, 'amulet_ritueel'); await schiet(H, 'amulet_ritueel_host');
   meld(await tot(H.page, () => shani.am && shani.am.vang.length, null, 15000), 'host: het amulet landt bij de gast (vang-flits)');
   meld(await tot(G.page, () => wardNu().w && shaniImmuun('fosfor'), null, 15000), 'gast: wakker, immuun voor de Stoneglow');
+  meld(await G.page.evaluate(() => pvp.coop.goud === 5), 'gast: het ritueel is betaald (' + await G.page.evaluate(() => pvp.coop.goud) + ' over)');
   meld(await H.page.evaluate(() => !shaniImmuun('fosfor')), 'host: niet immuun (ieder zijn eigen amulet)');
   for (const r of R) meld(await tot(r.page, () => !shani.am && shani.anim === 'idle', null, 15000), r.wie + ': zij weer in rust');
   // nog een keer, en de gast slaat hem over met Enter (shaniAmSkip): hij stond stil en is wakker, bij de host stopt de reeks ook
   await tot(G.page, () => wardOntwaaktAan, null, 3000);
-  await G.page.evaluate(() => { wardOntwaaktDicht(); const s = wardNu(); s.w = false; s.n = 99; wardZet(s); shani.gesprek = null; eDruk(); praatKies(0); });
+  await G.page.evaluate(() => { wardOntwaaktDicht(); const s = wardNu(); s.w = false; s.n = 99; wardZet(s); shani.gesprek = null; pvp.coop.goud = 100; eDruk(); praatKies(0); praatKies(0); });
   meld(await tot(H.page, () => shani.am && shani.am.van != null, null, 4000) && await H.page.evaluate(() => !shaniAmVast() && !shaniAmSkipMag()), 'host: kijkt mee, staat niet vast en kan niet overslaan');
   meld(await tot(G.page, () => shaniAmSkipMag() && amirVast(), null, 6000), 'gast: staat stil en mag overslaan');
   await schiet(G, 'amulet_skip');
