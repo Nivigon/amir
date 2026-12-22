@@ -108,6 +108,11 @@ Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
   `andreSprOff` legt het beeld op de boog: vlak boven de grond met de voeten, hoger met de kruin. Landen: `licht` (laag, of
   met een pijl ingedrukt) of `zwaar` (hoog en stil: de baaslanding op het schild, nog geen seconde). Tot 22-12-2026 stond hij
   1,8 s in de afzet, zweefde daarin al en deed ruim 4 s over landen en opstaan: dat voelde als haperen.
+- **Geluid en stof** (`ANDRE.tik_op`, `andreTik`, `andreKlink`, `andreStof`, `andreStofLand`): per animatie en frame wat er klinkt en
+  hoeveel wolkjes er opstuiven, dus het loopt mee met het tempo en met frame voor frame. Alleen bestaande geluiden: losse
+  voetstappen uit de renlus van Amir (`amirren.mp3`, vier stappen uit een knikkerzak, iets lager), `bavland.mp3` voor de
+  landing, `houtraak.mp3` voor het schild, `bijl_zwaai.mp3` als zwiep en `murc_slip.mp3` bij de schildduw. De baaslanding
+  krijgt meer stof, een hardere plof, de klap van het schild en een kleine schok. De strijdkreet heeft nog geen stem.
 - **Laden**: `andreLaadLevel` (in `laadLevel`) haalt `andre.json` (de laadpoort wacht erop); in Stad 19 komen de 242
   frames (29 MB) pas als je de knop kiest (`andreLaad`, de knop zegt Loading tot alles binnen is), in Test 112 meteen met
   het level. `laadVrij` laat ze los in een level zonder `andre` (`andreVrij`).

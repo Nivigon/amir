@@ -268,7 +268,7 @@ node tools/blindstrike_test.js --debug       elke seconde de stand
 `node tools/andre_test.js [uitmap]` (standaard `/tmp/andre`) start Stad 19, kijkt of Amir zonder de knop gewoon loopt,
 kiest Play as Andre en speelt elke animatie via de toetsen (lopen, rennen, pak heen en terug, de vier acties, de duw met
 `rootX`, de korte en de hoge sprong, met de wapens in de hand en op de rug en uit het rennen, met een grens op hoe lang
-de afzet en de landing duren), de testhulp (P, punt, [ ]) en terug naar Amir, en daarna Test 112 (meteen Andre, geen arenameester, de legenda), met
+de afzet en de landing duren, en welke geluiden er klinken), de testhulp (P, punt, [ ]) en terug naar Amir, en daarna Test 112 (meteen Andre, geen arenameester, de legenda), met
 schermafdrukken.
 Meldt OK of FOUT per stap en elke 404. Zie "MVP in de arena" in `notities/andre.md`.
 
