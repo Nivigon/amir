@@ -3,6 +3,7 @@
 // door de eerste (twee geraakt). Daarna Marked Prey (de doorboorde is prooi, de volgende treffer een leven extra) en
 // Open Wound (de doorboorde bloedt, een tik na WOND.tussen, een steek scheurt de rest open). En een schildbandiet houdt hem tegen.
 // Lashproof: zonder slaat de zweepman de worp uit de lucht, met raakt de worp hem.
+// De steek gaat door de eerste heen en raakt de tweede (niet door een schild), en slangen en schorpioenen houden de worp niet op.
 // node tools/pathfinder_door_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -130,6 +131,49 @@ const srv = http.createServer((q, r) => {
   const z1 = await zweep(true); await schiet('lashproof');
   ok('met Lashproof: de worp raakt de zweepman', z1.geraakt >= 1 && z1.neer === 0, z1);
   await page.evaluate(() => { sbPfZweep = false; });
+
+  // 7. de steek gaat door de eerste heen en raakt wie erachter staat; de worp gaat door slangen en schorpioenen
+  const ruim = () => page.evaluate(() => { for (const l of [bandieten, schildmannen, zweepmannen, snakes, scorps]) for (const b of l) b.x += 99999;
+    jav = null; jav2 = null; javLost = 0; spearFound = true; spear = true; spearX = null; });
+  const steek = async (o) => {
+    await ruim();
+    await page.evaluate(o => {
+      sbPathfinder = o.soort === 'pathfinder'; speerBlauw = o.soort === 'pathfinder' ? 'pathfinder' : false; pfStap(0);
+      facing = -1; shoveDoel = () => null; fcOpenDoel = () => null;
+      const w = world, k = nowScale(), rij = [];   // dx in maten van Amir (251 is een Amir)
+      for (const d of o.dx){ const dx = d * k; const s = o.schild && !rij.length ? makeSchildman(w + dx, 1) : makeBandiet(w + dx, 1); s.state = 'idle'; if (!o.schild || rij.length){ s.hp = s.maxHp = 6; s.hpBalk = true; bandieten.push(s); } else schildmannen.push(s); s.face = 1; rij.push(s); }
+      window._rij = rij;
+      window._vast = rij.map(s => s.x); window._px = playerX();
+      window._pin = setInterval(() => rij.forEach((s, i) => { if (s.state !== 'dood') s.x = window._vast[i] + playerX() - window._px; }), 4);   // ze staan stil: hier telt alleen het bereik
+      atkCooldown = 0; atkFrame = -1;
+      startAttack();
+    }, o);
+    await page.waitForTimeout(260); await schiet('steek_' + o.soort); await page.waitForTimeout(440);
+    return page.evaluate(() => { clearInterval(window._pin); return window._rij.map(b => 6 - b.hp); });
+  };
+  const afst = await page.evaluate(() => BAN_SCHEID * banScale() / nowScale());   // zo ver staan twee bandieten uit elkaar
+  ok('(afstand tussen twee bandieten, in Amir)', true, +(afst / 251).toFixed(2));
+  const s1 = await steek({ soort: 'pathfinder', dx: [-250, -250 - afst, -250 - 2 * afst] });
+  ok('steek: de eerste en de tweede geraakt, elk een keer, de derde niet', s1[0] === 1 && s1[1] === 1 && s1[2] === 0, s1);
+  const s2 = await steek({ soort: 'gewoon', dx: [-250, -250 - afst] });
+  ok('steek met een gewone speer: alleen een', s2[0] + s2[1] === 1, s2);
+  const s3 = await steek({ soort: 'pathfinder', dx: [-250, -250 - afst], schild: true });
+  ok('steek op een schild: niet door', s3[1] === 0, s3);
+  await steek({ soort: 'pathfinder', dx: [] });
+  const klein = await (async () => {
+    await ruim();
+    await page.evaluate(() => { sbPathfinder = true; speerZakken['pathfinder.derde'] = [false];
+      const w = world, a = makeSnake('groen'); a.x = w - 380; a.side = -1; a.base = 0; snakes.push(a);
+      const c = makeScorp(w - 480, -1); c.base = 0; scorps.push(c);
+      window._rij = [-620, -760, -900].map(dx => { const b = makeBandiet(w + dx, 1); b.state = 'idle'; b.hp = b.maxHp = 6; b.hpBalk = true; bandieten.push(b); return b; });
+      window._kl = [a, c]; });
+    await page.waitForTimeout(100);
+    await page.evaluate(() => { const V = JAV.tiles * JAV.tile * CHAR_H * nowScale(), x = world - 120;
+      jav = { x, h: 45, vx: -V, vh: 160, dir: -1, state: 'vlucht', sa: Math.PI, t: 0, wob: 0, sag: 0, stand: false, hit: false, blauw: 'pathfinder', x0: x, vol: false }; spearFound = false; });
+    await page.waitForTimeout(1200);
+    return page.evaluate(() => ({ klein: window._kl.map(s => s.state), rij: window._rij.map(b => 6 - b.hp) }));
+  })();
+  ok('worp: door slang en schorpioen heen, en daarna nog twee bandieten', klein.klein.every(s => s === 'dying' || s === 'gone' || s === 'dood') && klein.rij[0] >= 1 && klein.rij[1] >= 1 && klein.rij[2] === 0, klein);
 
   for (const f of fouten) console.log(f);
   console.log(fout || fouten.size ? 'NIET alles OK' : 'alles OK');

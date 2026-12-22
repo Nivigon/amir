@@ -947,24 +947,37 @@ roept af en toe de arena van Stad 19 (zie `notities/arenameester.md` en ARN).
 - **Neer en revive** zoals altijd in Co-op; iedereen neer is game over. De arenaronden tellen niet als ronde van Ishmul (de HUD blijft
   op de ronde van Ishmul staan).
 - **De lobby**: het blok Arena (`MP_BLOKKEN`, alleen bij Ishmul en Random): `arena` (vinkje, standaard aan), `arenaEerst` (standaard uit)
-  en `arenaRitme` (1 tot 4 keer Ishmul per arena, standaard 2).
-- De richels naar de looprand (`opblokken` met `richel`) staan in Stad 19 en zitten niet in de strook: de looprand is daar voor de spelers niet te halen.
+  en `arenaRitme` (1 tot 4 keer Ishmul per arena, standaard 2), en `arenaLagen` (twee lagen, standaard uit).
+- Zonder het vinkje Two levels zitten er geen richels in de strook en is de looprand voor de spelers niet te halen; met het vinkje wel (zie
+  "Twee lagen" hieronder).
 
 Niet gedaan: een gast die midden in de arena ververst (MP_TERUG) komt terug op zijn startplek in Ishmul, niet in de arena.
 
-**Hoogteverschil: de bres in de looprand (art klaar, code nog niet, 21-12-2026).** Voor arenavarianten met hoogteverschil (met een lift
-naar de looprand) is er een ingestort stuk looprand waar je naar beneden valt: `design/arena/bres1.webp` en `bres2.webp`, losse
-lagen met doorzichtigheid over de plaat (die blijft ongemoeid), plek en breedte van het gat op de looprand in `design/arena/arena.json`
-onder `bressen` (plaatpixels: x 1185, laag 475 breed; gat 1295-1530 en 1315-1502, 1,1 en 0,9 Amir). Per ronde kiest een knikkerzak
-een van de twee; de bres ligt er al bij binnenkomst en blijft de hele ronde. Voor vijanden is het een ravijn (regel 7), het puin
-beneden is alleen decor. Gebakken met `tools/arena_bres_bak.py` uit een Grok-edit van een uitsnede van `achter4_leeg.webp`
-(x 1120-1710, y 380-1144). Let op: op `achter4.webp` (met publiek) staan twee mensen precies op die plek; de laag past op de lege
-plaat, met publiek moeten die twee daar weg. Nog te bouwen: het gat in de dunne vloer (`arnVloerDun`), de lift, de keuze per ronde.
-Van elke bres is er ook een versie zonder het puin aan de voet (`bres1_kaal.webp`, `bres2_kaal.webp`, een Grok-edit van dezelfde bres)
-en het puin als eigen laag (`bres1_puin.webp`, `bres2_puin.webp`): kaal plus puin is weer de hele bres. Zo kan het puin later los
-komen, met interactie (Tom, 22-12-2026). Plekken in `arena.json` onder `bressen` (`kaal`, `puin`).
+**Twee lagen: omhoog via de richels, omlaag via de bres (`ARN_BRES`, gebouwd 22-12-2026).** Een arenavariant met de arenavloer en de
+looprand erboven, geen lift. Je loopt een rondje: rechts via de drie richels omhoog, over de looprand naar links, door de bres omlaag.
 
-**Testen:** `node tools/mptest.js --arena --spelers 2 --cb` (met `--shots map` schermafdrukken van het bord, de wacht, de poort, de
+- **Aan** met `arenaPlaat.tweeLaags: { bres: 1 | 2 | 'zak', puin: true | false }` (`arnTweeLaags`); zonder dat veld is de looprand heel. In
+  de lobby van Co-op het vinkje **Two levels: ledges up, breach down** in het blok Arena (`arenaLagen`, standaard uit): `mpCoopStart` zet
+  dan `tweeLaags` (zak, met puin) en kopieert de richels van Stad 19 naar de strook. In Stad 19 kies je met de knoppen linksboven
+  **Breach** (off, 1, 2, bag) en **Rubble** (`bresKnop`, `arnBresKnopZet`); de richels staan daar altijd.
+- **Welke bres**: `arnBresNu` (0 geen). De knikkerzak (`arnBresTrek`, elke bres twee keer) trekt in Stad 19 bij elke start van het level
+  (`arnBresKies`), in Co-op een keer per bezoek aan de arena: de host trekt (`arnBresCoop`, de zak zit in `pvp.coop`) en stuurt hem mee in
+  `arnGa` (`bres`). Hij blijft dus alle drie de rondes liggen: wisselen terwijl je erbij staat zou je zien.
+- **De vloer**: `arnPlats` geeft twee stukken met het gat ertussen (plaatpixels 1295-1530 en 1315-1502, 1,1 en 0,9 Amir). Rennend spring je
+  er ruim overheen; lopend haal je bres 1 niet en bres 2 alleen vanaf de rand. In Co-op is er geen doorval: de bres is de weg terug.
+- **Tekenen** (`arnBresTeken`, vanuit `arnTeken`): over de plaat `bresN.webp` (met puin) of `bresN_kaal.webp` (zonder). Op `achter4.webp`
+  stonden twee mannen en een kind op die plek; het lapje `bres_volk.webp` (`tools/arena_bres_volk.py`) haalt ze weg, het publiek op de
+  tribune blijft. Zonder bres staan ze er gewoon, en de lege arena slaat het lapje over. De maten staan in `ARN_META` (`bressen`,
+  `bresVolk`), overgenomen uit `arena.json`.
+- **Het puin** is alleen decor. Los ligt het klaar (`bresN_puin.webp`, `puin` in `ARN_META`): kaal plus puin is de hele bres, voor de
+  interactie die Tom later wil. Het spel laadt die laag nog niet.
+- **Vijanden** (regel 7): wie beneden loopt merkt niets van de bres en neemt de richels niet. Voor de chaser op de looprand is het gat een
+  ravijn: hij stopt aan zijn kant. Komt hij uit het publiek terwijl zijn doel op de looprand staat, dan rent hij daar op hem af; staat zijn
+  doel beneden, dan springt hij er aan de voorkant af waar hij staat (`arnChaserAf`), nooit door de bres.
+- **De art**: Grok-edits van een uitsnede van `achter4_leeg.webp` (x 1120-1710, y 380-1144), gebakken met `tools/arena_bres_bak.py`.
+
+**Testen:** `node tools/bres_test.js` (Stad 19 met echte toetsen, elke stand van de knoppen; `--deel` voor een stuk) en
+`node tools/mptest.js --arena --spelers 2 --cb`, met `--lagen` voor twee lagen (met `--shots map` schermafdrukken van het bord, de wacht, de poort, de
 rondes, de sprong van de chasers en de terugkeer). `--cb` is het Chromebook-profiel: zonder liepen twee vensters op een machine
 met 8 GB vast tijdens het laden (het venster van de host ging over de 3 GB).
 

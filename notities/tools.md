@@ -267,9 +267,21 @@ node tools/blindstrike_test.js --debug       elke seconde de stand
 
 `node tools/andre_test.js [uitmap]` (standaard `/tmp/andre`) start Stad 19, kijkt of Amir zonder de knop gewoon loopt,
 kiest Play as Andre en speelt elke animatie via de toetsen (lopen, rennen, pak heen en terug, de vier acties, de duw met
-`rootX`, de korte en de hoge sprong met de landing), de testhulp (P, punt, [ ]) en terug naar Amir, en daarna Test 112 (meteen Andre, geen arenameester, de legenda), met
+`rootX`, de korte en de hoge sprong, met de wapens in de hand en op de rug en uit het rennen, met een grens op hoe lang
+de afzet en de landing duren), de testhulp (P, punt, [ ]) en terug naar Amir, en daarna Test 112 (meteen Andre, geen arenameester, de legenda), met
 schermafdrukken.
 Meldt OK of FOUT per stap en elke 404. Zie "MVP in de arena" in `notities/andre.md`.
+
+## De arena met twee lagen: tools/bres_test.js
+
+`node tools/bres_test.js [uitmap] [--deel klim|1|1k|2|2k|zak]` speelt Stad 19 met echte toetsen: de knoppen Breach en Rubble, via de
+richels omhoog, over de looprand, door de bres omlaag, er rennend overheen, en de knikkerzak. De delen mogen naast elkaar draaien. In
+Co-op: `node tools/mptest.js --arena --lagen --spelers 2 --cb`. Zie "Twee lagen" in `notities/multiplayer.md`.
+
+## Andre opnieuw bakken: tools/andre_bak.js
+
+`node tools/andre_bak.js controle` kijkt of de tool de frames van Andre nog precies zo bakt; `node tools/andre_bak.js [uitmap]`
+bakt `renA` (lijf groter) en `sprV` (sprong met de wapens op de rug) uit de losse lagen. Zie "Opnieuw bakken" in `notities/andre.md`.
 
 ## De GPU-crashtest: tools/gpu_crash_test.js
 

@@ -10264,8 +10264,8 @@ const STAD_18 = {
 };
 // Stad 19: The Arena. Het testlevel van de co-op arena achter de Water Court (concept: claude/arena_concept.md in het
 // project, de plaat en de zijpoorten in design/arena/, zie ARN). Om doorheen te lopen: je komt uit de rechter zijpoort, het
-// hek kruipt achter je dicht, beneden de arenavloer met drie beestenpoorten, boven de looprand met publiek. De opstapjes
-// naar de looprand zijn er weer uit (op verzoek, 13-12-2026): iedereen staat op de arenavloer, de looprand is niet te halen.
+// hek kruipt achter je dicht, beneden de arenavloer met drie beestenpoorten, boven de looprand met publiek. Via drie
+// richels kom je op de looprand (22-12-2026), en met de knop Breach door een bres weer omlaag (ARN_BRES).
 // Geen vijanden behalve die van de arenameester. Dezelfde arena zit in Co-op op Ishmul (ARN_COOP).
 const STAD_19 = {
   name: 'Stad 19: The Arena',
@@ -10274,6 +10274,7 @@ const STAD_19 = {
   start: -300,                                      // wordt onder de boog van de rechter zijpoort geklemd (arnKlem)
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
   vredig: true, geenEinde: true, dakRand: true,
+  bresKnop: true,                                   // de knoppen Breach en Rubble: de bres in de looprand (ARN_BRES)
   andre: true,                                      // de knop Play as Andre: de huurling zelf besturen (ANDRE)
   doorval: true,                                    // twee keer omlaag: door de looprand naar de arenavloer (DOORVAL)
   arenaPlaat: { x: -2600 },                         // het midden van de plaat (ARN)
@@ -25816,6 +25817,7 @@ function fcHalf(s, min){ prooiExtra(s, min); wondOpen(s, min); if (gkRaak && !gi
 // iedereen een keer raken. Geeft false als Wide Circle hem in deze slag al raakte.
 function slagEen(s){
   if (fcBreedNu()){ if (s.fcSlag === fcSlagId) return false; s.fcSlag = fcSlagId; duwRaak = true; return true; }
+  if (!comboX) pfSteekZet(s);
   if (!comboX) swingUsed = true;
   return true;
 }
@@ -28775,7 +28777,7 @@ function steekVakX(tipX, reach, pcx, stok){
 function steekVoor(tipX, pcx, box, stok){
   return !((stok === undefined ? atkStok : stok) && STOK.heel) || (tipX - pcx) * ((box.l + box.r) / 2 - pcx) >= 0;
 }
-function steekOver(tipX, reach, pcx, box){ const v = steekVakX(tipX, reach, pcx); return v[1] > box.l && v[0] < box.r && steekVoor(tipX, pcx, box) && !raidDoorPoort(pcx, (box.l + box.r) / 2); }
+function steekOver(tipX, reach, pcx, box){ const v = pfSteekVak(steekVakX(tipX, reach, pcx), tipX, reach, pcx); return v[1] > box.l && v[0] < box.r && steekVoor(tipX, pcx, box) && !raidDoorPoort(pcx, (box.l + box.r) / 2); }
 function steekRaakt(soort){ if (!duwRaakt(soort)) return false; const r = mesWaarde('raakt'); return !atkMes || !r || r[soort] !== false; }
 function steekEind(){ if (atkStok) return STOK.ms[atkStok].length; return atkCombo ? COMBO.ticks.length : atkMes ? MES.steek.length : atkImgs.length; }
 // ---- afweren met het mes ----
@@ -33672,7 +33674,8 @@ function glKovuVoorbak(s, img, sx, sy, sw, sh, dw, dh){
 // in de vlucht hard, op de rug met de vaart van Amir, liggend plat langs de schacht.
 // Doorboren (14-12-2026): een geworpen Pathfinder-speer die echt raakt (geen schild, geen kooi, geen baas) vliegt door:
 // altijd door de eerste vijand heen, en uit een knikkerzak (SPEER_KANS.pathfinder.derde) ook door de tweede. Zo raakt
-// een worp er twee of drie. De steek en de lage zwaai doen wat een gewone speer doet. pfDoorRaak beslist (vanuit
+// een worp er twee of drie; slangen en schorpioenen houden hem niet op en tellen niet mee (22-12-2026). De steek gaat door
+// de eerste heen en raakt ook wie erachter staat (pfSteek); de lage zwaai doet wat een gewone speer doet. pfDoorRaak beslist (vanuit
 // gifRaak, bij een gast vanuit mpcHitDoor), javUpdate laat hem het beeld erna verder vliegen (pfDoorHervat).
 // Twee upgrades in de winkel, na de Pathfinder, naast elkaar (zoals Ardhi's Roots en Bloom):
 // - Marked Prey ('pfmerk', pfMerk): wie doorboord is, is PROOI.duur s prooi (het vaantje boven zijn hoofd en de rode
@@ -33685,6 +33688,7 @@ function glKovuVoorbak(s, img, sx, sy, sw, sh, dw, dh){
 const PATHFINDER = { w: 624, h: 69, tipX: 623, tipY: 34.5, knoop: [509.9, 41.3], vaanK: 2,
   groot: 1.06,   // een fractie groter getekend dan de gewone speer (vanaf de punt), zodat hij net wat meer opvalt
   vaan: [[23.7, 4.3], [31.8, 4.3], [76.6, 4.3], [121.2, 4.3]],   // per stand het knoopje in px van dat plaatje
+  steekVer: 1,   // de steek gaat door: zoveel Amir verder dan de punt raakt hij de tweede (pfSteekVak)
   wind: { ren: 520, lucht: 0.25 } };   // op de rug: bij deze vaart waait hij helemaal uit; in de lucht wat extra
 const PROOI = { duur: 4, extra: 1, knipper: 1, in: 0.22, flits: 0.2 };   // Marked Prey: zo lang prooi; extra: zoveel leven meer op de volgende treffer
 // Open Wound: zoveel tikken, zoveel s ertussen; spat: druppels per tik en bij het openscheuren
@@ -33952,13 +33956,45 @@ function pfDoorMag(s, soort){
 function pfDoorRaak(s, soort, schild){
   if (gifTikNu || !s || gifGast || !worpTref || !jav || jav.blauw !== 'pathfinder' || jav.state !== 'val' || jav.pfLaatste !== s) return false;
   if (schild || !pfDoorMag(s, soort)) return false;
-  const d = jav.pfDoor || (jav.pfDoor = { geraakt: [], nu: false });
-  const n = d.geraakt.length;
+  const d = jav.pfDoor || (jav.pfDoor = { geraakt: [], n: 0, nu: false });
+  if (d.geraakt.includes(s)) return false;         // al gedaan (een gast: mpcHitDoor en daarna het tekenblok)
+  if (snakes.includes(s) || scorps.includes(s)){   // een slang of schorpioen houdt hem niet op en telt niet mee
+    d.geraakt.push(s); d.nu = true; pfDoorFx(s); tlogEffect('pfDoorKlein');
+    return true;
+  }
+  const n = d.n;
   if (n >= 2 || (n === 1 && !speerKansTrek('pathfinder', 'derde'))) return false;
-  d.geraakt.push(s); d.nu = true;
+  d.geraakt.push(s); d.n++; d.nu = true;
   pfDoorFx(s);
   tlogEffect('pfDoor' + (n + 1));                 // de tester-logging: door de eerste (pfDoor1) of ook door de tweede (pfDoor2) (TLOG)
   return true;
+}
+// ---- de steek met de Pathfinder gaat door de eerste vijand heen en raakt er nog een ----
+// pfSteek: {s: de eerste, op: de tweede is geraakt}, null buiten zo'n steek (startAttack zet hem terug). slagEen zet hem bij
+// de eerste treffer (pfSteekZet). swingUsed blijft dan gewoon waar: alleen de vijanden kijken met steekVrij of zij nog de
+// tweede mogen zijn, dus tonnen, touwen en de parade van de bandiet merken er niets van. De eerste moet open zijn: geen
+// schild, geen kooi, geen baas, geen zweepman in zijn pantser. De upgrades (Marked Prey, Open Wound) horen bij de worp.
+let pfSteek = null;
+function pfSteekMag(s){
+  if (atkStok || atkMes || atkCombo || !spear || speerSoortId(speerBlauw) !== 'pathfinder') return false;
+  if (s.boss || s.aanvoerder || s.schild > 0 || (s.kapot && !s.kooiWeg)) return false;
+  if (zweepmannen.includes(s)) return zwmF1Kwetsbaar(s);
+  return [snakes, scorps, hyenas, bandieten, kruisbogen, kooimannen, schildmannen].some(l => l.includes(s));
+}
+function pfSteekZet(s){
+  if (!swingUsed){ pfSteek = pfSteekMag(s) ? { s, op: false } : null; return; }
+  if (!pfSteek || pfSteek.op) return;
+  pfSteek.op = true;                               // dit is de tweede: het bloed spat uit de eerste, zijn kant op
+  pfDoorFx(pfSteek.s, facing === 1 ? 1 : -1);
+  tlogEffect('pfSteek');                           // de tester-logging (TLOG)
+}
+// mag deze steek deze vijand nog raken?
+function steekVrij(s){ return !swingUsed || !!(pfSteek && !pfSteek.op && pfSteek.s !== s && !atkCombo && !atkMes && !atkStok); }
+// het raakvak voor de tweede: PATHFINDER.steekVer (in Amir) verder naar voren, zodat hij wie erachter staat haalt
+function pfSteekVak(v, tipX, reach, pcx){
+  if (!swingUsed || !pfSteek || pfSteek.op) return v;
+  const ver = PATHFINDER.steekVer * CHAR_H * reach / steekR();   // reach / steekR(): de schaal
+  return tipX < pcx ? [v[0] - ver, v[1]] : [v[0], v[1] + ver];
 }
 // het beeld na een doorboring (vanuit javUpdate): de speer vliegt verder met de vaart van voor de treffer (jav.pfV, gezet in
 // javHitEnemy), een fractie trager. Was hij intussen ergens anders in beland (een wand, een schild), dan niet
@@ -33970,8 +34006,8 @@ function pfDoorHervat(){
   jav.state = 'vlucht'; jav.hit = false; jav.vx = jav.pfV.vx * 0.92; jav.vh = jav.pfV.vh;
 }
 // de speer gaat erdoorheen: een straal bloed in de vliegrichting en een korte hapering
-function pfDoorFx(s){
-  const h = (s.base || 0) + CHAR_H * 0.58, kant = jav && jav.vx < 0 ? -1 : (jav && jav.pfV && jav.pfV.vx < 0 ? -1 : 1);
+function pfDoorFx(s, richting){                  // richting: bij de steek de kant op waar hij steekt
+  const h = (s.base || 0) + CHAR_H * 0.58, kant = richting || (jav && jav.vx < 0 ? -1 : (jav && jav.pfV && jav.pfV.vx < 0 ? -1 : 1));
   for (let i = 0; i < 12; i++){
     gifFx.push({ x: s.x + kant * 14 + (Math.random() - 0.5) * 12, h: h + (Math.random() - 0.5) * 22,
       vx: kant * (180 + Math.random() * 260), vh: 40 + Math.random() * 180, t: 0, life: 0.35 + Math.random() * 0.3,
@@ -36020,7 +36056,38 @@ spearBtn.onclick = () => { toggleSpear(); cv.focus(); };
 // (en daarin gaat een skelet met een speer weer voor). Zo doen ze altijd hetzelfde.
 function eDruk(){ if (dead) return;   // wie dood ligt (Co-op, wachtend op de revive) pakt niets op: geen speer, geen rek, geen kist
   if (praatKeusAan){ praatKeusDicht(); return; }   // het praatkeuzemenu staat open (PRAATKEUS): E (ook de knop op de telefoon) sluit het
-  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || losTasE() || holstamGatE() || kivTempelE() || shaniE() || jasE() || heistKistE() || wcE() || rmE() || wachtPoortE() || amE() || mtE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
+  if (rol){ rolOppak(); return; } if (sgDruk()) return; if (amirVast()) return; if (stadTrapFade) return; if (muntE() || kistE() || losTasE() || holstamGatE() || heistKistE() || praatDoelE() || amE() || mtE()) return; if (!eSpeerIets() && (stadTrapE() || straatE() || binnenE() || jasE())) return; if (!muurUitgang() && !deurUitgang() && !pleinUitgang() && !eindDeurUit() && !kelderUit()) toggleSpear(); }
+// Wie krijgt E als er meer mensen bij elkaar staan (Tom, 21-12-2026)? Een plek voor iedereen die iets voor je doet: een
+// gesprek dat al loopt (het menu, of de vraag "Are you ready?") gaat voor, anders wie het dichtst bij je staat, bij gelijk
+// de wacht. De wolkjes vragen het ook hier, dus "[E]" en "Press E" staan alleen boven wie E echt krijgt. Een nieuwe NPC met
+// een functie hoort in deze lijst. Wie alleen iets zegt (de dadelverkoper, jasE) komt in eDruk helemaal achteraan
+function praatDoel(){
+  const cam = world; world = playerX();              // tijdens het tekenen is world de camera
+  try {
+    const nu = performance.now(), wc = wcNu(), rm = rmNu(), L = [];
+    if (wc && wcBijDorp()) L.push({ wie: 'wc', x: WC.dorpX, bezig: nu < wcVraag });
+    if (rm && rm.fase === 'open' && rmBijWacht()) L.push({ wie: 'rm', x: rm.wx, bezig: !!patKeus });
+    if (wachtPoortBij()) L.push({ wie: 'poort', x: level.stadswachten[wachtRol('poort')].x, bezig: nu < arnPoortVraag });
+    if (shaniKanPraten()) L.push({ wie: 'shani', x: shani.x });
+    if (kivTempelBij()) L.push({ wie: 'kivuli', x: kiv.x });
+    let best = null;
+    for (const q of L){
+      if (q.bezig) return q.wie;
+      if (!best || Math.abs(q.x - world) < Math.abs(best.x - world)) best = q;
+    }
+    return best && best.wie;
+  } finally { world = cam; }
+}
+function praatDoelE(){
+  switch (praatDoel()){
+    case 'wc': return wcE();
+    case 'rm': return rmE();
+    case 'poort': return wachtPoortE();
+    case 'shani': return shaniE();
+    case 'kivuli': return kivTempelE();
+  }
+  return false;
+}
 // ligt er iets voor E dat voor de stadstrap gaat: een executie, een skelet, een losse speer of de eerste speer in de grond
 function eSpeerIets(){ return !!exeBij() || !!skeletBij() || !!losBij() || spearNear(); }
 // Is er iets om E voor te gebruiken? Dan staat de E-knop op de telefoon erbij.
@@ -36647,7 +36714,7 @@ function startAttack(){
     comboTel = comboSinds <= COMBO.keten ? comboTel + 1 : 1;
     if (comboTel >= 3){ comboStart(); return; }
   }
-  atkFrame = 0; atkAcc = 0; swingUsed = false; oudSteekGeteld = false; atkCombo = false; comboBuf = false;
+  atkFrame = 0; atkAcc = 0; swingUsed = false; pfSteek = null; oudSteekGeteld = false; atkCombo = false; comboBuf = false;
   atkMes = !spear;                                 // zonder speer in de hand is het een steek met het mes
   if (wantSound){
     const t = document.getElementById('thrust');   // het mes: hetzelfde geluid, korter en hoger
@@ -49168,7 +49235,7 @@ function wachtPoortTeken(groundY, scale, cx){
   const q = level.stadswachten[i];
   const w = pvp && pvp.coop ? wcNu() : null;
   if (w && w.arena){ wachtWolkTeken(q.x, arnPoortTekst(), !pvp.coop.mijnKlaar && w.fase === 'open', groundY, scale, cx); return; }   // de arenapoort (ARN_COOP)
-  const zeg = performance.now() < wachtPoortZeg, praatE = !zeg && wachtPoortBij() && !(shani.plek === 'poort' && Math.abs(world - shani.x) < Math.abs(world - q.x)),   // staat Bibi Shani dichterbij, dan zij (SHANI)
+  const zeg = performance.now() < wachtPoortZeg, praatE = !zeg && praatDoel() === 'poort',   // staat Bibi Shani dichterbij, dan zij (praatDoel)
         praatT = praatSinds('poort', praatE);
   if (zeg) wachtWolkTeken(q.x, "At this moment you can't go further into Ishmul", false, groundY, scale, cx);
   else if (praatE){                                               // dichtbij: "[E] Talk" (PRAAT), waar zijn wolkje zou wijzen
@@ -49762,7 +49829,6 @@ function shaniStemJou(moment, wolk){
 function shaniE(){
   if (!shaniKanPraten()) return false;
   if (shani.am) return true;                         // bezig met het amulet: E doet even niets
-  if (shani.plek === 'poort'){ const q = shaniPoortQ(); if (q && Math.abs(world - q.x) < Math.abs(world - shani.x)) return false; }   // dichter bij de wacht: die is aan de beurt
   if (wardShaniModus()){                             // het amulet in het vak: altijd eerst kiezen, ook de eerste keer (PRAATKEUS)
     const koop = shaniHandel();                      // verkoopt ze iets: Trade, anders gewoon praten
     praatKeusOpen('Bibi Shani', [
@@ -49920,7 +49986,7 @@ function shaniTeken(groundY, scale, cx){
     ctx.restore(); nh = b.h * 1.4;
   }
   const kop = voet - A * SHANI.tall - 14 - nh;
-  const zegt = shani.zeg && shani.zegT > 0, praatE = !zegt && shaniKanPraten() && !shani.gesprek;
+  const zegt = shani.zeg && shani.zegT > 0, praatE = !zegt && praatDoel() === 'shani' && !shani.gesprek;
   const woord = praatE && wardShaniModus() ? 'Talk' : praatE && shaniHandel() ? 'Trade' : 'Talk';   // met het amulet: E opent het keuzemenu (PRAATKEUS)
   praatSinds(woord === 'Trade' ? 'shaniTalk' : 'shaniTrade', false);              // wisselt het woord: dan springt het opnieuw open
   const praatT = praatSinds('shani' + woord, praatE);
@@ -50474,7 +50540,7 @@ function kivTempelTeken(groundY, scale, cx){
   const nh = kivNaamTeken(nx, voet - A * KIV.tall, scale, a);
   const zegt = kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv' && a > 0.5, kop = voet - A * KIV.tall - 14 - nh;
   if (zegt) kivWolk(nx, kop, kiv.zeg, kiv.zegT);
-  const bij = !zegt && kivTempelBij();                                  // dichtbij: "[E] Trade", zoals Duka en Bibi Shani (handelTeken)
+  const bij = !zegt && praatDoel() === 'kivuli';                                  // dichtbij: "[E] Trade", zoals Duka en Bibi Shani (handelTeken)
   if (bij) praatEWolk(nx, kop + 4, praatSinds('kivtempel', true), 'Trade'); else praatSinds('kivtempel', false);
 }
 // zijn naam boven zijn hoofd, in het bordje van de spelernamen (mpNaamBak); geeft terug hoeveel ruimte het inneemt
@@ -51327,7 +51393,7 @@ function speerKrachtTekst(soort){
   if (soort === 'pathfinder'){
     const K = SPEER_KANS.pathfinder;
     return 'Thrown, it finds a path through the enemy it hits and flies on: always through the first, ' + kans(K.derde)
-      + ' times through the second as well. Not through a shield, a cage or a boss.'
+      + ' times through the second as well. Snakes and scorpions never stop it. A stab goes through too and hits the enemy behind. Not through a shield, a cage or a boss.'
       + (pfMerk() ? ' Marked Prey: whoever it goes through is marked for ' + PROOI.duur + ' s, and the next hit on him, also from your team, does a full life extra.' : '')
       + (pfWond() ? ' Open Wound: whoever it goes through bleeds, ' + WOND.tikken + ' times a life, one every ' + WOND.tussen + ' s; a stab or sweep on a bleeding enemy tears the wound open and does it all at once.' : '')
       + (pfZweep() ? ' Lashproof: a whip can no longer swat it out of the air.' : '');
@@ -55743,15 +55809,86 @@ const ARN = { dir: 'design/arena/', zak: 12, binnen: 0.25, voor: 0.0, toren: 0.0
    // voor: de zijpoort staat zoveel Amir naar voren, met een dun strookje vloer ervoor (Tom, 12-12)
   dicht: { van: 0.8, wacht: 0.9, duur: 2.7, macht: 2.6, uit: 0.9 } };
 // de maten uit design/arena/arena.json (arena_export.py), hier overgenomen: een fetch kon een oude json uit de cache geven
-const ARN_META = {"w":4000,"h":1144,"grond":1140,"amir":210,"poortAmir":213,"looprand":481,"poorten":{"l":{"x":-55,"w":607,"h":964,"strook":[255,132],"gatTop":552,"reis":296.6,"binnen":325.6,"deur":261.5},"r":{"x":3456.5,"w":607,"h":964,"strook":[220,132],"gatTop":552,"reis":296.6,"binnen":3674.4,"deur":3738.5}}};
+const ARN_META = {"w":4000,"h":1144,"grond":1140,"amir":210,"poortAmir":213,"looprand":481,"poorten":{"l":{"x":-55,"w":607,"h":964,"strook":[255,132],"gatTop":552,"reis":296.6,"binnen":325.6,"deur":261.5},"r":{"x":3456.5,"w":607,"h":964,"strook":[220,132],"gatTop":552,"reis":296.6,"binnen":3674.4,"deur":3738.5}},
+  // de bres in de looprand (tweeLaags, ARN_BRES): elke laag [naam, x, y, w, h]; vol is met puin, kaal zonder, puin het puin los
+  // (nog niet getekend: kaal plus puin is vol); gat: van en tot waar de looprand niet draagt. volk: het lapje dat de mensen weghaalt
+  "bressen":{"1":{"gat":[1295,1530],"vol":["bres1",1185,610,475,534],"kaal":["bres1_kaal",1195,609,465,535],"puin":["bres1_puin",1185,941,475,203]},
+             "2":{"gat":[1315,1502],"vol":["bres2",1185,612,475,532],"kaal":["bres2_kaal",1185,612,475,532],"puin":["bres2_puin",1185,954,475,190]}},
+  "bresVolk":["bres_volk",1320,430,340,242]};
 let arnMeta = null, arnImgs = null, arnT0 = 0;
 function arnLaad(lv){
   const leeg = !!(lv && lv.arenaPlaat && lv.arenaPlaat.leeg);   // de lege arena (TUT_3, tools/arena_leeg.py)
-  if (arnImgs){ if (leeg && !arnImgs.leeg) arnImgs.leeg = loadAny([ARN.dir + 'achter4_leeg.webp']); return; }
+  if (arnImgs){ if (leeg && !arnImgs.leeg) arnImgs.leeg = loadAny([ARN.dir + 'achter4_leeg.webp']); arnBresLaad(lv); return; }
   arnImgs = { achter: loadAny([ARN.dir + 'achter4.webp']) };   // een nieuwe naam bij elke nieuwe plaat: nooit een oude plaat met nieuwe maten
   for (const k of ['l', 'r']) for (const n of ['gevel', 'hek', 'toren', 'schaduw']) arnImgs[k + n] = loadAny([ARN.dir + 'poort_' + k + '_' + n + (k === 'l' && n === 'gevel' ? '6' : '5') + '.webp']);   // links versie 6: het raam is een gat (AM.raam)   // versie 5: zon van rechts, de boog vlak naast de toren, de toren los, ronde buitenrand, een luik open
   if (leeg) arnImgs.leeg = loadAny([ARN.dir + 'achter4_leeg.webp']);
   arnMeta = ARN_META;                              // de maten staan in de code, zodat plaat en maten altijd samen live gaan
+  arnBresLaad(lv);
+}
+// ---- de arena met twee lagen: de bres in de looprand (ARN_BRES, Tom, 21 en 22-12-2026) ----
+// Omhoog via de richels (OPBLOK, richel), over de looprand, en door een ingestort stuk weer omlaag. Level:
+// arenaPlaat.tweeLaags: { bres: 1 | 2 | 'zak', puin: true | false }; zonder dat veld is de looprand heel. De bres ligt er al bij
+// binnenkomst en blijft tot je de arena uit gaat. 'zak': een knikkerzak kiest (regel 16), in Stad 19 bij elke start van het
+// level, in Co-op bij elk bezoek aan de arena (de host, mee in arnGa). In een level met `bresKnop: true` (Stad 19) kies je hem
+// met de knoppen linksboven. Het puin is alleen decor. Voor een vijand op de looprand (de chaser) is het gat een ravijn.
+const ARN_BRES = { standen: [0, 1, 2, 'zak'], namen: { 0: 'off', 1: '1', 2: '2', zak: 'bag' }, zak: [1, 1, 2, 2] };
+let arnBresNu = 0, arnBresZak = [], arnBresKeus = { bres: 0, puin: true }, arnBresKnoppen = null;   // arnBresNu: welke bres er nu ligt (0 geen)
+function arnTweeLaags(lv){
+  if (!lv || !lv.arenaPlaat) return null;
+  if (lv.bresKnop) return arnBresKeus.bres ? arnBresKeus : null;
+  return lv.arenaPlaat.tweeLaags || null;
+}
+// een bres uit de knikkerzak: elk twee keer, zonder terugleggen; houder: waar de zak in zit (pvp.coop), anders de losse zak
+function arnBresTrek(houder){
+  let z = houder ? houder.arnBresZak : arnBresZak;
+  if (!z || !z.length){
+    z = ARN_BRES.zak.slice();
+    for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
+    if (houder) houder.arnBresZak = z; else arnBresZak = z;
+  }
+  return z.pop();
+}
+// welke bres er ligt: bij de start van het level en na een knop. In de strook van Co-op zet arnGa hem
+function arnBresKies(){
+  const T = arnTweeLaags(level);
+  arnBresNu = !T || arnStrook() ? 0 : T.bres === 'zak' ? arnBresTrek() : T.bres;
+}
+// de lagen laden, alleen wat dit level kan laten zien (bij de zak allebei de bressen, achter de laadpoort)
+function arnBresLaad(lv){
+  const T = arnTweeLaags(lv); if (!T || !arnImgs) return;
+  const wil = (T.bres === 'zak' ? [1, 2] : [T.bres]).map(n => ARN_META.bressen[n][T.puin ? 'vol' : 'kaal'][0]);
+  if (!lv.arenaPlaat.leeg) wil.push(ARN_META.bresVolk[0]);   // de lege arena heeft geen mensen op de looprand
+  for (const n of wil) if (!arnImgs[n]) arnImgs[n] = loadAny([ARN.dir + n + '.webp']);
+}
+// de bres over de plaat (arnTeken): eerst het lapje zonder de mensen, dan de laag met of zonder puin
+function arnBresTeken(m, top, sx0){
+  const T = arnBresNu ? arnTweeLaags(level) : null; if (!T) return;
+  const L = m.M.bressen[arnBresNu][T.puin ? 'vol' : 'kaal'];
+  if (!imgReady(arnImgs[L[0]])) return;
+  for (const q of (arnLeeg() ? [L] : [m.M.bresVolk, L])){
+    const im = arnImgs[q[0]];
+    if (imgReady(im)) ctx.drawImage(im, sx0 + q[1] * m.k, top + q[2] * m.k, q[3] * m.k, q[4] * m.k);
+  }
+}
+// de knoppen linksboven in Stad 19, onder Play as Andre: welke bres, en met of zonder puin
+function arnBresKnopZet(){
+  const zien = !!(level && level.bresKnop && running && !paused && !sandbox && !pvp);
+  if (!arnBresKnoppen){
+    if (!zien) return;
+    const maak = (id, y, doe) => {
+      const b = document.createElement('button'); b.id = id;
+      b.style.cssText = 'position:fixed;left:12px;top:' + y + 'px;z-index:30;padding:6px 12px;font:600 14px system-ui,sans-serif;' +
+        'color:#f4e6c8;background:rgba(40,28,18,0.82);border:1px solid #b8925a;border-radius:6px;cursor:pointer';
+      b.addEventListener('click', e => { e.preventDefault(); b.blur(); doe(); arnBresLaad(level); arnBresKnopZet(); });
+      document.body.appendChild(b); return b;
+    };
+    arnBresKnoppen = [
+      maak('bresknop', 108, () => { const S = ARN_BRES.standen; arnBresKeus.bres = S[(S.indexOf(arnBresKeus.bres) + 1) % S.length]; arnBresKies(); }),
+      maak('puinknop', 144, () => { arnBresKeus.puin = !arnBresKeus.puin; })
+    ];
+  }
+  const K = arnBresKeus, tekst = ['Breach: ' + ARN_BRES.namen[K.bres] + (K.bres === 'zak' ? ' (' + arnBresNu + ')' : ''), 'Rubble: ' + (K.puin ? 'on' : 'off')];
+  arnBresKnoppen.forEach((b, i) => { b.style.display = zien ? '' : 'none'; if (zien && b.textContent !== tekst[i]) b.textContent = tekst[i]; });
 }
 // de plaat van dit level: de lege arena (arenaPlaat.leeg: geen publiek, niemand op de looprand) of de volle
 function arnAchter(){ const I = arnImgs; return I && level && level.arenaPlaat && level.arenaPlaat.leeg && I.leeg ? I.leeg : I && I.achter; }
@@ -55762,7 +55899,7 @@ function arnAan(){ return !!(level && level.arenaPlaat && arnMeta && arnImgs && 
 // (de klem, de camera, het publiek, de arenameester). In Stad 19 is het hele level de arena
 function arnStrook(){ return !!(level && level.arenaPlaat && level.arenaPlaat.strook); }
 function arnStrookIn(x){ return !arnStrook() || Math.abs(x - level.arenaPlaat.x) < ARN_COOP.zone; }
-function arnReset(){ arnT0 = 0; arnStartLv = null; arnBinnenT = 0; amReset(); }
+function arnReset(){ arnT0 = 0; arnStartLv = null; arnBinnenT = 0; arnBresKies(); amReset(); }
 // plaatpixels naar wereld: k wereld-px per plaatpixel, L de wereld-x van de linkerrand van de plaat
 function arnMaat(scale){
   const M = arnMeta, k = CHAR_H * scale / M.amir;
@@ -55792,7 +55929,10 @@ function arnPlats(scale){
   if (!arnAan()) return [];
   const m = arnMaat(scale), P = m.M.poorten, l = m.wx(P.l.binnen), r = m.wx(P.r.binnen);
   const h = (m.M.looprand - ARN.zak) * CHAR_H / m.M.amir;   // in sprite-eenheden, net als de galerij; de voeten iets in de diepte van de looprand
-  return [{ x: (l + r) / 2, left: l, right: r, topH: h, base: h, wPx: r - l, hPx: 0, thin: true, stad: 'arena' }];
+  const stuk = (a, b) => ({ x: (a + b) / 2, left: a, right: b, topH: h, base: h, wPx: b - a, hPx: 0, thin: true, stad: 'arena' });
+  if (!arnBresNu) return [stuk(l, r)];
+  const g = m.M.bressen[arnBresNu].gat;                      // de bres: twee stukken, met het gat ertussen
+  return [stuk(l, m.wx(g[0])), stuk(m.wx(g[1]), r)];
 }
 let arnStartLv = null;
 function arnKlem(){
@@ -55810,6 +55950,13 @@ function arnVloerDun(x, h){
   if (!arnStrook() || !arnAan()) return -Infinity;
   for (const p of arnPlats(nowScale())) if (x > p.left && x < p.right && h >= p.topH - STAD.vijandMarge) return p.topH;
   return -Infinity;
+}
+// een chaser op de looprand met zijn doel beneden: hij springt er aan de voorkant af waar hij staat (BAN_GJ), zoals als hij uit
+// het publiek komt, en niet via de bres (die is voor hem een ravijn, regel 7). Geeft de richting, of 0
+function arnChaserAf(s, naarJe){
+  if (!s.chaser || !arnBresNu || !arnStrook() || s.rust > 0 || (s.air || 0) > 0 || !((s.base || 0) > BAN_GJ.min)) return 0;
+  if (!(Math.abs(arnVloerDun(s.x, s.base) - s.base) < 2) || vloerBij(playerX(), ph) > s.base - BAN_GJ.min) return 0;
+  return naarJe;
 }
 // Co-op (de strook): geen vijand door een zijpoort naar buiten, ook niet een slang, een chaser of een groep fosfor
 function arnVijandKlem(){
@@ -55834,6 +55981,7 @@ function arnTeken(groundY, scale, cx){
     const a = Math.max(0, (vl - sx0) / k), b = Math.min(M.w, (vr - sx0) / k);
     if (b > a) ctx.drawImage(ach, a, 0, b - a, M.h, sx0 + a * k, top, (b - a) * k, M.h * k);
   }
+  arnBresTeken(m, top, sx0);                             // de bres in de looprand (ARN_BRES)
   amPoortTeken(I, m, top, sx0);                          // de beestenpoorten die de arenameester opent (AM)
 }
 // de zijpoort staat in de voorgrond (Tom, 12-12-2026): de voet net achter de voorrand van de vloer, alle drie de lagen na Amir en de vijanden,
@@ -56463,9 +56611,30 @@ const ANDRE = {
   fig: 410,             // zool tot kruin in de frames (idle_00: voeten op ground 568, kruin rond 158)
   v: { loop: 0.95, ren: 2.4, renA: 2.2, lucht: 1.6 },   // looptempo in Amir per seconde (lucht: sturen tijdens een sprong)
   g: 7.5,               // zwaartekracht van de sprong, Amir per s^2
-  hoog: { sprA: 0.6, sprH: 1.1 },   // hoe hoog de sprong gaat, in Amir
-  tik: 170,             // ms: spatie langer vast dan dit is de hoge sprong (sprH)
-  lucht: 3,             // de laatste zoveel frames van de afzet zijn de lucht
+  hoog: { laag: 0.6, hoog: 1.1 },   // hoe hoog de sprong gaat, in Amir
+  // de sprong als lijsten van [animatie, frame, ms]. in: inzakken (laat je spatie los voor `tik`, dan is het de lage
+  // sprong), diep: verder inzakken voor de hoge, uit: strekken tot hij loskomt. op en neer: de lucht, zonder ms, want de
+  // boog bepaalt het beeld (neer begint op `top` van de vlucht). Landen: licht (laag, of als je doorloopt), of zwaar (hoog
+  // en stil: de baaslanding op het schild). wapens: in de hand; rug: buiten gevecht, de wapens blijven op de rug (sprV)
+  tik: 170, top: 0.58, kruin: 155, laag: 0.25,   // kruin: de kruin in de lucht (framepixels); laag: tot deze hoogte (Amir) schuift het beeld van voeten naar kruin
+  sprong: {
+    wapens: {
+      in: [['sprH', 1, 50], ['sprH', 2, 60], ['sprH', 3, 60]], diep: [['sprH', 4, 70], ['sprH', 5, 60], ['sprH', 6, 60]],
+      uit: [['sprH', 7, 35], ['sprH', 8, 35], ['sprH', 9, 35]],
+      op: [['sprA', 7], ['sprA', 8], ['sprA', 9], ['sprA', 10], ['sprA', 11], ['sprA', 12], ['sprA', 13], ['sprA', 14]],
+      neer: [['sprL', 0], ['sprL', 1], ['sprL', 2], ['sprL', 3], ['sprL', 4], ['sprL', 5]],
+      licht: [['sprL', 6, 50], ['sprO', 4, 60], ['sprO', 6, 60], ['sprO', 8, 60], ['sprO', 10, 60]],
+      zwaar: [['sprL', 6, 45], ['sprL', 7, 50], ['sprL', 8, 70], ['sprL', 9, 90], ['sprL', 10, 160], ['sprO', 0, 60], ['sprO', 1, 50],
+        ['sprO', 2, 50], ['sprO', 3, 50], ['sprO', 5, 50], ['sprO', 7, 50], ['sprO', 9, 50], ['sprO', 11, 50]]
+    },
+    rug: {
+      in: [['sprV', 0, 50], ['sprV', 1, 120]], diep: [['sprV', 2, 190]], uit: [['sprV', 3, 35], ['sprV', 4, 35], ['sprV', 5, 35]],
+      op: [['sprV', 6], ['sprV', 7], ['sprV', 8], ['sprV', 9], ['sprV', 10], ['sprV', 11]],
+      neer: [['sprV', 10], ['sprV', 9], ['sprV', 8], ['sprV', 7], ['sprV', 6]],
+      licht: [['sprV', 4, 35], ['sprV', 3, 50], ['sprV', 1, 60], ['sprV', 0, 60]],
+      zwaar: [['sprV', 4, 30], ['sprV', 3, 40], ['sprV', 2, 110], ['sprV', 1, 60], ['sprV', 0, 70]]
+    }
+  },
   tempos: [0.25, 0.5, 0.75, 1, 1.5, 2],
   lussen: ['idle', 'loop', 'ren', 'gvrij', 'renA']
 };
@@ -56560,10 +56729,6 @@ function andreLus(){ return ANDRE.lussen.includes(andreS.anim); }
 // een frame verder; aan het eind van een animatie de overgang
 function andreVolgende(){
   const s = andreS, F = andreFrames(s.anim), n = F.length;
-  if (s.anim === 'sprA' || s.anim === 'sprH'){
-    if (s.fr < n - 1){ s.fr++; if (s.fr === n - ANDRE.lucht && !s.lucht) andreAfzet(); }
-    return;                                       // het laatste frame blijft staan tot de landing
-  }
   if (s.rev){ if (s.fr > 0){ s.fr--; return; } }
   else if (s.fr < n - 1){ s.fr++; return; }
   if (andreLus()){ s.fr = 0; return; }
@@ -56573,13 +56738,54 @@ function andreKlaarMet(a){
   const s = andreS;
   if (a === 'pak'){ s.armed = !s.rev; andreZet(s.armed ? 'gvrij' : 'idle'); return; }
   if (a === 'duw'){ s.x += s.off; s.off = 0; }   // de duw is af: de verschuiving hoort nu bij zijn plek
-  if (a === 'sprL'){ andreZet('sprO'); return; }
-  s.armed = true; andreZet('gvrij');              // na elke actie (en na een sprong, ook van buiten gevecht) de vechthouding
+  s.armed = true; andreZet('gvrij');              // na elke actie de vechthouding
 }
-// het moment dat hij loskomt: de eerste van de laatste drie frames van de afzet
-function andreAfzet(){
-  const s = andreS, h = ANDRE.hoog[s.anim] || 0.6;   // y en vy in Amir
-  s.lucht = true; s.vy = Math.sqrt(2 * ANDRE.g * h); s.y = 0;
+// de sprong (ANDRE.sprong): af (inzakken en strekken op de grond), lucht (de boog kiest het beeld) en land. `spr` is de
+// sprong die loopt, `lijst` de beelden van de fase; `anim` en `fr` volgen, zodat tekenen en het label gewoon werken
+function andreSpring(){
+  const s = andreS, P = ANDRE.sprong[s.armed ? 'wapens' : 'rug'];
+  s.spr = { P, fase: 'in', lijst: P.in, i: 0, tik: 0, los: false, hoog: false, T: 1, tl: 0 }; s.t = 0; andreSprBeeld();
+}
+function andreSprBeeld(){ const s = andreS, b = s.spr.lijst[s.spr.i]; s.anim = b[0]; s.fr = b[1]; s.rev = false; }
+function andreSprFase(fase, lijst){ const p = andreS.spr; p.fase = fase; p.lijst = lijst; p.i = 0; andreSprBeeld(); }
+function andreSprong(d, dir){
+  const s = andreS, p = s.spr;
+  if (p.fase === 'in'){ p.tik += d * 1000; if (!s.held.spatie && p.tik < ANDRE.tik) p.los = true; }
+  if (p.fase === 'lucht'){
+    p.tl += d; s.vy -= ANDRE.g * d; s.y += s.vy * d;
+    const u = p.tl / p.T, P = p.P, op = u < ANDRE.top;
+    if (s.y <= 0 && s.vy < 0){                     // de landing: doorlopen met een pijl, anders licht of zwaar
+      s.y = 0; s.vy = 0; s.lucht = false; s.t = 0; andreSprFase('land', p.hoog && !dir ? P.zwaar : P.licht); return;
+    }
+    p.lijst = op ? P.op : P.neer;
+    const v = op ? u / ANDRE.top * 1.3 : (u - ANDRE.top) / (1 - ANDRE.top);   // 1,3: iets voor de top is hij al ingetrokken
+    p.i = Math.max(0, Math.min(p.lijst.length - 1, Math.floor(v * p.lijst.length))); andreSprBeeld(); return;
+  }
+  if (p.fase === 'land' && dir && p.i >= 2){ andreSprKlaar(); return; }   // doorlopen: niet wachten tot hij helemaal staat
+  s.t += d * 1000;
+  for (let i = 0; i < 64 && s.spr === p && p.fase !== 'lucht' && s.t >= p.lijst[p.i][2]; i++){
+    s.t -= p.lijst[p.i][2];
+    if (p.fase === 'in' && p.los) andreSprFase('uit', p.P.uit);
+    else if (p.i < p.lijst.length - 1){ p.i++; andreSprBeeld(); }
+    else if (p.fase === 'in'){ p.hoog = !!s.held.spatie; andreSprFase(p.hoog ? 'diep' : 'uit', p.hoog ? p.P.diep : p.P.uit); }
+    else if (p.fase === 'diep') andreSprFase('uit', p.P.uit);
+    else if (p.fase === 'uit'){                    // hij komt los: y en vy in Amir, T hoe lang de vlucht duurt
+      s.lucht = true; s.y = 0; s.vy = Math.sqrt(2 * ANDRE.g * ANDRE.hoog[p.hoog ? 'hoog' : 'laag']);
+      p.T = 2 * s.vy / ANDRE.g; p.tl = 0; s.t = 0; andreSprFase('lucht', p.P.op);
+    }
+    else andreSprKlaar();
+  }
+}
+function andreSprKlaar(){ const s = andreS; s.spr = null; andreZet(s.armed ? 'gvrij' : 'idle'); }
+// waar het beeld in de lucht hoort, in framepixels [x, y]: vlak boven de grond met de voeten op de boog, hoger met de kruin,
+// zodat het lijf de boog volgt en de benen intrekken (de tekeningen staan zelf al op verschillende hoogtes)
+function andreSprOff(){
+  const s = andreS, F = andreFrames(s.anim)[s.fr];
+  if (!s.lucht || !F.kruin) return null;
+  const w = Math.min(1, s.y / ANDRE.laag), v = andreData.ground - F.voet, k = Math.min(v, ANDRE.kruin - F.kruin[1]);
+  // sprL is iets verder naar rechts getekend dan het laatste beeld van de sprong omhoog: geleidelijk rechttrekken
+  const x = s.anim === 'sprL' ? (andreFrames('sprA')[14].kruin[0] - andreFrames('sprL')[0].kruin[0]) * (1 - s.fr / 6) : 0;
+  return [x, v + (k - v) * w];
 }
 // de verschuiving van de schildduw: rootX is de afstand vanaf het begin, in framepixels (negatief is naar voren, links)
 function andreDuwOff(scale){
@@ -56588,7 +56794,7 @@ function andreDuwOff(scale){
   return (f.rootX || 0) * k * (s.face < 0 ? 1 : -1);
 }
 function andreStap(dt){
-  andreKnopZet();
+  andreKnopZet(); arnBresKnopZet();
   if (!(andreAan || andreVast()) || !andreLevel()){ if (andreS) andreS = null; return; }
   if (!andreS){ if (andreData && andreImgs && imgReady(andreImgs.idle[0]) && andreKlaar() >= 1) andreBouw(); else return; }
   const s = andreS, scale = nowScale(), A = CHAR_H * scale;
@@ -56603,23 +56809,18 @@ function andreStap(dt){
     if (dir) s.face = dir;
     if (dir) s.x += dir * ANDRE.v[want] * A * d;
   }
-  // de sprong: kort tikken is sprA, langer vasthouden in het eerste frame wordt sprH
-  if (s.anim === 'sprA' && s.fr === 0 && s.spr && s.held.spatie && !s.lucht){
-    s.spr.t += d * 1000;
-    if (s.spr.t >= ANDRE.tik){ const t = s.t; andreZet('sprH'); s.t = t; s.spr = null; }
-  }
-  if (s.lucht){
-    if (dir){ s.face = dir; s.x += dir * ANDRE.v.lucht * A * d; }
-    s.vy -= ANDRE.g * d; s.y += s.vy * d;
-    if (s.y <= 0 && s.vy < 0){ s.y = 0; s.vy = 0; s.lucht = false; s.spr = null; andreZet('sprL'); }
-  }
+  // de sprong: eigen klok; in de afzet houdt hij een deel van zijn vaart, in de lucht stuur je
+  if (s.spr){
+    if (dir && s.spr.fase !== 'land'){ s.face = dir; s.x += dir * ANDRE.v.lucht * (s.lucht ? 1 : 0.6) * A * d; }
+    andreSprong(d, dir);
+  } else {
   // de klok van de animatie: elk frame zijn eigen ms
   s.t += d * 1000;
   for (let i = 0; i < 64; i++){
     const F = andreFrames(s.anim), ms = F[s.fr].ms || 100;
     if (s.t < ms) break;
-    if ((s.anim === 'sprA' || s.anim === 'sprH') && s.fr === F.length - 1){ s.t = ms; break; }   // in de lucht: het laatste frame vasthouden
     s.t -= ms; andreVolgende();
+  }
   }
   s.off = andreDuwOff(scale);
   world = s.x + s.off; facing = s.face;          // Amir (onzichtbaar) en de camera volgen Andre
@@ -56641,12 +56842,12 @@ function andreToets(e){
   if (e.repeat) return;
   const k = e.key.toLowerCase();
   if (k === 'p'){ s.pauze = !s.pauze; return; }
-  if (k === '.'){ if (s.pauze){ s.t = 0; andreVolgende(); s.off = andreDuwOff(nowScale()); world = s.x + s.off; } return; }
+  if (k === '.'){ if (s.pauze){ s.t = 0; if (s.spr) andreSprong(1 / 24, 0); else andreVolgende(); s.off = andreDuwOff(nowScale()); world = s.x + s.off; } return; }
   if (k === '[' || k === ']'){ s.tempo = Math.max(0, Math.min(ANDRE.tempos.length - 1, s.tempo + (k === '[' ? -1 : 1))); flashHint('Andre ' + ANDRE.tempos[s.tempo] + 'x'); return; }
   if (k === 'h'){ s.label = !s.label; return; }
   if (s.pauze || !andreLus()) return;            // tijdens een actie, een sprong of de pauze geen nieuwe actie
   if (k === 'q'){ if (s.armed) andreZet('pak', true); else andreZet('pak'); return; }
-  if (naam === 'spatie'){ andreZet('sprA'); s.spr = { t: 0 }; s.lucht = false; return; }
+  if (naam === 'spatie'){ s.lucht = false; andreSpring(); return; }
   if (!s.armed) return;
   const actie = { '1': 'hit', '2': 'duw', '3': 'bangB', '4': 'brul' }[k];
   if (actie){ andreZet(actie); s.off = 0; }
@@ -56664,7 +56865,8 @@ function andreTeken(groundY, scale, cx){
   const D = andreData, A = CHAR_H * scale, k = A * ANDRE.tall / ANDRE.fig;
   const nx = cx + (s.x + s.off - world), vloer = groundY - ph * scale;   // ph: de vloer onder Amir, die op dezelfde plek staat
   const voet = vloer - s.y * A;
-  const lift = (F.liftY || 0) * k;               // het lijf zat in dit frame zoveel omlaag in het plaatje: weer optillen
+  const so = andreSprOff();                      // in de lucht: het beeld op de boog leggen
+  const lift = so ? -so[1] * k : 0, sx = so ? so[0] * k : 0;
   // de schaduw: een zachte vlek onder hem, kleiner en lichter in de lucht
   const sk = Math.max(0.3, 1 - s.y * 0.8);
   ctx.save(); ctx.globalAlpha *= 0.55 * sk;
@@ -56674,11 +56876,11 @@ function andreTeken(groundY, scale, cx){
   ctx.beginPath(); ctx.arc(nx, vloer, 0.4 * A * sk, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   ctx.save(); ctx.translate(nx, voet - lift);
   if (s.face > 0) ctx.scale(-1, 1);              // de frames kijken naar links
-  ctx.drawImage(im, -D.ax * k, -D.ground * k, D.w * k, D.h * k);
+  ctx.drawImage(im, -D.ax * k + sx, -D.ground * k, D.w * k, D.h * k);
   ctx.restore();
   if (s.label){
     const n = andreFrames(s.anim).length, txt = s.anim + (s.rev ? ' (rev)' : '') + '  ' + s.fr + '/' + (n - 1) + '  ' + (F.ms || 0) + ' ms' +
-      (F.rootX ? '  rootX ' + F.rootX : '') + (F.liftY ? '  liftY ' + F.liftY : '') + '  ' + ANDRE.tempos[s.tempo] + 'x' + (s.pauze ? '  PAUSED' : '');
+      (F.rootX ? '  rootX ' + F.rootX : '') + (s.lucht ? '  y ' + s.y.toFixed(2) : '') + '  ' + ANDRE.tempos[s.tempo] + 'x' + (s.pauze ? '  PAUSED' : '');
     ctx.save(); ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center';
     const ty = voet - lift - A * ANDRE.tall - 14, tw = ctx.measureText(txt).width + 12;
     ctx.fillStyle = 'rgba(20,14,8,0.75)'; ctx.fillRect(nx - tw / 2, ty - 15, tw, 20);
@@ -57941,11 +58143,17 @@ function arnCoopKomt(){
 }
 // de stadspoort aan het eind van de Water Court: de poort naar de arena
 function arnWcPoort(){ return pleinPoorten().find(p => Math.abs(p.x - ARN_COOP.wcPoort) < 50) || null; }
+// de host: welke bres dit bezoek aan de arena (0 zonder twee lagen); de zak blijft het hele potje
+function arnBresCoop(){
+  const T = arnTweeLaags(level); if (!T) return 0;
+  return T.bres === 'zak' ? arnBresTrek(pvp.coop) : T.bres;
+}
 function arnStaatNieuw(){ return { r: 0, fase: 'wacht', klaar: {}, t: 0, plan: [null, null, null], lijst: [], poortenUit: 0, chasers: 0, chT: 0 }; }
 // iedereen Ready bij de wacht van de arenapoort (bij de host uit mpcWinkelKlaar, bij een gast op arnGa): de winkel is uit,
 // alles staat stil, de poort takelt op, en de fade zet iedereen in de rechter zijpoort van de arena (arnBinnen)
-function arnGa(){
+function arnGa(bres){
   const C = pvp.coop, w = C && C.wc; if (!w || w.fase === 'arena') return;
+  arnBresNu = arnTweeLaags(level) && ARN_META.bressen[bres] ? bres : 0;   // welke bres er ligt, dit hele bezoek (de host koos, ARN_BRES)
   w.fase = 'arena';
   arnPoortZeg = { soort: 'wacht', tot: performance.now() + 4000 };
   mpcWinkelUit(true);                                // Kivuli weg, het rek vol; de Water Court gaat pas dicht bij de wissel
@@ -58098,7 +58306,7 @@ function arnUit(g, kv){
 // Ishmul zoals altijd, Ready bij de guard
 function arnTerug(g, kv){
   const C = pvp.coop; if (!C) return;
-  C.arena = null; amReset(); am = null; arnBinnenT = 0; amPubStap(false);
+  C.arena = null; amReset(); am = null; arnBinnenT = 0; arnBresNu = 0; amPubStap(false);
   if (dead){ dead = false; lives = 1; hurt = 0; deadEl.classList.remove('on'); drawLives(); hudToon(); }
   C.wcArena = false; C.winkelGeheim = !!g; C.winkelKiv = kv || null;
   mpcWinkelIn(g, kv);
@@ -58133,13 +58341,13 @@ function arnPoortTekst(){
     }
     return z.tekst;
   }
-  if (w && w.fase === 'open' && !C.mijnKlaar && wachtPoortBij()) return 'The arena is calling. Press E';
+  if (w && w.fase === 'open' && !C.mijnKlaar && praatDoel() === 'poort') return 'The arena is calling. Press E';
   return '';
 }
 // de berichten van de arena (vanuit mpCoopOntvang)
 function arnOntvang(m){
   const C = pvp.coop;
-  if (m.t === 'arnGa'){ if (!pvp.host) arnGa(); return true; }
+  if (m.t === 'arnGa'){ if (!pvp.host) arnGa(m.bres); return true; }
   if (m.t === 'arnKlaar'){ if (pvp.host) arnKlaarZet(m.p, m.aan); return true; }
   if (m.t === 'arnK'){ if (!pvp.host && C.arena){ C.arena.klaar = {}; for (const k in m.k) C.arena.klaar[k] = !!m.k[k]; } return true; }
   if (m.t === 'arnR'){ if (!pvp.host) arnRonde(m.r); return true; }
@@ -69298,6 +69506,8 @@ function updateBandiet(s, dt, plats, cliff){
   // springt hij niet af maar zoekt een trede (BAN_OP); is er geen trede en staat hij zelf op iets hoogs (de spawnrots),
   // dan springt hij er aan Amirs kant af en zoekt beneden verder
   const wil = !!s.chaser && banOpWil(s);
+  const af = wil ? 0 : arnChaserAf(s, naarJe);      // van de looprand van de arena met een bres (ARN_BRES)
+  if (af){ const kant = [af, -af].find(d => banGjLanding(s, d, plats, cliff)); if (kant){ banGjStart(s, kant); return; } }
   let gd = wil ? 0 : banGjRichting(s, naarJe);
   const op = wil ? banOpDoel(s, naarJe, dt) : null;
   if (wil && !op && (s.base || 0) > BAN_OP.stap && banGjRand(s, naarJe, halfL) != null) gd = naarJe;
@@ -75676,7 +75886,8 @@ function jasZegTeken(s, x, top, scale){
   ctx.fillStyle = '#3a2614'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tekst, x, by + bh / 2);
   ctx.restore();
 }
-// E bij een vermomde spion: hij zegt iets (een knikkerzak met de regels, regel 16) en groet of biedt dadels aan
+// E bij een vermomde spion: hij zegt iets (een knikkerzak met de regels, regel 16) en groet of biedt dadels aan. Hij doet
+// niets voor je, dus in eDruk komt hij als laatste: na de wachten en verkopers (praatDoel), de deuren en een speer om te pakken
 let jasZegZak = [];
 function jasE(){
   if (stadTrapBij() || binnenEBij()) return false;   // staat Amir bij een trap of deur, dan gaat die voor (Stad 18: de dadelverkoper bij de trapvoet)
@@ -83491,7 +83702,7 @@ function loop(now){
       }
 
       // ---- spear tip against this snake -------------------------------
-      if (attacking && !swingUsed && steekLive() && steekRaakt('slang') && s.state !== 'dying'){
+      if (attacking && steekVrij(s) && steekLive() && steekRaakt('slang') && s.state !== 'dying'){
         const dxv = steekDX() * scale;
         const tipX = pcx + (facing === 1 ? -dxv : dxv);
         const tipY = y + steekY() * scale;
@@ -83521,6 +83732,7 @@ function loop(now){
       if (s.state !== 'dying' && javRaakt(sbox, s)){
         javHitEnemy();
         const hp0 = s.hp, dood = enemyTakeHit(s);
+        pfDoorRaak(s, 'slang');                    // de Pathfinder vliegt door een slang heen, zonder dat het telt
         if (dood || s.hp < hp0) slangBloedSpeel(dood, 'worp');   // de speer zit erin: het bloedgeluid
         if (dood){
         hits++; hitsEl.textContent = hits;
@@ -83666,7 +83878,7 @@ function loop(now){
         ctx.restore();
       }
       // speerpunt tegen de schorpioen
-      if (attacking && !swingUsed && steekLive() && steekRaakt('schorpioen') && s.state !== 'dying'){
+      if (attacking && steekVrij(s) && steekLive() && steekRaakt('schorpioen') && s.state !== 'dying'){
         const dxv = steekDX() * scale;
         const tipX = pcx + (facing === 1 ? -dxv : dxv);
         const tipY = y + steekY() * scale;
@@ -83687,7 +83899,9 @@ function loop(now){
       }
       if (s.state !== 'dying' && javRaakt(kbox, s)){
         javHitEnemy();
-        if (enemyTakeHit(s)){
+        const dood = enemyTakeHit(s);
+        pfDoorRaak(s, 'schorpioen');               // en door een schorpioen
+        if (dood){
         hits++; hitsEl.textContent = hits;
         s.state = 'dying'; s.flash = 0.25;
         s.vx = (jav.dir === 1 ? 420 : -420);
@@ -83893,7 +84107,7 @@ function loop(now){
           ctx.restore();
         }
         // speerpunt: in elke staat raak
-        if (attacking && !swingUsed && steekLive() && steekRaakt('hyena') && s.inv <= 0){
+        if (attacking && steekVrij(s) && steekLive() && steekRaakt('hyena') && s.inv <= 0){
           const dxv = steekDX() * scale;
           const tipX = pcx + (facing === 1 ? -dxv : dxv);
           const tipY = y + steekY() * scale;
@@ -84011,7 +84225,7 @@ function loop(now){
         }
         if (s.inv > 0) continue;                        // net geraakt: even met rust laten
         // de speerpunt (stoot): alleen raak als hij openligt, anders ketst hij af op de kooi
-        if (attacking && !swingUsed && steekLive() && steekRaakt('kooiman')){
+        if (attacking && steekVrij(s) && steekLive() && steekRaakt('kooiman')){
           const dxv = steekDX() * scale;
           const tipX = pcx + (facing === 1 ? -dxv : dxv);
           const tipY = y + steekY() * scale;
@@ -84124,7 +84338,7 @@ function loop(now){
           if (!krbOntwijkt(s) && dubbelVliegt() && javRaakt(nbox, s)){ javHitEnemy(); hitKruisboog(s, 'worp'); }   // net geraakt: wel voor de tweede speer (DUBBEL)
           continue;
         }
-        if (attacking && !swingUsed && steekLive() && steekRaakt('kruisboogbandiet')){
+        if (attacking && steekVrij(s) && steekLive() && steekRaakt('kruisboogbandiet')){
           const dxv = steekDX() * scale;
           const tipX = pcx + (facing === 1 ? -dxv : dxv);
           const tipY = y + steekY() * scale;
@@ -84305,7 +84519,7 @@ function loop(now){
           continue;
         }
         // de speerpunt: in elke staat raak
-        if (attacking && !swingUsed && steekLive() && steekRaakt('bandiet')){
+        if (attacking && steekVrij(s) && steekLive() && steekRaakt('bandiet')){
           const dxv = steekDX() * scale;
           const tipX = pcx + (facing === 1 ? -dxv : dxv);
           const tipY = y + steekY() * scale;
@@ -84371,7 +84585,7 @@ function loop(now){
         if (s.inv > 0 && !comboX){ if (dubbelVliegt() && javRaakt(nbox, s)){ javHitEnemy(); hitSchildman(s, 'worp'); } continue; }   // net geraakt, behalve voor de tweede speer (DUBBEL)
         if (schbOnaantastbaar(s)) continue;               // in de sprong onaantastbaar
         // de speerpunt / steek
-        if (attacking && !swingUsed && steekLive() && steekRaakt('schildman')){
+        if (attacking && steekVrij(s) && steekLive() && steekRaakt('schildman')){
           const dxv = steekDX() * scale;
           const tipX = pcx + (facing === 1 ? -dxv : dxv);
           const tipY = y + steekY() * scale;
@@ -84421,10 +84635,11 @@ function loop(now){
           if (dubbelVliegt() && javRaakt(nbox, s)){ if (s.mepSpeer && !pfZweepVrij(jav)) zwmSpeerNeer(s); else { javHitEnemy(); hitZweepman(s); } }
           continue;
         }
-        if (attacking && !swingUsed && steekLive() && steekRaakt('zweepman')){
+        if (attacking && steekVrij(s) && steekLive() && steekRaakt('zweepman')){
           const dxv = steekDX() * scale, tipX = pcx + (facing === 1 ? -dxv : dxv), tipY = y + steekY() * scale, reach = steekR() * scale;
           const sch = nbox.schacht || (atkStok && STOK.heel && steekVoor(tipX, pcx, nbox)), lo = sch ? Math.min(tipX, pcx) : tipX, hi = sch ? Math.max(tipX, pcx) : tipX;   // met de stokken ook de hele stok (STOK.heel)   // uithijgen: punt of schacht
-          if (hi + reach > nbox.l && lo - reach < nbox.r && steekOverY(tipY, reach, nbox)){
+          const zv = pfSteekVak([lo - reach, hi + reach], tipX, reach, pcx);   // de tweede van een Pathfinder-steek: iets verder
+          if (zv[1] > nbox.l && zv[0] < nbox.r && steekOverY(tipY, reach, nbox)){
             if (atkMes){ swingUsed = true; s.flash = Math.max(s.flash || 0, 0.2); continue; } if (slagEen(s)) stokRaakKlap(hitZweepman(s)); continue;
           }
         }
@@ -86495,8 +86710,10 @@ function readLevel(txt){
            // de dorpeling met de zak en de waterdraagster op een straat van de stad (Stad 18, zie volkStad)
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
            andre: o.andre === 'vast' ? 'vast' : !!o.andre,                            // de knop Play as Andre: de huurling zelf besturen (ANDRE, Stad 19)
+           bresKnop: !!o.bresKnop,                                                    // de knoppen Breach en Rubble (ARN_BRES, Stad 19)
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
-           arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
+           arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}),
+             ...(o.arenaPlaat.tweeLaags ? { tweeLaags: { bres: [1, 2].includes(Number(o.arenaPlaat.tweeLaags.bres)) ? Number(o.arenaPlaat.tweeLaags.bres) : 'zak', puin: o.arenaPlaat.tweeLaags.puin !== false } } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
            arenaMeester: o.arenaMeester ? { arena: Number(o.arenaMeester.arena) || 1500, ...(o.arenaMeester.les ? { les: String(o.arenaMeester.les) } : {}) } : undefined,   // les: The Snake Pit (AM_LES)
            opblokken: Array.isArray(o.opblokken) ? o.opblokken.map(b => ({ x: Number(b.x) || 0, k: OPBLOK.soorten[b.k] ? String(b.k) : 'laag', f: b.f ? 1 : 0, arena: b.arena != null ? Number(b.arena) : undefined, richel: b.richel === true ? true : undefined, walk: Number.isFinite(Number(b.walk)) && b.walk !== null ? Number(b.walk) : undefined, op: Number.isFinite(Number(b.op)) && b.op !== null ? Number(b.op) : undefined, kv: b.kv === true ? true : undefined })) : undefined,
            // de dadelverkoper die rondloopt in Co-op (Ishmul, jasVredeStap): {x, gebied: {l, r}}
@@ -98581,7 +98798,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye',
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, amuletZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, amuletZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -98597,6 +98814,7 @@ function mpLaadInst(sleutel){
       if (typeof c.winkelEerst === 'boolean') st.coop.winkelEerst = c.winkelEerst;
       if (typeof c.arena === 'boolean') st.coop.arena = c.arena;
       if (typeof c.arenaEerst === 'boolean') st.coop.arenaEerst = c.arenaEerst;
+      if (typeof c.arenaLagen === 'boolean') st.coop.arenaLagen = c.arenaLagen;
       if (typeof c.beginner === 'boolean') st.coop.beginner = c.beginner;
       if (typeof c.bijlZeker === 'boolean') st.coop.bijlZeker = c.bijlZeker;
       if (typeof c.amuletZeker === 'boolean') st.coop.amuletZeker = c.amuletZeker;
@@ -98646,6 +98864,7 @@ const MP_COOP_RIJEN = [
   { k: 'arena', naam: 'The arena (Ishmul)', vink: true },
   { k: 'arenaEerst', naam: 'Arena after the first shop', vink: true },
   { k: 'arenaRitme', naam: 'After the Water Court', keus: ARN_COOP.ritme },
+  { k: 'arenaLagen', naam: 'Two levels: ledges up, breach down', vink: true },   // de richels en de bres (ARN_BRES)
   // The Heist (HEIST): op welk niveau ronde 1 begint, en hoeveel leden er na niveau 10 per ronde bij komen
   { k: 'heistBegin', naam: 'Round 1 starts at', keus: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => [n, 'Level ' + n + (n === 1 ? ' (easiest)' : n === 10 ? ' (hardest)' : '')]) },
   { k: 'heistErbij', naam: 'After level 10, per round', keus: [[1, '+1 guard'], [2, '+2 guards'], [3, '+3 guards']] },
@@ -98726,8 +98945,8 @@ const MP_BLOKKEN = [
               + '  ·  ' + (c.tempo ? 'spawns ' + c.tempo + '% faster per round' : 'steady spawn tempo'),
     rijen: ['tegelijk', 'groei', 'plafond', 'tempo'], niet: ['heist'] },
   { id: 'arena', naam: 'Arena', kaart: ['ishmul', 'random'],   // alleen op Ishmul (ARN_COOP); bij Random kan het Ishmul worden
-    sam: c => !c.arena ? 'Off' : (ARN_COOP.ritme.find(x => x[0] === (c.arenaRitme || 2)) || [0, ''])[1] + (c.arenaEerst ? '  ·  first after the first shop' : '') + '  ·  3 rounds with the Arena Master',
-    rijen: ['arena', 'arenaEerst', 'arenaRitme'] },
+    sam: c => !c.arena ? 'Off' : (ARN_COOP.ritme.find(x => x[0] === (c.arenaRitme || 2)) || [0, ''])[1] + (c.arenaEerst ? '  ·  first after the first shop' : '') + (c.arenaLagen ? '  ·  two levels' : '') + '  ·  3 rounds with the Arena Master',
+    rijen: ['arena', 'arenaEerst', 'arenaRitme', 'arenaLagen'] },
   { id: 'karavanen', naam: 'Caravans', kaart: ['ishmul'],   // een karavaan als ronde op Ishmul (KV_RONDE)
     sam: c => !c.kvRonde ? 'Off' : c.kvRonde === 1 ? 'Sometimes a round is a caravan' : 'The round before every shop is a caravan',
     rijen: ['kvRonde'] },
@@ -101084,7 +101303,7 @@ const MPC_WINKEL = [
   { k: 'opp', cat: 'wapen',      naam: 'Full Circle: opportunist', prijs: 40, reeks: 'fc', eis: 'fc', speer: true,
     uitleg: 'A staggered enemy counts as open too: pushed back by your shove, or reeling from a ground slam or stun of your team. Such a spin hits only him, once every 3 s' },   // FC.opp
   { k: 'slot', cat: 'wapen',     naam: 'Extra spear slot',         prijs: 45, uitleg: 'A second spare spear on your back', speer: true, duel: true },
-  { k: 'pathfinder', cat: 'wapen', nieuw: true,  naam: 'Pathfinder Spear',      prijs: 40, uitleg: 'One of your spears becomes a Pathfinder Spear. Thrown, it finds a path through the enemy it hits and flies on: always through the first, 1 in 3 times through the second as well, so one throw can hit three. Not through a shield, a cage or a boss. One per spear slot. Z swaps the spear in your hand', speer: true,
+  { k: 'pathfinder', cat: 'wapen', nieuw: true,  naam: 'Pathfinder Spear',      prijs: 40, uitleg: 'One of your spears becomes a Pathfinder Spear. Thrown, it finds a path through the enemy it hits and flies on: always through the first, 1 in 3 times through the second as well, so one throw can hit three. Snakes and scorpions never stop it. A stab goes through too and hits the enemy behind. Not through a shield, a cage or a boss. One per spear slot. Z swaps the spear in your hand', speer: true,
     sfeer: 'The Pathfinder Spear is not easily earned. Those who carry it walk first, so the others may walk home.', bron: 'Elder Mwangi of the Mkuki' },   // pfDoorRaak, zie "de Pathfinder Spear"
   { k: 'pfmerk', cat: 'wapen', nieuw: true, naam: 'Marked Prey',     prijs: 45, uitleg: 'Whoever your thrown Pathfinder goes through is marked for 4 s, with the red pennant over his head. The next hit on him, also from your team, does a full life extra', eis: 'pathfinder', speer: true },   // PROOI
   { k: 'pfwond', cat: 'wapen', nieuw: true, naam: 'Open Wound',      prijs: 50, uitleg: 'Whoever your thrown Pathfinder goes through bleeds: he loses a life twice, 1.5 s apart. A stab or sweep on a bleeding enemy tears the wound open and does it all at once', eis: 'pathfinder', speer: true },   // WOND
@@ -103656,7 +103875,12 @@ function mpCoopStart(epI){
     if (pvp.rei) lv.onsterfelijk = duoKeuze.onst === 'onst'; }   // Reinier: Lives of Invulnerable uit het keuzescherm (onsterfelijk)
   else lv.wapenrekken[0].n = pvp.regels.coop.rek;
   if (!ep && arnCoopRegel(pvp.regels)){               // de arena (ARN_COOP): de plaat van Stad 19 als strook ver links van de straat
-    lv.arenaPlaat = { x: ARN_COOP.x, strook: true }; lv.arenaMeester = { arena: STAD_19.arenaMeester.arena };
+    lv.arenaPlaat = { x: ARN_COOP.x, strook: true };
+    if (pvp.regels.coop.arenaLagen){                  // twee lagen: de bres uit de zak, en de richels van Stad 19 (ARN_BRES)
+      lv.arenaPlaat.tweeLaags = { bres: 'zak', puin: true };
+      lv.opblokken = (lv.opblokken || []).concat(JSON.parse(JSON.stringify(STAD_19.opblokken)));
+    }
+    lv.arenaMeester = { arena: STAD_19.arenaMeester.arena };
     lv.grondSoort = (lv.grondSoort || []).concat([{ van: ARN_COOP.x + ARN_COOP.zone, tot: ARN_COOP.x - ARN_COOP.zone, soort: 'plein' }]);   // de pleinvloer van Stad 19
   }
   mpWapenLevel(lv);                                 // met de stokken: een level met stokken (geen speer, geen rug)
@@ -104617,7 +104841,7 @@ function wcZegTekst(){
     }
     return z.tekst;
   }
-  if (wcBijDorp() && C.wc.fase === 'open' && !C.mijnKlaar) return C.wc.arena ? 'The arena is calling. Its gate is to the right' : 'Ready for the next round? Press E';
+  if (praatDoel() === 'wc' && C.wc.fase === 'open' && !C.mijnKlaar) return C.wc.arena ? 'The arena is calling. Its gate is to the right' : 'Ready for the next round? Press E';
   return '';
 }
 // in de wereld, na het stadsvolk: het wolkje boven de stadswacht op de grens, en zolang je nog niet Ready bent het praatteken (PRAAT) boven hem
@@ -104811,7 +105035,7 @@ function rmZegTekst(){
     }
     return z.tekst;
   }
-  if (rmBijWacht() && r.fase === 'open' && !C.mijnKlaar) return 'Ready for the next round? Press E';
+  if (praatDoel() === 'rm' && r.fase === 'open' && !C.mijnKlaar) return 'Ready for the next round? Press E';
   return '';
 }
 // in de wereld, op de laag van de wacht: boven de deur van een open hut een bordje met wie er is (Duka; Bibi Shani als ze
@@ -105298,7 +105522,7 @@ function mpcWinkelKlaar(){
     return;
   }
   if (C === pvp.coop && wcNu()){                      // de Water Court: geen aftellen, iedereen loopt terug naar Ishmul (wcHostStap)
-    if (allemaal && C.wc.fase === 'open' && C.wc.arena){ pvpZend({ t: 'arnGa' }); arnGa(); }   // de arena van Co-op (ARN_COOP)
+    if (allemaal && C.wc.fase === 'open' && C.wc.arena){ const bres = arnBresCoop(); pvpZend({ t: 'arnGa', bres }); arnGa(bres); }   // de arena van Co-op (ARN_COOP)
     else if (allemaal && C.wc.fase === 'open'){ C.wc.fase = 'terug'; pvpZend({ t: 'wcterug' }); wachtDoe('wc', 'slag'); mpcWinkelBanner(); }
     return;
   }

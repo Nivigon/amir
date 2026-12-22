@@ -6,7 +6,7 @@ gebruikt wordt, beslissen we later). Buiten een gevecht loopt hij achter de spel
 Verhaal: hij wil zijn laatste leven een doel geven; met het goud koopt hij iets voor zijn kleinkinderen en hij gaat zijn
 laatste gevecht in.
 
-Status (20-12-2026): het pakket staat in de repo (`karakters/andre/`), en in Stad 19 kun je hem zelf besturen om de
+Status (22-12-2026): het pakket staat in de repo (`karakters/andre/`), en in Stad 19 kun je hem zelf besturen om de
 animaties te testen (zie "MVP in de arena" hieronder). Als maatje of huurling zit hij nog niet in het spel.
 
 ## Uiterlijk
@@ -30,9 +30,14 @@ animaties te testen (zie "MVP in de arena" hieronder). Als maatje of huurling zi
 | `bron/lagen/` | alles om opnieuw te bakken: de lijfframes zonder wapens (`frames/`), de lagen (`items/`: schildhoeken `schild_f*`, schade `schild_sheet_f1-4`, mace, baardsliert, schouderstuk), de volledige stand van de tool (`andre_tool_stand.json`: per frame elke laag met hoek, plek, maskers en borststuk), de archieven van het uitdunnen (`archief/`) en een kopie van de tool (`tool/index.html`) |
 | `bron/grok/` | de Grok-bronnen (clips en startbeelden) met de Grok-ID in de naam; `bron/grok/LEESMIJ.md` heeft de volledige links |
 
-De tool zelf is het artifact "Animeer tool Andre" (https://claude.ai/artifact/XeHQ5gNgLXHyHccpDH5rsE). Verander je daar
-iets, bak dan opnieuw: render elke frame met `compose()` (leer aan, schade 0) en snijd op hetzelfde vak (stage 120,74
-tot 650,679), zodat `andre.json` blijft kloppen.
+De tool zelf is het artifact "Animeer tool Andre" (https://claude.ai/artifact/XeHQ5gNgLXHyHccpDH5rsE).
+
+**Opnieuw bakken**: `node tools/andre_bak.js controle` bakt een paar frames na met `compose()` uit de kopie van de tool en
+meldt of ze gelijk zijn aan wat er staat; `node tools/andre_bak.js [uitmap]` bakt `renA` en `sprV` (leer aan, schade 0, hetzelfde
+vak: stage 120,74 tot 650,679, zodat `andre.json` blijft kloppen). Twee dingen staan in dat script en niet in de stand van
+de tool: het lijf van `renA` is 1,13 keer groter om de voeten (`RENA`; Grok tekende het kleiner dan in `ren` en `gvrij`,
+gemeten aan hoofd en lengte; schild en mace houden hun maat, de greep schuift mee), en `sprV` (`SPRV`: welk lijfframe,
+hoeveel de romp leunt, waar de baardsliert en het leer komen, want die zaten achter het schild).
 
 ## De animaties
 
@@ -54,11 +59,12 @@ Alle animaties beginnen en eindigen op de vechthouding (`gvrij_00`) of sluiten v
 | `sprA` | Sprong afzet | 15 | nee | voor lage of korte sprongen; de laatste drie frames zijn de lucht |
 | `sprH` | Sprong afzet hoog | 15 | nee | dieper door de knieën voor een hoge sprong; zelfde laatste drie frames als `sprA` |
 | `sprL` | Sprong landing (schild) | 12 | nee | landing als baas: op een knie, schildarm als muur voor hem, mace-arm omhoog; eindigt met het schild plat op de grond |
+| `sprV` | Sprong met de wapens op de rug | 12 | nee | buiten gevecht: 0 t/m 5 inzakken en strekken (lijven van `sprH`), 6 t/m 11 de lucht (lijven van `sprA`); landen is dezelfde reeks terug, naar `idle` |
 | `sprO` | Opstaan na landing | 12 | nee | het laatste frame is precies `gvrij_00` |
 
-Sprong in het spel: afzet (laag of hoog) en dan de laatste frames vasthouden in de lucht, de engine doet de hoogte;
-`liftY` zegt hoeveel het lijf in dat frame omlaag geschoven is om binnen het plaatje te blijven, de engine tilt het
-terug. Landing, dan opstaan, dan vechthouding.
+Sprong in het spel: de engine kiest zelf welke frames en hoe lang (`ANDRE.sprong`), niet de `ms` uit `andre.json`: die waren
+voor het maken en veel te traag om te spelen. De luchtframes hebben `kruin` ([x, y]) en `voet` (y): waar het lijf in het
+plaatje staat, zodat de engine het op de boog legt. `liftY` hoort bij de tool; de engine gebruikt het niet meer.
 
 ## MVP in de arena (Stad 19, ANDRE)
 
@@ -79,11 +85,11 @@ Besturing (de frames kijken naar links, naar rechts spiegelt hij):
 | pijl links/rechts (of A/D) | buiten gevecht `loop`, met Shift `ren`; in gevecht `renA`. Stilstaan is `idle` of `gvrij` (lussen) |
 | Q | `pak` (wapens pakken), daarna `gvrij`; in gevecht nog een keer Q: `pak` achterstevoren terug naar `idle` |
 | 1, 2, 3, 4 | in gevecht: `hit`, `duw` (schuift met `rootX` echt vooruit), `bangB`, `brul`; daarna `gvrij` |
-| spatie | kort tikken `sprA`, langer dan `ANDRE.tik` (170 ms) vasthouden `sprH`; in de lucht staat het laatste frame van de afzet, landen is `sprL`, dan `sprO`, dan `gvrij` (ook als hij buiten gevecht sprong) |
+| spatie | springen: loslaten binnen `ANDRE.tik` (170 ms) is laag, langer vasthouden hoog. In gevecht met schild en mace, daarna `gvrij`; buiten gevecht met de wapens op de rug (`sprV`), daarna `idle`. Met een pijl erbij springt hij uit het rennen en loopt hij na de landing door |
 | P | pauze (alleen Andre) |
 | punt (.) | een frame verder als het gepauzeerd is |
 | [ en ] | langzamer en sneller: 0,25x, 0,5x, 0,75x, 1x, 1,5x, 2x |
-| H | een label boven zijn hoofd: animatie, frame, ms, `rootX` of `liftY` en het tempo |
+| H | een label boven zijn hoofd: animatie, frame, ms, `rootX` of de hoogte `y` en het tempo |
 
 Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
 
@@ -96,19 +102,21 @@ Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
   luisteraars; Escape (pauzemenu) en F9 (de meter) gaan door.
 - **De duw**: `rootX` is de afstand vanaf het begin van de duw in framepixels (negatief is naar voren); hij schuift
   zolang de duw speelt mee (`andreDuwOff`) en komt aan het eind bij zijn plek.
-- **De sprong**: de afzet speelt op de grond tot de laatste drie frames (`ANDRE.lucht`); dan komt hij los met een simpele
-  boog (`ANDRE.g`, hoogte `ANDRE.hoog`: 0,6 Amir voor `sprA`, 1,1 voor `sprH`) en houdt hij het laatste frame vast tot de
-  landing. In de lucht stuur je met de pijlen. `liftY` (afzet en landing) tilt het frame weer op.
-- **Laden**: `andreLaadLevel` (in `laadLevel`) haalt `andre.json` (de laadpoort wacht erop); in Stad 19 komen de 230
-  frames (27 MB) pas als je de knop kiest (`andreLaad`, de knop zegt Loading tot alles binnen is), in Test 112 meteen met
+- **De sprong** (`andreSpring`, `andreSprong`, `ANDRE.sprong`): inzakken (`in`, bij vasthouden ook `diep`), strekken (`uit`), dan
+  komt hij los: na ongeveer 0,15 tot 0,3 s laag, bijna 0,5 s hoog. In de lucht een simpele boog (`ANDRE.g`, `ANDRE.hoog`: 0,6 en 1,1 Amir) en de
+  boog kiest het beeld (`op`, vanaf `ANDRE.top` van de vlucht `neer`), zodat er nooit een frame blijft hangen.
+  `andreSprOff` legt het beeld op de boog: vlak boven de grond met de voeten, hoger met de kruin. Landen: `licht` (laag, of
+  met een pijl ingedrukt) of `zwaar` (hoog en stil: de baaslanding op het schild, nog geen seconde). Tot 22-12-2026 stond hij
+  1,8 s in de afzet, zweefde daarin al en deed ruim 4 s over landen en opstaan: dat voelde als haperen.
+- **Laden**: `andreLaadLevel` (in `laadLevel`) haalt `andre.json` (de laadpoort wacht erop); in Stad 19 komen de 242
+  frames (29 MB) pas als je de knop kiest (`andreLaad`, de knop zegt Loading tot alles binnen is), in Test 112 meteen met
   het level. `laadVrij` laat ze los in een level zonder `andre` (`andreVrij`).
   Alleen de gebakken frames, nooit `bron/`.
 - Testen: `node tools/andre_test.js [uitmap]` speelt alles af en maakt schermafdrukken.
 - **Naden in de frames** (gemeten 20-12-2026, de art, niet de code): `sprO` eindigt precies op `gvrij_00`, en `bangB`, `brul`
   en de lussen sluiten goed aan. Zichtbare sprongen: het laatste frame van `pak` staat lager dan `gvrij_00` (hoofd en mace);
   `duw` heeft een paarsere cape en roze broek dan de andere animaties; het schild ligt aan het eind van `sprL` op de grond en
-  is in `sprO_00` weg; `sprL_00` staat zo'n 25 framepixels naast het laatste luchtframe. Een sprong buiten gevecht begint in
-  de vechthouding (de afzet heeft de wapens in de hand), dus van `idle` naar `sprA` springen de wapens in beeld.
+  is in `sprO_00` weg. `sprL_00` staat 14 framepixels naast het laatste luchtframe; `andreSprOff` trekt dat recht.
 
 ## Wat de tool nog kan dat het gebakken pakket niet doet
 

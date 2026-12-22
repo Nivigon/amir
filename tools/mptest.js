@@ -50,6 +50,8 @@
 //                                        het kind, niet meer uit het dorp, Ready bij de wacht en de ronde na 10 s
 //   node tools/mptest.js --arena --spelers 2   de arena van Ishmul (ARN_COOP): via de arenapoort van de Water Court, Ready bij
 //                                        Mfalme Mchanga, de drie rondes, en terug naar de Water Court en Ishmul (--shots map)
+//                                        met --lagen het vinkje Two levels aan: de richels en overal dezelfde bres (ARN_BRES),
+//                                        elke speler klimt en valt erdoor, en een chaser op de looprand gaat de bres niet over (--spoor: elke sprong per beeld)
 //   node tools/mptest.js ... --cb        met het Chromebook-profiel (de kleine spriteset): op een machine met weinig geheugen
 //                                        (--cb gast: alleen die spelers, de rest de grote set)
 //   node tools/mptest.js --geheim --kaart ishmul   het geheim van de winkel bij elke speler: Duka draait zich om en ieder
@@ -1063,6 +1065,25 @@ async function patrouilleProef(R){
   const wx = await H.page.evaluate(() => pvp.coop.rm.wx);
   for (const r of R){ await zet(r, wx - 40); }
   await wacht(300);
+  // wie krijgt E als ze over elkaar staan (praatDoel): de wacht gaat voor de dadelverkoper, en anders de dichtstbijzijnde
+  await tot(H.page, () => dw && dw.a > 0.95, null, 4000);
+  const over = await H.page.evaluate(() => {
+    const wx = pvp.coop.rm.wx, uit = {}, oud = { plek: shani.plek, naar: shani.naar, a: shani.a, x: shani.x, h: shani.h };
+    const J = makeJasusi(world, -1, true); jasusis.length = 0; jasusis.push(J); J.state = 'goed'; J.x = world; J.base = ph; jasZegMap.clear();
+    uit.jasBij = Math.abs(J.x - world) < Math.abs(wx - world);
+    eDruk(); uit.wacht = !!patKeus && !jasZegMap.size;
+    shani.plek = 'dorp'; shani.naar = undefined; shani.a = 1; shani.x = world - 5; shani.h = ph;
+    uit.menu = praatDoel(); patKeusDicht();
+    uit.shani = praatDoel(); uit.shaniTekst = rmZegTekst();
+    shani.x = wx - 150; world = wx; ph = terrainH(world); uit.rm = praatDoel(); uit.rmTekst = rmZegTekst();
+    Object.assign(shani, oud); world = wx - 1.6 * CHAR_H * nowScale(); ph = terrainH(world); J.x = world; J.base = ph;
+    const sn = eSpeerIets(); eDruk(); uit.jasAlleen = sn || jasZegMap.size === 1;
+    jasusis.length = 0; jasZegMap.clear(); world = wx - 40; ph = terrainH(world); return uit;
+  });
+  meld(over.jasBij && over.wacht, 'de dadelverkoper staat dichterbij dan de wacht: E is toch de wacht');
+  meld(over.menu === 'rm', 'het menu van de wacht staat open: Bibi Shani neemt E niet over (' + over.menu + ')');
+  meld(over.shani === 'shani' && over.shaniTekst === '' && over.rm === 'rm' && !!over.rmTekst, 'Bibi Shani en de wacht: wie het dichtst bij staat, en alleen die heeft het wolkje (' + JSON.stringify(over) + ')');
+  meld(over.jasAlleen, 'verder van de wacht: E is weer de dadelverkoper');
   // de prijzen: standaard, solo, en bij Every round met 3 spionnen per aanslag
   meld(await H.page.evaluate(() => [1, 2, 3].map(patPrijs).join() === '30,55,75'), 'de prijs standaard: 30, 55, 75 (' + await H.page.evaluate(() => [1, 2, 3].map(patPrijs).join()) + ')');
   meld(await H.page.evaluate(() => { const s = pvp.solo; pvp.solo = true; const p = [1, 2, 3].map(patPrijs).join(); pvp.solo = s; return p === '20,35,45'; }), 'solo goedkoper: 20, 35, 45');
@@ -1343,6 +1364,54 @@ async function wcProef(R){
 // optakelt, de fade, iedereen in de arena; Ready bij Mfalme Mchanga van iedereen, de drie rondes (hyena's, slangen, en de
 // chasers van de looprand), het goud, terug naar de Water Court om te winkelen, en dan zoals altijd terug naar Ishmul.
 // node tools/mptest.js --arena --spelers 2 [--shots map]
+// --arena --lagen: de arena met twee lagen (ARN_BRES), in de fase wacht. Zonder --lagen: geen bres, geen richels
+async function lagenProef(R){
+  const H = R[0], G = R[1], aan = args.includes('--lagen'), spoor = args.includes('--spoor');
+  const st = []; for (const r of R) st.push(await r.page.evaluate(() => ({ bres: arnBresNu, stukken: arnPlats(nowScale()).length, richels: (level.opblokken || []).filter(b => b.richel).length })));
+  if (!aan){ meld(st.every(s => s.bres === 0 && s.stukken === 1 && s.richels === 0), 'zonder het vinkje: geen bres en geen richels ' + JSON.stringify(st)); return; }
+  meld(st.every(s => s.bres > 0 && s.bres === st[0].bres && s.stukken === 2 && s.richels === 3), 'iedereen dezelfde bres en drie richels ' + JSON.stringify(st));
+  for (const r of R) meld(await tot(r.page, () => imgReady(arnImgs[arnMeta.bressen[arnBresNu].vol[0]]) && imgReady(arnImgs[arnMeta.bresVolk[0]]) && imgReady(opblokImgs.richel), null, 8000), r.wie + ': de lagen zijn geladen');
+  // elke speler, om de beurt met echte toetsen: de drie richels op, over de looprand, en door de bres omlaag
+  for (const r of R){
+    const p = r.page; await p.bringToFront();
+    const voorbij = (k, px, ms) => tot(p, ([px, l]) => { const m = arnMaat(nowScale()), x = (world - m.L) / m.k; return l ? x <= px : x >= px; }, [px, k === 'ArrowLeft'], ms);
+    const LOOP = await p.evaluate(() => { world = arnMaat(nowScale()).wx(2650); ph = 0; pvh = 0; onGround = true; jump = null; return arnPlats(nowScale())[0].topH / CHAR_H; });
+    await wacht(400);
+    let ok = true;
+    for (const [h, k, afzet, doel] of [[0.56, null], [1.12, 'ArrowLeft', 2595, 2350], [1.68, 'ArrowRight', 2325, 2600], [LOOP, null]]){
+      if (spoor) await p.evaluate(() => { clearInterval(window.__si); window.__s = []; let f = 0; const r = () => { f++; const m = arnMaat(nowScale()); window.__s.push([Math.round((world - m.L) / m.k), +(ph / CHAR_H).toFixed(2), jump ? jump.phase : '-', keys.ArrowLeft ? 'L' : '', keys.ArrowRight ? 'R' : '']); window.__sr = requestAnimationFrame(r); }; cancelAnimationFrame(window.__sr); window.__t0 = performance.now(); r(); });
+      if (k){ await p.keyboard.down(k); await voorbij(k, afzet, 9000); }
+      await p.keyboard.down('ArrowUp');
+      if (k){ await voorbij(k, doel, 9000); await p.keyboard.up(k); }
+      ok = ok && await tot(p, h => onGround && Math.abs(ph / CHAR_H - h) < 0.03, h, 9000);
+      await p.keyboard.up('ArrowUp'); await tot(p, () => onGround && !jump, null, 3000); await wacht(200);
+      if (spoor) console.log('spoor', r.wie, h, await p.evaluate(() => (window.__s.length / (performance.now() - window.__t0) * 1000).toFixed(0) + ' fps ' + window.__s.slice(0, 40).map(q => q.join(' ')).join(', ')));
+    }
+    meld(ok, r.wie + ': via de richels op de looprand (' + await p.evaluate(() => (ph / CHAR_H).toFixed(2)) + ')');
+    if (shots) await p.screenshot({ path: path.join(shots, 'arena_lagen_richel_' + r.wie + '.png') });
+    await p.evaluate(() => { world = arnMaat(nowScale()).wx(1750); }); await wacht(1200);
+    if (shots) await p.screenshot({ path: path.join(shots, 'arena_lagen_boven_' + r.wie + '.png') });
+    await p.keyboard.down('ArrowLeft'); await tot(p, () => !onGround, null, 12000); await p.keyboard.up('ArrowLeft');
+    meld(await tot(p, () => { const m = arnMaat(nowScale()), x = (world - m.L) / m.k, g = arnMeta.bressen[arnBresNu].gat; return onGround && ph < 1 && x > g[0] - 60 && x < g[1]; }, null, 4000), r.wie + ': door de bres op de arenavloer');
+    await wacht(800);
+    if (shots) await p.screenshot({ path: path.join(shots, 'arena_lagen_beneden_' + r.wie + '.png') });
+  }
+  // de chaser op de looprand, bij de host: iedereen rechts van de bres op de looprand, hij links: hij blijft aan zijn kant
+  await H.page.bringToFront();
+  const zet = px => Promise.all(R.map(r => r.page.evaluate(([px, i]) => { const m = arnMaat(nowScale()); world = m.wx(px + i * 60); ph = px > 1500 ? arnPlats(nowScale())[0].topH : 0; pvh = 0; onGround = true; jump = null; }, [px, R.indexOf(r)])));
+  await zet(1700); await wacht(600);
+  await H.page.evaluate(() => { arnChaserSpawn(0); const c = window.__c = pvp.coop.arena.lijst.pop(); window.__cs = []; window.__ct = setInterval(() => { const m = arnMaat(nowScale()); window.__cs.push([Math.round((c.x - m.L) / m.k), Math.round((c.base || 0) + (c.air || 0)), c.state]); }, 30); });
+  await wacht(6000);
+  if (shots) await H.page.screenshot({ path: path.join(shots, 'arena_lagen_chaser.png') });
+  const c = await H.page.evaluate(() => { const g = arnMeta.bressen[arnBresNu].gat, l = window.__cs, top = arnPlats(nowScale())[0].topH; return { g, max: Math.max(...l.map(q => q[0])), laag: Math.min(...l.map(q => q[1])), top: Math.round(top), eind: l[l.length - 1] }; });
+  meld(c.max > 1000 && c.max <= c.g[0] && c.laag >= c.top - 2, 'de chaser rent over de looprand en stopt voor de bres (' + JSON.stringify(c) + ')');
+  await zet(1100); await H.page.evaluate(() => { window.__cs.length = 0; });
+  meld(await tot(H.page, () => !(window.__c.air > 0) && (window.__c.base || 0) < 1, null, 6000), 'iedereen beneden: de chaser springt van de looprand af');
+  const af = await H.page.evaluate(() => { clearInterval(window.__ct); const g = arnMeta.bressen[arnBresNu].gat; return { g, los: window.__cs.find(q => q[1] < arnPlats(nowScale())[0].topH - 5), eind: window.__cs[window.__cs.length - 1] }; });
+  meld(af.los && af.los[0] <= af.g[0], 'en niet door de bres (' + JSON.stringify(af) + ')');
+  await H.page.evaluate(() => { for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+  await wacht(500);
+}
 async function arenaProef(R){
   const H = R[0], G = R[1];
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
@@ -1377,6 +1446,7 @@ async function arenaProef(R){
   for (const r of R){ const x = await r.page.evaluate(() => { keys['ArrowRight'] = true; return 0; }); }
   await wacht(1500);
   for (const r of R){ const ok = await r.page.evaluate(() => { keys['ArrowRight'] = false; const m = arnMaat(nowScale()); return world <= m.wx(m.M.poorten.r.binnen); }); meld(ok, r.wie + ': niet terug door de zijpoort'); }
+  await lagenProef(R);
   // Ready bij Mfalme Mchanga: E groet, dan kiest iedereen Ready in het menu (amKies); pas als iedereen Ready is begint ronde 1
   for (const r of R) await r.page.evaluate(() => { world = amWx(level.arenaMeester.arena) + 0.9 * CHAR_H * nowScale(); ph = 0; onGround = true; jump = null; facing = -1; });
   meld(await tot(H.page, () => am && am.fase === 'idle', null, 12000), 'Mfalme Mchanga draait zich om als hij in beeld komt, en wacht (' + await H.page.evaluate(() => am && am.fase) + ')');
@@ -2588,7 +2658,7 @@ async function elk(H, G){
   if (args.includes('--ep') || args.includes('--hl') || args.includes('--winkel'))
     await H.page.evaluate(k => { window.__ep = true; window.__epKaart = k; }, args.includes('--hl') ? 'b0' : args.includes('--winkel') ? 'b2' : '0');
   if (opt('--kaart', null)) await H.page.evaluate(k => { window.__kaart = k; }, opt('--kaart', null));
-  if (args.includes('--arena')) await H.page.evaluate(() => { window.__arena = true; });
+  if (args.includes('--arena')) await H.page.evaluate(l => { window.__arena = true; window.__lagen = l; }, args.includes('--lagen'));
   if (opt('--epkaart', null)) await H.page.evaluate(k => { window.__ep = true; window.__epKaart = k; }, opt('--epkaart', null));
   await H.page.evaluate(soorten => {
     mpWijzig(() => {
@@ -2596,7 +2666,7 @@ async function elk(H, G){
       if (window.__ep) pvp.inst.kaart = window.__epKaart;
       else if (window.__kaart && pvp.inst.modus === 'coop') pvp.inst.kaart = window.__kaart;
       Object.assign(pvp.inst.coop, { start: 2, erbij: 1, pauze: 5 });
-      if (window.__arena) Object.assign(pvp.inst.coop, { arena: true, arenaEerst: true, arenaRitme: 2 });   // --arena: na het eerste bezoek aan de Water Court
+      if (window.__arena) Object.assign(pvp.inst.coop, { arena: true, arenaEerst: true, arenaRitme: 2, arenaLagen: !!window.__lagen });   // --arena: na het eerste bezoek aan de Water Court
       for (const q of MP_SOORTEN) pvp.inst.coop.vij[q.k] = soorten ? (soorten.includes(q.k) ? (q.var ? 'beide' : 'aan') : 'uit') : (q.var ? 'beide' : 'aan');
     });
   }, soorten ? soorten.split(',') : null);
