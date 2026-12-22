@@ -154,12 +154,21 @@ alleen buiten de hand: in de hand volgt hij de plaatsing uit de animeer tool.
   schildbandiet met `s.schild > 0`), een kooi of een baas of aanvoerder (`pfDoorMag`, `gifBaas`). Hoe: `javRaakt` onthoudt
   welke vijand hij raakte (`jav.pfLaatste`) en slaat wie al doorboord is over (`jav.pfDoor.geraakt`); `javHitEnemy` bewaart
   de vaart (`jav.pfV`); in de hit-functie beslist `pfDoorRaak` (vanuit `gifRaak`, dus alleen bij soorten die `gifRaak`
-  hebben: bandiet, schildbandiet, kooiman, kruisboog, zweepman, hyena, Brutus; slangen, schorpioenen, panter, Jasusi en
-  Reinier houden hem gewoon op), met een straal bloed en een korte hapering (`pfDoorFx`). Het beeld erna laat
-  `pfDoorHervat` (bovenaan `javUpdate`) hem verder vliegen, een fractie trager. De steek en de lage zwaai doen wat een
+  hebben: bandiet, schildbandiet, kooiman, kruisboog, zweepman, hyena, Brutus; fosforslangen, panter, Jasusi en
+  Reinier houden hem gewoon op), met een straal bloed en een korte hapering (`pfDoorFx`). Een gewone slang of
+  schorpioen houdt hem niet op en telt niet mee (`jav.pfDoor.n` telt alleen de rest; het tekenblok roept `pfDoorRaak` daar zelf
+  aan; sinds 22-12-2026), en krijgt geen Marked Prey of Open Wound. Het beeld erna laat
+  `pfDoorHervat` (bovenaan `javUpdate`) hem verder vliegen, een fractie trager. De lage zwaai doet wat een
   gewone speer doet. Co-op: een gast beslist zelf in `mpcHitDoor` (zijn speer vliegt bij hem verder) en meldt de host met
   `pf` (Marked Prey) en `wd` (Open Wound) wat er moet gebeuren; `wp` zegt dat het een worp was (`worpGast`).
-  Tester-logging: `effect.pfDoor1` en `effect.pfDoor2`.
+  Tester-logging: `effect.pfDoor1`, `effect.pfDoor2` en `effect.pfDoorKlein` (slang, schorpioen).
+- **De steek gaat door** (22-12-2026, `pfSteek`): een gewone steek raakt na de eerste vijand ook een tweede, tot
+  `PATHFINDER.steekVer` (1) Amir verder dan de punt normaal komt (`pfSteekVak`; twee bandieten staan zo'n Amir uit elkaar).
+  Altijd, zonder knikker, elk een gewone treffer. Niet als de eerste een schild, een kooi, een zweepman in zijn pantser of
+  een baas is (`pfSteekMag`); staat er een schild achter, dan krijgt dat gewoon de steek. `swingUsed` blijft waar na de eerste:
+  alleen de vijanden kijken met `steekVrij`, dus tonnen, touwen en de parade van een bandiet merken niets. Niet bij Full
+  Circle. De steek geeft geen Marked Prey of Open Wound (die horen bij de worp), maar scheurt wel bij allebei een wond open
+  en int prooi. Een gast raakt ze zelf en meldt twee gewone treffers (`mh`). Tester-logging: `effect.pfSteek`.
 - **Weg** (14-12-2026, met het doorboren): het markeren door elke worp, de steek (1 op 5) en de lage zwaai (1 op 4), 20%
   trager, het verlengen tot 6 s, het overspringende vaantje (`prooiOver`), Bounty met de munt, de jackpot en de assist
   (`pfBounty`, het bericht `pfb`, `#invpfb`), de pijl aan de rand (`pfHudTeken`) en hun proefritten. Waarom: Tom vond hem
@@ -197,7 +206,8 @@ alleen buiten de hand: in de hand volgt hij de plaatsing uit de animeer tool.
 - **Sandbox:** Speer en spullen, Gif, **Pathfinder Spear** (`sbPathfinder`), **Marked Prey** (`sbPfMerk`) en **Open
   Wound** (`sbPfWond`) en **Lashproof** (`sbPfZweep`); een upgrade aan zet de Pathfinder mee aan. Proefrit:
   `node tools/pathfinder_door_test.js [map]` (een echte worp door drie bandieten, met en zonder rake knikker, Marked Prey,
-  Open Wound, een schildbandiet, en een zweepman met en zonder Lashproof).
+  Open Wound, een schildbandiet, een zweepman met en zonder Lashproof, de steek door twee, en een worp door slang en
+  schorpioen).
 
 
 ## De Ardhi-wapens: Ardhi's Grip, Ardhi's Reach en Ardhi's Roots (`ARDHI`, `ardhiStap`, `ardhiTreffer`, `ardhiWortelRaak`)
