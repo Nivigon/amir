@@ -2650,6 +2650,16 @@
           <div id="mkbinneninfo" class="mkhint"></div>
           </details>
         </div>
+        <div id="mkdingctl" style="display:none">
+          <details class="mkklap" id="mkdingklap"><summary id="mkdingkop">Kamer met diepte</summary>
+          <div class="mkveld"><label for="mkdingwat" id="mkdingwatlab">Wat</label><select id="mkdingwat"></select></div>
+          <div class="mkveld" id="mkdinglichtrij"><label for="mkdinglicht">Licht</label><select id="mkdinglicht"><option value="">Dag</option><option value="avond">Avond</option><option value="schemer">Schemer</option></select></div>
+          <div class="mkknop" id="mkdingxrij"><label>Opzij</label><input id="mkdingx" type="range" min="-1" max="1" step="0.05"><span class="read" id="mkdingxv"></span></div>
+          <div class="mkknop" id="mkdinghrij"><label title="in Amir">Hoogte</label><input id="mkdingh" type="range" min="0" max="2" step="0.05"><span class="read" id="mkdinghv"></span></div>
+          <div class="mkrij" id="mkdingfrij"><button id="mkdingf">Gespiegeld: nee</button></div>
+          <div id="mkdinginfo" class="mkhint"></div>
+          </details>
+        </div>
         <div id="mkmasklookctl" style="display:none">
           <div class="mkveld"><label for="mkmasklook">Hoe het eruitziet</label><select id="mkmasklook"><option value="grot">Grotwand (rots)</option><option value="rots">Rotswand (cliff)</option><option value="savanne">Savanne (grond)</option><option value="zwart">Helemaal zwart</option><option value="onzichtbaar">Zoals de omgeving (onzichtbaar)</option></select></div>
           <div class="mkrij"><button id="mkmaskuit">Uiterlijk schilderen: uit</button><button id="mkmaskuitwis">Wis uiterlijk</button></div>
@@ -46258,10 +46268,10 @@ const KAMER_D = Object.fromEntries(KAMER_SPUL.map(d => [d.k, d]));
 KAMER_D.muur = { k: 'muur', s: 'muur', h: 0, b: 0, w: 1, u: 1 };
 let kamerImgs = null, kamerBak = null, kamerG = null, kamerNacht = null;
 const kamerDeurStaat = { b: null, t: 0, open: false };
+function kamerPlaten(){ if (!kamerImgs){ kamerImgs = {}; for (const n of KAMER.platen) kamerImgs[n] = zetBron(new Image(), KAMER.dir + n + '.webp', () => console.warn('ontbreekt: kamer ' + n)); } return kamerImgs; }
 function kamerLaad(lv){
   if (!lv || !(lv.binnen || []).some(b => b.kamer)) return;
-  if (!kamerImgs){ kamerImgs = {}; for (const n of KAMER.platen) kamerImgs[n] = zetBron(new Image(), KAMER.dir + n + '.webp', () => console.warn('ontbreekt: kamer ' + n)); }
-  kamerMaten(lv);
+  kamerPlaten(); kamerMaten(lv);
 }
 // een kamer pixel (zoals Amir hem ziet) in wereld-eenheden, en een stap van X in wereld-eenheden
 // de halve breedte van een stadskamer in X, instelbaar per kamer met `breed`; een hut is zo groot als zijn plaat
@@ -91297,6 +91307,12 @@ const MK_TYPES = [
   { id:'ladder',  naam:'Ladder naar de vloer erboven', kleur:'#b08a52', obj:true, letter:'l', groep:'decor/huizen/binnen', thema:'stad' },
   { id:'raam',    naam:'Raam met lichtbundel', kleur:'#e8c070', obj:true, letter:'r', groep:'decor/huizen/binnen', thema:'stad' },
   { id:'paal',    naam:'Steunpaal tot het plafond', kleur:'#7d5a3a', obj:true, letter:'i', groep:'decor/huizen/binnen', thema:'stad' },
+  // een kamer met diepte (zie "kamers met diepte in de Maker"): het eerste stuk maakt van een blok Binnen-cellen zo'n kamer, de rest zet je erin
+  { id:'kamerdiep', naam:'Maak de kamer diep (stad of hut)', kleur:'#c9a06a', obj:true, letter:'K', groep:'decor/huizen/diepte', thema:'stad' },
+  { id:'dvloer',  naam:'Meubel op de vloer',    kleur:'#8a6a48', obj:true, letter:'o', groep:'decor/huizen/diepte', thema:'stad' },
+  { id:'dklein',  naam:'Klein ding (ook op een tafel)', kleur:'#b5803f', obj:true, letter:'k', groep:'decor/huizen/diepte', thema:'stad' },
+  { id:'dwand',   naam:'Aan de wand',           kleur:'#9a8f7c', obj:true, letter:'w', groep:'decor/huizen/diepte', thema:'stad' },
+  { id:'dhang',   naam:'Hangt aan het plafond', kleur:'#d9a441', obj:true, letter:'h', groep:'decor/huizen/diepte', thema:'stad' },
 
   // een wapenrek met speren (wapenrekken {x, f, n}, Soort is het aantal): E ervoor pakt er een, in de hand of op de rug (zie "wapenrek")
   { id:'wapenrek', naam:'Wapenrek (speren)',    kleur:'#7a4f2a', obj:true, letter:'W', groep:'decor/straat', thema:'stad' },
@@ -91527,6 +91543,7 @@ const MK_GROEPEN = [
   { pad:'decor/vormen',     naam:'Zwarte vormen' },
   { pad:'decor/huizen',     naam:'Huizen' },
   { pad:'decor/huizen/binnen', naam:'Binnen (in een huis)' },
+  { pad:'decor/huizen/diepte', naam:'Kamer met diepte' },
   { pad:'decor/straat',     naam:'Straat' },
 ];
 // de boom uitgewerkt tot knopen: een groep {id, naam, groep: true, pad, items: [...]}, een blad {tool, soort?, naam, kleur,
@@ -92340,6 +92357,145 @@ function mkVulBinnen(){
   else { const p = k ? mkKamerPlafond(k, o.c, o.r) : null; tekst += p === null ? 'Geen plafond boven deze cel: in het spel komt er dan geen paal. Zet een vloer of plafond boven de kamer.' : 'Een gevorkte paal van de vloer onder deze cel tot het plafond erboven.'; }
   info.textContent = tekst;
 }
+// ---- kamers met diepte in de Maker ----
+// Zet "Maak de kamer diep" in een blok Binnen-cellen en het wordt in de Test een kamer met diepte (level.binnen met `kamer`, zie
+// notities/kamers.md) in plaats van een vlakke. Zo breed als het blok, zo breed is de kamer (MK_DIEP_X per cel); een hut heeft een vaste
+// maat. Een Deur naar buiten of een Boog in de twee buitenste kolommen is een open uitgang aan dat eind, ergens anders in een
+// stadskamer de houten deur in het voorste stuk muur. De spullen (MK_DING_K) staan op de kolom van hun cel, met Opzij bijgesteld.
+const MK_DIEP_X = 80;                            // zoveel X van de kamer is een cel (op een laptop ongeveer 175 wereld-px)
+const MK_DIEP_U = 2.1;                           // en zoveel wereld-px is een X op een laptop (kamerU), voor wat er los in de kamer staat
+const MK_DIEP_SOORT = { stad: 'Stadskamer (Ishmul)', koepel: 'Koepelhut', rond: 'Ronde hut met riet' };
+const MK_DING_K = { dvloer: 'vloer', dklein: 'klein', dwand: 'wand', dhang: 'hang' };
+const MK_DING_NAAM = { tafel: 'Tafel', toonbank: 'Toonbank', leembank: 'Leembank', rek: 'Weefrek', pot: 'Grote kruik', manden: 'Manden', zak: 'Zakken', graan: 'Graan', kookpot: 'Kookpot (vuur)',
+  kist2: 'Versierde kist', kist: 'Houten kist', trommel: 'Trommel', mand: 'Mand', wortels: 'Wortels', kruik: 'Kruik', kan: 'Koperen kan', schaal: 'Schaal', dadels: 'Dadels', stof: 'Stof',
+  rollen: 'Rollen', lamp: 'Olielampje', vijzel: 'Vijzel', potje: 'Potje', fles: 'Fles', plank: 'Plank', plank2: 'Dikke plank', mat: 'Gevlochten mat', rooster: 'Raam met rooster', luiken: 'Raam met luiken',
+  boog: 'Boograam', nis: 'Nis', kruiden: 'Kruiden', kruiden2: 'Kruiden (groen)', doek: 'Blauw doek', doek2: 'Rood doek', hanglamp: 'Hanglamp', lamp_v: 'Lamp voor de camera', lap_v: 'Lap voor de camera', touw_v: 'Kruiden aan een touw, voor de camera' };
+const MK_DING_H = { plank: 1.2, plank2: 1.2, mat: 1.1, kruiden: 1.2, kruiden2: 1.2, doek: 0.4, doek2: 0.4 };   // zo hoog hangt iets aan de wand (Amir) als je niets kiest; anders 1
+const mkDingLijst = k => KAMER_SPUL.filter(d => MK_DING_NAAM[d.k] && (d.s === MK_DING_K[k] || (k === 'dhang' && d.s === 'hangv'))).map(d => d.k);
+const mkDingWat = o => { const l = mkDingLijst(o.k); return l.includes(o.wat) ? o.wat : l[0]; };
+const mkDingHoog = o => Number.isFinite(o.hg) ? o.hg : (MK_DING_H[mkDingWat(o)] || 1);
+const mkDiepSoort = o => MK_DIEP_SOORT[o.soort] ? o.soort : 'stad';
+const mkInKamer = (k, o) => o.c >= k.c0 && o.c <= k.c1 && o.r >= k.r0 && o.r <= k.r1;
+const mkDiepVan = k => (k && MK.objects.find(o => o.k === 'kamerdiep' && mkInKamer(k, o))) || null;
+// wat er in een diepe kamer staat: { soort, licht, breed, muur, uit: {links, rechts, deur} (het voorwerp), dubbel: [...], spul, dingen }, of null
+function mkDiepInhoud(k){
+  const m = mkDiepVan(k); if (!m) return null;
+  const n = k.c1 - k.c0 + 1, soort = mkDiepSoort(m), stad = soort === 'stad', breed = stad ? n * MK_DIEP_X : 2 * KAMER.half[soort][0], rw = breed / 2, mid = (k.c0 + k.c1 + 1) / 2;
+  const grens = stad ? rw - 40 : 300, X = o => Math.round(Math.max(-grens, Math.min(grens, (o.c + 0.5 + (o.dx || 0) - mid) * MK_DIEP_X)));
+  const D = { soort, licht: m.licht || '', breed, muur: null, uit: {}, dubbel: [], spul: [], dingen: new Map() };
+  for (const o of MK.objects){
+    if ((o.k !== 'huisdeur' && o.k !== 'boog') || !mkInKamer(k, o)) continue;
+    const z = mkDiepZone(k, o, soort); if (D.uit[z]) D.dubbel.push(o); else D.uit[z] = o;
+  }
+  if (D.uit.deur){ const g = Math.max(0, rw - KAMER.BH - 60); D.muur = Math.max(-g, Math.min(g, X(D.uit.deur))); }
+  const vlak = [];                               // waar een klein ding op kan staan
+  MK.objects.forEach((o, i) => {
+    if (!mkInKamer(k, o)) return;
+    if (o.k === 'raam'){ const e = { k: 'luiken', X: X(o), h: 1 }; D.spul.push(e); D.dingen.set(o, e); return; }
+    if (!MK_DING_K[o.k] || o.k === 'dklein') return;
+    const wat = mkDingWat(o), d = KAMER_D[wat], e = { k: wat, X: X(o) };
+    if (o.k === 'dvloer') e.s = Math.round((2.13 + (i % 4) * 0.02) * 100) / 100;
+    if (o.k === 'dwand') e.h = mkDingHoog(o);
+    if (o.f) e.f = true;
+    D.spul.push(e); D.dingen.set(o, e);
+    if (d.b) vlak.push({ e, half: d.h * KAMER.EEN * d.w / d.u / 2, top: (e.h || 0) + d.h * d.b });
+  });
+  for (const o of MK.objects){                   // een klein ding staat op de tafel of plank bij zijn cel, anders op de vloer
+    if (o.k !== 'dklein' || !mkInKamer(k, o)) continue;
+    const x = X(o), hoog = (k.r1 + 0.5 - o.r) * MK_DIEP_X / KAMER.EEN, op = vlak.filter(v => Math.abs(v.e.X - x) < v.half - 4).sort((a, b) => Math.abs(a.top - hoog) - Math.abs(b.top - hoog))[0], e = { k: mkDingWat(o) };
+    if (op){ if (op.e.id == null) op.e.id = D.spul.indexOf(op.e) + 1; e.X = x - op.e.X; e.op = op.e.id; } else { e.X = x; e.s = 2.2; }
+    if (o.f) e.f = true;
+    D.spul.push(e); D.dingen.set(o, e);
+  }
+  return D;
+}
+// waar een uitgang terechtkomt: aan een eind, of (alleen in de stad) de houten deur in het voorste stuk muur
+function mkDiepZone(k, o, soort){
+  if (soort !== 'stad') return o.c + 0.5 < (k.c0 + k.c1 + 1) / 2 ? 'links' : 'rechts';
+  return o.c - k.c0 <= 1 ? 'links' : k.c1 - o.c <= 1 ? 'rechts' : 'deur';
+}
+// de kamer voor level.binnen; gevelIdx is van mkNaarLevel (id naar index)
+function mkDiepNaar(k, kamers, gevelIdx){
+  const D = mkDiepInhoud(k), K = { id: 'k' + (k.i + 1), soort: D.soort };
+  if (D.soort === 'stad') K.breed = D.breed;
+  if (D.licht) K.avond = D.licht === 'schemer' ? 'schemer' : true;
+  if (D.muur !== null) K.muur = D.muur;
+  for (const z of ['links', 'rechts', 'deur']){
+    const o = D.uit[z]; if (!o) continue;
+    if (o.k === 'huisdeur'){ if (o.gevel != null && gevelIdx[o.gevel] != null) K[z] = { naar: 'buiten', gevel: gevelIdx[o.gevel] }; continue; }
+    const d = mkBoogDoel(o), kd = d && mkKamerVan(kamers, d.c, d.r), md = kd && mkDiepVan(kd); if (!md) continue;
+    K[z] = { naar: 'k' + (kd.i + 1), bij: mkDiepZone(kd, d, mkDiepSoort(md)) };
+  }
+  K.spul = D.spul; return K;
+}
+function mkDiepLaad(){
+  const I = kamerPlaten();
+  for (const n in I) if (!I[n]._mk){ I[n]._mk = true; I[n].addEventListener('load', () => { if (makerOpen) mkTeken(); }); }
+  return I;
+}
+// een diepe kamer op het grid: een klein beeld van hoe hij in het spel wordt, met de echte platen, op schaal van de breedte van een cel
+function mkDiepTeken(k, gx, gy, cel){
+  const D = mkDiepInhoud(k), I = mkDiepLaad(), S = cel / MK_DIEP_X, M = KAMER, q = S / M.WD, x0 = gx + k.c0 * cel, y0 = gy + k.r0 * cel, bw = (k.c1 - k.c0 + 1) * cel, bh = (k.r1 - k.r0 + 1) * cel;
+  const cx = x0 + bw / 2, Y = y => y0 + bh - (885 - y) * q, stad = D.soort === 'stad', im = stad ? I.stad_wand : I[D.soort], bo = stad ? 0 : M.boven;
+  mkCtx.save(); mkCtx.beginPath(); mkCtx.rect(x0, y0, bw, bh); mkCtx.clip(); mkCtx.fillStyle = M.donker; mkCtx.fillRect(x0, y0, bw, bh);
+  if (imgReady(im)){
+    const w = im.naturalWidth * q, van = Math.max(-bo, 885 - bh / q), n1 = stad ? Math.ceil(bw / w / 2) : 0;
+    for (let n = -n1; n <= n1; n++){ mkCtx.save(); mkCtx.translate(cx + n * w, 0); if (n & 1) mkCtx.scale(-1, 1); mkCtx.drawImage(im, 0, van + bo, im.naturalWidth, 885 - van, -w / 2, Y(van), w + 0.5, (885 - van) * q); mkCtx.restore(); }
+  }
+  const sp = I.spul, klaar = imgReady(sp), top = Math.max(240, 885 - bh / q);
+  const teken = (e, voor) => {
+    const d = KAMER_D[e.k]; let X = e.X, h = e.h || 0;
+    if (e.op){ const p = D.spul.find(z => z.id === e.op), pd = KAMER_D[p.k]; X += p.X; h = (p.h || 0) + pd.h * pd.b; }
+    const u = d.h * M.EEN * S, w = u * d.w / d.u, x = cx + X * S, y = (d.s === 'hang' || d.s === 'hangv') ? Y(top) + u : Y(d.s === 'wand' || e.op ? 774 : 780) - h * M.EEN * S;
+    if (klaar){ mkCtx.save(); mkCtx.translate(x, y); if (e.f) mkCtx.scale(-1, 1); mkCtx.drawImage(sp, d.x, d.y, d.w, d.u, -w / 2, -u, w, u); mkCtx.restore(); } else { mkCtx.strokeStyle = '#c9a06a'; mkCtx.strokeRect(x - w / 2, y - u, w, u); }
+    e._vak = { x0: x - w / 2, y0: y - u, w, h: u };
+  };
+  const laag = e => { const d = KAMER_D[e.op ? D.spul.find(z => z.id === e.op).k : e.k]; return d.s === 'hang' || d.s === 'hangv' ? 5 : e.op ? 4 : d.s === 'wand' ? 2 : 3; };
+  const opMuur = e => D.muur !== null && KAMER_D[e.k].s === 'wand' && Math.abs(e.X - D.muur) < M.BH, rij = D.spul.slice().sort((a, b) => laag(a) - laag(b));
+  for (const e of rij) if (laag(e) < 5 && !opMuur(e)) teken(e);
+  if (D.muur !== null && imgReady(I.muur)){ const w = 2 * M.BH * S; mkCtx.drawImage(I.muur, cx + D.muur * S - w / 2, Y(800) - w * 592 / 720, w, w * 592 / 720); }
+  for (const e of rij) if (laag(e) === 5 || opMuur(e) ) teken(e);
+  for (const [z, kant] of [['links', -1], ['rechts', 1]]) if (D.uit[z]){                 // een open uitgang aan het eind
+    const ex = cx + kant * Math.min(bw / 2, D.breed / 2 * S), w = 0.5 * cel, h = 1.55 * M.EEN * S; mkCtx.fillStyle = '#6b563f'; mkCtx.fillRect(Math.min(ex, ex - kant * (w + 3)), Y(830) - h - 4, w + 3, h + 4);
+    mkCtx.fillStyle = '#efe2c8'; mkCtx.fillRect(Math.min(ex, ex - kant * w), Y(830) - h, w, h); }
+  if (D.licht){ mkCtx.fillStyle = D.licht === 'schemer' ? 'rgba(50,26,10,.3)' : 'rgba(22,18,52,.42)'; mkCtx.fillRect(x0, y0, bw, bh); }
+  mkCtx.restore(); return D;
+}
+// het ankerteken van een stuk in een diepe kamer (het beeld zelf tekent mkDiepTeken), en van een los stuk buiten zo'n kamer
+function mkDiepAnker(o, D, gx, gy, cel){
+  const t = MK_TYPES.find(x => x.id === o.k), x = gx + (o.c + 0.5) * cel, y = gy + (o.r + 0.5) * cel, rad = Math.max(3, cel * 0.13), e = D && D.dingen.get(o);
+  mkCtx.save(); mkCtx.globalAlpha = D ? 0.85 : 0.5; mkCtx.fillStyle = t.kleur; mkCtx.beginPath(); mkCtx.arc(x, y, rad, 0, 7); mkCtx.fill();
+  if (cel >= 16){ mkCtx.fillStyle = '#f2e8d5'; mkCtx.font = `bold ${Math.round(rad * 1.4)}px sans-serif`; mkCtx.textAlign = 'center'; mkCtx.textBaseline = 'middle'; mkCtx.fillText(t.letter, x, y + 0.5); }
+  mkCtx.globalAlpha = 1;
+  if (o === MK.sel){ const v = e && e._vak ? e._vak : { x0: gx + o.c * cel, y0: gy + o.r * cel, w: cel, h: cel }; mkCtx.strokeStyle = '#fff'; mkCtx.lineWidth = 2; mkCtx.strokeRect(v.x0 - 2, v.y0 - 2, v.w + 4, v.h + 4); }
+  if (o.note){ mkCtx.fillStyle = '#ffd24a'; mkCtx.beginPath(); mkCtx.arc(x + rad, y - rad, Math.max(2, cel * 0.1), 0, 7); mkCtx.fill(); }
+  mkCtx.restore();
+}
+function mkVulDing(){
+  const o = MK.sel; if (!o || !(o.k === 'kamerdiep' || MK_DING_K[o.k])) return;
+  mkKlapZet('mkdingklap', true);
+  const el = id => document.getElementById(id), toon = (id, aan) => { el(id).style.display = aan ? '' : 'none'; }, t = MK_TYPES.find(x => x.id === o.k), km = o.k === 'kamerdiep';
+  const kamers = mkBinnenKamers(), k = mkKamerVan(kamers, o.c, o.r), klaar = () => { mkVulDing(); mkBewaar(); mkTeken(); }, sel = el('mkdingwat');
+  el('mkdingkop').textContent = (km ? 'Kamer met diepte' : t.naam) + (k ? ' in ' + k.naam.toLowerCase() : '');
+  toon('mkdinglichtrij', km); toon('mkdingxrij', !km); toon('mkdinghrij', o.k === 'dwand'); toon('mkdingfrij', !km);
+  sel.innerHTML = ''; for (const [v, naam] of km ? Object.entries(MK_DIEP_SOORT) : mkDingLijst(o.k).map(w => [w, MK_DING_NAAM[w]])){ const op = document.createElement('option'); op.value = v; op.textContent = naam; sel.appendChild(op); }
+  el('mkdingwatlab').textContent = km ? 'Soort' : 'Wat';
+  if (km){
+    sel.value = mkDiepSoort(o); sel.onchange = () => { o.soort = sel.value; klaar(); };
+    el('mkdinglicht').value = o.licht || ''; el('mkdinglicht').onchange = () => { o.licht = el('mkdinglicht').value || undefined; klaar(); };
+    const n = k ? k.c1 - k.c0 + 1 : 0;
+    el('mkdinginfo').textContent = !k ? 'Staat niet in een kamer: schilder er Binnen-cellen omheen (Terrein, Stad).' : mkDiepSoort(o) === 'stad' ? n + ' cellen breed, ongeveer ' + String(Math.round(n / 0.95) / 10).replace('.', ',') + ' scherm. Schilder Binnen-cellen erbij of gum ze weg om hem breder of smaller te maken.' : 'Een hut heeft een vaste maat, ongeveer 9 cellen. Teken het blok ongeveer zo breed.';
+    return;
+  }
+  sel.value = mkDingWat(o); sel.onchange = () => { o.wat = sel.value; delete o.hg; (MK.dingWat = MK.dingWat || {})[o.k] = o.wat; klaar(); };
+  const cm = v => String(Math.round(v * 100) / 100).replace('.', ','), sx = el('mkdingx'), sh = el('mkdingh');
+  sx.value = o.dx || 0; el('mkdingxv').textContent = cm(o.dx || 0); sx.oninput = () => { o.dx = Number(sx.value) || undefined; el('mkdingxv').textContent = cm(o.dx || 0); mkBewaar(); mkTeken(); };
+  sh.value = mkDingHoog(o); el('mkdinghv').textContent = cm(mkDingHoog(o)); sh.oninput = () => { o.hg = Number(sh.value); el('mkdinghv').textContent = cm(o.hg); mkBewaar(); mkTeken(); };
+  el('mkdingf').textContent = 'Gespiegeld: ' + (o.f ? 'ja' : 'nee'); el('mkdingf').onclick = () => { o.f = !o.f || undefined; klaar(); };
+  const D = k && mkDiepInhoud(k), e = D && D.dingen.get(o);
+  el('mkdinginfo').textContent = !k ? 'Staat niet in een kamer: schilder er Binnen-cellen omheen (Terrein, Stad).' : !D ? 'Deze kamer is nog vlak: zet er Maak de kamer diep in, anders doet dit stuk niets.' :
+    e && e.op ? 'Staat op: ' + MK_DING_NAAM[D.spul.find(z => z.id === e.op).k].toLowerCase() + '.' : o.k === 'dklein' ? 'Staat op de vloer. Zet hem op dezelfde plek als een tafel, toonbank, bank of plank en hij staat daarop.' : '';
+}
 // ---- vijanden op daken: de vloeren van de stad in cellen, zoals stadVloeren in het spel ----
 // Het dak van elke gevel (over zijn muur), het dek van elke galerij en het balkon van een trap, op laptopmaat. Een vijand
 // staat erop als het midden van zijn cel erboven ligt en zijn voet (de onderrand van zijn cel) hoogstens een halve cel
@@ -92899,9 +93055,10 @@ function mkTeken(){
   const kamers = mkBinnenKamers();
   for (const k of kamers){
     const x = gx + k.c0 * cel, y = gy + k.r0 * cel, bw = (k.c1 - k.c0 + 1) * cel, bh = (k.r1 - k.r0 + 1) * cel;
+    k.diep = mkDiepVan(k) ? mkDiepTeken(k, gx, gy, cel) : null;    // een kamer met diepte: meteen het beeld van hoe hij wordt
     mkCtx.strokeStyle = k.r1 === MK.ground - 1 ? 'rgba(232,196,150,.8)' : 'rgba(224,90,74,.9)'; mkCtx.lineWidth = 1.5; mkCtx.setLineDash([6, 4]);
     mkCtx.strokeRect(x + 1, y + 1, bw - 2, bh - 2); mkCtx.setLineDash([]);
-    if (cel >= 12){ mkCtx.fillStyle = 'rgba(242,232,213,.85)'; mkCtx.font = `bold ${Math.round(Math.min(cel * 0.45, 13))}px sans-serif`; mkCtx.textAlign = 'left'; mkCtx.textBaseline = 'top'; mkCtx.fillText(k.naam, x + 4, y + 3); }
+    if (cel >= 12){ mkCtx.fillStyle = 'rgba(242,232,213,.85)'; mkCtx.font = `bold ${Math.round(Math.min(cel * 0.45, 13))}px sans-serif`; mkCtx.textAlign = 'left'; mkCtx.textBaseline = 'top'; if (k.diep){ mkCtx.fillStyle = 'rgba(29,21,16,.8)'; mkCtx.fillRect(x + 1, y + 1, mkCtx.measureText(k.naam).width + 7, Math.min(cel * 0.45, 13) + 5); mkCtx.fillStyle = 'rgba(242,232,213,.95)'; } mkCtx.fillText(k.naam, x + 4, y + 3); }
   }
   // rasterlijnen als de cellen groot genoeg zijn
   if (cel >= 9){
@@ -93042,6 +93199,8 @@ function mkTeken(){
       if (o.note){ mkCtx.fillStyle = '#ffd24a'; mkCtx.beginPath(); mkCtx.arc(cx + rad * 0.75, cy - rad * 0.75, Math.max(2, cel * 0.1), 0, 7); mkCtx.fill(); }
       continue;
     }
+    { const kd = mkKamerVan(kamers, o.c, o.r), D = kd && kd.diep;    // de stukken van een kamer met diepte
+      if (o.k === 'kamerdiep' || MK_DING_K[o.k] || (D && MK_BINNEN_K.has(o.k))){ mkDiepAnker(o, D, gx, gy, cel); continue; } }
     if (MK_BINNEN_K.has(o.k)){ mkBinnenTeken(o, kamers, gx, gy, cel); continue; }   // de stukken van de binnenkant van een huis
     if (o.k === 'ton'){                                      // de ton(nen) met hun voet op de onderkant van de cel: een, twee net over elkaar, of twee met een erop
       tonLaad(); const im = tonImgs.stand[0]; if (!im._mk){ im._mk = true; im.addEventListener('load', () => { if (makerOpen) mkTeken(); }); }
@@ -93263,7 +93422,9 @@ function mkKlik(ev){
     const k = t === 'poorthek' ? 'poort' : t === 'kraamdoek' ? 'kraam' : t;   // Poort met hek is een poort met hek: true; Kraam met doek een kraam met soort doek
     // het paleis is er een per level: een klik verschuift het bestaande in plaats van een tweede neer te zetten
     const zelfde = t === 'paleis' ? MK.objects.find(o => o.k === 'paleis') : MK.objects.find(o => o.k === k && ((o.c === c && o.r === r) || (t === 'rijzer' && o.doel && o.doel.c === c && o.doel.r === r)) && (t !== 'vijand' || o.soort === (MK.vijandSoort || 'groen')));
-    if (zelfde){ MK.sel = zelfde; if (t === 'paleis'){ zelfde.c = c; zelfde.r = r; } }
+    const kd = t === 'kamerdiep' && !zelfde ? mkDiepVan(mkKamerVan(mkBinnenKamers(), c, r)) : null;   // een kamer is een keer diep
+    if (kd) MK.sel = kd;
+    else if (zelfde){ MK.sel = zelfde; if (t === 'paleis'){ zelfde.c = c; zelfde.r = r; } }
     else { const o = { c, r, k, note: '' }; if (t === 'poorthek') o.hek = true;
       if (k === 'gevel'){ o.id = mkGevelNieuwId(); o.hoog = 2; } if (k === 'kraam') o.soort = t === 'kraamdoek' ? 'doek' : 'riet'; if (k === 'voet') o.stuk = mkVoetStuk(MK.voetStuk); if (t === 'vijand') o.soort = MK.vijandSoort || 'groen'; if (t === 'platform'){ o.doel = null; o.breed = MK_PLAT_BREED; } if (t === 'tandwiel') o.modus = 'schakellift';
       // een rijzer: op of boven de grondlijn geklikt is de aangeklikte cel zijn doel (de bovenkant) en rust hij MK_RIJS_DIEP cellen onder de
@@ -93271,6 +93432,7 @@ function mkKlik(ev){
       if (t === 'rijzer'){ o.breed = MK_PLAT_BREED; o.v = MK_RIJS.v; o.wacht = MK_RIJS.wacht; o.duur = MK_RIJS.duur;
         if (r <= MK.ground){ o.doel = { c, r }; o.r = Math.min(MK.rows - 1, MK.ground + MK_RIJS_DIEP); } else o.doel = { c, r: MK.ground }; } if (t === 'overhang'){ o.breed = 3; o.dik = 2; o.fijn = 30; o.look = 'rots'; } if (t === 'richel'){ o.s = 0.5; o.f = false; o.dx = 0; o.dy = 0; o.look = 'rots'; } if (MK_DECOR[t]){ const ds = mkDecSoort(t, (MK.decSoort || {})[t]); if (ds) o.prop = ds; if (MK_DECOR[t].kleur) o.kleur = mkVolkKleur(MK.volkKleur); }
       if (t === 'huisdeur'){ const g = MK.objects.filter(q => q.k === 'gevel').sort((a, b) => Math.abs(a.c - c) - Math.abs(b.c - c))[0]; if (g) o.gevel = g.id; }   // de deur naar buiten: vast het dichtstbijzijnde huis
+      if (t === 'kamerdiep') o.soort = 'stad'; if (MK_DING_K[t]) o.wat = mkDingWat({ k: t, wat: (MK.dingWat || {})[t] });
       MK.objects.push(o); MK.sel = o; }
     MK.selMask = null; MK.inspectDicht = false; mkNotePaneel();
   }
@@ -93487,7 +93649,7 @@ function mkNotePaneel(){
   if (!MK.sel){
     // geen voorwerp: alle voorwerp-besturing weg, wat er net ook geselecteerd was (anders bleef het Verborgen-vinkje
     // of een platform-schuifje staan en wijzigde dat nog het oude voorwerp)
-    for (const id of ['mkplatbreed', 'mkplatstam', 'mkplatstamzij', 'mkoverctl', 'mkrichelctl', 'mkzegelctl', 'mkmaskctl', 'mkachterctl', 'mkrijsctl', 'mkrijsselctl', 'mkpoortctl', 'mkpoortselctl', 'mkrotsctl', 'mkstadctl', 'mkbinnenctl']) document.getElementById(id).style.display = 'none';
+    for (const id of ['mkplatbreed', 'mkplatstam', 'mkplatstamzij', 'mkoverctl', 'mkrichelctl', 'mkzegelctl', 'mkmaskctl', 'mkachterctl', 'mkrijsctl', 'mkrijsselctl', 'mkpoortctl', 'mkpoortselctl', 'mkrotsctl', 'mkstadctl', 'mkbinnenctl', 'mkdingctl']) document.getElementById(id).style.display = 'none';
     document.getElementById('mkvijknop').innerHTML = '';
     if (MK.selVorm){                                                   // een geselecteerde vrije vorm (blob/vierkant): de maat, draaiing en doorzicht
       const v = MK.selVorm;
@@ -93597,6 +93759,9 @@ function mkNotePaneel(){
   const isBinnen = MK_BINNEN_K.has(MK.sel.k);                  // de deur, boog, ladder, raam en paal van de binnenkant van een huis
   document.getElementById('mkbinnenctl').style.display = isBinnen ? '' : 'none';
   if (isBinnen) mkVulBinnen();
+  const isDing = MK.sel.k === 'kamerdiep' || !!MK_DING_K[MK.sel.k];   // een kamer met diepte en de spullen erin
+  document.getElementById('mkdingctl').style.display = isDing ? '' : 'none';
+  if (isDing) mkVulDing();
   // het tabje toont de letter en de kleur van de selectie als het paneel dicht is
   const vi = isVij ? MK_VIJ_INFO[MK.sel.soort || 'groen'] : null;
   tablet.textContent = isVij ? 'V' : ((t && t.letter) || '•');
@@ -93834,6 +93999,8 @@ function mkNaarJSON(){
              if (o.k === 'boog' && mkBoogVan(o)) b.naar = { c:o.naarObj.c, r:o.naarObj.r };   // de boog waar hij heen voert (op celpositie, zoals een wiel zijn platform)
              if (o.k === 'huisdeur' && o.gevel) b.gevel = String(o.gevel);                  // het huis waar de deur naar buiten bij hoort
              if (o.k === 'ladder' && o.f) b.f = true;                                        // leunt naar rechts
+             if (o.k === 'kamerdiep'){ b.soort = mkDiepSoort(o); if (o.licht) b.licht = o.licht; }   // een kamer met diepte
+             if (MK_DING_K[o.k]){ b.wat = mkDingWat(o); if (o.dx) b.dx = o.dx; if (Number.isFinite(o.hg)) b.hg = o.hg; if (o.f) b.f = true; }
 
              if (o.k === 'gevel'){ b.id = o.id; b.hoog = mkGevelHoog(o); if (o.f) b.f = true; if (mkGevelSoort(o)) b.soort = o.soort; if (GORDIJN.namen.includes(o.gordijn)) b.gordijn = o.gordijn; mkAccentNaar(o, b); }   // het id blijft: een galerij of trap wijst ernaar
              if (o.k === 'galerij'){ b.van = o.van; b.tot = o.tot != null ? o.tot : o.van; b.niveau = mkGalNiveau(o); if (o.meer && (o.meer[0] || o.meer[1])) b.meer = [o.meer[0] || 0, o.meer[1] || 0]; }
@@ -93900,6 +94067,8 @@ function mkUitJSON(o){
     if (q.k === 'boog' && q.naar && q.naar.c != null) b._naar = { c:q.naar.c|0, r:q.naar.r|0 };
     if (q.k === 'huisdeur' && typeof q.gevel === 'string' && q.gevel) b.gevel = q.gevel.slice(0, 12);
     if (q.k === 'ladder' && q.f) b.f = true;
+    if (q.k === 'kamerdiep'){ b.soort = Object.prototype.hasOwnProperty.call(MK_DIEP_SOORT, q.soort) ? q.soort : 'stad'; if (q.licht === 'avond' || q.licht === 'schemer') b.licht = q.licht; }
+    if (Object.prototype.hasOwnProperty.call(MK_DING_K, q.k)){ b.wat = mkDingWat(q); if (Number(q.dx)) b.dx = Math.max(-1, Math.min(1, Number(q.dx))); if (q.hg != null && Number.isFinite(Number(q.hg))) b.hg = Math.max(0, Math.min(2, Number(q.hg))); if (q.f) b.f = true; }
 
     if (q.k === 'gevel'){ b.id = typeof q.id === 'string' ? q.id.slice(0, 12) : null; b.hoog = mkGevelHoog(q); if (q.f) b.f = true; if (mkGevelSoort(q)) b.soort = q.soort; if (GORDIJN.namen.includes(q.gordijn)) b.gordijn = q.gordijn; mkAccentNaar(q, b); }   // een dubbel of leeg id herstelt mkStadHeel
     const meerKlem = v => Math.max(0, Math.min(4, Number(v) || 0));
@@ -94042,7 +94211,11 @@ function mkNaarLevel(opt){
   for (const o of MK.objects){ if (kamerVan(o.c, o.r)) continue; const [l, rr] = lr(o.c); buitenL = Math.min(buitenL, l); buitenR = Math.max(buitenR, rr);
     if (o.doel){ const [dl, dr] = lr(o.doel.c); buitenL = Math.min(buitenL, dl); buitenR = Math.max(buitenR, dr); } }
   { let kr = Math.round(Math.min(buitenL, lr(startCol)[0], lr(eindCol)[0]) - MK_BINNEN_VER);
-    for (const k of kamers){ k.rx = kr; k.lx = kr - (k.c1 - k.c0 + 1) * MK_CEL_PX; k.dx = kr - lr(k.c1)[1]; k.ramen = []; k.palen = []; k.ladders = []; k.bogen = []; kr = k.lx - MK_BINNEN_STAP; } }
+    for (const k of kamers){ k.rx = kr; k.lx = kr - (k.c1 - k.c0 + 1) * MK_CEL_PX; k.dx = kr - lr(k.c1)[1]; k.ramen = []; k.palen = []; k.ladders = []; k.bogen = [];
+      // een kamer met diepte: zijn breedte hangt van het scherm af (kamerMaten), dus hou links genoeg ruimte; dx zet het midden goed voor een laptop
+      const D = mkDiepInhoud(k); k.diep = D;
+      if (D){ const h = KAMER.half[D.soort], hr = (D.soort === 'stad' ? D.breed / 2 : 0) + h[D.uit.rechts ? 0 : 1]; k.lx = Math.round(kr - (D.breed + 100) * MK_DIEP_U); k.dx = kr - hr * MK_DIEP_U - (lr(k.c0)[0] + lr(k.c1)[1]) / 2; }
+      kr = k.lx - MK_BINNEN_STAP - (D ? D.breed * 4 : 0); } }
   const dxVan = (c, r) => { const k = kamerVan(c, r); return k ? k.dx : 0; };
   // keien: elke kei-cel (L, "Kei (laag obstakel)") wordt een kei om op te springen op het midden van zijn cel, op
   // de vloer die daar is (het spel zet een kei op het terrein). Voor slangen en panters een schuilplek (regel 7).
@@ -94109,6 +94282,7 @@ function mkNaarLevel(opt){
   // strook, een zwever met look hout zoals in Stad 7; een vaste rij direct boven de kamer is het plafond. De kamer onthoudt zijn vloeren
   // (in de strook) voor de vijanden erop (vloer) en de ladders.
   for (const k of kamers){
+    if (k.diep){ k.vloeren = []; continue; }       // een kamer met diepte heeft nog geen verdiepingen
     k.vloeren = mkKamerVloeren(k).map(v => { const [l, r] = spanLR(v.c0, v.c1 - 1), lucht = (gR - (v.r + 1)) * MK_CEL_EENH;
       const e = { r: Math.round(r + k.dx), l: Math.round(l + k.dx), h: v.h, onder: Math.round(Math.max(0, lucht)), look: 'hout' }; zwevers.push(e); return e; });
   }
@@ -94458,15 +94632,16 @@ function mkNaarLevel(opt){
     const kx = (k, o) => { const [l, r2] = lr(o.c); return Math.round((l + r2) / 2) + k.dx; };
     for (const o of MK.objects){
       if (!MK_BINNEN_K.has(o.k)) continue;
-      const k = kamerVan(o.c, o.r); if (!k) continue;            // buiten een kamer doet een stuk niets (mkControle meldt het)
+      const k = kamerVan(o.c, o.r); if (!k || k.diep) continue;  // (een kamer met diepte: mkDiepNaar) buiten een kamer doet een stuk niets (mkControle meldt het)
       const x = kx(k, o);
       if (o.k === 'raam') k.ramen.push({ x, h: Math.round((gR - o.r - 0.5) * MK_CEL_EENH) });
       else if (o.k === 'paal') k.palen.push({ x, h: Math.round(mkKamerVloer(k, o.c, o.r)) });
       else if (o.k === 'ladder'){ const m = mkLadderMaat(o, k); if (m) k.ladders.push({ x: Math.round(x + m.dx * MK_CEL_PX), van: Math.round(m.van), naar: Math.round(m.naar), ...(o.f ? { f: true } : {}) }); }
-      else if (o.k === 'boog'){ const d = mkBoogDoel(o), kd = d && kamerVan(d.c, d.r); if (kd) k.bogen.push({ x, naar: kx(kd, d) }); }
+      else if (o.k === 'boog'){ const d = mkBoogDoel(o), kd = d && kamerVan(d.c, d.r); if (kd && !kd.diep) k.bogen.push({ x, naar: kx(kd, d) }); }
       else if (o.k === 'huisdeur' && k.deur === undefined){ k.deur = x; k.gevelId = o.gevel; }   // de eerste deur telt (mkControle meldt een tweede)
     }
     for (const k of kamers){
+      if (k.diep){ binnen.push({ gevel: null, r: k.rx, l: k.lx, kamer: mkDiepNaar(k, kamers, gevelIdx) }); continue; }
       const g = k.gevelId != null && gevelIdx[k.gevelId] != null ? gevelIdx[k.gevelId] : null;
       const e = { gevel: g, r: k.rx, l: k.lx };
       if (g !== null) e.deur = k.deur;
@@ -94859,7 +95034,20 @@ function mkControle(){
   for (const k of kamers){
     const stukken = MK.objects.filter(o => MK_BINNEN_K.has(o.k) && kamerVan(o.c, o.r) === k), kol = ' (kolom ' + k.c0 + ' tot ' + k.c1 + ')';
     if (k.r1 !== gR - 1) meld('fout', k.naam + kol + ' staat niet op de grondlijn: de onderste rij Binnen-cellen hoort net boven de grondlijn, want de vloer van de kamer is de grond. Nu hangt de kamer ' + (gR - 1 - k.r1) + ' cel' + (gR - 1 - k.r1 === 1 ? '' : 'len') + ' in de lucht.', k.c0, k.r1);
-    if (k.c1 - k.c0 + 1 < MK_KAMER_BREED) meld('letop', k.naam + kol + ' is maar ' + (k.c1 - k.c0 + 1) + ' cellen breed: op een laptop is het beeld ongeveer ' + MK_KAMER_BREED + ' cellen breed, dus je ziet de straat naast de kamer. Maak hem breder (de huizen van Stad 7 zijn 15 cellen).', k.c0, k.r1);
+    const diep = mkDiepInhoud(k);
+    if (diep){
+      const nb = k.c1 - k.c0 + 1;
+      if (diep.soort === 'stad' && nb < 5) meld('letop', k.naam + kol + ' is maar ' + nb + ' cellen breed: een kamer met diepte heeft er minstens 5 nodig, anders past de deur of het raam er niet in.', k.c0, k.r1);
+      if (diep.soort !== 'stad' && (nb < 8 || nb > 11)) meld('info', k.naam + kol + ' is een hut: die heeft in het spel een vaste maat van ongeveer 9 cellen, hoe breed je hem ook tekent.', k.c0, k.r1);
+      for (const o of diep.dubbel) meld('fout', 'Een tweede uitgang op dezelfde plek in ' + k.naam.toLowerCase() + ' (kolom ' + o.c + '): links, rechts en in het midden kan er een; deze doet niets.', o.c, o.r);
+      for (const o of MK.objects) if (kamerVan(o.c, o.r) === k){
+        if (o.k === 'ladder' || o.k === 'paal') meld('letop', MK_TYPES.find(q => q.id === o.k).naam + ' op kolom ' + o.c + ' doet niets in een kamer met diepte: die heeft nog geen verdiepingen.', o.c, o.r);
+        if (o.k === 'boog'){ const d = mkBoogDoel(o), kd = d && kamerVan(d.c, d.r); if (kd && !mkDiepVan(kd)) meld('fout', 'Boog op kolom ' + o.c + ' voert naar een vlakke kamer (' + kd.naam.toLowerCase() + '): maak die ook diep, anders werkt de boog niet.', o.c, o.r); }
+        if (o.k === 'kamerdiep' && o !== mkDiepVan(k)) meld('letop', k.naam + ' is al diep: de tweede op kolom ' + o.c + ' doet niets.', o.c, o.r);
+      }
+      if (mkKamerVloeren(k).some(v => !(k.plafond && v.r === k.r0))) meld('letop', k.naam + kol + ' heeft een vloer erin: een kamer met diepte heeft nog geen verdiepingen, dus die vloer komt er niet.', k.c0, k.r1);
+    }
+    else if (k.c1 - k.c0 + 1 < MK_KAMER_BREED) meld('letop', k.naam + kol + ' is maar ' + (k.c1 - k.c0 + 1) + ' cellen breed: op een laptop is het beeld ongeveer ' + MK_KAMER_BREED + ' cellen breed, dus je ziet de straat naast de kamer. Maak hem breder (de huizen van Stad 7 zijn 15 cellen).', k.c0, k.r1);
     const deuren = stukken.filter(o => o.k === 'huisdeur'), bogen = stukken.filter(o => o.k === 'boog');
     if (!deuren.length && !bogen.length) meld('letop', k.naam + kol + ' heeft geen deur naar buiten en geen boog: je komt er niet in. Zet er een Deur naar buiten in en kies het huis.', k.c0, k.r1);
     if (deuren.length > 1) meld('fout', k.naam + ' heeft ' + deuren.length + ' deuren naar buiten; alleen de eerste telt. Haal de andere weg.', deuren[1].c, deuren[1].r);
@@ -94868,6 +95056,12 @@ function mkControle(){
   }
   const gevelDeur = {};
   for (const o of MK.objects){
+    if (o.k === 'kamerdiep' || MK_DING_K[o.k]){
+      const k = kamerVan(o.c, o.r), nm = (o.k === 'kamerdiep' ? 'Maak de kamer diep' : MK_DING_NAAM[mkDingWat(o)]) + ' op kolom ' + o.c;
+      if (!k) meld('letop', nm + ' staat niet in een kamer: schilder er Binnen-cellen omheen (Terrein, Stad), anders doet het in de Test niets.', o.c, o.r);
+      else if (!mkDiepVan(k)) meld('letop', nm + ' staat in een vlakke kamer: zet er Maak de kamer diep in, anders doet het niets.', o.c, o.r);
+      continue;
+    }
     if (!MK_BINNEN_K.has(o.k)) continue;
     const t = MK_TYPES.find(q => q.id === o.k), nm = t.naam + ' op kolom ' + o.c, k = kamerVan(o.c, o.r);
     if (!k){ meld('letop', nm + ' staat niet in een kamer: schilder er Binnen-cellen omheen (Terrein, Stad), anders doet het in de Test niets.', o.c, o.r); continue; }
@@ -94883,6 +95077,7 @@ function mkControle(){
       if (!d) meld('fout', nm + ' voert nergens heen: kies bij Naar boog een boog in een andere kamer (of zet het daar).', o.c, o.r);
       else if (!kd) meld('fout', nm + ' voert naar een boog op kolom ' + d.c + ' die niet in een kamer staat.', o.c, o.r);
     }
+    else if (mkDiepVan(k)) continue;               // (ladder en paal in een diepe kamer: hierboven gemeld)
     else if (o.k === 'ladder'){
       const m = mkLadderMaat(o, k);
       if (!m) meld('fout', nm + ' heeft geen vloer boven zich: schilder een rij Vloer: hout hoger in ' + k.naam.toLowerCase() + ', anders komt er geen ladder.', o.c, o.r);
@@ -95080,6 +95275,7 @@ function mkSpiegel(){                     // het klembord spiegelen: links wordt
   // onthoud dus eerst naar welk voorwerp hij wees, en schrijf de plek daarna opnieuw
   for (const o of k.objects) if (o.rijsRel) o._rijsDoel = k.objects.find(q => q.k === 'rijzer' && q.dc === o.rijsRel.dc && q.dr === o.rijsRel.dr) || null;
   for (const o of k.objects){ o.dc = f(o.dc); if (o.doel) o.doel.dc = f(o.doel.dc); if (o.platRel) o.platRel.dc = f(o.platRel.dc); if (o.poortRel) o.poortRel.dc = f(o.poortRel.dc); if (o.naarRel) o.naarRel.dc = f(o.naarRel.dc); if (o.k === 'ladder') o.f = !o.f || undefined;
+    if (MK_DING_K[o.k]){ o.f = !o.f || undefined; if (o.dx) o.dx = -o.dx; }
     if (o.k === 'poort'){ o.f = !o.f || undefined;                      // een poort kijkt de andere kant op, net als zijn rotswand en regiepunt
       if (o.wand) o.wandF = !o.wandF || undefined; if (o.wandX) o.wandX = -o.wandX; if (o.bijDc != null) o.bijDc = f(o.bijDc); }
     // een rijzer van even breedte ligt met zijn ankercel links van het midden (mkRijsCellen): gespiegeld schuift het anker een cel naar links
