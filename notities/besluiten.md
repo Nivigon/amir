@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 22-12-2026 | De vuurspuwer (Amir met een fakkel) komt eerst als ruwe proef in de sandbox, op de frames van de stokken: F tikken is de fakkel, F vasthouden de Blast (verder dan een slag, altijd korter dan de worp), sprint en F embers, in de lucht F de backjump met een vuurmuur, C drinken | Tom vindt hem als concept leuk maar twijfelt of hij lekker speelt: eerst voelen, dan pas frames | notities/vuurspuwer.md |
 | 22-12-2026 | Andre is een baas en wordt 1,3 keer zo groot: 1,56 Amir (vervangt 1,2); zijn vaart groeit mee. Zijn lijf is nu in elke animatie even groot gebakken, met schild en mace op hun eigen maat (vervangt de losse 1,13 voor `renA`) | Vraag van Tom: de animaties nalopen of ze even groot zijn, en "het is een baas". Dat de vaart meegroeit koos Claude, anders glijden zijn voeten | notities/andre.md |
 | 22-12-2026 | In een kamer met diepte is de zoom gelijk aan buiten (`level.view`) | Tom: verder ingezoomd dan buiten is echt een nadeel | notities/kamers.md |
 | 22-12-2026 | Binnenruimtes krijgen diepte met platte lagen zoals buiten: deuren op de looplijn van Amir of aan het eind van de kamer, de wand ernaast verder weg; op de savanne houdt de kamer de vorm van de hut (koepel, rieten dak). Eerst als proef in Stad 23 | Tom miste binnen de diepte die de savanne en Ishmul wel hebben; een heel diepe kamer voelde te groot | notities/kamers.md |

@@ -1,0 +1,50 @@
+# De vuurspuwer
+
+Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een ruwe proef in de sandbox** (22-12-2026), om te
+voelen of hij lekker speelt voordat er echte frames komen. Nog geen naam, geen tribe, geen talents en niet in Multiplayer.
+
+Aanzetten: Sandbox, tabblad Speer en spullen, de knop **Vuurspuwer** naast die van de stokken (`sbVuur`). De stokken gaan vanzelf mee aan
+en uit, want de fakkel is de voorste stok met een getekende vlam op de punt. Code: de kop "de vuurspuwer", alles onder `VS`
+en `vs...`. Proefrit: `node tools/vuurspuwer_test.js [map]`.
+
+## Het idee
+- De speer is afstand en precisie, de stokken zijn blijven staan en blokken, de vuurspuwer is **bewegen terwijl het vuur het
+  werk doet**. Middenafstand is van hem; ver weg heeft hij niets.
+- Alles met vuur zit op een knop (F of spatie): wat eruit komt hangt af van wat je doet.
+
+## Besturing
+
+| toets | actie | kost |
+| --- | --- | --- |
+| F tikken | de fakkelslag: de slag van de stokken (een halve), zonder slag 2 omdat die met de andere hand slaat | niets |
+| F vasthouden en loslaten | de Blast: een stap erin, een kegel vuur, en een stukje terug | 1 slok, vol geladen (0,8 s) 2 |
+| Shift rennen en F (vasthouden mag) | embers op de grond, die na 0,8 s ploffen | 1 slok per 3 |
+| in de lucht F | de backjump: het vuur blaast hem naar achteren, en laat een vuurmuur achter | 2 slokken |
+| bukken en F | de lage slag van de stokken | niets |
+| C vasthouden | drinken, kan lopend; een treffer onderbreekt het | vult 3 slokken in 0,8 s |
+
+Laden kan alleen langzaam lopend (`laadLoop`). Rollen breekt het terugschuiven van de Blast af, niet het spuwen zelf.
+Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijand binnen 5 Amir drinkt hij vanzelf bij.
+
+## Hoe het werkt
+- **De maten** staan bovenin `VS`, in Amir en seconden. De Blast haalt 2,5 Amir en vol geladen 3,5: altijd korter dan de worp
+  van de speer. Binnen 0,8 Amir doet hij de helft, voorbij 60% van het bereik een kwart meer.
+- **Raken**: `vsKegel` kijkt welke vijanden het front van het vuur bereikt, `vsRaak` roept de gewone hit-functie van de soort
+  aan (`islotRaak`) met `vsSchade` als schade (gelezen in `fcHalf`). Vuur gaat door de dekking van een bandiet en langs kooi
+  en zweep. Alleen het schild van de schildbandiet houdt het tegen (als een pijl, zodat er geen executie start).
+- **Branden** (`vsBrandt`): 3 tikken van een kwart, stapelt niet, en springt een keer over op wie de brandende vijand raakt.
+  Een tik gaat rechtstreeks van zijn levens af, anders zette de hit-functie hem elke tik stil.
+- **De vuurmuur** gebruikt het tegenhouden van de mierenmuur (`islotMuurWeer`, gedeeld met Jar o' Fire Ants): vijanden komen er
+  niet over, wie erin staat brandt. Projectielen vliegen eroverheen.
+- **Embers** die door een Blast of backjump geraakt worden ploffen meteen en groter (`ember.groot`).
+- **Het beeld**: deeltjes in vier lagen (donkere rand, rood, oranje, kern), zodat ze samen een cartoonvorm worden. `VS.punt` is
+  de punt van de voorste stok per frame, uit `karakters/amir/stokken/bron/stokhoeken.json`. Stil staat hij in een blokframe
+  (`vsPose`); `vsPoseSchuif` houdt zijn voeten onder zijn lijf.
+- **Het geluid** is ruis door een filter (`vsKlank`), nog geen opname.
+
+## Nog niet
+- Bazen branden niet; Reinier krijgt van elke spuw een gewone treffer, de andere bazen alleen de fakkelslag.
+- Een muur of huis tussen jou en de vijand houdt de spuw nog niet tegen.
+- Eigen frames (een fakkel in plaats van twee stokken, bolle wangen, het drinken) en geluiden: pas als de kit goed voelt.
+- Ideeën voor later: **Douse** (gebukt F vasthouden: nat spugen zonder vuur, daarna met de fakkel aansteken), **Fire Eater**
+  (vuur ophappen, dan een Dragon Breath), upgrades op de kalebas (olie, peper, een vierde slok) en op de fakkel.

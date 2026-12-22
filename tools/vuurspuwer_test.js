@@ -1,0 +1,59 @@
+// Proefrit voor de vuurspuwer (VS) in de sandbox: elke actie met de echte toetsen, met een vijand erbij, en kijken of hij
+// doet wat hij moet doen. node tools/vuurspuwer_test.js [map voor de afdrukken]
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null;
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => {
+  fs.readFile(path.join(ROOT, decodeURIComponent(q.url.split('?')[0])), (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(q.url.split('?')[0])] || 'application/octet-stream' }); r.end(d); });
+}).listen(0, async () => {
+  const browser = await chromium.launch(), fouten = new Set(), v = {};
+  let mis = 0;
+  const rit = async deel => {                       // twee delen naast elkaar, elk in zijn eigen venster
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+  page.on('pageerror', e => fouten.add('fout: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') fouten.add('console: ' + m.text()); });
+  page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.waitForFunction(() => typeof startSandbox === 'function'); await page.waitForTimeout(1500);
+  await page.evaluate(() => startSandbox());
+  await page.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 }); await page.waitForTimeout(1000);
+  await page.evaluate(() => { document.getElementById('sbvuur').click(); sandboxEl.style.display = 'none'; });
+  await page.waitForFunction(() => imgReady(stokBank.slag[8]) && imgReady(stokBank.blok[5]) && imgReady(stokBank.stapslag[27]) && imgReady(stokBank.springen[2])); await page.waitForTimeout(400);
+  const K = page.keyboard, wacht = ms => page.waitForTimeout(ms);
+  let n = deel * 20;
+  const foto = async naam => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, String(n++).padStart(2, '0') + '_' + naam + '.png') }); } };
+  // schoon veld, een vijand op ver Amir links van hem die stilstaat; ver null: geen
+  const zet = (soort, ver, mond = 3) => page.evaluate(([soort, ver, mond]) => {
+    for (const q of MPC_LIJSTEN) q.l().length = 0;
+    vsReset(); vsMond = mond; world = 0; facing = -1; invuln = 0; atkCooldown = 0; hits = 0;
+    if (ver != null){ sbSpawn(soort, -1, -ver * islotA()); const o = islotVijanden()[0][1]; o.x = -ver * islotA(); if (soort === 'hyena1'){ o.state = 'loer'; } o.hp = o.maxHp = 3; o.rust = 99; window.doel = o; window.vast = o.x; }
+  }, [soort, ver, mond]);
+  const kijk = () => page.evaluate(() => ({ mond: +vsMond.toFixed(2), hp: window.doel ? +(+doel.hp).toFixed(2) : null, brandt: vsBrandt.length, x: +(world / islotA()).toFixed(2), embers: vsEmbers.length, muren: vsMuren.length }));
+  const eis = (naam, ok) => { v[naam].ok = !!ok; if (!ok) mis++; };
+  if (deel === 0){
+  await zet('bandiet', null); await wacht(300); await foto('staan');
+  await K.down('ArrowLeft'); await wacht(500); await foto('rennen'); await K.up('ArrowLeft');
+  await zet('bandiet', 0.9); await K.press('f', { delay: 40 }); await wacht(330); await foto('fakkelslag'); await wacht(500); v.slag = await kijk(); eis('slag', v.slag.hp < 3 && v.slag.mond === 3);
+  await zet('bandiet', 1.8); await K.down('f'); await wacht(350); await foto('laden'); await K.up('f'); await wacht(130); await foto('blast_a'); await wacht(110); await foto('blast_b'); await wacht(500); v.blast = await kijk(); eis('blast', v.blast.hp < 3 && v.blast.brandt === 1 && Math.abs(v.blast.mond - 2) < 0.01);
+  await wacht(2600); v.gebrand = await kijk(); eis('gebrand', v.gebrand.hp < v.blast.hp && v.gebrand.brandt === 0);
+  await zet('bandiet', 3.6); await K.down('f'); await wacht(300); await K.up('f'); await wacht(500); v.kortMist = await kijk(); eis('kortMist', v.kortMist.hp === 3);
+  await zet('bandiet', 3.3); await K.down('f'); await wacht(1000); await foto('vol'); await K.up('f'); await wacht(230); await foto('blast_vol'); await wacht(400); v.vol = await kijk(); eis('vol', v.vol.hp < 2 && Math.abs(v.vol.mond - 1) < 0.01);
+  return; }
+  await zet('bandiet', null, 0); await K.down('f'); await wacht(350); await K.up('f'); await wacht(120); await foto('leeg'); v.leeg = await kijk(); eis('leeg', v.leeg.mond === 0);
+  await K.down('c'); await wacht(400); await foto('drinken'); await wacht(600); await K.up('c'); v.drinken = await kijk(); eis('drinken', v.drinken.mond === 3);
+  await zet('bandiet', null); await K.down('Shift'); await K.down('ArrowLeft'); await wacht(200); await K.down('f'); await wacht(560); await foto('embers'); v.embers = await kijk(); await K.up('f'); await wacht(450); await foto('embers_pof'); await K.up('ArrowLeft'); await K.up('Shift'); eis('embers', v.embers.embers >= 3 && v.embers.mond < 2.1);
+  await zet('bandiet', 1.2); await K.press('ArrowUp'); await wacht(240); await K.press('f'); await wacht(120); await foto('backjump_a'); await wacht(200); await foto('backjump_b'); await wacht(700); await foto('muur'); v.backjump = await kijk(); eis('backjump', v.backjump.x > 0.8 && v.backjump.muren === 1 && v.backjump.hp < 3 && Math.abs(v.backjump.mond - 1) < 0.01);
+  await zet('bandiet', 3); await page.evaluate(() => { doel.rust = 0; doel.hp = 50; const x = -1.2 * islotA(); vsMuren.push({ x, h: 0, t: 0.3, lNu: x, rNu: x }); }); 
+  let dichtst = 99; for (let i = 0; i < 24; i++){ await wacht(100); dichtst = Math.min(dichtst, await page.evaluate(() => (vsMuren.length ? -doel.x / islotA() : 99))); } await foto('muur_houdt'); v.muurHoudt = { dichtst: +dichtst.toFixed(2) }; eis('muurHoudt', dichtst > 1.1);
+  for (const s of ['scorp', 'hyena1', 'kooiman', 'zweepman', 'kruisboogbandiet', 'schildman']){
+    try { await zet(s, 1.8); } catch (e){ v[s] = 'niet te plaatsen'; continue; }
+    await K.down('f'); await wacht(300); await K.up('f'); await wacht(500); v[s] = { ...(await kijk()), schild: await page.evaluate(() => doel.schild), leeft: await page.evaluate(() => mpcLeeft(doel)) };
+  }
+  await page.evaluate(() => document.getElementById('sbvuur').click()); v.uit = await page.evaluate(() => ({ stokken: STOK_AAN, vuur: sbVuur })); eis('uit', !v.uit.stokken && !v.uit.vuur);
+  };
+  await Promise.all([rit(0), rit(1)]);
+  for (const k in v) console.log(k.padEnd(10), JSON.stringify(v[k]));
+  console.log(fouten.size ? [...fouten].join('\n') : 'geen fouten in de console'); console.log(mis ? mis + ' MIS' : 'alles goed');
+  await browser.close(); srv.close(); process.exit(mis || fouten.size ? 1 : 0);
+});

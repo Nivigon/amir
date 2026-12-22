@@ -3135,6 +3135,7 @@
         <button id="sbzonterug" title="Kandidaat-talent: bij het losbarsten na de trance komt de helft van de schade uit de trance terug (STRAAL.talent.terug)">Trance: schade terug</button>
         <button id="sbzonbarst" title="Kandidaat-talent: het losbarsten na de trance slaat alles om Amir heen weg (STRAAL.talent.uitbarst)">Trance: uitbarsting</button>
         <button id="sbstokken" title="Amir vecht met twee stokken in plaats van de speer: spatie of F slaat, C vasthouden blokt (de stokken gekruist), en slaan tijdens of vlak na het blok is de draaislag (de counter). Zie STOK">Stokken: uit</button>
+        <button id="sbvuur" title="Een ruwe proef: Amir als vuurspuwer (VS). F tikken slaat met de fakkel, F vasthouden en loslaten is de Blast (langer is sterker en iets verder), F in de sprint laat embers achter, F in de lucht is de backjump met een vuurmuur, C vasthouden is drinken. Zet de stokken aan">Vuurspuwer: uit</button>
         <button id="sbschildamir" title="Amir krijgt een schild: houd C vast (op een telefoon de schildknop) en het gaat omhoog. Het vangt alles van voren: bouten blijven erin steken, de speer van de schildbandiet duwt je terug. Til je het net voor de klap op, dan is het de parade: een bout kaatst terug en de schildbandiet wankelt">Schild: uit</button>
         <span class="hint">Houd C vast. Net op tijd optillen is de parade</span>
       </div>
@@ -25944,7 +25945,7 @@ function fcRondNu(){ return atkCombo && (fcSoort === 'rond' || fcSoort === 'krac
 // Wide Circle en rondom: de slag raakt iedereen in de zone een keer (slagEen)
 function fcBreedNu(){ return atkCombo && (fcSoort === 'breed' || fcRondNu()); }
 // Crushing Circle: een halve treffer bovenop de ene (min: daar gaat hij niet onder, voor de zweepman met zijn arm)
-function fcHalf(s, min){ prooiExtra(s, min); wondOpen(s, min); if (gkRaak && !gifTikNu){ gkSchadeOp(s, min); return; } if (atkCombo && fcKracht() && steekLive() && !gifTikNu) s.hp = Math.max(min === undefined ? -1 : min, s.hp - 0.5); }
+function fcHalf(s, min){ if (vsSchade !== null){ s.hp = Math.max(min === undefined ? -1 : min, s.hp + 1 - vsSchade); return; } prooiExtra(s, min); wondOpen(s, min); if (gkRaak && !gifTikNu){ gkSchadeOp(s, min); return; } if (atkCombo && fcKracht() && steekLive() && !gifTikNu) s.hp = Math.max(min === undefined ? -1 : min, s.hp - 0.5); }
 // De draaislag raakt deze vijand: zet swingUsed (dan raakt hij verder niemand), behalve bij de duw en Wide Circle, die
 // iedereen een keer raken. Geeft false als Wide Circle hem in deze slag al raakte.
 function slagEen(s){
@@ -26363,7 +26364,7 @@ function stokBegin(counter, vervolg){
   stokStapK = counter ? 0 : (vervolg ? STOK.stap.vervolg : 1);   // de stap hoort bij de gewone slag
   const vorige = atkStok, vorigF = stokFrameIdx(vorige, atkFrame);   // een gebufferde slag na de stapslag is slag 2 (STOK.slag2)
   atkStok = counter ? 'draaislag' : (!vervolg && STOK.stapslag.aan && stokBank && stokBank.stapslag) ? 'stapslag'
-    : (vervolg && vorige === 'stapslag' && STOK.slag2.aan && stokBank && stokBank.slag2) ? 'slag2' : 'slag';
+    : (vervolg && vorige === 'stapslag' && STOK.slag2.aan && !vsAan() && stokBank && stokBank.slag2) ? 'slag2' : 'slag';
   if (vervolg && vorige) stokAnker(vorige, vorigF, atkStok, stokFrameIdx(atkStok, 0));   // de voeten blijven staan bij de overgang
   atkFrame = 0; atkAcc = 0; swingUsed = false; atkMes = false; atkCombo = false; comboBuf = false;
   stokBlok.f = -1; stokBlok.venster = 0;
@@ -28042,7 +28043,7 @@ function stokBlokStap(dt){
   if (!stokAan()){ stokBlok.f = -1; return; }
   if (stokBlok.venster > 0) stokBlok.venster = Math.max(0, stokBlok.venster - dt);
   const B = stokBlok, n = STOK.sets.blok;
-  const cVast = !!(keys['c'] || keys['C']);
+  const cVast = !!(keys['c'] || keys['C']) && !vsAan();   // de vuurspuwer drinkt op C (VS)
   if (cVast && ((atkStok === 'slag' && atkFrame >= STOK.annuleer) || ((atkStok === 'stapslag' || atkStok === 'slag2') && atkFrame >= STOK[atkStok].annuleer)) && onGround && !dead && hurt <= 0){   // het blok breekt het herstel af
     if (atkStok !== 'slag') stokAnker(atkStok, stokFrameIdx(atkStok, atkFrame), 'blok', 0);
     atkStok = null; atkFrame = -1; atkAcc = 0; atkCooldown = 0; stokBuf = false;
@@ -28113,6 +28114,8 @@ function stokBeeld(attacking, moving, frame){
     stokSetNu = atkStok; stokFrameNu = Math.min(B[atkStok].length - 1, f); return stokUitBank(atkStok, stokFrameNu);
   }
   if (stokBlok.f >= 0){ stokSetNu = 'blok'; stokFrameNu = Math.min(B.blok.length - 1, stokBlok.f); return stokUitBank('blok', stokFrameNu); }
+  const vp = vsPose(moving);                         // de vuurspuwer: de fakkel voor zich, en de spuwhouding (VS)
+  if (vp){ stokIdleT = 0; stokSetNu = vp[0]; stokFrameNu = vp[1]; return stokUitBank(vp[0], vp[1]); }
   // de idle: na STOK.idle.wacht seconden stil legt hij de stokken op zijn schouders en ademt (ook met de winkelstokken)
   const I = STOK.idle, Bi = B.idle;
   if (!moving && Bi && stokIdleT >= I.wacht && imgReady(Bi[0]) && !kovuAan()){   // Kovu heeft (nog) geen idle op de schouders
@@ -28198,6 +28201,349 @@ function stokTreffer(s, wx, h, sx, deel){
       if (atkStok === 'stapslag') s.knock = (s.x < playerX() ? -1 : 1) * STOK.stapslag.knock;   // de stap duwt hem terug, net genoeg dat de tweede slag hem nog raakt
       else { s.stokReeks = 0; s.rust = R.naRust; }   // de laatste van de reeks: de gewone dekking die hitBandiet zette
       if (s.stokStun > 0) stokRandDuw(s);            // blok, counter (stun), slag: aan de rand van een ravijn slaat hij erin (STOK_RAND)
+    }
+  }
+}
+// ---- de vuurspuwer: Amir met een fakkel en een mond vol drank (een ruwe proef in de sandbox) ----
+// De sandboxknop Vuurspuwer. Alles met vuur zit op de aanvalsknop: tikken is de fakkelslag (de slag van de stokken),
+// vasthouden en loslaten de Blast, in de sprint embers, in de lucht de backjump. C is drinken. De frames zijn die van de
+// stokken met een vlam op de punt, het vuur is getekend; echte frames komen pas als de kit goed voelt.
+// Alleen in de sandbox, niet in Multiplayer. Zie notities/vuurspuwer.md. Maten in Amir, tijden in seconden.
+const VS = {
+  mond: 3,                                         // zoveel slokken passen erin
+  tik: 0.2, vol: 0.8,                              // korter dan tik is de fakkelslag; vanaf vol is het de sterke Blast
+  // de Blast, kort en vol geladen. dicht: binnen zoveel Amir maar dichtK van de schade; punt: vanaf dit deel van het bereik puntK
+  blast: { kort: { kost: 1, ver: 2.5, schade: 0.75, knock: 520 }, vol: { kost: 2, ver: 3.5, schade: 1.25, knock: 820 },
+           dicht: 0.8, dichtK: 0.5, punt: 0.6, puntK: 1.25,
+           stapT: 0.1, stap: 0.4, los: 0.08, spuwT: 0.24, terug: 0.22, eind: 0.52 },   // de stap erin, dan spuwen, en een stukje terug
+  ember: { per: 3, tussen: 0.16, lont: 0.8, straal: 0.75, schade: 0.5, groot: 1.5, max: 12 },   // per: zoveel uit een slok; groot: door vuur aangestoken
+  sprong: { kost: 2, op: 0.72, v: 760, ver: 2.2, schade: 0.75, knock: 700, muur: 0.9 },        // muur: zo ver voor hem
+  muur: { duur: 3, breed: 0.5 },
+  brand: { tikken: 3, tussen: 0.7, schade: 0.25, over: 0.4 },                                   // over: zo dichtbij springt het over op een ander
+  drink: { duur: 0.8, loop: 0.55 },                // de hele mond in duur; loop: zo hard loopt hij intussen
+  rust: { wacht: 3, per: 2, ver: 5 },              // vanzelf bijvullen: zo lang geen vuur en geen vijand binnen ver, dan een slok per per
+  laadLoop: 0.45,
+  kleur: ['#2b1009', '#d8370f', '#ff8a1c', '#ffe887'], maat: [1, 0.86, 0.6, 0.32],               // de rand, rood, oranje en de kern
+  // de punt van de voorste stok per frame (uit bron/stokhoeken.json): daar brandt de vlam
+  punt: {
+    rennen: [[363,101],[360,104],[370,116],[372,133],[373,122],[375,114],[370,107],[361,110],[379,140],[377,132],[372,117],[369,112]],
+    springen: [[261,377],[337,387],[311,344],[257,335],[244,290],[248,293],[341,362]],
+    bukken: [[248,389],[234,389],[234,384],[266,372],[287,367],[303,368],[205,356],[169,342],[141,272],[170,209],[215,179],[215,179]],
+    sluipen: [[348,314],[346,308],[341,308],[335,302],[335,302],[335,299],[341,318],[348,311],[352,317],[354,311],[357,308],[357,308],[352,312],[354,312],[352,316],[348,312],[342,311],[341,308],[341,308],[338,302],[335,302],[335,299],[341,318],[348,311],[354,311],[354,311],[354,311],[352,312]],
+    blok: [[94,160],[107,129],[128,107],[145,100],[153,99],[154,99],[154,99],[177,93],[229,87],[285,90],[309,93],[309,94],[309,93]],
+    slag: [[291,85],[284,87],[362,8],[434,74],[395,66],[305,47],[186,73],[125,114],[120,120],[119,120],[119,120],[144,123],[168,135],[258,138],[278,138],[273,97],[285,90],[291,85]],
+    stapslag: [[275,87],[269,82],[261,76],[255,71],[250,64],[245,59],[241,54],[239,57],[239,60],[238,65],[238,68],[237,72],[234,77],[227,80],[216,83],[234,55],[255,28],[400,15],[450,104],[432,133],[402,113],[361,68],[285,17],[185,6],[89,51],[36,114],[17,171],[15,187]],
+    laag: [[301,176],[317,163],[331,151],[345,140],[359,130],[379,137],[392,146],[402,158],[408,169],[410,194],[365,114],[334,94],[290,76],[232,74],[172,87],[114,120],[78,179],[58,234],[55,286],[61,328],[74,361],[85,382],[88,385]]
+  }
+};
+let sbVuur = false;
+let vsMond = VS.mond, vsLaad = null, vsBlast = null, vsTerug = null, vsDrinkT = 0, vsStilT = 0, vsKlok = 0;
+let vsEmberKoel = 0, vsLeegT = 0, vsRuis = null, vsKal = null;
+let vsSchade = null;                               // tijdens een treffer van het vuur: zoveel schade in plaats van een heel leven (fcHalf)
+const vsVuur = [], vsEmbers = [], vsMuren = [], vsBrandt = [], vsRook = [];
+function vsAan(){ return sbVuur && sandbox && !pvp && stokAan(); }
+function vsReset(){
+  vsMond = VS.mond; vsLaad = vsBlast = vsTerug = null; vsDrinkT = vsStilT = vsEmberKoel = vsLeegT = 0;
+  vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = 0;
+}
+function vsVrij(){ return running && !dead && hurt <= 0 && !schijnLigt() && !amirVast() && !rol && !vsBlast && !vsTerug && !fell; }
+function vsHeeft(n){ return vsMond >= n - 0.01; }
+function vsNeem(n){ vsMond = Math.max(0, vsMond - n); vsStilT = 0; }
+function vsVast(){ return !!vsBlast || !!vsTerug; }
+function vsRolWacht(){ return !!vsBlast && vsBlast.t < VS.blast.los + VS.blast.spuwT; }
+function vsLoopK(){ return !vsAan() ? 1 : vsDrinkT > 0 ? VS.drink.loop : vsLaad && vsLaad.t > VS.tik ? VS.laadLoop : 1; }
+function vsSprint(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = keys['ArrowRight'] || keys['d'] || keys['D']; return !!keys['Shift'] && !!l !== !!r; }
+// de knop omlaag
+function vsDruk(){
+  if (!vsVrij()) return;
+  if (!onGround || jump && jump.phase === 'air'){ vsBackjump(); return; }
+  if (jump && jump.phase !== 'land') return;
+  if (duckT > 0){ startAttack(); return; }         // gebukt: de lage slag
+  if (atkFrame >= 0){ startAttack(); return; }     // tijdens een slag: de volgende staat klaar
+  vsDrinkT = 0;
+  if (vsSprint()){ vsLaad = { ember: true, t: 0 }; vsEmberZet(); return; }
+  vsLaad = { t: 0, vol: false };
+}
+// en los: een tik is de fakkelslag, langer is de Blast
+function vsLos(cancel){
+  const L = vsLaad; vsLaad = null;
+  if (!L || L.ember || cancel || !vsVrij() || !onGround) return;
+  if (L.t < VS.tik){ startAttack(); return; }
+  if (!vsHeeft(1)){ vsLeeg(); return; }
+  const B = L.t >= VS.vol && vsHeeft(2) ? VS.blast.vol : VS.blast.kort;
+  vsNeem(B.kost); atkCooldown = 0;
+  vsBlast = { t: 0, B, kant: facing === 1 ? 1 : -1, geraakt: new Set(), klank: false };
+}
+// een lege mond: een zielig rookpluimpje
+function vsLeeg(){
+  vsLeegT = 0.5; const m = vsMondPlek();
+  for (let i = 0; i < 7; i++) vsRook.push({ x: m.x, h: m.h, vx: m.kant * (30 + Math.random() * 90), vh: 20 + Math.random() * 50, r: 6 + Math.random() * 9, t: 0, leven: 0.5 + Math.random() * 0.4 });
+  vsKlank(0.12, 900, 0.12); flashHint('Your mouth is empty: hold C to drink');
+}
+function vsMondPlek(){
+  const kant = facing === 1 ? 1 : -1, [vx, h] = vsBlast ? [0.36, 0.64] : !onGround ? [0.16, 0.8] : stokSetNu === 'blok' ? [0.37, 0.7] : [0.1, 0.92];   // per houding
+  return { x: playerX() + kant * vx * islotA(), h: ph + h * CHAR_H, kant };
+}
+// ---- vuur als deeltjes ----
+function vsVlam(x, h, vx, vh, r, leven, rem){
+  if (vsVuur.length > 420) vsVuur.splice(0, vsVuur.length - 420);
+  vsVuur.push({ x, h, vx, vh, r, leven, rem: rem || 0, t: 0, kern: Math.random() < 0.4 });
+}
+// een spuw: per beeld een paar vlammen in een kegel die op ver Amir uitdooft
+function vsStraal(m, ver, hoek, dt, dik){
+  const n = Math.max(1, Math.round(dt * 260)), A = islotA(), S = nowScale();
+  for (let i = 0; i < n; i++){
+    const a = hoek + (Math.random() - 0.5) * 0.42, leven = 0.32 + Math.random() * 0.12, rem = 3.2;
+    const v = ver * A * (0.75 + Math.random() * 0.25) * rem / (1 - Math.exp(-rem * leven));   // de afstand die hij in leven aflegt
+    vsVlam(m.x, m.h + (Math.random() - 0.5) * 10, m.kant * Math.cos(a) * v, Math.sin(a) * v / S, (30 + Math.random() * 22) * dik, leven, rem);
+    const p = vsVuur[vsVuur.length - 1], s = Math.random() * dt;   // verspreid over dit beeld: anders vallen er gaten in de straal
+    p.t = s; p.x += p.vx * s; p.h += p.vh * s;
+  }
+}
+function vsKlank(vol, toon, duur){                 // een zucht vuur: ruis door een filter dat dichtloopt
+  if (!wantSound) return;
+  const ac = acLoopt(); if (!ac) return;
+  if (!vsRuis){ vsRuis = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = vsRuis.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const b = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
+  b.buffer = vsRuis; f.type = 'lowpass'; f.frequency.setValueAtTime(toon, t); f.frequency.exponentialRampToValueAtTime(Math.max(60, toon * 0.18), t + duur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.04, duur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0008, t + duur);
+  b.connect(f); f.connect(g); g.connect(ac.destination); b.start(t, Math.random() * 0.3, duur + 0.05);
+}
+// ---- raken en branden ----
+// een treffer van het vuur: de gewone hit-functie van zijn soort met vsSchade als schade. Het vuur gaat door de dekking
+// van een bandiet en langs kooi en zweep; alleen het schild van de schildbandiet houdt het tegen
+// de schildbandiet als bij een pijl: een steek zou de executie kunnen starten
+function vsHit(k, o){ if (k === 'schildmannen') hitSchildman(o, 'pijl', Math.sign(o.x - playerX()) || 1); else islotRaak(k, o, 'vuur'); }
+function vsRaak(k, o, schade, kant, knock){
+  const hp0 = o.hp, eig = gifTikNu;
+  if (k === 'reinieren'){ hitReinier(o, 'steek'); return; }
+  if (k !== 'schildmannen') o.inv = 0;
+  vsSchade = schade; gifTikNu = k === 'kooimannen' || k === 'zweepmannen' || k === 'kruisbogen';
+  try { vsHit(k, o); } finally { vsSchade = null; gifTikNu = eig; }
+  if (!mpcLeeft(o)) return;
+  if (k === 'schildmannen' && !(o.hp < hp0)) return;
+  if (knock && 'knock' in o) o.knock = kant * knock;
+  vsBrand(k, o);
+}
+function vsBrand(k, o, over){
+  if (!mpcLeeft(o) || k === 'reinieren') return;
+  const b = vsBrandt.find(q => q.o === o);
+  if (b){ b.n = VS.brand.tikken; return; }         // stapelt niet, begint opnieuw
+  vsBrandt.push({ k, o, n: VS.brand.tikken, klok: VS.brand.tussen, over: !!over });
+}
+function vsBrandStap(dt){
+  const B = VS.brand, A = islotA();
+  for (let i = vsBrandt.length - 1; i >= 0; i--){
+    const b = vsBrandt[i], o = b.o;
+    if (!mpcLeeft(o)){ vsBrandt.splice(i, 1); continue; }
+    if (Math.random() < dt * 26) vsVlam(o.x + (Math.random() - 0.5) * 0.3 * A, (o.base || 0) + (0.1 + Math.random() * 0.6) * (b.k === 'snakes' || b.k === 'scorps' ? 0.3 : 1) * CHAR_H, 0, 60 + Math.random() * 90, 13 + Math.random() * 12, 0.3 + Math.random() * 0.2);
+    if (!b.over) for (const [k2, o2] of islotVijanden())   // het springt een keer over op wie hem raakt, niet verder
+      if (o2 !== o && Math.abs(o2.x - o.x) < B.over * A && Math.abs((o2.base || 0) - (o.base || 0)) < CHAR_H * 0.6 && !vsBrandt.some(q => q.o === o2)) vsBrand(k2, o2, true);
+    b.klok -= dt;
+    if (b.klok > 0) continue;
+    b.klok = B.tussen; b.n--;
+    // een tik die hem niet doodt gaat alleen van zijn levens af: de hit-functie zou hem elke tik stilzetten
+    if (o.hp > B.schade){ o.hp -= B.schade; o.flash = Math.max(o.flash || 0, 0.12); }
+    else { const oud = gifTikNu; o.inv = 0; vsSchade = 1; gifTikNu = true; try { vsHit(b.k, o); } finally { vsSchade = null; gifTikNu = oud; } }
+    if (b.n <= 0 || !mpcLeeft(o)) vsBrandt.splice(i, 1);
+  }
+}
+// wie het front van een spuw nu bereikt: een keer per spuw. laag: tot hoe ver onder de mond hij raakt (de backjump)
+function vsKegel(q, front, B, laag){
+  const A = islotA(), D = VS.blast;
+  for (const [k, o] of islotVijanden()){
+    if (q.geraakt.has(o)) continue;
+    const d = (o.x - q.x0) * q.kant / A, dh = (o.base || 0) - q.h0;
+    if (d < -0.15 || d > front || dh > CHAR_H * 0.7 || dh < -laag * CHAR_H) continue;
+    q.geraakt.add(o);
+    const dicht = d < D.dicht;
+    vsRaak(k, o, B.schade * (dicht ? D.dichtK : d > B.ver * D.punt ? D.puntK : 1), q.kant, B.knock * (dicht ? 0.7 : 1));
+    hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.16);
+  }
+  for (const e of vsEmbers){ const d = (e.x - q.x0) * q.kant / A; if (!e.weg && d > -0.2 && d < front && Math.abs(e.h - q.h0) < laag * CHAR_H + 20) vsEmberPof(e, true); }
+}
+// ---- de Blast ----
+function vsBlastStap(dt){
+  const b = vsBlast, D = VS.blast, A = islotA();
+  if (hurt > 0 || dead || !onGround){ vsBlast = null; return; }
+  b.t += dt;
+  const schuif = d => { if (d && !gatOp(world + d, ph) && !randOp(d)) world += d; };
+  if (b.t < D.stapT){ if (!stokVijandVoor(0.45 * A)) schuif(b.kant * D.stap * A * dt / D.stapT); }
+  if (b.t >= D.los && !b.klank){
+    b.klank = true; const vol = b.B === D.vol;
+    b.x0 = playerX() + b.kant * 0.2 * A; b.h0 = ph;
+    vsKlank(vol ? 0.55 : 0.38, vol ? 2600 : 2100, vol ? 0.6 : 0.42); shake = Math.max(shake, vol ? 0.3 : 0.14);
+  }
+  if (b.t >= D.los && b.t < D.los + D.spuwT) vsStraal(vsMondPlek(), b.B.ver, -0.05, dt, b.B === D.vol ? 1.35 : 1);
+  if (b.klank) vsKegel(b, b.B.ver * Math.min(1, Math.pow((b.t - D.los) / D.spuwT, 0.7)), b.B, 0.7);
+  if (b.t >= D.los + D.spuwT * 0.6 && b.t < D.eind){ const p = (D.eind - b.t) / D.eind; schuif(-b.kant * D.terug * A * dt * 5 * p); }   // de kracht duwt hem terug
+  if (b.t >= D.eind) vsBlast = null;
+}
+// ---- embers: vlammetjes op de grond die even later ploffen ----
+function vsEmberZet(){
+  const E = VS.ember;
+  if (vsEmberKoel > 0) return;
+  if (!vsHeeft(1 / E.per)){ if (vsLeegT <= 0) vsLeeg(); return; }
+  const kant = facing === 1 ? 1 : -1, x = playerX() + kant * 0.2 * islotA(), h = vloerBij(x, ph);
+  if (gatOp(x, ph)) return;
+  vsNeem(1 / E.per); vsEmberKoel = E.tussen;
+  if (vsEmbers.length >= E.max) vsEmberPof(vsEmbers.find(e => !e.weg) || vsEmbers[0], false);
+  vsEmbers.push({ x, h, t: 0, z: Math.random() * 6 });
+  const m = vsMondPlek();
+  for (let i = 0; i < 5; i++) vsVlam(m.x, m.h, kant * (60 + Math.random() * 90) + kant * 420, -520 - Math.random() * 160, 9 + Math.random() * 8, 0.18 + Math.random() * 0.08);
+  vsKlank(0.14, 1500, 0.12);
+}
+function vsEmberPof(e, groot){
+  if (!e || e.weg) return;
+  e.weg = true;
+  const E = VS.ember, A = islotA(), R = E.straal * (groot ? E.groot : 1), n = groot ? 26 : 15;
+  for (let i = 0; i < n; i++){ const a = Math.random() * Math.PI, v = (0.4 + Math.random() * 0.6) * R; vsVlam(e.x, e.h + 8, Math.cos(a) * v * A * 4, Math.sin(a) * v * CHAR_H * 5, (22 + Math.random() * 20) * (groot ? 1.35 : 1), 0.26 + Math.random() * 0.2, 4); }
+  for (const [k, o] of islotVijanden()) if (Math.abs(o.x - e.x) < R * A && Math.abs((o.base || 0) - e.h) < CHAR_H * 0.6)
+    vsRaak(k, o, E.schade * (groot ? E.groot : 1), o.x < e.x ? -1 : 1, 260);
+  vsKlank(groot ? 0.45 : 0.28, groot ? 900 : 1300, groot ? 0.4 : 0.26); shake = Math.max(shake, groot ? 0.24 : 0.1);
+}
+// ---- de backjump: het vuur blaast hem naar achteren en laat een muur achter ----
+function vsBackjump(){
+  const S = VS.sprong;
+  if (!vsHeeft(S.kost)){ vsLeeg(); return; }
+  vsNeem(S.kost); vsDrinkT = 0; vsLaad = null;
+  const kant = facing === 1 ? 1 : -1, x = playerX() + kant * S.muur * islotA(), h = vloerBij(playerX(), ph);
+  if (jump) jump.phase = 'air'; else jump = { phase: 'air', t: 0 };
+  pvh = Math.max(pvh, S.op * jumpV()); coyote = 0; fell = false;
+  vsTerug = { t: 0, kant, geraakt: new Set(), x0: playerX() - kant * 0.1 * islotA(), h0: ph };
+  if (!gatOp(x, h) && Math.abs(vloerBij(x, h) - h) < 30) vsMuren.push({ x, h, t: 0, lNu: x, rNu: x });
+  vsKlank(0.55, 2300, 0.6); shake = Math.max(shake, 0.26);
+}
+function vsBackjumpStap(dt){
+  const b = vsTerug, S = VS.sprong;
+  b.t += dt;
+  if (hurt > 0 || dead || (onGround && b.t > 0.05)){ vsTerug = null; return; }
+  world -= b.kant * S.v * nowScale() * Math.exp(-b.t * 1.1) * dt;
+  if (b.t < 0.2) vsStraal(vsMondPlek(), S.ver, -0.75, dt, 1.2);
+  if (b.t < 0.3) vsKegel(b, S.ver * Math.min(1, b.t / 0.18), { ver: S.ver, schade: S.schade, knock: S.knock }, 1.6);
+}
+function vsMuurStap(dt){
+  for (let i = vsMuren.length - 1; i >= 0; i--){
+    const m = vsMuren[i], R = VS.muur.breed * islotA(); m.t += dt;
+    if (m.t > VS.muur.duur){ vsMuren.splice(i, 1); continue; }
+    const g = Math.min(1, m.t / 0.2); m.lNu = m.x - R * g; m.rNu = m.x + R * g;
+    const uit = Math.min(1, (VS.muur.duur - m.t) / 0.7);
+    m.acc = (m.acc || 0) + dt * 70 * uit;
+    while (m.acc >= 1){ m.acc--; const p = Math.random() * 2 - 1; vsVlam(m.x + p * R * g, m.h + 4, 0, (170 + Math.random() * 190) * (1 - 0.5 * p * p) * uit, (20 + Math.random() * 18) * (0.5 + 0.5 * uit), 0.3 + Math.random() * 0.25); }
+    for (const [k, o] of islotVijanden()) if (islotMuurWeer(m, o, dt)) vsBrand(k, o);
+  }
+}
+// ---- drinken ----
+function vsDrinkStap(dt){
+  const c = keys['c'] || keys['C'], mag = c && vsVrij() && onGround && !jump && atkFrame < 0 && !vsLaad && duckT <= 0 && vsMond < VS.mond;
+  if (mag){
+    if (vsDrinkT <= 0) vsKlank(0.05, 500, 0.15);
+    vsDrinkT += dt; vsStilT = 0; vsMond = Math.min(VS.mond, vsMond + dt * VS.mond / VS.drink.duur);
+  } else vsDrinkT = 0;
+  // vanzelf een slok als er even niets aan de hand is
+  vsStilT += dt;
+  if (vsStilT < VS.rust.wacht || vsMond >= VS.mond) return;
+  const ver = VS.rust.ver * islotA();
+  if (!islotVijanden().some(([, o]) => Math.abs(o.x - playerX()) < ver)) vsMond = Math.min(VS.mond, vsMond + dt / VS.rust.per);
+}
+// elk beeld, vlak na het lopen
+function vsStap(dt){
+  if (!vsAan()){ if (vsVuur.length || vsMuren.length || vsEmbers.length || vsBrandt.length || vsBlast || vsTerug) vsReset(); return; }
+  if (dt <= 0) return;
+  vsKlok += dt; if (vsEmberKoel > 0) vsEmberKoel -= dt; if (vsLeegT > 0) vsLeegT -= dt;
+  if (vsLaad){
+    if (hurt > 0 || dead || rol || !onGround) vsLaad = null;
+    else if (vsLaad.ember){ if (vsSprint()) vsEmberZet(); }
+    else { vsLaad.t += dt; if (!vsLaad.vol && vsLaad.t >= VS.vol && vsHeeft(2)){ vsLaad.vol = true; vsKlank(0.16, 3200, 0.16); } }
+  }
+  if (vsBlast) vsBlastStap(dt);
+  if (vsTerug) vsBackjumpStap(dt);
+  for (const e of vsEmbers){ e.t += dt; if (e.t >= VS.ember.lont) vsEmberPof(e, false); else if (Math.random() < dt * 22) vsVlam(e.x + (Math.random() - 0.5) * 12, e.h + 3, 0, 60 + Math.random() * 70, 7 + Math.random() * 6 + 7 * e.t / VS.ember.lont, 0.22 + Math.random() * 0.12); }
+  for (let i = vsEmbers.length - 1; i >= 0; i--) if (vsEmbers[i].weg) vsEmbers.splice(i, 1);
+  vsMuurStap(dt); vsBrandStap(dt); vsDrinkStap(dt);
+  for (const L of [vsVuur, vsRook]) for (let i = L.length - 1; i >= 0; i--){
+    const p = L[i]; p.t += dt;
+    if (p.t >= p.leven){ L.splice(i, 1); continue; }
+    if (p.rem){ const k = Math.exp(-p.rem * dt); p.vx *= k; p.vh *= k; }
+    p.x += p.vx * dt; p.h += p.vh * dt;
+  }
+}
+// ---- beeld ----
+// de houding met de fakkel voor zich (een blokframe) en die van het spuwen (de uitval van de slag)
+function vsPose(moving){
+  if (!vsAan()) return null;
+  if (vsBlast) return ['slag', vsBlast.t < 0.05 ? 6 : 8];
+  return moving ? null : ['blok', 5];
+}
+// de vechtsets staan verder naar achter op hun canvas dan het staan en rennen: schuif ze, zodat hij niet verspringt
+function vsPoseSchuif(ks){
+  if (!vsAan() || !STOK.voet[stokSetNu]) return 0;
+  const d = STOK.voet.staan[0] - STOK.voet[stokSetNu][Math.min(stokFrameNu, STOK.voet[stokSetNu].length - 1)];
+  if (stokSetNu === 'blok' || vsBlast) return d * ks;
+  return atkStok === 'stapslag' ? d * ks * Math.max(0, 1 - atkFrame / 9) : 0;
+}
+// een cartoonvlam: vier lagen over elkaar, de donkere rand onderop
+function vsVlamVorm(c, x, y, r, z){
+  const zw = Math.sin(vsKlok * 11 + z) * 0.22, hg = 1.9 + Math.sin(vsKlok * 17 + z * 2) * 0.25;
+  for (let i = 0; i < 4; i++){
+    const q = r * VS.maat[i]; c.fillStyle = VS.kleur[i]; c.beginPath();
+    c.moveTo(x + zw * r, y - q * hg);
+    c.bezierCurveTo(x + q * 0.5, y - q * 1.1, x + q, y - q * 0.5, x + q * 0.8, y + q * 0.15);
+    c.bezierCurveTo(x + q * 0.5, y + q * 0.8, x - q * 0.5, y + q * 0.8, x - q * 0.8, y + q * 0.15);
+    c.bezierCurveTo(x - q, y - q * 0.5, x - q * 0.4, y - q * 1.1, x + zw * r, y - q * hg); c.fill();
+  }
+}
+// op de punt van de stok, in de ruimte van het stokframe; de vlam staat altijd rechtop
+function vsFakkelTeken(w){
+  if (!vsAan()) return;
+  const R = VS.punt[stokSetNu], p = R && R[Math.min(R.length - 1, stokFrameNu)];
+  if (!p) return;
+  const k = w / STOK.W, L = vsLaad && !vsLaad.ember ? Math.max(0, Math.min(1, (vsLaad.t - VS.tik) / (VS.vol - VS.tik))) : 0;
+  vsVlamVorm(ctx, p[0] * k, p[1] * k, (15 + 11 * L + (vsLaad && vsLaad.vol ? 3 * Math.sin(vsKlok * 40) : 0)) * k, 0);
+}
+// boven zijn hoofd de slokken (alleen als hij niet vol zit), en de kalebas aan zijn mond
+function vsHoofdTeken(x, voet, scale){
+  if (!vsAan() || dead) return;
+  if (vsMond < VS.mond - 0.01 || vsLaad && !vsLaad.ember && vsLaad.t > VS.tik){
+    const r = 7 * scale, y = voet - (duckT > 0.5 ? 0.85 : 1.3) * CHAR_H * scale;
+    for (let i = 0; i < VS.mond; i++){
+      const v = Math.max(0, Math.min(1, vsMond - i)), sx = x + (i - (VS.mond - 1) / 2) * r * 3 + (vsLeegT > 0 ? Math.sin(vsKlok * 60) * 3 * scale : 0);
+      ctx.fillStyle = 'rgba(20,10,6,0.75)'; ctx.beginPath(); ctx.arc(sx, y, r * 1.25, 0, 7); ctx.fill();
+      if (v > 0.02){ ctx.fillStyle = v > 0.98 ? '#ff9a2a' : '#a8602a'; ctx.beginPath(); ctx.arc(sx, y, r * Math.sqrt(v), 0, 7); ctx.fill(); }
+    }
+  }
+  if (vsDrinkT > 0 && !vsKal) vsKal = loadQuiet([HPPOTION_SRC]);
+  const im = vsKal;
+  if (vsDrinkT > 0 && im && im.complete && im.naturalWidth){
+    const kant = facing === 1 ? 1 : -1, h = 0.3 * CHAR_H * scale;
+    ctx.save(); const m = vsMondPlek(); ctx.translate(x + (m.x - playerX()), voet - (m.h - ph) * scale); ctx.scale(kant, 1); ctx.rotate(-2.1 + Math.sin(vsKlok * 14) * 0.06);
+    ctx.drawImage(im, -h * im.naturalWidth / im.naturalHeight / 2, 0, h * im.naturalWidth / im.naturalHeight, h); ctx.restore();
+  }
+}
+// al het vuur: per laag alle vlammen, zodat ze samen een vorm met een donkere rand worden
+function vsTeken(cx, scale, groundY){
+  if (!vsAan()) return;
+  for (const p of vsRook){ ctx.fillStyle = 'rgba(70,62,56,' + (0.45 * (1 - p.t / p.leven)).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(cx + (p.x - world), groundY - p.h * scale, p.r * (1 + p.t) * scale, 0, 7); ctx.fill(); }
+  const zicht = vsVuur.filter(p => Math.abs(p.x - world) < W);
+  for (let i = 0; i < 4; i++){
+    ctx.fillStyle = VS.kleur[i]; ctx.beginPath();
+    for (const p of zicht){
+      const u = p.t / p.leven, g = p.rem ? Math.min(1, 0.3 + u * 1.6) * Math.min(1, (1 - u) * 2.6) : 1 - u;   // een spuw groeit onderweg, een vlam krimpt
+      if (i === 3 && !p.kern) continue;                // niet elke vlam een kern: dat werden stippen
+      const r = p.r * g * (i === 3 ? 0.62 * (1 - u * 0.8) : VS.maat[i]) * scale + (i ? 0 : 2.5 * scale * g);
+      if (r < 0.5) continue;
+      const x = cx + (p.x - world), y = groundY - p.h * scale;
+      if (p.rem){ ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 7); }
+      else { ctx.moveTo(x, y - r * 1.9); ctx.quadraticCurveTo(x + r, y - r * 0.5, x + r * 0.75, y + r * 0.2); ctx.arc(x, y + r * 0.2, r * 0.75, 0, Math.PI); ctx.quadraticCurveTo(x - r, y - r * 0.5, x, y - r * 1.9); }   // een tong omhoog
+    }
+    ctx.fill();
+  }
+  if (zicht.length > 30 || vsMuren.length){          // een warme gloed om een spuw of een muur
+    let x = 0, h = 0; for (const p of zicht){ x += p.x; h += p.h; }
+    if (zicht.length){
+      const gx = cx + (x / zicht.length - world), gy = groundY - h / zicht.length * scale, r = 1.9 * CHAR_H * scale, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, r);
+      const a = Math.min(0.3, zicht.length / 300); gr.addColorStop(0, 'rgba(255,150,60,' + a.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,120,30,0)');
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fillRect(gx - r, gy - r, 2 * r, 2 * r); ctx.restore();
     }
   }
 }
@@ -30340,6 +30686,7 @@ function thrPress(){
   // telefoon (gameTempo) duurt het opladen even lang als de rest van zijn bewegingen
   thrPressT = bavKlok;
   if (murcPinBezet()){ murcPinDruk = true; return; }   // onder Murghtaan: de steek omhoog (de parry, zie murcPinHap)
+  if (vsAan()){ vsDruk(); return; }                // de vuurspuwer: tikken, laden, embers of de backjump (VS)
   if (stokAan()){ startAttack(); return; }         // de stokken: geen worp, een tik is een slag (zie STOK)
   if (rol){ rolWorpDruk(); return; }               // tijdens de rol: de rol-worp (zie ROL_WORP)
   if (dubbelVraag()) return;                       // tijdens de eerste worp: onthouden (zie DUBBEL.naFrame)
@@ -30357,6 +30704,7 @@ function thrStop(){
   return (bavKlok - thrPressT >= THR_CHARGE * 1000) ? THR_WIND : THR_DRAW1;
 }
 function thrRelease(cancel){
+  if (vsAan()){ vsLos(cancel); return; }           // de vuurspuwer: loslaten is slaan of spuwen (VS)
   if (zwaaiHoud){                                  // gebukt losgelaten voor het stof kwam: een tik is de lage zwaai
     const kort = bavKlok - zwaaiHoud.t < STOF.houdT * 1000;
     zwaaiHoud = null;
@@ -36665,7 +37013,7 @@ function rolStart(tenue){
   if (!ROL.aan || rol || rolKoel > 0) return;
   if (dead || hurt > 0 || schijnLigt() || amirVast() || jump || !onGround || fell || zhOntwaakT > 0) return;
   if (atkFrame >= 0 || swFrame >= 0 || swRecover > 0 || thr || glij !== 0 || stofA || shoveA) return;
-  if (waterDepthAt(world, ph) > 0.3) return;
+  if (waterDepthAt(world, ph) > 0.3 || vsRolWacht()) return;   // de vuurspuwer: pas rollen als het vuur eruit is (VS)
   const left = keys['ArrowLeft'] || keys['a'] || keys['A'];
   const right = keys['ArrowRight'] || keys['d'] || keys['D'];
   const kant = left && !right ? -1 : right && !left ? 1 : facing;
@@ -37305,7 +37653,7 @@ function startJump(){
   if (stadDoekAan() && stadSprong()) return;             // de stad: net na het opwippen van een doek alsnog de hoge sprong
   if (doorvalStart()) return;                        // omlaag + springen op een houten galerij: erdoorheen zakken (DOORVAL)
   if (!onGround && coyote > 0 && (!jump || jump.phase === 'air') && pvh <= 0){ takeOff(); return; }
-  if (jump || !onGround) return;
+  if (jump || !onGround || vsBlast) return;
   duckT = 0; duckHoldAcc = 0; duckShare = 1;
   jump = { phase: 'crouch', t: 0 };
 }
@@ -52960,6 +53308,17 @@ function islotRaak(k, o, via){                          // via: van wie de treff
   } catch (e){ meldFout && meldFout('islotRaak', 'De slang van Kivuli: ' + e.message); }
   finally { [atkStok, atkFrame, critNu] = eig; tlogVia = null; }
 }
+// een muur op de grond (de mieren, het vuur van de vuurspuwer): o komt er niet overheen, en wie erin staat deinst terug
+// naar de kant waar hij vandaan kwam. Geeft true als hij erin staat
+function islotMuurWeer(e, o, dt){
+  if (Math.abs((o.base || 0) - e.h) > CHAR_H * 0.6) return false;
+  if (o.x <= e.lNu || o.x >= e.rNu){ o.islAnt = o.x < e.x ? -1 : 1; return false; }
+  const kant = o.islAnt || (o.x < e.x ? -1 : 1), rand = kant < 0 ? e.lNu - 4 : e.rNu + 4;
+  o.x += (rand - o.x) * Math.min(1, dt * ISLOT.ants.deins);
+  if (kant < 0 && o.x > e.lNu) o.x = Math.min(o.x, e.lNu + (e.x - e.lNu) * 0.5);
+  if (kant > 0 && o.x < e.rNu) o.x = Math.max(o.x, e.rNu - (e.rNu - e.x) * 0.5);
+  return true;
+}
 function islotStap(dt){
   const A = islotA(), gezag = islotGezag();
   if (islotKleiT > 0) islotKleiT = Math.max(0, islotKleiT - dt);
@@ -52993,14 +53352,7 @@ function islotStap(dt){
       if (e.t > T.duur + 0.7){ islotFx.splice(i, 1); continue; }
       const groei = Math.min(1, e.t / 1.1);
       e.lNu = e.x - (e.x - e.l) * groei; e.rNu = e.x + (e.r - e.x) * groei;
-      if (gezag && e.t < T.duur) for (const [, o] of islotVijanden()){
-        if (Math.abs((o.base || 0) - e.h) > CHAR_H * 0.6) continue;
-        if (o.x <= e.lNu || o.x >= e.rNu){ o.islAnt = o.x < e.x ? -1 : 1; continue; }
-        const kant = o.islAnt || (o.x < e.x ? -1 : 1), rand = kant < 0 ? e.lNu - 4 : e.rNu + 4;
-        o.x += (rand - o.x) * Math.min(1, dt * T.deins);           // hij deinst terug naar de kant waar hij vandaan kwam
-        if (kant < 0 && o.x > e.lNu) o.x = Math.min(o.x, e.lNu + (e.x - e.lNu) * 0.5);
-        if (kant > 0 && o.x < e.rNu) o.x = Math.max(o.x, e.rNu - (e.rNu - e.x) * 0.5);
-      }
+      if (gezag && e.t < T.duur) for (const [, o] of islotVijanden()) islotMuurWeer(e, o, dt);
     }
   }
 }
@@ -63252,6 +63604,7 @@ function restart(){
   straalReset();                                    // de zonnestralen van dit level, en niet meer ontketend of uitgeput (STRAAL)
   STOK_AAN = sandbox ? sbStokken : !!(level && level.stokken);   // de stokken in plaats van de speer: een level zet het, de sandbox met een knop
   stokReset(); if (STOK_AAN) stokLaad();
+  vsReset();                                       // de vuurspuwer: een volle mond en geen vuur meer (VS)
   amirSchildReset();
   if (!sandbox) RUG_MAX = (level && level.rugMax != null) ? level.rugMax
     : (level && !level.geenSpeer) ? RUG_STANDAARD : 0;
@@ -83847,6 +84200,7 @@ function loop(now){
   houdingZet(dir);                                 // Bared Teeth: in de dreighouding kijkt hij de vijand aan
   if (beetVast) dir = 0;                           // de baviaan heeft de speer: Amir draait zich ook niet om
   if (exeVries || sneakRegie) dir = 0;             // de executie en de sluipaanval: Amir staat vast en draait zich niet om
+  if (vsVast()) dir = 0;                           // de vuurspuwer: tijdens de Blast en de backjump (VS)
   if (rol || rolW) dir = 0;                        // de rol en de rol-worp: hij blijft de kant op waar hij begon
   if (houding.aan) facing = houding.kant;
   else if (dir !== 0) facing = dir;
@@ -84017,7 +84371,8 @@ function loop(now){
   lawaai = lawaaiNu(dir, crawling, loopFactor);  // hoe ver zijn voetstappen dragen (de sluipaanval, zie "sneak")
   loopArgR = loopArgNu(dir, crawling);           // en tot waar zijn lopen de argwaan vult
   worpTref = false;
-  if (!fell && !bruFinale()) world += dir * 330 * walkK() * (reinaBangNu() ? REINA.bangV / loopFactor : 1) * houdTempo * schildTempo() * loopFactor * (1 - (1 - POOL.slow) * wetNow) * murKeverTraag() * straalLoopK() * islotLoopK() * dt;
+  if (!fell && !bruFinale()) world += dir * 330 * walkK() * (reinaBangNu() ? REINA.bangV / loopFactor : 1) * houdTempo * schildTempo() * loopFactor * (1 - (1 - POOL.slow) * wetNow) * murKeverTraag() * straalLoopK() * islotLoopK() * vsLoopK() * dt;
+  vsStap(dt);                                    // de vuurspuwer: laden, de Blast, embers, de vuurmuur, drinken en branden (VS)
   sgStap(dt);                                    // de sprintgreep: een E vooraf, en de duik (SPRINTGREEP)
   if (glij !== 0) glijUpdate(dt, halfWNow);      // de renstoot: remmend doorglijden
   rolUpdate(dt, halfWNow);                       // de rol: vooruit schuiven, en de afkoeling
@@ -84158,7 +84513,7 @@ function loop(now){
       while (crawlAcc >= 1){ crawlFrame = (crawlFrame + 1) % crawlSet().n; crawlAcc -= 1; }
     } else {
       crawlFrame = 0; crawlAcc = 0;
-      frameAcc += dt * renFpsBasis() * (wetNow > 0.3 || schildOp() ? 1 : sprint) * (1 - 0.3 * wetNow) * (houding.aan ? houdingWaarde('tempo') : 1) * Math.sqrt(schildTempo());
+      frameAcc += dt * renFpsBasis() * (wetNow > 0.3 || schildOp() ? 1 : sprint) * (1 - 0.3 * wetNow) * (houding.aan ? houdingWaarde('tempo') : 1) * Math.sqrt(schildTempo()) * vsLoopK();
       const achteruit = houding.aan && dir === -facing;   // in de houding achteruit: de looppas achterstevoren
       const stofF = (renSprintNu ? REN_NIEUW.stof : LOOPSTOF.frames)[set === sets.sp ? 'sp' : 'ns'];
       const drempel = () => renSprintNu && REN_NIEUW.duur.length === set.run.length ? REN_NIEUW.duur[frame] : 1;   // de nieuwe ren: eigen duur per frame
@@ -84408,6 +84763,7 @@ function loop(now){
       const ks = stokMaat(stokSetNu) * scale;          // per set een eigen maat (STOK.maat)
       w = STOK.W * ks; h = STOK.H * ks;
       x = pcx - ((autoFlip && facing === 1) ? STOK.W - STOK.ANKER : STOK.ANKER) * ks; y = groundY - STOK.GROUND * ks + lift;
+      x += vsPoseSchuif(ks) * (autoFlip && facing === 1 ? -1 : 1);   // de vuurspuwer: de voeten onder zijn lijf (VS)
       if (stokSetNu === 'grondklap') y += (STOK.grondklap.voet[stokFrameNu] || 0) * ks;   // in de lucht: de voeten op de echte hoogte
     } else if (useCombo){
       // de derde slag: eigen canvas, het anker is het lijfmidden; gespiegeld draait de kolom van het anker mee (zoals de stof)
@@ -84954,6 +85310,7 @@ function loop(now){
         const T = ctx.getTransform(), W0 = amirBeeld.width, H0 = amirBeeld.height;
         gifBron.lijst.push(mkGifPunt.pts.map(p => T.transformPoint(new DOMPoint(p.x * w / W0, p.y * h / H0))));
       }
+      if (useStok && !useNeer) vsFakkelTeken(w);        // de vlam op de fakkel (VS)
       if (useStok && !useNeer) stokSlipTeken(false, w, h, autoFlip && facing === 1);   // en die van een stok ervoor
       if (gloed > 0){ ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; }
       if (mesHand) mesTeken(mesHand, scale);            // het mes, over zijn hand heen (gespiegeld mee)
@@ -84970,6 +85327,7 @@ function loop(now){
       kzaalVoor(groundY, scale, cx);                   // de kelderzaal: de wang van de trap over Amirs voeten
       mtVoorTeken(groundY, scale, cx);                 // Martine als ze voor Amir langs loopt (de cirkel, MT)
       critFxTeken(groundY, scale, cx);                  // True Flight: de ster van een crit
+      vsHoofdTeken(pcx, groundY + lift, scale);         // de vuurspuwer: de slokken in zijn mond, en de kalebas (VS)
       islotTekenVoor(groundY, scale, cx);               // Sack o' Bones: de witte wolk, voor Amir (ISLOT)
       shaniTekenVoor(groundY, scale, cx);               // een tegengif van Shani: het randje als een aanval afketst (SHANI_WAAR)
       gifFxTeken(groundY, scale, cx);                   // het gif: druppels bloed en gif van een treffer of een tik
@@ -86399,6 +86757,7 @@ function loop(now){
     drawFosforSlangen({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, attacking, hitBy });
     amirTekenNu();                                  // Amir, na alle vijanden: hij staat altijd voor hen (ook voor een lijk op een galerij)
     if (reinaWolk) reinaWolkTeken(cx, groundY, scale);   // de zandwolk van Reina over hen allebei, met haar robijnen erdoorheen (REINA_WOLK)
+    vsTeken(cx, scale, groundY);                    // de vuurspuwer: al het vuur, voor Amir en de vijanden langs (VS)
     gkStofTeken(cx, scale, groundY);                // de grondklap: stof en steentjes, voor Amir en de vijanden langs (GK)
     tonVoorTeken(groundY, scale, cx);              // de stukken ton die naar de camera vliegen
     holstamVoor(groundY, scale, cx);               // de holle stam: de schil voor Amir en de vijanden (na de vijanden, zodat een bandiet in de stam erachter staat), en de vuurvliegjes
@@ -89138,6 +89497,7 @@ function schijnHud(){
 // de knoppen zelf de tegels, en daar blijft de rij rechtsboven zoals hij was. balkHud loopt elk beeld (loop).
 const balkEl = document.getElementById('actiebalk');
 const BALK_SVG = {
+  vuur: '<svg viewBox="0 0 32 32"><path d="M16 3c2 6 8 8 8 16a8 8 0 0 1-16 0c0-4 3-5 3-9 2 1 3 3 3 5 2-3 3-7 2-12z" fill="#ff8a2a" stroke="#f2e8d5" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 16c1 3 4 4 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z" fill="#ffe27a"/></svg>',
   zon: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="5.5" fill="#ffd27a"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5M7 7l3.5 3.5M21.5 21.5L25 25M25 7l-3.5 3.5M10.5 21.5L7 25" stroke="#f2e8d5" stroke-width="2.2" stroke-linecap="round"/></svg>',
   rol: '<svg viewBox="0 0 32 32"><path d="M23 21A9 9 0 1 1 22 9" fill="none" stroke="#f2e8d5" stroke-width="2.6" stroke-linecap="round"/><path d="M17 6l6 3-4 5" fill="none" stroke="#f2e8d5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   duw: '<svg viewBox="0 0 32 32"><path d="M26 16A10 10 0 1 1 20 7" fill="none" stroke="#f2e8d5" stroke-width="2.4" stroke-linecap="round"/><path d="M17 3l6 4-5 4" fill="none" stroke="#f2e8d5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 22L22 10" stroke="#e6c58f" stroke-width="2.4" stroke-linecap="round"/></svg>',
@@ -89168,11 +89528,15 @@ const BALK = [
       const p = straalMoe() ? 0 : zonKan ? 1 : gkKoelT > 0 ? 1 - gkKoelT / gkKoelDuur() : 1;
       return { zien: gkAan(), klaar: p >= 1, p, sec: straalMoe() ? straalT : zonKan ? 0 : gkKoelT, aan: !!gkFase };
     } },
+  { id: 'vuurslok', toets: 'C', icoon: () => BALK_SVG.vuur, staat(){   // de vuurspuwer: de slokken in zijn mond (VS)
+      const p = Math.min(1, vsMond / VS.mond), n = Math.floor(vsMond + 0.01);
+      return { zien: vsAan(), klaar: p >= 1, p, d: n < 1 ? 0.66 : 0.3, sec: 0, tel: n, dim: n < 1, aan: vsDrinkT > 0 };
+    } },
   { id: 'schild', toets: 'C', icoon: () => BALK_SVG.schild, staat(){
       const kd = stokBlokKoel(), k = STOK_AAN && kd > 0 ? stokBlok.koel : 0;   // het blok laadt na (stokBlokKoel)
       if (STOK_AAN && stokBlok.vast){ const rest = Math.max(0, STOK.blokMax - stokBlok.duur);   // het blok staat: de taart loopt leeg tot blokMax
         return { zien: true, klaar: true, p: rest / STOK.blokMax, sec: rest, aan: true }; }
-      return { zien: SCHILD_AAN || STOK_AAN, klaar: k <= 0, p: k > 0 ? 1 - k / kd : 1, sec: k, aan: schildOp() || stokBlokNu() };   // met de stokken is C het blok (STOK)
+      return { zien: SCHILD_AAN || (STOK_AAN && !vsAan()), klaar: k <= 0, p: k > 0 ? 1 - k / kd : 1, sec: k, aan: schildOp() || stokBlokNu() };   // met de stokken is C het blok (STOK)
     } },
   { id: 'woede', toets: () => String(woedeWaarde('toets')).toUpperCase(), icoon: () => '<img class="klein" src="design/tribes/bhubesi/logo.png" alt="">', staat(){
       const aan = woedeT > 0;
@@ -98744,8 +99108,15 @@ document.getElementById('sbstokheel').onclick = e => {
   e.currentTarget.classList.toggle('on', STOK.heel);
   cv.focus();
 };
+document.getElementById('sbvuur').onclick = e => {   // de vuurspuwer (VS): de fakkel is de stok, dus de stokken gaan mee aan
+  sbVuur = !sbVuur; vsReset(); vsKal = vsKal || loadQuiet([HPPOTION_SRC]);
+  if (sbVuur !== sbStokken) document.getElementById('sbstokken').click();
+  e.currentTarget.textContent = 'Vuurspuwer: ' + (sbVuur ? 'aan' : 'uit'); e.currentTarget.classList.toggle('on', sbVuur);
+  if (sbVuur) flashHint('F torch, hold F Blast, sprint + F embers, jump + F backjump, hold C drink');
+  cv.focus();
+};
 document.getElementById('sbstokken').onclick = e => {
-  sbStokken = !sbStokken; STOK_AAN = sbStokken; stokReset(); if (sbStokken) stokLaad();
+  sbStokken = !sbStokken; if (!sbStokken && sbVuur) document.getElementById('sbvuur').click(); STOK_AAN = sbStokken; stokReset(); if (sbStokken) stokLaad();
   e.currentTarget.textContent = 'Stokken: ' + (sbStokken ? 'aan' : 'uit');
   e.currentTarget.classList.toggle('on', sbStokken);
   cv.focus();
