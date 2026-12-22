@@ -81,7 +81,11 @@ E bij haar met het amulet in het vak (`shaniE`, haar wolkje zegt "[E] Talk") ope
 - **slaapt** (gebonden, nog niet vol): een keer per bezoek (`shani.wardGezien`, `wardBezoek`); daarna doet E dit bezoek
   het gewone (praten, Trade).
 - **vol**: het ritueel; als het amulet bij Amir landt is het wakker (`wardWakker`). Heb je al een ander wakker, dan vraagt een
-  menu het eerst (`wardShaniE`, **Wake this one** of **Not now**): het vorige slaapt in, blijft gebonden en gaat naar 0.
+  menu het eerst (`wardShaniE`, **Wake this one** of **Not now**): het vorige slaapt in, blijft gebonden en gaat naar 0. In Co-op kost het ritueel
+  `WARD.wek` (40) goud (`wardWekKost`, Tom 22-12-2026; binden blijft gratis, de sandbox ook): hetzelfde menu noemt de prijs,
+  ook zonder een ander wakker amulet (**Wake it (40 gold)**). Te weinig goud: een melding, geen ritueel, het amulet blijft
+  vol. Betaald wordt pas in `wardWakker`, dus een ritueel dat afbreekt kost niets. Ieder betaalt zijn eigen amulet; een dat
+  weer insliep opnieuw wakker maken kost opnieuw. In de tester-log als aankoop `wardWek`.
 
 De reeks onthoudt welk amulet zij kreeg (`wardReeks`), ook als je intussen een ander omdoet.
 

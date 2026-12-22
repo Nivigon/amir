@@ -85,6 +85,8 @@ Afspraken van Tom na het grillen (19-12-2026):
   (`shaniWaar.koop`, "Shani sells you one thing a round."). **Komt Duka niet na Kivuli** (Ishmul, The Dye Yard en latere levels
   met winkels; `kivBesluit` geeft `duka: false`), dan heeft ze ook een gewone kalebas (de Gourd): `shaniBezoek(true)`.
   Ook die is er maar een keer (wie hem het eerst koopt heeft hem), maar hij telt niet mee voor de ene koop per ronde.
+- **De Better Gourd en het tegengif groeien mee** (Tom, 22-12-2026): 12 en 8 goud tot en met ronde 6, daarna elke ronde 1
+  erbij (`trappen` en `perRonde` bij `kalBeter`; `SHANI_WAAR.tgTrappen`, `tgPerRonde`), via dezelfde `shaniPrijs`. Zonder korting.
 - **De Grand Gourd: vast 4 levens, prijs met de rondes, een beetje geluk** (Tom, 20-12-2026). Eerst maakte hij je
   helemaal vol voor 25 goud; vol groeit mee met Extra life (tot 7 levens), dus vroeg kopen en laat drinken gaf 5 of 6
   levens. Nu `heal: 4`. De prijs in Co-op (`shaniPrijs`, via `mpcWinkelPrijs` voor alles met `shani`, leest `C.ronde`, dat
