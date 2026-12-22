@@ -10258,8 +10258,8 @@ const STAD_18 = {
 };
 // Stad 19: The Arena. Het testlevel van de co-op arena achter de Water Court (concept: claude/arena_concept.md in het
 // project, de plaat en de zijpoorten in design/arena/, zie ARN). Om doorheen te lopen: je komt uit de rechter zijpoort, het
-// hek kruipt achter je dicht, beneden de arenavloer met drie beestenpoorten, boven de looprand met publiek. De opstapjes
-// naar de looprand zijn er weer uit (op verzoek, 13-12-2026): iedereen staat op de arenavloer, de looprand is niet te halen.
+// hek kruipt achter je dicht, beneden de arenavloer met drie beestenpoorten, boven de looprand met publiek. Via drie
+// richels kom je op de looprand (22-12-2026), en met de knop Breach door een bres weer omlaag (ARN_BRES).
 // Geen vijanden behalve die van de arenameester. Dezelfde arena zit in Co-op op Ishmul (ARN_COOP).
 const STAD_19 = {
   name: 'Stad 19: The Arena',
@@ -10268,6 +10268,7 @@ const STAD_19 = {
   start: -300,                                      // wordt onder de boog van de rechter zijpoort geklemd (arnKlem)
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
   vredig: true, geenEinde: true, dakRand: true,
+  bresKnop: true,                                   // de knoppen Breach en Rubble: de bres in de looprand (ARN_BRES)
   andre: true,                                      // de knop Play as Andre: de huurling zelf besturen (ANDRE)
   doorval: true,                                    // twee keer omlaag: door de looprand naar de arenavloer (DOORVAL)
   arenaPlaat: { x: -2600 },                         // het midden van de plaat (ARN)
@@ -55354,15 +55355,86 @@ const ARN = { dir: 'design/arena/', zak: 12, binnen: 0.25, voor: 0.0, toren: 0.0
    // voor: de zijpoort staat zoveel Amir naar voren, met een dun strookje vloer ervoor (Tom, 12-12)
   dicht: { van: 0.8, wacht: 0.9, duur: 2.7, macht: 2.6, uit: 0.9 } };
 // de maten uit design/arena/arena.json (arena_export.py), hier overgenomen: een fetch kon een oude json uit de cache geven
-const ARN_META = {"w":4000,"h":1144,"grond":1140,"amir":210,"poortAmir":213,"looprand":481,"poorten":{"l":{"x":-55,"w":607,"h":964,"strook":[255,132],"gatTop":552,"reis":296.6,"binnen":325.6,"deur":261.5},"r":{"x":3456.5,"w":607,"h":964,"strook":[220,132],"gatTop":552,"reis":296.6,"binnen":3674.4,"deur":3738.5}}};
+const ARN_META = {"w":4000,"h":1144,"grond":1140,"amir":210,"poortAmir":213,"looprand":481,"poorten":{"l":{"x":-55,"w":607,"h":964,"strook":[255,132],"gatTop":552,"reis":296.6,"binnen":325.6,"deur":261.5},"r":{"x":3456.5,"w":607,"h":964,"strook":[220,132],"gatTop":552,"reis":296.6,"binnen":3674.4,"deur":3738.5}},
+  // de bres in de looprand (tweeLaags, ARN_BRES): elke laag [naam, x, y, w, h]; vol is met puin, kaal zonder, puin het puin los
+  // (nog niet getekend: kaal plus puin is vol); gat: van en tot waar de looprand niet draagt. volk: het lapje dat de mensen weghaalt
+  "bressen":{"1":{"gat":[1295,1530],"vol":["bres1",1185,610,475,534],"kaal":["bres1_kaal",1195,609,465,535],"puin":["bres1_puin",1185,941,475,203]},
+             "2":{"gat":[1315,1502],"vol":["bres2",1185,612,475,532],"kaal":["bres2_kaal",1185,612,475,532],"puin":["bres2_puin",1185,954,475,190]}},
+  "bresVolk":["bres_volk",1320,430,340,242]};
 let arnMeta = null, arnImgs = null, arnT0 = 0;
 function arnLaad(lv){
   const leeg = !!(lv && lv.arenaPlaat && lv.arenaPlaat.leeg);   // de lege arena (TUT_3, tools/arena_leeg.py)
-  if (arnImgs){ if (leeg && !arnImgs.leeg) arnImgs.leeg = loadAny([ARN.dir + 'achter4_leeg.webp']); return; }
+  if (arnImgs){ if (leeg && !arnImgs.leeg) arnImgs.leeg = loadAny([ARN.dir + 'achter4_leeg.webp']); arnBresLaad(lv); return; }
   arnImgs = { achter: loadAny([ARN.dir + 'achter4.webp']) };   // een nieuwe naam bij elke nieuwe plaat: nooit een oude plaat met nieuwe maten
   for (const k of ['l', 'r']) for (const n of ['gevel', 'hek', 'toren', 'schaduw']) arnImgs[k + n] = loadAny([ARN.dir + 'poort_' + k + '_' + n + (k === 'l' && n === 'gevel' ? '6' : '5') + '.webp']);   // links versie 6: het raam is een gat (AM.raam)   // versie 5: zon van rechts, de boog vlak naast de toren, de toren los, ronde buitenrand, een luik open
   if (leeg) arnImgs.leeg = loadAny([ARN.dir + 'achter4_leeg.webp']);
   arnMeta = ARN_META;                              // de maten staan in de code, zodat plaat en maten altijd samen live gaan
+  arnBresLaad(lv);
+}
+// ---- de arena met twee lagen: de bres in de looprand (ARN_BRES, Tom, 21 en 22-12-2026) ----
+// Omhoog via de richels (OPBLOK, richel), over de looprand, en door een ingestort stuk weer omlaag. Level:
+// arenaPlaat.tweeLaags: { bres: 1 | 2 | 'zak', puin: true | false }; zonder dat veld is de looprand heel. De bres ligt er al bij
+// binnenkomst en blijft tot je de arena uit gaat. 'zak': een knikkerzak kiest (regel 16), in Stad 19 bij elke start van het
+// level, in Co-op bij elk bezoek aan de arena (de host, mee in arnGa). In een level met `bresKnop: true` (Stad 19) kies je hem
+// met de knoppen linksboven. Het puin is alleen decor. Voor een vijand op de looprand (de chaser) is het gat een ravijn.
+const ARN_BRES = { standen: [0, 1, 2, 'zak'], namen: { 0: 'off', 1: '1', 2: '2', zak: 'bag' }, zak: [1, 1, 2, 2] };
+let arnBresNu = 0, arnBresZak = [], arnBresKeus = { bres: 0, puin: true }, arnBresKnoppen = null;   // arnBresNu: welke bres er nu ligt (0 geen)
+function arnTweeLaags(lv){
+  if (!lv || !lv.arenaPlaat) return null;
+  if (lv.bresKnop) return arnBresKeus.bres ? arnBresKeus : null;
+  return lv.arenaPlaat.tweeLaags || null;
+}
+// een bres uit de knikkerzak: elk twee keer, zonder terugleggen; houder: waar de zak in zit (pvp.coop), anders de losse zak
+function arnBresTrek(houder){
+  let z = houder ? houder.arnBresZak : arnBresZak;
+  if (!z || !z.length){
+    z = ARN_BRES.zak.slice();
+    for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
+    if (houder) houder.arnBresZak = z; else arnBresZak = z;
+  }
+  return z.pop();
+}
+// welke bres er ligt: bij de start van het level en na een knop. In de strook van Co-op zet arnGa hem
+function arnBresKies(){
+  const T = arnTweeLaags(level);
+  arnBresNu = !T || arnStrook() ? 0 : T.bres === 'zak' ? arnBresTrek() : T.bres;
+}
+// de lagen laden, alleen wat dit level kan laten zien (bij de zak allebei de bressen, achter de laadpoort)
+function arnBresLaad(lv){
+  const T = arnTweeLaags(lv); if (!T || !arnImgs) return;
+  const wil = (T.bres === 'zak' ? [1, 2] : [T.bres]).map(n => ARN_META.bressen[n][T.puin ? 'vol' : 'kaal'][0]);
+  if (!lv.arenaPlaat.leeg) wil.push(ARN_META.bresVolk[0]);   // de lege arena heeft geen mensen op de looprand
+  for (const n of wil) if (!arnImgs[n]) arnImgs[n] = loadAny([ARN.dir + n + '.webp']);
+}
+// de bres over de plaat (arnTeken): eerst het lapje zonder de mensen, dan de laag met of zonder puin
+function arnBresTeken(m, top, sx0){
+  const T = arnBresNu ? arnTweeLaags(level) : null; if (!T) return;
+  const L = m.M.bressen[arnBresNu][T.puin ? 'vol' : 'kaal'];
+  if (!imgReady(arnImgs[L[0]])) return;
+  for (const q of (arnLeeg() ? [L] : [m.M.bresVolk, L])){
+    const im = arnImgs[q[0]];
+    if (imgReady(im)) ctx.drawImage(im, sx0 + q[1] * m.k, top + q[2] * m.k, q[3] * m.k, q[4] * m.k);
+  }
+}
+// de knoppen linksboven in Stad 19, onder Play as Andre: welke bres, en met of zonder puin
+function arnBresKnopZet(){
+  const zien = !!(level && level.bresKnop && running && !paused && !sandbox && !pvp);
+  if (!arnBresKnoppen){
+    if (!zien) return;
+    const maak = (id, y, doe) => {
+      const b = document.createElement('button'); b.id = id;
+      b.style.cssText = 'position:fixed;left:12px;top:' + y + 'px;z-index:30;padding:6px 12px;font:600 14px system-ui,sans-serif;' +
+        'color:#f4e6c8;background:rgba(40,28,18,0.82);border:1px solid #b8925a;border-radius:6px;cursor:pointer';
+      b.addEventListener('click', e => { e.preventDefault(); b.blur(); doe(); arnBresLaad(level); arnBresKnopZet(); });
+      document.body.appendChild(b); return b;
+    };
+    arnBresKnoppen = [
+      maak('bresknop', 108, () => { const S = ARN_BRES.standen; arnBresKeus.bres = S[(S.indexOf(arnBresKeus.bres) + 1) % S.length]; arnBresKies(); }),
+      maak('puinknop', 144, () => { arnBresKeus.puin = !arnBresKeus.puin; })
+    ];
+  }
+  const K = arnBresKeus, tekst = ['Breach: ' + ARN_BRES.namen[K.bres] + (K.bres === 'zak' ? ' (' + arnBresNu + ')' : ''), 'Rubble: ' + (K.puin ? 'on' : 'off')];
+  arnBresKnoppen.forEach((b, i) => { b.style.display = zien ? '' : 'none'; if (zien && b.textContent !== tekst[i]) b.textContent = tekst[i]; });
 }
 // de plaat van dit level: de lege arena (arenaPlaat.leeg: geen publiek, niemand op de looprand) of de volle
 function arnAchter(){ const I = arnImgs; return I && level && level.arenaPlaat && level.arenaPlaat.leeg && I.leeg ? I.leeg : I && I.achter; }
@@ -55373,7 +55445,7 @@ function arnAan(){ return !!(level && level.arenaPlaat && arnMeta && arnImgs && 
 // (de klem, de camera, het publiek, de arenameester). In Stad 19 is het hele level de arena
 function arnStrook(){ return !!(level && level.arenaPlaat && level.arenaPlaat.strook); }
 function arnStrookIn(x){ return !arnStrook() || Math.abs(x - level.arenaPlaat.x) < ARN_COOP.zone; }
-function arnReset(){ arnT0 = 0; arnStartLv = null; arnBinnenT = 0; amReset(); }
+function arnReset(){ arnT0 = 0; arnStartLv = null; arnBinnenT = 0; arnBresKies(); amReset(); }
 // plaatpixels naar wereld: k wereld-px per plaatpixel, L de wereld-x van de linkerrand van de plaat
 function arnMaat(scale){
   const M = arnMeta, k = CHAR_H * scale / M.amir;
@@ -55403,7 +55475,10 @@ function arnPlats(scale){
   if (!arnAan()) return [];
   const m = arnMaat(scale), P = m.M.poorten, l = m.wx(P.l.binnen), r = m.wx(P.r.binnen);
   const h = (m.M.looprand - ARN.zak) * CHAR_H / m.M.amir;   // in sprite-eenheden, net als de galerij; de voeten iets in de diepte van de looprand
-  return [{ x: (l + r) / 2, left: l, right: r, topH: h, base: h, wPx: r - l, hPx: 0, thin: true, stad: 'arena' }];
+  const stuk = (a, b) => ({ x: (a + b) / 2, left: a, right: b, topH: h, base: h, wPx: b - a, hPx: 0, thin: true, stad: 'arena' });
+  if (!arnBresNu) return [stuk(l, r)];
+  const g = m.M.bressen[arnBresNu].gat;                      // de bres: twee stukken, met het gat ertussen
+  return [stuk(l, m.wx(g[0])), stuk(m.wx(g[1]), r)];
 }
 let arnStartLv = null;
 function arnKlem(){
@@ -55421,6 +55496,13 @@ function arnVloerDun(x, h){
   if (!arnStrook() || !arnAan()) return -Infinity;
   for (const p of arnPlats(nowScale())) if (x > p.left && x < p.right && h >= p.topH - STAD.vijandMarge) return p.topH;
   return -Infinity;
+}
+// een chaser op de looprand met zijn doel beneden: hij springt er aan de voorkant af waar hij staat (BAN_GJ), zoals als hij uit
+// het publiek komt, en niet via de bres (die is voor hem een ravijn, regel 7). Geeft de richting, of 0
+function arnChaserAf(s, naarJe){
+  if (!s.chaser || !arnBresNu || !arnStrook() || s.rust > 0 || (s.air || 0) > 0 || !((s.base || 0) > BAN_GJ.min)) return 0;
+  if (!(Math.abs(arnVloerDun(s.x, s.base) - s.base) < 2) || vloerBij(playerX(), ph) > s.base - BAN_GJ.min) return 0;
+  return naarJe;
 }
 // Co-op (de strook): geen vijand door een zijpoort naar buiten, ook niet een slang, een chaser of een groep fosfor
 function arnVijandKlem(){
@@ -55445,6 +55527,7 @@ function arnTeken(groundY, scale, cx){
     const a = Math.max(0, (vl - sx0) / k), b = Math.min(M.w, (vr - sx0) / k);
     if (b > a) ctx.drawImage(ach, a, 0, b - a, M.h, sx0 + a * k, top, (b - a) * k, M.h * k);
   }
+  arnBresTeken(m, top, sx0);                             // de bres in de looprand (ARN_BRES)
   amPoortTeken(I, m, top, sx0);                          // de beestenpoorten die de arenameester opent (AM)
 }
 // de zijpoort staat in de voorgrond (Tom, 12-12-2026): de voet net achter de voorrand van de vloer, alle drie de lagen na Amir en de vijanden,
@@ -56199,7 +56282,7 @@ function andreDuwOff(scale){
   return (f.rootX || 0) * k * (s.face < 0 ? 1 : -1);
 }
 function andreStap(dt){
-  andreKnopZet();
+  andreKnopZet(); arnBresKnopZet();
   if (!(andreAan || andreVast()) || !andreLevel()){ if (andreS) andreS = null; return; }
   if (!andreS){ if (andreData && andreImgs && imgReady(andreImgs.idle[0]) && andreKlaar() >= 1) andreBouw(); else return; }
   const s = andreS, scale = nowScale(), A = CHAR_H * scale;
@@ -57552,11 +57635,17 @@ function arnCoopKomt(){
 }
 // de stadspoort aan het eind van de Water Court: de poort naar de arena
 function arnWcPoort(){ return pleinPoorten().find(p => Math.abs(p.x - ARN_COOP.wcPoort) < 50) || null; }
+// de host: welke bres dit bezoek aan de arena (0 zonder twee lagen); de zak blijft het hele potje
+function arnBresCoop(){
+  const T = arnTweeLaags(level); if (!T) return 0;
+  return T.bres === 'zak' ? arnBresTrek(pvp.coop) : T.bres;
+}
 function arnStaatNieuw(){ return { r: 0, fase: 'wacht', klaar: {}, t: 0, plan: [null, null, null], lijst: [], poortenUit: 0, chasers: 0, chT: 0 }; }
 // iedereen Ready bij de wacht van de arenapoort (bij de host uit mpcWinkelKlaar, bij een gast op arnGa): de winkel is uit,
 // alles staat stil, de poort takelt op, en de fade zet iedereen in de rechter zijpoort van de arena (arnBinnen)
-function arnGa(){
+function arnGa(bres){
   const C = pvp.coop, w = C && C.wc; if (!w || w.fase === 'arena') return;
+  arnBresNu = arnTweeLaags(level) && ARN_META.bressen[bres] ? bres : 0;   // welke bres er ligt, dit hele bezoek (de host koos, ARN_BRES)
   w.fase = 'arena';
   arnPoortZeg = { soort: 'wacht', tot: performance.now() + 4000 };
   mpcWinkelUit(true);                                // Kivuli weg, het rek vol; de Water Court gaat pas dicht bij de wissel
@@ -57709,7 +57798,7 @@ function arnUit(g, kv){
 // Ishmul zoals altijd, Ready bij de guard
 function arnTerug(g, kv){
   const C = pvp.coop; if (!C) return;
-  C.arena = null; amReset(); am = null; arnBinnenT = 0; amPubStap(false);
+  C.arena = null; amReset(); am = null; arnBinnenT = 0; arnBresNu = 0; amPubStap(false);
   if (dead){ dead = false; lives = 1; hurt = 0; deadEl.classList.remove('on'); drawLives(); hudToon(); }
   C.wcArena = false; C.winkelGeheim = !!g; C.winkelKiv = kv || null;
   mpcWinkelIn(g, kv);
@@ -57750,7 +57839,7 @@ function arnPoortTekst(){
 // de berichten van de arena (vanuit mpCoopOntvang)
 function arnOntvang(m){
   const C = pvp.coop;
-  if (m.t === 'arnGa'){ if (!pvp.host) arnGa(); return true; }
+  if (m.t === 'arnGa'){ if (!pvp.host) arnGa(m.bres); return true; }
   if (m.t === 'arnKlaar'){ if (pvp.host) arnKlaarZet(m.p, m.aan); return true; }
   if (m.t === 'arnK'){ if (!pvp.host && C.arena){ C.arena.klaar = {}; for (const k in m.k) C.arena.klaar[k] = !!m.k[k]; } return true; }
   if (m.t === 'arnR'){ if (!pvp.host) arnRonde(m.r); return true; }
@@ -68908,6 +68997,8 @@ function updateBandiet(s, dt, plats, cliff){
   // springt hij niet af maar zoekt een trede (BAN_OP); is er geen trede en staat hij zelf op iets hoogs (de spawnrots),
   // dan springt hij er aan Amirs kant af en zoekt beneden verder
   const wil = !!s.chaser && banOpWil(s);
+  const af = wil ? 0 : arnChaserAf(s, naarJe);      // van de looprand van de arena met een bres (ARN_BRES)
+  if (af){ const kant = [af, -af].find(d => banGjLanding(s, d, plats, cliff)); if (kant){ banGjStart(s, kant); return; } }
   let gd = wil ? 0 : banGjRichting(s, naarJe);
   const op = wil ? banOpDoel(s, naarJe, dt) : null;
   if (wil && !op && (s.base || 0) > BAN_OP.stap && banGjRand(s, naarJe, halfL) != null) gd = naarJe;
@@ -86094,8 +86185,10 @@ function readLevel(txt){
            // de dorpeling met de zak en de waterdraagster op een straat van de stad (Stad 18, zie volkStad)
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
            andre: o.andre === 'vast' ? 'vast' : !!o.andre,                            // de knop Play as Andre: de huurling zelf besturen (ANDRE, Stad 19)
+           bresKnop: !!o.bresKnop,                                                    // de knoppen Breach en Rubble (ARN_BRES, Stad 19)
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
-           arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
+           arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}),
+             ...(o.arenaPlaat.tweeLaags ? { tweeLaags: { bres: [1, 2].includes(Number(o.arenaPlaat.tweeLaags.bres)) ? Number(o.arenaPlaat.tweeLaags.bres) : 'zak', puin: o.arenaPlaat.tweeLaags.puin !== false } } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
            arenaMeester: o.arenaMeester ? { arena: Number(o.arenaMeester.arena) || 1500, ...(o.arenaMeester.les ? { les: String(o.arenaMeester.les) } : {}) } : undefined,   // les: The Snake Pit (AM_LES)
            opblokken: Array.isArray(o.opblokken) ? o.opblokken.map(b => ({ x: Number(b.x) || 0, k: OPBLOK.soorten[b.k] ? String(b.k) : 'laag', f: b.f ? 1 : 0, arena: b.arena != null ? Number(b.arena) : undefined, richel: b.richel === true ? true : undefined, walk: Number.isFinite(Number(b.walk)) && b.walk !== null ? Number(b.walk) : undefined, op: Number.isFinite(Number(b.op)) && b.op !== null ? Number(b.op) : undefined, kv: b.kv === true ? true : undefined })) : undefined,
            // de dadelverkoper die rondloopt in Co-op (Ishmul, jasVredeStap): {x, gebied: {l, r}}
@@ -98172,7 +98265,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye',
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, amuletZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, amuletZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -98188,6 +98281,7 @@ function mpLaadInst(sleutel){
       if (typeof c.winkelEerst === 'boolean') st.coop.winkelEerst = c.winkelEerst;
       if (typeof c.arena === 'boolean') st.coop.arena = c.arena;
       if (typeof c.arenaEerst === 'boolean') st.coop.arenaEerst = c.arenaEerst;
+      if (typeof c.arenaLagen === 'boolean') st.coop.arenaLagen = c.arenaLagen;
       if (typeof c.beginner === 'boolean') st.coop.beginner = c.beginner;
       if (typeof c.bijlZeker === 'boolean') st.coop.bijlZeker = c.bijlZeker;
       if (typeof c.amuletZeker === 'boolean') st.coop.amuletZeker = c.amuletZeker;
@@ -98237,6 +98331,7 @@ const MP_COOP_RIJEN = [
   { k: 'arena', naam: 'The arena (Ishmul)', vink: true },
   { k: 'arenaEerst', naam: 'Arena after the first shop', vink: true },
   { k: 'arenaRitme', naam: 'After the Water Court', keus: ARN_COOP.ritme },
+  { k: 'arenaLagen', naam: 'Two levels: ledges up, breach down', vink: true },   // de richels en de bres (ARN_BRES)
   // The Heist (HEIST): op welk niveau ronde 1 begint, en hoeveel leden er na niveau 10 per ronde bij komen
   { k: 'heistBegin', naam: 'Round 1 starts at', keus: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => [n, 'Level ' + n + (n === 1 ? ' (easiest)' : n === 10 ? ' (hardest)' : '')]) },
   { k: 'heistErbij', naam: 'After level 10, per round', keus: [[1, '+1 guard'], [2, '+2 guards'], [3, '+3 guards']] },
@@ -98317,8 +98412,8 @@ const MP_BLOKKEN = [
               + '  ·  ' + (c.tempo ? 'spawns ' + c.tempo + '% faster per round' : 'steady spawn tempo'),
     rijen: ['tegelijk', 'groei', 'plafond', 'tempo'], niet: ['heist'] },
   { id: 'arena', naam: 'Arena', kaart: ['ishmul', 'random'],   // alleen op Ishmul (ARN_COOP); bij Random kan het Ishmul worden
-    sam: c => !c.arena ? 'Off' : (ARN_COOP.ritme.find(x => x[0] === (c.arenaRitme || 2)) || [0, ''])[1] + (c.arenaEerst ? '  ·  first after the first shop' : '') + '  ·  3 rounds with the Arena Master',
-    rijen: ['arena', 'arenaEerst', 'arenaRitme'] },
+    sam: c => !c.arena ? 'Off' : (ARN_COOP.ritme.find(x => x[0] === (c.arenaRitme || 2)) || [0, ''])[1] + (c.arenaEerst ? '  ·  first after the first shop' : '') + (c.arenaLagen ? '  ·  two levels' : '') + '  ·  3 rounds with the Arena Master',
+    rijen: ['arena', 'arenaEerst', 'arenaRitme', 'arenaLagen'] },
   { id: 'karavanen', naam: 'Caravans', kaart: ['ishmul'],   // een karavaan als ronde op Ishmul (KV_RONDE)
     sam: c => !c.kvRonde ? 'Off' : c.kvRonde === 1 ? 'Sometimes a round is a caravan' : 'The round before every shop is a caravan',
     rijen: ['kvRonde'] },
@@ -103246,7 +103341,12 @@ function mpCoopStart(epI){
     if (pvp.rei) lv.onsterfelijk = duoKeuze.onst === 'onst'; }   // Reinier: Lives of Invulnerable uit het keuzescherm (onsterfelijk)
   else lv.wapenrekken[0].n = pvp.regels.coop.rek;
   if (!ep && arnCoopRegel(pvp.regels)){               // de arena (ARN_COOP): de plaat van Stad 19 als strook ver links van de straat
-    lv.arenaPlaat = { x: ARN_COOP.x, strook: true }; lv.arenaMeester = { arena: STAD_19.arenaMeester.arena };
+    lv.arenaPlaat = { x: ARN_COOP.x, strook: true };
+    if (pvp.regels.coop.arenaLagen){                  // twee lagen: de bres uit de zak, en de richels van Stad 19 (ARN_BRES)
+      lv.arenaPlaat.tweeLaags = { bres: 'zak', puin: true };
+      lv.opblokken = (lv.opblokken || []).concat(JSON.parse(JSON.stringify(STAD_19.opblokken)));
+    }
+    lv.arenaMeester = { arena: STAD_19.arenaMeester.arena };
     lv.grondSoort = (lv.grondSoort || []).concat([{ van: ARN_COOP.x + ARN_COOP.zone, tot: ARN_COOP.x - ARN_COOP.zone, soort: 'plein' }]);   // de pleinvloer van Stad 19
   }
   mpWapenLevel(lv);                                 // met de stokken: een level met stokken (geen speer, geen rug)
@@ -104887,7 +104987,7 @@ function mpcWinkelKlaar(){
     return;
   }
   if (C === pvp.coop && wcNu()){                      // de Water Court: geen aftellen, iedereen loopt terug naar Ishmul (wcHostStap)
-    if (allemaal && C.wc.fase === 'open' && C.wc.arena){ pvpZend({ t: 'arnGa' }); arnGa(); }   // de arena van Co-op (ARN_COOP)
+    if (allemaal && C.wc.fase === 'open' && C.wc.arena){ const bres = arnBresCoop(); pvpZend({ t: 'arnGa', bres }); arnGa(bres); }   // de arena van Co-op (ARN_COOP)
     else if (allemaal && C.wc.fase === 'open'){ C.wc.fase = 'terug'; pvpZend({ t: 'wcterug' }); wachtDoe('wc', 'slag'); mpcWinkelBanner(); }
     return;
   }

@@ -71,8 +71,9 @@ De beestenpoorten zitten in de plaat zelf; `amPoortTeken` (in `arnTeken`) knipt 
 rechthoek, `AM.poort`), vult hem met het donker van de gang en tekent het hek uit de plaat erover, omhoog geschoven.
 Hyena's kunnen in de arena niet voorbij de zijpoorten (`hyMove`).
 
-Testen: `node tools/arenameester_test.js [uitmap]` speelt het hele verloop en maakt schermafdrukken. De opstapjes naar de
-looprand zijn uit Stad 19 (13-12-2026): iedereen staat op de arenavloer, de looprand is niet te halen.
+Testen: `node tools/arenameester_test.js [uitmap]` speelt het hele verloop en maakt schermafdrukken. De looprand haal je
+in Stad 19 via drie richels (22-12-2026), en met de knop Breach val je er door een bres weer af (`ARN_BRES`, zie "Twee lagen" in
+`notities/multiplayer.md`). Voor hem en zijn ronde maakt dat niets uit: hij en de hyena's blijven op de arenavloer.
 
 ## In Co-op (ARN_COOP, 13-12-2026)
 
