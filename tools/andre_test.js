@@ -85,7 +85,7 @@ const srv = http.createServer((q, r) => {
   const spring = async (vast, naam) => {
     await p.evaluate(() => { window._spr = []; const t0 = performance.now(); let g = 0; (function m(){ if (g++ > 600 || !andreS) return;
       _spr.push({ t: performance.now() - t0, a: andreS.anim, fr: andreS.fr, y: andreS.y, bezig: !!andreS.spr, fase: andreS.spr && andreS.spr.fase }); requestAnimationFrame(m); })(); });
-    if (vast){ await p.keyboard.down(' '); await tot(() => andreS.lucht, 5000); await p.keyboard.up(' '); } else await p.keyboard.press(' ');
+    if (vast){ await p.keyboard.down('w'); await tot(() => andreS.lucht, 5000); await p.keyboard.up('w'); } else await p.keyboard.press('w');
     await tot(() => andreS.lucht && andreS.y > 0.4, 5000); await foto(naam + '_lucht');
     await tot(() => andreS.spr && andreS.spr.fase === 'land', 5000); await foto(naam + '_land');
     await tot(() => !andreS.spr, 6000);
@@ -97,7 +97,8 @@ const srv = http.createServer((q, r) => {
   sprMeld(await spring(false, '10_laag'), 'sprong kort', 420); await klonk('sprong kort', 'amirren.mp3', 'bavland.mp3');
   meld((await st()).anim === 'gvrij', 'na de sprong: gvrij');
   const hs = await spring(true, '11_hoog');
-  sprMeld(hs, 'sprong lang', 700); await klonk('baaslanding', 'amirren.mp3', 'bavland.mp3', 'houtraak.mp3'); meld(hs.hoog > 0.9, 'de hoge sprong gaat hoger');
+  sprMeld(hs, 'sprong lang', 700); await klonk('baaslanding', 'amirren.mp3', 'bavland.mp3', 'houtraak.mp3'); meld(hs.hoog > 0.9 && hs.hoog < 1.3, 'losgelaten bij het loskomen: de gewone hoge sprong');
+  await p.keyboard.press(' '); await wacht(100); meld(await p.evaluate(() => !andreS.spr), 'spatie springt niet meer');
   // Q terug: pak achterstevoren naar idle
   await p.keyboard.press('q');
   meld((await st()).anim === 'pak' && (await st()).rev, 'Q in gevecht: pak achterstevoren');
@@ -140,9 +141,40 @@ const srv = http.createServer((q, r) => {
   meld(await p.evaluate(() => andreS.anim === 'idle' && ph === 0), 'Test 112: idle op de vloer');
   meld(await p.evaluate(() => { const m = arnMaat(nowScale()), P = m.M.poorten, c = (m.wx(P.l.binnen) + m.wx(P.r.binnen)) / 2; return Math.abs(andreS.x - c) < 5; }), 'Test 112: hij begint midden in de arena');
   await foto('20_test112');
+  // de plateaus: W vasthouden tot de looprand, kort gaat niet, van een richel (Stad 19) en twee keer S terug
+  const H = () => p.evaluate(() => ph / CHAR_H);
+  const omhoog = async ms => { await p.keyboard.down('w'); if (ms) await wacht(ms); else await tot(() => andreS.lucht && andreS.vy < 0, 5000); await p.keyboard.up('w'); await tot(() => andreS.spr, 1000); await tot(() => !andreS.spr, 8000); return H(); };
+  const omlaag = async () => { await p.keyboard.press('s'); await wacht(60); await p.keyboard.press('s'); await tot(() => andreS.lucht, 1000); await tot(() => !andreS.spr, 8000); return H(); };
+  const klim = async (naam, wapens) => {
+    const rand = await p.evaluate(() => arnPlats(nowScale())[0].topH / CHAR_H);
+    let h = await omhoog(60); meld(Math.abs(h) < 0.01, naam + ': een tik blijft beneden (' + h.toFixed(2) + ')');
+    h = await omhoog(0); meld(Math.abs(h - rand) < 0.01, naam + ': W vasthouden komt op de looprand (' + h.toFixed(2) + ' van ' + rand.toFixed(2) + ')');
+    await wacht(900); await foto('22_looprand_' + wapens);
+    const x = (await st()).x; await p.keyboard.down('a'); await wacht(300); await p.keyboard.up('a'); await wacht(100);
+    meld((await st()).x < x - 10 && Math.abs(await H() - rand) < 0.01, naam + ': hij loopt over de looprand');
+    h = await omlaag(); meld(Math.abs(h) < 0.01, naam + ': twee keer S, terug op de vloer (' + h.toFixed(2) + ')');
+  };
+  await klim('Test 112', 'rug');
   await p.keyboard.press('q');
   meld(await tot(() => andreS.anim === 'gvrij' && andreS.armed, 8000), 'Test 112: Q pakt de wapens');
   await p.keyboard.press('h'); await wacht(300); await foto('21_test112_gvrij');
+  await klim('Test 112 met wapens', 'hand');
+  // Stad 19: de drie richels
+  await p.evaluate(() => { setLevel(STAD_LEVELS.indexOf(STAD_19), STAD_LEVELS); beginPlay('medium'); });
+  await tot(() => !laadWacht && running && level.name === STAD_19.name && andreData, 120000); await wacht(600);
+  await p.click('#andreknop'); meld(await tot(() => !!andreS, 60000), 'Stad 19: Andre staat er weer');
+  for (const [i, los] of [[0, 0], [1, 1.2], [2, 1.75]]){   // vanaf de vloer eronder: W los op deze hoogte (0: een tik)
+    await p.evaluate(i => { world = opblokPlats(nowScale())[i].x; ph = 0; }, i); await wacht(200);
+    await p.keyboard.down('w'); await p.waitForFunction(l => l ? ph / CHAR_H > l : !!andreS.spr, los, { timeout: 5000 }); await p.keyboard.up('w');
+    await tot(() => !andreS.spr, 8000);
+    const h = await H(), w = await p.evaluate(i => opblokPlats(nowScale())[i].topH / CHAR_H, i);
+    meld(Math.abs(h - w) < 0.01, 'Stad 19: op richel ' + (i + 1) + ' (' + h.toFixed(2) + ' van ' + w.toFixed(2) + ')');
+    await foto('24_richel' + (i + 1));
+    if (i === 0){ await p.keyboard.down('d'); await tot(() => ph === 0 && !andreS.lucht, 5000); await p.keyboard.up('d'); meld(await p.evaluate(() => ph === 0), 'van de richel af lopen: hij valt op de vloer'); }
+  }
+  // terug naar Amir op een richel: Amir staat er dan
+  await p.click('#andreknop'); await wacht(300);
+  meld(await p.evaluate(() => !andreS && onGround && Math.abs(ph / CHAR_H - 1.68) < 0.02), 'Back to Amir op een richel: Amir staat daar');
   meld(n404.length === 0, 'geen 404' + (n404.length ? ': ' + n404.slice(0, 5).join(', ') : ''));
   await b.close(); srv.close();
   console.log(fouten ? fouten + ' FOUT' : 'alles OK');
