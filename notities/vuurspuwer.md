@@ -9,8 +9,28 @@ en `vs...`. Proefrit: `node tools/vuurspuwer_test.js [map]`.
 
 ## Laatste stand van het ontwerp (gesprek van 22-12-2026, 's avonds)
 
-Tom heeft de kit doorgesproken. **Hiervan is nog niets gebouwd**; de rest van deze notitie beschrijft de proef zoals hij nu
-in de sandbox zit. Waar het botst, is dit de nieuwere richting.
+Tom heeft de kit doorgesproken. **Dezelfde avond is hij als tweede kit in de sandbox gebouwd**, naast de proef, zodat Tom ze
+kan vergelijken (zie "Twee kits" hieronder). Hij heeft nog niet gekozen. Waar de twee botsen, is dit de nieuwere richting.
+
+### Twee kits in de sandbox
+
+Zet **Vuurspuwer** aan en druk op **Vuurkit** (`sbvuurkit`, `sbVuurKit`): `proef` is de eerste kit, `ontwerp` de nieuwe. Die knop
+zet ook de twee losse knoppen, die daarna apart om mogen: **Fakkel** (`sbvuurfakkel`: snel of zwaar) en **Fontein**
+(`sbvuurfontein`). Het spoor en de Blast zijn in beide kits gelijk. Proefrit: `node tools/vuurkit_test.js [map]`.
+
+- **Verkoolde grond** (`VS.kool`, `vsKoolZet`, `vsKoolStap`, `vsKoolTeken`): de backjump (in de lucht F) legt 0,1 tot 2,3 Amir voor
+  hem een strook die 4,5 s blijft. Wie erin loopt heeft 50% van zijn tempo en brandt. Hij stopt bij een ravijn of een trede. De
+  spuw zelf doet dan weinig schade en duwt nauwelijks, zodat vijanden erin blijven lopen.
+- **De versterkte klap** (`VS.klap.sterk`): na een rol door vuur of verkoolde grond staat hij 2,5 s klaar (`VS.geladen`), en F is een
+  zwaai rondom (1,5 Amir naar beide kanten, 1,5 schade, brand). Zonder het sneller lopen en de vlammen achter hem uit de proef.
+- **De zware fakkel** (`VS.klap.zwaar`): raakt na 0,34 s, 0,75 schade, geen brand. De vijand komt op zo'n 1,5 tot 2 Amir terecht en
+  wankelt 1 s. Een tik tijdens de klap zet de volgende klaar. Beide klappen lopen via `vsKlapStart` en `vsKlapStap`, buiten de
+  slagen van de stokken om, en gaan door de dekking van een bandiet.
+- **De fontein** (`VS.fontein`, `vsFonteinStap`, `vsRegenStap`): C vasthouden tot de mond vol is, dan F erbij. 0,55 s kwetsbaar met de
+  kalebas omhoog (een treffer breekt hem af, de drank blijft), dan een zuil omhoog die tussen 0,9 en 2,7 Amir aan beide kanten
+  neerkomt, 1 schade en brand. Kost alle 3 slokken.
+- **Drinken** (`VS.bij`): altijd vanzelf een slok per 6 s, en na 2 s niets doen een per 1,5 s, ook met een vijand dichtbij.
+- Alle getallen zijn een eerste gok van Claude, om op gevoel bij te stellen.
 
 **De rol van de kit:** tussen de speer (werpen) en de stokken in. Hij moet vooral vet voelen, met een eigen ritme zoals de twee
 snelle slagen en de grondklap van de stokken, en de worp en Full Circle van de speer.
@@ -31,11 +51,11 @@ bij te vullen.
 
 ### Verschil met de proef
 
-| onderdeel | nu in de sandbox | nieuwe richting |
+| onderdeel | kit "proef" | kit "ontwerp" |
 | --- | --- | --- |
 | de backjump (in de lucht F) | een vuurmuur waar vijanden niet over komen | verkoolde grond die vertraagt en pijn doet |
-| na de rol door vuur | 2 s sneller, en F is een volle Blast | een versterkte klap, mogelijk rondom |
-| de fakkelslag | de slag van de stokken (een halve) | zie "Nog open" |
+| na de rol door vuur | 2 s sneller, en F is een volle Blast | een versterkte klap, rondom |
+| de fakkelslag | de slag van de stokken (een halve) | traag en zwaar, los te wisselen (zie "Nog open") |
 | vanzelf bijvullen | pas na 3 s zonder vuur en zonder vijand dichtbij | altijd langzaam, sneller als je niets doet |
 
 ### Naam en verhaal
@@ -63,7 +83,7 @@ bij te vullen.
   (of terug in het vuur) zet.
 - **De fontein als grote klapper** (voorstel van Claude, Tom: "geen slecht idee"): een grote slok, kalebas omhoog, even
   kwetsbaar, dan een vlammenzuil recht omhoog die als een ring om hem heen neerkomt, naar beide kanten, op middenafstand.
-  Vlak bij hem blijft het veilig. Nog geen knop of kosten.
+  Vlak bij hem blijft het veilig. Te proberen met de knop Fontein.
 - **Voorstellen van Claude waar Tom nog niet op antwoordde:** de rol door vuur vult ook wat drank bij, en de versterkte zwaai
   laat een ring van vuur op de grond achter.
 - **Het spoor** (sprint en F: contact, drank of embers) is in dit gesprek niet gekozen en blijft zoals het is.
