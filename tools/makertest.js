@@ -678,6 +678,35 @@ function verschil(a, b, pad = ''){
     });
   });
 
+  // 1e. de kamers met diepte: een stadskamer en een koepelhut naast elkaar, hun breedte, uitgangen, spullen, meldingen en het paneel
+  await check('diepe kamers: breedte uit het blok, uitgangen, spullen op een tafel, meldingen en paneel', async () => {
+    const g = proefGrid(); g.grid = g.grid.map((rij, r) => rij.split('').map((ch, c) => c >= 24 ? (r === 7 ? 'A' : r >= 3 && r <= 6 && ((c >= 31 && c <= 37) || (c >= 39 && c <= 47)) ? 'I' : '.') : ch).join(''));
+    g.objecten = g.objecten.filter(o => o.c < 24).concat([
+      { c: 26, r: 6, k: 'gevel', id: 'g1', hoog: 2, note: '' }, { c: 31, r: 3, k: 'kamerdiep', soort: 'stad', licht: 'avond', note: '' }, { c: 34, r: 6, k: 'huisdeur', gevel: 'g1', note: '' },
+      { c: 37, r: 6, k: 'boog', naar: { c: 39, r: 6 }, note: '' }, { c: 32, r: 6, k: 'dvloer', wat: 'tafel', note: '' }, { c: 32, r: 5, k: 'dklein', wat: 'kan', dx: 0.2, note: '' },
+      { c: 33, r: 4, k: 'dwand', wat: 'plank', hg: 1.4, f: true, note: '' }, { c: 39, r: 3, k: 'kamerdiep', soort: 'koepel', note: '' }, { c: 39, r: 6, k: 'boog', note: '' }, { c: 44, r: 6, k: 'dvloer', wat: 'manden', note: '' }]);
+    await laad(g);
+    return page.evaluate(() => {
+      const f = [], js = () => JSON.stringify(mkNaarJSON()), een = js(); mkUitJSON(mkNaarJSON()); if (js() !== een) f.push('opslaan en laden geeft niet hetzelfde grid');
+      const B = readLevel(JSON.stringify(mkNaarLevel())).binnen || [], hut = B[0] && B[0].kamer, st = B[1] && B[1].kamer;
+      if (B.length !== 2 || !hut || !st || hut.soort !== 'koepel' || st.soort !== 'stad') return ['niet een koepel en een stadskamer: ' + JSON.stringify(B)];
+      if (st.breed !== 7 * MK_DIEP_X || st.avond !== true || st.muur !== 0) f.push('breedte, avond of de deur in het midden klopt niet: ' + JSON.stringify(st));
+      if (JSON.stringify([st.deur, st.rechts, hut.links, st.links]) !== JSON.stringify([{ naar: 'buiten', gevel: 0 }, { naar: hut.id, bij: 'links' }, { naar: st.id, bij: 'rechts' }, undefined])) f.push('de uitgangen kloppen niet: ' + JSON.stringify([st, hut]));
+      const taf = st.spul.find(e => e.k === 'tafel'), kan = st.spul.find(e => e.k === 'kan'), pl = st.spul.find(e => e.k === 'plank');
+      if (!taf || !kan || kan.op !== taf.id || kan.X !== 16) f.push('de kan staat niet op de tafel: ' + JSON.stringify([taf, kan])); if (!pl || pl.h !== 1.4 || !pl.f) f.push('de plank hangt niet op 1,4 en gespiegeld: ' + JSON.stringify(pl));
+      const mis = [...MK_TYPES.filter(t => MK_DING_K[t.id]).flatMap(t => mkDingLijst(t.id)), ...Object.keys(MK_DING_NAAM)].filter(w => !KAMER_D[w] || !MK_DING_NAAM[w]); if (mis.length) f.push('onbekende spullen: ' + mis.join());
+      const m = () => mkControle().filter(q => /diep|Kamer \d|Boog|Deur naar|uitgang|op kolom (3[1-9]|4\d)/.test(q.tekst)).map(q => q.ernst + ' ' + q.tekst); if (m().length) f.push('meldingen voor goede kamers: ' + JSON.stringify(m()));
+      const moet = (re, wat) => { if (!m().some(t => re.test(t))) f.push('geen melding voor ' + wat + ': ' + JSON.stringify(m())); };
+      const hd = MK.objects.find(o => o.k === 'kamerdiep' && o.c === 39), ex = { c: 36, r: 6, k: 'huisdeur', gevel: 'g1', note: '' };
+      hd.c = 38; moet(/^letop Manden .* vlakke kamer/, 'spullen in een vlakke kamer'); moet(/^fout Boog .* vlakke kamer/, 'een boog van diep naar vlak'); hd.c = 39;
+      MK.objects.push(ex); moet(/^fout Een tweede uitgang/, 'twee uitgangen op een plek'); MK.objects.pop();
+      const pk = mkPaletKlachten(); if (pk.length) f.push('het palet: ' + pk.join()); MK.tool = 'select'; MK.inspectDicht = false;
+      for (const o of MK.objects.filter(o => o.k === 'kamerdiep' || MK_DING_K[o.k])){ MK.sel = o; mkNotePaneel(); f.push(...mkPaneelKlachten()); }
+      const sel = document.getElementById('mkdingwat'); MK.sel = MK.objects.find(o => o.k === 'dvloer' && o.c === 32); mkNotePaneel(); sel.value = 'zak'; sel.dispatchEvent(new Event('change')); if (MK.sel.wat !== 'zak') f.push('het paneel kiest geen ander meubel');
+      MK.sel = null; mkNotePaneel(); mkTeken(); return f;
+    });
+  });
+
   // 2. de vertaling naar een spel-level
   await check('vertaling: gaps, terrassen, zwevers, gang, takel, vijanden, zegel', async () => {
     await laad(proefGrid());

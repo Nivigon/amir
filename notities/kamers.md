@@ -67,5 +67,6 @@ De meubels en spullen komen uit `design/stad/binnen/`, `design/stad/gordijn/` en
 
 ## Nog niet
 
-- Vijanden, een winkel met Duka, verdiepingen en ladders in zo'n kamer.
-- De Maker en de sandbox kennen `kamer` niet.
+- Een winkel met Duka, verdiepingen en ladders in zo'n kamer. (Een bandiet werkt er wel, geprobeerd in de Maker.)
+- De hoge koepelhut met twee verdiepingen wordt twee losse kamers met een ladder ertussen: van beneden zie je niets van boven en andersom (Tom, 22-12-2026).
+- De sandbox kent `kamer` niet. De Maker wel: zie "Kamers met diepte" in `notities/maker.md`.

@@ -519,6 +519,26 @@ Alt+klik (een aaneengesloten vlak vullen), Ctrl+C,
 Ctrl+X en Ctrl+V (kopiëren, knippen, plakken), H (het klembord spiegelen), Delete (het gebied
 leegmaken). Op een keuzelijst, knop of tekstvak blijven de toetsen van dat veld.
 
+### Kamers met diepte
+
+`MK_DIEP_X`, `MK_DIEP_U`, `MK_DIEP_SOORT`, `MK_DING_K`, `MK_DING_NAAM`, `mkDiepVan`, `mkDiepInhoud`, `mkDiepZone`, `mkDiepNaar`, `mkDiepTeken`,
+`mkDiepAnker`, `mkVulDing`
+
+De kamers uit `notities/kamers.md` (de stadskamer, de koepelhut en de ronde hut), sinds 22-12-2026. Stand Stad:
+
+1. Schilder een blok **Binnen**-cellen (3 of 4 rijen hoog tekent het mooist) en klik er met **Maak de kamer diep** in (`kamerdiep`, Decor, Huizen,
+   groep **Kamer met diepte**). In het paneel: **Soort** en **Licht** (dag, avond, schemer). Op het grid zie je meteen een klein beeld van de kamer.
+2. **Zo breed als het blok, zo breed is de kamer** (`MK_DIEP_X`, 80 X per cel; ongeveer 9,5 cellen is een scherm). Een hut heeft een vaste maat.
+3. **Uitgangen** met de bestaande stukken Deur naar buiten en Boog: in de twee buitenste kolommen is het een open uitgang aan dat eind, elders in
+   een stadskamer de houten deur in het voorste stuk muur (een per kamer). In een hut telt alleen links of rechts van het midden. Een boog werkt alleen
+   tussen twee diepe kamers.
+4. **Spullen**: Meubel op de vloer, Klein ding, Aan de wand, Hangt aan het plafond (`dvloer`, `dklein`, `dwand`, `dhang`), met Wat, Opzij, Hoogte (wand) en
+   Gespiegeld. Een klein ding boven een tafel of plank staat daar vanzelf op; het vlak dat het dichtst bij zijn rij ligt wint. Een Raam met lichtbundel
+   wordt het raam met luiken. Een nieuw soort spul: `KAMER_SPUL` plus een naam in `MK_DING_NAAM`.
+
+`mkNaarLevel` maakt er `binnen` met `kamer` van (`mkDiepNaar`). Vijanden en kalebassen gaan mee; hun plek klopt precies op een laptop (`MK_DIEP_U`) en
+schuift op een ander scherm iets, want een diepe kamer rekt mee met het scherm. Verdiepingen, ladders en palen kunnen nog niet (de controle meldt ze).
+
 ## De makertest: `tools/makertest.js`
 
 Laadt de Maker in Chromium met een proefgrid waar alles op staat (gat, gang met treden, mesa,

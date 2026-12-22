@@ -1704,6 +1704,8 @@ over de Maker nieuwstijl, en voor wie eraan werkt in `notities/maker.md`.
 De oude bouwer (Level maken, dezelfde wereld als het spel met een laag bediening eroverheen) is weg:
 de Maker nieuwstijl is de enige bouwer.
 
+In de stand **Stad** van de **Maker nieuwstijl** bouw je nu ook **kamers met diepte**. Schilder een blok Binnen-cellen zo breed als je de kamer wilt, klik er met **Maak de kamer diep** in (Decor, Huizen, Kamer met diepte) en kies een stadskamer, koepelhut of ronde hut, bij dag of avond. Tafels, planken, ramen, lampen en kleine spullen zet je er zelf in; een kan boven een tafel staat vanzelf op die tafel. Met een deur of boog loop je naar buiten of naar de volgende kamer.
+
 ## Mappenstructuur
 
 ```
