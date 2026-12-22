@@ -1,5 +1,5 @@
-// De reeks Fire Breather (VUUR_LEVELS): opent hem via het Test Lab, speelt elk level kort vanaf zijn kaart en kijkt of de
-// goede versie van de vuurspuwer aanstaat. node tools/vuurlevels_test.js [map voor de afdrukken]
+// De reeks Mwenge (VUUR_LEVELS): opent hem via het Test Lab, speelt elk level kort vanaf zijn kaart en kijkt of de
+// goede versie van de vuurspuwer aanstaat. node tools/vuurlevels_test.js [map voor de afdrukken] [level 1 tot 5]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null;
@@ -25,12 +25,20 @@ const srv = http.createServer((q, r) => {
     const K = page.keyboard;
     await K.down('Shift'); await K.down('ArrowLeft'); await page.waitForTimeout(200); await K.down('f'); await page.waitForTimeout(600);
     if (shots) await page.screenshot({ path: path.join(shots, 'level_' + (i + 1) + '.png') });
-    const r = await page.evaluate(() => ({ naam: level.name, aan: vsAan(), soort: vsSoort(), rol: vsRolMag(), embers: vsEmbers.length, plassen: vsPlassen.length, contact: vsPlassen.some(p => p.contact), sandbox }));
+    const r = await page.evaluate(() => ({ naam: level.name, aan: vsAan(), soort: vsSoort(), rol: vsRolMag(), ontwerp: vsOntwerp(), fakkel: vsFakkel(), embers: vsEmbers.length, plassen: vsPlassen.length, contact: vsPlassen.some(p => p.contact), sandbox }));
     await K.up('f'); await K.up('ArrowLeft'); await K.up('Shift');
-    const e = [['embers', false], ['drank', false], ['contact', false], ['contact', true]][i];
-    const ok = r.aan && !r.sandbox && r.soort === e[0] && r.rol === e[1] && (i ? r.plassen > 1 && r.contact === (i > 1) : r.embers > 1);
+    if (i === 4){                                  // de backjump verkoolt de grond, en de fontein komt
+      const tot = f => page.waitForFunction(f, null, { timeout: 15000 }).then(() => true, () => false);
+      await page.evaluate(() => { vsMond = 3; invuln = 99; }); await page.waitForTimeout(500); await K.press('ArrowUp'); await tot(() => !onGround && jump && jump.phase === 'air'); await K.press('f');
+      r.kool = await tot(() => vsKool.length > 3 && !vsMuren.length); if (shots) await page.screenshot({ path: path.join(shots, 'level_5_kool.png') });
+      await tot(() => onGround && !jump && !vsVast()); await page.evaluate(() => { vsMond = 3; }); await K.down('c'); await K.press('f', { delay: 30 }); r.fontein = await tot(() => !!vsFontein); await K.up('c');
+      if (!r.kool || !r.fontein) mis++;
+    }
+    const e = [['embers', false], ['drank', false], ['contact', false], ['contact', true], ['contact', true]][i];
+    const ok = r.aan && r.ontwerp === (i === 4) && r.fakkel === (i === 4 ? 'zwaar' : 'snel') && !r.sandbox && r.soort === e[0] && r.rol === e[1] && (i ? r.plassen > 1 && r.contact === (i > 1) : r.embers > 1);
     if (!ok) mis++; console.log(ok ? 'OK  ' : 'MIS ', JSON.stringify(r)); await page.close();
   };
-  await Promise.all([0, 1].map(rit)); await Promise.all([2, 3].map(rit));
+  const een = Number(process.argv[3]);              // alleen dit level (1 tot 5), anders alle vijf
+  if (een) await rit(een - 1); else { await Promise.all([0, 1].map(rit)); await Promise.all([2, 3].map(rit)); await rit(4); }
   console.log(fouten.size ? [...fouten].join('\n') : 'geen fouten'); await browser.close(); srv.close(); process.exit(mis || fouten.size ? 1 : 0);
 });

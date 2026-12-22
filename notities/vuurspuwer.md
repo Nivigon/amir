@@ -1,22 +1,124 @@
 # De vuurspuwer
 
 Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een ruwe proef** (22-12-2026), om te
-voelen of hij lekker speelt voordat er echte frames komen. Nog geen naam, geen tribe, geen talents en niet in Multiplayer.
+voelen of hij lekker speelt voordat er echte frames komen. Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer.
 
-**Spelen: Test Lab, Fire Breather** (`VUUR_LEVELS`, `menuVuur`): vier keer precies dezelfde baan met dezelfde vijanden, zodat alleen
-de versie verschilt. Het levelveld `vuur: { spoor, rol }` kiest de versie (`vsSoort`, `vsRolMag`); wat verschilt staat op de kaart
-en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle vier. Verander je de baan, doe het dan in alle vier.
+**Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): vijf keer precies dezelfde baan met dezelfde vijanden, zodat alleen
+de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
+en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle vijf. Verander je de baan, doe het dan in alle vijf.
 
 | level | `vuur` | wat verschilt |
 | --- | --- | --- |
-| Fire 1: Popping embers | `embers`, geen rol | sprint en F legt vlammetjes die vanzelf ploffen |
-| Fire 2: Spill and light | `drank`, geen rol | drank die vertraagt, en die je zelf aansteekt |
-| Fire 3: Contact trail | `contact`, geen rol | drank die vlam vat als een vijand erin stapt |
-| Fire 4: Roll through fire | `contact`, rol | als 3, en door je eigen vuur rollen zet jezelf in vlam |
+| Mwenge 1: Popping embers | `embers`, geen rol | sprint en F legt vlammetjes die vanzelf ploffen |
+| Mwenge 2: Spill and light | `drank`, geen rol | drank die vertraagt, en die je zelf aansteekt |
+| Mwenge 3: Contact trail | `contact`, geen rol | drank die vlam vat als een vijand erin stapt |
+| Mwenge 4: Roll through fire | `contact`, rol | als 3, en door je eigen vuur rollen zet jezelf in vlam |
+| Mwenge 5: Scorched ground | `contact`, rol, kit `ontwerp`, zware fakkel, fontein | de tweede kit: de backjump verkoolt de grond in plaats van een muur, na de rol erdoorheen is F een klap rondom, en C vast plus F is de fontein |
 
 De proef voor de levels: `node tools/vuurlevels_test.js [map]`. Los aanzetten kan ook: Sandbox, tabblad Speer en spullen, de knop **Vuurspuwer** naast die van de stokken (`sbVuur`). De stokken gaan vanzelf mee aan
 en uit, want de fakkel is de voorste stok met een getekende vlam op de punt. Code: de kop "de vuurspuwer", alles onder `VS`
 en `vs...`. Proefrit: `node tools/vuurspuwer_test.js [map]`.
+
+## Laatste stand van het ontwerp (gesprek van 22-12-2026, 's avonds)
+
+Tom heeft de kit doorgesproken. **Dezelfde avond is hij als tweede kit in de sandbox gebouwd**, naast de proef, zodat Tom ze
+kan vergelijken (zie "Twee kits" hieronder). Hij heeft nog niet gekozen. Waar de twee botsen, is dit de nieuwere richting.
+
+### Twee kits in de sandbox
+
+Zet **Vuurspuwer** aan en druk op **Vuurkit** (`sbvuurkit`, `sbVuurKit`): `proef` is de eerste kit, `ontwerp` de nieuwe. Die knop
+zet ook de twee losse knoppen, die daarna apart om mogen: **Fakkel** (`sbvuurfakkel`: snel of zwaar) en **Fontein**
+(`sbvuurfontein`). Het spoor en de Blast zijn in beide kits gelijk. Proefrit: `node tools/vuurkit_test.js [map]`.
+
+- **Verkoolde grond** (`VS.kool`, `vsKoolZet`, `vsKoolStap`, `vsKoolTeken`): de backjump (in de lucht F) legt 0,1 tot 2,3 Amir voor
+  hem een strook die 4,5 s blijft. Wie erin loopt heeft 50% van zijn tempo en brandt. Hij stopt bij een ravijn of een trede. De
+  spuw zelf doet dan weinig schade en duwt nauwelijks, zodat vijanden erin blijven lopen.
+- **De versterkte klap** (`VS.klap.sterk`): na een rol door vuur of verkoolde grond staat hij 2,5 s klaar (`VS.geladen`), en F is een
+  zwaai rondom (1,5 Amir naar beide kanten, 1,5 schade, brand). Zonder het sneller lopen en de vlammen achter hem uit de proef.
+- **De zware fakkel** (`VS.klap.zwaar`): raakt na 0,34 s, 0,75 schade, geen brand. De vijand komt op zo'n 1,5 tot 2 Amir terecht en
+  wankelt 1 s. Een tik tijdens de klap zet de volgende klaar. Beide klappen lopen via `vsKlapStart` en `vsKlapStap`, buiten de
+  slagen van de stokken om, en gaan door de dekking van een bandiet.
+- **De fontein** (`VS.fontein`, `vsFonteinStap`, `vsRegenStap`): C vasthouden tot de mond vol is, dan F erbij. 0,55 s kwetsbaar met de
+  kalebas omhoog (een treffer breekt hem af, de drank blijft), dan een zuil omhoog die tussen 0,9 en 2,7 Amir aan beide kanten
+  neerkomt, 1 schade en brand. Kost alle 3 slokken.
+- **Drinken** (`VS.bij`): altijd vanzelf een slok per 6 s, en na 2 s niets doen een per 1,5 s, ook met een vijand dichtbij.
+- Alle getallen zijn een eerste gok van Claude, om op gevoel bij te stellen.
+
+**De rol van de kit:** tussen de speer (werpen) en de stokken in. Hij moet vooral vet voelen, met een eigen ritme zoals de twee
+snelle slagen en de grondklap van de stokken, en de worp en Full Circle van de speer.
+
+**De kern (idee van Tom):**
+
+1. **Wegspringen en verkolen.** Hij springt naar achteren en spuwt op de grond, naar wie achter hem aan rent. De aarde
+   verkoolt: wie erdoorheen loopt is trager en krijgt schade.
+2. **Terugrollen door je eigen vuur** (of over de verkoolde grond). Dat laadt hem op. Van de losse ideeën koos Tom dit als
+   het lekkerste.
+3. **Een versterkte klap.** De eerstvolgende aanval na die rol is een keer extra sterk, mogelijk een zwaai van 360 graden om
+   hem heen. Dat mag naast Full Circle bestaan: die verdien je met een blind strike of een lastig moment, deze door de rol.
+
+**De knoppen:** F tikken is de fakkelslag, F kort vasthouden een gewone vuurspuw, F langer vasthouden een grotere walm.
+
+**Drinken:** de drank vult altijd langzaam vanzelf bij, sneller als je even niets doet, en je kunt ook actief drinken om snel
+bij te vullen.
+
+### Verschil met de proef
+
+| onderdeel | kit "proef" | kit "ontwerp" |
+| --- | --- | --- |
+| de backjump (in de lucht F) | een vuurmuur waar vijanden niet over komen | verkoolde grond die vertraagt en pijn doet |
+| na de rol door vuur | 2 s sneller, en F is een volle Blast | een versterkte klap, rondom |
+| de fakkelslag | de slag van de stokken (een halve) | traag en zwaar, los te wisselen (zie "Nog open") |
+| vanzelf bijvullen | pas na 3 s zonder vuur en zonder vijand dichtbij | altijd langzaam, sneller als je niets doet |
+
+### Naam en verhaal
+
+- **Werknaam: Mwenge** (Swahili: brandende fakkel), van Tom voorlopig akkoord. Net als Mkuki (speer) genoemd naar het wapen, en
+  hij roept de vraag op wie de fakkel heeft aangestoken. Het woord zit ook in Mwenge wa Uhuru, de vrijheidsfakkel van Tanzania,
+  een nationaal symbool: geen grappen mee maken.
+- **Afgevallen: Mwali.** Dat is een jong meisje (vlam is mwale) en de naam van een god in Zimbabwe die mensen nog vereren.
+- **Het pratende vuur** (idee van Tom): een vuur zonder identiteit, dat tegen je praat maar niet zegt wie of wat het is.
+  Zie "Het pantheon" in `notities/lore.md`.
+
+### Ideeën buiten het vechten, en specialisaties (Tom, nog niet uitgewerkt)
+
+- **Zwaaien met de fakkel:** een dier wacht dan soms even of kijkt even terug. Kan per dier anders zijn (voorstel van
+  Claude: een hyena deinst terug, een leeuw wacht even en komt dan toch).
+- **Licht:** de fakkel verlicht een donkere plek, zoals een bandietenhol.
+- **Specialisaties als talent**, op enig moment voor elke stijl. Bij de vuurspuwer bijvoorbeeld intimidatie (het zwaaien hierboven);
+  bij de speer meer rondom vechten (Full Circle) of juist meer werpen. Voor de speer staat een verwant idee in
+  `notities/kit-ideeen.md` ("Een richting kiezen in de tribe-boom").
+
+### Nog open (Tom kiest)
+
+- **De fakkelslag:** het vuur is het echte wapen, de fakkel is de zwakkere. Tom twijfelt tussen snel met de kracht van een
+  stok, en traag maar zwaar, als een mace. Voorstel van Claude: traag, met een terugslag die de vijand op middenafstand
+  (of terug in het vuur) zet.
+- **De fontein als grote klapper** (voorstel van Claude, Tom: "geen slecht idee"): een grote slok, kalebas omhoog, even
+  kwetsbaar, dan een vlammenzuil recht omhoog die als een ring om hem heen neerkomt, naar beide kanten, op middenafstand.
+  Vlak bij hem blijft het veilig. Te proberen met de knop Fontein.
+- **Voorstellen van Claude waar Tom nog niet op antwoordde:** de rol door vuur vult ook wat drank bij, en de versterkte zwaai
+  laat een ring van vuur op de grond achter.
+- **Het spoor** (sprint en F: contact, drank of embers) is in dit gesprek niet gekozen en blijft zoals het is.
+
+### Voor later, en afgevallen
+
+- **Later, als legendarisch wapen of upgrade:** blauw, sterker vuur, voor wie de basis al beheerst.
+- **Later, als upgrade:** een brandende vijand die in paniek rondrent en anderen aansteekt. Niet in de basis: Tom vindt het te
+  gewoon, veel games doen het al.
+- **Afgevallen:** de hittemeter (slaan op ritme vult een meter).
+
+### Zo zou een gevecht lopen (voorbeeld, geen vaste volgorde)
+
+Vier bandieten komen aan. Een paar korte spuwen. Ze zijn bijna bij hem: wegspringen en de grond verkolen. Ze lopen erin en
+worden traag. Terugrollen door het vuur, een versterkte klap. Een slok nemen, en met de grote walm afmaken.
+
+### Animaties die hieruit volgen
+
+Tom wil nu animaties laten maken. Het vuur zelf tekent de engine, dus de frames hebben alleen de fakkel, de kalebas en het lijf nodig.
+
+- **Vast genoeg om te maken:** staan en rennen met fakkel en kalebas, de vuurspuw (kort, en een langere houding voor de
+  walm), wegspringen en omlaag spuwen, drinken uit de kalebas.
+- **Eerst kiezen:** de fakkelslag (snel of zwaar), de versterkte klap (gewoon of 360 graden) en de fontein.
 
 ## Het idee
 - De speer is afstand en precisie, de stokken zijn blijven staan en blokken, de vuurspuwer is **bewegen terwijl het vuur het

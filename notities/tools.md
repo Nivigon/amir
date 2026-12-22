@@ -347,3 +347,6 @@ fijne bontharen ziet het niet: bekijk dus altijd ook het plaatje. Het oordeel is
 
 `node tools/vuurspuwer_test.js [map]` speelt in de sandbox elke actie van de vuurspuwer met de echte toetsen tegen een vijand en
 kijkt of slokken, schade, branden, embers en de vuurmuur kloppen; met een map ook afdrukken. Exitcode 1 bij een misser. Zie `notities/vuurspuwer.md`.
+Hij wacht op de klok: op een trage computer missen blast, gebrand, embers en lont soms zonder dat er iets stuk is.
+
+`node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel.

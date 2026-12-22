@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 }); await page.waitForTimeout(1000);
   await page.evaluate(() => { document.getElementById('sbvuur').click(); while (sbVuurSpoor !== 'embers') document.getElementById('sbvuurspoor').click(); sandboxEl.style.display = 'none'; });
   await page.waitForFunction(() => imgReady(stokBank.slag[8]) && imgReady(stokBank.blok[5]) && imgReady(stokBank.stapslag[27]) && imgReady(stokBank.springen[2])); await page.waitForTimeout(400);
-  const K = page.keyboard, wacht = ms => page.waitForTimeout(ms);
+  const K = page.keyboard, wacht = ms => page.evaluate(ms => new Promise(ok => { const t0 = vsKlok, w0 = performance.now(); (function kijk(){ if ((vsKlok - t0) * 1000 >= ms || performance.now() - w0 > ms * 6 + 500) ok(); else requestAnimationFrame(kijk); })(); }), ms);   // speltijd, niet de klok: ook goed op een haperende computer
   let n = deel * 20;
   const foto = async naam => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, String(n++).padStart(2, '0') + '_' + naam + '.png') }); } };
   // schoon veld, een vijand op ver Amir links van hem die stilstaat; ver null: geen
