@@ -57754,9 +57754,9 @@ function amNaTeken(groundY, scale, cx){
 // het level (`andreLaadLevel`). Elk frame speelt op zijn eigen `ms` uit andre.json, niet op een vaste fps.
 const ANDRE = {
   dir: 'karakters/andre/',
-  tall: 1.2,            // zo hoog als Amir keer dit, van zool tot kruin
-  fig: 410,             // zool tot kruin in de frames (idle_00: voeten op ground 568, kruin rond 158)
-  v: { loop: 0.95, ren: 2.4, renA: 2.2, lucht: 1.6 },   // looptempo in Amir per seconde (lucht: sturen tijdens een sprong)
+  tall: 1.56,           // zo hoog als Amir keer dit, van zool tot kruin: een baas (Tom, 22-12-2026; eerst 1,2)
+  fig: 410,             // zool tot kruin in de frames (idle_00: voeten op ground 604, kruin rond 194); het lijf is in elke animatie even groot (MAAT in tools/andre_bak.js)
+  v: { loop: 1.235, ren: 3.12, renA: 2.86, lucht: 2.08 },   // looptempo in Amir per seconde (lucht: sturen tijdens een sprong)
   g: 7.5,               // zwaartekracht van de sprong, Amir per s^2
   // hoe hoog de sprong gaat, in Amir: een tik (laag), vastgehouden maar losgelaten bij het loskomen (hoog), en vastgehouden
   // tot de top (max): vanaf de arenavloer net op de looprand (2,23)
@@ -57766,7 +57766,7 @@ const ANDRE = {
   // sprong), diep: verder inzakken voor de hoge, uit: strekken tot hij loskomt. op en neer: de lucht, zonder ms, want de
   // boog bepaalt het beeld (neer begint op `top` van de vlucht). Landen: licht (laag, of als je doorloopt), of zwaar (hoog
   // en stil: de baaslanding op het schild). wapens: in de hand; rug: buiten gevecht, de wapens blijven op de rug (sprV)
-  tik: 170, top: 0.58, kruin: 155, laag: 0.25,   // kruin: de kruin in de lucht (framepixels); laag: tot deze hoogte (Amir) schuift het beeld van voeten naar kruin
+  tik: 170, top: 0.58, kruin: 191, laag: 0.25,   // kruin: de kruin in de lucht (framepixels); laag: tot deze hoogte (Amir) schuift het beeld van voeten naar kruin
   sprong: {
     wapens: {
       in: [['sprH', 1, 50], ['sprH', 2, 60], ['sprH', 3, 60]], diep: [['sprH', 4, 70], ['sprH', 5, 60], ['sprH', 6, 60]],
@@ -57859,12 +57859,12 @@ function andreTik(){
   const s = andreS, t = ANDRE.tik_op[s.anim], b = t && t[s.fr];
   if (!b) return;
   andreKlink(b[0], b[1]);
-  if (b[2]) andreStof(s.x + s.off + s.face * CHAR_H * nowScale() * 0.1, b[2], -s.face * 50, 0.6);
+  if (b[2]) andreStof(s.x + s.off + s.face * CHAR_H * nowScale() * ANDRE.tall * 0.08, b[2], -s.face * 50, 0.6);
 }
 // loskomen: een stap en een beetje stof; neerkomen: een plof en stof naar twee kanten, zwaarder na de hoge sprong uit stand
 function andreStofLos(){ andreKlink('stap', 0.6); andreStof(andreS.x, 4, 0, 0.7); }
 function andreStofLand(zwaar){
-  const L = ANDRE.land, b = zwaar ? L.zwaar : L.licht, x = andreS.x, d = CHAR_H * nowScale() * 0.2, n = Math.ceil(b[1] / 2);
+  const L = ANDRE.land, b = zwaar ? L.zwaar : L.licht, x = andreS.x, d = CHAR_H * nowScale() * ANDRE.tall * 0.17, n = Math.ceil(b[1] / 2);
   andreKlink('land', b[0]);
   for (const k of [-1, 1]){
     andreStof(x + k * d, n, k * (zwaar ? 260 : 170), zwaar ? 1.25 : 0.9);
@@ -58118,12 +58118,12 @@ function andreTeken(groundY, scale, cx){
   const so = andreSprOff();                      // in de lucht: het beeld op de boog leggen
   const lift = so ? -so[1] * k : 0, sx = so ? so[0] * k : 0;
   // de schaduw: een zachte vlek onder hem, kleiner en lichter in de lucht
-  const sk = Math.max(0.3, 1 - s.y * 0.8);
+  const sk = Math.max(0.3, 1 - s.y * 0.8), sr = 0.33 * ANDRE.tall * A * sk;
   ctx.save(); ctx.globalAlpha *= 0.55 * sk;
-  const sg = ctx.createRadialGradient(nx, vloer, 0, nx, vloer, 0.4 * A * sk);
+  const sg = ctx.createRadialGradient(nx, vloer, 0, nx, vloer, sr);
   sg.addColorStop(0, 'rgba(25,14,6,0.75)'); sg.addColorStop(0.55, 'rgba(25,14,6,0.4)'); sg.addColorStop(1, 'rgba(25,14,6,0)');
   ctx.fillStyle = sg; ctx.translate(nx, vloer); ctx.scale(1, 0.13); ctx.translate(-nx, -vloer);
-  ctx.beginPath(); ctx.arc(nx, vloer, 0.4 * A * sk, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.arc(nx, vloer, sr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   ctx.save(); ctx.translate(nx, voet - lift);
   if (s.face > 0) ctx.scale(-1, 1);              // de frames kijken naar links
   ctx.drawImage(im, -D.ax * k + sx, -D.ground * k, D.w * k, D.h * k);

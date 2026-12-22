@@ -14,7 +14,8 @@ animaties te testen (zie "MVP in de arena" hieronder). Als maatje of huurling zi
 - Kaal, lange witte baard met een losse baardsliert (een eigen laag, omdat hij per frame anders hangt), petrolblauwe
   cape, bronzen schouderstuk, verband om de onderarmen, beige broek, bruine laarzen.
 - De voorovergebogen, oudere houding is zijn basishouding. Hoofd ongeveer 10 tot 12% groter gemaakt dan Grok hem gaf.
-- Lengte in het spel: ongeveer 223 px, zo'n 1,2 Amir (proef op de brug, 14-12-2026).
+- Lengte in het spel: 1,56 Amir. Andre is een baas (Tom, 22-12-2026), daarom 1,3 keer zo groot als de 1,2 Amir van de proef op
+  de brug (14-12-2026).
 - Borststuk: een leren borstplaat over de blote borst. Grok tekende de romp wisselend (soms leer, soms blote buik),
   daarom legt de tool het leer er per frame overheen (een vlak per frame, `bv` in de data).
 - Schild: het fonteinschild (traanvorm, de fontein van Ishmul), groot, ongeveer 0,74 van zijn hoogte. Vier
@@ -26,18 +27,24 @@ animaties te testen (zie "MVP in de arena" hieronder). Als maatje of huurling zi
 | map of bestand | wat |
 | --- | --- |
 | `andre.json` | maat van het plaatje (`w`, `h`), grondlijn (`ground`), ankerpunt (`ax`, midden tussen de voeten), en per animatie de frames met `ms`, en waar nodig `rootX` (de schildduw schuift vooruit) en `liftY` (sprong) |
-| `<anim>/<anim>_NN.png` | de gebakken frames: lijf, schild, mace, baardsliert en borststuk samen, schild heel, kijkrichting links. 530 x 605, de voeten op y 568, anker x 260 |
+| `<anim>/<anim>_NN.png` | de gebakken frames: lijf, schild, mace, baardsliert en borststuk samen, schild heel, kijkrichting links. 584 x 640, de voeten op y 604, anker x 284 |
 | `bron/lagen/` | alles om opnieuw te bakken: de lijfframes zonder wapens (`frames/`), de lagen (`items/`: schildhoeken `schild_f*`, schade `schild_sheet_f1-4`, mace, baardsliert, schouderstuk), de volledige stand van de tool (`andre_tool_stand.json`: per frame elke laag met hoek, plek, maskers en borststuk), de archieven van het uitdunnen (`archief/`) en een kopie van de tool (`tool/index.html`) |
 | `bron/grok/` | de Grok-bronnen (clips en startbeelden) met de Grok-ID in de naam; `bron/grok/LEESMIJ.md` heeft de volledige links |
 
 De tool zelf is het artifact "Animeer tool Andre" (https://claude.ai/artifact/XeHQ5gNgLXHyHccpDH5rsE).
 
-**Opnieuw bakken**: `node tools/andre_bak.js controle` bakt een paar frames na met `compose()` uit de kopie van de tool en
-meldt of ze gelijk zijn aan wat er staat; `node tools/andre_bak.js [uitmap]` bakt `renA` en `sprV` (leer aan, schade 0, hetzelfde
-vak: stage 120,74 tot 650,679, zodat `andre.json` blijft kloppen). Twee dingen staan in dat script en niet in de stand van
-de tool: het lijf van `renA` is 1,13 keer groter om de voeten (`RENA`; Grok tekende het kleiner dan in `ren` en `gvrij`,
-gemeten aan hoofd en lengte; schild en mace houden hun maat, de greep schuift mee), en `sprV` (`SPRV`: welk lijfframe,
-hoeveel de romp leunt, waar de baardsliert en het leer komen, want die zaten achter het schild).
+**Opnieuw bakken**: `node tools/andre_bak.js` bakt alle frames met `compose()` uit de kopie van de tool (leer aan, schade 0) en
+werkt `andre.json` bij; `node tools/andre_bak.js controle` bakt er een paar na en meldt of ze gelijk zijn aan wat er staat. Het
+script schrijft de png's ruimer weg dan nodig: haal ze daarna door een verliesvrije optimalisatie (Pillow, `optimize=True`; van 38
+naar 31 MB). Deze dingen staan in het script en niet in de stand van de tool:
+
+- **Even groot** (`MAAT`, 22-12-2026): Grok tekende het lijf niet in elke clip even groot. Gemeten aan het hoofd (idle is 1) was
+  `ren` 1,05, `gvrij` 0,96, `hit` 0,90, `duw` 0,84 tot 0,93, `pak` liep van 0,95 terug naar 0,88, en de sprong viel op de top van
+  1,06 naar 0,85. Nu zit elk frame op 1, op een paar procent na (bij `sprO`, het begin van `pak` en het eind van `duw` telt ook de
+  lengte van het lijf mee). Het lijf groeit om de voeten, in de lucht om de kruin; schild en mace houden hun maat en de greep
+  schuift mee. De factor staat per frame als `maat` in `andre.json` (het bakscript leest hem, het spel niet).
+- **Het vak** (`VAK`): 584 x 640, net ruim genoeg dat geen cape, schild of mace de rand raakt.
+- **`sprV`** (`SPRV`): welk lijfframe, hoeveel de romp leunt, waar de baardsliert en het leer komen, want die zaten achter het schild.
 
 ## De animaties
 
@@ -94,8 +101,10 @@ Besturing (de frames kijken naar links, naar rechts spiegelt hij):
 
 Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
 
-- **Maat en anker**: `ANDRE.tall` 1,2 Amir over `ANDRE.fig` (410 framepixels van zool tot kruin in `idle_00`), het anker
+- **Maat en anker**: `ANDRE.tall` 1,56 Amir over `ANDRE.fig` (410 framepixels van zool tot kruin in `idle_00`), het anker
   is `ax` uit `andre.json` en de voeten staan op `ground`. Zijn voeten staan op `ph`, die hij zelf bijhoudt.
+- **Vaart**: `ANDRE.v` is met zijn lengte meegegroeid (1,3 keer), anders glijden zijn voeten; schaduw en stof schalen met
+  `ANDRE.tall`. De spronghoogtes (`ANDRE.hoog`) zijn gelijk gebleven, want die horen bij de looprand.
 - **Tijd**: elk frame speelt op zijn eigen `ms` uit `andre.json`, geen vaste fps.
 - **Amir blijft**, onzichtbaar (`exeAmirWeg` geeft true, dus ook geen schaduw, speer op de rug of health-balk), op de plek
   van Andre: elk beeld neemt Andre `world` over (met de klem van de arena erin) en zet zijn eigen plek terug, zodat de
@@ -120,13 +129,13 @@ Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
   voetstappen uit de renlus van Amir (`amirren.mp3`, vier stappen uit een knikkerzak, iets lager), `bavland.mp3` voor de
   landing, `houtraak.mp3` voor het schild, `bijl_zwaai.mp3` als zwiep en `murc_slip.mp3` bij de schildduw. De baaslanding
   krijgt meer stof, een hardere plof, de klap van het schild en een kleine schok. De strijdkreet heeft nog geen stem.
-- **Laden**: `andreLaadLevel` (in `laadLevel`) haalt `andre.json` (de laadpoort wacht erop); in Stad 19 komen de 242
-  frames (29 MB) pas als je de knop kiest (`andreLaad`, de knop zegt Loading tot alles binnen is), in Test 112 meteen met
+- **Laden**: `andreLaadLevel` (in `laadLevel`) haalt `andre.json` (de laadpoort wacht erop); in Stad 19 komen de 241
+  frames (31 MB) pas als je de knop kiest (`andreLaad`, de knop zegt Loading tot alles binnen is), in Test 112 meteen met
   het level. `laadVrij` laat ze los in een level zonder `andre` (`andreVrij`).
   Alleen de gebakken frames, nooit `bron/`.
 - Testen: `node tools/andre_test.js [uitmap]` speelt alles af en maakt schermafdrukken.
 - **Naden in de frames** (gemeten 20-12-2026, de art, niet de code): `sprO` eindigt precies op `gvrij_00`, en `bangB`, `brul`
-  en de lussen sluiten goed aan. Zichtbare sprongen: het laatste frame van `pak` staat lager dan `gvrij_00` (hoofd en mace);
+  en de lussen sluiten goed aan. Zichtbare sprongen (de verschillen in grootte zijn er sinds 22-12-2026 uit, zie `MAAT`):
   `duw` heeft een paarsere cape en roze broek dan de andere animaties; het schild ligt aan het eind van `sprL` op de grond en
   is in `sprO_00` weg. `sprL_00` staat 14 framepixels naast het laatste luchtframe; `andreSprOff` trekt dat recht.
 
