@@ -13,8 +13,8 @@ zijpaneel (`wkKoop`, `WK_INFO`) is weg; de tekening van het flesje staat nu in `
 ## De inventory
 
 `invMax()` plekken: de plekken van je tas (`TASSEN`, `K.tas`): zonder tas `TAS.start` (2), in de winkel van Co-op en het
-Duel koop je op volgorde de Cloth Bundle (4), Ochre Pouch (6) en Trader's Sack (8), en het Hunter's Pack (10) is een drop:
-zie `notities/tassen.md`. Het tasscherm is de opengeklapte tas (`tasKolommen`: per tas 4, 3, 5 of 5 naast elkaar) met de
+Duel koop je op volgorde de Cloth Bundle (4), Ochre Pouch (6) en Trader's Sack (8), en het Hunter's Pack (10) en het Caravan Pack (12) zijn een drop:
+zie `notities/tassen.md`. Het tasscherm is de opengeklapte tas (`tasKolommen`: per tas 4, 3, 5, 5 of 4 naast elkaar) met de
 uitrusting in het paneel ernaast (`INV_UITRUST`: de tas en een leeg amuletvak). Een plek per ding: eerst de kalebassen
 (`hppotionCarry`), dan het gif (`gifCarry`), dan de spullen van Kivuli (`islotLijst`); `invGebruikt()` telt ze.
 Undo van een tas kan alleen als alles in de vorige tas past. `invVol()` is de enige check op ruimte: het oprapen van een kalebas, de winkel en de sandbox gebruiken

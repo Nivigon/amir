@@ -6,7 +6,7 @@ een smal paneel rechts naast de tas. Dit was de opdracht voor de bouw. De voorbe
 `voorbeelden/` zijn mock-ups (in elkaar gezet met Python, niet uit het spel); de bronnen in `bron/` zijn de echte
 Grok-beelden. De ontwerpgeschiedenis staat in het claude.ai-project in `claude/tasscherm_overdracht.md`.
 
-**De vijfde tas (12 plekken, 22-12-2026)** heeft zijn eigen overdracht: `caravan_pack.md`. Nog niet gebouwd, eerst met Tom sparren.
+**De vijfde tas (12 plekken, 22-12-2026)** heeft zijn eigen overdracht: `caravan_pack.md`. Gebouwd op 22-12-2026.
 
 **Wat niet verandert:** de actiebalk onderin het spel (de vaardigheden en de itemvakjes) blijft er precies zo uitzien
 als nu. Geen riem, geen zakjes, geen nieuwe plaatjes in de balk. Alleen de toetsletters op de itemvakjes worden

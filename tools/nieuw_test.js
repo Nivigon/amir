@@ -42,7 +42,7 @@ const srv = http.createServer((q, r) => {
   await schiet('nieuw_2_knop');
 
   // 3. het Hunter's Pack erbij, dan de tas open: de knop dooft, beide vakken gloeien
-  await page.evaluate(() => { document.querySelector('.sbtas[data-tas="1"]').click(); tasGevonden(''); });
+  await page.evaluate(() => { document.querySelector('.sbtas[data-tas="1"]').click(); tasGevonden('', 4); });
   await page.waitForTimeout(1600);
   const k3 = await page.evaluate(() => { invUIOpen(); return { vakken: document.querySelectorAll('#invvakken .invvak.nieuw').length, knop: document.querySelector('#menubalk .mbvak').classList.contains('nieuw') }; });
   await page.waitForTimeout(100);
@@ -58,7 +58,7 @@ const srv = http.createServer((q, r) => {
   ok('aanklikken is bekijken', !k4.ward && k4.tas && k4.nog.length === 1 && k4.nog[0] === "Hunter's Pack", k4);
 
   // 5. het pack aandoen (Equip) zonder het te bekijken: niet meer nieuw; dicht en de knop blijft uit
-  const k5 = await page.evaluate(() => { tasEquip(); invUIToon(); invUIDicht(); return { tas: nieuwIs('tas'), licht: nieuwTasLicht() }; });
+  const k5 = await page.evaluate(() => { tasEquip(4); invUIToon(); invUIDicht(); return { tas: nieuwIs('tas'), licht: nieuwTasLicht() }; });
   ok('aandoen ruimt op', !k5.tas && !k5.licht, k5);
 
   // 6. weer iets vinden na het openen: de knop licht opnieuw op
