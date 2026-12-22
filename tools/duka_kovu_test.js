@@ -40,7 +40,8 @@ const srv = http.createServer((q, r) => {
   ok('de reeks start als Duka rustig staat', true);
   await page.waitForTimeout(2500); await schiet('1_aannemen');
   await page.waitForFunction(() => dukaKovu && dukaKovu.stap === 2, null, { timeout: 20000 });
-  await page.waitForTimeout(3000); await schiet('2_bekijken');
+  await page.waitForFunction(() => /Old iron/.test(dukaZeg.tekst), null, { timeout: 6000 }).catch(() => {});   // rond 2,9 s, trager op een drukke machine
+  await schiet('2_bekijken');
   ok('hij zei "Heavy" en "Old iron" met een ondertitel', await page.evaluate(() => dukaKovuSfeer.W && dukaKovuSfeer.W.s_zwaar && dukaKovuSfeer.W.s_oud && /Old iron/.test(dukaZeg.tekst)), await page.evaluate(() => dukaZeg.tekst));
   await page.waitForFunction(() => dukaKovu && dukaKovu.stap === 'vertel', null, { timeout: 20000 });
   await page.evaluate(() => { dukaKovu.t = 9; });                  // een stuk in het vertellen (vertel1 loopt)

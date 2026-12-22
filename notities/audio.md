@@ -9,6 +9,20 @@
 - De kreten van Amir en wanneer hij zwijgt: `notities/geluid.md`.
 - De muziek van de Water Court: `WC_MUZ` in `notities/multiplayer.md`.
 
+## De muziek van een scène (Tom, 22-12-2026)
+
+`SCENE_MUZ`, `sceneMuz`, `sceneMuzWil`, `sceneMuzStap`, `sceneMuzNaar`, `sceneMuzDemp`: Duka en Kovu, en het amulet van Bibi
+Shani, met hetzelfde voor en na. Ervoor zakt de andere muziek in 1 s naar 10% (`bg` via `muzDoelVol`, de Water Court via
+`wcMuzStap`) en komt `music/kovu.mp3` op; erna, of bij overslaan, zakt het in 2,4 s weg en komt de gewone terug.
+
+- Het nummer duurt 32 s, de scènes langer (Kovu ongeveer 68 s): het rustige stuk (`lus`, 4 tot 18 s) loopt rond met een
+  overvloei. Komt het hoogtepunt eraan, dan vloeit het over naar de plek vanwaar de opbloei goed valt: 22 s als Duka Kovu
+  omhoog houdt (`kovu`), 24,5 s als Shani het wakkere amulet loslaat (`amulet`; een vol amulet begint daarom op `vol0`, 6 s).
+- Bij Shani: de eerste keer en het ritueel met het nummer, tot het amulet geland is; "het slaapt nog" zakt alleen, zonder nummer
+  (dat kan elk bezoek terugkomen). Een teamgenoot hoort het als hij bij haar in de buurt is.
+- Het gaat via de AudioContext, net als `wcMuz`. Een nieuwe scène erbij: een tak in `sceneMuzWil`.
+- Testen: `node tools/scenemuz_test.js`.
+
 ## Geluid en de service worker (Tom, 14-12-2026)
 
 Neemt de service worker de pagina halverwege over (het eerste bezoek, of een nieuwe `sw.js` na een update: `skipWaiting` en
