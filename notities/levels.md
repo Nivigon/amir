@@ -72,6 +72,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `schildKleur` | `true`: de makkelijke schildbandiet (`niveau: 'makkelijk'`) krijgt een bruin kleed (`SCHB_TINT`); een schildman-spawn kan ook zelf `tint` hebben |
 | `bandArena` | `true`: het level is een bandiet-arena met de elite-garde (zie "de bandiet-arena") |
 | `duoArena` | `{c, golven, pauze, eerste, niveau}`: een arena op de open savanne rond `c` (vaste camera, geen wanden); per golf tegelijk een kruisboogbandiet en een schildbandiet, elk willekeurig van links of rechts. De schutter schiet pas helemaal in beeld (`inBeeld`, `krbInBeeld`) en zijn bouten raken de schildman (`vriendVuur`, `krbPijlVriend`). Na `golven` golven is het level uit (Test 55 en 56, `duoTick`). Met `keuze: true` kies je voor het begin de lading van de schutter (`KRB_SALVO`, standaard 2 bouten en daarna 1) en het niveau van de schildman, in plaats van `niveau` (`duoKeuze`, alleen Test 56) |
+| `vuur` | `{spoor, rol, kit, fakkel, fontein}`: Amir is de vuurspuwer (samen met `stokken: true`). `spoor` is `'embers'`, `'drank'` of `'contact'`, `rol: true` laat hem door zijn eigen vuur rollen, `kit: 'ontwerp'`, `fakkel: 'zwaar'` en `fontein: true` zijn de tweede kit (zie `notities/vuurspuwer.md`) |
 | `bandietGolf` | een oplopende golf bandieten: `{van, tot, ramp, max, dolk, niveau}`; met `niveau: true` komt een nieuwe rover alleen op de hoogte waar Amir staat, en telt een rover die op een ander niveau vastzit niet mee (Rivier 14) (zie `notities/velden.md`) |
 | `duel` | per kooiman-spawn `{x, k: 'kooiman', duel}`; telt alleen met `kapot: false` (de oude kooiman): dan is standaard aan het 1-op-1 duel, `duel: false` de gewone kooiman (zie `notities/velden.md`) |
 | `kapot` | per kooiman-spawn; zonder veld is hij de standaard-kooiman van Test 109 (zijn kooi breekt), `kapot: false` de oude (zie `notities/velden.md`) |
@@ -171,7 +172,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
    Hutten en de stukken van The Raid krijgen daar vanzelf voetdecor (graspollen op sommige hoeken van de voet en los gras
    over de grond, `VOETDECOR`): zet dus niet zelf een rand gras of stenen langs de voet van een gebouw, dat maakt van de
    rechte naad een nieuwe lijn (op verzoek, 04-12-2026; zie "het voetdecor" in `notities/wegwijzers.md`).
-2. De naam in de array van die reeks (`KLEI_LEVELS`, `TEST_LEVELS`, `STOK_LEVELS`, `RW_LEVELS`, `TUT_LEVELS`, `BAB_LEVELS`, `MUR_LEVELS`, `REI_LEVELS`, `REINA_LEVELS` of `STAD_LEVELS`).
+2. De naam in de array van die reeks (`KLEI_LEVELS`, `TEST_LEVELS`, `STOK_LEVELS`, `VUUR_LEVELS`, `RW_LEVELS`, `TUT_LEVELS`, `BAB_LEVELS`, `MUR_LEVELS`, `REI_LEVELS`, `REINA_LEVELS` of `STAD_LEVELS`).
 3. Een ondertitel in `SUBS`, op de naam van het level.
 4. Een eigen uitzicht in `SCENES` als het level er anders uit moet zien.
    De voorgrond komt er vanzelf bij (zie hierboven); zet alleen een eigen `voorgrond` als het level

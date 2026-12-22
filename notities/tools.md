@@ -343,3 +343,10 @@ Wat het vangt en wat niet (getest 20-12-2026): de platte winkelknoppen, de carto
 vallen eruit; de roze Bennu-veren en de eerste, te realistische tassen voor Shani komen er wel door. Modern, schuin of
 fijne bontharen ziet het niet: bekijk dus altijd ook het plaatje. Het oordeel is een hulp, geen poort.
 
+## De vuurspuwer: tools/vuurspuwer_test.js
+
+`node tools/vuurspuwer_test.js [map]` speelt in de sandbox elke actie van de vuurspuwer met de echte toetsen tegen een vijand en
+kijkt of slokken, schade, branden, embers en de vuurmuur kloppen; met een map ook afdrukken. Exitcode 1 bij een misser. Zie `notities/vuurspuwer.md`.
+Hij wacht op de klok: op een trage computer missen blast, gebrand, embers en lont soms zonder dat er iets stuk is.
+
+`node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel.
