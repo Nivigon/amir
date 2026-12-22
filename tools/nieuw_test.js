@@ -53,7 +53,7 @@ const srv = http.createServer((q, r) => {
   // 4. het amulet aanklikken: dat vak dooft, het pack niet
   const k4 = await page.evaluate(() => {
     const v = [...document.querySelectorAll('#invvakken .invvak')].find(b => b.getAttribute('aria-label') !== "Hunter's Pack" && b.classList.contains('nieuw')); v.click();
-    return { nog: [...document.querySelectorAll('#invvakken .invvak.nieuw')].map(b => b.getAttribute('aria-label')), ward: nieuwIs('ward'), tas: nieuwIs('tas') };
+    return { nog: [...document.querySelectorAll('#invvakken .invvak.nieuw')].map(b => b.getAttribute('aria-label')), ward: wardTas().some(st => nieuwIs(wardDing(st))), tas: nieuwIs('tas') };
   });
   ok('aanklikken is bekijken', !k4.ward && k4.tas && k4.nog.length === 1 && k4.nog[0] === "Hunter's Pack", k4);
 

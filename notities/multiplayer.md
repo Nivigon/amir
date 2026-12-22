@@ -2038,10 +2038,14 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 `MPC_VERKOOP` (0,4), `mpcVerkoopHeb`, `mpcVerkoopNiet`, `mpcVerkoop`, `mpcVerkoopKnop`, `mpcAfgeef`, `#wkkverkoop`, `#wkinfoverkoop`.
 
 - **Wat**: de spullen die je kocht en nog hebt (Gris-gris, de stokken, de speersoorten, Silver Pride en de veren), plus de
-  kalebassen en het gif in je tas; geen vaardigheden en geen Extra life (zie "Nooit te verkopen" hieronder). Niet: Give 5 gold,
-  en Kivuli koopt niets.
-- **De spullen van Kivuli (07-12-2026)**, op verzoek: wat je bij Kivuli kocht of uit de baaskist van Reinier haalde, verkoop je bij
-  Duka (`mpcVerkoopHeb` telt `islotVakken`, `mpcAfgeef` haalt er een weg met `islotEenWeg`, het aangebroken ding eerst). De prijs is
+  kalebassen en het gif in je tas; geen vaardigheden en geen Extra life (zie "Nooit te verkopen" hieronder). Niet: Give 5 gold.
+- **Bij wie (Tom, 21-12-2026)**: Duka, Kivuli en Bibi Shani kopen allemaal hetzelfde, voor dezelfde prijs. Bij Kivuli en Shani staat
+  onder het paneel een rij met wat je kunt verkopen (`#kmdraag`, `kivMantelToon`, `mpcDraagKnoppen`): een klik kiest het (`vk` op
+  `kiv` of `shaniWaar`) en Buy wordt Sell, een dubbelklik verkoopt, **S** loopt erlangs; Buy back is `#kmterug` (of Backspace).
+  Shani zegt daarom ook "[E] Trade" als je haar alleen iets kunt verkopen (`shaniHandel`).
+- **Amuletten**: 1 goud (`WARD.verkoop`), alleen uit de tas (`q.ward`, zie `notities/amulet.md`).
+- **De spullen van Kivuli (07-12-2026)**, op verzoek: wat je bij Kivuli kocht of uit de baaskist van Reinier haalde, verkoop je
+  gewoon terug (`mpcVerkoopHeb` telt `islotVakken`, `mpcAfgeef` haalt er een weg met `islotEenWeg`, het aangebroken ding eerst). De prijs is
   40% van zijn prijs bij Kivuli, ook voor een ding uit de kist, en een aangebroken ding levert naar de charges die er nog in zitten
   (`islotEenRest`). Undo koopt het terug met die charges (`lading` in `mpcLaatste`, `mpcWinkelKoop(q, null, vast, lading)`), ook als
   je bij Kivuli al iets kocht (`islotKivKoop` geldt niet voor terugkopen). Veteran's Axe en Kovu staan niet in de winkel en zijn

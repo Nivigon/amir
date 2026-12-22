@@ -1,17 +1,21 @@
 # De amuletquest van Bibi Shani (Serpent Ward, Scorpion Ward)
 
 Status (20-12-2026): ingebouwd. Kop in de HTML: `// ---- de Serpent Ward en de Scorpion Ward` (na de drop van het Hunter's
-Pack, `WARD`). De keuzes van Tom staan in `notities/besluiten.md` (20-12-2026, "Een zeldzaam amulet"); de reeks bij Shani
+Pack, `WARD`). Sinds 21-12-2026 kun je er meer hebben,
+rolt het team erom (`notities/rollen.md`) en kun je ze verkopen. De keuzes van Tom staan in `notities/besluiten.md` (20-12-2026, "Een zeldzaam amulet", en 21-12-2026); de reeks bij Shani
 zelf (clips, stem, ritueel) in `notities/shani.md`, kop "Het amulet". Proeven: `node tools/amulet_test.js [map]` (sandbox)
 en `node tools/mptest.js --tassen --spelers 2` en `--shani --spelers 2` (Co-op).
 
 ## De stand per speler
 
-`K.ward` in koop (`mpKoop()`, ieder het zijne, net als `K.tas`): gaat vanzelf mee in de episode (`C.ep.tas0`) en de rejoin
-(`mpTerugNaLos`). Buiten Co-op alleen in de sandbox `wardLos` (elders geen amulet). `wardNu()`, `wardZet(st)`; `null` is geen amulet.
+`K.wards` in koop, een lijst (`mpKoop()`, ieder het zijne, net als `K.tas`): gaat vanzelf mee in de episode (`C.ep.tas0`) en de
+rejoin (`mpTerugNaLos`; een oude `K.ward` wordt omgezet). Buiten Co-op alleen in de sandbox `wardLos`. `wardAlle()` geeft ze
+allemaal, `wardNu()` het amulet dat je **draagt** (of `null`), `wardTas()` die in je tas, `wardMet(id)` een. `wardZet(st)` werkt een
+stand bij of voegt hem toe (`null`: alles weg), `wardWeg(st)` haalt hem weg.
 
 | veld | wat |
 | --- | --- |
+| `id` | een naam per amulet; het vak in de tas heet `ward_<id>` (`wardDing`) |
 | `s` | `'slang'` of `'schorpioen'`: welk amulet (het plaatje `SHANI_AM.item[s].img`) |
 | `b` | waaraan het gebonden is: `zwart` (Nightfang), `knock` (Moonwind Viper), `fosfor` (Stoneglow) of `schorpioen`; `null`: nog niet bij Shani geweest |
 | `n` | de teller (eigen kills), tot `WARD.doel` (7 slangen, 7 schorpioenen; Tom 21-12-2026, was 12 en 15) |
@@ -19,7 +23,8 @@ en `node tools/mptest.js --tassen --spelers 2` en `--shani --spelers 2` (Co-op).
 | `w` | wakker (na het ritueel) |
 | `aan` | in het amuletvak (`INV_UITRUST`), anders in de tas |
 
-Een speler heeft er hooguit een (Tom, 20-12-2026: slapend of wakker, welke soort ook). Namen: "Dormant Serpent Ward" en
+Een speler heeft er zoveel als er in zijn tas passen, ook twee van dezelfde soort (Tom, 21-12-2026, was hooguit een); hij draagt
+er een en **hooguit een is wakker** (`wardAnderWakker`). Namen: "Dormant Serpent Ward" en
 "Dormant Scorpion Ward", wakker "Serpent Ward" en "Scorpion Ward" (`wardNaam`).
 
 ## De drop
@@ -37,27 +42,29 @@ met winkels). Elke kans uit een knikkerzak (`buitKans`, regel 16), en per ronde 
 **Bij Kivuli** (Tom, 22-12-2026): niet bedoeld om het amulet vaker te geven maar als een andere weg ernaartoe. Daarom ging
 de kans bij de mensen van 1 op 500 naar 1 op 1000. Geschat over 12 rondes op The Dye Yard zonder Reinier (zo'n 47 mensen,
 4 winkels): 9 tot 10% voor en na; op The Raid en in korte potjes iets meer, in lange iets minder. Een voor het hele team,
-het telt als het ene ding dat je per bezoek bij hem koopt, je kunt het niet kopen als je er al een draagt, en niet
-terugverkopen. Solo met een amulet trekt hij er geen. Zijn zinnetje is `KIV_ZEG.ward` (alleen tekst). Test: `tools/kivuli_ward_test.js`.
+het telt als het ene ding dat je per bezoek bij hem koopt, het team rolt er niet om (je koopt het voor jezelf), en het kan
+niet met een volle tas. Een tweede mag ook, en terugverkopen levert 1 goud op (sinds het samenvoegen met meer amuletten per
+speler, 22-12-2026). Zijn zinnetje is `KIV_ZEG.ward` (alleen tekst). Test: `tools/kivuli_ward_test.js`.
 
 **Het vinkje van de designer** (Tom, 20-12-2026): in de lobby van Co-op (ook solo), blok **Shop**, staat voor een host die
 designer is (`tlogRol()`) "Amulet drops for sure in round 1 (designer)" (`pvp.inst.coop.amuletZeker`). Anderen zien het
 niet; `mpStart` zet het uit als de host geen designer is. Aan: de eerste mens die sterft laat zeker een amulet vallen, een
 keer per potje (`wardZeker`, `pvp.coop.wardGegeven`), dus in ronde 1 zodra daar een mens sterft. Daarna weer de zak.
 
-Slang of schorpioen uit een eigen zak (`wardSoortTrek`, `wardSoort`): half om half. Heb je er al een (`wardKanVinden`),
-dan schudt het vak ("You already carry one") of blijft het op de grond liggen ("You already carry an amulet. Leave it for a
-teammate."). Het ligt in `losTassen` naast het pack: een ding op de grond heeft `d` (leeg: het pack, `{ ward }`: een amulet
+Slang of schorpioen uit een eigen zak (`wardSoortTrek`, `wardSoort`): half om half. In Co-op rolt het team om een gevonden amulet (`d.rol`,
+`notities/rollen.md`); solo pak je het gewoon. Het blijft liggen met een volle tas, of als het wakker is en jij al een wakker
+amulet hebt (`losTasNiet`). Het ligt in `losTassen` naast het pack: een ding op de grond heeft `d` (leeg: het pack, `{ ward }`: een amulet
 met zijn stand); `ltas` en `ltasJij` dragen `d` mee, `losTasKan`, `losTasKrijg`, `drawLosTassen` (het zweeft, met een
 gloed en lichtstraal in de kleur van het amulet, `DROPLICHT`, zie `notities/tassen.md`).
 
 ## In de tas en het vak
 
-- In de tas telt het geen plek (zoals het pack, `buitLijst` met `'ward'` als het niet in het vak zit). `INV_DING.ward`:
+- In de tas kost elk amulet een plek (`invGebruikt`), dat je draagt niet. `buitLijst` geeft per amulet `ward_<id>`, met een
+  eigen `INV_DING` (`wardDing`):
   **Equip** (`wardEquip`) zet het in het amuletvak, **Drop** (`wardNeer`) legt het met zijn stand op de grond: een
   teamgenoot die het pakt heeft dezelfde binding, teller en wakkerheid.
 - Het amuletvak (`INV_UITRUST`, regel `amulet`): plaatje, label (Dormant, 7 / 12, Awake), uitleg (`wardUitleg`) en de knop
-  **Take off** (`wardAf`, terug in de tas). Een vak van de uitrusting kan nu een knop hebben (`knop` in de regel).
+  **Take off** (`wardAf`, terug in de tas; niet met een volle tas, een ander amulet omdoen kan dan wel: ze wisselen). Een vak van de uitrusting kan nu een knop hebben (`knop` in de regel).
 - De buffrij (`wardHud`, `buffZet('ward')`): met het amulet in het vak een vakje in de kleur van de soort; gebonden en nog
   niet wakker met de teller (`7/12`, kleiner lettertje `b.lang`).
 
@@ -73,7 +80,10 @@ E bij haar met het amulet in het vak (`shaniE`, haar wolkje zegt "[E] Talk") ope
   haar uitleg gebonden.
 - **slaapt** (gebonden, nog niet vol): een keer per bezoek (`shani.wardGezien`, `wardBezoek`); daarna doet E dit bezoek
   het gewone (praten, Trade).
-- **vol**: het ritueel; als het amulet bij Amir landt is het wakker (`wardWakker`).
+- **vol**: het ritueel; als het amulet bij Amir landt is het wakker (`wardWakker`). Heb je al een ander wakker, dan vraagt een
+  menu het eerst (`wardShaniE`, **Wake this one** of **Not now**): het vorige slaapt in, blijft gebonden en gaat naar 0.
+
+De reeks onthoudt welk amulet zij kreeg (`wardReeks`), ook als je intussen een ander omdoet.
 
 **Stilstaan en overslaan** (Tom, 21-12-2026; `shaniAmVast`, `shaniAmToets`, `shaniAmSkipMag`, `shaniAmSkip`,
 `shaniAmSpring`): wie het amulet geeft staat stil (`amirVast`, en geen enkele toets behalve Enter en Escape voor de pauze) tot
@@ -112,9 +122,15 @@ Wakker en in het vak: `wardImmuun(soort)`, via `shaniImmuun` dus overal waar het
 en de Moonwind Viper, de beet van de Stoneglow, de charge van de schorpioen): de aanval ketst af. Zonder rondes. Take off:
 niet meer immuun.
 
+## Verkopen (Tom, 21-12-2026)
+
+Een amulet in je tas verkoop je bij Duka, Kivuli en Bibi Shani voor `WARD.verkoop` (1) goud, slapend of wakker: om ervan af te
+komen, niet om te verdienen. De winkel ziet het als een nagemaakt artikel (`INV_DING['ward_' + id].verkoop`, `q.ward`, `q.stand`),
+in `mpcVerkoopLijst`; Buy back geeft het terug met zijn stand. Zie `notities/multiplayer.md`, "Verkopen in de winkel van Co-op".
+
 ## Sandbox
 
-Rij **Tas**: Serpent Ward, Scorpion Ward (slapend in je tas), Ward op de grond (om en om), Ward: kill (een kill erbij met de
+Rij **Tas**: Serpent Ward, Scorpion Ward (elke klik een slapend amulet erbij in je tas), Ward op de grond (om en om), Ward: kill (een kill erbij met de
 druppel), Ward vol (gebonden en vol: E bij Shani is het ritueel), Geen ward. Shani zelf: de knop Shani onder Bibi Shani.
 
 ## De gloed die meegroeit (Tom, 21-12-2026)
@@ -126,7 +142,7 @@ snelle puls, een zwakke aura en bij de schorpioen de angel en de oogjes; wakker 
 eroverheen trekt, opstijgende vonkjes en een wit-hete pupilspleet. De proef staat in `notities/proeven/amulet-gloed/`.
 
 - **Waar**: in elk doekje met de klasse `wardc` (`wardDoekStap`, elk beeld vanuit `loop`: de buffrij via `buffZet` met
-  `doek`, het tasscherm via `INV_DING.ward.img`, het amuletvak via `doek` in `INV_UITRUST`, het venster) en op de grond
+  `doek`, het tasscherm via `INV_DING['ward_' + id].img`, met `data-ward` voor welk amulet, het amuletvak via `doek` in `INV_UITRUST`, het venster) en op de grond
   (`drawLosTassen`). Een doekje met `wardSt` toont die stand, anders `wardNu()`; `data-h` is de hoogte van het amulet.
 - **Oog en staart** staan in `WARD_VORM` in beeldpunten van de grote PNG (`H` is zijn hoogte, zodat `klein/` ook klopt).
   Een nieuw plaatje vraagt nieuwe punten.

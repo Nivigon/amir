@@ -83,12 +83,12 @@ const srv = http.createServer((q, r) => {
   await page.evaluate(() => { wardZet(Object.assign(wardNieuw('slang'), { b: 'knock', n: 5 })); kovuUitlegGezien = true;
     if (!sbStokken) document.getElementById('sbstokken').click(); if (!sbKovu) document.getElementById('sbkovu').click(); });
   await page.waitForTimeout(800);
-  await page.evaluate(() => { invUIOpen(); const i = invLijst().indexOf('ward'); invKeus = i; invUIToon(); });
+  await page.evaluate(() => { invUIOpen(); const i = invLijst().findIndex(x => /^ward/.test(x)); invKeus = i; invUIToon(); });
   await page.waitForTimeout(400);
   const z1 = await page.evaluate(() => ({ vak: !!document.querySelector('#invvakken .invvak.zeld-rare canvas.wardc'), naam: document.getElementById('invnaam').className,
     kovu: !!document.querySelector('#invsperen .invspeer.stok.zeld-epic') }));
   ok('in de tas: het amulet blauw met de naam in blauw, Kovu paars', z1.vak && z1.naam === 'zeld-rare' && z1.kovu, z1);
-  await schiet('tas_zeldzaam', '#invui .invdoos');
+  await schiet('tas_zeldzaam', '#invui .invscherm');
   await page.evaluate(() => { document.getElementById('invgebruik').click(); });
   await page.waitForTimeout(300);
   await page.evaluate(() => { invUit = 'amulet'; invKeus = -1; invSpeer = -1; invUIToon(); });
@@ -96,7 +96,7 @@ const srv = http.createServer((q, r) => {
   ok('Equip: het amuletvak blauw', z2.vak && z2.naam === 'zeld-rare', z2);
   await page.evaluate(() => { invSpeer = 0; invUit = null; invUIToon(); });
   ok('Kovu aangeklikt: zijn naam paars', await page.evaluate(() => document.getElementById('invnaam').className === 'zeld-epic'));
-  await schiet('vak_zeldzaam', '#invui .invdoos');
+  await schiet('vak_zeldzaam', '#invui .invscherm');
   await page.evaluate(() => invUIDicht());
   // de meter: geen trage filters van de gloed
   await page.evaluate(() => { filterTraagTot = 0; }); await page.waitForTimeout(1500);

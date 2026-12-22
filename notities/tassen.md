@@ -19,7 +19,7 @@ een smal houten paneel rechts naast de tas (`.invpaneel`), met de speren of stok
   breedte (`ui.w`, px bij een beeld van 720 hoog), zijn kolommen (`ui.breed`: geen tas 2, Cloth Bundle 4, Ochre Pouch 3,
   Trader's Sack 5 en 3, Hunter's Pack 5; `tasKolommen`, een laatste rij die niet vol is staat in het midden), en hoe de laag
   ligt (`lw` breedte, `top` en `x` in de breedte van de tas; meet ze na op de mock-up in `voorbeelden/`). Steekt een laag hoog
-  uit (de Trader's Sack, `top` -0.22), dan schuift de tas omlaag (`--lmarge`), zodat de zak goed te zien is. Meer rijen dan er passen (de buit telt geen plek) maken de tas
+  uit (de Trader's Sack, `top` -0.22), dan schuift de tas omlaag (`--lmarge`), zodat de zak goed te zien is. Meer rijen dan er passen (de bijl, het briefje en het pack tellen geen plek, een amulet wel) maken de tas
   hoger (`INV_TAS`). Alles schaalt mee met het beeld (`invSchaal`, `--z`). De Cloth Bundle heeft een kleinere naam en
   kleinere itemvakjes (`.smal`), zodat ze elkaar niet raken.
 - **De klep**: de naam (`#invtasnaam`), de teller (`#invtel`, `6 / 10`, rood als vol), het goud (`#invgoud`, de munt uit
@@ -109,7 +109,8 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP`):
   vraagt het met `ltasVraag`, de host geeft het aan wie het eerst vroeg (`ltasJij`, de ander `ltasNee`: "Your teammate
   was quicker") en meldt `ltasPak` (bij iedereen weg). Eerder pakte ieder het zelf, en drukten twee spelers tegelijk E,
   dan kregen ze het allebei. Een nieuw level ruimt het op. Hetzelfde systeem draagt ook het amulet (Serpent en Scorpion
-  Ward): een ding op de grond heeft dan `d: { ward }` met zijn stand (`losTasKan`, `losTasKrijg`, zie `notities/amulet.md`).
+  Ward): een ding op de grond heeft dan `d: { ward }` met zijn stand (`losTasNiet`, `losTasKrijg`, zie `notities/amulet.md`), en
+  Veteran's Axe na een rol waarbij iedereen paste (`d: { bijl }`, `notities/rollen.md`).
 - **Heb je het al** (gedragen of in je tas, `tasKanVinden`): op de grond "You already carry a Hunter's Pack. Leave it for
   a teammate." en het blijft liggen; in de baaskist "You already carry one" (de host laat een gast toe, die keek zelf al;
   een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar krijg je `TASDROP.goud` (40) in plaats van het pack.
@@ -169,7 +170,7 @@ Afgekeurd onderweg (niet gebruiken): een eerste reeks met metalen gespen en een 
 ## De zeldzaamheid (ZELD, Tom, 21-12-2026)
 
 Zoals in WoW krijgt een bijzonder ding in de tas een rand in de kleur van zijn zeldzaamheid, en zijn naam (`#invnaam`)
-dezelfde kleur: **rare** blauw (`rgba(80,140,210,.5)`, de naam `#4da3ff`, het amulet: `INV_DING.ward` en het amuletvak in `INV_UITRUST`) en **epic**
+dezelfde kleur: **rare** blauw (`rgba(80,140,210,.5)`, de naam `#4da3ff`, het amulet: `wardDing` en het amuletvak in `INV_UITRUST`) en **epic**
 paars (`rgba(150,90,200,.5)`, de naam `#b866f5`, Kovu: `STOK_INFO.kovu`, in de rij met de stokken). Een ding krijgt het met `zeld: 'rare'` of
 `zeld: 'epic'`; de klassen `zeld-rare` en `zeld-epic` op `.invvak` en `.invspeer`, de naam via `zeldNaam`. De rand is bewust
 subtiel (Tom, 21-12-2026: twee keer subtieler; nu alleen een zachte gekleurde rand, geen gloed). Gekozen houdt het de rand en krijgt het er een gouden ring bij.

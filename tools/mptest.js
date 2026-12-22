@@ -1199,7 +1199,21 @@ async function shaniProef(R){
   meld(await tot(H.page, k => !shaniWaar.voorraad.includes(k), koop.k, 3000), 'host: ' + koop.k + ' is ook bij hem weg');
   if (koop.ander) meld(await G.page.evaluate(k => mpcWinkelNiet(MPC_WINKEL.find(q => q.k === k)) === 'Shani sells you one thing a round.', koop.ander), 'gast: een tweede ding mag niet deze ronde');
   meld(await G.page.evaluate(() => { winkelUIDicht(); return !shaniWaar.mijnUI && !winkelUIEl.classList.contains('shm'); }), 'gast: de riem gaat dicht');
-  // na zijn koop (en geen losse kalebas meer): weer "[E] Talk", en E is een praatje
+  // verkopen aan haar: wat je bij je hebt onder haar riem, een amulet voor 1 goud, en terugkopen met zijn stand
+  await tot(G.page, () => !shani.gesprek && shaniKanPraten(), null, 8000);
+  const vk = await G.page.evaluate(() => {
+    wardGevonden('slang', ''); const st = wardTas()[0]; st.b = 'knock'; st.n = 3; shaniRiemOpen();
+    const g = pvp.coop.goud, L = mpcVerkoopLijst(), q = L.find(q => q.ward); mpcDraagKies(q);
+    const uit = { rij: document.querySelectorAll('#kmdraag button').length === L.length, knop: document.getElementById('kmkoop').textContent, naam: document.getElementById('kmnaam').textContent };
+    wkkKoop(); uit.goud = pvp.coop.goud - g; uit.weg = !wardAlle().length; uit.terugknop = !document.getElementById('kmterug').classList.contains('weg');
+    mpcUndo(); uit.terug = pvp.coop.goud === g && wardAlle().length === 1 && wardTas()[0].n === 3 && wardTas()[0].b === 'knock';
+    mpcDraagKies(mpcVerkoopLijst().find(q => q.ward)); return uit; });
+  meld(vk.rij && vk.knop === 'Sell +1' && vk.goud === 1 && vk.weg && vk.terugknop && vk.terug, 'gast: verkoopt haar een amulet voor 1 goud en koopt het terug met zijn stand ' + JSON.stringify(vk));
+  await wacht(300); await schiet(G, 'riem_verkoop');
+  const vk2 = await G.page.evaluate(() => { const g = pvp.coop.goud, L = mpcVerkoopLijst().filter(q => !q.ward); if (!L.length) return null; mpcDraagKies(L[0]); wkkKoop(); return { k: L[0].k, plus: pvp.coop.goud - g }; });
+  meld(vk2 && vk2.plus > 0, 'gast: verkoopt haar ook iets anders ' + JSON.stringify(vk2));
+  await G.page.evaluate(() => { winkelUIDicht(); wardZet(null); islotTas = {}; hppotionCarry = 0; gifCarry = 0; rugSperen.length = 0; invHud(); });
+  // na zijn koop, met niets te verkopen (en geen losse kalebas meer): weer "[E] Talk", en E is een praatje
   if (!(await G.page.evaluate(() => shaniWaar.voorraad.includes('kalebas')))){
     meld(await G.page.evaluate(() => !shaniHandel()), 'gast: na zijn koop weer [E] Talk');
     await tot(G.page, () => !shani.gesprek && shaniKanPraten(), null, 8000);
@@ -1220,7 +1234,7 @@ async function shaniProef(R){
   await G.page.evaluate(() => wardKies('fosfor'));
   meld(await tot(H.page, () => shani.am && shani.am.gekozen === 'fosfor', null, 4000), 'host: hoort de keuze (Stoneglow, shamKeus)');
   meld(await tot(G.page, () => !shani.am && wardNu().b === 'fosfor', null, 20000), 'gast: gebonden aan de Stoneglow');
-  meld(await H.page.evaluate(() => !pvp.coop.koop.ward), 'host: zijn eigen stand blijft leeg');
+  meld(await H.page.evaluate(() => !wardAlle().length), 'host: zijn eigen stand blijft leeg');
   await tot(H.page, () => !shani.am, null, 20000);
   await G.page.evaluate(() => { const s = wardNu(); s.n = wardDoel(s); wardZet(s); });
   await tot(G.page, () => !shani.gesprek && shani.anim === 'idle', null, 8000);
@@ -1770,14 +1784,58 @@ async function tassenProef(R){
   meld(await H.page.evaluate(() => { buitZakken.wardMens = [true]; const n = losTassen.length; wardMensTrek({ x: Math.round(world), base: Math.round(ph), mpSoort: 'bandiet' }); return losTassen.length === n; }), H.wie + ': dezelfde ronde geen tweede (wardRondeVrij)');
   meld(await tot(G.page, () => losTassen.some(t => t.d && t.d.ward), null, 4000), G.wie + ': ziet het amulet op de grond');
   await G.page.evaluate(() => { const t = losTassen.find(t => t.d && t.d.ward); world = t.x; ph = t.h; losTasE(); });
-  meld(await tot(G.page, () => wardNu() && wardNu().s === 'schorpioen' && invLijst().includes('ward'), null, 4000), G.wie + ': E pakt het via de host, het zit in zijn tas (' + await G.page.evaluate(() => wardNu() && wardNaam(wardNu())) + ')');
-  meld(await tot(H.page, () => !losTassen.some(t => t.d && t.d.ward) && !wardNu(), null, 4000), H.wie + ': bij de host weg, en niet van hem');
+  // het team rolt erom (LROL): niemand heeft er een, dus allebei; alleen met de muis
+  for (const r of R) meld(await tot(r.page, () => lrollen.length === 1 && lrollen[0].r.length === 2 && document.querySelectorAll('#lrolui button').length === 2, null, 4000), r.wie + ': het rolvenster met Roll en Pass');
+  if (shots){ fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'rol_open.png') }); }
+  meld(await H.page.evaluate(() => { const o = (lrollen[0].eind - performance.now()) / 1000; return o > 35 && o <= 45; }), 'het aftellen begon bij de E, op 45 seconden');
+  await H.page.click('#lrolui .pas'); await G.page.click('#lrolui .rol');
+  meld(await tot(G.page, () => wardTas().length === 1 && wardTas()[0].s === 'schorpioen' && lrollen[0] && lrollen[0].win === pvp.mij, null, 4000), G.wie + ': rolt, de host past: het zit in zijn tas');
+  meld(await tot(H.page, () => !losTassen.some(t => t.d && t.d.ward) && !wardAlle().length && lrollen[0].win != null, null, 4000), H.wie + ': bij de host weg, en niet van hem');
+  await wacht(300); if (shots) await H.page.screenshot({ path: path.join(shots, 'rol_uitslag.png') });
+  // wie er een heeft rolt niet mee: de host is de enige zonder, de gast loot, de host past, dan mag iedereen het pakken
+  await wacht(4500);                                   // de gast meldt wat hij heeft (tasHebStap)
+  const gooi = d => H.page.evaluate(d => losTasLeg(Math.round(world), Math.round(ph), Object.assign({ rol: 1 }, d.bijl ? { bijl: 1 } : { ward: wardNieuw(d.ward) })), d);
+  const pakE = r => r.page.evaluate(() => { const t = losTassen[losTassen.length - 1]; world = t.x; ph = t.h; losTasE(); });
+  await gooi({ ward: 'slang' }); await tot(G.page, () => losTassen.length === 1, null, 4000); await pakE(G);
+  meld(await tot(G.page, () => lrollen.some(R => !R.uit && R.r.length === 1 && !R.r.includes(pvp.mij)) && !document.querySelector('#lrolui button'), null, 4000), G.wie + ': heeft er al een, geen knoppen');
+  meld(await tot(H.page, () => !!document.querySelector('#lrolui .pas'), null, 4000), H.wie + ': alleen hij mag kiezen');
+  if (shots) await G.page.screenshot({ path: path.join(shots, 'rol_magniet.png') });
+  await H.page.click('#lrolui .pas');
+  meld(await tot(G.page, () => losTassen.length === 1 && !losTassen[0].d.rol, null, 4000), 'iedereen past: het ligt er weer, zonder rol');
+  await pakE(G);
+  meld(await tot(G.page, () => wardAlle().length === 2, null, 4000), G.wie + ': pakt het dan gewoon, zijn tweede');
+  // de enige zonder loot zelf: meteen van hem, geen venster
+  await tot(H.page, () => !lrollen.length, null, 12000);
+  await gooi({ ward: 'slang' }); await pakE(H);
+  meld(await H.page.evaluate(() => wardAlle().length === 1 && !lrollen.length), H.wie + ': de enige zonder, meteen van hem');
+  // allebei een: allebei rollen, verschillende worpen, de hoogste wint; de winnaar met een volle tas vindt het bij zijn voeten
+  for (const r of R) await r.page.evaluate(() => { hppotionCarry += Math.max(0, invMax() - invGebruikt()); invHud(); });
+  await gooi({ ward: 'schorpioen' }); await tot(G.page, () => losTassen.length === 1, null, 4000); await pakE(G);
+  for (const r of R){ await r.page.waitForSelector('#lrolui .rol', { timeout: 4000 }); await r.page.click('#lrolui .rol'); }
+  await tot(H.page, () => lrollen[0] && lrollen[0].uit, null, 4000);
+  const wp = await H.page.evaluate(() => { const L = lrollen[0], v = Object.values(L.n); return { n: L.n, goed: v.length === 2 && v[0] !== v[1] && L.n[L.win] === Math.max(...v), win: L.win }; });
+  meld(wp.goed, 'iedereen heeft er een: allebei rollen, de hoogste wint ' + JSON.stringify(wp));
+  for (const r of R) meld(await tot(r.page, w => losTassen.length === 1 && losTassen[0].d.voor === w && (pvp.mij === w ? losTasNiet(losTassen[0]) === 'Your bag is full.' : /belongs to/.test(losTasNiet(losTassen[0]))), wp.win, 4000), r.wie + ': de tas van de winnaar was vol, het ligt klaar voor hem alleen');
+  for (const r of R) await r.page.evaluate(() => { losTassen.length = 0; hppotionCarry = 0; invHud(); });
+  // Veteran's Axe (Kovu) uit de baaskist: alleen de stokken rollen; de tijd loopt af, wie niets koos past
+  await tot(H.page, () => !lrollen.length, null, 12000);
+  const wap = await H.page.evaluate(() => pvp.spelers.map(p => pvp.wapen[p]));
+  for (const r of R) await r.page.evaluate(() => { for (const p of pvp.spelers) pvp.wapen[p] = 'stok'; });
+  await H.page.evaluate(() => buitKistZet({ x: Math.round(world), h: Math.round(ph), direct: true, loot: { goud: 1, item: 'bones', kalebas: 1, bijl: true } }, true));
+  await H.page.evaluate(() => { const i = kisten.findIndex(k => k.loot && k.loot.bijl), k = kisten[i]; k.open = true; k.gegeven = true; mpcKistPak(i, k.inhoud.findIndex(x => x.s === 'bijl'), pvp.mij); });
+  for (const r of R) meld(await tot(r.page, () => lrollen.some(L => L.w.bijl && !L.uit) && /Kovu/.test(document.getElementById('lrolui').textContent), null, 4000), r.wie + ": Veteran's Axe uit de kist, rollen (Kovu)");
+  await G.page.click('#lrolui .rol'); if (shots) await G.page.screenshot({ path: path.join(shots, 'rol_kovu.png') });
+  meld(await H.page.evaluate(() => !buitHeb('bijl') && kisten.find(k => k.loot && k.loot.bijl).inhoud.some(x => x.s === 'bijl' && x.weg && x.rol)), 'de bijl is uit de kist, nog van niemand');
+  await H.page.evaluate(() => { lrollen.find(L => !L.uit).eind = performance.now() - 1; });
+  meld(await tot(G.page, () => buitHeb('bijl'), null, 4000) && await H.page.evaluate(() => !buitHeb('bijl')), G.wie + ': de tijd is om, de host koos niets: de bijl is van hem');
+  for (const r of R) await r.page.evaluate(w => { pvp.spelers.forEach((p, i) => { pvp.wapen[p] = w[i]; }); buitZet('bijl', false); }, wap);
+  await H.page.evaluate(() => wardZet(null));
   // de teller: de gast doodt een schorpioen (zijn treffer bij de host), de host meldt het met tk en de soort
-  await G.page.evaluate(() => { const s = wardNu(); s.aan = true; s.b = 'schorpioen'; s.n = 0; wardZet(s); });
+  await G.page.evaluate(() => { const s = wardAlle().find(s => s.s === 'schorpioen'); s.aan = true; s.b = 'schorpioen'; s.n = 0; wardZet(s); });
   await H.page.evaluate(gp => { const s = { x: Math.round(world), base: Math.round(ph), state: 'walk', mpId: 9901, mpSoort: 'scorp' }; scorps.push(s); s.tlogGp = gp; s.tlogGt = performance.now(); vijandDood(false, s); }, await G.page.evaluate(() => pvp.mij));
-  meld(await tot(G.page, () => wardNu().n === 1 && wardDrupen.length > 0 && buffs.get('ward') && buffs.get('ward').n === '1/15', null, 4000), G.wie + ': zijn kill telt (1/15, de sapdruppel)');
+  meld(await tot(G.page, () => wardNu().n === 1 && wardDrupen.length > 0 && buffs.get('ward') && buffs.get('ward').n === '1/' + WARD.doel.schorpioen, null, 4000), G.wie + ': zijn kill telt (de teller, de sapdruppel)');
   meld(await H.page.evaluate(() => !wardNu()), H.wie + ': de host telt niets mee');
-  meld(await G.page.evaluate(() => JSON.parse(JSON.stringify(pvp.coop.koop)).ward.n === 1), G.wie + ': de stand zit in koop (mee in de episode en de rejoin)');
+  meld(await G.page.evaluate(() => JSON.parse(JSON.stringify(pvp.coop.koop)).wards.some(s => s.n === 1)), G.wie + ': de stand zit in koop (mee in de episode en de rejoin)');
   if (shots){ await G.page.evaluate(() => invUIOpen()); await wacht(500); fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'tassen_gast.png') }); await G.page.evaluate(() => invUIDicht()); }
   for (const r of R){ if (r.fouten.size){ console.log(r.wie + ' fouten:'); for (const f of r.fouten) console.log('  ' + f); } }
 }
