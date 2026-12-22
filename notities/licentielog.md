@@ -53,20 +53,32 @@ Effects in Toms betaalde ElevenLabs-account. Grens: de betaling van **4-12-2026 
 | groep | aantal | oordeel |
 | --- | --- | --- |
 | A. ElevenLabs, gemaakt na de betaling | 129 | gedekt door het betaalde plan, hoeft niet opnieuw |
-| B. ElevenLabs, van voor de betaling | 130 | geen betaald plan gevonden: opnieuw maken, of bewijs van een eerder plan zoeken |
+| B. ElevenLabs, van voor de betaling | 130 | gemaakt zonder betaald plan: opnieuw maken voor commercieel gebruik |
 | C. Waarschijnlijk ElevenLabs, van voor de betaling | 22 | als B; de maker is afgeleid uit het bestandsformaat, een stempel ontbreekt |
 | D. Van buiten (YouTube, geluidensites) | 6 | vervangen, of de licentie van de bron opzoeken |
 | E. Suno (muziek) | 4 | hangt af van Toms Suno-plan op de maakdatum, nog op te zoeken |
 | F. Uit Grok-video's | 7 | hangt af van de startdatum van Grok, nog op te zoeken |
 | G. Herkomst onbekend | 37 | Tom vragen; tot dan niet als veilig rekenen |
 
-De regel van ElevenLabs: wat buiten een betaald abonnement gemaakt is (ervoor of erna) mag niet commercieel gebruikt
-worden, en later betalen verandert dat niet; wat tijdens een betaald abonnement gemaakt is, blijft daarna bruikbaar
-(https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform). Geen juridisch advies.
+**Wat ElevenLabs zelf zegt** (voorwaarden en hulppagina's gelezen op 22-12-2026; geen juridisch advies):
 
-**Twee accounts.** In het betaalde account ontbreken de stemmen Guide, Duka en Reinier, en de geluidseffecten van 26-11
-tot en met 4-12-2026. Op 27-11-2026 is met het Google-account "Rosa en Tom" ingelogd bij ElevenLabs; vermoedelijk is dat
-werk daar gemaakt. Of dat account een betaald plan had, is niet nagekeken. Zo ja, dan schuift een deel van B naar A.
+- Gratis is alleen niet-commercieel, betaald mag commercieel (voorwaarden voor de EER, artikel 1c, versie 09-10-2026:
+  https://elevenlabs.io/terms-of-use-eu).
+- Wat buiten een betaald abonnement gemaakt is, ervoor of erna, mag niet commercieel; later betalen verandert dat niet. Bij
+  niet-commercieel delen moet ElevenLabs genoemd worden
+  (https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform).
+- Wat tijdens het abonnement gemaakt is, blijft bruikbaar, ook na opzeggen
+  (https://elevenlabs.io/docs/help-center/account/general/what-happens-to-my-content-after-my-subscription-ends).
+- Sound Effects mogen in games, als deel van een groter geheel. Losse effecten verkopen, verspreiden of in een
+  geluidsbibliotheek zetten mag niet (bijlage 4, versie 18-12-2026: https://elevenlabs.io/creative-terms). Aandachtspunt:
+  deze repo is openbaar en bevat de losse bestanden, ook in de `bron/`-mappen.
+- In het betaalde account stond op 22-12-2026 de melding dat gemaakte effecten gedeeld kunnen worden op de Explore-pagina.
+  Uitzetten stopt nieuw delen; wat anderen al kregen, houden ze.
+
+**Een keer betaald.** Tom heeft maar een keer voor ElevenLabs betaald (22-12-2026): dat is de bon van 4-12-2026. Er is dus geen
+eerder betaald plan, ook niet op het account "Rosa en Tom", en groep B blijft in zijn geheel ongedekt. In het betaalde
+account ontbreken de stemmen Guide, Duka en Reinier, en de geluidseffecten van 26-11 tot en met 4-12-2026; op 27-11-2026 is
+met "Rosa en Tom" ingelogd bij ElevenLabs, dus vermoedelijk is dat werk daar gemaakt.
 
 ### A. ElevenLabs na de betaling (129)
 
