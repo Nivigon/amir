@@ -82,6 +82,8 @@
 //   node tools/mptest.js --loskalebas --spelers 2      een kalebas uit een ton met een volle tas valt op de grond (LOS_KAL)
 //   node tools/mptest.js --neer --stokken host --spelers 2   de val (NEER): de gast valt als Mkuki, de host als de stokken-Amir,
 //                                        de ander ziet dezelfde frames, en het hart en de veren brengen ze terug
+//   node tools/mptest.js --amuletdragen --stokken gast --spelers 2   het amulet om de hals (AMU): eerst stuurt niemand iets
+//                                        mee en laadt niemand de maskers, dan zien de host en de gast elkaars amulet en zijn stand
 //   node tools/mptest.js --bennu --spelers 2           de veren van de speerspeler, de bol als schild, en de zelf-revive met hart en veren
 //   node tools/mptest.js --stokken gast  deze spelers kiezen in de lobby de stokken (ook host, gast2, of host,gast): kijkt na
 //                                        dat iedereen het weet, dat hun potje met stokken start zonder speer, en hun winkel;
@@ -273,6 +275,25 @@ async function teamHudProef(R){
     meld(/true/.test(g), 'de host ziet de tweede gast als dood');
   }
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --amuletdragen: het amulet om de hals (AMU). Zonder amulet gaat er niets mee en laadt niemand iets; draagt een van beiden
+// er een, dan ziet de ander hem om zijn hals met de goede soort en stand, en na Take off is hij weg.
+// node tools/mptest.js --amuletdragen --stokken gast --spelers 2 [--shots map]
+async function amuletDraagProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; const van = amuletVan; amuletVan = function(p, g){ const a = van(p, g); window.amuAnder = a && a.st; return a; }; });
+  await H.page.evaluate(() => { world = -1500; ph = 0; facing = -1; });
+  await G.page.evaluate(() => { world = -1700; ph = 0; facing = 1; });
+  await wacht(800);
+  for (const r of R) meld(await r.page.evaluate(() => !amuletZend().wa && !AMU.rij.mk && !AMU.rij.stok && !window.amuAnder), r.wie + ': zonder amulet stuurt en laadt hij niets');
+  await H.page.evaluate(() => wardZet(Object.assign(wardNieuw('slang'), { b: 'fosfor', n: 7, w: true, aan: true })));
+  await G.page.evaluate(() => wardZet(Object.assign(wardNieuw('schorpioen'), { aan: true })));
+  meld(await tot(G.page, () => amuAnder && amuAnder.s === 'slang' && amuAnder.b === 'fosfor' && amuAnder.w, null, 8000), 'de gast krijgt het wakkere slangenamulet van de host');
+  meld(await tot(H.page, () => amuAnder && amuAnder.s === 'schorpioen' && !amuAnder.b && !amuAnder.w, null, 8000), 'de host krijgt het slapende schorpioenamulet van de gast');
+  for (const r of R) meld(await tot(r.page, () => { const p = pvpAnderen()[0], o = AMU.doeken && [...(AMU.doeken.values ? AMU.doeken.entries() : Object.entries(AMU.doeken))].find(e => e[0] !== 'mij'); return p != null && o && o[1].cv.width > 1; }, null, 10000), r.wie + ' tekent het amulet om de hals van de ander');
+  if (shots){ await wacht(500); fs.mkdirSync(shots, { recursive: true }); for (const r of R) await r.page.screenshot({ path: path.join(shots, 'amulet_' + r.wie + '.png') }); }
+  await H.page.evaluate(() => wardAf());
+  meld(await tot(G.page, () => !amuAnder, null, 5000), 'Take off bij de host: bij de gast is het weg');
 }
 // --neer: de val (NEER). De gast (met de speer) gaat neer: hij speelt de val van Mkuki en blijft in de laatste pose liggen,
 // en de host ziet precies die frames (het pad gaat mee), zonder het oude omkantelen. Dan de host (met de stokken, start met
@@ -2931,7 +2952,7 @@ async function elk(H, G){
       meld(!mis.length, r.wie + ': alle bordjes te klikken op ' + await r.page.evaluate(() => innerWidth + 'x' + innerHeight) + (mis.length ? ' (' + mis.slice(0, 4).join('; ') + ')' : ''));
     }
   }
-  if (stokken.length && !args.includes('--neer') && !args.includes('--baaskist') && !args.includes('--kovuduka') && !args.includes('--kovuraak') && !args.includes('--slagvast')){   // --neer en --baaskist: niet de hele stokkenproef
+  if (stokken.length && !args.includes('--amuletdragen') && !args.includes('--neer') && !args.includes('--baaskist') && !args.includes('--kovuduka') && !args.includes('--kovuraak') && !args.includes('--slagvast')){   // --neer en --baaskist: niet de hele stokkenproef
     await wacht(1500);
     for (const r of ramen){
       const st = await r.page.evaluate(() => ({ aan: stokAan(), spear, rug: RUG_MAX,
@@ -3170,6 +3191,7 @@ async function elk(H, G){
   if (args.includes('--loskalebas')){ await losKalProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--tonproef')){ await tonProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--amuletdragen')){ await amuletDraagProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--neer')){ await neerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--slagvast')){ await slagVastProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
