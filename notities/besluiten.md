@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 22-12-2026 | De geeststaart van het amulet is het echte staartje dat recht uitschiet, even snel en hoog als de gewone schorpioen; verstenen werkt letterlijk als bij de fosforslang, zonder effect erbij | Tom: subtieler, het gaat om die rechte steek | notities/amulet.md |
+| 21-12-2026 | Een wakker amulet geeft een kleine kracht van het beest: wegblazen (Moonwind), een zwart wolkje gif (Nightfang), verstenen (Stoneglow), een geeststaart (schorpioen); elites en bazen minder; geen nieuwe stemopname | Tom: niet sterk, af en toe, maar genoeg om te denken "geinig dit ding"; uit de borst van Amir en zichtbaar in co-op | notities/amulet.md |
 | 21-12-2026 | The Raid: na de markt staat de poort open voor de spelers (doorzichtig, je loopt eronderdoor) tot de eerste vijand komt; alleen als hij niet kapot is | Tom: na de shopronde gewoon beneden het dorp uit kunnen, niet over de muur moeten | notities/multiplayer.md |
 | 21-12-2026 | De reeksen met het amulet bij Bibi Shani zijn over te slaan met Enter, zoals Kovu, en wie het amulet geeft staat zolang stil; een duidelijkere hint (Enter-toets en Skip), ook bij Kovu | Tom: ook te skippen, de speler bevriezen en duidelijk maken dat het kan | notities/amulet.md |
 | 21-12-2026 | De inventory en de vensters van het amulet staan altijd voor het bord en de tekst van Co-op (Go to the village, Water Court) | Tom: de teksten overlapten; inventory altijd voor | notities/multiplayer.md |
