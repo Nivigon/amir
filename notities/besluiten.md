@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 22-12-2026 | The Raid: de poort gaat al open als de markt opengaat, niet pas erna; het bord zegt het en een pijl wijst naar binnen | Tom: de bandieten trekken terug, dus je hoort door de voordeur het dorp in te kunnen, net als je eruit gaat | notities/multiplayer.md |
 | 22-12-2026 | De vuurspuwer krijgt een eigen categorie in het Test Lab, Mwenge, met een testlevel per versie (vijf, op dezelfde baan) | Tom wil de versies in een level naast elkaar testen, met erbij wat het verschil is, niet in de sandbox | notities/vuurspuwer.md |
 | 22-12-2026 | De nieuwe kit van de vuurspuwer staat als tweede keuze in de sandbox (knop Vuurkit), naast de proef; de zware fakkel en de fontein hebben een eigen knop | Tom vroeg de besproken versie als optie, om ze te kunnen vergelijken. Nog geen keuze | notities/vuurspuwer.md |
 | 22-12-2026 | De vuurspuwer heet voorlopig Mwenge (brandende fakkel); het vuur dat tegen hem praat heeft geen naam | Zelfde regel als Mkuki: genoemd naar het wapen. Mwali viel af: verkeerde betekenis, en een god die mensen nog vereren | notities/vuurspuwer.md, notities/lore.md |

@@ -992,6 +992,16 @@ async function marktProef(R){
   meld(await H.page.evaluate(() => !binnenBij(world) && !stadTrapFade), 'de host staat nog buiten (geen fade naar de winkelkamer)');
   meld(await tot(H.page, () => { const b = document.getElementById('wcbord'); return b && b.classList.contains('on') && !b.classList.contains('hint') && b.classList.contains('links') && b.textContent.includes(RM.tekst.kop); }, null, 3000), 'host buiten het dorp: het bord, de bandieten trekken terug, een pijl naar links');
   await schiet(H, 'bord');
+  // de poort staat al open: de host loopt er vanaf buiten echt onderdoor (met de pijl naar binnen), zonder over de wal te gaan
+  for (const r of R) meld(await tot(r.page, () => raidWal().los === true && raidWal().hp > 0, null, 2000), r.wie + ': de poort is open zodra de markt opengaat');
+  await zet(H, await H.page.evaluate(() => raidPoortX(raidWal()) + 1.2 * CHAR_H * nowScale()));
+  meld(await tot(H.page, () => raidPoortPijl.a > 0.9, null, 2000), 'host voor de poort: de pijl naar binnen');
+  await schiet(H, 'poort_in');
+  await H.page.keyboard.down('ArrowLeft');
+  meld(await tot(H.page, () => { window._hoogPoort = Math.max(window._hoogPoort || 0, ph); return pvp.coop.rm.in && world < rmGrens(); }, null, 6000), 'host: lopend door de poort het dorp in');
+  await H.page.keyboard.up('ArrowLeft');
+  meld(await H.page.evaluate(() => window._hoogPoort < 0.5 * CHAR_H * nowScale()), 'onder de wal door, niet eroverheen (hoogste ph ' + await H.page.evaluate(() => Math.round(window._hoogPoort)) + ')');
+  meld(await tot(H.page, () => raidPoortPijl.a === 0, null, 2000), 'eenmaal binnen: de pijl is weg');
   meld(await tot(G.page, () => !dead && !stadTrapFade && world < rmGrens() && pvp.coop.rm.in, null, 6000), 'de dode gast staat op in het dorp (' + await G.page.evaluate(() => Math.round(world)) + ')');
   for (const r of R) meld(await tot(r.page, () => { const i = wachtRol('rm'); return i >= 0 && level.stadswachten[i].a > 0.95 && level.stadswachten[i].f; }, null, 4000), r.wie + ': de wacht van de markt staat er');
   for (const r of R) meld(await tot(r.page, () => dw && dw.s === 'post' && dw.a > 0.95 && dw.f && imgReady(dwImgs.adem[0]), null, 4000), r.wie + ': de dorpswachter staat op zijn post');
