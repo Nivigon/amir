@@ -59,11 +59,11 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 
 | personage | naam in ElevenLabs |
 | --- | --- |
-| de gids van The First Hunt | Guide |
-| Duka | Duka |
+| de gids van The First Hunt | Guide (niet in het betaalde account, zie `notities/licentielog.md`) |
+| Duka | Duka (niet in het betaalde account, zie `notities/licentielog.md`) |
 | Bibi Shani | Bibi Shani (Voice Design v4, variant 1.3; de elf regels in `sounds/shani/README.md`, ingebouwd met `SHANI_STEM`, notities/shani-items.md) |
 | Jasusi, de spion | SPY DATES |
 | Reina | Reina v2 (de oude "Reina/Rubywarden" bestaat nog) |
 | de stadswacht | Stadswacht Ishmul |
 | Martine | Martine (Voice Design v4; de regels en de effecten: notities/martine.md) |
-| Reinier | onbekend (Tom weet het niet meer) |
+| Reinier | niet in het betaalde account; vermoedelijk in het tweede account (zie `notities/licentielog.md`) |
