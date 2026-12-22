@@ -1459,6 +1459,11 @@ niet met `STOK_AAN` of in een level met `broekKeuze` of een eigen `skin`).
   Amir heeft. Het schrijft de spelframes met zonekaarten (groot en klein) en de bronframes in de mkuki-checkout,
   zodat de tool en een volgende bak hetzelfde zien. Draai je later `mkuki_spel_bak.py` en de rest opnieuw, dan
   komen deze frames vanzelf mee, want ze staan ook op claude/mkuki.
+- **De voorste voet heel (22-12-2026).** In de 20 frames van `idle/idle_sp` was de voet op de plek van de speer
+  weggesneden: de teen lag los en de hiel stond te hoog. `tools/mkuki_idle_voet.py` zet er de voet uit `idle/idle_ns` in,
+  10 px opgeschoven op hele pixels (niets geschaald), met de naad onder de broekspijp, ook in de zonekaarten en `klein/`.
+  Op claude/mkuki is de voet nog kapot: draai het script dus opnieuw na `mkuki_spel_bak.py`, `mkuki_spel_los.py` of
+  `mkuki_idle_glad.py`.
 - **Testen.** `node tools/outfittest.js map`: elke outfit in idle, ren en stoot naast het oude tenue, de losse speer
   tegen het gebakken frame (alleen randjes van de schacht mogen verschillen) en elke speersoort in zijn hand, en de sandbox.
   `node tools/mptest.js --proef --stokken gast2`: twee spelers Mkuki, een met de stokken.
