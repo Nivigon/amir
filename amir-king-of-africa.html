@@ -54558,7 +54558,7 @@ function lrolToon(){
 // sapdruppel in de kleur van de soort (ardhiHeelTeken met kl). Wakker in het vak: immuun voor die soort (shaniImmuun).
 const WARD = {
   baas: [1, 40], mens: [1, 1000], kiv: [1, 20],   // de kansen: zoveel raak van zoveel (de baaskist, elke menselijke vijand voor het team, elk bezoek van Kivuli)
-  wek: 40,                              // zoveel goud vraagt Bibi Shani voor het ritueel; binden is gratis (Tom, 22-12-2026)
+  wek: 25,                              // zoveel goud vraagt Bibi Shani voor het ritueel; binden is gratis (Tom, 22-12-2026)
   prijs: 120,                           // bij Kivuli: zijn duurste ding (Tom, 22-12-2026)
   doel: { slang: 7, schorpioen: 7 },    // zoveel eigen kills om het te vullen (Tom, 21-12-2026: was 12 en 15, spelers moeten het ervaren)
   fosforPer: 3,                         // zoveel Stoneglows (een groep) tellen als een (Tom, 21-12-2026)
@@ -102331,7 +102331,7 @@ const MPC_WINKEL = [
       return v ? v.plekken + ' slots' + (tasNiveau() ? ', replaces your ' + nu.naam : ' (you have ' + nu.plekken + ')') + '. ' + v.tekst
                : nu.plekken + ' slots. ' + nu.tekst; } },
   { k: 'speer', cat: 'wapen',    naam: 'New spear',                prijs: 10, uitleg: 'Until your hand and back are full', speer: true },
-  { k: 'gif', cat: 'voorraad',      naam: 'Poison',                   prijs: 25, uitleg: 'One per spear slot. Press I to smear it on', speer: true,
+  { k: 'gif', cat: 'voorraad',      naam: 'Poison',                   prijs: 25, duurder: { na: 12, per: 3 }, uitleg: 'One per spear slot. Press I to smear it on', speer: true,
     sfeer: 'Never let your spouse lick this spear.', bron: 'Old Nduta, keeper of spears' },
   // Full Circle is de basis van de speer (gratis, basis: true, staat altijd op Owned); de drie upgrades erop kosten samen
   // in elke volgorde 40, 50 en 60 (reeks, MPC_KIT_PRIJS), net als die van de grondklap (zie "de kit" in notities/combo.md)
@@ -106624,7 +106624,9 @@ function mpcVertrekToon(){
 }
 // de prijslijst: wat het nu kost (een extra leven wordt duurder), en waarom het niet kan (null: het kan)
 // een item met trappen (prijs is een lijst: Extra life, Gris-gris) telt in koop hoe vaak je het kocht
-function mpcWinkelPrijs(q){ if (!pvp) return goudAan() ? (typeof GOUD[q.k] === 'number' ? GOUD[q.k] : q.prijs) : 0; if (q.shani) return shaniPrijs(q); if (q.reeks) return mpcKitPrijs(q); const P = pvp.solo && q.prijsSolo || q.prijs; return Array.isArray(P) ? P[Math.min(mpcWs().koop[q.k] || 0, P.length - 1)] : P; }   // Co-op solo: een eigen prijs (prijsSolo)
+// duurder: { na, per } (het gif, Tom 22-12-2026): in Co-op na ronde na elke per rondes 1 goud erbij; het Duel houdt de gewone prijs
+function mpcDuurder(q){ const r = pvp.coop && pvp.coop.ronde || 0, D = q.duurder; return D && r > D.na ? Math.floor((r - D.na) / D.per) : 0; }
+function mpcWinkelPrijs(q){ if (!pvp) return goudAan() ? (typeof GOUD[q.k] === 'number' ? GOUD[q.k] : q.prijs) : 0; if (q.shani) return shaniPrijs(q); if (q.reeks) return mpcKitPrijs(q); const P = pvp.solo && q.prijsSolo || q.prijs; return Array.isArray(P) ? P[Math.min(mpcWs().koop[q.k] || 0, P.length - 1)] : P + mpcDuurder(q); }   // Co-op solo: een eigen prijs (prijsSolo)
 // een upgrade van de kit: de zoveelste uit zijn reeks die je koopt (MPC_KIT_PRIJS), wat je al hebt telt niet mee als je hem zelf bekijkt
 function mpcKitPrijs(q){
   const K = mpcWs().koop, n = MPC_WINKEL.filter(w => w.reeks === q.reeks && w !== q && K[w.k]).length;

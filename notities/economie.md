@@ -27,14 +27,14 @@ Ieder krijgt per kill 1 (dier), 2 (mens) of 3 (zwaar), voor Reinier 15 (`MPC.kil
 | kist van Reinier, goud (`BUIT.goud`) | 30 | 15 voor ieder | hij gaf ieder 45 en neemt de plek in van vijanden van samen zo'n 9 |
 | kist van Reinier, ding van Kivuli (`BUIT.item`) | altijd | 1 op 3, anders een kalebas extra (`BUIT.extra`) | Kivuli is de plek waar je ze haalt |
 | kist op de kar (`HEIST.kist`) | 4 plus 2 per niveau | hetzelfde, hooguit 24 | hij groeide zonder einde |
-| ritueel van Bibi Shani (`WARD.wek`) | gratis | 40 goud, binden gratis | een blijvende immuniteit; zie `notities/amulet.md` |
+| ritueel van Bibi Shani (`WARD.wek`) | gratis | 25 goud, binden gratis | een blijvende immuniteit; zie `notities/amulet.md` |
 | tegengif en Better Gourd (`shaniPrijs`) | 8 en 12 | plus 1 per ronde na ronde 6 | laat in het potje waren ze bijna gratis |
+| gif (`duurder`, `mpcDuurder`) | 25 | plus 1 per 3 rondes na ronde 12 (ronde 15 26, ronde 18 27) | loopt licht mee, blijft betaalbaar |
 
-Vast blijven de gewone kalebas, het gif, de wapens, de upgrades en de tassen.
+Vast blijven de gewone kalebas, de wapens, de upgrades en de tassen.
 
 ## Later misschien
 
-- Het gif: 25, plus 1 per ronde na ronde 12.
 - Iets duurs voor laat in het potje, maar pas als blijkt dat er ook zonder startgoud goud over blijft: speel daarvoor een
   paar potjes met 0 tot 50 startgoud.
 - De patrouilles van The Raid: nog te weinig gespeeld om iets over te zeggen.
