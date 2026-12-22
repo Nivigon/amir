@@ -20979,7 +20979,7 @@ function eigenSpeerNeer(){
   let x = null;
   let h = null;
   if (javLost > 0) x = javReturnX();                // in een ravijn: waar hij terug zou komen
-  else if (jav){ x = jav.x; h = jav.h; } else if (spearX !== null){ x = spearX; h = spearH; }
+  else if (jav){ const p = javVoorWand(jav); x = p.x; h = p.h; } else if (spearX !== null){ x = spearX; h = spearH; }
   if (x !== null) losseSperen.push({ x, h: losVloer(x, h), zij: 1, soort: 'eigen', blauw: speerBlauw, wiebel: 0 });
   jav = null; javLost = 0; spearX = null; spearH = null;
 }
@@ -29939,6 +29939,14 @@ function ontwTekstTeken(sx, topY, scale){
 function eigenSpeerLos(x, dir, blauw, h){
   losseSperen.push({ x, h: losVloer(x, h), zij: -(dir || -1), soort: 'eigen', blauw: blauw || false, wiebel: 0 });
 }
+// een geworpen speer (j) wordt een losse speer, vanaf waar hij is
+function javNaarLos(j){ const p = javVoorWand(j); eigenSpeerLos(p.x, j.dir, j.blauw, p.h); }
+// waar een geworpen speer neerkomt als hij nu loslaat: in een wand zit de punt een stukje in het blok, en recht daaronder
+// "ligt" het dak van dat blok (het huis van het dorpshoofd van The Raid), waar je niet bij kunt. Dus eerst uit de wand
+function javVoorWand(j){
+  if (j.state !== 'muur') return { x: j.x, h: j.h };
+  return { x: j.x - j.dir * (JAV.inTile + 8), h: j.dak != null ? Math.min(j.h, j.dak - 2) : j.h };
+}
 // de vloer waar een losse speer op komt te liggen: met h (de hoogte van de speer) de vloer daaronder, dus
 // ook een dak of galerij in de stad of een zwevende laag; zonder h de gewone grond. Met alleen terrainH
 // lag een speer van een dak ineens op straat, waar Amir boven op het dak er niet meer bij kon.
@@ -30185,7 +30193,7 @@ function javWissel(){
   if (!jav2) return;
   if (jav && javLost <= 0 && (jav.state === 'vlucht' || jav.state === 'val')){ const t = jav; jav = jav2; jav2 = t; return; }
   if (javLost > 0){ eigenSpeerLos(javReturnX(), 1, javLostBlauw); javLost = 0; javOver = null; }
-  else if (jav){ eigenSpeerLos(jav.x, jav.dir, jav.blauw, jav.h); spearX = null; spearH = null; }   // een lijk laat hem los (krbSpeerVolg)
+  else if (jav){ javNaarLos(jav); spearX = null; spearH = null; }   // een lijk laat hem los (krbSpeerVolg)
   jav = jav2; jav2 = null;
 }
 function jav2Update(dt, plats, scale){
@@ -30196,7 +30204,7 @@ function jav2Update(dt, plats, scale){
   javUpdate(dt, plats, scale);
   let j = jav;
   if (javLost > 0){ if (javLostBlauw !== 'kapot') eigenSpeerLos(javReturnX(), 1, javLostBlauw); j = null; }   // kwijt: hij ligt meteen weer op vaste grond (een oude speer die op was niet)
-  else if (j && j.state !== 'vlucht' && j.state !== 'val'){ eigenSpeerLos(j.x, j.dir, j.blauw, j.h); j = null; }   // tot stilstand: los
+  else if (j && j.state !== 'vlucht' && j.state !== 'val'){ javNaarLos(j); j = null; }   // tot stilstand: los
   jav2 = j;
   jav = m.jav; javLost = m.javLost; javOver = m.javOver; javLostBlauw = m.javLostBlauw;
   spearX = m.spearX; spearH = m.spearH; spearFound = m.spearFound;
@@ -30426,7 +30434,7 @@ function looseSpear(){
   spear = false; spearFound = false; spearX = null; spearH = null;
   setSpearLabel();
   if (rugAan() && rugSperen.length && !rugTrekT) rugTrekT = RUG.trek;   // je grijpt de volgende van je rug
-  if (jav && jav.rug){ eigenSpeerLos(jav.x, jav.dir, jav.blauw, jav.h); jav = null; }   // de speer in het lijk valt eruit en ligt los
+  if (jav && jav.rug){ javNaarLos(jav); jav = null; }   // de speer in het lijk valt eruit en ligt los
   const scale = nowScale(), dir = thrDir();
   const lob = !!thr.lob, schaal = worpSchaal();
   let graden = thr.rigW ? -(thr.rigH || 0) : thr.om ? -thr.om : schaal ? thr.hoek : lob ? THR_LOB_DEG : 0;   // omlaag mikken: onder vlak
@@ -30694,6 +30702,13 @@ function javStick(x, h, soort, scale){
         return;
       }
     }
+  }
+  if (spearFound && rugAan() && muur){
+    // je hand is al weer vol en hij zit in een wand: hij blijft steken, net als wanneer je hand pas daarna vol raakt
+    // (rugTrekKlaar), E zet hem op de rug en na JAV.muurT valt hij voor de wand. Een losse speer belandde op het dak van
+    // het blok, onbereikbaar (Tom, 22-12-2026: weg achter het huis van het dorpshoofd)
+    jav.rug = true; spearX = jav.x; spearH = jav.h;
+    return;
   }
   if (spearFound && rugAan()){
     // je hand is al weer gevuld (van de rug getrokken): deze gegooide speer wordt een losse speer,
@@ -36466,7 +36481,7 @@ function rolWorpLos(scale){
   spear = false; spearFound = false; spearX = null; spearH = null;
   setSpearLabel();
   if (rugAan() && rugSperen.length && !rugTrekT) rugTrekT = RUG.trek;
-  if (jav && jav.rug){ eigenSpeerLos(jav.x, jav.dir, jav.blauw, jav.h); jav = null; }
+  if (jav && jav.rug){ javNaarLos(jav); jav = null; }
   const k = rolW.perfect ? ROL_WORP.perfectKracht : ROL_WORP.kracht;
   const V = JAV.tiles * JAV.tile * CHAR_H * scale * k;
   jav = { x: world + dir * ROL_WORP.punt.dx * rs, h: ph + ROL_WORP.punt.dh * ROL_WORP.schaal * m, vx: dir * V, vh: 0,
@@ -101043,7 +101058,7 @@ function mpTerugLigt(){
   if (!spearFound){
     let x = null, h = null, b = speerBlauw || false;
     if (javLost > 0) x = javReturnX();
-    else if (jav){ x = jav.x; h = jav.h; b = jav.blauw || false; }
+    else if (jav){ const p = javVoorWand(jav); x = p.x; h = p.h; b = jav.blauw || false; }
     else if (spearX !== null){ x = spearX; h = spearH; }
     if (x !== null) l.push({ x: Math.round(x), h: h == null ? null : Math.round(h), zij: 1, blauw: b });
   }
