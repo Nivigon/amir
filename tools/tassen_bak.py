@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""De vier tassen (bag upgrades) uit de Grok-vellen in items/tassen/bron/ knippen.
+"""De tassen (bag upgrades) uit de Grok-vellen in items/tassen/bron/ knippen.
 
 Gebruik (vanuit de repo-map):  python3 tools/tassen_bak.py
 
-Maakt in items/tassen/: cloth_bundle.png, ochre_pouch.png, traders_sack.png, hunters_pack.png (hoogte 256, zoals de
+Maakt in items/tassen/: cloth_bundle.png, ochre_pouch.png, traders_sack.png, hunters_pack.png, caravan_pack.png (hoogte 256, zoals de
 spullen van Kivuli, wit weg). Daarna een stijlcheck: python3 tools/stijlcheck.py items/tassen/*.png --reeks
 Zie notities/tassen.md.
 """
@@ -28,6 +28,7 @@ TASSEN = [
     ('grok-image-448b548a-2b06-4212-a077-c004bb95c4af.jpg', 1, 'ochre_pouch'),    # de rode buidel
     ('grok-image-448b548a-2b06-4212-a077-c004bb95c4af.jpg', 2, 'traders_sack'),   # de gele zak
     ('grok-image-448b548a-2b06-4212-a077-c004bb95c4af.jpg', 3, 'hunters_pack'),   # de draagzak
+    ('grok-image-49772fee-9a59-4b4a-94b4-fc6c79769f7a.jpg', 0, 'caravan_pack'),   # de blauwe tas (links; de hyenatas en de groene niet gekozen)
 ]
 
 
