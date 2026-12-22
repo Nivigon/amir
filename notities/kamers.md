@@ -1,0 +1,64 @@
+# Kamers met diepte
+
+`KAMER`, `KAMER_SPUL`, `kamerAchter`, `kamerVoor`, `kamerStap`, `kamerEBij`, `kamerMaten`, `kamerZoom`, `kmLicht`, `kmSpul`; testlevel `STAD_23`
+
+Een binnenruimte met lagen op verschillende diepte, zoals de straat van Ishmul en de savanne, alleen minder ver. Tom miste binnen het
+gevoel van diepte (22-12-2026). **Stand: een proef.** De winkel, de kelder en de kamers van Co-op tekenen nog als vanouds.
+
+## In een level
+
+Een strook van `level.binnen` met `kamer` erbij:
+
+```
+binnen: [{ gevel: null, r: -20000, l: -24500, kamer: {
+  id: 'huis', soort: 'stad' | 'koepel' | 'rond', avond: true | 'schemer', muur: 0,
+  links: { naar: 'winkel', bij: 'rechts' }, rechts: ..., deur: { naar: 'buiten', gevel: 0 },
+  spul: [{ k: 'tafel', X: -400, s: 2.13, id: 7 }, { k: 'kan', X: 22, op: 7 }, { k: 'rooster', X: -255, h: 0.98 }] } }]
+```
+
+- **X** is de plek in de kamer, 0 het midden (stad: -560 tot 560, een hut: -320 tot 320). **s** is de diepte van iets op de vloer: 2,107
+  is de achterwand, 2,615 de looplijn van Amir. **h** is hoe hoog iets aan de wand hangt, in Amir. **op** zet iets op het ding met die `id`.
+- **links** en **rechts**: aan het eind loop je zo de volgende kamer in (`kamerStap`). **deur**: E bij de houten deur in het voorste stuk
+  muur, dat op `muur` staat; de deur draait open terwijl het beeld donker wordt. Een kant zonder uitgang krijgt een dichte muur.
+- `naar` is de id van een kamer of `'buiten'`, dan met `gevel` (het deurgat van een huis) of `hut` (de deur van een hut uit `props`).
+- `l` doet er niet toe: `kamerMaten` rekent hem uit, want een wereld-eenheid is per schermhoogte anders. Houd wel ruimte tussen de stroken.
+- **avond**: nachtblauw glas, geen zon, alleen licht rond lampen en vuur. `'schemer'` is een hut zonder ramen: warm en donkerder.
+
+## Hoe het tekent
+
+De platen zijn 1792x1008 met de horizon op y 515. `s` is hoe groot iets oogt; de voet staat op y = 515 + 122 s en zijwaarts schuift alles
+met s keer de camera. `kamerZoom` zet de camera vast op die uitsnede (Amir een kwart van het scherm).
+
+1. `kamerAchter` (in `binnenNa`, voor de personages): achterwand, vloer (in stroken van 3 rijen, elk met zijn eigen s), eindmuren, en wat
+   achter Amir staat. De ramen zijn los en hebben elk hun eigen zonnevlek (`kmZon`).
+2. `kamerVoor` (na de personages, voor `maskerTeken`): in de stad de balk met balkkoppen, in een hut de doorgesneden voorrand (`kmSnede`),
+   dan wat voor de camera hangt (donker en wazig), stof en het licht (`kmLicht`). De gewone lichtlaag staat hier uit (`kamerNu`).
+
+**De vorm van de savannehutten.** De koepel zie je aan de lemen ringen rond het rookgat, de lichtbundel daaruit en de ronde rand van de
+doorgesneden muur vlak voor de camera. De ronde hut heeft een lage ronde muur met een rieten kegeldak op gebogen daksparren.
+
+## De platen
+
+`python3 tools/kamer_bak.py <map met bronnen>` bakt `design/kamer/*.webp` en drukt `KAMER_SPUL` af. De bronnen zijn nu schermopnames van
+Grok. **Bij een definitieve versie eerst de originelen in volle kwaliteit downloaden** naar `design/kamer/bron/` (Tom, 22-12-2026), dan opnieuw bakken:
+
+| bron | Grok-ID |
+| --- | --- |
+| wand | 5ddfa900-4012-494c-be92-660a59cc235f |
+| balk | 14418cec-d5f0-40ce-866e-640cdf6b6802 |
+| raam (vier losse stukken) | b8d4c191-26d9-476f-b973-2cb6e4ab192f |
+| deur (open) | f44254d4-b784-492a-863b-c36280b9a6a6 |
+| muur (voorste stuk, deur dicht) | 0d4999c4-8e48-4e80-8a66-fd4d87f9872c |
+| hang (lamp, lap, kruiden) | 3c3663fa-0dbb-46a8-b774-d722b0bfbb1b |
+| kleurref (de vorige achterwand) | 27aa3335-f12b-4aa0-8f04-4ccb519e540c |
+| koepel | a6049196-037a-4677-b0d8-b798c5d936c8 |
+| rond | 2230a4c8-eecc-4a8c-9962-6f033b316519 |
+| snede_koepel | b5f06daa-c785-4e32-949c-b9dabdf94c00 |
+| snede_rond | 39b10ef4-461a-463a-bbc1-7ba1fe05641e |
+
+De meubels en spullen komen uit `design/stad/binnen/`, `design/stad/gordijn/` en `design/shani/werkplek/`.
+
+## Nog niet
+
+- Vijanden, een winkel met Duka, verdiepingen en ladders in zo'n kamer.
+- De Maker en de sandbox kennen `kamer` niet.
