@@ -517,7 +517,7 @@ gewone stokframe, dat al op kleur is (`stokLapWacht`); voor een teamgenoot doet 
 
 ## Kovu, War Veteran's Scar (01-12-2026)
 
-De drop van Reinier (het ontwerp, de drop en de breek-animatie staan in het project: `claude/reinier_drop_bijl.md`). Je
+In Co-op rolt het team om Veteran's Axe, alleen de stokken (`notities/rollen.md`). De drop van Reinier (het ontwerp, de drop en de breek-animatie staan in het project: `claude/reinier_drop_bijl.md`). Je
 draagt een Kovu naast je andere stok: wat die stok doet blijft (`stokHoutNu` geeft zijn nummer, `KOVU.naast`), Kovu komt
 erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
 - Omsingeld: `KOVU.vanaf` (3) levende vijanden binnen `KOVU.bereik` (2,5) Amir aan elke kant, op zijn hoogte (`kovuTel`).

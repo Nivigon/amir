@@ -1,5 +1,5 @@
 // Een slapend amulet bij Kivuli (WARD.kiv, wardKivTrek; zie notities/amulet.md) in Co-op solo: hoe vaak hij komt en hoe vaak hij
-// er een bij zich heeft, dan de mantel met het amulet, te weinig goud, kopen, en geen tweede. Meldt OK of FOUT, met foto's.
+// er een bij zich heeft, dan de mantel met het amulet, te weinig goud, kopen, en een tweede mag ook. Meldt OK of FOUT, met foto's.
 // node tools/kivuli_ward_test.js [uitmap]          (standaard /tmp/kivuli_ward)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -44,15 +44,15 @@ const srv = http.createServer((q, r) => {
   const m = await p.evaluate(() => ({ naam: document.getElementById('kmnaam').textContent, niet: document.getElementById('kmniet').textContent, zeg: kiv.zeg, img: document.getElementById('kmgroot').naturalWidth }));
   meld(m.naam === 'Dormant Serpent Ward' && /Not enough gold/.test(m.niet) && m.img > 0 && /amulet/.test(m.zeg), 'de mantel: naam, plaatje, zijn zin, en met 100 goud te weinig (' + JSON.stringify(m) + ')');
   await p.evaluate(() => { wkkKoop(); }); await wacht(200);
-  meld(await p.evaluate(() => !wardNu() && pvp.coop.goud === 100), 'met te weinig goud koop je niets');
+  meld(await p.evaluate(() => !wardAlle().length && pvp.coop.goud === 100), 'met te weinig goud koop je niets');
   await p.evaluate(() => { pvp.coop.goud = 150; wkkKoop(); }); await wacht(500);
   await p.screenshot({ path: UIT + '/2_gekocht.png' });
-  const k = await p.evaluate(() => ({ st: wardNu(), goud: pvp.coop.goud, weg: !kiv.voorraad.includes('ward_slang'), een: islotKivKoop, los: Object.keys(islotTas).filter(x => /^ward/.test(x)).length,
-    verkoop: MPC_WINKEL.filter(q => q.ward && mpcVerkoopHeb(q) > 0).length, tas: invLijst().includes('ward') }));
-  meld(k.st && k.st.s === 'slang' && !k.st.w && k.goud === 30 && k.weg && k.een && !k.los && !k.verkoop && k.tas, 'gekocht voor 120: slapend in de tas, van de haak, zijn ene ding (' + JSON.stringify(k) + ')');
+  const k = await p.evaluate(() => ({ st: wardTas()[0], goud: pvp.coop.goud, weg: !kiv.voorraad.includes('ward_slang'), een: islotKivKoop, los: Object.keys(islotTas).filter(x => /^ward/.test(x)).length,
+    verkoop: mpcVerkoopLijst().filter(q => q.ward).map(q => mpcVerkoopPrijs(q)).join(), tas: invLijst().some(x => /^ward_/.test(x)) }));
+  meld(k.st && k.st.s === 'slang' && !k.st.w && k.goud === 30 && k.weg && k.een && !k.los && k.verkoop === '1' && k.tas, 'gekocht voor 120: slapend in de tas (weer te verkopen voor 1), van de haak, zijn ene ding (' + JSON.stringify(k) + ')');
   const n = await p.evaluate(() => { islotKivKoop = false; pvp.coop.goud = 500; const q = MPC_WINKEL.find(q => q.ward === 'schorpioen');
-    const niet = mpcWinkelNiet(q); pvp.coop.wardRonde = null; kivZakken.ward = [true]; return { niet, solo: kivBesluit().voorraad.some(k => /^ward_/.test(k)) }; });
-  meld(n.niet === 'You already carry an amulet.' && !n.solo, 'een tweede kan niet, en solo biedt hij er dan geen meer aan (' + JSON.stringify(n) + ')');
+    const niet = mpcWinkelNiet(q); hppotionCarry += invMax() - invGebruikt(); const vol = mpcWinkelNiet(q); pvp.coop.wardRonde = null; kivZakken.ward = [true]; return { niet, vol, solo: kivBesluit().voorraad.some(k => /^ward_/.test(k)) }; });
+  meld(!n.niet && n.vol === 'Your bag is full.' && n.solo, 'een tweede mag ook, niet met een volle tas, en solo kan hij er weer een hebben (' + JSON.stringify(n) + ')');
   console.log(fouten ? fouten + ' FOUT' : 'alles goed');
   await b.close(); srv.close(); process.exit(fouten ? 1 : 0);
 });
