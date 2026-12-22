@@ -184,7 +184,7 @@ alleen buiten de hand: in de hand volgt hij de plaatsing uit de animeer tool.
   `prooiGast`) en stuurt `prooi` naar de anderen (`rest` als het merkteken op is). Tester-logging: `effect.prooi` en
   `effect.prooiDubbel`.
 - **Open Wound** (`pfwond`, Spears, 50, na de Pathfinder, naast Marked Prey; `pfWond`): wie de worp doorboort, bloedt
-  (`wondRaak`, `s.wond`, `wondLijst`): `WOND.tikken` (2) keer om de `WOND.tussen` (1,5) s een tik (`wondStap` vanuit
+  (`wondRaak`, `s.bloedt`, `wondLijst`; niet `s.wond`, dat is het eigen bloed van de zweepman, Brutus en de kruisboogbandiet): `WOND.tikken` (2) keer om de `WOND.tussen` (1,5) s een tik (`wondStap` vanuit
   `pfStap`, `wondTik`), net als een tik van het gif: de hit-functie van zijn soort met `gifTikNu` aan (`GIF_SOORTEN`, dus
   geen sluipaanval, geen crit, niet afketsen; een tik is geen treffer van Amir). Zolang hij bloedt druppelt hij (`wondDrup`,
   rode druppels in `gifFx`). Een melee-treffer (geen worp, geen tik) op een bloedende vijand scheurt de wond open
@@ -206,7 +206,7 @@ alleen buiten de hand: in de hand volgt hij de plaatsing uit de animeer tool.
 - **Sandbox:** Speer en spullen, Gif, **Pathfinder Spear** (`sbPathfinder`), **Marked Prey** (`sbPfMerk`) en **Open
   Wound** (`sbPfWond`) en **Lashproof** (`sbPfZweep`); een upgrade aan zet de Pathfinder mee aan. Proefrit:
   `node tools/pathfinder_door_test.js [map]` (een echte worp door drie bandieten, met en zonder rake knikker, Marked Prey,
-  Open Wound, een schildbandiet, een zweepman met en zonder Lashproof, de steek door twee, en een worp door slang en
+  Open Wound, een schildbandiet, een zweepman met en zonder Lashproof en met Open Wound, de steek door twee, en een worp door slang en
   schorpioen).
 
 

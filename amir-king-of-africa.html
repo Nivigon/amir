@@ -34991,27 +34991,27 @@ function prooiExtra(s, min){
 }
 
 // ---- Open Wound: wie doorboord is, bloedt ----
-const wondLijst = [];                              // wie er nu bloedt: s.wond = {n: tikken over, klok, soort}
+const wondLijst = [];                              // wie er nu bloedt: s.bloedt = {n: tikken over, klok, soort} (niet s.wond: dat is het eigen bloed van de zweepman, Brutus en de kruisboog)
 function wondRaak(s, soort, door){
   if (gifTikNu || !s || !(s.hp > 0)) return;
   const wd = wondGast != null ? wondGast : (door && pfWond());
   if (!wd || !GIF_SOORTEN[soort] || gifBaas(s, soort)) return;
-  if (s.wond){ s.wond.n = WOND.tikken; s.wond.klok = WOND.tussen; return; }   // al bloedend: de wond is weer vers
-  s.wond = { n: WOND.tikken, klok: WOND.tussen, soort };
+  if (s.bloedt){ s.bloedt.n = WOND.tikken; s.bloedt.klok = WOND.tussen; return; }   // al bloedend: de wond is weer vers
+  s.bloedt = { n: WOND.tikken, klok: WOND.tussen, soort };
   wondLijst.push(s);
   if (wondGast == null) tlogEffect('wond');       // de tester-logging (TLOG)
 }
 // elk beeld (vanuit pfStap): de klok van elke wond; bij nul een tik zoals het gif (gifTik), met rode druppels
 function wondStap(dt){
   for (let i = wondLijst.length - 1; i >= 0; i--){
-    const s = wondLijst[i], w = s.wond;
-    if (!w || !gifLeeft(s, w.soort)){ delete s.wond; wondLijst.splice(i, 1); continue; }
+    const s = wondLijst[i], w = s.bloedt;
+    if (!w || !gifLeeft(s, w.soort)){ delete s.bloedt; wondLijst.splice(i, 1); continue; }
     if (Math.random() < dt * 6) wondDrup(s, 1);    // het lijf druppelt zolang hij bloedt
     w.klok -= dt;
     if (w.klok > 0) continue;
     if (!wondTik(s, w.soort)){ w.klok = 0.2; continue; }   // lukte niet (onaantastbaar): zo meteen opnieuw
     w.n--; w.klok = WOND.tussen;
-    if (w.n <= 0 || !gifLeeft(s, w.soort)){ delete s.wond; wondLijst.splice(i, 1); }
+    if (w.n <= 0 || !gifLeeft(s, w.soort)){ delete s.bloedt; wondLijst.splice(i, 1); }
   }
 }
 // een tik: de hit-functie van zijn soort met gifTikNu aan, zoals gifTik (geen sluipaanval, geen crit, geen afketsen)
@@ -35029,7 +35029,7 @@ function wondTik(s, soort){
 }
 // een melee-treffer op een bloedende vijand (vanuit fcHalf): de wond scheurt open, alle tikken die over waren in een keer
 function wondOpen(s, min){
-  const w = s && s.wond;
+  const w = s && s.bloedt;
   if (!w || !(w.n > 0) || gifTikNu || (worpGast != null ? worpGast : worpTref)) return;
   s.hp = Math.max(min === undefined ? -1 : min, s.hp - w.n);
   wondDrup(s, WOND.spat.open);
