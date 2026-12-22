@@ -10314,7 +10314,7 @@ const STAD_19 = {
   bresKnop: true,                                   // de knoppen Breach en Rubble: de bres in de looprand (ARN_BRES)
   andre: true,                                      // de knop Play as Andre: de huurling zelf besturen (ANDRE)
   doorval: true,                                    // twee keer omlaag: door de looprand naar de arenavloer (DOORVAL)
-  arenaPlaat: { x: -2600 },                         // het midden van de plaat (ARN)
+  arenaPlaat: { x: -2600, laag: true },             // het midden van de plaat (ARN); laag: de vloer loopt door tot de onderrand van het scherm (arnZak)
   arenaMeester: { arena: 1500 },                    // de arenameester, tussen de linker en de middelste beestenpoort (AM)
   // drie richels tegen de muur tussen de middelste en de rechter beestenpoort (OPBLOK, richel), zigzag: rechts 0,56, links
   // 1,12, rechts 1,68 en dan de looprand (2,23): elke stap 0,56 Amir. Een sprong haalt in de arena zo'n 0,74 Amir (gemeten
@@ -13350,8 +13350,12 @@ function updateCamera(dt, scale){
     const pv = scale * vz, ruimte = (H * (0.82 - MENTOR.cam.rand) - CHAR_H * pv) / pv;   // zo hoog boven de grondlijn past een heel lijf nog
     vloer = Math.max(Math.min(camFloor, mentH), Math.max(camFloor, mentH) - ruimte);
   }
-  const target = ((klimt ? Math.max(0, vloer * scale * vz - klimLift) : 0) + camDiep * scale * vz)
+  let target = ((klimt ? Math.max(0, vloer * scale * vz - klimLift) : 0) + camDiep * scale * vz)
                  + bavKijk(scale) - straatPadZak(scale, vz);   // bij een pad van een knooppunt zakt hij iets: je ziet het pad
+  const zak = arnZak(vz);                            // de arena: nooit hoger dan de vloer tot de onderrand van het scherm
+  if (zak){ target = Math.max(target, zak); camY = Math.max(camY, zak); }
+  else if (arnZakNu) camY = target;                  // de arena uit (Co-op, in het zwart): meteen terug, niet glijden
+  arnZakNu = zak;
   if (bavKijkNu){ camY = target; bavKijkNu = false; }
   const trapY = stadTrapCamY(target);                // de stadstrap: de camera glijdt mee naar de hoogte van de uitgang
   if (trapY !== null){ camY = trapY; return; }
@@ -56200,6 +56204,11 @@ function arnAan(){ return !!(level && level.arenaPlaat && arnMeta && arnImgs && 
 // (de klem, de camera, het publiek, de arenameester). In Stad 19 is het hele level de arena
 function arnStrook(){ return !!(level && level.arenaPlaat && level.arenaPlaat.strook); }
 function arnStrookIn(x){ return !arnStrook() || Math.abs(x - level.arenaPlaat.x) < ARN_COOP.zone; }
+// het beeld van de arena zakt (arenaPlaat.laag, Tom, 22-12-2026): de grondtegel is 0,18 schermhoogte hoog, dus uitgezoomd kwam hij
+// niet tot de onderrand en bleef daar een kale bruine rand over. Zoveel schermpx zakt de camera; dat volgt de zoom (CAM).
+// Met aanraakknoppen niet: daar ligt de grond juist hoger (touchLift)
+function arnZak(vz){ return level && level.arenaPlaat && level.arenaPlaat.laag && arnAan() && !touchOn() ? Math.max(0, H * 0.18 * (1 - vz)) : 0; }
+let arnZakNu = 0;                                  // de zak van het vorige beeld (updateCamera)
 function arnReset(){ arnT0 = 0; arnStartLv = null; arnBinnenT = 0; arnBresKies(); amReset(); }
 // plaatpixels naar wereld: k wereld-px per plaatpixel, L de wereld-x van de linkerrand van de plaat
 function arnMaat(scale){
@@ -87260,7 +87269,7 @@ function readLevel(txt){
            andre: o.andre === 'vast' ? 'vast' : !!o.andre,                            // de knop Play as Andre: de huurling zelf besturen (ANDRE, Stad 19)
            bresKnop: !!o.bresKnop,                                                    // de knoppen Breach en Rubble (ARN_BRES, Stad 19)
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
-           arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}),
+           arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}), ...(o.arenaPlaat.laag ? { laag: true } : {}),
              ...(o.arenaPlaat.tweeLaags ? { tweeLaags: { bres: [1, 2].includes(Number(o.arenaPlaat.tweeLaags.bres)) ? Number(o.arenaPlaat.tweeLaags.bres) : 'zak', puin: o.arenaPlaat.tweeLaags.puin !== false } } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
            arenaMeester: o.arenaMeester ? { arena: Number(o.arenaMeester.arena) || 1500, ...(o.arenaMeester.les ? { les: String(o.arenaMeester.les) } : {}) } : undefined,   // les: The Snake Pit (AM_LES)
            opblokken: Array.isArray(o.opblokken) ? o.opblokken.map(b => ({ x: Number(b.x) || 0, k: OPBLOK.soorten[b.k] ? String(b.k) : 'laag', f: b.f ? 1 : 0, arena: b.arena != null ? Number(b.arena) : undefined, richel: b.richel === true ? true : undefined, walk: Number.isFinite(Number(b.walk)) && b.walk !== null ? Number(b.walk) : undefined, op: Number.isFinite(Number(b.op)) && b.op !== null ? Number(b.op) : undefined, kv: b.kv === true ? true : undefined })) : undefined,
@@ -104434,7 +104443,7 @@ function mpCoopStart(epI){
     if (pvp.rei) lv.onsterfelijk = duoKeuze.onst === 'onst'; }   // Reinier: Lives of Invulnerable uit het keuzescherm (onsterfelijk)
   else lv.wapenrekken[0].n = pvp.regels.coop.rek;
   if (!ep && arnCoopRegel(pvp.regels)){               // de arena (ARN_COOP): de plaat van Stad 19 als strook ver links van de straat
-    lv.arenaPlaat = { x: ARN_COOP.x, strook: true };
+    lv.arenaPlaat = { x: ARN_COOP.x, strook: true, laag: true };
     if (pvp.regels.coop.arenaLagen){                  // twee lagen: de bres uit de zak, en de richels van Stad 19 (ARN_BRES)
       lv.arenaPlaat.tweeLaags = { bres: 'zak', puin: true };
       lv.opblokken = (lv.opblokken || []).concat(JSON.parse(JSON.stringify(STAD_19.opblokken)));
