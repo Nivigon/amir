@@ -88,6 +88,23 @@ bij te vullen.
   bij de speer meer rondom vechten (Full Circle) of juist meer werpen. Voor de speer staat een verwant idee in
   `notities/kit-ideeen.md` ("Een richting kiezen in de tribe-boom").
 
+### Fakkels en kalebassen: voorstellen (22-12-2026, Tom kiest nog)
+
+Overzicht: `design/vuurspuwer/voorbeelden/overzicht.png` (uit schermopnames; de gekozen originelen nog te downloaden naar `bron/`).
+De drie lagen (begin, verbeterd, legendarisch) zijn een aanname van Claude: Tom vroeg "drie voorstellen per laag". Alle fakkels zijn
+zonder vlam: die tekent de engine. Als stijlvoorbeeld gingen mee: Amir met de stokken, de drie bestaande kalebassen
+en het Grok-ontwerp van vuur-Amir (donkere sjaal, okeren broek), Grok-beeld 73ca4653-4335-478c-9eed-ad7d7ea71d9f.
+
+| vel | wat | Grok-ID |
+| --- | --- | --- |
+| A, laag 1 | A1 dorre tak met gras, A2 stok met oliedoek, A3 riet met hars | 5b7d7614-f535-42ea-801d-f1e36d63d25e |
+| B, laag 2 | B1 ijzeren korf, B2 rode kleikom, B3 leer met koper | 49b8953e-1b03-4af6-a9e9-04f10a4a7529 |
+| C, laag 3 | C1 ebben vuurkom, C2 hoorns met glas, C3 lavasteen met schelpen | 57e33859-3b60-48c4-a356-45fb98d10dea |
+| D, kalebassen | D1 dubbele kalebas, D2 ronde met net, D3 hoornvorm | c80dd515-d4d5-4bf9-a9b2-48c1b19ef813 |
+
+**Idee van Tom voor later:** een upgrade van de kalebas verhoogt de hoeveelheid en het herstel. Los daarvan kan een kalebas een
+andere vloeistof meebrengen, als variatie.
+
 ### Nog open (Tom kiest)
 
 - **De fakkelslag:** het vuur is het echte wapen, de fakkel is de zwakkere. Tom twijfelt tussen snel met de kracht van een
