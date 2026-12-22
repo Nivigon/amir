@@ -936,9 +936,9 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   (`mpKoop().kovu`, `dukaKovuKrijg`) op bronbeeld `DKOVU.los` (169) van clip 4, waar de balk zijn hand verlaat, of meteen als de
   winkel dichtgaat (`dukaKovuAf` in `mpcWinkelUit`). Proef: `node tools/mptest.js --kovuduka --spelers 2 --stokken host,gast`.
   **De sfeer (Tom, 1-12-2026)** (`DKOVU.sfeer`, `DKOVU.geluid`, `dukaKovuSfeer`, `dukaKovuDonkerNa`, `dukaKovuGeluidStap`,
-  `dukaKovuMuzStap`): zolang de reeks loopt en jij in die winkel staat wordt de kamer donker met een warme poel rond Duka,
-  net als bij Kivuli maar zonder lantaarn, en speelt `music/kovu.mp3` (32 s uit de Suno-versie, de opbloei valt rond Kovu
-  omhoog) terwijl de gewone muziek zakt (`muzDoelVol`). De geluiden uit `sounds/kovu/`: `bijl_neer` als clip 3 begint,
+  `sceneMuz`): zolang de reeks loopt en jij in die winkel staat wordt de kamer donker met een warme poel rond Duka,
+  net als bij Kivuli maar zonder lantaarn, en speelt `music/kovu.mp3` (32 s uit de Suno-versie) terwijl de
+  gewone muziek zakt (zie "De muziek van een scène" in `notities/audio.md`; de opbloei valt op Kovu omhoog). De geluiden uit `sounds/kovu/`: `bijl_neer` als clip 3 begint,
   `breek` als de breekanimatie begint, `werk` als die klaar is, `omhoog` in de overgang naar clip 4. Ze volgen `dukaKovu`,
   dus een Co-op gast hoort ze ook.
   **Wat Duka zegt (Tom, 1-12-2026)** (`DKOVU.stem`, `DKOVU.vertel`, `dukaKovuZeg`, `dukaKovuZinStap`, `dukaKovuZwijg`,

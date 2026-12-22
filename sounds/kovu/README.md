@@ -16,7 +16,8 @@ En de speciale treffer van Kovu in het gevecht (`kovuSnd.raak`, zie "Kovu" in `n
 
 De muziek `music/kovu.mp3` is 32 s uit de Suno-versie "Kovu, the Veteran's Scar" (dark ambient noir zoals Kivuli's
 Lantern, 3:17): van 2:04 tot 2:36, met een fade in en uit, zodat de opbloei (2:25 tot 2:40 in het origineel) valt
-rond het moment dat Duka Kovu omhoog houdt. Hij vervangt de winkelmuziek zolang de scène duurt (`DKOVU.sfeer.muz`).
+rond het moment dat Duka Kovu omhoog houdt. Hij vervangt de winkelmuziek zolang de scène duurt en speelt
+ook bij het amulet van Bibi Shani (`SCENE_MUZ`, zie "De muziek van een scène" in `notities/audio.md`).
 
 Het ontwaken van Kovu in het gevecht (drie vijanden om je heen, `kovuOntwaakSpeel`, `kovuSnd.ontwaak`, 02-12-2026):
 

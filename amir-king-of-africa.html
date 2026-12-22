@@ -14757,7 +14757,7 @@ function muzDoelVol(){
   if (M.stil) return M.vol;
   let f = 1;
   if (typeof kivSfeer !== 'undefined' && kivSfeer.m) f = Math.min(f, 1 - (1 - KIV.sfeer.muz.dempt) * kivSm(kivSfeer.m));
-  if (window.dukaKovuM) f = Math.min(f, 1 - (1 - 0.1) * kivSm(window.dukaKovuM));   // Duka en Kovu (DKOVU.sfeer.muz.dempt)
+  if (typeof sceneMuz !== 'undefined' && sceneMuz.d) f = Math.min(f, sceneMuzDemp());   // Duka en Kovu, en het amulet van Shani (sceneMuz)
   if (typeof wcMuz !== 'undefined' && wcMuz.m) f = Math.min(f, 1 - kivSm(wcMuz.m));   // de Water Court: de gewone muziek zakt helemaal weg (wcMuz)
   return M.vol * f;
 }
@@ -46219,9 +46219,9 @@ const DKOVU = {
   // werken (de lus) tot het leven erin zit (dukaKovuKlaarT, klaar s speling). kop: waar de kop van
   // Kovu ligt in een beeld van de breekanimatie (x, y in pixels van het beeld)
   leven: { voor: 0.35, na: 0.3, klaar: 0.2, duur: 1.1, piek: 1, rust: 0.35, uit: 1.2, licht: 1.5, kop: [585, 165], gloed: 1.1, vonk: 14 },
-  // de sfeer (Tom, 1-12-2026, net als bij Kivuli): de kamer wordt donker met een warme poel rond Duka en de toonbank, en
-  // music/kovu.mp3 (Suno, 32 s, de opbloei valt rond Kovu omhoog) vervangt de winkelmuziek; de gewone muziek zakt
-  sfeer: { donker: [96, 88, 118], poel: 1.9, inT: 1.4, uitT: 2.0, muz: { src: 'music/kovu.mp3', vol: 0.34, in: 1.0, uit: 2.4, dempt: 0.1 } },
+  // de sfeer (Tom, 1-12-2026, net als bij Kivuli): de kamer wordt donker met een warme poel rond Duka en de toonbank; de
+  // muziek staat in SCENE_MUZ
+  sfeer: { donker: [96, 88, 118], poel: 1.9, inT: 1.4, uitT: 2.0 },
   // de geluiden (ElevenLabs, sounds/kovu/): de bijl op het blad (clip 3 begint), het breken (de breekanimatie begint),
   // het werk aan de stok (het breken is klaar) en de opgloei als hij Kovu omhoog houdt (de overgang naar clip 4)
   geluid: { neer: ['sounds/kovu/bijl_neer.mp3', 0.8], breek: ['sounds/kovu/breek.mp3', 0.85], werk: ['sounds/kovu/werk.mp3', 0.7], omhoog: ['sounds/kovu/omhoog.mp3', 0.75] },
@@ -46384,8 +46384,7 @@ function dukaKovuLaad(){
   const D = DKOVU; if (D.laadt) return; D.laadt = true;
   dukaKovuSfeer.snd = {}; for (const k in D.geluid) dukaKovuSfeer.snd[k] = banStemmen(D.geluid[k][0], 1);
   dukaKovuSfeer.stem = {}; for (const k in D.stem){ const a = geluidAan(new Audio()); a.preload = 'auto'; a.onerror = () => { a._weg = true; }; a.src = D.stem[k].src; dukaKovuSfeer.stem[k] = a; }
-  const a = geluidAan(new Audio()); a.preload = 'auto'; a.volume = 0; a.onerror = () => { a._weg = true; }; a.src = D.sfeer.muz.src; dukaKovuSfeer.muz = a;
-  setInterval(dukaKovuMuzStap, 50);
+  sceneMuzLaad();
   D.wapen = { bijl: zetBron(new Image(), D.bijl.src, () => {}), kovu: zetBron(new Image(), D.kovu.src, () => {}) };
   fetch(D.json).then(r => r.json()).then(j => {
     D.img = {};
@@ -46406,7 +46405,7 @@ function dukaKovuLaad(){
 // Zolang de reeks loopt en jij in die winkel staat: de kamer donker met een warme poel rond Duka (zoals bij Kivuli, maar
 // zonder lantaarn), zijn eigen muziek en de vier geluiden op hun moment. De geluiden volgen dukaKovu, dus ook een Co-op
 // gast (die de stand van de host krijgt) hoort ze; de vlaggen in W zorgen dat elk geluid een keer per reeks klinkt.
-const dukaKovuSfeer = { donker: 0, m: 0, nu: 0, muz: null, snd: null, W: null, doek: null, loopt: false };
+const dukaKovuSfeer = { donker: 0, nu: 0, snd: null, W: null, doek: null };
 function dukaKovuSfeerWil(){
   if (!dukaKovu || !winkelMan.w) return false;
   const b = binnenBij(world); return !!(b && b.winkel === winkelMan.w);
@@ -46515,22 +46514,88 @@ function dukaKovuDonkerNa(G, groundY, scale, cx){
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(S.doek, 0, 0, cw, ch);
   ctx.restore();
 }
-// zijn muziek: begint vooraan als de reeks begint, fade uit als hij voorbij is of jij de winkel uit gaat (50 ms klok)
-function dukaKovuMuzStap(){
-  const S = dukaKovuSfeer, a = S.muz, Z = DKOVU.sfeer.muz; if (!a || a._weg) return;
-  const wil = dukaKovuSfeerWil() && wantSound && started;
-  S.m = wil ? Math.min(1, S.m + 0.05 / Z.in) : Math.max(0, S.m - 0.05 / Z.uit);
-  window.dukaKovuM = S.m;                              // voor muzDoelVol: de gewone muziek zakt zolang
-  if (dukaKovu && !S.loopt){ S.loopt = true; try { a.currentTime = 0; } catch (e) {} }   // een nieuwe reeks: de muziek van voren af
-  if (!dukaKovu) S.loopt = false;
-  if (S.m > 0.001){
-    if (a.paused && wil && !a.ended){ try { const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-    a.volume = Math.max(0, Math.min(1, Z.vol * kivSm(S.m)));
-  } else if (!a.paused || a.ended || a.currentTime > 0){ a.pause(); try { a.currentTime = 0; } catch (e) {} }
+// ---- de muziek van een scène: Duka en Kovu, en het amulet van Bibi Shani (sceneMuz) ----
+// Voor en na hetzelfde bij allebei (Tom, 22-12-2026): de gewone muziek (ook die van de Water Court) zakt naar SCENE_MUZ.dempt en
+// music/kovu.mp3 komt op; is het ding terug bij Amir (of wordt de reeks overgeslagen), dan zakt het weg en komt de gewone terug.
+// Het nummer is korter dan de scènes, dus het rustige stuk (lus) loopt rond met een overvloei, tot het hoogtepunt eraan komt:
+// dan vloeit het over naar de plek vanwaar de opbloei precies op het moment valt (sceneMuzNaar). Via de AudioContext, net als
+// wcMuz: een audio-element kan niet overal springen (een server zonder Range). sceneMuz.d is hoe ver de gewone muziek gezakt is,
+// m hoe ver het nummer op is ('slaapt' bij Shani zakt alleen, zonder nummer).
+const SCENE_MUZ = { src: 'music/kovu.mp3', vol: 0.34, in: 1.0, uit: 2.4, dempt: 0.1, lus: [4, 18], xf: 1.2,
+  kovu: 22,                  // hier is het nummer als Duka Kovu omhoog houdt (het luidst op 24 tot 28 s, dan verlaat hij zijn hand)
+  amulet: 24.5, vol0: 6 };   // hier als Shani het wakkere amulet loslaat; vol0: het begin bij een vol amulet, dan komt dat vanzelf zo uit
+const sceneMuz = { m: 0, d: 0, wie: null, top: false, buf: null, laadt: false, weg: false, gain: null, nu: null, bronnen: [] };
+function sceneMuzLaad(){
+  if (sceneMuz.laadt) return; sceneMuz.laadt = true;
+  const ac = geluidAc(true); if (!ac){ sceneMuz.weg = true; return; }
+  fetch(SCENE_MUZ.src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(ab => new Promise((ok, nee) => { const p = ac.decodeAudioData(ab, ok, nee); if (p && p.catch) p.catch(nee); }))
+    .then(buf => { sceneMuz.buf = buf; })
+    .catch(() => { sceneMuz.weg = true; console.warn('ontbreekt: ' + SCENE_MUZ.src); });
+}
+// waar het nummer nu is, in s
+function sceneMuzPos(){ const N = sceneMuz.nu, ac = geluidAc(); return N && ac ? N.pos + ac.currentTime - N.t0 : 0; }
+// vloei over naar deze plek in het nummer (hard: meteen, zonder overvloei, bij het begin van een scène)
+function sceneMuzNaar(ac, pos, hard){
+  const S = sceneMuz, t = ac.currentTime + 0.02, xf = SCENE_MUZ.xf;
+  if (!S.gain){ S.gain = ac.createGain(); S.gain.gain.value = 0; S.gain.connect(acEcht || ac.destination); }
+  if (hard) sceneMuzStop();
+  const oud = S.nu;
+  if (oud){ oud.g.gain.cancelScheduledValues(t); oud.g.gain.setTargetAtTime(0, t, xf / 4); try { oud.b.stop(t + xf * 1.5); } catch (e) {} }
+  const b = ac.createBufferSource(), g = ac.createGain(); b.buffer = S.buf; b.connect(g); g.connect(S.gain);
+  g.gain.setValueAtTime(oud ? 0 : 1, t); if (oud) g.gain.setTargetAtTime(1, t, xf / 4);
+  pos = Math.max(0, Math.min(S.buf.duration - 0.1, pos)); b.start(t, pos);
+  const N = { b, g, t0: t, pos }; S.nu = N; S.bronnen.push(N);
+  b.onended = () => { g.disconnect(); const i = S.bronnen.indexOf(N); if (i >= 0) S.bronnen.splice(i, 1); };
+}
+function sceneMuzStop(){
+  for (const N of sceneMuz.bronnen.slice()){ try { N.b.stop(); } catch (e) {} try { N.g.disconnect(); } catch (e) {} }
+  sceneMuz.bronnen.length = 0; sceneMuz.nu = null;
+}
+// welke scène er speelt: { wie (een nieuwe is een nieuw begin), stil (alleen zakken), begin, lus, top (de plek nu, of null) }
+function sceneMuzWil(){
+  const Z = SCENE_MUZ;
+  if (dukaKovuSfeerWil()){
+    const K = dukaKovu, D = DKOVU; let top = null;
+    if (K.stap === 'fade' || K.stap === 4) top = Z.kovu + (K.stap === 4 ? K.t : 0);
+    else if (K.stap === 3 && K.breekT !== null && D.data){   // hij werkt nog zo lang: hele rondes van de lus tot dukaKovuKlaarT
+      const n = (dukaKovuIdx('kovu3', D.lus[1]) - dukaKovuIdx('kovu3', D.lus[0]) + 1) / D.data.fps;
+      top = Z.kovu - Math.max(0, Math.ceil(dukaKovuKlaarT() / n) * n - K.breekT);
+    }
+    return { wie: 'kovu' + K.p, begin: 0, lus: true, top };   // per ontvanger: staan er twee in de rij, dan begint het opnieuw
+  }
+  const M = shani.am;
+  if (!M || !running || M.stap === 'laad' || (M.van != null && shaniVarVol() <= 0)) return null;   // een teamgenoot: alleen als je erbij bent
+  if (!M.V && (M.los || M.stap === 'terug' || M.stap === 'na')) return null;                        // het is geland: het na
+  const top = M.stap === 'ritueel' && shani.anim === 'amRitueel' && !M.los ? Z.amulet - (SHANI_AM.los - shaniFrameNr()) / SHANI.anims.amRitueel.fps : null;
+  return { wie: M, stil: M.modus === 'slaapt', begin: M.rit ? Z.vol0 : 0, lus: !M.rit, top };
+}
+function sceneMuzStap(){
+  const S = sceneMuz, Z = SCENE_MUZ, w = wantSound && started ? sceneMuzWil() : null;
+  if (!w && !S.d && !S.nu){ S.wie = null; return; }
+  S.d = w ? Math.min(1, S.d + 0.05 / Z.in) : Math.max(0, S.d - 0.05 / Z.uit);
+  const speelt = !!(w && !w.stil && S.buf);
+  if (w && !w.stil) sceneMuzLaad();
+  S.m = speelt ? Math.min(1, S.m + 0.05 / Z.in) : wantSound ? Math.max(0, S.m - 0.05 / Z.uit) : 0;   // geluid uit: meteen stil
+  const ac = speelt ? acWek() : geluidAc();
+  if (ac){
+    if (speelt){
+      if (S.wie !== w.wie){ S.wie = w.wie; S.top = false; sceneMuzNaar(ac, w.begin, true); }   // een nieuwe reeks: van voren af
+      if (w.top !== null && !S.top){                                                          // het hoogtepunt komt eraan
+        S.top = true; if (Math.abs(sceneMuzPos() - w.top) > 0.5) sceneMuzNaar(ac, w.top);
+      } else if (w.lus && !S.top && sceneMuzPos() >= Z.lus[1]) sceneMuzNaar(ac, Z.lus[0]);
+    }
+    if (S.gain) S.gain.gain.setTargetAtTime(Z.vol * VOLUME.totaal * VOLUME.muziek * kivSm(S.m), ac.currentTime, 0.04);
+  }
+  if (!w) S.wie = null;
+  if (!S.m && !speelt) sceneMuzStop();
   if (!bg.dempT && !bg.fadeT && MUZIEK[muziekNu] && !MUZIEK[muziekNu].stil){
     const v = muzDoelVol(); if (Math.abs(bg.volume - v) > 0.002) bg.volume = Math.max(0, Math.min(1, v));
   }
 }
+// hoe hard de andere muziek nog mag (muzDoelVol, wcMuzStap)
+function sceneMuzDemp(){ return 1 - (1 - SCENE_MUZ.dempt) * kivSm(sceneMuz.d); }
+setInterval(sceneMuzStap, 50);
 function dukaKovuKlaar(){
   const D = DKOVU; if (!D.data || !D.breekData || !imgReady(D.wapen.bijl) || !imgReady(D.wapen.kovu)) return false;
   for (const m in D.img) for (const f of D.img[m]) if (!imgReady(f.im) || (f.voor && !imgReady(f.voor))) return false;
@@ -50016,6 +50081,7 @@ const SHANI_AM = {
 };
 function shaniAmLaad(){
   if (SHANI_AM.laden) return; SHANI_AM.laden = true;
+  sceneMuzLaad();
   fetch(SHANI.dir + 'amulet.json').then(r => r.json()).then(d => { SHANI_AM.data = d; }).catch(() => {});
   for (const k in SHANI_AM.item) SHANI_AM.item[k].im = zetBron(new Image(), SHANI_AM.item[k].img, () => {});
   for (const k of ['amPraat', 'amStudeer', 'amRitueel']) shaniVarLaad(k);
@@ -104510,6 +104576,7 @@ function wcMuzStap(){
   if (wcMuz.m > 0 && !wcMuz.bronnen.length) wcMuzStart(ac);   // elke keer binnen begint het opnieuw, met het aanzwellen
   let f = 1;
   if (typeof kivSfeer !== 'undefined' && kivSfeer.m) f = 1 - (1 - KIV.sfeer.muz.dempt) * kivSm(kivSfeer.m);   // Kivuli's muziek gaat voor
+  if (sceneMuz.d) f = Math.min(f, sceneMuzDemp());   // Duka en Kovu, en het amulet van Shani
   if (wcMuz.gain) wcMuz.gain.gain.setTargetAtTime(W.vol * VOLUME.totaal * VOLUME.muziek * f * kivSm(wcMuz.m), ac.currentTime, 0.04);
   if (!wcMuz.m) wcMuzStop();
   // de gewone muziek zakt en komt terug (niet tijdens een deurdemp of een lopende fade, die gaan zelf naar muzDoelVol)

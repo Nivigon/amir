@@ -82,6 +82,8 @@ over: bij de slang die nog niet gebonden is naar het keuzemenu (en daarna met no
 wakker. De hint (`skipHintTeken`, ook voor Kovu) staat midden boven de personages; `body.skiphint` verbergt zolang `#wcbord`.
 Teamgenoten die meekijken staan niet vast en kunnen niet overslaan; hun reeks stopt mee met `shamSkip`.
 
+**De muziek** (`sceneMuz`): voor en na zoals bij Kovu, zie "De muziek van een scène" in `notities/audio.md`.
+
 **Co-op** (`sham`, `shamKeus`, `shamStop`, `shamSkip`, in `MP_DOOR`): wie E drukt stuurt de reeks; iedereen die Shani in beeld heeft en
 bij wie ze niets anders doet speelt hem mee (`wardShaniNet`), met het amulet van en naar de Amir van die speler
 (`shani.am.van`, `shaniAmHand`). De keuze van de slang gaat met `shamKeus`; wie kijkt wacht daarop (hooguit 40 s), Escape
