@@ -18,7 +18,7 @@ en `vs...`. Proefrit: `node tools/vuurspuwer_test.js [map]`.
 | --- | --- | --- |
 | F tikken | de fakkelslag: de slag van de stokken (een halve), zonder slag 2 omdat die met de andere hand slaat | niets |
 | F vasthouden en loslaten | de Blast: een stap erin, een kegel vuur, en een stukje terug | 1 slok, vol geladen (0,8 s) 2 |
-| Shift rennen en F (vasthouden mag) | een spoor, twee versies om te vergelijken (knop **Spoor**, `sbVuurDrank`): **drank** (standaard), plassen die vertragen en die je zelf aansteekt, of **embers**, die na 0,8 s vanzelf ploffen | 1 slok per 3 |
+| Shift rennen en F (vasthouden mag) | een spoor, drie versies om te vergelijken (knop **Spoor**, `sbVuurSpoor`): **contact** (standaard), plassen die vertragen en vlam vatten als een vijand erin stapt, **drank**, die je zelf aansteekt, of **embers**, die na 0,8 s vanzelf ploffen | 1 slok per 3 |
 | in de lucht F | de backjump: het vuur blaast hem naar achteren, en laat een vuurmuur achter | 2 slokken |
 | bukken en F | de lage slag van de stokken | niets |
 | C vasthouden | drinken, kan lopend; een treffer onderbreekt het | vult 3 slokken in 0,8 s |
@@ -40,6 +40,9 @@ Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijan
   slaan). Een plas ligt 9 s en brandt pas als iets hem aansteekt: de fakkelslag (gratis), een Blast of backjump, een
   brandende vijand of de vuurmuur. Het vuur loopt dan als een lont van plas naar plas; een spoor geeft een vijand een keer
   de klap en zet hem in brand. Wie later in het vuur stapt brandt ook. Amir zelf brandt er niet aan.
+- **De contactdrank** is dezelfde plas met `contact`: 0,35 s na het gieten staat hij op scherp (rood, met vonkjes), en 0,28 s nadat
+  een vijand erin stapt vat hij vlam, zodat hij er al in vastzit. Weglopen voor een achtervolger is dus de aanval. Zelf aansteken
+  mag ook nog.
 - **Embers** die door een Blast of backjump geraakt worden ploffen meteen en groter (`ember.groot`).
 - **Het beeld**: deeltjes in vier lagen (donkere rand, rood, oranje, kern), zodat ze samen een cartoonvorm worden. `VS.punt` is
   de punt van de voorste stok per frame, uit `karakters/amir/stokken/bron/stokhoeken.json`. Stil staat hij in een blokframe

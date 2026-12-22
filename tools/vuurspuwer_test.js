@@ -18,7 +18,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForFunction(() => typeof startSandbox === 'function'); await page.waitForTimeout(1500);
   await page.evaluate(() => startSandbox());
   await page.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 }); await page.waitForTimeout(1000);
-  await page.evaluate(() => { document.getElementById('sbvuur').click(); document.getElementById('sbvuurspoor').click(); sandboxEl.style.display = 'none'; });
+  await page.evaluate(() => { document.getElementById('sbvuur').click(); while (sbVuurSpoor !== 'embers') document.getElementById('sbvuurspoor').click(); sandboxEl.style.display = 'none'; });
   await page.waitForFunction(() => imgReady(stokBank.slag[8]) && imgReady(stokBank.blok[5]) && imgReady(stokBank.stapslag[27]) && imgReady(stokBank.springen[2])); await page.waitForTimeout(400);
   const K = page.keyboard, wacht = ms => page.waitForTimeout(ms);
   let n = deel * 20;
@@ -44,12 +44,18 @@ const srv = http.createServer((q, r) => {
   await K.down('c'); await wacht(400); await foto('drinken'); await wacht(600); await K.up('c'); v.drinken = await kijk(); eis('drinken', v.drinken.mond === 3);
   await zet('bandiet', null); await K.down('Shift'); await K.down('ArrowLeft'); await wacht(200); await K.down('f'); await wacht(560); await foto('embers'); v.embers = await kijk(); await K.up('f'); await wacht(450); await foto('embers_pof'); await K.up('ArrowLeft'); await K.up('Shift'); eis('embers', v.embers.embers >= 3 && v.embers.mond < 2.1);
   // het spoor van drank: leggen, een vijand vertragen, omdraaien en met een Blast van een kant aansteken
-  await page.evaluate(() => document.getElementById('sbvuurspoor').click());
+  await page.evaluate(() => { while (sbVuurSpoor !== 'drank') document.getElementById('sbvuurspoor').click(); });
   await zet('bandiet', null); await K.down('Shift'); await K.down('ArrowLeft'); await wacht(200); await K.down('f'); await wacht(900); await foto('drank'); await K.up('f'); await wacht(350); await K.up('ArrowLeft'); await K.up('Shift');
   v.drank = await page.evaluate(() => { const l = vsPlassen.slice(), m = l[Math.floor(l.length / 2)]; sbSpawn('bandiet', -1, m.x); const o = islotVijanden()[0][1]; o.x = m.x; o.hp = o.maxHp = 3; o.rust = 99; window.doel = o; const op = mobTraagK(o); return { plassen: l.length, mond: +vsMond.toFixed(2), traag: op, ernaast: mobTraagK({ x: m.x + 9999, base: 0 }), brandt: l.some(p => p.vuur >= 0) }; });
   eis('drank', v.drank.plassen >= 5 && v.drank.traag < 0.5 && v.drank.ernaast === 1 && !v.drank.brandt);
   await K.press('ArrowRight', { delay: 60 }); await page.evaluate(() => { vsMond = 3; }); await K.down('f'); await wacht(300); await K.up('f'); await wacht(330); await foto('drank_lont'); await wacht(350); await foto('drank_brandt');
   v.lont = await page.evaluate(() => ({ aan: vsPlassen.filter(p => p.vuur >= 0).length, van: vsPlassen.length, hp: doel.hp, brandt: vsBrandt.length })); eis('lont', v.lont.aan === v.lont.van && v.lont.van >= 5 && v.lont.hp < 3 && v.lont.brandt === 1);
+  // de contactdrank: hij blijft liggen tot een vijand er zelf in loopt, dan gaat het hele spoor
+  await page.evaluate(() => { while (sbVuurSpoor !== 'contact') document.getElementById('sbvuurspoor').click(); });
+  await zet('bandiet', null); await K.down('Shift'); await K.down('ArrowRight'); await wacht(200); await K.down('f'); await wacht(900); await K.up('f'); await wacht(500); await K.up('ArrowRight'); await K.up('Shift'); await wacht(300); await foto('contact_ligt');
+  const vooraf = await page.evaluate(() => { const l = vsPlassen, x = Math.min(...l.map(p => p.x)); sbSpawn('bandiet', -1, x - 200); const o = islotVijanden()[0][1]; o.x = x - 1.2 * islotA(); o.hp = o.maxHp = 3; o.rust = 0; window.doel = o; return { aan: l.filter(p => p.vuur >= 0).length, van: l.length }; });
+  let raak = false, aan = 0; for (let i = 0; i < 50 && aan < vooraf.van; i++){ await wacht(80); const r = await page.evaluate(() => vsPlassen.filter(p => p.vuur >= 0).length); aan = Math.max(aan, r); if (r && !raak){ raak = true; await foto('contact_vlam'); } }
+  await foto('contact_brandt'); v.contact = { ...vooraf, straks: aan, hp: await page.evaluate(() => doel.hp) }; eis('contact', vooraf.aan === 0 && vooraf.van >= 5 && aan === vooraf.van && v.contact.hp < 3);
   // gratis, met de fakkel
   await zet('bandiet', null); await page.evaluate(() => { for (let i = 1; i < 5; i++) vsPlassen.push({ x: -i * 0.5 * islotA(), h: 0, t: 0.3, R: 0.3 * islotA(), vuur: -1, lont: -1 }); });
   await K.press('f', { delay: 40 }); await wacht(700); v.fakkel = await page.evaluate(() => ({ aan: vsPlassen.filter(p => p.vuur >= 0).length, mond: vsMond })); eis('fakkel', v.fakkel.aan === 4 && v.fakkel.mond === 3);
