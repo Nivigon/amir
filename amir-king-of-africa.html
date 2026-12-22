@@ -1390,6 +1390,9 @@
   #invui{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:6;color:#f3dfb4;
     background:rgba(18,10,5,.5);backdrop-filter:blur(3px) brightness(.8);-webkit-backdrop-filter:blur(3px) brightness(.8);font-family:'Bree Serif',Georgia,serif}
   #invui.on{display:flex}
+  /* open tijdens de auto-run (invLoop): het spel loopt door, dus het beeld blijft helder en de tas staat kleiner, bovenin */
+  #invui.loop{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;align-items:flex-start}
+  #invui.loop .invscherm{transform:scale(calc(var(--z,1) * .72));transform-origin:top center;margin-top:12px}
   #invui .invscherm{display:flex;align-items:flex-start;gap:26px;transform:scale(var(--z,1));transform-origin:center}
   #invui .invlinks{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
   #invui button{font-family:'Bree Serif',Georgia,serif;font-weight:normal}
@@ -1980,13 +1983,25 @@
   .mbvak u{position:absolute;right:2px;bottom:0;text-decoration:none;font:800 11px system-ui,sans-serif;color:#fff;
     text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}
   .mbvak.vol u{color:#ff8a6a}
-  /* nieuw in de tas (NIEUW): de tasknop en het vak in de tas gloeien zacht en pulserend tot je ze bekeken hebt, met
+  /* nieuw in de tas (NIEUW): de tasknop (fel) en het vak in de tas (zacht) gloeien pulserend tot je ze bekeken hebt, met
      rechtsboven het gouden ! van het praatteken; pop: het sprongetje als een gevonden ding in de tas aankomt */
   @keyframes nieuwGloed{0%,100%{box-shadow:inset 0 0 0 2px #f2c75a,0 0 4px rgba(242,199,90,.35),0 2px 6px rgba(0,0,0,.6)}
     50%{box-shadow:inset 0 0 0 2px #ffe08a,0 0 16px rgba(255,205,90,.95),0 2px 6px rgba(0,0,0,.6)}}
   @keyframes nieuwPop{0%{transform:scale(1)}35%{transform:scale(1.22)}70%{transform:scale(.95)}100%{transform:scale(1)}}
-  .mbvak.nieuw,.invvak.nieuw{animation:nieuwGloed 1.6s ease-in-out infinite}
-  .mbvak.pop{animation:nieuwPop .38s ease-out,nieuwGloed 1.6s ease-in-out infinite}
+  .invvak.nieuw{animation:nieuwGloed 1.6s ease-in-out infinite}
+  /* de tasknop feller en breder (Tom, 22-12-2026: felheid 4, breedte 50 px): ::before is het dal, ::after de top, en alleen hun
+     dekking pulseert; zo hoeft de brede schaduw niet elk beeld opnieuw getekend te worden. Het tasje zelf licht mee op */
+  @keyframes tasDal{0%,100%{opacity:1}50%{opacity:0}}
+  @keyframes tasTop{0%,100%{opacity:0}50%{opacity:1}}
+  @keyframes tasLicht{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
+  .mbvak.nieuw::before,.mbvak.nieuw::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+  .mbvak.nieuw::before{box-shadow:inset 0 0 0 2px #f2c75a,0 0 22px 6px rgba(242,199,90,.59),0 0 130px rgba(255,205,90,.24);
+    animation:tasDal 1.2s ease-in-out infinite}
+  .mbvak.nieuw::after{opacity:0;box-shadow:inset 0 0 0 2px #ffe08a,0 0 50px 14.5px rgba(255,205,90,.95),0 0 130px rgba(255,205,90,.6);
+    animation:tasTop 1.2s ease-in-out infinite}
+  .mbvak.nieuw:not(.dof)>img{animation:tasLicht 1.2s ease-in-out infinite}
+  .mbvak.nieuw>.nieuwi{z-index:1}
+  .mbvak.pop{animation:nieuwPop .38s ease-out}
   .nieuwi{display:none;position:absolute;right:-5px;top:-6px;width:15px;height:15px;border-radius:50%;background:#f2e8d5;
     box-shadow:0 0 0 1px #6b5034,0 1px 3px rgba(0,0,0,.6);color:#d99a1e;font:900 11px/15px system-ui,sans-serif;text-align:center;
     text-decoration:none;pointer-events:none}
@@ -36801,6 +36816,7 @@ function autoRenDruk(sprint){
 }
 function autoRenStap(){
   if (autoRen && (!running || dead || hurt > 0)) autoRenUit();
+  invLoopStap();                                   // de tas open tijdens de auto-run (invLoop)
   if (autoSprint) keys['Shift'] = true;            // Shift losgelaten: de auto-sprint houdt hem vast
 }   // een treffer of de dood breekt het af
 addEventListener('keydown', e => {
@@ -36839,6 +36855,7 @@ addEventListener('keydown', e => {
   if (invUIAan){                                 // de inventory: Escape of I sluit hem, 1, 2 en 3 koppelen, de rest doet niets
     if (e.key === 'Escape' || e.key === 'i' || e.key === 'I'){ e.preventDefault(); invUIDicht(); }
     else if (islotToetsVan(e) >= 0 && !e.repeat){ e.preventDefault(); invToets(islotToetsVan(e)); }
+    else if (invLoop) invLoopToets(e);           // tijdens de auto-run: springen, of de auto-run stoppen
     return;
   }
   if (!paused && !laadWacht && !typing(e) && amToets(e)) return;   // het gesprek met de arenameester: doorklikken, kiezen, Esc is Not yet (AM_KEUZE)
@@ -51450,7 +51467,7 @@ const INV_DING = {
     + ' ' + (islot.includes('gif') ? 'It is in quick slot ' + islotToetsNaam('gif') + ': that key smears it, and when the poison on your spears runs out a fresh one comes from your bag.'
       : 'Put it in a quick slot (1, 2 or 3): that key smears it, and a fresh one comes from your bag when the poison runs out.') },
 };
-let invUIAan = false, invKeus = -1;
+let invUIAan = false, invKeus = -1, invKeusVorig = -1, invKeusSoort = null;
 // de speren in de inventory (zie "de speervolgorde"): bovenaan een rij met de speer in je hand en die op je rug, in die
 // volgorde; klik er een voor wat hij is en Hold first (die soort bovenaan de volgorde, speerVoorop)
 let invSpeer = -1;                                   // de gekozen speer: 0 de hand, 1 en verder de rug
@@ -52615,7 +52632,7 @@ function invTelHud(){
 }
 // ---- nieuw in de tas: de tasknop en het vak lichten op tot je ze bekeken hebt (zie notities/tassen.md) ----
 // Wat je vindt (de bijl, het briefje, het Hunter's Pack, het amulet; niet wat je koopt) vliegt van Amir in een boog naar de
-// tasknop in de menubalk, met een tingel en een sprongetje van de knop. Daarna gloeit de knop zacht met een goud ! tot je
+// tasknop in de menubalk, met een tingel en een sprongetje van de knop. Daarna gloeit de knop fel met een goud ! tot je
 // de tas opent, en het vak in de tas tot je het aanklikt. Bewaard als buit (buitZet): in Co-op per speler in koop
 // (buit_nieuw, buit_nieuwTas, gaat mee in de rejoin en de episode), anders in buitBezit. Alleen op een laptop: de
 // telefoon ligt stil (regel 17), daar is het alleen de tingel.
@@ -52844,7 +52861,10 @@ function invUIToon(){
   invRuimteToon();
   const lijst = invLijst(), vak = document.getElementById('invvakken');
   nieuwOpruim(lijst);   // wat niet meer in de tas zit (aangedaan, gedropt) is niet meer nieuw (NIEUW)
+  // tijdens de auto-run raap je soms iets op terwijl de tas open is: de keuze blijft bij hetzelfde ding
+  if (invLoop && invKeus >= 0 && invKeus === invKeusVorig && lijst[invKeus] !== invKeusSoort) invKeus = lijst.indexOf(invKeusSoort);
   if (invKeus >= lijst.length) invKeus = -1;
+  invKeusVorig = invKeus; invKeusSoort = lijst[invKeus];
   if (invKiezen && !invGekozenSlot()) invKiezen = false;
   vak.innerHTML = '';
   const nVak = Math.max(invMax(), lijst.length);
@@ -53049,20 +53069,42 @@ function invDingWeg(soort){
   else if (INV_DING[soort] && INV_DING[soort].ward) wardNeer(INV_DING[soort].ward);            // het amulet: op de grond met zijn stand (WARD)
   invHud();
 }
+// ---- de tas tijdens de auto-run (invLoop) ----
+// Loopt de auto-run (AUTOREN), dan zet de tas het spel niet stil: Amir rent door en je werkt in je tas (Tom, 22-12-2026).
+// Springen kan gewoon. Stopt de auto-run (N, zelf links of rechts, een treffer), dan staat het spel stil zoals altijd bij
+// een open tas. Ga je dood, of komt er een ander scherm (pauze, winkel), dan gaat de tas dicht.
+let invLoop = false;
+function invLoopZet(aan){ invLoop = aan; invUIEl.classList.toggle('loop', aan); }
+function invLoopStap(){
+  if (!invLoop) return;
+  if (!running || dead || won || paused || laadWacht || winkelUIAan){ invUIDicht(); return; }
+  if (!autoRen){ invLoopZet(false); paused = true; }
+}
+function invLoopToets(e){
+  if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W'){ e.preventDefault(); if (!e.repeat) startJump(); }
+  else if (['NumLock', 'Clear', 'n', 'N'].includes(e.key)){ if (!e.repeat) autoRenUit(); }
+  else if (MOVE.has(e.key)){ e.preventDefault(); if (!e.repeat) autoRenUit(); }
+}
 function invUIOpen(){
   if (!running || (paused && !winkelUIAan) || dead || won) return;
+  const loopt = !!autoRen && !!keys[autoRenToets()] && !winkelUIAan, sprint = !!keys['Shift'];
+  if (loopt && atkKeyHeld) thrRelease(true);       // het spel loopt door: een worp in de aanzet breekt af
+  invLoopZet(loopt);
   invPauzeVoor = paused;
-  paused = true; invUIAan = true; invKeus = -1; invSpeer = -1; invUit = null; invWegKlaar = null; invKiezen = false; invHover = null;
+  paused = !loopt; invUIAan = true; invKeus = -1; invSpeer = -1; invUit = null; invWegKlaar = null; invKiezen = false; invHover = null;
   invSchaal();
   if (buitHeb('nieuwTas')) buitZet('nieuwTas', false);   // de tasknop dooft zodra je de tas opent; het vak blijft gloeien (NIEUW)
   for (const k in keys) keys[k] = false;          // geen toets blijft 'ingedrukt' hangen
+  if (loopt){ keys[autoRenToets()] = true; keys['Shift'] = sprint; }
   atkKeyHeld = false;
   invUIToon(); invUIEl.classList.add('on');
 }
 function invUIDicht(){
   if (!invUIAan) return;
   invUIAan = false; invUIEl.classList.remove('on'); invHover = null; invKaartStap();
-  paused = winkelUIAan ? invPauzeVoor : false; cv.focus();
+  if (invLoop) invLoopZet(false);                  // het spel liep door: de pauze is niet van de tas
+  else paused = winkelUIAan ? invPauzeVoor : false;
+  cv.focus();
 }
 // het gif op de speren: al je speren samen weer goed voor GIF.hits vergiftigde treffers
 function gifSmeer(){
@@ -62432,6 +62474,7 @@ const hppotionLivesEl = document.getElementById('lives');
 function hppotionHud(){
   hppotionCountEl.textContent = hppotionCarry;
   hppotionHudEl.classList.toggle('none', hppotionCarry === 0);
+  if (invLoop) invUIToon();                        // opgeraapt met de tas open, tijdens de auto-run
 }
 function hppotionHudAnim(cls){                     // dezelfde animatie nog een keer laten lopen
   hppotionHudEl.classList.remove('pulse', 'shake');
