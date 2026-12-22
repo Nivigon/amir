@@ -11,7 +11,7 @@ Een strook van `level.binnen` met `kamer` erbij:
 
 ```
 binnen: [{ gevel: null, r: -20000, l: -24500, kamer: {
-  id: 'huis', soort: 'stad' | 'koepel' | 'rond', avond: true | 'schemer', muur: 0,
+  id: 'huis', soort: 'stad' | 'koepel' | 'rond' | 'hoog_onder' | 'hoog_boven', avond: true | 'schemer', muur: 0,
   links: { naar: 'winkel', bij: 'rechts' }, rechts: ..., deur: { naar: 'buiten', gevel: 0 },
   spul: [{ k: 'tafel', X: -400, s: 2.13, id: 7 }, { k: 'kan', X: 22, op: 7 }, { k: 'rooster', X: -255, h: 0.98 }] } }]
 ```
@@ -41,6 +41,11 @@ kijk je daardoor hoger dan de Grok-plaat (tot y -85): `boven()` in `kamer_bak.py
 2. `kamerVoor` (na de personages, voor `maskerTeken`): in de stad de balk met balkkoppen en het doorgesneden dak, in een hut de doorgesneden voorrand (`kmSnede`),
    dan wat voor de camera hangt (donker en wazig), stof en het licht (`kmLicht`). De gewone lichtlaag staat hier uit (`kamerNu`).
 
+**De hoge koepelhut** (`hoog_onder`, `hoog_boven`) is twee losse kamers met `ladder: { X, naar, af }`: E bij de ladder of het luik, een korte fade, en
+je staat op de andere verdieping (`af` is hoe ver naast het luik). Het luik is altijd donker: van de ene verdieping zie je de andere niet (Tom,
+22-12-2026). De ladder zit in de plaat, dus `X` hoort bij de tekening. Boven gebruikt de voorrand van de gewone koepel, iets kleiner (`KAMER.snede`),
+en onder de vloer zie je de stamkoppen van de verdieping; het licht uit de raampjes is `kmDakraampjes`.
+
 **De vorm van de savannehutten.** De koepel zie je aan de lemen ringen rond het rookgat, de lichtbundel daaruit en de ronde rand van de
 doorgesneden muur vlak voor de camera. De ronde hut heeft een lage ronde muur met een rieten kegeldak op gebogen daksparren.
 
@@ -62,11 +67,14 @@ Grok. **Bij een definitieve versie eerst de originelen in volle kwaliteit downlo
 | rond | 2230a4c8-eecc-4a8c-9962-6f033b316519 |
 | snede_koepel | b5f06daa-c785-4e32-949c-b9dabdf94c00 |
 | snede_rond | 39b10ef4-461a-463a-bbc1-7ba1fe05641e |
+| hoog_onder | 5ad41a40-c66c-4dde-92bd-2b4fd9d9f11b |
+| hoog_boven | 20006332-332b-49d5-8a84-13bef7114c27 |
+| snede_hoog_onder | 12f50e07-730f-4de5-9749-c0bab5b2f550 |
 
 De meubels en spullen komen uit `design/stad/binnen/`, `design/stad/gordijn/` en `design/shani/werkplek/`.
 
 ## Nog niet
 
-- Een winkel met Duka, verdiepingen en ladders in zo'n kamer. (Een bandiet werkt er wel, geprobeerd in de Maker.)
-- De hoge koepelhut met twee verdiepingen wordt twee losse kamers met een ladder ertussen: van beneden zie je niets van boven en andersom (Tom, 22-12-2026).
+- Een winkel met Duka, verdiepingen in een stadskamer. (Een bandiet werkt er wel, geprobeerd in de Maker.)
+- De hoge koepelhut in de Maker.
 - De sandbox kent `kamer` niet. De Maker wel: zie "Kamers met diepte" in `notities/maker.md`.

@@ -203,6 +203,31 @@ for n,voet,kr in(('koepel',970,1.75),('rond',977,1.75)):
     K[...,:3]*=np.where(bu,1,.80)[...,None]   # vlak voor de camera: iets donkerder
     sla(Image.fromarray(clip(K)),n+'_snede')
 
+# de hoge koepelhut: beneden (hoog_onder) en boven (hoog_boven), elk een eigen plaat. Rijen op de maten van het spel gelegd (vloer vanaf 772,
+# voorrand op 885), en de vloerrijen vast teruggerekend op hun diepte, zodat de ladder en het luik in het spel recht blijven
+def hoog(n,dst,src,gain):
+    a=L(B+n+'.png')
+    if n=='hoog_onder':                              # de top van de ladder verdwijnt in het donker van het luik
+        f=np.clip((yy-300)/66,0,1);m=((xx>500)&(xx<640)&(yy>250)&(yy<366)&(a.mean(-1)>28))*1.;m=nd.binary_dilation(m>0,iterations=2)*(1-f)*np.where(yy<322,1,(xx>524+(yy-283)*.24)&(xx<622+(yy-283)*.24));a=a*(1-m[...,None])+np.array([14,9,7])*m[...,None]
+    else:                                            # Grok liet de ladder weg: de top van de ladder uit het spel, zijn voet in het donkere luik
+        l=Image.open(BI+'ladder_1.png').convert('RGBA');l=l.resize((round(l.width*.60),round(l.height*.60)),Image.LANCZOS);D=np.asarray(l).astype(float);h=228;D=D[:h]
+        x0,y0=470,808-h;al=D[...,3:]/255*np.clip((h-np.arange(h))/46+.12,0,1)[:,None,None]**.8;K=D[...,:3]*np.array([.92,.84,.76]);z=a[y0:y0+h,x0:x0+D.shape[1]]
+        sch=nd.gaussian_filter(np.pad(D[...,3]/255,20),7)[20:-20,20:-20][...,None]*.30;z*=1-sch*(np.arange(h)<150)[:,None,None];z[:]=z*(1-al)+K*al
+    yb=np.interp(np.arange(1008.),dst,src);sc=np.where(np.arange(1008)<772,1,np.where(np.arange(1008)>=885,3.03,(np.arange(1008)//3*3+.5-515)/122)/2.107)
+    X=(np.arange(2048)-1024)[None]*sc[:,None]+944;X=np.where(X<0,-X,X);X=np.where(X>1791,3582-X,X);Y=np.broadcast_to(yb[:,None],X.shape)
+    o=np.dstack([nd.map_coordinates(a[...,i],[Y,np.clip(X,0,1791)],order=1) for i in range(3)])*gain
+    mu=(np.arange(1008)<772)[:,None,None];o=np.where(mu,o*.94+np.array([176,150,128])*.05,o)
+    if n=='hoog_boven':o=boven(o,'koepel')
+    else:o=np.concatenate([np.repeat(o[:1],BO,0),o])
+    sla(Image.fromarray(clip(o)),n)
+hoog('hoog_onder',[0,330,772,885,985,1007],[0,340,802,917,1007,990],1.12)
+hoog('hoog_boven',[0,772,786,822,885,1007],[0,729,752,822,869,1000],1.10)
+K=key(L(B+'snede_hoog_onder.png'),1.75,.62,10);K[...,3]=np.where(K[...,3]>250,255,K[...,3]);K=K[205:936]     # de muren iets korter, zodat de vloer erboven op de balkhoogte van een stadskamer ligt
+m=np.asarray(Image.fromarray(clip(K[160:])).resize((1792,round((936-365)*.87)),Image.LANCZOS)).astype(float);K=np.concatenate([K[:160],m])
+lab,_=nd.label(K[...,3]<250);bu=np.zeros(lab.shape,bool)
+for q in{lab[1,2],lab[1,-3],lab[-2,2],lab[-2,-3]}-{0}:bu|=lab==q
+al=K[...,3:]/255;rgb=np.where(bu[...,None],K[...,:3]*al+np.array([29,21,16])*(1-al),K[...,:3]*.86);sla(Image.fromarray(clip(np.dstack([rgb,np.where(bu,255,K[...,3])]))),'hoog_onder_snede')
+
 # het doorgesneden dak van een stadskamer: de kruin van de koepelrand recht uitgerold, in de grijze leem van Ishmul
 K=key(L(B+'snede_koepel.png'),1.42,.62,10);A=K[...,3]>200;DB,DH=560,150;uit=np.zeros((DH,DB,3))
 hk=np.radians(np.linspace(-27,29,DB));o=(899,640);r=np.arange(150,760.)

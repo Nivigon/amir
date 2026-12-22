@@ -34,7 +34,7 @@ Onder **Single Player** staat eerst **Rites of the Hunt**: daarachter de vier tu
 
 **Nieuw in Co-op op Ishmul: de ommuurde tuin.** In de Water Court staat nu tussen de castellum en de stadspoort een tuin achter een muur, met een dichte houten deur en een goot waar het water uit de tuin over de straat stroomt. De achterste muur van de tuin loopt van achter de fontein door tot tegen de stadspoort (ook die naar de arena), waar de wacht staat.
 
-**Nieuw: kamers met diepte (Stad 23, Rooms with depth).** Een proef met binnenruimtes die net als buiten uit lagen bestaan. Druk op E bij de deur van het eerste huis, of loop door naar de twee hutten op de savanne: een koepelhut met een rookgat en een ronde hut met een rieten dak. Binnen loop je aan het eind van een kamer zo de volgende in, en bij een houten deur druk je op E. Je vindt hem onder City tests.
+**Nieuw: kamers met diepte (Stad 23, Rooms with depth).** Een proef met binnenruimtes die net als buiten uit lagen bestaan. Druk op E bij de deur van het eerste huis, of loop door naar de drie hutten op de savanne: een koepelhut met een rookgat, een ronde hut met een rieten dak en een hoge koepelhut met twee verdiepingen (druk op E bij de ladder). Binnen loop je aan het eind van een kamer zo de volgende in, en bij een houten deur druk je op E. Je vindt hem onder City tests.
 
 **Nieuw: een ommuurde tuin (Stad 22, The walled garden).** Aan het eind van de Water Court staat een tuin achter een muur, met een dichte houten deur, een goot waar het water uit de tuin over de straat loopt, en verderop de stadspoort met de wacht. Een proef: in **Stad 22** onder City tests loop je erlangs.
 
