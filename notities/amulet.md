@@ -31,7 +31,14 @@ met winkels). Elke kans uit een knikkerzak (`buitKans`, regel 16), en per ronde 
 | bron | kans | hoe |
 | --- | --- | --- |
 | de baaskist van een elite (Reinier) | 1 op 40 (`WARD.baas`, zak `wardBaas`) | `buitRol` → `ward: 'slang'/'schorpioen'`; `buitInhoud` zet het vak in plaats van het ding van Kivuli |
-| elke menselijke vijand | 1 op 500 voor het team (`WARD.mens`, zak `wardMens`) | `mpcKill` → `wardMensTrek`, op de grond (`losTasLeg` met `{ ward }`) |
+| Kivuli, elke keer dat hij er is | 1 op 20 (`WARD.kiv`, `kivZak('ward')`), te koop voor 120 goud (`WARD.prijs`) | `kivBesluit` → `wardKivTrek`: `ward_slang` of `ward_schorpioen` (`MPC_WINKEL`, `q.ward`) in plaats van een van zijn gewone spullen |
+| elke menselijke vijand | 1 op 1000 voor het team (`WARD.mens`, zak `wardMens`) | `mpcKill` → `wardMensTrek`, op de grond (`losTasLeg` met `{ ward }`) |
+
+**Bij Kivuli** (Tom, 22-12-2026): niet bedoeld om het amulet vaker te geven maar als een andere weg ernaartoe. Daarom ging
+de kans bij de mensen van 1 op 500 naar 1 op 1000. Geschat over 12 rondes op The Dye Yard zonder Reinier (zo'n 47 mensen,
+4 winkels): 9 tot 10% voor en na; op The Raid en in korte potjes iets meer, in lange iets minder. Een voor het hele team,
+het telt als het ene ding dat je per bezoek bij hem koopt, je kunt het niet kopen als je er al een draagt, en niet
+terugverkopen. Solo met een amulet trekt hij er geen. Zijn zinnetje is `KIV_ZEG.ward` (alleen tekst). Test: `tools/kivuli_ward_test.js`.
 
 **Het vinkje van de designer** (Tom, 20-12-2026): in de lobby van Co-op (ook solo), blok **Shop**, staat voor een host die
 designer is (`tlogRol()`) "Amulet drops for sure in round 1 (designer)" (`pvp.inst.coop.amuletZeker`). Anderen zien het

@@ -10278,6 +10278,11 @@ const STAD_19 = {
   doorval: true,                                    // twee keer omlaag: door de looprand naar de arenavloer (DOORVAL)
   arenaPlaat: { x: -2600 },                         // het midden van de plaat (ARN)
   arenaMeester: { arena: 1500 },                    // de arenameester, tussen de linker en de middelste beestenpoort (AM)
+  // drie richels tegen de muur tussen de middelste en de rechter beestenpoort (OPBLOK, richel), zigzag: rechts 0,56, links
+  // 1,12, rechts 1,68 en dan de looprand (2,23): elke stap 0,56 Amir. Een sprong haalt in de arena zo'n 0,74 Amir (gemeten
+  // 185 eenheden), twee richels van 0,74 waren net niet te halen. Links vrij van de fakkel, rechts onder de vaantjes
+  opblokken: [ {arena: 2650, k: 'laag', richel: true, walk: 0.56}, {arena: 2300, k: 'laag', richel: true, walk: 1.12},
+               {arena: 2650, k: 'laag', richel: true, walk: 1.68} ],
   stad: { paleis: 40000, seed: 1912, gevels: [], lucht: { wolken: true, vogels: 'wit', gloed: true } },   // het paleis ver buiten beeld: de tribune is de achtergrond
   grondSoort: [ {van: 2000, tot: -8000, soort: 'plein'} ],   // de pleinvloer van Nyundo (Stad 6)
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
@@ -12124,7 +12129,7 @@ function raidReset(){
   for (const q of (level && level.raid) || []){       // de stand van een stuk: weer zoals in de leveldefinitie
     if (!('_kei0' in q)) q._kei0 = q.kei;
     q.kei = q._kei0; q.keiT = null;
-    q.hp = RAID.stuk[q.k] && RAID.stuk[q.k].poort ? raidMax(q) : undefined; q.inv = 0; q._vaag = 0; q.gangGezien = false; q.los = false; q._los = 0; q.raakT = 0; q.alarmT = undefined;
+    q.hp = RAID.stuk[q.k] && RAID.stuk[q.k].poort ? raidMax(q) : undefined; q.inv = 0; q._vaag = 0; q.gangGezien = false; q.los = false; q.losB = false; q._los = 0; q.raakT = 0; q.alarmT = undefined;
     q.openT = 0; q._o = q.open ? 1 : 0;
   }
   if (level && level.raid && level.raid.length) raidLaad(level);
@@ -12203,6 +12208,7 @@ function raidTeken(groundY, scale, cx, laag, naDecor){   // naDecor: de stukken 
     if (poortVoor){ raidVoorkant(q, S, sx, top, k); raidStaken(q, S, sx, top, k); raidPoortBalk(q, S, sx, top, k, scale); }
     ctx.restore();
   }
+  if (laag === 'voor') raidPoortPijlTeken(groundY, scale, cx);   // de pijl naar buiten bij de open poort (RAID_LOS)
   if (laag === 'voor') raidPijlTeken(groundY, scale, cx);   // de pijl boven de springdoek, met de poort dicht (RAID_PIJL)
   if (laag === 'midden' && !naDecor) for (const p of level.luifelsLos || [])   // de springdoek: de strakke luifel, achter de personages
     stadLuifelTeken(p, groundY, scale, cx, (x, w) => x + w > -W && x < W / viewZoom() + W);
@@ -12452,6 +12458,7 @@ function raidPijlKap(p, scale){
 // in de update (stadLuifelStap), waar world Amirs plek is en niet de camera
 function raidPijlStap(dt){
   const R = RAID_PIJL, p = raidPijlDoek();
+  raidPoortPijlStap(dt);
   if (!p){ raidPijl.a = 0; return; }
   if (onGround){                                     // waar hij staat, alleen op de grond (in de lucht blijft alles zoals het was)
     raidPijl.boven = ph > p.h + R.kap * CHAR_H;
@@ -12463,7 +12470,7 @@ function raidPijlStap(dt){
     raidPijl.geteld = stadVeerT; raidPijl.n++;
   }
   const q = raidWal(), A = CHAR_H * nowScale(), d = (world - p.wandX) / A;
-  const doel = raidPijl.n < R.keer && q && q.hp > 0 && !q.los && !dead && !raidPijl.boven && d > -R.bij[0] && d < R.bij[1] ? 1 : 0;
+  const doel = raidPijl.n < R.keer && q && q.hp > 0 && !q.los && !rmNu() && !dead && !raidPijl.boven && d > -R.bij[0] && d < R.bij[1] ? 1 : 0;
   raidPijl.a = doel > raidPijl.a ? Math.min(1, raidPijl.a + dt * R.aanV) : Math.max(0, raidPijl.a - dt * R.aanV);
   if (raidPijl.a <= 0) raidPijl.s = raidPijl.stap;  // onzichtbaar: meteen op zijn plek
   else raidPijl.s = raidPijl.stap > raidPijl.s ? Math.min(raidPijl.stap, raidPijl.s + dt * R.schuifV) : Math.max(raidPijl.stap, raidPijl.s - dt * R.schuifV);
@@ -12478,10 +12485,15 @@ function raidPijlTeken(groundY, scale, cx){
   const wx = dx + ((kap ? kap.x : dx) - dx) * s, wh = dh + ((kap ? kap.h : dh) - dh) * s;
   const t = (performance.now() / 1000 % R.periode) / R.periode, puls = 0.5 - 0.5 * Math.cos(t * 2 * Math.PI);   // 0 tot 1, zacht
   const x = cx + (wx - world), punt = groundY - wh * scale - R.boven * A - R.deins * A * puls;
-  const L = R.hoog * A, kop = 0.5 * L, kb = 0.47 * L, sb = 0.2 * L;   // de lengte, de kop (hoogte en breedte), de steel
+  const L = R.hoog * A;
+  raidPijlVorm(x, punt, 0, L, A, raidPijl.a, puls);
+}
+// de crème pijl zelf (de springdoek en de open poort): de punt op (x, y), wijst omlaag, gedraaid met draai (radialen)
+function raidPijlVorm(x, y, draai, L, A, a, puls){
+  const kop = 0.5 * L, kb = 0.47 * L, sb = 0.2 * L;  // de kop (hoogte en breedte), de steel
   ctx.save();
-  ctx.globalAlpha *= raidPijl.a * (0.6 + 0.35 * puls);
-  ctx.translate(x, punt);                            // de punt omlaag, de steel erboven
+  ctx.globalAlpha *= a * (0.6 + 0.35 * puls);
+  ctx.translate(x, y); ctx.rotate(draai);            // de punt omlaag, de steel erboven
   ctx.beginPath();
   ctx.moveTo(0, 0); ctx.lineTo(kb, -kop); ctx.lineTo(sb, -kop); ctx.lineTo(sb, -L);
   ctx.lineTo(-sb, -L); ctx.lineTo(-sb, -kop); ctx.lineTo(-kb, -kop); ctx.closePath();
@@ -12490,6 +12502,30 @@ function raidPijlTeken(groundY, scale, cx){
   ctx.fillStyle = '#f6e2b4'; ctx.fill();
   ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(58, 36, 20, 0.8)'; ctx.lineWidth = Math.max(1.5, 0.018 * A); ctx.stroke();
   ctx.restore();
+}
+// ---- de pijl bij de open poort (na de markt, raidPoortLos) ----
+// zolang de poort open is en je nog in het dorp bent wijst een crème pijl onder de poort door naar buiten (Tom, 21-12-2026).
+// De laatste RAID_LOS.bijna s voor de ronde (bericht 'rlosb' van de host) knippert hij sneller en worden de planken langzaam
+// weer dicht (q._los naar RAID_LOS.rest). Alleen voor jezelf, zoals de pijl bij de springdoek
+const RAID_LOS = { bijna: 3, rest: 0.35, periode: 1.4, snel: 0.42, hoog: 0.3, h: 1.22, deins: 0.07, aanV: 3 };
+const raidPoortPijl = { a: 0, f: 0 };                 // a: hoe zichtbaar, f: de fase van het ademen (0 tot 1)
+function raidPoortPijlStap(dt){
+  const q = raidWal(), P = raidPoortPijl, R = RAID_LOS;
+  if (!q){ P.a = 0; return; }
+  const px = raidWx(q, RAID.stuk.wal, RAID.stuk.wal.gang.binnen, nowScale()), binnen = q.f ? world > px : world < px;
+  P.a = q.los && !dead && binnen ? Math.min(1, P.a + dt * R.aanV) : Math.max(0, P.a - dt * R.aanV);
+  P.f = (P.f + dt / (q.losB ? R.snel : R.periode)) % 1;
+}
+function raidPoortPijlTeken(groundY, scale, cx){
+  const q = raidWal(), P = raidPoortPijl, R = RAID_LOS; if (!q || P.a <= 0.01) return;
+  const S = RAID.stuk.wal, A = CHAR_H * scale, puls = 0.5 - 0.5 * Math.cos(P.f * 2 * Math.PI), naar = q.f ? -1 : 1;
+  const x = cx + (raidWx(q, S, S.poort.mid, scale) - world) + naar * R.deins * A * puls;
+  raidPijlVorm(x, groundY - R.h * A, -naar * Math.PI / 2, R.hoog * A, A, P.a, puls);
+}
+// de host, elk beeld: de ronde begint bijna, bij iedereen waarschuwt de poort
+function raidPoortBijna(){
+  const q = raidWal(), C = pvp.coop;
+  if (q && q.los && !q.losB && C.fase === 'wacht' && C.klok <= RAID_LOS.bijna){ q.losB = true; pvpZend({ t: 'rlosb' }); }
 }
 function raidWal(){ const q = raidStukken('wal')[0] || null; if (q && q.hp === undefined) q.hp = raidMax(q); return q; }
 function raidHuis(){ const q = raidStukken('huis')[0] || null; if (q && q.hp === undefined) q.hp = raidMax(q); return q; }
@@ -12554,7 +12590,8 @@ function raidAnimStap(dt){
       // een spion die de poort van binnenuit saboteert: vanaf dan is de gang voor iedereen zichtbaar (gangGezien)
       if (!q.gangGezien && q.hp > 0 && jasusis.some(j => j.state === 'sabo' && j.saboK === 'wal')) q.gangGezien = true;
       const doel = q.gangGezien || q.los || raidInGang(q, S) ? 1 : 0;
-      q._los = q.los ? Math.min(1, (q._los || 0) + dt * RAID.poort.vaagV) : Math.max(0, (q._los || 0) - dt * RAID.poort.vaagV);
+      if (q.los && q.losB) q._los = Math.max(RAID_LOS.rest, (q._los || 0) - dt * (1 - RAID_LOS.rest) / RAID_LOS.bijna);   // bijna dicht
+      else q._los = q.los ? Math.min(1, (q._los || 0) + dt * RAID.poort.vaagV) : Math.max(0, (q._los || 0) - dt * RAID.poort.vaagV);
       q._vaag = doel > (q._vaag || 0) ? Math.min(1, (q._vaag || 0) + dt * RAID.poort.vaagV) : Math.max(0, (q._vaag || 0) - dt * RAID.poort.vaagV);
     }
   }
@@ -12620,8 +12657,10 @@ function raidPoortZet(n, q){
 // speer die daar ligt
 function raidPoortLos(aan){
   const q = raidWal(); if (!q || !!q.los === !!aan || (aan && !(q.hp > 0))) return;
-  q.los = !!aan; raidLeg();
+  q.los = !!aan; q.losB = false; raidLeg();
   if (aan) return;
+  houtRaak(1); shake = Math.max(shake, 0.1);          // de klap van het dichtgaan, met wat stof
+  puffWorld(raidPoortX(q), 6, (q.f ? -1 : 1) * 50, 1, 0);
   const B = raidPoortBlok(); if (!B) return;
   const S = RAID.stuk.wal, onder = (S.grond - S.gang.plafond) * RAID_KY(), half = (PLAYER_HALF_W + 0.08) * CHAR_H * nowScale();
   const uit = x => x > B.l - half && x < B.r + half ? (x < (B.l + B.r) / 2 ? B.l - half : B.r + half) : x;
@@ -47419,6 +47458,7 @@ function wkkUpgrades(q){ return MPC_WINKEL.filter(w => wkkOuder(w) === q.k && mp
 function wkkBeeldSrc(q){
   if (q.k === 'speer') return javImg.src;
   if (WKK.speerBeeld[q.k]) return WKK.speerBeeld[q.k];
+  if (q.ward) return SHANI_AM.item[q.ward].img;                // een slapend amulet bij Kivuli (WARD)
   if (islotWinkelDing(q)) return ISLOT.info[q.k].img;          // de spullen van Kivuli (ISLOT)
   if (q.k === 'kalebas') return HPPOTION_SRC;
   if (q.k === 'zilverhart') return 'items/zilverhart/hart.png';
@@ -47655,6 +47695,7 @@ const KIV_ZEG = {
   binnen: ["Duka's out. I'm... minding the shop."],
   psst: ["Psst. Over here. Don't be shy."],
   vriend: ['Duka and I go way back. Practically brothers.', 'Friend of Duka. Truly. Ask anyone. Not him, though.'],
+  ward: "The amulet? Found it. Don't ask where.",   // hij heeft een amulet bij zich (WARD.kiv): in plaats van de tweede zin van open
   open: ['{n} treasures. One of each. First hand wins.', "Whoever buys it, it's gone. Share nicely."],
   tempelOpen: 'One treasure for your whole pack, and a gourd. Choose well.',   // bij de tempel (The Raid): een ding voor het team
   koop: ['Pleasure. No refunds.', 'Wise. Mostly.'],
@@ -47683,15 +47724,15 @@ function kivBesluit(ep, tempel){
   const C = pvp.coop, R = pvp.regels.coop, keus = R.kivuli == null ? 4 : R.kivuli;
   if (!keus || (C.ep && !ep)) return null;
   if (!ep && !tempel && kivTempelKaart()) return null;   // The Raid: hij komt niet in de winkel maar bij de tempel (kivTempelRonde)
-  // hoe vaak (kivVaak): 0 een op de drie winkelbezoeken uit een knikkerzak (een verse zak per potje, in C),
-  // 1 bij elk bezoek, 2 alleen het eerste bezoek (zoals vroeger); de zak is 2 op 6, bij de tempel van The Raid 2 op 10
-  // (een op de vijf rondes, Tom 03-12-2026: hij wandelt daar door het dorp en hoeft minder vaak)
+  // hoe vaak (kivVaak): 0 een op de vier winkelbezoeken uit een knikkerzak (een verse zak per potje, in C),
+  // 1 bij elk bezoek, 2 alleen het eerste bezoek (zoals vroeger); de zak is 2 op 8, bij de tempel van The Raid 2 op 14
+  // (een op de zeven rondes; Tom, 22-12-2026: hij moet speciaal voelen, was 2 op 6 en 2 op 10)
   const vaak = ep ? 1 : R.kivVaak || 0;
   if (vaak === 2){ if (C.kivGeweest) return null; C.kivGeweest = true; }
   else if (vaak === 0){
     const zn = tempel ? 'kivZakTempel' : 'kivZak';
     if (!C[zn] || !C[zn].length){
-      const z = C[zn] = [true, true, ...Array(tempel ? 8 : 4).fill(false)];   // 2 op 6 (2 op 10 bij de tempel): niet in een vast ritme
+      const z = C[zn] = [true, true, ...Array(tempel ? 12 : 6).fill(false)];   // 2 op 8 (2 op 14 bij de tempel): niet in een vast ritme
       for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
     }
     if (!C[zn].pop()) return null;
@@ -47701,10 +47742,12 @@ function kivBesluit(ep, tempel){
   // zijn voorraad: de kalebas, en 2 of 3 dingen zonder eis (geen upgrades, geen Give gold); zijn eigen spullen komen later
   // de grote spullen (ISLOT.basis) zitten niet in de gewone pool: bij een bezoek uit een dubbele knikkerzak (KIV.groot, 2 op 6)
   // heeft hij er een bij, welke uit een eigen zak; ze vallen verder uit de kist van een elite (BUIT.groot)
-  const pool = MPC_WINKEL.filter(q => q.kivuli && !ISLOT.basis[q.k]).map(q => q.k);   // zijn eigen spullen (ISLOT): de kalebas en 2 of 3 daarvan
+  const pool = MPC_WINKEL.filter(q => q.kivuli && !q.ward && !ISLOT.basis[q.k]).map(q => q.k);   // zijn eigen spullen (ISLOT): de kalebas en 2 of 3 daarvan
   for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const groot = kivZak('groot', KIV.groot) ? [kivZak('grootSoort', ISLOT.dingen.filter(k => ISLOT.basis[k]))] : [];
-  return { v: versie, duka, voorraad: ['kalebas', ...pool.slice(0, 2 + kivZak('aantal', [0, 1])), ...groot] };
+  const eigen = pool.slice(0, 2 + kivZak('aantal', [0, 1])), ward = wardKivTrek();
+  if (ward) eigen[eigen.length - 1] = MPC_WINKEL.find(q => q.ward === ward).k;   // heel soms een slapend amulet (WARD.kiv) in plaats van een van zijn gewone spullen
+  return { v: versie, duka, voorraad: ['kalebas', ...eigen, ...groot] };
 }
 function kivLaad(){
   if (KIV.frames) return;
@@ -49530,11 +49573,12 @@ function shaniDeur(){
   const d = { gevel: b.gevel, verdieping: 0 }, sc = nowScale(), dm = stadDeurMaat(d, sc); if (!dm) return null;
   const v = stadDeurVloer(d, sc); return { x: dm.cx, h: v !== null ? v : dm.vloer };
 }
-// een levende vijand ergens in het level? Dan is haar deur dicht (en wie binnen is moet naar buiten)
+// een levende vijand ergens in het level? Dan is haar deur dicht (en wie binnen is moet naar buiten). De vermomde spion van
+// The Raid (state 'goed') telt niet: die loopt ook tijdens de markt door het dorp en slaat dan niet toe (jasRaidStap)
 function shaniVijand(){
   for (const lijst of [bandieten, schildmannen, kooimannen, kruisbogen, zweepmannen, hyenas, reinieren, snakes, scorps, jasusis]){
     for (const e of lijst || []){
-      if (!e || e.dead || e.dood || e.hp <= 0 || e.state === 'dood' || e.state === 'dead' || e.state === 'weg' || e.vrede) continue;
+      if (!e || e.dead || e.dood || e.hp <= 0 || e.state === 'dood' || e.state === 'dead' || e.state === 'weg' || e.state === 'goed' || e.vrede) continue;
       return true;
     }
   }
@@ -51423,7 +51467,7 @@ const MPC_WINKEL_SHANI = {
 for (const k in SHANI_WAAR.kal) { ISLOT.dingen.push(k); ISLOT.info[k] = { naam: SHANI_WAAR.kal[k].naam, img: SHANI_WAAR.kal[k].img }; }
 for (const k in SHANI_WAAR.tg) { ISLOT.dingen.push(k); ISLOT.info[k] = { naam: SHANI_WAAR.tg[k].naam, img: SHANI_WAAR.tg[k].img }; }
 function shaniDing(k){ return !!(SHANI_WAAR.kal[k] || SHANI_WAAR.tg[k]); }
-function islotWinkelDing(q){ return !!(q.kivuli || q.shani); }   // een ding dat in de tas gaat als ISLOT (Kivuli of Shani)
+function islotWinkelDing(q){ return !!((q.kivuli || q.shani) && !q.ward); }   // een ding dat in de tas gaat als ISLOT (Kivuli of Shani); het amulet van Kivuli (q.ward) niet
 // Staat de winkel van Shani open voor mij? Ja zolang haar riem open is (shaniRiemOpen, blok "Bibi Shani verkoopt");
 // dan verschijnen haar spullen (q.shani), zoals kiv.aan && kiv.mijnUI dat voor Kivuli doet
 function shaniWinkelAan(){ return !!shaniWaar.mijnUI; }
@@ -53755,6 +53799,8 @@ function drawLosTassen(groundY, scale, cx){
 // solo), elke kans uit een knikkerzak (buitKans, regel 16), een per ronde voor het team (wardRondeVrij, los van het pack):
 //  - de baaskist van een elite (buitRol): een vak in het buitvenster in plaats van het ding van Kivuli, WARD.baas
 //  - elke menselijke vijand (mpcKill): de host trekt WARD.mens voor het team, het amulet valt op de grond (losTassen met d)
+//  - Kivuli (kivBesluit): heel soms hangt er een in zijn mantel, WARD.kiv per keer dat hij er is, voor WARD.prijs goud. Zijn
+//    deel ging van dat van de mensen af (was 1 op 500), zodat een amulet niet vaker voorkomt (Tom, 22-12-2026)
 // Slang of schorpioen komt uit een eigen zak, half om half. Een speler heeft er hooguit een (slapend of wakker): een
 // tweede blijft liggen voor een teamgenoot. De stand is per speler, in koop (K.ward, net als K.tas: mee in de episode en de
 // rejoin): { s: 'slang' of 'schorpioen', b: de soort waaraan het gebonden is (null: nog niet bij Shani geweest), n: de
@@ -53764,7 +53810,8 @@ function drawLosTassen(groundY, scale, cx){
 // is het wakker. Tellen doen alleen eigen kills van de gebonden soort met het amulet in het vak (wardKill), met een kleine
 // sapdruppel in de kleur van de soort (ardhiHeelTeken met kl). Wakker in het vak: immuun voor die soort (shaniImmuun).
 const WARD = {
-  baas: [1, 40], mens: [1, 500],        // de kansen: zoveel raak van zoveel (de baaskist, elke menselijke vijand voor het team)
+  baas: [1, 40], mens: [1, 1000], kiv: [1, 20],   // de kansen: zoveel raak van zoveel (de baaskist, elke menselijke vijand voor het team, elk bezoek van Kivuli)
+  prijs: 120,                           // bij Kivuli: zijn duurste ding (Tom, 22-12-2026)
   doel: { slang: 7, schorpioen: 7 },    // zoveel eigen kills om het te vullen (Tom, 21-12-2026: was 12 en 15, spelers moeten het ervaren)
   fosforPer: 3,                         // zoveel Stoneglows (een groep) tellen als een (Tom, 21-12-2026)
   slangen: ['zwart', 'knock', 'fosfor'],  // de keuze bij Shani (bound to)
@@ -54047,6 +54094,13 @@ function wardMensTrek(o){
 }
 // het vinkje van de designer in de lobby (blok Shop, pvp.regels.coop.amuletZeker): een keer per potje zeker, vanaf ronde 1
 function wardZeker(){ const R = pvp.regels && pvp.regels.coop; return !!(R && R.amuletZeker && pvp.coop && !pvp.coop.wardGegeven); }
+// heeft Kivuli er deze keer een bij zich (kivBesluit, de host)? Een eigen zak die over de potjes heen loopt (kivZak). Speel
+// je alleen en draag je er al een, dan niet: hij zou alleen een haak bezet houden
+function wardKivTrek(){
+  if (!tasDropAan() || !wardRondeVrij() || (pvp.solo && !wardKanVinden())) return 0;
+  if (!kivZak('ward', Array.from({ length: WARD.kiv[1] }, (_, i) => i < WARD.kiv[0]))) return 0;
+  wardRondeOp(); return wardSoortTrek();
+}
 function wardBaasTrek(){ return tasDropAan() && wardRondeVrij() && buitKans('wardBaas', WARD.baas) ? (wardRondeOp(), wardSoortTrek()) : 0; }
 // ---- de teller ----
 // welke soort is deze vijand voor het amulet (zwart, knock, fosfor, schorpioen), of null
@@ -58044,20 +58098,27 @@ const OPBLOK = {
   },
   zak: 0.02,                 // de voet iets in de grond (Amir)
   schaduw: 0.5,              // de contactschaduw onder de voet
-  slag: 0.28                 // de slagschaduw op de muur erachter
+  slag: 0.28,                // de slagschaduw op de muur erachter
+  // de richel (richel: true): een zwevende richel van straatstenen op drie balkkoppen, uit de muur (Grok
+  // e4777790-7466-4e56-95cf-989d4a735930, design/opblok/richel.webp), met een loopvlak zo diep als de looprand van de
+  // arena, zodat je voeten erin staan (Tom, 22-12-2026). Geen onderkant, geen contactschaduw op de grond. w en h in Amir,
+  // voet: waar de voeten staan, deel van de hoogte van het beeld van boven (midden in het loopvlak)
+  richel: { w: 1.14, h: 0.302, voet: 0.30, loopL: 0.05, loopR: 0.95, slagY: 0.10 }
 };
 let opblokImgs = null;
-function opblokLaad(){ if (opblokImgs) return; opblokImgs = {}; for (const k in OPBLOK.soorten) opblokImgs[k] = loadAny([OPBLOK.dir + k + '.webp']); }
+function opblokLaad(){ if (opblokImgs) return; opblokImgs = {}; for (const k in OPBLOK.soorten) opblokImgs[k] = loadAny([OPBLOK.dir + k + '.webp']); opblokImgs.richel = loadAny([OPBLOK.dir + 'richel.webp']); }
 function opblokLaadLevel(lv){ if (lv && lv.opblokken && lv.opblokken.length) opblokLaad(); }
 function opblokX(b, scale){
   if (b.arena != null && level && level.arenaPlaat && arnMeta) return arnMaat(scale).wx(b.arena);
   return b.x;
 }
 function opblokMaat(b, scale){
-  const S = OPBLOK.soorten[b.k] || OPBLOK.soorten.laag, A = CHAR_H * scale, x = opblokX(b, scale), w = S.w * A;
-  const l = x - w / 2, L = b.f ? 1 - S.loopR : S.loopL, R = b.f ? 1 - S.loopL : S.loopR;
+  const S = OPBLOK.soorten[b.k] || OPBLOK.soorten.laag, A = CHAR_H * scale, x = opblokX(b, scale);
+  const V = b.richel ? OPBLOK.richel : S, w = V.w * A;   // een richel heeft zijn eigen maat; de hoogte komt uit k of walk
+  const l = x - w / 2, L = b.f ? 1 - V.loopR : V.loopL, R = b.f ? 1 - V.loopL : V.loopR;
   const th = b.op != null ? b.op : terrainH(x);    // op: hij staat op een galerij of dak van die hoogte (de karavaan, KV)
-  return { S, x, w, h: S.h * A, th, top: th + S.walk * CHAR_H, loopL: l + w * L, loopR: l + w * R };
+  const walk = b.walk != null ? b.walk : S.walk;   // walk: een eigen looplijn in Amir (de richels in de arena)
+  return { S, x, w, h: V.h * A, th, top: th + walk * CHAR_H, loopL: l + w * L, loopR: l + w * R };
 }
 function opblokPlats(scale){
   const out = [];
@@ -58083,6 +58144,17 @@ function opblokSlag(k, im, w, h, blur){
   const g = cv2.getContext('2d'); g.filter = 'brightness(0) blur(' + blur + 'px)'; g.drawImage(im, p, p, W2, H2);
   c = { c: cv2, p }; opblokSlagBak.set(sleutel, c); return c;
 }
+// De richel: zwevend tegen de muur, de voeten midden in het loopvlak op de looplijn; de slagschaduw valt schuin onder hem op
+// de muur (de zon van links), geen contactschaduw op de grond
+function opblokRichelTeken(b, m, sx, groundY, scale, A, alfa){
+  const im = opblokImgs.richel; if (!imgReady(im)) return;
+  const R = OPBLOK.richel, voet = groundY - m.top * scale, top = voet - R.voet * m.h;
+  ctx.save(); ctx.globalAlpha *= alfa; ctx.translate(sx, 0); if (b.f) ctx.scale(-1, 1);
+  const sl = opblokSlag('richel', im, m.w, m.h, Math.round(A * 0.03));
+  if (sl){ ctx.save(); ctx.globalAlpha *= OPBLOK.slag; ctx.drawImage(sl.c, -m.w / 2 + A * 0.06 - sl.p, top + A * R.slagY - sl.p); ctx.restore(); }
+  ctx.drawImage(im, -m.w / 2, top, m.w, m.h);
+  ctx.restore();
+}
 function opblokTeken(groundY, scale, cx){
   if (!level || !level.opblokken || !opblokImgs) return;
   for (const b of level.opblokken){
@@ -58091,6 +58163,7 @@ function opblokTeken(groundY, scale, cx){
     if (alfa <= 0) continue;
     const m = opblokMaat(b, scale), sx = cx + (m.x - world), A = CHAR_H * scale;
     if (sx < -m.w * 2 || sx > W / viewZoom() + m.w * 2) continue;
+    if (b.richel){ opblokRichelTeken(b, m, sx, groundY, scale, A, alfa); continue; }
     ctx.save(); ctx.globalAlpha *= alfa;
     const voet = groundY - m.th * scale + OPBLOK.zak * A;
     const g = ctx.createRadialGradient(sx, voet, 0, sx, voet, m.w * 0.62);    // contactschaduw
@@ -86359,7 +86432,7 @@ function readLevel(txt){
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
            arenaMeester: o.arenaMeester ? { arena: Number(o.arenaMeester.arena) || 1500, ...(o.arenaMeester.les ? { les: String(o.arenaMeester.les) } : {}) } : undefined,   // les: The Snake Pit (AM_LES)
-           opblokken: Array.isArray(o.opblokken) ? o.opblokken.map(b => ({ x: Number(b.x) || 0, k: OPBLOK.soorten[b.k] ? String(b.k) : 'laag', f: b.f ? 1 : 0, arena: b.arena != null ? Number(b.arena) : undefined, op: Number.isFinite(Number(b.op)) && b.op !== null ? Number(b.op) : undefined, kv: b.kv === true ? true : undefined })) : undefined,
+           opblokken: Array.isArray(o.opblokken) ? o.opblokken.map(b => ({ x: Number(b.x) || 0, k: OPBLOK.soorten[b.k] ? String(b.k) : 'laag', f: b.f ? 1 : 0, arena: b.arena != null ? Number(b.arena) : undefined, richel: b.richel === true ? true : undefined, walk: Number.isFinite(Number(b.walk)) && b.walk !== null ? Number(b.walk) : undefined, op: Number.isFinite(Number(b.op)) && b.op !== null ? Number(b.op) : undefined, kv: b.kv === true ? true : undefined })) : undefined,
            // de dadelverkoper die rondloopt in Co-op (Ishmul, jasVredeStap): {x, gebied: {l, r}}
            dadelVerkoper: o.dadelVerkoper ? { x: Number(o.dadelVerkoper.x), ...(o.dadelVerkoper.gebied ? { gebied: { l: Number(o.dadelVerkoper.gebied.l), r: Number(o.dadelVerkoper.gebied.r) } } : {}) } : undefined,
            // de kelder van voren met de aanbouw (KVOOR): {gevel}, het huis waar hij rechts tegenaan staat
@@ -98495,7 +98568,7 @@ const MP_COOP_RIJEN = [
   { k: 'goud0', naam: 'Starting gold', min: 0, max: () => mpGoudMax(500), stap: 10 },   // ieder begint met zoveel in zijn beurs (mpCoopStart); boven 200 alleen de designer
   { k: 'winkelEerst', naam: 'Start in the shop', vink: true },                // voor ronde 1 eerst allemaal naar de winkel
   // Kivuli in de winkel (kivBesluit): hoe vaak, welke versie, en of Duka daarna komt
-  { k: 'kivVaak', naam: 'Kivuli comes', keus: [[0, '1 in 3 shops'], [1, 'Every shop'], [2, 'First shop only']] },
+  { k: 'kivVaak', naam: 'Kivuli comes', keus: [[0, '1 in 4 shops'], [1, 'Every shop'], [2, 'First shop only']] },
   { k: 'kivuli', naam: 'Kivuli in the shop', keus: [[4, 'Random'], [1, 'At the counter'], [2, 'Walks in'], [3, 'Flips a coin'], [0, 'Off']] },
   { k: 'kivDuka', naam: 'Duka after Kivuli', keus: [[0, 'Sometimes'], [1, 'Always'], [2, 'Never']] },
   // het schalen van Survival (MPC_SCHAAL, mpcTegelijk, mpcTussen): hoeveel er tegelijk op de map staan en hoe snel ze binnenkomen
@@ -100993,6 +101066,9 @@ const MPC_WINKEL = [
   { k: 'antsXL',  cat: 'voorraad', kivuli: true, naam: "Larger Jar o' Fire Ants", prijs: 42, ...MPC_WINKEL_KIV.antsXL },   // 1,7 keer de prijs, 2 charges
   { k: 'mirrors', cat: 'voorraad', kivuli: true, naam: 'Oil of Mirrors',   prijs: 35, ...MPC_WINKEL_KIV.mirrors },
   { k: 'klei',    cat: 'voorraad', kivuli: true, naam: 'Ketemba Clay',     prijs: 30, ...MPC_WINKEL_KIV.klei },
+  // een slapend amulet (WARD), heel soms in zijn mantel (wardKivTrek): geen ISLOT-ding, het gaat als amulet in de tas en telt geen plek
+  ...['slang', 'schorpioen'].map(s => ({ k: 'ward_' + s, ward: s, cat: 'voorraad', kivuli: true, naam: 'Dormant ' + WARD.item[s], prijs: WARD.prijs,
+    uitleg: 'An old ward, cold and quiet. Bibi Shani knows how to wake it. Awake, it keeps you safe from ' + (s === 'slang' ? 'one kind of snake.' : 'scorpions.') })),
   // de spullen van Bibi Shani (SHANI_WAAR): alleen te zien als haar winkel open is (shaniWinkelAan), in de tas zoals die van Kivuli
   ...Object.keys(SHANI_WAAR.kal).map(k => ({ k, cat: 'voorraad', shani: true, naam: SHANI_WAAR.kal[k].naam, prijs: SHANI_WAAR.kal[k].prijs, ...MPC_WINKEL_SHANI[k] })),
   ...Object.keys(SHANI_WAAR.tg).map(k => ({ k, cat: 'voorraad', shani: true, naam: SHANI_WAAR.tg[k].naam, prijs: SHANI_WAAR.tgPrijs, ...MPC_WINKEL_SHANI[k] })),
@@ -102936,6 +103012,7 @@ function mpcHostStap(dt){
   if (C.fase === 'wacht'){
     if (C.kivPauze && !kiv.aan){ C.kivPauze = false; if (C.klok > KIV.tempel.pauzeNa) C.klok = KIV.tempel.pauzeNa; }   // Kivuli is eerder weg (alles op, of iedereen Done): de extra tijd vervalt
     C.klok -= dt;
+    raidPoortBijna();                                 // The Raid: de open poort gaat bijna dicht
     if (C.klok <= 0){
       C.ronde++; C.fase = 'golf'; C.spawnKlok = 0;
       C.kvRonde = kvRondeKomt(C.ronde, R, C);         // Ishmul: deze ronde een karavaan in plaats van de deuren (KV_RONDE)
@@ -103032,7 +103109,8 @@ function mpcVolgendeRonde(){
   C.rmNa = false;
   C.kivPauze = kivTempelRonde(C.klok + KIV.tempel.pauzeExtra);   // The Raid: misschien komt Kivuli in deze pauze, die dan langer duurt
   if (C.kivPauze) C.klok += KIV.tempel.pauzeExtra;
-  mpcBanner('Round ' + (C.ronde + 1) + ' in ' + Math.round(C.klok) + ' s', 2);
+  const los = !!(raidWal() && raidWal().los);        // The Raid na de markt: de poort is open (raidPoortLos)
+  mpcBanner('Round ' + (C.ronde + 1) + ' in ' + Math.round(C.klok) + ' s' + (los ? '. The gate is open' : ''), los ? 4 : 2);
 }
 // zo lang na de laatste dood komt het eindscherm: de val (NEER) speelt eerst uit, plus NEER.scherm en MPC.eindRust. Solo
 // weten we hoe ver onze eigen val is (in een ravijn gestort ligt hij meteen); met een team kan de laatste een ander zijn,
@@ -103367,6 +103445,7 @@ function mpCoopOntvang(m){
   if (m.t === 'ton'){ if (!tonnen.some(t => t.mpId === m.d.id)) mpcTonZet(m.d, true); return true; }
   if (m.t === 'tkal'){ if (!pvp.host) tempelKalebasZet(m.i); return true; }      // de host legde een kalebas op het altaar (TEMPEL)
   if (m.t === 'dzo'){ if (pvp.host){ DSV.net[m.p] = !!m.a; if (m.a) DSV.ooit = true; } return true; }     // een designer-gast: de poort en het huis onsterfelijk (DSV); dan telt het potje ook bij de host niet voor de highscores
+  if (m.t === 'rlosb'){ const q = raidWal(); if (!pvp.host && q && q.los) q.losB = true; return true; }   // bijna dicht: de pijl knippert sneller (RAID_LOS)
   if (m.t === 'rlos'){ if (!pvp.host) raidPoortLos(false); return true; }   // de eerste vijand na de markt: de poort van The Raid gaat dicht
   if (m.t === 'rpoort'){ if (!pvp.host) raidPoortZet(m.n, m.k === 'huis' ? raidHuis() : raidWal()); return true; }    // een klap op de poort of de deur van het huis van The Raid (RAID)
   if (m.t === 'rkei'){ if (!pvp.host) raidKeiRol(true); return true; }       // de kei rolt weg
@@ -105245,6 +105324,7 @@ function mpcWinkelNiet(q, vast){
   else if (q.eis && !mpcHeeft(q.eis)) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.eis).naam + ' first.';
   else if (q.sluit && [].concat(q.sluit).some(k => K[k])) r = 'You chose ' + MPC_WINKEL.find(w => w.k === [].concat(q.sluit).find(k => K[k])).naam + '.';   // een keuze: het een of het ander (of een lijst)
   else if (q.kivuli && islotKivKoop && vast == null) r = 'Kivuli sells you only one thing.';
+  else if (q.ward && !wardKanVinden()) r = 'You already carry an amulet.';
   else if (shaniNiet(q, vast)) r = shaniNiet(q, vast);   // Shani: een per ronde, en wat weg is is weg (SHANI_WAAR)   // terugkopen bij Duka mag wel   // ISLOT
   else if (islotWinkelDing(q) && invVol()) r = 'Your bag is full.';
   else if (q.k === 'kalebas' && (mpcKalebasTas() || vast != null) && invVol()) r = 'Your bag is full.';   // het Duel (en terugkopen): de kalebas gaat in je tas
@@ -105272,6 +105352,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   else if (q.k === 'kalebas'){ lives++; drawLives(); }
   else if (islotWinkelDing(q)){ islotTas[q.k] = (islotTas[q.k] || 0) + (lading || islotLading(q.k)); if (vast == null && q.kivuli) islotKivKoop = true; islotLaad(); balkHud && balkHud();
     tekst = q.naam + ' in your bag. Press I and put it in a quick slot (1, 2 or 3).'; }   // ISLOT: zelf klaarzetten
+  else if (q.ward){ islotKivKoop = true; wardGevonden(q.ward, ''); tekst = q.naam + ' in your bag. Press I and Equip it. Bibi Shani may know what it is.'; }   // het amulet van Kivuli (WARD)
   else if (q.k === 'speer'){ rugErbij(pvp ? false : 'geel'); if (!spear && !spearFound && rugTrekT <= 0) rugTrekKlaar(); setSpearLabel(); }
   else if (q.k === 'gif'){ gifCarry++; invHud(); tekst = 'Poison in your bag. Press I to smear it on your spears.'; }
   else if (q.k === 'zilverhart'){ K.zilverhart = (K.zilverhart || 0) + 1; zhCarry++; zhLaad(); tekst = pvp.solo ? 'Silver Pride in your bag. If you fall, it brings you back.' : 'Silver Pride in your bag. Press G when a teammate is down. If you fall, it brings you back.'; }
@@ -105779,12 +105860,13 @@ function wkkTip(knop, u){
 // de berichten van de oude winkel (gekocht, aftellen) ook onder het doek
 new MutationObserver(() => { if (wkkAan()) wkkToon(); }).observe(document.getElementById('wkuitleg'), { childList: true, characterData: true, subtree: true });
 // de marktman zegt iets in de tekstballon links van het paneel
+function kivWardHier(){ return kiv.voorraad.some(k => k === 'ward_slang' || k === 'ward_schorpioen'); }   // hangt er een amulet in de mantel van Kivuli (WARD)
 function mpcZeg(soort){
   if (shaniMantelNu()){ const el = document.getElementById('wkzeg'); if (el) el.textContent = ''; return; }   // Shani praat zelf (shaniStem)
   const kv = kivWinkel(), l = kv ? KIV_ZEG[soort] || KIV_ZEG.koop : MPC_ZEG[soort] || MPC_ZEG.koop, el = document.getElementById('wkzeg');
   if (!el) return;
-  const tekst = kv && soort === 'open' && kiv.tempel ? KIV_ZEG.tempelOpen
-              : kv && soort === 'open' ? l.join(' ').replace('{n}', ['Two', 'Three', 'Four', 'Five'][Math.max(0, kiv.voorraad.length - 2)] || 'Some')   // Kivuli legt het altijd kort uit
+  const tekst = kv && soort === 'open' && kiv.tempel ? KIV_ZEG.tempelOpen + (kivWardHier() ? ' ' + KIV_ZEG.ward : '')
+              : kv && soort === 'open' ? (kivWardHier() ? [l[0], KIV_ZEG.ward] : l).join(' ').replace('{n}', ['Two', 'Three', 'Four', 'Five'][Math.max(0, kiv.voorraad.length - 2)] || 'Some')   // Kivuli legt het altijd kort uit
               : l[Math.floor(Math.random() * l.length)];
   if (wkk.aan){                                        // de winkelkamer: een wolk boven het hoofd van wie er praat, zoals overal
     el.textContent = '';
@@ -105919,7 +106001,7 @@ function mpcWinkelToon(){
     b.onclick = () => { mpcTab = c.k; mpcKeus = null; mpcWinkelToon(); };
     nav.append(b);
   }
-  const lijst = MPC_WINKEL.filter(q => mpcWinkelVoorMij(q) && !islotWinkelDing(q) && q.cat === mpcTab && ((q.k !== 'zilverhart' && q.k !== 'bennu') || mpcZhZien()));   // Silver Pride met een teamgenoot, of solo voor jezelf
+  const lijst = MPC_WINKEL.filter(q => mpcWinkelVoorMij(q) && !islotWinkelDing(q) && !q.ward && q.cat === mpcTab && ((q.k !== 'zilverhart' && q.k !== 'bennu') || mpcZhZien()));   // Silver Pride met een teamgenoot, of solo voor jezelf
   lijst.sort((a, b) => (b.nieuw ? 1 : 0) - (a.nieuw ? 1 : 0));   // het nieuwe artikel groot bovenaan
   for (const q of lijst){
     // Give 5 gold: een knop per teamgenoot (wkc_geef_<slot>), met twee teamgenoten de kleur van zijn broek erbij
