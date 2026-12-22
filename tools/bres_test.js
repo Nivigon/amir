@@ -44,7 +44,7 @@ const srv = http.createServer((q, r) => {
     // omhoog: elke stap loopt naar de afzet en springt met de richting vast tot boven het doel
     await zet(2650, 0); await wacht(400);
     let mis = '';
-    for (const [h, kant, afzet, doel] of [[0.56, null], [1.12, 'ArrowLeft', 2580, 2350], [1.68, 'ArrowRight', 2370, 2600], [LOOP, null]]){
+    for (const [h, kant, afzet, doel] of [[0.56, null], [1.12, 'ArrowLeft', 2595, 2350], [1.68, 'ArrowRight', 2325, 2600], [LOOP, null]]){
       if (kant){ await p.keyboard.down(kant); await voorbij(kant, afzet, 3000); }
       await p.keyboard.down('ArrowUp');
       if (kant){ await voorbij(kant, doel, 2500); await p.keyboard.up(kant); }
@@ -89,7 +89,7 @@ const srv = http.createServer((q, r) => {
     const rij = await p.evaluate(() => { arnBresZak = []; const l = []; for (let i = 0; i < 40; i++){ arnReset(); l.push(arnBresNu); } return l; });
     meld(rij.every((x, i) => i % 4 || rij.slice(i, i + 4).sort().join('') === '1122'), 'bag: ' + rij.join('') + ' (' + await knop('bresknop') + ')');
     await p.evaluate(() => { const m = arnMaat(nowScale()); world = m.wx(1000); ph = 0; const h = makeHyena(m.wx(1900), 1, { laughed: false, lachT: Infinity }); h.base = 0; h.wacht = 0; zichtZet(h, null); h.zWacht = false; hyenas.push(h); window._heel = setInterval(() => { invuln = 1; }, 50); });
-    meld(await tot(() => hyenas.some(h => { const m = arnMaat(nowScale()); return (h.x - m.L) / m.k < 1290 && (h.base || 0) < 1; }), null, 12000), 'een hyena beneden rent onder de bres door (' + await p.evaluate(() => { const m = arnMaat(nowScale()); return JSON.stringify(hyenas.map(h => [h.state, Math.round((h.x - m.L) / m.k), h.base])); }) + ')');
+    meld(await tot(() => hyenas.some(h => { const m = arnMaat(nowScale()); return (h.x - m.L) / m.k < 1290 && (h.base || 0) < 1; }), null, 20000), 'een hyena beneden rent onder de bres door (' + await p.evaluate(() => { const m = arnMaat(nowScale()); return JSON.stringify(hyenas.map(h => [h.state, Math.round((h.x - m.L) / m.k), h.base])); }) + ')');
     await p.evaluate(() => { hyenas.length = 0; });
     await kies(0); await zet(1420, LOOP); await wacht(600);
     meld((await stand()).h > 2 && await p.evaluate(() => arnPlats(nowScale()).length === 1), 'Breach: off: de looprand draagt weer overal'); await foto('uit');

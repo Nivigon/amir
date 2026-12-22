@@ -51,7 +51,7 @@
 //   node tools/mptest.js --arena --spelers 2   de arena van Ishmul (ARN_COOP): via de arenapoort van de Water Court, Ready bij
 //                                        Mfalme Mchanga, de drie rondes, en terug naar de Water Court en Ishmul (--shots map)
 //                                        met --lagen het vinkje Two levels aan: de richels en overal dezelfde bres (ARN_BRES),
-//                                        elke speler klimt en valt erdoor, en een chaser op de looprand gaat de bres niet over
+//                                        elke speler klimt en valt erdoor, en een chaser op de looprand gaat de bres niet over (--spoor: elke sprong per beeld)
 //   node tools/mptest.js ... --cb        met het Chromebook-profiel (de kleine spriteset): op een machine met weinig geheugen
 //                                        (--cb gast: alleen die spelers, de rest de grote set)
 //   node tools/mptest.js --geheim --kaart ishmul   het geheim van de winkel bij elke speler: Duka draait zich om en ieder
@@ -1314,7 +1314,7 @@ async function wcProef(R){
 // node tools/mptest.js --arena --spelers 2 [--shots map]
 // --arena --lagen: de arena met twee lagen (ARN_BRES), in de fase wacht. Zonder --lagen: geen bres, geen richels
 async function lagenProef(R){
-  const H = R[0], G = R[1], aan = args.includes('--lagen');
+  const H = R[0], G = R[1], aan = args.includes('--lagen'), spoor = args.includes('--spoor');
   const st = []; for (const r of R) st.push(await r.page.evaluate(() => ({ bres: arnBresNu, stukken: arnPlats(nowScale()).length, richels: (level.opblokken || []).filter(b => b.richel).length })));
   if (!aan){ meld(st.every(s => s.bres === 0 && s.stukken === 1 && s.richels === 0), 'zonder het vinkje: geen bres en geen richels ' + JSON.stringify(st)); return; }
   meld(st.every(s => s.bres > 0 && s.bres === st[0].bres && s.stukken === 2 && s.richels === 3), 'iedereen dezelfde bres en drie richels ' + JSON.stringify(st));
@@ -1326,12 +1326,14 @@ async function lagenProef(R){
     const LOOP = await p.evaluate(() => { world = arnMaat(nowScale()).wx(2650); ph = 0; pvh = 0; onGround = true; jump = null; return arnPlats(nowScale())[0].topH / CHAR_H; });
     await wacht(400);
     let ok = true;
-    for (const [h, k, afzet, doel] of [[0.56, null], [1.12, 'ArrowLeft', 2580, 2350], [1.68, 'ArrowRight', 2370, 2600], [LOOP, null]]){
+    for (const [h, k, afzet, doel] of [[0.56, null], [1.12, 'ArrowLeft', 2595, 2350], [1.68, 'ArrowRight', 2325, 2600], [LOOP, null]]){
+      if (spoor) await p.evaluate(() => { clearInterval(window.__si); window.__s = []; let f = 0; const r = () => { f++; const m = arnMaat(nowScale()); window.__s.push([Math.round((world - m.L) / m.k), +(ph / CHAR_H).toFixed(2), jump ? jump.phase : '-', keys.ArrowLeft ? 'L' : '', keys.ArrowRight ? 'R' : '']); window.__sr = requestAnimationFrame(r); }; cancelAnimationFrame(window.__sr); window.__t0 = performance.now(); r(); });
       if (k){ await p.keyboard.down(k); await voorbij(k, afzet, 9000); }
       await p.keyboard.down('ArrowUp');
       if (k){ await voorbij(k, doel, 9000); await p.keyboard.up(k); }
       ok = ok && await tot(p, h => onGround && Math.abs(ph / CHAR_H - h) < 0.03, h, 9000);
       await p.keyboard.up('ArrowUp'); await tot(p, () => onGround && !jump, null, 3000); await wacht(200);
+      if (spoor) console.log('spoor', r.wie, h, await p.evaluate(() => (window.__s.length / (performance.now() - window.__t0) * 1000).toFixed(0) + ' fps ' + window.__s.slice(0, 40).map(q => q.join(' ')).join(', ')));
     }
     meld(ok, r.wie + ': via de richels op de looprand (' + await p.evaluate(() => (ph / CHAR_H).toFixed(2)) + ')');
     if (shots) await p.screenshot({ path: path.join(shots, 'arena_lagen_richel_' + r.wie + '.png') });
