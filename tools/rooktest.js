@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const duur = Number(opt('--duur', 8));
-const reeksen = opt('--reeks', 'TEST_LEVELS,STOK_LEVELS,BAB_LEVELS,MUR_LEVELS,REI_LEVELS,REINA_LEVELS,STAD_LEVELS').split(',');
+const reeksen = opt('--reeks', 'TEST_LEVELS,STOK_LEVELS,VUUR_LEVELS,BAB_LEVELS,MUR_LEVELS,REI_LEVELS,REINA_LEVELS,STAD_LEVELS').split(',');
 const filter = args.find((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--'))) || '';
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png',

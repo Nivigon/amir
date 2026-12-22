@@ -1,9 +1,20 @@
 # De vuurspuwer
 
-Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een ruwe proef in de sandbox** (22-12-2026), om te
+Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een ruwe proef** (22-12-2026), om te
 voelen of hij lekker speelt voordat er echte frames komen. Nog geen naam, geen tribe, geen talents en niet in Multiplayer.
 
-Aanzetten: Sandbox, tabblad Speer en spullen, de knop **Vuurspuwer** naast die van de stokken (`sbVuur`). De stokken gaan vanzelf mee aan
+**Spelen: Test Lab, Fire Breather** (`VUUR_LEVELS`, `menuVuur`): vier keer precies dezelfde baan met dezelfde vijanden, zodat alleen
+de versie verschilt. Het levelveld `vuur: { spoor, rol }` kiest de versie (`vsSoort`, `vsRolMag`); wat verschilt staat op de kaart
+en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle vier. Verander je de baan, doe het dan in alle vier.
+
+| level | `vuur` | wat verschilt |
+| --- | --- | --- |
+| Fire 1: Popping embers | `embers`, geen rol | sprint en F legt vlammetjes die vanzelf ploffen |
+| Fire 2: Spill and light | `drank`, geen rol | drank die vertraagt, en die je zelf aansteekt |
+| Fire 3: Contact trail | `contact`, geen rol | drank die vlam vat als een vijand erin stapt |
+| Fire 4: Roll through fire | `contact`, rol | als 3, en door je eigen vuur rollen zet jezelf in vlam |
+
+De proef voor de levels: `node tools/vuurlevels_test.js [map]`. Los aanzetten kan ook: Sandbox, tabblad Speer en spullen, de knop **Vuurspuwer** naast die van de stokken (`sbVuur`). De stokken gaan vanzelf mee aan
 en uit, want de fakkel is de voorste stok met een getekende vlam op de punt. Code: de kop "de vuurspuwer", alles onder `VS`
 en `vs...`. Proefrit: `node tools/vuurspuwer_test.js [map]`.
 

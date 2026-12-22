@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 22-12-2026 | De vuurspuwer krijgt een eigen categorie in het Test Lab, Fire Breather, met een testlevel per versie (vier, op dezelfde baan) | Tom wil de versies in een level naast elkaar testen, met erbij wat het verschil is, niet in de sandbox | notities/vuurspuwer.md |
 | 22-12-2026 | Proef: de vuurspuwer rolt door zijn eigen vuur en staat dan zelf in vlam (sneller, een gratis volle Blast), met een eigen sandboxknop | Tom wil een speelstijl die lekker voelt: zo duik je je eigen vuur in in plaats van ervan weg te lopen | notities/vuurspuwer.md |
 | 22-12-2026 | De vuurspuwer krijgt een derde spoor: contactdrank, die vlam vat zodra een vijand erin stapt | Idee van Tom: zo steekt de achtervolger het zelf aan, en dat maakt het spoor wat eigener dan olie die je zelf aansteekt | notities/vuurspuwer.md |
 | 22-12-2026 | De vuurspuwer krijgt naast de embers een tweede spoor: drank die vertraagt en die je zelf aansteekt. Een knop in de sandbox wisselt | Idee van Tom; hij vindt het misschien wat voorspelbaar en wil het zelf uitproberen voor hij kiest | notities/vuurspuwer.md |
