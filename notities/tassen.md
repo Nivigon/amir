@@ -6,6 +6,9 @@ Status (20-12-2026): ingebouwd; het nieuwe tasscherm op 21-12-2026. Kop in de HT
 (sandbox: elke tas met zijn laag en kolommen, de itemvakjes 1, 2 en 3 koppelen, de uitrusting, de omzetting, de winkel, Equip, E, de knikkerzakken) en
 `node tools/mptest.js --tassen --spelers 2` (Co-op); het Duel zit in `--duel --duelwinkel`.
 
+**In voorbereiding (22-12-2026): een vijfde tas met 12 plekken** (werktitel Caravan Pack). De plaatjes staan klaar, nog niet
+gebouwd: eerst bespreekt Tom de zeldzaamheid en de drop rate. Lees `design/tas_ui/caravan_pack.md` voor je begint.
+
 ## Het tasscherm (ontwerp en bouw 21-12-2026)
 
 Tom keurde een nieuw tasscherm goed en het is gebouwd: de opengeklapte tas zelf, een bruine basistas met per tas een eigen

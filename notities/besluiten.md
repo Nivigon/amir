@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 22-12-2026 | Er komt een vijfde tas met 12 plekken in 3 rijen van 4, een stapje zeldzamer dan het Hunter's Pack en nog niet episch: blauw met een bruine flap (werktitel Caravan Pack). Hij krijgt een eigen blauwe open tas en een blauwe rol met flap, gedempt van kleur; de andere vier houden de bruine basistas. Zeldzaamheid en drop rate bespreekt Tom eerst met Claude Code, daarna pas bouwen | Tom: elke tas een stapje zeldzamer; met alleen een plat doek erachter was de inventory van de mindere tas mooier, en dat kan niet | design/tas_ui/caravan_pack.md |
 | 22-12-2026 | Andre krijgt geluid en stof uit wat er al is: voetstappen, plof, schild, zwiep, en stof bij rennen, springen en landen (het meest bij de baaslanding); geen stem | Vraag: "wat geluiden erbij die we al hebben en wat stof als hij land" | notities/andre.md |
 | 22-12-2026 | Alles wat je met Drop weggooit valt op de grond, en jij of een teamgenoot pakt het met E (kalebas, gif, de spullen van Kivuli en Shani met hun charges, Veteran's Axe, het briefje); zonder rollen | Tom: een teamgenoot moet het kunnen oppakken; eerder verdween het | notities/tassen.md |
 | 22-12-2026 | De tasknop licht bij een vondst feller en breder op: felheid 4 van 5, breedte 50 px, een puls van 1,2 s, het tasje licht mee op. Het vak in de tas blijft zacht gloeien | Tom: het mag feller; gekozen met een instelpagina op echte spelbeelden | notities/tassen.md |
