@@ -19,9 +19,16 @@ uitrusting in het paneel ernaast (`INV_UITRUST`: de tas en een leeg amuletvak). 
 (`hppotionCarry`), dan het gif (`gifCarry`), dan de spullen van Kivuli (`islotLijst`); `invGebruikt()` telt ze.
 Undo van een tas kan alleen als alles in de vorige tas past. `invVol()` is de enige check op ruimte: het oprapen van een kalebas, de winkel en de sandbox gebruiken
 hem allemaal. I of het tasje in de HUD (`#invknop`) opent hem (`invUIOpen`), het spel staat dan stil (`paused`), en
-Escape, I of Close sluit hem. Klik op een vak voor de uitleg (`INV_DING`) en de knop: Drink (`drinkHppotion(true)`,
+Escape, I of Close sluit hem. Alleen tijdens de auto-run loopt het spel door (`invLoop`, zie hieronder). Klik op een vak voor de uitleg (`INV_DING`) en de knop: Drink (`drinkHppotion(true)`,
 mag ook als het spel stilstaat) of Smear on spears (`gifSmeer`). Het tasje krijgt een groene rand zolang de speren
 gif hebben.
+
+**De tas tijdens de auto-run (22-12-2026).** Loopt de auto-run (`autoRen`) als je de tas opent, dan blijft `paused` uit en
+rent Amir door (`invLoop`); een sprint blijft ook. De tas staat dan kleiner bovenin, zonder waas (`#invui.loop`). Pijl omhoog
+springt, N, links of rechts stopt de auto-run (`invLoopToets`). `invLoopStap` (elk beeld, vanuit `autoRenStap`) kijkt wat er
+gebeurt: is de auto-run gestopt (ook door een treffer), dan staat het spel stil zoals altijd bij een open tas; ga je dood of
+komt er een ander scherm (pauze, winkel), dan gaat de tas dicht. Raap je onderweg iets op, dan blijft de keuze bij hetzelfde
+ding (`invKeusSoort`). Test: `tools/tas_autorun_test.js`.
 
 **Het gif in een slot (03-12-2026, op verzoek).** Het gif kan in een itemvakje (1, 2 of 3; tot 21-12-2026 R of T) met Put in
 quick slot, de toets of slepen (`invSlotKnop`, `islotKoppel`): dan zit het gif naast de spullen van Kivuli (`islot` bevat `'gif'`). Die toets
