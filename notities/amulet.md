@@ -142,3 +142,34 @@ soort. Alleen wacht het spel; in Co-op loopt het door. Enter, spatie, E of Escap
 
 Sandbox, rij Tas: **Ward: soort** (aan de volgende soort gebonden, teller half), **Ward wakker** (wakker met het venster).
 Proef: `node tools/amulet_gloed_test.js [map]`.
+
+## De krachten van het wakkere amulet (WARDK)
+
+Iets van het beest neem je over (Tom, 21-12-2026): klein, af en toe, geinig en niet sterk. Kop in de HTML: `// ---- de krachten
+van het wakkere amulet`. Werkt alleen wakker en in het amuletvak (`wardkSoort`). De getallen in `WARDK` zijn beginwaarden.
+
+| gebonden aan | wat | wanneer | elite of baas |
+| --- | --- | --- | --- |
+| `knock` (Moonwind Viper) | wie je raakt vliegt 1,8 Amir weg; de klap krijg je wel | 1 op 5 treffers | 1 op 10, 0,35 Amir |
+| `zwart` (Nightfang) | een zwart wolkje vergiftigt de dichtste vijand: een tik (`s.gif.eens`) | elke 20 tot 30 s gevecht | een half leven |
+| `fosfor` (Stoneglow) | wie je raakt versteent 1,5 s en de klap gaat niet door; een treffer breekt het steen | 1 op 8 treffers | 1 op 20, 0,7 s |
+| `schorpioen` | het staartje als groene geest schiet recht vooruit en steekt de dichtste vijand een keer | elke 20 tot 30 s gevecht | een half leven |
+
+- De laatste klap op een elite of baas komt nooit van het amulet (`wardkHalf`). De kansen komen uit knikkerzakken (`buitKans`,
+  zakken `wardk_*`). De klok loopt alleen met een vijand binnen `WARDK.zoek` op jouw hoogte.
+- Een projectiel of speerval heeft geen aanvaller vlakbij en doet niets (`tlog.hint`, en `wardkVer` rond gif en vogels).
+- Alles behalve het steen schiet uit de borst van de drager: `karakters/amir/borst.json` heeft per frame de plek (deel van breedte en hoogte),
+  gemeten door `tools/gen-borst.py`; `wardkBorst` rekent hem om. Zonder meting (de mik-rig, de val): 0,66 Amir boven zijn voeten.
+- Co-op: de drager trekt de kans en stuurt `{ t: 'wk', s, a, id, b, x, h }` (via de host, `MP_DOOR`); iedereen tekent het bij zijn
+  Amir. Alleen de host voert `wardkGevolg` uit. `wkSteen` gaat met de vijand mee naar de gasten.
+- Steen en wegblazen lopen via `mobTraagK(s)`, de factor op `dt` in elke vijand-update (Kovu's `kovuTraagK` zit erin). Wegblazen
+  stopt bij een kei, trede, rand of ravijn (`knockBlocked`, regel 7).
+- De staart is het staartje uit de charge-frames van de gewone schorpioen, met dezelfde maat, snelheid (`SCP_CHARGE_SPD`) en hoogte:
+  uit de borst en dan recht vooruit (Tom, 22-12-2026: "die rechte steek", geen boog). De geestkleur, het oplossen en de rook zijn
+  van Martine (`mtGeestBak`, `mtOplos`, `mtRook`), het geluid is `scatter.mp3`. De inslag volgt uit de afstand (`wardkRaakT`).
+- Verstenen heeft geen eigen effect uit de borst (Tom, 22-12-2026): het werkt als bij de fosforslang, met `playRaak`, hetzelfde
+  steen (`fosforKopie(.., 'steen')`), en aan het eind trilt hij en kleurt hij terug (`FOSFOR.waarschuw`).
+- Teksten: het venster als hij wakker wordt ("And something of the beast is yours now.") en per soort een hint in de tas
+  (`WARDK.hint`). Het vakje in de buffrij licht op. Sandbox, blok Ward: vier knoppen "Kracht: ..." maken het amulet wakker en vuren
+  hem meteen af op de dichtste vijand.
+- Proeven: `node tools/amulet_kracht_test.js [map]` en `node tools/mptest.js --wardzien --soorten bandiet`.

@@ -21,8 +21,8 @@ eenheden (`praatWolkPad`, `praatStreepPad`), geschaald op de lengte van Amir.
 - De stadswachten (`wachtWolkTeken` met `uitroep`): de wacht op de grens van de Water Court en de poortwacht van de
   arena zolang je nog niet Ready bent, en de kist op de kar van The Heist (`heistKistTeken`). Hun eigen teksten (zoals
   "Loot the chest" of "The arena is calling") blijven hun gewone wolkje.
-- De poortwacht aan het eind van een stad (`wachtPoortTeken`, rol `poort`): dichtbij "[E] Talk". Staat Bibi Shani
-  dichter bij je dan hij, dan krijgt zij het.
+- De poortwacht aan het eind van een stad (`wachtPoortTeken`, rol `poort`): dichtbij "[E] Talk", als hij aan de beurt
+  is (`praatDoel`, hieronder).
 - Bibi Shani (`shaniTeken`): dichtbij "[E] Talk" boven haar naambordje, of "[E] Trade" zolang je bij haar iets kunt
   kopen (`shaniHandel`); wat ze zegt blijft in `kivWolk`, net als het wolkje boven haar deur (`shaniDeurTeken`).
 
@@ -44,6 +44,22 @@ Iets oprapen (Tom, 20-12-2026): het Hunter's Pack op de grond krijgt "[E] Pick u
 als jij het kunt pakken (`tasKanVinden`); zie `notities/tassen.md`.
 
 Martine (`mtNaTeken`, alleen de designer) heeft nog haar eigen "Press E" in `kivWolk`.
+
+## Wie krijgt E als ze over elkaar staan
+
+Tom, 21-12-2026: op de markt van The Raid pakte E soms de dadelverkoper in plaats van de wacht. `eDruk` ging een vaste
+rij af en daarin stonden de dadelverkoper, Bibi Shani en Kivuli voor de wachten. Nu beslist `praatDoel()` (bij `eDruk`):
+
+1. Een gesprek dat al loopt gaat voor: het menu van de wacht (`patKeus`), een open "Are you ready?" (`wcVraag`,
+   `arnPoortVraag`). Iemand die langsloopt neemt E dan niet over.
+2. Anders wie het dichtst bij je staat; bij gelijk de wacht.
+3. Wie alleen iets zegt en niets voor je doet, de dadelverkoper (`jasE`), komt helemaal achteraan: ook na een deur, een
+   trap of een speer die je kunt pakken.
+
+De wolkjes vragen het ook aan `praatDoel`: "[E] Talk", "[E] Trade" en "Press E" staan alleen boven wie E echt krijgt. Een
+nieuwe NPC met een functie zet je in de lijst van `praatDoel` en in `praatDoelE`; levend decor met alleen een praatje komt
+naast `jasE`. De arenameester en Martine staan er niet in: daar staat verder niemand om aan te spreken. Test:
+`node tools/mptest.js --patrouille --spelers 2`.
 
 ## Het praatkeuzemenu
 
