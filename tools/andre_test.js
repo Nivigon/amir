@@ -75,27 +75,37 @@ const srv = http.createServer((q, r) => {
   const na = await st();
   const verwacht = await p.evaluate(() => -194.8 * CHAR_H * nowScale() * ANDRE.tall / ANDRE.fig);
   meld(Math.abs((na.x - a.x) - verwacht) < 3, 'duw: vooruit met rootX (' + (na.x - a.x).toFixed(1) + ' px, verwacht ' + verwacht.toFixed(1) + ')');
-  // sprong kort
-  await p.keyboard.press(' ');
-  meld((await st()).anim === 'sprA', 'spatie kort: sprA');
-  meld(await tot(() => andreS.y > 0.3, 6000), 'hij komt los van de grond'); await foto('10_sprA_lucht');
-  meld(await tot(() => andreS.anim === 'sprL', 6000), 'landing: sprL'); await foto('11_sprL');
-  meld(await tot(() => andreS.anim === 'sprO', 6000), 'dan sprO');
-  meld(await tot(() => andreS.anim === 'gvrij', 6000), 'dan gvrij');
-  // sprong lang
-  await p.keyboard.down(' '); await wacht(400); await p.keyboard.up(' ');
-  meld((await st()).anim === 'sprH', 'spatie vast: sprH');
-  let hoog = 0; const t0 = Date.now();
-  while (Date.now() - t0 < 6000){ const s = await st(); hoog = Math.max(hoog, s.y); if (s.anim === 'sprL') break; await wacht(30); }
-  meld(hoog > 0.9, 'de hoge sprong gaat hoger (' + hoog.toFixed(2) + ' Amir)');
-  await tot(() => andreS.anim === 'gvrij', 8000);
+  // de sprong: snel los na de toets, geen beeld dat blijft hangen, en kort weer klaar
+  const spring = async (vast, naam) => {
+    await p.evaluate(() => { window._spr = []; const t0 = performance.now(); let g = 0; (function m(){ if (g++ > 600 || !andreS) return;
+      _spr.push({ t: performance.now() - t0, a: andreS.anim, fr: andreS.fr, y: andreS.y, bezig: !!andreS.spr, fase: andreS.spr && andreS.spr.fase }); requestAnimationFrame(m); })(); });
+    if (vast){ await p.keyboard.down(' '); await tot(() => andreS.lucht, 5000); await p.keyboard.up(' '); } else await p.keyboard.press(' ');
+    await tot(() => andreS.lucht && andreS.y > 0.4, 5000); await foto(naam + '_lucht');
+    await tot(() => andreS.spr && andreS.spr.fase === 'land', 5000); await foto(naam + '_land');
+    await tot(() => !andreS.spr, 6000);
+    return p.evaluate(() => { const L = _spr, b = L.find(q => q.bezig).t, los = L.find(q => q.fase === 'lucht').t, land = L.find(q => q.fase === 'land').t, eind = L.find(q => q.t > land && !q.bezig).t;
+      return { afzet: Math.round(los - b), vlucht: Math.round(land - los), landing: Math.round(eind - land), hoog: Math.max(...L.map(q => q.y)), anims: [...new Set(L.filter(q => q.bezig).map(q => q.a))].join(' ') }; });
+  };
+  const sprMeld = (r, naam, max) => meld(r.afzet < max && r.landing < 1100, naam + ': los na ' + r.afzet + ' ms, vlucht ' + r.vlucht + ', landing ' + r.landing + ', hoogte ' + r.hoog.toFixed(2) + ' (' + r.anims + ')');
+  sprMeld(await spring(false, '10_laag'), 'sprong kort', 420);
+  meld((await st()).anim === 'gvrij', 'na de sprong: gvrij');
+  const hs = await spring(true, '11_hoog');
+  sprMeld(hs, 'sprong lang', 700); meld(hs.hoog > 0.9, 'de hoge sprong gaat hoger');
   // Q terug: pak achterstevoren naar idle
   await p.keyboard.press('q');
   meld((await st()).anim === 'pak' && (await st()).rev, 'Q in gevecht: pak achterstevoren');
   meld(await tot(() => andreS.anim === 'idle' && !andreS.armed, 10000), 'terug naar idle');
-  // sprong buiten gevecht landt in de vechthouding
-  await p.keyboard.press(' ');
-  meld(await tot(() => andreS.anim === 'gvrij' && andreS.armed, 12000), 'sprong buiten gevecht landt in gvrij');
+  // springen zonder de wapens te pakken: ze blijven op de rug en hij landt in idle
+  for (const [vast, naam, max] of [[false, '12_rug_laag', 420], [true, '12_rug_hoog', 700]]){
+    const r = await spring(vast, naam);
+    sprMeld(r, 'sprong met de wapens op de rug', max);
+    meld(r.anims === 'sprV' && (await st()).anim === 'idle' && !(await st()).armed, 'de wapens blijven op de rug, landen in idle');
+  }
+  await p.keyboard.down('ArrowLeft'); await p.keyboard.down('Shift'); await wacht(200);
+  await spring(false, '13_ren_sprong');
+  meld((await st()).anim === 'ren', 'springen uit het rennen: na de landing rent hij door');
+  await p.keyboard.up('Shift'); await p.keyboard.up('ArrowLeft'); await wacht(100);
+  await p.keyboard.press('q'); await tot(() => andreS.anim === 'gvrij', 8000);
   // testhulp
   await p.keyboard.press('h'); await p.keyboard.press('p');
   const f1 = (await st()).fr; await wacht(400);

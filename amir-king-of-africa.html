@@ -56462,9 +56462,30 @@ const ANDRE = {
   fig: 410,             // zool tot kruin in de frames (idle_00: voeten op ground 568, kruin rond 158)
   v: { loop: 0.95, ren: 2.4, renA: 2.2, lucht: 1.6 },   // looptempo in Amir per seconde (lucht: sturen tijdens een sprong)
   g: 7.5,               // zwaartekracht van de sprong, Amir per s^2
-  hoog: { sprA: 0.6, sprH: 1.1 },   // hoe hoog de sprong gaat, in Amir
-  tik: 170,             // ms: spatie langer vast dan dit is de hoge sprong (sprH)
-  lucht: 3,             // de laatste zoveel frames van de afzet zijn de lucht
+  hoog: { laag: 0.6, hoog: 1.1 },   // hoe hoog de sprong gaat, in Amir
+  // de sprong als lijsten van [animatie, frame, ms]. in: inzakken (laat je spatie los voor `tik`, dan is het de lage
+  // sprong), diep: verder inzakken voor de hoge, uit: strekken tot hij loskomt. op en neer: de lucht, zonder ms, want de
+  // boog bepaalt het beeld (neer begint op `top` van de vlucht). Landen: licht (laag, of als je doorloopt), of zwaar (hoog
+  // en stil: de baaslanding op het schild). wapens: in de hand; rug: buiten gevecht, de wapens blijven op de rug (sprV)
+  tik: 170, top: 0.58, kruin: 155, laag: 0.25,   // kruin: de kruin in de lucht (framepixels); laag: tot deze hoogte (Amir) schuift het beeld van voeten naar kruin
+  sprong: {
+    wapens: {
+      in: [['sprH', 1, 50], ['sprH', 2, 60], ['sprH', 3, 60]], diep: [['sprH', 4, 70], ['sprH', 5, 60], ['sprH', 6, 60]],
+      uit: [['sprH', 7, 35], ['sprH', 8, 35], ['sprH', 9, 35]],
+      op: [['sprA', 7], ['sprA', 8], ['sprA', 9], ['sprA', 10], ['sprA', 11], ['sprA', 12], ['sprA', 13], ['sprA', 14]],
+      neer: [['sprL', 0], ['sprL', 1], ['sprL', 2], ['sprL', 3], ['sprL', 4], ['sprL', 5]],
+      licht: [['sprL', 6, 50], ['sprO', 4, 60], ['sprO', 6, 60], ['sprO', 8, 60], ['sprO', 10, 60]],
+      zwaar: [['sprL', 6, 45], ['sprL', 7, 50], ['sprL', 8, 70], ['sprL', 9, 90], ['sprL', 10, 160], ['sprO', 0, 60], ['sprO', 1, 50],
+        ['sprO', 2, 50], ['sprO', 3, 50], ['sprO', 5, 50], ['sprO', 7, 50], ['sprO', 9, 50], ['sprO', 11, 50]]
+    },
+    rug: {
+      in: [['sprV', 0, 50], ['sprV', 1, 120]], diep: [['sprV', 2, 190]], uit: [['sprV', 3, 35], ['sprV', 4, 35], ['sprV', 5, 35]],
+      op: [['sprV', 6], ['sprV', 7], ['sprV', 8], ['sprV', 9], ['sprV', 10], ['sprV', 11]],
+      neer: [['sprV', 10], ['sprV', 9], ['sprV', 8], ['sprV', 7], ['sprV', 6]],
+      licht: [['sprV', 4, 35], ['sprV', 3, 50], ['sprV', 1, 60], ['sprV', 0, 60]],
+      zwaar: [['sprV', 4, 30], ['sprV', 3, 40], ['sprV', 2, 110], ['sprV', 1, 60], ['sprV', 0, 70]]
+    }
+  },
   tempos: [0.25, 0.5, 0.75, 1, 1.5, 2],
   lussen: ['idle', 'loop', 'ren', 'gvrij', 'renA']
 };
@@ -56559,10 +56580,6 @@ function andreLus(){ return ANDRE.lussen.includes(andreS.anim); }
 // een frame verder; aan het eind van een animatie de overgang
 function andreVolgende(){
   const s = andreS, F = andreFrames(s.anim), n = F.length;
-  if (s.anim === 'sprA' || s.anim === 'sprH'){
-    if (s.fr < n - 1){ s.fr++; if (s.fr === n - ANDRE.lucht && !s.lucht) andreAfzet(); }
-    return;                                       // het laatste frame blijft staan tot de landing
-  }
   if (s.rev){ if (s.fr > 0){ s.fr--; return; } }
   else if (s.fr < n - 1){ s.fr++; return; }
   if (andreLus()){ s.fr = 0; return; }
@@ -56572,13 +56589,54 @@ function andreKlaarMet(a){
   const s = andreS;
   if (a === 'pak'){ s.armed = !s.rev; andreZet(s.armed ? 'gvrij' : 'idle'); return; }
   if (a === 'duw'){ s.x += s.off; s.off = 0; }   // de duw is af: de verschuiving hoort nu bij zijn plek
-  if (a === 'sprL'){ andreZet('sprO'); return; }
-  s.armed = true; andreZet('gvrij');              // na elke actie (en na een sprong, ook van buiten gevecht) de vechthouding
+  s.armed = true; andreZet('gvrij');              // na elke actie de vechthouding
 }
-// het moment dat hij loskomt: de eerste van de laatste drie frames van de afzet
-function andreAfzet(){
-  const s = andreS, h = ANDRE.hoog[s.anim] || 0.6;   // y en vy in Amir
-  s.lucht = true; s.vy = Math.sqrt(2 * ANDRE.g * h); s.y = 0;
+// de sprong (ANDRE.sprong): af (inzakken en strekken op de grond), lucht (de boog kiest het beeld) en land. `spr` is de
+// sprong die loopt, `lijst` de beelden van de fase; `anim` en `fr` volgen, zodat tekenen en het label gewoon werken
+function andreSpring(){
+  const s = andreS, P = ANDRE.sprong[s.armed ? 'wapens' : 'rug'];
+  s.spr = { P, fase: 'in', lijst: P.in, i: 0, tik: 0, los: false, hoog: false, T: 1, tl: 0 }; s.t = 0; andreSprBeeld();
+}
+function andreSprBeeld(){ const s = andreS, b = s.spr.lijst[s.spr.i]; s.anim = b[0]; s.fr = b[1]; s.rev = false; }
+function andreSprFase(fase, lijst){ const p = andreS.spr; p.fase = fase; p.lijst = lijst; p.i = 0; andreSprBeeld(); }
+function andreSprong(d, dir){
+  const s = andreS, p = s.spr;
+  if (p.fase === 'in'){ p.tik += d * 1000; if (!s.held.spatie && p.tik < ANDRE.tik) p.los = true; }
+  if (p.fase === 'lucht'){
+    p.tl += d; s.vy -= ANDRE.g * d; s.y += s.vy * d;
+    const u = p.tl / p.T, P = p.P, op = u < ANDRE.top;
+    if (s.y <= 0 && s.vy < 0){                     // de landing: doorlopen met een pijl, anders licht of zwaar
+      s.y = 0; s.vy = 0; s.lucht = false; s.t = 0; andreSprFase('land', p.hoog && !dir ? P.zwaar : P.licht); return;
+    }
+    p.lijst = op ? P.op : P.neer;
+    const v = op ? u / ANDRE.top * 1.3 : (u - ANDRE.top) / (1 - ANDRE.top);   // 1,3: iets voor de top is hij al ingetrokken
+    p.i = Math.max(0, Math.min(p.lijst.length - 1, Math.floor(v * p.lijst.length))); andreSprBeeld(); return;
+  }
+  if (p.fase === 'land' && dir && p.i >= 2){ andreSprKlaar(); return; }   // doorlopen: niet wachten tot hij helemaal staat
+  s.t += d * 1000;
+  for (let i = 0; i < 64 && s.spr === p && p.fase !== 'lucht' && s.t >= p.lijst[p.i][2]; i++){
+    s.t -= p.lijst[p.i][2];
+    if (p.fase === 'in' && p.los) andreSprFase('uit', p.P.uit);
+    else if (p.i < p.lijst.length - 1){ p.i++; andreSprBeeld(); }
+    else if (p.fase === 'in'){ p.hoog = !!s.held.spatie; andreSprFase(p.hoog ? 'diep' : 'uit', p.hoog ? p.P.diep : p.P.uit); }
+    else if (p.fase === 'diep') andreSprFase('uit', p.P.uit);
+    else if (p.fase === 'uit'){                    // hij komt los: y en vy in Amir, T hoe lang de vlucht duurt
+      s.lucht = true; s.y = 0; s.vy = Math.sqrt(2 * ANDRE.g * ANDRE.hoog[p.hoog ? 'hoog' : 'laag']);
+      p.T = 2 * s.vy / ANDRE.g; p.tl = 0; s.t = 0; andreSprFase('lucht', p.P.op);
+    }
+    else andreSprKlaar();
+  }
+}
+function andreSprKlaar(){ const s = andreS; s.spr = null; andreZet(s.armed ? 'gvrij' : 'idle'); }
+// waar het beeld in de lucht hoort, in framepixels [x, y]: vlak boven de grond met de voeten op de boog, hoger met de kruin,
+// zodat het lijf de boog volgt en de benen intrekken (de tekeningen staan zelf al op verschillende hoogtes)
+function andreSprOff(){
+  const s = andreS, F = andreFrames(s.anim)[s.fr];
+  if (!s.lucht || !F.kruin) return null;
+  const w = Math.min(1, s.y / ANDRE.laag), v = andreData.ground - F.voet, k = Math.min(v, ANDRE.kruin - F.kruin[1]);
+  // sprL is iets verder naar rechts getekend dan het laatste beeld van de sprong omhoog: geleidelijk rechttrekken
+  const x = s.anim === 'sprL' ? (andreFrames('sprA')[14].kruin[0] - andreFrames('sprL')[0].kruin[0]) * (1 - s.fr / 6) : 0;
+  return [x, v + (k - v) * w];
 }
 // de verschuiving van de schildduw: rootX is de afstand vanaf het begin, in framepixels (negatief is naar voren, links)
 function andreDuwOff(scale){
@@ -56602,23 +56660,18 @@ function andreStap(dt){
     if (dir) s.face = dir;
     if (dir) s.x += dir * ANDRE.v[want] * A * d;
   }
-  // de sprong: kort tikken is sprA, langer vasthouden in het eerste frame wordt sprH
-  if (s.anim === 'sprA' && s.fr === 0 && s.spr && s.held.spatie && !s.lucht){
-    s.spr.t += d * 1000;
-    if (s.spr.t >= ANDRE.tik){ const t = s.t; andreZet('sprH'); s.t = t; s.spr = null; }
-  }
-  if (s.lucht){
-    if (dir){ s.face = dir; s.x += dir * ANDRE.v.lucht * A * d; }
-    s.vy -= ANDRE.g * d; s.y += s.vy * d;
-    if (s.y <= 0 && s.vy < 0){ s.y = 0; s.vy = 0; s.lucht = false; s.spr = null; andreZet('sprL'); }
-  }
+  // de sprong: eigen klok; in de afzet houdt hij een deel van zijn vaart, in de lucht stuur je
+  if (s.spr){
+    if (dir && s.spr.fase !== 'land'){ s.face = dir; s.x += dir * ANDRE.v.lucht * (s.lucht ? 1 : 0.6) * A * d; }
+    andreSprong(d, dir);
+  } else {
   // de klok van de animatie: elk frame zijn eigen ms
   s.t += d * 1000;
   for (let i = 0; i < 64; i++){
     const F = andreFrames(s.anim), ms = F[s.fr].ms || 100;
     if (s.t < ms) break;
-    if ((s.anim === 'sprA' || s.anim === 'sprH') && s.fr === F.length - 1){ s.t = ms; break; }   // in de lucht: het laatste frame vasthouden
     s.t -= ms; andreVolgende();
+  }
   }
   s.off = andreDuwOff(scale);
   world = s.x + s.off; facing = s.face;          // Amir (onzichtbaar) en de camera volgen Andre
@@ -56640,12 +56693,12 @@ function andreToets(e){
   if (e.repeat) return;
   const k = e.key.toLowerCase();
   if (k === 'p'){ s.pauze = !s.pauze; return; }
-  if (k === '.'){ if (s.pauze){ s.t = 0; andreVolgende(); s.off = andreDuwOff(nowScale()); world = s.x + s.off; } return; }
+  if (k === '.'){ if (s.pauze){ s.t = 0; if (s.spr) andreSprong(1 / 24, 0); else andreVolgende(); s.off = andreDuwOff(nowScale()); world = s.x + s.off; } return; }
   if (k === '[' || k === ']'){ s.tempo = Math.max(0, Math.min(ANDRE.tempos.length - 1, s.tempo + (k === '[' ? -1 : 1))); flashHint('Andre ' + ANDRE.tempos[s.tempo] + 'x'); return; }
   if (k === 'h'){ s.label = !s.label; return; }
   if (s.pauze || !andreLus()) return;            // tijdens een actie, een sprong of de pauze geen nieuwe actie
   if (k === 'q'){ if (s.armed) andreZet('pak', true); else andreZet('pak'); return; }
-  if (naam === 'spatie'){ andreZet('sprA'); s.spr = { t: 0 }; s.lucht = false; return; }
+  if (naam === 'spatie'){ s.lucht = false; andreSpring(); return; }
   if (!s.armed) return;
   const actie = { '1': 'hit', '2': 'duw', '3': 'bangB', '4': 'brul' }[k];
   if (actie){ andreZet(actie); s.off = 0; }
@@ -56663,7 +56716,8 @@ function andreTeken(groundY, scale, cx){
   const D = andreData, A = CHAR_H * scale, k = A * ANDRE.tall / ANDRE.fig;
   const nx = cx + (s.x + s.off - world), vloer = groundY - ph * scale;   // ph: de vloer onder Amir, die op dezelfde plek staat
   const voet = vloer - s.y * A;
-  const lift = (F.liftY || 0) * k;               // het lijf zat in dit frame zoveel omlaag in het plaatje: weer optillen
+  const so = andreSprOff();                      // in de lucht: het beeld op de boog leggen
+  const lift = so ? -so[1] * k : 0, sx = so ? so[0] * k : 0;
   // de schaduw: een zachte vlek onder hem, kleiner en lichter in de lucht
   const sk = Math.max(0.3, 1 - s.y * 0.8);
   ctx.save(); ctx.globalAlpha *= 0.55 * sk;
@@ -56673,11 +56727,11 @@ function andreTeken(groundY, scale, cx){
   ctx.beginPath(); ctx.arc(nx, vloer, 0.4 * A * sk, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   ctx.save(); ctx.translate(nx, voet - lift);
   if (s.face > 0) ctx.scale(-1, 1);              // de frames kijken naar links
-  ctx.drawImage(im, -D.ax * k, -D.ground * k, D.w * k, D.h * k);
+  ctx.drawImage(im, -D.ax * k + sx, -D.ground * k, D.w * k, D.h * k);
   ctx.restore();
   if (s.label){
     const n = andreFrames(s.anim).length, txt = s.anim + (s.rev ? ' (rev)' : '') + '  ' + s.fr + '/' + (n - 1) + '  ' + (F.ms || 0) + ' ms' +
-      (F.rootX ? '  rootX ' + F.rootX : '') + (F.liftY ? '  liftY ' + F.liftY : '') + '  ' + ANDRE.tempos[s.tempo] + 'x' + (s.pauze ? '  PAUSED' : '');
+      (F.rootX ? '  rootX ' + F.rootX : '') + (s.lucht ? '  y ' + s.y.toFixed(2) : '') + '  ' + ANDRE.tempos[s.tempo] + 'x' + (s.pauze ? '  PAUSED' : '');
     ctx.save(); ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center';
     const ty = voet - lift - A * ANDRE.tall - 14, tw = ctx.measureText(txt).width + 12;
     ctx.fillStyle = 'rgba(20,14,8,0.75)'; ctx.fillRect(nx - tw / 2, ty - 15, tw, 20);
