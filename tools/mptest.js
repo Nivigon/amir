@@ -1382,6 +1382,10 @@ async function wcProef(R){
 async function lagenProef(R){
   const H = R[0], G = R[1], aan = args.includes('--lagen'), spoor = args.includes('--spoor');
   const st = []; for (const r of R) st.push(await r.page.evaluate(() => ({ bres: arnBresNu, stukken: arnPlats(nowScale()).length, richels: (level.opblokken || []).filter(b => b.richel).length })));
+  for (const r of R){                                // de vloer tot de onderrand van het scherm (arnZak)
+    const o = await r.page.evaluate(() => ({ zoom: viewZoom(), over: H - (H * 0.82 + camY + H * 0.18 * viewZoom()) }));
+    meld(o.over < 1, r.wie + ': geen kale rand onder de arenavloer ' + JSON.stringify(o));
+  }
   if (!aan){ meld(st.every(s => s.bres === 0 && s.stukken === 1 && s.richels === 0), 'zonder het vinkje: geen bres en geen richels ' + JSON.stringify(st)); return; }
   meld(st.every(s => s.bres > 0 && s.bres === st[0].bres && s.stukken === 2 && s.richels === 3), 'iedereen dezelfde bres en drie richels ' + JSON.stringify(st));
   for (const r of R) meld(await tot(r.page, () => imgReady(arnImgs[arnMeta.bressen[arnBresNu].vol[0]]) && imgReady(arnImgs[arnMeta.bresVolk[0]]) && imgReady(opblokImgs.richel), null, 8000), r.wie + ': de lagen zijn geladen');
@@ -1513,6 +1517,7 @@ async function arenaProef(R){
   for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'terug', null, 4000), r.wie + ': Ready bij de guard, terug naar Ishmul');
   for (const r of R) await r.page.evaluate(() => { world = -1000; ph = terrainH(world); });
   meld(await tot(H.page, () => !pvp.coop.wc && (pvp.coop.fase === 'wacht' || pvp.coop.fase === 'golf'), null, 6000), 'terug in Ishmul: de pauze naar de volgende ronde (' + await H.page.evaluate(() => pvp.coop.fase) + ')');
+  meld(await tot(H.page, () => !arnZakNu && Math.abs(camY) < 1, null, 4000), 'en de camera staat weer op de gewone hoogte');
   meld(await H.page.evaluate(() => !amPub.bron), 'het publiek is stil buiten de arena');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }

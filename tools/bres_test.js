@@ -39,6 +39,10 @@ const srv = http.createServer((q, r) => {
   const LOOP = await p.evaluate(() => arnPlats(nowScale())[0].topH / CHAR_H);
 
   if (wil('klim')){
+    // de vloer loopt tot de onderrand (arnZak): geen kale rand, bij elke zoom van de camera
+    await zet(1900, 0); await wacht(2500);
+    const rand = await p.evaluate(() => ({ zoom: viewZoom(), camY, over: H - (H * 0.82 + camY + H * 0.18 * viewZoom()) }));
+    meld(rand.zoom < 1 && Math.abs(rand.over) < 1, 'de vloer sluit aan op de onderrand van het scherm ' + JSON.stringify(rand)); await foto('onderrand');
     meld(await knop('bresknop') === 'Breach: off' && await knop('puinknop') === 'Rubble: on', 'de knoppen staan er: ' + await knop('bresknop') + ', ' + await knop('puinknop'));
     meld(await p.evaluate(() => arnPlats(nowScale()).length === 1), 'zonder bres is de looprand heel');
     // omhoog: elke stap loopt naar de afzet en springt met de richting vast tot boven het doel
