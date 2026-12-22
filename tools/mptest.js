@@ -1745,7 +1745,7 @@ async function tassenProef(R){
   meld(undo.tas === 2 && undo.max === 6 && undo.goud === 135, G.wie + ': Undo, terug naar de Ochre Pouch ' + JSON.stringify(undo));
   meld(await H.page.evaluate(() => invMax() === 2 && !pvp.coop.koop.tas), H.wie + ': de host heeft er niets van (ieder zijn eigen tas)');
   // het pack op de grond: de host legt het (zoals na een kill), de gast ziet het en pakt het met E (de host beslist)
-  const x = await H.page.evaluate(() => { const x = Math.round(world); losTasLeg(x, Math.round(ph)); return x; });
+  const x = await H.page.evaluate(() => { const x = Math.round(world); losTasLeg(x, Math.round(ph), { tas: 4 }); return x; });
   meld(await tot(G.page, () => losTassen.length === 1, null, 4000), G.wie + ': ziet het Hunter\'s Pack op de grond (ltas)');
   const pak = await G.page.evaluate(x => { world = losTassen[0].x; ph = losTassen[0].h; return losTasE(); }, x);
   meld(pak && await tot(G.page, () => buitHeb('tas') && /tas/.test(invLijst().join()), null, 4000), G.wie + ': E pakt het via de host, het zit in zijn tas');
@@ -1778,7 +1778,7 @@ async function tassenProef(R){
   for (const r of R) await r.page.evaluate(w => { pvp.spelers.forEach((p, i) => { pvp.wapen[p] = w[i]; }); buitZet('bijl', false); buitZet('brief', false); losTassen.length = 0; islotTas = {}; hppotionCarry = 0; gifCarry = 0; invHud(); }, wapD);
   // tegelijk E: alleen een krijgt het. De gast heeft er al een in zijn tas, dus eerst Drop (weer op de grond)
   await G.page.evaluate(() => { buitZet('tas', false); invHud(); });
-  await H.page.evaluate(() => { const x = Math.round(world); losTasLeg(x, Math.round(ph)); });
+  await H.page.evaluate(() => { const x = Math.round(world); losTasLeg(x, Math.round(ph), { tas: 4 }); });
   meld(await tot(G.page, () => losTassen.length === 1, null, 4000), G.wie + ': ziet het tweede pack');
   await Promise.all([G.page.evaluate(() => { world = losTassen[0].x; ph = losTassen[0].h; losTasE(); }),
                      H.page.evaluate(() => { world = losTassen[0].x; ph = losTassen[0].h; losTasE(); })]);
@@ -1787,8 +1787,10 @@ async function tassenProef(R){
   meld(tegelijk.filter(Boolean).length === 1, 'tegelijk E: precies een krijgt het pack ' + JSON.stringify(tegelijk));
   await H.page.evaluate(() => { buitZet('tas', false); invHud(); });
   await G.page.evaluate(() => { if (!buitHeb('tas')) buitZet('tas'); });
-  const eq = await G.page.evaluate(() => { tasEquip(); return { tas: pvp.coop.koop.tas, max: invMax(), heb: buitHeb('tas') }; });
+  const eq = await G.page.evaluate(() => { tasEquip(4); return { tas: pvp.coop.koop.tas, max: invMax(), heb: buitHeb('tas') }; });
   meld(eq.tas === 4 && eq.max === 10 && !eq.heb, G.wie + ': Equip, 10 plekken ' + JSON.stringify(eq));
+  // de zakken van het Caravan Pack op mis, zodat ze de proeven van het Hunter's Pack niet storen
+  await H.page.evaluate(() => { buitZakken.tasMens_5 = Array(50).fill(false); for (const p of pvp.spelers) buitZakken['tasKar' + p + '_5'] = Array(50).fill(false); });
   // de kar: een pack per ronde. Alleen de zak van de host is raak: hij vindt het; daarna trekt niemand meer deze ronde
   await H.page.evaluate(() => { pvp.coop.tasRonde = null; buitZakken['tasKar' + pvp.mij] = [true]; for (const p of pvp.spelers) if (p !== pvp.mij) buitZakken['tasKar' + p] = [false]; tasKarTrek(); });
   meld(await H.page.evaluate(() => buitHeb('tas')), H.wie + ': vond het Hunter\'s Pack in de kar');
@@ -1799,15 +1801,34 @@ async function tassenProef(R){
   await H.page.evaluate(() => { pvp.coop.tasRonde = null; buitZakken['tasKar' + pvp.mij] = [false]; for (const p of pvp.spelers) if (p !== pvp.mij) buitZakken['tasKar' + p] = [true]; tasKarTrek(); });
   meld(await tot(G.page, g0 => pvp.coop.goud > g0, g0, 4000), G.wie + ': had het al, kreeg goud uit de kar (' + await G.page.evaluate(() => pvp.coop.goud) + ')');
   // heeft iedereen er een, dan valt er geen meer (tasNodig): de gast meldde het de host met 'tasHeb'
-  meld(await tot(H.page, () => !!(pvp.coop.tasHeb && pvp.spelers.every(p => p === pvp.mij || pvp.coop.tasHeb[p])), null, 8000), H.wie + ': weet dat de gast het pack al heeft (tasHeb)');
-  meld(await H.page.evaluate(() => tasNodig()), H.wie + ': zelf nog zonder, dus het kan nog vallen (tasNodig)');
+  meld(await tot(H.page, () => !!(pvp.coop.tasHeb && pvp.spelers.every(p => p === pvp.mij || pvp.coop.tasHeb[p] === 4)), null, 8000), H.wie + ': weet dat de gast het pack al heeft (tasHeb)');
+  meld(await H.page.evaluate(() => tasNodig(4)), H.wie + ': zelf nog zonder, dus het kan nog vallen (tasNodig)');
   const g1 = await G.page.evaluate(() => pvp.coop.goud);
   const alle = await H.page.evaluate(() => { buitZet('tas'); pvp.coop.tasRonde = null; for (const p of pvp.spelers) buitZakken['tasKar' + p] = [true];
     buitZakken.tasMens = [true]; tasKarTrek(); tasMensTrek({ x: world, base: ph, mpSoort: 'bandiet' });
-    return { nodig: tasNodig(), ronde: pvp.coop.tasRonde, grond: losTassen.length, zak: buitZakken.tasMens.length }; });
+    return { nodig: tasNodig(4), ronde: pvp.coop.tasRonde, grond: losTassen.length, zak: buitZakken.tasMens.length }; });
   await wacht(1000);
   meld(!alle.nodig && alle.ronde === null && !alle.grond && alle.zak === 1 && await G.page.evaluate(g1 => pvp.coop.goud === g1, g1),
        'iedereen heeft het: geen pack uit de kar of van een mens, de zak blijft dicht ' + JSON.stringify(alle));
+  // het Caravan Pack (TASSEN[5]): valt nog als iedereen het Hunter's Pack heeft, gaat voor het Hunter's Pack, en deelt de limiet per ronde
+  const cp = await H.page.evaluate(() => { pvp.coop.tasRonde = null; buitZakken.tasMens_5 = [true]; buitZakken.tasMens = [true];
+    const o = { x: Math.round(world), base: Math.round(ph), mpSoort: 'bandiet' }; tasMensTrek(o); const een = losTassen.map(t => t.d); buitZakken.tasMens_5 = [true]; tasMensTrek(o);
+    return { een, na: losTassen.length }; });
+  meld(cp.een.length === 1 && cp.een[0].tas === 5 && cp.na === 1, H.wie + ': een Caravan Pack uit een kill, dezelfde ronde geen tweede tas ' + JSON.stringify(cp));
+  meld(await tot(G.page, () => losTassen.length === 1 && losTassen[0].d.tas === 5, null, 4000), G.wie + ': ziet het Caravan Pack op de grond');
+  await G.page.evaluate(() => { world = losTassen[0].x; ph = losTassen[0].h; losTasE(); });
+  meld(await tot(G.page, () => buitHeb('tas5') && !losTassen.length, null, 4000), G.wie + ': pakt het via de host');
+  // Equip: het gedragen Hunter's Pack ligt dan op de grond, bij allebei
+  const cq = await G.page.evaluate(() => { tasEquip(5); return { tas: pvp.coop.koop.tas, max: invMax(), grond: losTassen.map(t => t.d.tas), niet: losTasNiet(losTassen[0]) }; });
+  meld(cq.tas === 5 && cq.max === 12 && cq.grond.join() === '4' && /bigger bag/.test(cq.niet), G.wie + ": Equip, 12 plekken, het Hunter's Pack op de grond " + JSON.stringify(cq));
+  meld(await tot(H.page, () => losTassen.length === 1 && losTassen[0].d.tas === 4, null, 4000), H.wie + ": ziet het Hunter's Pack van de gast liggen");
+  await H.page.evaluate(() => { buitZet('tas', false); world = losTassen[0].x; ph = losTassen[0].h; losTasE(); });
+  meld(await H.page.evaluate(() => buitHeb('tas')) && await tot(G.page, () => !losTassen.length, null, 4000), H.wie + ': raapt het op, bij de gast weg');
+  meld(await tot(H.page, () => pvp.spelers.every(p => p === pvp.mij || pvp.coop.tasHeb[p] === 5) && !tasNodig(4) && tasNodig(5), null, 8000), H.wie + ": de gast telt mee voor het Hunter's Pack, het Caravan Pack kan nog vallen");
+  // uit de kar: de gast heeft het Caravan Pack al, dus 100 goud
+  const g2 = await G.page.evaluate(() => pvp.coop.goud);
+  await H.page.evaluate(() => { pvp.coop.tasRonde = null; for (const p of pvp.spelers) buitZakken['tasKar' + p + '_5'] = [p !== pvp.mij]; tasKarTrek(); });
+  meld(await tot(G.page, g => pvp.coop.goud === g + 100, g2, 4000), G.wie + ': een tweede Caravan Pack uit de kar is 100 goud');
   // het amulet (WARD): de host trekt het uit een menselijke kill (de zak raak), het valt op de grond, de gast pakt het via de host
   const am = await H.page.evaluate(() => { pvp.coop.wardRonde = null; buitZakken.wardMens = [true]; buitZakken.wardSoort = ['schorpioen'];
     const o = { x: Math.round(world), base: Math.round(ph), mpSoort: 'bandiet' }; wardMensTrek(o); const t = losTassen.find(t => t.d && t.d.ward); return t ? t.d.ward : null; });

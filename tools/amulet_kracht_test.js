@@ -66,6 +66,12 @@ const srv = http.createServer((q, r) => {
   await zet('schorpioen'); await kracht(); await schiet('staart', [0.02, 0.08, 0.14, 0.2, 0.3, 0.4]);
   await page.waitForFunction(() => !wardkFx.length, null, { timeout: 5000 });
   ok('Scorpion: de staart steekt een keer', await page.evaluate(() => doelwit.hp) === 2, await page.evaluate(() => doelwit.hp));
+  // de inslag: de groene flits, het gevoel en de steek, en daarna is alles weer weg
+  await zet('schorpioen'); await page.evaluate(() => { window.steken = 0; const oud = banStemSpeel; window.banStemSpeel = (k, v) => { if (k === wardkSteekSnd) steken++; return oud(k, v); }; hitstop = 0; });
+  await kracht(); await page.waitForFunction(() => wardkFx[0] && wardkFx[0].raak, null, { polling: 'raf', timeout: 5000 });
+  r = await page.evaluate(() => ({ tref: wardkFx[0].tref, groen: doelwit._wkGroen > 0, steken, geluid: wantSound }));
+  ok('Scorpion: de inslag geeft de groene flits en een steek', r.tref && r.groen && r.steken === (r.geluid ? 1 : 0), r);
+  ok('en de groene flits en de staart zijn daarna weg', await page.waitForFunction(() => !wardkFx.length && !(doelwit._wkGroen > 0), null, { timeout: 5000 }).then(() => true, () => false));
   await zet('schorpioen', { kant: -1 }); await kracht(); await schiet('staart_links', [0.1, 0.25]);
 
   await zet('schorpioen', { elite: true, hp: 1 }); await kracht(); await page.waitForTimeout(1500);

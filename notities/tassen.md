@@ -6,6 +6,9 @@ Status (20-12-2026): ingebouwd; het nieuwe tasscherm op 21-12-2026. Kop in de HT
 (sandbox: elke tas met zijn laag en kolommen, de itemvakjes 1, 2 en 3 koppelen, de uitrusting, de omzetting, de winkel, Equip, E, de knikkerzakken) en
 `node tools/mptest.js --tassen --spelers 2` (Co-op); het Duel zit in `--duel --duelwinkel`.
 
+**De vijfde tas, het Caravan Pack (12 plekken), is op 22-12-2026 ingebouwd**: zie "Het Caravan Pack" hieronder. Het ontwerp en de
+bronnen: `design/tas_ui/caravan_pack.md`.
+
 ## Het tasscherm (ontwerp en bouw 21-12-2026)
 
 Tom keurde een nieuw tasscherm goed en het is gebouwd: de opengeklapte tas zelf, een bruine basistas met per tas een eigen
@@ -17,16 +20,18 @@ een smal houten paneel rechts naast de tas (`.invpaneel`), met de speren of stok
 
 - **De tas** (`invTasToon`, `TASSEN[..].ui`): de laag (`#invlaag`, `ui.laag`) achter de basistas (`.invbasis`), elk met zijn
   breedte (`ui.w`, px bij een beeld van 720 hoog), zijn kolommen (`ui.breed`: geen tas 2, Cloth Bundle 4, Ochre Pouch 3,
-  Trader's Sack 5 en 3, Hunter's Pack 5; `tasKolommen`, een laatste rij die niet vol is staat in het midden), en hoe de laag
+  Trader's Sack 5 en 3, Hunter's Pack 5, Caravan Pack 4; `tasKolommen`, een laatste rij die niet vol is staat in het midden), en hoe de laag
   ligt (`lw` breedte, `top` en `x` in de breedte van de tas; meet ze na op de mock-up in `voorbeelden/`). Steekt een laag hoog
   uit (de Trader's Sack, `top` -0.22), dan schuift de tas omlaag (`--lmarge`), zodat de zak goed te zien is. Meer rijen dan er passen (de bijl, het briefje en het pack tellen geen plek, een amulet wel) maken de tas
-  hoger (`INV_TAS`). Alles schaalt mee met het beeld (`invSchaal`, `--z`). De Cloth Bundle heeft een kleinere naam en
+  hoger (`INV_TAS`). Een tas kan een eigen open tas hebben (`ui.basis`, anders `TAS_BASIS`) en zijn laag over de tas heen in
+  plaats van erachter (`ui.voor`, klasse `.voor`): nu alleen het Caravan Pack. In de auto-run schuift het scherm zoveel omlaag als
+  de laag er boven uitsteekt (`--luit`), zodat hij binnen beeld blijft. Alles schaalt mee met het beeld (`invSchaal`, `--z`). De Cloth Bundle heeft een kleinere naam en
   kleinere itemvakjes (`.smal`), zodat ze elkaar niet raken.
 - **De klep**: de naam (`#invtasnaam`), de teller (`#invtel`, `6 / 10`, rood als vol), het goud (`#invgoud`, de munt uit
   `design/winkel_ui/munt.png`) en de itemvakjes (`#invqs`, `invQsToon`).
 - **De vakjes** (`.invvak` op `design/tas_ui/vak.png`, gekozen `vak_goud.png`): een ding met charges heeft `×n` (wat er in dat
   ding nog zit: `islotEenRest`), een ding in een itemvakje het cijfer linksboven. De naam staat in `aria-label` (geen title:
-  het kaartje toont hem al). ZELD is een zachte gekleurde binnenrand (`::before`), NIEUW werkt zoals hieronder.
+  het kaartje toont hem al). ZELD is een zachte gekleurde binnenrand (`::before`; `uncommon` groen, `rare` blauw, `epic` paars), NIEUW werkt zoals hieronder.
 - **Het bord** (`#invinfo`, `.invbord` op `design/tas_ui/uitlegbord.png` als border-image): het plaatje, de naam en
   hooguit twee regels (`#invkort`, line-clamp), met "Hover or hold Shift for details". De korte tekst is `kort` van het
   ding (`INV_DING.kalebas`, `.gif`, `STOK_INFO.kovu`), anders hele zinnen uit de uitleg tot er genoeg staat (`invEersteZin`,
@@ -47,7 +52,7 @@ een smal houten paneel rechts naast de tas (`.invpaneel`), met de speren of stok
 ## Hoe het werkt
 
 - **`TASSEN`**: de rij tassen, `[0]` is geen tas (2 plekken). `K.tas` (in `mpKoop()`, ieder het zijne) is de plek in die
-  rij: 0 geen, 1 Cloth Bundle, 2 Ochre Pouch, 3 Trader's Sack, 4 Hunter's Pack. `tasNiveau()`, `tasNu()`, `invMax()`
+  rij: 0 geen, 1 Cloth Bundle, 2 Ochre Pouch, 3 Trader's Sack, 4 Hunter's Pack, 5 Caravan Pack. `tasNiveau()`, `tasNu()`, `invMax()`
   (de plekken van je tas). Buiten de winkelstaten geldt `tasLos`, alleen in de sandbox; in een gewoon level heb je 2.
 - **De winkel** (`MPC_WINKEL` 'tas', Co-op en het Duel): naam, prijs, uitleg en plaatje (`tasBeeld`, `wkkBeeldSrc`,
   `mpcBeeld`) volgen de volgende tas (`tasVolgende`, te koop t/m `TAS.winkel`). Na de Trader's Sack: "The biggest bag for
@@ -82,13 +87,13 @@ een smal houten paneel rechts naast de tas (`.invpaneel`), met de speren of stok
   is het een veld `nieuw` van de regel, dus de kaart en achievements kunnen het later ook. Op de telefoon niet (regel 17):
   daar alleen de tingel. De hooks: `wardGevonden`, `tasGevonden`, `buitBijlGeef` en het briefje in `buitGeef`. Proef:
   `node tools/nieuw_test.js [map]`.
-- **Sandbox**, rij **Tas**: een knop per tas, Tas vol kalebassen, Pack gevonden (in je tas) en Pack op de grond, en de
+- **Sandbox**, rij **Tas**: een knop per tas, Tas vol kalebassen, en voor het Hunter's Pack en het Caravan Pack elk een knop gevonden (in je tas) en op de grond, en de
   knoppen van het amulet (`notities/amulet.md`).
 
 ## Het Hunter's Pack: de drop (Tom koos optie A, 20-12-2026)
 
 Alleen in Co-op met goud en een winkel (`tasDropAan`: Survival, The Raid, The Heist, de episodes met winkels), elke kans
-uit een knikkerzak (`buitKans`, regel 16, `TASDROP`):
+uit een knikkerzak (`buitKans`, regel 16, `TASDROP[4]`):
 
 | bron | kans | hoe |
 | --- | --- | --- |
@@ -119,11 +124,36 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP`):
   Ward): een ding op de grond heeft dan `d: { ward }` met zijn stand (`losTasNiet`, `losTasKrijg`, zie `notities/amulet.md`), en
   Veteran's Axe na een rol waarbij iedereen paste (`d: { bijl }`, `notities/rollen.md`).
 - **Heb je het al** (gedragen of in je tas, `tasKanVinden`): op de grond "You already carry a Hunter's Pack. Leave it for
-  a teammate." en het blijft liggen; in de baaskist "You already carry one" (de host laat een gast toe, die keek zelf al;
-  een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar krijg je `TASDROP.goud` (40) in plaats van het pack.
+  a teammate." (draag je een grotere: "You carry a bigger bag. ...") en het blijft liggen; in de baaskist "You already carry one" (de host laat een gast toe, die keek zelf al;
+  een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar krijg je `TASDROP[n].goud` (40) in plaats van het pack.
 - **Heeft iedereen het al** (Tom, 20-12-2026), dan valt het niet meer: geen trek in de kar, de baaskist of bij een mens
   (`tasNodig`). Wat een gast heeft weet alleen hij: hij meldt het de host met `tasHeb` (`tasHebStap`, bij een
   verandering en elke `TASDROP.meld` seconden). Van wie de host nog niets hoorde, telt als zonder.
+
+## Het Caravan Pack (Tom, 22-12-2026)
+
+Dezelfde bronnen en hetzelfde systeem als het Hunter's Pack, met een kwart van de kans (`TASDROP[5]`). Zeldzaamheid: het
+Hunter's Pack `uncommon` (groen, nieuw), het Caravan Pack `rare` (blauw); `epic` en hoger blijven vrij voor latere tassen.
+
+| bron | Hunter's Pack | Caravan Pack |
+| --- | --- | --- |
+| de kar van The Heist, per speler | 2 op 15 | 1 op 30 |
+| de baaskist van Reinier | 1 op 15 | 1 op 60 |
+| een menselijke vijand, voor het team | 1 op 250 | 1 op 1000 |
+| goud uit de kar als je hem al hebt | 40 | 100 |
+
+- **Een tas per ronde voor het team, welke dan ook**: ze delen `tasRonde`. De host trekt eerst voor het Caravan Pack
+  (`TASVOND`, de zeldzaamste eerst; `tasTrek`, `tasKarTrek`), zodat de gewone de zeldzame nooit in de weg zit. Elke tas heeft zijn eigen
+  zakken (`tasZak`: `tasBaas` en `tasBaas_5`).
+- **Hij valt ook als je het Hunter's Pack nog niet hebt.** Wie een grotere tas heeft (gedragen of in de tas), telt als iemand die de
+  kleinere al heeft: `tasHoogste()`, `tasKanVinden(n)`, `tasNodig(n)`. Een gast meldt met `tasHeb` zijn grootste tas (`a`, een getal).
+- **Welke tas het is reist mee**: in de tas is het `buit_tas` of `buit_tas5` (`TASSEN[n].ding`, `tasVanDing`), op de grond `d: { tas: n }`,
+  in de baaskist `loot.tas` en `v`, uit de kar `tasvond` met `n`.
+- **Equip met het Hunter's Pack om** legt dat op de grond voor een teamgenoot (`tasEquip`); een tas uit de winkel verdwijnt. Zit er
+  een kleinere gevonden tas in je tas terwijl je een grotere draagt, dan heeft die geen Equip, wel Drop.
+- Op de grond is zijn licht blauw (`TASDROP[5].kleur`), dat van het Hunter's Pack goud.
+- **Nog een tas erbij**: een regel in `TASSEN` (met `ding` en `zeld`), een in `TASDROP`, het nummer vooraan in `TASVOND`, en de `ding` in
+  `buitLijst`.
 
 ## Wat Tom wil (20-12-2026)
 
@@ -133,7 +163,7 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP`):
 - Het tasscherm (de inventory) mag bij een grote tas niet alles op een rij zetten: **maximaal 4 vakken breed**, bij de
   grootste tas (10) **5 breed**.
 
-## De vier tassen
+## De vijf tassen
 
 | | naam (in het spel) | plekken | prijs | hoe | plaatje |
 | --- | --- | --- | --- | --- | --- |
@@ -141,6 +171,7 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP`):
 | 2 | Ochre Pouch | 6 | 50 | winkel, na de Cloth Bundle | `items/tassen/ochre_pouch.png` |
 | 3 | Trader's Sack | 8 | 100 | winkel, na de Ochre Pouch | `items/tassen/traders_sack.png` |
 | 4 | Hunter's Pack | 10 | geen | alleen als drop | `items/tassen/hunters_pack.png` |
+| 5 | Caravan Pack | 12 | geen | alleen als drop, zeldzamer | `items/tassen/caravan_pack.png` |
 
 Elke tas vervangt de vorige (je hebt er een, de grootste die je hebt). Tot 8 plekken kost het samen 165 goud (was 205).
 
@@ -149,7 +180,8 @@ Korte teksten voor in de winkel en de inventory (`TASSEN.tekst`, Tom koos reeks 
 1. "A cloth tied in a knot. Better than nothing."
 2. "A sturdy pouch, dyed red."
 3. "A big sack for the long road."
-4. "The best bag there is. Not for sale."
+4. "A hunter carries what he needs, and a little more. Not for sale." (sinds 22-12-2026; eerst "The best bag there is. Not for sale.")
+5. "It crossed the desert more times than its owner. Not for sale." (Tom, 22-12-2026)
 
 ## De plaatjes
 
