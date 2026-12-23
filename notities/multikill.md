@@ -33,6 +33,16 @@ Gekozen uit vijf schetsen (C: het snoer kralen), met de Engelse woorden (regel 5
 - **De tink**: de goudtink (`goudTink(hoger)`) gaat per kill in de reeks omhoog: grondtoon, kleine terts, kwart, kwint
   (`MKILL.tink`). `goudVlieg` geeft de toon mee aan het vliegende goudstuk.
 
+- **Zijn stem**: bij de vierde kill (Multi Kill) roept Amir "Come on, then!" (`amirZeg('komop')`), een keer per reeks. Zie `notities/geluid.md`.
+
+## In Co-op: ieder zijn eigen reeks
+
+Daar staat `multikill` uit in het level en telt de host (`mpcKill`). De reeks is per speler (`C.reeks[slot]`, sinds 23-12-2026; eerder
+een voor het hele team, en iedereen zag het woord). Van wie een kill is zegt `mpcKillVan`: elke treffer van een speler zet zijn slot op de
+vijand (`mpcTrefStempel`: `mkP`, `mkT`), en wie hem binnen 3 s daarna doodt, of met gif, een wond of vuur, krijgt hem. Een dood door een val
+of een kei telt in geen enkele reeks. Alleen de speler zelf ziet het woord en hoort Amir (`mpcReeksToon`, een gast via `mk`). De extra punten
+van een reeks blijven voor het team. Test: `node tools/mptest.js --multikill --spelers 2`.
+
 ## Het levelrapport
 
 Behalve met `rapport: false` komt er in het winscherm (`#win`) een paneel tussen de naam en de knoppen (`#rapport`), en de kop

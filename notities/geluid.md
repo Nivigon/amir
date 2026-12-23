@@ -35,6 +35,16 @@ twee opnames: "[sharp cry of pain, sudden stab] Aagh!" (`ahhit`, `amirpijn1`) en
 
 `SFX_RUST`, `vijandDood(baas)` (het bestand is 9 dB harder gemaakt, met een limiter): "ta soul, rest" na elke verslagen eindbaas en na een op de `DOOD_KANS` (7) andere vijanden; elke plek waar een vijand sterft roept `vijandDood` aan
 
+## Amir zegt iets op een moment: Multi Kill en revive
+
+`AMIR_ZEG`, `amirZegSnd`, `amirZeg(k)`: twee zinnen (stem Albert, Eleven v4, 23-12-2026; originelen in `sounds/bron/amir_stem/`).
+
+- `komop`, `sounds/comeonthen.mp3`, "Come on, then!": bij de vierde kill van je eigen reeks (Multi Kill), een keer per reeks. Vanuit
+  `mkillKill` (solo) en `mpcReeksToon` (Co-op). Niet tijdens een baas of de zin van een ander (`amirZwijg`).
+- `rafiki`, `sounds/igotyourafiki.mp3`, "I got you, rafiki!": als een teamgenoot je terughaalt, bij het symbool (`mpcSymboolOp`), Silver
+  Pride (`zhStart`) en de Bennu-veren (`bnGebruik`, `bnVan`). Iedereen hoort hem, ook de dode. Niet bij een zelf-revive.
+- Ze zijn aangemeld met `praatStem`: de pijnscheuten, "ta soul, rest" en de strijdkreten (`playKing`) zwijgen zolang.
+
 ## De rol
 
 `ROL.geluid`, `sounds/amirrol.mp3`: zwiep en plof van de gevechtsrol, gaat af bij `rolStart` (zie `notities/rol.md`)
