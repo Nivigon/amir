@@ -1,30 +1,44 @@
-# Geluid van de vuurspuwer: overdracht (23-12-2026)
+# Geluid van de vuurspuwer
 
-Vier geluiden voor vuur-Amir (Mwenge), door Tom gekozen. **Nog niet gekoppeld.** Ze vervangen de ruis van `vsKlank` bij de
-vier hoofdaanvallen (zie `notities/vuurspuwer.md`).
+Vier geluiden voor vuur-Amir (Mwenge), door Tom gekozen en sinds 23-12-2026 gekoppeld (`VG`, `vgSpeel` in de HTML). Ze vervangen de
+ruis van `vsKlank` bij de vier hoofdaanvallen. Tom moet ze in het spel nog horen en goedkeuren.
 
-| bestand | lengte | luidst op | hoort bij | waar in de code |
-| --- | --- | --- | --- | --- |
-| `spuw_kort.mp3` | 0,90 s | 0,07 s | F kort vasthouden, de gewone Blast (`VS.blast.kort`) | `vsBlastStap`, bij `b.klank`, als `vol` onwaar is |
-| `spuw_lang.mp3` | 0,83 s | 0,08 s | F lang vasthouden, de volle Blast (`VS.blast.vol`) | dezelfde plek, als `vol` waar is |
-| `terugsprong.mp3` | 1,15 s | vol van 0,10 tot 0,80 s | in de lucht F, de backjump | `vsBackjump`, de `vsKlank` onderaan |
-| `fakkel_zwaai.mp3` | 0,61 s | 0,14 s | de fakkelslag: slag 1 en slag 2 (de doordraai) | `vsKlapStap` (zware fakkel) en de snelle fakkel via de slag van de stokken |
+| bestand | lengte | luidst op | speelt bij | code | volume, toon |
+| --- | --- | --- | --- | --- | --- |
+| `spuw_kort.mp3` | 0,90 s | 0,07 s | de gewone Blast, als het vuur uit zijn mond komt | `vsBlastStap`, bij `b.klank` | 0,65, 1 |
+| `spuw_lang.mp3` | 0,83 s | 0,08 s | de volle Blast (ook de gratis Blast in vlam) | dezelfde plek, als `vol` waar is | 0,85, 0,9 |
+| `terugsprong.mp3` | 1,15 s | vol van 0,10 tot 0,80 s | de backjump, bij de afzet | `vsBackjump` | 0,6, 1 |
+| `fakkel_zwaai.mp3` | 0,61 s | 0,14 s | slag 1 en slag 2, raak of mis | `vsKlapStap` (zware fakkel), `vgSlagStap` (snelle fakkel) | 0,55, 1 |
 
-## Waar op te letten
+## Hoe het werkt
 
-- **De zwaai hoort voor de treffer.** De zware klap speelt zijn `vsKlank` nu pas op `K.raak` (0,34 s). Start de zwaai rond 0,20 s,
-  dan valt de piek op de treffer. Ook bij een misser hoor je hem. Een los raakgeluid is er nog niet.
-- **De snelle fakkel** loopt via `stokBegin` (`atkStok === 'slag'`): kijk welk geluid daar nu speelt, zodat er geen twee zwaaien
-  over elkaar klinken. De aanloop van slag 2 is langer (`VA.voor`), dus reken vanaf het raakmoment terug.
-- **`spuw_lang` is niet langer dan `spuw_kort`.** Dat past bij het spel, waar het vuur bij beide 0,24 s duurt (`VS.blast.spuwT`).
-  Laat de volle Blast zwaarder klinken met volume en iets lagere toonhoogte (voorstel: 0,9), niet door het bestand te herhalen.
-  Wordt de volle Blast ooit langer, dan is een langer geluid nodig.
-- **Afbreken**: wordt hij geraakt of gaat hij dood tijdens de spuw, demp het geluid dan in ongeveer 0,08 s.
-- **Afwisseling**: varieer de toonhoogte per keer een klein beetje (0,96 tot 1,04), want je hoort dit vaak.
-- **Volume**: het luidste stuk van 100 ms staat bij alle vier op ongeveer -12,5 dB. Begin in de code rond 0,5 (zwaai 0,4) en
-  leg het naast `sounds/amirren.mp3` en de klappen van de stokken. Alles via de schuif Sounds.
-- **Pas laden** bij een level met `vuur` of de sandboxknop, net als de beelden (`vaLaad`).
+- **De zwaai begint voor de treffer.** `vgZwaai` krijgt de speltijd tot het raakmoment en plant het begin zo dat de piek
+  (`VG.piek`) op de treffer valt, ook als de toon iets afwijkt. Er is nog geen eigen raakgeluid.
+- **Geen oude zwiep**: `stokBegin` speelt `#thrust` niet voor de vuurspuwer. De counter en de lage slag van de stokken wel.
+- **De volle Blast** klinkt zwaarder: 2,7 dB harder en een toon van 0,9. Het vuur duurt bij beide 0,24 s (`VS.blast.spuwT`); wordt de
+  volle Blast ooit langer, dan is een langer geluid nodig.
+- **Afbreken**: geraakt of dood, dan is het in 0,08 s stil (`VG.demp`, `vgStap`).
+- **Afwisseling**: de toon wijkt elke keer tot 4% af (`VG.wissel`).
+- **Pas geladen** bij een level met `vuur` of de sandboxknop (`vgLaad`, vanuit `vaLaad`). Zolang een opname nog niet binnen is, speelt de ruis.
+- **De schuif Sounds** werkt vanzelf: alles loopt door `volMaster`.
 - `vsKlank` blijft voor de rest: lege mond, laden, plassen, embers, de versterkte klap en de fontein.
+- Nakijken: `node tools/vuurgeluid_test.js [1 tot 6, of sandbox]`.
+
+## Het volume naast de rest
+
+Het luidste stuk van 100 ms, op het volume van het spel (berekend uit de bestanden, nog niet op gehoor bijgesteld):
+
+| geluid | dB |
+| --- | --- |
+| voetstappen van Amir (`amirren.mp3`, 0,55) | -19,4 |
+| fakkelzwaai | -17,6 |
+| terugsprong | -16,9 |
+| gewone Blast | -16,6 |
+| houten klap (`houtraak.mp3`, 1) | -15,8 |
+| volle Blast | -13,9 |
+| zwiep van de stokken (`#thrust`, 0,75) | -11,9 |
+
+De voorstellen uit de overdracht (0,5 en 0,4) lagen gelijk met of onder de voetstappen; daarom iets hoger.
 
 ## Herkomst
 

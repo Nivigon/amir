@@ -208,12 +208,14 @@ Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijan
 - **Het beeld**: deeltjes in vier lagen (donkere rand, rood, oranje, kern), zodat ze samen een cartoonvorm worden. `VS.punt` is
   de punt van de voorste stok per frame, uit `karakters/amir/stokken/bron/stokhoeken.json`. Stil staat hij in een blokframe
   (`vsPose`); `vsPoseSchuif` houdt zijn voeten onder zijn lijf.
-- **Het geluid** is nu nog ruis door een filter (`vsKlank`). Vier opnames (kort en lang spuwen, terugsprong, fakkelzwaai) staan klaar in
-  `sounds/vuur/` maar zijn nog niet gekoppeld: zie `sounds/vuur/README.md`.
+- **Het geluid** (`VG`, `vg...`): vier opnames uit `sounds/vuur/` bij de gewone en de volle Blast, de backjump en de fakkelslag. De zwaai
+  begint voor de treffer, zodat zijn piek erop valt, raak of mis; geraakt of dood dempt alles in 0,08 s. De rest (lege mond, laden,
+  plassen, embers, de versterkte klap, de fontein) is ruis door een filter (`vsKlank`). Volumes, tonen en metingen:
+  `sounds/vuur/README.md`. Proefrit: `node tools/vuurgeluid_test.js [1 tot 6, of sandbox]`.
 
 ## Nog niet
 - Bazen branden niet; Reinier krijgt van elke spuw een gewone treffer, de andere bazen alleen de fakkelslag.
 - Een muur of huis tussen jou en de vijand houdt de spuw nog niet tegen.
-- Eigen beelden voor rennen, rollen, doodgaan, bukken en de versterkte klap, en eigen geluiden.
+- Eigen beelden voor rennen, rollen, doodgaan, bukken en de versterkte klap; eigen geluiden voor wat nog ruis is, en een raakgeluid voor de fakkel.
 - Ideeën voor later: **Douse** (gebukt F vasthouden: nat spugen zonder vuur, daarna met de fakkel aansteken), **Fire Eater**
   (vuur ophappen, dan een Dragon Breath), upgrades op de kalebas (olie, peper, een vierde slok) en op de fakkel.
