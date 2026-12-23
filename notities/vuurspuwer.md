@@ -3,9 +3,9 @@
 Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een proef** (22-12-2026), sinds 23-12-2026
 grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer.
 
-**Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): zeven keer precies dezelfde baan met dezelfde vijanden, zodat alleen
-de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
-en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle zeven. Verander je de baan, doe het dan in alle zeven.
+**Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): acht keer precies dezelfde baan met dezelfde vijanden, zodat alleen
+de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol, een }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
+en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle acht (in 8 werken ze anders). Verander je de baan, doe het dan in alle acht.
 
 | level | `vuur` | wat verschilt |
 | --- | --- | --- |
@@ -16,6 +16,20 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 | Mwenge 5: Scorched ground | `contact`, rol, kit `ontwerp`, zware fakkel, fontein | de tweede kit: de backjump verkoolt de grond in plaats van een muur, na de rol erdoorheen is F een klap rondom, en C vast plus F is de fontein |
 | Mwenge 6: Running strike | als 5, spoor `geen` | geen spoor meer: in de ren en de sprint slaat hij met de zware fakkel. De klap breekt het rennen af, net als bij de stokken: alleen de stap uit de slag telt, daarna rent hij verder (`vsVast`). In de sprint slaat F meteen; de Blast laadt hij dus zonder Shift. Bij Play en na R kies je wat de rol door vuur geeft (hieronder) |
 | Mwenge 7: Through the flames | als 6, plus `spuw: 'raak'` en `doorrol: true` | de korte Blast (`VS.raak`) doet op elke afstand 1 schade en laat de vijand 0,8 s wankelen, en een rol die verkoolde grond raakt gaat er helemaal doorheen (`VS.doorrol`, `vsRolVer`) |
+| Mwenge 8: One breath | kit `ontwerp`, zware fakkel, spoor `geen`, rol, `doorrol: true`, `een: true` | de fakkel is het wapen en er is een vuurlading in plaats van slokken (zie hieronder) |
+
+**Mwenge 8, een vuurlading** (`VS.een`, `vsEen`, `vsLading`, `vsVol`; idee van Tom, 23-12-2026): vuur is een moment, slaan het hoofdwerk.
+
+- **De fakkel**: elke klap 1 schade (was 0,75). Slag 1 raakt alleen de voorste en duwt weinig (`duw`), zodat de doordraai hem nog raakt; die raakt iedereen voor
+  hem en slaat ze weg. Ook uit de hurk is het de zware klap. Geen blok: dat is van de stokken.
+- **De lading**: een, voor de Blast of de backjump. Vol in 10 s, en elke rake zwaai haalt er 1,5 s af (`vsLaadBij`, een keer per zwaai).
+- **De Blast** gaat af zodra F 0,2 s vast is (`vsEenBlast`), zonder verder laden: 2 schade, 3 Amir, en hij raakt iedereen in de straal.
+- **Drinken** (C, 0,8 s, staat vast) kan alleen met een volle lading en vult hem niet: het maakt het volgende vuur groot. De Blast wordt 3 schade en 4 Amir,
+  de verkoolde grond 3,1 Amir lang en 6,5 s (was 2,3 en 4,5). Een treffer tijdens het drinken kost de slok, niet de lading.
+- **In beeld**: de vlam op de fakkel (`vsVlamK`) is klein tijdens het laden, gewoon als het vuur klaar is en groot na een slok; een balk onder zijn levens
+  (oranje klaar, lichtgeel na een slok) en de seconden in het vak op de balk onderin.
+- Weg: slokken, het verschil tussen kort en vol spuwen, de fontein en de keuze aan het begin. De rol door het vuur geeft altijd de klap rondom.
+- Alle getallen zijn een gok van Claude. Gemeten: een bandiet (3 levens) met alleen de fakkel kost zo'n 2,5 s.
 
 **Waarom Mwenge 7** (gemeten in de kit van 5 en 6, 23-12-2026): de korte Blast deed tot 1,2 Amir maar 0,375 schade voor een slok (zijn eigen stap zet hem
 in de zone met halve schade), minder dan de gratis fakkel (0,75). En de terugsprong brengt hem 1,5 Amir naar achteren, de rol 1,7 naar voren: hij kwam weer op
@@ -46,7 +60,8 @@ zet ook de twee losse knoppen, die daarna apart om mogen: **Fakkel** (`sbvuurfak
 - **Of een slok** (Mwenge 6, `vuur.keuze`, `vsRolKeuze`, `duoKeuze.vuurRol`): in plaats van die klap komt er een slok bij (`VS.rolSlok`, een keer per
   rol), en wie F al in de rol vasthoudt laadt de Blast zodra hij staat (`vsRolWil`). Tom denkt dat doorrollen en dan spuwen leuker is; hij kiest nog.
 - **De zware fakkel** (`VS.klap.zwaar`): raakt na 0,48 s en is klaar na 0,95 s (`traag` 1,4: de klap en zijn beelden lopen 1,4 keer trager dan de tijden in `VS` en vuur.json; daarvoor 0,34 en 0,68 s, wat Tom te veel op de stokslagen vond lijken), 0,75 schade, geen brand. De vijand komt op zo'n 1,5 tot 2 Amir terecht en
-  wankelt 1 s. Een tik tijdens de klap zet de volgende klaar. Beide klappen lopen via `vsKlapStart` en `vsKlapStap`, buiten de
+  wankelt 1 s. Een tik tijdens de klap zet de volgende klaar.
+  Hij draait mee met het pijltje, ook voor de tweede slag, tot halverwege de aanloop (`VS.draai`, `vsKlapDraai`, `vsKant`), net als met de stokken. Beide klappen lopen via `vsKlapStart` en `vsKlapStap`, buiten de
   slagen van de stokken om, en gaan door de dekking van een bandiet.
 - **De fontein** (`VS.fontein`, `vsFonteinStap`, `vsRegenStap`): C vasthouden tot de mond vol is, dan F erbij. 0,55 s kwetsbaar met de
   kalebas omhoog (een treffer breekt hem af, de drank blijft), dan een zuil omhoog die tussen 0,9 en 2,7 Amir aan beide kanten

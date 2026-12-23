@@ -1,5 +1,5 @@
 // De reeks Mwenge (VUUR_LEVELS): opent hem via het Test Lab, speelt elk level kort vanaf zijn kaart en kijkt of de
-// goede versie van de vuurspuwer aanstaat. node tools/vuurlevels_test.js [map voor de afdrukken] [level 1 tot 7]
+// goede versie van de vuurspuwer aanstaat. node tools/vuurlevels_test.js [map voor de afdrukken] [level 1 tot 8]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null;
@@ -28,6 +28,20 @@ const srv = http.createServer((q, r) => {
     const r = await page.evaluate(() => ({ naam: level.name, aan: vsAan(), soort: vsSoort(), rol: vsRolMag(), ontwerp: vsOntwerp(), fakkel: vsFakkel(), embers: vsEmbers.length, plassen: vsPlassen.length, contact: vsPlassen.some(p => p.contact), sandbox }));
     await K.up('f'); await K.up('ArrowLeft'); await K.up('Shift');
     const mis0 = mis;
+    r.draai = await page.evaluate(async () => {    // in elk level: na slag 1 het andere pijltje, en slag 2 gaat die kant op en raakt wie daar staat
+      const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), uit = [];
+      const tot = async f => { const t = vsKlok; while (!f() && vsKlok - t < 5) await raf(); return !!f(); }, tik = async () => { d('keydown', 'f'); await raf(); d('keyup', 'f'); };
+      const lijsten = MPC_LIJSTEN.map(q => [q.l(), [...q.l()]]), w0 = world;
+      for (const hoe of ['samen', 'erna']){        // het pijltje tegelijk met F, of pas als de tweede slag al begonnen is
+        await tot(() => !vsVast() && atkFrame < 0 && onGround && !jump && !rol); { const t = vsKlok; while (vsKlok - t < 1) await raf(); }
+        for (const q of MPC_LIJSTEN) q.l().length = 0; invuln = 99; facing = -1; await tik();
+        await tot(() => vsKlap ? vsKlap.t > 0.4 : atkFrame >= (atkStok === 'stapslag' ? STOK.stapslag.buf : STOK.buf)); sbSpawn('bandiet', 1, playerX() + 0.75 * A); const o = islotVijanden()[0][1]; o.x = playerX() + 0.75 * A; o.hp = o.maxHp = 9; o.rust = 99;
+        const een = vsKlap; if (hoe === 'samen') d('keydown', 'ArrowRight'); await tik(); if (hoe === 'erna'){ await tot(() => een ? vsKlap && vsKlap !== een : atkFrame >= 0 && atkFrame < 4); d('keydown', 'ArrowRight'); }
+        await tot(() => facing === 1); await raf(); d('keyup', 'ArrowRight'); const raak = await tot(() => o.hp < 9); uit.push(facing === 1 && raak);
+      }
+      await tot(() => !vsVast() && atkFrame < 0); for (const [l, k] of lijsten){ l.length = 0; l.push(...k); } world = w0; facing = -1; vsReset(); return uit;
+    });
+    if (!r.draai.every(Boolean)) mis++;
     if (i === 5){                                  // de keuze aan het begin: de rol door vuur geeft de klap rondom, of een slok en met F vast meteen de Blast
       for (const w of ['klap', 'slok']){
         const u = await page.evaluate(async w => {
@@ -64,6 +78,27 @@ const srv = http.createServer((q, r) => {
       if (u.hp !== 4.25) mis++;
       if (shots){ await K.down('Shift'); await K.down('ArrowLeft'); await page.waitForTimeout(400); await K.press('f', { delay: 40 }); await page.waitForFunction(() => vsKlap && vsKlap.t > 0.34); await page.screenshot({ path: path.join(shots, 'level_6_sprint.png') }); await K.up('ArrowLeft'); await K.up('Shift'); }
     }
+    if (i === 7){                                  // een vuurlading: de fakkel doet 1 en laadt, de blast raakt iedereen, een slok maakt hem groot, een treffer kost alleen de slok
+      const u = await page.evaluate(async () => {
+        const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), uit = {};
+        const tot = async f => { const t = vsKlok; while (!f() && vsKlok - t < 5) await raf(); return !!f(); }, tik = async k => { d('keydown', k); await raf(); d('keyup', k); };
+        const zet = (ver, hp = 9) => { sbSpawn('bandiet', -1, playerX() - ver * A); const o = islotVijanden().at(-1)[1]; o.x = playerX() - ver * A; o.hp = o.maxHp = hp; o.rust = 99; return o; };
+        const klaar = async () => { await tot(() => !vsVast() && onGround && !jump && !rol && hurt <= 0); for (const q of MPC_LIJSTEN) q.l().length = 0; vsReset(); world = 0; facing = -1; rolKoel = 0; invuln = 999; await raf(); await raf(); };
+        await klaar(); { const t = vsKlok; while (vsKlok - t < 1) await raf(); } vsLading = 0; let a = zet(0.8), b = zet(0.95); await tik('f'); await tot(() => vsKlap && vsKlap.t > 0.4); uit.slag1 = [9 - a.hp, 9 - b.hp]; uit.laadt = vsLading > 0.15 && vsLading < 0.35; await tik('f'); await tot(() => vsKlap && vsKlap.slag === 2 && vsKlap.t > 0.41); uit.slag2 = [9 - a.hp, 9 - b.hp];
+        await klaar(); a = zet(0.7, 3); a.rust = 0; const t0 = vsKlok; while (mpcLeeft(a) && vsKlok - t0 < 8){ await tik('f'); await tot(() => vsKlap && vsKlap.t > 0.36 || !vsKlap); await raf(); } uit.bandiet = +(vsKlok - t0).toFixed(2);
+        const spuw = async vol => { await klaar(); if (vol){ await tik('c'); uit.drinkt = await tot(() => vsDrinkT > 0); await tot(() => vsDrinkT <= 0); uit.vol = vsVol; } const L = [zet(0.7), zet(1.8), zet(2.7), zet(3.6)]; d('keydown', 'f'); await tot(() => vsBlast); await tot(() => !vsBlast); d('keyup', 'f'); return [...L.map(o => 9 - o.hp), vsLading < 0.2, vsVol]; };
+        uit.spuw = await spuw(false); uit.groot = await spuw(true);
+        d('keydown', 'f'); await tot(() => vsLaad); await tot(() => !vsLaad); uit.leeg = !vsBlast; d('keyup', 'f');   // de lading is op: geen tweede blast
+        await klaar(); await tik('c'); await tot(() => vsDrinkT > 0.3); hurt = 0.2; await tot(() => vsDrinkT <= 0); uit.geraakt = [vsVol, vsLading]; hurt = 0;
+        const sprong = async vol => { await klaar(); vsVol = vol; d('keydown', 'ArrowUp'); await tot(() => !onGround && jump && jump.phase === 'air'); d('keyup', 'ArrowUp'); await tik('f'); await tot(() => vsKool.length && onGround && !jump && !vsVast()); const p = vsKool.at(-1), r = [+((vsKool[0].x - p.x) / A).toFixed(1), p.duur, vsLading < 0.3], eind = p.x; facing = -1; await tik('v'); await tot(() => rol); await tot(() => !rol); r.push(+((eind - playerX()) / A).toFixed(1), vsGloed > 0); return r; };
+        uit.sprong = await sprong(false); uit.grotesprong = await sprong(true);
+        vsReset(); return uit;
+      });
+      r.acht = u; const J = JSON.stringify;
+      if (J(u.slag1) !== '[1,0]' || !u.laadt || J(u.slag2) !== '[2,1]' || J(u.spuw) !== '[2,2,2,0,true,false]' || J(u.groot) !== '[3,3,3,3,true,false]' || !u.drinkt || !u.vol || !u.leeg || J(u.geraakt) !== '[false,1]' || u.bandiet > 4 || !u.sprong[2] || !u.sprong[4] || !u.grotesprong[4] || u.sprong[3] < 0.3 || u.grotesprong[3] < 0.3 || u.grotesprong[0] < u.sprong[0] + 0.7) mis++;
+      if (shots){ for (const [naam, l, v] of [['laadt', 0.3, false], ['klaar', 1, false], ['vol', 1, true]]){ await page.evaluate(([l, v]) => { vsLading = l; vsVol = v; }, [l, v]); await page.waitForTimeout(150); await page.screenshot({ path: path.join(shots, 'acht_' + naam + '.png') }); }
+        await page.evaluate(() => { vsLading = 1; vsVol = true; }); await K.down('f'); await page.waitForFunction(() => vsBlast && vsBlast.t > 0.25); await page.screenshot({ path: path.join(shots, 'acht_blast.png') }); await K.up('f'); }
+    }
     if (i === 6){                                  // de korte Blast: 1 schade op elke afstand, en hij wankelt; de rol gaat door het hele vuur, langs wie erin staat
       const u = await page.evaluate(async () => {
         const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), uit = { spuw: [] };
@@ -88,11 +123,11 @@ const srv = http.createServer((q, r) => {
       await tot(() => onGround && !jump && !vsVast()); await page.evaluate(() => { vsMond = 5; }); await K.down('c'); await K.press('f', { delay: 30 }); r.fontein = await tot(() => !!vsFontein); await K.up('c');
       if (!r.kool || !r.fontein) mis++;
     }
-    const e = [['embers', false], ['drank', false], ['contact', false], ['contact', true], ['contact', true], ['geen', true], ['geen', true]][i];
+    const e = [['embers', false], ['drank', false], ['contact', false], ['contact', true], ['contact', true], ['geen', true], ['geen', true], ['geen', true]][i];
     const ok = mis === mis0 && r.aan && r.ontwerp === (i >= 4) && r.fakkel === (i >= 4 ? 'zwaar' : 'snel') && !r.sandbox && r.soort === e[0] && r.rol === e[1] && (i >= 5 ? !r.plassen && !r.embers : i ? r.plassen > 1 && r.contact === (i > 1) : r.embers > 1);
     if (!ok) mis++; console.log(ok ? 'OK  ' : 'MIS ', JSON.stringify(r)); await page.close();
   };
-  const een = Number(process.argv[3]);              // alleen dit level (1 tot 7), anders alle zeven
-  if (een) await rit(een - 1); else { await Promise.all([0, 1].map(rit)); await Promise.all([2, 3].map(rit)); await Promise.all([4, 5].map(rit)); await rit(6); }
+  const een = Number(process.argv[3]);              // alleen dit level (1 tot 8), anders alle acht
+  if (een) await rit(een - 1); else { await Promise.all([0, 1].map(rit)); await Promise.all([2, 3].map(rit)); await Promise.all([4, 5].map(rit)); await Promise.all([6, 7].map(rit)); }
   console.log(fouten.size ? [...fouten].join('\n') : 'geen fouten'); await browser.close(); srv.close(); process.exit(mis || fouten.size ? 1 : 0);
 });
