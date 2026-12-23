@@ -208,7 +208,8 @@ Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijan
 - **Het beeld**: deeltjes in vier lagen (donkere rand, rood, oranje, kern), zodat ze samen een cartoonvorm worden. `VS.punt` is
   de punt van de voorste stok per frame, uit `karakters/amir/stokken/bron/stokhoeken.json`. Stil staat hij in een blokframe
   (`vsPose`); `vsPoseSchuif` houdt zijn voeten onder zijn lijf.
-- **Het geluid** is ruis door een filter (`vsKlank`), nog geen opname.
+- **Het geluid** is nu nog ruis door een filter (`vsKlank`). Vier opnames (kort en lang spuwen, terugsprong, fakkelzwaai) staan klaar in
+  `sounds/vuur/` maar zijn nog niet gekoppeld: zie `sounds/vuur/README.md`.
 
 ## Nog niet
 - Bazen branden niet; Reinier krijgt van elke spuw een gewone treffer, de andere bazen alleen de fakkelslag.
