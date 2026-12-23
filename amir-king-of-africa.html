@@ -63691,10 +63691,12 @@ function valLand(diep){
 }
 
 // ---- Amir zegt er iets van als hij geraakt wordt --------------------------
-// Twee korte kreten, om en om. Ze mogen elkaar nooit overlappen en ook niet bij
+// Zes korte pijnscheuten en "Stop it", uit een knikkerzak: pas als ze allemaal geweest zijn,
+// begint hij opnieuw. Ze mogen elkaar nooit overlappen en ook niet bij
 // elke tik opnieuw klinken: na een kreet blijft hij langer stil dan het fragment
 // zelf duurt, anders praat hij de hele hyenaroedel door.
-const SFX_RAAK = [ { src: 'sounds/ahhit.mp3', vol: 0.9 }, { src: 'sounds/stopit.mp3', vol: 0.9 } ];
+const SFX_RAAK = ['ahhit', 'amirpijn1', 'amirpijn2', 'amirpijn3', 'amirpijn4', 'amirpijn5', 'stopit']
+  .map(n => ({ src: 'sounds/' + n + '.mp3', vol: 0.9 }));
 const raakSnd = SFX_RAAK.map(q => {
   const a = geluidAan(new Audio());
   a.onerror = () => console.warn('ontbreekt: ' + q.src);
@@ -63702,11 +63704,13 @@ const raakSnd = SFX_RAAK.map(q => {
   return a;
 });
 const RAAK_KOEL = 2.6;                             // zo lang blijft het stil na een kreet
-let raakKoel = 0, raakVorige = -1;
+let raakKoel = 0, raakVorige = -1, raakZak = [];
 function playRaak(){
   if (!wantSound || raakKoel > 0 || amirZwijg()) return;
-  let i = Math.floor(Math.random() * raakSnd.length);
-  if (i === raakVorige) i = (i + 1) % raakSnd.length;    // nooit twee keer dezelfde
+  if (!raakZak.length) raakZak = raakSnd.map((_, k) => k);
+  let g = Math.floor(Math.random() * raakZak.length);
+  if (raakZak[g] === raakVorige) g = (g + 1) % raakZak.length;   // ook over een nieuwe zak heen nooit twee keer dezelfde
+  const i = raakZak.splice(g, 1)[0];
   raakVorige = i; raakKoel = RAAK_KOEL;
   const a = raakSnd[i];
   try { a.currentTime = 0; } catch (e) {}
