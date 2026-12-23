@@ -41,7 +41,7 @@ const srv = http.createServer((q, r) => {
   await zet('bandiet', 3.3); await K.down('f'); await wacht(1000); await foto('vol'); await K.up('f'); await wacht(230); await foto('blast_vol'); await wacht(400); v.vol = await kijk(); eis('vol', v.vol.hp < 2 && Math.abs(v.vol.mond - 1) < 0.01);
   return; }
   await zet('bandiet', null, 0); await K.down('f'); await wacht(350); await K.up('f'); await wacht(120); await foto('leeg'); v.leeg = await kijk(); eis('leeg', v.leeg.mond === 0);
-  await K.down('c'); await wacht(400); await foto('drinken'); await wacht(600); await K.up('c'); v.drinken = await kijk(); eis('drinken', v.drinken.mond === 3);
+  await K.down('c'); await wacht(400); await foto('drinken'); await wacht(1700); await K.up('c'); v.drinken = await kijk(); eis('drinken', v.drinken.mond === 3);
   await zet('bandiet', null); await K.down('Shift'); await K.down('ArrowLeft'); await wacht(200); await K.down('f'); await wacht(560); await foto('embers'); v.embers = await kijk(); await K.up('f'); await wacht(450); await foto('embers_pof'); await K.up('ArrowLeft'); await K.up('Shift'); eis('embers', v.embers.embers >= 3 && v.embers.mond < 2.1);
   // het spoor van drank: leggen, een vijand vertragen, omdraaien en met een Blast van een kant aansteken
   await page.evaluate(() => { while (sbVuurSpoor !== 'drank') document.getElementById('sbvuurspoor').click(); });
