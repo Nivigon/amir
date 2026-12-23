@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 23-12-2026 | De vuurspuwer loopt niet meer door tijdens een klap in de ren: de slag breekt het rennen af, met alleen zijn eigen stap | Tom: hij gleed vooruit terwijl hij sloeg; het moet werken zoals bij Bhubesi met de stokken | notities/vuurspuwer.md |
 | 23-12-2026 | Mwenge 6: bij de start kies je wat de rol door vuur geeft, de klap rondom of een slok erbij (dan F vasthouden en meteen spuwen). Nog geen keuze | Tom: doorrollen en dan vuur spuwen voelt misschien leuker dan de klap. Dat het een slok is, is een gok van Claude | notities/vuurspuwer.md |
 | 23-12-2026 | Vuurspuwer: 5 slokken als streepjes onder zijn levens, drinken duurt altijd 2 s en zet hem vast, en vanzelf bijvullen gaat half zo snel | Tom wil dat zijn vuur iets kost: drinken moet een keuze zijn, hoeveel er ook bij moet. Dat de fontein alle 5 kost en dat een treffer het drinken afbreekt, koos Claude | notities/vuurspuwer.md |
 | 23-12-2026 | De vuurspuwer heeft zijn vorige ren terug (eigen lus, fakkel achter zich), en slaat in de ren met dezelfde slagen als staand: slag 1 met naswing, en bij een tweede F de doordraai | Tom wil de oude loop terug, en in de ren de slag zien die het hoort te zijn; staand was het al goed | notities/vuurspuwer.md |

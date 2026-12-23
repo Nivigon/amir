@@ -14,7 +14,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 | Mwenge 3: Contact trail | `contact`, geen rol | drank die vlam vat als een vijand erin stapt |
 | Mwenge 4: Roll through fire | `contact`, rol | als 3, en door je eigen vuur rollen zet jezelf in vlam |
 | Mwenge 5: Scorched ground | `contact`, rol, kit `ontwerp`, zware fakkel, fontein | de tweede kit: de backjump verkoolt de grond in plaats van een muur, na de rol erdoorheen is F een klap rondom, en C vast plus F is de fontein |
-| Mwenge 6: Running strike | als 5, spoor `geen` | geen spoor meer: in de ren en de sprint slaat hij met de zware fakkel en loopt hij door (`vsKlap.ren`, `VS.renKlap`: 80% tempo tot de klap, daarna 45%). In de sprint slaat F meteen; de Blast laadt hij dus zonder Shift. Bij Play en na R kies je wat de rol door vuur geeft (hieronder) |
+| Mwenge 6: Running strike | als 5, spoor `geen` | geen spoor meer: in de ren en de sprint slaat hij met de zware fakkel. De klap breekt het rennen af, net als bij de stokken: alleen de stap uit de slag telt, daarna rent hij verder (`vsVast`). In de sprint slaat F meteen; de Blast laadt hij dus zonder Shift. Bij Play en na R kies je wat de rol door vuur geeft (hieronder) |
 
 De proef voor de levels: `node tools/vuurlevels_test.js [map]`. Los aanzetten kan ook: Sandbox, tabblad Speer en spullen, de knop **Vuurspuwer** naast die van de stokken (`sbVuur`). De stokken gaan vanzelf mee aan
 en uit: wat nog geen eigen beelden heeft, speelt hij met de stokken (de fakkel is dan de voorste stok). Code: de kop "de vuurspuwer", alles onder `VS`
@@ -158,7 +158,7 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
 | `slok`, `slokneer` | drinken, en de kalebas weer weg | drinkt vanaf 0,25 s, in totaal 2 s |
 | `lucht`, `val`, `land` | de terugsprong met vuur | volgt de vlucht |
 | `slag1` | de fakkelslag met een doorstap | raakt op 0,34 s (de zware fakkel: maal `traag`) |
-| `slag2` | de doordraai: een tweede F na de treffer van slag 1 (`vaVolg`), ook in de ren en tot 0,3 s na de slag (`vaNaRen`) | raakt op 0,34 s |
+| `slag2` | de doordraai: een tweede F na de treffer van slag 1 (`vaVolg`), ook als hij na de slag alweer rent, tot 0,3 s erna (`vaNaRen`) | raakt op 0,34 s |
 | `sprong` | de gewone sprong, dezelfde zeven houdingen als de andere Amirs | volgt `jumpFrame` |
 
 - **De tijden** staan in `RECEPT` in `tools/vuuramir/bak.py`: beelden zijn weggelaten zodat de treffer op het raakmoment van het spel valt.

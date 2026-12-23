@@ -9613,7 +9613,7 @@ const VUUR_6 = {
   rocks: [], terraces: [], ledges: [], village: [], npcs: [], gaps: [], water: [], thickets: [],
   cliffs: [ {x: -10600, s: 1.4} ],
   ends: [ {x: -10100} ],
-  tips: [ { x: -80, t: 'Version 6 of 6: kit 5 without the trail. Run and tap F: you keep running and land one slow, heavy blow' },
+  tips: [ { x: -80, t: 'Version 6 of 6: kit 5 without the trail. Tap F, also at a full run: he plants his feet and lands one slow, heavy blow, tap again for the spin' },
           { x: -1900, t: 'It takes a moment to come down, so swing early. The blow throws them back and leaves them staggering: follow up with a Blast (hold F)' },
           { x: -3300, t: 'The rest of kit 5 is still here. Jump + F scorches the ground. Roll (V) back through it for what you chose: a strike all around you (F), or an extra sip. With the sip, hold F while rolling to breathe fire right after' },
           { x: -5000, t: 'Mouth full? Hold C and press F for the fountain' } ]
@@ -28447,9 +28447,6 @@ const VS = {
   // traag: de hele klap en zijn beelden lopen zoveel keer trager dan de tijden hier (1,4: raakt na 0,48 s, klaar na 0,95 s)
   klap: { zwaar: { set: 'stapslag', f: [[0, 13], [0.1, 16], [0.24, 18], [0.3, 21], [0.34, 24], [0.38, 27]], raak: 0.34, uit: 0.42, eind: 0.68, stap: 0.3, ver: 1.05, achter: 0, schade: 0.75, knock: 950, rust: 1, traag: 1.4 },
           sterk: { set: 'draaislag', f: [[0, 0], [0.05, 2], [0.1, 4], [0.16, 6], [0.21, 7], [0.26, 9], [0.31, 11], [0.37, 14]], raak: 0.1, uit: 0.3, eind: 0.5, stap: 0, ver: 1.5, achter: 1.5, schade: 1.5, knock: 1100, rust: 1, vuur: true } },
-  // de zware klap in de ren (spoor 'geen', Mwenge 6): hij loopt door, op halen van zijn tempo tot de klap en op na erna; achter: ook
-  // wie hij net voorbij is raakt hij nog
-  renKlap: { halen: 0.8, na: 0.45, achter: 0.5 },
   // de fontein (sbVuurFontein): C vast en F met een volle mond. slok: de kalebas omhoog (kwetsbaar), zuil: het vuur omhoog, dan regent
   // het tussen van en tot Amir naar beide kanten; dichterbij is het veilig
   fontein: { kost: 5, slok: 0.55, zuil: 0.35, regen: 0.45, duur: 0.75, eind: 1.15, van: 0.9, tot: 2.7, schade: 1, knock: 200 },
@@ -28495,11 +28492,9 @@ function vsNeem(n){ vsMond = Math.max(0, vsMond - n); vsStilT = 0; }
 function vsKit(){ return sandbox ? sbVuurKit : level.vuur && level.vuur.kit || 'proef'; }
 function vsFakkel(){ return sandbox ? sbVuurFakkel : level.vuur && level.vuur.fakkel || 'snel'; }
 function vsOntwerp(){ return vsKit() === 'ontwerp'; }
-// in de ren door blijven lopen tijdens een zware klap, alleen zonder spoor in de kit; de kant ligt vast
-function vsKlapRent(dir){ return !!vsKlap && vsKlap.ren && Math.sign(dir) === vsKlap.kant; }
 function vsVast(){ return !!vsBlast || !!vsTerug || !!vsKlap || !!vsFontein || vsDrinkT > 0; }
 function vsRolWacht(){ return !!vsFontein || vsDrinkT > 0 || !!vsKlap && vsKlap.t < vsKlap.K.uit || !!vsBlast && vsBlast.t < VS.blast.los + VS.blast.spuwT; }
-function vsLoopK(){ return !vsAan() ? 1 : vsKlap && vsKlap.ren ? (vsKlap.t < vsKlap.K.raak ? VS.renKlap.halen : VS.renKlap.na) : vsLaad && vsLaad.t > VS.tik ? VS.laadLoop : vsGloed > 0 && !vsOntwerp() ? VS.gloed.loop : 1; }
+function vsLoopK(){ return !vsAan() ? 1 : vsLaad && vsLaad.t > VS.tik ? VS.laadLoop : vsGloed > 0 && !vsOntwerp() ? VS.gloed.loop : 1; }
 function vsSprint(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = keys['ArrowRight'] || keys['d'] || keys['D']; return !!keys['Shift'] && !!l !== !!r; }
 // de knop omlaag
 function vsDruk(){
@@ -28767,15 +28762,13 @@ function vsKoolTeken(cx, scale, groundY){
 }
 function vsKlapStart(soort){
   atkFrame = -1; atkStok = null; atkCooldown = 0; vsLaad = null; vsDrinkT = vsStilT = 0;
-  vsKlap = { t: 0, K: VS.klap[soort], kant: facing === 1 ? 1 : -1, geraakt: new Set(), klank: false, weer: false, slag: vaVolg(),   // slag: 1, of 2 (de doordraai) als dit de tweede klap is
-             ren: soort === 'zwaar' && vsSoort() === 'geen' && vsLoopKnop() === (facing === 1 ? 1 : -1) };
+  vsKlap = { t: 0, K: VS.klap[soort], kant: facing === 1 ? 1 : -1, geraakt: new Set(), klank: false, weer: false, slag: vaVolg() };   // slag: 1, of 2 (de doordraai) als dit de tweede klap is
 }
-function vsLoopKnop(){ return (keys['ArrowRight'] || keys['d'] || keys['D'] ? 1 : 0) - (keys['ArrowLeft'] || keys['a'] || keys['A'] ? 1 : 0); }
 function vsKlapStap(dt){
   const b = vsKlap, K = b.K, A = islotA(), x = playerX();
   if (hurt > 0 || dead || !onGround){ vsKlap = null; return; }
   b.t += dt / (K.traag || 1); vsStilT = 0;
-  if (K.stap && !b.ren && !vuurAan() && b.t < K.raak && !stokVijandVoor(0.45 * A)){   // met eigen beelden zit de stap in de animatie (vaStap)
+  if (K.stap && !vuurAan() && b.t < K.raak && !stokVijandVoor(0.45 * A)){   // met eigen beelden zit de stap in de animatie (vaStap)
     const d = b.kant * K.stap * A * dt / (K.raak * (K.traag || 1)); if (!gatOp(world + d, ph) && !randOp(d)) world += d; }
   if (!K.vuur && !b.zwaai) b.zwaai = vgZwaai((K.raak - b.t) * (K.traag || 1));   // de zware fakkel, in echte tijd tot de treffer; de versterkte klap houdt zijn ruis
   if (b.t >= K.raak){
@@ -28786,7 +28779,7 @@ function vsKlapStap(dt){
     if (b.t < K.uit) for (const [k, o] of islotVijanden()){
       if (b.geraakt.has(o)) continue;
       const d = (o.x - x) * b.kant / A;
-      if (d > K.ver || d < -(b.ren ? VS.renKlap.achter : K.achter) - 0.15 || Math.abs((o.base || 0) - ph) > CHAR_H * 0.6) continue;
+      if (d > K.ver || d < -K.achter - 0.15 || Math.abs((o.base || 0) - ph) > CHAR_H * 0.6) continue;
       b.geraakt.add(o); vsRaak(k, o, K.schade, d < 0 ? -b.kant : b.kant, K.knock, !K.vuur);
       if (mpcLeeft(o) && 'rust' in o) o.rust = Math.max(o.rust || 0, K.rust);   // hij wankelt even: tijd om te spuwen of te drinken
       houtRaak(0.72, 1); hitstop = Math.max(hitstop, K.vuur ? 0.1 : 0.08); shake = Math.max(shake, 0.28);
@@ -28798,7 +28791,7 @@ function vsKlapStap(dt){
   }
   if (b.t >= K.eind){
     const weer = b.weer; vsKlap = null;
-    if (b.ren && b.slag === 1 && vuurAan()) vaNaRen = vsKlok + va.data.sets.slag1.eind - va.data.sets.slag1.los;
+    if (b.slag === 1 && vuurAan()) vaNaRen = vsKlok + va.data.sets.slag1.eind - va.data.sets.slag1.los;
     if (weer && vsFakkel() === 'zwaar') vsKlapStart(vsGloed > 0 ? 'sterk' : 'zwaar'); if (weer) vsGloed = 0;
   }
 }
@@ -29096,7 +29089,7 @@ function vaFrame(S, t){                            // het beeld op tijd t; een l
   return f;
 }
 // is de volgende klap de doordraai? Alleen vlak na de treffer van slag 1, of terwijl hij daarvan terugkomt
-// In de ren loopt hij na slag 1 meteen door: dan telt een tik nog even lang mee als staand (vaNaRen: vsKlok tot wanneer)
+// Met de looptoets nog omlaag rent hij na slag 1 meteen verder: dan telt een tik nog even lang mee als staand (vaNaRen: vsKlok tot wanneer)
 function vaVolg(){ return vuurAan() && (vaNu.set === 'slag1' && vaNu.t >= va.data.sets.slag1.raak || vaNu.set === 'ren' && vsKlok < vaNaRen) ? 2 : 1; }
 function vaMsK(){ return atkStok === 'slag' && atkFrame < STOK.buf && vuurAan() ? VA.voor : 1; }
 // de fakkelslag van de stokken (snel): de tijd in zijn slag, zo gerekt dat de treffer op de treffer valt en het eind op het eind
@@ -29119,7 +29112,7 @@ function vaKies(dt){
   if (vsKlap){
     const t = vsKlap.t, K = vsKlap.K;
     if (K.vuur){ const u = Math.min(1, t / K.uit); return ['slag2', u < 1 ? 0.024 + 0.316 * u : 0.34 + (t - K.uit), vsKlap, true]; }   // de versterkte klap rondom: de doordraai op de plek, tot hij eigen beelden heeft
-    return [vsKlap.slag === 2 ? 'slag2' : 'slag1', t, vsKlap, vsKlap.ren];   // in de ren dezelfde slagen als staand
+    return [vsKlap.slag === 2 ? 'slag2' : 'slag1', t, vsKlap];
   }
   if (atkFrame >= 0 && atkStok){ const set = vaSlag === 2 ? 'slag2' : 'slag1'; return [set, vaSlagT(D[set]), set]; }
   if (vsFontein){                                  // de slok, hoofd achterover en recht omhoog, en weer staan
@@ -85260,7 +85253,7 @@ function loop(now){
   houdingZet(dir);                                 // Bared Teeth: in de dreighouding kijkt hij de vijand aan
   if (beetVast) dir = 0;                           // de baviaan heeft de speer: Amir draait zich ook niet om
   if (exeVries || sneakRegie) dir = 0;             // de executie en de sluipaanval: Amir staat vast en draait zich niet om
-  if (vsVast() && !vsKlapRent(dir)) dir = 0;                           // de vuurspuwer: tijdens de Blast en de backjump (VS)
+  if (vsVast()) dir = 0;                           // de vuurspuwer: een klap, de Blast, de backjump of drinken breekt het lopen af, zoals een slag met de stokken (VS)
   if (vuurAan() && vsDrinkT > 0) dir = 0;          // zijn eigen beelden: hij staat stil als hij drinkt (VA)
   if (rol || rolW) dir = 0;                        // de rol en de rol-worp: hij blijft de kant op waar hij begon
   if (houding.aan) facing = houding.kant;
@@ -91441,7 +91434,7 @@ const SUBS = {
   'Mwenge 1: Popping embers': 'Sprint + F drops small flames that pop by themselves',
   'Mwenge 2: Spill and light': 'Sprint + F spills drink that slows. You light it yourself',
   'Mwenge 3: Contact trail': 'The spilled drink ignites when an enemy steps in',
-  'Mwenge 6: Running strike': 'Kit 5 without the trail: strike while you run, slow and heavy',
+  'Mwenge 6: Running strike': 'Kit 5 without the trail: strike out of a run, slow and heavy',
   'Mwenge 5: Scorched ground': 'Another kit: heavy torch, scorching leap, swing all around, fountain',
   'Mwenge 4: Roll through fire': 'Contact trail, and rolling through fire sets you ablaze',
   'Test 104: Kovu': 'Surrounded, the old scar wakes up',
