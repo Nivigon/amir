@@ -5,7 +5,8 @@
     python3 tools/docscheck.py --tegen origin/main   ook: is de documentatie meegegaan met de code
     python3 tools/docscheck.py --hook                voor de Stop-hook van Claude Code (zie .claude/hooks/)
 
-FOUT     stuk: een verwijzing naar een notitie die niet bestaat, een em-dash, een te lange CLAUDE.md
+FOUT     stuk: een verwijzing naar een notitie die niet bestaat, een em-dash, een te lange CLAUDE.md,
+         of iets om op te rapen dat achter decor kan verdwijnen (de laag van de vondsten, vondstenTeken)
 LET OP   waarschijnlijk verouderd: een codenaam uit de index die niet meer in de code staat, een
          notitie waar niets naar verwijst, of code die veranderde zonder dat de documentatie meeging
 
@@ -84,6 +85,29 @@ def check_basis():
             let.append(f'notities/index.md: `{naam}` staat niet (meer) in de code')
 
 
+# Wat er in de tekenlus tussen vondstenTeken en Amir mag staan: geen decor, want dat dekt een vondst af.
+NA_VONDSTEN = {'zichtTeken', 'sneakTeken', 'javDraw', 'drawSweepDust', 'gkStofAchter', 'amirSchaduw', 'rugSpeerTeken',
+               'schildTeken', 'pvpSchaduwen', 'drawLichtkaart', 'mentorTeken', 'bnTekenAchter', 'zhTeken', 'vsPlasTeken',
+               'islotTeken'}
+VONDSTEN = ('drawKisten', 'drawMunt', 'drawLosTassen')     # alleen vanuit vondstenTeken
+
+
+def check_vondsten():
+    """Alles wat je kunt oprapen staat op een laag, na al het decor achter Amir."""
+    code = re.sub(r'(?<!:)//[^\n]*', '', lees('amir-king-of-africa.html'))
+    lus = re.search(r'\n    vondstenTeken\(groundY, scale, cx\);(.*?)const amirTekenNu = ', code, re.S)
+    if not lus:
+        fout.append('de tekenlus: vondstenTeken staat niet (meer) voor amirTekenNu')
+        return
+    for naam in re.findall(r'\b(\w*(?:Teken|[dD]raw|Schaduw|Achter)\w*)\(', lus.group(1)):
+        if naam not in NA_VONDSTEN:
+            fout.append(f'de tekenlus: {naam} komt na vondstenTeken, zo verdwijnt een vondst erachter. Zet decor '
+                        'erboven; is het geen decor, zet de naam dan in NA_VONDSTEN (tools/docscheck.py)')
+    for naam in VONDSTEN:
+        if len(re.findall(r'(?<!function )\b' + naam + r'\(', code)) != 1:
+            fout.append(f'{naam} hoort precies een keer getekend te worden, in vondstenTeken')
+
+
 def gewijzigd(tegen):
     """Bestanden die op deze branch anders zijn dan `tegen`, ook wat nog niet gecommit is."""
     def git(*a):
@@ -122,6 +146,7 @@ def main():
             sys.exit(2)
         sys.exit(0)
     check_basis()
+    check_vondsten()
     if '--tegen' in args:
         check_meegegaan(args[args.index('--tegen') + 1])
     for r in fout:

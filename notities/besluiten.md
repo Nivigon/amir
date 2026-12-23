@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 23-12-2026 | Alles wat je kunt oprapen (kist, kalebas, munt, wat uit een tas of vijand valt) staat op een vaste laag: na al het decor achter Amir, net voor hem. `tools/docscheck.py` geeft FOUT als er decor na komt | Tom: een gevallen item lag achter een dierenkooi, en dat mag nooit meer kunnen | notities/tassen.md |
 | 22-12-2026 | The Raid: de poort gaat al open als de markt opengaat, niet pas erna; het bord zegt dat het dorp zijn poort opent omdat de rovers terugtrekken, en een pijl wijst naar binnen | Tom: de bandieten trekken terug, dus je hoort door de voordeur het dorp in te kunnen, net als je eruit gaat | notities/multiplayer.md |
 | 22-12-2026 | Mwenge 6: het spoor uit de kit, en in de ren slaan met de enkele trage, harde klap | Tom miste het slaan tijdens het rennen: in de sprint lag F vast op het spoor | notities/vuurspuwer.md |
 | 22-12-2026 | De vuurspuwer krijgt een eigen categorie in het Test Lab, Mwenge, met een testlevel per versie (vijf, op dezelfde baan) | Tom wil de versies in een level naast elkaar testen, met erbij wat het verschil is, niet in de sandbox | notities/vuurspuwer.md |
