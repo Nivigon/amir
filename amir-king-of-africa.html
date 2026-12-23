@@ -27357,6 +27357,7 @@ function zhGebruik(){
 // een revive met het hart begint (hier, of na het bericht 'zh' van een teamgenoot)
 function zhStart(x, h, voor, zelf){
   zhLaad();
+  if (!zelf) amirZeg('rafiki');                    // een teamgenoot haalt hem terug: "I got you, rafiki!"
   const vonken = [];
   for (let i = 0; i < 26; i++) vonken.push({ a: Math.random() * Math.PI * 2, r: 0.4 + Math.random() * 0.9, v: 0.4 + Math.random() * 0.7, o: Math.random() });
   zhLijst.push({ x, h, voor, zelf: !!zelf, t: 0, brul: false, op: false, vonken });
@@ -27652,6 +27653,7 @@ function bnGebruik(){
     pvpZend({ t: 'bn', voor, x: Math.round(world), h: Math.round(ph), f: facing, dir: bnNu.dir, kl: bnKleur });
   }
   atkFrame = -1; thr = null;
+  amirZeg('rafiki');                                                // "I got you, rafiki!"
   startGust(bnNu.dir);                                              // de wind steekt op, de kant op van de teamgenoot
   if (MUZIEK[muziekNu]){ clearTimeout(bg.dempT); sndRamp(bg, MUZIEK[muziekNu].vol * BN.muziekDemp, 0.6, false); }   // de muziek gaat zachter
   bnZoemStart();
@@ -27689,6 +27691,7 @@ function bnVan(m){
   const kl = Math.max(0, Math.min(BN.kleuren.length - 1, +m.kl || 0));
   if (m.zelf){ bnAnder.push({ p: m.p, voor: m.voor, zelf: true, z: 0, t: 0, x: +m.x || 0, h: +m.h || 0, f: +m.f || 0, tx: +m.tx || 0, th: +m.th || 0,
                               dir: +m.tx < +m.x ? -1 : 1, kl }); return; }
+  amirZeg('rafiki');
   bnAnder.push({ p: m.p, voor: m.voor, zelf: false, t: 0, x: +m.x || 0, h: +m.h || 0, f: +m.f || 0,
                  dir: +m.dir < 0 ? -1 : 1, kl, blaas: false, vlaag: false, gust: false, op: false });
 }
@@ -54045,7 +54048,7 @@ function islotSlangStap(e, dt, A, gezag){
     const nu = Math.floor((e.t - e.beetT0) / F.beetT * 8);
     if (nu >= F.beetFrame && !e.gebeten){
       e.gebeten = true; e.beten++;
-      if (gezag && e.doel && mpcLeeft(e.doel[1]) && Math.abs(e.doel[1].x - e.x) < F.reik * A * 1.6) islotRaak(e.doel[0], e.doel[1]);
+      if (gezag && e.doel && mpcLeeft(e.doel[1]) && Math.abs(e.doel[1].x - e.x) < F.reik * A * 1.6){ if (mpCoopAan()) mpcTrefStempel(e.doel[1], e.p); islotRaak(e.doel[0], e.doel[1]); }   // de kill is van wie de zak gooide
     }
     if (nu >= 8){ e.staat = 'jacht'; }
     return true;
@@ -55083,6 +55086,7 @@ function mkillKill(wie){
   mkWoordEl.className = 'mkwoord n' + g;
   void mkWoordEl.offsetWidth; mkWoordEl.classList.add('op');
   if (mkSnd && mkSnd[g]) banStemSpeel(mkSnd[g], MKILL.vol);
+  if (mkill.n === MKILL.kralen) amirZeg('komop');   // "Come on, then!", een keer per reeks
 }
 // een reeks is voorbij: in het rapport bij zijn grootte, en het snoer knapt
 function mkillAfsluit(){
@@ -56569,6 +56573,7 @@ function wardkGevolg(e){
   else if (e.soort === 'zwart'){
     if (!o.gif && WARDK.gif[e.k]){ o.gif = { t: 0.8, baas: false, eens: true }; gifVijanden.push({ s: o, soort: WARDK.gif[e.k] }); }
   } else {
+    if (mpCoopAan()) mpcTrefStempel(o, e.p);         // de kill is van wie het amulet draagt (mpcKillVan)
     if (gast){ o.tlogGp = e.p; o.tlogGt = performance.now(); mpcWisselIn(e.p); }   // met de stand van die gast, zoals zijn eigen treffer
     try { islotRaak(e.k, o, 'item.ward'); } finally { if (gast) mpcWisselUit(); }
   }
@@ -58764,8 +58769,8 @@ const ANDRE = {
   dir: 'karakters/andre/',
   tall: 1.56,           // zo hoog als Amir keer dit, van zool tot kruin: een baas (Tom, 22-12-2026; eerst 1,2)
   fig: 410,             // zool tot kruin in de frames (idle_00: voeten op ground 604, kruin rond 194); het lijf is in elke animatie even groot (MAAT in tools/andre_bak.js)
-  v: { loop: 1.235, ren: 3.12, renA: 2.86, lucht: 2.08 },   // looptempo in Amir per seconde (lucht: sturen tijdens een sprong)
-  g: 7.5,               // zwaartekracht van de sprong, Amir per s^2
+  v: { loop: 1.235, ren: 3.12, renA: 2.86, lucht: 2.86 },   // looptempo in Amir per seconde (lucht: sturen tijdens een sprong, even hard als renA)
+  g: 14,                // zwaartekracht van de sprong, Amir per s^2 (Amir zelf heeft 9,6; Andre is groter en zwaar, met 7,5 zweefde hij)
   // hoe hoog de sprong gaat, in Amir: een tik (laag), vastgehouden maar losgelaten bij het loskomen (hoog), en vastgehouden
   // tot de top (max): vanaf de arenavloer net op de looprand (2,23)
   hoog: { laag: 0.6, hoog: 1.1, max: 2.45 },
@@ -58774,25 +58779,30 @@ const ANDRE = {
   // sprong), diep: verder inzakken voor de hoge, uit: strekken tot hij loskomt. op en neer: de lucht, zonder ms, want de
   // boog bepaalt het beeld (neer begint op `top` van de vlucht). Landen: licht (laag, of als je doorloopt), of zwaar (hoog
   // en stil: de baaslanding op het schild). wapens: in de hand; rug: buiten gevecht, de wapens blijven op de rug (sprV)
-  tik: 170, top: 0.58, kruin: 191, laag: 0.25,   // kruin: de kruin in de lucht (framepixels); laag: tot deze hoogte (Amir) schuift het beeld van voeten naar kruin
+  tik: 150, top: 0.58, kruin: 191, laag: 0.25,   // kruin: de kruin in de lucht (framepixels); laag: tot deze hoogte (Amir) schuift het beeld van voeten naar kruin
   sprong: {
     wapens: {
-      in: [['sprH', 1, 50], ['sprH', 2, 60], ['sprH', 3, 60]], diep: [['sprH', 4, 70], ['sprH', 5, 60], ['sprH', 6, 60]],
-      uit: [['sprH', 7, 35], ['sprH', 8, 35], ['sprH', 9, 35]],
+      in: [['sprH', 1, 45], ['sprH', 2, 50], ['sprH', 3, 55]], diep: [['sprH', 4, 20], ['sprH', 5, 20], ['sprH', 6, 20]],
+      uit: [['sprH', 7, 15], ['sprH', 8, 15], ['sprH', 9, 15]],
       op: [['sprA', 7], ['sprA', 8], ['sprA', 9], ['sprA', 10], ['sprA', 11], ['sprA', 12], ['sprA', 13], ['sprA', 14]],
       neer: [['sprL', 0], ['sprL', 1], ['sprL', 2], ['sprL', 3], ['sprL', 4], ['sprL', 5]],
-      licht: [['sprL', 6, 50], ['sprO', 4, 60], ['sprO', 6, 60], ['sprO', 8, 60], ['sprO', 10, 60]],
-      zwaar: [['sprL', 6, 45], ['sprL', 7, 50], ['sprL', 8, 70], ['sprL', 9, 90], ['sprL', 10, 160], ['sprO', 0, 60], ['sprO', 1, 50],
-        ['sprO', 2, 50], ['sprO', 3, 50], ['sprO', 5, 50], ['sprO', 7, 50], ['sprO', 9, 50], ['sprO', 11, 50]]
+      licht: [['sprL', 6, 35], ['sprO', 4, 35], ['sprO', 6, 35], ['sprO', 8, 35], ['sprO', 10, 35]],
+      zwaar: [['sprL', 6, 35], ['sprL', 7, 35], ['sprL', 8, 45], ['sprL', 9, 60], ['sprL', 10, 110], ['sprO', 0, 40], ['sprO', 1, 25],
+        ['sprO', 2, 25], ['sprO', 3, 25], ['sprO', 5, 25], ['sprO', 7, 25], ['sprO', 9, 25], ['sprO', 11, 25]]
     },
     rug: {
-      in: [['sprV', 0, 50], ['sprV', 1, 120]], diep: [['sprV', 2, 190]], uit: [['sprV', 3, 35], ['sprV', 4, 35], ['sprV', 5, 35]],
+      in: [['sprV', 0, 50], ['sprV', 1, 100]], diep: [['sprV', 2, 60]], uit: [['sprV', 3, 15], ['sprV', 4, 15], ['sprV', 5, 15]],
       op: [['sprV', 6], ['sprV', 7], ['sprV', 8], ['sprV', 9], ['sprV', 10], ['sprV', 11]],
       neer: [['sprV', 10], ['sprV', 9], ['sprV', 8], ['sprV', 7], ['sprV', 6]],
-      licht: [['sprV', 4, 35], ['sprV', 3, 50], ['sprV', 1, 60], ['sprV', 0, 60]],
-      zwaar: [['sprV', 4, 30], ['sprV', 3, 40], ['sprV', 2, 110], ['sprV', 1, 60], ['sprV', 0, 70]]
+      licht: [['sprV', 4, 25], ['sprV', 3, 35], ['sprV', 1, 45], ['sprV', 0, 45]],
+      zwaar: [['sprV', 4, 25], ['sprV', 3, 30], ['sprV', 2, 80], ['sprV', 1, 45], ['sprV', 0, 50]]
     }
   },
+  // de schildduw (2): inzakken, dan een lage sprong vooruit (van frame `los` tot `land`: `ver` Amir, `hoog` op de top), en
+  // daarna schiet hij nog `glij` Amir door terwijl hij afremt, tot frame `stil`. De tijden zijn de ms in andre.json; de plek
+  // loopt vloeiend mee op die klok (andreDuwStand). spoor: om de zoveel s stof uit zijn voeten zolang hij glijdt; voet: waar
+  // de voorste en de achterste voet staan, in Amir voor en achter het anker
+  duw: { los: 8, land: 14, stil: 20, ver: 2.2, hoog: 0.22, glij: 0.9, spoor: 0.025, voet: [0.6, -0.75] },
   tempos: [0.25, 0.5, 0.75, 1, 1.5, 2],
   lussen: ['idle', 'loop', 'ren', 'gvrij', 'renA'],
   // op welk frame er iets klinkt (andreTik): stap = een voet komt neer [geluid, volume, wolkjes stof]
@@ -58802,14 +58812,16 @@ const ANDRE = {
     renA: { 5: ['stap', 0.55, 3], 11: ['stap', 0.55, 3] },
     pak: { 3: ['stap', 0.25, 0], 13: ['zwiep', 0.15, 0], 16: ['hout', 0.2, 0] },
     hit: { 1: ['hout', 0.6, 2] },
-    duw: { 7: ['zwiep', 0.45, 3], 14: ['slip', 0.35, 6] },
+    duw: { 8: ['zwiep', 0.5, 0], 14: ['slip', 0.5, 0] },   // het stof van de duw: andreDuwTik en andreDuwSpoor
     bangB: { 10: ['hout', 0.6, 0], 14: ['hout', 0.7, 0] },
-    brul: { 4: ['zwiep', 0.2, 0] },
+    brul: { 4: ['zwiep', 0.2, 0], 5: ['kreet', 1, 0] },   // 5: zijn mond gaat open
     sprL: { 8: ['hout', 0.45, 3] }                 // de baaslanding: het schild slaat plat op de grond
   },
   // losse voetstappen uit de renlus van Amir (sounds/amirren.mp3): [begin in s, piek]; iets lager gespeeld, hij is zwaarder
   stappen: { bij: [[1.65, 0.63], [2.47, 0.71], [2.74, 0.71], [2.985, 0.94]], duur: 0.21, toon: 0.88, piek: 0.7 },
   stof: { r: 32, a: 1, kleur: 'rgba(140,102,64,' },
+  // de strijdkreet: de brul van Reinier (sounds/rei_brul.mp3) lager en trager afgespeeld (toon), met zijn dreun eronder
+  kreet: { toon: 0.75, dreun: 0.6 },
   land: { licht: [0.3, 8], zwaar: [0.6, 16], van: 0.12, schok: 0.14 }   // de plof (sounds/bavland.mp3, vanaf `van` s): [volume, wolkjes]
 };
 let andreData = null, andreJsonBezig = false, andreImgs = null, andreAan = false, andreS = null, andreKnop = null;
@@ -58837,10 +58849,12 @@ let andreSnd = null, andreStapZak = [];
 function andreSndLaad(){
   if (andreSnd) return;
   andreSnd = { stap: reinaHoog(banStemmen('sounds/amirren.mp3', 4), ANDRE.stappen.toon), land: banStemmen('sounds/bavland.mp3', 2),
-               hout: banStemmen('sounds/houtraak.mp3', 2), zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), slip: banStemmen('sounds/murc_slip.mp3', 1) };
+               hout: banStemmen('sounds/houtraak.mp3', 2), zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), slip: banStemmen('sounds/murc_slip.mp3', 1),
+               kreet: reinaHoog(banStemmen('sounds/rei_brul.mp3', 1), ANDRE.kreet.toon), dreun: banStemmen('sounds/rei_dreun.mp3', 1) };
 }
 function andreKlink(k, vol){
   if (!wantSound || !andreSnd) return;
+  if (k === 'kreet') banStemSpeel(andreSnd.dreun, vol * ANDRE.kreet.dreun);
   if (k !== 'stap' && k !== 'land'){ banStemSpeel(andreSnd[k], vol); return; }
   const st = andreSnd[k], a = st.pool[st.beurt++ % st.pool.length], P = ANDRE.stappen;
   let van = ANDRE.land.van;
@@ -58865,6 +58879,7 @@ function andreStof(wx, n, vx, maat){
 // een frame verder: klinkt er iets, en stuift er iets op (alleen voor een frame dat net begint)
 function andreTik(){
   const s = andreS, t = ANDRE.tik_op[s.anim], b = t && t[s.fr];
+  if (s.anim === 'duw') andreDuwTik();
   if (!b) return;
   andreKlink(b[0], b[1]);
   if (b[2]) andreStof(s.x + s.off + s.face * CHAR_H * nowScale() * ANDRE.tall * 0.08, b[2], -s.face * 50, 0.6);
@@ -58976,7 +58991,7 @@ function andreLos(v){
 }
 function andreVal(){
   const s = andreS;
-  s.x += s.off; s.off = 0;                         // midden in de duw van de rand: de verschuiving hoort bij zijn plek
+  s.x += s.off; s.off = 0; s.hop = 0;              // midden in de duw van de rand: de verschuiving hoort bij zijn plek
   andreSpring(); andreLos(0);
 }
 // de vloer onder zijn voeten, in dezelfde eenheden als `ph`: de grond, de looprand of een richel, net als bij Amir
@@ -59037,11 +59052,45 @@ function andreSprOff(){
   const x = s.anim === 'sprL' ? (andreFrames('sprA')[14].kruin[0] - andreFrames('sprL')[0].kruin[0]) * (1 - s.fr / 6) : 0;
   return [x, v + (k - v) * w];
 }
-// de verschuiving van de schildduw: rootX is de afstand vanaf het begin, in framepixels (negatief is naar voren, links)
-function andreDuwOff(scale){
-  const s = andreS; if (s.anim !== 'duw') return 0;
-  const f = andreFrames('duw')[s.fr], k = CHAR_H * scale * ANDRE.tall / ANDRE.fig;
-  return (f.rootX || 0) * k * (s.face < 0 ? 1 : -1);
+// de schildduw (ANDRE.duw) op de klok van de frames: hoe ver hij is (x) en hoe hoog (y), in Amir, en of hij glijdt
+function andreDuwStand(){
+  const s = andreS, D = ANDRE.duw, F = andreFrames('duw');
+  if (s.anim !== 'duw' || s.fr < D.los) return { x: 0, y: 0, glijdt: false };
+  if (s.fr >= D.stil) return { x: D.ver + D.glij, y: 0, glijdt: false };
+  const lucht = s.fr < D.land, van = lucht ? D.los : D.land, tot = lucht ? D.land : D.stil;
+  let nu = Math.min(s.t, F[s.fr].ms), al = 0;
+  for (let i = van; i < tot; i++){ al += F[i].ms; if (i < s.fr) nu += F[i].ms; }
+  const u = nu / al;
+  return lucht ? { x: D.ver * u, y: D.hoog * 4 * u * (1 - u), glijdt: false }
+               : { x: D.ver + D.glij * (1 - Math.pow(1 - u, 3)), y: 0, glijdt: true };   // hard door, dan uitremmen
+}
+function andreDuwZet(scale){                     // de verschuiving in de wereld, en hoe hoog hij springt
+  const s = andreS, q = andreDuwStand();
+  s.off = s.face * q.x * CHAR_H * scale; s.hop = q.y; return q;
+}
+// het stof van de duw: een wolk naar achteren bij de afzet, een plof als hij neerkomt, en een spoor zolang hij doorglijdt
+function andreDuwTik(){
+  const s = andreS, D = ANDRE.duw, A = CHAR_H * nowScale();
+  if (s.fr !== D.los && s.fr !== D.land) return;
+  const los = s.fr === D.los, x = s.x + s.off + s.face * D.voet[los ? 1 : 0] * A;
+  s.spoorT = 0; andreKlink(los ? 'stap' : 'land', los ? 0.7 : 0.4);
+  andreStof(x, los ? 14 : 10, s.face * (los ? -240 : 180), los ? 1.5 : 1.25);
+  for (let i = 0; i < 12; i++) stofKorrel(x, ph, s.face * (los ? -1 : 1) * stofRnd(60, 260), stofRnd(50, 190));
+}
+function andreDuwSpoor(d, q, A){
+  const s = andreS, D = ANDRE.duw;
+  if (!q.glijdt) return;
+  s.spoorT = (s.spoorT || 0) + d;
+  const rest = (D.ver + D.glij - q.x) / D.glij;   // 1 als hij neerkomt, 0 als hij stilstaat: steeds minder stof
+  for (let i = 0; i < 8 && s.spoorT >= D.spoor; i++){
+    s.spoorT -= D.spoor;
+    if (rest < 0.03) continue;
+    for (const v of D.voet){
+      const x = s.x + s.off + s.face * v * A;
+      andreStof(x, 1, s.face * 90 * rest, 0.75 + 0.6 * rest);
+      stofKorrel(x, ph, s.face * stofRnd(40, 220) * rest, stofRnd(30, 120));
+    }
+  }
 }
 function andreStap(dt){
   andreKnopZet(); arnBresKnopZet();
@@ -59076,7 +59125,7 @@ function andreStap(dt){
     s.t -= ms; andreVolgende();
   }
   }
-  s.off = andreDuwOff(scale);
+  andreDuwSpoor(d, andreDuwZet(scale), A);
   world = s.x + s.off; facing = s.face;          // Amir (onzichtbaar) en de camera volgen Andre
 }
 // de toetsen: in de capture-fase, voor de andere luisteraars, zodat Amir niets doet
@@ -59096,7 +59145,7 @@ function andreToets(e){
   if (e.repeat) return;
   const k = e.key.toLowerCase();
   if (k === 'p'){ s.pauze = !s.pauze; return; }
-  if (k === '.'){ if (s.pauze){ s.t = 0; if (s.spr) andreSprong(1 / 24, 0); else andreVolgende(); s.off = andreDuwOff(nowScale()); world = s.x + s.off; } return; }
+  if (k === '.'){ if (s.pauze){ s.t = 0; if (s.spr) andreSprong(1 / 24, 0); else andreVolgende(); andreDuwZet(nowScale()); world = s.x + s.off; } return; }
   if (k === '[' || k === ']'){ s.tempo = Math.max(0, Math.min(ANDRE.tempos.length - 1, s.tempo + (k === '[' ? -1 : 1))); flashHint('Andre ' + ANDRE.tempos[s.tempo] + 'x'); return; }
   if (k === 'h'){ s.label = !s.label; return; }
   if (s.pauze || !andreLus()) return;            // tijdens een actie, een sprong of de pauze geen nieuwe actie
@@ -59122,11 +59171,11 @@ function andreTeken(groundY, scale, cx){
   if (!imgReady(im)) return;
   const D = andreData, A = CHAR_H * scale, k = A * ANDRE.tall / ANDRE.fig;
   const nx = cx + (s.x + s.off - world), vloer = groundY - s.steun * scale;   // vloer: waar de schaduw ligt; ph: zijn voeten
-  const voet = groundY - ph * scale;
+  const voet = groundY - (ph + (s.hop || 0) * CHAR_H) * scale;   // hop: de lage sprong van de schildduw
   const so = andreSprOff();                      // in de lucht: het beeld op de boog leggen
   const lift = so ? -so[1] * k : 0, sx = so ? so[0] * k : 0;
   // de schaduw: een zachte vlek onder hem, kleiner en lichter in de lucht
-  const sk = Math.max(0.3, 1 - s.y * 0.8), sr = 0.33 * ANDRE.tall * A * sk;
+  const sk = Math.max(0.3, 1 - (s.y + (s.hop || 0)) * 0.8), sr = 0.33 * ANDRE.tall * A * sk;
   ctx.save(); ctx.globalAlpha *= 0.55 * sk;
   const sg = ctx.createRadialGradient(nx, vloer, 0, nx, vloer, sr);
   sg.addColorStop(0, 'rgba(25,14,6,0.75)'); sg.addColorStop(0.55, 'rgba(25,14,6,0.4)'); sg.addColorStop(1, 'rgba(25,14,6,0)');
@@ -59138,7 +59187,7 @@ function andreTeken(groundY, scale, cx){
   ctx.restore();
   if (s.label){
     const n = andreFrames(s.anim).length, txt = s.anim + (s.rev ? ' (rev)' : '') + '  ' + s.fr + '/' + (n - 1) + '  ' + (F.ms || 0) + ' ms' +
-      (F.rootX ? '  rootX ' + F.rootX : '') + (s.lucht ? '  y ' + s.y.toFixed(2) : '') + '  ' + ANDRE.tempos[s.tempo] + 'x' + (s.pauze ? '  PAUSED' : '');
+      (s.anim === 'duw' ? '  x ' + andreDuwStand().x.toFixed(2) : '') + (s.lucht ? '  y ' + s.y.toFixed(2) : '') + '  ' + ANDRE.tempos[s.tempo] + 'x' + (s.pauze ? '  PAUSED' : '');
     ctx.save(); ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center';
     const ty = voet - lift - A * ANDRE.tall - 14, tw = ctx.measureText(txt).width + 12;
     ctx.fillStyle = 'rgba(20,14,8,0.75)'; ctx.fillRect(nx - tw / 2, ty - 15, tw, 20);
@@ -63799,10 +63848,12 @@ function valLand(diep){
 }
 
 // ---- Amir zegt er iets van als hij geraakt wordt --------------------------
-// Twee korte kreten, om en om. Ze mogen elkaar nooit overlappen en ook niet bij
+// Zes korte pijnscheuten en "Stop it", uit een knikkerzak: pas als ze allemaal geweest zijn,
+// begint hij opnieuw. Ze mogen elkaar nooit overlappen en ook niet bij
 // elke tik opnieuw klinken: na een kreet blijft hij langer stil dan het fragment
 // zelf duurt, anders praat hij de hele hyenaroedel door.
-const SFX_RAAK = [ { src: 'sounds/ahhit.mp3', vol: 0.9 }, { src: 'sounds/stopit.mp3', vol: 0.9 } ];
+const SFX_RAAK = ['ahhit', 'amirpijn1', 'amirpijn2', 'amirpijn3', 'amirpijn4', 'amirpijn5', 'stopit']
+  .map(n => ({ src: 'sounds/' + n + '.mp3', vol: 0.9 }));
 const raakSnd = SFX_RAAK.map(q => {
   const a = geluidAan(new Audio());
   a.onerror = () => console.warn('ontbreekt: ' + q.src);
@@ -63810,11 +63861,13 @@ const raakSnd = SFX_RAAK.map(q => {
   return a;
 });
 const RAAK_KOEL = 2.6;                             // zo lang blijft het stil na een kreet
-let raakKoel = 0, raakVorige = -1;
+let raakKoel = 0, raakVorige = -1, raakZak = [];
 function playRaak(){
   if (!wantSound || raakKoel > 0 || amirZwijg()) return;
-  let i = Math.floor(Math.random() * raakSnd.length);
-  if (i === raakVorige) i = (i + 1) % raakSnd.length;    // nooit twee keer dezelfde
+  if (!raakZak.length) raakZak = raakSnd.map((_, k) => k);
+  let g = Math.floor(Math.random() * raakZak.length);
+  if (raakZak[g] === raakVorige) g = (g + 1) % raakZak.length;   // ook over een nieuwe zak heen nooit twee keer dezelfde
+  const i = raakZak.splice(g, 1)[0];
   raakVorige = i; raakKoel = RAAK_KOEL;
   const a = raakSnd[i];
   try { a.currentTime = 0; } catch (e) {}
@@ -63837,9 +63890,24 @@ function baasBezig(){
   return false;
 }
 function amirZwijg(){ return praatBezig() || baasBezig() || mtPraatNu(); }
+// Twee zinnen op een moment: "Come on, then!" bij een Multi Kill (de vierde kill van een reeks, een keer per reeks) en "I got you,
+// rafiki!" als hij een teamgenoot terughaalt (het symbool, Silver Pride, de Bennu-veren). Die laatste hoort iedereen, ook de dode.
+// Ze zijn aangemeld als gesproken zin, dus zijn eigen kreten zwijgen zolang; wat hij al riep breekt hij ervoor af (amirZeg).
+const AMIR_ZEG = { komop: { wacht: 0.35, vol: 1 }, rafiki: { wacht: 0.15, vol: 1 } };
+const amirZegSnd = { komop: praatStem(banStemmen('sounds/comeonthen.mp3', 1)), rafiki: praatStem(banStemmen('sounds/igotyourafiki.mp3', 1)) };
+function amirZeg(k){
+  setTimeout(() => {
+    if (!wantSound || !running || (k === 'komop' ? dead || amirZwijg() : praatBezig())) return;   // een baas of een ander gaat voor
+    for (const a of raakSnd) a.pause();
+    rustSnd.pause(); voices.forEach(v => v.pause());
+    raakKoel = Math.max(raakKoel, 1.8);
+    banStemSpeel(amirZegSnd[k], AMIR_ZEG[k].vol);
+  }, AMIR_ZEG[k].wacht * 1000);
+}
 function stopRaak(){
   raakKoel = 0; raakVorige = -1;
   for (const a of raakSnd) a.pause();
+  for (const k in amirZegSnd) for (const a of amirZegSnd[k].pool) a.pause();
   rustSnd.pause();
 }
 
@@ -63858,6 +63926,7 @@ function vijandDood(baas, wie){
   if (sbArena) sbArenaKill();
   straatKill();                                    // de teller van een stadje met straten (zie "straten")                      // de teller van de arena-modus
   woedeVul(woedeWaarde('perKill'));                // elke kill vult de woedemeter (als je die hebt)
+  if (wie && mpCoopAan() && pvp.host) wie.mkDoor = mpcKillVan(wie);   // Co-op: van wie is deze kill (de multikill per speler, mpcKill)
   wardKill(wie);                                   // de teller van het amulet (WARD): voor tlogKill, die de stempels van een gast wist
   tlogKill(wie);                                   // de tester-logging: mijn kill, en waarmee (TLOG)
   mkillKill(wie);                                  // de multikill-reeks en het rapport (zie "multikill"), voor goudKill: die leest de toon
@@ -88236,7 +88305,7 @@ document.getElementById('thrust').addEventListener('error', () => console.warn('
 const voices = ['voice1','voice2','voice3','voice4','voice5','voice6','voice7'].map(id => document.getElementById(id));
 let kingTimer = null, kingStart = null, recent = [];
 function playKing(){
-  if (!wantSound) return;
+  if (!wantSound || Object.values(amirZegSnd).some(k => k.pool.some(a => !a.paused && !a.ended))) return;   // niet door zijn eigen zin heen (amirZeg)
   const pool = voices.map((_, k) => k).filter(k => recent.indexOf(k) === -1);
   const pick = pool.length ? pool : voices.map((_, k) => k);
   const i = pick[Math.floor(Math.random() * pick.length)];
@@ -104198,7 +104267,7 @@ const MP_COOP_LEVEL = (() => {
   lv.name = 'Co-op: The Dye Yard';
   lv.dakRand = true;                                  // het dak houdt binnen de muur op (stadDakRand)
   lv.stof = true; lv.rugMax = 1;                      // stof in de ogen, en 1 speer in de hand plus 1 op de rug
-  lv.multikill = false; lv.rapport = false;           // de reeks en het eindscherm zijn hier van het team (MPC.reeks)
+  lv.multikill = false; lv.rapport = false;           // de reeks telt hier de host, per speler (mpcKill), het eindscherm is van het team
   lv.tonnen = [];
   lv.wapenrekken = [{ x: -1640, n: 4 }];
   delete lv.stad.gordijnen;                           // houten deuren, want daar komen ze uit
@@ -105394,6 +105463,10 @@ hurtPlayer = function(fromLeft, schade){
 // ---- de gast: een treffer op een vijand gaat naar de host ----
 const MPC_HIT = ['enemyTakeHit', 'hitHyena', 'hitKooiman', 'hitKruisboog', 'hitBandiet', 'hitZweepman', 'hitSchildman', 'fosforRaak', 'hitJasusi'];
 const MPC_ORIG = {};
+// Van wie is een kill (Co-op, bij de host)? Elke treffer van een speler zet zijn slot op de vijand (mkP, mkT); sterft hij binnen
+// 3 s, of aan het gif, een wond of het vuur van die treffer (gifTikNu), dan is het zijn kill. null: van niemand (een val, een kei)
+function mpcTrefStempel(o, p){ if (o){ o.mkP = p; o.mkT = performance.now(); } }
+function mpcKillVan(o){ return o.mkP != null && (gifTikNu || performance.now() - o.mkT < 3000) ? o.mkP : null; }
 function mpcVind(o){
   for (const q of MPC_LIJSTEN) if (!q.los && q.l().includes(o)) return q.k;
   return null;
@@ -105401,6 +105474,7 @@ function mpcVind(o){
 function mpcHitDoor(naam){
   const orig = MPC_ORIG[naam] = window[naam];
   return function(o, ...a){
+    if (o && mpCoopAan() && pvp.host && !mpcWissel && !gifTikNu && tlogAanval()) mpcTrefStempel(o, 0);   // mijn eigen treffer (mpcKillVan)
     if (!mpcGast() || !o || o.mpId == null) return orig.call(this, o, ...a);
     const k = mpcVind(o), nu = performance.now() / 1000;
     if (k && !(o.mpGemeld > nu - MPC.dubbel)){
@@ -105448,6 +105522,7 @@ function mpcInlineDood(s){
 function mpcTrefferVanGast(m){
   const q = mpcLijst(m.a); if (!q) return;
   const o = q.l().find(v => v.mpId === m.id); if (!o || !mpcLeeft(o) || !pvpAnderNu(m.p)) return;
+  mpcTrefStempel(o, m.p);
   o.tlogGp = m.p; o.tlogGt = performance.now();      // de tester-logging: deze gast raakte hem, voor een kill even later (tlogKill)
   mpcWisselIn(m.p);
   const eig = [atkStok, atkFrame, atkCombo, gkRaak, fcSoort];  // de slag van de gast, niet die van de host (de stokken, Full Circle, de grondklap)
@@ -105676,7 +105751,7 @@ function mpcBeginAmulet(){ return pvp && pvp.regels && pvp.regels.coop && pvp.re
 function mpCoopNieuw(){
   zhCarry = 0; bnCarry = 0;                          // Silver Pride en de veren: een nieuw potje begint zonder
   return { ronde: 0, fase: 'wacht', klok: MPC.eerst, rij: [], spawnKlok: 0, score: 0, kills: 0, t: 0, id: 0, tonId: 0,
-           zak: [], goud: 0, reeks: { n: 0, t: -99 }, eind: null,
+           zak: [], goud: 0, reeks: {}, eind: null,
            doodT: {}, reviveTon: {}, symbolen: [], reviveRust: {}, symId: 0,   // per slot: sinds wanneer dood, zijn revive-ton, zijn symbool
            leegQ: {}, losWeg: new Set(), losVorig: {}, gezien: new Map(), sleutelT: 0, zendT: 0,
            koop: { kracht: false, rond: false, opp: false, slot: false, hout: false, slam: false, wijd: false, schok: false, leven: 0, amulet: mpcBeginAmulet(), tas: 0 },   // wat ik in de winkel kocht (ieder het zijne)
@@ -106052,16 +106127,28 @@ function mpcKistPakt(i, j, p, rol){
   else if (x.s === 'bijl' && Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + " took the Veteran's Axe", 2800);
   if (buitUI === k) buitUIToon();
 }
-// een kill, bij de host: punten voor het team, en de multikill van het team
+// een kill, bij de host: punten voor het team, en de multikill van wie hem maakte (mpcKillVan): elke speler heeft zijn eigen reeks
+// (C.reeks, per slot), en alleen hij ziet en hoort hem. De punten van de reeks blijven van het team
 function mpcKill(o){
   const C = pvp.coop;
   let p = (MPC.punten[o.mpSoort] || 10) + (o.mpHard ? MPC.moeilijk : 0);
-  if (C.t - C.reeks.t <= MPC.reeksT){ C.reeks.n++; p += MPC.reeks * (C.reeks.n === 2 ? 2 : 1); } else C.reeks.n = 1;
-  C.reeks.t = C.t; C.kills++; C.score += p;
+  const van = o.mkDoor !== undefined ? o.mkDoor : mpcKillVan(o);
+  let rn = 0;
+  if (van != null){
+    const r = C.reeks[van] || (C.reeks[van] = { n: 0, t: -99 });
+    if (C.t - r.t <= MPC.reeksT){ r.n++; p += MPC.reeks * (r.n === 2 ? 2 : 1); } else r.n = 1;
+    r.t = C.t; rn = r.n;
+  }
+  C.kills++; C.score += p;
   if (!C.ep || mpEpWinkel()) mpcGoudIedereen(mpcKillGoud(o.mpSoort), '', { x: o.x, h: (o.base || 0) + CHAR_H * 0.9 });   // het goud van de kill, gedeeld: ieder evenveel (alleen een episode met winkels)
-  if (C.reeks.n >= 2) mpcBanner(C.reeks.n === 2 ? 'Double Kill' : C.reeks.n === 3 ? 'Triple Kill' : 'Multi Kill', 1.2);
+  if (rn >= 2){ if (van === pvp.mij) mpcReeksToon(rn); else pvpZendAan(van, { t: 'mk', n: rn }); }
   tasMensTrek(o);                                   // het Hunter's Pack (TASDROP)
   wardMensTrek(o);                                  // een amulet (WARD)
+}
+// mijn eigen multikill in Co-op: het woord bij mij, en bij de vierde "Come on, then!" (een gast krijgt 'mk' van de host)
+function mpcReeksToon(n){
+  pvpBanner(n === 2 ? 'Double Kill' : n === 3 ? 'Triple Kill' : 'Multi Kill', 1.2);
+  if (n === 4) amirZeg('komop');
 }
 // de lijken: wie dood is, telt af en is na MPC.lijkWeg seconden uit de lijst (bij de gast ook, via de stand)
 function mpcLijkStap(dt){
@@ -106302,7 +106389,7 @@ function mpcSymboolStap(){
   }
 }
 // net gepakt: de dode staat zo op, maar zijn standbericht zegt misschien nog even dat hij dood is. Zolang geen nieuwe ton
-function mpcSymboolOp(voor){ playHppotionDrinkSound(); flashHint('Revive!'); pvp.coop.reviveRust[voor] = pvp.coop.t + 3; }
+function mpcSymboolOp(voor){ amirZeg('rafiki'); playHppotionDrinkSound(); flashHint('Revive!'); pvp.coop.reviveRust[voor] = pvp.coop.t + 3; }
 function mpcOpstaan(x, h){
   if (!dead) return;
   tlog.terugHoe = 'revive';                           // een teamgenoot pakte zijn symbool (TLOG)
@@ -106529,6 +106616,7 @@ function mpCoopOntvang(m){
   if (m.t === 'reiUit'){ if (!pvp.host){ reiMijn.delete(m.id); if (m.hoe === 'amir') reiSpeerKrijg(m.blauw, m.x, m.f, m.h); else eigenSpeerLos(m.x, m.f, m.blauw, m.h); } return true; }
   if (m.t === 'reiAg'){ if (!pvp.host){ reiZeg('grom'); reiAgStreep[m.p] = performance.now() / 1000 + REI.aggro.streep; } return true; }   // Reinier wisselt van doel (REI.aggro)
   if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o, m.p); } return true; }
+  if (m.t === 'mk'){ if (!pvp.host) mpcReeksToon(+m.n || 2); return true; }   // de host: mijn multikill
   if (m.t === 'tk'){ if (!pvp.host){ tlogKillGast(m); if (m.ws) wardTel(m.ws, m.x, m.h, (mpcLijst(m.a) || { l: () => [] }).l().find(o => o.mpId === m.id)); } return true; }   // de host: mijn treffer doodde hem (TLOG; de teller van mijn amulet, WARD)
   if (m.t === 'stofR'){ if (pvp.host) mpcStofVanGast(m); return true; }
   if (m.t === 'kooiDeuk'){ if (pvp.host) mpcKooiDeukVanGast(m); return true; }   // de speer van een gast op de kooi (KOOI_DEUK)
@@ -106711,7 +106799,7 @@ function mpCoopStart(epI){
   levelList = PVP_LEVELS;                         // niet TEST_LEVELS: die geeft alle talents (een vierde leven)
   const lv = JSON.parse(JSON.stringify(ep ? (pvp.klei ? kleiZwaar(mpEpLijst()[pvp.coop.ep.i]) : mpEpLijst()[pvp.coop.ep.i]) : mpcKaart().level()));   // The Clay City: naar de gekozen moeilijkheid
   lv.hyOmkeer = true;                               // hyena's draaien na hun uitval om, ze verdwijnen niet uit het level
-  if (ep){ lv.stof = true; lv.rugMax = 1; lv.multikill = false; lv.rapport = false;   // zoals de map van Survival: stof, 1 speer op de rug, de reeks van het team
+  if (ep){ lv.stof = true; lv.rugMax = 1; lv.multikill = false; lv.rapport = false;   // zoals de map van Survival: stof, 1 speer op de rug, de reeks telt de host (mpcKill)
     if (pvp.rei) lv.onsterfelijk = duoKeuze.onst === 'onst'; }   // Reinier: Lives of Invulnerable uit het keuzescherm (onsterfelijk)
   else lv.wapenrekken[0].n = pvp.regels.coop.rek;
   if (!ep && arnCoopRegel(pvp.regels)){               // de arena (ARN_COOP): de plaat van Stad 19 als strook ver links van de straat
