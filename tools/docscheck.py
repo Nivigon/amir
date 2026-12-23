@@ -6,13 +6,14 @@
     python3 tools/docscheck.py --hook                voor de Stop-hook van Claude Code (zie .claude/hooks/)
 
 FOUT     stuk: een verwijzing naar een notitie die niet bestaat, een em-dash, een te lange CLAUDE.md,
-         of iets om op te rapen dat achter decor kan verdwijnen (de laag van de vondsten, vondstenTeken)
+         of iets om op te rapen dat achter decor kan verdwijnen (de laag van de vondsten, vondstenTeken), of een
+         veranderd plaatje of geluid waarvan offline-assets.json nog de oude hash heeft
 LET OP   waarschijnlijk verouderd: een codenaam uit de index die niet meer in de code staat, een
          notitie waar niets naar verwijst, of code die veranderde zonder dat de documentatie meeging
 
 Het script verandert niets, het meldt alleen. Exitcode 1 bij een FOUT.
 """
-import os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -121,6 +122,24 @@ def gewijzigd(tegen):
     return set(namen) | set(git('ls-files', '--others', '--exclude-standard') or [])
 
 
+def check_lijst(tegen):
+    """Elk asset dat op deze branch veranderde staat met zijn nieuwe hash in offline-assets.json. Anders houdt sw.js het nieuwe
+    bestand voor een verkeerd bestand, en blijft de speler het oude uit zijn cache zien (de ren van de vuurspuwer, 23-12-2026)."""
+    namen = gewijzigd(tegen)
+    if namen is None:
+        return
+    J = json.loads(lees('offline-assets.json'))
+    lijst = dict(zip(J['assets'], J['hashes']))
+    for n in sorted(namen):
+        if n not in lijst:
+            continue
+        if os.path.exists(n):
+            with open(n, 'rb') as f:
+                if hashlib.sha1(f.read()).hexdigest()[:8] == lijst[n]:
+                    continue
+        fout.append(f'{n}: offline-assets.json heeft nog de oude versie, draai python3 tools/gen-offline-manifest.py')
+
+
 def check_meegegaan(tegen):
     namen = gewijzigd(tegen)
     if namen is None:
@@ -147,8 +166,10 @@ def main():
         sys.exit(0)
     check_basis()
     check_vondsten()
-    if '--tegen' in args:
-        check_meegegaan(args[args.index('--tegen') + 1])
+    tegen = args[args.index('--tegen') + 1] if '--tegen' in args else None
+    check_lijst(tegen or 'origin/main')
+    if tegen:
+        check_meegegaan(tegen)
     for r in fout:
         print('FOUT   ', r)
     for r in let:
