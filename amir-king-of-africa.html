@@ -68524,7 +68524,7 @@ const KOOI_BANG = {
   tekstT: 1.4,         // zo lang staat zijn roep boven zijn hoofd
   wrak: { val: 0.45, lig: 2.6, weg: 0.7, kantel: Math.PI / 2, wip: 0.35,   // kantel: helemaal op zijn zij, plat op de grond (Tom, 20-12-2026)   // het wrak: omvallen, blijven liggen, vervagen (s), kantelhoek (rad), opwip (deel kooihoogte)
           maat: 0.8 },    // de platen (kooi.png, kooi_kapot.png) zijn groter dan de kooi die hij in zijn slag heft: zo is het wrak even groot (20-12-2026)
-  // de kooi zelf als raakvak (Tom, 20-12-2026): een slag op de kooi klinkt af op het ijzer (kooiAfweerTik), alleen een
+  // de kooi zelf als raakvak (Tom, 20-12-2026): een slag op de kooi klinkt af op het ijzer (kooiAfweerTik; de speer: KOOI_DEUK), alleen een
   // schildbreker slaat hem kapot. Canvas-px voor zijn voeten (van, tot) en de hoogte, gemeten in duw_00 (de losse
   // kooilaag, KOOI_DUW_KOOI) en smash_25 tot het eind van de slag (de kooi ligt voor hem)
   vak: { duw: { van: 247, tot: 440, hoog: 300 }, slag: { van: 141, tot: 371, hoog: 195 } },
@@ -68577,6 +68577,36 @@ function kooiBreek(s, heel){
   puffWorld(s.x + s.face * voor * kS, 10, 0, 1.0, s.base || 0);
   hits++; hitsEl.textContent = hits;
 }
+// de speer slaat de kooi in etappes stuk (KOOI_DEUK, Tom 23-12-2026): KOOI_DEUK.n treffers op de gedekte kooiman (steek,
+// lage zwaai of worp) breken zijn kooi ook zonder schildbreker, zodat je in een groep niet op zijn herstel hoeft te
+// wachten. De tel (s.deuk) blijft staan. Alleen de speer: de stokken ketsen af zoals altijd, en een mes telt niet. Elke
+// treffer klinkt zwaarder en schudt de kooi harder. In Co-op telt de host, voor het hele team samen (mpcKooiDeukVanGast).
+const KOOI_DEUK = { n: 3, schudT: 0.35, schud: 9, hz: 11, vol: 0.4 };   // schud: canvas-px per treffer; vol: de grondklap erbij, per treffer
+function kooiDeukKan(s){ return s.kapot && !s.kooiWeg && s.state !== 'dood' && !(s.inv > 0) && !stokAan() && !atkMes; }
+function kooiDeuk(s){
+  if (!kooiDeukKan(s)) return;
+  const nr = Math.min(KOOI_DEUK.n, (s.deuk || 0) + 1);
+  s._deukTot = performance.now() + KOOI_DEUK.schudT * 1000; s._deukNr = nr;   // het schudden, alleen beeld (gaat niet over de lijn)
+  kooiGrondGeluid(s.x, KOOI_DEUK.vol * nr);
+  if (mpcGast() && s.mpId != null){ pvpZendAan(0, { t: 'kooiDeuk', id: s.mpId }); return; }
+  kooiDeukTel(s);
+}
+function kooiDeukTel(s){
+  s.deuk = (s.deuk || 0) + 1;
+  if (s.deuk >= KOOI_DEUK.n) kooiBreek(s);
+}
+function kooiSchud(s, kS){                               // hoeveel de kooi nu opzij staat (scherm-px)
+  const rest = ((s._deukTot || 0) - performance.now()) / 1000;
+  if (rest <= 0 || s.kooiWeg) return 0;
+  return Math.sin(rest * KOOI_DEUK.hz * Math.PI * 2) * KOOI_DEUK.schud * (s._deukNr || 1) * kS * rest / KOOI_DEUK.schudT;
+}
+// Co-op, bij de host: de speer van gast m.p op de kooi. Met de stand van die gast, zodat hij van hem weg schuift als hij breekt
+function mpcKooiDeukVanGast(m){
+  const s = kooimannen.find(v => v.mpId === m.id);
+  if (!s || !mpcLeeft(s) || !s.kapot || s.kooiWeg || !pvpAnderNu(m.p)) return;
+  mpcWisselIn(m.p);
+  try { kooiDeukTel(s); } finally { mpcWisselUit(); }
+}
 // een kooiman met kapot: het duel zonder de stamp en de vogel: hij duwt meteen zijn kooi voor zich uit, komt op je
 // af en slaat (de nadering van het duel), en zijn kooi kan breken (Test 109, de sandboxknop Kooi breekt)
 // door de standaard-kooiman heen rollen kan niet (Tom, 20-12-2026). Rol je tegen zijn kooi of zijn lijf terwijl hij duwt
@@ -68614,6 +68644,23 @@ function kooiHoekExtra(naarJe){
   const kS = kooiScale(), A = CHAR_H * nowScale();
   const stap = (KOOI_SMASH.far + KOOI_RAND.marge - KOOI_DUEL.slagBereik) * kS + PLAYER_HALF_W * A + KOOI_RAND.speling * A;
   return Math.max(0, stap - Math.max(0, kooiAmirRuimte(naarJe)));
+}
+// in de drukte wacht hij op afstand (Tom, 23-12-2026): staan er `n` andere vijanden om Amir heen (binnen `straal`), dan
+// houdt hij de lijn `extra` verder dan zijn slagbereik en schuift hij rustig achteruit als je dichterbij staat. Pas als er
+// nog hooguit `los` over zijn, komt hij weer op je af (het verschil tegen heen en weer wisselen). Kom je zelf binnen zijn
+// slagbereik, dan slaat hij gewoon. straal en extra in Amir-hoogtes; terug: wereld-px per seconde. Een kooiman telt niet mee.
+const KOOI_DRUKTE = { n: 3, los: 1, straal: 3, extra: 1.6, terug: 90, marge: 20 };
+function kooiDrukte(s){
+  const r = KOOI_DRUKTE.straal * CHAR_H * nowScale(), px = playerX();
+  let n = 0;
+  for (const L of [snakes, scorps, hyenas, bandieten, schildmannen, kruisbogen, zweepmannen, fosforSlangen, reinieren])
+    for (const o of L) if (Math.abs(o.x - px) <= r && mpcLeeft(o)) n++;
+  s.druk = s.druk ? n > KOOI_DRUKTE.los : n >= KOOI_DRUKTE.n;
+  return s.druk;
+}
+function kooiDuwTerug(s, dt){                            // de duw-lus achterstevoren: hij trekt zijn kooi mee naar achteren
+  s.acc += dt * KOOI_FPS.duw;
+  while (s.acc >= 1){ s.acc -= 1; s.frame = (s.frame + KOOI.n.duw - 1) % KOOI.n.duw; }
 }
 // het stof in zijn ogen (STOF, de blind sweep, Tom 20-12-2026): de standaard-kooiman laat zijn kooi vallen (heel, het wrak
 // zoals bij een gewone treffer) en dwaalt blind rond in zijn vechthouding (vloop, trager, met de sterretjes; kooiBangStap).
@@ -68850,7 +68897,8 @@ function kooiAnim(s, dt){
     else if (s.frame < n - 1) s.frame++;
     else { s.klaar = true; break; }
   }
-  if (!KOOI_LOOP[set] && s.frame >= n - 1) s.klaar = true;
+  // klaar pas als ook het laatste frame zijn ticks gehad heeft: de smash eindigt op een hold (13 ticks) waarin hij al
+  // openligt (kooiOpen). Tot 23-12-2026 werd die hold overgeslagen en was zijn raam 0,88 s in plaats van 1,42 s
 }
 // Een kei houdt hem tegen met zijn voorste voet (regel 7), zoals bij de bandiet zonder vault: van de kei
 // af lopen mag altijd, maar hij klimt er niet op en niet overheen.
@@ -69177,11 +69225,14 @@ function updateKooiman(s, dt, plats, cliff){
     // zijn laag vlak langs te glippen, dan slaat hij versneld terug; op een hogere laag loop je er gewoon overheen
     // (de slag telt alleen op gelijke hoogte, kooiZelfdeHoogte).
     const dichtbij = KOOI_DUEL.slagBereik * kooiScale();
-    const houd = dichtbij + kooiHoekExtra(naarJe);        // de zoner: met je rug tegen de rand blijft hij verder weg (KOOI_RAND)
+    const druk = s.kapot && kooiDrukte(s);                // in de drukte wacht hij op afstand (KOOI_DRUKTE)
+    const houd = dichtbij + Math.max(kooiHoekExtra(naarJe), druk ? KOOI_DRUKTE.extra * CHAR_H * nowScale() : 0);   // de zoner: met je rug tegen de rand blijft hij verder weg (KOOI_RAND)
     const langs = KOOI_LIJF.half * kooiScale() + 40;      // vlak langs zijn lijf: de versnelde anti-flank-slag
     if (gap > houd){
       if (kooiMove(s, Math.min(gap - houd, KOOI_DUEL.volg * dt) * naarJe, plats, cliff)) s.beweegt = true;
       kooiAnim(s, dt);                                    // hij duwt de kooi voor zich uit terwijl hij nadert
+    } else if (druk && gap > dichtbij && gap < houd - KOOI_DRUKTE.marge && kooiMove(s, -naarJe * KOOI_DRUKTE.terug * dt, plats, cliff)){
+      s.beweegt = true; kooiDuwTerug(s, dt);              // te dichtbij in de drukte: rustig achteruit
     } else if (gap > dichtbij){
       kooiAnim(s, dt);                                    // hij houdt de lijn: wacht tot jij naar hem toe komt
     } else {
@@ -86486,7 +86537,8 @@ function loop(now){
         ctx.save();
         const kBlink = s.inv > 0 && s.state !== 'dood' && Math.floor(s.inv * 14) % 2 === 0;
         ctx.globalAlpha = Math.max(0, s.alpha) * (kBlink ? 0.5 : 1) * kvA;
-        ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
+        const kSchud = kooiSchud(s, kS);                // de speer op de kooi (KOOI_DEUK): bij het duwen schudt de losse kooi, anders het hele beeld
+        ctx.translate(bodyX + (s.state === 'duw' ? 0 : kSchud), voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
         if (s.face === 1) ctx.scale(-1, 1);             // de frames kijken naar links, dus naar rechts = gespiegeld
         const img = kooiFrameImg(s);
         if (img && imgReady(img))
@@ -86500,7 +86552,7 @@ function loop(now){
           const kg = KOOI_SETGEO.duw;
           ctx.save();
           ctx.globalAlpha = Math.max(0, s.alpha) * (kBlink ? 0.5 : 1) * kvA;
-          ctx.translate(bodyX, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
+          ctx.translate(bodyX + kSchud, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
           if (s.face === 1) ctx.scale(-1, 1);
           ctx.drawImage(kooiKooiImg,
                         (KOOI_DUW_KOOI.rechtsX - KOOI_DUW_KOOI.w - kg.anker) * kS,
@@ -86572,10 +86624,10 @@ function loop(now){
           } else if ((inBox || inKooi) && breekbaar && !atkMes && brekerNu()){   // de schildbreker op de kooi: hij breekt (KOOI_BANG)
             swingUsed = true; stokRaakKlap(true); kooiBreek(s); continue;
           } else if (inKooi){                            // de stoot op de kooi zelf: afgeketst op het ijzer (KOOI_BANG), na de rij (kooiAfvang)
-            afvang('steek', bodyX, () => { swingUsed = true; kTik(); }); continue;
+            afvang('steek', bodyX, () => { swingUsed = true; kTik(); kooiDeuk(s); }); continue;
           } else if (inBox && s.duel && !atkMes){        // buiten zijn herstel dekt de kooi hem: de stoot klinkt af (clang)
             const wx = s.x + (playerX() < s.x ? -1 : 1) * lhalf, wy = voeten - KOOI_LIJF.hoog * kS * 0.5;
-            afvang('steek', bodyX, () => { swingUsed = true; kooiAfweerTik(s, wx, wy); }); continue;
+            afvang('steek', bodyX, () => { swingUsed = true; kooiAfweerTik(s, wx, wy); kooiDeuk(s); }); continue;
           }
         }
         // de geworpen speer: in zijn herstel een treffer; daarbuiten slaat hij hem neer. In het duel mept hij hem uit
@@ -86590,24 +86642,24 @@ function loop(now){
         } else if (javZou(nbox)){                        // gedekt: hij mept hem neer, na de rij (kooiAfvang)
           const px = bodyX + s.face * 40 * kS;
           afvang('speer', bodyX, () => { if (!javRaakt(nbox, s)) return;
-            if (s.duel) kooiKaatsSpeer(s); else { javHitEnemy(); puffWorld(px, 4, 0, 0.6, s.base || 0); } });
+            if (s.duel){ kooiKaatsSpeer(s); kooiDeuk(s); } else { javHitEnemy(); puffWorld(px, 4, 0, 0.6, s.base || 0); } });
           continue;
         }
         if (kbox && javZou(kbox)){                       // de speer op de kooi zelf (KOOI_BANG): de Shield Piercer breekt hem, anders ketst hij af
           if (brekerNu(jav)){ if (javRaakt(kbox, s)){ javHitEnemy(); kooiBreek(s); } }
           else { const vx = kVonkX(), vy = kVonkY();
-                 afvang('speer', bodyX, () => { if (javRaakt(kbox, s)){ kooiKaatsSpeer(s, kVak.tot + 40); banVonk(vx, vy); } }); }   // de clang zit in kooiKaatsSpeer; de speer valt voor de kooi
+                 afvang('speer', bodyX, () => { if (javRaakt(kbox, s)){ kooiKaatsSpeer(s, kVak.tot + 40); banVonk(vx, vy); kooiDeuk(s); } }); }   // de clang zit in kooiKaatsSpeer; de speer valt voor de kooi
           continue;
         }
         // lage zwaai: één keer per zwaai, alleen raak in zijn herstel; daarbuiten dekt de kooi hem (de afweer-tik)
         const zKooi = !!kbox && s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'kooiman'), kbox);
         if (zKooi && !(raak && hitBy(zwaaiVak(swbox, 'kooiman'), nbox))){   // de lage zwaai op de kooi zelf (KOOI_BANG)
           s.sweptId = sweepId;
-          if (brekerNu()) kooiBreek(s); else kTik();
+          if (brekerNu()) kooiBreek(s); else { kTik(); kooiDeuk(s); }
         } else if (s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'kooiman'), nbox)){
           if (raak){ s.sweptId = sweepId; hitKooiman(s); }
           else if (breekbaar && brekerNu()){ s.sweptId = sweepId; kooiBreek(s); }   // de schildbreker op de kooi (KOOI_BANG)
-          else if (s.duel){ s.sweptId = sweepId; kooiAfweerTik(s, s.x + (playerX() < s.x ? -1 : 1) * lhalf, voeten - KOOI_LIJF.hoog * kS * 0.4); }
+          else if (s.duel){ s.sweptId = sweepId; kooiAfweerTik(s, s.x + (playerX() < s.x ? -1 : 1) * lhalf, voeten - KOOI_LIJF.hoog * kS * 0.4); kooiDeuk(s); }
         }
       }
       // geen echte treffer: dan ketst het af op de dichtstbijzijnde kooi (kooiAfvang)
@@ -106317,6 +106369,7 @@ function mpCoopOntvang(m){
   if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o, m.p); } return true; }
   if (m.t === 'tk'){ if (!pvp.host){ tlogKillGast(m); if (m.ws) wardTel(m.ws, m.x, m.h, (mpcLijst(m.a) || { l: () => [] }).l().find(o => o.mpId === m.id)); } return true; }   // de host: mijn treffer doodde hem (TLOG; de teller van mijn amulet, WARD)
   if (m.t === 'stofR'){ if (pvp.host) mpcStofVanGast(m); return true; }
+  if (m.t === 'kooiDeuk'){ if (pvp.host) mpcKooiDeukVanGast(m); return true; }   // de speer van een gast op de kooi (KOOI_DEUK)
   if (m.t === 'kooiRol'){ if (pvp.host) mpcKooiRolVanGast(m); return true; }   // een gast rolde tegen een kooiman (kooiRolTegen)
   if (m.t === 'blokH'){ const o = !pvp.host && bandieten.find(v => v.mpId === m.id);   // de host ving zijn klap al op mijn blok
     if (o && !(o.mpBlokT > pvpNu() - 0.6) && stokAan()){   // nog niet zelf gevangen: het gevoel van het blok alsnog, en de counter open
