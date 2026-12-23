@@ -7,7 +7,7 @@ Zonder setnamen alle sets waarvan de bron er is; met namen alleen die (de rest v
 
 De bron staat in het kader van de Animeer tool (cel 600 x 560, grondlijn 501, midden tussen de voeten 322, hoofd 81 breed):
 - D.json: het blok D uit de tool (anims, init) met de vellen als <anim>.png, of
-- part_<set>.json met de losse lijven in f/<id>.png, zoals uit.py ze schrijft. Zo komen ren, rol en sprong erin.
+- part_<set>.json met de losse lijven in f/<id>.png, zoals uit.py ze schrijft. Zo is de sprong erin gekomen, en zo komen ren en rol erin.
 De fakkel en de kalebas zitten NIET in het lijf: vuur.json zegt per beeld waar ze zitten, en het spel legt ze eroverheen
 uit karakters/amir/vuur/items/. Een andere fakkel of kalebas is dus alleen een andere map met items.
 
@@ -51,7 +51,11 @@ RECEPT = {
     'slag2': dict(anim='comboA', na=27, b=[20006, 20034, 20036, 20038, 20042, 20044, 20046, 20048, 20050, 20053, 20060, 20086, 20093, 20097, 20101, 20105, 20109, 20124,
                                     22046, 22051, 22056, 22064, 22104, 5082],
                   t=[0, .024, .048, .072, .096, .12, .144, .168, .192, .216, .24, .264, .288, .305, .322, .34, .38, .46, .68, .72, .76, .8, .84, .88], eind=.92, raak=.34, los=.68),
-    # nog te maken: ren, rol, sprong. Zet er een recept bij en draai dit script met hun part_<set>.json; het spel gebruikt ze
+    # de sprong: fase zegt welk stuk van b bij welke fase van het spel hoort (van, tot en met); na los veert hij op
+    'sprong': dict(anim='sprong', b=[34, 118, 78, 112, 80, 82, 84, 86, 104, 106, 108, 110, 112, 126, 118, 122, 126, 130, 0],
+                   t=[0, .035, .07, .12, .19, .27, .35, .43, .5, .57, .65, .73, .83, .93, .97, 1.06, 1.1, 1.14, 1.18], eind=1.22, los=1.06,
+                   fase=dict(af=[0, 2], op=[3, 6], top=[7, 8], val=[9, 12], land=[13, 14])),
+    # nog te maken: ren en rol. Zet er een recept bij en draai dit script met hun part_<set>.json; het spel gebruikt ze
     # zodra ze in vuur.json staan (vuurKan), en valt tot dan terug op de stokken en de gewone rol
 }
 
