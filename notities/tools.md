@@ -322,6 +322,10 @@ python3 tools/docscheck.py                       alles nakijken
 python3 tools/docscheck.py --tegen origin/main   ook: ging de documentatie mee met de code op deze branch
 ```
 
+Hij geeft ook een FOUT als een plaatje, geluid of json veranderde (ook als je een oude versie terugzet) en `offline-assets.json` nog de oude hash
+heeft (`check_lijst`). Dan houdt `sw.js` het goede bestand voor een verkeerd bestand en blijft de speler het oude zien, ook na verversen. Zo
+bleef op 23-12-2026 de verkeerde ren van de vuurspuwer staan. Oplossing: `python3 tools/gen-offline-manifest.py`.
+
 FOUT: een verwijzing naar een notitie die niet bestaat (een notitie op een andere branch noemen mag, met het woord
 branch op dezelfde regel), een em-dash, of een CLAUDE.md van meer dan 130 regels. LET OP: een codenaam uit de index die
 niet meer in de code staat, een notitie waar geen overzicht naar verwijst, of code die veranderde zonder CLAUDE.md,
