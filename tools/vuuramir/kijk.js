@@ -59,7 +59,11 @@ const srv = http.createServer((q, r) => {
     sprongterug: async () => { await schoon(1.3); await K.down('ArrowUp'); await reeks('sprongterug', [12]); await K.up('ArrowUp'); await druk('f', 1, 'sprongterug'); await reeks('sprongterug_f', [1, 2, 4, 40]); },
     rol: async () => { await schoon(); await druk('v', 2, 'rol'); await reeks('rol', [4, 10, 16, 22, 28, 34, 40, 46, 50, 54, 62]); },
     rolren: async () => { await schoon(); await K.down(KANT); await K.down('Shift'); await stap(20, 'rolren'); await druk('v', 2, 'rolren'); await reeks('rolren', [20, 48, 56, 70]); await K.up('Shift'); await K.up(KANT); await stap(10, 'rolren'); },
-    bukken: async () => { await schoon(); await K.down('ArrowDown'); await stap(20, 'bukken'); await foto('bukken'); await K.up('ArrowDown'); },
+    bukken: async () => { await schoon(); await K.down('ArrowDown'); await reeks('bukken', [2, 6, 10, 14, 30, 90]); await K.up('ArrowDown'); await reeks('bukken_op', [3, 6, 9, 14]); },
+    sluip: async () => { await schoon(); await K.down('ArrowDown'); await stap(24, 'sluip'); await K.down(KANT); await reeks('sluip', [2, 10, 20, 30, 40, 50, 60, 70, 160]); await K.up(KANT); await stap(20, 'sluip'); await druk('f', 2, 'sluip'); await K.up('ArrowDown'); await reeks('sluip_slag', [6, 14, 30, 60]); },
+    kalm: async () => { await schoon(1.5); await reeks('kalm_vecht', [10]); await page.evaluate(() => { for (const q of MPC_LIJSTEN) q.l().length = 0; }); await reeks('kalm', [140, 151, 155, 159, 163, 200, 280]); await page.evaluate(() => { sbSpawn('bandiet', -1, world - 2 * islotA()); }); await reeks('kalm_schrik', [1, 3, 5, 10]); },
+    renslag: async () => { await schoon(2.6); await K.down(KANT); await K.down('Shift'); await stap(24, 'renslag'); await druk('f', 2, 'renslag'); await reeks('renslag', [2, 8, 14, 19, 24, 30, 36, 44]); await K.up('Shift'); await K.up(KANT); },
+    dood: async () => { await schoon(); await page.evaluate(() => amirSterf()); await reeks('dood', [1, 8, 16, 24, 32, 40, 52, 66, 84, 100, 116, 134, 150]); await page.evaluate(() => { dead = false; neer = null; deadEl.classList.remove('on'); }); },
     sterk: async () => { await schoon(1.2); await page.evaluate(() => { vsGloed = 2; }); await druk('f', 2, 'sterk'); await reeks('sterk', [6, 14, 24, 32]); },
     fontein: async () => { await schoon(); await K.down('c'); await stap(3, 'fontein'); await druk('f', 2, 'fontein'); await reeks('fontein', [10, 28, 44]); await K.up('c'); await stap(80, 'fontein'); },
   };

@@ -51,12 +51,19 @@ RECEPT = {
     'slag2': dict(anim='comboA', na=27, b=[20006, 20034, 20036, 20038, 20042, 20044, 20046, 20048, 20050, 20053, 20060, 20086, 20093, 20097, 20101, 20105, 20109, 20124,
                                     22046, 22051, 22056, 22064, 22104, 5082],
                   t=[0, .024, .048, .072, .096, .12, .144, .168, .192, .216, .24, .264, .288, .305, .322, .34, .38, .46, .68, .72, .76, .8, .84, .88], eind=.92, raak=.34, los=.68),
-    # de sprong: fase zegt welk stuk van b bij welke fase van het spel hoort (van, tot en met); na los veert hij op
-    'sprong': dict(anim='sprong', b=[34, 118, 78, 112, 80, 82, 84, 86, 104, 106, 108, 110, 112, 126, 118, 122, 126, 130, 0],
-                   t=[0, .035, .07, .12, .19, .27, .35, .43, .5, .57, .65, .73, .83, .93, .97, 1.06, 1.1, 1.14, 1.18], eind=1.22, los=1.06,
-                   fase=dict(af=[0, 2], op=[3, 6], top=[7, 8], val=[9, 12], land=[13, 14])),
-    # de ren: een lus van twaalf beelden, twee passen. eind is een hele lus op sprintsnelheid; VA.ren in de HTML rekt hem bij lopen
-    'ren': dict(anim='ren', b=list(range(23028, 23040)), t=gelijk(0, .5, 12), eind=.5, lus=True),
+    # de sprong: dezelfde zeven houdingen en dezelfde fases als de gewone Amir (J_CROUCH tot J_LAND), beeld 0 is staand
+    'sprong': dict(anim='sprong', b=list(range(7)), t=gelijk(0, .7, 7), eind=.7),
+    # de ren: de twaalf beelden van de gewone nieuwe ren (REN_NIEUW) overgetrokken; het spel kiest hetzelfde beeld als bij de stokken
+    'ren': dict(anim='ren', b=list(range(12)), t=gelijk(0, .5, 12), eind=.5, lus=True),
+    # sluipen, omlaag en laag stilstaan: de beelden van beweging/sluipen en beweging/bukken overgetrokken
+    'sluip': dict(anim='sluip', b=list(range(14)), t=gelijk(0, 14 / 12, 14), eind=round(14 / 12, 4), lus=True),
+    'buk': dict(anim='buk', b=list(range(8)), t=gelijk(0, 1, 8), eind=1.),
+    'laag': dict(anim='laag', b=list(range(10)), t=gelijk(0, 2, 10), eind=2., lus=True),
+    'rust': dict(anim='rust', b=list(range(14)), t=gelijk(0, 2.8, 14), eind=2.8, lus=True),
+    'neer': dict(anim='neer', b=list(range(33)), t=None, eind=2.26),
+    # de slag tijdens het rennen: raakt op 0,34 s (VS.klap.zwaar)
+    'renslag': dict(anim='renslag', b=list(range(5)), t=[0, .06, .31, .46, .58], eind=.68, raak=.34),
+    'fontein': dict(anim='fontein', b=[0, 1], t=[0, .05], eind=.6),
     # de rol: het spel rekt hem over de duur van de gewone rol en verplaatst hem zelf; het laatste beeld is de vechthouding
     'rol': dict(anim='rol', b=[23014, 23018, 23022, 23030, 23034, 23039, 23045, 23050, 23054, 23056, 23058, 23060, 23066, 23080, 23082, 23084, 23086, 23088, 23090, 23092, 23094, 23096, 23098,
                                23106, 23110, 23112, 23114, 23116, 5082], t=gelijk(0, .957, 29), eind=.957),
@@ -81,7 +88,7 @@ def bronnen(map_):
             P = json.load(open(p)); P = P.get(naam) or next(iter(P.values()))
             for f in P:
                 kl = f.get('kal')
-                yield dict(nr=f['orig'], im=cv2.imread(f"{map_}/f/{f['id']}.png", -1), voor=f['voor'], root=f.get('rootX', 0), lift=f.get('liftY', 0),
+                yield dict(nr=f['orig'], t=f.get('t'), uit=f.get('uit'), mond=f.get('mond'), im=cv2.imread(f"{map_}/f/{f['id']}.png", -1), voor=f['voor'], root=f.get('rootX', 0), lift=f.get('liftY', 0),
                            fak=[*f['fist'], 90 - f['a'], f['k'], bool(f.get('achter'))], kal=kl and [*kl['p'], kl['r'], kl['a'], bool(kl.get('achter')), *kl['g']])
             return
         i = next((i for i, a in enumerate(D['anims']) if a['id'] == naam), None) if D else None
@@ -116,7 +123,7 @@ def bak(naam, R, lees):
         land = next(f for f in alle if f['nr'] == 9025)
         zw = lambda f: np.array([v.mean() for v in np.where(f['im'][..., 3] > 120)][::-1])
         lx = zw(land)[0] - 110 + 120; vy = 293.
-    for f, t in zip(F, R['t']):
+    for f, t in zip(F, R['t'] or [f['t'] for f in F]):
         im = f['im']; dx = R.get('schuif', 0); op = 0; root = -f['root']
         if R.get('reis'):                         # de pas zit nog in de beelden: haal hem eruit en laat het spel schuiven
             a, b, ver = R['reis']; u = 0 if f['nr'] <= a else 1 if f['nr'] >= b else (f['nr'] - a) / (b - a); u = u * u * (3 - 2 * u); root = ver * u; dx += root
@@ -140,6 +147,8 @@ def bak(naam, R, lees):
         if f['kal']: x, y, h, st, ach, gx, gy = f['kal']; e['k'] = [*P(x, y), round((h + 180) % 360 - 180, 1), int(st == 'open'), int(ach), gx, gy]
         ys, xs = np.where(im[..., 3] > 120); top = ys.min(); r = np.where(im[top + 40, :, 3] > 120)[0]   # de mond: links onder in het hoofd
         g = np.split(r, np.where(np.diff(r) > 1)[0] + 1); hk = min(g, key=lambda q: abs(len(q) - 80)); e['m'] = P(hk.mean() - 36, top + 66)
+        if f.get('mond'): e['m'] = P(*f['mond'])      # hoofd achterover: de mond staat in de bron
+        if f.get('uit'): e['u'] = 1                   # de vlam is uit
         out.append(e)
     # inpakken op planken
     stuk.sort(key=lambda s: -s[0].shape[0]); B = 1500; x = y = rij = 0; plek = []
