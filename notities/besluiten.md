@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 23-12-2026 | De vuurspuwer kan zich bij elke fakkelslag omdraaien, ook bij de tweede, in alle Mwenge-levels | Tom: na de eerste slag zat de richting vast, met de stokken kan het wel | notities/vuurspuwer.md |
+| 23-12-2026 | Mwenge 8: de zware fakkel als hoofdwapen, een vuurlading die vanzelf en door raak te slaan terugkomt, en drinken maakt het volgende vuur groter | Tom: het vuur beperken en vooral slaan, lomper, trager en harder dan de stokken, met drinken er nog in op een manier. Dat drinken versterkt in plaats van bijvult, en de getallen, zijn een voorstel van Claude waar Tom ja op zei; nog geen keuze tussen de versies | notities/vuurspuwer.md |
 | 23-12-2026 | Mwenge 7: kit 6 met een korte vuurspuw die overal 1 schade doet en laat wankelen, en een rol die helemaal door het eigen vuur gaat | Tom vond de kit meh. Gemeten: de korte spuw was van dichtbij zwakker dan de gratis fakkel, en de rol eindigde op de rand van het vuur. De getallen zijn een gok van Claude; nog geen keuze | notities/vuurspuwer.md |
 | 23-12-2026 | Nabranden van de vuurspuwer staat uit, als proef (`VS.brand.na`); vuur op de grond doet alleen pijn zolang je erin staat | Tom wil het eens zonder proberen | notities/vuurspuwer.md |
 | 23-12-2026 | De vuurspuw raakt alleen de voorste vijand; de volle is daarvoor extra hard (2 schade, was 1,25) | Tom: zijn vlammen raakten iedereen. Zo is de spuw voor een vijand, en zijn de verkoolde grond, de fontein en de klap rondom voor groepen. Het getal 2 is een gok van Claude | notities/vuurspuwer.md |
