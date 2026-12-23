@@ -62,8 +62,8 @@ const srv = http.createServer((q, r) => {
     };
     const tonen = [await blast(false, 'spuw_kort'), await blast(false, 'spuw_kort')]; zeg(tonen[0] !== tonen[1], 'afwisseling', tonen.map(t => +(t || 0).toFixed(3)));
     await blast(true, 'spuw_lang');
-    // drinken met C: een slok per slok die erbij komt, en stil bij een volle mond
-    for (const [mond, keer] of [[0, 3], [2, 1], [3, 0]]){
+    // drinken met C: vijf slokken over 2 s, hoeveel er ook bij komt, en stil bij een volle mond
+    for (const [mond, keer] of [[0, 5], [4, 5], [5, 0]]){
       await rust(); await schoon(); await page.evaluate(m => { vsMond = m; }, mond); const k0 = await page.evaluate(() => vsKlok); await K.down('c');
       await page.waitForFunction(k => vsKlok - k > VS.drink.duur + 0.4, k0, { timeout: 20000 }); await K.up('c'); const d = await log();
       zeg(tel(d, 'slok') === keer && d.every(q => q.n === 'slok'), 'drinken vanaf ' + mond, d.map(q => q.n));

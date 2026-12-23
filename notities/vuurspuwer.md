@@ -41,8 +41,8 @@ zet ook de twee losse knoppen, die daarna apart om mogen: **Fakkel** (`sbvuurfak
   slagen van de stokken om, en gaan door de dekking van een bandiet.
 - **De fontein** (`VS.fontein`, `vsFonteinStap`, `vsRegenStap`): C vasthouden tot de mond vol is, dan F erbij. 0,55 s kwetsbaar met de
   kalebas omhoog (een treffer breekt hem af, de drank blijft), dan een zuil omhoog die tussen 0,9 en 2,7 Amir aan beide kanten
-  neerkomt, 1 schade en brand. Kost alle 3 slokken.
-- **Drinken** (`VS.bij`): altijd vanzelf een slok per 6 s, en na 2 s niets doen een per 1,5 s, ook met een vijand dichtbij.
+  neerkomt, 1 schade en brand. Kost alle 5 slokken.
+- **Drinken** (`VS.bij`): altijd vanzelf een slok per 12 s, en na 2 s niets doen een per 3 s, ook met een vijand dichtbij (23-12-2026 gehalveerd in tempo, op verzoek van Tom).
 - Alle getallen zijn een eerste gok van Claude, om op gevoel bij te stellen.
 
 **De rol van de kit:** tussen de speer (werpen) en de stokken in. Hij moet vooral vet voelen, met een eigen ritme zoals de twee
@@ -153,7 +153,7 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
 | `fontein` | hoofd achterover, na de slok | zolang de zuil duurt |
 | `neer` | doodgaan: de fakkel valt, dooft (`u` in vuur.json) en hij glijdt neer | 2,3 s, via `NEER.sets.vuur` |
 | `laden`, `spuw`, `spuwvol` | fakkel omhoog en inademen, de korte en de volle Blast | volgt `VS.blast` |
-| `slok`, `slokneer` | drinken, en de kalebas weer weg | drinkt vanaf 0,25 s, zolang C vast is |
+| `slok`, `slokneer` | drinken, en de kalebas weer weg | drinkt vanaf 0,25 s, in totaal 2 s |
 | `lucht`, `val`, `land` | de terugsprong met vuur | volgt de vlucht |
 | `slag1` | de fakkelslag met een doorstap | raakt op 0,34 s (de zware fakkel: maal `traag`) |
 | `slag2` | de doordraai: een tweede F na de treffer van slag 1 (`vaVolg`), ook in de ren en tot 0,3 s na de slag (`vaNaRen`) | raakt op 0,34 s |
@@ -208,10 +208,13 @@ tijden staan in `VS` en zijn er niet voor veranderd.
 | in de lucht F | de backjump: het vuur blaast hem naar achteren, en laat een vuurmuur achter | 2 slokken |
 | V door vuur | zelf in vlam: 2 s sneller, vlammen achter hem, en F is meteen een volle Blast (knop **Rol door vuur**) | niets |
 | bukken en F | hij komt overeind met slag 1 (een lage slag heeft hij niet) | niets |
-| C vasthouden | drinken (stilstaand, tot er loopbeelden zijn); een treffer onderbreekt het | vult 3 slokken in 1,8 s (`VS.drink.duur`; was 0,8 s) |
+| C | drinken: een druk is genoeg, het duurt altijd 2 s (`VS.drink.duur`) hoeveel er ook bij moet, en hij staat zolang vast (niet slaan, rollen, springen of bukken). Een treffer breekt het af; wat hij binnen heeft houdt hij | vult tot vol |
 
 Laden kan alleen langzaam lopend (`laadLoop`). Rollen breekt het terugschuiven van de Blast af, niet het spuwen zelf.
-Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijand binnen 5 Amir drinkt hij vanzelf bij.
+Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijand binnen 5 Amir drinkt hij vanzelf bij, een slok per 4 s.
+
+**De slokken** (`VS.mond`, 5) staan als vijf oranje streepjes onder zijn levens (`vsBalk`); een halve slok is donker, en de rij trilt als hij te weinig heeft. De kosten zijn
+gelijk gebleven (spuw 1, volle spuw 2, terugsprong 2), dus een volle mond gaat langer mee dan toen er 3 in pasten; alleen de fontein kost nog steeds alles.
 
 ## Hoe het werkt
 - **De maten** staan bovenin `VS`, in Amir en seconden. De Blast haalt 2,5 Amir en vol geladen 3,5: altijd korter dan de worp
@@ -238,7 +241,7 @@ Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijan
 - **Het beeld**: de vlammen uit `VF` (zie De vlammen); de rest zijn deeltjes in vier lagen (rood, oranje, geel, kern), zonder donkere rand. `VS.punt` is
   de punt van de voorste stok per frame, uit `karakters/amir/stokken/bron/stokhoeken.json`. Stil staat hij in een blokframe
   (`vsPose`); `vsPoseSchuif` houdt zijn voeten onder zijn lijf.
-- **Het geluid** (`VG`, `vg...`): vijf opnames uit `sounds/vuur/` bij de gewone en de volle Blast, de backjump, de fakkelslag en het drinken met C (een slok per slok). De zwaai
+- **Het geluid** (`VG`, `vg...`): vijf opnames uit `sounds/vuur/` bij de gewone en de volle Blast, de backjump, de fakkelslag en het drinken met C (vijf slokken over 2 s). De zwaai
   begint voor de treffer, zodat zijn piek erop valt, raak of mis; geraakt of dood dempt alles in 0,08 s. De rest (lege mond, laden,
   plassen, embers, de versterkte klap, de fontein) is ruis door een filter (`vsKlank`). Volumes, tonen en metingen:
   `sounds/vuur/README.md`. Proefrit: `node tools/vuurgeluid_test.js [1 tot 6, of sandbox]`.
