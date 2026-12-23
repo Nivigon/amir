@@ -33,11 +33,15 @@ const srv = http.createServer((q, r) => {
     window._wissel = []; window._stap = [];
     const ow = shaniWissel;
     shaniWissel = (anim, xf) => { const van = { anim: shani.anim, nr: shaniFrameNr() }; ow(anim, xf); _wissel.push({ van, naar: anim, xf: shani.xfT > 0 }); };
+    window._wolk = { bezig: 0, vrij: 0 };              // hoe vaak "[E] ..." getekend is, tijdens de reeks en erbuiten
+    const op = praatEWolk;
+    praatEWolk = (...a) => { _wolk[shani.am ? 'bezig' : 'vrij']++; op(...a); };
     const os = shaniAmStap;
     shaniAmStap = dt => { const v = shani.am && shani.am.stap; os(dt); const w = shani.am && shani.am.stap; if (w !== v) _stap.push(w || 'klaar'); };
   });
   await page.evaluate(() => document.querySelector('[data-shani="zet"]').click());
   ok('ze staat er', await tot(() => shani.plek === 'sb' && shani.a > 0.9, null, 60000));
+  await page.evaluate(() => { world = shani.x + 150; ph = terrainH(world); facing = -1; });   // dichtbij genoeg voor E (shaniKanPraten)
   // zonder ritueel: study
   await page.evaluate(() => document.querySelector('[data-shani="am:zwart:slaapt"]').click());
   ok('study: het amulet vliegt naar haar handen', await tot(() => shani.am && shani.am.stap === 'geef' && shani.am.V, null, 20000));
@@ -77,6 +81,10 @@ const srv = http.createServer((q, r) => {
     ok('midden in ' + v + ': de reeks begint toch', await tot(() => shani.am && shani.am.stap === 'geef', null, 15000));
     await tot(() => !shani.am && shani.anim === 'idle', null, 30000);
   }
+  // het wolkje "[E] Talk": niet tijdens de reeks (E doet dan niets), erna wel weer (23-12-2026)
+  await page.evaluate(() => { _wolk.vrij = 0; });
+  ok('na de reeks staat "[E] Talk" er weer', await tot(() => _wolk.vrij > 0, null, 15000));
+  ok('tijdens de reeks geen "[E] Talk"', await page.evaluate(() => _wolk.bezig === 0), await page.evaluate(() => _wolk));
   // geen sprong: elke wissel vanuit een rustbeeld of met een crossfade
   const sprong = await page.evaluate(() => _wissel.filter(w => { const A = SHANI.anims[w.van.anim]; return !(A.rust || []).includes(w.van.nr) && !(A.stop || []).includes(w.van.nr) && !w.xf; }));
   ok('elke wissel uit rust of met een crossfade', !sprong.length, sprong.slice(0, 4));
