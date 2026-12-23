@@ -4318,6 +4318,7 @@
     <div class="dkrij">Spread out<small>On: enemies of the same kind slide apart so they don't stand on top of each other. Off: they can overlap</small><div id="dktkscheid"></div></div>
     <div class="dkrij">Show tickets<small>A diamond above every enemy with a ticket: gold in front or behind, blue for the dagger throw, red when he attacks without one (no safe spot)</small><div id="dktktoon"></div></div>
     <div class="dkrij">Extra hyenas<small>Normal hyenas that join the fight and attack too. While he has you pinned they hold back and laugh</small><div id="dkmurchy"></div></div>
+    <div class="dkrij">Roll through fire<small>What you get when you roll through your own fire. Strike: your next F hits all around you. Extra sip: one sip of drink back, and hold F while rolling to breathe fire right after</small><div id="dkvuurrol"></div></div>
     <button id="dkstart" type="button">Start level</button></div>
   <div id="updates"><div id="updtitel">Updates</div><div id="updstand"></div><ul id="updlijst"></ul><button id="updsluit" type="button">Terug</button></div>
   <div id="pvphud"><div id="mptk"></div><div id="mpdoelst"></div><div id="pvpscore"></div><div id="mpdoel"></div><div id="pvpbanner"></div><div id="mpkijk"></div><div id="mpeind"></div></div>
@@ -9597,7 +9598,7 @@ const VUUR_6 = {
   lagen: 'middag', savGrond: true,
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, slangEenKlap: true, hyOmkeer: true, dakRand: true,
   geenSpeer: true, stokken: true, nieuweRen: true, levens: 5,
-  vuur: { spoor: 'geen', rol: true, kit: 'ontwerp', fakkel: 'zwaar', fontein: true },
+  vuur: { spoor: 'geen', rol: true, kit: 'ontwerp', fakkel: 'zwaar', fontein: true, keuze: true },
   spawns: [ {x: -1500, k: 'bandiet'},
             {x: -2700, k: 'bandiet'}, {x: -2880, k: 'bandiet'},
             {x: -4200, k: 'bandiet'}, {x: -4380, k: 'bandiet'}, {x: -4560, k: 'bandiet'},
@@ -9612,9 +9613,9 @@ const VUUR_6 = {
   rocks: [], terraces: [], ledges: [], village: [], npcs: [], gaps: [], water: [], thickets: [],
   cliffs: [ {x: -10600, s: 1.4} ],
   ends: [ {x: -10100} ],
-  tips: [ { x: -80, t: 'Version 6 of 6: kit 5 without the trail. Run and tap F: you keep running and land one slow, heavy blow' },
+  tips: [ { x: -80, t: 'Version 6 of 6: kit 5 without the trail. Tap F, also at a full run: he plants his feet and lands one slow, heavy blow, tap again for the spin' },
           { x: -1900, t: 'It takes a moment to come down, so swing early. The blow throws them back and leaves them staggering: follow up with a Blast (hold F)' },
-          { x: -3300, t: 'The rest of kit 5 is still here. Jump + F scorches the ground, roll (V) back through it and F hits all around you' },
+          { x: -3300, t: 'The rest of kit 5 is still here. Jump + F scorches the ground. Roll (V) back through it for what you chose: a strike all around you (F), or an extra sip. With the sip, hold F while rolling to breathe fire right after' },
           { x: -5000, t: 'Mouth full? Hold C and press F for the fountain' } ]
 };
 const VUUR_LEVELS = [VUUR_1, VUUR_2, VUUR_3, VUUR_4, VUUR_5, VUUR_6];
@@ -28439,15 +28440,13 @@ const VS = {
   // ---- de kit "ontwerp" (sbVuurKit): wegspringen en verkolen, terugrollen, een versterkte klap ----
   // de backjump verkoolt de grond in plaats van een muur: van, tot (Amir voor hem), duur (s), traag (het tempo van wie erin loopt)
   kool: { van: 0.1, tot: 2.3, stap: 0.28, breed: 0.2, duur: 4.5, traag: 0.5, schade: 0.25, knock: 120 },
+  rolSlok: 1,                                      // de andere keuze: zoveel slokken komen er per rol door vuur bij (vsRolVult)
   geladen: 2.5,                                    // zo lang na de rol blijft de versterkte klap klaarstaan
   // de klappen met eigen verloop. raak: vanaf hier raakt hij, tot eind staat hij vast; ver en achter: het bereik voor en achter hem.
   // zwaar: de fakkelslag als mace (sbVuurFakkel), duwt naar middenafstand; sterk: de versterkte klap na de rol, rondom
   // traag: de hele klap en zijn beelden lopen zoveel keer trager dan de tijden hier (1,4: raakt na 0,48 s, klaar na 0,95 s)
   klap: { zwaar: { set: 'stapslag', f: [[0, 13], [0.1, 16], [0.24, 18], [0.3, 21], [0.34, 24], [0.38, 27]], raak: 0.34, uit: 0.42, eind: 0.68, stap: 0.3, ver: 1.05, achter: 0, schade: 0.75, knock: 950, rust: 1, traag: 1.4 },
           sterk: { set: 'draaislag', f: [[0, 0], [0.05, 2], [0.1, 4], [0.16, 6], [0.21, 7], [0.26, 9], [0.31, 11], [0.37, 14]], raak: 0.1, uit: 0.3, eind: 0.5, stap: 0, ver: 1.5, achter: 1.5, schade: 1.5, knock: 1100, rust: 1, vuur: true } },
-  // de zware klap in de ren (spoor 'geen', Mwenge 6): hij loopt door, op halen van zijn tempo tot de klap en op na erna; achter: ook
-  // wie hij net voorbij is raakt hij nog
-  renKlap: { halen: 0.8, na: 0.45, achter: 0.5 },
   // de fontein (sbVuurFontein): C vast en F met een volle mond. slok: de kalebas omhoog (kwetsbaar), zuil: het vuur omhoog, dan regent
   // het tussen van en tot Amir naar beide kanten; dichterbij is het veilig
   fontein: { kost: 5, slok: 0.55, zuil: 0.35, regen: 0.45, duur: 0.75, eind: 1.15, van: 0.9, tot: 2.7, schade: 1, knock: 200 },
@@ -28466,7 +28465,7 @@ const VS = {
     laag: [[301,176],[317,163],[331,151],[345,140],[359,130],[379,137],[392,146],[402,158],[408,169],[410,194],[365,114],[334,94],[290,76],[232,74],[172,87],[114,120],[78,179],[58,234],[55,286],[61,328],[74,361],[85,382],[88,385]]
   }
 };
-let vsGloed = 0, vsGloedWil = 0, vsSpoorKoel = 0, sbVuurRol = true;   // zelf in vlam: de tijd die hij nog brandt, en de knop die nog staat
+let vsGloed = 0, vsGloedWil = 0, vsSpoorKoel = 0, sbVuurRol = true, vsRolWil = false, vsVulT = 0;   // vsRolWil: F staat omlaag tijdens de rol, vsVulT: de balk licht op; zelf in vlam: de tijd die hij nog brandt, en de knop die nog staat
 const vsSporen = [];
 // de kit: 'proef' (de eerste) of 'ontwerp'; de fakkelslag snel of zwaar; en de fontein. Zie "Twee kits" in notities/vuurspuwer.md
 let sbVuurKit = 'proef', sbVuurFakkel = 'snel', sbVuurFontein = false, vsKlap = null, vsFontein = null, vsRegen = null;
@@ -28478,10 +28477,13 @@ let vsSchade = null;                               // tijdens een treffer van he
 const vsVuur = [], vsEmbers = [], vsMuren = [], vsBrandt = [], vsRook = [], vsPlassen = [];
 function vsAan(){ return !pvp && stokAan() && (sandbox ? sbVuur : !!(level && level.vuur)); }
 function vsSoort(){ return sandbox ? sbVuurSpoor : level.vuur.spoor; }   // het spoor in de sprint: van de sandboxknop, of van het level
+// wat de rol door je eigen vuur geeft: de versterkte klap, of een slok erbij (de keuze aan het begin van Mwenge 6, duoKeuze.vuurRol)
+function vsRolKeuze(){ return !sandbox && !!(level && level.vuur && level.vuur.keuze); }
+function vsRolVult(){ return vsRolKeuze() && duoKeuze.vuurRol === 'slok'; }
 function vsRolMag(){ return sandbox ? sbVuurRol : !!level.vuur.rol; }    // door je eigen vuur rollen
 function vsReset(){
   vsMond = VS.mond; vsLaad = vsBlast = vsTerug = vsKlap = vsFontein = vsRegen = null; vsKool.length = 0; vsDrinkT = vsStilT = vsEmberKoel = vsLeegT = 0;
-  vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = vsSporen.length = vfStralen.length = 0; vsGloed = vsGloedWil = vsSpoorKoel = 0;
+  vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = vsSporen.length = vfStralen.length = 0; vsGloed = vsGloedWil = vsSpoorKoel = vsVulT = 0; vsRolWil = false;
 }
 function vsVrij(){ return running && !dead && hurt <= 0 && !schijnLigt() && !amirVast() && !rol && !vsVast() && !fell; }
 function vsHeeft(n){ return vsMond >= n - 0.01; }
@@ -28490,14 +28492,13 @@ function vsNeem(n){ vsMond = Math.max(0, vsMond - n); vsStilT = 0; }
 function vsKit(){ return sandbox ? sbVuurKit : level.vuur && level.vuur.kit || 'proef'; }
 function vsFakkel(){ return sandbox ? sbVuurFakkel : level.vuur && level.vuur.fakkel || 'snel'; }
 function vsOntwerp(){ return vsKit() === 'ontwerp'; }
-// in de ren door blijven lopen tijdens een zware klap, alleen zonder spoor in de kit; de kant ligt vast
-function vsKlapRent(dir){ return !!vsKlap && vsKlap.ren && Math.sign(dir) === vsKlap.kant; }
 function vsVast(){ return !!vsBlast || !!vsTerug || !!vsKlap || !!vsFontein || vsDrinkT > 0; }
 function vsRolWacht(){ return !!vsFontein || vsDrinkT > 0 || !!vsKlap && vsKlap.t < vsKlap.K.uit || !!vsBlast && vsBlast.t < VS.blast.los + VS.blast.spuwT; }
-function vsLoopK(){ return !vsAan() ? 1 : vsKlap && vsKlap.ren ? (vsKlap.t < vsKlap.K.raak ? VS.renKlap.halen : VS.renKlap.na) : vsLaad && vsLaad.t > VS.tik ? VS.laadLoop : vsGloed > 0 && !vsOntwerp() ? VS.gloed.loop : 1; }
+function vsLoopK(){ return !vsAan() ? 1 : vsLaad && vsLaad.t > VS.tik ? VS.laadLoop : vsGloed > 0 && !vsOntwerp() ? VS.gloed.loop : 1; }
 function vsSprint(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = keys['ArrowRight'] || keys['d'] || keys['D']; return !!keys['Shift'] && !!l !== !!r; }
 // de knop omlaag
 function vsDruk(){
+  if (rol && vsRolVult()){ vsRolWil = true; return; }              // vasthouden in de rol: hij laadt de Blast zodra hij staat
   if (vsGloed > 0 && rol){ vsGloedWil = VS.gloed.wil; return; }   // in vlam en nog in de rol: de Blast komt er meteen achteraan
   if (vsKlap && vsKlap.t >= vsKlap.K.raak){ vsKlap.weer = true; return; }   // tijdens een zware klap: de volgende staat klaar
   if (!vsVrij()) return;
@@ -28513,7 +28514,7 @@ function vsDruk(){
 }
 // en los: een tik is de fakkelslag, langer is de Blast
 function vsLos(cancel){
-  const L = vsLaad; vsLaad = null;
+  const L = vsLaad; vsLaad = null; vsRolWil = false;
   if (!L || L.ember || cancel || !vsVrij() || !onGround) return;
   if (L.t < VS.tik){ if (vsFakkel() === 'zwaar') vsKlapStart('zwaar'); else startAttack(); return; }
   if (!vsHeeft(1)){ vsLeeg(); return; }
@@ -28761,15 +28762,13 @@ function vsKoolTeken(cx, scale, groundY){
 }
 function vsKlapStart(soort){
   atkFrame = -1; atkStok = null; atkCooldown = 0; vsLaad = null; vsDrinkT = vsStilT = 0;
-  vsKlap = { t: 0, K: VS.klap[soort], kant: facing === 1 ? 1 : -1, geraakt: new Set(), klank: false, weer: false, slag: vaVolg(),   // slag: 1, of 2 (de doordraai) als dit de tweede klap is
-             ren: soort === 'zwaar' && vsSoort() === 'geen' && vsLoopKnop() === (facing === 1 ? 1 : -1) };
+  vsKlap = { t: 0, K: VS.klap[soort], kant: facing === 1 ? 1 : -1, geraakt: new Set(), klank: false, weer: false, slag: vaVolg() };   // slag: 1, of 2 (de doordraai) als dit de tweede klap is
 }
-function vsLoopKnop(){ return (keys['ArrowRight'] || keys['d'] || keys['D'] ? 1 : 0) - (keys['ArrowLeft'] || keys['a'] || keys['A'] ? 1 : 0); }
 function vsKlapStap(dt){
   const b = vsKlap, K = b.K, A = islotA(), x = playerX();
   if (hurt > 0 || dead || !onGround){ vsKlap = null; return; }
   b.t += dt / (K.traag || 1); vsStilT = 0;
-  if (K.stap && !b.ren && !vuurAan() && b.t < K.raak && !stokVijandVoor(0.45 * A)){   // met eigen beelden zit de stap in de animatie (vaStap)
+  if (K.stap && !vuurAan() && b.t < K.raak && !stokVijandVoor(0.45 * A)){   // met eigen beelden zit de stap in de animatie (vaStap)
     const d = b.kant * K.stap * A * dt / (K.raak * (K.traag || 1)); if (!gatOp(world + d, ph) && !randOp(d)) world += d; }
   if (!K.vuur && !b.zwaai) b.zwaai = vgZwaai((K.raak - b.t) * (K.traag || 1));   // de zware fakkel, in echte tijd tot de treffer; de versterkte klap houdt zijn ruis
   if (b.t >= K.raak){
@@ -28780,7 +28779,7 @@ function vsKlapStap(dt){
     if (b.t < K.uit) for (const [k, o] of islotVijanden()){
       if (b.geraakt.has(o)) continue;
       const d = (o.x - x) * b.kant / A;
-      if (d > K.ver || d < -(b.ren ? VS.renKlap.achter : K.achter) - 0.15 || Math.abs((o.base || 0) - ph) > CHAR_H * 0.6) continue;
+      if (d > K.ver || d < -K.achter - 0.15 || Math.abs((o.base || 0) - ph) > CHAR_H * 0.6) continue;
       b.geraakt.add(o); vsRaak(k, o, K.schade, d < 0 ? -b.kant : b.kant, K.knock, !K.vuur);
       if (mpcLeeft(o) && 'rust' in o) o.rust = Math.max(o.rust || 0, K.rust);   // hij wankelt even: tijd om te spuwen of te drinken
       houtRaak(0.72, 1); hitstop = Math.max(hitstop, K.vuur ? 0.1 : 0.08); shake = Math.max(shake, 0.28);
@@ -28792,7 +28791,7 @@ function vsKlapStap(dt){
   }
   if (b.t >= K.eind){
     const weer = b.weer; vsKlap = null;
-    if (b.ren && b.slag === 1 && vuurAan()) vaNaRen = vsKlok + va.data.sets.slag1.eind - va.data.sets.slag1.los;
+    if (b.slag === 1 && vuurAan()) vaNaRen = vsKlok + va.data.sets.slag1.eind - va.data.sets.slag1.los;
     if (weer && vsFakkel() === 'zwaar') vsKlapStart(vsGloed > 0 ? 'sterk' : 'zwaar'); if (weer) vsGloed = 0;
   }
 }
@@ -28947,12 +28946,14 @@ function vsInVuur(x, h){                           // staat hier vuur: een brand
 }
 function vsGloedStap(dt){
   const G = VS.gloed, x = playerX();
-  if (vsRolMag() && rol && vsInVuur(x, ph)){
+  if (vsRolMag() && rol && !rol.vsVol && vsInVuur(x, ph)){
+    const vult = vsRolVult();
+    if (vult){ rol.vsVol = true; vsMond = Math.min(VS.mond, vsMond + VS.rolSlok); vsVulT = 0.5; }   // een keer per rol
     if (vsGloed <= 0){
       for (let i = 0; i < 16; i++){ const a = Math.random() * 6.28; vsVlam(x, ph + 0.35 * CHAR_H, Math.cos(a) * 420, Math.sin(a) * 420, 16 + Math.random() * 16, 0.25 + Math.random() * 0.2, 4); }
       vsKlank(0.4, 1900, 0.45); shake = Math.max(shake, 0.16);
     }
-    vsGloed = vsOntwerp() ? VS.geladen : G.duur;
+    if (!vult) vsGloed = vsOntwerp() ? VS.geladen : G.duur;
   }
   for (let i = vsSporen.length - 1; i >= 0; i--){  // de vlammen achter hem: wie erin loopt vat vlam
     const s = vsSporen[i]; s.t += dt;
@@ -28979,6 +28980,11 @@ function vsStap(dt){
   if (!vsAan()){ vaReset(); if (vsVuur.length || vsMuren.length || vsEmbers.length || vsPlassen.length || vsGloed > 0 || vsBrandt.length || vsKool.length || vsRegen || vfStralen.length || vsVast()) vsReset(); return; }
   if (dt <= 0) return;
   vsKlok += dt; if (vsEmberKoel > 0) vsEmberKoel -= dt; if (vsLeegT > 0) vsLeegT -= dt;
+  if (vsVulT > 0) vsVulT -= dt;
+  if (vsRolWil && !rol){
+    if (hurt > 0 || dead) vsRolWil = false;
+    else if (vsVrij() && onGround && !jump && duckT <= 0 && atkFrame < 0){ vsRolWil = false; vsLaad = { t: 0, vol: false }; }
+  }
   if (vsLaad){
     if (hurt > 0 || dead || rol || !onGround) vsLaad = null;
     else if (vsLaad.ember){ if (vsSprint()) vsSpoor(); }
@@ -29083,7 +29089,7 @@ function vaFrame(S, t){                            // het beeld op tijd t; een l
   return f;
 }
 // is de volgende klap de doordraai? Alleen vlak na de treffer van slag 1, of terwijl hij daarvan terugkomt
-// In de ren loopt hij na slag 1 meteen door: dan telt een tik nog even lang mee als staand (vaNaRen: vsKlok tot wanneer)
+// Met de looptoets nog omlaag rent hij na slag 1 meteen verder: dan telt een tik nog even lang mee als staand (vaNaRen: vsKlok tot wanneer)
 function vaVolg(){ return vuurAan() && (vaNu.set === 'slag1' && vaNu.t >= va.data.sets.slag1.raak || vaNu.set === 'ren' && vsKlok < vaNaRen) ? 2 : 1; }
 function vaMsK(){ return atkStok === 'slag' && atkFrame < STOK.buf && vuurAan() ? VA.voor : 1; }
 // de fakkelslag van de stokken (snel): de tijd in zijn slag, zo gerekt dat de treffer op de treffer valt en het eind op het eind
@@ -29106,7 +29112,7 @@ function vaKies(dt){
   if (vsKlap){
     const t = vsKlap.t, K = vsKlap.K;
     if (K.vuur){ const u = Math.min(1, t / K.uit); return ['slag2', u < 1 ? 0.024 + 0.316 * u : 0.34 + (t - K.uit), vsKlap, true]; }   // de versterkte klap rondom: de doordraai op de plek, tot hij eigen beelden heeft
-    return [vsKlap.slag === 2 ? 'slag2' : 'slag1', t, vsKlap, vsKlap.ren];   // in de ren dezelfde slagen als staand
+    return [vsKlap.slag === 2 ? 'slag2' : 'slag1', t, vsKlap];
   }
   if (atkFrame >= 0 && atkStok){ const set = vaSlag === 2 ? 'slag2' : 'slag1'; return [set, vaSlagT(D[set]), set]; }
   if (vsFontein){                                  // de slok, hoofd achterover en recht omhoog, en weer staan
@@ -29222,6 +29228,7 @@ function vsBalk(sx, topY, scale){
     const x = x0 + i * (seg + gap), v = Math.max(0, Math.min(1, vsMond - i));
     ctx.fillStyle = 'rgba(16,10,14,0.65)'; ctx.fillRect(x, y, seg, h);
     if (v > 0.02){ ctx.fillStyle = v > 0.98 ? '#ff9a2a' : '#a8602a'; ctx.fillRect(x, y, seg * v, h); }   // een halve slok is donker: daar kan hij nog niets mee
+    if (vsVulT > 0){ ctx.fillStyle = 'rgba(255,244,200,' + Math.min(0.85, vsVulT * 1.7).toFixed(2) + ')'; ctx.fillRect(x, y, seg, h); }   // een slok uit de rol door vuur
   }
 }
 // de kalebas aan zijn mond
@@ -81678,6 +81685,7 @@ const duoKeuze = (() => {
            gkSchade: ['licht', 'middel', 'zwaar'].includes(k.gkSchade) ? k.gkSchade : 'licht',
            gkStof: ['nu', 'kam', 'kroon'].includes(k.gkStof) ? k.gkStof : 'kam',
            wapen: k.wapen === 'stok' ? 'stok' : 'speer',
+           vuurRol: k.vuurRol === 'slok' ? 'slok' : 'klap',   // Mwenge 6: wat de rol door vuur geeft (vsRolVult)
            breker: k.breker === 'aan' ? 'aan' : 'uit',   // Test 109: met of zonder schildbreker (de Shield Piercer, of de stokken als schildbreker), zie KOOI_BANG
            greepZone: k.greepZone === 'uit' ? 'uit' : 'aan',
            gloed: ['1', '0.5', '0'].includes(k.gloed) ? k.gloed : '1',   // Reinier 1: de groene gloed op zijn bijl (REI_GLOED)   // Reinier: Test 2, de zone van de greep met een timer (greepZoneKeuze)
@@ -81716,7 +81724,7 @@ function duoKeuzeDuo(){ return !!(level && level.duoArena && level.duoArena.keuz
 function duoKeuzeNodig(){
   if (levelList === KLEI_LEVELS) return !!(kleiKies && !sandbox && !duoKeuzeDoor);
   if (levelList === REI_LEVELS) return !!(reiKies && !sandbox && !duoKeuzeDoor);   // Reinier: alleen bij Play (reiSpeel)   // The Clay City: alleen bij Play, niet bij elk volgend level
-  return !!(level && (duoKeuzeDuo() || wapenKeuzeAan() || level.zweepKeuze || level.comboKeuze || level.mikKeuze || level.murcKeuze || level.broekKeuze || level.stokKeuze || level.gkKeuze || level.onstKeuze || level.ticketKeuze || level.kovu || level.brekerKeuze) && !sandbox && !duoKeuzeDoor); }
+  return !!(level && (vsRolKeuze() || duoKeuzeDuo() || wapenKeuzeAan() || level.zweepKeuze || level.comboKeuze || level.mikKeuze || level.murcKeuze || level.broekKeuze || level.stokKeuze || level.gkKeuze || level.onstKeuze || level.ticketKeuze || level.kovu || level.brekerKeuze) && !sandbox && !duoKeuzeDoor); }
 function duoKeuzeBouw(){
   const rij = (id, lijst, veld) => {
     const el = document.getElementById(id); el.innerHTML = '';
@@ -81736,6 +81744,7 @@ function duoKeuzeBouw(){
   rij('dkstokcounter', [['stun', 'Stun and knock back'], ['gewoon', 'Normal hit']], 'stokCounter');
   rij('dkonst', [['leven', 'Lives'], ['onst', 'Invulnerable']], 'onst');
   rij('dkkovu', Object.entries(KOVU.naast).map(([w, o]) => [w, o.naam]), 'kovuNaast');
+  rij('dkvuurrol', [['klap', 'Strike'], ['slok', 'Extra sip']], 'vuurRol');
   rij('dkwapen', [['speer', 'Mkuki (spear)'], ['stok', 'Bhubesi (sticks)']], 'wapen');
   rij('dkbreker', [['uit', 'Without'], ['aan', 'With']], 'breker');
   rij('dkgreep', [['aan', 'On'], ['uit', 'Off']], 'greepZone');
@@ -81754,7 +81763,7 @@ function duoKeuzeBouw(){
   rij('dktktoon', [['aan', 'On'], ['uit', 'Off']], 'tkToon');
   rij('dkcombo', [['fc', 'Full Circle'], ['fc_kracht', 'Crushing Circle'], ['fc_breed', 'Wide Circle'], ['terugslag', 'Drie steken'], ['knop', 'Duw op X']], 'combo');
   const toon = (id, aan) => { document.getElementById(id).parentElement.style.display = aan ? '' : 'none'; };   // alleen de rijen van dit level
-  toon('dksalvo', duoKeuzeDuo()); toon('dkniveau', duoKeuzeDuo()); toon('dkzweep', !!(level && level.zweepKeuze));
+  toon('dkvuurrol', vsRolKeuze()); toon('dksalvo', duoKeuzeDuo()); toon('dkniveau', duoKeuzeDuo()); toon('dkzweep', !!(level && level.zweepKeuze));
   toon('dkcombo', !!(level && level.comboKeuze)); toon('dkmik', !!(level && level.mikKeuze));
   toon('dkmurconst', !!(level && level.murcKeuze)); toon('dkmurchy', !!(level && level.murcKeuze));
   toon('dkstokcounter', !!(level && level.stokKeuze)); toon('dkkovu', !!(level && level.kovu)); toon('dkonst', !!(level && level.onstKeuze) || reiKies); toon('dkwapen', wapenKeuzeAan() || reiKies); toon('dkbreker', !!(level && level.brekerKeuze)); toon('dkgreep', rei2ZoneKeuze()); toon('dkgloed', reiGloedKeuze()); toon('dkfluister', reiGloedKeuze()); toon('dkfluistijl', reiGloedKeuze()); toon('dkzwaar', levelList === KLEI_LEVELS);
@@ -81762,7 +81771,7 @@ function duoKeuzeBouw(){
   for (const id of ['dktkaan', 'dktkper', 'dktkpauze', 'dktkgratis', 'dktkscheid', 'dktktoon']) toon(id, ticketKeuzeNu());
   const broek = !!(level && level.broekKeuze);
   document.getElementById('dkbroekrij').style.display = broek ? '' : 'none';
-  document.getElementById('dktitel').textContent = broek ? (level.vacht ? 'Choose your outfit' : 'Choose your trousers') : levelList === KLEI_LEVELS ? 'Choose your weapon and difficulty' : reiKies ? 'Choose your weapon and lives' : wapenKeuzeAan() ? 'Choose your weapon' : 'Instellingen';
+  document.getElementById('dktitel').textContent = broek ? (level.vacht ? 'Choose your outfit' : 'Choose your trousers') : levelList === KLEI_LEVELS ? 'Choose your weapon and difficulty' : reiKies ? 'Choose your weapon and lives' : wapenKeuzeAan() ? 'Choose your weapon' : vsRolKeuze() ? 'Roll through fire' : 'Instellingen';
   document.getElementById('dkstart').textContent = broek ? 'Choose' : 'Start level';
   duoKeuzeStand();
 }
@@ -81777,6 +81786,7 @@ function duoKeuzeStand(){
   for (const b of duoKeuzeEl.querySelectorAll('#dkstokcounter button')) b.classList.toggle('on', b.dataset.w === duoKeuze.stokCounter);
   for (const b of duoKeuzeEl.querySelectorAll('#dkonst button')) b.classList.toggle('on', b.dataset.w === duoKeuze.onst);
   for (const b of duoKeuzeEl.querySelectorAll('#dkkovu button')) b.classList.toggle('on', b.dataset.w === duoKeuze.kovuNaast);
+  for (const b of duoKeuzeEl.querySelectorAll('#dkvuurrol button')) b.classList.toggle('on', b.dataset.w === duoKeuze.vuurRol);
   for (const b of duoKeuzeEl.querySelectorAll('#dkwapen button')) b.classList.toggle('on', b.dataset.w === duoKeuze.wapen);
   for (const b of duoKeuzeEl.querySelectorAll('#dkbreker button')) b.classList.toggle('on', b.dataset.w === duoKeuze.breker);   // Test 109: de schildbreker (KOOI_BANG)
   for (const b of duoKeuzeEl.querySelectorAll('#dkgreep button')) b.classList.toggle('on', b.dataset.w === duoKeuze.greepZone);
@@ -85243,7 +85253,7 @@ function loop(now){
   houdingZet(dir);                                 // Bared Teeth: in de dreighouding kijkt hij de vijand aan
   if (beetVast) dir = 0;                           // de baviaan heeft de speer: Amir draait zich ook niet om
   if (exeVries || sneakRegie) dir = 0;             // de executie en de sluipaanval: Amir staat vast en draait zich niet om
-  if (vsVast() && !vsKlapRent(dir)) dir = 0;                           // de vuurspuwer: tijdens de Blast en de backjump (VS)
+  if (vsVast()) dir = 0;                           // de vuurspuwer: een klap, de Blast, de backjump of drinken breekt het lopen af, zoals een slag met de stokken (VS)
   if (vuurAan() && vsDrinkT > 0) dir = 0;          // zijn eigen beelden: hij staat stil als hij drinkt (VA)
   if (rol || rolW) dir = 0;                        // de rol en de rol-worp: hij blijft de kant op waar hij begon
   if (houding.aan) facing = houding.kant;
@@ -88750,8 +88760,8 @@ function pauseGame(){
   document.getElementById('pztalents').style.display = RUN.tribeId && !sandbox ? '' : 'none';   // de boom van je tribe
   document.getElementById('pzkeuze').style.display = level && level.talentKeuze && !sandbox ? '' : 'none';
   const pzDuo = document.getElementById('pzduo');
-  pzDuo.style.display = (duoKeuzeDuo() || wapenKeuzeAan() || (level && (level.zweepKeuze || level.comboKeuze || level.mikKeuze || level.murcKeuze || level.broekKeuze || level.stokKeuze || level.onstKeuze || level.gkKeuze || level.ticketKeuze))) && !sandbox ? '' : 'none';
-  pzDuo.textContent = duoKeuzeDuo() ? 'Arena instellen' : level && level.ticketKeuze ? 'Attack tickets: settings' : wapenKeuzeAan() && !(level.zweepKeuze || level.comboKeuze || level.mikKeuze || level.murcKeuze || level.broekKeuze) ? 'Choose your weapon' : level && level.mikKeuze ? 'Aiming: choose a version' : level && level.broekKeuze ? 'Choose your trousers' : level && level.murcKeuze ? 'Murghtaan: lives and hyenas' : level && level.stokKeuze ? 'Sticks: the counter' : level && (level.onstKeuze || level.gkKeuze) ? 'Sticks: settings' : 'Zweepman: welke versie';
+  pzDuo.style.display = (vsRolKeuze() || duoKeuzeDuo() || wapenKeuzeAan() || (level && (level.zweepKeuze || level.comboKeuze || level.mikKeuze || level.murcKeuze || level.broekKeuze || level.stokKeuze || level.onstKeuze || level.gkKeuze || level.ticketKeuze))) && !sandbox ? '' : 'none';
+  pzDuo.textContent = vsRolKeuze() ? 'Roll through fire: choose' : duoKeuzeDuo() ? 'Arena instellen' : level && level.ticketKeuze ? 'Attack tickets: settings' : wapenKeuzeAan() && !(level.zweepKeuze || level.comboKeuze || level.mikKeuze || level.murcKeuze || level.broekKeuze) ? 'Choose your weapon' : level && level.mikKeuze ? 'Aiming: choose a version' : level && level.broekKeuze ? 'Choose your trousers' : level && level.murcKeuze ? 'Murghtaan: lives and hyenas' : level && level.stokKeuze ? 'Sticks: the counter' : level && (level.onstKeuze || level.gkKeuze) ? 'Sticks: settings' : 'Zweepman: welke versie';
   document.getElementById('pzmesbtn').style.display = tribeHeeft('jackal_fang') ? '' : 'none';   // alleen met het mes
   if (!tribeHeeft('jackal_fang')) document.getElementById('pzmes').classList.remove('on');
   mesAfstelToon();
@@ -89951,7 +89961,7 @@ function readLevel(txt){
            bennu: o.bennu && isFinite(o.bennu.x) ? { x: +o.bennu.x } : null,   // Test 94: Feathers of the Bennu met een oefenteamgenoot (BN)   // Test 91: Silver Pride met een oefenteamgenoot (ZH)
            talentKeuze: !!o.talentKeuze,                // aan het begin kies je zelf de talents (Test 14)
            comboKeuze: !!o.comboKeuze,                  // aan het begin en na R de derde slag als terugslag of schade (Test 68)
-           vuur: o.vuur || null,                         // de vuurspuwer: { spoor, rol, kit, fakkel, fontein } (VS)
+           vuur: o.vuur || null,                         // de vuurspuwer: { spoor, rol, kit, fakkel, fontein, keuze } (VS)
            stokken: !!o.stokken,                        // de stokken in plaats van de speer (STOK, Test 74)
            stokKeuze: !!o.stokKeuze,                    // aan het begin en na R: de counter met de stokken als stun of gewone treffer (Test 74)
            grondklap: !!o.grondklap,                    // de grondklap met de stokken (GK, Test 76)
@@ -91332,7 +91342,7 @@ function runStart(verder){ tribeKies(verder); }
 function opnieuw(){
   autoRenUit();                                    // de auto-run van Num Lock los (AUTOREN)
   if (pvp){ if (pvp.coop) mpCoopOpnieuw(); else pvpRematchDruk(); return; }   // PvP: R vraagt een rematch, en alleen na het duel (Co-op: na game over)
-  if (level && (level.comboKeuze || level.mikKeuze || level.murcKeuze || level.stokKeuze || level.vacht || level.ticketKeuze || level.brekerKeuze) && !sandbox){   // Test 68, 71, 92, 96 en 109: na R eerst opnieuw kiezen (comboKeuze, mikKeuze, de vacht, de tickets)
+  if (level && (vsRolKeuze() || level.comboKeuze || level.mikKeuze || level.murcKeuze || level.stokKeuze || level.vacht || level.ticketKeuze || level.brekerKeuze) && !sandbox){   // Test 68, 71, 92, 96 en 109: na R eerst opnieuw kiezen (comboKeuze, mikKeuze, de vacht, de tickets)
     deadEl.classList.remove('on');
     duoKeuzeToon(() => { restart(); hudToon(); cv.focus(); });
     return;
@@ -91424,7 +91434,7 @@ const SUBS = {
   'Mwenge 1: Popping embers': 'Sprint + F drops small flames that pop by themselves',
   'Mwenge 2: Spill and light': 'Sprint + F spills drink that slows. You light it yourself',
   'Mwenge 3: Contact trail': 'The spilled drink ignites when an enemy steps in',
-  'Mwenge 6: Running strike': 'Kit 5 without the trail: strike while you run, slow and heavy',
+  'Mwenge 6: Running strike': 'Kit 5 without the trail: strike out of a run, slow and heavy',
   'Mwenge 5: Scorched ground': 'Another kit: heavy torch, scorching leap, swing all around, fountain',
   'Mwenge 4: Roll through fire': 'Contact trail, and rolling through fire sets you ablaze',
   'Test 104: Kovu': 'Surrounded, the old scar wakes up',

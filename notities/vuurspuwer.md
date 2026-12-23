@@ -4,7 +4,7 @@ Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een proe
 grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer.
 
 **Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): zes keer precies dezelfde baan met dezelfde vijanden, zodat alleen
-de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
+de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
 en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle zes. Verander je de baan, doe het dan in alle zes.
 
 | level | `vuur` | wat verschilt |
@@ -14,7 +14,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 | Mwenge 3: Contact trail | `contact`, geen rol | drank die vlam vat als een vijand erin stapt |
 | Mwenge 4: Roll through fire | `contact`, rol | als 3, en door je eigen vuur rollen zet jezelf in vlam |
 | Mwenge 5: Scorched ground | `contact`, rol, kit `ontwerp`, zware fakkel, fontein | de tweede kit: de backjump verkoolt de grond in plaats van een muur, na de rol erdoorheen is F een klap rondom, en C vast plus F is de fontein |
-| Mwenge 6: Running strike | als 5, spoor `geen` | geen spoor meer: in de ren en de sprint slaat hij met de zware fakkel en loopt hij door (`vsKlap.ren`, `VS.renKlap`: 80% tempo tot de klap, daarna 45%). In de sprint slaat F meteen; de Blast laadt hij dus zonder Shift |
+| Mwenge 6: Running strike | als 5, spoor `geen` | geen spoor meer: in de ren en de sprint slaat hij met de zware fakkel. De klap breekt het rennen af, net als bij de stokken: alleen de stap uit de slag telt, daarna rent hij verder (`vsVast`). In de sprint slaat F meteen; de Blast laadt hij dus zonder Shift. Bij Play en na R kies je wat de rol door vuur geeft (hieronder) |
 
 De proef voor de levels: `node tools/vuurlevels_test.js [map]`. Los aanzetten kan ook: Sandbox, tabblad Speer en spullen, de knop **Vuurspuwer** naast die van de stokken (`sbVuur`). De stokken gaan vanzelf mee aan
 en uit: wat nog geen eigen beelden heeft, speelt hij met de stokken (de fakkel is dan de voorste stok). Code: de kop "de vuurspuwer", alles onder `VS`
@@ -36,6 +36,8 @@ zet ook de twee losse knoppen, die daarna apart om mogen: **Fakkel** (`sbvuurfak
   spuw zelf doet dan weinig schade en duwt nauwelijks, zodat vijanden erin blijven lopen.
 - **De versterkte klap** (`VS.klap.sterk`): na een rol door vuur of verkoolde grond staat hij 2,5 s klaar (`VS.geladen`), en F is een
   zwaai rondom (1,5 Amir naar beide kanten, 1,5 schade, brand). Zonder het sneller lopen en de vlammen achter hem uit de proef.
+- **Of een slok** (Mwenge 6, `vuur.keuze`, `vsRolKeuze`, `duoKeuze.vuurRol`): in plaats van die klap komt er een slok bij (`VS.rolSlok`, een keer per
+  rol), en wie F al in de rol vasthoudt laadt de Blast zodra hij staat (`vsRolWil`). Tom denkt dat doorrollen en dan spuwen leuker is; hij kiest nog.
 - **De zware fakkel** (`VS.klap.zwaar`): raakt na 0,48 s en is klaar na 0,95 s (`traag` 1,4: de klap en zijn beelden lopen 1,4 keer trager dan de tijden in `VS` en vuur.json; daarvoor 0,34 en 0,68 s, wat Tom te veel op de stokslagen vond lijken), 0,75 schade, geen brand. De vijand komt op zo'n 1,5 tot 2 Amir terecht en
   wankelt 1 s. Een tik tijdens de klap zet de volgende klaar. Beide klappen lopen via `vsKlapStart` en `vsKlapStap`, buiten de
   slagen van de stokken om, en gaan door de dekking van een bandiet.
@@ -156,7 +158,7 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
 | `slok`, `slokneer` | drinken, en de kalebas weer weg | drinkt vanaf 0,25 s, in totaal 2 s |
 | `lucht`, `val`, `land` | de terugsprong met vuur | volgt de vlucht |
 | `slag1` | de fakkelslag met een doorstap | raakt op 0,34 s (de zware fakkel: maal `traag`) |
-| `slag2` | de doordraai: een tweede F na de treffer van slag 1 (`vaVolg`), ook in de ren en tot 0,3 s na de slag (`vaNaRen`) | raakt op 0,34 s |
+| `slag2` | de doordraai: een tweede F na de treffer van slag 1 (`vaVolg`), ook als hij na de slag alweer rent, tot 0,3 s erna (`vaNaRen`) | raakt op 0,34 s |
 | `sprong` | de gewone sprong, dezelfde zeven houdingen als de andere Amirs | volgt `jumpFrame` |
 
 - **De tijden** staan in `RECEPT` in `tools/vuuramir/bak.py`: beelden zijn weggelaten zodat de treffer op het raakmoment van het spel valt.
