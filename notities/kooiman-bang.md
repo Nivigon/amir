@@ -76,6 +76,12 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
   en het mes tellen niet. Een geworpen speer ketst nog steeds af. In Co-op telt de host voor het hele team samen: een gast
   stuurt `kooiDeuk` (`mpcKooiDeukVanGast`), niet via `mpcHitDoor`, anders gaf een Ardhi-speer er een leven voor.
   Proef: `node tools/kooi_deuk_test.js`, met een gast `tools/mptest.js --kooiman`.
+- **In de drukte wacht hij op afstand** (`KOOI_DRUKTE`, `kooiDrukte`, `s.druk`, Tom 23-12-2026). Staan er drie of meer andere
+  vijanden binnen 3 Amir om je heen, dan blijft hij 1,6 Amir verder weg dan zijn slagbereik (op 1280 breed zo'n 520 px,
+  in beeld). Staat hij dichterbij, dan schuift hij rustig achteruit (`kooiDuwTerug`, de duw-lus achterstevoren). Pas als
+  er nog hooguit een over is, komt hij weer. Loop je zelf zijn slagbereik in, dan slaat hij gewoon. Overal, behalve op
+  weg naar de poort van The Raid (`naarPoort`): daar geldt de nadering van het duel niet. In Co-op telt hij rond de speler
+  op wie hij het gemunt heeft. Proef: `tools/kooi_deuk_test.js`.
 - **Zijn open moment is 1,42 s** (23-12-2026): de hold aan het eind van de smash (13 ticks, 0,54 s, al raakbaar via
   `kooiOpen`) plus het herstel (0,88 s). `kooiAnim` sloeg die hold over, doordat een set al klaar was zodra het laatste
   frame begon. De konvooien van The Heist zijn nog met het korte moment en zonder `KOOI_DEUK` gemeten.

@@ -148,6 +148,7 @@ meet de versies om en om, want een enkele ronde is vooral ruis.
 
 `node tools/kooi_deuk_test.js` (een halve minuut): drie echte steken, lage zwaaien en worpen op een gedekte kooiman in de
 sandbox. De kooi breekt pas bij de derde, de stokken tellen niet, en zijn open moment duurt zo'n 1,42 s (`KOOI_DEUK`).
+Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstand, met een over komt hij en slaat hij.
 
 ## Het schildduel: tools/schildduel.js
 

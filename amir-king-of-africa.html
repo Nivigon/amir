@@ -68633,6 +68633,23 @@ function kooiHoekExtra(naarJe){
   const stap = (KOOI_SMASH.far + KOOI_RAND.marge - KOOI_DUEL.slagBereik) * kS + PLAYER_HALF_W * A + KOOI_RAND.speling * A;
   return Math.max(0, stap - Math.max(0, kooiAmirRuimte(naarJe)));
 }
+// in de drukte wacht hij op afstand (Tom, 23-12-2026): staan er `n` andere vijanden om Amir heen (binnen `straal`), dan
+// houdt hij de lijn `extra` verder dan zijn slagbereik en schuift hij rustig achteruit als je dichterbij staat. Pas als er
+// nog hooguit `los` over zijn, komt hij weer op je af (het verschil tegen heen en weer wisselen). Kom je zelf binnen zijn
+// slagbereik, dan slaat hij gewoon. straal en extra in Amir-hoogtes; terug: wereld-px per seconde. Een kooiman telt niet mee.
+const KOOI_DRUKTE = { n: 3, los: 1, straal: 3, extra: 1.6, terug: 90, marge: 20 };
+function kooiDrukte(s){
+  const r = KOOI_DRUKTE.straal * CHAR_H * nowScale(), px = playerX();
+  let n = 0;
+  for (const L of [snakes, scorps, hyenas, bandieten, schildmannen, kruisbogen, zweepmannen, fosforSlangen, reinieren])
+    for (const o of L) if (Math.abs(o.x - px) <= r && mpcLeeft(o)) n++;
+  s.druk = s.druk ? n > KOOI_DRUKTE.los : n >= KOOI_DRUKTE.n;
+  return s.druk;
+}
+function kooiDuwTerug(s, dt){                            // de duw-lus achterstevoren: hij trekt zijn kooi mee naar achteren
+  s.acc += dt * KOOI_FPS.duw;
+  while (s.acc >= 1){ s.acc -= 1; s.frame = (s.frame + KOOI.n.duw - 1) % KOOI.n.duw; }
+}
 // het stof in zijn ogen (STOF, de blind sweep, Tom 20-12-2026): de standaard-kooiman laat zijn kooi vallen (heel, het wrak
 // zoals bij een gewone treffer) en dwaalt blind rond in zijn vechthouding (vloop, trager, met de sterretjes; kooiBangStap).
 // Zijn kooi is weg: is hij weer bij zinnen, dan gaat hij verder zonder kooi (achteruit en fluiten). stofRaak draaide hem
@@ -69196,11 +69213,14 @@ function updateKooiman(s, dt, plats, cliff){
     // zijn laag vlak langs te glippen, dan slaat hij versneld terug; op een hogere laag loop je er gewoon overheen
     // (de slag telt alleen op gelijke hoogte, kooiZelfdeHoogte).
     const dichtbij = KOOI_DUEL.slagBereik * kooiScale();
-    const houd = dichtbij + kooiHoekExtra(naarJe);        // de zoner: met je rug tegen de rand blijft hij verder weg (KOOI_RAND)
+    const druk = s.kapot && kooiDrukte(s);                // in de drukte wacht hij op afstand (KOOI_DRUKTE)
+    const houd = dichtbij + Math.max(kooiHoekExtra(naarJe), druk ? KOOI_DRUKTE.extra * CHAR_H * nowScale() : 0);   // de zoner: met je rug tegen de rand blijft hij verder weg (KOOI_RAND)
     const langs = KOOI_LIJF.half * kooiScale() + 40;      // vlak langs zijn lijf: de versnelde anti-flank-slag
     if (gap > houd){
       if (kooiMove(s, Math.min(gap - houd, KOOI_DUEL.volg * dt) * naarJe, plats, cliff)) s.beweegt = true;
       kooiAnim(s, dt);                                    // hij duwt de kooi voor zich uit terwijl hij nadert
+    } else if (druk && gap > dichtbij && gap < houd - KOOI_DRUKTE.marge && kooiMove(s, -naarJe * KOOI_DRUKTE.terug * dt, plats, cliff)){
+      s.beweegt = true; kooiDuwTerug(s, dt);              // te dichtbij in de drukte: rustig achteruit
     } else if (gap > dichtbij){
       kooiAnim(s, dt);                                    // hij houdt de lijn: wacht tot jij naar hem toe komt
     } else {

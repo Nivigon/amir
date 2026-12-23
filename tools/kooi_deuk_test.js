@@ -51,12 +51,23 @@ const srv = http.createServer((q, r) => {
     vers(); k.mpRustTot = 0; kooiSet(k, 'smash'); let open = 0, was = false, klaar = false;
     const ok = updateKooiman; updateKooiman = function(s, dt){ if (s === k){ if (kooiOpen(s)){ open += dt; was = true; } else if (was) klaar = true; if (klaar) was = false; } return ok.apply(this, arguments); };
     await tot(() => klaar, 12000); updateKooiman = ok; clearInterval(iv); uit.open = open;
+    // de drukte (KOOI_DRUKTE): drie bandieten (stil) om Amir heen, dan twee, dan een
+    vers(); k.mpRustTot = 0; const ub = updateBandieten; updateBandieten = () => {}; k.x = world + 700;
+    const gaps = async ms => { let min = 1e9, slag = false; const t0 = performance.now(); while (performance.now() - t0 < ms){ min = Math.min(min, Math.abs(k.x - playerX())); slag = slag || k.state === 'smash'; await rust(16); } return { min: Math.round(min), eind: Math.round(Math.abs(k.x - playerX())), slag }; };
+    for (const d of [-200, -300, 250]) bandieten.push(makeBandiet(world + d, 1, false, false, false, false, false, null, null));
+    uit.houd = Math.round(KOOI_DUEL.slagBereik * kooiScale() + KOOI_DRUKTE.extra * CHAR_H * nowScale());
+    uit.druk3 = await gaps(5000); k.x = world + 300; uit.terug = await gaps(6000);
+    bandieten.pop(); uit.druk2 = await gaps(2500); bandieten.pop(); uit.druk1 = await gaps(5000); updateBandieten = ub;
     return uit;
   });
   console.log(JSON.stringify(r));
   for (const w of ['steek', 'zwaai', 'worp']) meld(r[w].join() === '1,2,3/weg', w + ': een treffer telt een keer, de derde breekt de kooi (' + r[w].join(' ') + ')');
   meld(r.stokAan && r.stok[0] === '0', 'de stokken tellen niet');
   meld(r.open > 1.3 && r.open < 1.6, 'zijn open moment duurt ' + r.open.toFixed(2) + ' s');
+  meld(!r.druk3.slag && Math.abs(r.druk3.eind - r.houd) < 40, 'drie vijanden om je heen: hij wacht op ' + r.druk3.eind + ' px en slaat niet');
+  meld(!r.terug.slag && r.terug.eind > r.houd - 40, 'staat hij dan dichtbij, dan schuift hij terug naar ' + r.terug.eind + ' px');
+  meld(!r.druk2.slag, 'met twee over wacht hij nog');
+  meld(r.druk1.slag, 'met een over komt hij en slaat hij');
   console.log(fouten ? fouten + ' FOUT' : 'alles OK');
   await b.close(); srv.close(); process.exit(fouten ? 1 : 0);
 });
