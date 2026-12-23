@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 23-12-2026 | Mwenge 7: kit 6 met een korte vuurspuw die overal 1 schade doet en laat wankelen, en een rol die helemaal door het eigen vuur gaat | Tom vond de kit meh. Gemeten: de korte spuw was van dichtbij zwakker dan de gratis fakkel, en de rol eindigde op de rand van het vuur. De getallen zijn een gok van Claude; nog geen keuze | notities/vuurspuwer.md |
 | 23-12-2026 | Nabranden van de vuurspuwer staat uit, als proef (`VS.brand.na`); vuur op de grond doet alleen pijn zolang je erin staat | Tom wil het eens zonder proberen | notities/vuurspuwer.md |
 | 23-12-2026 | De vuurspuw raakt alleen de voorste vijand; de volle is daarvoor extra hard (2 schade, was 1,25) | Tom: zijn vlammen raakten iedereen. Zo is de spuw voor een vijand, en zijn de verkoolde grond, de fontein en de klap rondom voor groepen. Het getal 2 is een gok van Claude | notities/vuurspuwer.md |
 | 23-12-2026 | De vuurspuwer loopt niet meer door tijdens een klap in de ren: de slag breekt het rennen af, met alleen zijn eigen stap | Tom: hij gleed vooruit terwijl hij sloeg; het moet werken zoals bij Bhubesi met de stokken | notities/vuurspuwer.md |

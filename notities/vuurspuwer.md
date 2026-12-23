@@ -3,9 +3,9 @@
 Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een proef** (22-12-2026), sinds 23-12-2026
 grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer.
 
-**Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): zes keer precies dezelfde baan met dezelfde vijanden, zodat alleen
-de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
-en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle zes. Verander je de baan, doe het dan in alle zes.
+**Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): zeven keer precies dezelfde baan met dezelfde vijanden, zodat alleen
+de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
+en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle zeven. Verander je de baan, doe het dan in alle zeven.
 
 | level | `vuur` | wat verschilt |
 | --- | --- | --- |
@@ -15,6 +15,13 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 | Mwenge 4: Roll through fire | `contact`, rol | als 3, en door je eigen vuur rollen zet jezelf in vlam |
 | Mwenge 5: Scorched ground | `contact`, rol, kit `ontwerp`, zware fakkel, fontein | de tweede kit: de backjump verkoolt de grond in plaats van een muur, na de rol erdoorheen is F een klap rondom, en C vast plus F is de fontein |
 | Mwenge 6: Running strike | als 5, spoor `geen` | geen spoor meer: in de ren en de sprint slaat hij met de zware fakkel. De klap breekt het rennen af, net als bij de stokken: alleen de stap uit de slag telt, daarna rent hij verder (`vsVast`). In de sprint slaat F meteen; de Blast laadt hij dus zonder Shift. Bij Play en na R kies je wat de rol door vuur geeft (hieronder) |
+| Mwenge 7: Through the flames | als 6, plus `spuw: 'raak'` en `doorrol: true` | de korte Blast (`VS.raak`) doet op elke afstand 1 schade en laat de vijand 0,8 s wankelen, en een rol die verkoolde grond raakt gaat er helemaal doorheen (`VS.doorrol`, `vsRolVer`) |
+
+**Waarom Mwenge 7** (gemeten in de kit van 5 en 6, 23-12-2026): de korte Blast deed tot 1,2 Amir maar 0,375 schade voor een slok (zijn eigen stap zet hem
+in de zone met halve schade), minder dan de gratis fakkel (0,75). En de terugsprong brengt hem 1,5 Amir naar achteren, de rol 1,7 naar voren: hij kwam weer op
+zijn beginplek uit, op de rand van zijn vuur. In 7 gaat de rol zo'n 4,5 Amir, tot 0,6 voorbij het vuur, even lang als een gewone rol, onkwetsbaar tot 0,8 s.
+Hij kan zo langs wie in het vuur staat. Buiten het vuur is de rol gewoon. Nog niet gebouwd: een hardere klap na de rol die in brand zet, en een slok terug bij een
+kill met vuur. In de sandbox zitten de twee wijzigingen niet.
 
 De proef voor de levels: `node tools/vuurlevels_test.js [map]`. Los aanzetten kan ook: Sandbox, tabblad Speer en spullen, de knop **Vuurspuwer** naast die van de stokken (`sbVuur`). De stokken gaan vanzelf mee aan
 en uit: wat nog geen eigen beelden heeft, speelt hij met de stokken (de fakkel is dan de voorste stok). Code: de kop "de vuurspuwer", alles onder `VS`
@@ -221,6 +228,7 @@ gelijk gebleven (spuw 1, volle spuw 2, terugsprong 2), dus een volle mond gaat l
 ## Hoe het werkt
 - **De maten** staan bovenin `VS`, in Amir en seconden. De Blast haalt 2,5 Amir en vol geladen 3,5: altijd korter dan de worp
   van de speer. Binnen 0,8 Amir doet hij de helft, voorbij 60% van het bereik een kwart meer.
+  (In Mwenge 7 geldt dat niet voor de korte Blast: overal 1.)
   **De Blast raakt alleen de voorste vijand** (`vsVoorste`, `vsBlastVer`), en de straal stopt daar ook: kort 0,75 schade voor 1 slok, vol 2 (was 1,25) voor 2.
   Meer vijanden tegelijk raakt hij met de backjump, de verkoolde grond, de fontein en de versterkte klap.
 - **Raken**: `vsKegel` kijkt welke vijanden het front van het vuur bereikt (bij de Blast alleen de voorste), `vsRaak` roept de gewone hit-functie van de soort
