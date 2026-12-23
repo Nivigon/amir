@@ -28433,7 +28433,7 @@ const VS = {
   sprong: { kost: 2, op: 0.72, v: 760, ver: 2.2, schade: 0.75, knock: 700, muur: 0.9 },        // muur: zo ver voor hem
   muur: { duur: 3, breed: 0.5 },
   brand: { tikken: 3, tussen: 0.7, schade: 0.25, over: 0.4 },                                   // over: zo dichtbij springt het over op een ander
-  drink: { duur: 0.8, loop: 0.55 },                // de hele mond in duur; loop: zo hard loopt hij intussen
+  drink: { duur: 1.8, loop: 0.55 },                // de hele mond in duur (was 0,8: Tom vond het veel te kort); loop: zo hard loopt hij intussen
   rust: { wacht: 3, per: 2, ver: 5 },              // vanzelf bijvullen: zo lang geen vuur en geen vijand binnen ver, dan een slok per per
   laadLoop: 0.45,
   // ---- de kit "ontwerp" (sbVuurKit): wegspringen en verkolen, terugrollen, een versterkte klap ----
@@ -28442,7 +28442,8 @@ const VS = {
   geladen: 2.5,                                    // zo lang na de rol blijft de versterkte klap klaarstaan
   // de klappen met eigen verloop. raak: vanaf hier raakt hij, tot eind staat hij vast; ver en achter: het bereik voor en achter hem.
   // zwaar: de fakkelslag als mace (sbVuurFakkel), duwt naar middenafstand; sterk: de versterkte klap na de rol, rondom
-  klap: { zwaar: { set: 'stapslag', f: [[0, 13], [0.1, 16], [0.24, 18], [0.3, 21], [0.34, 24], [0.38, 27]], raak: 0.34, uit: 0.42, eind: 0.68, stap: 0.3, ver: 1.05, achter: 0, schade: 0.75, knock: 950, rust: 1 },
+  // traag: de hele klap en zijn beelden lopen zoveel keer trager dan de tijden hier (1,4: raakt na 0,48 s, klaar na 0,95 s)
+  klap: { zwaar: { set: 'stapslag', f: [[0, 13], [0.1, 16], [0.24, 18], [0.3, 21], [0.34, 24], [0.38, 27]], raak: 0.34, uit: 0.42, eind: 0.68, stap: 0.3, ver: 1.05, achter: 0, schade: 0.75, knock: 950, rust: 1, traag: 1.4 },
           sterk: { set: 'draaislag', f: [[0, 0], [0.05, 2], [0.1, 4], [0.16, 6], [0.21, 7], [0.26, 9], [0.31, 11], [0.37, 14]], raak: 0.1, uit: 0.3, eind: 0.5, stap: 0, ver: 1.5, achter: 1.5, schade: 1.5, knock: 1100, rust: 1, vuur: true } },
   // de zware klap in de ren (spoor 'geen', Mwenge 6): hij loopt door, op halen van zijn tempo tot de klap en op na erna; achter: ook
   // wie hij net voorbij is raakt hij nog
@@ -28761,10 +28762,10 @@ function vsLoopKnop(){ return (keys['ArrowRight'] || keys['d'] || keys['D'] ? 1 
 function vsKlapStap(dt){
   const b = vsKlap, K = b.K, A = islotA(), x = playerX();
   if (hurt > 0 || dead || !onGround){ vsKlap = null; return; }
-  b.t += dt; vsStilT = 0;
+  b.t += dt / (K.traag || 1); vsStilT = 0;
   if (K.stap && !b.ren && !vuurAan() && b.t < K.raak && !stokVijandVoor(0.45 * A)){   // met eigen beelden zit de stap in de animatie (vaStap)
-    const d = b.kant * K.stap * A * dt / K.raak; if (!gatOp(world + d, ph) && !randOp(d)) world += d; }
-  if (!K.vuur && !b.zwaai) b.zwaai = vgZwaai(K.raak - b.t);   // de zware fakkel; de versterkte klap houdt zijn ruis
+    const d = b.kant * K.stap * A * dt / (K.raak * (K.traag || 1)); if (!gatOp(world + d, ph) && !randOp(d)) world += d; }
+  if (!K.vuur && !b.zwaai) b.zwaai = vgZwaai((K.raak - b.t) * (K.traag || 1));   // de zware fakkel, in echte tijd tot de treffer; de versterkte klap houdt zijn ruis
   if (b.t >= K.raak){
     if (!b.klank){
       b.klank = true; if (K.vuur) vsKlank(0.5, 2200, 0.45); shake = Math.max(shake, K.vuur ? 0.26 : 0.12);

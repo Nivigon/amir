@@ -65,7 +65,7 @@ const srv = http.createServer((q, r) => {
     // drinken met C: een slok per slok die erbij komt, en stil bij een volle mond
     for (const [mond, keer] of [[0, 3], [2, 1], [3, 0]]){
       await rust(); await schoon(); await page.evaluate(m => { vsMond = m; }, mond); const k0 = await page.evaluate(() => vsKlok); await K.down('c');
-      await page.waitForFunction(k => vsKlok - k > 1.2, k0, { timeout: 20000 }); await K.up('c'); const d = await log();
+      await page.waitForFunction(k => vsKlok - k > VS.drink.duur + 0.4, k0, { timeout: 20000 }); await K.up('c'); const d = await log();
       zeg(tel(d, 'slok') === keer && d.every(q => q.n === 'slok'), 'drinken vanaf ' + mond, d.map(q => q.n));
     }
     // de backjump
