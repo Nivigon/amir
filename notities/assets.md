@@ -199,7 +199,7 @@ want `gen-klein.py` pakt alleen png's.
 
 Geluid staat in `music/` en `sounds/`. De achtergrondnummers staan in `music/` en worden
 aangemeld in `MUZIEK`; korte geluiden van personages en dieren horen in `sounds/`. Zo staan
-`ahhit.mp3` en `stopit.mp3`, de twee kreten van Amir, bij de hyenageluiden en niet bij de
+`ahhit.mp3`, `amirpijn1..5.mp3` en `stopit.mp3`, de kreten van Amir, bij de hyenageluiden en niet bij de
 muziek. Beide mappen zitten in de offline-download, dus draai na een nieuw bestand
 `tools/gen-offline-manifest.py` opnieuw.
 
