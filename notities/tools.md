@@ -360,4 +360,7 @@ fijne bontharen ziet het niet: bekijk dus altijd ook het plaatje. Het oordeel is
 kijkt of slokken, schade, branden, embers en de vuurmuur kloppen; met een map ook afdrukken. Exitcode 1 bij een misser. Zie `notities/vuurspuwer.md`.
 Hij wacht op de klok: op een trage computer missen blast, gebrand, embers en lont soms zonder dat er iets stuk is.
 
+`node tools/vuurgeluid_test.js [1 tot 6, of sandbox]` kijkt of elk geluid van de vuurspuwer een keer per aanval speelt, op het goede
+moment, en zwijgt bij een treffer. Zonder deel duurt hij een paar minuten.
+
 `node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel.
