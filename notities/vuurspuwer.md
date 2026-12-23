@@ -221,7 +221,9 @@ gelijk gebleven (spuw 1, volle spuw 2, terugsprong 2), dus een volle mond gaat l
 ## Hoe het werkt
 - **De maten** staan bovenin `VS`, in Amir en seconden. De Blast haalt 2,5 Amir en vol geladen 3,5: altijd korter dan de worp
   van de speer. Binnen 0,8 Amir doet hij de helft, voorbij 60% van het bereik een kwart meer.
-- **Raken**: `vsKegel` kijkt welke vijanden het front van het vuur bereikt, `vsRaak` roept de gewone hit-functie van de soort
+  **De Blast raakt alleen de voorste vijand** (`vsVoorste`, `vsBlastVer`), en de straal stopt daar ook: kort 0,75 schade voor 1 slok, vol 2 (was 1,25) voor 2.
+  Meer vijanden tegelijk raakt hij met de backjump, de verkoolde grond, de fontein en de versterkte klap. Een brandende vijand steekt nog wel wie vlak naast hem staat aan (`VS.brand.over`).
+- **Raken**: `vsKegel` kijkt welke vijanden het front van het vuur bereikt (bij de Blast alleen de voorste), `vsRaak` roept de gewone hit-functie van de soort
   aan (`islotRaak`) met `vsSchade` als schade (gelezen in `fcHalf`). Vuur gaat door de dekking van een bandiet en langs kooi
   en zweep. Alleen het schild van de schildbandiet houdt het tegen (als een pijl, zodat er geen executie start).
 - **Branden** (`vsBrandt`): 3 tikken van een kwart, stapelt niet, en springt een keer over op wie de brandende vijand raakt.

@@ -28419,7 +28419,7 @@ const VS = {
   mond: 5,                                         // zoveel slokken passen erin: de streepjes onder zijn levens (vsBalk)
   tik: 0.2, vol: 0.8,                              // korter dan tik is de fakkelslag; vanaf vol is het de sterke Blast
   // de Blast, kort en vol geladen. dicht: binnen zoveel Amir maar dichtK van de schade; punt: vanaf dit deel van het bereik puntK
-  blast: { kort: { kost: 1, ver: 2.5, schade: 0.75, knock: 520 }, vol: { kost: 2, ver: 3.5, schade: 1.25, knock: 820 },
+  blast: { kort: { kost: 1, ver: 2.5, schade: 0.75, knock: 520 }, vol: { kost: 2, ver: 3.5, schade: 2, knock: 820 },   // allebei raken ze alleen de voorste (vsVoorste); vol is daarvoor extra hard
            dicht: 0.8, dichtK: 0.5, punt: 0.6, puntK: 1.25,
            stapT: 0.1, stap: 0.4, los: 0.08, spuwT: 0.24, terug: 0.22, eind: 0.52 },   // de stap erin, dan spuwen, en een stukje terug
   ember: { per: 3, tussen: 0.16, lont: 0.8, straal: 0.75, schade: 0.5, groot: 1.5, max: 12 },   // per: zoveel uit een slok; groot: door vuur aangestoken
@@ -28648,10 +28648,12 @@ function vsBrandStap(dt){
 // wie het front van een spuw nu bereikt: een keer per spuw. laag: tot hoe ver onder de mond hij raakt (de backjump)
 function vsKegel(q, front, B, laag){
   const A = islotA(), D = VS.blast;
+  const een = q === vsBlast ? q.stop === undefined ? vsVoorste(q, front) : null : undefined;   // de Blast: een vijand per spuw; de backjump raakt ze allemaal
   for (const [k, o] of islotVijanden()){
-    if (q.geraakt.has(o)) continue;
+    if (q.geraakt.has(o) || een !== undefined && o !== een) continue;
     const d = (o.x - q.x0) * q.kant / A, dh = (o.base || 0) - q.h0;
     if (d < -0.15 || d > front || dh > CHAR_H * 0.7 || dh < -laag * CHAR_H) continue;
+    if (een) q.stop = vsBlastVer(q);
     q.geraakt.add(o); if (q.gloed) rolKoel = 0;    // raak in vlam: meteen weer rollen, dwars door hem heen
     const dicht = d < D.dicht;
     vsRaak(k, o, B.schade * (dicht ? D.dichtK : d > B.ver * D.punt ? D.puntK : 1), q.kant, B.knock * (dicht ? 0.7 : 1));
@@ -28659,6 +28661,21 @@ function vsKegel(q, front, B, laag){
   }
   for (const p of vsPlassen){ const d = (p.x - q.x0) * q.kant / A; if (d > -0.2 && d < front && Math.abs(p.h - q.h0) < laag * CHAR_H + 20) vsPlasAan(p); }
   for (const e of vsEmbers){ const d = (e.x - q.x0) * q.kant / A; if (!e.weg && d > -0.2 && d < front && Math.abs(e.h - q.h0) < laag * CHAR_H + 20) vsEmberPof(e, true); }
+}
+// de Blast raakt alleen de voorste vijand: wie dat nu is, binnen front (Amir), of null
+function vsVoorste(q, front){
+  const A = islotA(); let best = null, bd = front;
+  for (const [, o] of islotVijanden()){
+    const d = (o.x - q.x0) * q.kant / A, dh = (o.base || 0) - q.h0;
+    if (d < -0.15 || d > bd || dh > CHAR_H * 0.7 || dh < -0.7 * CHAR_H || !mpcLeeft(o)) continue;
+    best = o; bd = d;
+  }
+  return best;
+}
+// zo ver komt het vuur: tot net in de voorste, of het hele bereik als er niemand staat. Eenmaal raak ligt dat vast (stop)
+function vsBlastVer(b){
+  if (b.stop !== undefined) return b.stop;
+  const o = vsVoorste(b, b.B.ver); return o ? Math.min(b.B.ver, Math.max(0.3, (o.x - b.x0) * b.kant / islotA() + 0.2)) : b.B.ver;
 }
 // ---- de Blast ----
 function vsBlastStap(dt){
@@ -28671,10 +28688,10 @@ function vsBlastStap(dt){
     b.klank = true; const vol = b.B === D.vol;
     b.x0 = playerX() + b.kant * 0.2 * A; b.h0 = ph;
     vgSpeel(vol ? 'spuw_lang' : 'spuw_kort'); shake = Math.max(shake, vol ? 0.3 : 0.14);
-    vfSpuit({ eind: vol ? 0.4 : 0.28, kan: () => vsBlast === b, doel: () => [b.x0 + b.kant * b.B.ver * A, null] });
+    vfSpuit({ eind: vol ? 0.4 : 0.28, kan: () => vsBlast === b, doel: () => [b.x0 + b.kant * vsBlastVer(b) * A, null] });
   }
-  if (b.t >= D.los && b.t < D.los + D.spuwT && !vfKan('straal')) vsStraal(vsMondPlek(), b.B.ver, -0.05, dt, b.B === D.vol ? 1.35 : 1);
-  if (b.klank) vsKegel(b, b.B.ver * Math.min(1, Math.pow((b.t - D.los) / D.spuwT, 0.7)), b.B, 0.7);
+  if (b.t >= D.los && b.t < D.los + D.spuwT && !vfKan('straal')) vsStraal(vsMondPlek(), vsBlastVer(b), -0.05, dt, b.B === D.vol ? 1.35 : 1);
+  if (b.klank) vsKegel(b, Math.min(vsBlastVer(b), b.B.ver * Math.min(1, Math.pow((b.t - D.los) / D.spuwT, 0.7))), b.B, 0.7);
   if (b.t >= D.los + D.spuwT * 0.6 && b.t < D.eind){ const p = (D.eind - b.t) / D.eind; schuif(-b.kant * D.terug * A * dt * 5 * p); }   // de kracht duwt hem terug
   if (b.t >= D.eind) vsBlast = null;
 }

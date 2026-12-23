@@ -65,6 +65,12 @@ const srv = http.createServer((q, r) => {
   await rust(); await zet([2], 0); await page.evaluate(() => { invuln = 99; vsStap(1); window.a = vsMond; vsStilT = 5; vsStap(1); window.b = vsMond - a; }); s = await page.evaluate(() => [a, b]); eis('bijvullen', Math.abs(s[0] - 1 / 12) < 0.05 && Math.abs(s[1] - 1 / 3) < 0.05, s);
   // 6. kort en lang spuwen blijven; en elke soort vijand overleeft de code
   await zet([1.8]); await page.evaluate(() => { invuln = 9; }); await K.down('f'); await tot('laden', 'vsLaad && vsLaad.t > 0.3'); await K.up('f'); await tot('spuwen', 'd[0].hp < 5'); await rust();
+  // de spuw raakt alleen de voorste: kort 0,75, vol 2; de rest houdt alles (de vlammen springen alleen over op wie er vlak bij staat)
+  for (const [naam, laad, verwacht] of [['kort', 0.3, 4.25], ['vol', 0.9, 3]]){
+    await rust(); await zet([1.4, 2.1, 2.9]); await page.evaluate(() => { invuln = 9; vsBrandt.length = 0; }); await K.down('f'); await page.waitForFunction(t => vsLaad && vsLaad.t > t, laad); await K.up('f');
+    await tot('voorste_' + naam, 'd[0].hp < 5'); const hp = await page.evaluate(() => d.map(o => o.hp)); await rust(); const na = await page.evaluate(() => d.slice(1).map(o => o.hp));
+    eis('voorste ' + naam, hp[0] === verwacht && na.every(h => h === 5), { hp, na });
+  }
   for (const soort of ['scorp', 'hyena1', 'kooiman', 'zweepman', 'kruisboogbandiet', 'schildman']){
     const r = await (async () => { await zet([0.8, 1.8], 5, soort); return page.evaluate(() => { vsKoolZet(-1, 0); for (const k of ['zwaar', 'sterk']){ vsKlapStart(k); for (let i = 0; i < 45; i++) vsStap(1 / 60); } vsFonteinStart(); vsMond = 5; if (!vsFontein) vsFonteinStart(); for (let i = 0; i < 130; i++) vsStap(1 / 60); return d.map(o => +(o.hp || 0).toFixed(2)); }); })();
     await page.waitForTimeout(200); console.log('     ' + soort.padEnd(18) + JSON.stringify(r));
