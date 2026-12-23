@@ -1823,8 +1823,8 @@ design/
   water/                   pool_links/midden/rechts, rimpel_01..08, spetter_01..08 (alleen nog met Spetter oud in de sandbox)
 
 sounds/                    hyena_bite.mp3 (lange opname; alleen 14,0-16,0 s is de hap die het spel
-                           afspeelt), hyena_laugh.mp3 (de lach), en ahhit.mp3 en stopit.mp3: de twee
-                           kreten van Amir als hij geraakt wordt (om en om, met een stilte ertussen,
+                           afspeelt), hyena_laugh.mp3 (de lach), en ahhit.mp3, amirpijn1..5.mp3 en stopit.mp3: de
+                           kreten van Amir als hij geraakt wordt (door elkaar, met een stilte ertussen,
                            zodat hij niet de hele roedel doorpraat)
 
 music/                     bg.mp3 (het oude thema), darkafrica.mp3 (de basismuziek),
