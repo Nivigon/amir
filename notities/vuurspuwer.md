@@ -141,7 +141,7 @@ Tom wil nu animaties laten maken. Het vuur zelf tekent de engine, dus de frames 
 ## Eigen beelden (`VA`, 23-12-2026)
 
 Vuur-Amir heeft een eigen lijf (zwarte schuine doek, okeren broek) in `karakters/amir/vuur/`. Lijf, fakkel, vlam en kalebas zijn
-losse lagen; de vlam tekent het spel zelf (`vaVlamTeken`). De beelden laden pas bij een level met `vuur` of de sandboxknop (`vaLaad`).
+losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen hieronder). De beelden laden pas bij een level met `vuur` of de sandboxknop (`vaLaad`).
 
 | set | wat | tijd in het spel |
 | --- | --- | --- |
@@ -171,6 +171,26 @@ losse lagen; de vlam tekent het spel zelf (`vaVlamTeken`). De beelden laden pas 
 - **Geleend**: de versterkte klap gebruikt de doordraai (`slag2`). Geraakt worden heeft geen eigen houding, zoals bij de andere Amirs.
   Gebukt F is voor hem de staande slag 1 (niet onder een laag dak), en drinken doet hij stilstaand.
 - Bekijken: `node tools/vuuramir/kijk.js <map> [actie ...] [--rechts] [--film]`.
+
+## De vlammen (`VF`, 23-12-2026)
+
+Het vuur zelf is getekend: drie clips uit Grok, in vellen in `karakters/amir/vuur/vlammen/`. Alleen het beeld: schade, bereik en
+tijden staan in `VS` en zijn er niet voor veranderd.
+
+| vel | wat | waar |
+| --- | --- | --- |
+| `vlam.webp` | de vlam op de fakkel, lus van 23 beelden | `vfVlam`, vanuit `vaVlamTeken` |
+| `straal.webp` | de straal: 36 beelden branden (lus), 38 beelden losscheuren en doven | de Blast, de backjump en de zuil van de fontein: `vfSpuit`, `vfStap`, `vfStraalTeken` |
+| `grond.webp` | vuur op de grond, lus van 32 beelden | verkoolde grond, brandende plassen en de vuurmuur (twee stroken over elkaar): `vfStrook`, `vfGrondTeken` |
+
+- **Een straal** volgt de kop van de fakkel (`vfKop`) of zijn mond, en is precies zo lang als het bereik van de aanval. Daarna scheurt
+  hij los en dooft hij op zijn plek in de wereld, ook als Amir geraakt wordt.
+- **Nog met deeltjes** (`VS.kleur`, `vsVlam`): de embers, brandende vijanden, de vuurregen, de versterkte klap en Amir die zelf in vlam staat.
+- **Terugval**: zolang een vel niet geladen is (`vfKan`), tekent het spel dat stuk nog met deeltjes.
+- **Opnieuw bakken**: `python3 tools/vuuramir/vlambak.py <map met de drie video's>`. De vellen van nu komen uit schermopnames van de
+  clips. De originele video's moeten nog in `karakters/amir/vuur/bron/` (Tom downloadt ze); daarna nog een keer bakken voor een scherper beeld.
+- **Bron** (Grok): vlam ac95ed83-2fcc-4245-a25b-26ec7e368b11, straal b76c7e14-e4bd-430a-a6ce-281328baa54e, grond
+  4cbc8b35-8076-4bef-93ee-d581a9192b8d. De prompts: `claude/vuurspuwer_vuur_grok.md` in het project.
 
 ## Het idee
 - De speer is afstand en precisie, de stokken zijn blijven staan en blokken, de vuurspuwer is **bewegen terwijl het vuur het
@@ -214,7 +234,7 @@ Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijan
   breekt het laatste stuk van de rol af. Raakt die Blast iemand, dan is de rol meteen weer klaar, zodat hij door de brandende
   vijand kan rollen en opnieuw vlam vat. Over onaangestoken drank lopen steekt die aan. Het kost hem geen leven.
 - **Embers** die door een Blast of backjump geraakt worden ploffen meteen en groter (`ember.groot`).
-- **Het beeld**: deeltjes in vier lagen (donkere rand, rood, oranje, kern), zodat ze samen een cartoonvorm worden. `VS.punt` is
+- **Het beeld**: de vlammen uit `VF` (zie De vlammen); de rest zijn deeltjes in vier lagen (rood, oranje, geel, kern), zonder donkere rand. `VS.punt` is
   de punt van de voorste stok per frame, uit `karakters/amir/stokken/bron/stokhoeken.json`. Stil staat hij in een blokframe
   (`vsPose`); `vsPoseSchuif` houdt zijn voeten onder zijn lijf.
 - **Het geluid** (`VG`, `vg...`): vijf opnames uit `sounds/vuur/` bij de gewone en de volle Blast, de backjump, de fakkelslag en het drinken met C (een slok per slok). De zwaai

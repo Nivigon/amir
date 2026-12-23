@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 23-12-2026 | Het vuur van de vuurspuwer (fakkelvlam, straal, grondvuur) is getekend in Grok in plaats van met deeltjes. Het staat al live met vellen uit schermopnames; Tom downloadt de originelen daarna | Tom wilde het meteen live en de bestanden later doen | notities/vuurspuwer.md |
 | 23-12-2026 | De vuurspuwer sluipt, bukt, staat ontspannen, sterft en slaat in de ren met eigen beelden; ren en sprong zijn opnieuw gemaakt. Alles is over de beelden van de gewone Amir getrokken | Tom: het moet extreem goed lijken op Mkuki en de Bubahsi, en de sprong en ren voelden anders dan live | notities/vuurspuwer.md |
 | 23-12-2026 | Vuurspuwer: de volle mond drinken duurt 1,8 s (was 0,8) en de zware fakkelslag loopt 1,4 keer trager (raakt na 0,48 s, klaar na 0,95 s) | Tom: drinken was echt te kort, en de fakkel moest een langzamere slag zijn maar voelde als de stokslagen. De getallen zijn een gok van Claude, om bij te stellen | notities/vuurspuwer.md |
 | 23-12-2026 | De vuurspuwer heeft ook een eigen ren en rol; een ren-lus dekt lopen en sprinten, met de fakkel achter zich | Tom wil ze erbij, anders wisselt hij van kleren zodra je beweegt | notities/vuurspuwer.md |

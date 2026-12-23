@@ -28452,7 +28452,7 @@ const VS = {
   // het tussen van en tot Amir naar beide kanten; dichterbij is het veilig
   fontein: { kost: 3, slok: 0.55, zuil: 0.35, regen: 0.45, duur: 0.75, eind: 1.15, van: 0.9, tot: 2.7, schade: 1, knock: 200 },
   bij: { traag: 6, snel: 1.5, wacht: 2 },          // drinken vanzelf: altijd een slok per traag, en na wacht zonder iets te doen een per snel
-  kleur: ['#2b1009', '#d8370f', '#ff8a1c', '#ffe887'], maat: [1, 0.86, 0.6, 0.32],               // de rand, rood, oranje en de kern
+  kleur: ['#e64241', '#f25320', '#faa63e', '#fade96'], maat: [1, 0.86, 0.6, 0.32],               // de rand, rood, oranje en de kern: de tinten van de wandfakkel, geen donkere contour
   // de punt van de voorste stok per frame (uit bron/stokhoeken.json): daar brandt de vlam
   punt: {
     rennen: [[363,101],[360,104],[370,116],[372,133],[373,122],[375,114],[370,107],[361,110],[379,140],[377,132],[372,117],[369,112]],
@@ -28481,7 +28481,7 @@ function vsSoort(){ return sandbox ? sbVuurSpoor : level.vuur.spoor; }   // het 
 function vsRolMag(){ return sandbox ? sbVuurRol : !!level.vuur.rol; }    // door je eigen vuur rollen
 function vsReset(){
   vsMond = VS.mond; vsLaad = vsBlast = vsTerug = vsKlap = vsFontein = vsRegen = null; vsKool.length = 0; vsDrinkT = vsStilT = vsEmberKoel = vsLeegT = 0;
-  vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = vsSporen.length = 0; vsGloed = vsGloedWil = vsSpoorKoel = 0;
+  vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = vsSporen.length = vfStralen.length = 0; vsGloed = vsGloedWil = vsSpoorKoel = 0;
 }
 function vsVrij(){ return running && !dead && hurt <= 0 && !schijnLigt() && !amirVast() && !rol && !vsVast() && !fell; }
 function vsHeeft(n){ return vsMond >= n - 0.01; }
@@ -28671,8 +28671,9 @@ function vsBlastStap(dt){
     b.klank = true; const vol = b.B === D.vol;
     b.x0 = playerX() + b.kant * 0.2 * A; b.h0 = ph;
     vgSpeel(vol ? 'spuw_lang' : 'spuw_kort'); shake = Math.max(shake, vol ? 0.3 : 0.14);
+    vfSpuit({ eind: vol ? 0.4 : 0.28, kan: () => vsBlast === b, doel: () => [b.x0 + b.kant * b.B.ver * A, null] });
   }
-  if (b.t >= D.los && b.t < D.los + D.spuwT) vsStraal(vsMondPlek(), b.B.ver, -0.05, dt, b.B === D.vol ? 1.35 : 1);
+  if (b.t >= D.los && b.t < D.los + D.spuwT && !vfKan('straal')) vsStraal(vsMondPlek(), b.B.ver, -0.05, dt, b.B === D.vol ? 1.35 : 1);
   if (b.klank) vsKegel(b, b.B.ver * Math.min(1, Math.pow((b.t - D.los) / D.spuwT, 0.7)), b.B, 0.7);
   if (b.t >= D.los + D.spuwT * 0.6 && b.t < D.eind){ const p = (D.eind - b.t) / D.eind; schuif(-b.kant * D.terug * A * dt * 5 * p); }   // de kracht duwt hem terug
   if (b.t >= D.eind) vsBlast = null;
@@ -28709,6 +28710,8 @@ function vsBackjump(){
   if (jump) jump.phase = 'air'; else jump = { phase: 'air', t: 0 };
   pvh = Math.max(pvh, S.op * jumpV()); coyote = 0; fell = false;
   vsTerug = { t: 0, kant, geraakt: new Set(), x0: playerX() - kant * 0.1 * islotA(), h0: ph };
+  const xd = playerX() + kant * VF.straal.neer * islotA(), b = vsTerug;   // de straal wijst naar een vaste plek op de grond, ook terwijl hij wegvliegt
+  vfSpuit({ eind: 0.3, kan: () => vsTerug === b, doel: () => [xd, h] });
   if (vsOntwerp()) vsKoolZet(kant, h);
   else if (!gatOp(x, h) && Math.abs(vloerBij(x, h) - h) < 30) vsMuren.push({ x, h, t: 0, lNu: x, rNu: x });
   vgSpeel('terugsprong'); shake = Math.max(shake, 0.26);
@@ -28718,16 +28721,20 @@ function vsBackjumpStap(dt){
   b.t += dt;
   if (hurt > 0 || dead || (onGround && b.t > 0.05)){ vsTerug = null; return; }
   world -= b.kant * S.v * nowScale() * Math.exp(-b.t * 1.1) * dt;
-  if (b.t < 0.2) vsStraal(vsMondPlek(), S.ver, -0.75, dt, 1.2);
+  if (b.t < 0.2 && !vfKan('straal')) vsStraal(vsMondPlek(), S.ver, -0.75, dt, 1.2);
   if (b.t < 0.3) vsKegel(b, S.ver * Math.min(1, b.t / 0.18), vsOntwerp() ? { ver: S.ver, schade: VS.kool.schade, knock: VS.kool.knock } : { ver: S.ver, schade: S.schade, knock: S.knock }, 1.6);
 }
 // ---- de kit "ontwerp": verkoolde grond, de klappen en de fontein ----
 function vsKoolZet(kant, h){
-  const K = VS.kool, A = islotA(), x0 = playerX();
+  const K = VS.kool, A = islotA(), x0 = playerX(), n0 = vsKool.length;
   for (let d = K.van, i = 0; d <= K.tot; d += K.stap, i++){
     const x = x0 + kant * d * A;
     if (gatOp(x, h) || Math.abs(vloerBij(x, h) - h) > 30) break;   // tot de rand van een ravijn of een trede
     vsKool.push({ x, h, R: K.breed * A * (0.95 + Math.random() * 0.25), t: -0.04 - i * 0.022 });   // van hem af, met het vuur mee
+  }
+  for (let i = n0; i < vsKool.length; i += 3){     // per drie plekken een strook vuur (VF), nooit voorbij de laatste plek
+    const p = vsKool[i], q = vsKool[Math.min(i + 2, vsKool.length - 1)];
+    p.strook = { dx: (q.x - p.x) / 2, b: Math.abs(q.x - p.x) + 0.5 * A };
   }
 }
 function vsKoolStap(dt){
@@ -28736,7 +28743,7 @@ function vsKoolStap(dt){
     if (p.t > VS.kool.duur){ vsKool.splice(i, 1); continue; }
     if (p.t < 0) continue;
     const uit = Math.min(1, (VS.kool.duur - p.t) / 0.8);
-    if (Math.random() < dt * (p.t < 0.5 ? 30 : 7) * uit) vsVlam(p.x + (Math.random() * 2 - 1) * p.R, p.h + 3, 0, 60 + Math.random() * 110, (p.t < 0.5 ? 17 : 8) + Math.random() * 8, 0.24 + Math.random() * 0.2);
+    if (!vfKan('grond') && Math.random() < dt * (p.t < 0.5 ? 30 : 7) * uit) vsVlam(p.x + (Math.random() * 2 - 1) * p.R, p.h + 3, 0, 60 + Math.random() * 110, (p.t < 0.5 ? 17 : 8) + Math.random() * 8, 0.24 + Math.random() * 0.2);
     for (const [k, o] of islotVijanden()) if (vsPlasOp(p, o)) vsBrand(k, o);   // wie erin loopt brandt, en vsPlasTraagK maakt hem trager
   }
 }
@@ -28794,8 +28801,9 @@ function vsFonteinStap(dt){
   const b = vsFontein, F = VS.fontein;
   if (hurt > 0 || dead || !onGround){ vsFontein = null; return; }   // een treffer tijdens de slok: afgebroken, de drank blijft
   b.t += dt; vsStilT = 0;
-  if (b.t >= F.slok && !b.klank){ b.klank = true; vsNeem(F.kost); vsKlank(0.6, 2600, 0.8); shake = Math.max(shake, 0.3); vsRegen = { t: -F.regen, x: playerX(), h: ph, geraakt: new Set() }; }
-  if (b.klank && b.t < F.slok + F.zuil){           // de zuil recht omhoog
+  if (b.t >= F.slok && !b.klank){ b.klank = true; vsNeem(F.kost); vsKlank(0.6, 2600, 0.8); shake = Math.max(shake, 0.3); vsRegen = { t: -F.regen, x: playerX(), h: ph, geraakt: new Set() };
+    vfSpuit({ eind: F.zuil, kan: () => vsFontein === b, mond: true, doel: m => [m.x, m.h + VF.straal.zuil * CHAR_H] }); }
+  if (b.klank && b.t < F.slok + F.zuil && !vfKan('straal')){   // de zuil recht omhoog
     const m = vsMondPlek(); for (let i = 0; i < 6; i++) vsVlam(m.x + (Math.random() - 0.5) * 22, m.h + Math.random() * 60, (Math.random() - 0.5) * 420, 1500 + Math.random() * 900, 26 + Math.random() * 22, 0.34 + Math.random() * 0.16, 2);
   }
   if (b.t >= F.eind) vsFontein = null;
@@ -28823,7 +28831,7 @@ function vsMuurStap(dt){
     if (m.t > VS.muur.duur){ vsMuren.splice(i, 1); continue; }
     const g = Math.min(1, m.t / 0.2); m.lNu = m.x - R * g; m.rNu = m.x + R * g;
     const uit = Math.min(1, (VS.muur.duur - m.t) / 0.7);
-    m.acc = (m.acc || 0) + dt * 70 * uit;
+    m.acc = vfKan('grond') ? 0 : (m.acc || 0) + dt * 70 * uit;
     while (m.acc >= 1){ m.acc--; const p = Math.random() * 2 - 1; vsVlam(m.x + p * R * g, m.h + 4, 0, (170 + Math.random() * 190) * (1 - 0.5 * p * p) * uit, (20 + Math.random() * 18) * (0.5 + 0.5 * uit), 0.3 + Math.random() * 0.25); }
     for (const [k, o] of islotVijanden()) if (islotMuurWeer(m, o, dt)) vsBrand(k, o);
   }
@@ -28882,7 +28890,7 @@ function vsPlasStap(dt){
     } }
     if (p.vuur >= 0){
       p.vuur += dt;
-      p.acc = (p.acc || 0) + dt * 26 * Math.min(1, (P.brandt - p.vuur) / 0.5);
+      p.acc = vfKan('grond') ? 0 : (p.acc || 0) + dt * 26 * Math.min(1, (P.brandt - p.vuur) / 0.5);
       while (p.acc >= 1){ p.acc--; vsVlam(p.x + (Math.random() * 2 - 1) * p.R, p.h + 3, 0, 110 + Math.random() * 150, 15 + Math.random() * 14, 0.28 + Math.random() * 0.22); }
       for (const [k, o] of islotVijanden()) if (vsPlasOp(p, o)) vsBrand(k, o);
       continue;
@@ -28957,7 +28965,7 @@ function vsGloedStap(dt){
 }
 // elk beeld, vlak na het lopen
 function vsStap(dt){
-  if (!vsAan()){ vaReset(); if (vsVuur.length || vsMuren.length || vsEmbers.length || vsPlassen.length || vsGloed > 0 || vsBrandt.length || vsKool.length || vsRegen || vsVast()) vsReset(); return; }
+  if (!vsAan()){ vaReset(); if (vsVuur.length || vsMuren.length || vsEmbers.length || vsPlassen.length || vsGloed > 0 || vsBrandt.length || vsKool.length || vsRegen || vfStralen.length || vsVast()) vsReset(); return; }
   if (dt <= 0) return;
   vsKlok += dt; if (vsEmberKoel > 0) vsEmberKoel -= dt; if (vsLeegT > 0) vsLeegT -= dt;
   if (vsLaad){
@@ -28972,6 +28980,7 @@ function vsStap(dt){
   if (vsFontein) vsFonteinStap(dt);
   if (vsRegen) vsRegenStap(dt);
   if (vsKool.length) vsKoolStap(dt);
+  vfStap(dt);
   for (const e of vsEmbers){ e.t += dt; if (e.t >= VS.ember.lont) vsEmberPof(e, false); else if (Math.random() < dt * 22) vsVlam(e.x + (Math.random() - 0.5) * 12, e.h + 3, 0, 60 + Math.random() * 70, 7 + Math.random() * 6 + 7 * e.t / VS.ember.lont, 0.22 + Math.random() * 0.12); }
   for (let i = vsEmbers.length - 1; i >= 0; i--) if (vsEmbers[i].weg) vsEmbers.splice(i, 1);
   vsGloedStap(dt); vsMuurStap(dt); vsPlasStap(dt); vsBrandStap(dt); vsDrinkStap(dt);
@@ -29021,6 +29030,7 @@ function vaLaad(){
   vgLaad();                                        // en zijn geluiden (VG)
   if (va) return;
   va = { data: null, vel: {}, item: {}, doek: new Map() };
+  vfLaad();                                        // de vlammen (VF)
   laadJsonOpen++;
   fetch(VA.dir + 'vuur.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(J => {
     for (const n in J.sets) va.vel[n] = loadQuiet([VA.dir + n + '.png']);
@@ -29170,6 +29180,7 @@ function vaVlamTeken(w, achter){
   const k = w / J.W, a = e.f[2] * Math.PI / 180, kop = J.items['fakkel_' + e.f[3]].kop, n = 'vlam_' + Math.floor(vsKlok * VA.vlamFps) % 4, I = J.items[n];
   const L = vsGloed > 0 ? 1 : vsLaad && !vsLaad.ember ? Math.max(0, Math.min(1, (vsLaad.t - VS.tik) / (VS.vol - VS.tik))) : 0;
   const q = k * (1 + VA.laad * L + (vsLaad && vsLaad.vol ? 0.06 * Math.sin(vsKlok * 40) : 0));
+  if (vfKan('vlam')){ vfVlam((e.f[0] + Math.sin(a) * kop) * k, (e.f[1] - Math.cos(a) * kop) * k, q); return; }
   ctx.drawImage(va.item[n], (e.f[0] + Math.sin(a) * kop) * k - I.g[0] * q, (e.f[1] - Math.cos(a) * kop - 4) * k - I.g[1] * q, I.w * q, I.h * q);
 }
 // een cartoonvlam: vier lagen over elkaar, de donkere rand onderop
@@ -29214,6 +29225,7 @@ function vsHoofdTeken(x, voet, scale){
 // al het vuur: per laag alle vlammen, zodat ze samen een vorm met een donkere rand worden
 function vsTeken(cx, scale, groundY){
   if (!vsAan()) return;
+  vfGrondTeken(cx, scale, groundY); vfStraalTeken(cx, scale, groundY);
   for (const p of vsRook){ ctx.fillStyle = p.val ? '#d98a2b' : 'rgba(70,62,56,' + (0.45 * (1 - p.t / p.leven)).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(cx + (p.x - world), groundY - p.h * scale, p.r * (1 + p.t) * scale, 0, 7); ctx.fill(); }
   const zicht = vsVuur.filter(p => Math.abs(p.x - world) < W);
   for (let i = 0; i < 4; i++){
@@ -29224,7 +29236,11 @@ function vsTeken(cx, scale, groundY){
       const r = p.r * g * (i === 3 ? 0.62 * (1 - u * 0.8) : VS.maat[i]) * scale + (i ? 0 : 2.5 * scale * g);
       if (r < 0.5) continue;
       const x = cx + (p.x - world), y = groundY - p.h * scale;
-      if (p.rem){ ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 7); }
+      if (p.rem){                                      // een tong in de richting waarin hij vliegt, geen bol
+        const v = Math.hypot(p.vx, p.vh * scale) || 1, ux = p.vx / v, uy = -p.vh * scale / v;
+        ctx.moveTo(x + ux * r * 1.9, y + uy * r * 1.9); ctx.quadraticCurveTo(x + ux * r * 0.5 - uy * r, y + uy * r * 0.5 + ux * r, x - uy * r * 0.7, y + ux * r * 0.7);
+        ctx.quadraticCurveTo(x - ux * r * 1.3, y - uy * r * 1.3, x + uy * r * 0.7, y - ux * r * 0.7); ctx.quadraticCurveTo(x + ux * r * 0.5 + uy * r, y + uy * r * 0.5 - ux * r, x + ux * r * 1.9, y + uy * r * 1.9);
+      }
       else { ctx.moveTo(x, y - r * 1.9); ctx.quadraticCurveTo(x + r, y - r * 0.5, x + r * 0.75, y + r * 0.2); ctx.arc(x, y + r * 0.2, r * 0.75, 0, Math.PI); ctx.quadraticCurveTo(x - r, y - r * 0.5, x, y - r * 1.9); }   // een tong omhoog
     }
     ctx.fill();
@@ -29236,6 +29252,76 @@ function vsTeken(cx, scale, groundY){
       const a = Math.min(0.3, zicht.length / 300); gr.addColorStop(0, 'rgba(255,150,60,' + a.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,120,30,0)');
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fillRect(gx - r, gy - r, 2 * r, 2 * r); ctx.restore();
     }
+  }
+}
+// ---- de vlammen van de vuurspuwer (VF) ----
+// De vlam op de fakkel, de straal en het vuur op de grond zijn getekende clips uit Grok, in vellen (karakters/amir/vuur/vlammen/,
+// gebakken met tools/vuuramir/vlambak.py). Alleen het beeld: wat het vuur raakt en hoelang staat in VS. Zolang de vellen er niet
+// zijn, tekent vsTeken het vuur met deeltjes. b, h: de cel; kol: cellen naast elkaar; x, y: het vaste punt in de cel.
+const VF = { dir: 'karakters/amir/vuur/vlammen/', fps: 24,
+  vlam: { n: 23, kol: 8, b: 155, h: 260, x: 73, y: 243, lijf: 220, hoog: 123, zak: 12 },   // hoog: de vlam in pixels van vuur.json (0,45 Amir); zak: zo ver over de kop heen
+  // brand: de eerste beelden zijn een lus, de rest is het losscheuren en doven; lang: van het punt tot de tongen; aan: zo snel schiet hij uit
+  // doof: het doven loopt zoveel keer sneller dan de clip; neer: hier (Amir voor hem) wijst de backjump naar de grond; zuil: de hoogte van de fontein
+  straal: { n: 74, kol: 5, b: 754, h: 174, x: 724.5, y: 96, lang: 697, brand: 36, aan: 0.2, doof: 1.6, neer: 1.6, zuil: 2 },
+  grond: { n: 32, kol: 6, b: 440, h: 105, x: 220, y: 97, lang: 431 } };
+const vfStralen = [];
+function vfLaad(){ va.vf = {}; for (const n of ['vlam', 'straal', 'grond']) va.vf[n] = loadQuiet([VF.dir + n + '.webp']); }
+function vfKan(n){ return !!(va && va.vf && imgReady(va.vf[n])); }
+function vfWarm(){                                 // een keer klein tekenen pakt een vel uit: anders hapert de eerste spuw
+  return ['vlam', 'straal', 'grond'].map(n => () => { if (vfKan(n)){ const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').drawImage(va.vf[n], 0, 0, 8, 8); } });
+}
+function vfCel(n, i, x, y, w, h){ const V = VF[n]; ctx.drawImage(va.vf[n], i % V.kol * V.b, Math.floor(i / V.kol) * V.h, V.b, V.h, x, y, w, h); }
+// de vlam op de fakkel, in de ruimte van zijn doek; q: schermpixels per pixel van vuur.json
+function vfVlam(x, y, q){ const V = VF.vlam, k = q * V.hoog / V.lijf; vfCel('vlam', Math.floor(vsKlok * VF.fps) % V.n, x - V.x * k, y + V.zak * q - V.y * k, V.b * k, V.h * k); }
+function vfKop(){                                  // de kop van de fakkel in de wereld, of null
+  if (!vuurAan() || !vaNu.set) return null;
+  const J = va.data, f = J.sets[vaNu.set].b[vaNu.f].f; if (!f) return null;
+  const a = f[2] * Math.PI / 180, kop = J.items['fakkel_' + f[3]].kop, kant = facing === 1 ? 1 : -1;
+  return { x: playerX() + kant * (J.ANKER - f[0] - Math.sin(a) * kop) * nowScale(), h: ph + J.GROUND - f[1] + Math.cos(a) * kop, kant };
+}
+// een straal: hij volgt de fakkel (of met mond zijn mond) tot eind, of tot kan() nee zegt. Dan scheurt hij los en dooft hij op zijn plek.
+// doel(m): waar de tongen uitkomen, [x, hoogte]; hoogte null is recht vooruit
+function vfSpuit(o){ if (vfKan('straal')) vfStralen.push(Object.assign(o, { t: 0, los: -1 })); }
+function vfRicht(s){
+  const m = s.mond ? vsMondPlek() : vfKop() || vsMondPlek(), [x, h] = s.doel(m), dx = (x - m.x) * m.kant, dy = h === null ? 0 : (m.h - h) * nowScale();
+  s.x = m.x; s.h = m.h; s.kant = m.kant; s.hoek = Math.atan2(dy, Math.max(dx, 0)); s.lang = Math.max(0.5 * islotA(), Math.hypot(Math.max(dx, 0), dy));
+}
+function vfStap(dt){
+  const V = VF.straal;
+  for (let i = vfStralen.length - 1; i >= 0; i--){
+    const s = vfStralen[i];
+    if (s.los < 0 && s.x !== undefined && (s.t >= s.eind || !s.kan())) s.los = 0;
+    if (s.los < 0) vfRicht(s); else s.los += dt;
+    s.t += dt;
+    if (s.los * VF.fps * V.doof >= V.n - V.brand) vfStralen.splice(i, 1);
+  }
+}
+function vfStraalTeken(cx, scale, groundY){
+  const V = VF.straal; if (!vfStralen.length || !vfKan('straal')) return;
+  for (const s of vfStralen){
+    if (s.x === undefined) continue;
+    if (s.los < 0) vfRicht(s);                     // tekenen op de fakkel van dit beeld, niet die van het vorige
+    const i = s.los >= 0 ? Math.min(V.n - 1, V.brand + Math.floor(s.los * VF.fps * V.doof)) : Math.floor((s.t + 1.2) * VF.fps) % V.brand;
+    const g = Math.max(0.16, Math.min(1, Math.pow(s.t / V.aan, 0.7))), k = s.lang / V.lang;
+    ctx.save(); ctx.translate(cx + (s.x - world), groundY - s.h * scale); if (s.kant === 1) ctx.scale(-1, 1); ctx.rotate(-s.hoek);
+    ctx.scale(k * g, k * Math.min(1, 0.45 + 0.55 * g)); vfCel('straal', i, -V.x, -V.y, V.b, V.h); ctx.restore();
+  }
+}
+// een strook vuur op de grond: x, h het midden, b de breedte (wereld), hoog: keer de gewone hoogte (0,15 Amir), z: waar hij in de lus begint
+function vfStrook(cx, scale, groundY, x, h, b, hoog, z, alfa){
+  const V = VF.grond, sx = cx + (x - world); if (alfa <= 0.02 || hoog <= 0.02 || Math.abs(x - world) > W) return;
+  const kx = b / V.lang, ky = hoog * islotA() / V.lang; z = Math.abs(Math.floor(z));
+  ctx.save(); ctx.globalAlpha *= alfa; ctx.translate(sx, groundY - h * scale + 3 * scale); if (z % 2) ctx.scale(-1, 1);
+  vfCel('grond', (Math.floor(vsKlok * VF.fps) + z) % V.n, -V.x * kx, -V.y * ky, V.b * kx, V.h * ky); ctx.restore();
+}
+function vfGrondTeken(cx, scale, groundY){
+  if (!vfKan('grond')) return;
+  const A = islotA(), stijg = (t, duur, uit) => Math.min(1, Math.max(0, t) / 0.18) * Math.min(1, Math.max(0, duur - t) / uit);
+  vsKool.forEach((p, i) => { if (p.strook && p.t > 0){ const g = stijg(p.t, VS.kool.duur, 0.8); vfStrook(cx, scale, groundY, p.x + p.strook.dx, p.h, p.strook.b, (0.55 + 0.45 * g) * g * 1.25, i * 5 + 3, 0.92 * Math.min(1, g * 1.5)); } });
+  for (const p of vsPlassen) if (p.vuur >= 0){ const g = stijg(p.vuur, VS.plas.brandt, 0.5); vfStrook(cx, scale, groundY, p.x, p.h, p.R * 2.5, g * 1.4, p.x, 0.9 * Math.min(1, g * 1.5)); }
+  for (const m of vsMuren){                        // de muur moet als een muur lezen: twee stroken, hoog en dicht
+    const g = stijg(m.t, VS.muur.duur, 0.7), b = (m.rNu - m.lNu) * 1.1; if (b < 4) continue;
+    vfStrook(cx, scale, groundY, m.x, m.h, b, g * 3, 4, 0.75); vfStrook(cx, scale, groundY, m.x, m.h, b, g * 2.1, 17, 0.92);
   }
 }
 // ---- van de rand geslagen: blok, stun-counter, slag ----
@@ -64197,6 +64283,7 @@ function warmBouw(){
   // met de stokken (de stoktribe, de stoklevels) ook alle stokframes: die zaten er niet in, dus de eerste slag,
   // blok, counter of grondklap bakte zijn schaduw midden in het gevecht, een frame per keer (stokLaad, STOK.sets)
   if (stokBank && level && level.stokken) for (const set in stokBank) amFrames.push(...stokBank[set]);
+  if (vuurAan()) rij.push(...vfWarm());            // en de vellen van zijn vlammen alvast uitpakken (VF)
   if (vuurAan()) amFrames.push(...vaAlle());       // de vuurspuwer: zijn beelden samenstellen en hun schaduw bakken (VA)
   for (const img of new Set(amFrames)){
     if (!img) continue;
