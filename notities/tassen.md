@@ -123,6 +123,12 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP[4]`):
   dan kregen ze het allebei. Een nieuw level ruimt het op. Hetzelfde systeem draagt ook het amulet (Serpent en Scorpion
   Ward): een ding op de grond heeft dan `d: { ward }` met zijn stand (`losTasNiet`, `losTasKrijg`, zie `notities/amulet.md`), en
   Veteran's Axe na een rol waarbij iedereen paste (`d: { bijl }`, `notities/rollen.md`).
+- **De laag** (`vondstenTeken`, Tom, 23-12-2026): alles wat je kunt oprapen (kisten, kalebassen, de munt van de koning en
+  `losTassen`) wordt op een plek getekend, na al het decor waar Amir voor langs loopt (kooien, tonnen, keien, de kar, poorten)
+  en voor Amir zelf. Eerder stonden ze los in de tekenlus, voor de kooien, en verdwenen ze erachter. Iets nieuws om op te
+  rapen hoort in `vondstenTeken`, nieuw decor erboven; `tools/docscheck.py` geeft anders FOUT. Een uitzondering: de kalebas op
+  het altaar van een tempel blijft bij de tempel, achter de dorpelingen. Decor dat ook voor Amir staat (de voorkant van
+  de wal, gras voor de camera) dekt een vondst nog wel af, net als Amir.
 - **Heb je het al** (gedragen of in je tas, `tasKanVinden`): op de grond "You already carry a Hunter's Pack. Leave it for
   a teammate." (draag je een grotere: "You carry a bigger bag. ...") en het blijft liggen; in de baaskist "You already carry one" (de host laat een gast toe, die keek zelf al;
   een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar krijg je `TASDROP[n].goud` (40) in plaats van het pack.

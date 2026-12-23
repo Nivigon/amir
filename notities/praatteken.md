@@ -25,6 +25,7 @@ eenheden (`praatWolkPad`, `praatStreepPad`), geschaald op de lengte van Amir.
   is (`praatDoel`, hieronder).
 - Bibi Shani (`shaniTeken`): dichtbij "[E] Talk" boven haar naambordje, of "[E] Trade" zolang je bij haar iets kunt
   kopen (`shaniHandel`); wat ze zegt blijft in `kivWolk`, net als het wolkje boven haar deur (`shaniDeurTeken`).
+  Zolang ze met het amulet bezig is (`shani.am`) staat het er niet: E doet dan niets (23-12-2026).
 
 ## "[E] Trade": bij wie verkoopt
 
