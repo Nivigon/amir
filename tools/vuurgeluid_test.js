@@ -29,7 +29,7 @@ const srv = http.createServer((q, r) => {
       await page.waitForTimeout(500); await page.evaluate(() => { if (!running) beginPlay('normal'); }); await page.waitForFunction(() => running && !laadWacht, null, { timeout: 120000 });
     }
     await page.waitForFunction(() => vuurAan() && Object.keys(VG.k).every(n => vgBuf[n] && vgBuf[n] !== 'laadt'), null, { timeout: 60000 });
-    zeg(vuur.length === 4, 'geladen', vuur.length);
+    zeg(vuur.length === 5, 'geladen', vuur.length);
     // meeluisteren: elk begin van een opname, de zwiep van de stokken, de ruis, en per beeld wanneer iets raakt (op de klok van het geluid)
     await page.evaluate(() => {
       window.L = []; window.V = null; const ac = geluidAc(true); ac.resume();
@@ -62,6 +62,12 @@ const srv = http.createServer((q, r) => {
     };
     const tonen = [await blast(false, 'spuw_kort'), await blast(false, 'spuw_kort')]; zeg(tonen[0] !== tonen[1], 'afwisseling', tonen.map(t => +(t || 0).toFixed(3)));
     await blast(true, 'spuw_lang');
+    // drinken met C: een slok per slok die erbij komt, en stil bij een volle mond
+    for (const [mond, keer] of [[0, 3], [2, 1], [3, 0]]){
+      await rust(); await schoon(); await page.evaluate(m => { vsMond = m; }, mond); const k0 = await page.evaluate(() => vsKlok); await K.down('c');
+      await page.waitForFunction(k => vsKlok - k > 1.2, k0, { timeout: 20000 }); await K.up('c'); const d = await log();
+      zeg(tel(d, 'slok') === keer && d.every(q => q.n === 'slok'), 'drinken vanaf ' + mond, d.map(q => q.n));
+    }
     // de backjump
     await rust(); await schoon(); await K.press('ArrowUp'); await page.waitForFunction(() => !onGround && jump && jump.phase === 'air'); await K.press('f', { delay: 30 }); await page.waitForFunction(() => L.some(q => q.n === '!terug')); await rust();
     let l = await log(), g = l.find(q => q.n === 'terugsprong'), m = l.find(q => q.n === '!terug');

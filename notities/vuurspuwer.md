@@ -209,7 +209,7 @@ Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijan
 - **Het beeld**: deeltjes in vier lagen (donkere rand, rood, oranje, kern), zodat ze samen een cartoonvorm worden. `VS.punt` is
   de punt van de voorste stok per frame, uit `karakters/amir/stokken/bron/stokhoeken.json`. Stil staat hij in een blokframe
   (`vsPose`); `vsPoseSchuif` houdt zijn voeten onder zijn lijf.
-- **Het geluid** (`VG`, `vg...`): vier opnames uit `sounds/vuur/` bij de gewone en de volle Blast, de backjump en de fakkelslag. De zwaai
+- **Het geluid** (`VG`, `vg...`): vijf opnames uit `sounds/vuur/` bij de gewone en de volle Blast, de backjump, de fakkelslag en het drinken met C (een slok per slok). De zwaai
   begint voor de treffer, zodat zijn piek erop valt, raak of mis; geraakt of dood dempt alles in 0,08 s. De rest (lege mond, laden,
   plassen, embers, de versterkte klap, de fontein) is ruis door een filter (`vsKlank`). Volumes, tonen en metingen:
   `sounds/vuur/README.md`. Proefrit: `node tools/vuurgeluid_test.js [1 tot 6, of sandbox]`.

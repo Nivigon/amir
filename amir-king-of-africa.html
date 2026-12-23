@@ -28558,7 +28558,7 @@ function vsKlank(vol, toon, duur){                 // een zucht vuur: ruis door 
   b.connect(f); f.connect(g); g.connect(ac.destination); b.start(t, Math.random() * 0.3, duur + 0.05);
 }
 // ---- de opnames van de vuurspuwer (VG) ----
-// Kort en vol spuwen, de terugsprong en de fakkelzwaai (sounds/vuur/, zie de README daar). Ze lopen als AudioBuffer op de gedeelde
+// Kort en vol spuwen, de terugsprong, de fakkelzwaai en de slok (sounds/vuur/, zie de README daar). Ze lopen als AudioBuffer op de gedeelde
 // AudioContext, dus via volMaster met de schuif Sounds mee, en zijn op de milliseconde te plannen. vol en toon per geluid; wissel:
 // zoveel wijkt de toon elke keer af; piek: het luidste moment van de zwaai, dat op de treffer valt; demp: zo snel zwijgt hij als
 // Amir geraakt wordt of doodgaat; ruis: wat vsKlank speelt zolang de opname er nog niet is.
@@ -28566,7 +28566,8 @@ const VG = { dir: 'sounds/vuur/', wissel: 0.04, piek: 0.14, demp: 0.08,
   k: { spuw_kort:    { vol: 0.65, toon: 1,   ruis: [0.38, 2100, 0.42] },
        spuw_lang:    { vol: 0.85, toon: 0.9, ruis: [0.55, 2600, 0.6] },
        terugsprong:  { vol: 0.6,  toon: 1,   ruis: [0.55, 2300, 0.6] },
-       fakkel_zwaai: { vol: 0.55, toon: 1,   ruis: [0.2, 700, 0.2] } } };
+       fakkel_zwaai: { vol: 0.55, toon: 1,   ruis: [0.2, 700, 0.2] },
+       slok:         { vol: 0.6,  toon: 1,   ruis: [0.05, 500, 0.15], eerst: 0.2 } } };   // eerst: zo lang na het indrukken van C is de kalebas aan zijn mond
 const vgBuf = {}, vgLoopt = new Set();             // vgLoopt: wat er nu klinkt, om te kunnen dempen
 let vgHurt = 0, vgZwaaiKlaar = true;               // vgZwaaiKlaar: de zwaai van deze snelle slag heeft al geklonken
 function vgLaad(){                                 // samen met de beelden (vaLaad): alleen als de vuurspuwer meedoet
@@ -28827,11 +28828,14 @@ function vsMuurStap(dt){
   }
 }
 // ---- drinken ----
+let vsSlokN = 0;                                   // zoveel slokken klonken er al sinds C omlaag ging
 function vsDrinkStap(dt){
   const c = keys['c'] || keys['C'], mag = c && vsVrij() && onGround && !jump && atkFrame < 0 && !vsLaad && duckT <= 0 && vsMond < VS.mond;
   if (mag){
-    if (vsDrinkT <= 0) vsKlank(0.05, 500, 0.15);
-    vsDrinkT += dt; vsStilT = 0; vsMond = Math.min(VS.mond, vsMond + dt * VS.mond / VS.drink.duur);
+    if (vsDrinkT <= 0) vsSlokN = 0;
+    vsDrinkT += dt; vsStilT = 0;
+    if (vsDrinkT >= VG.k.slok.eerst + vsSlokN * VS.drink.duur / VS.mond){ vsSlokN++; vgSpeel('slok'); }   // een slok geluid per slok die erbij komt
+    vsMond = Math.min(VS.mond, vsMond + dt * VS.mond / VS.drink.duur);
   } else vsDrinkT = 0;
   // vanzelf een slok als er even niets aan de hand is; in de kit "ontwerp" altijd langzaam, en sneller als hij niets doet
   vsStilT += dt;
