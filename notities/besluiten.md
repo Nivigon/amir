@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 23-12-2026 | De vuurspuwer heeft ook een eigen ren en rol; een ren-lus dekt lopen en sprinten, met de fakkel achter zich | Tom wil ze erbij, anders wisselt hij van kleren zodra je beweegt | notities/vuurspuwer.md |
 | 23-12-2026 | De vuurspuwer krijgt eigen beelden: vechthouding, spuwen, slok, terugsprong, sprong, slag 1 met doorstap en als slag 2 de doordraai. Bukken en sluipen staan voor hem uit, doodgaan blijft voorlopig van de stokken | Tom wil het kleinste geheel dat live kan; de doordraai vindt hij de coolste vervolgslag | notities/vuurspuwer.md |
 | 23-12-2026 | De vijf mace-slagen van Andre zitten in Test 112 en Stad 19 onder 5 tot en met 9, alleen de animatie; 8 tijdens de schildduw gaat op frame 19 over in de draai. De slagen laden na de rest, de camera kijkt mee omhoog bij de sprong, en Test 112 begint zoals Stad 19 zodat de rechterhelft van de arena ook te lopen is | Tom wil elke slag eerst uitproberen voor er schade bij komt. Het achteraf laden scheelt 5 van de 25 seconden op 50 Mbit; dat, de camera en de start koos Claude | notities/andre.md |
 | 23-12-2026 | Andre krijgt vijf mace-slagen (rugzwaai, smidsklap, backhand, draai na de schildduw, sprong-uppercut), eenhandig met een echte doorstap; ze staan als frames in de repo en komen als opties in de arenatest (vervangt "of hij zijn mace ooit gebruikt") | Tom keurde de slagen in de tool goed en wil ze in het spel uitproberen | notities/andre.md |
