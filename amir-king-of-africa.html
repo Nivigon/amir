@@ -1080,7 +1080,11 @@
   #wkknaam{display:block;margin:4px 0 0;font-size:24px;line-height:1.05;font-weight:400;color:#2e1a0c}
   .wkk-lijn{width:70%;height:2px;background:#5a3a1c;margin:8px 0;flex-shrink:0;position:relative}
   .wkk-lijn::after{content:'';position:absolute;left:50%;top:-4px;width:8px;height:8px;background:#5a3a1c;transform:translateX(-50%) rotate(45deg)}
-  #wkkuitleg{margin:0;font:13px/1.28 Georgia,serif;color:#3a2414}
+  /* de uitleg geeft mee als het doek vol is, nooit de upgrades: eerst een kleinere letter (wkkPas), daarna scrollt hij */
+  #wkkuitleg{margin:0;font:13px/1.28 Georgia,serif;color:#3a2414;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8a6a46 transparent}
+  .wkk-upg,#wkknaam,.wkk-sfeer,.wkk-bron{flex-shrink:0}
+  .wkk-doek.metups #wkknaam{font-size:18px}
+  .wkk-doek.metups .wkk-upg{display:none}   /* het boompje zegt al waar het bij hoort */
   .wkk-sfeer{margin:8px 0 0;font:italic 12px/1.28 Georgia,serif;color:#6b5236}
   .wkk-sfeer:empty,.wkk-bron:empty{display:none}
   .wkk-bron{font:11px Georgia,serif;color:#8a6a46;margin-top:3px}
@@ -53036,10 +53040,13 @@ const INV_SPEER_UITLEG = {
 // wat een speersoort met een kracht doet, in het Engels voor de speler (de inventory en de winkel), met de kansen uit
 // SPEER_KANS; null voor een speer zonder kracht
 const SPEER_Z_UITLEG = 'Press Z to swap the spear in your hand with the next one on your back.';
-function speerKrachtTekst(soort){
+// winkel: kort, voor het doek van de winkelkamer (daar staan de upgrades met hun eigen uitleg eronder)
+function speerKrachtTekst(soort, winkel){
   const kans = ([r, n]) => r + ' in ' + n;
   if (soort === 'pathfinder'){
     const K = SPEER_KANS.pathfinder;
+    if (winkel) return 'Thrown, it flies on through the first enemy it hits, and ' + kans(K.derde)
+      + ' times through the second. Snakes and scorpions never stop it. A stab also hits the enemy behind. Not through a shield, a cage or a boss.';
     return 'Thrown, it finds a path through the enemy it hits and flies on: always through the first, ' + kans(K.derde)
       + ' times through the second as well. Snakes and scorpions never stop it. A stab goes through too and hits the enemy behind. Not through a shield, a cage or a boss.'
       + (pfMerk() ? ' Marked Prey: whoever it goes through is marked for ' + PROOI.duur + ' s, and the next hit on him, also from your team, does a full life extra.' : '')
@@ -108669,6 +108676,12 @@ function wkkSchaal(){
   k.style.setProperty('--wks', Math.max(0.5, Math.min(1, (h - 82) / 648)).toFixed(3));
 }
 addEventListener('resize', wkkSchaal);
+// de uitleg op het doek past zich aan: past hij niet boven de upgrades, dan krimpt de letter tot hooguit 11 px
+function wkkPas(){
+  const u = document.getElementById('wkkuitleg');
+  u.style.fontSize = ''; u.scrollTop = 0;
+  for (let px = 12.5; px >= 11 && u.scrollHeight > u.clientHeight + 1; px -= 0.5) u.style.fontSize = px + 'px';
+}
 function wkkToon(){
   const C = mpcWs(); if (!C || !wkkAan()) return;
   wkkSchaal();
@@ -108690,7 +108703,7 @@ function wkkToon(){
               : q.eis ? 'Upgrade of ' + (MPC_WINKEL.find(w => w.k === q.eis) || {}).naam : '');
   zet('wkknaam', q.naam + (trap && Array.isArray(q.prijs) ? ' (' + trap + ' of ' + q.prijs.length + ')' : ''));
   zet('wkkuitleg', (e.aan != null ? 'To ' + mpSpelerNoem(e.aan, true) + '. ' : '')
-    + (speerKrachtTekst(q.k) ? speerKrachtTekst(q.k) : mpcUitleg(q, trap)));
+    + (speerKrachtTekst(q.k, true) || mpcUitleg(q, trap)));
   zet('wkksfeer', q.sfeer ? '“' + q.sfeer + '”' : ''); zet('wkkbron', q.bron || '');
   // de upgrades van dit ding (of, met een upgrade gekozen, die van zijn ouder)
   // als een boompje: bovenaan het ding zelf, daaronder elke upgrade als regel met naam en prijs (of Owned, of een slot)
@@ -108698,7 +108711,7 @@ function wkkToon(){
   const lijstUps = basis ? wkkUpgrades(basis) : [];
   if (lijstUps.length){
     const kop = document.createElement('span'); kop.className = 'wkk-upkop'; kop.textContent = 'Upgrades'; ups.append(kop);
-    const hint = document.createElement('small'); hint.className = 'wkk-uphint'; hint.textContent = 'Click to pick, double-click to buy'; ups.append(hint);
+    const hint = document.createElement('small'); hint.className = 'wkk-uphint'; hint.textContent = 'Double-click to buy'; ups.append(hint);
     const regel = (u, isBasis) => {
       const b = document.createElement('button'), uHeb = mpcWinkelHeb(u), uNiet = !uHeb && mpcWinkelNiet(u);
       const aan = isBasis ? !wkk.upg : wkk.upg === u;
@@ -108726,6 +108739,7 @@ function wkkToon(){
   const prijs = document.getElementById('wkkprijs');
   prijs.className = 'wkk-prijs' + (niet && !heb ? ' niet' : '');
   prijs.innerHTML = heb ? '<small>' + (Array.isArray(q.prijs) ? 'Sold out' : 'Owned') + '</small>' : mpcWinkelPrijs(q) + '<i></i>';
+  wkkPas();
   const koop = document.getElementById('wkkkoop');
   koop.textContent = q.k === 'geef' ? 'Give' : heb ? 'Owned' : 'Buy';
   koop.classList.toggle('uit', !!heb); koop.classList.remove('vk');
@@ -108749,6 +108763,8 @@ function wkkVerkoopToon(q, zet){
   zet('wkksfeer', ''); zet('wkkbron', '');
   const p = document.getElementById('wkkprijs');
   p.className = 'wkk-prijs' + (niet ? ' niet' : ''); p.innerHTML = '+' + prijs + '<i></i>';
+  document.querySelector('#wkkamer .wkk-doek').classList.remove('metups');   // verkopen: geen upgrades op het doek
+  wkkPas();
   const koop = document.getElementById('wkkkoop');
   koop.textContent = 'Sell'; koop.classList.add('vk'); koop.classList.toggle('uit', !!niet);
   const undo = document.getElementById('wkkundo');
