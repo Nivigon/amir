@@ -78,6 +78,7 @@
 //                                        ronde en komt met Rejoin Co-op terug op zijn slot, met zijn goud en spullen
 //   node tools/mptest.js --kvronde --cb --spelers 2   karavaanrondes op Ishmul (KV_RONDE): de rekensom, ronde 1 uit de
 //                                        deuren, ronde 2 een karavaan (dak, alarm, kist), de Water Court, ronde 3 weer de deuren
+//   node tools/mptest.js --multikill --spelers 2       de multikill telt per speler, en Amirs twee zinnen (amirZeg)
 //   node tools/mptest.js --tonproef --spelers 2        de gast breekt een ton: de stukken komen tot rust, het houtgeluid houdt op
 //   node tools/mptest.js --loskalebas --spelers 2      een kalebas uit een ton met een volle tas valt op de grond (LOS_KAL)
 //   node tools/mptest.js --neer --stokken host --spelers 2   de val (NEER): de gast valt als Mkuki, de host als de stokken-Amir,
@@ -1730,6 +1731,40 @@ async function sperenZienProef(R){
   await wacht(800);
   if (shots) await H.page.screenshot({ path: path.join(shots, 'speren_worp_host.png') });
 }
+// --multikill: de reeks telt per speler (mpcKill, mpcKillVan). De gast doodt vier slangen: het woord en "Come on, then!" alleen bij
+// hem; dan de host; dan om en om (geen reeks over twee spelers heen); en een dood zonder dader geeft niemand een woord. Daarna het
+// revive-symbool: "I got you, rafiki!" bij allebei. node tools/mptest.js --multikill --spelers 2
+async function mkProef(R){
+  const [H, G] = R, gp = await G.page.evaluate(() => pvp.mij);
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC_LEIBAND.max = 1e9; wantSound = true; window.__w = []; window.__z = [];
+    const b = pvpBanner; pvpBanner = function(t){ if (/Kill$/.test(t)) window.__w.push(t); return b.apply(this, arguments); };
+    const z = banStemSpeel; banStemSpeel = function(k){ for (const n in amirZegSnd) if (k === amirZegSnd[n]) window.__z.push(n); return z.apply(this, arguments); }; });
+  await H.page.evaluate(() => { const C = pvp.coop; C.rij = []; C.fase = 'proef'; });
+  const zet = async n => {                          // n slangen, en wachten tot ze een nummer hebben en bij de gast staan
+    await H.page.evaluate(n => { for (const q of MPC_LIJSTEN) mpcZet(q, []); pvp.coop.reeks = {}; for (let i = 0; i < n; i++) mpcSpawn({ k: 'slang' }); }, n);
+    await tot(H.page, n => snakes.length === n && snakes.every(s => s.mpId != null), n, 8000);
+    const ids = await H.page.evaluate(() => snakes.map(s => s.mpId));
+    meld(await tot(G.page, ids => ids.every(i => snakes.some(s => s.mpId === i)), ids, 8000) && ids.length === n, n + ' slangen bij allebei');
+    return ids;
+  };
+  const sla = (r, id) => r.page.evaluate(id => { const s = snakes.find(s => s.mpId === id); if (!s) return false; const f = atkFrame; atkFrame = 4;
+    try { if (pvp.host){ if (enemyTakeHit(s)){ s.state = 'dying'; vijandDood(false, s); } } else enemyTakeHit(s); } finally { atkFrame = f; } return true; }, id);
+  const uit = async () => { await wacht(900); const u = []; for (const r of R) u.push(await r.page.evaluate(() => { const u = window.__w.join() + '|' + window.__z.join(); window.__w = []; window.__z = []; return u; })); return u; };
+  const vier = 'Double Kill,Triple Kill,Multi Kill|komop';
+  for (const [wie, r, wil] of [['gast', G, ['|', vier]], ['host', H, [vier, '|']]]){
+    const ids = await zet(4);
+    for (const id of ids){ await sla(r, id); await wacht(250); }
+    const u = await uit(); meld(u.join() === wil.join(), 'vier kills van de ' + wie + ' (host, gast): ' + JSON.stringify(u));
+  }
+  let ids = await zet(4);
+  for (let i = 0; i < 4; i++){ await sla(i % 2 ? G : H, ids[i]); await wacht(250); }
+  let u = await uit(); meld(u.join() === 'Double Kill|,Double Kill|', 'om en om: ieder zijn eigen Double Kill: ' + JSON.stringify(u));
+  ids = await zet(3);
+  await H.page.evaluate(() => { for (const s of snakes){ s.state = 'dying'; vijandDood(false, s); } });
+  u = await uit(); meld(u.join() === '|,|', 'drie doden zonder dader: geen reeks: ' + JSON.stringify(u));
+  await H.page.evaluate(p => { pvpZend({ t: 'symPak', id: -1, voor: p, x: Math.round(world), h: Math.round(ph) }); mpcSymboolOp(p); }, gp);
+  u = await uit(); meld(u.join() === '|rafiki,|rafiki', 'de revive: rafiki bij allebei: ' + JSON.stringify(u));
+}
 // --tonproef: de gast raakt een ton drie keer, de host telt en breekt hem. Daarna moeten bij iedereen alle
 // stukken stil liggen en het houtgeluid ophouden (eerst stuiterden ze bij een lage framerate eindeloos, met elke keer een klik)
 async function tonProef(R){
@@ -3212,6 +3247,7 @@ async function elk(H, G){
   if (args.includes('--tassen')){ await tassenProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--terug')){ await terugProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--loskalebas')){ await losKalProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--multikill')){ await mkProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--tonproef')){ await tonProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--amuletdragen')){ await amuletDraagProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
