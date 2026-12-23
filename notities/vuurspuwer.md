@@ -36,7 +36,7 @@ zet ook de twee losse knoppen, die daarna apart om mogen: **Fakkel** (`sbvuurfak
   spuw zelf doet dan weinig schade en duwt nauwelijks, zodat vijanden erin blijven lopen.
 - **De versterkte klap** (`VS.klap.sterk`): na een rol door vuur of verkoolde grond staat hij 2,5 s klaar (`VS.geladen`), en F is een
   zwaai rondom (1,5 Amir naar beide kanten, 1,5 schade, brand). Zonder het sneller lopen en de vlammen achter hem uit de proef.
-- **De zware fakkel** (`VS.klap.zwaar`): raakt na 0,34 s, 0,75 schade, geen brand. De vijand komt op zo'n 1,5 tot 2 Amir terecht en
+- **De zware fakkel** (`VS.klap.zwaar`): raakt na 0,48 s en is klaar na 0,95 s (`traag` 1,4: de klap en zijn beelden lopen 1,4 keer trager dan de tijden in `VS` en vuur.json; daarvoor 0,34 en 0,68 s, wat Tom te veel op de stokslagen vond lijken), 0,75 schade, geen brand. De vijand komt op zo'n 1,5 tot 2 Amir terecht en
   wankelt 1 s. Een tik tijdens de klap zet de volgende klaar. Beide klappen lopen via `vsKlapStart` en `vsKlapStap`, buiten de
   slagen van de stokken om, en gaan door de dekking van een bandiet.
 - **De fontein** (`VS.fontein`, `vsFonteinStap`, `vsRegenStap`): C vasthouden tot de mond vol is, dan F erbij. 0,55 s kwetsbaar met de
@@ -149,7 +149,7 @@ losse lagen; de vlam tekent het spel zelf (`vaVlamTeken`). De beelden laden pas 
 | `laden`, `spuw`, `spuwvol` | fakkel omhoog en inademen, de korte en de volle Blast | volgt `VS.blast` |
 | `slok`, `slokneer` | drinken, en de kalebas weer weg | drinkt vanaf 0,25 s, zolang C vast is |
 | `lucht`, `val`, `land` | de terugsprong met vuur | volgt de vlucht |
-| `slag1` | de fakkelslag met een doorstap | raakt op 0,34 s |
+| `slag1` | de fakkelslag met een doorstap | raakt op 0,34 s (de zware fakkel: maal `traag`) |
 | `slag2` | de doordraai: een tweede F na de treffer van slag 1 (`vaVolg`) | raakt op 0,34 s |
 | `sprong` | de gewone sprong, per fase van het spel | volgt `jump.phase` |
 
@@ -179,7 +179,7 @@ losse lagen; de vlam tekent het spel zelf (`vaVlamTeken`). De beelden laden pas 
 | in de lucht F | de backjump: het vuur blaast hem naar achteren, en laat een vuurmuur achter | 2 slokken |
 | V door vuur | zelf in vlam: 2 s sneller, vlammen achter hem, en F is meteen een volle Blast (knop **Rol door vuur**) | niets |
 | bukken en F | de lage slag van de stokken (met zijn eigen beelden uit, zie "Eigen beelden") | niets |
-| C vasthouden | drinken (stilstaand, tot er loopbeelden zijn); een treffer onderbreekt het | vult 3 slokken in 0,8 s |
+| C vasthouden | drinken (stilstaand, tot er loopbeelden zijn); een treffer onderbreekt het | vult 3 slokken in 1,8 s (`VS.drink.duur`; was 0,8 s) |
 
 Laden kan alleen langzaam lopend (`laadLoop`). Rollen breekt het terugschuiven van de Blast af, niet het spuwen zelf.
 Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijand binnen 5 Amir drinkt hij vanzelf bij.
