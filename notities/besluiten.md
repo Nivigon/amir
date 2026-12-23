@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 23-12-2026 | Nabranden van de vuurspuwer staat uit, als proef (`VS.brand.na`); vuur op de grond doet alleen pijn zolang je erin staat | Tom wil het eens zonder proberen | notities/vuurspuwer.md |
 | 23-12-2026 | De vuurspuw raakt alleen de voorste vijand; de volle is daarvoor extra hard (2 schade, was 1,25) | Tom: zijn vlammen raakten iedereen. Zo is de spuw voor een vijand, en zijn de verkoolde grond, de fontein en de klap rondom voor groepen. Het getal 2 is een gok van Claude | notities/vuurspuwer.md |
 | 23-12-2026 | De vuurspuwer loopt niet meer door tijdens een klap in de ren: de slag breekt het rennen af, met alleen zijn eigen stap | Tom: hij gleed vooruit terwijl hij sloeg; het moet werken zoals bij Bhubesi met de stokken | notities/vuurspuwer.md |
 | 23-12-2026 | Mwenge 6: bij de start kies je wat de rol door vuur geeft, de klap rondom of een slok erbij (dan F vasthouden en meteen spuwen). Nog geen keuze | Tom: doorrollen en dan vuur spuwen voelt misschien leuker dan de klap. Dat het een slok is, is een gok van Claude | notities/vuurspuwer.md |
