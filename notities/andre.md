@@ -26,7 +26,7 @@ animaties te testen (zie "MVP in de arena" hieronder). Als maatje of huurling zi
 
 | map of bestand | wat |
 | --- | --- |
-| `andre.json` | maat van het plaatje (`w`, `h`), grondlijn (`ground`), ankerpunt (`ax`, midden tussen de voeten), en per animatie de frames met `ms`, en waar nodig `rootX` (de schildduw schuift vooruit) en `liftY` (sprong) |
+| `andre.json` | maat van het plaatje (`w`, `h`), grondlijn (`ground`), ankerpunt (`ax`, midden tussen de voeten), en per animatie de frames met `ms`, en waar nodig `liftY` (sprong) |
 | `<anim>/<anim>_NN.png` | de gebakken frames: lijf, schild, mace, baardsliert en borststuk samen, schild heel, kijkrichting links. 584 x 640, de voeten op y 604, anker x 284 |
 | `bron/lagen/` | alles om opnieuw te bakken: de lijfframes zonder wapens (`frames/`), de lagen (`items/`: schildhoeken `schild_f*`, schade `schild_sheet_f1-4`, mace, baardsliert, schouderstuk), de volledige stand van de tool (`andre_tool_stand.json`: per frame elke laag met hoek, plek, maskers en borststuk), de archieven van het uitdunnen (`archief/`) en een kopie van de tool (`tool/index.html`) |
 | `bron/grok/` | de Grok-bronnen (clips en startbeelden) met de Grok-ID in de naam; `bron/grok/LEESMIJ.md` heeft de volledige links |
@@ -44,6 +44,10 @@ naar 31 MB). Deze dingen staan in het script en niet in de stand van de tool:
   lengte van het lijf mee). Het lijf groeit om de voeten, in de lucht om de kruin; schild en mace houden hun maat en de greep
   schuift mee. De factor staat per frame als `maat` in `andre.json` (het bakscript leest hem, het spel niet).
 - **Het vak** (`VAK`): 584 x 640, net ruim genoeg dat geen cape, schild of mace de rand raakt.
+- **De kleur van `duw`** (`KLEUR`, 23-12-2026): Grok tekende die clips met een paarse cape, een roze broek en een te rode huid. Het
+  bakscript rekent alleen het lijf terug naar de vechthouding (gepast op `duw_00` tegen `gvrij_00`); schild en mace blijven gelijk.
+  `duw_07` had een rode gloed over het gezicht en krijgt daarom het beeld van `duw_06` (`GELIJK`).
+- **Een deel bakken**: `--alleen duw` (of meer, met komma's) bakt alleen die animaties.
 - **`sprV`** (`SPRV`): welk lijfframe, hoeveel de romp leunt, waar de baardsliert en het leer komen, want die zaten achter het schild.
 
 ## De animaties
@@ -60,7 +64,7 @@ Alle animaties beginnen en eindigen op de vechthouding (`gvrij_00`) of sluiten v
 | `gvrij` | Vechthouding | 15 | ja | de basis in gevecht |
 | `renA` | Rennen actief (wapens in de hand) | 12 | ja | in gevecht |
 | `hit` | Geraakt (klap + herstel) | 12 | nee | terug naar vechthouding |
-| `duw` | Schildduw (sprong) | 28 | nee | met `rootX`: zakt in en springt ver vooruit achter zijn schild; wie geraakt wordt vliegt achteruit |
+| `duw` | Schildduw (sprong) | 28 | nee | zakt in, springt laag en ver vooruit achter zijn schild en schiet door (`ANDRE.duw`); wie geraakt wordt vliegt achteruit |
 | `bangB` | Schild bonken (oorlogstrom, 2x) | 20 | nee | intimidatie |
 | `brul` | Strijdkreet (berserk) | 18 | nee | intimidatie, daarna kan hij berserk gaan |
 | `sprA` | Sprong afzet | 15 | nee | voor lage of korte sprongen; de laatste drie frames zijn de lucht |
@@ -91,13 +95,13 @@ Besturing (de frames kijken naar links, naar rechts spiegelt hij):
 | --- | --- |
 | pijl links/rechts (of A/D) | buiten gevecht `loop`, met Shift `ren`; in gevecht `renA`. Stilstaan is `idle` of `gvrij` (lussen) |
 | Q | `pak` (wapens pakken), daarna `gvrij`; in gevecht nog een keer Q: `pak` achterstevoren terug naar `idle` |
-| 1, 2, 3, 4 | in gevecht: `hit`, `duw` (schuift met `rootX` echt vooruit), `bangB`, `brul`; daarna `gvrij` |
+| 1, 2, 3, 4 | in gevecht: `hit`, `duw` (schiet ruim 3 Amir vooruit), `bangB`, `brul`; daarna `gvrij` |
 | W of pijl omhoog | springen: loslaten binnen `ANDRE.tik` (170 ms) is laag, langer vasthouden hoger, tot de looprand (`ANDRE.hoog.max`). In gevecht met schild en mace, daarna `gvrij`; buiten gevecht met de wapens op de rug (`sprV`), daarna `idle`. Met een pijl erbij springt hij uit het rennen en loopt hij na de landing door |
 | twee keer S of pijl omlaag | door de looprand of een richel naar beneden zakken (DOORVAL) |
 | P | pauze (alleen Andre) |
 | punt (.) | een frame verder als het gepauzeerd is |
 | [ en ] | langzamer en sneller: 0,25x, 0,5x, 0,75x, 1x, 1,5x, 2x |
-| H | een label boven zijn hoofd: animatie, frame, ms, `rootX` of de hoogte `y` en het tempo |
+| H | een label boven zijn hoofd: animatie, frame, ms, hoe ver de duw is (`x`) of de hoogte `y` en het tempo |
 
 Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
 
@@ -110,14 +114,18 @@ Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
   van Andre: elk beeld neemt Andre `world` over (met de klem van de arena erin) en zet zijn eigen plek terug, zodat de
   camera, de arenaklem en de vloer van Amir komen. De toetsen vangt `andreToets` af in de capture-fase, voor alle andere
   luisteraars; Escape (pauzemenu) en F9 (de meter) gaan door.
-- **De duw**: `rootX` is de afstand vanaf het begin van de duw in framepixels (negatief is naar voren); hij schuift
-  zolang de duw speelt mee (`andreDuwOff`) en komt aan het eind bij zijn plek.
+- **De duw** (`ANDRE.duw`, `andreDuwStand`, `andreDuwZet`): 0,42 s inzakken, dan een lage sprong van 2,2 Amir in een kwart seconde
+  (`los` tot `land`, `hoog` 0,22 op de top) en daarna schiet hij nog 0,9 Amir door terwijl hij afremt (tot `stil`). Samen 1,46 s; tot
+  23-12-2026 was het 2,5 s voor 0,8 Amir. De tijden zijn de `ms` in `andre.json`, de plek loopt vloeiend mee op die klok
+  (niet per frame, dat schokt). Stof: `andreDuwTik` (een wolk naar achteren bij de afzet, een plof bij het neerkomen) en
+  `andreDuwSpoor` (een spoor uit beide voeten zolang hij glijdt). Aan het eind komt de verschuiving bij zijn plek.
 - **De sprong** (`andreSpring`, `andreSprong`, `ANDRE.sprong`): inzakken (`in`, bij vasthouden ook `diep`), strekken (`uit`), dan
-  komt hij los: na ongeveer 0,15 tot 0,3 s laag, bijna 0,5 s hoog. In de lucht een simpele boog (`ANDRE.g`, `ANDRE.hoog`: 0,6, 1,1 en `max` 2,45 Amir) en de
+  komt hij los: na 0,1 tot 0,2 s laag, een kwart seconde hoog. In de lucht een simpele boog (`ANDRE.g` 14, Amir heeft 9,6; `ANDRE.hoog`: 0,6, 1,1 en `max` 2,45 Amir) en de
   boog kiest het beeld (`op`, vanaf `ANDRE.top` van de vlucht `neer`), zodat er nooit een frame blijft hangen.
   `andreSprOff` legt het beeld op de boog: vlak boven de grond met de voeten, hoger met de kruin. Landen: `licht` (laag, of
-  met een pijl ingedrukt) of `zwaar` (hoog en stil: de baaslanding op het schild, nog geen seconde). Tot 22-12-2026 stond hij
-  1,8 s in de afzet, zweefde daarin al en deed ruim 4 s over landen en opstaan: dat voelde als haperen.
+  met een pijl ingedrukt) of `zwaar` (hoog en stil: de baaslanding op het schild, een halve seconde). Tot 22-12-2026 stond hij
+  1,8 s in de afzet, zweefde daarin al en deed ruim 4 s over landen en opstaan: dat voelde als haperen. Tot
+  23-12-2026 was `g` 7,5: naast Amir leek hij te zweven, zeker omdat hij zoveel groter is. In de lucht stuurt hij nu even hard als `renA`.
 - **Hoe hoog**: een tik is 0,6. Houd je W langer vast, dan vertrekt hij voor 2,45 Amir; laat je onderweg los, dan remt de
   boog af tot 1,1 (of net boven waar hij al is). De looprand ligt op 2,23, dus vasthouden tot boven haalt hem vanaf de vloer.
 - **De plateaus** (`andreSteun`, `andreLos`, `andreVal`): Andre regelt zijn eigen hoogte in `ph`; `updateJump` slaat Amir dan
@@ -128,7 +136,8 @@ Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
   hoeveel wolkjes er opstuiven, dus het loopt mee met het tempo en met frame voor frame. Alleen bestaande geluiden: losse
   voetstappen uit de renlus van Amir (`amirren.mp3`, vier stappen uit een knikkerzak, iets lager), `bavland.mp3` voor de
   landing, `houtraak.mp3` voor het schild, `bijl_zwaai.mp3` als zwiep en `murc_slip.mp3` bij de schildduw. De baaslanding
-  krijgt meer stof, een hardere plof, de klap van het schild en een kleine schok. De strijdkreet heeft nog geen stem.
+  krijgt meer stof, een hardere plof, de klap van het schild en een kleine schok. De strijdkreet leent de brul van Reinier
+  (`rei_brul.mp3`, lager en trager: `ANDRE.kreet.toon`) met `rei_dreun.mp3` eronder, op het frame waarop zijn mond opengaat.
 - **Laden**: `andreLaadLevel` (in `laadLevel`) haalt `andre.json` (de laadpoort wacht erop); in Stad 19 komen de 241
   frames (31 MB) pas als je de knop kiest (`andreLaad`, de knop zegt Loading tot alles binnen is), in Test 112 meteen met
   het level. `laadVrij` laat ze los in een level zonder `andre` (`andreVrij`).
@@ -136,7 +145,7 @@ Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
 - Testen: `node tools/andre_test.js [uitmap]` speelt alles af en maakt schermafdrukken.
 - **Naden in de frames** (gemeten 20-12-2026, de art, niet de code): `sprO` eindigt precies op `gvrij_00`, en `bangB`, `brul`
   en de lussen sluiten goed aan. Zichtbare sprongen (de verschillen in grootte zijn er sinds 22-12-2026 uit, zie `MAAT`):
-  `duw` heeft een paarsere cape en roze broek dan de andere animaties; het schild ligt aan het eind van `sprL` op de grond en
+  het schild ligt aan het eind van `sprL` op de grond en
   is in `sprO_00` weg. `sprL_00` staat 14 framepixels naast het laatste luchtframe; `andreSprOff` trekt dat recht.
 
 ## Wat de tool nog kan dat het gebakken pakket niet doet
