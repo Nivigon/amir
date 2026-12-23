@@ -158,8 +158,9 @@ losse lagen; de vlam tekent het spel zelf (`vaVlamTeken`). De beelden laden pas 
 - **De stap** zit in de beelden (`r` in vuur.json); `vaStap` schuift de wereld mee, zodat zijn voeten blijven staan. Niet door een vijand heen, geen ravijn in.
 - **De maat**: toolpixel x 0,62, hoofd 50 breed, net als de gewone Amir. Doek 440 x 360, anker x 224, grond y 350.
 - **Een andere fakkel of kalebas**: een andere map in `VA.items`, met dezelfde namen en grepen.
-- **Een set erbij** (ren, rol): recept in `bak.py`, draaien op de bronmap, klaar. Het spel gebruikt hem zodra hij in vuur.json staat (`vuurKan`).
-- **Nog van de stokken of gewone Amir**: rennen, rollen, doodgaan en de versterkte klap (die leent de doordraai). Bukken en sluipen staan voor hem uit,
+- **De ren en de rol**: de ren is een lus van twaalf beelden, een halve seconde per lus in de sprint en trager bij lopen (`VA.ren`); de rol heeft 29 beelden en duurt even lang als de gewone rol, het spel verplaatst hem (`ROL.afstand`).
+- **Een set erbij**: recept in `bak.py`, draaien op de bronmap, klaar. Het spel gebruikt hem zodra hij in vuur.json staat (`vuurKan`).
+- **Nog van de stokken of gewone Amir**: doodgaan en de versterkte klap (die leent de doordraai). Bukken en sluipen staan voor hem uit,
   en drinken doet hij stilstaand, tot daar beelden voor zijn.
 - Bekijken: `node tools/vuuramir/kijk.js <map> [actie ...] [--rechts] [--film]`.
 
@@ -216,6 +217,6 @@ Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijan
 ## Nog niet
 - Bazen branden niet; Reinier krijgt van elke spuw een gewone treffer, de andere bazen alleen de fakkelslag.
 - Een muur of huis tussen jou en de vijand houdt de spuw nog niet tegen.
-- Eigen beelden voor rennen, rollen, doodgaan, bukken en de versterkte klap; eigen geluiden voor wat nog ruis is, en een raakgeluid voor de fakkel.
+- Eigen beelden voor doodgaan, bukken en de versterkte klap; eigen geluiden voor wat nog ruis is, en een raakgeluid voor de fakkel.
 - Ideeën voor later: **Douse** (gebukt F vasthouden: nat spugen zonder vuur, daarna met de fakkel aansteken), **Fire Eater**
   (vuur ophappen, dan een Dragon Breath), upgrades op de kalebas (olie, peper, een vierde slok) en op de fakkel.

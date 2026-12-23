@@ -55,8 +55,11 @@ RECEPT = {
     'sprong': dict(anim='sprong', b=[34, 118, 78, 112, 80, 82, 84, 86, 104, 106, 108, 110, 112, 126, 118, 122, 126, 130, 0],
                    t=[0, .035, .07, .12, .19, .27, .35, .43, .5, .57, .65, .73, .83, .93, .97, 1.06, 1.1, 1.14, 1.18], eind=1.22, los=1.06,
                    fase=dict(af=[0, 2], op=[3, 6], top=[7, 8], val=[9, 12], land=[13, 14])),
-    # nog te maken: ren en rol. Zet er een recept bij en draai dit script met hun part_<set>.json; het spel gebruikt ze
-    # zodra ze in vuur.json staan (vuurKan), en valt tot dan terug op de stokken en de gewone rol
+    # de ren: een lus van twaalf beelden, twee passen. eind is een hele lus op sprintsnelheid; VA.ren in de HTML rekt hem bij lopen
+    'ren': dict(anim='ren', b=list(range(23028, 23040)), t=gelijk(0, .5, 12), eind=.5, lus=True),
+    # de rol: het spel rekt hem over de duur van de gewone rol en verplaatst hem zelf; het laatste beeld is de vechthouding
+    'rol': dict(anim='rol', b=[23014, 23018, 23022, 23030, 23034, 23039, 23045, 23050, 23054, 23056, 23058, 23060, 23066, 23080, 23082, 23084, 23086, 23088, 23090, 23092, 23094, 23096, 23098,
+                               23106, 23110, 23112, 23114, 23116, 5082], t=gelijk(0, .957, 29), eind=.957),
 }
 
 def bronnen(map_):

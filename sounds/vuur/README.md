@@ -1,7 +1,7 @@
 # Geluid van de vuurspuwer
 
 Vier geluiden voor vuur-Amir (Mwenge), door Tom gekozen en sinds 23-12-2026 gekoppeld (`VG`, `vgSpeel` in de HTML). Ze vervangen de
-ruis van `vsKlank` bij de vier hoofdaanvallen. Tom moet ze in het spel nog horen en goedkeuren.
+ruis van `vsKlank` bij de vier hoofdaanvallen.
 
 | bestand | lengte | luidst op | speelt bij | code | volume, toon |
 | --- | --- | --- | --- | --- | --- |
