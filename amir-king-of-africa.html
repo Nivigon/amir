@@ -28791,7 +28791,11 @@ function vsKlapStap(dt){
       for (const kant of [-1, 1]) for (let i = 0; i < 5; i++) vsVlam(x + kant * p * K.ver * A * (0.8 + Math.random() * 0.2), ph + (0.3 + Math.random() * 0.25) * CHAR_H, kant * 220, 40 + Math.random() * 90, 20 + Math.random() * 16, 0.2 + Math.random() * 0.14);
     }
   }
-  if (b.t >= K.eind){ const weer = b.weer; vsKlap = null; if (weer && vsFakkel() === 'zwaar') vsKlapStart(vsGloed > 0 ? 'sterk' : 'zwaar'); if (weer) vsGloed = 0; }
+  if (b.t >= K.eind){
+    const weer = b.weer; vsKlap = null;
+    if (b.ren && b.slag === 1 && vuurAan()) vaNaRen = vsKlok + va.data.sets.slag1.eind - va.data.sets.slag1.los;
+    if (weer && vsFakkel() === 'zwaar') vsKlapStart(vsGloed > 0 ? 'sterk' : 'zwaar'); if (weer) vsGloed = 0;
+  }
 }
 function vsFonteinStart(){
   if (!vsHeeft(VS.fontein.kost)){ vsLeeg(); flashHint('The fountain needs a full mouth: keep holding C'); return; }
@@ -29015,7 +29019,7 @@ function vsPoseSchuif(ks){
 // Een andere fakkel of kalebas: een andere map in VA.items, met dezelfde namen en grepen.
 // Ontbreken de ren, de rol of de sprong in vuur.json, dan valt hij terug op de stokken en de gewone rol. Staat zo'n set erin, dan
 // gebruikt het spel hem vanzelf (vuurKan): ren als lus, rol over de duur van de rol; de sprong loopt per fase (`fase`: af, op, top, val, land) en veert daarna op.
-// Ren, sprong, bukken, sluipen en de val (neer) zijn over de beelden van de gewone Amir getrokken en lopen op dezelfde klok. Zie "Eigen beelden" in notities/vuurspuwer.md.
+// Sprong, bukken, sluipen en de val (neer) zijn over de beelden van de gewone Amir getrokken en lopen op dezelfde klok; de ren is zijn eigen lus (VA.ren). Zie "Eigen beelden" in notities/vuurspuwer.md.
 const VA = { dir: 'karakters/amir/vuur/', items: { fakkel: 'items/', kalebas: 'items/', vlam: 'items/' },
              stop: 0.45,                           // zo dicht (Amir) bij een vijand houdt de stap van een slag op
              voor: 2.08,                           // de snelle fakkelslag: zoveel langer duurt de aanloop van de tweede klap, zodat hij op 0,34 s raakt
@@ -29024,7 +29028,7 @@ const VA = { dir: 'karakters/amir/vuur/', items: { fakkel: 'items/', kalebas: 'i
              vlamFps: 12, laad: 0.35 };            // laad: zoveel groter is de vlam als de Blast vol is
 let va = null;                                     // { data, vel, item, doek }
 let vaKruip = false, vaKalmT = 9, vaOver = null;   // sluipt hij, zo lang geen gevecht, en de overgang tussen vechten en rusten
-let vaBeeld = null, vaLoop = 0, vaSlag = 1;        // vaBeeld: het beeld van nu (null: de stokken), vaLoop: loopt hij, vaSlag: slag 1 of 2
+let vaBeeld = null, vaLoop = 0, vaSlag = 1, vaNaRen = 0;        // vaBeeld: het beeld van nu (null: de stokken), vaLoop: loopt hij, vaSlag: slag 1 of 2
 const vaNu = { set: null, f: 0, t: 0, id: null, r: 0, kant: -1 };   // welk beeld, en r: hoeveel van de verplaatsing al in de wereld zit
 function vaLaad(){
   vgLaad();                                        // en zijn geluiden (VG)
@@ -29044,7 +29048,7 @@ function vuurAan(){
   return va.klaar;
 }
 function vuurKan(set){ return !!va.data.sets[set]; }
-function vaReset(){ vaNu.set = vaNu.id = null; vaNu.t = vaNu.r = 0; vaBeeld = null; vaSlag = 1; vaKalmT = 9; vaOver = null; }
+function vaReset(){ vaNu.set = vaNu.id = null; vaNu.t = vaNu.r = 0; vaBeeld = null; vaSlag = 1; vaNaRen = 0; vaKalmT = 9; vaOver = null; }
 // een beeld samengesteld: de lagen op volgorde, een keer gemaakt en bewaard. De vlam niet: die beweegt (vaVlamTeken)
 function vaDoek(set, f){
   const id = set + f; let c = va.doek.get(id);
@@ -29072,7 +29076,8 @@ function vaFrame(S, t){                            // het beeld op tijd t; een l
   return f;
 }
 // is de volgende klap de doordraai? Alleen vlak na de treffer van slag 1, of terwijl hij daarvan terugkomt
-function vaVolg(){ return vuurAan() && vaNu.set === 'slag1' && vaNu.t >= va.data.sets.slag1.raak ? 2 : 1; }
+// In de ren loopt hij na slag 1 meteen door: dan telt een tik nog even lang mee als staand (vaNaRen: vsKlok tot wanneer)
+function vaVolg(){ return vuurAan() && (vaNu.set === 'slag1' && vaNu.t >= va.data.sets.slag1.raak || vaNu.set === 'ren' && vsKlok < vaNaRen) ? 2 : 1; }
 function vaMsK(){ return atkStok === 'slag' && atkFrame < STOK.buf && vuurAan() ? VA.voor : 1; }
 // de fakkelslag van de stokken (snel): de tijd in zijn slag, zo gerekt dat de treffer op de treffer valt en het eind op het eind
 function vaSlagT(S){
@@ -29094,8 +29099,7 @@ function vaKies(dt){
   if (vsKlap){
     const t = vsKlap.t, K = vsKlap.K;
     if (K.vuur){ const u = Math.min(1, t / K.uit); return ['slag2', u < 1 ? 0.024 + 0.316 * u : 0.34 + (t - K.uit), vsKlap, true]; }   // de versterkte klap rondom: de doordraai op de plek, tot hij eigen beelden heeft
-    if (vsKlap.ren && vuurKan('renslag')) return ['renslag', t, vsKlap, true];
-    return [vsKlap.slag === 2 ? 'slag2' : 'slag1', t, vsKlap, vsKlap.ren];
+    return [vsKlap.slag === 2 ? 'slag2' : 'slag1', t, vsKlap, vsKlap.ren];   // in de ren dezelfde slagen als staand
   }
   if (atkFrame >= 0 && atkStok){ const set = vaSlag === 2 ? 'slag2' : 'slag1'; return [set, vaSlagT(D[set]), set]; }
   if (vsFontein){                                  // de slok, hoofd achterover en recht omhoog, en weer staan
@@ -29112,7 +29116,7 @@ function vaKies(dt){
   if (onGround && !vaLoop && N.set === 'land' && N.t < D.land.eind) return ['land', N.t + dt, 'land'];
   const jf = jumpFrame();
   if (jf >= 0) return ['sprong', D.sprong.b[jf].t, 'sprong', true];   // dezelfde houding op hetzelfde moment als de gewone sprong
-  if (vaLoop) return ['ren', D.ren.b[frame % 12].t, 'ren', true];     // hetzelfde beeld als de gewone ren (REN_NIEUW), dus hetzelfde tempo
+  if (vaLoop) return vuurKan('ren') ? ['ren', N.set === 'ren' ? N.t + dt * vsLoopK() * (keys['Shift'] ? 1 : VA.ren) : 0, 'ren', true] : null;   // zijn eigen ren-lus, op zijn eigen klok: sprinten op vol tempo, lopen op VA.ren
   if (vsDrinkT > 0) return ['slok', vsDrinkT, 'slok'];
   if (N.set === 'slok') return ['slokneer', 0, 'slokneer'];
   // de weg terug naar de vechthouding: alleen beeld, alles mag hem afbreken

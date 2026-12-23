@@ -148,15 +148,15 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
 | `vecht` | de vechthouding: in en na een gevecht | lus van 1,5 s |
 | `rust` | ontspannen staan: 2,5 s zonder gevecht en zonder vijand binnen 5 Amir (`VA.kalm`, `VA.dreig`, `vaKalmStap`); drie beelden van `buk` zitten ertussen | lus van 2,8 s |
 | `buk`, `laag`, `sluip` | omlaag en weer op, laag stil, sluipen | volgt `duckT`; laag 2 s, sluipen 12 beelden per seconde |
-| `ren` | de ren | hetzelfde beeldnummer als `REN_NIEUW` |
-| `renslag` | de slag tijdens het rennen (`vsKlap.ren`) | raakt op 0,34 s, maal `traag` |
+| `ren` | de ren: zijn eigen lus, met de fakkel achter zich | 0,5 s per lus in de sprint, bij lopen maal 0,72 (`VA.ren`) |
+| `renslag` | een kortere slag in de ren; **niet in gebruik** sinds 23-12-2026: in de ren slaat hij met `slag1` en `slag2`, net als staand | |
 | `fontein` | hoofd achterover, na de slok | zolang de zuil duurt |
 | `neer` | doodgaan: de fakkel valt, dooft (`u` in vuur.json) en hij glijdt neer | 2,3 s, via `NEER.sets.vuur` |
 | `laden`, `spuw`, `spuwvol` | fakkel omhoog en inademen, de korte en de volle Blast | volgt `VS.blast` |
 | `slok`, `slokneer` | drinken, en de kalebas weer weg | drinkt vanaf 0,25 s, zolang C vast is |
 | `lucht`, `val`, `land` | de terugsprong met vuur | volgt de vlucht |
 | `slag1` | de fakkelslag met een doorstap | raakt op 0,34 s (de zware fakkel: maal `traag`) |
-| `slag2` | de doordraai: een tweede F na de treffer van slag 1 (`vaVolg`) | raakt op 0,34 s |
+| `slag2` | de doordraai: een tweede F na de treffer van slag 1 (`vaVolg`), ook in de ren en tot 0,3 s na de slag (`vaNaRen`) | raakt op 0,34 s |
 | `sprong` | de gewone sprong, dezelfde zeven houdingen als de andere Amirs | volgt `jumpFrame` |
 
 - **De tijden** staan in `RECEPT` in `tools/vuuramir/bak.py`: beelden zijn weggelaten zodat de treffer op het raakmoment van het spel valt.
@@ -164,8 +164,9 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
 - **De stap** zit in de beelden (`r` in vuur.json); `vaStap` schuift de wereld mee, zodat zijn voeten blijven staan. Niet door een vijand heen, geen ravijn in.
 - **De maat**: toolpixel x 0,62, hoofd 50 breed, net als de gewone Amir. Doek 440 x 360, anker x 224, grond y 350.
 - **Een andere fakkel of kalebas**: een andere map in `VA.items`, met dezelfde namen en grepen.
-- **Overgetrokken beelden**: ren, sprong, bukken, laag, sluipen en de val zijn per beeld over de bestaande beelden van Amir getrokken (Grok, met het
+- **Overgetrokken beelden**: sprong, bukken, laag, sluipen en de val zijn per beeld over de bestaande beelden van Amir getrokken (Grok, met het
   origineel als enige invoer), op dezelfde plek, maat en klok. Daardoor bewegen ze gelijk aan Mkuki en de stokken. Verander je daar een klok, dan gaat hij mee.
+  De overgetrokken ren viel bij Tom af; de bron (`r01` tot `r12`) staat nog in `bron/overtrek/`.
 - **De rol** heeft 29 beelden en duurt even lang als de gewone rol, het spel verplaatst hem (`ROL.afstand`).
 - **Een set erbij**: recept in `bak.py`, draaien op de bronmap, klaar. Het spel gebruikt hem zodra hij in vuur.json staat (`vuurKan`).
 - **Geleend**: de versterkte klap gebruikt de doordraai (`slag2`). Geraakt worden heeft geen eigen houding, zoals bij de andere Amirs.
