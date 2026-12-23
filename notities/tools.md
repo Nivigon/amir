@@ -319,6 +319,9 @@ branch op dezelfde regel), een em-dash, of een CLAUDE.md van meer dan 130 regels
 niet meer in de code staat, een notitie waar geen overzicht naar verwijst, of code die veranderde zonder CLAUDE.md,
 README.md of notities/. Dezelfde check draait als Stop-hook van Claude Code (`--hook`) en bij elke pull request op GitHub.
 
+Hij kijkt ook een ding in de code na: de laag van de vondsten. Staat er in de tekenlus tussen `vondstenTeken` en Amir iets dat
+niet in `NA_VONDSTEN` staat, dan is dat een FOUT: decor daar dekt een item op de grond af (`notities/tassen.md`).
+
 ## Het amulet om Amirs hals: tools/amulet_dragen_test.js
 `node tools/amulet_dragen_test.js [map] [frames,mkuki,stokken]` (zo'n 80 s, alles tegelijk): elk van de 665 frames uit het spel naast de
 proefpagina (0 px verschil), de gloed nooit over een arm of stok, elke outfit en winkelstok, en in de sandbox Equip, Take off, alle standen
