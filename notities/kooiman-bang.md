@@ -69,6 +69,17 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
   Proef: `node tools/kooi_twee_test.js` (twee achter elkaar, de achterste steeds eerst in de lijst, zonder schildbreker;
   daarna het uitlokken: steken in het herstel van de eerste en teruglopen, de tweede raakt je niet en springt niet).
 
+- **De speer breekt hem in etappes** (`KOOI_DEUK`, `kooiDeuk`, `kooiDeukTel`, Tom 23-12-2026). Solo in Survival was er in
+  een groep geen tijd om op zijn herstel te wachten. Drie speertreffers op de gedekte kooiman (steek, lage zwaai of worp,
+  op de kooi of op het gedekte lijf) breken de kooi, gedeukt zoals bij een schildbreker. De tel (`s.deuk`) blijft staan;
+  een aanval telt een keer. Elke treffer klinkt zwaarder en schudt de kooi harder (`kooiSchud`, alleen beeld). De stokken
+  en het mes tellen niet. Een geworpen speer ketst nog steeds af. In Co-op telt de host voor het hele team samen: een gast
+  stuurt `kooiDeuk` (`mpcKooiDeukVanGast`), niet via `mpcHitDoor`, anders gaf een Ardhi-speer er een leven voor.
+  Proef: `node tools/kooi_deuk_test.js`, met een gast `tools/mptest.js --kooiman`.
+- **Zijn open moment is 1,42 s** (23-12-2026): de hold aan het eind van de smash (13 ticks, 0,54 s, al raakbaar via
+  `kooiOpen`) plus het herstel (0,88 s). `kooiAnim` sloeg die hold over, doordat een set al klaar was zodra het laatste
+  frame begon. De konvooien van The Heist zijn nog met het korte moment en zonder `KOOI_DEUK` gemeten.
+
 ## Het verloop
 
 1. Een kooiman met `kapot: true` in de spawn is het duel zonder de stamp en de vogel: hij duwt zijn kooi voor zich uit
@@ -77,7 +88,7 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
    **schildbreker** breekt een treffer op de kooi hem ook als hij gedekt is (stoot, lage zwaai of worp).
    De kooi zelf is een raakvak (`kooiKooiVak`, de maten in `KOOI_BANG.vak`, Tom 20-12-2026): bij het duwen de kooi
    voor hem, in de slag vanaf de klap de kooi op de grond voor hem. Zonder schildbreker ketst een stoot of lage zwaai
-   erop af (`kooiAfweerTik`: de clang en een vonk) en valt een speer voor de kooi neer (`kooiKaatsSpeer` met een
+   erop af (met de speer breekt de derde hem, `KOOI_DEUK`) (`kooiAfweerTik`: de clang en een vonk) en valt een speer voor de kooi neer (`kooiKaatsSpeer` met een
    afstand); voorheen ging je slag erdoorheen zonder geluid. Met de schildbreker breekt de kooi, met het zwaardere
    kraakgeluid. Met de rode vakjes aan (`showBoxes`) staat de kooi als gestippeld grijs vak.
 3. Hoe de kooi valt hangt af van de klap (Tom, 19-12-2026): een gewone treffer laat hem **heel** vallen

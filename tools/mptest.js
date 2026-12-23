@@ -518,6 +518,13 @@ async function kooiProef(R){
   id = await zet();
   await G.page.evaluate(id => { godMode = true; speerBlauw = 'piercer'; const k = kooimannen.find(k => k.mpId === id); k.mpGemeld = 0; kooiBreek(k); }, id);
   meld(await tot(H.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.kooiWeg && k.kooiWrak && !k.kooiWrak.heel; }, id, 3000), 'de Shield Piercer van de gast op de kooi breekt hem bij de host, ook gedekt');
+  // 4. de gewone speer van de gast op de gedekte kooi (KOOI_DEUK): de host telt, bij de derde treffer breekt hij
+  id = await zet();
+  for (let i = 1; i <= 3; i++){
+    await G.page.evaluate(id => { godMode = true; speerBlauw = false; kooiDeuk(kooimannen.find(k => k.mpId === id)); }, id);
+    meld(await tot(H.page, ([id, i]) => { const k = kooimannen.find(k => k.mpId === id); return k && k.deuk === i && !!k.kooiWeg === (i === 3); }, [id, i], 3000), 'de speer van de gast op de kooi, treffer ' + i + (i === 3 ? ': de kooi breekt bij de host' : ': de kooi houdt nog'));
+  }
+  meld(await tot(G.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.kooiWeg; }, id, 3000), '  de gast ziet hem zonder kooi');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].filter(f => !/50[34]|ERR_TUNNEL/.test(f)).join(' | ') || 'geen fouten (alleen netwerk)' : 'geen fouten');
 }
 // --reinier: de speer in het lijf van Reinier in Co-op (reiSpeerVast met van, reiVast, reiTrek, reiUit). De gast gooit in
