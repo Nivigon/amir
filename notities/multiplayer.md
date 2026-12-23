@@ -1683,6 +1683,9 @@ de marktman en de teamgenoten bewegen.
   en Undo neemt alleen de laatste terug. Gevraagd door Tom op 14-12-2026.
   In het doek koopt een dubbelklik op een upgraderegel (of het ding zelf bovenaan) hem ook; daarom staat de upgradelijst
   vast onderaan boven een prijs met een vaste hoogte (`.metups`), zodat de regel niet verspringt tussen de twee klikken.
+  De upgrades staan altijd heel in beeld: past de uitleg er niet boven, dan krimpt zijn letter (`wkkPas`, tot 11 px) en
+  daarna scrollt hij. De speren met een kracht hebben voor het doek een korte tekst (`speerKrachtTekst(soort, true)`).
+  Na een nieuw artikel, een nieuwe upgrade of een langere uitleg: `node tools/winkel_doek_test.js`.
 - **Het doek** (`#wkkamer`, `wkkToon`): naam, upgrade-label, uitleg, citaat, de upgradelijst met een hover-kaartje (`wkkTip`),
   de prijs, en de knoppen Buy, Leave, Ready en Undo. De regel bovenin (`.wkk-bericht`) spiegelt `#wkuitleg` en `#wkvertrek` van de
   oude winkel. Kopen, Undo en Ready zijn ongewijzigd (`mpcWinkelKoop`, `mpcUndo`, `mpcKlaarDruk`); `mpcWinkelToon` vult het oude
