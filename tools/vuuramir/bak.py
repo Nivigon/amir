@@ -53,15 +53,16 @@ RECEPT = {
                   t=[0, .024, .048, .072, .096, .12, .144, .168, .192, .216, .24, .264, .288, .305, .322, .34, .38, .46, .68, .72, .76, .8, .84, .88], eind=.92, raak=.34, los=.68),
     # de sprong: dezelfde zeven houdingen en dezelfde fases als de gewone Amir (J_CROUCH tot J_LAND), beeld 0 is staand
     'sprong': dict(anim='sprong', b=list(range(7)), t=gelijk(0, .7, 7), eind=.7),
-    # de ren: de twaalf beelden van de gewone nieuwe ren (REN_NIEUW) overgetrokken; het spel kiest hetzelfde beeld als bij de stokken
-    'ren': dict(anim='ren', b=list(range(12)), t=gelijk(0, .5, 12), eind=.5, lus=True),
+    # de ren: een lus van twaalf beelden, twee passen. eind is een hele lus op sprintsnelheid; VA.ren in de HTML rekt hem bij lopen
+    # (de overgetrokken ren van 23-12-2026, b=list(range(12)) uit bron/overtrek/r*, is op verzoek van Tom weer vervangen door deze)
+    'ren': dict(anim='ren', b=list(range(23028, 23040)), t=gelijk(0, .5, 12), eind=.5, lus=True),
     # sluipen, omlaag en laag stilstaan: de beelden van beweging/sluipen en beweging/bukken overgetrokken
     'sluip': dict(anim='sluip', b=list(range(14)), t=gelijk(0, 14 / 12, 14), eind=round(14 / 12, 4), lus=True),
     'buk': dict(anim='buk', b=list(range(8)), t=gelijk(0, 1, 8), eind=1.),
     'laag': dict(anim='laag', b=list(range(10)), t=gelijk(0, 2, 10), eind=2., lus=True),
     'rust': dict(anim='rust', b=list(range(14)), t=gelijk(0, 2.8, 14), eind=2.8, lus=True),
     'neer': dict(anim='neer', b=list(range(33)), t=None, eind=2.26),
-    # de slag tijdens het rennen: raakt op 0,34 s (VS.klap.zwaar)
+    # een slag tijdens het rennen, niet in gebruik (in de ren speelt het spel slag1 en slag2): raakt op 0,34 s (VS.klap.zwaar)
     'renslag': dict(anim='renslag', b=list(range(5)), t=[0, .06, .31, .46, .58], eind=.68, raak=.34),
     'fontein': dict(anim='fontein', b=[0, 1], t=[0, .05], eind=.6),
     # de rol: het spel rekt hem over de duur van de gewone rol en verplaatst hem zelf; het laatste beeld is de vechthouding
