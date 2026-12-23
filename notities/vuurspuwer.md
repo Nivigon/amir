@@ -1,7 +1,7 @@
 # De vuurspuwer
 
-Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een ruwe proef** (22-12-2026), om te
-voelen of hij lekker speelt voordat er echte frames komen. Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer.
+Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een proef** (22-12-2026), sinds 23-12-2026
+grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer.
 
 **Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): zes keer precies dezelfde baan met dezelfde vijanden, zodat alleen
 de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
@@ -17,7 +17,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 | Mwenge 6: Running strike | als 5, spoor `geen` | geen spoor meer: in de ren en de sprint slaat hij met de zware fakkel en loopt hij door (`vsKlap.ren`, `VS.renKlap`: 80% tempo tot de klap, daarna 45%). In de sprint slaat F meteen; de Blast laadt hij dus zonder Shift |
 
 De proef voor de levels: `node tools/vuurlevels_test.js [map]`. Los aanzetten kan ook: Sandbox, tabblad Speer en spullen, de knop **Vuurspuwer** naast die van de stokken (`sbVuur`). De stokken gaan vanzelf mee aan
-en uit, want de fakkel is de voorste stok met een getekende vlam op de punt. Code: de kop "de vuurspuwer", alles onder `VS`
+en uit: wat nog geen eigen beelden heeft, speelt hij met de stokken (de fakkel is dan de voorste stok). Code: de kop "de vuurspuwer", alles onder `VS`
 en `vs...`. Proefrit: `node tools/vuurspuwer_test.js [map]`.
 
 ## Laatste stand van het ontwerp (gesprek van 22-12-2026, 's avonds)
@@ -138,6 +138,31 @@ Tom wil nu animaties laten maken. Het vuur zelf tekent de engine, dus de frames 
   walm), wegspringen en omlaag spuwen, drinken uit de kalebas.
 - **Eerst kiezen:** de fakkelslag (snel of zwaar), de versterkte klap (gewoon of 360 graden) en de fontein.
 
+## Eigen beelden (`VA`, 23-12-2026)
+
+Vuur-Amir heeft een eigen lijf (zwarte schuine doek, okeren broek) in `karakters/amir/vuur/`. Lijf, fakkel, vlam en kalebas zijn
+losse lagen; de vlam tekent het spel zelf (`vaVlamTeken`). De beelden laden pas bij een level met `vuur` of de sandboxknop (`vaLaad`).
+
+| set | wat | tijd in het spel |
+| --- | --- | --- |
+| `vecht` | de vechthouding, ook als hij stilstaat | lus van 1,5 s |
+| `laden`, `spuw`, `spuwvol` | fakkel omhoog en inademen, de korte en de volle Blast | volgt `VS.blast` |
+| `slok`, `slokneer` | drinken, en de kalebas weer weg | drinkt vanaf 0,25 s, zolang C vast is |
+| `lucht`, `val`, `land` | de terugsprong met vuur | volgt de vlucht |
+| `slag1` | de fakkelslag met een doorstap | raakt op 0,34 s |
+| `slag2` | de doordraai: een tweede F na de treffer van slag 1 (`vaVolg`) | raakt op 0,34 s |
+| `sprong` | de gewone sprong, per fase van het spel | volgt `jump.phase` |
+
+- **De tijden** staan in `RECEPT` in `tools/vuuramir/bak.py`: beelden zijn weggelaten zodat de treffer op het raakmoment van het spel valt.
+  Schade en raakmomenten zijn niet veranderd, op een na: bij de snelle fakkel duurt de aanloop van de tweede klap langer (`VA.voor`), zodat de draai erin past.
+- **De stap** zit in de beelden (`r` in vuur.json); `vaStap` schuift de wereld mee, zodat zijn voeten blijven staan. Niet door een vijand heen, geen ravijn in.
+- **De maat**: toolpixel x 0,62, hoofd 50 breed, net als de gewone Amir. Doek 440 x 360, anker x 224, grond y 350.
+- **Een andere fakkel of kalebas**: een andere map in `VA.items`, met dezelfde namen en grepen.
+- **Een set erbij** (ren, rol): recept in `bak.py`, draaien op de bronmap, klaar. Het spel gebruikt hem zodra hij in vuur.json staat (`vuurKan`).
+- **Nog van de stokken of gewone Amir**: rennen, rollen, doodgaan en de versterkte klap (die leent de doordraai). Bukken en sluipen staan voor hem uit,
+  en drinken doet hij stilstaand, tot daar beelden voor zijn.
+- Bekijken: `node tools/vuuramir/kijk.js <map> [actie ...] [--rechts] [--film]`.
+
 ## Het idee
 - De speer is afstand en precisie, de stokken zijn blijven staan en blokken, de vuurspuwer is **bewegen terwijl het vuur het
   werk doet**. Middenafstand is van hem; ver weg heeft hij niets.
@@ -152,8 +177,8 @@ Tom wil nu animaties laten maken. Het vuur zelf tekent de engine, dus de frames 
 | Shift rennen en F (vasthouden mag) | een spoor, drie versies om te vergelijken (knop **Spoor**, `sbVuurSpoor`): **contact** (standaard), plassen die vertragen en vlam vatten als een vijand erin stapt, **drank**, die je zelf aansteekt, of **embers**, die na 0,8 s vanzelf ploffen | 1 slok per 3 |
 | in de lucht F | de backjump: het vuur blaast hem naar achteren, en laat een vuurmuur achter | 2 slokken |
 | V door vuur | zelf in vlam: 2 s sneller, vlammen achter hem, en F is meteen een volle Blast (knop **Rol door vuur**) | niets |
-| bukken en F | de lage slag van de stokken | niets |
-| C vasthouden | drinken, kan lopend; een treffer onderbreekt het | vult 3 slokken in 0,8 s |
+| bukken en F | de lage slag van de stokken (met zijn eigen beelden uit, zie "Eigen beelden") | niets |
+| C vasthouden | drinken (stilstaand, tot er loopbeelden zijn); een treffer onderbreekt het | vult 3 slokken in 0,8 s |
 
 Laden kan alleen langzaam lopend (`laadLoop`). Rollen breekt het terugschuiven van de Blast af, niet het spuwen zelf.
 Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijand binnen 5 Amir drinkt hij vanzelf bij.
@@ -188,6 +213,6 @@ Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijan
 ## Nog niet
 - Bazen branden niet; Reinier krijgt van elke spuw een gewone treffer, de andere bazen alleen de fakkelslag.
 - Een muur of huis tussen jou en de vijand houdt de spuw nog niet tegen.
-- Eigen frames (een fakkel in plaats van twee stokken, bolle wangen, het drinken) en geluiden: pas als de kit goed voelt.
+- Eigen beelden voor rennen, rollen, doodgaan, bukken en de versterkte klap, en eigen geluiden.
 - Ideeën voor later: **Douse** (gebukt F vasthouden: nat spugen zonder vuur, daarna met de fakkel aansteken), **Fire Eater**
   (vuur ophappen, dan een Dragon Breath), upgrades op de kalebas (olie, peper, een vierde slok) en op de fakkel.
