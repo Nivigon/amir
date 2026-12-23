@@ -1,10 +1,13 @@
 // Andre spelen in Stad 19 (ANDRE, notities/andre.md "MVP in de arena"): de knop, alle animaties via de toetsen, de duw
-// met rootX, de sprong (kort en lang), het spiegelen naar rechts, de testhulp (P, punt, [ ], H) en terug naar Amir;
+// (de lage sprong en het doorschieten), de sprong (kort en lang), het spiegelen naar rechts, de testhulp (P, punt, [ ], H) en terug naar Amir;
 // daarna Test 112 (de losse arena: meteen Andre, geen arenameester, de legenda).
-// Maakt schermafdrukken en meldt OK of FOUT.   node tools/andre_test.js [uitmap]   (standaard /tmp/andre)
+// Dan de vijf mace-slagen (5 tot en met 9), naar links en naar rechts: de stap (rootX), het omdraaien van slag4 (los en
+// vanuit de duw), de sprong van slag5 (ook op de looprand, met de mace in beeld), het geluid en de achtergrond die niet schokt.
+// Maakt schermafdrukken en meldt OK of FOUT.   node tools/andre_test.js [uitmap] [basis|links|rechts]   (standaard /tmp/andre
+// en alles; de drie delen kun je naast elkaar draaien, elk met een eigen uitmap)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '..'), UIT = process.argv[2] || '/tmp/andre';
+const ROOT = path.resolve(__dirname, '..'), UIT = process.argv[2] || '/tmp/andre', DEEL = process.argv[3] || '';
 fs.mkdirSync(UIT, { recursive: true });
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.webp': 'image/webp',
                '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.css': 'text/css' };
@@ -24,6 +27,14 @@ const srv = http.createServer((q, r) => {
   const st = () => p.evaluate(() => andreS && { anim: andreS.anim, fr: andreS.fr, armed: andreS.armed, x: andreS.x, off: andreS.off, y: andreS.y, face: andreS.face, rev: andreS.rev });
   await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 120000 }); await wacht(1500);
+  if (!DEEL || DEEL === 'basis') await basis();
+  if (DEEL !== 'basis') await slagen(DEEL === 'links' ? [-1] : DEEL === 'rechts' ? [1] : [-1, 1]);
+  meld(n404.length === 0, 'geen 404' + (n404.length ? ': ' + n404.slice(0, 5).join(', ') : ''));
+  await b.close(); srv.close();
+  console.log(fouten ? fouten + ' FOUT' : 'alles OK');
+  process.exit(fouten ? 1 : 0);
+
+  async function basis(){
   await p.evaluate(() => { setLevel(STAD_LEVELS.indexOf(STAD_19), STAD_LEVELS); beginPlay('medium'); });
   await p.waitForFunction(() => !laadWacht && running && andreData, null, { timeout: 120000 });
   await p.evaluate(() => { const h = document.getElementById('hint'); if (h) h.style.display = 'none'; window._taai = setInterval(() => { invuln = 1; }, 50); });
@@ -72,15 +83,18 @@ const srv = http.createServer((q, r) => {
   for (const [t, an] of [['1', 'hit'], ['3', 'bangB'], ['4', 'brul']]){
     await p.keyboard.press(t);
     meld((await st()).anim === an, t + ': ' + an); await wacht(700); await foto('8_' + an);
-    meld(await tot(() => andreS.anim === 'gvrij', 10000), an + ' terug naar gvrij'); await klonk(an, an === 'brul' ? 'bijl_zwaai.mp3' : 'houtraak.mp3');
+    meld(await tot(() => andreS.anim === 'gvrij', 10000), an + ' terug naar gvrij'); await klonk(an, ...(an === 'brul' ? ['bijl_zwaai.mp3', 'rei_brul.mp3', 'rei_dreun.mp3'] : ['houtraak.mp3']));
   }
-  // de duw: rootX schuift hem vooruit (naar links)
+  // de duw: een lage sprong vooruit en dan doorschieten (naar links), vloeiend: per beeld nooit een grote stap of terug
   a = await st();
-  await p.keyboard.press('2'); await wacht(900); await foto('9_duw');
+  await p.evaluate(() => { window._duw = []; (function m(){ if (!andreS) return; _duw.push([andreS.x + andreS.off, andreS.hop || 0, andreS.anim, wdust.length, performance.now()]); if (_duw.length < 400) requestAnimationFrame(m); })(); });
+  await p.keyboard.press('2'); await tot(() => andreS.fr >= 11, 5000); await foto('9_duw_sprong'); await tot(() => andreS.fr >= 16, 5000); await foto('9_duw_glij');
   meld(await tot(() => andreS.anim === 'gvrij', 10000), 'duw terug naar gvrij'); await klonk('duw', 'bijl_zwaai.mp3', 'murc_slip.mp3');
   const na = await st();
-  const verwacht = await p.evaluate(() => andreFrames('duw').at(-1).rootX * CHAR_H * nowScale() * ANDRE.tall / ANDRE.fig);
-  meld(Math.abs((na.x - a.x) - verwacht) < 3, 'duw: vooruit met rootX (' + (na.x - a.x).toFixed(1) + ' px, verwacht ' + verwacht.toFixed(1) + ')');
+  const verwacht = await p.evaluate(() => -(ANDRE.duw.ver + ANDRE.duw.glij) * CHAR_H * nowScale());
+  meld(Math.abs((na.x - a.x) - verwacht) < 3, 'duw: vooruit (' + (na.x - a.x).toFixed(1) + ' px, verwacht ' + verwacht.toFixed(1) + ')');
+  const dq = await p.evaluate(() => { const L = _duw.filter(q => q[2] === 'duw'); return { terug: L.some((q, i) => i && q[0] > L[i - 1][0] + 0.01), hop: Math.max(...L.map(q => q[1])), stof: Math.max(...L.map(q => q[3])), ms: Math.round(L.at(-1)[4] - L[0][4]) }; });
+  meld(!dq.terug && dq.hop > 0.1 && dq.stof > 8, 'duw: nooit terug, een lage sprong (' + dq.hop.toFixed(2) + ' Amir), stof (' + dq.stof + ' wolkjes), ' + dq.ms + ' ms');
   // de sprong: snel los na de toets, geen beeld dat blijft hangen, en kort weer klaar
   const spring = async (vast, naam) => {
     await p.evaluate(() => { window._spr = []; const t0 = performance.now(); let g = 0; (function m(){ if (g++ > 600 || !andreS) return;
@@ -175,8 +189,115 @@ const srv = http.createServer((q, r) => {
   // terug naar Amir op een richel: Amir staat er dan
   await p.click('#andreknop'); await wacht(300);
   meld(await p.evaluate(() => !andreS && onGround && Math.abs(ph / CHAR_H - 1.68) < 0.02), 'Back to Amir op een richel: Amir staat daar');
-  meld(n404.length === 0, 'geen 404' + (n404.length ? ': ' + n404.slice(0, 5).join(', ') : ''));
-  await b.close(); srv.close();
-  console.log(fouten ? fouten + ' FOUT' : 'alles OK');
-  process.exit(fouten ? 1 : 0);
+  // de slagen ook in Stad 19, en met slag5 van een richel af: hij valt en staat daarna weer gewoon in de vechthouding
+  await p.click('#andreknop'); await tot(() => !!andreS, 60000); await tot(() => andreBijDeel() === 1, 60000);
+  await p.keyboard.press('q'); await tot(() => andreS.anim === 'gvrij', 8000); const r0 = await H();
+  await p.keyboard.press('9'); meld((await st()).anim === 'slag5', 'Stad 19: toets 9 is slag5');
+  await wacht(300); await tot(() => andreS.anim === 'gvrij' && !andreS.spr, 12000);
+  meld(await H() < r0 - 0.3 && await p.evaluate(() => ph === andreS.steun && andreS.off === 0 && andreS.hop === 0), 'Stad 19: met slag5 van de richel af valt hij en staat hij weer (' + (await H()).toFixed(2) + ')');
+  }
+
+  // de slagen in Test 112
+  async function slagen(kanten){
+  await p.evaluate(() => { setLevel(TEST_LEVELS.indexOf(TEST_112), TEST_LEVELS); beginPlay('medium'); });
+  meld(await tot(() => !laadWacht && running && level.name === TEST_112.name && !!andreS, 120000), 'Test 112: Andre staat er');
+  await p.evaluate(() => { const h = document.getElementById('hint'); if (h) h.style.display = 'none'; window._taai = setInterval(() => { invuln = 1; }, 50);
+    // elk getekend beeld: het frame, zijn plek, de camera, de hoogte; en waar elk plaatje op het scherm kwam (met de echte rand)
+    window._log = null; const st = andreStap; andreStap = function(dt){ st(dt); if (_log && andreS) _log.push({ a: andreS.anim, fr: andreS.fr, x: andreS.x + andreS.off, w: world, hop: andreS.hop, ph, dt, stof: wdust.length }); };
+    filterTelMax = 0; setInterval(() => { filterTelMax = Math.max(filterTelMax, filterTel.traag); }, 100);
+    window._snd = []; wantSound = true; const o = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function(){ _snd.push([this.src.split('/').pop().split('?')[0], andreS && andreS.anim + ' ' + andreS.fr]); return o.call(this); }; });
+  await p.keyboard.press('q'); await tot(() => andreS.anim === 'gvrij', 8000);
+  if (await p.evaluate(() => andreBijDeel() < 1)){ await p.keyboard.press('9'); meld((await st()).anim === 'gvrij' || await p.evaluate(() => andreBij.klaar.has('slag5')), 'nog niet binnen: de toets doet niets'); }
+  meld(await tot(() => andreBijDeel() === 1, 60000), 'de slagen zijn op de achtergrond geladen');
+  meld(await p.evaluate(() => ['back swing', 'overhead smash', 'backhand', 'turning strike', 'jumping uppercut'].every(t => document.getElementById('andrelegenda').textContent.includes(t))), 'de vijf slagen staan in de legenda');
+  const A = await p.evaluate(() => CHAR_H * nowScale()), k = await p.evaluate(() => ANDRE.tall / ANDRE.fig) * A;
+  const midden = face => p.evaluate(f => { const m = arnMaat(nowScale()), P = m.M.poorten; andreS.x = world = (m.wx(P.l.binnen) + m.wx(P.r.binnen)) / 2; andreS.face = f; }, face);
+  // op een frame stilzetten (pauze) voor een foto, met de rand van het plaatje op het scherm
+  const beeld = async (naam) => {
+    const v = await p.evaluate(() => {
+      const s = andreS, im = andreImgs[s.anim][s.fr], C = ctx, o = C.drawImage; window._vak = null;
+      C.drawImage = function(i, x, y, w, h){ if (i === im && arguments.length === 5){ const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data; let l = 1e9, r = -1, t = 1e9, b = -1; for (let q = 0; q < c.width * c.height; q++) if (d[q * 4 + 3] > 60){ const X = q % c.width, Y = q / c.width | 0; l = Math.min(l, X); r = Math.max(r, X); t = Math.min(t, Y); b = Math.max(b, Y); }
+        const m = this.getTransform(), pt = (X, Y) => { const e = m.transformPoint(new DOMPoint(x + X / c.width * w, y + Y / c.height * h)); return [e.x, e.y]; }, D = this.canvas.width / W;
+        const p1 = pt(l, t), p2 = pt(r, b); _vak = { l: Math.min(p1[0], p2[0]) / D, r: Math.max(p1[0], p2[0]) / D, t: p1[1] / D, b: p2[1] / D, maat: Math.abs(m.d) * h / c.height / D, W, H }; C.drawImage = o; }
+        return o.apply(this, arguments); };
+      return new Promise(ok => { let n = 0; (function w(){ if (_vak || n++ > 60) ok(_vak); else requestAnimationFrame(w); })(); });
+    });
+    await foto(naam); return v;
+  };
+  await p.keyboard.press('h'); await wacht(200);
+  await p.keyboard.press('p'); const maat0 = (await beeld('30_gvrij')).maat; await p.keyboard.press('p');
+  const F = await p.evaluate(() => Object.fromEntries(ANDRE.slagen.map(a => [a, andreData.anims[a].frames])));
+  const klinkt = { slag1: ['bijl_zwaai.mp3', 'amirren.mp3'], slag2: ['bijl_zwaai.mp3', 'amirren.mp3'], slag3: ['bijl_zwaai.mp3', 'amirren.mp3'], slag4: ['bijl_zwaai.mp3', 'amirren.mp3'], slag5: ['bijl_zwaai.mp3', 'amirren.mp3', 'bavland.mp3'] };
+  const raak = { slag1: 15, slag2: 15, slag3: 13, slag4: 14, slag5: 20 };
+  const slag = async (toets, an, face, extra = '') => {
+    const naam = an + (face < 0 ? ' links' : ' rechts') + extra, x0 = (await st()).x;
+    await p.evaluate(() => { _log = []; _snd.length = 0; });
+    await p.keyboard.press(toets);
+    meld((await st()).anim === an, naam + ': toets ' + toets);
+    const klaar = await tot(() => andreS.anim === 'gvrij', 9000); await wacht(150);
+    const na = await st(), L = await p.evaluate(() => { const l = _log; _log = null; return l; }), snd = await p.evaluate(() => [...new Set(_snd.map(q => q[0]))]);
+    meld(klaar && na.off === 0, naam + ': terug naar gvrij');
+    const wil = -face * F[an].at(-1).rootX * k;
+    meld(Math.abs(na.x - x0 - wil) < 2, naam + ': verplaatsing ' + (na.x - x0).toFixed(1) + ' px, rootX zegt ' + wil.toFixed(1));
+    meld(na.face === (an === 'slag4' ? -face : face), naam + (an === 'slag4' ? ': hij kijkt daarna de andere kant op' : ': hij kijkt nog dezelfde kant op'));
+    const S = L.filter(q => q.a === an), fout = S.filter(q => !F[an][q.fr].liftY && Math.abs(q.x - x0 + face * F[an][q.fr].rootX * k) > 1);
+    meld(!fout.length, naam + ': op de grond staat hij elk frame precies op rootX (' + S.length + ' beelden)');
+    const e = L.findIndex((q, i) => i && q.a === 'gvrij' && L[i - 1].a === an), sprong = e > 0 ? Math.abs(L[e].x - L[e - 1].x) : 99;
+    meld(sprong < 6 * k, naam + ': geen sprong bij de overgang (' + sprong.toFixed(1) + ' px)');
+    // de camera: per beeld niet verder dan de snelste stap in de data toelaat
+    const vmax = Math.max(...F[an].map((f, i) => i ? Math.abs(f.rootX - F[an][i - 1].rootX) / F[an][i - 1].ms : 0)) * k * 1000;
+    const ruk = Math.max(...L.map((q, i) => i ? Math.abs(q.w - L[i - 1].w) - vmax * q.dt : 0));
+    meld(ruk < 1, naam + ': de camera loopt vloeiend (hooguit ' + ruk.toFixed(2) + ' px te ver in een beeld)');
+    meld(klinkt[an].every(q => snd.includes(q)), naam + ': geluid (' + snd.join(', ') + ')');
+    meld(Math.max(...S.map(q => q.stof)) > 0, naam + ': stof');
+    if (an === 'slag5'){
+      const top = Math.max(...S.map(q => q.hop)), wt = 316 * k / A;
+      meld(Math.abs(top - wt) < 0.02 && S.at(-1).hop === 0 && S.every(q => q.ph === S[0].ph), naam + ': komt ' + top.toFixed(2) + ' Amir los en landt weer op de vloer');
+    }
+  };
+  // een foto op een frame: het tempo gaat gewoon door, op het frame zelf de pauze
+  const opFrame = async (toets, an, fr, naam) => {
+    await p.keyboard.press(toets);
+    await p.evaluate(([an, fr]) => new Promise(ok => (function w(){ if (andreS.anim === an && andreS.fr >= fr || andreS.anim === 'gvrij'){ andreS.pauze = true; andreS.fr = fr; andreS.t = 0; andreOffZet(nowScale()); world = andreS.x + andreS.cam; ok(); } else requestAnimationFrame(w); })()), [an, fr]);
+    const v = await beeld(naam);
+    meld(Math.abs(v.maat - maat0) < 1e-6 * maat0 + 1e-9, naam + ': zelfde maat als gvrij');
+    meld(v.t > 0 && v.l > 0 && v.r < v.W && v.b < v.H, naam + ': helemaal in beeld (boven ' + v.t.toFixed(0) + ', links ' + v.l.toFixed(0) + ', rechts ' + v.r.toFixed(0) + ', onder ' + v.b.toFixed(0) + ' van ' + v.H + ')');
+    await p.keyboard.press('p'); await tot(() => andreS.anim === 'gvrij', 9000);
+  };
+  for (const face of kanten) for (const [i, an] of Object.keys(F).entries()){ await midden(face); await wacht(80); await slag(String(5 + i), an, face); }
+  for (const face of kanten) for (const [i, an] of Object.keys(F).entries()){ await midden(face); await wacht(80); await opFrame(String(5 + i), an, raak[an], '31_' + an + (face < 0 ? '_links' : '_rechts')); }
+  // slag4 vanuit de duw: 8 tijdens de duw, hij gaat op frame 19 over vanaf de plek van dat moment
+  for (const face of kanten){
+    await midden(face); await wacht(80); const x0 = (await st()).x;
+    await p.evaluate(() => { _log = []; }); await p.keyboard.press('2'); await wacht(300); await p.keyboard.press('8');
+    meld((await st()).anim === 'duw', 'duw en 8: de duw loopt eerst door');
+    await tot(() => andreS.anim === 'slag4', 5000); await tot(() => andreS.anim === 'gvrij', 9000);
+    const na = await st(), L = await p.evaluate(() => { const l = _log; _log = null; return l; });
+    const duw = L.filter(q => q.a === 'duw'), s4 = L.filter(q => q.a === 'slag4');
+    meld(s4.length > 0 && duw.at(-1).fr <= 19 && duw.at(-1).fr >= 17, 'duw en 8: over na frame ' + duw.at(-1).fr);
+    const wil = face * ((await p.evaluate(() => ANDRE.duw.ver + ANDRE.duw.glij)) * A - F.slag4.at(-1).rootX * k);
+    meld(Math.abs(na.x - x0 - wil) < 0.02 * A, 'duw en 8: de plek telt door (' + (na.x - x0).toFixed(1) + ' px, verwacht ' + wil.toFixed(1) + ')');
+    meld(na.face === -face, 'duw en 8: hij kijkt de andere kant op');
+  }
+  if (kanten.includes(-1)){                       // de rest hoeft maar een keer
+  await midden(-1); await opFrame('9', 'slag5', 28, '32_slag5_top');
+  await midden(-1); await p.keyboard.press('2'); await tot(() => andreS.fr >= 20, 5000); await p.keyboard.press('8'); await tot(() => andreS.anim !== 'duw', 5000);
+  meld((await st()).anim === 'gvrij' && (await st()).face === -1, 'duw en 8 na frame 19: er gebeurt niets');
+  // de muur: de klem van de arena blijft gelden
+  await p.evaluate(() => { const m = arnMaat(nowScale()); andreS.x = world = m.wx(m.M.poorten.l.binnen) + ARN.binnen * CHAR_H * nowScale() + 20; andreS.face = -1; }); await wacht(80);
+  await p.keyboard.press('7'); await tot(() => andreS.anim === 'gvrij', 9000); await wacht(80);
+  meld(await p.evaluate(() => { const m = arnMaat(nowScale()); return world >= m.wx(m.M.poorten.l.binnen) + ARN.binnen * CHAR_H * nowScale() - 1; }), 'tegen de muur: hij blijft in de arena');
+  // pauze, frame voor frame en het label
+  await midden(-1); await p.keyboard.press('9'); await wacht(300); await p.keyboard.press('p');
+  const f0 = (await st()).fr; for (let i = 0; i < 3; i++) await p.keyboard.press('.');
+  meld((await st()).fr === f0 + 3 && Math.abs((await st()).off - F.slag5[f0 + 3].rootX * k) < 0.5, 'slag5 frame voor frame, met de stap erbij'); await p.keyboard.press('p'); await tot(() => andreS.anim === 'gvrij', 9000);
+  // slag5 op de looprand: hij en zijn mace in beeld
+  await p.keyboard.down('w'); await tot(() => andreS.lucht && andreS.vy < 0, 5000); await p.keyboard.up('w'); await tot(() => !andreS.spr, 8000); await wacht(1200);
+  meld(await p.evaluate(() => ph / CHAR_H > 2), 'hij staat op de looprand');
+  await slag('9', 'slag5', -1, ' op de looprand');
+  await opFrame('9', 'slag5', 28, '33_slag5_looprand');
+  }
+  meld(await p.evaluate(() => filterTelMax === 0), 'geen trage filters (slow op nul)');
+  }
 });

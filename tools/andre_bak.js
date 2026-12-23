@@ -4,12 +4,15 @@
 //   node tools/andre_bak.js [uitmap]        bakt alle animaties (het lijf overal even groot, MAAT) en sprV (sprong met
 //                                           de wapens op de rug), standaard naar karakters/andre/; daar gaan ook `maat`,
 //                                           `kruin` en `voet` in andre.json mee
+//   node tools/andre_bak.js [uitmap] --alleen duw,hit    alleen deze animaties
 // Uitleg: notities/andre.md, "Opnieuw bakken".
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), LAGEN = path.join(ROOT, 'karakters/andre/bron/lagen');
-const ALLEEN = process.argv[3] ? process.argv[3].split(',') : null;
-const UIT = process.argv[2] && !['controle', '-'].includes(process.argv[2]) ? process.argv[2] : path.join(ROOT, 'karakters/andre');
+const los = process.argv[2] === '--alleen' ? 2 : 3;   // zonder uitmap mag --alleen vooraan staan
+const lijst = process.argv[los] === '--alleen' ? process.argv[los + 1] : process.argv[3];
+const ALLEEN = lijst ? lijst.split(',') : null;
+const UIT = process.argv[2] && !['controle', '-', '--alleen'].includes(process.argv[2]) ? process.argv[2] : path.join(ROOT, 'karakters/andre');
 // Grok tekende het lijf niet in elke clip even groot. MAAT: zoveel keer groter bakken, per animatie of per frame, zodat hoofd
 // en lijf overal zo groot zijn als in idle (de maat, 1). Gemeten aan het hoofd in elk los lijfframe (22-12-2026); bij sprO, het
 // begin van pak en het eind van duw telt de lengte van het lijf mee. Schild en mace houden hun eigen maat.
@@ -36,6 +39,13 @@ const VAKKEN = {
   slag1: [-132, -76, 806, 550], slag2: [-180, -228, 718, 698], slag3: [-180, -76, 926, 546], slag4: [-138, -84, 808, 558], slag5: [-158, -274, 794, 756]
 };
 const vak = a => VAKKEN[a] || VAK;
+// KLEUR: Grok tekende de clips van de schildduw met een paarse cape, een roze broek en een te rode huid. Alleen het lijf gaat
+// terug naar de kleuren van de vechthouding; schild, mace en schouderstuk zijn losse lagen en blijven zoals ze zijn. Per
+// kanaal (r, g, b): zoveel keer r, g en b plus een vaste waarde (0 tot 1), gepast op duw_00 tegen gvrij_00, dezelfde pose.
+const KLEUR = { duw: [[0.758, 0.519, -0.285, 0.037], [0.036, 0.775, 0.168, 0.037], [-0.235, 0.661, 0.52, 0.037]] };
+// GELIJK: Grok legde in duw_07 een rode gloed over zijn gezicht en arm; dat frame krijgt het beeld van duw_06 (bijna dezelfde pose)
+const GELIJK = { duw: { 7: 6 } };
+const bronVan = (a, i) => GELIJK[a] && GELIJK[a][i] != null ? GELIJK[a][i] : i;
 const maat = (a, i) => Array.isArray(MAAT[a]) ? MAAT[a][i] : MAAT[a] || 1;
 // sprV: bron en frame van het lijf; leun: hoeveel graden de romp voorover leunt (de wapens op de rug draaien mee);
 // baard: de sliert zoveel px verschoven tot onder de kin en leer: een eigen vlak voor het borststuk (px in het gebakken
@@ -80,6 +90,11 @@ const srv = http.createServer((q, r) => {
         const k = wat.groot, im = await laad(f.src), c = document.createElement('canvas'), M = 130; c.width = W + 2 * M; c.height = H + 2 * M;
         const x = c.getContext('2d'), [ax, gy] = wat.om; x.imageSmoothingQuality = 'high';
         x.translate(ax + M, gy + M); x.scale(k, k); x.drawImage(im, -ax, -gy, W, H);
+        if (wat.kleur){
+          const vak = x.getImageData(0, 0, c.width, c.height), q = vak.data, K = wat.kleur;
+          for (let j = 0; j < q.length; j += 4) if (q[j + 3]){ const R = q[j], G = q[j + 1], B = q[j + 2]; for (let n = 0; n < 3; n++) q[j + n] = K[n][0] * R + K[n][1] * G + K[n][2] * B + K[n][3] * 255; }
+          x.putImageData(vak, 0, 0);
+        }
         const src = 'groot:' + a + i; IMGS[src] = await createImageBitmap(c); IMGS[src].marge = M; IMGS[src].complete = true; IMGS[src].naturalWidth = W; F = { ...f, src };
         const sx = v => (ax + (v * W - ax) * k) / W, sy = v => (gy + (v * H - gy) * k) / H, pt = q => [sx(q[0]), sy(q[1])];
         for (const id in fr.L){ const L = fr.L[id]; if (!L.on) continue;
@@ -121,7 +136,7 @@ const srv = http.createServer((q, r) => {
   const om = (a, i) => { const f = D.anims[a].frames[i]; return f.kruin ? [f.kruin[0] - D.ax + 270, f.kruin[1] - D.ground + 462] : [270, 462]; };
   const pad2 = n => String(n).padStart(2, '0');
   if (process.argv[2] === 'controle'){
-    for (const [a, i, wat] of [['renA', 0], ['renA', 5], ['sprA', 9], ['sprH', 4], ['idle', 0], ['ren', 3], ['duw', 12]].map(q => [...q, { groot: maat(...q), om: om(...q) }])){
+    for (const [a, i, wat] of [['renA', 0], ['renA', 5], ['sprA', 9], ['sprH', 4], ['idle', 0], ['ren', 3], ['duw', 12]].map(q => [...q, { groot: maat(...q), om: om(...q), kleur: KLEUR[q[0]] }])){
       const nieuw = (await bak(a, i, wat)).toString('base64'), oud = fs.readFileSync(path.join(ROOT, 'karakters/andre', a, a + '_' + pad2(i) + '.png')).toString('base64');
       const v = await p.evaluate(async ([A, B]) => {
         const px = async s => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
@@ -132,15 +147,15 @@ const srv = http.createServer((q, r) => {
   } else {
     const schrijf = (a, i, d) => { fs.mkdirSync(path.join(UIT, a), { recursive: true }); fs.writeFileSync(path.join(UIT, a, a + '_' + pad2(i) + '.png'), d); };
     const werk = [];
-    for (const a in stand) for (let i = 0; i < stand[a].length; i++) werk.push([a, i, a, i, { groot: maat(a, i), om: om(a, i) }]);
+    for (const a in stand) for (let i = 0; i < stand[a].length; i++) { const j = bronVan(a, i); werk.push([a, i, a, j, { groot: maat(a, j), om: om(a, j), kleur: KLEUR[a] }]); }
     SPRV.forEach((v, i) => werk.push(['sprV', i, v.a, v.i, { groot: maat(v.a, v.i), om: om('sprV', i), rug: v.leun, baard: v.baard, leer: v.leer }]));
-    if (ALLEEN) for (let i = werk.length; i--;) if (!ALLEEN.includes(werk[i][0])) werk.splice(i, 1);
+    if (ALLEEN) werk.splice(0, werk.length, ...werk.filter(w => ALLEEN.includes(w[0])));
     const n = werk.length, paginas = [p, await opzet(), await opzet()];
     await Promise.all(paginas.map(async q => { for (let w; (w = werk.shift());) schrijf(w[0], w[1], await bak(w[2], w[3], w[4], q)); }));
     // andre.json: het vak, en waar het lijf staat, van de vorige bak naar deze (nog een keer draaien verandert niets)
     const nx = 270 - VAK[0], ng = 462 - VAK[1], dx = nx - D.ax, dy = ng - D.ground;
     for (const a in D.anims) D.anims[a].frames.forEach((f, i) => {
-      const k = a === 'sprV' ? maat(SPRV[i].a, SPRV[i].i) : maat(a, i), q = k / (f.maat || 1);
+      const k = a === 'sprV' ? maat(SPRV[i].a, SPRV[i].i) : maat(a, bronVan(a, i)), q = k / (f.maat || 1);
       if (f.kruin){ f.voet = Math.round(f.kruin[1] + (f.voet - f.kruin[1]) * q) + dy; f.kruin = [f.kruin[0] + dx, f.kruin[1] + dy]; }
       if (k !== 1) f.maat = k; else delete f.maat;
     });

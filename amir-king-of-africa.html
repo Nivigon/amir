@@ -10846,7 +10846,7 @@ const TEST_112 = {
   name: 'Test 112: Andre in the Arena',
   tint: 'wit',
   lagen: 'stad_dag',
-  start: -2600,                                     // arnKlem zet hem midden op de arenavloer (andre: 'vast')
+  start: -300,                                      // zoals Stad 19: de rand (rand) ligt vlak achter de start, dus rechts van de arena; arnKlem zet hem in het midden (andre: 'vast')
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
   vredig: true, geenEinde: true, dakRand: true, wapenKeuze: false,
   andre: 'vast',                                    // je speelt Andre vanaf het begin, met de legenda (ANDRE)
@@ -13621,6 +13621,7 @@ function updateCamera(dt, scale){
   }
   let target = ((klimt ? Math.max(0, vloer * scale * vz - klimLift) : 0) + camDiep * scale * vz)
                  + bavKijk(scale) - straatPadZak(scale, vz);   // bij een pad van een knooppunt zakt hij iets: je ziet het pad
+  target = Math.max(target, andreKijk(scale * vz));   // slag5 van Andre: hij en zijn mace blijven in beeld
   const zak = arnZak(vz);                            // de arena: nooit hoger dan de vloer tot de onderrand van het scherm
   if (zak){ target = Math.max(target, zak); camY = Math.max(camY, zak); }
   else if (arnZakNu) camY = target;                  // de arena uit (Co-op, in het zwart): meteen terug, niet glijden
@@ -58612,8 +58613,8 @@ const ANDRE = {
   dir: 'karakters/andre/',
   tall: 1.56,           // zo hoog als Amir keer dit, van zool tot kruin: een baas (Tom, 22-12-2026; eerst 1,2)
   fig: 410,             // zool tot kruin in de frames (idle_00: voeten op ground 604, kruin rond 194); het lijf is in elke animatie even groot (MAAT in tools/andre_bak.js)
-  v: { loop: 1.235, ren: 3.12, renA: 2.86, lucht: 2.08 },   // looptempo in Amir per seconde (lucht: sturen tijdens een sprong)
-  g: 7.5,               // zwaartekracht van de sprong, Amir per s^2
+  v: { loop: 1.235, ren: 3.12, renA: 2.86, lucht: 2.86 },   // looptempo in Amir per seconde (lucht: sturen tijdens een sprong, even hard als renA)
+  g: 14,                // zwaartekracht van de sprong, Amir per s^2 (Amir zelf heeft 9,6; Andre is groter en zwaar, met 7,5 zweefde hij)
   // hoe hoog de sprong gaat, in Amir: een tik (laag), vastgehouden maar losgelaten bij het loskomen (hoog), en vastgehouden
   // tot de top (max): vanaf de arenavloer net op de looprand (2,23)
   hoog: { laag: 0.6, hoog: 1.1, max: 2.45 },
@@ -58622,42 +58623,65 @@ const ANDRE = {
   // sprong), diep: verder inzakken voor de hoge, uit: strekken tot hij loskomt. op en neer: de lucht, zonder ms, want de
   // boog bepaalt het beeld (neer begint op `top` van de vlucht). Landen: licht (laag, of als je doorloopt), of zwaar (hoog
   // en stil: de baaslanding op het schild). wapens: in de hand; rug: buiten gevecht, de wapens blijven op de rug (sprV)
-  tik: 170, top: 0.58, kruin: 191, laag: 0.25,   // kruin: de kruin in de lucht (framepixels); laag: tot deze hoogte (Amir) schuift het beeld van voeten naar kruin
+  tik: 150, top: 0.58, kruin: 191, laag: 0.25,   // kruin: de kruin in de lucht (framepixels); laag: tot deze hoogte (Amir) schuift het beeld van voeten naar kruin
   sprong: {
     wapens: {
-      in: [['sprH', 1, 50], ['sprH', 2, 60], ['sprH', 3, 60]], diep: [['sprH', 4, 70], ['sprH', 5, 60], ['sprH', 6, 60]],
-      uit: [['sprH', 7, 35], ['sprH', 8, 35], ['sprH', 9, 35]],
+      in: [['sprH', 1, 45], ['sprH', 2, 50], ['sprH', 3, 55]], diep: [['sprH', 4, 20], ['sprH', 5, 20], ['sprH', 6, 20]],
+      uit: [['sprH', 7, 15], ['sprH', 8, 15], ['sprH', 9, 15]],
       op: [['sprA', 7], ['sprA', 8], ['sprA', 9], ['sprA', 10], ['sprA', 11], ['sprA', 12], ['sprA', 13], ['sprA', 14]],
       neer: [['sprL', 0], ['sprL', 1], ['sprL', 2], ['sprL', 3], ['sprL', 4], ['sprL', 5]],
-      licht: [['sprL', 6, 50], ['sprO', 4, 60], ['sprO', 6, 60], ['sprO', 8, 60], ['sprO', 10, 60]],
-      zwaar: [['sprL', 6, 45], ['sprL', 7, 50], ['sprL', 8, 70], ['sprL', 9, 90], ['sprL', 10, 160], ['sprO', 0, 60], ['sprO', 1, 50],
-        ['sprO', 2, 50], ['sprO', 3, 50], ['sprO', 5, 50], ['sprO', 7, 50], ['sprO', 9, 50], ['sprO', 11, 50]]
+      licht: [['sprL', 6, 35], ['sprO', 4, 35], ['sprO', 6, 35], ['sprO', 8, 35], ['sprO', 10, 35]],
+      zwaar: [['sprL', 6, 35], ['sprL', 7, 35], ['sprL', 8, 45], ['sprL', 9, 60], ['sprL', 10, 110], ['sprO', 0, 40], ['sprO', 1, 25],
+        ['sprO', 2, 25], ['sprO', 3, 25], ['sprO', 5, 25], ['sprO', 7, 25], ['sprO', 9, 25], ['sprO', 11, 25]]
     },
     rug: {
-      in: [['sprV', 0, 50], ['sprV', 1, 120]], diep: [['sprV', 2, 190]], uit: [['sprV', 3, 35], ['sprV', 4, 35], ['sprV', 5, 35]],
+      in: [['sprV', 0, 50], ['sprV', 1, 100]], diep: [['sprV', 2, 60]], uit: [['sprV', 3, 15], ['sprV', 4, 15], ['sprV', 5, 15]],
       op: [['sprV', 6], ['sprV', 7], ['sprV', 8], ['sprV', 9], ['sprV', 10], ['sprV', 11]],
       neer: [['sprV', 10], ['sprV', 9], ['sprV', 8], ['sprV', 7], ['sprV', 6]],
-      licht: [['sprV', 4, 35], ['sprV', 3, 50], ['sprV', 1, 60], ['sprV', 0, 60]],
-      zwaar: [['sprV', 4, 30], ['sprV', 3, 40], ['sprV', 2, 110], ['sprV', 1, 60], ['sprV', 0, 70]]
+      licht: [['sprV', 4, 25], ['sprV', 3, 35], ['sprV', 1, 45], ['sprV', 0, 45]],
+      zwaar: [['sprV', 4, 25], ['sprV', 3, 30], ['sprV', 2, 80], ['sprV', 1, 45], ['sprV', 0, 50]]
     }
   },
+  // de schildduw (2): inzakken, dan een lage sprong vooruit (van frame `los` tot `land`: `ver` Amir, `hoog` op de top), en
+  // daarna schiet hij nog `glij` Amir door terwijl hij afremt, tot frame `stil`. De tijden zijn de ms in andre.json; de plek
+  // loopt vloeiend mee op die klok (andreDuwStand). spoor: om de zoveel s stof uit zijn voeten zolang hij glijdt; voet: waar
+  // de voorste en de achterste voet staan, in Amir voor en achter het anker
+  // draai: op dit frame gaat de duw over in `slag4` als je tijdens de duw op 8 drukte
+  duw: { los: 8, land: 14, stil: 20, ver: 2.2, hoog: 0.22, glij: 0.9, spoor: 0.025, voet: [0.6, -0.75], draai: 19 },
+  // de mace-slagen (5 tot en met 9): vaste animaties met hun eigen vak in andre.json. De stap (`rootX`) en de hoogte (`liftY`)
+  // staan per frame in de data (andreSlagStand). Ze laden na de rest, op de achtergrond (andreBijLaad)
+  slagen: ['slag1', 'slag2', 'slag3', 'slag4', 'slag5'],
+  lift: 1,              // de sprong van slag5: zoveel keer `liftY` (1 is 316 framepixels, 1,2 Amir)
+  // de camera kijkt bij slag5 mee omhoog: top is de punt van de mace boven zijn voeten (framepixels), rand de ruimte tot de
+  // bovenrand (deel van het scherm), hoog: de grootste liftY, tot: na dit frame zakt de camera weer
+  kijk: { top: 731, hoog: 316, rand: 0.05, tot: 30 },
+  bijladen: 8,          // zoveel frames van de slagen tegelijk onderweg
   tempos: [0.25, 0.5, 0.75, 1, 1.5, 2],
   lussen: ['idle', 'loop', 'ren', 'gvrij', 'renA'],
-  // op welk frame er iets klinkt (andreTik): stap = een voet komt neer [geluid, volume, wolkjes stof]
+  // op welk frame er iets klinkt (andreTik): stap = een voet komt neer [geluid, volume, wolkjes stof, waar die voet staat in
+  // framepixels voor het anker (min is erachter)]. plof: de zware landing, met stof naar twee kanten (andreStofLand)
   tik_op: {
     loop: { 5: ['stap', 0.3, 0], 14: ['stap', 0.3, 0] },
     ren: { 6: ['stap', 0.5, 3], 14: ['stap', 0.5, 3] },
     renA: { 5: ['stap', 0.55, 3], 11: ['stap', 0.55, 3] },
     pak: { 3: ['stap', 0.25, 0], 13: ['zwiep', 0.15, 0], 16: ['hout', 0.2, 0] },
     hit: { 1: ['hout', 0.6, 2] },
-    duw: { 7: ['zwiep', 0.45, 3], 14: ['slip', 0.35, 6] },
+    duw: { 8: ['zwiep', 0.5, 0], 14: ['slip', 0.5, 0] },   // het stof van de duw: andreDuwTik en andreDuwSpoor
     bangB: { 10: ['hout', 0.6, 0], 14: ['hout', 0.7, 0] },
-    brul: { 4: ['zwiep', 0.2, 0] },
-    sprL: { 8: ['hout', 0.45, 3] }                 // de baaslanding: het schild slaat plat op de grond
+    brul: { 4: ['zwiep', 0.2, 0], 5: ['kreet', 1, 0] },   // 5: zijn mond gaat open
+    sprL: { 8: ['hout', 0.45, 3] },                // de baaslanding: het schild slaat plat op de grond
+    // de slagen: de zwiep (piek na 0,06 s) begint een of twee frames voor de mace op volle vaart is
+    slag1: { 3: ['stap', 0.5, 3, 235], 13: ['zwiep', 0.6, 0], 18: ['stap', 0.5, 4, 200], 30: ['stap', 0.3, 1, -65] },
+    slag2: { 4: ['stap', 0.4, 2, 180], 12: ['zwiep', 0.6, 0], 13: ['stap', 0.6, 5, 165], 21: ['stap', 0.35, 2, -30] },
+    slag3: { 5: ['stap', 0.35, 2, 160], 11: ['zwiep', 0.6, 0], 22: ['zwiep', 0.6, 0], 30: ['stap', 0.6, 5, 240], 47: ['stap', 0.3, 1, 15] },
+    slag4: { 4: ['zwiep', 0.45, 0], 6: ['stap', 0.4, 3, -185], 11: ['zwiep', 0.6, 0], 30: ['stap', 0.35, 2, 25], 34: ['stap', 0.35, 2, 130] },
+    slag5: { 3: ['stap', 0.5, 3, 235], 15: ['zwiep', 0.6, 0], 21: ['stap', 0.6, 6, -10], 35: ['plof'], 46: ['stap', 0.3, 1, -65] }
   },
   // losse voetstappen uit de renlus van Amir (sounds/amirren.mp3): [begin in s, piek]; iets lager gespeeld, hij is zwaarder
   stappen: { bij: [[1.65, 0.63], [2.47, 0.71], [2.74, 0.71], [2.985, 0.94]], duur: 0.21, toon: 0.88, piek: 0.7 },
   stof: { r: 32, a: 1, kleur: 'rgba(140,102,64,' },
+  // de strijdkreet: de brul van Reinier (sounds/rei_brul.mp3) lager en trager afgespeeld (toon), met zijn dreun eronder
+  kreet: { toon: 0.75, dreun: 0.6 },
   land: { licht: [0.3, 8], zwaar: [0.6, 16], van: 0.12, schok: 0.14 }   // de plof (sounds/bavland.mp3, vanaf `van` s): [volume, wolkjes]
 };
 let andreData = null, andreJsonBezig = false, andreImgs = null, andreAan = false, andreS = null, andreKnop = null;
@@ -58677,18 +58701,42 @@ function andreLaadLevel(lv){
 function andreLaad(){
   if (andreImgs || !andreData) return;
   laadNodig('andre');
-  andreImgs = {}; andreSndLaad();
-  for (const k in andreData.anims) andreImgs[k] = andreData.anims[k].frames.map((_, i) => loadAny([ANDRE.dir + k + '/' + k + '_' + pad2(i) + '.png']));
+  andreImgs = {}; andreBij = null; andreSndLaad();
+  for (const k in andreData.anims) if (!ANDRE.slagen.includes(k)) andreImgs[k] = andreData.anims[k].frames.map((_, i) => andreFrameLaad(k, i));
+}
+function andreFrameLaad(k, i){ return loadAny([ANDRE.dir + k + '/' + k + '_' + pad2(i) + '.png']); }
+// de slagen (30 MB, net zoveel als al het andere samen) pas als de rest er is en het spel loopt, een paar tegelijk, zodat de
+// laadpoort er niet op wacht. Een toets werkt zodra al zijn frames binnen en uitgepakt zijn
+let andreBij = null;                              // { rij: nog te vragen [animatie, frame], open: onderweg, n: alles samen, klaar: Set }
+function andreBijLaad(){
+  if (!andreImgs || laadWacht || andreBij && !andreBij.rij.length && !andreBij.open.length) return;
+  if (!andreBij){
+    if (andreKlaar() < 1) return;
+    andreBij = { rij: [], open: [], n: 0, klaar: new Set() };
+    for (const k of ANDRE.slagen) if (andreData.anims[k]){ andreImgs[k] = []; andreFrames(k).forEach((_, i) => andreBij.rij.push([k, i])); }
+    andreBij.n = andreBij.rij.length;
+  }
+  const B = andreBij;
+  B.open = B.open.filter(([, im]) => laadOpen.has(im) || !im.complete);
+  while (B.rij.length && B.open.length < ANDRE.bijladen){ const [k, i] = B.rij.shift(); B.open.push([k, andreImgs[k][i] = andreFrameLaad(k, i)]); }
+  for (const k of ANDRE.slagen) if (andreImgs[k] && !B.klaar.has(k) && !B.rij.some(q => q[0] === k) && !B.open.some(q => q[0] === k)) B.klaar.add(k);
+}
+function andreBijDeel(){ return andreBij ? 1 - (andreBij.rij.length + andreBij.open.length) / Math.max(1, andreBij.n) : 0; }
+function andreSlagMag(k){                         // is deze slag binnen? Zo niet, dan zegt een regel hoe ver het is
+  if (!ANDRE.slagen.includes(k) || andreBij && andreBij.klaar.has(k)) return true;
+  flashHint('Mace moves loading ' + Math.round(andreBijDeel() * 100) + '%'); return false;
 }
 // de geluiden, allemaal bestaande: de stappen uit de renlus van Amir, de plof van de baviaan, hout, een zwiep en een slip
 let andreSnd = null, andreStapZak = [];
 function andreSndLaad(){
   if (andreSnd) return;
   andreSnd = { stap: reinaHoog(banStemmen('sounds/amirren.mp3', 4), ANDRE.stappen.toon), land: banStemmen('sounds/bavland.mp3', 2),
-               hout: banStemmen('sounds/houtraak.mp3', 2), zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), slip: banStemmen('sounds/murc_slip.mp3', 1) };
+               hout: banStemmen('sounds/houtraak.mp3', 2), zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), slip: banStemmen('sounds/murc_slip.mp3', 1),
+               kreet: reinaHoog(banStemmen('sounds/rei_brul.mp3', 1), ANDRE.kreet.toon), dreun: banStemmen('sounds/rei_dreun.mp3', 1) };
 }
 function andreKlink(k, vol){
   if (!wantSound || !andreSnd) return;
+  if (k === 'kreet') banStemSpeel(andreSnd.dreun, vol * ANDRE.kreet.dreun);
   if (k !== 'stap' && k !== 'land'){ banStemSpeel(andreSnd[k], vol); return; }
   const st = andreSnd[k], a = st.pool[st.beurt++ % st.pool.length], P = ANDRE.stappen;
   let van = ANDRE.land.van;
@@ -58713,14 +58761,18 @@ function andreStof(wx, n, vx, maat){
 // een frame verder: klinkt er iets, en stuift er iets op (alleen voor een frame dat net begint)
 function andreTik(){
   const s = andreS, t = ANDRE.tik_op[s.anim], b = t && t[s.fr];
+  andreOffZet(nowScale());                        // waar hij op dit frame staat, voor het stof
+  if (s.anim === 'duw') andreDuwTik();
   if (!b) return;
+  if (b[0] === 'plof'){ andreStofLand(true); return; }
   andreKlink(b[0], b[1]);
-  if (b[2]) andreStof(s.x + s.off + s.face * CHAR_H * nowScale() * ANDRE.tall * 0.08, b[2], -s.face * 50, 0.6);
+  const voor = b[3] != null ? b[3] / ANDRE.fig : 0.08;
+  if (b[2]) andreStof(s.x + s.off + s.face * CHAR_H * nowScale() * ANDRE.tall * voor, b[2], -s.face * 50, 0.6);
 }
 // loskomen: een stap en een beetje stof; neerkomen: een plof en stof naar twee kanten, zwaarder na de hoge sprong uit stand
 function andreStofLos(){ andreKlink('stap', 0.6); andreStof(andreS.x, 4, 0, 0.7); }
 function andreStofLand(zwaar){
-  const L = ANDRE.land, b = zwaar ? L.zwaar : L.licht, x = andreS.x, d = CHAR_H * nowScale() * ANDRE.tall * 0.17, n = Math.ceil(b[1] / 2);
+  const L = ANDRE.land, b = zwaar ? L.zwaar : L.licht, x = andreS.x + andreS.off, d = CHAR_H * nowScale() * ANDRE.tall * 0.17, n = Math.ceil(b[1] / 2);
   andreKlink('land', b[0]);
   for (const k of [-1, 1]){
     andreStof(x + k * d, n, k * (zwaar ? 260 : 170), zwaar ? 1.25 : 0.9);
@@ -58728,11 +58780,11 @@ function andreStofLand(zwaar){
   }
   if (zwaar) shake = Math.max(shake, L.schok);
 }
-function andreVrij(){ andreImgs = null; andreAan = false; andreS = null; }   // laadVrij: niet meer nodig na het level
+function andreVrij(){ andreImgs = andreBij = null; andreAan = false; andreS = null; }   // laadVrij: niet meer nodig na het level
 function andreKlaar(){
   if (!andreImgs) return 0;
   let n = 0, t = 0;
-  for (const k in andreImgs) for (const im of andreImgs[k]){ t++; if (imgReady(im) || (im.complete && !im.naturalWidth)) n++; }
+  for (const k in andreImgs) if (!ANDRE.slagen.includes(k)) for (const im of andreImgs[k]){ t++; if (imgReady(im) || (im.complete && !im.naturalWidth)) n++; }
   return t ? n / t : 0;
 }
 // de knop linksboven: kiezen tussen Andre en Amir
@@ -58759,6 +58811,7 @@ const ANDRE_LEGENDA = [
   ['\u2190 \u2192', 'walk (Shift: run)'],
   ['Q', 'draw / sheathe weapons'],
   ['1', 'hit'], ['2', 'shield bash'], ['3', 'shield bang'], ['4', 'war cry'],
+  ['5', 'back swing'], ['6', 'overhead smash'], ['7', 'backhand'], ['8', 'turning strike (or during 2)'], ['9', 'jumping uppercut'],
   ['W', 'jump (hold longer: higher)'], ['S S', 'drop through a ledge'],
   ['P', 'pause'], ['.', 'next frame (paused)'],
   ['[  ]', 'slower / faster'], ['H', 'animation label']
@@ -58779,7 +58832,7 @@ function andreLegendaZet(){
   }
   andreLegenda.style.display = zien ? '' : 'none';
   const el = document.getElementById('andrelegtempo');
-  if (zien && el){ const t = andreS ? 'speed ' + ANDRE.tempos[andreS.tempo] + 'x' + (andreS.pauze ? ', paused' : '') : 'loading...'; if (el.textContent !== t) el.textContent = t; }
+  if (zien && el){ const t = andreS ? 'speed ' + ANDRE.tempos[andreS.tempo] + 'x' + (andreS.pauze ? ', paused' : '') + (andreBijDeel() < 1 ? ', mace moves ' + Math.round(andreBijDeel() * 100) + '%' : '') : 'loading...'; if (el.textContent !== t) el.textContent = t; }
 }
 function andreWissel(){
   if (!andreLevel()) return;
@@ -58791,25 +58844,31 @@ function andreWissel(){
 }
 function andreBouw(){
   jump = null; fell = false;
-  andreS = { lv: level, x: world, off: 0, face: facing < 0 ? -1 : 1, armed: false, anim: 'idle', fr: 0, t: 0, rev: false,
+  andreS = { lv: level, x: world, off: 0, cam: 0, hop: 0, straks: false, face: facing < 0 ? -1 : 1, armed: false, anim: 'idle', fr: 0, t: 0, rev: false,
              steun: ph, y: 0, vy: 0, lucht: false, vx: 0, spr: null, held: {}, pauze: false, tempo: 3, label: false };
 }
 function andreFrames(a){ return andreData.anims[a].frames; }
-function andreZet(a, rev = false){ const s = andreS; s.anim = a; s.rev = rev; s.fr = rev ? andreFrames(a).length - 1 : 0; s.t = 0; }
+function andreZet(a, rev = false){ const s = andreS; s.anim = a; s.rev = rev; s.fr = rev ? andreFrames(a).length - 1 : 0; s.t = 0; s.straks = false; }
 function andreLus(){ return ANDRE.lussen.includes(andreS.anim); }
 // een frame verder; aan het eind van een animatie de overgang
 function andreVolgende(){
   const s = andreS, F = andreFrames(s.anim), n = F.length;
   if (s.rev){ if (s.fr > 0){ s.fr--; andreTik(); return; } }
-  else if (s.fr < n - 1){ s.fr++; andreTik(); return; }
+  else if (s.fr < n - 1){ s.fr++; andreTik(); andreDraai(); return; }
   if (andreLus()){ s.fr = 0; return; }
   andreKlaarMet(s.anim);
 }
 function andreKlaarMet(a){
   const s = andreS;
   if (a === 'pak'){ s.armed = !s.rev; andreZet(s.armed ? 'gvrij' : 'idle'); return; }
-  if (a === 'duw'){ s.x += s.off; s.off = 0; }   // de duw is af: de verschuiving hoort nu bij zijn plek
+  andreOffVast();                                // de duw of een slag is af: de verschuiving hoort nu bij zijn plek
+  if (a === 'slag4') s.face = -s.face;           // het laatste frame is de gespiegelde vechthouding
   s.armed = true; andreZet('gvrij');              // na elke actie de vechthouding
+}
+// druk je tijdens de duw op 8 (straks), dan gaat hij op ANDRE.duw.draai over in slag4, vanaf de plek waar hij dan staat
+function andreDraai(){
+  const s = andreS;
+  if (s.anim === 'duw' && s.straks && s.fr >= ANDRE.duw.draai){ andreOffVast(); andreZet('slag4'); }
 }
 // de sprong (ANDRE.sprong): af (inzakken en strekken op de grond), lucht (de boog kiest het beeld) en land. `spr` is de
 // sprong die loopt, `lijst` de beelden van de fase; `anim` en `fr` volgen, zodat tekenen en het label gewoon werken
@@ -58824,7 +58883,8 @@ function andreLos(v){
 }
 function andreVal(){
   const s = andreS;
-  s.x += s.off; s.off = 0;                         // midden in de duw van de rand: de verschuiving hoort bij zijn plek
+  // cam, niet off: de vloer is op die plek gezocht (world), en met off landde hij weer op de rand waar hij net vanaf stapte
+  s.x += s.cam; s.off = s.cam = 0; s.hop = 0;      // midden in de duw of een slag van de rand: de verschuiving hoort bij zijn plek
   andreSpring(); andreLos(0);
 }
 // de vloer onder zijn voeten, in dezelfde eenheden als `ph`: de grond, de looprand of een richel, net als bij Amir
@@ -58885,23 +58945,75 @@ function andreSprOff(){
   const x = s.anim === 'sprL' ? (andreFrames('sprA')[14].kruin[0] - andreFrames('sprL')[0].kruin[0]) * (1 - s.fr / 6) : 0;
   return [x, v + (k - v) * w];
 }
-// de verschuiving van de schildduw: rootX is de afstand vanaf het begin, in framepixels (negatief is naar voren, links)
-function andreDuwOff(scale){
-  const s = andreS; if (s.anim !== 'duw') return 0;
-  const f = andreFrames('duw')[s.fr], k = CHAR_H * scale * ANDRE.tall / ANDRE.fig;
-  return (f.rootX || 0) * k * (s.face < 0 ? 1 : -1);
+// de schildduw (ANDRE.duw) op de klok van de frames: hoe ver hij is (x) en hoe hoog (y), in Amir, en of hij glijdt
+function andreDuwStand(){
+  const s = andreS, D = ANDRE.duw, F = andreFrames('duw');
+  if (s.anim !== 'duw' || s.fr < D.los) return { x: 0, y: 0, glijdt: false };
+  if (s.fr >= D.stil) return { x: D.ver + D.glij, y: 0, glijdt: false };
+  const lucht = s.fr < D.land, van = lucht ? D.los : D.land, tot = lucht ? D.land : D.stil;
+  let nu = Math.min(s.t, F[s.fr].ms), al = 0;
+  for (let i = van; i < tot; i++){ al += F[i].ms; if (i < s.fr) nu += F[i].ms; }
+  const u = nu / al;
+  return lucht ? { x: D.ver * u, y: D.hoog * 4 * u * (1 - u), glijdt: false }
+               : { x: D.ver + D.glij * (1 - Math.pow(1 - u, 3)), y: 0, glijdt: true };   // hard door, dan uitremmen
+}
+// een slag met `rootX` (de stap, min is naar voren) en `liftY` (de hoogte) per frame: hoe ver en hoe hoog, in Amir. Op de
+// grond staat hij stil zolang een frame staat, want de getekende voet staat ook stil: zo glijdt hij niet. De camera (cam) loopt
+// wel vloeiend naar het volgende frame, anders schokt de achtergrond. In de lucht loopt alles vloeiend
+function andreSlagStand(){
+  const s = andreS, F = andreFrames(s.anim), f = F[s.fr], g = F[s.fr + 1] || f, m = ANDRE.tall / ANDRE.fig;
+  if (f.rootX == null) return null;
+  const u = Math.min(1, s.t / (f.ms || 100)), tus = (a, b) => (a + (b - a) * u) * m, cam = -tus(f.rootX, g.rootX);
+  return { x: f.liftY ? cam : -f.rootX * m, cam, y: f.liftY ? tus(f.liftY, g.liftY) * ANDRE.lift : 0, glijdt: false };
+}
+function andreOffZet(scale){                     // de verschuiving in de wereld (off: Andre, cam: de camera), en hoe hoog hij springt
+  const s = andreS, q = andreSlagStand() || andreDuwStand(), k = s.face * CHAR_H * scale;
+  s.off = k * q.x; s.cam = q.cam == null ? s.off : k * q.cam; s.hop = q.y; return q;
+}
+function andreOffVast(){ const s = andreS; andreOffZet(nowScale()); s.x += s.off; s.off = s.cam = s.hop = 0; }   // de verschuiving wordt zijn plek
+// de camera bij slag5: zo hoog dat de punt van de mace op de top in beeld blijft, ook op de looprand (updateCamera). k: scherm-px per eenheid
+function andreKijk(k){
+  if (!andreAanNu() || andreS.anim !== 'slag5' || andreS.fr > ANDRE.kijk.tot) return -Infinity;
+  const K = ANDRE.kijk, top = (K.top + K.hoog * ANDRE.lift) * ANDRE.tall / ANDRE.fig * CHAR_H;
+  return (ph + top) * k + H * K.rand - (H * 0.82 + touchLift());
+}
+// het stof van de duw: een wolk naar achteren bij de afzet, een plof als hij neerkomt, en een spoor zolang hij doorglijdt
+function andreDuwTik(){
+  const s = andreS, D = ANDRE.duw, A = CHAR_H * nowScale();
+  if (s.fr !== D.los && s.fr !== D.land) return;
+  const los = s.fr === D.los, x = s.x + s.off + s.face * D.voet[los ? 1 : 0] * A;
+  s.spoorT = 0; andreKlink(los ? 'stap' : 'land', los ? 0.7 : 0.4);
+  andreStof(x, los ? 14 : 10, s.face * (los ? -240 : 180), los ? 1.5 : 1.25);
+  for (let i = 0; i < 12; i++) stofKorrel(x, ph, s.face * (los ? -1 : 1) * stofRnd(60, 260), stofRnd(50, 190));
+}
+function andreDuwSpoor(d, q, A){
+  const s = andreS, D = ANDRE.duw;
+  if (!q.glijdt) return;
+  s.spoorT = (s.spoorT || 0) + d;
+  const rest = (D.ver + D.glij - q.x) / D.glij;   // 1 als hij neerkomt, 0 als hij stilstaat: steeds minder stof
+  for (let i = 0; i < 8 && s.spoorT >= D.spoor; i++){
+    s.spoorT -= D.spoor;
+    if (rest < 0.03) continue;
+    for (const v of D.voet){
+      const x = s.x + s.off + s.face * v * A;
+      andreStof(x, 1, s.face * 90 * rest, 0.75 + 0.6 * rest);
+      stofKorrel(x, ph, s.face * stofRnd(40, 220) * rest, stofRnd(30, 120));
+    }
+  }
 }
 function andreStap(dt){
-  andreKnopZet(); arnBresKnopZet();
+  andreKnopZet(); arnBresKnopZet(); andreBijLaad();
   if (!(andreAan || andreVast()) || !andreLevel()){ if (andreS) andreS = null; return; }
   if (!andreS){ if (andreData && andreImgs && imgReady(andreImgs.idle[0]) && andreKlaar() >= 1) andreBouw(); else return; }
   const s = andreS, scale = nowScale(), A = CHAR_H * scale;
-  s.x = world - s.off;                            // de plek van Amir, met wat de arena of een muur er vorig beeld van maakte
-  if (s.pauze){ world = s.x + s.off; return; }
+  s.x = world - s.cam;                            // de plek van Amir, met wat de arena of een muur er vorig beeld van maakte
+  if (s.pauze){ world = s.x + s.cam; return; }
   const d = dt * ANDRE.tempos[s.tempo];
   if (!s.lucht && dt > 0){                         // op de grond: de vloer volgen, of van de rand vallen
     const v = andreSteun();
-    if (ph - v > 6) andreVal(); else { ph = v; s.steun = v; s.y = 0; }
+    if (ph - v <= 6){ ph = v; s.steun = v; s.y = 0; }
+    else if (s.hop > 0 && s.anim === 'slag5') s.steun = v;   // los van de grond in slag5: pas na de landing van de rand
+    else andreVal();
   }
   const links = !!s.held.l, rechts = !!s.held.r, dir = links === rechts ? 0 : links ? -1 : 1;
   // de keuze van de lus: lopen, rennen of staan, met of zonder wapens
@@ -58924,8 +59036,8 @@ function andreStap(dt){
     s.t -= ms; andreVolgende();
   }
   }
-  s.off = andreDuwOff(scale);
-  world = s.x + s.off; facing = s.face;          // Amir (onzichtbaar) en de camera volgen Andre
+  andreDuwSpoor(d, andreOffZet(scale), A);
+  world = s.x + s.cam; facing = s.face;          // Amir (onzichtbaar) en de camera volgen Andre
 }
 // de toetsen: in de capture-fase, voor de andere luisteraars, zodat Amir niets doet
 function andreToetsNaam(e){
@@ -58944,9 +59056,10 @@ function andreToets(e){
   if (e.repeat) return;
   const k = e.key.toLowerCase();
   if (k === 'p'){ s.pauze = !s.pauze; return; }
-  if (k === '.'){ if (s.pauze){ s.t = 0; if (s.spr) andreSprong(1 / 24, 0); else andreVolgende(); s.off = andreDuwOff(nowScale()); world = s.x + s.off; } return; }
+  if (k === '.'){ if (s.pauze){ s.t = 0; if (s.spr) andreSprong(1 / 24, 0); else andreVolgende(); andreOffZet(nowScale()); world = s.x + s.cam; } return; }
   if (k === '[' || k === ']'){ s.tempo = Math.max(0, Math.min(ANDRE.tempos.length - 1, s.tempo + (k === '[' ? -1 : 1))); flashHint('Andre ' + ANDRE.tempos[s.tempo] + 'x'); return; }
   if (k === 'h'){ s.label = !s.label; return; }
+  if (k === '8' && s.anim === 'duw' && !s.pauze && s.fr <= ANDRE.duw.draai && andreSlagMag('slag4')){ s.straks = true; andreDraai(); return; }
   if (s.pauze || !andreLus()) return;            // tijdens een actie, een sprong of de pauze geen nieuwe actie
   if (k === 'q'){ if (s.armed) andreZet('pak', true); else andreZet('pak'); return; }
   if (naam === 'spring'){ andreSpring(); return; }
@@ -58955,8 +59068,8 @@ function andreToets(e){
     return;
   }
   if (!s.armed) return;
-  const actie = { '1': 'hit', '2': 'duw', '3': 'bangB', '4': 'brul' }[k];
-  if (actie){ andreZet(actie); s.off = 0; }
+  const actie = { '1': 'hit', '2': 'duw', '3': 'bangB', '4': 'brul', '5': 'slag1', '6': 'slag2', '7': 'slag3', '8': 'slag4', '9': 'slag5' }[k];
+  if (actie && andreSlagMag(actie)){ andreZet(actie); s.off = s.cam = 0; }
 }
 addEventListener('keydown', andreToets, true);
 addEventListener('keyup', andreToets, true);
@@ -58968,13 +59081,13 @@ function andreTeken(groundY, scale, cx){
   let im = L && L[s.fr];
   if (!imgReady(im)) im = s.laatst; else s.laatst = im;   // nog niet binnen: het vorige frame laten staan
   if (!imgReady(im)) return;
-  const D = andreData, A = CHAR_H * scale, k = A * ANDRE.tall / ANDRE.fig;
+  const E = andreData.anims[s.anim], D = E.w ? E : andreData, A = CHAR_H * scale, k = A * ANDRE.tall / ANDRE.fig;   // D: het vak, bij de slagen een eigen vak
   const nx = cx + (s.x + s.off - world), vloer = groundY - s.steun * scale;   // vloer: waar de schaduw ligt; ph: zijn voeten
-  const voet = groundY - ph * scale;
+  const voet = groundY - (ph + (s.hop || 0) * CHAR_H) * scale;   // hop: de sprong van de schildduw en van slag5
   const so = andreSprOff();                      // in de lucht: het beeld op de boog leggen
   const lift = so ? -so[1] * k : 0, sx = so ? so[0] * k : 0;
   // de schaduw: een zachte vlek onder hem, kleiner en lichter in de lucht
-  const sk = Math.max(0.3, 1 - s.y * 0.8), sr = 0.33 * ANDRE.tall * A * sk;
+  const sk = Math.max(0.3, 1 - (s.y + (s.hop || 0)) * 0.8), sr = 0.33 * ANDRE.tall * A * sk;
   ctx.save(); ctx.globalAlpha *= 0.55 * sk;
   const sg = ctx.createRadialGradient(nx, vloer, 0, nx, vloer, sr);
   sg.addColorStop(0, 'rgba(25,14,6,0.75)'); sg.addColorStop(0.55, 'rgba(25,14,6,0.4)'); sg.addColorStop(1, 'rgba(25,14,6,0)');
@@ -58986,7 +59099,8 @@ function andreTeken(groundY, scale, cx){
   ctx.restore();
   if (s.label){
     const n = andreFrames(s.anim).length, txt = s.anim + (s.rev ? ' (rev)' : '') + '  ' + s.fr + '/' + (n - 1) + '  ' + (F.ms || 0) + ' ms' +
-      (F.rootX ? '  rootX ' + F.rootX : '') + (s.lucht ? '  y ' + s.y.toFixed(2) : '') + '  ' + ANDRE.tempos[s.tempo] + 'x' + (s.pauze ? '  PAUSED' : '');
+      (s.anim === 'duw' ? '  x ' + andreDuwStand().x.toFixed(2) : '') +
+      (F.rootX != null ? '  rootX ' + F.rootX : '') + (F.liftY != null ? '  liftY ' + F.liftY : '') + (s.lucht ? '  y ' + s.y.toFixed(2) : '') + '  ' + ANDRE.tempos[s.tempo] + 'x' + (s.pauze ? '  PAUSED' : '');
     ctx.save(); ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center';
     const ty = voet - lift - A * ANDRE.tall - 14, tw = ctx.measureText(txt).width + 12;
     ctx.fillStyle = 'rgba(20,14,8,0.75)'; ctx.fillRect(nx - tw / 2, ty - 15, tw, 20);
@@ -63647,10 +63761,12 @@ function valLand(diep){
 }
 
 // ---- Amir zegt er iets van als hij geraakt wordt --------------------------
-// Twee korte kreten, om en om. Ze mogen elkaar nooit overlappen en ook niet bij
+// Zes korte pijnscheuten en "Stop it", uit een knikkerzak: pas als ze allemaal geweest zijn,
+// begint hij opnieuw. Ze mogen elkaar nooit overlappen en ook niet bij
 // elke tik opnieuw klinken: na een kreet blijft hij langer stil dan het fragment
 // zelf duurt, anders praat hij de hele hyenaroedel door.
-const SFX_RAAK = [ { src: 'sounds/ahhit.mp3', vol: 0.9 }, { src: 'sounds/stopit.mp3', vol: 0.9 } ];
+const SFX_RAAK = ['ahhit', 'amirpijn1', 'amirpijn2', 'amirpijn3', 'amirpijn4', 'amirpijn5', 'stopit']
+  .map(n => ({ src: 'sounds/' + n + '.mp3', vol: 0.9 }));
 const raakSnd = SFX_RAAK.map(q => {
   const a = geluidAan(new Audio());
   a.onerror = () => console.warn('ontbreekt: ' + q.src);
@@ -63658,11 +63774,13 @@ const raakSnd = SFX_RAAK.map(q => {
   return a;
 });
 const RAAK_KOEL = 2.6;                             // zo lang blijft het stil na een kreet
-let raakKoel = 0, raakVorige = -1;
+let raakKoel = 0, raakVorige = -1, raakZak = [];
 function playRaak(){
   if (!wantSound || raakKoel > 0 || amirZwijg()) return;
-  let i = Math.floor(Math.random() * raakSnd.length);
-  if (i === raakVorige) i = (i + 1) % raakSnd.length;    // nooit twee keer dezelfde
+  if (!raakZak.length) raakZak = raakSnd.map((_, k) => k);
+  let g = Math.floor(Math.random() * raakZak.length);
+  if (raakZak[g] === raakVorige) g = (g + 1) % raakZak.length;   // ook over een nieuwe zak heen nooit twee keer dezelfde
+  const i = raakZak.splice(g, 1)[0];
   raakVorige = i; raakKoel = RAAK_KOEL;
   const a = raakSnd[i];
   try { a.currentTime = 0; } catch (e) {}
