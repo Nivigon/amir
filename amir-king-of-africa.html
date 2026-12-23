@@ -27356,6 +27356,7 @@ function zhGebruik(){
 // een revive met het hart begint (hier, of na het bericht 'zh' van een teamgenoot)
 function zhStart(x, h, voor, zelf){
   zhLaad();
+  if (!zelf) amirZeg('rafiki');                    // een teamgenoot haalt hem terug: "I got you, rafiki!"
   const vonken = [];
   for (let i = 0; i < 26; i++) vonken.push({ a: Math.random() * Math.PI * 2, r: 0.4 + Math.random() * 0.9, v: 0.4 + Math.random() * 0.7, o: Math.random() });
   zhLijst.push({ x, h, voor, zelf: !!zelf, t: 0, brul: false, op: false, vonken });
@@ -27651,6 +27652,7 @@ function bnGebruik(){
     pvpZend({ t: 'bn', voor, x: Math.round(world), h: Math.round(ph), f: facing, dir: bnNu.dir, kl: bnKleur });
   }
   atkFrame = -1; thr = null;
+  amirZeg('rafiki');                                                // "I got you, rafiki!"
   startGust(bnNu.dir);                                              // de wind steekt op, de kant op van de teamgenoot
   if (MUZIEK[muziekNu]){ clearTimeout(bg.dempT); sndRamp(bg, MUZIEK[muziekNu].vol * BN.muziekDemp, 0.6, false); }   // de muziek gaat zachter
   bnZoemStart();
@@ -27688,6 +27690,7 @@ function bnVan(m){
   const kl = Math.max(0, Math.min(BN.kleuren.length - 1, +m.kl || 0));
   if (m.zelf){ bnAnder.push({ p: m.p, voor: m.voor, zelf: true, z: 0, t: 0, x: +m.x || 0, h: +m.h || 0, f: +m.f || 0, tx: +m.tx || 0, th: +m.th || 0,
                               dir: +m.tx < +m.x ? -1 : 1, kl }); return; }
+  amirZeg('rafiki');
   bnAnder.push({ p: m.p, voor: m.voor, zelf: false, t: 0, x: +m.x || 0, h: +m.h || 0, f: +m.f || 0,
                  dir: +m.dir < 0 ? -1 : 1, kl, blaas: false, vlaag: false, gust: false, op: false });
 }
@@ -53894,7 +53897,7 @@ function islotSlangStap(e, dt, A, gezag){
     const nu = Math.floor((e.t - e.beetT0) / F.beetT * 8);
     if (nu >= F.beetFrame && !e.gebeten){
       e.gebeten = true; e.beten++;
-      if (gezag && e.doel && mpcLeeft(e.doel[1]) && Math.abs(e.doel[1].x - e.x) < F.reik * A * 1.6) islotRaak(e.doel[0], e.doel[1]);
+      if (gezag && e.doel && mpcLeeft(e.doel[1]) && Math.abs(e.doel[1].x - e.x) < F.reik * A * 1.6){ if (mpCoopAan()) mpcTrefStempel(e.doel[1], e.p); islotRaak(e.doel[0], e.doel[1]); }   // de kill is van wie de zak gooide
     }
     if (nu >= 8){ e.staat = 'jacht'; }
     return true;
@@ -54932,6 +54935,7 @@ function mkillKill(wie){
   mkWoordEl.className = 'mkwoord n' + g;
   void mkWoordEl.offsetWidth; mkWoordEl.classList.add('op');
   if (mkSnd && mkSnd[g]) banStemSpeel(mkSnd[g], MKILL.vol);
+  if (mkill.n === MKILL.kralen) amirZeg('komop');   // "Come on, then!", een keer per reeks
 }
 // een reeks is voorbij: in het rapport bij zijn grootte, en het snoer knapt
 function mkillAfsluit(){
@@ -56418,6 +56422,7 @@ function wardkGevolg(e){
   else if (e.soort === 'zwart'){
     if (!o.gif && WARDK.gif[e.k]){ o.gif = { t: 0.8, baas: false, eens: true }; gifVijanden.push({ s: o, soort: WARDK.gif[e.k] }); }
   } else {
+    if (mpCoopAan()) mpcTrefStempel(o, e.p);         // de kill is van wie het amulet draagt (mpcKillVan)
     if (gast){ o.tlogGp = e.p; o.tlogGt = performance.now(); mpcWisselIn(e.p); }   // met de stand van die gast, zoals zijn eigen treffer
     try { islotRaak(e.k, o, 'item.ward'); } finally { if (gast) mpcWisselUit(); }
   }
@@ -63803,9 +63808,24 @@ function baasBezig(){
   return false;
 }
 function amirZwijg(){ return praatBezig() || baasBezig() || mtPraatNu(); }
+// Twee zinnen op een moment: "Come on, then!" bij een Multi Kill (de vierde kill van een reeks, een keer per reeks) en "I got you,
+// rafiki!" als hij een teamgenoot terughaalt (het symbool, Silver Pride, de Bennu-veren). Die laatste hoort iedereen, ook de dode.
+// Ze zijn aangemeld als gesproken zin, dus zijn eigen kreten zwijgen zolang; wat hij al riep breekt hij ervoor af (amirZeg).
+const AMIR_ZEG = { komop: { wacht: 0.35, vol: 1 }, rafiki: { wacht: 0.15, vol: 1 } };
+const amirZegSnd = { komop: praatStem(banStemmen('sounds/comeonthen.mp3', 1)), rafiki: praatStem(banStemmen('sounds/igotyourafiki.mp3', 1)) };
+function amirZeg(k){
+  setTimeout(() => {
+    if (!wantSound || !running || (k === 'komop' ? dead || amirZwijg() : praatBezig())) return;   // een baas of een ander gaat voor
+    for (const a of raakSnd) a.pause();
+    rustSnd.pause(); voices.forEach(v => v.pause());
+    raakKoel = Math.max(raakKoel, 1.8);
+    banStemSpeel(amirZegSnd[k], AMIR_ZEG[k].vol);
+  }, AMIR_ZEG[k].wacht * 1000);
+}
 function stopRaak(){
   raakKoel = 0; raakVorige = -1;
   for (const a of raakSnd) a.pause();
+  for (const k in amirZegSnd) for (const a of amirZegSnd[k].pool) a.pause();
   rustSnd.pause();
 }
 
@@ -63824,6 +63844,7 @@ function vijandDood(baas, wie){
   if (sbArena) sbArenaKill();
   straatKill();                                    // de teller van een stadje met straten (zie "straten")                      // de teller van de arena-modus
   woedeVul(woedeWaarde('perKill'));                // elke kill vult de woedemeter (als je die hebt)
+  if (wie && mpCoopAan() && pvp.host) wie.mkDoor = mpcKillVan(wie);   // Co-op: van wie is deze kill (de multikill per speler, mpcKill)
   wardKill(wie);                                   // de teller van het amulet (WARD): voor tlogKill, die de stempels van een gast wist
   tlogKill(wie);                                   // de tester-logging: mijn kill, en waarmee (TLOG)
   mkillKill(wie);                                  // de multikill-reeks en het rapport (zie "multikill"), voor goudKill: die leest de toon
@@ -88192,7 +88213,7 @@ document.getElementById('thrust').addEventListener('error', () => console.warn('
 const voices = ['voice1','voice2','voice3','voice4','voice5','voice6','voice7'].map(id => document.getElementById(id));
 let kingTimer = null, kingStart = null, recent = [];
 function playKing(){
-  if (!wantSound) return;
+  if (!wantSound || Object.values(amirZegSnd).some(k => k.pool.some(a => !a.paused && !a.ended))) return;   // niet door zijn eigen zin heen (amirZeg)
   const pool = voices.map((_, k) => k).filter(k => recent.indexOf(k) === -1);
   const pick = pool.length ? pool : voices.map((_, k) => k);
   const i = pick[Math.floor(Math.random() * pick.length)];
@@ -104154,7 +104175,7 @@ const MP_COOP_LEVEL = (() => {
   lv.name = 'Co-op: The Dye Yard';
   lv.dakRand = true;                                  // het dak houdt binnen de muur op (stadDakRand)
   lv.stof = true; lv.rugMax = 1;                      // stof in de ogen, en 1 speer in de hand plus 1 op de rug
-  lv.multikill = false; lv.rapport = false;           // de reeks en het eindscherm zijn hier van het team (MPC.reeks)
+  lv.multikill = false; lv.rapport = false;           // de reeks telt hier de host, per speler (mpcKill), het eindscherm is van het team
   lv.tonnen = [];
   lv.wapenrekken = [{ x: -1640, n: 4 }];
   delete lv.stad.gordijnen;                           // houten deuren, want daar komen ze uit
@@ -105350,6 +105371,10 @@ hurtPlayer = function(fromLeft, schade){
 // ---- de gast: een treffer op een vijand gaat naar de host ----
 const MPC_HIT = ['enemyTakeHit', 'hitHyena', 'hitKooiman', 'hitKruisboog', 'hitBandiet', 'hitZweepman', 'hitSchildman', 'fosforRaak', 'hitJasusi'];
 const MPC_ORIG = {};
+// Van wie is een kill (Co-op, bij de host)? Elke treffer van een speler zet zijn slot op de vijand (mkP, mkT); sterft hij binnen
+// 3 s, of aan het gif, een wond of het vuur van die treffer (gifTikNu), dan is het zijn kill. null: van niemand (een val, een kei)
+function mpcTrefStempel(o, p){ if (o){ o.mkP = p; o.mkT = performance.now(); } }
+function mpcKillVan(o){ return o.mkP != null && (gifTikNu || performance.now() - o.mkT < 3000) ? o.mkP : null; }
 function mpcVind(o){
   for (const q of MPC_LIJSTEN) if (!q.los && q.l().includes(o)) return q.k;
   return null;
@@ -105357,6 +105382,7 @@ function mpcVind(o){
 function mpcHitDoor(naam){
   const orig = MPC_ORIG[naam] = window[naam];
   return function(o, ...a){
+    if (o && mpCoopAan() && pvp.host && !mpcWissel && !gifTikNu && tlogAanval()) mpcTrefStempel(o, 0);   // mijn eigen treffer (mpcKillVan)
     if (!mpcGast() || !o || o.mpId == null) return orig.call(this, o, ...a);
     const k = mpcVind(o), nu = performance.now() / 1000;
     if (k && !(o.mpGemeld > nu - MPC.dubbel)){
@@ -105404,6 +105430,7 @@ function mpcInlineDood(s){
 function mpcTrefferVanGast(m){
   const q = mpcLijst(m.a); if (!q) return;
   const o = q.l().find(v => v.mpId === m.id); if (!o || !mpcLeeft(o) || !pvpAnderNu(m.p)) return;
+  mpcTrefStempel(o, m.p);
   o.tlogGp = m.p; o.tlogGt = performance.now();      // de tester-logging: deze gast raakte hem, voor een kill even later (tlogKill)
   mpcWisselIn(m.p);
   const eig = [atkStok, atkFrame, atkCombo, gkRaak, fcSoort];  // de slag van de gast, niet die van de host (de stokken, Full Circle, de grondklap)
@@ -105632,7 +105659,7 @@ function mpcBeginAmulet(){ return pvp && pvp.regels && pvp.regels.coop && pvp.re
 function mpCoopNieuw(){
   zhCarry = 0; bnCarry = 0;                          // Silver Pride en de veren: een nieuw potje begint zonder
   return { ronde: 0, fase: 'wacht', klok: MPC.eerst, rij: [], spawnKlok: 0, score: 0, kills: 0, t: 0, id: 0, tonId: 0,
-           zak: [], goud: 0, reeks: { n: 0, t: -99 }, eind: null,
+           zak: [], goud: 0, reeks: {}, eind: null,
            doodT: {}, reviveTon: {}, symbolen: [], reviveRust: {}, symId: 0,   // per slot: sinds wanneer dood, zijn revive-ton, zijn symbool
            leegQ: {}, losWeg: new Set(), losVorig: {}, gezien: new Map(), sleutelT: 0, zendT: 0,
            koop: { kracht: false, rond: false, opp: false, slot: false, hout: false, slam: false, wijd: false, schok: false, leven: 0, amulet: mpcBeginAmulet(), tas: 0 },   // wat ik in de winkel kocht (ieder het zijne)
@@ -106008,16 +106035,28 @@ function mpcKistPakt(i, j, p, rol){
   else if (x.s === 'bijl' && Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + " took the Veteran's Axe", 2800);
   if (buitUI === k) buitUIToon();
 }
-// een kill, bij de host: punten voor het team, en de multikill van het team
+// een kill, bij de host: punten voor het team, en de multikill van wie hem maakte (mpcKillVan): elke speler heeft zijn eigen reeks
+// (C.reeks, per slot), en alleen hij ziet en hoort hem. De punten van de reeks blijven van het team
 function mpcKill(o){
   const C = pvp.coop;
   let p = (MPC.punten[o.mpSoort] || 10) + (o.mpHard ? MPC.moeilijk : 0);
-  if (C.t - C.reeks.t <= MPC.reeksT){ C.reeks.n++; p += MPC.reeks * (C.reeks.n === 2 ? 2 : 1); } else C.reeks.n = 1;
-  C.reeks.t = C.t; C.kills++; C.score += p;
+  const van = o.mkDoor !== undefined ? o.mkDoor : mpcKillVan(o);
+  let rn = 0;
+  if (van != null){
+    const r = C.reeks[van] || (C.reeks[van] = { n: 0, t: -99 });
+    if (C.t - r.t <= MPC.reeksT){ r.n++; p += MPC.reeks * (r.n === 2 ? 2 : 1); } else r.n = 1;
+    r.t = C.t; rn = r.n;
+  }
+  C.kills++; C.score += p;
   if (!C.ep || mpEpWinkel()) mpcGoudIedereen(mpcKillGoud(o.mpSoort), '', { x: o.x, h: (o.base || 0) + CHAR_H * 0.9 });   // het goud van de kill, gedeeld: ieder evenveel (alleen een episode met winkels)
-  if (C.reeks.n >= 2) mpcBanner(C.reeks.n === 2 ? 'Double Kill' : C.reeks.n === 3 ? 'Triple Kill' : 'Multi Kill', 1.2);
+  if (rn >= 2){ if (van === pvp.mij) mpcReeksToon(rn); else pvpZendAan(van, { t: 'mk', n: rn }); }
   tasMensTrek(o);                                   // het Hunter's Pack (TASDROP)
   wardMensTrek(o);                                  // een amulet (WARD)
+}
+// mijn eigen multikill in Co-op: het woord bij mij, en bij de vierde "Come on, then!" (een gast krijgt 'mk' van de host)
+function mpcReeksToon(n){
+  pvpBanner(n === 2 ? 'Double Kill' : n === 3 ? 'Triple Kill' : 'Multi Kill', 1.2);
+  if (n === 4) amirZeg('komop');
 }
 // de lijken: wie dood is, telt af en is na MPC.lijkWeg seconden uit de lijst (bij de gast ook, via de stand)
 function mpcLijkStap(dt){
@@ -106258,7 +106297,7 @@ function mpcSymboolStap(){
   }
 }
 // net gepakt: de dode staat zo op, maar zijn standbericht zegt misschien nog even dat hij dood is. Zolang geen nieuwe ton
-function mpcSymboolOp(voor){ playHppotionDrinkSound(); flashHint('Revive!'); pvp.coop.reviveRust[voor] = pvp.coop.t + 3; }
+function mpcSymboolOp(voor){ amirZeg('rafiki'); playHppotionDrinkSound(); flashHint('Revive!'); pvp.coop.reviveRust[voor] = pvp.coop.t + 3; }
 function mpcOpstaan(x, h){
   if (!dead) return;
   tlog.terugHoe = 'revive';                           // een teamgenoot pakte zijn symbool (TLOG)
@@ -106485,6 +106524,7 @@ function mpCoopOntvang(m){
   if (m.t === 'reiUit'){ if (!pvp.host){ reiMijn.delete(m.id); if (m.hoe === 'amir') reiSpeerKrijg(m.blauw, m.x, m.f, m.h); else eigenSpeerLos(m.x, m.f, m.blauw, m.h); } return true; }
   if (m.t === 'reiAg'){ if (!pvp.host){ reiZeg('grom'); reiAgStreep[m.p] = performance.now() / 1000 + REI.aggro.streep; } return true; }   // Reinier wisselt van doel (REI.aggro)
   if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o, m.p); } return true; }
+  if (m.t === 'mk'){ if (!pvp.host) mpcReeksToon(+m.n || 2); return true; }   // de host: mijn multikill
   if (m.t === 'tk'){ if (!pvp.host){ tlogKillGast(m); if (m.ws) wardTel(m.ws, m.x, m.h, (mpcLijst(m.a) || { l: () => [] }).l().find(o => o.mpId === m.id)); } return true; }   // de host: mijn treffer doodde hem (TLOG; de teller van mijn amulet, WARD)
   if (m.t === 'stofR'){ if (pvp.host) mpcStofVanGast(m); return true; }
   if (m.t === 'kooiDeuk'){ if (pvp.host) mpcKooiDeukVanGast(m); return true; }   // de speer van een gast op de kooi (KOOI_DEUK)
@@ -106667,7 +106707,7 @@ function mpCoopStart(epI){
   levelList = PVP_LEVELS;                         // niet TEST_LEVELS: die geeft alle talents (een vierde leven)
   const lv = JSON.parse(JSON.stringify(ep ? (pvp.klei ? kleiZwaar(mpEpLijst()[pvp.coop.ep.i]) : mpEpLijst()[pvp.coop.ep.i]) : mpcKaart().level()));   // The Clay City: naar de gekozen moeilijkheid
   lv.hyOmkeer = true;                               // hyena's draaien na hun uitval om, ze verdwijnen niet uit het level
-  if (ep){ lv.stof = true; lv.rugMax = 1; lv.multikill = false; lv.rapport = false;   // zoals de map van Survival: stof, 1 speer op de rug, de reeks van het team
+  if (ep){ lv.stof = true; lv.rugMax = 1; lv.multikill = false; lv.rapport = false;   // zoals de map van Survival: stof, 1 speer op de rug, de reeks telt de host (mpcKill)
     if (pvp.rei) lv.onsterfelijk = duoKeuze.onst === 'onst'; }   // Reinier: Lives of Invulnerable uit het keuzescherm (onsterfelijk)
   else lv.wapenrekken[0].n = pvp.regels.coop.rek;
   if (!ep && arnCoopRegel(pvp.regels)){               // de arena (ARN_COOP): de plaat van Stad 19 als strook ver links van de straat
