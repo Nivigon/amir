@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => {
     if (shots && i === 0){ await page.waitForTimeout(400); await page.screenshot({ path: path.join(shots, 'menu.png') }); }
     await page.evaluate(() => document.getElementById('btnplayVuur').click());
     await page.waitForTimeout(500); if (shots) await page.screenshot({ path: path.join(shots, 'na_play_' + (i + 1) + '.png') });
-    await page.evaluate(() => { if (!running) beginPlay('normal'); });
+    await page.evaluate(() => { if (duoKeuzeOpen()) duoKeuzeStart(); if (!running) beginPlay('normal'); });
     await page.waitForFunction(() => running && !laadWacht && imgReady(stokBank.rennen[5]), null, { timeout: 60000 }); await page.waitForTimeout(800);
     const K = page.keyboard;
     await K.down('Shift'); await K.down('ArrowLeft'); await page.waitForTimeout(200); await K.down('f'); await page.waitForTimeout(600);
@@ -28,6 +28,21 @@ const srv = http.createServer((q, r) => {
     const r = await page.evaluate(() => ({ naam: level.name, aan: vsAan(), soort: vsSoort(), rol: vsRolMag(), ontwerp: vsOntwerp(), fakkel: vsFakkel(), embers: vsEmbers.length, plassen: vsPlassen.length, contact: vsPlassen.some(p => p.contact), sandbox }));
     await K.up('f'); await K.up('ArrowLeft'); await K.up('Shift');
     const mis0 = mis;
+    if (i === 5){                                  // de keuze aan het begin: de rol door vuur geeft de klap rondom, of een slok en met F vast meteen de Blast
+      for (const w of ['klap', 'slok']){
+        const u = await page.evaluate(async w => {
+          const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), tot = async f => { const t = vsKlok; while (!f() && vsKlok - t < 4) await raf(); return !!f(); };
+          duoKeuze.vuurRol = w; vsReset(); invuln = 99; for (const [, o] of islotVijanden()) o.x -= 90000; await tot(() => onGround && !jump && !rol && !vsVast()); rolKoel = 0;
+          vsKoolZet(facing === 1 ? 1 : -1, ph); vsMond = 1; await tot(() => vsKool.some(p => p.t >= 0)); d('keydown', 'v'); await raf(); d('keyup', 'v'); const rolt = await tot(() => rol);
+          d('keydown', 'f'); await tot(() => !rol); const na = { mond: +vsMond.toFixed(2), gloed: vsGloed > 0 }; const laadt = await tot(() => vsLaad || w === 'klap'); await tot(() => w === 'klap' || vsLaad && vsLaad.t > 0.3); d('keyup', 'f');
+          if (w === 'klap'){ await raf(); d('keydown', 'f'); await raf(); d('keyup', 'f'); }
+          const komt = await tot(() => w === 'klap' ? vsKlap && vsKlap.K === VS.klap.sterk : vsBlast); await tot(() => !vsVast()); for (const [, o] of islotVijanden()) o.x += 90000;
+          return { rolt, ...na, laadt, komt };
+        }, w);
+        r['rol_' + w] = u; if (!u.rolt || !u.komt || !u.laadt || (w === 'slok' ? u.gloed || u.mond < 1.9 || u.mond > 2.3 : !u.gloed || u.mond > 1.3)) mis++;
+      }
+      await page.evaluate(() => { duoKeuze.vuurRol = 'klap'; });
+    }
     if (i === 5){                                  // slaan in de ren: hij loopt door, de klap is traag en raakt wie voor hem staat
       const vrij = () => page.waitForFunction(() => !vsVast() && onGround, null, { timeout: 15000 });
       for (const sprint of [true, false]){

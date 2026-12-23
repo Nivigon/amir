@@ -26,7 +26,7 @@ const srv = http.createServer((q, r) => {
     } else {
       zeg(!vuur.length, 'nog niet geladen', vuur);
       await page.evaluate(i => { showMenu('menuLab'); document.getElementById('btnVuur').click(); document.getElementById('cardsVuur').children[i].click(); document.getElementById('btnplayVuur').click(); }, deel - 1);
-      await page.waitForTimeout(500); await page.evaluate(() => { if (!running) beginPlay('normal'); }); await page.waitForFunction(() => running && !laadWacht, null, { timeout: 120000 });
+      await page.waitForTimeout(500); await page.evaluate(() => { if (duoKeuzeOpen()) duoKeuzeStart(); if (!running) beginPlay('normal'); }); await page.waitForFunction(() => running && !laadWacht, null, { timeout: 120000 });
     }
     await page.waitForFunction(() => vuurAan() && Object.keys(VG.k).every(n => vgBuf[n] && vgBuf[n] !== 'laadt'), null, { timeout: 60000 });
     zeg(vuur.length === 5, 'geladen', vuur.length);
