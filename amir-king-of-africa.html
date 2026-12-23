@@ -28951,13 +28951,15 @@ function vsPoseSchuif(ks){
 // Een andere fakkel of kalebas: een andere map in VA.items, met dezelfde namen en grepen.
 // Ontbreken de ren, de rol of de sprong in vuur.json, dan valt hij terug op de stokken en de gewone rol. Staat zo'n set erin, dan
 // gebruikt het spel hem vanzelf (vuurKan): ren als lus, rol over de duur van de rol; de sprong loopt per fase (`fase`: af, op, top, val, land) en veert daarna op.
-// Zelf bukken en sluipen kan hij nog niet, en doodgaan is nog de val van de stokken. Zie "Eigen beelden" in notities/vuurspuwer.md.
+// Ren, sprong, bukken, sluipen en de val (neer) zijn over de beelden van de gewone Amir getrokken en lopen op dezelfde klok. Zie "Eigen beelden" in notities/vuurspuwer.md.
 const VA = { dir: 'karakters/amir/vuur/', items: { fakkel: 'items/', kalebas: 'items/', vlam: 'items/' },
              stop: 0.45,                           // zo dicht (Amir) bij een vijand houdt de stap van een slag op
              voor: 2.08,                           // de snelle fakkelslag: zoveel langer duurt de aanloop van de tweede klap, zodat hij op 0,34 s raakt
              ren: 0.72,                            // de ren bij gewoon lopen, tegenover sprinten
+             kalm: 2.5, dreig: 5,                  // na zoveel s zonder gevecht, en zonder vijand binnen dreig Amir, staat hij ontspannen (rust)
              vlamFps: 12, laad: 0.35 };            // laad: zoveel groter is de vlam als de Blast vol is
 let va = null;                                     // { data, vel, item, doek }
+let vaKruip = false, vaKalmT = 9, vaOver = null;   // sluipt hij, zo lang geen gevecht, en de overgang tussen vechten en rusten
 let vaBeeld = null, vaLoop = 0, vaSlag = 1;        // vaBeeld: het beeld van nu (null: de stokken), vaLoop: loopt hij, vaSlag: slag 1 of 2
 const vaNu = { set: null, f: 0, t: 0, id: null, r: 0, kant: -1 };   // welk beeld, en r: hoeveel van de verplaatsing al in de wereld zit
 function vaLaad(){
@@ -28976,7 +28978,7 @@ function vuurAan(){
   return va.klaar;
 }
 function vuurKan(set){ return !!va.data.sets[set]; }
-function vaReset(){ vaNu.set = vaNu.id = null; vaNu.t = vaNu.r = 0; vaBeeld = null; vaSlag = 1; }
+function vaReset(){ vaNu.set = vaNu.id = null; vaNu.t = vaNu.r = 0; vaBeeld = null; vaSlag = 1; vaKalmT = 9; vaOver = null; }
 // een beeld samengesteld: de lagen op volgorde, een keer gemaakt en bewaard. De vlam niet: die beweegt (vaVlamTeken)
 function vaDoek(set, f){
   const id = set + f; let c = va.doek.get(id);
@@ -29016,15 +29018,24 @@ function vaSlagT(S){
 function vaKies(dt){
   const N = vaNu, D = va.data.sets, verder = set => N.set === set ? N.t + dt : 0;
   if (rol) return vuurKan('rol') ? ['rol', rol.t / rolDuur() * D.rol.eind, rol, true] : null;
-  if (duckT > 0.3 || rolW || atkStok === 'laag' || atkStok === 'grondklap') return null;
+  if (rolW || atkStok === 'laag' || atkStok === 'grondklap') return null;
+  if (duckT > 0 && onGround && !jump && !vsBlast && !vsKlap && !vsFontein && atkFrame < 0){   // omlaag, laag stil en sluipen, op de klok van bukken_in, bukken_hold en sluipen
+    if (vaKruip) return ['sluip', verder('sluip'), 'sluip', true];
+    if (duckT >= 1) return ['laag', verder('laag'), 'laag', true];
+    return ['buk', D.buk.b[Math.min(7, Math.round(duckT * 7))].t, 'buk', true];
+  }
   if (vsBlast) return [vsBlast.B === VS.blast.vol ? 'spuwvol' : 'spuw', vsBlast.t, vsBlast];
   if (vsKlap){
     const t = vsKlap.t, K = vsKlap.K;
     if (K.vuur){ const u = Math.min(1, t / K.uit); return ['slag2', u < 1 ? 0.024 + 0.316 * u : 0.34 + (t - K.uit), vsKlap, true]; }   // de versterkte klap rondom: de doordraai op de plek, tot hij eigen beelden heeft
+    if (vsKlap.ren && vuurKan('renslag')) return ['renslag', t, vsKlap, true];
     return [vsKlap.slag === 2 ? 'slag2' : 'slag1', t, vsKlap, vsKlap.ren];
   }
   if (atkFrame >= 0 && atkStok){ const set = vaSlag === 2 ? 'slag2' : 'slag1'; return [set, vaSlagT(D[set]), set]; }
-  if (vsFontein) return ['slok', Math.min(vsFontein.t, 0.9), vsFontein];
+  if (vsFontein){                                  // de slok, hoofd achterover en recht omhoog, en weer staan
+    const t = vsFontein.t, t0 = VS.fontein.slok - 0.05;
+    return t < t0 ? ['slok', t, vsFontein] : t < t0 + 0.05 + VS.fontein.zuil + 0.12 ? ['fontein', t - t0, vsFontein] : ['rust', 0, 'rust'];
+  }
   if (vsTerug){                                    // de terugsprong: spuwen in de lucht, en vlak voor de grond de landing in
     const op = gkBoven(), tot = pvh < 0 ? op / -pvh : 9;
     if (N.set === 'val' || tot < D.val.eind) return ['val', Math.max(verder('val'), D.val.eind - tot), 'val'];
@@ -29034,24 +29045,34 @@ function vaKies(dt){
   if (onGround && !vaLoop && (N.set === 'lucht' || N.set === 'val')) return ['land', 0, 'land'];
   if (onGround && !vaLoop && N.set === 'land' && N.t < D.land.eind) return ['land', N.t + dt, 'land'];
   const jf = jumpFrame();
-  if (jf >= 0){                                    // de gewone sprong: per fase een stuk van de set, in volgorde door
-    const fz = vuurKan('sprong') && D.sprong.fase; if (!fz) return null;
-    const naam = jump.phase === 'land' ? 'land' : jump.phase !== 'air' ? 'af' : pvh > 160 ? 'op' : pvh < -160 ? 'val' : 'top', [a, b] = fz[naam], id = 'sprong_' + naam;
-    const t0 = D.sprong.b[a].t, t1 = b + 1 < D.sprong.b.length ? D.sprong.b[b + 1].t - 0.001 : D.sprong.eind;
-    return ['sprong', N.id === id ? Math.min(t1, N.t + dt) : t0, id, true];
-  }
-  if (vaLoop) return vuurKan('ren') ? ['ren', N.set === 'ren' ? N.t + dt * vsLoopK() * (keys['Shift'] ? 1 : VA.ren) : 0, 'ren', true] : null;
+  if (jf >= 0) return ['sprong', D.sprong.b[jf].t, 'sprong', true];   // dezelfde houding op hetzelfde moment als de gewone sprong
+  if (vaLoop) return ['ren', D.ren.b[frame % 12].t, 'ren', true];     // hetzelfde beeld als de gewone ren (REN_NIEUW), dus hetzelfde tempo
   if (vsDrinkT > 0) return ['slok', vsDrinkT, 'slok'];
   if (N.set === 'slok') return ['slokneer', 0, 'slokneer'];
   // de weg terug naar de vechthouding: alleen beeld, alles mag hem afbreken
   const S = N.set && D[N.set];
-  if (S && S.los !== undefined && N.t >= S.los - 0.06 && N.t < S.eind && (!N.vast || N.set === 'sprong')) return [N.set, N.t + dt, N.id];   // ook het opveren na een sprong
+  if (S && S.los !== undefined && N.t >= S.los - 0.06 && N.t < S.eind && !N.vast) return [N.set, N.t + dt, N.id];
   if (vsLaad && !vsLaad.ember) return ['laden', vsLaad.t, vsLaad];
-  return ['vecht', verder('vecht'), 'vecht'];
+  const wil = vaKalmT > VA.kalm ? 'rust' : 'vecht';    // geen gevaar: ontspannen staan; tussen die twee drie beelden van het bukken
+  if (N.set !== wil && (N.set === 'rust' || N.set === 'vecht') && !vaOver) vaOver = { t: 0, wil };
+  if (vaOver && vaOver.wil !== wil) vaOver = null;
+  if (vaOver){
+    vaOver.t += dt; const i = Math.floor(vaOver.t / (wil === 'rust' ? 0.07 : 0.035));
+    if (i < 3) return ['buk', D.buk.b[wil === 'rust' ? 2 - i : i].t, 'over', true];
+    vaOver = null;
+  }
+  return [wil, verder(wil), wil];
+}
+// loopt er een gevecht? Een klap, laden, geraakt, of een levende vijand dichtbij
+function vaKalmStap(dt){
+  const x = playerX(), ver = VA.dreig * islotA();
+  const druk = hurt > 0 || atkFrame >= 0 || vsBlast || vsKlap || vsLaad || vsTerug || islotVijanden().some(([, o]) => Math.abs(o.x - x) < ver && Math.abs((o.base || 0) - ph) < CHAR_H * 2);
+  vaKalmT = druk ? 0 : vaKalmT + dt;
 }
 // elk beeld: het goede beeld kiezen, en de wereld laten meeschuiven met de stap die erin zit, zodat de voeten blijven staan
 function vaStap(dt){
   if (!vuurAan()) return;
+  vaKalmStap(dt);
   const N = vaNu, D = va.data.sets, k = vaKies(dt), oud = N.set && D[N.set];
   if (!k){ if (oud) vaRest(oud); N.set = N.id = null; N.t = N.r = 0; return; }
   const [set, t, id, vast] = k, S = D[set], f = vaFrame(S, t), r = S.b[f].r;
@@ -29077,7 +29098,11 @@ function vaSchuif(px){
   world += stap;
 }
 // het beeld om te tekenen, of null: dan de stokken
-function vaToon(){ return vuurAan() && vaNu.set && !dead ? vaDoek(vaNu.set, vaNu.f) : null; }
+function vaToon(){
+  if (!vuurAan()) return null;
+  if (dead) return neer && neer.set === 'vuur' ? vaDoek('neer', neer.i) : null;   // zijn eigen val (NEER)
+  return vaNu.set ? vaDoek(vaNu.set, vaNu.f) : null;
+}
 function vaMond(){
   if (!vuurAan() || !vaNu.set) return null;
   const J = va.data, m = J.sets[vaNu.set].b[vaNu.f].m, kant = facing === 1 ? 1 : -1;
@@ -29085,7 +29110,7 @@ function vaMond(){
 }
 // de vlam op de kop van de fakkel, altijd rechtop; achter: de beelden waarin de fakkel achter zijn lijf is
 function vaVlamTeken(w, achter){
-  const J = va.data, e = vaBeeld._va; if (!e.f || !!e.f[4] !== achter) return;
+  const J = va.data, e = vaBeeld._va; if (!e.f || e.u || !!e.f[4] !== achter) return;   // u: de vlam is uit
   const k = w / J.W, a = e.f[2] * Math.PI / 180, kop = J.items['fakkel_' + e.f[3]].kop, n = 'vlam_' + Math.floor(vsKlok * VA.vlamFps) % 4, I = J.items[n];
   const L = vsGloed > 0 ? 1 : vsLaad && !vsLaad.ember ? Math.max(0, Math.min(1, (vsLaad.t - VS.tik) / (VS.vol - VS.tik))) : 0;
   const q = k * (1 + VA.laad * L + (vsLaad && vsLaad.vol ? 0.06 * Math.sin(vsKlok * 40) : 0));
@@ -38039,7 +38064,8 @@ function startAttack(){
   // de stoktribe: omlaag is ook mediteren (STRAAL). Slaan breekt de meditatie af (ook de trance), dan is het de lage slag
   if (stokAan() && straalTrance && !straalFase && onGround && !dead && hurt <= 0){ straalMediT = 0; straalNu = null; straalVrijZ = null; straalTrance = false; }
   if (dead || hurt > 0 || schijnLigt() || jump || amirVast() || stofA || shoveA) return;
-  if (stokAan() && duckT > 0){ stokLaagSlag(); return; }   // gebukt met de stokken: de lage slag naar voren (STOK.laag), ook in Multiplayer
+  if (vuurAan() && duckT > 0 && zweefDakBoven(40) - ph < CHAR_H) return;   // de vuurspuwer slaat staand: niet onder een laag dak
+  if (stokAan() && duckT > 0 && !vuurAan()){ stokLaagSlag(); return; }   // gebukt met de stokken: de lage slag naar voren (STOK.laag), ook in Multiplayer
   if (stokAan()){ stokAanval(); return; }       // de stokken: de slag, of de counter na een blok (zie STOK)
   if (atkFrame >= 0){                            // already thrusting
     if (COMBO.aan && !atkCombo && !atkMes && atkFrame >= COMBO.buf) comboBuf = true;   // de derde slag: deze druk telt mee in de reeks
@@ -62048,14 +62074,15 @@ function ravijnGrasTeken(fx, groundY, op){
 const NEER = {
   sets: {
     mk:   { map: 'karakters/amir/mkuki_spel/beweging/neer/', n: 46, ms: i => i <= 20 ? 42 : 63 },
-    stok: { map: 'karakters/amir/beweging/neer/',            n: 57, ms: i => i <= 21 ? 42 : 50 } },
+    stok: { map: 'karakters/amir/beweging/neer/',            n: 57, ms: i => i <= 21 ? 42 : 50 },
+    vuur: { n: 33, ms: i => ((B => (i < 32 ? B[i + 1].t - B[i].t : 0.06) * 1000)(va.data.sets.neer.b)) } },   // de vuurspuwer: uit zijn eigen vel (VA), getekend door vaToon
   scherm: 0.35,     // single player: zo lang (s) na het laatste frame komt het doodscherm
   sbLig: 1.6        // de sandbox (Fall: Mkuki, Fall: sticks): zo lang (s) blijft hij liggen voor hij weer opstaat
 };
 const neerBank = {};                                // set -> [Image]
 let neer = null;                                     // { set, t, i, scherm }: de val die nu loopt (alleen als dead)
 function neerLaad(set){
-  if (!NEER.sets[set] || neerBank[set]) return;
+  if (!NEER.sets[set] || !NEER.sets[set].map || neerBank[set]) return;
   const S = NEER.sets[set];
   neerBank[set] = Array.from({ length: S.n }, (_, i) => loadQuiet(uniq([KLEIN + S.map, S.map]).map(d => d + 'neer_' + (i < 10 ? '0' : '') + i + '.png')));
 }
@@ -62073,9 +62100,9 @@ function neerFrame(set, t){
 // komt het doodscherm pas na de val (neerStap); ontbreken de frames nog, dan meteen, zoals vroeger
 function amirSterf(lig){
   dead = true;
-  const set = neerSetNu(); neerLaad(set);
+  const vuur = vuurAan(), set = vuur ? 'vuur' : neerSetNu(); neerLaad(set);
   const B = neerBank[set];
-  neer = B && imgReady(B[0]) && imgReady(B[B.length - 1]) ? { set, t: lig ? neerDuur(set) : 0, i: lig ? NEER.sets[set].n - 1 : 0, scherm: false } : null;
+  neer = vuur || B && imgReady(B[0]) && imgReady(B[B.length - 1]) ? { set, t: lig ? neerDuur(set) : 0, i: lig ? NEER.sets[set].n - 1 : 0, scherm: false } : null;
   if (pvp) return;                                   // Co-op en Duel: geen doodscherm (pvpStap)
   if (amLesLv()) return;                             // de les van de arenameester: na de val dezelfde ronde opnieuw (AM_LES)
   if (mtDroomNu()) return;                           // de droom van Martine: na de val terug naar de kelder, zonder amulet (MT)
@@ -85196,7 +85223,7 @@ function loop(now){
   // kruipen: helemaal gebukt met een speer en dan links of rechts, dan sluipt hij traag voort
   let crawling = false;
   {
-    const downHeld = !vuurAan() && (keys['ArrowDown'] || keys['s'] || keys['S']);   // de vuurspuwer heeft nog geen beelden om te bukken en te sluipen (VA)
+    const downHeld = keys['ArrowDown'] || keys['s'] || keys['S'];
     // onder een lage laag waar hij staand niet past (dichttimmeren, hieronder) telt links of rechts als kruipen,
     // ook zonder pijl omlaag: anders stond hij daar gebukt stil. Overal elders blijft het: geen pijl omlaag, geen sluipen.
     const dakNu = zweefDakBoven(halfWNow);
@@ -85232,7 +85259,7 @@ function loop(now){
   loopArgR = loopArgNu(dir, crawling);           // en tot waar zijn lopen de argwaan vult
   worpTref = false;
   if (!fell && !bruFinale()) world += dir * 330 * walkK() * (reinaBangNu() ? REINA.bangV / loopFactor : 1) * houdTempo * schildTempo() * loopFactor * (1 - (1 - POOL.slow) * wetNow) * murKeverTraag() * straalLoopK() * islotLoopK() * vsLoopK() * dt;
-  vaLoop = dir;
+  vaLoop = dir; vaKruip = crawling;
   vsStap(dt);                                    // de vuurspuwer: laden, de Blast, embers, de vuurmuur, drinken en branden (VS)
   sgStap(dt);                                    // de sprintgreep: een E vooraf, en de duik (SPRINTGREEP)
   if (glij !== 0) glijUpdate(dt, halfWNow);      // de renstoot: remmend doorglijden
@@ -85552,10 +85579,10 @@ function loop(now){
     const useSweep = !!(swImg && swImg.complete && swImg.naturalWidth);
     // kruipen: de juiste crawlset (met of zonder speer), voor het bukken, want gebukt geeft duckFrame ook een beeld terug
     const cs = crawlSet();
-    const crawlImg = (crawling && !useJump && !attacking && !useSweep) ? cs.imgs[crawlFrame % cs.n] : null;
+    const crawlImg = (crawling && !vaBeeld && !useJump && !attacking && !useSweep) ? cs.imgs[crawlFrame % cs.n] : null;
     const useCrawl = !!(crawlImg && crawlImg.complete && crawlImg.naturalWidth);
     const dSp = spear && !!duckFrame(true);
-    const dimg = (!useRol && !useJump && !attacking && !useSweep && !useCrawl) ? (dSp ? duckFrame(true) : duckFrame(false)) : null;
+    const dimg = (!vaBeeld && !useRol && !useJump && !attacking && !useSweep && !useCrawl) ? (dSp ? duckFrame(true) : duckFrame(false)) : null;
     const useDuck = !!dimg;
     const snkImg = sneakRegie && snkBank ? snkBank[sneakRegie.fase][Math.min(SNK[sneakRegie.fase].n - 1, sneakRegie.frame)] : null;   // de sluipaanval van Amir
     const useSneak = !!(snkImg && snkImg.complete && snkImg.naturalWidth);
@@ -86171,7 +86198,7 @@ function loop(now){
       if (pvp) pvpVang(img, x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), pcx, groundY + lift, scale);   // PvP: dit beeld gaat naar de ander
       if (!moving && !attacking && onGround && !useDuck && !useCrawl && !dead && zhEigenK >= 1 && !bnActief()) zhVang(img, x, y, w, h, false, pcx, groundY + lift, scale);   // Test 91: zo staat de oefenteamgenoot
       if (mentorOpname) mentorOpname(img, x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), pcx, groundY + lift, scale);   // de opname van de mentor (tools/mentor_opname.js)
-      if (pvp && pvp.coop && dead && !useNeer) mpcLig(w, h, groundY + lift - y, onGround && mpcLigHoog(playerX(), ph));   // Co-op: wie dood is ligt, tot de revive (de val van NEER ligt al zelf)
+      if (pvp && pvp.coop && dead && !useNeer && !vaBeeld) mpcLig(w, h, groundY + lift - y, onGround && mpcLigHoog(playerX(), ph));   // Co-op: wie dood is ligt, tot de revive (de val van NEER ligt al zelf)
       if (vaBeeld && useStok && !useNeer) vaVlamTeken(w, true);   // de vlam achter zijn lijf (VA)
       if (useStok && !useNeer && !vaBeeld){ stokSlipStap(x, y, w, h, autoFlip && facing === 1); stokSlipTeken(true, w, h, autoFlip && facing === 1); }   // de slippen van een stok achter hem
       const amirNu = hurt > 0 && amirSteen <= 0 ? amirRood(amirBeeld, Math.min(0.75, hurt * 2)) : amirBeeld;

@@ -145,23 +145,31 @@ losse lagen; de vlam tekent het spel zelf (`vaVlamTeken`). De beelden laden pas 
 
 | set | wat | tijd in het spel |
 | --- | --- | --- |
-| `vecht` | de vechthouding, ook als hij stilstaat | lus van 1,5 s |
+| `vecht` | de vechthouding: in en na een gevecht | lus van 1,5 s |
+| `rust` | ontspannen staan: 2,5 s zonder gevecht en zonder vijand binnen 5 Amir (`VA.kalm`, `VA.dreig`, `vaKalmStap`); drie beelden van `buk` zitten ertussen | lus van 2,8 s |
+| `buk`, `laag`, `sluip` | omlaag en weer op, laag stil, sluipen | volgt `duckT`; laag 2 s, sluipen 12 beelden per seconde |
+| `ren` | de ren | hetzelfde beeldnummer als `REN_NIEUW` |
+| `renslag` | de slag tijdens het rennen (`vsKlap.ren`) | raakt op 0,34 s |
+| `fontein` | hoofd achterover, na de slok | zolang de zuil duurt |
+| `neer` | doodgaan: de fakkel valt, dooft (`u` in vuur.json) en hij glijdt neer | 2,3 s, via `NEER.sets.vuur` |
 | `laden`, `spuw`, `spuwvol` | fakkel omhoog en inademen, de korte en de volle Blast | volgt `VS.blast` |
 | `slok`, `slokneer` | drinken, en de kalebas weer weg | drinkt vanaf 0,25 s, zolang C vast is |
 | `lucht`, `val`, `land` | de terugsprong met vuur | volgt de vlucht |
 | `slag1` | de fakkelslag met een doorstap | raakt op 0,34 s |
 | `slag2` | de doordraai: een tweede F na de treffer van slag 1 (`vaVolg`) | raakt op 0,34 s |
-| `sprong` | de gewone sprong, per fase van het spel | volgt `jump.phase` |
+| `sprong` | de gewone sprong, dezelfde zeven houdingen als de andere Amirs | volgt `jumpFrame` |
 
 - **De tijden** staan in `RECEPT` in `tools/vuuramir/bak.py`: beelden zijn weggelaten zodat de treffer op het raakmoment van het spel valt.
   Schade en raakmomenten zijn niet veranderd, op een na: bij de snelle fakkel duurt de aanloop van de tweede klap langer (`VA.voor`), zodat de draai erin past.
 - **De stap** zit in de beelden (`r` in vuur.json); `vaStap` schuift de wereld mee, zodat zijn voeten blijven staan. Niet door een vijand heen, geen ravijn in.
 - **De maat**: toolpixel x 0,62, hoofd 50 breed, net als de gewone Amir. Doek 440 x 360, anker x 224, grond y 350.
 - **Een andere fakkel of kalebas**: een andere map in `VA.items`, met dezelfde namen en grepen.
-- **De ren en de rol**: de ren is een lus van twaalf beelden, een halve seconde per lus in de sprint en trager bij lopen (`VA.ren`); de rol heeft 29 beelden en duurt even lang als de gewone rol, het spel verplaatst hem (`ROL.afstand`).
+- **Overgetrokken beelden**: ren, sprong, bukken, laag, sluipen en de val zijn per beeld over de bestaande beelden van Amir getrokken (Grok, met het
+  origineel als enige invoer), op dezelfde plek, maat en klok. Daardoor bewegen ze gelijk aan Mkuki en de stokken. Verander je daar een klok, dan gaat hij mee.
+- **De rol** heeft 29 beelden en duurt even lang als de gewone rol, het spel verplaatst hem (`ROL.afstand`).
 - **Een set erbij**: recept in `bak.py`, draaien op de bronmap, klaar. Het spel gebruikt hem zodra hij in vuur.json staat (`vuurKan`).
-- **Nog van de stokken of gewone Amir**: doodgaan en de versterkte klap (die leent de doordraai). Bukken en sluipen staan voor hem uit,
-  en drinken doet hij stilstaand, tot daar beelden voor zijn.
+- **Geleend**: de versterkte klap gebruikt de doordraai (`slag2`). Geraakt worden heeft geen eigen houding, zoals bij de andere Amirs.
+  Gebukt F is voor hem de staande slag 1 (niet onder een laag dak), en drinken doet hij stilstaand.
 - Bekijken: `node tools/vuuramir/kijk.js <map> [actie ...] [--rechts] [--film]`.
 
 ## Het idee
@@ -178,7 +186,7 @@ losse lagen; de vlam tekent het spel zelf (`vaVlamTeken`). De beelden laden pas 
 | Shift rennen en F (vasthouden mag) | een spoor, drie versies om te vergelijken (knop **Spoor**, `sbVuurSpoor`): **contact** (standaard), plassen die vertragen en vlam vatten als een vijand erin stapt, **drank**, die je zelf aansteekt, of **embers**, die na 0,8 s vanzelf ploffen | 1 slok per 3 |
 | in de lucht F | de backjump: het vuur blaast hem naar achteren, en laat een vuurmuur achter | 2 slokken |
 | V door vuur | zelf in vlam: 2 s sneller, vlammen achter hem, en F is meteen een volle Blast (knop **Rol door vuur**) | niets |
-| bukken en F | de lage slag van de stokken (met zijn eigen beelden uit, zie "Eigen beelden") | niets |
+| bukken en F | hij komt overeind met slag 1 (een lage slag heeft hij niet) | niets |
 | C vasthouden | drinken (stilstaand, tot er loopbeelden zijn); een treffer onderbreekt het | vult 3 slokken in 0,8 s |
 
 Laden kan alleen langzaam lopend (`laadLoop`). Rollen breekt het terugschuiven van de Blast af, niet het spuwen zelf.
@@ -214,6 +222,6 @@ Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijan
 ## Nog niet
 - Bazen branden niet; Reinier krijgt van elke spuw een gewone treffer, de andere bazen alleen de fakkelslag.
 - Een muur of huis tussen jou en de vijand houdt de spuw nog niet tegen.
-- Eigen beelden voor doodgaan, bukken en de versterkte klap, en eigen geluiden.
+- Eigen geluiden, een lage slag en eventueel een eigen versterkte klap.
 - Ideeën voor later: **Douse** (gebukt F vasthouden: nat spugen zonder vuur, daarna met de fakkel aansteken), **Fire Eater**
   (vuur ophappen, dan een Dragon Breath), upgrades op de kalebas (olie, peper, een vierde slok) en op de fakkel.
