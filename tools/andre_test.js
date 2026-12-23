@@ -1,5 +1,5 @@
 // Andre spelen in Stad 19 (ANDRE, notities/andre.md "MVP in de arena"): de knop, alle animaties via de toetsen, de duw
-// met rootX, de sprong (kort en lang), het spiegelen naar rechts, de testhulp (P, punt, [ ], H) en terug naar Amir;
+// (de lage sprong en het doorschieten), de sprong (kort en lang), het spiegelen naar rechts, de testhulp (P, punt, [ ], H) en terug naar Amir;
 // daarna Test 112 (de losse arena: meteen Andre, geen arenameester, de legenda).
 // Maakt schermafdrukken en meldt OK of FOUT.   node tools/andre_test.js [uitmap]   (standaard /tmp/andre)
 const { chromium } = require('playwright');
@@ -72,15 +72,18 @@ const srv = http.createServer((q, r) => {
   for (const [t, an] of [['1', 'hit'], ['3', 'bangB'], ['4', 'brul']]){
     await p.keyboard.press(t);
     meld((await st()).anim === an, t + ': ' + an); await wacht(700); await foto('8_' + an);
-    meld(await tot(() => andreS.anim === 'gvrij', 10000), an + ' terug naar gvrij'); await klonk(an, an === 'brul' ? 'bijl_zwaai.mp3' : 'houtraak.mp3');
+    meld(await tot(() => andreS.anim === 'gvrij', 10000), an + ' terug naar gvrij'); await klonk(an, ...(an === 'brul' ? ['bijl_zwaai.mp3', 'rei_brul.mp3', 'rei_dreun.mp3'] : ['houtraak.mp3']));
   }
-  // de duw: rootX schuift hem vooruit (naar links)
+  // de duw: een lage sprong vooruit en dan doorschieten (naar links), vloeiend: per beeld nooit een grote stap of terug
   a = await st();
-  await p.keyboard.press('2'); await wacht(900); await foto('9_duw');
+  await p.evaluate(() => { window._duw = []; (function m(){ if (!andreS) return; _duw.push([andreS.x + andreS.off, andreS.hop || 0, andreS.anim, wdust.length, performance.now()]); if (_duw.length < 400) requestAnimationFrame(m); })(); });
+  await p.keyboard.press('2'); await tot(() => andreS.fr >= 11, 5000); await foto('9_duw_sprong'); await tot(() => andreS.fr >= 16, 5000); await foto('9_duw_glij');
   meld(await tot(() => andreS.anim === 'gvrij', 10000), 'duw terug naar gvrij'); await klonk('duw', 'bijl_zwaai.mp3', 'murc_slip.mp3');
   const na = await st();
-  const verwacht = await p.evaluate(() => andreFrames('duw').at(-1).rootX * CHAR_H * nowScale() * ANDRE.tall / ANDRE.fig);
-  meld(Math.abs((na.x - a.x) - verwacht) < 3, 'duw: vooruit met rootX (' + (na.x - a.x).toFixed(1) + ' px, verwacht ' + verwacht.toFixed(1) + ')');
+  const verwacht = await p.evaluate(() => -(ANDRE.duw.ver + ANDRE.duw.glij) * CHAR_H * nowScale());
+  meld(Math.abs((na.x - a.x) - verwacht) < 3, 'duw: vooruit (' + (na.x - a.x).toFixed(1) + ' px, verwacht ' + verwacht.toFixed(1) + ')');
+  const dq = await p.evaluate(() => { const L = _duw.filter(q => q[2] === 'duw'); return { terug: L.some((q, i) => i && q[0] > L[i - 1][0] + 0.01), hop: Math.max(...L.map(q => q[1])), stof: Math.max(...L.map(q => q[3])), ms: Math.round(L.at(-1)[4] - L[0][4]) }; });
+  meld(!dq.terug && dq.hop > 0.1 && dq.stof > 8, 'duw: nooit terug, een lage sprong (' + dq.hop.toFixed(2) + ' Amir), stof (' + dq.stof + ' wolkjes), ' + dq.ms + ' ms');
   // de sprong: snel los na de toets, geen beeld dat blijft hangen, en kort weer klaar
   const spring = async (vast, naam) => {
     await p.evaluate(() => { window._spr = []; const t0 = performance.now(); let g = 0; (function m(){ if (g++ > 600 || !andreS) return;
