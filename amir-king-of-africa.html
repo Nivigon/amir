@@ -26568,7 +26568,8 @@ function stokBegin(counter, vervolg){
   else if (vervolg && vorige) stokAnker(vorige, vorigF, atkStok, stokFrameIdx(atkStok, 0));   // de voeten blijven staan bij de overgang
   atkFrame = 0; atkAcc = 0; swingUsed = false; atkMes = false; atkCombo = false; comboBuf = false;
   stokBlok.f = -1; stokBlok.venster = 0;
-  if (wantSound){
+  const fakkel = vsAan() && !counter; vgZwaaiKlaar = !fakkel;   // de vuurspuwer: zijn eigen zwaai, vlak voor de treffer (vgSlagStap)
+  if (wantSound && !fakkel){
     const t = document.getElementById('thrust');   // de zwiep: lager en voller bij de draaislag
     t.currentTime = 0; t.volume = counter ? 1 : 0.75; t.playbackRate = counter ? 0.75 : 1.3; t.play().catch(() => {});
   }
@@ -28557,6 +28558,54 @@ function vsKlank(vol, toon, duur){                 // een zucht vuur: ruis door 
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.04, duur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0008, t + duur);
   b.connect(f); f.connect(g); g.connect(ac.destination); b.start(t, Math.random() * 0.3, duur + 0.05);
 }
+// ---- de opnames van de vuurspuwer (VG) ----
+// Kort en vol spuwen, de terugsprong, de fakkelzwaai en de slok (sounds/vuur/, zie de README daar). Ze lopen als AudioBuffer op de gedeelde
+// AudioContext, dus via volMaster met de schuif Sounds mee, en zijn op de milliseconde te plannen. vol en toon per geluid; wissel:
+// zoveel wijkt de toon elke keer af; piek: het luidste moment van de zwaai, dat op de treffer valt; demp: zo snel zwijgt hij als
+// Amir geraakt wordt of doodgaat; ruis: wat vsKlank speelt zolang de opname er nog niet is.
+const VG = { dir: 'sounds/vuur/', wissel: 0.04, piek: 0.14, demp: 0.08,
+  k: { spuw_kort:    { vol: 0.65, toon: 1,   ruis: [0.38, 2100, 0.42] },
+       spuw_lang:    { vol: 0.85, toon: 0.9, ruis: [0.55, 2600, 0.6] },
+       terugsprong:  { vol: 0.6,  toon: 1,   ruis: [0.55, 2300, 0.6] },
+       fakkel_zwaai: { vol: 0.55, toon: 1,   ruis: [0.2, 700, 0.2] },
+       slok:         { vol: 0.6,  toon: 1,   ruis: [0.05, 500, 0.15], eerst: 0.2 } } };   // eerst: zo lang na het indrukken van C is de kalebas aan zijn mond
+const vgBuf = {}, vgLoopt = new Set();             // vgLoopt: wat er nu klinkt, om te kunnen dempen
+let vgHurt = 0, vgZwaaiKlaar = true;               // vgZwaaiKlaar: de zwaai van deze snelle slag heeft al geklonken
+function vgLaad(){                                 // samen met de beelden (vaLaad): alleen als de vuurspuwer meedoet
+  const ac = geluidAc(true); if (!ac) return;
+  for (const n in VG.k) if (!vgBuf[n]){
+    vgBuf[n] = 'laadt';
+    fetch(VG.dir + n + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(b => ac.decodeAudioData(b)).then(buf => { vgBuf[n] = buf; })
+      .catch(() => { delete vgBuf[n]; console.warn('ontbreekt: ' + VG.dir + n + '.mp3'); });
+  }
+}
+function vgSpeel(n, over){                         // over: zoveel seconden tot het luidste moment (alleen de zwaai), anders meteen
+  if (!wantSound) return;
+  const S = VG.k[n], buf = vgBuf[n], ac = acLoopt(); if (!ac) return;
+  if (!buf || buf === 'laadt'){ vsKlank(...S.ruis); return; }
+  const b = ac.createBufferSource(), g = ac.createGain(), toon = S.toon * (1 + (Math.random() * 2 - 1) * VG.wissel), q = { b, g };
+  b.buffer = buf; b.playbackRate.value = toon; g.gain.value = S.vol; b.connect(g); g.connect(ac.destination);
+  vgLoopt.add(q); b.onended = () => { vgLoopt.delete(q); g.disconnect(); };
+  b.start(ac.currentTime + (over === undefined ? 0 : Math.max(0, over - VG.piek / toon)));
+}
+function vgDemp(){
+  const ac = geluidAc(); if (!ac) return;
+  const t = ac.currentTime;
+  for (const { b, g } of vgLoopt){ g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + VG.demp); b.stop(t + VG.demp + 0.01); }
+  vgLoopt.clear();
+}
+// elk beeld na het tekenen, ook als hij dood is of het spel even stilstaat: een nieuwe treffer (hurt springt omhoog) dempt
+function vgStap(){ if (vgLoopt.size && (dead || hurt > vgHurt)) vgDemp(); vgHurt = hurt; }
+// de fakkelzwaai klinkt voor de treffer uit, raak of mis. rest: de speltijd tot het raakmoment; geeft terug of hij nu begonnen is
+function vgZwaai(rest){ if (rest > VG.piek / (1 - VG.wissel) + 0.02) return false; vgSpeel('fakkel_zwaai', rest); return true; }
+function vgSlagStap(){                             // de snelle fakkel loopt via de slag van de stokken (stokBegin zet vgZwaaiKlaar uit)
+  if (vgZwaaiKlaar) return;
+  if (atkFrame < 0 || atkStok !== 'slag' && atkStok !== 'stapslag'){ vgZwaaiKlaar = true; return; }
+  let rest = -atkAcc / 1000;
+  for (let i = atkFrame; i < STOK.actief[atkStok][0]; i++) rest += STOK.ms[atkStok][i] * STOK.tempo[atkStok] * (atkStok === 'slag' && i < STOK.buf && vuurAan() ? VA.voor : 1) / 1000;
+  vgZwaaiKlaar = vgZwaai(rest);
+}
 // ---- raken en branden ----
 // een treffer van het vuur: de gewone hit-functie van zijn soort met vsSchade als schade. Het vuur gaat door de dekking
 // van een bandiet en langs kooi en zweep; alleen het schild van de schildbandiet houdt het tegen
@@ -28621,7 +28670,7 @@ function vsBlastStap(dt){
   if (b.t >= D.los && !b.klank){
     b.klank = true; const vol = b.B === D.vol;
     b.x0 = playerX() + b.kant * 0.2 * A; b.h0 = ph;
-    vsKlank(vol ? 0.55 : 0.38, vol ? 2600 : 2100, vol ? 0.6 : 0.42); shake = Math.max(shake, vol ? 0.3 : 0.14);
+    vgSpeel(vol ? 'spuw_lang' : 'spuw_kort'); shake = Math.max(shake, vol ? 0.3 : 0.14);
   }
   if (b.t >= D.los && b.t < D.los + D.spuwT) vsStraal(vsMondPlek(), b.B.ver, -0.05, dt, b.B === D.vol ? 1.35 : 1);
   if (b.klank) vsKegel(b, b.B.ver * Math.min(1, Math.pow((b.t - D.los) / D.spuwT, 0.7)), b.B, 0.7);
@@ -28662,7 +28711,7 @@ function vsBackjump(){
   vsTerug = { t: 0, kant, geraakt: new Set(), x0: playerX() - kant * 0.1 * islotA(), h0: ph };
   if (vsOntwerp()) vsKoolZet(kant, h);
   else if (!gatOp(x, h) && Math.abs(vloerBij(x, h) - h) < 30) vsMuren.push({ x, h, t: 0, lNu: x, rNu: x });
-  vsKlank(0.55, 2300, 0.6); shake = Math.max(shake, 0.26);
+  vgSpeel('terugsprong'); shake = Math.max(shake, 0.26);
 }
 function vsBackjumpStap(dt){
   const b = vsTerug, S = VS.sprong;
@@ -28716,9 +28765,10 @@ function vsKlapStap(dt){
   b.t += dt / (K.traag || 1); vsStilT = 0;
   if (K.stap && !b.ren && !vuurAan() && b.t < K.raak && !stokVijandVoor(0.45 * A)){   // met eigen beelden zit de stap in de animatie (vaStap)
     const d = b.kant * K.stap * A * dt / (K.raak * (K.traag || 1)); if (!gatOp(world + d, ph) && !randOp(d)) world += d; }
+  if (!K.vuur && !b.zwaai) b.zwaai = vgZwaai((K.raak - b.t) * (K.traag || 1));   // de zware fakkel, in echte tijd tot de treffer; de versterkte klap houdt zijn ruis
   if (b.t >= K.raak){
     if (!b.klank){
-      b.klank = true; vsKlank(K.vuur ? 0.5 : 0.2, K.vuur ? 2200 : 700, K.vuur ? 0.45 : 0.2); shake = Math.max(shake, K.vuur ? 0.26 : 0.12);
+      b.klank = true; if (K.vuur) vsKlank(0.5, 2200, 0.45); shake = Math.max(shake, K.vuur ? 0.26 : 0.12);
       if (!K.vuur) for (let i = 0; i < 8; i++) vsVlam(x + b.kant * (0.55 + Math.random() * 0.4) * A, ph + (0.15 + Math.random() * 0.4) * CHAR_H, b.kant * 160 * Math.random(), 60 + Math.random() * 120, 9 + Math.random() * 9, 0.18 + Math.random() * 0.15);
     }
     if (b.t < K.uit) for (const [k, o] of islotVijanden()){
@@ -28779,11 +28829,14 @@ function vsMuurStap(dt){
   }
 }
 // ---- drinken ----
+let vsSlokN = 0;                                   // zoveel slokken klonken er al sinds C omlaag ging
 function vsDrinkStap(dt){
   const c = keys['c'] || keys['C'], mag = c && vsVrij() && onGround && !jump && atkFrame < 0 && !vsLaad && duckT <= 0 && vsMond < VS.mond;
   if (mag){
-    if (vsDrinkT <= 0) vsKlank(0.05, 500, 0.15);
-    vsDrinkT += dt; vsStilT = 0; vsMond = Math.min(VS.mond, vsMond + dt * VS.mond / VS.drink.duur);
+    if (vsDrinkT <= 0) vsSlokN = 0;
+    vsDrinkT += dt; vsStilT = 0;
+    if (vsDrinkT >= VG.k.slok.eerst + vsSlokN * VS.drink.duur / VS.mond){ vsSlokN++; vgSpeel('slok'); }   // een slok geluid per slok die erbij komt
+    vsMond = Math.min(VS.mond, vsMond + dt * VS.mond / VS.drink.duur);
   } else vsDrinkT = 0;
   // vanzelf een slok als er even niets aan de hand is; in de kit "ontwerp" altijd langzaam, en sneller als hij niets doet
   vsStilT += dt;
@@ -28915,6 +28968,7 @@ function vsStap(dt){
   if (vsBlast) vsBlastStap(dt);
   if (vsTerug) vsBackjumpStap(dt);
   if (vsKlap) vsKlapStap(dt);
+  vgSlagStap();
   if (vsFontein) vsFonteinStap(dt);
   if (vsRegen) vsRegenStap(dt);
   if (vsKool.length) vsKoolStap(dt);
@@ -28962,6 +29016,7 @@ let va = null;                                     // { data, vel, item, doek }
 let vaBeeld = null, vaLoop = 0, vaSlag = 1;        // vaBeeld: het beeld van nu (null: de stokken), vaLoop: loopt hij, vaSlag: slag 1 of 2
 const vaNu = { set: null, f: 0, t: 0, id: null, r: 0, kant: -1 };   // welk beeld, en r: hoeveel van de verplaatsing al in de wereld zit
 function vaLaad(){
+  vgLaad();                                        // en zijn geluiden (VG)
   if (va) return;
   va = { data: null, vel: {}, item: {}, doek: new Map() };
   laadJsonOpen++;
@@ -88249,7 +88304,7 @@ function safeLoop(now){
     if (pvp && !lusNetGedaan) try { pvpStap(rdt); } catch (e) { meldFout(foutSleutel(e), 'Er ging iets mis met de verbinding: ' + foutKort(e), e); }
     lusVraag();
   }
-  try { amirRenGeluid(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis met de voetstappen: ' + foutKort(err), err); }
+  try { amirRenGeluid(); vgStap(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis met de voetstappen: ' + foutKort(err), err); }
   try { gidsStemStap(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis met de stem van de gids: ' + foutKort(err), err); }
   try { gidsRenGeluid(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis met de voetstappen van de gids: ' + foutKort(err), err); }
   try { drawTouch(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis bij het tekenen: ' + foutKort(err), err); }
