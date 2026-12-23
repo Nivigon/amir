@@ -221,11 +221,15 @@ gelijk gebleven (spuw 1, volle spuw 2, terugsprong 2), dus een volle mond gaat l
 ## Hoe het werkt
 - **De maten** staan bovenin `VS`, in Amir en seconden. De Blast haalt 2,5 Amir en vol geladen 3,5: altijd korter dan de worp
   van de speer. Binnen 0,8 Amir doet hij de helft, voorbij 60% van het bereik een kwart meer.
-- **Raken**: `vsKegel` kijkt welke vijanden het front van het vuur bereikt, `vsRaak` roept de gewone hit-functie van de soort
+  **De Blast raakt alleen de voorste vijand** (`vsVoorste`, `vsBlastVer`), en de straal stopt daar ook: kort 0,75 schade voor 1 slok, vol 2 (was 1,25) voor 2.
+  Meer vijanden tegelijk raakt hij met de backjump, de verkoolde grond, de fontein en de versterkte klap.
+- **Raken**: `vsKegel` kijkt welke vijanden het front van het vuur bereikt (bij de Blast alleen de voorste), `vsRaak` roept de gewone hit-functie van de soort
   aan (`islotRaak`) met `vsSchade` als schade (gelezen in `fcHalf`). Vuur gaat door de dekking van een bandiet en langs kooi
   en zweep. Alleen het schild van de schildbandiet houdt het tegen (als een pijl, zodat er geen executie start).
-- **Branden** (`vsBrandt`): 3 tikken van een kwart, stapelt niet, en springt een keer over op wie de brandende vijand raakt.
-  Een tik gaat rechtstreeks van zijn levens af, anders zette de hit-functie hem elke tik stil.
+- **Branden** (`vsBrandt`): alleen in vuur op de grond (verkoolde grond, brandende plas, vuurmuur): een kwart na 0,3 s (`begin`) en dan om de 0,7 s,
+  en het stopt zodra hij eruit is. **Nabranden staat uit** (`VS.brand.na`, sinds 23-12-2026, een proef van Tom): een spuw of klap geeft alleen zijn eigen
+  schade. Met `na: true` brandt wie geraakt is 3 tikken door en springt het vuur een keer over. Een tik gaat rechtstreeks van zijn levens af, anders
+  zette de hit-functie hem elke tik stil. In Mwenge 4 brandt wie de Blast uit de rol raakte nog 2 s zichtbaar, zonder schade: daar rol je doorheen.
 - **De vuurmuur** gebruikt het tegenhouden van de mierenmuur (`islotMuurWeer`, gedeeld met Jar o' Fire Ants): vijanden komen er
   niet over, wie erin staat brandt. Projectielen vliegen eroverheen.
 - **Het spoor van drank** (`VS.plas`, `vsPlas...`): wie in een plas staat krijgt 45% van zijn tempo (via `mobTraagK`, dus lopen en

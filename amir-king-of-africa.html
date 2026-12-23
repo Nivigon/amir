@@ -28419,7 +28419,7 @@ const VS = {
   mond: 5,                                         // zoveel slokken passen erin: de streepjes onder zijn levens (vsBalk)
   tik: 0.2, vol: 0.8,                              // korter dan tik is de fakkelslag; vanaf vol is het de sterke Blast
   // de Blast, kort en vol geladen. dicht: binnen zoveel Amir maar dichtK van de schade; punt: vanaf dit deel van het bereik puntK
-  blast: { kort: { kost: 1, ver: 2.5, schade: 0.75, knock: 520 }, vol: { kost: 2, ver: 3.5, schade: 1.25, knock: 820 },
+  blast: { kort: { kost: 1, ver: 2.5, schade: 0.75, knock: 520 }, vol: { kost: 2, ver: 3.5, schade: 2, knock: 820 },   // allebei raken ze alleen de voorste (vsVoorste); vol is daarvoor extra hard
            dicht: 0.8, dichtK: 0.5, punt: 0.6, puntK: 1.25,
            stapT: 0.1, stap: 0.4, los: 0.08, spuwT: 0.24, terug: 0.22, eind: 0.52 },   // de stap erin, dan spuwen, en een stukje terug
   ember: { per: 3, tussen: 0.16, lont: 0.8, straal: 0.75, schade: 0.5, groot: 1.5, max: 12 },   // per: zoveel uit een slok; groot: door vuur aangestoken
@@ -28433,7 +28433,9 @@ const VS = {
   gloed: { duur: 2, loop: 1.3, ver: 0.4, breek: 0.6, wil: 0.5, spoor: 0.07, spoorDuur: 0.7 },
   sprong: { kost: 2, op: 0.72, v: 760, ver: 2.2, schade: 0.75, knock: 700, muur: 0.9 },        // muur: zo ver voor hem
   muur: { duur: 3, breed: 0.5 },
-  brand: { tikken: 3, tussen: 0.7, schade: 0.25, over: 0.4 },                                   // over: zo dichtbij springt het over op een ander
+  // na: brandt een vijand door nadat het vuur hem raakte (tikken keer)? Uit: alleen wie in vuur op de grond staat brandt, eerst na begin,
+  // dan om de tussen, en het stopt zodra hij eruit is. over: zo dichtbij springt het over op een ander (alleen met na)
+  brand: { na: false, tikken: 3, tussen: 0.7, begin: 0.3, schade: 0.25, over: 0.4 },
   drink: { duur: 2 },                              // drinken duurt altijd duur, hoeveel er ook bij moet, en dan is de mond vol; hij staat al die tijd vast
   rust: { wacht: 3, per: 4, ver: 5 },              // vanzelf bijvullen: zo lang geen vuur en geen vijand binnen ver, dan een slok per per
   laadLoop: 0.45,
@@ -28620,21 +28622,21 @@ function vsRaak(k, o, schade, kant, knock, droog){   // droog: een klap zonder v
   if (!mpcLeeft(o)) return;
   if (k === 'schildmannen' && !(o.hp < hp0)) return;
   if (knock && 'knock' in o) o.knock = kant * knock;
-  if (!droog) vsBrand(k, o);
+  if (!droog && VS.brand.na) vsBrand(k, o);
 }
 function vsBrand(k, o, over){
   if (!mpcLeeft(o) || k === 'reinieren') return;
   const b = vsBrandt.find(q => q.o === o);
-  if (b){ b.n = VS.brand.tikken; return; }         // stapelt niet, begint opnieuw
-  vsBrandt.push({ k, o, n: VS.brand.tikken, klok: VS.brand.tussen, over: !!over });
+  if (b){ b.n = VS.brand.tikken; b.in = vsKlok; return; }         // stapelt niet, begint opnieuw
+  vsBrandt.push({ k, o, n: VS.brand.tikken, klok: VS.brand.na ? VS.brand.tussen : VS.brand.begin, over: !!over, in: vsKlok });   // in: wanneer stond hij het laatst in vuur
 }
 function vsBrandStap(dt){
   const B = VS.brand, A = islotA();
   for (let i = vsBrandt.length - 1; i >= 0; i--){
     const b = vsBrandt[i], o = b.o;
-    if (!mpcLeeft(o)){ vsBrandt.splice(i, 1); continue; }
+    if (!mpcLeeft(o) || !B.na && vsKlok - b.in > 0.15){ vsBrandt.splice(i, 1); continue; }   // zonder nabranden: uit het vuur is uit
     if (Math.random() < dt * 26) vsVlam(o.x + (Math.random() - 0.5) * 0.3 * A, (o.base || 0) + (0.1 + Math.random() * 0.6) * (b.k === 'snakes' || b.k === 'scorps' ? 0.3 : 1) * CHAR_H, 0, 60 + Math.random() * 90, 13 + Math.random() * 12, 0.3 + Math.random() * 0.2);
-    if (!b.over) for (const [k2, o2] of islotVijanden())   // het springt een keer over op wie hem raakt, niet verder
+    if (B.na && !b.over) for (const [k2, o2] of islotVijanden())   // het springt een keer over op wie hem raakt, niet verder
       if (o2 !== o && Math.abs(o2.x - o.x) < B.over * A && Math.abs((o2.base || 0) - (o.base || 0)) < CHAR_H * 0.6 && !vsBrandt.some(q => q.o === o2)) vsBrand(k2, o2, true);
     b.klok -= dt;
     if (b.klok > 0) continue;
@@ -28648,17 +28650,36 @@ function vsBrandStap(dt){
 // wie het front van een spuw nu bereikt: een keer per spuw. laag: tot hoe ver onder de mond hij raakt (de backjump)
 function vsKegel(q, front, B, laag){
   const A = islotA(), D = VS.blast;
+  const een = q === vsBlast ? q.stop === undefined ? vsVoorste(q, front) : null : undefined;   // de Blast: een vijand per spuw; de backjump raakt ze allemaal
   for (const [k, o] of islotVijanden()){
-    if (q.geraakt.has(o)) continue;
+    if (q.geraakt.has(o) || een !== undefined && o !== een) continue;
     const d = (o.x - q.x0) * q.kant / A, dh = (o.base || 0) - q.h0;
     if (d < -0.15 || d > front || dh > CHAR_H * 0.7 || dh < -laag * CHAR_H) continue;
+    if (een) q.stop = vsBlastVer(q);
     q.geraakt.add(o); if (q.gloed) rolKoel = 0;    // raak in vlam: meteen weer rollen, dwars door hem heen
     const dicht = d < D.dicht;
     vsRaak(k, o, B.schade * (dicht ? D.dichtK : d > B.ver * D.punt ? D.puntK : 1), q.kant, B.knock * (dicht ? 0.7 : 1));
+    // de Blast uit de rol (Mwenge 4): hij blijft 2 s zichtbaar branden zonder schade, zodat je door hem heen kunt rollen en weer vlam vat
+    if (q.gloed && !VS.brand.na && mpcLeeft(o) && !vsBrandt.some(b => b.o === o)) vsBrandt.push({ k, o, n: 1, klok: 99, over: true, in: vsKlok + 2 });
     hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.16);
   }
   for (const p of vsPlassen){ const d = (p.x - q.x0) * q.kant / A; if (d > -0.2 && d < front && Math.abs(p.h - q.h0) < laag * CHAR_H + 20) vsPlasAan(p); }
   for (const e of vsEmbers){ const d = (e.x - q.x0) * q.kant / A; if (!e.weg && d > -0.2 && d < front && Math.abs(e.h - q.h0) < laag * CHAR_H + 20) vsEmberPof(e, true); }
+}
+// de Blast raakt alleen de voorste vijand: wie dat nu is, binnen front (Amir), of null
+function vsVoorste(q, front){
+  const A = islotA(); let best = null, bd = front;
+  for (const [, o] of islotVijanden()){
+    const d = (o.x - q.x0) * q.kant / A, dh = (o.base || 0) - q.h0;
+    if (d < -0.15 || d > bd || dh > CHAR_H * 0.7 || dh < -0.7 * CHAR_H || !mpcLeeft(o)) continue;
+    best = o; bd = d;
+  }
+  return best;
+}
+// zo ver komt het vuur: tot net in de voorste, of het hele bereik als er niemand staat. Eenmaal raak ligt dat vast (stop)
+function vsBlastVer(b){
+  if (b.stop !== undefined) return b.stop;
+  const o = vsVoorste(b, b.B.ver); return o ? Math.min(b.B.ver, Math.max(0.3, (o.x - b.x0) * b.kant / islotA() + 0.2)) : b.B.ver;
 }
 // ---- de Blast ----
 function vsBlastStap(dt){
@@ -28671,10 +28692,10 @@ function vsBlastStap(dt){
     b.klank = true; const vol = b.B === D.vol;
     b.x0 = playerX() + b.kant * 0.2 * A; b.h0 = ph;
     vgSpeel(vol ? 'spuw_lang' : 'spuw_kort'); shake = Math.max(shake, vol ? 0.3 : 0.14);
-    vfSpuit({ eind: vol ? 0.4 : 0.28, kan: () => vsBlast === b, doel: () => [b.x0 + b.kant * b.B.ver * A, null] });
+    vfSpuit({ eind: vol ? 0.4 : 0.28, kan: () => vsBlast === b, doel: () => [b.x0 + b.kant * vsBlastVer(b) * A, null] });
   }
-  if (b.t >= D.los && b.t < D.los + D.spuwT && !vfKan('straal')) vsStraal(vsMondPlek(), b.B.ver, -0.05, dt, b.B === D.vol ? 1.35 : 1);
-  if (b.klank) vsKegel(b, b.B.ver * Math.min(1, Math.pow((b.t - D.los) / D.spuwT, 0.7)), b.B, 0.7);
+  if (b.t >= D.los && b.t < D.los + D.spuwT && !vfKan('straal')) vsStraal(vsMondPlek(), vsBlastVer(b), -0.05, dt, b.B === D.vol ? 1.35 : 1);
+  if (b.klank) vsKegel(b, Math.min(vsBlastVer(b), b.B.ver * Math.min(1, Math.pow((b.t - D.los) / D.spuwT, 0.7))), b.B, 0.7);
   if (b.t >= D.los + D.spuwT * 0.6 && b.t < D.eind){ const p = (D.eind - b.t) / D.eind; schuif(-b.kant * D.terug * A * dt * 5 * p); }   // de kracht duwt hem terug
   if (b.t >= D.eind) vsBlast = null;
 }

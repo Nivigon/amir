@@ -35,8 +35,8 @@ const srv = http.createServer((q, r) => {
   await zet('bandiet', null); await wacht(300); await foto('staan');
   await K.down('ArrowLeft'); await wacht(500); await foto('rennen'); await K.up('ArrowLeft');
   await zet('bandiet', 0.9); await K.press('f', { delay: 40 }); await wacht(330); await foto('fakkelslag'); await wacht(500); v.slag = await kijk(); eis('slag', v.slag.hp < 3 && v.slag.mond === 5);
-  await zet('bandiet', 1.8); await K.down('f'); await wacht(350); await foto('laden'); await K.up('f'); await wacht(130); await foto('blast_a'); await wacht(110); await foto('blast_b'); await wacht(500); v.blast = await kijk(); eis('blast', v.blast.hp < 3 && v.blast.brandt === 1 && Math.abs(v.blast.mond - 4) < 0.01);
-  await wacht(2600); v.gebrand = await kijk(); eis('gebrand', v.gebrand.hp < v.blast.hp && v.gebrand.brandt === 0);
+  await zet('bandiet', 1.8); await K.down('f'); await wacht(350); await foto('laden'); await K.up('f'); await wacht(130); await foto('blast_a'); await wacht(110); await foto('blast_b'); await wacht(500); v.blast = await kijk(); eis('blast', v.blast.hp < 3 && v.blast.brandt === 0 && Math.abs(v.blast.mond - 4) < 0.01);
+  await wacht(2600); v.gebrand = await kijk(); eis('gebrand', v.gebrand.hp === v.blast.hp && v.gebrand.brandt === 0);
   await zet('bandiet', 3.6); await K.down('f'); await wacht(300); await K.up('f'); await wacht(500); v.kortMist = await kijk(); eis('kortMist', v.kortMist.hp === 3);
   await zet('bandiet', 3.3); await K.down('f'); await wacht(1000); await foto('vol'); await K.up('f'); await wacht(230); await foto('blast_vol'); await wacht(400); v.vol = await kijk(); eis('vol', v.vol.hp < 2 && Math.abs(v.vol.mond - 3) < 0.01);
   return; }
