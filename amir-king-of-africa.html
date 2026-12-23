@@ -28778,11 +28778,33 @@ function vsMuurStap(dt){
   }
 }
 // ---- drinken ----
+// het slokgeluid (sounds/vuur/slok.mp3), alleen bij het drinken van de vuurspuwer: een slok zodra de kalebas aan zijn mond is, en
+// daarna een per slok die erbij komt. Laadt pas als hij meespeelt; loopt via de AudioContext, dus met de schuif Sounds mee.
+const VSLOK = { src: 'sounds/vuur/slok.mp3', vol: 0.6, eerst: 0.2, wissel: 0.05 };   // eerst: zo lang na het indrukken van C (s); wissel: zoveel wijkt de toon af
+let vsSlokBuf = null, vsSlokN = 0;
+function vsSlokLaad(){
+  if (vsSlokBuf) return;
+  const ac = geluidAc(true); if (!ac) return;
+  vsSlokBuf = 'laadt';
+  fetch(VSLOK.src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => ac.decodeAudioData(b)).then(buf => { vsSlokBuf = buf; })
+    .catch(() => { vsSlokBuf = 'mis'; console.warn('ontbreekt: ' + VSLOK.src); });
+}
+function vsSlokSpeel(){
+  if (!wantSound || !vsSlokBuf || typeof vsSlokBuf === 'string') return;
+  const ac = acLoopt(); if (!ac) return;
+  const b = ac.createBufferSource(), g = ac.createGain();
+  b.buffer = vsSlokBuf; b.playbackRate.value = 1 + (Math.random() * 2 - 1) * VSLOK.wissel; g.gain.value = VSLOK.vol;
+  b.connect(g); g.connect(ac.destination); b.start();
+}
 function vsDrinkStap(dt){
+  vsSlokLaad();
   const c = keys['c'] || keys['C'], mag = c && vsVrij() && onGround && !jump && atkFrame < 0 && !vsLaad && duckT <= 0 && vsMond < VS.mond;
   if (mag){
-    if (vsDrinkT <= 0) vsKlank(0.05, 500, 0.15);
-    vsDrinkT += dt; vsStilT = 0; vsMond = Math.min(VS.mond, vsMond + dt * VS.mond / VS.drink.duur);
+    if (vsDrinkT <= 0) vsSlokN = 0;
+    vsDrinkT += dt; vsStilT = 0;
+    if (vsDrinkT >= VSLOK.eerst + vsSlokN * VS.drink.duur / VS.mond){ vsSlokN++; vsSlokSpeel(); }
+    vsMond = Math.min(VS.mond, vsMond + dt * VS.mond / VS.drink.duur);
   } else vsDrinkT = 0;
   // vanzelf een slok als er even niets aan de hand is; in de kit "ontwerp" altijd langzaam, en sneller als hij niets doet
   vsStilT += dt;

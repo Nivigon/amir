@@ -209,7 +209,9 @@ Met te weinig drank komt er een rookpluimpje. Na 3 s zonder vuur en zonder vijan
 - **Het beeld**: deeltjes in vier lagen (donkere rand, rood, oranje, kern), zodat ze samen een cartoonvorm worden. `VS.punt` is
   de punt van de voorste stok per frame, uit `karakters/amir/stokken/bron/stokhoeken.json`. Stil staat hij in een blokframe
   (`vsPose`); `vsPoseSchuif` houdt zijn voeten onder zijn lijf.
-- **Het geluid** is ruis door een filter (`vsKlank`), nog geen opname.
+- **Het geluid** is ruis door een filter (`vsKlank`).
+- **De slok** (`VSLOK`, `vsSlokSpeel`, 23-12-2026) is wel een opname: `sounds/vuur/slok.mp3`, alleen bij het drinken met C. De eerste op
+  0,2 s (de kalebas is dan aan zijn mond), daarna een per slok die erbij komt, dus hooguit drie. Vanzelf bijvullen en het HP-drankje blijven stil.
 
 ## Nog niet
 - Bazen branden niet; Reinier krijgt van elke spuw een gewone treffer, de andere bazen alleen de fakkelslag.
