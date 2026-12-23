@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 23-12-2026 | Vuurspuwer: 5 slokken als streepjes onder zijn levens, drinken duurt altijd 2 s en zet hem vast, en vanzelf bijvullen gaat half zo snel | Tom wil dat zijn vuur iets kost: drinken moet een keuze zijn, hoeveel er ook bij moet. Dat de fontein alle 5 kost en dat een treffer het drinken afbreekt, koos Claude | notities/vuurspuwer.md |
 | 23-12-2026 | De vuurspuwer heeft zijn vorige ren terug (eigen lus, fakkel achter zich), en slaat in de ren met dezelfde slagen als staand: slag 1 met naswing, en bij een tweede F de doordraai | Tom wil de oude loop terug, en in de ren de slag zien die het hoort te zijn; staand was het al goed | notities/vuurspuwer.md |
 | 23-12-2026 | Het vuur van de vuurspuwer (fakkelvlam, straal, grondvuur) is getekend in Grok in plaats van met deeltjes. Het staat al live met vellen uit schermopnames; Tom downloadt de originelen daarna | Tom wilde het meteen live en de bestanden later doen | notities/vuurspuwer.md |
 | 23-12-2026 | De vuurspuwer sluipt, bukt, staat ontspannen, sterft en slaat in de ren met eigen beelden; ren en sprong zijn opnieuw gemaakt. Alles is over de beelden van de gewone Amir getrokken | Tom: het moet extreem goed lijken op Mkuki en de Bubahsi, en de sprong en ren voelden anders dan live | notities/vuurspuwer.md |

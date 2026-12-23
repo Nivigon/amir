@@ -28,7 +28,7 @@ const srv = http.createServer((q, r) => {
   };
   const eis = (naam, ok, wat) => { if (!ok) mis++; console.log((ok ? 'goed ' : 'MIS  ') + naam.padEnd(16) + JSON.stringify(wat)); };
   // schoon veld met stilstaande vijanden op deze afstanden (in Amir, plus is voor hem)
-  const zet = (lijst, mond = 3, soort = 'bandiet') => page.evaluate(([lijst, mond, soort]) => {
+  const zet = (lijst, mond = 5, soort = 'bandiet') => page.evaluate(([lijst, mond, soort]) => {
     for (const q of MPC_LIJSTEN) q.l().length = 0;
     vsReset(); vsMond = mond; world = 0; facing = -1; invuln = 0; atkCooldown = 0; hits = 0; rolKoel = 0; vsVuur.length = 0;
     window.d = [];
@@ -40,7 +40,7 @@ const srv = http.createServer((q, r) => {
   // 1. de zware fakkel
   await zet([-0.8]); await page.evaluate(() => { facing = 1; });   // naar rechts: links ligt een kei waar een vijand niet over schuift
   await K.press('f', { delay: 30 }); await tot('fakkel_op', 'vsKlap && vsKlap.t > 0.2'); await tot('fakkel_raak', 'd[0].hp < 5'); await rust(); await page.waitForTimeout(500);
-  let s = await stand(); eis('zware fakkel', s.hp[0] === 4.25 && s.amir - s.waar[0] > 1 && s.brandt === 0 && s.mond > 2.9, s);
+  let s = await stand(); eis('zware fakkel', s.hp[0] === 4.25 && s.amir - s.waar[0] > 1 && s.brandt === 0 && s.mond > 4.9, s);
   // 2. de backjump verkoolt de grond, geen muur
   await zet([1.3]); await K.press('ArrowUp'); await tot('in_de_lucht', '!onGround && jump && jump.phase === "air"'); await K.press('f');
   await tot('wegspringen', 'vsTerug && vsTerug.t > 0.12'); await tot('verkoold', 'vsKool.filter(p => p.t > 0.3).length > 6 && onGround'); 
@@ -60,13 +60,13 @@ const srv = http.createServer((q, r) => {
   const direct = await page.evaluate(() => d.map(o => o.hp)); await K.up('c'); await rust(); eis('fontein', direct[0] === 5 && direct[1] <= 4 && direct[2] <= 4 && direct[3] === 5, direct);
   await zet([], 1); await K.down('c'); await K.press('f', { delay: 30 }); eis('fontein te leeg', await page.evaluate(() => !vsFontein), await stand()); await K.up('c');
   // een treffer tijdens de slok breekt hem af, en de drank blijft
-  await zet([]); await K.down('c'); await K.press('f', { delay: 30 }); await tot('slok2', 'vsFontein && vsFontein.t > 0.2'); await page.evaluate(() => { hurt = 0.4; }); await tot('afgebroken', '!vsFontein'); await K.up('c'); s = await stand(); eis('onderbroken', s.mond === 3, s);
+  await zet([]); await K.down('c'); await K.press('f', { delay: 30 }); await tot('slok2', 'vsFontein && vsFontein.t > 0.2'); await page.evaluate(() => { hurt = 0.4; }); await tot('afgebroken', '!vsFontein'); await K.up('c'); s = await stand(); eis('onderbroken', s.mond === 5, s);
   // 5. vanzelf bijvullen, ook met een vijand dichtbij: eerst langzaam, dan snel
-  await rust(); await zet([2], 0); await page.evaluate(() => { invuln = 99; vsStap(1); window.a = vsMond; vsStilT = 5; vsStap(1); window.b = vsMond - a; }); s = await page.evaluate(() => [a, b]); eis('bijvullen', Math.abs(s[0] - 1 / 6) < 0.05 && Math.abs(s[1] - 1 / 1.5) < 0.05, s);
+  await rust(); await zet([2], 0); await page.evaluate(() => { invuln = 99; vsStap(1); window.a = vsMond; vsStilT = 5; vsStap(1); window.b = vsMond - a; }); s = await page.evaluate(() => [a, b]); eis('bijvullen', Math.abs(s[0] - 1 / 12) < 0.05 && Math.abs(s[1] - 1 / 3) < 0.05, s);
   // 6. kort en lang spuwen blijven; en elke soort vijand overleeft de code
   await zet([1.8]); await page.evaluate(() => { invuln = 9; }); await K.down('f'); await tot('laden', 'vsLaad && vsLaad.t > 0.3'); await K.up('f'); await tot('spuwen', 'd[0].hp < 5'); await rust();
   for (const soort of ['scorp', 'hyena1', 'kooiman', 'zweepman', 'kruisboogbandiet', 'schildman']){
-    const r = await (async () => { await zet([0.8, 1.8], 3, soort); return page.evaluate(() => { vsKoolZet(-1, 0); for (const k of ['zwaar', 'sterk']){ vsKlapStart(k); for (let i = 0; i < 45; i++) vsStap(1 / 60); } vsFonteinStart(); vsMond = 3; if (!vsFontein) vsFonteinStart(); for (let i = 0; i < 130; i++) vsStap(1 / 60); return d.map(o => +(o.hp || 0).toFixed(2)); }); })();
+    const r = await (async () => { await zet([0.8, 1.8], 5, soort); return page.evaluate(() => { vsKoolZet(-1, 0); for (const k of ['zwaar', 'sterk']){ vsKlapStart(k); for (let i = 0; i < 45; i++) vsStap(1 / 60); } vsFonteinStart(); vsMond = 5; if (!vsFontein) vsFonteinStart(); for (let i = 0; i < 130; i++) vsStap(1 / 60); return d.map(o => +(o.hp || 0).toFixed(2)); }); })();
     await page.waitForTimeout(200); console.log('     ' + soort.padEnd(18) + JSON.stringify(r));
   }
   // 7. terug naar de proef: de muur is er weer

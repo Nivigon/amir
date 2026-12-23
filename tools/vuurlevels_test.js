@@ -43,9 +43,9 @@ const srv = http.createServer((q, r) => {
     }
     if (i === 4){                                  // de backjump verkoolt de grond, en de fontein komt
       const tot = f => page.waitForFunction(f, null, { timeout: 15000 }).then(() => true, () => false);
-      await page.evaluate(() => { vsMond = 3; invuln = 99; }); await page.waitForTimeout(500); await K.press('ArrowUp'); await tot(() => !onGround && jump && jump.phase === 'air'); await K.press('f');
+      await page.evaluate(() => { vsMond = 5; invuln = 99; }); await page.waitForTimeout(500); await K.press('ArrowUp'); await tot(() => !onGround && jump && jump.phase === 'air'); await K.press('f');
       r.kool = await tot(() => vsKool.length > 3 && !vsMuren.length); if (shots) await page.screenshot({ path: path.join(shots, 'level_5_kool.png') });
-      await tot(() => onGround && !jump && !vsVast()); await page.evaluate(() => { vsMond = 3; }); await K.down('c'); await K.press('f', { delay: 30 }); r.fontein = await tot(() => !!vsFontein); await K.up('c');
+      await tot(() => onGround && !jump && !vsVast()); await page.evaluate(() => { vsMond = 5; }); await K.down('c'); await K.press('f', { delay: 30 }); r.fontein = await tot(() => !!vsFontein); await K.up('c');
       if (!r.kool || !r.fontein) mis++;
     }
     const e = [['embers', false], ['drank', false], ['contact', false], ['contact', true], ['contact', true], ['geen', true]][i];

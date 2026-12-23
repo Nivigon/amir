@@ -9,7 +9,7 @@ ruis van `vsKlank` bij de vier hoofdaanvallen en bij het drinken.
 | `spuw_lang.mp3` | 0,83 s | 0,08 s | de volle Blast (ook de gratis Blast in vlam) | dezelfde plek, als `vol` waar is | 0,85, 0,9 |
 | `terugsprong.mp3` | 1,15 s | vol van 0,10 tot 0,80 s | de backjump, bij de afzet | `vsBackjump` | 0,6, 1 |
 | `fakkel_zwaai.mp3` | 0,61 s | 0,14 s | slag 1 en slag 2, raak of mis | `vsKlapStap` (zware fakkel), `vgSlagStap` (snelle fakkel) | 0,55, 1 |
-| `slok.mp3` | 0,22 s | meteen | drinken met C: de eerste na 0,2 s (de kalebas is dan aan zijn mond), daarna een per slok die erbij komt, hooguit drie. Niet bij vanzelf bijvullen en niet bij het HP-drankje | `vsDrinkStap` (`vsSlokN`) | 0,6, 1 |
+| `slok.mp3` | 0,22 s | meteen | drinken met C: de eerste na 0,2 s (de kalebas is dan aan zijn mond), daarna gelijk verdeeld over de 2 s dat hij drinkt, vijf in totaal, hoeveel er ook bij komt. Niet bij vanzelf bijvullen en niet bij het HP-drankje | `vsDrinkStap` (`vsSlokN`) | 0,6, 1 |
 
 ## Hoe het werkt
 
