@@ -1,5 +1,6 @@
 // Andre opnieuw bakken uit de losse lagen (karakters/andre/bron/lagen/), met compose() van de animeer-tool zelf.
 //   node tools/andre_bak.js controle        bakt een paar bestaande frames na en meldt het verschil met wat er staat
+//   node tools/andre_bak.js - slag1,slag2   bakt alleen die animaties (- is de gewone map)
 //   node tools/andre_bak.js [uitmap]        bakt alle animaties (het lijf overal even groot, MAAT) en sprV (sprong met
 //                                           de wapens op de rug), standaard naar karakters/andre/; daar gaan ook `maat`,
 //                                           `kruin` en `voet` in andre.json mee
@@ -7,7 +8,8 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), LAGEN = path.join(ROOT, 'karakters/andre/bron/lagen');
-const UIT = process.argv[2] && process.argv[2] !== 'controle' ? process.argv[2] : path.join(ROOT, 'karakters/andre');
+const ALLEEN = process.argv[3] ? process.argv[3].split(',') : null;
+const UIT = process.argv[2] && !['controle', '-'].includes(process.argv[2]) ? process.argv[2] : path.join(ROOT, 'karakters/andre');
 // Grok tekende het lijf niet in elke clip even groot. MAAT: zoveel keer groter bakken, per animatie of per frame, zodat hoofd
 // en lijf overal zo groot zijn als in idle (de maat, 1). Gemeten aan het hoofd in elk los lijfframe (22-12-2026); bij sprO, het
 // begin van pak en het eind van duw telt de lengte van het lijf mee. Schild en mace houden hun eigen maat.
@@ -20,14 +22,20 @@ const MAAT = {
   renA: [1.1, 1.091, 1.075, 1.067, 1.073, 1.089, 1.11, 1.121, 1.124, 1.128, 1.122, 1.107],
   duw: [1.133, 1.137, 1.134, 1.127, 1.121, 1.118, 1.113, 1.109, 1.13, 1.146, 1.119, 1.1, 1.099, 1.094, 1.089, 1.087, 1.085, 1.083, 1.081, 1.079, 1.078, 1.076, 1.074, 1.072, 1.077, 1.084, 1.076, 1.062],
   bangB: [1.044, 1.074, 1.083, 1.092, 1.109, 1.118, 1.116, 1.114, 1.121, 1.135, 1.146, 1.143, 1.133, 1.139, 1.144, 1.128, 1.108, 1.09, 1.071, 1.051],
+  slag1: 1.044, slag2: 1.044, slag3: 1.044, slag4: 1.044, slag5: 1.044,   // al op hoofdmaat van de vechthouding gezet
   brul: [1.044, 1.066, 1.093, 1.108, 1.114, 1.117, 1.115, 1.114, 1.112, 1.111, 1.109, 1.107, 1.106, 1.104, 1.091, 1.067, 1.053, 1.044],
   sprA: [0.966, 0.966, 0.977, 0.995, 0.996, 0.991, 0.999, 1.006, 1.006, 1, 0.985, 0.971, 0.961, 0.953, 0.948],
   sprH: [1.041, 1.03, 1.023, 1.02, 1.019, 1.019, 1.025, 1.035, 1.04, 1.033, 1.012, 0.987, 0.965, 0.953, 0.948],
   sprL: [1.178, 1.135, 1.114, 1.093, 1.061, 1.033, 1.011, 0.991, 0.972, 0.956, 0.944, 0.941],
   sprO: [0.972, 1.002, 1.011, 1.01, 1.01, 1.01, 1.01, 1.01, 1.01, 1.01, 1.018, 1.044]
 };
-// het vak uit het toneel van de tool dat een frame wordt (px): x, y, breedte, hoogte. Ruim genoeg dat niets de rand raakt
-const VAK = [96, 38, 584, 640];
+// het vak dat een frame wordt (px, gerekend vanaf het lijfframe van 540 x 480): x, y, breedte, hoogte. Ruim genoeg dat
+// niets de rand raakt. De slagen zwaaien veel verder uit: die hebben elk een eigen vak (w, h, ax en ground bij de animatie)
+const VAK = [-14, -142, 584, 640];
+const VAKKEN = {
+  slag1: [-132, -76, 806, 550], slag2: [-180, -228, 718, 698], slag3: [-180, -76, 926, 546], slag4: [-138, -84, 808, 558], slag5: [-158, -274, 794, 756]
+};
+const vak = a => VAKKEN[a] || VAK;
 const maat = (a, i) => Array.isArray(MAAT[a]) ? MAAT[a][i] : MAAT[a] || 1;
 // sprV: bron en frame van het lijf; leun: hoeveel graden de romp voorover leunt (de wapens op de rug draaien mee);
 // baard: de sliert zoveel px verschoven tot onder de kin en leer: een eigen vlak voor het borststuk (px in het gebakken
@@ -48,15 +56,14 @@ const srv = http.createServer((q, r) => {
   const f = u.startsWith('/f/') ? path.join(LAGEN, 'frames', u.slice(3)) : u.startsWith('/i/') ? path.join(LAGEN, 'items', u.slice(3)) : path.join(LAGEN, 'tool/index.html');
   fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': f.endsWith('.png') ? 'image/png' : 'text/html' }); r.end(d); });
 }).listen(0, async () => {
-  const b = await chromium.launch(), stand = JSON.parse(fs.readFileSync(path.join(LAGEN, 'andre_tool_stand.json'), 'utf8')).init;
+  const b = await chromium.launch(), TS = JSON.parse(fs.readFileSync(path.join(LAGEN, 'andre_tool_stand.json'), 'utf8')), stand = TS.init;
   const opzet = async () => {
   const p = await b.newPage();
   p.on('pageerror', e => console.log('fout in de tool:', e.message));
   await p.route(u => u.hostname !== '127.0.0.1', r => r.abort());
   await p.goto('http://127.0.0.1:' + srv.address().port + '/', { waitUntil: 'load' });
   await p.waitForFunction(() => typeof compose === 'function' && typeof S !== 'undefined');
-  await p.evaluate(([init, VAK]) => {
-    window.VAK = VAK;
+  await p.evaluate(init => {
     const di = CanvasRenderingContext2D.prototype.drawImage;   // een vergroot lijf heeft een marge rondom, anders snijdt W x H het af
     CanvasRenderingContext2D.prototype.drawImage = function(im, x, y, w, h, ...r){ const m = im.marge; return m && !r.length && w ? di.call(this, im, x - m, y - m, w + 2 * m, h + 2 * m) : di.apply(this, arguments); };
     S.frames = init; SCHADE = 0; el('leer').checked = true;
@@ -66,11 +73,11 @@ const srv = http.createServer((q, r) => {
       const d = x.getImageData(0, 0, W, H).data;
       for (let y = 0; y < H; y++){ let a = -1, e = -1; for (let q = 0; q < W; q++) if (d[(y * W + q) * 4 + 3] > 128){ if (a < 0) a = q; e = q; } if (e - a >= 12) return [(a + e) / 2, y]; }
     };
-    window.bak = async (a, i, wat) => {
+    window.bak = async (a, i, wat, VAK) => {
       const f = D.anims.find(q => q.id === a).frames[i], fr = clone(S.frames[a][i]); let F = f;
       anim = a; cf = i;
       if (wat && wat.groot !== 1){                 // het lijf groter om de voeten (in de lucht om de kruin); de wapens houden hun maat, de hand schuift mee
-        const k = wat.groot, im = await laad(f.src), c = document.createElement('canvas'), M = 90; c.width = W + 2 * M; c.height = H + 2 * M;
+        const k = wat.groot, im = await laad(f.src), c = document.createElement('canvas'), M = 130; c.width = W + 2 * M; c.height = H + 2 * M;
         const x = c.getContext('2d'), [ax, gy] = wat.om; x.imageSmoothingQuality = 'high';
         x.translate(ax + M, gy + M); x.scale(k, k); x.drawImage(im, -ax, -gy, W, H);
         const src = 'groot:' + a + i; IMGS[src] = await createImageBitmap(c); IMGS[src].marge = M; IMGS[src].complete = true; IMGS[src].naturalWidth = W; F = { ...f, src };
@@ -92,22 +99,25 @@ const srv = http.createServer((q, r) => {
         if (fr.im) delete fr.im['baard|basis'];     // de sliert zat deels achter het schild: nu heel
         if (wat.baard){ fr.L.baard.cx += wat.baard[0] / W; fr.L.baard.cy += wat.baard[1] / H; }
         const g = wat.groot || 1;                    // SPRV wijst het leer aan in het oude vak (120, 74), niet vergroot
-        if (wat.leer) fr.bv = { p: wat.leer.map(q => [(wat.om[0] + (q[0] + 120 - OX - wat.om[0]) * g) / W, (wat.om[1] + (q[1] + 74 - OY - wat.om[1]) * g) / H]), key: true };
+        if (wat.leer) fr.bv = { p: wat.leer.map(q => [(wat.om[0] + (q[0] + 10 - wat.om[0]) * g) / W, (wat.om[1] + (q[1] - 106 - wat.om[1]) * g) / H]), key: true };
         fr.order = ri.order;
       }
       if (!F.src.startsWith('groot:')) await laad(F.src);
       for (const id in fr.L) if (fr.L[id].on) await laad(itemImg(id, fr.L[id].angle).e.src);
       const c = document.createElement('canvas'); c.width = SW; c.height = SH; compose(c.getContext('2d', { willReadFrequently: true }), fr, F, false);
-      const u = document.createElement('canvas'); u.width = VAK[2]; u.height = VAK[3]; u.getContext('2d').drawImage(c, -VAK[0], -VAK[1]);
+      const u = document.createElement('canvas'); u.width = VAK[2]; u.height = VAK[3]; u.getContext('2d').drawImage(c, -OX - VAK[0], -OY - VAK[1]);
       return u.toDataURL('image/png').split(',')[1];
     };
-  }, [stand, VAK]);
+  }, stand);
   return p;
   };
   const p = await opzet();
-  const bak = async (a, i, wat, q = p) => Buffer.from(await q.evaluate(([a, i, w]) => bak(a, i, w), [a, i, wat]), 'base64');
+  const bak = async (a, i, wat, q = p, v = vak(a)) => Buffer.from(await q.evaluate(([a, i, w, v]) => bak(a, i, w, v), [a, i, wat, v]), 'base64');
   // waar het lijf om groeit, in het lijfframe: de grond onder het anker (270, 462), of in de lucht de kruin uit andre.json
   const J = path.join(ROOT, 'karakters/andre/andre.json'), D = JSON.parse(fs.readFileSync(J, 'utf8'));
+  // een nieuwe animatie uit de stand: ms, en de stap (rootX) en sprong (liftY) mee vergroot met het lijf, anders glijden de voeten
+  for (const a of TS.anims) if (!D.anims[a.id]) D.anims[a.id] = { naam: a.name, n: a.frames.length, frames: a.frames.map((f, i) => {
+    const n = { ms: f.ms }, k = maat(a.id, i); if (a.frames.some(q => q.rootX)) n.rootX = Math.round(f.rootX * k); if (a.frames.some(q => q.liftY)) n.liftY = Math.round(f.liftY * k); return n; }) };
   const om = (a, i) => { const f = D.anims[a].frames[i]; return f.kruin ? [f.kruin[0] - D.ax + 270, f.kruin[1] - D.ground + 462] : [270, 462]; };
   const pad2 = n => String(n).padStart(2, '0');
   if (process.argv[2] === 'controle'){
@@ -124,15 +134,17 @@ const srv = http.createServer((q, r) => {
     const werk = [];
     for (const a in stand) for (let i = 0; i < stand[a].length; i++) werk.push([a, i, a, i, { groot: maat(a, i), om: om(a, i) }]);
     SPRV.forEach((v, i) => werk.push(['sprV', i, v.a, v.i, { groot: maat(v.a, v.i), om: om('sprV', i), rug: v.leun, baard: v.baard, leer: v.leer }]));
+    if (ALLEEN) for (let i = werk.length; i--;) if (!ALLEEN.includes(werk[i][0])) werk.splice(i, 1);
     const n = werk.length, paginas = [p, await opzet(), await opzet()];
     await Promise.all(paginas.map(async q => { for (let w; (w = werk.shift());) schrijf(w[0], w[1], await bak(w[2], w[3], w[4], q)); }));
     // andre.json: het vak, en waar het lijf staat, van de vorige bak naar deze (nog een keer draaien verandert niets)
-    const nx = 270 + 110 - VAK[0], ng = 462 + 180 - VAK[1], dx = nx - D.ax, dy = ng - D.ground;
+    const nx = 270 - VAK[0], ng = 462 - VAK[1], dx = nx - D.ax, dy = ng - D.ground;
     for (const a in D.anims) D.anims[a].frames.forEach((f, i) => {
       const k = a === 'sprV' ? maat(SPRV[i].a, SPRV[i].i) : maat(a, i), q = k / (f.maat || 1);
       if (f.kruin){ f.voet = Math.round(f.kruin[1] + (f.voet - f.kruin[1]) * q) + dy; f.kruin = [f.kruin[0] + dx, f.kruin[1] + dy]; }
       if (k !== 1) f.maat = k; else delete f.maat;
     });
+    for (const a in VAKKEN) if (D.anims[a]) Object.assign(D.anims[a], { w: VAKKEN[a][2], h: VAKKEN[a][3], ax: 270 - VAKKEN[a][0], ground: 462 - VAKKEN[a][1] });
     D.w = VAK[2]; D.h = VAK[3]; D.ax = nx; D.ground = ng;
     fs.writeFileSync(path.join(UIT, 'andre.json'), JSON.stringify(D, null, 1));
     console.log('gebakken: ' + n + ' frames in ' + UIT);

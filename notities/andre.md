@@ -1,13 +1,13 @@
 # Andre: de huurling (codenaam)
 
 Wat dit is: een oude huurling die de speler kan inhuren. Een veteraan-luitenant, een variant op de stadswacht van
-Ishmul. Hij beschermt wie hem huurt door met zijn schild zijn rug te dekken. Hij slaat zelf niet (of de mace ooit
-gebruikt wordt, beslissen we later). Buiten een gevecht loopt hij achter de speler aan als een maatje.
+Ishmul. Hij beschermt wie hem huurt door met zijn schild zijn rug te dekken. Sinds 22-12-2026 heeft hij ook vijf slagen
+met zijn mace (`slag1` t/m `slag5`); of en wanneer hij als huurling slaat, beslist Tom nog. Buiten een gevecht loopt hij achter de speler aan als een maatje.
 Verhaal: hij wil zijn laatste leven een doel geven; met het goud koopt hij iets voor zijn kleinkinderen en hij gaat zijn
 laatste gevecht in.
 
 Status (22-12-2026): het pakket staat in de repo (`karakters/andre/`), en in Stad 19 kun je hem zelf besturen om de
-animaties te testen (zie "MVP in de arena" hieronder). Als maatje of huurling zit hij nog niet in het spel.
+animaties te testen (zie "MVP in de arena" hieronder). De vijf mace-slagen (23-12-2026) staan er als frames, nog zonder toets. Als maatje of huurling zit hij nog niet in het spel.
 
 ## Uiterlijk
 
@@ -28,13 +28,15 @@ animaties te testen (zie "MVP in de arena" hieronder). Als maatje of huurling zi
 | --- | --- |
 | `andre.json` | maat van het plaatje (`w`, `h`), grondlijn (`ground`), ankerpunt (`ax`, midden tussen de voeten), en per animatie de frames met `ms`, en waar nodig `rootX` (de schildduw schuift vooruit) en `liftY` (sprong) |
 | `<anim>/<anim>_NN.png` | de gebakken frames: lijf, schild, mace, baardsliert en borststuk samen, schild heel, kijkrichting links. 584 x 640, de voeten op y 604, anker x 284 |
+| `slag1/` t/m `slag5/` | de mace-slagen, met per animatie een eigen, breder vak (`w`, `h`, `ax`, `ground` bij de animatie zelf in `andre.json`), want de mace zwaait ver buiten 584 x 640. Zie "De mace-slagen" |
 | `bron/lagen/` | alles om opnieuw te bakken: de lijfframes zonder wapens (`frames/`), de lagen (`items/`: schildhoeken `schild_f*`, schade `schild_sheet_f1-4`, mace, baardsliert, schouderstuk), de volledige stand van de tool (`andre_tool_stand.json`: per frame elke laag met hoek, plek, maskers en borststuk), de archieven van het uitdunnen (`archief/`) en een kopie van de tool (`tool/index.html`) |
 | `bron/grok/` | de Grok-bronnen (clips en startbeelden) met de Grok-ID in de naam; `bron/grok/LEESMIJ.md` heeft de volledige links |
 
 De tool zelf is het artifact "Animeer tool Andre" (https://claude.ai/artifact/XeHQ5gNgLXHyHccpDH5rsE).
 
 **Opnieuw bakken**: `node tools/andre_bak.js` bakt alle frames met `compose()` uit de kopie van de tool (leer aan, schade 0) en
-werkt `andre.json` bij; `node tools/andre_bak.js controle` bakt er een paar na en meldt of ze gelijk zijn aan wat er staat. Het
+werkt `andre.json` bij; `node tools/andre_bak.js - slag1,slag3` bakt alleen die animaties;
+`node tools/andre_bak.js controle` bakt er een paar na en meldt of ze gelijk zijn aan wat er staat. Het
 script schrijft de png's ruimer weg dan nodig: haal ze daarna door een verliesvrije optimalisatie (Pillow, `optimize=True`; van 38
 naar 31 MB). Deze dingen staan in het script en niet in de stand van de tool:
 
@@ -43,7 +45,8 @@ naar 31 MB). Deze dingen staan in het script en niet in de stand van de tool:
   1,06 naar 0,85. Nu zit elk frame op 1, op een paar procent na (bij `sprO`, het begin van `pak` en het eind van `duw` telt ook de
   lengte van het lijf mee). Het lijf groeit om de voeten, in de lucht om de kruin; schild en mace houden hun maat en de greep
   schuift mee. De factor staat per frame als `maat` in `andre.json` (het bakscript leest hem, het spel niet).
-- **Het vak** (`VAK`): 584 x 640, net ruim genoeg dat geen cape, schild of mace de rand raakt.
+- **Het vak** (`VAK`): 584 x 640, net ruim genoeg dat geen cape, schild of mace de rand raakt. De slagen hebben een eigen vak
+  (`VAKKEN`).
 - **`sprV`** (`SPRV`): welk lijfframe, hoeveel de romp leunt, waar de baardsliert en het leer komen, want die zaten achter het schild.
 
 ## De animaties
@@ -68,6 +71,16 @@ Alle animaties beginnen en eindigen op de vechthouding (`gvrij_00`) of sluiten v
 | `sprL` | Sprong landing (schild) | 12 | nee | landing als baas: op een knie, schildarm als muur voor hem, mace-arm omhoog; eindigt met het schild plat op de grond |
 | `sprV` | Sprong met de wapens op de rug | 12 | nee | buiten gevecht: 0 t/m 5 inzakken en strekken (lijven van `sprH`), 6 t/m 11 de lucht (lijven van `sprA`); landen is dezelfde reeks terug, naar `idle` |
 | `sprO` | Opstaan na landing | 12 | nee | het laatste frame is precies `gvrij_00` |
+
+De mace-slagen (kijkrichting links; 1 Andre = 410 framepixels):
+
+| id | naam | frames | duur | `rootX` aan het eind | mace raakt op frame (voorstel) | aansluiting |
+| --- | --- | --- | --- | --- | --- | --- |
+| `slag1` | Rugzwaai | 33 | 2,4 s | -296 | 14 t/m 17 voor hem, 21 t/m 23 achter hem (nazwaai) | vechthouding naar vechthouding |
+| `slag2` | Smidsklap (bewust van boven) | 24 | 2,1 s | -317 | 13 t/m 16 | vechthouding naar vechthouding |
+| `slag3` | Backhand met doorstap | 50 | 2,8 s | -444 | 11 t/m 17 voor hem, 24 t/m 31 achter hem (nazwaai) | vechthouding naar vechthouding |
+| `slag4` | Draai na de schildduw | 42 | 2,6 s | +227 | 5 t/m 8 voor hem, 13 t/m 16 achter hem (de echte klap) | begint op `duw` frame 19, eindigt **gespiegeld**: hij kijkt daarna de andere kant op |
+| `slag5` | Sprong-uppercut | 49 | 3,2 s | -331 | 16 t/m 24 | vechthouding naar vechthouding; `liftY` tot 316 |
 
 Sprong in het spel: de engine kiest zelf welke frames en hoe lang (`ANDRE.sprong`), niet de `ms` uit `andre.json`: die waren
 voor het maken en veel te traag om te spelen. De luchtframes hebben `kruin` ([x, y]) en `voet` (y): waar het lijf in het
@@ -129,8 +142,8 @@ Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
   voetstappen uit de renlus van Amir (`amirren.mp3`, vier stappen uit een knikkerzak, iets lager), `bavland.mp3` voor de
   landing, `houtraak.mp3` voor het schild, `bijl_zwaai.mp3` als zwiep en `murc_slip.mp3` bij de schildduw. De baaslanding
   krijgt meer stof, een hardere plof, de klap van het schild en een kleine schok. De strijdkreet heeft nog geen stem.
-- **Laden**: `andreLaadLevel` (in `laadLevel`) haalt `andre.json` (de laadpoort wacht erop); in Stad 19 komen de 241
-  frames (31 MB) pas als je de knop kiest (`andreLaad`, de knop zegt Loading tot alles binnen is), in Test 112 meteen met
+- **Laden**: `andreLaadLevel` (in `laadLevel`) haalt `andre.json` (de laadpoort wacht erop); in Stad 19 komen de 439
+  frames (61 MB) pas als je de knop kiest (`andreLaad`, de knop zegt Loading tot alles binnen is), in Test 112 meteen met
   het level. `laadVrij` laat ze los in een level zonder `andre` (`andreVrij`).
   Alleen de gebakken frames, nooit `bron/`.
 - Testen: `node tools/andre_test.js [uitmap]` speelt alles af en maakt schermafdrukken.
@@ -138,6 +151,25 @@ Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
   en de lussen sluiten goed aan. Zichtbare sprongen (de verschillen in grootte zijn er sinds 22-12-2026 uit, zie `MAAT`):
   `duw` heeft een paarsere cape en roze broek dan de andere animaties; het schild ligt aan het eind van `sprL` op de grond en
   is in `sprO_00` weg. `sprL_00` staat 14 framepixels naast het laatste luchtframe; `andreSprOff` trekt dat recht.
+
+## De mace-slagen (23-12-2026)
+
+Vijf eenhandige slagen uit de Animeer tool, op vraag van Tom ("deze slagen zoals ook in de tool in de repo zetten").
+
+- **Scherper dan in de tool**: daar was het lijf een opgeschaalde schermafdruk. Hier zijn dezelfde 198 beelden opnieuw
+  uitgesneden uit de volle clips (`bron/grok/Andre_slag*`), op dezelfde plek en maat. Welk clipbeeld waar staat:
+  `bron/lagen/slagen_uitsnede.json`. De lijven zijn 720 x 660: het oude vak plus 90 rondom, want in de tool vielen vuisten en
+  cape boven en opzij van het vak af. De kopie van de tool kent die marge.
+- **Schild en mace** staan op de stand van de tool; `mace_weg.png` is de mace die van je af wijst (hoeken `w30` t/m `w90`).
+- **`rootX` is de echte stap** (min is naar voren): bij elke slag zit de afstand in de slag zelf, het herstel wint geen terrein
+  (vaste regel van Tom). `liftY` in `slag5` is hoe hoog hij van de grond is (framepixels); de voeten staan in de frames
+  op `ground`, dus de engine telt de hoogte erbij en kan hem hoger of lager maken (Tom wil hem hoog, de maat is nog te kiezen).
+- **`slag4` draait hem om**: laatste frame is de gespiegelde vechthouding. Na de slag dus de kijkrichting omdraaien.
+- In de tool stond het schild van `slag5` frame 31 ver naast hem (versleept); hier de stand die bij de buurbeelden past.
+
+Nog niet mooi (de art): geen losse baardsliert in de slagen; het schild staat op het eerste en laatste beeld ongeveer 20
+framepixels hoger dan in `gvrij_00`; in `slag5` frame 35 en 36 zijn de laarzen onderaan recht afgesneden (de rand van de clip).
+De magische mace-worp (`worp`, `ruk`, `vang` in de tool) is nog een voorstel en staat niet in de repo.
 
 ## Wat de tool nog kan dat het gebakken pakket niet doet
 
@@ -152,7 +184,7 @@ Hoe het werkt (`ANDRE`, `andreStap`, `andreTeken`, `andreToets`):
 - De overgave: hij gooit zijn schild neer en biedt op beide knieën zijn wapen aan met twee gestrekte armen (Grok, nog te
   maken; een eerste knielpose staat in Grok: https://grok.com/imagine/post/2b527c6f-9e7c-464c-8642-ddd44feaef82).
 - De schildmuur in multiplayer (schild in de grond, verder met alleen de mace) en het roepen van twee collega's: idee.
-- Of hij zijn mace ooit gebruikt.
+- Welke slagen hij in een echt gevecht gebruikt, met welke schade en welk bereik, en hoe hoog de sprong van `slag5` wordt.
 
 ## Lessen uit het maken
 
