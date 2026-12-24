@@ -36,8 +36,10 @@ vuur is schaars, komt alleen uit zijn mond of van zijn fakkel, en het hoofdwerk 
   tweede helft (`rolWil`, `vsRolVroeg`; wie F vasthoudt tot over de helft telt ook), door eigen vuur de hele rol.
 - **Klaarzetten**: tijdens de tik telt F meteen voor de klap, tijdens de klap pas vanaf de treffer. Een rol wist de slag en wat er klaarstond (`vsRolBreek`);
   eerst liep die slag door in de rol, en sloeg hij vanzelf (24-12-2026).
-- **De balk** (`vsPuntBalk`): rode streepjes onder zijn levens, een per punt. De balk blijft even breed, dus met een derde of vierde punt (`vuur.max` in het level)
-  worden de streepjes smaller. Tijdelijke punten (`vsExtra`) staan achteraan in goud met een rand en gaan als eerste op; niets in het spel geeft ze nog.
+- **De balk** (`vsPuntBalk`, de kleuren in `VS_PUNT`): dieprode blokjes onder zijn levens, een per punt, met hetzelfde lichte randje als de levensbalk maar platter.
+  Een punt dat laadt blijft donker met vooraan een gloeirand die feller wordt; pas vol springt het naar de volle kleur. De balk blijft even breed, dus met een
+  derde of vierde punt (`vuur.max` in het level) worden de blokjes smaller. Tijdelijke punten (`vsExtra`) staan achteraan in lichtgeel en gaan als eerste op;
+  niets in het spel geeft ze nog.
 - **Weg** ten opzichte van Mwenge 9: de gratis blast na de rol, de fontein, de slok die het vuur groter maakt, sneller laden door te slaan.
 - **Zwak, met opzet**: een groep zonder vuur of stoot, vijanden van twee kanten, een tik die mist. De tik houdt daarom alleen de voorste tegen. Voelt dat
   oneerlijk, dan kan wie er vlak achter staat 0,4 s struikelen.
