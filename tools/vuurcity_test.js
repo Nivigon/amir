@@ -1,4 +1,4 @@
-// De vuurspuwer (Mwenge 9) in City Survival, met de echte lobby en de echte toetsen: de knop Torch alleen voor de designer en alleen
+// De vuurspuwer (Mwenge 10) in City Survival, met de echte lobby en de echte toetsen: de knop Torch alleen voor de designer en alleen
 // solo in Survival, zijn outfits, de kit in het spel, een ton, de winkel, Ketemba Clay, doodgaan en geen highscore.
 // node tools/vuurcity_test.js [map voor de afdrukken] [kaart, standaard raid] [deel]      Exitcode 1 bij een misser
 // deel: kit, soorten, hoogte, stoot of rondes (de lobby zit in elk deel), hooguit twee tegelijk (geheugen); zonder deel alles
@@ -51,7 +51,7 @@ const srv = http.createServer((q, r) => {
   // ---- het spel ----
   await page.evaluate(() => mpStart());
   await page.waitForFunction(() => pvp && pvp.coop && running && !laadWacht && vuurAan(), null, { timeout: 120000 }); await page.waitForTimeout(1500);
-  meld(await page.evaluate(() => vsAan() && vsRitme() && vlNieuw() && !gkAan() && !spear && DSV.ooit), 'de kit van Mwenge 9, zonder grondklap en speer');
+  meld(await page.evaluate(() => vsAan() && vsPunten() && vsLading === 2 && vlNieuw() && !gkAan() && !spear && DSV.ooit), 'de kit van Mwenge 10, zonder grondklap en speer');
   meld(await page.evaluate(() => vaOutfitNu().id === 'vu4' && tlogInfo().outfit === 'White Blaze' && [...va.doek.keys()].every(k => k.startsWith('vu4|'))), 'in het spel in White Blaze, ook in de testlog');
   if (DEEL === 'alles' || DEEL === 'kit'){
   const G = await page.evaluate(async () => {
@@ -63,10 +63,10 @@ const srv = http.createServer((q, r) => {
     const zet = (hp, ver = 0.75) => { leeg(); sbSpawn('bandiet', 1, playerX() - ver * A); const o = bandieten[0]; o.x = playerX() - ver * A; o.base = ph; o.hp = o.maxHp = hp; o.rust = 99; o.mpSoort = 'bandiet'; return o; };
     facing = -1; invuln = 999;
     let o = zet(9); await rust(); await tik(); await tot(() => o.hp < 9); u.tik = 9 - o.hp;
-    await tik(); await tot(() => o.hp < 8.5); u.klap = +(8.5 - o.hp).toFixed(2); await rust(); await wacht(1);
+    await tik(); await tot(() => o.hp < 8.25); u.klap = +(8.25 - o.hp).toFixed(2); await rust(); await wacht(1);
     islotKleiT = 60; o = zet(9); await tik(); await tot(() => o.hp < 9); u.klei = 9 - o.hp; islotKleiT = 0; await rust(); await wacht(1);
-    vsLading = 1; vsVol = false; o = zet(9, 1.5); d('keydown', 'f'); await tot(() => vsLaad && vsLaad.vol); d('keyup', 'f'); await tot(() => o.hp < 9); u.vuur = 9 - o.hp; await rust();
-    d('keydown', 'c'); await raf(); d('keyup', 'c'); u.slok = await tot(() => vsVol); vsVol = false; vsDrinkKoel = 0;
+    vsLading = 1; o = zet(9, 1.5); d('keydown', 'f'); await tot(() => vsLaad && vsLaad.vol); d('keyup', 'f'); await tot(() => o.hp < 9); u.vuur = 9 - o.hp; await rust();
+    d('keydown', 'c'); await raf(); d('keyup', 'c'); u.slok = await tot(() => vsLading >= 1) && vsDrinkKoel > 19; vsDrinkKoel = 0;
     leeg(); vsLading = 1; d('keydown', 'ArrowUp'); await raf(); d('keyup', 'ArrowUp'); await tot(() => !onGround && jump && jump.phase === 'air'); await tik(); u.kool = await tot(() => vsKool.length > 0 && vsKool.some(p => p.t >= 0)); await rust();
     facing = -1; const k0 = C.kills, g0 = C.goud; o = zet(0.4); await wacht(0.3); await tik(); await tot(() => C.kills > k0); u.kill = C.kills - k0; u.goud = C.goud > g0; u.mij = o.mkP === 0; await rust(); await wacht(1);
     const t = mpcTonZet({ id: 9999, ...mpcKaart().tonplek.find(p => !p.dak && !p.zwever && p.x != null) });
@@ -75,8 +75,8 @@ const srv = http.createServer((q, r) => {
     return u;
   });
   console.log('     ' + JSON.stringify(G));
-  meld(G.tik === 0.5 && G.klap === 1.5, 'de tik doet 0,5 en de klap 1,5'); meld(G.klei === 1, 'Ketemba Clay verdubbelt zijn klap');
-  meld(G.vuur === 2 && G.slok && G.kool, 'vuur spuwen (2 schade), drinken en de terugsprong met verkoolde grond');
+  meld(G.tik === 0.75 && G.klap === 1.75, 'de tik doet 0,75 en de klap 1,75'); meld(G.klei === 1.5, 'Ketemba Clay verdubbelt zijn klap');
+  meld(G.vuur === 1 && G.slok && G.kool, 'klein vuur spuwen (1 schade), drinken en de terugsprong met verkoolde grond');
   meld(G.kill === 1 && G.goud && G.mij, 'een kill telt en geeft goud'); meld(G.ton === true, 'de fakkel breekt een ton');
   meld(['kalebas', 'leven', 'amulet', 'bones'].every(k => G.waar.includes(k)) && !['speer', 'hout', 'klauw', 'gk', 'gif', 'pathfinder'].some(k => G.waar.includes(k)) && !G.bijl, 'de winkel zonder wapenkaarten, en geen bijl uit een kist');
   await foto('spel');
@@ -90,7 +90,7 @@ const srv = http.createServer((q, r) => {
       for (const l of MPC_LIJSTEN) l.l().length = 0; vsReset(); C.fase = 'wacht'; C.klok = 1e9; pvpPlaats(); facing = -1;
       let o; try { o = [].concat(mpcMaak({ k: q.k, hard: false }, playerX() - 0.7 * A, -1, ph))[0]; mpcNaMaak(o, { k: q.k, hard: false }, null); } catch (e){ uit[q.k] = 'spawn: ' + e.message; continue; }
       const k0 = C.kills, t0 = vsKlok, n = 1; let i = 0; await raf();
-      while (C.kills - k0 < n && vsKlok - t0 < 45){
+      while (C.kills - k0 < n && vsKlok - t0 < 20){
         invuln = 9; lives = 3; await raf();
         if (!vsVast() && onGround && i-- <= 0){ world = o.x + 0.7 * A; ph = vloerBij(world, (o.base || 0) + 5); facing = -1; d('keydown', 'f'); await raf(); d('keyup', 'f'); i = 4; }
       }
@@ -125,8 +125,8 @@ const srv = http.createServer((q, r) => {
     leeg(); return uit;
   });
   console.log('     ' + JSON.stringify(H));
-  meld(['groen', 'zwart', 'knock', 'fosfor', 'scorp'].every(k => H.soort[k] === 'dood') && H.soort.hyena === 0.5, 'een tik doodt slangen en schorpioenen, de hyena niet');
-  meld([-0.9, -0.7, 0, 0.7, 0.85].every(h => H.trede[h] === 0.5) && !H.trede[-1.2] && !H.trede[1.1], 'de fakkel raakt een bandiet een trede hoger of lager');
+  meld(['groen', 'zwart', 'knock', 'fosfor', 'scorp'].every(k => H.soort[k] === 'dood') && H.soort.hyena === 0.75, 'een tik doodt slangen en schorpioenen, de hyena niet');
+  meld([-0.9, -0.7, 0, 0.7, 0.85].every(h => H.trede[h] === 0.75) && !H.trede[-1.2] && !H.trede[1.1], 'de fakkel raakt een bandiet een trede hoger of lager');
   }
   if (DEEL === 'alles' || DEEL === 'stoot'){
   // ---- de schouderstoot: met de echte toetsen, op elke soort: gestund en geen schade, en daarna weer los. Een vermomde spion merkt er niets van ----
@@ -172,7 +172,7 @@ const srv = http.createServer((q, r) => {
   const E = await page.evaluate(() => ({ best: localStorage.getItem(mpcEindSleutel()), tekst: document.getElementById('mpeind').textContent, team: tlogCoop().team }));
   meld(!E.best && E.team === '' && /do not count/.test(E.tekst), 'game over zonder highscore');
   await page.evaluate(() => mpCoopOpnieuw()); await page.waitForFunction(() => pvp.coop.fase !== 'uit' && running && !laadWacht && !dead && vuurAan(), null, { timeout: 60000 });
-  meld(await page.evaluate(() => vsRitme()), 'opnieuw spelen: nog steeds de vuurspuwer');
+  meld(await page.evaluate(() => vsPunten()), 'opnieuw spelen: nog steeds de vuurspuwer');
   await page.evaluate(() => mpNaarLobby(true)); await page.waitForTimeout(500);
   await page.click('#mpwpstok'); meld(await page.evaluate(() => !mpVuur() && mpStokken() && !document.getElementById('start').classList.contains('vuur')), 'in de lobby terug naar Sticks');
   await page.evaluate(() => mpStart()); await page.waitForFunction(() => pvp && pvp.coop && running && !laadWacht, null, { timeout: 120000 });

@@ -1,7 +1,8 @@
 # De kit van de vuurspuwer: het concept, en de basis in Mwenge 10
 
 Het ontwerp uit het gesprek met Tom van 24-12-2026. **De basiskit staat in Mwenge 10** (`VUUR_10`, het veld `punten: true` in `vuur`, `VS.punten`,
-`vsPunten()`). De upgrades, wapens en items zijn alleen een voorstel en nog niet gebouwd. City Survival (Torch) speelt nog Mwenge 9. Alle getallen
+`vsPunten()`). De upgrades, wapens en items zijn alleen een voorstel en nog niet gebouwd. City Survival (Torch) speelt sinds 24-12-2026
+dezelfde kit: `mpWapenLevel` neemt `VUUR_10.vuur`. Alle getallen
 zijn een eerste gok van Claude, om op gevoel bij te stellen. Hoe de vuurspuwer technisch werkt: `notities/vuurspuwer.md`.
 
 **In een zin:** een trage, harde macevechter die de grond in brand zet, erdoorheen rolt en dan toeslaat. Geen firebender (Tom: niet zoals in Avatar):

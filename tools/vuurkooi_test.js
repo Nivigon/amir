@@ -50,22 +50,23 @@ const srv = http.createServer((q, r) => {
     // na de inslag breekt de klap niets meer af
     { const o = zet(0.8); await vrij(); vsTikT = vsKlok + 9; stil(o); await tik(); await tot(() => vsKlap && vsKlap.t > vsKlap.K.raak - 0.06); kooiSet(o, 'smash'); o.frame = KOOI.impact + 1; o.impactDone = true; const h = o.hp;
       await tot(() => o.hp < h || o.kooiWeg); await raf(); u.naInslag = [o.state, h - o.hp]; }
-    // vuur: 2 schade door de kooi, met een slok in een keer dood; ook in zijn open moment blijft het schade
-    for (const wat of ['vuur', 'slok', 'openvuur']){
-      const o = zet(2); await vrij(); stil(o); vsLading = 1; vsVol = wat === 'slok'; const h = o.hp;
-      d('keydown', 'f'); await tot(() => vsLaad && vsLaad.vol); if (wat === 'openvuur') kooiSet(o, 'recovery'); d('keyup', 'f'); await tot(() => o.hp < h); u[wat] = [h - o.hp, !!o.kooiWeg, mpcLeeft(o)];
+    u.K = { tik: VS.punten.tik.schade, klap: VS.punten.klap.schade, klein: VS.punten.klein.schade, groot: VS.punten.grote.schade };   // de getallen van de kit (Mwenge 10)
+    // vuur: klein en groot, schade door de kooi heen; ook in zijn open moment
+    for (const wat of ['vuur', 'groot', 'openvuur']){
+      const o = zet(2); await vrij(); stil(o); vsLading = vsPunMax(); const h = o.hp;
+      d('keydown', 'f'); await tot(() => vsLaad && (wat === 'groot' ? vsLaad.groot : vsLaad.vol)); if (wat === 'openvuur') kooiSet(o, 'recovery'); d('keyup', 'f'); await tot(() => o.hp < h); u[wat] = [h - o.hp, !!o.kooiWeg, mpcLeeft(o)];
     }
     return u;
   });
   console.log('     ' + JSON.stringify(R));
   for (const w of ['klap', 'tik']){ const q = R['open_' + w]; meld(q.weg && q.leeft && q.dood && q.kills === 1, 'open: een tik kost hem zijn kooi, en de ' + w + ' erna doodt hem'); }
   meld(R.openKlap[0] && R.openKlap[1], 'open: ook de zware klap kost hem alleen zijn kooi');
-  meld(R.dekt_tik.schade === 0.5 && R.dekt_tik.staat === 'smash', 'gedekt: de tik breekt zijn slag niet af');
-  meld(R.dekt_klap.schade === 1.5 && R.dekt_klap.staat === 'duw' && R.dekt_klap.kooi, 'gedekt: de zware klap breekt zijn slag af, met dezelfde schade');
+  meld(R.dekt_tik.schade === R.K.tik && R.dekt_tik.staat === 'smash', 'gedekt: de tik breekt zijn slag niet af');
+  meld(R.dekt_klap.schade === R.K.klap && R.dekt_klap.staat === 'duw' && R.dekt_klap.kooi, 'gedekt: de zware klap breekt zijn slag af, met dezelfde schade');
   meld(R.dekt_klap.weer > 0.8 && R.dekt_klap.weer < 1.6, 'na ' + R.dekt_klap.weer + ' s slaat hij weer');
-  meld(R.naInslag[0] === 'smash' && R.naInslag[1] === 1.5, 'raakt de kooi de grond al, dan breekt de klap niets af');
-  meld(R.vuur.join() === '2,false,true' && R.openvuur.join() === '2,false,true', 'vuur doet 2 schade door de kooi heen');
-  meld(!R.slok[2] && R.slok[0] >= 3, 'na een slok is hij in een keer dood');
+  meld(R.naInslag[0] === 'smash' && R.naInslag[1] === R.K.klap, 'raakt de kooi de grond al, dan breekt de klap niets af');
+  meld([R.vuur, R.openvuur].every(v => v.join() === R.K.klein + ',false,true'), 'de kleine spuw doet ' + R.K.klein + ' schade door de kooi heen');
+  meld(R.groot.join() === R.K.groot + ',false,true', 'de grote spuw ' + R.K.groot);
   console.log(mis ? mis + ' FOUT' : 'alles OK');
   await browser.close(); srv.close(); process.exit(mis ? 1 : 0);
 });
