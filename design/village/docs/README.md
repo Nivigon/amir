@@ -1,4 +1,4 @@
-# Dorpsdecor voor Amir, King of Africa
+# Dorpsdecor voor Amir: Sun and Bone
 
 Acht transparante PNG's voor het bouwen van dorpslevels. Magenta is weggekeyed met
 een hue-gebaseerde score inclusief despill, dus geen roze randjes.

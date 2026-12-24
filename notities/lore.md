@@ -8,6 +8,12 @@ daaronder de versies zoals ze verteld worden, met per versie de verteller en de
 blinde vlek. Legendes mogen elkaar tegenspreken. Dat is geen fout, dat is de motor:
 de speler legt versies naast elkaar en ziet de barst.
 
+## De titel: Sun and Bone
+
+Het spel heet sinds 24-12-2026 **Amir: Sun and Bone** (was Amir: King of Africa; het bestand heet nog `amir-king-of-africa.html`).
+De titel noemt de twee machten van deze wereld. De zon is de zonnegod van het speervolk, die altijd zwijgt. Het bot is het
+bot van Tau's partner, dat Ndoki in zijn staf draagt en waaraan hij zijn vrijheid dankt.
+
 ## Tijdlijn (de ware volgorde)
 
 1. **De oertijd.** De goden bestaan. De doodsgod maakt minions, oogsters van zielen.
