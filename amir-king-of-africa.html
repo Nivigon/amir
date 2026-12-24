@@ -28302,14 +28302,16 @@ function stokSchuif(f){
                stofRnd(0.4, 0.7), 0.45);
   }
 }
-// staat er een levende vijand vlak voor Amir (binnen afstand, in de kijkrichting)? Voor de stap van de stapslag
+// staat er een levende vijand vlak voor Amir (binnen afstand, in de kijkrichting)? Voor de stap van de stapslag. Alleen wie op
+// een hoogte staat die de slag haalt (VS.bereikH): wie op een dak boven hem of een trede te laag staat hield anders de stap tegen
+// zonder dat hij te raken was, en dan sloeg Amir op de plek in de lucht
 function stokVijandVoor(afstand){
   const kant = facing === 1 ? 1 : -1, px = playerX();
   for (const lijst of [bandieten, schildmannen, kooimannen, kruisbogen, zweepmannen]){
     for (const e of lijst){
       if (!e || e.dead || e.hp <= 0 || e.state === 'dood' || e.state === 'dead') continue;
-      const d = (e.x - px) * kant;
-      if (d > 0 && d < afstand) return true;
+      const d = (e.x - px) * kant, dh = ((e.base || 0) - ph) / CHAR_H;
+      if (d > 0 && d < afstand && dh <= VS.bereikH.boven && dh >= -VS.bereikH.onder) return true;
     }
   }
   if (pvp && !pvp.coop) for (const p of pvpAnderen()){   // het Duel: ook niet door de andere Amir heen
