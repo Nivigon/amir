@@ -28562,12 +28562,13 @@ const VS = {
            klap: { traag: 1.6, schade: 1.5, knock: 1150, rust: 1, naast: 2, naastSchade: 0.5, naastDuw: 450, stop: 0.13, tril: 0.42, toon: 0.76, vol: 1.35, dreun: true } },
   // Mwenge 10 (vuur.punten, bovenop ritme): de basiskit als mace. max: zoveel vuurpunten (vuur.max in het level gaat voor), per: vanzelf een punt in zoveel
   // seconden, slok: zoveel punten uit een slok, drinkKoel: daarna zo lang niet drinken, groot: zo lang F vast voor de grote spuw.
-  // tik en klap vullen VS.ritme aan (raak op 0,34 maal traag). erbij: wat de slagen na de rol door vuur extra doen; open: zo lang wacht de tweede dan, adem: het inademen dan
+  // tik en klap vullen VS.ritme aan. tijd: [echte seconden, tijd in de beelden]: rustig uithalen, even hoog houden, op vol tempo slaan en vlot weer los
+  // (raak bij 0,34 in de beelden; gaat voor traag). haal: het zachte geluid van de uithaal, meteen bij het indrukken. erbij: wat de slagen na de rol door vuur extra doen; open: zo lang wacht de tweede dan, adem: het inademen dan
   // hap: na zoveel seconden in het vuur brandt er een stuk uit een schild, een keer per vuur; wil: zo lang na de rol telt een F uit de rol nog
   // rest: de stoot duwt wie achter de voorste staat maar zoveel daarvan; brandt: na de rol zoveel tikken vuur op wie de stoot raakt
   punten: { max: 2, per: 15, slok: 1, drinkKoel: 20, groot: 1.2, sprong: 1, hap: 1, wil: 0.5,
-            tik:  { traag: 1.47, schade: 0.75, knock: 160, rust: 1.35 },
-            klap: { traag: 2.06, schade: 1.75, dubbel: true },
+            tik:  { tijd: [[0, 0], [0.16, 0.165], [0.26, 0.195], [0.4, 0.34], [0.48, 0.42], [0.7, 0.68]], schade: 0.75, knock: 160, rust: 1.35, haal: [0.14, 650, 0.2] },
+            klap: { tijd: [[0, 0], [0.28, 0.192], [0.47, 0.216], [0.6, 0.34], [0.7, 0.42], [1.05, 0.68]], schade: 1.75, dubbel: true, haal: [0.2, 440, 0.32] },
             erbij: { tik: 0.25, klap: 1.25, naast: 0.5, open: 1.5, na: 0.3, adem: 0.28 },
             klein: { ver: 3, schade: 1, knock: 620, vlak: true, rust: 0.8 },
             grote: { ver: 3, schade: 2, knock: 820, vlak: true, rust: 0.8, allen: true, groot: true },
@@ -29108,7 +29109,7 @@ function vsKlapStart(soort, wil){                  // wil: de kant die hij op mo
   const kant = vsKant() || wil; if (kant) facing = kant;
   atkFrame = -1; atkStok = null; atkCooldown = 0; vsLaad = null; vsDrinkT = vsStilT = 0;
   vsKlap = { t: 0, K: VS.klap[soort], kant: facing === 1 ? 1 : -1, geraakt: new Set(), klank: false, weer: false, slag: vsRitme() ? vsKlok < vsTikT ? 2 : 1 : vaVolg() };   // slag: 1, of 2 (de doordraai) als dit de tweede klap is
-  if (vsRitme() && soort === 'zwaar'){ const n = vsKlap.slag === 2 ? 'klap' : 'tik'; vsKlap.K = { ...VS.klap.zwaar, ...VS.ritme[n], ...(vsPunten() ? VS.punten[n] : null) }; vsTikT = 0; if (vsPunten()){ if (n === 'tik') vsTikO = null; vsKlapEmp(vsKlap, n); } }
+  if (vsRitme() && soort === 'zwaar'){ const n = vsKlap.slag === 2 ? 'klap' : 'tik'; vsKlap.K = { ...VS.klap.zwaar, ...VS.ritme[n], ...(vsPunten() ? VS.punten[n] : null) }; vsTikT = 0; if (vsPunten()){ if (n === 'tik') vsTikO = null; vsKlapEmp(vsKlap, n); if (vsKlap.K.haal) vsKlank(...vsKlap.K.haal); } }
 }
 // Mwenge 10: na de rol door vuur zijn de eerstvolgende twee slagen, de tik en de klap, harder, raak of mis
 function vsKlapEmp(b, n){
@@ -29118,16 +29119,23 @@ function vsKlapEmp(b, n){
   const E = VS.punten.erbij; vsEmp--; b.emp = true;
   b.K.schade += E[n]; if (n === 'klap'){ b.K.naastSchade += E.naast; b.K.vlam = true; }
 }
+// de tijdlijn van een slag (K.tijd, paren [echt, beeld]): van echte seconden naar de tijd in de beelden, en andersom
+function vsKlapLijn(L, u, i, j){
+  let n = 1; while (n < L.length - 1 && u > L[n][i]) n++;
+  const p = L[n - 1], q = L[n]; return p[j] + (u - p[i]) / (q[i] - p[i]) * (q[j] - p[j]);
+}
+function vsKlapTijd(L, w){ return vsKlapLijn(L, w, 0, 1); }
+function vsKlapDuur(K, t){ return K.tijd ? vsKlapLijn(K.tijd, t, 1, 0) : t * (K.traag || 1); }
 function vsKlapStap(dt){
   const b = vsKlap, K = b.K, A = islotA(), x = playerX();
   if (hurt > 0 || dead || !onGround){ vsKlap = null; return; }
   if (b.emp && b.slag === 2){ const T = (b.t < K.uit ? 0.12 : 0) + VS.punten.erbij.na; invuln = Math.max(invuln, b.t < K.uit ? T : 0); invulnStil = Math.max(invulnStil, b.t < K.uit ? T : 0); }   // onkwetsbaar tijdens de versterkte klap, en even erna
   if (b.t < VS.draai) vsKlapDraai(b, vsKant());
   else if (b.t > K.raak && b.weer) b.wil = vsKant() || b.wil;   // de volgende slag staat klaar: het laatste pijltje telt
-  b.t += dt / (K.traag || 1); vsStilT = 0;
+  b.w = (b.w || 0) + dt; b.t = K.tijd ? vsKlapTijd(K.tijd, b.w) : b.t + dt / (K.traag || 1); vsStilT = 0;
   if (K.stap && !vuurAan() && b.t < K.raak && !stokVijandVoor(0.45 * A)){   // met eigen beelden zit de stap in de animatie (vaStap)
-    const d = b.kant * K.stap * A * dt / (K.raak * (K.traag || 1)); if (!gatOp(world + d, ph) && !randOp(d)) world += d; }
-  if (!K.vuur && !b.zwaai) b.zwaai = vgZwaai((K.raak - b.t) * (K.traag || 1), K.toon, K.vol);   // de zware fakkel, in echte tijd tot de treffer; de versterkte klap houdt zijn ruis
+    const d = b.kant * K.stap * A * dt / vsKlapDuur(K, K.raak); if (!gatOp(world + d, ph) && !randOp(d)) world += d; }
+  if (!K.vuur && !b.zwaai) b.zwaai = vgZwaai(vsKlapDuur(K, K.raak) - b.w, K.toon, K.vol);   // de zware fakkel, in echte tijd tot de treffer; de versterkte klap houdt zijn ruis
   if (b.t >= K.raak){
     if (!b.ton && b.t < K.uit) for (const t of tonnen){   // de fakkel breekt ook een ton, een treffer per zwaai (TON)
       const d = (t.x - x) * b.kant, half = (t.lig ? tonHoog() * nowScale() : tonBreed(nowScale())) / 2;
