@@ -1,7 +1,7 @@
 # Jeradi (codenaam Gerard 1), de discipel van de slangengod
 
-Status (24-12-2026): **ingebouwd**, op de branch `claude/gerard1-overdracht`; Tom bekijkt eerst de schermafdrukken. De stem
-komt later. Codenaam: Gerard 1. **In het spel heet hij Jeradi**; "Gerard" komt nergens in beeld. In de code: `JER`, `jer`, `JER_WAAR`,
+Status (24-12-2026): **ingebouwd**, op de branch `claude/gerard1-overdracht`; Tom bekijkt eerst de schermafdrukken. Met
+stem. Codenaam: Gerard 1. **In het spel heet hij Jeradi**; "Gerard" komt nergens in beeld. In de code: `JER`, `jer`, `JER_WAAR`,
 `JER_STEM` (kop `Jeradi: de discipel van de slangengod die het gif verkoopt`).
 
 ## Wie hij is
@@ -18,7 +18,8 @@ meer een discipel dan een marktman. Later komen er misschien andere discipelen (
 | frames, 9 sets | `karakters/gerard1/<set>/<set>_00.png` en verder, met `karakters/gerard1/gerard1.json` (duur per beeld, lus, pas) |
 | winkelpaneel | `design/gerard1/paneel.png` (770x770, doorzichtig) |
 | bronnen (Grok, ID voluit in de naam) | `karakters/gerard1/bron/`, `design/gerard1/bron/` |
-| scripts | `tools/gerard1_knip.py` (frames), `tools/gerard1_paneel.py` (paneel) |
+| stem | `sounds/jeradi/` (20 losse mp3's, teksten in de README daar) |
+| scripts | `tools/gerard1_knip.py` (frames), `tools/gerard1_paneel.py` (paneel), `tools/jeradi_stem.py` (stem) |
 | zo moet het eruitzien | `karakters/gerard1/voorbeelden/`: `scene_voorkant.mp4`, `scene_rug.mp4`, `betrapt.mp4`, `winkelpaneel.png` |
 
 De voorbeeldfilmpjes komen van een eerdere, minder scherpe knipronde: gebruik ze voor het gedrag en het tempo, niet als beeld.
@@ -101,12 +102,17 @@ closer."; kistje open "Look. Do not touch." en "Small bottles. Long sleep."; koo
 little of Them."; te weinig goud "Not enough. I can wait."; al genoeg "Enough for one day."; leeg kistje "Nothing for you. Not yet.";
 afscheid "Go. We will see you.".
 
-## De stem komt nog
+## Zijn stem
 
-Tom koos een ontwerp in ElevenLabs (oud, zacht, Ethiopisch accent, beleefd met iets leegs eronder), nog niet opgenomen. De plekken
-zijn er: `sounds/jeradi/<naam>.mp3` per regel in `JER_STEM.regels`, ook de fluisterstukjes en twee losse geluidjes. Alles in
-`JER_STEM.komt` wordt niet geladen (geen 404). Staat een opname in de map, haal zijn naam daar dan uit weg en draai
-`tools/gen-offline-manifest.py`. Geen lach: die is van Kivuli.
+Opgenomen op 24-12-2026, akkoord van Tom: `sounds/jeradi/`, met per bestand de tekst in de README daar. `JER_STEM.regels` zegt welke bij
+welk moment horen, per moment een knikkerzak. Geen lach: die is van Kivuli.
+
+- **Fluisteren** (`jerFluisterStem`): `fluister_1` tot en met `fluister_7` op volgorde, een lopend verhaal, en het volgende gesprek verder
+  waar hij was. Zacht en alleen van dichtbij; kijkt hij op, dan breekt het af. Er staat geen tekst bij: je moet het horen.
+- **`kuch` en `mmhm`**: heel soms, als hij stilstaat en er niemand bij hem is (`JER_STEM.losT`).
+- **`betrapt_langzaam`** is reserve: daar zit nog een geluid voor de "Yes?". Pas gebruiken als Tom hem goedkeurt.
+- **Nog niet opgenomen**: "Nothing for you. Not yet." (`leeg`). Die staat in `JER_STEM.komt`: alleen de tekst, geen 404. Is hij er, haal
+  hem daar uit weg en draai `tools/gen-offline-manifest.py`.
 
 ## Testen
 

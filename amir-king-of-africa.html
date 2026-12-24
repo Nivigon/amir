@@ -54779,28 +54779,28 @@ const JER_WAAR = { kist: 'design/gerard1/paneel.png', waar: { gif: 1 },
 const jerWaar = { mijnUI: false, slots: null, sel: -1, kant: null, vk: null };
 // zijn stem (sounds/jeradi/, ElevenLabs: komt nog). Per moment de regels, en `tekst` is wat er in zijn wolkje staat. Alles wat
 // in `komt` staat is er nog niet: dat laden we niet (geen 404), dan is er alleen de tekst. Staat een mp3 in de map, haal zijn
-// naam dan uit `komt` weg. fluister: korte stukjes uit een lange opname, zacht en alleen dichtbij; los: twee kleine geluidjes
+// naam dan uit `komt` weg. fluister: korte stukjes uit een lange opname, zacht en alleen dichtbij, zonder tekst; los: twee kleine geluidjes
 const JER_STEM = {
   dir: 'sounds/jeradi/', vol: 0.9,
   regels: {
-    betrapt: ['betrapt_yes'], groet: ['groet_tired', 'groet_closer'], open: ['open_look', 'open_bottles'],
-    koop: ['koop_good', 'koop_carry'], geengoud: ['geengoud'], genoeg: ['genoeg'], leeg: ['leeg'], afscheid: ['afscheid'],
-    fluister: ['fluister_1', 'fluister_2', 'fluister_3', 'fluister_4'], los: ['los_1', 'los_2']
+    betrapt: ['betrapt_kort'], groet: ['groet_moe', 'groet_dichterbij'], open: ['aanbod_kijk', 'aanbod_slaap'],
+    koop: ['koop_goed', 'koop_draagt'], geengoud: ['geengoud'], genoeg: ['genoeg'], leeg: ['leeg'], afscheid: ['afscheid'], los: ['kuch', 'mmhm']
   },
+  fluister: ['fluister_1', 'fluister_2', 'fluister_3', 'fluister_4', 'fluister_5', 'fluister_6', 'fluister_7'],   // op volgorde, een lopend verhaal (jerFluisterStem)
   tekst: {
-    betrapt_yes: '...Yes?', groet_tired: 'Peace. You look tired.', groet_closer: 'Ah. You came closer.',
-    open_look: 'Look. Do not touch.', open_bottles: 'Small bottles. Long sleep.',
-    koop_good: 'Good. They like that.', koop_carry: 'Now you carry a little of Them.',
+    betrapt_kort: '...Yes?', groet_moe: 'Peace. You look tired.', groet_dichterbij: 'Ah. You came closer.',
+    aanbod_kijk: 'Look. Do not touch.', aanbod_slaap: 'Small bottles. Long sleep.',
+    koop_goed: 'Good. They like that.', koop_draagt: 'Now you carry a little of Them.',
     geengoud: 'Not enough. I can wait.', genoeg: 'Enough for one day.', leeg: 'Nothing for you. Not yet.', afscheid: 'Go. We will see you.'
   },
-  komt: ['betrapt_yes', 'groet_tired', 'groet_closer', 'open_look', 'open_bottles', 'koop_good', 'koop_carry', 'geengoud', 'genoeg', 'leeg', 'afscheid',
-         'fluister_1', 'fluister_2', 'fluister_3', 'fluister_4', 'los_1', 'los_2'],
-  fluisterVol: 0.45, fluisterT: [2.5, 5], bij: 4,   // de fluisterstukjes: hoe hard, om de hoeveel s, en tot hoe ver (Amir)
+  komt: ['leeg'],
+  fluisterVol: 0.6, fluisterT: [1.2, 2.6], bij: 4,   // de fluisterstukjes: hoe hard, hoeveel s stilte ertussen, en tot hoe ver (Amir)
+  losVol: 0.5, losT: [45, 100],                      // het kuchje en de mm-hm: heel soms, als hij stilstaat en er niemand bij hem is
   groetNa: 25              // zoveel s na zijn groet groet hij je niet nog eens
 };
 const jer = { lv: null, plek: null, x: 0, h: 0, a: 0, flip: false, set: 'idle', fr: 0, t: 0, wil: 'rust', wilFlip: null, loop: null, wacht: null, weg: null,
   xfImg: null, xfT: 0, xfFlip: false, stuk: null, tempo: 1, zeg: '', zegT: 0, ctx: '', n: 0, syncT: 0, klant: null, na: null, act: 'rust', staanT: 0, praatT: 0,
-  koelT: 0, bijT: 0, bij: false, straks: null, fluisterT: 2, groetT: -99, mijnWil: false, betrapt: false, opkomst: null };
+  koelT: 0, bijT: 0, bij: false, straks: null, fluisterT: 2, fluisterN: 0, losT: 30, groetT: -99, mijnWil: false, betrapt: false, opkomst: null };
 const jerRnd = b => b[0] + Math.random() * (b[1] - b[0]);
 const jerZak = (naam, lijst) => kivZak('jer_' + naam, lijst);
 const jerA = () => CHAR_H * nowScale();
@@ -54889,7 +54889,7 @@ function jerGa(vlug){
 function jerZetNu(plek, x, flip){
   Object.assign(jer, { plek: plek || null, a: 0, set: 'idle', fr: 0, t: 0, wil: 'rust', wilFlip: null, loop: null, wacht: null, weg: null, xfT: 0, stuk: null, tempo: 1,
     zeg: '', zegT: 0, klant: null, na: null, act: 'rust', praatT: 0, bij: false, bijT: 0, mijnWil: false, betrapt: false, deur: false });
-  if (!plek){ jerKlantWeg(); if (jerWaar.mijnUI) winkelUIDicht(); return; }
+  if (!plek){ jerKlantWeg(); if (jerWaar.mijnUI) winkelUIDicht(); jerFluisterStil(); return; }
   jerLaad();
   jer.x = x; jer.flip = !!flip; jer.h = binnenVloer(x, jer.sbH || 0);
 }
@@ -55008,7 +55008,7 @@ function jerAnimStap(dt){
     if (jer.t < ms - 1e-6) break;
     jer.t = 0;
     const v = jerVolgend();
-    if (v){ if (v[0] === 'blik' && v[1] === JER.sets.blik.n - 1 && !jer.betrapt){ jer.betrapt = true; jerStem('betrapt', true); } jer.set = v[0]; jer.fr = v[1]; }
+    if (v){ if (v[0] === 'blik' && v[1] === JER.sets.blik.n - 1 && !jer.betrapt){ jer.betrapt = true; jerStem('betrapt', true, JER_STEM.vol * jerVol()); } jer.set = v[0]; jer.fr = v[1]; }
   }
 }
 // ---- wie is er bij hem ----
@@ -55152,7 +55152,7 @@ function jerStap(dt){
   jerHostStap(dt);
   if (!jer.plek) return;
   if (jer.zegT > 0) jer.zegT -= dt;
-  if (jer.weg){ jerWegStap(dt); return; }
+  if (jer.weg){ jerFluisterStil(); jerWegStap(dt); return; }
   jer.a = Math.min(1, jer.a + dt / JER.inUit);
   const baas = jer.plek === 'sb' || (typeof pvp !== 'undefined' && pvp && pvp.host);
   if (baas) jerBaasStap(dt); else { jer.bij = jer.wil === 'blik'; }
@@ -55186,8 +55186,12 @@ function jerMijStap(dt){
   }
   if (bij && jer.set === 'idle' && !jer.betrapt && nu - jer.groetT > JER_STEM.groetNa){ jer.groetT = nu; jerStem('groet', true); }
   if (jer.betrapt && bij) jer.groetT = nu;
-  // de fluisterstukjes, zacht en alleen dichtbij (zolang er geen opname is: niets)
-  if ((jer.set === 'fluister' || jer.set === 'rug') && (jer.fluisterT -= dt) <= 0){ jer.fluisterT = jerRnd(JER_STEM.fluisterT); jerStem('fluister', false, JER_STEM.fluisterVol * jerVol()); }
+  // de fluisterstukjes, zacht en alleen dichtbij
+  if ((jer.set === 'fluister' || jer.set === 'rug') && !jerPraatNu() && (jer.fluisterT -= dt) <= 0){ jer.fluisterT = jerRnd(JER_STEM.fluisterT); jerFluisterStem(); }
+  if (jerStemNu && jerStemNu._fluister){              // hij kijkt op of je loopt weg: het gefluister breekt af, of wordt zachter
+    if (jer.set !== 'fluister' && jer.set !== 'rug') jerFluisterStil(); else jerStemNu.volume = Math.max(0, Math.min(1, JER_STEM.fluisterVol * jerVol()));
+  }
+  if (jer.set === 'idle' && !jer.bij && !jerPraatNu() && (jer.losT -= dt) <= 0){ jer.losT = jerRnd(JER_STEM.losT); jerStem('los', false, JER_STEM.losVol * jerVol()); }
 }
 function jerVol(){ return binnenBij(world) !== binnenBij(jer.x) ? 0 : Math.max(0, Math.min(1, 1.2 - Math.abs(world - jer.x) / jerA() / JER_STEM.bij)) * jer.a; }
 function jerE(){
@@ -55199,11 +55203,21 @@ function jerE(){
 let jerSnd = null, jerStemNu = null;
 function jerStem(moment, wolk, vol){
   if (!jer.plek) return;
-  const n = jerZak('stem_' + moment, JER_STEM.regels[moment]), T = JER_STEM.tekst[n];
+  jerSpeel(jerZak('stem_' + moment, JER_STEM.regels[moment]), wolk, vol);
+}
+// het volgende stukje van het gefluister; het telt alleen door als je het kunt horen, en het volgende gesprek gaat hij verder
+function jerFluisterStem(){
+  const v = JER_STEM.fluisterVol * jerVol(); if (v < 0.05) return;
+  jerSpeel(JER_STEM.fluister[jer.fluisterN], false, v); jer.fluisterN = (jer.fluisterN + 1) % JER_STEM.fluister.length;
+}
+function jerFluisterStil(){ if (jerStemNu && jerStemNu._fluister) jerStemNu.pause(); }
+function jerPraatNu(){ return !!(jerStemNu && !jerStemNu.paused && !jerStemNu.ended); }
+function jerSpeel(n, wolk, vol){
+  const T = JER_STEM.tekst[n];
   if (wolk && T){ jer.zeg = T; jer.zegT = 2.2 + T.length * 0.045; }
   if (JER_STEM.komt.includes(n) || !wantSound || vol === 0) return;
   jerSnd = jerSnd || {};
-  let a = jerSnd[n]; if (!a){ a = jerSnd[n] = geluidAan(new Audio()); a.preload = 'auto'; a.onerror = () => { a._weg = true; }; a.src = JER_STEM.dir + n + '.mp3'; }
+  let a = jerSnd[n]; if (!a){ a = jerSnd[n] = geluidAan(new Audio()); a.preload = 'auto'; a.onerror = () => { a._weg = true; }; a._fluister = n.startsWith('fluister'); a.src = JER_STEM.dir + n + '.mp3'; }
   if (a._weg) return;
   try { if (jerStemNu && jerStemNu !== a) jerStemNu.pause(); jerStemNu = a; a.currentTime = 0; a.volume = vol == null ? JER_STEM.vol : vol; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
 }

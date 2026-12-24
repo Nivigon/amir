@@ -30,6 +30,8 @@ const srv = http.createServer((q, r) => {
   await page.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 });
   await page.waitForTimeout(500);
   await page.evaluate(() => {
+    window._snd = []; const _play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function(){ if (this.src.includes('sounds/jeradi/')) _snd.push(this.src.split('/').pop().slice(0, -4)); return _play.call(this); };
+    wantSound = true;
     window._j = [];                                  // elk beeld dat hij laat zien
     const oud = jerVolgend; jerVolgend = () => { const van = [jer.set, jer.fr], v = oud(); if (v) _j.push({ van, naar: v.slice(), recht: JER.sets[v[0]].recht, flip: jer.flip, x: jer.x }); return v; };
   });
@@ -47,7 +49,7 @@ const srv = http.createServer((q, r) => {
   await klik('fluister');
   ok('hij loopt naar de dadelverkoper en fluistert', await tot(() => jer.set === 'fluister', null, 40000), await page.evaluate(() => ({ x: Math.round(jer.x), klant: Math.round(jer.sbKlant.x), flip: jer.flip })));
   await page.waitForTimeout(1200); await page.evaluate(() => { window._w = world; world = jer.x + 2.2 * jerA(); }); await page.waitForTimeout(900); await schiet('fluister');
-  await page.evaluate(() => { world = _w; jer.praatT = 16; window._f0 = _j.length; }); await page.waitForTimeout(12000);
+  await page.evaluate(() => { jer.praatT = 16; window._f0 = _j.length; }); await page.waitForTimeout(12000);
   const stukken = await page.evaluate(() => _j.slice(_f0).filter(q => q.van[0] === 'fluister' && [3, 24, 29].includes(q.van[1])).map(q => q.van[1] + '>' + q.naar[1]).join(' '));
   ok('het fluisteren wisselt af (knikken, dichtbij, overeind)', /3>4/.test(stukken) && /29>28|29>30/.test(stukken), stukken);
   // betrapt
@@ -82,6 +84,9 @@ const srv = http.createServer((q, r) => {
       'in>fluister': i === 24 && j === 36, 'fluister>in': i === 36 && j === 24, 'fluister>blik': i === 36 && j === 0, 'blik>fluister': i === 0 && j === 36, 'idle>draai': j === 0, 'draai>idle': i === 0, 'draai>rug': i === 42 && j === 5, 'rug>draai': (i === 5 || i === 6) && j === 42 };
     if (!kan[a + '>' + b]) uit.push(a + i + '>' + b + j); } return uit; });
   ok('nergens een sprong tussen de beelden', !mis.length, mis.slice(0, 8));
+  const snd = await page.evaluate(() => _snd), fl = snd.filter(n => n.startsWith('fluister')).map(n => +n.slice(9));
+  ok('zijn stem: het gefluister op volgorde, betrapt, kistje, koop, genoeg en afscheid', fl.length > 2 && fl.every((n, i) => !i || n === fl[i - 1] % 7 + 1) && ['betrapt_kort', 'aanbod_', 'koop_', 'genoeg', 'afscheid'].every(q => snd.some(n => n.startsWith(q))), snd);
+  ok('kijkt hij op, dan breekt het gefluister af', await page.evaluate(() => !(jerPraatNu() && jerStemNu._fluister)));
   await klik('weg'); ok('weg', await page.evaluate(() => !jer.plek && !jasusis.some(s => s.jerSb)));
   for (const f of fouten){ console.log('FOUT ' + f); fout++; }
   console.log(fout ? fout + ' fout' : 'alles goed');
