@@ -37,6 +37,10 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 - **Slag 1, de tik**: 0,5 schade, raakt na 0,31 s, een vijand, duwt nauwelijks. **Slag 2, de klap**: 1,5 schade, raakt na 0,54 s, ver weg, en hooguit twee
   anderen krijgen 0,5 (`naast`). De klap staat na de tik nog 0,7 s klaar (`open`, `vsTikT`), ook als de tik miste: zo open je met de klap op wie aan komt rennen.
 - De dubbele slag samen is 2, zodat een bandiet (3 levens) er niet in een combo aan gaat: vier slagen, gemeten 2,9 s (de stokken 3,4 s).
+- **Klein spul** (`VS.eenKlap`, `vsRaak`, 24-12-2026): slangen (ook fosfor) en schorpioenen zijn dood aan een klap met de fakkel, ook aan de tik. De hyena niet.
+- **Hoogte** (`VS.bereikH`, `vsKlapHoogte`, 24-12-2026): de fakkel raakt tot 0,9 Amir hoger en 1 lager (klein spul en hyena's 0,6 lager), ongeveer als de
+  stokken. Het was 0,6 beide kanten op, waardoor hij een bandiet een trede hoger miste. Wie op zijn eigen hoogte staat gaat voor (`vsKlapRang`). Beide gelden
+  voor de zware fakkel in alle Mwenge-levels vanaf 5; het vuur en de schouderstoot hebben hun eigen hoogte.
 - **Geluid**: dezelfde opnames. De tik is een hogere, zachtere zwaai met een droge tik; de klap lager en harder, met een vuurstoot en een dreun van ruis (`vsKlank`).
   Klinkt dat te dun, dan een eigen dreun uit ElevenLabs.
 - **Inademen** (`adem`, `vsLaadDeel`): F 0,6 s vast, langzaam lopend, de vlam groeit. Daarna spuwt hij bij het loslaten. Te vroeg los of geraakt: geen vuur, de
@@ -79,7 +83,7 @@ De designer kiest hem in de solo-lobby van City Survival als wapen **Torch**, na
 - **Ketemba Clay en Oil of Mirrors** verdubbelen zijn schade (`vsRaak`), en aanvallen breekt de onzichtbaarheid.
 - **Tonnen** breken op de fakkel, een treffer per zwaai (`vsKlapStap`), niet op het vuur. Een vermomde spion raakt hij niet, ook niet met de schouderstoot (`vsVijanden`).
 - **Highscores**: geen (`DSV.ooit`, `hsEindToon`, `mpcEindToon`). In de testlog heet zijn wapen `fakkel`.
-- Proef: `node tools/vuurcity_test.js [map] [kaart] [deel]` (deel: `kit`, `soorten`, `stoot`, `rondes`; hooguit twee tegelijk, vier past niet in het geheugen).
+- Proef: `node tools/vuurcity_test.js [map] [kaart] [deel]` (deel: `kit`, `soorten`, `hoogte`, `stoot`, `rondes`; hooguit twee tegelijk, vier past niet in het geheugen).
 
 ## Laatste stand van het ontwerp (gesprek van 22-12-2026, 's avonds)
 

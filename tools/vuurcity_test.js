@@ -1,7 +1,7 @@
 // De vuurspuwer (Mwenge 9) in City Survival, met de echte lobby en de echte toetsen: de knop Torch alleen voor de designer en alleen
 // solo in Survival, zijn outfits, de kit in het spel, een ton, de winkel, Ketemba Clay, doodgaan en geen highscore.
 // node tools/vuurcity_test.js [map voor de afdrukken] [kaart, standaard raid] [deel]      Exitcode 1 bij een misser
-// deel: kit, soorten, stoot of rondes (de lobby zit in elk deel), hooguit twee tegelijk (geheugen); zonder deel alles
+// deel: kit, soorten, hoogte, stoot of rondes (de lobby zit in elk deel), hooguit twee tegelijk (geheugen); zonder deel alles
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null, KAART = process.argv[3] || 'raid', DEEL = process.argv[4] || 'alles';
@@ -108,6 +108,25 @@ const srv = http.createServer((q, r) => {
     return { vermomd, dood: m.hp <= 0 };
   });
   meld(J.vermomd && J.dood, 'een spion: vermomd gaat de fakkel erdoorheen, onthuld gaat hij dood');
+  }
+  if (DEEL === 'alles' || DEEL === 'hoogte'){
+  // ---- een tik: het kleine spul is in een keer dood (de hyena niet), en hij raakt wie een trede hoger of lager staat ----
+  const H = await page.evaluate(async () => {
+    const raf = () => new Promise(requestAnimationFrame), A = islotA(), C = pvp.coop, uit = { soort: {}, trede: {} };
+    C.fase = 'wacht'; C.klok = 1e9;
+    const tik = async (o, h) => { const hp0 = o.hp; vsReset(); facing = -1; vsKlapStart('zwaar'); while (vsKlap && vsKlap.t < vsKlap.K.uit && o.hp === hp0 && mpcLeeft(o)){ invuln = 9; o.x = playerX() - 0.7 * A; o.base = ph + h * CHAR_H; await raf(); } const r = !mpcLeeft(o) ? 'dood' : +(hp0 - o.hp).toFixed(2); vsKlap = null; return r; };
+    const leeg = () => { for (const l of MPC_LIJSTEN) l.l().length = 0; };
+    for (const [n, sp] of [['groen', { k: 'slang' }], ['zwart', { k: 'slang', hard: true, vorm: 'zwart' }], ['knock', { k: 'slang', hard: true, vorm: 'knock' }], ['fosfor', { k: 'slang', hard: true, vorm: 'fosfor' }], ['scorp', { k: 'scorp' }], ['hyena', { k: 'hyena' }]]){
+      leeg(); const L = [].concat(mpcMaak(sp, playerX() - 0.7 * A, -1, ph)), o = L[0]; mpcNaMaak(L, sp, null); for (const q of L.slice(1)) q.x -= 9 * A;
+      if (n === 'scorp'){ o.hp = o.maxHp = 1; o.hpBalk = true; }   // met een health-balk telde de halve schade van de tik
+      uit.soort[n] = await tik(o, 0);
+    }
+    for (const h of [-1.2, -0.9, -0.7, 0, 0.7, 0.85, 1.1]){ leeg(); sbSpawn('bandiet', 1, playerX() - 0.7 * A); const o = bandieten[0]; o.hp = o.maxHp = 9; o.rust = 99; o.mpSoort = 'bandiet'; uit.trede[h] = await tik(o, h); }
+    leeg(); return uit;
+  });
+  console.log('     ' + JSON.stringify(H));
+  meld(['groen', 'zwart', 'knock', 'fosfor', 'scorp'].every(k => H.soort[k] === 'dood') && H.soort.hyena === 0.5, 'een tik doodt slangen en schorpioenen, de hyena niet');
+  meld([-0.9, -0.7, 0, 0.7, 0.85].every(h => H.trede[h] === 0.5) && !H.trede[-1.2] && !H.trede[1.1], 'de fakkel raakt een bandiet een trede hoger of lager');
   }
   if (DEEL === 'alles' || DEEL === 'stoot'){
   // ---- de schouderstoot: met de echte toetsen, op elke soort: gestund en geen schade, en daarna weer los. Een vermomde spion merkt er niets van ----
