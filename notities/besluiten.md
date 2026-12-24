@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 24-12-2026 | Mwenge 9 krijgt de fontein erbij, als proef: na een slok, met het vuur klaar, C vast en F. Kost allebei en doet 2 schade | Tom wil hem daar eens proberen. De 2 schade is een gok van Claude, omdat een vuurblast na een slok al 3 doet | notities/vuurspuwer.md |
+| 24-12-2026 | Mwenge 9: drinken krijgt een eigen afkoeling van 12 s, die pas ingaat als je gedronken hebt; vuur spuwen zet het drinken niet meer vast | Tom: de afkoeling hoort bij het drinken zelf. 12 s is om te beginnen. Dat drinken ook kan terwijl het vuur laadt, volgt daaruit; het losse vak voor het vuur koos Claude | notities/vuurspuwer.md |
 | 24-12-2026 | Reina: de sand scrape duurt 1,05 s (was 3,4), zonder aparte aanloop, en het zand begint recht voor haar zodat ze er meteen in stapt | Tom: het moet sneller en vloeiend, en ze moet er direct in kunnen stappen. De aanloop schrappen en de getallen koos Claude | notities/reina.md |
 | 23-12-2026 | Mwenge 9: slag 1 een lichte tik (0,5), slag 2 een zware klap (1,5, en 0,5 voor hooguit twee anderen), 0,6 s inademen voor het vuur, en na de rol door vuur een vuurblast in plaats van de klap rondom | Tom: je moet kunnen openen met de tweede slag, een dubbele slag mag een bandiet niet in een keer doden (dat kan met speer en stokken ook niet), een slag mag de rest maar deels raken, en lucht innemen kost tijd. Mwenge 8 blijft staan om te vergelijken | notities/vuurspuwer.md |
 | 23-12-2026 | De vuurspuwer kan zich bij elke fakkelslag omdraaien, ook bij de tweede, in alle Mwenge-levels | Tom: na de eerste slag zat de richting vast, met de stokken kan het wel | notities/vuurspuwer.md |
