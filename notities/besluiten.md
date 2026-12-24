@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 24-12-2026 | De basisoutfit van de vuurspuwer is Baobab Smoke (leerbruin, roodbruin doek). Erbij: Palm Wine, Bone Ember, White Blaze, Copper Flame, Dusk Kindler, Hibiscus Flame en Sunbird. Torchbearer, Ash Drifter en Lava Drinker vervallen. Vervangt de zes outfits van eerder die dag | Tom vond de basis (oranje met donkerblauw) te veel op Dragon Ball lijken, en wil meer contrast: ook licht boven donker | notities/vuurspuwer.md |
+| 24-12-2026 | In de lobby heeft de fakkel dezelfde naslepende vlam als in het spel | Tom zag dat daar nog de oude vlam stond | notities/vuurspuwer.md |
 | 24-12-2026 | De nieuwe schouderduw is een derde schakelaar in Mwenge 12: uit de stoot van Mwenge 10, aan harder, met een langere sprong, en iedereen binnen het bereik vliegt mee en is even lang verdoofd. Na de rol door vuur in beide standen versterkt | Voorstel van Tom; zo kan hij de oude en de nieuwe naast elkaar voelen | notities/vuurspuwer-kit.md |
 | 24-12-2026 | De speler kiest op het rolscherm Engels (standaard) of Nederlands voor de menu's, met een waarschuwing bij Nederlands, en kan het in Settings terugdraaien | Tom wil Nederlandse menu's en de keuze houden; het spel zelf is in het Engels gebouwd, dus niet alles wordt Nederlands | notities/taal.md |
 | 24-12-2026 | Survival blijft in het Nederlands ook Survival | Tom vond Overleven suf klinken | notities/taal.md |

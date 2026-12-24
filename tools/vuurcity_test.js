@@ -33,10 +33,10 @@ const srv = http.createServer((q, r) => {
   meld(await page.evaluate(() => ['mpbrlinks', 'mpbrrechts'].every(i => getComputedStyle(document.getElementById(i)).display !== 'none') && ['mphuid', 'pprij'].every(i => getComputedStyle(document.getElementById(i)).display === 'none')), 'wel de pijltjes voor zijn outfit, geen huidtint of Wardrobe');
   // ---- de outfits (VUUR_OUTFIT): rondklikken, elk een andere kleur broek naast de lobby, bewaard, en apart van de stokken ----
   const broekPx = () => page.evaluate(() => { const c = document.getElementById('mpbrcv'); return [...c.getContext('2d').getImageData(Math.round(c.width * 0.5), Math.round(c.height * 0.72), 1, 1).data].join(); });
-  const O = []; for (let i = 0; i < 7; i++){ await page.waitForTimeout(150); O.push([await page.textContent('#mpbrnaam'), await broekPx()]); await foto('lobby_' + (i + 1)); if (i < 6) await page.click('#mpbrrechts'); }
+  const O = []; for (let i = 0; i < 9; i++){ await page.waitForTimeout(150); O.push([await page.textContent('#mpbrnaam'), await broekPx()]); await foto('lobby_' + (i + 1)); if (i < 8) await page.click('#mpbrrechts'); }
   console.log('     ' + JSON.stringify(O));
-  meld(O[0][0] === 'Torchbearer' && new Set(O.map(o => o[0])).size === 6 && O[6][0] === O[0][0], 'zes outfits, en dan weer de eerste');
-  meld(new Set(O.map(o => o[1])).size >= 6, 'elke outfit heeft zijn eigen kleur in de lobby');
+  meld(O[0][0] === 'Baobab Smoke' && new Set(O.map(o => o[0])).size === 8 && O[8][0] === O[0][0], 'acht outfits, en dan weer de eerste');
+  meld(new Set(O.map(o => o[1])).size >= 8, 'elke outfit heeft zijn eigen kleur in de lobby');
   for (let i = 0; i < 3; i++) await page.click('#mpbrrechts');
   await page.click('#mpwpstok'); const S1 = await page.textContent('#mpbrnaam'); await page.click('#mpwpvuur');
   meld(!O.some(o => o[0] === S1) && await page.textContent('#mpbrnaam') === 'White Blaze' && await page.evaluate(() => localStorage.getItem('amir.vuuroutfit') === 'vu4' && !/^vu/.test(localStorage.getItem('amir.mpvacht') || '')), 'de stokken houden hun eigen outfit, en Torch onthoudt White Blaze');
