@@ -309,6 +309,29 @@ gelijk gebleven (spuw 1, volle spuw 2, terugsprong 2), dus een volle mond gaat l
   plassen, embers, de versterkte klap, de fontein) is ruis door een filter (`vsKlank`). Volumes, tonen en metingen:
   `sounds/vuur/README.md`. Proefrit: `node tools/vuurgeluid_test.js [1 tot 6, of sandbox]`.
 
+## Outfits (voorbereid 24-12-2026, nog NIET in het spel)
+
+Tom wil outfits voor de vuurspuwer, zoals bij Mkuki en Bhubesi, maar pas als hij het zegt: eerst wordt Survivor solo met hem speelbaar.
+Alles wat los van het spelbestand kan, ligt klaar.
+
+- **De outfits** staan in `karakters/amir/vuur/outfits.json` (namen, kleuren per zone, `stip` voor het naambordje): `vu1` Torchbearer (zoals hij
+  nu is), `vu2` Ash Drifter, `vu3` Lava Drinker, `vu4` White Blaze, `vu5` Copper Flame, `vu6` Dusk Kindler. De namen en kleuren zijn voorstellen;
+  Tom heeft nog niet gekozen. Een andere kleur of naam: alleen dit bestand. Geen blauw, dat lijkt op het kleed van de bandiet.
+- **De zonekaarten** (`karakters/amir/vuur/zones/<set>.png`): zes zones, broek, doek, gordel met rafels, biezen, armband, steen. Gemaakt door
+  `tools/vuuramir/zones.py`; draai het opnieuw na `bak.py` (`--check` zegt of ze nog passen, `--kijk <map> vu4` maakt gekleurde vellen). White Blaze is
+  de strengste test: elke gemiste pixel valt op. Vier plekjes staan met de hand in `HAND`, in pixels van het vel: na een nieuwe bak nakijken.
+- **De code** staat in `tools/vuuramir/outfits_inbouw.py`: het kleuren in blok VA, een keer per beeld in `vaDoek`. Zijn de ankers veranderd, dan stopt het
+  zonder te schrijven. Op een kopie geprobeerd met `kijk.js` (staan, rennen, slag 2, spuwen, rollen, doodgaan): kleuren goed, console schoon.
+- **Bekende schoonheidsfoutjes**: in een paar beelden van het rennen is een stukje bies op het voorpand als broek gekleurd (te zien bij White Blaze).
+
+Inbouwen, als Tom het zegt:
+
+1. De laatste main erbij halen; `zones.py --check` (FOUT: eerst `zones.py`), en `outfits_inbouw.py --echt`.
+2. De keuze in het menu, op de plek waar Survivor solo de vuurspuwer dan kiest: `mpBroekLijst` geeft met de vuurspuwer deze lijst, `vaOutfitZet(id)` zet
+   hem (bewaard in `amir.vuuroutfit`). Ook `MP_NAAM.kleur` (`stip`), het voorbeeld in de lobby en de outfit in de tester-log (`tlogInfo`).
+3. Speelt hij ooit samen: `vaOutfitNu` kent alleen je eigen outfit, dan moet hij per speler.
+4. `gen-offline-manifest.py`, `docscheck.py`, `kijk.js` en `vuurspuwer_test.js` draaien, README bijwerken, het inbouwscript weggooien en dit stuk herschrijven.
+
 ## Nog niet
 - Bazen branden niet; Reinier krijgt van elke spuw een gewone treffer, de andere bazen alleen de fakkelslag.
 - Een muur of huis tussen jou en de vijand houdt de spuw nog niet tegen.
