@@ -56,6 +56,12 @@ const srv = http.createServer((q, r) => {
       const o = zet(2); await vrij(); stil(o); vsLading = vsPunMax(); const h = o.hp;
       d('keydown', 'f'); await tot(() => vsLaad && (wat === 'groot' ? vsLaad.groot : vsLaad.vol)); if (wat === 'openvuur') kooiSet(o, 'recovery'); d('keyup', 'f'); await tot(() => o.hp < h); u[wat] = [h - o.hp, !!o.kooiWeg, mpcLeeft(o)];
     }
+    // de stap van de slag: een zweepman vlak voor hem houdt hem tegen, maar niet als hij te hoog of te laag staat voor de fakkel (stokVijandVoor)
+    for (const [wat, dh] of [['gelijk', 0], ['dak', 1.3], ['laag', -1.3]]){
+      zet(2); kooimannen.length = 0; await vrij(); const sp = { k: 'zweepman', hard: false }, o = [].concat(mpcMaak(sp, playerX() - 0.35 * A, -1, ph))[0]; mpcNaMaak(o, sp, null); stil(o);
+      const x = playerX(), ox = x - 0.35 * A, b = ph + dh * CHAR_H, h = o.hp; o.x = ox; o.base = b;
+      await tik(); await tot(() => { if (o.hp === h){ o.x = ox; o.base = b; } return vsKlap && vsKlap.t >= vsKlap.K.uit; }); u['stap_' + wat] = [+((x - playerX()) / A).toFixed(2), h - o.hp];
+    }
     return u;
   });
   console.log('     ' + JSON.stringify(R));
@@ -67,6 +73,8 @@ const srv = http.createServer((q, r) => {
   meld(R.naInslag[0] === 'smash' && R.naInslag[1] === R.K.klap, 'raakt de kooi de grond al, dan breekt de klap niets af');
   meld([R.vuur, R.openvuur].every(v => v.join() === R.K.klein + ',false,true'), 'de kleine spuw doet ' + R.K.klein + ' schade door de kooi heen');
   meld(R.groot.join() === R.K.groot + ',false,true', 'de grote spuw ' + R.K.groot);
+  meld(R.stap_gelijk[0] < 0.1 && R.stap_gelijk[1] > 0, 'een zweepman vlak voor hem: geen stap, wel raak');
+  meld([R.stap_dak, R.stap_laag].every(v => v[0] > 0.4 && !v[1]), 'een zweepman op een dak of veel lager houdt de stap niet tegen');
   console.log(mis ? mis + ' FOUT' : 'alles OK');
   await browser.close(); srv.close(); process.exit(mis ? 1 : 0);
 });
