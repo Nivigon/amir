@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 24-12-2026 | De nieuwe schouderduw is een derde schakelaar in Mwenge 12: uit de stoot van Mwenge 10, aan harder, met een langere sprong, en iedereen binnen het bereik vliegt mee en is even lang verdoofd. Na de rol door vuur in beide standen versterkt | Voorstel van Tom; zo kan hij de oude en de nieuwe naast elkaar voelen | notities/vuurspuwer-kit.md |
 | 24-12-2026 | De speler kiest op het rolscherm Engels (standaard) of Nederlands voor de menu's, met een waarschuwing bij Nederlands, en kan het in Settings terugdraaien | Tom wil Nederlandse menu's en de keuze houden; het spel zelf is in het Engels gebouwd, dus niet alles wordt Nederlands | notities/taal.md |
 | 24-12-2026 | Survival blijft in het Nederlands ook Survival | Tom vond Overleven suf klinken | notities/taal.md |
 | 24-12-2026 | De Level Editor is alleen voor de designer | Tom | `tlogSlot` |
