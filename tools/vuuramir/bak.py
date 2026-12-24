@@ -51,6 +51,10 @@ RECEPT = {
     'slag2': dict(anim='comboA', na=27, b=[20006, 20034, 20036, 20038, 20042, 20044, 20046, 20048, 20050, 20053, 20060, 20086, 20093, 20097, 20101, 20105, 20109, 20124,
                                     22046, 22051, 22056, 22064, 22104, 5082],
                   t=[0, .024, .048, .072, .096, .12, .144, .168, .192, .216, .24, .264, .288, .305, .322, .34, .38, .46, .68, .72, .76, .8, .84, .88], eind=.92, raak=.34, los=.68),
+    # de schouderstoot uit de hurk (tools/vuuramir/stoot.py): rug naar de camera op 0,46 (raak), dan landen en doorstappen. Beelden 100 tot 110 en 118 tot 126
+    # van clip 1 fietsen met de benen, 37 en 41 tot 80 van clip 2 hebben vlekken of een extra zwaai
+    'stoot': dict(anim='stoot', b=[1026, 1084, 1088, 1091, 1094, 1098, 1112, 1114, 1116, 1130, 1141, 2008, 2016, 2022, 2026, 2030, 2032, 2034, 2036, 2038, 2039, 2040, 2084, 2092, 2104, 2116, 2140],
+                  t=[0, .1, .16, .2, .24, .28, .32, .35, .38, .42, .46, .56, .6, .64, .68, .74, .78, .82, .86, .9, .94, .98, 1.04, 1.08, 1.12, 1.16, 1.2], eind=1.24, raak=.46, los=1.0),
     # de sprong: dezelfde zeven houdingen en dezelfde fases als de gewone Amir (J_CROUCH tot J_LAND), beeld 0 is staand
     'sprong': dict(anim='sprong', b=list(range(7)), t=gelijk(0, .7, 7), eind=.7),
     # de ren: een lus van twaalf beelden, twee passen. eind is een hele lus op sprintsnelheid; VA.ren in de HTML rekt hem bij lopen
@@ -89,7 +93,7 @@ def bronnen(map_):
             P = json.load(open(p)); P = P.get(naam) or next(iter(P.values()))
             for f in P:
                 kl = f.get('kal')
-                yield dict(nr=f['orig'], t=f.get('t'), uit=f.get('uit'), mond=f.get('mond'), im=cv2.imread(f"{map_}/f/{f['id']}.png", -1), voor=f['voor'], root=f.get('rootX', 0), lift=f.get('liftY', 0),
+                yield dict(nr=f['orig'], t=f.get('t'), uit=f.get('uit'), mond=f.get('mond'), im=cv2.imread(f"{map_}/f/{f['id']}.png", -1), vim=f.get('vim') and cv2.imread(f"{map_}/f/{f['id']}_v.png", -1), voor=f['voor'], root=f.get('rootX', 0), lift=f.get('liftY', 0),
                            fak=[*f['fist'], 90 - f['a'], f['k'], bool(f.get('achter'))], kal=kl and [*kl['p'], kl['r'], kl['a'], bool(kl.get('achter')), *kl['g']])
             return
         i = next((i for i, a in enumerate(D['anims']) if a['id'] == naam), None) if D else None
@@ -136,7 +140,7 @@ def bak(naam, R, lees):
         m = np.zeros((CH, CW), np.uint8)
         for s in f['voor']:
             p = [(round(q[0] * CW), round(q[1] * CH)) for q in s['p']]; cv2.line(m, p[0], p[-1], 255, max(1, round(s['s'] * CW)))
-        p = klein(im); v = klein(im, m)
+        p = klein(im); v = klein(f['vim'] if f.get('vim') is not None else im, m)
         ox, oy = ANKER - MIDDEN * K + dx * K, GROUND - GROND * K - op * K
         e = dict(t=t, r=round(root * K, 1)); 
         for sleutel, q in (('l', p), ('v', v)):
