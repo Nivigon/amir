@@ -9675,7 +9675,7 @@ const VUUR_9 = {
   lagen: 'middag', savGrond: true,
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, slangEenKlap: true, hyOmkeer: true, dakRand: true,
   geenSpeer: true, stokken: true, nieuweRen: true, levens: 5,
-  vuur: { spoor: 'geen', rol: true, kit: 'ontwerp', fakkel: 'zwaar', doorrol: true, een: true, ritme: true },
+  vuur: { spoor: 'geen', rol: true, kit: 'ontwerp', fakkel: 'zwaar', doorrol: true, een: true, ritme: true, fontein: true },
   spawns: [ {x: -1500, k: 'bandiet'},
             {x: -2700, k: 'bandiet'}, {x: -2880, k: 'bandiet'},
             {x: -4200, k: 'bandiet'}, {x: -4380, k: 'bandiet'}, {x: -4560, k: 'bandiet'},
@@ -9694,7 +9694,8 @@ const VUUR_9 = {
           { x: -1900, t: 'The slam stays ready for a moment after the tap, even if the tap hit nothing. Swing early at someone running in, then greet him with the slam' },
           { x: -3300, t: 'Fire takes a breath: hold F until the flame on your torch flares, then let go. Let go too soon or get hit and you keep your fire' },
           { x: -5000, t: 'Jump + F scorches the ground. Roll (V) through it and you get one free breath of fire: press F, also while rolling. Hold the other arrow to breathe behind you' },
-          { x: -6900, t: 'Press C for a mouthful of drink, even while your fire comes back: your next fire is a lot bigger. After a drink you have to wait 12 seconds for the next one' } ]
+          { x: -6900, t: 'Press C for a mouthful of drink, even while your fire comes back: your next fire is a lot bigger. After a drink you have to wait 12 seconds for the next one' },
+          { x: -8000, t: 'Surrounded? Take a drink, and with your fire ready hold C and press F: the fountain rains fire on both sides of you. It costs the drink and the fire, and right next to you it hits nothing' } ]
 };
 const VUUR_LEVELS = [VUUR_1, VUUR_2, VUUR_3, VUUR_4, VUUR_5, VUUR_6, VUUR_7, VUUR_8, VUUR_9];
 // ---- Episode Test levels stad: de Sahelstad, stuk voor stuk ----
@@ -28516,7 +28517,8 @@ const VS = {
   // open: zo lang na de tik staat de klap klaar, ook na een misser. tik en klap vullen VS.klap.zwaar aan (traag: het tempo, raak op 0,34 maal traag).
   // naast: zoveel anderen raakt de klap ook, voor naastSchade en met naastDuw; stop, tril: de hapering en de schok bij de treffer; toon, vol: de zwaai
   // drinkKoel: na een slok kan hij zoveel seconden niet drinken; daarvoor altijd, ook als het vuur nog laadt
-  ritme: { adem: 0.6, open: 0.7, drinkKoel: 12,
+  // fonteinSchade: de fontein (na een slok, met het vuur klaar) kost hier de slok en het vuur, en doet daarom meer dan VS.fontein.schade
+  ritme: { adem: 0.6, open: 0.7, drinkKoel: 12, fonteinSchade: 2,
            tik:  { traag: 0.9, schade: 0.5, knock: 200, rust: 0.6, naast: 0, stop: 0.04, tril: 0.12, toon: 1.25, vol: 0.6 },
            klap: { traag: 1.6, schade: 1.5, knock: 1150, rust: 1, naast: 2, naastSchade: 0.5, naastDuw: 450, stop: 0.13, tril: 0.42, toon: 0.76, vol: 1.35, dreun: true } },
   ember: { per: 3, tussen: 0.16, lont: 0.8, straal: 0.75, schade: 0.5, groot: 1.5, max: 12 },   // per: zoveel uit een slok; groot: door vuur aangestoken
@@ -28969,6 +28971,8 @@ function vsKlapStap(dt){
   }
 }
 function vsFonteinStart(){
+  if (vsRitme() && !(vsVol && vsLading >= 1)){     // Mwenge 9: de slok en het vuur samen
+    if (vsLading < 1) vsLeeg(); flashHint(vsVol ? 'The fountain needs your fire: wait until it is back' : 'The fountain needs a mouthful: press C to drink first'); return; }
   if (!vsHeeft(VS.fontein.kost)){ vsLeeg(); flashHint('The fountain needs a full mouth: press C to drink'); return; }
   vsLaad = null; vsDrinkT = vsStilT = 0; vsFontein = { t: 0, klank: false }; vsKlank(0.06, 500, 0.3);
 }
@@ -28997,7 +29001,7 @@ function vsRegenStap(dt){                          // het vuur komt in een ring 
   for (const [k, o] of islotVijanden()){
     const d = Math.abs(o.x - r.x) / A;
     if (r.geraakt.has(o) || d < F.van || d > F.tot || Math.abs((o.base || 0) - r.h) > CHAR_H) continue;
-    r.geraakt.add(o); vsRaak(k, o, F.schade, Math.sign(o.x - r.x) || 1, F.knock); shake = Math.max(shake, 0.14);
+    r.geraakt.add(o); vsRaak(k, o, vsRitme() ? VS.ritme.fonteinSchade : F.schade, Math.sign(o.x - r.x) || 1, F.knock); shake = Math.max(shake, 0.14);
   }
 }
 function vsMuurStap(dt){
@@ -29021,6 +29025,7 @@ function vsDrinkStap(dt){
   if (vsEen()){                                    // Mwenge 8: het vuur laadt vanzelf, en een slok maakt het volgende vuur groot
     vsLaadBij(dt / VS.een.laad); vsDrinkKoel = Math.max(0, vsDrinkKoel - dt);
     if (vsDrinkT > 0 && !kan) vsDrinkT = 0;        // geraakt: de slok is weg, de lading blijft
+    if (vsFontein) vsSlokKlaar = false;            // C staat nog omlaag van de fontein (Mwenge 9)
     if (vsDrinkT <= 0 && c && vsSlokKlaar && kan && vsVrij() && atkFrame < 0 && !vsLaad && duckT <= 0 && !vsVol){
       vsSlokKlaar = false;
       if (vsRitme() && vsDrinkKoel > 0){ balkSchud('vuurslok'); flashHint('You just drank: wait for the C slot to fill up'); }
