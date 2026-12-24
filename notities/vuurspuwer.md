@@ -3,7 +3,7 @@
 **Het nieuwste ontwerp, de basiskit van Mwenge 10 en de upgrades staan in `notities/vuurspuwer-kit.md`.** Botst dat met iets hieronder, dan geldt dat.
 
 Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een proef** (22-12-2026), sinds 23-12-2026
-grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer. Wel solo in City Survival, voor de designer (zie "In City Survival").
+grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents. In Multiplayer speel je hem in Survival en Co-op, voor iedereen, niet in het Duel (zie "In Survival en Co-op").
 
 **Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): tien keer dezelfde baan (10 heeft er een grote groep achteraan) met dezelfde vijanden, zodat alleen
 de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol, een, ritme, stoot, punten }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
@@ -77,20 +77,39 @@ De proef voor de levels: `node tools/vuurlevels_test.js [map]`. Los aanzetten ka
 en uit: wat nog geen eigen beelden heeft, speelt hij met de stokken (de fakkel is dan de voorste stok). Code: de kop "de vuurspuwer", alles onder `VS`
 en `vs...`. Proefrit: `node tools/vuurspuwer_test.js [map]`.
 
-## In City Survival (`mpVuur`, 24-12-2026)
+## In Survival en Co-op (`mpVuur`, 24-12-2026)
 
-De designer kiest hem in de solo-lobby van City Survival als wapen **Torch**, naast Spear en Sticks (`#mpwpvuur`). Het is Mwenge 10 (sinds 24-12-2026, eerst 9): `mpWapenLevel` zet
+Je kiest hem in de lobby als wapen **Torch**, naast Spear en Sticks (`#mpwpvuur`), alleen of met anderen. Het is Mwenge 10 (sinds 24-12-2026, eerst 9): `mpWapenLevel` zet
 `VUUR_10.vuur` in de kopie van de map, dus wat je daar in `vuur` of in `VS` verandert geldt hier ook.
 
-- **Waar hij mag** (`mpVuurMag`): rol designer, `pvp.solo` en Survival. In de Co-op episode, Co-op en het Duel val je terug op je gewone wapen. De keuze staat
+- **Waar hij mag** (`mpVuurMag`): iedereen, in Survival (alle maps) en de Co-op episodes, solo en online. In het Duel val je terug op je gewone wapen. De keuze staat
   apart op het apparaat (`amir.mpvuur`), `amir.mpwapen` verandert niet. `mpVuurPas` kijkt het bij elke wijziging in de lobby na.
-- **Hoe**: `pvp.wapen` blijft `'stok'` (hij speelt op de stokken) met `pvp.vuur` erbij. Vraagt iets of iemand een stokspeler is, denk dan ook aan `mpVuur()`.
+- **Hoe**: `pvp.wapen` blijft `'stok'` (hij speelt op de stokken) met `pvp.vuur` erbij. Vraagt iets of iemand een stokspeler is, gebruik dan `mpStokVechter(p)`;
+  of speler p de fakkel heeft zegt `mpVuurVan(p)`, of iemand hem heeft `mpVuurIemand()`.
 - **Eigen outfits** (zie "Outfits"), geen huidtint of Wardrobe; het voorbeeld naast de lobby is de set `rust` (`mpVuurTeken`).
 - **Winkel**: niets met `speer` of `stok` (`mpcWinkelVoorMij`), dus ook geen Silver Pride of Bennu. Kovu's bijl valt niet uit een kist. Geen grondklap.
 - **Ketemba Clay en Oil of Mirrors** verdubbelen zijn schade (`vsRaak`), en aanvallen breekt de onzichtbaarheid.
 - **Tonnen** breken op de fakkel, een treffer per zwaai (`vsKlapStap`), niet op het vuur. Een vermomde spion raakt hij niet, ook niet met de schouderstoot (`vsVijanden`).
-- **Highscores**: geen (`DSV.ooit`, `hsEindToon`, `mpcEindToon`). In de testlog heet zijn wapen `fakkel`.
+- **Highscores**: geen, voor het hele team, ook als hij halverwege weggaat (`mpVuurPotje`, `DSV.ooit`, `hsEindToon`, `mpcEindToon`). In de testlog heet zijn wapen `fakkel`.
 - Proef: `node tools/vuurcity_test.js [map] [kaart] [deel]` (deel: `kit`, `soorten`, `hoogte`, `stoot`, `rondes`; hooguit twee tegelijk, vier past niet in het geheugen).
+
+### Samen met anderen (Co-op online)
+
+De regel van Co-op blijft: de host beslist wat er met een vijand gebeurt, ieder speelt zijn eigen Amir.
+
+- **De lobby**: het bericht `wapen` heeft `vu: 1` (`mpWapenBericht`), bij de ontvanger `pvp.vuurVan`. Het gaat overal mee waar het wapen meegaat, ook bij
+  terugkomen na een refresh. Op het teamkaartje staat Torch met zijn eigen beeld (`mpVuurTeken`), linksboven zijn kop (`mpTkPortret`).
+- **Treffers**: klap, spuw, terugsprong en stoot lopen alle door `vsTref(k, o, q)`. Bij de host doet die het meteen. Bij een gast stuurt hij
+  `mh` met `f: 'vuur'` en `q` (`vsMeld`), en doet de host hetzelfde met de stand van die gast (`vsVanGast`, uit `mpcTrefferVanGast`). Bouw je een
+  nieuwe aanval, laat hem dan ook door `vsTref` gaan, anders doet hij bij een gast niets.
+- **Verkoolde grond**: `vk`, bij iedereen dezelfde plekken (`vsKoolVan`), met `vuur.van` voor van wie hij is (leeg: van mij). Alleen de host laat hem
+  branden en vertragen; een kill door branden is van wie het vuur legde (`vsNamens`). Alleen door je eigen vuur rollen versterkt je.
+- **Zonder zelf een fakkel** loopt het gedeelde deel (grond, branden, stuns, vlammen) in `vsMeeStap`; `vsMee()` zegt of er vuur in het potje kan zijn.
+- **Zijn beeld**: de stand (`pvpVang`) stuurt `vuur|set|beeld` en de vlam (`vv`, uit `vaZend`); de ander tekent zijn eigen beelden in zijn outfit
+  (`vaVan`, `vaDoek(set, f, outfit)`, `vaVlamVan`). De outfits van het team en hun schaduwen worden achter het laadscherm gebakken (`vaAnderWarm`).
+- **Zijn spuw**: `vs` in de stand is waar de straal uitkomt; `vsAnderStap` tekent hem uit zijn fakkel en speelt de geluiden op afstand. `vp` is
+  de plof van een rake klap of stoot, `vbr` de vlammen na een versterkte stoot, `vbw` een projectiel dat een gast verbrandde.
+- Proef: `node tools/mptest.js --vuur gast --spelers 2` (ook `host` of `host,gast`; `--deel vuur`, `kit` of `soorten`; `--terug` voor een refresh).
 
 ## Laatste stand van het ontwerp (gesprek van 22-12-2026, 's avonds)
 
@@ -345,7 +364,7 @@ gelijk gebleven (spuw 1, volle spuw 2, terugsprong 2), dus een volle mond gaat l
 
 ## Outfits (`VUUR_OUTFIT`, 24-12-2026)
 
-Zes outfits, te kiezen met de pijltjes naast de lobby van Survival solo, alleen met **Torch** (dus alleen de designer): Torchbearer (zoals hij was),
+Zes outfits, te kiezen met de pijltjes naast de lobby van Survival en Co-op, alleen met **Torch**: Torchbearer (zoals hij was),
 Ash Drifter, Lava Drinker, White Blaze, Copper Flame en Dusk Kindler. In de Mwenge-levels en de sandbox draagt hij altijd Torchbearer (`vaOutfitNu`).
 
 - **De keuze**: `mpBroekLijst` geeft met `mpVuur()` de lijst `MP_VUUR`; bewaard in `amir.vuuroutfit`, los van de stokken en de speer (`mpBroekSleutel`). `pvp.broek`
@@ -356,7 +375,7 @@ Ash Drifter, Lava Drinker, White Blaze, Copper Flame en Dusk Kindler. In de Mwen
   voor een nieuwe set, altijd opnieuw draaien**: zonder kaart komt `vaBinnen` nooit klaar en speelt hij met de beelden van de stokken. `--check` zegt of ze passen,
   `--kijk <map> vu4` maakt gekleurde vellen; White Blaze is de strengste test. In `HAND` staan plekjes in pixels van het vel: na een nieuwe bak nakijken.
 - **Geen blauw**: dat lijkt op het kleed van de bandiet.
-- **Nog niet**: in Co-op en het Duel (`vaOutfitNu` kent alleen je eigen outfit), prijzen in de Wardrobe, huidtinten. Bij White Blaze is in een paar beelden
+- **Van een teamgenoot**: `vaOutfitVan(p)`. **Nog niet**: in het Duel, prijzen in de Wardrobe, huidtinten. Bij White Blaze is in een paar beelden
   van het rennen een stukje bies als broek gekleurd.
 
 ## Nog niet

@@ -367,8 +367,11 @@ Hij wacht op de klok: op een trage computer missen blast, gebrand, embers en lon
 `node tools/vuurgeluid_test.js [1 tot 6, of sandbox]` kijkt of elk geluid van de vuurspuwer een keer per aanval speelt, op het goede
 moment, en zwijgt bij een treffer. Zonder deel duurt hij een paar minuten.
 
-`node tools/vuurcity_test.js [map] [kaart] [deel]` speelt hem in City Survival vanaf de lobby: wie de knop ziet, de kit, elke vijandsoort, de hoogte van de klap, een ton, de winkel,
+`node tools/vuurcity_test.js [map] [kaart] [deel]` speelt hem in City Survival vanaf de lobby: waar de knop staat, de kit, elke vijandsoort, de hoogte van de klap, een ton, de winkel,
 echte rondes, en geen highscore. Kaart: `raid` (standaard), `dye` of `ishmul`. Duurt een paar minuten.
+
+`node tools/mptest.js --vuur gast --spelers 2` speelt hem samen: de lobby, zijn beelden, vlam en spuw bij de anderen, en zijn treffers, verkoolde grond,
+stoot en kills bij de host. Ook `host` of `host,gast`; `--deel vuur`, `kit` of `soorten` voor een deel. Eén tegelijk, met `--cb` past er een tweede naast.
 
 `node tools/vuurkooi_test.js` (een halve minuut) zet hem in City Survival tegenover de kooiman: de kooi in zijn open moment, zijn slag afbreken, en het vuur.
 
