@@ -4,7 +4,7 @@
 //
 // Hij laadt het spel in Chromium (zonder service worker, zodat elk verzoek zichtbaar is), opent de
 // Arena modus met alle soorten aan en op een hoog tempo, zet Amir onsterfelijk en laat het een
-// poos lopen. Daarna vergelijkt hij elk opgevraagd bestand (png, jpg, mp3, json) met de arena-set:
+// poos lopen. Daarna vergelijkt hij elk opgevraagd bestand (png, jpg, webp, mp3, json) met de arena-set:
 //
 //   FOUT   het spel vroeg een bestand dat niet in de arena-set staat (offline zou het ontbreken)
 //   LET OP een bestand uit de lijst gaf 404 (dan klopt het spel of de lijst niet)
@@ -41,7 +41,7 @@ const beelden = opt('--beeld', null) ? [opt('--beeld')] : ['groot', 'klein'];
 const soorten = opt('--soorten', null) ? opt('--soorten').split(',') : null;   // null: alle
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png',
-                '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
+                '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
 
 function server(){
   return new Promise(ok => {
@@ -93,7 +93,7 @@ async function meet(browser, poort, beeld, manifest){
     const u = new URL(r.url());
     if (u.hostname !== '127.0.0.1') return;
     const rel = decodeURIComponent(u.pathname.replace(/^\//, ''));
-    if (!/\.(png|jpe?g|mp3|json)$/i.test(rel) || rel === 'offline-assets.json') return;
+    if (!/\.(png|jpe?g|webp|mp3|json)$/i.test(rel) || rel === 'offline-assets.json') return;
     gevraagd.add(rel);
     if (!arenaAan) vooraf.add(rel);
     if (r.status() === 404) vierNulVier.add(rel);

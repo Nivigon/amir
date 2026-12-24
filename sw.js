@@ -129,7 +129,7 @@ function runtimeFout(err) {
 // dan niet, en de schildbandiet (de enige die zijn json pas bij het eerste gebruik ophaalt) kwam
 // niet binnen. De bestandslijst zelf blijft network-first, die moet juist vers zijn.
 const isAsset = (url) =>
-  /\.(png|jpe?g|mp3|json)$/i.test(url.pathname) && !/\/offline-assets\.json$/.test(url.pathname);
+  /\.(png|jpe?g|webp|mp3|json)$/i.test(url.pathname) && !/\/offline-assets\.json$/.test(url.pathname);
 const isFontHost = (url) =>
   url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
 
