@@ -288,4 +288,4 @@ ontwerp moet rustiger, met grote vlakken en weinig lijntjes. Eerst een stilstaan
 - Eenvoudiger: vijf grote plooien, een lap zonder stiksels, een paar grote punten in de zoom, minder rimpels en minder houtnerf.
 - De groene bladvormen op haar onderarmen zijn de plek van de schilden; die worden er in code op gebakken.
 - De bestaande set is nog niet vervangen, het spel is niet veranderd.
-- Voorstel gemaakt in Grok (24-12-2026), wacht op Toms akkoord: https://grok.com/imagine/post/168d91aa-e848-41ae-b4f0-3c5c69c40b40
+- Voorstel gemaakt in Grok (24-12-2026), wacht op Toms akkoord: https://grok.com/imagine/post/96921fd4-d0f6-4c0d-b33a-b070ec08b96f (derde poging: zachtere zoom, twee schaduwtonen, stevigere contour)
