@@ -48,6 +48,7 @@ const srv = http.createServer((q, r) => {
     staan: async () => { await schoon(); await reeks('staan', [1, 30]); },
     slag1: async () => { await schoon(1.5); await druk('f', 2, 'slag1'); await reeks('slag1', [6, 12, 16, 19, 22, 27, 33, 42, 50, 62]); },
     slag2: async () => { await schoon(1.5); await druk('f', 2, 'slag2'); await stap(26, 'slag2'); await druk('f', 2, 'slag2'); await reeks('slag2', [8, 14, 18, 22, 26, 30, 32, 40, 54, 64]); },
+    leegslag: async () => { await schoon(1.5); await page.evaluate(() => { vsLading = 0.05; }); await druk('f', 2, 'leegslag'); await reeks('leegslag', [12, 16, 19, 22, 27]); },   // terwijl zijn vuur nog laadt (Mwenge 8 en 9): een kleine vlam
     spuw: async () => { await schoon(1.8); await druk('f', 20, 'spuw'); await reeks('spuw', [2, 5, 8, 12, 18, 26, 34, 44]); },
     spuwvol: async () => { await schoon(2.6); await K.down('f'); await stap(56, 'spuwvol'); await foto('spuwvol_laden'); await K.up('f'); await reeks('spuwvol', [3, 8, 14, 20, 26, 36, 46]); },
     slok: async () => { await schoon(); await page.evaluate(() => { vsMond = 0; }); await K.down('c'); await reeks('slok', [4, 8, 12, 18, 30, 44]); await K.up('c'); await reeks('slokneer', [4, 10, 16, 22]); },
