@@ -29624,7 +29624,7 @@ const vaNu = { set: null, f: 0, t: 0, id: null, r: 0, kant: -1 };   // welk beel
 function vaLaad(){
   vgLaad();                                        // en zijn geluiden (VG)
   if (va) return;
-  va = { data: null, vel: {}, zone: {}, item: {}, doek: new Map(), vorm: new Map() };
+  va = { data: null, vel: {}, zone: {}, item: {}, doek: new Map(), vorm: new Map(), vol: new Set() };
   vfLaad();                                        // de vlammen (VF)
   laadJsonOpen++;
   fetch(VA.dir + 'vuur.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(J => {
@@ -29651,7 +29651,7 @@ function vaVan(im){
   const [, set, n] = im.split('|'), f = +n, S = Object.hasOwn(va.data.sets, set) && va.data.sets[set];
   return S && S.b[f] ? { set, f, e: S.b[f] } : null;
 }
-function vaVorm(set, f){ return va.vorm.get(set + f) || vaDoek(set, f); }   // voor de schaduw: welke outfit maakt niet uit, dus een beeld voor allemaal
+function vaVorm(set, f){ const c = va.vorm.get(set + f); return c ? vaVul(c) : vaDoek(set, f); }   // voor de schaduw: welke outfit maakt niet uit, dus een beeld voor allemaal
 // achter het laadscherm: de beelden van een vuurspuwer in het team in zijn outfit, en hun schaduw, een per taak
 function vaAnderWarm(kleur, O){
   if (!mpCoopAan() || !mpVuurIemand() || !va || !va.data || !vaBinnen()) return [];
@@ -29679,13 +29679,37 @@ function vaKleur(set, v, kl){                      // een stuk uit het vel (v: x
 }
 function vuurKan(set){ return !!va.data.sets[set]; }
 function vaReset(){ vaNu.set = vaNu.id = null; vaNu.t = vaNu.r = 0; vaBeeld = null; vaSlag = 1; vaNaRen = 0; vaKalmT = 9; vaOver = null; }
+// Zijn doek is voor driekwart leeg, en ruim 300 volle doeken hielden 200 MB vast. Daarom bewaren we elk beeld bijgesneden (c._u), en
+// staan alleen de laatste VA_VOL beelden op hun volle doek (vaVul). Het doek van een beeld blijft wel hetzelfde ding, want de schaduw
+// en het licht onthouden daarop wat ze gebakken hebben; leeg is het 1 bij 1. Vraag een beeld dus elke keer op met vaDoek of vaVorm.
+// Met de kleine spriteset (het Chromebook-profiel, weinig geheugen) worden de beelden op VA_K van hun maat samengesteld.
+const VA_VOL = 40, VA_K = KLEIN ? 0.6 : 1;
+function vaVul(c){
+  if (va.vol.delete(c)){ va.vol.add(c); return c; }   // achteraan: net gebruikt
+  c.width = c.naturalWidth; c.height = c.naturalHeight; c.getContext('2d').drawImage(c._u, c._ux, c._uy);
+  va.vol.add(c);
+  if (va.vol.size > VA_VOL){ const oud = va.vol.values().next().value; va.vol.delete(oud); oud.width = oud.height = 1; }
+  return c;
+}
+function vaKader(e){                               // het vak waar de lagen van een beeld in vallen: [links, boven, rechts, onder]
+  const J = va.data, X = [], Y = [];
+  for (const v of [e.l, e.v]) if (v){ X.push(v[4], v[4] + v[2]); Y.push(v[5], v[5] + v[3]); }
+  const ding = (p, I, gx, gy) => {
+    const a = p[2] * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+    for (const x of [-gx, I.w - gx]) for (const y of [-gy, I.h - gy]){ X.push(p[0] + x * co - y * si); Y.push(p[1] + x * si + y * co); }
+  };
+  if (e.f){ const I = J.items['fakkel_' + e.f[3]]; ding(e.f, I, I.g[0], I.g[1]); }
+  if (e.k){ const I = J.items[e.k[3] ? 'kalebas_open' : 'kalebas_dicht']; ding(e.k, I, (e.k[5] - I.o[0]) * I.s, (e.k[6] - I.o[1]) * I.s); }
+  return [Math.max(0, Math.min(...X) - 2), Math.max(0, Math.min(...Y) - 2), Math.min(J.W, Math.max(...X) + 2), Math.min(J.H, Math.max(...Y) + 2)];
+}
 // een beeld samengesteld: de lagen op volgorde, een keer gemaakt en bewaard. De vlam niet: die beweegt (vaVlamTeken)
 function vaDoek(set, f, kl = vaOutfitNu()){
   const id = kl.id + '|' + set + f; let c = va.doek.get(id);
-  if (c) return c;
+  if (c) return vaVul(c);
   const J = va.data, S = J.sets[set], e = S.b[f], vel = va.vel[set], q = vel.naturalWidth / S.w;
-  c = document.createElement('canvas'); c.width = J.W; c.height = J.H;
-  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+  const [x0, y0, x1, y1] = vaKader(e).map((n, i) => i < 2 ? Math.floor(n * VA_K) : Math.ceil(n * VA_K)), u = document.createElement('canvas');
+  u.width = x1 - x0; u.height = y1 - y0;
+  const g = u.getContext('2d'); g.imageSmoothingQuality = 'high'; g.setTransform(VA_K, 0, 0, VA_K, -x0, -y0);
   const lijf = v => kl.zones ? g.drawImage(vaKleur(set, v, kl), v[4], v[5]) : g.drawImage(vel, v[0] * q, v[1] * q, v[2] * q, v[3] * q, v[4], v[5], v[2], v[3]);
   const ding = (naam, p, gx, gy) => { const I = J.items[naam]; g.save(); g.translate(p[0], p[1]); g.rotate(p[2] * Math.PI / 180); g.drawImage(va.item[naam], -gx, -gy, I.w, I.h); g.restore(); };
   const fakkel = () => { const n = 'fakkel_' + e.f[3], I = J.items[n]; ding(n, e.f, I.g[0], I.g[1]); };
@@ -29694,16 +29718,19 @@ function vaDoek(set, f, kl = vaOutfitNu()){
   lijf(e.l);
   if (e.k && !e.k[4]) kalebas(); if (e.f && !e.f[4]) fakkel();
   if (e.v) lijf(e.v);                              // de vingers over het handvat
-  c.complete = true; c.naturalWidth = J.W; c.naturalHeight = J.H; c._va = e; c._vaNaam = 'vuur|' + set + '|' + f;   // voor wie er een plaatje in ziet (imgReady, de schaduw)
+  c = document.createElement('canvas'); c._u = u; c._ux = x0; c._uy = y0;
+  c.complete = true; c.naturalWidth = Math.round(J.W * VA_K); c.naturalHeight = Math.round(J.H * VA_K); c._va = e; c._vaNaam = 'vuur|' + set + '|' + f;   // voor wie er een plaatje in ziet (imgReady, de schaduw)
   va.doek.set(id, c); if (!va.vorm.has(set + f)) va.vorm.set(set + f, c);
-  return c;
+  return vaVul(c);
 }
-function vaAlle(){
+// achter het laadscherm: elk beeld in mijn outfit samenstellen en zijn schaduw bakken, zestien per taak (een per taak duurde het laden seconden langer)
+function vaAlle(kleur, O){
   const blijft = [vaOutfitNu().id], L = [];
   if (mpCoopAan()) for (const p of pvp.spelers) if (p !== pvp.mij && mpVuurVan(p)) blijft.push(vaOutfitVan(p).id);
   for (const id of va.doek.keys()) if (!blijft.includes(id.split('|')[0])) va.doek.delete(id);   // van een outfit die niemand meer draagt
   va.vorm.clear(); for (const [id, c] of va.doek) if (!va.vorm.has(id.split('|')[1])) va.vorm.set(id.split('|')[1], c);
-  for (const n in va.data.sets) va.data.sets[n].b.forEach((_, f) => L.push(vaDoek(n, f)));
+  const A = []; for (const n in va.data.sets) va.data.sets[n].b.forEach((_, f) => A.push([n, f]));
+  for (let i = 0; i < A.length; i += 16) L.push(() => { for (const [n, f] of A.slice(i, i + 16)){ vaDoek(n, f); const v = vaVorm(n, f); amirSilhouet(v, kleur, O.vaag, O.dik); amirSilhouet(v, kleur); } });
   return L;
 }
 function vaFrame(S, t){                            // het beeld op tijd t; een lus begint opnieuw (lus) of blijft in zijn laatste beelden (lusvan)
@@ -29949,12 +29976,27 @@ const VF = { dir: 'karakters/amir/vuur/vlammen/', fps: 24,
   straal: { n: 74, kol: 5, b: 754, h: 174, x: 724.5, y: 96, lang: 697, brand: 36, aan: 0.2, doof: 1.6, neer: 1.6, zuil: 2 },
   grond: { n: 32, kol: 6, b: 440, h: 105, x: 220, y: 97, lang: 431 } };
 const vfStralen = [];
-function vfLaad(){ va.vf = {}; for (const n of ['vlam', 'straal', 'grond']) va.vf[n] = loadQuiet([VF.dir + n + '.webp']); }
+function vfLaad(){ va.vf = {}; va.cel = {}; for (const n of ['vlam', 'straal', 'grond']) va.vf[n] = loadQuiet([VF.dir + n + '.webp']); }
 function vfKan(n){ return !!(va && va.vf && imgReady(va.vf[n])); }
-function vfWarm(){                                 // een keer klein tekenen pakt een vel uit: anders hapert de eerste spuw
-  return ['vlam', 'straal', 'grond'].map(n => () => { if (vfKan(n)){ const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').drawImage(va.vf[n], 0, 0, 8, 8); } }).concat(() => { if (vlNieuw()) vlKern(); });
+// Een vel uitgepakt laten we niet aan de browser over: die gooit het na een paar seconden weg, en dan stond het spel bij de volgende spuw
+// weer een kwart seconde stil (straal.webp is uitgepakt 39 MB). Daarom maken we een keer eigen doekjes, een per beeld (va.cel). De straal
+// op de maat die dit scherm vraagt: het verste bereik (4 Amir) in pixels, met de kleine spriteset 70% daarvan; een later level dat hem groter tekent bakt hem opnieuw.
+function vfCelMaat(n){ return n === 'straal' ? Math.min(1, Math.max(0.3, Math.ceil(4 * islotA() * DPR * (KLEIN ? 0.7 : 1) / VF.straal.lang * 10) / 10)) : 1; }
+function vfBak(n){
+  if (!vfKan(n)) return null;
+  const V = VF[n], k = vfCelMaat(n), oud = va.cel[n]; if (oud && oud.k >= k) return oud;
+  const L = []; L.k = k;
+  for (let i = 0; i < V.n; i++){
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.ceil(V.b * k); c.height = Math.ceil(V.h * k);
+    g.imageSmoothingQuality = 'high'; g.drawImage(va.vf[n], i % V.kol * V.b, Math.floor(i / V.kol) * V.h, V.b, V.h, 0, 0, c.width, c.height); L.push(c);
+  }
+  return va.cel[n] = L;
 }
-function vfCel(n, i, x, y, w, h){ const V = VF[n]; ctx.drawImage(va.vf[n], i % V.kol * V.b, Math.floor(i / V.kol) * V.h, V.b, V.h, x, y, w, h); }
+function vfWarm(){ return [() => { vfBak('straal'); }, () => { vfBak('grond'); }, () => { if (vlNieuw()) vlKern(); }]; }   // achter het laadscherm
+function vfCel(n, i, x, y, w, h){
+  if (n === 'vlam'){ const V = VF.vlam; ctx.drawImage(va.vf.vlam, i % V.kol * V.b, Math.floor(i / V.kol) * V.h, V.b, V.h, x, y, w, h); return; }   // klein, en elk beeld in gebruik
+  const L = va.cel[n] || vfBak(n); if (L) ctx.drawImage(L[i], x, y, w, h);   // in de sandbox is er niet vooraf gebakken
+}
 // de vlam op de fakkel, in de ruimte van zijn doek; q: schermpixels per pixel van vuur.json
 function vfVlam(x, y, q){ const V = VF.vlam, k = q * V.hoog / V.lijf; vfCel('vlam', Math.floor(vsKlok * VF.fps) % V.n, x - V.x * k, y + V.zak * q - V.y * k, V.b * k, V.h * k); }
 // ---- de naslepende vlam en het contactmoment van de fakkel (VL) ----
@@ -65686,7 +65728,7 @@ function warmBouw(){
   // blok, counter of grondklap bakte zijn schaduw midden in het gevecht, een frame per keer (stokLaad, STOK.sets)
   if (stokBank && level && level.stokken) for (const set in stokBank) amFrames.push(...stokBank[set]);
   if (vuurAan() || vsMee() && va && va.data && vaBinnen()) rij.push(...vfWarm());            // en de vellen van zijn vlammen alvast uitpakken (VF)
-  if (vuurAan()) amFrames.push(...vaAlle());       // de vuurspuwer: zijn beelden samenstellen en hun schaduw bakken (VA)
+  if (vuurAan()) rij.push(...vaAlle(sKleur, O));       // de vuurspuwer: zijn beelden samenstellen en hun schaduw bakken (VA)
   rij.push(...vaAnderWarm(sKleur, O));             // en die van een vuurspuwer in het team
   for (const img of new Set(amFrames)){
     if (!img) continue;
@@ -86338,6 +86380,11 @@ function amirSilhouet(img, kleur, vaag = AMIR_SCHADUW.vaag, dik = 0){
   v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(1, 'rgba(0,0,0,' + S.kruin + ')');
   cc.filter = 'none'; cc.globalCompositeOperation = 'destination-in';
   cc.fillStyle = v; cc.fillRect(0, 0, c.width, c.height);
+  if (img._u){                                       // de vuurspuwer (VA): alleen het vak waar hij staat bewaren, de rest van zijn doek is leeg
+    const x0 = Math.floor(img._ux * k), y0 = Math.floor(img._uy * k), n = document.createElement('canvas');   // op het hele doek telt de pad links en boven al mee
+    n.width = Math.min(c.width - x0, Math.ceil(img._u.width * k) + 1 + pad * 2); n.height = Math.min(c.height - y0, Math.ceil(img._u.height * k) + 1 + pad * 2);
+    n.getContext('2d').drawImage(c, -x0, -y0); n.sx = x0; n.sy = y0; c = n;
+  }
   c.bw = w; c.bh = h; c.pad = pad;
   per[sleutel] = c;
   if (map) amirSilLeen[map] = c;
@@ -86377,7 +86424,8 @@ function amirSilLeg(sil, x, y, w, h, flip, pcx, voetY, shY, dx, dy, mid = 0){
   ctx.transform(1, 0, -dx, -dy, 0, 0);
   ctx.translate(x - pcx, y - voetY);
   if (flip){ ctx.translate(w, 0); ctx.scale(-1, 1); }
-  ctx.drawImage(sil, -sil.pad * sx, -sil.pad * sy, (sil.bw + sil.pad * 2) * sx, (sil.bh + sil.pad * 2) * sy);
+  if (sil.sx !== undefined) ctx.drawImage(sil, (sil.sx - sil.pad) * sx, (sil.sy - sil.pad) * sy, sil.width * sx, sil.height * sy);   // bijgesneden
+  else ctx.drawImage(sil, -sil.pad * sx, -sil.pad * sy, (sil.bw + sil.pad * 2) * sx, (sil.bh + sil.pad * 2) * sy);
   ctx.restore();
 }
 function drawAmirSchaduw(...a){                       // zonder steen: ook wie versteend is (WARDK) houdt een donkere schaduw
@@ -104807,7 +104855,7 @@ function mpTkPortret(cv, p, broek){
   if (mpVuurVan(p) && va && va.data && vaBinnen()){   // de vuurspuwer: uit zijn eigen beelden
     const g = cv.getContext('2d'), [x, y, w] = MP_TK.kopVuur;
     g.clearRect(0, 0, cv.width, cv.height); g.save(); g.translate(cv.width, 0); g.scale(-1, 1);
-    g.drawImage(vaDoek('rust', 0, vaOutfitVan(p)), x, y, w, w, 0, 0, cv.width, cv.height); g.restore();
+    g.drawImage(vaDoek('rust', 0, vaOutfitVan(p)), x * VA_K, y * VA_K, w * VA_K, w * VA_K, 0, 0, cv.width, cv.height); g.restore();
     return true;
   }
   const stok = pvp.wapen[p] === 'stok' && typeof stokBank !== 'undefined' && stokBank && imgReady(stokBank.staan[0]);
@@ -104878,7 +104926,7 @@ function mpVuurTeken(g, cv, now, kl = vaOutfitNu(), spiegel = false){   // kl en
   const J = va.data, S = J.sets.rust, f = vaFrame(S, now / 1000), e = S.b[f], k = cv.height / 310, V = VF.vlam;
   g.save(); if (spiegel){ g.translate(cv.width, 0); g.scale(-1, 1); }
   g.translate(cv.width / 2 - 224 * k, cv.height - 352 * k); g.scale(k, k);   // 224 en 350: het anker en de grond van zijn doek
-  g.drawImage(vaDoek('rust', f, kl), 0, 0);
+  g.drawImage(vaDoek('rust', f, kl), 0, 0, J.W, J.H);
   if (e.f && vfKan('vlam')){
     const [x, y] = vlKopVan(e), q = V.hoog / V.lijf, i = Math.floor(now / 1000 * VF.fps) % V.n;
     g.drawImage(va.vf.vlam, i % V.kol * V.b, Math.floor(i / V.kol) * V.h, V.b, V.h, x - V.x * q, y + V.zak - V.y * q, V.b * q, V.h * q);

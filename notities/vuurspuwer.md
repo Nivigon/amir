@@ -288,6 +288,21 @@ tijden staan in `VS` en zijn er niet voor veranderd.
 - **Bron** (Grok): vlam ac95ed83-2fcc-4245-a25b-26ec7e368b11, straal b76c7e14-e4bd-430a-a6ce-281328baa54e, grond
   4cbc8b35-8076-4bef-93ee-d581a9192b8d. De prompts: `claude/vuurspuwer_vuur_grok.md` in het project.
 
+## Licht houden (`vaVul`, `vfBak`, 24-12-2026)
+
+Gemeten in Mwenge 10: gewoon spelen kost bijna evenveel als met de stokken, maar de eerste Blast zette het spel een kwart seconde stil, en
+dat kwam terug als hij even niet spuwde. En hij hield met het Chromebook-profiel zo'n 350 MB meer vast dan de stokken; nu zo'n 150 MB.
+
+- **De vlammen**: een browser gooit een uitgepakt vel na een paar seconden weg (`straal.webp` is uitgepakt 39 MB), dus vooraf een keer tekenen
+  helpt niet. `vfBak` maakt er bij het laden eigen doekjes van, een per beeld (`va.cel`), de straal op de maat die het scherm vraagt
+  (`vfCelMaat`). `vfCel` tekent die. De vlam op de fakkel blijft een vel: die is klein en elk beeld in gebruik.
+- **De beelden**: elk samengesteld beeld wordt bijgesneden bewaard (`c._u`, het vak uit `vaKader`). Alleen de laatste 40 (`VA_VOL`) staan op
+  hun volle doek; `vaVul` zet een beeld terug. Bewaar dus geen doek van hem voor later, vraag het op met `vaDoek` of `vaVorm`.
+- **Met de kleine spriteset** (Chromebook-profiel, weinig geheugen) stelt hij zijn beelden samen op 60% (`VA_K`). Er zijn geen bestanden in `klein/`.
+- **De schaduw** (`amirSilhouet`) wordt voor hem ook bijgesneden bewaard (`sx`, `sy`).
+- **Proef**: `node tools/vuur_licht_test.js [--cb] [--shots map]`: de beelden en schaduwen gelijk aan een vol doek, het geheugen, en de Blast na 12 s rust.
+- **Nog open**: niet gemeten op een echte Chromebook. De vlam met zijn 26 plakken (`VL.plak`) kan daar nog lichter als de testerlog erom vraagt.
+
 ## De naslepende vlam (`VL`, 24-12-2026)
 
 De standaard voor Mwenge 9, de sandbox en elk volgend level met `vuur`, tot Tom hem aanpast. **Mwenge 1 tot 8 houden de oude vlam** met
