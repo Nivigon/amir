@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 24-12-2026 | Het spel heet Amir: Sun and Bone (was Amir: King of Africa). Alleen de zichtbare naam verandert: titelscherm, tabtitel, de webapp en de documentatie. Het bestand blijft `amir-king-of-africa.html` heten | Tom: de wereld is op Afrika geïnspireerd maar is niet per se Afrika. De nieuwe titel komt uit de lore: de zwijgende zonnegod tegenover het bot van Ndoki. De bestandsnaam blijft, zodat links, de geïnstalleerde webapp en de testscripts niet breken | notities/lore.md |
 | 24-12-2026 | Mwenge 12 is gebouwd: Mega scorched en Momentum, elk los aan of uit en standaard aan, met de schouderstoot van Mwenge 10. Geen nieuwe schouderduw, geen Hot feet, geen goud of winkel | Tom gaf de opdracht en de toestemming voor dit testlevel; de rest wacht tot hij dit gevoeld heeft | notities/vuurspuwer-kit.md |
 | 24-12-2026 | Mwenge 12 wordt Mega scorched (versterkte backjump) en Momentum (een rake combo maakt de volgende sneller) samen; toestemming voor dit testlevel. Eerst als ontwerp in de notitie, gebouwd in een eigen chat | Tom wil beide ideeën voelen | notities/vuurspuwer-kit.md |
 | 24-12-2026 | Mwenge 11 is niet de richting: de upgrades Bowling, Momentum en Harden zoals gebouwd vallen af. In plaats van Bowling een hardere schouderduw die iedereen binnen een afstand meeneemt | Tom na het spelen: dit is hem niet | notities/vuurspuwer-kit.md |

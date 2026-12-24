@@ -1,4 +1,4 @@
-/* Service worker voor Amir: King of Africa.
+/* Service worker voor Amir: Sun and Bone.
  *
  * Twee caches, met opzet gescheiden:
  *

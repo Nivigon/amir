@@ -1,6 +1,6 @@
 # Werkafspraken voor dit project
 
-Amir: King of Africa is een 2D side-scroller in de browser, in één bestand. `amir-king-of-africa.html` bevat de opmaak,
+Amir: Sun and Bone is een 2D side-scroller in de browser, in één bestand. `amir-king-of-africa.html` bevat de opmaak,
 de stijl en alle code; sprites, achtergronden en geluiden staan los op schijf. Geen buildstap, geen testsuite, geen
 afhankelijkheden. `README.md` is de uitleg voor de speler; dit document zegt hoe je eraan werkt.
 
