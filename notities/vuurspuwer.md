@@ -382,12 +382,12 @@ gelijk gebleven (spuw 1, volle spuw 2, terugsprong 2), dus een volle mond gaat l
 
 ## Outfits (`VUUR_OUTFIT`, 24-12-2026)
 
-Zeven outfits, te kiezen met de pijltjes naast de lobby van Survival en Co-op, alleen met **Torch**: Baobab Smoke (de basis), Bone Ember, White Blaze,
+Acht outfits, te kiezen met de pijltjes naast de lobby van Survival en Co-op, alleen met **Torch**: Baobab Smoke (de basis), Palm Wine, Bone Ember, White Blaze,
 Copper Flame, Dusk Kindler, Hibiscus Flame en Sunbird. In de Mwenge-levels en de sandbox draagt hij altijd de eerste van de lijst (`vaOutfitNu`). Torchbearer
 (de getekende kleuren), Ash Drifter en Lava Drinker zijn eruit: het oranje met donkerblauw leek op Dragon Ball. Wie zo'n oude keuze bewaard had, krijgt de basis.
 
 - **De keuze**: `mpBroekLijst` geeft met `mpVuur()` de lijst `MP_VUUR`; bewaard in `amir.vuuroutfit`, los van de stokken en de speer (`mpBroekSleutel`). `pvp.broek`
-  is dan een id uit de lijst (`vu4` tot `vu10`); `broekKleurVan` maakt daar Homefinder van, voor de stokbeelden die hij nog leent. In de testlog staat de naam.
+  is dan een id uit de lijst (`vu4` tot `vu11`); `broekKleurVan` maakt daar Homefinder van, voor de stokbeelden die hij nog leent. In de testlog staat de naam.
 - **Het kleuren** (`vaKleur`, een keer per beeld in `vaDoek`): doelkleur maal helderheid gedeeld door `vref`, zoals `mkLap`. Achter het laadscherm (`vaAlle`), dat
   ook de beelden van een vorige outfit weggooit. Een kleur of naam veranderen: alleen `VUUR_OUTFIT` (geldig JSON houden, `zones.py` leest het ook).
 - **De zonekaarten** (`karakters/amir/vuur/zones/<set>.png`): broek, doek, gordel met rafels, biezen, armband, steen, uit `tools/vuuramir/zones.py`. **Na `bak.py`, ook
