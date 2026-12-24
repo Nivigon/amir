@@ -274,3 +274,17 @@ Op verzoek van Tom: de brul voelt nu als een aardbeving.
 - **De stofring**: op beeld 28 rolt in `ringDuur` (0,32 s) een golf stof over de grond van haar lijf naar voren tot `brulAf`, het bereik
   van de brul (`reinaRing`, `reinaRingStart`): per stap de stofwolk van de baviaan (`stofWolk`) en grind (`stofKorrel`), aan het eind
   een dikkere wal. Zo zie je hoe ver de brul reikt. Boven een ravijn niets (`inGap`).
+
+## Rustiger ontwerp, nog te maken in Grok (24-12-2026)
+
+Tom vindt Reina dof, wazig en te druk naast de schildman. Gemeten op dezelfde maat (deel van het lijf dat uit randen bestaat):
+schildman 9%, Reina nu 20%, Reinier 22%, Reina uit de clip op volle scherpte 27%. Scherper bakken lost het dus niet op: het
+ontwerp moet rustiger, met grote vlakken en weinig lijntjes. Eerst een stilstaand beeld, pas na Toms akkoord animeren.
+
+- Uploads voor Grok (stand Afbeelding), in deze volgorde: `enemies/reina/bron/rustig/1_startbeeld.png` (Reina, rok en doek al in
+  code vereenvoudigd, want Grok neemt het detail van het startbeeld over) en `enemies/reina/bron/rustig/2_stijlvel.png`
+  (schildman en bandiet, alleen als stijl).
+- Houden: rode hoofddoek, twee grijze vlechten, wit oog, koningsblauwe omslagdoek, lichte riem, okerbruine rok, twee schilden met rode steen.
+- Eenvoudiger: vijf grote plooien, een lap zonder stiksels, een paar grote punten in de zoom, minder rimpels en minder houtnerf.
+- De groene bladvormen op haar onderarmen zijn de plek van de schilden; die worden er in code op gebakken.
+- De bestaande set is nog niet vervangen, het spel is niet veranderd.
