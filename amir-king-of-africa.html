@@ -49953,7 +49953,7 @@ function wkkTeken(b, groundY, scale, cx, A){
 //   2 de kamer is leeg; komt een speler bij de toonbank, dan komt hij van rechts binnen en leunt tegen de muur;
 //   3 hij staat zonder kap aan de toonbank, zet zijn kap op en gooit een muntje op.
 // E bij hem: hij slaat zijn jas open en de winkel gaat open (nog de indeling van Duka), met alleen zijn voorraad: altijd
-// een kalebas en 2 of 3 andere dingen, elk een keer voor het hele team (wie koopt, haalt het voor iedereen weg). Wie hem
+// een kalebas (een voor het hele team) en 2 of 3 andere dingen, elk een keer; iedere speler koopt er een (kivWegUit). Wie hem
 // als eerste aanspreekt start de klok van 45 s, voor iedereen. Op nul: winkel dicht, jas dicht, korte draai, weg naar
 // rechts. Dan komt Duka soms uit de achterkamer ("Who was THAT?") en gaat de winkel gewoon verder, en soms niet: even
 // stil, een windvlaag, "Duka didn't come." en het team gaat vanzelf de straat weer op.
@@ -50004,8 +50004,7 @@ const KIV_ZEG = {
   psst: ["Psst. Over here. Don't be shy."],
   vriend: ['Duka and I go way back. Practically brothers.', 'Friend of Duka. Truly. Ask anyone. Not him, though.'],
   ward: "The amulet? Found it. Don't ask where.",   // hij heeft een amulet bij zich (WARD.kiv): in plaats van de tweede zin van open
-  open: ['{n} treasures. One of each. First hand wins.', "Whoever buys it, it's gone. Share nicely."],
-  tempelOpen: 'One treasure for your whole pack, and a gourd. Choose well.',   // bij de tempel (The Raid): een ding voor het team
+  open: ['One treasure for each of you. No more.', 'One of each, and a single gourd. First hand wins.'],   // de tweede zin alleen zolang de kalebas er nog is (mpcZeg)
   koop: ['Pleasure. No refunds.', 'Wise. Mostly.'],
   arm: ['Come back richer.'],
   weg: ["Gone! Don't be too late..."],
@@ -50053,7 +50052,8 @@ function kivBesluit(ep, tempel){
   const pool = MPC_WINKEL.filter(q => q.kivuli && !q.ward && !ISLOT.basis[q.k]).map(q => q.k);   // zijn eigen spullen (ISLOT): de kalebas en 2 of 3 daarvan
   for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const groot = kivZak('groot', KIV.groot) ? [kivZak('grootSoort', ISLOT.dingen.filter(k => ISLOT.basis[k]))] : [];
-  const eigen = pool.slice(0, 2 + kivZak('aantal', [0, 1])), ward = wardKivTrek();
+  // 2 of 3, en nooit minder dan er spelers zijn: ieder moet er een kunnen kopen (Tom, 24-12-2026); met een groot ding en de kalebas past dat op de zes haken
+  const eigen = pool.slice(0, Math.max(2 + kivZak('aantal', [0, 1]), pvp.spelers ? pvp.spelers.length : 1)), ward = wardKivTrek();
   if (ward) eigen[eigen.length - 1] = MPC_WINKEL.find(q => q.ward === ward).k;   // heel soms een slapend amulet (WARD.kiv) in plaats van een van zijn gewone spullen
   return { v: versie, duka, voorraad: ['kalebas', ...eigen, ...groot] };
 }
@@ -50087,7 +50087,7 @@ function kivStart(kv){
   kivLaad();
   Object.assign(kiv, { aan: true, v: kv.v, duka: !!kv.duka, voorraad: kv.voorraad.slice(), aantal: kv.voorraad.length, w: null,
     fase: kv.v === 2 ? 'leeg' : kv.v === 3 ? 'kapStil' : 'staan', x: 0, flip: false, anim: 'idle', t: 0, klok: null, praat: false,
-    mijnUI: false, kant: null, slots: kivSlots(kv.voorraad), sel: -1, klaar: {}, klaarT: null, weg: false, uit: false, gekocht: false, zeg: null, zegT: 0, psstT: KIV.psst, wacht: 2.2, dukaFase: null, dukaT: 0, gezegd: {} });
+    mijnUI: false, kant: null, slots: kivSlots(kv.voorraad), sel: -1, klaar: {}, klaarT: null, had: Object.assign({}, kv.had), weg: false, uit: false, gekocht: !!kv.had, zeg: null, zegT: 0, psstT: KIV.psst, wacht: 2.2, dukaFase: null, dukaT: 0, gezegd: {} });
 }
 // is Kivuli er (nog), zodat Duka weg is en E bij hem de winkel opent?
 function kivDukaWeg(w){ if (w && kiv.w && kiv.w !== w) return false; return !!(kiv.dukaVerstopt || (kiv.aan && !(kiv.duka && kiv.dukaFase))); }   // w: alleen in de winkel van Kivuli   // Duka niet tekenen (dukaVerstopt: ook in de fade de winkel uit)
@@ -50102,7 +50102,7 @@ function kivFrame(){
   if (imgReady(im)) return im;
   const f0 = KIV.frames && KIV.frames.idle && KIV.frames.idle[0]; return imgReady(f0) ? f0 : null;
 }
-function kivZeg(tekst, duur, wie){ kiv.zeg = tekst.replace('{n}', ['Two', 'Three', 'Four', 'Five'][Math.max(0, kiv.voorraad.length - 2)] || 'Some'); kiv.zegT = duur || 3.2; kiv.zegWie = wie || 'kiv'; }
+function kivZeg(tekst, duur, wie){ kiv.zeg = tekst; kiv.zegT = duur || 3.2; kiv.zegWie = wie || 'kiv'; }
 // zijn rust-houding per versie: na het praten staat hij gewoon (versie 3: weer het muntje)
 function kivRust(){ return kiv.v === 3 ? 'munt' : kiv.v === 2 && !kiv.praat ? 'leun' : 'idle'; }
 // de x van de spelers in de kamer (ik en de anderen)
@@ -50218,20 +50218,30 @@ function kivVertrek(){
   kiv.mijnUI = false; kiv.fase = 'sluit';
   if (!kiv.tempel) mpcWinkelBanner();
 }
-// iemand kocht iets van hem: weg voor iedereen
-function kivWegUit(k, ikZelf){
-  const i = kiv.voorraad.indexOf(k); if (i < 0) return;
-  kiv.voorraad.splice(i, 1); kiv.gekocht = true;
-  if (kiv.slots){ const j = kiv.slots.indexOf(k); if (j >= 0){ kiv.slots[j] = null; if (kiv.sel === j) kiv.sel = -1; } }   // de haak is leeg
-  if (kiv.tempel && k !== 'kalebas'){                 // bij de tempel: een ding voor het hele team, dan zijn de andere ook weg (de kalebas blijft)
-    kiv.voorraad = kiv.voorraad.filter(v => v === 'kalebas');
-    if (kiv.slots) kiv.slots = kiv.slots.map(v => v === 'kalebas' ? v : null);
-    if (kiv.slots && !kiv.slots[kiv.sel]) kiv.sel = -1;
+// Iemand (p) kocht iets van hem (Tom, 24-12-2026): dat ene ding gaat bij iedereen van de haak, de rest blijft hangen. Iedere
+// speler koopt er een (islotKivKoop bij jezelf, kiv.had per speler); kivBesluit zorgt dat er voor iedereen een is. De kalebas
+// is er een voor het hele team en telt niet als je ding. Ook bij de tempel van The Raid.
+function kivWegUit(k, p){
+  const E = pvp && pvp.coop && pvp.coop.kivEp, ikZelf = p === pvp.mij;
+  // een episode: ieder begint zijn bezoek pas als hij zelf binnenkomt (kivEpBinnen). Wat al weg is of wie al kocht staat daarom ook in kivEp
+  if (E && pvp.coop.ep && E.kv){
+    const j = E.kv.voorraad.indexOf(k); if (j >= 0) E.kv.voorraad.splice(j, 1);
+    if (k !== 'kalebas') E.kv.had = Object.assign({}, E.kv.had, { [p]: true });
   }
-  if (!ikZelf) kivZeg(KIV_ZEG.weg[0], 2.6); else kivLach('koop', 2, 6);
-  if (!kiv.voorraad.length){ mpcZeg('leeg'); kivZeg(KIV_ZEG.leeg[0], 3); if (kiv.klok != null && kiv.klok > 3) kiv.klok = 3; }
-  if (winkelUIAan && kiv.mijnUI){ wkk.i = 0; wkk.upg = null; mpcWinkelToon(); }
+  if (!kiv.aan) return;
+  kiv.gekocht = true;
+  if (k !== 'kalebas') kiv.had[p] = true;
+  const i = kiv.voorraad.indexOf(k), weg = i >= 0;
+  if (weg){
+    kiv.voorraad.splice(i, 1);
+    if (kiv.slots){ const j = kiv.slots.indexOf(k); if (j >= 0){ kiv.slots[j] = null; if (kiv.sel === j) kiv.sel = -1; } }   // de haak is leeg
+  }
+  if (ikZelf) kivLach('koop', 2, 6); else if (weg) kivZeg(KIV_ZEG.weg[0], 2.6);
+  if (kivOp()){ if (kivWinkel()) mpcZeg('leeg'); kivZeg(KIV_ZEG.leeg[0], 3); if (kiv.klok != null && kiv.klok > 3) kiv.klok = 3; }
+  if (winkelUIAan && kiv.mijnUI) mpcWinkelToon();
 }
+// niemand kan nog iets kopen: alles is op, of de kalebas is weg en iedere speler heeft zijn ene ding. Dan gaat hij eerder weg
+function kivOp(){ return !kiv.voorraad.length || (!kiv.voorraad.includes('kalebas') && pvp.spelers.every(p => kiv.had[p])); }
 // na zijn vertrek: Duka komt uit de achterkamer, of niet
 function kivDukaKomt(){
   if (!kiv.duka || kiv.dukaFase) return;
@@ -52578,8 +52588,8 @@ function shaniAmTing(sterk){
 // ronde trekt de host uit dezelfde knikkerzak (kivBesluit, kivVaak) en stuurt {t:'kivtempel', kv}. Hij komt uit het donker
 // met zijn kap (de rust van versie 3: het muntje), zegt psst en is er een minuut, vanaf zijn verschijnen (KIV.tempel.tijd,
 // de klok bovenin). Een banner dat er een bezoeker is (KIV.tempel.melding), niet waar: het team moet hem zelf vinden. E bij hem opent zijn mantel, gewoon in de wereld, het spel
-// loopt door. Het hele team samen koopt hooguit een ding en de kalebas: wie een ding koopt haalt de andere dingen voor
-// iedereen weg (kivWegUit). Is alles op, iedereen Done of de minuut om, dan draait hij zich om en loopt het donker in.
+// loopt door. Net als in de winkel koopt iedere speler een ding en is er een
+// kalebas voor het hele team (kivWegUit). Kan niemand meer iets kopen, iedereen Done of de minuut om, dan draait hij zich om en loopt het donker in.
 function kivTempelKaart(){
   return !!(typeof pvp !== 'undefined' && pvp && pvp.coop && !pvp.coop.ep && !pvp.dw && level && level.tempels && level.tempels.length && level.raid && level.raid.length);
 }
@@ -52861,8 +52871,8 @@ function kivSfeerLaad(){
 }
 // ---- de mantel van Kivuli: zijn scherm (Tom, 25-11-2026) ----
 // De binnenkant van zijn mantel in plaats van het doek van Duka: de jas aan zijn schouder met de voorflap open (zijaanzicht), zes haken met 3 of 4 dingen (de rest leeg), de
-// prijs als label onder het ding, een tekststrook onderin, het paneel aan de kant van het scherm tegenover hem. Eén ding per
-// soort, wie koopt haalt het weg voor iedereen. Done: is het hele team klaar met hem, dan gaat hij eerder weg (anders de 45 s).
+// prijs als label onder het ding, een tekststrook onderin, het paneel aan de kant van het scherm tegenover hem. Iedere speler
+// koopt een ding; de kalebas is er een voor het hele team (kivWegUit). Done: is het hele team klaar met hem, dan gaat hij eerder weg (anders de 45 s).
 const KM = { pos: [[34.5, 35.0], [45.3, 35.0], [34.5, 55.6], [45.3, 55.6], [34.5, 76.2], [45.3, 76.2]] };   // het midden van elke hanger, in % van de plaat (838x646), rij na rij
 function kivMantel(){ return !!(((kiv.aan && kiv.mijnUI) || shaniWaar.mijnUI) && wkkAan() && winkelUIEl.classList.contains('kivm')); }
 // van wie is de mantel die open is: Kivuli, of Bibi Shani met haar riem (eigen plaat en haken; slots, sel en kant)
@@ -107222,7 +107232,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
-  if (m.t === 'kivweg'){ kivWegUit(m.k); return true; }
+  if (m.t === 'kivweg'){ kivWegUit(m.k, m.p); return true; }   // iemand kocht iets van Kivuli
   if (m.t === 'shaniweg'){ shaniWegUit(m.k); if (winkelUIAan) wkkToon(); return true; }   // iemand kocht iets van Shani: weg voor iedereen (SHANI_WAAR)
   if (m.t === 'shanivoorraad'){ if (!pvp.host) shaniVoorraadVan(m.v, m.kort); if (winkelUIAan) wkkToon(); return true; }   // haar voorraad van dit bezoek             // iemand kocht iets van Kivuli   // nog aan het laden (Start in the shop): na het laden erheen
   if (m.t === 'winkelUit'){ if (!pvp.host) mpcWinkelUit(); return true; }
@@ -109085,7 +109095,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   mpcLaatste = q.k === 'geef' ? null : { q, prijs, na: mpcUndoStand(), tas: q.k === 'kalebas' && (mpcKalebasTas() || vast != null) };   // tas: de kalebas ging in je tas, niet in je levens
   playHppotionPickupSound();
   mpcZeg(MPC_ZEG[q.k] && !kivWinkel() ? q.k : 'koop');
-  if (kivWinkel() && vast == null){ mpcLaatste = null; pvpZend({ t: 'kivweg', k: q.k }); kivWegUit(q.k, true); }   // Kivuli: weg voor het hele team, geen Undo
+  if (kivWinkel() && vast == null){ mpcLaatste = null; pvpZend({ t: 'kivweg', k: q.k }); kivWegUit(q.k, pvp.mij); }   // Kivuli: weg voor het hele team, geen Undo
   if (shaniWinkelAan() && vast == null && shaniWaar.voorraad.includes(q.k)){   // Shani: weg voor het hele team, geen Undo; een per ronde (niet de kalebas)
     mpcLaatste = null; if (q.shani) shaniWaar.koop = true; shaniWegUit(q.k); if (pvp && pvp.coop) pvpZend({ t: 'shaniweg', k: q.k });
     shaniStemJou('koop', true);
@@ -109585,8 +109595,7 @@ function mpcZeg(soort){
   if (shaniMantelNu()){ const el = document.getElementById('wkzeg'); if (el) el.textContent = ''; return; }   // Shani praat zelf (shaniStem)
   const kv = kivWinkel(), l = kv ? KIV_ZEG[soort] || KIV_ZEG.koop : MPC_ZEG[soort] || MPC_ZEG.koop, el = document.getElementById('wkzeg');
   if (!el) return;
-  const tekst = kv && soort === 'open' && kiv.tempel ? KIV_ZEG.tempelOpen + (kivWardHier() ? ' ' + KIV_ZEG.ward : '')
-              : kv && soort === 'open' ? (kivWardHier() ? [l[0], KIV_ZEG.ward] : l).join(' ').replace('{n}', ['Two', 'Three', 'Four', 'Five'][Math.max(0, kiv.voorraad.length - 2)] || 'Some')   // Kivuli legt het altijd kort uit
+  const tekst = kv && soort === 'open' ? (kivWardHier() ? [l[0], KIV_ZEG.ward] : kiv.voorraad.includes('kalebas') ? l : [l[0]]).join(' ')   // Kivuli legt het altijd kort uit
               : l[Math.floor(Math.random() * l.length)];
   if (wkk.aan){                                        // de winkelkamer: een wolk boven het hoofd van wie er praat, zoals overal
     el.textContent = '';
