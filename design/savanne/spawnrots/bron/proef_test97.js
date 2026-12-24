@@ -15,7 +15,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   const fouten = new Set();
   p.on('pageerror', e => fouten.add('fout: ' + e.message));
   p.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof TEST_LEVELS !== 'undefined');
   await p.waitForTimeout(1500);
   await p.evaluate(() => { const i = TEST_LEVELS.findIndex(d => d.name === 'Test 97: Stijlproef'); setLevel(i, TEST_LEVELS); beginPlay('medium'); });

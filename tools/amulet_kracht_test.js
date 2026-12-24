@@ -15,7 +15,7 @@ const srv = http.createServer((q, r) => {
   page.on('pageerror', e => fouten.add('fout: ' + e.message + ' ' + String(e.stack).split('\n')[1]));
   page.on('response', r => { if (r.status() >= 400 && /borst|martine|schorpioen|kivuli/.test(r.url())) fouten.add(r.status() + ' ' + r.url()); });
   const ok = (naam, waar, info) => { console.log((waar ? 'OK   ' : 'FOUT ') + naam + (info !== undefined ? '  ' + JSON.stringify(info) : '')); if (!waar) fout++; };
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof startSandbox === 'function'); await page.waitForTimeout(1000);
   await page.evaluate(() => startSandbox());
   await page.addStyleTag({ content: '#sandbox{display:none!important}' });

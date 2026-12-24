@@ -2,6 +2,20 @@
 
 De korte cellen uit "Waar wat staat" die geen eigen notitie hebben.
 
+## het adres van het spel
+
+`index.html`, `amir-king-of-africa.html`, `SHELL`, `uitCache`, `start_url`, `amir.omleiding`
+
+Het spel is `index.html`, dus het adres is de map zelf (`nivigon.github.io/amir/`), zonder titel erin (sinds 24-12-2026).
+`amir-king-of-africa.html` was tot dan het spel en is nu alleen een doorverwijzing naar `./`, met de query en de hash, voor
+oude links, bladwijzers en een webapp die voor die datum is geïnstalleerd. Haal hem niet weg.
+
+- `sw.js` bewaart allebei (`SHELL`); een navigatie zonder net valt terug op `./index.html` (`uitCache` in `networkFirst`: eerst `./`, dan `./index.html`). Bij het installeren haalt hij de `SHELL` langs de HTTP-cache van de browser heen (`reload`), anders kwam onder `./index.html` de oude doorverwijzing te staan.
+- `manifest.webmanifest` start op `./`.
+- Een service worker van voor de verhuizing kan de map nog even met de oude doorverwijzing uit zijn cache beantwoorden (die
+  wees naar het oude adres). De doorverwijzing telt daarom in `sessionStorage` (`amir.omleiding`) hoe vaak hij binnen 15
+  seconden langskomt en wacht vanaf de derde keer steeds 2 seconden langer, tot de nieuwe versie binnen is.
+
 ## versie: welke update er live staat
 
 `versieTijd` (uit `document.lastModified`) heel klein linksboven, en `toonUpdates`: de laatste vijf samengevoegde pull requests van GitHub (`VERSIE_REPO`), met of ze erin zitten (regel 8)

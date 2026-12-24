@@ -16,7 +16,7 @@ const srv = http.createServer((q, r) => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   p.on('pageerror', e => meld(false, 'fout in de pagina: ' + e.message));
   try {
-    await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+    await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
     await p.waitForFunction(() => typeof mpSoloOpen === 'function'); await p.waitForTimeout(1500);
     await p.evaluate(() => mpSoloOpen()); await p.waitForTimeout(800);
     await p.evaluate(() => { pvp.inst.kaart = 'raid'; mpStart(); });

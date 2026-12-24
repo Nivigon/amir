@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => {
   const fouten = new Set();
   page.on('pageerror', e => fouten.add('fout: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') fouten.add('console: ' + m.text()); });
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof TEST_100 !== 'undefined');
   await page.waitForTimeout(1500);
   await page.evaluate(lv => { setLevel(0, [lv]); beginPlay('medium'); }, lv);

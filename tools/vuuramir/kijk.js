@@ -24,7 +24,7 @@ const srv = http.createServer((q, r) => {
     window.__vast = () => { t = nu(); vast = true; };
     window.__stap = n => { for (let i = 0; i < n; i++){ t += 1000 / 60; const r = rij; rij = []; for (const f of r) f(t); } };
   });
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof VUUR_LEVELS !== 'undefined'); await page.waitForTimeout(1500);
   await page.evaluate(i => { showMenu('menuLab'); document.getElementById('btnVuur').click(); document.getElementById('cardsVuur').children[i].click(); document.getElementById('btnplayVuur').click(); }, LEVEL - 1);
   await page.waitForTimeout(500); await page.evaluate(() => { if (!running) beginPlay('normal'); });

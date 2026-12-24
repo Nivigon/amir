@@ -56,5 +56,5 @@ camera kijkt 710 verder (`randZicht`), zodat de hele tent in beeld is.
 
 ## Nog te doen (Claude Code)
 
-- Als prop inbouwen, de open stand als wissel zodra een bandiet eruit komt. `amir-king-of-africa.html` is niet aangeraakt.
+- Als prop inbouwen, de open stand als wissel zodra een bandiet eruit komt. `index.html` is niet aangeraakt.
 - Daarna `python3 tools/gen-offline-manifest.py`.

@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage(), K = page.keyboard;
   page.on('pageerror', e => fouten.add('fout: ' + e.message));
   page.on('response', r => { if (r.status() >= 400 && r.url().includes('127.0.0.1')) fouten.add(r.status() + ' ' + r.url()); });
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof startSandbox === 'function'); await page.waitForTimeout(1500);
   await page.evaluate(() => startSandbox());
   await page.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 }); await page.waitForTimeout(1000);

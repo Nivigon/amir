@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => {
   fs.readFile(p, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); r.end(d); });
 }).listen(0, async () => {
   if (shots) fs.mkdirSync(shots, { recursive: true });
-  const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1280, height: 720 } }), url = 'http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html';
+  const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1280, height: 720 } }), url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   page.on('pageerror', e => meld(false, 'fout in de pagina: ' + e.message));
   page.on('response', r => { if (r.status() === 404) meld(false, '404 ' + r.url()); });
   await page.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.abort());   // nooit een regel naar de echte testlog

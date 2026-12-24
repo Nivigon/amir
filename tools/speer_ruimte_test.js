@@ -16,7 +16,7 @@ const srv = http.createServer((q, r) => {
   const fouten = new Set(); let fout = 0;
   page.on('pageerror', e => fouten.add('fout: ' + e.message));
   const ok = (naam, waar, info) => { console.log((waar ? 'OK   ' : 'FOUT ') + naam + (info !== undefined ? '  ' + JSON.stringify(info) : '')); if (!waar) fout++; };
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof startSandbox === 'function');
   await page.waitForTimeout(1000);
   await page.evaluate(() => startSandbox());

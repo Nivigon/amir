@@ -1,6 +1,6 @@
 # Deurgordijnen in de stad
 
-Status: **ingebouwd** in `amir-king-of-africa.html`, onder de kop `// ---- gordijnen: ... ----` (na de deuren).
+Status: **ingebouwd** in `index.html`, onder de kop `// ---- gordijnen: ... ----` (na de deuren).
 Aan in de stadslevels met `gordijnen: true` (onder meer De Gouden Poort en De Rivierstad); te zien in de sandbox
 (De stad, **Gordijnen** en **Wind**) en in de Maker (gevel, **Deur**). Hoort bij A3 (kleur uit doeken) en V2 (kleine beweging) in `notities/stad-verbeteren.md`.
 

@@ -93,7 +93,7 @@ async function haalVers(url) {
 const SHELL = [
   './',
   './index.html',
-  './amir-king-of-africa.html',
+  './amir-king-of-africa.html',   // het oude adres: stuurt door naar de map
   './manifest.webmanifest',
   './offline-assets.json',
   './ravijn/ravijn-effect.js',
@@ -137,9 +137,11 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(SHELL_CACHE)
+      // Langs de HTTP-cache van de browser heen (reload): anders kan hier een versie van minuten oud in komen,
+      // en na de verhuizing van het spel naar index.html was dat de oude doorverwijzing.
       // addAll faalt in zijn geheel als er een bestand ontbreekt, en dan zou
       // de service worker niet installeren. Per bestand dus, en missers negeren.
-      .then((cache) => Promise.all(SHELL.map((p) => cache.add(p).catch(() => {}))))
+      .then((cache) => Promise.all(SHELL.map((p) => cache.add(new Request(p, { cache: 'reload' })).catch(() => {}))))
       .then(() => self.skipWaiting()),
   );
 });
@@ -366,7 +368,7 @@ async function networkFirst(event, cacheName) {
   const uitCache = async () => {
     const hit = await cache.match(req, { ignoreVary: true });
     if (hit) return hit;
-    if (req.mode === 'navigate') return cache.match('./amir-king-of-africa.html', { ignoreVary: true });
+    if (req.mode === 'navigate') return (await cache.match('./', { ignoreVary: true })) || cache.match('./index.html', { ignoreVary: true });
     return undefined;
   };
 

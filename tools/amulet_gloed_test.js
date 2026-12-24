@@ -25,7 +25,7 @@ const srv = http.createServer((q, r) => {
   const licht = sel => page.evaluate(s => { const c = document.querySelector(s); if (!c || !c.width) return -1;
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let som = 0, n = 0;
     for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 20){ som += d[i] + d[i + 1] + d[i + 2]; n++; } return n ? Math.round(som / n) : 0; }, sel);
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof startSandbox === 'function');
   await page.waitForTimeout(1500);
   await page.evaluate(() => startSandbox());

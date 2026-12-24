@@ -16,7 +16,7 @@ const srv = http.createServer((q, r) => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   p.on('pageerror', e => { fouten++; console.log('fout:', e.message); });
   p.on('response', r => { if (r.status() >= 400){ fouten++; console.log(r.status() + ' ' + r.url()); } });
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await p.waitForFunction(() => typeof startSandbox === 'function'); await p.waitForTimeout(1500);
   await p.evaluate(() => startSandbox());
   await p.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 }); await p.waitForTimeout(1500);

@@ -22,7 +22,7 @@ const srv = http.createServer((q, r) => {
   const foto = n => p.screenshot({ path: UIT + '/' + n + '.png' });
   const wacht = ms => p.waitForTimeout(ms);
   const tot = (f, ms) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false);
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof TUT_LEVELS !== 'undefined', null, { timeout: 120000 }); await wacht(1500);
   await p.evaluate(() => { localStorage.removeItem(AM_LES.sleutel); localStorage.removeItem(TUT_SLEUTELS[TUT_LEVELS.indexOf(TUT_3)]); localStorage.removeItem(SLANG_OPSLAG.key); });
   // het menu: een knop onder Single Player met de drie lessen erachter

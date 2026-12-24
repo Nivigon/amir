@@ -25,7 +25,7 @@ const srv = http.createServer((q, r) => {
   const zet = (px, h) => p.evaluate(([px, h]) => { world = arnMaat(nowScale()).wx(px); ph = h * CHAR_H; pvh = 0; onGround = true; jump = null; valVan = ph; }, [px, h]);
   const voorbij = (toets, px, ms) => tot(([px, d]) => { const m = arnMaat(nowScale()), x = (world - m.L) / m.k; return d < 0 ? x <= px : x >= px; }, [px, toets === 'ArrowLeft' ? -1 : 1], ms);
   const loopTot = async (toets, px, ms = 9000) => { await p.keyboard.down(toets); const ok = await voorbij(toets, px, ms); await p.keyboard.up(toets); return ok; };
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 120000 }); await wacht(500);
   await p.evaluate(() => { setLevel(STAD_LEVELS.indexOf(STAD_19), STAD_LEVELS); beginPlay('medium'); });
   await p.waitForFunction(() => !laadWacht && running && am, null, { timeout: 120000 });

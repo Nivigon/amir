@@ -18,7 +18,7 @@ const srv = http.createServer((q, r) => {
   const fout = [];
   p.on('pageerror', e => { fout.push(e.message); console.log('fout:', e.message); });
   p.on('response', r => { if (r.status() === 404) console.log('404:', r.url()); });
-  const url = 'http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html';
+  const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   try {
     await p.goto(url);
     await p.waitForFunction(() => typeof startSandbox === 'function'); await p.waitForTimeout(1200);

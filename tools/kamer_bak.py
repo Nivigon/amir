@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bakt de platen van de kamers met diepte (KAMER in amir-king-of-africa.html) uit de Grok-bronnen.
+"""Bakt de platen van de kamers met diepte (KAMER in index.html) uit de Grok-bronnen.
 
     python3 tools/kamer_bak.py <map met de bronnen>
 
