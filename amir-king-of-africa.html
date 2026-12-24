@@ -28551,6 +28551,7 @@ const VS = {
   // Mwenge 9 (vuur.ritme, bovenop een): slag 1 is een lichte tik, slag 2 de zware klap. adem: zo lang F vast voor er vuur is (loslaten spuwt);
   // open: zo lang na de tik staat de klap klaar, ook na een misser. tik en klap vullen VS.klap.zwaar aan (traag: het tempo, raak op 0,34 maal traag).
   // naast: zoveel anderen raakt de klap ook, voor naastSchade en met naastDuw; stop, tril: de hapering en de schok bij de treffer; toon, vol: de zwaai
+  // kooi: raakt de klap een kooiman in zijn aanloop, dan breekt die slag af en slaat hij zoveel seconden niet (vsKooiStop)
   // drinkKoel: na een slok kan hij zoveel seconden niet drinken; daarvoor altijd, ook als het vuur nog laadt
   // fonteinSchade: de fontein (na een slok, met het vuur klaar) kost hier de slok en het vuur, en doet daarom meer dan VS.fontein.schade
   ritme: { adem: 0.6, open: 0.7, drinkKoel: 12, fonteinSchade: 2,
@@ -28559,7 +28560,7 @@ const VS = {
            // duw: hoe hard de voorste terugvliegt, en de rest achter hem; heel: in de sprong raakt niets hem
            stoot: { koel: 8, stun: 2, van: 0.28, tot: 0.64, hoog: 0.46, ver: 0.62, rij: 0.85, duw: 850, rest: 0.9, los: 1.0, eind: 1.24, stop: 0.12, hitstop: 0.12, tril: 0.4 },
            tik:  { traag: 0.9, schade: 0.5, knock: 200, rust: 0.6, naast: 0, stop: 0.04, tril: 0.12, toon: 1.25, vol: 0.6 },
-           klap: { traag: 1.6, schade: 1.5, knock: 1150, rust: 1, naast: 2, naastSchade: 0.5, naastDuw: 450, stop: 0.13, tril: 0.42, toon: 0.76, vol: 1.35, dreun: true } },
+           klap: { traag: 1.6, schade: 1.5, knock: 1150, rust: 1, naast: 2, naastSchade: 0.5, naastDuw: 450, stop: 0.13, tril: 0.42, toon: 0.76, vol: 1.35, dreun: true, kooi: 1 } },
   // Mwenge 10 (vuur.punten, bovenop ritme): de basiskit als mace. max: zoveel vuurpunten (vuur.max in het level gaat voor), per: vanzelf een punt in zoveel
   // seconden, slok: zoveel punten uit een slok, drinkKoel: daarna zo lang niet drinken, groot: zo lang F vast voor de grote spuw.
   // tik en klap vullen VS.ritme aan. tijd: [echte seconden, tijd in de beelden]: rustig uithalen, even hoog houden, op vol tempo slaan en vlot weer los
@@ -28907,12 +28908,23 @@ function vsRaak(k, o, schade, kant, knock, droog){   // droog: een klap zonder v
   if (k !== 'schildmannen') o.inv = 0;
   if (islotDubbelNu()){ schade *= 2; islotKleiRaak(); }   // Ketemba Clay, en de eerste klap uit Oil of Mirrors (ISLOT)
   if (droog && VS.eenKlap.includes(k)) o.hp = Math.min(o.hp, schade);   // het kleine spul: een klap met de fakkel is genoeg
-  vsSchade = schade; gifTikNu = k === 'kooimannen' || k === 'zweepmannen' || k === 'kruisbogen';
+  const kooi = droog && k === 'kooimannen' && o.kapot, open = kooi && !o.kooiWeg && kooiRaakbaar(o);
+  if (kooi && o.kooiWeg) o.hp = Math.min(o.hp, schade);   // zonder kooi is elke klap met de fakkel genoeg, zoals met de speer en de stokken
+  vsSchade = schade; gifTikNu = k === 'kooimannen' && !open || k === 'zweepmannen' || k === 'kruisbogen';   // open: de fakkel kost hem zijn kooi (kooiBreek)
   try { vsHit(k, o); } finally { vsSchade = null; gifTikNu = eig; }
   if (!mpcLeeft(o)) return;
   if (k === 'schildmannen' && !(o.hp < hp0)) return;
+  if (open && o.kooiWeg) return;                   // hij schuift maar een klein stukje (KOOI_KNOCK), zodat de volgende klap hem haalt
   if (knock && 'knock' in o) o.knock = kant * knock;
   if (!droog && VS.brand.na) vsBrand(k, o);
+}
+// de zware klap op de voorste kooiman breekt zijn slag af zolang de kooi de grond nog niet raakt: hij duwt weer, en slaat VS.ritme.klap.kooi seconden niet
+function vsKooiStop(s, K){
+  if (s.kooiWeg || s.state !== 'smash' || s.frame >= KOOI.impact) return;
+  kooiSet(s, s.duel ? 'duw' : 'drag'); s.snel = false;
+  s.mpRustTot = Math.max(s.mpRustTot || 0, performance.now() + K.kooi * 1000);
+  s._deukTot = performance.now() + KOOI_DEUK.schudT * 1000; s._deukNr = 2;   // de kooi schudt na, alleen beeld
+  banClang(s.x);
 }
 function vsBrand(k, o, over, vuur){                 // vuur: welke backjump dit vuur legde (Mwenge 10)
   if (!mpcLeeft(o) || k === 'reinieren') return;
@@ -29154,6 +29166,7 @@ function vsKlapStap(dt){
       const hp0 = o.hp, sch0 = o.schild, naast = R && b.geraakt.size > 0; b.geraakt.add(o); if (b.slag === 1) vsTikO = o;
       if (k === 'schildmannen' && vsPunten()){ vsKlapSchild(b, o, naast); if (o.schild === sch0 && mpcLeeft(o)) continue; } else
       vsRaak(k, o, R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, d < 0 ? -b.kant : b.kant, R ? naast ? K.naastDuw : K.knock : een ? VS.een.duw : K.knock, !K.vuur);
+      if (K.kooi && !naast && k === 'kooimannen' && mpcLeeft(o)) vsKooiStop(o, K);
       if (!K.vuur) vlPlof(k, o, b, !mpcLeeft(o) || o.hp < hp0);
       if (vsEen() && !vsPunten() && !b.laadt && (!mpcLeeft(o) || o.hp < hp0)){ b.laadt = true; vsLaadBij(VS.een.slag / VS.een.laad); }   // raak: het vuur komt eerder terug, een keer per zwaai
       if (mpcLeeft(o) && 'rust' in o) o.rust = Math.max(o.rust || 0, K.rust);   // hij wankelt even: tijd om te spuwen of te drinken
