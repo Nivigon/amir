@@ -27,8 +27,9 @@ tekenlaag en een sandbox. Gebruik die in plaats van er een tweede naast te zette
 **5. Nederlands achter de schermen, Engels in het spel, en geen em-dashes.** Code, commentaar,
 notities, commits en pull requests zijn Nederlands. Wat de speler leest is Engels: een nieuwe tekst
 in het spel (een melding, een scherm, een knop, het levelrapport, "Double Kill") schrijf je in het
-Engels, zoals de talents al heten. De menu's en teksten die nu nog Nederlands zijn blijven staan tot
-de opdrachtgever vraagt ze te vertalen. Gebruik komma's of haakjes, nooit een lang gedachtestreepje.
+Engels, zoals de talents al heten. De menu's kan de speler ook in het Nederlands zetten (`TAAL`): schrijf een
+nieuwe menuknop in het Engels en zet het Nederlands erbij in `TAAL_NL`, zie `notities/taal.md`. Teksten buiten
+de menu's die nu nog Nederlands zijn blijven staan tot de opdrachtgever vraagt ze te vertalen. Gebruik komma's of haakjes, nooit een lang gedachtestreepje.
 
 **6. Werk op een `claude/*`-branch.** Push daarheen en maak alleen een pull request
 als daarom gevraagd wordt.
