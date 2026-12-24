@@ -49944,7 +49944,7 @@ function wkkTeken(b, groundY, scale, cx, A){
 //   2 de kamer is leeg; komt een speler bij de toonbank, dan komt hij van rechts binnen en leunt tegen de muur;
 //   3 hij staat zonder kap aan de toonbank, zet zijn kap op en gooit een muntje op.
 // E bij hem: hij slaat zijn jas open en de winkel gaat open (nog de indeling van Duka), met alleen zijn voorraad: altijd
-// een kalebas (een voor het hele team) en 2 of 3 andere dingen, waarvan iedere speler er een koopt (kivWegUit). Wie hem
+// een kalebas (een voor het hele team) en 2 of 3 andere dingen, elk een keer; iedere speler koopt er een (kivWegUit). Wie hem
 // als eerste aanspreekt start de klok van 45 s, voor iedereen. Op nul: winkel dicht, jas dicht, korte draai, weg naar
 // rechts. Dan komt Duka soms uit de achterkamer ("Who was THAT?") en gaat de winkel gewoon verder, en soms niet: even
 // stil, een windvlaag, "Duka didn't come." en het team gaat vanzelf de straat weer op.
@@ -49995,7 +49995,7 @@ const KIV_ZEG = {
   psst: ["Psst. Over here. Don't be shy."],
   vriend: ['Duka and I go way back. Practically brothers.', 'Friend of Duka. Truly. Ask anyone. Not him, though.'],
   ward: "The amulet? Found it. Don't ask where.",   // hij heeft een amulet bij zich (WARD.kiv): in plaats van de tweede zin van open
-  open: ['One treasure for each of you. No more.', 'And a single gourd. First hand wins.'],   // de tweede zin alleen zolang de kalebas er nog is (mpcZeg)
+  open: ['One treasure for each of you. No more.', 'One of each, and a single gourd. First hand wins.'],   // de tweede zin alleen zolang de kalebas er nog is (mpcZeg)
   koop: ['Pleasure. No refunds.', 'Wise. Mostly.'],
   arm: ['Come back richer.'],
   weg: ["Gone! Don't be too late..."],
@@ -50043,7 +50043,8 @@ function kivBesluit(ep, tempel){
   const pool = MPC_WINKEL.filter(q => q.kivuli && !q.ward && !ISLOT.basis[q.k]).map(q => q.k);   // zijn eigen spullen (ISLOT): de kalebas en 2 of 3 daarvan
   for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const groot = kivZak('groot', KIV.groot) ? [kivZak('grootSoort', ISLOT.dingen.filter(k => ISLOT.basis[k]))] : [];
-  const eigen = pool.slice(0, 2 + kivZak('aantal', [0, 1])), ward = wardKivTrek();
+  // 2 of 3, en nooit minder dan er spelers zijn: ieder moet er een kunnen kopen (Tom, 24-12-2026); met een groot ding en de kalebas past dat op de zes haken
+  const eigen = pool.slice(0, Math.max(2 + kivZak('aantal', [0, 1]), pvp.spelers ? pvp.spelers.length : 1)), ward = wardKivTrek();
   if (ward) eigen[eigen.length - 1] = MPC_WINKEL.find(q => q.ward === ward).k;   // heel soms een slapend amulet (WARD.kiv) in plaats van een van zijn gewone spullen
   return { v: versie, duka, voorraad: ['kalebas', ...eigen, ...groot] };
 }
@@ -50208,21 +50209,20 @@ function kivVertrek(){
   kiv.mijnUI = false; kiv.fase = 'sluit';
   if (!kiv.tempel) mpcWinkelBanner();
 }
-// Iemand (p) kocht iets van hem (Tom, 24-12-2026). Zijn eigen spullen blijven voor de anderen hangen: iedere speler koopt er
-// een, ook hetzelfde (islotKivKoop bij jezelf, kiv.had per speler). De kalebas is er een voor het hele team, en een slapend
-// amulet ook (WARD): die gaan bij iedereen van de haak. Ook bij de tempel van The Raid.
-function kivEenVoorTeam(k){ const q = MPC_WINKEL.find(w => w.k === k); return !(q && q.kivuli && !q.ward); }
+// Iemand (p) kocht iets van hem (Tom, 24-12-2026): dat ene ding gaat bij iedereen van de haak, de rest blijft hangen. Iedere
+// speler koopt er een (islotKivKoop bij jezelf, kiv.had per speler); kivBesluit zorgt dat er voor iedereen een is. De kalebas
+// is er een voor het hele team en telt niet als je ding. Ook bij de tempel van The Raid.
 function kivWegUit(k, p){
   const E = pvp && pvp.coop && pvp.coop.kivEp, ikZelf = p === pvp.mij;
   // een episode: ieder begint zijn bezoek pas als hij zelf binnenkomt (kivEpBinnen). Wat al weg is of wie al kocht staat daarom ook in kivEp
   if (E && pvp.coop.ep && E.kv){
-    if (kivEenVoorTeam(k)) E.kv.voorraad = E.kv.voorraad.filter(v => v !== k);
+    const j = E.kv.voorraad.indexOf(k); if (j >= 0) E.kv.voorraad.splice(j, 1);
     if (k !== 'kalebas') E.kv.had = Object.assign({}, E.kv.had, { [p]: true });
   }
   if (!kiv.aan) return;
   kiv.gekocht = true;
   if (k !== 'kalebas') kiv.had[p] = true;
-  const i = kiv.voorraad.indexOf(k), weg = i >= 0 && kivEenVoorTeam(k);
+  const i = kiv.voorraad.indexOf(k), weg = i >= 0;
   if (weg){
     kiv.voorraad.splice(i, 1);
     if (kiv.slots){ const j = kiv.slots.indexOf(k); if (j >= 0){ kiv.slots[j] = null; if (kiv.sel === j) kiv.sel = -1; } }   // de haak is leeg
@@ -50231,8 +50231,8 @@ function kivWegUit(k, p){
   if (kivOp()){ if (kivWinkel()) mpcZeg('leeg'); kivZeg(KIV_ZEG.leeg[0], 3); if (kiv.klok != null && kiv.klok > 3) kiv.klok = 3; }
   if (winkelUIAan && kiv.mijnUI) mpcWinkelToon();
 }
-// niemand kan nog iets kopen: de kalebas is weg en iedere speler heeft zijn ene ding. Dan gaat hij eerder weg
-function kivOp(){ return !kiv.voorraad.includes('kalebas') && pvp.spelers.every(p => kiv.had[p]); }
+// niemand kan nog iets kopen: alles is op, of de kalebas is weg en iedere speler heeft zijn ene ding. Dan gaat hij eerder weg
+function kivOp(){ return !kiv.voorraad.length || (!kiv.voorraad.includes('kalebas') && pvp.spelers.every(p => kiv.had[p])); }
 // na zijn vertrek: Duka komt uit de achterkamer, of niet
 function kivDukaKomt(){
   if (!kiv.duka || kiv.dukaFase) return;
@@ -109074,7 +109074,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   mpcLaatste = q.k === 'geef' ? null : { q, prijs, na: mpcUndoStand(), tas: q.k === 'kalebas' && (mpcKalebasTas() || vast != null) };   // tas: de kalebas ging in je tas, niet in je levens
   playHppotionPickupSound();
   mpcZeg(MPC_ZEG[q.k] && !kivWinkel() ? q.k : 'koop');
-  if (kivWinkel() && vast == null){ mpcLaatste = null; pvpZend({ t: 'kivweg', k: q.k }); kivWegUit(q.k, pvp.mij); }   // Kivuli: de kalebas en een amulet zijn weg voor het team, een ding telt voor jou; geen Undo
+  if (kivWinkel() && vast == null){ mpcLaatste = null; pvpZend({ t: 'kivweg', k: q.k }); kivWegUit(q.k, pvp.mij); }   // Kivuli: weg voor het hele team, geen Undo
   if (shaniWinkelAan() && vast == null && shaniWaar.voorraad.includes(q.k)){   // Shani: weg voor het hele team, geen Undo; een per ronde (niet de kalebas)
     mpcLaatste = null; if (q.shani) shaniWaar.koop = true; shaniWegUit(q.k); if (pvp && pvp.coop) pvpZend({ t: 'shaniweg', k: q.k });
     shaniStemJou('koop', true);

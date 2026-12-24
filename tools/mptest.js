@@ -68,8 +68,8 @@
 //                                        bandiet terug, en de anderen zien de shove-frames (ook andersom, de host duwt)
 //   node tools/mptest.js --sperenzien --spelers 2      de speren van een ander: zijn soort in de hand, de soorten op zijn rug
 //                                        en zijn gif, ook op een geworpen speer (--shots map: een schermafdruk van wat de host ziet)
-//   node tools/mptest.js --kivuli        kopen bij Kivuli met drie spelers: ieder een ding (ook hetzelfde), een kalebas voor het
-//                                        team, een amulet weg voor iedereen, hij gaat weg als niemand meer iets kan kopen,
+//   node tools/mptest.js --kivuli        kopen bij Kivuli met drie spelers: ieder een ander ding, een kalebas voor het
+//                                        team, wat gekocht is weg voor iedereen, hij gaat weg als niemand meer iets kan kopen,
 //                                        en wie in een episode later binnenkomt ziet wat er al weg is
 //   node tools/mptest.js --islotzien            de spullen van Kivuli bij een ander: de gast gebruikt ze een voor een, de host en
 //                                        de tweede gast moeten het effect ook zien (--shots map: per ding een schermafdruk)
@@ -1825,16 +1825,22 @@ async function kivuliProef(R){
     for (const r of R) meld(await tot(r.page, () => kivMantel(), null, 5000), r.wie + ': de mantel is open');
   };
   for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel, null, 20000), r.wie + ': in de winkel');
+  // hij heeft altijd minstens een ding per speler bij zich, geen twee dezelfde, en alles past op de zes haken
+  const vr = await H.page.evaluate(() => { const R = pvp.regels.coop, oud = [R.kivVaak, pvp.spelers], uit = {}; R.kivVaak = 1;
+    for (const n of [1, 2, 3, 4]){ pvp.spelers = [0, 1, 2, 3].slice(0, n); uit[n] = [9, 0, true];
+      for (let i = 0; i < 40; i++){ const v = kivBesluit().voorraad, d = v.filter(k => k !== 'kalebas'); uit[n] = [Math.min(uit[n][0], d.length), Math.max(uit[n][1], v.length), uit[n][2] && new Set(v).size === v.length]; } }
+    [R.kivVaak, pvp.spelers] = oud; return uit; });
+  meld([1, 2, 3, 4].every(n => vr[n][0] >= Math.max(2, n) && vr[n][1] <= 6 && vr[n][2]), 'genoeg verschillende dingen voor 1 tot 4 spelers ' + JSON.stringify(vr));
   await bezoek(['kalebas', 'bones', 'ants', 'klei']);
   let k = await koop(H, 'bones'); await wacht(500);
   meld(k.betaald === 25 && k.tas > 0 && /only one thing/.test(k.niet), H.wie + ': koopt bones, een tweede ding mag niet ' + JSON.stringify(k));
   if (shots){ fs.mkdirSync(shots, { recursive: true }); for (const r of R) await r.page.screenshot({ path: path.join(shots, 'kivuli_' + r.wie + '.png') }); }
-  for (const r of R){ const s = await stand(r); meld(s.v === 'kalebas,bones,ants,klei' && s.knop === 4, r.wie + ': alles hangt er nog ' + JSON.stringify(s)); }
+  for (const r of R){ const s = await stand(r); meld(s.v === 'kalebas,ants,klei' && s.knop === 3, r.wie + ': alleen bones is weg ' + JSON.stringify(s)); }
   k = await koop(G, 'kalebas'); await wacht(500);
   meld(k.betaald === 5, G.wie + ': koopt de kalebas');
-  for (const r of R){ const s = await stand(r); meld(s.v === 'bones,ants,klei' && s.knop === 3, r.wie + ': alleen de kalebas is weg ' + JSON.stringify(s)); }
-  k = await koop(G, 'bones'); await wacht(500);
-  meld(k.betaald === 25 && k.tas > 0, G.wie + ': na de kalebas ook een ding, hetzelfde als de host ' + JSON.stringify(k));
+  for (const r of R){ const s = await stand(r); meld(s.v === 'ants,klei' && s.knop === 2, r.wie + ': nu ook de kalebas weg ' + JSON.stringify(s)); }
+  k = await koop(G, 'ants'); await wacht(500);
+  meld(k.betaald === 25 && k.tas > 0, G.wie + ': na de kalebas ook nog een ding ' + JSON.stringify(k));
   if (R.length > 2){
     meld((await stand(H)).klok > 3, 'niet iedereen kocht al: hij blijft');
     k = await koop(laatste, 'klei'); await wacht(500);
@@ -1852,7 +1858,7 @@ async function kivuliProef(R){
     C.kivEp = { i: 0, kv: { v: 1, duka: false, voorraad: ['kalebas', 'bones', 'ants'] } };
     kivWegUit('kalebas', 0); kivWegUit('bones', 0); kivEpBinnen();
     const uit = { v: kiv.voorraad.join(), had: !!kiv.had[0] }; C.ep = oud; C.kivEp = null; kivStart(null); return uit; });
-  meld(ep.v === 'bones,ants' && ep.had, 'later binnen in een episode: de kalebas is al weg, de rest niet ' + JSON.stringify(ep));
+  meld(ep.v === 'ants' && ep.had, 'later binnen in een episode: de kalebas en bones zijn al weg, de rest niet ' + JSON.stringify(ep));
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 async function tassenProef(R){

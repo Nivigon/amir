@@ -1714,7 +1714,7 @@ iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 4 shops, Ever
 - Versie 3: zonder kap aan de toonbank; als het team binnen is zet hij zijn kap op en gooit hij een muntje op.
 - E bij hem (`binnenEBij` soort `kivuli`, `kivPraat`): zijn jas gaat open (wat je zelf ziet zolang jouw winkel open is) en
   de winkel opent, nog in de indeling van Duka, met alleen zijn voorraad (`wkkZichtbaar`): altijd de kalebas en 2 of 3
-  andere dingen zonder eis. Iedere speler koopt er een ding, ook hetzelfde als een ander; de kalebas is er een voor het hele team
+  andere dingen zonder eis. Elk ding is er een keer en iedere speler koopt er een; de kalebas is er een voor het hele team
   (24-12-2026, zie "Wat er op is" hieronder), geen Undo. De eerste die hem aanspreekt start de klok van 45 s voor iedereen (`kivpraat`, de klok bovenin: `kivKlokToon`).
 - Op nul (`kivVertrek`): winkel dicht, jas dicht, korte draai, weg naar rechts. De draai-clip zet vanaf frame
   `KIV.draaiStap` (7) al stappen, dus vanaf daar schuift hij mee (anders liep hij op zijn plek). Komt Duka (`kv.duka`), dan
@@ -1740,13 +1740,13 @@ iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 4 shops, Ever
 - De frames: `tools/kivuli_knip.py <map met de mp4's>`, naar `karakters/kivuli/`. Testen: `node tools/kivuli_test.js
   <versie> <duka 1|2>` maakt schermafbeeldingen van een heel bezoek.
 - Hij verkoopt zijn eigen spullen (zie hieronder), een per speler per bezoek.
-- **Wat er op is** (Tom, 24-12-2026; eerst was elk ding er een voor het hele team, en op The Raid haalde een koop alle andere
-  dingen bij iedereen weg): zijn eigen spullen blijven voor iedereen hangen, en wie er een kocht krijgt "Kivuli sells you only
-  one thing." (`islotKivKoop`; `kiv.had` houdt per speler bij wie al kocht). De kalebas en een slapend amulet (`WARD`) zijn er
-  een voor het hele team (`kivEenVoorTeam`): die gaan bij iedereen van de haak (`kivweg`, `kivWegUit`). Overal gelijk: de winkel,
-  de tempel van The Raid en een level van een episode. Hij gaat eerder weg als niemand nog iets kan kopen (`kivOp`: de kalebas
-  weg en iedere speler zijn ding). In een episode begint ieders bezoek pas bij binnenkomst, dus wat er al weg is staat ook in
-  `C.kivEp.kv` (`voorraad`, `had`); eerst hing de kalebas er voor de tweede speler gewoon nog. Test: `node tools/mptest.js --kivuli`.
+- **Wat er op is** (Tom, 24-12-2026; eerst haalde een koop op The Raid alle andere dingen bij iedereen weg): elk ding is er een
+  keer. Wat iemand koopt gaat bij iedereen van de haak (`kivweg`, `kivWegUit`), de rest blijft hangen. Iedere speler koopt een
+  ding ("Kivuli sells you only one thing.", `islotKivKoop`; `kiv.had` houdt per speler bij wie al kocht), en `kivBesluit` geeft
+  hem minstens zoveel verschillende dingen als er spelers zijn. De kalebas is er een voor het hele team en telt niet als je
+  ding. Overal gelijk: de winkel, de tempel van The Raid en een level van een episode. Hij gaat eerder weg als niemand nog iets
+  kan kopen (`kivOp`). In een episode begint ieders bezoek pas bij binnenkomst, dus wat er al weg is staat ook in `C.kivEp.kv`
+  (`voorraad`, `had`); eerst hing het er voor de tweede speler gewoon nog. Test: `node tools/mptest.js --kivuli`.
 - De mantel (zijn eigen scherm, `kivMantel`, blok "de mantel van Kivuli"): met E bij hem opent niet het doek van Duka maar de
   binnenkant van zijn mantel (`design/kivuli/mantel.png`, 838x646 met grote prijskaartjes: zijaanzicht, de jas hangt aan zijn schouder en zijn opgeheven arm slaat de voorflap open, petrol voering, uit een Grok-plaat; de eerdere voorkant uit `_kivuli/cloak6b.png` is vervangen omdat de spullen op de binnenflap horen te hangen). Zes haken in twee kolommen van drie
   (`KM.pos`, % van de plaat), 3 of 4 gevuld uit zijn voorraad op vaste plekken per bezoek (`kivSlots`, een schudbeurt op de
@@ -1754,8 +1754,8 @@ iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 4 shops, Ever
   waarom het niet kan (`#kmbox`, vaste hoogte, de tekst krimpt tot hij past, `--k`). Hover of klik kiest (goud gloeit), een dubbelklik (`mpcDubbelKlik`), Enter of Buy
   koopt; pijltjes en Tab lopen langs de gevulde haken. Het paneel staat aan de kant tegenover hem (`kivMantelKant`: hij links
   van 40% van het scherm dan rechts, rechts van 60% dan links, in het midden de kant waar Amir niet staat; `kiv.sx` en `kiv.ax`
-  zet `kivTeken`), de tekstballon van de marktman springt naar de andere kant (`kmlinks`). Een gekochte kalebas of amulet is weg voor
-  iedereen en die haak is leeg (`kivWegUit`). Bij hem geen bordjes of uitstalplek (`wkkTeken` doet niets), het oude doek, Ready,
+  zet `kivTeken`), de tekstballon van de marktman springt naar de andere kant (`kmlinks`). Een gekocht ding is weg voor
+  iedereen en zijn haak is leeg (`kivWegUit`). Bij hem geen bordjes of uitstalplek (`wkkTeken` doet niets), het oude doek, Ready,
   Undo en de berichtbalk zijn weg (CSS `#winkelui.kivm`). Knoppen: Buy, Close (alleen mijn mantel dicht, E opent hem weer) en
   Done (R): drukt het hele team Done (`kiv.klaar` per speler, bericht `kivklaar`), dan loopt hij na 1,6 s (nog terug te draaien met
   Not done) vroegtijdig weg in plaats van de 45 s af te wachten (`kivAllesKlaar` in `kivStap`). Alleen de eerste die hem aanspreekt
@@ -2091,7 +2091,7 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 ## De spullen van Kivuli en de itemslots (25-11-2026)
 
 Kivuli verkoopt acht eigen spullen (vijf gewone en drie grote) (`MPC_WINKEL` met `kivuli: true`, alleen te zien bij hem: `wkkZichtbaar`), naast de
-kalebas. `kivBesluit` kiest er 2 of 3. Ieder koopt er hooguit een per bezoek (`islotKivKoop`, "Kivuli sells you only one
+kalebas. `kivBesluit` kiest er 2 of 3 (met meer spelers minstens een per speler). Ieder koopt er hooguit een per bezoek (`islotKivKoop`, "Kivuli sells you only one
 thing."). Een gekocht ding gaat in je tas (`islotTas`, in de inventory onder I); daar zet je het zelf in itemvakje **1**, **2**
 of **3** (Tom, 21-12-2026: eerst waren het R en T; `ISLOT_TOETS`, `islotZet`, `islotKoppel`: de toets, slepen of Put in quick slot,
 zie `notities/tassen.md`). Die toets gebruikt het (`islotToets`), herstarten is **Shift+O** (overal: ook dood, na het eind en in
