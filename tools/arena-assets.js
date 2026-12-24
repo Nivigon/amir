@@ -116,7 +116,7 @@ async function meet(browser, poort, beeld, manifest){
   // dezelfde keuze als voorSet in sw.js: een toestel haalt van elke familie met een kleine versie
   // maar een van de twee binnen, dus wat het spel in die set opvraagt moet ook in die helft staan
   const kleinVan = new Set((manifest.assets).filter(r => r.startsWith('klein/')).map(r => r.slice('klein/'.length)));
-  const inSet = r => beeldNu === 'groot' ? !r.startsWith('klein/') : (r.startsWith('klein/') || !kleinVan.has(r));
+  const inSet = r => beeldNu === 'groot' ? !r.startsWith('klein/') : (r.startsWith('klein/') || !kleinVan.has(r) || (manifest.grootOok || []).some(p => r.startsWith(p)));
   // de basis plus de soorten die aan staan, zoals voorDeel in sw.js
   const keuze = soorten || Object.keys(manifest.soorten || {});
   const lijst = (manifest.delen && manifest.delen.arena || []).slice();

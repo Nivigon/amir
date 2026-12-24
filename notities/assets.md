@@ -155,7 +155,8 @@ oproepen (bloed, doornbos, water, kalebassen, de abilities), wat het spel bij he
 laadt (het gif van de slangen, de dolk, de json en de mp3 van de vijanden), alle geluiden en alle
 muziek; de soorten in `ARENA_SOORTEN` (de bandiet met elite en Duinwacht, de kooiman met zijn
 vogel, de fosfor met de frames van de zandslang). De kleine set volgt vanzelf (zelfde regel als
-`voorSet`). Daarvoor laadt de arena-modus zijn soorten pas bij Start en bij een spawn
+`voorSet`). Vraagt het spel iets altijd groot, ook met de kleine set (het voorbeeld in de lobby, de mik-rig:
+`AMIR_GROOT`), dan hoort het in `GROOT_OOK`; anders ontbreekt het offline op een Chromebook. Daarvoor laadt de arena-modus zijn soorten pas bij Start en bij een spawn
 (`sbArenaLaad`, `SB_ARENA_LAAD`), niet meer allemaal bij het openen van de sandbox zoals de vrije
 sandbox dat doet. Wat het menu voor het gekozen levelkaartje alvast laadt (`laadLevel` in
 `setLevel`, bij het opstarten de nieuwste test) hoort niet bij de basis: offline ontbreekt dat
