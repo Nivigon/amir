@@ -191,6 +191,7 @@ if (args.includes('--patrouille') && !args.includes('--kaart')) args.push('--kaa
 if (args.includes('--kivuli') && !args.includes('--winkeleerst')) args.push('--winkeleerst');   // Kivuli: meteen in de winkel
 if (args.includes('--tassen') && !args.includes('--winkeleerst')) args.push('--winkeleerst');   // de tassen: meteen in de winkel
 if (args.includes('--shani') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // Bibi Shani (SHANI)   // de Water Court hoort bij Ishmul
+if (args.includes('--jeradi') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // Jeradi (JER)
 if (args.includes('--doodzicht') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // de camera van een dode bij de rand
 if (args.includes('--karavaan') && !args.includes('--kaart')) args.push('--kaart', 'karavaan');   // The Caravan (KV)
 if (args.includes('--heist') && !args.includes('--kaart')) args.push('--kaart', 'heist');   // The Heist (HEIST)
@@ -1099,6 +1100,74 @@ async function kvRondeProef(R){
   for (const r of R) meld(await r.page.evaluate(() => kvTrapAlfa() < 0.1), r.wie + ': geen opstapjes meer');
   for (const r of R) meld(await tot(r.page, () => !kv && heistKist.st === 'dicht', null, 3000), r.wie + ': de kar van de karavaanronde is weg');
   for (const r of R) meld(await r.page.evaluate(() => kvAlfa(Math.min(...level.cliffs.map(c => c.x)) + 20) === 1), r.wie + ': wie van links komt is te zien (geen infade buiten een karavaan)');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --jeradi: Jeradi, die het gif verkoopt (JER), in Co-op. Op ishmul, heist, raid of dye: hij is er bij allebei, op dezelfde plek,
+// fluistert tegen de dadelverkoper (op The Raid de dorpeling of de waterdraagster), die dan stilstaat, kijkt op als een gast komt,
+// verkoopt het gif, en Duka heeft het niet. Gaat de winkel dicht, dan gaat hij weg (The Raid: lopend, voor de ronde begint).
+// Met --naKivuli (dye): eerst Kivuli, Duka komt niet terug, en dan komt Jeradi door de deur binnen.
+// node tools/mptest.js --jeradi --spelers 2 [--kaart raid|heist|dye] [--naKivuli] [--breed 1920 --hoog 1080 --shots map]
+async function jeradiProef(R){
+  const H = R[0], G = R[1], naKiv = args.includes('--naKivuli');
+  const schiet = async (r, naam) => { if (shots){ await wacht(400); await r.page.screenshot({ path: path.join(shots, 'jeradi_' + naam + '.png') }); } };
+  const stand = r => r.page.evaluate(() => ({ plek: jer.plek, set: jer.set, fr: jer.fr, wil: jer.wil, act: jer.act, x: Math.round(jer.x), flip: jer.flip, klant: jer.klant && jer.klant.k, zeg: jer.zegT > 0 ? jer.zeg : '' }));
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  const kaart = await H.page.evaluate(() => pvp.regels.kaart);
+  meld(await H.page.evaluate(() => !jer.plek && jerGifHier()), kaart + ': op straat is hij er niet, en Duka heeft hier geen gif');
+  await H.page.evaluate(k => {
+    Object.assign(pvp.regels.coop, { jerVaak: 2, arena: false }, k ? { kivuli: 1, kivVaak: 1, kivDuka: 2 } : { kivuli: 0 }); if (k) kivZakken.ward = null;
+    const C = pvp.coop; C.rij = []; C.fase = 'naarWinkel'; C.klok = 0; for (const q of MPC_LIJSTEN) mpcZet(q, []); }, naKiv);
+  for (const r of R) await r.page.evaluate(() => { pvp.coop.goud = 100; });
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel, null, 20000), r.wie + ': de winkel is open');
+  if (naKiv){
+    meld(await tot(H.page, () => kiv.aan && !kiv.uit && !!jer.straks, null, 15000), 'Kivuli is er: Jeradi wacht');
+    await wacht(4000); meld(await H.page.evaluate(() => kiv.aan && !kiv.uit && !!jer.straks && !jer.plek), 'zolang hij er is blijft Jeradi weg');
+    for (const r of R) await r.page.evaluate(() => { kivKlokStart(); kiv.klok = 1; });
+    meld(await tot(H.page, () => jasusis.some(s => s.jerBij), null, 40000), 'Kivuli weg: de dadelverkoper komt binnen');
+    await wacht(2600); await schiet(H, 'nakivuli_in');
+  }
+  for (const r of R) meld(await tot(r.page, () => jer.plek && jer.a > 0.9, null, 30000), r.wie + ': Jeradi is er', await stand(r));
+  const binnen = kaart === 'dye';
+  const weg = async () => { for (const r of R) await r.page.evaluate(k => { const b = k === 'dye'; world = b ? MPC_WINKEL_KAMER.l + 760 : k === 'raid' ? -9900 : 3300; ph = b ? 0 : terrainH(world); stadTrapFade = null; onGround = true; jump = null; if (pvp.coop.wc) pvp.coop.wc.in = true; if (pvp.coop.rm) pvp.coop.rm.in = true; }, kaart); };
+  if (binnen) await wacht(2500);
+  await weg();
+  if (kaart === 'ishmul' || kaart === 'heist') await H.page.evaluate(() => { const s = jasusis.find(q => q.vrede); s.x = 5400; s.goedT = 99; s.loopt = true; });
+  meld(await tot(H.page, () => jer.set === 'fluister' || jer.set === 'rug', null, 90000), 'host: hij fluistert', await stand(H));
+  meld(await tot(G.page, () => jer.set === 'fluister' || jer.set === 'rug', null, 8000), 'gast: hij fluistert', await stand(G));
+  const a = await stand(H), b = await stand(G); meld(Math.abs(a.x - b.x) < 25 && a.flip === b.flip, 'op dezelfde plek (' + a.x + ', ' + b.x + ')');
+  const kx = () => H.page.evaluate(() => Math.round(JER_KLANT[jer.klant.k].x(jer.klant.q)));
+  const k1 = await kx(); await wacht(2500); meld(k1 === await kx(), 'wie hij toefluistert staat stil (' + k1 + ')');
+  await H.page.evaluate(() => { jer.praatT = 40; });
+  const naast = (r, d) => r.page.evaluate(d => { stadTrapFade = null; world = jer.x + d * jerA(); ph = binnenVloer(world, jer.h + 5); onGround = true; jump = null; facing = d > 0 ? -1 : 1; }, d);
+  await naast(G, binnen ? -3.2 : 2.1); await wacht(600); await schiet(G, kaart + '_fluister');
+  await naast(G, binnen ? 0.9 : 1.2);
+  const rug = await H.page.evaluate(() => jer.set === 'rug');
+  if (!rug) for (const r of R) meld(await tot(r.page, () => jer.set === 'blik' && jer.fr === 11, null, 8000), r.wie + ': de gast komt dichtbij, hij kijkt op', await stand(r));
+  if (!rug) meld(await G.page.evaluate(() => jer.zeg === '...Yes?'), 'hij zegt "...Yes?"');
+  await schiet(G, kaart + '_betrapt');
+  await naast(G, 0.35); await tot(G.page, () => jer.zegT <= 0, null, 6000);
+  meld(await G.page.evaluate(() => praatDoel() === 'jeradi'), 'gast: [E] Trade ' + await G.page.evaluate(() => JSON.stringify([praatDoel(), Math.round(world), Math.round(jer.x), binnenEBij()])));
+  await schiet(G, kaart + '_trade');
+  await G.page.evaluate(() => eDruk());
+  meld(await tot(G.page, () => winkelUIAan && jerWaar.mijnUI, null, 9000), 'gast: E, zijn kistje gaat open', await stand(G));
+  await wacht(500); await schiet(G, kaart + '_kistje');
+  const koop = await G.page.evaluate(() => { const g0 = gifCarry, p0 = pvp.coop.goud; document.getElementById('kmkoop').click(); return { gif: gifCarry - g0, goud: p0 - pvp.coop.goud, zeg: jer.zeg }; });
+  meld(koop.gif === 1 && koop.goud === 25, 'gast: een gif voor 25', koop);
+  await G.page.evaluate(() => winkelUIDicht()); await wacht(200);
+  meld(await G.page.evaluate(() => jer.zeg === 'Go. We will see you.'), 'gast: het afscheid');
+  meld(await G.page.evaluate(() => { const q = MPC_WINKEL.find(w => w.k === 'gif'); const a = wkkZichtbaar(q), o = pvp.regels.coop.jerVaak; pvp.regels.coop.jerVaak = 3; const b = wkkZichtbaar(q); pvp.regels.coop.jerVaak = o; return !a && b; }), 'Duka heeft geen gif, en met Jeradi op Off wel');
+  if (kaart === 'dye'){ if (shots){ await H.page.evaluate(() => { world = MPC_WINKEL_KAMER.toonbank + 330; ph = 0; }); await G.page.evaluate(() => { world = MPC_WINKEL_KAMER.toonbank + 700; ph = 0; }); await schiet(H, 'dye_kamer' + (naKiv ? '_nakivuli' : '')); }
+    if (naKiv) await wacht(9000);
+    meld(await H.page.evaluate(() => pvp.coop.inWinkel), 'de winkel is nog open'); }
+  // de winkel dicht: iedereen Ready
+  await weg(); await wacht(1500);
+  if (kaart === 'raid'){ await tot(H.page, () => jer.set === 'fluister' || jer.set === 'rug', null, 60000); if (shots) await naast(H, 2.4); }
+  const t0 = Date.now(), van = await stand(H);
+  await H.page.evaluate(() => { pvpZend({ t: 'winkelUit' }); mpcWinkelUit(); });
+  if (kaart === 'raid'){ meld(await tot(H.page, () => jer.weg && jer.set === 'loop', null, 9000), 'de markt dicht: hij maakt het af en loopt weg', van); await schiet(H, 'raid_weg'); }
+  for (const r of R) meld(await tot(r.page, () => !jer.plek, null, 10500), r.wie + ': hij is weg (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)');
+  meld(await H.page.evaluate(() => !jasusis.some(s => s.jerBij)), 'zijn dadelverkoper is ook weg');
+  if (kaart === 'raid') meld(await H.page.evaluate(() => pvp.coop.fase === 'wacht'), 'voor de ronde begint (' + await H.page.evaluate(() => Math.round(pvp.coop.klok * 10) / 10) + ' s over)');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --shani: Bibi Shani (SHANI) in Co-op Ishmul. De host trekt haar plek uit een knikkerzak en de gast ziet dezelfde: lopend
@@ -3448,6 +3517,7 @@ async function elk(H, G){
   if (args.includes('--arena')){ await arenaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--patrouille')){ await patrouilleProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--markt')){ await marktProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--jeradi')){ await jeradiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--shani')){ await shaniProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wc')){ await wcProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kvronde')){ await kvRondeProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

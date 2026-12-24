@@ -37,6 +37,7 @@ eenheden (`praatWolkPad`, `praatStreepPad`), geschaald op de lengte van Amir.
 - Kivuli in de winkel (soort `kivuli`, ook `handelTeken`, boven zijn naambordje: `kiv.kop` uit `kivTeken`) en bij de
   tempel van The Raid (`kivTempelTeken` met `kivTempelBij`).
 - Bibi Shani (hierboven).
+- Jeradi (`jerTeken`): "[E] Trade" boven zijn bordje als `praatDoel()` hem kiest (`jerKanPraten`).
 
 Zegt de verkoper net iets, dan eerst dat wolkje. Staat Bibi Shani zo dicht dat E naar haar gaat (`shaniKanPraten`), dan
 geen Trade boven Duka of Kivuli.
