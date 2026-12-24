@@ -43,6 +43,9 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
   lading blijft. In de sprint slaat F meteen, dus inademen gaat zonder Shift.
 - **Na de rol door vuur** geen klap rondom maar een gratis Blast (2 schade, kost geen lading), 2,5 s lang. F in de rol: hij spuwt zodra hij staat. Hij staat dan
   achter de vijanden, dus met het andere pijltje spuwt hij achteruit; draaien kan tot het vuur eruit komt.
+- **Drinken** (`drinkKoel`, `vsDrinkKoel`, 24-12-2026) staat los van de vuurlading: het kan ook als het vuur nog laadt, en alleen na een slok kan het 12 s niet.
+  De tijd gaat in als de slok binnen is; een treffer tijdens het drinken kost dus geen afkoeling. De slok blijft bewaard tot het volgende vuur. Op de balk
+  onderin heeft het vuur een eigen vak (`vuurlading`, F) en is C alleen het drinken. In Mwenge 8 kan drinken nog steeds alleen met een volle lading.
 
 **Waarom Mwenge 7** (gemeten in de kit van 5 en 6, 23-12-2026): de korte Blast deed tot 1,2 Amir maar 0,375 schade voor een slok (zijn eigen stap zet hem
 in de zone met halve schade), minder dan de gratis fakkel (0,75). En de terugsprong brengt hem 1,5 Amir naar achteren, de rol 1,7 naar voren: hij kwam weer op

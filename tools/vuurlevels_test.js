@@ -92,10 +92,16 @@ const srv = http.createServer((q, r) => {
         await klaar(); L = [zet(1.5)]; d('keydown', 'f'); await tot(() => vsLaad && vsLaad.t > 0.4); d('keyup', 'f'); await raf(); uit.tevroeg = [!vsBlast && !vsKlap, vsLading]; d('keydown', 'f'); await tot(() => vsLaad && vsLaad.vol); uit.wacht = !vsBlast; d('keyup', 'f'); await raf(); await tot(() => !vsBlast); uit.vuur = weg(L)[0];
         for (const hoe of ['vast', 'terug', 'later']){ await klaar(); vsLading = 0; world = 1.5 * A; vsKoolZet(-1, ph); const x0 = playerX(); await tot(() => vsKool.length && vsKool.every(p => p.t > 0)); await tik('v'); await tot(() => rol); if (hoe !== 'later') d('keydown', 'f'); await tot(() => !rol);
           vsKool.length = 0; const voor = zet(1.5), achter = zet(-1.5); if (hoe === 'terug') d('keydown', 'ArrowRight'); if (hoe === 'later'){ await wacht(1); await tik('f'); } const blast = await tot(() => vsBlast); d('keyup', 'ArrowRight'); await tot(() => !vsBlast); d('keyup', 'f'); uit['rol_' + hoe] = [blast, ...weg([voor, achter]), vsLading < 0.5, vsGloed <= 0]; }
+        // drinken: ook met een leeg vuur, een treffer kost geen afkoeling, een slok 12 s, en vuur spuwen zet hem niet vast
+        await klaar(); vsLading = 0; await tik('c'); await tot(() => vsDrinkT > 0.3); hurt = 0.2; await tot(() => vsDrinkT <= 0); uit.drink = [vsDrinkKoel, vsVol]; hurt = 0;
+        await klaar(); vsLading = 0; await tik('c'); await tot(() => vsVol); uit.drink.push(vsVol, Math.round(vsDrinkKoel)); vsLading = 1; await tot(() => !vsVast()); d('keydown', 'f'); await tot(() => vsLaad && vsLaad.vol); d('keyup', 'f'); await tot(() => vsBlast); uit.drink.push(vsBlast && vsBlast.B === VS.een.groot); await tot(() => !vsBlast);
+        await tik('c'); await wacht(0.2); uit.drink.push(vsDrinkT > 0); vsDrinkKoel = 0.1; await wacht(0.3); await tik('c'); uit.drink.push(await tot(() => vsDrinkT > 0));
+        await klaar(); d('keydown', 'f'); await tot(() => vsLaad && vsLaad.vol); d('keyup', 'f'); await tot(() => vsBlast); uit.drink.push(vsDrinkKoel);
         vsReset(); return uit;
       });
       r.negen = u; const J = JSON.stringify;
-      if (J(u.tik) !== '[0.5,0,0,0]' || J(u.klap) !== '[2,0.5,0.5,0]' || u.tikT > 0.42 || u.klapT < 0.45 || u.open !== 1.5 || u.telaat !== 0.5 || u.slagen !== 4 || J(u.tevroeg) !== '[true,1]' || !u.wacht || u.vuur !== 2 || J(u.rol_vast) !== '[true,2,0,true,true]' || J(u.rol_terug) !== '[true,0,2,true,true]' || J(u.rol_later) !== '[true,2,0,true,true]') mis++;
+      if (J(u.tik) !== '[0.5,0,0,0]' || J(u.klap) !== '[2,0.5,0.5,0]' || u.tikT > 0.42 || u.klapT < 0.45 || u.open !== 1.5 || u.telaat !== 0.5 || u.slagen !== 4 || J(u.tevroeg) !== '[true,1]' || !u.wacht || u.vuur !== 2 || J(u.rol_vast) !== '[true,2,0,true,true]' || J(u.rol_terug) !== '[true,0,2,true,true]' || J(u.rol_later) !== '[true,2,0,true,true]' || J(u.drink) !== '[0,false,true,12,true,false,true,0]') mis++;
+      if (shots){ await page.evaluate(() => { for (const q of MPC_LIJSTEN) q.l().length = 0; vsReset(); vsLading = 0.4; vsDrinkKoel = 9; }); await page.waitForTimeout(200); await page.screenshot({ path: path.join(shots, 'negen_drinkkoel.png') }); }
     }
     if (i === 7){                                  // een vuurlading: de fakkel doet 1 en laadt, de blast raakt iedereen, een slok maakt hem groot, een treffer kost alleen de slok
       const u = await page.evaluate(async () => {
