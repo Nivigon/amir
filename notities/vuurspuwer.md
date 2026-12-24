@@ -6,7 +6,7 @@ Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een proe
 grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents. In Multiplayer speel je hem in Survival en Co-op, voor iedereen, niet in het Duel (zie "In Survival en Co-op").
 
 **Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): twaalf keer dezelfde baan (10, 11 en 12 hebben er een grote groep achteraan, 11 ook een tang van twee kanten, 12 twee proefstukken) met dezelfde vijanden, zodat alleen
-de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol, een, ritme, stoot, punten, schouders, mega, vaart }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
+de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol, een, ritme, stoot, punten, schouders, mega, vaart, duw }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
 en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle twaalf (in 8 tot en met 12 werken ze anders). Verander je de baan, doe het dan in alle twaalf.
 
 | level | `vuur` | wat verschilt |
@@ -22,7 +22,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 | Mwenge 9: Tap and slam | als 8, plus `ritme: true` | een lichte tik en een zware klap, eerst inademen, en na de rol door vuur een gratis vuurblast (zie hieronder) |
 | Mwenge 10: Tap and break | als 9, plus `punten: true`, zonder fontein | de basiskit als mace: twee vuurpunten, een tragere en hardere tik en klap, en de rol door vuur versterkt wat je daarna kiest (`notities/vuurspuwer-kit.md`) |
 | Mwenge 11: Both shoulders | als 10, plus `schouders: true` | de schouderstoot als core: twee charges en drie upgrades die je bij Play en na opnieuw los aan- en uitzet (`VS.schouders`, `vsUp`: `notities/vuurspuwer-kit.md`) |
-| Mwenge 12: Scorched earth | als 10, plus `mega: true, vaart: true` | een backjump na de rol door vuur legt mega verkoolde grond, en na een rake tik en klap gaat de volgende combo 20% sneller; elk bij Play en na opnieuw los aan of uit, standaard aan (`VS.mega`, `VS.vaart`, `vsMega`, `vsVaartAan`: `notities/vuurspuwer-kit.md`) |
+| Mwenge 12: Scorched earth | als 10, plus `mega: true, vaart: true, duw: true` | een backjump na de rol door vuur legt mega verkoolde grond, na een rake tik en klap gaat de volgende combo 20% sneller, en de schouderduw neemt iedereen binnen 2 Amir mee; elk bij Play en na opnieuw los aan of uit, standaard aan (`VS.mega`, `VS.vaart`, `VS.duw`, `vsMega`, `vsVaartAan`, `vsDuw`: `notities/vuurspuwer-kit.md`) |
 
 **Mwenge 8, een vuurlading** (`VS.een`, `vsEen`, `vsLading`, `vsVol`; idee van Tom, 23-12-2026): vuur is een moment, slaan het hoofdwerk.
 
@@ -122,7 +122,7 @@ kan vergelijken (zie "Vier kits" hieronder). Hij heeft nog niet gekozen. Waar de
 
 Zet **Vuurspuwer** aan en druk op **Vuurkit** (`sbvuurkit`, `sbVuurKit`): `proef` is de eerste kit, `ontwerp` de tweede, `Mwenge 11`
 het veld `vuur` van dat level (`vsVeld()`, `sbVuurKitZet`), met de knoppen Momentum, Bowling en Harden (`sbVuurUp`), en `Mwenge 12` (`scorched`) het veld van
-dat level, met de knoppen Mega en Momentum 12 (`sbVuur12`, standaard aan). De knop
+dat level, met de knoppen Mega, Momentum 12 en Duw (`sbVuur12`, standaard aan). De knop
 zet ook de twee losse knoppen, die daarna apart om mogen: **Fakkel** (`sbvuurfakkel`: snel of zwaar) en **Fontein**
 (`sbvuurfontein`). Het spoor en de Blast zijn in beide kits gelijk. Proefrit: `node tools/vuurkit_test.js [map]`.
 
@@ -384,17 +384,22 @@ gelijk gebleven (spuw 1, volle spuw 2, terugsprong 2), dus een volle mond gaat l
 
 ## Outfits (`VUUR_OUTFIT`, 24-12-2026)
 
-Zes outfits, te kiezen met de pijltjes naast de lobby van Survival en Co-op, alleen met **Torch**: Torchbearer (zoals hij was),
-Ash Drifter, Lava Drinker, White Blaze, Copper Flame en Dusk Kindler. In de Mwenge-levels en de sandbox draagt hij altijd Torchbearer (`vaOutfitNu`).
+Acht outfits, te kiezen met de pijltjes naast de lobby van Survival en Co-op, alleen met **Torch**: Baobab Smoke (de basis), Palm Wine, Bone Ember, White Blaze,
+Copper Flame, Dusk Kindler, Hibiscus Flame en Sunbird. In de Mwenge-levels en de sandbox draagt hij altijd de eerste van de lijst (`vaOutfitNu`). Torchbearer
+(de getekende kleuren), Ash Drifter en Lava Drinker zijn eruit: het oranje met donkerblauw leek op Dragon Ball. Wie zo'n oude keuze bewaard had, krijgt de basis.
 
 - **De keuze**: `mpBroekLijst` geeft met `mpVuur()` de lijst `MP_VUUR`; bewaard in `amir.vuuroutfit`, los van de stokken en de speer (`mpBroekSleutel`). `pvp.broek`
-  is dan `vu1` tot `vu6`; `broekKleurVan` maakt daar Homefinder van, voor de stokbeelden die hij nog leent. In de testlog staat de naam.
+  is dan een id uit de lijst (`vu4` tot `vu11`); `broekKleurVan` maakt daar Homefinder van, voor de stokbeelden die hij nog leent. In de testlog staat de naam.
 - **Het kleuren** (`vaKleur`, een keer per beeld in `vaDoek`): doelkleur maal helderheid gedeeld door `vref`, zoals `mkLap`. Achter het laadscherm (`vaAlle`), dat
   ook de beelden van een vorige outfit weggooit. Een kleur of naam veranderen: alleen `VUUR_OUTFIT` (geldig JSON houden, `zones.py` leest het ook).
 - **De zonekaarten** (`karakters/amir/vuur/zones/<set>.png`): broek, doek, gordel met rafels, biezen, armband, steen, uit `tools/vuuramir/zones.py`. **Na `bak.py`, ook
   voor een nieuwe set, altijd opnieuw draaien**: zonder kaart komt `vaBinnen` nooit klaar en speelt hij met de beelden van de stokken. `--check` zegt of ze passen,
   `--kijk <map> vu4` maakt gekleurde vellen; White Blaze is de strengste test. In `HAND` staan plekjes in pixels van het vel: na een nieuwe bak nakijken.
-- **Geen blauw**: dat lijkt op het kleed van de bandiet.
+- **Een licht doek** (Bone Ember, Sunbird) laat elke harde grens in de zonekaart zien. `vaZacht` mengt daar de kleuren, en de gordel is 0,69 keer het doek
+  (40 gedeeld door 58, uit `vref`), zodat plooien die in de kaart half gordel zijn niet spikkelen. Doe dat ook bij een volgend licht doek.
+- **De oude steel in zijn vuist**: `zones.py` haalt een los donker stukje bij de greep van de fakkel uit de kaart (`GREEP`).
+- **De vlam in de lobby** is die van het spel (`mpVuurTeken` met `vlVlamTeken`), sinds 24-12-2026; daarvoor stond er de oude, rechte vlam.
+- **Geen blauw**: dat lijkt op het kleed van de bandiet. Het turquoise van Sunbird koos Tom zelf.
 - **Van een teamgenoot**: `vaOutfitVan(p)`. **Nog niet**: in het Duel, prijzen in de Wardrobe, huidtinten. Bij White Blaze is in een paar beelden
   van het rennen een stukje bies als broek gekleurd.
 

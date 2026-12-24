@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => {
 }).listen(0, async () => {
   if (shots) fs.mkdirSync(shots, { recursive: true });
   const browser = await chromium.launch(), fouten = new Set(); let mis = 0;
-  const rit = async (i, deel = 0) => {   // deel: level 11 loopt in drie vensters naast elkaar (0: de charges, de tang en de afdrukken, 1: de stoot, 2: de upgrades); level 12 in twee (0: Mega en de afdrukken, 1: Momentum)
+  const rit = async (i, deel = 0) => {   // deel: level 11 loopt in drie vensters naast elkaar (0: de charges, de tang en de afdrukken, 1: de stoot, 2: de upgrades); level 12 in drie (0: Mega en de afdrukken, 1: Momentum, 2: de schouderduw)
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
     page.on('pageerror', e => fouten.add('fout: ' + e.message));
     page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
@@ -297,16 +297,16 @@ const srv = http.createServer((q, r) => {
       }
       }
     }
-    if (i === 11){                                 // Mwenge 12: Mega scorched (deel 0) en Momentum (deel 1), elk aan en uit
+    if (i === 11){                                 // Mwenge 12: Mega scorched (deel 0), Momentum (deel 1) en de schouderduw (deel 2), elk aan en uit
       r.keuze = await page.evaluate(() => {         // de keuze bij Play: standaard allebei aan, los te zetten, en hij komt terug na opnieuw (Shift+O)
-        const aan = [vsMega(), vsVaartAan()]; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'O', shiftKey: true, bubbles: true })); const open = duoKeuzeOpen(), rijen = [...duoKeuzeEl.querySelectorAll('.dkrij')].filter(q => q.style.display !== 'none').length;
-        document.querySelector('#dkvuurmega button[data-w=uit]').click(); duoKeuzeStart(); const los = [vsMega(), vsVaartAan()]; duoKeuze.vuurMega = 'aan'; return [...aan, open, rijen, ...los, vsSchouders(), vsStootN === undefined]; });
+        const aan = [vsMega(), vsVaartAan(), vsDuw()]; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'O', shiftKey: true, bubbles: true })); const open = duoKeuzeOpen(), rijen = [...duoKeuzeEl.querySelectorAll('.dkrij')].filter(q => q.style.display !== 'none').length;
+        document.querySelector('#dkvuurmega button[data-w=uit]').click(); duoKeuzeStart(); const los = [vsMega(), vsVaartAan(), vsDuw()]; duoKeuze.vuurMega = 'aan'; return [...aan, open, rijen, ...los, vsSchouders(), vsStootN === undefined]; });
       await page.waitForFunction(() => running && !laadWacht); await page.waitForTimeout(600);
       const u = await page.evaluate(async deel => {
         const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), uit = {}, rond = n => +(+n).toFixed(2);
         const tot = async (f, max = 6) => { const t = vsKlok; while (!f() && vsKlok - t < max) await raf(); return !!f(); }, tik = async k => { d('keydown', k); await raf(); d('keyup', k); }, wacht = async s => { const t = vsKlok; while (vsKlok - t < s) await raf(); };
         const zet = (ver, hp = 9, rust = 99) => { sbSpawn('bandiet', -1, playerX() - ver * A); const o = islotVijanden().at(-1)[1]; o.x = playerX() - ver * A; o.hp = o.maxHp = hp; o.rust = rust; return o; }, weg = L => L.map(o => rond(9 - o.hp));
-        const klaar = async (mega = true, vaart = true) => { for (const k of ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'f']) d('keyup', k); await tot(() => !vsVast() && onGround && !jump && !rol && hurt <= 0); for (const q of MPC_LIJSTEN) q.l().length = 0; for (const s of level.spawns) s.used = true; vsReset(); duoKeuze.vuurMega = mega ? 'aan' : 'uit'; duoKeuze.vuurVaart = vaart ? 'aan' : 'uit'; world = 0; facing = -1; rolKoel = 0; invuln = 999; invulnStil = 999; await raf(); await raf(); };
+        const klaar = async (mega = true, vaart = true, duw = true) => { d('keyup', 'ArrowDown'); duoKeuze.vuurDuw = duw ? 'aan' : 'uit'; for (const k of ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'f']) d('keyup', k); await tot(() => !vsVast() && onGround && !jump && !rol && hurt <= 0); for (const q of MPC_LIJSTEN) q.l().length = 0; for (const s of level.spawns) s.used = true; vsReset(); duoKeuze.vuurMega = mega ? 'aan' : 'uit'; duoKeuze.vuurVaart = vaart ? 'aan' : 'uit'; world = 0; facing = -1; rolKoel = 0; invuln = 999; invulnStil = 999; await raf(); await raf(); };
         if (deel === 0){
           const sprong = async () => { const n = vsKool.length; d('keydown', 'ArrowUp'); await tot(() => !onGround && jump && jump.phase === 'air'); d('keyup', 'ArrowUp'); await tik('f'); await raf(); const aan = !!vsTerug; await tot(() => onGround && !jump && !vsVast()); return [aan, vsKool.length - n]; };
           const maat = L => L.length ? rond((Math.max(...L.map(p => p.x)) - Math.min(...L.map(p => p.x))) / A) : 0, rand = L => rond((Math.max(...L.map(p => p.x + p.R * 1.1)) - Math.min(...L.map(p => p.x - p.R * 1.1))) / A);
@@ -357,10 +357,20 @@ const srv = http.createServer((q, r) => {
           // 7. alleen de slagen: lopen, spuwen en de stoot blijven even snel
           uit.rest = [VS.punten.tik.tijd[5][0], VS.punten.klap.tijd[5][0], VS.punten.groot, VS.ritme.stoot.los];
         }
+        if (deel === 2){
+          const stoot = async () => { d('keydown', 'ArrowDown'); await wacht(0.08); d('keydown', 'ArrowLeft'); await raf(); await tik('f'); await raf(); const aan = !!vsStoot; d('keyup', 'ArrowLeft'); d('keyup', 'ArrowDown'); return aan; };
+          // vier bandieten: de voorste op 1,0 Amir, dan op 1,5 en 2,0 en een op 3,4 (buiten het bereik, en te ver achter de vorige voor de oude rij)
+          const proef = async (duw, emp) => { await klaar(true, true, duw); if (emp){ world = 1.5 * A; vsKoolZet(-1, ph); await tot(() => vsKool.every(p => p.t > 0)); await tik('v'); await tot(() => rol); await tot(() => !rol); vsKool.length = 0; }
+            const L = [1.0, 1.5, 2.0, 3.4].map(v => zet(v)), x0 = L.map(o => o.x), w0 = world; L.forEach(o => o.rust = 9); const aan = await stoot(), t = vsKlok; await tot(() => L[0].stokStun > 0, 2); const tk = vsKlok, stun = L.map(o => rond(o.stokStun || 0)), ver = L.map(() => 0), meet = () => { L.forEach((o, i) => ver[i] = Math.max(ver[i], rond((x0[i] - o.x) / A))); return false; }; await tot(() => meet() || !vsStoot); const duur = rond(vsKlok - t), reis = rond((w0 - world) / A);
+            await tot(() => meet() || !(L[0].stokStun > 0)); const stunT = rond(vsKlok - tk); await wacht(emp ? 1.2 : 0.3); return { aan, stun, stunT, duur, reis, ver, schade: weg(L), koel: rond(vsStootKoel), gloed: vsGloed }; };
+          uit.duwUit = await proef(false); uit.duwAan = await proef(true); uit.duwUitEmp = await proef(false, true); uit.duwAanEmp = await proef(true, true);
+          // mis: niemand binnen de sprong, dan gebeurt er niets met wie verder staat
+          { await klaar(); const o = zet(2.6); o.rust = 9; await stoot(); await tot(() => !vsStoot); uit.duwMis = [o.stokStun > 0, weg([o])[0]]; }
+        }
         await klaar(); return uit;
       }, deel);
       r.twaalf = u; const J = JSON.stringify, eis = (n, doe) => { if (r[n] === undefined && u[n] === undefined) return; if (!doe()){ mis++; console.log('MIS twaalf.' + n, J(u[n] === undefined ? r[n] : u[n])); } }, bij = (a, b, m = 0.05) => Math.abs(a - b) <= m;
-      eis('keuze', () => J(r.keuze) === '[true,true,true,2,false,true,false,false]');
+      eis('keuze', () => J(r.keuze) === '[true,true,true,true,3,false,true,true,false,false]');
       // Mega: 3,4 Amir lang (gewoon 2,0 van hart tot hart), 6,5 s, 0,5 per tik om de 0,7 s, tempo 50%
       eis('gewoon', () => bij(u.gewoon[0], 1.96) && u.gewoon[2] === 4.5); eis('mega', () => bij(u.mega[0], 3.36) && J(u.mega.slice(2, 8)) === '[6.5,true,true,true,true,0]' && u.mega[8] < 0.3);
       eis('stapel', () => u.stapel[0] === 0); eis('megaTik', () => u.megaTik.length === 3 && u.megaTik.every(q => q[0] === 0.5) && bij(u.megaTik[1][1] - u.megaTik[0][1], 0.7, 0.06) && u.megaTraag === 0.5);
@@ -372,6 +382,12 @@ const srv = http.createServer((q, r) => {
       eis('met', () => bij(u.met[0].tik, 0.4) && bij(u.met[0].klap, 0.6) && !u.met[0].snel[0] && u.met[0].klaar > 2.4 && [1, 2].every(n => bij(u.met[n].tik, 0.32) && bij(u.met[n].klap, 0.48) && u.met[n].snel[0] && u.met[n].snel[1]) && bij(u.met[2].tik, u.met[1].tik, 0.03) && bij(u.met[2].heel, u.met[1].heel, 0.1) && u.met[1].heel < u.met[0].heel - 0.25 && u.metSchade === u.zonderSchade);
       eis('duur', () => bij(u.duur[0], 0.45, 0.08) && u.duur[2] === 0); eis('naDuur', () => J(u.naDuur) === '[false,false]');
       eis('misTik', () => J(u.misTik) === '[true,true,0,false]'); eis('misKlap', () => J(u.misKlap) === '[true,0,false]'); eis('geraakt', () => J(u.geraakt) === '[true,true,0]'); eis('naRol', () => u.naRol === true); eis('schild', () => u.schild === true);
+      // de schouderduw: uit is de stoot van Mwenge 10 (de rij, 2 s, de voorste het verst); aan gaat iedereen binnen 2 Amir mee, even ver en 1,5 s, en Amir duwt 0,4 Amir verder door
+      eis('duwUit', () => u.duwUit.aan && u.duwUit.stun.slice(0, 3).every(v => v > 1.8) && u.duwUit.stun[3] === 0 && bij(u.duwUit.stunT, 2, 0.2) && u.duwUit.ver[0] > u.duwUit.ver[1] + 0.5 && J(u.duwUit.schade) === '[0,0,0,0]');
+      eis('duwAan', () => u.duwAan.aan && u.duwAan.stun.slice(0, 3).every(v => v > 1.3 && v <= 1.5) && u.duwAan.stun[3] === 0 && bij(u.duwAan.stunT, 1.5, 0.2) && Math.abs(u.duwAan.ver[0] - u.duwAan.ver[2]) < 0.25 && u.duwAan.ver[0] > u.duwUit.ver[0] && u.duwAan.ver[3] === 0 && J(u.duwAan.schade) === '[0,0,0,0]'
+        && u.duwAan.reis > u.duwUit.reis + 0.35 && u.duwAan.duur > u.duwUit.duur + 0.1 && u.duwAan.koel > 4);
+      eis('duwUitEmp', () => J(u.duwUitEmp.schade) === '[0.5,0.5,0.5,0]' && u.duwUitEmp.gloed === 0); eis('duwAanEmp', () => J(u.duwAanEmp.schade) === '[0.5,0.5,0.5,0]' && u.duwAanEmp.ver[0] > u.duwAan.ver[0] + 0.3 && u.duwAanEmp.ver[2] > u.duwAan.ver[2] + 0.3 && u.duwAanEmp.gloed === 0);
+      eis('duwMis', () => J(u.duwMis) === '[false,0]');
       eis('vlam', () => u.vlam[1] > u.vlam[0] * 1.1 && u.vlam[2] && !u.vlam[3] && u.vlam[4]); eis('haal', () => u.haal[0] === 1.3 && u.haal[1] === 0.4 && u.haal[2] === 0.32); eis('rest', () => J(u.rest) === '[0.7,1.05,1.2,1]');
       if (deel === 0 && shots){                    // gewone en mega verkoolde grond naast elkaar, en de fakkel met en zonder Momentum
         const stil = async naam => { await page.evaluate(() => { paused = true; }); await page.screenshot({ path: path.join(shots, 'twaalf_' + naam + '.png') }); await page.evaluate(() => { paused = false; }); };
@@ -393,7 +409,7 @@ const srv = http.createServer((q, r) => {
     if (!ok) mis++; console.log(ok ? 'OK  ' : 'MIS ', JSON.stringify(r)); await page.close();
   };
   const een = Number(process.argv[3]);              // alleen dit level (1 tot 12), anders alle twaalf
-  const elf = () => Promise.all([0, 1, 2].map(q => rit(10, q))), twaalf = () => Promise.all([0, 1].map(q => rit(11, q)));
+  const elf = () => Promise.all([0, 1, 2].map(q => rit(10, q))), twaalf = () => Promise.all([0, 1, 2].map(q => rit(11, q)));
   if (een === 11) await elf(); else if (een === 12) await twaalf(); else if (een) await rit(een - 1); else { await Promise.all([0, 1].map(rit)); await Promise.all([2, 3].map(rit)); await Promise.all([4, 5].map(rit)); await Promise.all([6, 7].map(rit)); await rit(8); await rit(9); await elf(); await twaalf(); }
   console.log(fouten.size ? [...fouten].join('\n') : 'geen fouten'); await browser.close(); srv.close(); process.exit(mis || fouten.size ? 1 : 0);
 });

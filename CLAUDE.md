@@ -50,7 +50,8 @@ regel, lees dan die regel daar.
 3. **Een nieuw testlevel alleen na toestemming**, per geval. Mag het, dan ontwerp je het zelf en leg je achteraf uit wat je koos.
 4. **Sluit aan op wat er is** (zie hierboven).
 5. **Nederlands achter de schermen, Engels in het spel, geen em-dashes.** Code, commentaar, notities, commits en pull
-   requests in het Nederlands; nieuwe teksten voor de speler in het Engels.
+   requests in het Nederlands; nieuwe teksten voor de speler in het Engels. Een nieuwe menuknop krijgt ook een Nederlandse
+   tekst in `TAAL_NL` (`notities/taal.md`).
 6. **Werk op een `claude/*`-branch.** Pull request alleen als daarom gevraagd wordt; een testlevel mag je wel meteen pushen, als pull request openen en mergen (afspraak van Tom).
 7. **Vijanden komen niet over keien, ravijnen en treden**; omhoog alleen met een lift. Er zijn vaste uitzonderingen
    (bandiet vault, chaser, schildbandiet springt omlaag, opstapjes): zie `notities/regels.md`.
