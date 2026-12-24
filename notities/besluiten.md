@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 24-12-2026 | Mwenge 12 wordt Mega scorched (versterkte backjump) en Momentum (een rake combo maakt de volgende sneller) samen; toestemming voor dit testlevel. Eerst als ontwerp in de notitie, gebouwd in een eigen chat | Tom wil beide ideeën voelen | notities/vuurspuwer-kit.md |
 | 24-12-2026 | Mwenge 11 is niet de richting: de upgrades Bowling, Momentum en Harden zoals gebouwd vallen af. In plaats van Bowling een hardere schouderduw die iedereen binnen een afstand meeneemt | Tom na het spelen: dit is hem niet | notities/vuurspuwer-kit.md |
 | 24-12-2026 | Mwenge 11 is gebouwd: de schouderstoot als core ability, met twee charges en de upgrades Momentum, Bowling en Harden, die je los aan en uit zet. Nog geen goud, winkel of embers, en Mwenge 10 en Torch houden de oude stoot | Tom wil de stoot en elke combinatie van upgrades eerst voelen | notities/vuurspuwer-kit.md |
 | 24-12-2026 | Er komt een testlevel Mwenge 11, Both shoulders: de schouderstoot wordt de core ability van de vuurspuwer, met twee charges en de upgrades Momentum, Bowling en Harden, alle drie te hebben. De basis van de stoot wordt daarvoor zwakker. Zonder embers. Nog niet gebouwd | Tom wil meer op melee leunen dan op vuur, en liever iets van de basis af dan moeten kiezen. Embers bij de laatste charge waren een voorstel van Claude; Tom: dat is het niet. De getallen zijn een eerste gok van Claude | notities/vuurspuwer-kit.md |

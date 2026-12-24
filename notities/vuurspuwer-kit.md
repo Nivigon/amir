@@ -116,11 +116,69 @@ niet gekozen:
 
 - **De schouderduw** in plaats van Bowling: harder, een langere sprong, en iedereen binnen een bepaalde afstand voor hem gaat mee, met een gedeelde verdoving.
   Tom stelt bereik en vlucht zelf af op een proefpagina (een artifact, "Schouderduw afstellen").
-- **Momentum** anders: na een hele combo (tik en klap) gaat de volgende combo sneller.
+- **Momentum** anders: na een hele combo (tik en klap) gaat de volgende combo sneller. Uitgewerkt in Mwenge 12, hieronder.
 - **Hot feet**: een korte snelheidsboost na het spuwen, of altijd.
 - **Mega scorched**: twee keer de backjump, met de rol door vuur ertussen, geeft veel sterker verkoolde grond.
+  Uitgewerkt in Mwenge 12, hieronder.
 
 **Te voelen**: is de zwakkere basis zonder upgrades nog leuk, zie je dat je op je laatste charge zit, en is links-rechts vlot genoeg.
+
+## Mwenge 12: Scorched earth (ontwerp, nog niet gebouwd)
+
+De baan en de kit van Mwenge 10, met twee ideeën van Tom erbij: **Mega scorched** en **Momentum** (24-12-2026). Los aan en uit te zetten, zodat je ze apart kunt
+voelen. De schouderstoot is die van Mwenge 10 (een charge); de nieuwe schouderduw komt pas als Tom hem heeft afgesteld, en Hot feet doet nog niet mee. Mwenge 1
+tot en met 11 en Torch in City Survival veranderen niet mee. Alle getallen zijn een eerste gok van Claude.
+
+**Mega scorched**: de versterkte backjump. Na de rol door je eigen vuur zijn slaan, spuwen en stoten al sterker; de backjump nog niet. Dat gat vult dit.
+De volgorde: backjump (een punt), door dat vuur rollen, en binnen de 2,5 s weer een backjump (het tweede punt).
+
+| | gewone verkoolde grond | mega |
+| --- | --- | --- |
+| Lengte | 2,2 Amir | **3,4 Amir** |
+| Duur | 4,5 s | **6,5 s** |
+| Schade per tik | 0,25 | **0,5** |
+| Tempo van wie erin loopt | 50% | 50% |
+
+- Hij verbruikt de versterking (`vsGloed`), zoals elke andere versterkte actie. Je kiest dus: een harde klap, of de grond.
+- Door mega rollen mag en gaat er helemaal doorheen, maar geeft **geen nieuwe versterking**. Anders houdt de kring zichzelf in stand.
+- Waar hij over je oude vuur valt, verdwijnt het oude: schade en traagheid stapelen niet. Een schild verliest er hooguit een stuk aan, zoals bij gewoon vuur.
+- Zonder tweede vuurpunt geen mega: de backjump doet dan wat hij in Mwenge 10 zonder punt doet, en de versterking blijft staan.
+- **Je moet het zien**: hogere vlammen, gloeiende barsten in bijna zwarte grond, een zware lage dreun en een korte schok bij het leggen. Geen blauw vuur, geen
+  ring om hem heen, geen losse embers.
+
+**Momentum**: raken de tik en de klap allebei, dan gaat de volgende combo **20% sneller**.
+
+| | gewoon | met Momentum |
+| --- | --- | --- |
+| Tik raakt na | 0,4 s | 0,32 s |
+| Klap raakt na | 0,6 s | 0,48 s |
+| Hele combo | 1,75 s | 1,4 s |
+
+- Het staat **3 s** klaar vanaf de treffer van de klap: die slaat de bandiet weg, dus hij moet eerst terugkomen. De tik moet binnen die tijd beginnen.
+- Het geldt voor een hele combo. Raken die twee ook weer, dan staat het opnieuw klaar, maar het wordt **nooit sneller dan 20%**.
+- Weg als een van de twee slagen mist, als Amir geraakt wordt of als de 3 s om is. Een rol laat het staan. Een klap op een schild telt als raak.
+- Alleen de slagen, niet het lopen, spuwen of de stoot. Schade en duw blijven gelijk.
+- **Je moet het zien en horen**: de vlam op de fakkel is groter en trekt een langere staart zolang het klaarstaat, en de uithaal klinkt iets hoger. Geen nieuwe
+  balk. Het mag niet lijken op de versterking na de rol; botsen die twee, dan gaat de versterking voor.
+- Eerder afgevallen was "sneller slaan na de rol". Dit is iets anders: je verdient het door te raken.
+
+**In de code** (voorstel): twee eigen velden in `level.vuur`, `mega: true` en `vaart: true`, met de getallen in `VS.mega` en `VS.vaart`. Mega gaat via de `meer` van
+`vsKoolZet`, met `vuur.op: true` vanaf het begin; let op dat de schade per
+tik nu voor elk vuur uit `VS.brand` komt en het tempo uit `VS.kool`; wie brandt onthoudt al welk vuur het was (`b.vuur`). Momentum rekt de tijdlijn `tijd` van `VS.punten.tik` en `.klap`
+in, op een kopie. Bewaar tik en klap dus als een paar: raakte de tik, dan pas telt de klap.
+
+**Kiezen**: bij Play, na opnieuw (Shift+O) en via de pauzeknop, zoals bij Mwenge 11 (`vsUpKeuze`, `duoKeuze`), maar hier **standaard allebei aan**. In de sandbox
+een vierde stand van Vuurkit met twee knoppen.
+
+**Het level**: de baan van Mwenge 10 met dezelfde groep aan het eind. Daarvoor twee proefstukken: eerst drie bandieten kort na elkaar, voor Momentum, en daarna
+vier bandieten en een schildbandiet die samen van een kant komen, voor Mega. Daartussen genoeg rust om twee vuurpunten te hebben.
+
+**Gerekend, niet gespeeld**: een bandiet die er helemaal doorheen loopt is ongeveer 2,5 s bezig (gewoon 1,7 s) en krijgt een tik per 0,7 s, dus rond de 1,5 tot 2
+schade (gewoon ongeveer 0,5). Dat is een zware klap voor iedereen die komt, voor twee vuurpunten.
+
+**Te sterk?** Mega eerst naar 0,35 per tik, dan naar 5,5 s. Momentum naar 15%. **Te zwak?** Mega naar 40% tempo. Momentum naar 4 s, niet sneller dan 20%.
+
+**Te voelen**: is de volgorde van Mega te lang om in een gevecht te halen, is hij de versterkte klap waard, en voelt de snellere combo nog als een zwaar wapen.
 
 ## Voorstel: upgrades en wapens (nog niet gebouwd)
 

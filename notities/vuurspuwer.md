@@ -22,6 +22,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 | Mwenge 9: Tap and slam | als 8, plus `ritme: true` | een lichte tik en een zware klap, eerst inademen, en na de rol door vuur een gratis vuurblast (zie hieronder) |
 | Mwenge 10: Tap and break | als 9, plus `punten: true`, zonder fontein | de basiskit als mace: twee vuurpunten, een tragere en hardere tik en klap, en de rol door vuur versterkt wat je daarna kiest (`notities/vuurspuwer-kit.md`) |
 | Mwenge 11: Both shoulders | als 10, plus `schouders: true` | de schouderstoot als core: twee charges en drie upgrades die je bij Play en na opnieuw los aan- en uitzet (`VS.schouders`, `vsUp`: `notities/vuurspuwer-kit.md`) |
+| Mwenge 12: Scorched earth (**nog niet gebouwd**) | als 10, plus `mega: true, vaart: true` | een backjump na de rol door vuur legt mega verkoolde grond, en na een rake tik en klap gaat de volgende combo 20% sneller (het ontwerp: `notities/vuurspuwer-kit.md`) |
 
 **Mwenge 8, een vuurlading** (`VS.een`, `vsEen`, `vsLading`, `vsVol`; idee van Tom, 23-12-2026): vuur is een moment, slaan het hoofdwerk.
 
