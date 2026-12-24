@@ -60,7 +60,7 @@ const srv = http.createServer((q, r) => {
       await page.waitForTimeout(100);
       const st = await wst(); if (st) wl.push(st);
       if (proef === 'erin' && st && st.s.startsWith('stof') && !wl.erin){ wl.erin = true; await page.evaluate(() => { world = reinaWolk.c; }); }
-      if (proef === 'worp' && st && st.s.startsWith('stof') && !wl.worp && i > 25){ wl.worp = true; await page.evaluate(() => { const s = reinieren[0]; s.inv = 0; hitReinier(s, 'worp'); }); }
+      if (proef === 'worp' && st && st.s.startsWith('stof') && !wl.worp && i > 13){ wl.worp = true; await page.evaluate(() => { const s = reinieren[0]; s.inv = 0; hitReinier(s, 'worp'); }); }
       if (shots && i % 3 === 0) await foto('scrape_' + proef + '_' + (st ? st.s.replace(/[/:()]/g, '-') + '_' + st.fi : 'x'));
     }
     const wt = []; for (const l of wl) if (!wt.length || wt[wt.length - 1].s !== l.s) wt.push(l);
