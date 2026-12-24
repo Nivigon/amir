@@ -1,9 +1,10 @@
 // De vuurspuwer (Mwenge 9) in City Survival, met de echte lobby en de echte toetsen: de knop Torch alleen voor de designer en alleen
 // solo in Survival, de kit in het spel, een ton, de winkel, Ketemba Clay, doodgaan en geen highscore.
-// node tools/vuurcity_test.js [map voor de afdrukken] [kaart, standaard raid]      Exitcode 1 bij een misser
+// node tools/vuurcity_test.js [map voor de afdrukken] [kaart, standaard raid] [deel]      Exitcode 1 bij een misser
+// deel: kit, soorten, stoot of rondes (de lobby zit in elk deel), hooguit twee tegelijk (geheugen); zonder deel alles
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null, KAART = process.argv[3] || 'raid';
+const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null, KAART = process.argv[3] || 'raid', DEEL = process.argv[4] || 'alles';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.css': 'text/css' };
 let mis = 0; const meld = (ok, t) => { if (!ok) mis++; console.log((ok ? 'OK   ' : 'FOUT ') + t); };
 const srv = http.createServer((q, r) => {
@@ -41,6 +42,7 @@ const srv = http.createServer((q, r) => {
   await page.evaluate(() => mpStart());
   await page.waitForFunction(() => pvp && pvp.coop && running && !laadWacht && vuurAan(), null, { timeout: 120000 }); await page.waitForTimeout(1500);
   meld(await page.evaluate(() => vsAan() && vsRitme() && vlNieuw() && !gkAan() && !spear && DSV.ooit), 'de kit van Mwenge 9, zonder grondklap en speer');
+  if (DEEL === 'alles' || DEEL === 'kit'){
   const G = await page.evaluate(async () => {
     const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), u = {};
     const tot = async (f, s = 6) => { const t = vsKlok; while (!f() && vsKlok - t < s) await raf(); return !!f(); }, wacht = async s => { const t = vsKlok; while (vsKlok - t < s) await raf(); };
@@ -67,6 +69,8 @@ const srv = http.createServer((q, r) => {
   meld(G.kill === 1 && G.goud && G.mij, 'een kill telt en geeft goud'); meld(G.ton === true, 'de fakkel breekt een ton');
   meld(['kalebas', 'leven', 'amulet', 'bones'].every(k => G.waar.includes(k)) && !['speer', 'hout', 'klauw', 'gk', 'gif', 'pathfinder'].some(k => G.waar.includes(k)) && !G.bijl, 'de winkel zonder wapenkaarten, en geen bijl uit een kist');
   await foto('spel');
+  }
+  if (DEEL === 'alles' || DEEL === 'soorten'){
   // ---- elke soort uit de lobby: gaat hij dood aan de fakkel en het vuur, en telt dat als kill ----
   const V = await page.evaluate(async () => {
     const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), C = pvp.coop, uit = {};
@@ -93,6 +97,28 @@ const srv = http.createServer((q, r) => {
     return { vermomd, dood: m.hp <= 0 };
   });
   meld(J.vermomd && J.dood, 'een spion: vermomd gaat de fakkel erdoorheen, onthuld gaat hij dood');
+  }
+  if (DEEL === 'alles' || DEEL === 'stoot'){
+  // ---- de schouderstoot: met de echte toetsen, op elke soort: gestund en geen schade, en daarna weer los. Een vermomde spion merkt er niets van ----
+  const Z = await page.evaluate(async () => {
+    const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), C = pvp.coop, uit = {};
+    const wacht = async s => { const t = vsKlok; while (vsKlok - t < s){ invuln = 9; await raf(); } };
+    const stoot = async () => { d('keydown', 'ArrowDown'); await wacht(0.1); d('keydown', 'ArrowLeft'); await raf(); d('keydown', 'f'); await raf(); d('keyup', 'f'); const aan = !!vsStoot; d('keyup', 'ArrowLeft'); d('keyup', 'ArrowDown'); return aan; };
+    const plek = () => { for (const l of MPC_LIJSTEN) l.l().length = 0; vsReset(); C.fase = 'wacht'; C.klok = 1e9; pvpPlaats(); facing = -1; };
+    for (const q of MP_SOORTEN){
+      if (q.k === 'reinier') continue;
+      plek(); await wacht(0.2); const o = [].concat(mpcMaak({ k: q.k, hard: false }, playerX() - 0.9 * A, -1, ph))[0]; mpcNaMaak(o, { k: q.k, hard: false }, null); o.x = playerX() - (q.k === 'hyena' ? 0.5 : 0.9) * A;   // de hyena deinst terug terwijl hij dreigt
+      const h = o.hp, aan = await stoot(); let raak = false; const t = vsKlok; while (vsKlok - t < 1.2 && !raak){ invuln = 9; await raf(); raak = o.stokStun > 0; }
+      await wacht(2.4); uit[q.k] = [aan, raak, h - o.hp, o.stokStun > 0];
+    }
+    plek(); await wacht(0.2); const echt = jasRaakbaar, m = makeJasusi(playerX() - 0.9 * A, -1, false); m.base = ph; m.mpSoort = 'jasusi'; jasusis.push(m); jasRaakbaar = () => false;
+    const aan = await stoot(); await wacht(1); uit.vermomd = [aan, m.stokStun > 0]; jasRaakbaar = echt; plek();
+    return uit;
+  });
+  console.log('     ' + JSON.stringify(Z)); { const { vermomd, ...S } = Z;
+    meld(Object.values(S).every(x => JSON.stringify(x) === '[true,true,0,false]'), 'de schouderstoot stunt elke soort, zonder schade, en het gaat over'); meld(vermomd[0] && !vermomd[1], 'de schouderstoot laat een vermomde spion met rust'); }
+  }
+  if (DEEL === 'alles' || DEEL === 'rondes'){
   // ---- echte rondes: de vijanden uit de lobby, en een simpele speler die op de dichtstbijzijnde af loopt en slaat ----
   const R = await page.evaluate(async () => {
     const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), C = pvp.coop, A = islotA(), k0 = C.kills, soorten = {};
@@ -121,5 +147,6 @@ const srv = http.createServer((q, r) => {
   await page.click('#mpwpstok'); meld(await page.evaluate(() => !mpVuur() && mpStokken() && !document.getElementById('start').classList.contains('vuur')), 'in de lobby terug naar Sticks');
   await page.evaluate(() => mpStart()); await page.waitForFunction(() => pvp && pvp.coop && running && !laadWacht, null, { timeout: 120000 });
   meld(await page.evaluate(() => !vsAan() && stokAan() && gkAan()), 'met de stokken is er niets veranderd');
+  }
   await browser.close(); srv.close(); console.log(mis ? mis + ' misser(s)' : 'alles goed'); process.exit(mis ? 1 : 0);
 });
