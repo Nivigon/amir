@@ -160,6 +160,8 @@ de broek: per speler, bewaard op het apparaat (`amir.mpwapen`), `{t: 'wapen', w}
 gast krijgt de keuzes in `pvpGastErbij`). Met de stokken start het potje (Co-op en Duel) als een level met stokken: `mpWapenLevel`
 zet `stokken`, `geenSpeer` en `rugMax: 0` in de kopie van het level, dus geen speer, geen rug en geen worp. Het voorbeeld naast
 de lobby staat dan in het staande stokframe.
+
+Solo in Survival heeft de designer een derde knop, **Torch**: de vuurspuwer (`mpVuur`, zie "In City Survival" in `notities/vuurspuwer.md`).
 - **De lage slag (16-11-2026):** gebukt slaan is met de stokken de lage slag (`stokLaag`, zie "De lage slag" in
   `notities/stokken.md`), in plaats van de lage zwaai van de speer die hier eerst tijdelijk zat. Hij loopt op `atkStok`
   en `atkFrame`, dus de andere Amir, de treffers van de gast (`mh`) en Duel (`ss`, `STOK.punt`) werken zoals bij de slag.

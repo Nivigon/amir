@@ -367,4 +367,7 @@ Hij wacht op de klok: op een trage computer missen blast, gebrand, embers en lon
 `node tools/vuurgeluid_test.js [1 tot 6, of sandbox]` kijkt of elk geluid van de vuurspuwer een keer per aanval speelt, op het goede
 moment, en zwijgt bij een treffer. Zonder deel duurt hij een paar minuten.
 
+`node tools/vuurcity_test.js [map] [kaart] [deel]` speelt hem in City Survival vanaf de lobby: wie de knop ziet, de kit, elke vijandsoort, een ton, de winkel,
+echte rondes, en geen highscore. Kaart: `raid` (standaard), `dye` of `ishmul`. Duurt een paar minuten.
+
 `node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel.

@@ -1,7 +1,7 @@
 # De vuurspuwer
 
 Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een proef** (22-12-2026), sinds 23-12-2026
-grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer.
+grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer. Wel solo in City Survival, voor de designer (zie "In City Survival").
 
 **Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): negen keer precies dezelfde baan met dezelfde vijanden, zodat alleen
 de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol, een, ritme }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
@@ -48,6 +48,13 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
   onderin heeft het vuur een eigen vak (`vuurlading`, F) en is C alleen het drinken. In Mwenge 8 kan drinken nog steeds alleen met een volle lading.
 - **De fontein** (`fontein: true`, 24-12-2026, een proef): eerst drinken, en met het vuur klaar C vast en F. Kost de slok en het vuur samen, en doet 2 schade
   (`fonteinSchade`; in de kit met slokken 1). Bereik en tijden zijn die van `VS.fontein`. Een treffer tijdens de slok breekt hem af en kost niets.
+  Tom: hij mag er binnenkort weer uit.
+- **De schouderstoot** (`stoot: true`, `VS.ritme.stoot`, `vsStoot...`, 24-12-2026, een tijdelijke proef): omlaag, een kant op en F. Uit de hurk een lage sprong
+  opzij met de rug naar de camera. Geen schade: de dichtstbijzijnde vijand en wie daar in een rij vlak achter staat (`rij`) vliegen terug en zijn 2 s gestund.
+  Eigen afkoeling van 8 s (vak `vuurstoot` op de balk), ook als hij mist; in die tijd is omlaag plus F de gewone klap. In de sprong raakt niets hem, in de aanloop wel.
+  Hij raakt zodra de voorste binnen `ver` komt (`vsStootRij`), dus eerder als die op hem af rent. Per soort: de bandiet zoals bij de stun van de stokken, de
+  schildbandiet rekt zijn flinch, de kruisboog en de zweep via `shoveRust`, de rest valt bijna stil (`vsStunK`). Reinier en de andere bazen doen niet mee.
+  Tom merkte op dat zijn pols eerder raakt dan zijn schouder: een houding met de arm tegen zijn borst is nog te maken.
 
 **Waarom Mwenge 7** (gemeten in de kit van 5 en 6, 23-12-2026): de korte Blast deed tot 1,2 Amir maar 0,375 schade voor een slok (zijn eigen stap zet hem
 in de zone met halve schade), minder dan de gratis fakkel (0,75). En de terugsprong brengt hem 1,5 Amir naar achteren, de rol 1,7 naar voren: hij kwam weer op
@@ -58,6 +65,21 @@ kill met vuur. In de sandbox zitten de twee wijzigingen niet.
 De proef voor de levels: `node tools/vuurlevels_test.js [map]`. Los aanzetten kan ook: Sandbox, tabblad Speer en spullen, de knop **Vuurspuwer** naast die van de stokken (`sbVuur`). De stokken gaan vanzelf mee aan
 en uit: wat nog geen eigen beelden heeft, speelt hij met de stokken (de fakkel is dan de voorste stok). Code: de kop "de vuurspuwer", alles onder `VS`
 en `vs...`. Proefrit: `node tools/vuurspuwer_test.js [map]`.
+
+## In City Survival (`mpVuur`, 24-12-2026)
+
+De designer kiest hem in de solo-lobby van City Survival als wapen **Torch**, naast Spear en Sticks (`#mpwpvuur`). Het is Mwenge 9: `mpWapenLevel` zet
+`VUUR_9.vuur` in de kopie van de map, dus wat je daar in `vuur` of in `VS` verandert geldt hier ook.
+
+- **Waar hij mag** (`mpVuurMag`): rol designer, `pvp.solo` en Survival. In de Co-op episode, Co-op en het Duel val je terug op je gewone wapen. De keuze staat
+  apart op het apparaat (`amir.mpvuur`), `amir.mpwapen` verandert niet. `mpVuurPas` kijkt het bij elke wijziging in de lobby na.
+- **Hoe**: `pvp.wapen` blijft `'stok'` (hij speelt op de stokken) met `pvp.vuur` erbij. Vraagt iets of iemand een stokspeler is, denk dan ook aan `mpVuur()`.
+- **Eigen tenue**: geen outfit, huidtint of Wardrobe; het voorbeeld naast de lobby is de set `rust` (`mpVuurTeken`).
+- **Winkel**: niets met `speer` of `stok` (`mpcWinkelVoorMij`), dus ook geen Silver Pride of Bennu. Kovu's bijl valt niet uit een kist. Geen grondklap.
+- **Ketemba Clay en Oil of Mirrors** verdubbelen zijn schade (`vsRaak`), en aanvallen breekt de onzichtbaarheid.
+- **Tonnen** breken op de fakkel, een treffer per zwaai (`vsKlapStap`), niet op het vuur. Een vermomde spion raakt hij niet, ook niet met de schouderstoot (`vsVijanden`).
+- **Highscores**: geen (`DSV.ooit`, `hsEindToon`, `mpcEindToon`). In de testlog heet zijn wapen `fakkel`.
+- Proef: `node tools/vuurcity_test.js [map] [kaart] [deel]` (deel: `kit`, `soorten`, `stoot`, `rondes`; hooguit twee tegelijk, vier past niet in het geheugen).
 
 ## Laatste stand van het ontwerp (gesprek van 22-12-2026, 's avonds)
 
@@ -192,6 +214,7 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
 | `buk`, `laag`, `sluip` | omlaag en weer op, laag stil, sluipen | volgt `duckT`; laag 2 s, sluipen 12 beelden per seconde |
 | `ren` | de ren: zijn eigen lus, met de fakkel achter zich | 0,5 s per lus in de sprint, bij lopen maal 0,72 (`VA.ren`) |
 | `renslag` | een kortere slag in de ren; **niet in gebruik** sinds 23-12-2026: in de ren slaat hij met `slag1` en `slag2`, net als staand | |
+| `stoot` | de schouderstoot uit de hurk: borst naar de camera, sprong met de rug naar de camera, landen en doorstappen (`tools/vuuramir/stoot.py`) | raakt op 0,46 s, vrij vanaf 1,0 s |
 | `fontein` | hoofd achterover, na de slok | zolang de zuil duurt |
 | `neer` | doodgaan: de fakkel valt, dooft (`u` in vuur.json) en hij glijdt neer | 2,3 s, via `NEER.sets.vuur` |
 | `laden`, `spuw`, `spuwvol` | fakkel omhoog en inademen, de korte en de volle Blast | volgt `VS.blast` |
