@@ -28549,6 +28549,9 @@ const VS = {
   // ---- de kit "ontwerp" (sbVuurKit): wegspringen en verkolen, terugrollen, een versterkte klap ----
   // de backjump verkoolt de grond in plaats van een muur: van, tot (Amir voor hem), duur (s), traag (het tempo van wie erin loopt)
   kool: { van: 0.1, tot: 2.3, stap: 0.28, breed: 0.2, duur: 4.5, traag: 0.5, schade: 0.25, knock: 120 },
+  // hoe ver boven en onder Amirs voeten (in Amir hoog) de fakkel raakt, ongeveer zoals de stokken: ook wie een trede hoger of lager staat. onderKlein: voor laag spul
+  bereikH: { boven: 0.9, onder: 1, onderKlein: 0.6 },
+  eenKlap: ['snakes', 'fosforSlangen', 'scorps'],  // deze soorten zijn dood aan een klap met de fakkel, ook aan de tik (de hyena niet)
   rolSlok: 1,                                      // de andere keuze: zoveel slokken komen er per rol door vuur bij (vsRolVult)
   geladen: 2.5,                                    // zo lang na de rol blijft de versterkte klap klaarstaan
   // de klappen met eigen verloop. raak: vanaf hier raakt hij, tot eind staat hij vast; ver en achter: het bereik voor en achter hem.
@@ -28819,6 +28822,7 @@ function vsRaak(k, o, schade, kant, knock, droog){   // droog: een klap zonder v
   if (k === 'reinieren'){ hitReinier(o, 'steek'); return; }
   if (k !== 'schildmannen') o.inv = 0;
   if (islotDubbelNu()){ schade *= 2; islotKleiRaak(); }   // Ketemba Clay, en de eerste klap uit Oil of Mirrors (ISLOT)
+  if (droog && VS.eenKlap.includes(k)) o.hp = Math.min(o.hp, schade);   // het kleine spul: een klap met de fakkel is genoeg
   vsSchade = schade; gifTikNu = k === 'kooimannen' || k === 'zweepmannen' || k === 'kruisbogen';
   try { vsHit(k, o); } finally { vsSchade = null; gifTikNu = eig; }
   if (!mpcLeeft(o)) return;
@@ -28986,6 +28990,13 @@ function vsKoolTeken(cx, scale, groundY){
     ctx.fill();
   }
 }
+// staat hij op een hoogte die de fakkel haalt (VS.bereikH)
+function vsKlapHoogte(k, o){
+  const H = VS.bereikH, dh = ((o.base || 0) - ph) / CHAR_H;
+  return dh <= H.boven && dh >= -(VS.eenKlap.includes(k) || k === 'hyenas' ? H.onderKlein : H.onder);
+}
+// de volgorde waarin een klap raakt: de dichtstbijzijnde eerst, en wie een trede hoger of lager staat pas na wie voor hem staat
+function vsKlapRang(o){ return Math.abs(o.x - playerX()) + (Math.abs((o.base || 0) - ph) > CHAR_H * 0.6 ? 10 * islotA() : 0); }
 // de kant die de speler nu vasthoudt, of 0
 function vsKant(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = keys['ArrowRight'] || keys['d'] || keys['D']; return l && !r ? -1 : r && !l ? 1 : 0; }
 // omdraaien voor of tijdens de aanloop van een klap, zoals het met de stokken ook kan
@@ -29016,10 +29027,10 @@ function vsKlapStap(dt){
       if (!K.vuur && !vlNieuw()) for (let i = 0; i < 8; i++) vsVlam(x + b.kant * (0.55 + Math.random() * 0.4) * A, ph + (0.15 + Math.random() * 0.4) * CHAR_H, b.kant * 160 * Math.random(), 60 + Math.random() * 120, 9 + Math.random() * 9, 0.18 + Math.random() * 0.15);
     }
     const een = vsEen() && !K.vuur && b.slag === 1, R = K.naast !== undefined;   // Mwenge 8: slag 1 raakt alleen de voorste, de doordraai iedereen voor hem. R: Mwenge 9, de klap raakt de voorste vol en hooguit naast anderen half
-    if (b.t < K.uit) for (const [k, o] of vsVijanden().sort((p, q) => een || R ? Math.abs(p[1].x - x) - Math.abs(q[1].x - x) : 0)){
+    if (b.t < K.uit) for (const [k, o] of vsVijanden().sort((p, q) => een || R ? vsKlapRang(p[1]) - vsKlapRang(q[1]) : 0)){
       if (b.geraakt.has(o) || een && b.geraakt.size || R && b.geraakt.size > K.naast) continue;
       const d = (o.x - x) * b.kant / A;
-      if (d > K.ver || d < -K.achter - 0.15 || Math.abs((o.base || 0) - ph) > CHAR_H * 0.6) continue;
+      if (d > K.ver || d < -K.achter - 0.15 || !vsKlapHoogte(k, o)) continue;
       const hp0 = o.hp, naast = R && b.geraakt.size > 0; b.geraakt.add(o);
       vsRaak(k, o, R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, d < 0 ? -b.kant : b.kant, R ? naast ? K.naastDuw : K.knock : een ? VS.een.duw : K.knock, !K.vuur);
       if (!K.vuur) vlPlof(k, o, b, !mpcLeeft(o) || o.hp < hp0);
