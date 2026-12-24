@@ -253,7 +253,7 @@ function robot([lopen, taai, wachten, vredig, richtForce]){
 
 (async () => {
   const srv = await server();
-  const url = 'http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html';
+  const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   const browser = await start();
   const page = await browser.newPage({ viewport: { width: breed, height: hoog } });
   const console_ = new Set();

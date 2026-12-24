@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => {
     page.on('console', m => { if (m.type() === 'error' || /ontbreekt/.test(m.text())) fouten.add('console: ' + m.text()); });
     page.on('response', r => { if (r.status() >= 400 && r.url().includes('127.0.0.1')) fouten.add(r.status() + ' ' + r.url()); });
     page.on('request', r => { if (r.url().includes('/sounds/vuur/')) vuur.push(path.basename(r.url())); });
-    await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+    await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
     await page.waitForFunction(() => typeof VUUR_LEVELS !== 'undefined' && typeof startSandbox === 'function'); await page.waitForTimeout(1500);
     if (deel === 'sandbox'){
       await page.evaluate(() => startSandbox()); await page.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 });

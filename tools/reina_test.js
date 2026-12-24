@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => {
   page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
   let n = 0;
   const foto = async naam => { if (!shots) return; fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, String(n++).padStart(3, '0') + '_' + naam + '.png') }); };
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof REINA_LEVELS !== 'undefined');
   await page.waitForTimeout(1500);
   await page.evaluate(() => { setLevel(0, REINA_LEVELS); duoKeuzeDoor = true; beginPlay('medium'); });

@@ -24,7 +24,7 @@ async function tot(page, f, max = 30000){ const t = Date.now(); while (Date.now(
   const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const fouten = [];
   page.on('pageerror', e => fouten.push(e.message));
-  await page.goto('http://127.0.0.1:' + s.address().port + '/amir-king-of-africa.html');
+  await page.goto('http://127.0.0.1:' + s.address().port + '/index.html');
   await wacht(1500);
   // de rij outfits: idle, ren en stoot per outfit, plus het oude tenue
   await page.evaluate(() => { skinZet(null); skinLijstLaad('mkuki'); mkSkinVoorladen(); });   // het menu staat soms in een level met een eigen skin

@@ -148,7 +148,7 @@ async function meet(filter){
 
 (async () => {
   const srv = await server();
-  const url = 'http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html';
+  const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   let fouten = 0, letop = 0;
   console.log('Formaat ' + formaat + ', marge ' + MARGE + ' px');

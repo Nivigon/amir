@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   const fouten = []; p.on('pageerror', e => fouten.push(e.message)); p.on('response', r => { if (r.status() === 404) fouten.push('404 ' + r.url()); });
   let goed = true; const kijk = (ok, w, x) => { if (!ok) goed = false; console.log((ok ? 'OK   ' : 'FOUT ') + w + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
   const schiet = async n => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await p.screenshot({ path: path.join(shots, 'solo_' + n + '.png') }); } };
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await p.waitForFunction(() => typeof mpSoloOpen === 'function'); await p.waitForTimeout(1500);
   await p.evaluate(() => mpSoloOpen()); await p.waitForTimeout(800);
   await p.evaluate(() => mpWijzig(() => { pvp.inst.kaart = 'dye'; })); await p.waitForTimeout(200);

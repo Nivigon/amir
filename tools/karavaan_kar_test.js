@@ -14,7 +14,7 @@ const srv = http.createServer((q, r) => {
   let fouten = 0;
   p.on('pageerror', e => { fouten++; console.log('FOUT pageerror:', e.message); });
   const wacht = ms => p.waitForTimeout(ms);
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 120000 }); await wacht(1500);
   for (const soort of ['groot', 'klein']){
     await p.evaluate(soort => {

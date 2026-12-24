@@ -91,7 +91,7 @@ function server(){
   const paginas = await Promise.all(Array.from({ length: TEGELIJK }, async () => {
     const page = await browser.newPage();
     page.on('pageerror', e => console.log('fout in de pagina: ' + e.message));
-    await page.goto('http://127.0.0.1:' + s.address().port + '/amir-king-of-africa.html');
+    await page.goto('http://127.0.0.1:' + s.address().port + '/index.html');
     await page.waitForFunction(() => typeof broekMaskers === 'function' && typeof vachtKl === 'function' && typeof huidMasker === 'function');
     // het opstartlevel kan een skin hebben (SKIN): dan zou src van een Amir-frame naar die skin gaan, en bakten we het verkeerde frame
     await page.evaluate(() => skinZet(null));

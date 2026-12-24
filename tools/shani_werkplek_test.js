@@ -32,7 +32,7 @@ const srv = http.createServer((q, r) => {
   const telTekenen = () => page.evaluate(() => { window._wp = 0;
     if (!window._wpHaak){ window._wpHaak = true; const o = shaniWerkTeken; window.shaniWerkTeken = function(){ if (shaniWerkPlek() && SHANI_WERK.spul.every(s => imgReady(SHANI_WERK.imgs[s.k]))) _wp++; return o.apply(this, arguments); }; } });
   const verborgen = () => page.evaluate(() => { for (const el of document.querySelectorAll('body *')) if (el.tagName !== 'CANVAS' && !el.querySelector('canvas')) el.style.visibility = 'hidden'; });
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 600000 });
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded', timeout: 600000 });
   await page.waitForFunction(() => typeof startSandbox === 'function', null, { timeout: 300000 });
   await page.waitForTimeout(1500);
   await page.evaluate(() => { startSandbox(); });

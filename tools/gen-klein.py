@@ -250,7 +250,7 @@ def main():
     # In de HTML staat dezelfde lijst onder KLEIN_FAM. Die bepaalt voor welke paden
     # het spel de kleine map probeert; staat er iets niet bij, dan blijft die familie
     # stilletjes de grote versie laden. Hier afdrukken, zodat je kunt vergelijken.
-    print('\nKLEIN_FAM in amir-king-of-africa.html hoort te zijn:')
+    print('\nKLEIN_FAM in index.html hoort te zijn:')
     for doel in DOELEN:
         pad = doel[0]
         vol = os.path.join(ROOT, pad)
@@ -259,7 +259,7 @@ def main():
     # De doelen met een eigen factor: het spel leest hoeveel keer kleiner het plaatje is
     # uit KLEIN_BRON (bronW en bronH rekenen daarmee terug naar de maat van het origineel).
     # Een doel met de standaardfactor hoort er niet in, dat is de standaard (2).
-    print('\nKLEIN_BRON in amir-king-of-africa.html hoort te zijn:')
+    print('\nKLEIN_BRON in index.html hoort te zijn:')
     for doel in DOELEN:
         if len(doel) > 2 and doel[2] != FACTOR:
             pad = doel[0]

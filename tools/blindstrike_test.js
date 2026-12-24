@@ -151,7 +151,7 @@ function speler(opties){
 
 (async () => {
   const srv = await server();
-  const url = 'http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html';
+  const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const fouten = [];

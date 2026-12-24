@@ -57,7 +57,7 @@ function server(){
 
 (async () => {
   const srv = await server();
-  const url = 'http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html';
+  const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   const browser = await chromium.launch();
   let fouten = 0, gemeten = 0;
   for (const [w, h] of schermen){

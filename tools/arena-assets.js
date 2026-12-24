@@ -99,7 +99,7 @@ async function meet(browser, poort, beeld, manifest){
     if (r.status() === 404) vierNulVier.add(rel);
   });
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console_.push(m.text()); });
-  await page.goto(`http://127.0.0.1:${poort}/amir-king-of-africa.html`);
+  await page.goto(`http://127.0.0.1:${poort}/index.html`);
   await page.waitForFunction(() => typeof startSandbox === 'function' && typeof sbArenaCfg !== 'undefined');
   const beeldNu = await page.evaluate(() => BEELD);
   await page.waitForTimeout(3000);                   // het menu laadt zijn levelkaartje; dat hoort niet bij de arena

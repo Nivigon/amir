@@ -5,7 +5,7 @@
 # in de wereld stil te staan. Wat de voet op het doek naar rechts schuift, schuift zij naar links. Een uitschieter (de
 # andere voet die de strook pakt, tegen de looprichting in) gaat eruit met een mediaan over drie beelden, en in een lus
 # met de mediaan van de lus. Uit: per set de stap per beeld in doek-px, met teken in de kijkrichting van het doek (min is
-# naar links); de regel gaat in MT.stap in amir-king-of-africa.html.
+# naar links); de regel gaat in MT.stap in index.html.
 import numpy as np, json, os
 from PIL import Image
 HIER = os.path.dirname(os.path.abspath(__file__))

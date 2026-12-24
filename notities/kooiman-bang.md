@@ -1,6 +1,6 @@
 # De kooi breekt: de kooiman zonder kooi (KOOI_BANG)
 
-Sinds 14-12-2026, Test 109. Code: de kop "de kooi breekt" bij de kooiman in `amir-king-of-africa.html`
+Sinds 14-12-2026, Test 109. Code: de kop "de kooi breekt" bij de kooiman in `index.html`
 (`KOOI_BANG`, `kooiKapotZet`, `kooiBreek`, `kooiBangStap`, `kooiFluitRoep`, `kooiSetNaam`, `kooiWrakTeken`, `brekerNu`).
 Sinds 19-12-2026 (tweede ronde) is hij zonder kooi net zo kort en gedrongen als met kooi: alle sets zijn gemaakt vanaf
 zijn eigen slepen-frame. Hij loopt in zijn vechthouding achteruit en naar voren, en fluit op zijn vingers.

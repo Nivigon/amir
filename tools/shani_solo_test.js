@@ -9,7 +9,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const fouten = []; p.on('pageerror', e => fouten.push(e.message));
   let goed = true; const kijk = (ok, w, x) => { if (!ok) goed = false; console.log((ok ? 'OK   ' : 'FOUT ') + w + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await p.waitForFunction(() => typeof mpSoloOpen === 'function'); await p.waitForTimeout(1500);
   await p.evaluate(() => mpSoloOpen()); await p.waitForTimeout(800);
   await p.evaluate((K) => { pvp.inst.kaart = K; Object.assign(pvp.inst.coop, { winkelEerst: true, goud0: 200, kivVaak: 0 }); mpStart(); }, KAART);

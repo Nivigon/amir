@@ -7,7 +7,7 @@ const UIT = process.argv[2] || '.';
   const b = await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
   const page = await (await b.newContext({viewport:{width:1536,height:702}})).newPage();
   const fouten=[]; page.on('pageerror',e=>fouten.push(String(e)));
-  await page.goto('http://127.0.0.1:8765/amir-king-of-africa.html'); await page.waitForTimeout(3000);
+  await page.goto('http://127.0.0.1:8765/index.html'); await page.waitForTimeout(3000);
   await page.evaluate(()=>{ mpSoloOpen(); mpWijzig(()=>{ pvp.inst.modus='coop'; pvp.inst.kaart='heist'; Object.assign(pvp.inst.coop,{start:2,erbij:1,pauze:5}); }); });
   await page.waitForTimeout(500); await page.evaluate(()=>mpStart());
   for(let i=0;i<60;i++){ if(await page.evaluate(()=>running&&!laadWacht))break; await page.waitForTimeout(500);}

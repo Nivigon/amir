@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => {
   const foto = n => p.screenshot({ path: UIT + '/' + n + '.png' }), wacht = ms => p.waitForTimeout(ms);
   const tot = async (f, ms = 8000) => { try { await p.waitForFunction(f, null, { timeout: ms, polling: 16 }); return true; } catch (e){ return false; } };
   try {
-    await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+    await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
     await p.waitForFunction(() => typeof setLevel === 'function' && typeof TEST_113 === 'object'); await wacht(1500);
     await p.evaluate(() => { localStorage.removeItem(WV.sleutel); setLevel(TEST_LEVELS.indexOf(TEST_113), TEST_LEVELS); beginPlay('medium'); });
     meld(await tot(() => running && !laadWacht && level.name === TEST_113.name, 120000), 'Test 113 laadt');
