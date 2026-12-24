@@ -1,11 +1,13 @@
 # De vuurspuwer
 
+**Het nieuwste ontwerp, de basiskit van Mwenge 10 en de upgrades staan in `notities/vuurspuwer-kit.md`.** Botst dat met iets hieronder, dan geldt dat.
+
 Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een proef** (22-12-2026), sinds 23-12-2026
 grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer. Wel solo in City Survival, voor de designer (zie "In City Survival").
 
-**Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): negen keer precies dezelfde baan met dezelfde vijanden, zodat alleen
-de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol, een, ritme }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
-en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle negen (in 8 en 9 werken ze anders). Verander je de baan, doe het dan in alle negen.
+**Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): tien keer dezelfde baan (10 heeft er een grote groep achteraan) met dezelfde vijanden, zodat alleen
+de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol, een, ritme, stoot, punten }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
+en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle tien (in 8, 9 en 10 werken ze anders). Verander je de baan, doe het dan in alle tien.
 
 | level | `vuur` | wat verschilt |
 | --- | --- | --- |
@@ -18,6 +20,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 | Mwenge 7: Through the flames | als 6, plus `spuw: 'raak'` en `doorrol: true` | de korte Blast (`VS.raak`) doet op elke afstand 1 schade en laat de vijand 0,8 s wankelen, en een rol die verkoolde grond raakt gaat er helemaal doorheen (`VS.doorrol`, `vsRolVer`) |
 | Mwenge 8: One breath | kit `ontwerp`, zware fakkel, spoor `geen`, rol, `doorrol: true`, `een: true` | de fakkel is het wapen en er is een vuurlading in plaats van slokken (zie hieronder) |
 | Mwenge 9: Tap and slam | als 8, plus `ritme: true` | een lichte tik en een zware klap, eerst inademen, en na de rol door vuur een gratis vuurblast (zie hieronder) |
+| Mwenge 10: Tap and break | als 9, plus `punten: true`, zonder fontein | de basiskit als mace: twee vuurpunten, een tragere en hardere tik en klap, en de rol door vuur versterkt wat je daarna kiest (`notities/vuurspuwer-kit.md`) |
 
 **Mwenge 8, een vuurlading** (`VS.een`, `vsEen`, `vsLading`, `vsVol`; idee van Tom, 23-12-2026): vuur is een moment, slaan het hoofdwerk.
 
@@ -188,7 +191,7 @@ andere vloeistof meebrengen, als variatie.
 
 ### Voor later, en afgevallen
 
-- **Later, als legendarisch wapen of upgrade:** blauw, sterker vuur, voor wie de basis al beheerst.
+- **Later, als legendarisch wapen:** violet vuur (blauw viel af op 24-12-2026: dat is Avatar), zie `notities/vuurspuwer-kit.md`.
 - **Later, als upgrade:** een brandende vijand die in paniek rondrent en anderen aansteekt. Niet in de basis: Tom vindt het te
   gewoon, veel games doen het al.
 - **Afgevallen:** de hittemeter (slaan op ritme vult een meter).
