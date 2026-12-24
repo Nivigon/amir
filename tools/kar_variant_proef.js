@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1536, height: 864 } });
   p.on('pageerror', e => console.log('fout:', e.message));
   const wacht = ms => p.waitForTimeout(ms);
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 120000 }); await wacht(1500);
   await p.evaluate(() => { STAD_20.karavaan.dak = false; setLevel(STAD_LEVELS.indexOf(STAD_20), STAD_LEVELS); beginPlay('medium'); });
   await p.waitForFunction(() => !laadWacht && running, null, { timeout: 180000 });

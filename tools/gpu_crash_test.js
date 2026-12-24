@@ -33,7 +33,7 @@ const srv = http.createServer((q, r) => {
   pg.on('pageerror', e => console.log('fout:', e.message));
   pg.on('console', m => { if (/tekenvlak/.test(m.text())) console.log('console:', m.text()); });
   await pg.addInitScript(v => localStorage.setItem('amir.chromebook', v), cb);
-  await pg.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await pg.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await pg.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 120000 });
   await pg.waitForTimeout(2000);
   await pg.evaluate(n => { const lv = eval(n); setLevel(0, [lv]); beginPlay('medium'); }, level);

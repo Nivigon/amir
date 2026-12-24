@@ -20,7 +20,7 @@ os.chdir(ROOT)
 
 CLAUDE_MAX = 130                      # regels; daarboven hoort het stuk in een notitie
 DOCS = ('CLAUDE.md', 'README.md', 'notities/')
-CODE = ('amir-king-of-africa.html', 'sw.js', 'tools/')
+CODE = ('index.html', 'sw.js', 'tools/')
 OVERZICHT = ['CLAUDE.md', 'notities/index.md', 'notities/levels.md', 'notities/vijanden.md',
              'notities/personages.md', 'notities/wapens.md', 'notities/audio.md', 'notities/art-stijl.md',
              'notities/regels.md', 'notities/besluiten.md']
@@ -72,7 +72,7 @@ def check_basis():
             let.append(f'{p}: geen overzicht verwijst ernaar (zet hem in notities/index.md, of verplaats hem naar notities/archief/)')
 
     # codenamen uit de index die niet meer in de code staan
-    code = lees('amir-king-of-africa.html') + lees('sw.js')
+    code = lees('index.html') + lees('sw.js')
     for root, _, files in os.walk('tools'):
         for f in files:
             if f.endswith(('.py', '.js')):
@@ -95,7 +95,7 @@ VONDSTEN = ('drawKisten', 'drawMunt', 'drawLosTassen')     # alleen vanuit vonds
 
 def check_vondsten():
     """Alles wat je kunt oprapen staat op een laag, na al het decor achter Amir."""
-    code = re.sub(r'(?<!:)//[^\n]*', '', lees('amir-king-of-africa.html'))
+    code = re.sub(r'(?<!:)//[^\n]*', '', lees('index.html'))
     lus = re.search(r'\n    vondstenTeken\(groundY, scale, cx\);(.*?)const amirTekenNu = ', code, re.S)
     if not lus:
         fout.append('de tekenlus: vondstenTeken staat niet (meer) voor amirTekenNu')

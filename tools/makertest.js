@@ -185,7 +185,7 @@ function verschil(a, b, pad = ''){
   page.on('console', m => { if (m.type() === 'error' && !/ERR_CERT|ERR_NAME|ERR_INTERNET|ERR_PROXY|ERR_TUNNEL/.test(m.text())) console_.push(m.text()); });
   page.on('pageerror', e => console_.push('fout: ' + e.message));
   page.on('dialog', d => d.accept());                // de bevestigingen (wissen) en meldingen klikken we weg
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof mkOpen === 'function' && typeof mkNaarLevel === 'function');
   await page.waitForTimeout(1200);
   await page.evaluate(() => { try { localStorage.removeItem('amir-mk'); } catch (e){} mkOpen(); });

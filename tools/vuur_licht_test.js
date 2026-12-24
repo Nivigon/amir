@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => {
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1536, height: 695 } }), fouten = new Set();
   page.on('pageerror', e => fouten.add(e.message)); page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
   await page.addInitScript(cb => localStorage.setItem('amir.chromebook', cb), CB ? '1' : '0');
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof VUUR_10 !== 'undefined'); await page.waitForTimeout(1000);
   await page.evaluate(() => { const lv = Object.assign({}, VUUR_10, { spawns: [], tips: [] }); duoKeuzeDoor = true; setLevel(0, [lv]); beginPlay('normal'); });
   await page.waitForFunction(() => running && !laadWacht && vuurAan(), null, { timeout: 60000 }); await page.waitForTimeout(1500);

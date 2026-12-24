@@ -96,7 +96,7 @@ function beeldPak(){
 }
 (async () => {
   const srv = await server();
-  const url = 'http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html';
+  const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   const browser = await start();
   console.log('beeldgelijk  ' + breed + 'x' + hoog + '  vlag ' + vlag
               + '  bevroren op x = ' + plekken.join(', '));

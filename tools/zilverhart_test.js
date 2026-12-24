@@ -16,7 +16,7 @@ const srv = http.createServer((q, r) => {
   page.on('pageerror', e => fouten.add('fout: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') fouten.add('console: ' + m.text()); });
   page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof STOK_LEVELS !== 'undefined');
   await page.waitForTimeout(1500);
   await page.evaluate(() => { setLevel(STOK_LEVELS.indexOf(TEST_91), STOK_LEVELS); beginPlay('medium'); });

@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   p.on('pageerror', e => console.log('fout:', e.message));
   const foto = async (n) => { await p.screenshot({ path: UIT + '/v' + V + '_' + n + '.png' }); console.log(n, await p.evaluate(() => JSON.stringify({ f: kiv.fase, a: kiv.anim, x: Math.round(kiv.x || 0), klok: kiv.klok && +kiv.klok.toFixed(1), voorraad: kiv.voorraad, duka: kiv.dukaFase, uit: pvp.coop.inWinkel }))); };
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await p.waitForFunction(() => typeof mpSoloOpen === 'function'); await p.waitForTimeout(1500);
   await p.evaluate(() => mpSoloOpen()); await p.waitForTimeout(800);
   await p.evaluate(([V, DK]) => { Object.assign(pvp.inst.coop, { winkelEerst: true, goud0: 200, kivuli: V, kivVaak: 1, kivDuka: DK }); mpStart(); }, [V, DK]);

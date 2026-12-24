@@ -19,7 +19,7 @@ const srv = http.createServer((q, r) => {
   const klik = k => p.evaluate(k => document.querySelector(k).click(), k);
   const rustig = () => tot(() => !shani.am && shani.anim === 'idle' && !shaniVarBezig());   // midden in een lange variatie start de reeks niet
   const pos = () => p.evaluate(() => sceneMuzPos());
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof startSandbox === 'function', null, { timeout: 120000 }); await p.waitForTimeout(1500);
   await p.evaluate(() => startSandbox());
   await p.waitForFunction(() => running && !laadWacht, null, { timeout: 300000 });

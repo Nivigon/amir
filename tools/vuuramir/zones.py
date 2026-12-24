@@ -14,7 +14,7 @@ from concurrent.futures import ProcessPoolExecutor
 import cv2, numpy as np
 
 DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../karakters/amir/vuur'))
-O = json.loads(re.search(r'const VUUR_OUTFIT = (\{.*?\n\});', open(DIR + '/../../../amir-king-of-africa.html', encoding='utf-8').read(), re.S)[1])   # de kleuren staan in het spel
+O = json.loads(re.search(r'const VUUR_OUTFIT = (\{.*?\n\});', open(DIR + '/../../../index.html', encoding='utf-8').read(), re.S)[1])   # de kleuren staan in het spel
 BROEK, DOEK, GORDEL, BIES, BAND, STEEN = range(1, 7)
 ro = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
 u8 = lambda m: m.astype(np.uint8)

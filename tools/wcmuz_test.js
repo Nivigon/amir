@@ -18,7 +18,7 @@ const srv = http.createServer((q, r) => {
   const wacht = ms => p.waitForTimeout(ms);
   const tot = async (f, ms) => { try { await p.waitForFunction(f, null, { timeout: ms }); return true; } catch (e) { return false; } };
   const stand = () => p.evaluate(() => JSON.stringify({ m: +wcMuz.m.toFixed(2), bin: wcMuz.binnen, b: wcMuz.bronnen.length, bg: +bg.volume.toFixed(3), weg: wcMuz.weg, ac: acRuimte && acRuimte.state }));
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof startSandbox === 'function', null, { timeout: 120000 }); await wacht(1500);
   await p.evaluate(() => startSandbox());
   await p.waitForFunction(() => running && !laadWacht, null, { timeout: 300000 });

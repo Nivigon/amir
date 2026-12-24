@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => {
   const foto = n => p.screenshot({ path: UIT + '/' + n + '.png' });
   const wacht = ms => p.waitForTimeout(ms);
   const d = () => p.evaluate(() => drp && { x: Math.round(drp.x), act: drp.act, anim: drp.anim, mode: drp.mode, zak: drp.zak && Math.round(drp.zak.x), a: drp.a });
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await p.waitForFunction(() => typeof mpSoloOpen === 'function'); await wacht(1500);
   await p.evaluate(() => mpSoloOpen()); await wacht(800);
   await p.evaluate(() => { pvp.inst.kaart = 'raid'; mpStart(); });

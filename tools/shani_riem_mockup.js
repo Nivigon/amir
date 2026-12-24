@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
 .listen(0, async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' }), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   p.on('pageerror', e => console.log('fout:', e.message));
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await p.waitForFunction(() => typeof mpSoloOpen === 'function'); await p.waitForTimeout(1500);
   await p.evaluate(() => mpSoloOpen()); await p.waitForTimeout(1500);
   await p.evaluate(() => { pvp.inst.coop.goud0 = 140; mpStart(); });

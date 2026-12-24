@@ -114,7 +114,7 @@ Een los stuk dorpsmuur in hetzelfde leem als de wal, iets rustiger omdat hij ver
 6. de personages
 7. `wal_<stand>.png`, met het venster vervaagd als er iemand in de gang staat (zie de tunnelgang).
 
-`amir-king-of-africa.html` is niet aangeraakt. Daarna `python3 tools/gen-offline-manifest.py`.
+`index.html` is niet aangeraakt. Daarna `python3 tools/gen-offline-manifest.py`.
 
 ## Grok en het script
 

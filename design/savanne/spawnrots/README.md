@@ -168,4 +168,4 @@ er ligt is de linkeropening dicht.
 **De treden zijn los en mogen weg.** De rots, de achtergrond, de kei en het gruis werken zonder treden: elke trede is
 een eigen plaatje en een eigen loopvlak, niets ervan zit in de rots gebakken. Haal je de trede rechts weg, dan kom je
 alleen niet meer op de rechter richel (1,22 Amir) en het plateau; daar moet dan iets anders voor komen. Links is de
-optie met twee treden nog niet definitief. `amir-king-of-africa.html` is in deze branch niet aangeraakt.
+optie met twee treden nog niet definitief. `index.html` is in deze branch niet aangeraakt.

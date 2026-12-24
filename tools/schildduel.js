@@ -170,7 +170,7 @@ function duel([stijl, reactie, seed, spoorAan]){
 
 (async () => {
   const srv = await server();
-  const url = 'http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html';
+  const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   const browser = await start();
   const totaal = {};
   for (const stijl of stijlen) for (let k = 0; k < keer; k++){

@@ -28,7 +28,7 @@ const srv = http.createServer((q, r) => {
   let n = 0;
   const schiet = async naam => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, String(n++).padStart(2, '0') + '_' + naam + '.png') }); } };
   const tot = async (f, arg, max = 10000) => { const t = Date.now(); while (Date.now() - t < max){ if (await page.evaluate(f, arg)) return true; await page.waitForTimeout(100); } return false; };
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 600000 });
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded', timeout: 600000 });
   await page.waitForFunction(() => typeof startSandbox === 'function', null, { timeout: 300000 });
   await page.waitForTimeout(1500);
   await page.evaluate(() => { wantSound = true; startSandbox(); });

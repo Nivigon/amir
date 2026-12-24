@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kijkt alle leveldefinities in amir-king-of-africa.html na op ontwerpfouten.
+"""Kijkt alle leveldefinities in index.html na op ontwerpfouten.
 
 Het script leest de levels rechtstreeks uit de HTML, samen met de getallen waar het
 spel zelf mee rekent (CHAR_H, JUMP_V, GRAVITY, de loopsnelheid, PLAFOND_WEG, de maten
@@ -51,7 +51,7 @@ import sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HIER)
-HTML = os.path.join(ROOT, 'amir-king-of-africa.html')
+HTML = os.path.join(ROOT, 'index.html')
 
 
 # ---- een klein stukje JavaScript lezen ---------------------------------------

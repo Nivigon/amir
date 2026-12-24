@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => {
   const foto = n => p.screenshot({ path: UIT + '/' + n + '.png' });
   const wacht = ms => p.waitForTimeout(ms);
   const tot = (f, ms) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false);
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 120000 }); await wacht(1500);
   await p.evaluate(() => { setLevel(STAD_LEVELS.indexOf(STAD_19), STAD_LEVELS); beginPlay('medium'); });
   await p.waitForFunction(() => !laadWacht && running && am, null, { timeout: 120000 });

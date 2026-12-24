@@ -22,7 +22,7 @@ const srv = http.createServer((q, r) => {
   const foto = n => p.screenshot({ path: UIT + '/' + n + '.png' });
   const wacht = ms => p.waitForTimeout(ms);
   const d = () => p.evaluate(() => wd && { x: Math.round(wd.x), act: wd.act, anim: wd.anim, fr: wd.fr, mode: wd.mode, a: +wd.a.toFixed(2), sch: wdScherf && Math.round(wdScherf.x) });
-  await p.goto((URL_ || 'http://127.0.0.1:' + srv.address().port + '/') + 'amir-king-of-africa.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
+  await p.goto((URL_ || 'http://127.0.0.1:' + srv.address().port + '/') + 'index.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof mpSoloOpen === 'function', null, { timeout: 120000 }); await wacht(1500);
   await p.evaluate(() => mpSoloOpen()); await wacht(800);
   await p.evaluate(() => { pvp.inst.kaart = 'raid'; mpStart(); });

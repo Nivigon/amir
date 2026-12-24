@@ -368,7 +368,7 @@ def spel_plekken(leden):
 
 def heist_puzzels(pad=None):
     import json, os, re
-    pad = pad or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'amir-king-of-africa.html')
+    pad = pad or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'index.html')
     html = open(pad, encoding='utf-8').read()
     blok = html[html.find('const HEIST = {'):]
     blok = blok[blok.find('puzzels: ['):blok.find('\n  ],')]

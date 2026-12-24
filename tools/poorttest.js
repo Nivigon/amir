@@ -77,7 +77,7 @@ const zegel = (c, r, pc, pr, extra) => ({ c, r, k: 'zegel', poort: { c: pc, r: p
         if (klaar){ wachters.splice(i, 1); w.ok(nr >= w.tot && w.f ? 'tijd op' : 'ok'); } }
     }, 0);
   }, FPS);
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof mkOpen === 'function' && typeof mkNaarLevel === 'function');
   await page.waitForTimeout(1200);
   await page.evaluate(() => { try { localStorage.removeItem('amir-mk'); } catch (e){} mkOpen(); });

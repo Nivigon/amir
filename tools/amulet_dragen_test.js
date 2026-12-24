@@ -23,7 +23,7 @@ const luister = page => {
 };
 const spel = async (browser, maat) => {
   const page = await browser.newPage({ viewport: maat }); luister(page);
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof startSandbox === 'function' && typeof amuletFrame === 'function');
   await page.waitForTimeout(1000);
   return page;
