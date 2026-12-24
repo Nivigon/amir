@@ -1,7 +1,7 @@
 # Gerard 1, de discipel van de slangengod: overdracht
 
-Status (24-12-2026): **alles staat klaar, er is nog niets in het spel gebouwd.** Beelden, winkelpaneel en ontwerp zijn
-goedgekeurd door Tom. De teksten staan vast en de stem is opgenomen; de geluidsbestanden komen nog. Codenaam: Gerard 1. **In het spel heet hij Jeradi** (keuze van Tom, 24-12-2026).
+Status (24-12-2026): **alles staat klaar, er is nog niets in het spel gebouwd.** Beelden, winkelpaneel, stem en ontwerp zijn
+goedgekeurd door Tom, de teksten staan vast. Codenaam: Gerard 1. **In het spel heet hij Jeradi** (keuze van Tom, 24-12-2026).
 
 ## Wie hij is
 
@@ -17,7 +17,8 @@ meer een discipel dan een marktman. Later komen er misschien andere discipelen (
 | frames, 9 sets | `karakters/gerard1/<set>/<set>_00.png` en verder, met `karakters/gerard1/gerard1.json` (duur per beeld, lus, pas) |
 | winkelpaneel | `design/gerard1/paneel.png` (770x770, doorzichtig) |
 | bronnen (Grok, ID voluit in de naam) | `karakters/gerard1/bron/`, `design/gerard1/bron/` |
-| scripts | `tools/gerard1_knip.py` (frames), `tools/gerard1_paneel.py` (paneel) |
+| stem | `sounds/jeradi/` (20 losse mp3's, teksten in de README daar) |
+| scripts | `tools/gerard1_knip.py` (frames), `tools/gerard1_paneel.py` (paneel), `tools/jeradi_stem.py` (stem) |
 | zo moet het eruitzien | `karakters/gerard1/voorbeelden/`: `scene_voorkant.mp4`, `scene_rug.mp4`, `betrapt.mp4`, `winkelpaneel.png` |
 
 De voorbeeldfilmpjes komen van een eerdere, minder scherpe knipronde: gebruik ze voor het gedrag en het tempo, niet als beeld.
@@ -60,26 +61,30 @@ De sets `draai` en `rug` nooit spiegelen: dan zit het kistje onder de verkeerde 
   duurder), `WK_SOLO_WAAR` en `GOUD.gif` (buiten Co-op, 40), verkopen en undo (`mpcVerkoop`, `mpcAfgeef`), de drops en `notities/gif.md`.
 - De mockup toont drie flesjes: dat zijn voorbeelden. Eigen flesjes (vorm) en meer soorten gif komen op een ander moment.
 
+## Zijn stem en teksten
+
+**Klaar (24-12-2026), akkoord van Tom.** Twintig losse mp3's in `sounds/jeradi/`, met per bestand de tekst en het moment in
+`sounds/jeradi/README.md`. In het wolkje de tekst in gewoon Engels, niet de accentspelling. Bouw het zoals `SHANI_STEM`: een map,
+een lijst per moment, de teksten erbij. Geen lach: die is van Kivuli.
+
+| moment | bestanden |
+| --- | --- |
+| fluisteren | `fluister_1` tot en met `fluister_7`, op volgorde, en de volgende keer verder waar hij was |
+| betrapt | `betrapt_kort` (`betrapt_langzaam` is reserve: daar zit nog een geluid voor de "Yes?") |
+| groet | `groet_moe`, `groet_dichterbij` |
+| kistje open | `aanbod_kijk`, `aanbod_slaap` |
+| koop | `koop_goed`, `koop_draagt` |
+| te weinig goud | `geengoud` |
+| al gekocht of op | `genoeg` |
+| afscheid | `afscheid` |
+| losse geluidjes | `kuch`, `mmhm` (allebei ongeveer 3 s, met een paar geluidjes achter elkaar) |
+
+Fluisteren zacht en alleen van dichtbij te horen; komt de speler zo dichtbij dat hij betrapt wordt, dan breekt het fluisteren af.
+
 ## Nog niet klaar, komt later
 
-- **De stem is opgenomen (24-12-2026), de bestanden komen nog.** Stem "Jeradi" in ElevenLabs, Eleven v4, stability 40, similarity 75,
-  van elke regel twee versies; Tom kiest en downloadt ze. Bouw de haken voor geluid alvast in en laat ze stil zolang er geen
-  bestand is, zonder 404. Geen lach: die is van Kivuli.
-- **De teksten staan vast** (akkoord van Tom, 24-12-2026):
-
-| moment | tekst |
-| --- | --- |
-| fluisteren, een opname van 29 s, in zeven stukken te knippen | "She has seen you. Out of all dis people... you." / "She does not choose often." / "You will follow Dem. Dey do not ask twice." / "You tink you can say no. Everybody tinks so." / "Walk away, if you like. Dey are already behind you." / "Listen, at night. In de dry grass. Dat is not wind." / "And when de mist comes... do not hold your breath." |
-| betrapt | "...Yes?" (ook een kortere "Yes?" opgenomen) |
-| groet | "Peace. You look tired." / "Ah. You came closer." |
-| uitstalling | "Look. Do not touch." / "Small bottles. Long sleep." |
-| koop | "Good. Dey like dat." / "Now you carry a little of Dem." |
-| te weinig goud | "Not enough. I can wait." |
-| al gekocht | "Enough for one day." |
-| afscheid | "Go. We will see you." |
-| losse geluidjes | een droog kuchje, en "Mm-hm." |
-
-- **Zijn naam is Jeradi.** "Gerard" is alleen de codenaam en komt nergens in beeld.
+- Eigen flesjes en meer soorten gif: op een ander moment.
+- "Gerard" is alleen de codenaam en komt nergens in beeld.
 
 ## Vragen aan Tom, voor er gebouwd wordt
 
