@@ -256,7 +256,7 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
 
 - **De tijden** staan in `RECEPT` in `tools/vuuramir/bak.py`: beelden zijn weggelaten zodat de treffer op het raakmoment van het spel valt.
   Schade en raakmomenten zijn niet veranderd, op een na: bij de snelle fakkel duurt de aanloop van de tweede klap langer (`VA.voor`), zodat de draai erin past.
-- **De stap** zit in de beelden (`r` in vuur.json); `vaStap` schuift de wereld mee, zodat zijn voeten blijven staan. Niet door een vijand heen, geen ravijn in.
+- **De stap** zit in de beelden (`r` in vuur.json); `vaStap` schuift de wereld mee, zodat zijn voeten blijven staan. Niet door een vijand heen (`stokVijandVoor`: alleen wie op een hoogte staat die de slag haalt, `VS.bereikH`; ook voor de stokken), geen ravijn in.
 - **De maat**: toolpixel x 0,62, hoofd 50 breed, net als de gewone Amir. Doek 440 x 360, anker x 224, grond y 350.
 - **Een andere fakkel of kalebas**: een andere map in `VA.items`, met dezelfde namen en grepen.
 - **Overgetrokken beelden**: sprong, bukken, laag, sluipen en de val zijn per beeld over de bestaande beelden van Amir getrokken (Grok, met het
